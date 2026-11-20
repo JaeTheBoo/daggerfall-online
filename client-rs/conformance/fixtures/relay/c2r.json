@@ -3722,5 +3722,51 @@
   "exact": false,
   "layer": "gap",
   "js_takes": true
+ },
+ {
+  "name": "edge: find my guild, g written 1.0",
+  "kind": "find",
+  "has_hello": true,
+  "text": "{\"t\":\"find\",\"g\":1.0}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "parsed": {
+   "t": "find",
+   "g": 1
+  }
+ },
+ {
+  "name": "edge: find everyone, all written 1.0",
+  "kind": "find",
+  "has_hello": true,
+  "text": "{\"t\":\"find\",\"all\":1.0}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "parsed": {
+   "t": "find",
+   "all": 1
+  }
+ },
+ {
+  "name": "edge: world with index keys",
+  "kind": "world",
+  "has_hello": true,
+  "text": "{\"t\":\"world\",\"data\":{\"b\":1,\"10\":0,\"2\":0,\"02\":3,\"4294967295\":5}}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "parsed": {
+   "t": "world",
+   "data": {
+    "2": 0,
+    "10": 0,
+    "b": 1,
+    "02": 3,
+    "4294967295": 5
+   },
+   "final": false
+  }
  }
 ]

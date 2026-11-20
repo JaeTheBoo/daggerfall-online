@@ -42,8 +42,9 @@ pub struct Said {
 /// A time a state lasts to, epoch seconds (0: lifted).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Until {
-    /// Epoch seconds; 0 when lifted.
-    pub until: i64,
+    /// Epoch seconds; 0 when lifted (a safe integer, however it is written).
+    #[serde(serialize_with = "super::js_f64")]
+    pub until: f64,
     /// Any other field.
     #[serde(flatten)]
     pub rest: Body,
@@ -134,8 +135,9 @@ pub enum RelayToClient {
     /// My public line was refused for its pace: the next may go in `ms`.
     #[serde(rename = "slowed")]
     Slowed {
-        /// Milliseconds, 1 to 60000.
-        ms: i64,
+        /// Milliseconds, 1 to 60000 (a safe integer, however it is written).
+        #[serde(serialize_with = "super::js_f64")]
+        ms: f64,
     },
     /// A staff message waits for me.
     #[serde(rename = "smsg")]
@@ -437,7 +439,7 @@ pub fn parse_relay(text: &str) -> Result<RelayToClient, Ignored> {
         return Err(Ignored("past INBOUND_FRAME_MAX".into()));
     }
     let v: Value = serde_json::from_str(text).map_err(|_| Ignored("not JSON".into()))?;
-    parse_relay_value(v)
+    parse_relay_value(super::js_ordered(v))
 }
 
 /// [`parse_relay`] on a frame already parsed (one entry of a batch).
@@ -473,7 +475,8 @@ pub fn parse_relay_value(v: Value) -> Result<RelayToClient, Ignored> {
             matches!(safe_int(m.get("on")), Some(0 | 1))
                 && m.get("on").is_some_and(Value::is_number)
         }
-        "n" => safe_int(m.get("n")).is_some(),
+        // the reader keeps a count no smaller than its own seat (0 or 1): a negative one never
+        "n" => safe_int(m.get("n")).is_some_and(|n| n >= 0),
         "parks" => m.get("data").is_some_and(Value::is_array),
         "caravan" => matches!(m.get("data"), Some(Value::Null | Value::Object(_))),
         "pose" | "chat" | "red" | "dm" | "roll" | "event" | "welcome" | "host" | "gp" | "trade"

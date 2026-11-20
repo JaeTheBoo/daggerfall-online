@@ -1,8 +1,11 @@
 //! The relay wire against the JS: every fixture `conformance/relay.fixture.mjs` wrote from `src/net/wire.js`,
 //! `src/net/online.js` and the relay's Room.
 
+use dfo_wire::relay::law::num;
 use dfo_wire::relay::limits::{Limit, ALL};
-use dfo_wire::relay::{parse_client, parse_relay, unbatch, ClientToRelay, RelayToClient};
+use dfo_wire::relay::{
+    js_ordered, parse_client, parse_relay, unbatch, ClientToRelay, RelayToClient,
+};
 use serde_json::Value;
 use std::collections::BTreeSet;
 
@@ -32,6 +35,16 @@ fn text_of(e: &Value) -> String {
         "x".repeat(p[1].as_u64().unwrap() as usize),
         p[2].as_str().unwrap()
     )
+}
+
+/// Every number as `JSON.parse` holds it and `JSON.stringify` writes it back.
+fn js_read(v: Value) -> Value {
+    match v {
+        Value::Number(n) => n.as_f64().map_or(Value::Number(n), num),
+        Value::Array(a) => Value::Array(a.into_iter().map(js_read).collect()),
+        Value::Object(m) => Value::Object(m.into_iter().map(|(k, v)| (k, js_read(v))).collect()),
+        v => v,
+    }
 }
 
 fn name(e: &Value) -> &str {
@@ -162,7 +175,8 @@ fn every_relay_frame_the_client_takes_parses_and_reencodes_as_sent() {
         let text = text_of(e);
         let f = parse_relay(&text)
             .unwrap_or_else(|i| panic!("{}: dropped '{}': {text:.200}", name(e), i));
-        let sent: Value = serde_json::from_str(&text).unwrap();
+        // the frame as the JS reads it: index keys first, a whole number whole however it was written
+        let sent = js_read(js_ordered(serde_json::from_str(&text).unwrap()));
         assert_eq!(
             serde_json::to_value(&f).unwrap(),
             sent,

@@ -8025,6 +8025,46 @@
   "heard": "onWorld in chat:world"
  },
  {
+  "name": "edge: muted until written 1e3",
+  "kind": "muted",
+  "text": "{\"t\":\"muted\",\"until\":1e3}",
+  "source": "hand",
+  "exact": false,
+  "takes": true,
+  "layer": "envelope",
+  "heard": "onMuted in chat:world"
+ },
+ {
+  "name": "edge: slowed written 5.0",
+  "kind": "slowed",
+  "text": "{\"t\":\"slowed\",\"ms\":5.0}",
+  "source": "hand",
+  "exact": false,
+  "takes": true,
+  "layer": "envelope",
+  "heard": "onSlowed in chat:world"
+ },
+ {
+  "name": "edge: a negative count",
+  "kind": "n",
+  "text": "{\"t\":\"n\",\"n\":-3}",
+  "source": "hand",
+  "exact": true,
+  "takes": false,
+  "layer": "envelope",
+  "why": "below my seat"
+ },
+ {
+  "name": "edge: world with index keys",
+  "kind": "world",
+  "text": "{\"t\":\"world\",\"id\":\"bbbb-0001\",\"data\":{\"b\":1,\"10\":0,\"2\":0}}",
+  "source": "hand",
+  "exact": false,
+  "takes": true,
+  "layer": "envelope",
+  "heard": "onWorld in chat:world"
+ },
+ {
   "name": "dref: dref no",
   "kind": "dref",
   "text": "{\"t\":\"dref\",\"k\":\"no\",\"s\":\"abc123\",\"why\":\"declined\"}",

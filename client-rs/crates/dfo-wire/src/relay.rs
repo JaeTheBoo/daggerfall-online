@@ -75,6 +75,33 @@ pub(crate) fn js_f64<S: Serializer>(v: &f64, s: S) -> Result<S::Ok, S::Error> {
     }
 }
 
+/// A parsed value with every object's keys in JavaScript's order: the keys that are array indices (canonical
+/// decimals below 2^32 - 1) first, ascending, then the rest as they came. `JSON.parse` builds its objects so, and
+/// `JSON.stringify` writes them back in that order.
+pub fn js_ordered(v: Value) -> Value {
+    match v {
+        Value::Array(a) => Value::Array(a.into_iter().map(js_ordered).collect()),
+        Value::Object(m) => {
+            let index = |k: &str| {
+                (k == "0" || (!k.starts_with('0') && !k.is_empty() && k.len() <= 10))
+                    .then(|| k.parse::<u64>().ok())
+                    .flatten()
+                    .filter(|n| *n < u32::MAX as u64)
+            };
+            let (mut ix, rest): (Vec<_>, Vec<_>) =
+                m.into_iter().partition(|(k, _)| index(k).is_some());
+            ix.sort_by_key(|(k, _)| index(k));
+            Value::Object(
+                ix.into_iter()
+                    .chain(rest)
+                    .map(|(k, v)| (k, js_ordered(v)))
+                    .collect(),
+            )
+        }
+        v => v,
+    }
+}
+
 /// A string's length as JavaScript counts it (UTF-16 code units): the unit every wire bound is written in.
 pub fn js_len(s: &str) -> usize {
     s.encode_utf16().count()
