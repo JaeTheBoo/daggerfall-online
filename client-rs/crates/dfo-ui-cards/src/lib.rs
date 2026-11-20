@@ -14,6 +14,7 @@ pub mod daedra;
 pub mod doors;
 pub mod guild;
 pub mod hall_of_records;
+pub mod heraldry;
 pub mod history;
 pub mod loot_panel;
 pub mod magic_item;

@@ -12,6 +12,14 @@ dfo-ui = { path = "../dfo-ui" }
 dfo-ui-enhanced = { path = "../dfo-ui-enhanced" }
 # The map marks paint on the world maps' CPU ink canvas.
 dfo-ui-world = { path = "../dfo-ui-world" }
+# The heraldry's laws (heraldryOf, heraldryInk, the colours and devices) are the naval flag's.
+dfo-scene = { path = "../dfo-scene" }
+# The heraldry lookup by tag (heraldryIndex, armsNamed) is the net side's.
+dfo-netrest = { path = "../dfo-netrest" }
+# The heraldry pictures are SVG text painted with the icons' SVG painter.
+dfo-ui-systems = { path = "../dfo-ui-systems" }
+# The device art table and the heraldry lookup rows are JSON.
+serde_json.workspace = true
 # The picked guild logo is written as a PNG for the service.
 png = "0.18"
 
