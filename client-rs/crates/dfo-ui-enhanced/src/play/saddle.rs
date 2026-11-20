@@ -86,6 +86,20 @@ fn is_cart(s: &Saddle) -> bool {
     s.mode == "Cart"
 }
 
+/// saddleHost.js SADDLE_SPEED_TAU: the pace's smoothing, seconds (a frame's metres jitter with its length).
+pub const SADDLE_SPEED_TAU: f64 = 0.35;
+/// saddleHost.js SADDLE_MODES: the modes the panel stands in.
+pub const SADDLE_MODES: [&str; 2] = ["Horse", "Cart"];
+
+/// saddleHost.js `motion`: the panel's pace after a frame that rolled `metres` over `dt` seconds (the upkeep's own
+/// odometer). A pause or a frame with no number holds the pace.
+pub fn saddle_pace(speed: f64, dt: f64, metres: f64) -> f64 {
+    if dt.is_nan() || dt <= 0.0 || !metres.is_finite() {
+        return speed;
+    }
+    speed + (metres / dt - speed) * (dt / SADDLE_SPEED_TAU).min(1.0)
+}
+
 /// The gait's word.
 pub fn saddle_gait(mode: &str, speed: Option<f64>, galloping: bool, walks: bool) -> &'static str {
     match speed {
@@ -701,6 +715,14 @@ mod tests {
     use super::*;
     use crate::play::paint::testing::{assert_inside, view};
     use crate::skin::Skin;
+
+    #[test]
+    fn pace_eases_toward_the_frame_and_holds_on_a_pause() {
+        assert_eq!(saddle_pace(0.0, 0.35, 3.5), 10.0);
+        assert!((saddle_pace(0.0, 0.035, 0.35) - 1.0).abs() < 1e-12);
+        assert_eq!(saddle_pace(4.0, 0.0, 9.0), 4.0);
+        assert_eq!(saddle_pace(4.0, 0.1, f64::NAN), 4.0);
+    }
 
     pub fn sample() -> Saddle {
         Saddle {

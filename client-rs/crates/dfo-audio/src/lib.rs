@@ -28,5 +28,6 @@ pub mod packs;
 pub mod reverb;
 pub mod scape;
 pub mod scores;
+pub mod sd_air;
 pub mod songs;
 pub mod synth;
