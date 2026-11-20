@@ -23,6 +23,9 @@ pub fn shots(ctx: &mut Ctx) -> R {
         w.draw(&mut q, crate::W as f64, crate::H as f64, &ctx.f3);
         ctx.save("coven", &q)?;
     }
+    if ctx.wants("tutorials") {
+        tutorials(ctx)?;
+    }
     if ctx.wants("skin") {
         skin(ctx, false)?;
         skin(ctx, true)?;
@@ -123,4 +126,52 @@ fn skin(ctx: &mut Ctx, mounted: bool) -> R {
     let mut q = Quads::new();
     s.draw(&ctx.kit, &ctx.fonts, &mut q);
     ctx.save(if mounted { "skin-mounted" } else { "skin" }, &q)
+}
+
+/// The same book as conformance/shots/uib/panesc-tutorials.js: its first two groups, nothing read, popups on, the
+/// window's frame at (30, 20) 900x560.
+fn tutorials(ctx: &mut Ctx) -> R {
+    use dfo_ui_enhanced::kit::{Look, Role};
+    use dfo_ui_panes::cards::tutorials::{Page, TutorialsPane, TutorialsView};
+    let rows = [
+        ("welcome", "basics", "Welcome to DFO"),
+        ("movement", "basics", "Moving Around"),
+        ("interacting", "basics", "Using Things"),
+        ("hud", "basics", "The Bars and the Compass"),
+        ("menu", "basics", "The Menu and Saving"),
+        ("combat", "combat", "Fighting"),
+        ("death", "combat", "Dying"),
+        ("spellbook", "combat", "Casting Spells"),
+        ("spellmaker", "combat", "Making Spells"),
+        ("magic-items", "combat", "Magic Items"),
+    ];
+    let mut pages: Vec<Page> = rows
+        .iter()
+        .map(|(id, g, t)| Page { id: id.to_string(), group: g.to_string(), title: t.to_string(), ..Page::default() })
+        .collect();
+    // the rest of the book's 74 pages, in groups past the two the rail shows
+    pages.extend((pages.len()..74).map(|i| Page { id: format!("p{i}"), group: "later".into(), ..Page::default() }));
+    pages[0].trigger = "Part of the welcome tour.".into();
+    pages[0].body = vec![
+        "Your story begins with the Emperor's sealed orders, your commission. When you hold them, open them from your \
+         pack: they name the city where the main story begins."
+            .into(),
+        "When you meet something new, a short note like this one explains it. All of them can be read again under Menu \
+         > Tutorials."
+            .into(),
+    ];
+    let v = TutorialsView {
+        pages,
+        groups: vec![("basics".into(), "Getting Started".into()), ("combat".into(), "Combat & Magic".into())],
+        seen: Default::default(),
+        popups_on: true,
+    };
+    let view = ctx.view();
+    let mut s = Sheet::new();
+    s.boxed(Rect::new(30.0, 20.0, 900.0, 560.0), Role::Window, Look::REST);
+    let mut pane = TutorialsPane::default();
+    pane.draw(&mut s, &view, Rect::new(58.0, 40.0, 872.0, 520.0), &v);
+    let mut q = Quads::new();
+    s.draw(&ctx.kit, &ctx.fonts, &mut q);
+    ctx.save("tutorials", &q)
 }
