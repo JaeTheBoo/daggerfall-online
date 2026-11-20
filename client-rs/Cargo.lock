@@ -607,6 +607,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-quest"
+version = "0.1.0"
+dependencies = [
+ "regex",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-render"
 version = "0.1.0"
 dependencies = [

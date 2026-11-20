@@ -12,6 +12,7 @@ members = [
     "crates/dfo-mobiles",
     "crates/dfo-motor",
     "crates/dfo-net",
+    "crates/dfo-quest",
     "crates/dfo-render",
     "crates/dfo-scene",
     "crates/dfo-sea",

@@ -175,3 +175,9 @@ embedded the same way (`enchanting-data.json`, `paths-data.json`); the port's re
   The port's own blocks (the Imperial City, the capitals' landmarks, the town walls) come from a second bake,
   `~/.cache/dfo/own.json` and `own.bin` (or `DFO_OWN` for the index; the `.bin` sits beside it), which the same run
   writes. dfo-app reads it once. Without it those cells stand nothing.
+
+- `crates/dfo-quest`: the quest engine (QBN/QRC scripts, tasks, actions, clocks, journal), matched to the JS on
+  every vendored quest.
+- `conformance/questworld.fixture.mjs`: binds the vendored quests' Places and Persons to the real world. It needs the
+  freeware game files (`sh tools/fetch-data.sh`, then `export ARENA2_PATH=/home/claude/dfdata/arena2`); without them
+  it writes nothing and `tests/questworld.rs` skips.
