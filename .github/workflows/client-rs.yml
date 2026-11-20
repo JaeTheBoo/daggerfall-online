@@ -1,0 +1,66 @@
+# The Rust client (client-rs/): its rules must give the same answers as the JS in src/.
+# The conformance scripts run the real JS and rewrite the fixtures; a fixture that changes means the JS and the
+# committed answers differ, so the job fails on any diff. Then format, lints and the tests.
+# No game data here: fixtures built from ARENA2 are git-ignored and their tests skip.
+name: client-rs
+
+on:
+  pull_request:
+    paths: ['client-rs/**', 'src/**', '.github/workflows/client-rs.yml']
+  push:
+    branches: [rust-client]
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: conformance, format, lints, tests
+    runs-on: ubuntu-latest
+    env:
+      CARGO_INCREMENTAL: 0
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Cached dependencies
+        id: deps
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-node22-${{ hashFiles('package-lock.json') }}
+      - name: Install dependencies
+        if: steps.deps.outputs.cache-hit != 'true'
+        run: npm ci
+      - name: FIRST-VISIT pins
+        run: node scripts/firstVisitPins.mjs
+      - name: Rust toolchain
+        run: rustup toolchain install stable --profile minimal -c rustfmt,clippy && rustup default stable
+      - name: Cached Rust build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            client-rs/target
+          key: client-rs-${{ runner.os }}-${{ hashFiles('client-rs/Cargo.lock') }}
+          restore-keys: client-rs-${{ runner.os }}-
+      - name: Conformance fixtures match the JS
+        working-directory: client-rs
+        run: |
+          node conformance/run-all.mjs
+          git diff --exit-code -- conformance/fixtures
+      - name: Format
+        working-directory: client-rs
+        run: cargo fmt --all --check
+      - name: Lints
+        working-directory: client-rs
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Tests
+        working-directory: client-rs
+        run: cargo test --workspace --no-fail-fast
