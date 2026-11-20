@@ -291,13 +291,16 @@ pub const SEARCH_LOOT_MAX: f64 = 4.0;
 /// `SEARCH_GOLD_PER_LEVEL`: the gold's range per player level.
 pub const SEARCH_GOLD_PER_LEVEL: [f64; 2] = [6.0, 18.0];
 
+/// The host's minter: `(good, level, rolls)` to a piece, or none when the good mints nothing.
+pub type SearchMint<'a> = dyn FnMut(&str, f64, &mut dyn FnMut() -> f64) -> Option<Value> + 'a;
+
 /// `rollSearchLoot(kind, level, mint, rolls)`: one to four pieces, the first gold (`gold(amount)` is inventory.js
 /// goldStack). Each other piece draws a good of the kind (a chest's for none) and asks `mint(good, level, rolls)`;
 /// a good that mints nothing is drawn again, four tries.
 pub fn roll_search_loot(
     kind: Option<SearchKind>,
     level: f64,
-    mint: &mut dyn FnMut(&str, f64, &mut dyn FnMut() -> f64) -> Option<Value>,
+    mint: &mut SearchMint<'_>,
     gold: &dyn Fn(f64) -> Value,
     rolls: &mut dyn FnMut() -> f64,
 ) -> Vec<Value> {

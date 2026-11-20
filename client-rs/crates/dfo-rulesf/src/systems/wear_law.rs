@@ -202,13 +202,13 @@ pub fn lay_worn_moves(
     let mut moves = Vec::new();
     let mut t: Vec<Option<Item>> = table.to_vec();
     let of = |s: i32| by_slot.iter().find(|(k, _)| *k == s).map(|(_, i)| &items[*i]);
-    for s in 0..t.len() {
+    for (s, cell) in t.iter_mut().enumerate() {
         let si = s as i32;
-        if t[s].as_ref().and_then(named).is_none() || keep.contains(&si) || same(of(si), t[s].as_ref()) {
+        if cell.as_ref().and_then(named).is_none() || keep.contains(&si) || same(of(si), cell.as_ref()) {
             continue;
         }
         moves.push(WearMove::Off(si));
-        t[s] = None;
+        *cell = None;
     }
     let mut order: Vec<(i32, usize)> = by_slot.to_vec();
     let r = slot::RIGHT_HAND;
