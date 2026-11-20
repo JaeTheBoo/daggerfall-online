@@ -7,7 +7,8 @@ use dfo_scenerules::ui::hud::hud_advance::{
     advance_reach, skill_line, stars_line, unplaced_stars, AskClock, BookSeen, Span,
 };
 use dfo_scenerules::ui::hud::hud_escort_faces::{
-    create_face_details_foe, create_face_details_person, escort_start_y, EscortFaces, layout_escort_faces, resolve_face_image,
+    create_face_details_foe, create_face_details_person, escort_start_y, layout_escort_faces, resolve_face_image,
+    EscortFaces,
 };
 use dfo_scenerules::ui::top::chat_item_link::{
     chat_items_of, chat_text_parts, match_bag_items, open_link_query, prune_pending_links, take_pending_links, BagRow,
@@ -94,7 +95,8 @@ fn ui_r5a_matches_js() {
         "facePerson" => {
             let fac = a[1].clone();
             // the fixture's `factions[id]`: the id read as a property key
-            let lookup = |id: &Value| Some(fac[dfo_scenerules::js::template_string(Some(id))].clone()).filter(|v| !v.is_null());
+            let lookup =
+                |id: &Value| Some(fac[dfo_scenerules::js::template_string(Some(id))].clone()).filter(|v| !v.is_null());
             create_face_details_person(&a[0], &lookup, f(&a[2]))
         }
         "faceDrop" => {

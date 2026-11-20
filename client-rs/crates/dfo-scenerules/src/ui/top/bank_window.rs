@@ -93,6 +93,8 @@ pub enum BankPress {
 }
 
 /// `_button(name)` without its sound: what the press opens, refuses or offers.
+/// A refused loan closes the open field in DFU (`_openInput(None)`), but the loan button is dead while a field is open,
+/// so the refusal has no field to close.
 pub fn bank_button(name: &str, s: &BankSeen) -> BankPress {
     if !bank_enabled(name, s) {
         return BankPress::Nothing;

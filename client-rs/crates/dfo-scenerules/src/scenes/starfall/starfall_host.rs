@@ -249,9 +249,10 @@ pub fn ledger_said(l: &StarLedger, was: Option<&StarLedger>, m: &Master, heart: 
     out
 }
 
-/// `STAR_AT_TEXT.circleBroken(her)`.
+/// `STAR_AT_TEXT.circleBroken(her)`: through the text table, as every other star line.
 pub fn circle_broken(her: bool) -> String {
-    if her { "Her circle is broken." } else { "Its circle is broken." }.to_string()
+    let her = serde_json::json!({ "her": if her { "yes" } else { "no" } });
+    t("starfall.at.circleBroken", "{her, select, yes {Her} other {Its}} circle is broken.", &her)
 }
 
 /// `starfallStands(now)`: the festival runs, or its last star still stands into the hour after it.

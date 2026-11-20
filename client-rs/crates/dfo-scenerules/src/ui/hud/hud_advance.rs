@@ -51,7 +51,7 @@ pub struct Unplaced {
 }
 
 /// `unplacedStars(state)`: the purses less the tree in force (the keys being sent, else the tree's), or None while
-/// the book is not open.
+/// the book is not open or its keys are neither a list nor a string (the JS throws and draws no line).
 pub fn unplaced_stars(state: &Value) -> Option<Unplaced> {
     if state.get("open") != Some(&Value::Bool(true)) {
         return None;
@@ -61,10 +61,12 @@ pub fn unplaced_stars(state: &Value) -> Option<Unplaced> {
     }
     let keys_v = pick(state.get("sending").and_then(|s| s.get("keys")))
         .or_else(|| pick(state.get("tree").and_then(|s| s.get("keys"))));
-    // a keys field that is not an array costs nothing in pointsLeft's walk over strings
+    // firmCostOf's `for...of`: a list walks its keys, a string its letters, and anything else throws (no line drawn)
     let keys: Vec<String> = match keys_v {
+        None => Vec::new(),
         Some(Value::Array(a)) => a.iter().map(crate::js::value_to_string).collect(),
-        _ => Vec::new(),
+        Some(Value::String(t)) => t.chars().map(String::from).collect(),
+        Some(_) => return None,
     };
     let or0 = |v: Option<&Value>| {
         let x = to_number(v);
