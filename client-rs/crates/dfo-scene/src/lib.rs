@@ -43,6 +43,7 @@ pub mod events;
 pub mod fabric_interior;
 pub mod festival;
 pub mod fissure;
+pub mod fissure_model;
 pub mod gambit;
 pub mod gate;
 pub mod ghostfence;
