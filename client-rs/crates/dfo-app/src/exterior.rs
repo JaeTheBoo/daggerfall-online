@@ -18,9 +18,10 @@ use dfo_assets::texture::{tex_name, TextureFile};
 use dfo_assets::woods::WoodsFile;
 use dfo_render::{BillboardBatch, MeshData, PuddleMask, SceneData, TexKey, WaterSheet};
 use dfo_scene::build::read_arena2;
+use dfo_scene::own::OwnBake;
 use dfo_terrain::bed::{body_color, pixel_bed, water_sheet};
 use dfo_terrain::continent::{Continent, GroundWoods};
-use dfo_terrain::location::{set_location_tiles, tile_origin, LocationRect};
+use dfo_terrain::location::{set_location_tiles_with, tile_origin, LocationRect};
 use dfo_terrain::nature::layout_nature;
 use dfo_terrain::sampler::{HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE};
 use dfo_terrain::stream::{Frame, StreamState, TERRAIN_DISTANCE};
@@ -34,8 +35,6 @@ use crate::world::TextureData;
 const TILE: f64 = TERRAIN_SIZE / 128.0;
 /// The town's own ground tiles sit this far over the flattened terrain, so they win the depth test.
 const TOWN_LIFT: f32 = 0.05;
-/// A town of the port's own blocks alone stands this far over its flattened land (metres): 5 cm z-fights past ~300 m.
-const BARE_TOWN_LIFT: f32 = 0.5;
 
 /// One pixel built: its ground mesh (placed), its nature flats (archive, record, base) and its water sheet.
 struct Pixel {
@@ -61,8 +60,9 @@ pub struct Ground {
     town_pixel: (i32, i32),
     /// The town pixel's stamped tiles and the location's rect; None for a pixel with no town on it.
     stamp: Option<(Vec<u8>, LocationRect)>,
-    /// A town of the port's own blocks alone: no nature stands in this rect of its pixel's tiles.
-    bare_rect: Option<LocationRect>,
+    /// No nature stands in this rect of the town pixel's tiles (layout_nature keeps a rect that meets the pixel's
+    /// edge, as a capital slice's does, out of its own clearing).
+    clear_rect: Option<LocationRect>,
     /// The town's own scene, already on its ground.
     town: SceneData,
     stream: StreamState,
@@ -95,24 +95,38 @@ fn grid_rect(loc: &Location) -> LocationRect {
 impl Ground {
     /// Location `loc`'s town `town` (dfo-scene's, at its own origin) on its pixel's ground: the town, its entry and
     /// lights are moved onto the flattened rect, and its scene is kept here (`follow` hands it back with the ground).
-    pub fn new(arena2: &Path, loc: &Location, town: &mut Loaded) -> Result<Ground, String> {
+    /// `blocks` and `own` serve the grid's blocks (the port's own first), as they served the town.
+    pub fn new(
+        arena2: &Path,
+        loc: &Location,
+        blocks: &BlocksFile,
+        own: Option<&OwnBake>,
+        town: &mut Loaded,
+    ) -> Result<Ground, String> {
         let town_pixel =
             longitude_latitude_to_map_pixel(loc.map_table_data.longitude as i32, loc.map_table_data.latitude as i32);
-        Ground::stamped(arena2, town_pixel, loc, town)
+        Ground::stamped(arena2, town_pixel, loc, blocks, own, false, town)
     }
 
     /// As `new`, on world pixel `town_pixel`: `loc` gives only the town's blocks and its type (a place past the Bay
-    /// is a row the world host makes up, as the JS stamps it).
-    pub fn stamped(arena2: &Path, town_pixel: (i32, i32), loc: &Location, town: &mut Loaded) -> Result<Ground, String> {
-        let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
-        let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
+    /// is a row the world host makes up, as the JS stamps it). A capital's slice (`capital`) flattens its whole grid,
+    /// as terrainTiles.js setLocationTiles gives a capital the pixel's rect and not its stamped tiles' bounds.
+    pub fn stamped(
+        arena2: &Path,
+        town_pixel: (i32, i32),
+        loc: &Location,
+        blocks: &BlocksFile,
+        own: Option<&OwnBake>,
+        capital: bool,
+        town: &mut Loaded,
+    ) -> Result<Ground, String> {
         let mut tiles = vec![0u8; 128 * 128];
-        // A grid of the port's own blocks alone (an Imperial City slice) stamps no BLOCKS.BSA tile: its whole grid is
-        // flattened, the land's own tiles under the town's ground meshes.
-        let stamped = set_location_tiles(loc, &blocks, &mut tiles);
-        let rect = stamped.unwrap_or_else(|| grid_rect(loc));
+        // The port's own blocks stamp their ground as BSA blocks do, so the land under an own town's ground meshes
+        // wears the same tiles. A grid that stamps nothing at all is flattened whole.
+        let stamped = set_location_tiles_with(loc, blocks, own.map(|o| &o.blocks), &mut tiles);
+        let rect = stamped.filter(|_| !capital).unwrap_or_else(|| grid_rect(loc));
         let mut g = Ground::open(arena2, town_pixel)?;
-        g.bare_rect = stamped.is_none().then_some(rect);
+        g.clear_rect = Some(rect);
         g.stamp = Some((tiles, rect));
         // The rect is flattened to one level: the sample at its middle is the town's ground.
         let samples = g.town_samples()?;
@@ -121,9 +135,7 @@ impl Ground {
             * MAX_TERRAIN_HEIGHT
             * STREAMING_TERRAIN_SCALE;
         let (ox, oy) = tile_origin(loc);
-        // A bare grid's own ground covers the land under it whole: lifted clear of the depth buffer's reach far off.
-        let lift = if stamped.is_none() { BARE_TOWN_LIFT } else { TOWN_LIFT };
-        town.shift([(ox as f64 * TILE) as f32, h as f32 + lift, (oy as f64 * TILE) as f32]);
+        town.shift([(ox as f64 * TILE) as f32, h as f32 + TOWN_LIFT, (oy as f64 * TILE) as f32]);
         g.town = std::mem::take(&mut town.scene);
         Ok(g)
     }
@@ -146,7 +158,7 @@ impl Ground {
             continent,
             town_pixel: pixel,
             stamp: None,
-            bare_rect: None,
+            clear_rect: None,
             town: SceneData::default(),
             stream: StreamState::new(TERRAIN_DISTANCE, Some(frame)),
             centre: None,
@@ -252,7 +264,7 @@ impl Ground {
             let flats =
                 layout_nature(&t.samples, &t.tilemap, x, y, ground.height(x, y), climate.climate_type, rect.as_ref())
                     .into_iter()
-                    .filter(|f| !in_tiles(self.bare_rect.filter(|_| (x, y) == self.town_pixel), f.x, f.z))
+                    .filter(|f| !in_tiles(self.clear_rect.filter(|_| (x, y) == self.town_pixel), f.x, f.z))
                     .map(|f| (nature, f.record, [f.x as f32 + o[0], f.y as f32, f.z as f32 + o[1]]))
                     .collect();
             // Its textures first: a pixel is held only once its ground's went up. An archive that will not load
@@ -361,7 +373,8 @@ mod tests {
         let reg = maps.region(r).unwrap();
         let loc = maps.location_in(&reg, r, reg.location_by_name("Arkbridge").unwrap()).unwrap();
         let mut town = Loaded::from_built(dfo_scene::load_town(&a, "Daggerfall", "Arkbridge").unwrap(), Kind::Exterior);
-        let g = Ground::new(&a, &loc, &mut town).unwrap();
+        let bytes = read_arena2(&a, "BLOCKS.BSA").unwrap();
+        let g = Ground::new(&a, &loc, &BlocksFile::new(&bytes).unwrap(), None, &mut town).unwrap();
         Some((g, town))
     }
 
