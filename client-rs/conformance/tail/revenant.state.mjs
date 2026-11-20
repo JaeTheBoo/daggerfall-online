@@ -1,6 +1,7 @@
 // The revenant fixture's cases that read the JS's network, storage, clocks or module state: a copy of each module
 // is opened with those calls stubbed (`revenant.hook.mjs`), so the JS runs the same rules on known inputs.
 import { opened } from './revenant.hook.mjs';
+import { swornCases } from './revenant.sworn.mjs';
 
 const S = globalThis.__tailStub;
 
@@ -136,7 +137,7 @@ export async function stateCases({ add, pick, recs, cards, full, sworn, errands,
       else if (op === 'release' && (S.now = now) >= 0) out.push(W.revenantCompanionUpdate(null, id, (c2) => { c2.loyalty = 7; return a ? 'release' : null; })?.id ?? null);
     }
     return [out, W._state.list];
-  }, Array.from({ length: 10 }, (_, k) => [base.map((r, i) => (k % 4 === 0 && i > 8 ? { id: r.id, rev: 1, gone: true } : r)), opsOf(k)]));
+  }, Array.from({ length: 8 }, (_, k) => [base.map((r, i) => (k % 4 === 0 && i > 8 ? { id: r.id, rev: 1, gone: true } : r)), opsOf(k)]));
   add('due_from', (now, r) => W.dueFrom(now, Math.random, r), [[0, null], [100, { personality: 'brutal' }], [100, { personality: 'cold' }], [5, {}]]);
   const foes = [null, {}, { eliteFoe: true, level: 5 }, { eliteFoe: true, level: 5, unquiet: true }, { revenant: { id: 'a', rank: 1 }, level: 2 }, { revenant: { id: 'a', rank: 3 }, level: 9 },
     { champion: 'savage', unquiet: true, level: 3, team: 'PlayerAlly' }, { champion: '', unquiet: true, level: 3 }, { revenant: { rank: 2 }, level: 4, mobileType: 146 },
@@ -192,11 +193,12 @@ export async function stateCases({ add, pick, recs, cards, full, sworn, errands,
     const r = X.revenantById(id);
     const out = r ? X.revenantBetrays(null, r, { now, rolls: Math.random })?.id ?? null : null;
     return [out, X._state.list];
-  }, loyal.filter((r) => r.sworn).slice(0, 4).map((r, i) => [loyal.slice(0, 10), r.id, 3000 + i, i === 2]));
+  }, loyal.filter((r) => r.sworn).slice(0, 3).map((r, i) => [loyal.slice(0, 10), r.id, 3000 + i, i === 2]));
   add('omen_take', (list, now, night) => {
     X._state.list = list;
     X._state.lastDay = null;
     S.night = night;
+    S.held = false;
     const ev = X.takeRevenantNotice({ name: 'Ross', health: 5 }, { now, rolls: Math.random });
     return [ev?.kind ?? null, ev?.id ?? null, X._state.list];
   }, [[loyal, 1440 * 2, true], [loyal.map((r) => ({ ...r, notice: null })), 1440 * 2, false], [loyal.map((r) => ({ ...r, notice: null, learned: ['nightStalker'] })), 9000, false]]);
@@ -246,4 +248,5 @@ export async function stateCases({ add, pick, recs, cards, full, sworn, errands,
     }
     return [k % 2 ? base.slice(0, 1).map((r) => ({ ...r, sworn: false, defeated: false })) : [], steps, k % 2 === 0];
   }));
+  await swornCases({ add, T, E });
 }

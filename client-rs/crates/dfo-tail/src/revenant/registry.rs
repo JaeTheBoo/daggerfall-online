@@ -1021,3 +1021,98 @@ impl Registry {
         self.position_of(&keep)
     }
 }
+
+/// `MAX_ANSWERS_TELL_ME_ABOUT_OR_RUMORS` (`rumorMill.js`): a person's answers.
+pub const MAX_ANSWERS: i32 = 1;
+
+impl Registry {
+    /// `revenantRumor(here, session, { rolls })`: a town's news of a living revenant whose lair is near `here`
+    /// (`px`, `py`, `region`), in its region, or (the Dread) anywhere; one time in `RUMOR_CHANCE`. `answers` is the
+    /// session's answers given, `spy` whether the person is a spymaster. Answers the record's index and the words;
+    /// the caller counts the answer. The JS mends the lairs (`mendRevenantLairs`) before the list is read.
+    #[allow(clippy::too_many_arguments)]
+    pub fn rumor(
+        &mut self,
+        px: Option<&Value>,
+        py: Option<&Value>,
+        region: Option<&Value>,
+        answers: Option<&Value>,
+        spy: bool,
+        on: bool,
+        held: bool,
+        rolls: &mut dyn FnMut() -> f64,
+    ) -> Option<(usize, String)> {
+        use super::feud::{RUMOR_CHANCE, RUMOR_NAMED, RUMOR_PX, RUMOR_WEAK};
+        if held || !on {
+            return None;
+        }
+        let (px, py) = (js::int(px)?, js::int(py)?);
+        if !(i32_of(answers) < MAX_ANSWERS || spy) {
+            return None;
+        }
+        let region = js::int(region).filter(|r| *r >= 0.0);
+        let near: Vec<usize> = (0..self.list.len())
+            .filter(|&i| {
+                let r = &self.list[i];
+                let lair = r.get("lair").filter(|l| truthy(Some(l)));
+                !flag(r, "defeated")
+                    && !flag(r, "gone")
+                    && !flag(r, "sworn")
+                    && lair.is_some_and(|l| {
+                        flag(r, "dread")
+                            || region.is_some_and(|g| js::strict_eq(l.get("region"), Some(&js::num(g))))
+                            || dfo_motor::jsmath::hypot2(to_number(l.get("px")) - px, to_number(l.get("py")) - py)
+                                <= RUMOR_PX
+                    })
+            })
+            .collect();
+        if near.is_empty() || rolls() >= RUMOR_CHANCE {
+            return None;
+        }
+        let i = near[js::pick_index(rolls(), near.len())];
+        let r = &mut self.list[i];
+        let dx = to_number(r.pointer("/lair/px")) - px;
+        let dy = to_number(r.pointer("/lair/py")) - py;
+        let mut weak = None;
+        if flag(r, "weak") && rolls() < RUMOR_WEAK {
+            let named = rolls() < RUMOR_NAMED;
+            r["weakKnown"] = json!(i32_of(r.get("weakKnown")).max(if named { 2 } else { 1 }));
+            weak = Some(named);
+        }
+        let words = super::events::rumor_words(r, dx, dy, weak);
+        r["lairKnown"] = json!(true);
+        self.touch(i);
+        Some((i, words))
+    }
+
+    /// `revenantRouted(player, f)`: the foe marked routed and the deed `routed` written (`d.deed` is `routed`).
+    pub fn routed(&mut self, f: &mut Value, d: &DeedIn, rolls: &mut dyn FnMut() -> f64) -> Option<usize> {
+        let e = f.get_mut("entity").filter(|e| truthy(Some(e)))?;
+        let mut entity = e.clone();
+        let out = self.deed_of(&mut entity, d, rolls);
+        f["entity"] = entity;
+        f["_routed"] = json!(true);
+        out
+    }
+}
+
+/// `revenantRoutable(f, { now })`: a special foe, alive, hostile and on the player, not held by its fate nor running,
+/// that may be a revenant (`candidate`: `revenantCandidate(f.entity, f)`) and whose fight saw the player brought low
+/// (`low`: `playerLowSince(harmFightSince(f.entity, now))`).
+pub fn routable(f: &Value, candidate: bool, low: bool) -> bool {
+    let held = ["dead", "_routed", "yielded", "executing", "sparing", "leaving", "fleeing"].iter().any(|k| flag(f, k));
+    if !truthy(f.get("entity"))
+        || held
+        || to_number(f.pointer("/entity/health")).partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater)
+    {
+        return false;
+    }
+    let ai = f.get("ai");
+    if !truthy(get(ai, "isHostile"))
+        || !truthy(get(ai, "detected"))
+        || get(ai, "targetIsLocalPlayer") == Some(&Value::Bool(false))
+    {
+        return false;
+    }
+    candidate && low
+}

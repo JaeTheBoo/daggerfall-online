@@ -2,8 +2,8 @@
 
 The revenant system (`src/systems/revenant/*.js`) in `dfo-tail::revenant`. There is one submodule for each JS
 file. The fixture is `conformance/tail/revenant.mjs`, with its helpers `revenant.more.mjs`, `revenant.state.mjs`,
-`revenant.hook.mjs` and `revenant.gen.mjs`. The test is `tests/revenant.rs`. It runs about 5,000 cases, and each
-one matches the JS exactly. Where the JS reads its network, storage, clocks or module state, the fixture opens a
+`revenant.sworn.mjs`, `revenant.hook.mjs` and `revenant.gen.mjs`. The test is `tests/revenant.rs`. It runs 5,154
+cases under 286 names, and each one matches the JS exactly. Where the JS reads its network, storage, clocks or module state, the fixture opens a
 private copy of the module with those calls stubbed (`?tail-stub=`), and the Rust test's closures do what the
 stubs do. `src/revenant/data.rs` is generated from the JS by `node conformance/tail/revenant.gen.mjs`, and the
 `data` case checks that it still matches.
@@ -25,12 +25,17 @@ stubs do. `src/revenant/data.rs` is generated from the JS by `node conformance/t
 | `record` | revenant.js (records) | Constants, names (DFRandom name banks), epithets, sanitize, merge, save data, portrait, killer |
 | `events` | revenant.js (cards) | Event cards, voice parts, taunt moment, flee, cornered, escape, slain and rise lines, rumor, hunt and map words |
 | `lair` | src/scenes/lairHost.js | `blocksPlaceEntrance`; the door's `nearest` search (Tamriel-wide `worldPixelOk`, tested past the Bay and at the 8192 bound) |
-| `registry` | revenant.js (module state) | `Registry`: the list and tombs, caps and trimming, deeds, a foe's deed (`revenantDeed`: born, ranked, ascended, wounded, scarred, taught, housed), slain, yielded, executed, spared, released, takes and hand-back, the daily loop (`revenantFester`), desertion and betrayal, last stand, flinch, omen, notices; beside it the candidate test, the flee roll and health, the return clock, the loot and the pick of what a killer takes |
+| `registry` | revenant.js (module state) | `Registry`: the list and tombs, caps and trimming, deeds, a foe's deed (`revenantDeed`: born, ranked, ascended, wounded, scarred, taught, housed), slain, yielded, executed, spared, released, takes and hand-back, the daily loop (`revenantFester`), desertion and betrayal, last stand, flinch, omen, notices, a town's rumor, the rout; beside it the candidate test, the flee roll and health, the return clock, the loot, the pick of what a killer takes and `routable` |
+| `arts` | revenantArts.js | Each art's draw, the taught art, `artOf`, the sworn numbers, magnitude and spell, words, ward edge, the Shield and Might bundles; `SwornArts` (the sworn half's clocks) with `step` (`swornArtStep`, the scene door as `ArtDoor`) and `mend_step` |
+| `fate` | revenantFate.js | May yield, the owner's whole kill, last stand (due, begin, roar), will, tear-away, yield and its step, slip, execution and its step, finish, spare, the dissolve, the fate model (without its callbacks), fate-held |
+| `companions` | revenantCompanions.js | `Retinue` (its clocks and owed words): the retinue's order and states, rest, call and its refusal, send away, release, errands (refusal, set out, recall, return, the wake's charge), knock, hurt, a fight won, witness, devoted, betrayal step, stars, gear given and taken, `apply_strength`, `rescale_body` |
 | `js` | (none) | The JS value rules the records are read by, the FNV hash, `idStream`, and the English `t()` with plurals |
 
 Not held by fixture cases of their own: the `errandServed.js` frames and answers (`errand_go_frame`,
-`errand_call_frame`, `book_answer`, `book_next_wait`, `errand_haul_now`), `rumor_words`, and `Registry::takes`
-(the JS's `_lastSlew` cannot be set from outside its module). `lair_after` with an `enterable` test is held.
+`errand_call_frame`, `book_answer`, `book_next_wait`, `errand_haul_now`), `Registry::takes` (the JS's `_lastSlew`
+cannot be set from outside its module) and `Registry::routed` (it is `deed_of` with `routed`, which `deed_run`
+holds). `lair_after` with an `enterable` test is held. The arts, fate and retinue run as scenarios (`sworn_art_run`,
+`fate_run`, `retinue_run`): a list and a sequence of calls, the outputs and the list after each.
 
 ## CLIENT-DECIDES
 
@@ -60,8 +65,16 @@ each draw and send the outcome.
   `betrays`). The server would need the list and the day clock, and would own the desertion roll and the split.
 - `revenant.js:537` `revenantDeed` (`Registry::deed_of`): the epithet draws and the return clock (`dueFrom`).
   The server would need the deed and the foe, and would draw both.
-- `revenantFate.js:112` `beginLastStand`: the roar and phase-two draws. Not ported.
-- `revenantArts.js:146` `drawArt`: seeded by the id, so deterministic. Not ported.
+- `revenantFate.js:176` `beginYield`: the trophy rolled at the kneel (`fate::begin_yield`, through the caller's
+  `revenantTrophy`). `:112` `beginLastStand` draws only its card's voice line; its refill and phase two are fixed.
+- `revenantArts.js:643` `swornArtStep`: when a sworn one first strikes and its cooldown (`U(FIRST)`,
+  `U(strikeCooldown)`), and so the harm it deals and the health a Siphon gives (`SwornArts::step`). `:705`
+  `swornMendStep` heals the player on the client's clock. The server would need the fight and would own both.
+  `:146` `drawArt` is seeded by the id, so every client agrees.
+- `revenant.js:1315` `revenantRumor`: whether a town tells of a revenant, which one, and whether it names its
+  weakness (`Registry::rumor`). It marks the lair and weakness known on the client's record.
+- `revenantCompanions.js:314` `sendOnErrand`: the haul's seed is the client's `Math.random` unless the caller
+  passes one (`Retinue::send_on_errand` takes it as an argument).
 
 ## DEAD?
 
@@ -72,21 +85,19 @@ None. `errandRoad.js` is live: `server/src/homeErrand.js:14` imports `ERRAND_MAX
 
 ## Skipped
 
-- `revenantArts.js` (734 lines): arts, their numbers and words, the ward and might bundles, and the sworn art step.
-  Not ported. Its pure part (`drawArt`, `taughtArt`, `artOf`, `swornArtNumbers`, `artMagnitude`, `artSpell`,
-  `artWords`, `wardEdge`) is the next piece to port. `revenantArtFrame` and `swornArtStep` drive combat AI, so
-  they stay in the runtime.
-- `revenantFate.js` (385 lines): yield, execution, spare, the tear-away, and the fate model. Not ported. The steps
-  are timers on the live entity (`yieldStep`, `executionStep`, `roarStep`). The numbers they use are already here
-  (`last_stand_health`, `stand_health`, `phase_two`).
-- `revenantCompanions.js` (807 lines): the retinue, calling and sending, errand charge clocks, gear and star
-  books, and the sworn fight step. Not ported. Its refusals and loyalty moves sit on ported rules (`gear_refusal`,
-  `loyalty_move`, `moved_loyalty`, the `errands` clock).
+- `revenantArts.js`: the hostile half, `revenantArtFrame` and its helpers (`channel`, `thrown`, `liveStep`,
+  `resolveChannel`, `stepTimers`, `endLive`). They lay marks on the ground's blow registry and drive the foe's AI
+  each frame, so they stay in the runtime. Their numbers are `arts::law`.
+- `revenantFate.js`: `kneelPose` (a sprite frame). The tear-away's `done` callback stays with the caller.
+- `revenantCompanions.js`: `swornFightStep` (it follows live entity references; it leaves the foe's level in
+  `Retinue::won_level`), the party's member objects and its `party` getter, `swornStarsBook` (a window's
+  closures), `giftablePieces` (it reads the equip table), and the pack and purse side of a release or a gift
+  (`addItem`, `addGoldPieces`): the record parts return the pieces for the caller.
 - `revenant.js` parts still in the runtime: `revenantFleeStep` (it drives the foe's AI and craft each frame; its
-  rules are `roll_flee`, `flee_health` and the `unquiet` craft machine), `revenantRumor` (it reads the session's
-  rumor state; `rumor_words` is ported), `revenantRoutable`/`revenantRoutSweep` (harm-fight timers; a rout is
-  `deed_of` with `routed`), `revenantForLair`/`releaseRevenantStand` (live claims), `ensureMirror`/`persist`
-  (storage), `inheritRevenant`, the blow and hurt listeners, and `revenantSpawnOptions`/`applyRevenant`.
+  rules are `roll_flee`, `flee_health` and the `unquiet` craft machine), `revenantRoutSweep` (it walks the
+  scene door's foes; each is `routable` then `Registry::routed`), `revenantForLair`/`releaseRevenantStand` (live
+  claims), `ensureMirror`/`persist` (storage), `inheritRevenant`, the blow and hurt listeners, and
+  `revenantSpawnOptions`/`applyRevenant`.
 - `revenantVoice.js`: a presenter hook (`setRevenantPresenter`, `revenantSay`). There is no rule in it.
 - `applySwornGear`'s armour values, persistence (`appStorage`, mirrors), and the registration listeners.
 - `src/net`: `gsWire.js` `readGsRevenant`, the `rv` ask and the Fate/Named frames are already in `dfo-wire`

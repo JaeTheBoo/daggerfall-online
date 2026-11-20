@@ -777,6 +777,339 @@ fn more(fx: &Value, name: &str, a: &A, rolls: &mut dyn FnMut() -> f64) -> Option
             json!([out, g.list, wounds, o(slew)])
         }
         "took_home_line" => json!(events::took_home_line(a.v(0), &taken(a.v(1)?))),
+        _ => return late(name, a, rolls),
+    })
+}
+
+/// The arts', fate's and the retinue's cases.
+fn late(name: &str, a: &A, rolls: &mut dyn FnMut() -> f64) -> Option<Value> {
+    static RULES: std::sync::OnceLock<ItemRules> = std::sync::OnceLock::new();
+    let rules = RULES.get_or_init(ItemRules::default);
+    let slim = |list: &[Value]| -> Value {
+        Value::Array(
+            list.iter()
+                .map(|r| {
+                    let mut m = Map::new();
+                    for k in ["id", "rev", "sworn", "defeated", "rank", "companion", "history"] {
+                        if let Some(v) = r.get(k) {
+                            m.insert(k.into(), v.clone());
+                        }
+                    }
+                    Value::Object(m)
+                })
+                .collect(),
+        )
+    };
+    let named = |it: &Value| it.get("name").and_then(Value::as_str).unwrap_or("thing").to_string();
+    Some(match name {
+        "draw_art" => o(arts::draw_art(a.v(0), a.v(1))),
+        "taught_art" => o(arts::taught_art(a.v(0), a.v(1))),
+        "art_of" => o(arts::art_of(a.v(0))),
+        "sworn_art_numbers" => arts::sworn_art_numbers(a.v(0)).to_value(),
+        "art_magnitude" => n(arts::art_magnitude(a.f(0), a.f(1))),
+        "art_spell" => arts::art_spell(a.s(0), a.of(1), a.f(2), a.f(3)),
+        "art_words" => o(arts::art_words(a.v(0), a.v(1).and_then(Value::as_bool), a.b(2))),
+        "ward_edge" => arts::ward_edge(a.v(0)),
+        "shield_bundle" => arts::shield_bundle(a.f(0), a.f(1)),
+        "might_bundle" => arts::might_bundle(a.f(0), a.f(1)),
+        "sworn_art_run" => {
+            let rs = a.v(0)?.as_array()?;
+            let foes0 = a.v(1)?.as_array()?;
+            let mut s = arts::SwornArts::default();
+            let mut out = Vec::new();
+            for fr in a.v(2)?.as_array()? {
+                let now = num(&fr["now"]);
+                if let Some(m) = fr.get("mend") {
+                    let standing: Vec<&str> = m["standing"]
+                        .as_array()
+                        .map(|l| l.iter().filter_map(Value::as_str).collect())
+                        .unwrap_or_default();
+                    let got = s.mend_step(&m["entity"], num(&m["after"]), rs, &|id| standing.contains(&id), now);
+                    out.push(match got {
+                        Some((i, heal, say)) => json!([i, n(heal), [say]]),
+                        None => json!([null, 0, []]),
+                    });
+                    continue;
+                }
+                let body = json!({ "entity": { "health": fr["hp"] }, "dead": false, "_knockedOut": fr["ko"] == json!(true), "ai": { "feet": [0, 0, 0] } });
+                let mut foes = foes0.clone();
+                let me = (fr["self"] == json!(true)).then(|| {
+                    foes.push(body.clone());
+                    foes.len() - 1
+                });
+                let other = json!({ "dead": false, "entity": { "health": 10, "team": null }, "ai": { "feet": [2, 0, 0], "isHostile": true } });
+                let target = match fr["target"].as_i64() {
+                    None => arts::ArtTarget::None,
+                    Some(-1) => arts::ArtTarget::Other(&other),
+                    Some(i) => arts::ArtTarget::Foe(i as usize),
+                };
+                let clear = |_: &Value, b: &Value| b.get(1).and_then(Value::as_f64) != Some(9.0);
+                let door = arts::ArtDoor { foes: &foes, me, level: num(&fr["level"]), clear: &clear };
+                let who = fr["who"].as_u64()? as usize;
+                let door = (fr["noDoor"] != json!(true)).then_some(&door);
+                out.push(match s.step(&body, &rs[who], door, target, now, rolls) {
+                    Some(act) => json!([
+                        act.art,
+                        act.cast.map_or(Value::Null, |c| c["effects"][0]["magnitudeBaseLow"].clone()),
+                        act.hurt.iter().map(|(i, x)| json!([i, n(*x)])).collect::<Vec<_>>(),
+                        n(act.heal),
+                        act.say.into_iter().collect::<Vec<_>>(),
+                    ]),
+                    None => json!([null, null, [], 0, []]),
+                });
+            }
+            json!(out)
+        }
+        "rumor_run" => {
+            let mut g = registry::Registry { list: a.v(0)?.as_array()?.clone(), ..Default::default() };
+            let (here, session) = (a.v(1), a.v(2));
+            let at = |k: &str| here.and_then(|h| h.get(k));
+            let answers = session.and_then(|s| s.get("numAnswersGivenTellMeAboutOrRumors"));
+            let spy = session.is_some_and(|s| s["isSpyMaster"] == json!(true));
+            let words = if session.is_some() && here.is_some() {
+                g.rumor(at("px"), at("py"), at("region"), answers, spy, true, a.b(3), rolls)
+            } else {
+                None
+            };
+            let count = match (&words, answers) {
+                (Some(_), x) => json!(dfo_tail::revenant::js::i32_of(x) + 1),
+                (None, x) => x.cloned().unwrap_or(Value::Null),
+            };
+            let marks: Vec<Value> = g
+                .list
+                .iter()
+                .map(|r| {
+                    json!([
+                        r["rev"],
+                        r.get("weakKnown").cloned().unwrap_or(Value::Null),
+                        r.get("lairKnown").cloned().unwrap_or(Value::Null)
+                    ])
+                })
+                .collect();
+            json!([o(words.map(|(_, w)| w)), count, marks])
+        }
+        "routable" => {
+            let f = a.v(0)?;
+            let list = a.v(2).and_then(Value::as_array).cloned().unwrap_or_default();
+            let g = registry::Registry { list, ..Default::default() };
+            let c = registry::candidate(f.get("entity"), Some(f), true, false, g.hunting().len());
+            json!(registry::routable(f, c, a.b(1)))
+        }
+        "owners_whole_kill" => json!(fate::owners_whole_kill(a.b(0), a.b(1), a.b(2))),
+        "fate_held" => json!(fate::fate_held(a.v(0))),
+        "fate_dissolve" => o(fate::fate_dissolve(a.v(0)?, a.f(1)).map(|x| x.map(n).to_vec())),
+        "fate_run" => {
+            let mut g = registry::Registry { list: a.v(0)?.as_array()?.clone(), ..Default::default() };
+            let first = g.list[0].clone();
+            let mut f = a.v(1)?.clone();
+            let mut out = Vec::new();
+            for op in a.v(2)?.as_array()? {
+                let p = A(op.as_array()?);
+                let p_name = Some("Ross");
+                out.push(match p.s(0)? {
+                    "may" => json!(fate::may_yield(&g, &f, true)),
+                    "due" => json!(fate::last_stand_due(&g, &f, true)),
+                    "stand" => {
+                        let z = p.v(3).and_then(Value::as_bool);
+                        let mut answer = |_: f64| z.unwrap_or(false);
+                        let roar: Option<&mut dyn FnMut(f64) -> bool> = z.map(|_| &mut answer as &mut dyn FnMut(f64) -> bool);
+                        o(fate::begin_last_stand(&mut g, &mut f, p.f(1), p.f(2), 500.0, roar, p_name, rolls))
+                    }
+                    "roar" => json!(fate::roar_step(&mut f, p.f(1))),
+                    "will" => json!(fate::will_holds(&g, &f)),
+                    "tear" => {
+                        fate::begin_tear_away(&mut f, p.f(1));
+                        Value::Null
+                    }
+                    "yield" => {
+                        let level = p.i(2);
+                        let mut trophy = |r: &Value, e: Option<&Value>, rolls: &mut dyn FnMut() -> f64| {
+                            let mut mint = |ti: f64, lv: i32, rolls: &mut dyn FnMut() -> f64| {
+                                let mut rm = || ((rolls() * 10.0).floor() as i64) % (i64::from(lv) + 1);
+                                let material = rm().max(rm());
+                                let value = (rolls() * 100.0).floor();
+                                (value != 0.0).then(|| json!({ "group": "Weapons", "templateIndex": n(ti), "material": material, "value": n(value) }))
+                            };
+                            let mut rarity = |item: &mut Value, tier: &str, rolls: &mut dyn FnMut() -> f64| {
+                                item["rarity"] = json!(tier);
+                                item["roll"] = json!(rolls());
+                            };
+                            let items = e.and_then(|e| e.get("items"));
+                            trophy::revenant_trophy(rules, Some(r), items, level, rolls, &mut mint, &mut rarity)
+                        };
+                        o(fate::begin_yield(&mut g, &mut f, p.f(1), 500.0, false, p_name, &mut trophy, rolls))
+                    }
+                    "ystep" => {
+                        let feet = p.v(1).and_then(Value::as_array).map(|l| [0, 1, 2].map(|i| num(&l[i])));
+                        o(fate::yield_step(&mut f, feet, p.f(2), false))
+                    }
+                    "slip" => {
+                        let id = f.pointer("/entity/revenant/id").and_then(Value::as_str).unwrap_or("");
+                        let r = g.by_id(id).cloned().unwrap_or_else(|| first.clone());
+                        let archive = f.get("archive").filter(|v| !v.is_null()).cloned();
+                        fate::slip_event(&r, p_name, archive.as_ref(), None, 500.0, rolls)
+                    }
+                    "model" => {
+                        let words = |tr: &Value| trophy::trophy_kind_words(rules, Some(tr));
+                        o(fate::fate_model(&g, &f, p.f(1), 3.0, &words))
+                    }
+                    "exec" => o(fate::begin_execution(&g, &mut f, p.f(1), p_name, rolls)),
+                    "xstep" => o(fate::execution_step(&mut f, p.f(1))),
+                    "finish" => json!(fate::finish_execution(&mut g, &mut f, 500.0, false)),
+                    "spare" => {
+                        let free = p.f(2) < 4.0;
+                        match fate::begin_spare(&mut g, &mut f, p.f(1), 500.0, false, free, p_name, &named, rolls) {
+                            Some((i, state, back, ev)) => json!([g.list[i]["id"], state, ev, back]),
+                            None => Value::Null,
+                        }
+                    }
+                    "spareDone" => json!(fate::spare_done(&f, p.f(1))),
+                    "dissolve" => o(fate::fate_dissolve(&f, p.f(1)).map(|x| x.map(n).to_vec())),
+                    _ => return None,
+                });
+            }
+            json!([out, f, slim(&g.list)])
+        }
+        "retinue_run" => {
+            let mut g = registry::Registry { list: a.v(0)?.as_array()?.clone(), ..Default::default() };
+            let mut ret =
+                companions::Retinue { player: Some(json!({ "name": "Ross", "level": 6 })), ..Default::default() };
+            let wild = a.b(2).then_some("Only one walks with you here.");
+            let mut shared = a.b(4);
+            let used = a.f(3);
+            let label = |k: &str, x: f64| format!("{k} x{}", dfo_tail::revenant::js::num_string(x));
+            let haul = |won: bool| errands::Haul {
+                won,
+                gold: if won { 40.0 } else { 3.0 },
+                key: None,
+                units: if won { vec![("iron".into(), 2.0)] } else { vec![] },
+                items: vec![],
+            };
+            let sword =
+                json!({ "group": "Weapons", "templateIndex": 120, "value": 50, "name": "Longsword", "material": 2 });
+            let shield =
+                json!({ "group": "Armor", "templateIndex": 109, "value": 20, "name": "Kite Shield", "material": 2 });
+            let value = |it: &Value| it.get("value").and_then(Value::as_f64).unwrap_or(0.0);
+            let may = |it: &Value| {
+                it["templateIndex"].as_f64().is_some_and(|t| t.trunc() == t)
+                    && !dfo_tail::revenant::js::truthy(it.get("questItem"))
+            };
+            let left = |it: &Value| it.get("gold").is_some_and(|g| !g.is_null()) || !may(it);
+            let pack = registry::PackRules { value: &value, left: &left, name: &named };
+            let ids = |v: Option<&Value>| -> Vec<String> {
+                v.and_then(Value::as_array)
+                    .map(|l| l.iter().filter_map(Value::as_str).map(str::to_string).collect())
+                    .unwrap_or_default()
+            };
+            let mut now_s = 0.0;
+            let mut said: Vec<Value> = Vec::new();
+            let mut out = Vec::new();
+            for op in a.v(1)?.as_array()? {
+                let p = A(op.as_array()?);
+                if p.v(2).is_some_and(Value::is_number) {
+                    now_s = p.f(2);
+                }
+                let x = p.s(1).unwrap_or("");
+                let ground = companions::Ground { wild, used, slots: 3.0, shared };
+                let err = |r: Result<(), String>| r.err().map_or(Value::Null, Value::String);
+                out.push(match p.s(0)? {
+                    "retinue" => {
+                        json!(companions::retinue(&g).into_iter().map(|i| g.list[i]["id"].clone()).collect::<Vec<_>>())
+                    }
+                    "call" => err(ret.call(&mut g, x, p.f(2), &ground)),
+                    "send" => json!(ret.send_away(&mut g, x, p.f(2), p.b(3))),
+                    "release" => o(ret.release(&mut g, x, now_s).map(|_| x)),
+                    "knock" => json!(ret.knock(&mut g, x, p.f(2))),
+                    "rest" => {
+                        let i = g.index_of(x)?;
+                        n(ret.rest_until(&mut g, i, p.f(2)))
+                    }
+                    "hurt" => {
+                        companions::Retinue::hurt(&mut g, x, p.f(2), p.f(3));
+                        g.by_id(x)?["companion"].clone()
+                    }
+                    "won" => {
+                        ret.won_level.push((x.into(), p.f(2)));
+                        let (i, lifted) = ret.fight_won(&mut g, x, now_s);
+                        said.extend(lifted.map(|l| json!(["pop", l])));
+                        o(i.map(|_| x))
+                    }
+                    "errandNo" => o(ret.errand_refusal(&mut g, x, p.f(2))),
+                    "errand" => {
+                        let seed = p.v(5).cloned();
+                        err(ret.send_on_errand(
+                            &mut g,
+                            x,
+                            p.s(2),
+                            p.s(3),
+                            p.f(4),
+                            seed.as_ref(),
+                            p.f(6),
+                            (p.f(4), 0.0),
+                            shared,
+                            rolls,
+                        ))
+                    }
+                    "abroad" => o(companions::abroad_words(g.by_id(x), p.f(2), shared)),
+                    "charge" => {
+                        ret.charge_errands(&mut g, p.f(1), p.f(2), p.f(3), p.b(4), p.f(5));
+                        json!(g.sworn().into_iter().map(|r| r["companion"]["errand"].clone()).collect::<Vec<_>>())
+                    }
+                    "back" => {
+                        let h = haul(p.b(3));
+                        o(ret.return_from_errand(&mut g, x, p.f(2), Some(&h), &label).map(errands::Haul::to_value))
+                    }
+                    "recall" => json!(ret.recall(&mut g, x, p.f(2))),
+                    "wake" => {
+                        shared = p.b(4);
+                        let won = p.b(6);
+                        let mut haul_for = |_: &Value| Some(haul(won));
+                        let (words, lines, _) =
+                            ret.wake(&mut g, p.f(1), (p.f(2), p.f(3)), shared, f64::NAN, &mut haul_for, &label);
+                        said.extend(words.into_iter().map(|w| json!(["card", w])));
+                        said.extend(lines.into_iter().map(|l| json!(["pop", l])));
+                        Value::Null
+                    }
+                    "witness" => {
+                        let st = ids(p.v(2));
+                        json!(companions::Retinue::witness(&mut g, p.v(1), &|id| st.iter().any(|s| s == id), now_s))
+                    }
+                    "devoted" => {
+                        let st = ids(p.v(1));
+                        o(companions::Retinue::devoted_with_you(&g, &|id| st.iter().any(|s| s == id))
+                            .map(|i| g.list[i]["id"].clone()))
+                    }
+                    "betray" => {
+                        let st = ids(p.v(3));
+                        let i = companions::Retinue::betrayal_step(
+                            &mut g,
+                            p.v(1)?,
+                            p.f(2),
+                            &|id| st.iter().any(|s| s == id),
+                            false,
+                            now_s,
+                            rolls,
+                            &pack,
+                        );
+                        o(i.map(|i| g.list[i]["id"].clone()))
+                    }
+                    "stars" => match ret.set_stars(&mut g, x, p.v(2), None, now_s) {
+                        Ok(set) => json!(set),
+                        Err(s) => json!(s),
+                    },
+                    "give" => {
+                        let it = if p.s(2) == Some("sword") { &sword } else { &shield };
+                        match ret.give_gear(&mut g, rules, x, it, None, None, p.b(3), p.b(4), now_s) {
+                            Ok(_) => Value::Null,
+                            Err(s) => json!(s),
+                        }
+                    }
+                    "take" => json!(ret.take_gear(&mut g, x, p.s(2)?, now_s)),
+                    _ => return None,
+                });
+            }
+            json!([out, said, slim(&g.list)])
+        }
         _ => return None,
     })
 }
@@ -823,6 +1156,10 @@ fn revenant_matches_the_js() {
             let want = norm(case.get("r").unwrap_or(&Value::Null));
             let got = norm(&got);
             if got != want || at != draws.len() {
+                if let Ok(dir) = std::env::var("REVENANT_DIFF") {
+                    let _ = std::fs::write(format!("{dir}/{name}.{count}.js.json"), want.to_string());
+                    let _ = std::fs::write(format!("{dir}/{name}.{count}.rs.json"), got.to_string());
+                }
                 if fails.len() < 40 {
                     let a = serde_json::to_string(&args).unwrap_or_default();
                     fails.push(format!(

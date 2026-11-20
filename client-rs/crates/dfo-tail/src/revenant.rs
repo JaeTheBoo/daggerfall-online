@@ -9,9 +9,12 @@
 //! The outcomes the JS client still decides (the loot, the trophy, an errand's haul when the home does not serve it)
 //! are ported so the client predicts the same, and listed in `notes/revenant.md` under CLIENT-DECIDES.
 
+pub mod arts;
+pub mod companions;
 pub mod data;
 pub mod errands;
 pub mod events;
+pub mod fate;
 pub mod feud;
 pub mod gear;
 pub mod js;

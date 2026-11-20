@@ -14,7 +14,7 @@ use super::unquiet::{
     wound_words,
 };
 
-fn kind_of(r: Option<&Value>) -> Option<&'static str> {
+pub(crate) fn kind_of(r: Option<&Value>) -> Option<&'static str> {
     int(get(r, "mobileType")).and_then(|t| enemy_display_name(t as i64))
 }
 
