@@ -4,6 +4,9 @@
 //!
 //! The JS reads settings and module latches itself; the fixture records each as an input column and the Rust takes
 //! it as an argument. Stateful tables come in runs of a fixed length, each from a fresh object.
+//!
+//! The fixture holds one FNV-1a 64 digest of each row's outputs. With `MOTOR_FIXTURE_FULL=1 node
+//! conformance/camera.fixture.mjs` run first, a mismatch shows the JS's outputs and the first one that differs.
 use dfo_motor::camera::bob::{BobFrame, BobStyle, HeadBobber};
 use dfo_motor::camera::eye::{EyeAction, EyeBody, EyeView};
 use dfo_motor::camera::interaction::{next_mode, InteractionMode, MODES};
@@ -59,9 +62,24 @@ fn same(a: f64, b: f64) -> bool {
     a.to_bits() == b.to_bits() || (a.is_nan() && b.is_nan())
 }
 
-/// One recorded table: its rows split into inputs and outputs.
+/// FNV-1a 64 over doubles' little-endian bytes, a NaN as the canonical one, as camera.fixture.mjs digest.
+fn digest(v: &[f64]) -> u64 {
+    v.iter()
+        .flat_map(|&x| if x.is_nan() { f64::NAN } else { x }.to_le_bytes())
+        .fold(0xcbf2_9ce4_8422_2325u64, |h, b| {
+            (h ^ b as u64).wrapping_mul(0x0100_0000_01b3)
+        })
+}
+
+/// A row's expected outputs: their digest, and the outputs themselves when the full fixture is there.
+struct Want {
+    digest: u64,
+    full: Option<Vec<f64>>,
+}
+
+/// One recorded table: its rows split into inputs and what the outputs must be.
 struct Table {
-    rows: Vec<(Vec<f64>, Vec<f64>)>,
+    rows: Vec<(Vec<f64>, Want)>,
 }
 
 /// The tally: rows compared, and the first few rows that part from the JS.
@@ -73,17 +91,29 @@ struct Tally {
 }
 
 impl Tally {
-    fn check(&mut self, name: &str, i: usize, ins: &[f64], want: &[f64], got: &[f64]) {
+    fn check(&mut self, name: &str, i: usize, ins: &[f64], want: &Want, got: &[f64]) {
         self.rows += 1;
-        let ok = want.len() == got.len() && want.iter().zip(got).all(|(a, b)| same(*a, *b));
-        if !ok {
-            self.bad_count += 1;
-            if self.bad.len() < 20 {
-                self.bad.push(format!(
-                    "{name}[{i}] in {ins:?}\n  js   {want:?}\n  rust {got:?}"
-                ));
-            }
+        if digest(got) == want.digest {
+            return;
         }
+        self.bad_count += 1;
+        if self.bad.len() >= 20 {
+            return;
+        }
+        let js = match &want.full {
+            Some(w) => match w.iter().zip(got).position(|(a, b)| !same(*a, *b)) {
+                Some(k) => format!("{w:?}, output {k} differs first"),
+                None => format!("{w:?} ({} outputs, rust {})", w.len(), got.len()),
+            },
+            None => format!(
+                "digest {:016x}, rust {:016x} (run MOTOR_FIXTURE_FULL=1 for the outputs)",
+                want.digest,
+                digest(got)
+            ),
+        };
+        self.bad.push(format!(
+            "{name}[{i}] in {ins:?}\n  js   {js}\n  rust {got:?}"
+        ));
     }
 }
 
@@ -162,7 +192,7 @@ fn mat(s: &[f64]) -> [f32; 16] {
 }
 
 /// The stateless tables: one function of the inputs each.
-fn pure(name: &str, x: &[f64], mul: &[(Vec<f64>, Vec<f64>)]) -> Option<Vec<f64>> {
+fn pure(name: &str, x: &[f64], mul: &[(Vec<f64>, Want)]) -> Option<Vec<f64>> {
     Some(match name {
         "asin" => vec![asin(x[0])],
         "pow" => vec![pow(x[0], x[1]), pow(x[0], x[1])],
@@ -553,10 +583,14 @@ fn eye_row(v: &mut EyeView, x: &[f64]) -> Vec<f64> {
     out
 }
 
-fn replay(dir: &str) -> (usize, Tally) {
+fn replay(dir: &str, full_path: &str) -> (usize, Tally) {
     let text = std::fs::read_to_string(format!("{dir}camera.json"))
         .expect("run node client-rs/conformance/run-all.mjs");
     let json: Value = serde_json::from_str(&text).unwrap();
+    // the JS's outputs (MOTOR_FIXTURE_FULL=1), table name to base64 doubles, when written
+    let full: Option<Value> = std::fs::read_to_string(full_path)
+        .ok()
+        .and_then(|s| serde_json::from_str(&s).ok());
     let mut tables: HashMap<String, Table> = HashMap::new();
     let mut order = Vec::new();
     for t in json["tables"].as_array().unwrap() {
@@ -565,14 +599,29 @@ fn replay(dir: &str) -> (usize, Tally) {
             t["nIn"].as_u64().unwrap() as usize,
             t["nOut"].as_u64().unwrap() as usize,
         );
+        let n_rows = t["rows"].as_u64().unwrap() as usize;
         let data = doubles(t["data"].as_str().unwrap());
-        assert_eq!(
-            data.len(),
-            (n_in + n_out) * t["rows"].as_u64().unwrap() as usize
-        );
+        assert_eq!(data.len(), n_in * n_rows);
+        let digests: Vec<u64> = base64(t["digests"].as_str().unwrap())
+            .chunks(8)
+            .map(|w| u64::from_le_bytes(w.try_into().unwrap()))
+            .collect();
+        assert_eq!(digests.len(), n_rows);
+        let outs = full
+            .as_ref()
+            .and_then(|f| f[&name].as_str())
+            .map(doubles)
+            .filter(|o| o.len() == n_out * n_rows);
         let rows = data
-            .chunks(n_in + n_out)
-            .map(|r| (r[..n_in].to_vec(), r[n_in..].to_vec()))
+            .chunks(n_in)
+            .zip(digests)
+            .enumerate()
+            .map(|(i, (x, digest))| {
+                let full = outs
+                    .as_ref()
+                    .map(|o| o[i * n_out..(i + 1) * n_out].to_vec());
+                (x.to_vec(), Want { digest, full })
+            })
             .collect();
         order.push(name.clone());
         tables.insert(name, Table { rows });
@@ -689,7 +738,15 @@ fn camera_matches_js_bit_for_bit() {
             )
             .into()
         });
-    let (stateful, tally) = replay(&dir);
+    let full = match std::env::var("CAMERA_FIXTURES") {
+        Ok(_) => format!("{dir}full.json"),
+        Err(_) => concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../conformance/fixtures/camera-full/camera.json"
+        )
+        .into(),
+    };
+    let (stateful, tally) = replay(&dir, &full);
     eprintln!(
         "camera: {} rows, {stateful} stateful tables, {} part from the JS",
         tally.rows, tally.bad_count

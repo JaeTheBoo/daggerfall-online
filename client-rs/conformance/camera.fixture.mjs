@@ -2,9 +2,12 @@
 // lookFilter, lockOn, travelCamera, seaZoom, walkMode, interactionMode) and the motor's render eye, driven over
 // scripted and seeded random inputs. crates/dfo-motor/tests/camera.rs must land on the same bits.
 //
-// Each table is rows of doubles, `nIn` inputs then `nOut` outputs, packed as base64 little-endian float64: a bool is
-// 1 or 0, and an absent value (null) is a 0 presence column then a 0. `first` repeats the first row as short numbers
-// for a reader. Settings and module latches the JS reads itself are passed explicitly and recorded as inputs.
+// Each table row is `nIn` inputs and `nOut` outputs, all doubles: a bool is 1 or 0, and an absent value (null) is a 0
+// presence column then a 0. `data` holds the inputs as base64 little-endian float64; `digests` one FNV-1a 64 per row
+// over its outputs' little-endian bytes (a NaN as the canonical one), as base64 little-endian u64s. `first` repeats
+// the first row as short numbers for a reader. Settings and module latches the JS reads itself are passed explicitly
+// and recorded as inputs. MOTOR_FIXTURE_FULL=1 also writes the outputs to the git-ignored fixtures/camera-full/ (a
+// soak's to <dir>/full.json), where the test names the first output that differs.
 // CAMERA_SOAK=<dir> (with CAMERA_SOAK_N=<scale>) writes a longer random run there instead (not committed; the test
 // reads it with CAMERA_FIXTURES=<dir>).
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -27,6 +30,7 @@ import { colliderOfPlace } from '../../game-server/src/places.js';
 const here = dirname(fileURLToPath(import.meta.url));
 const SOAK = process.env.CAMERA_SOAK;
 const N = SOAK ? Number(process.env.CAMERA_SOAK_N ?? 20) : 1;
+const FULL = !!process.env.MOTOR_FIXTURE_FULL;
 
 /** xorshift128 on 32-bit words. */
 function rng(seed) {
@@ -54,6 +58,22 @@ function table(name, nIn, nOut) {
     if (ins.length !== nIn || outs.length !== nOut) throw new Error(`${name}: ${ins.length}/${outs.length}`);
     rows.push([...ins, ...outs].map(Number));
   };
+}
+const f64s = (nums) => Buffer.from(new Float64Array(nums).buffer).toString('base64');
+const word = new DataView(new ArrayBuffer(8));
+/** FNV-1a 64 over doubles' little-endian bytes, a NaN as the canonical one; tests/camera.rs computes the same. */
+function digest(nums) {
+  let h = 0xcbf29ce484222325n;
+  for (const x of nums) {
+    word.setFloat64(0, Number.isNaN(x) ? NaN : x, true);
+    for (let i = 0; i < 8; i++) h = ((h ^ BigInt(word.getUint8(i))) * 0x100000001b3n) & 0xffffffffffffffffn;
+  }
+  return h;
+}
+function u64s(list) {
+  const out = Buffer.alloc(8 * list.length);
+  list.forEach((v, i) => out.writeBigUInt64LE(v, 8 * i));
+  return out.toString('base64');
 }
 const short = (x) => (Number.isFinite(x) ? Number(x.toPrecision(6)) : String(x));
 
@@ -457,11 +477,18 @@ const walkEye = table('motor_eye', 6, 10);
 const out = SOAK ?? join(here, 'fixtures', 'camera');
 mkdirSync(out, { recursive: true });
 const json = {
-  stairs: Buffer.from(new Float64Array(stairs).buffer).toString('base64'),
+  stairs: f64s(stairs),
   tables: tables.map((t) => ({
     name: t.name, nIn: t.nIn, nOut: t.nOut, rows: t.rows.length, first: t.rows[0]?.map(short) ?? [],
-    data: Buffer.from(new Float64Array(t.rows.flat()).buffer).toString('base64'),
+    data: f64s(t.rows.flatMap((r) => r.slice(0, t.nIn))),
+    digests: u64s(t.rows.map((r) => digest(r.slice(t.nIn)))),
   })),
 };
 writeFileSync(join(out, 'camera.json'), JSON.stringify(json));
+if (FULL) {
+  const dir = SOAK ?? join(here, 'fixtures', 'camera-full');
+  mkdirSync(dir, { recursive: true });
+  const outs = Object.fromEntries(tables.map((t) => [t.name, f64s(t.rows.flatMap((r) => r.slice(t.nIn)))]));
+  writeFileSync(join(dir, SOAK ? 'full.json' : 'camera.json'), JSON.stringify(outs));
+}
 console.log(`camera fixture: ${tables.length} tables, ${tables.reduce((n, t) => n + t.rows.length, 0)} rows`);

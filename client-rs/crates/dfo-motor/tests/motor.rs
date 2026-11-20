@@ -1,5 +1,6 @@
 //! Replays every motor trace `conformance/motor.fixture.mjs` recorded from the JS PlayerMotor and requires the Rust
-//! motor's whole state to match the JS's bits after every frame.
+//! motor's whole state to match the JS's bits after every frame. The fixture holds one FNV-1a 64 digest per frame;
+//! with `MOTOR_FIXTURE_FULL=1 node conformance/motor.fixture.mjs` run first, a mismatch names the fields that differ.
 use dfo_motor::collider::Collider;
 use dfo_motor::motor::{HeightAction, Input, PlayerMotor, Stats};
 use serde_json::Value;
@@ -125,8 +126,34 @@ fn same(a: f64, b: f64) -> bool {
     a.to_bits() == b.to_bits() || (a.is_nan() && b.is_nan())
 }
 
+/// FNV-1a 64 over a state, as motor.fixture.mjs stateDigest: each field's little-endian bits (NaN canonical), the
+/// bool mask, the height action, then 0 for no ground key or 1 and its bytes.
+fn digest(f: &[f64], b: u32, h: u8, g: &Option<String>) -> u64 {
+    let mut bytes: Vec<u8> = f
+        .iter()
+        .flat_map(|&x| if x.is_nan() { f64::NAN } else { x }.to_le_bytes())
+        .collect();
+    bytes.extend(b.to_le_bytes());
+    bytes.push(h);
+    match g {
+        None => bytes.push(0),
+        Some(k) => {
+            bytes.push(1);
+            bytes.extend(k.as_bytes());
+        }
+    }
+    bytes.iter().fold(0xcbf2_9ce4_8422_2325u64, |h, &b| {
+        (h ^ b as u64).wrapping_mul(0x0100_0000_01b3)
+    })
+}
+
+/// The JS's full states (MOTOR_FIXTURE_FULL=1) by trace name, when written.
+fn full(path: &str) -> Option<Value> {
+    serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()
+}
+
 /// Replays one fixture folder; returns (traces, frames, the traces that part from the JS).
-fn replay(dir: &str) -> (usize, usize, Vec<String>) {
+fn replay(dir: &str, full: &Option<Value>) -> (usize, usize, Vec<String>) {
     let read = |f: &str| -> Value {
         serde_json::from_str(
             &std::fs::read_to_string(format!("{dir}{f}"))
@@ -174,16 +201,14 @@ fn replay(dir: &str) -> (usize, usize, Vec<String>) {
             m.acc = from_hex(&t["acc"]);
         }
         let mut row: Vec<Value> = vec![Value::Null; 7];
-        let mut want_f = vec![0.0f64; fields.len()];
-        let (mut want_b, mut want_h, mut want_g) = (0u32, 0u8, None::<String>);
+        let digests: Vec<u64> = base64(t["digests"].as_str().unwrap())
+            .chunks(8)
+            .map(|w| u64::from_le_bytes(w.try_into().unwrap()))
+            .collect();
+        let delta_rows = t["frames"].as_array().unwrap();
+        assert_eq!(digests.len(), delta_rows.len(), "{name}: digests per frame");
         traces += 1;
-        for (i, (delta, s)) in t["frames"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .zip(t["states"].as_array().unwrap())
-            .enumerate()
-        {
+        for (i, (delta, &want)) in delta_rows.iter().zip(&digests).enumerate() {
             for op in t["ops"]
                 .as_array()
                 .unwrap()
@@ -219,19 +244,21 @@ fn replay(dir: &str) -> (usize, usize, Vec<String>) {
                 from_hex(&row[2]),
             );
             frames += 1;
-            for ch in s["c"].as_array().unwrap() {
-                want_f[ch[0].as_u64().unwrap() as usize] = from_hex(&ch[1]);
-            }
-            if let Some(b) = s.get("b") {
-                want_b = b.as_u64().unwrap() as u32;
-            }
-            if let Some(h) = s.get("h") {
-                want_h = h.as_u64().unwrap() as u8;
-            }
-            if let Some(g) = s.get("g") {
-                want_g = g.as_str().map(str::to_string);
-            }
             let (got_f, got_b, got_h, got_g) = state(&m, c);
+            let got = digest(&got_f, got_b, got_h, &got_g);
+            if got == want {
+                continue;
+            }
+            let Some(s) = full.as_ref().map(|f| &f[name][i]).filter(|s| s.is_array()) else {
+                bad.push(format!(
+                    "{name} frame {i}: digest {got:016x} want {want:016x} (run MOTOR_FIXTURE_FULL=1 node conformance/motor.fixture.mjs for the fields)"
+                ));
+                break;
+            };
+            let want_f: Vec<f64> = s[0].as_array().unwrap().iter().map(from_hex).collect();
+            let want_b = s[1].as_u64().unwrap() as u32;
+            let want_h = s[2].as_u64().unwrap() as u8;
+            let want_g = s[3].as_str().map(str::to_string);
             let mut diffs = Vec::new();
             for (k, (&g, &w)) in got_f.iter().zip(&want_f).enumerate() {
                 if !same(g, w) {
@@ -258,10 +285,13 @@ fn replay(dir: &str) -> (usize, usize, Vec<String>) {
             if got_g != want_g {
                 diffs.push(format!("groundKey got {got_g:?} want {want_g:?}"));
             }
-            if !diffs.is_empty() {
-                bad.push(format!("{name} frame {i}: {}", diffs.join("; ")));
-                break;
+            if diffs.is_empty() {
+                diffs.push(
+                    "digest only: the full states are stale, rerun MOTOR_FIXTURE_FULL=1".into(),
+                );
             }
+            bad.push(format!("{name} frame {i}: {}", diffs.join("; ")));
+            break;
         }
     }
     (traces, frames, bad)
@@ -279,7 +309,7 @@ fn fnv64(bytes: &[u8]) -> String {
 fn motor_matches_js_bit_for_bit() {
     // MOTOR_FIXTURES names a soak run's folder (motor.fixture.mjs MOTOR_SOAK) in place of the committed one
     if let Ok(d) = std::env::var("MOTOR_FIXTURES") {
-        let (traces, frames, bad) = replay(&format!("{d}/"));
+        let (traces, frames, bad) = replay(&format!("{d}/"), &full(&format!("{d}/full.json")));
         println!("motor soak: {traces} traces, {frames} frames");
         assert!(
             bad.is_empty(),
@@ -290,7 +320,8 @@ fn motor_matches_js_bit_for_bit() {
         return;
     }
     let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../conformance/fixtures/");
-    let (mut traces, mut frames, mut bad) = replay(&format!("{root}motor/"));
+    let full = full(&format!("{root}motor-full/full.json"));
+    let (mut traces, mut frames, mut bad) = replay(&format!("{root}motor/"), &full);
     // The ARENA2 traces are regenerated from the game data, never committed; arena2.json says what a run must hold.
     let manifest: Value = serde_json::from_str(
         &std::fs::read_to_string(format!("{root}motor/arena2.json")).expect("arena2.json"),
@@ -309,7 +340,7 @@ fn motor_matches_js_bit_for_bit() {
                 "{f} differs from arena2.json: rerun node conformance/run-all.mjs"
             );
         }
-        let (t, n, b) = replay(&real);
+        let (t, n, b) = replay(&real, &full);
         assert_eq!(t, manifest["traces"].as_array().unwrap().len());
         (traces, frames) = (traces + t, frames + n);
         bad.extend(b);
