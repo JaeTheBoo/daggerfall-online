@@ -6,6 +6,7 @@ use common::{read_arena2, Shots, H, W};
 use dfo_arena::pvp::kit::kit_slot_of;
 use dfo_assets::img::ImgFile;
 use dfo_assets::palette::DfPalette;
+use dfo_sysb::naval::captain_tree;
 use dfo_ui::hud::Art;
 use dfo_ui::image::img_rgba;
 use dfo_ui::image::{load_img_art, UiImage};
@@ -14,6 +15,7 @@ use dfo_ui::native::{draw_rect, Metrics};
 use dfo_ui::spellbook::spell_icon_rect;
 use dfo_ui::Quads;
 use dfo_ui_desk::bank::{price_row, BankPurchaseWindow, PurchaseArt, PurchaseRow};
+use dfo_ui_desk::captain::{CaptainInfo, CaptainLaw, CaptainSky, CaptainSkyData, CaptainStar};
 use dfo_ui_desk::iconpicker::{panel_origin, SpellIconPicker, CLASSIC_ICONS_HEADER};
 use dfo_ui_desk::itemmaker::{EnchantRow, ItemMakerArt, ItemMakerState, ItemMakerWindow, MakerLabels, MakerTab};
 use dfo_ui_desk::lockpick::{LockView, LockpickWindow, Pin, PinPhase};
@@ -409,10 +411,57 @@ impl SkyState for Revenant {
                 ),
                 ("The Road".into(), "Missions and loyalty: mission odds, loot, travel time, loyalty and rest.".into()),
             ],
-            note: Some(
-                "Changing its stars is free, but not while it's away. Its health and damage change at once.".into(),
-            ),
+            notes: vec![
+                "Changing its stars is free, but not while it's away. Its health and damage change at once.".into()
+            ],
         }
+    }
+}
+
+/// The captain tree's law from dfo-sysb, as the world fills it.
+struct SysbLaw;
+
+impl CaptainLaw for SysbLaw {
+    fn held(&self, ids: &[String], points: i64) -> Vec<String> {
+        let pts = if points == i64::MAX { f64::INFINITY } else { points as f64 };
+        captain_tree::held_stars(&serde_json::json!(ids), pts).into_iter().map(String::from).collect()
+    }
+    fn way_to(&self, held: &[String], id: &str) -> Option<Vec<String>> {
+        captain_tree::way_to(&serde_json::json!(held), id).map(|w| w.into_iter().map(String::from).collect())
+    }
+    fn takes_back(&self, held: &[String], id: &str) -> Vec<String> {
+        captain_tree::takes_back(&serde_json::json!(held), id).into_iter().map(String::from).collect()
+    }
+    fn star_stats(&self, held: &[String]) -> Vec<(String, f64)> {
+        let s = captain_tree::star_stats(&serde_json::json!(held));
+        captain_tree::CAPTAIN_STATS.iter().zip(s).map(|(k, v)| (k.to_string(), v)).collect()
+    }
+}
+
+/// The captain's sky of client-rs/conformance/shots/uia/desk-captain.js: level 4, 1,234 of 2,500 XP, three points,
+/// the Helm and Trimmed Sheets held.
+fn captain_data() -> CaptainSkyData {
+    let kind = |k: &str| match k {
+        "start" => NodeKind::Start,
+        "notable" => NodeKind::Notable,
+        "keystone" => NodeKind::Keystone,
+        _ => NodeKind::Small,
+    };
+    CaptainSkyData {
+        stars: captain_tree::captain_stars()
+            .iter()
+            .map(|st| CaptainStar {
+                id: st.id.into(),
+                sec: st.sec.into(),
+                kind: kind(st.kind),
+                x: st.pos[0],
+                y: st.pos[1],
+                stats: st.stats.iter().map(|(k, v)| (k.to_string(), *v)).collect(),
+            })
+            .collect(),
+        edges: captain_tree::captain_edges().into_iter().map(|(a, b)| (a.into(), b.into())).collect(),
+        captain: CaptainInfo { xp: 1234.0, level: 4, points: 3, next: Some(2500.0) },
+        committed: vec!["helm".into(), "m_way1".into()],
     }
 }
 
@@ -577,6 +626,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         sky.draw(&mut q, &s.f3, &rv, &mut up);
     }
     shots.push(("sky", q));
+
+    let mut q = Quads::new();
+    let law = SysbLaw;
+    let cap = CaptainSky::new(captain_data(), &law);
+    let mut sky = SkyWindow::new(&cap, w, h, false);
+    {
+        let (gpu, ui) = (&s.gpu, &mut s.ui);
+        let mut up = |p: &UiImage| ui.upload(gpu, p.width, p.height, &p.rgba);
+        sky.draw(&mut q, &s.f3, &cap, &mut up);
+    }
+    shots.push(("captain", q));
 
     let mut q = Quads::new();
     draw_rect(&mut q, Metrics { s: 1.0, ox: 0.0, oy: 0.0 }, 0.0, 0.0, w, h, [0.0, 0.0, 0.0, 1.0]);
