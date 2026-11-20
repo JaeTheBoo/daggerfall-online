@@ -71,6 +71,11 @@ impl Layers {
         self.banners.queue.push(honour_entry(aura, key).into_iter().collect());
     }
 
+    /// The Spire HUD's button under window `(x, y)`, as last drawn.
+    pub fn spire_hit(&self, x: f64, y: f64) -> Option<eg::SpireRequest> {
+        self.spire.hit(x, y)
+    }
+
     /// A line said near the player: a bubble over the speaker.
     pub fn said(&mut self, id: &str, text: &str, now_ms: f64) {
         self.names.hear(&HeardLine { id: id.into(), text: text.into(), at: now_ms, ..HeardLine::default() });

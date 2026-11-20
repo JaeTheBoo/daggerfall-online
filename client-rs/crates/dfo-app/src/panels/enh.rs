@@ -384,7 +384,7 @@ impl EnhPanel {
                 MerchantRequest::Exit => Out::SendClose(Intent::Shop(ShopAsk::Exit)),
                 MerchantRequest::Press(i) => match shop(p).1.get(i) {
                     Some(ShopAsk::Exit) => Out::SendClose(Intent::Shop(ShopAsk::Exit)),
-                    Some(a) => Out::Send(Intent::Shop(a.clone())),
+                    Some(a) => Out::Send(Intent::Shop(*a)),
                     None => Out::None,
                 },
                 MerchantRequest::Inside => Out::None,

@@ -309,9 +309,19 @@ pub fn ask(screen: PanelId, verb: &str, args: Vec<String>) -> Intent {
     Intent::Ui(UiAsk { screen: screen.name().into(), verb: verb.into(), args })
 }
 
+/// Window `screen`'s request `verb`, by the name the world knows it (a window with no [`PanelId`], as the hotbar).
+pub fn ask_named(screen: &str, verb: &str, args: Vec<String>) -> Intent {
+    Intent::Ui(UiAsk { screen: screen.into(), verb: verb.into(), args })
+}
+
 /// A window crate's request as an [`Intent::Ui`]: its variant is the verb, its fields (as the crate prints them,
 /// named ones as `name=value`, strings unquoted) the arguments.
 pub fn req<R: std::fmt::Debug>(screen: PanelId, r: &R) -> Intent {
+    req_named(screen.name(), r)
+}
+
+/// [`req`] for a screen with no [`PanelId`] (the Spire's HUD).
+pub fn req_named<R: std::fmt::Debug>(screen: &str, r: &R) -> Intent {
     let text = format!("{r:?}");
     let (verb, rest) = text.split_at(text.find([' ', '(', '{']).unwrap_or(text.len()));
     // One outer pair only: a last field such as `Some(3)` keeps its own parenthesis.
@@ -322,7 +332,7 @@ pub fn req<R: std::fmt::Debug>(screen: PanelId, r: &R) -> Intent {
         .or_else(|| rest.strip_prefix('{').and_then(|r| r.strip_suffix('}')))
         .unwrap_or(rest)
         .trim();
-    ask(screen, verb, split_top(inner).into_iter().map(|a| unquote(&a)).collect())
+    ask_named(screen, verb, split_top(inner).into_iter().map(|a| unquote(&a)).collect())
 }
 
 /// `a, b(c, d), "e, f"` at its top level: `a`, `b(c, d)`, `"e, f"`.
@@ -672,6 +682,13 @@ impl Panels {
             };
             self.carry(out, player, skin);
         }
+    }
+
+    /// A press over the world on the HUD's own buttons (the Spire's touch row, its decrees); true when one took it.
+    pub fn hud_click(&mut self, x: f64, y: f64) -> bool {
+        let Some(r) = self.layers.spire_hit(x, y) else { return false };
+        self.intents.push(req_named("spire", &r));
+        true
     }
 
     /// The native point of window pixels `(x, y)` at the last draw's size.

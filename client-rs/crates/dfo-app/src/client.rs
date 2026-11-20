@@ -29,11 +29,16 @@ use crate::screenart::ScreenArt;
 use crate::screens::{Ctx, Screen, Screens};
 use crate::sprites::Sprites;
 use crate::world::{self, TextureData};
+use dfo_ui_social::loot_banner::BannerSound;
 
 /// The game server's input batch (gsWire.js: inputs go every 50 ms), the tick intents are handed over at.
 pub const TICK: f64 = 0.05;
 /// The scene hosts' cap on a frame's step (dungeon.js `Math.min(0.1, ...)`): a stall is not a leap.
 pub const MAX_DT: f64 = 0.1;
+
+/// soundClips.js `ArenaFanfareLevelUp` and `LevelUp`: the loot banners' fanfare and the codex's chime.
+const SOUND_ARENA_FANFARE_LEVEL_UP: u32 = 32;
+const SOUND_LEVEL_UP: u32 = 96;
 
 pub struct Client {
     pub source: Box<dyn WorldSource>,
@@ -284,7 +289,9 @@ impl Client {
             self.input.push(i);
         }
         let overlay = self.screens.is_open() || self.panels.is_open();
-        let asks = self.panels.pads.tick(dt, &self.screens.bindings, overlay, self.panel_size());
+        let (plus, targets) = (self.skin().is_plus(), self.panels.targets());
+        self.panels.pads.poll();
+        let asks = self.panels.pads.tick(dt, &self.screens.bindings, overlay, self.panel_size(), plus, targets);
         self.pad_requests(asks);
         if std::mem::take(&mut self.screens.settings_changed) {
             use dfo_ui::menu::PauseState;
@@ -449,8 +456,17 @@ impl Client {
         self.panels.theme = store.get("UI/PlusTheme", "").to_string();
         self.panels.vitals = self.source.view().hud;
         self.panels.heading = (self.cam.yaw as f64 / std::f64::consts::TAU).rem_euclid(1.0);
-        // shortcut: the loot banners' fanfare and chime are synthesised in the JS; no DAGGER.SND id stands in yet.
-        self.panels.layers.sounds.clear();
+        // lootBanner.js `sound`: the top tiers' fanfare while the port's own sounds are on (enhancedSoundsOn), else
+        // the codex's chime for a first find; both are DAGGER.SND clips (soundClips.js).
+        let own_sounds =
+            skin.is_enhanced() && self.screens.store.get("pref:soundEnhancements", "true").eq_ignore_ascii_case("true");
+        for s in self.panels.layers.sounds.drain(..) {
+            match s {
+                BannerSound::Fanfare if own_sounds => self.screens.sounds.push(SOUND_ARENA_FANFARE_LEVEL_UP),
+                BannerSound::Fanfare => {}
+                BannerSound::Chime => self.screens.sounds.push(SOUND_LEVEL_UP),
+            }
+        }
         if let Some(s) = self.panels.classic.take() {
             self.screens.open(s, &Ctx::of(&*self.source));
         }
@@ -533,8 +549,12 @@ impl Client {
 
     /// A pointer event for the DFO window up (none while a classic screen is up); true when it took it.
     fn panel_pointer(&mut self, ev: impl FnOnce(Option<(f64, f64)>) -> PEv<'static>, x: f64, y: f64) -> bool {
-        if self.screens.is_open() || !self.panels.is_open() {
+        if self.screens.is_open() {
             return false;
+        }
+        if !self.panels.is_open() {
+            // The HUD's own buttons (the Spire's) take a press over the world.
+            return matches!(ev(None), PEv::Down { right: false, .. }) && self.panels.hud_click(x, y);
         }
         let Some(art) = self.screens.art.as_ref() else { return false };
         let skin = self.skin();
@@ -583,8 +603,37 @@ impl Client {
                 // A tap activates what the ray meets; a swing's first stroke attacks (a held swing's repeats do not).
                 R::Tap { .. } => self.input.push(dfo_intent::Intent::Activate),
                 R::Attack { repeat: false, .. } => self.input.push(dfo_intent::Intent::Attack),
-                // shortcut: the crossbar, haptics, the pad cursor's draw and focus steps have no host here yet; wire
-                // them with the Enhanced Plus controller layer.
+                R::Cursor(at) => self.panels.pad_cursor = at,
+                // The pad's cursor jumps to the window's next control that way; the layer answers the new point.
+                R::FocusStep(dir) => {
+                    let from = self.panels.pad_cursor.unwrap_or(self.pointer_at);
+                    if let Some((x, y)) = crate::panels::pads::focus_step(&self.panels.targets(), from, dir) {
+                        let mut out = Vec::new();
+                        self.panels.pads.gamepad.focus_moved(x, y, &mut out);
+                        self.pointer(x, y);
+                        self.pad_requests(out);
+                    }
+                }
+                R::QuickAct { x, y } => {
+                    self.click(x, y, true);
+                    self.release(x, y, true);
+                }
+                // A crossbar slot is the hotbar's: the world reads its slot (set * 8 + position).
+                R::Crossbar(n) => self.input.push(crate::panels::ask_named("hotbar", "Crossbar", vec![n.to_string()])),
+                R::CrossbarSet(set) => self.panels.pads.crossbar_set = set,
+                R::Haptic(ms) => self.panels.pads.haptic(ms),
+                R::Text(t) => {
+                    for ch in t.chars() {
+                        let code = format!("Key{}", ch.to_ascii_uppercase());
+                        let ev = PEv::Key { code: &code, ch: Some(ch), own: false };
+                        if let Some(art) = self.screens.art.as_ref() {
+                            let skin = self.skin();
+                            self.panels.input(ev, Ctx::of(&*self.source).player, art, skin);
+                        }
+                    }
+                }
+                // shortcut: a window's tab strip does not turn by the pad (CycleTab), nor does the look filter follow
+                // ControllerLook; the touch-only holds are the touch layer's own.
                 _ => {}
             }
         }
