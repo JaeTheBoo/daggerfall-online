@@ -21,6 +21,9 @@ dfo-economy = { path = "../dfo-economy" }
 # the potion clock (pvpPotions.js) and the survival boons (needs.js), for the status tips
 dfo-combat = { path = "../dfo-combat" }
 dfo-travel = { path = "../dfo-travel" }
+# the professions' law (names, the crafter's limit) and the Firmament's XP percent, for the craft lines
+dfo-trades = { path = "../dfo-trades" }
+dfo-powers = { path = "../dfo-powers" }
 # the Iliac Hand catalog (cardById, cardRules) and its hand limits
 dfo-realm = { path = "../dfo-realm" }
 # the pack pages' item tests: enchanted (dfo-items), rarity (dfo-loot), the wallet (dfo-sysb), the spellbook (dfo-magic)
