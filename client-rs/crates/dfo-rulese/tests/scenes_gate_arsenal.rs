@@ -120,7 +120,10 @@ fn arsenal_runs() {
                     m.insert("now".into(), json!(o.now));
                     m.insert("color".into(), json!(o.color));
                     m.insert("order".into(), json!(o.order));
-                    m.insert("dir".into(), o.dir.map_or(Value::Null, |d| json!([common::num(d[0]), common::num(d[1])])));
+                    m.insert(
+                        "dir".into(),
+                        o.dir.map_or(Value::Null, |d| json!([common::num(d[0]), common::num(d[1])])),
+                    );
                     if let Some(f) = o.free {
                         m.insert("free".into(), json!(f));
                     }

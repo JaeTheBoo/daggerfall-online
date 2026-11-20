@@ -182,11 +182,9 @@ impl GateArsenal {
                     out.push(ArsenalHit::Land(Blow { pct: l.pct / k, base: l.base / k, ..so }));
                 }
             }
-            "gaze" => {
-                if gaze_holds(atk.x, atk.z, px, pz, yaw) {
-                    out.push(ArsenalHit::Land(so));
-                    self.blind_at = now;
-                }
+            "gaze" if gaze_holds(atk.x, atk.z, px, pz, yaw) => {
+                out.push(ArsenalHit::Land(so));
+                self.blind_at = now;
             }
             _ => {}
         }
@@ -226,7 +224,8 @@ impl GateArsenal {
         }
         let name = p.line(a).name;
         let from = |x: f64, z: f64| [px - x, pz - z];
-        let order = |color, text: String, dir| ArsenalOrder { name, t: share, now: last, color, order: text, dir, free: None };
+        let order =
+            |color, text: String, dir| ArsenalOrder { name, t: share, now: last, color, order: text, dir, free: None };
         let o = match a.key {
             "chains" => {
                 if !mine_marked {

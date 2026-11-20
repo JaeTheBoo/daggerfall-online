@@ -135,7 +135,8 @@ impl<H: SquareHost> SquareGround<H> {
     /// Bay is laid, and, where the page has idle moments, until the warm has read it.
     pub fn ground_in(&mut self, h: &H, sq: Square) -> Option<H::Scan> {
         self.fresh(h);
-        if !h.country() || !(h.land() > 0.0) {
+        // `!(land() > 0)`: a land that is not a number is not laid
+        if !h.country() || h.land().is_nan() || h.land() <= 0.0 {
             return None;
         }
         if let Some((_, g)) = self.kept.iter().find(|(k, _)| *k == sq) {

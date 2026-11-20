@@ -100,8 +100,13 @@ pub fn elemental_resistance_chance(effects: &[Value], el: i64) -> f64 {
 }
 
 /// `RESIST_NAMES`: the flags the resistance channel names.
-const RESIST_NAMES: [(i64, &str); 5] =
-    [(flag::FIRE, "fire"), (flag::FROST, "frost"), (flag::SHOCK, "shock"), (flag::POISON, "poison"), (flag::MAGIC, "magic")];
+const RESIST_NAMES: [(i64, &str); 5] = [
+    (flag::FIRE, "fire"),
+    (flag::FROST, "frost"),
+    (flag::SHOCK, "shock"),
+    (flag::POISON, "poison"),
+    (flag::MAGIC, "magic"),
+];
 
 /// `savingChance(element, effectFlags, target, modifier, pierce)`: `(immune, chance)` - the chance 5 to 95, or immune.
 pub fn saving_chance(el: i64, effect_flags: i64, t: &SaveTarget, modifier: f64, pierce: f64) -> (bool, f64) {
@@ -218,7 +223,8 @@ pub fn resistance_rows(t: &SaveTarget) -> Vec<ResistRow> {
             let w = elemental_resistance_chance(&t.active_effects, el);
             // `+ 0.0`: Math.max(0, -0) is +0
             let ward = dfo_items::js::round(if w.is_nan() || w == 0.0 { 0.0 } else { w }).clamp(0.0, 100.0) + 0.0;
-            let total = if immune { 100.0 } else { dfo_items::js::round(100.0 - (100.0 - ward) * (1.0 - chance / 100.0)) };
+            let total =
+                if immune { 100.0 } else { dfo_items::js::round(100.0 - (100.0 - ward) * (1.0 - chance / 100.0)) };
             ResistRow { label, save: chance, ward, total, immune: immune || ward >= 100.0 }
         })
         .collect()

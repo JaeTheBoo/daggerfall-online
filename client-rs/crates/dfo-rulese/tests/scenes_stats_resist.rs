@@ -23,7 +23,12 @@ fn target(v: &Value) -> s::SaveTarget {
         bio_magic: common::f(&v["bio"][0]),
         bio_poison: common::f(&v["bio"][1]),
         bio_disease: common::f(&v["bio"][2]),
-        resist: v["resist"].as_array().unwrap().iter().map(|r| (r[0].as_str().unwrap().into(), common::f(&r[1]))).collect(),
+        resist: v["resist"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| (r[0].as_str().unwrap().into(), common::f(&r[1])))
+            .collect(),
         willpower: common::f(&v["willpower"]),
         active_effects: v["effects"].as_array().unwrap().clone(),
     }

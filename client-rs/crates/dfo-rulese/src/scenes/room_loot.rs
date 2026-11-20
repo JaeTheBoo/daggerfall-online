@@ -81,8 +81,8 @@ pub fn room_base_level(own: f64, partners: &[f64]) -> f64 {
             }
         }
     });
-    // Math.max(1, Math.min(MAX, lv)): NaN would carry, but lv is never NaN here
-    lv.min(ROOM_LEVEL_MAX).max(1.0)
+    // Math.max(1, Math.min(MAX, lv)): lv is never NaN here
+    lv.clamp(1.0, ROOM_LEVEL_MAX)
 }
 
 /// `roomBaseGender(name)`: a draw off the container's own name.
