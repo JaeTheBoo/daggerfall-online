@@ -2,3 +2,5 @@
 //! dfo-travel's.
 
 pub mod status;
+pub mod loot;
+pub mod switch;
