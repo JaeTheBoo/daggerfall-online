@@ -1,0 +1,15 @@
+[package]
+name = "dfo-ui-intro"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "DFO Online's front screens: the intro landscape and cue, the title flame, character slots, pack picker, tutorial and leveling choices, drawn with dfo-ui."
+
+[dependencies]
+dfo-assets = { path = "../dfo-assets" }
+dfo-ui = { path = "../dfo-ui" }
+
+[dev-dependencies]
+dfo-render = { path = "../dfo-render" }
+png = "0.18"
+serde_json.workspace = true
