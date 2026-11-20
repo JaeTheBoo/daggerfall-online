@@ -3,6 +3,7 @@
 //!
 //! It draws what it is handed ([`SceneData`], textures by [`TexKey`]) from where the camera is; it decides nothing.
 
+pub mod aura_pixel;
 pub mod banner;
 pub mod bolts;
 pub mod camera;
