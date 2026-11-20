@@ -9,6 +9,7 @@ use std::sync::mpsc::{channel, Receiver};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
+use crate::panels::{decode_png_bytes, decode_webp_bytes};
 use dfo_assets::fnt::FntFile;
 use dfo_audio::engine::AudioEngine;
 use dfo_audio::theme::{ThemeClip, INTRO_THEME_GAIN, MENU_THEME_GAIN};
@@ -20,13 +21,39 @@ use dfo_ui::Quads;
 use dfo_ui_intro::film_build::build_film_data;
 use dfo_ui_intro::intro_cue::{intro_camera_at, Land, MENU_FADE_SECONDS};
 use dfo_ui_intro::intro_film::{FilmData, IntroFilm};
-use dfo_ui_intro::intro_screen::{IntroArt, IntroAsk, IntroHit, IntroScreen, CITY_WAIT_MS};
+use dfo_ui_intro::intro_screen::{IntroArt, IntroAsk, IntroHit, IntroScreen, CITY_WAIT_MS, DOORS_FADE_MS};
 use dfo_ui_intro::intro_sky::{sky_uniforms, IntroSky};
 
-/// theme.mp3, the repo's own asset (`src/assets/intro`).
-// shortcut: read from the repo at run time like the dragon's art; ship it beside the binary when the app is packaged.
+/// theme.mp3: the shipped copy in the `assets` folder beside the binary (`assets/intro/theme.mp3`), else the repo's
+/// own (`src/assets/intro`) for a build run from the tree.
 fn theme_path() -> std::path::PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../src/assets/intro/theme.mp3")
+    let exe = std::env::current_exe().ok();
+    shipped_or_repo(exe.as_deref().and_then(Path::parent), "intro/theme.mp3", "src/assets/intro/theme.mp3")
+}
+
+/// `<exe dir>/assets/<shipped>` when that file is there, else `<repo>/<repo_rel>`.
+fn shipped_or_repo(exe_dir: Option<&Path>, shipped: &str, repo_rel: &str) -> std::path::PathBuf {
+    exe_dir
+        .map(|d| d.join("assets").join(shipped))
+        .filter(|p| p.is_file())
+        .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..").join(repo_rel))
+}
+
+/// The brand mark (`brandMark.js`, branding/dfo-online.png) and the two credits (`interkarma`, `nexus`), uploaded.
+fn intro_art(ui: &mut UiRenderer, gpu: &Gpu) -> IntroArt {
+    let exe = std::env::current_exe().ok();
+    let mut load = |shipped: &str, repo: &str, webp: bool| {
+        let bytes = std::fs::read(shipped_or_repo(exe.as_deref().and_then(Path::parent), shipped, repo)).ok()?;
+        let img = if webp { decode_webp_bytes(&bytes) } else { decode_png_bytes(&bytes) }.ok()?;
+        Some((ui.upload(gpu, img.width, img.height, &img.rgba), img.width as f64, img.height as f64))
+    };
+    IntroArt {
+        logo: load("branding/dfo-online.png", "src/assets/branding/dfo-online.png", false),
+        credits: [
+            load("intro/interkarma.webp", "src/assets/intro/interkarma.webp", true),
+            load("intro/nexus.webp", "src/assets/intro/nexus.webp", true),
+        ],
+    }
 }
 
 /// What the front door tells the window after a frame.
@@ -53,6 +80,10 @@ pub struct FrontDoor {
     engine: Arc<Mutex<AudioEngine>>,
     duck: bool,
     revealed: bool,
+    /// The brand mark and the credits' logos (repo assets), each None when it did not load (the JS's fallback).
+    art: IntroArt,
+    /// After the landing: the title drawn offscreen, faded in over the held film, and when the fade began.
+    menu: Option<(wgpu::Texture, dfo_ui::TexId, (u32, u32), Instant)>,
 }
 
 impl FrontDoor {
@@ -81,6 +112,7 @@ impl FrontDoor {
             theme_tx.send(clip)
         });
         let (screen, _) = IntroScreen::new(false, false, freeze_at);
+        let art = intro_art(&mut ui, gpu);
         Some(FrontDoor {
             screen,
             ui,
@@ -96,6 +128,8 @@ impl FrontDoor {
             engine,
             duck: false,
             revealed: false,
+            art,
+            menu: None,
         })
     }
 
@@ -154,8 +188,8 @@ impl FrontDoor {
                     }
                 }
                 IntroAsk::DuckAtFirstPress => self.duck = true,
-                // shortcut: the menu opens at once over the window, not faded over the held film; fade it when the
-                // title screen can draw over a landscape.
+                // The menu fades in over the held film (`onReveal`); the native title is opaque, so once faded in
+                // it covers the film (the JS's enhanced menu leaves the film showing through).
                 IntroAsk::Reveal { .. } => self.revealed = true,
                 IntroAsk::HoldTitle(_) | IntroAsk::FocusMenu | IntroAsk::Release => {}
             }
@@ -212,18 +246,89 @@ impl FrontDoor {
                     self.sky.draw(gpu, target, &sky_uniforms(&cam, t, w, h, false));
                 }
             }
-            self.screen.draw_over(&mut q, &self.font, &IntroArt::default(), w, h);
+            self.screen.draw_over(&mut q, &self.font, &self.art, w, h);
             self.ui.draw(gpu, target, width, height, &q, None);
         } else {
-            self.screen.draw(&mut q, &self.font, &IntroArt::default(), w, h);
+            self.screen.draw(&mut q, &self.font, &self.art, w, h);
             self.ui.draw(gpu, target, width, height, &q, Some(wgpu::Color::BLACK));
         }
     }
+}
+
+impl FrontDoor {
+    /// Whether the title landed: the window draws the title into [`Self::menu_target`] and [`Self::draw_fading`].
+    pub fn revealed(&self) -> bool {
+        self.revealed
+    }
+
+    /// The offscreen picture the title is drawn into while it fades in (made at the window's size).
+    pub fn menu_target(&mut self, gpu: &Gpu, width: u32, height: u32) -> wgpu::TextureView {
+        if self.menu.as_ref().is_none_or(|m| m.2 != (width, height)) {
+            let tex = gpu.device.create_texture(&wgpu::TextureDescriptor {
+                label: Some("front door menu"),
+                size: wgpu::Extent3d { width, height, depth_or_array_layers: 1 },
+                mip_level_count: 1,
+                sample_count: 1,
+                dimension: wgpu::TextureDimension::D2,
+                format: self.format,
+                usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
+                view_formats: &[],
+            });
+            let id = self.ui.bind(gpu, &tex.create_view(&Default::default()));
+            let began = self.menu.as_ref().map_or_else(Instant::now, |m| m.3);
+            self.menu = Some((tex, id, (width, height), began));
+        }
+        self.menu.as_ref().map(|m| m.0.create_view(&Default::default())).expect("made above")
+    }
+
+    /// The held film with the title over it at the fade's share; true once the fade is over (the door can go).
+    pub fn draw_fading(&self, gpu: &Gpu, target: &wgpu::TextureView, width: u32, height: u32) -> bool {
+        let Some((_, id, _, began)) = &self.menu else { return true };
+        let k = menu_fade(began.elapsed().as_secs_f64() * 1000.0);
+        self.draw(gpu, target, width, height);
+        let mut q = Quads::new();
+        let (w, h) = (width as f64, height as f64);
+        q.push(
+            dfo_ui::Quad { tex: Some(*id), x: 0.0, y: 0.0, w, h, uv: dfo_ui::FULL_UV, color: [1.0, 1.0, 1.0, k] }
+                .soft(),
+        );
+        self.ui.draw(gpu, target, width, height, &q, None);
+        k >= 1.0
+    }
+}
+
+/// The menu's share over the held film `ms` after the landing: 0 to 1 over DOORS_FADE_MS.
+fn menu_fade(ms: f64) -> f64 {
+    (ms / DOORS_FADE_MS).clamp(0.0, 1.0)
 }
 
 /// The first press on the title after a carried landing ducks the score (`duck`), over the menu's fade.
 pub fn duck(engine: &Mutex<AudioEngine>) {
     if let Ok(mut e) = engine.lock() {
         e.set_theme_level(MENU_THEME_GAIN, MENU_FADE_SECONDS);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_menu_fades_in_over_doors_fade_ms() {
+        assert_eq!(menu_fade(0.0), 0.0);
+        assert_eq!(menu_fade(DOORS_FADE_MS / 2.0), 0.5);
+        assert_eq!(menu_fade(DOORS_FADE_MS * 3.0), 1.0);
+    }
+
+    #[test]
+    fn the_theme_is_found_beside_the_binary_first() {
+        let dir = std::env::temp_dir().join(format!("dfo-film-{}", std::process::id()));
+        let shipped = dir.join("assets/intro/theme.mp3");
+        std::fs::create_dir_all(shipped.parent().unwrap()).unwrap();
+        let repo = shipped_or_repo(Some(&dir), "intro/theme.mp3", "src/assets/intro/theme.mp3");
+        assert!(repo.ends_with("src/assets/intro/theme.mp3"), "no shipped file: the repo's");
+        std::fs::write(&shipped, b"x").unwrap();
+        assert_eq!(shipped_or_repo(Some(&dir), "intro/theme.mp3", "src/assets/intro/theme.mp3"), shipped);
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

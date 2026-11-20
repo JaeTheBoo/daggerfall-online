@@ -380,7 +380,8 @@ fn text_at(out: &mut Quads, font: &Font, text: &str, cx: f64, y: f64, scale: f64
     let mut x = (cx - w / 2.0).round();
     let mut buf = [0u8; 4];
     for ch in text.chars() {
-        x = draw_text(out, font, ch.encode_utf8(&mut buf), x, y, scale, color) + spacing;
+        // draw_text answers the advance, not the end x
+        x += draw_text(out, font, ch.encode_utf8(&mut buf), x, y, scale, color) + spacing;
     }
 }
 
@@ -421,6 +422,17 @@ impl IntroScreen {
                 let a = |c: [f64; 4]| [c[0], c[1], c[2], c[3] * film];
                 fill(out, 0.0, 0.0, w, h, a(rgba(0xd5d8d4, if self.reduced { 0.0 } else { f.cloud * 0.88 })));
                 fill(out, 0.0, 0.0, w, h, a(rgba(0x030609, f.shade)));
+                // .intro-vignette: clear to 28%, then darker to the corners
+                let edge = rgba(0x010305, 0.0);
+                radial(
+                    out,
+                    w,
+                    h,
+                    0.5,
+                    0.48,
+                    &[(0.28, a(edge)), (0.7, a(rgba(0x010305, 0.35))), (1.0, a(rgba(0x010305, 0.88)))],
+                    8.0,
+                );
                 let bar = (h * 0.055).round();
                 fill(out, 0.0, 0.0, w, bar, a(rgba(0x040608, 1.0)));
                 fill(out, 0.0, h - bar, w, bar, a(rgba(0x040608, 1.0)));
@@ -430,18 +442,29 @@ impl IntroScreen {
                         continue;
                     }
                     let col = rgba(INK, o);
-                    text_at(out, font, &c.text.to_uppercase(), w / 2.0, h / 2.0 - 60.0, 2.0, col, 4.0);
-                    if let Some((tex, tw, th)) = art.credits[k] {
-                        let s = ((w * 0.62) / tw).min((h * 0.29) / th);
-                        out.push(Quad {
-                            tex: Some(tex),
-                            x: (w - tw * s) / 2.0,
-                            y: h / 2.0 - 30.0,
-                            w: tw * s,
-                            h: th * s,
-                            uv: FULL_UV,
-                            color: [1.0, 1.0, 1.0, o],
-                        });
+                    // .intro-credit: the caption over the logo, 22 px apart, the pair centred; Nexus's box is smaller
+                    let (mw, mh) = if c.key == "nexus" { (0.45, 0.17) } else { (0.62, 0.29) };
+                    let text_h = font.fnt.fixed_height as f64 * 2.0;
+                    let img = art.credits[k].map(|(tex, tw, th)| {
+                        // max-width / max-height with width:auto: shrunk to fit, never grown
+                        let s = ((w * mw) / tw).min((h * mh) / th).min(1.0);
+                        (tex, tw * s, th * s)
+                    });
+                    let top = ((h - text_h - img.map_or(0.0, |i| 22.0 + i.2)) / 2.0).round();
+                    text_at(out, font, &c.text.to_uppercase(), w / 2.0, top, 2.0, col, 4.0);
+                    if let Some((tex, iw, ih)) = img {
+                        out.push(
+                            Quad {
+                                tex: Some(tex),
+                                x: (w - iw) / 2.0,
+                                y: top + text_h + 22.0,
+                                w: iw,
+                                h: ih,
+                                uv: FULL_UV,
+                                color: [1.0, 1.0, 1.0, o],
+                            }
+                            .soft(),
+                        );
                     }
                 }
                 if let Some((line, o)) = self.narration() {
@@ -455,15 +478,18 @@ impl IntroScreen {
                     match art.logo {
                         Some((tex, lw, lh)) => {
                             let (dw, dh) = (tw * t.scale, tw * t.scale * lh / lw);
-                            out.push(Quad {
-                                tex: Some(tex),
-                                x: w / 2.0 - dw / 2.0 - dw * 0.1,
-                                y: cy - dh / 2.0,
-                                w: dw,
-                                h: dh,
-                                uv: FULL_UV,
-                                color: [1.0, 1.0, 1.0, t.opacity],
-                            });
+                            out.push(
+                                Quad {
+                                    tex: Some(tex),
+                                    x: w / 2.0 - dw / 2.0 - dw * 0.1,
+                                    y: cy - dh / 2.0,
+                                    w: dw,
+                                    h: dh,
+                                    uv: FULL_UV,
+                                    color: [1.0, 1.0, 1.0, t.opacity],
+                                }
+                                .soft(),
+                            );
                         }
                         None => text_at(out, font, "DFO Online", w / 2.0, cy - 8.0, 4.0, rgba(INK, t.opacity), 2.0),
                     }

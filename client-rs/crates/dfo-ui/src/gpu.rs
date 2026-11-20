@@ -118,12 +118,16 @@ impl UiRenderer {
             wgpu::util::TextureDataOrder::LayerMajor,
             rgba,
         );
-        let view = tex.create_view(&Default::default());
+        self.bind(gpu, &tex.create_view(&Default::default()))
+    }
+
+    /// Takes a texture made elsewhere (a frame drawn offscreen, with TEXTURE_BINDING) as a quad picture.
+    pub fn bind(&mut self, gpu: &Gpu, view: &wgpu::TextureView) -> TexId {
         self.textures.push(gpu.device.create_bind_group(&wgpu::BindGroupDescriptor {
             label: Some("ui"),
             layout: &self.layout,
             entries: &[
-                wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(&view) },
+                wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(view) },
                 wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::Sampler(&self.sampler) },
             ],
         }));

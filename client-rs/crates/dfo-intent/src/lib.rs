@@ -649,12 +649,15 @@ pub struct MoveKeys {
     pub up: bool,
     pub down: bool,
     pub run: bool,
+    /// The motor's sneak bit: Sneak held, or walk mode latched (`held(keys, 'Sneak') || walkModeOn()`).
+    #[serde(default)]
+    pub sneak: bool,
 }
 
 /// One request from the player, named after the JS's input actions (src/systems/inputActions.js).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Intent {
-    /// The keys held this tick (MoveForwards, MoveBackwards, MoveLeft, MoveRight, FloatUp, FloatDown, Run).
+    /// The keys held this tick (MoveForwards, MoveBackwards, MoveLeft, MoveRight, FloatUp, FloatDown, Run, Sneak).
     Move(MoveKeys),
     /// Where the player looks now, radians.
     Look {

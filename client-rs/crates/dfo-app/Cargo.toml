@@ -56,10 +56,16 @@ winit = "0.30"
 png = "0.18"
 # grimoire-wood.jpg and grimoire-desk.jpg, the Grimoire dress's served pictures.
 jpeg-decoder = { version = "0.3", default-features = false }
+# The front door's two credits' logos (src/assets/intro/*.webp).
+image-webp = "0.2"
 serde.workspace = true
 serde_json.workspace = true
 # The platform gamepad backend (feature `gamepad`); on Linux it needs libudev (libudev-dev to build).
 gilrs = { version = "0.11", optional = true }
+
+[dev-dependencies]
+# The walk conformance test encodes the motor frame as the game server reads it.
+dfo-wire = { path = "../dfo-wire" }
 
 [features]
 # Sound on the default output device (dfo-audio's cpal output); without it the engine is fed but silent.

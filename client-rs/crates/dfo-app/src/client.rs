@@ -897,9 +897,7 @@ impl Client {
             if down {
                 let actions = self.screens.bindings.actions(b);
                 self.shot_asked |= actions.contains(&"PrintScreen");
-                if let Some(i) = self.walk.press(&actions) {
-                    self.input.push(i);
-                }
+                self.input.walk = self.walk.press(&actions);
             }
             self.input.button(&self.screens.bindings, b, down);
         }

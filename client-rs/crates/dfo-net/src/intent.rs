@@ -107,6 +107,7 @@ impl NetWorld {
             up: k.up,
             down: k.down,
             crouch: self.crouch,
+            sneak: k.sneak,
             ..MotorInput::default()
         }
     }
