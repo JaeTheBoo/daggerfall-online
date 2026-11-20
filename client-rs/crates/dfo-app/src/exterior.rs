@@ -20,12 +20,14 @@ use dfo_assets::maps::{longitude_latitude_to_map_pixel, world_climate_settings, 
 use dfo_assets::palette::DfPalette;
 use dfo_assets::texture::{tex_name, TextureFile};
 use dfo_assets::woods::WoodsFile;
+use dfo_hosts::sea::deep_host::DeepBuild;
 use dfo_render::lab_grass::{grass_records_of, tile_mean_colour, Tile};
 use dfo_render::{BillboardBatch, MeshData, PuddleMask, SceneData, TexKey, WaterSheet};
 use dfo_scene::build::read_arena2;
 use dfo_scene::own::OwnBake;
 use dfo_terrain::bed::{body_color, pixel_bed, water_sheet};
 use dfo_terrain::continent::{Continent, GroundWoods};
+use dfo_terrain::deepwaters::cap::CLIP_SENTINEL;
 use dfo_terrain::location::{calc_avg_max_height, set_location_tiles_with, tile_origin, LocationRect};
 use dfo_terrain::nature::{layout_nature, walk_ground_at};
 use dfo_terrain::roads::RoadNet;
@@ -59,6 +61,8 @@ struct Pixel {
     samples: Vec<f32>,
     normals: Vec<f32>,
     tiles: Vec<u8>,
+    /// Deep Waters' bake of the pixel (its floor and surface), where it has sea.
+    deep: Option<DeepBuild>,
 }
 
 /// A ring neighbour asked of the town builder: its pixel, the scene origin's pixel and its ground archive's water.
@@ -204,6 +208,7 @@ fn road_net() -> Option<&'static RoadNet> {
 /// keeps nature off it.
 fn pixel_ground(
     ground: &GroundWoods,
+    woods_bytes: &[u8],
     maps: &MapsFile,
     (x, y): (i32, i32),
     origin: (i32, i32),
@@ -222,7 +227,12 @@ fn pixel_ground(
     let grid = build_grid(ground, x, y, &t.samples, 1);
     let bed = pixel_bed(ground, x, y, &grid, &t.tilemap_bytes, 1);
     let drawn = bed.as_ref().map_or(&grid, |b| &b.ground);
-    let mut mesh = pixel_mesh(drawn, &t.tilemap_bytes, archive);
+    // Deep Waters' cap: a pure ocean pixel's ground hidden, a coast's clipped water tiles cut (their byte drops out of
+    // every ground record), so the seafloor shows under the sea.
+    let deep = crate::world::deep::bake_pixel(ground, woods_bytes, maps, (x, y), &t);
+    let hidden = deep.as_ref().is_some_and(|d| d.cap_hide).then(|| vec![CLIP_SENTINEL; t.tilemap_bytes.len()]);
+    let cut = hidden.as_ref().or(deep.as_ref().and_then(|d| d.cap_tilemap.as_ref()));
+    let mut mesh = pixel_mesh(drawn, cut.unwrap_or(&t.tilemap_bytes), archive);
     let normals = drawn.normals.clone();
     let o = corner((x, y), origin);
     mesh.model[12] = o[0];
@@ -235,7 +245,7 @@ fn pixel_ground(
     let water = water.and_then(|(body, puddles)| {
         water_sheet(&grid, bed.as_ref(), &t.tilemap_bytes, 1, mesh.model, *body, puddles.clone())
     });
-    Ok(Pixel { mesh, flats, water, archive, normals, tiles: t.tilemap_bytes, samples: t.samples })
+    Ok(Pixel { mesh, flats, water, archive, normals, tiles: t.tilemap_bytes, samples: t.samples, deep })
 }
 
 impl Builder {
@@ -282,12 +292,13 @@ fn ring_town(
     let Some((mut town, loc, own, capital)) = town_on(arena2, blocks, job.pixel.0, job.pixel.1)? else {
         return Ok(None);
     };
+    let woods_bytes = woods;
     let woods = WoodsFile::new(woods).map_err(|e| e.0)?;
     let [m, c, p] = maps;
     let maps = MapsFile::new(m, c, p).map_err(|e| e.0)?;
     let ground = GroundWoods { bay: &woods, continent };
     let stamp = stamp_town(&ground, job.pixel, &loc, blocks, Some(&own), capital, &mut town)?;
-    let px = pixel_ground(&ground, &maps, job.pixel, job.origin, Some(&stamp), job.water.as_ref())?;
+    let px = pixel_ground(&ground, woods_bytes, &maps, job.pixel, job.origin, Some(&stamp), job.water.as_ref())?;
     let o = corner(job.pixel, job.origin);
     town.shift([o[0], 0.0, o[1]]);
     Ok(Some(RingTown { scene: town.scene, textures: town.textures, ground: px }))
@@ -591,7 +602,7 @@ impl Ground {
             }
             let stamp = self.stamp.as_ref().filter(|_| (x, y) == self.town_pixel);
             // One pixel that will not build leaves a hole, not the last ring.
-            match pixel_ground(&ground, &maps, (x, y), self.town_pixel, stamp, self.waters.get(&archive)) {
+            match pixel_ground(&ground, &self.woods, &maps, (x, y), self.town_pixel, stamp, self.waters.get(&archive)) {
                 Ok(px) => {
                     self.pixels.insert((x, y), px);
                 }
@@ -603,6 +614,12 @@ impl Ground {
             .filter(|p| *p != self.town_pixel && self.pixels.contains_key(p) && !self.asked.contains(p))
             .collect();
         Ok((self.scene(), textures))
+    }
+
+    /// Deep Waters' bakes of the pixels held, each with its corner in the scene.
+    pub fn deep_pixels(&self) -> Vec<crate::world::deep::DeepEntry<'_>> {
+        let held = self.pixels.iter();
+        held.filter_map(|(&k, p)| Some((k, corner(k, self.town_pixel), p.deep.as_ref()?))).collect()
     }
 
     /// The water sheets of the pixels held, for the renderer's water pass.

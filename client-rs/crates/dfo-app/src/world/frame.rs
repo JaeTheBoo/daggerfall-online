@@ -67,7 +67,7 @@ pub struct WorldScene {
     /// A ground strike this many metres east, held at its first peak (lightning.js's `?bolttest` door); 0 is none.
     pub bolt_test: f64,
     pub foes: Vec<FoeTells>,
-    /// The day's wind Windfall's leaves ride (WindMod's model is not ported: the scene names it).
+    /// The place and clock WindMod (Windfall's wind) reads.
     pub wind: Option<super::wind::WindDay>,
     /// The Gate's court floors and the telegraphs on them.
     pub gate: Option<super::telegraph::GateFloor>,
@@ -82,6 +82,10 @@ pub trait GroundQuery {
     fn normal(&self, x: f64, z: f64) -> Option<[f64; 3]>;
     fn grass(&self, x: f64, z: f64) -> Option<f64>;
     fn colour(&self, x: f64, z: f64) -> Option<[f64; 3]>;
+    /// Deep Waters' baked pixels (none where the place has no sea).
+    fn deep(&self) -> Vec<super::deep::DeepEntry<'_>> {
+        Vec::new()
+    }
 }
 
 impl GroundQuery for crate::exterior::Ground {
@@ -96,6 +100,9 @@ impl GroundQuery for crate::exterior::Ground {
     }
     fn colour(&self, x: f64, z: f64) -> Option<[f64; 3]> {
         self.grass_colour(x, z)
+    }
+    fn deep(&self) -> Vec<super::deep::DeepEntry<'_>> {
+        self.deep_pixels()
     }
 }
 
@@ -164,6 +171,22 @@ impl WorldFrame {
             sea: None,
             sections: Default::default(),
         }
+    }
+
+    /// The hosts that run every client frame, drawn or not (windfallHost.js frame on the game's seconds): `eye` the
+    /// camera, `weather` the world's word, `outside` whether the eye stands on open ground.
+    pub fn step_world(&mut self, now_ms: f64, eye: [f32; 3], weather: &str, outside: bool) {
+        let dt = self.last_ms.map_or(0.0, |t| ((now_ms - t) / 1000.0).clamp(0.0, 0.25));
+        self.last_ms = Some(now_ms);
+        if let Some(day) = &self.scene.wind {
+            let w = self.wind.get_or_insert_with(super::wind::Wind::default);
+            w.step(day, outside, weather, eye.map(|v| v as f64), dt);
+        }
+    }
+
+    /// The hosts' sounds since the last call, for the audio bus.
+    pub fn take_cues(&mut self) -> Vec<dfo_audio::cues::Cue> {
+        self.wind.as_mut().map_or_else(Vec::new, |w| std::mem::take(&mut w.cues))
     }
 
     /// A new place: the grass field grown on the last one's ground is dropped.
@@ -331,20 +354,18 @@ impl WorldFrame {
         lighting.points.extend(nearest_lights(&lights, cam.eye, room, 0.0));
         self.lighting = lighting;
         self.grass_on = land.is_some_and(|g| self.grow_grass(gpu, g, cam, now_ms, size.1));
-        let dt = self.last_ms.map_or(0.0, |t| ((now_ms - t) / 1000.0).clamp(0.0, 0.25));
-        self.last_ms = Some(now_ms);
-        if let Some(day) = &self.scene.wind {
-            let w = self.wind.get_or_insert_with(|| super::wind::Wind::new(gpu, self.format, frame_layout));
-            w.step(gpu, day, land.is_some(), weather, cam, &self.lighting, dt);
+        if let Some(w) = self.wind.as_mut().filter(|_| self.scene.wind.is_some()) {
+            w.set(gpu, self.format, frame_layout, cam, &self.lighting);
         }
-        let wind = self.wind.as_ref().map_or(0, |w| w.drawn);
+        let wind = self.wind.as_ref().filter(|_| self.scene.wind.is_some()).map_or(0, |w| w.drawn);
         self.telegraphs = match &self.scene.gate {
             Some(g) => super::telegraph::set(&mut self.telegraph, gpu, self.format, frame_layout, g, size.1 as f32),
             None => 0,
         };
         // Deep Waters outdoors (deepWatersHost.js: the exterior hosts build it, not the interiors or dungeons).
-        if land.is_some() {
+        if let Some(land) = land {
             let deep = self.deep.get_or_insert_with(|| super::deep::Deep::new(gpu, self.format));
+            deep.stand(&land.deep());
             deep.step(gpu, cam, &self.lighting, self.sea, now_ms);
         }
         let hosts = self.stars_drawn + self.rocket_drawn + self.elite_on as usize + self.grass_on as usize;
@@ -421,6 +442,10 @@ impl WorldPasses for WorldFrame {
                 if let Some(w) = &self.wind {
                     w.draw(pass);
                 }
+                // the seafloor under the ground's holes (its own group 0: last in the stage)
+                if let Some(d) = &self.deep {
+                    d.draw_floors(pass);
+                }
             }
             Stage::Sky => {
                 if self.elite_on {
@@ -455,6 +480,10 @@ impl WorldPasses for WorldFrame {
                     if let Some(p) = &self.rocket {
                         p.draw(pass);
                     }
+                }
+                // the sea's underside while the eye is under it (its own group 0: last in the stage)
+                if let Some(d) = &self.deep {
+                    d.draw_surfaces(pass);
                 }
                 self.sections.draw(pass);
             }

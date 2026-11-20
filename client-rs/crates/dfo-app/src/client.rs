@@ -379,6 +379,9 @@ impl Client {
         self.place_camera();
         self.junction_step(false);
         self.world.step_tells(self.clock_ms);
+        let outside = self.loaded.as_ref().is_some_and(|l| l.ground.is_some());
+        let weather = self.source.view().weather.clone();
+        self.world.step_world(self.clock_ms, self.cam.eye, &weather, outside);
         self.screens.watch(&Ctx::of(&*self.source));
         self.screens.frame(dt, &Ctx::of(&*self.source));
         self.panels_frame(dt);
@@ -489,7 +492,8 @@ impl Client {
         }
         self.screens_up();
         let music = self.source.view().music.clone();
-        self.audio.bus.post_all(self.panels.cues.drain().into_iter().chain(self.screens.cues.drain()));
+        let cues = self.panels.cues.drain().into_iter().chain(self.screens.cues.drain());
+        self.audio.bus.post_all(cues.chain(self.world.take_cues()));
         self.audio.frame(self.cam.eye, self.cam.forward(), music.as_deref(), &sounds);
         Ok(())
     }
