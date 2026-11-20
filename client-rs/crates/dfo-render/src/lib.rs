@@ -3,6 +3,7 @@
 //!
 //! It draws what it is handed ([`SceneData`], textures by [`TexKey`]) from where the camera is; it decides nothing.
 
+pub mod armory_pose;
 pub mod aura_pixel;
 pub mod banner;
 pub mod bolts;
@@ -12,28 +13,34 @@ pub mod character_sprite;
 pub mod classic_shadow_lane;
 pub mod deep_waters;
 pub mod dynamic_skies;
+pub mod dynamic_skies_bridge;
 pub mod ecotone;
-/// The Elite Spire's look: its sky, mist, motes, halos, lines and lights (src/render/eliteGates).
 pub mod elite;
+pub mod far_landmarks;
 pub mod fp_weapon;
 pub mod fx;
 pub mod gate_telegraph;
+pub mod ghostfence_glow;
 pub mod gpu;
 pub mod graht_oak_art;
 pub mod grass_art;
 pub mod kill_fx;
 pub mod lab_grass;
+pub mod light_clusters;
 pub mod light_id;
 pub mod lights;
+pub mod low_poly_trees;
 pub mod meadow_art;
+pub mod mesh_alpha;
 pub mod movers;
 pub mod precip;
 pub mod renderer;
+pub mod road_edge;
 pub mod rocket;
 pub mod scene;
 pub mod screen;
+pub mod sd_omen;
 pub mod sky;
-#[cfg(test)]
 mod sky_pass_test;
 pub mod starfall;
 pub mod textures;
@@ -42,6 +49,7 @@ pub mod water;
 pub mod wet;
 pub mod windfall_pass;
 pub mod window_apertures;
+pub mod window_light;
 
 pub use banner::Banner;
 pub use camera::Camera;

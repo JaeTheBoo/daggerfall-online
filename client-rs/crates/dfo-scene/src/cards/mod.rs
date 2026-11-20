@@ -7,5 +7,6 @@ pub mod iliac;
 pub mod motion;
 pub mod regulars;
 pub mod scene;
+pub mod table_draw;
 pub mod table_prop;
 pub mod tables;

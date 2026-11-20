@@ -11,6 +11,8 @@ dfo-assets = { path = "../dfo-assets" }
 dfo-js = { path = "../dfo-js" }
 dfo-render = { path = "../dfo-render" }
 dfo-mw = { path = "../dfo-mw" }
+# V8's fdlibm pow (dfo_motor::camera::pow), for the JS's `**`
+dfo-motor = { path = "../dfo-motor" }
 # fdlibm's atan (musl's port), the function V8's Math.atan calls: the seafloor's slope rounds as the JS's
 libm = "0.2"
 # raw deflate for the snow track field's save record (already in the lockfile)
@@ -20,4 +22,6 @@ serde_json = { workspace = true, features = ["preserve_order"] }
 
 [dev-dependencies]
 serde_json.workspace = true
+# the Imperial City's land law (imperialLand), handed to the continent bake's test as the game hands it
+dfo-scene = { path = "../dfo-scene" }
 png = "0.18"

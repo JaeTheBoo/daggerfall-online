@@ -90,6 +90,7 @@ pub mod skyrim;
 pub mod starfall;
 pub mod studio_art;
 pub mod sunbaby;
+pub mod tex_remap;
 pub mod townstand;
 pub mod travel_dungeon;
 pub mod wagons;
