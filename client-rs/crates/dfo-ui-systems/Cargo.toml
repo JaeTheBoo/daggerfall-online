@@ -8,8 +8,10 @@ description = "DFO Online's system windows beyond classic Daggerfall (profession
 [dependencies]
 dfo-ui = { path = "../dfo-ui" }
 dfo-assets = { path = "../dfo-assets" }
+# The icons' still drawings (src/icons/art.json) are rendered with tiny-skia.
+tiny-skia = { version = "0.11", default-features = false, features = ["std", "simd"] }
+serde_json.workspace = true
 
 [dev-dependencies]
 dfo-render = { path = "../dfo-render" }
-serde_json.workspace = true
 png = "0.18"
