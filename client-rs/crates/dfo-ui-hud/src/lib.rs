@@ -8,6 +8,8 @@ pub mod fps;
 pub mod gfx_prep;
 pub mod iliac;
 pub mod mode_wheel;
+pub mod pad_glyphs;
+pub mod pixel_dial;
 pub mod kit;
 pub mod layout;
 pub mod staff_tags;
