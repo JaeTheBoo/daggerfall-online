@@ -12,7 +12,7 @@
 <canvas id="c"></canvas>
 <script type="module">
 // Mounts the JS game's item screens standalone, with fake deps, for itemart-js.mjs to shoot. No world boot.
-// ?screen=pack|classic|shop|trade|loot  (&tab=<page id> for the pack)
+// ?screen=pack|classic|shop|trade|loot|portalbook  (&tab=<page id> for the pack)
 import { createWeapon } from '/src/combat/enemyEquipment.js';
 import { setItemFields, mintCondition, inventoryItemImage, templateByIndex } from '/src/systems/item/itemTemplates.js';
 import { randomizeArmorVariant } from '/src/systems/item/armorVariant.js';
@@ -170,12 +170,46 @@ async function mountClassic(which) {
   return { e, items: [...e.items, ...shelf] };
 }
 
+// The Portal Book (scenes/portalBookHost.js open()): its ChoiceWindow on the classic skin, at text scale 3, with the same
+// sample spots the Rust example (dfo-ui-world examples/portal_book.rs) draws.
+async function mountPortalBook() {
+  const [{ Renderer }, { makeFont }, { FntFile }, { UP_Y }, { ChoiceWindow }, { setUiSkin }] = await Promise.all([
+    import('/src/render/renderer.js'), import('/src/ui/text.js'), import('/src/formats/fntFile.js'),
+    import('/src/world/mat4.js'), import('/src/ui/talkWindow.js'), import('/src/systems/uiSkin.js'),
+  ]);
+  setUiSkin('classic');
+  const canvas = document.getElementById('c');
+  canvas.style.display = 'block';
+  canvas.width = innerWidth; canvas.height = innerHeight;
+  canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true });
+  const renderer = new Renderer(canvas);
+  const font = makeFont(renderer, new FntFile().load(await fetchBytes('FONT0003.FNT')), 'FONT0003');
+  const opt = (code, label) => ({ code, label, action: () => {} });
+  const win = new ChoiceWindow({
+    lines: ['Portal Book', 'You carry 3 Portal Stones.'],
+    options: [opt('KeyK', 'K - keep this house'), opt('Digit1', '1 - Your home in Daggerfall'),
+      opt('Digit2', "2 - Ana's home in Wayrest"), opt('Digit3', "3 - Your guild's hall in Sentinel"),
+      opt('KeyF', 'F - forget a spot'), opt('Escape', 'Esc - close')],
+  });
+  const ID = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  window.__itemart.frames = 0;
+  const frame = () => {
+    renderer.beginFrame(ID, ID, UP_Y);
+    win.draw(renderer, canvas, font, 3);
+    window.__itemart.frames++;
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  return { e: null, items: [] };
+}
+
 const run = {
   pack: async () => mountPack(),
   loot: async () => mountPack({ loot: lootPile() }),
   shop: mountShop,
   classic: async () => mountClassic('classic'),
   trade: async () => mountClassic('trade'),
+  portalbook: mountPortalBook,
 };
 
 try {

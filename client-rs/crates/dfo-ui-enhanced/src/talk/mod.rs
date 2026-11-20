@@ -9,6 +9,7 @@ pub mod common;
 pub mod cursor;
 pub mod death;
 pub mod dialog;
+pub mod glass_pad;
 pub mod input_box;
 pub mod level_up;
 pub mod leveling_choice;

@@ -648,10 +648,14 @@ dependencies = [
 name = "dfo-hosts"
 version = "0.1.0"
 dependencies = [
+ "dfo-audio",
+ "dfo-events",
  "dfo-intent",
  "dfo-mobiles",
  "dfo-mw",
  "dfo-render",
+ "dfo-scene",
+ "dfo-sea",
  "dfo-terrain",
  "naga",
  "serde_json",
@@ -948,6 +952,7 @@ version = "0.1.0"
 dependencies = [
  "dfo-assets",
  "dfo-render",
+ "dfo-society",
  "dfo-ui",
  "png",
  "serde_json",

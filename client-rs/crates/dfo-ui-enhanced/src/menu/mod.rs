@@ -13,3 +13,4 @@ pub mod enhanced_scope;
 pub mod enhanced_season;
 pub mod landing_tiles;
 pub mod parts;
+pub mod season_reads;
