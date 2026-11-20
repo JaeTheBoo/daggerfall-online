@@ -1,5 +1,6 @@
 //! The collision world the motor moves through: a port of `src/player/collider.js` for the paths the player motor
-//! reaches on the game server (static buckets, no ground height function, no moving or posed buckets).
+//! reaches on the game server and for the movers stood again each frame (static buckets, no ground height function,
+//! no translated or turned buckets).
 //!
 //! Every query keeps the JS's order: buckets by the order they were added, a bucket's triangles by its 2 m grid cells
 //! and their insertion order, each triangle tested once per bucket walk. A sphere's pushes are applied one triangle at
@@ -119,6 +120,11 @@ struct Bucket {
     min: [f64; 3],
     max: [f64; 3],
     marks: RefCell<Vec<u64>>,
+    /// Which addMesh call laid each triangle (collider.js `part`), and how many calls have.
+    part: Vec<usize>,
+    parts: usize,
+    /// Whether the bucket stands: a removed one keeps its slot, so a bucket index names its key for good.
+    live: bool,
 }
 
 /// How a bucket is filed in the broad phase: fine or coarse cell ranges, or always walked.
@@ -138,6 +144,8 @@ enum Filed {
 /// The static collision world.
 pub struct Collider {
     buckets: Vec<Bucket>,
+    /// The live buckets in the walk's order (collider.js's Map order: a bucket stood again goes to the end).
+    order: Vec<usize>,
     filed: RefCell<Option<Vec<Filed>>>,
     stamp: Cell<u64>,
     walk: Cell<f64>,
@@ -619,6 +627,7 @@ impl Collider {
     pub fn new() -> Self {
         Collider {
             buckets: Vec::new(),
+            order: Vec::new(),
             filed: RefCell::new(None),
             stamp: Cell::new(0),
             walk: Cell::new(0.0),
@@ -632,6 +641,213 @@ impl Collider {
     /// A bucket's key, by the index a query answers.
     pub fn key(&self, bucket: usize) -> &str {
         &self.buckets[bucket].key
+    }
+
+    /// The index of the bucket standing under `key`, if one does.
+    pub fn bucket_of(&self, key: &str) -> Option<usize> {
+        self.buckets.iter().position(|b| b.live && b.key == key)
+    }
+
+    /// collider.js removeBucket: the bucket under `key` taken down (its slot kept for the key, out of the walk).
+    pub fn remove_bucket(&mut self, key: &str) {
+        let Some(bi) = self.bucket_of(key) else {
+            return;
+        };
+        let b = &mut self.buckets[bi];
+        b.tris.clear();
+        b.tri_box.clear();
+        b.y_lo.clear();
+        b.y_hi.clear();
+        b.sight = None;
+        b.grid.clear();
+        b.wide.clear();
+        *b.wide_tree.borrow_mut() = None;
+        b.min = [f64::INFINITY; 3];
+        b.max = [f64::NEG_INFINITY; 3];
+        b.marks.borrow_mut().clear();
+        b.part.clear();
+        b.parts = 0;
+        b.live = false;
+        self.order.retain(|&o| o != bi);
+        *self.filed.borrow_mut() = None;
+    }
+
+    /// collider.js restand: the bucket taken down and, for a matrix, laid again at the walk's end.
+    pub fn restand(
+        &mut self,
+        key: &str,
+        positions: &[f64],
+        indices: &[usize],
+        m: Option<&[f64; 16]>,
+    ) {
+        self.remove_bucket(key);
+        if let Some(m) = m {
+            self.add_mesh(key, positions, indices, m, None);
+        }
+    }
+
+    /// collider.js bounds: the box every bucket's triangles stand in, or None for a collider with none.
+    pub fn bounds(&self) -> Option<([f64; 3], [f64; 3])> {
+        let mut mn = [f64::INFINITY; 3];
+        let mut mx = [f64::NEG_INFINITY; 3];
+        for &bi in &self.order {
+            let b = &self.buckets[bi];
+            if !(b.min[0] <= b.max[0]) {
+                continue;
+            }
+            for k in 0..3 {
+                let (lo, hi) = (b.min[k] + 0.0, b.max[k] + 0.0);
+                if lo < mn[k] {
+                    mn[k] = lo;
+                }
+                if hi > mx[k] {
+                    mx[k] = hi;
+                }
+            }
+        }
+        if mn[0] <= mx[0] {
+            Some((mn, mx))
+        } else {
+            None
+        }
+    }
+
+    /// collider.js capsuleContact (no `beneath`): the nearest point of the buckets (`only` one, or all) within `reach`
+    /// of the capsule's surface, or None.
+    pub fn capsule_contact(
+        &self,
+        feet: [f64; 3],
+        height: f64,
+        reach: f64,
+        only: Option<usize>,
+    ) -> Option<[f64; 3]> {
+        let axis = max(0.0, height - 2.0 * CAPSULE_RADIUS);
+        let middles = max(
+            0.0,
+            crate::jsmath::ceil(axis / (2.0 * CAPSULE_RADIUS * BEAD_OVERLAP)) - 1.0,
+        );
+        let n = middles + 2.0;
+        let lim = CAPSULE_RADIUS + reach;
+        let lim2 = lim * lim;
+        let mut best = f64::INFINITY;
+        let mut out = [0.0; 3];
+        let g = lim + 2.0 * BOX_SKIN;
+        for bi in self.near(feet[0] - g, feet[0] + g, feet[2] - g, feet[2] + g, None) {
+            if only.is_some_and(|o| o != bi) {
+                continue;
+            }
+            let bucket = &self.buckets[bi];
+            let lx = feet[0] - 0.0;
+            let lz = feet[2] - 0.0;
+            let mut i = 0.0;
+            while i < n {
+                let ly = feet[1] + CAPSULE_RADIUS + (axis * i) / (n - 1.0) - 0.0;
+                i += 1.0;
+                if !sphere_touches_box(lx, ly, lz, lim, &bucket.min, &bucket.max) {
+                    continue;
+                }
+                let stamp = self.marks_stamp(bucket);
+                let mut marks = bucket.marks.borrow_mut();
+                let y_reach = lim + SPHERE_Y_SLACK;
+                let wide = if bucket.wide.is_empty() {
+                    Vec::new()
+                } else {
+                    bucket.wide_near(lx, ly, lz, lim + WIDE_MARGIN)
+                };
+                let mut lists = bucket.near_cells(lx, lz);
+                if !bucket.wide.is_empty() {
+                    lists.push(&wide);
+                }
+                for cell in lists {
+                    for &ti in cell {
+                        if marks[ti] == stamp {
+                            continue;
+                        }
+                        marks[ti] = stamp;
+                        if bucket.sight.as_ref().is_some_and(|s| s[ti]) {
+                            continue;
+                        }
+                        if bucket.y_hi[ti] < ly - y_reach || bucket.y_lo[ti] > ly + y_reach {
+                            continue;
+                        }
+                        let tri = &bucket.tris[ti];
+                        if !tri_near(bucket, ti, lx, ly, lz, lim) {
+                            continue;
+                        }
+                        let tp = closest_point_on_triangle(lx, ly, lz, tri);
+                        let dx = lx - tp[0];
+                        let dy = ly - tp[1];
+                        let dz = lz - tp[2];
+                        let d2 = dx * dx + dy * dy + dz * dz;
+                        if !(d2 <= lim2 && d2 < best) {
+                            continue;
+                        }
+                        best = d2;
+                        out = [tp[0] + 0.0, tp[1] + 0.0, tp[2] + 0.0];
+                    }
+                }
+            }
+        }
+        if best < f64::INFINITY {
+            Some(out)
+        } else {
+            None
+        }
+    }
+
+    /// collider.js insideSolid: whether the point is inside a closed part of any bucket (an odd count of faces over it).
+    pub fn inside_solid(&self, p: [f64; 3]) -> bool {
+        const CROSSING_SAME: f64 = 1e-4;
+        for &bi in &self.order {
+            let b = &self.buckets[bi];
+            if !(b.min[0] <= b.max[0]) {
+                continue;
+            }
+            let (lx, ly, lz) = (p[0] - 0.0, p[1] - 0.0, p[2] - 0.0);
+            if lx < b.min[0] || lx > b.max[0] || lz < b.min[2] || lz > b.max[2] || ly > b.max[1] {
+                continue;
+            }
+            let mut crossings: Vec<(usize, Vec<f64>)> = Vec::new();
+            let mut cross = |ti: usize| {
+                if b.y_hi[ti] < ly || b.sight.as_ref().is_some_and(|s| s[ti]) {
+                    return;
+                }
+                let Some(h) = ray_triangle(lx, ly, lz, &UP, &b.tris[ti]) else {
+                    return;
+                };
+                let part = b.part[ti];
+                match crossings.iter_mut().find(|(p, _)| *p == part) {
+                    Some((_, list)) => list.push(h),
+                    None => crossings.push((part, vec![h])),
+                }
+            };
+            if let Some(cell) =
+                cell_key(floor(lx / CELL), floor(lz / CELL)).and_then(|k| b.grid.get(&k))
+            {
+                for &ti in cell {
+                    cross(ti);
+                }
+            }
+            if !b.wide.is_empty() {
+                for ti in b.wide_on_ray([lx, ly, lz], &UP, b.max[1] - ly + 1.0) {
+                    cross(ti);
+                }
+            }
+            for (_, mut hits) in crossings {
+                hits.sort_by(|a, b| a.total_cmp(b));
+                let (mut n, mut last) = (0u32, f64::NEG_INFINITY);
+                for x in hits {
+                    if x - last > CROSSING_SAME {
+                        n += 1;
+                    }
+                    last = x;
+                }
+                if n & 1 == 1 {
+                    return true;
+                }
+            }
+        }
+        false
     }
 
     /// collider.js addMesh for a static bucket: `positions` (x, y, z a vertex), `indices` (three a triangle) and a
@@ -660,12 +876,21 @@ impl Collider {
                     min: [f64::INFINITY; 3],
                     max: [f64::NEG_INFINITY; 3],
                     marks: RefCell::new(Vec::new()),
+                    part: Vec::new(),
+                    parts: 0,
+                    live: false,
                 });
                 self.buckets.len() - 1
             }
         };
         *self.filed.borrow_mut() = None;
+        if !self.buckets[bi].live {
+            self.buckets[bi].live = true;
+            self.order.push(bi);
+        }
         let bucket = &mut self.buckets[bi];
+        let part = bucket.parts;
+        bucket.parts += 1;
         let tx = |i: usize| -> [f64; 3] {
             // A bad index reads NaN as JS reads undefined, rather than panicking.
             let at = |k: usize| positions.get(k).copied().unwrap_or(f64::NAN);
@@ -688,6 +913,7 @@ impl Collider {
             let c = tx(indices[if mirrored { i + 1 } else { i + 2 }]);
             let idx = bucket.tris.len();
             bucket.tris.push([a, b, c]);
+            bucket.part.push(part);
             bucket.tri_box.push(None);
             if let Some(s) = bucket.sight.as_mut() {
                 s.push(sight.is_some_and(|v| v.get(i / 3).copied().unwrap_or(false)));
@@ -791,19 +1017,23 @@ impl Collider {
     /// `after` (the walk's last bucket when a sphere's walk restarts).
     fn near(&self, x0: f64, x1: f64, z0: f64, z1: f64, after: Option<usize>) -> Vec<usize> {
         let filed = self.filing();
-        let first = after.map_or(0, |a| a + 1);
+        let first = after.map_or(0, |a| {
+            self.order.iter().position(|&b| b == a).map_or(0, |p| p + 1)
+        });
         let cx0 = floor(x0 / BROAD_CELL);
         let cx1 = floor(x1 / BROAD_CELL);
         let cz0 = floor(z0 / BROAD_CELL);
         let cz1 = floor(z1 / BROAD_CELL);
         if !((cx1 - cx0 + 1.0) * (cz1 - cz0 + 1.0) <= BROAD_QUERY_MAX) {
-            return (first..self.buckets.len()).collect();
+            return self.order[first.min(self.order.len())..].to_vec();
         }
         let kx0 = floor(x0 / BROAD_COARSE_CELL);
         let kx1 = floor(x1 / BROAD_COARSE_CELL);
         let kz0 = floor(z0 / BROAD_COARSE_CELL);
         let kz1 = floor(z1 / BROAD_COARSE_CELL);
-        (first..self.buckets.len())
+        self.order[first.min(self.order.len())..]
+            .iter()
+            .copied()
             .filter(|&i| match filed[i] {
                 Filed::None => false,
                 Filed::Always => true,

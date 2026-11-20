@@ -4,6 +4,10 @@
 
 use crate::collider::Collider;
 use crate::jsmath::{cos, hypot2, min, sin};
+use crate::ride::{
+    is_riding, ride_base_for, ride_run_speed, ride_speed, Ride, TransportMode,
+    HORSE_JUMP_MULTIPLIER, RIDE_EYE_HEIGHT,
+};
 
 pub const CLASSIC_TO_UNITY_RATIO: f64 = 39.5;
 pub const DF_WALK_BASE: f64 = 150.0;
@@ -37,6 +41,8 @@ pub const HEAD_DIP_TOP_MARGIN: f64 = 0.25;
 pub const DIAGONAL_FACTOR: f64 = 0.7071;
 /// How far under the surface the capsule's middle must be to swim (shadow.js SWIM_DEPTH).
 pub const SWIM_DEPTH: f64 = 50.0 * 0.025 - 0.95;
+/// LevitateMotor's standard levitating pace, m/s.
+pub const LEVITATE_MOVE_SPEED: f64 = 4.0;
 const STEP_PROBE_RADIUS: f64 = 0.1;
 const STEP_PROBE_DISPLACEMENT: f64 = 0.1;
 const STEP_PROBE_RANGE: f64 = 2.1;
@@ -136,6 +142,9 @@ fn falsy(x: f64) -> bool {
 pub enum HeightAction {
     Crouch,
     Stand,
+    /// DoMount / DoDismount: the eye rising to the saddle or falling from it.
+    Mount,
+    Dismount,
 }
 
 /// The player motor. Positions are singles, as the JS keeps them in a `Float32Array`.
@@ -202,6 +211,9 @@ pub struct PlayerMotor {
     pub ground_key: Option<usize>,
     /// PlayerMoveScanner.stepHitDistance.
     pub step_hit_distance: f64,
+    /// The ride (transport mode, pace, the dragon's flight): see crate::ride.
+    pub ride: Ride,
+    levitating: bool,
 }
 
 impl PlayerMotor {
@@ -263,6 +275,8 @@ impl PlayerMotor {
             travel_prev: [0.0; 3],
             ground_key: None,
             step_hit_distance: 0.0,
+            ride: Ride::new(),
+            levitating: false,
         }
     }
 
@@ -279,6 +293,75 @@ impl PlayerMotor {
         }
     }
 
+    /// PlayerMotor.riding: whether the transport mode is a mount.
+    pub fn riding(&self) -> bool {
+        is_riding(self.ride.mode)
+    }
+
+    /// Whether the body levitates (the hosts set it each frame: a spell, a dragon aloft).
+    pub fn levitating(&self) -> bool {
+        self.levitating
+    }
+
+    /// The levitation's setter: a change stops the body's movement on the next step, as the swim's does.
+    pub fn set_levitating(&mut self, v: bool) {
+        if v != self.levitating {
+            self.levitating = v;
+            self.cancel_movement = true;
+        }
+    }
+
+    /// motor.js setTransportMode: a mount rises to the saddle over the medium clock and clears the crouch; a
+    /// dismount falls over the fast one.
+    pub fn set_transport_mode(&mut self, mode: TransportMode) {
+        let was = self.riding();
+        self.ride.mode = mode;
+        self.ride.walking = false;
+        if self.riding() == was {
+            return;
+        }
+        let riding = self.riding();
+        self.height_action = Some(if riding {
+            HeightAction::Mount
+        } else {
+            HeightAction::Dismount
+        });
+        self.height_timer_max = if riding {
+            HEIGHT_TIMER_MEDIUM
+        } else {
+            HEIGHT_TIMER_FAST
+        };
+        self.height_timer = 0.0;
+        if riding {
+            self.crouching = false;
+        }
+    }
+
+    /// motor.js carryBy: a deck's or a mover's motion put on the body and both ends of its render span; a fall's
+    /// start rides with it. No motion state is touched.
+    pub fn carry_by(&mut self, dx: f64, dy: f64, dz: f64) {
+        for (i, d) in [dx, dy, dz].into_iter().enumerate() {
+            self.pos[i] = (self.pos[i] as f64 + d) as f32;
+            self.prev_pos[i] = (self.prev_pos[i] as f64 + d) as f32;
+        }
+        if self.falling {
+            self.fall_start += dy;
+        }
+    }
+
+    /// motor.js pinFeet: the body put at (x, y, z), both ends of the span with it; no motion state is touched.
+    pub fn pin_feet(&mut self, x: f64, y: f64, z: f64) {
+        self.pos = [x as f32, y as f32, z as f32];
+        self.prev_pos = self.pos;
+    }
+
+    /// motor.js carryTurn: a turn the world gave the body, counted.
+    pub fn carry_turn(&mut self, rad: f64) {
+        if rad.is_finite() {
+            self.ride.carried_yaw += rad;
+        }
+    }
+
     /// The water at the body, as shadow.js `_water` sets it before each update: the surface (or none), and the swim.
     pub fn set_water(&mut self, surface: Option<f64>) {
         self.water_surface_y = surface;
@@ -290,6 +373,9 @@ impl PlayerMotor {
 
     /// The capsule's height.
     pub fn height(&self) -> f64 {
+        if self.riding() {
+            return RIDE_HEIGHT;
+        }
         if self.crouching {
             CROUCH_HEIGHT
         } else {
@@ -325,6 +411,9 @@ impl PlayerMotor {
     fn eye_level(&self) -> f64 {
         let t = min(self.height_timer / self.height_timer_max, 1.0);
         match self.height_action {
+            Some(HeightAction::Mount) => EYE_HEIGHT + (RIDE_EYE_HEIGHT - EYE_HEIGHT) * t,
+            Some(HeightAction::Dismount) => RIDE_EYE_HEIGHT + (EYE_HEIGHT - RIDE_EYE_HEIGHT) * t,
+            _ if self.riding() => RIDE_EYE_HEIGHT,
             Some(HeightAction::Crouch) => EYE_HEIGHT + (CROUCH_EYE_HEIGHT - EYE_HEIGHT) * t,
             Some(HeightAction::Stand) if !self.crouching => {
                 CROUCH_EYE_HEIGHT + (EYE_HEIGHT - CROUCH_EYE_HEIGHT) * t
@@ -363,7 +452,11 @@ impl PlayerMotor {
     }
 
     fn height_action_step(&mut self, collider: &Collider, dt: f64, input: &Input) {
-        if input.crouch && (!self.swimming || self.grounded) {
+        if self.levitating && self.crouching {
+            self.height_action = Some(HeightAction::Stand);
+        } else if self.levitating || self.riding() {
+            // a levitator and a rider toggle no crouch; setTransportMode owns the mount's actions
+        } else if input.crouch && (!self.swimming || self.grounded) {
             self.height_action = Some(if self.crouching {
                 HeightAction::Stand
             } else {
@@ -470,6 +563,8 @@ impl PlayerMotor {
     fn half_speed_base(&self) -> f64 {
         if self.crouching {
             walk_speed(self.stats.speed)
+        } else if self.riding() {
+            ride_speed(self.stats.speed, self.ride.base_now(self.run_mode)) * self.ride.scale()
         } else {
             self.refresh_walk_speed()
         }
@@ -533,12 +628,18 @@ impl PlayerMotor {
 
     /// motor.js update: one frame of `dt` seconds, stepped in FIXED_DT steps; `yaw` and `pitch` in radians.
     pub fn update(&mut self, collider: &Collider, dt: f64, input: &Input, yaw: f64, pitch: f64) {
+        if let Some(d) = self.ride.dragon.as_mut() {
+            let (mode, feet_y) = (self.ride.mode, self.pos[1] as f64);
+            d.step(dt, mode, self.grounded, feet_y, self.water_surface_y, input.jump);
+        }
         self.jumped = false;
         self.landed_fall_distance = 0.0;
         let frame_dt = min(dt, MAX_FRAME_DT) * 1.0;
         self.capture_input_actions(input);
         self.height_action_step(collider, frame_dt, input);
-        self.capture_speed_adjustment(input);
+        if !self.levitating {
+            self.capture_speed_adjustment(input);
+        }
         let step = FIXED_DT * 1.0;
         self.acc += frame_dt;
         while self.acc >= step {
@@ -589,29 +690,42 @@ impl PlayerMotor {
             1.0
         };
 
-        if self.swimming {
+        if self.levitating || self.swimming {
             self.vel_y = 0.0;
             self.air_vel_x = 0.0;
             self.air_vel_z = 0.0;
             let cp = cos(pitch);
+            let sp = sin(pitch);
             let mx = (s * cp * input.forward + c * input.strafe) * factor;
-            let mut my;
+            let mut my = sp * input.forward * factor;
             let mz = (c * cp * input.forward - s * input.strafe) * factor;
             // a swimmer's look does not lift it: the float keys do
-            my = 0.0;
+            if self.swimming && !self.levitating {
+                my = 0.0;
+            }
             if input.up {
                 my += 1.0;
             } else if input.down {
                 my -= 1.0;
             }
-            if my > 0.0 {
-                if let Some(w) = self.water_surface_y {
-                    if self.pos[1] as f64 + self.height() / 2.0 + 50.0 * 0.025 - 0.93 >= w {
-                        my = 0.0;
+            if self.levitating {
+                if let Some(hold) = self.ride.fly_hold() {
+                    my = hold;
+                }
+                my -= self.ride.fly_sink();
+            }
+            let speed = if self.swimming && !self.levitating {
+                if my > 0.0 {
+                    if let Some(w) = self.water_surface_y {
+                        if self.pos[1] as f64 + self.height() / 2.0 + 50.0 * 0.025 - 0.93 >= w {
+                            my = 0.0;
+                        }
                     }
                 }
-            }
-            let speed = swim_speed(self.refresh_walk_speed(), self.stats.swimming);
+                swim_speed(self.refresh_walk_speed(), self.stats.swimming)
+            } else {
+                LEVITATE_MOVE_SPEED * self.ride.fly_mult()
+            };
             self.moving_less_than_half_speed = if self.grounded {
                 true
             } else {
@@ -645,17 +759,29 @@ impl PlayerMotor {
         }
 
         if self.grounded {
-            self.is_running = self.run_mode;
+            self.is_running = self.run_mode && self.ride.gates.can_run_unless_riding(self.ride.mode);
             self.is_sneaking = !self.is_running && (self.sneak_mode || self.crouching);
         }
         if self.is_running {
             self.sneak_mode = false;
         }
         let mut speed;
+        // GetBaseSpeed tests the crouch before the ride
+        let ride_base = (!self.crouching && self.riding()).then(|| ride_base_for(self.ride.mode));
+        self.ride.walking = ride_base.is_some()
+            && !self.is_running
+            && self.ride.gates.ride_walks(self.ride.mode, self.run_mode);
         if self.is_running {
-            speed = run_speed(self.stats.speed, self.stats.running, self.crouching);
+            speed = match ride_base {
+                Some(b) => {
+                    ride_run_speed(self.stats.speed, self.stats.running, b) * self.ride.scale()
+                }
+                None => run_speed(self.stats.speed, self.stats.running, self.crouching),
+            };
         } else {
-            speed = if self.crouching {
+            speed = if ride_base.is_some() {
+                ride_speed(self.stats.speed, self.ride.base_now(self.run_mode)) * self.ride.scale()
+            } else if self.crouching {
                 crouch_speed(self.stats.speed)
             } else {
                 self.refresh_walk_speed()
@@ -704,13 +830,20 @@ impl PlayerMotor {
         } else if self.jf_air != f64::INFINITY {
             self.jf_air += dt;
         }
-        if self.grounded && input.jump && self.grounded_time >= GROUNDED_JUMP_GATE_S {
+        if self.grounded
+            && input.jump
+            && self.grounded_time >= GROUNDED_JUMP_GATE_S
+            && self.ride.mode != TransportMode::Cart
+        {
             // shadow.js installs jumpBoost only for a truthy stat, so 0 and NaN jump at 1
-            let boost = self
-                .stats
-                .jump
-                .filter(|j| *j != 0.0 && !j.is_nan())
-                .unwrap_or(1.0);
+            let boost = if self.ride.mode == TransportMode::Horse {
+                HORSE_JUMP_MULTIPLIER
+            } else {
+                self.stats
+                    .jump
+                    .filter(|j| *j != 0.0 && !j.is_nan())
+                    .unwrap_or(1.0)
+            };
             self.vel_y = JUMP_SPEED * boost;
             if self.crouching {
                 self.vel_y *= CROUCH_JUMP_DELTA;

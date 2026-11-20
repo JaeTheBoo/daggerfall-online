@@ -116,6 +116,7 @@ fn state(m: &PlayerMotor, c: &Collider) -> (Vec<f64>, u32, u8, Option<String>) {
         None => 0,
         Some(HeightAction::Crouch) => 1,
         Some(HeightAction::Stand) => 2,
+        Some(_) => 3,
     };
     (f, b, h, m.ground_key.map(|k| c.key(k).to_string()))
 }
