@@ -32,6 +32,7 @@ pub mod arena;
 pub mod bridge;
 pub mod build;
 pub mod caravan;
+pub mod card_faces;
 pub mod card_table;
 pub mod cards;
 pub mod castles;

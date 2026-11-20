@@ -91,6 +91,35 @@ pub fn gambit_atlas_cell(key: &str) -> [u32; 2] {
     [i % GAMBIT_ATLAS_COLS, i / GAMBIT_ATLAS_COLS]
 }
 
+pub fn gambit_cell_picture(key: &str) -> Option<crate::makers::paint::Picture> {
+    let mut ctx = canvas::Ctx::new();
+    paint_gambit_cell(&mut ctx, key).then(|| crate::makers::paint::Picture {
+        width: GAMBIT_CELL_W,
+        height: GAMBIT_CELL_H,
+        rgba: ctx.raster(GAMBIT_CELL_W, GAMBIT_CELL_H),
+    })
+}
+
+/// [`gambit_cell_picture`]'s calls at the canvas's origin; false (nothing painted) for a key with no picture.
+pub fn paint_gambit_cell(ctx: &mut canvas::Ctx, key: &str) -> bool {
+    use crate::card_faces::{house, iliac};
+    let (w, h) = (GAMBIT_CELL_W as f64, GAMBIT_CELL_H as f64);
+    if key == "back" {
+        iliac::paint_iliac_back(ctx, w, h);
+        return true;
+    }
+    if let Some(k) = key.strip_prefix('k').and_then(|k| k.parse::<i64>().ok()).filter(|k| (0..4).contains(k)) {
+        house::paint_face(ctx, k * 13 + house::RANK_KING, w, h);
+        return true;
+    }
+    let Some(id) = key.strip_prefix('u').and_then(|k| k.parse::<i64>().ok()) else { return false };
+    let card = dfo_arena::card::sources::FOE_CARDS.iter().find(|f| f.0 == id).map(|f| f.1);
+    // cardById of no card is undefined: the JS paints the unit's kind's emblem in the picture frame
+    let card = card.and_then(dfo_realm::iliac::cards::card_by_id).map(iliac::IliacCard::from).unwrap_or_default();
+    iliac::paint_iliac_card(ctx, &card, w, h, ("", ""), true);
+    true
+}
+
 /// gambitCellUv: a cell's `[u0, v0, u1, v1]`, inset half a texel, v up.
 pub fn gambit_cell_uv([col, row]: [u32; 2]) -> [f64; 4] {
     let (w, h) = (GAMBIT_ATLAS_W as f64, gambit_atlas_h() as f64);

@@ -4,11 +4,14 @@
 //! for a frame's poses is [`card_table_draws`].
 //!
 //! Departure: the JS keys the atlas by the string archive `cards`; the Rust texture store keys by number, so the atlas
-//! is [`CARD_ARCHIVE`]. shortcut: the atlas's painting (paintAtlas, which needs src/render/cardFaces.js's canvas
-//! painter) is not ported, so the meshes sample an atlas nobody has uploaded yet; port cardFaces.js to paint it.
+//! is [`CARD_ARCHIVE`]. The atlas is painted by [`paint_atlas`] (the Bay deck's faces, crate::card_faces::house) and
+//! handed over as [`atlas_picture`].
 
 use super::motion::{CARD_L, CARD_T, CARD_W, CHIP_R, CHIP_T, CHIP_VALUES, V3};
+use crate::card_faces::house;
+use crate::gambit_draw::canvas::Ctx;
 use crate::makers::js::{cos, sin, PI};
+use crate::makers::paint::Picture;
 use crate::mat::{trs, Mat4};
 use crate::mesh::{ModelMesh, SubMeshDraw};
 
@@ -56,6 +59,45 @@ pub fn cell_uv(cell: [u32; 2]) -> [f64; 4] {
     let v1 = 1.0 - (row * CARD_CELL_H + 0.5) / ATLAS_H;
     let v0 = 1.0 - ((row + 1.0) * CARD_CELL_H - 0.5) / ATLAS_H;
     [u0, v0, u1, v1]
+}
+
+/// paintAtlas: the 52 faces, the back, the stock and the chips, each in its cell of one ATLAS_W x ATLAS_H canvas.
+pub fn paint_atlas(ctx: &mut Ctx) {
+    let (cw, ch) = (CARD_CELL_W, CARD_CELL_H);
+    ctx.clear_rect(0.0, 0.0, ATLAS_W, ATLAS_H);
+    let cell = |ctx: &mut Ctx, [col, row]: [u32; 2], paint: &dyn Fn(&mut Ctx)| {
+        ctx.save();
+        ctx.translate(f64::from(col) * cw, f64::from(row) * ch);
+        paint(ctx);
+        ctx.restore();
+    };
+    for c in 0..52 {
+        cell(ctx, atlas_cell(c), &|ctx| house::paint_face(ctx, c, cw, ch));
+    }
+    cell(ctx, CELL_BACK, &|ctx| house::paint_back(ctx, cw, ch));
+    cell(ctx, CELL_STOCK, &|ctx| {
+        ctx.fill_style(house::STOCK);
+        ctx.fill_rect(0.0, 0.0, cw, ch);
+    });
+    for (i, colour) in CHIP_COLOURS.iter().enumerate().take(CHIP_VALUES.len()) {
+        cell(ctx, chip_cell(i as u32), &|ctx| {
+            ctx.fill_style(colour);
+            ctx.fill_rect(0.0, 0.0, cw, ch);
+            ctx.fill_style("#f2ead6");
+            ctx.fill_rect(0.0, 0.0, cw, ch * 0.2); // the edge's band (the top of the cell, v high)
+            for k in 0..4 {
+                ctx.fill_rect((k as f64 * cw) / 4.0 + cw / 16.0, 0.0, cw / 10.0, ch * 0.2 + 2.0);
+            }
+        });
+    }
+}
+
+/// The atlas as the renderer takes it ([`CARD_ARCHIVE`], [`CARD_RECORD`]): [`paint_atlas`] replayed into RGBA.
+pub fn atlas_picture() -> Picture {
+    let (w, h) = (ATLAS_W as u32, ATLAS_H as u32);
+    let mut ctx = Ctx::new();
+    paint_atlas(&mut ctx);
+    Picture { width: w, height: h, rgba: ctx.raster(w, h) }
 }
 
 fn on_atlas(indices: &[u32]) -> Vec<SubMeshDraw> {

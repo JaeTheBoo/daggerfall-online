@@ -1030,6 +1030,8 @@ dependencies = [
  "dfo-arena",
  "dfo-assets",
  "dfo-js",
+ "dfo-loot",
+ "dfo-realm",
  "dfo-render",
  "dfo-worldrules",
  "libm",
