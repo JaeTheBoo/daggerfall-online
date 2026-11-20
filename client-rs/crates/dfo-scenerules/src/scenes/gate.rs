@@ -5,6 +5,7 @@
 pub mod boss_blow_terms;
 pub mod court_ledger;
 pub mod gate_flame;
+pub mod gate_lanes;
 
 use dfo_events::gate::brain::{captive_spent, nearest_court, vg_word, AtkWord, Captive, COURTS, COURT_R};
 use dfo_events::gate::law::gate_lane_of;
