@@ -71,6 +71,8 @@ pub struct WorldScene {
     pub wind: Option<super::wind::WindDay>,
     /// The Gate's court floors and the telegraphs on them.
     pub gate: Option<super::telegraph::GateFloor>,
+    /// The siege, the dragon, the camps, the lighthouses and the deck fires (sections.rs).
+    pub sections: super::sections::SectionRows,
 }
 
 /// The place's ground at a scene point (x, z), for what stands on it: the drawn height and normal, and the grass's
@@ -131,6 +133,7 @@ pub struct WorldFrame {
     deep: Option<super::deep::Deep>,
     /// The sea's top where the place has one (the client's water sheets): Deep Waters reads it.
     pub sea: Option<f32>,
+    pub sections: super::sections::Sections,
 }
 
 impl WorldFrame {
@@ -159,6 +162,7 @@ impl WorldFrame {
             telegraphs: 0,
             deep: None,
             sea: None,
+            sections: Default::default(),
         }
     }
 
@@ -320,6 +324,8 @@ impl WorldFrame {
             self.bolts_drawn = 0;
         }
 
+        let rows = &self.scene.sections;
+        lights.extend(self.sections.frame(gpu, self.format, frame_layout, rows, eye, feet, now_ms));
         // The place's lights first (the hand's torch rides first), then the hosts' nearest the eye.
         let room = MAX_POINT_LIGHTS.saturating_sub(lighting.points.len());
         lighting.points.extend(nearest_lights(&lights, cam.eye, room, 0.0));
@@ -443,6 +449,7 @@ impl WorldPasses for WorldFrame {
                         p.draw(pass);
                     }
                 }
+                self.sections.draw(pass);
             }
             Stage::Flats if self.elite_on => self.elite.draw_air(pass),
             Stage::Last => {
