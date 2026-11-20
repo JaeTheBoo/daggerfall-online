@@ -844,6 +844,7 @@ version = "0.1.0"
 dependencies = [
  "dfo-actors",
  "dfo-arena",
+ "dfo-combat",
  "dfo-economy",
  "dfo-events",
  "dfo-items",
@@ -855,6 +856,7 @@ dependencies = [
  "dfo-society",
  "dfo-sysa",
  "dfo-sysb",
+ "dfo-travel",
  "dfo-worldrules",
  "serde_json",
 ]
