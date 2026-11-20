@@ -441,12 +441,12 @@ pub struct Ladder<'a> {
 }
 
 impl<'a> Ladder<'a> {
-    /// The ladder as the client boots it: on, survival off, offline, no level, no registrations.
+    /// The ladder as the client boots it: on, survival on, offline, no level, no registrations.
     pub fn new(rules: &'a ItemRules) -> Self {
         Ladder {
             rules,
             on: true,
-            survival: false,
+            survival: true,
             sigil_online: false,
             roller_level: None,
             finders: Vec::new(),
