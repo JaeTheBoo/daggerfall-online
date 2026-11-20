@@ -1,0 +1,60 @@
+//! The DFO windows' requests on the wire: an [`Intent::Ui`](dfo_intent::Intent::Ui) press ([`UiAsk`]) becomes the
+//! relay frame, game server frame or account request the JS sends for the same button ([`route`]).
+//!
+//! A route carries only what the player chose (ids, rows, keys, counts). Prices, amounts and outcomes are the
+//! server's: no route names one. A press the JS keeps on its own page (a tab, a scroll, a close) routes to
+//! [`UiRoute::Window`]; one the JS hands to another of its own windows or game steps routes to [`UiRoute::Local`].
+//!
+//! Each window family has its own file: `social` (dfo-ui-social), `systems` (dfo-ui-systems) and `world`
+//! (dfo-ui-world). `args` holds the helpers every family reads its arguments with.
+
+pub mod args;
+pub mod social;
+pub mod systems;
+pub mod world;
+
+pub use crate::account_routes::Ask;
+use dfo_intent::UiAsk;
+use serde_json::Value;
+
+/// Where a press goes.
+#[derive(Clone, Debug, PartialEq)]
+pub enum UiRoute {
+    /// A frame for the relay (`OnlineSession.send`, [`crate::relay::RelaySession::send_frame`]).
+    Relay(Value),
+    /// A chat line through the relay's chat path (`OnlineSession.sendChat`, [`crate::relay::RelaySession::send_chat`]).
+    Chat { text: String, ch: Option<String>, me: bool },
+    /// A frame for the game server ([`crate::gs::GsSession::send_frame`]).
+    Gs(Value),
+    /// An account request ([`Ask`], built by the generated [`crate::account_routes`]).
+    Account(Ask),
+    /// Several, in the order the JS sends them.
+    Many(Vec<UiRoute>),
+    /// The press stays on the window (a tab, a scroll, a close): nothing leaves the client.
+    Window,
+    /// The JS hands the press to another of its own windows or game steps on this client (the named step), and that
+    /// step sends whatever it sends.
+    Local(&'static str),
+    /// The JS sends a request here that this port does not build yet: what it is.
+    Unported(&'static str),
+    /// Not a press this window makes (an unknown verb or arguments that do not read).
+    Refused,
+}
+
+/// What the routes read beyond the press: the rows the window was shown when it was pressed (a row's id, a peer's
+/// action list). Each family keeps its own books.
+#[derive(Debug, Default)]
+pub struct UiBooks {
+    pub social: social::SocialBooks,
+    pub systems: systems::SystemsBooks,
+    pub world: world::WorldBooks,
+}
+
+/// The request `ask` makes, as the JS sends it for the same press.
+pub fn route(ask: &UiAsk, books: &UiBooks) -> UiRoute {
+    let a = args::Args::new(&ask.args);
+    social::route(&ask.screen, &ask.verb, &a, &books.social)
+        .or_else(|| systems::route(&ask.screen, &ask.verb, &a, &books.systems))
+        .or_else(|| world::route(&ask.screen, &ask.verb, &a, &books.world))
+        .unwrap_or(UiRoute::Refused)
+}
