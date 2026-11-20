@@ -124,3 +124,19 @@ pub fn js_trim(s: &str) -> &str {
 pub fn js_len(s: &str) -> usize {
     s.encode_utf16().count()
 }
+
+/// `JSON.stringify(v)` of a JSON value, keys in the value's own order and numbers as JS writes them.
+pub fn js_json(v: &serde_json::Value) -> String {
+    use serde_json::Value;
+    match v {
+        Value::Null => "null".into(),
+        Value::Bool(b) => b.to_string(),
+        Value::Number(n) => n.as_f64().filter(|x| x.is_finite()).map_or("null".into(), js_num_str),
+        Value::String(s) => json_quote(s),
+        Value::Array(a) => format!("[{}]", a.iter().map(js_json).collect::<Vec<_>>().join(",")),
+        Value::Object(m) => {
+            let parts: Vec<String> = m.iter().map(|(k, v)| format!("{}:{}", json_quote(k), js_json(v))).collect();
+            format!("{{{}}}", parts.join(","))
+        }
+    }
+}
