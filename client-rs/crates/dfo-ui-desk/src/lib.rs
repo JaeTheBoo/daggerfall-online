@@ -3,12 +3,14 @@
 //! its state through a small trait and answers every press as a request enum for the app to send on. Nothing here
 //! decides an outcome, a price or a chance.
 
+pub mod bank;
 pub mod itemmaker;
 pub mod lockpick;
 pub mod profile;
 pub mod pvpmenu;
 pub mod shipyard;
 pub mod sky;
+pub mod spyglass;
 pub mod stats;
 pub mod wyrd;
 

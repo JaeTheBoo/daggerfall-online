@@ -14,6 +14,7 @@ dfo-ui-social = { path = "../dfo-ui-social" }
 dfo-trades = { path = "../dfo-trades" }
 dfo-society = { path = "../dfo-society" }
 dfo-arena = { path = "../dfo-arena" }
+dfo-ui-cards = { path = "../dfo-ui-cards" }
 serde_json.workspace = true
 
 [dev-dependencies]
