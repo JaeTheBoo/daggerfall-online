@@ -524,6 +524,8 @@ pub struct Owners {
     pub held_page: BTreeSet<String>,
     /// `standingHeld()` (standingReps.js).
     pub standing_held: bool,
+    /// The held groups (heldGroups.js), in the order first named.
+    pub groups: Vec<String>,
 }
 
 /// What `mergeServerFields` answers.

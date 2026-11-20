@@ -14,3 +14,17 @@ pub mod stock_ask;
 pub mod save_owners;
 // theftLaw.js
 pub mod theft_law;
+// heldGroups.js, with ownedFields.js's OWN_HELD_GROUPS
+pub mod held_groups;
+// handPlace.js
+pub mod hand_place;
+// ownRead.js (the take the page reads)
+pub mod own_read;
+// pocketLaw.js
+pub mod pocket_law;
+// questKeptPieces.js (piecesLaidIn, the one the page reads)
+pub mod quest_kept_pieces;
+
+/// `MEND_ON_MAX` (mendLaw.js): the most pieces one used piece is told to have mended (a Varla Stone mends every
+/// enchanted piece worn).
+pub const MEND_ON_MAX: usize = 16;

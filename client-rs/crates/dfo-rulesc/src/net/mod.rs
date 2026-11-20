@@ -9,3 +9,6 @@ pub mod chain_law;
 pub mod boss_body;
 // eliteGates/
 pub mod elite_gates;
+
+/// `SEA_HOLD_F` (sea/seaPrizeLaw.js): the pack word for a prize's piece taken from a ship's hold.
+pub const SEA_HOLD_F: &str = "hold";
