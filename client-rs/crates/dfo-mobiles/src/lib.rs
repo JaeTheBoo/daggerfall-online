@@ -7,8 +7,10 @@
 //! Left out, because they decide game outcomes or belong to mods: the damage and arrow latches on the -1 frame, the
 //! held swings of telegraphed blows, the gender roll, the Seducer's transform trigger, the XML and elite size scales.
 
+pub mod anims;
 pub mod basics;
 pub mod person;
+pub mod rig;
 pub mod size;
 pub mod unit;
 
