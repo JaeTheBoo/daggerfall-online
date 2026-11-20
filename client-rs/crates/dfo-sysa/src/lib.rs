@@ -8,18 +8,25 @@
 pub mod js;
 
 // Part a: acquireWatch.js .. courtRulesDoor.js
+pub mod acquire_watch;
 pub mod affiliations;
 pub mod alchemy_items;
 pub mod belt_lantern;
+pub mod blow_effects;
 pub mod blow_taken;
 pub mod boat_cabin_ownership;
 pub mod bookshelf;
 pub mod breach_book;
 pub mod breath;
+pub mod building_greeting;
 pub mod bulletin_board;
 pub mod cape_shown;
+pub mod caravan_room;
 pub mod caravan_visit;
 pub mod chapter_act;
+pub mod chisel_act;
+pub mod chop_act;
+pub mod class_questions;
 pub mod compass_words;
 pub mod concealment;
 pub mod container_preview;

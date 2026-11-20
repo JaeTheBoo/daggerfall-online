@@ -775,6 +775,7 @@ dependencies = [
  "dfo-seats",
  "dfo-society",
  "dfo-tail",
+ "dfo-trades",
  "dfo-travel",
  "serde",
  "serde_json",
