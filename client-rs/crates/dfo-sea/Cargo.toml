@@ -1,0 +1,15 @@
+[package]
+name = "dfo-sea"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The sea's client rules: the naval and Come Sail Away wires, the ballistics, the helm and the sea boards."
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+dfo-motor = { path = "../dfo-motor" }
+
+[dev-dependencies]
+# The fixtures carry floats that must parse to the exact double V8 printed.
+serde_json = { workspace = true, features = ["float_roundtrip"] }
