@@ -690,8 +690,12 @@ name = "dfo-trades"
 version = "0.1.0"
 dependencies = [
  "dfo-arena",
+ "dfo-assets",
  "dfo-items",
  "dfo-motor",
+ "dfo-quest",
+ "dfo-sheet",
+ "dfo-society",
  "dfo-travel",
  "serde",
  "serde_json",

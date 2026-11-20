@@ -12,6 +12,10 @@ dfo-motor = { path = "../dfo-motor" }
 dfo-items = { path = "../dfo-items" }
 dfo-travel = { path = "../dfo-travel" }
 dfo-arena = { path = "../dfo-arena" }
+dfo-society = { path = "../dfo-society" }
+dfo-sheet = { path = "../dfo-sheet" }
+dfo-assets = { path = "../dfo-assets" }
+dfo-quest = { path = "../dfo-quest" }
 
 [dev-dependencies]
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
