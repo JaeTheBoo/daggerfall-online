@@ -26,6 +26,8 @@ Left out of the ported programs, for later work:
 - water (WATER_SURFACE_VS + waterSurfaceFs, the classic lane's arm): the frame copy and refraction, the ripple
   field, the aurora, the cloud and sun shadows, the coast's wander, the snow over puddles, the far ring's sea haze,
   the jungle haze, the Deep Waters fog. The classic flat water (WATER_VS + WATER_FS) is not ported.
+- banner (BANNER_VS + BANNER_FS): the Deep Waters fog, the jungle haze and the travel focus. Its picture samples
+  through the texture store (nearest, mipped), not the JS's premultiplied linear canvas.
 - precip (PRECIP_VS + PRECIP_FS): nothing of the classic lane. One departure: a drop under a pixel across is drawn a
   pixel across at its coverage's alpha, as the JS's multisampled canvas shows it. The enhanced lane (LAB_WX, PIXEL_SNOW)
   is not ported.
@@ -56,7 +58,7 @@ Left out of the ported programs, for later work:
 | src/render/auroraPass.js | VS + AURORA_FS | aurora curtains over the enhanced sky | no |
 | src/render/auroraPass.js | VS + AURORA_ADD_FS | aurora curtains, additive variant | no |
 | src/render/auroraPass.js | VS + AURORA_DOME_FS | aurora dome map for water reflections | no |
-| src/render/bannerPass.js | BANNER_VS + BANNER_FS (BANNER_PROGRAMS) | guild banners, swaying cloth quads | no |
+| src/render/bannerPass.js | BANNER_VS + BANNER_FS (BANNER_PROGRAMS) | guild banners, swaying cloth quads | **yes**: `banner.wgsl` (no Deep Waters fog, jungle haze or focus; nearest mips) |
 | src/render/characterStage.js | MESH_VS + MESH_FS | profile character stage: lit mesh, burn dissolve | no |
 | src/render/characterStage.js | PIC_VS + PIC_FS | profile stage: Morrowind picture or sprite card | no |
 | src/render/cloudNoise.js | NOISE_VS + SHAPE_FS | volumetric cloud shape noise texture (GPU) | no |

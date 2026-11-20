@@ -3,6 +3,8 @@
 //! the face it hangs out along, in the pixel's own frame. Whose heraldry hangs there (a guild's, a seat's holder's)
 //! is dfo-society's answer; the cloth itself is a bannerPass draw.
 
+use dfo_render::{Banner, TexKey};
+
 /// render/bannerPass.js's cloth.
 pub const BANNER_W_M: f64 = 0.9;
 pub const BANNER_H_M: f64 = 2.7;
@@ -26,6 +28,34 @@ pub struct Anchor {
     pub top: [f64; 3],
     pub right: [f64; 3],
     pub out: [f64; 3],
+}
+
+impl Anchor {
+    /// The banner dfo-render draws here: `texture` is the holder's heraldry, `phase` one of the phase picks below.
+    pub fn banner(&self, texture: TexKey, phase: f64) -> Banner {
+        let f = |v: [f64; 3]| v.map(|c| c as f32);
+        Banner { texture, top: f(self.top), right: f(self.right), out: f(self.out), phase: phase as f32 }
+    }
+}
+
+/// hallBanners.js: a guild hall's banner `i` on block `bk`, so neighbours do not swing as one.
+pub fn hall_banner_phase(bk: u32, i: usize) -> f64 {
+    (bk % 13) as f64 * 0.7 + i as f64 * 1.9
+}
+
+/// seatBanners.js (its festival's banners continue `i` past the seat's own) and chapterBanners.js (keyed by the
+/// hall's block): banner `i` of `key`.
+pub fn seat_banner_phase(key: u32, i: usize) -> f64 {
+    (key % 11) as f64 * 0.9 + i as f64 * 1.7
+}
+
+/// The hosts' cut to the pass's cap: the banners nearest the eye on the ground plane first (seatBanners.js byEye),
+/// ties kept in their order.
+pub fn nearest_banners(mut banners: Vec<Banner>, eye: [f32; 3]) -> Vec<Banner> {
+    let d = |b: &Banner| (b.top[0] - eye[0]).hypot(b.top[2] - eye[2]);
+    banners.sort_by(|a, b| d(a).total_cmp(&d(b)));
+    banners.truncate(BANNERS_MAX);
+    banners
 }
 
 /// A building's model as the pixel build stood it: its positions and indices, through its matrix.
@@ -251,4 +281,30 @@ pub fn seat_banner_anchors(
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn at(x: f32, z: f32) -> Banner {
+        Anchor { top: [x as f64, 3.5, z as f64], right: [1.0, 0.0, 0.0], out: [0.0, 0.0, 1.0] }
+            .banner(TexKey::new(0, 0, 0), 0.5)
+    }
+
+    #[test]
+    fn phases_follow_the_hosts_formulas() {
+        assert!((hall_banner_phase(27, 1) - (1.0 * 0.7 + 1.9)).abs() < 1e-12);
+        assert!((seat_banner_phase(23, 2) - (1.0 * 0.9 + 3.4)).abs() < 1e-12);
+    }
+
+    #[test]
+    fn the_cap_keeps_the_nearest_on_the_ground_plane() {
+        let list: Vec<Banner> = (0..20).rev().map(|i| at(i as f32, 0.0)).collect();
+        let kept = nearest_banners(list, [0.0, 100.0, 0.0]);
+        assert_eq!(kept.len(), BANNERS_MAX);
+        assert_eq!(kept[0].top, [0.0, 3.5, 0.0]);
+        assert!(kept.iter().all(|b| b.top[0] < BANNERS_MAX as f32));
+        assert_eq!(kept[0].phase, 0.5);
+    }
 }
