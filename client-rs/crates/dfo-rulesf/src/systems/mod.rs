@@ -11,6 +11,7 @@ pub mod online;
 pub mod quest;
 pub mod questlines;
 pub mod revenant;
+pub mod searchables;
 pub mod spell;
 pub mod survival;
 pub mod town;

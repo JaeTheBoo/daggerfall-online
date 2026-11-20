@@ -11,6 +11,12 @@ dfo-js = { path = "../dfo-js" }
 # the arcane paths (PATHS, pathHeld), the sheet (Character, Master Skills)
 dfo-magic = { path = "../dfo-magic" }
 dfo-sheet = { path = "../dfo-sheet" }
+# V8's Math (min, max, hypot) so numbers match the JS bit for bit
+dfo-motor = { path = "../dfo-motor" }
+# eliteHash and eliteRng (eliteFoes.js), the search locks' die
+dfo-events = { path = "../dfo-events" }
+# isShopShelfModel (shopStock.js)
+dfo-tail = { path = "../dfo-tail" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]
