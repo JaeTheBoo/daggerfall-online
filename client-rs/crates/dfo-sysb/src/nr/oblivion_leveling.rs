@@ -222,7 +222,7 @@ pub fn virtue_spend_plan(stats: &[f64; 8], s: &Settings, budget: f64, deltas: Op
                         break;
                     }
                     let cc = cc as usize;
-                    let v = have + d as i16;
+                    let v = have.wrapping_add(d as i16); // Int16Array wraps
                     if v > nb[n2][cc] {
                         nb[n2][cc] = v;
                         nt[n2][cc] = d as i16;

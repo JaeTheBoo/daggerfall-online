@@ -341,7 +341,7 @@ pub fn next_selection(prev: Option<&Selection>, frame: Option<&HoverFrame>, delt
         row = if p.id.is_some() && at < 0 {
             start
         } else {
-            floor.max((rows - 1).min(if at >= 0 { at } else { p.row } + d))
+            floor.max((rows - 1).min(if at >= 0 { at } else { p.row }.saturating_add(d)))
         };
     }
     let id = usize::try_from(row).ok().and_then(|r| frame.rows.get(r)).and_then(HoverRow::id).cloned();

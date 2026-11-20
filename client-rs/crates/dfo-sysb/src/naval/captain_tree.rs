@@ -460,9 +460,9 @@ pub fn captain_refit(refit: Option<Refit>, stats: Option<&Stats>) -> Option<Refi
 pub fn captain_worth(reload: f64, mend: f64, hands: f64, stats: Option<&Stats>) -> (f64, f64, f64) {
     let Some(s) = stats else { return (reload, mend, hands) };
     (
-        (reload * (1.0 - stat(s, "reload"))).max(RELOAD_LEAST),
+        crate::js::max(reload * (1.0 - stat(s, "reload")), RELOAD_LEAST),
         mend * stat_scale(stats, "repair"),
-        (hands + round(stat(s, "boarders"))).max(0.0),
+        crate::js::max(hands + round(stat(s, "boarders")), 0.0),
     )
 }
 

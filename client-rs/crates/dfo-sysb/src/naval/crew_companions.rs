@@ -278,7 +278,7 @@ pub fn companion_rows(
             match c.why(boat, name, now, crewed, with_you) {
                 Some(WHY_RESTING) => {
                     let until = c.rest_of(boat, name).map_or(now, |r| r.until);
-                    let hours = ((until - now) / 60.0).ceil().max(1.0);
+                    let hours = crate::js::max(((until - now) / 60.0).ceil(), 1.0);
                     let n = crate::js::number_to_string(hours);
                     row(
                         called,

@@ -69,6 +69,8 @@ pub fn town_keep_field(line: &[[f64; 2]], w: f64, h: f64) -> KeepField {
     let (c, m) = (TOWN_KEEP_CELL, TOWN_KEEP_MARGIN);
     let cols = ceil((w * BLOCK_M + 2.0 * m) / c).max(0.0) as usize;
     let rows = ceil((h * BLOCK_M + 2.0 * m) / c).max(0.0) as usize;
+    // a town past any real size (the JS throws a RangeError) gets an empty field
+    let (cols, rows) = if cols.checked_mul(rows).is_some_and(|n| n <= 1 << 28) { (cols, rows) } else { (0, 0) };
     let mut cells = vec![0u8; cols * rows];
     let n = line.len();
     let pairs = || (0..n).map(move |i| (line[(i + n - 1) % n], line[i]));

@@ -239,9 +239,9 @@ pub fn mind_words(
             .into();
     }
     if !bound.is_empty() {
-        let u = crate::js::units(bound);
-        let first = crate::js::from_units(&u[..1]).to_uppercase();
-        return format!("{first}{}", crate::js::from_units(&u[1..]));
+        let mut chars = bound.chars();
+        let first: String = chars.next().map(|c| c.to_uppercase().collect()).unwrap_or_default();
+        return format!("{first}{}", chars.as_str());
     }
     if faction == Some("navy") { "On the crown's business" } else { "Holding course" }.into()
 }
