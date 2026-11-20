@@ -2,7 +2,7 @@
 //! `navalShips.js` and `shotKinds.js`). A receiver flies a peer's volley from its word with [`fly_from_word`], as
 //! `navalHost.js` `fireFromWord` does; the balls it flies hit nothing.
 
-use dfo_motor::jsmath::{hypot, tan};
+use dfo_motor::jsmath::{asin, atan2, hypot, sqrt, tan};
 
 use crate::ballistics::{
     elevation_for_range, flat_unit, landing, launch_velocity, max_range, scatter, volley_random, DEG, SHOT_GRAVITY,
@@ -247,8 +247,8 @@ pub struct Pose {
     pub hull: i64,
 }
 
-/// What a battery lays on with no look (`aimSolution`'s options): a range, a world point, the height the lay meets,
-/// the load; or `at`, a point on a ship the look met.
+/// What a battery lays on (`aimSolution`'s look and options): with no look, a range, a world point, the height the
+/// lay meets; with a look, `at` (a point on a ship the look met) or else `look` (the camera's ray, laid on the sea).
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Lay {
     pub range: Option<f64>,
@@ -256,6 +256,62 @@ pub struct Lay {
     pub target_y: Option<f64>,
     pub shot: Option<String>,
     pub at: Option<[f64; 3]>,
+    pub look: Option<Look>,
+}
+
+/// The camera's ray as the aim reads it: where the eye is and where it looks.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Look {
+    pub origin: [f64; 3],
+    pub dir: [f64; 3],
+}
+
+/// The most the zone moves out a degree of the look's pitch (m), `AIM_SLOPE`.
+pub const AIM_SLOPE: f64 = 30.0;
+/// The bow's arc and the stern's either side of the keel line (degrees), `BOW_ARC` and `STERN_ARC`.
+pub const BOW_ARC: f64 = 35.0;
+pub const STERN_ARC: f64 = 40.0;
+
+/// How far out on the flat a look lays (m from the eye's foot) for its pitch (radians, down negative) and the eye's
+/// height over the sea (`lookReach`): where it meets the sea while that point moves less than AIM_SLOPE a degree,
+/// and past that straight on at AIM_SLOPE.
+pub fn look_reach(pitch: f64, h: f64) -> f64 {
+    let slope = AIM_SLOPE / DEG;
+    let hh = dfo_motor::jsmath::max(0.5, h);
+    let p0 = asin(dfo_motor::jsmath::min(1.0, sqrt(hh / slope)));
+    let dip = -pitch;
+    if dip >= p0 {
+        hh / tan(dip)
+    } else {
+        hh / tan(p0) + slope * (p0 - dip)
+    }
+}
+
+/// The ship's forward and starboard in the world, flat and unit (`shipAxes`).
+pub fn ship_axes(rotation: [f64; 4]) -> ([f64; 3], [f64; 3]) {
+    let f = flat_unit(quat_rotate(rotation, [0.0, 0.0, 1.0])).unwrap_or([0.0, 0.0, 1.0]);
+    (f, [f[2], 0.0, -f[0]])
+}
+
+/// The look's bearing off the bow in degrees, starboard positive; a look straight up or down has none (`bearingOf`).
+pub fn bearing_of(look_dir: [f64; 3], rotation: [f64; 4]) -> f64 {
+    let Some(l) = flat_unit(look_dir) else { return 0.0 };
+    let (f, r) = ship_axes(rotation);
+    atan2(l[0] * r[0] + l[2] * r[2], l[0] * f[0] + l[2] * f[2]) / DEG
+}
+
+/// The battery a bearing lays (`sideForBearing`).
+pub fn side_for_bearing(bearing: f64) -> &'static str {
+    let a = bearing.abs();
+    if a <= BOW_ARC {
+        "bow"
+    } else if a >= 180.0 - STERN_ARC {
+        "stern"
+    } else if bearing > 0.0 {
+        "starboard"
+    } else {
+        "port"
+    }
 }
 
 /// One battery's aim (`aimSolution`).
@@ -286,8 +342,7 @@ fn side_dir(side: &str) -> [f64; 3] {
     }
 }
 
-/// The aim for one battery, laid with no look or on a ship's point (`aimSolution`). The look laid on the sea (the
-/// player's own camera, `lookReach`) is not ported.
+/// The aim for one battery (`aimSolution`).
 pub fn aim_solution(ship: &Pose, side: &str, sea_y: f64, lay: &Lay) -> Option<Solution> {
     let (gun_kind, local) = battery_of(ship.hull, side)?;
     let load = load_of(gun_kind, lay.shot.as_deref());
@@ -324,7 +379,7 @@ pub fn aim_solution(ship: &Pose, side: &str, sea_y: f64, lay: &Lay) -> Option<So
     let mut want = lay.range;
     let mut look_point = None;
     let mut lay_dy = dy;
-    if lay.at.is_none() {
+    if lay.at.is_none() && lay.look.is_none() {
         if let Some(t) = lay.target {
             want = Some((t[0] - c[0]) * dir[0] + (t[2] - c[2]) * dir[2]);
         }
@@ -336,6 +391,26 @@ pub fn aim_solution(ship: &Pose, side: &str, sea_y: f64, lay: &Lay) -> Option<So
         look_point = Some(at);
         want = Some((at[0] - c[0]) * dir[0] + (at[2] - c[2]) * dir[2]);
         lay_dy = c[1] - at[1];
+    } else if let Some(look) = lay.look {
+        // the sea: the look's reach out along its own bearing, measured out from the guns along the fire
+        let d = look.dir;
+        let l = hypot(&d);
+        let l = if l == 0.0 || l.is_nan() { 1.0 } else { l };
+        let s = d[1] / l;
+        let reach = look_reach(
+            asin(if s < -1.0 {
+                -1.0
+            } else if s > 1.0 {
+                1.0
+            } else {
+                s
+            }),
+            look.origin[1] - sea_y,
+        );
+        let flat = flat_unit(d).unwrap_or(dir);
+        let p = [look.origin[0] + flat[0] * reach, sea_y, look.origin[2] + flat[2] * reach];
+        look_point = Some(p);
+        want = Some((p[0] - c[0]) * dir[0] + (p[2] - c[2]) * dir[2]);
     }
     let elevation = match want {
         None => lo,

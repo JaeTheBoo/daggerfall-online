@@ -713,3 +713,60 @@ pub fn exp(mut x: f64) -> f64 {
         y * twopk * TWOM1000
     }
 }
+
+/// `Math.asin` (ieee754.cc `asin`, fdlibm's `__ieee754_asin`).
+pub fn asin(x: f64) -> f64 {
+    const PIO2_HI: f64 = f64::from_bits(0x3FF921FB54442D18);
+    const PIO2_LO: f64 = f64::from_bits(0x3C91A62633145C07);
+    const PIO4_HI: f64 = f64::from_bits(0x3FE921FB54442D18);
+    const PS0: f64 = f64::from_bits(0x3FC5555555555555);
+    const PS1: f64 = f64::from_bits(0xBFD4D61203EB6F7D);
+    const PS2: f64 = f64::from_bits(0x3FC9C1550E884455);
+    const PS3: f64 = f64::from_bits(0xBFA48228B5688F3B);
+    const PS4: f64 = f64::from_bits(0x3F49EFE07501B288);
+    const PS5: f64 = f64::from_bits(0x3F023DE10DFDF709);
+    const QS1: f64 = f64::from_bits(0xC0033A271C8A2D4B);
+    const QS2: f64 = f64::from_bits(0x40002AE59C598AC8);
+    const QS3: f64 = f64::from_bits(0xBFE6066C1B8D0159);
+    const QS4: f64 = f64::from_bits(0x3FB3B8C5B12E9282);
+    let hx = high(x);
+    let ix = hx & 0x7FFFFFFF;
+    if ix >= 0x3FF00000 {
+        if ((ix - 0x3FF00000) as u32 | low(x)) == 0 {
+            return x * PIO2_HI + x * PIO2_LO;
+        }
+        return (x - x) / (x - x);
+    }
+    if ix < 0x3FE00000 {
+        if ix < 0x3E400000 {
+            // fdlibm's `huge + x > one` is always true here: x itself
+            return x;
+        }
+        let t = x * x;
+        let p = t * (PS0 + t * (PS1 + t * (PS2 + t * (PS3 + t * (PS4 + t * PS5)))));
+        let q = 1.0 + t * (QS1 + t * (QS2 + t * (QS3 + t * QS4)));
+        let w = p / q;
+        return x + x * w;
+    }
+    let w = 1.0 - x.abs();
+    let mut t = w * 0.5;
+    let mut p = t * (PS0 + t * (PS1 + t * (PS2 + t * (PS3 + t * (PS4 + t * PS5)))));
+    let mut q = 1.0 + t * (QS1 + t * (QS2 + t * (QS3 + t * QS4)));
+    let s = t.sqrt();
+    if ix >= 0x3FEF3333 {
+        let w = p / q;
+        t = PIO2_HI - (2.0 * (s + s * w) - PIO2_LO);
+    } else {
+        let w = with_low(s, 0);
+        let c = (t - w * w) / (s + w);
+        let r = p / q;
+        p = 2.0 * s * r - (PIO2_LO - 2.0 * c);
+        q = PIO4_HI - 2.0 * w;
+        t = PIO4_HI - (p - q);
+    }
+    if hx > 0 {
+        t
+    } else {
+        -t
+    }
+}

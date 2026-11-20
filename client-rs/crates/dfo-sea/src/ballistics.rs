@@ -2,9 +2,9 @@
 //! alone, so its flight is a closed form of its launch: the shooter and every receiver fly the same balls from a
 //! volley's word. Bit for bit with the JS.
 
-use dfo_motor::jsmath::{cos, hypot, sin, sqrt};
+use dfo_motor::jsmath::{atan, cos, hypot, sin, sqrt};
 
-use crate::js::{atan, Mulberry32};
+use crate::js::Mulberry32;
 
 /// Unity's gravity, the world's metres.
 pub const SHOT_GRAVITY: f64 = 9.81;

@@ -29,6 +29,16 @@ pub fn atan2(y: f64, x: f64) -> f64 {
     crate::fdlibm::atan2(y, x)
 }
 
+/// `Math.atan`.
+pub fn atan(x: f64) -> f64 {
+    crate::fdlibm::atan(x)
+}
+
+/// `Math.asin`.
+pub fn asin(x: f64) -> f64 {
+    crate::fdlibm::asin(x)
+}
+
 /// `x ** 2`: V8 answers it as `x * x` (the math fixture holds it to that).
 pub fn sq(x: f64) -> f64 {
     x * x

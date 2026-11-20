@@ -144,6 +144,7 @@ fn the_aim_and_the_volley_match_the_js() {
             target_y: of(l, "targetY"),
             shot: s(l, "shot"),
             at: l.get("at").map(v3),
+            look: l.get("look").map(|k| Look { origin: v3(&k["origin"]), dir: v3(&k["dir"]) }),
         };
         let side = c["side"].as_str().unwrap();
         let sol = aim_solution(&pose, side, dec(&c["seaY"]), &lay);
@@ -217,4 +218,20 @@ fn a_peer_volley_flies_as_the_js_flies_it() {
         };
         check_launches(&fly_from_word(&volley, 0.2, dec(&c["weight"])), &c["launches"], &format!("flown {i}"));
     }
+}
+
+#[test]
+fn the_look_reach_and_bearing_match_the_js() {
+    let g = load("guns.json");
+    let looks = g["looks"].as_array().unwrap();
+    assert!(looks.len() > 100);
+    for (i, c) in looks.iter().enumerate() {
+        bits(look_reach(dec(&c["pitch"]), dec(&c["h"])), &c["reach"], &format!("reach {i}"));
+        let rotation: [f64; 4] = nums(&c["rotation"]).try_into().unwrap();
+        let bearing = bearing_of(v3(&c["dir"]), rotation);
+        bits(bearing, &c["bearing"], &format!("bearing {i}"));
+        assert_eq!(json!(side_for_bearing(bearing)), c["side"], "side {i}");
+    }
+    let sea_looks = g["guns"].as_array().unwrap().iter().filter(|c| c["lay"].get("look").is_some()).count();
+    assert!(sea_looks > 20, "aims laid on the sea: {sea_looks}");
 }

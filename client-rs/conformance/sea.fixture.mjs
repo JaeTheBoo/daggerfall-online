@@ -410,6 +410,7 @@ for (let i = 0; i < 90; i++) {
 
 const guns = [];
 const G = rng(0x6a5);
+const LK = rng(0x10c); // the sea looks: their own stream, so the other cases keep their draws
 for (let i = 0; i < 110; i++) {
   const yaw = G.f(-4, 4);
   const pose = {
@@ -431,7 +432,12 @@ for (let i = 0; i < 110; i++) {
     shot: G.p(0.5) ? G.pick([...shotKinds.SHOT_ORDER, 'nail']) : undefined,
     at: G.p(0.2) ? [G.f(-900, 900), G.f(0, 12), G.f(-900, 900)] : undefined,
   });
-  const look = lay.at ? { origin: [0, 0, 0], dir: [0, 0, 1], at: lay.at } : null;
+  const seaLook = !lay.at && LK.p(0.5)
+    ? { origin: [pose.position[0] + LK.f(-20, 20), LK.pick([LK.f(-2, 30), 0.2, -5]), pose.position[2] + LK.f(-20, 20)],
+        dir: LK.p(0.1) ? LK.pick([[0, 1, 0], [0, -1, 0], [0, 0, 0]]) : [LK.f(-1, 1), LK.f(-1, 0.4), LK.f(-1, 1)] }
+    : null;
+  if (seaLook) lay.look = seaLook;
+  const look = lay.at ? { origin: [0, 0, 0], dir: [0, 0, 1], at: lay.at } : seaLook;
   const solution = gunnery.aimSolution(pose, side, look, seaY, lay);
   const seed = G.i(0, 2 ** 32 - 1),
     skill = G.f(-0.5, 1.5),
@@ -581,27 +587,27 @@ for (let i = 0; i < 150; i++) {
 
 // ── the boards ─────────────────────────────────────────────────────────────────────────────────────────────────────
 const L = rng(0xb0a);
-const name = () => L.pick(['Ann', '', 'x'.repeat(64), 'y'.repeat(65), 'Ølaf', 5, null]);
-const n = () => L.pick([0, 3, -1, 2.5, 2 ** 53, 'x', null, 120]);
+const name = () => LK.pick(['Ann', '', 'x'.repeat(64), 'y'.repeat(65), 'Ølaf', 5, null]);
+const n = () => LK.pick([0, 3, -1, 2.5, 2 ** 53, 'x', null, 120]);
 const boards = [];
 for (let i = 0; i < 60; i++) {
-  const wanted = Array.from({ length: L.i(0, 14) }, () =>
-    L.p(0.1) ? L.pick([null, 'x', []]) : { char: L.pick(['c1', 'c'.repeat(41), 7]), name: name(), kills: n(), bounty: n() },
+  const wanted = Array.from({ length: LK.i(0, 14) }, () =>
+    LK.p(0.1) ? LK.pick([null, 'x', []]) : { char: LK.pick(['c1', 'c'.repeat(41), 7]), name: name(), kills: n(), bounty: n() },
   );
-  const board = L.p(0.05) ? L.pick([null, [], { wanted: 'x' }]) : { wanted, owed: n(), refund: n(), mine: n(), prizes: n(), back: n() };
-  const rows = () => (L.p(0.1) ? 'x' : Array.from({ length: L.i(0, 12) }, () => (L.p(0.1) ? null : { name: name(), n: n() })));
-  const sb = L.p(0.05)
-    ? L.pick([null, { season: 0 }, { season: 1.5 }])
+  const board = LK.p(0.05) ? LK.pick([null, [], { wanted: 'x' }]) : { wanted, owed: n(), refund: n(), mine: n(), prizes: n(), back: n() };
+  const rows = () => (LK.p(0.1) ? 'x' : Array.from({ length: LK.i(0, 12) }, () => (LK.p(0.1) ? null : { name: name(), n: n() })));
+  const sb = LK.p(0.05)
+    ? LK.pick([null, { season: 0 }, { season: 1.5 }])
     : {
-        season: L.pick([1, 3, 12]),
+        season: LK.pick([1, 3, 12]),
         ends: n(),
         deep: rows(),
         legends: rows(),
-        mine: L.p(0.2) ? 'x' : { deep: L.p(0.5) ? { rank: L.pick([1, 0, 4, 2.5]), n: n() } : null, legends: { rank: 2, n: n() } },
-        last: L.p(0.2) ? null : { deep: rows(), legends: rows() },
+        mine: LK.p(0.2) ? 'x' : { deep: LK.p(0.5) ? { rank: LK.pick([1, 0, 4, 2.5]), n: n() } : null, legends: { rank: 2, n: n() } },
+        last: LK.p(0.2) ? null : { deep: rows(), legends: rows() },
       };
-  const gold = L.pick([99, 100, 50000, 50001, 250.5, '500', null]);
-  const rid = L.pick(['abcdefgh', 'abc', 'a'.repeat(40), 'a'.repeat(41), 'abcd-fg_', 'abcd efg']);
+  const gold = LK.pick([99, 100, 50000, 50001, 250.5, '500', null]);
+  const rid = LK.pick(['abcdefgh', 'abc', 'a'.repeat(40), 'a'.repeat(41), 'abcd-fg_', 'abcd efg']);
   boards.push(
     asJson({
       board,
@@ -720,7 +726,19 @@ write('tables.json', tables);
 write('wire.json', { records, reads, hits, claims, rolls, hysteresis: [host.SHARE_HYSTERESIS, host.HARBOUR_STAND] });
 write('csa.json', { records: csaRecords, reads: csaReads });
 write('ballistics.json', ballistics);
-write('guns.json', { guns, flown });
+// the look's reach and bearing on their own, across the pitches and heights the camera gives
+const looks = [];
+for (let i = 0; i < 400; i++) {
+  const pitch = LK.pick([LK.f(-1.6, 1.6), LK.f(-0.1, 0.05), -Math.PI / 2, 0]);
+  const h = LK.pick([LK.f(-2, 40), 0.5, 0, 1e-9]);
+  const dir = [LK.f(-1, 1), LK.f(-1, 1), LK.f(-1, 1)];
+  const q = [LK.f(-0.2, 0.2), LK.f(-1, 1), LK.f(-0.2, 0.2), LK.f(-1, 1)];
+  const ql = Math.hypot(...q);
+  const rotation = q.map((x) => x / ql);
+  const bearing = gunnery.bearingOf(dir, rotation);
+  looks.push(encAll({ pitch, h, reach: gunnery.lookReach(pitch, h), dir, rotation, bearing, side: gunnery.sideForBearing(bearing) }));
+}
+write('guns.json', { guns, flown, looks });
 write('helm.json', { helms, laws: helmLaws, turns: turnLaws });
 write('damage.json', damages);
 write('boards.json', boards);

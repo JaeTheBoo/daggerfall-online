@@ -87,6 +87,8 @@ const FNS: &[(&str, usize, F)] = &[
     ("max", 2, |a| m::max(a[0], a[1])),
     ("floor", 1, |a| m::floor(a[0])),
     ("ceil", 1, |a| m::ceil(a[0])),
+    ("atan", 1, |a| m::atan(a[0])),
+    ("asin", 1, |a| m::asin(a[0])),
 ];
 const GENS: &[&str] = &["bits", "unit", "r8", "r1e3", "r1e9", "wide"];
 

@@ -70,11 +70,6 @@ pub fn js_str_lt(a: &str, b: &str) -> bool {
     a.encode_utf16().lt(b.encode_utf16())
 }
 
-/// `Math.atan`: V8's fdlibm `atan2(y, 1)` is `atan(y)` exactly (fdlibm returns `atan(y)` for `x == 1`).
-pub fn atan(x: f64) -> f64 {
-    dfo_motor::jsmath::atan2(x, 1.0)
-}
-
 /// The port's one leaf `mulberry32` (`src/combat/blood/bloodArt.js`): each call the next draw in [0, 1).
 #[derive(Debug, Clone)]
 pub struct Mulberry32(u32);
