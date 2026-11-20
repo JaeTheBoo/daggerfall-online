@@ -1,5 +1,6 @@
 //! The Plus (DOM) windows' shots.
 use dfo_ui::Quads;
+use dfo_ui_panes::arena::{self, ArenaModel, ArenaWindow, ArenaWords, Banner, BoutCard, Fighter, Header};
 use dfo_ui_panes::gambit::*;
 
 use crate::Ctx;
@@ -13,6 +14,13 @@ pub fn shots(ctx: &mut Ctx) -> R {
         let v = ctx.view();
         GambitPanel::default().sheet(&v, &m, &NoFaces).draw(&ctx.kit, &ctx.fonts, &mut q);
         ctx.save("gambit", &q)?;
+    }
+    if ctx.wants("arena") {
+        let m = arena_bouts();
+        let mut q = Quads::new();
+        let v = ctx.view();
+        ArenaWindow::default().sheet(&v, &m, &ArenaWords::default()).draw(&ctx.kit, &ctx.fonts, &mut q);
+        ctx.save("arena", &q)?;
     }
     Ok(())
 }
@@ -54,5 +62,55 @@ fn gambit_setup() -> GambitModel {
             Act { id: "stand".into(), label: "Stand up".into(), enabled: true, kind: Kind::Quiet, ..Act::default() },
         ],
         ..GambitModel::default()
+    }
+}
+
+/// The same board as conformance/shots/uib/panes-arena.js.
+fn arena_bouts() -> ArenaModel {
+    let act = |a: &str, l: &str| arena::Act { act: a.into(), label: l.into(), ..arena::Act::default() };
+    let fighter = |name: &str, banner, billing: &str, kind: &str, record: &str, odds: &str, favourite| Fighter {
+        name: name.into(),
+        banner,
+        billing: billing.into(),
+        kind: kind.into(),
+        record: record.into(),
+        odds: odds.into(),
+        favourite,
+        ..Fighter::default()
+    };
+    ArenaModel {
+        header: Header {
+            season: "Season of the Frost Moon".into(),
+            name: "Rhea".into(),
+            banner: Banner::Red,
+            record: "3 won, 1 lost".into(),
+            ..Header::default()
+        },
+        bouts: vec![
+            BoutCard {
+                kind: "exhibition".into(),
+                title: "Exhibition at 14:00".into(),
+                state: "Betting open".into(),
+                hour: 14,
+                fighters: vec![
+                    fighter("Ulfgar", Banner::Red, "The Hammer of Wayrest", "Nord warrior", "7-2", "2:1", true),
+                    fighter("Sela", Banner::Blue, "Quick of Sentinel", "Redguard blade", "4-4", "1:2", false),
+                ],
+                wager: Some("Pick a side and a stake.".into()),
+                stakes: vec![10, 50, 100],
+                acts: vec![act("watch", "Watch"), act("wager", "Wager")],
+                ..BoutCard::default()
+            },
+            BoutCard {
+                kind: "ladder".into(),
+                title: "Your next fight".into(),
+                state: "Tier 1".into(),
+                opponents: Some("Two goblins and a rat.".into()),
+                lines: vec!["Win three to face the champion.".into()],
+                acts: vec![act("fight", "Fight")],
+                ..BoutCard::default()
+            },
+        ],
+        ..ArenaModel::default()
     }
 }
