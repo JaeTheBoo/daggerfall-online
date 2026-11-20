@@ -1,11 +1,11 @@
 //! The crafts' rules the judge runs (item/itemActs.js CRAFT_RULES, realmActRules.js ACT_RULES) over the home's copy of
 //! the character: hone, reforge, the Imbue, the gems' setting, unsetting and extraction, the curse lifted, the imprint,
-//! the salvage, the fletching, the potion maker's mix and the fire's cook. Each is rolled on the home's seed (`a.r`, `craft:<kind>:<seed>`), finds its piece by the uid the home gave
+//! the salvage, the fletching, the potion maker's mix and the fire's cook, and the Item Maker's enchant. Each is rolled on the home's seed (`a.r`, `craft:<kind>:<seed>`), finds its piece by the uid the home gave
 //! it, in the pack alone, and runs reforge.js's own press. The Rust client sends the act and lays the answer through
 //! dfo-rulesc's craft book; this port is for the offline game and the conformance.
 //!
-//! Not ported: enchant, which waits on enchanting.js applyEnchantments (its doEnchantedPayloads, the owner's
-//! unequipItem and classicEnchantmentType have no Rust port). [`craft_rule`] answers `None` for it.
+//! The enchant is [`enchant_rule`], apart from [`craft_rule`] (which answers `None` for it): it takes the host's
+//! splitStack. The owner here is the payer, which holds no equip table, so no slot is cleared; the host unequips.
 
 use dfo_items::{js, Item};
 use dfo_loot::imprint::{codex_found_in, imprint_piece_of, IMPRINT_PRICE_GOLD, IMPRINT_PRICE_SHARDS};
@@ -13,6 +13,11 @@ use dfo_sysb::nr::portal_stone::{shards_held, spend_shards};
 use serde_json::Value;
 
 use crate::systems::card::card_pack_acts::{ActAnswer, ActPlace};
+use crate::systems::enchant_catalogue::{
+    enchantment_settings, is_side_effect, pick_enchantment, primary_pick, primary_picker_list, Lists, Pick, Primary,
+    Settings,
+};
+use crate::systems::item::item_transfer::SplitStack;
 use crate::systems::reforge::{Forge, Payer};
 
 fn done() -> ActAnswer {
@@ -291,4 +296,192 @@ fn cook_rule(forge: &Forge, entity: &mut Payer, a: &Value) -> ActAnswer {
     }
     entity.items.push(item);
     done()
+}
+
+// ─── the Item Maker's enchant (itemActs.js enchantPicked, enchantRule) ───
+
+/// `keptEnchantments(item) ?? []` as settings: the rows a crafted jewel, an identified Rare or a Gilded piece keeps,
+/// a Rare's ladder rows at no cost; none for any other piece or a row the catalogue cannot cost.
+fn kept_settings(item: &Value, ladder_on: bool) -> Vec<Settings> {
+    let rows = item.get("enchantments").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
+    if rows.is_empty() || dfo_magic::enchant::kept_cost(item, ladder_on).is_none() {
+        return Vec::new();
+    }
+    let jewel = dfo_magic::enchant::crafted_jewel_recipe(item).is_some();
+    let law = dfo_items::lawdata::LawData::get();
+    let mut out = Vec::new();
+    for e in rows {
+        let kind =
+            law.type_key(e.get("type")).map(str::to_owned).or_else(|| e.get("type")?.as_str().map(str::to_owned));
+        let parent = match e.get("parentEnchantment") {
+            Some(Value::String(s)) => Value::String(s.clone()),
+            _ => Value::from(0),
+        };
+        let param = e.get("param").and_then(Value::as_f64);
+        let Some(mut row) = kind.and_then(|k| enchantment_settings(&k, param, parent)) else { return Vec::new() };
+        // makerLaid: a row the maker laid carries its cost; the ladder's own ride free
+        if !jewel && e.get("enchantCost").is_none() {
+            row.enchant_cost = 0.0;
+        }
+        out.push(row);
+    }
+    out
+}
+
+/// The trapped souls as the catalogue reads them (`souls.includes(param)`): the numbers alone, as no param is else.
+fn soul_numbers(souls: &[Value]) -> Vec<f64> {
+    souls.iter().filter_map(Value::as_f64).collect()
+}
+
+/// `enchantPicked(item, picks, souls)`: the window's picks (`[type, param, w]`, `w` 0 for a power) taken again
+/// against the piece's kept rows: each must be on the picker the window would show and mint the param asked, its
+/// forced rows following it. `None` refuses. `ladder_on` is lootRarityOn.
+pub fn enchant_picked(
+    item: &Value,
+    picks: &Value,
+    souls: &[Value],
+    ladder_on: bool,
+) -> Option<(Vec<Settings>, Vec<Settings>)> {
+    let kept = kept_settings(item, ladder_on);
+    let (own_powers, own_sides): (Vec<Settings>, Vec<Settings>) =
+        kept.into_iter().partition(|e| !is_side_effect(&e.kind));
+    let souls = soul_numbers(souls);
+    let weapon = item.get("group").and_then(Value::as_str) == Some("Weapons");
+    let (mut powers, mut sides) = (Vec::new(), Vec::new());
+    // a picks list or a pick that is no list throws in the JS; the act is refused either way
+    for pick in picks.as_array()? {
+        let pick = pick.as_array()?;
+        let (kind, param) = (pick.first().and_then(Value::as_str), pick.get(1).and_then(Value::as_f64));
+        let selecting = pick.get(2).and_then(Value::as_f64) == Some(0.0);
+        let all_powers: Vec<Settings> = own_powers.iter().chain(&powers).cloned().collect();
+        let all_sides: Vec<Settings> = own_sides.iter().chain(&sides).cloned().collect();
+        if dfo_magic::enchant::open_picker_decision(selecting, true, all_powers.len(), all_sides.len()).is_some() {
+            return None;
+        }
+        let lists = Lists { powers: &all_powers, sides: &all_sides, souls: Some(&souls) };
+        let kind = kind.filter(|k| primary_picker_list(selecting, weapon, &lists, &|_| Vec::new()).contains(k))?;
+        let param = param?;
+        match primary_pick(kind, &lists, selecting, &[]) {
+            Some(Primary::Add(Some(s))) if s.param == param => {
+                if selecting {
+                    powers.push(s)
+                } else {
+                    sides.push(s)
+                }
+                continue;
+            }
+            Some(Primary::Choose(options)) if options.iter().any(|o| o.param == param) => {}
+            _ => return None,
+        }
+        let Some(Pick::Add { settings, powers: p, sides: s }) = pick_enchantment(kind, param, &all_powers, &all_sides)
+        else {
+            return None;
+        };
+        if selecting {
+            powers.push(settings)
+        } else {
+            sides.push(settings)
+        }
+        powers.extend(p);
+        sides.extend(s);
+    }
+    Some((powers, sides))
+}
+
+/// A soul as the decision's set holds it (a Set of the trapped souls, SameValueZero).
+fn soul_key(v: &Value) -> String {
+    v.as_f64().map_or_else(|| format!("s:{v}"), dfo_js::num_str)
+}
+
+fn maker_row(e: &Settings) -> dfo_magic::enchant::Row {
+    dfo_magic::enchant::Row {
+        enchant_cost: Some(e.enchant_cost),
+        forced: !(e.parent.is_null() || e.parent.as_f64() == Some(0.0)),
+        soul: (e.kind == "SoulBound").then(|| dfo_js::num_str(e.param)),
+    }
+}
+
+/// `enchantRule(entity, a)`: the Item Maker's enchant as its window works it, at the act's `place`: the piece found
+/// (by uid, or the first unquested stack of key `a.k`), the picks taken again, the price and the piece's room judged
+/// (with the enchanter's share `a.d` off), the gold spent, one of a stack split off (`split` is inventory.js
+/// splitStack; the part lands at the pack's end), the rows laid on at the clock `a.m` and the name `a.nm` given (a
+/// Gilded piece keeps its own).
+pub fn enchant_rule(
+    forge: &Forge,
+    entity: &mut Payer,
+    a: &Value,
+    place: &ActPlace,
+    split: &mut SplitStack,
+) -> ActAnswer {
+    if !dfo_sysa::law_acts::session_seed(a.get("r").unwrap_or(&Value::Null)) || !indoors(place) {
+        return refused();
+    }
+    let rules = forge.ladder.rules;
+    let held = match a.get("k") {
+        None => pack_piece(&entity.items, a.get("u")),
+        Some(k) => entity.items.iter().position(|it| {
+            rules.piece_stacks(it)
+                && k.as_str() == Some(dfo_items::piece::stack_key_of(it).as_str())
+                && !js::truthy(it.get("questItem"))
+        }),
+    };
+    let Some(mut at) = held else { return unheld() };
+    let values: Vec<Value> = entity.items.iter().map(Item::to_value).collect();
+    let souls = dfo_sysa::mysticism::enumerate_filled_traps(&values);
+    let item = &values[at];
+    let Some((powers, sides)) = enchant_picked(item, a.get("e").unwrap_or(&Value::Null), &souls, forge.ladder.on)
+    else {
+        return refused();
+    };
+    let templates = dfo_magic::enchant::Templates {
+        overrides: rules.book.rows().map(|t| (t.index, t.enchantment_points)).collect(),
+        rri_armor: rules.rri.enabled && rules.rri.new_armor,
+        ..Default::default()
+    };
+    let rows = |l: &[Settings]| l.iter().map(maker_row).collect::<Vec<_>>();
+    let keys: Vec<String> = souls.iter().map(soul_key).collect();
+    let d = dfo_magic::enchant::enchant_decision(
+        Some(dfo_magic::enchant::MakerItem::of(item, &templates, forge.ladder.on)),
+        &rows(&powers),
+        &rows(&sides),
+        entity.total_gold(),
+        a.get("d").and_then(Value::as_f64).unwrap_or(0.0),
+        Some(&keys),
+    );
+    let gold_cost = match d {
+        dfo_magic::enchant::Enchant::Enchant { gold_cost, .. } => gold_cost,
+        dfo_magic::enchant::Enchant::NoGold { .. } => return poor(),
+        other => return ActAnswer { ok: false, text: other.text().into() },
+    };
+    entity.deduct_gold(gold_cost);
+    if entity.items[at].num("stackCount").unwrap_or(1.0) > 1.0 {
+        if let Some(part) = split(&mut entity.items, at, 1.0) {
+            entity.items.push(part);
+            at = entity.items.len() - 1;
+        }
+    }
+    let mut piece = entity.items[at].clone();
+    let laid: Vec<Value> = powers.iter().chain(&sides).map(Settings::to_value).collect();
+    let owner = dfo_rulese::systems::enchanting::Owner { items: &mut entity.items, at: Some(at), slots: None };
+    let now = a.get("m").and_then(Value::as_f64).unwrap_or(0.0);
+    let Ok(done) = dfo_rulese::systems::enchanting::apply_enchantments(
+        rules,
+        &mut piece,
+        &laid,
+        Some(owner),
+        now,
+        forge.ladder.on,
+    ) else {
+        return refused();
+    };
+    if let Some(nm) = a.get("nm").filter(|v| js::truthy(Some(v))) {
+        if piece.get("rarity").and_then(Value::as_str) != Some("gilded") {
+            piece.set("name", nm.clone());
+        }
+    }
+    // the bound soul's gem taken was the piece itself: the JS lays the rows on a piece the pack no longer holds
+    if let Some(i) = done.at {
+        entity.items[i] = piece;
+    }
+    ActAnswer { ok: true, text: d.text().into() }
 }

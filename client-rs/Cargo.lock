@@ -904,6 +904,7 @@ dependencies = [
  "dfo-quest",
  "dfo-realm",
  "dfo-rulesc",
+ "dfo-rulese",
  "dfo-sea",
  "dfo-seats",
  "dfo-sheet",

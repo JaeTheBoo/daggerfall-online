@@ -240,3 +240,78 @@ fn craft_rules_match_the_js() {
         json!({ "out": { "ok": out.ok, "text": out.text }, "payer": payer_value(&p) })
     });
 }
+
+#[test]
+fn enchant_rule_matches_the_js() {
+    use dfo_rulesd::systems::act_place::{act_place_of, Seat};
+    use dfo_rulesd::systems::card::card_pack_acts::ActPlace;
+    use dfo_rulesd::systems::item::item_acts::enchant_rule;
+    let gen = Gen::new(ItemRules::default());
+    let rules = &gen.rules;
+    let potions = Potions::default();
+    common::check("sys_item_enchant.json", 200, |_, a| {
+        let mut ladder = Ladder::new(rules);
+        ladder.on = a[2] == json!(true);
+        let mint = |n: f64| welkynd_shards(Mint { gen: &gen, ladder: &ladder }, n);
+        let forge = Forge {
+            gen: &gen,
+            potions: &potions,
+            ladder: &ladder,
+            binds: Binds { book: &rules.book, realm_locked: &[] },
+            shards: &mint,
+        };
+        let mut p = payer(&a[0]);
+        let reader = |at: &str| match at {
+            "inn" => Some(json!({ "kind": "interior", "regionIndex": 17 })),
+            "yard" => Some(json!({ "kind": "exterior", "regionIndex": 17 })),
+            _ => None,
+        };
+        let place = match act_place_of(&a[1], Some(&reader)) {
+            Seat::Unseated => ActPlace::Unseated,
+            Seat::Unknown => ActPlace::Unknown,
+            Seat::At(p) => ActPlace::At { kind: p["kind"].as_str().unwrap_or_default().into(), building: None },
+        };
+        // no piece in the fixture is a stack
+        let mut split = |_: &mut Vec<Item>, _: usize, _: f64| -> Option<Item> { panic!("no stack is split here") };
+        let out = enchant_rule(&forge, &mut p, &a[1], &place, &mut split);
+        json!({ "out": { "ok": out.ok, "text": out.text }, "payer": payer_value(&p) })
+    });
+}
+
+#[test]
+fn an_enchanted_stack_splits_one_off_to_the_pack_end() {
+    use dfo_rulesd::systems::card::card_pack_acts::ActPlace;
+    use dfo_rulesd::systems::item::item_acts::enchant_rule;
+    let gen = Gen::new(ItemRules::default());
+    let rules = &gen.rules;
+    let potions = Potions::default();
+    let ladder = Ladder::new(rules);
+    let mint = |n: f64| welkynd_shards(Mint { gen: &gen, ladder: &ladder }, n);
+    let forge = Forge {
+        gen: &gen,
+        potions: &potions,
+        ladder: &ladder,
+        binds: Binds { book: &rules.book, realm_locked: &[] },
+        shards: &mint,
+    };
+    let ring = json!({ "group": "Jewellery", "templateIndex": 133, "uid": "r", "stackCount": 3 });
+    let mut p = payer(&json!({ "items": [ring, { "group": "Weapons", "templateIndex": 113 }], "goldPieces": 90000 }));
+    let mut calls = 0;
+    let mut split = |l: &mut Vec<Item>, at: usize, n: f64| {
+        calls += 1;
+        let mut part = l[at].clone();
+        l[at].set_num("stackCount", 3.0 - n);
+        part.0.remove("uid");
+        part.set_num("stackCount", n);
+        Some(part)
+    };
+    let a = json!({ "r": "f".repeat(64), "u": "r", "e": [["FeatherWeight", -1, 0]] });
+    let out = enchant_rule(&forge, &mut p, &a, &ActPlace::Unseated, &mut split);
+    assert!(out.ok, "{}", out.text);
+    assert_eq!(calls, 1);
+    assert_eq!(p.items.len(), 3);
+    assert_eq!(p.items[0].num("stackCount"), Some(2.0));
+    assert!(p.items[0].get("enchantments").is_none());
+    assert_eq!(p.items[2].num("stackCount"), Some(1.0));
+    assert!(p.items[2].get("enchantments").is_some());
+}

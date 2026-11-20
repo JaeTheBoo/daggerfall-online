@@ -27,7 +27,7 @@ fn enchanting_matches_the_js() {
                 s[w as usize] = Some(item.clone());
                 s
             });
-            let owner = pack.as_mut().map(|p| Owner { items: p, slots: slots.as_deref_mut() });
+            let owner = pack.as_mut().map(|p| Owner { items: p, at: None, slots: slots.as_deref_mut() });
             match apply_enchantments(&rules, &mut item, rows, owner, f(&a[2]), a[3] == json!(true)) {
                 Err(_) => json!("throw"),
                 Ok(_) => {

@@ -58,22 +58,13 @@ moveScanner (dfo-motor), dwarvenDragonId (dfo-actors enemy::dragon).
 - `systems::enchant_catalogue` (enchantmentCatalogue.js's pickers: settings, forced rows, exclusions, primaryPickerList,
   primaryPick, pickEnchantment, removeEnchantment). The names a secondary list sorts by are the caller's.
 - `systems::item::item_acts` (itemActs.js CRAFT_RULES: hone, reforge, imbue, gemSet, gemUnset, gemExtract, curseLift,
-  imprint, salvage, fletch, potionMix and cook; inventory.js removeOne). The fletch uses dfo-sysa's arrow mint with
-  its own yield, the mix dfo-rulesc's cauldron and the cook dfo-travel's cookFood. The Rust client sends the act and
+  imprint, salvage, fletch, potionMix and cook; inventory.js removeOne), and the Item Maker's enchant apart
+  (`enchant_rule`, enchantPicked; it takes the host's splitStack). The fletch is dfo-sysa's, the mix dfo-rulesc's
+  cauldron, the cook dfo-travel's cookFood and the enchant's laying dfo-rulese's applyEnchantments. The Rust client sends the act and
   lays the answer through dfo-rulesc craft_book.
 - `systems::smith_mint` (smithItems.js mintPiece with every kind, mintMarketPiece, asMinted, pieceOfRecipe,
   temperItem, essenceReforgeRefusal, reforgeItem; foragingInstall.js createForagingItem's tool rows; cookItems.js
   mintDish). A host sets `recipe_hook()` on its ladder so a Masterwork's mark names it.
-
-Not reached:
-
-- itemActs.js CRAFT_RULES enchant (enchantRule): it needs enchanting.js applyEnchantments, whose doEnchantedPayloads,
-  equip.js unequipItem and classicEnchantmentType have no Rust port. Grepped by JS name and snake_case across
-  client-rs/crates: none. makerKeepsName is only in dfo-ui-enhanced.
-
-Found while porting: dfo-sysa `fletching::fletch_yield` reads the Arrow's Roleplay & Realism-patched weight (0.1 kg);
-the JS reads the classic row (0.25 kg), so with the mod on dfo-sysa makes 2.5 times the arrows. `item_acts` keeps its
-own yield until dfo-sysa reads the classic row.
 
 ## CLIENT-DECIDES (the top-level ports; the server should own them)
 
@@ -101,6 +92,9 @@ own yield until dfo-sysa reads the classic row.
   and gold and lays the record. Online the judge runs CRAFT_RULES imprint with the codex it holds.
 - `src/systems/fletching.js:26` fletchYield and `:35` fletch (`item_acts` fletch, dfo-sysa fletching): offline the
   page takes the wood and adds the arrows it counts. Online the judge runs CRAFT_RULES fletch.
+- `src/ui/item/itemMakerWindow.js:552` applyEnchantments (`item_acts` enchant_rule, dfo-rulese enchanting): offline
+  the Item Maker prices, pays and lays the rows on the page. Online the judge runs CRAFT_RULES enchant
+  (itemActs.js:123); offline nothing referees it.
 
 ## quest and questlines (src/systems/quest, src/systems/questlines, topicTree)
 

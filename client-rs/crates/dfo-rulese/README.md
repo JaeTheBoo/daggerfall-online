@@ -6,6 +6,14 @@ cases; `cargo test -p dfo-rulese` holds every case to it.
 
 ## The enchant chain (`systems`)
 
+`systems::enchanting` ports enchanting.js applyEnchantments (DFU SetEnchantments), enchantments.js
+doEnchantedPayloads and classicEnchantmentType, and equip.js unequipItem. It caps the rows at eleven with the rows a
+kept piece holds (a crafted jewel's, a Rare's, a Gilded's), fires the four created payloads (FeatherWeight,
+ExtraWeight, SoulBound taking the gem from the pack, HealthLeech's clock), clears the owner's slots that hold the
+piece, and stores the rows by classic type number. The armour given back and the Unequipped payloads stay the host's:
+the slots cleared are answered for it. Part `sys_enchanting`. dfo-rulesd's `item_acts::enchant_rule` (itemActs.js
+enchantRule) lays its rows with it.
+
 ## Scene rules (`scenes`)
 
 The rule parts the scenes worker (dfo-scenerules) left blocked or unreached. Each module names its JS file.
@@ -109,3 +117,6 @@ Skipped, glue:
 - src/scenes/gate/gateArsenal.js:97 `judge`: the struck player's machine decides whether the Warden's marked blows
   (the Chains, the Brand, the Torment, the Gaze) land on it and how much they deal. The server would judge each
   blow against the positions it holds.
+- src/ui/item/itemMakerWindow.js:552 `applyEnchantments` (`systems::enchanting`): offline the Item Maker lays the rows,
+  takes the bound soul's gem and unequips the piece on the page. The judge runs it online through itemActs.js:123
+  enchantRule (dfo-rulesd `item_acts::enchant_rule`).

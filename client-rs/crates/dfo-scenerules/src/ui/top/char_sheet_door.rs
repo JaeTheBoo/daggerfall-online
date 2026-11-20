@@ -43,7 +43,9 @@ pub fn release_cap_latch(e: &mut Value) -> bool {
         None | Some(Value::Null) => 1.0,
         v => crate::js::to_number(v),
     };
-    if !truthy(e.get("readyToLevelUp")) || truthy(e.get("oghmaLevelUp")) || !(level >= dfo_sheet::level::LEVEL_CAP) {
+    // a NaN level is under the cap, as the JS's `level >= LEVEL_CAP` reads it
+    let capped = level >= dfo_sheet::level::LEVEL_CAP;
+    if !truthy(e.get("readyToLevelUp")) || truthy(e.get("oghmaLevelUp")) || !capped {
         return false;
     }
     let Some(o) = e.as_object_mut() else { return false };

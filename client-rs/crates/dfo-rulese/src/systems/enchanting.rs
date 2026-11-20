@@ -56,14 +56,17 @@ fn created_of(row: &Value) -> Option<Created> {
 }
 
 /// `doEnchantedPayloads(item, enchantments, { entity, nowMinutes })`: each row's created payload, in order.
-/// `pack` is the owner's pack (`entity.items`; None with no owner), `now_minutes` the classic-minute clock.
+/// `pack` is the owner's pack (`entity.items`; None with no owner), `now_minutes` the classic-minute clock. `at` is
+/// where the pack holds the piece itself, if it does: answered moved past the gems taken, or None when the bound
+/// soul's gem taken was the piece (the JS lays the rows on a piece the pack no longer holds).
 pub fn do_enchanted_payloads(
     rules: &ItemRules,
     item: &mut Item,
     rows: &[Value],
     mut pack: Option<&mut Vec<Item>>,
     now_minutes: f64,
-) {
+    mut at: Option<usize>,
+) -> Option<usize> {
     for row in rows {
         match created_of(row) {
             None => {}
@@ -77,16 +80,21 @@ pub fn do_enchanted_payloads(
                 let param = row.get("param").and_then(Value::as_f64).unwrap_or(f64::NAN);
                 if let Some(list) = pack.as_deref_mut() {
                     let mut values: Vec<Value> = list.iter().map(Item::to_value).collect();
+                    let was = values.clone();
                     let taken = dfo_sysa::mysticism::remove_filled_trap(&mut values, param);
                     *list = values.iter().filter_map(Item::from_value).collect();
                     if taken.is_some() {
                         item.0.remove("soulBoundReleased");
+                        if let (Some(i), Some(gone)) = (at, (0..was.len()).find(|&j| values.get(j) != Some(&was[j]))) {
+                            at = if gone == i { None } else { Some(if gone < i { i - 1 } else { i }) };
+                        }
                     }
                 }
             }
             Some(Created::HealthLeech) => item.set_num("timeHealthLeechLastUsed", now_minutes),
         }
     }
+    at
 }
 
 /// `unequipItem(entity, item)` (DFU UnequipItem): every slot of the owner's table that holds the piece cleared, and
@@ -107,18 +115,28 @@ pub fn unequip_item(slots: &mut [Option<Item>], item: &mut Item) -> Vec<usize> {
     cleared
 }
 
-/// The owner a made piece is laid on (SetEnchantments' second parameter): its pack and its equip table, where it
-/// has one (the JS makes an empty table on first ask, so None reads as no slot held).
+/// The owner a made piece is laid on (SetEnchantments' second parameter): its pack, where the pack holds the piece
+/// (`at`), and its equip table, where it has one (the JS makes an empty table on first ask, so None reads as no slot
+/// held).
 pub struct Owner<'a> {
     pub items: &'a mut Vec<Item>,
+    pub at: Option<usize>,
     pub slots: Option<&'a mut [Option<Item>]>,
+}
+
+/// What laying the rows did to the owner: the slots cleared (for the host's unequipSlot) and where the pack now holds
+/// the piece (None: not held, or its own gem was the soul taken).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Laid {
+    pub cleared: Vec<usize>,
+    pub at: Option<usize>,
 }
 
 /// `applyEnchantments(item, enchantments, { owner, nowMinutes })`: the rows laid on the piece. At most eleven new
 /// rows (DFU's add-then-test loop), counted with the rows a kept piece already holds (keptEnchantments: a crafted
 /// jewel's, a Rare's, a Gilded's; `ladder_on` is lootRarityOn); their created payloads fired; the piece taken off
-/// the owner; the rows stored by classic type number after the kept ones; the piece identified. Answers the owner's
-/// slots cleared. Err for no rows (the JS throws).
+/// the owner; the rows stored by classic type number after the kept ones; the piece identified. Err for no rows (the
+/// JS throws). The host writes the piece back at the answered `at`.
 pub fn apply_enchantments(
     rules: &ItemRules,
     item: &mut Item,
@@ -126,7 +144,7 @@ pub fn apply_enchantments(
     owner: Option<Owner>,
     now_minutes: f64,
     ladder_on: bool,
-) -> Result<Vec<usize>, &'static str> {
+) -> Result<Laid, &'static str> {
     if enchantments.is_empty() {
         return Err(NO_ROWS);
     }
@@ -136,11 +154,11 @@ pub fn apply_enchantments(
     let kept =
         if !rows.is_empty() && dfo_magic::enchant::kept_cost(&item_v, ladder_on).is_some() { rows } else { Vec::new() };
     applied.truncate((MAX_ENCHANTMENTS + 1).saturating_sub(kept.len()));
-    let (pack, slots) = match owner {
-        Some(o) => (Some(o.items), o.slots),
-        None => (None, None),
+    let (pack, at, slots) = match owner {
+        Some(o) => (Some(o.items), o.at, o.slots),
+        None => (None, None, None),
     };
-    do_enchanted_payloads(rules, item, &applied, pack, now_minutes);
+    let at = do_enchanted_payloads(rules, item, &applied, pack, now_minutes, at);
     let cleared = slots.map_or_else(Vec::new, |s| unequip_item(s, item));
     let laid = applied.into_iter().map(|mut e| {
         if let Some(o) = e.as_object_mut() {
@@ -153,5 +171,5 @@ pub fn apply_enchantments(
     });
     item.set("enchantments", Value::Array(kept.into_iter().chain(laid).collect()));
     item.set("isIdentified", json!(true));
-    Ok(cleared)
+    Ok(Laid { cleared, at })
 }
