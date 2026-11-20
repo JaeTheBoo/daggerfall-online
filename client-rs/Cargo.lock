@@ -963,6 +963,8 @@ name = "dfo-rulesf"
 version = "0.1.0"
 dependencies = [
  "dfo-js",
+ "dfo-magic",
+ "dfo-sheet",
  "serde_json",
 ]
 

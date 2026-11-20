@@ -1,5 +1,6 @@
 //! Ports of `src/systems/`. The sub-folders mirror the JS folders.
 
+pub mod arcane_paths;
 pub mod bounty;
 pub mod elite_gates;
 pub mod enemy_expansion;
