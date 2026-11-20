@@ -82,11 +82,34 @@ fn stands(sift: &WorkSift) -> impl Fn(&WorkEntry) -> bool + '_ {
     }
 }
 
-/// `localeCompare` in English for names: case and accents ignored first, then lower case before upper.
-// shortcut: a primary-strength fold, not ICU's full collation; upgrade if names with punctuation sort differently
+/// A letter's base and whether it carried an accent (the Latin-1 and Latin Extended-A letters names use).
+fn base_of(c: char) -> (char, bool) {
+    const FROM: &str = "àáâãäåçèéêëìíîïñòóôõöøùúûüýÿāăąćčďēėęěğīįłńňōőœřśşšťūůűųźżž";
+    const TO: &str = "aaaaaaceeeeiiiinoooooouuuuyyaaaccdeeeegiilnnooorsssstuuuuzzz";
+    let l = c.to_lowercase().next().unwrap_or(c);
+    match FROM.chars().position(|x| x == l) {
+        Some(i) => (TO.chars().nth(i).unwrap_or(l), true),
+        None => (l, false),
+    }
+}
+
+/// `localeCompare` in English for names, as ICU's root collation orders them: punctuation and symbols before
+/// digits before letters, accents and case ignored first; then unaccented before accented; then lower case before
+/// upper.
+// shortcut: Latin letters only, no contractions or expansions (æ, ß); upgrade if names in other scripts appear
 fn name_order(a: &str, b: &str) -> Ordering {
-    let fold = |s: &str| s.chars().flat_map(char::to_lowercase).collect::<String>();
-    fold(a).cmp(&fold(b)).then_with(|| b.cmp(a))
+    // the root order of ASCII spaces, punctuation and symbols (CLDR root, non-ignorable)
+    const MARKS: &str = " _-,;:!?.'\"()[]{}@*/\\&#%`^+<=>|~$";
+    let key = |c: char| match MARKS.find(c) {
+        Some(i) => (0, i, c),
+        None if c.is_numeric() => (1, 0, c),
+        None if c.is_alphabetic() => (2, 0, base_of(c).0),
+        None => (0, MARKS.len(), c),
+    };
+    let primary = |s: &str| s.chars().map(key).collect::<Vec<_>>();
+    let accents = |s: &str| s.chars().map(|c| base_of(c).1).collect::<Vec<_>>();
+    let cases = |s: &str| s.chars().map(char::is_uppercase).collect::<Vec<_>>();
+    primary(a).cmp(&primary(b)).then_with(|| accents(a).cmp(&accents(b))).then_with(|| cases(a).cmp(&cases(b)))
 }
 
 /// `siftWork(entries, sift)`: the rows shown (open work first, then the order, the list's order last) and how many

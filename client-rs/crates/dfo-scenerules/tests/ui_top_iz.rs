@@ -154,7 +154,7 @@ fn ui_top_iz_matches_js() {
         "boardLines" => json!(il::board_lines(&a[0])),
         "prizeLine" => json!(il::prize_line(&a[0], a[1].as_str().unwrap())),
         "pageOf" => json!(pp::page_of(&a[0])),
-        "isIngredientTemplate" => json!(pp::is_ingredient_template(a[0].as_f64())),
+        "isIngredientTemplate" => json!(pp::is_ingredient_template(Some(&a[0]))),
         "storeQuery" => json!(sf::store_query(a[0].as_str().unwrap())),
         "filterStore" | "storeFilterOptions" | "storeRarityOptions" | "storeMaterialOptions" => {
             let items = goods.0.as_array().unwrap();

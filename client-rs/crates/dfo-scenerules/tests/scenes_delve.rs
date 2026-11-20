@@ -39,7 +39,17 @@ fn delve_matches_js() {
             delve_plan_wire(&sites, &a[1], a[2].as_str().unwrap())
         }
         "phaseMs" => num(phase_ms(a[0].as_str().unwrap(), f(&a[1]), f(&a[2]))),
-        "delveView" => delve_view(&site(&a[0]), &a[1], Some(&a[2]).filter(|p| !p.is_null())).unwrap_or(Value::Null),
+        "delveView" => {
+            let prev = Some(&a[2]).filter(|p| !p.is_null());
+            let prev_in_at = prev.and_then(|p| p.get("inAt")).filter(|v| !v.is_null()).map(f);
+            match delve_view(&site(&a[0]), &a[1], prev, prev_in_at) {
+                Some((mut v, in_at)) => {
+                    v["inAt"] = num(in_at);
+                    v
+                }
+                None => Value::Null,
+            }
+        }
         _ => panic!("unknown case {name}"),
     });
 }
