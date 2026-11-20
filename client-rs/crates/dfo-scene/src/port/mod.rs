@@ -2,6 +2,7 @@
 //! (`src/world/lighthouseModel.js`) and the shipyard (`src/world/shipyardModel.js`), built with the yards' face kit
 //! (`kit`) under the port's pictures (`src/world/portArt.js` PORT_ARCHIVE). Procedural: no ARENA2 bytes are read.
 
+pub mod art;
 pub mod kit;
 pub mod lighthouse;
 pub mod shipyard;

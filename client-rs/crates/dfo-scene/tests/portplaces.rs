@@ -1,6 +1,7 @@
 //! The lighthouse and the shipyard against the JS's builders (conformance/assets/portplaces.mjs): each model's buffers,
 //! sub-meshes and sight marks, the guard, and the boxes the host presses, hash for hash. Skips without the fixture.
 
+use dfo_scene::port::art::{port_art, port_how};
 use dfo_scene::port::kit::Built;
 use dfo_scene::port::{lighthouse as l, shipyard as s};
 use serde_json::{json, Value};
@@ -66,4 +67,16 @@ fn the_shipyard_matches_the_js() {
         [&s::ships_sign_box()[..], &s::hull_box(), &s::notices_box(), &s::crew_sign_box(), &s::hull_stations()]
             .concat();
     assert_eq!(Value::from(f64s(&boxes)), fx["shipyardBoxes"]);
+}
+
+#[test]
+fn the_pictures_match_the_js() {
+    let Some(fx) = fixture() else { return };
+    for (k, (rec, img)) in port_art().iter().enumerate() {
+        assert_eq!(json!([rec, img.width, img.height, fnv(&img.rgba)]), fx["art"][k], "record {rec}");
+    }
+    for row in fx["how"].as_array().unwrap() {
+        let (c, g) = port_how(row[0].as_u64().unwrap() as u32);
+        assert_eq!(json!([row[0], c, g]), *row);
+    }
 }
