@@ -257,6 +257,7 @@ mod tests {
         let mut a = HudArrange::default();
         a.prefs.enhanced = true;
         a.layout.save("health", Some(PieceLayout { l: 2.0, ..PieceLayout::default() }));
+        #[allow(clippy::single_range_in_vec_init)] // one piece spans quads 0..3
         a.apply(&mut q, &[0..3], &[("health", 0..1)]);
         let right = q[0].x + q[0].w;
         assert!(q[0].w > 150.0, "the fill stretched: {}", q[0].w);
