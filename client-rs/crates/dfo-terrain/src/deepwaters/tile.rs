@@ -29,7 +29,7 @@ pub fn dw_visual_threshold() -> f64 {
     f32r(SCALED_BEACH_ELEVATION / MAX_TERRAIN_HEIGHT)
 }
 
-fn clamp_usize(v: f64, hi: usize) -> usize {
+pub(super) fn clamp_usize(v: f64, hi: usize) -> usize {
     if v < 0.0 {
         0
     } else if v > hi as f64 {

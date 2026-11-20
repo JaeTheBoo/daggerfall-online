@@ -5,7 +5,7 @@
 
 use super::art::{KT_ARCHIVE, KT_NET_M};
 use crate::gate::model::Faces;
-use crate::gate::trig::{cos, sin};
+use crate::makers::js::{cos, sin};
 use crate::makers::js::{hypot, round, PI};
 use crate::makers::meshkit::Model;
 use crate::ships::bench::{cross, dot, norm, sub, Uv, V3};

@@ -48,6 +48,7 @@ const locals = () => {
 };
 
 function pixelCase(woods, bake, px, py) {
+  // BAY-OWN: the global bake is the Bay frame's own 1000 x 500 array.
   const i = py * 1000 + px;
   const g = { cls: bake.classes[i], state: bake.state[i] };
   const t = generatePixelTerrain({ woods, px, py, stride: 1, tilemap: new Uint8Array(128 * 128), climateType: 300 });

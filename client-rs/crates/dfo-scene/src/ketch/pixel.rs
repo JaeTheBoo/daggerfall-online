@@ -3,7 +3,7 @@
 //! ramps' palette steps (each texel's palette index kept for the palette's own colours).
 
 use super::look::Ramp;
-use crate::makers::js::round;
+use crate::makers::js::{round, to_uint8};
 use crate::makers::paint::Picture;
 
 pub use crate::makers::paint::rng;
@@ -42,9 +42,9 @@ pub fn put_texel(img: &mut Picture, x: f64, y: f64, rgb: Rgb, a: u8) {
     let (w, h) = (img.width as i64, img.height as i64);
     let (x, y) = (round(x) as i64, round(y) as i64);
     let i = ((((y % h) + h) % h) * w + (((x % w) + w) % w)) as usize * 4;
-    img.rgba[i] = rgb[0] as u8;
-    img.rgba[i + 1] = rgb[1] as u8;
-    img.rgba[i + 2] = rgb[2] as u8;
+    img.rgba[i] = to_uint8(rgb[0]);
+    img.rgba[i + 1] = to_uint8(rgb[1]);
+    img.rgba[i + 2] = to_uint8(rgb[2]);
     img.rgba[i + 3] = a;
 }
 

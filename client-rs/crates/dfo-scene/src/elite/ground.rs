@@ -1,14 +1,11 @@
 //! The Elite Gates' ground: `src/world/eliteGates/egGround.js`. The law's floors, walls and vaults dressed as the
-//! Battlemages' academy, laid into the circle's one mesh where the law's own surfaces stand: a disc's floor cut into
-//! regions in its own plane (egDiscFloor), the academy's wall (pilasters, arched windows, cornice), the passages' vaults,
-//! the kits' own forms (the Caverns' rock, the Stacks' bookcases, the Forge's hearths, the Ossuary's loculi, the
-//! Colonnade, the Thicket), the chambers' arcades, tiers, long walls and chokepoint arches, the end plate's door and the
+//! Battlemages' academy: a disc's floor cut into regions, the academy's wall, the passages' vaults, the kits' own forms
+//! (rock, bookcases, hearths, loculi, colonnade, thicket), arcades, tiers, long walls, choke arches, the door and the
 //! vignettes.
 //!
-//! The hall's spec (its discs, passages, decos, alcoves) is the law's (net/eliteGates/egLaw.js egCircleSpecs, the other
-//! thread's) and comes in as data. Every piece is laid into a [`MeshKit`], one bucket a record: the JS lays the same
-//! triangles into gateModel.js `faces()` through the same winding (egGround.js facesKit). A piece (the caller's
-//! occluder in egHall.js) is laid through the `piece` callback.
+//! The hall's spec is the law's (net/eliteGates/egLaw.js egCircleSpecs) and comes in as data. Every piece goes into a
+//! [`MeshKit`], one bucket a record, with the winding of egGround.js facesKit. An occluder piece goes through the
+//! `piece` callback.
 
 use serde::Deserialize;
 

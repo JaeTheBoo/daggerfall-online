@@ -5,7 +5,7 @@
 //! The timings and each hammer's phase are the deck's law (net/ketch/ketchDeck.js, the rules thread's): they come in
 //! as `Cycle`s and a phase.
 
-use crate::gate::trig::sin;
+use crate::makers::js::sin;
 use crate::makers::js::PI;
 
 /// A hazard's cycle (KT_HAMMER, KT_STEAM, KT_ARCS): its length (s), its warning and its live time (ms).

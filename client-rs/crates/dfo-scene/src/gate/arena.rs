@@ -1,16 +1,13 @@
-//! `src/world/gate/gateArena.js`, its drawing: the Burning Court past the gate. Each of the night's floors is a disc of
-//! flags on a stone skirt and a root falling into the lava, the rune ring the boss keeps inside, spires leaning out round
-//! the rim and braziers on stone posts, all clear of the floor's walkways; the bridge the fighters come in by; the
-//! walkway slabs that rise out of the lava, and where each stands as it rises; the braziers' lights; the floor's
-//! triangles; the exit's door and its box.
+//! `src/world/gate/gateArena.js`, its drawing: the Burning Court past the gate. The night's floors (flags, skirt, root,
+//! rune ring, spires, braziers), the bridge in, the walkway slabs rising out of the lava and their poses, the braziers'
+//! lights, the floor's triangles, and the exit's door and box.
 //!
-//! The court's law (its courts, walkways and the night's plan: net/gate/gateBrain.js) is the rules thread's: it comes in
-//! as `CourtLaw` and `CourtPlan`. The dungeon records the court is loaded through (gateArenaLocation, gateArenaBlock)
-//! and the frame's light list (withCourtLights) are not drawing and are not here.
+//! The court's law (net/gate/gateBrain.js) comes in as `CourtLaw` and `CourtPlan`. The dungeon records and the frame's
+//! light list (withCourtLights) are not drawing and are not here.
 
 use super::model::{spike, Faces, GATE_ARCHIVE, GATE_STONE_RECORD};
-use super::trig::{cos, sin};
 use crate::makers::js::{atan2, PI};
+use crate::makers::js::{cos, sin};
 use crate::makers::meshkit::Model;
 use crate::ships::bench::V3;
 use serde::Deserialize;

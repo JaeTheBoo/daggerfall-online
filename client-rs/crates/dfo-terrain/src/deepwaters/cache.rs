@@ -4,7 +4,7 @@
 
 use std::path::PathBuf;
 
-use super::bake::GlobalBake;
+use super::bake::{GlobalBake, MAP_H, MAP_W};
 
 /// BAKE_GENERATOR_VERSION: bumped by hand whenever the bake's rules change shape.
 pub const BAKE_GENERATOR_VERSION: u32 = 5;
@@ -55,9 +55,15 @@ fn decode(b: &[u8]) -> Option<GlobalBake> {
     };
     let state = take(n)?.to_vec();
     let classes = take(n)?.to_vec();
-    let partial_index = take(p * 4)?.chunks(4).map(|c| i32::from_le_bytes(c.try_into().unwrap())).collect();
+    let partial_index: Vec<i32> = take(p * 4)?.chunks(4).map(|c| i32::from_le_bytes(c.try_into().unwrap())).collect();
     let partial_bits = take(p * 8)?.to_vec();
-    (at == b.len()).then_some(GlobalBake { state, partial_index, partial_bits, classes, stats })
+    // A framed file of another map size or a torn write is a miss, not a panic in the bake.
+    let ok = at == b.len()
+        && n == (MAP_W * MAP_H) as usize
+        && state.iter().chain(&classes).all(|&v| v <= 2)
+        && state.iter().filter(|&&v| v == 2).count() == p
+        && partial_index.iter().all(|&i: &i32| state.get(i as usize) == Some(&2));
+    ok.then_some(GlobalBake { state, partial_index, partial_bits, classes, stats })
 }
 
 /// cachedBake: a hit returns the kept record; a miss builds, keeps (best effort) and returns.
@@ -79,16 +85,29 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_record_round_trips_and_a_cut_file_is_a_miss() {
+    fn a_record_round_trips_and_a_bad_file_is_a_miss() {
+        let n = (MAP_W * MAP_H) as usize;
+        let (mut state, mut classes) = (vec![0; n], vec![0; n]);
+        state[1] = 1;
+        state[2] = 2;
+        classes[1] = 1;
+        classes[2] = 2;
         let g = GlobalBake {
-            state: vec![0, 1, 2, 0],
+            state,
             partial_index: vec![2],
             partial_bits: vec![1, 2, 3, 4, 5, 6, 7, 8],
-            classes: vec![0, 1, 2, 2],
+            classes,
             stats: [1, 1, 2, 1],
         };
         let b = encode(&g);
-        assert_eq!(decode(&b), Some(g));
+        assert_eq!(decode(&b), Some(g.clone()));
         assert_eq!(decode(&b[..b.len() - 1]), None);
+        let mut bad = g.clone();
+        bad.partial_index = vec![3];
+        assert_eq!(decode(&encode(&bad)), None, "a partial index on a non-partial pixel");
+        let mut small = g;
+        small.state.truncate(4);
+        small.classes.truncate(4);
+        assert_eq!(decode(&encode(&small)), None, "another map size");
     }
 }

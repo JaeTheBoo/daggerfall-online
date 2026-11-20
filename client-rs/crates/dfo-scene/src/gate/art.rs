@@ -8,8 +8,7 @@ use super::model::{
     EG_ARCH_RIM_RECORD, EG_ARCH_SPINE_RECORD, EG_ARCH_STONE_RECORD, GATE_PLINTH_RECORD, GATE_RIM_RECORD,
     GATE_SPINE_RECORD, GATE_STONE_RECORD, RITE_SIGIL_RECORD,
 };
-use super::trig::{cos, sin};
-use crate::makers::js::{hypot, round, PI};
+use crate::makers::js::{cos, hypot, round, sin, to_uint8, PI};
 use crate::makers::paint::{rng, Picture};
 
 pub const GATE_ART_SIZE: i64 = 64;
@@ -64,9 +63,9 @@ fn image(s: i64) -> Picture {
 fn put(img: &mut Picture, x: i64, y: i64, rgb: Rgb, a: u8) {
     let s = img.width as i64;
     let i = ((((y % s) + s) % s) * s + (((x % s) + s) % s)) as usize * 4;
-    img.rgba[i] = rgb[0] as u8;
-    img.rgba[i + 1] = rgb[1] as u8;
-    img.rgba[i + 2] = rgb[2] as u8;
+    img.rgba[i] = to_uint8(rgb[0]);
+    img.rgba[i + 1] = to_uint8(rgb[1]);
+    img.rgba[i + 2] = to_uint8(rgb[2]);
     img.rgba[i + 3] = a;
 }
 fn mix(a: Rgb, b: Rgb, t: f64) -> Rgb {

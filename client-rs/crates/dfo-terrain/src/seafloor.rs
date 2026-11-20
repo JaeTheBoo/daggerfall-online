@@ -40,7 +40,7 @@ fn smooth_step(from: f64, to: f64, t: f64) -> f64 {
     to * t + from * (1.0 - t)
 }
 /// `Math.round`: halves toward +infinity.
-fn js_round(v: f64) -> f64 {
+pub(crate) fn js_round(v: f64) -> f64 {
     let f = v.floor();
     if v - f >= 0.5 {
         f + 1.0

@@ -65,6 +65,7 @@ fn fixture() -> Option<Value> {
 fn pixel_case(woods: &WoodsFile, bake: &DeepWatersBake<'_, WoodsFile>, want: &Value) {
     let (px, py) = (want["px"].as_i64().unwrap() as i32, want["py"].as_i64().unwrap() as i32);
     let name = format!("({px}, {py})");
+    // BAY-OWN: the global bake is the Bay frame's own 1000 x 500 array.
     let i = (py * 1000 + px) as usize;
     let (cls, state) = (bake.global().classes[i], bake.global().state[i]);
     assert_eq!(json!([cls, state]), json!([want["cls"], want["state"]]), "{name}: class and state");
@@ -231,5 +232,11 @@ fn matches_the_js_deep_waters() {
     let bake = DeepWatersBake::new(&woods, g, Box::new(|_, _| None));
     for want in fx["pixels"].as_array().unwrap() {
         pixel_case(&woods, &bake, want);
+    }
+    // Past the Bay's frame a query answers (no sea) instead of panicking.
+    for (px, py) in [(-1, 3), (3, -1), (1200, 40), (40, 600)] {
+        assert_eq!(bake.sea_bits(px, py), None, "({px}, {py})");
+        assert_eq!(bake.full_bits(px, py), None, "({px}, {py})");
+        let _ = (bake.fine_bits(px, py), bake.dist_bytes(px, py), bake.edge_bytes(px, py));
     }
 }

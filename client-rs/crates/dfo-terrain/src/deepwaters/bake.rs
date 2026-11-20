@@ -1,14 +1,10 @@
-//! The Deep Waters distance bake, rebuilt from the player's own WOODS.WLD (src/world/deepWater/deepWatersBake.js; the
-//! mod's DeepWaterDistanceBake.cs answers it). The global half is the bound's class of every Bay pixel, each mixed
-//! pixel's 8 x 8 coarse candidates and the 8-connected flood of them from the map's border ([`build_global`]). The
-//! per-pixel half is built on first ask and kept: the 64 x 64 fine mask, the all-fine-water cells, and the two
-//! octile distance planes ([`DeepWatersBake`]).
+//! The Deep Waters distance bake from the player's own WOODS.WLD (src/world/deepWater/deepWatersBake.js). The global
+//! half ([`build_global`]) is each Bay pixel's class, each mixed pixel's coarse candidates and their flood from the
+//! map's border. The per-pixel half ([`DeepWatersBake`]) is built on first ask and kept: the fine mask, the
+//! all-fine-water cells and the two octile distance planes. Every deciding sample is the streamed terrain's own.
 //!
-//! Every sample that decides anything is the streamed terrain's own (sampler.rs `Kernel`); the quick test only skips
-//! samples whose answer the bound already proves.
-//!
-//! Departures: a location's blend takes DFU's rect (no town outline), the meets about a town (townMeet.js) are not
-//! read, and the frame is the Bay's only (the Eltheric and continent bakes are not ported).
+//! Departures: a location's blend takes DFU's rect (no town outline), townMeet.js is not read, and the frame is the
+//! Bay's only (the Eltheric and continent bakes are not ported).
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -18,7 +14,7 @@ use crate::sampler::{
     cubic, generate_samples, Kernel, BASE_HEIGHT_SCALE, EXTRA_NOISE_SCALE, HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT,
     NOISE_MAP_SCALE, SCALED_OCEAN_ELEVATION,
 };
-use crate::seafloor::{clamp01, dw_water_threshold, f32r, round_to_int};
+use crate::seafloor::{clamp01, dw_water_threshold, f32r, js_round, round_to_int};
 use crate::HeightSource;
 
 pub const BAKE_SUB: usize = 8;
@@ -726,16 +722,6 @@ pub fn distance_bytes(px: i32, py: i32, mask_bits: impl Fn(i32, i32) -> Option<[
     out
 }
 
-/// `Math.round`: halves toward +infinity.
-fn js_round(v: f64) -> f64 {
-    let f = v.floor();
-    if v - f >= 0.5 {
-        f + 1.0
-    } else {
-        f
-    }
-}
-
 fn clamp_cell(v: f64, hi: usize) -> usize {
     if v < 0.0 {
         0
@@ -813,9 +799,10 @@ impl<'a, G: HeightSource> DeepWatersBake<'a, G> {
     /// Runs `f` over a pixel's fine mask (512 bytes), building it on first ask.
     pub fn with_fine<R>(&self, px: i32, py: i32, f: impl FnOnce(&[u8]) -> R) -> R {
         let i = Self::index(px, py);
-        match self.global.classes[i] {
-            PIXEL_SEA => return f(&[0xff; 512]),
-            PIXEL_LAND => return f(&[0; 512]),
+        // Off the map the JS's classes[i] is undefined and it samples, as a mixed pixel.
+        match self.global.classes.get(i).copied() {
+            Some(PIXEL_SEA) => return f(&[0xff; 512]),
+            Some(PIXEL_LAND) => return f(&[0; 512]),
             _ => {}
         }
         if let Some(b) = self.fine.borrow().get(&i) {

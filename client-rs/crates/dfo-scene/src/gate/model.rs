@@ -6,8 +6,8 @@
 //!
 //! The arithmetic runs in f64 in the JS's order and is kept f32 when packed, as the JS's Float32Arrays keep it.
 
-use super::trig::{cos, sin};
 use crate::makers::js::PI;
+use crate::makers::js::{cos, sin};
 use crate::makers::meshkit::{Model, Sub};
 use crate::ships::bench::{cross, norm, sub, Uv, V3};
 use serde::Deserialize;

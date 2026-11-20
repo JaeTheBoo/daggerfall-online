@@ -7,8 +7,8 @@
 //! `Clock`. The ship's location and block records (ketchShipLocation, ketchShipBlock) are the dungeon loader's, not
 //! drawing, and are not here.
 
-use crate::gate::trig::{cos, sin};
 use crate::makers::js::PI;
+use crate::makers::js::{cos, sin};
 
 /// KT_AIR_FOG and KT_BELOW_FOG: density and colour (exponential fog).
 pub const KT_AIR_FOG_DENSITY: f64 = 0.0016;

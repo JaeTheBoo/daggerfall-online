@@ -8,7 +8,7 @@ use super::look::{pal, Ramp};
 use super::pixel::{
     bevel, image, noise64, noise_field, put_texel, quantize_indexed, ramp, rivet, rng, scale, step, Rgb,
 };
-use crate::gate::trig::sin;
+use crate::makers::js::sin;
 use crate::makers::js::{atan2, hypot, round, PI};
 use crate::makers::paint::Picture;
 

@@ -12,8 +12,8 @@ pub use ship::{build_ketch_ship, Ship};
 use serde::Deserialize;
 
 use super::kit::{deck_to_dungeon, BoxOpts, Kit};
-use crate::gate::trig::{cos, sin};
 use crate::makers::js::{atan2, hypot, PI};
+use crate::makers::js::{cos, sin};
 use crate::ships::bench::V3;
 
 // ── the deck law, as input ──────────────────────────────────────────────────────────────────────────────────────

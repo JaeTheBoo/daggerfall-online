@@ -4,7 +4,7 @@
 //! program's clip variant), and a water tile above the sea is repainted with the nearest solid tile within eight.
 
 use super::bake::DeepWatersBake;
-use super::tile::{map_data_fully_submerged, map_data_has_water};
+use super::tile::{clamp_usize, map_data_fully_submerged, map_data_has_water};
 use crate::sampler::HEIGHTMAP_DIMENSION;
 use crate::seafloor::{dw_water_threshold, f32r, MapData};
 use crate::tiles::WORLD_MAP_TILE_DIM;
@@ -19,16 +19,6 @@ const DIM: usize = WORLD_MAP_TILE_DIM;
 /// IsClippedWaterTileData over the converted byte (record = byte >> 2).
 pub fn is_clipped_water_tile_data(byte: u8) -> bool {
     matches!(byte >> 2, 0 | 5 | 6 | 7 | 48)
-}
-
-fn clamp_usize(v: f64, hi: usize) -> usize {
-    if v < 0.0 {
-        0
-    } else if v > hi as f64 {
-        hi
-    } else {
-        v as usize
-    }
 }
 
 /// IsPromotedTerrainTexelSafeToClip: every heightmap sample the texel spans sits on the sea.

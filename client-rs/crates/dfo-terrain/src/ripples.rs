@@ -3,6 +3,7 @@
 //! was left. The water shader reads it as a height map (`bytes`, 128 the still water). Drawn only: the game's water
 //! line never moves.
 
+use crate::seafloor::js_round;
 use crate::surface::hypot;
 
 /// The field's side, in cells.
@@ -248,16 +249,6 @@ impl RippleStir {
 
     pub fn end(&mut self, dt: f64) -> u32 {
         self.field.step(dt)
-    }
-}
-
-/// `Math.round`: halves toward +infinity.
-fn js_round(v: f64) -> f64 {
-    let f = v.floor();
-    if v - f >= 0.5 {
-        f + 1.0
-    } else {
-        f
     }
 }
 
