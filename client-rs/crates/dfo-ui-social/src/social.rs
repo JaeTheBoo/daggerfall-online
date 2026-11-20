@@ -12,6 +12,7 @@
 //! rail); a presence dot is the row's tone and its "Online" line; a refused button's reason is drawn on the note line
 //! under the row; the Guild tab opens the guild window (`dfo_ui::guild`) instead of drawing its pages here; glyphs
 //! beside a sender's name are not drawn.
+pub(crate) use dfo_js::round as js_round;
 use dfo_ui::native::{draw_rect, native_metrics, DEFAULT_TEXT_COLOR};
 use dfo_ui::page::{Cell, Page, PageHit, PageView, Row, Tone, CELL_BG, DIM_COLOR, TITLE_COLOR};
 use dfo_ui::text::{shadow_text, Font, Label};
@@ -117,15 +118,10 @@ pub fn wrap_chars(text: &str, n: usize) -> Vec<String> {
     out
 }
 
-/// JS `Math.round` (half up).
-pub(crate) fn js_round(v: f64) -> f64 {
-    (v + 0.5).floor()
-}
-
 /// `partyPoseText`: "Lv 12 - Daggerfall - 50/60 HP".
 pub fn party_pose_text(p: Option<&MemberPose>) -> String {
     let Some(p) = p else { return String::new() };
-    let hp = format!("{}/{} HP", js_round(p.h), js_round(p.hm));
+    let hp = format!("{}/{} HP", dfo_js::num_str(js_round(p.h)), dfo_js::num_str(js_round(p.hm)));
     let loc = p.loc.trim();
     let at = if loc.is_empty() { hp } else { format!("{loc} - {hp}") };
     match p.level {

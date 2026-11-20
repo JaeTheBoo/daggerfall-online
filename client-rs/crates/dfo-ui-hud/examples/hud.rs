@@ -174,5 +174,40 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         faces.draw(&mut q, &NoWatch, &look, dfo_ui::hud::hud_scale(view.0, view.1));
         shots.save(&format!("uia-rs-hud-escort-{v}"), &q)?;
     }
+    if want("dialclassic") {
+        use dfo_ui_hud::dial_classic_art::*;
+        use dfo_ui_hud::pixel_dial::{DialEntry, Dir, PixelDial};
+        let mut pal = dfo_assets::palette::DfPalette::new();
+        pal.load(&common::read_arena2("ART_PAL.COL").ok_or("ART_PAL.COL")?, "ART_PAL.COL")?;
+        // a Breton man at face 3, as client-rs/conformance/shots/uia/hud-dialclassic.js
+        let face = face_source_of("Breton", false, 3, HeadCurse::None);
+        let art = read_classic_dial(&common::read_arena2, &pal, &face, None);
+        let mut arts = Vec::new();
+        for name in ["skills", "magic", "items", "map"] {
+            let p = art.get(name).ok_or(name)?;
+            let (w, h) = p.drawn();
+            arts.push(dfo_ui::hud::Art { tex: shots.upload(&p.image), w, h });
+        }
+        // the four pictures in a row at their drawn sizes, 40 px apart, tops at y 40
+        let mut q = Quads::new();
+        let mut x = 40.0;
+        for a in &arts {
+            dfo_ui::native::draw_img(&mut q, *a, dfo_ui::native::Metrics { s: 1.0, ox: 0.0, oy: 0.0 }, x, 40.0);
+            x += a.w + 40.0;
+        }
+        shots.save(&format!("uia-rs-hud-dialclassic-{v}"), &q)?;
+        // the quick dial wearing them (Rust only: the JS wears them under the Grimoire dress)
+        let entry = |dir, label: &str, a: dfo_ui::hud::Art| DialEntry { dir, label: label.into(), art: Some(a) };
+        let mut dial = PixelDial::new(&[
+            entry(Dir::N, "Map", arts[3]),
+            entry(Dir::E, "Items", arts[2]),
+            entry(Dir::S, "Magic", arts[1]),
+            entry(Dir::W, "Skills", arts[0]),
+        ]);
+        dial.selected = Some(Dir::W);
+        let mut q = Quads::new();
+        dial.draw(&mut q, &shots.f3, view);
+        shots.save(&format!("uia-rs-hud-dialrose-{v}"), &q)?;
+    }
     Ok(())
 }

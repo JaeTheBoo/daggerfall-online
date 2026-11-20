@@ -4,30 +4,13 @@
 
 use crate::sampler::{Ghost, HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE, TERRAIN_SIZE};
 use crate::HeightSource;
+pub(crate) use dfo_js::jsmath::hypot;
 
 pub const TERRAIN_SKIRT_DEPTH: f64 = 40.0;
 
 /// V8's Math.hypot (max-scaled, Kahan-summed), so a normal rounds as the JS's does.
 fn hypot3(a: f64, b: f64, c: f64) -> f64 {
     hypot(&[a, b, c])
-}
-
-/// V8's Math.hypot over any count of arguments (a zero argument is a step of its own, so the count matters).
-pub(crate) fn hypot(args: &[f64]) -> f64 {
-    // no Vec: the grid's normals call this per vertex
-    let max = args.iter().map(|a| a.abs()).fold(0.0, f64::max);
-    if max == 0.0 {
-        return 0.0;
-    }
-    let (mut sum, mut comp) = (0.0f64, 0.0f64);
-    for x in args {
-        let n = x.abs() / max;
-        let summand = n * n - comp;
-        let pre = sum + summand;
-        comp = (pre - sum) - summand;
-        sum = pre;
-    }
-    sum.sqrt() * max
 }
 
 /// Positions and normals in the pixel's own frame: x and z in 0..819.2 m, y up.

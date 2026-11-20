@@ -5,6 +5,8 @@
 //! creature bodies and the equip tables they read) are not ported; port them with characters/wardrobe.js when
 //! dfo-app stands Morrowind bodies for foes.
 
+pub use dfo_js::to_int32;
+
 /// The Iliac Bay's people, weighted: the races a class foe is drawn as.
 pub const FOE_RACES: [(&str, u32); 8] = [
     ("Breton", 30),
@@ -45,14 +47,6 @@ pub const ORC_MOBILES: [i32; 4] = [7, 12, 21, 24];
 pub const VAMPIRE_MOBILES: [i32; 2] = [28, 30];
 /// The werewolf: a person in its beast form.
 pub const WOLF_MOBILE: i32 = 9;
-
-/// ECMAScript ToInt32.
-pub fn to_int32(x: f64) -> i32 {
-    if !x.is_finite() {
-        return 0;
-    }
-    (x.trunc().rem_euclid(4294967296.0) as u64 as u32) as i32
-}
 
 /// A 32-bit mix (splitmix's finaliser).
 pub fn mix(h: u32) -> u32 {

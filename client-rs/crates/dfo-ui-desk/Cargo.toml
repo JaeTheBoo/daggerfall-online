@@ -18,5 +18,7 @@ dfo-ui-cards = { path = "../dfo-ui-cards" }
 serde_json.workspace = true
 
 [dev-dependencies]
+# the captain tree's law, filled into the captain shot as the world would
+dfo-sysb = { path = "../dfo-sysb" }
 dfo-render = { path = "../dfo-render" }
 png = "0.18"

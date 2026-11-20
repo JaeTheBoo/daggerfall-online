@@ -28,6 +28,7 @@ pub mod water_biome {
     pub const DESERT: u32 = 0x20;
     pub const ANY: u32 = 0x3f;
 }
+use dfo_js::to_int32;
 use water_biome as wb;
 
 /// ClimateToBiome: the pixel's climate to its water biome (the open ocean for any other).
@@ -442,15 +443,6 @@ pub fn trim_decoration_positions(positions: &mut Vec<Placed>, cap: i32, rng: &mu
         positions.swap(i, k);
     }
     positions.truncate(cap);
-}
-
-/// The JS's `v | 0`.
-fn to_int32(v: f64) -> i32 {
-    if v.is_finite() {
-        v.trunc().rem_euclid(4294967296.0) as u32 as i32
-    } else {
-        0
-    }
 }
 
 /// GetDecorationCap: the setting, 1..2304.

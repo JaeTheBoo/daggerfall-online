@@ -569,7 +569,7 @@ pub fn lights_near(glows: &[Light], lamps: &[Light], eye: Option<[f64; 3]>, cap:
         for p in all.iter_mut() {
             p.0 = hypot3(p.1.at[0] - e[0], p.1.at[1] - e[1], p.1.at[2] - e[2]) - p.1.range;
         }
-        all.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
+        dfo_js::sort_by(&mut all, |a, b| a.0 - b.0);
     }
     all.into_iter().take(cap).map(|p| p.1.clone()).collect()
 }

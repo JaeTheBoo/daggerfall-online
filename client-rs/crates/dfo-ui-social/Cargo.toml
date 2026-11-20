@@ -6,6 +6,8 @@ publish.workspace = true
 description = "The DFO Online screens past classic Daggerfall: chat, social, party, market, seats, holdings, account and character creation. Drawing and input only; state comes in through traits, presses go out as requests."
 
 [dependencies]
+# JS Math.round, trim, ToInt32, Math.hypot, hash32 and the JS sort, as the rules crates share them.
+dfo-js = { path = "../dfo-js" }
 dfo-ui = { path = "../dfo-ui" }
 dfo-assets = { path = "../dfo-assets" }
 # The party ping's geometry (systems/party/partyPing.js), which party_ping.rs draws from.

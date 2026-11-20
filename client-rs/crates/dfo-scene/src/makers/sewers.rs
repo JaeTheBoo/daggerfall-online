@@ -46,7 +46,7 @@ pub fn imperial_sewer_mains() -> &'static [Main] {
         let mut out = vec![];
         let mut radials: Vec<_> =
             roads.iter().filter(|r| matches!(r.kind, RoadKind::Avenue | RoadKind::Radial)).collect();
-        radials.sort_by(|a, b| a.b.partial_cmp(&b.b).unwrap());
+        dfo_js::sort_by(&mut radials, |a, b| a.b - b.b);
         for rd in &radials {
             let head =
                 if rd.kind == RoadKind::Avenue { (I::WAY_R0 + I::WAY_R1) / 2.0 } else { I::PALACE_WALL_R + 10.0 };

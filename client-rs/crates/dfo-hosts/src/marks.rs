@@ -228,24 +228,6 @@ pub fn loot_crown(pos: [f64; 3], height: Option<f64>) -> [f64; 3] {
     [pos[0], pos[1] + height.filter(|h| h.is_finite()).unwrap_or(LOOT_LINE_CROWN), pos[2]]
 }
 
-/// V8's Math.hypot (builtins/math.tq): scaled by the largest, a compensated sum. Its last bit decides which of two
-/// finds at the same distance is nearer, so the pick keeps it.
-pub fn js_hypot(v: [f64; 3]) -> f64 {
-    let max = v.iter().fold(0.0f64, |m, x| m.max(x.abs()));
-    if max == 0.0 || !max.is_finite() {
-        return max;
-    }
-    let (mut sum, mut comp) = (0.0f64, 0.0f64);
-    for x in v {
-        let r = x.abs() / max;
-        let summand = r * r - comp;
-        let pre = sum + summand;
-        comp = (pre - sum) - summand;
-        sum = pre;
-    }
-    sum.sqrt() * max
-}
-
 /// pickLootLines: the marked finds within their reach, and (with the rarity row on) the finds whose best is Rare or
 /// better within `reach`, the nearest `max`, nearest first.
 pub fn pick_loot_lines(finds: &[Find], eye: [f64; 3], rarity_on: bool, max: usize, reach: f64) -> Vec<LootLine> {
@@ -254,7 +236,7 @@ pub fn pick_loot_lines(finds: &[Find], eye: [f64; 3], rarity_on: bool, max: usiz
         if !f.root.iter().all(|v| v.is_finite()) || !f.holds {
             continue;
         }
-        let d = js_hypot([f.root[0] - eye[0], f.root[1] - eye[1], f.root[2] - eye[2]]);
+        let d = dfo_js::jsmath::hypot(&[f.root[0] - eye[0], f.root[1] - eye[1], f.root[2] - eye[2]]);
         if let Some(m) = f.mark {
             if d <= m.reach.unwrap_or(reach) {
                 out.push((d, LootLine { root: f.root, tier: Rarity::Common, mark: Some(m) }));

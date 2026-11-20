@@ -10,7 +10,7 @@
 use dfo_scene::elite::ruin::Occluder;
 use dfo_scene::mesh::{ModelMesh, SubMeshDraw};
 
-use crate::marks::js_hypot;
+use dfo_js::jsmath::hypot as js_hypot;
 
 /// The share of an occluder's fragments kept while it stands between the camera and the body.
 pub const EG_OCCLUDE_KEEP: f64 = 0.25;
@@ -96,7 +96,7 @@ pub fn eg_occluders_hit(pieces: &[Piece], t: &[f32], eye: &V3, points: &[Option<
     let mut seen = vec![false; pieces.len()];
     for p in points.iter().flatten() {
         let (dx, dy, dz) = (p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]);
-        let full = js_hypot([dx, dy, dz]);
+        let full = js_hypot(&[dx, dy, dz]);
         let len = full - EG_OCCLUDE_BODY_M;
         if len.is_nan() || len <= 0.0 {
             continue;
@@ -335,7 +335,7 @@ mod tests {
     const T: [f32; 18] = [0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 2.0, 0.0, 1.0, 1.0, 3.0, 3.0, 1.0, 3.0, 1.0, 3.0, 3.3];
 
     fn unit(v: V3) -> V3 {
-        let l = js_hypot(v);
+        let l = js_hypot(&v);
         [v[0] / l, v[1] / l, v[2] / l]
     }
 

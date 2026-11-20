@@ -32,43 +32,8 @@ pub struct Submesh {
 
 /// The JS numerics these ports must match: Math.hypot (V8's scaled, compensated sum), Math.round and Math.sign.
 pub(crate) mod js {
-    pub fn hypot(xs: &[f64]) -> f64 {
-        let mut max = 0.0f64;
-        let mut nan = false;
-        for &x in xs {
-            let a = x.abs();
-            if a == f64::INFINITY {
-                return f64::INFINITY;
-            }
-            nan |= a.is_nan();
-            max = max.max(a);
-        }
-        if nan {
-            return f64::NAN;
-        }
-        if max == 0.0 {
-            return 0.0;
-        }
-        let (mut sum, mut comp) = (0.0f64, 0.0f64);
-        for &x in xs {
-            let n = x.abs() / max;
-            let summand = n * n - comp;
-            let pre = sum + summand;
-            comp = (pre - sum) - summand;
-            sum = pre;
-        }
-        sum.sqrt() * max
-    }
-
-    /// Math.round: halves up.
-    pub fn round(x: f64) -> f64 {
-        let f = x.floor();
-        if x - f >= 0.5 {
-            f + 1.0
-        } else {
-            f
-        }
-    }
+    pub use dfo_js::jsmath::hypot;
+    pub use dfo_js::round;
 
     /// Math.sign: 0 (and -0, NaN) stay as they are.
     pub fn sign(x: f64) -> f64 {

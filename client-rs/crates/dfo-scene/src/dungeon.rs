@@ -73,17 +73,9 @@ pub fn is_main_story_dungeon(map_id: u32) -> bool {
     MAIN_STORY_DUNGEON_IDS.contains(&map_id)
 }
 
-/// blockHash.js `hash32`: FNV-1a over 32-bit words, each step mixed.
+/// blockHash.js `hash32` (dfo-js) over 32-bit words.
 pub fn hash32(ns: &[u32]) -> u32 {
-    let mut h: u32 = 0x811c9dc5;
-    for &n in ns {
-        h ^= n;
-        h = h.wrapping_mul(0x01000193);
-        h ^= h >> 15;
-        h = h.wrapping_mul(0x2c1b3c6d);
-        h ^= h >> 12;
-    }
-    h
+    dfo_js::hash32(&ns.iter().map(|&n| f64::from(n)).collect::<Vec<_>>())
 }
 
 /// wind.js `seededFirst`: mulberry32's first draw for `seed`, in 0..1.

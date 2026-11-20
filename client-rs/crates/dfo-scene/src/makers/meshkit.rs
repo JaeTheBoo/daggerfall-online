@@ -303,7 +303,7 @@ pub fn vanilla_texels(mut m: Model, metres: f64) -> Model {
         } else {
             let nn = [nm[a].abs(), nm[a + 1].abs(), nm[a + 2].abs()];
             let mut order = [1usize, 0, 2];
-            order.sort_by(|&q, &r| (own[r] - own[q]).partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal));
+            dfo_js::sort_by(&mut order, |&q, &r| own[r] - own[q]);
             let (i, j) = (order[0], order[1]);
             if own[i] - own[j] <= TIE * own[i] {
                 axis = if nn[i] > nn[j] {

@@ -11,6 +11,7 @@ use crate::baseimage::{
 use crate::cstr::read_cstring_scan;
 use crate::palette::DfPalette;
 use crate::{FormatError, Result};
+use dfo_js::trim as js_trim;
 
 const SOLID_SIZE: i32 = 32;
 const ROW_ENCODING_RLE: u16 = 0x8000;
@@ -91,11 +92,6 @@ pub fn is_emissive(archive: u32, record: u32) -> bool {
         400 => matches!(record, 2 | 3),
         _ => false,
     }
-}
-
-/// JavaScript's `String.prototype.trim` over latin1 text (U+0085 is not whitespace there, unlike in Rust).
-fn js_trim(s: &str) -> &str {
-    s.trim_matches(|c| matches!(c, '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}'))
 }
 
 impl<'a> TextureFile<'a> {
