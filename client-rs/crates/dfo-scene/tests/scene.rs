@@ -266,7 +266,28 @@ fn gate_blocks_build_a_scene() {
             assert_eq!(t.rgba.len(), (t.width * t.height * 4) as usize);
         }
     }
+    // The town's own path: its names, its climate's ground archive, every model and flat it places.
+    let Some((_, fx)) = fixture() else { return };
     let town = dfo_scene::load_town(arena2, "Daggerfall", "Arkbridge").unwrap();
-    // Four blocks: four grounds among the meshes.
-    assert!(town.scene.meshes.len() > 4);
+    let t = &fx["town"];
+    let ground = t["groundArchive"].as_u64().unwrap() as u16;
+    let grounds = town.scene.meshes.iter().filter(|m| m.draws.iter().all(|d| d.texture.archive == ground)).count();
+    assert_eq!(grounds, 4, "one ground per block, in archive {ground}");
+    let blocks = t["blocks"].as_array().unwrap();
+    let models: usize = blocks.iter().map(|b| b["models"].as_array().unwrap().len()).sum();
+    let flats: usize =
+        blocks.iter().map(|b| b["flats"].as_array().unwrap().iter().filter(|f| !f["size"].is_null()).count()).sum();
+    assert_eq!(town.scene.meshes.len(), models + 4);
+    assert_eq!(town.scene.billboards.iter().map(|b| b.bases.len()).sum::<usize>(), flats);
+
+    // The gate blocks' pictures are the JS's, byte for byte (opaque on models, cut on flats).
+    let want = fx["rgba"].as_object().unwrap();
+    for name in ["S0000999.RDB", "B0000009.RDB", "TVRNAS03.RMB"] {
+        for tex in dfo_scene::load_block(arena2, name).unwrap().textures {
+            let k = format!("{}_{}", tex.key.archive, tex.key.record);
+            if let Some(w) = want.get(&k) {
+                assert_eq!(w.as_str().unwrap(), fnv(&tex.rgba), "{name} texture {k}");
+            }
+        }
+    }
 }

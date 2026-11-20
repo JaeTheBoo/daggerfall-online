@@ -175,5 +175,18 @@ export default function (arena2) {
     }),
   };
 
-  return { blocks: all, detail, town, meshes };
+  // The pictures the gate blocks upload (dataPipeline.js uploadRecord): a model's opaque, a flat's cut at index 0.
+  const rgba = {};
+  const picture = (a, r, cut) => {
+    const k = `${a}_${r}`;
+    const t = texture(a);
+    if (k in rgba || !t || r >= t.recordCount) return;
+    rgba[k] = fnv(t.getColor32(t.getDFBitmap(r, 0), cut ? 0 : -1).colors);
+  };
+  for (const name of [...GATE_RDB, ...GATE_RMB]) {
+    for (const m of detail[name].models) for (const [a, r] of m.textures) picture(a, r, false);
+    for (const f of detail[name].flats) picture(...f.key.split('_').map(Number), true);
+  }
+
+  return { blocks: all, detail, town, meshes, rgba };
 }

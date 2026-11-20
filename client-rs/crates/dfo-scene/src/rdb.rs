@@ -2,7 +2,7 @@
 //! parts a picture needs: every model (action doors too, closed, where the JS places them), every drawn flat, the
 //! start marker and the lights (`src/world/dungeon/dungeonLights.js` `collectDungeonLights`).
 //!
-//! Left out, as the gate asks: actions and their chains, door motion and locks, foes and treasure markers (archives 199
+//! Left out because they move or decide, and the client only displays what the server decides: actions and their chains, door motion and locks, foes and treasure markers (archives 199
 //! and 216 are markers, never drawn), the static-door list, and `dungeonLayout.js`'s RemoveOverlappingDoors, which
 //! only matters where two blocks of one dungeon meet.
 

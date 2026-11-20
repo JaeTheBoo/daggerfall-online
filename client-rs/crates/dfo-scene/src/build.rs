@@ -102,8 +102,7 @@ impl Textures<'_> {
 
     /// The record's width and height, if it exists.
     fn size(&mut self, archive: u16, record: u16) -> Option<(i32, i32)> {
-        self.with(archive, |t| (record as i32) < t.record_count()).filter(|&ok| ok)?;
-        self.with(archive, |t| t.size(record as i32))
+        self.with(archive, |t| ((record as i32) < t.record_count()).then(|| t.size(record as i32))).flatten()
     }
 
     fn billboard_size(&mut self, archive: u16, record: u16) -> Option<[f64; 2]> {
