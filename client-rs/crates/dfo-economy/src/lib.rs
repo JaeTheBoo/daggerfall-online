@@ -5,8 +5,7 @@
 //! `bankActs.js`), gems (`src/systems/gems.js`), crafting writs (`src/net/craftWritLaw.js`) and mail (`src/net/mail.js`).
 //!
 //! The server decides: these rules show what the account service and the realm hold and predict what they will
-//! answer. `conformance/economy.fixture.mjs` runs the JS (`conformance/economy/*.mjs`, one part each) and the tests in
-//! `tests/` hold every module to its answers. `js` is the crate's one shared-helpers file.
+//! answer. `conformance/economy.fixture.mjs` runs the JS and `tests/` hold every module to it; `js` is the shared helpers.
 
 pub mod bank;
 pub mod craft_writ;

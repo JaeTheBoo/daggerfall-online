@@ -85,9 +85,7 @@ fn book_matches_js() {
                 let hit = cache.touch(&key).cloned();
                 match cache.fresh(&key, now, op[3] == true) {
                     Some(h) => {
-                        if let Some(m) = h.data.get("listingsMax").and_then(Value::as_f64).filter(|m| *m > 0.0) {
-                            state.listings_max = Some(m);
-                        }
+                        state.heard_hit(&h.data);
                         json!({ "ok": h.error.is_none(), "data": h.data, "error": h.error, "stale": h.stale })
                     }
                     None => {
@@ -203,4 +201,12 @@ fn arrivals_match_js() {
         let got = json!({ "op": s["op"], "timer": arr.timer, "road": road });
         assert!(same(&got, s), "step {i}\n  js:   {s}\n  rust: {got}");
     }
+}
+
+#[test]
+fn read_key_and_query_edges_match_js() {
+    // `[undefined].join` is empty, and JS `\s` does not take U+0085
+    assert!(b::read_key("a|c", "crafted", &json!({})).starts_with("a|c|crafted||"));
+    assert!(b::read_key("a|c", "crafted", &json!({ "region": null })).starts_with("a|c|crafted||"));
+    assert_eq!(dfo_economy::market::market_query_of(Some("\u{85}sword ")), "\u{85}sword");
 }

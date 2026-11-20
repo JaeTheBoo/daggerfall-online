@@ -137,6 +137,13 @@ impl BookState {
     }
 
     /// `heard`: what every answer carries - the balance, the road, the counts, the board's listing cap, the bids'
+    /// A fresh cache hit's board cap: the board read a minute ago keeps its own listing cap.
+    pub fn heard_hit(&mut self, data: &Value) {
+        if let Some(m) = data.get("listingsMax").and_then(Value::as_f64).filter(|m| safe_int(*m) && *m > 0.0) {
+            self.listings_max = Some(m);
+        }
+    }
+
     /// Marks, the gold held, the Stores' counts it moved.
     pub fn heard(&mut self, r: &Value, now_ms: f64) -> Heard {
         let mut out = Heard::default();
@@ -197,7 +204,7 @@ pub fn read_key(slot: &str, view: &str, q: &Value) -> String {
     [
         slot.to_string(),
         view.to_string(),
-        dfo_items::js::template_string(q.get("region")),
+        q.get("region").map_or(String::new(), js_join_item),
         text("family", ""),
         text("tier", ""),
         text("material", ""),

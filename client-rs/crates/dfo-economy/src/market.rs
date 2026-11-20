@@ -185,15 +185,7 @@ pub fn market_sort_of(view: &str, sort: Option<&str>) -> Option<&'static str> {
     Some(sorts.iter().find(|s| Some(**s) == sort).copied().unwrap_or(sorts[0]))
 }
 
-/// JS `\s`: what `trim()` and `/\s+/` read as space.
-pub fn is_js_space(c: char) -> bool {
-    c.is_whitespace() || c == '\u{feff}'
-}
-
-/// JS `String.prototype.trim`.
-pub fn js_trim(s: &str) -> &str {
-    s.trim_matches(is_js_space)
-}
+pub use dfo_items::js::{is_js_space, trim as js_trim};
 
 /// `marketQueryOf`: a search trimmed, lower-cased, at most MARKET_QUERY_MAX; `""` for none.
 pub fn market_query_of(q: Option<&str>) -> String {

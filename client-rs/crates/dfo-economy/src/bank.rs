@@ -870,14 +870,9 @@ pub fn toggle_transaction_input(current: TransactionType, next: TransactionType)
     }
 }
 
-fn js_space(c: char) -> bool {
-    matches!(c, '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'..='\u{200a}')
-        || matches!(c, '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}')
-}
-
 /// `Number.parseInt(text, 10)`: NaN where no digit leads.
 pub fn parse_int10(text: &str) -> f64 {
-    let s = text.trim_start_matches(js_space);
+    let s = text.trim_start_matches(dfo_items::js::is_js_space);
     let (neg, rest) = match s.as_bytes().first() {
         Some(b'-') => (true, &s[1..]),
         Some(b'+') => (false, &s[1..]),
