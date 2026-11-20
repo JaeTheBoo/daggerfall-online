@@ -39,6 +39,7 @@ pub mod stream;
 pub mod surface;
 pub mod tiles;
 pub mod town;
+pub mod town_before;
 pub mod underwater;
 pub mod water;
 
