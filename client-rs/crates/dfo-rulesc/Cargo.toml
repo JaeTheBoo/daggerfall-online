@@ -12,6 +12,8 @@ dfo-motor = { path = "../dfo-motor" }
 dfo-items = { path = "../dfo-items" }
 # the world pixel key and bound (TAMRIEL-WIDE)
 dfo-intent = { path = "../dfo-intent" }
+# Unity's Random.Range(float) and insideUnitCircle, as the passive fish already port them
+dfo-worldrules = { path = "../dfo-worldrules" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
