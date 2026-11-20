@@ -395,7 +395,11 @@ pub struct Occupancy {
 impl Occupancy {
     /// `at(x, y)`.
     pub fn at(&self, x: i64, y: i64) -> bool {
-        x >= 0 && y >= 0 && (x as usize) < self.w && (y as usize) < self.h && self.covered[y as usize * self.w + x as usize] == 1
+        x >= 0
+            && y >= 0
+            && (x as usize) < self.w
+            && (y as usize) < self.h
+            && self.covered[y as usize * self.w + x as usize] == 1
     }
 }
 
@@ -428,7 +432,12 @@ fn each_cell_of(t: &FloorTri, b: &Bounds, w: usize, h: usize, cell: f64, visit: 
 
 /// `floorOccupancy(tris, {cell, bounds, keep})`: a cell is covered when its centre lies under a triangle (and, with
 /// `keep`, the triangle's own surface there passes it).
-pub fn floor_occupancy(tris: &[FloorTri], cell: f64, bounds: Option<Bounds>, keep: Option<&dyn Fn(f64) -> bool>) -> Option<Occupancy> {
+pub fn floor_occupancy(
+    tris: &[FloorTri],
+    cell: f64,
+    bounds: Option<Bounds>,
+    keep: Option<&dyn Fn(f64) -> bool>,
+) -> Option<Occupancy> {
     let b = bounds.or_else(|| plan_bounds(tris, cell))?;
     if tris.is_empty() {
         return None;
@@ -558,7 +567,7 @@ pub fn storey_links(field: Option<&LevelField>, rise: f64, join: i64) -> Vec<Sto
     let (w, h) = (field.w as i64, field.h as i64);
     let (start, y, storey) = (&field.start, &field.y, &field.storey);
     // per ordered pair: the near cells, and the far cells each near cell steps onto
-    let mut pairs: BTreeMap<i64, (BTreeSet<i64>, BTreeMap<i64, BTreeSet<i64>>)> = BTreeMap::new();
+    let mut pairs: BTreeMap<i64, NearFar> = BTreeMap::new();
     let mut add = |s: i64, t: i64, a: i64, b: i64| {
         let p = pairs.entry(s * 65536 + t).or_default();
         p.0.insert(a);
@@ -631,8 +640,12 @@ pub fn storey_links(field: Option<&LevelField>, rise: f64, join: i64) -> Vec<Sto
                 }
             }
             comp.sort();
-            let far_cells: Vec<i64> =
-                comp.iter().flat_map(|k| far.get(k).into_iter().flatten().copied()).collect::<BTreeSet<_>>().into_iter().collect();
+            let far_cells: Vec<i64> = comp
+                .iter()
+                .flat_map(|k| far.get(k).into_iter().flatten().copied())
+                .collect::<BTreeSet<_>>()
+                .into_iter()
+                .collect();
             let (x, z) = centre(&comp);
             let (fx, fz) = centre(&far_cells);
             let len = crate::party_js::hypot2(fx - x, fz - z);
@@ -771,9 +784,16 @@ pub type Chain = Vec<(f64, f64)>;
 /// The ink renderer's two outline functions (ui/ink/inkMap.js), handed in: `segments` the plain outline of the
 /// covered cells, `link` the joining of unit edges into chains (grid units).
 pub struct Ink<'a> {
-    pub segments: Option<&'a dyn Fn(&dyn Fn(i64, i64) -> bool, i64, i64) -> Vec<Seg>>,
-    pub link: Option<&'a dyn Fn(&[Seg]) -> Vec<Chain>>,
+    pub segments: Option<SegmentsFn<'a>>,
+    pub link: Option<LinkFn<'a>>,
 }
+
+/// `segments(inside, width, height)`: the plain outline's unit edges.
+pub type SegmentsFn<'a> = &'a dyn Fn(&dyn Fn(i64, i64) -> bool, i64, i64) -> Vec<Seg>;
+/// `link(segments)`: unit edges joined into chains.
+pub type LinkFn<'a> = &'a dyn Fn(&[Seg]) -> Vec<Chain>;
+/// A stair pair's near cells, and the far cells each near cell steps onto.
+type NearFar = (BTreeSet<i64>, BTreeMap<i64, BTreeSet<i64>>);
 
 /// `floorPlan`'s options.
 pub struct PlanOpts<'a> {
@@ -837,15 +857,21 @@ pub fn floor_plan(rows: &[&FloorRow], wanted: &Wanted, o: PlanOpts) -> FloorPlan
         return FloorPlan { floors, index, chains: vec![], open_chains: vec![], occupancy: Some(occ), bounds };
     }
     let cell = o.cell;
-    let to_world = |chain: Chain| -> Chain { chain.into_iter().map(|(x, y)| (occ.x0 + x * cell, occ.z0 + y * cell)).collect() };
+    let to_world =
+        |chain: Chain| -> Chain { chain.into_iter().map(|(x, y)| (occ.x0 + x * cell, occ.z0 + y * cell)).collect() };
     let (w, h) = (occ.w as i64, occ.h as i64);
     let inside = |x: i64, y: i64| occ.at(x, y);
     if let Some(full) = o.full.filter(|f| f.w == occ.w && f.h == occ.h && f.x0 == occ.x0 && f.z0 == occ.z0) {
         let through = |x: i64, y: i64| o.pass.is_some_and(|p| p.contains(&(y * w + x)));
         let has_pass = o.pass.is_some_and(|p| !p.is_empty());
         let open = |x: i64, y: i64| full.at(x, y);
-        let (walls, openings) =
-            split_edges(&inside, &open, w, h, if has_pass { Some(&through as &dyn Fn(i64, i64) -> bool) } else { None });
+        let (walls, openings) = split_edges(
+            &inside,
+            &open,
+            w,
+            h,
+            if has_pass { Some(&through as &dyn Fn(i64, i64) -> bool) } else { None },
+        );
         let chains = link(&walls).into_iter().map(to_world).collect();
         let open_chains = link(&openings).into_iter().map(to_world).collect();
         return FloorPlan { floors, index, chains, open_chains, occupancy: Some(occ.clone()), bounds };

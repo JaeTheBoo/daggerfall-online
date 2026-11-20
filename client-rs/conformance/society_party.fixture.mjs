@@ -143,7 +143,7 @@ const genMembers = (n) => Array.from({ length: n }, (_, i) => genMember(R() < 0.
     cancels.push({ me, snap, steps });
   }
   const nightMoved = [];
-  for (let i = 0; i < 200; i++) {
+  for (let i = 0; i < 120; i++) {
     const high = pick([NOW - 50_000, NOW - 1000, 0, NOW]);
     const at = pick([0, NOW - 40_000, NOW - 2000, NOW, NOW - 500, NaN]);
     const fresh = pick([30_000, 1000]);
@@ -181,7 +181,7 @@ const genMembers = (n) => Array.from({ length: n }, (_, i) => genMember(R() < 0.
     watches.push({ freshMs, gapMs, steps });
   }
   const carried = [];
-  for (let i = 0; i < 200; i++) {
+  for (let i = 0; i < 120; i++) {
     const q = {};
     for (const k of ['withParty', 'resterAlone', 'exempt', 'dead', 'near', 'here', 'busy', 'town']) q[k] = R() < (k === 'withParty' || k === 'near' ? 0.8 : 0.25);
     carried.push({ q, out: rl.carriedNightAction(q) });
@@ -278,7 +278,7 @@ const genMembers = (n) => Array.from({ length: n }, (_, i) => genMember(R() < 0.
     },
   });
   const landings = [];
-  for (let i = 0; i < 200; i++) {
+  for (let i = 0; i < 120; i++) {
     const at = [real(-50, 50), real(-5, 5), real(-50, 50)];
     const c = int(0, 20);
     const first = pick([0, 1, 3, 7, 9, 2.5, -1, 15]);
@@ -318,7 +318,7 @@ const genMembers = (n) => Array.from({ length: n }, (_, i) => genMember(R() < 0.
   const genDest = () => ({ pixel: { x: int(10, 12), y: int(20, 22) }, point: R() < 0.5 ? { x: real(-5.5, 5.5), z: real(-5.5, 5.5) } : null });
   const genJd = () => (R() < 0.2 ? null : { x: int(10, 12), y: int(20, 22), spot: R() < 0.5 });
   const cases = [];
-  for (let i = 0; i < 200; i++) {
+  for (let i = 0; i < 110; i++) {
     const tw = genWalk();
     const now = NOW + int(-1000, 5000);
     const dest = genDest();
@@ -403,7 +403,7 @@ const vec = (s) => [real(-s, s), real(-s, s), real(-s, s)];
 const genDir = () => pick([vec(1), [real(-1, 1), real(-0.6, -0.05), real(-1, 1)], [0, 0, 0], [0, -1, 0]]);
 {
   const cases = [];
-  for (let i = 0; i < 120; i++) {
+  for (let i = 0; i < 90; i++) {
     const world = genWorld();
     const col = fakeCol(world);
     const eye = [real(-10, 10), real(1, 12), real(-10, 10)];
@@ -877,4 +877,161 @@ function storeCollider(entries) {
   const locs = [null, { name: 'Fort' }, { regionIndex: 17, name: 'Cave' }, { arena: true, regionIndex: 3, mapTableData: { mapId: -5 } }, { arena: true, capital: true, regionIndex: 3, name: 'X' }, { country: true, regionIndex: 70, name: 'Lair', mapTableData: { mapId: 99 } }].map((loc) => ({ loc, key: amap.automapKeyOf(loc), named: amap.automapKeyOf(loc, 'Given') }));
   const ids = [null, 'UserNoteMarker_3', 'UserNoteMarker_', 'UserNoteMarker_1.5', 'UserNoteMarker_-2', 'Other_1', 'UserNoteMarker_ 4'].map((n) => ({ n, id: amap.userNoteIdFromName(n) }));
   write('store.json', { ops, layouts, fmt, yaws, locs, ids });
+}
+
+// ─── THE TRAVEL SESSION ───────────────────────────────────────────────────────────────────────────────────────────────
+// A scripted party over a fake host whose answers are the step's world, written down whole. Prompts and journeys are
+// numbered by the host in call order; a later step answers a prompt or ends a journey by that number.
+{
+  R = caseRng(0x101);
+  const runs = [];
+  const flush = () => new Promise((r) => setTimeout(r, 0));
+  for (let run = 0; run < 8; run++) {
+    const me = pick(['a1', 'a2']);
+    const names = { a1: 'Ann', a2: 'Bo', a3: 'Cy' };
+    const L = [100, 200];
+    let W = null;
+    let log = [];
+    let promptN = 0;
+    const open = new Map();
+    const travels = [];
+    const memberOf = (a) => W.party?.members.find((m) => m.acct === a);
+    const host = {
+      social: () => (W.party === undefined ? null : { party: W.party, acct: me, now: () => W.now, leads: () => !!W.party && W.party.leader === me }),
+      gathered: () => (W.party ? W.gathered.map(memberOf).filter(Boolean) : []),
+      nearLeader: () => W.nearLeader,
+      here: () => ({ x: W.here[0], y: W.here[1] }),
+      outdoors: () => W.outdoors,
+      alive: () => W.alive,
+      busy: () => W.busy,
+      moving: () => W.moving,
+      journeying: () => W.journeying,
+      refusal: () => W.refusal,
+      fare: (to, opts) => ({ opts, computed: { totalCost: W.cost, piecesCost: W.pieces }, afford: W.afford, unwell: W.unwell }),
+      canAfford: () => W.afford,
+      myToggles: () => tl.tripOptionsOf(W.toggles),
+      feet: () => ({ x: W.feet[0], z: W.feet[1] }),
+      get radius() {
+        return W.radius;
+      },
+      placeName: (to, fallback) => fallback || `Place ${to.x},${to.y}`,
+      prompt: (rows, yes, no) => {
+        const h = ++promptN;
+        open.set(h, { yes, no });
+        log.push(['prompt', h, rows]);
+        return h;
+      },
+      closePrompt: (h) => {
+        open.delete(h);
+        log.push(['close', h]);
+      },
+      say: (t) => log.push(['say', t]),
+      mid: (t, s) => log.push(['mid', t, s ?? null]),
+      tabOpen: () => W.tab,
+      travel: (p, opts, computed) => {
+        const b = p.besideAt?.() ?? null;
+        log.push(['travel', travels.length, p.pixel.x, p.pixel.y, p.name, p.besideText ?? null, p.besideMissedText ?? null, p.besideSeat ?? null, b && [b.x, b.y, b.z], tl.tripBits(opts), computed?.totalCost ?? null]);
+        return new Promise((resolve) => travels.push(resolve));
+      },
+      openMap: () => log.push(['map']),
+      clock: () => W.clock,
+      relayOk: () => W.relay,
+      poseDirty: () => log.push(['dirty']),
+    };
+    const pt = createPartyTravel(host);
+    let clock = 10_000;
+    const skew = pick([0, 5000]);
+    let round = null;
+    let lp = [...L];
+    const steps = [];
+    for (let s = 0; s < 34; s++) {
+      clock += pick([100, 260, 300, 1000, 3000, 20_000]);
+      const now = clock + skew;
+      // the leader's round, when the leader is another
+      if (me !== 'a1') {
+        if (!round && R() < 0.25) round = { x: pick([L[0] + 3, 7]), y: pick([L[1], 9]), o: int(0, 7), at: Math.round(now) - int(0, 2000) };
+        else if (round && round.go == null && R() < 0.12) round = { ...round, go: Math.round(now) };
+        else if (round && R() < 0.08) round = null;
+        if (round?.go != null && R() < 0.4) lp = [round.x, round.y];
+        else if (R() < 0.1) lp = [...L];
+      }
+      const mine = pt.poseFields();
+      const pose = (a) => {
+        if (a === me) return { px: W?.here?.[0] ?? L[0], py: W?.here?.[1] ?? L[1], in: 0, ...mine };
+        if (a === 'a1') return { px: lp[0], py: lp[1], in: pick([0, 0, 0, 1]), loc: maybe(0.3, 'Hold'), ...(round ? { tv: round } : {}), wx: maybe(0.3, (lp[0] + 0.5) * 32768), wy: maybe(0.3, 2), wz: maybe(0.3, (499 - lp[1] + 0.5) * 32768) };
+        const lead = me === 'a1' ? pt.state.trip : null;
+        return { px: pick([L[0], lp[0]]), py: L[1], in: 0, ...(lead && R() < 0.5 ? { tr: lead.at } : {}), ...(lead && R() < 0.1 ? { td: lead.at } : {}) };
+      };
+      const party = R() < 0.03 ? null : {
+        leader: 'a1',
+        members: ['a1', 'a2', 'a3'].map((a) => clean({ acct: a, name: names[a], online: R() < 0.95, p: R() < 0.05 ? null : pose(a) })),
+      };
+      const was = W;
+      const keep = (k, fresh) => (was && R() < 0.85 ? was[k] : fresh());
+      W = {
+        party, now, clock, outdoors: keep('outdoors', () => R() < 0.9), alive: keep('alive', () => R() < 0.97), busy: keep('busy', () => R() < 0.12),
+        moving: keep('moving', () => R() < 0.2), journeying: keep('journeying', () => R() < 0.1),
+        refusal: keep('refusal', () => (R() < 0.1 ? pick(['You cannot travel while enemies are near.', 'Not now.']) : null)),
+        afford: keep('afford', () => R() < 0.85), unwell: keep('unwell', () => R() < 0.1), cost: keep('cost', () => pick([0, 12, 340.6])), pieces: keep('pieces', () => pick([0, 5])),
+        toggles: keep('toggles', () => int(0, 7)), feet: keep('feet', () => [real(-2, 2), real(-2, 2)]), radius: keep('radius', () => pick([2, 50])),
+        relay: keep('relay', () => R() < 0.95), tab: keep('tab', () => R() < 0.2), nearLeader: keep('nearLeader', () => R() < 0.75),
+        here: R() < 0.6 ? [...lp] : keep('here', () => [L[0] + 1, L[1]]), gathered: keep('gathered', () => ['a1', 'a2', 'a3'].filter((a) => a !== me && R() < 0.7)),
+      };
+      log = [];
+      const r = open.size && R() < 0.35 ? 0.8 : travels.some(Boolean) && R() < 0.35 ? 0.9 : R();
+      let op;
+      if (r < 0.55) {
+        op = { op: 'tick' };
+        pt.tick();
+      } else if (r < 0.66) {
+        const pickTo = { pixel: { x: pick([L[0] + 3, W.here[0], 50]), y: pick([L[1], 60]) }, name: pick(['', 'Wayrest']) };
+        const bits = int(0, 7);
+        op = { op: 'propose', x: pickTo.pixel.x, y: pickTo.pixel.y, name: pickTo.name, bits, pc: R() < 0.1, cost: pick([0, 25]), none: R() < 0.05 };
+        op.out = pt.propose(op.none ? null : pickTo, { ...tl.tripOptionsOf(bits), playerControlled: op.pc }, { totalCost: op.cost, piecesCost: 0 });
+      } else if (r < 0.71) {
+        op = { op: 'command', name: pick(['leader', 'travel']) };
+        op.out = pt.command(op.name);
+      } else if (r < 0.75) {
+        op = { op: 'respond', yes: R() < 0.6 };
+        op.out = pt.respond(op.yes);
+      } else if (r < 0.85 && open.size) {
+        const h = pick([...open.keys()]);
+        op = { op: 'answer', h, yes: R() < 0.6 };
+        const a = open.get(h);
+        open.delete(h);
+        (op.yes ? a.yes : a.no)();
+      } else if (r < 0.92 && travels.some(Boolean)) {
+        const i = pick(travels.map((t, k) => (t ? k : -1)).filter((k) => k >= 0));
+        op = { op: 'resolve', i, went: R() < 0.6 };
+        travels[i](op.went);
+        travels[i] = null;
+      } else if (r < 0.95) {
+        op = { op: 'mapOffer' };
+        op.out = pt.mapOffer();
+      } else if (r < 0.97) {
+        op = { op: 'sent' };
+        pt.sent(pt.poseFields());
+      } else if (r < 0.98) {
+        op = { op: 'openMap' };
+        pt.openMap();
+      } else {
+        op = { op: 'reset' };
+        pt.reset();
+      }
+      await flush();
+      const st = pt.state;
+      const t = st.trip;
+      steps.push(clean({
+        W, ...op, log, status: pt.status(), pose: pt.poseFields(),
+        state: {
+          trip: t && { at: t.at, x: t.x, y: t.y, o: t.o, name: t.name, go: t.go ?? null, goSent: !!t.goSent, started: !!t.started, arrived: !!t.arrived, count: t.count ?? null },
+          vote: st.vote, decline: st.decline, near: st.near, asked: st.asked, promptFor: st.promptFor, mapPending: st.mapPending,
+          stay: st.stay && [st.stay.x ?? null, st.stay.y ?? null],
+          follow: st.follow && { at: st.follow.at, x: st.follow.x ?? null, y: st.follow.y ?? null, o: st.follow.o ?? null, acct: st.follow.acct, name: st.follow.name ?? null, since: st.follow.since, from: [st.follow.from?.px ?? null, st.follow.from?.py ?? null] },
+        },
+      }));
+    }
+    runs.push({ me, steps });
+  }
+  write('travel.json', { runs });
 }

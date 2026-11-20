@@ -353,11 +353,7 @@ fn kernel_cos(x: f64, y: f64) -> f64 {
     if ix < 0x3FD33333 {
         1.0 - (0.5 * z - (z * r - x * y))
     } else {
-        let qx = if ix > 0x3FE90000 {
-            0.28125
-        } else {
-            words((ix - 0x00200000) as u32, 0)
-        };
+        let qx = if ix > 0x3FE90000 { 0.28125 } else { words((ix - 0x00200000) as u32, 0) };
         let iz = 0.5 * z - qx;
         let a = 1.0 - qx;
         a - (iz - (z * r - x * y))
@@ -447,11 +443,7 @@ pub fn atan(mut x: f64) -> f64 {
         if ix > 0x7FF00000 || (ix == 0x7FF00000 && low(x) != 0) {
             return x + x;
         }
-        return if hx > 0 {
-            ATANHI[3] + ATANLO[3]
-        } else {
-            -ATANHI[3] - ATANLO[3]
-        };
+        return if hx > 0 { ATANHI[3] + ATANLO[3] } else { -ATANHI[3] - ATANLO[3] };
     }
     let id: i32;
     if ix < 0x3FDC0000 {
@@ -521,11 +513,7 @@ pub fn atan2(y: f64, x: f64) -> f64 {
         };
     }
     if (ix as u32 | lx) == 0 {
-        return if hy < 0 {
-            -PI_O_2 - TINY
-        } else {
-            PI_O_2 + TINY
-        };
+        return if hy < 0 { -PI_O_2 - TINY } else { PI_O_2 + TINY };
     }
     if ix == 0x7FF00000 {
         if iy == 0x7FF00000 {
@@ -544,11 +532,7 @@ pub fn atan2(y: f64, x: f64) -> f64 {
         };
     }
     if iy == 0x7FF00000 {
-        return if hy < 0 {
-            -PI_O_2 - TINY
-        } else {
-            PI_O_2 + TINY
-        };
+        return if hy < 0 { -PI_O_2 - TINY } else { PI_O_2 + TINY };
     }
     let k = (iy - ix) >> 20;
     let z = if k > 60 {
@@ -566,4 +550,3 @@ pub fn atan2(y: f64, x: f64) -> f64 {
         _ => (z - PI_LO) - PI,
     }
 }
-

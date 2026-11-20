@@ -224,7 +224,13 @@ impl MemberStop {
 }
 
 /// `memberStopOf({was, journeying, ended, following, why})`.
-pub fn member_stop_of(was: bool, journeying: bool, ended: bool, following: bool, why: Option<&str>) -> Option<MemberStop> {
+pub fn member_stop_of(
+    was: bool,
+    journeying: bool,
+    ended: bool,
+    following: bool,
+    why: Option<&str>,
+) -> Option<MemberStop> {
     if !was && !following {
         return None;
     }

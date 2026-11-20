@@ -127,12 +127,7 @@ pub fn member_present(m: Option<&Member>) -> bool {
 }
 
 /// `latestStamp(members, key, mine, now)`: the newest stamp `key` reads off the members' poses, and `mine`.
-pub fn latest_stamp(
-    members: &[Member],
-    key: impl Fn(&PartyPose) -> Option<f64>,
-    mine: Option<f64>,
-    now: f64,
-) -> f64 {
+pub fn latest_stamp(members: &[Member], key: impl Fn(&PartyPose) -> Option<f64>, mine: Option<f64>, now: f64) -> f64 {
     let mut latest = mine.filter(|v| v.is_finite()).unwrap_or(0.0);
     for m in members {
         latest = dfo_sheet::js::max(latest, stamp(m.p.as_ref().and_then(&key), now));
@@ -298,7 +293,8 @@ impl NightWatch {
             self.marks.insert(acct.to_string(), NightMark { high: at, answered: f64::NEG_INFINITY });
             return false;
         };
-        let mv = night_moved(rec.high, at, now, is_night, self.fresh_ms) && (now - rec.answered >= self.gap_ms || due());
+        let mv =
+            night_moved(rec.high, at, now, is_night, self.fresh_ms) && (now - rec.answered >= self.gap_ms || due());
         if at > rec.high {
             rec.high = at;
         }
@@ -463,7 +459,13 @@ impl<K: Fn(f64) -> Option<String>, C: Fn(f64) -> Option<String>> CampWatch<K, C>
     /// `verdict({me, members, inCamp, now})`: none with no watch open. A foe's break outranks a night, a night the
     /// wait; the wait ends `wait_ms` after the first ask. Accounts order as strings (byte order: the hub's ids are
     /// ASCII).
-    pub fn verdict(&mut self, me: &str, members: &[Member], in_camp: impl Fn(&Member) -> bool, now: f64) -> Option<CampVerdict> {
+    pub fn verdict(
+        &mut self,
+        me: &str,
+        members: &[Member],
+        in_camp: impl Fn(&Member) -> bool,
+        now: f64,
+    ) -> Option<CampVerdict> {
         let base = self.base.as_mut()?;
         let first_ask = *self.first_ask.get_or_insert(now);
         let mut night = None;

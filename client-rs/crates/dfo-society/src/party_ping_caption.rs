@@ -20,8 +20,7 @@ pub fn clean(s: Option<&str>) -> String {
             space = false;
         }
     }
-    let kept: String =
-        collapsed.chars().filter(|&c| c.is_ascii_alphanumeric() || "_ .'-".contains(c)).collect();
+    let kept: String = collapsed.chars().filter(|&c| c.is_ascii_alphanumeric() || "_ .'-".contains(c)).collect();
     kept.trim_matches(' ').chars().take(48).collect()
 }
 
@@ -59,7 +58,10 @@ pub struct CrowdHit {
 #[derive(Clone, Debug, PartialEq)]
 pub enum ActHit {
     /// `look.name(act.key)`.
-    Look { title: Option<String>, distance: f64 },
+    Look {
+        title: Option<String>,
+        distance: f64,
+    },
     Object(ObjectHit),
 }
 
@@ -85,7 +87,12 @@ pub fn object_name(o: &ObjectHit) -> Option<String> {
 
 /// `pingSubject(eye, dir, src)` once the host has made its picks: the nearest of the foe, the activatable and the
 /// crowd (a tie keeps that order). `has_collider` false is the JS's missing collider: nothing.
-pub fn ping_subject(has_collider: bool, foe: Option<&FoeHit>, act: Option<&ActHit>, crowd: &[CrowdHit]) -> Option<Subject> {
+pub fn ping_subject(
+    has_collider: bool,
+    foe: Option<&FoeHit>,
+    act: Option<&ActHit>,
+    crowd: &[CrowdHit],
+) -> Option<Subject> {
     if !has_collider {
         return None;
     }

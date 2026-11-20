@@ -59,7 +59,12 @@ pub fn supported_party_position(c: &mut dyn ArrivalCollider, at: [f64; 3], minim
 
 /// `partyArrivalBeside(at, collider, seat, minimumY)`: the ring beside the leader at one, a half and twice the step,
 /// from the seat's own spot; else the leader's own spot.
-pub fn party_arrival_beside(at: [f64; 3], c: &mut dyn ArrivalCollider, seat: f64, minimum_y: f64) -> Option<PartyLanding> {
+pub fn party_arrival_beside(
+    at: [f64; 3],
+    c: &mut dyn ArrivalCollider,
+    seat: f64,
+    minimum_y: f64,
+) -> Option<PartyLanding> {
     if !at.iter().all(|v| v.is_finite()) {
         return None;
     }
@@ -70,7 +75,8 @@ pub fn party_arrival_beside(at: [f64; 3], c: &mut dyn ArrivalCollider, seat: f64
             let [ox, oz] = BESIDE_OFFSETS[(start + i) % n];
             let (dx, dz) = (ox * scale, oz * scale);
             let distance = hypot2(dx, dz);
-            let blocked = c.raycast([at[0], at[1] + 1.0, at[2]], [dx / distance, 0.0, dz / distance], distance + BESIDE_REACH);
+            let blocked =
+                c.raycast([at[0], at[1] + 1.0, at[2]], [dx / distance, 0.0, dz / distance], distance + BESIDE_REACH);
             if blocked.is_finite() && blocked < distance + BESIDE_REACH {
                 continue;
             }
@@ -101,7 +107,9 @@ pub fn beside_leader_landing(
 pub enum ArrivalStep<L> {
     Landed(L),
     /// Ask again after `PARTY_ARRIVAL_POLL_MS`; `first` the first miss, where the wait is said.
-    Wait { first: bool },
+    Wait {
+        first: bool,
+    },
     /// No supported party arrival (the JS's PartyArrivalUnavailable).
     Unavailable,
 }
@@ -118,7 +126,12 @@ pub struct ArrivalWait {
 impl ArrivalWait {
     /// The wait begins at `now`.
     pub fn new(now: f64) -> ArrivalWait {
-        ArrivalWait { start: now, i: 0, attempts: (PARTY_ARRIVAL_WAIT_MS / PARTY_ARRIVAL_POLL_MS).ceil() as u32, done: false }
+        ArrivalWait {
+            start: now,
+            i: 0,
+            attempts: (PARTY_ARRIVAL_WAIT_MS / PARTY_ARRIVAL_POLL_MS).ceil() as u32,
+            done: false,
+        }
     }
 
     /// One attempt: `probe(last)` returns a landing, or none to be asked again.
@@ -176,7 +189,12 @@ impl PartyArrival {
     }
 
     /// One attempt. `waiting` hears ARRIVAL_WAITING once.
-    pub fn step(&mut self, now: f64, seams: &mut dyn ArrivalSeams, waiting: &mut dyn FnMut(&str)) -> ArrivalStep<Landed> {
+    pub fn step(
+        &mut self,
+        now: f64,
+        seams: &mut dyn ArrivalSeams,
+        waiting: &mut dyn FnMut(&str),
+    ) -> ArrivalStep<Landed> {
         let (seat, fallback) = (self.seat, self.fallback);
         let out = self.wait.step(now, |last| {
             seams.sync();

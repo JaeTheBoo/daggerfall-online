@@ -342,7 +342,13 @@ impl<C: Clone + FareCost> PartyTravel<C> {
         leader_trip_of(s.party.as_ref(), s.acct.as_deref(), s.leader_row(), outdoors, Some(here))
     }
 
-    fn show_prompt<H: TravelHost<Computed = C>>(&mut self, host: &mut H, rows: Vec<String>, about: PromptFor, arm: PromptArm) {
+    fn show_prompt<H: TravelHost<Computed = C>>(
+        &mut self,
+        host: &mut H,
+        rows: Vec<String>,
+        about: PromptFor,
+        arm: PromptArm,
+    ) {
         self.close_prompt(host);
         let handle = host.prompt(rows);
         self.arms.insert(handle, arm);
@@ -459,7 +465,12 @@ impl<C: Clone + FareCost> PartyTravel<C> {
     }
 
     /// The offer to travel to the leader: none when asked, else the refusal in words.
-    fn offer_leader<H: TravelHost<Computed = C>>(&mut self, host: &mut H, s: &SocialView, from_map: bool) -> Option<String> {
+    fn offer_leader<H: TravelHost<Computed = C>>(
+        &mut self,
+        host: &mut H,
+        s: &SocialView,
+        from_map: bool,
+    ) -> Option<String> {
         let trip0 = match Self::leader_trip(host, s) {
             Ok(t) => t,
             Err(r) => return Some(r.to_string()),
@@ -819,10 +830,7 @@ impl<C: Clone + FareCost> PartyTravel<C> {
         if waits_out {
             if refusal != self.follow_refused {
                 let r = refusal.as_deref().unwrap_or_default();
-                host.say(&format!(
-                    "{r} You will follow {} once you can.",
-                    or_name(f.name.as_deref(), "the leader")
-                ));
+                host.say(&format!("{r} You will follow {} once you can.", or_name(f.name.as_deref(), "the leader")));
             }
             self.follow_refused = refusal;
             return;
@@ -897,7 +905,10 @@ impl<C: Clone + FareCost> PartyTravel<C> {
         let lead = s.leader_row();
         let round = round_of(lead, s.now).filter(|r| r.go.is_none());
         let (Some(round), Some(lead)) = (round, lead) else {
-            return Respond { line: "There is no journey to get ready for. /leader travels to your leader.".into(), said: false };
+            return Respond {
+                line: "There is no journey to get ready for. /leader travels to your leader.".into(),
+                said: false,
+            };
         };
         if self.near != Some(round.at) && !host.near_leader(Some(lead)) {
             return Respond {
@@ -1039,7 +1050,13 @@ impl<C: Clone + FareCost> PartyTravel<C> {
             Some(p) => !host.journeying() && leader_journeyed(Some(here), Some(pix(p.px, p.py))),
             None => false,
         };
-        Some(TravelStatus::Member { leader: name, round, following: self.follow.is_some(), away, outdoors: host.outdoors() })
+        Some(TravelStatus::Member {
+            leader: name,
+            round,
+            following: self.follow.is_some(),
+            away,
+            outdoors: host.outdoors(),
+        })
     }
 
     /// The travel map, where a leader chooses the party's destination.

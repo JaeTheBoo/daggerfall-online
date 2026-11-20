@@ -10,8 +10,9 @@ use std::path::PathBuf;
 
 fn must(name: &str) -> Value {
     let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance/fixtures/society_party").join(name);
-    let text = std::fs::read_to_string(&p)
-        .unwrap_or_else(|_| panic!("{name} missing: run `node conformance/society_party.fixture.mjs` in client-rs first"));
+    let text = std::fs::read_to_string(&p).unwrap_or_else(|_| {
+        panic!("{name} missing: run `node conformance/society_party.fixture.mjs` in client-rs first")
+    });
     serde_json::from_str(&text).expect("fixture JSON")
 }
 
@@ -91,7 +92,9 @@ fn verdict_json(v: &Option<CampVerdict>) -> Value {
         Some(CampVerdict::Roll) => json!({ "act": "roll" }),
         Some(CampVerdict::Enemy { acct, name }) => json!({ "act": "enemy", "acct": acct, "name": name }),
         Some(CampVerdict::Wait { acct, name }) => json!({ "act": "wait", "acct": acct, "name": name }),
-        Some(CampVerdict::Night { acct, name, kind }) => json!({ "act": "night", "acct": acct, "name": name, "kind": kind }),
+        Some(CampVerdict::Night { acct, name, kind }) => {
+            json!({ "act": "night", "acct": acct, "name": name, "kind": kind })
+        }
     }
 }
 
@@ -133,7 +136,11 @@ fn rest_law() {
         assert_eq!(got, c["out"].as_bool().unwrap(), "{c}");
     }
     for c in j["together"].as_array().unwrap() {
-        let got = party_rests_together(c["mineOn"].as_bool().unwrap(), party(&c["party"]).as_ref(), c["iLead"].as_bool().unwrap());
+        let got = party_rests_together(
+            c["mineOn"].as_bool().unwrap(),
+            party(&c["party"]).as_ref(),
+            c["iLead"].as_bool().unwrap(),
+        );
         assert_eq!(got, c["out"].as_bool().unwrap(), "{c}");
     }
     for run in j["cancels"].as_array().unwrap() {
@@ -159,7 +166,14 @@ fn rest_law() {
             match s["op"].as_str().unwrap() {
                 "moved" => {
                     let (night, due) = (s["night"].as_bool().unwrap(), s["due"].as_bool().unwrap());
-                    let got = w.moved(s["acct"].as_str().unwrap(), s["posed"].as_bool().unwrap(), n(&s["at"]), n(&s["now"]), |_| night, || due);
+                    let got = w.moved(
+                        s["acct"].as_str().unwrap(),
+                        s["posed"].as_bool().unwrap(),
+                        n(&s["at"]),
+                        n(&s["now"]),
+                        |_| night,
+                        || due,
+                    );
                     assert_eq!(got, s["out"].as_bool().unwrap(), "{s}");
                 }
                 "keep" => {
@@ -195,8 +209,8 @@ fn rest_law() {
         assert_eq!(carried_rest_kind(c["own"].as_str(), c["theirs"].as_str()), c["out"].as_str(), "{c}");
     }
     let kind_of = |t: f64| match t % 3.0 {
-        r if r == 0.0 => Some("bed".to_string()),
-        r if r == 1.0 => Some("camp".to_string()),
+        0.0 => Some("bed".to_string()),
+        1.0 => Some("camp".to_string()),
         _ => None,
     };
     let camp_of = |t: f64| Some(if t % 2.0 == 0.0 { "open" } else { "done" }.to_string());
@@ -217,8 +231,12 @@ fn rest_law() {
         assert_eq!(w.is_open(), run["open"].as_bool().unwrap());
     }
     for c in j["clear"].as_array().unwrap() {
-        let feet: Vec<Option<[f64; 3]>> =
-            c["feet"].as_array().unwrap().iter().map(|f| f.as_array().map(|a| [n(&a[0]), n(&a[1]), n(&a[2])])).collect();
+        let feet: Vec<Option<[f64; 3]>> = c["feet"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|f| f.as_array().map(|a| [n(&a[0]), n(&a[1]), n(&a[2])]))
+            .collect();
         let (x, z, min) = (n(&c["x"]), n(&c["z"]), n(&c["min"]));
         assert_eq!(camp_clear(x, z, &feet, min), c["out"].as_bool().unwrap(), "{c}");
         let env = c["envHit"].as_bool().unwrap();
@@ -298,7 +316,13 @@ fn travel_law() {
     }
     for c in j["trips"].as_array().unwrap() {
         let here = c["here"].as_object().map(|h| (n(&h["x"]), n(&h["y"])));
-        let got = leader_trip_of(party(&c["party"]).as_ref(), c["me"].as_str(), member(&c["leader"]).as_ref(), c["outdoors"].as_bool().unwrap(), here);
+        let got = leader_trip_of(
+            party(&c["party"]).as_ref(),
+            c["me"].as_str(),
+            member(&c["leader"]).as_ref(),
+            c["outdoors"].as_bool().unwrap(),
+            here,
+        );
         let got = match got {
             Err(r) => json!({ "refuse": r }),
             Ok(t) => json!({ "x": t.x, "y": t.y, "inside": t.inside, "loc": t.loc, "name": t.name, "acct": t.acct }),
@@ -306,7 +330,8 @@ fn travel_law() {
         check(got, &c["out"], c);
     }
     for c in j["beside"].as_array().unwrap() {
-        let got = beside_target_of(pose(&c["p"]).as_ref(), n(&c["x"]), n(&c["y"])).map(|f| json!({ "x": f[0], "y": f[1], "z": f[2] }));
+        let got = beside_target_of(pose(&c["p"]).as_ref(), n(&c["x"]), n(&c["y"]))
+            .map(|f| json!({ "x": f[0], "y": f[1], "z": f[2] }));
         check(got.unwrap_or(Value::Null), &c["out"], c);
     }
     for c in j["journeyed"].as_array().unwrap() {
@@ -333,8 +358,13 @@ fn travel_law() {
     }
     for c in j["fares"].as_array().unwrap() {
         let comp = &c["computed"];
-        let cost = (!comp.is_null()).then(|| Cost { total_cost: on(&comp["totalCost"]), pieces_cost: on(&comp["piecesCost"]) });
-        let got = fare_text(cost.as_ref().map(|c| c as &dyn FareCost), c["afford"].as_bool().unwrap(), c["short"].as_bool().unwrap());
+        let cost = (!comp.is_null())
+            .then(|| Cost { total_cost: on(&comp["totalCost"]), pieces_cost: on(&comp["piecesCost"]) });
+        let got = fare_text(
+            cost.as_ref().map(|c| c as &dyn FareCost),
+            c["afford"].as_bool().unwrap(),
+            c["short"].as_bool().unwrap(),
+        );
         assert_eq!(got, c["out"].as_str().unwrap(), "{c}");
     }
     for c in j["offers"].as_array().unwrap() {
@@ -392,7 +422,12 @@ fn walk_json(w: &Option<Walk>) -> Value {
 }
 
 fn answer(v: &Value) -> WalkAnswer {
-    WalkAnswer { at: on(&v["at"]), yes: v["yes"].as_bool().unwrap_or(false), go: on(&v["go"]), balk: v["balk"].as_bool().unwrap_or(false) }
+    WalkAnswer {
+        at: on(&v["at"]),
+        yes: v["yes"].as_bool().unwrap_or(false),
+        go: on(&v["go"]),
+        balk: v["balk"].as_bool().unwrap_or(false),
+    }
 }
 
 #[test]
@@ -406,10 +441,18 @@ fn party_walk() {
             pixel: (n(&d["pixel"]["x"]), n(&d["pixel"]["y"])),
             point: d["point"].as_object().map(|p| (n(&p["x"]), n(&p["z"]))),
         };
-        let jd = c["jd"].as_object().map(|o| JourneyDest { x: n(&o["x"]), y: n(&o["y"]), spot: o["spot"].as_bool().unwrap() });
+        let jd = c["jd"].as_object().map(|o| JourneyDest {
+            x: n(&o["x"]),
+            y: n(&o["y"]),
+            spot: o["spot"].as_bool().unwrap(),
+        });
         assert_eq!(walk_halt_lapsed(tw.as_ref(), now), c["lapsed"].as_bool().unwrap(), "{c}");
         check(walk_json(&Some(walk_of(&dest, now))), &c["of"], c);
-        assert_eq!(same_walk_dest(tw.as_ref(), jd.as_ref(), c["any"].as_bool().unwrap()), c["same"].as_bool().unwrap(), "{c}");
+        assert_eq!(
+            same_walk_dest(tw.as_ref(), jd.as_ref(), c["any"].as_bool().unwrap()),
+            c["same"].as_bool().unwrap(),
+            "{c}"
+        );
         check(walk_json(&walk_begin(tw.as_ref(), &dest, now, n(&c["gathered"]))), &c["begin"], c);
         let stops: Vec<Option<f64>> = c["stops"].as_array().unwrap().iter().map(on).collect();
         let (journeying, ended) = (c["journeying"].as_bool().unwrap(), c["ended"].as_bool().unwrap());
@@ -422,8 +465,18 @@ fn party_walk() {
             at: n(&h["at"]),
         });
         let s = &c["seen"];
-        let heard = walk_heard(held.as_ref(), s["acct"].as_str().unwrap(), s["present"].as_bool().unwrap(), walk(&s["tw"]).as_ref(), now);
-        check(json!({ "acct": heard.acct, "tw": walk_json(&heard.tw), "at": if heard.at.is_finite() { json!(heard.at) } else { json!("-Infinity") } }), &c["heard"], c);
+        let heard = walk_heard(
+            held.as_ref(),
+            s["acct"].as_str().unwrap(),
+            s["present"].as_bool().unwrap(),
+            walk(&s["tw"]).as_ref(),
+            now,
+        );
+        check(
+            json!({ "acct": heard.acct, "tw": walk_json(&heard.tw), "at": if heard.at.is_finite() { json!(heard.at) } else { json!("-Infinity") } }),
+            &c["heard"],
+            c,
+        );
         let mine = (!c["mine"].is_null()).then(|| answer(&c["mine"]));
         let a = member_answer(mine.as_ref(), tw.as_ref());
         let mut aj = json!({ "at": a.at, "yes": a.yes, "go": a.go });
@@ -455,7 +508,8 @@ fn party_walk() {
         assert_eq!(member_walk_step(&mq).map(|s| s.as_str()), c["mstep"].as_str(), "{c}");
     }
     for c in j["asks"].as_array().unwrap() {
-        let got = walk_ask_stands(walk(&c["tw"]).as_ref(), on(&c["round"]), n(&c["now"]), c["danger"].as_bool().unwrap());
+        let got =
+            walk_ask_stands(walk(&c["tw"]).as_ref(), on(&c["round"]), n(&c["now"]), c["danger"].as_bool().unwrap());
         assert_eq!(got, c["out"].as_bool().unwrap(), "{c}");
     }
 }
@@ -539,7 +593,15 @@ impl pa::ArrivalCollider for World {
     fn raycast(&mut self, o: [f64; 3], d: [f64; 3], max: f64) -> f64 {
         self.ray(o, d, max).0
     }
-    fn move_capsule(&mut self, pos: &mut [f32; 3], _dx: f64, dy: f64, _dz: f64, _h: f64, _probe: bool) -> pa::CapsuleMove {
+    fn move_capsule(
+        &mut self,
+        pos: &mut [f32; 3],
+        _dx: f64,
+        dy: f64,
+        _dz: f64,
+        _h: f64,
+        _probe: bool,
+    ) -> pa::CapsuleMove {
         let (x, z) = (pos[0] as f64, pos[2] as f64);
         let fy = (x * 0.37 + z * 0.21).floor() * 0.5 + self.base;
         let want = pos[1] as f64 + dy;
@@ -576,8 +638,12 @@ fn party_ping() {
         let mut ground = ground_of;
         let g = pp::ping_ground(eye, dir, &mut ground, reach.unwrap_or(pp::PING_GROUND_M));
         check(opt3(g), &c["ground"], c);
-        let boxes: Vec<Aabb> =
-            c["buildings"].as_array().unwrap().iter().map(|b| Aabb { min: v3(&b["aabb"]["min"]), max: v3(&b["aabb"]["max"]) }).collect();
+        let boxes: Vec<Aabb> = c["buildings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|b| Aabb { min: v3(&b["aabb"]["min"]), max: v3(&b["aabb"]["max"]) })
+            .collect();
         let b = pp::building_stop(eye, dir, &mut world, &boxes, reach.unwrap_or(pp::PING_GROUND_M));
         check(b.map_or(Value::Null, |d| json!(d)), &c["building"], c);
         let marks: Vec<pp::Mark> = c["marks"]
@@ -727,7 +793,11 @@ impl Seams {
 
 impl pa::ArrivalSeams for Seams {
     fn beside_landing(&mut self, _feet: [f64; 3], seat: f64) -> Option<pa::PartyLanding> {
-        self.row("beside").then(|| pa::PartyLanding { pos: [self.attempt as f64, 1.0, 0.0], yaw: Some(seat), ground_key: None })
+        self.row("beside").then_some(pa::PartyLanding {
+            pos: [self.attempt as f64, 1.0, 0.0],
+            yaw: Some(seat),
+            ground_key: None,
+        })
     }
     fn supported_landing(&mut self, at: [f64; 3]) -> Option<pa::PartyLanding> {
         self.row("sup").then(|| pa::PartyLanding {
@@ -762,7 +832,8 @@ fn party_arrival() {
         check(landing_json(&b, Value::Null), &c["b"], c);
         let feet = v3(&c["feet"]);
         let (off, comp) = (v3(&json!([c["off"][0], c["off"][1], 0])), n(&c["comp"]));
-        let l = pa::beside_leader_landing(feet, seat, (feet[0] - off[0], feet[2] - off[1]), comp, &mut world, n(&c["sea"]));
+        let l =
+            pa::beside_leader_landing(feet, seat, (feet[0] - off[0], feet[2] - off[1]), comp, &mut world, n(&c["sea"]));
         check(landing_json(&l, Value::Null), &c["l"], c);
     }
     for c in f["lands"].as_array().unwrap() {
@@ -786,7 +857,13 @@ fn party_arrival() {
         check(json!(said), &c["said"], c);
     }
     for c in f["lines"].as_array().unwrap() {
-        let got = pa::arrival_line(c["bt"].as_str(), c["bm"].as_str(), c["party"].as_bool().unwrap(), c["beside"].as_bool().unwrap(), "Ordinary.");
+        let got = pa::arrival_line(
+            c["bt"].as_str(),
+            c["bm"].as_str(),
+            c["party"].as_bool().unwrap(),
+            c["beside"].as_bool().unwrap(),
+            "Ordinary.",
+        );
         check(json!(got), &c["out"], c);
     }
 }
@@ -818,7 +895,9 @@ fn tri_json(t: &af::FloorTri) -> Value {
 }
 
 fn floors_json(f: &[af::Floor]) -> Value {
-    Value::Array(f.iter().map(|f| json!({ "index": f.index, "y": f.y, "y0": f.y0, "y1": f.y1, "label": f.label })).collect())
+    Value::Array(
+        f.iter().map(|f| json!({ "index": f.index, "y": f.y, "y0": f.y0, "y1": f.y1, "label": f.label })).collect(),
+    )
 }
 
 fn bounds_json(b: &Option<af::Bounds>) -> Value {
@@ -866,7 +945,8 @@ fn automap_floors() {
     let link = |segs: &[af::Seg]| -> Vec<af::Chain> {
         segs.iter().map(|s| vec![(s[0] as f64, s[1] as f64), (s[2] as f64, s[3] as f64)]).collect()
     };
-    let segments = |inside: &dyn Fn(i64, i64) -> bool, w: i64, h: i64| af::split_edges(inside, &|_, _| false, w, h, None).0;
+    let segments =
+        |inside: &dyn Fn(i64, i64) -> bool, w: i64, h: i64| af::split_edges(inside, &|_, _| false, w, h, None).0;
     for (li, l) in f["levels"].as_array().unwrap().iter().enumerate() {
         let ctx = json!({ "level": li });
         let owned: Vec<af::FloorRow> = l["rows"].as_array().unwrap().iter().map(floor_row).collect();
@@ -1069,7 +1149,11 @@ fn automap_pick() {
             let hit = picker.pick(&q);
             check(hit_json(&hit), &step["hit"], step);
             let ray = pk::panel_ray(&proj, &view, 400.0, 300.0, px, py);
-            check(ray.map_or(Value::Null, |r| json!({ "origin": nums(&r.origin), "dir": nums(&r.dir) })), &step["ray"], step);
+            check(
+                ray.map_or(Value::Null, |r| json!({ "origin": nums(&r.origin), "dir": nums(&r.dir) })),
+                &step["ray"],
+                step,
+            );
             check(json!(picker.stats.picks), &step["picks"], step);
             check(json!(picker.stats.triangle_tests), &step["tests"], step);
         }
@@ -1155,7 +1239,8 @@ fn portal_end(v: &Value) -> am::PortalEnd {
 #[test]
 fn automap_store() {
     let f = must("store.json");
-    let layouts: Vec<Vec<Value>> = f["layouts"].as_array().unwrap().iter().map(|l| l.as_array().unwrap().clone()).collect();
+    let layouts: Vec<Vec<Value>> =
+        f["layouts"].as_array().unwrap().iter().map(|l| l.as_array().unwrap().clone()).collect();
     let models: Vec<Rc<AutomapModel>> =
         layouts.iter().map(|l| Rc::new(AutomapModel::new(l.iter().map(entry_of).collect()))).collect();
     let boxes: Vec<Vec<Aabb>> = layouts.iter().map(|l| l.iter().map(|e| aabb(&e["aabb"])).collect()).collect();
@@ -1181,7 +1266,9 @@ fn automap_store() {
                 store.enter_interior(op["disc"].as_bool().unwrap());
             }
             "leaveInterior" => store.exit_interior(),
-            "bind" => out = json!(store.bind_layout(target.clone(), models[op["layout"].as_u64().unwrap() as usize].clone())),
+            "bind" => {
+                out = json!(store.bind_layout(target.clone(), models[op["layout"].as_u64().unwrap() as usize].clone()))
+            }
             "command" => out = json!(store.command(op["name"].as_str().unwrap())),
             "merge" => out = json!(store.merge_party(op["key"].as_str(), op["rows"].as_array().map(|r| r.as_slice()))),
             "reveal" => {
@@ -1214,11 +1301,13 @@ fn automap_store() {
                 });
                 if let Some(rec) = store.record_mut(&target) {
                     out = match op["verb"].as_str().unwrap() {
-                        "add" => match am::try_add_or_edit_user_note(rec, hit.as_ref(), op["edit"].as_bool().unwrap()) {
-                            am::NoteAction::None => json!({ "action": "none", "id": null, "edit": false }),
-                            am::NoteAction::Edit(id) => json!({ "action": "edit", "id": id, "edit": true }),
-                            am::NoteAction::Add { id, edit } => json!({ "action": "add", "id": id, "edit": edit }),
-                        },
+                        "add" => {
+                            match am::try_add_or_edit_user_note(rec, hit.as_ref(), op["edit"].as_bool().unwrap()) {
+                                am::NoteAction::None => json!({ "action": "none", "id": null, "edit": false }),
+                                am::NoteAction::Edit(id) => json!({ "action": "edit", "id": id, "edit": true }),
+                                am::NoteAction::Add { id, edit } => json!({ "action": "add", "id": id, "edit": edit }),
+                            }
+                        }
                         "remove" => json!(am::try_remove_user_note(rec, hit.as_ref())),
                         _ => json!(am::set_user_note(rec, n(&op["id"]), op["text"].as_str().unwrap())),
                     };
@@ -1226,7 +1315,8 @@ fn automap_store() {
             }
             "portal" => {
                 if let Some(rec) = store.record_mut(&target) {
-                    let (key, added) = am::record_teleporter_connection(rec, &portal_end(&op["a"]), &portal_end(&op["b"]));
+                    let (key, added) =
+                        am::record_teleporter_connection(rec, &portal_end(&op["a"]), &portal_end(&op["b"]));
                     out = json!({ "key": key, "added": added });
                 }
             }
@@ -1287,5 +1377,251 @@ fn automap_store() {
     }
     for c in f["ids"].as_array().unwrap() {
         check(json!(am::user_note_id_from_name(c["n"].as_str())), &c["id"], c);
+    }
+}
+
+// ─── THE TRAVEL SESSION ───────────────────────────────────────────────────────────────────────────────────────────────
+
+use dfo_society::party_travel::{PartyTravel, PromptFor, SocialView, TravelHost, TravelPick, TravelStatus};
+
+/// The fixture's host: every answer is the step's world; the side effects go to the log.
+struct TravelFake {
+    w: Value,
+    me: String,
+    log: Vec<Value>,
+    prompts: u64,
+    tickets: Vec<u64>,
+}
+
+impl TravelFake {
+    fn b(&self, k: &str) -> bool {
+        self.w[k].as_bool().unwrap()
+    }
+}
+
+impl TravelHost for TravelFake {
+    type Computed = Cost;
+    fn social(&mut self) -> Option<SocialView> {
+        Some(SocialView { party: party(&self.w["party"]), acct: Some(self.me.clone()), now: n(&self.w["now"]) })
+    }
+    fn gathered(&mut self) -> Vec<Member> {
+        let Some(p) = party(&self.w["party"]) else { return vec![] };
+        self.w["gathered"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|a| p.members.iter().find(|m| Some(m.acct.as_str()) == a.as_str()).cloned())
+            .collect()
+    }
+    fn near_leader(&mut self, _row: Option<&Member>) -> bool {
+        self.b("nearLeader")
+    }
+    fn here(&mut self) -> (f64, f64) {
+        (n(&self.w["here"][0]), n(&self.w["here"][1]))
+    }
+    fn outdoors(&mut self) -> bool {
+        self.b("outdoors")
+    }
+    fn alive(&mut self) -> bool {
+        self.b("alive")
+    }
+    fn busy(&mut self) -> bool {
+        self.b("busy")
+    }
+    fn moving(&mut self) -> bool {
+        self.b("moving")
+    }
+    fn journeying(&mut self) -> bool {
+        self.b("journeying")
+    }
+    fn refusal(&mut self) -> Option<String> {
+        self.w["refusal"].as_str().map(String::from)
+    }
+    fn fare(&mut self, _to: (f64, f64), opts: &TripOptions) -> dfo_society::party_travel::Fare<Cost> {
+        dfo_society::party_travel::Fare {
+            opts: *opts,
+            computed: Cost { total_cost: Some(n(&self.w["cost"])), pieces_cost: Some(n(&self.w["pieces"])) },
+            afford: self.b("afford"),
+            unwell: self.b("unwell"),
+        }
+    }
+    fn can_afford(&mut self, _c: &Cost) -> bool {
+        self.b("afford")
+    }
+    fn my_toggles(&mut self) -> TripOptions {
+        trip_options_of(Some(n(&self.w["toggles"])))
+    }
+    fn feet(&mut self) -> (f64, f64) {
+        (n(&self.w["feet"][0]), n(&self.w["feet"][1]))
+    }
+    fn radius(&mut self) -> f64 {
+        n(&self.w["radius"])
+    }
+    fn place_name(&mut self, to: (f64, f64), fallback: Option<&str>) -> String {
+        match fallback.filter(|f| !f.is_empty()) {
+            Some(f) => f.to_string(),
+            None => {
+                format!("Place {},{}", dfo_sheet::js::number_to_string(to.0), dfo_sheet::js::number_to_string(to.1))
+            }
+        }
+    }
+    fn prompt(&mut self, rows: Vec<String>) -> u64 {
+        self.prompts += 1;
+        self.log.push(json!(["prompt", self.prompts, rows]));
+        self.prompts
+    }
+    fn close_prompt(&mut self, handle: u64) {
+        self.log.push(json!(["close", handle]));
+    }
+    fn say(&mut self, text: &str) {
+        self.log.push(json!(["say", text]));
+    }
+    fn mid(&mut self, text: &str, seconds: Option<f64>) {
+        self.log.push(json!(["mid", text, seconds]));
+    }
+    fn tab_open(&mut self) -> bool {
+        self.b("tab")
+    }
+    fn travel(&mut self, ticket: u64, pick: &TravelPick, opts: &TripOptions, computed: &Cost) {
+        let i = self.tickets.len();
+        self.tickets.push(ticket);
+        let b = pick.beside.as_ref();
+        let at = b.and_then(|b| b.beside_at(party(&self.w["party"]).as_ref()));
+        self.log.push(json!([
+            "travel",
+            i,
+            pick.pixel.0,
+            pick.pixel.1,
+            pick.name,
+            b.map(|b| &b.text),
+            b.map(|b| &b.missed_text),
+            b.map(|b| b.seat),
+            at,
+            trip_bits(opts),
+            computed.total_cost
+        ]));
+    }
+    fn open_map(&mut self) {
+        self.log.push(json!(["map"]));
+    }
+    fn clock(&mut self) -> f64 {
+        n(&self.w["clock"])
+    }
+    fn relay_ok(&mut self) -> bool {
+        self.b("relay")
+    }
+    fn pose_dirty(&mut self) {
+        self.log.push(json!(["dirty"]));
+    }
+}
+
+fn status_json(s: Option<TravelStatus>) -> Value {
+    match s {
+        None => Value::Null,
+        Some(TravelStatus::LeaderRound(r)) => {
+            json!({ "role": "leader", "round": { "dest": r.dest, "count": r.count, "set": r.set } })
+        }
+        Some(TravelStatus::LeaderIdle { outdoors, hub, gathered, held }) => {
+            json!({ "role": "leader", "round": null, "outdoors": outdoors, "hub": hub, "gathered": gathered, "held": held })
+        }
+        Some(TravelStatus::Member { leader, round, following, away, outdoors }) => json!({
+            "role": "member",
+            "leader": leader,
+            "round": round.map(|r| json!({ "dest": r.dest, "ready": r.ready, "staying": r.staying, "gathered": r.gathered })),
+            "following": following,
+            "away": away,
+            "outdoors": outdoors,
+        }),
+    }
+}
+
+fn travel_state(t: &PartyTravel<Cost>) -> Value {
+    json!({
+        "trip": t.trip().map(|t| json!({ "at": t.at, "x": t.x, "y": t.y, "o": t.o, "name": t.name, "go": t.go,
+            "goSent": t.go_sent, "started": t.started, "arrived": t.arrived, "count": t.count })),
+        "vote": t.vote(),
+        "decline": t.decline(),
+        "near": t.near(),
+        "asked": t.asked(),
+        "promptFor": match t.prompt_for() {
+            None => Value::Null,
+            Some(PromptFor::Leader) => json!("leader"),
+            Some(PromptFor::Round(at)) => json!(at),
+        },
+        "mapPending": t.map_pending(),
+        "stay": t.stay().map(|(x, y)| json!([x, y])),
+        "follow": t.follow().map(|f| json!({ "at": f.at, "x": f.x, "y": f.y, "o": f.o, "acct": f.acct, "name": f.name,
+            "since": f.since, "from": [f.from.0, f.from.1] })),
+    })
+}
+
+#[test]
+fn party_travel_session() {
+    let f = must("travel.json");
+    for (ri, run) in f["runs"].as_array().unwrap().iter().enumerate() {
+        let mut host = TravelFake {
+            w: Value::Null,
+            me: run["me"].as_str().unwrap().into(),
+            log: vec![],
+            prompts: 0,
+            tickets: vec![],
+        };
+        let mut pt: PartyTravel<Cost> = PartyTravel::new();
+        for (si, s) in run["steps"].as_array().unwrap().iter().enumerate() {
+            host.w = s["W"].clone();
+            host.log.clear();
+            let ctx = json!({ "run": ri, "step": si, "op": s["op"] });
+            let out = match s["op"].as_str().unwrap() {
+                "tick" => {
+                    pt.tick(&mut host);
+                    Value::Null
+                }
+                "propose" => {
+                    let pick = TravelPick {
+                        pixel: (n(&s["x"]), n(&s["y"])),
+                        name: s["name"].as_str().unwrap().into(),
+                        beside: None,
+                    };
+                    let mut o = trip_options_of(Some(n(&s["bits"])));
+                    o.player_controlled = s["pc"].as_bool().unwrap();
+                    let c = Cost { total_cost: Some(n(&s["cost"])), pieces_cost: Some(0.0) };
+                    let none = s["none"].as_bool().unwrap();
+                    json!(pt.propose(&mut host, if none { None } else { Some(&pick) }, &o, &c))
+                }
+                "command" => json!(pt.command(&mut host, s["name"].as_str().unwrap())),
+                "respond" => json!(pt.respond(&mut host, s["yes"].as_bool().unwrap())),
+                "answer" => {
+                    pt.answer_prompt(&mut host, s["h"].as_u64().unwrap(), s["yes"].as_bool().unwrap());
+                    Value::Null
+                }
+                "resolve" => {
+                    let ticket = host.tickets[s["i"].as_u64().unwrap() as usize];
+                    pt.travel_done(&mut host, ticket, s["went"].as_bool().unwrap());
+                    Value::Null
+                }
+                "mapOffer" => json!(pt.map_offer(&mut host)),
+                "sent" => {
+                    let tv = pt.pose_fields(host.social().as_ref()).tv;
+                    pt.sent(tv.as_ref());
+                    Value::Null
+                }
+                "openMap" => {
+                    pt.open_map(&mut host);
+                    Value::Null
+                }
+                "reset" => {
+                    pt.reset(&mut host);
+                    Value::Null
+                }
+                other => panic!("op {other}"),
+            };
+            check(out, s.get("out").unwrap_or(&Value::Null), &ctx);
+            check(Value::Array(host.log.clone()), &s["log"], &ctx);
+            check(status_json(pt.status(&mut host)), &s["status"], &ctx);
+            let pose = pt.pose_fields(host.social().as_ref());
+            let pose = json!({ "tv": pose.tv.map(|v| json!({ "x": v.x, "y": v.y, "o": v.o, "at": v.at, "go": v.go })), "tr": pose.tr, "td": pose.td });
+            check(pose, &s["pose"], &ctx);
+            check(travel_state(&pt), &s["state"], &ctx);
+        }
     }
 }

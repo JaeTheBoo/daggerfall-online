@@ -55,7 +55,15 @@ pub trait RayCollider {
 }
 
 /// travelPick.js `groundHit`'s march: where a ray meets the height field, `None` when it stays in the air.
-fn ground_hit(eye: [f64; 3], dir: [f64; 3], height_at: &mut dyn FnMut(f64, f64) -> f64, max_dist: f64, step_min: f64, step_share: f64, refine: u32) -> Option<([f64; 3], f64)> {
+fn ground_hit(
+    eye: [f64; 3],
+    dir: [f64; 3],
+    height_at: &mut dyn FnMut(f64, f64) -> f64,
+    max_dist: f64,
+    step_min: f64,
+    step_share: f64,
+    refine: u32,
+) -> Option<([f64; 3], f64)> {
     let at = |t: f64| [eye[0] + dir[0] * t, eye[1] + dir[1] * t, eye[2] + dir[2] * t];
     let mut t = 0.0;
     while t < max_dist {
@@ -84,7 +92,12 @@ fn ground_hit(eye: [f64; 3], dir: [f64; 3], height_at: &mut dyn FnMut(f64, f64) 
 }
 
 /// `pingGround(eye, dir, ground, reach)`: where a look meets open ground.
-pub fn ping_ground(eye: [f64; 3], dir: [f64; 3], ground: &mut dyn FnMut(f64, f64) -> f64, reach: f64) -> Option<[f64; 3]> {
+pub fn ping_ground(
+    eye: [f64; 3],
+    dir: [f64; 3],
+    ground: &mut dyn FnMut(f64, f64) -> f64,
+    reach: f64,
+) -> Option<[f64; 3]> {
     let len = hypot3(dir[0], dir[1], dir[2]);
     if !(len > 1e-8) || !(reach > 0.0) {
         return None;
@@ -98,7 +111,13 @@ pub fn ping_ground(eye: [f64; 3], dir: [f64; 3], ground: &mut dyn FnMut(f64, f64
 
 /// `buildingStop(eye, dir, col, buildings, reach)`: the distance where a look meets a static building or a city
 /// gate.
-pub fn building_stop(eye: [f64; 3], dir: [f64; 3], col: &mut dyn RayCollider, buildings: &[Aabb], reach: f64) -> Option<f64> {
+pub fn building_stop(
+    eye: [f64; 3],
+    dir: [f64; 3],
+    col: &mut dyn RayCollider,
+    buildings: &[Aabb],
+    reach: f64,
+) -> Option<f64> {
     let len = hypot3(dir[0], dir[1], dir[2]);
     if !(len > 1e-8) || !(reach > 0.0) {
         return None;
@@ -276,13 +295,8 @@ pub fn ping_place(mode: Option<&str>, id: Option<&Value>, pixel: Option<(f64, f6
 }
 
 fn smooth(t: f64) -> f64 {
-    let u = if t < 0.0 {
-        0.0
-    } else if t > 1.0 {
-        1.0
-    } else {
-        t
-    };
+    // clamp keeps a NaN, as the JS ternary does
+    let u = t.clamp(0.0, 1.0);
     u * u * (3.0 - 2.0 * u)
 }
 
@@ -319,10 +333,15 @@ pub fn settle_aim(eye: [f64; 3], dir: [f64; 3], hit: Option<&RayHit>, down: Opti
     }
 }
 
+/// `ground(x, z)`: the surface height.
+pub type GroundFn<'a> = &'a mut dyn FnMut(f64, f64) -> f64;
+/// `clear(a, b)`: false where a walker cannot step from a to b.
+pub type ClearFn<'a> = &'a mut dyn FnMut(&[f64; 3], &[f64; 3]) -> bool;
+
 struct Router<'a> {
     from_y: f64,
-    ground: Option<&'a mut dyn FnMut(f64, f64) -> f64>,
-    clear: Option<&'a mut dyn FnMut(&[f64; 3], &[f64; 3]) -> bool>,
+    ground: Option<GroundFn<'a>>,
+    clear: Option<ClearFn<'a>>,
 }
 
 impl Router<'_> {
@@ -377,8 +396,8 @@ impl Router<'_> {
 pub fn ground_route<'a>(
     from: [f64; 3],
     to: [f64; 3],
-    ground: Option<&'a mut dyn FnMut(f64, f64) -> f64>,
-    clear: Option<&'a mut dyn FnMut(&[f64; 3], &[f64; 3]) -> bool>,
+    ground: Option<GroundFn<'a>>,
+    clear: Option<ClearFn<'a>>,
 ) -> Option<Vec<[f64; 3]>> {
     let mut r = Router { from_y: from[1], ground, clear };
     let start = r.p(from[0], from[2]).unwrap_or(from);

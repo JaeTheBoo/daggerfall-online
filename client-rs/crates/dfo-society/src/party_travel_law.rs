@@ -3,7 +3,9 @@
 //! clock. The relay only carries the poses; this is what each client reads off them.
 
 use crate::party_js::{atan2, hypot2};
-use crate::party_rest_law::{member_present, stamp_of, Member, Party, PartyPose, PARTY_READY_TIMEOUT_MS, STAMP_SLACK_MS};
+use crate::party_rest_law::{
+    member_present, stamp_of, Member, Party, PartyPose, PARTY_READY_TIMEOUT_MS, STAMP_SLACK_MS,
+};
 use dfo_sheet::js;
 
 /// The trip toggles as the wire's `o` bits.
@@ -60,9 +62,9 @@ pub fn trip_round_of(p: Option<&PartyPose>, now: f64, timeout: f64) -> Option<Tr
     }
     let go = if tv.go.is_none() { 0.0 } else { stamp_of(tv.go, now, STAMP_SLACK_MS) };
     if go > 0.0 && go >= at {
-        return (now - go <= TRIP_FOLLOW_MS).then(|| TripRound { x: tv.x, y: tv.y, o: tv.o, at, go: Some(go) });
+        return (now - go <= TRIP_FOLLOW_MS).then_some(TripRound { x: tv.x, y: tv.y, o: tv.o, at, go: Some(go) });
     }
-    (now - at <= timeout).then(|| TripRound { x: tv.x, y: tv.y, o: tv.o, at, go: None })
+    (now - at <= timeout).then_some(TripRound { x: tv.x, y: tv.y, o: tv.o, at, go: None })
 }
 
 /// `tripRoundOf` at the vote's own timeout.
@@ -183,8 +185,8 @@ pub fn leader_trip_of(
         x: p.px,
         y: p.py,
         inside: match p.inside {
-            Some(v) if v == 1.0 => Some("dungeon"),
-            Some(v) if v == 2.0 => Some("building"),
+            Some(1.0) => Some("dungeon"),
+            Some(2.0) => Some("building"),
             _ => None,
         },
         loc: p.loc.clone().unwrap_or_default(),
@@ -258,7 +260,12 @@ pub fn ring_start(first: f64, n: usize) -> usize {
 
 /// `besideLandingOf(at, probe, first, offsets)`: the first offset whose way is clear and whose floor is the leader's
 /// level, facing the leader; else the leader's own spot on its floor; none when even that is another level.
-pub fn beside_landing_of(at: [f64; 3], probe: &mut dyn BesideProbe, first: f64, offsets: &[[f64; 2]]) -> Option<Landing> {
+pub fn beside_landing_of(
+    at: [f64; 3],
+    probe: &mut dyn BesideProbe,
+    first: f64,
+    offsets: &[[f64; 2]],
+) -> Option<Landing> {
     let n = offsets.len();
     let start = if n == 0 { 0 } else { ring_start(first, n) };
     for i in 0..n {

@@ -114,7 +114,19 @@ pub fn transform_bounds(b: &Aabb, m: &Mat4) -> Aabb {
 
 /// Moller-Trumbore, double sided: the ray parameter or none.
 #[allow(clippy::too_many_arguments)]
-pub fn ray_triangle(o: [f64; 3], d: [f64; 3], ax: f64, ay: f64, az: f64, bx: f64, by: f64, bz: f64, cx: f64, cy: f64, cz: f64) -> Option<f64> {
+pub fn ray_triangle(
+    o: [f64; 3],
+    d: [f64; 3],
+    ax: f64,
+    ay: f64,
+    az: f64,
+    bx: f64,
+    by: f64,
+    bz: f64,
+    cx: f64,
+    cy: f64,
+    cz: f64,
+) -> Option<f64> {
     let (e1x, e1y, e1z) = (bx - ax, by - ay, bz - az);
     let (e2x, e2y, e2z) = (cx - ax, cy - ay, cz - az);
     let px = d[1] * e2z - d[2] * e2y;
@@ -271,7 +283,13 @@ fn along(o: [f64; 3], d: [f64; 3], t: f64) -> [f64; 3] {
     [o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t]
 }
 
-fn triangle_hit(o: [f64; 3], d: [f64; 3], g: &FloorRow, limit: f64, stats: &mut PickStats) -> Option<(f64, [f64; 3], [f64; 3])> {
+fn triangle_hit(
+    o: [f64; 3],
+    d: [f64; 3],
+    g: &FloorRow,
+    limit: f64,
+    stats: &mut PickStats,
+) -> Option<(f64, [f64; 3], [f64; 3])> {
     let (pos, idx, m) = (g.positions.as_deref()?, g.indices.as_deref()?, g.matrix.as_ref()?);
     let inv = invert_mat4(m)?;
     let lo = transform_point4(&inv, o[0], o[1], o[2]);
@@ -286,7 +304,9 @@ fn triangle_hit(o: [f64; 3], d: [f64; 3], g: &FloorRow, limit: f64, stats: &mut 
     let mut i = 0;
     while i + 2 < idx.len() {
         let (a, b, c) = (idx[i] as usize * 3, idx[i + 1] as usize * 3, idx[i + 2] as usize * 3);
-        if let Some(t) = ray_triangle(lo, ld, p(a), p(a + 1), p(a + 2), p(b), p(b + 1), p(b + 2), p(c), p(c + 1), p(c + 2)) {
+        if let Some(t) =
+            ray_triangle(lo, ld, p(a), p(a + 1), p(a + 2), p(b), p(b + 1), p(b + 2), p(c), p(c + 1), p(c + 2))
+        {
             if t < best_t {
                 best_t = t;
                 bi = Some(i);

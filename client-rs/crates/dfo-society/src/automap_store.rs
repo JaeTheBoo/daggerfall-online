@@ -596,7 +596,10 @@ fn sorted_notes(rows: Option<&Value>) -> Vec<(f64, Note)> {
 fn end_of(v: Option<&Value>) -> Option<PortalEnd> {
     let v = v?;
     let p = v.get("pos")?.as_array()?;
-    Some(PortalEnd { pos: [0, 1, 2].map(|i| p.get(i).map(num).unwrap_or(f64::NAN)), yaw_deg: v.get("yawDeg").map(num).unwrap_or(f64::NAN) })
+    Some(PortalEnd {
+        pos: [0, 1, 2].map(|i| p.get(i).map(num).unwrap_or(f64::NAN)),
+        yaw_deg: v.get("yawDeg").map(num).unwrap_or(f64::NAN),
+    })
 }
 
 /// `new Map(rows)` over saved `[key, connection]` pairs (a pair the record cannot read is skipped).
@@ -605,7 +608,8 @@ fn teleporters_of(v: Option<&Value>) -> Vec<(String, Connection)> {
     for row in v.and_then(Value::as_array).into_iter().flatten() {
         let Some(k) = row.get(0).and_then(Value::as_str) else { continue };
         let c = row.get(1);
-        let (Some(entrance), Some(exit)) = (end_of(c.and_then(|c| c.get("entrance"))), end_of(c.and_then(|c| c.get("exit"))))
+        let (Some(entrance), Some(exit)) =
+            (end_of(c.and_then(|c| c.get("entrance"))), end_of(c.and_then(|c| c.get("exit"))))
         else {
             continue;
         };
@@ -814,7 +818,14 @@ pub struct RevealCtx<'a> {
 
 /// `scanWithRaycast`: three parallel rays that must resolve one model row, none stopped by a door or a moved model;
 /// the row revealed and visited, and the first ray's distance back.
-fn scan(start: [f64; 3], dir: [f64; 3], dist: f64, offset2: [f64; 3], ctx: &mut RevealCtx, rec: &mut AutomapRecord) -> Option<f64> {
+fn scan(
+    start: [f64; 3],
+    dir: [f64; 3],
+    dist: f64,
+    offset2: [f64; 3],
+    ctx: &mut RevealCtx,
+    rec: &mut AutomapRecord,
+) -> Option<f64> {
     let offset3 = scale(cross(norm(dir), norm(offset2)), hypot3(offset2[0], offset2[1], offset2[2]));
     let mut key: Option<String> = None;
     let mut first = None;
@@ -877,7 +888,12 @@ pub fn capsule_centre_from_eye(eye: [f64; 3], eye_height: f64, capsule_height: f
 
 /// `automapEntranceTick(rec, entrancePos, playerCentre, collider)`: a clear line of sight from the entrance to the
 /// player's capsule within 100 reveals it.
-pub fn entrance_tick(rec: &mut AutomapRecord, entrance: Option<[f64; 3]>, centre: [f64; 3], collider: &mut dyn RayCollider) {
+pub fn entrance_tick(
+    rec: &mut AutomapRecord,
+    entrance: Option<[f64; 3]>,
+    centre: [f64; 3],
+    collider: &mut dyn RayCollider,
+) {
     let Some(e) = entrance else { return };
     if rec.entrance_discovered {
         return;
@@ -952,7 +968,10 @@ pub enum NoteAction {
     None,
     Edit(f64),
     /// A note added; `edit` whether its text box opens.
-    Add { id: f64, edit: bool },
+    Add {
+        id: f64,
+        edit: bool,
+    },
 }
 
 /// `tryAddOrEditUserNote(rec, hit, {editOnCreation})`.
@@ -1115,7 +1134,8 @@ pub fn trail_tick(rec: &mut AutomapRecord, eye: [f64; 3], eye_height: f64, fall_
         let mut s = 1.0;
         while s < steps {
             let t = s / steps;
-            if trail_mark(trail, l[0] + (feet[0] - l[0]) * t, l[1] + (feet[1] - l[1]) * t, l[2] + (feet[2] - l[2]) * t) {
+            if trail_mark(trail, l[0] + (feet[0] - l[0]) * t, l[1] + (feet[1] - l[1]) * t, l[2] + (feet[2] - l[2]) * t)
+            {
                 added = true;
             }
             s += 1.0;
