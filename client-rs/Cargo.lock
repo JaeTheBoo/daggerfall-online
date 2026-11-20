@@ -553,6 +553,7 @@ dependencies = [
 name = "dfo-net"
 version = "0.1.0"
 dependencies = [
+ "dfo-intent",
  "dfo-wire",
  "futures-util",
  "indexmap",

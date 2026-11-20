@@ -16,6 +16,7 @@ pub mod gate;
 pub mod gs;
 pub mod gs_hosts;
 pub mod identity;
+pub mod intent;
 pub mod js;
 pub mod relay;
 pub mod rooms;
