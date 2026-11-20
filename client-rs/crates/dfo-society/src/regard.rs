@@ -151,7 +151,8 @@ fn clamp(v: f64) -> f64 {
 
 impl Relations {
     /// `createRelations(record)` from a save's record JSON (the people only). A record the JS would not read, or
-    /// text that is not JSON, gives nobody known.
+    /// text that is not JSON (or JSON serde refuses, such as a lone surrogate escape), gives nobody known; so does
+    /// a `people` written as an array, which the JS would read by index.
     pub fn from_record_json(json: &str) -> Relations {
         let rec: RecordIn = serde_json::from_str(json).unwrap_or_default();
         let mut out = Relations::default();

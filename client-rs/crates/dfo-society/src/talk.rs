@@ -239,13 +239,16 @@ pub fn reaction_tier_012(a: ReactionAsk, session: Option<&mut [f64; 3]>, roll: f
     r.srand(i64::from(a.npc_seed));
     let beat = r.random_range_inclusive(0.0, 20.0);
     if let Some(s) = session {
-        if s[a.tone_index] != 0.0 {
-            reaction = s[a.tone_index];
-        } else {
-            s[a.tone_index] = reaction;
+        match s.get_mut(a.tone_index) {
+            Some(cached) if *cached != 0.0 => reaction = *cached,
+            Some(cached) => *cached = reaction,
+            // the JS reads an absent cache slot as undefined: no number, the top band
+            None => reaction = f64::NAN,
         }
     }
-    let tier = if reaction < beat {
+    let tier = if reaction.is_nan() {
+        2
+    } else if reaction < beat {
         0
     } else if reaction < beat + 20.0 {
         1
@@ -331,3 +334,23 @@ pub const TOPIC_CATEGORIES: [(i64, &str); 13] = [
     (14, "Local temples"),
     (15, "Taverns"),
 ];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn odd_input_does_not_panic() {
+        let ask = ReactionAsk {
+            personality: 50.0,
+            npc_seed: 1,
+            social_group: 9,
+            question_index: 99,
+            tone_index: 3,
+            skill_value: 0.0,
+        };
+        assert_eq!(reaction_tier_012(ask, Some(&mut [0.0; 3]), 0.5).0, 2);
+        let g = crate::guild_rank::GUILDS[0];
+        assert_eq!(crate::guild_rank::num_high_low_skills(&g, 10, |_| 100.0), (0, 0));
+    }
+}

@@ -31,7 +31,7 @@ pub struct SendInput<'a> {
     pub in_dungeon: bool,
     /// The player is in a party.
     pub partied: bool,
-    /// The dungeon's automap key, and the rows visited this run (in the record's order).
+    /// The dungeon's automap key, and the rows visited this run (the record's set, in its order: no repeats).
     pub key: Option<&'a str>,
     pub visited: Option<&'a [String]>,
     pub now_ms: f64,
@@ -101,7 +101,7 @@ impl PartyMapSender {
         }
         let mut r = Vec::new();
         for row in rows {
-            if self.sent.contains(row) || !valid_amap_row(row) || r.contains(row) {
+            if self.sent.contains(row) || !valid_amap_row(row) {
                 continue;
             }
             r.push(row.clone());

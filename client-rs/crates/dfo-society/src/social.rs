@@ -281,10 +281,10 @@ impl SocialState {
                 Some("note")
             }
             "error" => {
-                let m = f.get("m").map(dfo_sheet::jsval::value_to_js_string).unwrap_or_default();
-                self.last_error = Some(m.clone());
+                let m = f.get("m").filter(|m| !m.is_null()).map(dfo_sheet::jsval::value_to_js_string);
+                self.last_error = m.clone();
                 self.changed();
-                self.events.push(SocialEvent::Error(m));
+                self.events.push(SocialEvent::Error(m.unwrap_or_default()));
                 Some("error")
             }
             _ => None,
@@ -427,7 +427,7 @@ impl SocialState {
             return None;
         }
         let has = |r: &SocialRow| r.peers.iter().any(|p| p == id);
-        if self.acct.is_some() && self.peers.iter().any(|p| p == id) {
+        if self.acct.as_deref().is_some_and(|a| !a.is_empty()) && self.peers.iter().any(|p| p == id) {
             return self.acct.clone();
         }
         if let Some(p) = &self.party {

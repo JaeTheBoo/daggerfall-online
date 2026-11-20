@@ -41,11 +41,15 @@ pub fn guild_named(name: &str) -> Option<&'static Guild> {
 /// `skill` answers a skill's permanent value.
 pub fn num_high_low_skills(guild: &Guild, rank: usize, skill: impl Fn(i64) -> f64) -> (u32, u32) {
     let (mut high, mut low) = (0, 0);
+    // a rank past the table compares against undefined in the JS: nothing clears it
+    let (Some(&hi), Some(&lo)) = (RANK_REQ_SKILL_HIGH.get(rank), RANK_REQ_SKILL_LOW.get(rank)) else {
+        return (0, 0);
+    };
     for &s in guild.skills {
         let v = skill(s);
-        if v >= RANK_REQ_SKILL_HIGH[rank] {
+        if v >= hi {
             high += 1;
-        } else if v >= RANK_REQ_SKILL_LOW[rank] {
+        } else if v >= lo {
             low += 1;
         }
     }

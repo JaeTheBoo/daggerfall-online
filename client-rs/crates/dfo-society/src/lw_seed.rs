@@ -71,7 +71,7 @@ pub fn pick_of<'a, T>(rng: &mut SeededRng, list: &'a [T]) -> Option<&'a T> {
 }
 
 /// `pickWeighted(rng, weights)`: one key by weight, in the weights' order; none above zero answers `None` and draws
-/// nothing.
+/// nothing. A JS caller's integer-like keys walk first, ascending (`for...in`): list them so.
 pub fn pick_weighted<'a, K>(rng: &mut SeededRng, weights: &'a [(K, f64)]) -> Option<&'a K> {
     let total: f64 = weights.iter().filter(|(_, w)| *w > 0.0).map(|(_, w)| w).sum();
     if !(total > 0.0) {

@@ -92,7 +92,7 @@ impl Fighters {
             return 1.0;
         }
         let n = self.blows.iter().filter(|(_, at)| now - at <= PARTY_FIGHT_WINDOW_MS).count() as f64;
-        1f64.max(max.min(n))
+        dfo_sheet::js::max(1.0, dfo_sheet::js::min(max, n))
     }
 
     /// `foeStrikers(foe, now, max)`: who struck within the window, the latest first, `max` at most.
@@ -113,7 +113,7 @@ fn weigh_down(carry: Option<&mut f64>, amount: f64, t: f64) -> f64 {
     // 1.2 + 0.8 is 1.9999999999999998 in a double: a point owed is a point paid.
     let whole = (exact + 1e-9).floor();
     if let Some(c) = carry {
-        *c = 0f64.max(exact - whole);
+        *c = dfo_sheet::js::max(0.0, exact - whole);
     }
     whole
 }
@@ -157,7 +157,7 @@ pub fn party_foe_hits(damage: f64, n: f64, carry: Option<&mut f64>) -> f64 {
     };
     let exact = damage * f + *c;
     let whole = (exact + 1e-9).floor();
-    *c = 0f64.max(exact - whole);
+    *c = dfo_sheet::js::max(0.0, exact - whole);
     whole
 }
 

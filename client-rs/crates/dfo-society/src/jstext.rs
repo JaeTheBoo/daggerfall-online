@@ -44,8 +44,3 @@ pub fn js_len(s: &str) -> usize {
 pub fn is_integer(v: &Value) -> bool {
     v.as_f64().is_some_and(|n| n.is_finite() && n.trunc() == n)
 }
-
-/// A JSON value's number, only when it is one (`typeof v === 'number'`).
-pub fn number(v: &Value) -> Option<f64> {
-    v.as_f64()
-}

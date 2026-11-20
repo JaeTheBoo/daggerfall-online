@@ -88,7 +88,13 @@ impl AutomapModel {
             let (lo, hi) = (row.aabb.min, row.aabb.max);
             let a: Vec<i64> = (0..3).map(|k| cell(lo[k] - AABB_TOLERANCE)).collect();
             let b: Vec<i64> = (0..3).map(|k| cell(hi[k] + AABB_TOLERANCE)).collect();
-            let span = (0..3).map(|k| (b[k] - a[k] + 1) as f64).product::<f64>();
+            // in f64: a huge box's cells saturate as i64, and their difference would overflow
+            let span = (0..3)
+                .map(|k| {
+                    ((hi[k] + AABB_TOLERANCE) / GRID_CELL).floor() - ((lo[k] - AABB_TOLERANCE) / GRID_CELL).floor()
+                        + 1.0
+                })
+                .product::<f64>();
             if span > MAX_CELLS_PER_ROW {
                 oversize.push(i);
                 continue;
@@ -174,5 +180,26 @@ impl AutomapModel {
     pub fn restore_matches_layout(&self, saved: Option<&[Option<String>]>) -> bool {
         let Some(saved) = saved else { return true };
         saved.len() == self.block_names.len() && self.block_names.iter().zip(saved).all(|(a, b)| a == b)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_huge_box_is_scanned_not_indexed() {
+        let aabb = Aabb::from_six([-1e300, 0.0, 0.0, 1e300, 1.0, 1.0]).unwrap();
+        let e = Entry {
+            key: "k".into(),
+            aabb,
+            block_index: 0,
+            block_name: String::new(),
+            element_index: 0,
+            model_index: 0,
+            water_level: None,
+        };
+        let m = AutomapModel::new(vec![e]);
+        assert_eq!(m.query_point([5.0, 0.5, 0.5], AABB_TOLERANCE).len(), 1);
     }
 }
