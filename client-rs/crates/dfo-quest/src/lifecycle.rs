@@ -505,6 +505,7 @@ impl Machine {
         self.shared_names.clear();
         self.finished_shared_names.clear();
         self.finished_share_ids.clear();
+        self.finished_shares.clear();
         self.story_started.clear();
         self.story_ended.clear();
         self.to_invoke.clear();
@@ -785,6 +786,7 @@ impl Machine {
         if self.shared_candidate_named(&name) == Some(uid) {
             self.shared_names.retain(|n| *n != name);
         }
+        self.faction_listeners.retain(|(_, u)| *u != uid);
         let now = world.now_seconds().floor() as i64;
         let Some(q) = self.quests.iter_mut().find(|q| q.uid == uid) else {
             return Err("gone".into());

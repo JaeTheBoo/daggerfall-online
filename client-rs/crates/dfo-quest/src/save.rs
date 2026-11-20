@@ -613,6 +613,7 @@ fn foe_from(d: &Value) -> Foe {
         type_name: s(d, "typeName"),
         display_name: s(d, "displayName"),
         humanoid_gender: i32_of(d, "humanoidGender"),
+        learned_kills: Vec::new(),
     }
 }
 

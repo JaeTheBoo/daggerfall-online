@@ -57,6 +57,10 @@ pub struct Machine {
     pub finished_shared_names: Vec<String>,
     /// The shared copies finished, by identity (`finishedShareIds`).
     pub finished_share_ids: Vec<String>,
+    /// The finished shared copies' final envelopes still to be sent to the party (`_finishedShares`).
+    pub(crate) finished_shares: Vec<serde_json::Value>,
+    /// The factions a `when ... is available` listens on, first claim first, with its quest (`factionListeners`).
+    pub(crate) faction_listeners: Vec<(i32, u64)>,
     pub(crate) quests: Vec<Quest>,
     pub(crate) to_invoke: Vec<Quest>,
     pub(crate) next_uid: u64,
@@ -88,9 +92,32 @@ struct Others<'a> {
     next_uid: &'a mut u64,
     new_dice: &'a mut DiceMaker,
     last_npc: Option<&'a NpcData>,
+    faction_listeners: &'a mut Vec<(i32, u64)>,
+    /// The running quest is the live copy of a name kept in step with the party (`sharedCopy`).
+    shared_copy: bool,
+    /// The shares its gold reward is paid in (`rewardShares`).
+    reward_shares: i32,
 }
 
 impl Host for Others<'_> {
+    fn add_faction_listener(&mut self, faction_id: i32, uid: u64) {
+        if !self.faction_listeners.iter().any(|(f, _)| *f == faction_id) {
+            self.faction_listeners.push((faction_id, uid));
+        }
+    }
+
+    fn remove_faction_listener(&mut self, faction_id: i32) {
+        self.faction_listeners.retain(|(f, _)| *f != faction_id);
+    }
+
+    fn shared_copy(&self) -> bool {
+        self.shared_copy
+    }
+
+    fn reward_shares(&self) -> i32 {
+        self.reward_shares
+    }
+
     fn start_quest(&mut self, name: &str, world: &mut dyn World) -> Option<u64> {
         // `startQuestOwed`: a script that will not parse where the player stands is owed, and asked again
         let lines = world.quest_source(name)?;
@@ -99,6 +126,7 @@ impl Host for Others<'_> {
         let seat = Seat {
             active_sites: &active,
             last_npc: self.last_npc,
+            headless: false,
         };
         match parser::parse_seated(&lines, 0, self.tables, world, dice, self.next_uid, seat) {
             Ok(quest) => {
@@ -193,6 +221,8 @@ impl Machine {
             shared_names: Vec::new(),
             finished_shared_names: Vec::new(),
             finished_share_ids: Vec::new(),
+            finished_shares: Vec::new(),
+            faction_listeners: Vec::new(),
             quests: Vec::new(),
             to_invoke: Vec::new(),
             next_uid: 0,
@@ -216,6 +246,7 @@ impl Machine {
         let seat = Seat {
             active_sites: &active,
             last_npc: self.last_npc.as_ref(),
+            headless: false,
         };
         parser::parse_seated(
             lines,
@@ -235,6 +266,9 @@ impl Machine {
         }
         quest.start_time = world.world_seconds();
         quest.smaller_dungeons_state = world.smaller_dungeons_state();
+        if !world.is_online() {
+            self.adopt_linked_dungeon_size(&mut quest);
+        }
         let uid = quest.uid;
         let name = quest.name.to_uppercase();
         self.quests.push(quest);
@@ -248,10 +282,54 @@ impl Machine {
             self.spine.opened = true;
         }
         world.quest_started(uid, &name);
+        world.quest_took(uid);
         if let Some(q) = self.quests.last() {
             crate::lifecycle::reveal_near_sites(q, world);
         }
         Ok(uid)
+    }
+
+    /// `adoptLinkedDungeonSize` (offline): a dungeon another quest already links keeps the size its markers were
+    /// chosen on, where a port size (medium or online) is on either side.
+    /// shortcut: links are read in quest start order, not the JS's global link order; exact once links are global.
+    fn adopt_linked_dungeon_size(&self, quest: &mut Quest) {
+        let port = |s: i32| s == 3 || s == 4;
+        for r in &quest.resources {
+            let Some(map_id) = r
+                .place()
+                .and_then(|p| p.site.as_ref())
+                .filter(|s| s.site_type == 2)
+                .map(|s| s.map_id)
+            else {
+                continue;
+            };
+            let Some((other, _)) = self.site_links(2, map_id, 0, 0).into_iter().next() else {
+                continue;
+            };
+            let Some(held) = self.quest(other).map(|q| q.smaller_dungeons_state) else {
+                continue;
+            };
+            if other == quest.uid
+                || !(1..=4).contains(&held)
+                || held == quest.smaller_dungeons_state
+            {
+                continue;
+            }
+            if port(held) || port(quest.smaller_dungeons_state) {
+                quest.smaller_dungeons_state = held;
+                return;
+            }
+        }
+    }
+
+    /// The uid count (`quest.js nextUid`'s counter): the JS keeps one per page, so two machines of one page share it.
+    pub fn uid_counter(&self) -> u64 {
+        self.next_uid
+    }
+
+    /// Sets the uid count (see `uid_counter`).
+    pub fn set_uid_counter(&mut self, n: u64) {
+        self.next_uid = n;
     }
 
     /// Starts a parsed quest on the next tick (`scheduleQuest`).
@@ -282,6 +360,7 @@ impl Machine {
         f: impl FnOnce(&mut Quest, &mut Ctx) -> R,
     ) -> R {
         let mut ended = Vec::new();
+        let (shared_copy, reward_shares) = self.share_standing(index, world);
         let Machine {
             tables,
             globals,
@@ -291,6 +370,7 @@ impl Machine {
             new_dice,
             last_npc,
             starts_owed,
+            faction_listeners,
             ..
         } = self;
         let (before, rest) = quests.split_at_mut(index);
@@ -305,6 +385,9 @@ impl Machine {
             next_uid,
             new_dice,
             last_npc: last_npc.as_ref(),
+            faction_listeners,
+            shared_copy,
+            reward_shares,
         };
         let mut ctx = Ctx {
             world,
@@ -328,6 +411,9 @@ impl Machine {
         {
             self.keep_spine(world);
             self.keep_starts(world);
+            for q in &mut self.quests {
+                world.quest_adopted(q);
+            }
         }
         for quest in std::mem::take(&mut self.to_invoke) {
             let name = quest.name.clone();
@@ -380,7 +466,10 @@ impl Machine {
         if ended && !q.complete && !q.tombstoned {
             world.quest_ending(uid);
         }
-        self.note_ended(uid, world);
+        if !q.tombstoned {
+            self.leave_finished_share(uid, world);
+            self.note_ended(uid, world);
+        }
         self.with_quest(i, world, |q, ctx| tombstone(q, ctx.host, ctx.world));
         let name = self
             .quests
@@ -395,11 +484,7 @@ impl Machine {
         let Some(q) = self.quests.iter().find(|q| q.uid == uid) else {
             return;
         };
-        if q.tombstoned {
-            return;
-        }
         let (name, share_id) = (q.name.clone(), q.share_id.clone());
-        // shortcut: a shared copy's final envelope for the party (`_finishedShares`) is the share layer's, not kept here
         if self.shared_names.contains(&name) {
             self.shared_names.retain(|n| *n != name);
             push_once(&mut self.finished_shared_names, &name);
@@ -514,6 +599,38 @@ impl Machine {
             }
         }
         self.last_npc = npc;
+    }
+
+    /// A quest listens on the faction's NPC (`factionListeners.has`): the NPC's own click is shut down.
+    pub fn has_faction_listener(&self, faction_id: i32) -> bool {
+        self.faction_listeners.iter().any(|(f, _)| *f == faction_id)
+    }
+
+    /// `addFactionListener`: the first claim on a faction stands.
+    pub fn add_faction_listener(&mut self, faction_id: i32, uid: u64) {
+        if !self.has_faction_listener(faction_id) {
+            self.faction_listeners.push((faction_id, uid));
+        }
+    }
+
+    /// `removeFactionListener`.
+    pub fn remove_faction_listener(&mut self, faction_id: i32) {
+        self.faction_listeners.retain(|(f, _)| *f != faction_id);
+    }
+
+    /// The running quest's standing with the party: the live copy of a name kept in step (`sharedCopy`), and the
+    /// shares its gold reward is paid in - itself and each partner heard holding it, never more than the party
+    /// (`rewardShares`).
+    fn share_standing(&self, index: usize, world: &dyn World) -> (bool, i32) {
+        let Some(q) = self.quests.get(index) else {
+            return (false, 1);
+        };
+        if !self.shared_names.contains(&q.name) {
+            return (false, 1);
+        }
+        let party = world.party_size().max(1);
+        let shares = party.min(1 + q.holders_heard.len() as i32).max(1);
+        (self.shared_candidate_named(&q.name) == Some(q.uid), shares)
     }
 
     /// The NPC the player last clicked.

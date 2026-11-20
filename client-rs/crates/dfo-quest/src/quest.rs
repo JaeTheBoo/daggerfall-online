@@ -109,6 +109,18 @@ pub(crate) trait Host {
     fn quest_outcome(&self, uid: u64) -> Option<(bool, bool)>;
     /// Ends a quest at once.
     fn tombstone(&mut self, uid: u64, world: &mut dyn World);
+    /// A `when ... is available` listens on the faction (`addFactionListener`).
+    fn add_faction_listener(&mut self, _faction_id: i32, _uid: u64) {}
+    /// It stops (`removeFactionListener`).
+    fn remove_faction_listener(&mut self, _faction_id: i32) {}
+    /// The quest is the live copy of a name kept in step with the party (`hooks.sharedCopy`).
+    fn shared_copy(&self) -> bool {
+        false
+    }
+    /// The shares a gold reward is paid in (`hooks.rewardShares`).
+    fn reward_shares(&self) -> i32 {
+        1
+    }
 }
 
 /// A host with no other quests.
@@ -213,6 +225,12 @@ pub struct Quest {
     pub holders_heard: Vec<String>,
     /// Who shared it to this player (`_sentBy`).
     pub sent_by: Option<String>,
+    /// A received copy's signature at its arrival (`_heldSig`): its first sync, unchanged, answers "held".
+    pub held_sig: Option<String>,
+    /// How many of its own deeds the last resync kept over the partner's (`_keptLocal`).
+    pub kept_local: usize,
+    /// A partner's final ended it (`_finishedBySync`): its end is not sent back.
+    pub finished_by_sync: bool,
     pub(crate) quest_break: bool,
     pub(crate) one_time_shown: Vec<i32>,
     pending_popups: Vec<Vec<Token>>,
@@ -270,6 +288,9 @@ impl Quest {
             ql: serde_json::Value::Null,
             holders_heard: Vec::new(),
             sent_by: None,
+            held_sig: None,
+            kept_local: 0,
+            finished_by_sync: false,
             quest_break: false,
             one_time_shown: Vec::new(),
             pending_popups: Vec::new(),
@@ -309,6 +330,24 @@ impl Quest {
     }
 
     // ---- building ----
+
+    /// What a quest keeps across a restore over it (a resync's): its dice, its boxes up, its macro context and its
+    /// standing with the party.
+    pub(crate) fn take_transient_from(&mut self, old: &mut Quest) {
+        std::mem::swap(&mut self.dice, &mut old.dice);
+        self.prompts_up = std::mem::take(&mut old.prompts_up);
+        self.pending_popups = std::mem::take(&mut old.pending_popups);
+        self.pending_click_rearms = std::mem::take(&mut old.pending_click_rearms);
+        self.external_mcp = old.external_mcp.take();
+        self.last_resource_referenced = old.last_resource_referenced.take();
+        self.last_place_referenced = old.last_place_referenced.take();
+        self.current_log_message_id = old.current_log_message_id;
+        self.holders_heard = std::mem::take(&mut old.holders_heard);
+        self.sent_by = old.sent_by.take();
+        self.held_sig = old.held_sig.take();
+        self.ticks_to_end = old.ticks_to_end;
+        self.quest_break = old.quest_break;
+    }
 
     pub(crate) fn add_message(&mut self, message: Message) -> QResult<()> {
         if self.message(message.id).is_some() {
@@ -798,7 +837,7 @@ impl Quest {
         }
     }
 
-    fn site_key(&self, pi: usize) -> Option<(i32, i64, i64, i64)> {
+    pub(crate) fn site_key(&self, pi: usize) -> Option<(i32, i64, i64, i64)> {
         let site = self.resources[pi].place()?.site.as_ref()?;
         Some((
             site.site_type,

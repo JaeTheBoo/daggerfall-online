@@ -220,6 +220,8 @@ pub struct Foe {
     pub display_name: String,
     /// 0 male, 1 female (a humanoid's draw; monsters are male).
     pub humanoid_gender: i32,
+    /// A party member's kills an envelope brought, not yet credited, by whose envelope (`learnedKills`).
+    pub learned_kills: Vec<(String, i32)>,
 }
 
 /// Where a Place may be.
@@ -415,6 +417,8 @@ pub(crate) struct ParseCtx<'a> {
     pub active_sites: &'a [crate::bind::SiteKey],
     /// The NPC the player last clicked (a `group Questor` Person is that NPC).
     pub last_npc: Option<&'a crate::bind::NpcData>,
+    /// No world is bound (`headless`): Places and Persons stay unbound.
+    pub headless: bool,
 }
 
 fn g<'a>(c: &'a Captures, name: &str) -> Option<&'a str> {

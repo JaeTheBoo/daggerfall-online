@@ -20,8 +20,10 @@ pub mod message;
 pub mod parser;
 pub mod quest;
 pub(crate) mod regexes;
+pub mod reseat;
 pub mod resource;
 pub mod save;
+pub mod share;
 pub mod table;
 pub mod text;
 
@@ -477,6 +479,89 @@ pub trait World {
     fn faction_data(&mut self, id: i32) -> Option<bind::Faction> {
         self.places().and_then(|p| p.faction(id))
     }
+
+    // ---- the party: quest sharing (`questShare.js`) ----
+    /// The page is online (`isOnlinePage`): the repute gate holds a share, and Start keeps its own dungeon size.
+    fn is_online(&self) -> bool {
+        false
+    }
+    /// The build the page runs (`BUILD_TAG`), written into a share so a refusal can name a skew.
+    fn build_tag(&self) -> String {
+        String::new()
+    }
+    /// A shared copy's identity, unique across every machine in a room (`mintShareId`). The default is unique in
+    /// this process only.
+    fn mint_share_id(&mut self) -> String {
+        static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+        let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        format!("s{:x}{n:x}", self.now_seconds().max(0.0) as u64)
+    }
+    /// The party's size, the player included (`partySize`).
+    fn party_size(&self) -> i32 {
+        1
+    }
+    /// The account is in the player's party (`partyHas`).
+    fn party_has(&self, account: &str) -> bool {
+        true
+    }
+    /// The quest lists' row for a quest (`questLists.findQuestMeta`), `None` where no list holds it.
+    fn quest_meta(&self, name: &str) -> Option<share::QuestMeta> {
+        None
+    }
+    /// A one-time quest the player took before (`questLists.hasAcceptedOneTime`).
+    fn has_accepted_one_time(&self, name: &str) -> bool {
+        false
+    }
+    /// A one-time quest is taken (`questLists.markOneTimeAccepted`).
+    fn mark_one_time_accepted(&mut self, name: &str) {}
+    /// The quest is a step of a questline (`qlLines.js lineStepOf`): never shared. The questlines layer answers it.
+    fn questline_step(&self, name: &str) -> bool {
+        false
+    }
+    /// A quest's script for a shared copy's shape check, read as the copy was (`questlines`: its questlines stamp;
+    /// `None`: the switch as it stands).
+    fn quest_source_for_share(
+        &mut self,
+        name: &str,
+        questlines: Option<bool>,
+    ) -> Option<Vec<String>> {
+        self.quest_source(name)
+    }
+    /// The questlines tier the holder's stamp reads for a received copy (`questlinesStamp`), `None` for the floor.
+    fn questlines_tier(&mut self, uid: u64) -> Option<i64> {
+        None
+    }
+    /// A received quest's talk topics (`addQuestTopics`).
+    fn add_quest_topics(&mut self, uid: u64) {}
+    /// The quest's home takes it (`questHome.js questTook`): what it minted is what the quest pays.
+    fn quest_took(&mut self, uid: u64) {}
+    /// A quest its home never took, taken once a home is heard (`questHome.js questAdopted`); answers whether asked.
+    fn quest_adopted(&mut self, quest: &mut Quest) -> bool {
+        false
+    }
+    /// A shared copy's dungeons laid on this page's world sizes (`questRepair.js relayQuestOnline` with `online`, and
+    /// `relayQuestMovedLayout`). The default is the JS with no world bound: online, a quest with no dungeon site
+    /// takes the whole dungeon's size.
+    fn relay_shared_copy(&mut self, quest: &mut Quest, online: bool) {
+        if online
+            && quest.smaller_dungeons_state != 1
+            && !quest.resources.iter().any(|r| {
+                r.place()
+                    .and_then(|p| p.site.as_ref())
+                    .is_some_and(|s| s.site_type == 2)
+            })
+        {
+            quest.smaller_dungeons_state = 1;
+        }
+    }
+
+    // ---- re-seats (`place.js`, `person.js`) ----
+    /// The host knows its towns' layouts (`townLayoutsKnown`): a copy that arrives is re-seated only then.
+    fn town_layouts_known(&self) -> bool {
+        true
+    }
+    /// A quest's site moved off a player's home (`questSiteMoved`): the town map's mark and the talk move with it.
+    fn quest_site_moved(&mut self, uid: u64, symbol: &str, was: &resource::Site) {}
 }
 
 /// The player's numbers the vitals and biography macros read (`playerEntity` through the stat formulas).

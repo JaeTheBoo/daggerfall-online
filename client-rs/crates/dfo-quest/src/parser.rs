@@ -19,6 +19,8 @@ pub struct Seat<'a> {
     pub active_sites: &'a [crate::bind::SiteKey],
     /// The NPC the player last clicked (`lastNPCClicked`).
     pub last_npc: Option<&'a crate::bind::NpcData>,
+    /// Read with no world bound (`headless`): no Place or Person is bound, as a shared copy's shape parse reads.
+    pub headless: bool,
 }
 
 /// Reads a quest script. `next_uid` is the machine's id counter: the quest takes the next id, and each headless or
@@ -94,6 +96,7 @@ pub fn parse_seated(
         faction_id,
         active_sites: seat.active_sites,
         last_npc: seat.last_npc,
+        headless: seat.headless,
     };
     parse_qbn(&mut quest, &qbn, &mut ctx, next_uid)?;
     quest.dice = dice;

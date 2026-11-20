@@ -1680,6 +1680,9 @@ impl Action {
 
     /// `dispose`: the quest ended.
     pub(crate) fn dispose(&mut self, ctx: &mut Ctx) {
+        if let Kind::WhenNpcIsAvailable(a) = &self.kind {
+            ctx.host.remove_faction_listener(a.npc_faction_id);
+        }
         if let Kind::RunQuest(a) = &mut self.kind {
             // a child held (`_quest`) and still running ends with its parent; the uid stays, as a save writes it
             if let Some(uid) = a.quest_uid.filter(|_| std::mem::take(&mut a.live)) {
@@ -1861,6 +1864,7 @@ impl Action {
                 entered || exited
             }
             Kind::WhenNpcIsAvailable(a) => {
+                ctx.host.add_faction_listener(a.npc_faction_id, uid);
                 let Some(clicked) = ctx.world.last_npc_clicked() else {
                     return Ok(false);
                 };
@@ -1959,7 +1963,11 @@ impl Action {
                 true
             }
             Kind::PickOneOf(a) => {
-                let u = q.draw("actions.update");
+                // a copy kept in step with the party draws the share's one die, so both copies pick alike
+                let u = match q.share_id.clone().filter(|_| ctx.host.shared_copy()) {
+                    Some(id) => crate::share::shared_pick_roll(&id, &q.tasks[ti].symbol.name, i),
+                    None => q.draw("actions.update"),
+                };
                 let n = a.task_symbols.len();
                 let pick = ((u * n as f64).floor() as usize).min(n.saturating_sub(1));
                 if let Some(s) = a.task_symbols.get(pick) {
@@ -2741,6 +2749,7 @@ fn give_pc(a: &mut GivePc, q: &mut Quest, ctx: &mut Ctx) -> QResult<bool> {
     }
     let name = a.item_symbol.name.clone();
     ctx.world.quest_reward(uid, Some(&name));
+    share_quest_gold(q, &name, ctx);
     if a.text_id != 0 {
         ctx.world.give_item_to_player(uid, &name, true);
         q.show_message_popup(a.text_id, false, false, ctx.world)?;
@@ -2751,6 +2760,31 @@ fn give_pc(a: &mut GivePc, q: &mut Quest, ctx: &mut Ctx) -> QResult<bool> {
     }
     a.offer_immediately = false;
     Ok(true)
+}
+
+/// `shareQuestGold`: a party's quest pays one reward - a shared copy's gold in the party's shares, never under one
+/// piece, and the HUD says so.
+fn share_quest_gold(q: &mut Quest, symbol: &str, ctx: &mut Ctx) -> bool {
+    let shares = ctx.host.reward_shares();
+    let Some(d) = q
+        .resource_mut(symbol)
+        .and_then(Resource::item_mut)
+        .and_then(|i| i.data.as_mut())
+    else {
+        return false;
+    };
+    if shares <= 1 || !crate::save::is_gold_pieces(d) {
+        return false;
+    }
+    let count = d
+        .get("stackCount")
+        .and_then(serde_json::Value::as_f64)
+        .unwrap_or(0.0);
+    let share = ((count / f64::from(shares)).floor() as i64).max(1);
+    d["stackCount"] = serde_json::json!(share);
+    ctx.world
+        .add_hud_text(&format!("Your share of the party's reward: {share} gold."));
+    true
 }
 
 /// The quest is a success; the reward window offers the item, which is the player's from now on.
