@@ -2,6 +2,7 @@
 
 pub mod realm;
 // the recipes' table, and the temper, master and product laws over it
+pub mod caravan_visit_link;
 pub mod master_law;
 pub mod patron_law;
 pub mod product_record;

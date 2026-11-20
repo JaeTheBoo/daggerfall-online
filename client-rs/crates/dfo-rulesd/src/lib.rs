@@ -17,3 +17,5 @@ pub mod systems;
 pub mod ai;
 // src/combat
 pub mod combat;
+// src/characters
+pub mod characters;
