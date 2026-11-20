@@ -59,6 +59,27 @@ function run(unit, k, opening, held, roll100, div) {
   return steps;
 }
 
+/** The mixed run: intents land mid-state (a hurt during a swing, a strike over a hurt, a hurt over a cast), moving
+ *  toggles so idle and move swap mid-cycle, and dt 0.17 steps the clock several frames an update. Each step also
+ *  records the drawn size and the quad's base height as drawFoes takes them (feet at y 10). */
+const MIX = { 0: { striking: true }, 3: { hurting: true }, 12: { hurting: true }, 14: { striking: true }, 20: { casting: true }, 22: { hurting: true }, 45: { rangedStriking: true } };
+const MIX_DT = 0.17;
+function runMix(unit, k, archive, recs, roll100) {
+  unit.frameSpeedDivisor = 2;
+  unit.rolls = () => (roll100 - 1) / 100 + 0.001;
+  const idleH = recs[0].h;
+  const steps = [];
+  for (let i = 0; i <= STEPS; i++) {
+    const intent = { moving: i >= 30 && i < 40, ...(MIX[i] ?? {}) };
+    const o = unit.update(i ? MIX_DT : 0, intent, YAW, FEET, cam(i < STEPS / 2 ? k : k + 5));
+    const r = recs[o.record] ?? { w: 0, h: 0 };
+    const kk = archive === 475 && o.record >= 20 && o.record <= 24 ? 1.35 : 1;
+    const w = r.w * kk, h = r.h * kk;
+    steps.push([o.record, o.frame, o.flip ? 1 : 0, unit.state, w, h, spriteOriginY(10, idleH, h, unit.basics.behaviour ?? 'General')]);
+  }
+  return steps;
+}
+
 export default function (arena2) {
   const pal = palette(arena2, 'ART_PAL.COL');
   const textures = new Map();
@@ -83,6 +104,7 @@ export default function (arena2) {
   const basics = spriteBasics();
   const archives = {};
   const mobiles = [];
+  const mixes = [];
   const openings = [
     ['idle', 'none', {}],
     ['move', 'moving', { moving: true }],
@@ -108,6 +130,11 @@ export default function (arena2) {
           mobiles.push({ id: Number(id), gender, anim: name, k, roll100, div, steps });
         }
       }
+      for (let k = 0; k < 8; k += 3) {
+        const roll100 = 1 + ((Number(id) * 11 + k * 29) % 100);
+        const unit = new MobileUnit(Number(id), row, fc, Math.random, gender);
+        mixes.push({ id: Number(id), gender, archive, k, roll100, steps: runMix(unit, k, archive, archives[archive], roll100) });
+      }
     }
   }
 
@@ -131,19 +158,19 @@ export default function (arena2) {
   for (const archive of personArchives) {
     const t = tex(archive);
     archives[archive] ??= recordsOf(t);
-    for (const idle of [false, true]) {
+    for (const idle of [false, true, 'toggle']) {
       for (let k = 0; k < 8; k++) {
         const dir = k % 4;
         const p = new MobilePerson(nav, { archive, guard: archive === GUARD_TEXTURE, frameCount: (rec, a) => tex(a).getFrameCount(rec), rand: () => (dir + 0.5) / 4 });
         p.place(0, 0);
         const steps = [];
         for (let i = 0; i < STEPS; i++) {
-          const o = p.update(i ? DT * 3 : 0, cam(i < STEPS / 2 ? k : k + 3), idle);
+          const o = p.update(i ? DT * 3 : 0, cam(i < STEPS / 2 ? k : k + 3), idle === 'toggle' ? i % 10 < 4 : idle);
           steps.push([o.record, o.frame, o.flip ? 1 : 0]);
         }
         people.push({ archive, idle, k, dir: p.dir, steps });
       }
     }
   }
-  return { basics, personTextures: PERSON_TEXTURES, archives, mobiles, offsets, people, dt: DT, steps: STEPS, feet: FEET, yaw: YAW };
+  return { basics, personTextures: PERSON_TEXTURES, archives, mobiles, mixes, mixDt: MIX_DT, offsets, people, dt: DT, steps: STEPS, feet: FEET, yaw: YAW };
 }

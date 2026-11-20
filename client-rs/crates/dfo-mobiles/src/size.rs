@@ -90,7 +90,8 @@ pub struct SpriteFrame {
 }
 
 impl SpriteFrame {
-    /// A monster's or class foe's frame, as the dungeon's drawFoes sizes and stands it. Texture 475's casting records
+    /// A monster's or class foe's frame, as the dungeon's drawFoes sizes and stands it. Pass the unit's live
+    /// `basics.behaviour`: the Seducer's transform changes it. Texture 475's casting records
     /// 20-24 read too small from the file; DFU scales them by 1.35 (OrientEnemy).
     pub fn mobile(
         archive: u16,

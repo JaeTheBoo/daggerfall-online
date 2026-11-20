@@ -154,7 +154,7 @@ fn every_pick_matches_the_js() {
                 p.record as i64,
                 p.frame as i64,
                 p.flip as i64,
-                unit.state.name(),
+                unit.state().name(),
             );
             let exp = (
                 w[0].as_i64().unwrap(),
@@ -167,6 +167,105 @@ fn every_pick_matches_the_js() {
         }
     }
 
+    let mix_dt = fx["mixDt"].as_f64().unwrap();
+    let mix: HashMap<usize, Intent> = [
+        (
+            0,
+            Intent {
+                striking: true,
+                ..Default::default()
+            },
+        ),
+        (
+            3,
+            Intent {
+                hurting: true,
+                ..Default::default()
+            },
+        ),
+        (
+            12,
+            Intent {
+                hurting: true,
+                ..Default::default()
+            },
+        ),
+        (
+            14,
+            Intent {
+                striking: true,
+                ..Default::default()
+            },
+        ),
+        (
+            20,
+            Intent {
+                casting: true,
+                ..Default::default()
+            },
+        ),
+        (
+            22,
+            Intent {
+                hurting: true,
+                ..Default::default()
+            },
+        ),
+        (
+            45,
+            Intent {
+                ranged_striking: true,
+                ..Default::default()
+            },
+        ),
+    ]
+    .into();
+    for m in fx["mixes"].as_array().unwrap() {
+        let id = m["id"].as_u64().unwrap() as u16;
+        let female = m["gender"] == "female";
+        let archive = m["archive"].as_u64().unwrap() as u16;
+        let k = m["k"].as_u64().unwrap() as usize;
+        let roll = m["roll100"].as_i64().unwrap() as i32;
+        let s = sizes[&archive].clone();
+        let mut unit = MobileUnit::new(id, basics(id).unwrap().clone(), s.clone(), female);
+        unit.frame_speed_divisor = 2.0;
+        for (i, w) in m["steps"].as_array().unwrap().iter().enumerate() {
+            let mut intent = mix.get(&i).copied().unwrap_or_default();
+            intent.moving = (30..40).contains(&i);
+            intent.attack_roll = roll;
+            let c = cam(feet, if i < steps / 2 { k } else { k + 5 });
+            let p = unit.update(if i == 0 { 0.0 } else { mix_dt }, intent, yaw, feet, c);
+            let f = dfo_mobiles::SpriteFrame::mobile(
+                archive,
+                p,
+                &s,
+                unit.basics.behaviour,
+                [0.0, 10.0, 0.0],
+            );
+            let got = (
+                p.record as i64,
+                p.frame as i64,
+                p.flip as i64,
+                unit.state().name(),
+            );
+            let exp = (
+                w[0].as_i64().unwrap(),
+                w[1].as_i64().unwrap(),
+                w[2].as_i64().unwrap(),
+                w[3].as_str().unwrap(),
+            );
+            let ctx = format!("mix {id} {} k{k} step {i}", m["gender"]);
+            assert_eq!(got, exp, "{ctx}");
+            let size = [w[4].as_f64().unwrap(), w[5].as_f64().unwrap()];
+            assert_eq!(
+                (f.size, f.base[1]),
+                (size, w[6].as_f64().unwrap()),
+                "{ctx} size/base"
+            );
+            picks += 1;
+        }
+    }
+
     const DIR_YAW: [f64; 4] = [
         0.0,
         std::f64::consts::PI,
@@ -175,20 +274,26 @@ fn every_pick_matches_the_js() {
     ];
     for p in fx["people"].as_array().unwrap() {
         let archive = p["archive"].as_u64().unwrap() as u16;
-        let idle = p["idle"].as_bool().unwrap();
+        let toggle = p["idle"] == "toggle";
+        let idle = p["idle"].as_bool().unwrap_or(false);
         let k = p["k"].as_u64().unwrap() as usize;
         let face = DIR_YAW[p["dir"].as_u64().unwrap() as usize];
         let mut person = PersonSprite::new(archive, sizes[&archive].clone());
         for (i, w) in p["steps"].as_array().unwrap().iter().enumerate() {
             let c = cam(feet, if i < steps / 2 { k } else { k + 3 });
-            let got = person.update(if i == 0 { 0.0 } else { dt * 3.0 }, idle, face, feet, c);
+            let now_idle = if toggle { i % 10 < 4 } else { idle };
+            let got = person.update(if i == 0 { 0.0 } else { dt * 3.0 }, now_idle, face, feet, c);
             let got = (got.record as i64, got.frame as i64, got.flip as i64);
             let exp = (
                 w[0].as_i64().unwrap(),
                 w[1].as_i64().unwrap(),
                 w[2].as_i64().unwrap(),
             );
-            assert_eq!(got, exp, "person {archive} idle {idle} k{k} step {i}");
+            assert_eq!(
+                got, exp,
+                "person {archive} idle {} k{k} step {i}",
+                p["idle"]
+            );
             picks += 1;
         }
     }

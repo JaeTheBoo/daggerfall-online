@@ -311,9 +311,9 @@ pub struct MobileUnit {
     /// The mobile's own copy of its row (DFU's summary.Enemy struct): the Seducer's transform rewrites it.
     pub basics: Basics,
     pub female: bool,
-    pub state: State,
-    pub orientation: usize,
-    pub frame: i32,
+    state: State,
+    orientation: usize,
+    frame: i32,
     /// EnemyAttack's FrameSpeedDivisor (a drained-speed foe animates slower); 1 is none.
     pub frame_speed_divisor: f64,
     pub special_transformation_completed: bool,
@@ -344,10 +344,6 @@ impl MobileUnit {
         }
     }
 
-    pub fn sizes(&self) -> &RecordSizes {
-        &self.sizes
-    }
-
     /// SetSpecialTransformationCompleted: the winged Seducer flies, has no idle and casts over frames 0-3.
     pub fn set_special_transformation_completed(&mut self) {
         if self.mobile_type == MOBILE_DAEDRA_SEDUCER {
@@ -362,6 +358,11 @@ impl MobileUnit {
             e.spell_anim_frames = Some(vec![0, 1, 2, 3]);
         }
         self.special_transformation_completed = true;
+    }
+
+    /// The animation state; the server moves it through `update`'s intents and `start_transformation`.
+    pub fn state(&self) -> State {
+        self.state
     }
 
     /// The Seducer's transform, when the server starts it.
@@ -396,6 +397,8 @@ impl MobileUnit {
     fn change_rolled(&mut self, state: State, roll100: i32) {
         let pair =
             |x: State, y: State| (self.state == x && state == y) || (self.state == y && state == x);
+        // The JS's d100 is always 1..100; a 0 would pick the second attack sequence every time.
+        let roll100 = roll100.clamp(1, 100);
         let keep_frame = !self.basics.has_idle.unwrap_or(false) && pair(State::Idle, State::Move);
         self.state = state;
         if !keep_frame {
@@ -470,6 +473,8 @@ impl MobileUnit {
         feet: [f64; 3],
         camera: [f64; 3],
     ) -> Pick {
+        // A non-finite dt would never leave the clock's loop below.
+        let dt = if dt.is_finite() { dt } else { 0.0 };
         let st = self.state;
         if self.is_one_shot() && self.pauses_actions() {
             // A transforming Seducer takes no intent.

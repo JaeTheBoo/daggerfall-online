@@ -53,10 +53,6 @@ impl PersonSprite {
         }
     }
 
-    pub fn sizes(&self) -> &RecordSizes {
-        &self.sizes
-    }
-
     /// One update. `idle` is the server's word that the person stands (the politeness gate); `yaw` its facing.
     /// Each switch between walking and standing starts the new cycle at its first frame.
     pub fn update(
@@ -72,6 +68,8 @@ impl PersonSprite {
             self.frame = 0;
             self.timer = 0.0;
         }
+        // A non-finite dt would never leave the clock's loop.
+        let dt = if dt.is_finite() { dt } else { 0.0 };
         let fps = if idle {
             PERSON_IDLE_FPS
         } else {
