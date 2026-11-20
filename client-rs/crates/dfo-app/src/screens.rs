@@ -872,6 +872,14 @@ impl Screens {
         Some(s)
     }
 
+    /// The Controls window's mouse (or, `joy`, joystick) popup put up, as its ADVANCED or JOYSTICK press does.
+    pub fn controls_pop(&mut self, joy: bool) {
+        use crate::panels::controls_pop::Pop;
+        if let Some((_, Window::Controls(_, _, p))) = &mut self.open {
+            *p = Some(if joy { Pop::joy(&self.store) } else { Pop::mouse(&self.store) });
+        }
+    }
+
     /// Open `screen` over whatever is up; false when it cannot show (no ARENA2, no state for it in the world, a book
     /// named by [`Screens::open_book`] only).
     pub fn open(&mut self, screen: Screen, ctx: &Ctx) -> bool {

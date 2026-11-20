@@ -80,6 +80,8 @@ struct Args {
     hud_layers: bool,
     /// `--screen loot`: the pack with the sample body's loot open.
     loot: bool,
+    /// `--screen mouse` / `joystick`: the Controls window with that popup up (true: the joystick's).
+    pop: Option<bool>,
     /// `--screen enh:<name>`: one of dfo-ui-enhanced's sample screens (`goods-pack`, `menu-pause-system` ...).
     enh_shot: Option<String>,
     /// `--skin classic|enhanced-plain|enhanced`: the skin for this run.
@@ -156,14 +158,19 @@ fn parse(args: &[String]) -> Result<Args, String> {
     out.no_mobiles = args.iter().any(|a| a == "--no-mobiles");
     if let Some(v) = value("--screen")? {
         out.loot = v == "loot";
-        out.screen = if out.loot { Some(Screen::Inventory) } else { Screen::from_name(v) };
+        out.pop = [("mouse", false), ("joystick", true)].into_iter().find(|(n, _)| *n == v).map(|(_, j)| j);
+        out.screen = match (out.loot, out.pop) {
+            (true, _) => Some(Screen::Inventory),
+            (_, Some(_)) => Some(Screen::Controls),
+            _ => Screen::from_name(v),
+        };
         out.panel = panels::PanelId::from_name(v);
         out.hud_layers = v == "hud";
         out.enh_shot = v.strip_prefix("enh:").map(str::to_owned);
         if out.screen.is_none() && out.panel.is_none() && !out.hud_layers && out.enh_shot.is_none() {
             let mut names: Vec<&str> = Screen::NAMES.iter().map(|(n, _)| *n).collect();
             names.extend(panels::PanelId::NAMES.iter().map(|(n, _)| *n));
-            names.extend(["hud", "loot", "enh:<sample screen>"]);
+            names.extend(["hud", "loot", "mouse", "joystick", "enh:<sample screen>"]);
             return Err(format!("--screen takes one of {}", names.join(", ")));
         }
     }
@@ -222,6 +229,9 @@ fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::e
     let held = args.screen.and_then(|s| client.held_map(s));
     if let Some(screen) = args.screen.filter(|_| held.is_none()) {
         show(&gpu, &mut client, screen)?;
+        if let Some(joy) = args.pop {
+            client.screens.controls_pop(joy);
+        }
         // Under the Enhanced skins the screen hands over to its twin, as it does in play.
         client.twins();
     }
