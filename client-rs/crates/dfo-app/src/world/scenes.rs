@@ -113,7 +113,8 @@ pub fn stage(name: &str, eye: [f64; 3], now_ms: f64) -> WorldScene {
     s
 }
 
-/// One court of the Gate about `centre`, a fire blow's disc wound up on it, three metres across its middle.
+/// The Gate's first court with its frame at `centre` (the town has no arena: the frame stands before the eye), a
+/// fire blow's disc wound up on it, three metres across its middle.
 fn sample_gate(centre: [f64; 3]) -> GateFloor {
     use dfo_hosts::events::gate_telegraph::{pool, TelegraphShape};
     let disc = TelegraphShape {
@@ -142,7 +143,7 @@ fn sample_gate(centre: [f64; 3]) -> GateFloor {
         span: 1.0,
         after: -1.0,
     };
-    GateFloor { centre, courts: vec![[0.0, 0.0]], r: 12.0, shapes: vec![disc] }
+    GateFloor { centre, ..GateFloor::arena(vec![disc]) }
 }
 
 /// A blow lands on every staged foe with a health (the relay's next health row): its hit flash starts.
