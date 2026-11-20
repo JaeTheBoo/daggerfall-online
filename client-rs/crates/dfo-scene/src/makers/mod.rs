@@ -6,6 +6,7 @@
 #![allow(clippy::approx_constant, clippy::int_plus_one)]
 
 pub mod capital_blocks;
+pub mod chest;
 pub mod fabric;
 pub mod fabric_models;
 pub mod falinesti;
