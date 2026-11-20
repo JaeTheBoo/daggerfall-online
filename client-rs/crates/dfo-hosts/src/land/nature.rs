@@ -8,23 +8,7 @@ pub const LPT_SET_FLOATS: usize = 6;
 /// src/world/lowPolyTrees.js LPT_SCALE_MAX: a far picture is painted at this scale.
 pub const LPT_SCALE_MAX: f64 = 1.4;
 
-/// src/world/climateSwaps.js SEASON.Winter.
-pub const SEASON_WINTER: u32 = 1;
-const NATURE_WINTER_SETS: [u32; 4] = [504, 506, 508, 510];
-const NATURE_SETS: [u32; 8] = [500, 501, 502, 503, 504, 506, 508, 510];
-
-/// src/world/climateSwaps.js `getNatureArchive`: a nature set's archive for the season (a winter set's snowy one in Winter); an
-/// archive no set names is the temperate woodland's, or itself past 511.
-pub fn get_nature_archive(base: u32, season: u32) -> u32 {
-    if !NATURE_SETS.contains(&base) {
-        return if base > 511 { base } else { 504 };
-    }
-    if season == SEASON_WINTER && NATURE_WINTER_SETS.contains(&base) {
-        base + 1
-    } else {
-        base
-    }
-}
+pub use dfo_terrain::road_verge::{get_nature_archive, SEASON_WINTER};
 
 /// The parts of a yard piece the nature law reads.
 #[derive(Clone, Debug, Default)]

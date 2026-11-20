@@ -43,6 +43,7 @@ pub mod pathdata;
 pub mod pixel_fade;
 pub mod puddle_marks;
 pub mod ripples;
+pub mod road_verge;
 pub mod roadband;
 pub mod roadclearance;
 pub mod roadcurves;
