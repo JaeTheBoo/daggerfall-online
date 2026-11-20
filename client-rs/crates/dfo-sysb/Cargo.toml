@@ -11,6 +11,18 @@ dfo-motor = { path = "../dfo-motor" }
 dfo-items = { path = "../dfo-items" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+# the nr group: the rules other crates already port, reused rather than copied
+dfo-travel = { path = "../dfo-travel" }
+dfo-magic = { path = "../dfo-magic" }
+dfo-loot = { path = "../dfo-loot" }
+dfo-arena = { path = "../dfo-arena" }
+dfo-combat = { path = "../dfo-combat" }
+dfo-tail = { path = "../dfo-tail" }
+dfo-events = { path = "../dfo-events" }
+dfo-sheet = { path = "../dfo-sheet" }
+dfo-wire = { path = "../dfo-wire" }
 
 [dev-dependencies]
+# the relay rooms the practice door asks about (wire.js streamsFoes), in the tests alone
+dfo-net = { path = "../dfo-net" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

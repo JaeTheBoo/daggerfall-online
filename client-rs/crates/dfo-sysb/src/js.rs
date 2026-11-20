@@ -23,6 +23,26 @@ pub fn mulberry32(seed: u32) -> impl FnMut() -> f64 {
     }
 }
 
+/// A field that is a JS number (`typeof v === 'number'`), else None.
+pub fn num_v(v: Option<&serde_json::Value>) -> Option<f64> {
+    v.and_then(serde_json::Value::as_f64)
+}
+
+/// `Number.isInteger(x)`.
+pub fn is_integer(x: f64) -> bool {
+    x.is_finite() && x.fract() == 0.0
+}
+
+/// `Number.isSafeInteger(x)`.
+pub fn is_safe_integer(x: f64) -> bool {
+    is_integer(x) && x.abs() <= 9_007_199_254_740_991.0
+}
+
+/// `Number.isSafeInteger(v)` of a field: a number that is a safe integer.
+pub fn safe_int_v(v: Option<&serde_json::Value>) -> Option<f64> {
+    num_v(v).filter(|&x| is_safe_integer(x))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
