@@ -287,13 +287,19 @@ impl ScreenArt {
         self.pages.get(name).copied()
     }
 
-    /// The travel map's places, read from MAPS.BSA on its first opening; `player` is the player's Bay pixel.
-    pub fn open_world(&mut self, player: Option<(i32, i32)>) -> Result<&mut TravelWorld, String> {
+    /// The travel map's places, read from MAPS.BSA on its first opening; `player` is the player's Bay pixel, `marks`
+    /// the world's circles.
+    pub fn open_world(
+        &mut self,
+        player: Option<(i32, i32)>,
+        marks: Vec<travelmap::MapMark>,
+    ) -> Result<&mut TravelWorld, String> {
         if self.world.is_none() {
             self.world = Some(TravelWorld::read(&self.arena2)?);
         }
         let w = self.world.as_mut().expect("just read");
         w.player = player;
+        w.marks = marks;
         Ok(w)
     }
 
@@ -430,6 +436,8 @@ pub struct TravelWorld {
     /// Each region's place by its map table row: its pixel.
     pixels: HashMap<(i32, usize), (i32, i32)>,
     pub player: Option<(i32, i32)>,
+    /// The world's circles on the Bay's pages.
+    pub marks: Vec<travelmap::MapMark>,
 }
 
 /// BAY-OWN: POLITIC.PAK's width and height.
@@ -462,7 +470,7 @@ impl TravelWorld {
                 pixels.insert((r as i32, i), px);
             }
         }
-        Ok(TravelWorld { politic, places, names, pixels, player: None })
+        Ok(TravelWorld { politic, places, names, pixels, player: None, marks: Vec::new() })
     }
 
     /// The pixel of a region's place by its map table row: where a travel request goes.
@@ -488,6 +496,22 @@ impl TravelMapState for TravelWorld {
     fn region_places(&self, region: i32) -> Vec<(String, (i32, i32))> {
         self.names.get(&region).cloned().unwrap_or_default()
     }
+    fn marks(&self) -> Vec<travelmap::MapMark> {
+        self.marks.clone()
+    }
+}
+
+/// The world's circles as the Bay's pages draw them: BAY-OWN, a circle past the Bay has no classic page.
+pub fn bay_marks(marks: &[dfo_intent::MapMark]) -> Vec<travelmap::MapMark> {
+    let rgb = |k| match k {
+        dfo_intent::MapMarkKind::Bounty => travelmap::BOUNTY_DOT_RGB,
+        dfo_intent::MapMarkKind::Revenant => travelmap::REVENANT_DOT_RGB,
+    };
+    marks
+        .iter()
+        .filter(|m| m.r > 0.0 && dfo_terrain::in_bay(m.cx as i32, m.cy as i32))
+        .map(|m| travelmap::MapMark { cx: m.cx, cy: m.cy, r: m.r, rgb: rgb(m.kind) })
+        .collect()
 }
 
 #[cfg(test)]

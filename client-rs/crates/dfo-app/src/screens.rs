@@ -497,6 +497,10 @@ pub struct Screens {
     asked: Option<u32>,
     /// Shift is held (a coarse settings step, a capital typed).
     shift: bool,
+    /// Ctrl and Alt are down, and the keys held while the town map is up (its held hotkeys act every frame).
+    ctrl: bool,
+    alt: bool,
+    held: Vec<String>,
     /// The rollout's pool when a raise or lower went: its sound plays when the pool moves.
     pool_was: Option<i32>,
 }
@@ -833,6 +837,9 @@ impl Screens {
             dismissed: None,
             asked: None,
             shift: false,
+            ctrl: false,
+            alt: false,
+            held: Vec::new(),
             pool_was: None,
         }
     }
@@ -867,7 +874,7 @@ impl Screens {
             Screen::Pause => Window::Pause(PauseWindow::new(art.pause)),
             Screen::Inventory => Window::Inventory(InventoryWindow::default()),
             Screen::Sheet => Window::Sheet(CharSheet::default()),
-            Screen::Travel => match art.open_world(bay_pixel(ctx.place)) {
+            Screen::Travel => match art.open_world(bay_pixel(ctx.place), crate::screenart::bay_marks(&p.map_marks)) {
                 Ok(_) => Window::Travel(TravelMap::new(Filters::default())),
                 Err(e) => {
                     eprintln!("dfo-app: no travel map ({e})");
@@ -1001,11 +1008,18 @@ impl Screens {
 
     /// A key went down or up. True when a screen took it (one is up, or the key opened one).
     pub fn key(&mut self, code: KeyCode, down: bool, repeat: bool, ctx: &Ctx) -> bool {
-        if matches!(code, KeyCode::ShiftLeft | KeyCode::ShiftRight) {
-            self.shift = down;
+        match code {
+            KeyCode::ShiftLeft | KeyCode::ShiftRight => self.shift = down,
+            KeyCode::ControlLeft | KeyCode::ControlRight => self.ctrl = down,
+            KeyCode::AltLeft | KeyCode::AltRight => self.alt = down,
+            _ => {}
         }
         // winit names its keys by the W3C codes, the JS's `e.code`.
         let name = format!("{code:?}");
+        self.held.retain(|h| *h != name);
+        if down && matches!(self.open, Some((_, Window::Automap(_)))) {
+            self.held.push(name.clone());
+        }
         let opens = opener(&self.bindings, code);
         let Some((shown, w)) = self.open.as_mut() else {
             return down && !repeat && opens.is_some_and(|s| self.open(s, ctx));
@@ -1162,7 +1176,16 @@ impl Screens {
         match &mut self.open {
             Some((_, Window::Travel(t))) => t.tick(dt),
             Some((_, Window::Automap(v))) => {
-                let (verbs, _) = v.chrome.tick(dt);
+                let (mut verbs, _) = v.chrome.tick(dt);
+                if matches!(v.cam, Cam::Town(_)) {
+                    let mods = (self.shift, self.ctrl, self.alt);
+                    verbs.extend(
+                        self.held
+                            .iter()
+                            .filter_map(|c| ext_held_hotkey(c, mods))
+                            .filter_map(extautomap::ext_hotkey_verb),
+                    );
+                }
                 let mut exit = false;
                 for verb in verbs {
                     exit |= map_act(run_map_verb(v, verb, dt, ctx), &mut self.map_mode, &mut self.plan_due);
@@ -1803,9 +1826,38 @@ fn shop_act(i: ShopIntent) -> Act {
     }
 }
 
+/// DFU's default key (DialogShortcuts.txt) of the twenty exterior map hotkeys that act every frame they are held, by
+/// W3C code and the (Shift, Ctrl, Alt) held with it: a key asks for exactly its own modifiers (CheckSetModifiers).
+// shortcut: DialogShortcuts rebinding is not read; upgrade when the bindings carry the dialog shortcuts.
+fn ext_held_hotkey(code: &str, mods: (bool, bool, bool)) -> Option<&'static str> {
+    const KEYS: [(&str, (bool, bool, bool)); 20] = [
+        ("ArrowUp", (false, false, false)),
+        ("ArrowDown", (false, false, false)),
+        ("ArrowLeft", (false, false, false)),
+        ("ArrowRight", (false, false, false)),
+        ("ArrowUp", (true, false, false)),
+        ("ArrowDown", (true, false, false)),
+        ("ArrowLeft", (true, false, false)),
+        ("ArrowRight", (true, false, false)),
+        ("ArrowLeft", (false, true, false)),
+        ("ArrowRight", (false, true, false)),
+        ("ArrowLeft", (false, false, true)),
+        ("ArrowRight", (false, false, true)),
+        ("PageUp", (false, false, false)),
+        ("PageDown", (false, false, false)),
+        ("NumpadAdd", (false, false, false)),
+        ("NumpadSubtract", (false, false, false)),
+        ("PageUp", (false, true, false)),
+        ("PageDown", (false, true, false)),
+        ("NumpadAdd", (false, true, false)),
+        ("NumpadSubtract", (false, true, false)),
+    ];
+    let i = KEYS.iter().position(|k| *k == (code, mods))?;
+    Some(extautomap::EXT_HOTKEYS_HELD[i])
+}
+
 /// DFU's default key (DialogShortcuts.txt) of the ten exterior map hotkeys that act once per press, by W3C code.
-// shortcut: the twenty held hotkeys (move, rotate, zoom; most with Shift, Ctrl or Alt) and rebinding are not read;
-// the chrome's buttons do the same. Upgrade when the screens keep held keys and modifiers.
+// shortcut: DialogShortcuts rebinding is not read; the chrome's buttons do the same.
 fn ext_hotkey(code: &str) -> Option<&'static str> {
     let i = ["Tab", "Backspace", "Enter", "F2", "F3", "F4", "F5", "F6", "F7", "F8"].iter().position(|&c| c == code)?;
     Some(extautomap::EXT_HOTKEYS_DOWN[i])
@@ -1875,6 +1927,14 @@ mod tests {
         assert_eq!(verb("Enter"), Some("ActionSwitchToNextExteriorAutomapViewMode"));
         assert_eq!((bg("F5"), bg("F8")), (Some("original"), Some("alt3")));
         assert_eq!((verb("F6"), bg("Tab"), ext_hotkey("KeyW")), (None, None, None));
+        // The held ones ask for exactly their own modifiers.
+        let none = (false, false, false);
+        assert_eq!(ext_held_hotkey("ArrowUp", none), Some("ExtAutomapMoveForward"));
+        assert_eq!(ext_held_hotkey("ArrowUp", (true, false, false)), Some("ExtAutomapMoveToNorthLocationBorder"));
+        assert_eq!(ext_held_hotkey("ArrowLeft", (false, true, false)), Some("ExtAutomapRotateLeft"));
+        assert_eq!(ext_held_hotkey("ArrowRight", (false, false, true)), Some("ExtAutomapRotateAroundPlayerPosRight"));
+        assert_eq!(ext_held_hotkey("NumpadSubtract", (false, true, false)), Some("ExtAutomapMaxZoom2"));
+        assert_eq!(ext_held_hotkey("ArrowLeft", (true, true, false)), None, "two modifiers name no hotkey");
     }
 
     #[test]
