@@ -9,6 +9,7 @@ The server decides, the client displays: this client sends intents and shows the
 
 - `crates/dfo-wire`: relay, game server and account frames.
 - `crates/dfo-motor`: the player motor, matched to the JS bit for bit.
+- `crates/dfo-arena`: client rules for the arena, duels, the wild zone and its PvP, tavern cards and King's Gambit.
 - `conformance/`: Node scripts that run the JS rules and write fixtures; the Rust tests read them.
 
 ## Run

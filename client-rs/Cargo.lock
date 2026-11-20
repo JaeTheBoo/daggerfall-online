@@ -506,6 +506,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-arena"
+version = "0.1.0"
+dependencies = [
+ "dfo-motor",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-assets"
 version = "0.1.0"
 dependencies = [
