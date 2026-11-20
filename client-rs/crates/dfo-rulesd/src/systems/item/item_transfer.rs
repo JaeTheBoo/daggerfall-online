@@ -486,7 +486,9 @@ pub fn split_required(item: Option<&Item>, amount: f64, control_down: bool) -> b
     stack > 1.0 && (amount < stack || control_down)
 }
 
-/// inventory.js splitStack: the part of the piece at the index, minted as a new piece and the rest left behind.
+/// inventory.js splitStack: the part of the piece at the index, minted as a new piece and the rest left behind (the
+/// stack's count lowered). The host may push the part onto the list as splitStack does; a caller that keeps the part
+/// in the list checks the length and never pushes it twice. None: no minted part, the caller splits plainly.
 pub type SplitStack<'a> = dyn FnMut(&mut Vec<Item>, usize, f64) -> Option<Item> + 'a;
 
 /// `_applyTransfer`'s move (the non-gold path): `plan_amount` of the piece at `at` in `from` lands in `to`, merged

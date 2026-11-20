@@ -39,4 +39,9 @@ for (let i = 0; i < 400; i++) {
   const ef = f | (rnd() < 0.2 ? flags() : 0);
   add('savingChance', [el, ef, inputs(e), mod, pierce], savingChance(el, ef, e, mod, pierce));
 }
+// a chance that is not a number: the JS's `total += a.chance ?? 0` joins text ("10" + "10" makes "01010", a ward of 100)
+for (const chances of [['10', '10'], [5, '7'], ['3', null, 4], [true, 2], ['x'], [[], 5], ['', '']]) {
+  const e = { isPlayer: true, stats: { willpower: 50 }, activeEffects: chances.map((chance) => ({ kind: 'elementalResistance', element: 0, chance })) };
+  add('resistanceRows', [inputs(e)], resistanceRows(e));
+}
 console.log(`rulese scenes_stats_resist: ${write('scenes_stats_resist.json')} cases`);

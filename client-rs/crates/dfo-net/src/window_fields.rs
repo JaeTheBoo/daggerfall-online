@@ -61,6 +61,12 @@ pub fn fill_item(it: &mut Item, js: &Value) {
         (max > 0.0 && !is_survival_item(js)).then(|| (num(js, "currentCondition").unwrap_or(0.0) as i32, max as i32));
 }
 
+/// Fills an item's loot tier and Materials Bag answer ([`loot_facts`]) from its JS record.
+pub fn fill_loot_facts(it: &mut Item, js: &Value, bag: &dfo_sysa::materials_bag::MaterialsBag) {
+    let f = loot_facts(js, bag);
+    (it.rarity, it.material_item) = (f.rarity, f.material_item);
+}
+
 /// What the loot filter reads of a piece that the net Item does not carry: its tier and whether the Materials Bag
 /// takes it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -151,7 +157,10 @@ pub struct MarksBox {
     pub h: f64,
 }
 
-/// The Bay's own sheet (`{ x0: 0, y0: 0, w: MAP_WIDTH, h: MAP_HEIGHT }`), the box the travel map reads its marks over.
+/// The Bay's own sheet (`{ x0: 0, y0: 0, w: MAP_WIDTH, h: MAP_HEIGHT }`), the box the travel map reads its marks over
+/// while it shows the Bay. The continent or zone map reads them over the continent's frame instead (heldMap.js
+/// _marksBox).
+// BAY-OWN: the Bay sheet's own size, used only while the Bay's sheet is shown
 pub const BAY_SHEET: MarksBox = MarksBox { x0: 0.0, y0: 0.0, w: 1000.0, h: 500.0 };
 
 /// `readBountyMarksIn(fn, box, fallback)`: each mark moved into the box, checked (finite, a positive radius, on the

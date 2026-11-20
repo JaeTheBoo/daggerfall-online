@@ -5,7 +5,8 @@
 //! The JS compares pieces and characters by identity. Here `E` and `T` are the caller's handles, and their equality
 //! must be that identity (an id or an index, never a piece's fields: two equal arrows are two pieces).
 
-/// A window's reader: the goods it holds now, or None when it has none to say (the JS's throw or non-list).
+/// A window's reader: the goods it holds now, or None when it has none to say (the JS's throw or non-list). The JS
+/// keeps only the entries that are records (`it && typeof it === 'object'`); a reader answers only pieces.
 pub type Reader<T> = Box<dyn Fn() -> Option<Vec<T>>>;
 
 /// `heldOut.js`'s registry of standing windows, in the order they stood.

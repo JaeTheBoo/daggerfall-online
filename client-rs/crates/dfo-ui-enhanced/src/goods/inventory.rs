@@ -20,7 +20,7 @@
 use dfo_ui::TexId;
 
 use super::common::{
-    ask, finish, fit, picture, plural, rim, tile, tile_face, ItemLine, Key, ACT_H, QUEST_WORD, WEAR_WORN_PCT,
+    ask, finish, fit, picture, plural, rim, tile, tile_face, wear_track, ItemLine, Key, ACT_H, QUEST_WORD,
 };
 use super::store_filter::FilterMenu;
 use crate::kit::{Look, Rect, Role};
@@ -910,14 +910,8 @@ fn worn_picture(s: &mut Sheet<InventoryRequest>, v: &View, t: Rect, line: &ItemL
         None => tile(s, v, t, &ItemLine { rarity: None, wear: None, ..line.clone() }, Look::REST),
     }
     if let Some(p) = line.wear {
-        wear_bar(s, Rect::new(t.x + 2.0, t.bottom() - 3.0, t.w - 4.0, 3.0), p);
+        wear_track(s, Rect::new(t.x + 2.0, t.bottom() - 3.0, t.w - 4.0, 3.0), p);
     }
-}
-
-/// `.wear`: a 3px channel and its green (red once worn) share.
-fn wear_bar(s: &mut Sheet<InventoryRequest>, bar: Rect, p: f64) {
-    s.fill(bar, c(if p <= 0.0 { "rgba(140,58,50,0.9)" } else { "rgba(5,6,8,0.82)" }));
-    s.meter(bar, p / 100.0, c(if p < WEAR_WORN_PCT { "#c0392b" } else { "#5ad19a" }));
 }
 
 /// `armourBadge`: the part's number in a dark chip at the panel's top-right, brass-edged unless it is nought.
@@ -1545,7 +1539,8 @@ fn loot_window(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, r: 
     if d.open && rs.kind.is_store() && rs.kind != RemoteKind::Container {
         y += s.para(v, Rect::new(r.x + 14.0, y, r.w - 28.0, 0.0), rs.kind.shift_hint(), Face::Small, k.dim()) + 6.0;
     }
-    let list = Rect::new(r.x + 6.0, y, r.w - 12.0, r.bottom() - 10.0 - y);
+    // `.remotelist` has no padding: its rows run from the window's border to border.
+    let list = Rect::new(r.x + 2.0, y, r.w - 4.0, r.bottom() - 10.0 - y);
     if rs.items.is_empty() {
         let word = if rs.kind == RemoteKind::Ground { GROUND_EMPTY } else { REMOTE_EMPTY };
         s.para(v, list.inset(8.0), word, Face::Small, k.dim());
@@ -1613,10 +1608,11 @@ fn filter_bar(s: &mut Sheet<InventoryRequest>, v: &View, rs: &RemoteSide, q: &st
     let word = fit(v, Face::Small, &word, search.w - 16.0);
     let ty = search.y + (search.h - sl) / 2.0;
     if rs.typing {
-        let x = search.x + 8.0 + v.measure.width(Face::Small, &word);
+        let x = search.x + 9.0 + v.measure.width(Face::Small, &word);
         s.fill(Rect::new(x + 1.0, ty + 1.0, 1.0, sl - 2.0), c("rgb(216,207,174)"));
     }
-    s.text(search.x + 8.0, ty, word, Face::Small, ink, Align::Left);
+    // `.storesearch`: 8px padding inside its 1px border
+    s.text(search.x + 9.0, ty, word, Face::Small, ink, Align::Left);
     s.hit(search, InventoryRequest::FilterFocus);
     // the menus: beside the search, or sharing the row under it (`flex: 1 1 0`)
     let row = if beside {
@@ -1705,9 +1701,14 @@ fn loot_row(s: &mut Sheet<InventoryRequest>, v: &View, r: Rect, line: &ItemLine,
     }
     s.fill(Rect::new(r.x, r.bottom() - 2.0, r.w, 2.0), c("rgba(125,116,96,0.16)"));
     let t = Rect::new(r.x + 14.0, r.y + (r.h - 38.0) / 2.0, 38.0, 38.0);
+    // A list's bar sits inside its picture's foot (`.loot-win .itemrow .wear`), not the grid's.
+    let bare = ItemLine { wear: None, ..line.clone() };
     match line.rarity {
-        Some(_) => tile(s, v, t, line, Look::REST),
-        None => tile_face(s, v, t, line, Look::REST),
+        Some(_) => tile(s, v, t, &bare, Look::REST),
+        None => tile_face(s, v, t, &bare, Look::REST),
+    }
+    if let Some(p) = line.wear {
+        wear_track(s, Rect::new(t.x + 2.0, t.bottom() - 3.0, t.w - 4.0, 3.0), p);
     }
     let dim = k.tinted(c("rgb(156,147,125)"));
     let wt = format!("{:.2} kg", line.weight);

@@ -51,6 +51,14 @@ pub struct NetWorld {
     hauls: Vec<dfo_ui_social::pickup::PickupEntry>,
     /// The last wall instant the driver gave ([`NetWorld::tick_sky`]), ms.
     wall: f64,
+    /// The world frame's relay words: the Starfall's ledgers and holds, the Rocket's stage, the Elite Breach
+    /// ([`crate::scene_feed`]).
+    pub scene: crate::scene_feed::SceneBook,
+    /// The staff message box (`net/staffMessages.js`): the world's OK box ([`NetWorld::ask_box`]). The game layer
+    /// sends its routes, hands back the service's answers and keeps its Staff tab copies.
+    pub staff: crate::pane_feed::StaffBox,
+    /// A signed-in account session stands (`storedSession`): the staff box asks the service only then.
+    pub signed_in: bool,
 }
 
 fn axis(plus: bool, minus: bool) -> f64 {
@@ -158,6 +166,7 @@ impl NetWorld {
         }
         self.wall = wall_ms;
         self.chat.set_now(wall_ms);
+        self.staff.tick(self.signed_in, wall_ms);
         let now = self.sky.at(wall_ms, self.view.climate);
         self.view.minute = now.minute;
         self.view.season = now.season;
@@ -194,9 +203,15 @@ impl NetWorld {
     }
 
     /// The world's bounty marks and the revenant lairs heard of, as the JS hands the maps them
-    /// ([`crate::window_fields::map_marks`]) over the Bay's own sheet: the travel map's circles.
-    pub fn set_map_marks(&mut self, bounties: &[serde_json::Value], revenants: &[serde_json::Value]) {
-        self.marks = crate::window_fields::map_marks(bounties, revenants, crate::window_fields::BAY_SHEET);
+    /// ([`crate::window_fields::map_marks`]) over the box of the sheet shown (heldMap.js _marksBox: the Bay's own
+    /// sheet, [`crate::window_fields::BAY_SHEET`], or the continent's frame past the Bay): the travel map's circles.
+    pub fn set_map_marks(
+        &mut self,
+        bounties: &[serde_json::Value],
+        revenants: &[serde_json::Value],
+        sheet: crate::window_fields::MarksBox,
+    ) {
+        self.marks = crate::window_fields::map_marks(bounties, revenants, sheet);
         if let Some(p) = self.player.as_mut() {
             p.map_marks = self.marks.clone();
         }
@@ -204,7 +219,16 @@ impl NetWorld {
 
     /// The request a DFO window's press makes (`ui::route`), read against the rows the window was shown.
     pub fn route_ui(&mut self, ask: &UiAsk) -> UiRoute {
+        // the staff box answers OK alone: either key is its OK, said back to the service
+        if ask.screen == "askbox" && self.staff.ok(self.signed_in, self.wall) {
+            return UiRoute::Many(self.staff.take_routes());
+        }
         ui::route(ask, &mut self.books)
+    }
+
+    /// The world's box up now (the staff message box): the drawing track's `Feed.ask_box`.
+    pub fn ask_box(&self) -> Option<crate::pane_feed::AskBox> {
+        self.staff.ask_box()
     }
 
     /// What one take moved into the pack (`quickLootTake`'s `took`): the pickup band's cards.
@@ -278,6 +302,10 @@ impl NetWorld {
                     self.chat.push("local", &Said::of_relay(line), false);
                 }
             }
+            relay::Event::Feature { on: "onStaffMessage", args } => {
+                self.staff.heard(args.first().unwrap_or(&serde_json::Value::Null), self.signed_in, self.wall);
+            }
+            relay::Event::Feature { on, args } if self.scene.heard(on, args, self.wall) => {}
             relay::Event::Feature { on, args } => {
                 if self.social.heard(on, args, self.wall) {
                     // the hub's notes and refusals are system lines on the social room's tab, a party's on its own

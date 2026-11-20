@@ -175,7 +175,8 @@ impl WebFace {
             let Some(g) = self.glyph(c) else { continue };
             if g.w > 0.0 {
                 let (gx, gy) = ((pen + g.left).round(), (y + g.top).round());
-                out.push(Quad { tex: Some(self.tex), x: gx, y: gy, w: g.w, h: g.h, uv: g.uv, color });
+                // soft: the cover's edge blends as the browser's text does, where the half-alpha cut chips it
+                out.push(Quad { tex: Some(self.tex), x: gx, y: gy, w: g.w, h: g.h, uv: g.uv, color }.soft());
             }
             pen += g.advance + t;
         }

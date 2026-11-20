@@ -481,6 +481,7 @@ impl Client {
         }
         self.screens_up();
         let music = self.source.view().music.clone();
+        self.audio.bus.post_all(self.panels.cues.drain().into_iter().chain(self.screens.cues.drain()));
         self.audio.frame(self.cam.eye, self.cam.forward(), music.as_deref(), &sounds);
         Ok(())
     }

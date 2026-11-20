@@ -2,7 +2,8 @@
 // Positions arrive already in clip space (the CPU maps window pixels as the JS VS does: x / w * 2 - 1, 1 - y / h * 2).
 // Textured quads keep the classic art law: a texel under half alpha is discarded, the rest is opaque RGB times the
 // tint. Solid quads are their colour, blended by its alpha (the pipeline blends SrcAlpha, OneMinusSrcAlpha).
-// Left out: the rotation (uRot, only the exterior automap turns its quads) and the opt-in soft-alpha arm (uBlendTex).
+// The opt-in soft-alpha arm (uBlendTex, `textured` 2) keeps the texel's alpha times the tint's, for glows and soft
+// rims. Left out: the rotation (uRot, only the exterior automap turns its quads).
 
 struct VsIn {
     @location(0) pos: vec2<f32>,
@@ -35,6 +36,9 @@ fn vs_main(v: VsIn) -> VsOut {
 fn fs_main(v: VsOut) -> @location(0) vec4<f32> {
     // sampled before the branch: textureSample needs uniform control flow
     let t = textureSample(tex, samp, v.uv);
+    if (v.textured > 1.5) {
+        return vec4<f32>(t.rgb * v.color.rgb, t.a * v.color.a);
+    }
     if (v.textured > 0.5) {
         if (t.a < 0.5) {
             discard;

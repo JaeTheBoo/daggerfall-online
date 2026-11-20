@@ -24,6 +24,8 @@ dfo-ui-desk = { path = "../dfo-ui-desk" }
 # kit_slot_of: the PvP menu's made slots, from the sample and the account's kit rows
 dfo-arena = { path = "../dfo-arena" }
 dfo-ui-panes = { path = "../dfo-ui-panes" }
+# the transport window and the world's boxes (uia-cards)
+dfo-ui-cards = { path = "../dfo-ui-cards" }
 # the item picture law (inventoryItemImage and its dye)
 dfo-items = { path = "../dfo-items" }
 # the Travel Options follow journey and its settings bag, at the mods' declared defaults
