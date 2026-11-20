@@ -30,6 +30,9 @@ console.log(`//! Kamer's "Windmills of Daggerfall" (vendored with the author's p
 //! Coordinates are as exported, already the port's world units. The rotor's hub is the origin and it turns about the
 //! axis it is flat in.
 
+// the bake's numbers as the JS's Float32Arrays hold them (each f32 written out as its exact f64)
+#![allow(clippy::excessive_precision, clippy::approx_constant)]
+
 use crate::mesh::{ModelMesh, SubMeshDraw};
 
 /// A vendored mesh: its arrays, its sub-meshes as [archive, record, start index, triangle count], the axis it is flat in

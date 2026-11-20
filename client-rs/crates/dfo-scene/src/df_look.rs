@@ -13,6 +13,7 @@ pub const HUE_WEIGHT: f64 = 4.0;
 
 /// V8's Math.cbrt (ieee754::cbrt, FreeBSD's s_cbrt.c). The libm crate's cbrt is correctly rounded and lands an ulp
 /// apart from it now and then, which moves a texel to another palette index.
+#[allow(clippy::excessive_precision)] // FreeBSD's constants, verbatim
 fn cbrt(x: f64) -> f64 {
     const B1: u32 = 715094163;
     const B2: u32 = 696219795;
