@@ -1043,11 +1043,12 @@ impl Panels {
                     }
                 }
                 self.layers.draw(&mut q, &c, &mut up);
-                let chat = self.layers.chat_run.clone();
-                if skin.is_enhanced() && !chat.is_empty() {
-                    // shortcut: the chat's quads move with its piece, its input's hit boxes stay where its sheet put
-                    // them; upgrade when the chat panel takes an offset.
-                    self.arrange.apply(&mut q[chat.clone()], &[0..chat.len()], &[("chat", 0..1)]);
+                // shortcut: the chat's and the party's quads move with their pieces, their hit boxes stay where
+                // their sheets put them; upgrade when those panels take an offset.
+                for (id, run) in [("chat", self.layers.chat_run.clone()), ("party", self.layers.party_run.clone())] {
+                    if skin.is_enhanced() && !run.is_empty() {
+                        self.arrange.apply(&mut q[run.clone()], std::slice::from_ref(&(0..run.len())), &[(id, 0..1)]);
+                    }
                 }
                 if skin.is_enhanced() && open.is_none() {
                     self.arrange.ghosts(self.size);
