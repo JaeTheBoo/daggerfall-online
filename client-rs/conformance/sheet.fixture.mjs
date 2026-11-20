@@ -29,6 +29,8 @@ import { weaponSkillUsed } from '../../src/characters/weapons.js';
 import * as rep from '../../src/systems/faction/factionRep.js';
 import { parseCharacterRecordData } from '../../src/formats/characterRecord.js';
 import { ClassFile } from '../../src/formats/classFile.js';
+import * as dfr from '../../src/formats/dfRandom.js';
+import { setNewRulerData } from '../../src/systems/faction/factionRelations.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, 'fixtures', 'sheet');
@@ -500,6 +502,7 @@ const tables = {
   expectedSkillAt: [0, 1, 5, 45].map((l) => mentor.expectedSkillAt(l)),
   rolledStart: [climb.ROLLED_START_MIN, climb.ROLLED_START_AVERAGE, climb.ROLLED_START_MAX, climb.LEGACY_START_MAX, climb.LEVEL_SUM_TOP, n(climb.RAW_PER_POINT_PAST)],
   rolls: [],
+  dfRandom: [],
   hpPerLevel: [],
 };
 for (const v of [0, 1, 5, 40, 99, 100, 101, 140, 199, 200])
@@ -539,6 +542,16 @@ for (const id of ['abc', 'zz9']) {
       tables.hpPerLevel.push([id, e.level, h, end, act.levelHealthGain(e), hitPointsPerLevelUp(career, end, seededRolls('x'))]);
     }
   }
+}
+// DFRandom: per seed, a bump, raw draws, both range forms and a new ruler's draws, in one stream
+for (const seed of [0, 1, -1, 12345, 2 ** 31, 0xdeadbeef, -987654321]) {
+  dfr.srand(seed);
+  dfr.bumpSeed(3547);
+  const raw = [...Array(12)].map(() => dfr.rand());
+  const ranges = [[0, 50], [5, 5], [-3, 9], [7, 6]].map(([a, b]) => [n(dfr.randomRangeInclusive(a, b)), n(dfr.randomRange(a, b))]);
+  const dict = new Map([[7, { id: 7 }]]);
+  setNewRulerData(dict, 7);
+  tables.dfRandom.push([seed, raw, ranges, dict.get(7).rulerPowerBonus, dict.get(7).rulerNameSeed, dfr.getSeed()]);
 }
 writeFileSync(join(out, 'tables.json'), JSON.stringify(tables));
 

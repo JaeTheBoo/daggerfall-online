@@ -22,3 +22,5 @@ The server decides, the client displays: this client sends intents and shows the
 `crates/dfo-sheet`: the character sheet rules (attributes, skills, levels, derived stats, effects as shown, the sheet
 slice), matched to the JS bit for bit over generated characters by `conformance/sheet.fixture.mjs`. Its fixtures are
 written by `node conformance/run-all.mjs` and stay out of git.
+It also holds classic Daggerfall's random stream (`dfrandom.rs`, from `src/formats/dfRandom.js`) and the faction
+ruler draws that use it; the caller owns the stream.

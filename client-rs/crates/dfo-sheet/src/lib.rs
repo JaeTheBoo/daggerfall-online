@@ -15,6 +15,7 @@
 pub mod advance;
 pub mod character;
 pub mod derived;
+pub mod dfrandom;
 pub mod effects;
 pub mod faction;
 pub mod gs_sheet;

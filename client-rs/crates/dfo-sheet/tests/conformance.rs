@@ -4,6 +4,7 @@
 use dfo_sheet::advance::*;
 use dfo_sheet::character::{Character, LayerExtra, PerStat, Stat};
 use dfo_sheet::derived::*;
+use dfo_sheet::dfrandom::{new_ruler_draws, DfRandom};
 use dfo_sheet::effects::*;
 use dfo_sheet::faction::{Faction, FactionRep};
 use dfo_sheet::gs_sheet::{gs_sheet_of, read_gs_sheet, HandWeapon};
@@ -802,6 +803,32 @@ fn tables_match_the_js() {
             &format!("keepFraction {row}"),
             keep_fraction(num(&row[0]), num(&row[1]), num(&row[2])),
             &row[3],
+        );
+    }
+    for row in t["dfRandom"].as_array().unwrap() {
+        let mut r = DfRandom::default();
+        r.srand(row[0].as_i64().unwrap());
+        r.bump_seed(3547);
+        let raw: Vec<f64> = (0..12).map(|_| f64::from(r.rand())).collect();
+        ck.nums(&format!("dfRandom raw {row}"), &raw, &row[1]);
+        for (i, (a, b)) in [(0.0, 50.0), (5.0, 5.0), (-3.0, 9.0), (7.0, 6.0)]
+            .into_iter()
+            .enumerate()
+        {
+            let got = [r.random_range_inclusive(a, b), r.random_range(a, b)];
+            ck.nums(&format!("dfRandom range {i} {row}"), &got, &row[2][i]);
+        }
+        let d = new_ruler_draws(&mut r);
+        ck.num(&format!("ruler power {row}"), d.power_bonus, &row[3]);
+        ck.num(
+            &format!("ruler name seed {row}"),
+            f64::from(d.name_seed),
+            &row[4],
+        );
+        ck.num(
+            &format!("dfRandom seed after {row}"),
+            f64::from(r.seed),
+            &row[5],
         );
     }
     let races: Vec<Value> = RACE_TEMPLATES
