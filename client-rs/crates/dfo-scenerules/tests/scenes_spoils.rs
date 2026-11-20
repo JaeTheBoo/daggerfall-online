@@ -31,22 +31,22 @@ impl Device {
     }
 }
 impl DeviceStorage for Device {
-    fn get_item(&self, k: &str) -> Result<Option<String>, ()> {
+    fn get_item(&self, k: &str) -> Result<Option<String>, StorageRefused> {
         if self.refuse.as_deref() == Some("all") {
-            return Err(());
+            return Err(StorageRefused);
         }
         Ok(self.m.get(k).cloned())
     }
-    fn set_item(&mut self, k: &str, v: &str) -> Result<(), ()> {
+    fn set_item(&mut self, k: &str, v: &str) -> Result<(), StorageRefused> {
         if self.refuse.is_some() {
-            return Err(());
+            return Err(StorageRefused);
         }
         self.put(k, v);
         Ok(())
     }
-    fn remove_item(&mut self, k: &str) -> Result<(), ()> {
+    fn remove_item(&mut self, k: &str) -> Result<(), StorageRefused> {
         if self.refuse.as_deref() == Some("all") {
-            return Err(());
+            return Err(StorageRefused);
         }
         self.m.remove(k);
         self.order.retain(|x| x != k);

@@ -108,11 +108,15 @@ pub fn saved_since(saves: &[Value], who: Option<&Value>, at: f64) -> bool {
     })
 }
 
+/// A storage call that threw (a full quota, a private window, a blocked store).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct StorageRefused;
+
 /// A device storage (`getItem`/`setItem`/`removeItem`); an error is a storage that throws.
 pub trait DeviceStorage {
-    fn get_item(&self, k: &str) -> Result<Option<String>, ()>;
-    fn set_item(&mut self, k: &str, v: &str) -> Result<(), ()>;
-    fn remove_item(&mut self, k: &str) -> Result<(), ()>;
+    fn get_item(&self, k: &str) -> Result<Option<String>, StorageRefused>;
+    fn set_item(&mut self, k: &str, v: &str) -> Result<(), StorageRefused>;
+    fn remove_item(&mut self, k: &str) -> Result<(), StorageRefused>;
 }
 
 /// `spoilsStore(storage)`: the pool's JSON record store; a write the storage refuses is kept in this session's memory.
