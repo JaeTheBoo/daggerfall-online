@@ -29,6 +29,7 @@ pub mod jungle;
 pub mod location;
 pub mod lpt;
 pub mod massif;
+pub mod midring;
 pub mod mesh;
 pub mod nature;
 pub mod ripples;
