@@ -261,28 +261,27 @@ pub fn built_level(t: i64, level: i32, terms: Option<&Value>) -> i32 {
     }
 }
 
-/// The `revenant` blow-taken mod (`serveRevenantRules`): the factor a blow on a revenant takes. `edge` is its stamp's
-/// edge; `kind` the blow's (`info.kind`, melee where absent).
+/// The `revenant` blow-taken mod (`serveRevenantRules`): the factor a blow on a revenant takes. `rev` is its stamp
+/// (`target.revenant`); `kind` the blow's (`info.kind`, melee where absent).
 pub fn revenant_blow_taken(
-    edge: Option<&Value>,
+    rev: Option<&Value>,
     is_day: bool,
     kind: Option<&str>,
     weapon: Option<&Value>,
     attacker_is_player: bool,
     attacker_type: i64,
 ) -> f64 {
+    let edge = get(rev, "edge");
     if !truthy(edge) {
         return 1.0;
     }
-    let weak = str_of(get(edge, "weak"));
-    if weak == Some("daylight") {
+    if str_of(get(edge, "weak")) == Some("daylight") {
         if is_day {
             return WEAK_DAYLIGHT;
         }
     } else if kind != Some("spell") {
         let cls = adapt_blow_class(attacker_is_player, attacker_type, weapon, Some(kind.unwrap_or("melee")));
-        // the target's own weakness (its stamp's `weak`, which the edge carries)
-        if is_weak_blow(weak, Some(cls), metal_of(weapon), false) {
+        if is_weak_blow(str_of(get(rev, "weak")), Some(cls), metal_of(weapon), false) {
             return WEAK_STRUCK;
         }
     }

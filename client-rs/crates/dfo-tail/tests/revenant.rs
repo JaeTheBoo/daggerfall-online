@@ -3,6 +3,8 @@
 mod common;
 
 use common::{dec, load};
+use dfo_items::ItemRules;
+use dfo_tail::js;
 use dfo_tail::revenant::*;
 use serde_json::{json, Map, Value};
 
@@ -14,11 +16,16 @@ impl<'a> A<'a> {
     fn v(&self, i: usize) -> Option<&'a Value> {
         self.0.get(i).filter(|v| !v.is_null())
     }
+    /// A number argument as the JS's `Number(x)` reads it (`enc`'s words for the doubles JSON cannot hold).
     fn f(&self, i: usize) -> f64 {
-        self.v(i).map_or(f64::NAN, dec)
+        match self.0.get(i) {
+            None => f64::NAN,
+            Some(Value::Null) => 0.0,
+            Some(v) => num(v),
+        }
     }
     fn of(&self, i: usize) -> Option<f64> {
-        self.v(i).map(dec)
+        self.v(i).map(num)
     }
     fn i(&self, i: usize) -> i32 {
         self.f(i) as i32
@@ -37,6 +44,14 @@ impl<'a> A<'a> {
             .and_then(Value::as_array)
             .map(|a| a.iter().map(|x| x.as_str().map_or_else(|| x.to_string(), str::to_string)).collect())
             .unwrap_or_default()
+    }
+}
+
+fn num(v: &Value) -> f64 {
+    match v {
+        Value::Number(_) => dec(v),
+        Value::String(w) if ["NaN", "Inf", "-Inf", "-0"].contains(&w.as_str()) => dec(v),
+        _ => dfo_tail::revenant::js::to_number(Some(v)),
     }
 }
 
@@ -150,7 +165,7 @@ fn call(fx: &Value, name: &str, a: &A, rolls: &mut dyn FnMut() -> f64) -> Option
         "deserter_split" => {
             let value = |it: &Value| it.get("v").and_then(Value::as_f64).unwrap_or(f64::NAN);
             let gold = |it: &Value| it.get("gold").is_some_and(|g| !g.is_null() && g != &json!(0));
-            let (kept, back) = f::deserter_split(a.v(0), &value, &gold, dfo_tail::js::to_int32(a.f(1)));
+            let (kept, back) = f::deserter_split(a.v(0), &value, &gold, js::to_int32(a.f(1)));
             json!([kept, back])
         }
         "same_kin" => json!(f::same_kin(a.v(0), a.v(1))),
@@ -211,9 +226,272 @@ fn call(fx: &Value, name: &str, a: &A, rolls: &mut dyn FnMut() -> f64) -> Option
     })
 }
 
-/// The later modules' cases.
-fn more(_fx: &Value, _name: &str, _a: &A, _rolls: &mut dyn FnMut() -> f64) -> Option<Value> {
-    None
+/// The later modules' cases: stars, sheet, gear, the unquiet, the trophy, errands, records and cards.
+fn more(fx: &Value, name: &str, a: &A, rolls: &mut dyn FnMut() -> f64) -> Option<Value> {
+    use stars as s;
+    static RULES: std::sync::OnceLock<ItemRules> = std::sync::OnceLock::new();
+    let rules = RULES.get_or_init(ItemRules::default);
+    let sif = item_fields(fx);
+    let ss = |i: usize| a.s(i).unwrap_or("");
+    let taken = |it: &Value| {
+        let n = it.get("name").and_then(Value::as_str).unwrap_or("");
+        n.strip_prefix("the ").or_else(|| n.strip_prefix("The ")).unwrap_or(n).to_string()
+    };
+    let words = |w: events::Words| json!({ "speech": w.speech, "body": w.body, "line": w.line });
+    let place = |p: Option<&errands::Place>| {
+        p.map(|p| json!({ "key": p.key, "name": p.name, "days": n(p.days), "danger": n(p.danger), "goods": p.goods }))
+    };
+    Some(match name {
+        "xp_won" => n(s::xp_won(a.f(0))),
+        "xp_errand" => n(s::xp_errand(a.of(0), a.of(1), a.b(2), a.f(3))),
+        "xp_for_level" => n(s::xp_for_level(a.f(0))),
+        "xp_most" => n(s::xp_most()),
+        "xp_of" => n(s::xp_of(a.v(0))),
+        "level_of" => json!(s::level_of(a.f(0))),
+        "star_points" => json!(s::star_points(a.i(0), a.i(1))),
+        "stars_of" => s::stars_of(a.v(0)),
+        "star_most" => n(s::star_most(ss(0))),
+        "star_least" => n(s::star_least(ss(0))),
+        "star_of" => o(s::star_of(ss(0)).map(|x| x.to_value())),
+        "star_edges" => json!(s::star_edges().into_iter().map(|(x, y)| json!([x, y])).collect::<Vec<_>>()),
+        "neighbours_of" => json!(s::neighbours_of(ss(0))),
+        "held_stars" => json!(s::held_stars(a.v(0), a.of(1).unwrap_or(f64::INFINITY))),
+        "takes_back" => json!(s::takes_back(a.v(0), ss(1))),
+        "way_to" => o(s::way_to(a.v(0), ss(1)).map(|w| json!(w))),
+        "star_stats" => s::star_stats(a.v(0)).to_value(),
+        "stats_of" => s::stats_of(a.v(0)).to_value(),
+        "stat_scale" => n(s::stat_scale(&s::star_stats(a.v(0)), ss(1))),
+        "awakened" => json!(s::awakened(a.v(0))),
+        "loyalty_move" => {
+            let r = a.v(0);
+            let c = r.and_then(|r| r.get("companion")).map(|c| {
+                let mut c = c.clone();
+                if let Some(o) = c.as_object_mut() {
+                    o.insert("lossCarry".into(), json!(0.3));
+                }
+                c
+            });
+            let (whole, carry) = s::loyalty_move(r, a.f(1), c.as_ref());
+            json!([n(whole), o(carry.map(n))])
+        }
+        "rest_minutes" => n(s::rest_minutes(a.v(0), a.f(1))),
+        "errand_sky" => s::errand_sky(a.v(0)).to_value(),
+        "errand_sky_of" => o(s::errand_sky_of(a.v(0)).map(|x| x.to_value())),
+
+        "stand_terms" => sheet::stand_terms(a.v(0)),
+        "sheet_stamp" => sheet::sheet_stamp(&sheet::stand_terms(a.v(0))),
+        "wear_revenant" => {
+            let e = a.v(0)?;
+            let r = a.v(1)?;
+            let g = |k: &str| e.get(k).and_then(Value::as_f64);
+            let mut b = sheet::Body {
+                max_health: g("maxHealth").unwrap_or(f64::NAN),
+                health: g("health").unwrap_or(f64::NAN),
+                health_mult: g("healthMult"),
+                damage_scale: g("damageScale"),
+                speed: e.get("stats").map(|st| st.get("speed").and_then(Value::as_f64)),
+            };
+            let stamp = sheet::sheet_stamp(&sheet::stand_terms(Some(r)));
+            let edge = |k: &str| stamp["edge"][k] == json!(true);
+            let blows = sheet::wear_revenant(&mut b, r, edge("relentless"), edge("nightStalker"), a.b(2), a.b(3));
+            let speed = match b.speed {
+                None => json!("none"),
+                Some(sp) => o(sp.map(n)),
+            };
+            json!([n(b.max_health), n(b.health), o(b.health_mult.map(n)), o(b.damage_scale.map(n)), speed, n(blows)])
+        }
+        "stood_revenant" => json!(sheet::stood_revenant(a.v(0), a.v(1))),
+        "named_revenant" => json!(sheet::named_revenant(a.v(0), a.v(1))),
+        "revenant_level" => json!(sheet::revenant_level(a.i(0), a.i(1))),
+        "stands_most" => json!(sheet::stands_most(a.i(0), a.b(1))),
+        "stand_share" => n(sheet::stand_share(a.i(0), a.i(1), a.b(2))),
+        "stand_health" => n(sheet::stand_health(a.f(0), a.i(1), a.i(2), a.b(3))),
+        "wound_mask" => json!(sheet::wound_mask(a.v(0))),
+        "mask_wounds" => json!(sheet::mask_wounds(a.v(0))),
+        "revenant_ask" => sheet::revenant_ask(a.v(0), a.v(1)),
+        "ask_terms" => sheet::ask_terms(a.v(0), a.t(1)),
+        "built_level" => json!(sheet::built_level(a.t(0), a.i(1), a.v(2))),
+        "revenant_blow_taken" => n(sheet::revenant_blow_taken(a.v(0), a.b(1), a.s(2), a.v(3), a.b(4), a.t(5))),
+        "revenant_fold_resist" => o(sheet::revenant_fold_resist(a.v(0)).filter(|m| !m.is_empty()).map(Value::Object)),
+        "silver_double_veto" => json!(sheet::silver_double_veto(a.v(0))),
+
+        "is_gear_key" => json!(gear::is_gear_key(ss(0))),
+        "gear_label" => json!(gear::gear_label(ss(0))),
+        "metal_name" => json!(gear::metal_name(a.i(0))),
+        "tier_word" => json!(gear::tier_word(a.i(0))),
+        "armed_kind" => json!(gear::armed_kind(a.v(0))),
+        "melee_weapon" => json!(gear::melee_weapon(rules, a.v(0)?)),
+        "needs_both_hands" => json!(gear::needs_both_hands(rules, a.v(0))),
+        "gear_key_of" => o(gear::gear_key_of(rules, a.v(0))),
+        "gear_metal" => json!(gear::gear_metal(a.v(0))),
+        "gear_tier" => json!(gear::gear_tier(a.v(0))),
+        "gear_rank_needed" => o(gear::gear_rank_needed(a.v(0))),
+        "broken_piece" => json!(gear::broken_piece(a.v(0))),
+        "gear_refusal" => o(gear::gear_refusal(rules, a.v(0), a.v(1), a.v(2), a.s(3))),
+        "sanitize_gear" => gear::sanitize_gear(a.v(0)),
+        "gear_items" => json!(gear::gear_items(a.v(0))),
+        "worn_gear" => {
+            json!(gear::worn_gear(rules, a.v(0)).into_iter().map(|(k, v)| json!([k, v])).collect::<Vec<_>>())
+        }
+        "gear_power" => n(gear::gear_power(rules, a.v(0))),
+
+        "deed_ranks" => json!(unquiet::deed_ranks(ss(0), a.i(1), a.b(2), a.i(3))),
+        "sanitize_blood" => n(unquiet::sanitize_blood(a.v(0))),
+        "sanitize_tears" => n(unquiet::sanitize_tears(a.v(0))),
+        "flee_craft_of" => json!(unquiet::flee_craft_of(a.of(0).map(|t| t as i64))),
+        "revenant_craft" => o(unquiet::revenant_craft(a.of(0).map(|t| t as i64), a.i(1))),
+        "craft_pace" => n(unquiet::craft_pace(a.s(0), a.f(1))),
+        "craft_run" => {
+            let mut f = unquiet::CraftFoe::default();
+            unquiet::begin_craft(&mut f, ss(0), a.f(1), a.f(2), None, false);
+            let craft = |f: &unquiet::CraftFoe| {
+                o(f.craft
+                    .as_ref()
+                    .map(|c| json!({ "kind": c.kind, "at": n(c.at), "t": n(c.t), "hp": n(c.hp), "fired": n(c.fired) })))
+            };
+            let fx = |f: &unquiet::CraftFoe| {
+                o(f.portal_fx.as_ref().map(|p| {
+                    let dir = if p.dir_out { "out" } else { "in" };
+                    json!({ "dir": dir, "at": n(p.at), "delay": n(p.delay), "ms": n(p.ms), "tint": p.tint })
+                }))
+            };
+            let mut out = Vec::new();
+            for step in a.v(3)?.as_array()? {
+                let st = A(step.as_array()?);
+                let r = unquiet::craft_step(&mut f, st.f(0), st.of(1), st.f(2), false, false);
+                out.push(json!([r, craft(&f), fx(&f)]));
+            }
+            unquiet::end_craft(&mut f);
+            out.push(json!([craft(&f), fx(&f)]));
+            json!(out)
+        }
+        "heals_on" => json!(unquiet::heals_on(a.v(0), a.f(1))),
+        "days_to_heal" => n(unquiet::days_to_heal(a.v(0), a.f(1), a.v(2))),
+        "is_wound" => json!(unquiet::is_wound(ss(0))),
+        "wound_of" => o(unquiet::wound_of(a.s(0))),
+        "with_wound" => unquiet::with_wound(a.v(0), a.s(1)),
+        "sanitize_wounds" => json!(unquiet::sanitize_wounds(a.v(0))),
+        "wound_effects" => unquiet::wound_effects(a.v(0)).to_value(),
+        "wounded_edge" => unquiet::wounded_edge(a.v(0), a.v(1)),
+        "ambition_of" => json!(unquiet::ambition_of(a.s(0))),
+        "mastery_festers_on" => json!(unquiet::mastery_festers_on(a.f(0), a.f(1))),
+        "plunder_gold" => n(unquiet::plunder_gold(a.f(0))),
+        "may_ascend" => json!(unquiet::may_ascend(a.v(0), a.i(1), a.i(2))),
+        "hoard_of" => n(unquiet::hoard_of(a.b(0), a.f(1))),
+        "dread_stand_health" => n(unquiet::dread_stand_health(a.i(0), a.f(1))),
+        "train_lesson" => o(unquiet::train_lesson(a.v(0))),
+        "trained_how" => o(unquiet::trained_how(a.s(0))),
+        "nearest_lair" => o(unquiet::nearest_lair(a.v(0), a.v(1), a.v(2))),
+        "trail_warm" => json!(unquiet::trail_warm(a.v(0), a.f(1))),
+        "trail_hours" => n(unquiet::trail_hours(a.v(0), a.f(1))),
+        "sanitize_trail" => n(unquiet::sanitize_trail(a.v(0))),
+        "craft_words" => o(unquiet::craft_words(ss(0)).map(|w| w.to_value())),
+        "craft_flee_words" => o(unquiet::craft_flee_words(ss(0), ss(1))),
+        "wound_words" => o(unquiet::wound_words(a.s(0)).map(|w| w.to_value())),
+        "ambition_words" => o(unquiet::ambition_words(ss(0)).map(|w| w.to_value())),
+        "trained_words" => json!(unquiet::trained_words(ss(0), ss(1))),
+        "heal_words" => json!(unquiet::heal_words(a.f(0))),
+        "trail_words" => json!(unquiet::trail_words(ss(0))),
+        "omen_words" => json!(unquiet::omen_words(ss(0), ss(1))),
+        "ambition_rumor" => json!(unquiet::ambition_rumor(ss(0))),
+
+        "kind_weapons" => o(trophy::kind_weapons(a.t(0)).map(|w| json!(w))),
+        "trophy_nouns" => o(trophy::trophy_nouns(a.t(0)).map(|w| json!(w))),
+        "carried_weapon_template" => o(trophy::carried_weapon_template(a.v(0)).map(n)),
+        "trophy_template" => n(trophy::trophy_template(a.v(0), a.v(1))),
+        "trophy_name" => json!(trophy::trophy_name(rules, a.v(0), a.f(1))),
+        "trophy_rarity" => json!(trophy::trophy_rarity(a.i(0), rolls)),
+        "trophy_kind_words" => json!(trophy::trophy_kind_words(rules, a.v(0))),
+
+        "is_venture" => json!(errands::is_venture(a.s(0))),
+        "errand_place" => o(place(errands::errand_place(a.s(0)))),
+        "errand_road_minutes" => {
+            let road = a.v(1).and_then(|s| s.get("road")).filter(|r| !r.is_null()).map(num);
+            n(errands::errand_road_minutes(a.s(0), road))
+        }
+        "errand_power" => n(errands::errand_power(rules, a.v(0), a.v(1))),
+        "errand_minutes" => n(errands::errand_minutes(a.v(0), errands::errand_place(a.s(1)))),
+        "errand_odds" => n(errands::errand_odds(rules, a.v(0), errands::errand_place(a.s(1)), a.v(2))),
+        "odds_kind" => json!(errands::odds_kind(a.f(0))),
+        "odds_word" => json!(errands::odds_word(a.f(0))),
+        "new_errand" => o(errands::new_errand(a.v(0), a.s(1), a.s(2), a.f(3), a.v(4), a.f(5))),
+        "sanitize_errand" => o(errands::sanitize_errand(a.v(0))),
+        "errand_until" => n(errands::errand_until(a.v(0), a.f(1))),
+        "errand_step" => n(errands::errand_step(a.f(0), a.f(1), a.b(2))),
+        "errand_on_world" => {
+            let (due, until) = errands::errand_on_world(a.v(0), a.f(1), a.f(2));
+            json!({ "due": n(due), "until": n(until) })
+        }
+        "goods_tier" => json!(errands::goods_tier(ss(0))),
+        "errand_left_words" => json!(errands::errand_left_words(a.f(0), a.f(1), a.b(2))),
+        "errand_words" => json!(errands::errand_words(a.v(0), a.f(1), a.b(2))),
+        "haul_as_list" => errands::haul_as_list(a.v(0)),
+        "list_as_haul" => errands::list_as_haul(a.v(0)),
+
+        "revenant_speaks" => json!(record::revenant_speaks(a.v(0))),
+        "epithets" => o(record::epithets(ss(0)).map(|e| json!(e))),
+        "first_word" => json!(record::first_word(a.s(0))),
+        "cap_first" => json!(record::cap_first(ss(0))),
+        "fill" => json!(record::fill(ss(0), ss(1), ss(2), ss(3))),
+        "join_name" => json!(record::join_name(ss(0), ss(1))),
+        "ally_name" => o(record::ally_name(a.v(0))),
+        "revenant_person" => n(record::revenant_person(a.v(0))),
+        "revenant_stamp" => record::revenant_stamp(a.v(0)?),
+        "revenant_given_name" => json!(record::revenant_given_name(ss(0), a.t(1), a.s(2) == Some("female"))),
+        "revenant_epithet" => json!(record::revenant_epithet(ss(0), a.i(1), a.s(2), rolls, a.s(3), ss(4))),
+        "risen_for" => json!(record::risen_for(ss(0))),
+        "paid_of" => record::paid_of(a.v(0)),
+        "sanitize_companion" => record::sanitize_companion(a.v(0), a.s(1), a.i(2)),
+        "sanitize" => o(record::sanitize(a.v(0), &sif)),
+        "merge_revenants" => {
+            let list = |i: usize| a.v(i).and_then(Value::as_array).cloned().unwrap_or_default();
+            json!(record::merge_revenants(&list(0), &list(1), &sif))
+        }
+        "sanitize_day" => o(record::sanitize_day(a.v(0)).map(n)),
+        "rank_numeral" => json!(record::rank_numeral(a.i(0))),
+        "revenant_portrait" => o(record::revenant_portrait(a.v(0), a.v(1), a.v(2))),
+
+        "taunt_moment" => {
+            let (event, v) = events::taunt_moment(a.v(0)?, &taken);
+            let mut vars = Map::new();
+            for (k, x) in [("ally", v.ally), ("item", v.item), ("how", v.how)] {
+                if let Some(x) = x {
+                    vars.insert(k.into(), json!(x));
+                }
+            }
+            json!({ "event": event, "vars": vars })
+        }
+        "voice_parts" => words(events::voice_parts(a.v(0)?, ss(1), a.s(2), rolls, &personality::VoiceVars::default())),
+        "revenant_taunt" => json!(events::revenant_taunt(a.v(0)?, a.s(1), rolls, &taken)),
+        "revenant_taunt_event" => events::revenant_taunt_event(a.v(0)?, a.s(1), rolls, a.v(2), &taken),
+        "revenant_event" => {
+            let w = events::Words {
+                speech: a.s(2).map(Into::into),
+                body: a.s(3).map(Into::into),
+                line: a.s(4).unwrap_or("").into(),
+            };
+            events::revenant_event(ss(0), a.v(1), &w, a.v(5))
+        }
+        "revenant_escape_line" => json!(events::revenant_escape_line(a.v(0)?)),
+        "revenant_slain_line" => json!(events::revenant_slain_line(a.v(0)?)),
+        "revenant_rise_line" => json!(events::revenant_rise_line(a.v(0)?)),
+        "revenant_ascended" => json!(events::revenant_ascended(a.v(0)?)),
+        "revenant_weakness_event" => events::revenant_weakness_event(a.v(0)?, a.b(1), None),
+        "revenant_signature_event" => events::revenant_signature_event(a.v(0)?, a.s(1), a.s(2), rolls, None),
+        "revenant_slain_event" => events::revenant_slain_event(a.v(0)?, a.s(1), rolls, None),
+        "revenant_rise_event" => events::revenant_rise_event(a.v(0)?, a.s(1), rolls),
+        "revenant_felled_event" => events::revenant_felled_event(a.v(0)?, a.v(1), None),
+        "revenant_routed_event" => events::revenant_routed_event(a.v(0)?, None),
+        "revenant_last_stand_event" => events::revenant_last_stand_event(a.v(0)?, a.s(1), rolls, None),
+        "revenant_betray_event" => events::revenant_betray_event(a.v(0)?, a.s(1), rolls, None),
+        "revenant_fester_event" => events::revenant_fester_event(a.v(0)?, None),
+        "revenant_trained_event" => o(events::revenant_trained_event(a.v(0)?, None)),
+        "revenant_omen_event" => events::revenant_omen_event(a.v(0)?, None),
+        "revenant_wake_event" => events::revenant_wake_event(a.v(0)?, None),
+        "revenant_warn_event" => events::revenant_warn_event(a.v(0)?, a.s(1), rolls),
+        "took_home_line" => json!(events::took_home_line(a.v(0), &taken(a.v(1)?))),
+        _ => return None,
+    })
 }
 
 /// The data the generator copied from the JS, as `genData` gives it.

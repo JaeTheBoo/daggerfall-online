@@ -141,7 +141,8 @@ impl Star {
             ("sec", json!(self.sec)),
             ("kind", json!(self.kind)),
             ("stats", Value::Object(stats)),
-            ("pos", json!([num(self.pos[0]), num(self.pos[1])])),
+            // the JS's `-0` (a star straight above the oath) kept as a double
+            ("pos", json!(self.pos.map(|x| if x == 0.0 && x.is_sign_negative() { json!(-0.0) } else { num(x) }))),
             ("links", json!(self.links)),
         ])
     }

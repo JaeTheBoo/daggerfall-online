@@ -1,10 +1,16 @@
 // Shared by the revenant fixture: a load hook that opens a private copy of a revenant module (`?tail-open=<names>`
-// exports those of its private names), a seeded stream, and a `Math.random` stub that records its draws.
+// exports those of its private names; `?tail-cap=1` keeps the rules it registers in `globalThis.__tailCap`), a
+// seeded stream, and a `Math.random` stub that records its draws.
 import { register } from 'node:module';
 import { src } from './enc.mjs';
 
 const HOOK = `export async function load(url, ctx, next) {
   const r = await next(url, ctx);
+  if (/[?&]tail-cap=/.test(url)) {
+    const s = String(r.source).replace(/register(BlowTakenMod|EntityFold|SilverDoubleVeto)\\('revenant', /g,
+      (_, k) => '(globalThis.__tailCap ??= {}).' + k + ' = (0, ');
+    return { ...r, shortCircuit: true, source: s };
+  }
   const m = /[?&]tail-open=([A-Za-z0-9_,]+)/.exec(url);
   if (!m) return r;
   return { ...r, shortCircuit: true, source: String(r.source) + '\\nexport { ' + m[1].split(',').join(', ') + ' };' };
