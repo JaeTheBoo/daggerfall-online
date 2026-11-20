@@ -6,6 +6,8 @@ publish.workspace = true
 description = "ARENA2 file readers ported from src/formats, matched to the JS readers by conformance/assets.fixture.mjs."
 
 [dependencies]
+# Serialize on the decoded records: the conformance tests compare them as canonical JSON.
+serde.workspace = true
 
 [dev-dependencies]
 serde_json.workspace = true

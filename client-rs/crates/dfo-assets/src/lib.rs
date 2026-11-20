@@ -3,14 +3,22 @@
 //! Every reader works on immutable byte slices, as the JS ones do; nothing here touches the disk except
 //! [`arena2_path`], which tests use to find the game data (never committed to the repo).
 
+pub mod arch3d;
+pub mod arch3d_patch;
 pub mod baseimage;
+pub mod blocks;
 pub mod bsa;
 pub mod cfa;
 pub mod cifrci;
 pub mod cstr;
+pub mod flats;
 pub mod img;
+mod le;
+pub mod maps;
+pub mod pak;
 pub mod palette;
 pub mod texture;
+pub mod woods;
 
 /// Where the ARENA2 folder is: `ARENA2_PATH`, else `/home/claude/dfdata/arena2` (what `tools/fetch-data.sh` writes).
 /// Returns `None` when neither exists, so data tests can skip instead of fail.
