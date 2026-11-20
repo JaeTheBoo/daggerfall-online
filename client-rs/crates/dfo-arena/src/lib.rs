@@ -9,4 +9,5 @@ pub mod arena;
 pub mod card;
 pub mod duel;
 pub mod gambit;
+pub mod pvp;
 pub mod wild;
