@@ -6,3 +6,4 @@
 pub mod tamriel_fauna;
 pub mod physical_items;
 pub mod decor;
+pub mod come_sail_away;
