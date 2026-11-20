@@ -5,6 +5,7 @@
 // The JS's own literals and comparisons, kept to the digit: 6.283 is not TAU, and `x >= w + 1` reads as the JS's.
 #![allow(clippy::approx_constant, clippy::int_plus_one)]
 
+pub mod alinor;
 pub mod capital_blocks;
 pub mod chest;
 pub mod coffer_art;
@@ -39,6 +40,7 @@ pub fn capital_model(id: u32) -> Option<Model> {
         .or_else(|| solitude::build(id))
         .or_else(|| falinesti::build(id))
         .or_else(|| helstrom::build(id))
+        .or_else(|| alinor::build(id))
         .or_else(|| imperial::whole(id))?;
     Some(landmark(&mb))
 }
