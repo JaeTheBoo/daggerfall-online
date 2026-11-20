@@ -7,4 +7,8 @@ description = "The frames the game client speaks: relay (src/net/wire.js), game 
 
 [dependencies]
 serde.workspace = true
-serde_json.workspace = true
+# float_roundtrip: floats parsed exactly as JS parses them; preserve_order: an object keeps its keys in the order
+# they came, as a JS object does.
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+regex = "1"
+url = "2"

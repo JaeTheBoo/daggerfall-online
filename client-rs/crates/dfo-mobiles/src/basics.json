@@ -1,0 +1,2216 @@
+{
+ "0": {
+  "maleTexture": 255,
+  "femaleTexture": 255,
+  "behaviour": "General",
+  "affinity": "Animal",
+  "corpseTexture": {
+   "archive": 401,
+   "record": 1
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   2,
+   -1,
+   3,
+   4,
+   5
+  ]
+ },
+ "1": {
+  "maleTexture": 256,
+  "femaleTexture": 256,
+  "behaviour": "Flying",
+  "affinity": "Darkness",
+  "corpseTexture": {
+   "archive": 406,
+   "record": 5
+  },
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   2,
+   -1,
+   3,
+   1
+  ],
+  "spellAnimFrames": [
+   0,
+   1,
+   2,
+   3,
+   1
+  ]
+ },
+ "2": {
+  "maleTexture": 257,
+  "femaleTexture": 257,
+  "behaviour": "General",
+  "affinity": "Daylight",
+  "corpseTexture": {
+   "archive": 406,
+   "record": 3
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   2,
+   3,
+   3,
+   3
+  ]
+ },
+ "3": {
+  "maleTexture": 258,
+  "femaleTexture": 258,
+  "behaviour": "Flying",
+  "affinity": "Animal",
+  "corpseTexture": {
+   "archive": 401,
+   "record": 0
+  },
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   2,
+   3
+  ]
+ },
+ "4": {
+  "maleTexture": 259,
+  "femaleTexture": 259,
+  "behaviour": "General",
+  "affinity": "Animal",
+  "corpseTexture": {
+   "archive": 401,
+   "record": 2
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   2,
+   -1,
+   3,
+   0
+  ]
+ },
+ "5": {
+  "maleTexture": 260,
+  "femaleTexture": 260,
+  "behaviour": "General",
+  "affinity": "Animal",
+  "corpseTexture": {
+   "archive": 401,
+   "record": 3
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   2,
+   -1,
+   3,
+   4,
+   5
+  ]
+ },
+ "6": {
+  "maleTexture": 261,
+  "femaleTexture": 261,
+  "behaviour": "General",
+  "affinity": "Animal",
+  "corpseTexture": {
+   "archive": 401,
+   "record": 4
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "7": {
+  "maleTexture": 262,
+  "femaleTexture": 262,
+  "behaviour": "General",
+  "affinity": "Darkness",
+  "corpseTexture": {
+   "archive": 96,
+   "record": 2
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   2,
+   -1,
+   3,
+   4,
+   -1,
+   5,
+   0
+  ],
+  "primaryAttackAnimFrames2": [
+   4,
+   -1,
+   5,
+   0
+  ],
+  "chanceForAttack2": 50
+ },
+ "8": {
+  "maleTexture": 263,
+  "femaleTexture": 263,
+  "behaviour": "General",
+  "affinity": "Daylight",
+  "corpseTexture": {
+   "archive": 406,
+   "record": 0
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   1,
+   1,
+   2,
+   -1,
+   3,
+   3,
+   4
+  ],
+  "primaryAttackAnimFrames2": [
+   0,
+   1,
+   1,
+   1,
+   2,
+   -1,
+   3,
+   3,
+   2,
+   1,
+   1,
+   -1,
+   2,
+   3,
+   3,
+   4
+  ],
+  "chanceForAttack2": 50
+ },
+ "9": {
+  "maleTexture": 264,
+  "femaleTexture": 264,
+  "behaviour": "General",
+  "affinity": "Darkness",
+  "corpseTexture": {
+   "archive": 96,
+   "record": 5
+  },
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   2,
+   -1,
+   2
+  ]
+ },
+ "10": {
+  "maleTexture": 265,
+  "femaleTexture": 265,
+  "behaviour": "General",
+  "affinity": "Daylight",
+  "corpseTexture": {
+   "archive": 406,
+   "record": 2
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   -1,
+   5
+  ]
+ },
+ "11": {
+  "maleTexture": 266,
+  "femaleTexture": 266,
+  "behaviour": "Aquatic",
+  "affinity": "Water",
+  "corpseTexture": {
+   "archive": 305,
+   "record": 1
+  },
+  "primaryAttackAnimFrames": [
+   0,
+   -1,
+   1,
+   2,
+   3,
+   4,
+   -1,
+   5,
+   0
+  ],
+  "primaryAttackAnimFrames2": [
+   0,
+   3,
+   -1,
+   5,
+   4,
+   3,
+   3,
+   -1,
+   5,
+   4,
+   3,
+   -1,
+   5,
+   0
+  ],
+  "primaryAttackAnimFrames3": [
+   0,
+   3,
+   -1,
+   5,
+   0
+  ],
+  "chanceForAttack2": 33,
+  "chanceForAttack3": 33
+ },
+ "12": {
+  "maleTexture": 267,
+  "femaleTexture": 267,
+  "behaviour": "General",
+  "affinity": "Darkness",
+  "corpseTexture": {
+   "archive": 96,
+   "record": 2
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   -1,
+   1,
+   2,
+   3,
+   4,
+   -1,
+   5,
+   0
+  ],
+  "primaryAttackAnimFrames2": [
+   5,
+   4,
+   3,
+   -1,
+   2,
+   1,
+   0
+  ],
+  "chanceForAttack2": 50
+ },
+ "13": {
+  "maleTexture": 268,
+  "femaleTexture": 268,
+  "behaviour": "Flying",
+  "affinity": "Daylight",
+  "corpseTexture": {
+   "archive": 406,
+   "record": 4
+  },
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   2,
+   -1,
+   3
+  ]
+ },
+ "14": {
+  "maleTexture": 269,
+  "femaleTexture": 269,
+  "behaviour": "General",
+  "affinity": "Darkness",
+  "corpseTexture": {
+   "archive": 96,
+   "record": 5
+  },
+  "primaryAttackAnimFrames": [
+   0,
+   -1,
+   1,
+   2,
+   2
+  ]
+ },
+ "15": {
+  "maleTexture": 270,
+  "femaleTexture": 270,
+  "behaviour": "General",
+  "affinity": "Undead",
+  "corpseTexture": {
+   "archive": 306,
+   "record": 1
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   2,
+   3,
+   -1,
+   4,
+   5
+  ]
+ },
+ "16": {
+  "maleTexture": 271,
+  "femaleTexture": 271,
+  "behaviour": "General",
+  "affinity": "Daylight",
+  "corpseTexture": {
+   "archive": 406,
+   "record": 1
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   -1,
+   5
+  ]
+ },
+ "17": {
+  "maleTexture": 272,
+  "femaleTexture": 272,
+  "behaviour": "General",
+  "affinity": "Undead",
+  "corpseTexture": {
+   "archive": 306,
+   "record": 4
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   2,
+   -1,
+   3,
+   4
+  ],
+  "primaryAttackAnimFrames2": [
+   0,
+   2,
+   -1,
+   3,
+   4
+  ],
+  "chanceForAttack2": 50
+ },
+ "18": {
+  "maleTexture": 273,
+  "femaleTexture": 273,
+  "behaviour": "Spectral",
+  "affinity": "Undead",
+  "corpseTexture": {
+   "archive": 306,
+   "record": 0
+  },
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   2,
+   3
+  ],
+  "spellAnimFrames": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "19": {
+  "maleTexture": 274,
+  "femaleTexture": 274,
+  "behaviour": "General",
+  "affinity": "Undead",
+  "corpseTexture": {
+   "archive": 306,
+   "record": 5
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   2,
+   -1,
+   3,
+   4
+  ]
+ },
+ "20": {
+  "maleTexture": 275,
+  "femaleTexture": 275,
+  "behaviour": "General",
+  "affinity": "Animal",
+  "corpseTexture": {
+   "archive": 401,
+   "record": 5
+  },
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   3,
+   2,
+   1,
+   0
+  ]
+ },
+ "21": {
+  "maleTexture": 276,
+  "femaleTexture": 276,
+  "behaviour": "General",
+  "affinity": "Darkness",
+  "corpseTexture": {
+   "archive": 96,
+   "record": 2
+  },
+  "hasIdle": true,
+  "hasSpellAnimation": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   3,
+   2,
+   1,
+   0
+  ],
+  "primaryAttackAnimFrames2": [
+   0,
+   -1,
+   4,
+   5,
+   0
+  ],
+  "primaryAttackAnimFrames3": [
+   0,
+   1,
+   -1,
+   3,
+   2,
+   1,
+   0,
+   -1,
+   4,
+   5,
+   0
+  ],
+  "primaryAttackAnimFrames4": [
+   0,
+   1,
+   -1,
+   3,
+   2,
+   -1,
+   3,
+   2,
+   1,
+   0
+  ],
+  "primaryAttackAnimFrames5": [
+   0,
+   -1,
+   4,
+   5,
+   -1,
+   4,
+   5,
+   0
+  ],
+  "chanceForAttack2": 20,
+  "chanceForAttack3": 20,
+  "chanceForAttack4": 20,
+  "chanceForAttack5": 20,
+  "spellAnimFrames": [
+   0,
+   0,
+   1,
+   2,
+   3,
+   3,
+   3
+  ]
+ },
+ "22": {
+  "maleTexture": 277,
+  "femaleTexture": 277,
+  "behaviour": "General",
+  "affinity": "Darkness",
+  "corpseTexture": {
+   "archive": 96,
+   "record": 1
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   2,
+   1,
+   2,
+   3,
+   -1,
+   4,
+   0
+  ]
+ },
+ "23": {
+  "maleTexture": 278,
+  "femaleTexture": 278,
+  "behaviour": "Spectral",
+  "affinity": "Undead",
+  "corpseTexture": {
+   "archive": 306,
+   "record": 0
+  },
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   2,
+   -1,
+   3
+  ],
+  "spellAnimFrames": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "24": {
+  "maleTexture": 279,
+  "femaleTexture": 279,
+  "behaviour": "General",
+  "affinity": "Darkness",
+  "corpseTexture": {
+   "archive": 96,
+   "record": 2
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   -1,
+   5
+  ],
+  "primaryAttackAnimFrames2": [
+   4,
+   -1,
+   5,
+   0
+  ],
+  "primaryAttackAnimFrames3": [
+   0,
+   1,
+   -1,
+   2,
+   3,
+   3,
+   5,
+   0,
+   4,
+   -1,
+   5,
+   0
+  ],
+  "chanceForAttack2": 33,
+  "chanceForAttack3": 33
+ },
+ "25": {
+  "maleTexture": 280,
+  "femaleTexture": 280,
+  "behaviour": "General",
+  "affinity": "Daedra",
+  "corpseTexture": {
+   "archive": 400,
+   "record": 3
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   2,
+   3,
+   -1,
+   4,
+   5,
+   0
+  ],
+  "primaryAttackAnimFrames2": [
+   -1,
+   4,
+   5,
+   0
+  ],
+  "chanceForAttack2": 50,
+  "spellAnimFrames": [
+   1,
+   1,
+   3,
+   3
+  ]
+ },
+ "26": {
+  "maleTexture": 281,
+  "femaleTexture": 281,
+  "behaviour": "General",
+  "affinity": "Daedra",
+  "corpseTexture": {
+   "archive": 400,
+   "record": 2
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   2,
+   3,
+   -1,
+   4
+  ],
+  "primaryAttackAnimFrames2": [
+   3,
+   -1,
+   4
+  ],
+  "chanceForAttack2": 50,
+  "spellAnimFrames": [
+   1,
+   1,
+   3,
+   3
+  ]
+ },
+ "27": {
+  "maleTexture": 282,
+  "femaleTexture": 282,
+  "behaviour": "General",
+  "affinity": "Daedra",
+  "corpseTexture": {
+   "archive": 400,
+   "record": 1
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   -1,
+   5
+  ],
+  "primaryAttackAnimFrames2": [
+   4,
+   -1,
+   5,
+   0
+  ],
+  "primaryAttackAnimFrames3": [
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   -1,
+   5,
+   0,
+   4,
+   -1,
+   5,
+   0
+  ],
+  "chanceForAttack2": 33,
+  "chanceForAttack3": 33,
+  "spellAnimFrames": [
+   1,
+   1,
+   3,
+   3
+  ]
+ },
+ "28": {
+  "maleTexture": 283,
+  "femaleTexture": 283,
+  "behaviour": "General",
+  "affinity": "Darkness",
+  "corpseTexture": {
+   "archive": 96,
+   "record": 3
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   2,
+   3,
+   -1,
+   4,
+   5
+  ],
+  "spellAnimFrames": [
+   1,
+   1,
+   5,
+   5
+  ]
+ },
+ "29": {
+  "maleTexture": 284,
+  "femaleTexture": 284,
+  "behaviour": "General",
+  "affinity": "Daedra",
+  "corpseTexture": {
+   "archive": 400,
+   "record": 6
+  },
+  "hasIdle": true,
+  "hasSeducerTransform1": true,
+  "hasSeducerTransform2": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   2
+  ],
+  "spellAnimFrames": [
+   0,
+   1,
+   2
+  ],
+  "seducerTransform1Frames": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "seducerTransform2Frames": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ]
+ },
+ "30": {
+  "maleTexture": 285,
+  "femaleTexture": 285,
+  "behaviour": "General",
+  "affinity": "Darkness",
+  "corpseTexture": {
+   "archive": 96,
+   "record": 3
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   2,
+   3,
+   -1,
+   4,
+   5
+  ],
+  "spellAnimFrames": [
+   1,
+   1,
+   5,
+   5
+  ]
+ },
+ "31": {
+  "maleTexture": 286,
+  "femaleTexture": 286,
+  "behaviour": "General",
+  "affinity": "Daedra",
+  "corpseTexture": {
+   "archive": 400,
+   "record": 4
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   2,
+   3,
+   -1,
+   4
+  ],
+  "primaryAttackAnimFrames2": [
+   3,
+   -1,
+   4,
+   0,
+   -1,
+   4,
+   3,
+   -1,
+   4,
+   0,
+   -1,
+   4,
+   3
+  ],
+  "primaryAttackAnimFrames3": [
+   0,
+   1,
+   -1,
+   2,
+   1,
+   0,
+   1,
+   -1,
+   2,
+   1,
+   0
+  ],
+  "chanceForAttack2": 33,
+  "chanceForAttack3": 33,
+  "spellAnimFrames": [
+   1,
+   1,
+   3,
+   3
+  ]
+ },
+ "32": {
+  "maleTexture": 287,
+  "femaleTexture": 287,
+  "behaviour": "General",
+  "affinity": "Undead",
+  "corpseTexture": {
+   "archive": 306,
+   "record": 2
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   1,
+   2,
+   -1,
+   3,
+   4,
+   4
+  ],
+  "spellAnimFrames": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ "33": {
+  "maleTexture": 288,
+  "femaleTexture": 288,
+  "behaviour": "General",
+  "affinity": "Undead",
+  "corpseTexture": {
+   "archive": 306,
+   "record": 3
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   1,
+   2,
+   -1,
+   3,
+   4,
+   4
+  ],
+  "spellAnimFrames": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ "34": {
+  "maleTexture": 289,
+  "femaleTexture": 289,
+  "behaviour": "Flying",
+  "affinity": "Daylight",
+  "corpseTexture": {
+   "archive": 96,
+   "record": 0
+  },
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   2,
+   -1,
+   3
+  ]
+ },
+ "35": {
+  "maleTexture": 290,
+  "femaleTexture": 290,
+  "behaviour": "General",
+  "affinity": "Golem",
+  "corpseTexture": {
+   "archive": 405,
+   "record": 2
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   -1,
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ "36": {
+  "maleTexture": 291,
+  "femaleTexture": 291,
+  "behaviour": "General",
+  "affinity": "Golem",
+  "corpseTexture": {
+   "archive": 405,
+   "record": 1
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   2,
+   -1,
+   3,
+   4
+  ]
+ },
+ "37": {
+  "maleTexture": 292,
+  "femaleTexture": 292,
+  "behaviour": "General",
+  "affinity": "Golem",
+  "corpseTexture": {
+   "archive": 405,
+   "record": 0
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   2,
+   -1,
+   3,
+   4
+  ]
+ },
+ "38": {
+  "maleTexture": 293,
+  "femaleTexture": 293,
+  "behaviour": "General",
+  "affinity": "Golem",
+  "corpseTexture": {
+   "archive": 405,
+   "record": 3
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   2,
+   -1,
+   3,
+   4
+  ],
+  "primaryAttackAnimFrames2": [
+   0,
+   -1,
+   3,
+   4
+  ],
+  "chanceForAttack2": 50
+ },
+ "39": {
+  "maleTexture": 0,
+  "femaleTexture": 0,
+  "behaviour": "General",
+  "affinity": "None"
+ },
+ "40": {
+  "maleTexture": 295,
+  "femaleTexture": 295,
+  "behaviour": "Flying",
+  "affinity": "Daylight",
+  "corpseTexture": {
+   "archive": 96,
+   "record": 0
+  },
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   2,
+   3
+  ]
+ },
+ "41": {
+  "maleTexture": 296,
+  "femaleTexture": 296,
+  "behaviour": "Aquatic",
+  "affinity": "Water",
+  "corpseTexture": {
+   "archive": 305,
+   "record": 0
+  },
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   2,
+   3,
+   -1,
+   4,
+   5,
+   -1,
+   6,
+   7
+  ],
+  "primaryAttackAnimFrames2": [
+   0,
+   1,
+   2,
+   3,
+   -1,
+   4
+  ],
+  "primaryAttackAnimFrames3": [
+   0,
+   5,
+   -1,
+   6,
+   7
+  ],
+  "chanceForAttack2": 33,
+  "chanceForAttack3": 33
+ },
+ "42": {
+  "maleTexture": 297,
+  "femaleTexture": 297,
+  "behaviour": "Aquatic",
+  "affinity": "Water",
+  "corpseTexture": {
+   "archive": 305,
+   "record": 2
+  },
+  "primaryAttackAnimFrames": [
+   0,
+   -1,
+   1,
+   2,
+   3,
+   4,
+   -1,
+   5,
+   0
+  ],
+  "primaryAttackAnimFrames2": [
+   0,
+   3,
+   -1,
+   5,
+   4,
+   3,
+   3,
+   -1,
+   5,
+   4,
+   3,
+   -1,
+   5,
+   0
+  ],
+  "primaryAttackAnimFrames3": [
+   0,
+   3,
+   -1,
+   5,
+   0
+  ],
+  "chanceForAttack2": 33,
+  "chanceForAttack3": 33
+ },
+ "128": {
+  "maleTexture": 486,
+  "femaleTexture": 485,
+  "behaviour": "General",
+  "affinity": "Human",
+  "corpseTexture": {
+   "archive": 380,
+   "record": 1
+  },
+  "hasIdle": true,
+  "hasSpellAnimation": true,
+  "hasRangedAttack1": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   3,
+   2,
+   1,
+   0,
+   -1,
+   5,
+   4,
+   0
+  ],
+  "primaryAttackAnimFrames2": [
+   0,
+   1,
+   -1,
+   3,
+   2,
+   1,
+   0
+  ],
+  "primaryAttackAnimFrames3": [
+   0,
+   -1,
+   5,
+   4,
+   0
+  ],
+  "chanceForAttack2": 33,
+  "chanceForAttack3": 33,
+  "spellAnimFrames": [
+   0,
+   1,
+   2,
+   3,
+   3
+  ]
+ },
+ "129": {
+  "maleTexture": 476,
+  "femaleTexture": 475,
+  "behaviour": "General",
+  "affinity": "Human",
+  "corpseTexture": {
+   "archive": 380,
+   "record": 1
+  },
+  "hasIdle": true,
+  "hasSpellAnimation": true,
+  "hasRangedAttack1": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "primaryAttackAnimFrames2": [
+   5,
+   4,
+   3,
+   -1,
+   2,
+   1,
+   0
+  ],
+  "primaryAttackAnimFrames3": [
+   0,
+   1,
+   -1,
+   2,
+   2,
+   1,
+   0
+  ],
+  "chanceForAttack2": 33,
+  "chanceForAttack3": 33,
+  "spellAnimFrames": [
+   0,
+   1,
+   2,
+   3,
+   3
+  ],
+  "rangedAttackAnimFrames": [
+   3,
+   2,
+   0,
+   0,
+   0,
+   -1,
+   1,
+   1,
+   2,
+   3
+  ]
+ },
+ "130": {
+  "maleTexture": 490,
+  "femaleTexture": 489,
+  "behaviour": "General",
+  "affinity": "Human",
+  "corpseTexture": {
+   "archive": 380,
+   "record": 1
+  },
+  "hasIdle": true,
+  "hasSpellAnimation": true,
+  "hasRangedAttack1": true,
+  "hasRangedAttack2": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   -1,
+   5,
+   0
+  ],
+  "primaryAttackAnimFrames2": [
+   4,
+   4,
+   -1,
+   5,
+   0,
+   0
+  ],
+  "primaryAttackAnimFrames3": [
+   4,
+   -1,
+   5,
+   0,
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   -1,
+   5,
+   0
+  ],
+  "chanceForAttack2": 33,
+  "chanceForAttack3": 33,
+  "spellAnimFrames": [
+   0,
+   1,
+   2,
+   3,
+   3
+  ],
+  "rangedAttackAnimFrames": [
+   3,
+   2,
+   0,
+   0,
+   0,
+   -1,
+   1,
+   1,
+   2,
+   3
+  ]
+ },
+ "131": {
+  "maleTexture": 478,
+  "femaleTexture": 477,
+  "behaviour": "General",
+  "affinity": "Human",
+  "corpseTexture": {
+   "archive": 380,
+   "record": 1
+  },
+  "hasIdle": true,
+  "hasRangedAttack1": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   2,
+   -1,
+   3,
+   4,
+   5
+  ],
+  "primaryAttackAnimFrames2": [
+   4,
+   5,
+   -1,
+   3,
+   2,
+   1,
+   0
+  ],
+  "chanceForAttack2": 50,
+  "rangedAttackAnimFrames": [
+   3,
+   2,
+   0,
+   0,
+   0,
+   -1,
+   1,
+   1,
+   2,
+   3
+  ]
+ },
+ "132": {
+  "maleTexture": 486,
+  "femaleTexture": 485,
+  "behaviour": "General",
+  "affinity": "Human",
+  "corpseTexture": {
+   "archive": 380,
+   "record": 1
+  },
+  "hasIdle": true,
+  "hasSpellAnimation": true,
+  "hasRangedAttack1": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   3,
+   2,
+   1,
+   0,
+   -1,
+   5,
+   4,
+   0
+  ],
+  "primaryAttackAnimFrames2": [
+   0,
+   1,
+   -1,
+   3,
+   2,
+   1,
+   0
+  ],
+  "primaryAttackAnimFrames3": [
+   0,
+   -1,
+   5,
+   4,
+   0
+  ],
+  "chanceForAttack2": 33,
+  "chanceForAttack3": 33,
+  "spellAnimFrames": [
+   0,
+   1,
+   2,
+   3,
+   3
+  ]
+ },
+ "133": {
+  "maleTexture": 490,
+  "femaleTexture": 489,
+  "behaviour": "General",
+  "affinity": "Human",
+  "corpseTexture": {
+   "archive": 380,
+   "record": 1
+  },
+  "hasIdle": true,
+  "hasSpellAnimation": true,
+  "hasRangedAttack1": true,
+  "hasRangedAttack2": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   -1,
+   5,
+   0
+  ],
+  "primaryAttackAnimFrames2": [
+   4,
+   4,
+   -1,
+   5,
+   0,
+   0
+  ],
+  "primaryAttackAnimFrames3": [
+   4,
+   -1,
+   5,
+   0,
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   -1,
+   5,
+   0
+  ],
+  "chanceForAttack2": 33,
+  "chanceForAttack3": 33,
+  "spellAnimFrames": [
+   0,
+   1,
+   2,
+   3,
+   3
+  ],
+  "rangedAttackAnimFrames": [
+   3,
+   2,
+   0,
+   0,
+   0,
+   -1,
+   1,
+   1,
+   2,
+   3
+  ]
+ },
+ "134": {
+  "maleTexture": 484,
+  "femaleTexture": 483,
+  "behaviour": "General",
+  "affinity": "Human",
+  "corpseTexture": {
+   "archive": 380,
+   "record": 1
+  },
+  "hasIdle": true,
+  "hasRangedAttack1": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   -1,
+   5,
+   0
+  ],
+  "primaryAttackAnimFrames2": [
+   4,
+   4,
+   -1,
+   5,
+   0,
+   0
+  ],
+  "primaryAttackAnimFrames3": [
+   4,
+   -1,
+   5,
+   0,
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   -1,
+   5,
+   0
+  ],
+  "chanceForAttack2": 33,
+  "chanceForAttack3": 33,
+  "rangedAttackAnimFrames": [
+   3,
+   2,
+   0,
+   0,
+   0,
+   -1,
+   1,
+   1,
+   2,
+   3
+  ]
+ },
+ "135": {
+  "maleTexture": 484,
+  "femaleTexture": 483,
+  "behaviour": "General",
+  "affinity": "Human",
+  "corpseTexture": {
+   "archive": 380,
+   "record": 1
+  },
+  "hasIdle": true,
+  "hasRangedAttack1": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   -1,
+   5,
+   0
+  ],
+  "primaryAttackAnimFrames2": [
+   4,
+   4,
+   -1,
+   5,
+   0,
+   0
+  ],
+  "primaryAttackAnimFrames3": [
+   4,
+   -1,
+   5,
+   0,
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   -1,
+   5,
+   0
+  ],
+  "chanceForAttack2": 33,
+  "chanceForAttack3": 33,
+  "rangedAttackAnimFrames": [
+   3,
+   2,
+   0,
+   0,
+   0,
+   -1,
+   1,
+   1,
+   2,
+   3
+  ]
+ },
+ "136": {
+  "maleTexture": 480,
+  "femaleTexture": 479,
+  "behaviour": "General",
+  "affinity": "Human",
+  "corpseTexture": {
+   "archive": 380,
+   "record": 1
+  },
+  "hasIdle": true,
+  "hasRangedAttack1": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   -1,
+   5,
+   0
+  ],
+  "primaryAttackAnimFrames2": [
+   4,
+   4,
+   -1,
+   5,
+   0,
+   0
+  ],
+  "primaryAttackAnimFrames3": [
+   4,
+   -1,
+   5,
+   0,
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   -1,
+   5,
+   0
+  ],
+  "chanceForAttack2": 33,
+  "chanceForAttack3": 33,
+  "rangedAttackAnimFrames": [
+   3,
+   2,
+   0,
+   0,
+   0,
+   -1,
+   1,
+   1,
+   2,
+   3
+  ]
+ },
+ "137": {
+  "maleTexture": 484,
+  "femaleTexture": 483,
+  "behaviour": "General",
+  "affinity": "Human",
+  "corpseTexture": {
+   "archive": 380,
+   "record": 1
+  },
+  "hasIdle": true,
+  "hasRangedAttack1": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   -1,
+   5,
+   0
+  ],
+  "primaryAttackAnimFrames2": [
+   4,
+   4,
+   -1,
+   5,
+   0,
+   0
+  ],
+  "primaryAttackAnimFrames3": [
+   4,
+   -1,
+   5,
+   0,
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   -1,
+   5,
+   0
+  ],
+  "chanceForAttack2": 33,
+  "chanceForAttack3": 33,
+  "rangedAttackAnimFrames": [
+   3,
+   2,
+   0,
+   0,
+   0,
+   -1,
+   1,
+   1,
+   2,
+   3
+  ]
+ },
+ "138": {
+  "maleTexture": 484,
+  "femaleTexture": 483,
+  "behaviour": "General",
+  "affinity": "Human",
+  "corpseTexture": {
+   "archive": 380,
+   "record": 1
+  },
+  "hasIdle": true,
+  "hasRangedAttack1": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   -1,
+   5,
+   0
+  ],
+  "primaryAttackAnimFrames2": [
+   4,
+   4,
+   -1,
+   5,
+   0,
+   0
+  ],
+  "primaryAttackAnimFrames3": [
+   4,
+   -1,
+   5,
+   0,
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   -1,
+   5,
+   0
+  ],
+  "chanceForAttack2": 33,
+  "chanceForAttack3": 33,
+  "rangedAttackAnimFrames": [
+   3,
+   2,
+   0,
+   0,
+   0,
+   -1,
+   1,
+   1,
+   2,
+   3
+  ]
+ },
+ "139": {
+  "maleTexture": 480,
+  "femaleTexture": 479,
+  "behaviour": "General",
+  "affinity": "Human",
+  "corpseTexture": {
+   "archive": 380,
+   "record": 1
+  },
+  "hasIdle": true,
+  "hasRangedAttack1": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   -1,
+   5,
+   0
+  ],
+  "primaryAttackAnimFrames2": [
+   4,
+   4,
+   -1,
+   5,
+   0,
+   0
+  ],
+  "primaryAttackAnimFrames3": [
+   4,
+   -1,
+   5,
+   0,
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   -1,
+   5,
+   0
+  ],
+  "chanceForAttack2": 33,
+  "chanceForAttack3": 33,
+  "rangedAttackAnimFrames": [
+   3,
+   2,
+   0,
+   0,
+   0,
+   -1,
+   1,
+   1,
+   2,
+   3
+  ]
+ },
+ "140": {
+  "maleTexture": 488,
+  "femaleTexture": 487,
+  "behaviour": "General",
+  "affinity": "Human",
+  "corpseTexture": {
+   "archive": 380,
+   "record": 1
+  },
+  "hasIdle": true,
+  "hasRangedAttack1": true,
+  "primaryAttackAnimFrames": [
+   0,
+   0,
+   1,
+   -1,
+   2,
+   2,
+   1,
+   0
+  ],
+  "primaryAttackAnimFrames2": [
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "primaryAttackAnimFrames3": [
+   5,
+   5,
+   3,
+   -1,
+   2,
+   1,
+   0
+  ],
+  "chanceForAttack2": 33,
+  "chanceForAttack3": 33,
+  "rangedAttackAnimFrames": [
+   3,
+   2,
+   0,
+   0,
+   0,
+   -1,
+   1,
+   1,
+   2,
+   3
+  ]
+ },
+ "141": {
+  "maleTexture": 482,
+  "femaleTexture": 481,
+  "behaviour": "General",
+  "affinity": "Human",
+  "corpseTexture": {
+   "archive": 380,
+   "record": 1
+  },
+  "hasIdle": true,
+  "hasRangedAttack1": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   -1,
+   5
+  ],
+  "primaryAttackAnimFrames2": [
+   3,
+   4,
+   -1,
+   5,
+   0
+  ],
+  "chanceForAttack2": 50,
+  "rangedAttackAnimFrames": [
+   3,
+   2,
+   0,
+   0,
+   0,
+   -1,
+   1,
+   1,
+   2,
+   3
+  ]
+ },
+ "142": {
+  "maleTexture": 482,
+  "femaleTexture": 481,
+  "behaviour": "General",
+  "affinity": "Human",
+  "corpseTexture": {
+   "archive": 380,
+   "record": 1
+  },
+  "hasIdle": true,
+  "hasRangedAttack1": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   -1,
+   5
+  ],
+  "primaryAttackAnimFrames2": [
+   3,
+   4,
+   -1,
+   5,
+   0
+  ],
+  "chanceForAttack2": 50,
+  "rangedAttackAnimFrames": [
+   3,
+   2,
+   0,
+   0,
+   0,
+   -1,
+   1,
+   1,
+   2,
+   3
+  ]
+ },
+ "143": {
+  "maleTexture": 488,
+  "femaleTexture": 487,
+  "behaviour": "General",
+  "affinity": "Human",
+  "corpseTexture": {
+   "archive": 380,
+   "record": 1
+  },
+  "hasIdle": true,
+  "hasRangedAttack1": true,
+  "primaryAttackAnimFrames": [
+   0,
+   0,
+   1,
+   -1,
+   2,
+   2,
+   1,
+   0
+  ],
+  "primaryAttackAnimFrames2": [
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "primaryAttackAnimFrames3": [
+   5,
+   5,
+   3,
+   -1,
+   2,
+   1,
+   0
+  ],
+  "chanceForAttack2": 33,
+  "chanceForAttack3": 33,
+  "rangedAttackAnimFrames": [
+   3,
+   2,
+   0,
+   0,
+   0,
+   -1,
+   1,
+   1,
+   2,
+   3
+  ]
+ },
+ "144": {
+  "maleTexture": 488,
+  "femaleTexture": 487,
+  "behaviour": "General",
+  "affinity": "Human",
+  "corpseTexture": {
+   "archive": 380,
+   "record": 1
+  },
+  "hasIdle": true,
+  "hasRangedAttack1": true,
+  "primaryAttackAnimFrames": [
+   0,
+   0,
+   1,
+   -1,
+   2,
+   2,
+   1,
+   0
+  ],
+  "primaryAttackAnimFrames2": [
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "primaryAttackAnimFrames3": [
+   5,
+   5,
+   3,
+   -1,
+   2,
+   1,
+   0
+  ],
+  "chanceForAttack2": 33,
+  "chanceForAttack3": 33,
+  "rangedAttackAnimFrames": [
+   3,
+   2,
+   0,
+   0,
+   0,
+   -1,
+   1,
+   1,
+   2,
+   3
+  ]
+ },
+ "145": {
+  "maleTexture": 488,
+  "femaleTexture": 487,
+  "behaviour": "General",
+  "affinity": "Human",
+  "corpseTexture": {
+   "archive": 380,
+   "record": 1
+  },
+  "hasIdle": true,
+  "hasRangedAttack1": true,
+  "primaryAttackAnimFrames": [
+   0,
+   0,
+   1,
+   -1,
+   2,
+   2,
+   1,
+   0
+  ],
+  "primaryAttackAnimFrames2": [
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "primaryAttackAnimFrames3": [
+   5,
+   5,
+   3,
+   -1,
+   2,
+   1,
+   0
+  ],
+  "chanceForAttack2": 33,
+  "chanceForAttack3": 33,
+  "rangedAttackAnimFrames": [
+   3,
+   2,
+   0,
+   0,
+   0,
+   -1,
+   1,
+   1,
+   2,
+   3
+  ]
+ },
+ "146": {
+  "maleTexture": 399,
+  "femaleTexture": 399,
+  "behaviour": "Guard",
+  "affinity": "Human",
+  "corpseTexture": {
+   "archive": 380,
+   "record": 1
+  },
+  "hasIdle": true,
+  "primaryAttackAnimFrames": [
+   0,
+   1,
+   -1,
+   2,
+   3,
+   4
+  ]
+ }
+}

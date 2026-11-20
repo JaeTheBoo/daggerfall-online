@@ -1,0 +1,1003 @@
+[
+ {
+  "kind": "foes",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2439",
+  "sent": "src/net/online.js:1529",
+  "reached": true
+ },
+ {
+  "kind": "own",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2439",
+  "sent": "src/net/online.js:1545",
+  "reached": true
+ },
+ {
+  "kind": "quest",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2440",
+  "sent": "src/net/online.js:3529",
+  "reached": true
+ },
+ {
+  "kind": "world",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2441",
+  "sent": "src/net/online.js:1512",
+  "reached": true
+ },
+ {
+  "kind": "hit",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2446",
+  "sent": "src/net/online.js:1748",
+  "reached": true
+ },
+ {
+  "kind": "act",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2446",
+  "sent": "src/net/online.js:2475",
+  "reached": true
+ },
+ {
+  "kind": "trade",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2451",
+  "sent": "src/net/online.js:1787",
+  "reached": true
+ },
+ {
+  "kind": "cast",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2457",
+  "sent": "src/net/online.js:1803",
+  "reached": true
+ },
+ {
+  "kind": "card",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2463",
+  "sent": "src/net/online.js:1821",
+  "reached": true
+ },
+ {
+  "kind": "page",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2469",
+  "sent": "src/net/online.js:1838",
+  "reached": true
+ },
+ {
+  "kind": "duel",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2475",
+  "sent": "src/net/online.js:1862",
+  "reached": true
+ },
+ {
+  "kind": "vit",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2481",
+  "sent": "src/net/online.js:1931",
+  "reached": true
+ },
+ {
+  "kind": "wed",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2487",
+  "sent": "src/net/online.js:1881",
+  "reached": true
+ },
+ {
+  "kind": "wdun",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2493",
+  "sent": "src/net/online.js:1992",
+  "reached": true
+ },
+ {
+  "kind": "wild",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2499",
+  "sent": "src/net/online.js:1950",
+  "reached": true
+ },
+ {
+  "kind": "look",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2505",
+  "sent": "src/net/online.js:1622",
+  "reached": true
+ },
+ {
+  "kind": "park",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2510",
+  "sent": "src/net/online.js:1575",
+  "reached": true
+ },
+ {
+  "kind": "caravan",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2515",
+  "sent": "src/net/online.js:1589",
+  "reached": true
+ },
+ {
+  "kind": "gate",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2520",
+  "sent": "src/net/online.js:2018",
+  "reached": true
+ },
+ {
+  "kind": "siege",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2525",
+  "sent": "src/net/online.js:2034",
+  "reached": true
+ },
+ {
+  "kind": "arena",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2530",
+  "sent": "src/net/online.js:2009",
+  "reached": true
+ },
+ {
+  "kind": "raid",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2535",
+  "sent": "src/net/online.js:2058",
+  "reached": true
+ },
+ {
+  "kind": "sev",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2540",
+  "sent": "src/net/online.js:2350",
+  "reached": true
+ },
+ {
+  "kind": "serpent",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2545",
+  "sent": "src/net/online.js:2073",
+  "reached": true
+ },
+ {
+  "kind": "dragon",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2550",
+  "sent": "src/net/online.js:2126",
+  "reached": true
+ },
+ {
+  "kind": "rite",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2555",
+  "sent": "src/net/online.js:2155",
+  "reached": true
+ },
+ {
+  "kind": "star",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2560",
+  "sent": "src/net/online.js:2171",
+  "reached": true
+ },
+ {
+  "kind": "dv",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2565",
+  "sent": "src/net/online.js:2192",
+  "reached": true
+ },
+ {
+  "kind": "kt",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2570",
+  "sent": "src/net/online.js:2299",
+  "reached": true
+ },
+ {
+  "kind": "eg",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2575",
+  "sent": "src/net/online.js:2332",
+  "reached": true
+ },
+ {
+  "kind": "sd",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2580",
+  "sent": "src/net/online.js:2230",
+  "reached": true
+ },
+ {
+  "kind": "raidtowns",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2585",
+  "sent": "src/net/online.js:2361",
+  "reached": true
+ },
+ {
+  "kind": "ow",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2590",
+  "sent": "src/net/online.js:2419",
+  "reached": true
+ },
+ {
+  "kind": "grant",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2595",
+  "sent": "src/net/online.js:2405",
+  "reached": true
+ },
+ {
+  "kind": "ping",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2601",
+  "sent": "src/net/online.js:4715",
+  "reached": true
+ },
+ {
+  "kind": "gp",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2603",
+  "sent": "src/net/online.js:2485",
+  "reached": true
+ },
+ {
+  "kind": "lease",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2604",
+  "sent": "src/net/online.js:3359",
+  "reached": true
+ },
+ {
+  "kind": "hello",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2609",
+  "sent": "src/net/online.js:2518",
+  "reached": true
+ },
+ {
+  "kind": "pose",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2686",
+  "sent": "src/net/online.js:1407",
+  "reached": true
+ },
+ {
+  "kind": "chat",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2691",
+  "sent": "src/net/online.js:2915",
+  "reached": true
+ },
+ {
+  "kind": "holdem",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2715",
+  "sent": "src/net/online.js:2929",
+  "reached": true
+ },
+ {
+  "kind": "iliac",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2724",
+  "sent": "src/net/online.js:2941",
+  "reached": true
+ },
+ {
+  "kind": "gambit",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2733",
+  "sent": "src/net/online.js:2953",
+  "reached": true
+ },
+ {
+  "kind": "roll",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2743",
+  "sent": "src/net/online.js:2967",
+  "reached": true
+ },
+ {
+  "kind": "say",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2752",
+  "sent": "src/net/online.js:3259",
+  "reached": true
+ },
+ {
+  "kind": "narrate",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2762",
+  "sent": "src/net/online.js:3273",
+  "reached": true
+ },
+ {
+  "kind": "stage",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2769",
+  "sent": "src/net/online.js:3287",
+  "reached": true
+ },
+ {
+  "kind": "mute",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2775",
+  "sent": "src/net/online.js:3307",
+  "reached": true
+ },
+ {
+  "kind": "ban",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2782",
+  "sent": "src/net/online.js:3321",
+  "reached": true
+ },
+ {
+  "kind": "renown",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2788",
+  "sent": "src/net/online.js:3208",
+  "reached": true
+ },
+ {
+  "kind": "guild",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2795",
+  "sent": "src/net/online.js:3087",
+  "reached": true
+ },
+ {
+  "kind": "guildout",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2795",
+  "sent": "src/net/online.js:3091",
+  "reached": true
+ },
+ {
+  "kind": "yard",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2802",
+  "sent": "src/net/yardPush.js:72",
+  "reached": true
+ },
+ {
+  "kind": "home",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2808",
+  "sent": "src/net/online.js:3112",
+  "reached": true
+ },
+ {
+  "kind": "stp",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2815",
+  "sent": "src/net/online.js:3435",
+  "reached": true
+ },
+ {
+  "kind": "find",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2820",
+  "sent": "src/net/online.js:3382",
+  "reached": true
+ },
+ {
+  "kind": "cfg",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2826",
+  "sent": "src/net/online.js:3370",
+  "reached": true
+ },
+ {
+  "kind": "social",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2831",
+  "sent": "src/net/online.js:3455",
+  "reached": true
+ },
+ {
+  "kind": "trav",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2836",
+  "sent": "src/net/online.js:3503",
+  "reached": true
+ },
+ {
+  "kind": "party",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2843",
+  "sent": "src/net/online.js:3482",
+  "reached": true
+ },
+ {
+  "kind": "amap",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2857",
+  "sent": "src/net/online.js:3545",
+  "reached": true
+ },
+ {
+  "kind": "who",
+  "dir": "c2r",
+  "read": "src/net/wire.js:2862",
+  "sent": "src/net/online.js:1395",
+  "reached": true
+ },
+ {
+  "kind": "welcome",
+  "dir": "r2c",
+  "read": "src/net/online.js:3727",
+  "sent": "server/src/index.js:3989",
+  "reached": true
+ },
+ {
+  "kind": "host",
+  "dir": "r2c",
+  "read": "src/net/online.js:3924",
+  "sent": "server/src/index.js:2530",
+  "reached": true
+ },
+ {
+  "kind": "gp",
+  "dir": "r2c",
+  "read": "src/net/online.js:3926",
+  "sent": "server/src/gsDungeons.js:163",
+  "reached": true
+ },
+ {
+  "kind": "world",
+  "dir": "r2c",
+  "read": "src/net/online.js:3928",
+  "sent": "server/src/index.js:4155",
+  "reached": true
+ },
+ {
+  "kind": "foes",
+  "dir": "r2c",
+  "read": "src/net/online.js:3931",
+  "sent": "server/src/index.js:2469",
+  "reached": true
+ },
+ {
+  "kind": "own",
+  "dir": "r2c",
+  "read": "src/net/online.js:3941",
+  "sent": "server/src/index.js:4209",
+  "reached": true
+ },
+ {
+  "kind": "hit",
+  "dir": "r2c",
+  "read": "src/net/online.js:3944",
+  "sent": "server/src/index.js:2401",
+  "reached": true
+ },
+ {
+  "kind": "trade",
+  "dir": "r2c",
+  "read": "src/net/online.js:3948",
+  "sent": "server/src/index.js:4254",
+  "reached": true
+ },
+ {
+  "kind": "cast",
+  "dir": "r2c",
+  "read": "src/net/online.js:3954",
+  "sent": "server/src/index.js:4282",
+  "reached": true
+ },
+ {
+  "kind": "card",
+  "dir": "r2c",
+  "read": "src/net/online.js:3958",
+  "sent": "server/src/index.js:4305",
+  "reached": true
+ },
+ {
+  "kind": "page",
+  "dir": "r2c",
+  "read": "src/net/online.js:3962",
+  "sent": "server/src/index.js:4429",
+  "reached": true
+ },
+ {
+  "kind": "duel",
+  "dir": "r2c",
+  "read": "src/net/online.js:3967",
+  "sent": "server/src/index.js:4338",
+  "reached": true
+ },
+ {
+  "kind": "dref",
+  "dir": "r2c",
+  "read": "src/net/online.js:3972",
+  "sent": "server/src/index.js:4339",
+  "reached": true
+ },
+ {
+  "kind": "wed",
+  "dir": "r2c",
+  "read": "src/net/online.js:3978",
+  "sent": "server/src/index.js:4363",
+  "reached": true
+ },
+ {
+  "kind": "wild",
+  "dir": "r2c",
+  "read": "src/net/online.js:3983",
+  "sent": "server/src/index.js:4403",
+  "reached": true
+ },
+ {
+  "kind": "vit",
+  "dir": "r2c",
+  "read": "src/net/online.js:3998",
+  "sent": "server/src/index.js:4340",
+  "reached": true
+ },
+ {
+  "kind": "wref",
+  "dir": "r2c",
+  "read": "src/net/online.js:4002",
+  "sent": "server/src/index.js:11636",
+  "reached": true
+ },
+ {
+  "kind": "arena",
+  "dir": "r2c",
+  "read": "src/net/online.js:4008",
+  "sent": "server/src/index.js:6033",
+  "reached": true
+ },
+ {
+  "kind": "gate",
+  "dir": "r2c",
+  "read": "src/net/online.js:4014",
+  "sent": "server/src/index.js:1470",
+  "reached": true
+ },
+ {
+  "kind": "siege",
+  "dir": "r2c",
+  "read": "src/net/online.js:4021",
+  "sent": "server/src/index.js:6673",
+  "reached": true
+ },
+ {
+  "kind": "raid",
+  "dir": "r2c",
+  "read": "src/net/online.js:4027",
+  "sent": "server/src/index.js:1504",
+  "reached": true
+ },
+ {
+  "kind": "sev",
+  "dir": "r2c",
+  "read": "src/net/online.js:4034",
+  "sent": "server/src/staffEvents.js:117",
+  "reached": true
+ },
+ {
+  "kind": "serpent",
+  "dir": "r2c",
+  "read": "src/net/online.js:4039",
+  "sent": "server/src/index.js:1473",
+  "reached": true
+ },
+ {
+  "kind": "dragon",
+  "dir": "r2c",
+  "read": "src/net/online.js:4046",
+  "sent": "server/src/dragonFights.js:68",
+  "reached": true
+ },
+ {
+  "kind": "wdun",
+  "dir": "r2c",
+  "read": "src/net/online.js:4051",
+  "sent": "server/src/index.js:11978",
+  "reached": true
+ },
+ {
+  "kind": "rite",
+  "dir": "r2c",
+  "read": "src/net/online.js:4055",
+  "sent": "server/src/index.js:1496",
+  "reached": true
+ },
+ {
+  "kind": "dv",
+  "dir": "r2c",
+  "read": "src/net/online.js:4060",
+  "sent": "server/src/delveRoom.js:132",
+  "reached": true
+ },
+ {
+  "kind": "maul",
+  "dir": "r2c",
+  "read": "src/net/online.js:4065",
+  "sent": "server/src/colossusKills.js:43",
+  "reached": true
+ },
+ {
+  "kind": "star",
+  "dir": "r2c",
+  "read": "src/net/online.js:4068",
+  "sent": "server/src/index.js:1510",
+  "reached": true
+ },
+ {
+  "kind": "sd",
+  "dir": "r2c",
+  "read": "src/net/online.js:4074",
+  "sent": "server/src/index.js:8982",
+  "reached": true
+ },
+ {
+  "kind": "kt",
+  "dir": "r2c",
+  "read": "src/net/online.js:4083",
+  "sent": "server/src/index.js:10163",
+  "reached": true
+ },
+ {
+  "kind": "eg",
+  "dir": "r2c",
+  "read": "src/net/online.js:4088",
+  "sent": "server/src/index.js:9596",
+  "reached": true
+ },
+ {
+  "kind": "watch",
+  "dir": "r2c",
+  "read": "src/net/online.js:4092",
+  "sent": "server/src/index.js:7816",
+  "reached": true
+ },
+ {
+  "kind": "grant",
+  "dir": "r2c",
+  "read": "src/net/online.js:4097",
+  "sent": "server/src/index.js:12345",
+  "reached": true
+ },
+ {
+  "kind": "ow",
+  "dir": "r2c",
+  "read": "src/net/online.js:4104",
+  "sent": "server/src/index.js:12567",
+  "reached": true
+ },
+ {
+  "kind": "park",
+  "dir": "r2c",
+  "read": "src/net/online.js:4110",
+  "sent": "server/src/index.js:2788",
+  "reached": true
+ },
+ {
+  "kind": "parks",
+  "dir": "r2c",
+  "read": "src/net/online.js:4120",
+  "sent": "server/src/index.js:4076",
+  "reached": true
+ },
+ {
+  "kind": "parkYeet",
+  "dir": "r2c",
+  "read": "src/net/online.js:4129",
+  "sent": "server/src/index.js:2858",
+  "reached": true
+ },
+ {
+  "kind": "caravan",
+  "dir": "r2c",
+  "read": "src/net/online.js:4134",
+  "sent": "server/src/index.js:2648",
+  "reached": true
+ },
+ {
+  "kind": "act",
+  "dir": "r2c",
+  "read": "src/net/online.js:4139",
+  "sent": "server/src/index.js:4700",
+  "reached": true
+ },
+ {
+  "kind": "join",
+  "dir": "r2c",
+  "read": "src/net/online.js:4142",
+  "sent": "server/src/index.js:1904",
+  "reached": true
+ },
+ {
+  "kind": "leave",
+  "dir": "r2c",
+  "read": "src/net/online.js:4149",
+  "sent": "server/src/index.js:5312",
+  "reached": true
+ },
+ {
+  "kind": "trav",
+  "dir": "r2c",
+  "read": "src/net/online.js:4155",
+  "sent": "server/src/index.js:1921",
+  "reached": true
+ },
+ {
+  "kind": "renown",
+  "dir": "r2c",
+  "read": "src/net/online.js:4169",
+  "sent": "server/src/index.js:5166",
+  "reached": true
+ },
+ {
+  "kind": "guild",
+  "dir": "r2c",
+  "read": "src/net/online.js:4190",
+  "sent": "server/src/index.js:2973",
+  "reached": true
+ },
+ {
+  "kind": "pose",
+  "dir": "r2c",
+  "read": "src/net/online.js:4209",
+  "sent": "server/src/index.js:3717",
+  "reached": true
+ },
+ {
+  "kind": "chat",
+  "dir": "r2c",
+  "read": "src/net/online.js:4247",
+  "sent": "server/src/index.js:4952",
+  "reached": true
+ },
+ {
+  "kind": "holdem",
+  "dir": "r2c",
+  "read": "src/net/online.js:4285",
+  "sent": "server/src/index.js:5332",
+  "reached": true
+ },
+ {
+  "kind": "iliac",
+  "dir": "r2c",
+  "read": "src/net/online.js:4290",
+  "sent": "server/src/index.js:5632",
+  "reached": true
+ },
+ {
+  "kind": "gambit",
+  "dir": "r2c",
+  "read": "src/net/online.js:4295",
+  "sent": "server/src/index.js:5838",
+  "reached": true
+ },
+ {
+  "kind": "roll",
+  "dir": "r2c",
+  "read": "src/net/online.js:4301",
+  "sent": "server/src/index.js:5011",
+  "reached": true
+ },
+ {
+  "kind": "red",
+  "dir": "r2c",
+  "read": "src/net/online.js:4310",
+  "sent": "server/src/index.js:5046",
+  "reached": true
+ },
+ {
+  "kind": "smsg",
+  "dir": "r2c",
+  "read": "src/net/online.js:4326",
+  "sent": "server/src/staffMessage.js:32",
+  "reached": true
+ },
+ {
+  "kind": "restart",
+  "dir": "r2c",
+  "read": "src/net/online.js:4333",
+  "sent": "server/src/restartNotice.js:67",
+  "reached": true
+ },
+ {
+  "kind": "event",
+  "dir": "r2c",
+  "read": "src/net/online.js:4338",
+  "sent": "server/src/index.js:1907",
+  "reached": true
+ },
+ {
+  "kind": "home",
+  "dir": "r2c",
+  "read": "src/net/online.js:4345",
+  "sent": "server/src/index.js:1524",
+  "reached": true
+ },
+ {
+  "kind": "yard",
+  "dir": "r2c",
+  "read": "src/net/online.js:4355",
+  "sent": "server/src/yardWords.js:65",
+  "reached": true
+ },
+ {
+  "kind": "dm",
+  "dir": "r2c",
+  "read": "src/net/online.js:4358",
+  "sent": "server/src/index.js:5058",
+  "reached": true
+ },
+ {
+  "kind": "frozen",
+  "dir": "r2c",
+  "read": "src/net/online.js:4367",
+  "sent": "server/src/staffFreeze.js:132",
+  "reached": true
+ },
+ {
+  "kind": "muted",
+  "dir": "r2c",
+  "read": "src/net/online.js:4378",
+  "sent": "server/src/index.js:3187",
+  "reached": true
+ },
+ {
+  "kind": "law",
+  "dir": "r2c",
+  "read": "src/net/online.js:4387",
+  "sent": "server/src/index.js:3188",
+  "reached": true
+ },
+ {
+  "kind": "banned",
+  "dir": "r2c",
+  "read": "src/net/online.js:4387",
+  "sent": "server/src/index.js:3187",
+  "reached": true
+ },
+ {
+  "kind": "slowed",
+  "dir": "r2c",
+  "read": "src/net/online.js:4387",
+  "sent": "server/src/index.js:3032",
+  "reached": true
+ },
+ {
+  "kind": "lease",
+  "dir": "r2c",
+  "read": "src/net/online.js:4396",
+  "sent": "server/src/index.js:7488",
+  "reached": true
+ },
+ {
+  "kind": "social",
+  "dir": "r2c",
+  "read": "src/net/online.js:4401",
+  "sent": "server/src/index.js:12707",
+  "reached": true
+ },
+ {
+  "kind": "stp",
+  "dir": "r2c",
+  "read": "src/net/online.js:4428",
+  "sent": "server/src/index.js:4733",
+  "reached": true
+ },
+ {
+  "kind": "fol",
+  "dir": "r2c",
+  "read": "src/net/online.js:4432",
+  "sent": "server/src/staffFollow.js:70",
+  "reached": true
+ },
+ {
+  "kind": "back",
+  "dir": "r2c",
+  "read": "src/net/online.js:4436",
+  "sent": "server/src/characterHome.js:3589",
+  "reached": true
+ },
+ {
+  "kind": "rf",
+  "dir": "r2c",
+  "read": "src/net/online.js:4439",
+  "sent": "server/src/index.js:1445",
+  "reached": true
+ },
+ {
+  "kind": "hub",
+  "dir": "r2c",
+  "read": "src/net/online.js:4443",
+  "sent": "server/src/index.js:1539",
+  "reached": true
+ },
+ {
+  "kind": "n",
+  "dir": "r2c",
+  "read": "src/net/online.js:4448",
+  "sent": "server/src/index.js:1787",
+  "reached": true
+ },
+ {
+  "kind": "found",
+  "dir": "r2c",
+  "read": "src/net/online.js:4451",
+  "sent": "server/src/index.js:2059",
+  "reached": true
+ },
+ {
+  "kind": "ldo",
+  "dir": "r2c",
+  "read": "src/net/online.js:4462",
+  "sent": "server/src/index.js:1909",
+  "reached": true
+ },
+ {
+  "kind": "cfg",
+  "dir": "r2c",
+  "read": "src/net/online.js:4466",
+  "sent": "server/src/index.js:4763",
+  "reached": true
+ },
+ {
+  "kind": "party",
+  "dir": "r2c",
+  "read": "src/net/online.js:4471",
+  "sent": "server/src/index.js:4838",
+  "reached": true
+ },
+ {
+  "kind": "amap",
+  "dir": "r2c",
+  "read": "src/net/online.js:4480",
+  "sent": "server/src/index.js:4895",
+  "reached": true
+ },
+ {
+  "kind": "quest",
+  "dir": "r2c",
+  "read": "src/net/online.js:4494",
+  "sent": "server/src/index.js:4866",
+  "reached": true
+ },
+ {
+  "kind": "error",
+  "dir": "r2c",
+  "read": "src/net/online.js:4512",
+  "sent": "server/src/index.js:2427",
+  "reached": true
+ },
+ {
+  "kind": "poses",
+  "dir": "r2c",
+  "read": "src/net/online.js:3690",
+  "sent": "src/net/wire.js:2030",
+  "reached": true
+ },
+ {
+  "kind": "fb",
+  "dir": "r2c",
+  "read": "src/net/online.js:3691",
+  "sent": "src/net/wire.js:2039",
+  "reached": true
+ },
+ {
+  "kind": "pong",
+  "dir": "r2c",
+  "read": null,
+  "sent": "server/src/index.js:1118",
+  "reached": false
+ }
+]
