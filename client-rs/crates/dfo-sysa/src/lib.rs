@@ -12,6 +12,7 @@ pub mod acquire_watch;
 pub mod affiliations;
 pub mod alchemy_items;
 pub mod ambient_text;
+pub mod answer_pipeline;
 pub mod appearances;
 pub mod belt_lantern;
 pub mod biography;
