@@ -116,8 +116,15 @@ impl Input {
                 Action::Hold(h) if down => {
                     self.held.insert(h);
                 }
+                // Another key still down on the same action keeps it held.
                 Action::Hold(h) => {
-                    self.held.remove(&h);
+                    let still = self
+                        .down
+                        .iter()
+                        .any(|d| binds.actions(*d).into_iter().filter_map(action_of).any(|a| a == Action::Hold(h)));
+                    if !still {
+                        self.held.remove(&h);
+                    }
                 }
                 Action::Press(i) if fresh => self.presses.push(i),
                 Action::CenterView if fresh => self.pitch = 0.0,
@@ -225,6 +232,13 @@ mod tests {
         i.button(&b, Key(K::KeyW), false);
         let t = i.take_tick();
         assert!(t.contains(&Intent::Interact) && !moves(&t).forward);
+        // Two keys on one action: letting go of one keeps the walk.
+        let mut b = b;
+        b.dicts[1].keys.insert("MoveForwards".into(), "ArrowUp".into());
+        i.button(&b, Key(K::KeyW), true);
+        i.button(&b, Key(K::ArrowUp), true);
+        i.button(&b, Key(K::ArrowUp), false);
+        assert!(moves(&i.take_tick()).forward);
     }
 
     #[test]

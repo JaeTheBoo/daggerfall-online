@@ -134,8 +134,12 @@ impl Bindings {
     /// The actions on `b` in either dict.
     pub fn actions(&self, b: Button) -> Vec<&str> {
         let code = code_of(b);
-        let mut out: Vec<&str> = self.dicts.iter().flat_map(|d| d.holders(&code)).collect();
-        out.dedup();
+        let mut out: Vec<&str> = Vec::new();
+        for a in self.dicts.iter().flat_map(|d| d.holders(&code)) {
+            if !out.contains(&a) {
+                out.push(a);
+            }
+        }
         out
     }
 

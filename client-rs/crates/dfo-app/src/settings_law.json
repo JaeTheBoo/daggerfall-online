@@ -173,8 +173,9 @@
   "key": "pref:landViewDistance",
   "label": "Land view distance",
   "help": "How far the land around you is drawn, in map squares: up to 6 with the enhanced outdoors, and up to 4 on the classic UI or with the outdoors off.",
-  "kind": "switch",
-  "default": "5"
+  "kind": "blocked",
+  "default": "5",
+  "blocked": "This setting is not in this client yet."
  },
  {
   "item": "Experimental/TerrainDistance",
@@ -1732,8 +1733,9 @@
   "key": "pref:blood-gore",
   "label": "Blood",
   "help": "Stains stay on floors and walls where blood lands. A big killing blow sprays it further, and a heavy hit on you splashes a few drops on the screen. The slider sets how much, from Light to Abattoir; Off keeps the classic splash that fades away.",
-  "kind": "switch",
-  "default": "normal"
+  "kind": "blocked",
+  "default": "normal",
+  "blocked": "This setting is not in this client yet."
  },
  {
   "item": "feat:naval-combat",
@@ -2079,8 +2081,9 @@
   "key": "pref:quickbarStyle",
   "label": "Quick slots",
   "help": "Diamond puts 4 slots in a diamond at the bottom left, on keys 1 to 4. Hotbar puts 10 above your health bars on keys 1 to 0; Diamonds makes them diamonds. Drag an item or spell onto a slot, or point at it and press the key. Off hides them, but their keys still work.",
-  "kind": "switch",
-  "default": "hotbar"
+  "kind": "blocked",
+  "default": "hotbar",
+  "blocked": "This setting is not in this client yet."
  },
  {
   "item": "GUI/Crosshair",

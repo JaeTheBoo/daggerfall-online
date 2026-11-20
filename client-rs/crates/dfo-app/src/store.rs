@@ -197,7 +197,7 @@ pub fn write_lines(path: &Path, values: &BTreeMap<String, String>) -> Result<(),
     std::fs::write(path, text).map_err(|e| e.to_string())
 }
 
-/// The stored values: only what differs from the law's default is kept.
+/// The stored values: every value the player has set, kept as the law words it.
 #[derive(Debug, Default)]
 pub struct Store {
     values: BTreeMap<String, String>,
@@ -295,6 +295,7 @@ mod tests {
         assert_eq!(format_value(light, "True"), "On");
         assert_eq!(step_value(light, "True", 1, false).as_deref(), Some("False"));
         assert_eq!(law("Video/VSync").unwrap().kind, "blocked", "the JS's law: not operable here");
+        assert!(!Store::default().step("feat:blood", 1, false), "a choice pref is never stepped as a switch");
     }
 
     #[test]

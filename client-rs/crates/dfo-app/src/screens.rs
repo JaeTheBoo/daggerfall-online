@@ -905,6 +905,16 @@ impl Screens {
         self.asks.push((id, ask));
     }
 
+    /// The world dropped or replaced its question: its box goes unanswered, and the Prompt window with it.
+    fn withdraw_questions(&mut self) {
+        let gone: Vec<u32> = self.asks.iter().filter(|(_, a)| matches!(a, Ask::World(_))).map(|(id, _)| *id).collect();
+        self.asks.retain(|(id, _)| !gone.contains(id));
+        self.boxes.boxes.retain(|b| !gone.contains(&b.id));
+        if self.boxes.done() && self.shown() == Some(Screen::Prompt) {
+            self.close();
+        }
+    }
+
     /// A box was answered: its request goes to the world, or its value to the store.
     fn answered(&mut self, a: Answered) {
         self.boxes.advance(Vec::new());
@@ -1040,6 +1050,7 @@ impl Screens {
         let p = ctx.player;
         match &p.prompt {
             Some(q) if self.asked != Some(q.id) => {
+                self.withdraw_questions();
                 self.asked = Some(q.id);
                 let kind = if q.yes_no { BoxKind::YesNo } else { BoxKind::Click };
                 self.ask(Ask::World(q.id), q.rows.clone(), kind);
@@ -1048,12 +1059,19 @@ impl Screens {
                 }
             }
             Some(_) => {}
-            None => self.asked = None,
+            None if self.asked.is_some() => {
+                self.withdraw_questions();
+                self.asked = None;
+            }
+            None => {}
         }
         if let Some(lv) = &p.level_up {
+            // Kept until the world's answer moves the pool: over the wire that takes frames, not one tick.
             if self.pool_was.is_some_and(|was| was != lv.pool) {
                 self.sounds.push(BUTTON_CLICK);
+                self.pool_was = None;
             }
+        } else {
             self.pool_was = None;
         }
         let want = world_screen(p).filter(|s| *s != Screen::Prompt);
@@ -1803,6 +1821,31 @@ mod tests {
         assert!(!s.key(KeyCode::F6, true, false, &ctx) && !s.is_open());
         assert!(!s.key(KeyCode::KeyW, true, false, &ctx));
         assert!(!s.click(10.0, 10.0, false, &ctx));
+    }
+
+    #[test]
+    fn a_raise_clicks_when_the_worlds_answer_moves_the_pool() {
+        let mut s = Screens::new(None, None);
+        let mut p = Player { level_up: Some(dfo_intent::LevelUp { pool: 3, ..Default::default() }), ..player() };
+        s.pool_was = Some(3);
+        s.watch(&ctx(&p));
+        assert!(s.sounds.is_empty(), "no answer yet: no click, and the raise is still awaited");
+        p.level_up.as_mut().unwrap().pool = 2;
+        s.watch(&ctx(&p));
+        s.watch(&ctx(&p));
+        assert_eq!(s.sounds, [BUTTON_CLICK]);
+    }
+
+    #[test]
+    fn a_question_the_world_drops_leaves_no_box() {
+        let mut s = Screens::new(None, None);
+        let mut p = player();
+        p.prompt = Some(dfo_intent::Prompt { id: 7, rows: vec!["Take part in PvP?".into()], yes_no: true });
+        s.watch(&ctx(&p));
+        assert!(!s.boxes.done());
+        p.prompt = None;
+        s.watch(&ctx(&p));
+        assert!(s.boxes.done() && s.asks.is_empty());
     }
 
     #[test]

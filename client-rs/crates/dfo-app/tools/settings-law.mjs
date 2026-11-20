@@ -58,6 +58,8 @@ for (const tab of CATEGORIES) {
         const key = `pref:${c.key}`;
         const row = { item, key, label: f.title, help: f.note ?? '', kind: 'switch', default: String(c.initial ?? false) };
         if (c.tiers) Object.assign(row, { kind: 'enum', encode: 'token', values: c.tiers.map(([v]) => String(v)), words: c.tiers.map(([, w]) => w) });
+        // A slider or choice pref has no law here: blocked, so a switch never overwrites its value.
+        else if (typeof (c.initial ?? false) !== 'boolean') Object.assign(row, { kind: 'blocked', blocked: 'This setting is not in this client yet.' });
         items.push(row);
       } else {
         items.push({ item, key: item, label: f.title, help: f.note ?? '', kind: 'blocked', default: '', blocked: 'Mod settings are not in this client yet.' });
