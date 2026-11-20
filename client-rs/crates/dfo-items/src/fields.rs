@@ -127,6 +127,7 @@ pub fn valid_item_field(name: &str, v: &Value) -> FieldCheck {
             };
             let max = d.max.unwrap_or(f64::INFINITY);
             if js::utf16_len(s) as f64 > max {
+                // shortcut: a cut through a surrogate pair keeps the lone high half in JS; a Rust String cannot, so it reads U+FFFD
                 let units: Vec<u16> = s.encode_utf16().take(max as usize).collect();
                 return FieldCheck::Cut(String::from_utf16_lossy(&units));
             }

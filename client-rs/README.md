@@ -32,3 +32,17 @@ A claim's room word is read whole (`gs::room`), its pieces judged by an `ItemLaw
 crate yet, so `read_up` takes every piece as an item and the tests pass the JS law's verdicts (`fixtures/gs/items.json`)
 through `read_up_with`. A stand's grant (`gs::grant::stand_grant`) and an act's records (`gs::up::act_record`) are
 held to the JS on every case too.
+
+## The item law, names and sigils (`dfo-items`)
+
+- `conformance/itemlaw.fixture.mjs` writes the item law's tables (`data/law.json`) and its answers on a few thousand
+  honest and forged items. `dfo_items::law::WireLaw` answers the gs wire's `room::ItemLaw` with that law, and the gs
+  claim cases get the JS verdicts through it. A book's file price reads the file through `law::ArenaData`.
+- `conformance/itemnames.fixture.mjs` writes the name filter's Unicode tables and the names' data (`data/names.json`),
+  and the JS's answers on texts, items and painting draws. Names are the default locale's (English).
+- `conformance/sigils.fixture.mjs` writes the sigil stages and the sets' words at each stage (`data/sigils.json`), and
+  the JS's answers on sigils and worn sets.
+- The DFRandom draws (`dfo_items::dfrandom`, `dfo_items::painting`) are bit-exact with `formats/dfRandom.js`. A
+  painting's PAINT.DAT records and TEXT.RSC variant counts come through `painting::PaintSource`.
+
+After the JS changes a table, copy the fixture's file over the crate's `data/` copy: a test fails until they match.

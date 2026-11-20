@@ -45,6 +45,16 @@ fn name_at(i: f64) -> &'static str {
         .unwrap_or("")
 }
 
+/// `MATERIAL_NAMES[key]`: the key read as a property key, so "3" names Elven and "x" nothing.
+fn name_by_key(v: &serde_json::Value) -> &'static str {
+    let key = js::value_to_string(v);
+    MATERIAL_NAMES
+        .iter()
+        .enumerate()
+        .find(|(i, _)| i.to_string() == key)
+        .map_or("", |(_, n)| *n)
+}
+
 /// `materialName(item)`: the metal's (or Leather's, or Chain's) name, empty where there is none.
 pub fn material_name(item: &Item) -> &'static str {
     if item.in_group("Armor") {
@@ -55,9 +65,16 @@ pub fn material_name(item: &Item) -> &'static str {
         if m == ARMOR_CHAIN as f64 || m == ARMOR_CHAIN2 as f64 {
             return "Chain";
         }
-        return name_at((js::to_int32(item.num_or("material", 0.0)) & 0xff) as f64);
+        let m = match item.get("material") {
+            None | Some(serde_json::Value::Null) => 0.0,
+            m => js::to_number(m),
+        };
+        return name_at((js::to_int32(m) & 0xff) as f64);
     }
-    name_at(item.num_or("material", 0.0))
+    match item.get("material") {
+        None | Some(serde_json::Value::Null) => MATERIAL_NAMES[0],
+        Some(v) => name_by_key(v),
+    }
 }
 
 /// `conditionWord(item)`: the condition's word, or the bare number where the piece has no sane maximum.

@@ -159,7 +159,7 @@ pub fn template_string(v: Option<&Value>) -> String {
 
 /// `Number(s)` of a string: JS's numeric literal grammar, whitespace trimmed, empty as 0.
 pub fn string_to_number(s: &str) -> f64 {
-    let t = s.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}');
+    let t = trim(s);
     if t.is_empty() {
         return 0.0;
     }
@@ -420,6 +420,26 @@ pub fn key_of(kind: &str, key: &str) -> String {
     b = (b ^ (ua(b) >> 16) as i32).wrapping_mul(2246822507_u32 as i32)
         ^ (a ^ (ua(a) >> 13) as i32).wrapping_mul(3266489909_u32 as i32);
     base36(4_294_967_296 * (2_097_151 & b as i64) as u64 + ua(a) as u64)
+}
+
+/// Whether a char is one `String.prototype.trim` strips: JS WhiteSpace and LineTerminator.
+pub fn is_js_space(c: char) -> bool {
+    matches!(
+        c,
+        '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'
+            ..='\u{200a}'
+                | '\u{2028}'
+                | '\u{2029}'
+                | '\u{202f}'
+                | '\u{205f}'
+                | '\u{3000}'
+                | '\u{feff}'
+    )
+}
+
+/// `s.trim()`.
+pub fn trim(s: &str) -> &str {
+    s.trim_matches(is_js_space)
 }
 
 #[cfg(test)]

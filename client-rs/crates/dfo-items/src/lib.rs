@@ -2,7 +2,9 @@
 //! templates (`src/systems/item/itemTemplates.js`), materials and armour (`src/systems/armorMaterials.js`,
 //! `src/characters/weapons.js`), worth and condition, stacks and weights (`src/systems/inventory.js`), equipping
 //! (`src/systems/equip.js`), the card's words (`src/systems/item/itemInfo.js`), the piece book's print
-//! (`src/net/realm/pieceBook.js`) and the loot list's bounds.
+//! (`src/net/realm/pieceBook.js`) and the loot list's bounds; the item law the wire judges a piece by (`law`), an item's
+//! names and the name filter (`naming`, `namefilter`), a sigil's and a set's words (`sigils`), and the DFRandom draws
+//! (`dfrandom`, `painting`).
 //!
 //! The server decides: these rules only show an item and predict what the server will answer. `conformance/
 //! items.fixture.mjs` runs the JS over every template and a few thousand items; `tests/conformance.rs` holds this
@@ -21,10 +23,14 @@ pub mod law;
 pub mod lawdata;
 pub mod loot;
 pub mod marks;
+pub mod namefilter;
+pub mod naming;
+pub mod painting;
 pub mod piece;
 pub mod powers;
 pub mod rarity;
 pub mod rri;
+pub mod sigils;
 pub mod templates;
 pub mod value;
 pub mod weapons;
