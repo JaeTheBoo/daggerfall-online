@@ -681,15 +681,12 @@ impl Owners {
                 take = t;
                 said = s;
                 is_page = crate::js::strict_eq(take.as_ref(), page);
-            } else if nullish(have) && empty(page) {
-                is_page = true;
-            } else if rule == "once" && unset(have) {
-                is_page = true;
-            } else if rule == "rises" && is_safe(page) && !(crate::js::to_number(have) >= n(page).unwrap_or(f64::NAN)) {
-                is_page = true;
-            } else if rule == "book" && book_within(have, page) {
-                is_page = true;
-            } else if rule == "falls" && falls_within(have, page) {
+            } else if (nullish(have) && empty(page))
+                || (rule == "once" && unset(have))
+                || (rule == "rises" && is_safe(page) && !(crate::js::to_number(have) >= n(page).unwrap_or(f64::NAN)))
+                || (rule == "book" && book_within(have, page))
+                || (rule == "falls" && falls_within(have, page))
+            {
                 is_page = true;
             } else if key == "factionRep" && self.held_page.contains(key) && self.standing_held {
                 take = Some(all_reps_over(page, have));

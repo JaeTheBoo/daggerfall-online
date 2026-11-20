@@ -3,6 +3,9 @@
 //! it ports and what it leaves out. The servers referee every outcome; the rules the JS client still decides are
 //! listed in `crates/dfo-rulesc/README.md` under CLIENT-DECIDES.
 
+// `!(a > b)` is the JS's own test, true when either side is NaN: the ports keep it word for word.
+#![allow(clippy::neg_cmp_op_on_partial_ord)]
+
 pub mod js;
 
 // src/net: the laws the relay and the homes share with the page

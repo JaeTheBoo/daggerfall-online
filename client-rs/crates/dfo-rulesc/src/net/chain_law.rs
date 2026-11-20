@@ -157,9 +157,8 @@ impl Plan<'_> {
 /// `chainPlan`: what the works must make, and in what order, for `inputs` to be held. `held(key)` the Stores and
 /// what is carried, `track` the book's track view, `room(key)` the Stores' room for a product (Infinity: no bound).
 pub fn chain_plan(inputs: &[Value], held: &dyn Fn(&str) -> f64, track: Track, room: &dyn Fn(&str) -> f64) -> ChainPlan {
-    let rank_of = |r: &Work| -> f64 {
-        r.xp.and_then(|x| track(x)).and_then(|t| t.get("rank").and_then(Value::as_f64)).unwrap_or(0.0)
-    };
+    let rank_of =
+        |r: &Work| -> f64 { r.xp.and_then(track).and_then(|t| t.get("rank").and_then(Value::as_f64)).unwrap_or(0.0) };
     fn cover(
         p: &mut Plan,
         key: &str,

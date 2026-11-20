@@ -24,7 +24,7 @@ fn count(v: Option<&Value>, most: f64) -> bool {
 
 fn region_key_ok(k: &str) -> bool {
     let x = string_to_number(k);
-    number_to_string(x) == k && x >= 0.0 && x < REGIONS
+    number_to_string(x) == k && (0.0..REGIONS).contains(&x)
 }
 
 fn law_map_ok(v: Option<&Value>) -> bool {
