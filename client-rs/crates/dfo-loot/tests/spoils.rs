@@ -8,7 +8,9 @@ use dfo_loot::generate::Gen;
 use dfo_loot::rarity::{Ladder, Source};
 use dfo_loot::shared::seeded_rolls;
 use dfo_loot::spoils::kit::{self, GemSource, SpoilsData, SPOILS_JSON};
-use dfo_loot::spoils::{elite, gate, list_value, Mint};
+use dfo_loot::spoils::{
+    delve, dragon, elite, gate, ketch, list_value, raid, serpent, staff, starfall, super_dungeon, Mint,
+};
 use serde_json::{json, Map, Value};
 
 /// The generator as the fixture's part booted it.
@@ -219,8 +221,13 @@ fn elite_matches_the_js() {
                 let level = if a[2].is_null() { f(&e["level"]) } else { f(&a[2]) };
                 let mut granted = e.get("_eliteLoot") == Some(&Value::Bool(true));
                 let (mut r, n) = counted(&seed());
-                let laid =
-                    elite::grant_elite_loot(m, e.get("eliteFoe") == Some(&Value::Bool(true)), &mut granted, level, &mut r);
+                let laid = elite::grant_elite_loot(
+                    m,
+                    e.get("eliteFoe") == Some(&Value::Bool(true)),
+                    &mut granted,
+                    level,
+                    &mut r,
+                );
                 let out = if laid.is_empty() && n.get() == 0 { Value::Null } else { items(&laid) };
                 json!({ "items": out, "n": n.get() })
             }
@@ -231,4 +238,54 @@ fn elite_matches_the_js() {
 
 fn gen_state(file: &str) -> Value {
     common::cases(file).into_iter().find(|c| c[0] == "state").map(|c| c[2].clone()).unwrap_or(Value::Null)
+}
+
+#[test]
+fn events_match_the_js() {
+    let gen = gen_of("spoils-events.json");
+    let pile: Vec<Item> = common::cases("spoils-events.json")
+        .into_iter()
+        .find(|c| c[0] == "pile")
+        .and_then(|c| c[2].as_array().cloned())
+        .unwrap_or_default()
+        .iter()
+        .map(|v| Item::from_value(v).unwrap_or_default())
+        .collect();
+    check("spoils-events.json", 3000, |name, a| {
+        let mut ladder = Ladder::new(&gen.rules);
+        ladder.on = ladder_on(a);
+        if name == "vault" {
+            ladder.sigil_online = a[6] == true;
+        }
+        let m = Mint { gen: &gen, ladder: &ladder };
+        let (s, lv) = (a.first().map_or(0.0, f), a.get(1).map_or(0.0, f));
+        let stood = |v: &Value| v == "stood";
+        match name {
+            "state" => gen_state("spoils-events.json"),
+            "pile" => Value::Array(pile.iter().map(Item::to_value).collect()),
+            "sd" => list_value(&super_dungeon::sd_spoils_list(m, s, lv)),
+            "raid" => list_value(&raid::raid_spoils_list(m, s, lv, a[2].as_f64(), a[3] == true)),
+            "dragon" => list_value(&dragon::dragon_spoils_list(m, s, lv, stood(&a[2]))),
+            "staff" => list_value(&staff::staff_spoils_list(m, s, lv, f(&a[2]))),
+            "ketch" => list_value(&ketch::ketch_spoils_list(m, s, lv)),
+            "star" => list_value(&starfall::star_spoils_list(m, s, lv, f(&a[2]), f(&a[3]))),
+            "serpent" => list_value(&serpent::serpent_spoils_list(m, s, lv, stood(&a[2]))),
+            "vault" => {
+                let ty = if a[1].is_null() { f64::NAN } else { f(&a[1]) };
+                let level = f(&a[3]);
+                let source = delve::vault_source(ty, a[2] == true, level);
+                let used = if a[4] == true { delve::vault_source(f64::NAN, false, level) } else { source.clone() };
+                let none = a[5] == true;
+                let (mut r, n) = counted(a[0].as_str().unwrap_or(""));
+                let out = delve::roll_vault(m, || if none { Vec::new() } else { pile.clone() }, level, &used, &mut r);
+                let src = json!({
+                    "kind": source.kind, "tier": num(source.tier), "boss": source.boss,
+                    "qualityMult": num(source.quality_mult), "family": source.family,
+                    "rollerLevel": source.roller_level.map(num),
+                });
+                json!({ "source": src, "out": items(&out), "n": n.get() })
+            }
+            _ => panic!("unknown case {name}"),
+        }
+    });
 }

@@ -4,10 +4,10 @@
 //! The pay law (passes, seeds, the Panoply's odds, the Legendary share) and the gold, keys and words are
 //! `dfo_events::elite::{pay, spire}`.
 
-use dfo_events::elite::pay::{
-    eg_legendary_share, eg_panoply_hit, eg_pass_seed, eg_spoils_passes, EG_LORD_ARM_IN,
+use dfo_events::elite::pay::{eg_legendary_share, eg_panoply_hit, eg_pass_seed, eg_spoils_passes, EG_LORD_ARM_IN};
+use dfo_events::elite::spire::{
+    eg_reliquary_panoply, eg_reliquary_seed, eg_spoils_gold, EG_EMBERS_MAX, EG_RELIQUARIES_MAX,
 };
-use dfo_events::elite::spire::{eg_reliquary_panoply, eg_reliquary_seed, eg_spoils_gold, EG_EMBERS_MAX, EG_RELIQUARIES_MAX};
 use dfo_items::Item;
 use serde_json::Value;
 

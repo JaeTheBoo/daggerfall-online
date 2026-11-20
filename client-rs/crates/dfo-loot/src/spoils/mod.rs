@@ -8,9 +8,17 @@
 // `!(x < y)` keeps the JS's NaN behaviour.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
+pub mod delve;
+pub mod dragon;
 pub mod elite;
 pub mod gate;
+pub mod ketch;
 pub mod kit;
+pub mod raid;
+pub mod serpent;
+pub mod staff;
+pub mod starfall;
+pub mod super_dungeon;
 
 use dfo_items::Item;
 use dfo_travel::weather::SeededRng;
