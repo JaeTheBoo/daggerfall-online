@@ -6,6 +6,7 @@
 
 use std::collections::HashMap;
 
+use dfo_js::jsmath::hypot;
 use dfo_js::{imul, round};
 
 /// An aperture's record: tile x, tile y, the tile's origin in the mesh's frame, the metres a whole tile of u and of v
@@ -18,37 +19,6 @@ pub const APERTURE_CELL_REC: usize = 6;
 pub const APERTURE_MIN_COVER: f64 = 0.02;
 /// Two records of one tile whose frames agree this closely (metres) are one window.
 pub const APERTURE_MERGE: f64 = 0.02;
-
-/// V8's Math.hypot (scaled by the largest, Kahan-summed squares).
-fn hypot(values: &[f64]) -> f64 {
-    let mut max = 0f64;
-    let mut nan = false;
-    for &v in values {
-        if v.is_nan() {
-            nan = true;
-        } else if v.abs() > max {
-            max = v.abs();
-        }
-    }
-    if max == f64::INFINITY {
-        return f64::INFINITY;
-    }
-    if nan {
-        return f64::NAN;
-    }
-    if max == 0.0 {
-        return 0.0;
-    }
-    let (mut sum, mut comp) = (0f64, 0f64);
-    for &v in values {
-        let n = v.abs() / max;
-        let s = n * n - comp;
-        let p = sum + s;
-        comp = (p - sum) - s;
-        sum = p;
-    }
-    sum.sqrt() * max
-}
 
 /// A polygon (flat [u, v, ...]) clipped to one side of an axis line.
 fn clip_poly(poly: &[f64], axis: usize, at: f64, keep_greater: bool) -> Vec<f64> {

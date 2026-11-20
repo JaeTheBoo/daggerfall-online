@@ -26,6 +26,7 @@ pub mod deep;
 pub mod deepwaters;
 pub mod dress;
 pub mod ether;
+pub mod far_field;
 pub mod floracover;
 pub mod gateroads;
 pub mod groundedge;
