@@ -7,7 +7,7 @@ import * as M from '../../../src/characters/enemy/enemyMotor.js';
 import { setPref } from '../../../src/systems/uiPrefs.js';
 import { tickTactics } from '../../../src/ai/tactics.js';
 import { rulesdCases, mulberry32, recorder } from './cases.mjs';
-import { level, build } from './ai_level.mjs';
+import { level, build, FIELDS } from './ai_level.mjs';
 
 setPref('enhancedAI', false);
 
@@ -80,13 +80,6 @@ for (let n = 0; n < 200; n++) {
 console.log(`ai_enemy_motor: ${write('ai_enemy_motor.json')} cases`);
 
 // ---- the scripted runs ------------------------------------------------------------------------------------------
-const FIELDS = (ai) => [
-  ai.feet[0], ai.feet[1], ai.feet[2], ai.yaw, ai.moving, ai.detected, ai.inSight, ai.obstacleDetected, ai.fallDetected,
-  ai.giveUpTimer, ai.avoidObstaclesTimer, v3(ai.destination), ai.searchMult, ai.velY, ai.isGrounded, ai.lastHadLOSTimer,
-  ai.doorKey ?? null, ai.landedFall, ai.wouldBeSpawned, ai.hasEncounteredPlayer, ai.justEncountered, ai.canAct ?? null,
-  ai.hurtKnock, ai.knockbackSpeed, ai.fleeLeft, ai.walkArrived ?? null, v3(ai.predictedTargetPos), ai.stopDistance,
-  ai.lastGroundedY, ai._dist, ai._following, ai.checkingClockwise, v3(ai.detourDestination), ai.foundDoor,
-];
 
 /** One run: a foe, a player walking a path, events by frame. The JS drives; the frames go to the fixture. */
 function run(name, spec) {

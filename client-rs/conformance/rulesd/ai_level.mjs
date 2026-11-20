@@ -41,3 +41,13 @@ export function build(buckets, ground) {
   col.move = (...a) => ({ ...move(...a), sides: false });
   return col;
 }
+
+/** A motor's state as the runs record it; tests/ai_kit's `fields` reads the same off the Rust foe. */
+export const FIELDS = (ai) => [
+  ai.feet[0], ai.feet[1], ai.feet[2], ai.yaw, ai.moving, ai.detected, ai.inSight, ai.obstacleDetected, ai.fallDetected,
+  ai.giveUpTimer, ai.avoidObstaclesTimer, V3(ai.destination), ai.searchMult, ai.velY, ai.isGrounded, ai.lastHadLOSTimer,
+  ai.doorKey ?? null, ai.landedFall, ai.wouldBeSpawned, ai.hasEncounteredPlayer, ai.justEncountered, ai.canAct ?? null,
+  ai.hurtKnock, ai.knockbackSpeed, ai.fleeLeft, ai.walkArrived ?? null, V3(ai.predictedTargetPos), ai.stopDistance,
+  ai.lastGroundedY, ai._dist, ai._following, ai.checkingClockwise, V3(ai.detourDestination), ai.foundDoor,
+];
+const V3 = (p) => (p ? [p[0], p[1], p[2]] : null);
