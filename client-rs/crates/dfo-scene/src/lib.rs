@@ -29,6 +29,7 @@ pub mod climate;
 pub mod doors;
 pub mod dungeon;
 pub mod elite;
+pub mod events;
 pub mod ghostfence;
 pub mod impostor;
 pub mod interior;
