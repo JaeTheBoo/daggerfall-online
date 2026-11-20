@@ -52,6 +52,8 @@ pub mod underwater;
 pub mod fish;
 // src/world/interior/interiorShared.js, src/world/interior/interiorRoomLoot.js
 pub mod interior;
+// src/world/dungeon/curatedRecords.js
+pub mod curated_records;
 // src/world/dungeon/delveSites.js, src/world/dungeon/curatedLab.js
 pub mod delve;
 // src/world/urban/townLook.js

@@ -11,6 +11,7 @@ pub mod hero;
 pub mod keyart;
 pub mod kit;
 pub mod platform;
+pub mod platform_art;
 pub mod room;
 /// The ruin under and round a hall (src/world/eliteGates/egRuin.js).
 pub mod ruin;

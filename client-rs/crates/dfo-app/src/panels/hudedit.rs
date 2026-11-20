@@ -257,7 +257,7 @@ mod tests {
         let mut a = HudArrange::default();
         a.prefs.enhanced = true;
         a.layout.save("health", Some(PieceLayout { l: 2.0, ..PieceLayout::default() }));
-        a.apply(&mut q, &[0..3], &[("health", 0..1)]);
+        a.apply(&mut q, std::slice::from_ref(&(0..3)), &[("health", 0..1)]);
         let right = q[0].x + q[0].w;
         assert!(q[0].w > 150.0, "the fill stretched: {}", q[0].w);
         assert_eq!((q[1].x, q[1].w), (q[0].x + 2.0, 6.0), "the label stays left, its shape kept");

@@ -13,6 +13,8 @@ dfo-ui-world = { path = "../dfo-ui-world" }
 dfo-actors = { path = "../dfo-actors" }
 dfo-ui-social = { path = "../dfo-ui-social" }
 dfo-trades = { path = "../dfo-trades" }
+# menu_picture: a piece's inventory picture
+dfo-items = { path = "../dfo-items" }
 dfo-society = { path = "../dfo-society" }
 dfo-arena = { path = "../dfo-arena" }
 dfo-ui-cards = { path = "../dfo-ui-cards" }

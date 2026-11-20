@@ -656,7 +656,7 @@ pub fn capital_art() -> BTreeMap<u32, Picture> {
             },
         ),
     );
-    imperial_art(&mut out);
+    imperial_art(&mut out, |r, s, g, w, h, t| painted(r, s, g, w, h, t));
     capital_tree_art(&mut out);
     out
 }
@@ -668,7 +668,10 @@ const WINDOW: [i32; 4] = [16, 30, 48, 86];
 const MULLION: i32 = 31;
 const TRANSOM: i32 = 50;
 
-fn imperial_art(out: &mut BTreeMap<u32, Picture>) {
+/// A picture painter: [`painted`], or a reader of the ramps alone (`imperial_windows`).
+pub(crate) type Painter = fn(&[Ramp], u32, f64, i32, i32, &dyn Fn(i32, i32) -> Tone) -> Picture;
+
+pub(crate) fn imperial_art(out: &mut BTreeMap<u32, Picture>, paint: Painter) {
     let [wx0, wy0, wx1, wy1] = WINDOW;
     let glass = ramp(&[c(26, 32, 44), c(52, 62, 80), c(86, 100, 120), c(130, 146, 164)], 12);
     let inside = ramp(&[c(40, 34, 28), c(66, 58, 48), c(94, 84, 70), c(122, 110, 94)], 12);
@@ -744,7 +747,7 @@ fn imperial_art(out: &mut BTreeMap<u32, Picture>) {
     let (w, h) = (64, 128);
     out.insert(
         art::FACADE_OCHRE,
-        painted(
+        paint(
             &[
                 ramp28(&[c(110, 76, 40), c(160, 116, 64), c(192, 150, 94), c(216, 182, 130)]),
                 glass.clone(),
@@ -756,7 +759,7 @@ fn imperial_art(out: &mut BTreeMap<u32, Picture>) {
             0.07,
             w,
             h,
-            |x, y| {
+            &|x, y| {
                 if let Some(t) = pane(x, y).or_else(|| surround(x, y)) {
                     return t;
                 }
@@ -777,7 +780,7 @@ fn imperial_art(out: &mut BTreeMap<u32, Picture>) {
     let fire = noise(0x9201, 16);
     out.insert(
         art::FACADE_BRICK,
-        painted(
+        paint(
             &[
                 ramp28(&[c(62, 26, 16), c(120, 52, 34), c(164, 82, 56), c(200, 124, 90)]),
                 glass.clone(),
@@ -788,7 +791,7 @@ fn imperial_art(out: &mut BTreeMap<u32, Picture>) {
             0.06,
             w,
             h,
-            |x, y| {
+            &|x, y| {
                 if let Some(t) = pane(x, y).or_else(|| surround(x, y)) {
                     return t;
                 }
@@ -807,7 +810,7 @@ fn imperial_art(out: &mut BTreeMap<u32, Picture>) {
     let (kx, ky, kr) = (32.0, (wy0 + 14) as f64, 16.0);
     out.insert(
         art::FACADE_WHITE,
-        painted(
+        paint(
             &[
                 ramp28(&[c(124, 120, 110), c(160, 156, 146), c(184, 180, 170), c(204, 200, 190)]),
                 glass.clone(),
@@ -818,7 +821,7 @@ fn imperial_art(out: &mut BTreeMap<u32, Picture>) {
             0.05,
             w,
             h,
-            |x, y| {
+            &|x, y| {
                 let d = hypot(&[x as f64 + 0.5 - kx, y as f64 + 0.5 - ky]);
                 if (y as f64) < ky && x >= wx0 && x < wx1 {
                     if d < kr - 2.0 {
@@ -843,7 +846,7 @@ fn imperial_art(out: &mut BTreeMap<u32, Picture>) {
     let ashlar = Masonry::new(0x9401, courses([14, 18], [20, 32], 0.12, 0.015));
     out.insert(
         art::FACADE_STONE,
-        painted(&[stone.clone(), glass.clone(), frame.clone(), stone.clone()], 0x9402, 0.05, w, h, |x, y| {
+        paint(&[stone.clone(), glass.clone(), frame.clone(), stone.clone()], 0x9402, 0.05, w, h, &|x, y| {
             if let Some(t) = pane(x, y).or_else(|| surround(x, y)) {
                 return t;
             }
@@ -856,7 +859,7 @@ fn imperial_art(out: &mut BTreeMap<u32, Picture>) {
     let daub = noise(0x9501, 8);
     out.insert(
         art::FACADE_TIMBER,
-        painted(
+        paint(
             &[
                 ramp28(&[c(128, 114, 90), c(164, 150, 122), c(190, 178, 150), c(210, 200, 176)]),
                 glass.clone(),
@@ -867,7 +870,7 @@ fn imperial_art(out: &mut BTreeMap<u32, Picture>) {
             0.06,
             w,
             h,
-            |x, y| {
+            &|x, y| {
                 if let Some(t) = pane(x, y) {
                     return t;
                 }
@@ -897,7 +900,7 @@ fn imperial_art(out: &mut BTreeMap<u32, Picture>) {
     );
     out.insert(
         art::GROUND_SHOP,
-        painted(&[stone.clone(), glass.clone(), frame.clone(), timber.clone()], 0x9601, 0.06, w, h, |x, y| {
+        paint(&[stone.clone(), glass.clone(), frame.clone(), timber.clone()], 0x9601, 0.06, w, h, &|x, y| {
             if !(3..61).contains(&x) {
                 return (ashlar.tone(x, y & 63) + if x == 2 || x == 61 { -0.2 } else { 0.0 }, 0);
             }
@@ -937,7 +940,7 @@ fn imperial_art(out: &mut BTreeMap<u32, Picture>) {
     let (ax, ay, ar) = (32.0, 60.0, 22.0);
     out.insert(
         art::GROUND_ARCADE,
-        painted(&[stone.clone(), inside, frame, stone], 0x9701, 0.05, w, h, |x, y| {
+        paint(&[stone.clone(), inside, frame, stone], 0x9701, 0.05, w, h, &|x, y| {
             let (fx, fy) = (x as f64, y as f64);
             let d = hypot(&[fx + 0.5 - ax, fy + 0.5 - ay]);
             let within = fx >= ax - ar && fx < ax + ar && (fy >= ay || d < ar);

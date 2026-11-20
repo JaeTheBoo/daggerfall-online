@@ -16,6 +16,8 @@ pub mod helstrom;
 pub mod imperial;
 pub mod imperial_blocks;
 pub mod imperial_city;
+pub mod imperial_windows;
+pub mod imperial_yards;
 pub mod js;
 pub mod meshkit;
 pub mod mournhold;

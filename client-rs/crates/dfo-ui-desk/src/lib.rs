@@ -8,6 +8,7 @@ pub mod captain;
 pub mod iconpicker;
 pub mod itemmaker;
 pub mod lockpick;
+pub mod menu_picture;
 pub mod plus;
 pub mod profile;
 pub mod pvpmenu;

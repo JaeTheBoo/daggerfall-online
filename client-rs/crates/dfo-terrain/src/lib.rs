@@ -22,6 +22,7 @@ pub mod arena_roads;
 pub mod bay;
 pub mod bed;
 pub mod continent;
+pub mod cyrodiil_roads;
 pub mod deep;
 pub mod deepwaters;
 pub mod dress;
