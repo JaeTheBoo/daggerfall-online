@@ -97,11 +97,16 @@ pub fn lookup_table() -> [u8; 64] {
 
 /// tileDataAt: one corner's class from its sample's float32 height.
 pub(crate) fn tile_data_at(height: f32, x: usize, y: usize, px: i32, py: i32) -> u8 {
-    if height as f64 <= SCALED_OCEAN_ELEVATION {
+    tile_data_at_f64(height as f64, x, y, px, py)
+}
+
+/// tileDataAt at a height the JS holds as a double (the middle ring's flora reads a world height back).
+pub(crate) fn tile_data_at_f64(height: f64, x: usize, y: usize, px: i32, py: i32) -> u8 {
+    if height <= SCALED_OCEAN_ELEVATION {
         return WATER;
     }
     let jitter = beach_jitter((x + y * TILE_DATA_DIM) as u32);
-    if height <= (SCALED_BEACH_ELEVATION + jitter as f64) as f32 {
+    if height <= (SCALED_BEACH_ELEVATION + jitter as f64) as f32 as f64 {
         return DIRT;
     }
     let latitude = px as i64 * WORLD_MAP_TILE_DIM as i64 + x as i64;
