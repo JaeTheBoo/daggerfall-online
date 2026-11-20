@@ -11,6 +11,8 @@ dfo-ui = { path = "../dfo-ui" }
 dfo-ui-world = { path = "../dfo-ui-world" }
 dfo-actors = { path = "../dfo-actors" }
 dfo-ui-social = { path = "../dfo-ui-social" }
+dfo-trades = { path = "../dfo-trades" }
+dfo-society = { path = "../dfo-society" }
 
 [dev-dependencies]
 dfo-render = { path = "../dfo-render" }

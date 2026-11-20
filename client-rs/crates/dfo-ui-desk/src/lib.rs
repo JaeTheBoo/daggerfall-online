@@ -9,6 +9,7 @@ pub mod profile;
 pub mod shipyard;
 pub mod sky;
 pub mod stats;
+pub mod wyrd;
 
 /// A font of 4-pixel glyphs for the tests: a word of n letters is 5n - 1 wide.
 #[cfg(test)]
