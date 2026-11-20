@@ -1,0 +1,86 @@
+//! The windows' rules of src/ui/[i-z]*.js against the JS: conformance/fixtures/scenerules/ui_top_iz.json.
+
+mod common;
+
+use common::{check, f, num};
+use dfo_realm::iliac::cards::card_by_id;
+use dfo_scenerules::ui::top::iliac_table_hud as il;
+use dfo_scenerules::ui::top::profile_window as pw;
+use dfo_scenerules::ui::top::save_tile as st;
+use serde_json::{json, Value};
+
+fn rows_json(rows: &[pw::GearRow]) -> Value {
+    json!(rows.iter().map(|r| json!({ "slot": r.slot, "name": r.name, "part": r.part })).collect::<Vec<_>>())
+}
+
+fn rows_of(v: &Value) -> Vec<pw::GearRow> {
+    v.as_array()
+        .unwrap()
+        .iter()
+        .map(|r| {
+            let part = pw::GEAR_PARTS.iter().map(|p| p.0).find(|p| Some(*p) == r["part"].as_str()).unwrap();
+            pw::GearRow { slot: r["slot"].as_str().unwrap().into(), name: r["name"].as_str().unwrap().into(), part }
+        })
+        .collect()
+}
+
+#[test]
+fn ui_top_iz_matches_js() {
+    check("ui_top_iz.json", 80, |name, a| {
+        match name {
+        "gearRows" => {
+            let items: Vec<Value> = a[0].get("items").and_then(Value::as_array).cloned().unwrap_or_default();
+            let names = a[1].as_array().unwrap();
+            rows_json(&pw::gear_rows(&a[0], |it| {
+                let i = items.iter().position(|x| x == it).unwrap();
+                names[i].as_str().unwrap().to_string()
+            }))
+        }
+        "gearGroups" => json!(pw::gear_groups(&rows_of(&a[0]))
+            .into_iter()
+            .map(|(head, rows)| json!({ "head": head, "rows": rows.iter().map(|r| json!({ "slot": r.slot, "names": r.names })).collect::<Vec<_>>() }))
+            .collect::<Vec<_>>()),
+        "gearPartOf" => json!(pw::gear_part_of(f(&a[0]) as i64, &a[1])),
+        "profileNote" => json!(pw::profile_note(a[0].as_str().unwrap(), a[1].as_str().unwrap())),
+        "profileDuelLine" => json!(pw::profile_duel_line(&a[0])),
+        "profileRecordLines" => {
+            Value::Object(pw::RECORD_LINES.iter().map(|k| (k.to_string(), json!(pw::profile_record_line(k, &a[0])))).collect())
+        }
+        // no view: the JS hands back its null; Rust has no view to change
+        "profileRenown" if a[0].is_null() => Value::Null,
+        "profileRenown" => json!(pw::profile_renown(a[0].get("level").and_then(Value::as_str), f(&a[1]))
+            .map(|(l, t)| json!([l, t]))),
+        "newerBackup" => json!(st::newer_backup(&a[0], &a[1])),
+        "agoText" => json!(st::ago_text(f(&a[0]), f(&a[1]))),
+        "cloudStateOf" => {
+            let o = &a[0];
+            st::cloud_state_of(&st::CloudAsk {
+                signed_in: o["signedIn"].as_bool().unwrap(),
+                character_id: o["characterId"].clone(),
+                card: o["card"].clone(),
+                busy: o["busy"].as_bool().unwrap(),
+                error: o["error"].clone(),
+                now_s: f(&o["nowS"]),
+                local: o["local"].as_bool().unwrap(),
+                local_time: o["localTime"].clone(),
+            })
+        }
+        "tileLine" => json!(st::tile_line(&a[0])),
+        "tileWhen" => json!(st::tile_when(&a[0])),
+        "saveFromCard" => {
+            let date = a[1].as_array().map(|d| (f(&d[0]), f(&d[1])));
+            st::save_from_card(&a[0], date, a[2].as_str().map(String::from))
+        }
+        "viewCostOf" => num(il::view_cost_of(&a[0], card_by_id(a[1].as_str().unwrap()).unwrap(), f(&a[2]) as usize)),
+        "stagedSpend" => num(il::staged_spend(&a[0], a[1].as_array().unwrap())),
+        "stagedRefusal" => json!(il::staged_refusal(&a[0], &a[1])),
+        "iliacFace" => il::iliac_face(&a[0]),
+        "resultLine" => json!(il::result_line(&a[0], a[1].as_str().unwrap())),
+        "iliacOutcome" => json!(il::iliac_outcome(&a[0], a[1].as_str().unwrap())),
+        "holdingLead" => json!(il::holding_lead(&a[0], f(&a[1]) as usize)),
+        "boardLines" => json!(il::board_lines(&a[0])),
+        "prizeLine" => json!(il::prize_line(&a[0], a[1].as_str().unwrap())),
+        _ => panic!("unknown case {name}"),
+    }
+    });
+}

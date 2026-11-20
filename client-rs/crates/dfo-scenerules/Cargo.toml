@@ -11,7 +11,13 @@ dfo-motor = { path = "../dfo-motor" }
 dfo-items = { path = "../dfo-items" }
 # format_message: the ICU subset `t` speaks (English), for every window line
 dfo-actors = { path = "../dfo-actors" }
+# the duelling record's words (duelRecordText), Renown's text (renownText)
+dfo-arena = { path = "../dfo-arena" }
+dfo-netrest = { path = "../dfo-netrest" }
+# the Iliac Hand catalog (cardById, cardRules) and its hand limits
+dfo-realm = { path = "../dfo-realm" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]
+dfo-realm = { path = "../dfo-realm" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

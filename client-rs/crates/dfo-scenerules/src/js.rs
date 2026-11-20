@@ -25,3 +25,13 @@ pub fn finite_v(v: Option<&serde_json::Value>) -> Option<f64> {
 pub fn t(_key: &str, en: &str, args: &serde_json::Value) -> String {
     dfo_actors::poi::text::format_message(en, args)
 }
+
+/// `Number.isInteger(x)`.
+pub fn is_integer(x: f64) -> bool {
+    x.is_finite() && x.fract() == 0.0
+}
+
+/// `Number.isSafeInteger(x)`.
+pub fn is_safe_integer(x: f64) -> bool {
+    is_integer(x) && x.abs() <= 9_007_199_254_740_991.0
+}
