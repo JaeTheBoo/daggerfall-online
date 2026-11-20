@@ -102,9 +102,12 @@ impl Reader<'_> {
     }
 }
 
-/// `readCStringFixed(bytes, start, length)`: Latin-1, trailing NULs dropped.
+/// `readCStringFixed(bytes, start, length)`: Latin-1, trailing NULs dropped. Bytes past the end read as none.
 pub fn read_cstring_fixed(bytes: &[u8], start: usize, length: usize) -> String {
-    let s: String = bytes[start..start + length]
+    let end = start.saturating_add(length).min(bytes.len());
+    let s: String = bytes
+        .get(start..end)
+        .unwrap_or_default()
         .iter()
         .map(|&b| b as char)
         .collect();

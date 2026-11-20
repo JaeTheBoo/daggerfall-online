@@ -50,6 +50,13 @@ pub fn lowest_spread(stats: Option<&PerStat>, pool: f64) -> [f64; 8] {
     let now = Stat::ALL.map(|s| of(stats, s));
     let mut s = [0.0; 8];
     let mut p = pool;
+    // each pass fills one point of room below 100; past that room the JS would spin on. Room beyond what eight
+    // attributes from 0 can hold only comes from bad data, which gets no points rather than a hang.
+    let room: f64 = now.iter().map(|&v| js::max(0.0, MAX_STAT_VALUE - v)).sum();
+    if !(room <= 8.0 * MAX_STAT_VALUE) {
+        return s;
+    }
+    p = js::min(p, room);
     while p > 0.0 {
         let mut low: Option<usize> = None;
         for i in 0..8 {
@@ -125,4 +132,18 @@ pub fn spread_refusal(
         return Some(SpreadRefusal::Unspent);
     }
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn lowest_spread_ends_on_any_pool() {
+        let mut low = PerStat::default();
+        low.set(Stat::Strength, -1e300);
+        assert_eq!(lowest_spread(Some(&low), f64::INFINITY), [0.0; 8]);
+        let s = lowest_spread(None, f64::INFINITY);
+        assert_eq!(s, [MAX_STAT_VALUE; 8]);
+    }
 }

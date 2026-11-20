@@ -334,12 +334,16 @@ pub fn raise_skills(e: &mut Character, classic_minutes: f64) -> Option<RaiseOutc
     }
     e.last_skill_check_time = Some(classic_minutes);
     let n = e.skill_uses.as_ref()?.len();
-    e.skills.as_ref()?;
-    let career_adv = e
-        .career
-        .as_ref()?
-        .advancement_multiplier
-        .unwrap_or(f64::NAN);
+    // the JS reads the skills and the class only inside the loop, so an empty tally list throws nothing
+    let career_adv = if n == 0 {
+        f64::NAN
+    } else {
+        e.skills.as_ref()?;
+        e.career
+            .as_ref()?
+            .advancement_multiplier
+            .unwrap_or(f64::NAN)
+    };
     let price_level = raise_price_level(e);
     for i in 0..n {
         let value = e.skill_or_nan(i);

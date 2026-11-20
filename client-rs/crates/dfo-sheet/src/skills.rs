@@ -266,6 +266,10 @@ pub fn get_skill_recently_increased(e: &mut Character, skill: usize) -> bool {
 
 /// `setSkillRecentlyIncreased(entity, id)`.
 pub fn set_skill_recently_increased(e: &mut Character, skill: usize) {
+    // an id past the minted words is not a skill; growing to it could ask for gigabytes
+    if skill >= SKILLS_RECENTLY_RAISED_WORDS * 32 {
+        return;
+    }
     let w = raised_words(e);
     if w.len() <= skill / 32 {
         w.resize(skill / 32 + 1, 0);

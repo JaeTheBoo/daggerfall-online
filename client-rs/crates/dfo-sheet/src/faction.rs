@@ -4,7 +4,7 @@
 
 use crate::js;
 use serde::Deserialize;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// `MIN_REPUTATION`.
 pub const MIN_REPUTATION: f64 = -100.0;
@@ -119,7 +119,10 @@ impl FactionRep {
         }
         if f.ggroup == GUILD_GROUP_KNIGHTLY_ORDER {
             self.change_reputation(id, amount, false);
-            self.change_reputation(GENERIC_KNIGHTLY_ORDER, amount, true);
+            // the generic order re-entering itself would recurse until the stack overflows (the JS throws)
+            if id != GENERIC_KNIGHTLY_ORDER {
+                self.change_reputation(GENERIC_KNIGHTLY_ORDER, amount, true);
+            }
             return true;
         }
         let mut root = f.clone();
@@ -134,11 +137,11 @@ impl FactionRep {
             root = parent.clone();
         }
         if root.children.is_some() {
-            self.propagate(&root, id, amount, self.dict.len());
+            self.propagate(&root, id, amount, &mut BTreeSet::new());
         } else {
             self.change_reputation(id, amount, false);
         }
-        if root.faction_type == FACTION_TYPE_GOD {
+        if root.faction_type == FACTION_TYPE_GOD && id != GENERIC_TEMPLE {
             self.change_reputation(GENERIC_TEMPLE, amount, true);
         }
         true
@@ -147,19 +150,20 @@ impl FactionRep {
     /// `propagateReputationChange(store, faction, id, amount)`: the change down the tree from `faction`, whole to
     /// the faction itself, a root or a questor, half to the rest.
     pub fn propagate_reputation_change(&mut self, faction: &Faction, id: i64, amount: f64) {
-        self.propagate(faction, id, amount, self.dict.len());
+        self.propagate(faction, id, amount, &mut BTreeSet::new());
     }
 
-    /// The walk down the tree, at most `depth` deep (a child loop in bad data would never end).
-    fn propagate(&mut self, faction: &Faction, id: i64, amount: f64, depth: usize) {
-        let full = faction.id == id || faction.parent == 0 || QUESTOR_IDS.contains(&faction.id);
-        self.change_reputation(faction.id, if full { amount } else { half(amount) }, false);
-        if depth == 0 {
+    /// The walk down the tree. A tree visits each faction once; `seen` stops a loop or a shared child in bad data,
+    /// which would never end or branch without bound.
+    fn propagate(&mut self, faction: &Faction, id: i64, amount: f64, seen: &mut BTreeSet<i64>) {
+        if !seen.insert(faction.id) {
             return;
         }
+        let full = faction.id == id || faction.parent == 0 || QUESTOR_IDS.contains(&faction.id);
+        self.change_reputation(faction.id, if full { amount } else { half(amount) }, false);
         for child in faction.children.clone().unwrap_or_default() {
             if let Some(c) = self.dict.get(&child).cloned() {
-                self.propagate(&c, id, amount, depth - 1);
+                self.propagate(&c, id, amount, seen);
             }
         }
     }
@@ -185,5 +189,46 @@ impl FactionRep {
         };
         f.power = clamp(f.power + amount, MIN_POWER, MAX_POWER);
         true
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn generic_factions_that_re_enter_themselves_end() {
+        let knights = Faction {
+            id: GENERIC_KNIGHTLY_ORDER,
+            ggroup: GUILD_GROUP_KNIGHTLY_ORDER,
+            ..Faction::default()
+        };
+        let temple = Faction {
+            id: GENERIC_TEMPLE,
+            faction_type: FACTION_TYPE_GOD,
+            ..Faction::default()
+        };
+        let mut rep = FactionRep::new([knights, temple]);
+        assert!(rep.change_reputation(GENERIC_KNIGHTLY_ORDER, 4.0, true));
+        assert!(rep.change_reputation(GENERIC_TEMPLE, 4.0, true));
+        assert!(rep.reputation(GENERIC_TEMPLE) != 0.0);
+    }
+
+    #[test]
+    fn a_child_loop_ends() {
+        let f = |id, children: Vec<i64>| Faction {
+            id,
+            parent: if id == 1 { 0 } else { 1 },
+            children: Some(children),
+            ..Faction::default()
+        };
+        let mut rep = FactionRep::new((1..40).map(|id| f(id, vec![1, 1, id + 1])));
+        assert!(rep.change_reputation(1, 4.0, true));
+    }
+
+    #[test]
+    fn a_short_record_name_reads_what_is_there() {
+        assert_eq!(crate::record::read_cstring_fixed(b"ab", 0, 32), "ab");
+        assert_eq!(crate::record::read_cstring_fixed(b"ab", usize::MAX, 32), "");
     }
 }
