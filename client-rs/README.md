@@ -30,3 +30,12 @@ The motor and camera fixtures commit their inputs and one FNV-1a 64 digest of th
 the state itself. The soak commands above still work. With `MOTOR_FIXTURE_FULL=1` the fixture scripts also write the
 full expected states to the git-ignored `conformance/fixtures/motor-full/` and `camera-full/` (a soak's to
 `<dir>/full.json`), and the tests then name the first field that differs.
+## dfo-sheet
+`crates/dfo-sheet`: the character sheet rules (attributes, skills, levels, derived stats, effects as shown, the sheet
+slice), matched to the JS bit for bit over generated characters by `conformance/sheet.fixture.mjs`. Its fixtures are
+written by `node conformance/run-all.mjs` and stay out of git.
+It also holds classic Daggerfall's random stream (`dfrandom.rs`, from `src/formats/dfRandom.js`) and the faction
+ruler draws that use it; the caller owns the stream.
+Every field of a save is read the way the JS reads it (`jsval.rs`): `null`, booleans, odd numbers and old negative
+words. `characters-odd.json` checks such saves against the JS; `characters-odd-types.json` (strings, arrays and
+objects in number fields) checks that every rule runs on them.

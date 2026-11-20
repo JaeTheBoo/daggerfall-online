@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/dfo-wire", "crates/dfo-motor", "crates/dfo-travel"]
+members = ["crates/dfo-wire", "crates/dfo-motor", "crates/dfo-travel", "crates/dfo-sheet"]
 
 [workspace.package]
 edition = "2021"
