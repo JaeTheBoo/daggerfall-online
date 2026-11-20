@@ -1,4 +1,4 @@
-//! The recorded session (`fixtures/replay/session.jsonl`, written by `conformance/replay.fixture.mjs` off the real JS
+//! The recorded session (`fixtures/replay/session.jsonl`, written by `conformance/replay.record.mjs` off the real JS
 //! client against this repo's own servers) replayed through dfo-net, record by record:
 //!
 //! - every account call: the request the Rust client builds (`AccountClient::ask`) is the JS's, byte for byte, and its

@@ -1,6 +1,6 @@
 //! dfo-replay: test-only helpers for the recorded game traffic.
 //!
-//! `conformance/replay.fixture.mjs` stands this repo's own servers up locally (the account service's Worker over
+//! `conformance/replay.record.mjs` stands this repo's own servers up locally (the account service's Worker over
 //! SQLite, the relay's Room, the game server on 127.0.0.1) and drives the real JS client against them: sign-in, the
 //! relay's welcome, the game server's seat, a short walk, chat both ways, a pickup and a shop look. Every frame both
 //! ways lands in `conformance/fixtures/replay/session.jsonl`, one record a line, in the order it happened.
