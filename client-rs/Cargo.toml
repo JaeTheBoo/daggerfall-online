@@ -6,6 +6,7 @@ members = [
     "crates/dfo-assets",
     "crates/dfo-audio",
     "crates/dfo-combat",
+    "crates/dfo-economy",
     "crates/dfo-events",
     "crates/dfo-hosts",
     "crates/dfo-intent",

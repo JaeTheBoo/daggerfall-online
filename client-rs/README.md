@@ -209,3 +209,12 @@ names in the player's language) comes in through `board::timers::TimerHost`; can
   decor, the yards and the song names quests use - held to the JS by `conformance/tail.fixture.mjs` (one part per
   `conformance/tail/<part>.mjs`, each in its own Node process; `fixtures/tail/` is git-ignored and regenerated).
   `crates/dfo-tail/notes/<part>.md` names what each part ported, skipped and leaves to the client (CLIENT-DECIDES).
+
+## Economy (`dfo-economy`)
+`crates/dfo-economy` holds the economy rules the client shows and predicts: the market and auctions (`market`,
+`market_book`, `market_screen`), player trade and shop counters (`trade`, `trade_modes`), vendors and vendor houses
+(`vendor`), banks (`bank`), gems (`gems`), crafting writs (`craft_writ`) and mail (`mail`). The services decide every
+outcome; the crate checks, prices and words what the client sends and shows. `conformance/economy.fixture.mjs` runs
+each `conformance/economy/<part>.mjs` against the real JS and writes `fixtures/economy/<part>.json`;
+`cargo test -p dfo-economy` holds every case to it. Data other crates own (recipes, the material registry, the Stores'
+forms, craft products) comes in as parameters.
