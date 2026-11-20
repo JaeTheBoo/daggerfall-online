@@ -140,3 +140,10 @@ embedded the same way (`enchanting-data.json`, `paths-data.json`); the port's re
 - `crates/dfo-intent`: the seam the network crates fill: `WorldSource`, `Intent` (requests only), `Place` keyed by
   world pixel (TAMRIEL-WIDE). `dfo-app` flags: `--place`, `--dungeon` (`Region/Location` in the Bay or `px,py`),
   `--block`, `--town`, `--snapshot <png>`, `--no-intro`.
+## dfo-travel
+- `crates/dfo-travel`: time, travel and survival rules: the calendar, the day turn and the clocks; map pixels and places
+  across Tamriel; fast travel's route planner, autopilot, steering, time, fare and journey; the speed dials; needs, the
+  survival minute, felt temperature, food and the waterskin; rest, camps, hearths, taverns and forage loot; the live
+  weather, snowpack, air temperature, forecast and the sky presets; wagons and horses. Held to the JS by
+  `conformance/travel*.fixture.mjs` (`fixtures/travel/*.json`, numbers JSON cannot carry tagged as `"#num:NaN"`, no
+  ARENA2 data).

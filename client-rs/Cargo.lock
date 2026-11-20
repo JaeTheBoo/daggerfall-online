@@ -646,6 +646,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-travel"
+version = "0.1.0"
+dependencies = [
+ "dfo-items",
+ "dfo-motor",
+ "dfo-sheet",
+ "libm",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-ui"
 version = "0.1.0"
 dependencies = [

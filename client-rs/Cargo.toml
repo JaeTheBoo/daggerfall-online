@@ -16,6 +16,7 @@ members = [
     "crates/dfo-scene",
     "crates/dfo-sheet",
     "crates/dfo-terrain",
+    "crates/dfo-travel",
     "crates/dfo-ui",
     "crates/dfo-video",
     "crates/dfo-wire",
