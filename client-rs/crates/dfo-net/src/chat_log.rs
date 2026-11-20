@@ -437,6 +437,8 @@ impl ChatLog {
     /// `reportLines(sub, {seq, max, before})`: what a report of `sub` carries - their stamped lines on any tab, each with
     /// up to `before` stamped lines ahead of it for context, none heard more than REPORT_PICK_AGE_MS ago by the log's
     /// clock, at most `max` (their own newest first past the bound), in the log's order. `seq` narrows it to one line.
+    // `!(age > max)` keeps the JS's reading of a clock that is no number: fresh
+    #[allow(clippy::neg_cmp_op_on_partial_ord)]
     pub fn report_lines(&self, sub: &str, seq: Option<u64>, max: usize, before: usize) -> Vec<Value> {
         let fresh = |k: &Kept| !(self.now - k.t > crate::chat_safety::REPORT_PICK_AGE_MS);
         let mut picked: std::collections::BTreeMap<u64, &Kept> = std::collections::BTreeMap::new();

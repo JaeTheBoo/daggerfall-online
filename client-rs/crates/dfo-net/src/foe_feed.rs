@@ -312,6 +312,8 @@ impl FoeBook {
 
     /// The tells at `now` (the puppets' clock, seconds; each brain stepped as puppetBlowTurn steps it), `in_cell` the
     /// open world's numbering of the pulse's phase (else a dungeon's), `reduced` the viewer's reduced motion.
+    // the JS's own 6.28, not TAU
+    #[allow(clippy::approx_constant)]
     pub fn tells(&mut self, now: f64, in_cell: bool, reduced: bool) -> Vec<FoeTell> {
         let mut out = Vec::new();
         let mut owners: Vec<_> = self.owners.iter_mut().collect();
