@@ -4,7 +4,7 @@
 //! all-fine-water cells and the two octile distance planes. Every deciding sample is the streamed terrain's own.
 //!
 //! Departures: a location's blend takes DFU's rect (no town outline), src/world/terrain/townMeet.js is not read, and the frame is the
-//! Bay's only (the Eltheric's is [`super::ether_bake`]; the continent's is not ported).
+//! Bay's only (the Eltheric's is [`super::ether_bake`]; the continent's is [`super::tamriel_bake`]).
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -178,6 +178,8 @@ pub enum WaterSampler {
     /// A location's pixel: sampled whole and blended, as the streamed build is.
     Whole(Vec<f32>),
     Split(Box<Split>),
+    /// Each vertex's answer already known, `x * 129 + y` (the Imperial City's span read off its law).
+    Grid(Vec<bool>),
 }
 
 pub struct Split {
@@ -261,6 +263,7 @@ impl WaterSampler {
     pub fn quick(&self, x: usize, y: usize) -> i8 {
         let s = match self {
             WaterSampler::Whole(s) => return (s[x * HDIM + y] as f64 <= dw_water_threshold()) as i8,
+            WaterSampler::Grid(g) => return g[x * HDIM + y] as i8,
             WaterSampler::Split(s) => s,
         };
         let w = weights();
@@ -290,6 +293,7 @@ impl WaterSampler {
         match self {
             WaterSampler::Whole(s) => s[x * HDIM + y] as f64 <= dw_water_threshold(),
             WaterSampler::Split(s) => f32r(s.kernel.sample(x as i32, y as i32)) <= dw_water_threshold(),
+            WaterSampler::Grid(g) => g[x * HDIM + y],
         }
     }
 
@@ -431,8 +435,20 @@ pub fn build_global(woods: &impl HeightSource, rect_at: &dyn Fn(i32, i32) -> Opt
 pub fn flood(
     fw: usize,
     fh: usize,
+    classify: impl FnMut(i32, i32) -> u8,
+    candidates: impl FnMut(i32, i32) -> [u8; 8],
+) -> GlobalBake {
+    flood_seeded(fw, fh, classify, candidates, None)
+}
+
+/// floodSteps with `seedAt`: the pixels `seed` names (frame-local) start with every candidate cell reached, and the
+/// border seeds nothing. With `None` it is [`flood`].
+pub fn flood_seeded(
+    fw: usize,
+    fh: usize,
     mut classify: impl FnMut(i32, i32) -> u8,
     mut candidates: impl FnMut(i32, i32) -> [u8; 8],
+    mut seed: Option<&mut dyn FnMut(i32, i32) -> bool>,
 ) -> GlobalBake {
     let n = fw * fh;
     let mut classes = vec![0u8; n];
@@ -493,10 +509,11 @@ pub fn flood(
             }
         }
     };
-    // Seeds: the candidates on the map's edge, each flooded through its own pixel at once.
+    // Seeds: the candidates on the map's edge, each flooded through its own pixel at once, or the pixels `seed` names.
     for py in 0..fh {
         for px in 0..fw {
-            if px != 0 && py != 0 && px != fw - 1 && py != fh - 1 {
+            let seeded = seed.as_mut().is_some_and(|s| s(px as i32, py as i32));
+            if !seeded && (seed.is_some() || (px != 0 && py != 0 && px != fw - 1 && py != fh - 1)) {
                 continue;
             }
             let i = py * fw + px;
@@ -505,6 +522,11 @@ pub fn flood(
             }
             let c = cand(i);
             let r = &mut reached[i * 8..i * 8 + 8];
+            if seeded {
+                r.copy_from_slice(&c);
+                push_around(px, py, &mut queued, &mut queue);
+                continue;
+            }
             for row in 0..8 {
                 let mut edge = 0u8;
                 if px == 0 {

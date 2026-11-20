@@ -1,0 +1,22 @@
+// Prints the numbers crates/dfo-render pins its light clusters port to. Run from the repo root: node client-rs/conformance/render/light-clusters.pins.mjs
+const L = await import(process.cwd() + '/src/render/lightClusters.js');
+const fnv = (b) => { let h = 0xcbf29ce484222325n; for (const x of b) { h ^= BigInt(x & 255); h = (h * 0x100000001b3n) & 0xffffffffffffffffn; } return '0x' + h.toString(16); };
+const persp = (fov, asp, n, f) => { const t = 1 / Math.tan(fov / 2); return [-t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, (2 * f * n) / (n - f), 0]; };
+const proj = persp(1.2, 16 / 9, 0.05, 500);
+const c = Math.cos(0.3), s = Math.sin(0.3);
+const view = [c, 0, s, 0, 0, 1, 0, 0, -s, 0, c, 0, 1.5, -1.7, -2.0, 1];
+const lights = [];
+for (let i = 0; i < 40; i++) lights.push(Math.sin(i * 1.7) * 30, Math.cos(i * 0.9) * 4, -Math.abs(Math.sin(i * 2.3)) * 80 + 5, 2 + (i % 7) * 1.5);
+const sp = L.createClusterSpace(64);
+const ok = L.buildLightClusters(lights, 40, view, proj, sp);
+const g8 = new Uint8Array(sp.grid.buffer);
+console.log(JSON.stringify({ proj, view, ok, total: sp.total, lights: sp.lights, rows: sp.rows, need: sp.need, grid: fnv(g8), list: fnv(sp.list.subarray(0, sp.total)), mean: L.meanListLength(sp), cell: L.cellLights(sp, 8, 4, 10), pt: L.cellOfPoint([0.3, 1, -9], view, proj, [0, 0, 1600, 900]) }));
+const boxes = [];
+for (let i = 0; i < 20; i++) boxes.push(Math.sin(i) * 20, 2, -10 - i * 3, 1, 0, 0.2, 0, 1.5, 0, 0.3 * Math.cos(i), 0, 4);
+const sb = L.createClusterSpace(64);
+const ok2 = L.buildLightClusterBoxes(boxes, 20, view, proj, sb);
+console.log(JSON.stringify({ ok2, total: sb.total, lights: sb.lights, rows: sb.rows, grid: fnv(new Uint8Array(sb.grid.buffer)), list: fnv(sb.list.subarray(0, sb.total)) }));
+const box = new Int16Array(7);
+console.log(JSON.stringify([L.cellsOfSphere(0.2, 0.1, -0.1, 0.5, proj, box, 0), Array.from(box), L.cellsOfSphere(40, 0, -5, 1, proj, box, 0)]));
+const out = [0, 15, 0, 8];
+console.log(JSON.stringify([L.sphereSlice([1, 0.5, -20, 3], 0, 15, proj, out), out, [0, 0.3, 1, 5, 20, 100, 300].map(L.sliceOf)]));

@@ -9,6 +9,7 @@
 
 pub mod crest;
 pub mod flag;
+pub mod sail_emblem;
 pub mod svgtext;
 pub mod swatch;
 pub mod ware;

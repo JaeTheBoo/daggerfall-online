@@ -9,6 +9,7 @@ description = "ARENA2 blocks laid out as the JS client lays them out (src/world)
 dfo-assets = { path = "../dfo-assets" }
 # JS Math.round, trim, ToInt32, Math.hypot, hash32 and the JS sort, as the rules crates share them.
 dfo-js = { path = "../dfo-js" }
+dfo-worldrules = { path = "../dfo-worldrules" }
 dfo-render = { path = "../dfo-render" }
 # King's Gambit's law (its roster, layouts and tiles), for the board's draw
 dfo-arena = { path = "../dfo-arena" }

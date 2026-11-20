@@ -52,6 +52,10 @@ dfo-rulesf = { path = "../dfo-rulesf" }
 dfo-netrest = { path = "../dfo-netrest" }
 # the front door: the intro film, its gate and its overlay
 dfo-ui-intro = { path = "../dfo-ui-intro" }
+# the sea's hull builds, ship classes and Come Sail Away's carry, which the passage, the decks and the fleets read
+dfo-sea = { path = "../dfo-sea" }
+# the relay's limits a place aboard a sea ship is held to (POSE_ABOARD_LOCAL_MAX)
+dfo-wire = { path = "../dfo-wire" }
 winit = "0.30"
 png = "0.18"
 # grimoire-wood.jpg and grimoire-desk.jpg, the Grimoire dress's served pictures.

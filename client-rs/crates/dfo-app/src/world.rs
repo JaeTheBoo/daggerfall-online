@@ -16,9 +16,23 @@ use crate::places::{Kind, Loaded};
 pub mod boats;
 pub mod deep;
 pub mod eg_lamps;
+// shortcut: the naval host and the living world host that call these are not in dfo-app yet; drop the allow once
+// client.rs wires them.
+#[allow(dead_code)]
+pub mod fishing_fleet;
 pub mod frame;
+#[allow(dead_code)]
+pub mod living_books;
+#[allow(dead_code)]
+pub mod living_lanes;
+#[allow(dead_code)]
+pub mod naval_haul;
 pub mod online;
+#[allow(dead_code)]
+pub mod passage;
 pub mod scenes;
+#[allow(dead_code)]
+pub mod sea_decks;
 pub mod seams;
 pub mod sections;
 pub mod telegraph;
