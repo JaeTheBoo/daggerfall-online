@@ -50,3 +50,5 @@ pub mod own_seats;
 pub mod proof_book;
 // lawBook.js (the page's half)
 pub mod law_book;
+// craftBook.js (the page's half)
+pub mod craft_book;
