@@ -10,6 +10,7 @@ dfo-assets = { path = "../dfo-assets" }
 dfo-ui = { path = "../dfo-ui" }
 dfo-ui-world = { path = "../dfo-ui-world" }
 dfo-actors = { path = "../dfo-actors" }
+dfo-ui-social = { path = "../dfo-ui-social" }
 
 [dev-dependencies]
 dfo-render = { path = "../dfo-render" }
