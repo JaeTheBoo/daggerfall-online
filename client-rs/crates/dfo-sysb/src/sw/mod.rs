@@ -14,6 +14,7 @@ pub mod skill_swap_kept;
 pub mod skill_uses;
 pub mod soul_traps;
 pub mod spec_reset;
+pub mod standing;
 pub mod start_dungeon;
 pub mod stitch_act;
 pub mod stock_origin;
