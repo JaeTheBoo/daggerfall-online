@@ -148,7 +148,7 @@ pub fn slot_hash(slot: i64) -> u32 {
 }
 
 /// wind.js seededRng: mulberry32.
-fn seeded_rng(seed: u32) -> impl FnMut() -> f64 {
+pub fn seeded_rng(seed: u32) -> impl FnMut() -> f64 {
     let mut a = seed;
     move || {
         a = a.wrapping_add(0x6d2b79f5);

@@ -10,6 +10,7 @@ pub mod cage;
 pub mod deadlands;
 pub mod model;
 pub mod rite;
+pub mod spew;
 
 use crate::makers::js::{cos, sin, PI};
 use crate::makers::meshkit::{Model, Sub, Uv, V3};
