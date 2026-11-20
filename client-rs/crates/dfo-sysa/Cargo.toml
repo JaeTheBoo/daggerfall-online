@@ -11,6 +11,10 @@ dfo-motor = { path = "../dfo-motor" }
 dfo-items = { path = "../dfo-items" }
 dfo-loot = { path = "../dfo-loot" }
 dfo-sea = { path = "../dfo-sea" }
+# part b: the collider's World and ground ray (flightStop), the loot buff's step (renownLoot), a card record (foeLootCap)
+dfo-combat = { path = "../dfo-combat" }
+dfo-travel = { path = "../dfo-travel" }
+dfo-arena = { path = "../dfo-arena" }
 # part b: graphemes.js reads grapheme clusters (UAX 29), as Intl.Segmenter does
 unicode-segmentation = "1"
 serde.workspace = true
