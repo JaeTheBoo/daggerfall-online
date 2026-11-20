@@ -1,0 +1,188 @@
+{
+ "books": {
+  "title": "lexicon",
+  "aura": null,
+  "icon": "lexicon",
+  "glyphs_off": [
+   "staff"
+  ],
+  "armory_slot": {
+   "burningcrown": "head",
+   "emberheart": "torso",
+   "ashbound": "arms",
+   "cinderstride": "legs",
+   "breachbrand": "weapon",
+   "eternalhalo": "head",
+   "eternalsigil": "torso",
+   "eternalarmlets": "arms",
+   "eternalgreaves": "legs",
+   "eternaledge": "weapon",
+   "insigniaarmlet": "arms",
+   "crystalspurs": "arms"
+  },
+  "armory_worn": {
+   "head": "eternalhalo"
+  }
+ },
+ "cases": [
+  {
+   "screen": "collections",
+   "verb": "Wear",
+   "args": [
+    "kind=Title",
+    "key=lexicon"
+   ],
+   "route": {
+    "kind": "Account",
+    "method": "POST",
+    "path": "/v1/account/title",
+    "body": {
+     "title": null
+    }
+   }
+  },
+  {
+   "screen": "collections",
+   "verb": "Wear",
+   "args": [
+    "kind=Title",
+    "key=sprout"
+   ],
+   "route": {
+    "kind": "Account",
+    "method": "POST",
+    "path": "/v1/account/title",
+    "body": {
+     "title": "sprout"
+    }
+   }
+  },
+  {
+   "screen": "collections",
+   "verb": "Wear",
+   "args": [
+    "kind=Aura",
+    "key=radiance"
+   ],
+   "route": {
+    "kind": "Account",
+    "method": "POST",
+    "path": "/v1/account/aura",
+    "body": {
+     "aura": "radiance"
+    }
+   }
+  },
+  {
+   "screen": "collections",
+   "verb": "Wear",
+   "args": [
+    "kind=Icon",
+    "key=lexicon"
+   ],
+   "route": {
+    "kind": "Account",
+    "method": "POST",
+    "path": "/v1/account/icon",
+    "body": {
+     "icon": null
+    }
+   }
+  },
+  {
+   "screen": "collections",
+   "verb": "Wear",
+   "args": [
+    "kind=Icon",
+    "key=witch"
+   ],
+   "route": {
+    "kind": "Account",
+    "method": "POST",
+    "path": "/v1/account/icon",
+    "body": {
+     "icon": "witch"
+    }
+   }
+  },
+  {
+   "screen": "collections",
+   "verb": "Wear",
+   "args": [
+    "kind=Glyph",
+    "key=staff"
+   ],
+   "route": {
+    "kind": "Account",
+    "method": "POST",
+    "path": "/v1/account/glyph",
+    "body": {
+     "glyph": "staff",
+     "on": true
+    }
+   }
+  },
+  {
+   "screen": "collections",
+   "verb": "Wear",
+   "args": [
+    "kind=Glyph",
+    "key=mod"
+   ],
+   "route": {
+    "kind": "Account",
+    "method": "POST",
+    "path": "/v1/account/glyph",
+    "body": {
+     "glyph": "mod",
+     "on": false
+    }
+   }
+  },
+  {
+   "screen": "collections",
+   "verb": "Wear",
+   "args": [
+    "kind=Armory",
+    "key=eternalhalo"
+   ],
+   "route": {
+    "kind": "Account",
+    "method": "POST",
+    "path": "/v1/account/armory",
+    "body": {
+     "slot": "head",
+     "piece": null
+    }
+   }
+  },
+  {
+   "screen": "collections",
+   "verb": "Wear",
+   "args": [
+    "kind=Armory",
+    "key=burningcrown"
+   ],
+   "route": {
+    "kind": "Account",
+    "method": "POST",
+    "path": "/v1/account/armory",
+    "body": {
+     "slot": "head",
+     "piece": "burningcrown"
+    }
+   }
+  },
+  {
+   "screen": "collections",
+   "verb": "Retry",
+   "args": [],
+   "route": {
+    "kind": "Account",
+    "method": "GET",
+    "path": "/v1/account",
+    "body": null
+   }
+  }
+ ]
+}
