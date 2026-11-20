@@ -62,8 +62,10 @@ pub fn made_spent(book: Option<&Value>, id: &Value, at: &Value) -> Value {
     let over = s.len().saturating_sub(MADE_SPENT_MAX);
     if over > 0 {
         let t = |r: &Value| crate::js::to_number(r.get(1));
-        // JS sorts by `x[1] - y[1]`: a NaN difference leaves the pair as it stood
-        s.sort_by(|x, y| (t(x) - t(y)).partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal));
+        // shortcut: a spend time that is no number sorts last (the JS's NaN comparison is its sort's to place); the
+        // book's own times are whole, and a caller's is the clock's
+        let key = |r: &Value| if t(r).is_nan() { f64::INFINITY } else { t(r) };
+        s.sort_by(|x, y| key(x).partial_cmp(&key(y)).unwrap_or(std::cmp::Ordering::Equal));
         for r in s.drain(..over) {
             f = crate::js::max(f, t(&r) + 1.0);
         }
