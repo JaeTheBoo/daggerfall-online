@@ -255,12 +255,12 @@ fn hip_roof(
 }
 
 /// palaceGates: the bearings of the wings a palace gate faces.
-fn palace_gates() -> [f64; 6] {
+pub(crate) fn palace_gates() -> [f64; 6] {
     SECTORS.map(|b| b + 30.0)
 }
 
 /// palacePillars: one on each outer corner, and one either side of each gate.
-fn palace_pillars() -> Vec<[f64; 2]> {
+pub(crate) fn palace_pillars() -> Vec<[f64; 2]> {
     let (r0, r1, n, gate, pavilion_r) = (312.0, 352.0, 12, 26.0, 16.0);
     let rc = r1 / cos(PI / n as f64);
     let mut out: Vec<[f64; 2]> = (0..n).map(|k| polar(180.0 / n as f64 + (k as f64 * 360.0) / n as f64, rc)).collect();
@@ -399,17 +399,17 @@ const GARDEN_WALKS: [f64; 2] = [900.0, 1500.0];
 const FOUNTAIN_R: f64 = 9.0;
 
 /// gardenPaths: the garden paths' bearings.
-fn garden_paths() -> Vec<f64> {
+pub(crate) fn garden_paths() -> Vec<f64> {
     (0..round(360.0 / GARDEN_EVERY) as i32).map(|k| k as f64 * GARDEN_EVERY).collect()
 }
 
 /// palaceFountains: one where each garden path crosses each ring walk.
-fn palace_fountains() -> Vec<[f64; 2]> {
+pub(crate) fn palace_fountains() -> Vec<[f64; 2]> {
     GARDEN_WALKS.iter().flat_map(|&w| garden_paths().into_iter().map(move |b| polar(b, w))).collect()
 }
 
 /// palaceStatues: along every garden path, each `[x, z, fx, fz]` facing it.
-fn palace_statues() -> Vec<[f64; 4]> {
+pub(crate) fn palace_statues() -> Vec<[f64; 4]> {
     let (statue_every, statue_off, round_, palace_r1, terrace) = (160.0, 9.5, 6.0, 352.0, 16.0);
     let stands = |r: f64| r < WAY_R0 - 40.0 && !GARDEN_WALKS.iter().any(|w| (r - w).abs() < FOUNTAIN_R + round_ + 6.0);
     let mut out = Vec::new();

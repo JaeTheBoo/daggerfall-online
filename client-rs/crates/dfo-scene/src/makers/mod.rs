@@ -9,6 +9,7 @@ pub mod capital_blocks;
 pub mod fabric;
 pub mod fabric_models;
 pub mod imperial;
+pub mod imperial_blocks;
 pub mod imperial_city;
 pub mod js;
 pub mod meshkit;
@@ -37,5 +38,5 @@ pub fn own_model(id: u32) -> Option<Model> {
 
 /// Any own block a native maker answers by its name alone, or None.
 pub fn own_block(name: &str) -> Option<dfo_assets::blocks::RmbBlock> {
-    capital_blocks::capital_block(name)
+    capital_blocks::capital_block(name).or_else(|| imperial_blocks::imperial_block(name))
 }

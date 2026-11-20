@@ -16,8 +16,8 @@ fn own_places_lay_the_same_without_the_bake() {
         eprintln!("native: no bake, skipped");
         return;
     };
-    // Mournhold, Solitude and the walled city-state
-    let pixels = [(3293, 550), (1569, -430), (407, -259)];
+    // Mournhold, Solitude, the walled city-state and two of the Imperial City's pixels
+    let pixels = [(3293, 550), (1569, -430), (407, -259), (2069, 658), (2066, 660)];
     let baked: Vec<_> = pixels.iter().map(|&(x, y)| load_place(&arena2, &places, x, y).unwrap().unwrap()).collect();
     std::env::set_var("DFO_OWN", "/nonexistent/own.json");
     for (&(x, y), want) in pixels.iter().zip(&baked) {

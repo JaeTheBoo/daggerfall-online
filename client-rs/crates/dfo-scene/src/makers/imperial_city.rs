@@ -607,3 +607,394 @@ pub fn imperial_cell(r: i32, c: i32) -> Option<Cell> {
     }
     Some(Cell::Own)
 }
+
+// ---------------------------------------------------------------- the ground's laws (imperialTile, imperialClosed, imperialTree)
+
+/// The plan's own hash salt (imperialCity.js SALT).
+pub const PLAN_SALT: u32 = 0x1c11;
+/// The land past the far shore's tile (OPEN_TILE).
+pub const OPEN_TILE: i32 = 63;
+/// The gardens' statues' plinth (imperialCity.js STATUE_PLINTH).
+pub const GARDEN_STATUE_PLINTH: f64 = 2.8;
+pub const IMPERIAL_TREES: [i32; 4] = [12, 15, 16, 18];
+
+const TOWER_PLINTH_R: f64 = 160.0;
+const TOMBS_R: f64 = 2080.0;
+const TOMBS_N: f64 = 24.0;
+const TOMBS_W: f64 = 26.0;
+const TOMBS_PODIUM: f64 = 3.0;
+const TOMBS_WALK: f64 = 10.0;
+const PALACE_R0: f64 = 312.0;
+const PALACE_R1: f64 = 352.0;
+const PALACE_SIDES: f64 = 12.0;
+const PALACE_GATE: f64 = 26.0;
+const PAVILION_R: f64 = 16.0;
+const TERRACE: f64 = 16.0;
+const GARDEN_EVERY: f64 = 30.0;
+const GARDEN_PATH: f64 = 14.0;
+const GARDEN_WALKS: [f64; 2] = [900.0, 1500.0];
+const GARDEN_WALK: f64 = 8.0;
+const FOUNTAIN_R: f64 = 9.0;
+const FOUNTAIN_ROUND: f64 = 6.0;
+const STATUE_EVERY: f64 = 160.0;
+const STATUE_OFF: f64 = 9.5;
+const ROW_OFF: f64 = 16.0;
+const ROW_EVERY: f64 = 12.8;
+pub const TALOS_PLINTH: f64 = 22.0;
+const DIVINE_PLINTH: f64 = 3.6;
+const DIVINES_TALOS_PLINTH: f64 = 9.0;
+pub const PRISON_BASTION_R: f64 = 30.0;
+pub const PRISON_TOWER: f64 = 18.0;
+pub const PALACE_WALL_TOWER: f64 = PALACE_WALL_TOWER_R;
+
+fn rad(d: f64) -> f64 {
+    (d * PI) / 180.0
+}
+
+/// The city's points the ground's laws read (more of imperialGeo's).
+pub struct Points {
+    pub plinths: Vec<P2>,
+    pub prison: P2,
+    pub uni: P2,
+    pub uni_tower: P2,
+    pub uni_hall: P2,
+    pub fountains: Vec<P2>,
+    pub statues: Vec<P2>,
+}
+
+pub fn imperial_points() -> &'static Points {
+    static P: OnceLock<Points> = OnceLock::new();
+    P.get_or_init(|| Points {
+        plinths: divine_plinths(),
+        prison: polar(PRISON_B, PRISON_R),
+        uni: polar(UNI_B, UNI_R),
+        uni_tower: university_tower_at(),
+        uni_hall: university_hall_at(),
+        fountains: super::imperial::palace_fountains(),
+        statues: super::imperial::palace_statues().iter().map(|s| [s[0], s[1]]).collect(),
+    })
+}
+
+pub fn garden_path_distance(x: f64, z: f64) -> [f64; 2] {
+    let r = hy(x, z);
+    let b = imperial_bearing(x, z);
+    let pb = (super::js::round(b / GARDEN_EVERY) * GARDEN_EVERY) % 360.0;
+    if r < PALACE_R1 || r > WAY_R0 {
+        return [f64::INFINITY, pb];
+    }
+    [(r * sin(rad(b - pb))).abs(), pb]
+}
+
+fn tomb_bearing(i: f64) -> f64 {
+    22.5 + i * (360.0 / TOMBS_N)
+}
+
+pub fn tomb_frame(x: f64, z: f64, i: f64) -> P2 {
+    let b = rad(tomb_bearing(i));
+    let [tx, tz] = polar(tomb_bearing(i), TOMBS_R);
+    let (dx, dz) = (x - tx, z - tz);
+    [dx * sin(b) - dz * super::js::cos(b), dx * super::js::cos(b) + dz * sin(b)]
+}
+
+pub fn nearest_tomb(x: f64, z: f64) -> f64 {
+    ((super::js::round((imperial_bearing(x, z) - 22.5) / (360.0 / TOMBS_N)) % TOMBS_N) + TOMBS_N) % TOMBS_N
+}
+
+fn palace_outer() -> f64 {
+    PALACE_R1 / super::js::cos(PI / PALACE_SIDES)
+}
+
+pub fn in_palace(x: f64, z: f64) -> bool {
+    let r = hy(x, z);
+    if r < PALACE_R0 - 1.0 || r > palace_outer() + PAVILION_R + 1.0 {
+        return false;
+    }
+    let step = 360.0 / PALACE_SIDES;
+    let b = imperial_bearing(x, z);
+    let mid = super::js::round(b / step) * step;
+    let d = rad(b - mid);
+    let across = r * super::js::cos(d);
+    let along = r * sin(d);
+    if super::imperial::palace_pillars().iter().any(|&[cx, cz]| hy(x - cx, z - cz) < PAVILION_R + 0.5) {
+        return true;
+    }
+    if across < PALACE_R0 - 0.5 || across > PALACE_R1 + 0.5 {
+        return false;
+    }
+    !(super::imperial::palace_gates().iter().any(|g| ((((mid - g) % 360.0) + 360.0) % 360.0).abs() < 1e-6)
+        && along.abs() < PALACE_GATE / 2.0 - 0.5)
+}
+
+fn palace_ground(x: f64, z: f64, r: f64) -> i32 {
+    if r < palace_outer() + PAVILION_R + TERRACE {
+        return 3;
+    }
+    if r > WAY_R1 {
+        return 2;
+    }
+    if garden_path_distance(x, z)[0] < GARDEN_PATH / 2.0 {
+        return 3;
+    }
+    for w in GARDEN_WALKS {
+        if (r - w).abs() < GARDEN_WALK / 2.0 {
+            return 3;
+        }
+        if (r - w).abs() < FOUNTAIN_R + FOUNTAIN_ROUND {
+            for b in super::imperial::garden_paths() {
+                let [fx, fz] = polar(b, w);
+                if hy(x - fx, z - fz) < FOUNTAIN_R + FOUNTAIN_ROUND {
+                    return 3;
+                }
+            }
+        }
+    }
+    if r > TOMBS_R - TOMBS_W && r < WAY_R0 + 1.0 {
+        let [f, s] = tomb_frame(x, z, nearest_tomb(x, z));
+        let h = TOMBS_W / 2.0 + TOMBS_PODIUM;
+        if s.abs() < h && f > -h && f < h {
+            return 3;
+        }
+        if s.abs() < TOMBS_WALK / 2.0 && f >= 0.0 {
+            return 3;
+        }
+    }
+    2
+}
+
+/// imperialTile: the plan's own ground tile at a point, or -1 where the fabric's law decides.
+pub fn imperial_tile(x: f64, z: f64) -> i32 {
+    if !imperial_land(x, z) {
+        return 0;
+    }
+    let r = hy(x, z);
+    if r >= LAKE {
+        return if r < LAKE + 10.0 { 1 } else { OPEN_TILE };
+    }
+    if r < PLAZA || (r >= WAY_R0 && r <= WAY_R1) {
+        return 3;
+    }
+    if r < PALACE_WALL_R - 6.0 {
+        return palace_ground(x, z, r);
+    }
+    if (r - PALACE_WALL_R).abs() <= 10.0 || (r - CITY_WALL_R).abs() <= 18.0 {
+        return 3;
+    }
+    let g = imperial_geo();
+    if hy(x - g.pool[0], z - g.pool[1]) < POOL_R0 {
+        return 0;
+    }
+    if hy(x - g.divines[0], z - g.divines[1]) < DIVINES_COURT {
+        return 3;
+    }
+    if g.ways.iter().any(|&[a, b]| point_seg(x, z, a, b) <= CAUSEWAY / 2.0) {
+        return 3;
+    }
+    if r < CITY_WALL_R && imperial_road_at(x, z, 0.0, None).is_some() {
+        return 3;
+    }
+    match imperial_district_at(x, z) {
+        Some(District::CityIsle | District::Prison) => 2,
+        _ => -1,
+    }
+}
+
+fn statue_stands(r: f64) -> bool {
+    r < WAY_R0 - 40.0 && !GARDEN_WALKS.iter().any(|w| (r - w).abs() < FOUNTAIN_R + FOUNTAIN_ROUND + 6.0)
+}
+
+fn statue_at(x: f64, z: f64) -> bool {
+    let [dp, pb] = garden_path_distance(x, z);
+    let lim = GARDEN_STATUE_PLINTH / 2.0 + 0.5;
+    if (dp - STATUE_OFF).abs() >= lim {
+        return false;
+    }
+    let along = hy(x, z) * super::js::cos(rad(imperial_bearing(x, z) - pb));
+    let r0 = PALACE_R1 + TERRACE + 60.0;
+    let k = super::js::round((along - r0) / STATUE_EVERY);
+    let rk = r0 + k * STATUE_EVERY;
+    k >= 0.0 && statue_stands(rk) && (along - rk).abs() < lim
+}
+
+fn palace_closed(x: f64, z: f64, r: f64) -> bool {
+    if r < palace_outer() + PAVILION_R + 1.0 && in_palace(x, z) {
+        return true;
+    }
+    if GARDEN_WALKS.iter().any(|w| (r - w).abs() < FOUNTAIN_R + 1.0)
+        && imperial_points().fountains.iter().any(|&[fx, fz]| hy(x - fx, z - fz) < FOUNTAIN_R + 0.5)
+    {
+        return true;
+    }
+    statue_at(x, z)
+}
+
+/// imperialClosed: is a point shut by a landmark's own law (its walls, plinths, water).
+pub fn imperial_closed(x: f64, z: f64) -> bool {
+    let r = hy(x, z);
+    if r < TOWER_PLINTH_R + 1.0 {
+        return true;
+    }
+    let g = imperial_geo();
+    let p = imperial_points();
+    if (r - TOMBS_R).abs() < TOMBS_W {
+        let [f, s] = tomb_frame(x, z, nearest_tomb(x, z));
+        if f.abs() < TOMBS_W / 2.0 + TOMBS_PODIUM && s.abs() < TOMBS_W / 2.0 + TOMBS_PODIUM {
+            return true;
+        }
+    }
+    if r < PALACE_WALL_R && palace_closed(x, z, r) {
+        return true;
+    }
+    let [tx, tz] = g.temple;
+    if (x - tx).abs() < TEMPLE_W / 2.0 + 0.5 && (z - tz).abs() < TEMPLE_L / 2.0 + 0.5 {
+        return true;
+    }
+    let [sx, sz] = g.statue;
+    if (x - sx).abs() < TALOS_PLINTH / 2.0 + 0.5 && (z - sz).abs() < TALOS_PLINTH / 2.0 + 0.5 {
+        return true;
+    }
+    let [ax, az] = g.divines;
+    if (x - ax).abs() < DIVINES_TALOS_PLINTH / 2.0 + 1.5 && (z - az).abs() < DIVINES_TALOS_PLINTH / 2.0 + 1.5 {
+        return true;
+    }
+    if (x - ax).abs() < DIVINES_COURT
+        && (z - az).abs() < DIVINES_COURT
+        && p.plinths
+            .iter()
+            .any(|&[px, pz]| (x - px).abs() < DIVINE_PLINTH / 2.0 + 0.5 && (z - pz).abs() < DIVINE_PLINTH / 2.0 + 0.5)
+    {
+        return true;
+    }
+    if hy(x - g.pool[0], z - g.pool[1]) < POOL_R0 {
+        return true;
+    }
+    if hy(x - p.prison[0], z - p.prison[1]) < PRISON_BASTION_R + 1.0 {
+        return true;
+    }
+    let [ux, uz] = p.uni_tower;
+    let [hx, hz] = p.uni_hall;
+    hy(x - ux, z - uz) < UNI_SPIRE_R + 1.0
+        || ((x - hx).abs() < UNI_HALL / 2.0 + 0.5 && (z - hz).abs() < UNI_HALL / 2.0 + 0.5)
+}
+
+/// JS `Math.floor(v) >>> 0`.
+pub fn floor_u32(v: f64) -> u32 {
+    v.floor() as i64 as u32
+}
+
+fn palace_tree(x: f64, z: f64, r: f64, h: u32) -> bool {
+    let half = 3.2;
+    if r < PALACE_R1 + PAVILION_R * 2.0 + TERRACE + 20.0 || r > WAY_R0 - 4.0 || (r - TOMBS_R).abs() < TOMBS_W {
+        return false;
+    }
+    let [dp, pb] = garden_path_distance(x, z);
+    if (dp - ROW_OFF).abs() < half {
+        return ((r * super::js::cos(rad(imperial_bearing(x, z) - pb))).abs() / ROW_EVERY).floor() % 2.0 == 0.0;
+    }
+    for w in GARDEN_WALKS {
+        if ((r - w).abs() - ROW_OFF).abs() < half {
+            return dp > GARDEN_PATH && ((imperial_bearing(x, z) * rad(1.0) * w) / ROW_EVERY).floor() % 2.0 == 0.0;
+        }
+    }
+    if dp < ROW_OFF + half || GARDEN_WALKS.iter().any(|w| (r - w).abs() < ROW_OFF + half) {
+        return false;
+    }
+    let grove = sin(x / 83.0) * sin(z / 79.0) + sin((x - z) / 131.0) * 0.5;
+    if grove > 0.7 {
+        h % 3 == 0
+    } else {
+        h % 40 == 0
+    }
+}
+
+/// imperialTree: the plan's own tree at a point, or -1.
+pub fn imperial_tree(x: f64, z: f64) -> i32 {
+    if imperial_tile(x, z) != 2 {
+        return -1;
+    }
+    let r = hy(x, z);
+    let d = imperial_district_at(x, z);
+    let h = crate::dungeon::hash32(&[PLAN_SALT, floor_u32(x), floor_u32(z), 9]);
+    let pick = IMPERIAL_TREES[((h >> 3) % 4) as usize];
+    if d == Some(District::Palace) {
+        return if palace_tree(x, z, r, h) { pick } else { -1 };
+    }
+    if d == Some(District::CityIsle) && h % 10 == 0 {
+        pick
+    } else {
+        -1
+    }
+}
+
+// ---------------------------------------------------------------- the landmarks' parts (EXTENTS, IMPERIAL_SLICE_PARTS)
+
+/// The landmarks in IMPERIAL_MODELS' order, as their slots (model id less 910200).
+const LANDMARK_SLOTS: [u32; 14] = [0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+
+fn ring_touches(x0: f64, z0: f64, x1: f64, z1: f64, r: f64, m: f64) -> bool {
+    let [lo, hi] = rect_radii(x0, z0, x1, z1);
+    lo < r + m && hi > r - m
+}
+
+fn extent(slot: u32, [x0, z0, x1, z1]: [f64; 4]) -> bool {
+    match slot {
+        0 => rect_point(x0, z0, x1, z1, [0.0, 0.0]) < TOWER_PLINTH_R + 6.0,
+        1 => ring_touches(x0, z0, x1, z1, PALACE_WALL_R, PALACE_WALL_THICK + PALACE_WALL_TOWER_R * 3.0 + 6.0),
+        2 => ring_touches(x0, z0, x1, z1, TOMBS_R, TOMBS_W * 1.5 + 6.0),
+        3 => ring_touches(
+            x0,
+            z0,
+            x1,
+            z1,
+            CITY_WALL_R,
+            CITY_WALL_THICK + CITY_WALL_TOWER_R.max(CITY_WALL_WATCH_R) * 1.5 + 8.0,
+        ),
+        4 => district_wall_lines()
+            .iter()
+            .any(|&[a, b]| seg_rect(a, b, x0, z0, x1, z1, DISTRICT_WALL_THICK + 6.0) < DISTRICT_WALL_THICK + 6.0),
+        6 => {
+            rect_point(x0, z0, x1, z1, polar(TEMPLE_B, TEMPLE_R)) < hy(TEMPLE_W, TEMPLE_L) / 2.0 + TEMPLE_TOWER_S + 8.0
+        }
+        7 => rect_point(x0, z0, x1, z1, polar(STATUE_B, STATUE_R)) < STATUE_PLAZA + 8.0,
+        8 => rect_box(x0, z0, x1, z1, polar(PRISON_B, PRISON_R), PRISON_HALF + PRISON_TOWER + 8.0),
+        9 => rect_box(x0, z0, x1, z1, polar(UNI_B, UNI_R), UNI_HALF + UNI_SPIRE_R + 8.0),
+        10 => {
+            for i in 0..=16 {
+                for j in 0..=16 {
+                    let x = x0 + ((x1 - x0) * i as f64) / 16.0;
+                    let z = z0 + ((z1 - z0) * j as f64) / 16.0;
+                    let (r, b) = (hy(x, z), imperial_bearing(x, z));
+                    if r > WATERFRONT_R1 - 12.0
+                        && r < PIER_TO + 12.0
+                        && b > WATERFRONT_B0 - 3.0
+                        && b < WATERFRONT_B1 + 3.0
+                    {
+                        return true;
+                    }
+                }
+            }
+            false
+        }
+        11 => {
+            let [a, b] = bridge_line();
+            seg_rect(a, b, x0, z0, x1, z1, BRIDGE_W + 6.0) < BRIDGE_W + 6.0
+        }
+        12 => rect_point(x0, z0, x1, z1, divines_at()) < DIVINES_COURT + 8.0,
+        13 => rect_point(x0, z0, x1, z1, [0.0, 0.0]) < palace_outer() + PAVILION_R + 6.0,
+        14 => {
+            let p = imperial_points();
+            p.fountains.iter().any(|&q| rect_point(x0, z0, x1, z1, q) < FOUNTAIN_R + 4.0)
+                || p.statues.iter().any(|&q| rect_point(x0, z0, x1, z1, q) < GARDEN_STATUE_PLINTH + 2.0)
+        }
+        _ => false,
+    }
+}
+
+/// IMPERIAL_SLICE_PARTS: a slice's landmarks' part ids, in IMPERIAL_MODELS' order.
+pub fn imperial_slice_parts(s: i32) -> Vec<u32> {
+    let rect = super::imperial::slice_rect(s);
+    LANDMARK_SLOTS
+        .iter()
+        .filter(|&&slot| extent(slot, rect))
+        .map(|&slot| 920000 + slot * super::imperial::IMPERIAL_PART_SLOT + s as u32)
+        .collect()
+}

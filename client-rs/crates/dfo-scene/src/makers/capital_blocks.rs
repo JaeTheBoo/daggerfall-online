@@ -23,7 +23,7 @@ use crate::dungeon::hash32;
 const TILE_M: f64 = BLOCK_M / 16.0;
 const AUTO_M: f64 = BLOCK_M / 64.0;
 const RMB_UNITS: i32 = 4096;
-const NO_GROUND: i32 = 0xff;
+pub(crate) const NO_GROUND: i32 = 0xff;
 const CLOSED_BYTE: u8 = 0xfe;
 const CAPITAL_SALT: u32 = 0xca9c;
 const GARDEN_TREES: [i32; 4] = [12, 15, 16, 18];
@@ -456,7 +456,7 @@ fn footprint(c: Capital) -> &'static Footprint {
 // ---------------------------------------------------------------- the blocks
 
 /// portBlockJson read back by blockFromJson: the ground at each tile's centre, the trees, the automap, the records.
-fn port_block(
+pub(crate) fn port_block(
     name: &str,
     tile: impl Fn(f64, f64) -> i32,
     tree: impl Fn(f64, f64) -> i32,
@@ -515,7 +515,7 @@ fn port_block(
 }
 
 /// miscModelAt: a misc model at a block's metres (x, z) on the ground.
-fn misc_model_at(id: u32, x: f64, z: f64) -> RmbBlock3dObjectRecord {
+pub(crate) fn misc_model_at(id: u32, x: f64, z: f64) -> RmbBlock3dObjectRecord {
     RmbBlock3dObjectRecord {
         object_id1: 0,
         object_id2: 0,
@@ -541,7 +541,7 @@ fn misc_model_at(id: u32, x: f64, z: f64) -> RmbBlock3dObjectRecord {
 }
 
 /// startMarkerAt: the editor's start marker (archive 199, record 10) at a block's metres, `h` over the ground.
-fn start_marker_at(x: f64, z: f64, h: f64) -> RmbBlockFlatObjectRecord {
+pub(crate) fn start_marker_at(x: f64, z: f64, h: f64) -> RmbBlockFlatObjectRecord {
     RmbBlockFlatObjectRecord {
         position: 0,
         x_pos: round(x / 0.025) as i32,

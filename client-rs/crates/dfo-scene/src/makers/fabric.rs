@@ -137,6 +137,8 @@ pub struct Style {
     pub ground: [Tex; 2],
     pub roof: Tex,
     pub square: u32,
+    /// Its courts gardens (court: 'garden'), not yards.
+    pub garden: bool,
 }
 
 const OCHRE: Tex = cap_art(art::FACADE_OCHRE);
@@ -164,6 +166,7 @@ static MARKET: Style = Style {
     ground: [ARCADE, SHOP],
     roof: TERRACOTTA,
     square: 7,
+    garden: false,
 };
 static ARENA: Style = Style {
     frame: Kind::Polar,
@@ -179,6 +182,7 @@ static ARENA: Style = Style {
     ground: [SHOP, SHOP],
     roof: TERRACOTTA,
     square: 0,
+    garden: false,
 };
 static ARBORETUM: Style = Style {
     frame: Kind::Park,
@@ -194,6 +198,7 @@ static ARBORETUM: Style = Style {
     ground: [ARCADE, ARCADE],
     roof: BLUE_SLATE,
     square: 0,
+    garden: true,
 };
 static TEMPLE: Style = Style {
     frame: Kind::Axial,
@@ -209,6 +214,7 @@ static TEMPLE: Style = Style {
     ground: [ARCADE, ARCADE],
     roof: ROOF,
     square: 4,
+    garden: false,
 };
 static TALOS: Style = Style {
     frame: Kind::Polar,
@@ -224,6 +230,7 @@ static TALOS: Style = Style {
     ground: [SHOP, ARCADE],
     roof: ROOF,
     square: 0,
+    garden: false,
 };
 static ELVEN: Style = Style {
     frame: Kind::Organic,
@@ -239,6 +246,7 @@ static ELVEN: Style = Style {
     ground: [ARCADE, SHOP],
     roof: BLUE_SLATE,
     square: 0,
+    garden: true,
 };
 static WATERFRONT: Style = Style {
     frame: Kind::Docks,
@@ -254,6 +262,7 @@ static WATERFRONT: Style = Style {
     ground: [SHOP, SHOP],
     roof: ROOF,
     square: 0,
+    garden: false,
 };
 static UNIVERSITY: Style = Style {
     frame: Kind::Grid,
@@ -269,6 +278,7 @@ static UNIVERSITY: Style = Style {
     ground: [ARCADE, ARCADE],
     roof: BLUE_SLATE,
     square: 5,
+    garden: true,
 };
 
 pub fn style_of(d: District) -> Option<&'static Style> {
@@ -2188,4 +2198,53 @@ pub fn fabric_streets_in(r: i32, c: i32) -> Vec<Street> {
         }
     }
     out
+}
+
+// ---------------------------------------------------------------- the ground's tiles, shut and trees
+
+const ORCHARD_PATCH: f64 = 96.0;
+const ORCHARD_TILE: f64 = 6.4;
+
+/// fabricTileOf: a ground's tile (-1 where the fabric lays none).
+pub fn fabric_tile_of(g: u8, x: f64, z: f64) -> i32 {
+    match g {
+        G::NONE => -1,
+        G::CANAL => 0,
+        G::PARK => 2,
+        G::COURT if hood_at(x, z).is_some_and(|h| h.style.garden) => 2,
+        _ => 3,
+    }
+}
+
+/// fabricClosedOf: does a ground shut the automap.
+pub fn fabric_closed_of(g: u8) -> bool {
+    matches!(g, G::BUILDING | G::COURT | G::WALL | G::STAIR | G::STATUE | G::CANAL)
+}
+
+fn floor_u32(v: f64) -> u32 {
+    v.floor() as i64 as u32
+}
+
+/// fabricTreeOf: a court's or a park's tree, or -1.
+pub fn fabric_tree_of(g: u8, x: f64, z: f64, trees: &[i32]) -> i32 {
+    let hh = hash32(&[SALT, floor_u32(x), floor_u32(z), 19]);
+    let pick = trees[(hh >> 3) as usize % trees.len()];
+    let orchard = || hash32(&[SALT, floor_u32(x / ORCHARD_PATCH), floor_u32(z / ORCHARD_PATCH), 29]) % 3 == 0;
+    let row = || (x / ORCHARD_TILE).floor() % 2.0 == 0.0 && (z / ORCHARD_TILE).floor() % 2.0 == 0.0;
+    if g == G::COURT {
+        let hood = hood_at(x, z);
+        let garden = hood.as_ref().is_some_and(|h| h.style.garden);
+        if garden && hood.as_ref().is_some_and(|h| h.district == District::Elven) && orchard() {
+            return if row() { pick } else { -1 };
+        }
+        return if hh % (if garden { 5 } else { 11 }) == 0 { pick } else { -1 };
+    }
+    if g == G::PARK {
+        if orchard() {
+            return if row() { pick } else { -1 };
+        }
+        let grove = sin(x / 61.0) * sin(z / 57.0) + sin((x + z) / 91.0) * 0.6;
+        return if (grove > 0.55 && hh % 3 == 0) || hh % 41 == 0 { pick } else { -1 };
+    }
+    -1
 }

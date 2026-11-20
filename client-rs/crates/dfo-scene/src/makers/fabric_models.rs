@@ -794,3 +794,23 @@ pub fn model(id: u32) -> Option<Model> {
     let k = (id - IMPERIAL_FABRIC_MODEL) as i32;
     fabric_cell_model(k / IMPERIAL_CELLS, k % IMPERIAL_CELLS)
 }
+
+/// fabricCellHasModel: does a cell build a fabric model (without building it).
+pub fn fabric_cell_has_model(r: i32, c: i32) -> bool {
+    let l = fabric_cell(r, c);
+    let laid = l.laid();
+    if !l.plots.is_empty()
+        || !laid.stairs.is_empty()
+        || !laid.bridges.is_empty()
+        || !l.yards.is_empty()
+        || !l.dead_ends.is_empty()
+        || !l.sheds.is_empty()
+        || !l.statues.is_empty()
+        || !l.wells.is_empty()
+        || !l.fountains.is_empty()
+    {
+        return true;
+    }
+    let [x0, z0, x1, z1] = imperial_cell_rect(r, c);
+    !sewer_covers_in(x0, z0, x1, z1).is_empty()
+}
