@@ -27,4 +27,8 @@ pub mod party_scale;
 pub mod regard;
 pub mod social;
 pub mod talk;
+pub mod talk_buildings;
+pub mod talk_macros;
+pub mod talk_session;
 pub mod talk_text;
+pub mod talk_world;
