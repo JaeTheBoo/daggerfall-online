@@ -43,6 +43,7 @@ fn order(v: &Value) -> OrderRow {
         left: i(&v["left"]),
         region: i(&v["region"]),
         road: v["road"].as_f64(),
+        have: i(&v["have"]),
     }
 }
 
@@ -77,6 +78,18 @@ fn set_books(b: &mut SocialBooks, f: &Value) {
         match k.as_str() {
             "character" => b.character = v.as_str().map(str::to_string),
             "realm" => b.realm = v.as_str().map(str::to_string),
+            "now_ms" => b.now_ms = v.as_f64().unwrap(),
+            "in_party" => b.in_party = v.as_bool().unwrap(),
+            "in_guild" => b.in_guild = v.as_bool().unwrap(),
+            "peer_why" => {
+                b.peer_why = v
+                    .as_object()
+                    .unwrap()
+                    .iter()
+                    .map(|(k, w)| (k.clone(), [w[0].as_str().map(str::to_string), w[1].as_str().map(str::to_string)]))
+                    .collect()
+            }
+            "seat_tribute_room" => b.seat_tribute_room = opt_i(v),
             "region" => b.region = opt_i(v),
             "board_map" => b.board_map = opt_i(v),
             "notice_tab" => b.notice_tab = s(v),
@@ -119,6 +132,7 @@ fn set_books(b: &mut SocialBooks, f: &Value) {
                         price: i(&r["price"]),
                         region: i(&r["region"]),
                         road: r["road"].as_f64(),
+                        mine: r["mine"].as_bool().unwrap(),
                     })
                     .collect()
             }
@@ -222,7 +236,7 @@ fn the_social_windows_presses_are_the_js_requests() {
             groups.insert(g.to_string(), id);
         }
         for id in &ids {
-            books.social.rids.answered(id, c["answer"].as_str());
+            books.social.rids.answered(id, c["answer"].is_null(), c["answer"].as_str());
         }
     }
 }
@@ -301,9 +315,26 @@ fn the_other_social_presses_route_as_the_js_hands_them() {
         route(&said("local", "hail :smile:"), &mut books),
         UiRoute::Chat { text: "hail \u{1f604}".into(), ch: None, me: false }
     );
+    // world.js chatSend: no party, no guild - the tab says so and nothing is sent
+    use dfo_net::ui::social::{NO_GUILD_TEXT, NO_PARTY_TEXT};
+    assert_eq!(route(&said("party", "/me waves"), &mut books), UiRoute::Local(NO_PARTY_TEXT));
+    assert_eq!(route(&said("guild", "muster"), &mut books), UiRoute::Local(NO_GUILD_TEXT));
+    books.social.in_party = true;
+    books.social.in_guild = true;
     assert_eq!(
         route(&said("party", "/me waves"), &mut books),
         UiRoute::Chat { text: "waves".into(), ch: Some("party".into()), me: true }
+    );
+    assert_eq!(
+        route(&said("guild", "muster"), &mut books),
+        UiRoute::Chat { text: "muster".into(), ch: Some("guild".into()), me: false }
+    );
+    // a roster act social.js actionsFor refuses is off, its reason said; the other act of the row stays open
+    books.social.peer_why.insert("p9".into(), [None, Some("the party is full".into())]);
+    assert_eq!(route(&row("1"), &mut books), UiRoute::Local("the party is full"));
+    assert_eq!(
+        route(&row("0"), &mut books),
+        UiRoute::RelaySend { send: "send_social", arg: json!({"k": "friend.request", "peer": "p9"}) }
     );
     // no character, no seat: the JS asks nothing
     let a = UiAsk { screen: "seat".into(), verb: "Pledge".into(), args: vec![] };

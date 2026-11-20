@@ -40,7 +40,9 @@ export default async function routes(dir) {
   const BOARD = [1650, -220];
   const HUBS = [[REGION, 1650, -220], [17, 412, 303]];
   const notice = createNoticeBook({ door: ac.accountBoard(doors), storage: null, nowMs: () => 1_000_000, sleep: noSleep });
-  const market = createMarketBook({ door: ac.accountMarket(doors), storage, character: () => CH, now: () => 1_000_000, sleep: noSleep });
+  // the market's clock and character move between presses (an id's MARKET_ID_MS, its slot)
+  let clock = 1_000_000, who = CH;
+  const market = createMarketBook({ door: ac.accountMarket(doors), storage, character: () => who, now: () => clock, sleep: noSleep });
   const seats = createTownSeatBook({ door: ac.accountSeats(doors), storage: null, nowMs: () => 1_000_000, character: () => CH });
   const prof = createProfBook({ door: ac.accountProf(doors), storage: null, character: () => CH, now: () => 1_000_000, sleep: noSleep });
   const roll = ac.accountRoll(doors);
@@ -52,18 +54,21 @@ export default async function routes(dir) {
 
   const SEAT = { key: 7, region: REGION, name: 'Ebonheart' };
   const books = {
-    character: CH, realm: 'r-ada1', region: REGION, board_map: 9031, notice_tab: '',
+    character: CH, realm: 'r-ada1', region: REGION, board_map: 9031, notice_tab: '', now_ms: 1_000_000,
+    in_party: true, in_guild: true, peer_why: { 'p-me': ['that is you', 'that is you'], 'p-full': [null, 'the party is full'] },
     notes: { 'n:1': 'note-1', 'g:2': 'gnote-2', 'd:3': 'notice-3' },
     writs: ['w-1', 'w-2'],
     chapters: [{ faction: 41, acts: [{ Focus: 'trade' }, { Back: 'old' }, { Patron: 250 }] }],
     market_hubs: HUBS, market_board: BOARD, market_families: ['metal', 'cloth'], market_held: ['p-2', 'p-1', 'p-2'],
     market_rows: [
-      { id: 'l-1', gold: false, next: null, price: 12, region: REGION, road: null },
-      { id: 'l-2', gold: false, next: null, price: 30, region: 17, road: 1316 },
-      { id: 'au-1', gold: false, next: 120, price: 100, region: REGION, road: null },
+      { id: 'l-1', gold: false, next: null, price: 12, region: REGION, road: null, mine: false },
+      { id: 'l-2', gold: false, next: null, price: 30, region: 17, road: 1316, mine: false },
+      { id: 'au-1', gold: false, next: 120, price: 100, region: REGION, road: null, mine: false },
+      { id: 'l-3', gold: false, next: null, price: 30, region: 17, road: null, mine: false },
+      { id: 'l-4', gold: false, next: null, price: 5, region: REGION, road: null, mine: true },
     ],
-    market_lines: [[{ Cancel: 'l-9' }, { Withdraw: 'o-3' }, { Fill: { id: 'o-4', price: 20, units: 50, left: 30, region: 17, road: 1316 } }, { Fill: { id: 'o-5', price: 9, units: 10, left: 4, region: REGION, road: null } }]],
-    seat_key: SEAT.key, seat_region: REGION, chapters_held: true, seat_tithe_cap: 15,
+    market_lines: [[{ Cancel: 'l-9' }, { Withdraw: 'o-3' }, { Fill: { id: 'o-4', price: 20, units: 50, left: 30, region: 17, road: 1316, have: 40 } }, { Fill: { id: 'o-5', price: 9, units: 10, left: 4, region: REGION, road: null, have: 9 } }, { Fill: { id: 'o-6', price: 20, units: 10, left: 10, region: 17, road: null, have: 10 } }, { Fill: { id: 'o-7', price: 1, units: 10, left: 10, region: 17, road: 1316, have: 10 } }, { Fill: { id: 'o-8', price: 9, units: 10, left: 6, region: REGION, road: null, have: 0 } }, { Fill: { id: 'o-9', price: 9, units: 10, left: 6, region: REGION, road: null, have: 3 } }]],
+    seat_key: SEAT.key, seat_region: REGION, chapters_held: true, seat_tithe_cap: 15, seat_tribute_room: 250,
     seat_battle: ['Sign', 'Unsign', 'Hire', { WithdrawHire: 'Brann' }],
     seat_mine: [{ Politics: ['fealty-accept', 'ORD'] }, { Politics: ['pact-decline', 'KIN'] }, { Offer: 'vassal' }, { Offer: 'liege' }, { Offer: null }],
     seat_orders: ['Tithe', 'Edict', 'EdictBack', 'Window', { Works: ['walls', true] }, 'Gift'],
@@ -86,8 +91,10 @@ export default async function routes(dir) {
   };
   const cases = [];
   const groups = new Map();
-  const press = async (screen, verb, args, js, { b = null, group = null, ans = 'server' } = {}) => {
+  const press = async (screen, verb, args, js, { b = null, group = null, ans = 'server', now = 1_000_000, ch = CH } = {}) => {
     answer = ans;
+    clock = now;
+    who = ch;
     sent.length = 0;
     ac._resetBusyForTests();
     await js();
@@ -160,6 +167,12 @@ export default async function routes(dir) {
   await press('market', 'Buy', ['row=0', 'units=5'], () => buy(0, 5), { group: 'buy0' });
   await press('market', 'Buy', ['row=0', 'units=5'], () => buy(0, 5), { group: 'buy0' });
   await press('market', 'Buy', ['row=1', 'units=45'], () => buy(1, 45));
+  // a buy kept unanswered is that buy asked again - its own body - though the units typed changed
+  await press('market', 'Buy', ['row=1', 'units=20'], () => buy(1, 20), { group: 'buy1', ans: 'rate' });
+  await press('market', 'Buy', ['row=1', 'units=21'], () => buy(1, 21), { group: 'buy1' });
+  // marketTab: Buy off with no road to the row's region, and on the player's own listing - nothing asked
+  await press('market', 'Buy', ['row=3', 'units=2'], async () => {});
+  await press('market', 'Buy', ['row=4', 'units=1'], async () => {});
   await press('market', 'Bid', ['2'], () => market.bid({ region: REGION, auction: 'au-1', amount: 150, hubs: HUBS }), { group: 'bid' });
   await press('market', 'Bid', ['2'], () => market.bid({ region: REGION, auction: 'au-1', amount: 150, hubs: HUBS }), { group: 'bid' });
   await press('market', 'Bid', ['2'], () => market.bid({ region: REGION, auction: 'au-1', amount: 120, hubs: HUBS }), { b: { draft: { ...d, 'bid:au-1': 7 } } });
@@ -168,7 +181,14 @@ export default async function routes(dir) {
   await press('market', 'Line', ['section=0', 'line=0'], () => market.cancel('l-9', null), { group: 'cancel' });
   await press('market', 'Line', ['section=0', 'line=0'], () => market.cancel('l-9', null), { group: 'cancel' });
   await press('market', 'Line', ['section=0', 'line=1'], () => market.unorder('o-3'), { group: 'unorder' });
+  await press('market', 'Line', ['section=0', 'line=1'], () => market.unorder('o-3'), { group: 'unorder', ans: 'rate' });
+  await press('market', 'Line', ['section=0', 'line=1'], () => market.unorder('o-3'), { group: 'unorder', ans: 'auth' });
   await press('market', 'Line', ['section=0', 'line=1'], () => market.unorder('o-3'), { group: 'unorder' });
+  // an id kept past MARKET_ID_MS is minted anew; just inside it, kept
+  await press('market', 'Line', ['section=0', 'line=1'], () => market.unorder('o-3'), { group: 'unorder', now: 1_600_000, b: { now_ms: 1_600_000 } });
+  await press('market', 'Line', ['section=0', 'line=1'], () => market.unorder('o-3'), { group: 'unorder', now: 1_600_001, b: { now_ms: 1_600_001 } });
+  // an id is its character's: another's press of the same act mints its own
+  await press('market', 'Line', ['section=0', 'line=1'], () => market.unorder('o-3'), { group: 'unorder', b: { character: 'c-bob2' }, ch: 'c-bob2' });
   // marketTab fillPay: price less the tax on the order's running total less the courier
   const { fillTaxOn, courierFee } = await import('../../../src/net/marketLaw.js');
   const fill = (o, n) => {
@@ -179,6 +199,19 @@ export default async function routes(dir) {
   await press('market', 'Line', ['section=0', 'line=2'], () => fill(books.market_lines[0][2].Fill, 25), { group: 'fill' });
   await press('market', 'Line', ['section=0', 'line=2'], () => fill(books.market_lines[0][2].Fill, 25), { group: 'fill' });
   await press('market', 'Line', ['section=0', 'line=3'], () => fill(books.market_lines[0][3].Fill, 4));
+  // marketTab's Fill: nothing typed fills what is held up to what is left; the button is off with no road, a fill that
+  // pays under 1 after the courier, or none held
+  const drafts = Object.fromEntries(Object.entries(d).filter(([k]) => !k.startsWith('fill:')));
+  await press('market', 'Line', ['section=0', 'line=2'], () => fill(books.market_lines[0][2].Fill, 30), { b: { draft: drafts } });
+  await press('market', 'Line', ['section=0', 'line=7'], () => fill(books.market_lines[0][7].Fill, 3), { b: { draft: drafts } });
+  for (const line of [4, 5, 6]) {
+    const o = books.market_lines[0][line].Fill;
+    const n = Math.max(1, Math.min(Math.min(o.have, o.left), Math.min(o.have, o.left)));
+    const c = o.region === REGION ? 0 : o.road == null ? null : courierFee(n, o.road);
+    const pay = c == null ? null : n * o.price - fillTaxOn((o.units - o.left) * o.price, n * o.price, c === 0 && n === o.left) - c;
+    if (!(o.have < 1 || pay == null || pay < 1)) throw new Error(`fill line ${line} should be off`);
+    await press('market', 'Line', ['section=0', `line=${line}`], async () => {}, { b: { draft: drafts } });
+  }
 
   // ── seat ──
   await press('seat', 'Retry', [], async () => { await seatDoor.standings(SEAT.key, CH); await seatDoor.forts(SEAT.key); await seatDoor.gifts(CH, REGION); });
@@ -187,11 +220,16 @@ export default async function routes(dir) {
   await press('seat', 'PayTribute', ['105'], () => seats.tribute(SEAT, 100), { group: 'tribute' });
   await press('seat', 'PayTribute', ['109'], () => seats.tribute(SEAT, 100), { group: 'tribute' });
   await press('seat', 'PayTribute', ['250'], () => seats.tribute(SEAT, 250), { group: 'tribute' });
+  // seatTab: past the guild's room the window refuses it (bad-tribute) and nothing is asked
+  await press('seat', 'PayTribute', ['260'], async () => {});
   await press('seat', 'Relinquish', [], () => seats.relinquish(SEAT));
   await press('seat', 'ReadRecords', [], async () => { await seatDoor.records(SEAT.key); await roll.history(REGION); });
   await press('seat', 'Battle', ['0'], () => seats.sign(SEAT));
   await press('seat', 'Battle', ['1'], () => seats.unsign(SEAT));
   await press('seat', 'Battle', ['2'], () => seats.hire(SEAT, 'Brann', 5000));
+  // seatTab trims the handle typed; a blank one is the window's refusal (bad-handle), nothing asked
+  await press('seat', 'Battle', ['2'], () => seats.hire(SEAT, 'Brann', 5000), { b: { draft: { ...d, hire_handle: '  Brann \t' } } });
+  await press('seat', 'Battle', ['2'], async () => {}, { b: { draft: { ...d, hire_handle: '   ' } } });
   await press('seat', 'Battle', ['3'], () => seats.withdrawHire(SEAT, 'Brann'));
   await press('seat', 'Mine', ['0'], () => seats.acceptFealty('ORD'));
   await press('seat', 'Mine', ['1'], () => seats.declinePact('KIN'));
@@ -200,6 +238,9 @@ export default async function routes(dir) {
   await press('seat', 'Mine', ['4'], () => seats.offerPact('ORD'));
   await press('seat', 'Order', ['0'], () => seats.tithe(SEAT, 15));
   await press('seat', 'Order', ['1'], () => seats.edict(SEAT, 'bounty', 300));
+  // seatTab's bountyAside starts at 200 when nothing is typed
+  const { set_aside: _a, ...noAside } = d;
+  await press('seat', 'Order', ['1'], () => seats.edict(SEAT, 'bounty', 200), { b: { draft: noAside } });
   await press('seat', 'Order', ['1'], () => seats.edict(SEAT, 'levy', 0), { b: { draft: { ...d, edict: 'levy' } } });
   await press('seat', 'Order', ['2'], () => seats.edict(SEAT, null));
   await press('seat', 'Order', ['3'], () => seats.window(SEAT, 2, 19));
@@ -208,11 +249,15 @@ export default async function routes(dir) {
   await press('seat', 'Order', ['5'], () => seats.give(REGION, 'iron', 12), { group: 'gift' });
 
   // ── broker ──
-  await press('broker', 'BuyInsignia', ['0'], () => ac.buyInsignia(io, 'ins-a', 'b000000000000000'));
+  // the Broker's sales take the embers from the pack first (sigilBroker.js): with none, nothing is asked
+  const { insigniaSale, panoplySale } = await import('../../../src/systems/sigil/sigilBroker.js');
+  const { EG_PANOPLY_IDS } = await import('../../../src/net/eliteGates/egPay.js');
+  const brokerIo = { items: [], buy: (id, rid) => ac.buyInsignia(io, id, rid), settle: async () => null, save: () => {}, account: 'a1' };
+  await press('broker', 'BuyInsignia', ['0'], () => insigniaSale({ id: 'ins-a', price: 3 }, brokerIo));
   await press('broker', 'WearInsignia', ['0'], () => ac.equipTitle(io, 'lexicon'));
   await press('broker', 'WearInsignia', ['1'], () => ac.equipAura(io, null));
   await press('broker', 'WearInsignia', ['2'], () => ac.equipArmory(io, 'head', 'eternalhalo'));
-  await press('broker', 'BuyPanoply', ['0'], () => eg.sink('pan-1', 'b000000000000000'));
+  await press('broker', 'BuyPanoply', ['0'], () => panoplySale(EG_PANOPLY_IDS[0], { ...brokerIo, buy: (p, rid) => eg.sink(p, rid), mint: () => ({ name: 'piece' }) }));
 
   // ── the enhanced pause menu's post window and account card (dfo-net ui/enh.rs; its books set in the test) ──
   const post = new PostBox({ ioOf: () => io, now: () => 1_000_000 });

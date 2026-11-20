@@ -150,10 +150,11 @@ export default async function (dir) {
   }
 
   // localLineHeard: mine always; another's only from a body placed within CHAT_SAY_RANGE on the ground plane
-  const near = [{ id: 'p1_x', feet: [100, 0, 100] }, { id: 'p2_x', feet: [100, 50, 159.9] }, { id: 'p3_x', feet: [161, 0, 100] }, { id: 'p4_x', feet: [1.65e6, 0, -2.2e5] }];
+  // p5_x stands exactly CHAT_SAY_RANGE (60) away; p6_x's feet are NaN (written 'NaN': JSON has no NaN)
+  const near = [{ id: 'p1_x', feet: [100, 0, 100] }, { id: 'p2_x', feet: [100, 50, 159.9] }, { id: 'p3_x', feet: [161, 0, 100] }, { id: 'p4_x', feet: [1.65e6, 0, -2.2e5] }, { id: 'p5_x', feet: [160, 0, 100] }, { id: 'p6_x', feet: [NaN, 0, 100] }];
   const heres = [[100, 0, 100], [1.65e6 + 30, 9, -2.2e5 - 50], null];
-  const lines = [{ id: 'p1_x', text: 'hi' }, { id: 'p2_x' }, { id: 'p3_x' }, { id: 'p4_x' }, { id: 'p9_x' }, { id: 'p9_x', mine: true }, { mine: 1, id: 'p1_x' }, {}];
+  const lines = [{ id: 'p1_x', text: 'hi' }, { id: 'p2_x' }, { id: 'p3_x' }, { id: 'p4_x' }, { id: 'p9_x' }, { id: 'p9_x', mine: true }, { mine: 1, id: 'p1_x' }, {}, { id: 'p5_x' }, { id: 'p6_x' }];
   const heard = [];
   for (const here of heres) for (const line of lines) heard.push([line, here, localLineHeard(line, near, here)]);
-  writeFileSync(join(dir, 'social.json'), JSON.stringify({ start: 1_000_000, steps: out, near: near.map((n) => [n.id, n.feet]), heard }));
+  writeFileSync(join(dir, 'social.json'), JSON.stringify({ start: 1_000_000, steps: out, near: near.map((n) => [n.id, n.feet.map((v) => (Number.isNaN(v) ? 'NaN' : v))]), heard }));
 }
