@@ -247,7 +247,7 @@ pub fn arrow_states(index: usize, count: usize) -> (bool, bool) {
 }
 
 /// DFU's delayScrollUp: an index past the end of a shrunk list comes back to show its last row.
-fn clamp_scroll(scroll: usize, len: usize) -> usize {
+pub(crate) fn clamp_scroll(scroll: usize, len: usize) -> usize {
     if scroll > 0 && scroll >= len {
         len.saturating_sub(LIST_SLOTS)
     } else {
@@ -401,22 +401,7 @@ impl InventoryWindow {
         self.scroll = clamp_scroll(self.scroll, local.len());
         self.remote_scroll = clamp_scroll(self.remote_scroll, remote.len());
         for (rect, scroll, items) in [(LOCAL_LIST, self.scroll, &local), (REMOTE_LIST, self.remote_scroll, &remote)] {
-            for (slot, it) in items.iter().skip(scroll).take(LIST_SLOTS).enumerate() {
-                draw_cell(out, m, &art.font4, rect, slot, it);
-            }
-            if let Some((green, red)) = art.arrows {
-                let (up, down) = arrow_states(scroll, items.len());
-                let pick = |g: bool| if g { green } else { red };
-                draw_img_crop(out, pick(up), m, [0.0, 0.0, ARROW_W, ARROW_H], [rect[0], rect[1], ARROW_W, ARROW_H]);
-                let src = [0.0, DOWN_ARROW_Y, ARROW_W, ARROW_H];
-                draw_img_crop(out, pick(down), m, src, [rect[0], rect[1] + DOWN_ARROW_Y, ARROW_W, ARROW_H]);
-            }
-            draw_thumb(
-                out,
-                m,
-                [rect[0] + 1.0, rect[1] + SCROLLBAR_Y, SCROLLBAR_W, SCROLLBAR_H],
-                thumb_span(scroll, items.len()),
-            );
+            draw_list(out, m, art, rect, scroll, items);
         }
         if let (Some(info), Some(rows)) = (art.info, s.info_rows()) {
             draw_img_crop(out, info, m, INFO_CUTOUT, ITEM_INFO_PANEL);
@@ -430,6 +415,33 @@ impl InventoryWindow {
             }
         }
     }
+}
+
+/// One four-row list: its cells, the two arrows and the thumb (the shared item scroller).
+pub(crate) fn draw_list(
+    out: &mut Quads,
+    m: Metrics,
+    art: &InventoryArt,
+    rect: [f64; 4],
+    scroll: usize,
+    items: &[ItemCell],
+) {
+    for (slot, it) in items.iter().skip(scroll).take(LIST_SLOTS).enumerate() {
+        draw_cell(out, m, &art.font4, rect, slot, it);
+    }
+    if let Some((green, red)) = art.arrows {
+        let (up, down) = arrow_states(scroll, items.len());
+        let pick = |g: bool| if g { green } else { red };
+        draw_img_crop(out, pick(up), m, [0.0, 0.0, ARROW_W, ARROW_H], [rect[0], rect[1], ARROW_W, ARROW_H]);
+        let src = [0.0, DOWN_ARROW_Y, ARROW_W, ARROW_H];
+        draw_img_crop(out, pick(down), m, src, [rect[0], rect[1] + DOWN_ARROW_Y, ARROW_W, ARROW_H]);
+    }
+    draw_thumb(
+        out,
+        m,
+        [rect[0] + 1.0, rect[1] + SCROLLBAR_Y, SCROLLBAR_W, SCROLLBAR_H],
+        thumb_span(scroll, items.len()),
+    );
 }
 
 /// `drawTargetIconPanel`: the container picture fitted (up or down) and centred, then the label.
