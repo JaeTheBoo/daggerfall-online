@@ -18,5 +18,6 @@ mod fdlibm;
 pub mod jsmath;
 pub mod motor;
 pub mod movers;
+pub mod parkour;
 pub mod ride;
 pub mod terrain;

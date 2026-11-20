@@ -252,7 +252,9 @@ impl PlayerMotor {
     /// levitating or swimming frame that toggles nothing. True when one of them took the frame.
     pub(crate) fn sink_arms(&mut self) -> bool {
         let lev = self.levitating();
-        let on_water = self.client.on_exterior_water && !lev;
+        // a body the hands hold (on the wall, or in a move) is out of the water
+        let on_water =
+            self.client.on_exterior_water && !lev && self.pk.wall.is_none() && self.pk.mv.is_none();
         if lev && self.crouching {
             self.height_action = Some(HeightAction::Stand);
         } else if on_water && !self.client.toggle_sink {

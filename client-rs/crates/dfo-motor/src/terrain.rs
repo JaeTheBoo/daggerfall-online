@@ -5,7 +5,7 @@
 //! The world's height source is a trait, so a terrain crate can hand the collider its sampler. A collider with none
 //! answers -Infinity everywhere, the game server's ground, and every path here then leaves the meshes alone.
 
-use crate::collider::{Collider, Feet, MoveOut, RayHit, SKIN};
+use crate::collider::{Collider, Feet, MoveOut, SKIN};
 use crate::jsmath::{hypot2, hypot3, max, min, sqrt, tan};
 use crate::motor::{CAPSULE_RADIUS, SLOPE_LIMIT_DEG, STEP_OFFSET};
 
@@ -115,7 +115,7 @@ impl Collider {
         let mesh = SurfaceHit {
             dist: hit.dist,
             bucket: hit.bucket,
-            normal: self.ray_normal(&hit, dir),
+            normal: self.hit_normal(&hit, dir),
         };
         if !(dir[1] < 0.0) {
             return mesh;
@@ -136,23 +136,6 @@ impl Collider {
             bucket: None,
             normal: Some(self.ground_normal(origin[0], origin[2])),
         }
-    }
-
-    /// raycastHit's normal: the face's unit normal turned to face the ray, None on a miss.
-    pub fn ray_normal(&self, hit: &RayHit, dir: [f64; 3]) -> Option<[f64; 3]> {
-        let [a, b, c] = *self.tri(hit.bucket?, hit.tri?);
-        let mut nx = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]);
-        let mut ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]);
-        let mut nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
-        let l = hypot3(nx, ny, nz);
-        let l = if l == 0.0 || l.is_nan() { 1.0 } else { l };
-        nx /= l;
-        ny /= l;
-        nz /= l;
-        if nx * dir[0] + ny * dir[1] + nz * dir[2] > 0.0 {
-            (nx, ny, nz) = (-nx, -ny, -nz);
-        }
-        Some([nx, ny, nz])
     }
 
     /// collider.js groundNormal: the drawn ground's unit normal at (x, z), straight up where it has no slope or

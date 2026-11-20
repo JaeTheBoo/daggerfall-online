@@ -62,7 +62,7 @@ pub type Tri = [[f64; 3]; 3];
 pub struct RayHit {
     pub dist: f64,
     pub bucket: Option<usize>,
-    /// The triangle hit, within `bucket` (`hit_normal` reads it).
+    /// The triangle hit, within `bucket` (`hit_normal` turns it to a normal).
     pub tri: Option<usize>,
 }
 
@@ -644,11 +644,6 @@ impl Collider {
         }
     }
 
-    /// A bucket's face by its index.
-    pub(crate) fn tri(&self, bucket: usize, tri: usize) -> &Tri {
-        &self.buckets[bucket].tris[tri]
-    }
-
     /// A bucket's key, by the index a query answers.
     pub fn key(&self, bucket: usize) -> &str {
         &self.buckets[bucket].key
@@ -1072,7 +1067,7 @@ impl Collider {
         self.raycast_hit(origin, dir, max_dist, bodies).dist
     }
 
-    /// collider.js raycastHit; `terrain.rs` ray_normal answers its normal.
+    /// collider.js raycastHit, less the normal (`raycast_normal` answers it).
     pub fn raycast_hit(
         &self,
         origin: [f64; 3],
@@ -1080,6 +1075,92 @@ impl Collider {
         max_dist: f64,
         bodies: bool,
     ) -> RayHit {
+        self.ray_walk(origin, dir, max_dist, bodies).0
+    }
+
+    /// collider.js raycastHit with its normal: the hit triangle's unit normal turned to face the ray, None on a miss.
+    pub fn raycast_normal(
+        &self,
+        origin: [f64; 3],
+        dir: [f64; 3],
+        max_dist: f64,
+        bodies: bool,
+    ) -> (RayHit, Option<[f64; 3]>) {
+        let hit = self.raycast_hit(origin, dir, max_dist, bodies);
+        let normal = self.hit_normal(&hit, dir);
+        (hit, normal)
+    }
+
+    /// collider.js penetrationAt: how far the resolve pushes a capsule of `height` standing at `feet` (a copy).
+    pub fn penetration_at(&self, feet: [f64; 3], height: f64) -> f64 {
+        let mut probe = feet;
+        let mut out = MoveOut::default();
+        self.resolve_capsule(&mut probe, &mut out, height, f64::INFINITY, false);
+        hypot3(probe[0] - feet[0], probe[1] - feet[1], probe[2] - feet[2])
+    }
+
+    /// collider.js sphereOverlaps: whether any face a body meets lies within `radius` of `center`.
+    pub fn sphere_overlaps(&self, center: [f64; 3], radius: f64) -> bool {
+        let r2 = radius * radius;
+        let g = radius + 2.0 * BOX_SKIN;
+        for bi in self.near(
+            center[0] - g,
+            center[0] + g,
+            center[2] - g,
+            center[2] + g,
+            None,
+        ) {
+            let bucket = &self.buckets[bi];
+            let (lx, ly, lz) = (center[0] - 0.0, center[1] - 0.0, center[2] - 0.0);
+            if !sphere_touches_box(lx, ly, lz, radius, &bucket.min, &bucket.max) {
+                continue;
+            }
+            let stamp = self.marks_stamp(bucket);
+            let mut marks = bucket.marks.borrow_mut();
+            let y_reach = radius + SPHERE_Y_SLACK;
+            let wide = if bucket.wide.is_empty() {
+                Vec::new()
+            } else {
+                bucket.wide_near(lx, ly, lz, radius + WIDE_MARGIN)
+            };
+            let mut lists = bucket.near_cells(lx, lz);
+            if !bucket.wide.is_empty() {
+                lists.push(&wide);
+            }
+            for cell in lists {
+                for &ti in cell {
+                    if marks[ti] == stamp {
+                        continue;
+                    }
+                    marks[ti] = stamp;
+                    if bucket.sight.as_ref().is_some_and(|s| s[ti]) {
+                        continue;
+                    }
+                    if bucket.y_hi[ti] < ly - y_reach || bucket.y_lo[ti] > ly + y_reach {
+                        continue;
+                    }
+                    if !tri_near(bucket, ti, lx, ly, lz, radius) {
+                        continue;
+                    }
+                    let tp = closest_point_on_triangle(lx, ly, lz, &bucket.tris[ti]);
+                    let (dx, dy, dz) = (lx - tp[0], ly - tp[1], lz - tp[2]);
+                    if dx * dx + dy * dy + dz * dz < r2 {
+                        return true;
+                    }
+                }
+            }
+        }
+        false
+    }
+
+    /// The ray walk under raycastHit: the hit, and the (bucket, triangle) it struck.
+    fn ray_walk(
+        &self,
+        origin: [f64; 3],
+        dir: [f64; 3],
+        max_dist: f64,
+        bodies: bool,
+    ) -> (RayHit, Option<(usize, usize)>) {
         let mut best = f64::INFINITY;
         let mut best_key = None;
         let mut best_tri = None;
@@ -1152,7 +1233,7 @@ impl Collider {
                             if hit < best && hit <= max_dist {
                                 best = hit;
                                 best_key = Some(bi);
-                                best_tri = Some(ti);
+                                best_tri = Some((bi, ti));
                             }
                         }
                     }
@@ -1177,17 +1258,20 @@ impl Collider {
                         if hit < best && hit <= max_dist {
                             best = hit;
                             best_key = Some(bi);
-                            best_tri = Some(ti);
+                            best_tri = Some((bi, ti));
                         }
                     }
                 }
             }
         }
-        RayHit {
-            dist: best,
-            bucket: best_key,
-            tri: best_tri,
-        }
+        (
+            RayHit {
+                dist: best,
+                bucket: best_key,
+                tri: best_tri.map(|(_, ti)| ti),
+            },
+            best_tri,
+        )
     }
 
     /// collider.js raycastHit's `normal`: the hit triangle's unit normal, turned to face the ray along `dir`.
@@ -1600,6 +1684,35 @@ impl Collider {
             out.refused = true;
             feet.set(1, max(entry_y, floor_feet));
         }
+    }
+
+    /// collider.js move with its last three flags: `keep_floor`, `no_step` (no step ladder) and `on_ground`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn move_feet_with<F: Feet>(
+        &self,
+        feet: &mut F,
+        d: [f64; 3],
+        height: f64,
+        snap: bool,
+        keep_floor: bool,
+        no_step: bool,
+        on_ground: bool,
+    ) -> MoveOut {
+        let was = (
+            self.keep_floor.get(),
+            self.no_step.get(),
+            self.on_ground.get(),
+            self.walk.get(),
+        );
+        self.keep_floor.set(keep_floor);
+        self.no_step.set(no_step);
+        self.on_ground.set(on_ground);
+        let r = self.move_inner(feet, d[0], d[1], d[2], height, snap);
+        self.keep_floor.set(was.0);
+        self.no_step.set(was.1);
+        self.on_ground.set(was.2);
+        self.walk.set(was.3);
+        r
     }
 
     /// collider.js move: the capsule of `height` moved by (dx, dy, dz) from `feet`, which it writes back. `snap` lets a

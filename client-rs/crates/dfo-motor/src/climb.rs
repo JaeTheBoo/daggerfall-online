@@ -464,7 +464,7 @@ impl PlayerMotor {
     }
 
     /// motor.js _groundNear: ground within height/2 + CLIMB_GROUND_NEAR under the capsule's centre.
-    fn ground_near(&self, collider: &Collider) -> bool {
+    pub(crate) fn ground_near(&self, collider: &Collider) -> bool {
         let h = self.height();
         let o = [
             self.pos[0] as f64,
@@ -472,7 +472,7 @@ impl PlayerMotor {
             self.pos[2] as f64,
         ];
         collider
-            .raycast_hit(o, [0.0, -1.0, 0.0], h / 2.0 + CLIMB_GROUND_NEAR, false)
+            .surface_hit(o, [0.0, -1.0, 0.0], h / 2.0 + CLIMB_GROUND_NEAR, false)
             .dist
             .is_finite()
     }

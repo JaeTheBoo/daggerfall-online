@@ -10,6 +10,9 @@ use crate::ride::{
     HORSE_JUMP_MULTIPLIER, RIDE_EYE_HEIGHT,
 };
 
+#[path = "motor_parkour.rs"]
+pub mod lane;
+
 pub const CLASSIC_TO_UNITY_RATIO: f64 = 39.5;
 pub const DF_WALK_BASE: f64 = 150.0;
 pub const DF_CROUCH_BASE: f64 = 50.0;
@@ -227,6 +230,10 @@ pub struct PlayerMotor {
     pub climb: Option<crate::climb::ClimbingState>,
     /// myLedgeDirection (`_climbWallDir`): the wall's way, latched while a wall is in reach.
     pub climb_wall_dir: Option<[f64; 3]>,
+    /// The enhanced climb's deps (scenes/shared.js parkourDeps); None, and the lane casts not one ray.
+    pub parkour: Option<Box<dyn lane::ParkourDeps>>,
+    /// The enhanced climb's state.
+    pub pk: lane::Lane,
 }
 
 impl PlayerMotor {
@@ -294,6 +301,8 @@ impl PlayerMotor {
             ride: Ride::new(),
             climb: None,
             climb_wall_dir: None,
+            parkour: None,
+            pk: lane::Lane::default(),
         }
     }
 
@@ -435,6 +444,7 @@ impl PlayerMotor {
         self.height_reset();
         self.jumped = false;
         self.landed_fall_distance = 0.0;
+        self.pk_spawn();
     }
 
     /// motor.js _eyeLevel: the eye over the feet across the height actions.
@@ -485,9 +495,14 @@ impl PlayerMotor {
     }
 
     fn height_action_step(&mut self, collider: &Collider, dt: f64, input: &Input) {
-        if self.sink_arms() || self.riding() {
-            // a rider toggles no crouch; setTransportMode owns the mount's actions
+        if !self.crouching {
+            self.pk.crouch_restore = false;
+        }
+        if self.sink_arms() || self.riding() || self.pk_height_arm(input) {
+            // a rider toggles no crouch (setTransportMode owns the mount's actions); a parkour move or hold owns
+            // the stance
         } else if input.crouch && (!self.swimming || self.grounded) {
+            self.pk.crouch_restore = false;
             self.height_action = Some(if self.crouching {
                 HeightAction::Stand
             } else {
@@ -495,6 +510,7 @@ impl PlayerMotor {
             });
             self.height_timer_max = HEIGHT_TIMER_FAST;
             self.forced_swim_crouch = false;
+        } else if self.pk_restore_arm(collider) {
         } else if self.climb.as_ref().is_some_and(|c| c.is_climbing) {
             // a climber is stood up on the medium clock
             self.height_timer_max = HEIGHT_TIMER_MEDIUM;
@@ -692,6 +708,7 @@ impl PlayerMotor {
             );
         }
         self.jumped = false;
+        self.pk.parkoured.clear();
         self.landed_fall_distance = 0.0;
         let frame_dt = min(dt, MAX_FRAME_DT) * self.client.time_scale;
         self.capture_input_actions(input);
@@ -764,8 +781,11 @@ impl PlayerMotor {
         if self.freeze_step(dt) {
             return;
         }
+        if self.parkour_step(collider, dt, input, yaw) {
+            return;
+        }
         if let Some(d) = deps {
-            if self.climb_step(collider, dt, input, yaw, d) {
+            if !self.pk.on && self.climb_step(collider, dt, input, yaw, d) {
                 return;
             }
         }
