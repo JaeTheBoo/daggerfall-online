@@ -1,0 +1,18 @@
+[package]
+name = "dfo-audio"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "Sound and music playback ported from src/systems/audio.js, music.js and song/: the mix and song choice are device-free and matched to the JS by conformance/assets/audiomix.mjs."
+
+[features]
+# The sound card output (cpal). Off by default so the logic builds and tests with no system audio library
+# (Linux needs libasound2-dev for it).
+device = ["dep:cpal"]
+
+[dependencies]
+dfo-assets = { path = "../dfo-assets" }
+cpal = { version = "0.18", optional = true }
+
+[dev-dependencies]
+serde_json.workspace = true
