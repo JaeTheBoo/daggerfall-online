@@ -2,6 +2,7 @@
 
 pub mod attack;
 pub mod meaner;
+pub mod people;
 pub mod sounds;
 pub mod spacing;
 pub mod static_npc;
