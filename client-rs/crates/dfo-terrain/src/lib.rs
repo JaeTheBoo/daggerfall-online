@@ -41,6 +41,7 @@ pub mod stream;
 pub mod surface;
 pub mod tamriel_land;
 pub mod tamriel_lines;
+pub mod tamriel_relief;
 pub mod tiles;
 pub mod town;
 pub mod underwater;
