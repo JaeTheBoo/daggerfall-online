@@ -13,6 +13,7 @@ use dfo_scene::build::read_arena2;
 
 use crate::places::{Kind, Loaded};
 
+pub mod boats;
 pub mod deep;
 pub mod frame;
 pub mod scenes;

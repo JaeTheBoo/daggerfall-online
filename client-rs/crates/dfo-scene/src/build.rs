@@ -721,6 +721,31 @@ fn interior_model(b: &mut Builder, id: u32) -> Option<InteriorModel> {
     Some(InteriorModel { lowest_y: interior::lowest_y(&mesh.positions), doors: b.doors(id) })
 }
 
+/// ARENA2's models, flat sizes and pictures one at a time, for a host that builds what it draws as it goes (Come Sail
+/// Away's boats): a classic model's arrays, a flat record's size, one record's picture.
+pub struct Arena2Kit<'p>(Builder<'p>);
+
+impl<'p> Arena2Kit<'p> {
+    pub fn new(arena2: &'p Path) -> Result<Self, String> {
+        Builder::new(arena2).map(Arena2Kit)
+    }
+
+    /// The model's arrays, or `None` when ARCH3D has no such model.
+    pub fn model(&mut self, id: u32) -> Option<ModelMesh> {
+        self.0.model(id).ok().flatten()
+    }
+
+    /// scaledBillboardSize of a flat record, in metres.
+    pub fn billboard_size(&mut self, archive: u16, record: u16) -> Option<[f64; 2]> {
+        self.0.textures.billboard_size(archive, record)
+    }
+
+    /// One record's first frame as RGBA; `cut` keeps palette index 0 clear (a flat's), else the picture is whole.
+    pub fn texture(&mut self, key: TexKey, cut: bool) -> Option<SceneTexture> {
+        self.0.textures.decode(key, cut).map(|t| opaque_unless_cut(t, cut))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

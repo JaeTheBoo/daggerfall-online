@@ -496,6 +496,11 @@ impl Client {
             self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g as &dyn crate::world::frame::GroundQuery);
         self.world.sea = self.sea;
         self.world.frame(gpu, layout, &self.lighting, &self.cam, self.clock_ms, &weather, (width, height), land);
+        if let Err(e) =
+            self.world.step_boats(gpu, &mut self.renderer, self.arena2.as_deref(), &self.cam, self.clock_ms, height)
+        {
+            eprintln!("boats: {e}");
+        }
         for &(i, id) in &self.fx_batches {
             self.renderer.set_batch_fx(gpu, i, self.world.foe_fx.get(&id).copied().unwrap_or_default());
         }
