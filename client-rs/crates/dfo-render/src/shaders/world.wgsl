@@ -1,8 +1,8 @@
 // Port of src/render/renderer.js VS + FS: the textured world mesh program (models, buildings, dungeon blocks).
 // Kept: the sun, moon and trilight ambient terms, the 16 point lights, the indirect light, the emission law
-// ("emission cancels out other lights") and the fog. Not ported yet: the cloud shadow, the dissolve, the real
-// windows and window light, the third (automap) light, the automap modes and slice, the mesh alpha and the Deep
-// Waters fog (see SHADERS.md).
+// ("emission cancels out other lights"), the window style on the glass and the fog. Not ported yet: the cloud
+// shadow, the dissolve, the real windows and window light, the third (automap) light, the automap modes and slice,
+// the mesh alpha and the Deep Waters fog (see SHADERS.md).
 struct Draw { model: mat4x4<f32> };   // uModel
 @group(1) @binding(0) var t_tex: texture_2d<f32>;        // uTex
 @group(1) @binding(1) var t_emission: texture_2d<f32>;   // uEmissionTex (black when the record has none)
@@ -35,7 +35,8 @@ fn fs_main(i: VsOut) -> @location(0) vec4<f32> {
   let n = normalize(i.normal);
   let diff = max(dot(n, frame.light_dir.xyz), 0.0);
   let mdiff = max(dot(n, frame.moon_dir.xyz), 0.0);
-  let emission = textureSample(t_emission, s_tex, i.uv).rgb;   // uEmissionColor is white for every draw here
+  // uEmissionColor: white for a record's own glow, the window style for a window's glass (renderer.rs builds both).
+  let emission = textureSample(t_emission, s_tex, i.uv).rgb * EMISSION_COLOR;
   let albedo = max(tex.rgb - emission, vec3<f32>(0.0));
   var ambient = frame.ambient.xyz;
   if (frame.ambient.w > 0.5) {   // Unity's AmbientMode.Trilight

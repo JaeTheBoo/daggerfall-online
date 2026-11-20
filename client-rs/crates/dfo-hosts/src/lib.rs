@@ -8,9 +8,29 @@
 //! - [`street`]: the exterior and world hosts' per-frame light and sky pick.
 //! - [`marks`]: corpses, blood, the magic candle, loot lines, dropped torches.
 //! - [`banners`]: where guild-hall and seat banners hang.
+//! - [`interior`]: the light of a building's and a dungeon's modes.
+//! - [`dungeon`]: the dungeon texture tables of the RandomDungeonTextures setting.
+//! - [`doors`]: a door's swing.
+//! - [`ambient`]: which creatures stand round the player and their instance layout.
+//! - [`ambient_motion`]: the creatures' flight, perching, flocks, runners, butterflies and fireflies.
+//! - [`windfall`]: the leaves' sway and picks.
+//! - [`snowfall`]: when snow falls and lies, and the box it builds over.
+//! - [`npc_marks`]: the marks over people who offer a service or a quest.
+//! - [`cart`]: the horse's flat and the wheels' roll.
+//! - [`auras`]: the cosmetic auras' and armory pieces' picks.
 
+pub mod ambient;
+pub mod ambient_motion;
+pub mod auras;
 pub mod banners;
+pub mod cart;
 pub mod clock;
+pub mod doors;
+pub mod dungeon;
+pub mod interior;
 pub mod marks;
+pub mod npc_marks;
+pub mod snowfall;
 pub mod street;
 pub mod weather;
+pub mod windfall;

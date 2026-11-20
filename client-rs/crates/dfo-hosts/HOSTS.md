@@ -24,15 +24,36 @@ module `x` of this crate holds it now.
 - `weather`: world/weather.js and systems/ambientEffects.js: fog by weather word, sun scale, flags, what falls,
   the ambience preset, fog factor, and shared.js outdoorFogColor.
 - `street`: the classic lane of exterior.js and world.js `frame`: a whole `dfo_render::Lighting` (sun, ambient,
-  indirect, fog, the lights in withPlayerLights' order), the sky index and frame, the window emission.
+  indirect, fog, the lights in withPlayerLights' order), the sky index and frame, the window emission, and the
+  carried mask (the candle and the hand's torch).
 - `marks`: corpseMarker.js (the corpse picture), hitEffects.js (blood and sparkles), magicCandle.js (base, wobble,
   light), lootLines.js (the pick), droppedTorches.js (records and the light's place), droppedLoot.js (the pile's
   picture, my remains' mark), and `batch_flats`.
-- `banners`: hallBanners.js and seatBanners.js anchors, with the wall test.
+- `banners`: hallBanners.js and seatBanners.js anchors, with the wall test; each anchor's `dfo_render::Banner`,
+  the hosts' phase picks and the cut to the nearest sixteen.
+- `interior`: worldModes.js's building and dungeon arms with world/interior/interiorLights.js: the room's ambient,
+  the oblique light, the fog, the clear colour, the window glass and the carried mask.
+- `dungeon`: dungeonTextures.js's RandomDungeonTextures modes 1 to 4 (dfo-scene holds mode 0 and the swap).
+- `doors`: world/actionSystem.js's door swing: its tween and its hinge matrix.
+- `ambient`: ambientLifeHost.js and systems/ambientLife: who stands (ambientCast), the wildlife switch, the instance
+  layout a creature pass reads.
+- `ambient_motion`: systems/ambientLife's motion (ambientLife.js, ambientFlight.js, ambientGround.js): the birds'
+  perches, flight and flocks, the runners, butterflies and fireflies, written as the bodies a creature pass draws.
+- `windfall`: windfallHost.js, render/windfallSway.js and windfallEffects.js's picks: the sway uniforms, the anchor
+  after an origin shift, the leaves' season and climate picks.
+- `snowfall`: snowfallHost.js's switch, the snowless ground, the frame's flags and the pixel box.
+- `npc_marks`: npcMarksHost.js and render/npcMarkPass.js: which mark a person wears, the bob, the nearest twelve
+  over their crowns, the quad.
+- `cart`: horseCartPool.js over horseCart.js: the horse flat (orientation, walk and idle frames) and the wheels'
+  roll.
+- `auras`: auraHost.js with render/auraRing.js and armoryPass.js picks: the look table, the clock and seed, the
+  wearers in range, the cloth-over test, the sprite shifts, the armory layers.
 
 `conformance/assets/hosts.mjs` and `tests/conformance.rs` check all of it against the JS. The part runs with
 the ARENA2 parts (`node conformance/run-all.mjs`); without its fixture the tests skip. The street's own
 composition and shared.js `outdoorFogColor` (restated in the part) are checked by unit tests and a copy only.
+The second round's modules (`interior` to `auras`) are checked by unit tests pinned from Node runs of the JS, or by
+hand where the JS holds only constants.
 
 ## Wiring list for dfo-app's next owner
 
@@ -42,32 +63,47 @@ dfo-app is not changed by this crate. To use it:
 2. Exterior frames: build a `street::Street` and call `street::street_look(&view, &street)`. Pass `lighting` to
    `Renderer::render` in place of `places.rs exterior_lighting`. Pick the panorama with `sky_index` and `sky_frame`
    (`None` is the night IMG) for `Renderer::set_sky`. Use `fall` for the precip pass and `ambience` for dfo-audio's
-   exterior ambience. `window_emission` waits for a window-glass uniform: dfo-render has none yet.
+   exterior ambience. Hand `window_emission` to `Renderer::set_window_emission` and `carried` to
+   `Renderer::set_carried`. Mark every texture uploaded with a window mask (dfo-assets `get_window_colors32`) with
+   `Renderer::set_window_texture(key, true)`: unmarked, its glass glows white.
 3. `Street` needs what `WorldView` does not carry yet: the weather word, winter, the season, the climate's sky base,
    the sky's weather style, the Land View Distance, the Night Brightness setting, the panorama's clear colour, the player's feet, the
    lanterns. dfo-intent should grow `weather` and `season` from the server's frames; the rest is local.
-4. Dungeon frames: keep `dfo_render::lights::dungeon_lighting`; put `marks::candle`'s light first in its player
-   lights, then the torch.
+4. Inside frames: `interior::interior_look` (a building) or `interior::dungeon_look` (a dungeon, with
+   `marks::candle`'s light) give the `Lighting`, the clear colour for `Renderer::set_inside`, the window emission
+   and the carried mask. Dungeon textures: `dungeon::dungeon_texture_table` for the RandomDungeonTextures setting,
+   fed to dfo-scene's swap.
 5. Marks: corpses as `marks::corpse_flat(mobile_type, ground)`, splashes as `marks::splash_flat`, batched with
    `marks::batch_flats` (sizes from dfo-scene's `billboard_size`). Loot beams from `marks::pick_loot_lines`; the
    tier is dfo-items' answer.
-6. Banners: `banners::hall_banner_anchors` and `seat_banner_anchors` give the cloth's top, right and out. dfo-render
-   has no banner pass yet: that pass is the next display task.
+6. Banners: `banners::hall_banner_anchors` and `seat_banner_anchors` give the cloth's top, right and out (in the
+   pixel's frame: add its translation). `Anchor::banner(texture, phase)` with `hall_banner_phase` or
+   `seat_banner_phase`, cut with `nearest_banners`, then `Renderer::set_banners(gpu, &list, seconds, wind)` each
+   frame. The heraldry's picture is uploaded with `add_texture` under a key of the app's choosing.
 7. Guards wear `MobileKind::Monster { mobile_type: 146 }` (Knight_CityWatch); dfo-mobiles already picks their
    picture.
 8. Music: dfo-audio's `songs::Playlist` already holds the picks.
+9. Doors: one `doors::Tween` a door; `step(dt)` each frame and draw it with `door_matrix`. The server's door state
+   calls `play`.
+10. NPC marks: `npc_marks::mark_kind` from the flags dfo-society, dfo-quest and dfo-arena answer, then
+    `place_marks` each frame. The icon pass is not in dfo-render yet: draw `mark_quad` as a flat until it is.
+11. Horses and carts: `cart::step_horse_walk` and `horse_flat` for the horse's billboard; `rolled_angles` for
+    each wheel. The wagon's mesh parts are dfo-scene's (later).
+12. Weather looks: `snowfall::snow_frame`, `windfall::windfall_uniforms` and `leaves_on`, `ambient::ambient_cast`
+    every `AL_CAST_EVERY_S` and `ambient_motion::AmbientLife::step` each frame. Their passes (the snow surface,
+    the leaves, the creatures) are not in dfo-render yet.
 
 ## Every entry
 
 | Entry | Lines | What it does | Kind | Rust home |
 |---|---:|---|---|---|
 | `CLAUDE.md` | 13 | The folder's rules for agents (HOST-SPLIT). | tooling | none |
-| `ambientLifeHost.js` | 186 | Runs the ambient creatures (birds, critters) round the player on the enhanced lane. | display | dfo-hosts (later) |
+| `ambientLifeHost.js` | 186 | Runs the ambient creatures (birds, critters) round the player on the enhanced lane. | display | dfo-hosts::ambient (who stands, the bodies' layout), ::ambient_motion (their motion); the creature pass: dfo-render (later) |
 | `arena/` | 3820 | The Arena: bouts, its gate, the online arena's client half. | both | dfo-arena (rules); dfo-hosts (look) |
 | `arrestFlow.js` | 872 | Arrest and court flow: surrender, the court window, the sentence. | both | dfo-society (verdict); dfo-ui (court window) |
 | `arrivalSetDown.js` | 78 | Sets down held items a restored room can no longer hold where the player arrives. | rule | dfo-items |
 | `atlasHost.js` | 111 | Reads the world's places through the atlas as the stream builds them. | display | dfo-terrain / dfo-scene |
-| `auraHost.js` | 283 | Draws cosmetic auras and armory pieces on bodies. | display | dfo-hosts (later) |
+| `auraHost.js` | 283 | Draws cosmetic auras and armory pieces on bodies. | display | dfo-hosts::auras (picks); the pose rig, the cape swing and the look passes: later |
 | `auroraHost.js` | 136 | Skyrim's aurora in the enhanced sky. | display | dfo-render (enhanced sky) |
 | `aurumCacheHost.js` | 270 | Stands an Aurum coffer beside a dungeon treasure pile; pressing it claims a reward. | both | dfo-items (claim); dfo-hosts (placement look) |
 | `blockAhead.js` | 135 | Readies a pixel's town blocks before its build reads them. | display | dfo-scene |
@@ -113,8 +149,8 @@ dfo-app is not changed by this crate. To use it:
 | `dragonViewHost.js` | 116 | Third-person camera on a dragon. | display | dfo-hosts (later) / dfo-app camera |
 | `droppedLoot.js` | 477 | Dropped loot piles: the pile flat, pickup. | both | dfo-items (contents); dfo-hosts::marks (pile look) |
 | `droppedTorches.js` | 546 | Dropped and thrown torches, their lights, burning foes. | both | dfo-combat (burn); dfo-hosts::marks (torch look) |
-| `dungeon.js` | 1223 | The standalone dungeon scene host: textures, lights, camera, crawl. | both | dfo-hosts::dungeon (display); dfo-combat (foes) |
-| `dungeonContext.js` | 10836 | The shared dungeon build: layout, foes, loot, lights, actions. | both | dfo-scene (layout); dfo-hosts (lights); dfo-combat/dfo-items (rules) |
+| `dungeon.js` | 1223 | The standalone dungeon scene host: textures, lights, camera, crawl. | both | dfo-hosts::dungeon (texture tables), dfo-hosts::interior (light); dfo-combat (foes) |
+| `dungeonContext.js` | 10836 | The shared dungeon build: layout, foes, loot, lights, actions. | both | dfo-scene (layout, swap); dfo-hosts::interior (light), ::dungeon (texture tables), ::doors (swing); dfo-combat/dfo-items (rules) |
 | `dungeonDivers.js` | 536 | Living-world adventurer parties met inside dungeons. | both | dfo-combat (AI); dfo-mobiles |
 | `dungeonIdentity.js` | 41 | A dungeon's identity key as the professions name it. | rule | dfo-sheet |
 | `eliteGates/` | 10550 | Elite gates: arches, fights, orrery, lord's fall, looks. | both | dfo-arena (rules); dfo-hosts (looks) |
@@ -175,7 +211,7 @@ dfo-app is not changed by this crate. To use it:
 | `holdDoor.js` | 149 | Opening a ship's hold anywhere. | rule | dfo-items |
 | `homeYards.js` | 1446 | Pieces outside a home on its lot. | both | dfo-society (lot law); dfo-scene |
 | `homesBootHost.js` | 123 | The account's homes set right at boot. | rule | dfo-net |
-| `horseCartPool.js` | 1852 | Draws the horse cart and wagon (model 41214 pieces). | display | dfo-hosts (later) / dfo-scene |
+| `horseCartPool.js` | 1852 | Draws the horse cart and wagon (model 41214 pieces). | display | dfo-hosts::cart (horse flat, wheel roll); dfo-scene (wagon parts, later) |
 | `hostCombat.js` | 1030 | The combat and spawn laws shared by the hosts. | rule | dfo-combat |
 | `hostEnchant.js` | 289 | The enchantment context every host mounts. | rule | dfo-magic |
 | `hostMagic.js` | 2050 | The player-cast engine. | both | dfo-magic (rules); dfo-render::fx (look) |
@@ -184,7 +220,7 @@ dfo-app is not changed by this crate. To use it:
 | `iliacTableGame.js` | 802 | Iliac Hand card game at a tavern table. | both | dfo-society; dfo-ui |
 | `instanceDoor.js` | 380 | Public or instanced dungeon door. | rule | dfo-net |
 | `interior.js` | 418 | The standalone interior scene. | display | dfo-scene (interior) / dfo-app |
-| `interiorContext.js` | 1037 | The shared interior build. | both | dfo-scene (layout); dfo-mobiles (NPCs); dfo-items (containers) |
+| `interiorContext.js` | 1037 | The shared interior build. | both | dfo-scene (layout); dfo-hosts::doors (swing); dfo-mobiles (NPCs); dfo-items (containers) |
 | `interiorNav.js` | 520 | Indoor navigation for the watch and AI. | rule | dfo-combat |
 | `journeyFares.js` | 81 | A journey's fare. | rule | dfo-travel |
 | `jungleFloorHost.js` | 183 | The jungle floor's flora. | display | dfo-terrain |
@@ -212,7 +248,7 @@ dfo-app is not changed by this crate. To use it:
 | `mwMagicFx.js` | 226 | Morrowind spell effects when its data is attached. | display | dfo-render::fx |
 | `naval/` | 10075 | Naval: berths, crews, hauls, fleets, lanes, fights. | both | dfo-travel (rules); dfo-scene (ships) |
 | `newEraHost.js` | 552 | The New Era event's show. | display | dfo-hosts (later) |
-| `npcMarksHost.js` | 304 | Bobbing icons over Morrowind vendors and quest NPCs. | display | dfo-hosts (later) |
+| `npcMarksHost.js` | 304 | Bobbing icons over Morrowind vendors and quest NPCs. | display | dfo-hosts::npc_marks; the icon pass: dfo-render (later) |
 | `oceanHolesAbyss.js` | 499 | Ocean Holes' abyss dungeon. | both | dfo-scene; dfo-items |
 | `oceanHolesHost.js` | 575 | Ocean Holes' tile work in the streamed world. | display | dfo-terrain |
 | `oceanHolesPits.js` | 34 | Ocean pits' wiring. | display | dfo-terrain |
@@ -283,7 +319,7 @@ dfo-app is not changed by this crate. To use it:
 | `sigilBrokerPool.js` | 705 | The sigil broker vendor outside a gate. | both | dfo-items; dfo-mobiles |
 | `snowCoverHost.js` | 689 | Snow cover on the ground, seamless between areas. | display | dfo-terrain / dfo-render |
 | `snowGround.js` | 130 | Snow ground wiring. | display | dfo-terrain |
-| `snowfallHost.js` | 631 | Snowfall on the enhanced lane. | display | dfo-render::precip |
+| `snowfallHost.js` | 631 | Snowfall on the enhanced lane. | display | dfo-hosts::snowfall (switch, flags, pixel box); the snowpack and its surface: dfo-terrain / dfo-render (later) |
 | `soundscapeHost.js` | 375 | Ambience and music for sailing and horses. | display | dfo-audio |
 | `spawnGroundHost.js` | 71 | Where spawns may stand. | rule | dfo-combat |
 | `spawnStandHost.js` | 95 | Standing spawns. | rule | dfo-combat |
@@ -332,11 +368,11 @@ dfo-app is not changed by this crate. To use it:
 | `wildDropHost.js` | 65 | Drops in the wild zone. | rule | dfo-items |
 | `wildEscrowHost.js` | 163 | PvP two-phase item handoff. | rule | dfo-net |
 | `wildSeizeHost.js` | 44 | Wild zone seizes. | rule | dfo-net |
-| `windfallHost.js` | 265 | Falling leaves and debris on the wind. | display | dfo-render (later) |
+| `windfallHost.js` | 265 | Falling leaves and debris on the wind. | display | dfo-hosts::windfall (sway, anchor, leaf picks); the gust model and particles: later |
 | `windowWorld.js` | 35 | Keeps a shared dungeon's foes running while a window is open. | rule | dfo-net |
 | `witchesHost.js` | 318 | The witches' vendor and candy objects. | both | dfo-items; dfo-mobiles |
 | `world.js` | 33288 | The streaming world host (towns on terrain, every system wired): the town host. | both | dfo-hosts::street (display); rule crates (rules) |
-| `worldModes.js` | 14181 | Interior/dungeon mode machine: swaps draws, light, fog, collider. | both | dfo-hosts (mode light); dfo-app (mode switch) |
+| `worldModes.js` | 14181 | Interior/dungeon mode machine: swaps draws, light, fog, collider. | both | dfo-hosts::interior (building and dungeon light, clear, glass); dfo-app (mode switch) |
 | `worldQuickSave.js` | 157 | Quick save. | rule | dfo-net |
 | `worldShotHooks.js` | 1011 | Screenshot hooks for probes. | tooling | none (JS tests) |
 | `worldShotProbes.js` | 204 | Screenshot probes. | tooling | none (JS tests) |

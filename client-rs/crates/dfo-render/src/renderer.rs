@@ -7,6 +7,9 @@
 use bytemuck::{Pod, Zeroable};
 use wgpu::util::DeviceExt;
 
+use std::collections::HashSet;
+
+use crate::banner::{Banner, BannerPass};
 use crate::camera::Camera;
 use crate::fx::{FxFrame, FxPass};
 use crate::gpu::Gpu;
@@ -108,7 +111,8 @@ fn v4(a: [f32; 3], w: f32) -> [f32; 4] {
 }
 
 impl FrameUniform {
-    fn new(cam: &Camera, l: &Lighting) -> Self {
+    /// `glass` is the window style's emission (counts.yzw), worn by the window textures' emission maps.
+    fn new(cam: &Camera, l: &Lighting, glass: [f32; 3]) -> Self {
         let (mode, density, start, end) = match l.fog {
             Fog::Off => (0.0, 0.0, 0.0, 0.0),
             Fog::Linear { start, end } => (1.0, 0.0, start, end),
@@ -137,7 +141,7 @@ impl FrameUniform {
                 v4(l.flat_sun, 0.0),
                 v4(cam.billboard_right(), 0.0),
                 [0.0, 1.0, 0.0, 0.0],
-                [n as f32, 0.0, 0.0, 0.0],
+                [n as f32, glass[0], glass[1], glass[2]],
             ],
             points: [[0.0; 4]; 16],
             point_colors: [[0.0; 4]; 16],
@@ -192,6 +196,16 @@ pub struct Renderer {
     /// The frame's effects (`fx.rs`), and its spell flats, drawn with the cut-out flats.
     fx: FxPass,
     fx_flats: Vec<GpuBatch>,
+    /// The world program again, its emission maps wearing the window style (renderer.js uEmissionColor), for the
+    /// textures in `window_textures`. The JS marks the white ones instead; here white stays what `add_texture`'s
+    /// emission map has always meant, so a window must be marked.
+    world_glass: wgpu::RenderPipeline,
+    window_textures: HashSet<TexKey>,
+    window_emission: [f32; 3],
+    /// One bit a point light, in `Lighting::points` order: set for a light in the player's hand (withPlayerLights'
+    /// carried mask). The shadow pick and the glare skip those; neither is ported yet, so it is only kept.
+    carried: u16,
+    banners: BannerPass,
 }
 
 pub(crate) fn shader(device: &wgpu::Device, label: &str, body: &str) -> wgpu::ShaderModule {
@@ -297,28 +311,35 @@ impl Renderer {
         let draw_layout = uniform_layout(device, wgpu::ShaderStages::VERTEX_FRAGMENT);
         let sky_layout = sky_layout(device);
         let textures = TextureStore::new(device, &gpu.queue);
-        let blank = FrameUniform::new(&Camera::new(1.0), &Lighting::default());
+        let blank = FrameUniform::new(&Camera::new(1.0), &Lighting::default(), [0.0; 3]);
         let (frame_buf, frame_bg) = uniform_group(device, &frame_layout, bytemuck::bytes_of(&blank));
 
-        let world_mod = shader(device, "world", include_str!("shaders/world.wgsl"));
-        let world = pipeline(
-            device,
-            format,
-            PipeDesc {
-                label: "world",
-                module: &world_mod,
-                layouts: &[&frame_layout, &textures.layout, &draw_layout],
-                buffers: &[Some(wgpu::VertexBufferLayout {
-                    array_stride: 32,
-                    step_mode: wgpu::VertexStepMode::Vertex,
-                    attributes: &wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x3, 2 => Float32x2],
-                })],
-                cull: Some(wgpu::Face::Back),
-                depth_write: true,
-                depth_compare: wgpu::CompareFunction::Less,
-                blend: None,
-            },
-        );
+        // Two builds of the world program: an emission map wears the window style (a window mask's glass), or white
+        // (an auto-emissive record's own glow), as renderer.js picks uEmissionColor a sub-mesh.
+        let world_pipe = |label: &str, emission_color: &str| {
+            let body = include_str!("shaders/world.wgsl").replace("EMISSION_COLOR", emission_color);
+            let module = shader(device, label, &body);
+            pipeline(
+                device,
+                format,
+                PipeDesc {
+                    label,
+                    module: &module,
+                    layouts: &[&frame_layout, &textures.layout, &draw_layout],
+                    buffers: &[Some(wgpu::VertexBufferLayout {
+                        array_stride: 32,
+                        step_mode: wgpu::VertexStepMode::Vertex,
+                        attributes: &wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x3, 2 => Float32x2],
+                    })],
+                    cull: Some(wgpu::Face::Back),
+                    depth_write: true,
+                    depth_compare: wgpu::CompareFunction::Less,
+                    blend: None,
+                },
+            )
+        };
+        let world = world_pipe("world", "vec3<f32>(1.0)");
+        let world_glass = world_pipe("world glass", "frame.counts.yzw");
         let bb_mod = shader(device, "billboard", include_str!("shaders/billboard.wgsl"));
         let flats = pipeline(
             device,
@@ -381,6 +402,7 @@ impl Renderer {
             mapped_at_creation: false,
         });
         let fx = FxPass::new(device, format, &frame_layout, &textures.layout);
+        let banners = BannerPass::new(device, format, &frame_layout, &textures);
         let pano = SkyPanorama::fallback();
         let sky_bg = sky_bind_group(gpu, &sky_layout, &sky_buf, &pano);
         Renderer {
@@ -406,7 +428,45 @@ impl Renderer {
             depth: None,
             fx,
             fx_flats: Vec::new(),
+            world_glass,
+            window_textures: HashSet::new(),
+            window_emission: [0.0; 3],
+            carried: 0,
+            banners,
         }
+    }
+
+    /// Mark (or unmark) a texture as a window: its emission map (a window mask, dfo-assets `get_window_colors32`)
+    /// then wears the window style ([`Renderer::set_window_emission`]) instead of white. Every texture uploaded
+    /// with a window mask must be marked, or its glass glows white.
+    pub fn set_window_texture(&mut self, key: TexKey, window: bool) {
+        if window {
+            self.window_textures.insert(key);
+        } else {
+            self.window_textures.remove(&key);
+        }
+    }
+
+    /// The window style's emission for the frames that follow (dfo-hosts' street `window_emission`); black at
+    /// first, as renderer.js starts.
+    pub fn set_window_emission(&mut self, rgb: [f32; 3]) {
+        self.window_emission = rgb;
+    }
+
+    /// Which of the frame's point lights the player carries (bit i is `Lighting::points[i]`; dfo-hosts' street
+    /// `carried`).
+    pub fn set_carried(&mut self, mask: u16) {
+        self.carried = mask;
+    }
+
+    pub fn carried(&self) -> u16 {
+        self.carried
+    }
+
+    /// The banners, swung by `seconds` (any clock) and `wind` (0..1). Hand them every frame: the sway's clock is
+    /// the one handed. At most `banner::BANNERS_MAX` are drawn; an empty slice draws none. `load_scene` clears them.
+    pub fn set_banners(&mut self, gpu: &Gpu, banners: &[Banner], seconds: f64, wind: f32) {
+        self.banners.set(&gpu.device, banners, seconds, wind);
     }
 
     /// Upload a texture (RGBA8, rows bottom-up as the JS has them) and its emission map, if it has one.
@@ -451,6 +511,7 @@ impl Renderer {
         self.batches.clear();
         self.blended.clear();
         self.water.clear();
+        self.banners.clear();
         for m in &scene.meshes {
             self.add_mesh(gpu, m)?;
         }
@@ -594,7 +655,11 @@ impl Renderer {
             });
             self.depth = Some((tex.create_view(&Default::default()), width, height));
         }
-        gpu.queue.write_buffer(&self.frame_buf, 0, bytemuck::bytes_of(&FrameUniform::new(cam, light)));
+        gpu.queue.write_buffer(
+            &self.frame_buf,
+            0,
+            bytemuck::bytes_of(&FrameUniform::new(cam, light, self.window_emission)),
+        );
         #[rustfmt::skip]
         let sky: [f32; 12] = [
             self.sky_fill[0], self.sky_fill[1], self.sky_fill[2], light.sky_fog_mix,
@@ -633,16 +698,24 @@ impl Renderer {
                 multiview_mask: None,
             });
             pass.set_bind_group(0, &self.frame_bg, &[]);
+            let mut glass = false;
             pass.set_pipeline(&self.world);
             for m in &self.meshes {
                 pass.set_vertex_buffer(0, m.vbuf.slice(..));
                 pass.set_index_buffer(m.ibuf.slice(..), wgpu::IndexFormat::Uint32);
                 pass.set_bind_group(2, &m.model, &[]);
                 for (range, key) in &m.draws {
+                    let window = self.window_textures.contains(key);
+                    if window != glass {
+                        pass.set_pipeline(if window { &self.world_glass } else { &self.world });
+                        glass = window;
+                    }
                     pass.set_bind_group(1, self.textures.get(*key), &[]);
                     pass.draw_indexed(range.clone(), 0, 0..1);
                 }
             }
+            // Opaque cloth, depth written, after the town it hangs on.
+            self.banners.draw(&mut pass, &self.textures);
             if self.inside_clear.is_none() {
                 pass.set_pipeline(&self.sky);
                 pass.set_bind_group(1, &self.sky_bg, &[]);

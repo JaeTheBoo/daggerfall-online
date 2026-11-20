@@ -3,6 +3,7 @@
 //!
 //! It draws what it is handed ([`SceneData`], textures by [`TexKey`]) from where the camera is; it decides nothing.
 
+pub mod banner;
 pub mod camera;
 pub mod fp_weapon;
 pub mod fx;
@@ -17,6 +18,7 @@ pub mod sky;
 pub mod textures;
 pub mod water;
 
+pub use banner::Banner;
 pub use camera::Camera;
 pub use fx::{spell_flat, FxFrame, SpellFlat};
 pub use gpu::{Gpu, GpuError, OFFSCREEN_FORMAT};
