@@ -33,6 +33,11 @@ for (let n = 0; n < 160; n++) {
   add('signatureReaches', [feet, kind, dist, near, dx, dz, ai.inSight, mt, fly], T.signatureReaches(ai, ent, kind, dist, near, dx, dz));
   add('aimsShots', [ent, ai.hasBowAttack], T.aimsShots(ai, ent));
 }
+for (const u of [undefined, null, NaN, Infinity, -1, 0, 2.5, 7, 1e9]) for (const o of [undefined, NaN, 3, 9]) for (const now of [0, 2.5, 5, 8]) {
+  const ent = { staggerUntil: u, overreachUntil: o };
+  const w = (v) => (v === undefined ? null : v);
+  add('tellTaken', [w(u), w(o), now], [T.staggeredNow(ent, now), T.overreachedNow(ent, now), (T.staggeredNow(ent, now) ? 1.25 : 1) * (T.overreachedNow(ent, now) ? 1.3 : 1)]);
+}
 dice.rolls.length = 0;
 console.log(`ai_tactics_brain: ${write('ai_tactics_brain.json')} cases`);
 

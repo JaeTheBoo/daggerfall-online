@@ -100,6 +100,16 @@ fn laws_match_js() {
                 ai.has_bow_attack = b(&a[1]);
                 json!(aims_shots(&ai, Some(&vitals(&a[0], 0.0, false))))
             }
+            "tellTaken" => {
+                let opt = |v: &Value| (!v.is_null()).then(|| f(v));
+                let v = Vitals { stagger_until: opt(&a[0]), overreach_until: opt(&a[1]), ..Vitals::default() };
+                let now = f(&a[2]);
+                json!([
+                    staggered_now(Some(&v), now),
+                    overreached_now(Some(&v), now),
+                    num(tell_taken_mult(Some(&v), now))
+                ])
+            }
             _ => panic!("unknown case {name}"),
         }
     });

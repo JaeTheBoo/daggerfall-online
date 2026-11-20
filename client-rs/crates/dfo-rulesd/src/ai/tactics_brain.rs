@@ -1684,6 +1684,24 @@ fn dash_step(ai: &mut EnemyAi, cx: &mut Cx, yaw: f64) -> bool {
     true
 }
 
+/// `staggeredNow(ent, now)`: is this entity staggered on the brain's clock?
+pub fn staggered_now(ent: Option<&Vitals>, now: f64) -> bool {
+    ent.and_then(|e| e.stagger_until).is_some_and(|u| u.is_finite() && now < u)
+}
+
+/// `overreachedNow(ent, now)`: is this entity overreached on the brain's clock?
+pub fn overreached_now(ent: Option<&Vitals>, now: f64) -> bool {
+    ent.and_then(|e| e.overreach_until).is_some_and(|u| u.is_finite() && now < u)
+}
+
+/// The two blow-taken mods tactics.js registers ('tell-stagger', 'tell-overreach'), multiplied: what a blow on
+/// `target` is worth more while it is staggered or overreached.
+pub fn tell_taken_mult(target: Option<&Vitals>, now: f64) -> f64 {
+    let s = if staggered_now(target, now) { tells::STAGGER_TAKEN } else { 1.0 };
+    let o = if overreached_now(target, now) { tells::PUNISH_TAKEN } else { 1.0 };
+    s * o
+}
+
 /// `aimsShots(ai, ent)`: a class archer of the whole set.
 pub fn aims_shots(ai: &EnemyAi, ent: Option<&Vitals>) -> bool {
     ent.is_some_and(|e| {
