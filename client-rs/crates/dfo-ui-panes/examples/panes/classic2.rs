@@ -11,6 +11,7 @@ type R = Result<(), Box<dyn std::error::Error>>;
 pub fn shots(ctx: &mut Ctx) -> R {
     mouse(ctx)?;
     joystick(ctx)?;
+    bank(ctx)?;
     Ok(())
 }
 
@@ -134,6 +135,37 @@ fn joystick(ctx: &mut Ctx) -> R {
         }
         let mut q = Quads::new();
         w.draw(&mut q, &Joy, W as f64, H as f64, &ctx.f3, &boxes);
+        ctx.save(&name, &q)?;
+    }
+    Ok(())
+}
+
+fn bank(ctx: &mut Ctx) -> R {
+    use dfo_ui::msgbox::BoxRow;
+    use dfo_ui_panes::classic::bank::*;
+    for layer in ["main", "box"] {
+        let name = format!("bank-{layer}");
+        if !ctx.wants(&name) {
+            continue;
+        }
+        let boxes = box_art(ctx);
+        let mut w = BankWindow::new(Some(ctx.img(BANK_IMG)));
+        let v = BankView {
+            account: "1250".into(),
+            inventory: "300 (+40)".into(),
+            loan_due: "200".into(),
+            loan_by: "3 Rain's Hand".into(),
+            has_loan: true,
+        };
+        if layer == "main" {
+            w.open_input(Txn::DepositGold);
+            w.value = "150".into();
+        } else {
+            let rows = vec![BoxRow::centred("We will buy your house"), BoxRow::centred("for 52000 gold. Agreed?")];
+            w.show_box(rows, true, false);
+        }
+        let mut q = Quads::new();
+        w.draw(&mut q, W as f64, H as f64, &ctx.f3, &v, &boxes);
         ctx.save(&name, &q)?;
     }
     Ok(())
