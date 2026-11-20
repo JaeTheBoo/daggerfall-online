@@ -33,6 +33,7 @@ pub mod starfall;
 pub mod textures;
 pub mod water;
 pub mod windfall_pass;
+pub mod window_apertures;
 
 pub use banner::Banner;
 pub use camera::Camera;
