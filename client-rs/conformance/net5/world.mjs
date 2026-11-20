@@ -1,4 +1,4 @@
-// dfo-net round 5, the dfo-ui-world windows: the presses whose JS sends a request of its own, each built by the JS
+// dfo-net, the dfo-ui-world windows: the presses whose JS sends a request of its own, each built by the JS
 // builder its handler calls and kept. The Elite Breach's start window opens through egClient.js `open` (the accountEg
 // door's `open`), its panel's Take, Vote and Surplus through `online.sendEg(k, fields)` (egClient.js drawEgPanel's
 // callbacks; the frame is what sendEg sends, `validEgIn` its projection, and the relay's `parseClient` says it takes

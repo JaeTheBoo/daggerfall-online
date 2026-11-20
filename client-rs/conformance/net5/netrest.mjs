@@ -1,4 +1,4 @@
-// dfo-netrest's part of round 5: the signature checks the client runs, and the sea referee's numbers the client keeps
+// dfo-netrest's part: the signature checks the client runs, and the sea referee's numbers the client keeps
 // within. Each case is signed here with node:crypto from fixed seeds, through the JS's own signEgCall, and judged by the
 // JS's own verifyEgCall; crates/dfo-netrest/tests/net5_netrest.rs must give the same verdict on every case.
 import { writeFileSync } from 'node:fs';

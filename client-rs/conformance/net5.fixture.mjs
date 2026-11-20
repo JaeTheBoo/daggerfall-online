@@ -1,4 +1,4 @@
-// dfo-net round 5: the DFO windows' presses, the HUD's feeds and the client's signature checks, recorded off the
+// dfo-net: the DFO windows' presses, the HUD's feeds and the client's signature checks, recorded off the
 // real JS. Each part is a module in conformance/net5/ whose default export writes its fixtures under
 // fixtures/net5/<part>/ (each file under 1 MB); crates/dfo-net/tests/net5_*.rs and dfo-netrest's tests read them.
 import { readdirSync, mkdirSync } from 'node:fs';

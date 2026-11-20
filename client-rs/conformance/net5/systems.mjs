@@ -1,4 +1,4 @@
-// dfo-net round 5, the dfo-ui-systems windows: the presses whose JS sends a request of its own, driven through the
+// dfo-net, the dfo-ui-systems windows: the presses whose JS sends a request of its own, driven through the
 // real JS and each request kept. The Collections page's Wear and Try again are the account flow's own presses
 // (src/ui/collections/wardrobePart.js wearPress over src/ui/accountFlow.js): the flow is made over a fake fetch, its
 // wardrobe set as the books say, and the press's function called. Writes systems/cases.json, read by

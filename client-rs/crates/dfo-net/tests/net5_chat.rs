@@ -55,6 +55,10 @@ fn the_chat_book_keeps_what_the_js_keeps() {
                 Value::Null
             }
             "forget" => json!(log.forget_speaker(st["sub"].as_str().unwrap())),
+            "block" => {
+                log.blocked.insert(st["sub"].as_str().unwrap().to_string());
+                Value::Null
+            }
             "clock" => {
                 log.set_now(st["at"].as_f64().unwrap());
                 Value::Null

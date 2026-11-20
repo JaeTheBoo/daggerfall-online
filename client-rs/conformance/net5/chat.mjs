@@ -34,6 +34,9 @@ export default async function (dir) {
     { op: 'open', open: false },
     { op: 'shown', tab: 'region', shown: false },
     { op: 'forget', sub: 's3' },
+    { op: 'block', sub: 's9' },
+    { op: 'push', tab: 'world', f: { id: 'p9', name: 'Pest', text: 'spam', sub: 's9' } },
+    { op: 'push', tab: 'world', f: { id: 'p9', name: 'Pest', text: 'my own', mine: true, sub: 's9' } },
     { op: 'clock', at: 1_016_000 },
     ...Array.from({ length: 5 }, (_, i) => ({ op: 'push', tab: 'world', f: { id: 'p2', name: 'Bran', text: `line ${i}`, sub: 's2' } })),
     { op: 'clock', at: 1_022_000 },
@@ -54,6 +57,7 @@ export default async function (dir) {
     else if (s.op === 'select') r = log.select(s.tab);
     else if (s.op === 'open') log.setOpen(s.open);
     else if (s.op === 'forget') r = log.forgetSpeaker(s.sub);
+    else if (s.op === 'block') { const b = s.sub; log.hears = (sub) => sub !== b; }
     else if (s.op === 'clock') now = s.at;
     out.push({ step: s, now, r, state: state() });
   }

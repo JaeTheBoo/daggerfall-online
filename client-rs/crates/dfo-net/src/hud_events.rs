@@ -95,7 +95,12 @@ pub const CLAIM_KINDS: [&str; 5] = ["gate", "raid", "serpent", "eg", "star"];
 /// `Pickup` carries a name and a count only, so each silver card is `silver` and its count (the source, balance and
 /// the day's bar are the haul card's own and stay with the JS's richer card); a strike the cap refused shows none.
 pub fn claim_pickups(data: &Value) -> Vec<Pickup> {
-    let silver = |n: i64| Pickup { name: "silver".into(), rarity: None, count: n as u32, gold: false };
+    let silver = |n: i64| Pickup {
+        name: "silver".into(),
+        rarity: None,
+        count: n.clamp(0, i64::from(u32::MAX)) as u32,
+        gold: false,
+    };
     let safe =
         |v: Option<&Value>| v.and_then(Value::as_f64).filter(|n| n.fract() == 0.0 && n.abs() <= 9007199254740991.0);
     let mut out = Vec::new();
@@ -276,7 +281,8 @@ impl AcquireWatch {
         done: bool,
     ) -> Option<Event> {
         let prime = new_pack || !done || !self.primed;
-        self.primed = done && !new_pack;
+        // the frame after a new baseline reads against it (the JS primes once per new pack)
+        self.primed = done;
         let mut arrivals: Vec<LootArrival> = Vec::new();
         let mut now_totals: std::collections::HashMap<String, f64> = std::collections::HashMap::new();
         let mut moved_in: std::collections::HashMap<String, f64> = std::collections::HashMap::new();
@@ -328,7 +334,13 @@ impl AcquireWatch {
                 let item = &lists[*li][*si];
                 let tier = acquired_tier(ladder, item);
                 if tier_announces(tier.as_deref()) {
-                    arrivals.extend(banner_entry(ladder, item, rose, tier.as_deref().unwrap_or(""), String::new()));
+                    arrivals.extend(banner_entry(
+                        ladder,
+                        item,
+                        rose,
+                        tier.as_deref().unwrap_or(""),
+                        format!("item\u{2}{li}:{si}"),
+                    ));
                 }
             }
         }

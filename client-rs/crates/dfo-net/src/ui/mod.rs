@@ -4,7 +4,6 @@
 //! A route carries only what the player chose (ids, rows, keys, counts). Prices, amounts and outcomes are the
 //! server's: no route names one. A press the JS keeps on its own page (a tab, a scroll, a close) routes to
 //! [`UiRoute::Window`]; one the JS hands to another of its own windows or game steps routes to [`UiRoute::Local`].
-//!
 //! Each window family has its own file: `social` (dfo-ui-social), `systems` (dfo-ui-systems) and `world`
 //! (dfo-ui-world). `args` holds the helpers every family reads its arguments with.
 

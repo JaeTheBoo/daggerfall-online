@@ -271,3 +271,12 @@ against the real JS and writes `fixtures/netrest/<part>.json`; `cargo test -p df
 arch (`elite::receipt::verify_eg_call`, on ed25519-dalek), and keeps the sea referee's numbers (`sea::SEA_REF`).
 `conformance/net5/netrest.mjs` signs calls with fixed keys through the JS and records its verdicts in
 `fixtures/net5/netrest/`; `tests/net5_netrest.rs` must give each one.
+
+## The windows on the wire and the HUD's feeds (`dfo-net` ui, hud_events, chat_log)
+
+`dfo_net::ui::route` turns a DFO window's press (`Intent::Ui`) into the relay frame, relay send, game server frame
+or account request the JS sends for the same button, or says it stays on the window or goes to a local step. The
+dfo-ui-systems and dfo-ui-world windows are routed; the dfo-ui-social windows are not yet. `hud_events` words the
+speech bubbles, pickup cards, claim silver, honour popups and loot banners; `chat_log` is the chat's book and the
+chat window's state. `conformance/net5.fixture.mjs` runs each part in `conformance/net5/` against the real JS;
+`crates/dfo-net/tests/net5_*.rs` and `crates/dfo-netrest/tests/net5_*.rs` replay them.

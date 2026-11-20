@@ -220,10 +220,10 @@ impl NetWorld {
                     self.events.push(Event::Notice(said));
                 }
                 self.events.extend(hud_events::said_of(&hud_events::chat_line(line)));
-                // the presence room's lines are the Local tab's, a party's or a guild's their own
-                let tab = line.get("ch").and_then(|v| v.as_str()).filter(|c| matches!(*c, "party" | "guild"));
-                let tab = tab.unwrap_or("local");
-                self.chat.push(tab, &Said::of_relay(line), false);
+                // the presence room's lines are the Local tab's; a party's and a guild's come down the social link
+                // (`heard_chat`)
+                // shortcut: no earshot test (chat.js localLineHeard) yet; add it when NetWorld holds the peers' feet
+                self.chat.push("local", &Said::of_relay(line), false);
             }
             relay::Event::Clock(offset) => self.sky.heard_clock(*offset),
             _ => {}

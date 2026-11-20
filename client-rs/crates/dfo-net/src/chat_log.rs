@@ -84,6 +84,8 @@ pub struct ChatLog {
     seq: u64,
     /// The local time zone's offset east of UTC, minutes, which a line's clock reads in.
     pub tz_minutes: i64,
+    /// The accounts the player blocked (`hears`): their lines are not kept.
+    pub blocked: std::collections::HashSet<String>,
     now: f64,
 }
 
@@ -108,7 +110,7 @@ pub fn is_rp_text(text: &str) -> bool {
 /// `mentions(text, name)`: `@name` as a word of its own, case folded.
 pub fn mentions(text: &str, name: &str) -> bool {
     let n = name.trim();
-    if n.chars().count() < 2 {
+    if n.encode_utf16().count() < 2 {
         return false;
     }
     let word = |c: char| c.is_alphanumeric() || c == '_';
@@ -165,7 +167,7 @@ pub fn clock_of(at: f64, tz_minutes: i64) -> String {
     if !at.is_finite() {
         return "NaN:NaN".into();
     }
-    let mins = ((at / 60000.0).floor() as i64 + tz_minutes).rem_euclid(1440);
+    let mins = ((at / 60000.0).floor() as i64).saturating_add(tz_minutes).rem_euclid(1440);
     format!("{:02}:{:02}", mins / 60, mins % 60)
 }
 
@@ -196,6 +198,7 @@ impl ChatLog {
             keep: keep.max(1),
             seq: 0,
             tz_minutes: 0,
+            blocked: Default::default(),
             now: 0.0,
         }
     }
@@ -268,6 +271,9 @@ impl ChatLog {
     /// `push(tabId, fields, {quiet})`: a line said on a tab; the kept line, or None.
     pub fn push(&mut self, tab_id: &str, s: &Said, quiet: bool) -> Option<ChatLine> {
         self.tab_mut(tab_id)?;
+        if !s.mine && s.sub.as_ref().is_some_and(|sub| self.blocked.contains(sub)) {
+            return None;
+        }
         let mut k = self.line(s, tab_id)?;
         let front = self.open && self.active.as_deref() == Some(tab_id);
         let ping = !k.line.mine && !k.line.system && mentions(&k.line.text, &self.me);
