@@ -1,10 +1,12 @@
 // Elite Gate meshes (src/world/eliteGates): the arc's one mesh kit (meshKit.js createMeshKit, every shape it lays and
-// its pack, meshKitBounds) and the Spire's underside (egUndersideModel.js buildEgUndersideModel) in each band, in the
-// fall's dress and in THE WRECK's (egVista.js EG_VISTA_UNDER_DRESS). Procedural: no ARENA2 bytes are read. Recorded:
-// each packed model's array hashes and sub-meshes; dfo_scene::elite matches them (crates/dfo-scene/tests/elitegates.rs).
+// its pack, meshKitBounds), the Spire's underside (egUndersideModel.js buildEgUndersideModel) in each band, in the
+// fall's dress and in THE WRECK's (egVista.js EG_VISTA_UNDER_DRESS), and egPlatformModel.js's tube lid and isle.
+// Procedural: no ARENA2 bytes are read. Recorded: each packed model's array hashes and sub-meshes; dfo_scene::elite
+// matches them (crates/dfo-scene/tests/elitegates.rs).
 import { createMeshKit, meshKitBounds } from '../../../src/world/eliteGates/meshKit.js';
 import { buildEgUndersideModel } from '../../../src/world/eliteGates/egUndersideModel.js';
 import { EG_VISTA_UNDER_DRESS } from '../../../src/world/eliteGates/egVista.js';
+import { egIsleModel, egTubeLidModel } from '../../../src/world/eliteGates/egPlatformModel.js';
 import { fnv } from './_util.mjs';
 
 const model = (m) => ({
@@ -49,10 +51,14 @@ export default async function () {
     kit: { ...model(packed), triangles: kit.triangleCount, bounds: [...b.box, ...b.centre, b.r] },
     underside: [],
     wreck: [],
+    lid: [],
+    isle: [],
   };
   for (let band = 0; band < 4; band++) {
     out.underside.push(model(buildEgUndersideModel(band)));
     out.wreck.push(model(buildEgUndersideModel(band, { recs: EG_VISTA_UNDER_DRESS })));
+    out.lid.push(model(egTubeLidModel(band, 6 + band, 4.5, 3.25)));
+    out.isle.push(model(egIsleModel(band, 9 + band * 1.5)), model(egIsleModel(band, 7.25, { down: 3.1, lite: true })));
   }
   return out;
 }

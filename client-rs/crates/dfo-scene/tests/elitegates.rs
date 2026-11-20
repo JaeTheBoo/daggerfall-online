@@ -5,6 +5,7 @@
 use std::path::PathBuf;
 
 use dfo_scene::elite::kit::{bounds, BakedMesh, MeshKit, Out, TRI_UV};
+use dfo_scene::elite::platform::{isle_model, tube_lid_model};
 use dfo_scene::elite::underside::{self, FALL_DRESS, WRECK_DRESS};
 use dfo_scene::mesh::ModelMesh;
 use serde_json::{json, Value};
@@ -109,6 +110,21 @@ fn underside_matches_the_js_in_every_band_and_dress() {
     for band in 0..4 {
         assert_eq!(record(&underside::model(band, FALL_DRESS)), f["underside"][band as usize], "band {band} fall");
         assert_eq!(record(&underside::model(band, WRECK_DRESS)), f["wreck"][band as usize], "band {band} wreck");
+    }
+}
+
+#[test]
+fn platform_pieces_match_the_js() {
+    let Some(f) = fixture() else {
+        eprintln!("elitegates: no fixture, skipped");
+        return;
+    };
+    for band in 0..4 {
+        let b = band as usize;
+        assert_eq!(record(&tube_lid_model(band, 6.0 + band as f64, 4.5, 3.25)), f["lid"][b], "band {band} lid");
+        let isle = isle_model(band, 9.0 + band as f64 * 1.5, 2.4, false);
+        assert_eq!(record(&isle), f["isle"][b * 2], "band {band} isle");
+        assert_eq!(record(&isle_model(band, 7.25, 3.1, true)), f["isle"][b * 2 + 1], "band {band} lite isle");
     }
 }
 

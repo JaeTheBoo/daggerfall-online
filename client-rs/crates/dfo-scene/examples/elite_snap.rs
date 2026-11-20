@@ -1,5 +1,6 @@
-//! Renders the Elite Gates' underside offscreen, for proof shots (a GPU or lavapipe; no ARENA2):
-//!   elite_snap BAND OUT.png [--wreck] [--pose x,y,z,yaw,pitch]
+//! Renders an Elite Gates model offscreen, for proof shots (a GPU or lavapipe; no ARENA2):
+//!   elite_snap BAND OUT.png [--wreck | --isle] [--pose x,y,z,yaw,pitch]
+//! (the Spire's underside by default; `--isle` Grath's isle, 9 m across).
 //! The band's pictures are not painted in Rust yet, so each record wears a plain checker of its own colour.
 use dfo_render::{Camera, Gpu, Lighting, MeshData, MeshDraw, Renderer, SceneData, SkyPanorama, TexKey, IDENTITY};
 use dfo_scene::elite::underside::{self, FALL_DRESS, WRECK_DRESS};
@@ -12,9 +13,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         p.split(',').map(|v| v.trim().parse::<f32>().unwrap()).collect::<Vec<f32>>()
     });
     let wreck = args.iter().position(|a| a == "--wreck").map(|i| args.remove(i)).is_some();
+    let isle = args.iter().position(|a| a == "--isle").map(|i| args.remove(i)).is_some();
     let band: i32 = args.first().ok_or("no band")?.parse()?;
     let out = args.get(1).ok_or("no output path")?.clone();
-    let m = underside::model(band, if wreck { WRECK_DRESS } else { FALL_DRESS });
+    let m = if isle {
+        dfo_scene::elite::platform::isle_model(band, 9.0, 2.4, false)
+    } else {
+        underside::model(band, if wreck { WRECK_DRESS } else { FALL_DRESS })
+    };
     let key = |rec: u32, archive: u32| TexKey::new(archive as u16, rec as u16, 0);
     let mesh = MeshData {
         positions: m.positions,

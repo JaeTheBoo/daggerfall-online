@@ -2,6 +2,7 @@
 //! models it lays. The rule part (the halls' law, rooms, picks) is not here: the server decides it.
 
 pub mod kit;
+pub mod platform;
 pub mod underside;
 
 /// pseudoArchives.js EG_BAND_ARCHIVES: each band's own picture archive.
