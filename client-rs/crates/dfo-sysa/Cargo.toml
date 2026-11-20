@@ -13,6 +13,7 @@ dfo-society = { path = "../dfo-society" }
 # part c: the item record (a JSON map) and the trade window's Identify roll
 dfo-items = { path = "../dfo-items" }
 dfo-economy = { path = "../dfo-economy" }
+dfo-trades = { path = "../dfo-trades" }
 dfo-events = { path = "../dfo-events" }
 dfo-loot = { path = "../dfo-loot" }
 regex = "1"
