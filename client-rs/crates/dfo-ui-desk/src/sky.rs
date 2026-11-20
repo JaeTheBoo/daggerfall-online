@@ -86,12 +86,12 @@ pub struct SkyWords {
 }
 
 /// The side panel's lore (the descriptor's `side`): its head, each aspect's name and what its stars give, and a
-/// closing note.
+/// closing notes.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct SkyLore {
     pub head: Option<String>,
     pub parts: Vec<(String, String)>,
-    pub note: Option<String>,
+    pub notes: Vec<String>,
 }
 
 /// A sky, as the window draws it (the JS's `SkyDesc`).
@@ -132,6 +132,19 @@ pub trait SkyState {
     fn lore(&self) -> SkyLore {
         SkyLore::default()
     }
+    /// The start star's picture (the descriptor's `drawStart`).
+    fn start_picture(&self) -> StartPicture {
+        StartPicture::Star
+    }
+}
+
+/// What the start star wears.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StartPicture {
+    /// The Firmament's eight-point star.
+    Star,
+    /// A ship's wheel: eight spokes through its rim, a hub in the middle (the captain's Helm).
+    Helm,
 }
 
 /// What the window asks of the host.
@@ -169,18 +182,6 @@ pub fn bar_rect(w: f64) -> [f64; 4] {
 /// The side panel's framed box, standing in the right 320 px under the bar.
 pub fn side_rect(w: f64, h: f64) -> [f64; 4] {
     [w - SIDE_W + 4.0, 94.0, SIDE_W - 11.0, h - 143.0]
-}
-
-/// The sky's dark edge: bands darkening toward the window's rim.
-fn vignette(out: &mut Quads, hud: &Hud, w: f64, h: f64) {
-    for i in 0..12 {
-        let d = i as f64 * 8.0;
-        let a = 0.05;
-        hud.rect(out, d, d, w - 2.0 * d, 8.0, [0.0, 0.0, 0.0, a]);
-        hud.rect(out, d, h - d - 8.0, w - 2.0 * d, 8.0, [0.0, 0.0, 0.0, a]);
-        hud.rect(out, d, d + 8.0, 8.0, h - 2.0 * d - 16.0, [0.0, 0.0, 0.0, a]);
-        hud.rect(out, w - d - 8.0, d + 8.0, 8.0, h - 2.0 * d - 16.0, [0.0, 0.0, 0.0, a]);
-    }
 }
 
 /// The window: its pending sky, view and hover. `w`, `h` are its size in pixels.
@@ -514,7 +515,15 @@ impl SkyWindow {
     /// Paints the sky (ground, dust, lines, stars) at the window's size.
     pub fn paint_sky(&self, s: &dyn SkyState) -> UiImage {
         let mut c = Canvas::new(self.w as u32, self.h as u32);
-        c.clear(hex(0x0c121d, 1.0));
+        // the ground: a radial gradient from ground0 at the middle to ground1 at 0.8 of the longer side
+        let (g0, g1, reach) = (hex(0x111827, 1.0), hex(0x04060a, 1.0), self.w.max(self.h) * 0.8);
+        let (gx, gy) = (self.w / 2.0 + self.x * 0.15, self.h / 2.0 + self.y * 0.15);
+        for y in 0..self.h as usize {
+            for x in 0..self.w as usize {
+                let t = (((x as f64 + 0.5 - gx).hypot(y as f64 + 0.5 - gy) - 10.0) / (reach - 10.0)).clamp(0.0, 1.0);
+                c.blend_px(x, y, std::array::from_fn(|i| if i == 3 { 1.0 } else { g0[i] + (g1[i] - g0[i]) * t }));
+            }
+        }
         let (px, py, z) = (self.x * 0.35, self.y * 0.35, 0.35 + self.z * 0.25);
         for d in &self.dust {
             let (x, y) = (self.w / 2.0 + px + d.x * z, self.h / 2.0 + py + d.y * z);
@@ -589,9 +598,20 @@ impl SkyWindow {
             if st.kind == NodeKind::Notable {
                 c.stroke_circle((sx, sy), r + 5.0 * self.z, line(1.4), rim);
             }
-            if st.kind == NodeKind::Start {
-                // shortcut: every sky's start is drawn as the Firmament's eight-point star, not its own `drawStart`
-                // picture; give SkyState a start picture when a sky needs its own.
+            if st.kind == NodeKind::Start && s.start_picture() == StartPicture::Helm {
+                let spokes: Vec<(Pt, Pt)> = (0..8)
+                    .map(|i| {
+                        let a = i as f64 / 8.0 * std::f64::consts::TAU;
+                        let (inner, outer) = (r * 0.25, r + 9.0 * self.z);
+                        ((sx + a.cos() * inner, sy + a.sin() * inner), (sx + a.cos() * outer, sy + a.sin() * outer))
+                    })
+                    .collect();
+                for (p, q) in spokes {
+                    c.stroke(&[p, q], line(3.0), rim);
+                }
+                c.stroke_circle((sx, sy), r * 0.62, line(2.0), rim);
+                c.fill_circle((sx, sy), r * 0.2, rim);
+            } else if st.kind == NodeKind::Start {
                 let star: Vec<Pt> = (0..8)
                     .map(|i| {
                         let a = i as f64 / 8.0 * std::f64::consts::TAU - std::f64::consts::FRAC_PI_2;
@@ -675,7 +695,6 @@ impl SkyWindow {
         let hud = Hud::new(self.w, self.h);
         let sky_art: Art = upload_image(&self.paint_sky(s), upload);
         draw_art(out, sky_art, Metrics { s: 1.0, ox: 0.0, oy: 0.0 }, [0.0, 0.0, self.w, self.h]);
-        vignette(out, &hud, self.w, self.h);
         for (text, x, y) in s.figures() {
             let (sx, sy) = self.to_screen(x, y);
             hud.text_c(out, font, &text, sx, sy, role::px(11.0), FIGURE);
@@ -696,9 +715,6 @@ impl SkyWindow {
         let (a, r) = self.changes();
         let n = a + r;
         self.bar.clear();
-        let bar = bar_rect(self.w);
-        role::window_frame(&hud, out, bar);
-        hud.rect(out, bar[0] + 5.0, bar[1] + 5.0, bar[2] - 10.0, bar[3] - 10.0, hex(0x0e1015, 1.0));
         let accept = if n > 0 { s.accept_n(n) } else { words.accept.clone() };
         let mut buttons = vec![
             (words.home.clone(), Bar::Home, true),
@@ -709,58 +725,104 @@ impl SkyWindow {
         if !self.embed {
             buttons.push((words.close.clone(), Bar::Close, true));
         }
-        let (by, bh) = (bar[1] + 11.0, 31.0);
-        let mut bx = bar[0] + bar[2] - 18.0;
-        for (label, act, enabled) in buttons.into_iter().rev() {
-            let label = label.to_uppercase();
-            let bw = hud.text_w(font, &label, role::px(12.0)) + 36.0;
-            bx -= bw;
-            let rr = [bx, by, bw, bh];
-            match act {
-                // the sky's home: the naval kit's white-edged press, lit
-                Bar::Home => {
-                    hud.frame(out, rr, 1.0, hex(0xffffff, 1.0));
-                    hud.frame(out, [rr[0] + 1.0, rr[1] + 1.0, rr[2] - 2.0, rr[3] - 2.0], 2.0, hex(0x101010, 1.0));
-                    hud.rect(out, rr[0] + 3.0, rr[1] + 3.0, rr[2] - 6.0, rr[3] - 6.0, hex(0x262a33, 1.0));
-                }
-                Bar::Close => {
-                    hud.frame(out, [rr[0] - 1.0, rr[1] - 1.0, rr[2] + 2.0, rr[3] + 2.0], 1.0, hex(role::RING, 1.0));
-                    hud.rect(out, rr[0], rr[1], rr[2], rr[3], hex(0x241514, 1.0));
-                }
-                _ if enabled => role::bevel(&hud, out, rr, role::BUTTON),
-                _ => {
-                    hud.rect(out, rr[0], rr[1], rr[2], rr[3], hex(0x0d0f14, 1.0));
-                    hud.frame(out, rr, 1.0, hex(0x090b0f, 1.0));
-                }
-            }
-            let col = match act {
-                Bar::Close => hex(0xf4dfd8, 1.0),
-                _ if enabled => hex(0xe9e4d9, 1.0),
-                _ => hex(0x6f6e6c, 1.0),
-            };
-            let ty = role::line_top(&hud, font, rr[1], bh, role::px(12.0));
-            hud.text_c(out, font, &label, bx + bw / 2.0, ty, role::px(12.0), col);
-            if enabled {
-                self.bar.push((rr, act));
-            }
-            bx -= 9.0;
+        // the bar's items flow as the JS's flex row: the title, the chips, the presses, each row centred, wrapping
+        // onto a second row (the bar growing) where they do not fit
+        enum Item {
+            Title(String),
+            Chip(String),
+            Press(String, Bar, bool),
         }
-        let ty = role::line_top(&hud, font, bar[1], bar[3], role::px(17.0));
-        let mut x = bar[0] + 20.0;
-        let title = hud.fit(font, &s.label(), role::px(17.0), (bx - x).max(0.0));
-        x += hud.text(out, font, &title, x, ty, role::px(17.0), plus::text_lit()) + 16.0;
+        let (title_s, chip_s, press_s) = (role::px(17.0), role::px(12.0), role::px(12.0));
+        let mut items = vec![(hud.text_w(font, &s.label(), title_s), Item::Title(s.label()))];
         for chip in s.chips(&self.pending) {
-            let t = hud.fit(font, &chip, role::px(12.0), (bx - x - 24.0).max(0.0));
-            let cw = hud.text_w(font, &t, role::px(12.0)) + 24.0;
-            if x + cw > bx {
-                break;
+            items.push((hud.text_w(font, &chip, chip_s) + 24.0, Item::Chip(chip)));
+        }
+        for (label, act, enabled) in buttons {
+            let label = label.to_uppercase();
+            items.push((hud.text_w(font, &label, press_s) + 36.0, Item::Press(label, act, enabled)));
+        }
+        let mut bar = bar_rect(self.w);
+        let room = bar[2] - 40.0;
+        let mut rows: Vec<Vec<(f64, Item)>> = vec![Vec::new()];
+        let mut used = 0.0;
+        for (w, it) in items {
+            let need = if used > 0.0 { used + 10.0 + w } else { w };
+            if used > 0.0 && need > room {
+                rows.push(Vec::new());
+                used = w;
+            } else {
+                used = need;
             }
-            let r = [x, by, cw, bh];
-            hud.frame(out, [r[0] - 1.0, r[1] - 1.0, r[2] + 2.0, r[3] + 2.0], 1.0, hex(role::RING, 1.0));
-            hud.rect(out, r[0], r[1], r[2], r[3], hex(0x0c0f12, 1.0));
-            let cy = role::line_top(&hud, font, by, bh, role::px(12.0));
-            hud.text(out, font, &t, x + 12.0, cy, role::px(12.0), hex(0xe9e4d9, 1.0));
-            x += cw + 10.0;
+            rows.last_mut().expect("a row").push((w.min(room), it));
+        }
+        let (bh, pitch) = (31.0, 38.0);
+        bar[3] += pitch * (rows.len() - 1) as f64;
+        // the said line stands under a grown bar
+        let grown = bar[3] - bar_rect(self.w)[3];
+        role::window_frame(&hud, out, bar);
+        hud.rect(out, bar[0] + 5.0, bar[1] + 5.0, bar[2] - 10.0, bar[3] - 10.0, hex(0x0e1015, 1.0));
+        for (k, row) in rows.into_iter().enumerate() {
+            let by = bar[1] + 11.0 + pitch * k as f64;
+            let row_w: f64 = row.iter().map(|(w, _)| w).sum::<f64>() + 10.0 * (row.len().max(1) - 1) as f64;
+            let mut x = bar[0] + (bar[2] - row_w) / 2.0;
+            for (w, it) in row {
+                let rr = [x, by, w, bh];
+                match it {
+                    Item::Title(t) => {
+                        let ty = role::line_top(&hud, font, by, bh, title_s);
+                        let t = hud.fit(font, &t, title_s, w);
+                        hud.text(out, font, &t, x, ty, title_s, plus::text_lit());
+                    }
+                    Item::Chip(t) => {
+                        // cut only where the row clamped it: the chip is its text's width otherwise
+                        let t = if w < hud.text_w(font, &t, chip_s) + 24.0 {
+                            hud.fit(font, &t, chip_s, w - 24.0)
+                        } else {
+                            t
+                        };
+                        hud.frame(out, [rr[0] - 1.0, rr[1] - 1.0, rr[2] + 2.0, rr[3] + 2.0], 1.0, hex(role::RING, 1.0));
+                        hud.rect(out, rr[0], rr[1], rr[2], rr[3], hex(0x0c0f12, 1.0));
+                        let cy = role::line_top(&hud, font, by, bh, chip_s);
+                        hud.text(out, font, &t, x + 12.0, cy, chip_s, hex(0xe9e4d9, 1.0));
+                    }
+                    Item::Press(label, act, enabled) => {
+                        match act {
+                            // the sky's home: the naval kit's white-edged press, lit
+                            Bar::Home => {
+                                hud.frame(out, rr, 1.0, hex(0xffffff, 1.0));
+                                hud.frame(
+                                    out,
+                                    [rr[0] + 1.0, rr[1] + 1.0, rr[2] - 2.0, rr[3] - 2.0],
+                                    2.0,
+                                    hex(0x101010, 1.0),
+                                );
+                                hud.rect(out, rr[0] + 3.0, rr[1] + 3.0, rr[2] - 6.0, rr[3] - 6.0, hex(0x262a33, 1.0));
+                            }
+                            Bar::Close => {
+                                let ring = [rr[0] - 1.0, rr[1] - 1.0, rr[2] + 2.0, rr[3] + 2.0];
+                                hud.frame(out, ring, 1.0, hex(role::RING, 1.0));
+                                hud.rect(out, rr[0], rr[1], rr[2], rr[3], hex(0x241514, 1.0));
+                            }
+                            _ if enabled => role::bevel(&hud, out, rr, role::BUTTON),
+                            _ => {
+                                hud.rect(out, rr[0], rr[1], rr[2], rr[3], hex(0x0d0f14, 1.0));
+                                hud.frame(out, rr, 1.0, hex(0x090b0f, 1.0));
+                            }
+                        }
+                        let col = match act {
+                            Bar::Close => hex(0xf4dfd8, 1.0),
+                            _ if enabled => hex(0xe9e4d9, 1.0),
+                            _ => hex(0x6f6e6c, 1.0),
+                        };
+                        let ty = role::line_top(&hud, font, by, bh, press_s);
+                        hud.text_c(out, font, &label, x + w / 2.0, ty, press_s, col);
+                        if enabled {
+                            self.bar.push((rr, act));
+                        }
+                    }
+                }
+                x += w + 10.0;
+            }
         }
         if self.side_open {
             let side = side_rect(self.w, self.h);
@@ -790,7 +852,7 @@ impl SkyWindow {
                 put(out, &mut y, name, 15.0, hex(0xf3cf86, 1.0), 23.0);
                 put(out, &mut y, line, 13.0, hex(0xc2b79a, 1.0), 18.0);
             }
-            if let Some(note) = &lore.note {
+            for note in &lore.notes {
                 y += 6.0;
                 put(out, &mut y, note, 11.0, hex(0xb9b2a1, 1.0), 16.5);
             }
@@ -805,9 +867,9 @@ impl SkyWindow {
             let t = hud.fit(font, text, 0.9, self.room() - 40.0);
             let w = hud.text_w(font, &t, 0.9) + 20.0;
             let cx = self.room() / 2.0;
-            hud.rect(out, cx - w / 2.0, BAR_H + 10.0, w, hud.line_h(font, 0.9) + 10.0, [0.05, 0.05, 0.06, 0.9]);
+            hud.rect(out, cx - w / 2.0, BAR_H + 10.0 + grown, w, hud.line_h(font, 0.9) + 10.0, [0.05, 0.05, 0.06, 0.9]);
             let col = if *refused { plus::refuse() } else { plus::text_lit() };
-            hud.text_c(out, font, &t, cx, BAR_H + 15.0, 0.9, col);
+            hud.text_c(out, font, &t, cx, BAR_H + 15.0 + grown, 0.9, col);
         }
         // the whole hint on one line: the classic face is wider, so it shrinks to the JS's line when it must
         let hs = role::px(11.0).min((self.w - 160.0) / hud.text_w(font, &words.hint, 1.0).max(1.0));

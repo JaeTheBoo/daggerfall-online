@@ -390,7 +390,7 @@ fn open_runs(len: f64, spans: &[[f64; 2]], min: f64) -> Vec<[f64; 2]> {
     let mut out = vec![];
     let mut at: f64 = 0.0;
     let mut sorted = spans.to_vec();
-    sorted.sort_by(|p, q| p[0].partial_cmp(&q[0]).unwrap());
+    dfo_js::sort_by(&mut sorted, |p, q| p[0] - q[0]);
     for [u0, u1] in sorted {
         if u0 - at > min {
             out.push([at, u0]);

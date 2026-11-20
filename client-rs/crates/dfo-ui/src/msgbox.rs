@@ -10,6 +10,7 @@ use crate::hud::Art;
 use crate::native::{Metrics, NATIVE_H, NATIVE_W};
 use crate::text::{measure_text, shadow_text, Font, Label};
 use crate::{Quad, Quads, FULL_UV, WHITE};
+pub(crate) use dfo_js::round as js_round;
 
 /// `MB_BUTTONS`: a button's id is its BUTTONS.RCI record.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -70,11 +71,6 @@ fn round_up_slice(v: f64) -> f64 {
     } else {
         MIN_BOX_SIDE
     }
-}
-
-/// JS `Math.round`: halves go up.
-pub(crate) fn js_round(v: f64) -> f64 {
-    (v + 0.5).floor()
 }
 
 /// `fitBoxRows`: a row wider than `width` breaks at spaces into rows of its own kind.

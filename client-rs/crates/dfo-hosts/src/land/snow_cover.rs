@@ -9,6 +9,7 @@
 
 use std::collections::HashMap;
 
+use dfo_js::{imul, round};
 use dfo_terrain::snowcap::CAP_NONE;
 
 /// SNOW_COVER: the lattice's spacing (map pixels), its points either side of the player, the shown line's ease (s) and
@@ -32,21 +33,13 @@ pub fn twin_key(summer: &str) -> String {
     format!("twin:{summer}")
 }
 
-fn imul(a: i64, b: u32) -> u32 {
-    (a as i32 as u32).wrapping_mul(b)
-}
-
-fn js_round(v: f64) -> i64 {
-    (v + 0.5).floor() as i64
-}
-
 /// flatDraw: a flat's own draw against the cover at its foot (0.15..0.85), a hash of its place, so a tree is snowy
 /// alike on every client and the trees across a snowline whiten in a scatter.
 pub fn flat_draw(px: i32, py: i32, x: f64, z: f64) -> f64 {
-    let mut h = imul(px as i64, 0x27d4eb2d)
-        ^ imul(py as i64, 0x165667b1)
-        ^ imul(js_round(x * 8.0), 0x9e3779b1)
-        ^ imul(js_round(z * 8.0), 0x85ebca6b);
+    let mut h = (imul(px as f64, 0x27d4eb2d as f64)
+        ^ imul(py as f64, 0x165667b1 as f64)
+        ^ imul(round(x * 8.0), 0x9e3779b1u32 as f64)
+        ^ imul(round(z * 8.0), 0x85ebca6bu32 as f64)) as u32;
     h ^= h >> 16;
     h = h.wrapping_mul(0x7feb352d);
     h ^= h >> 15;
@@ -99,7 +92,8 @@ fn smooth(a: f64, b: f64, v: f64) -> f64 {
 
 /// snowHash, in 32-bit integers as the shader takes them.
 pub fn snow_hash(cx: i64, cy: i64, salt: u32) -> f64 {
-    let mut h = imul(cx, 0x8da6b343) ^ imul(cy, 0xd8163841) ^ salt.wrapping_mul(0xcb1ab31f);
+    let mut h = (imul(cx as f64, 0x8da6b343u32 as f64) ^ imul(cy as f64, 0xd8163841u32 as f64)) as u32
+        ^ salt.wrapping_mul(0xcb1ab31f);
     h ^= h >> 16;
     h = h.wrapping_mul(0x7feb352d);
     h ^= h >> 15;
@@ -194,7 +188,7 @@ impl SnowCover {
     /// The lattice index nearest map pixel (px, py) (SnowpackLattice.indexOf).
     pub fn index_of(px: i32, py: i32) -> (i32, i32) {
         let s = SPACING as f64;
-        (js_round((px as f64 + 0.5) / s) as i32, js_round((py as f64 + 0.5) / s) as i32)
+        (round((px as f64 + 0.5) / s) as i32, round((py as f64 + 0.5) / s) as i32)
     }
 
     /// windowAbout: moves the window to centre (ci, cj), letting go of every point outside it. Answers whether it moved.

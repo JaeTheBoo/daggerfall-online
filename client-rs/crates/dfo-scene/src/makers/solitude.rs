@@ -997,7 +997,7 @@ pub fn terraces() -> MeshBuilder {
     let ty = up + 0.03;
     mb.quad(BRIDGE, [lx0, ty, z0], [lx1, ty, z0], [lx1, ty, z1], [lx0, ty, z1], [0.0, 1.0, 0.0]);
     let mut gaps: Vec<[f64; 2]> = TER_STAIRS.iter().map(|&[_, b]| [b, b + sw]).collect();
-    gaps.sort_by(|p, q| p[0].partial_cmp(&q[0]).unwrap());
+    dfo_js::sort_by(&mut gaps, |p, q| p[0] - q[0]);
     gaps.push([lx1, lx1]);
     let mut from = lx0;
     for [g0, g1] in gaps {

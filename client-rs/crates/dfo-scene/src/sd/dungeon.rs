@@ -206,12 +206,12 @@ pub fn sd_rift_face(at: V3, size: f64, probe: &SdProbe) -> V3 {
         .map(|&dir| (probe.ray)([at[0], at[1] + SD_CHEST_M, at[2]], dir, SD_RIFT_FACE_M).unwrap_or(SD_RIFT_FACE_M))
         .collect();
     let mut pairs = [0usize, 1, 2, 3];
-    pairs.sort_by(|&a, &c| {
+    dfo_js::sort_by(&mut pairs, |&a, &c| {
         let d = reach[c] + reach[c + 4] - (reach[a] + reach[a + 4]);
-        if d != 0.0 {
-            d.partial_cmp(&0.0).unwrap()
+        if d != 0.0 && !d.is_nan() {
+            d
         } else {
-            a.cmp(&c)
+            a as f64 - c as f64
         }
     });
     for &k in &pairs {

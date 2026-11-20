@@ -1275,12 +1275,12 @@ fn cast_into(
 ) {
     let take_spot = |spots: &mut [Spot], pref: Option<&dyn Fn(&Spot) -> f64>| -> Option<Spot> {
         let mut order: Vec<Spot> = spots.iter().copied().filter(|s| !s.used).collect();
-        order.sort_by(|a, b| {
+        dfo_js::sort_by(&mut order, |a, b| {
             let d = pref.map_or(0.0, |p| p(a) - p(b));
             if d != 0.0 && !d.is_nan() {
-                d.partial_cmp(&0.0).unwrap()
+                d
             } else {
-                a.near.cmp(&b.near).then(a.k.cmp(&b.k))
+                f64::from(a.near.cmp(&b.near).then(a.k.cmp(&b.k)) as i8)
             }
         });
         let s = *order.first()?;

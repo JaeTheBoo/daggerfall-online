@@ -3,6 +3,7 @@
 //! law hands it (systems/instancePlaces.js instanceOffer) and answers a pick; which rows exist, whether an instance
 //! opens and whose ship's hold opens are rules the caller decides.
 
+use dfo_js::trim as js_trim;
 use dfo_ui::talk::{ChoiceOption, ChoiceWindow};
 
 /// One row the instance law offers at a door.
@@ -132,9 +133,4 @@ pub fn letter_text(rows: &[&str]) -> String {
         .filter(|p| !p.is_empty())
         .collect::<Vec<_>>()
         .join("\n\n")
-}
-
-/// String.prototype.trim: JS whitespace and line terminators (Rust's `trim` adds only a few the rows never hold).
-fn js_trim(s: &str) -> &str {
-    s.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}')
 }

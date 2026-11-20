@@ -92,6 +92,7 @@ pub fn feed(up: &mut dyn FnMut(&UiImage) -> TexId) -> Feed {
         uv: Some(Box::new(places::Uv(Vec::new()))),
         ..Feed::default()
     };
+    super::desk::fill(&mut f);
     if let Some((bay, regions)) = bay {
         f.ink = Some(bay.model.clone());
         f.region_names = regions;

@@ -9,6 +9,7 @@
 //! CPU canvas. [`TamrielTiles::draw`] answers the placements (tile, rectangle, clip) for the caller to draw. The JS's
 //! canvas pools (spare canvases, coverage masks) are memory reuse with no Rust counterpart and are not ported.
 
+use dfo_js::round as js_round;
 use std::collections::HashMap;
 
 pub const TILE_PX: f64 = 256.0;
@@ -31,10 +32,6 @@ pub fn level_of(scale: f64) -> f64 {
 /// `baseLevelIndex(dpr)`.
 pub fn base_level_index(dpr: f64) -> i32 {
     tile_level_index(BASE_SCALE / dpr)
-}
-
-fn js_round(v: f64) -> f64 {
-    (v + 0.5).floor()
 }
 
 /// `STAND_IN_ORDER`: -1, 1, -2, 2, ...

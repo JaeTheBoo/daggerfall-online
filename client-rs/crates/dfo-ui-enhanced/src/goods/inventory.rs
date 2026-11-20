@@ -20,8 +20,9 @@
 use dfo_ui::TexId;
 
 use super::common::{
-    ask, finish, fit, item_row, picture, plural, rim, tile, ItemLine, Key, ACT_H, QUEST_WORD, WEAR_WORN_PCT,
+    ask, finish, fit, picture, plural, rim, tile, tile_face, ItemLine, Key, ACT_H, QUEST_WORD, WEAR_WORN_PCT,
 };
+use super::store_filter::FilterMenu;
 use crate::kit::{Look, Rect, Role};
 use crate::sheet::{Align, Face, Sheet, View};
 use crate::tones::c;
@@ -480,8 +481,13 @@ pub struct RemoteSide {
     pub bag: Option<bool>,
     pub sort: bool,
     pub vault: bool,
-    /// The filter's query, when the store filters (its menus are the app's).
+    /// The filter's query, when the store filters (storeFilter.js: a container and the player's own stores).
     pub filter: Option<String>,
+    /// The filter's menus (pages, rarity, material: `store_filter::store_menus`) and the one open.
+    pub menus: Vec<FilterMenu>,
+    pub menu_open: Option<usize>,
+    /// The search has the caret.
+    pub typing: bool,
     /// Items exist but none match the filter.
     pub none_match: bool,
 }
@@ -575,6 +581,12 @@ pub enum InventoryRequest {
     StashAll,
     FromVault,
     PileTab(usize),
+    /// The filter's search pressed: it takes the typing (the app's field).
+    FilterFocus,
+    /// A filter menu pressed: opens it, or closes it when open.
+    FilterMenu(usize),
+    /// An entry of an open filter menu chosen: (menu, entry).
+    FilterPick(usize, usize),
     GoldButton,
     GoldGo,
     GoldAll,
@@ -638,9 +650,9 @@ fn loot_head_h(rs: &RemoteSide) -> f64 {
 }
 
 /// The loot window as tall as what it holds (`max-height` only caps it): its frame, pile tabs, head, filter and rows.
-fn loot_content_h(rs: &RemoteSide) -> f64 {
+fn loot_content_h(v: &View, rs: &RemoteSide, w: f64) -> f64 {
     let tabs = if rs.pile.len() > 1 { 40.0 } else { 0.0 };
-    let filter = if rs.filter.is_some() { 38.0 } else { 0.0 };
+    let filter = if rs.filter.is_some() { filter_h(v, rs, w) - 6.0 } else { 0.0 };
     let rows = (rs.items.len().max(1) as f64) * LOOT_ROW_H;
     2.0 + tabs + loot_head_h(rs) + 6.0 + filter + rows + 10.0 + 2.0
 }
@@ -680,7 +692,7 @@ pub fn layout(v: &View, d: &InventoryData) -> PackLayout {
             out.loot = Some(Rect::new(((v.w - lw) / 2.0).floor(), v.h - lh - 8.0, lw, lh));
         }
     } else if loot_shown {
-        let fill = d.remote.as_ref().map_or(0.0, loot_content_h);
+        let fill = d.remote.as_ref().map_or(0.0, |rs| loot_content_h(v, rs, lw));
         let lh = fill.min(700.0_f64.min(v.h * 0.86));
         out.loot = Some(v.screen().centre(lw.floor(), lh.floor()));
     }
@@ -827,6 +839,49 @@ fn panel<'a>(d: &'a InventoryData, id: &str) -> Option<&'a WornPanel> {
 fn framed<R: Clone>(s: &mut Sheet<R>, r: Rect, ground: &str, edge: &str, w: f64) {
     s.fill(r, c(ground));
     rim_w(s, r, c(edge), w);
+}
+
+/// The cape switch's eye (enhancedInventory.js capeSwitch): the 16-unit almond `M1 8 Q8 0 15 8 Q8 16 1 8 Z` stroked
+/// 1.5, a 2.2 pupil, and while hidden the 1.8 strike `M2 14 L14 2`, drawn at 14px. Each covered pixel and its cover
+/// (4x4 samples a pixel), so the strokes keep the SVG's soft edge.
+fn cape_eye(shown: bool) -> Vec<(u32, u32, f64)> {
+    let scale = 16.0 / 14.0;
+    // the two quadratic lids as points: x runs 1..15, y = 8 -/+ 16t(1-t)
+    let lids: Vec<(f64, f64, f64)> = (0..=64)
+        .flat_map(|i| {
+            let t = i as f64 / 64.0;
+            let x = 1.0 + 14.0 * t;
+            let bow = 16.0 * t * (1.0 - t);
+            [(x, 8.0 - bow, 0.75), (x, 8.0 + bow, 0.75)]
+        })
+        .collect();
+    let inked = |u: f64, w: f64| {
+        if (u - 8.0).hypot(w - 8.0) <= 2.2 {
+            return true;
+        }
+        if lids.iter().any(|&(x, y, half)| (u - x).hypot(w - y) <= half) {
+            return true;
+        }
+        // the strike, (2,14) to (14,2): distance to the line x + y = 16 within its span
+        !shown && (u + w - 16.0).abs() / 2f64.sqrt() <= 0.9 && (2.0..=14.0).contains(&u)
+    };
+    let mut out = Vec::new();
+    for py in 0..14u32 {
+        for px in 0..14u32 {
+            let mut hits = 0;
+            for sy in 0..4 {
+                for sx in 0..4 {
+                    let u = (px as f64 + (sx as f64 + 0.5) / 4.0) * scale;
+                    let w = (py as f64 + (sy as f64 + 0.5) / 4.0) * scale;
+                    hits += inked(u, w) as u32;
+                }
+            }
+            if hits > 0 {
+                out.push((px, py, hits as f64 / 16.0));
+            }
+        }
+    }
+    out
 }
 
 fn rim_w<R: Clone>(s: &mut Sheet<R>, r: Rect, color: crate::tones::Rgba, w: f64) {
@@ -1009,16 +1064,21 @@ fn region(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, l: &Pack
         if f.id == "cloaks" {
             // the cape switch (`.worncape`): an eye in the panel's bottom-right corner, lit while the cape shows
             let e = Rect::new(r.right() - 21.0, r.bottom() - 19.0, 18.0, 16.0);
-            let ink = if d.cape_shown { "rgb(243,207,134)" } else { "rgba(125,116,96,0.6)" };
-            framed(s, e, BADGE_GROUND, ink, 1.0);
-            let eye = Rect::new(e.x + 3.0, e.y + 5.0, 12.0, 6.0);
-            s.fill(Rect::new(eye.x + 2.0, eye.y, 8.0, 1.0), c(ink));
-            s.fill(Rect::new(eye.x + 2.0, eye.bottom() - 1.0, 8.0, 1.0), c(ink));
-            s.fill(Rect::new(eye.x, eye.y + 2.0, 2.0, 2.0), c(ink));
-            s.fill(Rect::new(eye.right() - 2.0, eye.y + 2.0, 2.0, 2.0), c(ink));
-            s.fill(Rect::new(eye.x + 4.0, eye.y + 1.0, 4.0, 4.0), c(ink));
-            if !d.cape_shown {
-                s.fill(Rect::new(e.x + 2.0, e.y + 7.0, 14.0, 2.0), c(ink));
+            let hover = v.look_at(e).hover;
+            let (ink, edge) = match (d.cape_shown, hover) {
+                (_, true) => {
+                    ("rgb(239,232,214)", if d.cape_shown { "rgba(192,138,62,0.8)" } else { "rgba(163,152,128,0.5)" })
+                }
+                (true, false) => ("rgb(243,207,134)", "rgba(192,138,62,0.8)"),
+                (false, false) => ("rgb(168,159,136)", "rgba(163,152,128,0.5)"),
+            };
+            framed(s, e, "rgba(5,6,8,0.8)", edge, 1.0);
+            let ink = c(ink);
+            for (x, y, cover) in cape_eye(d.cape_shown) {
+                s.fill(
+                    Rect::new(e.x + 2.0 + x as f64, e.y + 1.0 + y as f64, 1.0, 1.0),
+                    [ink[0], ink[1], ink[2], ink[3] * cover],
+                );
             }
             s.hit(e, InventoryRequest::Cape);
         }
@@ -1165,16 +1225,18 @@ fn dock(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, r: Rect, s
             s.text(right, y, "\u{25c6}", Face::Small, ink, Align::Right);
             right -= v.measure.width(Face::Small, "\u{25c6}") + 8.0;
         }
-        let cw = v.measure.width(Face::Small, &count);
+        // the count inherits the tab's 0.06em spacing; the JS sets it at 11px, so the label's room counts it at 11/12
+        // shortcut: drawn at the 12px face (no 11px face yet), add one if counts must match the JS to the pixel
+        let cw = v.measure.width(Face::Tight, &count) * 11.0 / 12.0;
         s.text(
             tr.x + 14.0,
             y,
-            fit(v, Face::Small, &label.to_uppercase(), right - cw - 6.0 - (tr.x + 14.0)),
-            Face::Small,
+            fit(v, Face::Tight, &label.to_uppercase(), right - cw - 6.0 - (tr.x + 14.0)),
+            Face::Tight,
             ink,
             Align::Left,
         );
-        s.text(right, y, count, Face::Small, ink, Align::Right);
+        s.text(right, y, count, Face::Tight, ink, Align::Right);
         s.hit(tr, InventoryRequest::Tab(i));
     }
     // the foot under the list: Stash all, or the batch salvage foot
@@ -1474,19 +1536,11 @@ fn loot_window(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, r: 
     debug_assert_eq!(y - top, loot_head_h(rs) - 2.0);
     s.fill(Rect::new(r.x + 2.0, y, r.w - 4.0, 2.0), c("rgba(125,116,96,0.3)"));
     y += 8.0;
+    let mut menu_list = None;
     if let Some(q) = &rs.filter {
-        let f = Rect::new(r.x + 12.0, y, r.w - 24.0, 32.0);
-        s.boxed(f, Role::Input, Look::REST);
-        let (word, ink) = if q.is_empty() { ("Filter by name", k.dim()) } else { (q.as_str(), k.body()) };
-        s.text(
-            f.x + 8.0,
-            f.y + (f.h - v.measure.line_h(Face::Small)) / 2.0,
-            word.to_string(),
-            Face::Small,
-            ink,
-            Align::Left,
-        );
-        y += 38.0;
+        let fh = filter_h(v, rs, r.w);
+        menu_list = filter_bar(s, v, rs, q, Rect::new(r.x, y - 6.0, r.w, fh));
+        y += fh - 6.0;
     }
     if d.open && rs.kind.is_store() && rs.kind != RemoteKind::Container {
         y += s.para(v, Rect::new(r.x + 14.0, y, r.w - 28.0, 0.0), rs.kind.shift_hint(), Face::Small, k.dim()) + 6.0;
@@ -1512,17 +1566,168 @@ fn loot_window(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, r: 
         if rr.bottom() > list.bottom() {
             continue;
         }
-        item_row(
-            s,
-            v,
-            rr,
-            line,
-            Some(line.id) == picked,
-            None,
-            true,
-            InventoryRequest::Pick { id: line.id, side: Side::Remote },
-        );
+        loot_row(s, v, rr, line, Some(line.id) == picked);
     }
+    if let Some((i, at)) = menu_list {
+        filter_list(s, v, &rs.menus[i], i, at);
+    }
+}
+
+/// The filter bar's menus' widths: each its chosen words, its padding and its arrow (`flex: 1 1 0`, never under).
+fn menu_ws(v: &View, rs: &RemoteSide) -> Vec<f64> {
+    rs.menus.iter().map(|m| (v.measure.width(Face::Small, &m.text(m.chosen)) + 8.0 + 22.0 + 2.0).ceil()).collect()
+}
+
+/// Whether the menus stand beside the search (FILTER-FIT: the search keeps 140px, else they move under it).
+fn menus_beside(v: &View, rs: &RemoteSide, w: f64) -> bool {
+    let ws = menu_ws(v, rs);
+    140.0 + 6.0 + ws.iter().sum::<f64>() + 6.0 * (ws.len() as f64 - 1.0).max(0.0) <= w - 20.0
+}
+
+/// The filter bar's height (`.storefilter`: 6px 10px padding, 32px fields 6px apart, its 2px rule).
+fn filter_h(v: &View, rs: &RemoteSide, w: f64) -> f64 {
+    let rows = if rs.menus.is_empty() || menus_beside(v, rs, w) { 1.0 } else { 2.0 };
+    6.0 + rows * 32.0 + (rows - 1.0) * 6.0 + 6.0 + 2.0
+}
+
+/// The store filter bar (`storeFilterBar`): the search, then the menus, over a rule. Returns the open menu and the
+/// box its list hangs under, drawn last so it covers the rows.
+fn filter_bar(s: &mut Sheet<InventoryRequest>, v: &View, rs: &RemoteSide, q: &str, r: Rect) -> Option<(usize, Rect)> {
+    let k = v.kit();
+    let field = |s: &mut Sheet<InventoryRequest>, f: Rect, on: bool| {
+        s.fill(f, c("rgba(0,0,0,0.35)"));
+        rim_w(s, f, c(if on { "rgb(192,138,62)" } else { "rgba(125,116,96,0.45)" }), 1.0);
+    };
+    let inner = Rect::new(r.x + 10.0, r.y + 6.0, r.w - 20.0, 32.0);
+    let beside = !rs.menus.is_empty() && menus_beside(v, rs, r.w);
+    let ws = menu_ws(v, rs);
+    let menus_w = ws.iter().sum::<f64>() + 6.0 * (ws.len() as f64 - 1.0).max(0.0);
+    let search = if beside { Rect::new(inner.x, inner.y, inner.w - menus_w - 6.0, 32.0) } else { inner };
+    field(s, search, rs.typing);
+    let sl = v.measure.line_h(Face::Small);
+    let (word, ink) = if q.is_empty() && !rs.typing {
+        ("Filter by name".to_string(), k.tinted(c("rgb(156,147,125)")))
+    } else {
+        (q.to_string(), k.tinted(c("rgb(216,207,174)")))
+    };
+    let word = fit(v, Face::Small, &word, search.w - 16.0);
+    let ty = search.y + (search.h - sl) / 2.0;
+    if rs.typing {
+        let x = search.x + 8.0 + v.measure.width(Face::Small, &word);
+        s.fill(Rect::new(x + 1.0, ty + 1.0, 1.0, sl - 2.0), c("rgb(216,207,174)"));
+    }
+    s.text(search.x + 8.0, ty, word, Face::Small, ink, Align::Left);
+    s.hit(search, InventoryRequest::FilterFocus);
+    // the menus: beside the search, or sharing the row under it (`flex: 1 1 0`)
+    let row = if beside {
+        Rect::new(search.right() + 6.0, inner.y, menus_w, 32.0)
+    } else {
+        Rect::new(inner.x, inner.y + 38.0, inner.w, 32.0)
+    };
+    let mut open = None;
+    let cells = if beside {
+        let mut x = row.x;
+        ws.iter()
+            .map(|w| {
+                let cell = Rect::new(x, row.y, *w, 32.0);
+                x += w + 6.0;
+                cell
+            })
+            .collect()
+    } else {
+        row.columns(rs.menus.len().max(1), 6.0)
+    };
+    for (i, (m, cell)) in rs.menus.iter().zip(cells).enumerate() {
+        let on = rs.menu_open == Some(i);
+        field(s, cell, on);
+        let ink = k.tinted(c("rgb(216,207,174)"));
+        let chevron = c("rgb(216,207,174)");
+        s.text(
+            cell.x + 5.0,
+            ty.max(cell.y + (32.0 - sl) / 2.0),
+            fit(v, Face::Small, &m.text(m.chosen), cell.w - 28.0),
+            Face::Small,
+            ink,
+            Align::Left,
+        );
+        // the select's chevron
+        let (cx, cy) = (cell.right() - 13.0, cell.y + 14.0);
+        for d in 0..4 {
+            let d = d as f64;
+            s.fill(Rect::new(cx - 4.0 + d, cy + d, 2.0, 1.5), chevron);
+            s.fill(Rect::new(cx + 2.0 - d, cy + d, 2.0, 1.5), chevron);
+        }
+        s.hit(cell, InventoryRequest::FilterMenu(i));
+        if on {
+            open = Some((i, cell));
+        }
+    }
+    s.fill(Rect::new(r.x + 2.0, r.bottom() - 2.0, r.w - 4.0, 2.0), c("rgba(125,116,96,0.3)"));
+    open
+}
+
+/// An open filter menu's entries under its box (the select's option list: `#10141a` ground, the chosen one lit).
+fn filter_list(s: &mut Sheet<InventoryRequest>, v: &View, m: &FilterMenu, menu: usize, at: Rect) {
+    let k = v.kit();
+    let row_h = 24.0;
+    let w = (0..m.options.len()).map(|j| v.measure.width(Face::Small, &m.text(j)) + 14.0).fold(at.w, f64::max);
+    let list = Rect::new(at.x, at.bottom(), w, row_h * m.options.len() as f64 + 2.0);
+    s.fill(list, c("rgb(16,20,26)"));
+    rim_w(s, list, c("rgb(192,138,62)"), 1.0);
+    let sl = v.measure.line_h(Face::Small);
+    for j in 0..m.options.len() {
+        let rr = Rect::new(list.x + 1.0, list.y + 1.0 + j as f64 * row_h, list.w - 2.0, row_h);
+        if j == m.chosen || v.look_at(rr).hover {
+            s.fill(rr, c("rgba(192,138,62,0.3)"));
+        }
+        s.text(
+            rr.x + 6.0,
+            rr.y + (row_h - sl) / 2.0,
+            m.text(j),
+            Face::Small,
+            k.tinted(c("rgb(216,207,174)")),
+            Align::Left,
+        );
+        s.hit(rr, InventoryRequest::FilterPick(menu, j));
+    }
+}
+
+/// A loot window's row (`.loot-win .itemrow`): 8px 14px padding, the 38px picture on no box of its own (a tier's
+/// frame only, as the list rows keep), the name over its sub-line in spaced capitals, the weight at the right, and a
+/// faint rule under it.
+fn loot_row(s: &mut Sheet<InventoryRequest>, v: &View, r: Rect, line: &ItemLine, on: bool) {
+    let k = v.kit();
+    let look = Look { on, ..v.look_at(r) };
+    if on {
+        s.fill(r, c("rgba(192,138,62,0.14)"));
+    } else if look.hover {
+        s.fill(r, c("rgba(125,116,96,0.12)"));
+    }
+    s.fill(Rect::new(r.x, r.bottom() - 2.0, r.w, 2.0), c("rgba(125,116,96,0.16)"));
+    let t = Rect::new(r.x + 14.0, r.y + (r.h - 38.0) / 2.0, 38.0, 38.0);
+    match line.rarity {
+        Some(_) => tile(s, v, t, line, Look::REST),
+        None => tile_face(s, v, t, line, Look::REST),
+    }
+    let dim = k.tinted(c("rgb(156,147,125)"));
+    let wt = format!("{:.2} kg", line.weight);
+    let rx = r.right() - 14.0;
+    s.text(rx, r.y + (r.h - v.measure.line_h(Face::Small)) / 2.0, wt.clone(), Face::Small, dim, Align::Right);
+    let nx = t.right() + 12.0;
+    let room = (rx - v.measure.width(Face::Small, &wt) - 12.0 - nx).max(0.0);
+    let ink = match line.rarity {
+        Some(t) => k.tinted(t.color()),
+        None => k.tinted(c("rgb(216,207,174)")),
+    };
+    let sub = line.sub().to_uppercase();
+    let lh = v.measure.line_h(Face::Body);
+    let sh = if sub.is_empty() { 0.0 } else { v.measure.line_h(Face::Small) + 2.0 };
+    let y = r.y + (r.h - lh - sh) / 2.0;
+    s.text(nx, y, fit(v, Face::Body, &line.name_stack(), room), Face::Body, ink, Align::Left);
+    if !sub.is_empty() {
+        s.text(nx, y + lh + 2.0, fit(v, Face::Small, &sub, room), Face::Small, dim, Align::Left);
+    }
+    s.hit(r, InventoryRequest::Pick { id: line.id, side: Side::Remote });
 }
 
 fn card(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, frame: Rect, anchor: Rect) {
@@ -1675,12 +1880,14 @@ pub fn sheet(v: &View, d: &InventoryData) -> Sheet<InventoryRequest> {
         }
         let ty = head.y + (head.h - v.measure.line_h(Face::Title)) / 2.0;
         s.fill(Rect::new(head.x + 20.0, head.y + head.h / 2.0 - 1.0, 46.0, 2.0), c("rgba(125,116,96,0.7)"));
-        let tx = head.x + 80.0;
+        // the h2's 0.18em text-indent
+        let tx = head.x + 82.0;
         s.text(tx, ty, "PACK", Face::Title, k.body(), Align::Left);
         if let Some(n) = &d.owner {
-            // `.pack-who`: the dot and the name, each 14px (the h2's flex gap) after what stands before it
-            let dot = tx + v.measure.width(Face::Title, "PACK") + 14.0;
-            let px = dot + v.measure.width(Face::Title, "\u{b7}") + 14.0;
+            // `.pack-who`: the h2's 14px gap, its 4px margin and PACK's trailing 0.18em; then the dot's own
+            // trailing 0.18em and its 14px margin before the name
+            let dot = tx + v.measure.width(Face::Title, "PACK") + 21.0;
+            let px = dot + v.measure.width(Face::Title, "\u{b7}") + 17.0;
             let room = (title_room - (px - tx)).max(0.0);
             s.text(dot, ty, "\u{b7}", Face::Title, k.dim(), Align::Left);
             s.text(px, ty, fit(v, Face::Title, &n.to_uppercase(), room), Face::Title, k.dim(), Align::Left);
@@ -1858,6 +2065,9 @@ pub(crate) mod tests {
             vault: false,
             filter: None,
             none_match: false,
+            menus: Vec::new(),
+            menu_open: None,
+            typing: false,
         }
     }
 

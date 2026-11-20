@@ -239,7 +239,10 @@ pub fn aim_cone(eye: [f64; 3], dir: [f64; 3], nodes: &[Aimable]) -> Vec<Seen> {
             seen.push((n.yields, Seen { index, ang, at: [w[0], eye[1] + up, w[2]], pitch }));
         }
     }
-    seen.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.ang.partial_cmp(&b.1.ang).unwrap_or(std::cmp::Ordering::Equal)));
+    dfo_js::sort_by(&mut seen, |a, b| match a.0.cmp(&b.0) {
+        std::cmp::Ordering::Equal => a.1.ang - b.1.ang,
+        o => f64::from(o as i8),
+    });
     seen.into_iter().map(|(_, s)| s).collect()
 }
 
@@ -274,7 +277,7 @@ pub fn node_marks(pos: [f64; 3], nodes: &[MarkCandidate], max: usize) -> Vec<Nod
             (d <= reach).then_some(NodeMark { index, at: n.at, w: m.w, h: m.h, d, reach })
         })
         .collect();
-    out.sort_by(|a, b| a.d.partial_cmp(&b.d).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut out, |a, b| a.d - b.d);
     out.truncate(max);
     out
 }
@@ -338,14 +341,10 @@ pub fn overworld_groups(pos: [f64; 3], nodes: &[GroupNode], name: impl Fn(&str) 
             joined.push(n);
         }
     }
-    ones.sort_by(|a, b| {
-        a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal).then_with(|| {
-            if a.2.key < b.2.key {
-                std::cmp::Ordering::Less
-            } else {
-                std::cmp::Ordering::Greater
-            }
-        })
+    dfo_js::sort_by(&mut ones, |a, b| match a.0 - b.0 {
+        d if d != 0.0 && !d.is_nan() => d,
+        _ if dfo_js::utf16_cmp(&a.2.key, &b.2.key).is_lt() => -1.0,
+        _ => 1.0,
     });
     let mut kept = 0;
     while kept < ones.len() && kept < OW_ONE_MAX && ones[kept].0 <= GROUP_M {
@@ -395,14 +394,10 @@ pub fn overworld_groups(pos: [f64; 3], nodes: &[GroupNode], name: impl Fn(&str) 
         };
         all.push((d, mark, at.local, tr));
     }
-    all.sort_by(|a, b| {
-        a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal).then_with(|| {
-            if a.1.key < b.1.key {
-                std::cmp::Ordering::Less
-            } else {
-                std::cmp::Ordering::Greater
-            }
-        })
+    dfo_js::sort_by(&mut all, |a, b| match a.0 - b.0 {
+        d if d != 0.0 && !d.is_nan() => d,
+        _ if dfo_js::utf16_cmp(&a.1.key, &b.1.key).is_lt() => -1.0,
+        _ => 1.0,
     });
     all.truncate(GROUP_MAX);
     let lifted = |local: [f64; 3], tr: [f64; 3]| [local[0] + tr[0], local[1] + tr[1] + GROUP_LIFT_M, local[2] + tr[2]];

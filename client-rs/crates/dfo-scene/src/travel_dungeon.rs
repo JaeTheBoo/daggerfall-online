@@ -28,7 +28,10 @@ pub trait Near {
 /// dungeonModelSet: nearest first (ties by key), at most `max`.
 pub fn dungeon_model_set<T: Near + Clone>(list: &[T], max: usize) -> Vec<T> {
     let mut v = list.to_vec();
-    v.sort_by(|a, b| a.d().partial_cmp(&b.d()).unwrap_or(std::cmp::Ordering::Equal).then_with(|| a.key().cmp(b.key())));
+    dfo_js::sort_by(&mut v, |a, b| match a.d() - b.d() {
+        d if d != 0.0 && !d.is_nan() => d,
+        _ => f64::from(dfo_js::utf16_cmp(a.key(), b.key()) as i8),
+    });
     v.truncate(max);
     v
 }

@@ -7,6 +7,7 @@
 
 use crate::mesh::js_hypot;
 use dfo_assets::fnt::{FntFile, FNT_ASCII_START, FNT_GLYPH_DIM, FNT_GLYPH_SPACING};
+use dfo_js::trim as js_trim;
 use std::collections::HashMap;
 
 /// The pseudo-archive the boards' pictures go up under (a session's own, never a file).
@@ -197,11 +198,6 @@ fn grain(x: usize, y: usize) -> f64 {
     let mut h = a.wrapping_mul(0x9e3779b1);
     h ^= h >> 15;
     (h & 255) as f64 / 255.0
-}
-
-/// JS `String.prototype.trim` (its whitespace and line terminators).
-fn js_trim(s: &str) -> &str {
-    s.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}')
 }
 
 /// Her board's picture: her name cut in gilt on dark planed wood in a raised frame, PLAQUE_SCALE texels a font pixel.

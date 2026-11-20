@@ -550,6 +550,7 @@ dependencies = [
 name = "dfo-app"
 version = "0.1.0"
 dependencies = [
+ "dfo-arena",
  "dfo-assets",
  "dfo-audio",
  "dfo-hosts",
@@ -559,8 +560,11 @@ dependencies = [
  "dfo-render",
  "dfo-scene",
  "dfo-terrain",
+ "dfo-travel",
  "dfo-ui",
+ "dfo-ui-desk",
  "dfo-ui-enhanced",
+ "dfo-ui-panes",
  "dfo-ui-social",
  "dfo-ui-systems",
  "dfo-ui-world",
@@ -587,6 +591,7 @@ dependencies = [
 name = "dfo-assets"
 version = "0.1.0"
 dependencies = [
+ "dfo-js",
  "serde",
  "serde_json",
 ]
@@ -657,6 +662,7 @@ dependencies = [
  "dfo-audio",
  "dfo-events",
  "dfo-intent",
+ "dfo-js",
  "dfo-mobiles",
  "dfo-motor",
  "dfo-mw",
@@ -727,6 +733,7 @@ name = "dfo-mobiles"
 version = "0.1.0"
 dependencies = [
  "dfo-assets",
+ "dfo-js",
  "dfo-mw",
  "dfo-render",
  "png",
@@ -746,6 +753,7 @@ dependencies = [
 name = "dfo-mw"
 version = "0.1.0"
 dependencies = [
+ "dfo-js",
  "dfo-render",
  "png",
  "serde",
@@ -946,6 +954,7 @@ name = "dfo-scene"
 version = "0.1.0"
 dependencies = [
  "dfo-assets",
+ "dfo-js",
  "dfo-render",
  "libm",
  "png",
@@ -1093,6 +1102,7 @@ name = "dfo-terrain"
 version = "0.1.0"
 dependencies = [
  "dfo-assets",
+ "dfo-js",
  "dfo-mw",
  "dfo-render",
  "libm",
@@ -1139,6 +1149,7 @@ version = "0.1.0"
 dependencies = [
  "bytemuck",
  "dfo-assets",
+ "dfo-js",
  "dfo-render",
  "png",
  "serde_json",
@@ -1149,6 +1160,7 @@ name = "dfo-ui-cards"
 version = "0.1.0"
 dependencies = [
  "dfo-assets",
+ "dfo-js",
  "dfo-netrest",
  "dfo-render",
  "dfo-scene",
@@ -1169,6 +1181,7 @@ dependencies = [
  "dfo-assets",
  "dfo-render",
  "dfo-society",
+ "dfo-sysb",
  "dfo-trades",
  "dfo-ui",
  "dfo-ui-cards",
@@ -1184,6 +1197,7 @@ version = "0.1.0"
 dependencies = [
  "ab_glyph",
  "dfo-assets",
+ "dfo-js",
  "dfo-render",
  "dfo-ui",
  "png",
@@ -1224,6 +1238,7 @@ name = "dfo-ui-intro"
 version = "0.1.0"
 dependencies = [
  "dfo-assets",
+ "dfo-js",
  "dfo-render",
  "dfo-ui",
  "dfo-ui-enhanced",
@@ -1267,6 +1282,7 @@ name = "dfo-ui-social"
 version = "0.1.0"
 dependencies = [
  "dfo-assets",
+ "dfo-js",
  "dfo-render",
  "dfo-society",
  "dfo-ui",
@@ -1279,6 +1295,7 @@ name = "dfo-ui-systems"
 version = "0.1.0"
 dependencies = [
  "dfo-assets",
+ "dfo-js",
  "dfo-render",
  "dfo-ui",
  "png",
@@ -1292,6 +1309,7 @@ version = "0.1.0"
 dependencies = [
  "dfo-assets",
  "dfo-intent",
+ "dfo-js",
  "dfo-render",
  "dfo-society",
  "dfo-ui",

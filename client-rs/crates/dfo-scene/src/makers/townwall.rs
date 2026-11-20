@@ -394,7 +394,7 @@ fn wall_pieces(pts: &[[f64; 2]], c: [f64; 2], gates: &[[f64; 2]]) -> Vec<Piece> 
     if hits.is_empty() {
         return Vec::new();
     }
-    hits.sort_by(|a, b| (a.i as f64 + a.s).partial_cmp(&(b.i as f64 + b.s)).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut hits, |a, b| (a.i as f64 + a.s) - (b.i as f64 + b.s));
     let (h0i, h0s) = (hits[0].i, hits[0].s);
     let (a, b) = (pts[h0i], pts[(h0i + 1) % pts.len()]);
     let mut closed = vec![[a[0] + (b[0] - a[0]) * h0s, a[1] + (b[1] - a[1]) * h0s]];
@@ -1305,8 +1305,9 @@ pub fn gate_furniture<'a>(
             pairs.push((js::atan2(js::sin(d), js::cos(d)).abs(), i, j));
         }
     }
-    pairs.sort_by(|a, b| {
-        a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal).then(a.1.cmp(&b.1)).then(a.2.cmp(&b.2))
+    dfo_js::sort_by(&mut pairs, |a, b| match a.0 - b.0 {
+        d if d != 0.0 && !d.is_nan() => d,
+        _ => f64::from(a.1.cmp(&b.1).then(a.2.cmp(&b.2)) as i8),
     });
     let (mut used_p, mut used_f, mut dressed) = (vec![false; gp.len()], vec![false; frames.len()], Vec::new());
     for &(_, i, j) in &pairs {

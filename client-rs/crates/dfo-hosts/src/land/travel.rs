@@ -3,6 +3,7 @@
 //! line's search for the hour the weather turns (src/scenes/overworldForecastHost.js). What the marks are, which
 //! dungeons are known and the weather itself come from their own homes.
 
+use dfo_js::round as js_round;
 use dfo_scene::mat::Mat4;
 use dfo_scene::travel_dungeon::{grown_model_matrix, model_foot, ow_dungeon_drawn, ow_dungeon_grow};
 
@@ -19,7 +20,7 @@ pub fn far_distance_text(km: f64) -> String {
     if km < 10.0 {
         format!("{:.1} km", js_round(km * 10.0) / 10.0)
     } else {
-        format!("{} km", js_round(km))
+        format!("{} km", dfo_js::num_str(js_round(km)))
     }
 }
 
@@ -117,9 +118,4 @@ pub fn way_ahead<P: Clone>(
         }
     }
     Some((pts, paces, whole))
-}
-
-/// Math.round: halves toward +infinity.
-fn js_round(x: f64) -> f64 {
-    (x + 0.5).floor()
 }

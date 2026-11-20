@@ -11,6 +11,7 @@ use dfo_ui::text::{measure_text, shadow_text, Font, Label};
 use dfo_ui::Quads;
 
 use crate::canvas::hex;
+use dfo_js::round as js_round;
 
 pub const TRAVEL_VIEW_TITLE: &str = "Overworld";
 /// How far inside the screen's edge an off-screen mark is held, window pixels.
@@ -116,11 +117,6 @@ fn span_in(a: (f64, f64), b: (f64, f64), lo: f64, hx: f64, hy: f64) -> Option<(f
         }
     }
     Some((t0, t1))
-}
-
-/// JS `Math.round`.
-fn js_round(v: f64) -> f64 {
-    (v + 0.5).floor()
 }
 
 /// `routePath`: the route's runs on a `w x h` screen grown by [`ROUTE_CLIP_PX`], rounded to whole pixels, each run a

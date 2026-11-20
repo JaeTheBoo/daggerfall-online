@@ -12,6 +12,7 @@ pub mod yard;
 use dfo_ui::text::{wrap_text, Font};
 
 use crate::kit::{Cell, PageHit, PageView, Row, Tone};
+pub use dfo_js::round as js_round;
 
 /// A whole number with en-US thousands commas, as `Math.round(n).toLocaleString('en-US')`.
 pub fn thousands(n: f64) -> String {
@@ -34,11 +35,6 @@ pub fn thousands(n: f64) -> String {
 /// `"{n} gold"` with thousands commas.
 pub fn gold(n: f64) -> String {
     format!("{} gold", thousands(n))
-}
-
-/// JS `Math.round`: halves go up.
-pub fn js_round(v: f64) -> f64 {
-    (v + 0.5).floor()
 }
 
 /// `n word` or `n words`.

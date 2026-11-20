@@ -48,7 +48,7 @@ pub fn camp_lights(fires: &[Fire], feet: Option<[f64; 3]>) -> Vec<FireLight> {
             })
             .filter(|(_, d)| *d <= CAMP_LIGHT_REACH)
             .collect();
-        lit.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
+        dfo_js::sort_by(&mut lit, |a, b| a.1 - b.1);
     }
     lit.into_iter()
         .take(CAMP_LIGHTS_MAX)

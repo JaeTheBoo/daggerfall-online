@@ -15,6 +15,7 @@ pub mod ware;
 
 use std::sync::OnceLock;
 
+pub use dfo_js::round as js_round;
 use dfo_scene::naval::flag::{heraldry_ink, heraldry_of, Arms, HERALDRY_COLOURS, HERALDRY_DEVICES};
 use dfo_ui::image::UiImage;
 use serde_json::Value;
@@ -309,11 +310,6 @@ pub fn shield_svg(heraldry: &Arms, size: f64) -> String {
         SHIELD_BORDER_W * 2.0,
         device_layers(&h.device, ink, field, &format!("translate({dx} {dy}) scale({ds})"), div.as_ref())
     )
-}
-
-/// Math.round.
-pub fn js_round(v: f64) -> f64 {
-    (v + 0.5).floor()
 }
 
 /// The banner as RGBA, `width` wide and three tall (drawBanner's picture: the swallowtail's cut clear).
