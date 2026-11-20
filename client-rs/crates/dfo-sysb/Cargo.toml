@@ -11,6 +11,7 @@ dfo-motor = { path = "../dfo-motor" }
 dfo-items = { path = "../dfo-items" }
 dfo-arena = { path = "../dfo-arena" }
 dfo-loot = { path = "../dfo-loot" }
+dfo-sheet = { path = "../dfo-sheet" }
 dfo-sea = { path = "../dfo-sea" }
 dfo-society = { path = "../dfo-society" }
 dfo-travel = { path = "../dfo-travel" }

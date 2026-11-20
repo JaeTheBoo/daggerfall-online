@@ -774,6 +774,7 @@ dependencies = [
  "dfo-loot",
  "dfo-motor",
  "dfo-sea",
+ "dfo-sheet",
  "dfo-society",
  "dfo-travel",
  "serde",
