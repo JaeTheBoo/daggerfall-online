@@ -1,0 +1,88 @@
+//! `cargo run -p dfo-ui-hud --example hud -- <out-dir> <version>`: the HUD pieces with sample state, drawn offscreen as
+//! `<out-dir>/uia-rs-hud-<piece>-<version>.png` beside the JS shots of client-rs/conformance/shots/uia/hud-*.js.
+//! Needs ARENA2.
+mod common;
+
+use common::{Shots, H, W};
+use dfo_ui::Quads;
+use dfo_ui_hud::iliac::*;
+use dfo_ui_hud::kit::{fill, rgb};
+
+fn back(name: &str) -> Face {
+    Face { name: name.into(), ..Face::default() }
+}
+
+fn iliac_model() -> IliacModel {
+    let hold =
+        |name: &str, text: &str, power, lead, open, target, mine: Vec<Face>, theirs: Vec<Face>, staged: Vec<Face>| {
+            Holding { id: None, name: name.into(), text: text.into(), power, mine, theirs, staged, lead, open, target }
+        };
+    IliacModel {
+        phase: Phase::Playing,
+        title: "Card table: Iliac Hand".into(),
+        note: Some("A game against another player in the room.".into()),
+        holdings: vec![
+            hold(
+                "Wayrest Docks",
+                "Units here have +1 power.",
+                [5, 3],
+                Some(Lead::Mine),
+                [2, 3],
+                true,
+                vec![back("Dock Hand"), back("Bosun")],
+                vec![back("Smuggler")],
+                vec![],
+            ),
+            hold(
+                "Daggerfall Keep",
+                "Spells cannot be played here.",
+                [2, 6],
+                Some(Lead::Theirs),
+                [3, 2],
+                false,
+                vec![back("Squire")],
+                vec![back("Knight"), back("Archer")],
+                vec![Face { staged: Some(0), ..back("Guard") }],
+            ),
+            hold("Sentinel Market", "Nothing special.", [0, 0], None, [4, 4], true, vec![], vec![], vec![]),
+        ],
+        hand: vec![
+            HandCard { face: back("Fire Bolt"), picked: true, staged: false, playable: true },
+            HandCard { face: back("Guard"), picked: false, staged: true, playable: false },
+            HandCard { face: back("Mage"), picked: false, staged: false, playable: true },
+            HandCard { face: back("Giant"), picked: false, staged: false, playable: false },
+        ],
+        tone: Some(Tone::Turn),
+        dealt: true,
+        them: ("Ysolda".into(), 4, 11, true),
+        magicka: 4,
+        spend: 1,
+        turn: 3,
+        turns: 6,
+        sides: ["you".into(), "them".into()],
+        actions: vec![
+            Action { id: "commit".into(), label: "Commit 1 play".into(), enabled: true, kind: Kind::Primary },
+            Action { id: "clear".into(), label: "Clear".into(), enabled: true, kind: Kind::Plain },
+            Action { id: "stand".into(), label: "Stand up".into(), enabled: true, kind: Kind::Quiet },
+        ],
+        message: "Turn 3 of 6 - your magicka 3 of 4.".into(),
+        log: vec!["Ysolda plays a card face down.".into(), "You stage Guard at Daggerfall Keep.".into()],
+        ..IliacModel::default()
+    }
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let mut shots = Shots::new()?;
+    let v = std::env::args().nth(2).unwrap_or_else(|| "v1".into());
+    let view = (f64::from(W), f64::from(H));
+    let only = std::env::args().nth(3);
+    let want = |n: &str| only.as_deref().is_none_or(|o| o == n);
+
+    if want("iliac") {
+        let mut q = Quads::new();
+        fill(&mut q, [0.0, 0.0, view.0, view.1], rgb(0x2a2f24, 1.0));
+        IliacPanel::default().draw(&mut q, &iliac_model(), &shots.f3, view);
+        shots.save(&format!("uia-rs-hud-iliac-{v}"), &q)?;
+    }
+    Ok(())
+}

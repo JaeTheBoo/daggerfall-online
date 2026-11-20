@@ -128,6 +128,9 @@ pub fn resolve_face_image(face: &FaceDetails) -> FaceArt {
     FaceArt { file, record: face.face_index, special: false }
 }
 
+/// One shown face: its art pick, its art once landed, its size and its place.
+pub type Shown = (FaceArt, Option<Art>, Option<(f64, f64)>, Placed);
+
 /// One placed face: its spot (classic units) and whether it is shown.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Placed {
@@ -220,11 +223,7 @@ impl EscortFaces {
     }
 
     /// The shown column: each face's art, its size (when it landed) and its place.
-    pub fn column(
-        &self,
-        watch: &dyn QuestWatch,
-        art: &dyn Fn(&FaceArt) -> Option<Art>,
-    ) -> Vec<(FaceArt, Option<Art>, Option<(f64, f64)>, Placed)> {
+    pub fn column(&self, watch: &dyn QuestWatch, art: &dyn Fn(&FaceArt) -> Option<Art>) -> Vec<Shown> {
         let shown: Vec<FaceArt> = self
             .faces
             .iter()

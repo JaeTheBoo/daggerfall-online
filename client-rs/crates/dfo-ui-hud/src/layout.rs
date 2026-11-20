@@ -243,6 +243,9 @@ pub fn handle_rects(p: &Piece, r: [f64; 4]) -> Vec<(Handle, [f64; 4])> {
     v
 }
 
+/// The banner's box, its wrapped words and its buttons.
+pub type BannerLayout = ([f64; 4], Vec<String>, Vec<(BannerButton, [f64; 4], &'static str)>);
+
 /// A banner button.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BannerButton {
@@ -530,12 +533,7 @@ impl HudEditor {
         ]
     }
 
-    fn banner_layout(
-        &self,
-        prefs: &HudPrefs,
-        font: &Font,
-        view: (f64, f64),
-    ) -> ([f64; 4], Vec<String>, Vec<(BannerButton, [f64; 4], &'static str)>) {
+    fn banner_layout(&self, prefs: &HudPrefs, font: &Font, view: (f64, f64)) -> BannerLayout {
         let max_w = (view.0 - 24.0).min(760.0);
         let bw: Vec<f64> = Self::buttons(prefs).iter().map(|(_, l)| text_w(font, l, BANNER_SIZE) + 20.0).collect();
         let words_w = max_w - 24.0 - bw.iter().map(|w| w + 10.0).sum::<f64>();
