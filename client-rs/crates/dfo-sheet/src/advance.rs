@@ -8,18 +8,14 @@ use crate::character::{Bank, Character, Skills};
 use crate::js;
 use crate::jsval::JsNum;
 use crate::level::{held_sum, online_level_for, release_cap_latch, LEVEL_CAP};
-use crate::master::{
-    master_skills_active, mastery_refusal, skill_can_pass_cap, skill_can_pass_cap_key,
-};
+use crate::master::{master_skills_active, mastery_refusal, skill_can_pass_cap, skill_can_pass_cap_key};
 use crate::skills::{level_up_skill_sum, set_skill_recently_increased, SKILL_COUNT};
-use crate::softcap::{
-    milestone_at, softcap_cost_multiplier, Milestone, SKILL_HARD_CAP, SKILL_SOFT_CAP,
-};
+use crate::softcap::{milestone_at, softcap_cost_multiplier, Milestone, SKILL_HARD_CAP, SKILL_SOFT_CAP};
 
 /// `SKILL_ADVANCEMENT_MULTIPLIER`: each skill's uses multiplier (DFU's SkillAdvancementMultiplier).
 pub const SKILL_ADVANCEMENT_MULTIPLIER: [f64; SKILL_COUNT] = [
-    12.0, 1.0, 1.0, 5.0, 15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 2.0, 1.0, 2.0, 2.0,
-    1.0, 2.0, 1.0, 4.0, 50.0, 1.0, 2.0, 1.0, 1.0, 2.0, 1.0, 2.0, 2.0, 2.0, 2.0, 2.0, 1.0, 8.0,
+    12.0, 1.0, 1.0, 5.0, 15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 2.0, 1.0, 2.0, 2.0, 1.0, 2.0, 1.0, 4.0,
+    50.0, 1.0, 2.0, 1.0, 1.0, 2.0, 1.0, 2.0, 2.0, 2.0, 2.0, 2.0, 1.0, 8.0,
 ];
 
 /// `SKILL_RAISE_CHECK_INTERVAL`: the raise wait, in classic minutes.
@@ -32,10 +28,7 @@ pub const LEVELUP_BONUS_POOL_MAX: f64 = 6.0;
 pub const LEVELUP_SKILL_SUM_PER_LEVEL: f64 = 15.0;
 
 fn mult_of(i: usize) -> f64 {
-    SKILL_ADVANCEMENT_MULTIPLIER
-        .get(i)
-        .copied()
-        .unwrap_or(f64::NAN)
+    SKILL_ADVANCEMENT_MULTIPLIER.get(i).copied().unwrap_or(f64::NAN)
 }
 
 /// `SKILL_ADVANCEMENT_MULTIPLIER[key]` for a key as a save holds it.
@@ -44,25 +37,14 @@ fn mult_at(key: &JsNum) -> f64 {
 }
 
 /// `skillUsesForAdvancement(value, skillMult, careerAdvMult, level)`: the uses the next point costs.
-pub fn skill_uses_for_advancement(
-    value: f64,
-    skill_mult: f64,
-    career_mult: f64,
-    level: f64,
-) -> f64 {
+pub fn skill_uses_for_advancement(value: f64, skill_mult: f64, career_mult: f64, level: f64) -> f64 {
     let level_mod = crate::jspow::pow(1.04, level);
     ((value * skill_mult * career_mult * level_mod * 2.0) / 5.0).floor() + 1.0
 }
 
 /// `softcapUsesForAdvancement(...)`: the same, times the softcap's ladder.
-pub fn softcap_uses_for_advancement(
-    value: f64,
-    skill_mult: f64,
-    career_mult: f64,
-    level: f64,
-) -> f64 {
-    skill_uses_for_advancement(value, skill_mult, career_mult, level)
-        * softcap_cost_multiplier(value)
+pub fn softcap_uses_for_advancement(value: f64, skill_mult: f64, career_mult: f64, level: f64) -> f64 {
+    skill_uses_for_advancement(value, skill_mult, career_mult, level) * softcap_cost_multiplier(value)
 }
 
 /// `calculatePlayerLevel(startingSum, currentSum)`: DFU's level from the skill sums.
@@ -158,23 +140,16 @@ pub fn skill_check_wait(e: &Character, now: Option<f64>) -> f64 {
     let Some(now) = now.filter(|n| n.is_finite()) else {
         return 0.0;
     };
-    js::max(
-        0.0,
-        e.last_skill_check_time.or(0.0).floor() + SKILL_RAISE_CHECK_INTERVAL + 1.0 - now.floor(),
-    )
+    js::max(0.0, e.last_skill_check_time.or(0.0).floor() + SKILL_RAISE_CHECK_INTERVAL + 1.0 - now.floor())
 }
 
 fn career_mult(e: &Character) -> f64 {
-    e.career
-        .as_ref()
-        .map_or(1.0, |c| c.advancement_multiplier.or(1.0))
+    e.career.as_ref().map_or(1.0, |c| c.advancement_multiplier.or(1.0))
 }
 
 /// `entity.skillUses?.[key] ?? 0`.
 fn tally_at(e: &Character, key: &JsNum) -> f64 {
-    key.as_index()
-        .and_then(|i| e.skill_uses.as_ref()?.get(i))
-        .map_or(0.0, |v| v.or(0.0))
+    key.as_index().and_then(|i| e.skill_uses.as_ref()?.get(i)).map_or(0.0, |v| v.or(0.0))
 }
 
 fn tally(e: &Character, i: usize) -> f64 {
@@ -190,19 +165,12 @@ fn reflexes_mod_or2(e: &Character) -> f64 {
 pub fn skill_advance_progress(e: &Character, i: usize, now: Option<f64>) -> Option<SkillProgress> {
     let wait = skill_check_wait(e, now);
     let value = e.skill_or0(i);
-    let needed =
-        skill_uses_for_advancement(value, mult_of(i), career_mult(e), raise_price_level(e));
+    let needed = skill_uses_for_advancement(value, mult_of(i), career_mult(e), raise_price_level(e));
     let rm = reflexes_mod_or2(e);
     let t = tally(e, i);
     if value >= SKILL_SOFT_CAP && skill_can_pass_cap(e, i) {
         if value >= SKILL_HARD_CAP {
-            return Some(SkillProgress {
-                have: 0.0,
-                need: 0.0,
-                ready: false,
-                held: Some(RaiseHeld::Cap),
-                wait,
-            });
+            return Some(SkillProgress { have: 0.0, need: 0.0, ready: false, held: Some(RaiseHeld::Cap), wait });
         }
         let cost = needed * softcap_cost_multiplier(value);
         let uses = ((t * rm) / 65536.0).floor();
@@ -217,33 +185,18 @@ pub fn skill_advance_progress(e: &Character, i: usize, now: Option<f64>) -> Opti
     }
     let have = calc_uses(t, rm);
     let held = if value >= 100.0 {
-        Some(if mastery_refusal(e, i).is_none() {
-            RaiseHeld::Master
-        } else {
-            RaiseHeld::Cap
-        })
+        Some(if mastery_refusal(e, i).is_none() { RaiseHeld::Master } else { RaiseHeld::Cap })
     } else if value >= 95.0 && !master_skills_active(e) && locked_by(e, i as f64)? {
         Some(RaiseHeld::Lock)
     } else {
         None
     };
-    Some(SkillProgress {
-        have,
-        need: needed,
-        ready: held.is_none() && have >= needed,
-        held,
-        wait,
-    })
+    Some(SkillProgress { have, need: needed, ready: held.is_none() && have >= needed, held, wait })
 }
 
 fn meets_below_cap(e: &Character, j: &JsNum) -> bool {
     calc_uses(tally_at(e, j), reflexes_mod_or2(e))
-        >= skill_uses_for_advancement(
-            e.skill_at(j).or(0.0),
-            mult_at(j),
-            career_mult(e),
-            raise_price_level(e),
-        )
+        >= skill_uses_for_advancement(e.skill_at(j).or(0.0), mult_at(j), career_mult(e), raise_price_level(e))
 }
 
 /// Daggerfall's 95 lock: a skill at 95..99 is held while a primary skill has reached 100, or one at 99 is about to.
@@ -251,11 +204,7 @@ fn locked_by(e: &Character, i: f64) -> Option<bool> {
     if already_mastered_a_skill(e)? {
         return Some(true);
     }
-    let primaries = e
-        .career
-        .as_ref()
-        .and_then(|c| c.primary_skills.clone())
-        .unwrap_or_default();
+    let primaries = e.career.as_ref().and_then(|c| c.primary_skills.clone()).unwrap_or_default();
     for j in &primaries {
         // `j >= i` and `skills?.[j] !== 99` keep the walk to lower ids, so it ends
         if j.num() >= i || !e.skill_at(j).is(99.0) || skill_can_pass_cap_key(e, j) {
@@ -305,10 +254,7 @@ pub fn earned_level(e: &Character) -> f64 {
     } else {
         js::min(
             LEVEL_CAP,
-            calculate_player_level(
-                e.starting_level_up_skill_sum.num(),
-                e.current_level_up_skill_sum.num(),
-            ),
+            calculate_player_level(e.starting_level_up_skill_sum.num(), e.current_level_up_skill_sum.num()),
         )
     }
 }
@@ -387,8 +333,7 @@ pub fn raise_skills(e: &mut Character, classic_minutes: f64) -> Option<RaiseOutc
             if !(p >= 1.0) {
                 continue;
             }
-            let next_cost =
-                softcap_uses_for_advancement(value + 1.0, mult_of(i), career_adv, price_level);
+            let next_cost = softcap_uses_for_advancement(value + 1.0, mult_of(i), career_adv, price_level);
             if let Some(prog) = e.skill_progress.entries_mut() {
                 prog[i] = JsNum::Num(((p - 1.0) * cost) / next_cost);
             }
@@ -411,9 +356,7 @@ pub fn raise_skills(e: &mut Character, classic_minutes: f64) -> Option<RaiseOutc
             set_skill_recently_increased(e, i)?;
             out.raised.push(i);
             if value + 1.0 == 100.0
-                && e.career
-                    .as_ref()
-                    .is_some_and(|c| crate::character::Career::group_has(&c.primary_skills, i))
+                && e.career.as_ref().is_some_and(|c| crate::character::Career::group_has(&c.primary_skills, i))
             {
                 out.mastered.push(i);
             }

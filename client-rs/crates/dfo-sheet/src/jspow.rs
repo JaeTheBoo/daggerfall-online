@@ -76,11 +76,7 @@ fn scalbn(mut x: f64, n: i32) -> f64 {
         return with_hi(x, (hx & 0x800f_ffffu32 as i32) | (k << 20));
     }
     if k <= -54 {
-        return if n > 50000 {
-            HUGE * HUGE.copysign(x)
-        } else {
-            TINY * TINY.copysign(x)
-        };
+        return if n > 50000 { HUGE * HUGE.copysign(x) } else { TINY * TINY.copysign(x) };
     }
     with_hi(x, (hx & 0x800f_ffffu32 as i32) | ((k + 54) << 20)) * TWOM54
 }
@@ -106,11 +102,7 @@ fn ieee754_pow(x: f64, y: f64) -> f64 {
     if (iy as u32 | ly) == 0 {
         return 1.0;
     }
-    if ix > 0x7ff0_0000
-        || (ix == 0x7ff0_0000 && lx != 0)
-        || iy > 0x7ff0_0000
-        || (iy == 0x7ff0_0000 && ly != 0)
-    {
+    if ix > 0x7ff0_0000 || (ix == 0x7ff0_0000 && lx != 0) || iy > 0x7ff0_0000 || (iy == 0x7ff0_0000 && ly != 0) {
         return x + y;
     }
 
@@ -199,18 +191,10 @@ fn ieee754_pow(x: f64, y: f64) -> f64 {
             }
         }
         if ix < 0x3fef_ffff {
-            return if hy < 0 {
-                s * HUGE * HUGE
-            } else {
-                s * TINY * TINY
-            };
+            return if hy < 0 { s * HUGE * HUGE } else { s * TINY * TINY };
         }
         if ix > 0x3ff0_0000 {
-            return if hy > 0 {
-                s * HUGE * HUGE
-            } else {
-                s * TINY * TINY
-            };
+            return if hy > 0 { s * HUGE * HUGE } else { s * TINY * TINY };
         }
         let t = ax - 1.0;
         let w = (t * t) * (0.5 - t * (0.333_333_333_333_333_333_333_3 - t * 0.25));
@@ -245,10 +229,7 @@ fn ieee754_pow(x: f64, y: f64) -> f64 {
         let v = 1.0 / (ax + BP[k]);
         let ss = u * v;
         let s_h = with_lo(ss, 0);
-        let t_h = with_hi(
-            0.0,
-            ((ix >> 1) | 0x2000_0000) + 0x0008_0000 + ((k as i32) << 18),
-        );
+        let t_h = with_hi(0.0, ((ix >> 1) | 0x2000_0000) + 0x0008_0000 + ((k as i32) << 18));
         let t_l = ax - (t_h - BP[k]);
         let s_l = v * ((u - s_h * t_h) - s_h * t_l);
         let mut s2 = ss * ss;

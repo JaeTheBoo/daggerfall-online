@@ -1,0 +1,210 @@
+//! The seam to the window (`dfo-intent`): [`NetWorld`] takes the window's [`Intent`]s and keeps the [`WorldView`] it
+//! draws from, filled from what the sessions heard. Intents are requests only: movement and looking become the
+//! motor's input (which the game server replays and corrects), and every act (attack, use, cast, rest...) is queued
+//! for the game layer to ask the server about. Nothing here decides an outcome.
+
+use crate::gs::MotorReport;
+use crate::gs_hosts::vitals::Vitals;
+use crate::relay;
+use dfo_intent::{Event, Intent, Mobile, MoveKeys, Place, WorldSource, WorldView};
+use dfo_wire::gs::pure::MotorInput;
+
+/// A world source fed by the sessions.
+#[derive(Debug, Default)]
+pub struct NetWorld {
+    view: WorldView,
+    keys: MoveKeys,
+    yaw: f64,
+    pitch: f64,
+    jump: bool,
+    crouch: bool,
+    acts: Vec<Intent>,
+    events: Vec<Event>,
+}
+
+fn axis(plus: bool, minus: bool) -> f64 {
+    f64::from(u8::from(plus)) - f64::from(u8::from(minus))
+}
+
+impl NetWorld {
+    /// Nothing heard yet.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// The motor's input for this tick: the keys as `moveAxes.js` reads them without acceleration.
+    // shortcut: no MovementAcceleration ramp (moveAxes.js update); port it with the motor when that setting is wired
+    pub fn motor_input(&self) -> MotorInput {
+        let k = &self.keys;
+        let forward = axis(k.forward, k.back);
+        MotorInput {
+            forward,
+            strafe: axis(k.right, k.left),
+            run: k.run,
+            back: forward < 0.0,
+            jump: self.jump,
+            up: k.up,
+            down: k.down,
+            crouch: self.crouch,
+            ..MotorInput::default()
+        }
+    }
+
+    /// Where the player looks: yaw and pitch, radians, for the motor and the game server's frame.
+    pub fn look(&self) -> (f64, f64) {
+        (self.yaw, self.pitch)
+    }
+
+    /// The acts asked since the last call, oldest first: requests for the game layer to put to the server.
+    pub fn take_acts(&mut self) -> Vec<Intent> {
+        std::mem::take(&mut self.acts)
+    }
+
+    /// The motor stood the body here (the game server's fix included).
+    pub fn heard_motor(&mut self, m: &MotorReport) {
+        self.view.pose.eye = m.pos.map(|c| c as f32);
+    }
+
+    /// The server's vitals.
+    pub fn heard_vitals(&mut self, v: &Vitals) {
+        // a pool the entity lacks is NaN: the HUD shows it empty
+        let n = |x: f64| if x.is_finite() { x as f32 } else { 0.0 };
+        let pair = |c: f64, m: f64| (n(c), n(m));
+        self.view.hud.health = pair(v.health, v.max_health);
+        self.view.hud.fatigue = pair(v.fatigue, v.max_fatigue);
+        self.view.hud.magicka = pair(v.magicka, v.max_magicka);
+    }
+
+    /// Where the game put the player (from the room it joined).
+    pub fn set_place(&mut self, place: Option<Place>) {
+        self.view.place = place;
+    }
+
+    /// The player is at the place on world pixel `(px, py)` (anywhere in Tamriel, negative west and north of the
+    /// Bay): outside it, or inside its dungeon of MAPS type `dungeon`. The pixel is the key; `names` (region,
+    /// location) are for display and come from the Bay's own tables where it has them, else they stay empty.
+    pub fn set_world_place(&mut self, px: i32, py: i32, dungeon: Option<u8>, names: Option<(String, String)>) {
+        let (region, location) = names.unwrap_or_default();
+        self.view.place = Some(match dungeon {
+            Some(kind) => Place::Dungeon { px, py, kind, region, location },
+            None => Place::Exterior { px, py, region, location },
+        });
+    }
+
+    /// The mobiles the game shows, as the foe stream placed them.
+    pub fn set_mobiles(&mut self, mobiles: Vec<Mobile>) {
+        self.view.mobiles = mobiles;
+    }
+
+    /// The world's clock, minutes into the day.
+    pub fn set_minute(&mut self, minute: u16) {
+        self.view.minute = minute % 1440;
+    }
+
+    /// What the relay said: a chat line becomes a notice for the HUD.
+    pub fn heard_relay(&mut self, ev: &relay::Event) {
+        if let relay::Event::Chat(line) = ev {
+            let name = line.get("name").and_then(|v| v.as_str()).unwrap_or("");
+            if let Some(text) = line.get("text").and_then(|v| v.as_str()) {
+                let said = if name.is_empty() { text.to_string() } else { format!("{name}: {text}") };
+                self.events.push(Event::Notice(said));
+            }
+        }
+    }
+}
+
+impl WorldSource for NetWorld {
+    fn tick(&mut self, _dt: f64, intents: &[Intent]) {
+        // a jump or a crouch is one tick's press; the keys and the look hold until changed
+        self.jump = false;
+        self.crouch = false;
+        for i in intents {
+            match *i {
+                Intent::Move(k) => self.keys = k,
+                Intent::Look { yaw, pitch } if yaw.is_finite() && pitch.is_finite() => {
+                    self.yaw = f64::from(yaw);
+                    self.pitch = f64::from(pitch);
+                    self.view.pose.yaw = yaw;
+                    self.view.pose.pitch = pitch;
+                }
+                Intent::Look { .. } => {}
+                Intent::Jump => self.jump = true,
+                Intent::Crouch => self.crouch = true,
+                act => self.acts.push(act),
+            }
+        }
+    }
+
+    fn view(&self) -> &WorldView {
+        &self.view
+    }
+
+    fn drain_events(&mut self) -> Vec<Event> {
+        std::mem::take(&mut self.events)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn keys_and_look_become_the_motors_input_and_acts_wait_for_the_game() {
+        let mut w = NetWorld::new();
+        let keys = MoveKeys { back: true, left: true, run: true, ..MoveKeys::default() };
+        w.tick(
+            1.0 / 60.0,
+            &[
+                Intent::Move(keys),
+                Intent::Look { yaw: 0.5, pitch: -0.25 },
+                Intent::Jump,
+                Intent::Attack,
+                Intent::Hotbar(3),
+            ],
+        );
+        let m = w.motor_input();
+        assert_eq!((m.forward, m.strafe, m.back, m.run, m.jump), (-1.0, -1.0, true, true, true));
+        assert_eq!(w.look(), (0.5, -0.25));
+        assert_eq!(w.take_acts(), vec![Intent::Attack, Intent::Hotbar(3)]);
+        assert!(w.take_acts().is_empty());
+        w.tick(1.0 / 60.0, &[Intent::Look { yaw: f32::NAN, pitch: 0.0 }]);
+        let m = w.motor_input();
+        assert_eq!((m.forward, m.jump), (-1.0, false), "keys hold, a jump is one tick");
+        assert_eq!(w.view().pose.yaw, 0.5, "a look that is not a number is no look");
+    }
+
+    #[test]
+    fn the_view_is_what_the_sessions_heard() {
+        let mut w = NetWorld::new();
+        w.heard_motor(&MotorReport {
+            pos: [1.0, 2.0, 3.0],
+            jumped: false,
+            acc: 0.0,
+            water: None,
+            unmodelled: false,
+            world: None,
+        });
+        w.heard_vitals(&Vitals {
+            health: 5.0,
+            max_health: 10.0,
+            magicka: 1.0,
+            max_magicka: 2.0,
+            fatigue: 3.0,
+            max_fatigue: 4.0,
+        });
+        w.heard_relay(&relay::Event::Chat(json!({"name": "Ada", "text": "hail"})));
+        assert_eq!(w.view().pose.eye, [1.0, 2.0, 3.0]);
+        assert_eq!(w.view().hud.health, (5.0, 10.0));
+        assert_eq!(w.view().hud.magicka, (1.0, 2.0));
+        assert_eq!(w.drain_events(), vec![Event::Notice("Ada: hail".into())]);
+        // past the Bay: the pixel alone keys the place, no names needed
+        w.set_world_place(-40, 1200, Some(3), None);
+        assert_eq!(
+            w.view().place,
+            Some(Place::Dungeon { px: -40, py: 1200, kind: 3, region: String::new(), location: String::new() })
+        );
+        w.set_world_place(213, 340, None, Some(("Daggerfall".into(), "Daggerfall".into())));
+        assert_eq!(w.view().place.as_ref().and_then(Place::pixel), Some((213, 340)));
+    }
+}

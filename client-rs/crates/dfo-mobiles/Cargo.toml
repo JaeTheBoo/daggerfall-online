@@ -1,0 +1,16 @@
+[package]
+name = "dfo-mobiles"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The mobile sprite pick: which TEXTURE record and frame a monster, class foe or townsperson shows, ported from src/characters/mobile."
+
+[dependencies]
+dfo-assets = { path = "../dfo-assets" }
+serde.workspace = true
+# float_roundtrip: the conformance fixture's sizes are exact JS doubles; the default parse can be one ulp off.
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+
+[dev-dependencies]
+dfo-render = { path = "../dfo-render" }
+png = "0.18"

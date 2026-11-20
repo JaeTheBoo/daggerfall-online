@@ -58,8 +58,5 @@ pub struct RulerDraws {
 pub fn new_ruler_draws(r: &mut DfRandom) -> RulerDraws {
     let power_bonus = r.random_range_inclusive(0.0, 50.0) + 20.0;
     let high = r.rand() << 16;
-    RulerDraws {
-        power_bonus,
-        name_seed: r.rand() | high,
-    }
+    RulerDraws { power_bonus, name_seed: r.rand() | high }
 }

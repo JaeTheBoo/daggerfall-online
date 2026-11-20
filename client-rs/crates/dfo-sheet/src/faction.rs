@@ -80,9 +80,7 @@ fn half(n: f64) -> f64 {
 impl FactionRep {
     /// A store over these factions.
     pub fn new(factions: impl IntoIterator<Item = Faction>) -> FactionRep {
-        FactionRep {
-            dict: factions.into_iter().map(|f| (f.id, f)).collect(),
-        }
+        FactionRep { dict: factions.into_iter().map(|f| (f.id, f)).collect() }
     }
 
     /// `getReputation(store, id)`: 0 for a faction the store does not know.
@@ -198,16 +196,8 @@ mod tests {
 
     #[test]
     fn generic_factions_that_re_enter_themselves_end() {
-        let knights = Faction {
-            id: GENERIC_KNIGHTLY_ORDER,
-            ggroup: GUILD_GROUP_KNIGHTLY_ORDER,
-            ..Faction::default()
-        };
-        let temple = Faction {
-            id: GENERIC_TEMPLE,
-            faction_type: FACTION_TYPE_GOD,
-            ..Faction::default()
-        };
+        let knights = Faction { id: GENERIC_KNIGHTLY_ORDER, ggroup: GUILD_GROUP_KNIGHTLY_ORDER, ..Faction::default() };
+        let temple = Faction { id: GENERIC_TEMPLE, faction_type: FACTION_TYPE_GOD, ..Faction::default() };
         let mut rep = FactionRep::new([knights, temple]);
         assert!(rep.change_reputation(GENERIC_KNIGHTLY_ORDER, 4.0, true));
         assert!(rep.change_reputation(GENERIC_TEMPLE, 4.0, true));

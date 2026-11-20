@@ -57,10 +57,7 @@ pub fn raw_max_health(e: &Character) -> f64 {
 pub fn stored_max_health(e: &Character) -> f64 {
     match &e.max_health {
         JsNum::Undefined => 0.0,
-        v => v
-            .number()
-            .filter(|v| v.is_finite())
-            .unwrap_or_else(|| max_health(e)),
+        v => v.number().filter(|v| v.is_finite()).unwrap_or_else(|| max_health(e)),
     }
 }
 
@@ -85,10 +82,7 @@ pub fn max_health(e: &Character) -> f64 {
 /// stored value without a class), plus the modifier, Renown's and the channels' magicka; never below 0.
 pub fn max_magicka(e: &Character) -> f64 {
     let raw = match e.career.as_ref().filter(|c| !c.falsy) {
-        Some(c) => spell_points_for(
-            live_stat(e, Stat::Intelligence),
-            career_spell_point_multiplier(c),
-        ),
+        Some(c) => spell_points_for(live_stat(e, Stat::Intelligence), career_spell_point_multiplier(c)),
         None => match &e.max_magicka {
             JsNum::Undefined => 0.0,
             v => v.num(),
@@ -119,17 +113,8 @@ pub fn keep_fraction(v: f64, from: f64, to: f64) -> f64 {
 
 /// `renownBonus(level)`: the health and magicka a Renown level adds online.
 pub fn renown_bonus(level: f64) -> (f64, f64) {
-    let l = js::max(
-        1.0,
-        js::min(
-            RENOWN_MAX,
-            js::round(if level.is_nan() { 0.0 } else { level }),
-        ),
-    );
-    (
-        RENOWN_HP_PER_LEVEL * (l - 1.0),
-        RENOWN_MP_PER_LEVEL * (l - 1.0),
-    )
+    let l = js::max(1.0, js::min(RENOWN_MAX, js::round(if level.is_nan() { 0.0 } else { level })));
+    (RENOWN_HP_PER_LEVEL * (l - 1.0), RENOWN_MP_PER_LEVEL * (l - 1.0))
 }
 
 /// `setRenownLayer(entity, level)`: put the layer for `level` on (`None` or 1 takes Renown's part off), keeping
@@ -144,24 +129,13 @@ pub fn set_renown_layer(e: &mut Character, level: Option<f64>) -> (f64, f64) {
     e.layer.level = if online { safe } else { None };
     let x = if online { e.layer.extra } else { None };
     let even = if online {
-        let end = e
-            .stats
-            .as_ref()
-            .and_then(|s| s.get(Stat::Endurance))
-            .unwrap_or(f64::NAN);
-        even_hp_of(
-            e,
-            Some(stored_max_health(e)),
-            end + x.map_or(0.0, |x| x.end),
-        )
+        let end = e.stats.as_ref().and_then(|s| s.get(Stat::Endurance)).unwrap_or(f64::NAN);
+        even_hp_of(e, Some(stored_max_health(e)), end + x.map_or(0.0, |x| x.end))
     } else {
         0.0
     };
     let b = if x.is_some() || (even != 0.0 && !even.is_nan()) {
-        (
-            r.0 + x.map_or(0.0, |x| x.hp) + even,
-            r.1 + x.map_or(0.0, |x| x.mp),
-        )
+        (r.0 + x.map_or(0.0, |x| x.hp) + even, r.1 + x.map_or(0.0, |x| x.mp))
     } else {
         r
     };
@@ -189,11 +163,7 @@ pub fn set_online_layer_extra(e: &mut Character, extra: Option<LayerExtra>) -> (
     let hp = js::max(0.0, num(extra.map(|x| x.hp)));
     let mp = js::max(0.0, num(extra.map(|x| x.mp)));
     let end = num(extra.map(|x| x.end));
-    e.layer.extra = if hp != 0.0 || mp != 0.0 || end != 0.0 {
-        Some(LayerExtra { hp, mp, end })
-    } else {
-        None
-    };
+    e.layer.extra = if hp != 0.0 || mp != 0.0 || end != 0.0 { Some(LayerExtra { hp, mp, end }) } else { None };
     match e.layer.level {
         None => (renown_hp_of(e), renown_mp_of(e)),
         level => set_renown_layer(e, level),
@@ -218,16 +188,8 @@ pub fn refresh_online_layer(e: &mut Character, keep_health: bool) {
 pub fn max_health_with(e: &Character, raw: f64, level: f64, endurance: f64) -> f64 {
     let on = e.layer.level.is_some();
     let even = if on {
-        let view = Character {
-            career: e.career.clone(),
-            level: JsNum::Num(level),
-            ..Character::default()
-        };
-        even_hp_of(
-            &view,
-            Some(raw),
-            endurance + e.layer.extra.map_or(0.0, |x| x.end),
-        )
+        let view = Character { career: e.career.clone(), level: JsNum::Num(level), ..Character::default() };
+        even_hp_of(&view, Some(raw), endurance + e.layer.extra.map_or(0.0, |x| x.end))
     } else {
         0.0
     };

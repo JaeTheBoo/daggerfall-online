@@ -105,12 +105,7 @@ impl Reader<'_> {
 /// `readCStringFixed(bytes, start, length)`: Latin-1, trailing NULs dropped. Bytes past the end read as none.
 pub fn read_cstring_fixed(bytes: &[u8], start: usize, length: usize) -> String {
     let end = start.saturating_add(length).min(bytes.len());
-    let s: String = bytes
-        .get(start..end)
-        .unwrap_or_default()
-        .iter()
-        .map(|&b| b as char)
-        .collect();
+    let s: String = bytes.get(start..end).unwrap_or_default().iter().map(|&b| b as char).collect();
     s.trim_end_matches('\0').to_string()
 }
 
@@ -159,15 +154,9 @@ pub fn parse_character_record(data: &[u8]) -> Option<CharacterRecordData> {
         reputation_nobility: r.i16(0x97),
         reputation_underworld: r.i16(0x99),
         current_fatigue: r.u16(0x9b),
-        skills: (0..RECORD_SKILL_COUNT)
-            .map(|i| r.i16(0x9d + i * 6))
-            .collect(),
-        skill_uses: (0..RECORD_SKILL_COUNT)
-            .map(|i| r.i16(0x9d + i * 6 + 2))
-            .collect(),
-        equipped_items: (0..EQUIPPED_ITEM_COUNT)
-            .map(|i| r.u32(0x16f + i * 4))
-            .collect(),
+        skills: (0..RECORD_SKILL_COUNT).map(|i| r.i16(0x9d + i * 6)).collect(),
+        skill_uses: (0..RECORD_SKILL_COUNT).map(|i| r.i16(0x9d + i * 6 + 2)).collect(),
+        equipped_items: (0..EQUIPPED_ITEM_COUNT).map(|i| r.u32(0x16f + i * 4)).collect(),
         race2: r.u8(0x1f2),
         time_to_become_vampire_or_werebeast: r.u32(0x1f3),
         has_started_initial_vampire_quest: r.u8(0x1f8),

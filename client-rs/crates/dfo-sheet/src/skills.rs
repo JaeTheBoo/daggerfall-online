@@ -130,14 +130,8 @@ pub const SKILL_NAMES_EN: [&str; SKILL_COUNT] = [
 ];
 
 /// `MAGIC_SKILLS`: the six schools.
-pub const MAGIC_SKILLS: [usize; 6] = [
-    id::DESTRUCTION,
-    id::RESTORATION,
-    id::ILLUSION,
-    id::ALTERATION,
-    id::THAUMATURGY,
-    id::MYSTICISM,
-];
+pub const MAGIC_SKILLS: [usize; 6] =
+    [id::DESTRUCTION, id::RESTORATION, id::ILLUSION, id::ALTERATION, id::THAUMATURGY, id::MYSTICISM];
 
 /// `WEAPON_SKILL`: a weapon's name to the skill it uses.
 pub const WEAPON_SKILL: [(&str, usize); 18] = [
@@ -182,21 +176,13 @@ pub fn permanent_skill_value(e: &Character, skill: usize) -> f64 {
 
 /// `skillModOf(entity, id)`: the effect mods a skill reads with (enchantments, the racial override, the channels).
 pub fn skill_mod_of(e: &Character, skill: usize) -> f64 {
-    let mut m = e
-        .enchant_mods
-        .as_ref()
-        .and_then(|x| x.skill_mods.as_ref())
-        .map_or(0.0, |s| s.or0(skill));
+    let mut m = e.enchant_mods.as_ref().and_then(|x| x.skill_mods.as_ref()).map_or(0.0, |s| s.or0(skill));
     for a in e.effects() {
         if a.is("racialOverride") && !a.ended {
             m += a.skill_mods.as_ref().map_or(0.0, |s| s.or0(skill));
         }
     }
-    m + e
-        .mods
-        .as_ref()
-        .and_then(|x| x.skills.as_ref())
-        .map_or(0.0, |s| s.or0(skill))
+    m + e.mods.as_ref().and_then(|x| x.skills.as_ref()).map_or(0.0, |s| s.or0(skill))
 }
 
 /// `skillValue(entity, id)`: what a formula reads (the softcap's effective value, mentored, plus the mods).
@@ -228,11 +214,7 @@ pub fn real_skill_value(e: &Character, skill: usize) -> f64 {
 /// `skillValueText(entity, id)`: "85 (150)" while mentoring lowers it, "150" otherwise.
 pub fn skill_value_text(e: &Character, skill: usize) -> String {
     // a pin is printed as the save holds it (`String(true)` is "true")
-    if let Some(o) = e
-        .skill_overrides
-        .as_ref()
-        .filter(|o| o.get(skill).is_some())
-    {
+    if let Some(o) = e.skill_overrides.as_ref().filter(|o| o.get(skill).is_some()) {
         return o.raw(skill).to_js_string();
     }
     let shown = display_skill_value(e, skill);
@@ -304,19 +286,11 @@ pub fn reset_skills_recently_raised(e: &mut Character) -> Option<()> {
 /// value. `None` where the JS throws (no class, or no skill list).
 pub fn level_up_skill_sum(e: &Character) -> Option<f64> {
     let c = e.career.as_ref()?;
-    let (p, m, n) = (
-        c.primary_skills.as_ref()?,
-        c.major_skills.as_ref(),
-        c.minor_skills.as_ref(),
-    );
+    let (p, m, n) = (c.primary_skills.as_ref()?, c.major_skills.as_ref(), c.minor_skills.as_ref());
     // `entity.skills[id]` throws only where `skills` is null or undefined; a flat number reads undefined
     let v = |id: &JsNum| -> Option<f64> {
         e.skills.as_ref()?;
-        Some(effective_skill(master_capped_skill_key(
-            e,
-            e.skill_at(id).num(),
-            Some(id),
-        )))
+        Some(effective_skill(master_capped_skill_key(e, e.skill_at(id).num(), Some(id))))
     };
     let mut sum = 0.0;
     for s in p {
@@ -359,18 +333,12 @@ pub fn jump_speed_multiplier(e: &Character) -> f64 {
     if is_enhanced_jumping(e) {
         m += JUMP_SPELL_MULTIPLIER;
     }
-    let bits = e.career.as_ref().map_or(0, |c| {
-        i64::from(js::to_int32(
-            c.ability_flags_and_spell_points_bitfield.or(0.0),
-        ))
-    });
+    let bits =
+        e.career.as_ref().map_or(0, |c| i64::from(js::to_int32(c.ability_flags_and_spell_points_bitfield.or(0.0))));
     let athleticism = crate::special::SPECIAL_ABILITY_BITS.athleticism;
     if bits & athleticism == athleticism {
         m += ATHLETICISM_MULTIPLIER;
-        if e.enchant_mods
-            .as_ref()
-            .is_some_and(|x| x.improved_athleticism)
-        {
+        if e.enchant_mods.as_ref().is_some_and(|x| x.improved_athleticism) {
             m += IMPROVED_ATHLETICISM_MULTIPLIER;
         }
     }
