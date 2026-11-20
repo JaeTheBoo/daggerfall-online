@@ -1,0 +1,14 @@
+//! The Elite Gates' drawing part (`src/world/eliteGates`): the mesh kit their made levels are built from and the
+//! models it lays. The rule part (the halls' law, rooms, picks) is not here: the server decides it.
+
+pub mod kit;
+pub mod platform;
+pub mod underside;
+
+/// pseudoArchives.js EG_BAND_ARCHIVES: each band's own picture archive.
+pub const BAND_ARCHIVES: [u32; 4] = [38241, 38251, 38261, 38271];
+
+/// egBandArt.js egBandArchive: band `band`'s archive, the band held to 0..3.
+pub fn band_archive(band: i32) -> u32 {
+    BAND_ARCHIVES[band.clamp(0, 3) as usize]
+}
