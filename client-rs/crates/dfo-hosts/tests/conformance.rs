@@ -128,6 +128,11 @@ fn every_weather_word_looks_as_the_js_shows_it() {
         let fog = FogSetting { mode: FogMode::Exp { density: f(&e["density"]) }, exclude_sky: true };
         assert_eq!(outdoor_fog_color(fog, clear), v3(&e["color"]), "ease {}", e["density"]);
     }
+    for s in fx["fogScaled"].as_array().unwrap() {
+        let td = f(&s["td"]);
+        fog_json(scale_fog_for_distance(FOG_SUNNY, td), &s["sunny"]);
+        fog_json(scale_fog_for_distance(FOG_RAINY, td), &s["rainy"]);
+    }
     for w in fx["windows"].as_array().unwrap() {
         let s = match w["style"].as_str().unwrap() {
             "day" => WindowStyle::Day,
@@ -193,14 +198,12 @@ fn bodies_splashes_candles_and_torches_as_the_js_places_them() {
         (WILD_MINE_MARK.height, WILD_MINE_MARK.pulse, WILD_MINE_MARK.reach),
         (Some(f(&m["h"]) as f32), m["pulse"] == true, Some(f(&m["reach"])))
     );
-    assert_eq!(pile_flat(19, [0.0; 3]).unwrap().tex.record, 47);
-    assert!(pile_flat(20, [0.0; 3]).is_none());
     let t = &fx["torches"];
     assert_eq!(
         (PUFF.0 as f64, PUFF.1 as f64, PUFF.2),
         (f(&t["puff"]["archive"]), f(&t["puff"]["record"]), f(&t["puff"]["fps"]))
     );
-    assert_eq!((LIGHT_ABOVE_BILLBOARD, PICKUP_REACH), (f(&t["lightAbove"]), f(&t["pickupReach"])));
+    assert_eq!(LIGHT_ABOVE_BILLBOARD, f(&t["lightAbove"]));
     assert_eq!(DOUSED_OFFSET as f64, f(&t["dropped"]["DousedOffset"]));
     for (key, rec, want) in [
         ("torch", "Torch", DroppedLight::Torch),
@@ -269,10 +272,24 @@ fn the_loot_lines_pick_as_the_js_picks() {
         for (g, w) in got.iter().zip(want) {
             assert_eq!(g.root, v3(&w["root"]));
             assert_eq!(g.tier.word(), w["tier"]);
-            assert_eq!(g.mark.is_some(), !w["colour"].is_null());
+            match g.mark {
+                Some(m) => {
+                    let c = m.colour.map(f64::from);
+                    close3(c, v3(&w["colour"]), "mark colour");
+                    assert_eq!((m.height, m.pulse), (Some(f(&w["h"]) as f32), w["pulse"] == true));
+                }
+                None => assert!(w["colour"].is_null()),
+            }
         }
     }
-    assert!(pick_loot_lines(&finds, eye, false, 8, 40.0).iter().all(|l| l.mark.is_some()), "rarity off: marks only");
+    for (w, hex) in [("common", "#e9e4d9"), ("rare", "#e4c34f"), ("gilded", "#ff3b4a")] {
+        let c = rarity(w).colour();
+        let want: [f32; 3] =
+            std::array::from_fn(|i| u8::from_str_radix(&hex[1 + 2 * i..3 + 2 * i], 16).unwrap() as f32 / 255.0);
+        assert_eq!(c, want, "{w}");
+    }
+    let off = pick_loot_lines(&finds, eye, false, 8, 40.0);
+    assert!(off.len() == 1 && off[0].mark.is_some(), "rarity off: the one mark in reach alone");
 }
 
 const IDENT: Mat4 = [1., 0., 0., 0., 0., 1., 0., 0., 0., 0., 1., 0., 0., 0., 0., 1.];

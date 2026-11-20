@@ -53,10 +53,10 @@ pub const RANDOM_TREASURE_ICONS: [u16; 20] =
 pub const WILD_MINE_MARK: FindMark =
     FindMark { colour: [0.95, 0.24, 0.16], height: Some(9.0), pulse: true, reach: Some(80.0) };
 
-/// A dropped pile's flat: `icon` the index into RANDOM_TREASURE_ICONS that the pile's record names (the server's
-/// pick, as the pile's record carries it), at the ground under the feet (containerDropPos).
-pub fn pile_flat(icon: usize, ground: [f32; 3]) -> Option<Flat> {
-    Some(Flat { tex: TexKey::new(RANDOM_TREASURE_ARCHIVE, *RANDOM_TREASURE_ICONS.get(icon)?, 0), base: ground })
+/// A dropped pile's flat: the picture its record carries (a random treasure icon of archive 216, or the drop icon
+/// the player picked, which may be another archive), at the ground under the feet (containerDropPos).
+pub fn pile_flat(archive: u16, record: u16, ground: [f32; 3]) -> Flat {
+    Flat { tex: TexKey::new(archive, record, 0), base: ground }
 }
 
 // ---- blood and impacts ----
@@ -286,7 +286,6 @@ pub enum DroppedLight {
 pub const DOUSED_OFFSET: u16 = 10;
 /// The burning light stands this far over the flat's base.
 pub const LIGHT_ABOVE_BILLBOARD: f64 = 0.5;
-pub const PICKUP_REACH: f64 = 3.2;
 /// The douse's puff (archive 375 record 0 at 15 frames a second).
 pub const PUFF: (u16, u16, f64) = (375, 0, 15.0);
 

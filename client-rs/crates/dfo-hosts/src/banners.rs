@@ -111,11 +111,15 @@ pub fn wall_behind(parts: &[Part], p: [f64; 3], out: [f64; 2]) -> bool {
     let d = [-out[0], 0.0, -out[1]];
     let reach = WALL_RAY_FRONT_M + BANNER_WALL_BEHIND_M;
     parts.iter().any(|part| {
+        // An index past the positions reads NaN in the JS and meets nothing; here it is skipped.
         let v = |i: u32| {
-            let i = i as usize * 3;
-            at(part.matrix, [part.positions[i], part.positions[i + 1], part.positions[i + 2]])
+            let p = part.positions.get(i as usize * 3..i as usize * 3 + 3)?;
+            Some(at(part.matrix, [p[0], p[1], p[2]]))
         };
-        part.indices.chunks_exact(3).any(|t| ray_triangle(o, d, v(t[0]), v(t[1]), v(t[2])).is_some_and(|h| h <= reach))
+        part.indices.chunks_exact(3).any(|t| match (v(t[0]), v(t[1]), v(t[2])) {
+            (Some(a), Some(b), Some(c)) => ray_triangle(o, d, a, b, c).is_some_and(|h| h <= reach),
+            _ => false,
+        })
     })
 }
 

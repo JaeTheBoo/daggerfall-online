@@ -4,7 +4,9 @@
 //!
 //! Left out, named: the enhanced lane (the procedural dome, volumetric clouds, the moons' light, the weather front's
 //! blend, the cloud's shadow on the sun, lightning strobes and distant storms, Dynamic Skies). The classic lane takes
-//! none of them; each is 1 or absent there.
+//! none of them; each is 1 or absent there. Also left out: the fortress hold's own fires (WOD4's hold lights, which
+//! burn at every hour in their own colours), and the carried mask on the player's lights (dfo-render's PointLight has
+//! no flag for the shadow pass to read).
 
 use dfo_intent::WorldView;
 use dfo_render::lights::{nearest_lights, player_torch_light, TORCH_OFFSET};
@@ -17,8 +19,8 @@ use crate::clock::{
     window_style_for_time, INDIRECT_LIGHT_COLOR, INDIRECT_LIGHT_RANGE, SUN_RIG_COLOR,
 };
 use crate::weather::{
-    ambience_for_exterior, fall_for_weather, fog_factor, fog_for_weather, outdoor_fog_color, weather_sunlight_scale,
-    Ambience, Fall, FogMode, FogSetting, Weather,
+    ambience_for_exterior, fall_for_weather, fog_factor, fog_for_weather, outdoor_fog_color, scale_fog_for_distance,
+    weather_sunlight_scale, Ambience, Fall, FogMode, FogSetting, Weather,
 };
 
 /// cityLights.js CITY_LIGHT_COLOR: every street light's one colour, the player's own included.
@@ -40,6 +42,8 @@ pub struct Street<'a> {
     pub sky_base: i32,
     /// The sky's WeatherStyle (0 normal, 4/5 rain, 6/7 snow), as the weather's sky roll left it.
     pub weather_style: i32,
+    /// The Land View Distance setting (world.js scales the linear haze by it; exterior.js keeps DFU's 3).
+    pub terrain_distance: f64,
     /// The player's Night Brightness setting (Enhancements/NightAmbientLightScale), 0..1.
     pub night_ambient_scale: f64,
     /// The shown panorama's clear colour (dfo_render::SkyPanorama::clear_color), 0..1.
@@ -85,7 +89,7 @@ pub fn street_lighting(minute: f64, s: &Street, view: &WorldView) -> Lighting {
     let sun = (sun_scale(minute) * ws) as f32;
     let sun_color = f3(SUN_RIG_COLOR);
     let i_scale = indirect_light_scale(minute) * ws;
-    let fog = fog_for_weather(s.weather);
+    let fog = scale_fog_for_distance(fog_for_weather(s.weather), s.terrain_distance);
     let mut points: Vec<PointLight> = Vec::new();
     // The candle, the hand's torch, the other carried lights, then the lanterns by the clock (withPlayerLights).
     points.extend(s.candle);
@@ -142,6 +146,7 @@ mod tests {
             season: 2,
             sky_base: 16,
             weather_style: if weather == Weather::Rain { 4 } else { 0 },
+            terrain_distance: 3.0,
             night_ambient_scale: 1.0,
             sky_clear: [0.3, 0.55, 0.8],
             feet: [0.0; 3],

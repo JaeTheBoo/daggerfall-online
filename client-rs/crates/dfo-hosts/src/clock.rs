@@ -51,8 +51,10 @@ pub fn evaluate_curve(keys: &[[f64; 4]], t: f64) -> f64 {
     h00 * v0 + h10 * dt * out_slope + h01 * v1 + h11 * dt * in_slope
 }
 
+/// The JS's `((m % D) + D) % D`: unlike rem_euclid, a minute a hair under 0 wraps to 0, not to D.
 fn wrap(minute: f64) -> f64 {
-    minute.rem_euclid(MINUTES_PER_DAY as f64)
+    let d = MINUTES_PER_DAY as f64;
+    ((minute % d) + d) % d
 }
 
 pub fn hour_of(minute: f64) -> i64 {

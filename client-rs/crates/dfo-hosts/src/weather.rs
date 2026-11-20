@@ -83,6 +83,17 @@ pub const FOG_DUNGEON: FogSetting = exp(0.005, false);
 pub const FOG_SANDSTORM: FogSetting = exp(0.09, false);
 pub const FOG_ASHFALL: FogSetting = exp(0.006, true);
 
+/// scaleFogForDistance: the linear haze reaches out with the streamed horizon (Land View Distance past 3); the
+/// exponential rows are weather and stay.
+pub fn scale_fog_for_distance(f: FogSetting, terrain_distance: f64) -> FogSetting {
+    match f.mode {
+        FogMode::Linear { start, end } if terrain_distance > 3.0 => {
+            FogSetting { mode: FogMode::Linear { start, end: end * (terrain_distance / 3.0) }, ..f }
+        }
+        _ => f,
+    }
+}
+
 /// SetWeather's fog choice.
 pub fn fog_for_weather(w: Weather) -> FogSetting {
     match w {

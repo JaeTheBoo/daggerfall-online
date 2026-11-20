@@ -4,7 +4,7 @@
 // lootLines.js, droppedTorches.js) and the banners' anchors (scenes/hallBanners.js, seatBanners.js). Pure JS: no
 // ARENA2 read, no game bytes in the output.
 import * as clock from '../../../src/world/worldClock.js';
-import { WEATHER_TYPES, fogForWeather, weatherSunlightScale, weatherFlags, precipitationForWeather, fogFactor, FOG_SETTINGS } from '../../../src/world/weather.js';
+import { scaleFogForDistance, WEATHER_TYPES, fogForWeather, weatherSunlightScale, weatherFlags, precipitationForWeather, fogFactor, FOG_SETTINGS } from '../../../src/world/weather.js';
 import { presetForExterior } from '../../../src/systems/ambientEffects.js';
 import { WINDOW_STYLES, windowEmissionRGB } from '../../../src/render/windowEmission.js';
 import { corpseTextureOf } from '../../../src/scenes/corpseMarker.js';
@@ -12,7 +12,7 @@ import { bloodCentre, BLOOD_ARCHIVE, BLOOD_FPS, IMPACT_RECORD, SPARKLES_RECORD, 
 import { CANDLE, candleBase, insideUnitSphere, createCandleWobble } from '../../../src/scenes/magicCandle.js';
 import { pickLootLines, lootCrown } from '../../../src/scenes/lootLines.js';
 import { RANDOM_TREASURE_ARCHIVE, RANDOM_TREASURE_ICONS, WILD_MINE_MARK } from '../../../src/scenes/droppedLoot.js';
-import { PUFF, LIGHT_ABOVE_BILLBOARD, PICKUP_REACH } from '../../../src/scenes/droppedTorches.js';
+import { PUFF, LIGHT_ABOVE_BILLBOARD } from '../../../src/scenes/droppedTorches.js';
 import { DROPPED_RECORD } from '../../../src/systems/handheldTorches.js';
 import { TEMPLATES } from '../../../src/systems/useItem.js';
 import { hallBannerAnchors, doorCornersOf, doorNormalOf, wallBehind } from '../../../src/scenes/hallBanners.js';
@@ -34,7 +34,7 @@ function outdoorFogColor(fog, clear) {
 }
 
 const arr = (a) => (a == null ? null : Array.from(a));
-export const MINUTES = [0, 300, 359, 360, 361, 420, 479, 480, 600, 719, 720, 900, 1019, 1020, 1079, 1080, 1200, 1439, -30, 1500, 2890];
+export const MINUTES = [0, 300, 359, 360, 361, 420, 479, 480, 600, 719, 720, 900, 1019, 1020, 1079, 1080, 1200, 1439, -30, 1500, 2890, -1e-14, 600.5];
 export const CLEAR = [0.3, 0.55, 0.8];
 /** A seeded stream of rolls, the same in the Rust test (a 32-bit LCG; each roll a double in [0, 1)). */
 export function rolls(seed) {
@@ -76,11 +76,12 @@ export default function () {
       fogColor: arr(outdoorFogColor(fog, CLEAR)),
     };
   });
-  // The thinned falls between the rain's density and the snow's (RAIN-SPRINKLE): the colour's ease.
+  // The thinned falls between the rain's density and the snow's: the colour's ease.
   const fogEase = [0.003, 0.0035, 0.004, 0.0045, 0.005, 0.02].map((density) => ({
     density,
     color: arr(outdoorFogColor({ mode: 'exp', density }, CLEAR)),
   }));
+  const fogScaled = [1, 3, 4.5, 6].map((td) => ({ td, sunny: scaleFogForDistance(FOG_SETTINGS.sunny, td), rainy: scaleFogForDistance(FOG_SETTINGS.rainy, td) }));
   const windows = Object.keys(WINDOW_STYLES).map((s) => ({ style: s, rgb: arr(windowEmissionRGB(s)) }));
 
   const corpses = Object.keys(ENEMY_BASICS).map((id) => ({
@@ -127,7 +128,7 @@ export default function () {
     pickedTight: pickLootLines(finds, eye, { max: 3, reach: 12 }),
   };
   const torches = {
-    puff: { ...PUFF }, lightAbove: LIGHT_ABOVE_BILLBOARD, pickupReach: PICKUP_REACH, dropped: { ...DROPPED_RECORD },
+    puff: { ...PUFF }, lightAbove: LIGHT_ABOVE_BILLBOARD, dropped: { ...DROPPED_RECORD },
     templates: { torch: TEMPLATES.Torch, candle: TEMPLATES.Candle, holyCandle: TEMPLATES.Holy_candle },
   };
 
@@ -179,5 +180,5 @@ export default function () {
     few: seatBannerAnchors({ frames: homeFrames, palaceKeys: ['p2'], castle: null, gates: gates.slice(0, 1), centre }),
   };
   const piles = { archive: RANDOM_TREASURE_ARCHIVE, icons: [...RANDOM_TREASURE_ICONS], mine: { ...WILD_MINE_MARK } };
-  return { piles, minutes, weather, fogEase, windows, corpses, blood, candle, loot, torches, hall, doorMath, seat };
+  return { fogScaled, piles, minutes, weather, fogEase, windows, corpses, blood, candle, loot, torches, hall, doorMath, seat };
 }
