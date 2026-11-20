@@ -45,6 +45,8 @@ dfo-wire = { path = "../dfo-wire" }
 dfo-powers = { path = "../dfo-powers" }
 # a fallen's taken pieces as the page reads them back (wildDropLaw.js wildTookOf); localeCompare (arena::js::locale_cmp)
 dfo-arena = { path = "../dfo-arena" }
+# a class file name's control and format characters (customClass.js parseCustomClassDoc)
+regex = "1"
 # the private rooms' hashed names (privateInterior.js digest)
 sha2 = "0.10"
 
