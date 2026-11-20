@@ -22,6 +22,8 @@ pub mod eg_lamps;
 pub mod fishing_fleet;
 pub mod frame;
 #[allow(dead_code)]
+pub mod held_deliveries;
+#[allow(dead_code)]
 pub mod living_books;
 #[allow(dead_code)]
 pub mod living_index;
@@ -34,12 +36,18 @@ pub mod naval_haul;
 pub mod online;
 #[allow(dead_code)]
 pub mod passage;
+#[allow(dead_code)]
+pub mod passage_quay;
 pub mod scenes;
 #[allow(dead_code)]
 pub mod sea_decks;
 pub mod seams;
 pub mod sections;
 pub mod telegraph;
+#[allow(dead_code)]
+pub mod treasure_fleet;
+#[allow(dead_code)]
+pub mod veil_party;
 pub mod wind;
 
 /// A texture to upload: RGBA8, rows bottom-up (the JS's layout), with its window mask if it is a window (its glass
