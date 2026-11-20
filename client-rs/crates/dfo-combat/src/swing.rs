@@ -134,17 +134,7 @@ pub const LEFT_UNARMED_ANIMS: [i64; 8] = [0, 1, 2, 3, 4, 2, 1, 0];
 /// The click attack's random draw (WeaponManager.cs:343).
 pub const CLICK_ATTACK_DIRECTIONS: [&str; 6] = ["UpRight", "Left", "Right", "DownLeft", "Down", "DownRight"];
 
-/// DFU WeaponTypes ids the swing law keys (combat/fpsWeapon.js WEAPON_TYPES).
-pub mod weapon_type {
-    /// Bare hands.
-    pub const MELEE: i64 = 15;
-    /// The beast's claws.
-    pub const WERECREATURE: i64 = 16;
-    /// The Dagger.
-    pub const DAGGER: i64 = 4;
-    /// The enchanted Dagger.
-    pub const DAGGER_MAGIC: i64 = 5;
-}
+use crate::view::weapon_types as weapon_type;
 
 /// The tempo at a Speed (held to 0..100; a Speed that is no number reads as 50).
 pub fn swing_tempo(speed: f64) -> f64 {

@@ -260,7 +260,8 @@ pub struct RecordSize {
 }
 
 /// fpsWeaponQuad: where frame `frame` of state `state` sits on a `view_w` x `view_h` screen. `records` are the art's
-/// records by index; None where the record is missing or empty.
+/// records by index; None where the record is missing or has no frames (the JS then answers a rect with no texture,
+/// which draws nothing).
 #[allow(clippy::too_many_arguments)]
 pub fn weapon_quad(
     view_w: f64,
