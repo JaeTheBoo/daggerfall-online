@@ -220,19 +220,10 @@ pub fn hunt_mark_gold(level: f64) -> f64 {
 pub const HUNT_TITLES: [(&str, f64); 4] =
     [("bloodhound", 25.0), ("beastbane", 100.0), ("grandhuntsman", 300.0), ("huntlegend", 750.0)];
 /// professionLaw.js `PROFESSIONS`' ids, in their order.
-// shortcut: private copy of the professions' ids (professionLaw.js:48, owned by the professions module), dedupe at merge.
-pub const PROFESSION_IDS: [&str; 10] = [
-    "mining",
-    "logging",
-    "herbalism",
-    "hunting",
-    "fishing",
-    "smithing",
-    "building",
-    "outfitting",
-    "provisioning",
-    "enchanting",
-];
+pub const PROFESSION_IDS: [&str; 10] = {
+    let p = &crate::professions::law::PROFESSIONS;
+    [p[0].id, p[1].id, p[2].id, p[3].id, p[4].id, p[5].id, p[6].id, p[7].id, p[8].id, p[9].id]
+};
 pub const SEA_TITLES: [(&str, f64); 2] = [("serpenthunter", 10.0), ("deepbane", 40.0)];
 pub const DRAGON_TITLES: [&str; 4] = ["wyrmrider", "firstwyrmrider", "aetherrider", "firstaetherrider"];
 

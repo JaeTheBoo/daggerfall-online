@@ -8,14 +8,14 @@
 use dfo_arena::arena::ladder::enemy_display_name;
 use serde::Serialize;
 
-/// professionLaw.js `TIER_RANKS`, `HIGH_HIDES_PER_DAY`, `HIGH_HIDE_TIER`, `TRACE_ACT.clean`, `.minS`, `.spanPitchDeg`.
-// shortcut: private copy of professionLaw.js constants (owned by the professions module), dedupe at merge.
-pub const TIER_RANKS: [i64; 7] = [0, 10, 25, 40, 55, 70, 90];
-pub const HIGH_HIDES_PER_DAY: i64 = 3;
-pub const HIGH_HIDE_TIER: i64 = 5;
-const TRACE_CLEAN: f64 = 0.8;
-const TRACE_MIN_S: f64 = 0.6;
-const TRACE_SPAN_PITCH_DEG: f64 = 3.0;
+use crate::professions::law::{TIER_RANKS, TRACE_ACT};
+
+/// professionLaw.js `HIGH_HIDES_PER_DAY` and `HIGH_HIDE_TIER`, as the plan counts them.
+pub const HIGH_HIDES_PER_DAY: i64 = crate::professions::law::HIGH_HIDES_PER_DAY as i64;
+pub const HIGH_HIDE_TIER: i64 = crate::professions::law::HIGH_HIDE_TIER as i64;
+const TRACE_CLEAN: f64 = TRACE_ACT.clean;
+const TRACE_MIN_S: f64 = TRACE_ACT.min_s;
+const TRACE_SPAN_PITCH_DEG: f64 = TRACE_ACT.span_pitch_deg;
 
 /// `BODY_STEEPEST_DEG`: the steepest bearing below the eye a body's line can be drawn at.
 pub fn body_steepest_deg() -> f64 {
@@ -24,7 +24,7 @@ pub fn body_steepest_deg() -> f64 {
 }
 
 fn tier_open(rank: f64, tier: i64) -> bool {
-    (1..=TIER_RANKS.len() as i64).contains(&tier) && rank >= TIER_RANKS[(tier - 1) as usize] as f64
+    (1..=TIER_RANKS.len() as i64).contains(&tier) && rank >= TIER_RANKS[(tier - 1) as usize]
 }
 
 /// A stamped body as the plan reads it.
@@ -102,7 +102,7 @@ pub fn hunt_plan(body: &Body, o: &PlanInput) -> HuntPlan {
         };
     }
     if !tier_open(o.rank, body.tier) {
-        let need = usize::try_from(body.tier - 1).ok().and_then(|i| TIER_RANKS.get(i)).copied();
+        let need = usize::try_from(body.tier - 1).ok().and_then(|i| TIER_RANKS.get(i)).map(|r| *r as i64);
         let words = need.map_or_else(|| "undefined".to_string(), |n| n.to_string());
         return HuntPlan { needs_rank: need, ..plan(verb, format!("needs Hunting {words}"), false) };
     }
