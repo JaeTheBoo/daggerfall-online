@@ -5,5 +5,6 @@ pub mod art;
 pub mod atmos;
 pub mod kit;
 pub mod look;
+pub mod model;
 pub mod pixel;
 pub mod pose;
