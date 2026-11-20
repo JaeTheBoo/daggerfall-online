@@ -109,7 +109,7 @@ pub struct Sinks<'a> {
 fn change(mods: &mut Vec<(&'static str, f64)>, stat: &'static str, d: f64) {
     match mods.iter_mut().find(|(k, _)| *k == stat) {
         Some(m) => m.1 += d,
-        None => mods.push((stat, d)),
+        None => mods.push((stat, 0.0 + d)),
     }
 }
 
