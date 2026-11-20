@@ -58,6 +58,7 @@ pub mod ships;
 pub mod skyrim;
 pub mod starfall;
 pub mod townstand;
+pub mod windmill;
 pub mod wod;
 
 pub use build::{
