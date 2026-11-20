@@ -4,12 +4,14 @@
 //! decides an outcome, a price or a chance.
 
 pub mod bank;
+pub mod iconpicker;
 pub mod itemmaker;
 pub mod lockpick;
 pub mod profile;
 pub mod pvpmenu;
 pub mod shipyard;
 pub mod sky;
+pub mod social;
 pub mod spyglass;
 pub mod stats;
 pub mod wyrd;
