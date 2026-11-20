@@ -5,8 +5,9 @@
 //! replacements) and the puddle drying `getBlock` lays on (`src/world/puddleDry.js`) are not part of it. Kept from the
 //! JS: RMB subrecords step by the FLD header's block data sizes, not by the bytes read; the RDB unknown list sizes
 //! from its first node's index; the RDB object roots must start at the header's offset; a flat's faction/mobile id
-//! re-reads magnitude and sound index as one u16; DFU's dungeon repairs (FixRdbData) are applied. Field names
-//! serialize as the JS names them, so a block compares with the JS as JSON.
+//! re-reads magnitude and sound index as one u16; DFU's dungeon repairs (FixRdbData) are applied. A byte read past a
+//! record's end fails the block (the JS reads it as undefined); no BLOCKS.BSA record does that. Fields serialize
+//! under the JS names.
 
 use crate::{
     bsa::{BsaFile, NAME_RECORD},
@@ -568,7 +569,9 @@ pub fn block_auto_map(block: &DfBlock, remove_ground_flats: bool) -> Option<Vec<
 fn read_cstring(b: &[u8], offset: usize, len: usize) -> String {
     let s = offset.min(b.len());
     let field = &b[s..(offset + len).clamp(s, b.len())];
-    String::from_utf8_lossy(field).trim_end_matches('\0').to_string()
+    let s = String::from_utf8_lossy(field);
+    // TextDecoder drops a leading BOM
+    s.strip_prefix('\u{feff}').unwrap_or(&s).trim_end_matches('\0').to_string()
 }
 
 // --- RMB readers ---
@@ -904,6 +907,10 @@ fn read_rdb_objects(b: &[u8], root: usize) -> Result<Vec<RdbObject>> {
         if next < 0 {
             break;
         }
+        // a list that loops back hangs the JS; no real list has more objects than the record has 25-byte slots
+        if objects.len() > b.len() / 25 {
+            return Err(FormatError("RDB object list loops.".into()));
+        }
         pos = next as usize;
     }
     for i in 0..objects.len() {
@@ -1033,19 +1040,19 @@ fn fix_rdb_data(block: usize, rdb: &mut RdbBlock) -> Result<()> {
                 wall_model_index = i as u16;
             }
             let corner = obj(rdb, 5, 39)?;
-            corner.x_pos += 64;
-            corner.z_pos -= 64;
+            corner.x_pos = corner.x_pos.wrapping_add(64);
+            corner.z_pos = corner.z_pos.wrapping_sub(64);
             let (x, y, z) = (corner.x_pos, corner.y_pos, corner.z_pos);
             corner.resources.model_resource.model_index = 35;
             corner.resources.model_resource.y_rotation = -512;
             let exit = obj(rdb, 8, 0)?;
             exit.x_pos = x;
-            exit.z_pos = z + 126;
+            exit.z_pos = z.wrapping_add(126);
             let start = obj(rdb, 4, 5)?;
             start.x_pos = x;
             start.z_pos = z;
             let objects = list(rdb, 8)?;
-            objects.push(added_model(objects.len(), x, y, z + 128, wall_model_index, -512));
+            objects.push(added_model(objects.len(), x, y, z.wrapping_add(128), wall_model_index, -512));
         }
         // W0000018.RDB: two upper corners become T junctions joined by a corridor; fix a door.
         1034 => {

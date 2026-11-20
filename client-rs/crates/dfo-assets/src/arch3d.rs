@@ -5,9 +5,8 @@
 //! Kept from the JS: the patch table (`arch3d_patch.rs`) is laid on each record's copy before parsing; the bounding
 //! box starts at 0, so it always spans the origin; UVs unpack only on a plane's first 3 points and only for ids below
 //! 905; v2.5 meshes multiply point offsets by 3; the fixed decomposition buffers (16 corners, 32 textures, 512 planes
-//! a submesh, 16 points a plane, 24 UV slots) fail the record on overflow; a zero-length edge fails it too. The corner
-//! buffer is scratch shared by every record a reader decodes, as in DFU: a plane with fewer than 3 corners reads the
-//! last plane's leftovers. Maths runs in f64 as the JS does and only the stored point is f32.
+//! a submesh, 16 points a plane, 24 UV slots) fail the record on overflow, as does a zero-length edge. The corner
+//! buffer is shared scratch, as in DFU: a plane with under 3 corners reads earlier leftovers. Maths is f64, as in JS.
 
 use crate::{
     arch3d_patch::ARCH3D_PATCH,
@@ -103,6 +102,8 @@ pub struct Arch3dFile<'a> {
     bsa: BsaFile<'a>,
     patch: HashMap<usize, Vec<(usize, &'static [u8])>>,
     corner_buffer: [Option<usize>; CORNER_BUFFER_LENGTH],
+    /// The last mesh decoded: the JS hands it back on a repeat ask rather than decoding with newer scratch.
+    last: Option<(usize, Mesh)>,
 }
 
 impl<'a> Arch3dFile<'a> {
@@ -114,7 +115,7 @@ impl<'a> Arch3dFile<'a> {
             return Err(FormatError("ARCH3D.BSA must have a NumberRecord directory.".into()));
         }
         let patch = index_patch(&bsa);
-        Ok(Self { bytes, bsa, patch, corner_buffer: [None; CORNER_BUFFER_LENGTH] })
+        Ok(Self { bytes, bsa, patch, corner_buffer: [None; CORNER_BUFFER_LENGTH], last: None })
     }
 
     pub fn count(&self) -> usize {
@@ -133,6 +134,11 @@ impl<'a> Arch3dFile<'a> {
 
     /// Decodes a record into a mesh; an error where the JS `getMesh` hands back its empty mesh.
     pub fn mesh(&mut self, record: usize) -> Result<Mesh> {
+        if let Some((r, m)) = &self.last {
+            if *r == record {
+                return Ok(m.clone());
+            }
+        }
         let e = self.bsa.entries().get(record).ok_or_else(|| FormatError(format!("No ARCH3D record {record}.")))?;
         let mut bytes = record_clamped(self.bytes, e).to_vec();
         for &(at, data) in self.patch.get(&record).map(Vec::as_slice).unwrap_or_default() {
@@ -143,7 +149,9 @@ impl<'a> Arch3dFile<'a> {
             }
         }
         let object_id = self.record_id(record);
-        self.decode(&bytes, object_id)
+        let mesh = self.decode(&bytes, object_id)?;
+        self.last = Some((record, mesh.clone()));
+        Ok(mesh)
     }
 
     fn decode(&mut self, b: &[u8], object_id: u32) -> Result<Mesh> {
@@ -151,7 +159,6 @@ impl<'a> Arch3dFile<'a> {
         let version: Vec<u8> = b.iter().take(4).take_while(|&&c| c != 0).copied().collect();
         let plane_count = i32_at(b, 8)?;
         let radius = u32_at(b, 12)?;
-        let plane_data_offset = i32_at(b, 24)?;
         let point_list_offset = i32_at(b, 48)? as i64;
         let normal_list_offset = i32_at(b, 52)? as i64;
         let plane_list_offset = i32_at(b, 60)? as i64;
@@ -160,7 +167,6 @@ impl<'a> Arch3dFile<'a> {
             b"v2.5" => Some(3),
             _ => None,
         };
-        let _ = plane_data_offset; // the plane data block is read by the JS but used by nothing
         let at = |p: i64| usize::try_from(p).map_err(|_| FormatError(format!("Offset {p} is before the record.")));
 
         // Planes.

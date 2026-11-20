@@ -4,9 +4,8 @@
 //! Each MAPS region is four records: MAPPITEM, MAPDITEM, MAPTABLE, MAPNAMES. Kept from the JS: map names are 32-byte
 //! strides whose terminator scan may run into the next slot (clamped at the record end) and is cut to 32 chars; map
 //! table bitfields use u32 wraparound; the RMB name's second letter uses `(byte)(2 * blockCharacter) >> 6`; Orsinium
-//! (dungeon location 50015) moves block 13 to Z -2. This reads a location as MAPS.BSA holds it, as the JS
-//! `readClassicLocation` does: the world-data door (mod replacements and the port's own town edits) is not part of
-//! it. MAPS.BSA holds the Iliac Bay's 62 regions; the provinces past the Bay are named here but have no records.
+//! (dungeon location 50015) moves block 13 to Z -2. A location reads as MAPS.BSA holds it (`readClassicLocation`):
+//! no world-data door. The provinces past the Bay's 62 regions are named here but have no records.
 
 use crate::{
     blocks::{read_building_data, BuildingData, BUILDING_DATA_SIZE},
@@ -380,7 +379,7 @@ impl<'a> MapsFile<'a> {
     /// A region's name ("" out of range); a province's too, though it has no records.
     pub fn region_name(&self, region: i32) -> &'static str {
         if is_province_region(region) || (region >= 0 && (region as usize) < self.region_count()) {
-            REGION_NAMES[region as usize]
+            REGION_NAMES.get(region as usize).copied().unwrap_or("")
         } else {
             ""
         }
@@ -394,7 +393,8 @@ impl<'a> MapsFile<'a> {
     }
 
     fn records(&self, region: usize) -> Result<[&'a [u8]; 4]> {
-        if region >= self.region_count() {
+        // past REGION_NAMES the JS names a region undefined; such an archive is refused here instead
+        if region >= self.region_count() || region >= REGION_NAMES.len() {
             return Err(FormatError(format!("MAPS.BSA has no region {region}.")));
         }
         let e = self.bsa.entries();
@@ -409,6 +409,10 @@ impl<'a> MapsFile<'a> {
     pub fn region(&self, region: usize) -> Result<Region> {
         let [_, _, table, names] = self.records(region)?;
         let location_count = u32_at(names, 0)?;
+        // the JS fails on the first map table row past the record: refuse before sizing anything by the count
+        if location_count as u64 * 17 > table.len() as u64 {
+            return Err(FormatError(format!("MAPTABLE holds fewer than {location_count} locations.")));
+        }
         let mut pos = 4;
         let map_names = (0..location_count)
             // a name with no terminator runs into the next slot; the cap keeps it to its own 32
@@ -578,7 +582,10 @@ fn read_record_element(b: &[u8], pos: &mut usize) -> Result<LocationRecordElemen
     let door_count = u32_at(b, *pos)?;
     *pos += 4;
     let p = *pos;
-    *pos = pos.checked_add(door_count as usize * 6).ok_or_else(|| FormatError("Door count overflows.".into()))?;
+    *pos = (door_count as usize)
+        .checked_mul(6)
+        .and_then(|n| pos.checked_add(n))
+        .ok_or_else(|| FormatError("Door count overflows.".into()))?;
     let q = *pos;
     let header = LocationRecordHeader {
         always_one1: u32_at(b, q)?,
@@ -670,5 +677,26 @@ mod tests {
         assert_eq!(world_climate_settings(226).ground_archive, 102);
         assert_eq!(world_climate_settings(1).nature_set, 504);
         assert_eq!(longitude_latitude_to_map_pixel(128 * 10 + 5, 0), (10, 499));
+    }
+
+    #[test]
+    fn a_huge_location_count_is_refused_not_allocated() {
+        // one region: MAPPITEM, MAPDITEM, MAPTABLE (one row), MAPNAMES claiming 0xffffffff locations
+        let records: [&[u8]; 4] = [&[0; 8], &[0; 4], &[0; 17], &[0xff, 0xff, 0xff, 0xff]];
+        let mut b = vec![4, 0, 0x00, 0x01];
+        for r in records {
+            b.extend_from_slice(r);
+        }
+        for (i, r) in records.iter().enumerate() {
+            let mut name = [0u8; 14];
+            name[0] = b'A' + i as u8;
+            b.extend_from_slice(&name);
+            b.extend_from_slice(&(r.len() as i32).to_le_bytes());
+        }
+        let mut pak: Vec<u8> = (0..500).flat_map(|_| 2000u32.to_le_bytes()).collect();
+        pak.extend_from_slice(&[0xe9, 0x03, 0]);
+        let f = MapsFile::new(&b, &pak, &pak).unwrap();
+        assert!(f.region(0).is_err());
+        assert_eq!(f.region_name(0), REGION_NAMES[0]);
     }
 }
