@@ -32,6 +32,8 @@ dfo-events = { path = "../dfo-events" }
 # dfo-loot (above) also gives an Elite Gates body's walk and height (egBodies.js)
 # the living world's seeds and road lines (systems/livingWorld)
 dfo-society = { path = "../dfo-society" }
+# the sworn revenants' stars and arts (revenantStars.js, revenantArts.js), for the stars' words
+dfo-tail = { path = "../dfo-tail" }
 # the Hour's course (its checkpoints, the void)
 dfo-worldrules = { path = "../dfo-worldrules" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

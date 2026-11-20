@@ -856,6 +856,7 @@ dependencies = [
  "dfo-society",
  "dfo-sysa",
  "dfo-sysb",
+ "dfo-tail",
  "dfo-travel",
  "dfo-worldrules",
  "serde_json",
