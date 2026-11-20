@@ -85,9 +85,166 @@ fn int(v: Option<&Value>) -> Option<i64> {
     v.and_then(Value::as_f64).filter(|n| n.fract() == 0.0 && n.abs() <= 9.007_199_254_740_991e15).map(|n| n as i64)
 }
 
+/// wire.js `validFoeRecord`'s refusals, field by field: whether the record stands at all (one bad field refuses it
+/// whole). What the record projects to is [`rec`]'s, for the fields the tells read.
+fn foe_record_ok(r: &Value) -> bool {
+    use dfo_wire::relay::limits as lim;
+    let Some(m) = r.as_object() else { return false };
+    let has = |k: &str| m.contains_key(k);
+    let int_in = |k: &str, lo: i64, hi: i64| int(m.get(k)).is_some_and(|v| (lo..=hi).contains(&v));
+    let opt_int = |k: &str, lo: i64, hi: i64| !has(k) || int_in(k, lo, hi);
+    let one = |k: &str| m.get(k).and_then(Value::as_f64) == Some(1.0);
+    let d_is = |v: f64| m.get("d").and_then(Value::as_f64) == Some(v);
+    let id = |v: Option<&Value>| v.and_then(Value::as_str).is_some_and(id_ok);
+    let target = |k: &str| !has(k) || m[k].as_str().is_some_and(|s| s.is_empty() || s == "." || id_ok(s));
+    let point = |v: Option<&Value>| {
+        let Some(p) = v.and_then(Value::as_array).filter(|p| p.len() == 3) else { return false };
+        let n: Vec<f64> = p.iter().filter_map(Value::as_f64).filter(|x| x.is_finite()).collect();
+        n.len() == 3
+            && n[0].abs() <= lim::POSE_BOUND as f64
+            && n[2].abs() <= lim::POSE_BOUND as f64
+            && n[1].abs() <= lim::POSE_Y_BOUND as f64
+    };
+    let finite = |k: &str| m.get(k).and_then(Value::as_f64).is_some_and(f64::is_finite);
+    if !int_in("i", 0, lim::FOE_SEQ_MAX) || !opt_int("t", 0, lim::FOE_TYPE_MAX) {
+        return false;
+    }
+    if ["x", "d", "m", "z", "bw", "rl", "pc"].iter().any(|k| has(k) && !int_in(k, 0, 1)) {
+        return false;
+    }
+    let plain = opt_int("bt", 0, lim::FOE_TRAITS_MAX)
+        && opt_int("bv", 0, 100)
+        && (!has("f") || point(m.get("f")))
+        && (!has("y") || finite("y"))
+        && (!has("h") || m["h"].as_f64().is_some_and(|h| h.is_finite() && (0.0..=1e5).contains(&h)))
+        && (!has("k") || m["k"].as_f64().is_some_and(|k| k.is_finite() && (1.0..=1e5).contains(&k)))
+        && opt_int("a", 0, (1i64 << 31) - 1)
+        && target("g")
+        && opt_int("l", 0, lim::FOE_LEVEL_MAX)
+        && opt_int("c", 0, 0xffff)
+        && opt_int("s", 0, lim::SPELL_INDEX_MAX)
+        && target("u")
+        && target("b")
+        && opt_int("o", 0, 255)
+        && opt_int("cp", 0, lim::CHAMPION_TRAIT_MAX)
+        && opt_int("gg", 0, 7)
+        && ["yd", "ex", "sp", "p2"].iter().all(|k| !has(k) || one(k))
+        && opt_int("n", 2, lim::PARTY_MAX)
+        && (!has("e") || id(m.get("e")))
+        && opt_int("ls", 0, 0xffff_ffff)
+        && opt_int("wq", 0, lim::FOE_WEAK_MAX)
+        && opt_int("rt", 0, lim::FOE_SEQ_MAX)
+        && opt_int("rb", lim::FOE_BLOWS_MIN, lim::FOE_BLOWS_MAX)
+        && (!has("ws") || int_in("ws", 1, 2));
+    if !plain {
+        return false;
+    }
+    if let Some(gr) = m.get("gr") {
+        let ok = ints(gr, 2).is_some_and(|g| {
+            int(g.first()).is_some_and(|a| (0..=0x7fff_ffff).contains(&a))
+                && int(g.get(1)).is_some_and(|b| (0..=23).contains(&b))
+        });
+        if !ok {
+            return false;
+        }
+    }
+    if let Some(nm) = m.get("nm") {
+        let ok = nm.as_str().is_some_and(|s| {
+            let n = dfo_wire::relay::js_len(s);
+            n > 0 && n as i64 <= lim::REVENANT_NAME_MAX && !s.chars().any(|c| c <= '\u{1f}' || c == '\u{7f}')
+        });
+        if !ok {
+            return false;
+        }
+    }
+    let it_ok = !has("it") || (has("e") && d_is(0.0) && m["it"].as_array().is_some_and(|a| a.len() <= 64));
+    let v_ok = !has("v") || (id(m.get("v")) && d_is(1.0));
+    let bg_ok = !has("bg") || (int_in("bg", 1, 2) && d_is(1.0));
+    let jq_ok = !(has("j") || has("q")) || (id(m.get("j")) && d_is(1.0) && int_in("q", 0, 100));
+    let w_ok = match m.get("w") {
+        None | Some(Value::Null) => true,
+        Some(w) => ints(w, 2).is_some_and(|w| {
+            int(w.first()).is_some_and(|t| (0..=1023).contains(&t))
+                && int(w.get(1)).is_some_and(|x| (0..=255).contains(&x))
+        }),
+    };
+    if !(it_ok && v_ok && bg_ok && jq_ok && w_ok) {
+        return false;
+    }
+    let mut worn = None;
+    if let Some(lw) = m.get("lw") {
+        let Some(a) = lw.as_array().filter(|a| a.len() as i64 <= lim::WORN_PIECES_MAX) else { return false };
+        for it in a {
+            let Some(p) = ints(it, 6) else { return false };
+            let p: Vec<i64> = p.iter().filter_map(|x| int(Some(x))).collect();
+            let piece = |i: usize, lo: i64, hi: i64| (lo..=hi).contains(&p[i]);
+            // LOOK_GROUPS holds 5 groups
+            if !(piece(0, 0, lim::WORN_PIECES_MAX - 1)
+                && piece(1, 0, 4)
+                && piece(2, 0, 65535)
+                && piece(3, -1, 4095)
+                && piece(4, -1, 4095)
+                && piece(5, -1, 4095))
+            {
+                return false;
+            }
+        }
+        worn = Some(a.len());
+    }
+    if let Some(la) = m.get("la") {
+        let Some((a, n)) = la.as_array().zip(worn).filter(|(a, n)| a.len() <= *n) else { return false };
+        let mut last = -1;
+        for it in a {
+            let Some(first) = ints(it, 4).and_then(|p| int(p.first())) else { return false };
+            if first <= last || first >= n as i64 {
+                return false;
+            }
+            last = first;
+        }
+    }
+    let windup = ["wk", "wy", "wl", "wo", "wp", "wn"].iter().any(|k| has(k));
+    if windup
+        && !(int_in("wk", 0, 127)
+            && int(m.get("wk")).is_some_and(|w| (w & 7) <= 6)
+            && int_in("wn", 0, 255)
+            && finite("wy")
+            && int_in("wl", 0, lim::FOE_WINDUP_MS)
+            && point(m.get("wo"))
+            && (!has("wp")
+                || m["wp"]
+                    .as_f64()
+                    .is_some_and(|p| p.is_finite() && (0.0..=lim::FOE_WINDUP_REACH as f64).contains(&p))))
+    {
+        return false;
+    }
+    if has("ad")
+        && !int(m.get("ad")).is_some_and(|a| {
+            (1..=lim::FOE_ADAPT_MASK_MAX).contains(&a) && i64::from(a.count_ones()) <= lim::FOE_ADAPT_MAX
+        })
+    {
+        return false;
+    }
+    !has("lr") || m["lr"].as_str().is_some_and(living_id_ok)
+}
+
+/// An array of `n` integers (`Number.isInteger` each).
+fn ints(v: &Value, n: usize) -> Option<&Vec<Value>> {
+    v.as_array().filter(|a| a.len() == n && a.iter().all(|x| int(Some(x)).is_some()))
+}
+
+/// identityToken.js `ID_RE`: an account or peer id, 4 to 40 of `[A-Za-z0-9_-]`.
+fn id_ok(s: &str) -> bool {
+    (4..=40).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+}
+
+/// wire.js `LIVING_ID_RE`: `L<digits>.[t|w]<digits>[~<digits>]`.
+fn living_id_ok(s: &str) -> bool {
+    static RE: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+    RE.get_or_init(|| regex::Regex::new(r"^L[0-9]{1,10}\.[tw]?[0-9]{1,6}(?:~[0-9]{1,9})?$").unwrap()).is_match(s)
+}
+
 /// The record's fields the tells read, each held to validFoeRecord's bound for it; None where one breaks it (the
 /// record is refused whole).
-// shortcut: only the fields read here are checked; a record the JS refuses for another field's fault is read here
 struct Rec<'a> {
     i: u64,
     t: Option<u32>,
@@ -99,7 +256,7 @@ struct Rec<'a> {
 }
 
 fn rec(r: &Value) -> Option<Rec<'_>> {
-    if !r.is_object() {
+    if !foe_record_ok(r) {
         return None;
     }
     let i = int(r.get("i")).filter(|i| *i >= 0 && (*i as f64) <= FOE_SEQ_MAX)? as u64;
@@ -305,9 +462,14 @@ impl FoeBook {
         }
     }
 
-    /// Everything heard let go (the player left the place).
+    /// Everything heard let go (exteriorFoes.js clearPuppets: the player left the room).
     pub fn clear(&mut self) {
         self.owners.clear();
+    }
+
+    /// exteriorFoes.js pruneOwners: an owner no longer among the room's peers (`alive`) takes its foes with it.
+    pub fn prune(&mut self, alive: &[&str]) {
+        self.owners.retain(|o, _| alive.contains(&o.as_str()));
     }
 
     /// The tells at `now` (the puppets' clock, seconds; each brain stepped as puppetBlowTurn steps it), `in_cell` the

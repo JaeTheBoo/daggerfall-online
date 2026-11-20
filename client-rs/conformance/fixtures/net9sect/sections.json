@@ -1899,6 +1899,11 @@
  },
  "camps": {
   "self": "me",
+  "room": "cell:1",
+  "halos": [
+   "cell:2"
+  ],
+  "location": "dungeon:1",
   "steps": [
    {
     "on": "onFoes",
@@ -2039,6 +2044,7 @@
     "args": [
      "bo",
      {
+      "k": "cell:1",
       "n": 4,
       "f": [],
       "c": [
@@ -2303,6 +2309,516 @@
     ]
    },
    {
+    "on": "onFoes",
+    "args": [
+     "dee",
+     {
+      "k": "cell:OTHER",
+      "n": 1,
+      "f": [],
+      "c": [
+       {
+        "i": "d1",
+        "k": 1,
+        "p": [
+         9,
+         9,
+         9
+        ],
+        "y": 0.5,
+        "u": 650,
+        "w": 3
+       }
+      ]
+     }
+    ],
+    "camps": [
+     {
+      "id": "a1",
+      "owner": "ann",
+      "kind": "fire",
+      "pos": [
+       100.25,
+       3,
+       -200
+      ],
+      "yaw": 0.5,
+      "litUntil": 500,
+      "wear": 3,
+      "placedAt": null
+     },
+     {
+      "id": "a2",
+      "owner": "ann",
+      "kind": "tent",
+      "pos": [
+       110,
+       3,
+       -190
+      ],
+      "yaw": 0.5,
+      "litUntil": 480,
+      "wear": 3,
+      "placedAt": null
+     },
+     {
+      "id": "b1",
+      "owner": "bo",
+      "kind": "fire",
+      "pos": [
+       -4000.5,
+       12,
+       9000
+      ],
+      "yaw": 0.5,
+      "litUntil": null,
+      "wear": 3,
+      "placedAt": null
+     },
+     {
+      "id": "b2",
+      "owner": "bo",
+      "kind": "fire",
+      "pos": [
+       -4010,
+       12,
+       9001
+      ],
+      "yaw": 0.5,
+      "litUntil": 610,
+      "wear": 1,
+      "placedAt": null,
+      "jar": true
+     },
+     {
+      "id": "b3",
+      "owner": "bo",
+      "kind": "fire",
+      "pos": [
+       -4020,
+       12,
+       9002
+      ],
+      "yaw": 0.5,
+      "litUntil": 700,
+      "wear": 2,
+      "placedAt": null,
+      "deck": {
+       "peer": "bo",
+       "uid": 7,
+       "local": [
+        1.5,
+        2,
+        -3
+       ],
+       "yaw": 0.25
+      }
+     }
+    ],
+    "rows": [
+     [
+      {
+       "pos": [
+        100.25,
+        3,
+        -200
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        110,
+        3,
+        -190
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4000.5,
+        12,
+        9000
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4010,
+        12,
+        9001
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
+        -4020,
+        12,
+        9002
+       ],
+       "lit": true
+      }
+     ],
+     [
+      {
+       "pos": [
+        100.25,
+        3,
+        -200
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        110,
+        3,
+        -190
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4000.5,
+        12,
+        9000
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4010,
+        12,
+        9001
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4020,
+        12,
+        9002
+       ],
+       "lit": true
+      }
+     ],
+     [
+      {
+       "pos": [
+        100.25,
+        3,
+        -200
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        110,
+        3,
+        -190
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4000.5,
+        12,
+        9000
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4010,
+        12,
+        9001
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4020,
+        12,
+        9002
+       ],
+       "lit": false
+      }
+     ]
+    ]
+   },
+   {
+    "on": "onFoes",
+    "args": [
+     "eve",
+     {
+      "k": "cell:2",
+      "n": 1,
+      "f": [],
+      "c": [
+       {
+        "i": "e1",
+        "k": 1,
+        "p": [
+         8,
+         8,
+         8
+        ],
+        "y": 0.5,
+        "u": 650,
+        "w": 3
+       }
+      ]
+     }
+    ],
+    "camps": [
+     {
+      "id": "a1",
+      "owner": "ann",
+      "kind": "fire",
+      "pos": [
+       100.25,
+       3,
+       -200
+      ],
+      "yaw": 0.5,
+      "litUntil": 500,
+      "wear": 3,
+      "placedAt": null
+     },
+     {
+      "id": "a2",
+      "owner": "ann",
+      "kind": "tent",
+      "pos": [
+       110,
+       3,
+       -190
+      ],
+      "yaw": 0.5,
+      "litUntil": 480,
+      "wear": 3,
+      "placedAt": null
+     },
+     {
+      "id": "b1",
+      "owner": "bo",
+      "kind": "fire",
+      "pos": [
+       -4000.5,
+       12,
+       9000
+      ],
+      "yaw": 0.5,
+      "litUntil": null,
+      "wear": 3,
+      "placedAt": null
+     },
+     {
+      "id": "b2",
+      "owner": "bo",
+      "kind": "fire",
+      "pos": [
+       -4010,
+       12,
+       9001
+      ],
+      "yaw": 0.5,
+      "litUntil": 610,
+      "wear": 1,
+      "placedAt": null,
+      "jar": true
+     },
+     {
+      "id": "b3",
+      "owner": "bo",
+      "kind": "fire",
+      "pos": [
+       -4020,
+       12,
+       9002
+      ],
+      "yaw": 0.5,
+      "litUntil": 700,
+      "wear": 2,
+      "placedAt": null,
+      "deck": {
+       "peer": "bo",
+       "uid": 7,
+       "local": [
+        1.5,
+        2,
+        -3
+       ],
+       "yaw": 0.25
+      }
+     },
+     {
+      "id": "e1",
+      "owner": "eve",
+      "kind": "fire",
+      "pos": [
+       8,
+       8,
+       8
+      ],
+      "yaw": 0.5,
+      "litUntil": 650,
+      "wear": 3,
+      "placedAt": null
+     }
+    ],
+    "rows": [
+     [
+      {
+       "pos": [
+        100.25,
+        3,
+        -200
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        110,
+        3,
+        -190
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4000.5,
+        12,
+        9000
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4010,
+        12,
+        9001
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
+        -4020,
+        12,
+        9002
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
+        8,
+        8,
+        8
+       ],
+       "lit": true
+      }
+     ],
+     [
+      {
+       "pos": [
+        100.25,
+        3,
+        -200
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        110,
+        3,
+        -190
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4000.5,
+        12,
+        9000
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4010,
+        12,
+        9001
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4020,
+        12,
+        9002
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
+        8,
+        8,
+        8
+       ],
+       "lit": true
+      }
+     ],
+     [
+      {
+       "pos": [
+        100.25,
+        3,
+        -200
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        110,
+        3,
+        -190
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4000.5,
+        12,
+        9000
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4010,
+        12,
+        9001
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4020,
+        12,
+        9002
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        8,
+        8,
+        8
+       ],
+       "lit": false
+      }
+     ]
+    ]
+   },
+   {
     "on": "onAct",
     "args": [
      "cy",
@@ -2419,6 +2935,20 @@
       }
      },
      {
+      "id": "e1",
+      "owner": "eve",
+      "kind": "fire",
+      "pos": [
+       8,
+       8,
+       8
+      ],
+      "yaw": 0.5,
+      "litUntil": 650,
+      "wear": 3,
+      "placedAt": null
+     },
+     {
       "id": "c1",
       "owner": "cy",
       "kind": "fire",
@@ -2477,6 +3007,14 @@
       },
       {
        "pos": [
+        8,
+        8,
+        8
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
         5,
         -40,
         5
@@ -2527,6 +3065,14 @@
       },
       {
        "pos": [
+        8,
+        8,
+        8
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
         5,
         -40,
         5
@@ -2572,6 +3118,633 @@
         -4020,
         12,
         9002
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        8,
+        8,
+        8
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        5,
+        -40,
+        5
+       ],
+       "lit": false
+      }
+     ]
+    ]
+   },
+   {
+    "on": "onAct",
+    "args": [
+     "cz",
+     {
+      "k": "dungeon:9",
+      "c": [
+       {
+        "i": "z1",
+        "k": 1,
+        "p": [
+         5,
+         -40,
+         5
+        ],
+        "y": 0.5,
+        "u": 620,
+        "w": 3
+       }
+      ]
+     }
+    ],
+    "camps": [
+     {
+      "id": "a1",
+      "owner": "ann",
+      "kind": "fire",
+      "pos": [
+       100.25,
+       3,
+       -200
+      ],
+      "yaw": 0.5,
+      "litUntil": 500,
+      "wear": 3,
+      "placedAt": null
+     },
+     {
+      "id": "a2",
+      "owner": "ann",
+      "kind": "tent",
+      "pos": [
+       110,
+       3,
+       -190
+      ],
+      "yaw": 0.5,
+      "litUntil": 480,
+      "wear": 3,
+      "placedAt": null
+     },
+     {
+      "id": "b1",
+      "owner": "bo",
+      "kind": "fire",
+      "pos": [
+       -4000.5,
+       12,
+       9000
+      ],
+      "yaw": 0.5,
+      "litUntil": null,
+      "wear": 3,
+      "placedAt": null
+     },
+     {
+      "id": "b2",
+      "owner": "bo",
+      "kind": "fire",
+      "pos": [
+       -4010,
+       12,
+       9001
+      ],
+      "yaw": 0.5,
+      "litUntil": 610,
+      "wear": 1,
+      "placedAt": null,
+      "jar": true
+     },
+     {
+      "id": "b3",
+      "owner": "bo",
+      "kind": "fire",
+      "pos": [
+       -4020,
+       12,
+       9002
+      ],
+      "yaw": 0.5,
+      "litUntil": 700,
+      "wear": 2,
+      "placedAt": null,
+      "deck": {
+       "peer": "bo",
+       "uid": 7,
+       "local": [
+        1.5,
+        2,
+        -3
+       ],
+       "yaw": 0.25
+      }
+     },
+     {
+      "id": "e1",
+      "owner": "eve",
+      "kind": "fire",
+      "pos": [
+       8,
+       8,
+       8
+      ],
+      "yaw": 0.5,
+      "litUntil": 650,
+      "wear": 3,
+      "placedAt": null
+     },
+     {
+      "id": "c1",
+      "owner": "cy",
+      "kind": "fire",
+      "pos": [
+       5,
+       -40,
+       5
+      ],
+      "yaw": 0.5,
+      "litUntil": 620,
+      "wear": 3,
+      "placedAt": null
+     }
+    ],
+    "rows": [
+     [
+      {
+       "pos": [
+        100.25,
+        3,
+        -200
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        110,
+        3,
+        -190
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4000.5,
+        12,
+        9000
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4010,
+        12,
+        9001
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
+        -4020,
+        12,
+        9002
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
+        8,
+        8,
+        8
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
+        5,
+        -40,
+        5
+       ],
+       "lit": true
+      }
+     ],
+     [
+      {
+       "pos": [
+        100.25,
+        3,
+        -200
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        110,
+        3,
+        -190
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4000.5,
+        12,
+        9000
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4010,
+        12,
+        9001
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4020,
+        12,
+        9002
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
+        8,
+        8,
+        8
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
+        5,
+        -40,
+        5
+       ],
+       "lit": false
+      }
+     ],
+     [
+      {
+       "pos": [
+        100.25,
+        3,
+        -200
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        110,
+        3,
+        -190
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4000.5,
+        12,
+        9000
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4010,
+        12,
+        9001
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4020,
+        12,
+        9002
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        8,
+        8,
+        8
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        5,
+        -40,
+        5
+       ],
+       "lit": false
+      }
+     ]
+    ]
+   },
+   {
+    "on": "onAct",
+    "args": [
+     "cw",
+     {
+      "c": [
+       {
+        "i": "w1",
+        "k": 1,
+        "p": [
+         5,
+         -40,
+         5
+        ],
+        "y": 0.5,
+        "u": 620,
+        "w": 3
+       }
+      ]
+     }
+    ],
+    "camps": [
+     {
+      "id": "a1",
+      "owner": "ann",
+      "kind": "fire",
+      "pos": [
+       100.25,
+       3,
+       -200
+      ],
+      "yaw": 0.5,
+      "litUntil": 500,
+      "wear": 3,
+      "placedAt": null
+     },
+     {
+      "id": "a2",
+      "owner": "ann",
+      "kind": "tent",
+      "pos": [
+       110,
+       3,
+       -190
+      ],
+      "yaw": 0.5,
+      "litUntil": 480,
+      "wear": 3,
+      "placedAt": null
+     },
+     {
+      "id": "b1",
+      "owner": "bo",
+      "kind": "fire",
+      "pos": [
+       -4000.5,
+       12,
+       9000
+      ],
+      "yaw": 0.5,
+      "litUntil": null,
+      "wear": 3,
+      "placedAt": null
+     },
+     {
+      "id": "b2",
+      "owner": "bo",
+      "kind": "fire",
+      "pos": [
+       -4010,
+       12,
+       9001
+      ],
+      "yaw": 0.5,
+      "litUntil": 610,
+      "wear": 1,
+      "placedAt": null,
+      "jar": true
+     },
+     {
+      "id": "b3",
+      "owner": "bo",
+      "kind": "fire",
+      "pos": [
+       -4020,
+       12,
+       9002
+      ],
+      "yaw": 0.5,
+      "litUntil": 700,
+      "wear": 2,
+      "placedAt": null,
+      "deck": {
+       "peer": "bo",
+       "uid": 7,
+       "local": [
+        1.5,
+        2,
+        -3
+       ],
+       "yaw": 0.25
+      }
+     },
+     {
+      "id": "e1",
+      "owner": "eve",
+      "kind": "fire",
+      "pos": [
+       8,
+       8,
+       8
+      ],
+      "yaw": 0.5,
+      "litUntil": 650,
+      "wear": 3,
+      "placedAt": null
+     },
+     {
+      "id": "c1",
+      "owner": "cy",
+      "kind": "fire",
+      "pos": [
+       5,
+       -40,
+       5
+      ],
+      "yaw": 0.5,
+      "litUntil": 620,
+      "wear": 3,
+      "placedAt": null
+     }
+    ],
+    "rows": [
+     [
+      {
+       "pos": [
+        100.25,
+        3,
+        -200
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        110,
+        3,
+        -190
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4000.5,
+        12,
+        9000
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4010,
+        12,
+        9001
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
+        -4020,
+        12,
+        9002
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
+        8,
+        8,
+        8
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
+        5,
+        -40,
+        5
+       ],
+       "lit": true
+      }
+     ],
+     [
+      {
+       "pos": [
+        100.25,
+        3,
+        -200
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        110,
+        3,
+        -190
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4000.5,
+        12,
+        9000
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4010,
+        12,
+        9001
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4020,
+        12,
+        9002
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
+        8,
+        8,
+        8
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
+        5,
+        -40,
+        5
+       ],
+       "lit": false
+      }
+     ],
+     [
+      {
+       "pos": [
+        100.25,
+        3,
+        -200
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        110,
+        3,
+        -190
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4000.5,
+        12,
+        9000
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4010,
+        12,
+        9001
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        -4020,
+        12,
+        9002
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        8,
+        8,
+        8
        ],
        "lit": false
       },
@@ -2591,6 +3764,7 @@
     "args": [
      "me",
      {
+      "k": "dungeon:1",
       "c": [
        {
         "i": "m1",
@@ -2690,6 +3864,20 @@
       }
      },
      {
+      "id": "e1",
+      "owner": "eve",
+      "kind": "fire",
+      "pos": [
+       8,
+       8,
+       8
+      ],
+      "yaw": 0.5,
+      "litUntil": 650,
+      "wear": 3,
+      "placedAt": null
+     },
+     {
       "id": "c1",
       "owner": "cy",
       "kind": "fire",
@@ -2748,6 +3936,14 @@
       },
       {
        "pos": [
+        8,
+        8,
+        8
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
         5,
         -40,
         5
@@ -2798,6 +3994,14 @@
       },
       {
        "pos": [
+        8,
+        8,
+        8
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
         5,
         -40,
         5
@@ -2843,6 +4047,14 @@
         -4020,
         12,
         9002
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        8,
+        8,
+        8
        ],
        "lit": false
       },
@@ -2950,6 +4162,20 @@
       }
      },
      {
+      "id": "e1",
+      "owner": "eve",
+      "kind": "fire",
+      "pos": [
+       8,
+       8,
+       8
+      ],
+      "yaw": 0.5,
+      "litUntil": 650,
+      "wear": 3,
+      "placedAt": null
+     },
+     {
       "id": "c1",
       "owner": "cy",
       "kind": "fire",
@@ -3008,6 +4234,14 @@
       },
       {
        "pos": [
+        8,
+        8,
+        8
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
         5,
         -40,
         5
@@ -3058,6 +4292,14 @@
       },
       {
        "pos": [
+        8,
+        8,
+        8
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
         5,
         -40,
         5
@@ -3103,6 +4345,14 @@
         -4020,
         12,
         9002
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        8,
+        8,
+        8
        ],
        "lit": false
       },
@@ -3221,6 +4471,20 @@
       }
      },
      {
+      "id": "e1",
+      "owner": "eve",
+      "kind": "fire",
+      "pos": [
+       8,
+       8,
+       8
+      ],
+      "yaw": 0.5,
+      "litUntil": 650,
+      "wear": 3,
+      "placedAt": null
+     },
+     {
       "id": "c1",
       "owner": "cy",
       "kind": "fire",
@@ -3285,6 +4549,14 @@
       },
       {
        "pos": [
+        8,
+        8,
+        8
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
         5,
         -40,
         5
@@ -3335,6 +4607,14 @@
       },
       {
        "pos": [
+        8,
+        8,
+        8
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
         5,
         -40,
         5
@@ -3380,6 +4660,14 @@
         -4020,
         12,
         9002
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        8,
+        8,
+        8
        ],
        "lit": false
       },
@@ -3461,6 +4749,20 @@
       "placedAt": null
      },
      {
+      "id": "e1",
+      "owner": "eve",
+      "kind": "fire",
+      "pos": [
+       8,
+       8,
+       8
+      ],
+      "yaw": 0.5,
+      "litUntil": 650,
+      "wear": 3,
+      "placedAt": null
+     },
+     {
       "id": "c1",
       "owner": "cy",
       "kind": "fire",
@@ -3539,6 +4841,14 @@
       },
       {
        "pos": [
+        8,
+        8,
+        8
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
         5,
         -40,
         5
@@ -3581,6 +4891,14 @@
       },
       {
        "pos": [
+        8,
+        8,
+        8
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
         5,
         -40,
         5
@@ -3618,6 +4936,14 @@
         110,
         3,
         -190
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        8,
+        8,
+        8
        ],
        "lit": false
       },
@@ -3681,6 +5007,20 @@
       "placedAt": null
      },
      {
+      "id": "e1",
+      "owner": "eve",
+      "kind": "fire",
+      "pos": [
+       8,
+       8,
+       8
+      ],
+      "yaw": 0.5,
+      "litUntil": 650,
+      "wear": 3,
+      "placedAt": null
+     },
+     {
       "id": "c1",
       "owner": "cy",
       "kind": "fire",
@@ -3759,6 +5099,14 @@
       },
       {
        "pos": [
+        8,
+        8,
+        8
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
         5,
         -40,
         5
@@ -3801,6 +5149,14 @@
       },
       {
        "pos": [
+        8,
+        8,
+        8
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
         5,
         -40,
         5
@@ -3838,6 +5194,14 @@
         110,
         3,
         -190
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        8,
+        8,
+        8
        ],
        "lit": false
       },
@@ -3881,6 +5245,7 @@
     "args": [
      "cy",
      {
+      "k": "dungeon:1",
       "c": []
      }
     ],
@@ -3897,6 +5262,20 @@
       "yaw": 0.5,
       "litUntil": 650,
       "wear": 2,
+      "placedAt": null
+     },
+     {
+      "id": "e1",
+      "owner": "eve",
+      "kind": "fire",
+      "pos": [
+       8,
+       8,
+       8
+      ],
+      "yaw": 0.5,
+      "litUntil": 650,
+      "wear": 3,
       "placedAt": null
      },
      {
@@ -3964,6 +5343,14 @@
       },
       {
        "pos": [
+        8,
+        8,
+        8
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
         120,
         3,
         -180
@@ -3993,6 +5380,14 @@
         110,
         3,
         -190
+       ],
+       "lit": true
+      },
+      {
+       "pos": [
+        8,
+        8,
+        8
        ],
        "lit": true
       },
@@ -4027,6 +5422,14 @@
         110,
         3,
         -190
+       ],
+       "lit": false
+      },
+      {
+       "pos": [
+        8,
+        8,
+        8
        ],
        "lit": false
       },

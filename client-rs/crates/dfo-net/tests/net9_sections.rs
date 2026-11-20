@@ -1,6 +1,6 @@
 //! The world's sections held to the JS: `conformance/net9sect.fixture.mjs` folded a siege's words (siegeLink.js
 //! foldSiege), stepped the real dragon host through a watch's fight (scenes/dragonHost.js over net/dragon/dragonLink.js)
-//! and landed other players' camps (scenes/camps.js applyOwner over systems/survival/camp.js mergeOwnerCamps), into
+//! and landed other players' camps (the real scenes/camps.js applyOwner, off the real exteriorFoes.js applyFoes), into
 //! fixtures/net9sect/sections.json; [`dfo_net::section_feed::SectionBook`] reads the same words to the same rows.
 
 use dfo_events::dragon::link::MySite;
@@ -102,10 +102,20 @@ fn number_of(v: &Value) -> f64 {
 fn other_players_camps_land_as_their_owners_words_say() {
     let fx = fixture();
     let c = &fx["camps"];
-    let mut book = SectionBook::default();
-    book.me = c["self"].as_str().map(str::to_string);
+    // the words come through the world's seam, which holds the fixture's room, halos and dungeon as the JS did
+    let mut w = dfo_net::intent::NetWorld::new();
+    w.sections.me = c["self"].as_str().map(str::to_string);
+    let halos = c["halos"].as_array().unwrap().iter().map(|h| h.as_str().unwrap().to_string()).collect();
+    w.set_room(c["room"].as_str().map(str::to_string), halos);
+    w.set_dungeon(c["location"].as_str().map(str::to_string), None);
     for (i, step) in c["steps"].as_array().unwrap().iter().enumerate() {
-        book.heard(step["on"].as_str().unwrap(), step["args"].as_array().unwrap(), 0.0);
+        let on = match step["on"].as_str().unwrap() {
+            "onFoes" => "onFoes",
+            "onAct" => "onAct",
+            o => panic!("no word {o}"),
+        };
+        w.heard_relay(&dfo_net::relay::Event::Feature { on, args: step["args"].as_array().unwrap().clone() });
+        let book = &w.sections;
         let got = serde_json::to_value(book.camp_records()).unwrap();
         assert!(same(&got, &step["camps"]), "step {i}\n got {got}\nwant {}", step["camps"]);
         for (m, rows) in [600.0, 640.0, 700.0].into_iter().zip(step["rows"].as_array().unwrap()) {
