@@ -253,3 +253,105 @@ pub fn ledger_said(l: &StarLedger, was: Option<&StarLedger>, m: &Master, heart: 
 pub fn circle_broken(her: bool) -> String {
     if her { "Her circle is broken." } else { "Its circle is broken." }.to_string()
 }
+
+/// `starfallStands(now)`: the festival runs, or its last star still stands into the hour after it.
+pub fn starfall_stands(now: f64) -> bool {
+    use dfo_events::starfall::law::{starfall_runs, STAR_AFTER_MS, STAR_LIFE_MS};
+    starfall_runs(now) || starfall_runs(now - STAR_LIFE_MS - STAR_AFTER_MS)
+}
+
+/// `step()`'s phase stepping: each of the night's sites (n, k, px, py) with its key and clock phase, none that has not
+/// begun or is gone.
+pub fn star_phases(sites: &[[f64; 4]], t: f64) -> Vec<(String, &'static str)> {
+    use dfo_events::starfall::client::{star_clock_phase, star_held_key};
+    sites
+        .iter()
+        .filter_map(|&[n, k, px, py]| {
+            let phase = star_clock_phase(n, k, t);
+            (phase != "none" && phase != "gone").then(|| (star_held_key(n, k, px, py), phase))
+        })
+        .collect()
+}
+
+/// `nearest()`: of the stars (place known, phase, heart), the index of the one nearest my feet within STAR_HUD_M -
+/// fallen or standing after.
+pub fn nearest_star(stars: &[(bool, &str, [f64; 3])], feet: Option<[f64; 3]>) -> Option<usize> {
+    let f = feet?;
+    let mut best = None;
+    let mut bd = dfo_events::starfall::client::STAR_HUD_M;
+    for (i, (known, phase, heart)) in stars.iter().enumerate() {
+        if !known || (*phase != "fallen" && *phase != "after") {
+            continue;
+        }
+        let d = crate::js::jsmath::hypot2(heart[0] - f[0], heart[2] - f[2]);
+        if d <= bd {
+            bd = d;
+            best = Some(i);
+        }
+    }
+    best
+}
+
+/// A hold as a cell or the hub said it: its top names, its count and when.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Held {
+    pub top: Value,
+    pub c: f64,
+    pub at: Value,
+}
+
+/// What a star word (`net/wire.js validStarOut`) asks of the host.
+#[derive(Clone, Debug, PartialEq)]
+pub enum StarEvent {
+    /// Nothing more.
+    None,
+    /// My receipt (`rc`), for the rewards.
+    Receipt(Value),
+    /// A star's first hold (`hd`): the host says its region's line where its site is found.
+    HeldFirst { key: String },
+    /// A cell's ledger (`st`): my credited count (`hm`) to read, and the moves to say against the ledger before.
+    Ledger { key: String, was: Option<Value> },
+}
+
+/// The star words kept: the holds and each star's last ledger, by `starHeldKey`.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct StarWords {
+    pub held: std::collections::BTreeMap<String, Held>,
+    pub ledgers: std::collections::BTreeMap<String, Value>,
+}
+
+impl StarWords {
+    /// `onStar(w)`.
+    pub fn on_star(&mut self, w: &Value) -> StarEvent {
+        use dfo_events::starfall::client::star_held_key;
+        if !w.is_object() {
+            return StarEvent::None;
+        }
+        let k = w.get("k").and_then(Value::as_str);
+        if k == Some("rc") {
+            return StarEvent::Receipt(w.get("r").cloned().unwrap_or(Value::Null));
+        }
+        let g = |v: &Value, key: &str| v.get(key).and_then(Value::as_f64).unwrap_or(f64::NAN);
+        if k == Some("hds") {
+            for row in w.get("l").and_then(Value::as_array).into_iter().flatten() {
+                let i = |n: usize| row.get(n).and_then(Value::as_f64).unwrap_or(f64::NAN);
+                let key = star_held_key(i(0), i(1), i(2), i(3));
+                let at = row.get(4).cloned().unwrap_or(Value::Null);
+                self.held.entry(key).or_insert(Held { top: Value::Array(vec![]), c: 0.0, at });
+            }
+            return StarEvent::None;
+        }
+        let key = star_held_key(g(w, "n"), g(w, "s"), g(w, "px"), g(w, "py"));
+        if k == Some("hd") {
+            // `!held.get(key)?.c`: no hold yet, or one with no count
+            let first = self.held.get(&key).is_none_or(|h| h.c == 0.0 || h.c.is_nan());
+            let c = w.get("c").and_then(Value::as_f64).unwrap_or(f64::NAN);
+            let top = w.get("top").cloned().unwrap_or(Value::Null);
+            let at = w.get("at").cloned().unwrap_or(Value::Null);
+            self.held.insert(key.clone(), Held { top, c, at });
+            return if first { StarEvent::HeldFirst { key } } else { StarEvent::None };
+        }
+        let was = self.ledgers.insert(key.clone(), w.clone());
+        StarEvent::Ledger { key, was }
+    }
+}
