@@ -82,4 +82,9 @@ Left to the hosts or the drawing crates (no rule the client shows or sends):
 - world/locationEntrance.js:107 `pickLocationSide`: the client rolls the side it lands on. A position, not an outcome;
   listed because the roll is the client's. The server would need nothing unless arrivals are contested.
 
-See notes/a.md and notes/b.md for the rest.
+- world/superDungeon/sdDungeon.js `superFoeLevel`, `scaleSuperFoe`, `SUPER_LOOT_OPTS` (src/sd/dungeon.rs): the page
+  that builds a Super dungeon sets its foes' level (scenes/dungeonContext.js:1126, :1533), health and damage
+  (systems/dungeon/foeMarks.js:31) and loot odds (scenes/roomBaseRoll.js:65). The server would build those foes and
+  roll their loot itself.
+
+See notes/a.md and notes/b.md for the rest; each ported module's doc names its own.

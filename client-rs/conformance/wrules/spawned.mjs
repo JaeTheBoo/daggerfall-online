@@ -28,6 +28,12 @@ for (const m of [0, 4, 5, 14.9, 15, 140, 1234.5, -50, NaN, Infinity, 1e6])
     c.add('dungeonSightLine', [m, d, tier], S.dungeonSightLine(m, d, tier));
   }
 c.add('sightLineOf', ['an Elite Breach', 137, 'North'], S.sightLineOf('an Elite Breach', 137, 'North'));
+for (const m of [1e22, 3.3e25, -1e22, 5e20, 4.999999999999999, NaN, Infinity]) c.add('sightLineOf', ['a Rift', m, 'East'], S.sightLineOf('a Rift', m, 'East'));
+// The JS number rules every port here shares (crate::js): Math.round's halves and String(n)'s forms.
+for (const x of [0.49999999999999994, -0.49999999999999994, 0.5, -0.5, 1.5, -1.5, 2.5, -2.5, 4503599627370497, -4503599627370497, 1e300, -0.4, 0, -0, NaN, Infinity, -Infinity])
+  c.add('mathRound', [x], Math.round(x));
+for (const x of [0, -0, 1, -7, 123.25, 1e20, 1e21, 1.5e22, -2e30, 1e-6, 1e-7, 1.5e-7, 0.1 + 0.2, NaN, Infinity, -Infinity, 2 ** 53 + 2])
+  c.add('numText', [x], String(x));
 c.add('consts', [], [S.SPAWN_CHANCE, S.ELITE_CHANCE, S.ANY_SPAWN_CHANCE, S.SPAWN_KEEP, S.ELITE_FOE_MULTIPLIER,
   S.ELITE_HEALTH_SCALE, S.ELITE_DAMAGE_SCALE, S.ELITE_LOOT_DROP_MULT, S.ELITE_LOOT_QUALITY_MULT, S.ELITE_NAME_PREFIX,
   S.SALT_MAX, S.WORLD_SALT, S.BLOCK_M, S.SPAWN_CLEARANCE_M, S.CLEARED_TTL_MINUTES, S.GENERAL_TTL_MINUTES,

@@ -22,6 +22,7 @@
 use crate::gate::{token_gate, Bucket};
 use crate::js::{self, int32, is_finite, is_integer, is_safe_integer, number, stringify, wrap_angle};
 use crate::rooms::{self, relay_at_least};
+use crate::step_say::StepSay;
 use crate::wave::ReconnectWave;
 use dfo_wire::relay::law::core::{js_string, sanitize_chat_str, sanitize_name, valid_pose};
 use dfo_wire::relay::law::peers as peers_law;
@@ -320,8 +321,11 @@ pub struct RelaySession {
     mints: bool,
     rand: Box<dyn FnMut() -> f64 + Send>,
     wave: Arc<Mutex<ReconnectWave>>,
-    /// The wall clock (`Date.now()`), read only for the relay's clock offset.
+    /// The wall clock (`Date.now()`), read for the relay's clock offset and the step words.
     wall: Box<dyn FnMut() -> f64 + Send>,
+    /// The step words each pose says (net/stepSay.js): the game tells it each placement of the body
+    /// ([`StepSay::body_placed`], the motor's `onBodyPlaced`, on the wall clock) and the time scale.
+    pub step_say: StepSay,
 
     /// The room joined.
     pub room: Option<String>,
@@ -606,6 +610,7 @@ impl RelaySession {
             rand,
             wave,
             wall,
+            step_say: StepSay::default(),
             room: None,
             status: Status::Idle,
             error: None,
@@ -1314,6 +1319,15 @@ impl RelaySession {
     }
 
     /// `_stampTs()`: a pose's send time, never less than one past the last.
+    /// `_poseOut`'s tail: the step words (`stepWords()`, read on the wall clock as `Date.now()`), then the stamp.
+    pub(crate) fn pose_words(&mut self, out: &mut Value, now: f64) {
+        if let Value::Object(m) = out {
+            let wall = (self.wall)();
+            m.extend(self.step_say.words(wall));
+            m.insert("ts".into(), js::num(self.stamp_ts(now)));
+        }
+    }
+
     fn stamp_ts(&mut self, now: f64) -> f64 {
         self.ts_last = (self.ts_last + 1.0).max(now.floor());
         self.ts_last % L::POSE_TS_MOD as f64
@@ -1393,9 +1407,7 @@ impl RelaySession {
             return false;
         }
         let mut out = pose.clone();
-        if let Value::Object(m) = &mut out {
-            m.insert("ts".into(), js::num(self.stamp_ts(now)));
-        }
+        self.pose_words(&mut out, now);
         let mut went =
             if self.pose_held(self.ws, now) { false } else { self.send(&json!({"t": "pose", "p": out}), now) };
         if went {

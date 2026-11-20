@@ -103,12 +103,18 @@ pub struct Summed {
 
 impl Summed {
     pub fn new(w: usize, h: usize, at: impl Fn(usize, usize) -> i64) -> Self {
+        Self::new_js(w, h, |x, y| Some(at(x, y)))
+    }
+
+    /// As the JS sums a layer that may be short: `None` is a read past its end (`undefined`), which turns the rest of
+    /// the row's running sum to NaN, and the Int32Array stores each such cell as 0.
+    pub fn new_js(w: usize, h: usize, at: impl Fn(usize, usize) -> Option<i64>) -> Self {
         let mut s = vec![0i64; (w + 1) * (h + 1)];
         for y in 0..h {
-            let mut row = 0;
+            let mut row = Some(0);
             for x in 0..w {
-                row += at(x, y);
-                s[(y + 1) * (w + 1) + x + 1] = s[y * (w + 1) + x + 1] + row;
+                row = row.zip(at(x, y)).map(|(r, v)| r + v);
+                s[(y + 1) * (w + 1) + x + 1] = row.map_or(0, |r| s[y * (w + 1) + x + 1] + r);
             }
         }
         Self { w: w as i64, h: h as i64, s }
@@ -228,6 +234,16 @@ pub fn front_strip(gx: i64, gy: i64, nx: i64, nz: i64, turn: usize) -> [i64; 4] 
 
 const INF: i32 = 0x3fff_ffff;
 
+/// A layer's cell set: a cell past a short layer's end reads as open, as the JS reads `undefined`.
+fn on(v: &[u8], i: usize) -> bool {
+    v.get(i).is_some_and(|&c| c != 0)
+}
+
+/// A layer's cell as a number, `None` past a short layer's end (the JS's `undefined`).
+fn raw(v: &[u8], i: usize) -> Option<i64> {
+    v.get(i).map(|&c| i64::from(c))
+}
+
 /// A two-pass chamfer distance (3 a step, 4 a diagonal) from the marked cells.
 fn chamfer(w: usize, h: usize, seed: &[u8]) -> Vec<i32> {
     let mut d: Vec<i32> = seed.iter().map(|&s| if s != 0 { 0 } else { INF }).collect();
@@ -283,7 +299,7 @@ pub fn exit_field(g: &mut YardGround) -> &[i32] {
                 && y >= 0
                 && x < w as i64
                 && y < h as i64
-                && town.is_none_or(|t| t[(y as usize) * w + x as usize] == 1)
+                && town.is_none_or(|t| t.get((y as usize) * w + x as usize) == Some(&1))
         };
         let mut edge = vec![0u8; w * h];
         for y in 0..h as i64 {
@@ -295,7 +311,7 @@ pub fn exit_field(g: &mut YardGround) -> &[i32] {
         }
         let near = chamfer(w, h, &edge);
         let street = g.street.as_deref().unwrap_or(&g.road);
-        let seeds: Vec<u8> = (0..w * h).map(|i| u8::from(street[i] != 0 && near[i] <= 3 * EXIT_REACH)).collect();
+        let seeds: Vec<u8> = (0..w * h).map(|i| u8::from(on(street, i) && near[i] <= 3 * EXIT_REACH)).collect();
         g.to_exit = Some(if seeds.contains(&1) { chamfer(w, h, &seeds) } else { near });
     }
     g.to_exit.as_deref().unwrap_or_default()
@@ -323,22 +339,22 @@ impl SiteLaw {
 pub fn yard_site(g: &mut YardGround, kind: &str, law: SiteLaw) -> Option<YardSite> {
     yard_foot(kind)?;
     let (w, h) = (g.width, g.height);
-    let cell = |v: &Option<Vec<u8>>, i: usize| v.as_ref().is_some_and(|a| a[i] != 0);
-    let closed = Summed::new(w, h, |x, y| i64::from(g.blocked[y * w + x]));
-    let roads = Summed::new(w, h, |x, y| i64::from(g.road[y * w + x]));
+    let cell = |v: &Option<Vec<u8>>, i: usize| v.as_deref().is_some_and(|a| on(a, i));
+    let closed = Summed::new_js(w, h, |x, y| raw(&g.blocked, y * w + x));
+    let roads = Summed::new_js(w, h, |x, y| raw(&g.road, y * w + x));
     let own = g.shut.as_ref().map(|shut| {
         Summed::new(w, h, |x, y| {
             let i = y * w + x;
             i64::from(
-                shut[i] != 0
+                on(shut, i)
                     || (!law.edge && cell(&g.edge_land, i))
                     || (!law.square && cell(&g.square, i))
                     || (!law.garden && cell(&g.garden, i)),
             )
         })
     });
-    let plaza = g.square.as_ref().filter(|_| law.square).map(|p| Summed::new(w, h, |x, y| i64::from(p[y * w + x])));
-    let street = g.street.as_ref().map(|s| Summed::new(w, h, |x, y| i64::from(s[y * w + x])));
+    let plaza = g.square.as_ref().filter(|_| law.square).map(|p| Summed::new_js(w, h, |x, y| raw(p, y * w + x)));
+    let street = g.street.as_ref().map(|s| Summed::new_js(w, h, |x, y| raw(s, y * w + x)));
     let street = street.as_ref().unwrap_or(&roads);
     let to_exit = if law.by_exit { Some(exit_field(g).to_vec()) } else { None };
     let pad = (YARD_PAD_M / NAV_CELL - 1e-9).ceil() as i64;
@@ -446,7 +462,10 @@ pub fn close_site(g: &mut YardGround, s: &YardSite) {
     let (w, h) = (g.width as i64, g.height as i64);
     for gy in 0.max(s.gy - gap)..h.min(s.gy + s.nz + gap) {
         for gx in 0.max(s.gx - gap)..w.min(s.gx + s.nx + gap) {
-            g.blocked[(gy * w + gx) as usize] = 1;
+            // a short layer past its end is not written, as a typed array ignores it
+            if let Some(c) = g.blocked.get_mut((gy * w + gx) as usize) {
+                *c = 1;
+            }
         }
     }
 }
@@ -496,10 +515,10 @@ pub fn site_fits(g: &YardGround, s: &YardSite, gained: Option<&[u8]>) -> bool {
                 return false;
             }
             let i = (y * w + x) as usize;
-            if g.blocked[i] != 0 && (own || !gained.is_some_and(|gn| gn[i] != 0)) {
+            if on(&g.blocked, i) && (own || !gained.is_some_and(|gn| on(gn, i))) {
                 return false;
             }
-            if own && (g.road[i] != 0 || g.shut.as_ref().is_some_and(|sh| sh[i] != 0)) {
+            if own && (on(&g.road, i) || g.shut.as_deref().is_some_and(|sh| on(sh, i))) {
                 return false;
             }
         }
@@ -561,8 +580,11 @@ pub fn carve_yards(grid: &mut [u8], width: usize, height: usize, sites: &[YardSi
                     continue;
                 }
                 let i = (gy as usize) * width + gx as usize;
-                if grid[i] != 0 {
-                    grid[i] = 0;
+                // past a short grid's end the JS reads undefined, which is not 0: counted, and the write goes nowhere
+                if grid.get(i) != Some(&0) {
+                    if let Some(c) = grid.get_mut(i) {
+                        *c = 0;
+                    }
                     n += 1;
                 }
             }

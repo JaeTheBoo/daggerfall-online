@@ -44,7 +44,7 @@ fn ledger(script: &[Value]) -> Value {
 
 #[test]
 fn spawned_dungeons_match_js() {
-    check("spawned.json", 8000, |name, a| match name {
+    check("spawned.json", 8870, |name, a| match name {
         "spawnRoll" => num(s::spawn_roll(f(&a[0]), f(&a[1]), f(&a[2]))),
         "spawnsDungeon" => json!(s::spawns_dungeon(f(&a[0]), f(&a[1]), f(&a[2]), f(&a[3]))),
         "isEliteSpawn" => json!(s::is_elite_spawn(f(&a[0]), f(&a[1]), f(&a[2]), f(&a[3]), f(&a[4]))),
@@ -53,6 +53,8 @@ fn spawned_dungeons_match_js() {
         "spawnedMapId" => json!(s::spawned_map_id(f(&a[0]), f(&a[1]), f(&a[2]))),
         "spawnClearance" => num(s::spawn_clearance(f(&a[0]), f(&a[1]))),
         "dungeonSightLine" => json!(s::dungeon_sight_line(f(&a[0]), a[1].as_str().unwrap(), a[2].as_str().unwrap())),
+        "mathRound" => num(dfo_worldrules::js::round(f(&a[0]))),
+        "numText" => json!(dfo_worldrules::js::num_text(f(&a[0]))),
         "sightLineOf" => json!(s::sight_line_of(a[0].as_str().unwrap(), f(&a[1]), a[2].as_str().unwrap())),
         "consts" => json!([
             s::SPAWN_CHANCE,

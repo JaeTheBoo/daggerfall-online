@@ -21,7 +21,7 @@ fn strings(v: &Value) -> Vec<String> {
 
 #[test]
 fn interior_matches_js() {
-    check("interior.json", 700, |name, a| match name {
+    check("interior.json", 860, |name, a| match name {
         "interiorLocationKey" => json!(i::interior_location_key(f(&a[0]), f(&a[1]), a[2].as_str())),
         "layoutRoomKey" => num(i::layout_room_key(f(&a[0]), a[1].as_str())),
         "interiorLootKeyOf" => json!(a[0].as_str().and_then(i::interior_loot_key_of)),
@@ -43,6 +43,12 @@ fn interior_matches_js() {
             }
         }
         "recordDay" => num(i::record_day(jsnum(&a[0]))),
+        "isSeat" => json!(i::is_seat(a[0].as_str(), a[1].as_str())),
+        "hostWord" => json!(i::host_word(a[0].as_str(), a[1].as_str())),
+        "stateWordCount" => json!(i::state_word_count(a[0].as_u64().unwrap() as usize)),
+        "claimWordCount" => {
+            json!(i::claim_word_count(a[0].as_u64().unwrap() as usize, a[1].as_u64().unwrap() as usize))
+        }
         "lootListFits" => json!(i::loot_list_fits(a[0].as_u64().unwrap() as usize)),
         "roomConsts" => json!([
             i::LOOT_LIST_MAX,

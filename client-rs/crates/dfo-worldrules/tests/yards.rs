@@ -129,9 +129,66 @@ fn town(t: &Value) -> Value {
     Value::Object(out)
 }
 
+/// A ground whose layers stop half way: past a layer's end a cell reads as open, as the JS reads `undefined`.
+fn short(t: &Value) -> Value {
+    let (w, h, cut) = (f(&t["W"]) as usize, f(&t["H"]) as usize, f(&t["cut"]) as usize);
+    let weights: Vec<f64> = t["weights"]
+        .as_str()
+        .unwrap()
+        .bytes()
+        .map(|b| match b {
+            b'r' => 15.0,
+            b'0' => 0.0,
+            b'n' => -1.0,
+            _ => 1.0,
+        })
+        .collect();
+    let m = &t["measures"];
+    let measures = YardMeasures {
+        buildings: boxes(&m["buildings"]),
+        props: boxes(&m["props"]),
+        flats: boxes(&m["flats"]),
+        closed_blocks: boxes(&m["closedBlocks"]).iter().map(|b| [b[0], b[1]]).collect(),
+        keep: boxes(&m["keep"]),
+    };
+    let g = y::yard_ground(w, h, &|x, yy| weights[yy * w + x], &measures);
+    let half = |a: &[u8]| a[..cut].to_vec();
+    let make = || YardGround {
+        blocked: half(&g.blocked),
+        road: half(&g.road),
+        shut: Some(half(&g.road)),
+        street: Some(half(&g.road)),
+        town: Some(vec![1; cut]),
+        edge_land: Some(vec![0; cut]),
+        garden: Some(vec![0; cut]),
+        square: Some(vec![1; cut]),
+        ..g.clone()
+    };
+    let mut site = Vec::new();
+    for kind in ["stable", "transport", "carpenter"] {
+        for i in 0..3 {
+            site.push(y::yard_site(&mut make(), kind, law(i, kind)).map_or(Value::Null, |s| site_json(&s)));
+        }
+    }
+    let probe: Vec<YardSite> = t["probe"].as_array().unwrap().iter().map(site_of).collect();
+    let gained = vec![0u8; 10];
+    let fits: Vec<bool> = probe.iter().map(|s| y::site_fits(&make(), s, Some(&gained))).collect();
+    let mut g3 = make();
+    y::close_site(&mut g3, &probe[1]);
+    let mut grid = vec![1u8; cut];
+    let n = y::carve_yards(&mut grid, w, h, &probe);
+    json!({
+        "site": site,
+        "exit": digest(y::exit_field(&mut make())),
+        "fits": fits,
+        "closed": bit_text(&g3.blocked),
+        "carve": { "n": n, "grid": bit_text(&grid) },
+    })
+}
+
 #[test]
 fn yards_match_js() {
-    check("yards.json", 30, |name, a| match name {
+    check("yards.json", 39, |name, a| match name {
         "yardSpans" => json!(y::yard_spans(a[0].as_str().unwrap(), f(&a[1]) as usize)),
         "frontStrip" => {
             json!(y::front_strip(f(&a[0]) as i64, f(&a[1]) as i64, f(&a[2]) as i64, f(&a[3]) as i64, f(&a[4]) as usize))
@@ -143,6 +200,7 @@ fn yards_match_js() {
             json!(y::field_rect(f(&s["rangeX"]), f(&s["rangeZ"]), n, &at).map(num))
         }
         "town" => town(&a[0]),
+        "short" => short(&a[0]),
         _ => panic!("unknown case {name}"),
     });
 }

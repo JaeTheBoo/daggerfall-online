@@ -7,7 +7,7 @@ as the first argument and the Rust replays it. Cases past the Bay: negative coor
 
 ## Already ported elsewhere, copied here (no new dependency)
 
-This crate depends only on dfo-motor and dfo-intent, so these small helpers are copied, not imported:
+This crate depends only on dfo-motor, dfo-intent and dfo-events, so these small helpers are copied, not imported:
 
 - `rangeInt`, `rangeFloat` (systems/unleveledLoot.js): ported in `dfo-sysb::swb::unleveled_loot`; copied to
   `fish::range_int`, `fish::range_float` (rangeFloat written step by step as the JS rounds it).

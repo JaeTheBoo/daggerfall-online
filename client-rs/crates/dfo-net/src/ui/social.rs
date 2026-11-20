@@ -38,6 +38,17 @@ pub struct SocialBooks {
     pub draft: Map<String, Value>,
     /// The Tithe's cap the seat's law gives the holder (`seatTitheCap`): the window holds the Tithe under it.
     pub seat_tithe_cap: Option<i64>,
+    /// The Tribute room the guild has left this week (`mine.tributeRoom`); None reads as none left.
+    pub seat_tribute_room: Option<i64>,
+    /// The net thread's wall clock at the press, ms (`Date.now()`): a market id's age (`MARKET_ID_MS`).
+    pub now_ms: f64,
+    /// Whether the player is in a party (`social.party`) and wears a guild (`myGuildTag()`): the Party and Guild
+    /// tabs' lines go out only then.
+    pub in_party: bool,
+    pub in_guild: bool,
+    /// The chat roster's row acts each peer was offered refused (`social.actionsFor(peer)`): the reason Add friend
+    /// and Invite to party carry (`whyNotFriend`, `whyNotInvite`), None where the act is open.
+    pub peer_why: HashMap<String, [Option<String>; 2]>,
 
     /// The board's town (`noticeBook` `map`): the Notices tab's read.
     pub board_map: Option<i64>,
@@ -116,9 +127,12 @@ pub struct MarketRow {
     pub price: i64,
     pub region: i64,
     pub road: Option<f64>,
+    /// The player's own listing (`row.mine`): its Buy is off.
+    pub mine: bool,
 }
 
-/// An order the Orders view showed: its id, price a unit, units asked and left, region and road.
+/// An order the Orders view showed: its id, price a unit, units asked and left, region and road, and how many of its
+/// material the player holds (`held`: the Stores and what is carried).
 #[derive(Debug, Clone, PartialEq)]
 pub struct OrderRow {
     pub id: String,
@@ -127,6 +141,7 @@ pub struct OrderRow {
     pub left: i64,
     pub region: i64,
     pub road: Option<f64>,
+    pub have: i64,
 }
 
 /// A market section line's button.
@@ -207,7 +222,7 @@ pub fn route(screen: &str, verb: &str, a: &Args, books: &mut SocialBooks) -> Opt
     let b = books;
     Some(match screen {
         _ if verb == "Close" => UiRoute::Window,
-        "chat" => chat(verb, a),
+        "chat" => chat(verb, a, b),
         "social" => social(verb, a, b),
         "companions" => companions(verb),
         "notice" => notice(verb, a, b),
@@ -366,8 +381,15 @@ fn expand_shortcodes(t: &str) -> String {
     out
 }
 
+/// socialPanel.js `NO_PARTY_TEXT`, chat.js `NO_GUILD_TEXT`: chatSend's own refusals, said on the tab.
+pub const NO_PARTY_TEXT: &str = "You are not in a party.";
+pub const NO_GUILD_TEXT: &str = "You are not in a guild.";
+
+/// social.js `actionsFor`'s reasons a roster act is refused.
+const ROW_WHY: [&str; 5] = ["that is you", "already friends", "request sent", "in your party", "the party is full"];
+
 /// A line typed on `tab` (`world.js` onSend, then chatSend): a plain line or a `/me` down the tab's own door.
-fn chat_send(tab: &str, typed: &str) -> UiRoute {
+fn chat_send(tab: &str, typed: &str, b: &SocialBooks) -> UiRoute {
     if tab == "staff" {
         return UiRoute::Unported("the Staff tab's line (staffHost.send, the service's staff chat)");
     }
@@ -388,17 +410,19 @@ fn chat_send(tab: &str, typed: &str) -> UiRoute {
     };
     let ch = match tab {
         "local" => None,
+        "party" if !b.in_party => return UiRoute::Local(NO_PARTY_TEXT),
+        "guild" if !b.in_guild => return UiRoute::Local(NO_GUILD_TEXT),
         "party" | "guild" => Some(tab.to_string()),
         _ => return UiRoute::Unported("a channel tab's line, down that tab's own link (chatLinks)"),
     };
     UiRoute::Chat { text: said, ch, me }
 }
 
-fn chat(verb: &str, a: &Args) -> UiRoute {
+fn chat(verb: &str, a: &Args, b: &SocialBooks) -> UiRoute {
     match verb {
         "Open" | "Tab" => UiRoute::Window,
         "Send" => match (text(a, "tab", 0), text(a, "text", 1)) {
-            (Some(tab), Some(t)) => chat_send(&tab, &t),
+            (Some(tab), Some(t)) => chat_send(&tab, &t, b),
             _ => UiRoute::Refused,
         },
         "Hide" | "Show" => UiRoute::Local("the chatHidden preference (uiPrefs)"),
@@ -409,6 +433,13 @@ fn chat(verb: &str, a: &Args) -> UiRoute {
         "Channel" => UiRoute::Unported("a channel joined or left (world.js optSet: a chat link's join or leave)"),
         // `rowActions`: socialRowActions' two, then a staff member's
         "RowAction" => match (text(a, "peer", 0), a.usize("index", 1)) {
+            // world.js socialRowActions: an act actionsFor refuses is off, its reason said
+            (Some(peer), Some(i @ (0 | 1))) if b.peer_why.get(&peer).is_some_and(|w| w[i].is_some()) => {
+                let why = b.peer_why[&peer][i].as_deref().unwrap_or_default();
+                UiRoute::Local(
+                    ROW_WHY.iter().find(|w| **w == why).copied().unwrap_or("a roster act refused (actionsFor)"),
+                )
+            }
             (Some(peer), Some(0)) => social_act(json!({"k": "friend.request", "peer": peer})),
             (Some(peer), Some(1)) => social_act(json!({"k": "party.invite", "peer": peer})),
             (Some(_), Some(_)) => UiRoute::Unported("a staff member's roster act (chatSafetyHost.js rosterActions)"),
@@ -595,9 +626,9 @@ fn draft_note(b: &SocialBooks, pre: &str) -> Option<Map<String, Value>> {
     Some(m)
 }
 
-/// `once(key, words, send)`: the act's id, kept for the same words.
-fn once(b: &mut SocialBooks, kind: char, key: &str, words: &Value) -> Value {
-    st(&b.rids.once(kind, key, &stringify(words)))
+/// `once(key, words, send)`: the act's id, kept for the same words; None when no id can be drawn.
+fn once(b: &mut SocialBooks, kind: char, key: &str, words: &Value) -> Option<Value> {
+    b.rids.once(kind, key, &stringify(words)).map(|id| st(&id))
 }
 
 fn notice(verb: &str, a: &Args, b: &mut SocialBooks) -> UiRoute {
@@ -631,7 +662,9 @@ fn notice(verb: &str, a: &Args, b: &mut SocialBooks) -> UiRoute {
             let button = draft_s(b, "button").filter(|s| !s.is_empty()).map_or(Value::Null, |s| st(&s));
             n.insert("button".into(), button);
             n.insert("character".into(), ch.unwrap_or(Value::Null));
-            let rid = once(b, 'n', &format!("pin:{map}"), &Value::Object(n.clone()));
+            let Some(rid) = once(b, 'n', &format!("pin:{map}"), &Value::Object(n.clone())) else {
+                return UiRoute::Refused;
+            };
             let mut opts = Map::new();
             opts.insert("map".into(), json!(map));
             opts.extend(n);
@@ -642,18 +675,19 @@ fn notice(verb: &str, a: &Args, b: &mut SocialBooks) -> UiRoute {
                 return UiRoute::Refused;
             };
             let c = c.as_str().unwrap_or_default().to_string();
-            let rid = once(b, 'n', &format!("gpin:{c}"), &Value::Object(n.clone()));
+            let Some(rid) = once(b, 'n', &format!("gpin:{c}"), &Value::Object(n.clone())) else {
+                return UiRoute::Refused;
+            };
             let mut opts = Map::new();
             opts.insert("character".into(), st(&c));
             opts.extend(n);
             acct(ar::account_board_guild_pin(&Value::Object(opts), &rid))
         }
-        "PostNotice" => match draft_note(b, "notice_") {
-            Some(n) => {
-                let n = Value::Object(n);
-                let rid = once(b, 'n', "notice", &n);
-                acct(ar::account_board_notice(&n, &rid))
-            }
+        "PostNotice" => match draft_note(b, "notice_").map(Value::Object) {
+            Some(n) => match once(b, 'n', "notice", &n) {
+                Some(rid) => acct(ar::account_board_notice(&n, &rid)),
+                None => UiRoute::Refused,
+            },
             None => UiRoute::Refused,
         },
         "Answer" => UiRoute::Local("the note's answer (world.js answerNote: a duel's ask, a letter, a commission)"),
@@ -671,7 +705,9 @@ fn notice(verb: &str, a: &Args, b: &mut SocialBooks) -> UiRoute {
         "TakeWrit" => match (ch, a.usize("", 0).and_then(|i| b.writs.get(i)).cloned()) {
             (Some(c), Some(w)) => {
                 let key = format!("deliver|{}|{w}", c.as_str().unwrap_or_default());
-                let rid = st(&b.rids.once('p', &key, ""));
+                let Some(rid) = b.rids.once('p', &key, "").map(|id| st(&id)) else {
+                    return UiRoute::Refused;
+                };
                 UiRoute::Many(vec![
                     UiRoute::Local("the writ's units the Stores lack put in first (profBook ensureInStores)"),
                     acct(ar::account_prof_deliver(&c, &st(&w), &rid)),
@@ -692,8 +728,10 @@ fn notice(verb: &str, a: &Args, b: &mut SocialBooks) -> UiRoute {
                 ChapterAct::Patron(marks) => {
                     let (faction, marks) = (card.faction.clone(), json!(marks));
                     // world.js: a fresh `mintMarksRid()` each bid
-                    let rid = st(&b.rids.fresh('m'));
-                    acct(ar::account_roll_patron(&realm, &faction, &region, &marks, &rid))
+                    match b.rids.fresh('m') {
+                        Some(rid) => acct(ar::account_roll_patron(&realm, &faction, &region, &marks, &st(&rid))),
+                        None => UiRoute::Refused,
+                    }
                 }
             }
         }
@@ -764,6 +802,13 @@ fn market_read(q: &HashMap<&str, &str>, b: &SocialBooks) -> Option<Value> {
     Some(Value::Object(m))
 }
 
+/// marketBook.js `idFor(key)`: an order's, a fill's, a bid's or a withdrawal's id, its slot's (the character's; AUDIT
+/// 31 B4: another character's press is never answered as this one's), kept `MARKET_ID_MS`.
+fn market_id(b: &mut SocialBooks, key: &str) -> Option<Value> {
+    let k = format!("{}|{key}", b.character.as_deref().unwrap_or_default());
+    b.rids.once_within('k', &k, b.now_ms, dfo_economy::market_book::MARKET_ID_MS).map(|id| st(&id))
+}
+
 /// `marketLaw.js` AUCTION_BID_MAX (MARKS_MAX).
 const AUCTION_BID_MAX: i64 = dfo_economy::market::AUCTION_BID_MAX as i64;
 
@@ -809,21 +854,28 @@ fn market(verb: &str, a: &Args, b: &mut SocialBooks) -> UiRoute {
             else {
                 return UiRoute::Refused;
             };
+            // marketTab: Buy is off on the player's own listing and where the couriers know no road
+            let courier = courier_of(r.region, r.road, r.gold, region, f64::from(units));
+            let Some(courier) = courier.filter(|_| !r.mine) else {
+                return UiRoute::Window;
+            };
             if r.gold {
                 return UiRoute::Unported("a gold buy, under the realm record's act (marketBook goldBuy)");
             }
             // `max`: the most the buyer agreed to pay, the price and courier the board showed; the service prices it
-            let courier = courier_of(r.region, r.road, false, region, f64::from(units));
             let mut m = Map::new();
             m.insert("region".into(), json!(region));
             m.insert("listing".into(), st(&r.id));
             m.insert("units".into(), json!(units));
-            m.insert("max".into(), num(f64::from(units) * r.price as f64 + courier.unwrap_or(0.0)));
+            m.insert("max".into(), num(f64::from(units) * r.price as f64 + courier));
             m.insert("hubs".into(), b.market_hubs.clone());
             at(&mut m);
-            // a buy kept unanswered is asked again with its own id (marketBook `keptOf(key).buys`)
-            let rid = st(&b.rids.once('k', &format!("buy|{}", r.id), ""));
-            acct(ar::account_market_buy(&with_character(&c, &m, rid)))
+            // a buy kept unanswered is that buy asked again, its own body and id (marketBook `keptOf(slot).buys`)
+            let key = format!("{c}|buy|{}", r.id);
+            match b.rids.kept_body('k', &key, |rid| with_character(&c, &m, st(rid))) {
+                Some(body) => acct(ar::account_market_buy(&body)),
+                None => UiRoute::Refused,
+            }
         }
         // marketTab `amountNow`: the bid typed, never under the row's next, never past AUCTION_BID_MAX
         "Bid" => {
@@ -840,26 +892,25 @@ fn market(verb: &str, a: &Args, b: &mut SocialBooks) -> UiRoute {
             m.insert("auction".into(), st(&r.id));
             m.insert("amount".into(), json!(amount));
             m.insert("hubs".into(), b.market_hubs.clone());
-            let rid = st(&b.rids.once('k', &format!("bid|{}", stringify(&Value::Object(m.clone()))), ""));
-            acct(ar::account_market_bid(&with_character(&c, &m, rid)))
+            match market_id(b, &format!("bid|{}", stringify(&Value::Object(m.clone())))) {
+                Some(rid) => acct(ar::account_market_bid(&with_character(&c, &m, rid))),
+                None => UiRoute::Refused,
+            }
         }
         "Report" => row("").map_or(UiRoute::Refused, |r| acct(ar::account_market_report(&st(&r.id)))),
         "Remove" => row("").map_or(UiRoute::Refused, |r| acct(ar::account_market_remove(&st(&r.id)))),
         "Line" => {
             let at_line = a.usize("section", 0).zip(a.usize("line", 1));
             match at_line.and_then(|(s, l)| b.market_lines.get(s)?.get(l)).cloned() {
-                Some(MarketLine::Cancel(id)) => match b.character.clone() {
-                    Some(c) => {
-                        // marketBook cancel: a fresh id each press (its kept list settles a lost one)
-                        let rid = st(&b.rids.fresh('k'));
-                        acct(ar::account_market_cancel(&st(&c), &st(&id), &rid))
-                    }
+                // marketBook cancel: a fresh id each press (its kept list settles a lost one)
+                Some(MarketLine::Cancel(id)) => match (b.character.clone(), b.rids.fresh('k')) {
+                    (Some(c), Some(rid)) => acct(ar::account_market_cancel(&st(&c), &st(&id), &st(&rid))),
+                    _ => UiRoute::Refused,
+                },
+                Some(MarketLine::Withdraw(id)) => match market_id(b, &format!("unorder|{id}")) {
+                    Some(rid) => acct(ar::account_market_unorder(&st(&id), &rid)),
                     None => UiRoute::Refused,
                 },
-                Some(MarketLine::Withdraw(id)) => {
-                    let rid = st(&b.rids.once('k', &format!("unorder|{id}"), ""));
-                    acct(ar::account_market_unorder(&st(&id), &rid))
-                }
                 Some(MarketLine::Fill(o)) => market_fill(&o, b),
                 Some(MarketLine::CollectGold) => {
                     UiRoute::Unported("a gold collect, under the realm record's act (marketBook realm.act)")
@@ -871,22 +922,25 @@ fn market(verb: &str, a: &Args, b: &mut SocialBooks) -> UiRoute {
     }
 }
 
-/// marketTab's Fill: the units typed (`fill:<id>`), what the Stores lack put in from the bag first, then
-/// `book.fill({ region, order, units, hubs, least, board })` with `least` the pay the board showed (`fillPay`).
+/// marketTab's Fill: the units typed (`fill:<id>`, else as many as held up to what is left), what the Stores lack
+/// put in from the bag first, then `book.fill({ region, order, units, hubs, least, board })` with `least` the pay the
+/// board showed (`fillPay`). The button is off with none held, no road, or a fill that pays under 1.
 fn market_fill(o: &OrderRow, b: &mut SocialBooks) -> UiRoute {
-    let (Some(c), Some(region), Some(n)) = (b.character.clone(), b.region, draft_i(b, &format!("fill:{}", o.id)))
-    else {
+    let (Some(c), Some(region)) = (b.character.clone(), b.region) else {
         return UiRoute::Refused;
     };
-    let n = n.clamp(1, o.left.max(1));
+    // `intOf(st.fills[o.id] ?? Math.min(have, o.left), 1, most)`
+    let most = o.have.min(o.left).max(1);
+    let n = draft_i(b, &format!("fill:{}", o.id)).unwrap_or(o.have.min(o.left)).clamp(1, most);
     let nf = n as f64;
-    let least = courier_of(o.region, o.road, false, region, nf).map(|c| {
+    let pay = courier_of(o.region, o.road, false, region, nf).map(|c| {
         let before = (o.units - o.left) as f64 * o.price as f64;
         let total = nf * o.price as f64;
         total - dfo_economy::market::fill_tax_on(before, total, c == 0.0 && n == o.left) - c
     });
-    // `fillPay(o, n) ?? 1`: no road is 1
-    let least = least.unwrap_or(1.0);
+    let Some(least) = pay.filter(|p| *p >= 1.0 && o.have >= 1) else {
+        return UiRoute::Window;
+    };
     let mut m = Map::new();
     m.insert("region".into(), json!(region));
     m.insert("order".into(), st(&o.id));
@@ -896,7 +950,9 @@ fn market_fill(o: &OrderRow, b: &mut SocialBooks) -> UiRoute {
     if let Some(at) = b.market_board {
         m.insert("board".into(), json!(at));
     }
-    let rid = st(&b.rids.once('k', &format!("fill|{}", stringify(&Value::Object(m.clone()))), ""));
+    let Some(rid) = market_id(b, &format!("fill|{}", stringify(&Value::Object(m.clone())))) else {
+        return UiRoute::Refused;
+    };
     UiRoute::Many(vec![
         UiRoute::Local("the order's units the Stores lack put in from the bag and the pack (marketTab fromCarried)"),
         acct(ar::account_market_fill(&with_character(&c, &m, rid))),
@@ -922,11 +978,13 @@ fn seat(verb: &str, a: &Args, b: &mut SocialBooks) -> UiRoute {
         },
         "Pledge" => acct(ar::account_seats_pledge(&c, &json!(key), &Value::Null)),
         "Unpledge" => region.map_or(UiRoute::Refused, |r| acct(ar::account_seats_pledge(&c, &Value::Null, &r))),
-        // the window's floor to whole Influence; the room the guild has left is the service's to hold
+        // the window's floor to whole Influence, refused (`bad-tribute`) under one or past the guild's room
         "PayTribute" => match a.i64("", 0).map(|s| s.div_euclid(10) * 10) {
-            Some(marks) if marks >= 10 => {
-                let rid = st(&b.rids.once('m', "tribute", &format!("{key}:{marks}")));
-                acct(ar::account_seats_tribute(&c, &json!(key), &json!(marks), &rid))
+            Some(marks) if marks >= 10 && marks <= b.seat_tribute_room.unwrap_or(0) => {
+                match b.rids.once('m', "tribute", &format!("{key}:{marks}")) {
+                    Some(rid) => acct(ar::account_seats_tribute(&c, &json!(key), &json!(marks), &st(&rid))),
+                    None => UiRoute::Refused,
+                }
             }
             Some(_) => UiRoute::Window,
             None => UiRoute::Refused,
@@ -956,14 +1014,17 @@ fn seat_line(l: &SeatLine, c: &Value, key: i64, b: &mut SocialBooks) -> UiRoute 
         SeatLine::Sign => acct(ar::account_seats_sign(c, &k)),
         SeatLine::Unsign => acct(ar::account_seats_unsign(&k)),
         SeatLine::WithdrawHire { handle } => acct(ar::account_seats_withdraw_hire(c, &k, &st(handle))),
-        // seatTab: no handle typed is the window's own refusal; the fee held under SELLSWORD_FEE_MAX
-        SeatLine::Hire => match draft_s(b, "hire_handle").filter(|h| !h.is_empty()) {
-            Some(h) => {
-                let fee = draft_i(b, "hire_fee").unwrap_or(0).clamp(0, SELLSWORD_FEE_MAX);
-                acct(ar::account_seats_hire(c, &k, &st(&h), &json!(fee)))
+        // seatTab: the handle trimmed, none is the window's own refusal (`bad-handle`); the fee held under
+        // SELLSWORD_FEE_MAX
+        SeatLine::Hire => {
+            match draft_s(b, "hire_handle").map(|h| h.trim_matches(js_space).to_string()).filter(|h| !h.is_empty()) {
+                Some(h) => {
+                    let fee = draft_i(b, "hire_fee").unwrap_or(0).clamp(0, SELLSWORD_FEE_MAX);
+                    acct(ar::account_seats_hire(c, &k, &st(&h), &json!(fee)))
+                }
+                None => UiRoute::Window,
             }
-            None => UiRoute::Window,
-        },
+        }
         SeatLine::Enter => UiRoute::Local("the battle's or the tourney's way in (siegeEnter, royalEnter)"),
         SeatLine::Politics { act, tag } => {
             let tag = st(tag);
@@ -988,7 +1049,8 @@ fn seat_line(l: &SeatLine, c: &Value, key: i64, b: &mut SocialBooks) -> UiRoute 
         },
         SeatLine::Edict => match draft_s(b, "edict") {
             Some(e) => {
-                let aside = if e == "bounty" { draft_i(b, "set_aside").unwrap_or(0) } else { 0 };
+                // seatTab's `bountyAside` starts at 200
+                let aside = if e == "bounty" { draft_i(b, "set_aside").unwrap_or(200) } else { 0 };
                 acct(ar::account_seats_edict(c, &k, &st(&e), &json!(aside)))
             }
             None => UiRoute::Window,
@@ -998,18 +1060,18 @@ fn seat_line(l: &SeatLine, c: &Value, key: i64, b: &mut SocialBooks) -> UiRoute 
             (Some(day), Some(hour)) => acct(ar::account_seats_window(c, &k, &day, &json!(hour))),
             _ => UiRoute::Refused,
         },
-        SeatLine::Works { work, port } => {
-            let rid = st(&b.rids.once('m', "fort", &format!("{key}:{work}")));
-            acct(ar::account_seats_fort_fund(c, &k, &st(work), &rid, &Value::Bool(*port)))
-        }
+        SeatLine::Works { work, port } => match b.rids.once('m', "fort", &format!("{key}:{work}")) {
+            Some(rid) => acct(ar::account_seats_fort_fund(c, &k, &st(work), &st(&rid), &Value::Bool(*port))),
+            None => UiRoute::Refused,
+        },
         SeatLine::Gift => match (b.seat_region, draft_s(b, "gift_material"), draft_i(b, "gift_units")) {
-            (Some(region), Some(m), Some(n)) if n > 0 => {
-                let rid = st(&b.rids.once('m', "gift", &format!("{region}:{m}:{n}")));
-                UiRoute::Many(vec![
+            (Some(region), Some(m), Some(n)) if n > 0 => match b.rids.once('m', "gift", &format!("{region}:{m}:{n}")) {
+                Some(rid) => UiRoute::Many(vec![
                     UiRoute::Local("the gift's units the Stores lack put in from the bag (seatTab giving.putIn)"),
-                    acct(ar::account_seats_give(c, &json!(region), &st(&m), &json!(n), &rid)),
-                ])
-            }
+                    acct(ar::account_seats_give(c, &json!(region), &st(&m), &json!(n), &st(&rid))),
+                ]),
+                None => UiRoute::Refused,
+            },
             _ => UiRoute::Refused,
         },
     }
@@ -1021,10 +1083,10 @@ fn broker(verb: &str, a: &Args, b: &mut SocialBooks) -> UiRoute {
     let ins = a.usize("", 0).and_then(|i| b.insignia.get(i)).cloned();
     match verb {
         "BuyOffer" => UiRoute::Local("the Broker's sale (sigilBroker.js makeBrokerSale)"),
-        // sigilBroker.js insigniaSale: a fresh `mintBrokerRid()` a sale (the owed list keeps it for a retry)
-        "BuyInsignia" => ins.map_or(UiRoute::Refused, |r| {
-            let rid = st(&b.rids.fresh('b'));
-            acct(ar::buy_insignia(&st(&r.id), &rid))
+        // sigilBroker.js insigniaSale, both halves on this client: refused while OWED_MAX sales are owed, the embers
+        // taken from the pack first, then the service's sale under a fresh `mintBrokerRid()`, settled if unheard
+        "BuyInsignia" => ins.map_or(UiRoute::Refused, |_| {
+            UiRoute::Local("the Broker's insignia sale, embers first (sigilBroker.js insigniaSale)")
         }),
         // `insigniaEquip`: a worn one comes off (null)
         "WearInsignia" => ins.map_or(UiRoute::Refused, |r| {
@@ -1035,11 +1097,9 @@ fn broker(verb: &str, a: &Args, b: &mut SocialBooks) -> UiRoute {
                 _ => acct(ar::equip_aura(&want)),
             }
         }),
-        "BuyPanoply" => match a.usize("", 0).and_then(|i| b.panoply.get(i)).cloned() {
-            Some(p) => {
-                let rid = st(&b.rids.fresh('b'));
-                acct(ar::account_eg_sink(&st(&p), &rid))
-            }
+        // sigilBroker.js panoplySale: the piece minted and the embers taken here first, as the insignia's
+        "BuyPanoply" => match a.usize("", 0).and_then(|i| b.panoply.get(i)) {
+            Some(_) => UiRoute::Local("the Broker's Panoply sale, piece and embers first (sigilBroker.js panoplySale)"),
             None => UiRoute::Refused,
         },
         _ => UiRoute::Refused,

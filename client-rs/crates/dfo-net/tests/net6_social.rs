@@ -120,11 +120,13 @@ fn a_local_line_is_heard_within_earshot_as_the_js_hears_it() {
         .iter()
         .map(|n| {
             let ft = &n[1];
-            (n[0].as_str().unwrap().into(), [ft[0].as_f64().unwrap(), ft[1].as_f64().unwrap(), ft[2].as_f64().unwrap()])
+            // a foot written "NaN" is the JS's NaN
+            let at = |i: usize| ft[i].as_f64().unwrap_or(f64::NAN);
+            (n[0].as_str().unwrap().into(), [at(0), at(1), at(2)])
         })
         .collect();
     let cases = f["heard"].as_array().unwrap();
-    assert_eq!(cases.len(), 24);
+    assert_eq!(cases.len(), 30);
     for c in cases {
         let here = c[1].as_array().map(|h| [h[0].as_f64().unwrap(), h[1].as_f64().unwrap(), h[2].as_f64().unwrap()]);
         assert_eq!(local_line_heard(&c[0], &near, here, CHAT_SAY_RANGE), c[2].as_bool().unwrap(), "{c}");

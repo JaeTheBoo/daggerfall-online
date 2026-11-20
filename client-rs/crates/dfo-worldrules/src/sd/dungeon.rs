@@ -3,6 +3,11 @@
 //!
 //! Left out: the Rift's placement and look (dfo-scene's `sd::dungeon`). The Way Through's words are the English the
 //! JS's `t()` falls back to; the client's translation reads them by their keys (`sd.through.*`).
+//!
+//! CLIENT-DECIDES: a Super dungeon's foe level (`super_foe_level`, read at scenes/dungeonContext.js:1126 and :1533),
+//! its foes' health and damage (`scale_super_foe`, systems/dungeon/foeMarks.js:31) and its loot odds (`SUPER_LOOT_OPTS`,
+//! scenes/roomBaseRoll.js:65) are applied by the page that builds the dungeon. Server: build the Super dungeon's foes
+//! and roll their loot itself.
 
 use dfo_motor::jsmath;
 
