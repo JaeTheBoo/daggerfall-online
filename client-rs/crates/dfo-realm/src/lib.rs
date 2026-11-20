@@ -8,4 +8,5 @@
 //! Every module reads JS-shaped values through [`js`], the crate's one shared-helpers file.
 
 pub mod dex;
+pub mod dungeon;
 pub mod js;
