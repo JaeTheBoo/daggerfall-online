@@ -91,10 +91,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             ("foe", [330.0, 56.0, 300.0, 18.0]),
             ("vitals", [16.0, 516.0, 220.0, 40.0]),
             ("hotbar", [300.0, 540.0, 360.0, 44.0]),
+            // the dummy pieces' stand-ins, where the JS page's flow stacks them
+            ("tracker", [0.0, 0.0, 960.0, 54.0]),
+            ("notices", [0.0, 54.0, 960.0, 36.0]),
+            ("midtext", [0.0, 90.0, 960.0, 18.0]),
+            ("netstatus", [0.0, 108.0, 960.0, 18.0]),
         ];
         let mut q = Quads::new();
         fill(&mut q, [0.0, 0.0, view.0, view.1], rgb(0x2a2f24, 1.0));
-        for (_, r) in &seen {
+        for (_, r) in &seen[..4] {
             fill(&mut q, *r, rgb(0x3a4031, 1.0));
         }
         for i in 0..3 {
@@ -102,7 +107,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         let prefs = dfo_ui_hud::layout::HudPrefs { locked: false, ..Default::default() };
         let layout = dfo_ui_hud::layout::HudLayout::default();
-        dfo_ui_hud::layout::HudEditor::new().draw(&mut q, &prefs, &layout, &seen, &shots.f3, view);
+        let mut editor = dfo_ui_hud::layout::HudEditor::new();
+        editor.ghosts = vec!["tracker", "notices", "midtext", "netstatus"];
+        editor.draw(&mut q, &prefs, &layout, &seen, &shots.f3, view);
         shots.save(&format!("uia-rs-hud-layout-{v}"), &q)?;
     }
     if want("town") {

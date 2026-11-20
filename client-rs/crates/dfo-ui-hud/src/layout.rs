@@ -146,11 +146,13 @@ pub struct HudPrefs {
     pub snap: bool,
     /// The Enhanced Plus skin is chosen: no other skin is customisable.
     pub enhanced: bool,
+    /// The Grimoire dress is on: its compass has a top and a bottom, so the turn-over press shows.
+    pub grimoire: bool,
 }
 
 impl Default for HudPrefs {
     fn default() -> Self {
-        HudPrefs { locked: true, bars_split: false, snap: true, enhanced: true }
+        HudPrefs { locked: true, bars_split: false, snap: true, enhanced: true, grimoire: false }
     }
 }
 
@@ -229,18 +231,32 @@ pub enum Handle {
 }
 
 /// `syncHandles`' places for a piece standing at `r`.
-pub fn handle_rects(p: &Piece, r: [f64; 4]) -> Vec<(Handle, [f64; 4])> {
+pub fn handle_rects(p: &Piece, r: [f64; 4], turn_shown: bool) -> Vec<(Handle, [f64; 4])> {
+    // the sheet's sizes with their 1 px borders: X 18, corner 14, edge bar 8 x 22
     let [x, y, w, h] = r;
     let top = (y - 18.0).max(2.0);
     let mut v =
-        vec![(Handle::Off, [x + w - 14.0, top, 16.0, 16.0]), (Handle::Scale, [x + w - 2.0, y + h - 2.0, 12.0, 12.0])];
+        vec![(Handle::Off, [x + w - 14.0, top, 18.0, 18.0]), (Handle::Scale, [x + w - 2.0, y + h - 2.0, 14.0, 14.0])];
     if p.len {
-        v.push((Handle::Len, [x + w + 2.0, y + h / 2.0 - 10.0, 6.0, 20.0]));
+        v.push((Handle::Len, [x + w + 2.0, y + h / 2.0 - 11.0, 8.0, 22.0]));
     }
-    if p.turn {
-        v.push((Handle::Turn, [x + w - 34.0, top, 16.0, 16.0]));
+    if p.turn && turn_shown {
+        v.push((Handle::Turn, [x + w - 34.0, top, 18.0, 18.0]));
     }
     v
+}
+
+/// `ghostOf`: the words of a dummy piece's stand-in while the editor shows it with nothing of its own to show.
+pub fn ghost_lines(id: &str) -> &'static [&'static str] {
+    match id {
+        "tracker" => &["Quest tracker (preview)", "Find the lost amulet", "Daggerfall"],
+        "notices" => &["Notification (preview)", "Quest updated (preview)"],
+        "midtext" => &["Screen message (preview)"],
+        "netstatus" => &["Online status (preview)"],
+        "party" => &["Party (preview)", "Companion", "Companion"],
+        "boss" => &["Boss (preview)"],
+        _ => &[],
+    }
 }
 
 /// The banner's box, its wrapped words and its buttons.
@@ -285,9 +301,13 @@ pub struct HudEditor {
     banner_grab: Option<(f64, f64)>,
     /// The FreeMouse key's name, for the banner.
     pub free_key: String,
+    /// The dummy pieces in `seen` that stand as previews: the editor writes their stand-in words.
+    pub ghosts: Vec<&'static str>,
 }
 
-const BANNER_SIZE: f64 = 13.0;
+/// The banner's words: the sheet sets 13 px sans; the FNT's advance is about 1.4 times wider, so its words take
+/// 9 px to keep the sheet's box and its 17 px rows.
+const BANNER_SIZE: f64 = 9.0;
 
 impl HudEditor {
     pub fn new() -> HudEditor {
@@ -354,7 +374,7 @@ impl HudEditor {
             if !prefs.editable(p) {
                 continue;
             }
-            if let Some((h, _)) = handle_rects(p, r).into_iter().find(|(_, hr)| in_rect(*hr, px, py)) {
+            if let Some((h, _)) = handle_rects(p, r, prefs.grimoire).into_iter().find(|(_, hr)| in_rect(*hr, px, py)) {
                 return Some((id, h, r));
             }
         }
@@ -536,7 +556,7 @@ impl HudEditor {
     fn banner_layout(&self, prefs: &HudPrefs, font: &Font, view: (f64, f64)) -> BannerLayout {
         // the sheet stands it at left 50%, so it shrinks to fit half the view; a tight banner breaks its buttons'
         // labels at their words, as the flex row does
-        let max_w = (view.0 - 24.0).min(view.0 / 2.0).max(200.0);
+        let max_w = (view.0 - 24.0).min(view.0 / 2.0).max(200.0).round();
         let labels = Self::buttons(prefs);
         let one_line: f64 = labels.iter().map(|(_, l)| text_w(font, l, BANNER_SIZE) + 30.0).sum();
         let words_full = text_w(font, &self.banner_text(), BANNER_SIZE);
@@ -545,14 +565,13 @@ impl HudEditor {
             labels.iter().map(|&(b, l)| (b, if tight { l.replace(": ", ":\n") } else { l.to_string() })).collect();
         let bw: Vec<f64> = labels
             .iter()
-            .map(|(_, l)| l.lines().map(|x| text_w(font, x, BANNER_SIZE)).fold(0.0, f64::max) + 20.0)
+            .map(|(_, l)| (l.lines().map(|x| text_w(font, x, BANNER_SIZE)).fold(0.0, f64::max) + 22.0).round())
             .collect();
         let buttons_w = bw.iter().map(|w| w + 10.0).sum::<f64>();
-        // the words keep a column of their own (the sheet's sans face sets them about 185 px wide here)
-        let words_w = (max_w - 28.0 - buttons_w).max(185.0);
-        let max_w = max_w.max(28.0 + words_w + buttons_w).min(view.0 - 24.0);
+        let words_w = (max_w - 28.0 - buttons_w).max(80.0);
         let lines = crate::kit::wrap(font, &self.banner_text(), BANNER_SIZE, words_w.max(80.0));
-        let h = (lines.len() as f64 * 17.0).max(24.0) + 18.0;
+        let h = (lines.len() as f64 * 17.0).max(24.0) + 17.0;
+        let h = h.round();
         let (x, y) = self.banner_at.unwrap_or(((view.0 - max_w) / 2.0, (view.1 * 0.3).round()));
         let mut bx = x + 14.0 + words_w + 10.0;
         let buttons = labels
@@ -560,7 +579,7 @@ impl HudEditor {
             .zip(&bw)
             .map(|((b, l), &w)| {
                 let bh = l.lines().count() as f64 * 17.0 + 10.0;
-                let r = [bx, y + (h - bh) / 2.0, w, bh];
+                let r = [bx, (y + (h - bh) / 2.0).round(), w, bh];
                 bx += w + 10.0;
                 (b, r, l)
             })
@@ -602,6 +621,13 @@ impl HudEditor {
             return;
         }
         for (id, r) in self.placed(layout, seen) {
+            if self.ghosts.contains(&id) {
+                for (i, l) in ghost_lines(id).iter().enumerate() {
+                    text(out, font, l, r[0], r[1] + 3.0 + i as f64 * 18.0, 13.0, rgb(0xd8cfae, 1.0));
+                }
+            }
+        }
+        for (id, r) in self.placed(layout, seen) {
             let Some(p) = piece_of(id) else { continue };
             if !prefs.editable(p) || r[2] <= 2.0 || r[3] <= 2.0 {
                 continue;
@@ -614,12 +640,16 @@ impl HudEditor {
                 dashed(out, r, 2.0, 3.0, ink);
             }
             // the name over the top-left corner
-            let nw = text_w(font, p.name, 11.0) + 12.0;
-            let tag = [r[0].max(2.0), (r[1] - 19.0).max(2.0), nw, 17.0];
+            let nw = text_w(font, p.name, 11.0) + 15.0;
+            let tag = [r[0].max(2.0), (r[1] - 19.0).max(2.0), nw, 19.0];
+            fill(out, [tag[0] - 1.0, tag[1] - 1.0, tag[2] + 2.0, tag[3] + 3.0], [0.0, 0.0, 0.0, 0.25]);
             fill(out, tag, rgb(0xe0b070, 1.0));
             border(out, tag, 1.0, rgb(0x3a2a14, 1.0));
-            text(out, font, p.name, tag[0] + 6.0, tag[1] + 3.0, 11.0, rgb(0x0e1013, 1.0));
-            for (h, hr) in handle_rects(p, r) {
+            // the sheet sets the name at weight 600: struck twice, a pixel apart
+            for dx in [0.0, 1.0] {
+                text(out, font, p.name, tag[0] + 7.0 + dx, tag[1] + 5.0, 11.0, rgb(0x0e1013, 1.0));
+            }
+            for (h, hr) in handle_rects(p, r, prefs.grimoire) {
                 let (bg, glyph) = match h {
                     Handle::Off if o.off => (rgb(0x4f7a3a, 1.0), "+"),
                     Handle::Off => (rgb(0xb8402e, 1.0), "x"),
@@ -641,11 +671,16 @@ impl HudEditor {
             fill(out, [0.0, y, view.0, 1.0], guide);
         }
         let (r, lines, buttons) = self.banner_layout(prefs, font, view);
+        // box-shadow 0 4px 14px rgba(0,0,0,0.5), as rings that fade outward
+        for i in (1..=7).rev() {
+            let k = f64::from(i) * 2.0;
+            border(out, [r[0] - k, r[1] + 4.0 - k, r[2] + 2.0 * k, r[3] + 2.0 * k], 2.0, [0.0, 0.0, 0.0, 0.035]);
+        }
         fill(out, r, rgb(0x0e1013, 0.92));
         border(out, r, 2.0, rgb(0xc08a3e, 1.0));
         let ty = r[1] + (r[3] - lines.len() as f64 * 17.0) / 2.0 + 2.0;
         for (i, l) in lines.iter().enumerate() {
-            text(out, font, l, r[0] + 14.0, ty + i as f64 * 17.0, BANNER_SIZE, rgb(0xd8cfae, 1.0));
+            text(out, font, l, r[0] + 16.0, ty + i as f64 * 17.0, BANNER_SIZE, rgb(0xd8cfae, 1.0));
         }
         for (b, br, l) in buttons {
             if b == BannerButton::Lock {
@@ -656,7 +691,7 @@ impl HudEditor {
             let c = if b == BannerButton::Lock { rgb(0x0e1013, 1.0) } else { rgb(0xd8cfae, 1.0) };
             for (i, part) in l.lines().enumerate() {
                 let pw = text_w(font, part, BANNER_SIZE);
-                text(out, font, part, br[0] + (br[2] - pw) / 2.0, br[1] + 6.0 + i as f64 * 17.0, BANNER_SIZE, c);
+                text(out, font, part, br[0] + (br[2] - pw) / 2.0, br[1] + 8.0 + i as f64 * 17.0, BANNER_SIZE, c);
             }
         }
     }
