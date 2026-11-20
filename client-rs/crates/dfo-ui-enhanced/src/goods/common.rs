@@ -372,6 +372,12 @@ pub fn tile<R: Clone>(s: &mut Sheet<R>, v: &View, r: Rect, line: &ItemLine, look
     if let Some(t) = line.rarity {
         rim(s, r, t.color());
     }
+    tile_face(s, v, r, line, look);
+}
+
+/// What a tile holds, on no ground of its own (the pack's list rows: `.pack-shell .itemrow .tile`, border 0): the
+/// picture or the initials, the wear bar, the count and the marks.
+pub fn tile_face<R: Clone>(s: &mut Sheet<R>, v: &View, r: Rect, line: &ItemLine, look: Look) {
     let k = v.kit();
     let room = r.inset(4.0);
     match line.icon {

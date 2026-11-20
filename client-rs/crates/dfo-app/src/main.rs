@@ -30,6 +30,7 @@ mod hud;
 mod input;
 mod intro;
 mod itemart;
+mod junction;
 mod offline;
 mod outdoor;
 mod panels;

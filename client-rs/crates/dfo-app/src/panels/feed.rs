@@ -6,6 +6,15 @@
 //! [`dfo_intent::WorldSource`] rather than in its [`dfo_intent::WorldView`]. Every field's offline default is None or
 //! empty: the window does not open, the layer does not draw.
 
+use dfo_ui_desk::itemmaker::ItemMakerState;
+use dfo_ui_desk::profile::ProfileView;
+use dfo_ui_desk::pvpmenu::PvpMenuView;
+use dfo_ui_desk::shipyard::ShipyardState;
+use dfo_ui_desk::sky::SkyState;
+use dfo_ui_desk::social::PeerActions;
+use dfo_ui_desk::spyglass::{GlassKeys, GlassModel};
+use dfo_ui_desk::stats::StatsView;
+use dfo_ui_desk::wyrd::WyrdState;
 use dfo_ui_social::account::AccountState;
 use dfo_ui_social::broker::BrokerState;
 use dfo_ui_social::chargen::ChargenView;
@@ -160,6 +169,24 @@ pub struct Feed {
     pub review: S<dyn ReviewState>,
     pub history: S<dyn HistoryState>,
     pub uv: S<dyn UvState>,
+    // dfo-ui-desk
+    /// The bank's purchase window: ships (else houses) and its rows (`price_row`'s words, the model shown).
+    pub bank: Option<(bool, Vec<dfo_ui_desk::bank::PurchaseRow>)>,
+    pub item_maker: S<dyn ItemMakerState>,
+    /// A peer's social menu: their name, socket id and what may be done with them.
+    pub peer_menu: Option<(String, String, PeerActions)>,
+    /// The spyglass held up: the card on the ship in the glass and the keys' names.
+    pub glass: Option<(GlassModel, GlassKeys)>,
+    pub lock: Option<super::desk::LockDoor>,
+    pub wyrd: S<dyn WyrdState>,
+    pub shipyard: S<dyn ShipyardState>,
+    /// A peer's profile card: their socket id and what the world answered.
+    pub profile_card: Option<(String, ProfileView)>,
+    pub stats_card: Option<StatsView>,
+    pub sky: S<dyn SkyState>,
+    pub pvp_kit: Option<PvpMenuView>,
+    /// A witch's door is open: the coven's popup shows.
+    pub coven: bool,
 }
 
 /// The wild zone map: the mask, its ink, the places named on it, the legend's switches and its words.
