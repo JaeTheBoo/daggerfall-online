@@ -934,10 +934,15 @@ name = "dfo-ui-cards"
 version = "0.1.0"
 dependencies = [
  "dfo-assets",
+ "dfo-netrest",
  "dfo-render",
+ "dfo-scene",
  "dfo-ui",
+ "dfo-ui-enhanced",
+ "dfo-ui-systems",
  "dfo-ui-world",
  "png",
+ "serde_json",
 ]
 
 [[package]]
@@ -945,11 +950,17 @@ name = "dfo-ui-desk"
 version = "0.1.0"
 dependencies = [
  "dfo-actors",
+ "dfo-arena",
  "dfo-assets",
  "dfo-render",
+ "dfo-society",
+ "dfo-trades",
  "dfo-ui",
+ "dfo-ui-cards",
+ "dfo-ui-social",
  "dfo-ui-world",
  "png",
+ "serde_json",
 ]
 
 [[package]]
@@ -970,7 +981,12 @@ dependencies = [
  "dfo-assets",
  "dfo-render",
  "dfo-ui",
+ "dfo-ui-enhanced",
+ "dfo-ui-social",
+ "dfo-ui-world",
  "png",
+ "serde_json",
+ "tiny-skia",
 ]
 
 [[package]]
@@ -980,7 +996,9 @@ dependencies = [
  "dfo-assets",
  "dfo-render",
  "dfo-ui",
+ "dfo-ui-enhanced",
  "dfo-ui-systems",
+ "naga",
  "png",
  "serde_json",
 ]
