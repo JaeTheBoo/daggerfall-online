@@ -2,9 +2,30 @@
 //! intents it sends. Each module ports one JS file and names it; `conformance/sysa/<part>.mjs` holds it to the JS.
 //! Drawing, sound and the DOM belong to the second track and are left out.
 
+// `!(x > 0)` is the JS's own test: it is true for NaN, which `x <= 0` is not.
+#![allow(clippy::neg_cmp_op_on_partial_ord)]
+
 pub mod js;
 
 // Part a: acquireWatch.js .. courtRulesDoor.js
+pub mod affiliations;
+pub mod alchemy_items;
+pub mod belt_lantern;
+pub mod blow_taken;
+pub mod boat_cabin_ownership;
+pub mod bookshelf;
+pub mod breach_book;
+pub mod breath;
+pub mod bulletin_board;
+pub mod cape_shown;
+pub mod caravan_visit;
+pub mod chapter_act;
+pub mod compass_words;
+pub mod concealment;
+pub mod container_preview;
+pub mod containers;
+pub mod counter_service_ask;
+pub mod court_rules;
 
 // --------------------------------------------------------------------------------------------------------------
 // --------------------------------------------------------------------------------------------------------------

@@ -7,6 +7,13 @@ description = "Client rules of the remaining game systems (src/systems, list a):
 
 [dependencies]
 dfo-motor = { path = "../dfo-motor" }
+# rules already ported that these systems read: alchemy's recipes, chapters, guilds, homes, decor, wagons
+dfo-magic = { path = "../dfo-magic" }
+dfo-events = { path = "../dfo-events" }
+dfo-society = { path = "../dfo-society" }
+dfo-seats = { path = "../dfo-seats" }
+dfo-tail = { path = "../dfo-tail" }
+dfo-travel = { path = "../dfo-travel" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 

@@ -156,6 +156,61 @@ pub fn js_stringify(v: &serde_json::Value) -> String {
     }
 }
 
+// Part a helpers
+
+/// A JSON value as a JS number when it is one (`typeof v === 'number'`), else None.
+pub fn as_num(v: Option<&serde_json::Value>) -> Option<f64> {
+    v.and_then(serde_json::Value::as_f64)
+}
+
+/// `Number.isSafeInteger(v)` for a JSON value.
+pub fn safe_int(v: Option<&serde_json::Value>) -> Option<f64> {
+    as_num(v).filter(|x| is_safe_integer(*x))
+}
+
+/// `Number.isInteger(v)` for a JSON value.
+pub fn int_of(v: Option<&serde_json::Value>) -> Option<f64> {
+    as_num(v).filter(|x| is_integer(*x))
+}
+
+/// `Number.isFinite(v)` for a JSON value.
+pub fn finite(v: Option<&serde_json::Value>) -> Option<f64> {
+    as_num(v).filter(|x| x.is_finite())
+}
+
+/// `v === true` for a JSON value.
+pub fn is_true(v: Option<&serde_json::Value>) -> bool {
+    matches!(v, Some(serde_json::Value::Bool(true)))
+}
+
+/// `Number(v)` for a JSON value (`undefined` reads NaN, `null` 0).
+pub fn to_number(v: Option<&serde_json::Value>) -> f64 {
+    use serde_json::Value;
+    match v {
+        None => f64::NAN,
+        Some(Value::Null) => 0.0,
+        Some(Value::Bool(b)) => f64::from(u8::from(*b)),
+        Some(Value::Number(n)) => n.as_f64().unwrap_or(f64::NAN),
+        Some(Value::String(s)) => number(s),
+        Some(Value::Array(a)) if a.is_empty() => 0.0,
+        Some(Value::Array(a)) if a.len() == 1 => to_number(a.first()),
+        Some(_) => f64::NAN,
+    }
+}
+
+/// A JS number as JSON: whole numbers as integers, -0 kept (the fixtures tag it); NaN and the infinities as null.
+pub fn jnum(x: f64) -> serde_json::Value {
+    if x.is_finite() {
+        if is_safe_integer(x) && !(x == 0.0 && x.is_sign_negative()) {
+            serde_json::Value::from(x as i64)
+        } else {
+            serde_json::Value::from(x)
+        }
+    } else {
+        serde_json::Value::Null
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
