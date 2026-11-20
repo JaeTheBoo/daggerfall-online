@@ -14,17 +14,8 @@ pub fn round(x: f64) -> f64 {
     }
 }
 
-pub fn sin(x: f64) -> f64 {
-    libm::sin(x)
-}
-
-pub fn cos(x: f64) -> f64 {
-    libm::cos(x)
-}
-
-pub fn atan2(y: f64, x: f64) -> f64 {
-    libm::atan2(y, x)
-}
+// V8's own fdlibm 5.3 (dfo-mw's port): the libm crate's newer argument reduction rounds some angles an ulp apart.
+pub use dfo_mw::jsmath::v8math::{atan2, cos, sin};
 
 pub const PI: f64 = std::f64::consts::PI;
 

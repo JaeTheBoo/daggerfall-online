@@ -8,6 +8,9 @@ description = "ARENA2 blocks laid out as the JS client lays them out (src/world)
 [dependencies]
 dfo-assets = { path = "../dfo-assets" }
 dfo-render = { path = "../dfo-render" }
+# V8's own Math.sin, cos and atan2 (fdlibm 5.3, its argument reduction too): the libm crate rounds some angles an ulp
+# apart, and a maker's vertex then hashes apart from the JS's
+dfo-mw = { path = "../dfo-mw" }
 serde.workspace = true
 serde_json.workspace = true
 # fdlibm's sin, cos and atan2 (musl's port), the functions V8's Math calls: a maker's texels and vertices round as the

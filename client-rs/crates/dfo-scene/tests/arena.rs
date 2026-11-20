@@ -53,7 +53,7 @@ fn tiers(x: f64, z: f64) -> Option<f64> {
     if r > 36.0 {
         return Some(20.0);
     }
-    Some(5.5 + ((r - 21.0) / 1.5).floor() * 0.6 + if libm::sin(x * 0.3) > 0.95 { 3.0 } else { 0.0 })
+    Some(5.5 + ((r - 21.0) / 1.5).floor() * 0.6 + if dfo_scene::makers::js::sin(x * 0.3) > 0.95 { 3.0 } else { 0.0 })
 }
 
 /// V8's Math.hypot for two (scaled, compensated) - mesh::js_hypot is the crate's own.
