@@ -107,4 +107,3 @@ const city = (() => {
 })();
 write('townplan', out);
 write('townstand', { capitals, capitalEnds, gates, city });
-console.log(out.map((o) => JSON.stringify(o.counts)).join('\n'));
