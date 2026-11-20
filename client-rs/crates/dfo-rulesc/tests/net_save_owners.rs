@@ -63,7 +63,12 @@ fn save_owners() {
             }
             "withServerSet" => Value::Object(so::with_server_set(&map(a(args, 0)), &map(a(args, 1)))),
             "mergeServerFields" => {
-                let r = o.merge_server_fields(&map(a(args, 1)), &map(a(args, 2)), f(args, 3), a(args, 4).filter(|v| !v.is_null()));
+                let r = o.merge_server_fields(
+                    &map(a(args, 1)),
+                    &map(a(args, 2)),
+                    f(args, 3),
+                    a(args, 4).filter(|v| !v.is_null()),
+                );
                 json!({ "save": r.save, "kept": r.kept, "told": r.told, "fields": r.fields, "held": r.held })
             }
             _ => Value::String(format!("unported {name}")),

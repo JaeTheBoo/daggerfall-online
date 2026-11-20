@@ -21,14 +21,18 @@ fn chain() {
         let label = |k: &str| format!("N({k})");
         match name {
             "CHAIN_WORKS" => json!(cl::chain_works_all().map(|r| r.id.clone()).collect::<Vec<_>>()),
-            "producersOf" => json!(cl::producers_of(args[0].as_str().unwrap_or("")).iter().map(|r| r.id.clone()).collect::<Vec<_>>()),
+            "producersOf" => {
+                json!(cl::producers_of(args[0].as_str().unwrap_or("")).iter().map(|r| r.id.clone()).collect::<Vec<_>>())
+            }
             "chainPlan" => {
                 let inputs = args[0].as_array().cloned().unwrap_or_default();
                 let room = args[3].clone();
                 let room_of = move |k: &str| room.get(k).map_or(f64::INFINITY, common::f);
                 cl::chain_plan(&inputs, &held(&args[1]), &track, &room_of).to_json()
             }
-            "chainNeeded" => json!(cl::chain_needed(args[0].as_array().map_or(&[][..], Vec::as_slice), &held(&args[1]))),
+            "chainNeeded" => {
+                json!(cl::chain_needed(args[0].as_array().map_or(&[][..], Vec::as_slice), &held(&args[1])))
+            }
             "refinedText" => {
                 let tracks = args[1].clone();
                 let track = move |p: &str| tracks.get(p).filter(|t| !t.is_null()).cloned();
@@ -39,7 +43,14 @@ fn chain() {
             "chainWorks" => {
                 let ws: Vec<ChainWork> = args[0]
                     .as_array()
-                    .map(|a| a.iter().map(|w| ChainWork { id: w["id"].as_str().unwrap_or("").into(), count: common::f(&w["count"]) }).collect())
+                    .map(|a| {
+                        a.iter()
+                            .map(|w| ChainWork {
+                                id: w["id"].as_str().unwrap_or("").into(),
+                                count: common::f(&w["count"]),
+                            })
+                            .collect()
+                    })
                     .unwrap_or_default();
                 json!(cl::chain_works(&ws).iter().map(|w| json!({ "id": w.id, "count": w.count })).collect::<Vec<_>>())
             }

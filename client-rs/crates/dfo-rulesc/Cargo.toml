@@ -16,6 +16,8 @@ dfo-intent = { path = "../dfo-intent" }
 dfo-travel = { path = "../dfo-travel" }
 # the professions' works, materials and names (professionLaw.js) the chain, master and temper laws read
 dfo-trades = { path = "../dfo-trades" }
+# The elite-gate floor law (egFloor.js) builds on its shapes, hazards and vents.
+dfo-events = { path = "../dfo-events" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 

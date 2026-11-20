@@ -165,7 +165,9 @@ fn yard_key_ok(k: &str) -> bool {
 }
 
 fn chart_row(v: &Value) -> bool {
-    arr(Some(v)).is_some_and(|a| a.len() == 2 && whole(a.first(), 0.0, U32) && n(a.get(1)).is_some_and(|x| x == 0.0 || x == 1.0))
+    arr(Some(v)).is_some_and(|a| {
+        a.len() == 2 && whole(a.first(), 0.0, U32) && n(a.get(1)).is_some_and(|x| x == 0.0 || x == 1.0)
+    })
 }
 
 /// `JOB_ID_RE`: `^-?\d{1,5},-?\d{1,5}:\d{1,7}:\d{1,2}$`.
@@ -261,9 +263,8 @@ fn yard_ship(v: &Value) -> bool {
             && n(s.get("h")).is_some_and(|h| (0.0..=4.0).contains(&h))
             && whole(s.get("v"), 0.0, YARD_VALUE_MOST)
             && s.get("c").is_none_or(|c| whole(Some(c), 0.0, YARD_CREW_MOST))
-            && s.get("r").is_none_or(|r| {
-                rec(Some(r)).is_some_and(|r| r.iter().all(|(k, x)| yard_key_ok(k) && tier_count(x)))
-            })
+            && s.get("r")
+                .is_none_or(|r| rec(Some(r)).is_some_and(|r| r.iter().all(|(k, x)| yard_key_ok(k) && tier_count(x))))
     })
 }
 
@@ -324,7 +325,9 @@ pub fn field_law(key: &str, v: &Value) -> Option<bool> {
         "skills" | "skillUses" | "skillProgress" => arr(Some(v))
             .is_some_and(|a| a.len() <= SKILL_SLOTS && a.iter().all(|s| s.is_null() || slot_value_ok(key, s))),
         "bankAccounts" => arr(Some(v)).is_some_and(|a| a.len() <= REGION_ROWS_MOST && a.iter().all(account_row)),
-        "houses" => arr(Some(v)).is_some_and(|a| a.len() <= REGION_ROWS_MOST && a.iter().all(|h| h.is_null() || h.is_object())),
+        "houses" => {
+            arr(Some(v)).is_some_and(|a| a.len() <= REGION_ROWS_MOST && a.iter().all(|h| h.is_null() || h.is_object()))
+        }
         "ownedShip" => x.is_some_and(|x| x == -1.0 || x == 0.0 || x == 1.0),
         "shipCrossed" => v.is_boolean(),
         "sceneDecorPaid" => rec(Some(v)).is_some_and(|m| {
@@ -337,7 +340,9 @@ pub fn field_law(key: &str, v: &Value) -> Option<bool> {
         "yardShips" => list_ok(v, YARD_SHIPS_MOST, yard_ship).is_some_and(|a| unique_by(a, |s| s.get("u"))),
         "yardCargo" => rec(Some(v)).is_some_and(|m| {
             m.len() <= YARD_GOODS_MOST
-                && m.iter().all(|(k, n)| yard_key_ok(k) && is_safe(Some(n)) && n.as_f64().is_some_and(|c| c > 0.0 && c <= YARD_GOOD_MOST))
+                && m.iter().all(|(k, n)| {
+                    yard_key_ok(k) && is_safe(Some(n)) && n.as_f64().is_some_and(|c| c > 0.0 && c <= YARD_GOOD_MOST)
+                })
         }),
         "yardCharts" => list_ok(v, YARD_CHARTS_MOST, chart_row).is_some_and(|a| unique_by(a, |c| c.get(0))),
         "yardJobs" => list_ok(v, YARD_JOBS_MOST, job_row).is_some_and(|a| unique_by(a, |c| c.get(0))),
@@ -630,7 +635,13 @@ impl Owners {
     ///
     /// shortcut: the held clock is read for its clock fields alone (dfo-travel `held_of`); the books a home's clock
     /// also carries pass through as given, not re-read. Upgrade when the home's books are ported.
-    pub fn merge_server_fields(&self, fields: &Map<String, Value>, save: &Map<String, Value>, now: f64, held: Option<&Value>) -> Merged {
+    pub fn merge_server_fields(
+        &self,
+        fields: &Map<String, Value>,
+        save: &Map<String, Value>,
+        now: f64,
+        held: Option<&Value>,
+    ) -> Merged {
         let mut out = save.clone();
         let mut kept: Vec<String> = Vec::new();
         let mut keys: Vec<&String> = fields.keys().collect();
@@ -672,10 +683,7 @@ impl Owners {
                 is_page = true;
             } else if rule == "once" && unset(have) {
                 is_page = true;
-            } else if rule == "rises"
-                && is_safe(page)
-                && !(crate::js::to_number(have) >= n(page).unwrap_or(f64::NAN))
-            {
+            } else if rule == "rises" && is_safe(page) && !(crate::js::to_number(have) >= n(page).unwrap_or(f64::NAN)) {
                 is_page = true;
             } else if rule == "book" && book_within(have, page) {
                 is_page = true;
@@ -709,8 +717,10 @@ impl Owners {
             .or_else(|| clock_of(fields.get("held")))
             .unwrap_or_else(|| serde_json::to_value(dfo_travel::held::new_held()).unwrap_or(Value::Null));
         if !same_value(fields.get("restNightAt"), save.get("restNightAt")) {
-            let was = if is_safe(fields.get("restNightAt")) { n(fields.get("restNightAt")).unwrap_or(-1.0) } else { -1.0 };
-            let stamp = if is_safe(save.get("restNightAt")) { n(save.get("restNightAt")).unwrap_or(-1.0) } else { -1.0 };
+            let was =
+                if is_safe(fields.get("restNightAt")) { n(fields.get("restNightAt")).unwrap_or(-1.0) } else { -1.0 };
+            let stamp =
+                if is_safe(save.get("restNightAt")) { n(save.get("restNightAt")).unwrap_or(-1.0) } else { -1.0 };
             let cm = out.get("classicMinutes");
             let rises = stamp > was && sane_clock(cm) && stamp <= n(cm).unwrap_or(f64::NAN);
             let h = dfo_travel::held::held_of(&clock);
@@ -802,9 +812,7 @@ fn unset(v: Option<&Value>) -> bool {
 }
 
 fn empty(v: Option<&Value>) -> bool {
-    unset(v)
-        || arr(v).is_some_and(Vec::is_empty)
-        || rec(v).is_some_and(Map::is_empty)
+    unset(v) || arr(v).is_some_and(Vec::is_empty) || rec(v).is_some_and(Map::is_empty)
 }
 
 /// `sameValue`: two values the same, a missing field equal to null.
@@ -958,7 +966,10 @@ pub fn summary_owned(summary: Option<&Value>, save: Option<&Value>) -> Option<Va
     let Some(m) = rec(summary) else { return summary.cloned() };
     let mut out = m.clone();
     let s = |k: &str| save.and_then(|s| s.get(k));
-    out.insert("level".into(), if is_safe(s("level")) { s("level").cloned().unwrap_or(Value::Null) } else { Value::Null });
+    out.insert(
+        "level".into(),
+        if is_safe(s("level")) { s("level").cloned().unwrap_or(Value::Null) } else { Value::Null },
+    );
     let name = s("career").and_then(|c| c.get("name")).filter(|v| v.is_string()).cloned();
     out.insert("className".into(), name.unwrap_or(Value::Null));
     out.insert("race".into(), s("race").filter(|v| v.is_string()).cloned().unwrap_or(Value::Null));
@@ -986,7 +997,8 @@ pub fn with_act_slots(save: &Map<String, Value>, judged: Option<&Value>, set: &M
             rest.insert(key.clone(), v.clone());
             continue;
         };
-        let was_v = judged.and_then(|j| j.get(key.as_str())).filter(|w| w.is_array()).cloned().unwrap_or(Value::Array(vec![]));
+        let was_v =
+            judged.and_then(|j| j.get(key.as_str())).filter(|w| w.is_array()).cloned().unwrap_or(Value::Array(vec![]));
         let was = was_v.as_array().cloned().unwrap_or_default();
         if key == "skillUses" {
             for i in 0..list.len() {

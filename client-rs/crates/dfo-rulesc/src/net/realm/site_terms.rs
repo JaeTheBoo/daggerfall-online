@@ -33,9 +33,8 @@ pub fn site_terms_ok(pool: Option<&Value>, t: Option<&Value>) -> bool {
     let Some(m) = rec(t) else { return false };
     if s(pool) == Some("hideout") {
         return m.len() == 1
-            && arr(m.get("rb")).is_some_and(|rb| {
-                !rb.is_empty() && rb.len() <= SITE_ROBBED_MAX && rb.iter().all(robbed_ok)
-            });
+            && arr(m.get("rb"))
+                .is_some_and(|rb| !rb.is_empty() && rb.len() <= SITE_ROBBED_MAX && rb.iter().all(robbed_ok));
     }
     if s(pool) != Some("remains") || !m.keys().all(|k| REMAINS_KEYS.contains(&k.as_str())) {
         return false;

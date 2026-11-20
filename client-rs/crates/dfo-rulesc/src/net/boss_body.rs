@@ -48,11 +48,8 @@ pub struct BodyConfig {
 }
 
 /// `BODY_DEFAULT`.
-pub const BODY_DEFAULT: BodyConfig = BodyConfig {
-    enforce: false,
-    body: Line { depth: 1.0, per_s: 0.05 },
-    hull: Line { depth: 0.15, per_s: 0.012 },
-};
+pub const BODY_DEFAULT: BodyConfig =
+    BodyConfig { enforce: false, body: Line { depth: 1.0, per_s: 0.05 }, hull: Line { depth: 0.15, per_s: 0.012 } };
 
 fn line_of(v: &Value) -> Option<Line> {
     let m = v.as_object()?;

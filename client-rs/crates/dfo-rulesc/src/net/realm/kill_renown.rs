@@ -51,7 +51,9 @@ pub fn kill_renown_of(ev: Option<&Value>) -> Value {
 /// `killRegionsOk`: one region for each of `n` kills, each a seat's region or none.
 pub fn kill_regions_ok(g: Option<&Value>, n: usize) -> bool {
     g.is_none()
-        || arr(g).is_some_and(|a| a.len() == n && a.iter().all(|v| is_num(Some(v), KILL_REGION_NONE) || seat_region_ok(Some(v))))
+        || arr(g).is_some_and(|a| {
+            a.len() == n && a.iter().all(|v| is_num(Some(v), KILL_REGION_NONE) || seat_region_ok(Some(v)))
+        })
 }
 
 /// `killPartiesOk`: one party for each of `n` kills' levels, each 1 to a party's most.

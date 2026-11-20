@@ -30,7 +30,8 @@ pub fn stock_kind_most(k: &str) -> Option<f64> {
 pub fn stock_at_ok(at: Option<&Value>) -> bool {
     let Some(at) = s(at) else { return false };
     let Some((k, i)) = at.split_once(':') else { return false };
-    let digits = i.len() <= 4 && !i.is_empty() && i.bytes().all(|c| c.is_ascii_digit()) && (i == "0" || !i.starts_with('0'));
+    let digits =
+        i.len() <= 4 && !i.is_empty() && i.bytes().all(|c| c.is_ascii_digit()) && (i == "0" || !i.starts_with('0'));
     match (stock_kind_most(k), digits) {
         (Some(most), true) => i.parse::<f64>().is_ok_and(|n| n < most),
         _ => false,

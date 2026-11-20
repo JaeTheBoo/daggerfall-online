@@ -7,3 +7,5 @@ pub mod v;
 pub mod chain_law;
 // bossBody.js
 pub mod boss_body;
+// eliteGates/
+pub mod elite_gates;

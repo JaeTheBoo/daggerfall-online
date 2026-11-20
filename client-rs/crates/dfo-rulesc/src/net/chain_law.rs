@@ -275,7 +275,8 @@ pub fn chain_works(works: &[ChainWork]) -> Vec<ChainWork> {
         .into_iter()
         .flat_map(|w| {
             let parts = (w.count / SMELT_MAX).ceil().max(0.0) as usize;
-            (0..parts).map(move |i| ChainWork { id: w.id.clone(), count: SMELT_MAX.min(w.count - i as f64 * SMELT_MAX) })
+            (0..parts)
+                .map(move |i| ChainWork { id: w.id.clone(), count: SMELT_MAX.min(w.count - i as f64 * SMELT_MAX) })
         })
         .collect()
 }
@@ -321,8 +322,7 @@ pub fn refined_text(refined: Option<&Value>, name: &dyn Fn(&str) -> String, trac
         return String::new();
     }
     let ns = crate::js::number_to_string;
-    let xps: Vec<String> =
-        xp.0.iter().map(|(p, n)| format!("+{} {} experience", ns(*n), profession_name(p))).collect();
+    let xps: Vec<String> = xp.0.iter().map(|(p, n)| format!("+{} {} experience", ns(*n), profession_name(p))).collect();
     let goods: Vec<String> = made.0.iter().map(|(k, n)| format!("{} x{}", name(k), ns(*n))).collect();
     let tail = if xps.is_empty() { String::new() } else { format!(" ({})", xps.join(", ")) };
     format!("Refined first: {}{tail}.", goods.join(", "))

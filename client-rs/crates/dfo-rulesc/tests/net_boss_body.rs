@@ -56,12 +56,18 @@ fn script(l: Line, ops: &[Value]) -> Value {
                 .as_array()
                 .map(|a| {
                     a.iter()
-                        .map(|b| CensusBody { sub: b["sub"].as_str().unwrap_or("").into(), dead: b["dead"].as_bool().unwrap_or(false) })
+                        .map(|b| CensusBody {
+                            sub: b["sub"].as_str().unwrap_or("").into(),
+                            dead: b["dead"].as_bool().unwrap_or(false),
+                        })
                         .collect()
                 })
                 .unwrap_or_default();
             let lives = op[4].as_bool().unwrap_or(true);
-            let out = bb::body_census(&mut fight, &bodies, common::f(&op[2]), l, op[3].as_bool().unwrap_or(false), &|_| lives);
+            let out =
+                bb::body_census(&mut fight, &bodies, common::f(&op[2]), l, op[3].as_bool().unwrap_or(false), &|_| {
+                    lives
+                });
             json!(out.iter().map(|b| json!({ "sub": b.sub, "dead": b.dead })).collect::<Vec<_>>())
         } else {
             got
@@ -81,7 +87,13 @@ fn boss_body() {
             "bodyConfig" => config(bb::body_config(a(args, 0))),
             "script" => script(line(&args[0]), args[1].as_array().map_or(&[][..], Vec::as_slice)),
             "bodyStruck" => json!(bb::body_struck(&mut Value::Null, 0.5, 1.0, bb::BODY_DEFAULT.body)),
-            "bodySaid" => json!(bb::body_said(&mut json!({}), Some(&json!(f64::NAN.to_string())), 1.0, bb::BODY_DEFAULT.body, SaidOpts::default())),
+            "bodySaid" => json!(bb::body_said(
+                &mut json!({}),
+                Some(&json!(f64::NAN.to_string())),
+                1.0,
+                bb::BODY_DEFAULT.body,
+                SaidOpts::default()
+            )),
             "bodyMeasureValid" => json!(bb::body_measure_valid(a(args, 0))),
             "deepIn" => {
                 let r = f(args, 0);
@@ -91,8 +103,10 @@ fn boss_body() {
             }
             "sayer" => {
                 let mut s = BodySayer::default();
-                let mut oks: std::collections::VecDeque<bool> =
-                    args[2].as_array().map(|a| a.iter().map(|b| b.as_bool().unwrap_or(false)).collect()).unwrap_or_default();
+                let mut oks: std::collections::VecDeque<bool> = args[2]
+                    .as_array()
+                    .map(|a| a.iter().map(|b| b.as_bool().unwrap_or(false)).collect())
+                    .unwrap_or_default();
                 let mut sent: Vec<Value> = Vec::new();
                 for st in args[1].as_array().cloned().unwrap_or_default() {
                     let mut send = |v: f64| {
