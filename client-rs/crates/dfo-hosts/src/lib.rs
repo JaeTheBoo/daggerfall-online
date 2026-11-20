@@ -34,3 +34,4 @@ pub mod snowfall;
 pub mod street;
 pub mod weather;
 pub mod windfall;
+pub mod windfall_model;

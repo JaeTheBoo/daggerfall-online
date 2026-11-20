@@ -9,6 +9,7 @@ description = "The scene hosts' display duties (src/scenes): what the street, th
 dfo-intent = { path = "../dfo-intent" }
 dfo-render = { path = "../dfo-render" }
 dfo-mobiles = { path = "../dfo-mobiles" }
+dfo-mw = { path = "../dfo-mw" }
 
 [dev-dependencies]
 serde_json = { workspace = true, features = ["float_roundtrip"] }
