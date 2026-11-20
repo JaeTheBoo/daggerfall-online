@@ -9,6 +9,9 @@
 //! the live mesh-node matrix (`into_deck`, `out_of_deck`). A bad extent (NaN, infinite) gives an empty deck.
 //! [`NavalDeck`] also answers dfo-sea's crew [`Deck`] questions.
 
+// the build walks several per-cell arrays side by side, by the JS's own cell index
+#![allow(clippy::needless_range_loop)]
+
 use std::collections::HashMap;
 
 use dfo_motor::jsmath::{ceil, cos, floor, hypot3, max, min, sq};
@@ -268,9 +271,9 @@ impl Bake {
             return false;
         }
         let nx = self.nx;
-        let mid = if n == j + 1 && n % nx != 0 {
+        let mid = if n == j + 1 && !n.is_multiple_of(nx) {
             Some(&self.mid_x[j])
-        } else if j == n + 1 && j % nx != 0 {
+        } else if j == n + 1 && !j.is_multiple_of(nx) {
             Some(&self.mid_x[n])
         } else if n == j + nx {
             Some(&self.mid_z[j])
@@ -1004,9 +1007,9 @@ impl NavalDeck {
         }
         let nx = self.g.nx;
         if n == j + 1 {
-            n % nx != 0 && fl[j] & 1 != 0
+            !n.is_multiple_of(nx) && fl[j] & 1 != 0
         } else if j == n + 1 {
-            j % nx != 0 && fl[n] & 1 != 0
+            !j.is_multiple_of(nx) && fl[n] & 1 != 0
         } else if n == j + nx {
             fl[j] & 2 != 0
         } else if j == n + nx {
@@ -1099,13 +1102,7 @@ impl NavalDeck {
             d: f64::INFINITY,
             qx: x,
             qz: z,
-            piece: if near {
-                p
-            } else if p > 0.0 {
-                p
-            } else {
-                0.0
-            },
+            piece: if near || p > 0.0 { p } else { 0.0 },
             level,
             band,
             near,

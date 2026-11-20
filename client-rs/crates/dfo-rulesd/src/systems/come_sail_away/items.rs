@@ -62,8 +62,8 @@ fn name_of(item: &Item) -> String {
 }
 
 /// `assignVariantsToShopItems(items, range)`: each deed a hull of 1..3, variant I, priced as it; each parts a Rowboat
-/// 'I'. `range(min, max)` is Random.Range's int form. Err where the C# would throw (a hull off the table).
-pub fn assign_variants_to_shop_items(items: &mut [Item], range: &mut dyn FnMut(f64, f64) -> f64) -> Result<(), ()> {
+/// 'I'. `range(min, max)` is Random.Range's int form. None where the C# would throw (a hull off the table).
+pub fn assign_variants_to_shop_items(items: &mut [Item], range: &mut dyn FnMut(f64, f64) -> f64) -> Option<()> {
     for item in items.iter_mut() {
         let (hull, deed) = if item.is_template(BOAT_DEED_TEMPLATE) {
             (range(1.0, 4.0), true)
@@ -73,12 +73,12 @@ pub fn assign_variants_to_shop_items(items: &mut [Item], range: &mut dyn FnMut(f
             continue;
         };
         item.set_num("message", boat_item_message(hull, 0.0));
-        item.set_num("value", at(&HULL_PRICES, hull).ok_or(())?);
+        item.set_num("value", at(&HULL_PRICES, hull)?);
         if !deed {
             item.set_num("weightInKg", HULL_WEIGHTS[0]);
         }
-        let name = boat_item_name(&name_of(item), hull, 0.0).ok_or(())?;
+        let name = boat_item_name(&name_of(item), hull, 0.0)?;
         item.set("name", Value::String(name));
     }
-    Ok(())
+    Some(())
 }
