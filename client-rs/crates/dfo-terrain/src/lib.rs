@@ -6,12 +6,11 @@
 //! feed the water pass ([`water`]); [`stream::StreamState`] holds the grid of pixels about the player and their rings.
 //!
 //! Roads on the Bay are Basic Roads' network painted into the tiles ([`roads`]); the world host's repairs to the Bay's
-//! data are [`bay`].
+//! data are [`bay`]; a town stands on its own outline ([`town`]); the Eltheric Ocean's ground is [`ether`]; the water
+//! pass's puddle masks are [`water::puddle_masks`]; [`pixel_mesh`] textures the far ring's strided grid too.
 //!
-//! A town stands on its own outline ([`town`]).
-//!
-//! Not here yet: the network past the Bay, the landforms, a walled round past the Bay, World of Daggerfall's smoothing, the forests
-//! and the zones' lands, the ecotone and the water bed.
+//! Not here yet: the network past the Bay (Arena's roads, the curves, the A* fallback), the landforms, a walled round
+//! past the Bay, World of Daggerfall's smoothing, the forests and the zones' lands, the ecotone and the water bed.
 
 pub mod bay;
 pub mod continent;

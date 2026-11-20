@@ -123,7 +123,7 @@ pub fn isle_of_cell(cx: i32, cy: i32) -> Option<Isle> {
         return None;
     }
     let haven = (cx, cy) == HAVEN_CELL;
-    let open = cx < 1 || cy < 1 || cy >= CELLS_H - 1 || cx > HAVEN_CELL.0;
+    let open = cx < 1 || !(1..CELLS_H - 1).contains(&cy) || cx > HAVEN_CELL.0;
     if !haven && open {
         return None;
     }

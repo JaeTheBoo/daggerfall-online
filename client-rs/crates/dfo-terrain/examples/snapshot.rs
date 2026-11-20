@@ -2,7 +2,7 @@
 //! neighbours three pixels out, drawn offscreen with dfo-render: each pixel's climate's ground records, Basic Roads'
 //! roads, the near ring's nature flats as billboards and, on the Bay, a location flattened to its own outline with its
 //! stamped tiles; past the near ring the far ring's stride-4 grid, textured. The Bay's data is repaired first as the
-//! world host does (coastal climates, steep locations). `height` lifts the camera (metres over the centre's top).
+//! world host does (coastal climates, steep locations); the Eltheric Ocean's ground stands in its own box. `height` lifts the camera (metres over the centre's top).
 //! Needs ARENA2 and the continent's bake (`node conformance/run-all.mjs` writes it).
 
 use dfo_assets::baseimage::{get_color32, get_color32_default};
@@ -14,6 +14,7 @@ use dfo_assets::woods::WoodsFile;
 use dfo_render::{BillboardBatch, Camera, Fog, Gpu, Lighting, Renderer, SceneData, TexKey};
 use dfo_terrain::bay::{dilate_coastal_climate, location_pixels, smooth_location_neighbourhood};
 use dfo_terrain::continent::{Continent, GroundWoods};
+use dfo_terrain::ether::{ether_climate, EtherWoods};
 use dfo_terrain::nature::layout_nature_in;
 use dfo_terrain::roads::{default_dir, RoadNet};
 use dfo_terrain::town::set_town_tiles;
@@ -58,7 +59,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut maps = MapsFile::new(&maps_bytes, &read(&arena2, "CLIMATE.PAK")?, &read(&arena2, "POLITIC.PAK")?)?;
     dilate_coastal_climate(&mut maps.climate_pak.buffer, 2);
     smooth_location_neighbourhood(&location_pixels(&maps), &mut woods.height_map, 20);
-    let ground = GroundWoods { bay: &woods, continent: &continent };
+    let land = GroundWoods { bay: &woods, continent: &continent };
+    let ground = EtherWoods { under: &land };
     let net = RoadNet::load(&default_dir())?;
     let roads = Some(RoadJob { net: &net, water: true, smooth: true });
     let blocks_bytes = read(&arena2, "BLOCKS.BSA")?;
@@ -76,7 +78,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         for dx in -3..=3i32 {
             let near = dx.abs() <= 1 && dy.abs() <= 1;
             let (x, y) = (px + dx, py + dy);
-            let climate = world_climate_settings(ground.climate(&maps, x, y));
+            let climate = world_climate_settings(ether_climate(x, y, || land.climate(&maps, x, y)));
             let (archive, nature) = (climate.ground_archive as u16, climate.nature_archive as u16);
             let town = if in_bay(x, y) { location_at(&maps, x, y) } else { None };
             let mut rect = None;
