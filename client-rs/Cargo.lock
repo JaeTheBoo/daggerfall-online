@@ -417,8 +417,13 @@ name = "dfo-app"
 version = "0.1.0"
 dependencies = [
  "dfo-assets",
+ "dfo-audio",
+ "dfo-intent",
+ "dfo-mobiles",
  "dfo-render",
  "dfo-scene",
+ "dfo-terrain",
+ "dfo-ui",
  "png",
  "winit",
 ]
@@ -437,6 +442,14 @@ version = "0.1.0"
 dependencies = [
  "cpal",
  "dfo-assets",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-intent"
+version = "0.1.0"
+dependencies = [
+ "serde",
  "serde_json",
 ]
 
