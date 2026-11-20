@@ -308,7 +308,6 @@ impl WreckLook {
 mod tests {
     use super::*;
     use crate::events::fnv_f32;
-    use crate::marks::js_hypot;
 
     /// The Node run's hand-made wing `k` (Float32 arrays, as the JS's).
     fn wing_model(k: f64) -> ModelMesh {
@@ -318,7 +317,7 @@ mod tests {
             m.positions
                 .extend([sin(fi * 1.7 + k) * 3.3, fi * 0.37 - k, cos(fi * 0.9 * k + 1.0) * 2.1].map(|v| v as f32));
             let (nx, ny, nz) = (sin(fi + k), cos(fi * 2.0), 0.3);
-            let l = js_hypot([nx, ny, nz]);
+            let l = dfo_js::jsmath::hypot(&[nx, ny, nz]);
             m.normals.extend([nx / l, ny / l, nz / l].map(|v| v as f32));
             m.uvs.extend([fi / 7.0, (k + fi) / 9.0].map(|v| v as f32));
         }
