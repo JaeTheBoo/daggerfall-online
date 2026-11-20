@@ -109,9 +109,15 @@ mod tests {
     fn rollout_owes_once_per_level() {
         let mut e = json!({ "readyToLevelUp": true, "pendingLevel": 5, "level": 4 });
         let mut kept = None;
-        assert_eq!(level_up_rollout(&mut e, false, false, true, &mut kept), Some(Rollout { virtue: false, fanfare: true }));
+        assert_eq!(
+            level_up_rollout(&mut e, false, false, true, &mut kept),
+            Some(Rollout { virtue: false, fanfare: true })
+        );
         assert_eq!(kept.as_deref(), Some("5:4"));
-        assert_eq!(level_up_rollout(&mut e, true, false, true, &mut kept), Some(Rollout { virtue: true, fanfare: false }));
+        assert_eq!(
+            level_up_rollout(&mut e, true, false, true, &mut kept),
+            Some(Rollout { virtue: true, fanfare: false })
+        );
         let mut oghma = json!({ "readyToLevelUp": true, "oghmaLevelUp": true });
         assert_eq!(level_up_rollout(&mut oghma, false, false, true, &mut kept).map(|r| r.fanfare), Some(true));
         assert_eq!(kept.as_deref(), Some("oghma:0"));

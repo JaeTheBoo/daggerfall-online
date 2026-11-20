@@ -5,7 +5,7 @@ mod common;
 use common::{check, f, num, same};
 use std::collections::HashSet;
 
-use dfo_events::starfall::client::{star_held_line, Mine, StarSiteRef};
+use dfo_events::starfall::client::{Mine, StarSiteRef};
 use dfo_events::starfall::coven::{star_master_of, STAR_COVENS, STAR_PROVINCE_COVENS};
 use dfo_scenerules::scenes::starfall::starfall_host::*;
 use serde_json::{json, Value};
@@ -93,8 +93,24 @@ fn word_scenario(ops: &[Value], site: &Value) {
 
 fn star_words(ops: &[Value], sites: &Value) {
     let mut words = StarWords::default();
-    let mut said: std::collections::HashMap<&str, HashSet<&str>> =
-        [("7.1@10,20", HashSet::new()), ("7.3@4321,3999", HashSet::new())].into_iter().collect();
+    let mut said: std::collections::HashMap<String, HashSet<String>> =
+        [("7.1@10,20".to_string(), HashSet::new()), ("7.3@4321,3999".to_string(), HashSet::new())]
+            .into_iter()
+            .collect();
+    let site_of = |key: &str| {
+        let site = sites.as_array().unwrap().iter().find(|s| {
+            dfo_events::starfall::client::star_held_key(f(&s["n"]), f(&s["k"]), f(&s["px"]), f(&s["py"])) == key
+        });
+        let site_ref = site.map(|s| StarSiteRef {
+            n: f(&s["n"]),
+            k: f(&s["k"]),
+            px: f(&s["px"]),
+            py: f(&s["py"]),
+            coven: &STAR_COVENS[0],
+            near: s["near"].as_str().unwrap().into(),
+        });
+        (site_ref, site.map_or(0.0, |s| f(&s["lane"])))
+    };
     for (n, o) in ops.iter().enumerate() {
         let (a, want) = (&o[0], &o[1]);
         if a[0] == "held" {
@@ -106,42 +122,16 @@ fn star_words(ops: &[Value], sites: &Value) {
             assert!(same(&Value::Object(got.clone()), &Value::Object(want.clone())), "op {n}: {got:?} {want:?}");
             continue;
         }
-        let w = &a[1];
-        let my_lane = f(&a[2]);
-        let mut out = Vec::new();
-        match words.on_star(w) {
-            StarEvent::None => {}
-            StarEvent::Receipt(r) => out.push(json!(["receipt", r])),
-            StarEvent::HeldFirst { key } => {
-                let site = sites.as_array().unwrap().iter().find(|s| {
-                    dfo_events::starfall::client::star_held_key(f(&s["n"]), f(&s["k"]), f(&s["px"]), f(&s["py"])) == key
-                });
-                let lane = site.map_or(0.0, |s| f(&s["lane"]));
-                let site_ref = site.map(|s| StarSiteRef {
-                    n: f(&s["n"]),
-                    k: f(&s["k"]),
-                    px: f(&s["px"]),
-                    py: f(&s["py"]),
-                    coven: &STAR_COVENS[0],
-                    near: s["near"].as_str().unwrap().into(),
-                });
-                let h = &words.held[&key];
-                let line = star_held_line(site_ref.as_ref(), &h.top, h.c);
-                let unsaid = said.get(key.as_str()).is_none_or(|s| !s.contains("heldRegion"));
-                if let Some(line) = line.filter(|_| unsaid && (lane == 0.0 || lane == my_lane)) {
-                    if let Some(s) = said.get_mut(key.as_str()) {
-                        s.insert("heldRegion");
-                    }
-                    out.push(json!(["say", line]));
-                }
-            }
-            StarEvent::Ledger { key, was } => {
-                out.push(json!(["credited", key, f(&w["n"]), w.get("hm").cloned().unwrap_or(Value::Null)]));
-                if said.contains_key(key.as_str()) {
-                    out.push(json!(["moves", was]));
-                }
-            }
-        }
+        let out: Vec<Value> = words
+            .host_on_star(&a[1], f(&a[2]), &site_of, &mut said)
+            .into_iter()
+            .map(|s| match s {
+                StarSay::Receipt(r) => json!(["receipt", r]),
+                StarSay::Say(line) => json!(["say", line]),
+                StarSay::Credited { key, n, hm } => json!(["credited", key, n, hm]),
+                StarSay::Moves { was, .. } => json!(["moves", was]),
+            })
+            .collect();
         let got = json!(out);
         assert!(same(&got, want), "op {n} {a}: rust {got}, js {want}");
     }

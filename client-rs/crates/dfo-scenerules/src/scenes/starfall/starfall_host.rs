@@ -320,6 +320,37 @@ pub struct StarWords {
     pub ledgers: std::collections::BTreeMap<String, Value>,
 }
 
+/// What the host does with a star word (`onStar`), in its order.
+#[derive(Clone, Debug, PartialEq)]
+pub enum StarSay {
+    /// `rewards.receipt(w.r)`.
+    Receipt(Value),
+    /// `say(line, 'star:<n>.<s>')`: a star's first hold, said once a star and only in its theatre.
+    Say(String),
+    /// `creditedSaid(key, w.n, w.hm)`: my own credited blows on the ledger.
+    Credited { key: String, n: f64, hm: Value },
+    /// `ledgerSaid(S, w, was)`: the moves against the ledger before, for a star this machine stands.
+    Moves { key: String, was: Option<Value> },
+}
+
+/// A first hold's line, said where the JS says it: a line, not said yet for the star (`S?.said.has('heldRegion')`; a
+/// star this machine does not stand says it unmarked), and the site in the Bay's theatre (lane 0) or in mine.
+pub fn held_region_said(
+    line: Option<String>,
+    said: Option<&mut std::collections::HashSet<String>>,
+    site_lane: f64,
+    my_lane: f64,
+) -> Option<String> {
+    let line = line?;
+    if said.as_ref().is_some_and(|s| s.contains("heldRegion")) || !(site_lane == 0.0 || site_lane == my_lane) {
+        return None;
+    }
+    if let Some(s) = said {
+        s.insert("heldRegion".into());
+    }
+    Some(line)
+}
+
 impl StarWords {
     /// `onStar(w)`.
     pub fn on_star(&mut self, w: &Value) -> StarEvent {
@@ -353,5 +384,35 @@ impl StarWords {
         }
         let was = self.ledgers.insert(key.clone(), w.clone());
         StarEvent::Ledger { key, was }
+    }
+
+    /// `onStar(w)` with the host's own steps: `site_of(key)` the night's site for a held star (its reference and its
+    /// lane, `site?.lane ?? 0`), `said` the said-sets of the stars this machine stands (by key), `my_lane` mine.
+    pub fn host_on_star(
+        &mut self,
+        w: &Value,
+        my_lane: f64,
+        site_of: &dyn Fn(&str) -> (Option<dfo_events::starfall::client::StarSiteRef<'static>>, f64),
+        said: &mut std::collections::HashMap<String, std::collections::HashSet<String>>,
+    ) -> Vec<StarSay> {
+        match self.on_star(w) {
+            StarEvent::None => vec![],
+            StarEvent::Receipt(r) => vec![StarSay::Receipt(r)],
+            StarEvent::HeldFirst { key } => {
+                let (site, lane) = site_of(&key);
+                let h = &self.held[&key];
+                let line = dfo_events::starfall::client::star_held_line(site.as_ref(), &h.top, h.c);
+                held_region_said(line, said.get_mut(&key), lane, my_lane).map(StarSay::Say).into_iter().collect()
+            }
+            StarEvent::Ledger { key, was } => {
+                let n = w.get("n").and_then(Value::as_f64).unwrap_or(f64::NAN);
+                let hm = w.get("hm").cloned().unwrap_or(Value::Null);
+                let mut out = vec![StarSay::Credited { key: key.clone(), n, hm }];
+                if said.contains_key(&key) {
+                    out.push(StarSay::Moves { key, was });
+                }
+                out
+            }
+        }
     }
 }
