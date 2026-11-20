@@ -672,6 +672,61 @@ fn more(fx: &Value, name: &str, a: &A, rolls: &mut dyn FnMut() -> f64) -> Option
                 Some(Some(i)) => json!(i),
             }
         }
+        "fester" | "betrays" | "omen_take" => {
+            let value = |it: &Value| it.get("value").and_then(Value::as_f64).unwrap_or(0.0);
+            let may = |it: &Value| {
+                it["templateIndex"].as_f64().is_some_and(|t| t.trunc() == t)
+                    && !dfo_tail::revenant::js::truthy(it.get("questItem"))
+            };
+            let left = |it: &Value| it.get("gold").is_some_and(|g| !g.is_null()) || !may(it);
+            let named = |it: &Value| it.get("name").and_then(Value::as_str).unwrap_or("thing").to_string();
+            let p = registry::PackRules { value: &value, left: &left, name: &named };
+            let list = a.v(0)?.as_array()?.clone();
+            let mut g = registry::Registry { list, ..Default::default() };
+            match name {
+                "fester" => {
+                    g.last_day = a.of(1);
+                    let (up, gone) = g.fester("Ross", a.f(2), rolls, true, a.b(3), &p);
+                    let words: Vec<Value> =
+                        gone.into_iter().map(|(id, _, w)| json!([id, { "kept": w.kept, "back": w.back }])).collect();
+                    json!([up, g.list, o(g.last_day.map(n)), words])
+                }
+                "betrays" => {
+                    let out =
+                        g.index_of(ss(1)).and_then(|i| g.betrays(i, a.b(3), a.f(2), rolls, &p)).map(|_| json!(ss(1)));
+                    json!([o(out), g.list])
+                }
+                _ => {
+                    g.fester("Ross", a.f(1), rolls, true, false, &p);
+                    let (kind, id) = match g.take_notice() {
+                        Some((i, notice)) => {
+                            let k = match notice.as_str() {
+                                Some("slew") => json!("rise"),
+                                Some("trained") if events::revenant_trained_event(&g.list[i], None).is_none() => {
+                                    Value::Null
+                                }
+                                Some(k) => json!(k),
+                                None => Value::Null,
+                            };
+                            // the card the JS builds draws its voice line
+                            match k.as_str() {
+                                Some("rise") => drop(events::revenant_rise_event(&g.list[i], Some("Ross"), rolls)),
+                                Some("deserted") => {
+                                    drop(events::revenant_desert_event(&g.list[i], &[], 0, Some("Ross"), rolls, None))
+                                }
+                                _ => {}
+                            }
+                            (k, g.list[i]["id"].clone())
+                        }
+                        None => match g.omen(a.f(1), a.b(2), true, false) {
+                            Some(i) => (json!("omen"), g.list[i]["id"].clone()),
+                            None => (Value::Null, Value::Null),
+                        },
+                    };
+                    json!([kind, id, g.list])
+                }
+            }
+        }
         "took_home_line" => json!(events::took_home_line(a.v(0), &taken(a.v(1)?))),
         _ => return None,
     })

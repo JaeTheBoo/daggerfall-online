@@ -431,3 +431,344 @@ pub fn pick_taken(
     let x = id_stream(id, &format!("took:{}", i32_of(kills)))();
     Some(pool[((x * pool.len() as f64).floor() as usize).min(pool.len() - 1)])
 }
+
+/// What a daily loop and a sworn one's leaving read from the page: the player's name, its pack's rules and where
+/// the player's goods go back.
+pub struct PackRules<'a> {
+    /// `itemValueOf`.
+    pub value: &'a dyn Fn(&Value) -> f64,
+    /// `isGoldPieces(it) || !revenantMayTake(it)`: what a deserter leaves.
+    pub left: &'a dyn Fn(&Value) -> bool,
+    /// `takenName`.
+    pub name: &'a dyn Fn(&Value) -> String,
+}
+
+/// What a deserter kept (named) and how many things it left, as `revenantDesertEvent` tells it.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct DesertWords {
+    pub kept: Vec<String>,
+    pub back: usize,
+}
+
+impl Registry {
+    /// `splitPack(player, r)`: record `i`'s pack split; it keeps the kept (on `took`); the rest goes back to the
+    /// player (returned).
+    pub fn split_pack(&mut self, i: usize, p: &PackRules) -> (Vec<Value>, Vec<Value>) {
+        let r = &self.list[i];
+        let c = r.get("companion");
+        let mut all: Vec<Value> = get(c, "items").and_then(Value::as_array).cloned().unwrap_or_default();
+        all.extend(super::gear::gear_items(get(c, "gear")));
+        let took = r.get("took").and_then(Value::as_array).map_or(0, Vec::len);
+        let room = TOOK_MAX as i32 - took as i32;
+        let (kept, back) = super::feud::deserter_split(Some(&Value::Array(all)), p.value, p.left, room);
+        let mut list = r.get("took").and_then(Value::as_array).cloned().unwrap_or_default();
+        list.extend(kept.iter().cloned());
+        self.list[i]["took"] = Value::Array(list);
+        (kept, back)
+    }
+
+    fn left_oath(&mut self, i: usize, now: f64, out: bool) {
+        let r = &mut self.list[i];
+        r["sworn"] = json!(false);
+        r["fate"] = Value::Null;
+        r["companion"] = Value::Null;
+        if out {
+            r["out"] = json!(false);
+        }
+        if r.get("wounds").and_then(Value::as_array).is_some_and(|w| !w.is_empty()) {
+            r["woundDay"] = js::num((now / super::errands::MINUTES_PER_DAY).floor());
+        }
+    }
+
+    fn named(&mut self, i: usize, epithet: &str) {
+        let r = &mut self.list[i];
+        r["epithet"] = json!(epithet);
+        let given = js::js_string(r.get("given"));
+        r["name"] = json!(join_name(&given, epithet));
+    }
+
+    /// `revenantDeserts(player, r, { now, rolls })`: a sworn one breaks its oath, keeps the best of its pack and
+    /// hunts again. Returns the goods given back and the words its card tells. One draw.
+    pub fn deserts(
+        &mut self,
+        i: usize,
+        now: f64,
+        rolls: &mut dyn FnMut() -> f64,
+        p: &PackRules,
+    ) -> Option<(Vec<Value>, DesertWords)> {
+        let r = &self.list[i];
+        if !flag(r, "sworn") || flag(r, "defeated") {
+            return None;
+        }
+        let (kept, back) = self.split_pack(i, p);
+        self.left_oath(i, now, true);
+        self.named(i, "the Oathbreaker");
+        let due = due_from(now, rolls, Some(&self.list[i]));
+        let r = &mut self.list[i];
+        r["dueAt"] = js::num(due);
+        r["notice"] = json!("deserted");
+        self.deed(i, "deserted", now, None);
+        let id = self.list[i].clone();
+        self.trim_living(Some(i));
+        let i = self.position_of(&id).unwrap_or(i);
+        let words = DesertWords { kept: kept.iter().map(p.name).collect(), back: back.len() };
+        self.touch(i);
+        Some((back, words))
+    }
+
+    /// `revenantBetrays(player, r, { now, rolls })`: a sworn one turns on the player, a rank higher. `held` is
+    /// `revenantHeld()`. One draw.
+    pub fn betrays(
+        &mut self,
+        i: usize,
+        held: bool,
+        now: f64,
+        rolls: &mut dyn FnMut() -> f64,
+        p: &PackRules,
+    ) -> Option<Vec<Value>> {
+        let r = &self.list[i];
+        if held || !flag(r, "sworn") || flag(r, "defeated") {
+            return None;
+        }
+        let (_, back) = self.split_pack(i, p);
+        self.left_oath(i, now, false);
+        let r = &mut self.list[i];
+        let rank = (to_number(r.get("rank")) + 1.0).min(f64::from(REVENANT_MAX_RANK));
+        r["rank"] = js::num(rank);
+        r["blood"] = json!(0);
+        r["tears"] = json!(0);
+        if rank >= f64::from(super::feud::SIG_RANK) && !truthy(r.get("sig")) {
+            let id = js::js_string(r.get("id"));
+            r["sig"] = json!(super::feud::draw_signature(&id, to_number(r.get("mobileType")) as i64));
+        }
+        self.named(i, "the Betrayer");
+        let due = due_from(now, rolls, Some(&self.list[i]));
+        self.list[i]["dueAt"] = js::num(due);
+        self.list[i]["notice"] = Value::Null;
+        self.deed(i, "betrayed", now, None);
+        let id = self.list[i].clone();
+        self.trim_living(Some(i));
+        let i = self.position_of(&id).unwrap_or(i);
+        self.touch(i);
+        Some(back)
+    }
+
+    fn position_of(&self, r: &Value) -> Option<usize> {
+        self.list.iter().position(|x| x == r)
+    }
+
+    /// `revenantFester(player, { now, rolls })`: the daily loop - wounds heal, idle hunters grow bolder (a rank at
+    /// `WRATH_MAX`), the mastery-bent train, the sworn grow fonder or colder, and the faithless desert. Returns the
+    /// ids that rose and what each deserter left (its goods back and its words). `on`/`held` are
+    /// `revenantOn()`/`revenantHeld()`.
+    #[allow(clippy::too_many_arguments, clippy::type_complexity)]
+    pub fn fester(
+        &mut self,
+        player_name: &str,
+        now: f64,
+        rolls: &mut dyn FnMut() -> f64,
+        on: bool,
+        held: bool,
+        p: &PackRules,
+    ) -> (Vec<String>, Vec<(String, Vec<Value>, DesertWords)>) {
+        use super::feud::{
+            draw_signature, festers_on, moved_loyalty, with_lesson, DESERT_AT, DESERT_CHANCE, FESTER_CATCHUP,
+            LOYALTY_DAY_AWAY, LOYALTY_DAY_WITH, SIG_RANK, WRATH_MAX,
+        };
+        use super::unquiet::{heals_on, mastery_festers_on, train_lesson, HUNT_MINUTES};
+        const DAY: f64 = super::errands::MINUTES_PER_DAY;
+        let mut up = Vec::new();
+        let mut left = Vec::new();
+        if !on {
+            return (up, left);
+        }
+        let day = (now / DAY).floor();
+        if !(day.is_finite() && day >= 0.0) {
+            return (up, left);
+        }
+        for i in 0..self.list.len() {
+            if flag(&self.list[i], "gone") {
+                continue;
+            }
+            if to_number(self.list[i].get("trail")) > now + HUNT_MINUTES {
+                self.list[i]["trail"] = js::num(now + HUNT_MINUTES);
+                self.touch(i);
+            }
+            if to_number(self.list[i].get("woundDay")) > day {
+                self.list[i]["woundDay"] = js::num(day);
+                self.touch(i);
+            }
+        }
+        let Some(last) = self.last_day else {
+            self.last_day = Some(day);
+            return (up, left);
+        };
+        if day <= last {
+            return (up, left);
+        }
+        let mut trained: Vec<String> = Vec::new();
+        let mut d = (last + 1.0).max(day - FESTER_CATCHUP + 1.0);
+        while d <= day {
+            let living: Vec<usize> = if held {
+                vec![]
+            } else {
+                self.indices(|r| !flag(r, "defeated") && !flag(r, "gone") && !flag(r, "sworn"))
+            };
+            for i in living {
+                let r = &self.list[i];
+                if flag(r, "out") || flag(r, "dread") {
+                    continue;
+                }
+                if r.get("wounds").and_then(Value::as_array).is_some_and(|w| !w.is_empty())
+                    && heals_on(r.get("woundDay"), d)
+                {
+                    let w: Vec<Value> = r["wounds"].as_array().expect("wounds")[1..].to_vec();
+                    self.list[i]["wounds"] = Value::Array(w);
+                    self.touch(i);
+                }
+                let r = &self.list[i];
+                let due_at = match r.get("dueAt") {
+                    None | Some(Value::Null) => 0.0,
+                    v => to_number(v),
+                };
+                let due_day = (due_at / DAY).floor();
+                let mastery = ambition_of(str_of(r.get("personality"))) == "mastery";
+                if !(if mastery { mastery_festers_on(due_day, d) } else { festers_on(due_day, d) }) {
+                    continue;
+                }
+                let id = js::js_string(r.get("id"));
+                let lesson = if trained.contains(&id) { None } else { train_lesson(Some(r)) };
+                if let Some(a) = lesson {
+                    let learned = super::feud::strings(r.get("learned"));
+                    let rank = i32_of(r.get("rank"));
+                    let r = &mut self.list[i];
+                    r["learned"] = js::str_list(&with_lesson(&learned, a, rank));
+                    if !truthy(r.get("notice")) {
+                        r["notice"] = json!("trained");
+                    }
+                    trained.push(id.clone());
+                    self.touch(i);
+                }
+                let r = &mut self.list[i];
+                let wrath = i32_of(r.get("wrath"));
+                if to_number(r.get("rank")) >= f64::from(REVENANT_MAX_RANK) {
+                    r["wrath"] = json!(WRATH_MAX.min(wrath.wrapping_add(1)));
+                    self.touch(i);
+                    continue;
+                }
+                r["wrath"] = json!(wrath.wrapping_add(1));
+                if wrath.wrapping_add(1) >= WRATH_MAX {
+                    let rank = to_number(r.get("rank")) + 1.0;
+                    r["rank"] = js::num(rank);
+                    r["wrath"] = json!(0);
+                    r["blood"] = json!(0);
+                    r["tears"] = json!(0);
+                    let cur = r.get("epithet").and_then(Value::as_str).map(str::to_string);
+                    let ep = revenant_epithet("festered", rank as i32, Some(player_name), rolls, cur.as_deref(), "");
+                    self.named(i, &ep);
+                    let r = &mut self.list[i];
+                    if rank >= f64::from(SIG_RANK) && !truthy(r.get("sig")) {
+                        r["sig"] = json!(draw_signature(&id, to_number(r.get("mobileType")) as i64));
+                    }
+                    self.deed(i, "festered", d * DAY, None);
+                    self.list[i]["notice"] = json!("festered");
+                    up.push(id);
+                }
+                self.touch(i);
+            }
+            for i in self.indices(|r| flag(r, "sworn") && !flag(r, "defeated") && !flag(r, "gone")) {
+                let st = str_of(get(self.list[i].get("companion"), "state")).map(str::to_string);
+                let with = st.as_deref() == Some("with");
+                if !with && st.as_deref() != Some("away") {
+                    continue;
+                }
+                let delta = if with {
+                    LOYALTY_DAY_WITH
+                } else {
+                    let (whole, carry) = super::stars::loyalty_move(
+                        Some(&self.list[i]),
+                        LOYALTY_DAY_AWAY,
+                        self.list[i].get("companion"),
+                    );
+                    if let Some(c) = carry {
+                        self.list[i]["companion"]["lossCarry"] = js::num(c);
+                    }
+                    whole
+                };
+                let c = &mut self.list[i]["companion"];
+                c["loyalty"] = js::num(moved_loyalty(js::fin(c.get("loyalty")), delta));
+                self.touch(i);
+            }
+            for i in self.indices(|r| flag(r, "sworn") && !flag(r, "defeated") && !flag(r, "gone")) {
+                let c = self.list[i].get("companion");
+                if str_of(get(c, "state")) == Some("errand") {
+                    continue;
+                }
+                // `undefined < 20` is false (no loyalty, no desertion); `null < 20` is true
+                let low = get(c, "loyalty").is_some_and(|v| to_number(Some(v)) < DESERT_AT);
+                if low && rolls() < DESERT_CHANCE {
+                    let id = js::js_string(self.list[i].get("id"));
+                    if let Some((back, words)) = self.deserts(i, d * DAY, rolls, p) {
+                        left.push((id, back, words));
+                    }
+                }
+            }
+            d += 1.0;
+        }
+        self.last_day = Some(day);
+        (up, left)
+    }
+
+    fn indices(&self, keep: impl Fn(&Value) -> bool) -> Vec<usize> {
+        (0..self.list.len()).filter(|&i| keep(&self.list[i])).collect()
+    }
+
+    /// `revenantLastStand(player, entity, { now })`.
+    pub fn last_stand(&mut self, id: &str, now: f64) -> Option<usize> {
+        let i = self.live_index(id, false)?;
+        self.deed(i, "laststand", now, None);
+        self.touch(i);
+        Some(i)
+    }
+
+    /// `revenantFlinch(f)`'s list part: its weakness hinted (`weakKnown` 1) the first time. The JS's body checks
+    /// (hurt past `FLINCH_HEALTH`, not flinched before) are the caller's.
+    pub fn flinch(&mut self, id: &str) -> Option<usize> {
+        let i = self.live_index(id, false)?;
+        if i32_of(self.list[i].get("weakKnown")) > 0 {
+            return None;
+        }
+        self.list[i]["weakKnown"] = json!(1);
+        self.touch(i);
+        Some(i)
+    }
+
+    /// `revenantOmen(now)`: the first idle hunter due back (the night-stalker only at night) shows its omen once.
+    pub fn omen(&mut self, now: f64, night: bool, on: bool, held: bool) -> Option<usize> {
+        if !on || held {
+            return None;
+        }
+        let i =
+            self.indices(|r| !flag(r, "defeated") && !flag(r, "gone") && !flag(r, "sworn")).into_iter().find(|&i| {
+                let r = &self.list[i];
+                let due = to_number(r.get("dueAt"));
+                !flag(r, "out")
+                    && !flag(r, "dread")
+                    && due <= now
+                    && !js::strict_eq(r.get("omen"), r.get("dueAt"))
+                    && (night || !super::feud::strings(r.get("learned")).iter().any(|a| a == "nightStalker"))
+            })?;
+        self.list[i]["omen"] = self.list[i].get("dueAt").cloned().unwrap_or(Value::Null);
+        self.touch(i);
+        Some(i)
+    }
+
+    /// `takeRevenantNotice`'s pick: the first record with a notice not yet told, its notice cleared. Returns its
+    /// index and the notice (`slew`, `festered`, `deserted`, `trained` ...).
+    pub fn take_notice(&mut self) -> Option<(usize, Value)> {
+        let i = self.list.iter().position(|r| truthy(r.get("notice")) && !flag(r, "defeated"))?;
+        let n = std::mem::replace(&mut self.list[i]["notice"], Value::Null);
+        self.touch(i);
+        Some((i, n))
+    }
+}

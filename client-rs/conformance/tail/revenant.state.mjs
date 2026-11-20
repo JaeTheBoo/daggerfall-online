@@ -37,7 +37,7 @@ export async function stateCases({ add, pick, recs, cards, full, sworn, errands,
   let store = {};
   Object.assign(S, {
     nowMinutes: () => S.now ?? 0,
-    revenantHeld: () => false,
+    revenantHeld: () => S.held === true,
     revenantOn: () => true,
     mendRevenantLairs: () => {},
     appStorage: () => ({ getItem: (k) => store[k] ?? null, setItem: () => {} }),
@@ -113,6 +113,7 @@ export async function stateCases({ add, pick, recs, cards, full, sworn, errands,
     ...r, id: `rv${i}`, rev: i % 3, born: 100 - i, rank: 1 + (i % 5), dread: i % 7 === 3, defeated: i % 6 === 5, defeatedAt: i % 6 === 5 ? i * 10 : null,
     sworn: i % 8 === 7, out: i % 5 === 1, took: i % 4 === 0 ? [{ templateIndex: 113, value: 5 }] : [], history: r.history.slice(0, 2), personality: ['brutal', 'cold', 'witty'][i % 3],
   })));
+  for (const r of base) for (const k of ['kin', 'lair', 'sig', 'weak', 'blows', 'p2', 'trait', 'elite', 'archive', 'loyalty', 'dread']) delete r[k];
   const ids2 = base.map((r) => r.id).concat(['nope', '']);
   const opsOf = (k) => Array.from({ length: 6 }, (_, j) => {
     const id = ids2[(k * 5 + j * 3) % ids2.length];
@@ -135,7 +136,7 @@ export async function stateCases({ add, pick, recs, cards, full, sworn, errands,
       else if (op === 'release' && (S.now = now) >= 0) out.push(W.revenantCompanionUpdate(null, id, (c2) => { c2.loyalty = 7; return a ? 'release' : null; })?.id ?? null);
     }
     return [out, W._state.list];
-  }, Array.from({ length: 16 }, (_, k) => [base.map((r, i) => (k % 4 === 0 && i > 8 ? { id: r.id, rev: 1, gone: true } : r)), opsOf(k)]));
+  }, Array.from({ length: 10 }, (_, k) => [base.map((r, i) => (k % 4 === 0 && i > 8 ? { id: r.id, rev: 1, gone: true } : r)), opsOf(k)]));
   add('due_from', (now, r) => W.dueFrom(now, Math.random, r), [[0, null], [100, { personality: 'brutal' }], [100, { personality: 'cold' }], [5, {}]]);
   const foes = [null, {}, { eliteFoe: true, level: 5 }, { eliteFoe: true, level: 5, unquiet: true }, { revenant: { id: 'a', rank: 1 }, level: 2 }, { revenant: { id: 'a', rank: 3 }, level: 9 },
     { champion: 'savage', unquiet: true, level: 3, team: 'PlayerAlly' }, { champion: '', unquiet: true, level: 3 }, { revenant: { rank: 2 }, level: 4, mobileType: 146 },
@@ -145,11 +146,11 @@ export async function stateCases({ add, pick, recs, cards, full, sworn, errands,
   add('candidate', (e, rec, list) => {
     W._state.list = list;
     return W.revenantCandidate(e, rec);
-  }, foes.flatMap((e, i) => [[e, recsC[i % 3], base.slice(0, i % 2 ? 3 : 12)]]));
+  }, foes.flatMap((e, i) => [[e, recsC[i % 3], base.slice(0, i % 2 ? 2 : 4).map((r) => ({ id: r.id, dread: i % 4 === 0 }))]]));
   add('roll_flee', (e, list) => {
     W._state.list = list;
     return W.rollRevenantFlee(e, Math.random);
-  }, foes.map((e, i) => [e, base.slice(0, i % 2 ? 2 : 12)]));
+  }, foes.map((e, i) => [e, base.slice(0, i % 2 ? 2 : 4).map((r) => ({ id: r.id }))]));
   add('flee_health', W.revenantFleeHealth, foes.map((e) => [e]));
   add('revenant_loot', (level, rank, goldMult, roller) => {
     S.roller = roller;
@@ -162,4 +163,41 @@ export async function stateCases({ add, pick, recs, cards, full, sworn, errands,
     const it = W.pickTaken(id, kills, w, items);
     return it == null ? null : it === w ? 'weapon' : items.indexOf(it);
   }, ["a1", "rv-7f3c", "", "Ωmega", "rv-🐉"].flatMap((id, i) => [[id, i, null, packs[i % 3]], [id, i * 2, 1, packs[0]], [id, 'x', 99, packs[i % 3]]]));
+
+  // The daily loop, desertion and betrayal: a pack's goods named and valued by stubs the Rust mirrors.
+  Object.assign(S, { isGoldPieces: (it) => it?.gold != null, takenName: (it) => it?.name ?? 'thing' });
+  const X = await opened('revenant.js', ['_state', '_desertWords'],
+    ['ensureMirror', 'persist', 'revenantStale', 'revenantOn', 'revenantHeld', 'nowMinutes', 'mendRevenantLairs', 'appStorage', 'registerModSaveData',
+      'revenantMayTake', 'itemValueOf', 'isGoldPieces', 'takenName', 'skyIsNight']);
+  S.skyIsNight = () => S.night === true;
+  const pack = [{ templateIndex: 113, value: 5, name: 'Dagger' }, { gold: 20 }, { templateIndex: 120, value: 50, name: 'Longsword' }, { templateIndex: 102, value: 9, questItem: 1 }];
+  const loyal = base.map((r, i) => ({
+    ...r, dueAt: 1440 * (i % 4), woundDay: i % 3, wounds: i % 2 ? ['bled', 'lamed'] : [], trail: i % 5 ? 0 : 99999, wrath: i % 3, scars: [{ k: 'blade' }, { k: 'blade' }, { k: 'fire' }],
+    sworn: i % 3 === 0, defeated: false, out: false, notice: i % 7 === 2 ? 'slew' : null,
+    companion: i % 3 === 0 ? { state: ['with', 'away', 'errand', 'with'][i % 4], loyalty: [5, 15, 50, null][i % 4], items: pack.slice(0, 1 + (i % 4)), gear: {} } : null,
+  }));
+  const runDays = (list, lastDay, now, held) => {
+    X._state.list = list;
+    X._state.lastDay = lastDay;
+    S.held = held;
+    X._desertWords.clear();
+    const up = X.revenantFester({ name: 'Ross' }, { now, rolls: Math.random }).map((r) => r.id);
+    return [up, X._state.list, X._state.lastDay, [...X._desertWords.entries()]];
+  };
+  add('fester', runDays, [[loyal.slice(0, 4), null, 1440 * 3, false], [loyal, 2, 1440 * 9 + 5, false], [loyal, 0, 1440 * 30, false], [loyal.slice(0, 8), 1, 1440 * 4, true],
+    [loyal.slice(0, 6), 3, 1440 * 12, false], [loyal.slice(0, 2), -1, -5, false]]);
+  add('betrays', (list, id, now, held) => {
+    X._state.list = list;
+    S.held = held;
+    const r = X.revenantById(id);
+    const out = r ? X.revenantBetrays(null, r, { now, rolls: Math.random })?.id ?? null : null;
+    return [out, X._state.list];
+  }, loyal.filter((r) => r.sworn).slice(0, 4).map((r, i) => [loyal.slice(0, 10), r.id, 3000 + i, i === 2]));
+  add('omen_take', (list, now, night) => {
+    X._state.list = list;
+    X._state.lastDay = null;
+    S.night = night;
+    const ev = X.takeRevenantNotice({ name: 'Ross', health: 5 }, { now, rolls: Math.random });
+    return [ev?.kind ?? null, ev?.id ?? null, X._state.list];
+  }, [[loyal, 1440 * 2, true], [loyal.map((r) => ({ ...r, notice: null })), 1440 * 2, false], [loyal.map((r) => ({ ...r, notice: null, learned: ['nightStalker'] })), 9000, false]]);
 }

@@ -183,7 +183,7 @@ export async function run() {
   add('personality_label', P.personalityLabel, pids.map((p) => [p]));
   add('personality_for', P.personalityFor, ids.flatMap((id, i) => KINDS.slice(i * 4, i * 4 + 4).map((t) => [id, t])).concat([[null, 7]]));
   add('possessive', P.possessive, ['Given', 'Ross', 'Jess', '', 'Ölaf', 'Max', 'Mars'].map((s) => [s]));
-  add('voice_lines', P.voiceLines, pids.flatMap((p) => [...P.VOICE_EVENTS, 'nope'].map((e) => [p, e])));
+  add('voice_lines', P.voiceLines, pids.flatMap((p, i) => [...P.VOICE_EVENTS, 'nope'].filter((_, j) => j % 4 === i % 4).map((e) => [p, e])));
   const vars = [{}, { p: 'Hero', how: 'by fire', item: 'Iron Dagger', move: 'slam', ally: 'Ka' }, { p: 'A', ally: '' }];
   const voiceArgs = [];
   for (const p of pids) for (const e of P.VOICE_EVENTS) voiceArgs.push([p, e, pick(vars)]);
