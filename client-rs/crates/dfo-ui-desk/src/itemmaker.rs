@@ -254,6 +254,7 @@ impl ItemMakerWindow {
         }
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn draw(
         &self,
         out: &mut Quads,

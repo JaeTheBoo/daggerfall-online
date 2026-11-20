@@ -54,9 +54,14 @@ pub struct GearRow {
     pub part: GearPart,
 }
 
+/// One part's head and its `(slot, names)` rows.
+pub type GearGroup = (&'static str, Vec<(String, Vec<String>)>);
+
 /// `gearGroups`: the rows in their parts (an empty part left out), a pair worn in two slots of one word one row
 /// under the plural with both names. Answers `(part head, [(slot, names)])`.
-pub fn gear_groups(rows: &[GearRow]) -> Vec<(&'static str, Vec<(String, Vec<String>)>)> {
+pub fn gear_groups(rows: &[GearRow]) -> Vec<GearGroup> {
+    // (part head, [(slot word, shown slot, names)])
+    #[allow(clippy::type_complexity)]
     let mut parts: Vec<(&'static str, Vec<(String, String, Vec<String>)>)> =
         GEAR_PARTS.iter().map(|(_, head)| (*head, Vec::new())).collect();
     for r in rows {

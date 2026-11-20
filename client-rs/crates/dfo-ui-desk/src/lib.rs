@@ -6,6 +6,7 @@
 pub mod itemmaker;
 pub mod lockpick;
 pub mod profile;
+pub mod pvpmenu;
 pub mod shipyard;
 pub mod sky;
 pub mod stats;

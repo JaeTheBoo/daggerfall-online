@@ -347,7 +347,7 @@ impl ShipyardWindow {
             let ask = format!("Buy the {} for {}? Press again to confirm.", s.name, gold(s.asked));
             p.push(
                 Row::plain(label, vec![Cell::Button { label: "Buy".into(), enabled: s.why.is_none() }]),
-                vec![s.why.is_none().then(|| YardPress::Confirm(key, ask, ShipyardRequest::Buy(s.hull)))],
+                vec![s.why.is_none().then_some(YardPress::Confirm(key, ask, ShipyardRequest::Buy(s.hull)))],
             );
         }
     }
@@ -498,7 +498,7 @@ impl ShipyardWindow {
                         if h.ashore { "Ashore with you" } else { "" },
                         vec![Cell::Button { label: btn, enabled: !h.ashore }],
                     ),
-                    vec![(!h.ashore).then(|| YardPress::Confirm(key, ask, req))],
+                    vec![(!h.ashore).then_some(YardPress::Confirm(key, ask, req))],
                 );
             }
         }

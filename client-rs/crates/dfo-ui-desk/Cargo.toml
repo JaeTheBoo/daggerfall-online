@@ -13,6 +13,8 @@ dfo-actors = { path = "../dfo-actors" }
 dfo-ui-social = { path = "../dfo-ui-social" }
 dfo-trades = { path = "../dfo-trades" }
 dfo-society = { path = "../dfo-society" }
+dfo-arena = { path = "../dfo-arena" }
+serde_json.workspace = true
 
 [dev-dependencies]
 dfo-render = { path = "../dfo-render" }

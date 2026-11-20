@@ -330,10 +330,8 @@ impl LockpickWindow {
     }
 
     pub fn tick(&mut self, dt: f64) {
-        for t in [&mut self.shake, &mut self.open] {
-            if let Some(s) = t {
-                *s += dt;
-            }
+        for s in [&mut self.shake, &mut self.open].into_iter().flatten() {
+            *s += dt;
         }
         if let Some((s, _)) = &mut self.fall {
             *s += dt;
