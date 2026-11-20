@@ -27,8 +27,10 @@ fn flat_marks(m: &ModelMesh) -> Option<Vec<u8>> {
     }
     let mut marks = vec![0u8; m.indices.len() / 3];
     for d in m.draws.iter().filter(cut) {
-        let at = d.start_index as usize / 3;
-        marks[at..at + d.index_count as usize / 3].fill(1);
+        // Clamped as Uint8Array.fill clamps: a draw past the indices marks nothing there.
+        let len = marks.len();
+        let at = (d.start_index as usize / 3).min(len);
+        marks[at..(at + d.index_count as usize / 3).min(len)].fill(1);
     }
     Some(marks)
 }

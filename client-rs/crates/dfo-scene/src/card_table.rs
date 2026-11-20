@@ -179,9 +179,9 @@ pub fn placed_table_spot(
             Avoid::Boxed { at, rx, rz } => {
                 let ri = ((rx - PLACE_BODY_R) / PLACE_CELL).ceil().max(0.0) as i32 + PLACE_LANE_CELLS;
                 let rk = ((rz - PLACE_BODY_R) / PLACE_CELL).ceil().max(0.0) as i32 + PLACE_LANE_CELLS;
-                let ai = round((at[0] - sx) / PLACE_CELL) as i32 + n;
-                let ak = round((at[2] - sz) / PLACE_CELL) as i32 + n;
-                Some([ai - ri, ai + ri, ak - rk, ak + rk])
+                let ai = (round((at[0] - sx) / PLACE_CELL) as i32).saturating_add(n);
+                let ak = (round((at[2] - sz) / PLACE_CELL) as i32).saturating_add(n);
+                Some([ai.saturating_sub(ri), ai.saturating_add(ri), ak.saturating_sub(rk), ak.saturating_add(rk)])
             }
             Avoid::Round { .. } => None,
         })
