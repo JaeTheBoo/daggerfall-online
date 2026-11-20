@@ -6,19 +6,31 @@
 pub mod arch3d;
 pub mod arch3d_patch;
 pub mod baseimage;
+pub mod bio;
 pub mod blocks;
+pub mod book;
 pub mod bsa;
 pub mod cfa;
 pub mod cifrci;
+pub mod class;
 pub mod cstr;
+pub mod faction;
 pub mod flats;
+pub mod flc;
 pub mod fnt;
+pub mod gfx;
 pub mod img;
 mod le;
 pub mod maps;
+pub mod paint;
 pub mod pak;
 pub mod palette;
+pub mod rumor;
+pub mod sky;
+pub mod spells;
+pub mod text_rsc;
 pub mod texture;
+pub mod vid;
 pub mod woods;
 
 /// Where the ARENA2 folder is: `ARENA2_PATH`, else `/home/claude/dfdata/arena2` (what `tools/fetch-data.sh` writes).
