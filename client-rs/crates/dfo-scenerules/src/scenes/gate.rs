@@ -3,6 +3,7 @@
 //! Captive still shows. The fight is the room's (dfo-events `gate`).
 
 pub mod boss_blow_terms;
+pub mod court_ledger;
 pub mod gate_flame;
 
 use dfo_events::gate::brain::{captive_spent, nearest_court, vg_word, AtkWord, Captive, COURTS, COURT_R};
