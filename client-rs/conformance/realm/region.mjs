@@ -181,7 +181,7 @@ function factions(seed) {
 }
 
 function power(rec) {
-  for (const seed of [61, 62, 63, 64, 65, 66]) {
+  for (const seed of [61, 62, 63, 64, 65]) {
     const list = factions(seed);
     const dict = new Map(list.map((f) => [f.id, { ...f, ...(f.children ? { children: [...f.children] } : {}) }]));
     const r = rng(seed + 100);

@@ -7,12 +7,16 @@
 //!
 //! Every module reads JS-shaped values through [`js`], the crate's one shared-helpers file.
 
+pub mod dex;
+pub mod dungeon;
 pub mod first_visit;
 pub mod grammar;
 pub mod iliac;
 pub mod js;
 pub mod online;
+pub mod realism;
 pub mod region;
 pub mod save;
 pub mod settings;
 pub mod starts;
+pub mod vanilla;

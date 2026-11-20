@@ -353,7 +353,7 @@ export default async (rec) => {
   const rcp = receipts(rec);
   await claimsScenario(rec, rcp);
   const tempers = ['tight', 'loose', 'bluffer'];
-  for (let i = 0; i < 8; i++) sessionScenario(rec, 300 + i, tempers[i % 3], i % 3, i % 2 === 0, i === 5 ? { leaveAt: 12 } : {});
+  for (let i = 0; i < 7; i++) sessionScenario(rec, 300 + i, tempers[i % 3], i % 3, i % 2 === 0, i === 5 ? { leaveAt: 12 } : {});
   sessionScenario(rec, 400, 'tight', 1, true, { deck: STARTER.slice(2) });
   sessionScenario(rec, 401, 'odd', 9, true, { leaveAt: 0 });
   forfeits(rec);

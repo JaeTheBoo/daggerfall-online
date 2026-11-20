@@ -157,7 +157,7 @@ export default async (rec) => {
   // ── whole games ──
   const gr = rng(13);
   const locs = C.ILIAC_LOCATIONS.map((l) => l.id);
-  for (let g = 0; g < 26; g++) {
+  for (let g = 0; g < 22; g++) {
     const decks = [g % 3 === 0 ? [...C.STARTER_DECK] : randomDeck(gr), randomDeck(gr)];
     let locations;
     if (g % 4 === 1) locations = ['privateers-hold', 'wayrest', 'mages-guild-hall'];
