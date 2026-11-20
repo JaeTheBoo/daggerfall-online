@@ -2,6 +2,9 @@
 //! function of its kind's and variant's seed (the parasol, the spire, the Hist, the reeds, a vineyard's row, a grove's
 //! tree). Flat-shaded, each face wound out, in three submeshes (body, crown, detail) at three LODs.
 
+// the JS's own literals (6.283185307, 3.14159): the vertices round as its do
+#![allow(clippy::approx_constant)]
+
 use crate::makers::js::{cos, hypot, sin};
 use crate::makers::meshkit::V3;
 use crate::makers::trees::{bezier, blob_jitter, icosphere, tree_rng, within};
@@ -102,7 +105,7 @@ impl M {
         let (vx, vy, vz) = (c[0] - a[0], c[1] - a[1], c[2] - a[2]);
         let (mut nx, mut ny, mut nz) = (uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
         let l = hypot(&[nx, ny, nz]);
-        if !(l > 1e-9) {
+        if l.is_nan() || l <= 1e-9 {
             return; // a degenerate face draws nothing
         }
         nx /= l;
