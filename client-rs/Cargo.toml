@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
+    "crates/dfo-actors",
     "crates/dfo-app",
     "crates/dfo-arena",
     "crates/dfo-assets",
