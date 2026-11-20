@@ -268,7 +268,7 @@ impl SocialMenu {
                 fade(bone, alpha)
             };
             let lh = hud.line_h(font, s14);
-            let ty = cy + (rh - lh) / 2.0;
+            let ty = cy + hud.css(if cancel { 2.0 } else { 6.0 });
             hud.text(out, font, &r.label, ix + hud.css(8.0), ty, s14, ink);
             if let (false, Some(why)) = (r.enabled, &r.why) {
                 let ww = hud.text_w(font, why, s11);

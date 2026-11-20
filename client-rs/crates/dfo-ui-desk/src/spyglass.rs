@@ -8,7 +8,7 @@
 use dfo_ui::hud::Art;
 use dfo_ui::image::UiImage;
 use dfo_ui::native::Metrics;
-use dfo_ui::text::Font;
+use dfo_ui::text::{wrap_text, Font};
 use dfo_ui::Quads;
 use dfo_ui_world::canvas::{hex, Canvas, Rgba};
 use dfo_ui_world::gate::{fade, Hud};
@@ -362,7 +362,7 @@ impl SpyglassView {
         }
 
         let Some(c) = &model.card else { return };
-        self.draw_card(out, font, hud, cx, cy + 8.0 * m, (40.0 * m).max(hud.css(260.0)), c);
+        self.draw_card(out, font, hud, cx, cy + 8.0 * m, (40.0 * m).max(hud.css(260.0)) + hud.css(20.0) + 2.0, c);
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -371,6 +371,8 @@ impl SpyglassView {
         let (pad_x, pad_t, pad_b) = (hud.css(10.0), hud.css(8.0), hud.css(9.0));
         let line12 = hud.line_h(font, s12);
         let study = c.study.clamp(0.0, 1.0);
+        let inner = w - 2.0 - 2.0 * pad_x;
+        let hint = if c.hint.is_empty() { Vec::new() } else { wrap_text(&font.fnt, &c.hint, inner / (hud.u * s12)) };
         let label_w = c.rows.iter().map(|(l, _)| hud.text_w(font, l, s12)).fold(0.0, f64::max);
         let mut h = pad_t + hud.css(17.0 * 1.15) + hud.css(2.0) + line12;
         if study < 1.0 {
@@ -379,8 +381,8 @@ impl SpyglassView {
         if !c.rows.is_empty() {
             h += hud.css(4.0) + c.rows.len() as f64 * (line12 + hud.css(2.0)) - hud.css(2.0);
         }
-        if !c.hint.is_empty() {
-            h += hud.css(6.0) + line12;
+        if !hint.is_empty() {
+            h += hud.css(6.0) + hint.len() as f64 * line12;
         }
         h += pad_b;
         let x = (cx - w / 2.0).floor();
@@ -388,7 +390,6 @@ impl SpyglassView {
         hud.frame(out, [x, top, w, h], 1.0, hex(BRASS, 0.55));
         let ink = hex(INK, 1.0);
         let lx = x + 1.0 + pad_x;
-        let inner = w - 2.0 - 2.0 * pad_x;
         let mut y = top + 1.0 + pad_t;
         hud.text(out, font, &hud.fit(font, &c.title, s17, inner), lx, y, s17, c.tone.color());
         y += hud.css(17.0 * 1.15) + hud.css(2.0);
@@ -411,9 +412,12 @@ impl SpyglassView {
             }
             y -= hud.css(2.0);
         }
-        if !c.hint.is_empty() {
+        if !hint.is_empty() {
             y += hud.css(6.0);
-            hud.text(out, font, &hud.fit(font, &c.hint, s12, inner), lx, y, s12, hex(BRASS, 1.0));
+            for line in &hint {
+                hud.text(out, font, line, lx, y, s12, hex(BRASS, 1.0));
+                y += line12;
+            }
         }
     }
 }
