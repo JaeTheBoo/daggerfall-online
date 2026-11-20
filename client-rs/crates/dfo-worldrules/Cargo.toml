@@ -10,6 +10,8 @@ description = "The src/world rules the drawing crates handed back: spawned dunge
 dfo-motor = { path = "../dfo-motor" }
 # the world pixel key (TAMRIEL-WIDE)
 dfo-intent = { path = "../dfo-intent" }
+# the gate's night plans, courts and yaw, the ketch's deck and room key (the made places' records)
+dfo-events = { path = "../dfo-events" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 

@@ -1041,6 +1041,7 @@ dependencies = [
 name = "dfo-worldrules"
 version = "0.1.0"
 dependencies = [
+ "dfo-events",
  "dfo-intent",
  "dfo-motor",
  "serde",
