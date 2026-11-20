@@ -608,7 +608,8 @@ pub fn imperial_cell(r: i32, c: i32) -> Option<Cell> {
     Some(Cell::Own)
 }
 
-// ---------------------------------------------------------------- the ground's laws (imperialTile, imperialClosed, imperialTree)
+// ---------------------------------------------------------------- the ground's laws (imperialTile, imperialClosed,
+// imperialTree)
 
 /// The plan's own hash salt (imperialCity.js SALT).
 pub const PLAN_SALT: u32 = 0x1c11;

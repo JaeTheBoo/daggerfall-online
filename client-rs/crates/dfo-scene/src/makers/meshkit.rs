@@ -1,5 +1,6 @@
 //! The makers' mesh kit: `src/world/detStandIns.js` MeshBuilder (faces grown in 64-bit floats, kept 32-bit when built)
-//! and `src/world/capitalModels.js` vanillaTexels, northward and modelPart (a capital model as the model door serves it).
+//! and `src/world/capitalModels.js` vanillaTexels, northward and modelPart (a capital model as the model door serves
+//! it).
 
 use super::js::{cos, hypot, sin, PI};
 use super::paint::{CAPITAL_ARCHIVE, CAPITAL_CUT_RECORDS};

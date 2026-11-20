@@ -1,5 +1,6 @@
 //! Solitude's landmarks (`src/world/capitalSolitude.js`, its ground from `solitudeRelief.js`, its measures from
-//! `tamrielCapitals.js` SOLITUDE): the sea stack and its arch, the Blue Palace, the walls and the Gate Road, Castle Dour,
+//! `tamrielCapitals.js` SOLITUDE): the sea stack and its arch, the Blue Palace, the walls and the Gate Road, Castle
+//! Dour,
 //! the docks, the cliffs and the terraces' works.
 
 use super::js::{atan2, cos, hypot, round, sin, PI};
@@ -757,7 +758,8 @@ fn wall(rel: &Relief, drawn: &Drawn) -> MeshBuilder {
     mb
 }
 
-/// solitudeDrawn: the relief at the terrain's vertices (32-bit, as the JS's Float32Array), and the ground drawn on them.
+/// solitudeDrawn: the relief at the terrain's vertices (32-bit, as the JS's Float32Array), and the ground drawn on
+/// them.
 pub struct Drawn {
     h: Vec<f32>,
 }

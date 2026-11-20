@@ -326,7 +326,8 @@ fn solitude_relief() -> &'static Relief {
     R.get_or_init(Relief::new)
 }
 
-/// solitudeGroundTile: the water where all four corners are the sea's, the rock where they climb over 3.2 m, else `land`.
+/// solitudeGroundTile: the water where all four corners are the sea's, the rock where they climb over 3.2 m, else
+/// `land`.
 fn solitude_ground_tile(x: f64, z: f64, land: i32) -> i32 {
     let rel = solitude_relief();
     let h = super::solitude::CELL / 2.0;

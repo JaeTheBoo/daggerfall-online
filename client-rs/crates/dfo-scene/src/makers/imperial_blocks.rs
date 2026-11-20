@@ -3,7 +3,8 @@
 //! markers (imperialSliceMarkers, imperialOpenAt), the fabric's lamps (`imperialFabricLights.js` fabricCellLamps), the
 //! carriers (isCarrier) and the landmarks' footprint of a slice (`capitalModels.js` imperialSliceFootprint).
 //!
-//! Not ported: withFabricBuildings (`imperialFabricBuildings.js`). The bake's own blocks hold no building records, so it
+//! Not ported: withFabricBuildings (`imperialFabricBuildings.js`). The bake's own blocks hold no building records, so
+//! it
 //! changes nothing there. The far (`TESAK`) and lake (`TESLIC`) kinds are not ported either: the bake holds none.
 
 #![allow(clippy::manual_range_contains)]

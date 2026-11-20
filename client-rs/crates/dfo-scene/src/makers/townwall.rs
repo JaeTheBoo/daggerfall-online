@@ -1,6 +1,7 @@
 //! A walled town's wall (`src/world/townWalls.js`): its line round the town's buildings (`townWall`, with
 //! `world/townShape.js` townTiles and townRound), its pieces (`wallPieces`), its model (`townWallModel`: ARCH3D's
-//! tower, length and gate bent, doorless, mitred and cut clear of the towers) and its carrier block (`townWallBlockJson`
+//! tower, length and gate bent, doorless, mitred and cut clear of the towers) and its carrier block
+//! (`townWallBlockJson`
 //! with `gateFurniture`'s things at the gates). Only the template's gates are read: no road reader, no Immersive Travel
 //! carriages, as the bake (conformance/assets/placesown.mjs) stands it. Every float is the JS's, in the JS's order.
 

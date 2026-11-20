@@ -3,8 +3,9 @@
 //! their pictures are painted: `crate::makers` makes them natively, and [`own_for`] gathers a grid's share.
 //! `conformance/assets/placesown.mjs` bakes the JS's own answer (the block records the world-data door serves, the
 //! custom models' arrays, the painted texels) to `own.json` + `own.bin` beside the places bake: the conformance
-//! reference the makers are held to in the tests; the client never reads it. [`OwnBake`] reads it back: each block into an `RmbBlock` (laid by `rmb::layout_rmb_block` like any block), each model into a
-//! `ModelMesh`, each picture into a texture.
+//! reference the makers are held to in the tests; the client never reads it. [`OwnBake`] reads it back: each block
+//! into an `RmbBlock` (laid by `rmb::layout_rmb_block` like any block), each model into a `ModelMesh`, each picture
+//! into a texture.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -268,8 +269,8 @@ pub fn rmb_from_json(b: &Value) -> RmbBlock {
 }
 
 /// THE OWN BLOCKS OF A GRID (`names`, its block names), made natively (`crate::makers`): each block a native maker
-/// answers, every own model those blocks stand and, where any stands, every painted picture. A name no maker answers
-/// stands nothing.
+/// answers, every own model those blocks stand and, where any model stands, every painted picture. A name no maker
+/// answers stands nothing.
 pub fn own_for(names: &[String]) -> OwnBake {
     use crate::makers;
     let mut own = OwnBake::default();
@@ -298,15 +299,26 @@ pub fn own_for(names: &[String]) -> OwnBake {
             own.climate_free.insert(id);
         }
     }
-    let pictures = [
-        (makers::paint::CAPITAL_ARCHIVE, makers::paint::capital_art()),
-        (makers::paint::URBAN_ARCHIVE, makers::paint::urban_pictures()),
-    ];
-    for (archive, set) in pictures {
-        for (record, p) in set {
-            let key = TexKey::new(archive as u16, record as u16, 0);
-            own.textures.insert(key, SceneTexture { key, width: p.width, height: p.height, rgba: p.bottom_up() });
-        }
+    if !own.models.is_empty() {
+        own.textures = painted().clone();
     }
     own
+}
+
+/// Every painted picture (capital and urban), painted once: they depend on nothing a grid holds.
+fn painted() -> &'static HashMap<TexKey, SceneTexture> {
+    static PAINTED: std::sync::OnceLock<HashMap<TexKey, SceneTexture>> = std::sync::OnceLock::new();
+    PAINTED.get_or_init(|| {
+        use crate::makers::paint;
+        let mut out = HashMap::new();
+        for (archive, set) in
+            [(paint::CAPITAL_ARCHIVE, paint::capital_art()), (paint::URBAN_ARCHIVE, paint::urban_pictures())]
+        {
+            for (record, p) in set {
+                let key = TexKey::new(archive as u16, record as u16, 0);
+                out.insert(key, SceneTexture { key, width: p.width, height: p.height, rgba: p.bottom_up() });
+            }
+        }
+        out
+    })
 }

@@ -358,7 +358,8 @@ thread_local! {
     static CELLS: RefCell<HashMap<(i32, i32), Rc<CellLayout>>> = RefCell::new(HashMap::new());
 }
 
-/// shortcut: a cache past this many entries is dropped whole (they are pure), not trimmed oldest-first like the JS's LRU.
+/// shortcut: a cache past this many entries is dropped whole (they are pure), not trimmed oldest-first like the JS's
+/// LRU.
 const CACHE_KEEP: usize = 8192;
 
 fn cached<K: std::hash::Hash + Eq + Copy, V>(

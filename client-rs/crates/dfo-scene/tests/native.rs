@@ -27,8 +27,8 @@ fn own_places_lay_as_the_bake_lays_them() {
     let blocks_b = read_arena2(&arena2, "BLOCKS.BSA").unwrap();
     let blocks = BlocksFile::new(&blocks_b).unwrap();
     let templates = Templates::new(&all_locations(&maps));
-    // Mournhold, Solitude, the walled city-state and two of the Imperial City's pixels
-    for (x, y) in [(3293, 550), (1569, -430), (407, -259), (2069, 658), (2066, 660)] {
+    // Mournhold, Solitude, the walled city-state, two of the Imperial City's pixels and a countryside town
+    for (x, y) in [(3293, 550), (1569, -430), (407, -259), (2069, 658), (2066, 660), (1592, -424)] {
         let (_, grid) = place_at(&places, &templates, &blocks, x, y).unwrap();
         let want = lay_grid_with(&arena2, &blocks, &grid, Some(&own)).unwrap();
         let got = load_place(&arena2, &places, x, y).unwrap().unwrap();
