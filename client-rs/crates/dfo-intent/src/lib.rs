@@ -121,6 +121,26 @@ pub struct WorldView {
     /// The range, metres, of the light in the player's hand (a lit torch's or lantern's), 0 for none.
     #[serde(default)]
     pub torch: f32,
+    /// The weather here, by the JS's weather word (`sunny`, `rain`, `snow` ...); empty is fair weather.
+    #[serde(default)]
+    pub weather: String,
+    /// The calendar's season, as the sky reads it: 0 fall, 1 spring, 2 summer, 3 winter.
+    #[serde(default)]
+    pub season: u8,
+    /// The climate's winter here (the sun's winter scale, bare trees); None reads it off `season`.
+    #[serde(default)]
+    pub winter: Option<bool>,
+    /// The climate index at the player's pixel (223..232, MAPS' climate), if known: the sky base, the creatures'
+    /// palette, the leaves and the snow read it.
+    #[serde(default)]
+    pub climate: Option<u16>,
+    /// The sky's WeatherStyle as the weather's sky roll left it (0 normal, 4/5 rain, 6/7 snow); None reads it off
+    /// the weather word.
+    #[serde(default)]
+    pub weather_style: Option<u8>,
+    /// The travel view (the overworld map): no snow lies and no creatures stand.
+    #[serde(default)]
+    pub overworld: bool,
 }
 
 /// Something that happened once, for the window to play or show.
@@ -130,6 +150,74 @@ pub enum Event {
     Sound { id: u32, at: Option<[f32; 3]> },
     /// A line for the HUD's message stack.
     Notice(String),
+    /// The player opened a classic book: its file in ARENA2's BOOKS folder (`BOK00000.TXT`). The window reads it.
+    Book(String),
+}
+
+/// One thing in the player's pack, as the inventory shows it.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Item {
+    /// The id an item intent names.
+    pub id: u64,
+    pub name: String,
+    /// The inventory tab that lists it: 0 weapons and armour, 1 magic items, 2 clothing, 3 ingredients.
+    pub tab: u8,
+    /// Its picture: TEXTURE.`archive`, `record`.
+    pub icon: (u16, u16),
+    pub stack: u32,
+    /// The whole stack's weight, kg.
+    pub weight: f32,
+    /// The accessory slot (0..12) it is worn in; None in the pack.
+    pub worn: Option<u8>,
+}
+
+/// One skill row of the character sheet.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Skill {
+    pub name: String,
+    pub value: i32,
+    /// The sheet's page: 1 primary, 2 major, 3 minor, 4 miscellaneous.
+    pub page: u8,
+}
+
+/// One spell in the player's spellbook.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Spell {
+    pub name: String,
+    /// The spell point cost the book shows.
+    pub cost: i32,
+    /// Up to three effects, each as (group, subgroup) labels.
+    pub effects: Vec<(String, String)>,
+}
+
+/// An open conversation: the NPC's lines and the player's keyed answers (none: a message any key closes).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Talk {
+    pub lines: Vec<String>,
+    pub options: Vec<String>,
+}
+
+/// What the player's screens show: the character sheet, the pack, the journal, the spells and an open talk.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Player {
+    pub name: String,
+    pub race: String,
+    pub class: String,
+    pub level: i32,
+    pub gold: i64,
+    /// `(live, permanent)` per stat, Strength to Luck.
+    pub stats: [(i32, i32); 8],
+    /// The carried weight and the most the player can carry, kg.
+    pub encumbrance: (i32, i32),
+    pub skills: Vec<Skill>,
+    pub items: Vec<Item>,
+    /// The active quests' journal entries, each a list of lines.
+    pub quests: Vec<Vec<String>>,
+    /// The notebook's entries.
+    pub notes: Vec<Vec<String>>,
+    pub spells: Vec<Spell>,
+    /// The conversation the server has open, if any.
+    pub talk: Option<Talk>,
 }
 
 /// The movement keys held during a tick.
@@ -172,6 +260,32 @@ pub enum Intent {
     /// A hotbar slot (QuickUse1, QuickUse2, QuickSpell, QuickOffHand, Hotbar5..Hotbar10). The server validates
     /// 1..10: the client sends what the key names.
     Hotbar(u8),
+    /// The inventory's requests, by [`Item::id`]: wear it, take it off, use it, drop it.
+    Equip {
+        item: u64,
+    },
+    Unequip {
+        item: u64,
+    },
+    UseItem {
+        item: u64,
+    },
+    DropItem {
+        item: u64,
+    },
+    /// The travel map's request to travel to the place on map pixel (px, py) ([`world_pixel_key`]'s pixels).
+    Travel {
+        px: i32,
+        py: i32,
+    },
+    /// The spellbook's request to ready the player's spell by its index in [`Player::spells`].
+    ReadySpell {
+        spell: u32,
+    },
+    /// The open talk's answer, by its index in [`Talk::options`].
+    TalkPick(u8),
+    /// The open talk was closed.
+    Goodbye,
 }
 
 /// What the window draws from. Never blocks.
@@ -187,6 +301,10 @@ pub trait WorldSource {
     /// The window has loaded `place`; `entry` is where its data puts a player who walks in (a dungeon's start
     /// marker, a town's spawn). A server-fed source keeps its own pose and ignores it.
     fn arrived(&mut self, _place: &Place, _entry: Pose) {}
+    /// What the player's screens show; None before the world has said.
+    fn player(&self) -> Option<&Player> {
+        None
+    }
 }
 
 #[cfg(test)]
@@ -215,12 +333,37 @@ mod tests {
             music: Some("DUNGEON.HMI".into()),
             minute: 720,
             torch: 14.0,
+            weather: "rain".into(),
+            season: 3,
+            winter: Some(false),
+            climate: Some(231),
+            weather_style: Some(5),
+            overworld: false,
         };
         let back: WorldView = serde_json::from_str(&serde_json::to_string(&view).unwrap()).unwrap();
         assert_eq!(back, view);
-        let intents = vec![Intent::Move(MoveKeys { forward: true, ..MoveKeys::default() }), Intent::Hotbar(3)];
+        let intents = vec![
+            Intent::Move(MoveKeys { forward: true, ..MoveKeys::default() }),
+            Intent::Hotbar(3),
+            Intent::Equip { item: 9 },
+            Intent::Travel { px: -300, py: 120 },
+            Intent::ReadySpell { spell: 2 },
+            Intent::TalkPick(1),
+        ];
         let back: Vec<Intent> = serde_json::from_str(&serde_json::to_string(&intents).unwrap()).unwrap();
         assert_eq!(back, intents);
+        let player = Player {
+            name: "Mara".into(),
+            stats: [(50, 55); 8],
+            items: vec![Item { id: 4, name: "Dagger".into(), worn: Some(2), ..Item::default() }],
+            spells: vec![Spell { name: "Heal".into(), cost: 9, effects: vec![("Heal".into(), "Health".into())] }],
+            talk: Some(Talk { lines: vec!["Well met.".into()], options: vec!["Rumors".into()] }),
+            ..Player::default()
+        };
+        let back: Player = serde_json::from_str(&serde_json::to_string(&player).unwrap()).unwrap();
+        assert_eq!(back, player);
+        let book = Event::Book("BOK00000.TXT".into());
+        assert_eq!(serde_json::from_str::<Event>(&serde_json::to_string(&book).unwrap()).unwrap(), book);
     }
 
     #[test]

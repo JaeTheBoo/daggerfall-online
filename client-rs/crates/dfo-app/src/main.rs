@@ -11,7 +11,9 @@
 //!
 //! `--pose x,y,z,yaw,pitch` (metres, degrees) moves the start; `--snapshot <out.png>` renders offscreen after
 //! `--frames N` frames of 1/60 s (default 0) and exits, for headless checks. Build with `--features audio` for sound.
-//! The window plays the start splash first (any key or click skips it); `--no-intro` leaves it out.
+//! The window plays the start splash first (any key or click skips it), then the title and the start menu;
+//! `--no-intro` leaves all three out. `--screen <name>` with `--snapshot` draws that screen over the place (title,
+//! menu, pause, inventory, charsheet, travelmap, automap, journal, notebook, spellbook, book, talk).
 
 mod audio;
 mod client;
@@ -20,18 +22,21 @@ mod hud;
 mod input;
 mod intro;
 mod offline;
+mod outdoor;
 mod places;
 mod rate;
+mod screenart;
+mod screens;
 mod sprites;
 mod world;
 
 use std::sync::Arc;
 use std::time::Instant;
 
-use dfo_intent::{Place, Pose};
+use dfo_intent::{Intent, Place, Pose};
 use dfo_render::{wgpu, Gpu};
 use winit::application::ApplicationHandler;
-use winit::event::{DeviceEvent, ElementState, KeyEvent, WindowEvent};
+use winit::event::{DeviceEvent, ElementState, KeyEvent, MouseButton, MouseScrollDelta, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, EventLoop};
 use winit::keyboard::{KeyCode, PhysicalKey};
 use winit::window::{CursorGrabMode, Window, WindowId};
@@ -40,6 +45,7 @@ use client::Client;
 use input::Button;
 use intro::Intro;
 use offline::OfflineViewer;
+use screens::{Ctx, Screen};
 
 /// What the command line asks for.
 #[derive(Debug, Default, PartialEq)]
@@ -51,6 +57,8 @@ struct Args {
     snapshot: Option<String>,
     frames: u32,
     no_intro: bool,
+    /// The screen `--snapshot` draws over the place.
+    screen: Option<Screen>,
 }
 
 /// The pixel of a place the command line names by `Region/Location`: off the world's grid, so it is found by its
@@ -118,6 +126,11 @@ fn parse(args: &[String]) -> Result<Args, String> {
     }
     out.snapshot = value("--snapshot")?.map(str::to_owned);
     out.no_intro = args.iter().any(|a| a == "--no-intro");
+    if let Some(v) = value("--screen")? {
+        let names: Vec<&str> = Screen::NAMES.iter().map(|(n, _)| *n).collect();
+        let screen = Screen::from_name(v).ok_or_else(|| format!("--screen takes one of {}", names.join(", ")))?;
+        out.screen = Some(screen);
+    }
     out.frames = value("--frames")?.map(|v| v.parse().map_err(|e| format!("--frames: {e}"))).transpose()?.unwrap_or(0);
     Ok(out)
 }
@@ -149,6 +162,9 @@ fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::e
     for _ in 0..args.frames {
         client.frame(&gpu, 1.0 / 60.0)?;
     }
+    if let Some(screen) = args.screen {
+        show(&gpu, &mut client, screen)?;
+    }
     let target = dfo_ui::gpu::offscreen_target(&gpu, w, h);
     client.draw(&gpu, &target.create_view(&Default::default()), w, h);
     let rgba = dfo_ui::gpu::read_rgba(&gpu, &target);
@@ -165,6 +181,28 @@ fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::e
         p.pitch.to_degrees()
     );
     Ok(())
+}
+
+/// Open `screen` as the game would: a talk by talking to the offline viewer, a book by reading its sample book.
+fn show(gpu: &Gpu, client: &mut Client, screen: Screen) -> Result<(), String> {
+    let ask = match screen {
+        Screen::Talk => Some(Intent::Interact),
+        Screen::Book => Some(Intent::UseItem { item: offline::BOOK_ITEM }),
+        _ => None,
+    };
+    match ask {
+        Some(i) => {
+            client.input.push(i);
+            client.frame(gpu, client::TICK)?;
+        }
+        None => {
+            client.screens.open(screen, &Ctx::of(&*client.source));
+        }
+    }
+    match client.screens.shown() {
+        Some(s) if s == screen => Ok(()),
+        _ => Err(format!("the {screen:?} screen did not open (it needs ARENA2)")),
+    }
 }
 
 fn run_window(args: Args) -> Result<(), Box<dyn std::error::Error>> {
@@ -195,6 +233,8 @@ struct Shown {
     /// A key or click since the last frame, to skip the splash.
     skip: bool,
     grabbed: bool,
+    /// The pointer, window pixels, for the screens' clicks.
+    cursor: (f64, f64),
     last: Instant,
 }
 
@@ -231,8 +271,23 @@ impl App {
         // Behind the splash the first place loads at its first frame after it, not before it shows.
         if intro.is_none() {
             client.frame(&gpu, 0.0)?;
+        } else {
+            // The title and the start menu follow the splash, as in the JS.
+            client.screens.open(Screen::Title, &Ctx::of(&*client.source));
         }
-        Ok(Shown { window, surface, config, gpu, client, intro, skip: false, grabbed: false, last: Instant::now() })
+        let cursor = (0.0, 0.0);
+        Ok(Shown {
+            window,
+            surface,
+            config,
+            gpu,
+            client,
+            intro,
+            skip: false,
+            grabbed: false,
+            cursor,
+            last: Instant::now(),
+        })
     }
 }
 
@@ -320,12 +375,32 @@ impl ApplicationHandler for App {
                 _ => {}
             }
         }
+        let was_open = s.client.screens.is_open();
         match event {
             WindowEvent::CloseRequested => el.exit(),
             WindowEvent::Resized(size) if size.width > 0 && size.height > 0 => {
                 s.config.width = size.width;
                 s.config.height = size.height;
                 s.surface.configure(&s.gpu.device, &s.config);
+            }
+            WindowEvent::CursorMoved { position, .. } => {
+                s.cursor = (position.x, position.y);
+                s.client.pointer(position.x, position.y);
+            }
+            WindowEvent::MouseWheel { delta, .. } => {
+                let dy = match delta {
+                    MouseScrollDelta::LineDelta(_, y) => -y as f64,
+                    MouseScrollDelta::PixelDelta(p) => -p.y,
+                };
+                s.client.wheel(dy);
+            }
+            WindowEvent::MouseInput { state, button, .. } if was_open => {
+                // A screen takes the presses; the game sees only the releases, so no button stays down.
+                if state == ElementState::Pressed {
+                    s.client.click(s.cursor.0, s.cursor.1, button == MouseButton::Right);
+                } else {
+                    s.client.input.button(Button::Mouse(button), false);
+                }
             }
             WindowEvent::MouseInput { state, button, .. } => {
                 // The first click captures the mouse; once captured, clicks are the bound actions.
@@ -338,21 +413,19 @@ impl ApplicationHandler for App {
                 }
             }
             WindowEvent::Focused(false) => s.grab(false),
-            // The OS's key repeat is no new press, even for a key held through a focus change.
+            // The OS's key repeat reaches the screens (a held arrow pages a book), never the game.
             WindowEvent::KeyboardInput {
-                event: KeyEvent { physical_key: PhysicalKey::Code(code), state, repeat: false, .. },
+                event: KeyEvent { physical_key: PhysicalKey::Code(code), state, repeat, .. },
                 ..
             } => {
-                if code == KeyCode::Escape {
-                    if state == ElementState::Pressed {
-                        if s.grabbed {
-                            s.grab(false)
-                        } else {
-                            el.exit()
-                        }
+                let down = state == ElementState::Pressed;
+                // Without ARENA2 there is no pause window: Escape frees the mouse, then quits.
+                if !s.client.key(code, down, repeat) && code == KeyCode::Escape && down && !repeat {
+                    if s.grabbed {
+                        s.grab(false)
+                    } else {
+                        el.exit()
                     }
-                } else {
-                    s.client.input.button(Button::Key(code), state == ElementState::Pressed);
                 }
             }
             WindowEvent::RedrawRequested => {
@@ -362,6 +435,16 @@ impl ApplicationHandler for App {
                 }
             }
             _ => {}
+        }
+        // A screen frees the mouse while it is up; closing it captures the mouse again, as the JS relocks it.
+        let open = s.client.screens.is_open();
+        if open && s.grabbed {
+            s.grab(false);
+        } else if was_open && !open && s.window.has_focus() {
+            s.grab(true);
+        }
+        if s.client.screens.quit {
+            el.exit();
         }
     }
 
@@ -409,6 +492,8 @@ mod tests {
         let i = args("--interior TVRNAS03.RMB:2").unwrap().place;
         assert_eq!(i, Some(Place::Interior { block: "TVRNAS03.RMB".into(), record: 2 }));
         assert!(args("--interior TVRNAS03.RMB").is_err());
+        assert_eq!(args("--snapshot a.png --screen inventory").unwrap().screen, Some(Screen::Inventory));
+        assert!(args("--screen nope").is_err());
         let p = args("--pose 1,2,3,90,0").unwrap().pose.unwrap();
         assert!((p.yaw - std::f32::consts::FRAC_PI_2).abs() < 1e-6 && p.eye == [1.0, 2.0, 3.0]);
     }

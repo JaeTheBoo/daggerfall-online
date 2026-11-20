@@ -1,9 +1,14 @@
 //! The offline viewer: a [`WorldSource`] with no server. It flies the camera where the intents ask (free-fly, no
 //! collision) and walks a few sample mobiles round the entry, so the window is usable before networking lands.
-//! Nothing here is a game rule: it only moves a view.
+//! It also stands in for the server behind the screens: a sample character, pack, journal and spellbook, a talk on
+//! Interact, a book on using the sample book, and a trip on a travel request. Nothing here is a game rule: the
+//! answers are samples, so every screen shows something.
 
 use dfo_audio::songs::Playlist;
-use dfo_intent::{Event, Hud, Intent, Mobile, MobileAnim, MobileKind, MoveKeys, Place, Pose, WorldSource, WorldView};
+use dfo_intent::{
+    Event, Hud, Intent, Item, Mobile, MobileAnim, MobileKind, MoveKeys, Place, Player, Pose, Skill, Spell, Talk,
+    WorldSource, WorldView,
+};
 
 /// Metres a second; Run is four times it.
 pub const SPEED: f32 = 6.0;
@@ -17,6 +22,73 @@ const TORCH_RANGE: f32 = 14.0;
 const AHEAD: f32 = 6.0;
 const APART: f32 = 3.0;
 const CIRCLE: f32 = 0.8;
+/// The sample book's item id, and the book it opens.
+pub const BOOK_ITEM: u64 = 7;
+const BOOK_FILE: &str = "BOK00000.TXT";
+
+/// The sample character: a Breton spellsword with a little in the pack (the icons are the item templates' pictures).
+pub(crate) fn sample_player() -> Player {
+    let item =
+        |id, name: &str, tab, icon, weight, worn| Item { id, name: name.into(), tab, icon, stack: 1, weight, worn };
+    let skill = |name: &str, value, page| Skill { name: name.into(), value, page };
+    let pair = |a: &str, b: &str| (a.to_string(), b.to_string());
+    Player {
+        name: "Aldric Selvane".into(),
+        race: "Breton".into(),
+        class: "Spellsword".into(),
+        level: 7,
+        gold: 1240,
+        stats: [(55, 55), (62, 62), (48, 50), (57, 57), (50, 50), (60, 55), (45, 45), (52, 52)],
+        encumbrance: (21, 165),
+        skills: vec![
+            skill("Long Blade", 42, 1),
+            skill("Destruction", 38, 1),
+            skill("Block", 30, 1),
+            skill("Alteration", 27, 2),
+            skill("Restoration", 25, 2),
+            skill("Dodging", 22, 2),
+            skill("Etiquette", 18, 3),
+            skill("Mercantile", 15, 3),
+            skill("Running", 20, 3),
+            skill("Axe", 9, 4),
+            skill("Climbing", 12, 4),
+            skill("Swimming", 14, 4),
+        ],
+        items: vec![
+            item(1, "Longsword", 0, (234, 12), 5.0, None),
+            item(2, "Dagger", 0, (234, 5), 1.5, None),
+            item(3, "Cuirass", 0, (245, 3), 12.0, None),
+            item(4, "Ring", 1, (216, 4), 0.1, Some(4)),
+            item(5, "Torch", 2, (210, 6), 1.0, None),
+            item(6, "Ruby", 3, (254, 0), 0.1, None),
+            item(BOOK_ITEM, "The First Scroll of Baan Dar", 2, (209, 2), 0.5, None),
+        ],
+        quests: vec![
+            vec!["Lady Brisienna asked me to meet her".into(), "at the Rusty Relic in Daggerfall.".into()],
+            vec!["The Fighters Guild wants the rats in".into(), "Privateer's Hold cleared out.".into()],
+        ],
+        notes: vec![vec!["Buy a better shield.".into()], vec!["Ask about Lysandus.".into()]],
+        spells: vec![
+            Spell { name: "Fireball".into(), cost: 18, effects: vec![pair("Damage", "Health")] },
+            Spell { name: "Heal".into(), cost: 9, effects: vec![pair("Heal", "Health")] },
+            Spell { name: "Levitate".into(), cost: 50, effects: vec![pair("Levitate", "")] },
+            Spell { name: "Light".into(), cost: 5, effects: vec![pair("Light", "")] },
+        ],
+        talk: None,
+    }
+}
+
+/// The sample talk Interact opens, and its answers' replies.
+fn sample_talk() -> Talk {
+    Talk {
+        lines: vec!["Greetings, traveller.".into(), "What brings you here?".into()],
+        options: vec!["Where am I?".into(), "Any news?".into(), "Goodbye.".into()],
+    }
+}
+const REPLIES: [&str; 2] = [
+    "You stand in the Iliac Bay, friend, where every road leads to trouble.",
+    "They say a band of brigands waits by the old bridge at night.",
+];
 
 pub struct OfflineViewer {
     view: WorldView,
@@ -27,6 +99,7 @@ pub struct OfflineViewer {
     /// Each sample mobile's home: where it circles.
     homes: Vec<[f32; 3]>,
     events: Vec<Event>,
+    player: Player,
 }
 
 impl OfflineViewer {
@@ -39,6 +112,12 @@ impl OfflineViewer {
                 minute: 12 * 60,
                 hud: Hud { health: (80.0, 100.0), fatigue: (60.0, 100.0), magicka: (45.0, 60.0) },
                 torch: TORCH_RANGE,
+                // shortcut: summer, fair weather and a temperate climate; a server sends its own.
+                season: 2,
+                winter: Some(false),
+                climate: Some(231),
+                weather_style: Some(0),
+                overworld: false,
                 ..WorldView::default()
             },
             start,
@@ -46,6 +125,64 @@ impl OfflineViewer {
             clock: 0.0,
             homes: Vec::new(),
             events: Vec::new(),
+            player: sample_player(),
+        }
+    }
+
+    fn item(&mut self, id: u64) -> Option<&mut Item> {
+        self.player.items.iter_mut().find(|i| i.id == id)
+    }
+
+    fn say(&mut self, text: String) {
+        self.events.push(Event::Notice(text));
+    }
+
+    /// A screen's request, answered with the sample's change and a notice.
+    fn answer(&mut self, i: Intent) {
+        match i {
+            Intent::Interact => self.player.talk = Some(sample_talk()),
+            Intent::TalkPick(n) => {
+                self.player.talk = REPLIES.get(n as usize).map(|r| Talk { lines: vec![r.to_string()], options: vec![] })
+            }
+            Intent::Goodbye => self.player.talk = None,
+            Intent::Equip { item } => {
+                let taken: Vec<u8> = self.player.items.iter().filter_map(|i| i.worn).collect();
+                let free = (0..12).find(|s| !taken.contains(s));
+                if let (Some(slot), Some(it)) = (free, self.item(item)) {
+                    it.worn = Some(slot);
+                    let text = format!("You equip the {}.", it.name);
+                    self.say(text);
+                }
+            }
+            Intent::Unequip { item } => {
+                if let Some(it) = self.item(item) {
+                    it.worn = None;
+                    let text = format!("You take off the {}.", it.name);
+                    self.say(text);
+                }
+            }
+            Intent::UseItem { item } if item == BOOK_ITEM => self.events.push(Event::Book(BOOK_FILE.into())),
+            Intent::UseItem { item } => {
+                if let Some(name) = self.item(item).map(|i| i.name.clone()) {
+                    self.say(format!("You use the {name}."));
+                }
+            }
+            Intent::DropItem { item } => {
+                if let Some(at) = self.player.items.iter().position(|i| i.id == item) {
+                    let it = self.player.items.remove(at);
+                    self.say(format!("You drop the {}.", it.name));
+                }
+            }
+            Intent::ReadySpell { spell } => {
+                if let Some(s) = self.player.spells.get(spell as usize) {
+                    let text = format!("{} is ready.", s.name);
+                    self.say(text);
+                }
+            }
+            Intent::Travel { px, py } => {
+                self.view.place = Some(Place::Exterior { px, py, region: String::new(), location: String::new() });
+            }
+            _ => {} // nothing to strike or cast offline
         }
     }
 
@@ -93,7 +230,7 @@ impl WorldSource for OfflineViewer {
                     self.view.pose.yaw = yaw;
                     self.view.pose.pitch = pitch;
                 }
-                _ => {} // nothing to use, strike or cast offline
+                other => self.answer(other),
             }
         }
         self.fly(dt as f32);
@@ -103,6 +240,10 @@ impl WorldSource for OfflineViewer {
 
     fn view(&self) -> &WorldView {
         &self.view
+    }
+
+    fn player(&self) -> Option<&Player> {
+        Some(&self.player)
     }
 
     fn drain_events(&mut self) -> Vec<Event> {
@@ -240,6 +381,26 @@ mod tests {
         v.arrived(&place, Pose::default());
         assert!(v.view().mobiles.iter().any(|m| matches!(m.kind, MobileKind::Person { .. })));
         assert_eq!(v.view().music.as_deref(), Playlist::Interior.songs().first().copied());
+    }
+
+    #[test]
+    fn the_screens_requests_are_answered() {
+        let mut v = arrived();
+        v.drain_events();
+        v.tick(0.05, &[Intent::Interact]);
+        assert_eq!(v.player().unwrap().talk, Some(sample_talk()));
+        v.tick(0.05, &[Intent::TalkPick(1)]);
+        assert_eq!(v.player().unwrap().talk.as_ref().unwrap().lines, [REPLIES[1]]);
+        v.tick(0.05, &[Intent::Goodbye, Intent::UseItem { item: BOOK_ITEM }, Intent::DropItem { item: 2 }]);
+        assert!(v.player().unwrap().talk.is_none());
+        let events = v.drain_events();
+        assert_eq!(events[0], Event::Book(BOOK_FILE.into()));
+        assert!(v.player().unwrap().items.iter().all(|i| i.id != 2), "dropped");
+        v.tick(0.05, &[Intent::Equip { item: 1 }]);
+        let sword = v.player().unwrap().items.iter().find(|i| i.id == 1).unwrap().clone();
+        assert!(sword.worn.is_some() && sword.worn != Some(4), "a free slot, not the ring's");
+        v.tick(0.05, &[Intent::Travel { px: 200, py: 150 }]);
+        assert_eq!(v.view().place.as_ref().and_then(Place::pixel), Some((200, 150)));
     }
 
     #[test]

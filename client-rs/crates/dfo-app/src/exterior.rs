@@ -1,5 +1,6 @@
 //! A town on the world's ground: dfo-terrain's streaming grid about the camera (scenes/world.js's near ring), each
-//! pixel's ground and nature flats, and the town flattened into its own pixel as DFU places a location.
+//! pixel's ground and nature flats, and the town flattened into its own pixel as DFU places a location. A pixel with
+//! water has its ground carved into the water's bed and a water sheet over it (dfo-terrain's bed.rs).
 //!
 //! The scene's origin is the town pixel's corner and stays there: the source's pose is in that frame, so the stream's
 //! floating origin is not applied.
@@ -15,13 +16,15 @@ use dfo_assets::maps::{longitude_latitude_to_map_pixel, world_climate_settings, 
 use dfo_assets::palette::DfPalette;
 use dfo_assets::texture::{tex_name, TextureFile};
 use dfo_assets::woods::WoodsFile;
-use dfo_render::{BillboardBatch, MeshData, SceneData, TexKey};
+use dfo_render::{BillboardBatch, MeshData, PuddleMask, SceneData, TexKey, WaterSheet};
 use dfo_scene::build::read_arena2;
+use dfo_terrain::bed::{body_color, pixel_bed, water_sheet};
 use dfo_terrain::continent::{Continent, GroundWoods};
 use dfo_terrain::location::{set_location_tiles, tile_origin, LocationRect};
 use dfo_terrain::nature::layout_nature;
 use dfo_terrain::sampler::{HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE};
 use dfo_terrain::stream::{Frame, StreamState, TERRAIN_DISTANCE};
+use dfo_terrain::water::puddle_masks;
 use dfo_terrain::{build_grid, build_location_pixel, build_pixel, pixel_mesh, HeightSource, TERRAIN_SIZE};
 
 use crate::places::Loaded;
@@ -32,11 +35,18 @@ const TILE: f64 = TERRAIN_SIZE / 128.0;
 /// The town's own ground tiles sit this far over the flattened terrain, so they win the depth test.
 const TOWN_LIFT: f32 = 0.05;
 
-/// One pixel built: its ground mesh (placed) and its nature flats (archive, record, base).
+/// One pixel built: its ground mesh (placed), its nature flats (archive, record, base) and its water sheet.
 struct Pixel {
     mesh: MeshData,
     flats: Vec<(u16, u32, [f32; 3])>,
+    water: Option<WaterSheet>,
 }
+
+/// A ground archive's water: its body colour (record 0's average) and its puddle masks.
+type WaterLook = ([f32; 3], Vec<PuddleMask>);
+
+/// An archive read: each record's flat size, its textures, and a ground archive's water.
+type ArchiveRead = (Vec<[f32; 2]>, Vec<TextureData>, Option<WaterLook>);
 
 /// The ground about the camera, rebuilt when the camera crosses into another map pixel.
 pub struct Ground {
@@ -58,6 +68,8 @@ pub struct Ground {
     /// Archives read: each record's flat size (empty for a ground archive) when its textures went up, None when the
     /// archive would not load (it is not read again).
     archives: HashMap<u16, Option<Vec<[f32; 2]>>>,
+    /// Each ground archive's water, read with its textures.
+    waters: HashMap<u16, WaterLook>,
 }
 
 impl Ground {
@@ -66,6 +78,12 @@ impl Ground {
     pub fn new(arena2: &Path, loc: &Location, town: &mut Loaded) -> Result<Ground, String> {
         let town_pixel =
             longitude_latitude_to_map_pixel(loc.map_table_data.longitude as i32, loc.map_table_data.latitude as i32);
+        Ground::stamped(arena2, town_pixel, loc, town)
+    }
+
+    /// As `new`, on world pixel `town_pixel`: `loc` gives only the town's blocks and its type (a place past the Bay
+    /// is a row the world host makes up, as the JS stamps it).
+    pub fn stamped(arena2: &Path, town_pixel: (i32, i32), loc: &Location, town: &mut Loaded) -> Result<Ground, String> {
         let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
         let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
         let mut tiles = vec![0u8; 128 * 128];
@@ -107,6 +125,7 @@ impl Ground {
             centre: None,
             pixels: HashMap::new(),
             archives: HashMap::new(),
+            waters: HashMap::new(),
         })
     }
 
@@ -193,7 +212,10 @@ impl Ground {
                     continue;
                 }
             };
-            let mut mesh = pixel_mesh(&build_grid(&ground, x, y, &t.samples, 1), &t.tilemap_bytes, archive);
+            // Water carves its bed into the ground drawn; the sheet lies over the ground as it stood.
+            let grid = build_grid(&ground, x, y, &t.samples, 1);
+            let bed = pixel_bed(&ground, x, y, &grid, &t.tilemap_bytes, 1);
+            let mut mesh = pixel_mesh(bed.as_ref().map_or(&grid, |b| &b.ground), &t.tilemap_bytes, archive);
             let o = [
                 ((x - self.town_pixel.0) as f64 * TERRAIN_SIZE) as f32,
                 ((self.town_pixel.1 - y) as f64 * TERRAIN_SIZE) as f32,
@@ -212,8 +234,9 @@ impl Ground {
                 let up = match self.archives.get(&a) {
                     Some(sizes) => sizes.is_some(),
                     None => match archive_textures(&self.arena2, &self.palette, a, flat) {
-                        Ok((sizes, tex)) => {
+                        Ok((sizes, tex, water)) => {
                             textures.extend(tex);
+                            self.waters.extend(water.map(|w| (a, w)));
                             self.archives.insert(a, Some(sizes));
                             true
                         }
@@ -229,9 +252,17 @@ impl Ground {
             if !ground_up {
                 continue;
             }
-            self.pixels.insert((x, y), Pixel { mesh, flats });
+            let water = self.waters.get(&archive).and_then(|(body, puddles)| {
+                water_sheet(&grid, bed.as_ref(), &t.tilemap_bytes, 1, mesh.model, *body, puddles.clone())
+            });
+            self.pixels.insert((x, y), Pixel { mesh, flats, water });
         }
         Ok((self.scene(), textures))
+    }
+
+    /// The water sheets of the pixels held, for the renderer's water pass.
+    pub fn water(&self) -> Vec<WaterSheet> {
+        self.pixels.values().filter_map(|p| p.water.clone()).collect()
     }
 
     /// The town and the pixels held, the flats batched by texture.
@@ -252,18 +283,13 @@ impl Ground {
     }
 }
 
-/// Every record of TEXTURE.`archive`: a ground archive's as they are, a flat archive's with index 0 cut out and each
-/// record's billboard size.
-fn archive_textures(
-    arena2: &Path,
-    palette: &DfPalette,
-    archive: u16,
-    flat: bool,
-) -> Result<(Vec<[f32; 2]>, Vec<TextureData>), String> {
+/// Every record of TEXTURE.`archive`: a ground archive's as they are, with its water's look; a flat archive's with
+/// index 0 cut out and each record's billboard size.
+fn archive_textures(arena2: &Path, palette: &DfPalette, archive: u16, flat: bool) -> Result<ArchiveRead, String> {
     let name = tex_name(archive as u32);
     let bytes = read_arena2(arena2, &name)?;
     let tex = TextureFile::load(&bytes, &name, Some(palette.clone())).map_err(|e| e.0)?;
-    let (mut sizes, mut out) = (Vec::new(), Vec::new());
+    let (mut sizes, mut out, mut layers) = (Vec::new(), Vec::new(), Vec::new());
     for (r, rec) in tex.records().iter().enumerate() {
         // scaledBillboardSize: the scale adds trunc(size * scale / 256) texels, at 0.025 m a texel
         let size = |n: i32, sc: i16| ((n as f64 + (n as f64 * (sc as f64 / 256.0)).trunc()) * 0.025) as f32;
@@ -275,9 +301,13 @@ fn archive_textures(
             if flat { get_color32(&bmp, palette, Some(0), 0, None, 255) } else { get_color32_default(&bmp, palette) }
                 .map_err(|e| e.0)?;
         let key = TexKey::new(archive, r as u16, 0);
-        out.push(TextureData::plain(key, rgba.width as u32, rgba.height as u32, rgba.colors));
+        out.push(TextureData::plain(key, rgba.width as u32, rgba.height as u32, rgba.colors.clone()));
+        if !flat {
+            layers.push(rgba);
+        }
     }
-    Ok((sizes, out))
+    let water = layers.first().map(|w| (body_color(w), puddle_masks(&layers).unwrap_or_default()));
+    Ok((sizes, out, water))
 }
 
 #[cfg(test)]
@@ -367,6 +397,23 @@ mod tests {
         crate::places::stand_on(&mut town, g);
         assert!(town.ground.is_none());
         assert_eq!(town.scene.meshes.len(), blocks, "its own blocks, not an empty scene");
+    }
+
+    #[test]
+    fn a_coast_has_its_water_sheets_on_the_bay_and_past_it() {
+        let Some((g, _)) = arkbridge_ground() else { return };
+        for coast in [(659, 206), (1335, -412)] {
+            let mut g = Ground::open(&g.arena2, coast).unwrap();
+            g.follow([400.0, 0.0, 400.0]).unwrap().unwrap();
+            let sheets = g.water();
+            assert!(!sheets.is_empty(), "{coast:?} has water");
+            // Each sheet lies where its pixel's ground mesh does.
+            for s in &sheets {
+                assert!(g.pixels.values().any(|p| p.mesh.model == s.model), "placed with its pixel");
+                assert!(!s.puddles.is_empty() && s.body_color.iter().any(|c| *c > 0.0), "its climate's look");
+            }
+        }
+        assert!(g.water().is_empty(), "Arkbridge's ring before its first follow holds none");
     }
 
     #[test]

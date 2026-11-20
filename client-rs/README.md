@@ -88,6 +88,11 @@ step: every frame, socket, minter call, result and state must match the JS's.
 - `crates/dfo-scene`: a block or town from ARENA2 as renderer scene data (`dfo-app --block S0000999.RDB`,
   `--town Daggerfall/Arkbridge`).
 - `crates/dfo-terrain`: exterior ground meshes per map pixel. `crates/dfo-mobiles`: monster and NPC sprite picks.
+- `crates/dfo-hosts`: the scene hosts' display duties (`src/scenes`): the street's light by the clock and the
+  weather, the sky's pick, what falls, corpse, blood, candle and pile looks, banner anchors. `dfo-app` lights its
+  exteriors with `street::street_look` (the weather word and the season come on `WorldView`), and draws each
+  coastal pixel's water bed and sheet from dfo-terrain's `bed.rs`, with the murk under the sea. See
+  `crates/dfo-hosts/HOSTS.md`.
 - `crates/dfo-ui`: the 2D layer: classic fonts, text layout, HUD. `crates/dfo-audio`: sound effects, the FM music
   synth and the mixer (`device` feature for real output; needs libasound2-dev on Linux).
 - `crates/dfo-intent`: the seam between the window and the world: `WorldSource`, `Intent` and the plain world types.
@@ -159,3 +164,14 @@ embedded the same way (`enchanting-data.json`, `paths-data.json`); the port's re
   weather, snowpack, air temperature, forecast and the sky presets; wagons and horses. Held to the JS by
   `conformance/travel*.fixture.mjs` (`fixtures/travel/*.json`, numbers JSON cannot carry tagged as `"#num:NaN"`, no
   ARENA2 data).
+  `--block`, `--town`, `--snapshot <png>`, `--no-intro`, `--screen <name>` (with `--snapshot`: title, menu, pause,
+  inventory, charsheet, travelmap, automap, journal, notebook, spellbook, book or talk over the place). In the window
+  the classic screens open on the JS's default keys (Escape pause, F5 sheet, F6 inventory, Backspace spellbook, L and
+  N journal, M automap, V travel map); a screen takes the input while it is up and sends its requests as intents.
+  `--place px,py` past the Bay stands the town the world host rolls there (a capital's slice, an Arena place, a
+  countryside town) on its pixel's ground, off the places bake (`~/.cache/dfo/places.json`, or `DFO_PLACES`; `node
+  conformance/run-all.mjs` writes it). Without the bake such a pixel is its bare ground. `cargo run -p dfo-scene
+  --example snap -- place PX,PY OUT.png` shots the town alone, with no ground.
+  The port's own blocks (the Imperial City, the capitals' landmarks, the town walls) come from a second bake,
+  `~/.cache/dfo/own.json` and `own.bin` (or `DFO_OWN` for the index; the `.bin` sits beside it), which the same run
+  writes. dfo-app reads it once. Without it those cells stand nothing.

@@ -11,13 +11,20 @@
 use std::path::PathBuf;
 
 use dfo_intent::{Event, Place, Pose, WorldSource};
-use dfo_render::{wgpu, BlendedBatch, Camera, FlatBlend, Gpu, Lighting, Renderer, SceneData, ScenePasses, SkyPanorama};
+use dfo_render::{
+    wgpu, BlendedBatch, Camera, FlatBlend, FxFrame, Gpu, Lighting, Renderer, SceneData, SkyPanorama, WaterSheet,
+};
+
+use dfo_hosts::clock::WindowStyle;
 
 use crate::audio::Audio;
 use crate::hud::HudLayer;
 use crate::input::Input;
+use crate::outdoor::{sea_y, sky_pick, Outdoor};
 use crate::places::{self, Kind, Loaded};
 use crate::rate::{Rate, HUD_STATUS_HZ, LIGHTS_HZ, MOBILES_HZ};
+use crate::screenart::ScreenArt;
+use crate::screens::{Ctx, Screens};
 use crate::sprites::Sprites;
 use crate::world::{self, TextureData};
 
@@ -36,6 +43,10 @@ pub struct Client {
     sprites: Sprites,
     pub audio: Audio,
     pub input: Input,
+    /// The classic screens over the world: while one is up it takes the keys and clicks.
+    pub screens: Screens,
+    /// A screen was up at the last look.
+    screen_up: bool,
     /// The place drawn now; `Some(None)` is the demo scene.
     shown: Option<Option<Place>>,
     loaded: Option<Loaded>,
@@ -44,8 +55,13 @@ pub struct Client {
     mobiles_drawn: bool,
     /// Opaque mobiles ride on the static scene; with none now and none last turn it need not go up again.
     opaque_drawn: bool,
-    /// The sky shown: the climate's sky base and the day frame.
+    /// The sky shown: its SKY##.DAT index and the day frame (None, None: the fallback).
     sky_shown: Option<(Option<i32>, Option<i32>)>,
+    /// The ground's water sheets (the sea's height reads them).
+    water: Vec<WaterSheet>,
+    /// The sea's height under the water sheets, if any.
+    sea: Option<f32>,
+    outdoor: Outdoor,
     /// A new place: rebuild its mobiles at once, not at the rate's next turn.
     mobiles_fresh: bool,
     lighting: Lighting,
@@ -74,6 +90,9 @@ impl Client {
         let hud = arena2
             .as_deref()
             .and_then(|a| HudLayer::load(gpu, format, a).map_err(|e| eprintln!("dfo-app: no HUD ({e})")).ok());
+        let art = arena2
+            .as_deref()
+            .and_then(|a| ScreenArt::load(gpu, format, a).map_err(|e| eprintln!("dfo-app: no screens ({e})")).ok());
         Client {
             source,
             ground,
@@ -83,12 +102,17 @@ impl Client {
             audio: Audio::open(arena2.as_deref()),
             arena2,
             input: Input::new(0.0, 0.0),
+            screens: Screens::new(art),
+            screen_up: false,
             shown: None,
             loaded: None,
             scene: SceneData::default(),
             mobiles_drawn: false,
             opaque_drawn: false,
             sky_shown: None,
+            water: Vec::new(),
+            sea: None,
+            outdoor: Outdoor::default(),
             mobiles_fresh: false,
             lighting: Lighting::default(),
             cam: Camera::new(aspect),
@@ -117,11 +141,26 @@ impl Client {
             }
             Err(e) => return Err(e),
         };
+        if let Some(a) = self.arena2.as_deref() {
+            world::add_window_masks(a, &mut loaded.textures, &loaded.scene);
+        }
         upload(&mut self.renderer, gpu, std::mem::take(&mut loaded.textures));
         self.renderer.set_inside(loaded.inside());
+        // A building's glass is laid out dark (the Disabled style); elsewhere it starts at the Day style, and a town's
+        // street takes the clock's each frame.
+        let glass = if loaded.kind == Kind::Interior { WindowStyle::Disabled } else { WindowStyle::Day };
+        self.renderer.set_window_emission(glass.emission().map(|c| c as f32));
+        // The hand's torch, when lit, is the first light of an inside place (places.rs lighting).
+        let inside = loaded.kind != Kind::Exterior;
+        self.renderer.set_carried((inside && self.source.view().torch > 0.0) as u16);
         self.sky_shown = None;
+        // A new place starts above water: the last place's swim state must not tint it.
+        self.outdoor.leave_water();
         self.scene = std::mem::take(&mut loaded.scene);
         self.renderer.load_scene(gpu, &self.scene)?;
+        // load_scene keeps the last place's water: the new place's goes up in its stead.
+        self.show_water(gpu, loaded.ground.as_ref().map_or_else(Vec::new, |g| g.water()))?;
+        self.renderer.set_fx(gpu, &FxFrame::default());
         self.mobiles_fresh = true;
         self.opaque_drawn = false;
         // A place shown as the demo was not loaded: the source is not told it was.
@@ -142,21 +181,39 @@ impl Client {
         Ok(())
     }
 
-    /// The classic sky for the world's minute over an exterior, loaded when its day frame changes; the fallback sky
-    /// where there is no classic one (the demo, a lone block, the night).
+    /// The classic sky for the world's minute, weather and season over an exterior, loaded when its pick changes; the
+    /// fallback sky where there is no classic one (the demo, a lone block, the night).
     fn update_sky(&mut self, gpu: &Gpu) {
         let Some(l) = self.loaded.as_ref().filter(|l| l.kind == Kind::Exterior) else { return };
-        let minute = self.source.view().minute;
-        let want = (l.sky_base, places::sky_frame(minute));
+        let want = match l.sky_base {
+            Some(base) => {
+                let (index, frame) = sky_pick(self.source.view(), base);
+                (Some(index), frame)
+            }
+            None => (None, None),
+        };
         if self.sky_shown == Some(want) {
             return;
         }
         let sky = match (self.arena2.as_deref(), want) {
-            (Some(a), (Some(base), Some(_))) => places::classic_sky(a, base, minute),
+            (Some(a), (Some(index), Some(frame))) => places::classic_sky(a, index, frame),
             _ => None,
         };
-        self.renderer.set_sky(gpu, &sky.unwrap_or_else(SkyPanorama::fallback));
+        let sky = sky.unwrap_or_else(SkyPanorama::fallback);
+        self.outdoor.sky_clear = sky.clear_color.map(|c| c as f64);
+        self.renderer.set_sky(gpu, &sky);
         self.sky_shown = Some(want);
+    }
+
+    /// Put `water` up. A sheet the renderer refuses leaves no water at all, never the last place's under the new.
+    fn show_water(&mut self, gpu: &Gpu, water: Vec<WaterSheet>) -> Result<(), String> {
+        let r = self.renderer.set_water(gpu, &water);
+        self.water = if r.is_ok() { water } else { Vec::new() };
+        if r.is_err() {
+            self.renderer.set_water(gpu, &[])?;
+        }
+        self.sea = sea_y(&self.water);
+        r
     }
 
     /// An exterior on the world's ground: the pixels about the eye, rebuilt when it crosses into another. One that will
@@ -166,10 +223,14 @@ impl Client {
         let Some(g) = self.loaded.as_mut().and_then(|l| l.ground.as_mut()) else { return };
         match g.follow(eye) {
             Ok(Some((scene, textures))) => {
+                let water = g.water();
                 upload(&mut self.renderer, gpu, textures);
                 if let Err(e) = self.renderer.load_scene(gpu, &scene) {
                     eprintln!("dfo-app: the ground about {eye:?} did not go up ({e})");
                     return;
+                }
+                if let Err(e) = self.show_water(gpu, water) {
+                    eprintln!("dfo-app: the water about {eye:?} did not go up ({e})");
                 }
                 self.scene = scene;
                 // The mobiles rode on the old scene: draw them again at once.
@@ -206,6 +267,15 @@ impl Client {
     pub fn frame(&mut self, gpu: &Gpu, dt: f64) -> Result<(), String> {
         let dt = if dt.is_finite() { dt.clamp(0.0, MAX_DT) } else { 0.0 };
         self.clock_ms += dt * 1000.0;
+        for i in self.screens.intents.drain(..) {
+            self.input.push(i);
+        }
+        if std::mem::take(&mut self.screens.settings_changed) {
+            let s = self.screens.settings;
+            let mut engine = self.audio.engine.lock().unwrap_or_else(|e| e.into_inner());
+            engine.set_sound_volume(s.sound);
+            engine.set_music_volume(s.music, false);
+        }
         self.arrive(gpu)?;
         self.input.frame(dt as f32);
         self.acc += dt;
@@ -220,6 +290,8 @@ impl Client {
             self.update_sky(gpu);
         }
         self.place_camera();
+        self.screens.watch(&Ctx::of(&*self.source));
+        self.screens.frame(dt);
 
         let mut sounds = Vec::new();
         for e in self.source.drain_events() {
@@ -230,6 +302,11 @@ impl Client {
                     }
                 }
                 Event::Sound { id, at } => sounds.push((id, at)),
+                Event::Book(name) => {
+                    if let Err(e) = self.screens.open_book(&name) {
+                        eprintln!("dfo-app: the book {name} did not open ({e})");
+                    }
+                }
             }
         }
 
@@ -254,7 +331,8 @@ impl Client {
                 r?;
             }
             let blended = drawn.spectral.into_iter().map(|batch| BlendedBatch { batch, blend: FlatBlend::Spectral });
-            self.renderer.load_passes(gpu, &ScenePasses { blended: blended.collect(), water: vec![] })?;
+            // The water stays as it is: only the ghosts move at this rate.
+            self.renderer.set_blended(gpu, &blended.collect::<Vec<_>>());
             self.sprite_dt = 0.0;
             self.mobiles_fresh = false;
         }
@@ -262,6 +340,21 @@ impl Client {
             // A lit torch moves with the player each frame, as dungeon.js lights it.
             if self.lights_rate.due(now, self.source.view().torch > 0.0) {
                 self.lighting = l.lighting(self.cam.eye, self.cam.yaw, self.source.view().torch);
+                // The hand's torch sits first when it is lit, and it is carried.
+                self.renderer.set_carried((self.source.view().torch > 0.0) as u16);
+            }
+        }
+        if let Some(l) = self.loaded.as_ref().filter(|l| l.kind == Kind::Exterior) {
+            // A town's street: the light by the clock and the weather, what falls, the water's clock, the murk under
+            // the sea. The demo and bare ground with no climate keep their own light.
+            if let Some(base) = l.sky_base {
+                let look =
+                    self.outdoor.look(self.source.view(), base, &l.lights, now / 1000.0, self.sea, self.cam.eye[1]);
+                self.lighting = look.lighting;
+                self.renderer.set_window_emission(look.window_emission);
+                self.renderer.set_carried(look.carried);
+                self.renderer.set_fx(gpu, &look.fx);
+                self.renderer.set_water_frame(gpu, &look.water);
             }
         }
         if let Some(h) = &mut self.hud {
@@ -271,6 +364,7 @@ impl Client {
             h.values.yaw = self.cam.yaw;
             h.text.tick(dt);
         }
+        self.screens_up();
         let music = self.source.view().music.clone();
         self.audio.frame(self.cam.eye, self.cam.forward(), music.as_deref(), &sounds);
         Ok(())
@@ -280,15 +374,58 @@ impl Client {
     pub fn draw(&mut self, gpu: &Gpu, target: &wgpu::TextureView, width: u32, height: u32) {
         self.cam.aspect = width as f32 / height.max(1) as f32;
         self.renderer.render(gpu, target, width, height, &self.cam, &self.lighting);
-        if let Some(h) = &self.hud {
-            h.draw(gpu, target, width, height);
+        // The classic windows hide the HUD while they are up.
+        match &self.hud {
+            Some(h) if !self.screens.is_open() => h.draw(gpu, target, width, height),
+            _ => {}
         }
+        let inside = self.loaded.as_ref().is_some_and(|l| l.kind != Kind::Exterior);
+        let ctx = Ctx::of(&*self.source);
+        self.screens.draw(gpu, target, (width, height), &ctx, &self.scene, self.cam.eye, inside);
+    }
+
+    /// A key went down or up: a screen's if one is up or the key opens one, else the game's. True when a screen took
+    /// it.
+    pub fn key(&mut self, code: winit::keyboard::KeyCode, down: bool, repeat: bool) -> bool {
+        let taken = self.screens.key(code, down, repeat, &Ctx::of(&*self.source));
+        // A release always reaches the game, so a key held as a screen opened is not left down.
+        if !repeat && (!taken || !down) {
+            self.input.button(crate::input::Button::Key(code), down);
+        }
+        self.screens_up();
+        taken
+    }
+
+    /// A screen that opened (by a key, a talk or a book) lets go of every held game key, so the player stops.
+    fn screens_up(&mut self) {
+        let open = self.screens.is_open();
+        if open && !self.screen_up {
+            self.input.release_all();
+        }
+        self.screen_up = open;
+    }
+
+    /// A press at window pixels, for the screen that is up. True when a screen took it.
+    pub fn click(&mut self, x: f64, y: f64, right: bool) -> bool {
+        self.screens.click(x, y, right, &Ctx::of(&*self.source))
+    }
+
+    /// The pointer moved, for the screen that is up.
+    pub fn pointer(&mut self, x: f64, y: f64) {
+        self.screens.pointer(x, y, &Ctx::of(&*self.source));
+    }
+
+    /// The wheel turned (positive: down), for the screen that is up.
+    pub fn wheel(&mut self, dy: f64) {
+        self.screens.wheel(dy, &Ctx::of(&*self.source));
     }
 }
 
 fn upload(renderer: &mut Renderer, gpu: &Gpu, textures: Vec<TextureData>) {
     for t in textures {
-        renderer.add_texture(gpu, t.key, t.width, t.height, &t.rgba, t.emission.as_deref());
+        renderer.add_texture(gpu, t.key, t.width, t.height, &t.rgba, t.window.as_deref());
+        // Unmarked, a window mask would glow white; marked, it wears the window style.
+        renderer.set_window_texture(t.key, t.window.is_some());
     }
 }
 
@@ -304,6 +441,7 @@ mod tests {
         ticks: Arc<Mutex<Vec<Vec<Intent>>>>,
         /// The place it names on the third tick.
         then: Option<Place>,
+        player: Option<dfo_intent::Player>,
     }
 
     impl WorldSource for Recorder {
@@ -317,6 +455,9 @@ mod tests {
         fn view(&self) -> &WorldView {
             &self.view
         }
+        fn player(&self) -> Option<&dfo_intent::Player> {
+            self.player.as_ref()
+        }
     }
 
     type Ticks = Arc<Mutex<Vec<Vec<Intent>>>>;
@@ -326,7 +467,7 @@ mod tests {
         let gpu = Gpu::headless().map_err(|e| eprintln!("skipped: no GPU ({e:?})")).ok()?;
         let ticks = Arc::new(Mutex::new(Vec::new()));
         let view = WorldView { place: start, ..WorldView::default() };
-        let source = Recorder { view, ticks: Arc::clone(&ticks), then };
+        let source = Recorder { view, ticks: Arc::clone(&ticks), then, player: Some(crate::offline::sample_player()) };
         let c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(source), arena2, false, 1.0);
         Some((gpu, c, ticks))
     }
@@ -392,6 +533,131 @@ mod tests {
         assert_eq!(t.len(), 2, "8 frames at 60 a second are two 50 ms ticks");
         assert!(t[0].contains(&Intent::Jump) && !t[1].contains(&Intent::Jump));
         assert!(t.iter().all(|i| i.iter().any(|x| matches!(x, Intent::Move(_)))));
+    }
+
+    /// The intents of the ticks since `from`.
+    fn since(ticks: &Ticks, from: usize) -> Vec<Intent> {
+        ticks.lock().unwrap()[from..].concat()
+    }
+
+    fn held_forward(intents: &[Intent]) -> bool {
+        intents.iter().any(|i| matches!(i, Intent::Move(k) if k.forward))
+    }
+
+    #[test]
+    fn a_screen_takes_the_input_and_sends_its_requests() {
+        use crate::screens::Screen;
+        use winit::keyboard::KeyCode as K;
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let Some((gpu, mut c, ticks)) = client_at(Some(a), None, None) else { return };
+        assert!(c.screens.art.is_some(), "the screens' art loads");
+        let (w, h) = (960, 600);
+        let target = dfo_ui::gpu::offscreen_target(&gpu, w, h);
+        let view = target.create_view(&Default::default());
+        c.key(K::KeyW, true, false);
+        c.frame(&gpu, TICK).unwrap();
+        assert!(held_forward(&since(&ticks, 0)), "no screen: W walks");
+        // F6 opens the inventory; the held W lets go and keys go to the screen, not the game.
+        assert!(c.key(K::F6, true, false) && c.screens.shown() == Some(Screen::Inventory));
+        assert!(c.key(K::Space, true, false), "the screen takes it");
+        let n = ticks.lock().unwrap().len();
+        c.frame(&gpu, TICK).unwrap();
+        let t = since(&ticks, n);
+        assert!(!held_forward(&t) && !t.contains(&Intent::Jump), "{t:?}");
+        // A press on the bag's first item in Equip mode asks to wear it (window pixels at 3x the native frame).
+        c.draw(&gpu, &view, w, h);
+        assert!(c.click((163.0 + 29.0) * 3.0, (48.0 + 10.0) * 3.0, false));
+        let n = ticks.lock().unwrap().len();
+        c.frame(&gpu, TICK).unwrap();
+        assert!(since(&ticks, n).contains(&Intent::Equip { item: 1 }));
+        // F6 again closes it; the game has its keys back.
+        assert!(c.key(K::F6, true, false) && !c.screens.is_open());
+        assert!(!c.key(K::Space, true, false));
+        // Backspace opens the spellbook; Enter readies the selected spell and closes it.
+        c.key(K::Backspace, true, false);
+        assert_eq!(c.screens.shown(), Some(Screen::Spellbook));
+        c.key(K::Enter, true, false);
+        let n = ticks.lock().unwrap().len();
+        c.frame(&gpu, TICK).unwrap();
+        assert!(since(&ticks, n).contains(&Intent::ReadySpell { spell: 0 }) && !c.screens.is_open());
+        // Escape opens the pause window; it closes on Escape's next release, as in the JS.
+        c.key(K::Escape, true, false);
+        c.key(K::Escape, false, false);
+        assert_eq!(c.screens.shown(), Some(Screen::Pause), "the opening press's release keeps it");
+        c.key(K::Escape, true, false);
+        assert!(c.screens.is_open());
+        c.key(K::Escape, false, false);
+        assert!(!c.screens.is_open());
+        // The start menu's Exit quits.
+        c.screens.open(Screen::Menu, &Ctx::of(&*c.source));
+        c.draw(&gpu, &view, w, h);
+        c.click((125.0 + 20.0) * 3.0, (145.0 + 7.0) * 3.0, false);
+        assert!(c.screens.quit);
+    }
+
+    #[test]
+    fn a_talk_opens_when_the_source_says_and_a_book_when_one_is_read() {
+        use crate::screens::Screen;
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let Some(gpu) = Gpu::headless().ok() else { return };
+        let source = crate::offline::OfflineViewer::new(None, None);
+        let mut c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(source), Some(a), false, 1.0);
+        c.frame(&gpu, 0.0).unwrap();
+        c.key(winit::keyboard::KeyCode::KeyE, true, false);
+        c.frame(&gpu, TICK).unwrap();
+        assert_eq!(c.screens.shown(), Some(Screen::Talk), "Interact: the viewer opens a talk");
+        c.key(winit::keyboard::KeyCode::Digit2, true, false);
+        c.frame(&gpu, TICK).unwrap();
+        assert_eq!(c.screens.shown(), Some(Screen::Talk), "the answer's reply");
+        c.key(winit::keyboard::KeyCode::Escape, true, false);
+        c.frame(&gpu, TICK).unwrap();
+        assert!(!c.screens.is_open() && c.source.player().unwrap().talk.is_none(), "goodbye");
+        c.input.push(Intent::UseItem { item: crate::offline::BOOK_ITEM });
+        c.frame(&gpu, TICK).unwrap();
+        assert_eq!(c.screens.shown(), Some(Screen::Book));
+    }
+
+    #[test]
+    fn a_talk_the_world_opens_stops_the_walk_and_opens_again_after_goodbye() {
+        use crate::screens::Screen;
+        use winit::keyboard::KeyCode as K;
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let Some(gpu) = Gpu::headless().ok() else { return };
+        let source = crate::offline::OfflineViewer::new(None, None);
+        let mut c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(source), Some(a), false, 1.0);
+        c.frame(&gpu, 0.0).unwrap();
+        let z0 = c.source.view().pose.eye[2];
+        // W held, then E: the talk opens from the world's view, not from a key, and the walk stops.
+        c.key(K::KeyW, true, false);
+        c.key(K::KeyE, true, false);
+        c.frame(&gpu, TICK).unwrap();
+        assert_eq!(c.screens.shown(), Some(Screen::Talk));
+        c.key(K::KeyW, false, false);
+        c.key(K::KeyE, false, false);
+        c.frame(&gpu, TICK).unwrap();
+        let z1 = c.source.view().pose.eye[2];
+        c.frame(&gpu, TICK).unwrap();
+        assert_eq!(c.source.view().pose.eye[2], z1, "no walking behind the talk");
+        assert!(z1 > z0);
+        c.key(K::Escape, true, false);
+        c.key(K::Escape, false, false);
+        c.frame(&gpu, TICK).unwrap();
+        assert!(!c.screens.is_open());
+        // The same greeting opens again on the next E.
+        c.key(K::KeyE, true, false);
+        c.frame(&gpu, TICK).unwrap();
+        assert_eq!(c.screens.shown(), Some(Screen::Talk), "talk again");
+        // A talk that ends under another screen is forgotten: the same one opens next time.
+        c.key(K::KeyE, false, false);
+        c.screens.open(Screen::Inventory, &Ctx::of(&*c.source));
+        c.input.push(Intent::Goodbye);
+        c.frame(&gpu, TICK).unwrap();
+        c.key(K::F6, true, false);
+        c.key(K::F6, false, false);
+        assert!(!c.screens.is_open());
+        c.key(K::KeyE, true, false);
+        c.frame(&gpu, TICK).unwrap();
+        assert_eq!(c.screens.shown(), Some(Screen::Talk), "the same greeting after a talk ended under the inventory");
     }
 
     #[test]

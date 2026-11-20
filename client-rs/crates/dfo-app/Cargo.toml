@@ -15,6 +15,7 @@ dfo-terrain = { path = "../dfo-terrain" }
 dfo-ui = { path = "../dfo-ui" }
 dfo-audio = { path = "../dfo-audio" }
 dfo-video = { path = "../dfo-video" }
+dfo-hosts = { path = "../dfo-hosts" }
 winit = "0.30"
 png = "0.18"
 

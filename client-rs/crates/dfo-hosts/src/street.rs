@@ -69,6 +69,9 @@ pub struct StreetLook {
     pub window_emission: [f32; 3],
     pub fall: Option<Fall>,
     pub ambience: Ambience,
+    /// withPlayerLights' carried mask over `lighting.points`: the candle and the hand's torch, which sit first
+    /// (dfo-render's `Renderer::set_carried`). The camp fires and dropped torches after them are not carried.
+    pub carried: u16,
 }
 
 fn f3(v: [f64; 3]) -> [f32; 3] {
@@ -82,6 +85,10 @@ fn render_fog(f: FogSetting) -> Fog {
     }
 }
 
+fn hand_torch(s: &Street, view: &WorldView) -> Option<PointLight> {
+    player_torch_light(s.feet, view.pose.yaw, view.torch, TORCH_OFFSET, CITY_LIGHT_COLOR)
+}
+
 /// The street's light alone: the clock's and the weather's.
 pub fn street_lighting(minute: f64, s: &Street, view: &WorldView) -> Lighting {
     let ws = weather_sunlight_scale(s.weather, s.winter);
@@ -91,9 +98,9 @@ pub fn street_lighting(minute: f64, s: &Street, view: &WorldView) -> Lighting {
     let i_scale = indirect_light_scale(minute) * ws;
     let fog = scale_fog_for_distance(fog_for_weather(s.weather), s.terrain_distance);
     let mut points: Vec<PointLight> = Vec::new();
-    // The candle, the hand's torch, the other carried lights, then the lanterns by the clock (withPlayerLights).
+    // The candle, the hand's torch, the other near lights, then the lanterns by the clock (withPlayerLights).
     points.extend(s.candle);
-    points.extend(player_torch_light(s.feet, view.pose.yaw, view.torch, TORCH_OFFSET, CITY_LIGHT_COLOR));
+    points.extend(hand_torch(s, view));
     points.extend_from_slice(s.carried);
     if is_city_lights_on(minute) {
         points.extend(nearest_lights(s.lamps, view.pose.eye, MAX_POINT_LIGHTS, 0.0));
@@ -131,6 +138,27 @@ pub fn street_look(view: &WorldView, s: &Street) -> StreetLook {
         window_emission: f3(window_style_for_time(minute).emission()),
         fall: fall_for_weather(s.weather),
         ambience: ambience_for_exterior(s.weather, is_night(minute)),
+        carried: (1u16 << (s.candle.is_some() as u32 + hand_torch(s, view).is_some() as u32)) - 1,
+    }
+}
+
+/// climateSwaps.js isExteriorWindow (DFU's ClimateSwaps.IsExteriorWindow): whether a TEXTURE record is a window
+/// whose glass (palette index 0xff) wears the window style.
+/// shortcut: the twelve records whose glass is another colour (world/exteriorGlass.js) get DFU's empty mask, so no
+/// glow; port that table if those castles and desert homes should light at night.
+pub fn is_exterior_window(archive: u16, record: u16) -> bool {
+    if (375..=379).contains(&archive) || archive == 210 || archive == 280 {
+        return false;
+    }
+    if matches!((archive, record), (36, 2) | (151, 3) | (154, 3) | (351, 3) | (171, 2) | (172, 3) | (173, 3)) {
+        return true;
+    }
+    match archive % 100 {
+        9 | 10 | 12..=15 | 26 | 27 | 35 | 36 | 38 | 39 | 42 | 43 | 58 | 59 | 61 | 62 | 64 | 65 => record == 3,
+        75..=77 => true,
+        79 | 80 => record == 0 || record == 2,
+        82 | 83 => record == 0,
+        _ => false,
     }
 }
 
@@ -161,6 +189,29 @@ mod tests {
     }
 
     #[test]
+    fn windows_are_the_records_dfus_table_names() {
+        // Pinned from a Node run of climateSwaps.js isExteriorWindow.
+        let cases = [
+            ((9, 3), true),
+            ((9, 2), false),
+            ((309, 3), true),
+            ((376, 0), false),
+            ((210, 3), false),
+            ((175, 1), true),
+            ((180, 2), true),
+            ((180, 1), false),
+            ((183, 0), true),
+            ((36, 2), true),
+            ((136, 2), false),
+            ((171, 2), true),
+            ((71, 2), false),
+        ];
+        for ((a, r), want) in cases {
+            assert_eq!(is_exterior_window(a, r), want, "{a} {r}");
+        }
+    }
+
+    #[test]
     fn a_clear_noon_is_lit_by_the_sun_and_hazed_to_the_sky() {
         let lamp = PointLight { pos: [3.0, 2.0, 0.0], range: 5.0, color: [0.1; 3] };
         let l = street_look(&view(720, 0.0), &street(Weather::Sunny, &[lamp]));
@@ -173,6 +224,7 @@ mod tests {
         assert_eq!((l.sky_index, l.sky_frame), (18, Some(32)));
         assert_eq!(l.ambience, Ambience::SunnyDay);
         assert_eq!(l.fall, None);
+        assert_eq!(l.carried, 0, "nothing in hand");
         assert_eq!(l.lighting.flat_sun, l.lighting.sun_color.map(|c| c * l.lighting.sun_scale * 0.5));
     }
 
@@ -189,6 +241,7 @@ mod tests {
         assert_eq!(l.lighting.points[0].pos, candle.pos, "the candle first");
         assert_eq!(l.lighting.points[1].range, 14.0, "then the torch");
         assert_eq!(l.lighting.points[2].pos, [0.0, 2.0, 0.0], "then the nearest lantern");
+        assert_eq!(l.carried, 0b11, "the candle and the torch are carried, the lanterns not");
         assert!(l.lighting.points.iter().all(|p| p.color == CITY_LIGHT_COLOR));
         assert_eq!(l.lighting.fog, Fog::Exp { density: 0.003 });
         assert_eq!((l.sky_index, l.sky_frame), (20, Some(0)), "a rainy night shows day frame 0");

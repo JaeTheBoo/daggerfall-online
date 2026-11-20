@@ -20,7 +20,7 @@ struct Frame {
   bb_sun: vec4<f32>,          // BB_FS uBBSun
   bb_right: vec4<f32>,        // BB_VS uRight
   bb_up: vec4<f32>,           // BB_VS uUp
-  counts: vec4<f32>,          // x = uPointCount
+  counts: vec4<f32>,          // x = uPointCount, yzw = uEmissionColor (the window style)
   points: array<vec4<f32>, 16>,       // uPointLights: xyz scene-space, w range
   point_colors: array<vec4<f32>, 16>, // uPointColors: colour x intensity
 };

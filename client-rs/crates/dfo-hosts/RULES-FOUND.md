@@ -222,4 +222,18 @@ these; the client only shows the answer.
 | Entry | Lines | The rule part | Kind | Split |
 |---|---:|---|---|---|
 | `src/scenes/world.js` | 33288 | The streaming world host (towns on terrain, every system wired): the town host. | both | dfo-hosts::street (display); rule crates (rules) |
-| `src/scenes/worldModes.js` | 14181 | Interior/dungeon mode machine: swaps draws, light, fog, collider. | both | dfo-hosts (mode light); dfo-app (mode switch) |
+| `src/scenes/worldModes.js` | 14181 | Interior/dungeon mode machine: swaps draws, light, fog, collider. | both | dfo-hosts::interior (mode light); dfo-app (mode switch) |
+
+## Met while porting the display rows
+
+Rule parts the second round of dfo-hosts met outside src/scenes. Each feeds a display input; none is ported here.
+
+| Source | The rule part | Rule home | What dfo-hosts takes instead |
+|---|---|---|---|
+| `src/world/actionSystem.js` | A door's toggle refusal while it moves, its lock value, bashing and lockpicking. | dfo-combat / dfo-sheet | `doors::Tween::play` on the server's door state |
+| `src/systems/guild/guildServiceFlow.js` | staticNpcRoute and the route's mark: which service a person offers. | dfo-society | `npc_marks::MarkAsk::route` |
+| `src/systems/quest/quest.js` | questMarked (isShelved): whether a person is a live quest's. | dfo-quest | `MarkAsk::quest` |
+| `src/world/arena/arenaCity.js` | arenaGatePersonOf: the arena's gate officers. | dfo-arena | `MarkAsk::arena_officer` |
+| `src/scenes/npcMarksHost.js` | clickable (npcTargets): whether a person can be reached. | dfo-society | `MarkAsk::unreachable` |
+| `src/systems/horse/horseFollow.js` | hitchAxle, bogieAxle and steerToward: where a team pulls its wagon. | dfo-travel | the wagon's pose, as an input to `cart::wheel_contacts` |
+| `src/systems/horse/horseCart.js` | The parked wagon's box collider and the runtime's ground probes. | dfo-travel | none (collision) |
