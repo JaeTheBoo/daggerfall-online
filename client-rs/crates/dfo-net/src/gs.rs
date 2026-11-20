@@ -6,8 +6,9 @@
 //! The motor is the caller's: before each motor update it asks [`GsSession::before_update`] for a fix to stand the
 //! body at, and after it reports the motor's word in [`GsSession::after_update`]. A placement the game makes (a spawn,
 //! a push) is told with [`GsSession::anchor`]. The feature hosts riding the same socket (foes, loot, vitals, wear,
-//! magic, the led foes) are not here: their frames come out as [`GsEvent::Frame`], and they send through
-//! [`GsSession::send_frame`].
+//! magic, the led foes: [`crate::gs_hosts`]) are not here: their frames come out as [`GsEvent::Frame`], their
+//! stops as [`GsEvent::Stopped`], and they send through [`GsSession::send_frame`]; the ones that pump with the
+//! session's own pump in [`GsSession::after_update_with`]'s hook.
 
 use crate::js::{is_safe_integer, number, stringify};
 use crate::relay::SockId;
@@ -74,6 +75,8 @@ pub enum GsEvent {
     PageOutdated,
     /// A frame for a feature host (foes, loot, vitals...).
     Frame(Value),
+    /// The socket closed or left the room: the feature hosts stop.
+    Stopped,
 }
 
 /// Where the room's frame stands (`roomFrame`): `at` for a dungeon or a building; `None` for the open world, whose
@@ -396,6 +399,23 @@ impl GsSession {
         motor: &MotorReport,
         ctx: &PumpContext,
     ) {
+        self.after_update_with(now, dt, input, yaw, pitch, motor, ctx, &mut |_| {});
+    }
+
+    /// [`GsSession::after_update`], with `hosts` pumping the feature hosts while the socket is open: after the id and
+    /// the pass, before the batch, as the JS pump runs them.
+    #[allow(clippy::too_many_arguments)]
+    pub fn after_update_with(
+        &mut self,
+        now: f64,
+        dt: f64,
+        input: &MotorInput,
+        yaw: f64,
+        pitch: f64,
+        motor: &MotorReport,
+        ctx: &PumpContext,
+        hosts: &mut dyn FnMut(&mut GsSession),
+    ) {
         if motor.jumped {
             self.jumps.push(self.frames.len());
         }
@@ -403,7 +423,7 @@ impl GsSession {
         if motor.unmodelled {
             self.free = true;
         }
-        self.pump(now, motor, ctx);
+        self.pump(now, motor, ctx, hosts);
     }
 
     fn pass_of(&self, ctx: &PumpContext) -> Option<String> {
@@ -413,7 +433,13 @@ impl GsSession {
             .map(|(_, p)| p.clone())
     }
 
-    fn pump(&mut self, now: f64, motor: &MotorReport, ctx: &PumpContext) {
+    fn pump(
+        &mut self,
+        now: f64,
+        motor: &MotorReport,
+        ctx: &PumpContext,
+        hosts: &mut dyn FnMut(&mut GsSession),
+    ) {
         if ctx.room != self.ws_room && now >= self.retry_at {
             self.connect(ctx.room.clone());
         }
@@ -426,6 +452,7 @@ impl GsSession {
             {
                 self.effects.push(GsEffect::AskGsPass);
             }
+            hosts(self);
         }
         let frame = if self.open { ctx.frame } else { None };
         let Some(frame) = frame else {
@@ -519,6 +546,7 @@ impl GsSession {
         self.open = false;
         self.enforce = false;
         self.fix = None;
+        self.events.push(GsEvent::Stopped);
         self.ws_room = room.clone();
         let Some(room) = room else {
             return;
@@ -663,6 +691,7 @@ impl GsSession {
         if self.ws != Some(sock) {
             return;
         }
+        self.events.push(GsEvent::Stopped);
         let room = self.ws_room.clone().unwrap_or_default();
         if code == CLOSE_ROOM_SHUT && rooms::is_cell_room(&room) {
             self.cells = false;

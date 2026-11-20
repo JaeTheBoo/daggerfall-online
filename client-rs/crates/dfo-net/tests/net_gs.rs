@@ -3,9 +3,11 @@
 //! (place, jump, step clock, water, unmodelled, world point) is handed over as recorded, and every frame, socket,
 //! minter call, fix spawn and state must match. The feature hosts' frames (`wear`) are not this session's.
 
-use dfo_net::gs::{GsEffect, GsSession, HelloParts, MotorReport, PumpContext, RoomFrame};
+use dfo_net::gs::{GsEffect, GsEvent, GsSession, HelloParts, MotorReport, PumpContext, RoomFrame};
+use dfo_net::gs_hosts::vitals::VitalsHost;
+use dfo_net::gs_hosts::wear::{WearHost, WearNow};
 use dfo_wire::gs::pure::MotorInput;
-use serde_json::{json, Map, Value};
+use serde_json::{json, Value};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
@@ -61,12 +63,10 @@ fn hello_parts(sc: &Value) -> HelloParts {
         })
         .expect("a hello");
     let h: Value = serde_json::from_str(text).unwrap();
-    let mut vitals = Map::new();
-    vitals.insert("vt".into(), h["vt"].clone());
     HelloParts {
         stats: h["stats"].clone(),
         sheet: Some(h["sheet"].clone()),
-        vitals,
+        vitals: VitalsHost::hello(),
         bt: h["bt"].as_str().unwrap().into(),
     }
 }
@@ -110,6 +110,9 @@ fn gs_sessions_match_the_js() {
         });
         let hello = hello_parts(sc);
         let mut gs = GsSession::new("ws://gs.example:8790", cells, rand);
+        // the page's player wears nothing
+        let mut wear = WearHost::new();
+        let bare = || (Vec::new(), Vec::new());
         let mut ctx = PumpContext {
             room: sc["room"].as_str().map(str::to_string),
             id: Some("peer-me-1".into()),
@@ -147,7 +150,11 @@ fn gs_sessions_match_the_js() {
                         step["yaw"].as_f64().unwrap_or(0.0),
                         step["pitch"].as_f64().unwrap_or(0.0),
                     );
-                    gs.after_update(
+                    let look = WearNow {
+                        now: at,
+                        look: &bare,
+                    };
+                    gs.after_update_with(
                         at,
                         step["dt"].as_f64().unwrap_or(1.0 / 60.0),
                         &input,
@@ -155,6 +162,7 @@ fn gs_sessions_match_the_js() {
                         pitch,
                         &report,
                         &ctx,
+                        &mut |gs| wear.pump(&look, &mut |f| gs.send_frame(f)),
                     );
                 }
                 "place" => {
@@ -172,6 +180,13 @@ fn gs_sessions_match_the_js() {
                         .map(|p| (ctx.room.clone().unwrap_or_default(), p.to_string()));
                 }
                 op => panic!("unknown step {op}"),
+            }
+            for e in gs.take_events() {
+                match e {
+                    GsEvent::Welcome(_) => wear.welcome(),
+                    GsEvent::Stopped => wear.stop(),
+                    _ => {}
+                }
             }
             let mut out = Vec::new();
             loop {
@@ -209,19 +224,14 @@ fn gs_sessions_match_the_js() {
                     }
                 }
             }
-            gs.take_events();
-            // the wear host rides the same socket; its frames are not this session's
-            let want: Vec<Value> = rec["out"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .filter(|o| {
-                    !o["text"]
-                        .as_str()
-                        .is_some_and(|t| t.starts_with("{\"t\":\"wear\""))
-                })
-                .cloned()
-                .collect();
+            for e in gs.take_events() {
+                match e {
+                    GsEvent::Welcome(_) => wear.welcome(),
+                    GsEvent::Stopped => wear.stop(),
+                    _ => {}
+                }
+            }
+            let want = rec["out"].clone();
             let state = json!({"room": gs.room(), "open": gs.is_open(), "enforce": gs.enforce(), "fixN": gs.fix_n()});
             let ctx_s = format!("{name}: step {i} {step}");
             assert_eq!(num(&json!(out)), num(&json!(want)), "{ctx_s}: frames");

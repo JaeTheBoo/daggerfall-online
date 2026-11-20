@@ -12,10 +12,10 @@
 //! (SD-HELLO), `sendPose` with POSE-HZ, the heartbeat, HIBERNATE and LONE-SLEEP (`net/loneSleep.js`), `sendDeath`,
 //! `sendChat`, `tick` (retries, the reconnect wave, pings and the stall clock, the fair `who` round, the seat's ask,
 //! the unconfirmed prune), `_receive`, the second wire's `poses` and `fb`, and the frames `welcome`, `host`, `gp`,
-//! `join`, `leave`, `pose`, `chat`, `n`, `law`, `banned`, `slowed` and `error`. Every other frame is handed on as
-//! [`Event::Frame`] for its own module. Not ported here: the halo rooms, a cell node's cover, AURA-LIVE's swap, the
-//! hub lease, the yard push and every feature's own sends (trade, duel, gate, ...); a peer is kept as the relay said
-//! it, and its easing is the drawing's (`NET-SMOOTH`).
+//! `join`, `leave`, `pose`, `chat`, `n`, `law`, `banned`, `slowed`, `frozen`, `lease`, `yard` and `error`. Every other
+//! frame is handed on as [`Event::Frame`] for its own module. The halo rooms, a cell node's cover and the rehello's swap
+//! are in `relay/halo.rs`; the lease, the yard push, the look and the card tables' sends in `relay/feats.rs`; each
+//! peer's play-out in `crate::smooth`. The other features' sends (trade, duel, gate, ...) are not ported.
 
 use crate::gate::{token_gate, Bucket};
 use crate::js::{
@@ -29,6 +29,13 @@ use indexmap::{IndexMap, IndexSet};
 use serde_json::{json, Map, Value};
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
+
+mod feats;
+mod halo;
+use crate::smooth;
+pub use feats::{Yard, LEASE_MS, YARD_SEND_MS};
+pub use halo::{covers_cell, is_coarse_node, node_of_cells, Halo, HaloStatus, Swap, HALO_WAIT_MS};
+use smooth::{HaloPosed, Play};
 
 /// A socket, as the session names it: the driver maps it to a real one.
 pub type SockId = u64;
@@ -173,6 +180,10 @@ pub enum Event {
     StaffNudge(i64),
     /// A frame this port reads no further, for its own module: the room it came on, and the frame.
     Frame { room: String, frame: Value },
+    /// My hub's lease, to hand on with [`RelaySession::send_lease`] (`onLease`).
+    Lease(String),
+    /// Yard cells that moved, from the hub (`onYardWords`).
+    YardWords(Value),
 }
 
 /// The minter's side the session asks (`mintToken.coolMs`, `mintToken.holds`); what it tells the minter goes out as
@@ -183,6 +194,9 @@ pub trait MinterHooks: Send {
     /// Whether a token `room` would be handed is held now.
     fn holds(&mut self, room: &str) -> bool;
 }
+
+/// `mayChat(line)`: whether a line may go out.
+pub type MayChat = Box<dyn FnMut(&str) -> bool + Send>;
 
 /// What a session is made with (the JS constructor's options).
 #[derive(Debug, Clone)]
@@ -237,6 +251,8 @@ pub struct Peer {
     pub heard_in: Option<String>,
     /// The rooms whose welcome left it unnamed, and when.
     pub unconfirmed: Option<IndexMap<String, f64>>,
+    /// Its play-out: where it is drawn (`play.shown`) and how it gets there.
+    pub play: Play,
 }
 
 /// The session's counters (`stats`).
@@ -256,6 +272,8 @@ pub struct Stats {
     pub chats_dropped: u64,
     /// Frames dropped unparsed for their size.
     pub oversize: u64,
+    /// Poses a halo was not due.
+    pub halo_thinned: u64,
 }
 
 /// One relay session (`OnlineSession`).
@@ -372,6 +390,28 @@ pub struct RelaySession {
     in_law: HashMap<String, Bucket>,
     effects: Vec<Effect>,
     events: Vec<Event>,
+
+    halo: IndexMap<String, Halo>,
+    cover: Option<String>,
+    swap: IndexMap<String, Swap>,
+    retired: IndexMap<SockId, SockId>,
+    rehello_want: bool,
+    rehello_at: f64,
+    made_room: HashMap<SockId, String>,
+    halo_posed: HashMap<SockId, HaloPosed>,
+    halo_pinged: HashMap<SockId, f64>,
+    lease_hand: HashMap<SockId, (Option<String>, f64)>,
+    oks: IndexMap<&'static str, bool>,
+    lease: Option<String>,
+    lease_at: f64,
+    lease_ask_at: f64,
+    lease_once: bool,
+    lease_door: bool,
+    yard: Yard,
+    look_dirty: bool,
+    lk_bucket: Option<Bucket>,
+    table_buckets: HashMap<String, Bucket>,
+    may_chat: Option<MayChat>,
 }
 
 /// `poseHzFor(peers)`: a crowd is spoken to less often.
@@ -586,7 +626,33 @@ impl RelaySession {
             in_law: HashMap::new(),
             effects: Vec::new(),
             events: Vec::new(),
+            halo: IndexMap::new(),
+            cover: None,
+            swap: IndexMap::new(),
+            retired: IndexMap::new(),
+            rehello_want: false,
+            rehello_at: f64::NEG_INFINITY,
+            made_room: HashMap::new(),
+            halo_posed: HashMap::new(),
+            halo_pinged: HashMap::new(),
+            lease_hand: HashMap::new(),
+            oks: IndexMap::new(),
+            lease: None,
+            lease_at: f64::NEG_INFINITY,
+            lease_ask_at: f64::NEG_INFINITY,
+            lease_once: false,
+            lease_door: false,
+            yard: Yard::default(),
+            look_dirty: false,
+            lk_bucket: None,
+            table_buckets: HashMap::new(),
+            may_chat: None,
         }
+    }
+
+    /// `mayChat`: the code of conduct's gate on every line out, whatever door it came by.
+    pub fn set_may_chat(&mut self, f: MayChat) {
+        self.may_chat = Some(f);
     }
 
     /// What the driver must do, in order, since the last call.
@@ -649,12 +715,15 @@ impl RelaySession {
         (self.rand)()
     }
 
+    /// `_roomOf(ws)`: the room a socket serves now - my own, a halo's, or none (a stale socket's events are ignored).
     fn room_of(&self, sock: SockId) -> Option<String> {
         if self.ws == Some(sock) {
-            self.room.clone()
-        } else {
-            None
+            return self.room.clone();
         }
+        self.halo
+            .iter()
+            .find(|(_, h)| h.ws == Some(sock))
+            .map(|(r, _)| r.clone())
     }
 
     fn ear_of(&mut self, sock: SockId) -> &mut Ear {
@@ -675,7 +744,16 @@ impl RelaySession {
         if self.room.as_deref() == Some(room) && self.ws.is_some() {
             return;
         }
+        if self.halo_wait(room, now) {
+            if let Some(p) = pose {
+                self.send_pose(p, now);
+            }
+            return;
+        }
         self.who.clear();
+        if self.cross_covered(room, &pose) || self.cross_promoted(room, &pose, now) {
+            return;
+        }
         self.leave(now);
         self.room = Some(room.to_string());
         if pose.is_some() {
@@ -735,13 +813,17 @@ impl RelaySession {
     /// `leave()`: the socket closes, the peers go.
     pub fn leave(&mut self, _now: f64) {
         self.closed_by_us = true;
-        if let Some(ws) = self.ws.take() {
-            self.effects.push(Effect::Close {
-                sock: ws,
-                code: 1000,
-                reason: "leaving".into(),
-            });
+        self.cover = None;
+        let ws = self.ws.take();
+        self.close_sock(ws, "leaving");
+        for s in std::mem::take(&mut self.swap).into_values() {
+            self.close_sock(Some(s.ws), "leaving");
         }
+        for old in std::mem::take(&mut self.retired).into_values() {
+            self.close_sock(Some(old), "leaving");
+        }
+        self.rehello_want = false;
+        self.end_halo();
         if let Some(r) = self.room.clone() {
             self.forget_room(&r);
         }
@@ -799,12 +881,7 @@ impl RelaySession {
         } else {
             String::new()
         };
-        let sock = self.next_sock;
-        self.next_sock += 1;
-        self.effects.push(Effect::Open {
-            sock,
-            url: format!("{url}/room/{room}{q}"),
-        });
+        let sock = self.new_sock(&room, format!("{url}/room/{room}{q}"));
         self.ws = Some(sock);
         self.status = Status::Connecting;
         self.token_retry = false;
@@ -879,21 +956,21 @@ impl RelaySession {
     pub fn on_open(&mut self, sock: SockId, now: f64) {
         self.opened.insert(sock);
         self.ear_of(sock).heard = now;
-        let Some(room) = self.room_of(sock) else {
+        let Some(room) = self.room_of(sock).or_else(|| self.swap_room(sock)) else {
             return;
         };
         if self.mints {
             self.effects.push(Effect::Mint { sock, room });
             return;
         }
-        self.say_hello(sock, None, now);
+        self.say_hello(sock, &room, None, now);
     }
 
     /// The mint asked by [`Effect::Mint`] answered: a token, or none and why (`late` past TOKEN_WAIT_MS).
     pub fn on_minted(&mut self, sock: SockId, tok: Option<String>, why: Option<String>, now: f64) {
-        if self.room_of(sock).is_none() {
+        let Some(room) = self.room_of(sock).or_else(|| self.swap_room(sock)) else {
             return;
-        }
+        };
         match &tok {
             Some(_) => {
                 self.tokenless.remove(&sock);
@@ -903,13 +980,15 @@ impl RelaySession {
                     .insert(sock, why.unwrap_or_else(|| "refused".into()));
             }
         }
-        self.say_hello(sock, tok.as_deref(), now);
+        self.say_hello(sock, &room, tok.as_deref(), now);
     }
 
-    fn say_hello(&mut self, sock: SockId, tok: Option<&str>, now: f64) {
-        let Some(room) = self.room_of(sock) else {
+    /// The rest of `onopen`: a replacement promoted, the hello said (my room's resets its pacing; a halo's opens it).
+    fn say_hello(&mut self, sock: SockId, room: &str, tok: Option<&str>, now: f64) {
+        if self.room_of(sock).is_none() && !self.promote(sock, room) {
             return;
-        };
+        }
+        let room = room.to_string();
         let frame = self.hello_frame(tok, &room, now);
         if let Some(t) = tok {
             self.effects.push(Effect::Opened {
@@ -917,6 +996,18 @@ impl RelaySession {
                 tok: t.to_string(),
             });
             self.hello_tok.insert(sock, t.to_string());
+        }
+        if Some(&room) != self.room.as_ref() {
+            if let Some(h) = self.halo.get_mut(&room) {
+                h.status = HaloStatus::Open;
+                h.retry_at = None;
+            }
+            self.raw_send(sock, stringify(&frame), now);
+            self.stats.sent += 1;
+            return;
+        }
+        for k in ["amap", "find", "trav"] {
+            self.oks.insert(k, false);
         }
         self.status = Status::Open;
         self.error = None;
@@ -941,7 +1032,10 @@ impl RelaySession {
 
     /// The browser's `error` on `sock` (a `close` follows).
     pub fn on_error(&mut self, sock: SockId) {
-        if self.room_of(sock).is_some() {
+        if self
+            .room_of(sock)
+            .is_some_and(|r| Some(&r) == self.room.as_ref())
+        {
             self.status_at_error.entry(sock).or_insert(self.status);
             self.status = Status::Error;
             self.error = Some(words::SOCKET_ERROR.into());
@@ -950,15 +1044,11 @@ impl RelaySession {
 
     /// The socket closed with `code` (1005 when none was said) and `reason`.
     pub fn on_close(&mut self, sock: SockId, code: u16, reason: &str, now: f64) {
+        self.retire(Some(sock));
+        self.swap.retain(|_, s| s.ws != sock);
         self.closed(sock, code, reason, now);
-        // a socket's own records go with it (the JS keeps them in WeakMaps); only the live socket's stay
-        let live = self.ws;
-        self.welcomed.retain(|s| Some(*s) == live);
-        self.opened.retain(|s| Some(*s) == live);
-        self.status_at_error.retain(|s, _| Some(*s) == live);
-        self.tokenless.retain(|s, _| Some(*s) == live);
-        self.hello_tok.retain(|s, _| Some(*s) == live);
-        self.ear.retain(|s, _| Some(*s) == live);
+        // a socket's own records go with it (the JS keeps them in WeakMaps)
+        self.prune_socks();
     }
 
     fn closed(&mut self, sock: SockId, code: u16, reason: &str, now: f64) {
@@ -966,6 +1056,11 @@ impl RelaySession {
             return;
         };
         let code = i64::from(code);
+        if Some(&room) != self.room.as_ref() {
+            self.halo_closed(sock, &room, code, reason, now);
+            return;
+        }
+        self.yard_link_closed();
         if rooms::is_channel_shard(&room) && !self.opened.contains(&sock) && !self.closed_by_us {
             self.shard_miss += 1;
             if self.shard_miss >= 2 {
@@ -984,6 +1079,7 @@ impl RelaySession {
             self.terminal_at = Some(now);
             self.status = Status::Error;
             self.error = Some(words::SEAT.into());
+            self.end_halo();
             self.forget_room(&room);
             self.events.push(Event::Superseded);
             return;
@@ -1009,6 +1105,7 @@ impl RelaySession {
             if self.error.is_none() {
                 self.error = Some(words::REFUSED.into());
             }
+            self.end_halo();
             self.forget_room(&room);
             return;
         }
@@ -1022,16 +1119,7 @@ impl RelaySession {
             return;
         }
         if code == L::CLOSE_BUSY {
-            if reason == L::BUSY_TOKEN_UNREAD {
-                if let Some(tok) = self.hello_tok.get(&sock).cloned() {
-                    if self.mints {
-                        self.effects.push(Effect::Unopened {
-                            room: room.clone(),
-                            tok,
-                        });
-                    }
-                }
-            }
+            self.token_unread(sock, &room, code, reason);
             self.busy_at = Some(now);
             self.status = Status::Closed;
             self.error = Some(words::BUSY.into());
@@ -1099,8 +1187,13 @@ impl RelaySession {
 
     /// One frame down `sock`, through LONE-SLEEP's `loneAhead` on a cell's socket: a frame that is no ping, hello, pose
     /// or lease, said while lone, takes my pose ahead of it.
+    /// The wrappers are chosen by the room the socket was opened for (`loneAhead(_leased(ws))`); the lease's is
+    /// `feats::lease_send`.
     fn raw_send(&mut self, sock: SockId, text: String, now: f64) {
-        let cell = self.room_of(sock).is_some_and(|r| rooms::is_cell_room(&r));
+        let cell = self
+            .made_room
+            .get(&sock)
+            .is_some_and(|r| rooms::is_cell_room(r));
         if cell {
             let quiet = [
                 "{\"t\":\"ping\"",
@@ -1119,7 +1212,7 @@ impl RelaySession {
                 }
             }
         }
-        self.effects.push(Effect::Send { sock, text });
+        self.lease_send(sock, text, now);
     }
 
     fn pose_ahead(&mut self, sock: SockId, now: f64) {
@@ -1129,26 +1222,36 @@ impl RelaySession {
         if self.dead {
             return;
         }
-        if let Some(last) = &self.last_sent {
-            if number(last.get("x")) == number(pose.get("x"))
-                && number(last.get("z")) == number(pose.get("z"))
-                && int32(last.get("mv")) == int32(pose.get("mv"))
-            {
-                return;
-            }
+        let mine = Some(sock) == self.ws;
+        let same = if mine {
+            self.last_sent
+                .as_ref()
+                .map(|l| (number(l.get("x")), number(l.get("z")), int32(l.get("mv"))))
+        } else {
+            self.halo_posed.get(&sock).map(|l| (l.x, l.z, l.mv))
+        };
+        if same
+            == Some((
+                number(pose.get("x")),
+                number(pose.get("z")),
+                int32(pose.get("mv")),
+            ))
+        {
+            return;
         }
         let mut out = pose.clone();
         if let Value::Object(m) = &mut out {
             m.insert("ts".into(), js::num(self.stamp_ts(now)));
         }
-        self.effects.push(Effect::Send {
-            sock,
-            text: stringify(&json!({"t": "pose", "p": out})),
-        });
+        self.lease_send(sock, stringify(&json!({"t": "pose", "p": out})), now);
         self.stats.sent += 1;
-        self.last_sent = Some(pose);
-        self.last_sent_at = now;
-        self.stats.poses += 1;
+        if mine {
+            self.last_sent = Some(pose);
+            self.last_sent_at = now;
+            self.stats.poses += 1;
+        } else {
+            self.halo_posed_now(sock, &out, now);
+        }
     }
 
     /// `_stampTs()`: a pose's send time, never less than one past the last.
@@ -1168,10 +1271,10 @@ impl RelaySession {
     }
 
     fn alone(&self) -> bool {
+        let rf = |w: &SockId| self.rf_on.get(w).copied().unwrap_or(false);
         let refereed = self.halo_whole
-            || self
-                .ws
-                .is_some_and(|w| self.rf_on.get(&w).copied().unwrap_or(false));
+            || self.ws.is_some_and(|w| rf(&w))
+            || self.halo.values().any(|h| h.ws.is_some_and(|w| rf(&w)));
         let room = self.room.clone().unwrap_or_default();
         !refereed
             && self.others_here() == 0.0
@@ -1213,6 +1316,7 @@ impl RelaySession {
         let lone = self.lone(now);
         self.lone_was = lone;
         let hold = lone && now - self.last_sent_at < LONE_POSE_MS;
+        let lone_say = lone && !hold;
         self.pose = Some(pose.clone());
         self.dead = false;
         if hold {
@@ -1227,23 +1331,62 @@ impl RelaySession {
         {
             return false;
         }
-        if !(self.ws.is_some() && self.status == Status::Open) {
+        let halo_open = self
+            .halo
+            .values()
+            .any(|h| h.status == HaloStatus::Open && h.ws.is_some());
+        if !(self.ws.is_some() && self.status == Status::Open) && !halo_open {
             return false;
         }
         let mut out = pose.clone();
         if let Value::Object(m) = &mut out {
             m.insert("ts".into(), js::num(self.stamp_ts(now)));
         }
-        let went = if self.pose_held(self.ws, now) {
+        let mut went = if self.pose_held(self.ws, now) {
             false
         } else {
             self.send(&json!({"t": "pose", "p": out}), now)
         };
+        if went {
+            if let Some(ws) = self.ws {
+                self.ear_of(ws).posed = now;
+            }
+        }
+        let whole = !went || self.halo_whole;
+        let halos: Vec<(String, Option<SockId>, HaloStatus)> = if lone_say {
+            Vec::new()
+        } else {
+            self.halo
+                .iter()
+                .map(|(r, h)| (r.clone(), h.ws, h.status))
+                .collect()
+        };
+        let text = stringify(&json!({"t": "pose", "p": out}));
+        for (room, ws, status) in halos {
+            let Some(ws) = ws.filter(|w| status == HaloStatus::Open && self.welcomed.contains(w))
+            else {
+                continue;
+            };
+            if self.pose_held(Some(ws), now) {
+                continue;
+            }
+            let rf = self.rf_on.get(&ws).copied().unwrap_or(false);
+            if !whole
+                && !rf
+                && !smooth::halo_pose_due(self.halo_posed.get(&ws), &out, now)
+                && !self.halo_alone(&room, &out)
+            {
+                self.stats.halo_thinned += 1;
+                continue;
+            }
+            self.raw_send(ws, text.clone(), now);
+            self.stats.sent += 1;
+            went = true;
+            self.halo_posed_now(ws, &out, now);
+            self.ear_of(ws).posed = now;
+        }
         if !went {
             return false;
-        }
-        if let Some(ws) = self.ws {
-            self.ear_of(ws).posed = now;
         }
         self.last_sent = Some(pose);
         self.last_sent_at = now;
@@ -1266,22 +1409,49 @@ impl RelaySession {
             m.insert("dd".into(), json!(1));
             m.insert("ts".into(), js::num(self.stamp_ts(now)));
         }
-        let Some(ws) = self.ws else {
-            return false;
-        };
-        if self.status != Status::Open || !self.welcomed.contains(&ws) {
-            return false;
+        let s = stringify(&json!({"t": "pose", "p": p}));
+        let mut socks: Vec<SockId> = self
+            .ws
+            .filter(|w| self.status == Status::Open && self.welcomed.contains(w))
+            .into_iter()
+            .collect();
+        socks.extend(
+            self.halo
+                .values()
+                .filter(|h| h.status == HaloStatus::Open)
+                .filter_map(|h| h.ws)
+                .filter(|w| self.welcomed.contains(w)),
+        );
+        for ws in &socks {
+            self.raw_send(*ws, s.clone(), now);
+            self.stats.sent += 1;
         }
-        self.raw_send(ws, stringify(&json!({"t": "pose", "p": p})), now);
-        self.stats.sent += 1;
-        true
+        !socks.is_empty()
     }
 
     /// `sendChat(text, {ch, me})`: cleaned and gated as the relay cleans and gates it. Whether it went.
     pub fn send_chat(&mut self, text: &str, ch: Option<&str>, me: bool, now: f64) -> bool {
+        self.send_chat_items(text, ch, me, None, now)
+    }
+
+    /// `sendChat(text, {ch, me, items})`: and the items linked beside the words (`item` alone is a list of one), when
+    /// the wire admits them all.
+    pub fn send_chat_items(
+        &mut self,
+        text: &str,
+        ch: Option<&str>,
+        me: bool,
+        items: Option<&[Value]>,
+        now: f64,
+    ) -> bool {
         let line = sanitize_chat_str(text);
         if line.is_empty() {
             return false;
+        }
+        if let Some(may) = self.may_chat.as_mut() {
+            if !may(&line) {
+                return false;
+            }
         }
         if let Some(c) = ch {
             if !dfo_wire::relay::CHAT_LINE_CHANNELS.contains(&c)
@@ -1300,6 +1470,10 @@ impl RelaySession {
         if me && !self.emote_ok {
             return false;
         }
+        let wired = items
+            .filter(|l| !l.is_empty())
+            .map(|l| dfo_wire::relay::law::peers::valid_chat_items(&Value::Array(l.to_vec())))
+            .filter(|w| w.as_array().is_some_and(|a| !a.is_empty()));
         let gate = token_gate(
             self.cbucket,
             now,
@@ -1317,6 +1491,11 @@ impl RelaySession {
         }
         if me {
             f.insert("me".into(), json!(true));
+        }
+        if let Some(w) = wired {
+            let first = w[0].clone();
+            f.insert("items".into(), w);
+            f.insert("item".into(), first);
         }
         if !self.send(&Value::Object(f), now) {
             return false;
@@ -1364,6 +1543,7 @@ impl RelaySession {
                 self.open(now);
             }
         }
+        self.tick_halo_retries(now);
         if !self.presence
             && self.status == Status::Open
             && now - self.last_sent_at >= L::HEARTBEAT_MS as f64
@@ -1371,6 +1551,7 @@ impl RelaySession {
         {
             self.last_sent_at = now;
         }
+        self.tick_lease(now);
         let room = self.room.clone().unwrap_or_default();
         if self.status == Status::Open && rooms::is_social_room(&room) {
             let n = self.others_here() + 1.0;
@@ -1389,36 +1570,52 @@ impl RelaySession {
             && (now - self.last_sent_at.max(self.last_ping_at) >= ping || deaf)
         {
             if let Some(w) = self.ws {
-                let e = self.ear_of(w);
-                if e.asked.is_none() {
-                    e.asked = Some(now);
-                }
+                self.asked_on(w, now);
             }
-            if self.send(&json!({"t": "ping"}), now) {
+            let went = self.send(&json!({"t": "ping"}), now);
+            let halos: Vec<SockId> = self
+                .halo
+                .values()
+                .filter(|h| h.status == HaloStatus::Open)
+                .filter_map(|h| h.ws)
+                .collect();
+            for w in halos {
+                self.asked_on(w, now);
+                self.raw_send(w, "{\"t\":\"ping\"}".into(), now);
+            }
+            if went {
                 self.last_ping_at = now;
             }
+        }
+        if self.presence {
+            self.tick_halo_pings(now);
         }
         if self.presence && self.status == Status::Open {
             self.ask_round(now);
         }
         self.ask_seat(now);
-        let stale: Vec<(String, Vec<String>)> = self
-            .peers
-            .values()
-            .filter(|p| p.unconfirmed.is_some() && now - p.seen_at > PEER_TIMEOUT_MS)
-            .map(|p| {
-                (
-                    p.id.clone(),
-                    p.unconfirmed
-                        .as_ref()
-                        .map(|u| u.keys().cloned().collect())
-                        .unwrap_or_default(),
-                )
-            })
-            .collect();
-        for (id, rs) in stale {
-            for r in rs {
-                self.unmember(&r, &id);
+        self.flush_look(now);
+        self.flush_rehello(now);
+        self.tick_yard(now);
+        let ids: Vec<String> = self.peers.keys().cloned().collect();
+        for id in ids {
+            let Some(p) = self.peers.get(&id) else {
+                continue;
+            };
+            if p.unconfirmed.is_some() && now - p.seen_at > PEER_TIMEOUT_MS {
+                let rs: Vec<String> = p
+                    .unconfirmed
+                    .as_ref()
+                    .map(|u| u.keys().cloned().collect())
+                    .unwrap_or_default();
+                for r in rs {
+                    self.unmember(&r, &id);
+                }
+            }
+            if let Some(p) = self.peers.get_mut(&id) {
+                if !p.pose.is_null() {
+                    p.play.draw(&p.pose, now);
+                }
             }
         }
     }
@@ -1443,10 +1640,13 @@ impl RelaySession {
         {
             return false;
         }
-        let ws = if Some(room) == self.room.as_deref() && self.status == Status::Open {
-            self.ws
+        let ws = if Some(room) == self.room.as_deref() {
+            self.ws.filter(|_| self.status == Status::Open)
         } else {
-            None
+            self.halo
+                .get(room)
+                .filter(|h| h.status == HaloStatus::Open)
+                .and_then(|h| h.ws)
         };
         let Some(ws) = ws.filter(|w| self.welcomed.contains(w)) else {
             return false;
@@ -1658,7 +1858,14 @@ impl RelaySession {
         let id = str_of(&m, "id");
         let kind = m.get("t").and_then(Value::as_str).unwrap_or("").to_string();
         match kind.as_str() {
-            "welcome" if primary => self.welcome(&m, room, now),
+            "welcome" => self.welcome(&m, room, primary, now),
+            "lease" => self.lease_in(&m, room, now),
+            "frozen" => self.frozen_in(&m, room, now),
+            "yard" => {
+                if primary && rooms::is_social_room(room) {
+                    self.hear_yard(&m, now);
+                }
+            }
             "host" => {
                 if primary {
                     self.set_host(id, now);
@@ -1789,14 +1996,21 @@ impl RelaySession {
         }
     }
 
-    fn welcome(&mut self, m: &Value, room: &str, now: f64) {
-        self.shard_miss = 0;
+    fn welcome(&mut self, m: &Value, room: &str, primary: bool, now: f64) {
+        if primary {
+            self.shard_miss = 0;
+        }
         self.welcomes += 1;
-        if let Some(ws) = self.ws {
+        let ws = if primary {
+            self.ws
+        } else {
+            self.halo.get(room).and_then(|h| h.ws)
+        };
+        if let Some(ws) = ws {
             self.welcomed.insert(ws);
         }
         let ly = m.get("ly");
-        self.layer = if rooms::is_layered(room)
+        let ly = if rooms::is_layered(room)
             && is_integer(ly)
             && number(ly) > 0.0
             && number(ly) < L::LAYERS_MAX as f64
@@ -1805,30 +2019,54 @@ impl RelaySession {
         } else {
             0
         };
-        self.layer_room = Some(room.to_string());
-        self.gs_at = m.get("gs").and_then(gs_address_of);
-        self.gs_pass = gs_pass_of(m, room);
-        self.claim_at = None;
-        self.backoff = BACKOFF_MIN_MS;
+        let cover = if rooms::is_cell_room(room) {
+            node_of_cells(m.get("cells")).filter(|n| is_coarse_node(n) && covers_cell(n, room))
+        } else {
+            None
+        };
+        if primary {
+            self.layer = ly;
+            self.layer_room = Some(room.to_string());
+            self.cover = cover;
+            self.gs_at = m.get("gs").and_then(gs_address_of);
+            self.gs_pass = gs_pass_of(m, room);
+            self.claim_at = None;
+            self.backoff = BACKOFF_MIN_MS;
+        } else if let Some(h) = self.halo.get_mut(room) {
+            h.ly = ly;
+            h.cover = cover;
+            h.gs_pass = gs_pass_of(m, room);
+            h.backoff = BACKOFF_MIN_MS;
+        }
+        self.retire(ws);
         let v = m
             .get("v")
             .and_then(Value::as_str)
             .filter(|v| !v.is_empty() && dfo_wire::relay::js_len(v) <= 32)
             .map(str::to_string);
-        self.seat_live_ok = relay_at_least(v.as_deref(), SEAT_RELAY_MIN);
-        self.seat_heard_at = now;
+        if primary {
+            self.seat_live_ok = relay_at_least(v.as_deref(), SEAT_RELAY_MIN);
+            self.seat_heard_at = now;
+        }
         if let Some(v) = &v {
             self.events.push(Event::Relay(v.clone()));
         }
-        self.chan_ok = relay_at_least(v.as_deref(), L::CHAN_RELAY_MIN);
-        self.emote_ok = relay_at_least(v.as_deref(), L::EMOTE_RELAY_MIN);
-        self.lone_ok = relay_at_least(v.as_deref(), L::WORLD_WIDE_RELAY_MIN);
-        self.guild_ok = relay_at_least(v.as_deref(), L::GUILD_RELAY_MIN);
-        self.events.push(Event::Welcomed {
-            room: room.into(),
-            frame: m.clone(),
-        });
-        if let Some(ws) = self.ws {
+        self.welcome_flags(v.as_deref(), room, primary);
+        if primary {
+            self.chan_ok = relay_at_least(v.as_deref(), L::CHAN_RELAY_MIN);
+            self.emote_ok = relay_at_least(v.as_deref(), L::EMOTE_RELAY_MIN);
+            self.lone_ok = relay_at_least(v.as_deref(), L::WORLD_WIDE_RELAY_MIN);
+            self.guild_ok = relay_at_least(v.as_deref(), L::GUILD_RELAY_MIN);
+            if rooms::is_social_room(room) {
+                self.lease_door = m.get("ldo").and_then(Value::as_f64) == Some(1.0);
+                self.yard_link_welcomed(m, now);
+            }
+            self.events.push(Event::Welcomed {
+                room: room.into(),
+                frame: m.clone(),
+            });
+        }
+        if let Some(ws) = ws {
             self.rf_on
                 .insert(ws, m.get("rf").and_then(Value::as_f64) == Some(1.0));
         }
@@ -1864,6 +2102,9 @@ impl RelaySession {
         }
         let n = m.get("n");
         self.room_count = (is_finite(n) && number(n) > keep.len() as f64 + 1.0).then(|| number(n));
+        if !primary {
+            return;
+        }
         self.set_host(str_of(m, "host"), now);
         if is_finite(m.get("now")) {
             let wall = (self.wall)();
@@ -1993,17 +2234,43 @@ impl RelaySession {
                     p.unconfirmed = None;
                 }
             }
-            p.pose = pose;
-            p.seen_at = now;
+            self.arrive(&id, pose, now, room, false);
             return;
         }
         let stub = json!({"id": id, "name": null, "look": null, "pose": m.get("p").cloned().unwrap_or(Value::Null)});
         self.member(room, &id, &stub, now, false);
         if let Some(p) = self.peers.get_mut(&id) {
+            if p.play.src.is_none() {
+                p.play.src = Some(room.to_string());
+                p.play.src_at = Some(now);
+            }
             if !p.told || p.recall {
                 p.heard_in = Some(room.to_string());
             }
         }
+    }
+
+    /// `_arrive(p, pose, now, room, intro)`: a pose in for a peer, heard through `room`.
+    fn arrive(&mut self, id: &str, pose: Value, now: f64, room: &str, intro: bool) {
+        let Self {
+            peers,
+            rooms: held,
+            halo,
+            ws,
+            status,
+            cover,
+            room: me,
+            ..
+        } = self;
+        let Some(p) = peers.get_mut(id) else {
+            return;
+        };
+        let holds = |src: &str| {
+            held.get(src).is_some_and(|s| s.contains(id))
+                && halo::in_room_parts(src, me, *ws, *status, halo, cover)
+        };
+        p.play
+            .arrive(&mut p.pose, &mut p.seen_at, pose, now, room, intro, &holds);
     }
 
     fn died_since(&self, id: &str, pose: &Value, now: f64) -> bool {
@@ -2062,7 +2329,11 @@ impl RelaySession {
             .or_default()
             .insert(id.to_string());
         if let Some(have) = self.peers.get_mut(id) {
-            let last = have.pose.get("ts").cloned();
+            let last = if have.play.timed {
+                have.play.ts_raw.map(js::num)
+            } else {
+                have.pose.get("ts").cloned()
+            };
             let heard_since = is_integer(dead.get("ts"))
                 && is_integer(last.as_ref())
                 && pose_ts_diff(number(dead.get("ts")), number(last.as_ref())) < 0.0;
@@ -2083,13 +2354,14 @@ impl RelaySession {
                 if let Some(s) = sub_of(p) {
                     have.sub = Some(s);
                 }
-                let pose = valid_pose(p.get("pose").unwrap_or(&Value::Null));
-                if !pose.is_null() {
-                    have.pose = pose;
-                }
-                have.seen_at = now;
                 let k = (have.name.clone(), have.look.clone(), have.sub.clone());
                 self.remember(id, k);
+                let pose = valid_pose(p.get("pose").unwrap_or(&Value::Null));
+                if !pose.is_null() {
+                    self.arrive(id, pose, now, room, true);
+                } else if let Some(have) = self.peers.get_mut(id) {
+                    have.seen_at = now;
+                }
             }
             if !dead.is_null() && dd(&dead) {
                 let name = self.peers.get(id).map(|p| p.name.clone());
@@ -2110,10 +2382,12 @@ impl RelaySession {
                 sub_of(p),
             ),
         };
+        let pose = valid_pose(p.get("pose").unwrap_or(&Value::Null));
         let made = Peer {
             id: id.to_string(),
             name: name.clone(),
-            pose: valid_pose(p.get("pose").unwrap_or(&Value::Null)),
+            play: Play::new(&pose, now),
+            pose,
             sub: sub.clone(),
             look: look.clone(),
             told: told || knew.is_some(),
@@ -2148,6 +2422,9 @@ impl RelaySession {
             s.shift_remove(id);
         }
         if let Some(p) = self.peers.get_mut(id) {
+            if p.play.src.as_deref() == Some(room) {
+                p.play.src = None;
+            }
             if let Some(u) = p.unconfirmed.as_mut() {
                 u.shift_remove(room);
                 if u.is_empty() {
@@ -2172,6 +2449,11 @@ impl RelaySession {
                 if !self.held(&id) {
                     self.peers.shift_remove(&id);
                 }
+            }
+        }
+        for p in self.peers.values_mut() {
+            if p.play.src.as_deref() == Some(room) {
+                p.play.src = None;
             }
         }
     }

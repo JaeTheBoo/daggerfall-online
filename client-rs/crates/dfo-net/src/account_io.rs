@@ -135,6 +135,19 @@ impl Account {
         body: Option<&Value>,
         keepalive: bool,
     ) -> Value {
+        self.call_within(secret, path, body, keepalive, None).await
+    }
+
+    /// `call` given up after `wait` (`waitedPost`'s `AbortSignal.timeout`): the fetch rejects with a `TimeoutError`, so
+    /// it is answered as a timeout is - `offline`, the pass kept, a held read's gate armed.
+    pub async fn call_within(
+        &self,
+        secret: Option<&str>,
+        path: &str,
+        body: Option<&Value>,
+        keepalive: bool,
+        wait: Option<Duration>,
+    ) -> Value {
         let asked = lock(&self.state).ask(&self.base, secret, path, body, keepalive, self.now());
         let (req, call) = match asked {
             Asked::Held => {
@@ -143,7 +156,13 @@ impl Account {
             }
             Asked::Go(req, call) => (req, call),
         };
-        let res = self.transport.send(req).await;
+        let sent = self.transport.send(req);
+        let res = match wait {
+            Some(w) => tokio::time::timeout(w, sent)
+                .await
+                .unwrap_or(Err(Failure::Timeout)),
+            None => sent.await,
+        };
         let now = self.now();
         let mut rand = lock(&self.rand);
         let mut state = lock(&self.state);
@@ -162,8 +181,8 @@ pub trait SignIn: Send + Sync {
     fn named(&self) -> Option<String>;
     /// The service no longer honours the sign-in (`auth`): forget it.
     fn forget(&self);
-    /// A token came: its answer's data, for the page's picture of who it is (`onIssued`).
-    fn issued(&self, _data: &Value) {}
+    /// A token came for the sign-in `secret`: its answer's data, for the page's picture of who it is (`onIssued`).
+    fn issued(&self, _data: &Value, _secret: &str) {}
 }
 
 /// `accountTokenMinter` on the wire.
@@ -258,7 +277,7 @@ impl Minter {
                 me.sign_in.forget();
             }
             if token.is_some() {
-                me.sign_in.issued(&res["data"]);
+                me.sign_in.issued(&res["data"], &flight.secret);
             }
             if let Some(tx) = tx {
                 let _ = tx.send(token);
@@ -334,6 +353,98 @@ impl Minter {
             now,
             busy,
         )
+    }
+}
+
+/// `privateServer.js` privateServer: a private server's loopback relay (a `ws://` address `relayUrl` takes), or None.
+pub fn private_server(url: &str) -> Option<String> {
+    crate::rooms::relay_url(url).filter(|u| u.starts_with("ws://"))
+}
+
+const SUBJECT_KEY: &str = "dfo.privateSubject";
+
+/// `privateServer.js` privateSubject: this device's account id on private servers - the kept one when it has the
+/// shape (`p` and 24 hex), else one made of `fresh` (12 random bytes) and kept, as far as the store lets it.
+pub fn private_subject(store: &dyn crate::identity::Storage, fresh: [u8; 12]) -> String {
+    if let Some(kept) = store.get(SUBJECT_KEY) {
+        let hex = kept.strip_prefix('p').unwrap_or_default();
+        if hex.len() == 24
+            && hex
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        {
+            return kept;
+        }
+    }
+    let made: String = std::iter::once("p".to_string())
+        .chain(fresh.iter().map(|b| format!("{b:02x}")))
+        .collect();
+    store.set(SUBJECT_KEY, &made);
+    made
+}
+
+type Subject = Box<dyn Fn() -> String + Send + Sync>;
+type ShownName = Box<dyn Fn() -> Value + Send + Sync>;
+
+/// `privateServer.js` privateMinter: a private run signs in at its host - a guest token for this device and the
+/// character's name (POST /private/token) - never at the account service. None on any failure, as the account
+/// minter answers, so the session's own retry and refusal paths hold.
+pub struct PrivateMinter {
+    at: String,
+    transport: Arc<dyn Transport>,
+    subject: Subject,
+    name: ShownName,
+}
+
+impl PrivateMinter {
+    /// A minter at the private server `url` (its relay address), naming `subject()` and `name()` at each mint.
+    pub fn new(
+        url: &str,
+        transport: Arc<dyn Transport>,
+        subject: Subject,
+        name: ShownName,
+    ) -> Self {
+        let http = match url.strip_prefix("ws") {
+            Some(rest) => format!("http{rest}"),
+            None => url.to_string(),
+        };
+        Self {
+            at: format!("{http}/private/token"),
+            transport,
+            subject,
+            name,
+        }
+    }
+
+    /// The token request, as it is sent now.
+    pub fn request(&self) -> crate::account::Request {
+        let name = (self.name)();
+        let raw = if name.is_null() {
+            String::new()
+        } else {
+            crate::account::jsops::js_string(&Some(name))
+        };
+        let mut shown = dfo_wire::relay::law::core::sanitize_name_str(&raw);
+        if shown.is_empty() {
+            shown = "Traveller".into();
+        }
+        let body = serde_json::json!({ "s": (self.subject)(), "n": shown });
+        crate::account::Request {
+            url: self.at.clone(),
+            method: "POST",
+            headers: vec![("Content-Type", "application/json".into())],
+            body: Some(crate::js::stringify(&body)),
+            keepalive: false,
+        }
+    }
+
+    /// A token, or None.
+    pub async fn mint(&self) -> Option<String> {
+        let res = self.transport.send(self.request()).await.ok()?;
+        if !(200..300).contains(&res.status) {
+            return None;
+        }
+        res.body?.get("tok")?.as_str().map(str::to_string)
     }
 }
 

@@ -5,6 +5,10 @@
 //! [`AccountClient::answered`] / [`AccountClient::failed`] read what came back; [`TokenMinter`] says when to mint and
 //! keeps what a mint answered. `account_io` runs them on reqwest.
 
+pub mod door;
+pub mod jsops;
+pub mod refusals;
+
 use crate::backoff::jittered;
 use crate::js::{is_safe_integer, stringify};
 use serde_json::{json, Map, Value};
@@ -12,6 +16,9 @@ use std::collections::HashSet;
 
 /// `DEFAULT_ACCOUNT_SERVICE`.
 pub const DEFAULT_ACCOUNT_SERVICE: &str = "https://daggerfall-accounts.mackcothran.workers.dev";
+/// `PRIVATE_NO_SERVICE`: the service on a private run - none (`.invalid` never resolves), so every call fails as an
+/// unreachable service does and nothing of a private server reaches the realm.
+pub const PRIVATE_NO_SERVICE: &str = "https://private.invalid";
 /// `sessionPassLaw.js` SESSION_PASS_HEADER.
 pub const SESSION_PASS_HEADER: &str = "x-session-pass";
 /// The D1 bookmark's header.
@@ -152,6 +159,52 @@ pub fn service_base(stored: Option<&str>) -> String {
         }
         _ => DEFAULT_ACCOUNT_SERVICE.to_string(),
     }
+}
+
+/// `serviceBase` with the page's run known: a private run (`privateServer.js` privateRunOn) reaches no service.
+pub fn service_base_for(stored: Option<&str>, private_run: bool) -> String {
+    if private_run {
+        PRIVATE_NO_SERVICE.to_string()
+    } else {
+        service_base(stored)
+    }
+}
+
+/// `accountRefusalText`: the English sentence for a refusal word; a word the table has not met is the service's
+/// own trouble (`server`). `banned` is the table's own sentence: the one naming a heard ban's end is `safetyLaw.js`'s.
+pub fn account_refusal_text(error: &str) -> &'static str {
+    let find = |w: &str| {
+        refusals::REFUSALS
+            .iter()
+            .find(|(k, _)| *k == w)
+            .map(|(_, v)| *v)
+    };
+    find(error).or_else(|| find("server")).unwrap_or_default()
+}
+
+/// `nameWhyText`: the line said once when a mint signed the account's name where the player chose the character's,
+/// or None where it did not. `who` is the mint's issued identity.
+pub fn name_why_text(who: &Value) -> Option<String> {
+    let why = who
+        .get("nameWhy")
+        .and_then(Value::as_str)
+        .filter(|w| !w.is_empty())?;
+    let word = who
+        .get("nameWord")
+        .and_then(Value::as_str)
+        .filter(|w| !w.is_empty());
+    let reason = match (why, word) {
+        ("refused", Some(w)) => format!("the name filter reads it as \"{w}\""),
+        _ => refusals::NAME_WHY_TEXT
+            .iter()
+            .find(|(k, _)| *k == why)
+            .map_or("it cannot be used online", |(_, v)| *v)
+            .to_string(),
+    };
+    let name = jsops::js_string(&who.get("name").cloned());
+    Some(format!(
+        "Your character's name cannot be shown online: {reason}. Others see you as {name}."
+    ))
 }
 
 fn js_space(c: char) -> bool {
