@@ -6,5 +6,6 @@ pub mod delve;
 pub mod elite_gates;
 pub mod gate;
 pub mod living_world;
+pub mod naval;
 pub mod quest;
 pub mod super_dungeon;
