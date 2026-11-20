@@ -242,7 +242,23 @@ Ported (Rust module -> JS file):
 - `systems::come_sail_away::leaves` -> comeSailAwayHulls.js VARIANT_NAMES and peaceWay.js peaceWayOf.
 - `systems::front_words` -> frontWords.js frontCardLine.
 - `systems::player_death` -> playerDeath.js (the cries, PlayerDeathSequence).
-- `systems::service_acts` -> serviceActs.js (factionStanding, covenDraw, summonWay, tavernSeat, liveRooms).
+- `systems::service_acts` -> serviceActs.js (factionStanding, covenDraw, summonWay, tavernSeat, liveRooms and the
+  three SERVICE_RULES: summon, donate, rentRoom). The clock, the weather's word, the haggle and the knightly order are
+  the host's (`ServiceWorld`). The donation's favour (guildActs.js donatedFavour) is the judge's alone.
+- `systems::act_place` -> actPlace.js (actSeated, actPlaceOf with the judge's reader or none) and court.js's purse
+  (totalGoldAmount, deductGold).
+- `systems::station_fee_acts` -> stationFeeActs.js (stationFeeRefusal, STATION_RULES) and stationLaw.js feeSplit.
+- `systems::portal_acts` -> portalActs.js (PORTAL_RULES portalBuy) and portalStone.js buyPortalStones. The stone's
+  mint (gateSpoils.js portalStones) is the host's.
+- `systems::court_acts` -> courtActs.js as the client runs it: PLEAS, COURT_RELEASE_MINUTES, the court's answer
+  (`CourtTold`), and both rules, which refuse on the client (it sets no place reader, so no court has a region).
+- `systems::chargen_apply` -> chargenSession.js applyCreationExtras and finishChargen, on the JS entity as a Value:
+  chargen.js applyCharacter, startingSpells and healOtherSpell, customClass.js customSpellSetIndex, factionRep.js
+  createFactionRep and attachFactionRep, biography.js applyBiographyEffects (the list, over dfo-sysa's one effect,
+  with the IT items minted through dfo-loot), and rriSpells.js assignSkillSpellbook as the RRI assigner (dfo-realm
+  picks). The region walk is dfo-realm `bootstrap_region_power` on the page's die and the DFRandom stream.
+- `systems::sea_legs_mend` -> travel/seaLegsMend.js (mendSeaLegs, MEND_PAD) and naval/seaLanes.js subWay. The kernel's
+  sea and the planner's water are closures. `pixelOf` keeps the JS's `499 - row` as it stands.
 - `systems::decor::stranded` -> decor/homeStranded.js (keepStrandedHomes, bringStrandedHome, dropGhosts).
 
 Skipped, already in a crate:
@@ -295,15 +311,15 @@ Skipped, glue or DRAW (why):
 
 Not reached (why):
 
-- chargenSession.js applyCreationExtras and finishChargen: they run chargen.js applyCharacter,
-  assignStartingSpells, startingGear.js, biography.js, factionRep.js and regionPower.js. No crate ports these yet.
-  The loaders and the window are glue/DRAW.
-- serviceActs.js SERVICE_RULES (summon, donate, rentRoom): they wait on actPlace.js actPlaceOf, court.js gold,
-  journeyAct.js orderHomeRegion and guildActs.js donatedFavour.
-- courtActs.js: waits on court.js (startCourt, plea, guildRescue).
-- portalActs.js: waits on portalStone.js buyPortalStones and actPlace.js.
-- stationFeeActs.js: waits on stationLaw.js feeSplit.
-- seaLegsMend.js: waits on seaLanes.js subWay.
+- chargenSession.js's host pieces, which `ChargenHost` hands in: startingGear.js assignStartingEquipment (the kit;
+  dfo-sysb `starting_gear` holds the rolls, not the pack and equip writes), provinceFactions.js
+  provinceFactionRecords and factionFile.js customFactions (the records, as Values), characterId.js mintCharacterId,
+  ui/chargen.js handHeroGenderToGrammar (DRAW) and clearWorldDataVariants (page state). The loaders and the window
+  are glue/DRAW.
+- courtActs.js on the judge (a place reader set): court.js startCourt, pleas, guildRescue and the standing book
+  (standing.js, lawActs.js bookOnSheet). The server holds the legal standing; the client's run refuses.
+- serviceActs.js knightFree's journeyAct.js orderHomeRegion: the host hands it in (`Knight::home`); no crate ports the
+  ground's order regions.
 - comeSailAwayItems.js mintBoatItem, mintDeed, mintParts: no crate's item table holds template rows 1320 and 1321.
 - deepWatersFishItems.js createFishItem and normalizeFishItems: no item table holds the fish templates (9001-9007).
 - decorItems.js decorItemName: waits on recipeLaw.js markedName and the MAGIC.DEF artifact names. trophyItemName is
@@ -323,8 +339,17 @@ CLIENT-DECIDES (ported; the server should own them):
   server needs the shot and the find's roll.
 - `src/systems/foraging/foragingInstall.js:256` useForagingTool (offline yields on the page's die): the server needs
   the climate, the stats and the tool's use.
-- `src/systems/chargenSession.js:197` applyCreationExtras: starting gear and biography rolls. The server needs the
-  career and the answers.
+- `src/systems/chargenSession.js:264` finishChargen and `:197` applyCreationExtras: character creation on the page's
+  die. The rolls are the biography's (biography.js:128, the IT items' quality and the r/rf changes), the starting
+  kit's (startingGear.js:85), and the region power walk's (regionPower.js:643, 24 passes of Math.random and DFRandom
+  over every faction). The server should roll and build the character from the career and the answers.
+- `src/systems/serviceActs.js:166` summonRule, `:210` donateRule and `:267` rentRoomRule, offline (the page's own run):
+  the gold paid, the summoning's roll, the favour's roll (`:217`) and the bed (`:304`). Online the judge's answer
+  stands. The server needs the act, the seat and its seed, as it has now.
+- `src/systems/portalActs.js:18` portalBuyRule, offline: the shards spent and the stones minted. The server needs the
+  pack and the act.
+- `src/systems/stationFeeActs.js:18` stationFee, offline: the fee taken off the coin and the letters. The server needs
+  the station and the save's gold.
 
 DEAD? (exported, no caller outside tests):
 
