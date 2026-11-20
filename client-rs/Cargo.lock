@@ -359,6 +359,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-mobiles"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-render",
+ "png",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-motor"
 version = "0.1.0"
 dependencies = [
