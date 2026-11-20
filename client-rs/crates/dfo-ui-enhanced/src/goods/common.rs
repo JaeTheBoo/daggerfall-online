@@ -365,6 +365,19 @@ pub fn slot_box(r: Rect) -> f64 {
     }
 }
 
+/// `.wear` (the Plus sheet's WEAR-UI): a 3px track in a hard black ring, the share left in green with a lit top pixel
+/// (red-brown once worn under WEAR_WORN_PCT); a broken piece's track goes to blood.
+pub fn wear_track<R: Clone>(s: &mut Sheet<R>, bar: Rect, p: f64) {
+    s.fill(bar.grow(1.0), c("#050608"));
+    s.fill(bar, c(if p <= 0.0 { "rgba(122,29,22,0.9)" } else { "rgba(5,6,8,0.82)" }));
+    let w = (bar.w * (p / 100.0).clamp(0.0, 1.0)).round();
+    if w > 0.0 {
+        let (lit, fill) = if p < WEAR_WORN_PCT { ("#f5bdb4", "#d98074") } else { ("#c8f5da", "#74d9a0") };
+        s.fill(Rect::new(bar.x, bar.y, w, 1.0), c(lit));
+        s.fill(Rect::new(bar.x, bar.y + 1.0, w, bar.h - 1.0), c(fill));
+    }
+}
+
 /// An item's tile in `r`: its tier's frame (the Plus sheet's `ITEM_FRAME_CSS`), the picture or the initials, the
 /// wear bar along its foot and the stack count at its bottom right.
 pub fn tile<R: Clone>(s: &mut Sheet<R>, v: &View, r: Rect, line: &ItemLine, look: Look) {
@@ -385,9 +398,7 @@ pub fn tile_face<R: Clone>(s: &mut Sheet<R>, v: &View, r: Rect, line: &ItemLine,
         None => s.label(v, room, &initials(&line.name), Face::Body, k.ink(Role::Tile, look)),
     }
     if let Some(p) = line.wear {
-        let bar = Rect::new(r.x + 4.0, r.bottom() - 7.0, r.w - 8.0, 3.0);
-        s.fill(bar, c(if p <= 0.0 { "rgba(140,58,50,0.9)" } else { "rgba(0,0,0,0.6)" }));
-        s.meter(bar, p / 100.0, c(if p < WEAR_WORN_PCT { "#c0392b" } else { "#4caf50" }));
+        wear_track(s, Rect::new(r.x + 4.0, r.bottom() - 5.0, r.w - 8.0, 3.0), p);
     }
     if let Some(n) = line.stack.filter(|n| *n > 1) {
         s.text(

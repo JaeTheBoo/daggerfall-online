@@ -86,7 +86,9 @@ impl UiRenderer {
                 compilation_options: Default::default(),
                 targets: &[Some(wgpu::ColorTargetState {
                     format,
-                    blend: Some(wgpu::BlendState { color: blend, alpha: blend }),
+                    // The alpha is source-over (the canvas's): a frame under an opaque world stays opaque, so a
+                    // snapshot or a see-through window surface shows the window's own ground, not what is behind it.
+                    blend: Some(wgpu::BlendState { color: blend, alpha: wgpu::BlendComponent::OVER }),
                     write_mask: wgpu::ColorWrites::ALL,
                 })],
             }),

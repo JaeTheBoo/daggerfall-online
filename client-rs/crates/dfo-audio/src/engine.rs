@@ -528,9 +528,31 @@ mod tests {
         SoundBank {
             clips: vec![Arc::clone(&tone); 120],
             ids: (0..120).map(Some).collect(),
-            replacements: HashMap::new(),
-            silenced: HashSet::new(),
+            ..SoundBank::empty()
         }
+    }
+
+    #[test]
+    fn a_keyed_clip_plays_at_its_own_rate_and_is_replaced_in_place() {
+        let mut b = bank();
+        let i = b.register("made:hum", vec![0.5; 100], 22_050.0);
+        assert_eq!(i, 120, "after the records");
+        assert_eq!(b.register("made:hum", vec![0.5; 50], 44_100.0), i);
+        assert_eq!(b.index_for_key("made:hum"), Some(i));
+        let (clip, rate) = b.voice_clip(i).unwrap();
+        assert_eq!((clip.len(), rate), (50, 44_100.0));
+        assert_eq!(b.voice_clip(0).unwrap().1, SAMPLE_RATE as f64, "a record keeps the SND rate");
+    }
+
+    #[test]
+    fn a_tagged_shot_fades_on_its_tag() {
+        let mut e = engine();
+        e.play_3d(0, [0.0, 0.0, -1.0], 1.0, Play3d::default()).unwrap();
+        e.tag_last("far:thunder");
+        e.fade_tag("other", 0.1);
+        assert!(e.voices[0].fade.is_none());
+        e.fade_tag("far:thunder", 0.1);
+        assert!(e.voices[0].fade.is_some());
     }
 
     fn engine() -> AudioEngine {
