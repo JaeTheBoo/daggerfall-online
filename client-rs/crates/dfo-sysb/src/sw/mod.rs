@@ -23,4 +23,5 @@ pub mod theft;
 pub mod trace_act;
 pub mod translation_packs;
 pub mod traveller_marks;
+pub mod way_out;
 pub mod world_data_variants;
