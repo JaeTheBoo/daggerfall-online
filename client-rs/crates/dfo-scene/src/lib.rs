@@ -28,6 +28,7 @@ pub mod bridge;
 pub mod build;
 pub mod cards;
 pub mod climate;
+pub mod df_look;
 pub mod doors;
 pub mod dungeon;
 pub mod dungeon_dress;
