@@ -166,6 +166,19 @@ pub fn draw_block(
     r
 }
 
+/// `toLocaleString('en-US')` for a whole number: 7420 is "7,420".
+pub fn thousands(n: i64) -> String {
+    let s = n.unsigned_abs().to_string();
+    let mut out = String::from(if n < 0 { "-" } else { "" });
+    for (i, c) in s.chars().enumerate() {
+        if i > 0 && (s.len() - i) % 3 == 0 {
+            out.push(',');
+        }
+        out.push(c);
+    }
+    out
+}
+
 /// `#rrggbb` as a colour, else `fallback`.
 pub fn hex_color(hex: &str, fallback: [f64; 4]) -> [f64; 4] {
     let h = hex.strip_prefix('#').unwrap_or("");

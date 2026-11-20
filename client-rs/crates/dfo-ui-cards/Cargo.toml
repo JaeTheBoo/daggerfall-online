@@ -8,7 +8,8 @@ description = "DFO Online's small windows, cards and doors (armour, set, sigil a
 [dependencies]
 dfo-assets = { path = "../dfo-assets" }
 dfo-ui = { path = "../dfo-ui" }
+# The picked guild logo is written as a PNG for the service.
+png = "0.18"
 
 [dev-dependencies]
 dfo-render = { path = "../dfo-render" }
-png = "0.18"

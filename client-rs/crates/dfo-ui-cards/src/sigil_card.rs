@@ -1,7 +1,7 @@
 //! A sigil's card (sigilCard.js): the stage gems, the growth meter and the damage line. `sigilView` and its progress
 //! words are the rules' (dfo-scenerules); the duel sleep of a set's sigil is applied here as the JS does it.
 
-use crate::card::{Ink, Line, Pip};
+use crate::card::{thousands, Ink, Line, Pip};
 
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Stage {
@@ -41,18 +41,6 @@ fn pct_text(p: f64) -> String {
     }
 }
 
-fn thousands(n: u64) -> String {
-    let s = n.to_string();
-    let mut out = String::new();
-    for (i, c) in s.chars().enumerate() {
-        if i > 0 && (s.len() - i) % 3 == 0 {
-            out.push(',');
-        }
-        out.push(c);
-    }
-    out
-}
-
 const GEM: [f64; 4] = [0.95, 0.80, 0.45, 1.0];
 
 /// `sigilCard`: `set_piece` for a set's piece, `duel_sleep` when sets sleep in a duel.
@@ -77,7 +65,7 @@ pub fn sigil_card_lines(v0: &SigilView, full: bool, set_piece: bool, duel_sleep:
     if !full {
         let prog = match v.to {
             None => "Fully grown".to_string(),
-            Some(to) => format!("{}/{}", thousands(v.xp), thousands(to)),
+            Some(to) => format!("{}/{}", thousands(v.xp as i64), thousands(to as i64)),
         };
         out.push(Line {
             spans: vec![("Sigil".into(), Ink::Dim), (v.name.clone(), Ink::Title), (prog, Ink::Dim)],
