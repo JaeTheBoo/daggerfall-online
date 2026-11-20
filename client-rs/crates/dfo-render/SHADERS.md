@@ -7,14 +7,22 @@ file in `src/shaders/`. Each WGSL file's header names its JS program and what it
 `frame.wgsl` holds the uniforms the world programs share. `fog.wgsl` ports `src/render/fogGlsl.js` FOG_GLSL (the
 linear, exp and exp2 fog); the focus, the haze and the Deep Waters fog are not ported yet.
 
-Left out of the three ported programs, for later work:
+Every world texture carries a mip chain (made on the CPU as GL's generateMipmap makes it) and is sampled
+NEAREST_MIPMAP_NEAREST, as renderer.js uploads TEXTURE.nnn art. The dungeon's light model (`lights.rs`) and the
+classic sky's panorama picks (`sky.rs`) are data for these programs, not programs of their own.
+
+Left out of the four ported programs, for later work:
 
 - world (VS + FS): the cloud shadow, the dissolve, the real windows and window light, the third light, the
   automap modes and slice, the mesh alpha, the Deep Waters fog.
 - flats (BB_VS + BB_FS): the wind sway, the felled tree's tip, the lamp facing, the elite pad and glow, the
-  low-poly trees, the spectral and concealed blends, the hit flash, the glint, the dissolve, the vein cracks, the
-  batch tint and dye, the cloud shadow, the window light, the Deep Waters fog.
-- sky (SKY_VS + SKY_FS): the dread and brass grades and the jungle haze.
+  low-poly trees, the hit flash, the glint, the dissolve, the vein cracks, the batch tint and dye, the cloud shadow,
+  the window light, the Deep Waters fog.
+- sky (SKY_VS + SKY_FS): the dread and brass grades and the jungle haze. The classic sky draws no sun or moon of
+  its own (the day frames have the sun painted in).
+- water (WATER_SURFACE_VS + waterSurfaceFs, the classic lane's arm): the frame copy and refraction, the ripple
+  field, the aurora, the cloud and sun shadows, the coast's wander, the snow over puddles, the far ring's sea haze,
+  the jungle haze, the Deep Waters fog. The classic flat water (WATER_VS + WATER_FS) is not ported.
 
 | File | Program (JS constants or builder) | Draws | Ported |
 |---|---|---|---|
@@ -124,13 +132,13 @@ Left out of the three ported programs, for later work:
 | src/render/redMountainFire.js | LAVA_VS + LAVA_FS (FIRE_PROGRAMS) | Red Mountain lava lake and foyada | no |
 | src/render/redMountainFire.js | PLUME_VS + PLUME_FS | Red Mountain ash plume | no |
 | src/render/renderer.js | VS + FS (world set mesh) | textured world meshes: models, buildings, dungeon blocks | **yes**: `world.wgsl` (core lighting; see above) |
-| src/render/renderer.js | bbVertexShader(ext) / BB_VS + BB_FS | billboard flats | **yes**: `billboard.wgsl` (classic cutout; see above) |
+| src/render/renderer.js | bbVertexShader(ext) / BB_VS + BB_FS | billboard flats | **yes**: `billboard.wgsl` (cutout, and the blended phase's spectral and concealed looks; see above) |
 | src/render/renderer.js | TERRAIN_VS + TERRAIN_FS | terrain tiles | no |
 | src/render/renderer.js | TERRAIN_VS + terrainClipFs(terrainFs) | terrain with carved-sea clip | no |
 | src/render/renderer.js | SNOW_VS + snowTerrainFs(terrainFs) | snow surface over terrain | no |
 | src/render/renderer.js | DECAL_VS + DECAL_FS | blood decals | no |
 | src/render/renderer.js | WATER_VS + WATER_FS | classic flat water | no |
-| src/render/renderer.js | WATER_SURFACE_VS + waterSurfaceFs(CLOUD_SHADOW_GLSL[, SHADOW_GLSL]) | enhanced water surface (plain and shadowed lane) | no |
+| src/render/renderer.js | WATER_SURFACE_VS + waterSurfaceFs(CLOUD_SHADOW_GLSL[, SHADOW_GLSL]) | enhanced water surface (plain and shadowed lane) | **yes**: `water.wgsl` (plain, classic lane; see above) |
 | src/render/renderer.js | CHAR_SKIN_VS + skinFaceFs(CHAR_FS) | Morrowind character bodies, skinned | no |
 | src/render/renderer.js | CHAR_VS (VS only, for shadow pass) | character bodies into shadow maps | no |
 | src/render/renderer.js | PARTICLE_VS + PARTICLE_FS | particles: Morrowind flames, emissive | no |
@@ -158,7 +166,7 @@ Left out of the three ported programs, for later work:
 | src/render/shadowPass.js | mesh VS + DEPTH_GLASS_FS | shadow depth, building window glass cut | no |
 | src/render/shadowPass.js | DEPTH_COPY_VS + DEPTH_COPY_FS | shadow cache depth copy | no |
 | src/render/shipFlagPass.js | FLAG_VS + FLAG_FS (FLAG_PROGRAMS) | ship flag at the masthead | no |
-| src/render/skyRenderer.js | SKY_VS + SKY_FS (SKY_PROGRAMS) | classic Daggerfall sky backdrop | **yes**: `sky.wgsl` (no grades) |
+| src/render/skyRenderer.js | SKY_VS + SKY_FS (SKY_PROGRAMS) | classic Daggerfall sky backdrop | **yes**: `sky.wgsl` (no grades; SKY##.DAT day and NITE night panoramas in `sky.rs`) |
 | src/render/snowfallGlsl.js | SNOW_VS + snowTerrainFs(fs) (built in renderer.js) | DynamicSnow snow surface over terrain | no |
 | src/render/spellImpactFx.js | SPELL_FX_VS + SPELL_FX_FS (SPELL_IMPACT_PROGRAMS) | spell impact effects by element | no |
 | src/render/spoilsGlow.js | SPOILS_GLOW_VS + SPOILS_GLOW_FS (SPOILS_GLOW_PROGRAMS) | rarity glow on boss loot | no |
@@ -184,7 +192,7 @@ Left out of the three ported programs, for later work:
 | src/render/volumetricClouds.js | VS + SHADOW_FS | volumetric cloud shadow map | no |
 | src/render/volumetricClouds.js | VS + COMPOSITE_FS | volumetric cloud composite onto the frame | no |
 | src/render/volumetricClouds.js | VS + SHADOW_VIEW_FS | cloud shadow debug view | no |
-| src/render/waterSurface.js | WATER_SURFACE_VS + waterSurfaceFs(...) (built in renderer.js) | enhanced water surface: oceans, rivers, ponds | no |
+| src/render/waterSurface.js | WATER_SURFACE_VS + waterSurfaceFs(...) (built in renderer.js) | enhanced water surface: oceans, rivers, ponds | **yes**: `water.wgsl` (plain, classic lane; see above) |
 | src/render/weaponGlowGlsl.js | GLOW_SPRITE_VS + GLOW_SPRITE_FS (built in renderer.js, weaponPiecePreview.js) | weapon glow outline on classic sprite | no |
 | src/render/weaponGlowGlsl.js | GLOW_FIELD_VS + GLOW_FIELD_FS (built in renderer.js, weaponPiecePreview.js) | weapon glow field bake | no |
 | src/render/weaponGlowGlsl.js | GLOW_WORLD_VS + glowWorldFs(spriteFs, fog) (built in renderer.js) | weapon glow on world pictures | no |

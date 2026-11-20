@@ -465,7 +465,9 @@ version = "0.1.0"
 dependencies = [
  "bytemuck",
  "dfo-assets",
+ "png",
  "pollster",
+ "serde_json",
  "wgpu",
 ]
 

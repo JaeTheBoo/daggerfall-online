@@ -67,6 +67,30 @@ pub fn is_spectral_archive(archive: u32) -> bool {
     matches!(archive, 273 | 278 | 473)
 }
 
+/// TextureReader.IsEmissive (src/world/emissiveTextures.js): the records that light themselves. Their emission map is
+/// their own albedo (the auto-emissive arm), except the spectral archives (their own map, see
+/// `baseimage::get_spectral_emission_colors32`) and the Mantellan Crux fire walls (356, GetFireWallColors32).
+pub fn is_emissive(archive: u32, record: u32) -> bool {
+    let all = |n: u32| record < n;
+    match archive {
+        87 => record == 0,
+        101 => matches!(record, 2 | 3 | 5 | 6 | 7 | 8 | 9 | 11 | 12),
+        190 => matches!(record, 3..=5),
+        200 => matches!(record, 7..=10),
+        202 | 405 => record == 2,
+        208 => record == 2,
+        210 => all(30) && !matches!(record, 7 | 10 | 12),
+        253 => matches!(record, 10 | 17 | 18 | 19 | 22 | 41 | 48 | 49 | 50 | 51 | 52 | 75 | 77),
+        273 | 278 | 473 => all(15),
+        280 | 281 | 290 => all(20),
+        356 => matches!(record, 0 | 2 | 3),
+        375..=379 => all(2),
+        380 | 434 => record == 3,
+        400 => matches!(record, 2 | 3),
+        _ => false,
+    }
+}
+
 /// JavaScript's `String.prototype.trim` over latin1 text (U+0085 is not whitespace there, unlike in Rust).
 fn js_trim(s: &str) -> &str {
     s.trim_matches(|c| matches!(c, '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}'))
