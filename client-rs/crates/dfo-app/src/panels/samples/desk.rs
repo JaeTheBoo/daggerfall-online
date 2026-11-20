@@ -458,9 +458,9 @@ impl SkyState for Revenant {
                 ),
                 ("The Road".into(), "Missions and loyalty: mission odds, loot, travel time, loyalty and rest.".into()),
             ],
-            note: Some(
-                "Changing its stars is free, but not while it's away. Its health and damage change at once.".into(),
-            ),
+            notes: vec![
+                "Changing its stars is free, but not while it's away. Its health and damage change at once.".into()
+            ],
         }
     }
 }
