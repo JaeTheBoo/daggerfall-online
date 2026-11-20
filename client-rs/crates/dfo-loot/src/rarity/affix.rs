@@ -1,6 +1,8 @@
 //! The affix lines (`lootRarity.js` "the affixes"): each kind's name slot, words and label, the draws over the lines a
 //! piece may still take, the leans (a skill to the item's own, a garment's standing to its dress, an armour family's
 //! weights), and `rollAffixes`.
+// The JS's comparisons are kept as written: a NaN reads false through them, as it does there.
+#![allow(clippy::neg_cmp_op_on_partial_ord)]
 
 use std::collections::HashSet;
 

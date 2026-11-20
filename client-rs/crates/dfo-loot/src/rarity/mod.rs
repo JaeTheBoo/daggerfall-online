@@ -9,6 +9,7 @@
 
 pub mod affix;
 pub mod data;
+pub mod fold;
 pub mod mint;
 pub mod show;
 mod sigil;
@@ -402,21 +403,30 @@ pub struct Recipe {
 /// A reader of a piece that answers words.
 pub type ItemWords<'a> = Box<dyn Fn(&Item) -> Vec<String> + 'a>;
 
+/// An enchantment's name and its param's, by catalogue key.
+pub type NameHook<'a> = Box<dyn Fn(&str, &Value) -> (String, String) + 'a>;
+/// A crafted piece's recipe, by id.
+pub type RecipeHook<'a> = Box<dyn Fn(&Value) -> Option<Recipe> + 'a>;
+/// A piece's lore line.
+pub type LoreHook<'a> = Box<dyn Fn(&Item) -> Option<String> + 'a>;
+/// A record's power, by id.
+pub type PowerHook<'a> = Box<dyn Fn(&str) -> Option<Value> + 'a>;
+
 /// What the card's words read from systems this crate does not own.
 #[derive(Default)]
 pub struct Hooks<'a> {
     /// `enchantmentName(key)` and `enchantmentParamName(key, param)`.
-    pub enchantment_names: Option<Box<dyn Fn(&str, &Value) -> (String, String) + 'a>>,
+    pub enchantment_names: Option<NameHook<'a>>,
     /// `recipeById(id)`.
-    pub recipe: Option<Box<dyn Fn(&Value) -> Option<Recipe> + 'a>>,
+    pub recipe: Option<RecipeHook<'a>>,
     /// `setSigilLines(item)` and `setLines(item)` (the sigil crate's, with the player's session).
     pub sigil_lines: Option<ItemWords<'a>>,
     pub set_lines: Option<ItemWords<'a>>,
     /// `registerAethericLore`.
-    pub aetheric_lore: Option<Box<dyn Fn(&Item) -> Option<String> + 'a>>,
+    pub aetheric_lore: Option<LoreHook<'a>>,
     /// `registerGildedRecords`: a Gilded record's power and lore.
-    pub gilded_power: Option<Box<dyn Fn(&str) -> Option<Value> + 'a>>,
-    pub gilded_lore: Option<Box<dyn Fn(&Item) -> Option<String> + 'a>>,
+    pub gilded_power: Option<PowerHook<'a>>,
+    pub gilded_lore: Option<LoreHook<'a>>,
 }
 
 /// The ladder's state: the item rules, the switches, the registries and the seams the JS keeps as module state.

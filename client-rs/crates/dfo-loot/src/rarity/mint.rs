@@ -2,6 +2,8 @@
 //! (the wardrobe, the last pass's procs and Exalted, curses and the damning, sockets, techniques), gems set and unset,
 //! the Reforge's and the hone's lines, the corpse door, and the won weapons' sigils. Every function changes the items in
 //! place, as the JS does, and draws exactly the rolls the JS draws.
+// The JS's comparisons are kept as written: a NaN reads false through them, as it does there.
+#![allow(clippy::neg_cmp_op_on_partial_ord, clippy::needless_range_loop, clippy::too_many_arguments)]
 
 use std::collections::HashSet;
 
@@ -462,9 +464,7 @@ impl Ladder<'_> {
             .iter()
             .copied()
             .filter(|id| {
-                is_proc(id)
-                    && groups(id).iter().any(|g| *g == group)
-                    && !affixes.iter().any(|a| str_of(a, "id") == Some(id))
+                is_proc(id) && groups(id).contains(&group) && !affixes.iter().any(|a| str_of(a, "id") == Some(id))
             })
             .collect();
         if kinds.is_empty() {
@@ -573,8 +573,7 @@ impl Ladder<'_> {
         }
         let Some(affixes) = affixes_of(item).cloned() else { return false };
         let group = item.group().unwrap_or("").to_string();
-        let kinds: Vec<&'static str> =
-            AFFIX_IDS.iter().copied().filter(|id| groups(id).iter().any(|g| *g == group)).collect();
+        let kinds: Vec<&'static str> = AFFIX_IDS.iter().copied().filter(|id| groups(id).contains(&group)).collect();
         let carried: HashSet<&str> = affixes.iter().filter_map(|a| str_of(a, "id")).collect();
         let free_params = |id: &str| -> Vec<Value> {
             self.kind_params(id, item)
@@ -674,7 +673,7 @@ impl Ladder<'_> {
         let tier = item.str("rarity").unwrap_or("").to_string();
         let group = item.group().unwrap_or("").to_string();
         let numbers: Vec<&'static str> =
-            AFFIX_IDS.iter().copied().filter(|id| !is_proc(id) && groups(id).iter().any(|g| *g == group)).collect();
+            AFFIX_IDS.iter().copied().filter(|id| !is_proc(id) && groups(id).contains(&group)).collect();
         let carried: HashSet<&str> = affixes.iter().filter_map(|a| str_of(a, "id")).collect();
         let unclaimed = |id: &str| -> Vec<Value> {
             self.kind_params(id, item)
@@ -1306,9 +1305,12 @@ pub fn empty_sockets(item: &Item) -> usize {
     sockets_of(item).iter().filter(|v| v.as_str() == Some(SOCKET_EMPTY)).count()
 }
 
+/// A gem kind's line: its affix, its param and its value at each grade.
+pub type GemLine = (&'static str, Option<&'static str>, [f64; 5]);
+
 /// `GEM_GRADE_LINES[kind]`: the kind's line on a weapon or on anything else, by grade.
-pub fn gem_grade_line(kind: &str, weapon: bool) -> Option<(&'static str, Option<&'static str>, [f64; 5])> {
-    let (w, o): ((&str, Option<&str>, [f64; 5]), (&str, Option<&str>, [f64; 5])) = match kind {
+pub fn gem_grade_line(kind: &str, weapon: bool) -> Option<GemLine> {
+    let (w, o): (GemLine, GemLine) = match kind {
         "ruby" => {
             (("elemental", Some("fire"), [1., 2., 3., 4., 6.]), ("resist", Some("fire"), [4., 7., 10., 15., 20.]))
         }

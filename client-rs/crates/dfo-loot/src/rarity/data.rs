@@ -29,6 +29,8 @@ pub struct LegendaryRec {
     pub found: Option<String>,
     pub lore: Option<String>,
     pub power: Option<Value>,
+    /// Where a record of no family is said to be found.
+    pub hint: Option<String>,
 }
 
 /// A Rare flavour: a DFU catalogue row; a retired one is never drawn.
@@ -41,6 +43,25 @@ pub struct Flavour {
     pub retired: bool,
 }
 
+/// An Aetheric record as the codex names it.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+pub struct AethericName {
+    pub id: String,
+    pub name: String,
+    pub set: String,
+}
+
+/// A Gilded record as the codex shows it.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+pub struct GildedRec {
+    pub id: String,
+    pub name: String,
+    pub group: String,
+    pub hint: Option<String>,
+    pub power: Option<Value>,
+    pub lore: Option<String>,
+}
+
 /// Every table the ladder reads beside the law's.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -48,6 +69,8 @@ pub struct LadderData {
     pub legendaries: Vec<LegendaryRec>,
     pub powers: Map<String, Value>,
     pub rare_flavours: HashMap<String, Vec<Flavour>>,
+    pub aetheric: Vec<AethericName>,
+    pub gilded: Vec<GildedRec>,
     #[serde(deserialize_with = "keyed_by_index")]
     pub dress_class: HashMap<i64, String>,
 }

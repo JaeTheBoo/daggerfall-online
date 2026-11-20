@@ -64,7 +64,7 @@ impl Dice {
     pub fn new(name: &str) -> Self {
         Dice { n: Cell::new(0), roll: Box::new(seeded_rolls(name)) }
     }
-    pub fn next(&mut self) -> f64 {
+    pub fn draw(&mut self) -> f64 {
         self.n.set(self.n.get() + 1);
         (self.roll)()
     }
@@ -109,20 +109,20 @@ fn ladder_matches_the_js() {
             s.roller_level = opt_num(Some(&a[4]));
             let mut d = Dice::new(a[0].as_str().unwrap());
             let got: Vec<&str> =
-                (0..20).map(|_| ladder.roll_rarity(&s, f(&a[2]), f(&a[3]), &mut || d.next())).collect();
+                (0..20).map(|_| ladder.roll_rarity(&s, f(&a[2]), f(&a[3]), &mut || d.draw())).collect();
             json!({ "got": got, "n": d.n.get() })
         }
         "pickLegendary" => {
             let ids: Vec<&str> = a[1].as_array().unwrap().iter().filter_map(Value::as_str).collect();
             let pool: Vec<_> = ids.iter().filter_map(|id| ladder.legendary_by_id(id)).collect();
             let mut d = Dice::new(a[0].as_str().unwrap());
-            let got = ladder.pick_legendary(&pool, a[2].as_str(), &mut || d.next());
+            let got = ladder.pick_legendary(&pool, a[2].as_str(), &mut || d.draw());
             json!({ "id": got.map(|r| r.id.clone()), "n": d.n.get() })
         }
         "foeFamily" => json!(dfo_loot::rarity::foe_family(opt_num(Some(&a[0])))),
         "rollAffixes" => {
             let mut d = Dice::new(a[0].as_str().unwrap());
-            let got = ladder.roll_affixes(&item(&a[1]), a[2].as_str().unwrap(), &mut || d.next(), opts(&a[3]));
+            let got = ladder.roll_affixes(&item(&a[1]), a[2].as_str().unwrap(), &mut || d.draw(), opts(&a[3]));
             json!({ "got": got, "n": d.n.get() })
         }
         "applyRarity" => {
@@ -131,7 +131,7 @@ fn ladder_matches_the_js() {
             ladder.apply_rarity(
                 &mut it,
                 a[2].as_str().unwrap(),
-                &mut || d.next(),
+                &mut || d.draw(),
                 None,
                 a[3].as_str(),
                 None,
@@ -338,7 +338,7 @@ fn door_case(ladder: &mut Ladder, rules: &ItemRules, name: &str, a: &[Value]) ->
                 ladder.roll_loot_rarity(
                     &mut list,
                     &source(&a[3]),
-                    &mut || d.next(),
+                    &mut || d.draw(),
                     f(&a[4]),
                     opt_num(Some(&a[5])),
                     opt_num(Some(&a[6])),
@@ -366,7 +366,7 @@ fn door_case(ladder: &mut Ladder, rules: &ItemRules, name: &str, a: &[Value]) ->
                     level: opt_num(Some(&a[10])),
                     ..CorpseOpts::default()
                 };
-                ladder.roll_corpse_loot(&mut body, &basics, &mut || d.next(), &opts);
+                ladder.roll_corpse_loot(&mut body, &basics, &mut || d.draw(), &opts);
                 json!({ "items": values(&body.items), "n": d.n.get() })
             }
             "eligible" => json!(ladder.rarity_eligible(&item(&a[0]))),
@@ -392,23 +392,23 @@ fn door_case(ladder: &mut Ladder, rules: &ItemRules, name: &str, a: &[Value]) ->
             op => {
                 let mut x = item(&a[1]);
                 let answer = match op {
-                    "addProcLine" => json!(ladder.add_proc_line(&mut x, &mut || d.next())),
-                    "exaltLegendary" => json!(ladder.exalt_legendary(&mut x, &mut || d.next())),
-                    "cursePiece" => json!(ladder.curse_piece(&mut x, &mut || d.next(), idx % 2 == 0)),
-                    "addTechniqueLine" => json!(ladder.add_technique_line(&mut x, &mut || d.next(), None)),
+                    "addProcLine" => json!(ladder.add_proc_line(&mut x, &mut || d.draw())),
+                    "exaltLegendary" => json!(ladder.exalt_legendary(&mut x, &mut || d.draw())),
+                    "cursePiece" => json!(ladder.curse_piece(&mut x, &mut || d.draw(), idx.is_multiple_of(2))),
+                    "addTechniqueLine" => json!(ladder.add_technique_line(&mut x, &mut || d.draw(), None)),
                     "sockets" => {
                         ladder.tuning.weapon_sockets = Some((1000.0, 700.0));
                         let one = std::slice::from_mut(&mut x);
-                        let a1 = ladder.weapon_socket_pass(one, &mut || d.next()).len();
+                        let a1 = ladder.weapon_socket_pass(one, &mut || d.draw()).len();
                         ladder.tuning = Tuning { socket_per_mille: Some(1000.0), ..Tuning::default() };
-                        let b1 = ladder.socket_pass(one, &mut || d.next()).len();
+                        let b1 = ladder.socket_pass(one, &mut || d.draw()).len();
                         json!([a1, b1])
                     }
                     "gems" => {
                         ladder.tuning.weapon_sockets = Some((1000.0, 1000.0));
-                        ladder.weapon_socket_pass(std::slice::from_mut(&mut x), &mut || d.next());
+                        ladder.weapon_socket_pass(std::slice::from_mut(&mut x), &mut || d.draw());
                         ladder.tuning = Tuning { socket_per_mille: Some(1000.0), ..Tuning::default() };
-                        ladder.socket_pass(std::slice::from_mut(&mut x), &mut || d.next());
+                        ladder.socket_pass(std::slice::from_mut(&mut x), &mut || d.draw());
                         ladder.tuning = Tuning::default();
                         let all = dfo_loot::gems::all_gem_ids();
                         let gems = [&all[idx % 40], &all[(idx * 7) % 40], &all[(idx * 13) % 40]];
@@ -423,7 +423,7 @@ fn door_case(ladder: &mut Ladder, rules: &ItemRules, name: &str, a: &[Value]) ->
                         let ls = ladder.reforgeable_lines(&x);
                         let out: Vec<Value> = ls
                             .iter()
-                            .map(|&l| ladder.reforge_affix(&mut x, l, &mut || d.next()).unwrap_or(Value::Null))
+                            .map(|&l| ladder.reforge_affix(&mut x, l, &mut || d.draw()).unwrap_or(Value::Null))
                             .collect();
                         json!({ "ls": ls, "out": out, "count": num(Ladder::reforge_count(&x)) })
                     }
@@ -431,26 +431,26 @@ fn door_case(ladder: &mut Ladder, rules: &ItemRules, name: &str, a: &[Value]) ->
                         let ls = ladder.honeable_lines(&x);
                         let out: Vec<Value> = ls
                             .iter()
-                            .map(|&l| ladder.hone_affix(&mut x, l, &mut || d.next()).unwrap_or(Value::Null))
+                            .map(|&l| ladder.hone_affix(&mut x, l, &mut || d.draw()).unwrap_or(Value::Null))
                             .collect();
                         json!({ "ls": ls, "out": out })
                     }
                     "passes" => {
-                        if idx % 2 == 0 {
+                        if idx.is_multiple_of(2) {
                             ladder.tuning = hot_tuning();
                         }
                         let one = std::slice::from_mut(&mut x);
-                        ladder.last_pass(one, &mut || d.next(), true);
-                        ladder.curse_pass(one, &mut || d.next());
-                        ladder.damn_pass(one, &mut || d.next());
-                        ladder.technique_pass(one, &mut || d.next());
+                        ladder.last_pass(one, &mut || d.draw(), true);
+                        ladder.curse_pass(one, &mut || d.draw());
+                        ladder.damn_pass(one, &mut || d.draw());
+                        ladder.technique_pass(one, &mut || d.draw());
                         ladder.tuning = Tuning::default();
                         json!(ladder.rarity_lines(&x, LinesOpts::default()))
                     }
                     "stamp" => json!(ladder.stamp_won_weapons(
                         std::slice::from_mut(&mut x),
                         1.0 + (idx % 6) as f64,
-                        &mut || d.next()
+                        &mut || d.draw()
                     )),
                     _ => Value::String(format!("no case {op}")),
                 };

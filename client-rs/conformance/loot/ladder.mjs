@@ -8,16 +8,16 @@ const G = await import(`${src}systems/loot/lootLevelGate.js`);
 const GG = await import(`${src}systems/loot/gemGrades.js`);
 const { seededRolls } = await import(`${src}systems/seededRolls.js`);
 const { dressClassOf } = await import(`${src}systems/clothingStanding.js`);
-const { setPref } = await import(`${src}systems/uiPrefs.js`);
-const { setSigilOnline } = await import(`${src}systems/sigil/sigil.js`);
-const { ENCHANTMENT_TYPES: T } = await import(`${src}formats/magicDef.js`);
-const { enchantmentName, enchantmentParamName } = await import(`${src}systems/enchantmentCatalogue.js`);
+const { AETHERIC_RECORDS } = await import(`${src}systems/aetheric.js`);
+const { GILDED_RECORDS } = await import(`${src}systems/gilded.js`);
 
 // ---- the ladder's tables -------------------------------------------------------------------------------------------
 const table = {
   legendaries: R.allLegendaries().map((l) => ({ ...l, found: R.foundAmong(l.id) })),
   powers: R.LEGENDARY_POWERS,
   rareFlavours: R.RARE_FLAVOURS,
+  aetheric: AETHERIC_RECORDS.map((r) => ({ id: r.id, name: r.name, set: r.set })),
+  gilded: GILDED_RECORDS.map((r) => ({ id: r.id, name: r.name, group: r.group, hint: r.hint ?? null, power: r.power ?? null, lore: r.lore ?? null })),
   dressClass: Object.fromEntries([...Array(400).keys()].map((t) => [t, dressClassOf({ group: 'MensClothing', templateIndex: t })]).filter(([, c]) => c)),
 };
 const t = lootCases();
