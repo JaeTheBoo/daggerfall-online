@@ -1,0 +1,14 @@
+[package]
+name = "dfo-ui-hud"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "DFO Online's HUD pieces beyond classic Daggerfall (the HUD layout, escort faces, status tips, tags, readouts, dials, hit numbers), drawn with dfo-ui."
+
+[dependencies]
+dfo-assets = { path = "../dfo-assets" }
+dfo-ui = { path = "../dfo-ui" }
+
+[dev-dependencies]
+dfo-render = { path = "../dfo-render" }
+png = "0.18"
