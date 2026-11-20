@@ -12,6 +12,11 @@
 //! - [`eotb`]: Eye Of The Beholder's sprite body, its camera and what it carries (src/player/eyeOfTheBeholder/).
 //! - [`mw_view`], [`mw_camera`]: the Morrowind body's view lanes and its third-person camera (src/player/).
 //! - [`sheathing`]: where a sheathed weapon hangs and its scabbard parts (src/systems/weaponSheathing.js).
+//! - [`climb_hands`]: the classic lane's fists on the wall and the reaching arm (src/combat/climbHands.js).
+//! - [`pistol_stance`]: the pistol's stances on the Morrowind skeleton (src/combat/gun/pistolStance.js).
+//! - [`spell_hand_arm`]: the Morrowind arm's spell hand (src/combat/twoHands/spellHandArm.js).
+//! - [`widget_assets`]: Weapon Widget's and Shield Widget's picture names, files and sizes (weaponWidgetAssets.js,
+//!   shieldWidgetAssets.js).
 //!
 //! The client only draws: the hit frame is a cue for the picture and its sound, and hits and damage are the
 //! server's rules.
@@ -19,6 +24,7 @@
 // `!(x > 0.0)` is the JS's own test: it is true for NaN, which the ported clocks rely on.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 pub mod arm;
+pub mod climb_hands;
 pub mod eotb;
 pub mod gun;
 pub mod gun_art;
@@ -27,10 +33,13 @@ pub mod kind;
 pub mod machine;
 pub mod mw_camera;
 pub mod mw_view;
+pub mod pistol_stance;
 pub mod riding;
 pub mod sheathing;
 pub mod shield_widget;
+pub mod spell_hand_arm;
 pub mod technique_fx;
 pub mod two_hands;
 pub mod view;
 pub mod widget;
+pub mod widget_assets;
