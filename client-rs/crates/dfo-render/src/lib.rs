@@ -12,6 +12,7 @@ pub mod dynamic_skies;
 pub mod elite;
 pub mod fp_weapon;
 pub mod fx;
+pub mod gate_telegraph;
 pub mod gpu;
 pub mod grass_art;
 pub mod kill_fx;
