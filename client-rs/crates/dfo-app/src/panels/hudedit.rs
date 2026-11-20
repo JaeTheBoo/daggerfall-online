@@ -210,6 +210,38 @@ impl HudArrange {
     pub fn draw(&self, q: &mut Quads, font: &dfo_ui::text::Font, view: (f64, f64)) {
         self.editor.draw(q, &self.prefs, &self.layout, &self.seen, font, view);
     }
+
+    /// HUD-PREVIEW's ghosts (hudLayout.js `syncGhosts`): while the editor is up, each dummy piece with nothing of its
+    /// own on screen this frame stands as its stand-in at the place its sheet gives the real one, takes the drags under
+    /// the same id, and is gone at the lock. Call it after the frame's pieces, before [`HudArrange::draw`].
+    // shortcut: the stand-ins are their words on the editor's plate; the boss bar's track, and the revenant, loot,
+    // event board, riding and helm previews (built by their own hosts' builders in the JS) are not stood yet.
+    pub fn ghosts(&mut self, (w, h): (f64, f64)) {
+        self.editor.ghosts.clear();
+        if !self.prefs.arranging() {
+            return;
+        }
+        let rows = |id: &str| dfo_ui_hud::layout::ghost_lines(id).len() as f64 * 18.0 + 6.0;
+        let track = 92.0 + rows("tracker");
+        let places: [(&'static str, [f64; 4]); 6] = [
+            // `.qtrack`: 260 px, 8 px off the right, 92 down; `.dfparty` under it (`--dfquest-h`)
+            ("tracker", [w - 268.0, 92.0, 260.0, rows("tracker")]),
+            ("party", [w - 208.0, track, 200.0, rows("party")]),
+            // `.notice-stack`: at the right edge, centred down the window
+            ("notices", [w - 260.0, (h - rows("notices")) / 2.0, 260.0, rows("notices")]),
+            // `.wb-boss-bar`: BOSS_BAR_WIDTH 460, centred, BOSS_BAR_TOP 58 px
+            ("boss", [w / 2.0 - 230.0, 58.0, 460.0, rows("boss")]),
+            // `.hudmid`: centred, 73% down; `.hudstatus`: 8 px from the top left
+            ("midtext", [w / 2.0 - 130.0, h * 0.73, 260.0, rows("midtext")]),
+            ("netstatus", [8.0, 8.0, 220.0, rows("netstatus")]),
+        ];
+        for (id, r) in places {
+            if !self.seen.iter().any(|(s, _)| *s == id) {
+                self.seen.push((id, r));
+                self.editor.ghosts.push(id);
+            }
+        }
+    }
 }
 
 #[cfg(test)]
@@ -247,6 +279,19 @@ mod tests {
         let mut q: Quads = vec![quad(0.0, 0.0), quad(20.0, 0.0)];
         a.apply(&mut q, &spans, &pieces);
         assert_eq!(q[1].color[3], 0.0);
+    }
+
+    #[test]
+    fn a_piece_with_nothing_on_screen_stands_as_its_ghost_while_arranging() {
+        let mut a = HudArrange::default();
+        a.ghosts((960.0, 600.0));
+        assert!(a.editor.ghosts.is_empty() && a.seen.is_empty(), "locked: no ghosts");
+        a.prefs = HudPrefs { locked: false, enhanced: true, ..HudPrefs::default() };
+        a.seen.push(("tracker", [1.0, 2.0, 3.0, 4.0]));
+        a.ghosts((960.0, 600.0));
+        assert!(!a.editor.ghosts.contains(&"tracker"), "the real card stands");
+        assert!(a.editor.ghosts.contains(&"notices") && a.editor.ghosts.contains(&"boss"));
+        assert!(a.seen.contains(&("boss", [250.0, 58.0, 460.0, 24.0])));
     }
 
     #[test]

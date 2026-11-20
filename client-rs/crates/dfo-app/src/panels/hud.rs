@@ -49,6 +49,8 @@ pub struct Layers {
     dt_ms: f64,
     /// The banners' landing sounds this frame.
     pub sounds: Vec<BannerSound>,
+    /// The quads the chat's peek drew this frame (the movable HUD's `chat` piece).
+    pub chat_run: std::ops::Range<usize>,
 }
 
 impl Layers {
@@ -124,9 +126,11 @@ impl Layers {
         if let Some(sound) = self.banners.frame(q, font, self.dt_ms, w, h, s, None, &held) {
             self.sounds.push(sound);
         }
+        let from = q.len();
         if let Some(chat) = f.chat.as_deref() {
             self.chat.draw(q, chat, font, w, h);
         }
+        self.chat_run = from..q.len();
         if let (Some(social), Some(mail)) = (f.social.as_deref(), f.mail.as_deref()) {
             if mail.unread() > 0 {
                 self.toast.draw_toast(q, social, w, h, font);

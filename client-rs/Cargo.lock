@@ -574,6 +574,7 @@ dependencies = [
  "dfo-render",
  "dfo-rulesc",
  "dfo-rulesf",
+ "dfo-rulesg",
  "dfo-scene",
  "dfo-sea",
  "dfo-society",

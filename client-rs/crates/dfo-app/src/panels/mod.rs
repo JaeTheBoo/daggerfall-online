@@ -56,6 +56,20 @@ pub fn skin_of(store: &Store, cli: Option<&str>) -> Skin {
     dfo_ui_enhanced::skin::resolve_skin(cli, Some(store.get("UI/Skin", "")))
 }
 
+/// The hotbar the quick slots style puts up (enhancedHotbar.js `hotbarMode`, `hotbarDiamond`, `hotbarGems`): the row
+/// of ten (in diamond sockets under `hotbarShape` `diamond`), the diamond's four, or none (the diamond quick slots, or
+/// off).
+// shortcut: Plus's pad crossbar and the PvP set's forced bar are not read; upgrade when the app tracks the pad.
+pub fn hotbar_shape(style: &str, shape: &str) -> Option<dfo_ui_enhanced::play::hotbar::Shape> {
+    use dfo_ui_enhanced::play::hotbar::Shape;
+    match style {
+        "hotbar" if shape == "diamond" => Some(Shape::Gems),
+        "hotbar" => Some(Shape::Row),
+        "diamond" => Some(Shape::Diamond),
+        _ => None,
+    }
+}
+
 /// Where the Enhanced skins plug in: their own window for one of these (the Enhanced pause menu's pages, its dress
 /// over a window), asked each time a window opens. None keeps this module's own. dfo-ui-enhanced's `Dress` is the
 /// hook's to build from the skin and the stored Plus theme (`UI/PlusTheme`).
@@ -1017,7 +1031,9 @@ impl Panels {
                 if let Some(e) = c.enh.filter(|_| skin.is_enhanced()) {
                     self.arrange.sync(store, skin == Skin::EnhancedPlus, self.grimoire);
                     self.arrange.seen.clear();
-                    e.draw_hud(&mut q, c.dress, self.size, &self.vitals, self.heading, &mut self.arrange);
+                    let bar =
+                        hotbar_shape(store.get("pref:quickbarStyle", "hotbar"), store.get("pref:hotbarShape", "row"));
+                    e.draw_hud(&mut q, c.dress, self.size, &self.vitals, self.heading, bar, &mut self.arrange);
                     // The quest card steps aside while the junction map shows (`.qtrack` hidden under it).
                     if let Some(t) = player.tracker.as_ref().filter(|_| self.feed.junction.is_none()) {
                         let from = q.len();
@@ -1027,7 +1043,14 @@ impl Panels {
                     }
                 }
                 self.layers.draw(&mut q, &c, &mut up);
+                let chat = self.layers.chat_run.clone();
+                if skin.is_enhanced() && !chat.is_empty() {
+                    // shortcut: the chat's quads move with its piece, its input's hit boxes stay where its sheet put
+                    // them; upgrade when the chat panel takes an offset.
+                    self.arrange.apply(&mut q[chat.clone()], &[0..chat.len()], &[("chat", 0..1)]);
+                }
                 if skin.is_enhanced() && open.is_none() {
+                    self.arrange.ghosts(self.size);
                     self.arrange.draw(&mut q, c.font, self.size);
                 }
             }
@@ -1079,6 +1102,15 @@ fn unfold(q: &mut Quads, from: usize, m: dfo_ui_frame::motion::MotionFrame) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_quick_slots_style_picks_the_hotbar() {
+        use dfo_ui_enhanced::play::hotbar::Shape;
+        assert_eq!(hotbar_shape("hotbar", "row"), Some(Shape::Row));
+        assert_eq!(hotbar_shape("hotbar", "diamond"), Some(Shape::Gems));
+        assert_eq!(hotbar_shape("diamond", "diamond"), Some(Shape::Diamond));
+        assert_eq!(hotbar_shape("off", "row"), None);
+    }
 
     #[test]
     fn a_request_is_its_verb_and_fields() {
