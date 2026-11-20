@@ -23,7 +23,7 @@
 //! lit lanterns) and no animation frames past the first; the town's ground is its tiles alone, without the terrain
 //! round it.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use dfo_assets::arch3d::Arch3dFile;
@@ -40,6 +40,7 @@ use crate::interior::{self, InteriorModel, INTERIOR_AMBIENT, INTERIOR_AMBIENT_ON
 use crate::mat::Mat4;
 use crate::mesh::{model_doors, model_mesh, ModelDoor, ModelMesh};
 use crate::outline::wall_bay_city;
+use crate::own::OwnBake;
 use crate::places::{place_at, PlacesBake, Templates, TownGrid};
 use crate::rdb::{layout_rdb_block, Flat, Light, Placed};
 use crate::rmb::{layout_rmb_block, GroundTile, RmbLayout, GROUND_OFFSET, GROUND_TILE_DIM};
@@ -158,6 +159,10 @@ struct Builder<'p> {
     wanted: BTreeMap<TexKey, bool>,
     model_cache: HashMap<u32, Option<ModelMesh>>,
     door_cache: HashMap<u32, Vec<ModelDoor>>,
+    /// The port's own pictures (`crate::own`), drawn in place of ARENA2's.
+    own_textures: HashMap<TexKey, SceneTexture>,
+    /// The port's own models whose pictures the climate never swaps.
+    climate_free: HashSet<u32>,
 }
 
 impl<'p> Builder<'p> {
@@ -171,7 +176,16 @@ impl<'p> Builder<'p> {
             wanted: BTreeMap::new(),
             model_cache: HashMap::new(),
             door_cache: HashMap::new(),
+            own_textures: HashMap::new(),
+            climate_free: HashSet::new(),
         })
+    }
+
+    /// The port's own models and pictures (`crate::own`), answered before ARCH3D's and the TEXTURE files'.
+    fn with_own(&mut self, own: &OwnBake) {
+        self.model_cache.extend(own.models.iter().map(|(&id, m)| (id, Some(m.clone()))));
+        self.own_textures.extend(own.textures.iter().map(|(&k, t)| (k, t.clone())));
+        self.climate_free.extend(&own.climate_free);
     }
 
     /// The model's arrays (dfMeshToModel over its textures' own sizes), or `None` when ARCH3D has no such model:
@@ -290,7 +304,12 @@ impl<'p> Builder<'p> {
     }
 
     fn finish_lit(mut self, place: Place, eye: [f32; 3], yaw: f32, lights: Vec<Light>, ambient: [f32; 3]) -> Built {
-        let textures = self.wanted.iter().filter_map(|(&k, &cut)| self.textures.decode(k, cut)).collect();
+        let own = &self.own_textures;
+        let textures = self
+            .wanted
+            .iter()
+            .filter_map(|(&k, &cut)| own.get(&k).cloned().or_else(|| self.textures.decode(k, cut)))
+            .collect();
         let billboards =
             self.flats.into_iter().map(|(texture, (bases, size))| BillboardBatch { texture, size, bases }).collect();
         Built {
@@ -373,8 +392,10 @@ fn town_block(
     ground: i32,
 ) -> Result<(), String> {
     let remap = |a: u32, r: u32| climate::apply_climate(a as i32, r as i32, climate_base, Season::Summer);
+    let same = |a: u32, _: u32| a as i32;
     for p in &layout.models {
-        b.place(p, origin, &remap)?;
+        let free = b.climate_free.contains(&p.model_id);
+        b.place(p, origin, if free { &same } else { &remap })?;
     }
     for f in &layout.flats {
         b.flat(f, origin, false);
@@ -469,7 +490,17 @@ pub fn load_place(arena2: &Path, bake: &PlacesBake, px: i32, py: i32) -> Result<
     let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
     let templates = Templates::new(&all_locations(&maps));
     match place_at(bake, &templates, &blocks, px, py) {
-        Some((_, grid)) => lay_grid_with(arena2, &blocks, &grid).map(Some),
+        // the port's own blocks from the JS's bake (`crate::own`); without it they stand nothing
+        Some((_, grid)) => {
+            let own = OwnBake::load_default()
+                .map_err(|e| {
+                    if crate::own::default_path().exists() {
+                        eprintln!("own blocks not laid: {e}")
+                    }
+                })
+                .ok();
+            lay_grid_with(arena2, &blocks, &grid, own.as_ref()).map(Some)
+        }
         None => Ok(None),
     }
 }
@@ -479,17 +510,32 @@ pub fn load_place(arena2: &Path, bake: &PlacesBake, px: i32, py: i32) -> Result<
 pub fn lay_grid(arena2: &Path, grid: &TownGrid) -> Result<Built, String> {
     let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
     let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
-    lay_grid_with(arena2, &blocks, grid)
+    lay_grid_with(arena2, &blocks, grid, None)
 }
 
-fn lay_grid_with(arena2: &Path, blocks: &BlocksFile, grid: &TownGrid) -> Result<Built, String> {
+/// `lay_grid` with the port's own blocks (`own`) laid where the grid names them.
+pub fn lay_grid_with(
+    arena2: &Path,
+    blocks: &BlocksFile,
+    grid: &TownGrid,
+    own: Option<&OwnBake>,
+) -> Result<Built, String> {
     let c = grid.climate;
     let nature = climate::nature_archive(c.nature_archive, Season::Summer) as u16;
     let ground = climate::ground_archive(c.ground_archive, c.climate_type, Season::Summer);
     let mut b = Builder::new(arena2)?;
+    if let Some(own) = own {
+        b.with_own(own);
+    }
     for y in 0..grid.height {
         for x in 0..grid.width {
             let Some(raw) = grid.block_names.get(y * grid.width + x) else { continue };
+            let origin = [x as f64 * RMB_SIDE, y as f64 * RMB_SIDE];
+            // the door's own block answers before BLOCKS.BSA (blocksFile.js getBlockIndex: its assigned index first)
+            if let Some(rmb) = own.and_then(|o| o.blocks.get(raw)) {
+                town_block(&mut b, &layout_rmb_block(rmb, nature), origin, c.climate_type, ground)?;
+                continue;
+            }
             let name = blocks.check_name(raw);
             // "" is no block (the alternate search of "" matches every one); the port's own blocks check to it
             if name.is_empty() {
@@ -498,7 +544,7 @@ fn lay_grid_with(arena2: &Path, blocks: &BlocksFile, grid: &TownGrid) -> Result<
             let Ok(block) = blocks.block_by_name(&name) else { continue }; // unresolvable even after the alternate search
             let Some(rmb) = &block.rmb_block else { continue };
             let layout = layout_rmb_block(rmb, nature);
-            town_block(&mut b, &layout, [x as f64 * RMB_SIDE, y as f64 * RMB_SIDE], c.climate_type, ground)?;
+            town_block(&mut b, &layout, origin, c.climate_type, ground)?;
         }
     }
     Ok(b.finish(Place::Exterior, town_eye(grid.width as u8, grid.height as u8), 0.0, vec![]))

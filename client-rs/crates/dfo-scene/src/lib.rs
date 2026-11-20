@@ -12,6 +12,7 @@
 //! - `mat`: `src/world/mat4.js` (`trs`, `multiply`);
 //! - `places`, `outline`: `src/scenes/tamrielPlacesHost.js` and what it calls (`src/world/tamrielCapitals.js`,
 //!   `capitalPlans.js`, `arenaLocations.js`, `tamrielCountry.js`, `townOutline.js`): the places past the Bay by pixel;
+//! - `own`: the port's own blocks there (capitals' landmarks, the Imperial City, town walls), read from the JS's bake;
 //! - `build`: the scene hosts' placement and texture rules (`src/scenes/dungeonContext.js`, `src/scenes/exterior.js`,
 //!   `src/scenes/dataPipeline.js`, `src/world/locationLayout.js`).
 //!
@@ -25,6 +26,7 @@ pub mod interior;
 pub mod mat;
 pub mod mesh;
 pub mod outline;
+pub mod own;
 pub mod places;
 pub mod rdb;
 pub mod rmb;
