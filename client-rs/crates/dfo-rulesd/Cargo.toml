@@ -49,10 +49,12 @@ dfo-assets = { path = "../dfo-assets" }
 dfo-sea = { path = "../dfo-sea" }
 # a garment's dress class (clothingStanding.js dressClassOf, in its rarity ladder)
 dfo-loot = { path = "../dfo-loot" }
-# dishOf and the cook's hands (cook_items.rs) a product record's hand is held to
+# dishOf and the cook's hands (cook_items.rs) a product record's hand is held to; the classic encounter tables
 dfo-sysa = { path = "../dfo-sysa" }
 # the home's swing bank and its draw (refereeUses.js) the owned copy's uses are paced by
 dfo-netrest = { path = "../dfo-netrest" }
+# the solitary kinds (mobileFactions.js SOLITARY_TYPES)
+dfo-sysb = { path = "../dfo-sysb" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
