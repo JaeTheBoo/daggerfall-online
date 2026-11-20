@@ -1,7 +1,10 @@
-//! The seam where the world comes in. Today a built-in demo scene; later the network thread's state (the relay's and
-//! the game server's frames, read by dfo-wire) implements [`WorldSource`]. The app only displays what it is handed.
+//! Textures for the renderer, and the built-in demo scene shown when no place is given: it checks the renderer
+//! without game data or a server.
 
+use dfo_intent::Pose;
 use dfo_render::{BillboardBatch, Fog, Lighting, MeshData, MeshDraw, SceneData, TexKey};
+
+use crate::places::Loaded;
 
 /// A texture to upload: RGBA8, rows bottom-up (the JS's layout), with its emission map if it has one.
 pub struct TextureData {
@@ -12,31 +15,15 @@ pub struct TextureData {
     pub emission: Option<Vec<u8>>,
 }
 
-/// A new scene to show, replacing the last one.
-pub struct WorldUpdate {
-    pub textures: Vec<TextureData>,
-    pub scene: SceneData,
-}
-
-/// What the window draws from. Polled once a frame; never blocks.
-pub trait WorldSource {
-    /// A new scene, when there is one.
-    fn poll(&mut self) -> Option<WorldUpdate>;
-    /// This frame's lights and fog.
-    fn lighting(&self) -> Lighting;
-    /// Where the camera starts: eye, yaw, pitch.
-    fn start_pose(&self) -> ([f32; 3], f32, f32);
-}
-
-/// A synthetic scene for checking the renderer without game data or a server: a chequered ground, pillars and a
-/// row of cut-out flats.
-pub struct DemoWorld {
-    sent: bool,
-}
-
-impl DemoWorld {
-    pub fn new() -> Self {
-        DemoWorld { sent: false }
+impl TextureData {
+    pub fn plain(key: TexKey, width: u32, height: u32, rgba: Vec<u8>) -> TextureData {
+        TextureData {
+            key,
+            width,
+            height,
+            rgba,
+            emission: None,
+        }
     }
 }
 
@@ -118,81 +105,80 @@ fn block(min: [f32; 3], max: [f32; 3], tex: TexKey) -> MeshData {
     m
 }
 
-impl WorldSource for DemoWorld {
-    fn poll(&mut self) -> Option<WorldUpdate> {
-        if std::mem::replace(&mut self.sent, true) {
-            return None;
-        }
-        let textures = vec![
-            texture(GROUND, 8, |x, y| {
-                if (x + y) % 2 == 0 {
-                    [92, 120, 64, 255]
-                } else {
-                    [78, 104, 52, 255]
-                }
-            }),
-            texture(STONE, 16, |x, y| {
-                let mortar = y % 8 == 0 || (x + if (y / 8) % 2 == 0 { 0 } else { 8 }) % 16 == 0;
-                if mortar {
-                    [70, 66, 60, 255]
-                } else {
-                    [150, 140, 120, 255]
-                }
-            }),
-            // A fir: a green triangle on a brown trunk, cut out round it.
-            texture(TREE, 32, |x, y| {
-                let dx = (x as i32 - 16).unsigned_abs();
-                if y < 6 && dx < 2 {
-                    [90, 60, 30, 255]
-                } else if y >= 6 && dx * 32 < (32 - y) * 16 {
-                    [40, 110, 50, 255]
-                } else {
-                    [0, 0, 0, 0]
-                }
-            }),
-        ];
-        let mut meshes = vec![block([-40.0, -0.5, -40.0], [40.0, 0.0, 40.0], GROUND)];
-        for i in 0..5 {
-            let x = -8.0 + i as f32 * 4.0;
-            meshes.push(block(
-                [x - 0.6, 0.0, 12.0],
-                [x + 0.6, 2.0 + i as f32, 13.2],
-                STONE,
-            ));
-        }
-        let bases = (0..12)
-            .map(|i| [-22.0 + i as f32 * 4.0, 0.0, 22.0 + (i % 3) as f32 * 3.0])
-            .collect();
-        let billboards = vec![BillboardBatch {
-            texture: TREE,
-            size: [3.0, 5.0],
-            bases,
-        }];
-        Some(WorldUpdate {
-            textures,
-            scene: SceneData { meshes, billboards },
-        })
+/// A synthetic scene: a chequered ground, pillars and a row of cut-out flats.
+pub fn demo() -> Loaded {
+    let textures = vec![
+        texture(GROUND, 8, |x, y| {
+            if (x + y) % 2 == 0 {
+                [92, 120, 64, 255]
+            } else {
+                [78, 104, 52, 255]
+            }
+        }),
+        texture(STONE, 16, |x, y| {
+            let mortar = y % 8 == 0 || (x + if (y / 8) % 2 == 0 { 0 } else { 8 }) % 16 == 0;
+            if mortar {
+                [70, 66, 60, 255]
+            } else {
+                [150, 140, 120, 255]
+            }
+        }),
+        // A fir: a green triangle on a brown trunk, cut out round it.
+        texture(TREE, 32, |x, y| {
+            let dx = (x as i32 - 16).unsigned_abs();
+            if y < 6 && dx < 2 {
+                [90, 60, 30, 255]
+            } else if y >= 6 && dx * 32 < (32 - y) * 16 {
+                [40, 110, 50, 255]
+            } else {
+                [0, 0, 0, 0]
+            }
+        }),
+    ];
+    let mut meshes = vec![block([-40.0, -0.5, -40.0], [40.0, 0.0, 40.0], GROUND)];
+    for i in 0..5 {
+        let x = -8.0 + i as f32 * 4.0;
+        meshes.push(block(
+            [x - 0.6, 0.0, 12.0],
+            [x + 0.6, 2.0 + i as f32, 13.2],
+            STONE,
+        ));
     }
-
-    fn lighting(&self) -> Lighting {
-        let d = [0.4f32, 0.8, -0.45];
-        let l = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt();
-        Lighting {
-            light_dir: d.map(|v| v / l),
-            sun_scale: 0.7,
-            ambient: [0.45; 3],
-            flat_tint: [0.45; 3],
-            flat_sun: [0.6; 3],
-            fog: Fog::Linear {
-                start: 30.0,
-                end: 120.0,
-            },
-            fog_color: [196.0 / 255.0, 205.0 / 255.0, 224.0 / 255.0],
-            ..Lighting::default()
-        }
+    let bases = (0..12)
+        .map(|i| [-22.0 + i as f32 * 4.0, 0.0, 22.0 + (i % 3) as f32 * 3.0])
+        .collect();
+    let billboards = vec![BillboardBatch {
+        texture: TREE,
+        size: [3.0, 5.0],
+        bases,
+    }];
+    Loaded {
+        textures,
+        scene: SceneData { meshes, billboards },
+        entry: Pose {
+            eye: [0.0, 1.7, -4.0],
+            yaw: 0.0,
+            pitch: 0.05,
+        },
+        dungeon: false,
+        lights: vec![],
     }
+}
 
-    fn start_pose(&self) -> ([f32; 3], f32, f32) {
-        ([0.0, 1.7, -4.0], 0.0, 0.05)
+pub fn demo_lighting() -> Lighting {
+    let d = [0.4f32, 0.8, -0.45];
+    let l = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt();
+    Lighting {
+        light_dir: d.map(|v| v / l),
+        sun_scale: 0.7,
+        ambient: [0.45; 3],
+        flat_tint: [0.45; 3],
+        flat_sun: [0.6; 3],
+        fog: Fog::Linear {
+            start: 30.0,
+            end: 120.0,
+        },
+        fog_color: [196.0 / 255.0, 205.0 / 255.0, 224.0 / 255.0],
+        ..Lighting::default()
     }
 }

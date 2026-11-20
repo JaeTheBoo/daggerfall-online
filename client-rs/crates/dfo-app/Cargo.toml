@@ -9,5 +9,14 @@ description = "The desktop shell: a winit window that shows the server's state a
 dfo-render = { path = "../dfo-render" }
 dfo-assets = { path = "../dfo-assets" }
 dfo-scene = { path = "../dfo-scene" }
+dfo-intent = { path = "../dfo-intent" }
+dfo-mobiles = { path = "../dfo-mobiles" }
+dfo-terrain = { path = "../dfo-terrain" }
+dfo-ui = { path = "../dfo-ui" }
+dfo-audio = { path = "../dfo-audio" }
 winit = "0.30"
 png = "0.18"
+
+[features]
+# Sound on the default output device (dfo-audio's cpal output); without it the engine is fed but silent.
+audio = ["dfo-audio/device"]
