@@ -6,6 +6,8 @@
 //! - [`view`]: the machine's frame as a screen sprite, through dfo-render's `fp_weapon` placement.
 //! - [`widget`]: Weapon Widget's sheathe offset, bob, inertia and rect (src/combat/weapon/weaponWidgetMotion.js).
 //! - [`technique_fx`]: a weapon technique's camera springs, hands' dip and moment cues (src/combat/technique/techniqueFx.js).
+//! - [`gun_flash`]: the guns' flash core, muzzle point and flame mask (src/combat/gun/gunFlash.js).
+//! - [`riding`]: the riding sprite's rect, trot and sound (src/systems/riding.js).
 //! - [`arm`]: the Morrowind arm's pace and pose tables (src/combat/fpArm.js); its meshes and clips are dfo-mw's.
 //! - [`eotb`]: Eye Of The Beholder's sprite body, its camera and what it carries (src/player/eyeOfTheBeholder/).
 //! - [`mw_view`], [`mw_camera`]: the Morrowind body's view lanes and its third-person camera (src/player/).
@@ -20,10 +22,12 @@ pub mod arm;
 pub mod eotb;
 pub mod gun;
 pub mod gun_art;
+pub mod gun_flash;
 pub mod kind;
 pub mod machine;
 pub mod mw_camera;
 pub mod mw_view;
+pub mod riding;
 pub mod sheathing;
 pub mod shield_widget;
 pub mod technique_fx;
