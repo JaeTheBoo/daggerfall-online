@@ -191,3 +191,13 @@ and shop, the classic guilds' rank law, the party's weight in a fight, the Share
 `social` picture (friends, requests, party, invites), talk's tone, knowledge and compass rules, the talk macros' walk
 over TEXT.RSC tokens (read through its `TextRecords` trait), the living world's seeds, a character's regards, and the
 automap's model. The servers decide joins, ranks and seats; the client checks a button and sends the intent.
+## World events (`dfo-events`)
+`crates/dfo-events` holds the world-event rules the client shows and predicts: Oblivion gates (`gate`), Elite Gates
+(`elite`), Super Dungeons (`super_dungeon`), sieges (`siege`), raids (`raid`), the dragon (`dragon`), staff events
+(`staff`), the Sky-Ketch (`ketch`), starfall (`starfall`), delves (`delve`), the sea serpent (`serpent`), and the event
+board with its timers, notices, ground, kill tags and chapter lines (`board`). The servers referee spoils, kills and
+timers; the crate shows their answers and builds the client's intents. `conformance/events.fixture.mjs` runs each
+`conformance/events/<part>.mjs` against the real JS and writes `fixtures/events/<part>.json`; `cargo test -p dfo-events`
+holds every case to it. What the host alone knows (a kill's word, the boards' door, the ketch's station, province
+names in the player's language) comes in through `board::timers::TimerHost`; candidate names through
+`board::chapter::ResidentNames`.
