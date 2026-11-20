@@ -19,7 +19,9 @@
 
 use dfo_ui::TexId;
 
-use super::common::{ask, finish, fit, item_row, picture, plural, rim, tile, ItemLine, Key, ACT_H, QUEST_WORD};
+use super::common::{
+    ask, finish, fit, item_row, picture, plural, rim, tile, ItemLine, Key, ACT_H, QUEST_WORD, WEAR_WORN_PCT,
+};
 use crate::kit::{Look, Rect, Role};
 use crate::sheet::{Align, Face, Sheet, View};
 use crate::tones::c;
@@ -536,6 +538,8 @@ pub struct InventoryData {
     /// The gold press stands (`goldMayGo`), and its field's text while it is open.
     pub gold_button: bool,
     pub gold_entry: Option<String>,
+    /// The armour figure the plate under the doll shows (`ARMOUR 4.3`), as the server gives it.
+    pub armour: Option<String>,
     /// The bag's door on the footer (a plain pack with no side window).
     pub bag_door: bool,
     pub asking: Option<Asking>,
@@ -608,6 +612,8 @@ pub struct PackLayout {
     pub map: Rect,
     pub shelf: Rect,
     pub dock: Rect,
+    /// The dock beside the region (a wide screen), not under it.
+    pub side: bool,
 }
 
 fn loot_w(v: &View, rows: usize, paired: bool) -> f64 {
@@ -617,6 +623,39 @@ fn loot_w(v: &View, rows: usize, paired: bool) -> f64 {
         680.0_f64.min(v.w * 0.94)
     }
 }
+
+/// A loot row's height (`.itemrow`), rows touching.
+const LOOT_ROW_H: f64 = 56.0;
+
+/// Whether the side window's head stands any press.
+fn loot_presses(rs: &RemoteSide) -> bool {
+    rs.wagon.is_some() || rs.bag.is_some() || rs.kind.is_store() || (rs.sort && rs.items.len() > 1) || rs.vault
+}
+
+/// The side window's head, its rule included: 14px, the title and the count, 10px, the presses' row, 10px, 2px.
+fn loot_head_h(rs: &RemoteSide) -> f64 {
+    14.0 + 25.0 + 25.0 + if loot_presses(rs) { PRESS_H + 10.0 } else { 0.0 } + 2.0
+}
+
+/// The loot window as tall as what it holds (`max-height` only caps it): its frame, pile tabs, head, filter and rows.
+fn loot_content_h(rs: &RemoteSide) -> f64 {
+    let tabs = if rs.pile.len() > 1 { 40.0 } else { 0.0 };
+    let filter = if rs.filter.is_some() { 38.0 } else { 0.0 };
+    let rows = (rs.items.len().max(1) as f64) * LOOT_ROW_H;
+    2.0 + tabs + loot_head_h(rs) + 6.0 + filter + rows + 10.0 + 2.0
+}
+
+/// The pack's head (`.pack-id`, 62px under the window's 2px edge) and foot (`.packbar`, 38px over it).
+const HEAD_H: f64 = 64.0;
+const FOOT_H: f64 = 40.0;
+/// The head's presses (Sort, Codex, Close): at least this wide, this tall and this far apart.
+const PRESS_W: f64 = 104.0;
+const PRESS_H: f64 = 44.0;
+const PRESS_GAP: f64 = 64.0;
+/// The region's padding (`.charcol`: 12px 22px 16px), the map's gaps and the shelf's distance under the map.
+const PAD: (f64, f64, f64) = (12.0, 22.0, 16.0);
+const MAP_GAP: f64 = 8.0;
+const SHELF_GAP: f64 = 26.0;
 
 /// The pack's frames: its window, and the loot window beside it (`.paired`).
 pub fn layout(v: &View, d: &InventoryData) -> PackLayout {
@@ -641,43 +680,78 @@ pub fn layout(v: &View, d: &InventoryData) -> PackLayout {
             out.loot = Some(Rect::new(((v.w - lw) / 2.0).floor(), v.h - lh - 8.0, lw, lh));
         }
     } else if loot_shown {
-        let lh = 700.0_f64.min(v.h * 0.86);
+        let fill = d.remote.as_ref().map_or(0.0, loot_content_h);
+        let lh = fill.min(700.0_f64.min(v.h * 0.86));
         out.loot = Some(v.screen().centre(lw.floor(), lh.floor()));
     }
     if let Some(win) = out.win {
-        let body = Rect::new(win.x + 2.0, win.y + 54.0, win.w - 4.0, win.h - 54.0 - 42.0);
-        let side = side_dock(v, win);
+        let body = Rect::new(win.x + 2.0, win.y + HEAD_H, win.w - 4.0, win.h - HEAD_H - FOOT_H);
+        let side = side_dock(v);
+        out.side = side;
         let (main, dock) = if side {
-            let dw = 380.0_f64.min((body.w * 0.4).max(300.0));
-            let (d, m) = body.cut_right(dw);
+            // `minmax(0, 1fr) minmax(300px, 380px)`
+            let (d, m) = body.cut_right(380.0_f64.min((body.w * 0.4).max(300.0)));
             (m, d)
         } else {
             // stacked: the region keeps its content's height and scrolls inside what is left; the dock never takes
             // less than 45% of the pack
-            let dh = (body.h * 0.45).max(body.h - REGION_H).floor();
+            let dh = (body.h * 0.45).max(body.h - region_h(v, d, body.w)).floor();
             let (d, m) = body.cut_bottom(dh);
             (m, d)
         };
         out.dock = dock;
         out.region = main;
-        let inner = Rect::new(main.x + 22.0, main.y + 12.0, main.w - 44.0, main.h - 28.0);
-        let inner =
-            if side { inner } else { Rect::new(inner.x, inner.y - d.scroll[0].max(0.0), inner.w, REGION_H - 28.0) };
-        let shelf_h = 58.0_f64.min(inner.h * 0.22);
-        let (shelf, map) = inner.cut_bottom(shelf_h + 10.0);
-        out.map = map;
-        out.shelf = Rect::new(shelf.x, shelf.y + 10.0, shelf.w, shelf_h);
+        let inner = Rect::new(main.x + PAD.1, main.y + PAD.0, main.w - 2.0 * PAD.1, main.h - PAD.0 - PAD.2);
+        if side {
+            let shelf_h = shelf_h(inner.w).min(inner.h * 0.22).floor();
+            let (shelf, map) = inner.cut_bottom(shelf_h + SHELF_GAP);
+            out.map = map;
+            out.shelf = Rect::new(shelf.x + 2.0, shelf.y + SHELF_GAP, shelf.w - 4.0, shelf_h);
+        } else {
+            let top = inner.y - d.scroll[0].max(0.0);
+            out.map = Rect::new(inner.x, top, inner.w, stacked_map_h(d));
+            out.shelf = Rect::new(inner.x + 2.0, out.map.bottom() + SHELF_GAP, inner.w - 4.0, shelf_h(inner.w));
+        }
     }
     out
 }
 
-/// The stacked region's own height: five 44px rows 8px apart, the shelf under them, the column's padding.
-const REGION_H: f64 = 5.0 * 44.0 + 4.0 * 8.0 + 10.0 + 58.0 + 28.0;
+/// The shelf's height for a map `w` wide: a socket (half a group less the 4px between) and its label under it.
+fn shelf_h(w: f64) -> f64 {
+    let group = ((w - 4.0 - 6.0 * 10.0) / 7.0).max(0.0);
+    ((group - 4.0) / 2.0).min(56.0) + 4.0 + 14.0
+}
 
-/// Whether the dock stands beside the character region (`min-width: 1000px`). Departure: from an 840px window, not
-/// a 1000px screen - stacked, the worn map's five rows had no room at 960 x 600 and the JS scrolls them instead.
-fn side_dock(v: &View, win: Rect) -> bool {
-    win.w >= 840.0 && v.h >= 440.0
+/// The stacked map's five rows: a row with a piece in it stands 50.4px, an empty one 48.4 (the name's line is the
+/// taller face), as the CSS's auto rows measure them.
+fn stacked_rows(d: &InventoryData) -> [f64; 5] {
+    let mut rows = [48.4; 5];
+    for f in &WORN_FAMILIES {
+        let filled = if f.transport {
+            d.mount.is_some() || d.cart.is_some()
+        } else {
+            let ids: Vec<&str> = f.pair.map_or(vec![f.id], |p| p.iter().map(|h| h.0).collect());
+            ids.iter().any(|id| panel(d, id).is_some_and(|p| p.top.is_some()))
+        };
+        if filled {
+            rows[f.row] = 50.4;
+        }
+    }
+    rows
+}
+
+fn stacked_map_h(d: &InventoryData) -> f64 {
+    stacked_rows(d).iter().sum::<f64>() + 4.0 * MAP_GAP
+}
+
+/// The stacked region's own height: its padding, the map and the shelf under it.
+fn region_h(_v: &View, d: &InventoryData, w: f64) -> f64 {
+    PAD.0 + stacked_map_h(d) + SHELF_GAP + shelf_h(w - 2.0 * PAD.1 - 4.0) + PAD.2
+}
+
+/// Whether the dock stands beside the character region: the CSS's `min-width: 1000px` screen.
+fn side_dock(v: &View) -> bool {
+    v.w >= 1000.0
 }
 
 /// What a drag released at `(x, y)` lands on.
@@ -690,7 +764,7 @@ pub fn drop_target(v: &View, d: &InventoryData, x: f64, y: f64) -> Option<DropTa
         return Some(DropTarget::Shelf);
     }
     if l.region.contains(x, y) && l.map.contains(x, y) {
-        for (fam, r) in family_boxes(l.map) {
+        for (fam, r) in family_boxes(v, d, &l) {
             if r.contains(x, y) {
                 return Some(DropTarget::Family(fam));
             }
@@ -703,37 +777,107 @@ pub fn drop_target(v: &View, d: &InventoryData, x: f64, y: f64) -> Option<DropTa
     None
 }
 
-/// The map's grid: two flanks of five rows and the doll's column at 110:184 between them.
-fn map_grid(map: Rect) -> (Rect, Rect, Rect) {
-    let doll_w = (map.h * 110.0 / 184.0).min(map.w * 0.26).floor();
-    let side = ((map.w - doll_w - 24.0) / 2.0).floor();
+/// The map's grid: two flanks of five rows and the doll's column between them, 8px apart. Stacked, the doll stands
+/// `min(34% of the screen, 240px)` tall at 110:184, centred on the map; beside the dock it fills its column.
+fn map_grid(v: &View, l: &PackLayout) -> (Rect, Rect, Rect) {
+    let map = l.map;
+    let (doll_w, doll_h) = if l.side {
+        let w = (map.h * 110.0 / 184.0).min(map.w * 0.26).floor();
+        (w, map.h)
+    } else {
+        let h = (v.h * 0.34).min(240.0);
+        (h * 110.0 / 184.0, h)
+    };
+    let side = (map.w - doll_w - 2.0 * MAP_GAP) / 2.0;
     let left = Rect::new(map.x, map.y, side, map.h);
-    let doll = Rect::new(map.x + side + 12.0, map.y, doll_w, map.h);
+    let doll = Rect::new(map.x + side + MAP_GAP, map.y + (map.h - doll_h) / 2.0, doll_w, doll_h);
     let right = Rect::new(map.right() - side, map.y, side, map.h);
     (left, doll, right)
 }
 
-fn family_boxes(map: Rect) -> Vec<(&'static str, Rect)> {
-    let (left, _, right) = map_grid(map);
-    let rows_l = left.rows(5, 8.0);
-    let rows_r = right.rows(5, 8.0);
-    WORN_FAMILIES.iter().map(|f| (f.id, if f.col == 0 { rows_l[f.row] } else { rows_r[f.row] })).collect()
+fn family_boxes(v: &View, d: &InventoryData, l: &PackLayout) -> Vec<(&'static str, Rect)> {
+    let (left, _, right) = map_grid(v, l);
+    let rows: Vec<(f64, f64)> = if l.side {
+        left.rows(5, MAP_GAP).iter().map(|r| (r.y, r.h)).collect()
+    } else {
+        let mut y = l.map.y;
+        stacked_rows(d)
+            .iter()
+            .map(|h| {
+                let at = (y, *h);
+                y += h + MAP_GAP;
+                at
+            })
+            .collect()
+    };
+    WORN_FAMILIES
+        .iter()
+        .map(|f| {
+            let col = if f.col == 0 { left } else { right };
+            (f.id, Rect::new(col.x, rows[f.row].0, col.w, rows[f.row].1))
+        })
+        .collect()
 }
 
 fn panel<'a>(d: &'a InventoryData, id: &str) -> Option<&'a WornPanel> {
     d.panels.iter().find(|(f, _)| *f == id).map(|(_, p)| p)
 }
 
+/// A 1px or 2px frame round `r` on its ground (the map's own CSS boxes: `.wornrow`, `.wornac`, `.wornsock`).
+fn framed<R: Clone>(s: &mut Sheet<R>, r: Rect, ground: &str, edge: &str, w: f64) {
+    s.fill(r, c(ground));
+    rim_w(s, r, c(edge), w);
+}
+
+fn rim_w<R: Clone>(s: &mut Sheet<R>, r: Rect, color: crate::tones::Rgba, w: f64) {
+    s.fill(Rect::new(r.x, r.y, r.w, w), color);
+    s.fill(Rect::new(r.x, r.bottom() - w, r.w, w), color);
+    s.fill(Rect::new(r.x, r.y + w, w, r.h - 2.0 * w), color);
+    s.fill(Rect::new(r.right() - w, r.y + w, w, r.h - 2.0 * w), color);
+}
+
+/// The worn map's colours (`.wornrow`, `.wornempty`, `.wornac`, `.worncape`).
+const ROW_EDGE: &str = "rgb(122,114,96)";
+const ROW_GROUND: &str = "rgba(10,12,17,0.72)";
+const EMPTY_GROUND: &str = "rgba(0,0,0,0.18)";
+const SLOT_INK: &str = "rgb(156,147,125)";
+const EMPTY_INK: &str = "rgb(122,119,109)";
+const DIAMOND_INK: &str = "rgba(125,116,96,0.6)";
+const NAME_INK: &str = "rgb(216,207,174)";
+const BADGE_GROUND: &str = "rgba(5,6,8,0.8)";
+
 /// A worn piece's picture in its tile `t`: no edge of its own (the panel is the frame), fitted to the tile less three
-/// pixels a side (`SLOT_BOX.worn`: 28 in a 34px tile); its initials in a plain tile where it has no picture.
+/// pixels a side (`SLOT_BOX.worn`: 28 in a 34px tile); its initials in a plain tile where it has no picture; the wear
+/// bar along the tile's foot.
 fn worn_picture(s: &mut Sheet<InventoryRequest>, v: &View, t: Rect, line: &ItemLine) {
     match line.icon {
         Some(tex) => picture(s, t.inset(3.0), tex, line.icon_cut, t.w.min(t.h) - 6.0),
-        None => tile(s, v, t, &ItemLine { rarity: None, ..line.clone() }, Look::REST),
+        None => tile(s, v, t, &ItemLine { rarity: None, wear: None, ..line.clone() }, Look::REST),
+    }
+    if let Some(p) = line.wear {
+        wear_bar(s, Rect::new(t.x + 2.0, t.bottom() - 3.0, t.w - 4.0, 3.0), p);
     }
 }
 
-/// A worn panel: its tile (or the open diamond), the family word over the piece's name, the count, the badge.
+/// `.wear`: a 3px channel and its green (red once worn) share.
+fn wear_bar(s: &mut Sheet<InventoryRequest>, bar: Rect, p: f64) {
+    s.fill(bar, c(if p <= 0.0 { "rgba(140,58,50,0.9)" } else { "rgba(5,6,8,0.82)" }));
+    s.meter(bar, p / 100.0, c(if p < WEAR_WORN_PCT { "#c0392b" } else { "#5ad19a" }));
+}
+
+/// `armourBadge`: the part's number in a dark chip at the panel's top-right, brass-edged unless it is nought.
+fn armour_badge(s: &mut Sheet<InventoryRequest>, v: &View, r: Rect, a: &str) {
+    let k = v.kit();
+    let nil = a.trim() == "0";
+    let w = (v.measure.width(Face::Small, a) + 8.0).max(16.0).round();
+    let b = Rect::new(r.right() - 5.0 - w, r.y + 5.0, w, 15.0);
+    framed(s, b, BADGE_GROUND, if nil { "rgba(125,116,96,0.5)" } else { "rgba(192,138,62,0.8)" }, 1.0);
+    let ink = k.tinted(c(if nil { SLOT_INK } else { "rgb(239,232,214)" }));
+    s.label(v, b.shift(0.0, -1.0), a, Face::Small, ink);
+}
+
+/// A worn panel (`.wornrow`): the piece's tile, the family word over its name; empty, the open diamond and the word
+/// alone; the part's armour badge and the count of the family's pieces.
 #[allow(clippy::too_many_arguments)]
 fn worn_cell(
     s: &mut Sheet<InventoryRequest>,
@@ -748,76 +892,48 @@ fn worn_cell(
     let k = v.kit();
     let filled = p.and_then(|p| p.top.as_ref());
     let on = filled.is_some_and(|l| Some(l.id) == picked);
-    let look = if filled.is_some() { Look { on, ..v.look_at(r) } } else { Look::disabled(true) };
-    s.boxed(r, Role::Tile, look);
+    let hover = filled.is_some() && v.look_at(r).hover;
+    framed(s, r, if filled.is_some() { ROW_GROUND } else { EMPTY_GROUND }, ROW_EDGE, 2.0);
+    if on || hover {
+        rim_w(s, r, c("rgb(192,138,62)"), 2.0);
+    }
     if let Some(t) = filled.and_then(|l| l.rarity) {
         rim(s, r, t.color());
     }
     let sl = v.measure.line_h(Face::Small);
-    // a half too narrow for a row (the pair under 346px) is a little stack: the picture over its name on up to two
-    // lines, the slot word only while empty
-    let stacked = half && r.w * 2.0 + 6.0 < 346.0;
-    if stacked {
-        let words = match filled {
-            Some(line) => line.name.as_str(),
-            None => label,
-        };
-        let mut lines = v.measure.wrap(Face::Small, words, r.w - 8.0);
-        if lines.len() > 2 {
-            let rest = lines[1..].join(" ");
-            lines = vec![lines[0].clone(), fit(v, Face::Small, &rest, r.w - 8.0)];
+    // the tile 12px in (14 on a whole row), the words 10px past it (12 on a whole row)
+    let (pad, gap) = if half { (12.0, 10.0) } else { (14.0, 12.0) };
+    match filled {
+        Some(line) => {
+            let t = Rect::new(r.x + pad, r.y + ((r.h - 34.0) / 2.0).floor(), 34.0, 34.0);
+            worn_picture(s, v, t, line);
+            let tx = t.right() + gap;
+            let room = (r.right() - tx - 22.0).max(0.0);
+            // a half's name is the small face (12px), a whole row's the larger (14px)
+            let name_face = if half { Face::Small } else { Face::Body };
+            let block = sl + v.measure.line_h(name_face);
+            let y = (r.y + (r.h - block) / 2.0).floor();
+            let word = fit(v, Face::Small, &label.to_uppercase(), room);
+            s.text(tx, y, word, Face::Small, k.tinted(c(SLOT_INK)), Align::Left);
+            let ink = line.rarity.map_or(k.tinted(c(NAME_INK)), |t| k.tinted(t.color()));
+            s.text(tx, y + sl, fit(v, name_face, &line.name, room), name_face, ink, Align::Left);
         }
-        let text_h = lines.len() as f64 * sl;
-        let ts = 28.0_f64.min(r.h - 11.0 - text_h).max(0.0);
-        let top = r.y + (r.h - ts - 3.0 - text_h) / 2.0;
-        let t = Rect::new(r.x + (r.w - ts) / 2.0, top, ts, ts);
-        let ink = match filled {
-            Some(line) => {
-                worn_picture(s, v, t, line);
-                line.rarity.map_or(k.ink(Role::Tile, look), |t| k.tinted(t.color()))
-            }
-            None => {
-                s.label(v, t, "\u{25c7}", Face::Body, k.dim());
-                k.dim()
-            }
-        };
-        for (i, l) in lines.into_iter().enumerate() {
-            let text = if filled.is_some() { l } else { l.to_uppercase() };
-            s.text(r.x + r.w / 2.0, t.bottom() + 3.0 + i as f64 * sl, text, Face::Small, ink, Align::Centre);
-        }
-    } else {
-        let ts = if half { 34.0_f64.min(r.h - 8.0) } else { 40.0_f64.min(r.h - 8.0) };
-        let t = Rect::new(r.x + 8.0, r.y + (r.h - ts) / 2.0, ts, ts);
-        match filled {
-            Some(line) => worn_picture(s, v, t, line),
-            None => s.label(v, t, "\u{25c7}", Face::Body, k.dim()),
-        }
-        let tx = t.right() + 8.0;
-        let room = (r.right() - tx - 6.0).max(0.0);
-        match filled {
-            Some(line) => {
-                let y = r.y + (r.h - 2.0 * sl) / 2.0;
-                s.text(tx, y, fit(v, Face::Small, &label.to_uppercase(), room), Face::Small, k.dim(), Align::Left);
-                let ink = line.rarity.map_or(k.ink(Role::Tile, look), |t| k.tinted(t.color()));
-                s.text(tx, y + sl, fit(v, Face::Small, &line.name, room), Face::Small, ink, Align::Left);
-            }
-            None => {
-                let word = fit(v, Face::Small, &label.to_uppercase(), room);
-                s.text(tx, r.y + (r.h - sl) / 2.0, word, Face::Small, k.dim(), Align::Left);
-            }
+        None => {
+            // the open diamond: the larger face on a whole row, the small one on a half
+            let face = if half { Face::Small } else { Face::Body };
+            let dw = v.measure.width(face, "\u{25c7}").max(8.0);
+            let dy = r.y + (r.h - v.measure.line_h(face)) / 2.0;
+            s.text(r.x + pad, dy, "\u{25c7}", face, k.tinted(c(DIAMOND_INK)), Align::Left);
+            let tx = r.x + pad + dw + if half { 10.0 } else { 12.0 };
+            let word = fit(v, Face::Small, &label.to_uppercase(), (r.right() - tx - 22.0).max(0.0));
+            s.text(tx, r.y + (r.h - sl) / 2.0, word, Face::Small, k.tinted(c(EMPTY_INK)), Align::Left);
         }
     }
     if let Some(p) = p {
-        if p.held > 1 {
-            s.text(r.right() - 5.0, r.y + 4.0, p.held.to_string(), Face::Small, k.brass(), Align::Right);
-        }
         if let Some(a) = &p.armour {
-            // a stacked half's name runs along its foot, so its armour stands in the top corner
-            if stacked {
-                s.text(r.x + 5.0, r.y + 4.0, a.clone(), Face::Small, k.dim(), Align::Left);
-            } else {
-                s.text(r.right() - 5.0, r.bottom() - sl - 3.0, a.clone(), Face::Small, k.dim(), Align::Right);
-            }
+            armour_badge(s, v, r, a);
+        } else if p.held > 1 {
+            s.text(r.right() - 5.0, r.y + 4.0, p.held.to_string(), Face::Small, k.brass(), Align::Right);
         }
         if p.hood {
             s.text(r.x + 4.0, r.bottom() - sl - 2.0, "Hood", Face::Small, k.brass(), Align::Left);
@@ -829,15 +945,27 @@ fn worn_cell(
 }
 
 fn character(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, l: &PackLayout) {
+    s.fill(l.region, c("rgb(14,16,19)"));
     s.clip(l.region);
     region(s, v, d, l);
     s.unclip();
 }
 
+/// `armourPlaque`: the overall figure in a brass-edged plate at the head of the doll's column.
+fn plaque(s: &mut Sheet<InventoryRequest>, v: &View, at: (f64, f64), figure: &str) {
+    let k = v.kit();
+    let word = "ARMOUR";
+    let w = (v.measure.width(Face::Small, word).max(v.measure.width(Face::Body, figure)) + 14.0).round();
+    let r = Rect::new(at.0, at.1, w, 39.0);
+    framed(s, r, BADGE_GROUND, "rgba(192,138,62,0.8)", 2.0);
+    s.text(r.x + w / 2.0, r.y + 4.0, word, Face::Small, k.tinted(c("rgb(168,159,136)")), Align::Centre);
+    s.text(r.x + w / 2.0, r.y + 17.0, figure, Face::Body, k.tinted(c("rgb(243,207,134)")), Align::Centre);
+}
+
 fn region(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, l: &PackLayout) {
     let k = v.kit();
     let picked = d.picked.as_ref().map(|p| p.0);
-    let (_, doll, _) = map_grid(l.map);
+    let (_, doll, _) = map_grid(v, l);
     match d.doll {
         Some(tex) => {
             // the figure keeps its 110:184 shape: a column narrower than that shape draws it shorter, centred
@@ -849,43 +977,29 @@ fn region(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, l: &Pack
             s.label(v, doll, "Avatar", Face::Small, k.dim());
         }
     }
-    for (fam, r) in family_boxes(l.map) {
+    if let Some(fig) = &d.armour {
+        plaque(s, v, (doll.x + 4.0, l.map.y + 4.0), fig);
+    }
+    for (fam, r) in family_boxes(v, d, l) {
         let f = WORN_FAMILIES.iter().find(|f| f.id == fam).expect("family");
+        let halves = r.columns(2, 6.0);
         if f.transport {
-            let halves = r.columns(2, 6.0);
-            for (i, (id, label, empty)) in TRANSPORT.iter().enumerate() {
+            // the mount and the cart: empty, a half's open diamond and its word; held, the word over its name
+            for (i, (id, label, _)) in TRANSPORT.iter().enumerate() {
                 let item = if i == 0 { d.mount.as_ref() } else { d.cart.as_ref() };
                 let hr = halves[i];
-                let on = i == 1 && d.using_wagon && item.is_some();
-                let look = if item.is_some() { Look { on, ..v.look_at(hr) } } else { Look::disabled(true) };
-                s.boxed(hr, Role::Tile, look);
-                let sl = v.measure.line_h(Face::Small);
-                let room = hr.w - 12.0;
-                s.text(
-                    hr.x + 6.0,
-                    hr.y + (hr.h - 2.0 * sl) / 2.0,
-                    label.to_uppercase(),
-                    Face::Small,
-                    k.dim(),
-                    Align::Left,
-                );
-                let name = item.map_or(*empty, |l| l.name.as_str());
-                s.text(
-                    hr.x + 6.0,
-                    hr.y + (hr.h - 2.0 * sl) / 2.0 + sl,
-                    fit(v, Face::Small, name, room),
-                    Face::Small,
-                    k.body(),
-                    Align::Left,
-                );
+                let p = item.map(|l| WornPanel { top: Some(l.clone()), held: 1, ..WornPanel::default() });
+                worn_cell(s, v, hr, id, label, p.as_ref(), picked, true);
                 if *id == "cart" && item.is_some() {
+                    if d.using_wagon {
+                        rim_w(s, hr, c("rgb(192,138,62)"), 2.0);
+                    }
                     s.hit(hr, InventoryRequest::Wagon);
                 }
             }
             continue;
         }
         if let Some(pair) = f.pair {
-            let halves = r.columns(2, 6.0);
             for (i, (hid, hlabel, _)) in pair.iter().enumerate() {
                 worn_cell(s, v, halves[i], hid, hlabel, panel(d, hid), picked, true);
             }
@@ -893,14 +1007,29 @@ fn region(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, l: &Pack
             worn_cell(s, v, r, f.id, f.label, panel(d, f.id), picked, false);
         }
         if f.id == "cloaks" {
-            // the cape switch: an eye in the panel's bottom-right corner, struck through while hidden
-            let e = Rect::new(r.right() - 24.0, r.bottom() - 22.0, 20.0, 18.0);
-            let ink = if d.cape_shown { k.brass() } else { k.dim() };
-            s.label(v, e, if d.cape_shown { "o" } else { "ø" }, Face::Small, ink);
+            // the cape switch (`.worncape`): an eye in the panel's bottom-right corner, lit while the cape shows
+            let e = Rect::new(r.right() - 21.0, r.bottom() - 19.0, 18.0, 16.0);
+            let ink = if d.cape_shown { "rgb(243,207,134)" } else { "rgba(125,116,96,0.6)" };
+            framed(s, e, BADGE_GROUND, ink, 1.0);
+            let eye = Rect::new(e.x + 3.0, e.y + 5.0, 12.0, 6.0);
+            s.fill(Rect::new(eye.x + 2.0, eye.y, 8.0, 1.0), c(ink));
+            s.fill(Rect::new(eye.x + 2.0, eye.bottom() - 1.0, 8.0, 1.0), c(ink));
+            s.fill(Rect::new(eye.x, eye.y + 2.0, 2.0, 2.0), c(ink));
+            s.fill(Rect::new(eye.right() - 2.0, eye.y + 2.0, 2.0, 2.0), c(ink));
+            s.fill(Rect::new(eye.x + 4.0, eye.y + 1.0, 4.0, 4.0), c(ink));
+            if !d.cape_shown {
+                s.fill(Rect::new(e.x + 2.0, e.y + 7.0, 14.0, 2.0), c(ink));
+            }
             s.hit(e, InventoryRequest::Cape);
         }
     }
-    // the accessory shelf: labelled pairs of sockets
+    shelf(s, v, d, l.shelf, picked);
+}
+
+/// The accessory shelf (`.wornshelf`): seven labelled pairs of sockets (the lantern's one, centred), 10px apart, the
+/// sockets 4px apart, each label under its pair.
+fn shelf(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, r: Rect, picked: Option<u64>) {
+    let k = v.kit();
     let groups: Vec<(&str, Vec<Option<ItemLine>>, bool)> = SHELF_GROUPS
         .iter()
         .filter_map(|(label, slot)| {
@@ -918,54 +1047,59 @@ fn region(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, l: &Pack
             Some((*label, socks, false))
         })
         .collect();
-    let cells = l.shelf.columns(groups.len(), 10.0);
+    let cells = r.columns(groups.len(), 10.0);
     let sl = v.measure.line_h(Face::Small);
     for ((label, socks, unlit), cell) in groups.iter().zip(cells) {
-        let size = ((cell.h - sl - 4.0).min((cell.w - 4.0) / 2.0)).clamp(0.0, 56.0).floor();
+        let size = (((cell.w - 4.0) / 2.0).min(r.h - sl - 4.0)).clamp(0.0, 56.0);
         let n = socks.len() as f64;
         let x0 = cell.x + (cell.w - n * size - (n - 1.0) * 4.0) / 2.0;
         for (i, sock) in socks.iter().enumerate() {
-            let r = Rect::new(x0 + i as f64 * (size + 4.0), cell.y, size, size);
+            let sr = Rect::new(x0 + i as f64 * (size + 4.0), cell.y, size, size);
             match sock {
                 Some(line) => {
-                    let look = Look { on: Some(line.id) == picked, ..v.look_at(r) };
-                    tile(s, v, r, line, look);
-                    if *unlit {
-                        s.fill(r.inset(2.0), c("rgba(0,0,0,0.4)"));
+                    framed(s, sr, ROW_GROUND, ROW_EDGE, 2.0);
+                    if Some(line.id) == picked || v.look_at(sr).hover {
+                        rim_w(s, sr, c("rgb(192,138,62)"), 2.0);
                     }
-                    s.hit(r, InventoryRequest::Pick { id: line.id, side: Side::Local });
+                    if let Some(t) = line.rarity {
+                        rim(s, sr, t.color());
+                    }
+                    let room = sr.inset(4.0);
+                    match line.icon {
+                        Some(tex) => picture(s, room, tex, line.icon_cut, room.w - 4.0),
+                        None => s.label(v, room, &line.name.chars().take(2).collect::<String>(), Face::Small, k.body()),
+                    }
+                    if *unlit {
+                        s.fill(sr.inset(2.0), c("rgba(0,0,0,0.4)"));
+                    }
+                    s.hit(sr, InventoryRequest::Pick { id: line.id, side: Side::Local });
                 }
                 None => {
-                    s.boxed(r, Role::Tile, Look::disabled(true));
-                    s.label(v, r, "\u{25c7}", Face::Small, k.dim());
+                    framed(s, sr, EMPTY_GROUND, "rgba(125,116,96,0.22)", 2.0);
+                    s.label(v, sr, "\u{25c7}", Face::Small, k.tinted(c("rgba(125,116,96,0.55)")));
                 }
             }
         }
         s.text(
             cell.x + cell.w / 2.0,
-            cell.y + size + 3.0,
+            cell.y + size + 4.0,
             fit(v, Face::Small, &label.to_uppercase(), cell.w),
             Face::Small,
-            k.dim(),
+            k.tinted(c("rgb(168,159,136)")),
             Align::Centre,
         );
     }
 }
 
-/// The dock's tab columns: three by three beside the region (`.packtabs`); stacked, five a row, so a short window
-/// keeps a row of tiles under them.
-fn tab_cols(side: bool) -> usize {
-    if side {
-        3
-    } else {
-        5
-    }
-}
+/// The dock's tab strip (`.packtabs`): three columns, 6px apart (8 beside the region), each as wide as the widest page
+/// word with its count needs (the CSS's `1fr` in a strip sized to its content).
+const TAB_W: f64 = 122.4;
+const TAB_H: f64 = 36.0;
 
 /// The dock's parts: the tab strip, the foot under the list, and the tile grid's view.
-fn dock_parts(d: &InventoryData, r: Rect, side: bool) -> (Rect, Rect, Rect) {
-    let rows = d.tabs.len().div_ceil(tab_cols(side)).max(1);
-    let (strip, rest) = r.cut_top(rows as f64 * 36.0 + 2.0);
+fn dock_parts(d: &InventoryData, r: Rect) -> (Rect, Rect, Rect) {
+    let rows = d.tabs.len().div_ceil(3).max(1);
+    let (strip, rest) = r.cut_top(rows as f64 * TAB_H + 2.0);
     let store = d.remote.as_ref().is_some_and(|r| r.kind.is_store());
     let foot_h = if d.salvage.is_some() {
         2.0 * (ACT_H - 8.0) + 18.0
@@ -987,10 +1121,11 @@ fn grid_shape(v: &View, grid: Rect) -> (f64, usize) {
 /// How far the character region (stacked) and the dock's tile list run past their views, for the app's scroll clamp.
 pub fn scroll_max(v: &View, d: &InventoryData) -> [f64; 2] {
     let l = layout(v, d);
-    let Some(win) = l.win else { return [0.0; 2] };
-    let side = side_dock(v, win);
-    let region = if side { 0.0 } else { (REGION_H - l.region.h).max(0.0) };
-    let (_, _, grid) = dock_parts(d, l.dock, side);
+    if l.win.is_none() {
+        return [0.0; 2];
+    }
+    let region = if l.side { 0.0 } else { (region_h(v, d, l.region.w) - l.region.h).max(0.0) };
+    let (_, _, grid) = dock_parts(d, l.dock);
     let (slot, per) = grid_shape(v, grid);
     let list = (d.page.len().div_ceil(per) as f64 * (slot + 6.0) - 6.0 - grid.h).max(0.0);
     [region, list]
@@ -999,31 +1134,47 @@ pub fn scroll_max(v: &View, d: &InventoryData) -> [f64; 2] {
 fn dock(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, r: Rect, side: bool) {
     let k = v.kit();
     s.fill(r, c("rgba(0,0,0,0.25)"));
-    let per_row = tab_cols(side);
-    let (strip, foot, grid) = dock_parts(d, r, side);
-    let tab_h = 36.0;
+    let (strip, foot, grid) = dock_parts(d, r);
     s.fill(Rect::new(strip.x, strip.bottom() - 2.0, strip.w, 2.0), c("rgba(125,116,96,0.3)"));
-    let inner = strip.inset(0.0);
-    let cols = Rect::new(inner.x + 8.0, inner.y, inner.w - 16.0, inner.h - 2.0).columns(per_row, 6.0);
+    // the list's own ground under the strip (`.packcol`)
+    s.fill(Rect::new(r.x, strip.bottom(), r.w, r.bottom() - strip.bottom()), c("rgb(23,27,33)"));
+    let gap = if side { 8.0 } else { 6.0 };
+    let tw = TAB_W.min((strip.w - 16.0 - 2.0 * gap) / 3.0);
+    let sl = v.measure.line_h(Face::Small);
     for (i, (label, n)) in d.tabs.iter().enumerate() {
-        let col = cols[i % per_row];
-        let tr = Rect::new(col.x, col.y + (i / per_row) as f64 * tab_h, col.w, tab_h);
+        let tr = Rect::new(strip.x + 8.0 + (i % 3) as f64 * (tw + gap), strip.y + (i / 3) as f64 * TAB_H, tw, TAB_H);
         let on = i == d.tab;
-        let look = Look { on, ..v.look_at(tr) };
-        s.boxed(tr, Role::Tab, look);
-        let ink = if *n == 0 && !on { k.dim() } else { k.ink(Role::Tab, look) };
+        let hover = v.look_at(tr).hover;
+        // `.packtab`: no box, the word and its count; the page shown is yellow over a brass underline and a diamond
+        let ink = if on {
+            k.gold()
+        } else if hover {
+            k.tinted(c(NAME_INK))
+        } else if *n == 0 {
+            k.tinted(c("rgba(168,159,136,0.6)"))
+        } else {
+            k.tinted(c("rgb(168,159,136)"))
+        };
+        if on {
+            s.fill(Rect::new(tr.x, tr.bottom() - 2.0, tr.w, 2.0), c("rgb(192,138,62)"));
+        }
         let count = n.to_string();
+        let y = tr.y + (tr.h - sl) / 2.0;
+        let mut right = tr.right() - 14.0;
+        if on {
+            s.text(right, y, "\u{25c6}", Face::Small, ink, Align::Right);
+            right -= v.measure.width(Face::Small, "\u{25c6}") + 8.0;
+        }
         let cw = v.measure.width(Face::Small, &count);
-        let y = tr.y + (tr.h - v.measure.line_h(Face::Small)) / 2.0;
         s.text(
-            tr.x + 6.0,
+            tr.x + 14.0,
             y,
-            fit(v, Face::Small, &label.to_uppercase(), tr.w - cw - 16.0),
+            fit(v, Face::Small, &label.to_uppercase(), right - cw - 6.0 - (tr.x + 14.0)),
             Face::Small,
             ink,
             Align::Left,
         );
-        s.text(tr.right() - 6.0, y, count, Face::Small, k.dim(), Align::Right);
+        s.text(right, y, count, Face::Small, ink, Align::Right);
         s.hit(tr, InventoryRequest::Tab(i));
     }
     // the foot under the list: Stash all, or the batch salvage foot
@@ -1161,8 +1312,8 @@ fn footer(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, win: Rec
         x -= w + 12.0;
     }
     if d.gold_button {
-        let verb = format!("{} gold", d.remote.as_ref().map_or("Drop", |r| r.kind.gold_verb()));
-        let w = (v.measure.width(Face::Small, &verb) + 24.0).ceil();
+        let verb = format!("{} gold", d.remote.as_ref().map_or("Drop", |r| r.kind.gold_verb())).to_uppercase();
+        let w = (v.measure.width(Face::Small, &verb) + 24.0).ceil().max(PRESS_W);
         let role = if d.gold_entry.is_some() { Role::Primary } else { Role::Button };
         small_button(
             s,
@@ -1189,7 +1340,8 @@ fn footer(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, win: Rec
     x -= v.measure.width(Face::Small, "GOLD") + 22.0;
     // the carry meter: blood past four fifths
     let (now, max) = d.carry;
-    let mw = 140.0_f64.min((x - bar.x - 300.0).max(40.0));
+    // the stylesheet's flex row leaves the meter its 4px border box, the JS's look kept
+    let mw = 4.0;
     let meter = Rect::new(x - mw, bar.y + (bar.h - 8.0) / 2.0, mw, 8.0);
     s.boxed(meter, Role::Well, Look::REST);
     let frac = if max > 0 { now as f64 / max as f64 } else { 0.0 };
@@ -1205,7 +1357,7 @@ fn footer(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, win: Rec
         k.body(),
         Align::Right,
     );
-    x -= v.measure.width(Face::Body, &cw) + 8.0;
+    x -= v.measure.width(Face::Body, &cw) + 18.0;
     s.text(x, y, "CARRY WEIGHT", Face::Small, k.dim(), Align::Right);
     bar
 }
@@ -1265,7 +1417,8 @@ fn loot_window(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, r: 
         }
         y += 40.0;
     }
-    // the head: a centred stack - the title, the count, the presses
+    // the head (`.remotehead`, 14px 16px 10px): the title, the count, the presses, centred over a rule
+    let top = y;
     y += 14.0;
     s.label(
         v,
@@ -1274,10 +1427,10 @@ fn loot_window(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, r: 
         Face::Body,
         k.body(),
     );
-    y += v.measure.line_h(Face::Body);
-    let meta = remote_meta(rs.items.len(), rs.weight, rs.capacity);
+    y += 25.0;
+    let meta = remote_meta(rs.items.len(), rs.weight, rs.capacity).to_uppercase();
     s.text(r.x + r.w / 2.0, y, fit(v, Face::Small, &meta, r.w - 24.0), Face::Small, k.dim(), Align::Centre);
-    y += v.measure.line_h(Face::Small) + 10.0;
+    y += 25.0;
     let mut presses: Vec<(String, Role, InventoryRequest)> = Vec::new();
     if let Some(using) = rs.wagon {
         presses.push((
@@ -1303,18 +1456,22 @@ fn loot_window(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, r: 
         presses.push(("From the vault".into(), Role::Button, InventoryRequest::FromVault));
     }
     if !presses.is_empty() {
-        let widths: Vec<f64> = presses.iter().map(|p| (v.measure.width(Face::Small, &p.0) + 20.0).ceil()).collect();
+        let presses: Vec<(String, Role, InventoryRequest)> =
+            presses.into_iter().map(|(w, r, q)| (w.to_uppercase(), r, q)).collect();
+        let widths: Vec<f64> =
+            presses.iter().map(|p| (v.measure.width(Face::Small, &p.0) + 20.0).ceil().max(PRESS_W)).collect();
         let total: f64 = widths.iter().sum::<f64>() + 6.0 * (widths.len() as f64 - 1.0);
         let mut x = r.x + ((r.w - total) / 2.0).max(8.0);
         for ((word, role, req), w) in presses.into_iter().zip(widths) {
             if x + w > r.right() - 6.0 {
                 break;
             }
-            small_button(s, v, Rect::new(x, y, w, 32.0), &word, role, Look::REST, req);
+            small_button(s, v, Rect::new(x, y, w, PRESS_H), &word, role, Look::REST, req);
             x += w + 6.0;
         }
-        y += 32.0 + 10.0;
+        y += PRESS_H + 10.0;
     }
+    debug_assert_eq!(y - top, loot_head_h(rs) - 2.0);
     s.fill(Rect::new(r.x + 2.0, y, r.w - 4.0, 2.0), c("rgba(125,116,96,0.3)"));
     y += 8.0;
     if let Some(q) = &rs.filter {
@@ -1347,11 +1504,11 @@ fn loot_window(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, r: 
     let two = r.w >= 600.0 && rs.items.len() > LOOT_ONE_COLUMN;
     let cols = if two { list.columns(2, 6.0) } else { vec![list] };
     let per_col = if two { rs.items.len().div_ceil(2) } else { rs.items.len() };
-    let row_h = 48.0;
+    let row_h = LOOT_ROW_H;
     let picked = d.picked.as_ref().filter(|p| p.1 == Side::Remote).map(|p| p.0);
     for (i, line) in rs.items.iter().enumerate() {
         let col = cols[i / per_col.max(1)];
-        let rr = Rect::new(col.x, col.y + (i % per_col.max(1)) as f64 * (row_h + 2.0), col.w, row_h);
+        let rr = Rect::new(col.x, col.y + (i % per_col.max(1)) as f64 * row_h, col.w, row_h);
         if rr.bottom() > list.bottom() {
             continue;
         }
@@ -1483,8 +1640,8 @@ pub fn sheet(v: &View, d: &InventoryData) -> Sheet<InventoryRequest> {
     if let Some(win) = l.win {
         s.boxed(win, Role::Window, Look::REST);
         s.hit(win, InventoryRequest::Away);
-        // the head: PACK and whose, then the presses at the right
-        let head = Rect::new(win.x + 2.0, win.y + 2.0, win.w - 4.0, 52.0);
+        // the head: PACK and whose, then the presses at the right, as the stylesheet sizes them
+        let head = Rect::new(win.x + 2.0, win.y + 2.0, win.w - 4.0, HEAD_H - 2.0);
         s.fill(Rect::new(head.x, head.bottom() - 2.0, head.w, 2.0), c("rgba(125,116,96,0.35)"));
         let mut presses: Vec<(String, Role, InventoryRequest)> = Vec::new();
         if d.salvage.is_none() {
@@ -1498,27 +1655,43 @@ pub fn sheet(v: &View, d: &InventoryData) -> Sheet<InventoryRequest> {
             }
         }
         presses.push(("Close".into(), Role::Button, InventoryRequest::Close));
-        let widths: Vec<f64> = presses.iter().map(|p| (v.measure.width(Face::Small, &p.0) + 24.0).ceil()).collect();
-        let mut x = head.right() - 16.0 - widths.iter().sum::<f64>() - 8.0 * (widths.len() as f64 - 1.0);
-        let title_room = (x - head.x - 16.0 - 62.0).max(0.0);
+        let presses: Vec<(String, Role, InventoryRequest)> =
+            presses.into_iter().map(|(w, r, q)| (w.to_uppercase(), r, q)).collect();
+        let widths: Vec<f64> =
+            presses.iter().map(|p| (v.measure.width(Face::Body, &p.0) + 24.0).ceil().max(PRESS_W)).collect();
+        // a narrow window closes the presses' gaps before it crowds the title (at least 200px of head stays theirs)
+        let sum = widths.iter().sum::<f64>();
+        let gaps = (widths.len() as f64 - 1.0).max(1.0);
+        let gap = ((head.w - 16.0 - 200.0 - sum) / gaps).clamp(8.0, PRESS_GAP);
+        let mut x = head.right() - 16.0 - sum - gap * (widths.len() as f64 - 1.0);
+        let title_room = (x - head.x - 16.0 - 82.0).max(0.0);
         for ((word, role, req), w) in presses.into_iter().zip(widths) {
-            small_button(&mut s, v, Rect::new(x, head.y + 8.0, w, 34.0), &word, role, Look::REST, req);
-            x += w + 8.0;
+            let r = Rect::new(x, head.y + 8.0, w, PRESS_H);
+            let look = v.look_at(r);
+            s.boxed(r, role, look);
+            s.label(v, r, &word, Face::Body, k.ink(role, look));
+            s.hit(r, req);
+            x += w + gap;
         }
-        let ty = head.y + (head.h - v.measure.line_h(Face::Body)) / 2.0 + 2.0;
-        s.fill(Rect::new(head.x + 16.0, head.y + head.h / 2.0 - 1.0, 48.0, 2.0), c("rgba(125,116,96,0.7)"));
-        let mut title = "PACK".to_string();
+        let ty = head.y + (head.h - v.measure.line_h(Face::Title)) / 2.0;
+        s.fill(Rect::new(head.x + 20.0, head.y + head.h / 2.0 - 1.0, 46.0, 2.0), c("rgba(125,116,96,0.7)"));
+        let tx = head.x + 80.0;
+        s.text(tx, ty, "PACK", Face::Title, k.body(), Align::Left);
         if let Some(n) = &d.owner {
-            title += &format!("  {n}");
+            // `.pack-who`: the dot and the name, each 14px (the h2's flex gap) after what stands before it
+            let dot = tx + v.measure.width(Face::Title, "PACK") + 14.0;
+            let px = dot + v.measure.width(Face::Title, "\u{b7}") + 14.0;
+            let room = (title_room - (px - tx)).max(0.0);
+            s.text(dot, ty, "\u{b7}", Face::Title, k.dim(), Align::Left);
+            s.text(px, ty, fit(v, Face::Title, &n.to_uppercase(), room), Face::Title, k.dim(), Align::Left);
         }
-        s.text(head.x + 78.0, ty, fit(v, Face::Body, &title, title_room), Face::Body, k.body(), Align::Left);
         character(&mut s, v, d, &l);
-        if side_dock(v, win) {
+        if l.side {
             s.fill(Rect::new(l.dock.x - 2.0, l.dock.y, 2.0, l.dock.h), c("rgba(125,116,96,0.35)"));
         } else {
             s.fill(Rect::new(l.dock.x, l.dock.y - 2.0, l.dock.w, 2.0), c("rgba(125,116,96,0.35)"));
         }
-        dock(&mut s, v, d, l.dock, side_dock(v, win));
+        dock(&mut s, v, d, l.dock, l.side);
         let bar = footer(&mut s, v, d, win);
         if let Some(text) = &d.gold_entry {
             if d.gold_button {
@@ -1664,6 +1837,7 @@ pub(crate) mod tests {
             batch: true,
             gold_button: true,
             gold_entry: None,
+            armour: None,
             bag_door: false,
             asking: None,
             scroll: [0.0; 2],

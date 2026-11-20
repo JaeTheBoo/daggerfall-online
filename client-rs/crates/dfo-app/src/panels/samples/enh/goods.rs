@@ -125,6 +125,7 @@ fn pack(art: &ShotArt) -> InventoryData {
         batch: true,
         gold_button: true,
         gold_entry: None,
+        armour: Some("4.3".into()),
         bag_door: false,
         asking: None,
         scroll: [0.0; 2],

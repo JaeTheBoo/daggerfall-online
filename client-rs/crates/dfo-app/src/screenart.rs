@@ -72,8 +72,10 @@ pub struct ScreenArt {
     pub pause: Art,
     pub sheet: CharSheetArt,
     pub inventory: InventoryArt,
-    /// The bag's picture on the inventory's local target panel (INVE16I0.CIF).
+    /// The bag's picture on the inventory's local target panel, and the ground pile's on its remote one
+    /// (INVE16I0.CIF's Backpack and Ground).
     pub container: Option<Art>,
+    pub ground: Option<Art>,
     pub automap: AutomapArt,
     pub travel: TravelMapArt,
     pub logbook: Art,
@@ -157,6 +159,7 @@ impl ScreenArt {
         for m in TRADE_MODES {
             trade_actions.push((m, img(m.action_art(), pal, &mut up)?));
         }
+        let containers = load_cif_arts(&read, pal, "INVE16I0.CIF", &mut up).ok();
         Ok(ScreenArt {
             title: img("TITL00I0.IMG", pal, &mut up)?,
             menu: img("PICK03I0.IMG", pal, &mut up)?,
@@ -181,7 +184,8 @@ impl ScreenArt {
                 guild_member: img(dfo_ui::shops::GUILD_MEMBER_IMG, pal, &mut up)?,
             },
             marker: MarkerParts { disc: up(&disc_image(64)), arrow, stamp: None },
-            container: load_cif_arts(&read, pal, "INVE16I0.CIF", &mut up).ok().and_then(|c| c.get(9).copied()),
+            container: containers.as_ref().and_then(|c| c.get(9).copied()),
+            ground: containers.as_ref().and_then(|c| c.get(2).copied()),
             automap: AutomapArt {
                 background: img("AMAP00I0.IMG", pal, &mut up)?,
                 compass: img("COMPASS.IMG", pal, &mut up)?,
