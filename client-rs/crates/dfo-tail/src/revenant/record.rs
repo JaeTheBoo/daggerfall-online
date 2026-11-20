@@ -97,7 +97,7 @@ pub fn revenant_speaks(t: Option<&Value>) -> bool {
 
 /// `firstWord(s)`.
 pub fn first_word(s: Option<&str>) -> String {
-    s.unwrap_or("").split(crate::decor::val::is_js_space).find(|w| !w.is_empty()).unwrap_or("stranger").to_string()
+    s.unwrap_or("").split(dfo_items::js::is_js_space).find(|w| !w.is_empty()).unwrap_or("stranger").to_string()
 }
 
 /// `capFirst(s)`.
@@ -121,7 +121,7 @@ pub fn join_name(given: &str, epithet: &str) -> String {
 
 /// `allyName(v)`.
 pub fn ally_name(v: Option<&Value>) -> Option<String> {
-    let s = str_of(v)?.trim_matches(crate::decor::val::is_js_space);
+    let s = str_of(v)?.trim_matches(dfo_items::js::is_js_space);
     (!s.is_empty()).then(|| js::slice_units(s, ALLY_MAX))
 }
 
@@ -224,7 +224,7 @@ pub fn revenant_given_name(id: &str, t: i64, female: bool) -> String {
         let roll = f64::from((h >> 8) % 2) / 2.0;
         monster_name(&mut rng, 8 + (roll * 2.0).floor() as usize, female)
     };
-    let name = name.trim_matches(crate::decor::val::is_js_space);
+    let name = name.trim_matches(dfo_items::js::is_js_space);
     if name.is_empty() {
         "Nameless".into()
     } else {

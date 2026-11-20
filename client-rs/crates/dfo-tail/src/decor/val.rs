@@ -1,6 +1,7 @@
 //! Reading a `serde_json::Value` as the JS reads a value of unknown shape: truthiness, `Number(v)`, `String(v)`, `===`
 //! and `Number.isSafeInteger`. Shared by the decor and the yards ports.
 
+pub use dfo_items::js::{is_js_space, trim};
 use serde_json::{Map, Value};
 
 /// The largest safe integer.
@@ -54,20 +55,6 @@ pub fn safe_int(v: Option<&Value>) -> Option<f64> {
 /// `Number.isSafeInteger(x)` for a number.
 pub fn safe_num(x: f64) -> bool {
     x.is_finite() && x.trunc() == x && x.abs() <= SAFE_MAX
-}
-
-/// A JS WhiteSpace or LineTerminator (what `\s` and `trim` take).
-pub fn is_js_space(c: char) -> bool {
-    matches!(
-        c,
-        '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'
-            ..='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}'
-    )
-}
-
-/// `s.trim()`.
-pub fn trim(s: &str) -> &str {
-    s.trim_matches(is_js_space)
 }
 
 /// `Number(s)` for a string.

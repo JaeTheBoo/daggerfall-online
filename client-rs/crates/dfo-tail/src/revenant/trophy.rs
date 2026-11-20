@@ -168,7 +168,7 @@ pub fn trophy_name(rules: &ItemRules, r: Option<&Value>, template_index: f64) ->
         None
     };
     let given = g.map_or_else(|| "Nameless".to_string(), |v| js_string(Some(v)));
-    let given = given.trim_matches(crate::decor::val::is_js_space);
+    let given = given.trim_matches(dfo_items::js::is_js_space);
     let given = if given.is_empty() { "Nameless" } else { given };
     format!("{} {noun}", possessive(given))
 }

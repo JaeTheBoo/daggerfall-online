@@ -661,7 +661,7 @@ pub fn rumor_words(r: &Value, dx: f64, dy: f64, weak: Option<bool>) -> String {
             name_of(r),
             ambition_rumor(ambition_of(str_of(get(Some(r), "personality"))))
         )
-        .trim_matches(crate::decor::val::is_js_space)
+        .trim_matches(dfo_items::js::is_js_space)
         .to_string()
     };
     if let Some(named) = weak {
