@@ -30,6 +30,8 @@ pub struct NetWorld {
     sky: Sky,
     player: Option<Player>,
     door: Option<String>,
+    /// The travel map's circles ([`NetWorld::set_map_marks`]), kept across sheets as the door is.
+    marks: Vec<dfo_intent::MapMark>,
     watch: AcquireWatch,
     /// The rows the DFO windows were shown, which a press's route reads.
     pub books: UiBooks,
@@ -172,11 +174,12 @@ impl NetWorld {
         self.chat.push(tab, &Said::of_relay(line), false);
     }
 
-    /// The player's sheet as the game holds it; the open door stays on it, and each item's picture is drawn for
-    /// the player's body ([`crate::item_icons::fill_icons`]).
+    /// The player's sheet as the game holds it; the open door and the map's circles stay on it, and each item's
+    /// picture is drawn for the player's body ([`crate::item_icons::fill_icons`]).
     pub fn set_player(&mut self, player: Option<Player>) {
         self.player = player.map(|mut p| {
             p.door = self.door.clone();
+            p.map_marks = self.marks.clone();
             crate::item_icons::fill_icons(&mut p);
             p
         });
@@ -188,6 +191,15 @@ impl NetWorld {
             p.door = door.clone();
         }
         self.door = door;
+    }
+
+    /// The world's bounty marks and the revenant lairs heard of, as the JS hands the maps them
+    /// ([`crate::window_fields::map_marks`]): the travel map's circles.
+    pub fn set_map_marks(&mut self, bounties: &[serde_json::Value], revenants: &[serde_json::Value]) {
+        self.marks = crate::window_fields::map_marks(bounties, revenants);
+        if let Some(p) = self.player.as_mut() {
+            p.map_marks = self.marks.clone();
+        }
     }
 
     /// The request a DFO window's press makes (`ui::route`), read against the rows the window was shown.

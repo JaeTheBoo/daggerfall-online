@@ -25,6 +25,9 @@ dfo-ui-social = { path = "../dfo-ui-social" }
 # the market's courier fee and fill tax, the Sellsword fee cap the social routes hold a press to (ui/social.rs)
 dfo-economy = { path = "../dfo-economy" }
 dfo-seats = { path = "../dfo-seats" }
+# the enhanced pack page (packPages.js pageOf) and the struck-part tables the armour figure weighs (window_fields.rs)
+dfo-scenerules = { path = "../dfo-scenerules" }
+dfo-combat = { path = "../dfo-combat" }
 # the hub's social picture (net/social.js SocialState), which the social book words (social_book.rs)
 dfo-society = { path = "../dfo-society" }
 # a fresh request id, as crypto.getRandomValues (ui/rids.rs)

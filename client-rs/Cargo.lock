@@ -752,12 +752,14 @@ dependencies = [
 name = "dfo-net"
 version = "0.1.0"
 dependencies = [
+ "dfo-combat",
  "dfo-economy",
  "dfo-intent",
  "dfo-items",
  "dfo-js",
  "dfo-loot",
  "dfo-realm",
+ "dfo-scenerules",
  "dfo-seats",
  "dfo-sheet",
  "dfo-society",
