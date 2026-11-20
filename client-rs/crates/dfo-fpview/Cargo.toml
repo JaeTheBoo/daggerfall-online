@@ -1,0 +1,20 @@
+[package]
+name = "dfo-fpview"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The first-person weapon view: the swing machine's frame clock, the item's animation set, the metal dye, Weapon Widget's sheathe, bob and inertia, and the arm's pace tables. Display only."
+
+[dependencies]
+dfo-assets = { path = "../dfo-assets" }
+# The weapon tables and the screen placement live in dfo-render's fp_weapon; this crate feeds them.
+dfo-render = { path = "../dfo-render" }
+# apply_dye_to_index: ChangeDye's metal tables.
+dfo-ui = { path = "../dfo-ui" }
+# jsmath: Math.hypot and Math.sin as V8 computes them, for the bit-for-bit match with the JS.
+dfo-mw = { path = "../dfo-mw" }
+
+[dev-dependencies]
+# Exact float parsing: the fixtures hold JS doubles that must read back bit for bit.
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+png = "0.18"

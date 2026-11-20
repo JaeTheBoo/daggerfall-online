@@ -8,6 +8,7 @@ members = [
     "crates/dfo-combat",
     "crates/dfo-economy",
     "crates/dfo-events",
+    "crates/dfo-fpview",
     "crates/dfo-hosts",
     "crates/dfo-intent",
     "crates/dfo-items",

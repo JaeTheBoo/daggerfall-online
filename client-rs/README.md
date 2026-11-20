@@ -240,3 +240,8 @@ The servers roll and award loot; the client keeps these rolls to show and predic
 `conformance/loot.fixture.mjs` runs each `conformance/loot/<part>.mjs` against the JS; the fixtures read ARENA2 and
 stay out of git, so run the fixture script before `cargo test -p dfo-loot`. `data/*.json` are copies of the JS's
 constant tables; a test fails when the JS changes one, then copy the fixture's dump over it.
+- `crates/dfo-fpview`: the first-person weapon view: the swing machine's frame clock (`src/characters/weaponStates.js`),
+  the item's animation set and metal dye (`src/combat/fpsWeapon.js`), the sprite through dfo-render's `fp_weapon`,
+  Weapon Widget's sheathe, bob and inertia, and the Morrowind arm's pace tables (`src/combat/fpArm.js`).
+  `conformance/assets/fpview.mjs` traces the JS. `cargo run -p dfo-fpview --example snap -- <dir>` shoots every
+  weapon type mid-swing.

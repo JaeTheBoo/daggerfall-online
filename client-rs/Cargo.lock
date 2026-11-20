@@ -566,6 +566,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-fpview"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-mw",
+ "dfo-render",
+ "dfo-ui",
+ "png",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-hosts"
 version = "0.1.0"
 dependencies = [
