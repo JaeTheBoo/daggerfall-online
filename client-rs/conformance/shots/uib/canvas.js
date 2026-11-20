@@ -3,7 +3,7 @@
 // art deps ({ renderer, fetchBytes, palette }) so a window can preload its IMG or CIF art.
 import { getBytes } from '/src/scenes/dataSource.js';
 
-export async function cardsCanvas(make) {
+export async function canvasShot(make) {
   if (!/[?&]skin=/.test(location.search)) history.replaceState(null, '', `${location.pathname}${location.search}&skin=classic`);
   const [{ Renderer }, { makeFont }, { FntFile }, { UP_Y }, { DFPalette }] = await Promise.all([
     import('/src/render/renderer.js'), import('/src/ui/text.js'), import('/src/formats/fntFile.js'),

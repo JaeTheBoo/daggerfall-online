@@ -2,3 +2,6 @@
 //!
 //! Drawing and input only: state comes in as plain structs, every press goes out as a request
 //! ([`dfo_intent::UiAsk`] for the server). Nothing here decides a price, an amount or an outcome.
+pub mod flow;
+pub mod gambit;
+pub mod tavern;
