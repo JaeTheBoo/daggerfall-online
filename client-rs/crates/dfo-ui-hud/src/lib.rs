@@ -5,7 +5,10 @@
 
 pub mod escort;
 pub mod fps;
+pub mod gfx_prep;
 pub mod iliac;
+pub mod mode_wheel;
 pub mod kit;
 pub mod layout;
+pub mod staff_tags;
 pub mod tips;

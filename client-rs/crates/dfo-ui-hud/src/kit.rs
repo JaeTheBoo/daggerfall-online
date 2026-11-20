@@ -97,3 +97,22 @@ pub fn ellipsis(font: &Font, s: &str, size: f64, w: f64) -> String {
 pub fn wrap(font: &Font, s: &str, size: f64, w: f64) -> Vec<String> {
     dfo_ui::text::wrap_text(&font.fnt, s, w / scale_for(font, size))
 }
+
+/// A straight `w`-pixel line from `(x0, y0)` to `(x1, y1)`, as one square a pixel step (the JS strokes it on a canvas).
+pub fn line(out: &mut Quads, (x0, y0): (f64, f64), (x1, y1): (f64, f64), w: f64, color: [f64; 4]) {
+    let n = (x1 - x0).abs().max((y1 - y0).abs()).ceil().max(1.0);
+    for i in 0..=n as usize {
+        let t = i as f64 / n;
+        fill(out, [x0 + (x1 - x0) * t - w / 2.0, y0 + (y1 - y0) * t - w / 2.0, w, w], color);
+    }
+}
+
+/// A filled disc of radius `r` at `(cx, cy)`, one row a pixel.
+pub fn disc(out: &mut Quads, (cx, cy): (f64, f64), r: f64, color: [f64; 4]) {
+    let mut y = -r;
+    while y < r {
+        let half = (r * r - (y + 0.5) * (y + 0.5)).max(0.0).sqrt();
+        fill(out, [cx - half, cy + y, half * 2.0, 1.0], color);
+        y += 1.0;
+    }
+}
