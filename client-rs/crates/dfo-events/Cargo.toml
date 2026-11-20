@@ -7,6 +7,8 @@ description = "World event rules the client shows and predicts: gates, Elite Gat
 
 [dependencies]
 dfo-motor = { path = "../dfo-motor" }
+# the name filter a tamed dragon's name passes on the wire (dragon/keep_wire.rs)
+dfo-items = { path = "../dfo-items" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 

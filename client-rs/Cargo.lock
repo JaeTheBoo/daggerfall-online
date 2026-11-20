@@ -537,6 +537,7 @@ dependencies = [
 name = "dfo-events"
 version = "0.1.0"
 dependencies = [
+ "dfo-items",
  "dfo-motor",
  "serde",
  "serde_json",
