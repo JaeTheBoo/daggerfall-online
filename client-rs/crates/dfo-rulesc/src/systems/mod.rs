@@ -16,6 +16,7 @@ pub mod discovery;
 pub mod naval;
 pub mod physical_items;
 pub mod port_books;
+pub mod potions;
 pub mod rarity_tier;
 pub mod revenant;
 pub mod sea;
