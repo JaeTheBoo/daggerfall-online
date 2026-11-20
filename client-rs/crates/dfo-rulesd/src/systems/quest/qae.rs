@@ -102,8 +102,13 @@ pub fn parse_qae(source: &str) -> Option<QaeAction> {
         let (hours, minutes) = (clamp(group(&g, "hours"), f64::INFINITY), clamp(group(&g, "minutes"), f64::INFINITY));
         let (hours_to, minutes_to) = (clamp(group(&g, "hoursTo"), 23.0), clamp(group(&g, "minutesTo"), 59.0));
         let saying_id = group(&g, "sayingID").unwrap_or(0.0);
-        return (hours + minutes + hours_to + minutes_to != 0.0)
-            .then_some(QaeAction::RaiseTime { hours, minutes, hours_to, minutes_to, saying_id });
+        return (hours + minutes + hours_to + minutes_to != 0.0).then_some(QaeAction::RaiseTime {
+            hours,
+            minutes,
+            hours_to,
+            minutes_to,
+            saying_id,
+        });
     }
     if let Some(g) = match_alternatives(&REDUCE_FATIGUE, source) {
         return Some(QaeAction::ReducePlayerFatigue {

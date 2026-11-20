@@ -117,9 +117,9 @@ impl TopicHost for Host {
             .collect()
     }
     fn exterior_buildings(&self) -> Option<Vec<(i32, i32)>> {
-        self.e("exterior").as_array().map(|a| {
-            a.iter().map(|p| (p[0].as_i64().unwrap() as i32, p[1].as_i64().unwrap() as i32)).collect()
-        })
+        self.e("exterior")
+            .as_array()
+            .map(|a| a.iter().map(|p| (p[0].as_i64().unwrap() as i32, p[1].as_i64().unwrap() as i32)).collect())
     }
     fn faction_caption(&self, id: i32) -> String {
         self.captions[&id].clone()
@@ -249,10 +249,12 @@ fn run(args: &[Value], captions: &HashMap<i32, String>) -> Value {
                 }
                 Value::Null
             }
-            "isBuilding" => {
-                serde_json::to_value(tree.is_building_quest_resource(a[0].as_i64().unwrap(), a[1].as_i64().unwrap(), &host))
-                    .unwrap()
-            }
+            "isBuilding" => serde_json::to_value(tree.is_building_quest_resource(
+                a[0].as_i64().unwrap(),
+                a[1].as_i64().unwrap(),
+                &host,
+            ))
+            .unwrap(),
             "hint" => {
                 let infos = &mut tree.dict_quest_info.iter_mut().find(|(q, _)| *q == id()).unwrap().1;
                 infos.iter_mut().find(|(n, _)| *n == s(1)).unwrap().1.hint = a[2].as_i64().unwrap() as i32;
@@ -260,13 +262,19 @@ fn run(args: &[Value], captions: &HashMap<i32, String>) -> Value {
             }
             "personKey" => match tree.get_person_resource(id(), &s(1), &host) {
                 Ok(r) => match r.view {
-                    ResourceView::Person(p) => tree.get_person_building_key(id(), &p, &host).map_or_else(err, |k| json!(k)),
+                    ResourceView::Person(p) => {
+                        tree.get_person_building_key(id(), &p, &host).map_or_else(err, |k| json!(k))
+                    }
                     _ => Value::Null,
                 },
                 Err(e) => err(e),
             },
-            "buildingType" => tree.get_building_type_for_building_key(a[0].as_i64().unwrap(), &host).map_or_else(err, |t| json!(t)),
-            "buildingName" => tree.get_building_name_for_building_key(a[0].as_i64().unwrap(), &host).map_or_else(err, |t| json!(t)),
+            "buildingType" => {
+                tree.get_building_type_for_building_key(a[0].as_i64().unwrap(), &host).map_or_else(err, |t| json!(t))
+            }
+            "buildingName" => {
+                tree.get_building_name_for_building_key(a[0].as_i64().unwrap(), &host).map_or_else(err, |t| json!(t))
+            }
             "checks" => check_all(&mut tree, &host),
             "save" => tree.save_data(),
             "restore" => {
@@ -305,10 +313,7 @@ fn run(args: &[Value], captions: &HashMap<i32, String>) -> Value {
 #[test]
 fn topic_tree_matches_the_js() {
     let all = common::cases("quest_topic_tree.json");
-    let captions: HashMap<i32, String> = all
-        .iter()
-        .find(|c| c[0] == "captions")
-        .unwrap()[2]
+    let captions: HashMap<i32, String> = all.iter().find(|c| c[0] == "captions").unwrap()[2]
         .as_object()
         .unwrap()
         .iter()
@@ -316,7 +321,9 @@ fn topic_tree_matches_the_js() {
         .collect();
     common::check("quest_topic_tree.json", 5, |name, args| match name {
         "captions" => json!(captions.iter().map(|(k, v)| (k.to_string(), json!(v))).collect::<Map<_, _>>()),
-        "infoType" => json!([info_type::PERSON, info_type::LOCATION, info_type::THING, info_type::NOT_SET, info_type::NOT_SET]),
+        "infoType" => {
+            json!([info_type::PERSON, info_type::LOCATION, info_type::THING, info_type::NOT_SET, info_type::NOT_SET])
+        }
         "run" => {
             let out = run(args, &captions);
             if let Ok(d) = std::env::var("QUEST_DUMP") {

@@ -48,7 +48,9 @@ pub fn mark_own_clock(node: &mut Value, own_seconds: f64) {
     match node {
         Value::Array(a) => a.iter_mut().for_each(|v| mark_own_clock(v, own_seconds)),
         Value::Object(o) => {
-            if o.contains_key("questName") && o.contains_key("questStartTime") && o.get("ownSecondsAt").and_then(Value::as_f64).is_none()
+            if o.contains_key("questName")
+                && o.contains_key("questStartTime")
+                && o.get("ownSecondsAt").and_then(Value::as_f64).is_none()
             {
                 o.insert("ownSecondsAt".into(), num(own_seconds));
             }
@@ -79,4 +81,3 @@ pub fn quest_block_on_own_clock(snap: &Value) -> Value {
     mark_own_clock(&mut copy, own.floor() * 60.0);
     copy
 }
-

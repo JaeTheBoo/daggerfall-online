@@ -55,9 +55,9 @@ fn quest_lists_match_the_js() {
             json!({ "guilds": pools(&l.guilds), "social": pools(&l.social),
                     "init": l.init.iter().map(row).collect::<Vec<_>>() })
         }
-        "meta" => base
-            .find_quest_meta(netkit::st(args, 0))
-            .map_or(Value::Null, |m| json!([m.scope, m.group, m.quest.name])),
+        "meta" => {
+            base.find_quest_meta(netkit::st(args, 0)).map_or(Value::Null, |m| json!([m.scope, m.group, m.quest.name]))
+        }
         "guildPool" | "socialPool" => {
             let mut l = load(&registered, &mods, netkit::b(args, 0));
             let g = f(&args[1]) as i32;

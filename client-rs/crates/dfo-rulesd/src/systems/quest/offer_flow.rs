@@ -77,14 +77,21 @@ pub struct GuildView {
 /// A step the UI host shows. `Offer` holds the drawn quest until the answer.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Step {
-    Close { reason: Option<&'static str>, quest: Option<String> },
+    Close {
+        reason: Option<&'static str>,
+        quest: Option<String>,
+    },
     Offer,
     Fail,
     GettingQuests,
     PickQuest(Vec<String>),
     /// Accepted: the AcceptQuest popup shows where the message is there; the quest is started either way.
-    Accepted { popup: bool },
-    Refused { popup: bool },
+    Accepted {
+        popup: bool,
+    },
+    Refused {
+        popup: bool,
+    },
 }
 
 const BARE_CLOSE: Step = Step::Close { reason: None, quest: None };

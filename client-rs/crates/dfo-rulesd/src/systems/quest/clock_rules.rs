@@ -229,7 +229,13 @@ fn questor_seats(q: &Quest, world: &dyn TripWorld) -> Vec<Pixel> {
 /// `travelTimeSeconds`: a travel clock's seconds. `place` one Place's symbol name (one way, or 2.5 times with
 /// `return_trip`), or `None` for every Place summed (and, with `home`, the way back to each questor's seat), then
 /// 2.5 times. A place whose location cannot be found counts 0; a quest with no Place answers 0.
-pub fn travel_time_seconds(q: &Quest, place: Option<&str>, return_trip: bool, home: bool, world: &dyn TripWorld) -> i64 {
+pub fn travel_time_seconds(
+    q: &Quest,
+    place: Option<&str>,
+    return_trip: bool,
+    home: bool,
+    world: &dyn TripWorld,
+) -> i64 {
     let Some(name) = place else {
         let places: Vec<&str> =
             q.resources.iter().filter(|r| r.place().is_some()).map(|r| r.symbol.name.as_str()).collect();

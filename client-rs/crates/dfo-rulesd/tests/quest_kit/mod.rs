@@ -21,7 +21,11 @@ pub fn tables() -> &'static QuestTables {
 pub fn lines(name: &str) -> Vec<String> {
     let bytes = std::fs::read(root().join(format!("vendor/dfu-quests/Quests/{name}.txt"))).expect("quest text");
     let text = String::from_utf8_lossy(&bytes);
-    text.strip_prefix('\u{feff}').unwrap_or(&text).split('\n').map(|l| l.strip_suffix('\r').unwrap_or(l).to_string()).collect()
+    text.strip_prefix('\u{feff}')
+        .unwrap_or(&text)
+        .split('\n')
+        .map(|l| l.strip_suffix('\r').unwrap_or(l).to_string())
+        .collect()
 }
 
 /// A world with every answer the headless one.

@@ -70,7 +70,9 @@ pub enum Effect {
     /// Hand the queued spells `from..to` to the body.
     CastSpells(usize, usize),
     /// Land the foe's cloned item queue on the corpse (true) or the living body.
-    AddItems { corpse: bool },
+    AddItems {
+        corpse: bool,
+    },
     SetNonHostile,
     SetInjured,
     ZeroHealth,
@@ -172,12 +174,7 @@ pub fn do_click(v: &ClickView) -> Click {
         return Click::default();
     }
     let direct = v.has_target && !v.shelved && !v.quest_complete;
-    Click {
-        click_resource: direct,
-        transfer_item: direct && v.is_item,
-        broadcast: v.individual_faction,
-        found: direct,
-    }
+    Click { click_resource: direct, transfer_item: direct && v.is_item, broadcast: v.individual_faction, found: direct }
 }
 
 /// `clickAllIndividualNPCs`: (quest index, resource index) of every running quest's individual Person of the

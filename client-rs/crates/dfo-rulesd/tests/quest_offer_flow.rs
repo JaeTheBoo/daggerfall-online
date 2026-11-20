@@ -10,7 +10,8 @@ use serde_json::{json, Value};
 
 use common::f;
 
-const FATES: [&str; 11] = ["ok", "ok", "ok", "throw", "null", "nomsg", "noaccept", "norefuse", "nosource", "label", "local"];
+const FATES: [&str; 11] =
+    ["ok", "ok", "ok", "throw", "null", "nomsg", "noaccept", "norefuse", "nosource", "label", "local"];
 
 fn fate_of(name: &str, seed: u32) -> &'static str {
     let mut h = seed;

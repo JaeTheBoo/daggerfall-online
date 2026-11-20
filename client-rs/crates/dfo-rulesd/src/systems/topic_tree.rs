@@ -52,8 +52,8 @@ pub mod hint_type {
 
 /// `INFO_FACTION_IDS`: the 34 "tell me about" organizations.
 pub const INFO_FACTION_IDS: [i32; 34] = [
-    42, 40, 108, 129, 306, 353, 41, 67, 82, 84, 88, 92, 94, 106, 36, 83, 85, 89, 93, 95, 99, 107, 37, 368, 408, 409, 410,
-    411, 413, 414, 415, 416, 417, 98,
+    42, 40, 108, 129, 306, 353, 41, 67, 82, 84, 88, 92, 94, 106, 36, 83, 85, 89, 93, 95, 99, 107, 37, 368, 408, 409,
+    410, 411, 413, 414, 415, 416, 417, 98,
 ];
 
 /// `FACTIONS_AND_BUILDINGS`: 8 temples, 10 knightly orders, the two guilds, 10 store building types.
@@ -109,8 +109,8 @@ pub const ANY: &str = "Any %s";
 
 /// `BUILDING_TYPES` in its declaration order (the location list's group walk).
 pub const BUILDING_TYPES: [i32; 33] = [
-    -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 0x74, 0xdf, 0xf9, 0xfa,
-    0xfffd, 0xfffe, 0xffff,
+    -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 0x74, 0xdf, 0xf9,
+    0xfa, 0xfffd, 0xfffe, 0xffff,
 ];
 const PALACE: i32 = 16;
 const FURNITURE_STORE: i32 = 7;
@@ -202,7 +202,12 @@ impl Default for ListItem {
 }
 
 fn back_item() -> ListItem {
-    ListItem { kind: list_item_type::NAVIGATION_BACK, caption: Some(PREVIOUS_LIST.into()), has_parent: true, ..ListItem::default() }
+    ListItem {
+        kind: list_item_type::NAVIGATION_BACK,
+        caption: Some(PREVIOUS_LIST.into()),
+        has_parent: true,
+        ..ListItem::default()
+    }
 }
 
 fn local_building(caption: &str, building_key: i64) -> ListItem {
@@ -215,7 +220,12 @@ fn local_building(caption: &str, building_key: i64) -> ListItem {
 }
 
 fn group(caption: &str) -> ListItem {
-    ListItem { kind: list_item_type::ITEM_GROUP, caption: Some(caption.into()), list_child_items: Some(vec![]), ..ListItem::default() }
+    ListItem {
+        kind: list_item_type::ITEM_GROUP,
+        caption: Some(caption.into()),
+        list_child_items: Some(vec![]),
+        ..ListItem::default()
+    }
 }
 
 /// A quest Place's site as the topics read it (`siteDetails`).
@@ -488,7 +498,14 @@ impl TopicTree {
             host.add_or_replace_quest_progress_rumor(quest_id, m);
         }
         for (r, info, rumors) in resources {
-            self.add_quest_topic_with_info_and_rumors(quest_id, &r.name, r.info_type(), info.clone(), rumors.clone(), host);
+            self.add_quest_topic_with_info_and_rumors(
+                quest_id,
+                &r.name,
+                r.info_type(),
+                info.clone(),
+                rumors.clone(),
+                host,
+            );
         }
     }
 
@@ -609,7 +626,12 @@ impl TopicTree {
     }
 
     /// `getPersonResource`: the Person of that name, or C#'s (misnamed) error.
-    pub fn get_person_resource(&self, quest_id: u64, name: &str, host: &dyn TopicHost) -> Result<TopicResource, String> {
+    pub fn get_person_resource(
+        &self,
+        quest_id: u64,
+        name: &str,
+        host: &dyn TopicHost,
+    ) -> Result<TopicResource, String> {
         let Some(list) = self.quest(quest_id) else {
             return Err(format!("GetBuildingKeyForPersonResource(): Could not find quest with questID {quest_id}"));
         };
@@ -622,14 +644,21 @@ impl TopicTree {
             ));
         };
         if info.resource_type != info_type::PERSON {
-            return Err("GetBuildingKeyForPersonResource(): Resource is not of type Person but was expected to be".into());
+            return Err(
+                "GetBuildingKeyForPersonResource(): Resource is not of type Person but was expected to be".into()
+            );
         }
         resource_of(host, quest_id, name).filter(|_| info.linked).ok_or_else(|| "no resource".to_string())
     }
 
     /// `getPersonBuildingKey`: a questor's stored key, else its home building found by name (0 for none); anyone else
     /// through their assigned Place.
-    pub fn get_person_building_key(&mut self, quest_id: u64, p: &PersonView, host: &dyn TopicHost) -> Result<i64, String> {
+    pub fn get_person_building_key(
+        &mut self,
+        quest_id: u64,
+        p: &PersonView,
+        host: &dyn TopicHost,
+    ) -> Result<i64, String> {
         if p.is_questor {
             if p.questor_building_key != 0 {
                 return Ok(p.questor_building_key);
@@ -641,9 +670,16 @@ impl TopicTree {
     }
 
     /// `getPersonSiteDetails`.
-    pub fn get_person_site_details(&self, quest_id: u64, p: &PersonView, host: &dyn TopicHost) -> Result<SiteView, String> {
+    pub fn get_person_site_details(
+        &self,
+        quest_id: u64,
+        p: &PersonView,
+        host: &dyn TopicHost,
+    ) -> Result<SiteView, String> {
         let Some(place) = &p.assigned_place else {
-            return Err("GetBuildingKeyForPersonResource(): Resource is not of type Person but was expected to be".into());
+            return Err(
+                "GetBuildingKeyForPersonResource(): Resource is not of type Person but was expected to be".into()
+            );
         };
         host.place(quest_id, place).ok_or_else(|| "no place".to_string())
     }
@@ -719,7 +755,8 @@ impl TopicTree {
 
     /// `resetNPCKnowledge`: all four lists forgotten, and a deferred rebuild asked for.
     pub fn reset_npc_knowledge(&mut self) {
-        for list in [&mut self.list_location, &mut self.list_person, &mut self.list_thing, &mut self.list_tell_me_about] {
+        for list in [&mut self.list_location, &mut self.list_person, &mut self.list_thing, &mut self.list_tell_me_about]
+        {
             reset_knowledge(list);
         }
         self.rebuild_topic_lists = true;
@@ -750,7 +787,8 @@ impl TopicTree {
     /// `checkNPCisInSameBuildingAsTopic`: marks and answers whether the topic stands in the building the player is in.
     pub fn check_npc_is_in_same_building_as_topic(&self, item: &mut ListItem, host: &dyn TopicHost) -> bool {
         use question_type::*;
-        if !host.is_player_inside() || ![LOCAL_BUILDING, PERSON, QUEST_PERSON, QUEST_LOCATION].contains(&item.question_type)
+        if !host.is_player_inside()
+            || ![LOCAL_BUILDING, PERSON, QUEST_PERSON, QUEST_LOCATION].contains(&item.question_type)
         {
             return false;
         }
@@ -831,7 +869,11 @@ impl TopicTree {
     pub fn assemble_topiclist_tell_me_about(&mut self, host: &dyn TopicHost) {
         let mut list = vec![
             ListItem { question_type: question_type::NEWS, caption: Some(ANY_NEWS.into()), ..ListItem::default() },
-            ListItem { question_type: question_type::WHERE_AM_I, caption: Some(WHERE_AM_I.into()), ..ListItem::default() },
+            ListItem {
+                question_type: question_type::WHERE_AM_I,
+                caption: Some(WHERE_AM_I.into()),
+                ..ListItem::default()
+            },
         ];
         for (qid, infos) in &self.dict_quest_info {
             if host.quest_shelved(*qid) {
@@ -961,7 +1003,11 @@ impl TopicTree {
                 };
                 if info.available_for_dialog && info.has_entry_in_where_is {
                     if !general_made {
-                        list.push(ListItem { kind: list_item_type::ITEM_GROUP, caption: Some(GENERAL.into()), ..ListItem::default() });
+                        list.push(ListItem {
+                            kind: list_item_type::ITEM_GROUP,
+                            caption: Some(GENERAL.into()),
+                            ..ListItem::default()
+                        });
                         shared = Some(list.len() - 1);
                         general_made = true;
                     }
@@ -973,7 +1019,11 @@ impl TopicTree {
         let palaces: Vec<&BuildingInfo> = buildings.iter().filter(|b| b.building_type == PALACE).collect();
         if !palaces.is_empty() {
             if !general_made {
-                list.push(ListItem { kind: list_item_type::ITEM_GROUP, caption: Some(GENERAL.into()), ..ListItem::default() });
+                list.push(ListItem {
+                    kind: list_item_type::ITEM_GROUP,
+                    caption: Some(GENERAL.into()),
+                    ..ListItem::default()
+                });
                 shared = Some(list.len() - 1);
             }
             // a group with no list here is the shared variable's last group; `shared` is always set by now
@@ -1157,6 +1207,7 @@ fn reset_knowledge(list: &mut [ListItem]) {
 
 /// `doesBuildingExistLocally`: false where the location is not loaded.
 pub fn does_building_exist_locally(searched: i32, by_type: bool, host: &dyn TopicHost) -> bool {
-    host.exterior_buildings()
-        .is_some_and(|bs| bs.iter().any(|&(faction, kind)| if by_type { kind == searched } else { faction == searched }))
+    host.exterior_buildings().is_some_and(|bs| {
+        bs.iter().any(|&(faction, kind)| if by_type { kind == searched } else { faction == searched })
+    })
 }

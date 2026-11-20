@@ -39,12 +39,8 @@ fn no_asks_again_matches_the_js() {
             let mut q = quest(args);
             let st = &args[2];
             let set: Vec<&str> = st["set"].as_array().unwrap().iter().map(|v| v.as_str().unwrap()).collect();
-            let done: Vec<(&str, usize)> = st["done"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(|p| (p[0].as_str().unwrap(), f(&p[1]) as usize))
-                .collect();
+            let done: Vec<(&str, usize)> =
+                st["done"].as_array().unwrap().iter().map(|p| (p[0].as_str().unwrap(), f(&p[1]) as usize)).collect();
             for t in &mut q.tasks {
                 t.triggered = set.contains(&t.symbol.name.as_str());
                 let tn = t.symbol.name.clone();

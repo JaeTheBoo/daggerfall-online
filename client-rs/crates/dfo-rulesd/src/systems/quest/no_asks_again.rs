@@ -9,9 +9,9 @@
 use std::collections::HashSet;
 
 use dfo_quest::action::{Action, Kind};
+use dfo_quest::quest::{Quest, Task, TaskType};
 use dfo_quest::questlines::sheets::sheet_for;
 use dfo_quest::questlines::state::QL_STAMP;
-use dfo_quest::quest::{Quest, Task, TaskType};
 use dfo_quest::text::Symbol;
 use serde_json::Value;
 
@@ -82,9 +82,7 @@ fn is_standard_no<'a>(q: &'a Quest, task: &Task, prompt: &Action) -> Option<&'a 
 pub fn clearing_no<'a>(q: &'a Quest, task: &Task, prompt: &Action) -> Option<&'a Task> {
     let no = is_standard_no(q, task, prompt)?;
     let clears_asking = |a: &Action| match &a.kind {
-        Kind::ClearTask(c) => {
-            !c.task_symbols.is_empty() && c.task_symbols.iter().all(|s| s.name == task.symbol.name)
-        }
+        Kind::ClearTask(c) => !c.task_symbols.is_empty() && c.task_symbols.iter().all(|s| s.name == task.symbol.name),
         _ => false,
     };
     (!no.actions.is_empty() && no.actions.iter().all(clears_asking) && times_named(q, &no.symbol.name) == 1)
