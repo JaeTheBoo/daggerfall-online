@@ -1,7 +1,9 @@
 //! The card panels' rules and words (`src/ui/card/cardTableHud.js`, `src/ui/card/cardBinderPage.js`): the quick stakes
 //! and raise sizes, the showdown's winners and lines, each event's log line, the relay's refusals in words, and the
-//! binder's deck refusals. The panels' layout, painting and `cardHudModel`'s rows are the UI crate's.
+//! binder's deck refusals, and the table panel's model (`cardHudModel`: what it shows and which presses are on). The
+//! panels' layout and painting are the UI crate's.
 
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::js::{as_num, round, strict_eq, truthy};
@@ -300,5 +302,404 @@ pub fn copies_allowed(tier: Option<&str>) -> u32 {
         1
     } else {
         2
+    }
+}
+
+// ── THE TABLE PANEL'S MODEL ─────────────────────────────────────────────────────────────────────────────────────
+
+/// The relay table's state as the panel reads it (`online` of `cardHudModel`).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct HudOnline {
+    pub waiting: bool,
+    /// Seconds left on my turn's clock (0 when none).
+    pub clock: f64,
+    pub error: Option<String>,
+    /// `false` when no chair is free for the regulars; unsaid is yes.
+    pub regulars: Option<bool>,
+    pub gold: bool,
+}
+
+/// `cardHudModel`'s input. `view` is the table's view (the session's `view()` serialised, or the relay table's), `legal`
+/// what the player may do now.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct HudIn {
+    /// `buyin`, `playing` or `over`.
+    pub phase: String,
+    pub view: Option<Value>,
+    pub legal: Option<Value>,
+    pub buy_in: Option<super::session::BuyIn>,
+    pub stakes: super::session::Stakes,
+    pub friendly: bool,
+    pub log: Vec<String>,
+    pub why: Option<String>,
+    pub refused: Option<String>,
+    pub online: Option<HudOnline>,
+    pub gold: bool,
+    pub staking: bool,
+    pub top_up: Option<f64>,
+    pub iliac: bool,
+    pub gambit: bool,
+    pub pack_price: Option<f64>,
+}
+
+/// A press on the panel. A raise carries its slider (`min`, `max`, `step`, `picks`); All in its `to`.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct HudAction {
+    pub id: String,
+    pub label: String,
+    pub enabled: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub step: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub picks: Option<Vec<Value>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub to: Option<f64>,
+}
+
+impl HudAction {
+    fn plain(id: &str, label: impl Into<String>, enabled: bool) -> Self {
+        HudAction {
+            id: id.into(),
+            label: label.into(),
+            enabled,
+            min: None,
+            max: None,
+            step: None,
+            picks: None,
+            to: None,
+        }
+    }
+}
+
+/// A seat on the panel. `cards` are card ids, -1 a card face down (the faces' words and colours are the render crate's,
+/// `src/render/cardFaces.js`).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct HudSeat {
+    pub name: Value,
+    pub you: bool,
+    pub stack: Value,
+    pub bet: Value,
+    pub button: bool,
+    /// `gone`, `won`, `out`, `folded`, `all in`, `to act` or empty.
+    pub state: String,
+    pub cards: Vec<i64>,
+}
+
+/// The buy-in's slider.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct HudBuyIn {
+    pub min: i64,
+    pub max: i64,
+    pub value: i64,
+    pub picks: Vec<Value>,
+}
+
+/// `src/ui/card/cardTableHud.js` `cardHudModel`'s answer: the panel as it stands. The buy-in phase carries `buy_in`;
+/// the others `seats`, `pot`, `board`, `street` and `log`.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HudModel {
+    pub phase: String,
+    pub title: String,
+    pub note: Option<String>,
+    pub unit: String,
+    /// `wait`, `warn`, `turn`, or none.
+    pub tone: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub buy_in: Option<HudBuyIn>,
+    pub message: String,
+    pub actions: Vec<HudAction>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seats: Option<Vec<HudSeat>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pot: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub board: Option<Vec<i64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub street: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub log: Option<Vec<String>>,
+}
+
+/// `src/ui/gambitTableWords.js` `playGambitWord` (its English words).
+const PLAY_GAMBIT: &str = "Play The King's Gambit";
+
+fn card_ids(v: Option<&Value>) -> Vec<i64> {
+    v.and_then(Value::as_array).map_or_else(Vec::new, |a| {
+        a.iter().map(|c| c.as_i64().filter(|c| super::law::is_card(*c)).unwrap_or(-1)).collect()
+    })
+}
+
+fn sum_of(list: Option<&Value>, key: &str) -> f64 {
+    list.and_then(Value::as_array).map_or(0.0, |a| a.iter().map(|x| as_num(x.get(key)).unwrap_or(f64::NAN)).sum())
+}
+
+/// `src/ui/card/cardTableHud.js` `cardHudModel`: the table's view as the rows, cards and presses the panel shows -
+/// every label and every enabled flag decided here.
+pub fn card_hud_model(p: &HudIn) -> HudModel {
+    let unit = if p.friendly { "chips" } else { "gold" };
+    let title = format!("Card table - {}/{} {unit}", p.stakes.sb, p.stakes.bb);
+    let refused = p.refused.as_deref().filter(|r| !r.is_empty());
+    let pack_price = p.pack_price.filter(|x| *x != 0.0 && !x.is_nan());
+    let note = if p.gold {
+        Some("A gold table. The realm holds your stake, and you keep what you have when you stand up.")
+    } else if p.online.is_some() {
+        Some("A friendly game with the room. No gold changes hands.")
+    } else if p.friendly {
+        Some("A friendly game. Online, no gold changes hands at a patrons' table.")
+    } else {
+        None
+    }
+    .map(String::from);
+    let pack_label = |x: f64| format!("Buy a card pack ({} gold)", say(Some(&super::js::num(x))));
+    if p.phase == "buyin" {
+        let tone = if p.staking {
+            Some("wait")
+        } else if refused.is_some() || p.buy_in.is_none() {
+            Some("warn")
+        } else {
+            None
+        };
+        let message = if p.staking {
+            "The realm is holding your stake...".to_string()
+        } else if let Some(r) = refused {
+            let tail = p.buy_in.map_or(String::new(), |b| format!(" (Buy in for {}-{} {unit}.)", b.min, b.max));
+            format!("{r}{tail}")
+        } else if let Some(b) = p.buy_in {
+            format!("Buy in for {}-{} {unit}.", b.min, b.max)
+        } else {
+            format!("You need {} {unit} to sit in at these stakes.", super::session::BUY_IN_MIN_BB * p.stakes.bb)
+        };
+        let mut actions = vec![HudAction::plain("deal", "Deal me in", p.buy_in.is_some() && !p.staking)];
+        if p.iliac {
+            actions.push(HudAction::plain("iliac", "Play Iliac Hand", !p.staking));
+        }
+        if p.gambit {
+            actions.push(HudAction::plain("gambit", PLAY_GAMBIT, !p.staking));
+        }
+        if let Some(x) = pack_price {
+            actions.push(HudAction::plain("pack", pack_label(x), !p.staking));
+        }
+        actions.push(HudAction::plain("stand", "Stand up", true));
+        return HudModel {
+            phase: p.phase.clone(),
+            title,
+            note,
+            unit: unit.into(),
+            tone: tone.map(String::from),
+            buy_in: p.buy_in.map(|b| HudBuyIn {
+                min: b.min,
+                max: b.max,
+                value: b.max.min(b.min.max(super::session::BUY_IN_START_BB * p.stakes.bb)),
+                picks: buy_in_picks(Some(b))
+                    .into_iter()
+                    .map(|k| serde_json::json!({"label": k.label, "value": k.value}))
+                    .collect(),
+            }),
+            message,
+            actions,
+            seats: None,
+            pot: None,
+            board: None,
+            street: None,
+            log: None,
+        };
+    }
+    let view = p.view.as_ref();
+    let legal = p.legal.as_ref().filter(|l| truthy(Some(l)));
+    let hand = view.and_then(|v| v.get("hand")).filter(|h| truthy(Some(h)));
+    let sd = if hand.is_none() { view.and_then(|v| v.get("showdown")).filter(|s| truthy(Some(s))) } else { None };
+    let vseats: Vec<Value> = view.and_then(|v| v.get("seats")).and_then(Value::as_array).cloned().unwrap_or_default();
+    let you = vseats.iter().position(|s| s.get("kind").and_then(Value::as_str) == Some("player"));
+    let won: Vec<Value> =
+        sd.map(|sd| showdown_winners(sd).into_iter().flat_map(|w| w.seats).collect()).unwrap_or_default();
+    let hand_seats = view.and_then(|v| v.get("handSeats")).and_then(Value::as_array).cloned().unwrap_or_default();
+    let index_in = |list: &[Value], i: usize| list.iter().position(|x| as_num(Some(x)) == Some(i as f64));
+    let to_act = hand.and_then(|h| as_num(h.get("toAct")));
+    let seats: Vec<HudSeat> = vseats
+        .iter()
+        .enumerate()
+        .map(|(i, s)| {
+            let k = index_in(&hand_seats, i);
+            let h = hand.zip(k).and_then(|(h, k)| h.get("seats").and_then(|x| x.get(k)));
+            let shown = sd.and_then(|sd| {
+                let sseats = sd.get("seats").and_then(Value::as_array).cloned().unwrap_or_default();
+                index_in(&sseats, i).and_then(|j| sd.get("holes").and_then(|hs| hs.get(j))).filter(|x| !x.is_null())
+            });
+            let state = if truthy(s.get("gone")) {
+                "gone"
+            } else if sd.is_some() {
+                if won.iter().any(|w| as_num(Some(w)) == Some(i as f64)) {
+                    "won"
+                } else {
+                    ""
+                }
+            } else if let Some(h) = h {
+                if truthy(h.get("folded")) {
+                    "folded"
+                } else if truthy(h.get("allIn")) {
+                    "all in"
+                } else if to_act == k.map(|k| k as f64) {
+                    "to act"
+                } else {
+                    ""
+                }
+            } else if hand.is_some() {
+                "out"
+            } else {
+                ""
+            };
+            let cards = if sd.is_some() {
+                card_ids(shown)
+            } else if let Some(h) = h.filter(|h| truthy(h.get("hole"))) {
+                card_ids(h.get("hole"))
+            } else if h.is_some_and(|h| !truthy(h.get("folded"))) {
+                vec![-1, -1]
+            } else {
+                Vec::new()
+            };
+            HudSeat {
+                name: s.get("name").cloned().unwrap_or(Value::Null),
+                you: Some(i) == you,
+                stack: h.map_or_else(|| s.get("stack"), |h| h.get("stack")).cloned().unwrap_or(Value::Null),
+                bet: h.and_then(|h| h.get("bet")).cloned().unwrap_or(Value::from(0)),
+                button: view.and_then(|v| as_num(v.get("button"))) == Some(i as f64),
+                state: state.into(),
+                cards,
+            }
+        })
+        .collect();
+    let pot = if let Some(h) = hand {
+        sum_of(h.get("seats"), "total")
+    } else if let Some(sd) = sd {
+        sum_of(sd.get("result").and_then(|r| r.get("pots")), "amount")
+    } else {
+        0.0
+    };
+    let present: Vec<HudSeat> = seats
+        .iter()
+        .zip(&vseats)
+        .filter(|(_, v)| v.get("kind").and_then(Value::as_str) != Some("empty"))
+        .map(|(s, _)| s.clone())
+        .collect();
+    let mut actions = Vec::new();
+    if let (true, Some(l)) = (p.phase == "playing", legal) {
+        actions.push(HudAction::plain("fold", "Fold", true));
+        let call = as_num(l.get("call")).unwrap_or(0.0);
+        if truthy(l.get("check")) {
+            actions.push(HudAction::plain("check", "Check", true));
+        } else {
+            actions.push(HudAction::plain("call", format!("Call {}", say(l.get("call"))), call > 0.0));
+        }
+        if let Some(r) = l.get("raise").filter(|r| truthy(Some(r))) {
+            let current_bet = hand.and_then(|h| as_num(h.get("currentBet"))).unwrap_or(0.0);
+            let step = 1f64.max(p.stakes.sb as f64);
+            let (min, max) = (as_num(r.get("min")).unwrap_or(0.0), as_num(r.get("max")).unwrap_or(0.0));
+            let range = super::law::RaiseRange { min: min as i64, max: max as i64 };
+            let picks = raise_picks(range, current_bet, call, pot, step)
+                .into_iter()
+                .map(|(label, to)| serde_json::json!({"label": label, "to": to}))
+                .collect();
+            actions.push(HudAction {
+                min: Some(min),
+                max: Some(max),
+                step: Some(step),
+                picks: Some(picks),
+                ..HudAction::plain("raise", if current_bet == 0.0 { "Bet" } else { "Raise to" }, true)
+            });
+            actions.push(HudAction {
+                to: Some(max),
+                ..HudAction::plain("allin", format!("All in ({})", say(r.get("max"))), true)
+            });
+        }
+    }
+    let online = p.online.as_ref();
+    if online.is_some_and(|o| o.waiting && o.regulars != Some(false)) {
+        actions.push(HudAction::plain("regulars", "Play the regulars", true));
+    }
+    if let Some(t) = p.top_up.filter(|t| p.phase == "playing" && *t > 0.0) {
+        actions.push(HudAction::plain("topup", format!("Top up {}", say(Some(&super::js::num(t)))), !p.staking));
+    }
+    let why = p.why.as_deref();
+    let in_hand = hand.is_some() && you.is_some_and(|y| index_in(&hand_seats, y).is_some());
+    if (online.is_some() && !in_hand) || (p.phase == "over" && why == Some("other game")) {
+        if p.iliac {
+            actions.push(HudAction::plain("iliac", "Play Iliac Hand", !p.staking));
+        }
+        if p.gambit {
+            actions.push(HudAction::plain("gambit", PLAY_GAMBIT, !p.staking));
+        }
+        if let Some(x) = pack_price {
+            actions.push(HudAction::plain("pack", pack_label(x), !p.staking));
+        }
+    }
+    actions.push(HudAction::plain("stand", if p.phase == "over" { "Leave the table" } else { "Stand up" }, true));
+    let names: Vec<String> = vseats.iter().map(|s| say(s.get("name"))).collect();
+    let message = if p.phase == "over" {
+        match why {
+            Some("broke") => "You are out of chips.".to_string(),
+            Some("empty") => "The table has emptied. Every patron is broke.".into(),
+            Some("stood") => "You were removed from the table.".into(),
+            Some("other game") => holdem_refusal("other game").unwrap_or_default().into(),
+            _ => "You leave the table.".into(),
+        }
+    } else if let Some(sd) = sd {
+        showdown_line(sd, &names, you.map_or(-1, |y| y as i64))
+    } else if online.is_some_and(|o| o.waiting) {
+        "Waiting for another player to sit down.".into()
+    } else if hand.is_none() {
+        "The next hand is being dealt...".into()
+    } else if legal.is_some() {
+        match online.map(|o| o.clock).filter(|c| *c != 0.0 && !c.is_nan()) {
+            Some(c) => format!("Your turn - {} s.", say(Some(&super::js::num(c)))),
+            None => "Your turn.".into(),
+        }
+    } else {
+        let who = seats.iter().find(|s| s.state == "to act").map_or("the table".to_string(), |s| say(Some(&s.name)));
+        format!("Waiting on {who}...")
+    };
+    let error = online.and_then(|o| o.error.as_deref()).filter(|e| !e.is_empty());
+    let tone = if error.is_some() && legal.is_none() {
+        Some("warn")
+    } else if p.phase == "playing" && legal.is_some() {
+        Some("turn")
+    } else {
+        None
+    };
+    let message = match error {
+        Some(e) if legal.is_none() => {
+            format!("{message} ({})", holdem_refusal(e).unwrap_or("The table refused that."))
+        }
+        _ => message,
+    };
+    let board = if let Some(h) = hand {
+        card_ids(h.get("board"))
+    } else if let Some(sd) = sd {
+        card_ids(sd.get("board"))
+    } else {
+        Vec::new()
+    };
+    let street =
+        hand.and_then(|h| h.get("street")).and_then(Value::as_str).map(String::from).or(sd.map(|_| "showdown".into()));
+    HudModel {
+        phase: p.phase.clone(),
+        title,
+        note,
+        unit: unit.into(),
+        tone: tone.map(String::from),
+        buy_in: None,
+        message,
+        actions,
+        seats: Some(present),
+        pot: Some(pot),
+        board: Some(board),
+        street,
+        log: Some(p.log[p.log.len().saturating_sub(6)..].to_vec()),
     }
 }

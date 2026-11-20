@@ -29,6 +29,19 @@ const save = (name, v) => writeFileSync(join(out, `${name}.json`), JSON.stringif
 const buf = new DataView(new ArrayBuffer(8));
 const hex = (x) => (buf.setFloat64(0, x), buf.getUint32(0).toString(16).padStart(8, '0') + buf.getUint32(4).toString(16).padStart(8, '0'));
 
+/** The table panel's model at a step: its flags drawn off the step's number (written down beside it), its card faces as
+ *  card ids (-1 face down - the faces' words are the render crate's). */
+const faceIds = (cs) => cs.map((c) => (c.back ? -1 : c.card));
+function hudOf(i, view, legal, phase, why, online) {
+  const params = {
+    phase, why, stakes: view?.stakes ?? { sb: 5, bb: 10 }, friendly: i % 3 === 0, gold: i % 7 === 0, online,
+    topUp: i % 5 === 0 ? 40 : null, iliac: i % 2 === 1, gambit: i % 4 === 1, packPrice: i % 6 === 0 ? 55 : null,
+    staking: i % 9 === 0, log: Array.from({ length: i % 9 }, (_, k) => `line ${k}`), refused: null,
+  };
+  const m = hud.cardHudModel({ ...params, view, legal });
+  return { params, model: { ...m, seats: m.seats?.map((x) => ({ ...x, cards: faceIds(x.cards) })), board: m.board && faceIds(m.board) } };
+}
+
 /** xorshift128 on 32-bit words: a uint32 a draw. tests/card.rs has its twin. */
 function rng(seed) {
   let a = 123456789 ^ seed, b = 362436069, c = 521288629, d = 88675123 ^ Math.imul(seed, 0x9e3779b9);
@@ -286,7 +299,7 @@ sesOut.seatPatrons = [
         ok = s.playerAct(action, now);
       }
       if (p() % 300 === 0) left = s.leave(now);
-      steps.push({ now, legal, action, ok, left, events: s.drain(), ...(i % 25 === 0 ? { view: s.view() } : {}) });
+      steps.push({ now, legal, action, ok, left, events: s.drain(), ...(i % 25 === 0 ? { view: s.view() } : {}), ...(i % 4 === 1 ? { hud: hudOf(i, s.view(), s.legal(), s.over ? 'over' : 'playing', s.over) } : {}) });
     }
     sesOut.evenings.push({ seed, stakes, buy, patrons, steps, view: s.view(), legalAtEnd: s.legal(), liveSeats: s.liveSeats() });
   }
@@ -369,6 +382,7 @@ function relayRun(seed, me, chair, opts = {}) {
       holes: [client.holeOf(client.chair, 0), client.holeOf(client.chair, 1), client.holeOf(client.chair, 2), client.holeOf(0, 0)],
       clock: client.clockLeft(f.at + 1000),
       events: client.drain(),
+      ...(i % 3 === 0 ? { hud: hudOf(i, client.view(), client.legal(), client.lost ? 'over' : 'playing', client.lost?.why ?? null, { waiting: client.seated < 2, clock: (i % 3) * 7, error: client.error, ...(i % 4 ? {} : { regulars: false }), gold: false }) } : {}),
     };
   });
   return { me, chair, frames, steps };
@@ -594,6 +608,13 @@ save('remote', remoteOut);
   ];
   o.events = o.events.filter((_, i) => i % 3 === 0);
   for (const e of extra) o.events.push([e, 0, hud.eventLine(e, names, 0), hud.eventLine(e, names, -1)]);
+  o.buyin = [];
+  for (let i = 0; i < 24; i++) {
+    const stakes = [{ sb: 1, bb: 2 }, { sb: 5, bb: 10 }, { sb: 25, bb: 50 }][i % 3];
+    const buyIn = [null, { min: 40 * (i % 3 + 1), max: 40 * (i % 3 + 1) }, { min: 200, max: 1000 }, { min: 200, max: 300 }][i % 4];
+    const params = { phase: 'buyin', stakes, buyIn, friendly: i % 2 === 0, gold: i % 5 === 0, online: i % 3 === 1 ? { waiting: true, clock: 0, error: null, gold: false } : null, staking: i % 7 === 0, refused: i % 4 === 3 ? 'The realm refused that stake.' : i % 8 === 1 ? '' : null, iliac: i % 2 === 1, gambit: i % 3 === 0, packPrice: i % 5 === 2 ? 40 : 0 };
+    o.buyin.push({ params, model: hud.cardHudModel(params) });
+  }
   o.refusals = hud.HOLDEM_REFUSALS;
   o.handSaid = hud.HAND_SAID;
   o.binder = { words: DECK_REFUSAL_WORDS, copies: ['common', 'rare', 'legendary', 'aetheric', 'gilded', 'nope', null].map((t) => [t, copiesAllowed({ tier: t })]) };

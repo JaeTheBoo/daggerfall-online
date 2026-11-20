@@ -312,6 +312,7 @@ fn session_rules() {
 fn session_evenings() {
     let f = load("session");
     let mut showdowns = 0;
+    let mut huds = 0;
     for ev in f["evenings"].as_array().unwrap() {
         let seed = ev["seed"].as_u64().unwrap();
         let stakes: session::Stakes = serde_json::from_value(ev["stakes"].clone()).unwrap();
@@ -360,12 +361,26 @@ fn session_evenings() {
             if let Some(v) = step.get("view") {
                 check(&format!("{at} view"), &to(&s.view()), v);
             }
+            if let Some(h) = step.get("hud") {
+                check_hud(&format!("{at} hud"), h, Some(to(&s.view())), to(&s.legal()));
+                huds += 1;
+            }
         }
         check("evening view", &to(&s.view()), &ev["view"]);
         check("evening legal", &to(&s.legal()), &ev["legalAtEnd"]);
         check("evening live", &to(&s.live_seats()), &ev["liveSeats"]);
     }
     assert!(showdowns > 20, "{showdowns}");
+    assert!(huds > 100, "{huds}");
+}
+
+/// The panel's model for a step's view and legal, with the flags the fixture wrote beside it.
+#[track_caller]
+fn check_hud(at: &str, h: &Value, view: Option<Value>, legal: Value) {
+    let mut p: hud::HudIn = serde_json::from_value(h["params"].clone()).unwrap();
+    p.view = view.filter(|v| !v.is_null());
+    p.legal = Some(legal).filter(|l| !l.is_null());
+    check(at, &to(&hud::card_hud_model(&p)), &h["model"]);
 }
 
 // ── THE RELAY'S TABLE ───────────────────────────────────────────────────────────────────────────────────────────
@@ -403,6 +418,9 @@ fn remote_table_folds_relay_frames() {
             check(&at, &to(&holes), &want["holes"]);
             assert_eq!(c.clock_left(n(&frame["at"]) + 1000.0), n(&want["clock"]), "{at}");
             check(&format!("{at} events"), &Value::Array(c.drain()), &want["events"]);
+            if let Some(h) = want.get("hud") {
+                check_hud(&format!("{at} hud"), h, c.view(), to(&c.legal()));
+            }
         }
     }
 }
@@ -637,6 +655,10 @@ fn panel_words() {
         } else {
             assert_eq!(hud::event_line(&e[0], &names, -1), e[3].as_str().unwrap(), "{e}");
         }
+    }
+    for b in f["buyin"].as_array().unwrap() {
+        let p: hud::HudIn = serde_json::from_value(b["params"].clone()).unwrap();
+        check(&format!("buy-in {}", b["params"]), &to(&hud::card_hud_model(&p)), &b["model"]);
     }
     let refusals: serde_json::Map<String, Value> =
         hud::HOLDEM_REFUSALS.iter().map(|(k, v)| (k.to_string(), Value::from(*v))).collect();

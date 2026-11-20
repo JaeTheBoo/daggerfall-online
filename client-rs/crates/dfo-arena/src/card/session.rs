@@ -64,7 +64,7 @@ pub const PURSE_MAX_BB: i64 = 120;
 pub const REGULARS_BOOK_MAX: usize = 24;
 
 /// The blinds.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Stakes {
     pub sb: i64,
     pub bb: i64,
