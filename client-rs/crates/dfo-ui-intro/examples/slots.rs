@@ -87,6 +87,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         title: font("FONT0000.FNT", 2.0)?,
         body: font("FONT0003.FNT", 1.5)?,
         small: font("FONT0003.FNT", 1.25)?,
+        web: None,
     };
     let n = FRAME_N as u32;
     let frame = shots.ui.upload(&shots.gpu, n, n, &frame_rgba());
