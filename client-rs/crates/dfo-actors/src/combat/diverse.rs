@@ -22,7 +22,7 @@ fn split_name(name: &str) -> Option<(&str, Option<&str>)> {
     let b = name.as_bytes();
     for i in 0..b.len() {
         // `.` stops at a line terminator, so no stem reaches past one
-        if matches!(b[i], b'\n' | b'\r') || name[..i].contains(['\u{2028}', '\u{2029}']) {
+        if matches!(b[i], b'\n' | b'\r') || name.get(..i).is_some_and(|s| s.contains(['\u{2028}', '\u{2029}'])) {
             return None;
         }
         if b[i] != b'_' {

@@ -150,7 +150,10 @@ impl Le<'_> {
 
 /// `readCStringFixed`: `length` bytes as latin1, trailing NULs trimmed (an embedded NUL stays).
 pub fn read_cstring_fixed(bytes: &[u8], start: usize, length: usize) -> String {
-    let s: String = bytes[start..start + length].iter().map(|&b| char::from(b)).collect();
+    // past the end reads as NUL, as the JS's undefined byte does, and the trim takes it
+    let s: String = (0..length)
+        .map(|k| char::from(start.checked_add(k).and_then(|i| bytes.get(i)).copied().unwrap_or(0)))
+        .collect();
     s.trim_end_matches('\0').to_string()
 }
 

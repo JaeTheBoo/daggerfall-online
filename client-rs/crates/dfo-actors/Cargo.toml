@@ -7,5 +7,5 @@ description = "Foe AI and navigation, points of interest, the player's own rules
 
 [dependencies]
 serde.workspace = true
-serde_json = { workspace = true, features = ["float_roundtrip"] }
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 dfo-motor = { path = "../dfo-motor" }

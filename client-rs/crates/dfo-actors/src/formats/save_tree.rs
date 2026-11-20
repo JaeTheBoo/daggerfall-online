@@ -352,9 +352,12 @@ fn record_root(d: &[u8]) -> RecordRoot {
 /// `readSaveTreeRecord` for a `length` over 0: the record and the offset after it. A light's length is 39 times its
 /// count, and its bytes clamp at the file's end.
 pub fn read_record(bytes: &[u8], offset: usize, length: usize) -> Result<(SaveTreeRecord, usize), String> {
-    let record_type = bytes[offset];
-    let stream_length = if record_type == RECORD_LIGHT { length * LIGHT_DATA_LENGTH_MULTIPLIER } else { length };
-    let stream = &bytes[offset..(offset + stream_length).min(bytes.len())];
+    let Some(&record_type) = bytes.get(offset) else {
+        return Err(format!("SaveTree: record at {offset} past the end"));
+    };
+    let stream_length =
+        if record_type == RECORD_LIGHT { length.saturating_mul(LIGHT_DATA_LENGTH_MULTIPLIER) } else { length };
+    let stream = &bytes[offset..offset.saturating_add(stream_length).min(bytes.len())];
     let mut r = SaveTreeRecord {
         stream_position: offset,
         stream_length,
@@ -450,8 +453,10 @@ impl SaveTree {
             None => self.root_children.iter().rev().copied().collect(),
         };
         while let Some(i) = stack.pop() {
-            if std::mem::replace(&mut seen[i], true) {
-                continue;
+            // an index past the list (a caller's bad root) finds nothing, as the JS's undefined record does
+            match seen.get_mut(i) {
+                Some(s) if !*s => *s = true,
+                _ => continue,
             }
             let r = &self.records[i];
             if r.record_type == kind {
@@ -472,12 +477,15 @@ impl SaveTree {
         source
             .iter()
             .copied()
-            .filter(|&i| self.records[i].parent.is_some_and(|p| self.records[p].record_type == parent_type))
+            .filter(|&i| {
+                let parent = self.records.get(i).and_then(|r| r.parent);
+                parent.and_then(|p| self.records.get(p)).is_some_and(|p| p.record_type == parent_type)
+            })
             .collect()
     }
 
     /// `isWagonRecord`: a container whose root sprite index is 4.
     pub fn is_wagon(&self, i: usize) -> bool {
-        self.records[i].record_root.sprite_index == 4
+        self.records.get(i).is_some_and(|r| r.record_root.sprite_index == 4)
     }
 }

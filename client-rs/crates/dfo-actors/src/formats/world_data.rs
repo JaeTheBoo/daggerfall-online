@@ -145,7 +145,8 @@ pub fn patch_json(base: &Value, ops: &[Value], resolve: Option<Resolve>) -> Resu
             }
             ("d", p) => match p {
                 Value::Object(m) if m.contains_key(&key_of(key)) => {
-                    m.remove(&key_of(key));
+                    // shift, not swap: the JS's delete keeps the other keys in order
+                    m.shift_remove(&key_of(key));
                 }
                 _ => return Err(format!("world-data patch: no key at {}", at())),
             },

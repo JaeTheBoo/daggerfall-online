@@ -106,7 +106,7 @@ impl PoiFeed {
 
     /// The POIs standing on a map pixel (any pixel of the world), live with the drafts over them.
     pub fn at_pixel(&self, px: f64, py: f64) -> &[FeedEntry] {
-        self.index.get(&poi_pixel_key(px, py).to_bits()).map_or(&[], |&i| &self.by_pixel[i].1)
+        self.index.get(&map_key(poi_pixel_key(px, py))).map_or(&[], |&i| &self.by_pixel[i].1)
     }
 
     /// Every standing POI, pixel by pixel.
@@ -131,7 +131,7 @@ impl PoiFeed {
         self.index.clear();
         for e in all {
             let k = poi_pixel_id(&e.doc);
-            let i = *self.index.entry(k.to_bits()).or_insert_with(|| {
+            let i = *self.index.entry(map_key(k)).or_insert_with(|| {
                 self.by_pixel.push((k, Vec::new()));
                 self.by_pixel.len() - 1
             });
@@ -306,4 +306,9 @@ impl AssetMemory {
             self.bytes -= b.len();
         }
     }
+}
+
+/// A JS `Map` key for a number: -0 and 0 are one key (SameValueZero).
+fn map_key(k: f64) -> u64 {
+    (k + 0.0).to_bits()
 }

@@ -18,6 +18,11 @@ fn more(src: &[u8], ip: &mut usize, len: &mut usize, past: &str) -> Result<(), S
 /// `lz4BlockDecompress`: one LZ4 block into exactly `out_size` bytes. A literal or match that would run past either
 /// buffer, or a block that ends before filling the output, is an error in the JS's words.
 pub fn lz4_block_decompress(src: &[u8], out_size: usize) -> Result<Vec<u8>, String> {
+    // a size no JS typed array takes is the JS's RangeError, not an allocation that aborts the process
+    // shortcut: a size up to 4 GiB is still allocated as asked, as the JS would; cap it if a header can lie that big
+    if out_size > u32::MAX as usize {
+        return Err(format!("lz4: invalid typed array length: {out_size}"));
+    }
     let mut out = vec![0u8; out_size];
     let (mut ip, mut op) = (0usize, 0usize);
     let n = src.len();
