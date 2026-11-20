@@ -385,30 +385,44 @@ fn text_at(out: &mut Quads, font: &Font, text: &str, cx: f64, y: f64, scale: f64
 }
 
 impl IntroScreen {
-    /// The overlay at `w` x `h`, over whatever the app drew of the film.
+    /// The whole overlay at `w` x `h` with no landscape: [`Self::draw_under`] then [`Self::draw_over`].
     pub fn draw(&self, out: &mut Quads, font: &Font, art: &IntroArt, w: f64, h: f64) {
+        self.draw_under(out, w, h);
+        self.draw_over(out, font, art, w, h);
+    }
+
+    /// The layers under the landscape: the page's ground and the film's own, which the landscape covers.
+    pub fn draw_under(&self, out: &mut Quads, w: f64, h: f64) {
         fill(out, 0.0, 0.0, w, h, rgba(0x06090b, 1.0));
+        if let (true, Some(f)) = (self.film_shown(), &self.frame) {
+            let held = self.phase == Phase::Landed;
+            let film = if held { 1.0 } else { f.opening };
+            let a = |c: [f64; 4]| [c[0], c[1], c[2], c[3] * film];
+            if !(held && !self.map_shown) {
+                radial(
+                    out,
+                    w,
+                    h,
+                    0.65,
+                    0.42,
+                    &[
+                        (0.0, a(rgba(0x6d6250, 1.0))),
+                        (0.36, a(rgba(0x233541, 1.0))),
+                        (0.76, a(rgba(0x080e17, 1.0))),
+                    ],
+                    8.0,
+                );
+            }
+        }
+    }
+
+    /// The layers over the landscape: cloud, shade, letterbox, captions, the title, the gate, Skip intro, the footer.
+    pub fn draw_over(&self, out: &mut Quads, font: &Font, art: &IntroArt, w: f64, h: f64) {
         if self.film_shown() {
             if let Some(f) = &self.frame {
                 let held = self.phase == Phase::Landed;
                 let film = if held { 1.0 } else { f.opening };
                 let a = |c: [f64; 4]| [c[0], c[1], c[2], c[3] * film];
-                if !(held && !self.map_shown) {
-                    // the film's own ground, which the landscape covers
-                    radial(
-                        out,
-                        w,
-                        h,
-                        0.65,
-                        0.42,
-                        &[
-                            (0.0, a(rgba(0x6d6250, 1.0))),
-                            (0.36, a(rgba(0x233541, 1.0))),
-                            (0.76, a(rgba(0x080e17, 1.0))),
-                        ],
-                        8.0,
-                    );
-                }
                 fill(out, 0.0, 0.0, w, h, a(rgba(0xd5d8d4, if self.reduced { 0.0 } else { f.cloud * 0.88 })));
                 fill(out, 0.0, 0.0, w, h, a(rgba(0x030609, f.shade)));
                 let bar = (h * 0.055).round();

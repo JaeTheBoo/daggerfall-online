@@ -27,6 +27,8 @@ mod bindings;
 mod client;
 mod doll;
 mod exterior;
+mod film;
+mod host;
 mod hud;
 mod input;
 mod intro;
@@ -52,10 +54,11 @@ use dfo_render::{wgpu, Gpu};
 use winit::application::ApplicationHandler;
 use winit::event::{DeviceEvent, ElementState, KeyEvent, MouseButton, MouseScrollDelta, TouchPhase, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, EventLoop};
-use winit::keyboard::{KeyCode, PhysicalKey};
+use winit::keyboard::{Key, KeyCode, NamedKey, PhysicalKey};
 use winit::window::{CursorGrabMode, Window, WindowId};
 
 use client::Client;
+use film::{Door, FrontDoor};
 use input::Button;
 use intro::Intro;
 use offline::OfflineViewer;
@@ -83,6 +86,8 @@ struct Args {
     hud_layers: bool,
     /// `--screen hudedit`: the same with the HUD editor up and a piece moved.
     hud_edit: bool,
+    /// `--screen frontdoor:<t>`: the front door's film frozen at score time t.
+    front_door: Option<f64>,
     /// `--press x,y;x,y`: presses (window pixels) on the window up before the shot (a tab, a speaker's name).
     presses: Vec<(f64, f64)>,
     /// `--screen loot`: the pack with the sample body's loot open.
@@ -188,10 +193,12 @@ fn parse(args: &[String]) -> Result<Args, String> {
         out.hud_edit = v == "hudedit";
         out.hud_layers = v == "hud" || out.hud_edit;
         out.enh_shot = v.strip_prefix("enh:").map(str::to_owned);
-        if out.screen.is_none() && out.panel.is_none() && !out.hud_layers && out.enh_shot.is_none() {
+        out.front_door = v.strip_prefix("frontdoor:").and_then(|t| t.parse().ok());
+        let shot = out.enh_shot.is_some() || out.front_door.is_some();
+        if out.screen.is_none() && out.panel.is_none() && !out.hud_layers && !shot {
             let mut names: Vec<&str> = Screen::NAMES.iter().map(|(n, _)| *n).collect();
             names.extend(panels::PanelId::NAMES.iter().map(|(n, _)| *n));
-            names.extend(["hud", "hudedit", "loot", "mouse", "joystick", "enh:<sample screen>"]);
+            names.extend(["hud", "hudedit", "loot", "mouse", "joystick", "enh:<sample screen>", "frontdoor:<t>"]);
             return Err(format!("--screen takes one of {}", names.join(", ")));
         }
     }
@@ -272,6 +279,19 @@ fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::e
     }
     let mut client =
         Client::new(&gpu, format, Box::new(viewer), dfo_assets::arena2_path(), args.ground, w as f32 / h as f32);
+    if let Some(t) = args.front_door {
+        let a = dfo_assets::arena2_path().ok_or("the front door needs ARENA2 (its font)")?;
+        let door = FrontDoor::frozen(&gpu, format, &a, client.audio.engine.clone(), t).ok_or("no FONT0003")?;
+        let target = dfo_ui::gpu::offscreen_target(&gpu, w, h);
+        door.draw(&gpu, &target.create_view(&Default::default()), w, h);
+        let rgba = dfo_ui::gpu::read_rgba(&gpu, &target);
+        let mut enc = png::Encoder::new(std::io::BufWriter::new(std::fs::File::create(out)?), w, h);
+        enc.set_color(png::ColorType::Rgba);
+        enc.set_depth(png::BitDepth::Eight);
+        enc.write_header()?.write_image_data(&rgba)?;
+        println!("wrote {out} ({w}x{h}): the front door at {t} s");
+        return Ok(());
+    }
     client.skin_override = args.skin.clone();
     client.dress_override = args.dress.clone();
     stage_hall(&mut client, args)?;
@@ -404,6 +424,10 @@ struct Shown {
     client: Client,
     /// The start splash while it plays: the world waits behind it.
     intro: Option<Intro>,
+    /// The front door's film after the splash, until its title lands.
+    door: Option<FrontDoor>,
+    /// The score carried the title in: the first press on the title ducks it.
+    duck: bool,
     /// A key or click since the last frame, to skip the splash.
     skip: bool,
     grabbed: bool,
@@ -442,15 +466,21 @@ impl App {
             Some(a) if !self.args.no_intro => Intro::open(&gpu, config.format, &a, client.audio.engine.clone()),
             _ => None,
         };
+        let door = match dfo_assets::arena2_path() {
+            Some(a) if !self.args.no_intro => {
+                FrontDoor::open(&gpu, config.format, &a, client.audio.engine.clone(), None)
+            }
+            _ => None,
+        };
         // Behind the splash the first place loads at its first frame after it, not before it shows.
         client.sample_feed(&gpu);
         client.skin_override = self.args.skin.clone();
         client.dress_override = self.args.dress.clone();
         stage_hall(&mut client, &self.args)?;
-        if intro.is_none() {
+        if intro.is_none() && door.is_none() {
             client.frame(&gpu, 0.0)?;
             stage_scene(&mut client, &self.args);
-        } else {
+        } else if door.is_none() {
             // The title and the start menu follow the splash, as in the JS.
             client.screens.open(Screen::Title, &Ctx::of(&*client.source));
         }
@@ -462,6 +492,8 @@ impl App {
             gpu,
             client,
             intro,
+            door,
+            duck: false,
             skip: false,
             grabbed: false,
             cursor,
@@ -502,9 +534,23 @@ impl Shown {
                 self.intro = None;
             }
         }
-        // The world's frame runs from the splash's last frame on, so it is never drawn unloaded.
-        if self.intro.is_none() {
+        if let (None, Some(door)) = (&self.intro, &mut self.door) {
+            self.client.audio.advance(dt.min(client::MAX_DT));
+            if let Door::Reveal { duck } = door.frame(&self.gpu) {
+                self.door = None;
+                self.duck = duck;
+                self.client.screens.open(Screen::Title, &Ctx::of(&*self.client.source));
+            }
+        }
+        // The world's frame runs from the front door's last frame on, so it is never drawn unloaded.
+        if self.intro.is_none() && self.door.is_none() {
             self.client.frame(&self.gpu, dt)?;
+            // The score is the front door's and the menu's: a game chosen (no title or menu up) ends it.
+            if !matches!(self.client.screens.shown(), Some(Screen::Title | Screen::Menu)) {
+                if let Ok(mut e) = self.client.audio.engine.lock() {
+                    e.stop_theme();
+                }
+            }
         }
         let frame = match self.surface.get_current_texture() {
             wgpu::CurrentSurfaceTexture::Success(f) | wgpu::CurrentSurfaceTexture::Suboptimal(f) => f,
@@ -515,9 +561,10 @@ impl Shown {
             _ => return Ok(()), // timeout or occluded: try the next frame
         };
         let view = frame.texture.create_view(&Default::default());
-        match &self.intro {
-            Some(intro) => intro.draw(&self.gpu, &view, self.config.width, self.config.height),
-            None => self.client.draw(&self.gpu, &view, self.config.width, self.config.height),
+        match (&self.intro, &self.door) {
+            (Some(intro), _) => intro.draw(&self.gpu, &view, self.config.width, self.config.height),
+            (None, Some(door)) => door.draw(&self.gpu, &view, self.config.width, self.config.height),
+            (None, None) => self.client.draw(&self.gpu, &view, self.config.width, self.config.height),
         }
         self.gpu.queue.present(frame);
         Ok(())
@@ -553,6 +600,40 @@ impl ApplicationHandler for App {
                 WindowEvent::KeyboardInput { .. } | WindowEvent::MouseInput { .. } => return,
                 _ => {}
             }
+        } else if let Some(door) = s.door.as_mut() {
+            // The front door takes every key and press while it stands.
+            let (w, h) = (s.config.width as f64, s.config.height as f64);
+            match &event {
+                WindowEvent::KeyboardInput {
+                    event: KeyEvent { state: ElementState::Pressed, repeat, logical_key, .. },
+                    ..
+                } => {
+                    let name = match logical_key {
+                        Key::Named(NamedKey::Escape) => "Escape",
+                        Key::Named(NamedKey::Enter) => "Enter",
+                        Key::Named(NamedKey::Space) => " ",
+                        _ => "",
+                    };
+                    door.key(name, *repeat);
+                    return;
+                }
+                WindowEvent::MouseInput { state: ElementState::Pressed, .. } => {
+                    door.click(s.cursor.0, s.cursor.1, w, h);
+                    return;
+                }
+                WindowEvent::KeyboardInput { .. } | WindowEvent::MouseInput { .. } => return,
+                WindowEvent::CursorMoved { position, .. } => s.cursor = (position.x, position.y),
+                _ => {}
+            }
+        } else if s.duck
+            && matches!(
+                event,
+                WindowEvent::KeyboardInput { event: KeyEvent { state: ElementState::Pressed, .. }, .. }
+                    | WindowEvent::MouseInput { state: ElementState::Pressed, .. }
+            )
+        {
+            s.duck = false;
+            film::duck(&s.client.audio.engine);
         }
         let was_open = s.client.covered();
         match event {

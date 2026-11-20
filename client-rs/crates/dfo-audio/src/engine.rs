@@ -23,6 +23,7 @@ use crate::mix::{
 use crate::music::MusicService;
 use crate::packs::{decode_audio, sound_entry, SOUND_REPLACEMENTS, SOUND_SWITCHES};
 use crate::reverb::ReverbBus;
+use crate::theme::{Theme, ThemeClip};
 
 pub struct SoundBank {
     clips: Vec<Arc<[f32]>>,
@@ -203,6 +204,9 @@ pub struct AudioEngine {
     /// The effects and music buses of the block being rendered.
     fx: Vec<f32>,
     mu: Vec<f32>,
+    /// The intro's score (`introTheme.js`) and the MusicVolume it plays at.
+    theme: Option<Theme>,
+    theme_volume: f64,
 }
 
 impl AudioEngine {
@@ -223,6 +227,8 @@ impl AudioEngine {
             next_loop: 0,
             fx: Vec::new(),
             mu: Vec::new(),
+            theme: None,
+            theme_volume: 0.5,
         }
     }
 
@@ -258,6 +264,7 @@ impl AudioEngine {
     /// The Controls MusicVolume setting, and the video mute.
     pub fn set_music_volume(&mut self, v: f64, muted: bool) {
         self.music.set_volume(v, muted);
+        self.theme_volume = if v.is_nan() { 0.0 } else { v.clamp(0.0, 1.0) };
     }
 
     /// `setListener`: where the ear stands and faces, in scene coordinates. Far shots move with it.
@@ -499,6 +506,29 @@ impl AudioEngine {
             }
         }
         self.clips.retain(|c| (c.pos as usize) < c.samples.len());
+        if let Some(th) = self.theme.as_mut() {
+            th.mix(out, t0, self.sample_rate, self.theme_volume);
+        }
+    }
+
+    /// The intro's score started (`IntroTheme.start`), looped at `level`; a playing one is replaced.
+    pub fn start_theme(&mut self, clip: ThemeClip, level: f64) {
+        self.theme = Some(Theme::start(clip, self.now, level));
+    }
+    /// `IntroTheme.setLevel`: the score to `level` over `seconds`.
+    pub fn set_theme_level(&mut self, level: f64, seconds: f64) {
+        let now = self.now;
+        if let Some(t) = self.theme.as_mut() {
+            t.set_level(now, level, seconds);
+        }
+    }
+    /// `IntroTheme.time`: seconds into the score, None before it starts.
+    pub fn theme_time(&self) -> Option<f64> {
+        self.theme.as_ref().map(|t| t.time(self.now))
+    }
+    /// `IntroTheme.dispose`: the score stops.
+    pub fn stop_theme(&mut self) {
+        self.theme = None;
     }
 }
 

@@ -86,6 +86,10 @@ pub struct Client {
     prev_eye: [f32; 3],
     /// Real time, ms, for the rates.
     clock_ms: f64,
+    /// The host's served doors, walk mode and play clock (host/).
+    pub doors: crate::host::doors::Doors,
+    walk: crate::host::walk::WalkMode,
+    play_clock: crate::host::clock::PlayClock,
     /// Time the mobiles' clocks are owed since their last rebuild.
     sprite_dt: f64,
     hud_rate: Rate,
@@ -148,6 +152,9 @@ impl Client {
             acc: 0.0,
             prev_eye: [0.0; 3],
             clock_ms: 0.0,
+            doors: Default::default(),
+            walk: Default::default(),
+            play_clock: crate::host::clock::PlayClock::new(),
             sprite_dt: 0.0,
             hud_rate: Rate::new(HUD_STATUS_HZ),
             mobiles_rate: Rate::new(MOBILES_HZ),
@@ -349,6 +356,8 @@ impl Client {
     pub fn frame(&mut self, gpu: &Gpu, dt: f64) -> Result<(), String> {
         let dt = if dt.is_finite() { dt.clamp(0.0, MAX_DT) } else { 0.0 };
         self.clock_ms += dt * 1000.0;
+        let knocks = [self.play_clock.frame(self.clock_ms, true), self.doors.frame(self.clock_ms)];
+        knocks.into_iter().flatten().for_each(|i| self.input.push(i));
         for i in self.screens.intents.drain(..).chain(self.panels.intents.drain(..)) {
             self.input.push(i);
         }
@@ -857,7 +866,13 @@ impl Client {
         let taken = self.panel_key(code, down, repeat) || self.screens.key(code, down, repeat, &Ctx::of(&*self.source));
         // A release always reaches the game, so a key held as a screen opened is not left down.
         if !repeat && (!taken || !down) {
-            self.input.button(&self.screens.bindings, crate::input::Button::Key(code), down);
+            let b = crate::input::Button::Key(code);
+            if down {
+                if let Some(i) = self.walk.press(&self.screens.bindings.actions(b)) {
+                    self.input.push(i);
+                }
+            }
+            self.input.button(&self.screens.bindings, b, down);
         }
         self.screens_up();
         taken
