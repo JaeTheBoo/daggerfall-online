@@ -175,58 +175,24 @@ fn craft_list<'a>(entity: &'a mut Payer, w: Option<&Value>) -> Option<&'a mut Ve
     }
 }
 
-/// `fletchRule(entity, a)`: one piece of wood of template `t` off list `w`, its arrows into the pack.
-/// `fletchYield(item)`: whole arrows a piece makes. The Arrow's weight is its classic row, never Roleplay & Realism's
-/// patch (the JS reads `ITEM_TEMPLATES` for it); dfo-sysa's `fletch_yield` reads the patched row, so the rule keeps
-/// its own.
-fn fletch_yield(book: &dfo_items::templates::TemplateBook, t: Option<f64>) -> f64 {
-    use dfo_sysa::fletching::{ARROW_TEMPLATE, FLETCH_TEMPLATES};
-    let Some(t) = t.filter(|t| FLETCH_TEMPLATES.iter().any(|f| *f as f64 == *t)) else { return 0.0 };
-    let wood = book.by_index(t).map_or(0.0, |r| r.base_weight);
-    let arrow = book.rows().find(|r| r.index == ARROW_TEMPLATE).map_or(0.0, |r| r.base_weight);
-    if wood > 0.0 && arrow > 0.0 {
-        (wood / arrow + 1e-9).floor()
-    } else {
-        0.0
-    }
-}
-
-/// `fletch(wood, list, { localItems })`: one piece off `list` at `at`, its arrows into `pack` (the list itself where
-/// `pack` is `None`). False for a quest's piece or wood that makes none.
-fn fletch(gen: &dfo_loot::generate::Gen, list: &mut Vec<Item>, at: usize, pack: Option<&mut Vec<Item>>) -> bool {
-    let n = fletch_yield(&gen.rules.book, list[at].template_index());
-    if n == 0.0 || list[at].truthy("questItem") {
-        return false;
-    }
-    let count = list[at].num_or("stackCount", 1.0);
-    if count > 1.0 {
-        list[at].set_num("stackCount", count - 1.0);
-    } else {
-        list.remove(at);
-    }
-    // the arrow arm's own stack roll, answered: the count is the wood's
-    let mut arrows = gen.create_weapon(dfo_sysa::fletching::ARROW_TEMPLATE, 0.0, &mut || 0.0);
-    arrows.set_num("stackCount", n);
-    gen.rules.add_item(pack.unwrap_or(list), arrows, false);
-    true
-}
-
+/// `fletchRule(entity, a)`: one piece of wood of template `t` off list `w`, its arrows into the pack (dfo-sysa
+/// fletching's `fletch_yield` and `fletch`).
 fn fletch_rule(forge: &Forge, entity: &mut Payer, a: &Value) -> ActAnswer {
     let gen = forge.gen;
     let t = a.get("t");
     let fits = |it: &Item| {
         js::strict_eq(it.get("templateIndex"), t)
             && !it.truthy("questItem")
-            && fletch_yield(&gen.rules.book, it.template_index()) > 0.0
+            && dfo_sysa::fletching::fletch_yield(&gen.rules.book, it.template_index()) > 0.0
     };
     let in_pack = a.get("w").and_then(Value::as_str) == Some("i");
     let Some(list) = craft_list(entity, a.get("w")) else { return unheld() };
     let Some(at) = list.iter().position(fits) else { return unheld() };
     let made = if in_pack {
-        fletch(gen, &mut entity.items, at, None)
+        dfo_sysa::fletching::fletch(gen, &mut entity.items, at, None).is_some()
     } else {
         let mut list = std::mem::take(craft_list(entity, a.get("w")).expect("the list found above"));
-        let made = fletch(gen, &mut list, at, Some(&mut entity.items));
+        let made = dfo_sysa::fletching::fletch(gen, &mut list, at, Some(&mut entity.items)).is_some();
         *craft_list(entity, a.get("w")).expect("the list found above") = list;
         made
     };

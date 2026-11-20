@@ -236,5 +236,10 @@ add('HAND_WRAPS_TEMPLATES', [], j(HAND_WRAPS_TEMPLATES));
 // ---- fletching.js
 add('FLETCH_TEMPLATES', [], [...FLETCH_TEMPLATES]);
 for (const t of [8, 14, 1604, 9, 0, 132, null]) add('fletchYield', [t], fletchYield(t == null ? null : { templateIndex: t }));
+// and with Roleplay & Realism: Items on (the client's default), whose patch makes the Arrow 0.1 kg: the yield still
+// divides by the classic Arrow's weight
+const { rriOn } = await import('../items/boot.mjs');
+rriOn();
+for (const t of [8, 14, 1604, 9]) add('fletchYieldRri', [t], fletchYield({ templateIndex: t }));
 
 console.log(`sysa b_small: ${write('b_small.json')} cases`);
