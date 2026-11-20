@@ -18,6 +18,7 @@
 //! past the Bay, World of Daggerfall's smoothing, the forests and the zones' lands, the ecotone, and the fixed town's
 //! flat bed (waterBed.js flatGrid).
 
+pub mod arena_roads;
 pub mod bay;
 pub mod bed;
 pub mod continent;
