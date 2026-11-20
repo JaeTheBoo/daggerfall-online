@@ -6,6 +6,7 @@
 use crate::gs::MotorReport;
 use crate::gs_hosts::vitals::Vitals;
 use crate::relay;
+use crate::sky::Sky;
 use dfo_intent::{Event, Intent, Mobile, MoveKeys, Place, WorldSource, WorldView};
 use dfo_wire::gs::pure::MotorInput;
 
@@ -20,6 +21,7 @@ pub struct NetWorld {
     crouch: bool,
     acts: Vec<Intent>,
     events: Vec<Event>,
+    sky: Sky,
 }
 
 fn axis(plus: bool, minus: bool) -> f64 {
@@ -101,14 +103,50 @@ impl NetWorld {
         self.view.minute = minute % 1440;
     }
 
-    /// What the relay said: a chat line becomes a notice for the HUD.
+    /// The MAPS climate (223..232) at the player's pixel, as the client's map reads it (`maps.getClimateIndex`).
+    pub fn set_climate(&mut self, climate: Option<u16>) {
+        self.view.climate = climate;
+    }
+
+    /// The travel map is open (or closed).
+    pub fn set_overworld(&mut self, open: bool) {
+        self.view.overworld = open;
+    }
+
+    /// The lit light in the player's hand by its item template (None: no light): `playerTorch.js` torchRange, the
+    /// template's capacityOrTarget.
+    pub fn set_light(&mut self, book: &dfo_items::TemplateBook, template: Option<f64>) {
+        let range = book.of(template).and_then(|t| t.capacity_or_target).unwrap_or(0.0);
+        self.view.torch = if range.is_finite() && range > 0.0 { range as f32 } else { 0.0 };
+    }
+
+    /// The sky at wall instant `wall_ms` (the driver's `Date.now()`): the hour, the season, the weather and the sky's
+    /// pick, off the shared clock through the relay's offset. Call it once a frame.
+    pub fn tick_sky(&mut self, wall_ms: f64) {
+        // a clock that is not a number would stamp the day as NaN, and no day would roll after it
+        if !wall_ms.is_finite() {
+            return;
+        }
+        let now = self.sky.at(wall_ms, self.view.climate);
+        self.view.minute = now.minute;
+        self.view.season = now.season;
+        self.view.winter = Some(now.season == 3);
+        self.view.weather = now.weather.to_string();
+        self.view.weather_style = Some(now.style);
+    }
+
+    /// What the relay said: a chat line becomes a notice for the HUD, its clock sets the sky's.
     pub fn heard_relay(&mut self, ev: &relay::Event) {
-        if let relay::Event::Chat(line) = ev {
-            let name = line.get("name").and_then(|v| v.as_str()).unwrap_or("");
-            if let Some(text) = line.get("text").and_then(|v| v.as_str()) {
-                let said = if name.is_empty() { text.to_string() } else { format!("{name}: {text}") };
-                self.events.push(Event::Notice(said));
+        match ev {
+            relay::Event::Chat(line) => {
+                let name = line.get("name").and_then(|v| v.as_str()).unwrap_or("");
+                if let Some(text) = line.get("text").and_then(|v| v.as_str()) {
+                    let said = if name.is_empty() { text.to_string() } else { format!("{name}: {text}") };
+                    self.events.push(Event::Notice(said));
+                }
             }
+            relay::Event::Clock(offset) => self.sky.heard_clock(*offset),
+            _ => {}
         }
     }
 }

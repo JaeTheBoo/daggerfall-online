@@ -8,6 +8,8 @@ description = "The client's sessions: the relay's rooms, the game server's seat 
 [dependencies]
 dfo-wire = { path = "../dfo-wire" }
 dfo-intent = { path = "../dfo-intent" }
+dfo-travel = { path = "../dfo-travel" }
+dfo-items = { path = "../dfo-items" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 indexmap = "2"
 regex = "1"

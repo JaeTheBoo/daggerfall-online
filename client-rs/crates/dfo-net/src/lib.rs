@@ -20,6 +20,7 @@ pub mod intent;
 pub mod js;
 pub mod relay;
 pub mod rooms;
+pub mod sky;
 pub mod smooth;
 pub mod wave;
 pub mod wire_io;

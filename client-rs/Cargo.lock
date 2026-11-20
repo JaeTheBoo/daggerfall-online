@@ -614,6 +614,8 @@ name = "dfo-net"
 version = "0.1.0"
 dependencies = [
  "dfo-intent",
+ "dfo-items",
+ "dfo-travel",
  "dfo-wire",
  "futures-util",
  "indexmap",
