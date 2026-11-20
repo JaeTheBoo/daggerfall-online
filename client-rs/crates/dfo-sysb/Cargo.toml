@@ -11,6 +11,8 @@ dfo-motor = { path = "../dfo-motor" }
 dfo-items = { path = "../dfo-items" }
 # the skill ids, the sheet's rules
 dfo-sheet = { path = "../dfo-sheet" }
+# the shoplifting chance and Dice100
+dfo-combat = { path = "../dfo-combat" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
