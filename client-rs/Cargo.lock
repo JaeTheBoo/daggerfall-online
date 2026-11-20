@@ -631,7 +631,12 @@ dependencies = [
 name = "dfo-powers"
 version = "0.1.0"
 dependencies = [
+ "dfo-assets",
+ "dfo-intent",
  "dfo-motor",
+ "dfo-society",
+ "dfo-wire",
+ "regex",
  "serde",
  "serde_json",
 ]

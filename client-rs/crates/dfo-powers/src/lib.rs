@@ -3,3 +3,4 @@
 //! referee every outcome, and the rules the JS client still decides are listed in the crate's report.
 
 pub mod js;
+pub mod staff;
