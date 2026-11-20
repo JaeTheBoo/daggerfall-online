@@ -9,15 +9,17 @@
 //!   `src/world/dungeon/dungeonTextures.js` `randomTextureTableClassic` (the table every setting but the alternate
 //!   modes picks; those are a player's video setting, and the classic one is their default).
 //!
-//! Departures, each named: a curated block lays its record's base block, without the record's drops and additions
-//! (`src/world/dungeon/curatedBlocks.js` `curatedBlockOf`, a later item); whether a lair stands on a pixel (its climate's rates, the
-//! ground, the roads) is the world's roll, so the caller names the cell and its climate.
+//! A curated block is laid as `src/world/dungeon/curatedBlocks.js` `curatedBlockOf` makes it ([`crate::curated`]).
+//!
+//! Departure, named: whether a lair stands on a pixel (its climate's rates, the ground, the roads) is the world's
+//! roll, so the caller names the cell and its climate.
 
 use std::collections::{HashMap, HashSet};
 
 use dfo_assets::blocks::BlocksFile;
 use dfo_assets::maps::Location;
 
+use crate::curated::{self, CURATED_BLOCK_INDEX, CURATED_POSITION, CURATED_POSITION_STEP};
 use crate::doors::transform_point;
 use crate::mesh::{js_hypot, DoorType, ModelDoor};
 use crate::rdb::{layout_rdb_block_doors, RdbLayout};
@@ -510,14 +512,22 @@ pub fn layout_dungeon(
         enter_marker: None,
     };
     for b in plan {
-        let name = CURATED_RECORDS
-            .iter()
-            .find(|r| b.name == format!("NDLV{:04}.RDB", r.n))
-            .map_or(b.name.as_str(), |r| r.base);
-        let index = blocks_file.block_index(name).ok_or_else(|| format!("block not found: {name}"))?;
-        let df = blocks_file.block(index).map_err(|e| e.0)?;
+        // a curated block is made of its base (curatedBlockOf) and laid under its own index and position
+        let rec = curated::curated_by_name(&b.name, curated::curated_records());
+        let name = rec.map_or(b.name.as_str(), |r| r.base.as_str());
+        let base_index = blocks_file.block_index(name).ok_or_else(|| format!("block not found: {}", b.name))?;
+        let df = blocks_file.block(base_index).map_err(|e| e.0)?;
         let rdb = df.rdb_block.as_ref().ok_or_else(|| format!("{name} is no RDB block"))?;
-        let layout = layout_rdb_block_doors(rdb, index, df.position, b.starting, &mut doors_of);
+        let layout = match rec {
+            Some(r) => {
+                let n = r.n as usize;
+                let made = curated::curated_block_of(rdb, r);
+                let (index, position) = (CURATED_BLOCK_INDEX + n, CURATED_POSITION + n * CURATED_POSITION_STEP);
+                (index, layout_rdb_block_doors(&made, index, position, b.starting, &mut doors_of))
+            }
+            None => (base_index, layout_rdb_block_doors(rdb, base_index, df.position, b.starting, &mut doors_of)),
+        };
+        let (index, layout) = layout;
         let origin = [b.x as f64 * RDB_SIDE, b.z as f64 * RDB_SIDE];
         if b.starting {
             let moved = |m: [f64; 3]| [m[0] + origin[0], m[1], m[2] + origin[1]];
