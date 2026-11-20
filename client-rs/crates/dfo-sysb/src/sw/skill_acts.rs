@@ -3,6 +3,8 @@
 //!
 //! The judge's rules in these files (`trainRule`, `raiseRule`, `lessonRule`, `trainPrice` under Refined Training,
 //! `hallSeatRefusal`, the asks' async wiring) are the realm's: not ported here (see the crate's report).
+//!
+//! Full paths of the JS this module ports (in part): `src/systems/serviceAsk.js`.
 
 use dfo_society::guild_service_actions::{
     too_skilled_to_train, training_too_soon, TRAINING_FATIGUE_LOSS, TRAINING_HOURS, TRAINING_TOO_SKILLED_ID,

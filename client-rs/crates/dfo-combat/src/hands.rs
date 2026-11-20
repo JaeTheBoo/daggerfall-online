@@ -9,6 +9,8 @@
 //! a bad input lands where the JS lands.
 //!
 //! Full paths of the JS this module ports: `src/combat/gun/gunHold.js`, `src/combat/twoHands/mixedArm.js`.
+//!
+//! Full paths of the JS this module ports (in part): `src/combat/twoHands/spellHand.js`.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
 pub mod diverse;
