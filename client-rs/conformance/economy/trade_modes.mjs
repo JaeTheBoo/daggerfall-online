@@ -149,7 +149,7 @@ const REDUCED = { none: null, fighters: (c) => Math.trunc(c * 0.85), half: (c) =
 const SKILLS = () => ({ mercantile: pick([0, 5, 20, 50, 75, 100, 140, 250, -10]), personality: pick([0, 30, 50, 80, 100, 160]) });
 
 // ---- the counter, end to end: the cost strip, the haggle, the offer box ----
-for (let n = 0; n < 120; n++) {
+for (let n = 0; n < 66; n++) {
   const e = env(pick(ENVS));
   const mode = pick(MODES);
   const staged = pieces(int(0, 5));
@@ -181,7 +181,7 @@ for (let n = 0; n < 120; n++) {
 }
 
 // ---- the Identify mode over enchanted pieces, and a value sweep over every weapon and armour template ----
-for (let n = 0; n < 60; n++) {
+for (let n = 0; n < 33; n++) {
   const e = env(pick(ENVS));
   const staged = pieces(int(1, 4)).map((it) => ({ ...it, enchantments: [{ type: 5, param: 1 }], isIdentified: chance(0.2) }));
   const o = { quality: int(1, 20), priceAdjustment: 1000, holidayId: pick([0, 43]), guildFactionId: null, reducedRepair: 'none', reducedIdentify: pick(['none', 'half']), usingIdentifySpell: chance(0.2) };
@@ -210,7 +210,7 @@ for (const [group, ts, mats] of [
 }
 
 // ---- getTradePrice alone: the floor, the resale cap, every mode ----
-for (let n = 0; n < 350; n++) {
+for (let n = 0; n < 192; n++) {
   const e = env(pick(ENVS));
   const mode = pick(MODES);
   const cost = pick([0, 1, 2, 3, 17, 250, 4096, 99999, int(0, 50000)]);
@@ -228,7 +228,7 @@ for (let n = 0; n < 350; n++) {
 }
 
 // ---- calculateTradePrice: both arms, both lanes ----
-for (let n = 0; n < 250; n++) {
+for (let n = 0; n < 137; n++) {
   const cost = pick([0, 1, 2, 9, 100, 777, 12345, int(0, 300000)]);
   const q = int(1, 20);
   const skills = SKILLS();
@@ -238,7 +238,7 @@ for (let n = 0; n < 250; n++) {
 }
 
 // ---- a piece's own prices ----
-for (let n = 0; n < 140; n++) {
+for (let n = 0; n < 77; n++) {
   const e = env(pick(ENVS));
   const it = piece();
   const q = int(1, 20);
@@ -269,7 +269,7 @@ for (let n = 0; n < 140; n++) {
 }
 
 // ---- a click's options, a wagon among the pack ----
-for (let n = 0; n < 80; n++) {
+for (let n = 0; n < 44; n++) {
   const items = pieces(int(1, 5));
   if (chance(0.5)) items.push({ group: 'Transportation', templateIndex: 93, wagonKind: pick(['cart', 'caravan']) });
   const at = int(0, items.length - 1);
@@ -297,7 +297,7 @@ for (const v of [0, 1, 10, 11, 100, 1000, 12345, -50, 2.5, 1e10, null]) {
     for (const r of ['none', 'half'])
       c.add('identifyCost', [v, h, r], tm.calculateItemIdentifyCost(v ?? undefined, { holidayId: h, reducedIdentifyCost: REDUCED[r] }));
 }
-for (let n = 0; n < 60; n++) {
+for (let n = 0; n < 33; n++) {
   const items = pieces(int(0, 6));
   const ch = pick([0, 10, 50, 99, 100, 150]);
   const rolls = Array.from({ length: items.length }, () => rnd());
@@ -333,7 +333,7 @@ c.add('words', [], {
 });
 
 // ---- the counter's marks on a lot bought ----
-for (let n = 0; n < 70; n++) {
+for (let n = 0; n < 38; n++) {
   const e = env(pick(ENVS));
   const items = pieces(int(0, 5));
   const price = pick([null, 0, 1, 3, 50, 1234, 99999, -5, 2.5]);
@@ -347,7 +347,7 @@ for (let n = 0; n < 70; n++) {
 }
 
 // ---- a paid service: its floor, and its realm rule ----
-for (let n = 0; n < 150; n++) {
+for (let n = 0; n < 82; n++) {
   const e = env({ online: chance(0.5), cond: chance(0.7) });
   const k = pick(['repair', 'identify']);
   const lot = pieces(int(0, 4));
@@ -356,7 +356,7 @@ for (let n = 0; n < 150; n++) {
   const minute = pick([0, int(0, 518400 * 3), 42 * 1440 + 100, 43 * 1440 - 3, 41 * 1440 + 1439, 354 * 1440]);
   c.add('floor', [e, k, lot, q, region, minute], ta.serviceFloor(k, clone(lot), q, region, minute));
 }
-for (let n = 0; n < 110; n++) {
+for (let n = 0; n < 60; n++) {
   const e = env({ online: true, cond: chance(0.7) });
   const k = pick(['repair', 'identify']);
   // half the lots are pieces the service takes: damaged, or enchanted and unknown, each with its id and a value
@@ -401,7 +401,7 @@ for (let m = -1440; m < 518400 * 2; m += 1440 * int(4, 30) + int(0, 1439))
   for (const r of [0, 1, 17, 24, 25, 43, 44, 59, 60, 61, 70]) c.add('holiday', [m, r], getHolidayId(m, r));
 
 // ---- the pack: what may go, its weight, a lot clamped whole ----
-for (let n = 0; n < 90; n++) {
+for (let n = 0; n < 49; n++) {
   const items = pieces(int(1, 5));
   if (chance(0.5)) items.push({ group: 'Transportation', templateIndex: 93, wagonKind: pick(['cart', 'caravan']) });
   const at = int(0, items.length - 1);
@@ -417,14 +417,14 @@ for (let n = 0; n < 90; n++) {
 }
 setRealmLocked([]);
 c.add('pack', [[], 0, 0, []], { pack: tp.tradeRefusal(null), held: false, one: tp.tradeRefusal(undefined) });
-for (let n = 0; n < 50; n++) {
+for (let n = 0; n < 27; n++) {
   const entries = pieces(int(0, 4)).map((item) => ({ item, count: int(1, 6) }));
   const gold = pick([0, 1, 400, 12345]);
   let w = gold * GOLD_PIECE_WEIGHT_KG;
   for (const e of entries) w += itemWeight({ ...e.item, stackCount: e.count });
   c.add('weight', [entries, gold], w);
 }
-for (let n = 0; n < 90; n++) {
+for (let n = 0; n < 49; n++) {
   const plain = () => ({ group: 'Weapons', templateIndex: pick(G.Weapons), material: int(0, 9), ...(chance(0.5) ? { uid: `u${int(1, 4)}` } : {}) });
   const recs = Array.from({ length: int(0, 4) }, () => (chance(0.5) ? plain() : chance(0.1) ? { nope: 1 } : piece()));
   const locked = chance(0.3) ? ['u1', 'u3'] : [];

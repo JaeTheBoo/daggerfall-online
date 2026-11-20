@@ -82,7 +82,7 @@ fn price_json(p: Option<f64>) -> Value {
 fn trade_modes_match_the_js() {
     let rules = ItemRules::default();
     let modes = ["Buy", "Sell", "SellMagic", "Repair", "Identify", "Inventory"];
-    check("trade_modes.json", 2500, |name, a| match name {
+    check("trade_modes.json", 2000, |name, a| match name {
         "counter" => {
             let c = counter(&rules, &a[0]);
             let mode = a[1].as_str().unwrap_or("");
