@@ -27,6 +27,7 @@ pub mod gfx;
 pub mod hmi;
 pub mod img;
 mod le;
+pub mod lz4;
 pub mod maps;
 pub mod pack_ahead;
 pub mod paint;
@@ -40,6 +41,7 @@ pub mod snd;
 pub mod spells;
 pub mod text_rsc;
 pub mod texture;
+pub mod unity_bundle;
 pub mod vid;
 pub mod woods;
 
