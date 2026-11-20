@@ -8,6 +8,7 @@
 //! (dfo-ui-world). `args` holds the helpers every family reads its arguments with.
 
 pub mod args;
+pub mod rids;
 pub mod social;
 pub mod systems;
 pub mod world;
@@ -53,9 +54,9 @@ pub struct UiBooks {
 }
 
 /// The request `ask` makes, as the JS sends it for the same press.
-pub fn route(ask: &UiAsk, books: &UiBooks) -> UiRoute {
+pub fn route(ask: &UiAsk, books: &mut UiBooks) -> UiRoute {
     let a = args::Args::new(&ask.args);
-    social::route(&ask.screen, &ask.verb, &a, &books.social)
+    social::route(&ask.screen, &ask.verb, &a, &mut books.social)
         .or_else(|| systems::route(&ask.screen, &ask.verb, &a, &books.systems))
         .or_else(|| world::route(&ask.screen, &ask.verb, &a, &books.world))
         .unwrap_or(UiRoute::Refused)

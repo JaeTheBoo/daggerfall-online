@@ -18,6 +18,11 @@ dfo-realm = { path = "../dfo-realm" }
 unicode-segmentation = "1"
 # the chat window's state types, which the chat book fills (chat_log.rs)
 dfo-ui-social = { path = "../dfo-ui-social" }
+# the market's courier fee and fill tax, the Sellsword fee cap the social routes hold a press to (ui/social.rs)
+dfo-economy = { path = "../dfo-economy" }
+dfo-seats = { path = "../dfo-seats" }
+# a fresh request id, as crypto.getRandomValues (ui/rids.rs)
+getrandom = "0.3"
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 indexmap = "2"
 regex = "1"

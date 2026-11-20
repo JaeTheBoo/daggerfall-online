@@ -173,8 +173,8 @@ impl NetWorld {
     }
 
     /// The request a DFO window's press makes (`ui::route`), read against the rows the window was shown.
-    pub fn route_ui(&self, ask: &UiAsk) -> UiRoute {
-        ui::route(ask, &self.books)
+    pub fn route_ui(&mut self, ask: &UiAsk) -> UiRoute {
+        ui::route(ask, &mut self.books)
     }
 
     /// What one take moved into the pack (`quickLootTake`'s `took`): the pickup band's cards.
