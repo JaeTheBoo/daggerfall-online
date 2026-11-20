@@ -5,6 +5,9 @@
 //!
 //! Each module names the JS file it ports and is held to it by `conformance/combat_*.fixture.mjs`.
 
+// `!(x > 0.0)` is the JS's own test and is true for NaN, which `x <= 0.0` is not.
+#![allow(clippy::neg_cmp_op_on_partial_ord)]
+
 pub mod blood;
 pub mod damage;
 pub mod feel;
@@ -14,3 +17,4 @@ pub mod reach;
 pub mod swing;
 pub mod technique;
 pub mod terms;
+pub mod view;
