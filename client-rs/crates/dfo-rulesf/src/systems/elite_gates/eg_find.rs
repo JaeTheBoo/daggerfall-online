@@ -59,7 +59,12 @@ impl<E: Eq + Hash + Clone> EgFind<E> {
 /// The service's answer (None: the ask threw): `{ ok, data: { found, keys } }`. A find answers the account's balance of
 /// keys and whether its face lies on the body (false: a room's body, or the player stands in another visit now: the
 /// pack takes it).
-pub fn eg_find_answered<V: PartialEq>(a: Option<&Value>, room: bool, asked_in: Option<&V>, here: Option<&V>) -> Option<(bool, f64)> {
+pub fn eg_find_answered<V: PartialEq>(
+    a: Option<&Value>,
+    room: bool,
+    asked_in: Option<&V>,
+    here: Option<&V>,
+) -> Option<(bool, f64)> {
     let a = a?;
     if !dfo_items::js::truthy(a.get("ok")) {
         return None;
@@ -68,7 +73,8 @@ pub fn eg_find_answered<V: PartialEq>(a: Option<&Value>, room: bool, asked_in: O
     if d.get("found") != Some(&Value::Bool(true)) {
         return None;
     }
-    let keys = d.get("keys").and_then(Value::as_f64).filter(|k| k.fract() == 0.0 && k.abs() <= 9_007_199_254_740_991.0)?;
+    let keys =
+        d.get("keys").and_then(Value::as_f64).filter(|k| k.fract() == 0.0 && k.abs() <= 9_007_199_254_740_991.0)?;
     Some((!room && here == asked_in, keys))
 }
 

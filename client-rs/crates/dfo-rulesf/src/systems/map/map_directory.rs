@@ -22,7 +22,10 @@ pub struct MapSummary {
 
 /// `buildMapDict(maps)`: every region's map table walked in order; a colliding id is dropped, the first kept.
 /// `region(i)` answers None for a region that does not read.
-pub fn build_map_dict<'r>(region_count: usize, region: impl Fn(usize) -> Option<&'r Region>) -> HashMap<i32, MapSummary> {
+pub fn build_map_dict<'r>(
+    region_count: usize,
+    region: impl Fn(usize) -> Option<&'r Region>,
+) -> HashMap<i32, MapSummary> {
     let mut dict = HashMap::new();
     for r in 0..region_count {
         let Some(reg) = region(r) else { continue };

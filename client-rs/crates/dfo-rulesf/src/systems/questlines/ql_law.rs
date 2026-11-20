@@ -13,8 +13,21 @@ pub const QUESTLINES_PREF: &str = "questlines";
 
 /// `BINDING_KINDS`: the kinds a sheet's binding may name.
 pub const BINDING_KINDS: [&str; 15] = [
-    "started", "ended", "success", "task", "item", "clock", "clockDone", "step", "global", "foeDead", "act", "choice",
-    "all", "any", "not",
+    "started",
+    "ended",
+    "success",
+    "task",
+    "item",
+    "clock",
+    "clockDone",
+    "step",
+    "global",
+    "foeDead",
+    "act",
+    "choice",
+    "all",
+    "any",
+    "not",
 ];
 
 /// `QL_PLACE_ROWS`: the questlines' own place rows of the quest tables (a mod's rows, each laid unless its key is).
@@ -26,7 +39,9 @@ fn js_string(v: &Value) -> String {
         Value::String(s) => s.clone(),
         Value::Number(n) => dfo_js::num_str(n.as_f64().unwrap_or(f64::NAN)),
         Value::Bool(b) => b.to_string(),
-        Value::Array(a) => a.iter().map(|x| if x.is_null() { String::new() } else { js_string(x) }).collect::<Vec<_>>().join(","),
+        Value::Array(a) => {
+            a.iter().map(|x| if x.is_null() { String::new() } else { js_string(x) }).collect::<Vec<_>>().join(",")
+        }
         Value::Object(_) => "[object Object]".into(),
         Value::Null => "null".into(),
     }

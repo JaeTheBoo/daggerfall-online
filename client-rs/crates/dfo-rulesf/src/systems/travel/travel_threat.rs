@@ -84,7 +84,7 @@ pub fn foe_rate(foes: Option<&Cap>, want: f64, foe_dial: Option<f64>) -> f64 {
 pub fn threat_cap(threats: &[Threat], heading: Option<(f64, f64)>, speed_mps: f64, warn_s: f64) -> Cap {
     let held = threats.iter().any(|t| t.holds > 0.0 && hypot2(t.dx, t.dz) <= t.holds);
     let none = Cap { cap: f64::INFINITY, threat: None, metres: f64::INFINITY, held };
-    if !(speed_mps > 0.0) {
+    if speed_mps <= 0.0 || speed_mps.is_nan() {
         return none;
     }
     let (mut best, mut near, mut rate) = (f64::INFINITY, None, 0.0);

@@ -1,8 +1,9 @@
 //! The provinces' own courts and people past the Bay (`src/systems/faction/provinceFactions.js`): the ids, the nine
 //! courts' table, the ruler's name off the DFRandom stream, the thirty-six FACTION.TXT-shaped records, and the shown
-//! name. dfo-rulesd `chargen_apply` takes the records as the host hands them; this builds them. Left out:
-//! `addProvinceFactions` (it writes the records into the host's dictionary) and the translation pack's names: the
-//! names here are the English ones.
+//! name, and the records added to the host's dictionary. dfo-rulesd `chargen_apply` takes the records as the host
+//! hands them; this builds them. Left out: the translation pack's names: the names here are the English ones.
+
+use std::collections::HashMap;
 
 use serde_json::{json, Value};
 
@@ -211,4 +212,25 @@ pub fn province_faction_shown_name(id: f64) -> Option<String> {
         6300 => Some(people_name(shown)),
         _ => province_ruler_name(region),
     }
+}
+
+/// `addProvinceFactions(dict, nameToId)`: every province faction `dict` does not hold, added; its name into
+/// `name_to_id` where kept (the first name wins). Answers how many were added.
+pub fn add_province_factions(
+    dict: &mut HashMap<i64, Value>,
+    mut name_to_id: Option<&mut HashMap<String, i64>>,
+) -> usize {
+    let mut added = 0;
+    for f in province_faction_records() {
+        let id = f["id"].as_i64().unwrap_or(-1);
+        if dict.contains_key(&id) {
+            continue;
+        }
+        if let (Some(m), Some(name)) = (name_to_id.as_deref_mut(), f["name"].as_str()) {
+            m.entry(name.into()).or_insert(id);
+        }
+        dict.insert(id, f);
+        added += 1;
+    }
+    added
 }

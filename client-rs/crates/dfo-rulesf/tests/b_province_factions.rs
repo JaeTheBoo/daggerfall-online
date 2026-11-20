@@ -3,7 +3,9 @@
 mod common;
 
 use dfo_rulesf::systems::faction::province_factions as pf;
-use serde_json::json;
+use std::collections::{BTreeMap, HashMap};
+
+use serde_json::{json, Value};
 
 #[test]
 fn province_factions_match_js() {
@@ -22,6 +24,19 @@ fn province_factions_match_js() {
             "rulerName" => json!(pf::province_ruler_name(f())),
             "is" => json!(pf::is_province_faction_id(f())),
             "shown" => json!(pf::province_faction_shown_name(f())),
+            "addFactions" => {
+                let mut dict: HashMap<i64, Value> = HashMap::new();
+                dict.insert(6062, json!({"id": 6062, "name": "kept"}));
+                dict.insert(6370, json!({"id": 6370, "name": "x"}));
+                let mut names: HashMap<String, i64> = HashMap::new();
+                names.insert("People of Morrowind".into(), 1);
+                let n = pf::add_province_factions(&mut dict, Some(&mut names));
+                let mut keys: Vec<i64> = dict.keys().copied().collect();
+                keys.sort_unstable();
+                let names: BTreeMap<String, i64> = names.into_iter().collect();
+                json!([n, keys, names])
+            }
+            "addFactionsNoNames" => json!([pf::add_province_factions(&mut HashMap::new(), None), 0]),
             _ => panic!("{name}"),
         }
     });

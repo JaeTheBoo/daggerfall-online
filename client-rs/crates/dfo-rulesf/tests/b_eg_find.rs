@@ -92,7 +92,9 @@ fn faces(a: &[Value]) -> Value {
 fn eg_find_matches_js() {
     common::check("b_eg_find.json", 7, |name, a| match name {
         "handler" => json!(ef::EG_FIND_HANDLER),
-        "place" => json!(ef::eg_find_place(a[0].as_str(), a[1].as_bool().unwrap().then_some((None::<String>, 0))).is_some()),
+        "place" => {
+            json!(ef::eg_find_place(a[0].as_str(), a[1].as_bool().unwrap().then_some((None::<String>, 0))).is_some())
+        }
         "find" => find(a),
         "faces" => faces(a),
         _ => panic!("{name}"),

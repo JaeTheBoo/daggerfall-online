@@ -15,4 +15,11 @@ for (const id of [...pf.PROVINCE_FACTION_IDS, 0, 6061, 6071, 6400, 150, 6062.5])
   add('is', [id], pf.isProvinceFactionId(id));
   add('shown', [id], pf.provinceFactionShownName(id));
 }
+{
+  const dict = new Map([[6062, { id: 6062, name: 'kept' }], [6370, { id: 6370, name: 'x' }]]);
+  const names = new Map([['People of Morrowind', 1]]);
+  const n = pf.addProvinceFactions(dict, names);
+  add('addFactions', [], [n, [...dict.keys()].sort((a, b) => a - b), Object.fromEntries([...names].sort())]);
+  add('addFactionsNoNames', [], [pf.addProvinceFactions(new Map(), null), pf.addProvinceFactions(null)]);
+}
 console.log(`b_province_factions: ${write('b_province_factions.json')} cases`);

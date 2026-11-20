@@ -12,7 +12,7 @@ impl Nav for StubNav {
     }
     fn random_spawn(&mut self, gx: f64, gy: f64, radius: f64, rand: &mut dyn FnMut() -> f64) -> Option<(f64, f64)> {
         let r = rand();
-        (r >= 0.2).then(|| (gx * NAV_CELL + r * radius - 40.0, gy * NAV_CELL - r * 30.0))
+        (r >= 0.2).then_some((gx * NAV_CELL + r * radius - 40.0, gy * NAV_CELL - r * 30.0))
     }
 }
 
@@ -81,8 +81,15 @@ fn pool(a: &[Value]) -> Value {
             .pool
             .iter()
             .map(|it| {
-                json!([it.active, it.schedule_enable, it.schedule_recycle, it.visible, it.person.pos,
-                    it.person.released, it.person.kind])
+                json!([
+                    it.active,
+                    it.schedule_enable,
+                    it.schedule_recycle,
+                    it.visible,
+                    it.person.pos,
+                    it.person.released,
+                    it.person.kind
+                ])
             })
             .collect();
         log.push(json!([out, snap]));

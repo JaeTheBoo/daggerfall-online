@@ -60,7 +60,8 @@ pub struct TownPopulation<P> {
 
 /// `popAllowChange(dx, dz, viewYaw, dist)` with the caller's distance.
 fn allow_change(dx: f64, dz: f64, view_yaw: f64, dist: f64) -> bool {
-    dist > POP_VISIBLE_RANGE || !(dx * sin(view_yaw) + dz * cos(view_yaw) > 0.0)
+    let ahead = dx * sin(view_yaw) + dz * cos(view_yaw);
+    dist > POP_VISIBLE_RANGE || ahead <= 0.0 || ahead.is_nan()
 }
 
 /// What a tick needs from the host besides the pool.
@@ -142,7 +143,14 @@ impl<P: Walker> TownPopulation<P> {
 
     /// `update`'s clock: `dt` added, and one tick when it reaches a tenth of a second (the timer then resets to 0,
     /// the remainder dropped). Answers whether it ticked.
-    pub fn step<N: Nav>(&mut self, h: &mut Host<'_, N, P>, dt: f64, player: [f64; 3], view_yaw: f64, is_day: bool) -> bool {
+    pub fn step<N: Nav>(
+        &mut self,
+        h: &mut Host<'_, N, P>,
+        dt: f64,
+        player: [f64; 3],
+        view_yaw: f64,
+        is_day: bool,
+    ) -> bool {
         self.timer += dt;
         if self.timer >= 1.0 / POP_TICKS_PER_SECOND {
             self.timer = 0.0;
