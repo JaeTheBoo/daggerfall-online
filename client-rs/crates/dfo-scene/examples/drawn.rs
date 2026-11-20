@@ -10,6 +10,7 @@ use dfo_scene::gate::{cage, deadlands, rite};
 use dfo_scene::lefay::{lefay_art, LEFAY_PLAQUE};
 use dfo_scene::makers::meshkit::Model;
 use dfo_scene::makers::paint::Picture;
+use dfo_scene::makers::townwall::model_of;
 use dfo_scene::port::art::port_art;
 use dfo_scene::port::quay::{build_quay_model, Cargo, Crane, QuayPlan, Rect};
 use dfo_scene::port::{lighthouse, shipyard, PORT_ARCHIVE};
@@ -81,9 +82,9 @@ fn quay_plan() -> QuayPlan {
 
 fn places(scene: &mut SceneData) -> [f32; 3] {
     let mut put = |m: &Model, at: [f32; 3]| scene.meshes.push(mesh(m, at));
-    put(&lighthouse::build_lighthouse_model().model, [0.0, 0.0, 0.0]);
-    put(&lighthouse::build_lighthouse_fire().model, [0.0, 0.0, 0.0]);
-    put(&shipyard::build_shipyard_model().model, [26.0, 0.0, 0.0]);
+    put(&model_of(&lighthouse::build_lighthouse_model().mesh), [0.0, 0.0, 0.0]);
+    put(&model_of(&lighthouse::build_lighthouse_fire().mesh), [0.0, 0.0, 0.0]);
+    put(&model_of(&shipyard::build_shipyard_model().mesh), [26.0, 0.0, 0.0]);
     put(&build_quay_model(&quay_plan()).model, [46.0, 0.0, 0.0]);
     put(&cage::build_cage_model(cage::CAGE_FOOT), [-12.0, 0.0, -4.0]);
     put(&cage::build_cage_door(cage::CAGE_SILL), [-12.0 - 0.45, 0.0, -2.9]);

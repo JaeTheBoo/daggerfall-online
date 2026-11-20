@@ -2,7 +2,7 @@
 //! every byte's curves and apexes, curve distances, and the room and near-road test about pixels on the Bay and past
 //! it, swept with the part's own generator. Skips without the fixture.
 
-use dfo_terrain::arenaroads::*;
+use dfo_terrain::arena_roads::*;
 use dfo_terrain::pathdata::Paths;
 use dfo_terrain::roadband::*;
 use dfo_terrain::roadcurves::*;
@@ -30,13 +30,13 @@ fn unit(s: u32) -> f64 {
 /// The roadclearance part's layer: three crossings out of the Bay and a track past it.
 fn layer() -> ArenaLayer {
     let joins = [
-        Join { meet: [500, 3], gate: [497, -20] },
-        Join { meet: [996, 250], gate: [1030, 263] },
-        Join { meet: [2, 100], gate: [-25, 111] },
+        Join { side: ' ', meet: (500, 3), gate: (497, -20), run: Vec::new() },
+        Join { side: ' ', meet: (996, 250), gate: (1030, 263), run: Vec::new() },
+        Join { side: ' ', meet: (2, 100), gate: (-25, 111), run: Vec::new() },
     ];
-    let mut l = ArenaLayer::from_joins(&joins);
+    let mut l = join_layer(&joins);
     for (x, y) in [(-40, 300), (-40, 299), (-40, 301)] {
-        l.tracks.insert(beyond_key(x, y), 0x88);
+        l.tracks.set(beyond_key(x, y), 0x88);
     }
     l
 }

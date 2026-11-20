@@ -2,7 +2,7 @@
 //! past the Bay, the path bytes on and past the table, the segment clip, the box and point tests and the WoD site
 //! laws, swept with the part's own generator. Skips without the fixture.
 
-use dfo_terrain::arenaroads::*;
+use dfo_terrain::arena_roads::*;
 use dfo_terrain::pathdata::*;
 use dfo_terrain::roadclearance::*;
 use dfo_terrain::roads::{default_dir, RoadNet};
@@ -26,21 +26,21 @@ fn unit(s: u32) -> f64 {
 /// The part's layer: three crossings out of the Bay and a track past it.
 fn layer() -> ArenaLayer {
     let joins = [
-        Join { meet: [500, 3], gate: [497, -20] },
-        Join { meet: [996, 250], gate: [1030, 263] },
-        Join { meet: [2, 100], gate: [-25, 111] },
+        Join { side: ' ', meet: (500, 3), gate: (497, -20), run: Vec::new() },
+        Join { side: ' ', meet: (996, 250), gate: (1030, 263), run: Vec::new() },
+        Join { side: ' ', meet: (2, 100), gate: (-25, 111), run: Vec::new() },
     ];
-    let mut l = ArenaLayer::from_joins(&joins);
+    let mut l = join_layer(&joins);
     let mut add = ArenaLayer::default();
     for (x, y) in [(-40, 300), (-40, 299), (-40, 301)] {
-        add.tracks.insert(beyond_key(x, y), 0x88);
+        add.tracks.set(beyond_key(x, y), 0x88);
     }
-    l.merge(&add);
+    merge_arena_roads(&mut l, &add);
     l
 }
 
-fn sorted(m: &std::collections::HashMap<i64, u8>) -> Value {
-    let mut v: Vec<(i64, u8)> = m.iter().map(|(&k, &b)| (k, b)).collect();
+fn sorted(m: &Bits) -> Value {
+    let mut v: Vec<(i64, u8)> = m.keys.iter().copied().zip(m.vals.iter().copied()).collect();
     v.sort();
     json!(v.iter().map(|&(k, b)| json!([k, b])).collect::<Vec<_>>())
 }
@@ -57,8 +57,8 @@ fn road_clearance_matches_the_js() {
     assert_eq!(fx["layer"]["roads"], sorted(&past.roads));
     assert_eq!(fx["layer"]["tracks"], sorted(&past.tracks));
     assert_eq!(fx["layer"]["join"], sorted(&past.join));
-    for &k in past.roads.keys() {
-        let [x, y] = beyond_pixel(k);
+    for &k in &past.roads.keys {
+        let (x, y) = beyond_pixel(k);
         assert_eq!(beyond_key(x, y), k);
     }
     assert_eq!(fx["consts"], json!([PATH_HALF_WIDTH, UNITS_PER_METRE, WOD_PIECE_ROAD_CLEAR].map(|v| v.to_string())));
@@ -80,7 +80,7 @@ fn road_clearance_matches_the_js() {
             paths.paths_data_point(x, y),
             paths.data_point(PathType::Rivers, x, y),
             past.join_byte(x, y),
-            past.corners(LayerKind::Roads, x, y),
+            past.corners(PathKind::Roads, x, y),
         ]);
     }
     assert_eq!(fx["bytes"], fnv(&bytes), "path bytes");

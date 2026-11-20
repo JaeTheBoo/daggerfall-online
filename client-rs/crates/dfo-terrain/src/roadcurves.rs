@@ -2,7 +2,7 @@
 //! pixel's tile frame, their polylines, a point's distance from the road line and a bend's apex. The curved painter
 //! (curveField, paintCurvedPaths) is not here: this is the geometry the verge and the walk read.
 
-use crate::arenaroads::DIR_DELTA;
+use crate::arena_roads::DIR_DELTA;
 use std::sync::OnceLock;
 
 /// A pixel's tiles a side.

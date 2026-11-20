@@ -1,8 +1,8 @@
 //! The lighthouse and the shipyard against the JS's builders (conformance/assets/portplaces.mjs): each model's buffers,
 //! sub-meshes and sight marks, the guard, and the boxes the host presses, hash for hash. Skips without the fixture.
 
+use dfo_scene::merchant::kit::YardModel;
 use dfo_scene::port::art::{port_art, port_how};
-use dfo_scene::port::kit::Built;
 use dfo_scene::port::{lighthouse as l, shipyard as s};
 use serde_json::{json, Value};
 use std::path::PathBuf;
@@ -24,8 +24,8 @@ fn f64s(v: &[f64]) -> String {
     fnv(&v.iter().flat_map(|x| x.to_le_bytes()).collect::<Vec<u8>>())
 }
 
-fn model(b: &Built) -> Value {
-    let m = &b.model;
+fn model(b: &YardModel) -> Value {
+    let m = &b.mesh;
     json!({
         "positions": f32s(&m.positions),
         "normals": f32s(&m.normals),
@@ -33,7 +33,7 @@ fn model(b: &Built) -> Value {
         "indices": u32s(&m.indices),
         "sight": fnv(&b.sight),
         "vertices": m.positions.len() / 3,
-        "subMeshes": m.sub_meshes.iter().map(|s| json!([s.tex[0], s.tex[1], s.start_index, s.primitive_count])).collect::<Vec<_>>(),
+        "subMeshes": m.draws.iter().map(|s| json!([s.archive, s.record, s.start_index, s.index_count / 3])).collect::<Vec<_>>(),
     })
 }
 
