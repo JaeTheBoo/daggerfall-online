@@ -2,10 +2,10 @@
 //! lanterns, cargo and the pier's dress (joists, braces, fenders, ladders, cleats, coils, the crane, the jetty's lamps),
 //! all from a plan `src/systems/naval/quays.js` planQuay lays. The plan is the rules' side; this is how it is drawn.
 
-use crate::gate::{cross, norm as unit, sub};
 use crate::makers::js::round;
 use crate::makers::meshkit::{MeshBuilder, Model, Sub, Tex, V3};
 use crate::mesh::js_hypot;
+use crate::ships::bench::{cross, norm as unit, sub};
 use crate::townstand::cylinder_x;
 use serde::Deserialize;
 

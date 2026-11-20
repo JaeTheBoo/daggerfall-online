@@ -1,8 +1,9 @@
-//! The pixel kit the port's small pictures are painted with (`src/world/superDungeon/sdPixelKit.js` ramp and bayer, and
-//! `src/world/festivalArt.js` paintLayers): layers of shapes, each a ramp through the ordered dither or a flat colour,
+//! The pixel kit the port's small pictures are painted with (`src/world/festivalArt.js` paintLayers, on
+//! `crate::sd::pixel_kit`'s ramp): layers of shapes, each a ramp through the ordered dither or a flat colour,
 //! a one-texel outline round everything, the rest clear.
 
 use super::paint::Picture;
+use crate::sd::pixel_kit::ramp;
 
 pub type Rgb = [u8; 3];
 /// A shape's test at a texel (x, y).
@@ -12,24 +13,6 @@ pub type Light = Box<dyn Fn(f64, f64) -> f64>;
 
 /// The outline's colour.
 pub const OUTLINE: Rgb = [18, 12, 8];
-
-/// The 4x4 Bayer matrix (render/orderedDither.js's order).
-const BAYER4: [u32; 16] = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-
-/// The Bayer threshold at texel (x, y), in (0, 1).
-pub fn bayer(x: i32, y: i32) -> f64 {
-    (BAYER4[(((y & 3) << 2) | (x & 3)) as usize] as f64 + 0.5) / 16.0
-}
-
-/// A ramp at `t` through the ordered dither at texel (x, y): always one of its steps.
-pub fn ramp(r: &[Rgb], t: f64, x: i32, y: i32) -> Rgb {
-    let f = t.clamp(0.0, 1.0) * (r.len() - 1) as f64;
-    let i = f.floor() as usize;
-    if i >= r.len() - 1 {
-        return r[r.len() - 1];
-    }
-    r[if f - i as f64 > bayer(x, y) { i + 1 } else { i }]
-}
 
 /// A layer: where it is, its ramp and light, or its flat colour.
 pub struct Layer {
@@ -76,7 +59,7 @@ pub fn paint_layers(w: u32, h: u32, layers: &[Layer]) -> Picture {
             let c = match top[i] {
                 Some(l) => match l.flat {
                     Some(c) => c,
-                    None => ramp(l.ramp, l.light.as_ref().map_or(0.6, |f| f(x as f64, y as f64)), x, y),
+                    None => ramp(l.ramp, l.light.as_ref().map_or(0.6, |f| f(x as f64, y as f64)), x as f64, y as f64),
                 },
                 None if solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1) => OUTLINE,
                 None => continue,

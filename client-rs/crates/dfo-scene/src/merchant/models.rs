@@ -78,7 +78,7 @@ fn sides_and_front(f: &mut Faces, fs: &FenceSpec, shed_z1: f64, half: f64, step:
 /// A gate arch: its two posts, the beam over the way in, the signboard hung from the beam.
 fn gate_arch(f: &mut Faces, g: &Gate, z1: f64, sign: u32) {
     for x in [-g.half, g.half] {
-        post(f, x, z1, g.post_h, 0.24);
+        post(f, x, z1, g.post_h, 0.24, rec::WOOD);
     }
     box_(f, rec::WOOD, -g.half - 0.35, g.beam_y, z1 - 0.12, g.half + 0.35, g.beam_y + 0.22, z1 + 0.12, &UNDER);
     signboard(f, sign, 0.0, g.beam_y - 0.2 - kit::SIGN_BOARD_H / 2.0, z1, g.beam_y);
@@ -144,7 +144,7 @@ pub fn build_transport_model() -> YardModel {
     lean_to(&mut f, &shed(fs, s, &[fs.x0 + 0.1, -2.8, 2.8, fs.x1 - 0.1], &[]));
     sides_and_front(&mut f, fs, s.z1, WAGON_OPENING, 2.4);
     for x in [-WAGON_OPENING, WAGON_OPENING] {
-        post(&mut f, x, fs.z1, 1.6, 0.22);
+        post(&mut f, x, fs.z1, 1.6, 0.22, rec::WOOD);
     }
     box_(&mut f, rec::PLANK, -7.7, 0.0, s.z0 + 0.3, -5.5, 0.85, s.z0 + 1.05, &topped(rec::WOOD, false));
     wheel(&mut f, [-3.9, 0.62, s.z0 + 0.42], 0.6, 0.18, 10, 0.05);
@@ -154,7 +154,7 @@ pub fn build_transport_model() -> YardModel {
         box_(&mut f, rec::WOOD, 1.8, y, s.z0 + 0.3 + dz, 5.0, y + 0.09, s.z0 + 0.95 + dz, &PLAIN);
     }
     drum(&mut f, rec::PLANK, 6.9, s.z0 + 0.7, 10, 0.36, 0.36, 0.0, 0.95, rec::WOOD);
-    post(&mut f, px, pz, ph, 0.22);
+    post(&mut f, px, pz, ph, 0.22, rec::WOOD);
     box_(&mut f, rec::WOOD, px, arm_y, pz - 0.08, arm_to, arm_y + 0.16, pz + 0.08, &UNDER);
     box_(&mut f, rec::WOOD, px + 0.1, arm_y - 0.5, pz - 0.05, px + 0.2, arm_y, pz + 0.05, &PLAIN);
     let sx = (px + arm_to) / 2.0 + 0.1;
@@ -286,7 +286,7 @@ pub fn build_carpenter_model() -> YardModel {
     }
     // The timber rack in the left bay.
     for x in [-6.1, -3.0] {
-        post(f_, x, -5.5, 2.2, 0.12);
+        post(f_, x, -5.5, 2.2, 0.12, rec::WOOD);
     }
     for (k, y) in [0.6, 1.2, 1.8].into_iter().enumerate() {
         let k = k as f64;

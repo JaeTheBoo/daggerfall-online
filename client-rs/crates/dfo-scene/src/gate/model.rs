@@ -202,6 +202,16 @@ impl Faces {
         }
         (m, parts)
     }
+
+    /// The packed model alone, each record's picture from `tex_of`.
+    pub fn to_model(&self, tex_of: impl FnMut(u32) -> [u32; 2]) -> Model {
+        self.pack(tex_of).0
+    }
+
+    /// assemble: every record a picture of the gate's archive.
+    pub fn assemble(&self) -> Model {
+        self.to_model(|rec| [GATE_ARCHIVE, rec])
+    }
 }
 
 /// `spike`: a four-sided spike from a base square (centre `b`, half-size `w`) to `tip`, wound outward.

@@ -2,7 +2,7 @@
 //! smoothed heights, shores and fords, the carved rivers' crossing prices and one step's cost. Heights, grain and river
 //! prices are kept at f32, as the JS's Float32Arrays.
 
-use crate::arenaroads::DIR_DELTA;
+use crate::arena_roads::DIR_DELTA;
 use crate::roads::MAP_W;
 
 /// The router's dials.

@@ -1,7 +1,7 @@
 //! The summoning circle (`src/world/riteModel.js`): where its pieces stand, and its stone (braziers, altar, casket) and
 //! the sigil burned into the ground, each riding the land.
 
-use super::{Faces, GATE_STONE_RECORD, RITE_SIGIL_RECORD};
+use super::model::{Faces, GATE_STONE_RECORD, RITE_SIGIL_RECORD};
 use crate::makers::js::{atan2, cos, sin, PI};
 use crate::makers::meshkit::{Model, V3};
 

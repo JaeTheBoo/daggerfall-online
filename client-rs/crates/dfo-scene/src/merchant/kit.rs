@@ -176,9 +176,14 @@ pub fn box_(f: &mut Faces, rec: u32, x0: f64, y0: f64, z0: f64, x1: f64, y1: f64
     hexa(f, rec, c, o);
 }
 
-/// post: a square timber of side `s` about (x, z), from the sunk foot to `h`, in wood.
-pub fn post(f: &mut Faces, x: f64, z: f64, h: f64, s: f64) {
-    box_(f, rec::WOOD, x - s / 2.0, -SINK, z - s / 2.0, x + s / 2.0, h, z + s / 2.0, &PLAIN);
+/// A box from [x0, y0, z0, x1, y1, z1].
+pub fn box6(f: &mut Faces, rec: u32, b: [f64; 6], o: &Hexa) {
+    box_(f, rec, b[0], b[1], b[2], b[3], b[4], b[5], o);
+}
+
+/// post: a square timber of side `s` about (x, z), from the sunk foot to `h`, in `rec` (the JS's default: wood).
+pub fn post(f: &mut Faces, x: f64, z: f64, h: f64, s: f64, rec: u32) {
+    box_(f, rec, x - s / 2.0, -SINK, z - s / 2.0, x + s / 2.0, h, z + s / 2.0, &PLAIN);
 }
 
 /// A fence run's measures: the posts' height, the rails' heights, the most between posts, a post's side, a rail's
@@ -207,7 +212,7 @@ pub fn fence_run(f: &mut Faces, x0: f64, z0: f64, x1: f64, z1: f64, o: Fence) {
     let (k0, k1) = if o.ends { (0, ni) } else { (1, ni - 1) };
     for k in k0..=k1 {
         let [x, z] = at(k as f64);
-        post(f, x, z, o.h, o.s);
+        post(f, x, z, o.h, o.s, rec::WOOD);
     }
     let along_x = (x1 - x0).abs() > (z1 - z0).abs();
     let [t, hh] = o.rail;
@@ -277,7 +282,7 @@ pub fn lean_to(f: &mut Faces, o: &LeanTo) {
         );
     }
     for &x in o.posts {
-        post(f, x, z1 - 0.1, slope(z1 - 0.1), 0.18);
+        post(f, x, z1 - 0.1, slope(z1 - 0.1), 0.18, rec::WOOD);
     }
     let stall_to = o.stall_to.unwrap_or(z1 - 0.6);
     for &x in o.stalls {

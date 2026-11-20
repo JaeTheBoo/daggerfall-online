@@ -1,7 +1,7 @@
 //! The broker's cage (`src/world/cageModel.js`): its posts, frame and bars, its door apart (in its hinge's frame), and
 //! the walls and shut door the collider stands.
 
-use super::{Faces, GATE_PLINTH_RECORD, GATE_STONE_RECORD};
+use super::model::{Faces, GATE_PLINTH_RECORD, GATE_STONE_RECORD};
 use crate::makers::js::round;
 use crate::makers::meshkit::Model;
 

@@ -1,36 +1,19 @@
 //! `src/world/superDungeon/sdPixelKit.js`: the pixel kit the ketch's pictures (and the Hour's) are painted with. Value
 //! noise, wrapped texels, ramps dithered on a 4 x 4 Bayer matrix, bevels and rivets, and the snap of a picture onto its
 //! ramps' palette steps (each texel's palette index kept for the palette's own colours).
+//!
+//! The noise is `crate::sd::pixel_kit`'s. The painters stay here: the ketch's colours are the JS's plain numbers
+//! (`[f64; 3]`, wrapped to a byte as a Uint8Array keeps them) on a `Picture`, the Hour's are bytes on an `Img`.
 
 use super::look::Ramp;
 use crate::makers::js::{round, to_uint8};
 use crate::makers::paint::Picture;
 
 pub use crate::makers::paint::rng;
+pub use crate::sd::pixel_kit::{noise as noise64, noise_field};
 
 /// A colour as the JS's plain numbers.
 pub type Rgb = [f64; 3];
-
-/// noiseField: smooth value noise over an `n` x `m` lattice (kept 32-bit) tiling a `w` x `h` picture.
-pub fn noise_field(seed: u32, n: i64, w: f64, h: f64, m: Option<i64>) -> impl Fn(f64, f64) -> f64 {
-    let m = m.unwrap_or_else(|| i64::max(1, round((n as f64 * h) / w) as i64));
-    let mut r = rng(seed);
-    let lat: Vec<f64> = (0..n * m).map(|_| r() as f32 as f64).collect();
-    let at = move |i: i64, j: i64| lat[(((j % m) + m) % m * n + ((i % n) + n) % n) as usize];
-    let sm = |t: f64| t * t * (3.0 - 2.0 * t);
-    move |x, y| {
-        let (fx, fy) = ((x / w) * n as f64, (y / h) * m as f64);
-        let (i, j) = (fx.floor(), fy.floor());
-        let (tx, ty) = (sm(fx - i), sm(fy - j));
-        let (i, j) = (i as i64, j as i64);
-        let (a, b, c, d) = (at(i, j), at(i + 1, j), at(i, j + 1), at(i + 1, j + 1));
-        a + (b - a) * tx + (c - a) * ty + (a - b - c + d) * tx * ty
-    }
-}
-/// noiseField over the 64 x 64 picture.
-pub fn noise64(seed: u32, n: i64) -> impl Fn(f64, f64) -> f64 {
-    noise_field(seed, n, 64.0, 64.0, None)
-}
 
 /// `image`: a clear picture.
 pub fn image(w: u32, h: u32) -> Picture {

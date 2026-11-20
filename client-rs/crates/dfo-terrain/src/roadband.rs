@@ -2,7 +2,7 @@
 //! painted road band, capped at a reach, in scene metres pixel-local to the pixel named (x east, z north). On the Bay's
 //! table a road is the straight arms its compass draws (and a crossing's join); past it, the curve the byte draws.
 
-use crate::arenaroads::LayerKind;
+use crate::arena_roads::PathKind;
 use crate::pathdata::{Paths, MP_WORLD_UNITS};
 use crate::roadclearance::{point_near_path, PATH_HALF_WIDTH, UNITS_PER_METRE};
 use crate::roadcurves::{curve_distance, CURVE_DIM};
@@ -48,7 +48,7 @@ pub fn road_room(net: Option<&Paths>, px: i32, py: i32, x: f64, z: f64, reach: f
             let (fx, fz) = (ix as f64, iz as f64);
             if !on_map(mx, my) {
                 let byte = |k| net.past.map_or(0, |l| l.byte(k, mx, my));
-                let (r, t) = (byte(LayerKind::Roads), byte(LayerKind::Tracks));
+                let (r, t) = (byte(PathKind::Roads), byte(PathKind::Tracks));
                 if r == 0 && t == 0 {
                     continue;
                 }

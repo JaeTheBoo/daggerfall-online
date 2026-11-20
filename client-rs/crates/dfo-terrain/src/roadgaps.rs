@@ -2,7 +2,7 @@
 //! of the region's core looks out to LINK_GAP pixels, nearest first, for a piece it is not joined to, and lays the
 //! straight compass way between them when nothing blocks it and no other path lies on it.
 
-use crate::arenaroads::DIR_DELTA;
+use crate::arena_roads::DIR_DELTA;
 
 /// How far apart (pixels, the longest axis) two pieces may stand and be linked.
 pub const LINK_GAP: i32 = 3;
