@@ -15,7 +15,51 @@ pub fn shots(ctx: &mut Ctx) -> R {
         ctx.save("tavern", &q)?;
     }
     spellmaker(ctx)?;
+    if ctx.wants("captain") {
+        captain(ctx)?;
+    }
     Ok(())
+}
+
+/// The same model as conformance/shots/uib/panes-captain.js.
+fn captain(ctx: &mut Ctx) -> R {
+    use dfo_ui_panes::captain::*;
+    let m = CaptainModel {
+        stars: Some(Stars { level: 4, xp: 2500.0, next: Some(4000.0), floor: 580.0, points: 3, set: 1 }),
+        can_open: true,
+        crowns: vec![
+            Crown {
+                crown: "Daggerfall".into(),
+                ruler: "King Gothryd".into(),
+                standing: 60.0,
+                rank: 2,
+                title: "Privateer".into(),
+                floor: Some(50.0),
+                next: Some((120.0, "Commodore".into())),
+                refused: false,
+                perks: Some(Perks { yard: 0.1, pay: 0.15, offers: 1, marque: true, ..Perks::default() }),
+            },
+            Crown {
+                crown: "Sentinel".into(),
+                ruler: "Queen Akorithi".into(),
+                standing: -20.0,
+                title: "Unsworn".into(),
+                next: Some((15.0, "Sworn Captain".into())),
+                refused: true,
+                ..Crown::default()
+            },
+        ],
+        contracts: vec![Entry {
+            title: "Escort to Wayrest".into(),
+            state: Some("2 days left".into()),
+            line: Some("Keep the Fair Wind afloat.".into()),
+        }],
+        log: vec![("Ships sunk".into(), "4".into()), ("Distance sailed".into(), "212 leagues".into())],
+        ..CaptainModel::default()
+    };
+    let mut q = Quads::new();
+    CaptainPage::default().draw(&mut q, Some(&m), W as f64, H as f64, &ctx.f3);
+    ctx.save("captain", &q)
 }
 
 fn box_art(ctx: &mut Ctx) -> dfo_ui::msgbox::MsgBoxArt {
