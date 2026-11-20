@@ -13,6 +13,7 @@ pub mod skills;
 pub mod act_place;
 pub mod ayleid_stones;
 pub mod camp_encounters;
+pub mod chargen_apply;
 pub mod come_sail_away;
 pub mod court_acts;
 pub mod decor;
