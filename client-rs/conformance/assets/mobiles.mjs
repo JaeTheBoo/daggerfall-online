@@ -17,7 +17,7 @@ const SPRITE_FIELDS = [
   'hasRangedAttack1', 'hasRangedAttack2', 'hasSeducerTransform1', 'hasSeducerTransform2',
   'primaryAttackAnimFrames', 'primaryAttackAnimFrames2', 'primaryAttackAnimFrames3', 'primaryAttackAnimFrames4',
   'primaryAttackAnimFrames5', 'chanceForAttack2', 'chanceForAttack3', 'chanceForAttack4', 'chanceForAttack5',
-  'spellAnimFrames', 'rangedAttackAnimFrames', 'seducerTransform1Frames', 'seducerTransform2Frames',
+  'spellAnimFrames', 'rangedAttackAnimFrames', 'seducerTransform1Frames', 'seducerTransform2Frames', 'noShadow',
 ];
 
 /** Every vanilla row's sprite fields, keyed by mobile id (absent fields left out, as the JS rows leave them). */

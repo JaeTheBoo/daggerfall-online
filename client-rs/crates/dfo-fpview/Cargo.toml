@@ -13,6 +13,11 @@ dfo-render = { path = "../dfo-render" }
 dfo-ui = { path = "../dfo-ui" }
 # jsmath: Math.hypot and Math.sin as V8 computes them, for the bit-for-bit match with the JS.
 dfo-mw = { path = "../dfo-mw" }
+# The Eye Of The Beholder rig and sprite tables (vendor/*.json) and the camera's settings values.
+serde = { workspace = true }
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+# lantern_swing: the hip lantern's pendulum, which the sprite body's lantern drives.
+dfo-scene = { path = "../dfo-scene" }
 
 [dev-dependencies]
 # Exact float parsing: the fixtures hold JS doubles that must read back bit for bit.

@@ -637,8 +637,10 @@ dependencies = [
  "dfo-assets",
  "dfo-mw",
  "dfo-render",
+ "dfo-scene",
  "dfo-ui",
  "png",
+ "serde",
  "serde_json",
 ]
 
@@ -650,6 +652,7 @@ dependencies = [
  "dfo-mobiles",
  "dfo-render",
  "dfo-terrain",
+ "naga",
  "serde_json",
 ]
 
@@ -699,6 +702,7 @@ name = "dfo-mobiles"
 version = "0.1.0"
 dependencies = [
  "dfo-assets",
+ "dfo-mw",
  "dfo-render",
  "png",
  "serde",
@@ -941,6 +945,7 @@ dependencies = [
  "dfo-mw",
  "dfo-render",
  "libm",
+ "miniz_oxide 0.8.9",
  "png",
  "serde_json",
 ]

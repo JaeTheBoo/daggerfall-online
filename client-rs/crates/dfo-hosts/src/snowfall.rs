@@ -1,10 +1,10 @@
 //! Dynamic Snow's host picks (scenes/snowfallHost.js): whether the mod runs, whether snow may lie on a climate's
 //! ground, what the frame tells the snowpack (snowing, the player shown), and the map pixels a box of the world
-//! touches, across all of Tamriel. The snowpack itself (systems/snowfallRuntime.js) and its surface pass are not
-//! here.
+//! touches, across all of Tamriel. The snowpack itself (systems/snowfallRuntime.js) is `dfo_terrain::snow`: its
+//! runtime, coverage masks, track field and the roads under the snow.
 //!
-//! shortcut: the snowpack runtime, its coverage masks, the roads under the snow and the snow surface pass (about
-//! 3,000 lines of JS) are not ported; port them with a terrain snow pass in dfo-render.
+//! shortcut: the snow surface pass (render/snowfallSurface.js: uploading and drawing the runtime's meshes and masks)
+//! is not ported; port it in dfo-render over `dfo_terrain::snow::runtime::SnowfallRuntime`.
 
 use crate::weather::{weather_flags, Weather};
 use dfo_intent::WORLD_PIXEL_SPAN;
