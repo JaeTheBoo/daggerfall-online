@@ -1,12 +1,9 @@
-// The exterior world past the Bay and on it, as the JS builds it: the continent's ground (src/world/tamriel/tamrielGround.js
-// groundWoods over the trace of TMAP00I0.IMG and TAMRIEL2.IMG, fitted to the Bay as the world host fits it), the climates,
-// DFU's nature scatter (src/world/terrain/terrainNature.js layoutNature) and a town's DFU stamp and flattening
-// (terrainTiles.js setLocationTiles, calcAvgMaxHeight, blendLocationTerrain).
+// The exterior world inside and past the Bay as the JS builds it: tamrielGround.js groundWoods over the trace, fitted as
+// the world host fits it; the climates; terrainNature.js layoutNature; a town's DFU stamp and flattening (terrainTiles.js).
 //
-// The continent's per-pixel bytes (tamrielHeightByte, tamrielClimateAt, rumareBasin) are baked once to a cache file OUTSIDE
-// the repo (continentPath(): $DFO_CONTINENT, else $XDG_CACHE_HOME/dfo or ~/.cache/dfo). They are derived from ARENA2, so
-// the fixture holds only FNV-1a hashes: of each tested pixel's window of those bytes (the Rust test checks the bake against
-// them) and of everything built on them.
+// The continent's per-pixel bytes (tamrielHeightByte, tamrielClimateAt, rumareBasin) are baked to a cache file OUTSIDE the
+// repo (continentPath()). They are derived from ARENA2, so the fixture holds only FNV-1a hashes: of each tested pixel's
+// window of those bytes (the Rust test checks the bake against them) and of everything built on them.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { homedir } from 'node:os';
@@ -178,7 +175,7 @@ export default async function (arena2) {
       pixels.push(row);
     }
 
-    // A town's DFU stamp and flattening. setLocationTiles stamps a town's outline (TOWN-SHAPES); a `capital` stamps the
+    // A town's DFU stamp and flattening. setLocationTiles stamps a town's outline; a `capital` stamps the
     // blocks' whole ground as DFU does, so it is read through one, and the rect is DFU's: the stamp's bounds and the
     // town type's clearance.
     const towns = [];

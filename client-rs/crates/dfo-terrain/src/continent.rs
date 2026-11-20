@@ -1,13 +1,10 @@
-//! The ground past the Bay: src/world/tamriel/tamrielGround.js groundWoods, the Bay's WOODS.WLD with the continent
-//! round it, and the climates (groundClimateIndex).
-//!
-//! The composition is ported: the seam band answers the Bay's clamped read, the continent's bytes blend in over
-//! BLEND_PX after it, and the large map is WOODS.WLD's own law of the small bytes (largeOfByte, tamrielLargeMap).
+//! The ground past the Bay: src/world/tamriel/tamrielGround.js groundWoods (the Bay's WOODS.WLD with the continent
+//! round it: the seam, the blend, the large map's law) and the climates (groundClimateIndex).
 //!
 //! **Departure:** the continent's per-pixel bytes (tamrielHeightByte, tamrielClimateAt, rumareBasin) come from a bake,
-//! [`Continent`], not from a port of what makes them (the trace of TMAP00I0.IMG and TAMRIEL2.IMG, the Bay's fit to it,
-//! the relief, the biomes and the land's rows). conformance/assets/world.mjs writes the bake with the JS itself; it is
-//! derived from ARENA2, so it lives in a cache outside the repo ([`default_path`]).
+//! [`Continent`], not a port of what makes them (the trace of TMAP00I0.IMG and TAMRIEL2.IMG, the fit, the relief, the
+//! biomes, the land's rows). conformance/assets/world.mjs writes it with the JS; it is derived from ARENA2, so it lives
+//! in a cache outside the repo ([`default_path`]). The Eltheric Ocean (ethericSea.js etherWoods) is not composed here.
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -68,9 +65,12 @@ impl Continent {
         let u32_at = |o: usize| u32::from_le_bytes(b[o..o + 4].try_into().unwrap()) as usize;
         let f64_at = |o: usize| f64::from_le_bytes(b[o..o + 8].try_into().unwrap());
         let (w, h, n) = (u32_at(16), u32_at(20), u32_at(48));
-        let at = 52 + 2 * w * h;
-        if b.len() != at + n * 16 {
-            return Err(format!("a continent bake of {} bytes, {} expected", b.len(), at + n * 16));
+        // a corrupt header must not overflow the sizes it names
+        let at = w.checked_mul(h).and_then(|wh| wh.checked_mul(2)).and_then(|v| v.checked_add(52));
+        let end = at.zip(n.checked_mul(16)).and_then(|(a, c)| a.checked_add(c));
+        let (Some(at), Some(end)) = (at, end) else { return Err("a continent bake's header is corrupt".into()) };
+        if b.len() != end {
+            return Err(format!("a continent bake of {} bytes, {end} expected", b.len()));
         }
         let basin = (0..n).map(|k| ((i32_at(at + k * 16), i32_at(at + k * 16 + 4)), f64_at(at + k * 16 + 8))).collect();
         Ok(Self {

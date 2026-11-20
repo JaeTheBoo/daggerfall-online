@@ -2,7 +2,8 @@
 //! StreamingWorld: the load list nearest first, the floating origin's recentre on a pixel crossing) and the world
 //! host's ring classes (scenes/world.js strideFor: the near ring at stride 1, the far ring at LOD_STRIDE).
 //!
-//! The frame past the Bay (TAMRIEL2) is a box in the Bay's own pixels; without one the stream is the Bay's map alone.
+//! The continent's frame and any other boxes (the Eltheric Ocean's) are boxes in the Bay's own pixels; without them the
+//! stream is the Bay's map alone.
 
 use crate::sampler::TERRAIN_SIZE;
 
@@ -56,6 +57,8 @@ pub struct StreamState {
     pub terrain_distance: i32,
     /// The continent's box past the Bay (None: the Bay's map alone).
     pub frame: Option<Frame>,
+    /// Other boxes the world streams over (StreamingWorldState.frames: the Eltheric Ocean's).
+    pub frames: Vec<Frame>,
     pub map_origin: (i32, i32),
     pub compensation: [f64; 3],
     pub current: (i32, i32),
@@ -68,6 +71,7 @@ impl StreamState {
         StreamState {
             terrain_distance,
             frame,
+            frames: Vec::new(),
             map_origin: (0, 0),
             compensation: [0.0; 3],
             current: (0, 0),
@@ -81,10 +85,9 @@ impl StreamState {
         if (0..1000).contains(&px) && (0..500).contains(&py) {
             return true;
         }
-        self.frame.is_some_and(|f| {
-            let (x, y) = (px as f64, py as f64);
-            x >= f.x0 && x < f.x0 + f.w && y >= f.y0 && y < f.y0 + f.h
-        })
+        let (x, y) = (px as f64, py as f64);
+        let inside = |f: &Frame| x >= f.x0 && x < f.x0 + f.w && y >= f.y0 && y < f.y0 + f.h;
+        self.frame.as_ref().is_some_and(inside) || self.frames.iter().any(inside)
     }
 
     pub fn in_range(&self, px: i32, py: i32) -> bool {
@@ -206,6 +209,10 @@ mod tests {
         assert_eq!(list.len(), 49);
         assert_eq!(&list[..5], &[(-2, 250), (-2, 249), (-3, 250), (-1, 250), (-2, 251)]);
         assert_eq!((s.stride_for(-2, 250), s.stride_for(0, 252), s.stride_for(1, 250)), (1, 1, LOD_STRIDE));
+        // another box streams too
+        let mut s = StreamState::new(1, None);
+        s.frames.push(Frame { x0: -10.0, y0: 0.0, w: 5.0, h: 500.0 });
+        assert!(s.streams(-6, 250) && !s.streams(-5, 250) && !s.streams(-11, 250));
     }
 
     #[test]

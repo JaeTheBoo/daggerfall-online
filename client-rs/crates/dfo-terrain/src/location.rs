@@ -2,7 +2,7 @@
 //! blocks' ground tiles stamped at the town's tile origin), calcAvgMaxHeight and blendLocationTerrain (the rect at the
 //! pixel's mean, the land eased to it).
 //!
-//! **Departure:** the JS stamps and flattens a town to its outline (TOWN-SHAPES, world/townShape.js), and a capital to
+//! **Departure:** the JS stamps and flattens a town to its outline (world/townShape.js), and a capital to
 //! its plan. Neither is ported: every location here takes DFU's whole-rect stamp and blend (TerrainHelper.cs).
 
 use dfo_assets::blocks::BlocksFile;
@@ -51,6 +51,10 @@ pub fn set_location_tiles(loc: &Location, blocks: &BlocksFile, tilemap: &mut [u8
         for bx in 0..width {
             let Some(name) = e.block_names.get((by * width + bx) as usize) else { continue };
             let name = blocks.check_name(name);
+            // a walled city's wall carrier (TESW*.RMB) is open ground the JS never stamps
+            if name.to_ascii_uppercase().starts_with("TESW") {
+                continue;
+            }
             let Some(index) = blocks.block_index(&name) else { continue };
             let Some(mut rmb) = blocks.block(index).ok().and_then(|b| b.rmb_block) else { continue };
             dry_puddles(&mut rmb.fld_header.ground_data.ground_tiles);
