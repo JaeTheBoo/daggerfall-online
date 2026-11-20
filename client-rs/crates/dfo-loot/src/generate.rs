@@ -1074,3 +1074,16 @@ pub fn shown_spell_name(
         Some(name.to_string())
     }
 }
+
+/// `RANDOM_TREASURE_MARKER_RECORD`: RDBLayout's random treasure flat.
+pub const RANDOM_TREASURE_MARKER_RECORD: i64 = 19;
+
+/// `LOOT_NEWER_TEXT`: a container whose room word this build cannot read.
+pub const LOOT_NEWER_TEXT: &str = "Something in here is from a newer version of the game. Reload to open it.";
+/// `LOOT_NEWER_TAKE_TEXT`: a body's pile a peer granted that this build cannot read.
+pub const LOOT_NEWER_TAKE_TEXT: &str = "Something on this body is from a newer version of the game. Reload to take it.";
+
+/// `DUNGEON_LOOT_KEYS[dungeonType]`: GenerateLoot's pile key for a dungeon type.
+pub fn dungeon_loot_key(dungeon_type: usize) -> Option<&'static str> {
+    tables().dungeon_keys.get(dungeon_type).map(String::as_str)
+}

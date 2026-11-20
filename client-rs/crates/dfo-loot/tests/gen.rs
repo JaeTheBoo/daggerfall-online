@@ -211,3 +211,20 @@ fn rolls_match_the_js() {
         }
     });
 }
+
+#[test]
+fn abyss_matches_the_js() {
+    let g = gen();
+    common::check("gen-abyss.json", 300, |_, a| {
+        let mut list: Vec<Item> = a[2].as_array().unwrap().iter().map(|v| Item::from_value(v).unwrap()).collect();
+        let mut worn: Vec<Item> = a[3].as_array().unwrap().iter().map(|v| Item::from_value(v).unwrap()).collect();
+        let mut r = seeded_rolls(a[0].as_str().unwrap());
+        let mut draws = 0u32;
+        let mut d = || {
+            draws += 1;
+            r()
+        };
+        g.upgrade_abyss_loot(a[1].as_str().unwrap(), &mut list, &mut worn, &mut d, who(&a[4]));
+        json!({ "items": items(&list), "worn": items(&worn), "draws": draws })
+    });
+}
