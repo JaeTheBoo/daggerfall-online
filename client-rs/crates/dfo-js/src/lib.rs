@@ -100,6 +100,12 @@ pub fn round(x: f64) -> f64 {
     }
 }
 
+/// `xs.reduce((a, b) => a + b, 0)`: the sum folded from +0 in order. Rust's f64 `Sum` starts at -0, so an empty
+/// list or a list of only -0 sums to -0 there and to 0 in JS.
+pub fn sum(xs: impl IntoIterator<Item = f64>) -> f64 {
+    xs.into_iter().fold(0.0, |a, b| a + b)
+}
+
 /// Whether `String.prototype.trim` and RegExp `\s` count `c` as space: the WhiteSpace and LineTerminator code points.
 /// Rust's `char::is_whitespace` differs (it takes U+0085, and not U+FEFF).
 pub fn is_space(c: char) -> bool {
