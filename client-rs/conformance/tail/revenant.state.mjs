@@ -99,5 +99,67 @@ export async function stateCases({ add, pick, recs, cards, full, sworn, errands,
     V._state.list = list;
     return V.revenantMapMarks();
   }, [[huntRecs], [[...huntRecs, { ...huntRecs[0], id: 'q', lairKnown: false }]]]);
-  void pick;
+
+  // The list and its registry (`Registry`): each scenario lays a list, runs the ops, and gives the list back.
+  Object.assign(S, {
+    ensureMirror: () => {}, persist: () => {}, revenantStale: (e) => e?._stale === true,
+    tieredGear: mintStubs.tieredGear, rollerLevel: () => S.roller ?? null, legendaryGate: (at) => Math.min(1, at / 10), goldStack: (n) => ({ gold: n }),
+    revenantMayTake: (it) => !!it && typeof it === 'object' && Number.isInteger(it.templateIndex) && !it.questItem, itemValueOf: (it) => it.value ?? 0,
+  });
+  const W = await opened('revenant.js', ['_state', 'prune', 'trimLiving', 'dueFrom', 'deed'],
+    ['ensureMirror', 'persist', 'revenantStale', 'revenantOn', 'revenantHeld', 'nowMinutes', 'mendRevenantLairs', 'appStorage', 'registerModSaveData',
+      'tieredGear', 'rollerLevel', 'legendaryGate', 'goldStack', 'revenantMayTake', 'itemValueOf']);
+  const base = cards.slice(0, 16).map((r, i) => JSON.parse(JSON.stringify({
+    ...r, id: `rv${i}`, rev: i % 3, born: 100 - i, rank: 1 + (i % 5), dread: i % 7 === 3, defeated: i % 6 === 5, defeatedAt: i % 6 === 5 ? i * 10 : null,
+    sworn: i % 8 === 7, out: i % 5 === 1, took: i % 4 === 0 ? [{ templateIndex: 113, value: 5 }] : [], history: r.history.slice(0, 2), personality: ['brutal', 'cold', 'witty'][i % 3],
+  })));
+  const ids2 = base.map((r) => r.id).concat(['nope', '']);
+  const opsOf = (k) => Array.from({ length: 6 }, (_, j) => {
+    const id = ids2[(k * 5 + j * 3) % ids2.length];
+    return [['slain', id, 500 + j, ['fell', 'routed'][j % 2], j % 2 === 0, j === 4], ['yielded', id, 600 + j, j === 5], ['executed', id, 700 + j, j % 3 === 0],
+      ['spared', id, 800 + j, ['with', 'away'][j % 2], j % 2 ? 40 : null, 80], ['handBack', id], ['trim', j % 2 ? id : null], ['prune'], ['release', id, 900 + j, j % 2 === 0]][(k + j) % 8];
+  });
+  add('registry_run', (list, ops) => {
+    W._state.list = list;
+    const out = [];
+    for (const [op, id, now, a, b, c] of ops) {
+      const e = { revenant: { id }, _tookCarried: a === true, _stale: op === 'yielded' ? a === true : c === true };
+      const r = W.revenantById(id);
+      if (op === 'slain') out.push(W.revenantSlain(null, { ...e, _tookCarried: b }, { now, deedName: a })?.id ?? null);
+      else if (op === 'yielded') out.push(W.revenantYielded(null, e, { now })?.id ?? null);
+      else if (op === 'executed') out.push(W.revenantExecuted(null, { ...e, _stale: false }, { now })?.id ?? null);
+      else if (op === 'spared') out.push(W.revenantSpared(null, { ...e, _stale: false }, { now, state: a, health: b, maxHealth: c })?.id ?? null);
+      else if (op === 'handBack') out.push(r ? W.revenantHandBack({ items: [] }, r) : null);
+      else if (op === 'trim') out.push((W.trimLiving(id ? W.revenantById(id) : null), null));
+      else if (op === 'prune') out.push((W.prune(), null));
+      else if (op === 'release' && (S.now = now) >= 0) out.push(W.revenantCompanionUpdate(null, id, (c2) => { c2.loyalty = 7; return a ? 'release' : null; })?.id ?? null);
+    }
+    return [out, W._state.list];
+  }, Array.from({ length: 16 }, (_, k) => [base.map((r, i) => (k % 4 === 0 && i > 8 ? { id: r.id, rev: 1, gone: true } : r)), opsOf(k)]));
+  add('due_from', (now, r) => W.dueFrom(now, Math.random, r), [[0, null], [100, { personality: 'brutal' }], [100, { personality: 'cold' }], [5, {}]]);
+  const foes = [null, {}, { eliteFoe: true, level: 5 }, { eliteFoe: true, level: 5, unquiet: true }, { revenant: { id: 'a', rank: 1 }, level: 2 }, { revenant: { id: 'a', rank: 3 }, level: 9 },
+    { champion: 'savage', unquiet: true, level: 3, team: 'PlayerAlly' }, { champion: '', unquiet: true, level: 3 }, { revenant: { rank: 2 }, level: 4, mobileType: 146 },
+    { revenant: { rank: 1 }, level: 4, wildFoe: 1 }, { revenant: { rank: 1, dread: true }, level: 4, health: 2, maxHealth: 10 }, { unquiet: true, eliteFoe: 1, level: 3, retinueOf: 0 },
+    { revenant: { rank: 4 }, level: 5, health: 1, maxHealth: 0 }, { eliteFoe: true, unquiet: true, level: 6, health: 3, maxHealth: 10 }];
+  const recsC = [null, { questMarker: 1 }, { puppet: false }];
+  add('candidate', (e, rec, list) => {
+    W._state.list = list;
+    return W.revenantCandidate(e, rec);
+  }, foes.flatMap((e, i) => [[e, recsC[i % 3], base.slice(0, i % 2 ? 3 : 12)]]));
+  add('roll_flee', (e, list) => {
+    W._state.list = list;
+    return W.rollRevenantFlee(e, Math.random);
+  }, foes.map((e, i) => [e, base.slice(0, i % 2 ? 2 : 12)]));
+  add('flee_health', W.revenantFleeHealth, foes.map((e) => [e]));
+  add('revenant_loot', (level, rank, goldMult, roller) => {
+    S.roller = roller;
+    return W.revenantLoot(level, rank, Math.random, goldMult);
+  }, [[1, 1, 1, null], [10, 3, 1, 4], [30, 5, 2, 30], [0, 0, 0, null], [7.5, 2.5, -1, 12], [20, 9, 1.5, null], [3, 2, 1, 1], [12, 4, 1, 8]].flatMap((a) => [a, a]));
+  const packs = [[{ templateIndex: 113, value: 5 }, { templateIndex: 120, value: 50 }, { templateIndex: 'x' }, { templateIndex: 102, value: 9, questItem: 1 }, { templateIndex: 104, value: 7 },
+    { templateIndex: 105, value: 2 }, { templateIndex: 106, value: 70 }, { templateIndex: 107, value: 3 }], [], null];
+  add('pick_taken', (id, kills, weaponAt, items) => {
+    const w = weaponAt == null ? null : items?.[weaponAt] ?? { templateIndex: 121, value: 1 };
+    const it = W.pickTaken(id, kills, w, items);
+    return it == null ? null : it === w ? 'weapon' : items.indexOf(it);
+  }, ["a1", "rv-7f3c", "", "Ωmega", "rv-🐉"].flatMap((id, i) => [[id, i, null, packs[i % 3]], [id, i * 2, 1, packs[0]], [id, 'x', 99, packs[i % 3]]]));
 }

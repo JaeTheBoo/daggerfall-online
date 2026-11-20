@@ -20,6 +20,7 @@ pub mod lair;
 pub mod mark;
 pub mod personality;
 pub mod record;
+pub mod registry;
 pub mod sheet;
 pub mod stars;
 pub mod trophy;

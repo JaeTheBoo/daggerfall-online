@@ -594,6 +594,84 @@ fn more(fx: &Value, name: &str, a: &A, rolls: &mut dyn FnMut() -> f64) -> Option
                 json!(shown.map(|r| events::hunt_entry(r, px, py, a.f(2), "hunt:")).collect::<Vec<_>>())
             }
         }
+        "registry_run" => {
+            let mut g = registry::Registry { list: a.v(0)?.as_array()?.clone(), ..Default::default() };
+            let mut out = Vec::new();
+            for op in a.v(1)?.as_array()? {
+                let o2 = A(op.as_array()?);
+                let id = o2.s(1).unwrap_or("");
+                let some = |x: Option<usize>| if x.is_some() { json!(id) } else { Value::Null };
+                out.push(match o2.s(0)? {
+                    "slain" => some(g.slain(id, o2.b(5), o2.f(2), o2.s(3)?, o2.b(4))),
+                    "yielded" => some(g.yielded(id, o2.b(3), o2.f(2))),
+                    "executed" => some(g.executed(id, false, o2.f(2), o2.b(3))),
+                    "spared" => some(g.spared(id, false, o2.f(2), o2.s(3)?, o2.of(4), o2.of(5))),
+                    "handBack" => match g.index_of(id) {
+                        Some(i) => json!(g.hand_back(i)),
+                        None => Value::Null,
+                    },
+                    "trim" => {
+                        let keep = o2.s(1).and_then(|k| g.index_of(k));
+                        g.trim_living(keep);
+                        Value::Null
+                    }
+                    "prune" => {
+                        g.prune();
+                        Value::Null
+                    }
+                    "release" => {
+                        let release = o2.b(3);
+                        some(g.companion_update(id, o2.f(2), &mut |c| {
+                            c["loyalty"] = json!(7);
+                            release
+                        }))
+                    }
+                    _ => return None,
+                });
+            }
+            json!([out, g.list])
+        }
+        "due_from" => n(registry::due_from(a.f(0), rolls, a.v(1))),
+        "candidate" | "roll_flee" => {
+            let list =
+                a.v(if name == "candidate" { 2 } else { 1 }).and_then(Value::as_array).cloned().unwrap_or_default();
+            let g = registry::Registry { list, ..Default::default() };
+            let rec = if name == "candidate" { a.v(1) } else { None };
+            let c = registry::candidate(a.v(0), rec, true, false, g.hunting().len());
+            if name == "candidate" {
+                json!(c)
+            } else {
+                json!(registry::roll_flee(a.v(0), c, rolls))
+            }
+        }
+        "flee_health" => json!(registry::flee_health(a.v(0))),
+        "revenant_loot" => {
+            let mut gear = |level: i32, tier: &str, rolls: &mut dyn FnMut() -> f64| {
+                (rolls() >= 0.1).then(|| json!({ "templateIndex": 113 + level % 18, "tier": tier, "v": rolls() }))
+            };
+            let gate = |at: f64| (at / 10.0).min(1.0);
+            let gold = |x: f64| json!({ "gold": n(x) });
+            json!(registry::revenant_loot(a.f(0), a.f(1), rolls, a.f(2), &mut gear, a.of(3), &gate, &gold))
+        }
+        "pick_taken" => {
+            let items = a.v(3);
+            let w = a.of(2).map(|at| {
+                items
+                    .and_then(|l| l.get(at as usize))
+                    .cloned()
+                    .unwrap_or_else(|| json!({ "templateIndex": 121, "value": 1 }))
+            });
+            let may = |it: &Value| {
+                it["templateIndex"].as_f64().is_some_and(|t| t.trunc() == t)
+                    && !dfo_tail::revenant::js::truthy(it.get("questItem"))
+            };
+            let value = |it: &Value| it["value"].as_f64().unwrap_or(0.0);
+            match registry::pick_taken(ss(0), a.v(1), w.as_ref(), items, &may, &value) {
+                None => Value::Null,
+                Some(None) => json!("weapon"),
+                Some(Some(i)) => json!(i),
+            }
+        }
         "took_home_line" => json!(events::took_home_line(a.v(0), &taken(a.v(1)?))),
         _ => return None,
     })
