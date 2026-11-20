@@ -99,12 +99,12 @@ fn typed() -> Vec<(&'static str, Option<Check>, Check)> {
         ("realmPut", None, round_trip::<RealmPutAnswer>),
         (
             "realmLineages",
-            Some(round_trip::<Empty>),
+            Some(round_trip::<DoorRead>),
             round_trip::<RealmLineages>,
         ),
         (
             "realmUnions",
-            Some(round_trip::<Empty>),
+            Some(round_trip::<DoorRead>),
             round_trip::<RealmUnions>,
         ),
         ("cloudList", None, round_trip::<CloudList>),
@@ -142,7 +142,7 @@ fn typed() -> Vec<(&'static str, Option<Check>, Check)> {
         ),
         (
             "accountMarks.balance",
-            Some(round_trip::<Empty>),
+            Some(round_trip::<DoorRead>),
             round_trip::<MarksBalance>,
         ),
     ]
@@ -331,4 +331,43 @@ fn js_rules_at_the_edges() {
         "A{}",
         "b".repeat(HANDLE_MAX_LEN)
     )));
+}
+
+#[test]
+fn typed_requests_have_a_field_for_every_key_the_handler_reads() {
+    let doc = fixture();
+    let mut missing = Vec::new();
+    for (name, req, _) in typed() {
+        let Some(req) = req else { continue };
+        let f = routes(&doc)
+            .iter()
+            .find(|f| f["name"] == name)
+            .expect("typed route in routes.json");
+        let Some(sample) = f["samples"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|s| s["status"].as_u64().is_some_and(ok_status) && s["request"].is_object())
+        else {
+            continue;
+        };
+        for key in f["request_keys"].as_array().expect("request_keys") {
+            let key = key.as_str().expect("a key is a string");
+            let mut body = sample["request"].clone();
+            let Some(o) = body.as_object_mut() else {
+                continue;
+            };
+            if o.contains_key(key) {
+                continue;
+            }
+            o.insert(key.to_owned(), Value::Null);
+            if req(&body).is_err_and(|e| e.contains("unknown field")) {
+                missing.push(format!("{name}.{key}"));
+            }
+        }
+    }
+    assert!(
+        missing.is_empty(),
+        "the handler reads keys the type refuses: {missing:?}"
+    );
 }

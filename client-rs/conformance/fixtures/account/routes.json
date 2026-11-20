@@ -467,6 +467,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "kit",
     "piece",
     "slot"
@@ -508,7 +509,8 @@
     "content-type"
    ],
    "request_keys": [
-    "aura"
+    "aura",
+    "character"
    ],
    "exercised": true,
    "samples": [
@@ -580,6 +582,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "key",
     "slot"
    ],
@@ -620,6 +623,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "email"
    ],
    "exercised": true,
@@ -672,6 +676,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "glyph",
     "on"
    ],
@@ -712,6 +717,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "icon"
    ],
    "exercised": true,
@@ -751,6 +757,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "item",
     "rid"
    ],
@@ -792,7 +799,8 @@
     "content-type"
    ],
    "request_keys": [
-    "as"
+    "as",
+    "character"
    ],
    "exercised": true,
    "samples": [
@@ -846,6 +854,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "oldPassword",
     "password"
    ],
@@ -922,7 +931,9 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -951,6 +962,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "code",
     "password"
    ],
@@ -991,6 +1003,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "title"
    ],
    "exercised": true,
@@ -1064,6 +1077,7 @@
    ],
    "request_keys": [
     "bout",
+    "character",
     "room",
     "tier"
    ],
@@ -1104,7 +1118,9 @@
     "authorization",
     "content-type"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -1278,7 +1294,8 @@
     "content-type"
    ],
    "request_keys": [
-    "banner"
+    "banner",
+    "character"
    ],
    "exercised": true,
    "samples": [
@@ -1317,6 +1334,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "price",
     "ware"
    ],
@@ -1358,6 +1376,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "id",
     "proof"
    ],
@@ -1396,9 +1415,25 @@
     "content-type"
    ],
    "request_keys": [
+    "by",
+    "crossed",
+    "crossings",
+    "door",
     "label",
+    "legs",
+    "links",
+    "lost",
+    "main",
+    "nodes",
+    "rise",
     "state",
-    "verifier"
+    "tail",
+    "text",
+    "verifier",
+    "voids",
+    "vols",
+    "wells",
+    "won"
    ],
    "exercised": false,
    "note": "every call answered 404 not-found: no handler ran in this environment",
@@ -1462,7 +1497,9 @@
     "content-type"
    ],
    "request_keys": [
-    "challenge"
+    "challenge",
+    "privacy",
+    "terms"
    ],
    "exercised": false,
    "note": "every call answered 404 not-found: no handler ran in this environment",
@@ -1618,7 +1655,8 @@
     "content-type"
    ],
    "request_keys": [
-    "all"
+    "all",
+    "character"
    ],
    "exercised": true,
    "samples": [
@@ -1756,6 +1794,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "handle",
     "password",
     "privacy",
@@ -1979,6 +2018,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "id"
    ],
    "exercised": true,
@@ -2017,6 +2057,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "id"
    ],
    "exercised": true,
@@ -2056,8 +2097,10 @@
    ],
    "request_keys": [
     "body",
+    "character",
     "days",
-    "rid"
+    "rid",
+    "subject"
    ],
    "exercised": true,
    "samples": [
@@ -2095,6 +2138,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "id"
    ],
    "exercised": true,
@@ -2137,6 +2181,7 @@
     "button",
     "character",
     "days",
+    "map",
     "rid",
     "subject"
    ],
@@ -2178,6 +2223,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "map"
    ],
    "exercised": true,
@@ -2216,6 +2262,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "id"
    ],
    "exercised": true,
@@ -2254,6 +2301,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "id"
    ],
    "exercised": true,
@@ -2292,7 +2340,8 @@
     "content-type"
    ],
    "request_keys": [
-    "error"
+    "nonce",
+    "rid"
    ],
    "exercised": true,
    "samples": [
@@ -2327,7 +2376,11 @@
     "authorization",
     "content-type"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character",
+    "realm",
+    "receipt"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -2362,7 +2415,11 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character",
+    "deck",
+    "realm"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -2397,7 +2454,17 @@
     "authorization",
     "content-type"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "amount",
+    "bb",
+    "character",
+    "realm",
+    "region",
+    "rid",
+    "room",
+    "table",
+    "topup"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -2485,6 +2552,7 @@
     "members",
     "rid"
    ],
+   "request_whole": true,
    "exercised": true,
    "samples": [
     {
@@ -2573,6 +2641,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "region"
    ],
    "exercised": true,
@@ -2613,6 +2682,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "region"
    ],
    "exercised": true,
@@ -2652,7 +2722,9 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -2777,6 +2849,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "key"
    ],
    "exercised": true,
@@ -2817,6 +2890,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "hall"
    ],
    "exercised": true,
@@ -2960,7 +3034,6 @@
    "request_keys": [
     "character",
     "cid",
-    "name",
     "receipt"
    ],
    "exercised": true,
@@ -3001,7 +3074,9 @@
     "authorization",
     "content-type"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -3031,6 +3106,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "receipt"
    ],
    "exercised": true,
@@ -3069,6 +3145,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "id"
    ],
    "exercised": true,
@@ -3107,7 +3184,8 @@
     "content-type"
    ],
    "request_keys": [
-    "b"
+    "b",
+    "character"
    ],
    "exercised": true,
    "samples": [
@@ -3144,7 +3222,9 @@
     "authorization",
     "content-type"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -3253,6 +3333,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "tier"
    ],
    "exercised": true,
@@ -3291,7 +3372,8 @@
     "content-type"
    ],
    "request_keys": [
-    "bits"
+    "bits",
+    "character"
    ],
    "exercised": true,
    "samples": [
@@ -3328,7 +3410,9 @@
     "authorization",
     "content-type"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -3370,8 +3454,12 @@
     "content-type"
    ],
    "request_keys": [
+    "again",
+    "character",
+    "ew",
     "rh",
-    "rq"
+    "rq",
+    "wg"
    ],
    "exercised": true,
    "samples": [
@@ -3410,6 +3498,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "piece",
     "rid"
    ],
@@ -3450,6 +3539,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "subs"
    ],
    "exercised": true,
@@ -3490,6 +3580,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "rid",
     "ware"
    ],
@@ -3530,6 +3621,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "kind",
     "n",
     "rid"
@@ -3572,6 +3664,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "source"
    ],
    "exercised": true,
@@ -3609,7 +3702,9 @@
     "authorization",
     "content-type"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -3646,8 +3741,26 @@
     "content-type"
    ],
    "request_keys": [
+    "bare",
     "buildingKey",
-    "character"
+    "chaining",
+    "challengewon",
+    "character",
+    "d",
+    "eclipse",
+    "failed",
+    "gap",
+    "grounded",
+    "landed",
+    "mapId",
+    "passed",
+    "period",
+    "phase",
+    "relit",
+    "tetherbroken",
+    "x",
+    "y",
+    "z"
    ],
    "exercised": true,
    "samples": [
@@ -3683,8 +3796,26 @@
     "content-type"
    ],
    "request_keys": [
+    "bare",
     "buildingKey",
-    "character"
+    "chaining",
+    "challengewon",
+    "character",
+    "d",
+    "eclipse",
+    "failed",
+    "gap",
+    "grounded",
+    "landed",
+    "mapId",
+    "passed",
+    "period",
+    "phase",
+    "relit",
+    "tetherbroken",
+    "x",
+    "y",
+    "z"
    ],
    "exercised": true,
    "samples": [
@@ -3720,7 +3851,9 @@
     "content-type"
    ],
    "request_keys": [
-    "buildingKey"
+    "buildingKey",
+    "character",
+    "mapId"
    ],
    "exercised": true,
    "samples": [
@@ -3756,8 +3889,26 @@
     "content-type"
    ],
    "request_keys": [
+    "bare",
     "buildingKey",
-    "character"
+    "chaining",
+    "challengewon",
+    "character",
+    "d",
+    "eclipse",
+    "failed",
+    "gap",
+    "grounded",
+    "landed",
+    "mapId",
+    "passed",
+    "period",
+    "phase",
+    "relit",
+    "tetherbroken",
+    "x",
+    "y",
+    "z"
    ],
    "exercised": true,
    "samples": [
@@ -3793,6 +3944,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "mapId"
    ],
    "exercised": true,
@@ -3837,6 +3989,7 @@
    "request_keys": [
     "character",
     "realm",
+    "region",
     "rid"
    ],
    "exercised": true,
@@ -3962,7 +4115,9 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -4014,6 +4169,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "receipt"
    ],
    "exercised": true,
@@ -4053,7 +4209,9 @@
     "content-type"
    ],
    "request_keys": [
-    "receipt"
+    "character",
+    "receipt",
+    "region"
    ],
    "exercised": true,
    "samples": [
@@ -4094,6 +4252,7 @@
    ],
    "request_keys": [
     "accept",
+    "character",
     "guild"
    ],
    "exercised": true,
@@ -4132,6 +4291,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "tags"
    ],
    "exercised": true,
@@ -4205,6 +4365,7 @@
    ],
    "request_keys": [
     "body",
+    "character",
     "days",
     "rid",
     "subject"
@@ -4460,6 +4621,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "name",
     "realm",
     "region",
@@ -4502,6 +4664,7 @@
    ],
    "request_keys": [
     "buildingKey",
+    "character",
     "layout",
     "mapId",
     "price",
@@ -4756,7 +4919,9 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -5550,6 +5715,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "count",
     "item",
     "pick",
@@ -5591,6 +5757,8 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "at",
+    "character",
     "count",
     "realm",
     "slot"
@@ -5677,8 +5845,13 @@
     "x-session-pass"
    ],
    "request_keys": [
-    "beat"
+    "beat",
+    "board",
+    "character",
+    "mail",
+    "post"
    ],
+   "request_whole": true,
    "exercised": true,
    "samples": [
     {
@@ -5715,6 +5888,7 @@
    "request_keys": [
     "character",
     "from",
+    "mapId",
     "realm",
     "to"
    ],
@@ -5794,6 +5968,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "from",
     "mapId"
    ],
@@ -5838,10 +6013,13 @@
    "request_keys": [
     "buildingKey",
     "character",
+    "ground",
     "layout",
+    "mapId",
     "price",
     "realm",
-    "region"
+    "region",
+    "townBlocks"
    ],
    "exercised": true,
    "samples": [
@@ -5881,9 +6059,11 @@
    ],
    "request_keys": [
     "buildingKey",
+    "character",
     "mapId",
     "revOnly",
-    "seat"
+    "seat",
+    "yard"
    ],
    "exercised": true,
    "samples": [
@@ -5926,10 +6106,13 @@
     "buildingKey",
     "character",
     "drop",
+    "mapId",
     "put",
     "realm",
     "rev",
-    "txn"
+    "seat",
+    "txn",
+    "yard"
    ],
    "exercised": true,
    "samples": [
@@ -5967,7 +6150,9 @@
    "request_keys": [
     "buildingKey",
     "character",
-    "keys"
+    "keys",
+    "mapId",
+    "seat"
    ],
    "exercised": true,
    "samples": [
@@ -6006,8 +6191,10 @@
     "buildingKey",
     "character",
     "id",
+    "mapId",
     "place",
-    "realm"
+    "realm",
+    "seat"
    ],
    "exercised": true,
    "samples": [
@@ -6045,8 +6232,11 @@
    "request_keys": [
     "buildingKey",
     "character",
+    "mapId",
     "piece",
-    "realm"
+    "realm",
+    "seat",
+    "yard"
    ],
    "exercised": true,
    "samples": [
@@ -6085,7 +6275,9 @@
     "buildingKey",
     "character",
     "id",
-    "realm"
+    "mapId",
+    "realm",
+    "seat"
    ],
    "exercised": true,
    "samples": [
@@ -6120,7 +6312,28 @@
     "authorization",
     "content-type"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "buildingKey",
+    "character",
+    "cut",
+    "ground",
+    "hold",
+    "id",
+    "item",
+    "kind",
+    "mapId",
+    "mode",
+    "names",
+    "op",
+    "purse",
+    "put",
+    "rank",
+    "realm",
+    "take",
+    "townBlocks",
+    "uid"
+   ],
+   "request_whole": true,
    "exercised": true,
    "samples": [
     {
@@ -6160,6 +6373,7 @@
     "character",
     "layout",
     "location",
+    "mapId",
     "realm",
     "region"
    ],
@@ -6202,8 +6416,12 @@
    ],
    "request_keys": [
     "buildingKey",
+    "character",
     "entry",
-    "mapId"
+    "id",
+    "mapId",
+    "realm",
+    "seat"
    ],
    "exercised": true,
    "samples": [
@@ -6249,6 +6467,7 @@
     "character",
     "from",
     "location",
+    "mapId",
     "realm"
    ],
    "exercised": true,
@@ -6286,7 +6505,9 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -6321,7 +6542,8 @@
    "request_keys": [
     "buildingKey",
     "character",
-    "look"
+    "look",
+    "mapId"
    ],
    "exercised": true,
    "samples": [
@@ -6360,7 +6582,9 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -6394,6 +6618,7 @@
    ],
    "request_keys": [
     "buildingKey",
+    "character",
     "deed",
     "mapId",
     "realm"
@@ -6484,6 +6709,7 @@
    "request_keys": [
     "buildingKey",
     "character",
+    "mapId",
     "realm"
    ],
    "exercised": true,
@@ -6525,6 +6751,7 @@
     "anchor",
     "buildingKey",
     "character",
+    "mapId",
     "price",
     "room"
    ],
@@ -6567,6 +6794,7 @@
     "buildingKey",
     "character",
     "days",
+    "mapId",
     "price",
     "realm",
     "room"
@@ -6609,6 +6837,7 @@
    "request_keys": [
     "buildingKey",
     "character",
+    "mapId",
     "room"
    ],
    "exercised": true,
@@ -6688,7 +6917,18 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "buildingKey",
+    "character",
+    "id",
+    "keepDecor",
+    "keepItems",
+    "mapId",
+    "op",
+    "price",
+    "realm",
+    "to"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -6726,6 +6966,8 @@
    ],
    "request_keys": [
     "buildingKey",
+    "character",
+    "mapId",
     "owner",
     "vote"
    ],
@@ -6887,7 +7129,9 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -6940,6 +7184,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "receipt"
    ],
    "exercised": true,
@@ -6979,6 +7224,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "cid",
     "receipt"
    ],
@@ -7019,7 +7265,9 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -7050,6 +7298,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "id"
    ],
    "exercised": true,
@@ -7142,6 +7391,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "id"
    ],
    "exercised": true,
@@ -7206,6 +7456,7 @@
    ],
    "request_keys": [
     "body",
+    "character",
     "subject",
     "to",
     "toAccount"
@@ -7283,7 +7534,17 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "board",
+    "character",
+    "hubs",
+    "opening",
+    "provenance",
+    "realm",
+    "region",
+    "rid",
+    "wear"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -7319,7 +7580,14 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "amount",
+    "auction",
+    "character",
+    "hubs",
+    "region",
+    "rid"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -7355,7 +7623,19 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "board",
+    "character",
+    "hubs",
+    "landed",
+    "listing",
+    "max",
+    "realm",
+    "region",
+    "rid",
+    "units",
+    "vendor"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -7438,6 +7718,7 @@
    "request_keys": [
     "character",
     "delivery",
+    "landed",
     "realm",
     "rid"
    ],
@@ -7481,7 +7762,16 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "board",
+    "character",
+    "hubs",
+    "least",
+    "order",
+    "region",
+    "rid",
+    "units"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -7517,7 +7807,11 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character",
+    "realm",
+    "region"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -7553,7 +7847,24 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "board",
+    "character",
+    "currency",
+    "hubs",
+    "item",
+    "kind",
+    "material",
+    "pick",
+    "price",
+    "provenance",
+    "realm",
+    "region",
+    "rid",
+    "units",
+    "vendor",
+    "wear"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -7649,7 +7960,15 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character",
+    "hubs",
+    "material",
+    "price",
+    "region",
+    "rid",
+    "units"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -7686,8 +8005,20 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "board",
     "character",
+    "currency",
+    "family",
+    "hubs",
+    "material",
+    "materials",
+    "page",
+    "pieces",
+    "quality",
+    "recipes",
     "region",
+    "sort",
+    "tier",
     "view"
    ],
    "exercised": true,
@@ -7759,6 +8090,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "listing"
    ],
    "exercised": true,
@@ -7799,6 +8131,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "listing"
    ],
    "exercised": true,
@@ -7897,6 +8230,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "order",
     "rid"
    ],
@@ -7939,6 +8273,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "vendor"
    ],
    "exercised": true,
@@ -8039,7 +8374,9 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -8084,7 +8421,10 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "marks",
+    "realm",
+    "region",
     "rid"
    ],
    "exercised": true,
@@ -8127,6 +8467,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "kind",
     "rid"
    ],
@@ -8255,7 +8596,9 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -8291,8 +8634,11 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "days",
-    "reason"
+    "name",
+    "reason",
+    "target"
    ],
    "exercised": true,
    "samples": [
@@ -8331,7 +8677,11 @@
     "authorization",
     "content-type"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character",
+    "name",
+    "target"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -8367,7 +8717,11 @@
     "authorization",
     "content-type"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character",
+    "name",
+    "target"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -8401,7 +8755,11 @@
     "authorization",
     "content-type"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character",
+    "name",
+    "target"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -8438,6 +8796,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "minutes",
     "target"
    ],
@@ -8477,7 +8836,11 @@
     "authorization",
     "content-type"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character",
+    "name",
+    "target"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -8513,7 +8876,11 @@
     "authorization",
     "content-type"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character",
+    "name",
+    "target"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -8550,6 +8917,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "grant",
     "season"
    ],
@@ -8590,6 +8958,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "rid",
     "source"
    ],
@@ -8629,7 +8998,9 @@
     "authorization",
     "content-type"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -8749,6 +9120,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "season"
    ],
    "exercised": true,
@@ -8786,7 +9158,9 @@
     "authorization",
     "content-type"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -9062,6 +9436,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "id"
    ],
    "exercised": true,
@@ -9100,6 +9475,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "docSha",
     "id",
     "note",
@@ -9146,6 +9522,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "id",
     "rev"
    ],
@@ -9308,6 +9685,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "id",
     "rev"
    ],
@@ -9348,6 +9726,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "id"
    ],
    "exercised": true,
@@ -9386,6 +9765,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "id",
     "rev"
    ],
@@ -9458,6 +9838,7 @@
    ],
    "request_keys": [
     "character",
+    "id",
     "realm"
    ],
    "exercised": true,
@@ -9494,6 +9875,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "id"
    ],
    "exercised": true,
@@ -9533,6 +9915,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "day",
     "pieces"
    ],
@@ -9573,6 +9956,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "id"
    ],
    "exercised": true,
@@ -9613,10 +9997,13 @@
    ],
    "request_keys": [
     "character",
+    "free",
     "keys",
     "potion",
+    "recipe",
     "rid",
-    "seat"
+    "seat",
+    "v"
    ],
    "exercised": true,
    "samples": [
@@ -9662,12 +10049,16 @@
    "request_keys": [
     "character",
     "clean",
+    "cracked",
     "dye",
+    "free",
     "heartwood",
     "mint",
     "name",
     "recipe",
-    "rid"
+    "rid",
+    "seat",
+    "v"
    ],
    "exercised": true,
    "samples": [
@@ -9715,9 +10106,12 @@
    ],
    "request_keys": [
     "character",
+    "free",
     "provenance",
     "realm",
-    "rid"
+    "recipe",
+    "rid",
+    "v"
    ],
    "exercised": true,
    "samples": [
@@ -9801,7 +10195,24 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "act",
+    "at",
+    "butcheryStores",
+    "carry",
+    "character",
+    "climate",
+    "foe",
+    "held",
+    "heldKey",
+    "jungle",
+    "kind",
+    "node",
+    "region",
+    "rid",
+    "seen",
+    "watch"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -9840,10 +10251,12 @@
    "request_keys": [
     "character",
     "dye",
+    "free",
     "lines",
     "name",
     "recipe",
-    "rid"
+    "rid",
+    "v"
    ],
    "exercised": true,
    "samples": [
@@ -9974,8 +10387,11 @@
    "request_keys": [
     "character",
     "count",
+    "free",
+    "recipe",
     "rid",
-    "tier"
+    "tier",
+    "v"
    ],
    "exercised": true,
    "samples": [
@@ -10021,8 +10437,10 @@
     "character",
     "clean",
     "count",
+    "free",
     "recipe",
-    "rid"
+    "rid",
+    "v"
    ],
    "exercised": true,
    "samples": [
@@ -10204,10 +10622,12 @@
    ],
    "request_keys": [
     "character",
+    "free",
     "provenance",
     "quality",
     "recipe",
-    "rid"
+    "rid",
+    "v"
    ],
    "exercised": true,
    "samples": [
@@ -10250,7 +10670,12 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "choice",
+    "line",
+    "phase",
+    "step"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -10435,7 +10860,64 @@
     "x-realm-summary",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "arcanePath",
+    "bagItems",
+    "bankAccounts",
+    "biographyAvoidHitMod",
+    "biographyFatigueMod",
+    "biographyReactionMod",
+    "biographyResistDiseaseMod",
+    "biographyResistMagicMod",
+    "biographyResistPoisonMod",
+    "career",
+    "careerIndex",
+    "characterId",
+    "classicMinutes",
+    "currentLevelUpSkillSum",
+    "daedraSummonDay",
+    "daedraSummonIndex",
+    "dragonKeep",
+    "goldPieces",
+    "held",
+    "houses",
+    "id",
+    "isPlayer",
+    "items",
+    "lastSkillCheckTime",
+    "level",
+    "levelProgress",
+    "levelRollUp",
+    "levelingSystem",
+    "loanAmnesty",
+    "loanHeldDue",
+    "martialPath",
+    "martialPrompted",
+    "masteredSkills",
+    "maxHealth",
+    "modData",
+    "ownedShip",
+    "pathPrompted",
+    "race",
+    "raceId",
+    "reflexes",
+    "rentedRooms",
+    "restNightAt",
+    "rewardBook",
+    "sceneCache",
+    "sceneDecorPaid",
+    "shipCrossed",
+    "skillProgress",
+    "skillUses",
+    "skills",
+    "spells",
+    "startingLevelUpSkillSum",
+    "stats",
+    "swappedFrom",
+    "timeOfLastSkillTraining",
+    "wagonItems",
+    "world"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -10522,6 +11004,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "lineage",
     "name",
     "person",
@@ -10565,6 +11048,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "name",
     "origin",
     "summary"
@@ -10607,6 +11091,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "id"
    ],
    "exercised": true,
@@ -10645,6 +11130,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "hold",
     "id",
     "lease",
@@ -10688,6 +11174,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "id"
    ],
    "exercised": true,
@@ -10747,6 +11234,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "id",
     "lease"
    ],
@@ -10805,6 +11293,7 @@
    ],
    "request_keys": [
     "base",
+    "character",
     "id",
     "record"
    ],
@@ -10846,6 +11335,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "id"
    ],
    "exercised": true,
@@ -10884,7 +11374,9 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -10914,6 +11406,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "diedAt",
     "id",
     "lease"
@@ -10955,7 +11448,15 @@
     "authorization",
     "content-type"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "get",
+    "give",
+    "id",
+    "lease",
+    "pick",
+    "seq",
+    "sid"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -10990,6 +11491,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "id"
    ],
    "exercised": true,
@@ -11028,7 +11530,9 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -11058,6 +11562,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "id",
     "lease",
     "partner",
@@ -11109,6 +11614,7 @@
     "name",
     "region",
     "rid",
+    "vd",
     "xp"
    ],
    "exercised": true,
@@ -11151,6 +11657,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "id",
     "state"
    ],
@@ -11191,6 +11698,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "page",
     "which"
    ],
@@ -11231,7 +11739,9 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -11262,6 +11772,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "id"
    ],
    "exercised": true,
@@ -11299,7 +11810,13 @@
     "authorization",
     "content-type"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "body",
+    "context",
+    "kind",
+    "rid",
+    "subject"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -11334,6 +11851,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "target"
    ],
    "exercised": true,
@@ -11392,7 +11910,9 @@
     "authorization",
     "content-type"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -11422,6 +11942,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "v"
    ],
    "exercised": true,
@@ -11459,9 +11980,11 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "lines",
     "note",
-    "reason"
+    "reason",
+    "target"
    ],
    "exercised": true,
    "samples": [
@@ -11500,6 +12023,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "id"
    ],
    "exercised": true,
@@ -11534,7 +12058,9 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -11566,6 +12092,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "target"
    ],
    "exercised": true,
@@ -11710,6 +12237,7 @@
     "realTime",
     "saveVersion"
    ],
+   "request_keys_note": "no guard names this path in index.js: the keys are the ones watched at run time",
    "exercised": true,
    "samples": [
     {
@@ -11835,6 +12363,7 @@
     "content-type"
    ],
    "request_keys": [
+    "character",
     "receipt"
    ],
    "exercised": true,
@@ -11873,7 +12402,9 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -11909,7 +12440,11 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character",
+    "realm",
+    "region"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -11945,7 +12480,14 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character",
+    "gold",
+    "realm",
+    "region",
+    "rid",
+    "target"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -11981,7 +12523,10 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character",
+    "realm"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -12017,7 +12562,10 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character",
+    "realm"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -12053,7 +12601,9 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -12089,7 +12639,10 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "realm",
+    "receipt"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -12126,6 +12679,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "proof",
     "rid"
    ],
@@ -12433,6 +12987,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "key"
    ],
    "exercised": true,
@@ -12562,7 +13117,9 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -12772,6 +13329,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "key"
    ],
    "exercised": true,
@@ -12854,6 +13412,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "receipt"
    ],
    "exercised": true,
@@ -12894,6 +13453,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "field",
     "key",
     "watch"
@@ -13026,8 +13586,10 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "field",
-    "key"
+    "key",
+    "week"
    ],
    "exercised": true,
    "samples": [
@@ -13110,6 +13672,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "key"
    ],
    "exercised": true,
@@ -13150,6 +13713,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "key"
    ],
    "exercised": true,
@@ -13276,6 +13840,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "key"
    ],
    "exercised": true,
@@ -13494,6 +14059,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "domain",
     "seat"
    ],
@@ -13582,7 +14148,8 @@
     "x-session-pass"
    ],
    "request_keys": [
-    "after"
+    "after",
+    "character"
    ],
    "exercised": true,
    "samples": [
@@ -13620,6 +14187,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "text"
    ],
    "exercised": true,
@@ -13795,7 +14363,12 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character",
+    "material",
+    "rid",
+    "units"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -13831,7 +14404,12 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character",
+    "material",
+    "rid",
+    "units"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -13918,6 +14496,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "page",
     "region"
    ],
@@ -13959,7 +14538,9 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -13993,6 +14574,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "map"
    ],
    "exercised": true,
@@ -14033,6 +14615,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "receipts",
     "sea"
    ],
@@ -14075,6 +14658,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "receipt",
     "town"
    ],
@@ -14116,7 +14700,11 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "free",
+    "realm",
+    "receipt"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -14152,7 +14740,9 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -14188,7 +14778,14 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "collect",
+    "letters",
+    "n",
+    "realm",
+    "receipt",
+    "room"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -14224,7 +14821,11 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "keys",
+    "realm",
+    "region"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -14260,7 +14861,9 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -14296,7 +14899,10 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "r",
+    "realm"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -14332,7 +14938,10 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character",
+    "marks"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -14369,6 +14978,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "commission",
     "rid"
    ],
@@ -14410,7 +15020,15 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character",
+    "crafter",
+    "pay",
+    "quality",
+    "recipe",
+    "region",
+    "rid"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -14446,7 +15064,14 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character",
+    "deeds",
+    "kind",
+    "pay",
+    "region",
+    "rid"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -14482,7 +15107,11 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character",
+    "contract",
+    "rid"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -14567,6 +15196,7 @@
     "x-session-pass"
    ],
    "request_keys": [
+    "character",
     "commission",
     "rid"
    ],
@@ -14652,7 +15282,15 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character",
+    "commission",
+    "provenance",
+    "realm",
+    "region",
+    "rid",
+    "wear"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -14730,7 +15368,15 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character",
+    "material",
+    "pay",
+    "region",
+    "rid",
+    "seat",
+    "units"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -14766,7 +15412,13 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character",
+    "region",
+    "rid",
+    "units",
+    "writ"
+   ],
    "exercised": true,
    "samples": [
     {
@@ -14802,7 +15454,11 @@
     "content-type",
     "x-session-pass"
    ],
-   "request_keys": [],
+   "request_keys": [
+    "character",
+    "rid",
+    "writ"
+   ],
    "exercised": true,
    "samples": [
     {

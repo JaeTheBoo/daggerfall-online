@@ -6,6 +6,7 @@ import { readFileSync, readdirSync, writeFileSync, mkdirSync, statSync } from 'n
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, relative } from 'node:path';
+import { serviceOf, bodyReadsOf } from './account/bodyReads.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
@@ -28,6 +29,8 @@ const realWarn = console.warn;
 console.warn = () => {};   // the client's own warnings (a refused sign-in, a missing session) are expected here
 
 const worker = (await import('../../server-account/src/index.js')).default;
+const INDEX_FILE = join(root, 'server-account', 'src', 'index.js');
+const service = serviceOf(join(root, 'server-account', 'src'));
 const { _resetKeyForTests } = await import('../../server-account/src/signing.js');
 const ac = await import('../../src/net/accountClient.js');
 const { ACCEPTED } = await import('../../src/net/legalLaw.js');
@@ -133,15 +136,38 @@ async function recordFetch(url, init = {}) {
   else if (typeof init.body === 'string') requestBytes = Buffer.byteLength(init.body);
   else if (init.body != null) requestBytes = init.body.byteLength ?? -1;
   tick += 1;
+  const reads = { text: typeof init.body === 'string' ? init.body : null, keys: new Set(), whole: false };
+  bodyWatch = reads;
   const res = await worker.fetch(new Request(url, { method, headers: init.headers, body: init.body }), env);
+  bodyWatch = null;
   const type = res.headers.get('content-type') ?? '';
   const buf = Buffer.from(await res.arrayBuffer());
   const response = type.includes('json') ? parseJson(buf.toString('utf8')) ?? null : null;
   const responseHeaders = ['x-d1-bookmark', SESSION_PASS_HEADER, 'x-realm-seq', 'retry-after', 'etag'].filter((h) => res.headers.has(h));
   calls.push({ label, sweep: inSweep, at, method, path: u.pathname, query: u.search || null, headers, request, requestBytes, status: res.status,
-    response, responseBytes: type.includes('json') ? null : buf.length, responseHeaders });
+    response, responseBytes: type.includes('json') ? null : buf.length, responseHeaders, reads });
   return new Response(buf, { status: res.status, headers: res.headers });
 }
+
+// ── BODY READS: the body object the service's readBody parses is watched, so each key a handler asks of it is known ──
+// Only the first parse of the very text sent is watched (index.js readBody). A key asked is a key the handler reads,
+// present or not; Object.keys, a spread or JSON.stringify of the body reads it whole.
+let bodyWatch = null;
+const realParse = JSON.parse;
+const NOT_A_READ = new Set(['then', 'toJSON', 'constructor']);
+JSON.parse = function parse(text, reviver) {
+  const v = realParse(text, reviver);
+  const w = bodyWatch;
+  if (!w || w.text === null || text !== w.text || !v || typeof v !== 'object' || Array.isArray(v)) return v;
+  bodyWatch = null;
+  const note = (k) => { if (typeof k === 'string' && !NOT_A_READ.has(k)) w.keys.add(k); };
+  return new Proxy(v, {
+    get(t, k, r) { note(k); return Reflect.get(t, k, r); },
+    has(t, k) { note(k); return Reflect.has(t, k); },
+    getOwnPropertyDescriptor(t, k) { note(k); return Reflect.getOwnPropertyDescriptor(t, k); },
+    ownKeys(t) { w.whole = true; return Reflect.ownKeys(t); },
+  });
+};
 
 // A device's storage, as appStorage reads it.
 const storageOf = (session) => {
@@ -352,20 +378,6 @@ if (missing.length) {
   throw new Error(`${missing.length} /v1/ literal(s) in src/ are neither a route in routes.json nor excluded`);
 }
 
-// ── REQUEST KEYS: each body's keys as sent, and the keys the call site spells (a placeholder word drops a key) ──
-const srcLine = (at) => { const [f, l] = at.split(':'); return readFileSync(join(root, f), 'utf8').split('\n')[Number(l) - 1] ?? ''; };
-function spelledKeys(at, path) {
-  const line = srcLine(at);
-  const i = line.indexOf(path.replace(/\/:.*$/, ''));
-  if (i < 0) return [];
-  const rest = line.slice(i);
-  const obj = /\{([^;]*?)\}\s*\)/.exec(rest);
-  if (!obj) return [];
-  // a door's own options (realmAsk's, ask's) are not body keys
-  const OPTIONS = ['method', 'json', 'raw', 'headers', 'keepalive', 'true', 'false', 'null'];
-  return [...obj[1].matchAll(/(?:^|[{,]\s*)([A-Za-z_]\w*)\s*(?=[,}:]|$)/g)].map((m) => m[1]).filter((k) => !OPTIONS.includes(k));
-}
-
 // ── WRITE routes.json ──
 const fake = (status, text) => async () => new Response(text, { status, headers: { 'content-type': 'application/json' } });
 /** What `call` answers for a refusal's status and body: the JS itself, handed the answer by a fake fetch. */
@@ -383,10 +395,19 @@ for (const r of [...routes.values()].sort((a, b) => (a.path === b.path ? a.metho
   if (usedNames.has(name)) name = `${name}.${r.method.toLowerCase()}`;
   usedNames.add(name);
   const js = r.calls.find((c) => c.at)?.at ?? null;
-  const keys = new Set();
-  // a placeholder word spread into a body (`{ ...'x' }`) makes a key `0`: no shape the game sends
-  for (const c of r.calls) if (c.request && typeof c.request === 'object' && !Array.isArray(c.request)) for (const k of Object.keys(c.request)) if (!(c.sweep && /^\d+$/.test(k))) keys.add(k);
-  for (const c of r.calls) if (c.at && c.method !== 'GET') for (const k of spelledKeys(c.at, r.path)) keys.add(k);
+  // the keys the handler reads off the body: in its source (account/bodyReads.mjs), and as watched on every call that
+  // sent one; a body read whole adds the keys it carried
+  const read = r.method === 'GET' ? null : bodyReadsOf(service, INDEX_FILE, r.path, [...routes.values()].map((x) => x.path));
+  const keys = new Set(read?.keys ?? []);
+  let whole = !!read?.whole;
+  for (const c of r.calls) {
+    if (!c.reads) continue;
+    for (const k of c.reads.keys) keys.add(k);
+    if (c.reads.whole && c.request && typeof c.request === 'object' && !Array.isArray(c.request)) {
+      whole = true;
+      for (const k of Object.keys(c.request)) if (!(c.sweep && /^\d+$/.test(k))) keys.add(k);
+    }
+  }
   // samples: a 2xx for each request shape (its keys), then each refusal word once
   const picked = [];
   const shapes = new Set();
@@ -414,7 +435,8 @@ for (const r of [...routes.values()].sort((a, b) => (a.path === b.path ? a.metho
   out.push({
     name, js, method: r.method, path: r.path, auth: r.auth,
     headers: [...new Set(r.calls.flatMap((c) => c.headers))].sort(),
-    request_keys: [...keys].sort(),
+    request_keys: [...keys].sort(), ...(whole ? { request_whole: true } : {}),
+    ...(r.method !== 'GET' && !read && r.calls.some((c) => c.request && typeof c.request === 'object') ? { request_keys_note: 'no guard names this path in index.js: the keys are the ones watched at run time' } : {}),
     exercised: !r.unserved,
     ...(r.unserved ? { note: 'every call answered 404 not-found: no handler ran in this environment' } : {}),
     samples,

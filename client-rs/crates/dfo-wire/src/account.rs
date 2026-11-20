@@ -328,6 +328,13 @@ pub struct SessionAnswer {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RegisterRequest {
+    /// The character the session's door reads its seat and its grave by (index.js `doorReads`), when one is named.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub character: Option<Value>,
     /// The handle; see [`handle_shape_ok`].
     pub handle: String,
     /// The password, [`PASSWORD_MIN_LEN`] to [`PASSWORD_MAX_LEN`].
@@ -408,6 +415,13 @@ pub struct RecoverAnswer {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct LogoutRequest {
+    /// The character the session's door reads its seat and its grave by (index.js `doorReads`), when one is named.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub character: Option<Value>,
     /// Every device, not only this one.
     pub all: bool,
 }
@@ -425,6 +439,13 @@ pub struct LogoutAnswer {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct PasswordRequest {
+    /// The character the session's door reads its seat and its grave by (index.js `doorReads`), when one is named.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub character: Option<Value>,
     /// The current password, asked even inside a live session.
     pub old_password: String,
     /// The new password.
@@ -442,6 +463,13 @@ pub struct OkAnswer {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EmailRequest {
+    /// The character the session's door reads its seat and its grave by (index.js `doorReads`), when one is named.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub character: Option<Value>,
     /// The address, or null.
     pub email: Option<String>,
 }
@@ -710,6 +738,13 @@ pub struct RealmCharacter {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RealmCreateRequest {
+    /// The character the session's door reads its seat and its grave by (index.js `doorReads`), when one is named.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub character: Option<Value>,
     /// The character's name.
     pub name: String,
     /// The tile, or null.
@@ -749,6 +784,13 @@ pub struct RealmLease {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RealmIdRequest {
+    /// The character the session's door reads its seat and its grave by (index.js `doorReads`), when one is named.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub character: Option<Value>,
     /// The character (or line) id.
     pub id: String,
 }
@@ -757,6 +799,13 @@ pub struct RealmIdRequest {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RealmLeaveRequest {
+    /// The character the session's door reads its seat and its grave by (index.js `doorReads`), when one is named.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub character: Option<Value>,
     /// The character's id.
     pub id: String,
     /// The lease.
@@ -805,6 +854,19 @@ pub struct RealmUnions {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Empty {}
+
+/// A POST read's body that names only the character the session's door reads (`{}` or `{ character }`).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DoorRead {
+    /// The character the session's door reads its seat and its grave by (index.js `doorReads`), when one is named.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub character: Option<Value>,
+}
 
 // ── CLOUD SAVES ──────────────────────────────────────────────────────
 
@@ -905,6 +967,13 @@ pub struct LetterHead {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct SendLetterRequest {
+    /// The character the session's door reads its seat and its grave by (index.js `doorReads`), when one is named.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub character: Option<Value>,
     /// The reader's handle (or the name a friend's account is read by).
     pub to: String,
     /// A friend's account id, sent beside `to`.
@@ -931,6 +1000,13 @@ pub struct SendLetterAnswer {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct LetterIdRequest {
+    /// The character the session's door reads its seat and its grave by (index.js `doorReads`), when one is named.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub character: Option<Value>,
     /// The letter's id.
     pub id: String,
 }
