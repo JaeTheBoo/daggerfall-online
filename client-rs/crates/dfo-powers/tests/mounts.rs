@@ -103,7 +103,7 @@ impl Phys for World {
     }
     fn raycast_all(&self, o: V3, dir: V3, max: f64) -> Vec<Hit> {
         let mut out = Vec::new();
-        if !(dir[1] < 0.0) {
+        if dir[1].is_nan() || dir[1] >= 0.0 {
             return out;
         }
         for p in &self.planes {
