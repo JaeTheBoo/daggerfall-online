@@ -102,7 +102,7 @@ pub fn parse_seated(
 }
 
 /// A placeholder until the parse hands the quest its dice.
-struct NoDice;
+pub(crate) struct NoDice;
 
 impl Dice for NoDice {
     fn draw(&mut self, _: &str) -> f64 {

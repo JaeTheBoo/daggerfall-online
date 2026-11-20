@@ -12,6 +12,8 @@
 
 pub mod action;
 pub mod bind;
+pub mod deadline;
+pub mod lifecycle;
 pub mod machine;
 pub mod macros;
 pub mod message;
@@ -19,6 +21,7 @@ pub mod parser;
 pub mod quest;
 pub(crate) mod regexes;
 pub mod resource;
+pub mod save;
 pub mod table;
 pub mod text;
 
@@ -429,6 +432,51 @@ pub trait World {
     fn quest_source(&mut self, name: &str) -> Option<Vec<String>> {
         None
     }
+
+    // ---- saves and the machine's lifecycle ----
+    /// The SmallerDungeons state a quest freezes at its start (`smallerDungeonsStateNow`): 1 Disabled, the offline
+    /// default.
+    fn smaller_dungeons_state(&self) -> i32 {
+        1
+    }
+    /// The item a restored save holds (`daggerfallUnityItem`), as the macros name it. The default reads its `name`.
+    fn restored_item(
+        &self,
+        uid: u64,
+        symbol: &str,
+        data: &serde_json::Value,
+    ) -> Option<MintedItem> {
+        Some(MintedItem {
+            name: data
+                .get("name")
+                .and_then(|n| n.as_str())
+                .map(str::to_string),
+            parchment: false,
+            data: Some(data.clone()),
+        })
+    }
+    /// A quest started (`onQuestStarted`).
+    fn quest_started(&mut self, uid: u64, name: &str) {}
+    /// A quest a system ends in its own place settles its questlines outcome (`hooks.questEnding`).
+    fn quest_ending(&mut self, uid: u64) {}
+    /// A quest was tombstoned (`onQuestEnded`).
+    fn quest_ended(&mut self, uid: u64, name: &str) {}
+    /// The talk topics need a rebuild (`forceTopicListsUpdate`).
+    fn force_topic_lists_update(&mut self) {}
+    /// A quest set aside came back: its talk topics are its own again (`relinkQuestTopics`).
+    fn relink_quest_topics(&mut self, uid: u64) {}
+    /// The player keeps the quest's item anywhere, pack or house (`keepsQuestItem`, else `carriesQuestItem`).
+    fn keeps_quest_item(&self, uid: u64, symbol: &str) -> bool {
+        self.carries_quest_item(uid, symbol)
+    }
+    /// Puts a town on the travel map by its names (`world.discoverLocation`); `false` where the world has no map.
+    fn discover_named_location(&mut self, region: &str, location: &str) -> bool {
+        false
+    }
+    /// A quest's faction record by id (`getFactionData`), for a Person a save restores.
+    fn faction_data(&mut self, id: i32) -> Option<bind::Faction> {
+        self.places().and_then(|p| p.faction(id))
+    }
 }
 
 /// The player's numbers the vitals and biography macros read (`playerEntity` through the stat formulas).
@@ -470,13 +518,15 @@ pub struct ItemMint {
 }
 
 /// The item the item system made, as the quest's macros name it.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct MintedItem {
     /// Its name as `_item_` shows it: an artifact's short name, else its long name (ResolveItemLongName without the
     /// quest-letter arm); `None` for none.
     pub name: Option<String>,
     /// A parchment: as a quest's item it is named after its `used` message's last line.
     pub parchment: bool,
+    /// The item as the item system keeps it (the JS `daggerfallUnityItem`), linked to the quest: a save writes it.
+    pub data: Option<serde_json::Value>,
 }
 
 /// A spell the player readied, for `cast X spell do` and `cast X effect do`.

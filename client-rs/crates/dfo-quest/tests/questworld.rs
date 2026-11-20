@@ -295,6 +295,7 @@ impl World for TapeWorld<'_> {
         Some(MintedItem {
             name: m["name"].as_str().map(str::to_string),
             parchment: m["parchment"].as_bool().unwrap_or(false),
+            data: None,
         })
     }
     fn reveal_dialog(&mut self, _uid: u64, symbol: &str, kind: i32) {
@@ -422,6 +423,7 @@ impl Places for TapeWorld<'_> {
                             dungeon_x: i(&m[3]) as i32,
                             dungeon_z: i(&m[4]) as i32,
                             marker_id: i(&m[5]),
+                            raw: None,
                         })
                         .collect()
                 })
@@ -745,6 +747,7 @@ fn npc(v: &Value) -> NpcData {
         faction_id: i(&v["factionID"]) as i32,
         gender: i(&v["gender"]) as i32,
         layout: None,
+        extra: Default::default(),
     }
 }
 

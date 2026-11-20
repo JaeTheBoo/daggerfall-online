@@ -1,6 +1,6 @@
 //! A running quest and its tasks (`src/systems/quest/quest.js`, `task.js`).
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 
 use crate::action::Action;
 use crate::message::{chunk_tokens, Message, Token};
@@ -97,6 +97,8 @@ pub struct SiteLink {
     pub place: Symbol,
     /// Its site type, map id, building key and magic number index when linked (`None`: no site yet).
     pub site: Option<(i32, i64, i64, i64)>,
+    /// When it was made, over every quest: the machine's save lists the links in this order.
+    pub seq: u64,
 }
 
 /// What the machine does for a quest's actions: other quests.
@@ -122,10 +124,28 @@ impl Host for NoHost {
     fn tombstone(&mut self, _: u64, _: &mut dyn World) {}
 }
 
+/// The global variables every quest shares (`globalVars`, a Map keyed by Quests-GlobalVars id): first set first.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Globals(pub Vec<(i32, bool)>);
+
+impl Globals {
+    /// The variable's value, `None` where none was ever set.
+    pub fn get(&self, id: &i32) -> Option<&bool> {
+        self.0.iter().find(|(k, _)| k == id).map(|(_, v)| v)
+    }
+    /// Sets a variable; a variable already set keeps its place.
+    pub fn insert(&mut self, id: i32, value: bool) {
+        match self.0.iter_mut().find(|(k, _)| *k == id) {
+            Some(e) => e.1 = value,
+            None => self.0.push((id, value)),
+        }
+    }
+}
+
 /// What a quest's update reaches past itself.
 pub(crate) struct Ctx<'a> {
     pub world: &'a mut dyn World,
-    pub globals: &'a mut HashMap<i32, bool>,
+    pub globals: &'a mut Globals,
     pub host: &'a mut dyn Host,
 }
 
@@ -173,8 +193,28 @@ pub struct Quest {
     pub current_log_message_id: i32,
     /// A window's own macro source, asked where the quest's has no answer (the offer and talk windows set it).
     pub external_mcp: Option<Box<dyn crate::macros::MacroSource>>,
+    /// The SmallerDungeons state frozen at its start (`smallerDungeonsState`).
+    pub smaller_dungeons_state: i32,
+    /// A shared copy's identity (`shareId`).
+    pub share_id: Option<String>,
+    /// Its instance's epoch once one opened (`instanceEpoch`), null before.
+    pub instance_epoch: serde_json::Value,
+    /// When it was set aside (`shelvedAt`, the character's clock); `None` while it runs.
+    pub shelved_at: Option<i64>,
+    /// The Places whose site links it held when set aside.
+    pub shelved_sites: Option<Vec<String>>,
+    /// The items the pack held when set aside.
+    pub shelved_items: Option<Vec<String>>,
+    /// The roll its character's home took it on (`questRoll`).
+    pub quest_roll: Option<i64>,
+    /// The questlines layer's stamp and state (`ql`), null for a DFU quest; this crate keeps it as written.
+    pub ql: serde_json::Value,
+    /// The party members heard to hold this shared copy (`_holdersHeard`).
+    pub holders_heard: Vec<String>,
+    /// Who shared it to this player (`_sentBy`).
+    pub sent_by: Option<String>,
     pub(crate) quest_break: bool,
-    one_time_shown: HashSet<i32>,
+    pub(crate) one_time_shown: Vec<i32>,
     pending_popups: Vec<Vec<Token>>,
     pending_click_rearms: Vec<String>,
     pub(crate) prompts_up: HashSet<(String, usize)>,
@@ -220,8 +260,18 @@ impl Quest {
             last_place_referenced: None,
             current_log_message_id: -1,
             external_mcp: None,
+            smaller_dungeons_state: 0,
+            share_id: None,
+            instance_epoch: serde_json::Value::Null,
+            shelved_at: None,
+            shelved_sites: None,
+            shelved_items: None,
+            quest_roll: None,
+            ql: serde_json::Value::Null,
+            holders_heard: Vec::new(),
+            sent_by: None,
             quest_break: false,
-            one_time_shown: HashSet::new(),
+            one_time_shown: Vec::new(),
             pending_popups: Vec::new(),
             pending_click_rearms: Vec::new(),
             prompts_up: HashSet::new(),
@@ -293,7 +343,7 @@ impl Quest {
     // ---- task flags ----
 
     /// `getTriggerValue`: a global-linked task reads the shared flag.
-    pub(crate) fn trigger_value(&mut self, ti: usize, globals: &HashMap<i32, bool>) -> bool {
+    pub(crate) fn trigger_value(&mut self, ti: usize, globals: &Globals) -> bool {
         let task = &mut self.tasks[ti];
         if task.global_var_link != -1 {
             task.triggered = globals.get(&task.global_var_link).copied().unwrap_or(false);
@@ -457,8 +507,8 @@ impl Quest {
             return Ok(());
         }
         self.pending_popups.extend(chunk_tokens(&tokens, 22));
-        if once {
-            self.one_time_shown.insert(id);
+        if once && !self.one_time_shown.contains(&id) {
+            self.one_time_shown.push(id);
         }
         if immediate {
             self.quest_break = true;
@@ -608,7 +658,7 @@ impl Quest {
     }
 
     /// `Clock.startTimer`.
-    pub(crate) fn start_timer(&mut self, ri: usize, world: &mut dyn World) {
+    pub(crate) fn start_timer(&mut self, ri: usize, world: &mut dyn World, globals: &Globals) {
         let uid = self.uid;
         let original = self.resources[ri].symbol.original.clone();
         let Some(clock) = self.resources[ri].clock() else {
@@ -628,6 +678,7 @@ impl Quest {
         let travel_armed = clock.travel_arm
             && !clock.finished
             && clock.remaining_seconds == clock.starting_seconds;
+        let home = travel_armed && crate::deadline::is_deadline(self, ri, globals);
         let now = whole(world.now_seconds());
         let Some(clock) = self.resources[ri].clock_mut() else {
             return;
@@ -641,9 +692,9 @@ impl Quest {
             None => {}
         }
         if travel_armed {
-            // shortcut: the trip home of a deadline (TRIP-HOME) is the host's to add to the answer
+            // a deadline's trip counts the way back too
             if let Some(t) = world
-                .quest_travel_seconds(uid, None, true)
+                .quest_travel_seconds(uid, None, home)
                 .filter(|&t| t > clock.starting_seconds)
             {
                 clock.starting_seconds = t;
@@ -774,6 +825,7 @@ impl Quest {
         self.site_links.push(SiteLink {
             place: place.clone(),
             site,
+            seq: crate::save::next_link_seq(),
         });
         Ok(())
     }
@@ -871,7 +923,7 @@ impl Quest {
             preference,
         );
         if let Ok(true) = result {
-            let mut selected = site.selected;
+            let mut selected = std::mem::take(&mut site.selected);
             self.pin(&mut selected, target);
             site.selected = selected;
         }
@@ -905,7 +957,7 @@ impl Quest {
             let n = list.len();
             let at = marker_index as usize;
             let at = if n > 0 && at >= n { at % n } else { at };
-            let Some(mut marker) = list.get(at).copied() else {
+            let Some(mut marker) = list.get(at).cloned() else {
                 return err("Cannot read properties of undefined (reading 'targetResources')");
             };
             self.pin(&mut marker, symbol);
@@ -919,22 +971,25 @@ impl Quest {
                 .spawn_markers
                 .iter()
                 .chain(&site.item_markers)
-                .copied()
+                .cloned()
                 .collect();
             if all.is_empty() {
                 return Ok(false);
             }
             let i = self.range(all.len());
-            site.selected = all[i];
+            site.selected = all[i].clone();
             return Ok(true);
         }
         let pick = |list: &[Marker], index: i32, quest: &mut Quest| -> Marker {
             if index == -1 {
                 let i = quest.range(list.len());
-                list[i]
+                list[i].clone()
             } else {
                 // an index past the list copies no marker (`{ ...undefined }`)
-                list.get(index as usize).copied().unwrap_or_default()
+                list.get(index as usize).cloned().unwrap_or_else(|| Marker {
+                    raw: Some(Box::default()),
+                    ..Marker::default()
+                })
             }
         };
         let (has_spawn, has_item) = (

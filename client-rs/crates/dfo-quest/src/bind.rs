@@ -174,6 +174,8 @@ pub struct NpcData {
     pub gender: i32,
     /// The town layout the building key names a building in, where it is not the classic one.
     pub layout: Option<String>,
+    /// Its other fields as the JS keeps them (`flags`, `race`, `context` ...), zero where absent.
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A site another quest holds (`getAllActiveQuestSites`): the binding keeps off it.

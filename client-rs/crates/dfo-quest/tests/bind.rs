@@ -195,6 +195,7 @@ fn clicked() -> NpcData {
         faction_id: 41,
         gender: 1,
         layout: None,
+        extra: Default::default(),
     }
 }
 

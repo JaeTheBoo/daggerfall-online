@@ -292,6 +292,25 @@ fn season_of(month: i64) -> &'static str {
     }
 }
 
+/// The operators a `when` term may have.
+const EVALUATION_OPS: [&str; 6] = ["when", "whenNot", "and", "andNot", "or", "orNot"];
+
+impl<'de> serde::Deserialize<'de> for Evaluation {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(serde::Deserialize)]
+        struct Raw {
+            op: String,
+            task: String,
+        }
+        let raw = Raw::deserialize(d)?;
+        let op = EVALUATION_OPS
+            .iter()
+            .find(|o| **o == raw.op)
+            .ok_or_else(|| serde::de::Error::custom(format!("unknown op {}", raw.op)))?;
+        Ok(Evaluation { op, task: raw.task })
+    }
+}
+
 /// One `when` term of a `WhenTask`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Evaluation {
@@ -305,7 +324,7 @@ macro_rules! action_kinds {
     ($($(#[$doc:meta])* $name:ident { $($(#[$fa:meta])* $field:ident : $ty:ty),* $(,)? })*) => {
         $(
             $(#[$doc])*
-            #[derive(Clone, Debug, PartialEq, Serialize)]
+            #[derive(Clone, Debug, PartialEq, Serialize, serde::Deserialize)]
             #[serde(rename_all = "camelCase")]
             pub struct $name { $($(#[$fa])* pub $field: $ty),* }
         )*
@@ -317,6 +336,15 @@ macro_rules! action_kinds {
             /// The action's type name, as a save writes it.
             pub fn type_name(&self) -> &'static str {
                 match self { $(Kind::$name(_) => stringify!($name)),* }
+            }
+            /// The action a save names, from its own save data (`restoreSaveData` on a bare action).
+            pub fn from_save(type_name: &str, data: &Value) -> QResult<Kind> {
+                match type_name {
+                    $(stringify!($name) => serde_json::from_value::<$name>(data.clone())
+                        .map(Kind::$name)
+                        .or_else(|e| err(format!("Could not restore action {type_name}: {e}"))),)*
+                    _ => err(format!("Could not restore action type {type_name}")),
+                }
             }
         }
     };
@@ -410,7 +438,7 @@ action_kinds! {
     /// `start quest N N`, `start quest <name>`.
     StartQuest { quest_index1: i32, quest_index2: i32, quest_name: String }
     /// `run quest <name> then _a_ or _b_`.
-    RunQuest { quest_name: String, success_symbol: Symbol, failure_symbol: Symbol, quest_started: bool, #[serde(rename = "questUId")] quest_uid: Option<u64> }
+    RunQuest { quest_name: String, success_symbol: Symbol, failure_symbol: Symbol, quest_started: bool, #[serde(rename = "questUId")] quest_uid: Option<u64>, #[serde(skip)] live: bool }
     /// `unset _a_ _b_`.
     UnsetTask { task_symbols: Vec<Symbol> }
     /// `change repute with _npc_ by +N`.
@@ -442,7 +470,7 @@ action_kinds! {
     /// `rumor mill N`.
     RumorMill { id: i32 }
     /// `make pc ill with <disease> [saying N]`.
-    MakePcDiseased { disease_type: i32, #[serde(skip_serializing_if = "is_zero")] text_id: i32 }
+    MakePcDiseased { disease_type: i32, #[serde(default, skip_serializing_if = "is_zero")] text_id: i32 }
     /// `cure <disease>`, `cure vampirism`, `cure lycanthropy`.
     CurePcDisease { disease_type: i32, is_cure_vampirism: bool, is_cure_lycanthropy: bool }
     /// `cast <spell> spell do _t_`.
@@ -1067,6 +1095,7 @@ pub(crate) fn create(line: &str, ctx: &mut ParseCtx) -> QResult<Option<Action>> 
                 failure_symbol: sym(&c, &["failureTask"]),
                 quest_started: false,
                 quest_uid: None,
+                live: false,
             })))
         }
     );
@@ -1652,7 +1681,8 @@ impl Action {
     /// `dispose`: the quest ended.
     pub(crate) fn dispose(&mut self, ctx: &mut Ctx) {
         if let Kind::RunQuest(a) = &mut self.kind {
-            if let Some(uid) = a.quest_uid.take() {
+            // a child held (`_quest`) and still running ends with its parent; the uid stays, as a save writes it
+            if let Some(uid) = a.quest_uid.filter(|_| std::mem::take(&mut a.live)) {
                 if ctx
                     .host
                     .quest_outcome(uid)
@@ -1910,7 +1940,7 @@ impl Action {
                     return Ok(());
                 };
                 if a.is_start_timer {
-                    q.start_timer(ri, ctx.world);
+                    q.start_timer(ri, ctx.world, ctx.globals);
                 } else {
                     q.stop_timer(ri);
                 }
@@ -2185,6 +2215,9 @@ impl Action {
                     return missing("Item", &a.target);
                 };
                 it.made_permanent = true;
+                if let Some(d) = &mut it.data {
+                    crate::save::make_item_permanent(d);
+                }
                 ctx.world.make_held_items_permanent(uid, &a.target.name);
                 true
             }
@@ -2426,10 +2459,13 @@ impl Action {
                 if !a.quest_started {
                     a.quest_uid = ctx.host.start_quest(&a.quest_name, ctx.world);
                     a.quest_started = true;
+                    a.live = a.quest_uid.is_some();
                 }
+                // `_quest`: the child held while it runs; a restore holds none and finds it again by its uid
                 match a.quest_uid.and_then(|uid| ctx.host.quest_outcome(uid)) {
                     None => {
                         q.start_task(&a.failure_symbol, ctx);
+                        a.live = false;
                         true
                     }
                     Some((true, success)) => {
@@ -2441,10 +2477,13 @@ impl Action {
                             },
                             ctx,
                         );
-                        a.quest_uid = None;
+                        a.live = false;
                         true
                     }
-                    Some((false, _)) => false,
+                    Some((false, _)) => {
+                        a.live = true;
+                        false
+                    }
                 }
             }
             Kind::SpawnCityGuards(a) => {
@@ -2502,15 +2541,23 @@ impl Action {
 
 /// `WhenTask._checkEvals`: DFU's left-to-right reading of `and` and `or`.
 fn check_evaluations(evaluations: &[Evaluation], q: &mut Quest, ctx: &mut Ctx) -> QResult<bool> {
+    eval_terms(evaluations, |name| {
+        q.task_index(name)
+            .is_some_and(|t| q.trigger_value(t, ctx.globals))
+    })
+}
+
+/// `WhenTask._checkEvals` over any reading of which tasks are set (the deadline reading asks a what-if).
+pub(crate) fn eval_terms(
+    evaluations: &[Evaluation],
+    mut is_set: impl FnMut(&str) -> bool,
+) -> QResult<bool> {
     if evaluations.is_empty() {
         return err("WhenTask condition has no evaluations.");
     }
     let (mut left, n) = (false, evaluations.len());
     for (i, e) in evaluations.iter().enumerate() {
-        let name = Symbol::new(&e.task).name;
-        let set = q
-            .task_index(&name)
-            .is_some_and(|t| q.trigger_value(t, ctx.globals));
+        let set = is_set(&Symbol::new(&e.task).name);
         let mut right = if matches!(e.op, "when" | "and" | "or") {
             set
         } else {
@@ -2714,6 +2761,9 @@ fn offer_with_quest_complete(q: &mut Quest, item: Option<&str>, ctx: &mut Ctx) -
         // The reward is the player's for good: the quest's end must not take it back (makeItemPermanent).
         if let Some(it) = q.resource_mut(name).and_then(Resource::item_mut) {
             it.quest_linked = false;
+            if let Some(d) = &mut it.data {
+                crate::save::make_item_permanent(d);
+            }
         }
         ctx.world.release_quest_item(q.uid, name);
         ctx.world.offer_reward(q.uid, name);

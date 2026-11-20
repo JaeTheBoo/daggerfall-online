@@ -55,6 +55,18 @@ impl Serialize for Symbol {
     }
 }
 
+/// A save's `{ "original": ... }` back to a symbol (`symbolFromSaveData`).
+impl<'de> serde::Deserialize<'de> for Symbol {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(serde::Deserialize)]
+        struct Raw {
+            original: Option<String>,
+        }
+        let raw = Raw::deserialize(d)?;
+        Ok(Symbol::new(raw.original.as_deref().unwrap_or("")))
+    }
+}
+
 /// The JS `\s` class: the whitespace `String.prototype.trim` and `/\s+/` know.
 pub fn is_js_space(c: char) -> bool {
     c.is_whitespace() || c == '\u{feff}'

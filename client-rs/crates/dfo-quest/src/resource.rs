@@ -118,6 +118,8 @@ pub struct Item {
     pub gold_paid: bool,
     /// The item the world made for it, `None` for gold or where the world makes no items.
     pub minted: Option<crate::MintedItem>,
+    /// The item as a save writes it (`daggerfallUnityItem`): the world's for a minted item, the gold stack for gold.
+    pub data: Option<serde_json::Value>,
 }
 
 /// An NPC (`person.js`). Who the NPC is (name, faction, home) is the world's to bind.
@@ -175,10 +177,12 @@ pub struct Person {
     pub name_seed: i64,
     /// The clicked NPC a questor is (`questorData`); zeros for anyone else.
     pub questor_data: crate::bind::NpcData,
+    /// Talk revealed it (`discoveredThroughTalkManager`).
+    pub discovered_through_talk: bool,
 }
 
 /// A spell queued on a Foe: a classic spell id, or a custom spell's key.
-#[derive(Clone, Debug, PartialEq, Eq, Default, serde::Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct QueuedSpell {
     /// The classic spell id (Quests-Spells), 0 for a custom spell or a name the table lacks.
@@ -208,6 +212,8 @@ pub struct Foe {
     pub spell_queue: Vec<QueuedSpell>,
     /// Items each instance carries (`give item _x_ to _foe_`).
     pub item_queue: Vec<Symbol>,
+    /// Items a restored save queued: copies, written before `item_queue`'s.
+    pub item_queue_saved: Vec<serde_json::Value>,
     /// Its type's name (`_foe_`), once a world named it.
     pub type_name: String,
     /// Its own name (`=foe_`): a monster's drawn name, a humanoid's person name.
@@ -231,7 +237,7 @@ pub enum Scope {
 
 /// A quest site's marker; its targets live in the quest's marker lists (C#'s markers are structs whose list is
 /// shared by copies, which the handle keeps).
-#[derive(Clone, Copy, Debug, PartialEq, Default)]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct Marker {
     /// The handle of the list of resources assigned to it (`Quest::marker_targets`), if it has one.
     pub targets: Option<usize>,
@@ -243,6 +249,8 @@ pub struct Marker {
     pub dungeon_z: i32,
     /// A dungeon marker's classic identity (block position + object position), 0 in a building.
     pub marker_id: i64,
+    /// The marker as the JS wrote it (a restored save's): its fields other than the targets are written back as read.
+    pub raw: Option<Box<serde_json::Map<String, serde_json::Value>>>,
 }
 
 /// The world's answer to where a Place is (`siteDetails`).
@@ -278,6 +286,11 @@ pub struct Site {
     pub near_site: bool,
     /// The town layout a building site was chosen in, where it is not the classic one.
     pub layout: Option<String>,
+    /// The player has stood inside it (`reached`): it is never chosen again.
+    pub reached: bool,
+    /// The site as the JS wrote it (a restored save's or a host's): its fields this crate does not model are written
+    /// back as read.
+    pub raw: Option<serde_json::Map<String, serde_json::Value>>,
 }
 
 /// A site (`place.js`). The site itself is the world's to bind (`site`).
@@ -614,10 +627,19 @@ fn parse_item(line: &str, ctx: &mut ParseCtx) -> QResult<Option<(Symbol, Item)>>
     } else {
         return err(format!("Could not create Item from line {line}"));
     }
+    let symbol = Symbol::new(sym);
     if !item.is_gold {
         item.minted = ctx.world.mint_item(ctx.uid, sym, &mint, &mut *ctx.dice);
+        item.data = item.minted.as_ref().and_then(|m| m.data.clone());
+        if item.quest_linked {
+            if let Some(d) = &mut item.data {
+                crate::save::link_item(d, ctx.uid, &symbol);
+            }
+        }
+    } else if let Some(gold) = item.gold {
+        item.data = Some(crate::save::gold_stack(gold, ctx.uid, &symbol));
     }
-    Ok(Some((Symbol::new(sym), item)))
+    Ok(Some((symbol, item)))
 }
 
 /// `_createGold` (CLIENT-DECIDES, item.js): the classic reward formula, with C#'s integer division at every step.

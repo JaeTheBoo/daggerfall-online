@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use crate::action::Kind;
 use crate::bind::{NpcData, SiteKey};
 use crate::parser::Seat;
+use crate::quest::Globals;
 use crate::quest::{Ctx, Host, NoHost, Quest};
 use crate::resource::Resource;
 use crate::table::QuestTables;
@@ -23,20 +24,48 @@ pub const PROTECTED_QUESTS: [&str; 12] = [
 /// Makes the dice of a quest the machine starts on its own (`start quest`, `run quest`), by the quest's name.
 pub type DiceMaker = Box<dyn FnMut(&str) -> Box<dyn Dice>>;
 
+/// The main spine's record (`spine`): this game's opener begun, its backbone begun.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Spine {
+    /// The opener (`_BRISIEN`) began.
+    pub opened: bool,
+    /// The backbone (`S0000999`) began.
+    pub ran: bool,
+}
+
 /// The quests a game runs.
 pub struct Machine {
     /// The data tables every script reads.
     pub tables: QuestTables,
     /// The global variables every quest shares (Quests-GlobalVars ids).
-    pub globals: HashMap<i32, bool>,
+    pub globals: Globals,
     /// Each quest that failed and why, oldest first, for the host to log (the JS engine's warnings).
     pub faults: Vec<(String, QuestError)>,
-    quests: Vec<Quest>,
-    to_invoke: Vec<Quest>,
-    next_uid: u64,
-    beat: u64,
-    new_dice: DiceMaker,
-    last_npc: Option<NpcData>,
+    /// The main story's steps begun (`storyStarted`), upper case, first begun first.
+    pub story_started: Vec<String>,
+    /// The main story's steps that have ended (`storyEnded`).
+    pub story_ended: Vec<String>,
+    /// A load of a save from before the story's record (`storyLegacy`): `seed_story` reads the journal once.
+    pub story_legacy: bool,
+    /// The main spine's record.
+    pub spine: Spine,
+    /// The `start quest`s owed (`startsOwed`): name and faction.
+    pub starts_owed: Vec<(String, i32)>,
+    /// The shared quests kept in step with the party (`sharedQuestNames`).
+    pub shared_names: Vec<String>,
+    /// The shared quests finished, by name (`finishedSharedQuestNames`).
+    pub finished_shared_names: Vec<String>,
+    /// The shared copies finished, by identity (`finishedShareIds`).
+    pub finished_share_ids: Vec<String>,
+    pub(crate) quests: Vec<Quest>,
+    pub(crate) to_invoke: Vec<Quest>,
+    pub(crate) next_uid: u64,
+    pub(crate) beat: u64,
+    pub(crate) new_dice: DiceMaker,
+    pub(crate) last_npc: Option<NpcData>,
+    /// Each owed start's failed tries and the beat its next is due at (`_startsTried`).
+    pub(crate) starts_tried: HashMap<String, (u32, u64)>,
+    pub(crate) spine_tries: u32,
 }
 
 impl std::fmt::Debug for Machine {
@@ -53,6 +82,8 @@ struct Others<'a> {
     before: &'a mut [Quest],
     after: &'a mut [Quest],
     to_invoke: &'a mut Vec<Quest>,
+    starts_owed: &'a mut Vec<(String, i32)>,
+    ended: &'a mut Vec<u64>,
     tables: &'a QuestTables,
     next_uid: &'a mut u64,
     new_dice: &'a mut DiceMaker,
@@ -61,6 +92,7 @@ struct Others<'a> {
 
 impl Host for Others<'_> {
     fn start_quest(&mut self, name: &str, world: &mut dyn World) -> Option<u64> {
+        // `startQuestOwed`: a script that will not parse where the player stands is owed, and asked again
         let lines = world.quest_source(name)?;
         let dice = (self.new_dice)(name);
         let active = active_sites(self.before.iter().chain(self.after.iter()));
@@ -68,11 +100,17 @@ impl Host for Others<'_> {
             active_sites: &active,
             last_npc: self.last_npc,
         };
-        let quest =
-            parser::parse_seated(&lines, 0, self.tables, world, dice, self.next_uid, seat).ok()?;
-        let uid = quest.uid;
-        self.to_invoke.push(quest);
-        Some(uid)
+        match parser::parse_seated(&lines, 0, self.tables, world, dice, self.next_uid, seat) {
+            Ok(quest) => {
+                let uid = quest.uid;
+                self.to_invoke.push(quest);
+                Some(uid)
+            }
+            Err(_) => {
+                owe_start(self.starts_owed, name, 0);
+                None
+            }
+        }
     }
 
     fn quest_outcome(&self, uid: u64) -> Option<(bool, bool)> {
@@ -96,10 +134,13 @@ impl Host for Others<'_> {
         {
             children.extend(q.tasks.iter().flat_map(|t| &t.actions).filter_map(
                 |a| match &a.kind {
-                    Kind::RunQuest(r) => r.quest_uid,
+                    Kind::RunQuest(r) if r.live => r.quest_uid,
                     _ => None,
                 },
             ));
+            if !q.tombstoned {
+                self.ended.push(uid);
+            }
             tombstone(q, &mut NoHost, world);
         }
         for child in children {
@@ -122,7 +163,7 @@ fn tombstone(q: &mut Quest, host: &mut dyn Host, world: &mut dyn World) {
             world.remove_item_from_player(q.uid, &r.symbol.name);
         }
     }
-    let mut globals = HashMap::new();
+    let mut globals = Globals::default();
     let mut ctx = Ctx {
         world,
         globals: &mut globals,
@@ -142,14 +183,24 @@ impl Machine {
     pub fn new(tables: QuestTables, new_dice: DiceMaker) -> Machine {
         Machine {
             tables,
-            globals: HashMap::new(),
+            globals: Globals::default(),
             faults: Vec::new(),
+            story_started: Vec::new(),
+            story_ended: Vec::new(),
+            story_legacy: false,
+            spine: Spine::default(),
+            starts_owed: Vec::new(),
+            shared_names: Vec::new(),
+            finished_shared_names: Vec::new(),
+            finished_share_ids: Vec::new(),
             quests: Vec::new(),
             to_invoke: Vec::new(),
             next_uid: 0,
             beat: 0,
             new_dice,
             last_npc: None,
+            starts_tried: HashMap::new(),
+            spine_tries: 0,
         }
     }
 
@@ -183,8 +234,23 @@ impl Machine {
             return err("An item with the same key has already been added.");
         }
         quest.start_time = world.world_seconds();
+        quest.smaller_dungeons_state = world.smaller_dungeons_state();
         let uid = quest.uid;
+        let name = quest.name.to_uppercase();
         self.quests.push(quest);
+        if crate::lifecycle::is_main_story_quest(&name) {
+            push_once(&mut self.story_started, &name);
+            self.story_ended.retain(|n| *n != name);
+        }
+        if name == crate::lifecycle::SPINE {
+            self.spine.ran = true;
+        } else if name == crate::lifecycle::SPINE_OPENER {
+            self.spine.opened = true;
+        }
+        world.quest_started(uid, &name);
+        if let Some(q) = self.quests.last() {
+            crate::lifecycle::reveal_near_sites(q, world);
+        }
         Ok(uid)
     }
 
@@ -215,6 +281,7 @@ impl Machine {
         world: &mut dyn World,
         f: impl FnOnce(&mut Quest, &mut Ctx) -> R,
     ) -> R {
+        let mut ended = Vec::new();
         let Machine {
             tables,
             globals,
@@ -223,6 +290,7 @@ impl Machine {
             next_uid,
             new_dice,
             last_npc,
+            starts_owed,
             ..
         } = self;
         let (before, rest) = quests.split_at_mut(index);
@@ -231,6 +299,8 @@ impl Machine {
             before,
             after,
             to_invoke,
+            starts_owed,
+            ended: &mut ended,
             tables,
             next_uid,
             new_dice,
@@ -241,22 +311,35 @@ impl Machine {
             globals,
             host: &mut others,
         };
-        f(&mut quest[0], &mut ctx)
+        let result = f(&mut quest[0], &mut ctx);
+        for uid in ended {
+            self.note_ended(uid, world);
+        }
+        result
     }
 
     /// One tick (`QuestMachine.tick`): scheduled quests start, every quest runs, ended quests are tombstoned and old
     /// or failed ones removed. Answers the quests removed.
     pub fn tick(&mut self, world: &mut dyn World) -> Vec<Quest> {
         self.beat += 1;
+        if self
+            .beat
+            .is_multiple_of(crate::lifecycle::SPINE_CHECK_TICKS)
+        {
+            self.keep_spine(world);
+            self.keep_starts(world);
+        }
         for quest in std::mem::take(&mut self.to_invoke) {
             let name = quest.name.clone();
-            if let Err(e) = self.start(quest, world) {
-                self.faults.push((name, e));
+            match self.start(quest, world) {
+                // `onQuestStarted` again: Tick raises it after StartQuest did (QuestMachine.cs:450-451)
+                Ok(uid) => world.quest_started(uid, &name.to_uppercase()),
+                Err(e) => self.faults.push((name, e)),
             }
         }
         let (mut tomb, mut remove) = (Vec::new(), Vec::new());
         for i in 0..self.quests.len() {
-            if !self.quests[i].complete {
+            if !self.quests[i].complete && self.quests[i].shelved_at.is_none() {
                 if let Err(e) = self.with_quest(i, world, |q, ctx| q.update(ctx)) {
                     let q = &self.quests[i];
                     if !PROTECTED_QUESTS.contains(&q.name.as_str()) {
@@ -284,8 +367,48 @@ impl Machine {
 
     /// Ends a quest now (`tombstoneQuest`).
     pub fn tombstone_quest(&mut self, uid: u64, world: &mut dyn World) {
-        if let Some(i) = self.quests.iter().position(|q| q.uid == uid) {
-            self.with_quest(i, world, |q, ctx| tombstone(q, ctx.host, ctx.world));
+        self.tombstone_quest_ended(uid, false, world);
+    }
+
+    /// `tombstoneQuest(quest, { ended })`: `ended`, a quest a system ends in its own place (the werewolf's cure),
+    /// settles its questlines outcome first, as its own `end quest` would.
+    pub fn tombstone_quest_ended(&mut self, uid: u64, ended: bool, world: &mut dyn World) {
+        let Some(i) = self.quests.iter().position(|q| q.uid == uid) else {
+            return;
+        };
+        let q = &self.quests[i];
+        if ended && !q.complete && !q.tombstoned {
+            world.quest_ending(uid);
+        }
+        self.note_ended(uid, world);
+        self.with_quest(i, world, |q, ctx| tombstone(q, ctx.host, ctx.world));
+        let name = self
+            .quests
+            .get(i)
+            .map(|q| q.name.to_uppercase())
+            .unwrap_or_default();
+        world.quest_ended(uid, &name);
+    }
+
+    /// The machine's record of a quest that is being tombstoned: the party's step and the story's (`tombstoneQuest`).
+    fn note_ended(&mut self, uid: u64, _world: &mut dyn World) {
+        let Some(q) = self.quests.iter().find(|q| q.uid == uid) else {
+            return;
+        };
+        if q.tombstoned {
+            return;
+        }
+        let (name, share_id) = (q.name.clone(), q.share_id.clone());
+        // shortcut: a shared copy's final envelope for the party (`_finishedShares`) is the share layer's, not kept here
+        if self.shared_names.contains(&name) {
+            self.shared_names.retain(|n| *n != name);
+            push_once(&mut self.finished_shared_names, &name);
+        }
+        if let Some(id) = share_id {
+            push_once(&mut self.finished_share_ids, &id);
+        }
+        if crate::lifecycle::is_main_story_quest(&name) {
+            push_once(&mut self.story_ended, &name.to_uppercase());
         }
     }
 
@@ -325,6 +448,25 @@ impl Machine {
             a.ready_spell(spell);
         }
     }
+}
+
+/// Adds a name to an ordered set (a JS `Set`).
+pub(crate) fn push_once(list: &mut Vec<String>, name: &str) {
+    if !list.iter().any(|n| n == name) {
+        list.push(name.to_string());
+    }
+}
+
+/// `oweStart`: one start owed by name, once, to the bound. Answers whether it was added.
+pub(crate) fn owe_start(owed: &mut Vec<(String, i32)>, name: &str, faction_id: i32) -> bool {
+    if name.is_empty()
+        || owed.len() >= crate::lifecycle::STARTS_OWED_MAX
+        || owed.iter().any(|(n, _)| n == name)
+    {
+        return false;
+    }
+    owed.push((name.to_string(), faction_id));
+    true
 }
 
 /// `getAllActiveQuestSites`: every Place's site of the incomplete quests.
@@ -460,7 +602,7 @@ impl Machine {
     pub fn active_faction_persons(&self, faction_id: i32) -> Vec<(u64, &Resource)> {
         self.quests
             .iter()
-            .filter(|q| !q.complete)
+            .filter(|q| !q.complete && q.shelved_at.is_none())
             .flat_map(|q| q.resources.iter().map(move |r| (q.uid, r)))
             .filter(|(_, r)| {
                 r.person()
