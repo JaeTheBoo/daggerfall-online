@@ -844,6 +844,7 @@ version = "0.1.0"
 dependencies = [
  "dfo-actors",
  "dfo-arena",
+ "dfo-economy",
  "dfo-events",
  "dfo-items",
  "dfo-loot",

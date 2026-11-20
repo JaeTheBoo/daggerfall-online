@@ -9,6 +9,8 @@ import { isIngredientTemplate } from '../../../src/ui/native/nativeInventory.js'
 import * as SF from '../../../src/ui/storeFilter.js';
 import { isMaterialItem } from '../../../src/systems/materialsBag.js';
 import { itemSaysMaterial } from '../../../src/systems/item/itemInfo.js';
+import * as WS from '../../../src/ui/workSift.js';
+import * as WT from '../../../src/ui/workTab.js';
 import { sceneCases } from './cases.mjs';
 
 const c = sceneCases();
@@ -130,16 +132,47 @@ const goods = [
 for (const it of [null, ...goods]) c.add('pageOf', [it], PP.pageOf(it));
 for (const i of [-1, 0, 77, 78, 5.5, NaN]) c.add('isIngredientTemplate', [i], isIngredientTemplate(i));
 const tests = goods.map((it) => [isMaterialItem(it), itemSaysMaterial(it), it.name ?? '']);
+// the store once: the Rust test keeps it for the store cases after it
+c.add('goodsList', [goods, tests], null);
 c.add('storeQuery', ['  Steel  '], SF.storeQuery('  Steel  '));
 c.add('storeQuery', ['x'.repeat(50)], SF.storeQuery('x'.repeat(50)));
 for (const cat of ['all', 'materials', 'weapons', 'armor', 'books', 'nope']) for (const rarity of ['all', 'rare', 'common', 'zzz'])
   for (const material of ['all', 'Steel', 'Leather', 'Ebony', 'Wood']) for (const query of ['', 'STEEL', '  e '])
-    c.add('filterStore', [goods, tests, { cat, rarity, material, query }], SF.filterStore(goods, { cat, rarity, material, query }).map((it) => goods.indexOf(it)));
+    c.add('filterStore', [{ cat, rarity, material, query }], SF.filterStore(goods, { cat, rarity, material, query }).map((it) => goods.indexOf(it)));
 for (const ch of ['all', 'books', 'potions', 'rare', 'gilded', 'Daedric', 'Steel']) {
-  c.add('storeFilterOptions', [goods, tests, ch], SF.storeFilterOptions(goods, ch));
-  c.add('storeRarityOptions', [goods, tests, ch], SF.storeRarityOptions(goods, ch));
-  c.add('storeMaterialOptions', [goods, tests, ch], SF.storeMaterialOptions(goods, ch));
+  c.add('storeFilterOptions', [ch], SF.storeFilterOptions(goods, ch));
+  c.add('storeRarityOptions', [ch], SF.storeRarityOptions(goods, ch));
+  c.add('storeMaterialOptions', [ch], SF.storeMaterialOptions(goods, ch));
 }
-c.add('storeFilterOptions', [[], [], 'all'], SF.storeFilterOptions([], 'all'));
+
+
+// workSift.js, workTab.js
+const work = [
+  { kind: 'court', open: true, fill: true, pay: 120, ends: 5000, name: 'Iron for the Court', words: WS.wordsOf('Iron for the Court', 'Daggerfall') },
+  { kind: 'guild', open: false, fill: false, pay: 300, ends: 0, name: 'bolts of linen', words: WS.wordsOf('bolts of linen', null, 'Wayrest') },
+  { kind: 'contract', open: true, fill: false, pay: NaN, ends: 2000, name: 'Ebony Dagger', words: WS.wordsOf('Ebony Dagger') },
+  { kind: 'commission', open: true, fill: true, pay: 80, ends: Infinity, name: 'apple pie', words: WS.wordsOf('Apple Pie', 'Sentinel') },
+  { kind: 'chapter', open: true, fill: true, pay: 80, ends: 2000, name: 'Apple pie', words: WS.wordsOf("Chapter's Ink") },
+  { kind: 'court', open: true, fill: false, pay: 120, ends: 5000, name: 'Zinc', words: WS.wordsOf('Zinc') },
+  { kind: 'odd', open: true, fill: true, pay: 1, ends: 1, name: 'Odd', words: 'odd' },
+];
+const workRow = (e) => work.indexOf(e);
+// the list once: the Rust test keeps it for the siftWork and kindCounts cases after it
+c.add('workList', [work], null);
+for (const kind of ['all', 'court', 'commission', 'odd']) for (const find of ['', 'court', 'apple', 'chapters ink', 'zz']) for (const fill of [false, true])
+  for (const sort of ['ending', 'pay', 'name', 'x']) for (const shown of [40, 2, 0, 1.5]) {
+    const sift = { kind, find, fill, sort, shown };
+    const r = WS.siftWork(work, sift);
+    c.add('siftWork', [sift], { rows: r.rows.map(workRow), matched: r.matched });
+    if (shown === 40 && sort === 'ending') c.add('kindCounts', [sift], [...WS.kindCounts(work, sift)]);
+  }
+for (const k of [...WS.WORK_KINDS, 'all', 'x']) c.add('kindWord', [k], WS.kindWord(k));
+for (const k of [...WS.WORK_SORTS, 'x']) c.add('sortWord', [k], WS.sortWord(k));
+c.add('wordsOf', [['Iron', null, '', 'Bar']], WS.wordsOf('Iron', null, '', 'Bar'));
+for (const name of ['', 'the Bay', 'Daggerfall', 'Mournoth', 'twin Ss']) for (const camp of [false, true]) for (const cap of [false, true])
+  c.add('seatWritPlace', [name, camp, cap], WT.seatWritPlace({ name, camp }, { cap }));
+for (const d of [-5, 0, 1, 3599, 3600, 7200, 86399, 86400, 86400 * 2 + 5, 86400 * 1500]) c.add('writLeftText', [1000 + d, 1000], WT.writLeftText(1000 + d, 1000));
+c.add('writLeftText', [NaN, -10], WT.writLeftText(NaN, -10));
+c.add('writLeftText', [100, NaN], WT.writLeftText(100, NaN));
 
 console.log(`scenerules ui_top_iz: ${c.write('ui_top_iz.json')} cases`);

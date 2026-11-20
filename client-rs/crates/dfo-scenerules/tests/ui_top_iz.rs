@@ -6,6 +6,34 @@ use common::{check, f, num};
 use dfo_realm::iliac::cards::card_by_id;
 use dfo_scenerules::ui::top::pack_pages as pp;
 use dfo_scenerules::ui::top::store_filter as sf;
+use dfo_scenerules::ui::top::work_sift as ws;
+use dfo_scenerules::ui::top::work_tab as wt;
+
+fn entries(v: &Value) -> Vec<ws::WorkEntry> {
+    v.as_array()
+        .unwrap()
+        .iter()
+        .map(|e| ws::WorkEntry {
+            kind: e["kind"].as_str().unwrap().into(),
+            open: e["open"].as_bool().unwrap(),
+            fill: e["fill"].as_bool().unwrap(),
+            pay: f(&e["pay"]),
+            ends: f(&e["ends"]),
+            name: e["name"].as_str().unwrap().into(),
+            words: e["words"].as_str().unwrap().into(),
+        })
+        .collect()
+}
+
+fn sift_of(o: &Value) -> ws::WorkSift {
+    ws::WorkSift {
+        kind: o["kind"].as_str().unwrap().into(),
+        find: o["find"].as_str().unwrap().into(),
+        fill: o["fill"].as_bool().unwrap(),
+        sort: o["sort"].as_str().unwrap().into(),
+        shown: f(&o["shown"]),
+    }
+}
 
 fn menu_json(rows: Vec<sf::MenuRow>) -> Value {
     json!(rows.into_iter().map(|r| json!({ "id": r.id, "label": r.label, "count": r.count })).collect::<Vec<_>>())
@@ -32,8 +60,18 @@ fn rows_of(v: &Value) -> Vec<pw::GearRow> {
 
 #[test]
 fn ui_top_iz_matches_js() {
+    let mut work: Vec<ws::WorkEntry> = Vec::new();
+    let mut goods = (Value::Null, Value::Null);
     check("ui_top_iz.json", 80, |name, a| {
         match name {
+        "goodsList" => {
+            goods = (a[0].clone(), a[1].clone());
+            Value::Null
+        }
+        "workList" => {
+            work = entries(&a[0]);
+            Value::Null
+        }
         "gearRows" => {
             let items: Vec<Value> = a[0].get("items").and_then(Value::as_array).cloned().unwrap_or_default();
             let names = a[1].as_array().unwrap();
@@ -90,8 +128,8 @@ fn ui_top_iz_matches_js() {
         "isIngredientTemplate" => json!(pp::is_ingredient_template(a[0].as_f64())),
         "storeQuery" => json!(sf::store_query(a[0].as_str().unwrap())),
         "filterStore" | "storeFilterOptions" | "storeRarityOptions" | "storeMaterialOptions" => {
-            let items = a[0].as_array().unwrap();
-            let rows = a[1].as_array().unwrap();
+            let items = goods.0.as_array().unwrap();
+            let rows = goods.1.as_array().unwrap();
             let at = |it: &Value, k: usize| &rows[items.iter().position(|x| x == it).unwrap()][k];
             let is_material = |it: &Value| at(it, 0).as_bool().unwrap();
             let says_material = |it: &Value| at(it, 1).as_bool().unwrap();
@@ -99,7 +137,7 @@ fn ui_top_iz_matches_js() {
             let tests = sf::StoreTests { is_material: &is_material, says_material: &says_material, name_of: &name_of };
             match name {
                 "filterStore" => {
-                    let o = &a[2];
+                    let o = &a[0];
                     let s = |k: &str| o[k].as_str().unwrap().to_string();
                     let filt = sf::StoreFilter { cat: s("cat"), rarity: s("rarity"), material: s("material"), query: s("query") };
                     json!(sf::filter_store(items, &filt, &tests)
@@ -107,11 +145,24 @@ fn ui_top_iz_matches_js() {
                         .map(|it| items.iter().position(|x| std::ptr::eq(x, it)).unwrap())
                         .collect::<Vec<_>>())
                 }
-                "storeFilterOptions" => menu_json(sf::store_filter_options(items, a[2].as_str().unwrap(), &tests)),
-                "storeRarityOptions" => menu_json(sf::store_rarity_options(items, a[2].as_str().unwrap())),
-                _ => menu_json(sf::store_material_options(items, a[2].as_str().unwrap(), &tests)),
+                "storeFilterOptions" => menu_json(sf::store_filter_options(items, a[0].as_str().unwrap(), &tests)),
+                "storeRarityOptions" => menu_json(sf::store_rarity_options(items, a[0].as_str().unwrap())),
+                _ => menu_json(sf::store_material_options(items, a[0].as_str().unwrap(), &tests)),
             }
         }
+        "siftWork" => {
+            let (rows, matched) = ws::sift_work(&work, &sift_of(&a[0]));
+            let idx: Vec<usize> = rows.iter().map(|r| work.iter().position(|e| std::ptr::eq(e, *r)).unwrap()).collect();
+            json!({ "rows": idx, "matched": matched })
+        }
+        "kindCounts" => json!(ws::kind_counts(&work, &sift_of(&a[0]))),
+        "kindWord" => json!(ws::kind_word(a[0].as_str().unwrap())),
+        "sortWord" => json!(ws::sort_word(a[0].as_str().unwrap())),
+        "wordsOf" => json!(ws::words_of(&a[0].as_array().unwrap().iter().map(Value::as_str).collect::<Vec<_>>())),
+        "seatWritPlace" => {
+            json!(wt::seat_writ_place(a[0].as_str().unwrap(), a[1].as_bool().unwrap(), a[2].as_bool().unwrap()))
+        }
+        "writLeftText" => json!(wt::writ_left_text(f(&a[0]), f(&a[1]))),
         _ => panic!("unknown case {name}"),
     }
     });
