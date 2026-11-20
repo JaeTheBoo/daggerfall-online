@@ -29,12 +29,25 @@ pub fn castle_seat_of(faction_id: u32) -> Option<&'static CastleSeat> {
     CASTLE_SEATS.iter().find(|s| s.ids.contains(&faction_id))
 }
 
-/// A re-seated person's faction, its magnitude and sound-index bytes (BLOCKS.BSA packs the id in those two), and
-/// the flat the seat gives it by the flat's gender flag (bit 32 set: the female flat). The caller asks only for a
-/// person's flat (npcFlatArchives.js isNpcFlat); anything else stays as it is, as the JS keeps it.
-pub fn castle_seated(faction_id: u32, flags: u32) -> Option<(u32, u32, u32, Option<(u32, u32)>)> {
+/// A re-seated person: the seat's faction, the magnitude and sound-index bytes BLOCKS.BSA packs the id in, and the
+/// flat the seat gives it, if any.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Seated {
+    pub faction: u32,
+    pub magnitude: u32,
+    pub sound_index: u32,
+    pub flat: Option<(u32, u32)>,
+}
+
+/// How a Bay court person of `faction_id` is re-seated, its flat chosen by the gender flag (bit 32 set: the female
+/// flat). The caller asks only for a person's flat (npcFlatArchives.js isNpcFlat); anything else stays as it is.
+pub fn castle_seated(faction_id: u32, flags: u32) -> Option<Seated> {
     let seat = castle_seat_of(faction_id)?;
     let id = seat.faction;
-    let look = seat.flats.map(|f| f[usize::from(flags & 32 == 32)]);
-    Some((id, id & 0xff, id >> 8, look))
+    Some(Seated {
+        faction: id,
+        magnitude: id & 0xff,
+        sound_index: id >> 8,
+        flat: seat.flats.map(|f| f[usize::from(flags & 32 == 32)]),
+    })
 }
