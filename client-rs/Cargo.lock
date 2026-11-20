@@ -812,6 +812,7 @@ dependencies = [
  "dfo-items",
  "dfo-magic",
  "dfo-motor",
+ "dfo-quest",
  "dfo-realm",
  "dfo-seats",
  "dfo-society",

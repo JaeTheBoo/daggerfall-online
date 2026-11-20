@@ -22,6 +22,8 @@ dfo-magic = { path = "../dfo-magic" }
 dfo-tail = { path = "../dfo-tail" }
 # savedItemLists (save/save.js): every item list a save holds, as pointers
 dfo-realm = { path = "../dfo-realm" }
+# applyTextPatches and TextPatch (questlines/qlSheets.js), which the quest patches share
+dfo-quest = { path = "../dfo-quest" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
