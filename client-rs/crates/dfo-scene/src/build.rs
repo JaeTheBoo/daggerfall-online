@@ -204,9 +204,9 @@ impl<'p> Builder<'p> {
     /// nothing stands there, as in the JS.
     fn model(&mut self, id: u32) -> Result<Option<ModelMesh>, String> {
         // the owner's chest stands for ARCH3D's three and is the coffer's (the model door's custom models first)
-        if !self.model_cache.contains_key(&id) {
+        if let std::collections::hash_map::Entry::Vacant(e) = self.model_cache.entry(id) {
             if let Some(m) = crate::makers::chest::model(id) {
-                self.model_cache.insert(id, Some(m.into_mesh()));
+                e.insert(Some(m.into_mesh()));
             }
         }
         if !self.model_cache.contains_key(&id) {

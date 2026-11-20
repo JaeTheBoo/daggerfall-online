@@ -7,6 +7,7 @@
 
 pub mod capital_blocks;
 pub mod chest;
+pub mod coffer_art;
 pub mod fabric;
 pub mod fabric_models;
 pub mod falinesti;
@@ -19,6 +20,7 @@ pub mod meshkit;
 pub mod mournhold;
 pub mod paint;
 pub mod perlin;
+pub mod pixel_kit;
 pub mod sewers;
 pub mod shapes;
 pub mod solitude;
