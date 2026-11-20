@@ -13,6 +13,7 @@ use crate::banner::{Banner, BannerPass};
 use crate::camera::Camera;
 use crate::fx::{FxFrame, FxPass};
 use crate::gpu::Gpu;
+use crate::movers::interleave;
 use crate::scene::{
     BillboardBatch, BlendedBatch, FlatBlend, FlatFx, MeshData, SceneData, ScenePasses, WaterFrame, WaterSheet,
 };
@@ -156,11 +157,13 @@ impl FrameUniform {
     }
 }
 
-struct GpuMesh {
-    vbuf: wgpu::Buffer,
-    ibuf: wgpu::Buffer,
-    model: wgpu::BindGroup,
-    draws: Vec<(std::ops::Range<u32>, TexKey)>,
+pub(crate) struct GpuMesh {
+    pub(crate) vbuf: wgpu::Buffer,
+    pub(crate) ibuf: wgpu::Buffer,
+    pub(crate) model: wgpu::BindGroup,
+    /// Its placement, for a view of it drawn at its own matrix.
+    pub(crate) matrix: crate::camera::Mat4,
+    pub(crate) draws: Vec<(std::ops::Range<u32>, TexKey)>,
 }
 
 struct GpuBatch {
@@ -235,6 +238,9 @@ pub struct Renderer {
     /// carried mask). The shadow pick and the glare skip those; neither is ported yet, so it is only kept.
     carried: u16,
     banners: BannerPass,
+    /// The hosts' moving meshes and views (`movers.rs`), drawn with the world's meshes; their flats with the cut-outs.
+    movers: crate::movers::Movers,
+    mover_flats: Vec<GpuBatch>,
 }
 
 pub(crate) fn shader(device: &wgpu::Device, label: &str, body: &str) -> wgpu::ShaderModule {
@@ -454,6 +460,8 @@ impl Renderer {
             sky_span: pano.v_span(),
             inside_clear: None,
             meshes: Vec::new(),
+            movers: Default::default(),
+            mover_flats: Vec::new(),
             batches: Vec::new(),
             depth: None,
             fx,
@@ -539,6 +547,8 @@ impl Renderer {
             m.check()?;
         }
         self.meshes.clear();
+        // a view names a scene mesh by its index: the new scene's meshes are others
+        self.movers.clear_views();
         self.batches.clear();
         self.blended.clear();
         self.banners.clear();
@@ -552,25 +562,40 @@ impl Renderer {
     }
 
     pub fn add_mesh(&mut self, gpu: &Gpu, mesh: &MeshData) -> Result<(), String> {
-        let n = mesh.check()?;
-        if n == 0 || mesh.indices.is_empty() {
-            return Ok(());
-        }
-        let mut verts = Vec::with_capacity(n * 8);
-        for i in 0..n {
-            verts.extend_from_slice(&mesh.positions[i * 3..i * 3 + 3]);
-            verts.extend_from_slice(&mesh.normals[i * 3..i * 3 + 3]);
-            verts.extend_from_slice(&mesh.uvs[i * 2..i * 2 + 2]);
-        }
-        let device = &gpu.device;
-        let (_, model) = uniform_group(device, &self.draw_layout, bytemuck::cast_slice(&mesh.model));
-        self.meshes.push(GpuMesh {
-            vbuf: buffer(device, bytemuck::cast_slice(&verts), wgpu::BufferUsages::VERTEX),
-            ibuf: buffer(device, bytemuck::cast_slice(&mesh.indices), wgpu::BufferUsages::INDEX),
-            model,
-            draws: mesh.draws.iter().map(|d| (d.first_index..d.first_index + d.index_count, d.texture)).collect(),
-        });
+        let Some(verts) = interleave(mesh)? else { return Ok(()) };
+        self.meshes.push(GpuMesh::new(gpu, &self.draw_layout, mesh, &verts, wgpu::BufferUsages::empty()));
         Ok(())
+    }
+
+    /// Put a mesh the hosts move by `key` (renderer.js createMesh), replacing any under it; its own `model` is where a
+    /// view without a matrix stands it. An empty mesh drops the key.
+    pub fn put_mesh(&mut self, gpu: &Gpu, key: u64, mesh: &MeshData) -> Result<(), String> {
+        self.movers.put(gpu, &self.draw_layout, key, mesh)
+    }
+
+    /// New positions and normals over a put mesh (renderer.js updateMeshVertices: a bake never changes the count).
+    pub fn move_vertices(&mut self, gpu: &Gpu, key: u64, positions: &[f32], normals: &[f32]) -> Result<(), String> {
+        self.movers.move_vertices(gpu, key, positions, normals)
+    }
+
+    pub fn drop_mesh(&mut self, key: u64) {
+        self.movers.drop_mesh(key);
+    }
+
+    pub fn has_mesh(&self, key: u64) -> bool {
+        self.movers.has(key)
+    }
+
+    /// This frame's views of meshes (`movers::MeshView`): a put mesh at a matrix, or a scene mesh's own ranges at a
+    /// share of their fragments. A scene mesh with a view is not drawn whole this frame. Held until set again.
+    pub fn set_views(&mut self, gpu: &Gpu, views: &[crate::movers::MeshView]) {
+        self.movers.set_views(gpu, &self.draw_layout, &self.meshes, views);
+    }
+
+    /// The hosts' moving flats this frame (a boat's lanterns and crew), drawn with the cut-out flats. Held until set
+    /// again; `load_scene` keeps them.
+    pub fn set_mover_flats(&mut self, gpu: &Gpu, batches: &[BillboardBatch]) {
+        self.mover_flats = batches.iter().filter_map(|b| self.upload_batch(gpu, b, None)).collect();
     }
 
     pub fn add_billboards(&mut self, gpu: &Gpu, batch: &BillboardBatch) {
@@ -774,11 +799,14 @@ impl Renderer {
             pass.set_bind_group(0, &self.frame_bg, &[]);
             let mut glass = false;
             pass.set_pipeline(&self.world);
-            for m in &self.meshes {
+            let whole = (self.meshes.iter().enumerate())
+                .filter(|(i, _)| !self.movers.hidden.contains(i))
+                .map(|(_, m)| (m, &m.model, std::borrow::Cow::Borrowed(&m.draws[..])));
+            for (m, model, draws) in whole.chain(self.movers.draws(&self.meshes)) {
                 pass.set_vertex_buffer(0, m.vbuf.slice(..));
                 pass.set_index_buffer(m.ibuf.slice(..), wgpu::IndexFormat::Uint32);
-                pass.set_bind_group(2, &m.model, &[]);
-                for (range, key) in &m.draws {
+                pass.set_bind_group(2, model, &[]);
+                for (range, key) in draws.iter() {
                     let window = self.window_textures.contains(key);
                     if window != glass {
                         pass.set_pipeline(if window { &self.world_glass } else { &self.world });
@@ -806,7 +834,7 @@ impl Renderer {
             self.water.draw(&mut pass);
             stage(&mut pass, Stage::Water);
             pass.set_pipeline(&self.flats);
-            for b in self.batches.iter().chain(&self.fx_flats) {
+            for b in self.batches.iter().chain(&self.fx_flats).chain(&self.mover_flats) {
                 pass.set_vertex_buffer(0, b.vbuf.slice(..));
                 pass.set_index_buffer(b.ibuf.slice(..), wgpu::IndexFormat::Uint32);
                 pass.set_bind_group(1, self.textures.get(b.texture), &[]);

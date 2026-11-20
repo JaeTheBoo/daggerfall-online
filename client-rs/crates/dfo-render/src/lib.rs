@@ -19,6 +19,7 @@ pub mod kill_fx;
 pub mod lab_grass;
 pub mod lights;
 pub mod meadow_art;
+pub mod movers;
 pub mod precip;
 pub mod renderer;
 pub mod rocket;

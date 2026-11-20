@@ -13,25 +13,28 @@ use dfo_scene::build::read_arena2;
 
 use crate::places::{Kind, Loaded};
 
+pub mod boats;
 pub mod deep;
 pub mod frame;
 pub mod scenes;
+pub mod sections;
 pub mod telegraph;
 pub mod wind;
 
 /// A texture to upload: RGBA8, rows bottom-up (the JS's layout), with its window mask if it is a window (its glass
-/// wears the window style).
+/// wears the window style), or its own emission map (`glow`, drawn as it is).
 pub struct TextureData {
     pub key: TexKey,
     pub width: u32,
     pub height: u32,
     pub rgba: Vec<u8>,
     pub window: Option<Vec<u8>>,
+    pub glow: Option<Vec<u8>>,
 }
 
 impl TextureData {
     pub fn plain(key: TexKey, width: u32, height: u32, rgba: Vec<u8>) -> TextureData {
-        TextureData { key, width, height, rgba, window: None }
+        TextureData { key, width, height, rgba, window: None, glow: None }
     }
 }
 
@@ -67,7 +70,7 @@ fn texture(key: TexKey, size: u32, f: impl Fn(u32, u32) -> [u8; 4]) -> TextureDa
             rgba.extend_from_slice(&f(x, y));
         }
     }
-    TextureData { key, width: size, height: size, rgba, window: None }
+    TextureData { key, width: size, height: size, rgba, window: None, glow: None }
 }
 
 /// An axis-aligned box from `min` to `max`, its faces wound clockwise from outside (the mirrored world's front).

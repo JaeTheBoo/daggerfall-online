@@ -1,8 +1,8 @@
 //! The world frame hook: once a frame, after the place's own frame (client.rs), the scene hosts that stand beside the
 //! renderer's passes are stepped and their passes drawn at their place in the world frame. The order is the JS
 //! hosts' (src/scenes/world.js and exterior.js): the opaque world, the sky (the Spire's own sky over it), the water,
-//! then the Spire's mist, the Starfall and the Rocket over the water, the flats, the Spire's air with them, and last
-//! the Spire's lines and lights. The lights the hosts throw (the star's glow and flash, the storm's flash) join the
+//! then the Spire's mist, the flats, the Spire's air with them, the Starfall and the Rocket after every flat, and
+//! last the Spire's lines and lights. The lights the hosts throw (the star's glow and flash, the storm's flash) join the
 //! place's own each frame.
 //!
 //! What stands here past [`dfo_intent::WorldView`] is a [`WorldScene`]: the relay's event rows once the feed carries
@@ -67,10 +67,14 @@ pub struct WorldScene {
     /// A ground strike this many metres east, held at its first peak (lightning.js's `?bolttest` door); 0 is none.
     pub bolt_test: f64,
     pub foes: Vec<FoeTells>,
-    /// The day's wind Windfall's leaves ride (WindMod's model is not ported: the scene names it).
+    /// The place and clock WindMod (Windfall's wind) reads.
     pub wind: Option<super::wind::WindDay>,
     /// The Gate's court floors and the telegraphs on them.
     pub gate: Option<super::telegraph::GateFloor>,
+    /// The siege, the dragon, the camps, the lighthouses and the deck fires (sections.rs).
+    pub sections: super::sections::SectionRows,
+    /// Come Sail Away's boats standing in the world (the relay's boat rows once the feed carries them).
+    pub boats: Vec<super::boats::SeaBoat>,
 }
 
 /// The place's ground at a scene point (x, z), for what stands on it: the drawn height and normal, and the grass's
@@ -80,6 +84,10 @@ pub trait GroundQuery {
     fn normal(&self, x: f64, z: f64) -> Option<[f64; 3]>;
     fn grass(&self, x: f64, z: f64) -> Option<f64>;
     fn colour(&self, x: f64, z: f64) -> Option<[f64; 3]>;
+    /// Deep Waters' baked pixels (none where the place has no sea).
+    fn deep(&self) -> Vec<super::deep::DeepEntry<'_>> {
+        Vec::new()
+    }
 }
 
 impl GroundQuery for crate::exterior::Ground {
@@ -94,6 +102,9 @@ impl GroundQuery for crate::exterior::Ground {
     }
     fn colour(&self, x: f64, z: f64) -> Option<[f64; 3]> {
         self.grass_colour(x, z)
+    }
+    fn deep(&self) -> Vec<super::deep::DeepEntry<'_>> {
+        self.deep_pixels()
     }
 }
 
@@ -131,6 +142,9 @@ pub struct WorldFrame {
     deep: Option<super::deep::Deep>,
     /// The sea's top where the place has one (the client's water sheets): Deep Waters reads it.
     pub sea: Option<f32>,
+    pub sections: super::sections::Sections,
+    boats: Option<super::boats::Boats>,
+    boats_ms: Option<f64>,
 }
 
 impl WorldFrame {
@@ -159,7 +173,26 @@ impl WorldFrame {
             telegraphs: 0,
             deep: None,
             sea: None,
+            sections: Default::default(),
+            boats: None,
+            boats_ms: None,
         }
+    }
+
+    /// The hosts that run every client frame, drawn or not (windfallHost.js frame on the game's seconds): `eye` the
+    /// camera, `weather` the world's word, `outside` whether the eye stands on open ground.
+    pub fn step_world(&mut self, now_ms: f64, eye: [f32; 3], weather: &str, outside: bool) {
+        let dt = self.last_ms.map_or(0.0, |t| ((now_ms - t) / 1000.0).clamp(0.0, 0.25));
+        self.last_ms = Some(now_ms);
+        if let Some(day) = &self.scene.wind {
+            let w = self.wind.get_or_insert_with(super::wind::Wind::default);
+            w.step(day, outside, weather, eye.map(|v| v as f64), dt);
+        }
+    }
+
+    /// The hosts' sounds since the last call, for the audio bus.
+    pub fn take_cues(&mut self) -> Vec<dfo_audio::cues::Cue> {
+        self.wind.as_mut().map_or_else(Vec::new, |w| std::mem::take(&mut w.cues))
     }
 
     /// A new place: the grass field grown on the last one's ground is dropped.
@@ -271,6 +304,7 @@ impl WorldFrame {
         if let Some(e) = &self.scene.elite {
             let g = LookGpu { gpu, format: self.format, frame_layout };
             self.elite.set_circle(&g, e.seed, e.c, e.geo, e.specs.clone(), &|_, _| 1, e.lamps.clone());
+            // The lamps here are the halos' only: they light the hall as the place's own lights (load_models).
             let band = self.elite.state().band as i32;
             let atmos = eg_atmos_of(band);
             let fog = atmos.fog_color.map(|v| v as f32);
@@ -285,7 +319,6 @@ impl WorldFrame {
             on |= self.elite.prep_air(&g, eye, s, Some(fog), true, false, &[], cam.proj()[5], w, h);
             on |= self.elite.prep_over(&g, s, None, w, h, &[]);
             self.elite_on = on || self.elite.state().sky;
-            lights.extend(e.lamps.iter().map(|l| point(l.at, 8.0, l.color.map(|c| c as f32))));
         }
 
         // The storm overhead (lightning.js createStormLights): its flash lights the frame.
@@ -320,29 +353,52 @@ impl WorldFrame {
             self.bolts_drawn = 0;
         }
 
+        let rows = &self.scene.sections;
+        lights.extend(self.sections.frame(gpu, self.format, frame_layout, rows, eye, feet, now_ms));
         // The place's lights first (the hand's torch rides first), then the hosts' nearest the eye.
         let room = MAX_POINT_LIGHTS.saturating_sub(lighting.points.len());
         lighting.points.extend(nearest_lights(&lights, cam.eye, room, 0.0));
         self.lighting = lighting;
         self.grass_on = land.is_some_and(|g| self.grow_grass(gpu, g, cam, now_ms, size.1));
-        let dt = self.last_ms.map_or(0.0, |t| ((now_ms - t) / 1000.0).clamp(0.0, 0.25));
-        self.last_ms = Some(now_ms);
-        if let Some(day) = &self.scene.wind {
-            let w = self.wind.get_or_insert_with(|| super::wind::Wind::new(gpu, self.format, frame_layout));
-            w.step(gpu, day, land.is_some(), weather, cam, &self.lighting, dt);
+        if let Some(w) = self.wind.as_mut().filter(|_| self.scene.wind.is_some()) {
+            w.set(gpu, self.format, frame_layout, cam, &self.lighting);
         }
-        let wind = self.wind.as_ref().map_or(0, |w| w.drawn);
+        let wind = self.wind.as_ref().filter(|_| self.scene.wind.is_some()).map_or(0, |w| w.drawn);
         self.telegraphs = match &self.scene.gate {
             Some(g) => super::telegraph::set(&mut self.telegraph, gpu, self.format, frame_layout, g, size.1 as f32),
             None => 0,
         };
         // Deep Waters outdoors (deepWatersHost.js: the exterior hosts build it, not the interiors or dungeons).
-        if land.is_some() {
+        if let Some(land) = land {
             let deep = self.deep.get_or_insert_with(|| super::deep::Deep::new(gpu, self.format));
+            deep.stand(&land.deep());
             deep.step(gpu, cam, &self.lighting, self.sea, now_ms);
         }
         let hosts = self.stars_drawn + self.rocket_drawn + self.elite_on as usize + self.grass_on as usize;
         hosts + self.bolts_drawn + wind + self.telegraphs
+    }
+
+    /// The boats after [`WorldFrame::frame`] (they put meshes, views and flats on the renderer, and their lanterns join
+    /// the frame's lights): `arena2` where their classic models and pictures are read. Answers how many parts drew.
+    pub fn step_boats(
+        &mut self,
+        gpu: &Gpu,
+        renderer: &mut dfo_render::Renderer,
+        arena2: Option<&std::path::Path>,
+        cam: &Camera,
+        now_ms: f64,
+        height: u32,
+    ) -> Result<usize, String> {
+        let Some(arena2) = arena2 else { return Ok(0) };
+        if self.scene.boats.is_empty() && self.boats.is_none() {
+            return Ok(0);
+        }
+        let dt = self.boats_ms.map_or(0.0, |t| ((now_ms - t) / 1000.0).clamp(0.0, 0.25));
+        self.boats_ms = Some(now_ms);
+        let boats = self.boats.get_or_insert_with(|| super::boats::Boats::new(arena2.to_path_buf()));
+        // shortcut: the city lights' switch reads the sun's absence, not the clock's lamp hours (worldTick's).
+        let night = self.lighting.sun_scale <= 0.0;
+        boats.step(gpu, renderer, &self.scene.boats, cam, height, dt, night, &mut self.lighting)
     }
 
     /// world.js frameGrass: the field filled round the eye a few cells a frame, rooted on `land`'s grass tiles, then
@@ -415,6 +471,10 @@ impl WorldPasses for WorldFrame {
                 if let Some(w) = &self.wind {
                     w.draw(pass);
                 }
+                // the seafloor under the ground's holes (its own group 0: last in the stage)
+                if let Some(d) = &self.deep {
+                    d.draw_floors(pass);
+                }
             }
             Stage::Sky => {
                 if self.elite_on {
@@ -433,6 +493,13 @@ impl WorldPasses for WorldFrame {
                 if self.elite_on {
                     self.elite.draw_under(pass);
                 }
+            }
+            Stage::Flats => {
+                if self.elite_on {
+                    self.elite.draw_air(pass);
+                }
+                // world.js draws the Starfall's sky and the Rocket after every flat (the trees, the folk, the grass),
+                // so a flat drawn later never cuts a beacon that stands in front of it.
                 if self.stars_drawn > 0 {
                     if let Some(p) = &self.starfall {
                         p.draw(pass);
@@ -443,8 +510,12 @@ impl WorldPasses for WorldFrame {
                         p.draw(pass);
                     }
                 }
+                // the sea's underside while the eye is under it (its own group 0: last in the stage)
+                if let Some(d) = &self.deep {
+                    d.draw_surfaces(pass);
+                }
+                self.sections.draw(pass);
             }
-            Stage::Flats if self.elite_on => self.elite.draw_air(pass),
             Stage::Last => {
                 if self.elite_on {
                     self.elite.draw_over(pass);
@@ -460,7 +531,6 @@ impl WorldPasses for WorldFrame {
                     d.draw_last(pass);
                 }
             }
-            _ => {}
         }
     }
 }
