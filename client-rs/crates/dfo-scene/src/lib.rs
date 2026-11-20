@@ -48,6 +48,7 @@ pub mod makers;
 pub mod mat;
 pub mod merchant;
 pub mod mesh;
+pub mod ocean_miasma;
 pub mod outline;
 pub mod own;
 pub mod places;
