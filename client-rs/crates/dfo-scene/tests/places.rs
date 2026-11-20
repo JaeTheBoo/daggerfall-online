@@ -138,10 +138,10 @@ fn a_place_loads_by_its_pixel_anywhere_in_tamriel() {
         assert!(built.scene.meshes.len() > s["blocks"].as_array().unwrap().len(), "{kind}: its models and grounds");
         assert!(!built.textures.is_empty(), "{kind}");
     }
-    // The Imperial City's slice stands, and lays none of the game's blocks.
+    // The Imperial City's slice stands: none of the game's blocks, only the port's own, laid off their bake if it is there.
     let ic = bake.capitals[0].as_ref().unwrap();
     let built = load_place(&arena2, &bake, ic.px, ic.py).unwrap().unwrap();
-    assert!(built.scene.meshes.is_empty());
+    assert_eq!(built.scene.meshes.is_empty(), dfo_scene::own::OwnBake::load_default().is_err());
     // A pixel past the Bay that nothing stands on: none.
     let empty = (-200..-100).find(|&x| bake.arena_on(x, 300).is_none() && !bake.country.contains_key(&(x, 300)));
     assert!(load_place(&arena2, &bake, empty.unwrap(), 300).unwrap().is_none());
