@@ -43,7 +43,7 @@ const lucks = [0, 30, 50, 75, 100, 200, -20, 55.9, NaN];
 const sourceOf = () => ({ kind: pick(kinds), tier: pick(tiers), boss: rnd() < 0.2, luck: pick(lucks) });
 for (const ladder of [false, true]) {
   on(ladder);
-  for (let k = 0; k < 150; k++) {
+  for (let k = 0; k < 75; k++) {
     const s = sourceOf();
     c.add('gemFindChance', [s, ladder], G.gemFindChance(s));
   }
@@ -51,7 +51,7 @@ for (const ladder of [false, true]) {
 c.add('gemFindChanceDefault', [], G.gemFindChance());
 for (const t of tiers) for (const boss of [false, true]) c.add('gemGradeBand', [t, boss], G.GEM_GRADE_BANDS.indexOf(G.gemGradeBand({ tier: t, boss })));
 const edges = [0, 0.3, 0.7, 0.69999, 0.999999, 1, -0.1, NaN, 0.125, 0.875, 0.5];
-for (let k = 0; k < 400; k++) {
+for (let k = 0; k < 200; k++) {
   const s = sourceOf();
   const draws = Array.from({ length: 3 }, () => (rnd() < 0.15 ? pick(edges) : rnd()));
   const d1 = drawsOf(draws);

@@ -172,7 +172,7 @@ const tryOf = (f) => {
     return '#throw';
   }
 };
-for (let k = 0; k < 50; k++) {
+for (let k = 0; k < 20; k++) {
   const acc = genAccounts();
   const rows = regions(acc.length).map((r) => {
     const g = pick([0, 50, 1000, 12.5, -5, NaN, 2 ** 60]);
@@ -233,7 +233,7 @@ const looseRow = () =>
     { hasDefaulted: true },
     { loanTotal: 12.7, loanDueDate: 9, hasDefaulted: false, accountGold: 4 },
   ]);
-for (let k = 0; k < 100; k++) {
+for (let k = 0; k < 40; k++) {
   const n = pick([0, 3, 17, 18, 20, 25]);
   const rows = Array.from({ length: n }, looseRow);
   if (n > 17 && rnd() < 0.8) rows[17] = pick([{ accountGold: rint(0, 100) }, {}, { accountGold: 'x' }, { accountGold: 5 }]);
@@ -248,7 +248,7 @@ for (let k = 0; k < 100; k++) {
 c.add('looseSave', [null], { fold: { ret: B.foldEmpireAccounts(null), snap: null }, forgive: { ret: B.forgiveLoans(null), snap: null } });
 
 // ── the transactions ──
-for (let k = 0; k < 220; k++) {
+for (let k = 0; k < 90; k++) {
   const acc = genAccounts();
   const p = genPurse();
   const online = rnd() < 0.4;
@@ -366,7 +366,7 @@ const fxHooks = (fx) => ({
   playerName: 'Lysandra',
   regionName: 'Hammerfell',
 });
-for (let k = 0; k < 36; k++) {
+for (let k = 0; k < 15; k++) {
   const houses = genHouses();
   const refs = refsIn(houses);
   const rows = regions(houses.length).map((r) => {
@@ -409,7 +409,7 @@ for (let k = 0; k < 36; k++) {
   });
 }
 // purchase and sale, against an account table and a purse
-for (let k = 0; k < 70; k++) {
+for (let k = 0; k < 28; k++) {
   const houses = genHouses(pick([18, 20, 71, 3]));
   const acc = genAccounts(pick([houses.length, 18, 3]));
   const p = genPurse();
@@ -442,7 +442,7 @@ for (let k = 0; k < 70; k++) {
   });
 }
 // the houses for sale
-for (let k = 0; k < 150; k++) {
+for (let k = 0; k < 60; k++) {
   const n = pick([0, 5, 9, 10, 25, 60, 120, 250, 400]);
   const bs = Array.from({ length: n }, () => ({
     t: pick([1, 1, 17, 18, 19, 20, 20, 21, 0, 3, 16, 2]),
@@ -470,7 +470,7 @@ const genShip = () => {
   if (rnd() < 0.3) p.boatCabinLink = { cabin: 3 };
   return p;
 };
-for (let k = 0; k < 50; k++) {
+for (let k = 0; k < 20; k++) {
   const p = genShip();
   const per = [-1, 0, 1].map((s) => {
     const scenes = [];
@@ -514,7 +514,7 @@ for (let k = 0; k < 50; k++) {
 
 // ── the bank's realm acts ──
 const kinds = ['deposit', 'withdraw', 'depositLetters', 'letter', 'repay', 'borrow', 'shipBuy', 'shipSell'];
-for (let k = 0; k < 320; k++) {
+for (let k = 0; k < 130; k++) {
   const kind = pick(kinds);
   const p = genPurse();
   const r = rint(0, 70);

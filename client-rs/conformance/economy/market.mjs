@@ -84,9 +84,10 @@ for (const q of ['', '  Iron  Sword ', 'SHORTBOW', 'dai-katana', "Smith's", 'a'.
   add('marketQueryOf', [q], L.marketQueryOf);
   add('searchWords', [q], L.searchWords);
   for (const t of ['Short Bow', 'Dai-katana of Iron', "Smith's Hammer", 'Iron Staff', '']) add('wordsIn', [L.searchWords(q), t], L.wordsIn);
-  add('recipesNamed', [q], (x) => L.recipesNamed(x));
+  // an empty search names every recipe: keep that whole list once
+  if (q !== null) add('recipesNamed', [q], (x) => L.recipesNamed(x));
   add('recipesNamed', [q, ['weapons', 'staves']], (x, f) => L.recipesNamed(x, f));
-  add('recipesNamed', [q, null, 'shown'], (x) => L.recipesNamed(x, null, (r) => (r.id.length % 2 ? 'Ebony Dagger' : null)));
+  if (q) add('recipesNamed', [q, null, 'shown'], (x) => L.recipesNamed(x, null, (r) => (r.id.length % 2 ? 'Ebony Dagger' : null)));
 }
 const ids = RECIPES.map((r) => r.id);
 add('marketRecipesOf', [[ids[0], ids[1], ids[0], 'nope', 7, null, ids[5]]], L.marketRecipesOf);

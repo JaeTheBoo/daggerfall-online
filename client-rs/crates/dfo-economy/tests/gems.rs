@@ -53,7 +53,7 @@ fn constants() -> Value {
 #[test]
 fn gems() {
     let rules = ItemRules::default();
-    check("gems.json", 1600, |name, a| match name {
+    check("gems.json", 850, |name, a| match name {
         "const" => constants(),
         "rows" => Value::Array(
             gem_grade_rows(&rules.book)

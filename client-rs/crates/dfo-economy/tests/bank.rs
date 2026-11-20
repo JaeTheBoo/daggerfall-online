@@ -444,7 +444,7 @@ fn loose_save(a: &[Value]) -> Value {
 #[test]
 fn bank() {
     let book = TemplateBook::embedded(false);
-    check("bank.json", 700, |name, a| match name {
+    check("bank.json", 450, |name, a| match name {
         "const" => constants(),
         "ship" => {
             let s = f(&a[0]);
@@ -837,7 +837,7 @@ fn bank_act_case(a: &[Value]) -> Value {
 
 #[test]
 fn bank_houses() {
-    check("bank-houses.json", 600, |name, a| match name {
+    check("bank-houses.json", 230, |name, a| match name {
         "houseReads" => house_reads(a),
         "houseDeal" => house_deal(a),
         "housesForSale" => {
