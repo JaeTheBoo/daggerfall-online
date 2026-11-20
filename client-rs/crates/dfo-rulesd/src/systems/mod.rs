@@ -14,3 +14,6 @@ pub mod smith_items;
 pub mod town;
 pub mod wild;
 pub mod naval;
+pub mod come_sail_away;
+pub mod front_words;
+pub mod thunderlock;
