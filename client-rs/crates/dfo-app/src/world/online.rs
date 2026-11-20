@@ -32,8 +32,10 @@ pub fn lay_rows(scene: &mut WorldScene, mut rows: SceneRows, eg_hall: bool) {
     // the Rocket's mounds stand round the scene's origin (rocketHost.js anchor); a NaN stage is none
     scene.rocket = rows.scene.rocket_at().filter(|at| at.is_finite()).map(|at_ms| Rocket { at_ms, anchor: [0.0; 2] });
     scene.elite = if eg_hall {
-        // shortcut: egCircleLights is not ported, so the circle stands unlit; add its lamps when it is.
-        rows.scene.elite().map(|r| EliteCircle { seed: r.seed, c: r.c, geo: r.geo, specs: r.specs, lamps: Vec::new() })
+        rows.scene.elite().map(|r| {
+            let lamps = super::eg_lamps::eg_circle_lights(&r.specs);
+            EliteCircle { seed: r.seed, c: r.c, geo: r.geo, specs: r.specs, lamps }
+        })
     } else {
         None
     };

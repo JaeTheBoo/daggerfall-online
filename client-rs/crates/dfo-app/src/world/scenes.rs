@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use dfo_hosts::events::eg_look_draw::{eg_to_dungeon, Lamp};
+use dfo_hosts::events::eg_look_draw::eg_to_dungeon;
 use dfo_hosts::events::starfall::{SkyPhase, StarInSky};
 use dfo_hosts::windfall_model::DebugMode;
 use dfo_intent::{Place, Pose};
@@ -178,7 +178,7 @@ pub fn presses_follow(name: &str) -> bool {
 fn sample_hall() -> Value {
     json!({
         "h": 3, "x0": 0, "seed": 7, "kind": "court",
-        "discs": [{ "x": 0, "z": 0, "y": 0, "r": 14 }, { "x": 0, "z": 34, "r": 4, "y": 0, "role": "isle" }],
+        "discs": [{ "x": 0, "z": 0, "y": 0, "r": 14, "role": "court" }, { "x": 0, "z": 34, "r": 4, "y": 0, "role": "isle" }],
         "bands": [{ "x": 0, "z0": 14, "z1": 26, "y": 0, "halfW": 2.5, "role": "walk" }],
         "lanes": [{ "ax": 0, "az": 26, "bx": 0, "bz": 30, "hw": 1 }],
         "steps": [{ "kind": "rail", "x": 6, "y": 1, "z": 6, "w": 2, "d": 2, "amp": 3 },
@@ -189,11 +189,9 @@ fn sample_hall() -> Value {
 
 /// The circle `--scene elite` stands in.
 pub fn sample_circle() -> EliteCircle {
-    let hall = sample_hall();
-    // EG_LAMP (egHall.js): a lamp 2.6 m over the floor in its warm colour
-    let lamp = |x: f64, z: f64| Lamp { at: eg_to_dungeon(&hall, x, 2.6, z), color: [1.0, 0.78, 0.42] };
-    let lamps = vec![lamp(-10.0, 4.0), lamp(10.0, 4.0)];
-    EliteCircle { seed: 7, c: 1.0, geo: 0, specs: vec![hall], lamps }
+    let specs = vec![sample_hall()];
+    let lamps = super::eg_lamps::eg_circle_lights(&specs);
+    EliteCircle { seed: 7, c: 1.0, geo: 0, specs, lamps }
 }
 
 /// Where `--scene elite` starts: on the disc's near side, looking in along the walk.
