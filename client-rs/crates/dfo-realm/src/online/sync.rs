@@ -34,28 +34,27 @@ impl Store {
 /// One rule the room plays by, beside what the offline game says for it now (`SyncRow`, its label aside).
 #[derive(Clone, Debug, PartialEq)]
 pub struct SyncRow {
+    /// The JS record's `id`.
     pub id: String,
+    /// The JS record's `store`.
     pub store: Store,
+    /// The JS record's `section`.
     pub section: Option<String>,
+    /// The JS record's `vendor`.
     pub vendor: Option<String>,
+    /// The JS record's `key`.
     pub key: String,
+    /// The JS record's `online`.
     pub online: Value,
+    /// The JS record's `offline`.
     pub offline: Value,
+    /// The JS record's `same`.
     pub same: bool,
-}
-
-/// `===` over JSON values: numbers by value, an object or array never equal to another.
-fn strict_eq(a: &Value, b: &Value) -> bool {
-    match (a, b) {
-        (Value::Number(x), Value::Number(y)) => x.as_f64() == y.as_f64(),
-        (Value::Array(_) | Value::Object(_), _) => false,
-        _ => a == b,
-    }
 }
 
 /// DFU's strings compare as bool.Parse reads them: case and whitespace aside.
 fn same_setting(a: &str, b: &str) -> bool {
-    a.trim().to_lowercase() == b.trim().to_lowercase()
+    crate::js::trim(a).to_lowercase() == crate::js::trim(b).to_lowercase()
 }
 
 /// `onlineSyncPlan`: every rule the room plays by, beside the offline value. `None` on an online page, where every
@@ -80,7 +79,7 @@ pub fn online_sync_plan(
             section: None,
             vendor: None,
             key: key.clone(),
-            same: strict_eq(&offline, &online),
+            same: crate::js::strict_eq(&offline, &online),
             online,
             offline,
         });
@@ -106,7 +105,7 @@ pub fn online_sync_plan(
             section: None,
             vendor: Some(vendor.to_string()),
             key: key.to_string(),
-            same: strict_eq(&offline, &online),
+            same: crate::js::strict_eq(&offline, &online),
             online,
             offline,
         });

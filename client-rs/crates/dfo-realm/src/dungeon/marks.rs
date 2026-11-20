@@ -33,12 +33,19 @@ pub fn ally_level_of(named: Option<f64>, askers: f64) -> f64 {
 /// The parts of a foe the marks write.
 #[derive(Clone, Debug, PartialEq)]
 pub struct FoeStats {
+    /// The JS record's `maxHealth`.
     pub max_health: f64,
+    /// The JS record's `health`.
     pub health: f64,
+    /// The JS record's `healthMult`.
     pub health_mult: Option<f64>,
+    /// The JS record's `damageScale`.
     pub damage_scale: Option<f64>,
+    /// The JS record's `elite`.
     pub elite: bool,
+    /// The JS record's `team`.
     pub team: Option<String>,
+    /// The JS record's `mobileTeam`.
     pub mobile_team: Option<String>,
 }
 
@@ -64,10 +71,15 @@ pub trait FoeMarker {
 /// A layout record's marks (`e`).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct DungeonMarks {
+    /// The JS record's `eliteFoe`.
     pub elite_foe: bool,
+    /// The JS record's `eliteSeed`.
     pub elite_seed: f64,
+    /// The JS record's `champion`.
     pub champion: Option<f64>,
+    /// The JS record's `elite`.
     pub elite: bool,
+    /// The JS record's `superTier`.
     pub super_tier: bool,
 }
 

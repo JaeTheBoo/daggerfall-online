@@ -34,6 +34,7 @@ pub trait Storage {
 /// A storage in memory, keys in insertion order, with an optional quota on the total characters held.
 #[derive(Clone, Debug, Default)]
 pub struct MemStorage {
+    /// The JS record's `items`.
     pub items: Vec<(String, String)>,
     /// The most characters (keys and values, UTF-16 units) it holds; `None` for no limit.
     pub quota: Option<usize>,
@@ -89,7 +90,9 @@ fn key_index(k: &str, prefix: &str) -> Option<u64> {
 /// `saveSlots.js enumerateSaves`: every slot's card by key (in the storage's order) and each character's keys.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Enumerated {
+    /// The JS record's `info`.
     pub info: Vec<(u64, Value)>,
+    /// The JS record's `characterSaves`.
     pub character_saves: Vec<(String, Vec<u64>)>,
 }
 
@@ -135,7 +138,9 @@ pub fn migrate_legacy_quicksave(storage: &mut dyn Storage, build_tag: &str) -> b
         "dfuVersion": build_tag,
     });
     let data_key = format!("{SAVE_DATA_PREFIX}{key}");
-    if !storage.set_item(&data_key, &raw) || !storage.set_item(&format!("{SAVE_INFO_PREFIX}{key}"), &info.to_string()) {
+    if !storage.set_item(&data_key, &raw)
+        || !storage.set_item(&format!("{SAVE_INFO_PREFIX}{key}"), &crate::js::stringify(&info))
+    {
         return false;
     }
     if storage.get_item(&data_key).as_deref() != Some(raw.as_str()) {
@@ -233,14 +238,14 @@ pub fn find_most_recent_save(storage: &mut dyn Storage, build_tag: &str) -> i64 
 /// `saveSlots.js saveSlot`'s answer.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Saved {
+    /// The JS record's `ok`.
     pub ok: bool,
+    /// The JS record's `key`.
     pub key: i64,
 }
 
 /// `saveSlots.js saveSlot`: overwrite the character's save of that name, else the first free key; the card is written
 /// last. A refused write rolls every key back (shrinking ones first) and answers `ok: false`.
-/// shortcut: the envelope is written by serde_json, which spells some numbers unlike JSON.stringify (1e21 vs 1e+21);
-/// the text reads back to the same values, upgrade if a byte-equal envelope is ever needed.
 pub fn save_slot(
     storage: &mut dyn Storage,
     character_name: &Value,
@@ -272,8 +277,8 @@ pub fn save_slot(
         json!({ "gameTime": crate::js::num(minutes.floor()), "realTime": crate::js::num(now) }),
     );
     info.insert("dfuVersion".into(), json!(build_tag));
-    let payload = snap.to_string();
-    let metadata = Value::Object(info).to_string();
+    let payload = crate::js::stringify(snap);
+    let metadata = crate::js::stringify(&Value::Object(info));
     let names = [SAVE_DATA_PREFIX, SAVE_SHOT_PREFIX, SAVE_INFO_PREFIX].map(|p| format!("{p}{key}"));
     let previous: Vec<(String, Option<String>)> = names.iter().map(|n| (n.clone(), storage.get_item(n))).collect();
     let wrote = storage.set_item(&names[0], &payload)
@@ -320,19 +325,26 @@ pub fn restorable_slot(key: u64, storage: &dyn Storage) -> Option<Value> {
 /// A restorable slot (`{ key, info, snap }`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Restorable {
+    /// The JS record's `key`.
     pub key: u64,
+    /// The JS record's `info`.
     pub info: Value,
+    /// The JS record's `snap`.
     pub snap: Value,
 }
 
 /// The cards most recent first; a stable sort, so equal stamps keep the storage's order.
 fn slots_by_recency(storage: &mut dyn Storage, build_tag: &str) -> Vec<(u64, Value)> {
     let mut all = enumerate_saves(storage, build_tag).info;
-    // JS's comparator `b - a` with NaN answers 0 ("equal"): kept as a stable insertion of NaN stamps in place
-    all.sort_by(|a, b| {
-        let d = real_time(&b.1) - real_time(&a.1);
-        d.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal)
-    });
+    // JS's comparator `b - a` with NaN answers 0 ("equal"), not a total order, which `sort_by` may panic on; a stable
+    // insertion sort takes any comparator
+    for i in 1..all.len() {
+        let mut j = i;
+        while j > 0 && real_time(&all[j].1) > real_time(&all[j - 1].1) {
+            all.swap(j, j - 1);
+            j -= 1;
+        }
+    }
     all
 }
 
@@ -394,7 +406,7 @@ pub fn rename_save(key: u64, new_name: &Value, storage: &mut dyn Storage) -> boo
         }
         None => return false,
     }
-    storage.set_item(&format!("{SAVE_INFO_PREFIX}{key}"), &info.to_string())
+    storage.set_item(&format!("{SAVE_INFO_PREFIX}{key}"), &crate::js::stringify(&info))
 }
 
 /// `saveSlots.js hasQuickSave`.

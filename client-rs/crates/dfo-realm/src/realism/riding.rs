@@ -11,8 +11,11 @@ use serde_json::Value;
 
 /// `RR_RIDING`'s values the client reads (the look's are ride.rs's).
 pub const EXT_X: f64 = 0.06;
+/// One of the table above, as the JS names it.
 pub const EXT_W: f64 = 0.78;
+/// One of the table above, as the JS names it.
 pub const CHARGE_KNOCKBACK: f64 = 100.0;
+/// One of the table above, as the JS names it.
 pub const CHARGE_FATIGUE_MULTIPLIER: f64 = 15.0;
 /// `RR_TRAMPLE_REACH`.
 pub const RR_TRAMPLE_REACH: f64 = 0.9;
@@ -70,13 +73,17 @@ pub fn rr_charge_damage(min_base: f64, max_base: f64, agility: f64, willpower: f
 /// `rrTrampleOutcome({ isGuard, female })`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct TrampleOutcome {
+    /// The JS record's `chargeGuard`.
     pub charge_guard: bool,
+    /// The JS record's `spawnGuards`.
     pub spawn_guards: bool,
+    /// The JS record's `blood`.
     pub blood: bool,
     /// The pain clip (SOUND index).
     pub clip: Option<i64>,
     /// CRIMES.Assault.
     pub crime: i64,
+    /// The JS record's `remove`.
     pub remove: bool,
 }
 
@@ -107,32 +114,45 @@ pub fn rr_trample_outcome(is_guard: bool, female: bool) -> TrampleOutcome {
 /// A street walker near the rider.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Walker {
+    /// The JS record's `pos`.
     pub pos: Option<[f64; 3]>,
+    /// The JS record's `trampled`.
     pub trampled: bool,
+    /// The JS record's `guard`.
     pub guard: bool,
+    /// The JS record's `female`.
     pub female: bool,
+    /// The JS record's `facingYaw`.
     pub facing_yaw: Option<f64>,
 }
 
 /// A foe or a guard near the rider.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Contact {
+    /// The JS record's `feet`.
     pub feet: Option<[f64; 3]>,
+    /// The JS record's `dead`.
     pub dead: bool,
+    /// The JS record's `puppet`.
     pub puppet: bool,
     /// `pickpocketAttempted`: charged once.
     pub charged: bool,
+    /// The JS record's `guard`.
     pub guard: bool,
 }
 
 /// The rider's reads for a charge.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Rider {
+    /// The JS record's `fatigue`.
     pub fatigue: f64,
     /// handToHandMinDamage / handToHandMaxDamage of the live Hand-to-Hand.
     pub h2h_min: f64,
+    /// The JS record's `h2hMax`.
     pub h2h_max: f64,
+    /// The JS record's `agility`.
     pub agility: f64,
+    /// The JS record's `willpower`.
     pub willpower: f64,
 }
 

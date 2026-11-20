@@ -31,7 +31,9 @@ fn list(career: i64) -> Vec<f64> {
 /// One book: its spells and the level it starts at.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Book {
+    /// The JS record's `spellIds`.
     pub spell_ids: Vec<f64>,
+    /// The JS record's `minLevel`.
     pub min_level: f64,
 }
 
@@ -79,6 +81,7 @@ pub fn spellbook_of(table: &[Book], level: f64) -> Option<&Book> {
 /// dexSpells.js `createDexSpellbooks`: the tables by lower-cased name.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct DexSpellbooks {
+    /// The JS record's `tables`.
     pub tables: Vec<(String, Vec<Book>)>,
 }
 

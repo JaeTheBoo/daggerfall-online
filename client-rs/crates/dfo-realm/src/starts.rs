@@ -227,15 +227,20 @@ pub fn want_matches(want: &[&str; 2], ty: i64, dungeon_ty: i64) -> bool {
 /// A lair's kind as the world rolls it on a pixel.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct LairRoll {
+    /// The JS record's `ty`.
     pub ty: i64,
+    /// The JS record's `dungeonType`.
     pub dungeon_type: i64,
 }
 
 /// A start dungeon candidate: its pixel and the index of the kind it answers (`-1`: no wanted kind).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct LairSite {
+    /// The JS record's `px`.
     pub px: i64,
+    /// The JS record's `py`.
     pub py: i64,
+    /// The JS record's `want`.
     pub want: i64,
 }
 

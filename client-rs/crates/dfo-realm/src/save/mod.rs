@@ -4,9 +4,8 @@
 //! bytes (`base64`) are submodules.
 //!
 //! Not ported: `snapshotPlayer` and `restorePlayer` map the live JS entity field by field through some seventy systems'
-//! own save halves; the Rust client has no such entity (a save deserializes into each rule crate's own record, e.g.
-//! `dfo_sheet::Character`), so their field map waits for the client's entity. `composeSessionState` and
-//! `restoreSessionState` only call those systems' save halves. `repairItemLists` runs the item crates' one-time repairs.
+//! own save halves, and the Rust client has no such entity yet. `composeSessionState` and `restoreSessionState` only
+//! call those halves. `repairItemLists` runs the item crates' one-time repairs.
 
 pub mod base64;
 pub mod slots;
@@ -212,7 +211,7 @@ pub fn dungeon_start_door_for(doors: &[Value], site: Option<&Value>, location_ke
     }
     let site = site.filter(|s| !s.is_null());
     if let Some(group) = site.and_then(|s| s.get("group")).filter(|g| !g.is_null()) {
-        if let Some(i) = doors.iter().position(|e| e.get("group") == Some(group)) {
+        if let Some(i) = doors.iter().position(|e| e.get("group").is_some_and(|g| crate::js::strict_eq(g, group))) {
             return Some(StartDoor::Door(i));
         }
     }
@@ -259,6 +258,7 @@ pub struct ListAt {
     pub in_own: bool,
     /// RFC 6901 pointer to the list's holder.
     pub pointer: String,
+    /// The JS record's `kind`.
     pub kind: ListKind,
 }
 

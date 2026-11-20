@@ -16,12 +16,15 @@ pub const ENCOUNTER_PLACE_ATTEMPTS: usize = 12;
 pub const SHARED_FOES_MAX: usize = 32;
 /// `XF_WHOLE`, `XF_STANDING`.
 pub const XF_WHOLE: i64 = 1;
+/// One of the table above, as the JS names it.
 pub const XF_STANDING: i64 = 2;
 
 /// `PLACE_FOE_DEFAULTS` (quest/sceneMount.js), the parts the check reads.
 // shortcut: private copy of systems/quest/sceneMount.js:PLACE_FOE_DEFAULTS, dedupe at merge.
 pub const OVERLAP_SPHERE_RADIUS: f64 = 0.65;
+/// One of the table above, as the JS names it.
 pub const SEPARATION_DISTANCE: f64 = 1.25;
+/// One of the table above, as the JS names it.
 pub const MAX_FLOOR_DISTANCE: f64 = 4.0;
 
 /// `restAskDue(askedAt, who, nowMs)`: one ask a REST_ASK_GAP_MS for each asker; stamps it when due.

@@ -56,8 +56,11 @@ pub struct GameTables<'a> {
 /// The mod's read (dexInstall.js `dexRead`): careers, enemies, classic edits, raw spellbooks, quest foes, encounters.
 #[derive(Clone, Debug, PartialEq)]
 pub struct DexRead {
+    /// The JS record's `careers`.
     pub careers: Careers,
+    /// The JS record's `enemies`.
     pub enemies: EnemyRead,
+    /// The JS record's `encounters`.
     pub encounters: EncounterRead,
 }
 

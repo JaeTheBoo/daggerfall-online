@@ -22,9 +22,13 @@ pub const TRANSFER_ZIP_NAME: &str = "DFO-Online-Saves.zip";
 /// A stored slot (`slotsOf` row): the stored strings and the screenshot's data URL.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct StoredSlot {
+    /// The JS record's `key`.
     pub key: u64,
+    /// The JS record's `data`.
     pub data: String,
+    /// The JS record's `info`.
     pub info: String,
+    /// The JS record's `shot`.
     pub shot: Option<String>,
 }
 
@@ -54,7 +58,9 @@ pub fn slots_of(storage: &dyn Storage) -> Vec<StoredSlot> {
 /// A zip entry: its path and bytes.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Entry {
+    /// The JS record's `name`.
     pub name: String,
+    /// The JS record's `data`.
     pub data: Vec<u8>,
 }
 
@@ -195,9 +201,13 @@ pub fn slot_path_of(name: &str) -> Option<(u64, String)> {
 /// A slot carried in (`collectSlots` row).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CarriedSlot {
+    /// The JS record's `n`.
     pub n: u64,
+    /// The JS record's `data`.
     pub data: String,
+    /// The JS record's `info`.
     pub info: String,
+    /// The JS record's `shot`.
     pub shot: Option<String>,
 }
 
@@ -246,8 +256,11 @@ pub fn collect_slots(entries: &[Entry]) -> Vec<CarriedSlot> {
 /// `importSlots`' answer.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Imported {
+    /// The JS record's `imported`.
     pub imported: Vec<u64>,
+    /// The JS record's `skipped`.
     pub skipped: usize,
+    /// The JS record's `failed`.
     pub failed: usize,
 }
 

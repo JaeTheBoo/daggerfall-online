@@ -3,12 +3,12 @@
 
 /// JS `String.prototype.trim`'s white space (Rust's `char::is_whitespace` less U+0085, plus U+FEFF).
 pub fn js_space(c: char) -> bool {
-    (c.is_whitespace() && c != '\u{85}') || c == '\u{feff}'
+    crate::js::is_space(c)
 }
 
 /// JS `s.trim()`.
 pub fn js_trim(s: &str) -> &str {
-    s.trim_matches(js_space)
+    crate::js::trim(s)
 }
 
 /// dexCsv.js `splitCsvLine`: BestiaryMod.SplitCsvLine over `/(?:^|,)("(?:\\"|[^"])*"|[^,]*)/g`, its empty first
@@ -158,15 +158,20 @@ pub fn parse_bool(value: Option<&str>, context: &str) -> Result<bool, String> {
 /// One row of a table (dexCsv.js `readCsvTable`'s rows).
 #[derive(Clone, Debug, PartialEq)]
 pub struct CsvRow {
+    /// The JS record's `lineNumber`.
     pub line_number: usize,
+    /// The JS record's `line`.
     pub line: String,
+    /// The JS record's `tokens`.
     pub tokens: Vec<String>,
 }
 
 /// dexCsv.js `readCsvTable`: the header's fields and every later line split.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CsvTable {
+    /// The JS record's `fields`.
     pub fields: Vec<String>,
+    /// The JS record's `rows`.
     pub rows: Vec<CsvRow>,
 }
 

@@ -184,7 +184,9 @@ pub fn migrate(m: &mut Map<String, Value>) -> bool {
 /// The page's state the mod reads depend on: whether it is online, and how deep a room's base roll is (`asTheRoom`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Page {
+    /// The JS record's `online`.
     pub online: bool,
+    /// The JS record's `roomRoll`.
     pub room_roll: u32,
 }
 
@@ -223,7 +225,7 @@ impl ModStore {
 
     /// The text `save()` writes.
     pub fn to_text(&self) -> String {
-        Value::Object(self.memory.clone()).to_string()
+        crate::js::stringify(&Value::Object(self.memory.clone()))
     }
 
     /// `modSettings.js modSetting`: the room's value online where it owns the key, else the stored value coerced,

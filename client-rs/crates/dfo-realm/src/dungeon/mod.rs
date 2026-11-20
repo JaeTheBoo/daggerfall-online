@@ -15,7 +15,9 @@ pub mod tier;
 /// A box: its least and most corners.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Aabb {
+    /// The JS record's `min`.
     pub min: [f64; 3],
+    /// The JS record's `max`.
     pub max: [f64; 3],
 }
 

@@ -11,13 +11,16 @@ use dfo_items::dfrandom::DfRandom;
 /// A dungeon's two numbers the pick is seeded by.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DungeonSeed {
+    /// The JS record's `unknown2`.
     pub unknown2: f64,
+    /// The JS record's `region`.
     pub region: f64,
 }
 
 /// dexEncounters.js `createDexEncounterSelector`'s state: what each pick wrote, by table index.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct DexEncounterSelector {
+    /// The JS record's `written`.
     pub written: Vec<(f64, Vec<f64>)>,
 }
 

@@ -151,6 +151,7 @@ pub fn examine_line(
 /// `createEchoBook({ max })`: the movers heard and not yet found, oldest first.
 #[derive(Clone, Debug, PartialEq)]
 pub struct EchoBook {
+    /// The JS record's `max`.
     pub max: usize,
     list: Vec<(String, [f64; 3])>,
 }

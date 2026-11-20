@@ -2,7 +2,6 @@
 //! out, a shop shelf's stocking, a bandage's use. Minting is the item crate's: a kit answers each item's order, and
 //! draws from `rolls` only for its own choices. The JS interleaves the mint's own draws (createWeapon's, a worn item's
 //! condition, a random potion's): a caller that must follow the JS's stream mints each order as it comes.
-//! `rriAnimTimeOverride` is dfo-combat's (swing.rs).
 //!
 //! CLIENT-DECIDES: a new character's kit and gold are rolled on the page (`assignSkillItems` rriKits.js:154,
 //! `assignSkillEquipment` :290 - the `Range(5, Luck)` gold, :320); a bandage's heal is applied here (`useBandage`
@@ -17,45 +16,80 @@ use crate::dex::enums::skill;
 
 /// `KIT`'s template indices.
 pub mod kit {
+    /// One of the table above, as the JS names it.
     pub const SPELLBOOK: i64 = 132;
+    /// One of the table above, as the JS names it.
     pub const TORCH: i64 = 247;
+    /// One of the table above, as the JS names it.
     pub const CANDLE: i64 = 253;
+    /// One of the table above, as the JS names it.
     pub const CUIRASS: i64 = 102;
+    /// One of the table above, as the JS names it.
     pub const GAUNTLETS: i64 = 103;
+    /// One of the table above, as the JS names it.
     pub const GREAVES: i64 = 104;
+    /// One of the table above, as the JS names it.
     pub const RIGHT_PAULDRON: i64 = 106;
+    /// One of the table above, as the JS names it.
     pub const HELM: i64 = 107;
+    /// One of the table above, as the JS names it.
     pub const BOOTS: i64 = 108;
+    /// One of the table above, as the JS names it.
     pub const MENS_SHOES: i64 = 147;
+    /// One of the table above, as the JS names it.
     pub const MENS_CASUAL_PANTS: i64 = 151;
+    /// One of the table above, as the JS names it.
     pub const MENS_CASUAL_CLOAK: i64 = 154;
+    /// One of the table above, as the JS names it.
     pub const MENS_KHAJIIT_SUIT: i64 = 156;
+    /// One of the table above, as the JS names it.
     pub const MENS_FORMAL_TUNIC: i64 = 159;
+    /// One of the table above, as the JS names it.
     pub const MENS_LOINCLOTH: i64 = 162;
+    /// One of the table above, as the JS names it.
     pub const MENS_SHORT_SHIRT: i64 = 165;
+    /// One of the table above, as the JS names it.
     pub const WOMENS_SHOES: i64 = 186;
+    /// One of the table above, as the JS names it.
     pub const WOMENS_CASUAL_PANTS: i64 = 190;
+    /// One of the table above, as the JS names it.
     pub const WOMENS_CASUAL_CLOAK: i64 = 191;
+    /// One of the table above, as the JS names it.
     pub const WOMENS_KHAJIIT_SUIT: i64 = 193;
+    /// One of the table above, as the JS names it.
     pub const WOMENS_EVENING_GOWN: i64 = 195;
+    /// One of the table above, as the JS names it.
     pub const WOMENS_LOINCLOTH: i64 = 199;
+    /// One of the table above, as the JS names it.
     pub const WOMENS_SHORT_SHIRT_CLOSED: i64 = 206;
 }
 
 // shortcut: private copy of characters/weapons.js:WEAPONS and WEAPON_MATERIALS, armorMaterials.js:ARMOR_MATERIAL,
 // specialAdvantages.js:MATERIAL_BITS and the bandage's template, dedupe at merge.
 mod w {
+    /// One of the table above, as the JS names it.
     pub const DAGGER: i64 = 113;
+    /// One of the table above, as the JS names it.
     pub const TANTO: i64 = 114;
+    /// One of the table above, as the JS names it.
     pub const SHORTSWORD: i64 = 116;
+    /// One of the table above, as the JS names it.
     pub const BROADSWORD: i64 = 118;
+    /// One of the table above, as the JS names it.
     pub const SABER: i64 = 119;
+    /// One of the table above, as the JS names it.
     pub const MACE: i64 = 124;
+    /// One of the table above, as the JS names it.
     pub const FLAIL: i64 = 125;
+    /// One of the table above, as the JS names it.
     pub const WARHAMMER: i64 = 126;
+    /// One of the table above, as the JS names it.
     pub const BATTLE_AXE: i64 = 127;
+    /// One of the table above, as the JS names it.
     pub const WAR_AXE: i64 = 128;
+    /// One of the table above, as the JS names it.
     pub const SHORT_BOW: i64 = 129;
+    /// One of the table above, as the JS names it.
     pub const ARROW: i64 = 131;
 }
 const IRON: i64 = 0;
@@ -104,10 +138,15 @@ pub enum KitOrder {
 /// The career's reads.
 #[derive(Clone, Debug, PartialEq)]
 pub struct KitCareer {
+    /// The JS record's `luck`.
     pub luck: Option<f64>,
+    /// The JS record's `forbiddenMaterials`.
     pub forbidden_materials: f64,
+    /// The JS record's `weaponArmorShields`.
     pub weapon_armor_shields: f64,
+    /// The JS record's `primarySkills`.
     pub primary_skills: Vec<f64>,
+    /// The JS record's `majorSkills`.
     pub major_skills: Vec<f64>,
 }
 
@@ -259,8 +298,11 @@ pub const ALCHEMIST: f64 = 0.0;
 /// A shelf item as the stocking reads it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ShelfItem {
+    /// The JS record's `cond`.
     pub cond: CondItem,
+    /// The JS record's `template`.
     pub template: Option<f64>,
+    /// The JS record's `stackCount`.
     pub stack_count: Option<f64>,
 }
 
@@ -300,9 +342,11 @@ pub fn on_shop_shelf_stocked(
 /// `useBandage`'s answer.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Bandaged {
+    /// The JS record's `healed`.
     pub healed: f64,
     /// The stack's count after (0: the record removed).
     pub stack_after: f64,
+    /// The JS record's `healthAfter`.
     pub health_after: f64,
 }
 

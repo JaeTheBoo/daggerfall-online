@@ -37,7 +37,10 @@ fn seats(t: &Value) -> &[Value] {
 }
 
 fn game_of(t: &Value) -> Option<GameState> {
-    t.get("game").filter(|g| truthy(Some(g))).and_then(|g| serde_json::from_value(g.clone()).ok())
+    t.get("game")
+        .filter(|g| truthy(Some(g)))
+        .and_then(|g| serde_json::from_value::<GameState>(g.clone()).ok())
+        .filter(GameState::well_formed)
 }
 
 fn seat_view(s: &Value) -> Value {

@@ -4,8 +4,11 @@
 /// A monster's body: Morrowind creature ids to try in order, or why it has none; `veil` a spectral's.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CreatureMatch {
+    /// The JS record's `creature`.
     pub creature: &'static [&'static str],
+    /// The JS record's `miss`.
     pub miss: Option<&'static str>,
+    /// The JS record's `veil`.
     pub veil: bool,
 }
 
@@ -65,7 +68,9 @@ const NO_RIDE: &str = "a rider - its horse is its sprite's, and no person's body
 /// A person foe's exception: its race, or why its sprite stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PersonFoe {
+    /// The JS record's `race`.
     pub race: Option<&'static str>,
+    /// The JS record's `sprite`.
     pub sprite: Option<&'static str>,
 }
 

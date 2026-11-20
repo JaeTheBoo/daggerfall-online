@@ -11,6 +11,7 @@ use super::ModSwitches;
 
 /// `REPAIR_COST_FACTOR`, `INSTANT_REPAIR_COST_FACTOR`.
 pub const REPAIR_COST_FACTOR: f64 = 0.6;
+/// One of the table above, as the JS names it.
 pub const INSTANT_REPAIR_COST_FACTOR: f64 = 0.9;
 
 /// One loot matrix row: MinGold, MaxGold, P1, P2, C1, C2, C3, M1, AM, WP, MI, CL, BK, M2, RL.
@@ -100,10 +101,15 @@ pub fn shelf_bandage_stack(quality: f64, rolls: &mut dyn FnMut() -> f64) -> f64 
 /// An item's parts the condition rolls read and write.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CondItem {
+    /// The JS record's `group`.
     pub group: String,
+    /// The JS record's `artifact`.
     pub artifact: bool,
+    /// The JS record's `maxCondition`.
     pub max_condition: Option<f64>,
+    /// The JS record's `currentCondition`.
     pub current_condition: Option<f64>,
+    /// The JS record's `foundCondition`.
     pub found_condition: Option<f64>,
 }
 
@@ -121,7 +127,7 @@ pub fn random_condition_loot_items(items: &mut [CondItem], rolls: &mut dyn FnMut
 
 /// `conditionCostBase(baseValue, conditionPercentage)`: the price by condition, floored at 1.
 pub fn condition_cost_base(base_value: f64, condition_percentage: f64) -> f64 {
-    let m = if condition_percentage == -1.0 { 1.0 } else { (condition_percentage / 100.0).max(0.2) };
+    let m = if condition_percentage == -1.0 { 1.0 } else { dfo_motor::jsmath::max(condition_percentage / 100.0, 0.2) };
     let c = (base_value * m).trunc();
     if c < 1.0 {
         1.0
@@ -134,7 +140,7 @@ pub fn condition_cost_base(base_value: f64, condition_percentage: f64) -> f64 {
 pub fn condition_repair_cost_base(base: f64, condition: f64, max: f64, instant: bool) -> f64 {
     let f = if instant { INSTANT_REPAIR_COST_FACTOR } else { REPAIR_COST_FACTOR };
     let factor = if max > 0.0 { (f * (max - condition)) / max } else { 0.0 };
-    (base * factor).trunc().max(1.0)
+    dfo_motor::jsmath::max((base * factor).trunc(), 1.0)
 }
 
 /// `conditionBasedPricesOn()`.

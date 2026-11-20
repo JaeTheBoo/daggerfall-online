@@ -40,18 +40,31 @@ pub const RR_QUEST_LIST: &str = "RoleplayRealism";
 /// One of `RR_CUSTOM_FACTIONS`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CustomFaction {
+    /// The JS record's `id`.
     pub id: i64,
+    /// The JS record's `parent`.
     pub parent: i64,
+    /// The JS record's `kind`.
     pub kind: i64,
+    /// The JS record's `name`.
     pub name: &'static str,
+    /// The JS record's `summon`.
     pub summon: i64,
+    /// The JS record's `region`.
     pub region: i64,
+    /// The JS record's `power`.
     pub power: i64,
+    /// The JS record's `face`.
     pub face: i64,
+    /// The JS record's `race`.
     pub race: i64,
+    /// The JS record's `flat1`.
     pub flat1: i64,
+    /// The JS record's `sgroup`.
     pub sgroup: i64,
+    /// The JS record's `ggroup`.
     pub ggroup: i64,
+    /// The JS record's `children`.
     pub children: Option<&'static [i64]>,
 }
 
@@ -146,6 +159,7 @@ pub fn rr_master_arm_building_key(region: f64) -> i64 {
 
 /// `RR_ARMORER_BLOCK`, `RR_ARMORER_RECORD`.
 pub const RR_ARMORER_BLOCK: &str = "ARMRAM03.RMB";
+/// One of the table above, as the JS names it.
 pub const RR_ARMORER_RECORD: i64 = 14;
 
 /// `rrMasterArmBuildingKeyIn(location)`: the classic key while ARMRAM03 stands in its classic cell, else the cell it
@@ -231,8 +245,11 @@ pub fn rr_custom_armor_variants(template_index: f64, variants: f64) -> Option<(f
 /// One shelf item's fields (`mint({ group: 'Armor', templateIndex, material, variant? })`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ArmorOrder {
+    /// The JS record's `templateIndex`.
     pub template_index: f64,
+    /// The JS record's `material`.
     pub material: f64,
+    /// The JS record's `variant`.
     pub variant: Option<f64>,
 }
 

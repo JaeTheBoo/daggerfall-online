@@ -10,10 +10,15 @@ use serde_json::{json, Value};
 /// The prefab's billboard (`TROLL_CORPSE`): the body's picture, the ash's, the seconds before it rises.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TrollCorpseArt {
+    /// The JS record's `archive`.
     pub archive: i64,
+    /// The JS record's `record`.
     pub record: i64,
+    /// The JS record's `respawnTime`.
     pub respawn_time: f64,
+    /// The JS record's `ashArchive`.
     pub ash_archive: i64,
+    /// The JS record's `ashRecord`.
     pub ash_record: i64,
     /// The ash's centre over the body's foot.
     pub ash_centre: f64,
@@ -68,8 +73,11 @@ pub enum TrollAsk {
 /// One body's state (dexTroll.js `makeTrollCorpse`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct TrollCorpse {
+    /// The JS record's `respawnBuffer`.
     pub respawn_buffer: f64,
+    /// The JS record's `ended`.
     pub ended: bool,
+    /// The JS record's `rising`.
     pub rising: bool,
 }
 
@@ -130,7 +138,9 @@ impl TrollCorpse {
 /// is its own [`TrollCorpse`]'s, read through the callers' `time_of`.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct TrollBook {
+    /// The JS record's `down`.
     pub down: Vec<String>,
+    /// The JS record's `pending`.
     pub pending: Vec<(String, f64)>,
 }
 

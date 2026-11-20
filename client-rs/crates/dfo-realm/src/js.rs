@@ -42,15 +42,14 @@ pub fn to_number(v: Option<&Value>) -> f64 {
         Some(Value::Bool(b)) => f64::from(u8::from(*b)),
         Some(Value::Number(n)) => n.as_f64().unwrap_or(f64::NAN),
         Some(Value::String(s)) => string_to_number(s),
-        Some(Value::Array(a)) if a.is_empty() => 0.0,
-        Some(Value::Array(a)) if a.len() == 1 => string_to_number(&to_js_string(Some(&a[0]))),
+        Some(Value::Array(_)) => string_to_number(&to_js_string(v)),
         Some(_) => f64::NAN,
     }
 }
 
 /// `Number(s)` for a string: trimmed, empty is 0, hex/octal/binary prefixes, `Infinity`, else a decimal or NaN.
 pub fn string_to_number(s: &str) -> f64 {
-    let t = s.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}');
+    let t = trim(s);
     if t.is_empty() {
         return 0.0;
     }
@@ -76,6 +75,20 @@ pub fn string_to_number(s: &str) -> f64 {
         return f64::NAN;
     }
     t.parse::<f64>().unwrap_or(f64::NAN)
+}
+
+/// Whether `c` is JS white space or a line terminator (what `trim()` and `Number()` strip).
+pub fn is_space(c: char) -> bool {
+    matches!(
+        c,
+        '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'
+            ..='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}'
+    )
+}
+
+/// `s.trim()`.
+pub fn trim(s: &str) -> &str {
+    s.trim_matches(is_space)
 }
 
 /// V8's `Math.round`: up from the half, keeping -0 and NaN.
@@ -195,6 +208,55 @@ pub fn to_js_string(v: Option<&Value>) -> String {
     }
 }
 
+/// `a === b` over JSON values: numbers by value (1 and 1.0 are one number), an object or array never equal to another.
+pub fn strict_eq(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Number(x), Value::Number(y)) => x.as_f64() == y.as_f64(),
+        (Value::Array(_) | Value::Object(_), _) => false,
+        _ => a == b,
+    }
+}
+
+/// `JSON.stringify(v)`: as serde writes it, but a number in JS's own form (-0 as `0`, `1e+21`, NaN and the
+/// infinities as `null`).
+pub fn stringify(v: &Value) -> String {
+    let mut out = String::new();
+    write_json(v, &mut out);
+    out
+}
+
+fn write_json(v: &Value, out: &mut String) {
+    match v {
+        Value::Number(n) => match n.as_f64() {
+            Some(x) if x.is_finite() => out.push_str(&num_to_string(x)),
+            _ => out.push_str("null"),
+        },
+        Value::Array(a) => {
+            out.push('[');
+            for (i, x) in a.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                write_json(x, out);
+            }
+            out.push(']');
+        }
+        Value::Object(m) => {
+            out.push('{');
+            for (i, (k, x)) in m.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                out.push_str(&Value::from(k.as_str()).to_string());
+                out.push(':');
+                write_json(x, out);
+            }
+            out.push('}');
+        }
+        other => out.push_str(&other.to_string()),
+    }
+}
+
 /// `typeof v === 'string'` and its text.
 pub fn as_str(v: Option<&Value>) -> Option<&str> {
     v.and_then(Value::as_str)
@@ -240,5 +302,9 @@ mod tests {
         assert_eq!(string_to_number(" 0x1f "), 31.0);
         assert!(string_to_number("12px").is_nan());
         assert_eq!(string_to_number(""), 0.0);
+        assert_eq!(stringify(&serde_json::json!({"a": [-0.0, 1e21, 2.5, "x"]})), r#"{"a":[0,1e+21,2.5,"x"]}"#);
+        assert!(string_to_number("\u{85} 1").is_nan());
+        assert_eq!(to_number(Some(&serde_json::json!([null]))), 0.0);
+        assert_eq!(to_number(Some(&serde_json::json!([[7]]))), 7.0);
     }
 }

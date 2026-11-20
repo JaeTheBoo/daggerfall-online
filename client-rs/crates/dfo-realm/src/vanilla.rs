@@ -23,11 +23,17 @@ const IIL_GUID: &str = "55d7c31a-c571-45ea-bb72-fb5aa359e106";
 /// A registered texture mod as `attachedDfmods()` lists it (the fields the rules read).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct TexMod {
+    /// The JS record's `key`.
     pub key: String,
+    /// The JS record's `fileName`.
     pub file_name: String,
+    /// The JS record's `title`.
     pub title: String,
+    /// The JS record's `guid`.
     pub guid: Option<String>,
+    /// The JS record's `deps`.
     pub deps: Vec<String>,
+    /// The JS record's `enabled`.
     pub enabled: bool,
 }
 
@@ -102,7 +108,9 @@ pub fn kept_addons(pref: Option<&Value>) -> Vec<String> {
 /// What a wear switches: Replace Game Artwork turned on (`asset_injection`), the keys switched on.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct WearPlan {
+    /// The JS record's `assetInjection`.
     pub asset_injection: bool,
+    /// The JS record's `enable`.
     pub enable: Vec<String>,
 }
 

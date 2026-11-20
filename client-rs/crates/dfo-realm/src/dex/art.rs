@@ -43,12 +43,17 @@ pub enum Source {
 /// One texture-door entry (dexSprites.js `dexSpriteEntries`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpriteEntry {
+    /// The JS record's `archive`.
     pub archive: i64,
+    /// The JS record's `record`.
     pub record: i64,
+    /// The JS record's `frame`.
     pub frame: i64,
     /// "Albedo" or "Emission".
     pub map: &'static str,
+    /// The JS record's `fileName`.
     pub file_name: String,
+    /// The JS record's `source`.
     pub source: Source,
 }
 

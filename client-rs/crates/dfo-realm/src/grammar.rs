@@ -469,7 +469,7 @@ fn number_word(content: &[u16], processed: &[u16]) -> W {
     let at = |i: usize| v.get(i).cloned().unwrap_or_else(|| w("undefined"));
     let plural = words.len().checked_sub(2).is_some_and(|i| {
         let n = s(&words[i]);
-        let t = n.trim();
+        let t = crate::js::trim(&n);
         let (neg, d) = match t.strip_prefix('-') {
             Some(d) => (true, d),
             None => (false, t.strip_prefix('+').unwrap_or(t)),

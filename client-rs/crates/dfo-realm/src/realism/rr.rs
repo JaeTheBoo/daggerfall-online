@@ -81,11 +81,17 @@ pub fn rr_parkour_refusal(weapon_drawn: bool, weapon_melee: bool) -> Option<&'st
 /// The climber (`rrClimbingChance`'s options).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Climber {
+    /// The JS record's `climbing`.
     pub climbing: f64,
+    /// The JS record's `luck`.
     pub luck: f64,
+    /// The JS record's `khajiit`.
     pub khajiit: bool,
+    /// The JS record's `enhanced`.
     pub enhanced: bool,
+    /// The JS record's `weaponDrawn`.
     pub weapon_drawn: bool,
+    /// The JS record's `weaponMelee`.
     pub weapon_melee: bool,
 }
 
@@ -164,9 +170,13 @@ pub fn rr_ship_available(
 /// `rrEncumbranceEffect`'s answer.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct EncumbranceEffect {
+    /// The JS record's `encPc`.
     pub enc_pc: f64,
+    /// The JS record's `encOver`.
     pub enc_over: f64,
+    /// The JS record's `speedEffect`.
     pub speed_effect: f64,
+    /// The JS record's `fatigueEffect`.
     pub fatigue_effect: f64,
 }
 
@@ -256,16 +266,22 @@ pub fn rr_appearance_row(id: f64, row: &serde_json::Map<String, Value>) -> Optio
 /// One death squad's spawner (`RR_UNDERWORLD[guild].squad(level)`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Squad {
+    /// The JS record's `mobileType`.
     pub mobile_type: i64,
+    /// The JS record's `count`.
     pub count: f64,
+    /// The JS record's `minDistance`.
     pub min_distance: f64,
+    /// The JS record's `maxDistance`.
     pub max_distance: f64,
 }
 
 /// A guild's expulsion rule (`RR_UNDERWORLD[guild]`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Underworld {
+    /// The JS record's `joinReputationFloor`.
     pub join_reputation_floor: f64,
+    /// The JS record's `expulsion`.
     pub expulsion: &'static [&'static str],
     thieves: bool,
 }
@@ -339,7 +355,9 @@ pub fn bed_sleeping_on(rr: &ModSwitches) -> bool {
 
 /// `RR_WEEK_BUTTON`, `RR_INTENSIVE_DAYS`, `RR_INTENSIVE_SKILL_POINTS`.
 pub const RR_WEEK_BUTTON: i64 = 21;
+/// One of the table above, as the JS names it.
 pub const RR_INTENSIVE_DAYS: i64 = 4;
+/// One of the table above, as the JS names it.
 pub const RR_INTENSIVE_SKILL_POINTS: i64 = 4;
 
 /// `rrRefinedTrainingOn()`.

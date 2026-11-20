@@ -221,13 +221,15 @@ impl SetTo {
 /// The settings a page reads: the player's overrides (section -> key -> raw) and whether the page is online.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Settings {
+    /// The JS record's `values`.
     pub values: Map<String, Value>,
+    /// The JS record's `online`.
     pub online: bool,
 }
 
 /// C#'s `string.Trim()` as `String.prototype.trim` reads it.
 fn trim(s: &str) -> &str {
-    s.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}')
+    crate::js::trim(s)
 }
 
 impl Settings {
@@ -242,7 +244,7 @@ impl Settings {
 
     /// The text `saveSettings` writes.
     pub fn to_text(&self) -> String {
-        Value::Object(self.values.clone()).to_string()
+        crate::js::stringify(&Value::Object(self.values.clone()))
     }
 
     /// `settings.js getData`: the room's value online, else the override, else the default.

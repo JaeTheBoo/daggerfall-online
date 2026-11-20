@@ -7,16 +7,23 @@
 pub const ONLINE_CHECKPOINT_MS: f64 = 300_000.0;
 /// `REALM_UNSAVED_SAY_AFTER_MS` / `REALM_UNSAVED_SAY_EVERY_MS`: one whole checkpoint period.
 pub const REALM_UNSAVED_SAY_AFTER_MS: f64 = ONLINE_CHECKPOINT_MS;
+/// One of the table above, as the JS names it.
 pub const REALM_UNSAVED_SAY_EVERY_MS: f64 = ONLINE_CHECKPOINT_MS;
 
 /// `checkpointAllowed`'s inputs (each `false` when the JS's is missing).
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Gate {
+    /// The JS record's `online`.
     pub online: bool,
+    /// The JS record's `spawned`.
     pub spawned: bool,
+    /// The JS record's `seatOut`.
     pub seat_out: bool,
+    /// The JS record's `duel`.
     pub duel: bool,
+    /// The JS record's `walkWaiting`.
     pub walk_waiting: bool,
+    /// The JS record's `realm`.
     pub realm: bool,
 }
 
@@ -35,6 +42,7 @@ pub fn checkpoint_due(now_ms: f64, last_ms: f64) -> bool {
 /// `changed` or `ready` answers true, and saves when `run` answers true.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct SaveSoon {
+    /// The JS record's `due`.
     pub due: bool,
     queued: bool,
     ready: bool,
@@ -81,6 +89,7 @@ pub enum FrameDo {
 /// `onlineCheckpointClock.js`: a module's ask stands until a checkpoint gets past the gate.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct CheckpointClock {
+    /// The JS record's `asked`.
     pub asked: bool,
 }
 
@@ -113,9 +122,13 @@ impl CheckpointClock {
 /// The part of a realm session the unsaved notice reads.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct SaveState {
+    /// The JS record's `savedAt`.
     pub saved_at: f64,
+    /// The JS record's `missedSince`.
     pub missed_since: Option<f64>,
+    /// The JS record's `busy`.
     pub busy: bool,
+    /// The JS record's `lost`.
     pub lost: bool,
 }
 
@@ -133,6 +146,7 @@ pub enum Said {
 /// `watchRealmUnsaved`: the last warning's time, or none since the realm last held a save.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct UnsavedNotice {
+    /// The JS record's `warnedAt`.
     pub warned_at: Option<f64>,
 }
 

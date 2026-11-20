@@ -28,6 +28,7 @@ pub fn home_mutable(home: Option<&Value>) -> bool {
 /// The device's list, oldest first (`keys()` / `keep()`).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct HomeMutes {
+    /// The JS record's `keys`.
     pub keys: Vec<String>,
 }
 
@@ -47,7 +48,7 @@ impl HomeMutes {
 
     /// The text `keep()` stores.
     pub fn to_text(&self) -> String {
-        Value::from(self.keys.clone()).to_string()
+        crate::js::stringify(&Value::from(self.keys.clone()))
     }
 
     /// `homeMuted`: whether I hid this home.

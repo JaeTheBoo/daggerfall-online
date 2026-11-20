@@ -23,6 +23,7 @@ use serde_json::{Map, Value};
 /// One mod's effective settings: what `modSetting(vendor, key)` answers for each key.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ModSwitches {
+    /// The JS record's `values`.
     pub values: Map<String, Value>,
 }
 

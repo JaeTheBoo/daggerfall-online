@@ -22,6 +22,7 @@ pub const HOME_KEY_MAX: f64 = 16_777_216.0;
 pub const DEED_SELL_MULT: f64 = 0.85;
 /// `net/homeVoteLaw.js HOME_VOTE_UP` / `HOME_VOTE_DOWN`.
 pub const HOME_VOTE_UP: i64 = 1;
+/// One of the table above, as the JS names it.
 pub const HOME_VOTE_DOWN: i64 = -1;
 
 /// `homeRetryMs`: the wait before a town's next ask after `n` failures in a row.
@@ -47,11 +48,17 @@ fn building_key_ok(x: f64) -> bool {
 
 /// `world/buildingNames.js BUILDING_TYPES`: the house kinds a home can be.
 pub mod building {
+    /// One of the table above, as the JS names it.
     pub const HOUSE_FOR_SALE: f64 = 1.0;
+    /// One of the table above, as the JS names it.
     pub const HOUSE1: f64 = 17.0;
+    /// One of the table above, as the JS names it.
     pub const HOUSE2: f64 = 18.0;
+    /// One of the table above, as the JS names it.
     pub const HOUSE4: f64 = 20.0;
+    /// One of the table above, as the JS names it.
     pub const HOUSE5: f64 = 21.0;
+    /// One of the table above, as the JS names it.
     pub const HOUSE6: f64 = 22.0;
 }
 
@@ -186,12 +193,19 @@ pub fn home_door_answer(home: Option<&Value>, may_enter: bool, quest_site: bool)
 /// `homeDoorPrompt`'s inputs.
 #[derive(Clone, Copy, Debug)]
 pub struct Press<'a> {
+    /// The JS record's `door`.
     pub door: Door,
+    /// The JS record's `mode`.
     pub mode: &'a str,
+    /// The JS record's `price`.
     pub price: f64,
+    /// The JS record's `declined`.
     pub declined: bool,
+    /// The JS record's `asked`.
     pub asked: bool,
+    /// The JS record's `isBash`.
     pub is_bash: bool,
+    /// The JS record's `hallMenu`.
     pub hall_menu: bool,
 }
 
@@ -251,7 +265,9 @@ pub fn home_my_vote_of(raw: Option<&Value>) -> i64 {
 
 /// The door's vote verbs (`HOME_VOTE_VERB`).
 pub const VOTE_UP: &str = "home-vote-up";
+/// One of the table above, as the JS names it.
 pub const VOTE_DOWN: &str = "home-vote-down";
+/// One of the table above, as the JS names it.
 pub const VOTE_CLEAR: &str = "home-vote-clear";
 
 /// `homeVoteOfVerb`: the vote a row casts, or none for another verb.
@@ -295,16 +311,25 @@ pub fn home_vote_choices(home: Option<&Value>) -> Vec<(&'static str, Option<i64>
 
 /// `HOME_VERB` / `HALL_VERB` row ids.
 pub const ENTER: &str = "home-enter";
+/// One of the table above, as the JS names it.
 pub const BUY: &str = "home-buy";
+/// One of the table above, as the JS names it.
 pub const ENTRY: &str = "home-entry";
+/// One of the table above, as the JS names it.
 pub const SELL: &str = "home-sell";
+/// One of the table above, as the JS names it.
 pub const GIVE: &str = "home-give";
+/// One of the table above, as the JS names it.
 pub const TAKE: &str = "home-take";
+/// One of the table above, as the JS names it.
 pub const REFUSE: &str = "home-refuse";
 /// `homeRent.js RENT_VERB`.
 pub const RENT: &str = "home-rent";
+/// One of the table above, as the JS names it.
 pub const HALL_BUY: &str = "home-hall";
+/// One of the table above, as the JS names it.
 pub const HALL_ENTRY: &str = "home-hall-entry";
+/// One of the table above, as the JS names it.
 pub const HALL_SELL: &str = "home-hall-sell";
 
 /// `homeBuyRows`' ids.
@@ -378,4 +403,5 @@ pub fn checkpoint_landed(c: Option<&Value>) -> bool {
 
 /// `homeMute.js HOME_MUTE_VERB`: the door's two rows for a home hidden for me alone.
 pub const HIDE_ROW: &str = "home-mute-hide";
+/// One of the table above, as the JS names it.
 pub const SHOW_ROW: &str = "home-mute-show";

@@ -155,9 +155,11 @@ pub enum CareerEdit {
 /// table's writes on it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CareerSpec {
+    /// The JS record's `name`.
     pub name: String,
     /// `{ kind: 'monster' | 'class', index }`.
     pub base: Option<(&'static str, i64)>,
+    /// The JS record's `edits`.
     pub edits: Vec<CareerEdit>,
 }
 
@@ -349,20 +351,29 @@ pub fn classic_career_name(id: f64) -> Result<Option<&'static str>, String> {
 /// A `CustomEnemyProperties` (dexTables.js `newCustomProperties`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Props {
+    /// The JS record's `name`.
     pub name: Option<String>,
+    /// The JS record's `career`.
     pub career: Option<String>,
     /// EnemyGroups' name, or the number Enum.Parse kept.
     pub group: Value,
     /// Skills' name, or a number.
     pub language: Value,
+    /// The JS record's `spellbookTable`.
     pub spellbook_table: Option<String>,
+    /// The JS record's `onHitEffect`.
     pub on_hit_effect: f64,
     /// EnemyGenders' name, or a number.
     pub forced_gender: Value,
+    /// The JS record's `isTransparent`.
     pub is_transparent: bool,
+    /// The JS record's `isSkeletal`.
     pub is_skeletal: bool,
+    /// The JS record's `hasRangedAttack`.
     pub has_ranged_attack: bool,
+    /// The JS record's `hasNoSpellAnimations`.
     pub has_no_spell_animations: bool,
+    /// The JS record's `equipmentTable`.
     pub equipment_table: Option<String>,
 }
 
@@ -510,6 +521,7 @@ pub fn new_mobile_enemy(id: f64) -> Row {
 /// What `writeEnemyLine` answers for a line that reached its end.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LineOk {
+    /// The JS record's `careerName`.
     pub career_name: String,
     /// A raw spellbook the line names: (table name, spell ids).
     pub spellbook: Option<(String, Vec<f64>)>,
@@ -517,10 +529,15 @@ pub struct LineOk {
 
 /// writeEnemyLine's context.
 pub struct LineCtx<'a> {
+    /// The JS record's `mobileId`.
     pub mobile_id: f64,
+    /// The JS record's `enemyReplacement`.
     pub enemy_replacement: bool,
+    /// The JS record's `classicReplacement`.
     pub classic_replacement: bool,
+    /// The JS record's `careers`.
     pub careers: &'a Careers,
+    /// The JS record's `lineNumber`.
     pub line_number: usize,
     /// TextManager's classic name for an id (for the messages).
     pub classic_name: &'a dyn Fn(f64) -> Option<String>,
@@ -831,33 +848,46 @@ pub fn write_enemy_line(
 /// A mod enemy as read: its row, props and career name.
 #[derive(Clone, Debug, PartialEq)]
 pub struct DexEnemy {
+    /// The JS record's `row`.
     pub row: Row,
+    /// The JS record's `props`.
     pub props: Props,
+    /// The JS record's `careerName`.
     pub career_name: String,
 }
 
 /// A line of a classic id (kept for its writes over a later mod's row).
 #[derive(Clone, Debug, PartialEq)]
 pub struct ClassicLine {
+    /// The JS record's `tokens`.
     pub tokens: Vec<String>,
+    /// The JS record's `col`.
     pub col: Cols,
+    /// The JS record's `lineNumber`.
     pub line_number: usize,
 }
 
 /// A classic id as the mod edits it: the whole row (none where its line failed), the props and the lines.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ClassicEdit {
+    /// The JS record's `row`.
     pub row: Option<Row>,
+    /// The JS record's `props`.
     pub props: Props,
+    /// The JS record's `lines`.
     pub lines: Vec<ClassicLine>,
 }
 
 /// dexTables.js `readEnemyTables`' answer; every list in the JS Map's order.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct EnemyRead {
+    /// The JS record's `enemies`.
     pub enemies: Vec<(f64, DexEnemy)>,
+    /// The JS record's `classic`.
     pub classic: Vec<(f64, ClassicEdit)>,
+    /// The JS record's `spellbooks`.
     pub spellbooks: Vec<(String, Vec<f64>)>,
+    /// The JS record's `questFoes`.
     pub quest_foes: Vec<(f64, String)>,
 }
 
@@ -879,6 +909,7 @@ pub struct EnemyCtx<'a> {
     pub live_row: &'a dyn Fn(f64) -> Option<Row>,
     /// `hasFoe(questName)`.
     pub has_foe: &'a dyn Fn(&str) -> bool,
+    /// The JS record's `classicName`.
     pub classic_name: &'a dyn Fn(f64) -> Option<String>,
 }
 
@@ -999,6 +1030,7 @@ pub fn dex_default_tables() -> Vec<String> {
 /// One encounter table.
 #[derive(Clone, Debug, PartialEq)]
 pub struct EncTable {
+    /// The JS record's `name`.
     pub name: String,
     /// `null` for a default table.
     pub table_indices: Option<Vec<f64>>,
@@ -1010,6 +1042,7 @@ pub struct EncTable {
 /// index's list of tables (indices into `all`).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct EncounterRead {
+    /// The JS record's `all`.
     pub all: Vec<EncTable>,
     /// (upper-cased name, table) - the IgnoreCaseMap.
     pub tables: Vec<(String, usize)>,

@@ -484,6 +484,22 @@ pub struct GameState {
     pub coin: i64,
 }
 
+impl GameState {
+    /// Whether a state read from loose JSON (a table's frame) can be played and viewed without a panic: three
+    /// holdings and two players, every card the catalog's, every committed play inside the hand and the holdings.
+    /// The JS throws on such a state; check this before handing a deserialized state to any rule here.
+    pub fn well_formed(&self) -> bool {
+        let known = |i: &Inst| card_by_id(&i.id).is_some() && i.form.as_deref().is_none_or(|f| card_by_id(f).is_some());
+        self.holdings.len() == 3
+            && self.players.len() == 2
+            && self.holdings.iter().all(|h| card_by_id(&h.id).is_some() && h.sides.iter().flatten().all(known))
+            && self.players.iter().all(|p| {
+                p.deck.iter().chain(&p.hand).chain(&p.discard).all(known)
+                    && p.plays.iter().flatten().all(|x| x.card < p.hand.len() && x.holding < 3)
+            })
+    }
+}
+
 type Ref = (usize, usize, usize);
 
 fn holding_card(st: &GameState, h: usize) -> &'static Card {

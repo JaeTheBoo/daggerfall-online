@@ -122,9 +122,13 @@ fn person_tables(race: &str) -> ([[i64; 4]; 2], [[i64; 4]; 2]) {
 /// `rrResidentVariant`'s answer.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ResidentVariant {
+    /// The JS record's `textureArchive`.
     pub texture_archive: i64,
+    /// The JS record's `textureRecord`.
     pub texture_record: i64,
+    /// The JS record's `faceIndex`.
     pub face_index: f64,
+    /// The JS record's `gender`.
     pub gender: i64,
 }
 
@@ -160,16 +164,22 @@ pub fn rr_resident_variant(
 /// The interior person (`pn`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct InteriorPerson {
+    /// The JS record's `textureArchive`.
     pub texture_archive: f64,
+    /// The JS record's `textureRecord`.
     pub texture_record: f64,
+    /// The JS record's `factionId`.
     pub faction_id: f64,
 }
 
 /// `rrVariantPerson`'s answer: the new picture, and (a resident) the face to write for the flat it was born as.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct VariantPick {
+    /// The JS record's `textureArchive`.
     pub texture_archive: i64,
+    /// The JS record's `textureRecord`.
     pub texture_record: i64,
+    /// The JS record's `faceOverride`.
     pub face_override: Option<f64>,
 }
 

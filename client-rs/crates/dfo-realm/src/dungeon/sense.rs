@@ -25,7 +25,9 @@ pub const SENSE_FORM: &[(&str, [f64; 3])] =
     &[("use", [1.0, 1.0, 0.0]), ("door", [1.2, 0.0, 0.0]), ("find", [0.4, 0.0, 1.0]), ("secret", [0.25, 1.6, 0.35])];
 /// `SENSE_CARD_MIN`, `SENSE_CARD_W_MAX`, `SENSE_CARD_H_MAX`.
 pub const SENSE_CARD_MIN: f64 = 0.5;
+/// One of the table above, as the JS names it.
 pub const SENSE_CARD_W_MAX: f64 = 2.4;
+/// One of the table above, as the JS names it.
 pub const SENSE_CARD_H_MAX: f64 = 2.8;
 // shortcut: private copy of player/activate.js:PICK_PARDON_M, dedupe at merge.
 const PICK_PARDON_M: f64 = 0.15;
@@ -87,8 +89,11 @@ pub fn box_distance(b: &Aabb, p: [f64; 3]) -> f64 {
 /// A glow card: its foot's middle, width and height.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Card {
+    /// The JS record's `at`.
     pub at: [f64; 3],
+    /// The JS record's `w`.
     pub w: f64,
+    /// The JS record's `h`.
     pub h: f64,
 }
 
@@ -144,9 +149,13 @@ pub fn in_plain_sight(collider: &dyn Raycast, eye: [f64; 3], b: &Aabb, skip: Opt
 /// One find: its key, kind, distance and card.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SenseFind {
+    /// The JS record's `key`.
     pub key: String,
+    /// The JS record's `kind`.
     pub kind: &'static str,
+    /// The JS record's `d`.
     pub d: f64,
+    /// The JS record's `card`.
     pub card: Card,
 }
 
@@ -300,19 +309,28 @@ pub fn sense_marks<T: Clone>(echo: &[T], sense: &[T], key: &dyn Fn(&T) -> &str, 
 /// One mark the glow pass draws.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SenseMark {
+    /// The JS record's `key`.
     pub key: String,
+    /// The JS record's `at`.
     pub at: [f64; 3],
+    /// The JS record's `w`.
     pub w: f64,
+    /// The JS record's `h`.
     pub h: f64,
+    /// The JS record's `rgb`.
     pub rgb: [f64; 3],
+    /// The JS record's `gain`.
     pub gain: f64,
+    /// The JS record's `form`.
     pub form: [f64; 3],
 }
 
 /// `createSensePulse({ hold, fade })`: what a pulse lit and since when.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SensePulse {
+    /// The JS record's `hold`.
     pub hold: f64,
+    /// The JS record's `fade`.
     pub fade: f64,
     at: f64,
     finds: Vec<SenseFind>,
