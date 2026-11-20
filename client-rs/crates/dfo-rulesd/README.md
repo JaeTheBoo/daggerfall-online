@@ -120,14 +120,8 @@ Skipped, glue:
 - qlEliteFoe hearEliteFoesIn: a kill listener.
 - qlLaw questlinesOn and startStamp: a prefs read.
 
-Not reached: free disk fell below the brief's 8 GB stop line during the final checks (7.2 GB). These are left:
-
-- sceneMount: the spots, rings and mount plan.
-- markerCuration: the curated-marker table and spots.
-- questRepair: the put-back plan, the relays and the repair text.
-- qlLineRunner rows and waitingWords, and qlLines opensWords.
-
-sceneMount's freeQuestStand needs freeLodgedFeet, and no crate ports that yet.
+Not reached in the first run, ported in the second (below): sceneMount, markerCuration, questRepair, and qlLineRunner's
+rows and waitingWords and qlLines' opensWords.
 
 CLIENT-DECIDES (ported; the server should own them):
 
@@ -148,6 +142,57 @@ DEAD? (src imports nothing of these; only tools and tests use them):
 - qlFamilies LIST_GROUP_FAMILY and UNLISTED_FAMILY: used in tools/qlCheck.mjs, tools/qlSheetDraft.mjs and the
   ql1_sheets and start1_bay tests.
 - qlLaw BINDING_KINDS and bindingSymbols: used only in tools/qlSheetLaw.mjs.
+
+## quest and questlines, second run (sceneMount, questRepair, markerCuration, the questlines rows)
+
+Each module below has a test, `tests/quest_*.rs`, that holds it to the JS. The tests read
+`conformance/fixtures/rulesd/quest_*.json`, which `conformance/rulesd/quest_*.mjs` writes. The walk, repair and
+curation parts parse the vendored quests on both sides (`quest_kit.mjs`, `tests/quest_kit/`) and give them the same
+seeded state; the world's answers (rays, packs, dungeon builds, the map) are recorded stand-ins that the Rust side
+replays.
+
+Ported (Rust module -> JS file):
+
+- `quest/scene_mount.rs` -> `quest/sceneMount.js`: the mount's walk over the site links (`MountHost` stands each
+  target; a load stands no foe; a foe stands while kills < spawns; the per-link snapshot quirk kept), the billboard
+  pick, the marker's scene position, `sceneMarkerOf`, the stand box and activation targets, the backstop, crowd-clear
+  and beside spots, `freeQuestStand` and PlaceFoeFreely's ring. The double-stand guard compares quest uid and symbol
+  name: after the JS's relink, the same symbol object means exactly that.
+- `quest/quest_repair.rs` -> `quest/questRepair.js`: the put-back plan (targeted names, gone on purpose, placement
+  intents), the links, the reveals, the topics, the mount, the online, moved-layout and built-dungeon re-lays, and the
+  repair's line. dfo-quest's `assign_quest_resource` and `create_site_link` are crate-private, so the pin and the
+  link come in through `RepairHost`, with the map, topics, pack and dungeon reads.
+- `quest/marker_curation.rs` -> `quest/markerCuration.js`: the curated-marker table, `curatedMarkerSpot`,
+  `curateSiteMarkers` (the old position kept as `curatedFrom` in the marker's saved fields) and `mendedFoeSpot`. The
+  pack registry's answer comes in as `carries(pack, file)`.
+- `questlines/line_rows.rs` -> `questlines/qlLineRunner.js` rows and waitingWords, and `questlines/qlLines.js`
+  opensWords. It reads dfo-quest's layer records; the step quests and the refusals come in as closures. The lines'
+  leads and givers are a table here, because dfo-quest's `Line` has no lead or giver.
+
+Skipped (glue or DRAW):
+
+- sceneMount `sceneMarkerMover` and `rideSceneMarker`: they read the ActionSystem's live object and write the stand's
+  draw batch.
+- freeLodgedFeet (characters/foeSpacing.js) is not ported: it reads which side of a face a ray met, and dfo-motor's
+  `RayHit` does not carry that. `free_quest_stand` takes it as a closure.
+
+Departures (named in the modules):
+
+- The JS's dangling-quest throw in the walk has no Rust case: dfo-quest keeps each link in its own quest.
+- The repair matches an item given to a foe by its symbol, because dfo-quest queues symbols, not world items.
+- `site_marker_spots` sorts a NaN distance last. The JS's order for that case depends on the engine.
+- The repair and relay functions take `impl IntoIterator<Item = &mut Quest>`. dfo-quest's `Machine` has no
+  `iter_mut`, so a host that holds a Machine calls the one-quest functions through `quest_mut`.
+
+CLIENT-DECIDES (ported; the server should own them):
+
+- `src/systems/quest/questRepair.js:133`: the repair pins a quest's resource to a marker again. The server needs to
+  re-place it and send the placement.
+- `src/systems/quest/questRepair.js:363`: the repair makes a site link. The server needs to own the quest's links.
+- `src/systems/quest/sceneMount.js:534`: PlaceFoeFreely rolls a quest foe's spawn spot on the client's dice. The
+  server needs to roll it, or check the spot.
+
+DEAD?: none. Each export is read in src, or in its own file by an export that src reads.
 
 ## systems (the other src/systems files)
 
