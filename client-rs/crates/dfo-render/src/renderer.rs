@@ -13,7 +13,9 @@ use crate::banner::{Banner, BannerPass};
 use crate::camera::Camera;
 use crate::fx::{FxFrame, FxPass};
 use crate::gpu::Gpu;
-use crate::scene::{BillboardBatch, BlendedBatch, FlatBlend, MeshData, SceneData, ScenePasses, WaterFrame, WaterSheet};
+use crate::scene::{
+    BillboardBatch, BlendedBatch, FlatBlend, FlatFx, MeshData, SceneData, ScenePasses, WaterFrame, WaterSheet,
+};
 use crate::sky::SkyPanorama;
 use crate::textures::{upload_rgba, TexKey, TextureStore};
 use crate::water::WaterPass;
@@ -166,6 +168,8 @@ struct GpuBatch {
     ibuf: wgpu::Buffer,
     index_count: u32,
     size: wgpu::BindGroup,
+    /// billboard.wgsl's Batch block, rewritten in place by [`Renderer::set_batch_fx`].
+    block: wgpu::Buffer,
     texture: TexKey,
     /// The mean of the bases: the blended phase sorts by it, as the JS by a batch's origin.
     centre: [f32; 3],
@@ -644,7 +648,7 @@ impl Renderer {
             }
         }
         let device = &gpu.device;
-        // billboard.wgsl's Batch: the size, uSpectral, uConceal.
+        // billboard.wgsl's Batch: the size, uSpectral, uConceal, then the tells (none until set_batch_fx).
         let (spectral, conceal) = match blend {
             Some(FlatBlend::Spectral) => (1.0, [0.0; 4]),
             Some(FlatBlend::Conceal { mode, opacity, seconds, phase }) => {
@@ -653,13 +657,16 @@ impl Renderer {
             None => (0.0, [0.0; 4]),
         };
         #[rustfmt::skip]
-        let block: [f32; 12] = [
+        let block: [f32; 20] = [
             batch.size[0], batch.size[1], 0.0, 0.0,
             spectral, 0.0, 0.0, 0.0,
             conceal[0], conceal[1], conceal[2], conceal[3],
+            0.0, 0.0, 0.0, 0.0,
+            0.0, 0.0, 0.0, 0.0,
         ];
-        let (_, size) = uniform_group(device, &self.draw_layout, bytemuck::cast_slice(&block));
+        let (block, size) = uniform_group(device, &self.draw_layout, bytemuck::cast_slice(&block));
         Some(GpuBatch {
+            block,
             vbuf: buffer(device, bytemuck::cast_slice(&verts), wgpu::BufferUsages::VERTEX),
             ibuf: buffer(device, bytemuck::cast_slice(&idx), wgpu::BufferUsages::INDEX),
             index_count: idx.len() as u32,
@@ -667,6 +674,15 @@ impl Renderer {
             texture: batch.texture,
             centre,
         })
+    }
+
+    /// A foe's tells on the opaque flat batch at `index` (the scene's billboards in order, empty ones skipped), for the
+    /// frames that follow until the next scene. An index past the batches is ignored.
+    pub fn set_batch_fx(&self, gpu: &Gpu, index: usize, fx: FlatFx) {
+        let Some(b) = self.batches.get(index) else { return };
+        let g = fx.glint;
+        let tells = [fx.hit_flash, fx.elite_glow, fx.elite_time, 0.0, g[0], g[1], g[2], g[3]];
+        gpu.queue.write_buffer(&b.block, 48, bytemuck::cast_slice(&tells));
     }
 
     /// The frame's group 0 layout, for a host's own pass ([`WorldPasses`]) to build its pipelines on.

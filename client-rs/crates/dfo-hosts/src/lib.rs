@@ -15,6 +15,7 @@
 //! - [`ambient_motion`]: the creatures' flight, perching, flocks, runners, butterflies and fireflies.
 //! - [`windfall`]: the leaves' sway and picks.
 //! - [`windfall_effects`]: Windfall's wind sounds and leaf and snow flows (systems/windfallEffects.js).
+//! - [`windfall_particles`]: the three particle systems those flows run (render/windfallParticles.js).
 //! - [`ambience_view`]: Better Ambience's camera shake and dungeon fog (systems/betterAmbience.js).
 //! - [`snowfall`]: when snow falls and lies, and the box it builds over.
 //! - [`npc_marks`]: the marks over people who offer a service or a quest.
@@ -61,3 +62,4 @@ pub mod wind_drive;
 pub mod windfall;
 pub mod windfall_effects;
 pub mod windfall_model;
+pub mod windfall_particles;

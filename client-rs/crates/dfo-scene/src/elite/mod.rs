@@ -3,6 +3,7 @@
 
 pub mod atmos;
 pub mod fall;
+pub mod floors;
 pub mod ground;
 pub mod hero;
 pub mod keyart;

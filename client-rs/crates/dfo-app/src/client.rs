@@ -95,6 +95,11 @@ pub struct Client {
     pub world: world::frame::WorldFrame,
     /// A place no place of the world names (the offline Elite Gate hall), shown while the source names none.
     pub staged: Option<Loaded>,
+    /// The Travel Options follow journey and its junction map (junction.rs), over Basic Roads' net.
+    pub junction: crate::junction::JunctionHost,
+    roads: Option<std::rc::Rc<crate::junction::NetRoads>>,
+    /// The opaque flat batches a mobile with tells holds alone: (the renderer's batch index, the mobile).
+    fx_batches: Vec<(usize, u64)>,
 }
 
 impl Client {
@@ -148,6 +153,9 @@ impl Client {
             lights_rate: Rate::new(LIGHTS_HZ),
             world: world::frame::WorldFrame::new(format),
             staged: None,
+            junction: crate::junction::JunctionHost::new(&crate::junction::default_bag()),
+            roads: crate::junction::load_roads(&crate::junction::default_bag()),
+            fx_batches: Vec::new(),
         }
     }
 
@@ -202,6 +210,7 @@ impl Client {
         self.prev_eye = eye;
         self.acc = 0.0;
         self.lighting = if demo { world::demo_lighting() } else { loaded.lighting(eye, yaw, self.source.view().torch) };
+        self.world.new_place();
         self.loaded = Some(loaded);
         self.shown = Some(want);
         self.update_sky(gpu);
@@ -303,6 +312,37 @@ impl Client {
         self.cam.pitch = self.input.pitch;
     }
 
+    /// The follow key (Travel Options' FollowPathsKey): the journey down the path ahead, or the junction map flipped
+    /// off a path.
+    pub fn follow_key(&mut self) {
+        self.junction_step(true);
+    }
+
+    /// The follow journey's frame on the world's ground (`key`: the follow key pressed): the junction map turned with
+    /// the heading, its words said, and the feed's junction filled while the map is up. Off a ground it is empty.
+    fn junction_step(&mut self, key: bool) {
+        use crate::junction::{SharedRoads, WorldFollow};
+        use dfo_travel::follow::FollowEvent;
+        let Some(origin) = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin()) else {
+            self.panels.feed.junction = None;
+            return;
+        };
+        let (world, pixel, yaw_deg) = WorldFollow::at(self.cam.eye, self.cam.yaw, origin);
+        let location = match &self.source.view().place {
+            Some(Place::Exterior { location, .. }) if !location.is_empty() => Some(location.clone()),
+            _ => None,
+        };
+        let host = WorldFollow { world, pixel, yaw_deg, roads: self.roads.as_deref(), location };
+        let events = if key { self.junction.follow_key(&host) } else { self.junction.frame(&host) };
+        for e in events {
+            if let (FollowEvent::Say(text), Some(h)) = (e, &mut self.hud) {
+                h.text.say(text);
+            }
+        }
+        // shortcut: no place is marked on the junction map until the world's travel map marks one.
+        self.panels.feed.junction = self.roads.clone().and_then(|r| self.junction.feed(0, Box::new(SharedRoads(r))));
+    }
+
     /// One frame of `dt` seconds of real time.
     pub fn frame(&mut self, gpu: &Gpu, dt: f64) -> Result<(), String> {
         let dt = if dt.is_finite() { dt.clamp(0.0, MAX_DT) } else { 0.0 };
@@ -336,6 +376,8 @@ impl Client {
             self.update_sky(gpu);
         }
         self.place_camera();
+        self.junction_step(false);
+        self.world.step_tells(self.clock_ms);
         self.screens.watch(&Ctx::of(&*self.source));
         self.screens.frame(dt, &Ctx::of(&*self.source));
         self.panels_frame(dt);
@@ -385,12 +427,18 @@ impl Client {
             self.sprite_dt = 0.0;
         } else if self.mobiles_rate.due(now, self.mobiles_fresh) {
             let mut up = Vec::new();
-            let drawn = self.sprites.update(mobiles, self.sprite_dt, self.cam.eye, &mut up);
+            let tells = &self.world.scene.foes;
+            let shows = |id: u64| tells.iter().any(|f| f.id == id);
+            let drawn = self.sprites.update(mobiles, self.sprite_dt, self.cam.eye, &mut up, &shows);
             upload(&mut self.renderer, gpu, up);
             self.mobiles_drawn = !drawn.opaque.is_empty() || !drawn.spectral.is_empty();
             if self.opaque_drawn || !drawn.opaque.is_empty() {
                 // dfo-render replaces its whole scene: the static part goes up again with this turn's mobiles.
                 let n = self.scene.billboards.len();
+                // The renderer's batch index: the scene's non-empty ones come first.
+                let first = self.scene.billboards.iter().filter(|b| !b.bases.is_empty()).count();
+                self.fx_batches =
+                    drawn.owners.iter().enumerate().filter_map(|(i, o)| o.map(|id| (first + i, id))).collect();
                 self.opaque_drawn = !drawn.opaque.is_empty();
                 self.scene.billboards.extend(drawn.opaque);
                 let r = self.renderer.load_scene(gpu, &self.scene);
@@ -444,7 +492,13 @@ impl Client {
         // The scene hosts step as the frame is drawn: they read the camera and the world image's size.
         let weather = self.source.view().weather.clone();
         let layout = self.renderer.frame_layout();
-        self.world.frame(gpu, layout, &self.lighting, &self.cam, self.clock_ms, &weather, (width, height));
+        let land =
+            self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g as &dyn crate::world::frame::GroundQuery);
+        self.world.sea = self.sea;
+        self.world.frame(gpu, layout, &self.lighting, &self.cam, self.clock_ms, &weather, (width, height), land);
+        for &(i, id) in &self.fx_batches {
+            self.renderer.set_batch_fx(gpu, i, self.world.foe_fx.get(&id).copied().unwrap_or_default());
+        }
         self.renderer.render_with(gpu, target, width, height, &self.cam, &self.world.lighting, &self.world);
         // The classic windows hide the HUD while they are up; under the Enhanced skins its bars are the enhanced HUD's.
         let bars = !self.skin().is_enhanced();
