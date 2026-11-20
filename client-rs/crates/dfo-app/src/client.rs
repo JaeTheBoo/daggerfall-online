@@ -194,6 +194,7 @@ impl Client {
         self.screens.set_town(loaded.town.clone());
         self.panels.feed.town_map = loaded.town.clone();
         self.scene = std::mem::take(&mut loaded.scene);
+        self.panels.feed.automap = (loaded.kind == Kind::Dungeon).then(|| crate::panels::automap::feed_of(&self.scene));
         self.renderer.load_scene(gpu, &self.scene)?;
         // load_scene keeps the last place's water: the new place's goes up in its stead.
         self.show_water(gpu, loaded.ground.as_ref().map_or_else(Vec::new, |g| g.water()))?;
@@ -523,6 +524,9 @@ impl Client {
     /// for.
     fn panels_frame(&mut self, dt: f64) {
         let skin = self.skin();
+        if let Some(a) = self.panels.feed.automap.as_mut() {
+            a.world.player = Some(crate::panels::automap::player_of(&self.source.view().pose));
+        }
         let player = Ctx::of(&*self.source).player;
         let free = !self.screens.is_open();
         self.panels.watch(player, skin, free);
@@ -695,10 +699,11 @@ impl Client {
     pub fn sample_feed(&mut self, gpu: &Gpu) {
         let Some(art) = self.screens.art.as_mut() else { return };
         let ui = &mut art.ui;
-        let town_map = self.panels.feed.town_map.take();
+        let (town_map, automap) = (self.panels.feed.town_map.take(), self.panels.feed.automap.take());
         self.panels.feed = crate::panels::samples::feed(&mut |i| ui.upload(gpu, i.width, i.height, &i.rgba));
-        // The town the player stands in is the place's own, not a sample.
+        // The town the player stands in, and the dungeon's sheet, are the place's own, not samples.
         self.panels.feed.town_map = town_map;
+        self.panels.feed.automap = automap;
     }
 
     /// The pad's and touch's requests, answered the way the keyboard's and mouse's are.

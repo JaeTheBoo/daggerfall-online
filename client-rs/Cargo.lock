@@ -563,6 +563,7 @@ dependencies = [
  "dfo-realm",
  "dfo-render",
  "dfo-scene",
+ "dfo-society",
  "dfo-sysb",
  "dfo-terrain",
  "dfo-travel",
