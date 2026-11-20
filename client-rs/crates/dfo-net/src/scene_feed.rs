@@ -53,7 +53,7 @@ pub struct EliteRow {
 }
 
 /// The relay's words the world frame reads.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct SceneBook {
     /// starHeldKey -> the cell's last ledger word (`st`).
     ledgers: HashMap<String, Value>,
@@ -77,6 +77,20 @@ impl Default for SceneBook {
             circle: None,
         }
     }
+}
+
+/// The world frame's relay rows at one instant ([`crate::intent::NetWorld::scene_rows_at`], and boxed through
+/// `WorldSource::scene_rows`): the scene's words to read the stars, the Rocket and the Elite circle from (the scene
+/// passes its own sites, hearts and anchor), and the foes' tells.
+#[derive(Clone, Debug)]
+pub struct SceneRows {
+    pub scene: SceneBook,
+    pub foes: Vec<crate::foe_feed::FoeTell>,
+    /// The Gate's court frame, courts and telegraph shapes (`WorldScene.gate`).
+    pub gate: Option<crate::gate_feed::GateFloorRow>,
+    /// `SectionRows.siege` and `SectionRows.camps`; the dragon needs the scene's site (`NetWorld::sections`).
+    pub siege: Vec<dfo_events::siege::link::SiegeNpc>,
+    pub camps: Vec<crate::section_feed::CampRow>,
 }
 
 /// starfallClient.js `starHeldKey(n, s, px, py)` over the word's raw fields (`${n}.${s}@${px},${py}`): a field that
