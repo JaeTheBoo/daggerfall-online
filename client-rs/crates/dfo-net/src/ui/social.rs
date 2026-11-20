@@ -425,12 +425,6 @@ fn id_ok(s: &str) -> bool {
     (4..=40).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
 }
 
-/// `HANDLE_RE`: a letter, then 2 to 23 UTF-16 units that are not white space.
-fn handle_ok(h: &str) -> bool {
-    let units = h.encode_utf16().count();
-    h.starts_with(|c: char| c.is_ascii_alphabetic()) && (3..=24).contains(&units) && !h.chars().any(js_space)
-}
-
 /// `wire.js` wordsLine.
 fn words_line(line: &str) -> String {
     let seen = visible_text_str(&line.replace('\t', " "));
@@ -469,7 +463,7 @@ fn letter_words(subject: &str, body: &str) -> Option<(String, String)> {
 fn send_letter(to: &str, account: Option<&str>, subject: &str, body: &str) -> UiRoute {
     let to_account = account.filter(|a| id_ok(a));
     let handle = to.trim_matches(js_space);
-    if to_account.is_none() && !handle_ok(handle) {
+    if to_account.is_none() && !dfo_wire::account::handle_shape_ok(handle) {
         return UiRoute::Window;
     }
     let Some((s, b)) = letter_words(subject, body) else {
