@@ -69,6 +69,8 @@ struct Args {
     pose: Option<Pose>,
     snapshot: Option<String>,
     frames: u32,
+    /// `--size WxH`: the snapshot's size (960x540 when absent), to match a JS shot.
+    size: Option<(u32, u32)>,
     no_intro: bool,
     /// The offline viewer walks no sample creatures (for clean shots of a place).
     no_mobiles: bool,
@@ -192,6 +194,10 @@ fn parse(args: &[String]) -> Result<Args, String> {
     if let Some(t) = out.skin.as_deref().filter(|t| panels::Skin::parse(t).is_none()) {
         return Err(format!("--skin takes classic, enhanced-plain or enhanced, not {t}"));
     }
+    if let Some(v) = value("--size")? {
+        let wh = v.split_once('x').and_then(|(w, h)| Some((w.parse().ok()?, h.parse().ok()?)));
+        out.size = Some(wh.ok_or_else(|| format!("--size takes WxH, not {v}"))?);
+    }
     out.frames = value("--frames")?.map(|v| v.parse().map_err(|e| format!("--frames: {e}"))).transpose()?.unwrap_or(0);
     Ok(out)
 }
@@ -199,7 +205,10 @@ fn parse(args: &[String]) -> Result<Args, String> {
 fn main() {
     let raw: Vec<String> = std::env::args().collect();
     let result = parse(&raw).map_err(Into::into).and_then(|args| match &args.snapshot {
-        Some(out) => snapshot(out, 960, 540, &args),
+        Some(out) => {
+            let (w, h) = args.size.unwrap_or((960, 540));
+            snapshot(out, w, h, &args)
+        }
         None => run_window(args),
     });
     if let Err(e) = result {

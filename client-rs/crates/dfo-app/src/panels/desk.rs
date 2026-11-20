@@ -8,6 +8,7 @@ use dfo_ui::hud::Art;
 use dfo_ui::image::{load_img_art, UiImage};
 use dfo_ui::{Quads, TexId};
 use dfo_ui_desk::bank::{BankPurchaseWindow, PurchaseArt, PurchaseRequest};
+use dfo_ui_desk::captain::{CaptainLaw, CaptainSky, CaptainSkyData};
 use dfo_ui_desk::iconpicker::{SpellIconPicker, CLASSIC_ICONS_HEADER};
 use dfo_ui_desk::itemmaker::{ItemMakerArt, ItemMakerWindow, MakerRequest};
 use dfo_ui_desk::lockpick::{LockRequest, LockpickWindow};
@@ -62,6 +63,7 @@ pub fn make(id: PanelId, f: &Feed, _p: &Player) -> Option<Box<dyn Panel>> {
             Box::new(Stats(card, None))
         }
         PanelId::Sky if f.sky.is_some() => Box::new(Sky(None)),
+        PanelId::Captain if f.captain.is_some() => Box::new(Captain(None, Vec::new())),
         PanelId::Coven if f.coven => Box::new(Coven(CovenWindow::default(), false, Vec::new())),
         PanelId::PvpMenu if f.pvp_kit.is_some() => {
             let mut m = PvpSpellMenu::default();
@@ -475,6 +477,107 @@ impl Panel for Sky {
         let Some(s) = c.feed.sky.as_deref() else { return };
         let win = self.0.get_or_insert_with(|| SkyWindow::new(s, c.w, c.h, false));
         win.draw(q, c.font, s, up);
+    }
+}
+
+/// captainTree.js's law (dfo-sysb), which the captain's sky asks for its holds, ways and sums.
+pub struct SysbLaw;
+
+impl CaptainLaw for SysbLaw {
+    fn held(&self, ids: &[String], points: i64) -> Vec<String> {
+        let pts = if points == i64::MAX { f64::INFINITY } else { points as f64 };
+        captain_tree::held_stars(&serde_json::json!(ids), pts).into_iter().map(String::from).collect()
+    }
+    fn way_to(&self, held: &[String], id: &str) -> Option<Vec<String>> {
+        captain_tree::way_to(&serde_json::json!(held), id).map(|w| w.into_iter().map(String::from).collect())
+    }
+    fn takes_back(&self, held: &[String], id: &str) -> Vec<String> {
+        captain_tree::takes_back(&serde_json::json!(held), id).into_iter().map(String::from).collect()
+    }
+    fn star_stats(&self, held: &[String]) -> Vec<(String, f64)> {
+        let s = captain_tree::star_stats(&serde_json::json!(held));
+        captain_tree::CAPTAIN_STATS.iter().zip(s).map(|(k, v)| (k.to_string(), v)).collect()
+    }
+}
+
+use dfo_sysb::naval::captain_tree;
+
+/// The sky's stars and lines from dfo-sysb's captain tree, with the captain's level and the ledger's tree.
+pub fn captain_data(captain: dfo_ui_desk::captain::CaptainInfo, committed: Vec<String>) -> CaptainSkyData {
+    use dfo_ui_desk::captain::CaptainStar;
+    use dfo_ui_world::firmament::NodeKind;
+    let kind = |k: &str| match k {
+        "start" => NodeKind::Start,
+        "notable" => NodeKind::Notable,
+        "keystone" => NodeKind::Keystone,
+        _ => NodeKind::Small,
+    };
+    CaptainSkyData {
+        stars: captain_tree::captain_stars()
+            .iter()
+            .map(|st| CaptainStar {
+                id: st.id.into(),
+                sec: st.sec.into(),
+                kind: kind(st.kind),
+                x: st.pos[0],
+                y: st.pos[1],
+                stats: st.stats.iter().map(|(k, v)| (k.to_string(), *v)).collect(),
+            })
+            .collect(),
+        edges: captain_tree::captain_edges().into_iter().map(|(a, b)| (a.into(), b.into())).collect(),
+        captain,
+        committed,
+    }
+}
+
+/// The captain's stars (the ship's captain window): the revenant sky's window over the captain tree; a commit goes to
+/// the ledger as `setTree`, and the ledger's new tree answers the window.
+struct Captain(Option<SkyWindow>, Vec<String>);
+
+impl Panel for Captain {
+    fn id(&self) -> PanelId {
+        PanelId::Captain
+    }
+    fn input(&mut self, ev: PEv, c: &PCtx) -> Out {
+        let Some(d) = c.feed.captain.as_ref() else { return Out::Close };
+        let s = CaptainSky::new(d.clone(), &SysbLaw);
+        let win = self.0.get_or_insert_with(|| SkyWindow::new(&s, c.w, c.h, false));
+        let r = match ev {
+            PEv::Key { code, .. } => win.key(&s, code),
+            PEv::Down { x, y, right, .. } => win.pointer_down(&s, x, y, right),
+            PEv::Move { x, y, .. } => {
+                win.pointer_move(&s, x, y);
+                None
+            }
+            PEv::Up { x, y, .. } => win.pointer_up(&s, x, y),
+            PEv::Wheel { dy, x, y } => {
+                win.wheel(x, y, dy);
+                None
+            }
+            PEv::Lost => {
+                win.cancel();
+                None
+            }
+            _ => None,
+        };
+        match r {
+            Some(SkyRequest::Close) => Out::Close,
+            Some(SkyRequest::Commit(ids)) => Out::Send(ask(PanelId::Captain, "setTree", ids)),
+            Some(SkyRequest::Click) | None => Out::None,
+        }
+    }
+    fn draw(&mut self, q: &mut Quads, c: &PCtx, up: &mut dyn FnMut(&UiImage) -> TexId) {
+        let Some(d) = c.feed.captain.as_ref() else { return };
+        let s = CaptainSky::new(d.clone(), &SysbLaw);
+        let win = self.0.get_or_insert_with(|| SkyWindow::new(&s, c.w, c.h, false));
+        // The ledger's tree moved: the window's commit is answered.
+        if self.1 != d.committed {
+            if !self.1.is_empty() {
+                win.committed(&s, Ok(d.committed.clone()));
+            }
+            self.1 = d.committed.clone();
+        }
+        win.draw(q, c.font, &s, up);
     }
 }
 

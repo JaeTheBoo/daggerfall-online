@@ -12,6 +12,7 @@
 pub mod cards;
 pub mod controls_pop;
 pub mod desk;
+pub mod dial;
 pub mod enh;
 pub mod feed;
 pub mod grimoire;
@@ -136,6 +137,7 @@ panel_ids! {
     Profile = "profile",
     Stats = "stats",
     Sky = "sky",
+    Captain = "captain",
     PvpMenu = "pvpmenu",
     Coven = "coven",
     BankLedger = "bankledger",
@@ -150,6 +152,7 @@ panel_ids! {
     Wait = "wait",
     Overhauls = "overhauls",
     Enhanced = "enh",
+    QuickDial = "dial",
 }
 
 /// What a window reads while it answers or draws.
@@ -181,6 +184,8 @@ pub struct PCtx<'a> {
     pub doll: Option<TexId>,
     /// The player's own settings (the Enhanced settings rows read them).
     pub store: &'a Store,
+    /// The DFO Grimoire dress is worn.
+    pub grimoire: bool,
 }
 
 impl<'a> PCtx<'a> {
@@ -222,6 +227,7 @@ impl<'a> PCtx<'a> {
             vitals: dfo_intent::Hud::default(),
             doll: None,
             store: &STORE,
+            grimoire: false,
         }
     }
 }
@@ -468,6 +474,7 @@ macro_rules! ctx {
             vitals: $s.vitals,
             doll: $doll,
             store: $store,
+            grimoire: $s.grimoire,
         }
     };
 }
@@ -641,6 +648,7 @@ impl Panels {
             .or_else(|| panes::make(id, &self.feed, player))
             .or_else(|| cards::make(id, &self.feed, player))
             .or_else(|| uicards::make(id, &self.feed, player))
+            .or_else(|| dial::make(id, &self.feed, player))
     }
 
     pub fn close(&mut self) {
@@ -689,6 +697,10 @@ impl Panels {
         }
         if has("AutoMap") && held {
             return Some(if inside { PanelId::HeldDungeon } else { PanelId::HeldTown });
+        }
+        // pixelDial.js `openPixelDial`: the quick dial is the Enhanced skins' only.
+        if has("QuickDial") && skin.is_enhanced() {
+            return Some(PanelId::QuickDial);
         }
         [("ActivateCursor", PanelId::Chat), ("SocialInteract", PanelId::Social), ("Professions", PanelId::Professions)]
             .into_iter()

@@ -58,6 +58,7 @@ pub const DEFAULTS: &[(&str, &str)] = &[
     ("Digit3", "QuickSpell"),
     ("Digit4", "QuickOffHand"),
     ("KeyE", "Interact"),
+    ("Tab", "QuickDial"),
     ("Digit5", "Hotbar5"),
     ("Digit6", "Hotbar6"),
     ("Digit7", "Hotbar7"),

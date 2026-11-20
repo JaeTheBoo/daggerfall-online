@@ -76,6 +76,9 @@ pub fn fill(f: &mut Feed) {
         },
     ));
     f.stats_card = Some(wanderer());
+    // client-rs/conformance/shots/uia/desk-captain.js: level 4, 1,234 of 2,500 XP, three points, two stars held.
+    let info = dfo_ui_desk::captain::CaptainInfo { xp: 1234.0, level: 4, points: 3, next: Some(2500.0) };
+    f.captain = Some(crate::panels::desk::captain_data(info, vec!["helm".into(), "m_way1".into()]));
     if let Ok(rv) = Revenant::load() {
         f.sky = Some(Box::new(rv));
     }
