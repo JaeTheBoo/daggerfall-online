@@ -4,10 +4,11 @@
 //! A route carries only what the player chose (ids, rows, keys, counts). Prices, amounts and outcomes are the
 //! server's: no route names one. A press the JS keeps on its own page (a tab, a scroll, a close) routes to
 //! [`UiRoute::Window`]; one the JS hands to another of its own windows or game steps routes to [`UiRoute::Local`].
-//! Each window family has its own file: `social` (dfo-ui-social), `systems` (dfo-ui-systems) and `world`
-//! (dfo-ui-world). `args` holds the helpers every family reads its arguments with.
+//! Each window family has its own file: `social` (dfo-ui-social), `systems` (dfo-ui-systems), `world`
+//! (dfo-ui-world) and `enh` (dfo-ui-enhanced, the hotbar and the Spire's HUD). `args` holds the helpers every family reads its arguments with.
 
 pub mod args;
+pub mod enh;
 pub mod rids;
 pub mod social;
 pub mod systems;
@@ -51,6 +52,7 @@ pub struct UiBooks {
     pub social: social::SocialBooks,
     pub systems: systems::SystemsBooks,
     pub world: world::WorldBooks,
+    pub enh: enh::EnhBooks,
 }
 
 /// The request `ask` makes, as the JS sends it for the same press.
@@ -59,5 +61,6 @@ pub fn route(ask: &UiAsk, books: &mut UiBooks) -> UiRoute {
     social::route(&ask.screen, &ask.verb, &a, &mut books.social)
         .or_else(|| systems::route(&ask.screen, &ask.verb, &a, &books.systems))
         .or_else(|| world::route(&ask.screen, &ask.verb, &a, &books.world))
+        .or_else(|| enh::route(&ask.screen, &ask.verb, &a, &books.enh))
         .unwrap_or(UiRoute::Refused)
 }

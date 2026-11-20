@@ -5,6 +5,7 @@
 //! region are past the Iliac Bay (region 61, pixel 1650,-220). Every other press is in the table below.
 
 use dfo_intent::UiAsk;
+use dfo_net::ui::enh::PostHead;
 use dfo_net::ui::social::{ChapterAct, InsigniaRow, MarketLine, MarketRow, OrderRow, SeatLine, SocialBooks};
 use dfo_net::ui::{route, UiBooks, UiRoute};
 use serde_json::{json, Value};
@@ -193,6 +194,12 @@ fn the_social_windows_presses_are_the_js_requests() {
     let cases = f["cases"].as_array().expect("cases");
     assert!(cases.len() >= 80, "{}", cases.len());
     let mut books = UiBooks::default();
+    // the post box and opened piece routes.mjs gave its PostBox
+    books.enh.post = vec![
+        PostHead { id: "p-gift".into(), item: true, claimed: false },
+        PostHead { id: "p-letter".into(), item: false, claimed: false },
+    ];
+    books.enh.post_opened = vec!["p-read".into()];
     let mut groups: HashMap<String, String> = HashMap::new();
     for c in cases {
         // each press over the base books, then this case's own
@@ -301,4 +308,66 @@ fn the_other_social_presses_route_as_the_js_hands_them() {
     // no character, no seat: the JS asks nothing
     let a = UiAsk { screen: "seat".into(), verb: "Pledge".into(), args: vec![] };
     assert_eq!(route(&a, &mut books), UiRoute::Refused);
+}
+
+/// The enhanced screens' presses the panel hands on (dfo-app `panels/enh.rs`), the hotbar's crossbar and the Spire's
+/// HUD (egClient.js touchAct): each its route kind, as the panel prints its arguments.
+#[test]
+fn the_enhanced_screens_presses_route_as_the_js_hands_them() {
+    let mut books = UiBooks::default();
+    let ask = |screen: &str, verb: &str, args: &[&str]| UiAsk {
+        screen: screen.into(),
+        verb: verb.into(),
+        args: args.iter().map(|s| s.to_string()).collect(),
+    };
+    let window = [
+        ask("spire", "ToggleDecrees", &[]),
+        ask("spire", "Touch", &["prev"]),
+        ask("spire", "Touch", &["next"]),
+        ask("pause", "JournalPage", &["quests"]),
+        ask("pause", "Season", &["Open"]),
+        ask("pause", "Post", &["OpenWindow"]),
+        ask("pause", "Post", &["Back"]),
+        ask("pause", "Account", &["Go(Login)"]),
+        ask("inventory", "PileTab", &["1"]),
+        ask("spellbook", "No", &[]),
+        ask("trade", "View", &["true"]),
+    ];
+    for a in window {
+        assert_eq!(route(&a, &mut books), UiRoute::Window, "{a:?}");
+    }
+    let local = [
+        ask("hotbar", "Crossbar", &["6"]),
+        ask("spire", "Touch", &["ping"]),
+        ask("spire", "Touch", &["forsake"]),
+        ask("spire", "Touch", &["home"]),
+        ask("spire", "Touch", &["bridge"]),
+        ask("pause", "GetApp", &[]),
+        ask("pause", "CardAct", &["resume"]),
+        ask("pause", "ConfirmYes", &[]),
+        ask("pause", "OpenTimers", &[]),
+        ask("pause", "Season", &["Door(Spire)"]),
+        ask("pause", "Post", &["Claim(\"p-gift\")"]),
+        ask("pause", "Post", &["ClaimAll"]),
+        ask("pause", "Post", &["Report(Send)"]),
+        ask("pause", "Account", &["Submit"]),
+        ask("inventory", "Act", &["id=7", "act=Junk"]),
+        ask("inventory", "SalvageGo", &[]),
+        ask("charsheet", "Door", &["Growth"]),
+        ask("spellbook", "Delete", &[]),
+        ask("talk", "Press", &["okay"]),
+        ask("trade", "SellJunk", &[]),
+    ];
+    for a in local {
+        assert!(matches!(route(&a, &mut books), UiRoute::Local(_)), "{a:?}");
+    }
+    let refused = [ask("hotbar", "Crossbar", &["x"]), ask("spire", "Touch", &["fly"]), ask("pause", "Post", &["Open"])];
+    for a in refused {
+        assert_eq!(route(&a, &mut books), UiRoute::Refused, "{a:?}");
+    }
+    // a look already out, a sign-out already under way: nothing more asked
+    books.enh.post_looking = true;
+    books.enh.account_busy = true;
+    assert_eq!(route(&ask("pause", "Post", &["Retry"]), &mut books), UiRoute::Window);
+    assert_eq!(route(&ask("pause", "Account", &["SignOut { everywhere: true }"]), &mut books), UiRoute::Window);
 }

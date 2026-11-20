@@ -959,7 +959,7 @@ fn seat_line(l: &SeatLine, c: &Value, key: i64, b: &mut SocialBooks) -> UiRoute 
         // seatTab: no handle typed is the window's own refusal; the fee held under SELLSWORD_FEE_MAX
         SeatLine::Hire => match draft_s(b, "hire_handle").filter(|h| !h.is_empty()) {
             Some(h) => {
-                let fee = draft_i(b, "hire_fee").unwrap_or(0).max(0).min(SELLSWORD_FEE_MAX);
+                let fee = draft_i(b, "hire_fee").unwrap_or(0).clamp(0, SELLSWORD_FEE_MAX);
                 acct(ar::account_seats_hire(c, &k, &st(&h), &json!(fee)))
             }
             None => UiRoute::Window,

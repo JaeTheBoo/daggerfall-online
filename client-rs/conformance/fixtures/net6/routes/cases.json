@@ -2391,6 +2391,133 @@
      }
     }
    ]
+  },
+  {
+   "screen": "pause",
+   "verb": "Post",
+   "args": [
+    "Open(\"p-letter\")"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/post/read",
+     "body": {
+      "id": "p-letter"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "pause",
+   "verb": "Post",
+   "args": [
+    "Open(\"p-read\")"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": []
+  },
+  {
+   "screen": "pause",
+   "verb": "Post",
+   "args": [
+    "Throw(\"p-gift\")"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": []
+  },
+  {
+   "screen": "pause",
+   "verb": "Post",
+   "args": [
+    "Throw(\"p-letter\")"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/post/delete",
+     "body": {
+      "id": "p-letter"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "pause",
+   "verb": "Post",
+   "args": [
+    "Retry"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "GET",
+     "path": "/v1/post/box",
+     "body": null
+    }
+   ]
+  },
+  {
+   "screen": "pause",
+   "verb": "Account",
+   "args": [
+    "SignOut { everywhere: true }"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/auth/logout",
+     "body": {
+      "all": true
+     }
+    }
+   ]
+  },
+  {
+   "screen": "pause",
+   "verb": "Account",
+   "args": [
+    "SignOut { everywhere: false }"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/auth/logout",
+     "body": {
+      "all": false
+     }
+    }
+   ]
   }
  ]
 }

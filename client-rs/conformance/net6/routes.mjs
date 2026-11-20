@@ -18,6 +18,7 @@ export default async function routes(dir) {
   const { createMarketBook } = await import('../../../src/net/marketBook.js');
   const { createTownSeatBook } = await import('../../../src/net/townSeatBook.js');
   const { createProfBook } = await import('../../../src/net/profBook.js');
+  const { PostBox } = await import('../../../src/net/serverPost.js');
 
   const store = new Map([[ac.SERVICE_KEY, BASE], [ac.SESSION_KEY, JSON.stringify(SESSION)]]);
   const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => { store.set(k, String(v)); }, removeItem: (k) => { store.delete(k); } };
@@ -212,6 +213,18 @@ export default async function routes(dir) {
   await press('broker', 'WearInsignia', ['1'], () => ac.equipAura(io, null));
   await press('broker', 'WearInsignia', ['2'], () => ac.equipArmory(io, 'head', 'eternalhalo'));
   await press('broker', 'BuyPanoply', ['0'], () => eg.sink('pan-1', 'b000000000000000'));
+
+  // ── the enhanced pause menu's post window and account card (dfo-net ui/enh.rs; its books set in the test) ──
+  const post = new PostBox({ ioOf: () => io, now: () => 1_000_000 });
+  post.post = [{ id: 'p-gift', item: { name: 'Ring' }, claimed: false, read: true }, { id: 'p-letter', item: null, claimed: false, read: false }];
+  post.opened.set('p-read', { id: 'p-read' });
+  await press('pause', 'Post', ['Open("p-letter")'], () => post.open('p-letter'));
+  await press('pause', 'Post', ['Open("p-read")'], () => post.open('p-read'));
+  await press('pause', 'Post', ['Throw("p-gift")'], () => post.remove('p-gift'));
+  await press('pause', 'Post', ['Throw("p-letter")'], () => post.remove('p-letter'));
+  await press('pause', 'Post', ['Retry'], () => post.refresh());
+  await press('pause', 'Account', ['SignOut { everywhere: true }'], () => ac.logout(io, true).catch(() => {}));
+  await press('pause', 'Account', ['SignOut { everywhere: false }'], () => ac.logout(io, false).catch(() => {}));
 
   writeFileSync(join(dir, 'cases.json'), JSON.stringify({ books, cases }, null, 1));
 }

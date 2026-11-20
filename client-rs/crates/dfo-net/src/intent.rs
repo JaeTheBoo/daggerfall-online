@@ -45,6 +45,8 @@ pub struct NetWorld {
     /// feet (`player.feetAt()`), which the game layer sets each frame: a Local line is kept only within earshot.
     pub near: Vec<(String, [f64; 3])>,
     pub here: Option<[f64; 3]>,
+    /// The pickup feed's silver cards (`ui/haulCards.js`): their source and balance, which `Event::Pickup` cannot carry.
+    hauls: Vec<dfo_ui_social::pickup::PickupEntry>,
     /// The last wall instant the driver gave ([`NetWorld::tick_sky`]), ms.
     wall: f64,
 }
@@ -209,6 +211,21 @@ impl NetWorld {
         if let Some(keys) = keys {
             self.events.extend(hud_events::claim_honours(data, keys));
         }
+    }
+
+    /// A strike's answer as the pickup feed's silver cards: a counted claim of `kind` (`raid`, `serpent` ...) with
+    /// its deed and contracts (`claimHauls`), or a find of `kind` (`corpse`, `search`, `gather` ...) (`findHaul`).
+    pub fn heard_haul(&mut self, data: &serde_json::Value, kind: &str, find: bool) {
+        if find {
+            self.hauls.extend(crate::haul_cards::find_haul(data, kind));
+        } else {
+            self.hauls.extend(crate::haul_cards::claim_hauls(data, kind));
+        }
+    }
+
+    /// The silver cards heard since the last take.
+    pub fn take_hauls(&mut self) -> Vec<dfo_ui_social::pickup::PickupEntry> {
+        std::mem::take(&mut self.hauls)
     }
 
     /// An honour the service granted (a questline's title, the lamp's): its popup.

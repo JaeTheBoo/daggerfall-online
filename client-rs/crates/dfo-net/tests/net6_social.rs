@@ -194,4 +194,12 @@ fn the_silver_cards_say_the_source_and_the_balance_as_the_js_does() {
         let got: Vec<Value> = find_haul(&c["found"], c["kind"].as_str().unwrap()).iter().map(haul_json).collect();
         assert_eq!(norm(&Value::Array(got)), norm(&c["cards"]), "{c}");
     }
+    // the world keeps them for the pickup feed until taken
+    let (claim, find) = (&f["claims"][0], &f["finds"][0]);
+    let mut w = dfo_net::intent::NetWorld::new();
+    w.heard_haul(&claim["data"], claim["kind"].as_str().unwrap(), false);
+    w.heard_haul(&find["found"], find["kind"].as_str().unwrap(), true);
+    let n = claim["cards"].as_array().unwrap().len() + find["cards"].as_array().unwrap().len();
+    assert_eq!(w.take_hauls().len(), n);
+    assert!(w.take_hauls().is_empty());
 }
