@@ -964,6 +964,7 @@ version = "0.1.0"
 dependencies = [
  "dfo-arena",
  "dfo-assets",
+ "dfo-events",
  "dfo-items",
  "dfo-js",
  "dfo-magic",

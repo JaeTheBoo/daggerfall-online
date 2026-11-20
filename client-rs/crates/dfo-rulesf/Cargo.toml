@@ -24,6 +24,8 @@ dfo-motor = { path = "../dfo-motor" }
 dfo-society = { path = "../dfo-society" }
 # the realm checkpoint's unsaved notice (online::checkpoint Said)
 dfo-realm = { path = "../dfo-realm" }
+# the Elite Breach's rules the finds and faces read (elite::spire eg_find_asks, the Weir Key's restack)
+dfo-events = { path = "../dfo-events" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]
