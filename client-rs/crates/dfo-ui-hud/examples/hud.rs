@@ -81,7 +81,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if want("iliac") {
         let mut q = Quads::new();
         fill(&mut q, [0.0, 0.0, view.0, view.1], rgb(0x2a2f24, 1.0));
-        IliacPanel::default().draw(&mut q, &iliac_model(), &shots.f3, view);
+        let mut panel = IliacPanel::default();
+        let frame = dfo_ui_enhanced::kit::frame_rgba();
+        let n = dfo_ui_enhanced::kit::FRAME_N as u32;
+        let tex = shots.upload(&dfo_ui::image::UiImage { width: n, height: n, rgba: frame });
+        panel.kit_art = Some(dfo_ui_enhanced::kit::KitArt { frame: tex });
+        for h in [LANE_CARD_H, HAND_CARD_H, PLACE_CARD_H] {
+            let (w, hh) = ((h * CARD_ASPECT).round() as u32, h as u32);
+            for grey in [false, true] {
+                let mut rgba = dfo_ui_hud::iliac_back::iliac_back_rgba(w, hh).ok_or("card back")?;
+                if grey {
+                    dfo_ui_hud::iliac_back::greyscale(&mut rgba, 0.6);
+                }
+                let tex = shots.upload(&dfo_ui::image::UiImage { width: w, height: hh, rgba });
+                panel.backs.push((hh, grey, dfo_ui::hud::Art { tex, w: f64::from(w), h: f64::from(hh) }));
+            }
+        }
+        panel.draw(&mut q, &iliac_model(), &shots.f3, view);
         shots.save(&format!("uia-rs-hud-iliac-{v}"), &q)?;
     }
     if want("layout") {

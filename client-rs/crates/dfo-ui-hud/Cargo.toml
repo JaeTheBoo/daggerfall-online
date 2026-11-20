@@ -8,6 +8,8 @@ description = "DFO Online's HUD pieces beyond classic Daggerfall (the HUD layout
 [dependencies]
 dfo-assets = { path = "../dfo-assets" }
 dfo-ui = { path = "../dfo-ui" }
+# the Enhanced Plus kit's roles (the card table's window, panels, wells and presses)
+dfo-ui-enhanced = { path = "../dfo-ui-enhanced" }
 # the gate boss bar the dragon's bar rides
 dfo-ui-world = { path = "../dfo-ui-world" }
 # the name layer the still name plate draws through

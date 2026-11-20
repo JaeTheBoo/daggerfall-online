@@ -1,5 +1,6 @@
 // The Iliac Hand panel mid-game, from a fixed model (no card ids, so both sides draw the cards' names).
 import { createIliacTableHud } from '/src/ui/iliacTableHud.js';
+import { plusHost } from './desk-plus.js';
 
 export const ILIAC_MODEL = {
   phase: 'playing', title: 'Card table: Iliac Hand', note: 'A game against another player in the room.',
@@ -30,6 +31,7 @@ export const ILIAC_MODEL = {
 };
 
 export async function mount() {
+  plusHost(); // the Plus sheet and fonts: the panel as Enhanced Plus dresses it
   document.body.style.background = '#2a2f24';
   const hud = createIliacTableHud({ onPress: () => {}, doc: document });
   hud.render(ILIAC_MODEL);
