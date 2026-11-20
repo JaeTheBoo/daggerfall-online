@@ -663,7 +663,7 @@ impl Quest {
             if !clock.enabled || clock.finished {
                 continue;
             }
-            clock.remaining_seconds -= now - clock.last_sample;
+            clock.remaining_seconds = clock.remaining_seconds.saturating_sub(now.saturating_sub(clock.last_sample));
             let ran_out = clock.remaining_seconds <= 0;
             if ran_out {
                 clock.enabled = false;

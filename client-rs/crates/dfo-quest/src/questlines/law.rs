@@ -4,7 +4,7 @@
 use serde_json::Value;
 
 use super::sheets::{Outcome, Sheet};
-use super::state::{safe_int, QlState};
+use super::state::QlState;
 use crate::quest::{Globals, Quest};
 use crate::World;
 
@@ -88,12 +88,16 @@ pub fn holds(q: &Quest, b: &Value, p: &Probe) -> bool {
         return q.resource(&sym_name(&f)).and_then(|r| r.foe()).is_some_and(|f| f.kill_count >= f.spawn_count.max(1));
     }
     if let Some(a) = name("act") {
-        let n = safe_int(o.get("n")).unwrap_or(0).max(1);
+        let n = o.get("n").and_then(Value::as_f64).filter(|n| n.is_finite()).map_or(0, |n| n.trunc() as i64).max(1);
         return q.ql.as_ref().and_then(|s| s.acts.get(&a)).copied().unwrap_or(0) >= n;
     }
     if let Some(c) = o.get("choice").and_then(Value::as_object) {
-        let (Some(branch), Some(is)) = (c.get("branch"), c.get("is")) else {
+        let Some(branch) = c.get("branch") else {
             return false;
+        };
+        // No `is`: the JS compares undefined, which holds while the branch is unchosen.
+        let Some(is) = c.get("is") else {
+            return q.ql.as_ref().and_then(|s| s.choices.get(&js_string(branch))).is_none();
         };
         return q
             .ql

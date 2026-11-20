@@ -962,6 +962,9 @@ impl Machine {
             .unwrap_or(1)
             .max(layer.offers.iter().map(|o| o.id + 1).max().unwrap_or(1))
             .max(1);
+        layer.generation = self.questlines.as_ref().map_or(0, |l| l.generation) + 1;
+        self.restore_lines(&mut layer, data.get("lines").unwrap_or(&Value::Null), world);
+        // After the lines: a quest they drop takes its gold with it (qlLayer.js restore order).
         for (k, g) in data.get("gold").and_then(Value::as_object).into_iter().flatten() {
             let Ok(uid) = k.parse::<u64>() else { continue };
             let base = safe_int(g.get("base")).filter(|&b| b >= 0);
@@ -971,8 +974,6 @@ impl Machine {
                 layer.golds.insert(uid, PaidGold { base, factor, shares });
             }
         }
-        layer.generation = self.questlines.as_ref().map_or(0, |l| l.generation) + 1;
-        self.restore_lines(&mut layer, data.get("lines").unwrap_or(&Value::Null), world);
         self.questlines = Some(layer);
     }
 

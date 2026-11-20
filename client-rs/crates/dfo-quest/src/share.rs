@@ -879,7 +879,7 @@ impl Foe {
             e.1 -= 1;
             return false;
         }
-        self.kill_count += 1;
+        self.kill_count = self.kill_count.saturating_add(1);
         true
     }
 }
@@ -1441,8 +1441,8 @@ impl Machine {
             f.learned_kills.clone_from(&was.learned_kills);
             if brought > was.kill_count {
                 match f.learned_kills.iter_mut().find(|(k, _)| *k == from) {
-                    Some(e) => e.1 += brought - was.kill_count,
-                    None => f.learned_kills.push((from.clone(), brought - was.kill_count)),
+                    Some(e) => e.1 = e.1.saturating_add(brought.saturating_sub(was.kill_count)),
+                    None => f.learned_kills.push((from.clone(), brought.saturating_sub(was.kill_count))),
                 }
             }
             if was.injured {
