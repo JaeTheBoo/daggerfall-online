@@ -8,7 +8,7 @@ use dfo_loot::generate::Gen;
 use dfo_loot::rarity::{Ladder, Source};
 use dfo_loot::shared::seeded_rolls;
 use dfo_loot::spoils::kit::{self, GemSource, SpoilsData, SPOILS_JSON};
-use dfo_loot::spoils::{gate, list_value, Mint};
+use dfo_loot::spoils::{elite, gate, list_value, Mint};
 use serde_json::{json, Map, Value};
 
 /// The generator as the fixture's part booted it.
@@ -177,4 +177,58 @@ fn gate_and_kit_match_the_js() {
 fn common_answer(name: &str) -> Value {
     let all = common::cases("spoils.json");
     all.into_iter().find(|c| c[0] == name).map(|c| c[2].clone()).unwrap_or(Value::Null)
+}
+
+#[test]
+fn elite_matches_the_js() {
+    let gen = gen_of("spoils-elite.json");
+    check("spoils-elite.json", 2000, |name, a| {
+        let mut ladder = Ladder::new(&gen.rules);
+        if name == "egList" {
+            ladder.on = ladder_on(a);
+        }
+        if name == "eliteLoot" {
+            ladder.roller_level = dfo_loot::level_gate::gate_level_value(Some(&a[2]));
+        }
+        let m = Mint { gen: &gen, ladder: &ladder };
+        let seed = || a[0].as_str().unwrap_or("").to_string();
+        match name {
+            "state" => gen_state("spoils-elite.json"),
+            "egList" => {
+                let o = &a[3];
+                let opts = elite::EgOpts {
+                    lord: o["lord"].as_str().unwrap_or("").into(),
+                    pity: o.get("pity").and_then(Value::as_array).map_or(Vec::new(), |p| p.iter().map(f).collect()),
+                    gold_only: o.get("goldOnly") == Some(&Value::Bool(true)),
+                    embers: o.get("embers").and_then(Value::as_f64),
+                };
+                list_value(&elite::eg_spoils_list(m, f(&a[0]), f(&a[1]), f(&a[2]), &opts))
+            }
+            "reliquaries" => {
+                let rl: Vec<f64> = a[2].as_array().unwrap().iter().filter_map(Value::as_f64).collect();
+                list_value(&elite::eg_reliquary_list(m, f(&a[0]), f(&a[1]), &rl))
+            }
+            "lordArm" => rolled(&seed(), |r| opt_item(elite::eg_lord_arm(m, a[1].as_str().unwrap_or(""), f(&a[2]), r))),
+            "eliteLoot" => rolled(&seed(), |r| items(&elite::elite_loot(m, f(&a[1]), r))),
+            "tieredGear" => {
+                rolled(&seed(), |r| opt_item(elite::tiered_gear(m, f(&a[1]), a[2].as_str().unwrap_or(""), r)))
+            }
+            "eliteRareChance" => num(elite::elite_rare_chance(f(&a[0]))),
+            "grant" => {
+                let e = &a[1];
+                let level = if a[2].is_null() { f(&e["level"]) } else { f(&a[2]) };
+                let mut granted = e.get("_eliteLoot") == Some(&Value::Bool(true));
+                let (mut r, n) = counted(&seed());
+                let laid =
+                    elite::grant_elite_loot(m, e.get("eliteFoe") == Some(&Value::Bool(true)), &mut granted, level, &mut r);
+                let out = if laid.is_empty() && n.get() == 0 { Value::Null } else { items(&laid) };
+                json!({ "items": out, "n": n.get() })
+            }
+            _ => panic!("unknown case {name}"),
+        }
+    });
+}
+
+fn gen_state(file: &str) -> Value {
+    common::cases(file).into_iter().find(|c| c[0] == "state").map(|c| c[2].clone()).unwrap_or(Value::Null)
 }
