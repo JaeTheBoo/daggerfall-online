@@ -6,7 +6,7 @@ use super::rec as r;
 use crate::makers::js::{cos, hypot, round, sin, PI};
 use crate::makers::paint::{rng, Picture};
 
-type Rgb = [u8; 3];
+pub(crate) type Rgb = [u8; 3];
 
 /// A material picture's side, texels.
 pub const YARD_ART_SIZE: u32 = 64;
@@ -27,7 +27,7 @@ const PAINT: Rgb = [232, 214, 166];
 const PAINT_SHADOW: Rgb = [26, 16, 10];
 
 /// Tileable value noise over an n x m lattice, sampled at (x, y) in texels of a w x h tile.
-fn noise_field(seed: u32, n: i64, w: u32, h: u32, m: i64) -> impl Fn(f64, f64) -> f64 {
+pub(crate) fn noise_field(seed: u32, n: i64, w: u32, h: u32, m: i64) -> impl Fn(f64, f64) -> f64 {
     let mut r = rng(seed);
     let lat: Vec<f64> = (0..n * m).map(|_| r() as f32 as f64).collect();
     let at = move |i: i64, j: i64| lat[(j.rem_euclid(m) * n + i.rem_euclid(n)) as usize];
@@ -45,10 +45,10 @@ fn noise(seed: u32, n: i64) -> impl Fn(f64, f64) -> f64 {
     noise_field(seed, n, S, S, n)
 }
 
-fn image(w: u32, h: u32) -> Picture {
+pub(crate) fn image(w: u32, h: u32) -> Picture {
     Picture { width: w, height: h, rgba: vec![0; (w * h * 4) as usize] }
 }
-fn put(img: &mut Picture, x: i64, y: i64, c: Rgb) {
+pub(crate) fn put(img: &mut Picture, x: i64, y: i64, c: Rgb) {
     if x < 0 || y < 0 || x >= img.width as i64 || y >= img.height as i64 {
         return;
     }
@@ -59,13 +59,13 @@ fn get(img: &Picture, x: i64, y: i64) -> Rgb {
     let i = ((y * img.width as i64 + x) * 4) as usize;
     [img.rgba[i], img.rgba[i + 1], img.rgba[i + 2]]
 }
-fn mix(a: Rgb, b: Rgb, t: f64) -> Rgb {
+pub(crate) fn mix(a: Rgb, b: Rgb, t: f64) -> Rgb {
     let k = t.clamp(0.0, 1.0);
     std::array::from_fn(|i| round(a[i] as f64 + (b[i] as f64 - a[i] as f64) * k) as u8)
 }
 
 /// Every texel, row by row: `f(x, y)` its colour.
-fn fill(img: &mut Picture, mut f: impl FnMut(i64, i64) -> Rgb) {
+pub(crate) fn fill(img: &mut Picture, mut f: impl FnMut(i64, i64) -> Rgb) {
     for y in 0..img.height as i64 {
         for x in 0..img.width as i64 {
             let c = f(x, y);

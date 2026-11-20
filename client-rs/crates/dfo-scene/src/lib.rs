@@ -26,6 +26,7 @@ pub mod dungeon;
 pub mod elite;
 pub mod gate;
 pub mod interior;
+pub mod lefay;
 pub mod makers;
 pub mod mat;
 pub mod mesh;
