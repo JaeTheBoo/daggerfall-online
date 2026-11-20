@@ -27,7 +27,10 @@ fn art() -> &'static serde_json::Map<String, Value> {
 
 /// Every drawn key, sorted.
 pub fn icon_keys() -> Vec<&'static str> {
-    art().keys().map(String::as_str).collect()
+    // serde_json's map keeps insertion order when another crate turns on `preserve_order`
+    let mut keys: Vec<&'static str> = art().keys().map(String::as_str).collect();
+    keys.sort_unstable();
+    keys
 }
 
 /// A profile icon (`profileIconNode(doc, key, ..., { still: true })`) `size` pixels square.
