@@ -1,1 +1,5 @@
 //! The classic (320x200) windows ported by the second panes worker: each module names its JS file.
+
+pub mod mouse;
+pub mod popup;
+pub mod slider;

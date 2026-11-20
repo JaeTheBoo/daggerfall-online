@@ -1,9 +1,93 @@
-//! Shots of the `classic` modules.
-use crate::Ctx;
+//! Shots of the `classic` modules, each pinned as its `conformance/shots/uib/panesb-*.js` mount pins the JS.
+use dfo_ui::controls::{ControlsState, KeyTint};
+use dfo_ui::msgbox::MsgBoxArt;
+use dfo_ui::Quads;
+use dfo_ui_panes::classic::mouse::*;
+
+use crate::{Ctx, H, W};
 
 type R = Result<(), Box<dyn std::error::Error>>;
 
 pub fn shots(ctx: &mut Ctx) -> R {
-    let _ = ctx;
+    mouse(ctx)?;
+    Ok(())
+}
+
+fn box_art(ctx: &mut Ctx) -> MsgBoxArt {
+    let mut cif = |name: &str| {
+        let bytes = ctx.read(name);
+        let pal = ctx.palette.clone();
+        let (gpu, ui) = (&ctx.gpu, &mut ctx.ui);
+        dfo_ui::image::load_cif_arts(&|_| bytes.clone(), &pal, name, &mut |p| {
+            ui.upload(gpu, p.width, p.height, &p.rgba)
+        })
+        .unwrap_or_default()
+    };
+    MsgBoxArt { slices: cif("SPOP.RCI"), buttons: cif("BUTTONS.RCI") }
+}
+
+/// The mount's KEYS through `buttonText`, F9 drawn as a clash.
+struct Keys;
+
+impl ControlsState for Keys {
+    fn label(&self, action: &str) -> String {
+        match action {
+            "Escape" => "ESCAPE",
+            "AutoRun" => "Q",
+            "PrintScreen" => "F12",
+            "QuickSave" => "F9",
+            "QuickLoad" => "F10",
+            _ => "NONE",
+        }
+        .into()
+    }
+    fn tint(&self, action: &str) -> KeyTint {
+        if action == "QuickSave" {
+            KeyTint::Internal
+        } else {
+            KeyTint::Plain
+        }
+    }
+    fn is_bound(&self, _: &str) -> bool {
+        true
+    }
+    fn using_primary(&self) -> bool {
+        true
+    }
+    fn dupes_ok(&self) -> bool {
+        true
+    }
+    fn internal_dupes(&self) -> bool {
+        false
+    }
+    fn remove_rows(&self, _: &str) -> Vec<String> {
+        vec!["Are you sure you want to remove the keybind".into(), "for Quick Save ('F9')?".into()]
+    }
+}
+
+fn mouse(ctx: &mut Ctx) -> R {
+    for layer in ["main", "remove"] {
+        let name = format!("mouse-{layer}");
+        if !ctx.wants(&name) {
+            continue;
+        }
+        let boxes = box_art(ctx);
+        let mut w = MouseControlsWindow::new(&MouseSettings {
+            smoothing_factor: 0.5,
+            sensitivity: 2.0,
+            swing_mode: 1,
+            melee_detection: 1,
+            checks: [true, false, true, false, true],
+            threshold: 0.1,
+        });
+        if layer == "remove" {
+            let at = |x: f64, y: f64| (1.0 + x + 50.0, 15.0 + y + 5.0);
+            let (vx, vy) = at(210.0, 20.0);
+            w.click(&Keys, vx, vy, true, "");
+        }
+        let mut q = Quads::new();
+        w.draw(&mut q, &Keys, W as f64, H as f64, &ctx.f3, &boxes);
+        ctx.save(&name, &q)?;
+    }
     Ok(())
 }
