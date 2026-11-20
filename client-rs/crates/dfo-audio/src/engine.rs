@@ -54,12 +54,12 @@ impl SoundBank {
     /// clips its names cover. A file that will not decode leaves the classic clip playing.
     pub fn set_replacements(&mut self, files: Vec<(String, Vec<u8>)>) -> usize {
         self.replacements.clear();
-        let mut covered = 0;
+        let mut covered = HashSet::new();
         for (name, bytes) in files {
             let Some(clip) = sound_entry(&name) else {
                 continue;
             };
-            covered += 1;
+            covered.insert(clip);
             let index = SOUND_REPLACEMENTS.iter().find(|r| r.1 == clip).unwrap().0;
             // shortcut: a stereo file plays as mono (a voice is one channel); keep its channels if a flat stereo bed needs them
             if let Some(d) = decode_audio(bytes, Some("wav")) {
@@ -67,7 +67,7 @@ impl SoundBank {
                     .insert(index, (Arc::from(d.mono()), d.sample_rate));
             }
         }
-        covered
+        covered.len()
     }
     /// The uiPrefs switch `pref` (`nightCrickets`, `distantHowl`) on or off; off silences its sound outright, replaced
     /// or classic. False for a switch that is not one of SOUND_SWITCHES.
@@ -215,6 +215,10 @@ impl AudioEngine {
         at: f64,
         volume: f64,
     ) {
+        // a rate that cannot advance would hold the clip pending for good
+        if !(sample_rate > 0.0 && sample_rate.is_finite() && at.is_finite()) {
+            return;
+        }
         self.clips.push(Scheduled {
             samples: samples.into(),
             rate: sample_rate,
@@ -569,6 +573,9 @@ mod tests {
         assert_eq!(out[2 * first], 0.25);
         assert_eq!(e.pending_clips(), 0);
         assert!((e.now() - 1.0).abs() < 1e-9);
+        e.schedule_clip(vec![1.0f32; 10], 0.0, 0.0, 1.0);
+        e.schedule_clip(vec![1.0f32; 10], f64::NAN, 0.0, 1.0);
+        assert_eq!(e.pending_clips(), 0);
         e.schedule_clip(vec![1.0f32; 100000], 11025.0, 0.0, 1.0);
         e.stop_clips();
         assert!(run(&mut e, 0.1).iter().all(|&s| s == 0.0));
@@ -617,7 +624,11 @@ mod tests {
             ("Sound/AmbientCrickets.wav".to_string(), crickets),
             ("readme.txt".to_string(), vec![1]),
         ];
-        assert_eq!(bank.set_replacements(files), 1);
+        let files = files
+            .into_iter()
+            .chain([("b/AmbientCrickets.WAV".to_string(), vec![0])])
+            .collect();
+        assert_eq!(bank.set_replacements(files), 1, "clips covered, not files");
         assert_eq!(e.play_one_shot(6, 1.0, 1.0), Some(1.0));
         assert_eq!(
             e.play_one_shot(7, 1.0, 1.0),

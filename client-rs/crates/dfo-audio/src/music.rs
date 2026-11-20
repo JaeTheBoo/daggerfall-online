@@ -23,6 +23,17 @@ use crate::synth::{ramp, Param, SongPlayer};
 /// Reads a picked file's bytes by its name (the host's pick: a folder, an archive). Called off the audio thread.
 pub type PackLoader = Arc<dyn Fn(&str) -> Option<Vec<u8>> + Send + Sync>;
 
+/// A decoded track's two channels (a mono file twice) and its rate, built on the decode thread so the audio thread
+/// never copies a whole song.
+type TrackBuffers = ([Arc<[f32]>; 2], f64);
+
+fn track_buffers(d: Decoded) -> TrackBuffers {
+    let mut ch = d.channels.into_iter().map(Arc::<[f32]>::from);
+    let first = ch.next().expect("decode_audio answers a channel");
+    let second = ch.next().unwrap_or_else(|| Arc::clone(&first));
+    ([first, second], d.sample_rate)
+}
+
 /// A decoded replacement playing: its two channels (a mono file twice), its step per output frame, where it stands.
 struct Track {
     channels: [Arc<[f32]>; 2],
@@ -54,7 +65,7 @@ pub struct MusicService {
     pack: HashMap<String, (&'static str, String)>,
     loader: Option<PackLoader>,
     /// A replacement decoding (its song and the answer to come), and the one playing at the MusicVolume setting.
-    pending: Option<(String, Receiver<Option<Decoded>>)>,
+    pending: Option<(String, Receiver<Option<TrackBuffers>>)>,
     track: Option<Track>,
     track_master: Param,
 }
@@ -237,15 +248,10 @@ impl MusicService {
         if self.current.as_deref() != Some(name.as_str()) {
             return;
         }
-        let Some(d) = got.filter(|d| d.sample_rate > 0.0) else {
+        let Some((channels, rate)) = got.filter(|d| d.1 > 0.0) else {
             self.play_built_in(&name);
             return;
         };
-        let first: Arc<[f32]> = Arc::from(d.channels[0].as_slice());
-        let second = d
-            .channels
-            .get(1)
-            .map_or_else(|| Arc::clone(&first), |c| Arc::from(c.as_slice()));
         let now = self.player.now();
         let mut fader = Param {
             start: 0.0,
@@ -253,8 +259,8 @@ impl MusicService {
         };
         ramp(&mut fader, now, 1.0, MUSIC_FADE_IN_S);
         self.track = Some(Track {
-            channels: [first, second],
-            step: d.sample_rate / self.player.sample_rate,
+            channels,
+            step: rate / self.player.sample_rate,
             at: 0.0,
             fader,
         });
@@ -297,7 +303,8 @@ impl MusicService {
             let _ = tx.send(
                 loader(&file.1)
                     .filter(|b| !b.is_empty())
-                    .and_then(|b| decode_audio(b, Some(file.0))),
+                    .and_then(|b| decode_audio(b, Some(file.0)))
+                    .map(track_buffers),
             );
         });
         self.pending = Some((name.to_string(), rx));
