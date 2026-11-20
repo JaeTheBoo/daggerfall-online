@@ -25,6 +25,7 @@ members = [
     "crates/dfo-video",
     "crates/dfo-wire",
     "crates/dfo-events",
+    "crates/dfo-powers",
 ]
 
 [workspace.package]

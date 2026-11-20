@@ -628,6 +628,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-powers"
+version = "0.1.0"
+dependencies = [
+ "dfo-motor",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-quest"
 version = "0.1.0"
 dependencies = [
