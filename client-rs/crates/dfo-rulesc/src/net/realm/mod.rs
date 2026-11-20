@@ -55,3 +55,4 @@ pub mod craft_book;
 // charHome.js (the page's half)
 pub mod char_home;
 pub mod home_change;
+pub mod owned_fields;

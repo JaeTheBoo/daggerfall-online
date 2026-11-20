@@ -19,6 +19,8 @@ dfo-travel = { path = "../dfo-travel" }
 dfo-trades = { path = "../dfo-trades" }
 # The elite-gate floor law (egFloor.js) builds on its shapes, hazards and vents.
 dfo-events = { path = "../dfo-events" }
+# wornListOk (sheetSlice.js), the worn set an owned copy's wear event names
+dfo-sheet = { path = "../dfo-sheet" }
 # the arena season a sea season is counted in (seaSeasonLaw.js reads arenaLaw.js arenaSeasonOf)
 # the Arena's season clock (arenaLaw.js)
 dfo-arena = { path = "../dfo-arena" }

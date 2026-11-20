@@ -820,6 +820,7 @@ dependencies = [
  "dfo-realm",
  "dfo-sea",
  "dfo-seats",
+ "dfo-sheet",
  "dfo-society",
  "dfo-tail",
  "dfo-trades",
