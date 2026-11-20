@@ -24,6 +24,8 @@ dfo-arena = { path = "../dfo-arena" }
 dfo-seats = { path = "../dfo-seats" }
 # survival's needs, tiers, temperature words and rest (needs.js, difficulty.js, temperature.js, rest.js)
 dfo-travel = { path = "../dfo-travel" }
+# the boats' hull prices, builds and yard stores (comeSailAwayHulls.js, navalShips.js, navalYard.js)
+dfo-sea = { path = "../dfo-sea" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 

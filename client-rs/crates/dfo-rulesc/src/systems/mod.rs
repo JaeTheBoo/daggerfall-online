@@ -16,6 +16,7 @@ pub mod physical_items;
 pub mod port_books;
 pub mod rarity_tier;
 pub mod revenant;
+pub mod sea;
 pub mod season_book;
 pub mod shell_updates;
 pub mod standing_pieces;

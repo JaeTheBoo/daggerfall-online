@@ -2,3 +2,4 @@
 
 pub mod ether_ships;
 pub mod naval_law;
+pub mod plunder;
