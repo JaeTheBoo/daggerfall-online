@@ -13,6 +13,7 @@
 pub mod action;
 pub mod bind;
 pub mod machine;
+pub mod macros;
 pub mod message;
 pub mod parser;
 pub mod quest;
@@ -368,11 +369,114 @@ pub trait World {
         None
     }
 
+    // ---- what the message macros read (`questMacros.js`'s hooks) ----
+    /// The player's name (`%pcn`), `None` without a player.
+    fn player_name(&self) -> Option<String> {
+        None
+    }
+    /// The player's race as shown (`%ra`).
+    fn player_race_name(&self) -> Option<String> {
+        None
+    }
+    /// The player's gender: 0 male, 1 female.
+    fn player_gender(&self) -> i32 {
+        0
+    }
+    /// The player's numbers the vitals and biography macros read, `None` without a player.
+    fn player_entity(&self) -> Option<PlayerEntity> {
+        None
+    }
+    /// The sky's clock at the instant the event clock read `seconds` (a journal step's date): the same instant
+    /// offline.
+    fn sky_seconds_of_event(&self, seconds: f64) -> f64 {
+        seconds
+    }
+    /// The race (a `RACES` value) of the NPC the player last clicked, where the world knows it.
+    fn last_npc_clicked_race(&self) -> Option<i32> {
+        None
+    }
+    /// The engine's own uniform draw in [0, 1) (UnityEngine.Random: a quest letter's variant).
+    fn engine_roll(&mut self) -> f64 {
+        0.0
+    }
+    /// The region and the two factions a talk window set for its news (`%reg`, `%fx1`, `%fx2`), -1 for none.
+    fn macro_ids(&self) -> (i32, i32, i32) {
+        (-1, -1, -1)
+    }
+    /// A name from the name generator seeded with `seed`: of `gender`, or with `None` of the gender its first draw
+    /// picks (`%n`, `%fn`, `%mn`).
+    fn seeded_person_name(&mut self, bank: i32, gender: Option<i32>, seed: u32) -> Option<String> {
+        None
+    }
+    /// A surname of a random race's bank (`%ln`, the engine's seed).
+    fn random_surname(&mut self) -> Option<String> {
+        None
+    }
+    /// Makes the item a quest's `Item` line asks for (`item.js` `_createItem`), drawing on `dice` as the item system
+    /// draws; `None` where the world makes no items (the item's macros then expand to nothing).
+    fn mint_item(
+        &mut self,
+        uid: u64,
+        symbol: &str,
+        mint: &ItemMint,
+        dice: &mut dyn Dice,
+    ) -> Option<MintedItem> {
+        None
+    }
+
     // ---- other quests ----
     /// A quest's script by name (`getQuestSourceLines`), for `start quest` and `run quest`.
     fn quest_source(&mut self, name: &str) -> Option<Vec<String>> {
         None
     }
+}
+
+/// The player's numbers the vitals and biography macros read (`playerEntity` through the stat formulas).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct PlayerEntity {
+    /// Magicka (`%spc`), `None` where the entity has none.
+    pub magicka: Option<f64>,
+    /// Most magicka (`%spt`).
+    pub max_magicka: Option<f64>,
+    /// The most it can carry (`%enc`).
+    pub max_encumbrance: f64,
+    /// Live willpower (`%mad` is a tenth of it).
+    pub willpower: i32,
+    /// The derived modifiers over the live stats (`%thd`, `%dam`, `%hea`, `%hmd`).
+    pub to_hit_modifier: i32,
+    /// See `to_hit_modifier`.
+    pub damage_modifier: i32,
+    /// See `to_hit_modifier`.
+    pub hit_points_modifier: i32,
+    /// See `to_hit_modifier`.
+    pub healing_rate_modifier: i32,
+    /// The career's primary skills in order, each its name and permanent value (`%ski`); `None` without a career.
+    pub primary_skills: Option<Vec<(String, i32)>>,
+}
+
+/// What a quest's `Item` line asks the item system to make.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ItemMint {
+    /// `item class N`, or the Quests-Items row's class, -1 for none.
+    pub item_class: i32,
+    /// The subclass, -1 for a random one.
+    pub item_sub_class: i32,
+    /// `template N`, or -1.
+    pub item_template: i32,
+    /// `key N`, or -1.
+    pub item_key: i32,
+    /// `artifact`.
+    pub artifact: bool,
+}
+
+/// The item the item system made, as the quest's macros name it.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct MintedItem {
+    /// Its name as `_item_` shows it: an artifact's short name, else its long name (ResolveItemLongName without the
+    /// quest-letter arm); `None` for none.
+    pub name: Option<String>,
+    /// A parchment: as a quest's item it is named after its `used` message's last line.
+    pub parchment: bool,
 }
 
 /// A spell the player readied, for `cast X spell do` and `cast X effect do`.

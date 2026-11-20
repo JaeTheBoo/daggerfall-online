@@ -1,7 +1,9 @@
 //! The JS binding of the vendored quests' Places and Persons to the real world (`conformance/questworld.fixture.mjs`,
 //! over ARENA2's freeware data and the world past the Bay) replayed through the Rust binding: the world's answers come
 //! from the fixture's tape through `Places`, the dice are the fixture's seeded stream, and every quest's draws, error
-//! and bound Places and Persons must match. Without the fixture (no ARENA2 when the harness ran) the test skips.
+//! and bound Places and Persons must match. Then every message of every quest, every variant, is expanded (and a probe
+//! of every `%` row and every symbol form over the quest's resources), with the fixture's fixed player, and the texts
+//! and the talk topics they open must match. Without the fixture (no ARENA2 when the harness ran) the test skips.
 
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet, VecDeque};
@@ -12,19 +14,12 @@ use dfo_quest::bind::{
     self, Faction, FixedBuilding, Inside, Location, NpcData, Places, Region, RegionRow, SiteEntry,
     TownBuilding,
 };
+use dfo_quest::message::{Formatting, Token};
 use dfo_quest::resource::{Marker, Resource, ResourceKind};
-use dfo_quest::{Dice, Machine, Quest, QuestTables, World};
+use dfo_quest::{
+    macros, Dice, ItemMint, Machine, MintedItem, PlayerEntity, Quest, QuestTables, World,
+};
 use serde_json::{json, Value};
-
-/// The draws of the parts this binding leaves to others: the item mint, a foe's name (the JS draws it with a
-/// world bound), the macros' gods.
-const UNMODELLED: [&str; 5] = [
-    "item._createItem",
-    "item._templateItem",
-    "foe._range",
-    "foe._setFoeName",
-    "questMacros.god",
-];
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
@@ -119,14 +114,66 @@ fn location(v: &Value) -> Option<Location> {
     })
 }
 
+/// The world's draws and answers the harness recorded in call order.
+#[derive(Default)]
+struct Queues {
+    surnames: VecDeque<String>,
+    first_names: VecDeque<String>,
+    mints: VecDeque<Value>,
+    monster: VecDeque<String>,
+    text: VecDeque<Value>,
+    tavern: VecDeque<Value>,
+    full_name: VecDeque<String>,
+    surname2: VecDeque<String>,
+    engine: VecDeque<f64>,
+    travel: VecDeque<Value>,
+}
+
+impl Queues {
+    fn from(world: &Value) -> Queues {
+        let q = |k: &str| -> VecDeque<Value> {
+            world["queues"][k]
+                .as_array()
+                .cloned()
+                .unwrap_or_default()
+                .into()
+        };
+        let strings = |k: &str| q(k).iter().map(s).collect();
+        Queues {
+            surnames: strings("surname"),
+            first_names: strings("firstName"),
+            mints: q("mints"),
+            monster: strings("monster"),
+            text: q("text"),
+            tavern: q("tavern"),
+            full_name: strings("fullName"),
+            surname2: strings("surname2"),
+            engine: q("engine").iter().filter_map(Value::as_f64).collect(),
+            travel: q("travel"),
+        }
+    }
+    fn left(&self) -> usize {
+        self.surnames.len()
+            + self.first_names.len()
+            + self.mints.len()
+            + self.monster.len()
+            + self.text.len()
+            + self.tavern.len()
+            + self.full_name.len()
+            + self.surname2.len()
+            + self.engine.len()
+            + self.travel.len()
+    }
+}
+
 /// The world as the JS harness found it.
 struct TapeWorld<'t> {
     tape: &'t serde_json::Map<String, Value>,
     scenario: &'t Value,
     barred: &'t HashSet<i64>,
-    surnames: VecDeque<String>,
-    first_names: VecDeque<String>,
+    queues: Queues,
     misses: RefCell<Vec<String>>,
+    reveals: Vec<Value>,
 }
 
 impl TapeWorld<'_> {
@@ -140,14 +187,119 @@ impl TapeWorld<'_> {
     fn fact(&self, name: &str) -> i32 {
         self.scenario["facts"][name].as_i64().unwrap_or(-1) as i32
     }
+    fn fact_text(&self, name: &str) -> Option<String> {
+        self.scenario["facts"][name].as_str().map(str::to_string)
+    }
+    fn text(&self, key: &str) -> Option<String> {
+        self.get(key)?.as_str().map(str::to_string)
+    }
+    fn player(&self) -> &Value {
+        &self.tape["player"]
+    }
+}
+
+fn faction(v: &Value) -> Option<Faction> {
+    if v.is_null() {
+        return None;
+    }
+    Some(Faction {
+        id: i(&v["id"]) as i32,
+        parent: i(&v["parent"]) as i32,
+        faction_type: i(&v["type"]) as i32,
+        name: s(&v["name"]),
+        race: i(&v["race"]) as i32,
+        flat1: i(&v["flat1"]) as i32,
+        flat2: i(&v["flat2"]) as i32,
+        children: v["children"]
+            .as_array()
+            .map(|a| a.iter().map(|c| i(c) as i32).collect())
+            .unwrap_or_default(),
+        ruler: i(&v["ruler"]) as i32,
+        ruler_name_seed: i(&v["rulerNameSeed"]),
+    })
 }
 
 impl World for TapeWorld<'_> {
+    fn quest_travel_seconds(&mut self, _uid: u64, place: Option<&str>, home: bool) -> Option<i64> {
+        let got = self.queues.travel.pop_front().unwrap_or(Value::Null);
+        assert_eq!(
+            (&got[0], &got[1]),
+            (&json!(place), &json!(home)),
+            "a clock's trip"
+        );
+        got[2].as_f64().map(|t| t as i64)
+    }
     fn player_level(&self) -> i32 {
         1
     }
     fn places(&mut self) -> Option<&mut dyn Places> {
         Some(self)
+    }
+    fn sky_seconds(&self) -> f64 {
+        self.player()["sky"].as_f64().unwrap_or(0.0)
+    }
+    fn gold_pieces(&self) -> i64 {
+        i(&self.player()["gold"])
+    }
+    fn current_location_type(&self) -> Option<i32> {
+        self.scenario["facts"]["currentLocationType"]
+            .as_i64()
+            .map(|t| t as i32)
+    }
+    fn player_name(&self) -> Option<String> {
+        self.player()["name"].as_str().map(str::to_string)
+    }
+    fn player_race_name(&self) -> Option<String> {
+        self.player()["race"].as_str().map(str::to_string)
+    }
+    fn player_gender(&self) -> i32 {
+        i(&self.player()["gender"]) as i32
+    }
+    fn player_entity(&self) -> Option<PlayerEntity> {
+        let e = &self.tape["entity"];
+        Some(PlayerEntity {
+            magicka: e["magicka"].as_f64(),
+            max_magicka: e["maxMagicka"].as_f64(),
+            max_encumbrance: e["maxEncumbrance"].as_f64().unwrap_or(0.0),
+            willpower: i(&e["willpower"]) as i32,
+            to_hit_modifier: i(&e["toHit"]) as i32,
+            damage_modifier: i(&e["damage"]) as i32,
+            hit_points_modifier: i(&e["hitPoints"]) as i32,
+            healing_rate_modifier: i(&e["healingRate"]) as i32,
+            primary_skills: e["primary"]
+                .as_array()
+                .map(|a| a.iter().map(|p| (s(&p[0]), i(&p[1]) as i32)).collect()),
+        })
+    }
+    fn engine_roll(&mut self) -> f64 {
+        self.queues.engine.pop_front().unwrap_or(0.0)
+    }
+    fn seeded_person_name(&mut self, bank: i32, gender: Option<i32>, seed: u32) -> Option<String> {
+        let g = gender.map_or("coin".to_string(), |g| g.to_string());
+        self.text(&format!("sname:{bank}:{g}:{seed}"))
+    }
+    fn random_surname(&mut self) -> Option<String> {
+        self.queues.surname2.pop_front()
+    }
+    fn mint_item(
+        &mut self,
+        _uid: u64,
+        _symbol: &str,
+        _mint: &ItemMint,
+        dice: &mut dyn Dice,
+    ) -> Option<MintedItem> {
+        let m = self.queues.mints.pop_front()?;
+        for site in m["sites"].as_array().into_iter().flatten() {
+            dice.draw(&s(site));
+        }
+        Some(MintedItem {
+            name: m["name"].as_str().map(str::to_string),
+            parchment: m["parchment"].as_bool().unwrap_or(false),
+        })
+    }
+    fn reveal_dialog(&mut self, _uid: u64, symbol: &str, kind: i32) {
+        let kind = ["", "Location", "Person", "Thing"][kind as usize];
+        self.reveals.push(json!([symbol, kind]));
     }
 }
 
@@ -324,10 +476,10 @@ impl Places for TapeWorld<'_> {
             .map_or(0, |v| i(v) as i32)
     }
     fn residence_surname(&mut self, _bank: i32) -> String {
-        self.surnames.pop_front().unwrap_or_default()
+        self.queues.surnames.pop_front().unwrap_or_default()
     }
     fn first_name(&mut self, _bank: i32, _gender: i32) -> String {
-        self.first_names.pop_front().unwrap_or_default()
+        self.queues.first_names.pop_front().unwrap_or_default()
     }
     fn person_name(&mut self, bank: i32, gender: i32, seed: i64) -> String {
         self.get(&format!("pname:{bank}:{gender}:{seed}"))
@@ -340,19 +492,7 @@ impl Places for TapeWorld<'_> {
             .map(str::to_string)
     }
     fn faction(&self, id: i32) -> Option<Faction> {
-        let v = self.get(&format!("faction:{id}"))?;
-        if v.is_null() {
-            return None;
-        }
-        Some(Faction {
-            id: i(&v["id"]) as i32,
-            parent: i(&v["parent"]) as i32,
-            faction_type: i(&v["type"]) as i32,
-            name: s(&v["name"]),
-            race: i(&v["race"]) as i32,
-            flat1: i(&v["flat1"]) as i32,
-            flat2: i(&v["flat2"]) as i32,
-        })
+        faction(self.get(&format!("faction:{id}"))?)
     }
     fn factions_of_type(&self, t: i32) -> Vec<i32> {
         self.get(&format!("ftype:{t}"))
@@ -378,6 +518,117 @@ impl Places for TapeWorld<'_> {
     fn region_race(&self) -> i32 {
         self.fact("currentRegionRace")
     }
+    fn region_index(&self, name: &str) -> Option<i32> {
+        self.get(&format!("rindex:{name}"))?
+            .as_i64()
+            .map(|r| r as i32)
+    }
+    fn province_name(&self, region: i32) -> Option<String> {
+        (region == self.current_region_index())
+            .then(|| self.fact_text("province"))
+            .flatten()
+    }
+    fn faction_by_type_and_region(&self, t: i32, region: i32) -> Option<Faction> {
+        faction(self.get(&format!("ftr:{t}:{region}"))?)
+    }
+    fn region_temple(&self, region: i32) -> i32 {
+        if region == self.current_region_index() {
+            self.fact("rtemple")
+        } else {
+            0
+        }
+    }
+    fn random_text(&mut self, id: i32) -> Option<String> {
+        let v = self.queues.text.pop_front()?;
+        assert_eq!(i(&v[0]), i64::from(id), "TEXT.RSC record asked");
+        v[1].as_str().map(str::to_string)
+    }
+    fn player_vampire_clan_name(&self) -> Option<String> {
+        self.fact_text("playerVampireClanName")
+    }
+    fn location_compass_direction(&self, name: &str) -> Option<String> {
+        self.fact_text(&format!("compass:{name}"))
+    }
+    fn building_compass_direction(&self, key: i64) -> Option<String> {
+        self.fact_text(&format!("bcompass:{key}"))
+    }
+    fn show_clocks_as_countdown(&self) -> bool {
+        self.scenario["facts"]["showClocksAsCountdown"]
+            .as_bool()
+            .unwrap_or(false)
+    }
+    fn legal_rep_now(&self) -> Option<i32> {
+        self.scenario["facts"]["legalRepNow"]
+            .as_i64()
+            .map(|r| r as i32)
+    }
+    fn map_name(&self, region: i32, index: usize) -> Option<String> {
+        self.fact_text(&format!("mapname:{region}:{index}"))
+    }
+    fn world_text(&mut self, member: &str) -> Option<String> {
+        if member == "randomTavernName" {
+            return self.queues.tavern.pop_front()?.as_str().map(str::to_string);
+        }
+        self.fact_text(member)
+    }
+    fn lord_name_for_faction(&self, id: i32, old: bool) -> Option<String> {
+        self.text(&format!("lord:{id}:{old}"))
+    }
+    fn old_leader_fate(&mut self, roll: Option<&mut dyn FnMut() -> f64>) -> Option<String> {
+        let u = roll.map_or(0.0, |r| r());
+        let k = (u * 5.0).floor() as usize;
+        self.tape["fates"].get(k)?.as_str().map(str::to_string)
+    }
+    fn random_full_name(&mut self, _bank: i32) -> Option<String> {
+        self.queues.full_name.pop_front()
+    }
+    fn classic_full_name(&mut self, bank: i32, gender: i32, seed: i64) -> Option<String> {
+        self.text(&format!("cfull:{bank}:{gender}:{seed}"))
+    }
+    fn monster_name(&mut self, _seed: i64, _bank: i32) -> String {
+        self.queues.monster.pop_front().unwrap_or_default()
+    }
+    fn enemy_name(&self, foe_type: i32) -> Option<String> {
+        self.text(&format!("enemy:{foe_type}"))
+    }
+}
+
+/// The texts of every message, every variant, then the probe, expanded as the harness expanded them.
+fn expand_all(quest: &mut Quest, tw: &mut TapeWorld, probe: &[String]) -> Value {
+    let mut texts = Vec::new();
+    let expand = |q: &mut Quest, tw: &mut TapeWorld, id: i32, mut tokens: Vec<Token>| {
+        q.current_log_message_id = id;
+        match macros::expand_quest_message(q, &mut tokens, true, tw) {
+            Ok(()) => {
+                q.current_log_message_id = -1;
+                json!(tokens.iter().map(|t| t.text.clone()).collect::<Vec<_>>())
+            }
+            Err(e) => json!({ "error": e.0 }),
+        }
+    };
+    let messages: Vec<(i32, Vec<Vec<Token>>)> = quest
+        .messages
+        .iter()
+        .map(|m| (m.id, m.variants.clone()))
+        .collect();
+    for (id, variants) in messages {
+        for (v, tokens) in variants.into_iter().enumerate() {
+            texts.push(json!([id, v, expand(quest, tw, id, tokens)]));
+        }
+    }
+    let text = |t: String| Token {
+        formatting: Formatting::Nothing,
+        text: t,
+    };
+    let mut tokens: Vec<Token> = probe.iter().cloned().map(text).collect();
+    for r in &quest.resources {
+        let n = &r.symbol.name;
+        tokens.push(text(format!(
+            "_{n}_ __{n}_ ___{n}_ ____{n}_ ={n}_ =={n}_ =#{n}_"
+        )));
+    }
+    texts.push(json!(["probe", 0, expand(quest, tw, -1, tokens)]));
+    json!({ "texts": texts, "reveals": std::mem::take(&mut tw.reveals) })
 }
 
 /// A float as the JS prints it: an integral one as an integer.
@@ -512,20 +763,19 @@ fn bound_quests_match_the_js_over_the_real_world() {
         .flat_map(|(_, v)| v["barred"].as_array().cloned().unwrap_or_default())
         .map(|v| i(&v))
         .collect();
-    let queue = |k: &str| -> VecDeque<String> {
-        world["queues"][k]
-            .as_array()
-            .map(|a| a.iter().map(s).collect())
-            .unwrap_or_default()
-    };
-    let (mut surnames, mut first_names) = (queue("surname"), queue("firstName"));
+    let mut queues = Queues::from(&world);
     let mut failures = Vec::new();
     let mut checked = 0;
     let mut past_bay = 0;
+    let mut expanded = 0;
     for scenario in runs.as_array().expect("runs") {
         let mut prev: Option<Quest> = None;
         let clicked = npc(&scenario["npc"]);
         let faction_id = i(&scenario["factionId"]) as i32;
+        let probe: Vec<String> = scenario["probe"]
+            .as_array()
+            .map(|a| a.iter().map(s).collect())
+            .unwrap_or_default();
         for q in scenario["quests"].as_array().expect("quests") {
             let name = s(&q["name"]);
             let mut js_sites = Vec::new();
@@ -554,24 +804,29 @@ fn bound_quests_match_the_js_over_the_real_world() {
                 tape,
                 scenario,
                 barred: &barred,
-                surnames: std::mem::take(&mut surnames),
-                first_names: std::mem::take(&mut first_names),
+                queues: std::mem::take(&mut queues),
                 misses: RefCell::new(Vec::new()),
+                reveals: Vec::new(),
             };
-            let parsed = machine.parse(
+            let mut parsed = machine.parse(
                 &vendor_lines(&name),
                 faction_id,
                 &mut tw,
                 Box::new(dice.clone()),
             );
             let label = format!("{} {name}", s(&scenario["name"]));
-            let keep = |v: &[String]| -> Vec<String> {
-                v.iter()
-                    .filter(|d| !UNMODELLED.contains(&d.as_str()))
-                    .cloned()
-                    .collect()
-            };
-            let (want, got) = (keep(&js_sites), keep(&dice.0.borrow().used));
+            if let Ok(quest) = &mut parsed {
+                if json!(quest.uid) != q["uid"] {
+                    failures.push(format!("{label}: uid {} vs js {}", quest.uid, q["uid"]));
+                }
+                let got = expand_all(quest, &mut tw, &probe);
+                let (d, w) = (digest(&got), &q["messages"]);
+                if w.as_str().map_or(*w != got, |ws| ws != d) {
+                    failures.push(format!("{label}: messages differ: rust {got}\nJSWANT {w}"));
+                }
+                expanded += 1;
+            }
+            let (want, got) = (js_sites.clone(), dice.0.borrow().used.clone());
             if want != got {
                 let at = want
                     .iter()
@@ -632,18 +887,14 @@ fn bound_quests_match_the_js_over_the_real_world() {
                 }
                 checked += 1;
             }
-            surnames = std::mem::take(&mut tw.surnames);
-            first_names = std::mem::take(&mut tw.first_names);
+            queues = std::mem::take(&mut tw.queues);
             if let Ok(quest) = parsed {
                 prev = Some(quest);
             }
         }
     }
-    assert!(
-        surnames.is_empty() && first_names.is_empty(),
-        "names left on the tape: {}",
-        surnames.len()
-    );
+    assert_eq!(queues.left(), 0, "answers left on the tape");
+    assert!(expanded > 600, "only {expanded} quests' messages expanded");
     assert!(checked > 600, "only {checked} quests bound");
     assert!(past_bay > 100, "only {past_bay} sites past the Bay");
     assert!(

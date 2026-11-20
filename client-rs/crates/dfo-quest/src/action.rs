@@ -1710,7 +1710,7 @@ impl Action {
                     }
                 }
                 if *id != 0 {
-                    q.show_message_popup(*id, false, false, ctx.world);
+                    q.show_message_popup(*id, false, false, ctx.world)?;
                 }
                 q.schedule_click_rearm(&npc_symbol.name);
                 true
@@ -1724,7 +1724,7 @@ impl Action {
                     .filter(|r| r.item().is_some())
                     .is_some_and(|r| r.player_clicked);
                 if clicked && a.id != 0 {
-                    q.show_message_popup(a.id, false, false, ctx.world);
+                    q.show_message_popup(a.id, false, false, ctx.world)?;
                 }
                 clicked
             }
@@ -1735,7 +1735,7 @@ impl Action {
                     .map(|f| f.kill_count);
                 let done = kills.is_some_and(|k| k >= a.kills_required);
                 if done && a.saying_id != 0 {
-                    q.show_message_popup(a.saying_id, false, false, ctx.world);
+                    q.show_message_popup(a.saying_id, false, false, ctx.world)?;
                 }
                 done
             }
@@ -1745,7 +1745,7 @@ impl Action {
                     .and_then(Resource::foe)
                     .is_some_and(|f| f.injured);
                 if hurt && a.text_id != 0 {
-                    q.show_message_popup(a.text_id, false, false, ctx.world);
+                    q.show_message_popup(a.text_id, false, false, ctx.world)?;
                 }
                 hurt
             }
@@ -1773,7 +1773,7 @@ impl Action {
                     return Ok(false);
                 }
                 q.schedule_click_rearm(&a.npc_symbol.name);
-                q.show_message_popup(a.id, false, false, ctx.world);
+                q.show_message_popup(a.id, false, false, ctx.world)?;
                 ctx.world.release_quest_item(uid, &a.item_symbol.name);
                 true
             }
@@ -1794,7 +1794,7 @@ impl Action {
                     return Ok(false);
                 }
                 if a.text_id != 0 && !a.text_shown {
-                    q.show_message_popup(a.text_id, false, false, ctx.world);
+                    q.show_message_popup(a.text_id, false, false, ctx.world)?;
                     a.text_shown = true;
                 }
                 self.is_complete = true;
@@ -1896,7 +1896,7 @@ impl Action {
             }
             Kind::EndQuest(a) => {
                 if a.text_id != 0 {
-                    q.show_message_popup(a.text_id, false, false, ctx.world);
+                    q.show_message_popup(a.text_id, false, false, ctx.world)?;
                 }
                 q.quest_break = true;
                 q.end_quest(ctx.world);
@@ -1917,7 +1917,7 @@ impl Action {
                 true
             }
             Kind::Say(a) => {
-                q.show_message_popup(a.id, true, false, ctx.world);
+                q.show_message_popup(a.id, true, false, ctx.world)?;
                 true
             }
             Kind::LogMessage(a) => {
@@ -2038,7 +2038,7 @@ impl Action {
             }
             Kind::AddFace(a) => {
                 if a.saying_id != 0 {
-                    q.show_message_popup(a.saying_id, true, false, ctx.world);
+                    q.show_message_popup(a.saying_id, true, false, ctx.world)?;
                 }
                 if let Some(name) = face_of(q, &a.person_symbol, &a.foe_symbol) {
                     ctx.world.add_face(uid, &name);
@@ -2060,7 +2060,7 @@ impl Action {
                     return Ok(());
                 }
                 if a.text_id != 0 {
-                    q.show_message_popup(a.text_id, false, false, ctx.world);
+                    q.show_message_popup(a.text_id, false, false, ctx.world)?;
                 }
                 q.start_task(&a.task_symbol, ctx);
                 if let Some(it) = item(q, &a.item_symbol) {
@@ -2106,7 +2106,7 @@ impl Action {
                 ctx.host.start_quest(&a.quest_name, ctx.world);
                 true
             }
-            Kind::GivePc(a) => give_pc(a, q, ctx),
+            Kind::GivePc(a) => give_pc(a, q, ctx)?,
             Kind::GetItem(a) => {
                 let Some(it) = item(q, &a.item_symbol) else {
                     return Ok(());
@@ -2131,7 +2131,7 @@ impl Action {
                         .give_item_to_player(uid, &a.item_symbol.name, true);
                 }
                 if a.text_id != 0 {
-                    q.show_message_popup(a.text_id, false, false, ctx.world);
+                    q.show_message_popup(a.text_id, false, false, ctx.world)?;
                 }
                 true
             }
@@ -2141,7 +2141,7 @@ impl Action {
                 }
                 ctx.world.release_quest_item(uid, &a.item_symbol.name);
                 if a.text_id != 0 {
-                    q.show_message_popup(a.text_id, false, false, ctx.world);
+                    q.show_message_popup(a.text_id, false, false, ctx.world)?;
                 }
                 true
             }
@@ -2245,7 +2245,7 @@ impl Action {
                 };
                 if here {
                     if a.text_id != 0 && !a.text_shown {
-                        q.show_message_popup(a.text_id, false, false, ctx.world);
+                        q.show_message_popup(a.text_id, false, false, ctx.world)?;
                         a.text_shown = true;
                     }
                     q.start_task(&a.task_symbol, ctx);
@@ -2332,7 +2332,7 @@ impl Action {
                     ctx.world.make_pc_diseased(a.disease_type);
                 }
                 if a.text_id != 0 {
-                    q.show_message_popup(a.text_id, false, false, ctx.world);
+                    q.show_message_popup(a.text_id, false, false, ctx.world)?;
                 }
                 true
             }
@@ -2400,20 +2400,17 @@ impl Action {
                 true
             }
             Kind::JournalNote(a) => {
-                if ctx.world.takes_notes() {
-                    if let Some(variants) = q.message(a.id).map(|m| m.variants.clone()) {
-                        let u = q.draw("message.getTextTokens");
-                        let variant = ((u * variants.len() as f64).floor() as usize)
-                            .min(variants.len().saturating_sub(1));
-                        ctx.world
-                            .add_note_tokens(variants.get(variant).map_or(&[], Vec::as_slice));
-                    }
+                if ctx.world.takes_notes() && q.message(a.id).is_some() {
+                    let u = q.draw("message.getTextTokens");
+                    let variant = q.message(a.id).map_or(0, |m| m.variant_of(u));
+                    let tokens = q.expanded_tokens(a.id, variant, ctx.world)?;
+                    ctx.world.add_note_tokens(&tokens);
                 }
                 true
             }
             Kind::TrainPc(a) => {
                 q.success = true;
-                q.show_message_popup(QUEST_COMPLETE_MESSAGE, false, false, ctx.world);
+                q.show_message_popup(QUEST_COMPLETE_MESSAGE, false, false, ctx.world)?;
                 match ctx.world.train_skill(a.skill) {
                     Lesson::NoPlayer => {}
                     Lesson::ThroughHome => ctx.world.raise_time(3 * 3600),
@@ -2659,14 +2656,14 @@ fn dialog_link(
 }
 
 /// `GivePc.update`; answers whether it is done. A reward with words waits for a town in the day.
-fn give_pc(a: &mut GivePc, q: &mut Quest, ctx: &mut Ctx) -> bool {
+fn give_pc(a: &mut GivePc, q: &mut Quest, ctx: &mut Ctx) -> QResult<bool> {
     let uid = q.uid;
     if (a.text_id != 0 || a.silently) && !a.offer_immediately {
         let hour = hour_minute_month(ctx.world.sky_seconds()).0;
         if !ctx.world.is_player_in_town() || !(7..=18).contains(&hour) {
             a.waiting_for_town = true;
             a.ticks_until_fire = 0;
-            return false;
+            return Ok(false);
         }
         if a.waiting_for_town {
             a.ticks_until_fire = 40 + (q.draw("actions.update") * 461.0).floor() as i32;
@@ -2676,21 +2673,21 @@ fn give_pc(a: &mut GivePc, q: &mut Quest, ctx: &mut Ctx) -> bool {
     }
     if a.ticks_until_fire > 0 {
         a.ticks_until_fire -= 1;
-        return false;
+        return Ok(false);
     }
     if a.is_nothing {
         ctx.world.quest_reward(uid, None);
-        offer_with_quest_complete(q, None, ctx);
-        return true;
+        offer_with_quest_complete(q, None, ctx)?;
+        return Ok(true);
     }
     let Some(it) = item(q, &a.item_symbol) else {
-        return false;
+        return Ok(false);
     };
     if it.gold_paid && it.is_gold {
         ctx.world.quest_reward(uid, None);
-        offer_with_quest_complete(q, None, ctx);
+        offer_with_quest_complete(q, None, ctx)?;
         a.offer_immediately = false;
-        return true;
+        return Ok(true);
     }
     if it.is_gold {
         it.gold_paid = true;
@@ -2699,20 +2696,20 @@ fn give_pc(a: &mut GivePc, q: &mut Quest, ctx: &mut Ctx) -> bool {
     ctx.world.quest_reward(uid, Some(&name));
     if a.text_id != 0 {
         ctx.world.give_item_to_player(uid, &name, true);
-        q.show_message_popup(a.text_id, false, false, ctx.world);
+        q.show_message_popup(a.text_id, false, false, ctx.world)?;
     } else if a.silently {
         ctx.world.give_item_to_player(uid, &name, true);
     } else {
-        offer_with_quest_complete(q, Some(&name), ctx);
+        offer_with_quest_complete(q, Some(&name), ctx)?;
     }
     a.offer_immediately = false;
-    true
+    Ok(true)
 }
 
 /// The quest is a success; the reward window offers the item, which is the player's from now on.
-fn offer_with_quest_complete(q: &mut Quest, item: Option<&str>, ctx: &mut Ctx) {
+fn offer_with_quest_complete(q: &mut Quest, item: Option<&str>, ctx: &mut Ctx) -> QResult<()> {
     q.success = true;
-    q.show_message_popup(QUEST_COMPLETE_MESSAGE, false, false, ctx.world);
+    q.show_message_popup(QUEST_COMPLETE_MESSAGE, false, false, ctx.world)?;
     if let Some(name) = item {
         // The reward is the player's for good: the quest's end must not take it back (makeItemPermanent).
         if let Some(it) = q.resource_mut(name).and_then(Resource::item_mut) {
@@ -2721,6 +2718,7 @@ fn offer_with_quest_complete(q: &mut Quest, item: Option<&str>, ctx: &mut Ctx) {
         ctx.world.release_quest_item(q.uid, name);
         ctx.world.offer_reward(q.uid, name);
     }
+    Ok(())
 }
 
 /// `CreateFoe.update`, offline: a wave every interval, by chance, until its count is spent.
@@ -2781,7 +2779,7 @@ fn create_foe(a: &mut CreateFoe, complete: &mut bool, q: &mut Quest, ctx: &mut C
             .try_place_foe(uid, &a.foe_symbol.name, a.pending_spawned)
         {
             if a.msg_message_id != -1 {
-                q.show_message_popup(a.msg_message_id, false, true, ctx.world);
+                q.show_message_popup(a.msg_message_id, false, true, ctx.world)?;
                 a.msg_message_id = -1;
             }
             a.pending_spawned += 1;

@@ -116,6 +116,8 @@ pub struct Item {
     pub allow_drop: bool,
     /// Its gold has been paid once.
     pub gold_paid: bool,
+    /// The item the world made for it, `None` for gold or where the world makes no items.
+    pub minted: Option<crate::MintedItem>,
 }
 
 /// An NPC (`person.js`). Who the NPC is (name, faction, home) is the world's to bind.
@@ -206,6 +208,12 @@ pub struct Foe {
     pub spell_queue: Vec<QueuedSpell>,
     /// Items each instance carries (`give item _x_ to _foe_`).
     pub item_queue: Vec<Symbol>,
+    /// Its type's name (`_foe_`), once a world named it.
+    pub type_name: String,
+    /// Its own name (`=foe_`): a monster's drawn name, a humanoid's person name.
+    pub display_name: String,
+    /// 0 male, 1 female (a humanoid's draw; monsters are male).
+    pub humanoid_gender: i32,
 }
 
 /// Where a Place may be.
@@ -507,7 +515,7 @@ fn parse_clock(line: &str, ctx: &mut ParseCtx) -> QResult<Option<(Symbol, Clock)
     if travel_armed(clock.flag, clock.max_range, seconds) {
         clock.declared_at_once = false;
         clock.travel_arm = true;
-        match ctx.world.quest_travel_seconds(ctx.uid, None, true) {
+        match ctx.world.quest_travel_seconds(ctx.uid, None, false) {
             Some(t) => seconds = t,
             None => {
                 clock.travel_pending = true;
@@ -575,23 +583,39 @@ fn parse_item(line: &str, ctx: &mut ParseCtx) -> QResult<Option<(Symbol, Item)>>
         item.range_high = parse_int(g(&o, "rangeHigh"))?;
     }
     // The create ladder (Item.cs:220-231). The item itself is the item system's to make; the quest keeps the gold.
+    let mut mint = crate::ItemMint {
+        item_class: item.item_class,
+        item_sub_class: item.item_sub_class,
+        item_template: item.item_template,
+        item_key: -1,
+        artifact: item.artifact,
+    };
     if item.item_class != -1 && item.item_sub_class != -1 && !item.is_gold {
         item.quest_linked = true;
     } else if item.item_class != -1 && item.item_template > 0 && !item.is_gold {
+        mint.item_sub_class = -1;
         item.quest_linked = false;
     } else if !item.item_name.is_empty() && !item.is_gold {
-        if !ctx.tables.items()?.has_value(&item.item_name) {
+        let table = ctx.tables.items()?;
+        if !table.has_value(&item.item_name) {
             return err(format!(
                 "Could not find Item name {} in items table",
                 item.item_name
             ));
         }
+        mint.item_class = parse_int(Some(table.value("p1", &item.item_name)?))?;
+        mint.item_sub_class = parse_int(Some(table.value("p2", &item.item_name)?))?;
+        mint.item_template = -1;
+        mint.item_key = item.item_key;
         item.quest_linked = true;
     } else if item.is_gold {
         item.gold = Some(create_gold(item.range_low, item.range_high, ctx));
         item.quest_linked = true;
     } else {
         return err(format!("Could not create Item from line {line}"));
+    }
+    if !item.is_gold {
+        item.minted = ctx.world.mint_item(ctx.uid, sym, &mint, &mut *ctx.dice);
     }
     Ok(Some((Symbol::new(sym), item)))
 }

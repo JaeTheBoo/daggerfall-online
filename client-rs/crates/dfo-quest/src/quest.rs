@@ -4,7 +4,6 @@ use std::collections::{HashMap, HashSet};
 
 use crate::action::Action;
 use crate::message::{chunk_tokens, Message, Token};
-use crate::regexes::compile;
 use crate::resource::{Marker, Resource, ResourceKind};
 use crate::text::{err, QResult, Symbol};
 use crate::{Dice, World};
@@ -166,6 +165,14 @@ pub struct Quest {
     pub site_links: Vec<SiteLink>,
     /// The lists of resources pinned to markers ([`Marker::targets`] indexes it).
     pub marker_lists: Vec<Vec<Symbol>>,
+    /// The Person or Foe a macro named last (the pronouns read its gender).
+    pub last_resource_referenced: Option<String>,
+    /// The Place a macro named last (`%di`).
+    pub last_place_referenced: Option<String>,
+    /// The message being expanded, while it is (`%qdt` reads the date its journal step was written); -1 otherwise.
+    pub current_log_message_id: i32,
+    /// A window's own macro source, asked where the quest's has no answer (the offer and talk windows set it).
+    pub external_mcp: Option<Box<dyn crate::macros::MacroSource>>,
     pub(crate) quest_break: bool,
     one_time_shown: HashSet<i32>,
     pending_popups: Vec<Vec<Token>>,
@@ -209,6 +216,10 @@ impl Quest {
             questors: Vec::new(),
             site_links: Vec::new(),
             marker_lists: Vec::new(),
+            last_resource_referenced: None,
+            last_place_referenced: None,
+            current_log_message_id: -1,
+            external_mcp: None,
             quest_break: false,
             one_time_shown: HashSet::new(),
             pending_popups: Vec::new(),
@@ -403,25 +414,47 @@ impl Quest {
 
     // ---- messages ----
 
-    /// `showMessagePopup`: draws the variant, then queues the message's boxes; `immediate` shows them and breaks
-    /// the tick; `once` shows a message once per quest.
+    /// A message variant's tokens, expanded as `getTextTokens` expands them (the talk topics its `_symbol_`s name
+    /// open); empty where the quest has no such message.
+    pub(crate) fn expanded_tokens(
+        &mut self,
+        id: i32,
+        variant: usize,
+        world: &mut dyn World,
+    ) -> QResult<Vec<Token>> {
+        let mut tokens = self
+            .message(id)
+            .and_then(|m| m.variants.get(variant).cloned())
+            .unwrap_or_default();
+        // C# latches the id with no finally: an expansion that throws leaves it set
+        self.current_log_message_id = id;
+        crate::macros::expand_quest_message(self, &mut tokens, true, world)?;
+        self.current_log_message_id = -1;
+        Ok(tokens)
+    }
+
+    /// `showMessagePopup`: draws the variant and expands it, then queues the message's boxes; `immediate` shows them
+    /// and breaks the tick; `once` shows a message once per quest.
     pub(crate) fn show_message_popup(
         &mut self,
         id: i32,
         immediate: bool,
         once: bool,
         world: &mut dyn World,
-    ) {
-        let Some(m) = self.messages.iter().find(|m| m.id == id) else {
+    ) -> QResult<()> {
+        if self.message(id).is_none() {
             world.message_shown(self.uid, id, immediate, once, None);
-            return;
+            return Ok(());
+        }
+        let u = self.dice.draw("message.getTextTokens");
+        let Some(m) = self.message(id) else {
+            return Ok(());
         };
-        let variant = m.variant_of(self.dice.draw("message.getTextTokens"));
+        let variant = m.variant_of(u);
         world.message_shown(self.uid, id, immediate, once, Some(variant));
-        let tokens = m.variants.get(variant).cloned().unwrap_or_default();
-        self.reveal_dialog_links(&tokens, world);
+        let tokens = self.expanded_tokens(id, variant, world)?;
         if tokens.is_empty() || (once && self.one_time_shown.contains(&id)) {
-            return;
+            return Ok(());
         }
         self.pending_popups.extend(chunk_tokens(&tokens, 22));
         if once {
@@ -431,33 +464,7 @@ impl Quest {
             self.quest_break = true;
             self.show_pending(world);
         }
-    }
-
-    /// A popup that names a Place, Person or Item (`_symbol_`) opens its talk topic (Message.cs's reveal, the one
-    /// part of macro expansion the engine keeps: the client expands the words where it shows them).
-    fn reveal_dialog_links(&self, tokens: &[Token], world: &mut dyn World) {
-        let pattern = compile!(
-            r"(?<nm4>____[a-zA-Z0-9.]+_)|(?<nm3>___[a-zA-Z0-9.]+_)|(?<nm2>__[a-zA-Z0-9.]+_)|(?<nm1>_[a-zA-Z0-9.]+_)|(?<fac>==[a-zA-Z0-9.]+_)|(?<bind>=#[a-zA-Z0-9.]+_)|(?<det>=[a-zA-Z0-9.]+_)|(?<ctx>%\w+)"
-        );
-        for word in tokens.iter().flat_map(|t| t.text.split(' ')) {
-            let Some(token) = pattern
-                .captures(word)
-                .and_then(|c| c.name("nm1"))
-                .map(|m| m.as_str())
-            else {
-                continue;
-            };
-            let Some(r) = self.resource(&token[1..token.len() - 1]) else {
-                continue;
-            };
-            let kind = match r.kind {
-                ResourceKind::Place(_) => 1,
-                ResourceKind::Person(_) => 2,
-                ResourceKind::Item(_) => 3,
-                _ => continue,
-            };
-            world.reveal_dialog(self.uid, &r.symbol.name, kind);
-        }
+        Ok(())
     }
 
     /// The queued boxes, last queued first (DFU's stack).

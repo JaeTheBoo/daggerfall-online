@@ -17,7 +17,7 @@ const root = join(here, '..', '..');
 const out = join(here, 'fixtures', 'questworld');
 const FULL = process.env.QUEST_FIXTURE_FULL === '1';
 const ARENA2 = process.env.ARENA2_PATH;
-const NEED = ['MAPS.BSA', 'BLOCKS.BSA', 'WOODS.WLD', 'CLIMATE.PAK', 'POLITIC.PAK', 'FACTION.TXT', 'TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL'];
+const NEED = ['MAPS.BSA', 'BLOCKS.BSA', 'WOODS.WLD', 'CLIMATE.PAK', 'POLITIC.PAK', 'FACTION.TXT', 'TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'TEXT.RSC'];
 
 if (!ARENA2 || !NEED.every((f) => existsSync(join(ARENA2, f)))) {
   console.log('questworld: ARENA2_PATH not set (or a file missing) - no fixture written');
@@ -29,7 +29,7 @@ async function run() {
   const imp = (p) => import(pathToFileURL(join(root, p)).href);
   await imp('test/modsOff.js');
   const { loadQuestTables } = await imp('src/systems/quest/tables.js');
-  const { resetUid } = await imp('src/systems/quest/quest.js');
+  const { resetUid, Quest } = await imp('src/systems/quest/quest.js');
   const { Place, townBuildings, siteWorldPixel, siteIndexGives } = await imp('src/systems/quest/place.js');
   const { Person } = await imp('src/systems/quest/person.js');
   const { mapTablePixel } = await imp('src/systems/quest/questReach.js');
@@ -38,6 +38,22 @@ async function run() {
   const { surname, getNameBankOfRegion } = await imp('src/characters/nameHelper.js');
   const { getSeed, setSeed } = await imp('src/formats/dfRandom.js');
   const { standWorldPastBay, questLayerAt } = await imp('test/systems/quest/r25World.mjs');
+  // the message macros (crates/dfo-quest/src/macros.rs) and what they read outside the quest
+  const { expandQuestMessage, macroTableCoverage } = await imp('src/systems/quest/questMacros.js');
+  const { Item } = await imp('src/systems/quest/item.js');
+  const { Foe } = await imp('src/systems/quest/foe.js');
+  const { itemLongName, shownItemName } = await imp('src/systems/item/itemInfo.js');
+  const { isParchment } = await imp('src/systems/useItem.js');
+  const { TextRsc } = await imp('src/formats/textRsc.js');
+  const { srand, randomRangeInclusive } = await imp('src/formats/dfRandom.js');
+  const { personName, randomPersonName } = await imp('src/characters/personNames.js');
+  const { fullName, getNameBank, getRandomNameBank } = await imp('src/characters/nameHelper.js');
+  const { REGION_TEMPLES } = await imp('src/formats/mapsFile.js');
+  const { REGION_NAMES, isProvinceRegion } = await imp('src/formats/mapsTables.js');
+  const { enemyDisplayName } = await imp('src/characters/enemy/enemyBasics.js');
+  const { liveStat } = await imp('src/systems/statMods.js');
+  const { SKILL_NAMES, permanentSkillValue } = await imp('src/systems/skills.js');
+  const F = await imp('src/combat/formulas.js');
 
   const read = (p) => readFileSync(join(root, p), 'utf8').replace(/^﻿/, '');
   {
@@ -75,6 +91,98 @@ async function run() {
       return fn();
     } finally {
       hush--;
+    }
+  };
+  // ---- the macros' tape: what the world answers the message macros, in call order where it draws ----
+  Object.assign(queues, { mints: [], monster: [], text: [], tavern: [], fullName: [], surname2: [], engine: [], travel: [] });
+  // a clock's trip (World::quest_travel_seconds) is the host's to measure: the quest's own seams answer in call order
+  for (const [prop, call] of [
+    ['travelSeconds', (fn, a) => [null, !!a?.home, fn(a)]],
+    ['travelSecondsTo', (fn, p) => [p?.symbol?.name ?? null, false, fn(p)]],
+  ]) {
+    Object.defineProperty(Quest.prototype, prop, {
+      configurable: true,
+      set(fn) {
+        this[`_${prop}`] = fn;
+      },
+      get() {
+        const fn = this[`_${prop}`];
+        return (a) => {
+          const [place, home, v] = call((x) => hushed(() => fn(x)), a);
+          queues.travel.push([place, home, v ?? null]);
+          return v;
+        };
+      },
+    });
+  }
+  const seeded = (seed) => {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+  const engine = seeded(77);
+  let inEngine = false;
+  // UnityEngine.Random, seeded: a quest letter's variant is the trait's engine roll; %ln's seed is answered whole
+  Math.random = () => {
+    const v = engine();
+    if (inEngine) return v;
+    const stack = new Error().stack;
+    if (stack.includes('questLetterName')) queues.engine.push(v);
+    else if (stack.includes('getRandomNameBank')) {
+      inEngine = true;
+      const saved = getSeed();
+      const mr = Math.random;
+      Math.random = () => v;
+      try {
+        queues.surname2.push(surname(getRandomNameBank()));
+      } finally {
+        Math.random = mr;
+        setSeed(saved);
+        inEngine = false;
+      }
+    }
+    return v;
+  };
+  let currentDraws = null; // the quest being parsed: its draws' sites
+  const IP = Item.prototype;
+  const itemSet = IP.setResource;
+  IP.setResource = function (line) {
+    const at = currentDraws?.length ?? 0;
+    itemSet.call(this, line);
+    const it = this.daggerfallUnityItem;
+    if (this.isGold || !it) return;
+    const sites = (currentDraws ?? []).slice(at);
+    const name = this.artifact
+      ? (it.shortName ?? shownItemName(it) ?? null)
+      : (quiet(() => itemLongName(it, { differentiatePlantIngredients: false, getQuest: () => null })) || it.name || it.shortName || null);
+    queues.mints.push({ sites, name, parchment: !!isParchment(it) });
+  };
+  const FP = Foe.prototype;
+  const foeName = FP._setFoeName;
+  FP._setFoeName = function (world) {
+    const range = this._range;
+    let seed = null;
+    this._range = (n) => (seed = range.call(this, n));
+    try {
+      foeName.call(this, world);
+    } finally {
+      delete this._range;
+    }
+    rec(`enemy:${this.foeType}`, enemyDisplayName(this.foeType) ?? null);
+    if ((this.foeType & 128) === 0) queues.monster.push(this.displayName);
+    else rec(`pname:${getNameBankOfRegion(world.currentRegionIndex())}:${this.humanoidGender}:${seed}`, this.displayName);
+  };
+  const keepSeed = (fn) => {
+    const saved = getSeed();
+    try {
+      return fn();
+    } finally {
+      setSeed(saved);
     }
   };
   const pixel = (p) => (p ? [p.x, p.y] : null);
@@ -247,7 +355,56 @@ async function run() {
       };
     };
     for (const n of ['currentRegionPeople', 'currentRegionCourt', 'currentRegionFaction', 'currentRegionVampireClan', 'playerVampireClan', 'currentRegionRace', 'currentRegionName']) fact(n);
-    const facOf = (f) => (f ? { id: f.id, parent: f.parent ?? 0, type: f.type, name: f.name ?? '', race: f.race ?? 0, flat1: f.flat1 ?? 0, flat2: f.flat2 ?? 0 } : null);
+    const facOf = (f) => (f ? { id: f.id, parent: f.parent ?? 0, type: f.type, name: f.name ?? '', race: f.race ?? 0, flat1: f.flat1 ?? 0, flat2: f.flat2 ?? 0, children: [...(f.children ?? [])], ruler: f.ruler ?? 0, rulerNameSeed: f.rulerNameSeed ?? 0 } : null);
+    // the message macros' world: keyed where the answer is the world's alone, a scenario's fact where it is where the
+    // player stands, a queue where the world draws
+    const sfact = (k, v) => {
+      if (hush <= 0 && !(k in scenario.facts)) scenario.facts[k] = v ?? null;
+      return v;
+    };
+    const lcd = qw.locationCompassDirection;
+    qw.locationCompassDirection = (place) => sfact(`compass:${place?.siteDetails?.locationName ?? ''}`, lcd(place));
+    const bcd = qw.buildingCompassDirection;
+    qw.buildingCompassDirection = (key) => {
+      let v;
+      try {
+        v = bcd(key);
+      } catch {
+        v = null; // the test host has no talk window
+      }
+      return sfact(`bcompass:${key}`, v);
+    };
+    for (const m of ['currentBuildingName', 'factionNPC', 'factionNPCAlly', 'factionNPCEnemy', 'factionName', 'factionPC', 'locationRevealedByMapItem', 'legalRepNow', 'playerVampireClanName', 'showClocksAsCountdown', 'currentLocationType']) {
+      const orig = qw[m];
+      if (typeof orig !== 'function') continue;
+      qw[m] = (...a) => sfact(m, orig(...a));
+    }
+    const tav = qw.randomTavernName;
+    qw.randomTavernName = (...a) => {
+      const v = tav(...a);
+      if (hush <= 0) queues.tavern.push(v ?? null);
+      return v;
+    };
+    qw.getRandomText = (id) => {
+      const v = textRsc.randomTextById(id, textPick);
+      if (hush <= 0) queues.text.push([id, v]);
+      return v;
+    };
+    const ffr = qw.findFactionByTypeAndRegion;
+    qw.findFactionByTypeAndRegion = (t, r) => {
+      const f = ffr(t, r);
+      rec(`ftr:${t}:${r}`, facOf(f));
+      // %rn's random full name, drawn next from DFRandom's running state when no Individual rules the region
+      if (new Error().stack.includes('%rn') && !(f?.children ?? []).some((c) => gf(c)?.type === 4)) {
+        queues.fullName.push(keepSeed(() => randomPersonName(getNameBankOfRegion(qw.currentRegionIndex()))));
+      }
+      return f;
+    };
+    const lord = qw.lordNameForFaction;
+    qw.lordNameForFaction = (id, old = false) => rec(`lord:${id}:${!!old}`, lord(id, old) ?? null);
+    qw.oldLeaderFate = (i) => FATES[i];
+    const gri = maps.getRegionIndex?.bind(maps);
+    if (gri) Object.defineProperty(qw.maps, 'getRegionIndex', { value: (n) => rec(`rindex:${n}`, gri(n) ?? null) });
     const gf = qw.getFactionData;
     qw.getFactionData = (id) => { const f = gf(id); rec(`faction:${id}`, facOf(f)); return f; };
     const ft = qw.findFactionsOfType;
@@ -266,6 +423,44 @@ async function run() {
       return v;
     };
   }
+
+  // ---- the player and the world's own words the macros read ----
+  const textRsc = new TextRsc().load(new Uint8Array(readFileSync(join(ARENA2, 'TEXT.RSC'))));
+  const textPick = seeded(91);
+  const FATES = ['was exiled', 'was murdered', 'died in battle', 'abdicated', 'vanished']; // the fixture's own stand-ins
+  const SKY = 523530 * 60 + 7 * 86400 + 3 * 3600 + 17 * 60; // a week and three hours past the classic start
+  const ENTITY = {
+    stats: { strength: 62, intelligence: 71, willpower: 58, agility: 47, endurance: 66, personality: 39, speed: 55, luck: 50 },
+    magicka: 37,
+    maxMagicka: 142,
+    career: { primarySkills: [29, 27, 5] },
+    skills: { 29: 100, 27: 64, 5: 41 },
+  };
+  const FACTION_RACE_KEYS = { 0: 'Nord', 1: 'Khajiit', 2: 'Redguard', 3: 'Breton', 4: 'Argonian', 5: 'WoodElf', 6: 'HighElf', 7: 'DarkElf' };
+  {
+    const e = ENTITY;
+    tape.entity = {
+      magicka: e.magicka,
+      maxMagicka: e.maxMagicka,
+      maxEncumbrance: F.entityMaxEncumbrance(e),
+      willpower: liveStat(e, 'willpower'),
+      toHit: F.toHitModifier(liveStat(e, 'agility')),
+      damage: F.damageModifier(liveStat(e, 'strength')),
+      hitPoints: F.hitPointsModifier(liveStat(e, 'endurance')),
+      healingRate: F.healingRateModifier(liveStat(e, 'endurance')),
+      primary: e.career.primarySkills.map((id) => [SKILL_NAMES[id] ?? String(id), permanentSkillValue(e, id)]),
+    };
+    tape.fates = FATES;
+    tape.player = { name: 'Lysandra Vael', race: 'Dark Elf', gender: 1, sky: SKY, gold: 1234 };
+  }
+  const PROBE = [...macroTableCoverage().handled, ...macroTableCoverage().nulls, '%zzq'];
+  const probeTokens = (quest) => [
+    ...PROBE.map((text) => ({ formatting: 0, text })),
+    ...[...quest.resources.values()].map((r) => {
+      const n = r.symbol.name;
+      return { formatting: 0, text: `_${n}_ __${n}_ ___${n}_ ____${n}_ =${n}_ ==${n}_ =#${n}_` };
+    }),
+  ];
 
   // ---- the run ----
   const world = await standWorldPastBay(ARENA2);
@@ -352,6 +547,32 @@ async function run() {
     const scenario = { name: sc.name, factionId: sc.factionId, facts: {}, quests: [] };
     wrapWorld(L.questWorld, scenario);
     const qw = L.questWorld;
+    let reveals = null;
+    Object.assign(L.machine.deps, {
+      playerName: () => tape.player.name,
+      playerRaceName: () => tape.player.race,
+      playerGender: () => (tape.player.gender === 1 ? 'female' : 'male'),
+      playerEntity: ENTITY,
+      skySeconds: () => tape.player.sky,
+      getGoldPieces: () => tape.player.gold,
+      addDialog: (_uid, symbol, kind) => reveals?.push([symbol, kind]),
+    });
+    {
+      const r = qw.currentRegionIndex();
+      scenario.facts.rtemple = REGION_TEMPLES[r] ?? 0;
+      scenario.facts.province = isProvinceRegion(r) ? REGION_NAMES[r] : null;
+      scenario.probe = PROBE;
+      rec(`bank:${r}`, getNameBankOfRegion(r));
+      const region = qw.maps.getRegion(r);
+      const here = qw.currentLocationIndex() ?? -1;
+      const i = (region?.mapTable ?? []).findIndex((row, k) => k !== here && row?.locationType === 0);
+      if (i >= 0) scenario.facts[`mapname:${r}:${i}`] = region.mapNames?.[i] ?? null;
+      const fd = qw.getFactionData(qw.currentRegionFaction());
+      const g = ((fd?.ruler ?? 0) + 1) % 2;
+      const seed = (fd?.rulerNameSeed ?? 0) & 0xffff;
+      const bank = getNameBank(FACTION_RACE_KEYS[fd?.race ?? 0]);
+      rec(`cfull:${bank}:${g}:${seed}`, keepSeed(() => (srand(seed), fullName(bank, g))));
+    }
     const npc = { hash: 1, mapID: sc.location?.mapTableData?.mapId ?? 0, nameSeed: 7, buildingKey: sc.inside?.building?.buildingKey ?? 0, factionID: sc.factionId || 1, gender: 1 };
     Object.assign(scenario, {
       current: locSum(qw.currentLocation()),
@@ -385,11 +606,41 @@ async function run() {
       const log = console.log;
       console.log = () => {};
       let quest;
+      currentDraws = draws;
       try {
         quest = L.machine.parseQuestForLists(lines, sc.factionId, { rolls });
       } finally {
         console.warn = warn;
         console.log = log;
+        currentDraws = null;
+      }
+      // every message of the quest, every variant, expanded in script order, then the probe
+      let messages = null;
+      if (quest) {
+        const uid = quest.uid;
+        const r = qw.currentRegionIndex();
+        const bank = getNameBankOfRegion(r ?? -1);
+        rec(`sname:${bank}:coin:${uid >>> 0}`, keepSeed(() => (srand(uid), personName(bank, randomRangeInclusive(0, 1) === 1 ? 1 : 0))));
+        rec(`sname:${bank}:1:${uid >>> 0}`, keepSeed(() => (srand(uid), personName(bank, 1))));
+        rec(`sname:${bank}:0:${(uid + 3457) >>> 0}`, keepSeed(() => (srand(uid + 3457), personName(bank, 0))));
+        reveals = [];
+        const texts = [];
+        const expand = (id, tokens) => {
+          quest.currentLogMessageId = id;
+          try {
+            quiet(() => expandQuestMessage(quest, tokens, true));
+            quest.currentLogMessageId = -1;
+            return tokens.map((t) => t.text);
+          } catch (e) {
+            return { error: String(e?.message ?? e) };
+          }
+        };
+        for (const m of quest.messages.values()) {
+          for (let v = 0; v < m.variants.length; v++) texts.push([m.id, v, expand(m.id, m.variants[v].tokens.map((t) => ({ ...t })))]);
+        }
+        texts.push(['probe', 0, expand(-1, probeTokens(quest))]);
+        messages = { texts, reveals };
+        reveals = null;
       }
       const res = quest ? [...quest.resources.values()].filter((r) => r.isPlace || r.isPerson).map((r) => (r.isPlace ? placeOut(r) : personOut(r))) : null;
       const rle = [];
@@ -397,7 +648,7 @@ async function run() {
         if (rle.length && rle[rle.length - 1][0] === d) rle[rle.length - 1][1]++;
         else rle.push([d, 1]);
       }
-      scenario.quests.push({ name, seed: seed - 1, draws: rle, error, order: quest ? [...quest.resources.values()].map((r) => r.symbol.name) : null, bound: res ? res.map(digest) : null });
+      scenario.quests.push({ name, seed: seed - 1, uid: quest?.uid ?? null, draws: rle, error, order: quest ? [...quest.resources.values()].map((r) => r.symbol.name) : null, bound: res ? res.map(digest) : null, messages: messages ? digest(messages) : null });
       prev = quest ?? null; // the quest before stands in the machine: its sites are kept off
     }
     runs.push(scenario);

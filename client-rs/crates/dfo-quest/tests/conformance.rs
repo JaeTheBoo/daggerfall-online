@@ -40,8 +40,8 @@ fn vendor_lines(name: &str) -> Vec<String> {
         .collect()
 }
 
-/// The draws the parts this engine leaves to others make (the item mint, NPC names, macro gods): skipped.
-const UNMODELLED: [&str; 3] = ["item._createItem", "item._templateItem", "questMacros.god"];
+/// The draws the item mint makes (the world's, which this headless run does not bind): skipped.
+const UNMODELLED: [&str; 2] = ["item._createItem", "item._templateItem"];
 
 #[derive(Default)]
 struct TapeState {

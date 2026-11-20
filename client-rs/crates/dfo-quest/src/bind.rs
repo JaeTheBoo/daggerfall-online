@@ -149,6 +149,12 @@ pub struct Faction {
     pub flat1: i32,
     /// A female member's flat.
     pub flat2: i32,
+    /// Its children's ids.
+    pub children: Vec<i32>,
+    /// Its ruler (GetRulerTitle's number; even rulers are female).
+    pub ruler: i32,
+    /// The seed its ruler's name is drawn from.
+    pub ruler_name_seed: i64,
 }
 
 /// A static NPC's identity (`StaticNPC.NPCData`): the first four fields are the ones a click is matched on.
@@ -357,6 +363,96 @@ pub trait Places {
     /// The region's race (a `RACES` value), -1 for none.
     fn region_race(&self) -> i32 {
         -1
+    }
+
+    // ---- what the message macros read ----
+    /// A region's name as shown.
+    fn region_name(&self, region: i32) -> Option<String> {
+        self.region(region).map(|r| r.name)
+    }
+    /// The region of this name (`getRegionIndex`).
+    fn region_index(&self, name: &str) -> Option<i32> {
+        None
+    }
+    /// A province's own name, where `region` is a province's past the Bay (`%lp`).
+    fn province_name(&self, region: i32) -> Option<String> {
+        None
+    }
+    /// `FindFactionByTypeAndRegion`: the first faction of the type in the region, else the last of the type in none.
+    fn faction_by_type_and_region(&self, faction_type: i32, region: i32) -> Option<Faction> {
+        None
+    }
+    /// The region's dominant temple's faction id (MapsFile.RegionTemples), 0 for none.
+    fn region_temple(&self, region: i32) -> i32 {
+        0
+    }
+    /// One line of a TEXT.RSC record (GetRandomText: `%oth` 201 and up, `%jok` 200).
+    fn random_text(&mut self, id: i32) -> Option<String> {
+        None
+    }
+    /// The vampire clan of a region, by name.
+    fn region_vampire_clan_name(&self, region: i32) -> Option<String> {
+        None
+    }
+    /// The player's vampire clan's name, `None` for no vampire.
+    fn player_vampire_clan_name(&self) -> Option<String> {
+        None
+    }
+    /// The compass word from the player to a location of the region (`%di`).
+    fn location_compass_direction(&self, location_name: &str) -> Option<String> {
+        None
+    }
+    /// The compass word from the player to a building of the town (`%di`).
+    fn building_compass_direction(&self, building_key: i64) -> Option<String> {
+        None
+    }
+    /// The journal shows a clock's time left, not its length.
+    fn show_clocks_as_countdown(&self) -> bool {
+        false
+    }
+    /// The player's legal reputation in the region (`%ltn`).
+    fn legal_rep_now(&self) -> Option<i32> {
+        None
+    }
+    /// A location's name by region and index (`%cn2`).
+    fn map_name(&self, region: i32, index: usize) -> Option<String> {
+        None
+    }
+    /// A world member's text, by the JS member's name: `currentBuildingName`, `randomTavernName`, the talk window's
+    /// `factionNPC`, `factionNPCAlly`, `factionNPCEnemy`, `factionName`, `factionPC`, `talkPCGreetingOrFollowUpText`,
+    /// `talkHonoric`, `talkLocationOfRegionalBuilding`, `talkKeySubjectType`, `talkKeySubject`, `talkWorkString`,
+    /// `talkCurrentQuestionListItem` (its caption), `talkMarkLocationOnMap` (any text for true),
+    /// `locationRevealedByMapItem`, and the court's `courtCrimeName`, `courtPenaltyText`, `courtFine`,
+    /// `courtDaysInPrison`. `None` for a member the world does not have, or no answer.
+    fn world_text(&mut self, member: &str) -> Option<String> {
+        None
+    }
+    /// A faction's lord's name (`old`: the ruler before).
+    fn lord_name_for_faction(&self, faction_id: i32, old: bool) -> Option<String> {
+        None
+    }
+    /// An old leader's fate, the fifth `roll` picks (the engine's own where `None`); a world with no fates draws
+    /// nothing and answers `None`.
+    fn old_leader_fate(&mut self, roll: Option<&mut dyn FnMut() -> f64>) -> Option<String> {
+        None
+    }
+    /// Marks the talk's key subject on the map (`%loc`).
+    fn mark_key_subject_location_on_map(&mut self) {}
+    /// A full name of the bank drawn from the name generator's running state, its gender the first draw's.
+    fn random_full_name(&mut self, bank: i32) -> Option<String> {
+        None
+    }
+    /// A classic full name (`FullName`, not the regional one): the name generator seeded with `seed`.
+    fn classic_full_name(&mut self, bank: i32, gender: i32, seed: i64) -> Option<String> {
+        None
+    }
+    /// A monster's name: the generator seeded with `seed` plus a draw of its running state, of monster bank `bank`.
+    fn monster_name(&mut self, seed: i64, bank: i32) -> String {
+        String::new()
+    }
+    /// An enemy type's name, `None` for a type the world does not know.
+    fn enemy_name(&self, foe_type: i32) -> Option<String> {
+        None
     }
 }
 
@@ -1257,8 +1353,8 @@ pub fn place_macro(place: &Place, macro_type: i32, places: &dyn Places) -> Optio
                 site.region_name.clone()
             } else {
                 places
-                    .region(site.region_index)
-                    .map_or_else(|| site.region_name.clone(), |r| r.name)
+                    .region_name(site.region_index)
+                    .unwrap_or_else(|| site.region_name.clone())
             };
             Some(Some(name))
         }
@@ -1299,7 +1395,7 @@ fn race_from_faction_race(race: i32) -> Option<i32> {
     })
 }
 
-fn faction_race_from_race(race: i32) -> i32 {
+pub(crate) fn faction_race_from_race(race: i32) -> i32 {
     match race {
         3 => 0,
         7 => 1,
@@ -1348,6 +1444,12 @@ pub(crate) fn bind_resource(
     line: &str,
     ctx: &mut ParseCtx,
 ) -> QResult<()> {
+    if let ResourceKind::Foe(foe) = &mut res.kind {
+        if let Some(places) = ctx.world.places() {
+            name_foe(foe, places, &mut *ctx.dice);
+        }
+        return Ok(());
+    }
     if !matches!(res.kind, ResourceKind::Place(_) | ResourceKind::Person(_)) {
         return Ok(());
     }
@@ -1372,6 +1474,30 @@ pub(crate) fn bind_resource(
         }
         _ => bind_person(&mut b, quest, res),
     }
+}
+
+/// `_setFoeName`: a monster draws a monster's name (always male), a class enemy a gender (55% male) and a person's
+/// name of the region's bank. DFU's wall-clock seeds are the quest's dice (0..999).
+fn name_foe(foe: &mut crate::resource::Foe, places: &mut dyn Places, dice: &mut dyn Dice) {
+    let range = |dice: &mut dyn Dice, n: f64| (dice.draw("foe._range") * n).floor() as i64;
+    foe.type_name = places
+        .enemy_name(foe.foe_type)
+        .unwrap_or_else(|| foe.foe_type.to_string());
+    if foe.foe_type & 128 == 0 {
+        let seed = range(dice, 1000.0);
+        let bank = 8 + (dice.draw("foe._setFoeName") * 2.0).floor() as i32;
+        foe.display_name = places.monster_name(seed, bank);
+        return;
+    }
+    foe.humanoid_gender = i32::from(dice.draw("foe._setFoeName") >= 0.55);
+    let seed = range(dice, 1000.0);
+    let region = places.current_region_index();
+    let bank = if region > -1 {
+        places.name_bank(region)
+    } else {
+        0
+    };
+    foe.display_name = places.person_name(bank, foe.humanoid_gender, seed);
 }
 
 fn bind_place(
@@ -1709,7 +1835,7 @@ pub fn person_macro(
         }
         3 => Some(site.map_or_else(blank, |s| s.location_name.clone())),
         4 => Some(match site {
-            Some(s) => places.region(s.region_index).map_or_else(blank, |r| r.name),
+            Some(s) => places.region_name(s.region_index).unwrap_or_else(blank),
             None => blank(),
         }),
         5 => {
