@@ -1,5 +1,7 @@
 //! The rules of the files directly in `src/scenes`, one module per file.
 
+pub mod landform_sites_host;
+pub mod poi_host;
 pub mod port_host;
 pub mod staff_view_host;
 pub mod travel_view;

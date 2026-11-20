@@ -76,8 +76,8 @@ pub const ROUTE_DOT_SIZES: [f64; 6] = [1.0, 0.85, 0.72, 0.6, 0.5, 0.42];
 /// `routeDotClass`: the size class nearest `r` (a dot's ground scale over the feet's).
 pub fn route_dot_class(r: f64) -> usize {
     let mut best = 0;
-    for i in 1..ROUTE_DOT_SIZES.len() {
-        if (ROUTE_DOT_SIZES[i] - r).abs() < (ROUTE_DOT_SIZES[best] - r).abs() {
+    for (i, size) in ROUTE_DOT_SIZES.iter().enumerate().skip(1) {
+        if (size - r).abs() < (ROUTE_DOT_SIZES[best] - r).abs() {
             best = i;
         }
     }
