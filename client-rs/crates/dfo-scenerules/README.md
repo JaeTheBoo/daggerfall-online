@@ -27,6 +27,8 @@ Outcomes the JS client decides today. The ports keep today's behaviour; the serv
 | scenes/spoilsPool.js:242 | `recover_spoils` | grants a crash record's pieces at boot | hold the share until a save confirms it |
 | scenes/superDungeon/sdHost.js:313 | sd find send | says it found the Hollow | the relay checks the radius already |
 | ui/homeTransferWindow.js:162 | send check | refuses an accept the wallet cannot pay | the service referees; this saves a round trip |
+| scenes/starfall/starfallHost.js:217 | `StarBlows::set` | blows seen on a star, kept in local storage and sent as `hb` | count landed blows from the game server |
+| scenes/starfall/starfallHost.js:938 | (owner, not ported) | the owner stands waves, master and circle and judges `wc` | stand the foes and judge their falls |
 
 Not ported, also client-decided: naval/crewDeal.js:20 `crewDealOf`, naval/navalSeaSet.js:35 `legendTidemail`,
 naval/cacheHaul.js:17 `cacheHauled`, deepWater/deepWatersEncounters.js:532 `trySpawnTreasureGuards`,

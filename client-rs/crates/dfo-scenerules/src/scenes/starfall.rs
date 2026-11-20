@@ -6,6 +6,8 @@
 //! spoils itself from the receipt's seed (`starSpoilsList`) and puts them in its own pack. The server needs to roll
 //! and grant them against the receipt.
 
+pub mod starfall_host;
+
 use dfo_events::starfall::receipt::read_star_receipt;
 use dfo_events::starfall::spoils::{star_spoils_day, star_spoils_kept, STAR_SPOILS_GRANTED};
 use dfo_netrest::laws::renown_tracker::{renown_answer, RenownAnswer};
