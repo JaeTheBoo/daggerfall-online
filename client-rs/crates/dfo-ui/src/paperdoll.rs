@@ -60,7 +60,7 @@ pub fn paper_doll_background(
 }
 
 /// DyeTargets.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum DyeTarget {
     Clothing,
     WeaponsAndArmor,

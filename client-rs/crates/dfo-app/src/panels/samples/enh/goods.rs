@@ -23,6 +23,7 @@ fn rich(id: u64, name: &str, rarity: Option<Rarity>, wear: Option<f64>, art: &Sh
         rarity,
         wear,
         icon: art.item(id),
+        icon_cut: art.cut(id),
         material: Some("Steel".into()),
         word: Some("Used".into()),
         ..line(id, name)

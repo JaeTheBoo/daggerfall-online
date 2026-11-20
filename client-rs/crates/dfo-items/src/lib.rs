@@ -27,6 +27,7 @@ pub mod marks;
 pub mod namefilter;
 pub mod naming;
 pub mod painting;
+pub mod picture;
 pub mod piece;
 pub mod powers;
 pub mod rarity;

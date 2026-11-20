@@ -21,8 +21,8 @@ pub struct ShotArt {
     pub world: TexId,
     /// A plain swatch for the pictures no ARENA2 file holds (a daedra's face, a service's mark).
     pub swatch: TexId,
-    /// Item pictures (TEXTURE records), handed out by item id.
-    pub items: Vec<TexId>,
+    /// Item pictures (TEXTURE records) with their opaque parts, handed out by item id.
+    pub items: Vec<(TexId, dfo_ui::itemicon::Cut)>,
     /// The spell icons, ICON00I0's squares.
     pub spells: Vec<Option<TexId>>,
 }
@@ -30,7 +30,12 @@ pub struct ShotArt {
 impl ShotArt {
     /// A real item picture for sample item `id`.
     pub fn item(&self, id: u64) -> Option<TexId> {
-        (!self.items.is_empty()).then(|| self.items[id as usize % self.items.len()])
+        (!self.items.is_empty()).then(|| self.items[id as usize % self.items.len()].0)
+    }
+
+    /// Sample item `id`'s picture's opaque part.
+    pub fn cut(&self, id: u64) -> Option<dfo_ui::itemicon::Cut> {
+        (!self.items.is_empty()).then(|| self.items[id as usize % self.items.len()].1)
     }
 
     /// Spell icon `n`.
@@ -38,11 +43,6 @@ impl ShotArt {
         self.spells.get(n).copied().flatten()
     }
 }
-
-/// The item pictures the samples hand out: the offline character's own (weapons, armour, cloak, ring, torch, gem,
-/// book).
-pub const SAMPLE_ICONS: [(u16, u16); 10] =
-    [(234, 12), (234, 5), (245, 3), (245, 10), (239, 21), (245, 35), (216, 4), (210, 6), (254, 0), (209, 2)];
 
 /// A sample press as the window's request: its screen is set by the panel that shows it.
 pub fn ask_of<R: std::fmt::Debug>(r: &R) -> Intent {
