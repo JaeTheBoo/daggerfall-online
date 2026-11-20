@@ -27,4 +27,12 @@ for (let k = 0; k < 40; k++) {
   add('humanoidFood', [r.rolls], shown(humanoidFood(r.roll)));
 }
 for (const v of [false, true, 'boons', 'casual', 'hard', 'off', null, 0, 'x']) add('tierOfStored', [v], tierOfStored(v));
+// env.js: the defaults filled in, and the rest gate's reading.
+const E = await import('../../../src/systems/survival/env.js');
+for (const env of [{}, { swimming: true }, { swimming: true, submerged: true }, { swimming: true, wading: false }, { hour: 3, byFire: true, extra: 1 }]) {
+  const feed = E.survivalFeed({ raceId: 1 }, env);
+  add('fullEnv', [env], feed ? feed.env : null);
+}
+for (const [s, env] of [[null, null], [{ felt: 30 }, { byFire: 1 }], [{ felt: -45 }, { insideBuilding: true }], [{ felt: 'x' }, {}], [{ felt: 5 }, null]])
+  add('restGateEnv', [s?.felt ?? null, env], E.restGateEnv(s ? { survival: s } : null, env));
 console.log('b_survival_loot', write('b_survival_loot.json'));

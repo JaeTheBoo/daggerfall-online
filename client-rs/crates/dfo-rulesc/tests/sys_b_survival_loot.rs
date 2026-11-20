@@ -3,7 +3,7 @@
 mod common;
 
 use common::{f, num};
-use dfo_rulesc::systems::survival::{loot, switch};
+use dfo_rulesc::systems::survival::{env, loot, switch};
 use serde_json::{json, Value};
 
 fn roller(v: &Value) -> impl FnMut() -> f64 {
@@ -29,6 +29,12 @@ fn survival_loot() {
             Value::Array(out.iter().map(shown).collect())
         }
         "humanoidFood" => shown(&loot::humanoid_food(&mut roller(&a[0]))),
+        "fullEnv" => Value::Object(env::full_env(a[0].as_object().unwrap())),
+        "restGateEnv" => {
+            let e = |k: &str| dfo_rulesc::js::truthy(a[1].get(k));
+            let (w, fire, inside) = env::rest_gate_env(a[0].as_f64(), e("byFire"), e("insideBuilding"));
+            json!({ "tempWord": w, "byFire": fire, "insideBuilding": inside })
+        }
         "tierOfStored" => json!(switch::tier_of_stored(Some(&a[0]))),
         _ => panic!("unknown case {name}"),
     });

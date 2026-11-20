@@ -4,3 +4,4 @@
 pub mod status;
 pub mod loot;
 pub mod switch;
+pub mod env;
