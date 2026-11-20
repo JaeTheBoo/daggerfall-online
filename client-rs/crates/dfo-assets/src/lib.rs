@@ -12,11 +12,13 @@ pub mod cfa;
 pub mod cifrci;
 pub mod cstr;
 pub mod flats;
+pub mod hmi;
 pub mod img;
 mod le;
 pub mod maps;
 pub mod pak;
 pub mod palette;
+pub mod snd;
 pub mod texture;
 pub mod woods;
 
