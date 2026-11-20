@@ -4,6 +4,9 @@
 //!
 //! A hall spec is the relay's (`dfo_events::elite::law` keeps the ones it gave), read here as JSON in the hall's frame
 //! (metres). The meshes, colliders and lamps beside these rules are drawing and are not ported.
+//!
+//! shortcut: a field that is null or a numeric string reads as NaN here, where JS arithmetic would coerce it; the
+//! relay's specs carry numbers. Read them through the JS's `Number()` if a spec ever says otherwise.
 
 use serde_json::{json, Value};
 

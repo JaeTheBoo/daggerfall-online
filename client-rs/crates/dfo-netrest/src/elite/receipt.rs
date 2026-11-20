@@ -8,6 +8,7 @@
 use serde_json::{Map, Value};
 
 use crate::js::{is_safe_integer, number_to_string};
+use crate::side::util::b64url_decode;
 
 /// `EG_RECEIPT_V`: the only version read.
 pub const EG_RECEIPT_V: &str = "e1";
@@ -176,33 +177,6 @@ pub fn eg_receipt_valid(c: &Value) -> bool {
     str_of(c, "why").is_some_and(|w| EG_END_WHYS.contains(&w)) && !has("w")
 }
 
-/// `bytesFromB64url` (`identityToken.js`): unpadded base64url to bytes, None for an empty string, a character
-/// outside the alphabet, or a length of 4k+1.
-fn b64url_decode(s: &str) -> Option<Vec<u8>> {
-    if s.is_empty() || s.len() % 4 == 1 {
-        return None;
-    }
-    let (mut out, mut acc, mut bits) = (Vec::with_capacity(s.len() * 3 / 4), 0u32, 0u32);
-    for b in s.bytes() {
-        let v = match b {
-            b'A'..=b'Z' => b - b'A',
-            b'a'..=b'z' => b - b'a' + 26,
-            b'0'..=b'9' => b - b'0' + 52,
-            b'-' => 62,
-            b'_' => 63,
-            _ => return None,
-        };
-        acc = (acc << 6) | u32::from(v);
-        bits += 6;
-        if bits >= 8 {
-            bits -= 8;
-            out.push((acc >> bits) as u8);
-            acc &= (1 << bits) - 1;
-        }
-    }
-    Some(out)
-}
-
 /// `readEgReceipt(r)`: the claims of a receipt the relay handed this socket, signed or not (`signed` added), never a
 /// verdict on it; None for anything that is not a well-formed breach receipt.
 pub fn read_eg_receipt(r: &str) -> Option<Value> {
@@ -215,6 +189,8 @@ pub fn read_eg_receipt(r: &str) -> Option<Value> {
     }
     let raw = b64url_decode(parts[1])?;
     // TextDecoder drops a leading byte-order mark before JSON.parse sees the text.
+    // shortcut: serde refuses what JSON.parse takes in a key no rule reads (1e400, a lone surrogate, nesting past 128),
+    // so such a receipt reads as None; the relay mints none of them.
     let text = String::from_utf8_lossy(&raw);
     let mut c: Value = serde_json::from_str(text.strip_prefix('\u{feff}').unwrap_or(&text)).ok()?;
     if !eg_receipt_valid(&c) {
