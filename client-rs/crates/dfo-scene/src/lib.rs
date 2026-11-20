@@ -6,6 +6,7 @@
 //!   (a whole dungeon, past the Bay too);
 //! - `interior`: `src/world/interior/interiorLayout.js` and `interiorLights.js` (a building's interior);
 //! - `doors`: `src/world/staticDoors.js` (door faces as display data);
+//! - `lands`: `src/world/lands/landPropMesh.js` (the landmarks past the Bay, made);
 //! - `rmb`: `src/world/rmbLayout.js`, `src/world/rmbFlats.js`, `src/world/puddleDry.js` (an RMB town block);
 //! - `mesh`: `src/world/meshReader.js` (an ARCH3D model's arrays);
 //! - `climate`: `src/world/climateSwaps.js` and `src/world/dungeon/dungeonTextures.js` (which archive draws);
@@ -24,6 +25,7 @@ pub mod doors;
 pub mod dungeon;
 pub mod elite;
 pub mod interior;
+pub mod lands;
 pub mod makers;
 pub mod mat;
 pub mod mesh;
