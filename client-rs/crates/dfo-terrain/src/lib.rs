@@ -27,6 +27,7 @@ pub mod dress;
 pub mod ether;
 pub mod jungle;
 pub mod location;
+pub mod lpt;
 pub mod massif;
 pub mod mesh;
 pub mod nature;
