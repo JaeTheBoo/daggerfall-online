@@ -1,8 +1,14 @@
 //! The Elite Gates' drawing part (`src/world/eliteGates`): the mesh kit their made levels are built from and the
 //! models it lays. The rule part (the halls' law, rooms, picks) is not here: the server decides it.
 
+pub mod atmos;
+pub mod fall;
+pub mod ground;
+pub mod hero;
+pub mod keyart;
 pub mod kit;
 pub mod platform;
+pub mod room;
 pub mod underside;
 
 /// pseudoArchives.js EG_BAND_ARCHIVES: each band's own picture archive.

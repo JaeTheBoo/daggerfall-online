@@ -23,20 +23,27 @@
 //!
 //! The client displays: nothing here decides a game outcome.
 
+pub mod arena;
 pub mod bridge;
 pub mod build;
+pub mod cards;
 pub mod climate;
 pub mod doors;
 pub mod dungeon;
+pub mod dungeon_dress;
 pub mod elite;
+pub mod fabric_interior;
 pub mod gate;
 pub mod ghostfence;
 pub mod interior;
+pub mod interior_glass;
 pub mod jungle;
+pub mod ketch;
 pub mod lands;
 pub mod lefay;
 pub mod makers;
 pub mod mat;
+pub mod merchant;
 pub mod mesh;
 pub mod outline;
 pub mod own;
@@ -44,8 +51,10 @@ pub mod places;
 pub mod port;
 pub mod rdb;
 pub mod rmb;
+pub mod sd;
 pub mod ships;
 pub mod skyrim;
+pub mod starfall;
 pub mod townstand;
 pub mod wod;
 
