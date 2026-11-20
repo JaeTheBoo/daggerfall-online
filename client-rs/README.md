@@ -302,3 +302,10 @@ the real JS and writes `fixtures/sysb/<part>.json` (no ARENA2 data); `cargo test
 the client shows and the intents it sends; drawing and sound are the second track's. `conformance/sysa.fixture.mjs`
 runs each `conformance/sysa/<part>.mjs` against the real JS and writes `fixtures/sysa/<part>.json`; `cargo test -p
 dfo-sysa` holds every case to it. `src/js.rs` holds the JS number and string rules the modules share.
+## Recorded game traffic (`dfo-replay`)
+`conformance/replay.fixture.mjs` stands this repo's own servers up locally: the account service's Worker over SQLite in
+memory, the relay's Room over `test/fakeRoom.mjs`, and the game server on 127.0.0.1. It never reaches a live host. The
+real JS client signs in, joins a dungeon room with a second page in it, takes its game server seat, walks, chats both
+ways, sends a pickup (the room memory) and looks at a shop (the region's traders). Every frame both ways, with its time,
+goes to `fixtures/replay/session.jsonl`, with secrets and tokens scrubbed to placeholders. `cargo test -p dfo-replay`
+feeds it to dfo-net's sessions and `NetWorld`, and holds every request, frame, state and checkpoint to the JS's.
