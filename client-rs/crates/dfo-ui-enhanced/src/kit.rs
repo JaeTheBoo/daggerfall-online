@@ -1,4 +1,4 @@
-//! The stone-and-brass kit (`src/ui/enhanced/enhancedFrame.js`, FRAME1) and the plain enhanced sheet's frames
+//! The stone-and-brass kit (`src/ui/enhanced/enhancedFrame.js`) and the plain enhanced sheet's frames
 //! (`enhancedStyle.js`), as quads. A surface is given a ROLE and the role says how it is painted and how it answers
 //! a press, the same everywhere. Paint only: a role never changes a box's size, so a screen lays out once for both
 //! dresses.
@@ -263,14 +263,16 @@ fn value_noise(size: usize, cells: usize, octaves: u32, seed: u32) -> Vec<f64> {
 }
 
 /// Stone's marble (`MARBLE(1, 0.2)`, 220px tiles) and grit (`GRIT(0.55)`, 96px tiles) over `r`, as cells keyed on
-/// window pixels so neighbouring surfaces share one rock: white veins up to 0.2 alpha in 8px cells, then dark grains
-/// up to 0.55 alpha as 2px dots where the fine noise is high.
+/// window pixels so neighbouring surfaces share one rock: white veins up to 0.2 alpha in 16px cells, then dark
+/// grains up to 0.55 alpha as 2px dots on a 6px grid where the fine noise is high.
+/// shortcut: a full-screen Stone backdrop is ~15k solid quads a frame; upgrade to a soft-alpha tiled texture once
+/// dfo-ui's pipeline can lay one.
 fn stone(out: &mut Quads, r: Rect) {
     thread_local! {
         static NOISE: (Vec<f64>, Vec<f64>) = (value_noise(220, 5, 5, 7), value_noise(96, 48, 2, 3));
     }
     NOISE.with(|(marble, grit)| {
-        let cell = 8.0;
+        let cell = 16.0;
         let mut y = (r.y / cell).floor() * cell;
         while y < r.bottom() {
             let mut x = (r.x / cell).floor() * cell;
@@ -287,17 +289,17 @@ fn stone(out: &mut Quads, r: Rect) {
             }
             y += cell;
         }
-        let mut y = (r.y / 4.0).floor() * 4.0;
+        let mut y = (r.y / 6.0).floor() * 6.0;
         while y < r.bottom() - 2.0 {
-            let mut x = (r.x / 4.0).floor() * 4.0;
+            let mut x = (r.x / 6.0).floor() * 6.0;
             while x < r.right() - 2.0 {
                 let v = grit[(y.rem_euclid(96.0) as usize) * 96 + x.rem_euclid(96.0) as usize];
                 if v > 0.62 && x >= r.x && y >= r.y {
                     fill(out, Rect::new(x, y, 2.0, 2.0), [0.0, 0.0, 0.0, v * 0.55]);
                 }
-                x += 4.0;
+                x += 6.0;
             }
-            y += 4.0;
+            y += 6.0;
         }
     });
 }

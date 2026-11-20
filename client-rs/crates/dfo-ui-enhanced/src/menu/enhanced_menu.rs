@@ -616,7 +616,7 @@ pub enum MenuRequest {
     Post(PostRequest),
     Season(SeasonRequest),
     Controls(ControlsRequest),
-    /// A press on the scrim outside the pause window: resume (OT1).
+    /// A press on the scrim outside the pause window: resume.
     Outside,
     /// A press on a window's own ground: nothing, but it is not the scrim's.
     Inside,
@@ -1170,7 +1170,7 @@ fn about(s: &mut Sheet<MenuRequest>, v: &View, f: &mut Flow, d: &MenuData) {
 fn pause_face(s: &mut Sheet<MenuRequest>, v: &View, d: &MenuData) {
     let k = v.kit();
     s.fill(v.screen(), c("rgba(10,12,17,0.55)"));
-    // a press outside the window resumes (OT1): laid first, so everything drawn over it stands above
+    // a press outside the window resumes: laid first, so everything drawn over it stands above
     if d.window.is_none() {
         s.hit(v.screen(), MenuRequest::Outside);
     }
@@ -1830,7 +1830,7 @@ fn setting_row(s: &mut Sheet<MenuRequest>, v: &View, f: &mut Flow, row: &Setting
     }
 }
 
-/// `segBar`: one segment a label; the pressed one green on a switch that is on, the Off red when pressed (DISC23-C).
+/// `segBar`: one segment a label; the pressed one green on a switch that is on, the Off red when pressed.
 fn seg_bar(s: &mut Sheet<MenuRequest>, v: &View, r: Rect, row: &SettingRow, labels: &[String], at: usize) {
     let reading = bar_reading(labels, at);
     let total: f64 = labels.iter().map(|l| v.measure.width(Face::Small, l) + 20.0).sum();

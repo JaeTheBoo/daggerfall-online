@@ -60,7 +60,18 @@ impl Measure for Fonts {
     }
     fn wrap(&self, face: Face, text: &str, max_w: f64) -> Vec<String> {
         let (f, s) = self.of(face);
-        text.split('\n').flat_map(|para| wrap_text(&f.fnt, para, max_w / s)).collect()
+        fold_typography(text)
+            .split('\n')
+            .flat_map(|para| {
+                let lines = wrap_text(&f.fnt, para, max_w / s);
+                // a blank paragraph keeps its line, as the mono measure and the JS's pre-wrap do
+                if lines.is_empty() {
+                    vec![String::new()]
+                } else {
+                    lines
+                }
+            })
+            .collect()
     }
 }
 
@@ -374,7 +385,7 @@ fn draw_words(out: &mut Quads, font: &Font, s: f64, text: &str, x: f64, y: f64, 
     }
     if ink.outline {
         let dark = crate::tones::c(crate::tones::frame::OUTLINE);
-        for (dx, dy) in [(-1.0, 0.0), (1.0, 0.0), (0.0, -1.0), (0.0, 1.0)] {
+        for (dx, dy) in [(-px, 0.0), (px, 0.0), (0.0, -px), (0.0, px)] {
             draw_text(out, font, text, x + dx, y + dy, s, dark);
         }
     }
