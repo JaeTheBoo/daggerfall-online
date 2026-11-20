@@ -67,4 +67,37 @@ for (const on of [true, false]) {
     add('apply', [before, rows, now, lootRarityOn()], out);
   }
 }
+// The piece held in the owner's pack at `at` and in named slots: the index the rows land at after a soul is taken
+// (a gem taken out moves it, Azura's Star emptied in place does not) and the unequip found by identity, not by mark.
+setPref(LOOT_RARITY_KEY, true);
+const star = (soul) => ({ group: 'MiscItems', templateIndex: 531, trappedSoulType: soul, enchantments: [{ type: 26, param: 9 }] });
+const sword = () => ({ group: 'Weapons', templateIndex: 113, material: 0 });
+const helm = (mark) => ({ group: 'Armor', templateIndex: 102, material: 515, ...(mark == null ? {} : { equipSlot: mark }) });
+const bound = (soul) => [{ type: 'SoulBound', param: soul, enchantCost: 10 }];
+const feather = [{ type: 'FeatherWeight', param: -1, enchantCost: 10 }];
+const HELD = [
+  // [pack (the piece is 'P'), the piece, rows, slots { index: 'P' | record }]
+  [[star(3), sword(), 'P'], sword(), bound(3), {}],
+  [[sword(), star(3), 'P', star(3)], sword(), bound(3), {}],
+  [[trap(3), sword(), 'P'], sword(), bound(3), {}],
+  [['P', trap(3), sword()], sword(), bound(3), {}],
+  [[sword(), trap(7), 'P', trap(3)], sword(), bound(3), {}],
+  [[sword(), 'P'], star(3), bound(3), {}],
+  [[trap(3), 'P'], star(3), bound(3), {}],
+  [[sword(), 'P'], helm(3), feather, { 3: helm(3) }],
+  [[sword(), 'P'], helm(null), feather, { 3: 'P' }],
+  [[sword(), 'P'], helm(3), feather, { 3: 'P', 9: 'P' }],
+  [[sword(), 'P'], helm(9), feather, { 3: 'P', 9: helm(9) }],
+  [[star(3), 'P'], helm(3), bound(3), { 3: 'P' }],
+];
+for (const [pack, piece, rows, held] of HELD) {
+  const item = clone(piece);
+  const at = pack.indexOf('P');
+  const owner = { items: pack.map((x) => (x === 'P' ? item : clone(x))), equip: createEquipTable() };
+  for (const [k, v] of Object.entries(held)) owner.equip.slots[k] = v === 'P' ? item : clone(v);
+  const before = clone({ item, items: owner.items, at, slots: Object.entries(held).map(([k, v]) => [Number(k), v === 'P' ? 'P' : clone(v)]) });
+  applyEnchantments(item, clone(rows), { owner, nowMinutes: 0 });
+  const slots = Object.keys(held).map((k) => [Number(k), owner.equip.slots[k] === item ? 'P' : clone(owner.equip.slots[k] ?? null)]);
+  add('held', [before, rows], { item: clone(item), items: clone(owner.items), at: owner.items.indexOf(item), slots });
+}
 console.log(`rulese sys_enchanting: ${write('sys_enchanting.json')} cases`);

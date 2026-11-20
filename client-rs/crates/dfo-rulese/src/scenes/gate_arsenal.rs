@@ -44,13 +44,14 @@ pub trait ArsenalDeps {
     }
 }
 
-/// The court's state as the arsenal reads it: his attack, the phase, whether he fell, whether his Wrath is on.
+/// The court's state as the arsenal reads it: his attack, the phase, whether he fell, and `wrath_set`: whether the
+/// state carries a Wrath at all (`s.wrath != null`; any value, `false` and `0` included, stops the order).
 #[derive(Clone, Debug, PartialEq)]
 pub struct ArsenalState {
     pub atk: Option<AtkWord>,
     pub phase: f64,
     pub fell: bool,
-    pub wrath: bool,
+    pub wrath_set: bool,
 }
 
 /// What a judge does to me: the court's strike (`land`, its blow) and the Chains' reel (`pull`, a push in metres a
@@ -206,7 +207,7 @@ impl GateArsenal {
         let Some(atk) = st.atk.as_ref() else { return (None, false) };
         let Some(a) = attack_by_id(atk.a) else { return (None, false) };
         let Some([px, pz]) = mine else { return (None, false) };
-        if !is_marked_blow(Some(a)) || !atk.at.is_finite() || st.fell || st.wrath || d.watching() {
+        if !is_marked_blow(Some(a)) || !atk.at.is_finite() || st.fell || st.wrath_set || d.watching() {
             return (None, false);
         }
         let w = windup_of(a, st.phase);

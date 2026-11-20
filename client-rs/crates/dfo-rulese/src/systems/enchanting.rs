@@ -85,8 +85,16 @@ pub fn do_enchanted_payloads(
                     *list = values.iter().filter_map(Item::from_value).collect();
                     if taken.is_some() {
                         item.0.remove("soulBoundReleased");
-                        if let (Some(i), Some(gone)) = (at, (0..was.len()).find(|&j| values.get(j) != Some(&was[j]))) {
-                            at = if gone == i { None } else { Some(if gone < i { i - 1 } else { i }) };
+                        if values.len() < was.len() {
+                            // a gem was taken out: the indexes past it move down one
+                            if let (Some(i), Some(gone)) =
+                                (at, (0..was.len()).find(|&j| values.get(j) != Some(&was[j])))
+                            {
+                                at = if gone == i { None } else { Some(if gone < i { i - 1 } else { i }) };
+                            }
+                        } else if at.is_some_and(|i| values.get(i) != was.get(i)) {
+                            // Azura's Star is emptied in place, not taken: when it is the piece, the piece is emptied
+                            item.set("trappedSoulType", Value::Null);
                         }
                     }
                 }
@@ -97,31 +105,23 @@ pub fn do_enchanted_payloads(
     at
 }
 
-/// `unequipItem(entity, item)` (DFU UnequipItem): every slot of the owner's table that holds the piece cleared, and
-/// the piece's `equipSlot` mark gone. The piece is the one a slot holds whose `equipSlot` names that slot. Answers the
-/// slots cleared, for the host's unequipSlot (the armour given back, the Unequipped payloads).
-pub fn unequip_item(slots: &mut [Option<Item>], item: &mut Item) -> Vec<usize> {
-    let at = item.num("equipSlot");
-    let mut cleared = Vec::new();
-    for (slot, held) in slots.iter_mut().enumerate() {
-        if held.is_some() && at == Some(slot as f64) {
-            *held = None;
-            cleared.push(slot);
-        }
-    }
-    if !cleared.is_empty() {
+/// `unequipItem(entity, item)` (DFU UnequipItem): every slot that holds the piece (`worn`, found by identity) is
+/// cleared, and the piece's `equipSlot` mark goes. Answers the slots cleared, for the host's
+/// unequipSlot (the slot emptied, the armour given back, the Unequipped payloads).
+pub fn unequip_item(worn: &[usize], item: &mut Item) -> Vec<usize> {
+    if !worn.is_empty() {
         item.0.remove("equipSlot");
     }
-    cleared
+    worn.to_vec()
 }
 
 /// The owner a made piece is laid on (SetEnchantments' second parameter): its pack, where the pack holds the piece
-/// (`at`), and its equip table, where it has one (the JS makes an empty table on first ask, so None reads as no slot
-/// held).
+/// (`at`), and the slots of its equip table that hold the piece itself (`worn`). The JS finds those by identity, not
+/// by the piece's `equipSlot` mark; a record copy has no identity, so the host, which holds the table, names them.
 pub struct Owner<'a> {
     pub items: &'a mut Vec<Item>,
     pub at: Option<usize>,
-    pub slots: Option<&'a mut [Option<Item>]>,
+    pub worn: &'a [usize],
 }
 
 /// What laying the rows did to the owner: the slots cleared (for the host's unequipSlot) and where the pack now holds
@@ -154,12 +154,12 @@ pub fn apply_enchantments(
     let kept =
         if !rows.is_empty() && dfo_magic::enchant::kept_cost(&item_v, ladder_on).is_some() { rows } else { Vec::new() };
     applied.truncate((MAX_ENCHANTMENTS + 1).saturating_sub(kept.len()));
-    let (pack, at, slots) = match owner {
-        Some(o) => (Some(o.items), o.at, o.slots),
-        None => (None, None, None),
+    let (pack, at, worn) = match owner {
+        Some(o) => (Some(o.items), o.at, o.worn),
+        None => (None, None, &[][..]),
     };
     let at = do_enchanted_payloads(rules, item, &applied, pack, now_minutes, at);
-    let cleared = slots.map_or_else(Vec::new, |s| unequip_item(s, item));
+    let cleared = unequip_item(worn, item);
     let laid = applied.into_iter().map(|mut e| {
         if let Some(o) = e.as_object_mut() {
             match classic_enchantment_type(o.get("type")) {

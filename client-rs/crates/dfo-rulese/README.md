@@ -10,7 +10,7 @@ cases; `cargo test -p dfo-rulese` holds every case to it.
 doEnchantedPayloads and classicEnchantmentType, and equip.js unequipItem. It caps the rows at eleven with the rows a
 kept piece holds (a crafted jewel's, a Rare's, a Gilded's), fires the four created payloads (FeatherWeight,
 ExtraWeight, SoulBound taking the gem from the pack, HealthLeech's clock), clears the owner's slots that hold the
-piece, and stores the rows by classic type number. The armour given back and the Unequipped payloads stay the host's:
+piece (named by the host, as the JS finds them by identity, not by the mark), and stores the rows by classic type number. The armour given back and the Unequipped payloads stay the host's:
 the slots cleared are answered for it. Part `sys_enchanting`. dfo-rulesd's `item_acts::enchant_rule` (itemActs.js
 enchantRule) lays its rows with it.
 
@@ -60,9 +60,9 @@ Not ported:
 - egRuinColumns / egHall.js egCircleLights: the circle's light list (where each lamp stands and its colour, held
   to the renderer's budget) is drawing data, not a rule; it is the drawing thread's. egRuinColumns itself is in
   dfo-scene::elite::ruin::plan.
-- gambitTableHud.js gambitHudModel and gambitTableWords.js: not done. The model is about 475 lines over the words
-  file's 87 exports; it needs its own pass. Its helpers (unitCardId, tierStep, gridOrder, rangeCells, stakePicks,
-  infoBox, the board keys) are in dfo-scenerules::ui::top::gambit_table_hud.
+- gambitTableHud.js gambitHudModel and gambitTableWords.js: now in dfo-scenerules (`ui::top::gambit_hud_model`,
+  `ui::top::gambit_table_words`, part `ui_gambit_model`). Their helpers (unitCardId, tierStep, gridOrder, rangeCells,
+  stakePicks, infoBox, the board keys) are in dfo-scenerules::ui::top::gambit_table_hud.
 - roomLoot.js's claim state (mergeRoomWord, judgeRoomClaim, composeRoomView, listMovesSince, the legacy diff),
   the hands (liftPiece, givePiece) and the spent record: the room host's, outside the rolls this module ports.
 
@@ -117,6 +117,9 @@ Skipped, glue:
 - src/scenes/gate/gateArsenal.js:97 `judge`: the struck player's machine decides whether the Warden's marked blows
   (the Chains, the Brand, the Torment, the Gaze) land on it and how much they deal. The server would judge each
   blow against the positions it holds.
+- src/systems/save/save.js:403 with src/systems/item/heldOut.js:52 `heldOutOf` (`files::held_out`): the page composes
+  the pack it saves, the goods a trade counter holds out of the pack included. A held-out piece is the page's word
+  for what it carries. The server would keep the staged goods itself.
 - src/ui/item/itemMakerWindow.js:552 `applyEnchantments` (`systems::enchanting`): offline the Item Maker lays the rows,
   takes the bound soul's gem and unequips the piece on the page. The judge runs it online through itemActs.js:123
   enchantRule (dfo-rulesd `item_acts::enchant_rule`).

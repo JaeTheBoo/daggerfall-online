@@ -13,7 +13,12 @@ fn ticks(a: &[Value]) -> Value {
     let mut out = Vec::new();
     let none = |_: &str| false;
     let in_23 = |k: &str| k == "world:2,3";
+    // the lane's session's own room, as the fake session keeps it: a join sets it, a reconnect resets it
+    let mut room_now: Option<String> = None;
     for t in a[0].as_array().unwrap() {
+        if t.get(8) == Some(&json!(true)) {
+            room_now = None;
+        }
         let (id, room, ids, terminal): (u8, &str, &str, bool) = match t[0].as_str().unwrap() {
             "A" => (1, "interior:x", "p1", false),
             "B" => (2, "interior:y", "p2", false),
@@ -23,9 +28,21 @@ fn ticks(a: &[Value]) -> Value {
         let main = Main { id, room: Some(room), in_room: if id == 3 { &in_23 } else { &none }, terminal };
         let cab = (t[1] == json!(1)).then_some((origin, yaw));
         let pixel = t[2].as_object().map(|p| (common::f(&p["x"]), common::f(&p["y"])));
-        let link = Link { open: t[7] == "open", others_here: common::f(&t[4]), welcomes: common::f(&t[5]) };
+        let link = Link {
+            open: t[7] == "open",
+            others_here: common::f(&t[4]),
+            welcomes: common::f(&t[5]),
+            room: room_now.clone(),
+        };
         let ok = t[6] == json!(true);
         let did = lane.tick(Some(&main), cab, pixel, common::f(&t[3]), link, &mut |_| ok);
+        for d in &did {
+            match d {
+                LaneDo::New => room_now = None,
+                LaneDo::Join(r, _) => room_now = Some(r.clone()),
+                _ => {}
+            }
+        }
         out.push(Value::Array(
             did.into_iter()
                 .map(|d| match d {

@@ -80,23 +80,29 @@ pub fn spell_has_flags(el: i64, check: i64, spell: i64) -> bool {
         || (spell & flag::PARALYSIS != 0 && check & flag::PARALYSIS != 0)
 }
 
-/// `elementalResistanceChance(target, element)`: the chances of the body's live elemental resistances to `element`.
-pub fn elemental_resistance_chance(effects: &[Value], el: i64) -> f64 {
-    let mut total = 0.0;
+/// `elementalResistanceChance(target, element)`: the chances of the body's live elemental resistances to `element`,
+/// summed as the JS's `total += a.chance ?? 0` sums them: numbers add, and once a chance is a string (or a list or
+/// record), the rest join as text ("10" and "10" make "01010"). Answers the JS's total.
+pub fn elemental_resistance_chance(effects: &[Value], el: i64) -> Value {
+    use dfo_items::js::{to_number, value_to_string};
+    let mut sum = 0.0;
+    let mut text: Option<String> = None;
     for a in effects {
         let ended = dfo_items::js::truthy(a.get("ended"));
         if a.get("kind").and_then(Value::as_str) == Some("elementalResistance")
             && a.get("element").and_then(Value::as_f64) == Some(el as f64)
             && !ended
         {
-            // `total += a.chance ?? 0`: a chance that is not a number is the JS's own sum
-            total += match a.get("chance") {
-                None | Some(Value::Null) => 0.0,
-                v => dfo_items::js::to_number(v),
-            };
+            let chance = a.get("chance").filter(|v| !v.is_null()).unwrap_or(&Value::Null);
+            let joins = matches!(chance, Value::String(_) | Value::Array(_) | Value::Object(_));
+            match &mut text {
+                Some(t) => t.push_str(&if chance.is_null() { "0".into() } else { value_to_string(chance) }),
+                None if joins => text = Some(dfo_js::num_str(sum) + &value_to_string(chance)),
+                None => sum += to_number(Some(chance)),
+            }
         }
     }
-    total
+    text.map_or_else(|| dfo_items::js::number(sum), Value::String)
 }
 
 /// `RESIST_NAMES`: the flags the resistance channel names.
@@ -220,9 +226,11 @@ pub fn resistance_rows(t: &SaveTarget) -> Vec<ResistRow> {
         .iter()
         .map(|&(label, el, f)| {
             let (immune, chance) = saving_chance(el, f, t, 0.0, 0.0);
+            // `Math.round(w || 0)`: a text total stays (and is read as a number), a falsy one is 0
             let w = elemental_resistance_chance(&t.active_effects, el);
+            let w = if dfo_items::js::truthy(Some(&w)) { dfo_items::js::to_number(Some(&w)) } else { 0.0 };
             // `+ 0.0`: Math.max(0, -0) is +0
-            let ward = dfo_items::js::round(if w.is_nan() || w == 0.0 { 0.0 } else { w }).clamp(0.0, 100.0) + 0.0;
+            let ward = dfo_items::js::round(w).clamp(0.0, 100.0) + 0.0;
             let total =
                 if immune { 100.0 } else { dfo_items::js::round(100.0 - (100.0 - ward) * (1.0 - chance / 100.0)) };
             ResistRow { label, save: chance, ward, total, immune: immune || ward >= 100.0 }

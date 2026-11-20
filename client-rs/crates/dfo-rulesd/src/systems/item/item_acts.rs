@@ -454,15 +454,26 @@ pub fn enchant_rule(
         other => return ActAnswer { ok: false, text: other.text().into() },
     };
     entity.deduct_gold(gold_cost);
-    if entity.items[at].num("stackCount").unwrap_or(1.0) > 1.0 {
-        if let Some(part) = split(&mut entity.items, at, 1.0) {
+    let count = entity.items[at].num("stackCount").unwrap_or(1.0);
+    if count > 1.0 {
+        // JS splitStack never refuses one off a stack it holds: a None is the plain split, as apply_transfer's
+        let len = entity.items.len();
+        let part = split(&mut entity.items, at, 1.0).unwrap_or_else(|| {
+            let item = &mut entity.items[at];
+            item.set_num("stackCount", count - 1.0);
+            let mut part = item.clone();
+            part.set_num("stackCount", 1.0);
+            part
+        });
+        // a host that pushed the part itself (as splitStack does) is not pushed twice
+        if entity.items.len() == len {
             entity.items.push(part);
-            at = entity.items.len() - 1;
         }
+        at = entity.items.len() - 1;
     }
     let mut piece = entity.items[at].clone();
     let laid: Vec<Value> = powers.iter().chain(&sides).map(Settings::to_value).collect();
-    let owner = dfo_rulese::systems::enchanting::Owner { items: &mut entity.items, at: Some(at), slots: None };
+    let owner = dfo_rulese::systems::enchanting::Owner { items: &mut entity.items, at: Some(at), worn: &[] };
     let now = a.get("m").and_then(Value::as_f64).unwrap_or(0.0);
     let Ok(done) = dfo_rulese::systems::enchanting::apply_enchantments(
         rules,
