@@ -1013,7 +1013,7 @@ impl Panels {
                         let from = q.len();
                         e.draw_tracker(&mut q, c.dress, self.size, t);
                         let n = q.len() - from;
-                        self.arrange.apply(&mut q[from..], &[0..n], &[("tracker", 0..1)]);
+                        self.arrange.apply(&mut q[from..], std::slice::from_ref(&(0..n)), &[("tracker", 0..1)]);
                     }
                 }
                 self.layers.draw(&mut q, &c, &mut up);
