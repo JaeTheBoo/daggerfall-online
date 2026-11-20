@@ -24,6 +24,7 @@ pub mod relay;
 pub mod rooms;
 pub mod sky;
 pub mod smooth;
+pub mod social_book;
 pub mod ui;
 pub mod wave;
 pub mod wire_io;
