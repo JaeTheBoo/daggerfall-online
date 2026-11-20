@@ -27,7 +27,7 @@ use dfo_ui_enhanced::goods::inventory::{
 use dfo_ui_enhanced::goods::merchant_panel::{self, MerchantButton, MerchantData, MerchantRequest};
 use dfo_ui_enhanced::goods::spellbook::{self, BookData, BookRequest, EffectRow, SpellRow};
 use dfo_ui_enhanced::goods::store_filter::{
-    filter_store, store_menus, FilterRow, StoreFilter, MATERIAL_ORDER, STORE_FILTERS,
+    filter_store, store_menus, FilterRow, StoreFilter, MATERIAL_ORDER, RARITY_ORDER, STORE_FILTERS,
 };
 use dfo_ui_enhanced::goods::trade::{self, TradeData, TradeRequest, TradeRow};
 use dfo_ui_enhanced::kit::{frame_rgba, Kit, KitArt, FRAME_N};
@@ -959,8 +959,7 @@ fn type_filter(sift: &mut Sift, code: &str, ch: Option<char>) {
     }
 }
 
-/// What the loot filter reads of the world's pile: each piece's page, tier and metal.
-// shortcut: every piece is common and none is a material (Item carries neither); upgrade when the feed sends them.
+/// What the loot filter reads of the world's pile: each piece's page, tier (Common until the world says) and metal.
 fn loot_rows(p: &Player) -> Vec<FilterRow> {
     let items = p.loot.as_ref().map_or(&[][..], |l| &l.items[..]);
     items
@@ -970,8 +969,8 @@ fn loot_rows(p: &Player) -> Vec<FilterRow> {
             let armed = i.look.as_ref().is_some_and(|l| l.group == 2 || l.group == 3);
             FilterRow {
                 page: STORE_FILTERS[2 + page_of(i)].0,
-                material_item: false,
-                rarity: "common",
+                material_item: i.material_item,
+                rarity: RARITY_ORDER.iter().find(|(id, _)| *id == i.rarity).map_or("common", |(id, _)| id),
                 metal: material.filter(|m| armed && MATERIAL_ORDER.contains(&m.as_str())).unwrap_or_default(),
                 name: i.name.clone(),
             }
@@ -1290,6 +1289,16 @@ pub type Icons = HashMap<crate::itemart::IconKey, Option<(Art, dfo_ui::itemicon:
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_loot_filter_reads_the_worlds_tier_and_material() {
+        let item = |rarity: &str, material_item| Item { rarity: rarity.into(), material_item, ..Item::default() };
+        let loot = dfo_intent::Loot { title: "Body".into(), items: vec![item("rare", true), item("", false)] };
+        let p = Player { loot: Some(loot), ..Player::default() };
+        let rows = loot_rows(&p);
+        assert_eq!((rows[0].rarity, rows[0].material_item), ("rare", true));
+        assert_eq!((rows[1].rarity, rows[1].material_item), ("common", false), "unsaid: Common");
+    }
     use dfo_ui_enhanced::sheet::MonoMeasure;
 
     fn ctx<'a>(feed: &'a super::super::Feed, p: &'a Player, icons: &'a Icons) -> PCtx<'a> {
