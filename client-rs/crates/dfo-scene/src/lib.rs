@@ -33,6 +33,7 @@ pub mod dungeon;
 pub mod dungeon_dress;
 pub mod elite;
 pub mod fabric_interior;
+pub mod fissure;
 pub mod gate;
 pub mod ghostfence;
 pub mod interior;
