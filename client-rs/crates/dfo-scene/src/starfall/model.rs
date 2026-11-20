@@ -6,7 +6,7 @@
 use super::art::{STAR_ARCHIVE, STAR_EARTH_RECORD, STAR_GLASS_RECORD, STAR_RIM_RECORD, STAR_THREAD_RECORD};
 use crate::makers::js::{cos, hypot, sin, PI};
 use crate::mesh::ModelMesh;
-use crate::sd::{cross, sub, Faces, Uv, V3};
+use crate::sd::{cross, dot, sub, Faces, Uv, V3};
 
 pub const STAR_CRATER_R: f64 = 7.0;
 pub const STAR_RIM_OUT: f64 = 2.6;
@@ -50,10 +50,6 @@ pub fn star_roll(n: i64, k: i64, j: i64) -> u32 {
 
 fn u(n: i64, k: i64, j: i64) -> f64 {
     star_roll(n, k, 900 + j) as f64 / 4294967296.0
-}
-
-fn dot(a: V3, b: V3) -> f64 {
-    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
 
 /// A triangle wound so its face looks away from `centre`.

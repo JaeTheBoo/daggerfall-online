@@ -95,7 +95,7 @@ pub struct SessionSeat {
     pub name: String,
 }
 
-/// A regular as CARDS4 named them: their seed, name bank and gender.
+/// A regular as the JS names them: their seed, name bank and gender.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Regular {
     pub seed: u32,

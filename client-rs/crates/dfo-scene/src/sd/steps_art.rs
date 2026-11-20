@@ -8,12 +8,7 @@ use super::steps_law::{Size, SD_BEAT_SIZE, SD_CRUMBLE_SIZE, SD_DRIFT_SIZE};
 use crate::makers::js::{atan2, cos, round, sin, PI};
 use crate::mesh::js_hypot;
 
-/// A picture pair in the renderer's color32 shape.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Art {
-    pub albedo: Img,
-    pub emission: Img,
-}
+pub use super::pixel_kit::Art;
 
 /// SD_STEPS_RECORD: the Steps' records in the realm's archive.
 pub struct StepsRecords {

@@ -4,7 +4,7 @@
 
 use super::hall_art::SD_HALL_GLOW_RECORD;
 use super::rift_art::{rift_cell, SD_RIFT_ATLAS_SIZE, SD_RIFT_RECORD};
-use super::{cross, sub, Faces, Uv, V3};
+use super::{cross, dot, sub, Faces, Uv, V3};
 use super::{SD_REALM_ARCHIVE, SD_REALM_BRASS_RECORD, SD_REALM_COBBLE_RECORD, SD_REALM_EDGE_RECORD};
 use crate::makers::js::{atan2, cos, sin, PI};
 use crate::mesh::{js_hypot, ModelMesh, SubMeshDraw};
@@ -64,10 +64,6 @@ pub const SD_RIFT_PARTS: RiftParts = RiftParts {
 /// riftCentreY: the ring's centre over its foot.
 pub fn rift_centre_y(size: f64) -> f64 {
     size / 2.0 + SD_RIFT_PARTS.hover * (size / 2.0)
-}
-
-fn dot(a: V3, b: V3) -> f64 {
-    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
 
 #[allow(clippy::too_many_arguments)]

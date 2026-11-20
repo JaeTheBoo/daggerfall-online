@@ -9,12 +9,7 @@ use super::pixel_kit::{
 };
 use crate::mesh::js_hypot;
 
-/// A picture and its own light (`{ albedo, emission }`).
-#[derive(Clone, Debug, PartialEq)]
-pub struct Art {
-    pub albedo: Img,
-    pub emission: Img,
-}
+pub use super::pixel_kit::Art;
 
 pub const SD_ART_SIZE: usize = 64;
 pub const SD_DIAL_SIZE: usize = 256;

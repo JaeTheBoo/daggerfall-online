@@ -17,6 +17,13 @@ pub struct Img {
     pub colors: Vec<u8>,
 }
 
+/// A picture and its own light (`{ albedo, emission }`).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Art {
+    pub albedo: Img,
+    pub emission: Img,
+}
+
 /// sdPixelKit.js image: a blank W x H picture (all zero).
 pub fn image(w: usize, h: usize) -> Img {
     Img { width: w, height: h, colors: vec![0; w * h * 4] }

@@ -585,12 +585,7 @@ fn paint_bronze(c: &mut CellPaint) {
     }
 }
 
-/// A picture the hall wears: its colour and its own light.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Art {
-    pub albedo: Img,
-    pub emission: Img,
-}
+pub use super::pixel_kit::Art;
 
 /// hallAtlasArt: the hall's atlas, every cell painted, then quantized to its ramps.
 pub fn hall_atlas_art() -> Art {

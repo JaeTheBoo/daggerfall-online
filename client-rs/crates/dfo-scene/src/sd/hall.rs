@@ -11,7 +11,7 @@ use super::hall_art::{
 };
 use super::sky_art::SD_HOUR_NUMERALS;
 use super::{
-    cross, realm_island, realm_to_dungeon, stone_bearings, stone_pos, sub, Faces, IslandOpts, Uv, SD_ISLAND_SIDES,
+    cross, dot, realm_island, realm_to_dungeon, stone_bearings, stone_pos, sub, Faces, IslandOpts, Uv, SD_ISLAND_SIDES,
     SD_ORRERY, SD_REALM_ARCHIVE, SD_REALM_BRASS_RECORD, SD_REALM_FLOOR_RECORD, SD_REALM_ORIGIN, SD_STONE_COUNT, V3,
 };
 use crate::makers::js::{cos, sin, PI};
@@ -165,9 +165,6 @@ fn add(a: V3, b: V3) -> V3 {
 }
 fn mul(a: V3, k: f64) -> V3 {
     [a[0] * k, a[1] * k, a[2] * k]
-}
-fn dot(a: V3, b: V3) -> f64 {
-    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
 const UP: V3 = [0.0, 1.0, 0.0];
 fn t3(p: V3) -> V3 {

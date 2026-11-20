@@ -13,8 +13,7 @@ dfo-render = { path = "../dfo-render" }
 dfo-mw = { path = "../dfo-mw" }
 serde.workspace = true
 serde_json.workspace = true
-# fdlibm's sin, cos and atan2 (musl's port), the functions V8's Math calls: a maker's texels and vertices round as the
-# JS's
+# fdlibm's pow, tan and asin (musl's port), the functions V8's Math calls for them
 libm = "0.2"
 
 [dev-dependencies]
