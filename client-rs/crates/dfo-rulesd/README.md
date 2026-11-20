@@ -53,10 +53,6 @@ moveScanner (dfo-motor), dwarvenDragonId (dfo-actors enemy::dragon).
 
 Not reached:
 
-- The enemy motor: characters/enemy/enemyMotor.js (EnemyAI), ai/enhancedMotor.js and the brain half of ai/tactics.js
-  (tacticsStep, tacticsNow, breakWindup). About 4,100 lines of one stateful class over the collider; dfo-motor's
-  `Collider` and dfo-actors' `nav::mesh` and `ai::tactics` types are ready for it. The brief for the port is
-  `/home/user/wt/reports/brief-rulesd-motor.md`. The free disk fell under the 8 GB line before it could start.
 - itemActs: its CRAFT_RULES are the judge's rules over reforge.js (hone, reforge, imbue, gems,
   salvage) and enchantmentCatalogue (primaryPickerList, primaryPick, pickEnchantment), which no crate ports. The
   Rust client sends the act and lays the answer through dfo-rulesc craft_book.
@@ -309,3 +305,72 @@ DEAD? (exported, no caller outside tests):
 - `src/systems/campEncounters.js:363` rollCampEncounterOnChunkLoad: only test/systems/camp1_groups.test.js. The host
   calls the plural rollCampEncountersOnChunkLoad.
 - `src/systems/town/townSeats.js:220` seatTotals: only test/net/seat1a_client.test.js.
+
+## ai: the enemy motor, its brain and its routes (src/ai)
+
+Under `src/ai`, each module names its JS file. Tests are `tests/ai_*.rs` (shared kit `tests/ai_kit`); parts are
+`conformance/rulesd/ai_*.mjs`, all on one level (`ai_level.mjs`: a floor, a wall with an action door, a 2 m ledge, a
+ramp, a pillar, a 7 m tower) built on collider.js and on dfo-motor's real `Collider` alike. The dice are recorded
+mulberry32 rolls, replayed per frame.
+
+Ported:
+
+- `ai::enemy_motor` (characters/enemy/enemyMotor.js): the whole `EnemyAI` class (senses, stealth and the illusion
+  re-roll, the target machine hook, the classic tick and destination, the detour sweep, fall and obstacle checks, door
+  opening, knockback, gravity, water and flight, flee, walkTo, follow and its crumb trail, seat, puppet resume, origin
+  offset, HeightAdjust) and every exported law (stealthChance, stealthMinute, wouldBeSpawnedInClassic,
+  blockedByIllusionEffect, withinYaw, turnTowards, yawOf, enemyMoveSpeed, foeFrameDt, rotY, openDoorsStep,
+  canSeeTarget, canHearTarget). Hosts answer through `MotorHost`; the brain through `Brain`; a subclass through
+  `Seam` + `StepTail`. Held on 1444 law cases and 20 scripted runs, one far past the Iliac Bay on a sloped terrain.
+- `ai::tactics_brain` (ai/tactics.js, the brain half): `TacticsBrain` holds the module state (the clock, the token
+  boards, the noted player, the live marks, `Math.random` as its die): tacticsStep, breakWindup, windupStruck,
+  beginRoar, the ring, kiting, backoff, the wind-up, chain, charge, leap and landing machine, overreach and stagger,
+  aimed shots, the token boards (tokensOut, boardsHeld, onTacticsBoards, release, reset, offset), windupHolds,
+  overreachOpen, poiseTrack, foeGlint, staggeredNow, overreachedNow and their blow-taken mods (`tell_taken_mult`),
+  blowPool, signatureReaches, gapCloses, aimsShots. Uses dfo-actors `ai::tactics`, `ai::tells`, `ai::foe_blows`.
+  Held on 784 cases and six scripted fights (3 400 frames, Enhanced AI on): every foe's motor and brain state, the
+  dice, the boards, the poise track and the glint, each frame.
+- `ai::enhanced_motor` (ai/enhancedMotor.js): `EnhancedEnemyAi` holds an `EnemyAi` and its `Route` and steps it
+  through the seam (the route's destination, the follower's route, the step tail's repath and stuck watch with its
+  fall-checked nudge, the off-mesh goal hook), standAt, resumeLive, `nav_walkable` (walkmask or spans), `NavWorld`
+  (makeNavWorld). The bake is dfo-actors `nav::bake` (`bake_here`, `hydrate_here`) on the run's recorded soup.
+  Held on 600 navWalkable cases and ten runs (fresh and hydrated bakes, a starved budget, an epoch bump, a late bake,
+  a follower, an off-mesh goal, an island, two stuck foes, one run far past the Iliac Bay).
+
+Skipped, already in a crate: isBackFacing (dfo-combat technique::aim), FALL_CHECK_DROP (dfo-actors enemy::spacing;
+re-declared as a constant beside the fall check), the tactics numbers, BrainState, poise_track, foe_glint,
+poise_meter, is_coward and COWARD_CLASSES (dfo-actors ai::tactics), the tell law and blow shapes (dfo-actors
+ai::tells), the live blow board (dfo-actors ai::foe_blows), findPath and the bake (dfo-actors nav).
+
+Skipped, glue: `withTacticsScope` and the scope WeakMap (tactics.js:160): the server's per-seat board swap; a server
+holds one `TacticsBrain` a seat instead. `tacticsSwitchOn` reads a UI pref: it is `TacticsBrain::switch_on`.
+`registerBlowTakenMod` is a registry: the two mods are the plain function `tell_taken_mult`. enhancedMotor's
+`navBroken` latch catches a JS throw; the Rust route code cannot throw, so it is not kept. The `console.warn`s.
+
+Not reached: none. Two limits, marked `shortcut:` in the code:
+
+- HeightAdjust's trigger (`collidedSides`, enemyMotor.js `_move`, and enhancedMotor's nudge) reads collider.js
+  move's `sides`, which dfo-motor's `MoveOut` does not carry: the door crouch never starts in Rust. The parts strip
+  `sides` on the JS side too; `height_adjust_crouches_and_stands` holds the law on its own.
+- The follow trail's crumb is compared by value, where the JS compares array identity (enemyMotor.js `_trailGoal`).
+
+CLIENT-DECIDES (ported; the server should own them):
+
+- `src/ai/tactics.js:497` tacticsStep: who of a room's foes strikes, shoots, waits, kites or winds up. The server
+  needs the room's foes, each one's target and its feet, stepped on one clock with one die.
+- `src/ai/tactics.js:1090` resolveLanding: whether a telegraphed blow hit, and its verdict and multiplier. The server
+  needs the target's feet at the landing and the blow's shape.
+- `src/ai/tactics.js:316` windupStruck: the stagger or break a blow buys on a wind-up. The server needs the blow's
+  weight and the foe's poise.
+- `src/characters/enemy/enemyMotor.js:1622` update (where a foe walks and whom it hunts), `:912` the stealth roll,
+  `:685` the illusion re-roll, `:1179`/`:1200` the detour's dice. The server needs the level's
+  collider and every seat's feet.
+- `src/ai/enhancedMotor.js:184` `_repathToward` and `:224` `_stuckWatch`: the route a foe walks. The server needs
+  the room's bake and the frame's path budget.
+
+DEAD? (exported, no caller outside its file and the tests):
+
+- `src/ai/tactics.js:149` resetTactics, `:183` boardsHeld, `:451` tokensOut, `:455` onTacticsBoards: test-only
+  readers (36, 1, 7 and 1 test files; grep of src/, server/, game-server/, server-account/ finds no other caller).
+- enemyMotor.js's and enhancedMotor.js's exported constants (FOLLOW_*, KNOCKBACK_*, DETOUR_*, REPATH_INT, STUCK_T,
+  WP_REACH, and so on): read inside their own file and by the tests only. They are exported for the tests.
