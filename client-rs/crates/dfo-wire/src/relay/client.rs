@@ -477,7 +477,7 @@ pub fn parse_client(text: &str, has_hello: bool) -> Result<ClientToRelay, Refusa
         return no("not JSON");
     };
     // an array is an object to the JS: it has no kind
-    let m = match v {
+    let m = match super::js_ordered(v) {
         Value::Object(m) => m,
         Value::Array(_) => Map::new(),
         _ => return no("not an object"),
@@ -714,7 +714,6 @@ fn project(t: &str, m: &Body, len: usize, has_hello: bool) -> Result<Body, Refus
             }
             Ok(f)
         }
-        "gp" => Err(Refusal("gp before hello".into())),
         "lease" => match m.get("l") {
             None => Ok(frame_of(t, vec![])),
             Some(Value::String(l)) if (1..=L::LEASE_WIRE_MAX as usize).contains(&js_len(l)) => {
@@ -776,12 +775,12 @@ fn project(t: &str, m: &Body, len: usize, has_hello: bool) -> Result<Body, Refus
         },
         "mute" | "ban" | "renown" | "guild" | "guildout" | "yard" | "home" => order(),
         "find" => {
-            let one = Some(&Value::from(1));
+            let one = |v: Option<&Value>| v.and_then(Value::as_f64) == Some(1.0);
             let (q, g, all) = (m.get("q"), m.get("g"), m.get("all"));
-            if g == one && q.is_none() {
+            if one(g) && q.is_none() {
                 return Ok(frame_of(t, vec![("g", 1.into())]));
             }
-            if all == one && q.is_none() && g.is_none() {
+            if one(all) && q.is_none() && g.is_none() {
                 return Ok(frame_of(t, vec![("all", 1.into())]));
             }
             match q.and_then(Value::as_str) {

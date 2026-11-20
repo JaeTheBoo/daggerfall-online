@@ -451,6 +451,18 @@ async function buildLaws() {
   return out;
 }
 
+/** Edges where JSON's own reading matters: numbers written as floats, keys that are array indices (JSON.parse puts
+ *  them first, ascending), a count below any seat. */
+function buildEdges() {
+  addC2R('edge: find my guild, g written 1.0', '{"t":"find","g":1.0}', { expect: 'ok' });
+  addC2R('edge: find everyone, all written 1.0', '{"t":"find","all":1.0}', { expect: 'ok' });
+  addC2R('edge: world with index keys', '{"t":"world","data":{"b":1,"10":0,"2":0,"02":3,"4294967295":5}}', { expect: 'ok' });
+  addR2C('edge: muted until written 1e3', '{"t":"muted","until":1e3}', { exact: false });
+  addR2C('edge: slowed written 5.0', '{"t":"slowed","ms":5.0}', { exact: false });
+  addR2C('edge: a negative count', '{"t":"n","n":-3}', { takes: false, why: 'below my seat' });
+  addR2C('edge: world with index keys', '{"t":"world","id":"bbbb-0001","data":{"b":1,"10":0,"2":0}}', { exact: false });
+}
+
 /** Frames the JS reads and serde_json cannot (layer `gap`): a lone surrogate (a Rust string cannot hold one) and
  *  nesting past serde_json's 128 levels. tests/relay.rs pins that Rust refuses each as "not JSON". */
 function buildGaps() {
@@ -496,6 +508,7 @@ if (!process.env.RELAY_FIXTURE_NO_WRITE) {
     await buildR2CFromRoom();
     buildR2CHand();
     buildGaps();
+    buildEdges();
     await buildR2CSamples();
     await judgeR2C();
     laws = await buildLaws();
