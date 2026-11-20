@@ -1,5 +1,5 @@
 //! The shop's law, the server's post and the private report's heads, held to the JS: every case of
-//! `conformance/fixtures/netrest/laws_c.json`.
+//! `conformance/fixtures/netrest/laws_c_1.json and laws_c_2.json`.
 
 mod common;
 use common::{check, f, num, tagged};
@@ -7,7 +7,7 @@ use common::{check, f, num, tagged};
 use dfo_netrest::laws::{post as po, report as rp, shop as sh};
 use serde_json::{json, Value};
 
-const MIN_CASES: usize = 5000;
+const MIN_CASES: usize = 2500;
 
 fn jn(v: &Value) -> f64 {
     tagged(v).or_else(|| v.as_f64()).unwrap_or(f64::NAN)
@@ -37,8 +37,9 @@ fn obj(m: Option<serde_json::Map<String, Value>>) -> Value {
 
 #[test]
 fn laws_c() {
-    check("laws_c.json", MIN_CASES, |name, a| {
-        match name {
+    for file in ["laws_c_1.json", "laws_c_2.json"] {
+        check(file, MIN_CASES, |name, a| {
+            match name {
         "sh.tables" => json!({
             "wares": sh::SHOP_WARES.iter().map(ware_v).collect::<Vec<_>>(),
             "names": sh::SHOP_WARE_NAME.iter().map(|(k, v)| json!([k, v])).collect::<Vec<_>>(),
@@ -129,5 +130,6 @@ fn laws_c() {
         "rp.whole" => obj(rp::report_whole(&a[0])),
         _ => panic!("unknown case {name}"),
     }
-    });
+        });
+    }
 }

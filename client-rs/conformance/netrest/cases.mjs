@@ -20,5 +20,13 @@ export function netCases() {
       writeFileSync(join(NETREST_FIXTURES, file), JSON.stringify(cases, tag));
       return cases.length;
     },
+    /** The cases split over `parts` files `<stem>_1.json`.. so each stays under the fixtures' 1 MB bound. */
+    writeSplit(stem, parts) {
+      mkdirSync(NETREST_FIXTURES, { recursive: true });
+      const per = Math.ceil(cases.length / parts);
+      for (let i = 0; i < parts; i++)
+        writeFileSync(join(NETREST_FIXTURES, `${stem}_${i + 1}.json`), JSON.stringify(cases.slice(i * per, (i + 1) * per), tag));
+      return cases.length;
+    },
   };
 }

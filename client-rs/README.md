@@ -227,3 +227,9 @@ layouts, rent, looks, listings and votes. `seat_book` gives the moderators' chat
 the net's act and the cast's rules. The service referees every outcome; the client words it and sends the intent.
 `conformance/seats.fixture.mjs` writes `fixtures/seats/*.json` from the real JS, past the Bay too, and
 `cargo test -p dfo-seats` holds every case to it.
+
+## The rest of the net rules (`dfo-netrest`)
+`crates/dfo-netrest` holds the client rules of the src/net files no other crate ports: the peers' rules (`peer`), the
+small client laws and books (`laws`, `side`), the Elite Breach's route, room, receipt and hall clamp (`elite`), and the
+regional name generator (`names`). `conformance/netrest.fixture.mjs` runs each `conformance/netrest/<part>.mjs`
+against the real JS and writes `fixtures/netrest/<part>.json`; `cargo test -p dfo-netrest` holds the Rust to them.

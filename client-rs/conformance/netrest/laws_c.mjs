@@ -1,11 +1,11 @@
 // The shop's law, the server's post and the private report's heads, held to the JS: client-rs/crates/dfo-netrest/tests/
-// laws_c.rs reads fixtures/netrest/laws_c.json. Run: node client-rs/conformance/netrest/laws_c.mjs
+// laws_c.rs reads fixtures/netrest/laws_c_1.json and laws_c_2.json. Run: node client-rs/conformance/netrest/laws_c.mjs
 import { netCases } from './cases.mjs';
 import * as SH from '../../../src/net/shopLaw.js';
 import * as PO from '../../../src/net/postLaw.js';
 import * as RP from '../../../src/net/reportLaw.js';
 
-const { add, write } = netCases();
+const { add, writeSplit } = netCases();
 let s0 = 0x5b09;
 const rnd = () => (s0 = (Math.imul(s0, 1103515245) + 12345) >>> 0) / 4294967296;
 const ri = (lo, hi) => lo + Math.floor((hi - lo + 1) * rnd());
@@ -111,4 +111,4 @@ for (const r of reps) {
   add('rp.whole', [r], RP.reportWhole(r));
 }
 
-console.log('laws_c:', write('laws_c.json'));
+console.log('laws_c:', writeSplit('laws_c', 2));
