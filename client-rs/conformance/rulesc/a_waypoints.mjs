@@ -2,12 +2,13 @@
 // scenario is the device's two words and a script of steps; each step answers its own answer, the words stored, the
 // lines said on the channels and the clock, and an add its new id (the Rust is handed it, as the host hands one).
 import * as W from '../../../src/systems/map/mapWaypoints.js';
-import { rulescCases } from './cases.mjs';
+import { rulescCases, mulberry32 } from './cases.mjs';
 
 const store = new Map();
 globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
 let clock = 1000;
 Date.now = () => clock;
+Math.random = mulberry32(7); // the new ids the same on every run
 const { add, write } = rulescCases();
 
 for (const name of ['Hall  of\tthe\u0000King', '', '   ', null, 'x'.repeat(40), 'a  b', '\u{1F600}'.repeat(20), 'ok']) add('cleanWaypointName', [name, 'Fb'], W.cleanWaypointName(name, 'Fb'));
