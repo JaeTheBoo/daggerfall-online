@@ -6,6 +6,7 @@
 // ---- systems A: quest, questlines, travel, map, item, spell, card, bounty, settings, roleplayRealismItems ----
 
 // ---- systems B: the rest of src/systems ----
+pub mod absorption;
 pub mod books_data;
 pub mod come_sail_away;
 pub mod decor;
