@@ -4,6 +4,7 @@ members = [
     "crates/dfo-app",
     "crates/dfo-assets",
     "crates/dfo-audio",
+    "crates/dfo-fpview",
     "crates/dfo-hosts",
     "crates/dfo-intent",
     "crates/dfo-mobiles",
