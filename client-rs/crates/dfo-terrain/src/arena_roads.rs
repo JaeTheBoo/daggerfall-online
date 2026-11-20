@@ -231,6 +231,10 @@ impl ArenaLayer {
     pub fn paths_at(&self, x: i32, y: i32) -> u8 {
         self.byte(PathKind::Roads, x, y) | self.byte(PathKind::Tracks, x, y)
     }
+    /// arenaJoinByte: a pixel's join-run bits.
+    pub fn join_byte(&self, x: i32, y: i32) -> u8 {
+        self.byte(PathKind::Join, x, y)
+    }
     /// layerTouches: any kind at the pixel or its east or west neighbour.
     pub fn touches(&self, x: i32, y: i32) -> bool {
         [-1, 0, 1]

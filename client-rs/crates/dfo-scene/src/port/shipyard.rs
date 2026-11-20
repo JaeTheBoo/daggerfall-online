@@ -2,14 +2,14 @@
 //! the stocks (keel, stem, frames, lower strakes, shores, ground ways and a scaffold), the shipmaster's office, the crew
 //! hall with its long table and CREW board, the timber yard with its steam box, the sheerlegs and the capstan.
 
-use super::kit::{
-    assemble, box6, box_, drum, fence_run, floor, hexa, post, signboard, uv_of, Built, Faces, Fence, Hexa, SIGN_H,
-    SIGN_T, SIGN_W, YARD_SINK, YARD_TILE_M,
-};
 use super::rec as r;
 use super::{PORT_ARCHIVE, SHIPYARD_FOOT};
 use crate::makers::js::{cos, round, sin, PI};
 use crate::makers::meshkit::{Uv, V3};
+use crate::merchant::kit::{
+    assemble, box6, box_, drum, fence_run, floor, hexa, post, signboard, topped, uv_of, Faces, Fence, Hexa, YardModel,
+    PLAIN, SIGN_BOARD_H, SIGN_BOARD_T, SIGN_BOARD_W, SINK, TILE_M, UNDER,
+};
 
 /// shipyardModel.js SHIPYARD, metres in the yard's frame.
 pub mod dims {
@@ -72,7 +72,7 @@ fn add(a: V3, b: V3) -> V3 {
 fn scale(a: V3, k: f64) -> V3 {
     [a[0] * k, a[1] * k, a[2] * k]
 }
-use super::kit::{cross, norm as unit, sub};
+use crate::merchant::kit::{cross, norm as unit, sub};
 
 /// A beam from `a` to `b`, `w` across and `h` deep, both ends capped.
 pub fn beam(f: &mut Faces, rec: u32, a: V3, b: V3, w: f64, h: f64) {
@@ -91,7 +91,7 @@ pub fn beam(f: &mut Faces, rec: u32, a: V3, b: V3, w: f64, h: f64) {
         c(b, 1., 1.),
         c(b, -1., 1.),
     ];
-    hexa(f, rec, &corners, Hexa::UNDER);
+    hexa(f, rec, corners, &UNDER);
 }
 
 /// A log along z from z0 to z1 at (x, y), radius `r`, its bark `rec` and its cut ends `end`.
@@ -102,8 +102,8 @@ pub fn log_z(f: &mut Faces, rec: u32, x: f64, y: f64, z0: f64, z1: f64, rr: f64,
         let b = ((k + 1) as f64 / sides as f64) * PI * 2.0;
         let p = |ang: f64, z: f64| [x + cos(ang) * rr, y + sin(ang) * rr, z];
         let out = [cos((a + b) / 2.0), sin((a + b) / 2.0), 0.0];
-        let u = (rr * PI * 2.0) / sides as f64 / YARD_TILE_M;
-        let v = (z1 - z0) / YARD_TILE_M;
+        let u = (rr * PI * 2.0) / sides as f64 / TILE_M;
+        let v = (z1 - z0) / TILE_M;
         f.quad(rec, p(a, z0), p(b, z0), p(b, z1), p(a, z1), [0.0, 0.0], [u, 0.0], [u, v], [0.0, v], out);
         let (ua, ub) = ([0.5 + cos(a) * 0.4, 0.5 + sin(a) * 0.4], [0.5 + cos(b) * 0.4, 0.5 + sin(b) * 0.4]);
         f.tri(end, [x, y, z1], p(a, z1), p(b, z1), [0.5, 0.5], ua, ub);
@@ -145,10 +145,10 @@ const T_STEPS: [f64; 8] = [0.0, 0.12, 0.25, 0.4, 0.55, 0.7, 0.85, 1.0];
 fn hull_on_stocks(f: &mut Faces) {
     let mut z = Z_STERN + 0.3;
     while z <= Z_BOW - 0.2 {
-        box_(f, r::WOOD, HULL_X - 0.32, 0.0, z - 0.25, HULL_X + 0.32, KEEL, z + 0.25, Hexa::top(r::TAR));
+        box_(f, r::WOOD, HULL_X - 0.32, 0.0, z - 0.25, HULL_X + 0.32, KEEL, z + 0.25, &topped(r::TAR, false));
         z += 1.45;
     }
-    box_(f, r::TAR, HULL_X - 0.15, KEEL, Z_STERN, HULL_X + 0.15, KEEL + KEEL_H, Z_BOW, Hexa::UNDER);
+    box_(f, r::TAR, HULL_X - 0.15, KEEL, Z_STERN, HULL_X + 0.15, KEEL + KEEL_H, Z_BOW, &UNDER);
     let stem: Vec<V3> = (0..=5)
         .map(|k| {
             let a = (k as f64 / 5.0) * (PI / 2.0);
@@ -192,7 +192,7 @@ fn hull_on_stocks(f: &mut Faces) {
                 let n = unit(cross(sub(b, a), sub(d, a)));
                 let outward = if n[0] * s >= 0.0 { n } else { scale(n, -1.0) };
                 let (v0, v1) = (t0 * 4.0, t1 * 4.0);
-                let (u0, u1) = (z0 / YARD_TILE_M, z1 / YARD_TILE_M);
+                let (u0, u1) = (z0 / TILE_M, z1 / TILE_M);
                 two_sided(f, r::HULL, a, b, c, d, [u0, v0], [u1, v0], [u1, v1], [u0, v1], outward);
                 k += 1;
             }
@@ -214,21 +214,11 @@ fn hull_on_stocks(f: &mut Faces) {
                 continue;
             }
             let at = hull_point(z, 0.45, s);
-            beam(f, r::WOOD, [at[0] + s * 1.5, -YARD_SINK, z], at, 0.14, 0.14);
+            beam(f, r::WOOD, [at[0] + s * 1.5, -SINK, z], at, 0.14, 0.14);
         }
     }
     for dx in [-1.15, 1.15] {
-        box_(
-            f,
-            r::TAR,
-            HULL_X + dx - 0.18,
-            -YARD_SINK,
-            Z_STERN - 1.0,
-            HULL_X + dx + 0.18,
-            0.22,
-            Z_BOW + 0.8,
-            Hexa::UNDER,
-        );
+        box_(f, r::TAR, HULL_X + dx - 0.18, -SINK, Z_STERN - 1.0, HULL_X + dx + 0.18, 0.22, Z_BOW + 0.8, &UNDER);
     }
     let sx = HULL_X + HALF + SCAFFOLD_OUT;
     let walk_y = WORKERS[0][2] - 0.05;
@@ -238,25 +228,25 @@ fn hull_on_stocks(f: &mut Faces) {
     for z in SCAFFOLD_POSTS {
         post(f, sx - 0.35, z, walk_y - 0.06, 0.13, r::WOOD);
     }
-    box_(f, r::PLANK, sx - 0.45, walk_y - 0.06, -6.4, sx + 0.45, walk_y, 3.4, Hexa::UNDER);
-    box_(f, r::WOOD, sx + 0.3, walk_y + 0.95, -6.2, sx + 0.4, walk_y + 1.05, 3.2, Hexa::UNDER);
+    box_(f, r::PLANK, sx - 0.45, walk_y - 0.06, -6.4, sx + 0.45, walk_y, 3.4, &UNDER);
+    box_(f, r::WOOD, sx + 0.3, walk_y + 0.95, -6.2, sx + 0.4, walk_y + 1.05, 3.2, &UNDER);
     for x in [sx - 0.2, sx + 0.2] {
         beam(f, r::WOOD, [x, 0.0, 4.4], [x, walk_y + 0.6, 3.5], 0.06, 0.06);
     }
     for k in 1..=6 {
         let t = k as f64 / 7.0;
         let (y, z) = (t * (walk_y + 0.6), 4.4 - t * 0.9);
-        box_(f, r::WOOD, sx - 0.22, y - 0.025, z - 0.03, sx + 0.22, y + 0.025, z + 0.03, Hexa::default());
+        box_(f, r::WOOD, sx - 0.22, y - 0.025, z - 0.03, sx + 0.22, y + 0.025, z + 0.03, &PLAIN);
     }
 }
 
 fn office(f: &mut Faces) {
     let w = 0.16;
-    let d = Hexa::default();
-    box_(f, r::PLANK, O_X0, -YARD_SINK, O_Z0, O_X1, O_WALL_H, O_Z0 + w, d);
-    box_(f, r::PLANK, O_X0, -YARD_SINK, O_Z1 - w, O_X1, O_WALL_H, O_Z1, d);
-    box_(f, r::PLANK, O_X1 - w, -YARD_SINK, O_Z0, O_X1, O_WALL_H, O_Z1, d);
-    box_(f, r::PLANK, O_X0, -YARD_SINK, O_Z0, O_X0 + w, O_WALL_H, O_Z1, d);
+    let d = &PLAIN;
+    box_(f, r::PLANK, O_X0, -SINK, O_Z0, O_X1, O_WALL_H, O_Z0 + w, d);
+    box_(f, r::PLANK, O_X0, -SINK, O_Z1 - w, O_X1, O_WALL_H, O_Z1, d);
+    box_(f, r::PLANK, O_X1 - w, -SINK, O_Z0, O_X1, O_WALL_H, O_Z1, d);
+    box_(f, r::PLANK, O_X0, -SINK, O_Z0, O_X0 + w, O_WALL_H, O_Z1, d);
     let zm = (O_Z0 + O_Z1) / 2.0;
     let (o, t) = (0.35, 0.12);
     let slope = (O_RIDGE - O_WALL_H) / (zm - O_Z0);
@@ -271,14 +261,13 @@ fn office(f: &mut Faces) {
             [b, O_RIDGE - t, zm + 0.01],
             [a, O_RIDGE - t, zm + 0.01],
         ];
-        hexa(f, r::PLANK, &c, d);
+        hexa(f, r::PLANK, c, d);
     }
     for s in [-1.0, 1.0] {
         let zr = zm;
         let ze = if s < 0.0 { O_Z0 - o } else { O_Z1 + o };
         let ye = O_WALL_H - o * slope;
-        let roof_uv =
-            |p: V3, n: V3| if n[1] > 0.3 { [p[0] / YARD_TILE_M, (p[2] - zr).abs() / YARD_TILE_M] } else { uv_of(p, n) };
+        let roof_uv = |p: V3, n: V3| if n[1] > 0.3 { [p[0] / TILE_M, (p[2] - zr).abs() / TILE_M] } else { uv_of(p, n) };
         let xl = O_X0 - o - 1.2;
         let c = [
             [xl, O_RIDGE - t, zr],
@@ -290,12 +279,12 @@ fn office(f: &mut Faces) {
             [O_X1 + o, ye, ze],
             [xl, ye, ze],
         ];
-        hexa(f, r::PLANK, &c, Hexa { top: Some(r::SHINGLE), under: true, uv: Some(&roof_uv) });
+        hexa(f, r::PLANK, c, &Hexa { top: Some(r::SHINGLE), under: true, uv: &roof_uv });
     }
     for z in [O_Z0 + 0.4, O_Z1 - 0.4] {
         post(f, PORCH_X, z, O_WALL_H - 0.05, 0.16, r::WOOD);
     }
-    box_(f, r::WOOD, PORCH_X - 0.1, O_WALL_H - 0.2, O_Z0 + 0.2, PORCH_X + 0.1, O_WALL_H, O_Z1 - 0.2, Hexa::UNDER);
+    box_(f, r::WOOD, PORCH_X - 0.1, O_WALL_H - 0.2, O_Z0 + 0.2, PORCH_X + 0.1, O_WALL_H, O_Z1 - 0.2, &UNDER);
     let (door, win) = ([3.9, 4.95], [2.3, 3.3]);
     let x = O_X0 - 0.02;
     let uv = ([0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]);
@@ -334,8 +323,8 @@ fn office(f: &mut Faces) {
     }
     let [lx, _, lz] = LANTERN;
     box_(f, r::IRON, lx, 2.2, lz - 0.03, O_X0, 2.26, lz + 0.03, d);
-    box_(f, r::IRON, lx - 0.12, 2.03, lz - 0.13, lx + 0.12, 2.08, lz + 0.13, Hexa::UNDER);
-    box_(f, r::IRON, lx - 0.12, 1.72, lz - 0.13, lx + 0.12, 1.77, lz + 0.13, Hexa::UNDER);
+    box_(f, r::IRON, lx - 0.12, 2.03, lz - 0.13, lx + 0.12, 2.08, lz + 0.13, &UNDER);
+    box_(f, r::IRON, lx - 0.12, 1.72, lz - 0.13, lx + 0.12, 1.77, lz + 0.13, &UNDER);
     box_(f, r::GLASS, lx - 0.08, 1.77, lz - 0.09, lx + 0.08, 2.03, lz + 0.09, d);
     for [dx, dz] in [[-0.11, -0.12], [0.09, -0.12], [-0.11, 0.1], [0.09, 0.1]] {
         box_(f, r::IRON, lx + dx - 0.012, 1.77, lz + dz - 0.012, lx + dx + 0.012, 2.03, lz + dz + 0.012, d);
@@ -343,7 +332,7 @@ fn office(f: &mut Faces) {
     post(f, 2.0, 6.6, 2.4, 0.14, r::WOOD);
     box_(f, r::WOOD, 1.95, 2.25, 6.6, 2.45, 2.33, 6.7, d);
     drum(f, r::BRASS, 2.32, 6.65, 8, 0.2, 0.12, 1.85, 2.25, r::BRASS);
-    box_(f, r::PLANK, O_X0 - 0.85, 0.42, 5.7, O_X0 - 0.45, 0.5, 6.9, Hexa::UNDER);
+    box_(f, r::PLANK, O_X0 - 0.85, 0.42, 5.7, O_X0 - 0.45, 0.5, 6.9, &UNDER);
     for z in [5.8, 6.8] {
         box_(f, r::WOOD, O_X0 - 0.8, 0.0, z - 0.04, O_X0 - 0.5, 0.42, z + 0.04, d);
     }
@@ -354,19 +343,26 @@ fn office(f: &mut Faces) {
 /// The crew hall's CREW board's box (a press on it reads it).
 pub fn crew_sign_box() -> [f64; 6] {
     let x = A_X0 - 0.15;
-    let y = A_FRONT_H - 0.25 - SIGN_H / 2.0;
+    let y = A_FRONT_H - 0.25 - SIGN_BOARD_H / 2.0;
     let z = (A_Z0 + A_Z1) / 2.0;
-    [x - 0.15, y - SIGN_H / 2.0 - 0.1, z - SIGN_W / 2.0 - 0.1, x + 0.15, y + SIGN_H / 2.0 + 0.1, z + SIGN_W / 2.0 + 0.1]
+    [
+        x - 0.15,
+        y - SIGN_BOARD_H / 2.0 - 0.1,
+        z - SIGN_BOARD_W / 2.0 - 0.1,
+        x + 0.15,
+        y + SIGN_BOARD_H / 2.0 + 0.1,
+        z + SIGN_BOARD_W / 2.0 + 0.1,
+    ]
 }
 
 fn crew_sign(f: &mut Faces) {
     f.hang(true);
     let x = A_X0 - 0.15;
-    let y_mid = A_FRONT_H - 0.25 - SIGN_H / 2.0;
+    let y_mid = A_FRONT_H - 0.25 - SIGN_BOARD_H / 2.0;
     let z_mid = (A_Z0 + A_Z1) / 2.0;
-    let (x0, x1) = (x - SIGN_T / 2.0, x + SIGN_T / 2.0);
-    let (y0, y1) = (y_mid - SIGN_H / 2.0, y_mid + SIGN_H / 2.0);
-    let (z0, z1) = (z_mid - SIGN_W / 2.0, z_mid + SIGN_W / 2.0);
+    let (x0, x1) = (x - SIGN_BOARD_T / 2.0, x + SIGN_BOARD_T / 2.0);
+    let (y0, y1) = (y_mid - SIGN_BOARD_H / 2.0, y_mid + SIGN_BOARD_H / 2.0);
+    let (z0, z1) = (z_mid - SIGN_BOARD_W / 2.0, z_mid + SIGN_BOARD_W / 2.0);
     let (a, b, c, d) = ([0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]);
     f.quad(r::SIGN_CREW, [x0, y1, z1], [x0, y1, z0], [x0, y0, z0], [x0, y0, z1], a, b, c, d, [-1.0, 0.0, 0.0]);
     f.quad(r::SIGN_CREW, [x1, y1, z0], [x1, y1, z1], [x1, y0, z1], [x1, y0, z0], a, b, c, d, [1.0, 0.0, 0.0]);
@@ -376,35 +372,35 @@ fn crew_sign(f: &mut Faces) {
     f.quad(r::WOOD, [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], e, g, g, e, [0.0, 0.0, -1.0]);
     f.quad(r::WOOD, [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], e, g, g, e, [0.0, 0.0, 1.0]);
     for rz in [z0 + 0.12, z1 - 0.12] {
-        box_(f, r::IRON, x - 0.015, y1, rz - 0.015, x + 0.015, A_FRONT_H, rz + 0.015, Hexa::default());
+        box_(f, r::IRON, x - 0.015, y1, rz - 0.015, x + 0.015, A_FRONT_H, rz + 0.015, &PLAIN);
     }
     f.hang(false);
 }
 
 fn crew_hall(f: &mut Faces) {
     let w = 0.15;
-    let d = Hexa::default();
+    let d = &PLAIN;
     let slope = |x: f64| A_FRONT_H + ((A_BACK_H - A_FRONT_H) * (x - A_X0)) / (A_X1 - A_X0);
-    box_(f, r::PLANK, A_X1 - w, -YARD_SINK, A_Z0, A_X1, A_BACK_H, A_Z1, d);
+    box_(f, r::PLANK, A_X1 - w, -SINK, A_Z0, A_X1, A_BACK_H, A_Z1, d);
     let c = [
-        [A_X0, -YARD_SINK, A_Z0],
-        [A_X1 - w, -YARD_SINK, A_Z0],
-        [A_X1 - w, -YARD_SINK, A_Z0 + w],
-        [A_X0, -YARD_SINK, A_Z0 + w],
+        [A_X0, -SINK, A_Z0],
+        [A_X1 - w, -SINK, A_Z0],
+        [A_X1 - w, -SINK, A_Z0 + w],
+        [A_X0, -SINK, A_Z0 + w],
         [A_X0, slope(A_X0), A_Z0],
         [A_X1 - w, slope(A_X1 - w), A_Z0],
         [A_X1 - w, slope(A_X1 - w), A_Z0 + w],
         [A_X0, slope(A_X0), A_Z0 + w],
     ];
-    hexa(f, r::PLANK, &c, d);
+    hexa(f, r::PLANK, c, d);
     for z in [A_Z0 + 0.1, (A_Z0 + A_Z1) / 2.0 - 1.3, A_Z1 - 0.1] {
         post(f, A_X0 + 0.1, z, slope(A_X0 + 0.1), 0.18, r::WOOD);
     }
-    box_(f, r::WOOD, A_X0, A_FRONT_H - 0.22, A_Z0 + w, A_X0 + 0.2, A_FRONT_H, A_Z1, Hexa::UNDER);
+    box_(f, r::WOOD, A_X0, A_FRONT_H - 0.22, A_Z0 + w, A_X0 + 0.2, A_FRONT_H, A_Z1, &UNDER);
     let (o, t) = (0.35, 0.12);
     let (xb, xf) = (A_X1 + 0.25, A_X0 - o);
     let (yb, yf) = (slope(xb) + 0.12, slope(xf) + 0.12);
-    let roof_uv = |p: V3, n: V3| if n[1] > 0.7 { [p[2] / YARD_TILE_M, (xb - p[0]) / YARD_TILE_M] } else { uv_of(p, n) };
+    let roof_uv = |p: V3, n: V3| if n[1] > 0.7 { [p[2] / TILE_M, (xb - p[0]) / TILE_M] } else { uv_of(p, n) };
     let c = [
         [xb, yb - t, A_Z0 - 0.3],
         [xf, yf - t, A_Z0 - 0.3],
@@ -415,20 +411,20 @@ fn crew_hall(f: &mut Faces) {
         [xf, yf, A_Z1 + 0.3],
         [xb, yb, A_Z1 + 0.3],
     ];
-    hexa(f, r::PLANK, &c, Hexa { top: Some(r::SHINGLE), under: true, uv: Some(&roof_uv) });
+    hexa(f, r::PLANK, c, &Hexa { top: Some(r::SHINGLE), under: true, uv: &roof_uv });
     let (tx0, tx1, tz0, tz1) = (7.25, 8.15, -6.3, -0.9);
-    box_(f, r::PLANK, tx0, 0.74, tz0, tx1, 0.82, tz1, Hexa::top_under(r::WOOD));
+    box_(f, r::PLANK, tx0, 0.74, tz0, tx1, 0.82, tz1, &topped(r::WOOD, true));
     for [x, z] in [[tx0 + 0.1, tz0 + 0.1], [tx1 - 0.1, tz0 + 0.1], [tx0 + 0.1, tz1 - 0.1], [tx1 - 0.1, tz1 - 0.1]] {
         box_(f, r::WOOD, x - 0.05, 0.0, z - 0.05, x + 0.05, 0.74, z + 0.05, d);
     }
     for bx in [tx0 - 0.55, tx1 + 0.35] {
-        box_(f, r::PLANK, bx, 0.42, tz0 + 0.2, bx + 0.32, 0.48, tz1 - 0.2, Hexa::UNDER);
+        box_(f, r::PLANK, bx, 0.42, tz0 + 0.2, bx + 0.32, 0.48, tz1 - 0.2, &UNDER);
         for z in [tz0 + 0.4, tz1 - 0.4] {
             box_(f, r::WOOD, bx + 0.12, 0.0, z - 0.04, bx + 0.2, 0.42, z + 0.04, d);
         }
     }
     box_(f, r::CANVAS, tx0 + 0.2, 0.82, -4.1, tx0 + 0.65, 0.86, -3.5, d);
-    box_(f, r::IRON, tx1 - 0.3, 0.82, -2.0, tx1 - 0.1, 1.08, -1.8, Hexa::top(r::IRON));
+    box_(f, r::IRON, tx1 - 0.3, 0.82, -2.0, tx1 - 0.1, 1.08, -1.8, &topped(r::IRON, false));
     box_(f, r::GLASS, tx1 - 0.27, 0.86, -1.97, tx1 - 0.13, 1.04, -1.83, d);
     let nx = A_X1 - w - 0.04;
     box_(f, r::WOOD, nx - 0.04, 1.15, -6.1, nx, 2.75, -1.2, d);
@@ -447,14 +443,14 @@ fn crew_hall(f: &mut Faces) {
         [-1.0, 0.0, 0.0],
     );
     crew_sign(f);
-    box_(f, r::TAR, 4.0, 0.0, -2.6, 4.9, 0.55, -2.0, Hexa::top(r::WOOD));
+    box_(f, r::TAR, 4.0, 0.0, -2.6, 4.9, 0.55, -2.0, &topped(r::WOOD, false));
     drum(f, r::ROPE, 4.3, -5.6, 10, 0.42, 0.42, 0.0, 0.22, r::ROPE);
     drum(f, r::PLANK, 6.2, -6.9, 10, 0.3, 0.3, 0.0, 0.75, r::WOOD);
 }
 
 fn timber_yard(f: &mut Faces) {
     let x0 = FENCE_X0;
-    let d = Hexa::default();
+    let d = &PLAIN;
     for z in [-4.4, 1.0] {
         box_(f, r::TAR, x0 + 0.3, 0.0, z - 0.15, x0 + 2.3, 0.18, z + 0.15, d);
     }
@@ -471,20 +467,20 @@ fn timber_yard(f: &mut Faces) {
     }
     for k in 0..5 {
         let (y, dz) = (k as f64 * 0.12, (k % 2) as f64 * 0.05);
-        box_(f, r::PLANK, x0 + 0.4, y, 2.6 + dz, x0 + 2.0, y + 0.07, 6.2 + dz, Hexa::top(r::PLANK));
+        box_(f, r::PLANK, x0 + 0.4, y, 2.6 + dz, x0 + 2.0, y + 0.07, 6.2 + dz, &topped(r::PLANK, false));
     }
     let (s, b) = (STEAM_BOX, FIREBOX);
     for z in [-0.8, 1.6] {
         box_(f, r::WOOD, s[0] + 0.05, 0.0, z - 0.05, s[0] + 0.15, s[1], z + 0.05, d);
         box_(f, r::WOOD, s[3] - 0.15, 0.0, z - 0.05, s[3] - 0.05, s[1], z + 0.05, d);
     }
-    box6(f, r::PLANK, s, Hexa::top_under(r::PLANK));
-    box6(f, r::STONE, b, Hexa::top(r::STONE));
+    box6(f, r::PLANK, s, &topped(r::PLANK, true));
+    box6(f, r::STONE, b, &topped(r::STONE, false));
     drum(f, r::IRON, (b[0] + b[3]) / 2.0, (b[2] + b[5]) / 2.0, 8, 0.14, 0.12, b[4], 2.7, r::IRON);
     for [x, z] in [[x0 + 0.6, -6.4], [x0 + 1.3, -6.6], [x0 + 0.85, -5.8]] {
         drum(f, r::TAR, x, z, 10, 0.34, 0.34, 0.0, 0.92, r::TAR);
     }
-    box_(f, r::STONE, x0 + 2.5, 0.0, -6.9, x0 + 3.4, 0.35, -6.0, Hexa::top(r::STONE));
+    box_(f, r::STONE, x0 + 2.5, 0.0, -6.9, x0 + 3.4, 0.35, -6.0, &topped(r::STONE, false));
     drum(f, r::IRON, x0 + 2.95, -6.45, 10, 0.32, 0.38, 0.35, 0.85, r::TAR);
     drum(f, r::ROPE, x0 + 4.2, -7.0, 10, 0.5, 0.5, 0.0, 0.24, r::ROPE);
     drum(f, r::ROPE, x0 + 4.2, -7.0, 10, 0.36, 0.36, 0.24, 0.42, r::ROPE);
@@ -498,11 +494,11 @@ fn timber_yard(f: &mut Faces) {
 
 fn sheerlegs(f: &mut Faces) {
     let top = [HULL_X - 2.9, 7.4, -7.75];
-    beam(f, r::WOOD, [HULL_X - 4.4, -YARD_SINK, -6.4], top, 0.22, 0.22);
-    beam(f, r::WOOD, [HULL_X - 1.4, -YARD_SINK, -6.4], top, 0.22, 0.22);
-    beam(f, r::ROPE, top, [HULL_X - 3.4, -YARD_SINK, 0.4], 0.04, 0.04);
+    beam(f, r::WOOD, [HULL_X - 4.4, -SINK, -6.4], top, 0.22, 0.22);
+    beam(f, r::WOOD, [HULL_X - 1.4, -SINK, -6.4], top, 0.22, 0.22);
+    beam(f, r::ROPE, top, [HULL_X - 3.4, -SINK, 0.4], 0.04, 0.04);
     post(f, HULL_X - 3.4, 0.4, 0.5, 0.14, r::WOOD);
-    let d = Hexa::default();
+    let d = &PLAIN;
     box_(f, r::WOOD, top[0] - 0.14, top[1] - 0.5, top[2] - 0.12, top[0] + 0.14, top[1] - 0.2, top[2] + 0.12, d);
     beam(f, r::ROPE, [top[0], top[1] - 0.5, top[2]], [top[0], 3.1, top[2]], 0.035, 0.035);
     box_(f, r::WOOD, top[0] - 0.12, 2.75, top[2] - 0.1, top[0] + 0.12, 3.1, top[2] + 0.1, d);
@@ -523,16 +519,16 @@ fn sheerlegs(f: &mut Faces) {
 }
 
 /// The shipyard in its own frame, under PORT_ARCHIVE.
-pub fn build_shipyard_model() -> Built {
+pub fn build_shipyard_model() -> YardModel {
     let mut f = Faces::new();
     let f = &mut f;
     floor(f, r::SAWDUST, FENCE_X0 + 0.05, FENCE_Z0 + 0.05, FENCE_X1 - 0.05, FENCE_Z1 - 0.05);
     let fence = Fence { step: 2.4, ..Fence::new(FENCE_H, &FENCE_RAILS) };
-    fence_run(f, FENCE_X0, FENCE_Z0 + 0.9, FENCE_X0, FENCE_Z1, &fence);
-    fence_run(f, FENCE_X1, FENCE_Z0 + 0.9, FENCE_X1, FENCE_Z1, &fence);
-    let open = Fence { ends: false, ..fence.clone() };
-    fence_run(f, FENCE_X0, FENCE_Z1, GATE_X0, FENCE_Z1, &open);
-    fence_run(f, GATE_X1, FENCE_Z1, FENCE_X1, FENCE_Z1, &open);
+    fence_run(f, FENCE_X0, FENCE_Z0 + 0.9, FENCE_X0, FENCE_Z1, fence);
+    fence_run(f, FENCE_X1, FENCE_Z0 + 0.9, FENCE_X1, FENCE_Z1, fence);
+    let open = Fence { ends: false, ..fence };
+    fence_run(f, FENCE_X0, FENCE_Z1, GATE_X0, FENCE_Z1, open);
+    fence_run(f, GATE_X1, FENCE_Z1, FENCE_X1, FENCE_Z1, open);
     for x in [GATE_X0, GATE_X1] {
         post(f, x, FENCE_Z1, GATE_POST_H, 0.26, r::WOOD);
     }
@@ -545,11 +541,18 @@ pub fn build_shipyard_model() -> Built {
         GATE_X1 + 0.4,
         GATE_BEAM_Y + 0.24,
         FENCE_Z1 + 0.13,
-        Hexa::UNDER,
+        &UNDER,
     );
-    signboard(f, r::SIGN_SHIPS, (GATE_X0 + GATE_X1) / 2.0, GATE_BEAM_Y - 0.2 - SIGN_H / 2.0, FENCE_Z1, GATE_BEAM_Y);
-    box_(f, r::STONE, FENCE_X0, -YARD_SINK, FENCE_Z0 - 0.15, SEA_GAP0, SEA_H, FENCE_Z0 + 0.35, Hexa::top(r::TAR));
-    box_(f, r::STONE, SEA_GAP1, -YARD_SINK, FENCE_Z0 - 0.15, FENCE_X1, SEA_H, FENCE_Z0 + 0.35, Hexa::top(r::TAR));
+    signboard(
+        f,
+        r::SIGN_SHIPS,
+        (GATE_X0 + GATE_X1) / 2.0,
+        GATE_BEAM_Y - 0.2 - SIGN_BOARD_H / 2.0,
+        FENCE_Z1,
+        GATE_BEAM_Y,
+    );
+    box_(f, r::STONE, FENCE_X0, -SINK, FENCE_Z0 - 0.15, SEA_GAP0, SEA_H, FENCE_Z0 + 0.35, &topped(r::TAR, false));
+    box_(f, r::STONE, SEA_GAP1, -SINK, FENCE_Z0 - 0.15, FENCE_X1, SEA_H, FENCE_Z0 + 0.35, &topped(r::TAR, false));
     hull_on_stocks(f);
     office(f);
     crew_hall(f);
@@ -561,8 +564,15 @@ pub fn build_shipyard_model() -> Built {
 /// Where the SHIPS board hangs, grown a little (a press on it reads it).
 pub fn ships_sign_box() -> [f64; 6] {
     let (z, x) = (FENCE_Z1, (GATE_X0 + GATE_X1) / 2.0);
-    let y = GATE_BEAM_Y - 0.2 - SIGN_H / 2.0;
-    [x - SIGN_W / 2.0 - 0.1, y - SIGN_H / 2.0 - 0.1, z - 0.15, x + SIGN_W / 2.0 + 0.1, y + SIGN_H / 2.0 + 0.1, z + 0.15]
+    let y = GATE_BEAM_Y - 0.2 - SIGN_BOARD_H / 2.0;
+    [
+        x - SIGN_BOARD_W / 2.0 - 0.1,
+        y - SIGN_BOARD_H / 2.0 - 0.1,
+        z - 0.15,
+        x + SIGN_BOARD_W / 2.0 + 0.1,
+        y + SIGN_BOARD_H / 2.0 + 0.1,
+        z + 0.15,
+    ]
 }
 /// The hull on the stocks' box (a press on her opens the ships for sale).
 pub fn hull_box() -> [f64; 6] {

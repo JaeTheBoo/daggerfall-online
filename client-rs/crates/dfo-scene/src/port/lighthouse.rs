@@ -3,11 +3,13 @@
 //! parapet, an open stone lantern of round arches under a slate cone, the beacon's brazier in it, and the keeper's
 //! cottage. The flames are a mesh of their own (`build_lighthouse_fire`); the gallery's guard is collider alone.
 
-use super::kit::{assemble, box6, box_, drum, floor, hexa, uv_of, Built, Faces, Hexa, YARD_SINK, YARD_TILE_M};
 use super::rec as r;
 use super::{LIGHTHOUSE_FOOT, PORT_ARCHIVE};
 use crate::makers::js::{cos, hypot, sin, PI};
 use crate::makers::meshkit::{Uv, V3};
+use crate::merchant::kit::{
+    assemble, box6, box_, drum, floor, hexa, topped, uv_of, Faces, Hexa, YardModel, PLAIN, SINK, TILE_M, UNDER,
+};
 
 /// The tower's sides (a face square to each axis).
 pub const TOWER_SIDES: u32 = 16;
@@ -119,13 +121,13 @@ fn section(
     let step = (PI * 2.0) / sides as f64;
     let phase = step / 2.0;
     let p = |r: f64, k: u32, y: f64| [cx + cos(phase + k as f64 * step) * r, y, cz + sin(phase + k as f64 * step) * r];
-    let around = ((r0 + r1) * PI) / sides as f64 / YARD_TILE_M;
+    let around = ((r0 + r1) * PI) / sides as f64 / TILE_M;
     for k in 0..sides {
         let mid = phase + (k as f64 + 0.5) * step;
         let out = [cos(mid), 0.0, sin(mid)];
         let u0 = (k as f64 * around) % 8.0;
         let u1 = u0 + around;
-        let (vt, vb) = (y1 / YARD_TILE_M, y0 / YARD_TILE_M);
+        let (vt, vb) = (y1 / TILE_M, y0 / TILE_M);
         f.quad(
             rec,
             p(r0, k, y0),
@@ -189,13 +191,13 @@ fn ring(
 ) {
     let step = (PI * 2.0) / sides as f64;
     let chord = 2.0 * sin(step / 2.0);
-    let (vb, vt) = (-y0 / YARD_TILE_M, -y1 / YARD_TILE_M);
+    let (vb, vt) = (-y0 / TILE_M, -y1 / TILE_M);
     for k in k0..k1 {
         let mid = (k + 1) as f64 * step;
         let out = [cos(mid), 0.0, sin(mid)];
         for (rr, n) in [(r_out, out), (r_in, [-out[0], 0.0, -out[2]])] {
-            let u0 = (k as f64 * chord * rr) / YARD_TILE_M;
-            let u1 = u0 + (chord * rr) / YARD_TILE_M;
+            let u0 = (k as f64 * chord * rr) / TILE_M;
+            let u1 = u0 + (chord * rr) / TILE_M;
             f.quad(
                 rec,
                 corner(sides, rr, k, y0),
@@ -270,7 +272,7 @@ fn on_face(f: &mut Faces, rec: u32, z_side: f64, x0: f64, x1: f64, y0: f64, y1: 
 }
 
 fn tower(f: &mut Faces) {
-    section(f, r::STONE, TX, TZ, TOWER_SIDES, PLINTH_R, PLINTH_R, -YARD_SINK, PLINTH_H, Some(r::STONE), None);
+    section(f, r::STONE, TX, TZ, TOWER_SIDES, PLINTH_R, PLINTH_R, -SINK, PLINTH_H, Some(r::STONE), None);
     section(
         f,
         r::STONE,
@@ -290,8 +292,8 @@ fn tower(f: &mut Faces) {
     on_face(f, r::DOOR, 1.0, -DOOR_W / 2.0, DOOR_W / 2.0, PLINTH_H, PLINTH_H + DOOR_H, 0.04);
     let lz = face_z(1.0, PLINTH_H + DOOR_H, 0.0);
     let (x0, x1) = (TX - DOOR_W / 2.0 - 0.2, TX + DOOR_W / 2.0 + 0.2);
-    box_(f, r::STONE, x0, PLINTH_H + DOOR_H, lz - 0.1, x1, PLINTH_H + DOOR_H + 0.25, lz + 0.25, Hexa::default());
-    box6(f, r::STONE, STEP_BOX, Hexa::top(r::STONE));
+    box_(f, r::STONE, x0, PLINTH_H + DOOR_H, lz - 0.1, x1, PLINTH_H + DOOR_H + 0.25, lz + 0.25, &PLAIN);
+    box6(f, r::STONE, STEP_BOX, &topped(r::STONE, false));
     for wy in [4.2, 9.4, 14.8] {
         on_face(f, r::WINDOW, 1.0, -0.22, 0.22, wy, wy + 1.0, 0.03);
     }
@@ -338,7 +340,7 @@ fn gallery(f: &mut Faces) {
                 p(r1, w, yt),
                 p(r0, w, yt),
             ];
-            hexa(f, r::STONE, &corners, Hexa::UNDER);
+            hexa(f, r::STONE, corners, &UNDER);
         }
     }
     let yp = y1 + PARAPET_H;
@@ -351,7 +353,7 @@ fn gallery(f: &mut Faces) {
         }
     }
     let [hx, _, hz] = HATCH;
-    box_(f, r::WOOD, hx - 0.45, y1, hz - 0.4, hx + 0.45, y1 + 0.06, hz + 0.4, Hexa::default());
+    box_(f, r::WOOD, hx - 0.45, y1, hz - 0.4, hx + 0.45, y1 + 0.06, hz + 0.4, &PLAIN);
     let y = y1 + 0.07;
     f.quad(
         r::DOOR,
@@ -365,7 +367,7 @@ fn gallery(f: &mut Faces) {
         [0.0, 1.0],
         UP,
     );
-    box_(f, r::IRON, hx - 0.04, y1 + 0.07, hz + 0.05, hx + 0.04, y1 + 0.125, hz + 0.22, Hexa::default());
+    box_(f, r::IRON, hx - 0.04, y1 + 0.07, hz + 0.05, hx + 0.04, y1 + 0.125, hz + 0.22, &PLAIN);
 }
 
 /// The lantern's arches: [s across the face, y over the gallery's floor, the angle] each, left to right.
@@ -392,7 +394,7 @@ fn lantern(f: &mut Faces) {
     let yt = ys + ARCH_H;
     let w2 = ARCH_W / 2.0;
     let arch: Vec<[f64; 3]> = arch_curve().into_iter().map(|[s, y, a]| [s, y0 + y, a]).collect();
-    let tm = YARD_TILE_M;
+    let tm = TILE_M;
     let v = |y: f64| -y / tm;
     for k in 0..n {
         let phi = (k + 1) as f64 * step;
@@ -519,8 +521,8 @@ fn roof(f: &mut Faces, ye: f64) {
     let (re, rc) = (L_R + EAVES, L_R + 0.1);
     let top = [TX, ye + ROOF_H, TZ];
     let half = PI / n as f64;
-    let side = (2.0 * re * sin(half)) / YARD_TILE_M;
-    let slant = hypot(&[ROOF_H, re * cos(half)]) / YARD_TILE_M;
+    let side = (2.0 * re * sin(half)) / TILE_M;
+    let slant = hypot(&[ROOF_H, re * cos(half)]) / TILE_M;
     for k in 0..n {
         let mid = (k + 1) as f64 * 2.0 * half;
         let (a, b) = (corner(n, re, k, ye), corner(n, re, k + 1, ye));
@@ -532,7 +534,7 @@ fn roof(f: &mut Faces, ye: f64) {
     let yp = top[1];
     drum(f, r::IRON, TX, TZ, 6, 0.035, 0.03, yp - 0.15, yp + 0.95, r::IRON);
     drum(f, r::IRON, TX, TZ, 8, 0.075, 0.075, yp + 0.4, yp + 0.5, r::IRON);
-    box_(f, r::IRON, TX + 0.04, yp + 0.62, TZ - 0.012, TX + 0.46, yp + 0.86, TZ + 0.012, Hexa::UNDER);
+    box_(f, r::IRON, TX + 0.04, yp + 0.62, TZ - 0.012, TX + 0.46, yp + 0.86, TZ + 0.012, &UNDER);
 }
 
 fn brazier(f: &mut Faces) {
@@ -549,8 +551,8 @@ fn brazier(f: &mut Faces) {
         let m = (k as f64 + 0.5) * step;
         let out = [cos(m), 0.0, sin(m)];
         let inn = [-out[0], 0.0, -out[2]];
-        let u = (2.0 * PI * B_R1) / n as f64 / YARD_TILE_M;
-        let hv = B_H / YARD_TILE_M;
+        let u = (2.0 * PI * B_R1) / n as f64 / TILE_M;
+        let hv = B_H / TILE_M;
         f.quad(
             r::IRON,
             p(B_R0, k, yb),
@@ -564,7 +566,7 @@ fn brazier(f: &mut Faces) {
             out,
         );
         let (ri, ro) = (r_at(yc) - LIP, B_R1 - LIP);
-        let cv = COALS / YARD_TILE_M;
+        let cv = COALS / TILE_M;
         f.quad(
             r::IRON,
             p(ri, k, yc),
@@ -609,11 +611,11 @@ fn beacon_fire(f: &mut Faces) {
 
 fn cottage(f: &mut Faces) {
     let w = 0.3;
-    let d = Hexa::default();
-    box_(f, r::WHITEWASH, C_X0, -YARD_SINK, C_Z0, C_X1, C_WALL_H, C_Z0 + w, d);
-    box_(f, r::WHITEWASH, C_X0, -YARD_SINK, C_Z1 - w, C_X1, C_WALL_H, C_Z1, d);
-    box_(f, r::WHITEWASH, C_X0, -YARD_SINK, C_Z0, C_X0 + w, C_WALL_H, C_Z1, d);
-    box_(f, r::WHITEWASH, C_X1 - w, -YARD_SINK, C_Z0, C_X1, C_WALL_H, C_Z1, d);
+    let d = &PLAIN;
+    box_(f, r::WHITEWASH, C_X0, -SINK, C_Z0, C_X1, C_WALL_H, C_Z0 + w, d);
+    box_(f, r::WHITEWASH, C_X0, -SINK, C_Z1 - w, C_X1, C_WALL_H, C_Z1, d);
+    box_(f, r::WHITEWASH, C_X0, -SINK, C_Z0, C_X0 + w, C_WALL_H, C_Z1, d);
+    box_(f, r::WHITEWASH, C_X1 - w, -SINK, C_Z0, C_X1, C_WALL_H, C_Z1, d);
     let xm = (C_X0 + C_X1) / 2.0;
     let t = 0.14;
     for (a, b) in [(C_Z0, C_Z0 + w), (C_Z1 - w, C_Z1)] {
@@ -627,12 +629,11 @@ fn cottage(f: &mut Faces) {
             [xm + 0.01, C_RIDGE - t, b],
             [xm - 0.01, C_RIDGE - t, b],
         ];
-        hexa(f, r::WHITEWASH, &c, d);
+        hexa(f, r::WHITEWASH, c, d);
     }
     let o = 0.3;
     let slope = (C_RIDGE - C_WALL_H) / (xm - C_X0);
-    let roof_uv =
-        |p: V3, n: V3| if n[1] > 0.3 { [p[2] / YARD_TILE_M, (p[0] - xm).abs() / YARD_TILE_M] } else { uv_of(p, n) };
+    let roof_uv = |p: V3, n: V3| if n[1] > 0.3 { [p[2] / TILE_M, (p[0] - xm).abs() / TILE_M] } else { uv_of(p, n) };
     for s in [-1.0, 1.0] {
         let xe = if s < 0.0 { C_X0 - o } else { C_X1 + o };
         let ye = C_WALL_H - o * slope;
@@ -646,9 +647,9 @@ fn cottage(f: &mut Faces) {
             [xe, ye, C_Z1 + o],
             [xe, ye, C_Z0 - o],
         ];
-        hexa(f, r::STONE, &c, Hexa { top: Some(r::SLATE), under: true, uv: Some(&roof_uv) });
+        hexa(f, r::STONE, c, &Hexa { top: Some(r::SLATE), under: true, uv: &roof_uv });
     }
-    box_(f, r::STONE, xm - 0.4, C_WALL_H, C_Z0 + 0.05, xm + 0.4, C_RIDGE + 0.9, C_Z0 + 0.7, Hexa::top(r::TAR));
+    box_(f, r::STONE, xm - 0.4, C_WALL_H, C_Z0 + 0.05, xm + 0.4, C_RIDGE + 0.9, C_Z0 + 0.7, &topped(r::TAR, false));
     let door = [3.4, 4.4];
     let x = C_X0 - 0.02;
     let uv = ([0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]);
@@ -679,7 +680,7 @@ fn cottage(f: &mut Faces) {
         [1.0, 0.0],
         [0.0, 0.0, 1.0],
     );
-    box_(f, r::PLANK, C_X0 - 0.75, 0.42, 4.6, C_X0 - 0.4, 0.5, 5.45, Hexa::UNDER);
+    box_(f, r::PLANK, C_X0 - 0.75, 0.42, 4.6, C_X0 - 0.4, 0.5, 5.45, &UNDER);
     for z in [4.7, 5.35] {
         box_(f, r::WOOD, C_X0 - 0.68, 0.0, z - 0.04, C_X0 - 0.47, 0.42, z + 0.04, d);
     }
@@ -688,14 +689,14 @@ fn cottage(f: &mut Faces) {
 
 fn compound(f: &mut Faces) {
     floor(f, r::COBBLE, WALL_X0 + WALL_T, WALL_Z0 + WALL_T, WALL_X1 - WALL_T, WALL_Z1 - WALL_T);
-    let cap = Hexa::top(r::STONE);
-    box_(f, r::STONE, WALL_X0, -YARD_SINK, WALL_Z0, WALL_X1, WALL_H, WALL_Z0 + WALL_T, cap);
-    box_(f, r::STONE, WALL_X0, -YARD_SINK, WALL_Z0, WALL_X0 + WALL_T, WALL_H, WALL_Z1, cap);
-    box_(f, r::STONE, WALL_X1 - WALL_T, -YARD_SINK, WALL_Z0, WALL_X1, WALL_H, WALL_Z1, cap);
-    box_(f, r::STONE, WALL_X0, -YARD_SINK, WALL_Z1 - WALL_T, -WALL_GATE, WALL_H, WALL_Z1, cap);
-    box_(f, r::STONE, WALL_GATE, -YARD_SINK, WALL_Z1 - WALL_T, WALL_X1, WALL_H, WALL_Z1, cap);
+    let cap = &topped(r::STONE, false);
+    box_(f, r::STONE, WALL_X0, -SINK, WALL_Z0, WALL_X1, WALL_H, WALL_Z0 + WALL_T, cap);
+    box_(f, r::STONE, WALL_X0, -SINK, WALL_Z0, WALL_X0 + WALL_T, WALL_H, WALL_Z1, cap);
+    box_(f, r::STONE, WALL_X1 - WALL_T, -SINK, WALL_Z0, WALL_X1, WALL_H, WALL_Z1, cap);
+    box_(f, r::STONE, WALL_X0, -SINK, WALL_Z1 - WALL_T, -WALL_GATE, WALL_H, WALL_Z1, cap);
+    box_(f, r::STONE, WALL_GATE, -SINK, WALL_Z1 - WALL_T, WALL_X1, WALL_H, WALL_Z1, cap);
     for x in [-WALL_GATE, WALL_GATE] {
-        box_(f, r::STONE, x - 0.25, -YARD_SINK, WALL_Z1 - WALL_T - 0.05, x + 0.25, WALL_H + 0.45, WALL_Z1 + 0.05, cap);
+        box_(f, r::STONE, x - 0.25, -SINK, WALL_Z1 - WALL_T - 0.05, x + 0.25, WALL_H + 0.45, WALL_Z1 + 0.05, cap);
     }
     for [x, z] in OIL_CASKS {
         drum(f, r::PLANK, x, z, 10, 0.32, 0.32, 0.0, 0.82, r::WOOD);
@@ -703,7 +704,7 @@ fn compound(f: &mut Faces) {
 }
 
 /// The lighthouse in its own frame, under PORT_ARCHIVE - all but the beacon's flames.
-pub fn build_lighthouse_model() -> Built {
+pub fn build_lighthouse_model() -> YardModel {
     let mut f = Faces::new();
     compound(&mut f);
     tower(&mut f);
@@ -715,7 +716,7 @@ pub fn build_lighthouse_model() -> Built {
 }
 
 /// The beacon's flames, a mesh of their own (drawn casting no shadow, only in the lanterns' hours; never solid).
-pub fn build_lighthouse_fire() -> Built {
+pub fn build_lighthouse_fire() -> YardModel {
     let mut f = Faces::new();
     beacon_fire(&mut f);
     assemble(&f, PORT_ARCHIVE)

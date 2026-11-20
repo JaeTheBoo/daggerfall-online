@@ -19,7 +19,6 @@
 //! flat bed (waterBed.js flatGrid).
 
 pub mod arena_roads;
-pub mod arenaroads;
 pub mod bay;
 pub mod bed;
 pub mod continent;

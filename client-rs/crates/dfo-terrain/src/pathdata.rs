@@ -3,7 +3,7 @@
 //! layer past the Bay's (the JS installs that reader globally, here the caller hands the layer in) and a river's or
 //! a stream's is none.
 
-use crate::arenaroads::{ArenaLayer, LayerKind};
+use crate::arena_roads::{ArenaLayer, PathKind};
 use crate::roads::{RoadNet, MAP_H, MAP_W};
 
 pub const MP_WORLD_UNITS: f64 = 32768.0;
@@ -40,8 +40,8 @@ impl Paths<'_> {
     pub fn data_point(&self, t: PathType, x: i32, y: i32) -> u8 {
         if !on_table(x, y) {
             let kind = match t {
-                PathType::Roads => LayerKind::Roads,
-                PathType::Tracks => LayerKind::Tracks,
+                PathType::Roads => PathKind::Roads,
+                PathType::Tracks => PathKind::Tracks,
                 _ => return 0,
             };
             return self.past.map_or(0, |l| l.byte(kind, x, y));

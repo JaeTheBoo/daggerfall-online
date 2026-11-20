@@ -2,7 +2,7 @@
 //! shards hanging over the fire, seeded, kept clear of the courts, the walkways and the tower's window, and each shard's
 //! matrix on the Deadlands' clock. The courts' plan is the arena's (`DeadArena`, the JS's gateBrain/gateArena values).
 
-use super::{spike, Faces, GATE_ARCHIVE, GATE_STONE_RECORD};
+use super::model::{spike, Faces, GATE_ARCHIVE, GATE_STONE_RECORD};
 use crate::makers::js::{cos, hypot, sin, PI};
 use crate::makers::meshkit::{Model, V3};
 use crate::makers::paint::rng;
