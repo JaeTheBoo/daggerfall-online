@@ -20,6 +20,7 @@ pub mod sewers;
 pub mod shapes;
 pub mod solitude;
 pub mod torval;
+pub mod town_fabric;
 pub mod townwall;
 pub mod trees;
 pub(crate) mod trig;
