@@ -11,6 +11,18 @@ dfo-render = { path = "../dfo-render" }
 dfo-mobiles = { path = "../dfo-mobiles" }
 # perlin_noise (world/perlin.js): the camera shake's noise.
 dfo-terrain = { path = "../dfo-terrain" }
+# the Hollow's fight state (super_dungeon), read by the halls' rigs and voices.
+dfo-events = { path = "../dfo-events" }
+# the Hollow's body measures (sd::remnant), which its rig turns.
+dfo-scene = { path = "../dfo-scene" }
+# the made sounds' levelling, filters and seeded die (made.rs), which the Spire's air and horn are built with.
+dfo-audio = { path = "../dfo-audio" }
+# the Morrowind spell effects' placements (spellfx.rs), which the magic effects stand by.
+dfo-mw = { path = "../dfo-mw" }
+# the sea's laws (battery muzzles, oriented boxes, quaternions), which the aim camera and the helm's loads read.
+dfo-sea = { path = "../dfo-sea" }
+# the delve ledger's raw JSON (Value), which the delve pieces read.
+serde_json = { workspace = true }
 
 [dev-dependencies]
 serde_json = { workspace = true, features = ["float_roundtrip"] }

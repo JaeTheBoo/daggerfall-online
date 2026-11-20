@@ -21,6 +21,7 @@ pub mod kit;
 pub mod mapui;
 pub mod naval;
 pub mod poi;
+pub mod portal_book;
 pub mod tamriel;
 pub mod town;
 pub mod travel;
