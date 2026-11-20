@@ -2,8 +2,8 @@
 //
 // A route's handler is the code its path literal guards in index.js: an `if (path === '/v1/...')` block, or the
 // function a dispatch table keys by the path. In it, every `body.key`, `body?.key`, `body['key']` and
-// `const { key } = body` is a read; a call that hands `body` on is followed into the function it calls (by name,
-// across the service's files), at the argument's place. A spread, `Object.keys`, `JSON.stringify` or a computed key
+// `const { key } = body` is a read; a call that hands `body` on is followed into the function it calls (resolved
+// through the calling file's own declarations and imports), at the argument's place. A spread, `Object.keys`, `JSON.stringify` or a computed key
 // reads the body whole. The fixture joins this with the reads it watched at run time (account.fixture.mjs).
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -40,12 +40,10 @@ const nameOf = (callee) => callee.type === 'Identifier' ? callee.name
 const fullName = (callee) => callee.type === 'MemberExpression' && !callee.computed && callee.object.type === 'Identifier'
   ? `${callee.object.name}.${callee.property.name}` : null;
 
-/** The service parsed, with every module it imports (the shared laws in src/): each function by its name
- *  (declarations, `const f = () => ...`, object methods), and each string constant's text. */
+/** The service parsed, with every module it imports (the shared laws in src/): each file's functions by name
+ *  (declarations, `const f = () => ...`, object methods), its imports and re-exports, and every string constant's text. */
 export function serviceOf(srcDir) {
-  const fns = new Map();
   const strings = new Map();
-  const add = (name, fn) => { if (!fns.has(name)) fns.set(name, []); fns.get(name).push(fn); };
   const programs = new Map();
   const queue = filesOf(srcDir);
   while (queue.length) {
@@ -53,10 +51,30 @@ export function serviceOf(srcDir) {
     if (programs.has(file)) continue;
     let text, ast;
     try { text = readFileSync(file, 'utf8'); ast = parse(text, { ecmaVersion: 'latest', sourceType: 'module' }); } catch { continue; }
-    programs.set(file, { ast, text });
+    const decls = new Map();
+    const imports = new Map();   // local name -> { from, name } ('*' a namespace)
+    const reexports = [];        // { from, name, as } ('*' every name)
+    const renames = new Map();   // `export { local as name }`: name -> local
+    const add = (name, fn) => { fn.file = file; if (!decls.has(name)) decls.set(name, []); decls.get(name).push(fn); };
+    programs.set(file, { ast, text, decls, imports, reexports, renames });
     for (const st of ast.body) {
-      const from = (st.type === 'ImportDeclaration' || st.type === 'ExportNamedDeclaration' || st.type === 'ExportAllDeclaration') ? st.source?.value : null;
-      if (typeof from === 'string' && from.startsWith('.') && from.endsWith('.js')) queue.push(join(dirname(file), from));
+      const src = st.source?.value;
+      const from = typeof src === 'string' && src.startsWith('.') && src.endsWith('.js') ? join(dirname(file), src) : null;
+      if (from) queue.push(from);
+      if (st.type === 'ImportDeclaration' && from) {
+        for (const sp of st.specifiers) {
+          imports.set(sp.local.name, { from, name: sp.type === 'ImportNamespaceSpecifier' ? '*' : sp.type === 'ImportDefaultSpecifier' ? 'default' : sp.imported.name ?? sp.imported.value });
+        }
+      }
+      if (st.type === 'ExportAllDeclaration' && from) reexports.push({ from, name: '*', as: '*' });
+      if (st.type === 'ExportNamedDeclaration' && !st.declaration) {
+        for (const sp of st.specifiers) {
+          const local = sp.local.name ?? sp.local.value;
+          const as = sp.exported.name ?? sp.exported.value;
+          if (from) reexports.push({ from, name: local, as });
+          else renames.set(as, local);
+        }
+      }
     }
     (function walk(n) {
       if (n.type === 'FunctionDeclaration' && n.id) add(n.id.name, n);
@@ -67,7 +85,35 @@ export function serviceOf(srcDir) {
       for (const c of children(n)) walk(c);
     })(ast);
   }
-  return { fns, programs, strings };
+  return { programs, strings };
+}
+
+/** The functions file `file` exports as `name`, through its renames and re-exports. */
+function exported(service, file, name, seen = new Set()) {
+  const key = `${file}#${name}`;
+  const p = service.programs.get(file);
+  if (!p || seen.has(key)) return [];
+  seen.add(key);
+  const local = p.renames.get(name) ?? name;
+  if (p.decls.has(local)) return p.decls.get(local);
+  if (p.imports.has(local)) { const im = p.imports.get(local); return im.name === '*' ? [] : exported(service, im.from, im.name, seen); }
+  return p.reexports.filter((r) => r.as === name || r.as === '*').flatMap((r) => exported(service, r.from, r.as === '*' ? name : r.name, seen));
+}
+
+/** The functions a call in `file` reaches: a name the file declares or imports, or `ns.f` of a namespace import. */
+function callees(service, file, callee) {
+  const p = service.programs.get(file);
+  if (!p) return [];
+  if (callee.type === 'Identifier') {
+    if (p.decls.has(callee.name)) return p.decls.get(callee.name);
+    const im = p.imports.get(callee.name);
+    return im && im.name !== '*' ? exported(service, im.from, im.name) : [];
+  }
+  if (callee.type === 'MemberExpression' && !callee.computed && callee.object.type === 'Identifier') {
+    const im = p.imports.get(callee.object.name);
+    if (im?.name === '*') return exported(service, im.from, callee.property.name);
+  }
+  return [];
 }
 
 /** Whether `param` comes back out of `fn`, itself or spread into a copy (`({ ...body, deltas: {} })`), on some return. */
@@ -87,10 +133,8 @@ function returnsParam(fn, param) {
 }
 
 /** Whether call `n` hands back a body-like argument (`rollClaimOf(env, body)`): its value is the body too. */
-function passesOn(service, n, bodyLike) {
-  const name = nameOf(n.callee);
-  if (!name) return false;
-  return n.arguments.some((a, i) => bodyLike(a) && (service.fns.get(name) ?? []).some((fn) => {
+function passesOn(service, file, n, bodyLike) {
+  return n.arguments.some((a, i) => bodyLike(a) && callees(service, file, n.callee).some((fn) => {
     const p = fn.params[i]?.type === 'AssignmentPattern' ? fn.params[i].left : fn.params[i];
     return p?.type === 'Identifier' && returnsParam(fn, p.name);
   }));
@@ -100,11 +144,11 @@ function passesOn(service, n, bodyLike) {
  * The reads of the values named `names` inside `node`: `{ keys, whole }`. `memo` holds each function and argument place
  * already followed, so a call that recurs ends.
  */
-function readsIn(service, node, names, depth, memo, out, route) {
+function readsIn(service, file, node, names, depth, memo, out, route) {
   const named = (n) => (n && n.type === 'Identifier' && names.has(n.name)) || freshBody(n);
   // `body ?? {}`, `body || {}` and `(body)` stand for the body too
   const bodyLike = (n) => named(n) || (n?.type === 'LogicalExpression' && named(n.left)) || (n?.type === 'ChainExpression' && bodyLike(n.expression))
-    || (n?.type === 'CallExpression' && passesOn(service, n, bodyLike));
+    || (n?.type === 'CallExpression' && passesOn(service, file, n, bodyLike));
   const pattern = (p) => {
     for (const prop of p.properties) {
       if (prop.type === 'RestElement') out.whole = true;
@@ -156,26 +200,25 @@ function readsIn(service, node, names, depth, memo, out, route) {
       // a call handed the body's reader (`{ readBody: () => readBody(request) }`) reads the body where it calls it
       const hands = n.arguments.some((a) => a.type === 'ObjectExpression' && a.properties.some((p) => p.type === 'Property' && !p.computed && p.key.name === 'readBody'));
       if (hands && depth < DEPTH_MAX) {
-        for (const fn of service.fns.get(nameOf(n.callee) ?? '') ?? []) {
-          if (memo.has(`${fn.start}:reader`)) continue;
-          memo.add(`${fn.start}:reader`);
-          readsIn(service, fn.body, new Set(), depth + 1, memo, out, route);
+        for (const fn of callees(service, file, n.callee)) {
+          if (memo.has(`${fn.file}:${fn.start}:reader`)) continue;
+          memo.add(`${fn.file}:${fn.start}:reader`);
+          readsIn(service, fn.file, fn.body, new Set(), depth + 1, memo, out, route);
         }
       }
       n.arguments.forEach((a, i) => {
         if (!bodyLike(a)) return;
         if (full && WHOLE_CALLS.has(full)) { out.whole = true; return; }
-        const name = nameOf(n.callee);
-        if (!name || depth >= DEPTH_MAX) return;
-        for (const fn of service.fns.get(name) ?? []) {
-          const key = `${fn.start}:${i}`;
+        if (depth >= DEPTH_MAX) return;
+        for (const fn of callees(service, file, n.callee)) {
+          const key = `${fn.file}:${fn.start}:${i}`;
           if (memo.has(key)) continue;
           memo.add(key);
           let p = fn.params[i];
           if (p?.type === 'AssignmentPattern') p = p.left;
           if (!p) continue;
           if (p.type === 'ObjectPattern') pattern(p);
-          else if (p.type === 'Identifier') readsIn(service, fn.body, new Set([p.name]), depth + 1, memo, out, route);
+          else if (p.type === 'Identifier') readsIn(service, fn.file, fn.body, new Set([p.name]), depth + 1, memo, out, route);
           else if (p.type === 'RestElement') out.whole = true;
         }
       });
@@ -210,7 +253,7 @@ function guarded(root, path) {
  * `LIST.includes(path)` with a list of literals that holds it (`{ rest: null }`: a path no guard names falls through
  * to its consequent), or `if (p)` with `p` a parse of the path (`rest`: the word its own tests name the path by).
  */
-function enclosing(service, ast, path) {
+function enclosing(service, file, ast, path) {
   // the service's string constants, and its short lists of them: a dispatch's own, never the registry of every route
   const { strings } = service;
   const lists = new Map();
@@ -232,7 +275,7 @@ function enclosing(service, ast, path) {
   (function walk(n) {
     if (n.type === 'VariableDeclarator' && n.id.type === 'Identifier' && n.init?.type === 'CallExpression'
       && n.init.arguments.some((a) => a.type === 'Identifier' && a.name === 'path')) {
-      for (const fn of service.fns.get(nameOf(n.init.callee) ?? '') ?? []) {
+      for (const fn of callees(service, file, n.init.callee)) {
         testNames(fn.body, (m) => {
           const prefix = m.type === 'Literal' && typeof m.value === 'string' && m.value.endsWith('/') && m.value.startsWith('/v1/') ? m.value : null;
           if (prefix && path.startsWith(prefix)) parsed.set(n.id.name, path.slice(prefix.length).split('/')[0]);
@@ -268,7 +311,7 @@ export function bodyReadsOf(service, indexFile, path, paths) {
   const { ast } = service.programs.get(indexFile);
   let guards = guarded(ast, path);
   if (!guards.length) {
-    const found = enclosing(service, ast, path);
+    const found = enclosing(service, indexFile, ast, path);
     if (!found) return null;
     guards = found.rest !== null ? guarded(found.block, found.rest) : [found.block];
     if (!guards.length) return null;
@@ -283,7 +326,7 @@ export function bodyReadsOf(service, indexFile, path, paths) {
         && n.init.argument.type === 'CallExpression' && nameOf(n.init.argument.callee) === 'readBody') names.add(n.id.name);
       for (const c of children(n)) walk(c);
     })(at);
-    readsIn(service, at, names, 0, memo, out, route);
+    readsIn(service, indexFile, at, names, 0, memo, out, route);
   }
   return { keys: [...out.keys].sort(), whole: out.whole };
 }
