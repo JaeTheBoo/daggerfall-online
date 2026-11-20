@@ -1,12 +1,9 @@
-//! The dungeon automap's discovery (`src/systems/automap/automap.js`, DFU's Automap.cs): the per-dungeon records and
-//! their save, the reveal law's three-ray scans, the entrance beacon, the user notes, the teleporter connections, the
-//! walked trail and its drops, and the console commands' answers. No drawing.
+//! The dungeon automap's discovery (`src/systems/automap/automap.js`, DFU's Automap.cs): per-dungeon records and
+//! their save, the reveal scans, the entrance beacon, notes, teleporter links, the trail and console answers. No
+//! drawing. [`AutomapStore`] is the JS's one module-wide store; the caller sets the map-keep setting (0..100).
 //!
 //! CLIENT-DECIDES: a mate's revealed rows are taken on the client's word (automap.js:1176 `mergePartyAutomap`);
 //! the relay forwards them unchecked.
-//!
-//! The JS keeps one module-wide store; [`AutomapStore`] is that store. The map-keep setting
-//! (`Map/AutomapNumberOfDungeons`, clamped 0..100) is the caller's to set.
 
 use crate::automap::{AutomapModel, AABB_TOLERANCE};
 use crate::party_js::{cos, hypot, hypot3, sin};
@@ -299,7 +296,7 @@ impl AutomapStore {
             return;
         }
         let mut stamps: Vec<f64> = self.dungeons.iter().map(|(_, r)| r.last_visited).collect();
-        stamps.sort_by(|a, b| b.partial_cmp(a).unwrap_or(std::cmp::Ordering::Equal));
+        stamps.sort_by(|a, b| crate::automap_floors::by_y(*b, *a));
         let limit = stamps[n - 1];
         let live = self.live_key.clone();
         let gone: Vec<String> = self
@@ -928,7 +925,7 @@ pub fn user_note_id_from_name(name: Option<&str>) -> Option<f64> {
 /// `sortedListAddNext(map, value)`: DFU's AddNext loop over the ascending keys, stopping at the first gap.
 pub fn sorted_list_add_next(notes: &mut Vec<(f64, Note)>, value: Note) -> f64 {
     let mut keys: Vec<f64> = notes.iter().map(|(k, _)| *k).collect();
-    keys.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    keys.sort_by(|a, b| crate::automap_floors::by_y(*a, *b));
     let count = keys.len();
     let mut key = 0.0;
     let mut counter = 0;

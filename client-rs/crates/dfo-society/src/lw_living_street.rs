@@ -369,10 +369,8 @@ impl LivingTown {
                 let d = a.t0 - b.t0;
                 if d != 0.0 && !d.is_nan() {
                     crate::town_js::order(d)
-                } else if a.id < b.id {
-                    std::cmp::Ordering::Less
                 } else {
-                    std::cmp::Ordering::Greater
+                    text_order(&a.id, &b.id)
                 }
             });
         }
@@ -627,10 +625,8 @@ impl LivingTown {
                 let d = a.1 - b.1;
                 if d != 0.0 && !d.is_nan() {
                     crate::town_js::order(d)
-                } else if a.0.id < b.0.id {
-                    std::cmp::Ordering::Less
                 } else {
-                    std::cmp::Ordering::Greater
+                    text_order(&a.0.id, &b.0.id)
                 }
             });
             self.paths.set_budget(if self.standing() { ARRIVAL_PATHS_PER_FRAME } else { CENSUS_PATHS });
@@ -805,10 +801,8 @@ impl LivingTown {
                 let d = a.1 - b.1;
                 if d != 0.0 && !d.is_nan() {
                     crate::town_js::order(d)
-                } else if a.0 < b.0 {
-                    std::cmp::Ordering::Less
                 } else {
-                    std::cmp::Ordering::Greater
+                    text_order(&a.0, &b.0)
                 }
             });
             let ids: Vec<String> = who.into_iter().map(|w| w.0).collect();

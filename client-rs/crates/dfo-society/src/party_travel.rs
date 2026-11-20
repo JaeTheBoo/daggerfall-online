@@ -1,13 +1,9 @@
-//! The party's journey as a session (`src/systems/party/partyTravel.js`): what the leader's round and a member's
-//! answer keep between frames, over the travel law and the host's seams. One session per client holds both roles.
+//! The party's journey as a session (`src/systems/party/partyTravel.js`): the leader's round and a member's answer
+//! between frames. The host owns the picture, fare, prompt and journey ([`TravelHost`]); prompt answers and the
+//! journey's end come back by `answer_prompt` and `travel_done`, where the JS ran a callback and a promise.
 //!
-//! CLIENT-DECIDES: the leader's client sets the party out once its own tally reads everyone ready
-//! (partyTravel.js:333 `tripSetsOut`) and checks the fare itself (partyTravel.js:334 `canAfford`) before stamping
-//! `go` (partyTravel.js:339). The relay should own the tally, the set-out and the fare.
-//!
-//! The host (the world scene) owns the picture, the fare, the prompt and the journey; it reaches the session through
-//! [`TravelHost`]. A prompt answer and a journey's end come back to the session by `answer_prompt` and `travel_done`,
-//! where the JS ran a callback and a promise.
+//! CLIENT-DECIDES: the leader's client sets out once its own tally reads everyone ready (partyTravel.js:333
+//! `tripSetsOut`) and checks the fare itself (:334 `canAfford`) before stamping `go` (:339).
 
 use crate::party_js::hypot2;
 use crate::party_rest_law::{member_present, Member, Party, TripVote, PARTY_READY_TIMEOUT_MS};

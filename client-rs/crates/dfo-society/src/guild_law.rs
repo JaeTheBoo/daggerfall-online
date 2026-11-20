@@ -138,8 +138,8 @@ pub fn guild_powers_of(raw: &Value, n: i64) -> Powers {
 }
 
 /// `guildPowersEditOf(raw, n)`: a guildmaster's edit as the guild keeps it, each editable power's ranks beside the
-/// guildmaster within `n` ranks, or `None` for anything else. The powers come in `raw`'s key order, which a
-/// serde_json map sorts; the JS keeps the order written (the guild stores the edit as an object either way).
+/// guildmaster within `n` ranks, or `None` for anything else. The powers come in `raw`'s key order, as the
+/// JS keeps it (serde_json's preserve_order).
 pub fn guild_powers_edit_of(raw: &Value, n: f64) -> Option<Vec<(String, Vec<i64>)>> {
     let obj = raw.as_object()?;
     let mut out = Vec::new();

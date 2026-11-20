@@ -1,12 +1,9 @@
-//! The page's half of the watched words (`src/systems/livingWorld/watchedOrigin.js`): a caravan escort's pay claimed
-//! as `escort` with its trip's id, and a caravan counter's pieces and purse told as `counter` with its trip's id, so
-//! the home takes them on the page's word and logs each by its own name.
+//! The page's half of the watched words (`src/systems/livingWorld/watchedOrigin.js`): an escort's pay claimed as
+//! `escort`, and a counter's pieces and purse told as `counter`, each with its trip's id. proofTold.js and
+//! coinOrigin.js are not this group's: here is what to tell them.
 //!
 //! CLIENT-DECIDES: the escort's pay and the counter's pieces are claimed on the page's word (watchedOrigin.js
 //! `escortGold`, `counterTold`); the home logs them under their names.
-//!
-//! The proofs and the coin's claim are kept by proofTold.js and coinOrigin.js, which are not this group's: here is
-//! what to tell them.
 
 /// The longest claim key (net/realm/claimBook.js `CLAIM_KEY_MAX`).
 pub const CLAIM_KEY_MAX: usize = 64;

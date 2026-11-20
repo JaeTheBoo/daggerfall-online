@@ -1,12 +1,9 @@
-//! What the living town says and remembers (livingTown.js `speech`, `greetingFor`, `lineCtx`, `deedNews` and the
-//! player's acts): a circle's line, an incident's, a small voice, a word to the player passing close; the town's
-//! news of its road, its deeds, its chapters and its trade; and the deeds the player does among its people.
+//! What the living town says and remembers (livingTown.js `speech`, `greetingFor`, `lineCtx`, `deedNews`): circle
+//! lines, small voices, the town's news, and the player's deeds among its people.
 //!
-//! CLIENT-DECIDES: the player's deeds are noted on the client's own word, and no server checks them: a crime
-//! (`caught`, livingTown.js:1859), a resident cut down and kept dead (`slain`, :1911, through `slay`), a watchman
-//! dead by another hand (`killed`, :1930), a blow at the watch (`struck`, :1941), the witnesses of each
-//! (`witnesses`, :1874), a word's regard (`talked`, :1850; `toned`, :1954) and a keepsake handed home (`moment`,
-//! :2018, its `saved` and `helped` notes and the town's tale).
+//! CLIENT-DECIDES: the player's deeds are noted on the client's word, unchecked: `caught` (livingTown.js:1859),
+//! `slain` (:1911), `killed` (:1930), `struck` (:1941), `witnesses` (:1874), `talked` (:1850), `toned` (:1954) and
+//! a keepsake handed home (`moment`, :2018).
 
 use crate::lw_carried::{carried_news, heard_of, regard_with_repute, repute_kind, repute_of};
 use crate::lw_census::Resident;

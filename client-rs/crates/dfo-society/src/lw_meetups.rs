@@ -1,13 +1,7 @@
-//! Who talks with whom where the town gathers (`src/systems/livingWorld/meetups.js`), the line being said this
-//! moment, and where each of them stands.
-//!
-//! Time at a spot runs in rounds on the clock, each spot on a phase of its own. The residents who stand at the spot
-//! for the whole of a round pair off for it in an order drawn from the spot, the round and each one's id: two by two,
-//! the odd three together. A circle gathers, then talks in exchanges: a script, a pause, another, each on the circle's
-//! own draws. Every reader of a minute sees the same two heads together and the same words over them.
-//!
-//! The street a spot stands in is the town group's (places.js `streetGeometry`): it reaches this module through the
-//! [`Street`] trait.
+//! Who talks with whom where the town gathers (`src/systems/livingWorld/meetups.js`), the line said this moment, and
+//! where each stands. A spot's time runs in rounds; those who stand there a whole round pair off in an order drawn
+//! from the spot, the round and each id (two by two, the odd three together). A circle talks in exchanges on its own
+//! draws, so every reader of a minute sees the same heads and words. The street reaches it through [`Street`].
 
 use crate::lw_lines::{fill_line, first_name_of, news_script, pick_script, NewsItem, ScriptAsk};
 use crate::lw_math::{atan2, cos, hypot2, sin};
@@ -119,21 +113,13 @@ pub fn spot_circles(spot_key: &str, present: &[Present], t: f64, round_min: f64)
     deal_circles(spot_key, &who, r.round, r.start, r.end, GATHER_BEAT_S * round_min / ROUND_S)
 }
 
-/// JS's `a < b` on two strings: by UTF-16 code units.
-fn js_less(a: &str, b: &str) -> bool {
-    a.encode_utf16().lt(b.encode_utf16())
-}
-
 /// `dealCircles(key, who, round, start, end, beatMin)`: `who` paired off for a round in an order drawn from the key,
 /// the round and each one's id: two by two, the odd three together, one alone none.
 pub fn deal_circles(key: &str, who: &[Talker], round: f64, start: f64, end: f64, beat_min: f64) -> Vec<Circle> {
     let spot = f64::from(text_seed(key));
     let mut here: Vec<(u32, &Talker)> =
         who.iter().map(|w| (lw_seed(&[spot, round, f64::from(text_seed(&w.id))]), w)).collect();
-    here.sort_by(|(ka, a), (kb, b)| {
-        ka.cmp(kb)
-            .then_with(|| if js_less(&a.id, &b.id) { std::cmp::Ordering::Less } else { std::cmp::Ordering::Greater })
-    });
+    here.sort_by(|(ka, a), (kb, b)| ka.cmp(kb).then_with(|| crate::town_js::text_order(&a.id, &b.id)));
     let mut out = Vec::new();
     let mut i = 0;
     while here.len() - i >= 2 {

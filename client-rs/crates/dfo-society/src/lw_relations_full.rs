@@ -1,13 +1,9 @@
-//! The rest of a character's record of the living world (`src/systems/livingWorld/relations.js` past the regards,
-//! and `regardClock.js`): the turns of fate, the hand deaths, the marks and the tales; the road's records (a
-//! caravan's counter as the character left it, the crimes witnesses carry, the escort hired on); the record as the
-//! save writes it; and the regards counted in the character's own days, an old sky-stamped record rebased once.
-//!
+//! The rest of a character's living-world record (`relations.js` past the regards, and `regardClock.js`): turns of
+//! fate, hand deaths, marks, tales, the road's records, the saved shape, and regards in the character's own days.
 //! The regards themselves are [`crate::regard::Relations`]'s.
 //!
-//! CLIENT-DECIDES: the client writes all of it into its own save: the counter's gone wares and coin paid out
-//! (relations.js:395 `setWares`), the crimes reported (:420 `report`) and the escort's pay (:447 `setEscort`). Ported
-//! as it is today.
+//! CLIENT-DECIDES: the client writes it all into its own save: a counter's gone wares and coin (relations.js:395
+//! `setWares`), crimes reported (:420 `report`) and the escort's pay (:447 `setEscort`).
 
 use crate::jstext::js_len;
 use crate::regard::{regard_day_of, regard_standing, Entries, Regard, Relations, EASE_PER_DAY};

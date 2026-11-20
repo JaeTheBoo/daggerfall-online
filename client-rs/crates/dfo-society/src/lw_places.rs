@@ -1,12 +1,7 @@
-//! The town's places (`src/systems/livingWorld/places.js`): where a resident can go, read off the town as it is
-//! built - its doors (each with its outward normal, in the location's frame), its navgrid and its buildings' types.
-//!
-//! A door is the walkable cell before it on the town's street net (the walkable component the most buildings open
-//! onto). The square is the most open ground near the middle, with its points about it; each block has its corner;
-//! social spots stand before taverns, temples, guild halls and the palace, market spots before the shops, a dock
-//! before a ship. The exits are each side's street cell nearest the edge. A town of quarters keeps each quarter's
-//! places over its own street. The JS walks these passes a band of rows at a time to spread the work over frames;
-//! here they run at once, in the same order, to the same places.
+//! The town's places (`src/systems/livingWorld/places.js`): where a resident can go, read off the built town (doors
+//! with outward normals, the navgrid, building types). A door is the walkable cell before it on the street net. The
+//! square, block corners, social and market spots, docks and exits follow places.js. The JS spreads these passes
+//! over frames; here they run at once, in the same order, to the same places.
 
 use crate::lw_census::has_shop_job;
 use crate::town_js::{atan2, cos, hypot, order, sin};

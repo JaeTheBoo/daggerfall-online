@@ -1,17 +1,9 @@
-//! The living world's people as the client shows them, ported from the JS rules in `src/`:
+//! The living world's people as the client shows them, ported from the JS rules in `src/`: player guilds
+//! ([`guild_law`], [`guild_shop`], [`guild_book`]), the classic guilds' ranks ([`guild_rank`]), the party and friends
+//! ([`party_scale`], [`party_map`], [`social`], `party_*`), talk ([`talk`], [`talk_text`], [`talk_macros`]), the
+//! living world's towns, roads and regards (`lw_*`, [`regard`]) and the automap (`automap*`).
 //!
-//! - [`guild_law`], [`guild_shop`]: a player guild's ranks, powers, names and shop (`src/net/guild/`). The account
-//!   service decides every guild act; the client checks a button before it sends the intent.
-//! - [`guild_rank`]: the classic guilds' rank law (`src/systems/guild/guilds.js`), as the rank book shows it.
-//! - [`party_scale`], [`party_map`], [`social`]: the party's weight in a fight, the Shared Cartography sender, and the
-//!   hub's `social` frames as the friends and party panels show them.
-//! - [`talk`]: the talk window's tone, knowledge and compass rules (`src/systems/talk/`).
-//! - [`lw_seed`], [`regard`]: the living world's seeds and a character's regard of its residents.
-//! - [`automap`]: the automap's model of a dungeon: what is revealed, visited, and found under a point.
-//!
-//! - [`talk_text`]: the talk macros' walk over TEXT.RSC tokens, which reach it through [`talk_text::TextRecords`].
-//!
-//! `conformance/society.fixture.mjs` runs the JS; `tests/conformance.rs` holds this crate to it.
+//! The `conformance/society*.fixture.mjs` files run the JS; the tests in `tests/` hold this crate to them.
 
 // The port keeps the JS's own shape: `!(a > 0)` is true for a NaN where `a <= 0` is not.
 #![allow(clippy::neg_cmp_op_on_partial_ord, clippy::manual_range_contains)]
@@ -70,7 +62,6 @@ pub mod lw_wagons;
 pub mod lw_watched_origin;
 pub mod lw_ways;
 pub mod party_arrival;
-pub mod party_fdlibm;
 pub mod party_js;
 pub mod party_map;
 pub mod party_ping;
@@ -89,6 +80,5 @@ pub mod talk_macros;
 pub mod talk_session;
 pub mod talk_text;
 pub mod talk_world;
-pub mod town_fdlibm;
 pub mod town_js;
 pub mod town_tables;

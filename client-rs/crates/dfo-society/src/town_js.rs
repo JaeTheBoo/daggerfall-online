@@ -1,44 +1,15 @@
 //! The few JavaScript rules the town's modules lean on: `Math.hypot` as V8 computes it, the yaw functions (V8's
-//! fdlibm, [`crate::town_fdlibm`]), `Math.pow`, `>>> 0`, and a JS comparator's answer read as an ordering.
+//! fdlibm, [`crate::lw_math`]), `Math.pow`, `>>> 0`, and a JS comparator's answer read as an ordering.
 
 use dfo_sheet::js::to_int32;
 use std::cmp::Ordering;
 
-pub use crate::town_fdlibm::{atan2, cos, sin};
+pub use crate::lw_math::{atan2, cos, sin};
 pub use dfo_sheet::jspow::pow;
 
-/// `Math.hypot(a, b)` as V8's builtin (math.tq MathHypot): Infinity wins over NaN, the values are scaled by the
-/// largest, and their squares summed with Kahan's compensation. From dfo-motor's `jsmath.rs`.
+/// `Math.hypot(a, b)` as V8's builtin.
 pub fn hypot(a: f64, b: f64) -> f64 {
-    let values = [a, b];
-    let mut max = 0.0f64;
-    let mut nan = false;
-    for &v in &values {
-        if v.is_nan() {
-            nan = true;
-        } else if v.abs() > max {
-            max = v.abs();
-        }
-    }
-    if max == f64::INFINITY {
-        return f64::INFINITY;
-    }
-    if nan {
-        return f64::NAN;
-    }
-    if max == 0.0 {
-        return 0.0;
-    }
-    let mut sum = 0.0f64;
-    let mut compensation = 0.0f64;
-    for &v in &values {
-        let n = v.abs() / max;
-        let summand = n * n - compensation;
-        let preliminary = sum + summand;
-        compensation = (preliminary - sum) - summand;
-        sum = preliminary;
-    }
-    sum.sqrt() * max
+    crate::lw_math::hypot2(a, b)
 }
 
 /// `n >>> 0`.

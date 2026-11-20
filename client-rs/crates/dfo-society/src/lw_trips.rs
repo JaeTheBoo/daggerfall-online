@@ -1,13 +1,8 @@
-//! The roads (`src/systems/livingWorld/trips.js`): where a town's travellers go, when, by which way, and where on it
-//! they are at any minute of the sky's clock. Pure over the host's world ([`TripWorld`]), a seed and the clock: every
-//! reader sees the same caravan at the same bend.
-//!
-//! A traveller lives in cycles of days; in each they go or stay, pick a town of their job's kind within reach, walk
-//! the way by day and camp by night, stay, and walk home. Merchants take the town's sellswords; pilgrims, couriers
-//! and pedlars setting out the same day for the same town join a merchant's train; companies walk together. A carter
-//! goes to market, a hunter into the wild, an adventurer down a dungeon, a port's traveller by sea.
-//!
-//! Answers that wait on a way the host is still planning are `None` where the JS answers `undefined`.
+//! The roads (`src/systems/livingWorld/trips.js`): where a town's travellers go, when, by which way, and where they
+//! are at any minute. Pure over the host's world ([`TripWorld`]), a seed and the clock, so every reader sees the
+//! same caravan at the same bend. A traveller lives in cycles of days: go or stay, pick a town of their job's kind,
+//! walk by day, camp by night, stay, walk home; trains, companies, markets, the wild, dungeons and the sea follow
+//! trips.js. Answers that wait on a way still being planned are `None` where the JS answers `undefined`.
 
 use crate::lw_census::{is_wide_place, Resident, Roster, CITY_COURT_BLOCKS};
 use crate::lw_companies::{
@@ -610,6 +605,10 @@ pub fn way_at(way: &Way, s: f64) -> WayPoint {
         1 => return WayPoint { x: pts[0][0], z: pts[0][1], yaw: 0.0 },
         _ => {}
     }
+    // a hand-built way with too few running lengths stands at its start rather than panic
+    if cum.len() < pts.len() {
+        return WayPoint { x: pts[0][0], z: pts[0][1], yaw: 0.0 };
+    }
     let d = max(0.0, min(way.len, s));
     let mut i = 1;
     while i < pts.len() - 1 && cum[i] < d {
@@ -627,7 +626,7 @@ pub fn lane_at(way: &Way, s: f64, side: f64) -> WayPoint {
     let (pts, cum) = (&way.pts, &way.cum);
     let p = way_at(way, s);
     let (mut x, mut z, mut fx, mut fz) = (p.x, p.z, sin(p.yaw), cos(p.yaw));
-    if pts.len() >= 3 {
+    if pts.len() >= 3 && cum.len() >= pts.len() {
         let d = max(0.0, min(way.len, s));
         let mut i = 1;
         while i < pts.len() - 1 && cum[i] < d {

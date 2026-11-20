@@ -8,4 +8,5 @@ description = "The living world's people as the client shows them: guild law and
 [dependencies]
 dfo-sheet = { path = "../dfo-sheet" }
 serde.workspace = true
-serde_json.workspace = true
+# float_roundtrip and preserve_order: numbers and key order as JS reads them; the workspace turns both on anyway.
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

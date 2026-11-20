@@ -171,8 +171,14 @@ struct Level {
     y: f64,
 }
 
-fn by_y(a: f64, b: f64) -> std::cmp::Ordering {
-    a.partial_cmp(&b).unwrap_or(std::cmp::Ordering::Equal)
+/// Ascending; a NaN (never in real data) sorts first so the order stays total and Rust's sort cannot panic.
+pub(crate) fn by_y(a: f64, b: f64) -> std::cmp::Ordering {
+    match (a.is_nan(), b.is_nan()) {
+        (true, true) => std::cmp::Ordering::Equal,
+        (true, false) => std::cmp::Ordering::Less,
+        (false, true) => std::cmp::Ordering::Greater,
+        _ => a.partial_cmp(&b).unwrap_or(std::cmp::Ordering::Equal),
+    }
 }
 
 fn min_of(v: impl Iterator<Item = f64>) -> f64 {

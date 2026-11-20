@@ -1,14 +1,8 @@
-//! The ways past the Bay (`src/systems/livingWorld/beyondWays.js`): the road a town's travellers walk to another town
-//! past the Iliac Bay, on the roads past the Bay and the land's own ground.
-//!
-//! The Travel Options planner (systems/travel/travelRoute.js `planRoute`, another group's) walks a table. Past the
-//! Bay a pair of towns is planned on a window of the world's grid about its two ends, the window's origin the
-//! table's (0, 0). The Bay's own pixels are water to a pair past the Bay, so its way never walks onto the Bay; a pair
-//! across the Bay's edge reads them as the Bay's own ground. A pair asks a narrow window first and a wide one only
-//! when a way outside the narrow one could still beat it.
-//!
-//! The ground is read a tile at a time, a few tiles a frame; a pair whose tiles are not all read waits. Everything
-//! the module reads comes through [`BeyondGround`], which the host implements.
+//! The ways past the Bay (`src/systems/livingWorld/beyondWays.js`): the road a town's travellers walk to a town past
+//! the Iliac Bay. A pair is planned on a window of the world's grid about its two ends (narrow first, wide only when
+//! a way outside could still beat it). The Bay's pixels are water to a pair past the Bay, so its way never walks
+//! onto the Bay. The ground is read a few tiles a frame through [`BeyondGround`]; a pair whose tiles are not all
+//! read waits.
 
 use crate::lw_ways::WayPlan;
 use dfo_sheet::js::to_int32;

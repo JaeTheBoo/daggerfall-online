@@ -1,12 +1,7 @@
 //! The talk window's macros (`src/systems/talk/talkMacros.js`, DFU's TalkManagerMCP and MacroHelper.GetValue): what
-//! each `%symbol` of a talk record says. The walk over the tokens is [`crate::talk_text::expand_talk_macros`]; this
-//! module answers it.
-//!
-//! MacroHelper's table has 217 rows. A row reads a macro source (the talk partner here, the stats on a character
-//! sheet box), the player and world around it (the "global" rows, which the caller answers through
-//! [`MacroGlobals`]), or nothing (a C# row with no handler). The talk partner is [`TalkContext`] and its
-//! [`TalkPipeline`], which the talk window fills. DFU's four error shapes are kept: `%x[undefined]`,
-//! `%x[unhandled]`, `%x[nullMCP]` and `%x[srcDataUnknown]`.
+//! each `%symbol` of a talk record says; [`crate::talk_text::expand_talk_macros`] walks the tokens. MacroHelper's
+//! 217 rows read the talk partner ([`TalkContext`], [`TalkPipeline`]), the world ([`MacroGlobals`]) or nothing. DFU's
+//! four error shapes stay: `%x[undefined]`, `%x[unhandled]`, `%x[nullMCP]` and `%x[srcDataUnknown]`.
 
 use crate::talk_text::{expand_talk_macros, speakable, tokens_to_string, TextRecords, TextToken};
 use dfo_sheet::js::number_to_string;

@@ -1,14 +1,10 @@
-//! The Guild tab's book of the character's player guild (`src/net/guild/guildBook.js` `GuildBook`): what the account
-//! service last said of the guild, the invitations and requests, the shop and the vault, and the acts the tab sends.
-//! The service decides every guild act; the client checks a button's terms first and keeps the purse in step.
+//! The Guild tab's book of the character's player guild (`src/net/guild/guildBook.js` `GuildBook`): the service's
+//! last word on the guild, invitations, requests, shop, vault, and the acts the tab sends. The caller sends each
+//! [`DoorCall`] and hands the answer back: [`GuildBook::act_start`], the `*_call` functions, `act_answer`, a look
+//! (`look_start`, `look_end`), then `act_done`.
 //!
-//! The JS awaits the service through a door; here the caller sends each [`DoorCall`] and hands the answer back.
-//! An act runs: [`GuildBook::act_start`], the act's own calls (built by the `*_call` functions, with their checks
-//! before and after), [`GuildBook::act_answer`], then a look ([`GuildBook::look_start`], [`GuildBook::look_end`]),
-//! then [`GuildBook::act_done`].
-//!
-//! The client decides here, offline of the service: the founding's purse check and pay (and the disband when the
-//! purse cannot pay), a deposit's purse taken first and given back on a refusal, and a withdrawal's coin or letter.
+//! The client decides offline of the service: the founding's purse check and pay (and the disband when it cannot
+//! pay), a deposit's purse taken first and given back on a refusal, and a withdrawal's coin or letter.
 
 use crate::guild_arms::{heraldry_of, ArmsBook};
 use crate::guild_law::{guild_gold_ok, GUILD_FOUND_GOLD};

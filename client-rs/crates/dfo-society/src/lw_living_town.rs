@@ -1,15 +1,10 @@
-//! The living town (`src/systems/livingWorld/livingTown.js`): the residents on the street. Every resident has their
-//! day (`lw_day_plan`); four times a second the town reads each one's entry at the clock's minute, and those outdoors
-//! within `LIVING_RANGE` of the player are wanted on the street, the nearest first, to the street's cap. A walk is the
-//! grid's path walked at the day's pace; a stay at a spot is a place about it, in a circle with the others met there
-//! or a place of their own. The town also answers who is inside a building, who lodges at a tavern, a gate's halts,
-//! the patrons' errands and what the town says (`lw_living_talk`).
+//! The living town (`src/systems/livingWorld/livingTown.js`): residents on the street. Four times a second the town
+//! reads each one's day entry (`lw_day_plan`); those outdoors within `LIVING_RANGE` of the player are wanted on the
+//! street, nearest first, to the cap. It also answers who is inside a building or lodges at a tavern, a gate's halts
+//! and the patrons' errands.
 //!
-//! The scene is the host's: the town takes the player's feet and the camera in, and gives each body's placement out
-//! (`Row::body`). Everything the JS host hands the town comes through [`LivingHost`].
-//!
-//! This file keeps the town's state, its plans and its people; `lw_living_street` lays the street each frame and
-//! `lw_living_talk` holds its words and deeds.
+//! The scene is the host's, reached through [`LivingHost`]; each body's placement goes out as `Row::body`. This file
+//! keeps state, plans and people; `lw_living_street` lays the street and `lw_living_talk` holds words and deeds.
 
 use crate::lw_census::{
     is_home, quarter_census, town_census, watch_shift_size, CensusWorld, LwBuilding, LwTown, Resident,
@@ -150,7 +145,7 @@ pub fn living_street_cap(blocks: f64) -> f64 {
     max(max_population_for(blocks), min(STREET_MAX, STREET_PER_BLOCK * max(1.0, b)))
 }
 
-/// AUDIT LEGACY II B2: whose household a resident is of - their own (`household`, the host's word for one living
+/// Whose household a resident is of - their own (`household`, the host's word for one living
 /// here beyond the census) else their census house; none for none.
 pub fn household_key_of(res: &Resident, household: Option<String>) -> Option<String> {
     household.or_else(|| res.home.map(|h| format!("H{}", number_to_string(h))))
@@ -506,7 +501,7 @@ pub struct At {
     pub i: usize,
 }
 
-/// A day's cache entry, with the day kept beside it (LW-DAWN: one deep).
+/// A day's cache entry, with the day kept beside it (one deep).
 #[derive(Debug)]
 pub(crate) struct Kept<T> {
     pub day: f64,
@@ -1320,7 +1315,7 @@ impl LivingTown {
         }
     }
 
-    /// AUDIT LW-II-2 W5: a plan made on an older patrons' word whose own errands or doors moved since.
+    /// A plan made on an older patrons' word whose own errands or doors moved since.
     fn patrons_moved(&mut self, res: &Res, day: f64) -> bool {
         let pv_now = self.patron_v();
         let ask = match self.plans.get(&res.id) {
@@ -1490,7 +1485,7 @@ impl LivingTown {
                 out.push(res);
             }
         }
-        out.sort_by(|a, b| a.id.cmp(&b.id));
+        out.sort_by(|a, b| crate::town_js::text_order(&a.id, &b.id));
         out
     }
 
@@ -1897,10 +1892,8 @@ pub fn keep_units(wanted: &[(Res, f64)], unit_of: &dyn Fn(&Resident) -> Option<U
         let d = a.2 - b.2;
         if d != 0.0 && !d.is_nan() {
             crate::town_js::order(d)
-        } else if a.1[0].id < b.1[0].id {
-            std::cmp::Ordering::Less
         } else {
-            std::cmp::Ordering::Greater
+            crate::town_js::text_order(&a.1[0].id, &b.1[0].id)
         }
     });
     let mut keep: Vec<Res> = Vec::new();
