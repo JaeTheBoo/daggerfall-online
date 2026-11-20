@@ -42,6 +42,7 @@ pub mod talk;
 pub mod text;
 pub mod trade;
 pub mod travelmap;
+pub mod ui_pack;
 pub mod vendor;
 
 /// A texture the [`gpu::UiRenderer`] holds, by upload order. `None` on a [`Quad`] is a solid colour.

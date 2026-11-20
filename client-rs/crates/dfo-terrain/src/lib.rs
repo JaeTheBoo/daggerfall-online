@@ -48,6 +48,7 @@ pub mod roadland;
 pub mod roads;
 pub mod sampler;
 pub mod seafloor;
+pub mod snow;
 pub mod snowcap;
 pub mod stream;
 pub mod surface;

@@ -5,3 +5,4 @@
 pub mod art;
 pub mod kit;
 pub mod model;
+pub mod ropes;

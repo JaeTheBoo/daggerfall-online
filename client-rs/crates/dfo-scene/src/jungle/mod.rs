@@ -3,3 +3,4 @@
 pub mod canopy;
 pub mod graht;
 pub mod models;
+pub mod trees_assets;
