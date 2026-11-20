@@ -3,6 +3,7 @@
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
 pub mod elite_gates;
+pub mod gate;
 pub mod living_world;
 pub mod quest;
 pub mod super_dungeon;
