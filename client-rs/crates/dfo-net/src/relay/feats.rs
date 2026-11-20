@@ -165,8 +165,7 @@ impl RelaySession {
         self.lease = Some(l.to_string());
         self.lease_at = now;
         self.ok("lease")
-            && (self.room.as_deref().is_some_and(rooms::lease_room)
-                || self.halo.keys().any(|k| rooms::lease_room(k)))
+            && (self.room.as_deref().is_some_and(rooms::lease_room) || self.halo.keys().any(|k| rooms::lease_room(k)))
     }
 
     /// `leaseFrom(s)`: a second lane of mine takes my session's lease, when it is the newer.
@@ -181,23 +180,11 @@ impl RelaySession {
 
     /// `_leased`'s send: a lease room's socket hands my newest lease on just ahead of its next frame.
     pub(super) fn lease_send(&mut self, sock: SockId, text: String, now: f64) {
-        let leased = self
-            .made_room
-            .get(&sock)
-            .is_some_and(|r| rooms::lease_room(r));
+        let leased = self.made_room.get(&sock).is_some_and(|r| rooms::lease_room(r));
         if leased {
-            let l = self
-                .lease
-                .clone()
-                .filter(|_| now - self.lease_at < LEASE_HELD_MS);
-            let (handed, at) = self
-                .lease_hand
-                .get(&sock)
-                .cloned()
-                .unwrap_or((None, f64::NEG_INFINITY));
-            let quiet = ["{\"t\":\"ping\"", "{\"t\":\"hello\"", "{\"t\":\"lease\""]
-                .iter()
-                .any(|p| text.starts_with(p));
+            let l = self.lease.clone().filter(|_| now - self.lease_at < LEASE_HELD_MS);
+            let (handed, at) = self.lease_hand.get(&sock).cloned().unwrap_or((None, f64::NEG_INFINITY));
+            let quiet = ["{\"t\":\"ping\"", "{\"t\":\"hello\"", "{\"t\":\"lease\""].iter().any(|p| text.starts_with(p));
             if let Some(l) = l {
                 if Some(&l) != handed.as_ref()
                     && now - at >= LEASE_HAND_MIN_MS
@@ -205,10 +192,7 @@ impl RelaySession {
                     && self.welcomed.contains(&sock)
                     && !quiet
                 {
-                    self.effects.push(Effect::Send {
-                        sock,
-                        text: stringify(&json!({"t": "lease", "l": l})),
-                    });
+                    self.effects.push(Effect::Send { sock, text: stringify(&json!({"t": "lease", "l": l})) });
                     self.lease_hand.insert(sock, (Some(l), now));
                 }
             }
@@ -233,8 +217,7 @@ impl RelaySession {
     /// A relay's word that rides the lease (a freeze): the lease is asked once, soon.
     pub(super) fn lease_soon(&mut self, now: f64) {
         self.lease_once = true;
-        self.lease_ask_at =
-            now.max(self.lease_ask_at + LEASE_FRAME_MIN_MS + LEASE_ASK_SLACK_MS) - LEASE_MS;
+        self.lease_ask_at = now.max(self.lease_ask_at + LEASE_FRAME_MIN_MS + LEASE_ASK_SLACK_MS) - LEASE_MS;
     }
 
     // ── the yard push ────────────────────────────────────────────
@@ -257,11 +240,7 @@ impl RelaySession {
         if order.is_empty() || dfo_wire::relay::js_len(order) > 1024 {
             return false;
         }
-        self.yard.held.push(YardOrder {
-            order: order.to_string(),
-            until: now + YARD_ORDER_KEEP_MS,
-            due: None,
-        });
+        self.yard.held.push(YardOrder { order: order.to_string(), until: now + YARD_ORDER_KEEP_MS, due: None });
         self.flush_yard(now) > 0
     }
 
@@ -275,10 +254,7 @@ impl RelaySession {
         if self.yard.held.is_empty() || !self.yard.linked || !self.yard.healthy {
             return 0;
         }
-        let wait = self
-            .yard
-            .sent_at
-            .map_or(f64::NEG_INFINITY, |s| s + YARD_SEND_MS - now);
+        let wait = self.yard.sent_at.map_or(f64::NEG_INFINITY, |s| s + YARD_SEND_MS - now);
         if wait > 0.0 {
             self.arm_yard(now + wait);
             return 0;
@@ -411,11 +387,7 @@ impl RelaySession {
             return false;
         }
         let room = self.room.clone().unwrap_or_default();
-        if !self.is_host()
-            || !rooms::is_world_room(&room)
-            || self.ws.is_none()
-            || self.status != Status::Open
-        {
+        if !self.is_host() || !rooms::is_world_room(&room) || self.ws.is_none() || self.status != Status::Open {
             return false;
         }
         let s = if fin {
@@ -423,11 +395,7 @@ impl RelaySession {
         } else {
             stringify(&json!({"t": "world", "data": data}))
         };
-        let max = if room.starts_with("interior:") {
-            L::WORLD_FRAME_MAX_INTERIOR
-        } else {
-            L::WORLD_FRAME_MAX
-        };
+        let max = if room.starts_with("interior:") { L::WORLD_FRAME_MAX_INTERIOR } else { L::WORLD_FRAME_MAX };
         let Some(ws) = self.ws.filter(|w| self.welcomed.contains(w)) else {
             return false;
         };
@@ -455,12 +423,7 @@ impl RelaySession {
             return false;
         }
         let bucket = self.buckets.get(game).copied();
-        let g = token_gate(
-            bucket,
-            now,
-            L::HOLDEM_HZ_MAX as f64,
-            L::HOLDEM_HZ_MAX as f64,
-        );
+        let g = token_gate(bucket, now, L::HOLDEM_HZ_MAX as f64, L::HOLDEM_HZ_MAX as f64);
         if !g.pass {
             return false;
         }
@@ -484,10 +447,7 @@ impl RelaySession {
             self.staff_ok = true;
             self.lease_soon(now);
         }
-        self.events.push(Event::Law {
-            kind: "frozen".into(),
-            value: json!({"until": until}),
-        });
+        self.events.push(Event::Law { kind: "frozen".into(), value: json!({"until": until}) });
     }
 
     /// The `lease` frame: my hub's lease, for the game to hand on (`sendLease`).

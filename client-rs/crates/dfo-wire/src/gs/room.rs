@@ -60,11 +60,7 @@ type V<'a> = Option<&'a Value>;
 
 /// roomLoot.js `validRoomId`: `/^[A-Za-z0-9_.:-]{3,80}$/`.
 pub fn room_id(v: V) -> bool {
-    string(v).is_some_and(|s| {
-        run_of(s, 3, 80, |c| {
-            c.is_ascii_alphanumeric() || "_.:-".contains(c)
-        })
-    })
+    string(v).is_some_and(|s| run_of(s, 3, 80, |c| c.is_ascii_alphanumeric() || "_.:-".contains(c)))
 }
 /// `x !== undefined && !Number.isFinite(x)`: a present value that is no number.
 fn bad_time(v: V) -> bool {
@@ -98,8 +94,7 @@ pub fn room_word(rec: &Value, law: &dyn ItemLaw) -> bool {
         return false;
     }
     if g("h").is_some_and(|h| {
-        !h.as_str()
-            .is_some_and(|h| run_of(h, 1, 16, |c| c.is_ascii_digit() || c.is_ascii_lowercase()))
+        !h.as_str().is_some_and(|h| run_of(h, 1, 16, |c| c.is_ascii_digit() || c.is_ascii_lowercase()))
     }) {
         return false;
     }
@@ -108,10 +103,7 @@ pub fn room_word(rec: &Value, law: &dyn ItemLaw) -> bool {
         let Some(b) = list(b, LOOT_LIST_MAX).filter(|_| g("h").is_some()) else {
             return false;
         };
-        if !b
-            .iter()
-            .all(|r| one_item(Some(r), law) == ItemVerdict::Item)
-        {
+        if !b.iter().all(|r| one_item(Some(r), law) == ItemVerdict::Item) {
             return false;
         }
     }
@@ -127,9 +119,7 @@ pub fn room_word(rec: &Value, law: &dyn ItemLaw) -> bool {
     // the drawn-down counts: `[place, count]`
     if let Some(c) = g("c") {
         let pair = |p: &Value| {
-            p.as_array().is_some_and(|p| {
-                p.len() == 2 && base_place(p.first()) && int_in(p.get(1), 1.0, LOOT_STACK_MAX)
-            })
+            p.as_array().is_some_and(|p| p.len() == 2 && base_place(p.first()) && int_in(p.get(1), 1.0, LOOT_STACK_MAX))
         };
         if !list(c, ROOM_BASE_MAX).is_some_and(|c| c.iter().all(pair)) {
             return false;
@@ -189,9 +179,7 @@ pub fn room_word(rec: &Value, law: &dyn ItemLaw) -> bool {
     // the verdicts heard: `[claim, count granted]`
     if let Some(y) = g("y") {
         let answer = |p: &Value| {
-            p.as_array().is_some_and(|p| {
-                p.len() == 2 && room_id(p.first()) && int_in(p.get(1), 0.0, LOOT_STACK_MAX)
-            })
+            p.as_array().is_some_and(|p| p.len() == 2 && room_id(p.first()) && int_in(p.get(1), 0.0, LOOT_STACK_MAX))
         };
         if !list(y, ROOM_ANSWERS_KEPT as f64).is_some_and(|y| y.iter().all(answer)) {
             return false;

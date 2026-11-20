@@ -441,9 +441,7 @@ fn frame_cap(text: &str) -> usize {
 /// `^[A-Za-z0-9_-]{lo,hi}$`.
 fn word(v: Option<&Value>, lo: usize, hi: usize) -> Option<&str> {
     let s = v?.as_str()?;
-    let ok = (lo..=hi).contains(&s.len())
-        && s.bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-');
+    let ok = (lo..=hi).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-');
     ok.then_some(s)
 }
 
@@ -455,13 +453,9 @@ fn token_ok(v: Option<&Value>) -> bool {
     let parts: Vec<&str> = s.split('.').collect();
     let part = |p: &str, lo: usize, hi: usize, dash: bool| {
         (lo..=hi).contains(&p.len())
-            && p.bytes()
-                .all(|b| b.is_ascii_alphanumeric() || (dash && (b == b'_' || b == b'-')))
+            && p.bytes().all(|b| b.is_ascii_alphanumeric() || (dash && (b == b'_' || b == b'-')))
     };
-    parts.len() == 3
-        && part(parts[0], 1, 8, false)
-        && part(parts[1], 1, 928, true)
-        && part(parts[2], 1, 128, true)
+    parts.len() == 3 && part(parts[0], 1, 8, false) && part(parts[1], 1, 928, true) && part(parts[2], 1, 128, true)
 }
 
 /// The relay's check of one client frame (`parseClient` in wire.js): the frame as the relay keeps it (each kind's
@@ -484,11 +478,7 @@ pub fn parse_client(text: &str, has_hello: bool) -> Result<ClientToRelay, Refusa
     };
     let t = m.get("t").and_then(Value::as_str).unwrap_or("").to_string();
     let frame = project(&t, &m, len, has_hello)?;
-    let name = if t == "raidtowns" {
-        "raid towns"
-    } else {
-        t.as_str()
-    };
+    let name = if t == "raidtowns" { "raid towns" } else { t.as_str() };
     // every projection above fits its variant; a miss would be this port's bug, refused rather than panicked on
     serde_json::from_value(Value::Object(frame)).map_err(|_| Refusal(format!("bad {name}")))
 }
@@ -629,17 +619,10 @@ fn project(t: &str, m: &Body, len: usize, has_hello: bool) -> Result<Body, Refus
         spread(t, law(arg)).map_or_else(|| bad(if t == "raidtowns" { "raid towns" } else { t }), Ok)
     };
     let order = || match m.get("order").and_then(Value::as_str) {
-        Some(o) if (1..=ORDER_MAX).contains(&js_len(o)) => {
-            Ok(frame_of(t, vec![("order", o.into())]))
-        }
+        Some(o) if (1..=ORDER_MAX).contains(&js_len(o)) => Ok(frame_of(t, vec![("order", o.into())])),
         _ => bad(t),
     };
-    let chat_text = || {
-        m.get("text")
-            .and_then(Value::as_str)
-            .map(core::sanitize_chat_str)
-            .unwrap_or_default()
-    };
+    let chat_text = || m.get("text").and_then(Value::as_str).map(core::sanitize_chat_str).unwrap_or_default();
     let channel = |f: &mut Body| -> bool {
         match m.get("ch") {
             None => true,
@@ -656,10 +639,7 @@ fn project(t: &str, m: &Body, len: usize, has_hello: bool) -> Result<Body, Refus
                 return bad(t);
             }
             let last = m.get("final") == Some(&Value::Bool(true));
-            Ok(frame_of(
-                t,
-                vec![("data", field("data")), ("final", last.into())],
-            ))
+            Ok(frame_of(t, vec![("data", field("data")), ("final", last.into())]))
         }
         "foes" | "hit" | "act" | "own" => {
             if !is_object(m.get("data")) {
@@ -768,9 +748,7 @@ fn project(t: &str, m: &Body, len: usize, has_hello: bool) -> Result<Body, Refus
             text => Ok(frame_of(t, vec![("text", text.into())])),
         },
         "stage" => match m.get("kind").and_then(Value::as_str) {
-            Some(k) if k.is_empty() || LIVE_EVENTS.contains(&k) => {
-                Ok(frame_of(t, vec![("kind", k.into())]))
-            }
+            Some(k) if k.is_empty() || LIVE_EVENTS.contains(&k) => Ok(frame_of(t, vec![("kind", k.into())])),
             _ => bad(t),
         },
         "mute" | "ban" | "renown" | "guild" | "guildout" | "yard" | "home" => order(),
@@ -819,10 +797,7 @@ fn project(t: &str, m: &Body, len: usize, has_hello: bool) -> Result<Body, Refus
                     .unwrap_or_default()
             };
             let (quest_name, display_name) = (name("questName"), name("displayName"));
-            let data = q
-                .and_then(|q| q.get("data"))
-                .cloned()
-                .unwrap_or(Value::Null);
+            let data = q.and_then(|q| q.get("data")).cloned().unwrap_or(Value::Null);
             if quest_name.is_empty() || !data.is_object() {
                 return bad(t);
             }
@@ -855,13 +830,7 @@ fn hello(m: &Body) -> Result<Body, Refusal> {
     let name = core::sanitize_name(m.get("name").unwrap_or(&Value::Null));
     let mut f = frame_of(
         "hello",
-        vec![
-            ("id", id.into()),
-            ("secret", secret.into()),
-            ("name", name),
-            ("look", look),
-            ("pose", pose),
-        ],
+        vec![("id", id.into()), ("secret", secret.into()), ("name", name), ("look", look), ("pose", pose)],
     );
     if m.contains_key("tok") {
         if !token_ok(m.get("tok")) {
@@ -870,9 +839,7 @@ fn hello(m: &Body) -> Result<Body, Refusal> {
         f.insert("tok".into(), m["tok"].clone());
     }
     if m.contains_key("acct") || m.contains_key("asecret") {
-        let (Some(acct), Some(asecret)) =
-            (word(m.get("acct"), 4, 40), word(m.get("asecret"), 8, 64))
-        else {
+        let (Some(acct), Some(asecret)) = (word(m.get("acct"), 4, 40), word(m.get("asecret"), 8, 64)) else {
             return no("bad account");
         };
         f.insert("acct".into(), acct.into());

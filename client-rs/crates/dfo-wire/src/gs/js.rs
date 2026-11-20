@@ -94,9 +94,7 @@ pub fn same(a: &Value, b: &Value) -> bool {
 
 /// `new Set(list).size === list.length`.
 pub fn unique(list: &[Value]) -> bool {
-    list.iter()
-        .enumerate()
-        .all(|(i, a)| list[..i].iter().all(|b| !same(a, b)))
+    list.iter().enumerate().all(|(i, a)| list[..i].iter().all(|b| !same(a, b)))
 }
 
 /// `list.includes(v)` for a list of numbers.
@@ -117,17 +115,9 @@ pub fn js_string(v: Option<&Value>) -> String {
         Some(Value::Bool(b)) => b.to_string(),
         Some(Value::Number(n)) => n.as_f64().map_or_else(|| n.to_string(), js_number),
         Some(Value::String(s)) => s.clone(),
-        Some(Value::Array(a)) => a
-            .iter()
-            .map(|e| {
-                if e.is_null() {
-                    String::new()
-                } else {
-                    js_string(Some(e))
-                }
-            })
-            .collect::<Vec<_>>()
-            .join(","),
+        Some(Value::Array(a)) => {
+            a.iter().map(|e| if e.is_null() { String::new() } else { js_string(Some(e)) }).collect::<Vec<_>>().join(",")
+        }
         Some(Value::Object(_)) => "[object Object]".into(),
     }
 }
@@ -145,9 +135,7 @@ pub fn digits(s: &str, lo: usize, hi: usize) -> bool {
 
 /// `[0-9a-f]{16}`: an item's id, a file's mark.
 pub fn hex16(s: &str) -> bool {
-    run_of(s, 16, 16, |c| {
-        c.is_ascii_digit() || ('a'..='f').contains(&c)
-    })
+    run_of(s, 16, 16, |c| c.is_ascii_digit() || ('a'..='f').contains(&c))
 }
 
 /// `\w`: `[A-Za-z0-9_]`.
@@ -166,13 +154,7 @@ pub fn js_space(c: char) -> bool {
     matches!(
         c,
         '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'
-            ..='\u{200a}'
-                | '\u{2028}'
-                | '\u{2029}'
-                | '\u{202f}'
-                | '\u{205f}'
-                | '\u{3000}'
-                | '\u{feff}'
+            ..='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}'
     )
 }
 
@@ -218,21 +200,13 @@ pub fn js_number(n: f64) -> String {
     let body = if k <= point && point <= 21 {
         format!("{digits}{}", "0".repeat((point - k) as usize))
     } else if 0 < point && point <= 21 {
-        format!(
-            "{}.{}",
-            &digits[..point as usize],
-            &digits[point as usize..]
-        )
+        format!("{}.{}", &digits[..point as usize], &digits[point as usize..])
     } else if -6 < point && point <= 0 {
         format!("0.{}{digits}", "0".repeat((-point) as usize))
     } else {
         let e = point - 1;
         let sign = if e < 0 { '-' } else { '+' };
-        let tail = if k > 1 {
-            format!(".{}", &digits[1..])
-        } else {
-            String::new()
-        };
+        let tail = if k > 1 { format!(".{}", &digits[1..]) } else { String::new() };
         format!("{}{tail}e{sign}{}", &digits[..1], e.abs())
     };
     if n < 0.0 {
@@ -261,30 +235,17 @@ fn string_to_number(s: &str) -> f64 {
     if t.is_empty() {
         return 0.0;
     }
-    for (head, radix) in [
-        ("0x", 16),
-        ("0X", 16),
-        ("0o", 8),
-        ("0O", 8),
-        ("0b", 2),
-        ("0B", 2),
-    ] {
+    for (head, radix) in [("0x", 16), ("0X", 16), ("0o", 8), ("0O", 8), ("0b", 2), ("0B", 2)] {
         if let Some(d) = t.strip_prefix(head) {
             if d.is_empty() || !d.chars().all(|c| c.is_digit(radix)) {
                 return f64::NAN;
             }
-            return d.chars().fold(0.0, |n, c| {
-                n * f64::from(radix) + f64::from(c.to_digit(radix).unwrap_or(0))
-            });
+            return d.chars().fold(0.0, |n, c| n * f64::from(radix) + f64::from(c.to_digit(radix).unwrap_or(0)));
         }
     }
     let unsigned = t.strip_prefix(['+', '-']).unwrap_or(t);
     if unsigned == "Infinity" {
-        return if t.starts_with('-') {
-            f64::NEG_INFINITY
-        } else {
-            f64::INFINITY
-        };
+        return if t.starts_with('-') { f64::NEG_INFINITY } else { f64::INFINITY };
     }
     // Rust's parser also takes "inf" and "nan"; JS takes only digits, one point and one exponent.
     let (mant, exp) = match unsigned.find(['e', 'E']) {
@@ -310,15 +271,11 @@ fn string_to_number(s: &str) -> f64 {
 pub fn normalize(v: &Value) -> Value {
     match v {
         Value::Number(n) => match n.as_f64() {
-            Some(f) if f.fract() == 0.0 && f.abs() <= MAX_SAFE && !n.is_i64() && !n.is_u64() => {
-                Value::from(f as i64)
-            }
+            Some(f) if f.fract() == 0.0 && f.abs() <= MAX_SAFE && !n.is_i64() && !n.is_u64() => Value::from(f as i64),
             _ => v.clone(),
         },
         Value::Array(a) => Value::Array(a.iter().map(normalize).collect()),
-        Value::Object(o) => {
-            Value::Object(o.iter().map(|(k, v)| (k.clone(), normalize(v))).collect())
-        }
+        Value::Object(o) => Value::Object(o.iter().map(|(k, v)| (k.clone(), normalize(v))).collect()),
         _ => v.clone(),
     }
 }
@@ -327,9 +284,7 @@ pub fn normalize(v: &Value) -> Value {
 pub fn js_eq(a: &Value, b: &Value) -> bool {
     match (a, b) {
         (Value::Number(x), Value::Number(y)) => x.as_f64() == y.as_f64(),
-        (Value::Array(x), Value::Array(y)) => {
-            x.len() == y.len() && x.iter().zip(y).all(|(a, b)| js_eq(a, b))
-        }
+        (Value::Array(x), Value::Array(y)) => x.len() == y.len() && x.iter().zip(y).all(|(a, b)| js_eq(a, b)),
         (Value::Object(x), Value::Object(y)) => {
             x.len() == y.len() && x.iter().all(|(k, v)| y.get(k).is_some_and(|w| js_eq(v, w)))
         }
@@ -353,25 +308,13 @@ mod tests {
         assert_eq!(js_len("ü😀"), 3);
         assert!(js_eq(&json!({"a": [1, 2.0]}), &json!({"a": [1.0, 2]})));
         assert!(!js_space('\u{85}') && js_space('\u{feff}') && js_space('\u{3000}'));
-        for (n, text) in [
-            (1e-7, "1e-7"),
-            (1e21, "1e+21"),
-            (1.5e-6, "0.0000015"),
-            (123.25, "123.25"),
-            (-0.5, "-0.5"),
-        ] {
+        for (n, text) in [(1e-7, "1e-7"), (1e21, "1e+21"), (1.5e-6, "0.0000015"), (123.25, "123.25"), (-0.5, "-0.5")] {
             assert_eq!(js_number(n), text);
         }
         assert_eq!(js_number(1e20), "100000000000000000000");
         assert_eq!(js_number(1.2345e22), "1.2345e+22");
         assert_eq!(js_string(Some(&json!([1.0, 2.5]))), "1,2.5");
-        for (s, n) in [
-            (" 1 ", 1.0),
-            ("", 0.0),
-            ("0x10", 16.0),
-            ("-Infinity", f64::NEG_INFINITY),
-            ("1e3", 1000.0),
-        ] {
+        for (s, n) in [(" 1 ", 1.0), ("", 0.0), ("0x10", 16.0), ("-Infinity", f64::NEG_INFINITY), ("1e3", 1000.0)] {
             assert_eq!(to_number(Some(&json!(s))), n);
         }
         for s in ["inf", "nan", "1_0", "-0x1", "e5", "1e", "abc"] {
@@ -379,9 +322,6 @@ mod tests {
         }
         assert_eq!(to_number(Some(&json!([]))), 0.0);
         // Math.hypot(0.6429636701745228, 0.9611474871526476, -0.9554021283082104) in node.
-        assert_eq!(
-            js_hypot(&[0.6429636701745228, 0.9611474871526476, -0.9554021283082104]),
-            1.5
-        );
+        assert_eq!(js_hypot(&[0.6429636701745228, 0.9611474871526476, -0.9554021283082104]), 1.5);
     }
 }

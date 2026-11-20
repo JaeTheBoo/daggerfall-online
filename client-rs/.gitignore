@@ -1,2 +1,15 @@
 target/
 conformance/fixtures/assets/
+conformance/fixtures/sheet/
+conformance/fixtures/motor-arena2/
+conformance/fixtures/terrain-full/
+conformance/fixtures/ride-full/
+conformance/fixtures/climb-full/
+conformance/fixtures/parkour-full/
+conformance/fixtures/carry-full/
+conformance/fixtures/mixed-full/
+conformance/fixtures/motor-full/
+conformance/fixtures/camera-full/
+conformance/fixtures/sheet/
+conformance/fixtures/combat/
+conformance/fixtures/magic/

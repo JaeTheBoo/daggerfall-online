@@ -160,9 +160,7 @@ fn node_key(level: i64, nx: i64, ny: i64) -> String {
 }
 
 fn parse_node(key: &str) -> Option<(i64, i64, i64)> {
-    cell_of_room(key)
-        .map(|(x, y)| (0, x, y))
-        .or_else(|| coarse(key))
+    cell_of_room(key).map(|(x, y)| (0, x, y)).or_else(|| coarse(key))
 }
 
 /// `coversCell(cover, key)`: is `key` the cover itself, or a cell its node holds?
@@ -221,8 +219,7 @@ pub(super) fn in_room_parts(
     halo: &IndexMap<String, Halo>,
     cover: &Option<String>,
 ) -> bool {
-    let mine = Some(key) == me.as_deref()
-        || (ws.is_some() && cover.as_deref().is_some_and(|c| covers_cell(c, key)));
+    let mine = Some(key) == me.as_deref() || (ws.is_some() && cover.as_deref().is_some_and(|c| covers_cell(c, key)));
     !key.is_empty()
         && ((Some(key) == me.as_deref() && ws.is_some())
             || halo.get(key).is_some_and(|h| h.status == HaloStatus::Open)
@@ -237,10 +234,8 @@ impl RelaySession {
         let mut keep: Vec<String> = Vec::new();
         if mine_cell {
             for r in want {
-                let covered = self
-                    .halo
-                    .iter()
-                    .any(|(k, h)| k != r && h.cover.as_deref().is_some_and(|c| covers_cell(c, r)));
+                let covered =
+                    self.halo.iter().any(|(k, h)| k != r && h.cover.as_deref().is_some_and(|c| covers_cell(c, r)));
                 if rooms::is_cell_room(r) && !self.mine(r) && !covered && !keep.contains(r) {
                     keep.push(r.clone());
                 }
@@ -264,11 +259,7 @@ impl RelaySession {
 
     pub(super) fn close_sock(&mut self, ws: Option<SockId>, reason: &str) {
         if let Some(sock) = ws {
-            self.effects.push(Effect::Close {
-                sock,
-                code: 1000,
-                reason: reason.into(),
-            });
+            self.effects.push(Effect::Close { sock, code: 1000, reason: reason.into() });
         }
     }
 
@@ -305,14 +296,7 @@ impl RelaySession {
 
     /// `inRoom(key)`: do I hold a socket in this room - my own cell, a halo's, or a cell my socket covers?
     pub fn in_room(&self, key: &str) -> bool {
-        in_room_parts(
-            key,
-            &self.room,
-            self.ws,
-            self.status,
-            &self.halo,
-            &self.cover,
-        )
+        in_room_parts(key, &self.room, self.ws, self.status, &self.halo, &self.cover)
     }
 
     /// `crossesNow(key)`: may a crossing into `key` be joined with no hold?
@@ -343,11 +327,9 @@ impl RelaySession {
 
     /// `_haloFor(cell)`: the halo whose socket stands for `cell`.
     pub fn halo_for(&self, cell: &str) -> Option<&Halo> {
-        self.halo.get(cell).or_else(|| {
-            self.halo
-                .values()
-                .find(|h| h.cover.as_deref().is_some_and(|c| covers_cell(c, cell)))
-        })
+        self.halo
+            .get(cell)
+            .or_else(|| self.halo.values().find(|h| h.cover.as_deref().is_some_and(|c| covers_cell(c, cell))))
     }
 
     pub(super) fn new_sock(&mut self, room: &str, url: String) -> SockId {
@@ -368,48 +350,29 @@ impl RelaySession {
                 let mut l = vec![me.clone()];
                 l.extend(self.halo.keys().filter(|k| *k != room).cloned());
                 l.truncate(L::HALO_OF_MAX as usize);
-                format!(
-                    "?{}={}",
-                    L::HALO_OF_PARAM,
-                    encode_uri_component(&l.join(";"))
-                )
+                format!("?{}={}", L::HALO_OF_PARAM, encode_uri_component(&l.join(";")))
             }
             _ => String::new(),
         };
         let sock = self.new_sock(room, format!("{url}/room/{room}{of}"));
-        self.halo.insert(
-            room.to_string(),
-            Halo::new(Some(sock), HaloStatus::Connecting, backoff, now),
-        );
+        self.halo.insert(room.to_string(), Halo::new(Some(sock), HaloStatus::Connecting, backoff, now));
     }
 
     /// A halo's socket closed (the halo arm of `onclose`).
-    pub(super) fn halo_closed(
-        &mut self,
-        sock: SockId,
-        room: &str,
-        code: i64,
-        reason: &str,
-        now: f64,
-    ) {
+    pub(super) fn halo_closed(&mut self, sock: SockId, room: &str, code: i64, reason: &str, now: f64) {
         self.forget_room(room);
         if self.closed_by_us {
             self.halo.shift_remove(room);
             return;
         }
-        let no_token = code == L::CLOSE_POLICY
-            && super::token_retryable(self.tokenless.get(&sock).map(String::as_str));
+        let no_token = code == L::CLOSE_POLICY && super::token_retryable(self.tokenless.get(&sock).map(String::as_str));
         if code == L::CLOSE_POLICY && reason == "banned" {
             self.halo.shift_remove(room);
             self.bar(now);
             return;
         }
-        let repartition = BACKOFF_MIN_MS
-            + if code == L::CLOSE_REPARTITION {
-                self.rand() * super::REPARTITION_SPAN_MS
-            } else {
-                0.0
-            };
+        let repartition =
+            BACKOFF_MIN_MS + if code == L::CLOSE_REPARTITION { self.rand() * super::REPARTITION_SPAN_MS } else { 0.0 };
         let Some(h) = self.halo.get_mut(room) else {
             return;
         };
@@ -417,11 +380,7 @@ impl RelaySession {
             h.ws = None;
             h.status = HaloStatus::Closed;
             h.drop_at = None;
-            h.retry_at = Some(if code == L::CLOSE_SAME_ROOM {
-                now + HALO_WAIT_MS
-            } else {
-                now + repartition
-            });
+            h.retry_at = Some(if code == L::CLOSE_SAME_ROOM { now + HALO_WAIT_MS } else { now + repartition });
             return;
         }
         self.token_unread(sock, room, code, reason);
@@ -452,8 +411,7 @@ impl RelaySession {
         if code == L::CLOSE_BUSY || no_token {
             h.backoff = h.backoff.max(BACKOFF_MAX_MS / 2.0);
         }
-        h.retry_at =
-            Some(now + BACKOFF_MIN_MS + r * BACKOFF_MIN_MS.max(h.backoff - BACKOFF_MIN_MS));
+        h.retry_at = Some(now + BACKOFF_MIN_MS + r * BACKOFF_MIN_MS.max(h.backoff - BACKOFF_MIN_MS));
         h.backoff = BACKOFF_MAX_MS.min(h.backoff * 2.0);
         let at = h.retry_at;
         if no_token {
@@ -484,17 +442,10 @@ impl RelaySession {
                     e.retry_at = retry_at;
                 }
             }
-            if h.ws.is_none()
-                && retry_at.is_some_and(|r| now >= r)
-                && !self.closed_by_us
-                && !self.terminal
-            {
-                let hold = h.drop_at.and_then(|d| {
-                    self.wave
-                        .lock()
-                        .unwrap_or_else(|e| e.into_inner())
-                        .hold_until(Some(d), now)
-                });
+            if h.ws.is_none() && retry_at.is_some_and(|r| now >= r) && !self.closed_by_us && !self.terminal {
+                let hold = h
+                    .drop_at
+                    .and_then(|d| self.wave.lock().unwrap_or_else(|e| e.into_inner()).hold_until(Some(d), now));
                 if let Some(e) = self.halo.get_mut(&room) {
                     e.drop_at = None;
                 }
@@ -509,17 +460,12 @@ impl RelaySession {
                 self.open_halo(&room, h.backoff, now);
                 continue;
             }
-            if h.ws.is_some()
-                && h.status == HaloStatus::Connecting
-                && now - h.since > BACKOFF_MAX_MS
-            {
+            if h.ws.is_some() && h.status == HaloStatus::Connecting && now - h.since > BACKOFF_MAX_MS {
                 let r = self.rand();
                 if let Some(e) = self.halo.get_mut(&room) {
                     e.ws = None;
                     e.status = HaloStatus::Closed;
-                    e.retry_at = Some(
-                        now + BACKOFF_MIN_MS + r * BACKOFF_MIN_MS.max(e.backoff - BACKOFF_MIN_MS),
-                    );
+                    e.retry_at = Some(now + BACKOFF_MIN_MS + r * BACKOFF_MIN_MS.max(e.backoff - BACKOFF_MIN_MS));
                     e.backoff = BACKOFF_MAX_MS.min(e.backoff * 2.0);
                 }
                 self.close_sock(h.ws, "timeout");
@@ -537,12 +483,7 @@ impl RelaySession {
             .filter_map(|h| h.ws.map(|w| (w, h.since)))
             .collect();
         for (ws, since) in open {
-            let pinged = self
-                .halo_pinged
-                .get(&ws)
-                .copied()
-                .unwrap_or(f64::NEG_INFINITY)
-                .max(self.last_ping_at);
+            let pinged = self.halo_pinged.get(&ws).copied().unwrap_or(f64::NEG_INFINITY).max(self.last_ping_at);
             let heard = self.ear.get(&ws).map_or(f64::NEG_INFINITY, |e| e.heard);
             let deaf = now - heard >= ping && now - pinged >= ping;
             let posed = self.halo_posed.get(&ws).map_or(f64::NEG_INFINITY, |p| p.at);
@@ -566,11 +507,7 @@ impl RelaySession {
                 return false;
             }
             self.peers.get(id).is_some_and(|p| {
-                let at = if p.play.shown.is_null() {
-                    &p.pose
-                } else {
-                    &p.play.shown
-                };
+                let at = if p.play.shown.is_null() { &p.pose } else { &p.play.shown };
                 !at.is_null() && in_range(room, Some(pose), Some(at))
             })
         })
@@ -585,16 +522,10 @@ impl RelaySession {
     }
 
     pub(super) fn halo_posed_now(&mut self, ws: SockId, out: &Value, now: f64) {
-        self.halo_posed_xz
-            .insert(ws, (out.get("x").cloned(), out.get("z").cloned()));
+        self.halo_posed_xz.insert(ws, (out.get("x").cloned(), out.get("z").cloned()));
         self.halo_posed.insert(
             ws,
-            HaloPosed {
-                x: number(out.get("x")),
-                z: number(out.get("z")),
-                mv: int32(out.get("mv")),
-                at: now,
-            },
+            HaloPosed { x: number(out.get("x")), z: number(out.get("z")), mv: int32(out.get("mv")), at: now },
         );
     }
 
@@ -669,10 +600,7 @@ impl RelaySession {
     /// `join`'s crossing into a cell held as an open halo: its socket PROMOTED, my cell's stepped down to a halo.
     pub(super) fn cross_promoted(&mut self, room: &str, pose: &Option<Value>, now: f64) -> bool {
         let here = self.room.clone().unwrap_or_default();
-        let ok = self
-            .halo
-            .get(room)
-            .is_some_and(|h| h.ws.is_some() && h.status == HaloStatus::Open)
+        let ok = self.halo.get(room).is_some_and(|h| h.ws.is_some() && h.status == HaloStatus::Open)
             && self.ws.is_some()
             && rooms::is_cell_room(room)
             && rooms::is_cell_room(&here);
@@ -684,11 +612,7 @@ impl RelaySession {
         };
         let mut old = Halo::new(
             self.ws,
-            if self.status == Status::Open {
-                HaloStatus::Open
-            } else {
-                HaloStatus::Connecting
-            },
+            if self.status == Status::Open { HaloStatus::Open } else { HaloStatus::Connecting },
             BACKOFF_MIN_MS,
             now,
         );
@@ -722,20 +646,14 @@ impl RelaySession {
             let (old_ws, old_open, old_wild) = self
                 .halo
                 .last()
-                .map(|(_, o)| {
-                    (
-                        o.ws,
-                        o.status == HaloStatus::Open,
-                        o.oks.get("wild").copied().unwrap_or(false),
-                    )
-                })
+                .map(|(_, o)| (o.ws, o.status == HaloStatus::Open, o.oks.get("wild").copied().unwrap_or(false)))
                 .unwrap_or((None, false, false));
             if let (Some(w), true, true) = (old_ws, old_open, old_wild) {
                 self.say_zone(w, 0, false, false, now);
             }
-            if let Some(w) = self.ws.filter(|w| {
-                self.ok("wild") && self.status == Status::Open && self.welcomed.contains(w)
-            }) {
+            if let Some(w) =
+                self.ws.filter(|w| self.ok("wild") && self.status == Status::Open && self.welcomed.contains(w))
+            {
                 self.say_zone(w, 1, false, false, now);
                 self.wild_zone_at = now;
             }
@@ -806,20 +724,9 @@ impl RelaySession {
             } else {
                 self.halo.get(&room).map_or(0, |h| h.ly)
             };
-            let q = if rooms::is_layered(&room) && ly > 0 {
-                format!("?ly={ly}")
-            } else {
-                String::new()
-            };
+            let q = if rooms::is_layered(&room) && ly > 0 { format!("?ly={ly}") } else { String::new() };
             let ws = self.new_sock(&room, format!("{url}/room/{room}{q}"));
-            self.swap.insert(
-                room,
-                Swap {
-                    ws,
-                    old,
-                    since: now,
-                },
-            );
+            self.swap.insert(room, Swap { ws, old, since: now });
         }
     }
 
@@ -830,10 +737,7 @@ impl RelaySession {
 
     /// `_swapRoom(ws)`: the room a replacing socket opens for.
     pub(super) fn swap_room(&self, ws: SockId) -> Option<String> {
-        self.swap
-            .iter()
-            .find(|(_, s)| s.ws == ws)
-            .map(|(r, _)| r.clone())
+        self.swap.iter().find(|(_, s)| s.ws == ws).map(|(r, _)| r.clone())
     }
 
     /// `_promote(ws, room)`: the replacement takes the old socket's place, its hello ready. Whether it did.
@@ -846,9 +750,7 @@ impl RelaySession {
         let (cur, open) = if primary {
             (self.ws, self.status == Status::Open)
         } else {
-            self.halo
-                .get(room)
-                .map_or((None, false), |h| (h.ws, h.status == HaloStatus::Open))
+            self.halo.get(room).map_or((None, false), |h| (h.ws, h.status == HaloStatus::Open))
         };
         if self.terminal || self.closed_by_us || cur.is_none() || cur != Some(s.old) || !open {
             self.close_sock(Some(ws), "leaving");
@@ -904,10 +806,7 @@ impl RelaySession {
         }
         if let Some(tok) = self.hello_tok.get(&sock).cloned() {
             if self.mints {
-                self.effects.push(Effect::Unopened {
-                    room: room.to_string(),
-                    tok,
-                });
+                self.effects.push(Effect::Unopened { room: room.to_string(), tok });
             }
         }
     }
@@ -931,16 +830,10 @@ mod tests {
         assert!(!covers_cell("cell:1:2,-2", "world:6,-3"));
         assert!(covers_cell("world:4,-3", "world:4,-3"));
         assert!(!covers_cell("world:4,-3", "world:5,-3"));
-        assert_eq!(
-            node_of_cells(Some(&json!([4, -4, 6, -2]))),
-            Some("cell:1:2,-2".into())
-        );
+        assert_eq!(node_of_cells(Some(&json!([4, -4, 6, -2]))), Some("cell:1:2,-2".into()));
         assert_eq!(node_of_cells(Some(&json!([4, -4, 7, -1]))), None);
         assert_eq!(node_of_cells(Some(&json!([5, -4, 7, -2]))), None);
-        assert_eq!(
-            node_of_cells(Some(&json!([4, 4, 5, 5]))),
-            Some("world:4,4".into())
-        );
+        assert_eq!(node_of_cells(Some(&json!([4, 4, 5, 5]))), Some("world:4,4".into()));
         assert_eq!(encode_uri_component("world:1,-2;a"), "world%3A1%2C-2%3Ba");
     }
 }

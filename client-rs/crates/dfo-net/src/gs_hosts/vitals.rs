@@ -12,8 +12,7 @@ use crate::js::num;
 use dfo_wire::gs::js::{count, finite, get, nullish, safe_integer};
 use dfo_wire::gs::other::{DECLARES_PER_REPORT, DECLARE_POTIONS};
 use dfo_wire::gs::{
-    door_step, GS_GUARD_REGISTRIES, GS_RISE_SAY_MS, GS_VIT_CLAIMS_MAX, GS_VIT_MOST,
-    GS_VIT_REPORT_MS, VIT_WORD_MAX,
+    door_step, GS_GUARD_REGISTRIES, GS_RISE_SAY_MS, GS_VIT_CLAIMS_MAX, GS_VIT_MOST, GS_VIT_REPORT_MS, VIT_WORD_MAX,
 };
 use serde_json::{json, Map, Value};
 
@@ -71,10 +70,7 @@ pub struct VitalsCtx {
 }
 
 fn registry_of(name: &str) -> f64 {
-    GS_GUARD_REGISTRIES
-        .iter()
-        .position(|r| *r == name)
-        .map_or(0.0, |i| i as f64 + 1.0)
+    GS_GUARD_REGISTRIES.iter().position(|r| *r == name).map_or(0.0, |i| i as f64 + 1.0)
 }
 
 fn points(n: f64) -> f64 {
@@ -115,21 +111,13 @@ pub fn read_vit_down(f: &Value) -> Option<(f64, f64, bool, f64, f64)> {
     }
     let w = w?.as_f64()?;
     if !nullish(g("d")) {
-        return (g("d")?.as_f64() == Some(1.0) && nullish(g("c")))
-            .then_some((w, 0.0, true, 0.0, 0.0));
+        return (g("d")?.as_f64() == Some(1.0) && nullish(g("c"))).then_some((w, 0.0, true, 0.0, 0.0));
     }
     let cut_ok = |v: Option<&Value>| {
-        nullish(v)
-            || (finite(v)
-                && v.and_then(Value::as_f64)
-                    .is_some_and(|n| n > 0.0 && n < GS_VIT_MOST))
+        nullish(v) || (finite(v) && v.and_then(Value::as_f64).is_some_and(|n| n > 0.0 && n < GS_VIT_MOST))
     };
     let n = |v: Option<&Value>| v.and_then(Value::as_f64).unwrap_or(0.0);
-    if (!nullish(g("cm")) || !nullish(g("cf")))
-        && cut_ok(g("c"))
-        && cut_ok(g("cm"))
-        && cut_ok(g("cf"))
-    {
+    if (!nullish(g("cm")) || !nullish(g("cf"))) && cut_ok(g("c")) && cut_ok(g("cm")) && cut_ok(g("cf")) {
         return Some((w, n(g("c")), false, n(g("cm")), n(g("cf"))));
     }
     let c = g("c");
@@ -299,10 +287,7 @@ impl VitalsHost {
         }
         let rising = now - self.rose_at < f64::from(GS_RISE_SAY_MS);
         let cv = ctx.cast_seen;
-        let key = format!(
-            "{},{},{},{},{},{},{},{}",
-            self.w, v[0], v[1], v[2], v[3], v[4], v[5], cv
-        );
+        let key = format!("{},{},{},{},{},{},{},{}", self.w, v[0], v[1], v[2], v[3], v[4], v[5], cv);
         if key == self.last
             && !self.out_cold
             && self.drunk.is_empty()
@@ -326,10 +311,7 @@ impl VitalsHost {
         self.n += 1.0;
         let told = std::mem::take(&mut self.drunk);
         let bottles = std::mem::take(&mut self.poured);
-        let said: Vec<[f64; 3]> = self
-            .claims
-            .drain(..self.claims.len().min(GS_VIT_CLAIMS_MAX))
-            .collect();
+        let said: Vec<[f64; 3]> = self.claims.drain(..self.claims.len().min(GS_VIT_CLAIMS_MAX)).collect();
         let items = std::mem::take(&mut self.used);
         let places = std::mem::take(&mut self.placed);
         let list = |l: &[f64]| Value::Array(l.iter().map(|x| num(*x)).collect());
@@ -351,10 +333,7 @@ impl VitalsHost {
             f.insert("p".into(), list(&bottles));
         }
         if !said.is_empty() {
-            f.insert(
-                "g".into(),
-                Value::Array(said.iter().map(|c| list(c)).collect()),
-            );
+            f.insert("g".into(), Value::Array(said.iter().map(|c| list(c)).collect()));
         }
         if rising {
             f.insert("rz".into(), json!(1));
@@ -385,11 +364,7 @@ impl VitalsHost {
 
     /// The welcome's word: the server counts this player's health, or it does not. Each welcome starts afresh.
     pub fn welcome(&mut self, counted: bool) {
-        *self = Self {
-            on: counted,
-            fell_in: self.fell_in,
-            ..Self::new()
-        };
+        *self = Self { on: counted, fell_in: self.fell_in, ..Self::new() };
     }
 
     /// A `harm` or `fx` frame is about to land: when the server counts its word, the damage door's trace opens for
@@ -403,10 +378,7 @@ impl VitalsHost {
         let ev = get(harm, "ev");
         // the seed is a uint32 on the wire (readGsHarm); the low 32 bits hold any other, as `>>> 0` does
         let seed = safe_integer(ev)
-            .then(|| {
-                ev.and_then(Value::as_f64)
-                    .map(|e| e.rem_euclid(4_294_967_296.0) as u32)
-            })
+            .then(|| ev.and_then(Value::as_f64).map(|e| e.rem_euclid(4_294_967_296.0) as u32))
             .flatten();
         Some((w.and_then(Value::as_f64).unwrap_or(0.0), seed))
     }
@@ -464,11 +436,8 @@ mod tests {
 
     #[test]
     fn an_evasion_claims_alone_and_mercy_only_without_a_save() {
-        let seen = DoorSeen {
-            evade: Some("sigilSets".into()),
-            kept: vec![("lootPowers".into(), 3.0)],
-            ..Default::default()
-        };
+        let seen =
+            DoorSeen { evade: Some("sigilSets".into()), kept: vec![("lootPowers".into(), 3.0)], ..Default::default() };
         assert_eq!(door_claims(7.0, &seen), vec![[7.0, 7.0, 2.0]]);
         let seen = DoorSeen {
             kept: vec![("nope".into(), 3.0), ("firmament".into(), 1.234)],
@@ -476,9 +445,6 @@ mod tests {
             mercy: true,
             ..Default::default()
         };
-        assert_eq!(
-            door_claims(1.0, &seen),
-            vec![[1.0, 4.0, 1.23], [1.0, 9.0, 0.0]]
-        );
+        assert_eq!(door_claims(1.0, &seen), vec![[1.0, 4.0, 1.23], [1.0, 9.0, 0.0]]);
     }
 }

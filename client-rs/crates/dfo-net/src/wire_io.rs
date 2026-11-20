@@ -25,12 +25,7 @@ pub enum SockEvent {
     /// The socket closed, with the close frame's code and reason (1006 when none came).
     Closed(SockId, u16, String),
     /// A mint asked for `sock` answered (`room` is the room the session asked it for): a token, or none and why.
-    Minted {
-        sock: SockId,
-        room: String,
-        tok: Option<String>,
-        why: Option<String>,
-    },
+    Minted { sock: SockId, room: String, tok: Option<String>, why: Option<String> },
 }
 
 enum Out {
@@ -55,11 +50,7 @@ impl Wire {
     /// No sockets yet.
     pub fn new() -> Self {
         let (tx, rx) = unbounded_channel();
-        Self {
-            tx,
-            rx,
-            out: HashMap::new(),
-        }
+        Self { tx, rx, out: HashMap::new() }
     }
 
     /// The next thing a socket said; None never comes while the wire lives (it holds its own sender).
@@ -151,43 +142,22 @@ impl Wire {
 }
 
 /// Ask `minter` for `room`'s token within [`TOKEN_WAIT_MS`], the answer coming back as [`SockEvent::Minted`].
-fn mint(
-    wire: &Wire,
-    minter: Option<&Minter>,
-    sock: SockId,
-    room: String,
-    asked_as: Option<String>,
-) {
+fn mint(wire: &Wire, minter: Option<&Minter>, sock: SockId, room: String, asked_as: Option<String>) {
     let tx = wire.sender();
     let Some(m) = minter.cloned() else {
-        let _ = tx.send(SockEvent::Minted {
-            sock,
-            room,
-            tok: None,
-            why: Some("no-minter".into()),
-        });
+        let _ = tx.send(SockEvent::Minted { sock, room, tok: None, why: Some("no-minter".into()) });
         return;
     };
     tokio::spawn(async move {
         // the relay waits TOKEN_WAIT_MS for a token; the game server's seat waits as long as the mint takes
-        let wait = if asked_as.is_some() {
-            Duration::MAX
-        } else {
-            Duration::from_millis(TOKEN_WAIT_MS as u64)
-        };
-        let got =
-            tokio::time::timeout(wait, m.mint(Some(asked_as.as_deref().unwrap_or(&room)))).await;
+        let wait = if asked_as.is_some() { Duration::MAX } else { Duration::from_millis(TOKEN_WAIT_MS as u64) };
+        let got = tokio::time::timeout(wait, m.mint(Some(asked_as.as_deref().unwrap_or(&room)))).await;
         let (tok, why) = match got {
             Ok(Some(t)) => (Some(t), None),
             Ok(None) => (None, m.last_why()),
             Err(_) => (None, Some("late".into())),
         };
-        let _ = tx.send(SockEvent::Minted {
-            sock,
-            room,
-            tok,
-            why,
-        });
+        let _ = tx.send(SockEvent::Minted { sock, room, tok, why });
     });
 }
 
@@ -226,20 +196,13 @@ pub fn feed_relay(r: &mut RelaySession, ev: SockEvent, now: f64) {
 
 /// Carry the game server session's effects out; `ask_gs_pass` is the relay's `askGsPass`. A mint's answer comes back
 /// as [`SockEvent::Minted`] with sock 0, for the caller to hand [`GsSession::on_minted`] with the relay's id and pass.
-pub fn apply_gs(
-    gs: &mut GsSession,
-    wire: &mut Wire,
-    minter: Option<&Minter>,
-    ask_gs_pass: &mut dyn FnMut(),
-) {
+pub fn apply_gs(gs: &mut GsSession, wire: &mut Wire, minter: Option<&Minter>, ask_gs_pass: &mut dyn FnMut()) {
     for e in gs.take_effects() {
         match e {
             GsEffect::Open { sock, url } => wire.open(sock, url),
             GsEffect::Send { sock, text } => wire.send(sock, text),
             GsEffect::Close { sock, code, reason } => wire.close(sock, code, reason),
-            GsEffect::Mint { room } => {
-                mint(wire, minter, 0, room, Some(crate::gs::GS_TOKEN_ROOM.into()))
-            }
+            GsEffect::Mint { room } => mint(wire, minter, 0, room, Some(crate::gs::GS_TOKEN_ROOM.into())),
             GsEffect::Opened { tok } => {
                 if let Some(m) = minter {
                     m.opened(crate::gs::GS_TOKEN_ROOM, &tok);

@@ -126,33 +126,21 @@ fn js_string(v: &Value) -> String {
         Value::Bool(b) => b.to_string(),
         Value::Number(x) => x.to_string(),
         Value::String(s) => s.clone(),
-        Value::Array(a) => a
-            .iter()
-            .map(|x| {
-                if x.is_null() {
-                    String::new()
-                } else {
-                    js_string(x)
-                }
-            })
-            .collect::<Vec<_>>()
-            .join(","),
+        Value::Array(a) => {
+            a.iter().map(|x| if x.is_null() { String::new() } else { js_string(x) }).collect::<Vec<_>>().join(",")
+        }
         Value::Object(_) => "[object Object]".into(),
     }
 }
 /// `Object.entries` order: the array-index keys first, ascending, then the rest as they came.
 fn js_entries(o: &Obj) -> Vec<(&String, &Value)> {
     let idx = |k: &str| {
-        (k == "0"
-            || (!k.starts_with('0') && !k.is_empty() && k.bytes().all(|b| b.is_ascii_digit())))
-        .then(|| k.parse::<u64>().ok())
-        .flatten()
-        .filter(|&x| x < 4_294_967_295)
+        (k == "0" || (!k.starts_with('0') && !k.is_empty() && k.bytes().all(|b| b.is_ascii_digit())))
+            .then(|| k.parse::<u64>().ok())
+            .flatten()
+            .filter(|&x| x < 4_294_967_295)
     };
-    let mut ix: Vec<_> = o
-        .iter()
-        .filter_map(|(k, v)| idx(k).map(|i| (i, k, v)))
-        .collect();
+    let mut ix: Vec<_> = o.iter().filter_map(|(k, v)| idx(k).map(|i| (i, k, v))).collect();
     ix.sort_by_key(|t| t.0);
     let mut out: Vec<_> = ix.into_iter().map(|(_, k, v)| (k, v)).collect();
     out.extend(o.iter().filter(|(k, _)| idx(k).is_none()));
@@ -173,14 +161,10 @@ fn id_ok(v: V) -> bool {
 }
 /// `/^[a-z]{lo,hi}$/` (and with `:` when `colon`).
 fn lower(s: &str, lo: usize, hi: usize, colon: bool) -> bool {
-    run(s, lo, hi, |c| {
-        c.is_ascii_lowercase() || (colon && c == b':')
-    })
+    run(s, lo, hi, |c| c.is_ascii_lowercase() || (colon && c == b':'))
 }
 fn hex16(s: &str) -> bool {
-    run(s, 16, 16, |c| {
-        c.is_ascii_digit() || (b'a'..=b'f').contains(&c)
-    })
+    run(s, 16, 16, |c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c))
 }
 /// `/^<p>\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{last,}$/`: a signed token's shape.
 fn token(s: &str, p: &str, last: usize) -> bool {
@@ -201,16 +185,12 @@ fn receipt(v: V, p: &str, max: usize) -> bool {
 
 /// bossBlowLaw.js `readBossSpell`.
 fn read_boss_spell(sp: V) -> Option<Value> {
-    (len_is(sp, 2) && int_in(at(sp, 0), 0.0, 1023.0) && int_in(at(sp, 1), 0.0, 4_294_967_295.0))
-        .then(|| cp(sp))
+    (len_is(sp, 2) && int_in(at(sp, 0), 0.0, 1023.0) && int_in(at(sp, 1), 0.0, 4_294_967_295.0)).then(|| cp(sp))
 }
 
 /// bossBlowLaw.js `readBossItem`.
 fn read_boss_item(it: V) -> Option<Obj> {
-    if !obj_like(it)
-        || !int_in(gv(it, "s"), 0.0, 4095.0)
-        || nullish(gv(it, "u")) == nullish(gv(it, "p"))
-    {
+    if !obj_like(it) || !int_in(gv(it, "s"), 0.0, 4095.0) || nullish(gv(it, "u")) == nullish(gv(it, "p")) {
         return None;
     }
     let mut o = Obj::new();
@@ -287,11 +267,7 @@ fn read_terms(m: &Value, r: f64) -> Option<Obj> {
     let spell = ["sp", "it", "rd"].iter().filter(|k| nn(k)).count();
     let gun = nn("gn") || nn("gp");
     if r == 3.0 {
-        return if swing || spell > 0 {
-            None
-        } else {
-            read_boss_guns(m)
-        };
+        return if swing || spell > 0 { None } else { read_boss_guns(m) };
     }
     if gun {
         return None;
@@ -417,9 +393,7 @@ fn delve_site_ok(q: &Value) -> bool {
         && site_i_ok(at(q, 0))
         && int_in(at(q, 1), 1.0, L::DELVE_KINDS_WIRE as f64)
         && [2, 3, 4, 6, 7, 8].iter().all(|&k| at_ok(at(q, k)))
-        && at(q, 5)
-            .and_then(Value::as_f64)
-            .is_some_and(|r| r > 0.0 && r <= L::DELVE_R_MAX as f64)
+        && at(q, 5).and_then(Value::as_f64).is_some_and(|r| r > 0.0 && r <= L::DELVE_R_MAX as f64)
 }
 
 /// `validDelveIn` (net/wire.js): a client's `dv` word, projected.
@@ -429,20 +403,14 @@ pub fn valid_delve_in(m: &Value) -> Value {
         return Value::Null;
     }
     if is_s(g("k"), "pl") {
-        let Some(s) =
-            arr(g("s")).filter(|s| (1..=L::DELVE_SITES_WIRE_MAX as usize).contains(&s.len()))
-        else {
+        let Some(s) = arr(g("s")).filter(|s| (1..=L::DELVE_SITES_WIRE_MAX as usize).contains(&s.len())) else {
             return Value::Null;
         };
         if !flag(g("e")) || !s.iter().all(delve_site_ok) {
             return Value::Null;
         }
         let ids: Vec<f64> = s.iter().map(|q| n(at(Some(q), 0))).collect();
-        return if unique(&ids) {
-            Value::Object(with("pl", m, &["h", "e", "s"]))
-        } else {
-            Value::Null
-        };
+        return if unique(&ids) { Value::Object(with("pl", m, &["h", "e", "s"])) } else { Value::Null };
     }
     if !site_i_ok(g("i")) {
         return Value::Null;
@@ -462,9 +430,7 @@ pub fn valid_delve_in(m: &Value) -> Value {
             if !ok {
                 return Value::Null;
             }
-            let keys = [
-                "h", "i", "lv", "o", "kw", "kn", "wc", "cf", "st", "hb", "iw",
-            ];
+            let keys = ["h", "i", "lv", "o", "kw", "kn", "wc", "cf", "st", "hb", "iw"];
             Value::Object(with("w", m, &keys))
         }
         Some("a") => {
@@ -476,9 +442,7 @@ pub fn valid_delve_in(m: &Value) -> Value {
         }
         Some("x") => {
             let ok = int_in(g("j"), 0.0, PIECE_MAX)
-                && g("d")
-                    .and_then(Value::as_f64)
-                    .is_some_and(|d| (0.0..=L::DELVE_HIT_MAX as f64).contains(&d))
+                && g("d").and_then(Value::as_f64).is_some_and(|d| (0.0..=L::DELVE_HIT_MAX as f64).contains(&d))
                 && int_in(g("r"), 0.0, 2.0)
                 && int_in(g("q"), 0.0, 2_147_483_647.0);
             if !ok {
@@ -508,9 +472,7 @@ fn delve_event(e: &Value) -> Option<Value> {
         }
     }
     if let Some(v) = get(e, "order") {
-        if !(len_le(Some(v), L::DELVE_PIECES_MAX as usize)
-            && every(Some(v), |x| int_in(Some(x), 0.0, PIECE_MAX)))
-        {
+        if !(len_le(Some(v), L::DELVE_PIECES_MAX as usize) && every(Some(v), |x| int_in(Some(x), 0.0, PIECE_MAX))) {
             return None;
         }
         put(&mut o, "order", v.clone());
@@ -535,11 +497,7 @@ fn delve_event(e: &Value) -> Option<Value> {
 /// A weight on the wire: `[where, plate, x, z]`.
 fn weight_ok(t: &Value) -> bool {
     let t = Some(t);
-    len_is(t, 4)
-        && int_in(at(t, 0), 0.0, 3.0)
-        && int_in(at(t, 1), -1.0, 2.0)
-        && at_ok(at(t, 2))
-        && at_ok(at(t, 3))
+    len_is(t, 4) && int_in(at(t, 0), 0.0, 3.0) && int_in(at(t, 1), -1.0, 2.0) && at_ok(at(t, 2)) && at_ok(at(t, 3))
 }
 
 /// `validDelveOut` (net/wire.js): the room's `dv` word, projected for the client.
@@ -554,11 +512,7 @@ pub fn valid_delve_out(m: &Value) -> Value {
             if !int_in(g("m"), 0.0, 3.0) || !(g("i").is_none() || site_i_ok(g("i"))) {
                 return Value::Null;
             }
-            let keys: &[&str] = if g("i").is_none() {
-                &["m"]
-            } else {
-                &["m", "i"]
-            };
+            let keys: &[&str] = if g("i").is_none() { &["m"] } else { &["m", "i"] };
             return Value::Object(with("no", m, keys));
         }
         _ => {}
@@ -579,17 +533,11 @@ pub fn valid_delve_out(m: &Value) -> Value {
         }
         Some("ev") => {
             let ok = len_le(g("ev"), 16)
-                && every(g("ev"), |e| {
-                    obj_like(Some(e)) && text(get(e, "k")).is_some_and(|k| js_len(k) <= 12)
-                });
+                && every(g("ev"), |e| obj_like(Some(e)) && text(get(e, "k")).is_some_and(|k| js_len(k) <= 12));
             if !ok {
                 return Value::Null;
             }
-            let ev: Vec<Value> = arr(g("ev"))
-                .into_iter()
-                .flatten()
-                .filter_map(delve_event)
-                .collect();
+            let ev: Vec<Value> = arr(g("ev")).into_iter().flatten().filter_map(delve_event).collect();
             let mut o = with("ev", m, &["ph", "i"]);
             put(&mut o, "ev", Value::Array(ev));
             return Value::Object(o);
@@ -597,11 +545,7 @@ pub fn valid_delve_out(m: &Value) -> Value {
         Some("dl") => {}
         _ => return Value::Null,
     }
-    let (waves, wave, pieces) = (
-        L::DELVE_WAVES_WIRE as f64,
-        L::DELVE_WAVE_WIRE_MAX as f64,
-        L::DELVE_PIECES_MAX as f64,
-    );
+    let (waves, wave, pieces) = (L::DELVE_WAVES_WIRE as f64, L::DELVE_WAVE_WIRE_MAX as f64, L::DELVE_PIECES_MAX as f64);
     let ok = int_in(g("kd"), 1.0, L::DELVE_KINDS_WIRE as f64)
         && int_in(g("p"), 0.0, L::DELVE_PHASE_WIRE_MAX as f64)
         && int_in(g("w"), 0.0, waves)
@@ -621,37 +565,21 @@ pub fn valid_delve_out(m: &Value) -> Value {
     if !ok || !me_ok {
         return Value::Null;
     }
-    let mut o = with(
-        "dl",
-        m,
-        &[
-            "ph", "i", "kd", "p", "w", "wz", "kn", "wl", "nd", "fo", "nx", "rs",
-        ],
-    );
-    let me_out: Obj = ["fm", "hd", "ea", "pa"]
-        .iter()
-        .map(|f| ((*f).to_string(), cp(gv(me, f))))
-        .collect();
+    let mut o = with("dl", m, &["ph", "i", "kd", "p", "w", "wz", "kn", "wl", "nd", "fo", "nx", "rs"]);
+    let me_out: Obj = ["fm", "hd", "ea", "pa"].iter().map(|f| ((*f).to_string(), cp(gv(me, f)))).collect();
     put(&mut o, "me", Value::Object(me_out));
     let hit = L::DELVE_HIT_MAX as f64;
     let checks: [(&str, &Check<'_>); 11] = [
         ("n", &|v| int_in(v, 0.0, pieces)),
-        ("h", &|v| {
-            len_le(v, L::DELVE_PIECES_MAX as usize) && every(v, |x| int_in(Some(x), 0.0, hit))
-        }),
+        ("h", &|v| len_le(v, L::DELVE_PIECES_MAX as usize) && every(v, |x| int_in(Some(x), 0.0, hit))),
         ("hx", &|v| int_in(v, 0.0, hit)),
         ("lt", &|v| int_in(v, 0.0, 100.0)),
         ("lb", &|v| int_in(v, 0.0, 15.0)),
         ("fl", &|v| int_in(v, 0.0, 2.0)),
-        ("fx", &|v| {
-            arr(v)
-                .is_some_and(|a| a.is_empty() || (a.len() == 3 && a.iter().all(|x| at_ok(Some(x)))))
-        }),
+        ("fx", &|v| arr(v).is_some_and(|a| a.is_empty() || (a.len() == 3 && a.iter().all(|x| at_ok(Some(x)))))),
         ("wt", &|v| len_le(v, 3) && every(v, weight_ok)),
         ("hd", &|v| safe_int(v).is_some_and(|x| x >= -1)),
-        ("or", &|v| {
-            len_le(v, L::DELVE_PIECES_MAX as usize) && every(v, |x| int_in(Some(x), 0.0, PIECE_MAX))
-        }),
+        ("or", &|v| len_le(v, L::DELVE_PIECES_MAX as usize) && every(v, |x| int_in(Some(x), 0.0, PIECE_MAX))),
         ("bb", &|v| is_n(v, 1.0)),
     ];
     for (f, ok) in checks {
@@ -667,41 +595,18 @@ pub fn valid_delve_out(m: &Value) -> Value {
 
 // ── SUPER DUNGEON ───────────────────────────────────────────────────────────────────────────────────────────────
 
-const SD_KINDS: &[&str] = &[
-    "found", "pz", "in", "hit", "ehit", "xhit", "spent", "vt", "rz",
-];
+const SD_KINDS: &[&str] = &["found", "pz", "in", "hit", "ehit", "xhit", "spent", "vt", "rz"];
 const SD_OUT_KINDS: &[&str] = &[
-    "ev", "pz", "st", "mv", "atk", "hp", "ph", "ec", "cx", "cxh", "cxb", "stun", "fell", "lost",
-    "no", "rcpt", "bd", "ln",
+    "ev", "pz", "st", "mv", "atk", "hp", "ph", "ec", "cx", "cxh", "cxb", "stun", "fell", "lost", "no", "rcpt", "bd",
+    "ln",
 ];
 const SD_PHASES: &[&str] = &["risen", "found", "fell", "gone"];
-const SD_NO_WORDS: &[&str] = &[
-    "the Hour has closed",
-    "the fight is over",
-    "the arena is full",
-    "an older Hour",
-];
+const SD_NO_WORDS: &[&str] = &["the Hour has closed", "the fight is over", "the arena is full", "an older Hour"];
 const SD_FIGHTERS_MAX: f64 = 256.0;
 /// superDungeon/sdMarks.js: the Endings' ids and the omens'.
-const SD_ENDINGS: &[&str] = &[
-    "daggerfall",
-    "sentinel",
-    "wayrest",
-    "orsinium",
-    "underking",
-    "blades",
-];
-const SD_OMENS: &[&str] = &[
-    "brazen",
-    "quickened",
-    "short",
-    "hardened",
-    "burning",
-    "fraying",
-    "restless",
-    "unending",
-    "twin",
-];
+const SD_ENDINGS: &[&str] = &["daggerfall", "sentinel", "wayrest", "orsinium", "underking", "blades"];
+const SD_OMENS: &[&str] =
+    &["brazen", "quickened", "short", "hardened", "burning", "fraying", "restless", "unending", "twin"];
 const SPAN: f64 = L::SD_LANE_SPAN as f64;
 const SLOT_MAX: f64 = L::SD_SLOT_MAX as f64;
 
@@ -734,19 +639,9 @@ fn valid_sd_record(r: &Value) -> Option<Obj> {
     let regions = L::CHAT_BAY_REGIONS as f64;
     let region_ok = safe_int(g("r")).is_some_and(|r| {
         let r = r as f64;
-        r == -1.0
-            || if lane == 0.0 {
-                r >= 0.0 && r < regions
-            } else {
-                r == regions - 1.0 + lane
-            }
+        r == -1.0 || if lane == 0.0 { r >= 0.0 && r < regions } else { r == regions - 1.0 + lane }
     });
-    if !(0.0..=8.0).contains(&lane)
-        || !region_ok
-        || !sd_ms(g("at"))
-        || !sd_ms(g("until"))
-        || !sd_ms(g("next"))
-    {
+    if !(0.0..=8.0).contains(&lane) || !region_ok || !sd_ms(g("at")) || !sd_ms(g("until")) || !sd_ms(g("next")) {
         return None;
     }
     let mut o = Obj::new();
@@ -785,9 +680,7 @@ fn valid_sd_record(r: &Value) -> Option<Obj> {
     if is_s(g("ph"), "fell") && !o.contains_key("fellAt") {
         return None;
     }
-    let keys = [
-        "s", "ph", "r", "at", "until", "next", "foundAt", "fb", "inAt", "fellAt", "top", "n",
-    ];
+    let keys = ["s", "ph", "r", "at", "until", "next", "foundAt", "fb", "inAt", "fellAt", "top", "n"];
     Some(order(o, &keys))
 }
 
@@ -825,11 +718,7 @@ pub fn valid_sd_in(m: &Value) -> Value {
         _ => None,
     };
     if let Some((ok, keys)) = ok {
-        return if ok {
-            Value::Object(with(k, m, &keys))
-        } else {
-            Value::Null
-        };
+        return if ok { Value::Object(with(k, m, &keys)) } else { Value::Null };
     }
     // a blow that reached its body for nothing is told where the game server rolls, with its terms
     let r = g("r");
@@ -840,12 +729,8 @@ pub fn valid_sd_in(m: &Value) -> Value {
         return Value::Null;
     };
     let out = match k {
-        "ehit" if int_in(g("e"), 0.0, (L::SD_ECHOES - 1) as f64) => {
-            with("ehit", m, &["e", "q", "d", "r"])
-        }
-        "xhit" if int_in(g("c"), 0.0, (L::SD_HEARTS_MAX - 1) as f64) => {
-            with("xhit", m, &["c", "q", "d", "r"])
-        }
+        "ehit" if int_in(g("e"), 0.0, (L::SD_ECHOES - 1) as f64) => with("ehit", m, &["e", "q", "d", "r"]),
+        "xhit" if int_in(g("c"), 0.0, (L::SD_HEARTS_MAX - 1) as f64) => with("xhit", m, &["c", "q", "d", "r"]),
         "hit" => with("hit", m, &["d", "q", "r"]),
         _ => return Value::Null,
     };
@@ -861,12 +746,7 @@ fn sd_move(mv: V) -> Option<Obj> {
         && ["x", "z", "tx", "tz"].iter().all(|f| sd_xz(gv(mv, f)))
         && num_in(gv(mv, "v"), 0.0, 20.0)
         && gate_ms(gv(mv, "at"));
-    ok.then(|| {
-        ["x", "z", "tx", "tz", "v", "at"]
-            .iter()
-            .map(|f| ((*f).to_string(), cp(gv(mv, f))))
-            .collect()
-    })
+    ok.then(|| ["x", "z", "tx", "tz", "v", "at"].iter().map(|f| ((*f).to_string(), cp(gv(mv, f)))).collect())
 }
 /// wire.js `SD_SHAPE_BOUNDS`.
 fn sd_shape_bound(k: &str) -> Option<(f64, f64)> {
@@ -934,9 +814,7 @@ fn sd_atk(a: V) -> Option<Obj> {
         && sd_xz(g("z"))
         && abs_le(g("yw"), 8.0)
         && len_le(g("tg"), L::SD_TARGETS_MAX as usize)
-        && every(g("tg"), |p| {
-            len_is(Some(p), 2) && sd_xz(at(Some(p), 0)) && sd_xz(at(Some(p), 1))
-        });
+        && every(g("tg"), |p| len_is(Some(p), 2) && sd_xz(at(Some(p), 0)) && sd_xz(at(Some(p), 1)));
     if !ok {
         return None;
     }
@@ -945,15 +823,8 @@ fn sd_atk(a: V) -> Option<Obj> {
     {
         return None;
     }
-    let sh = if nullish(g("sh")) {
-        None
-    } else {
-        Some(sd_shape(g("sh"))?)
-    };
-    let mut o: Obj = ["b", "i", "a", "at", "x", "z", "yw", "tg"]
-        .iter()
-        .map(|f| ((*f).to_string(), cp(g(f))))
-        .collect();
+    let sh = if nullish(g("sh")) { None } else { Some(sd_shape(g("sh"))?) };
+    let mut o: Obj = ["b", "i", "a", "at", "x", "z", "yw", "tg"].iter().map(|f| ((*f).to_string(), cp(g(f)))).collect();
     for f in ["sw", "n"] {
         if !nullish(g(f)) {
             put(&mut o, f, cp(g(f)));
@@ -970,20 +841,9 @@ fn sd_body(body: V, b: f64) -> Option<Obj> {
     if !obj_like(body) || !sd_xz(g("x")) || !sd_xz(g("z")) || !abs_le(g("yw"), 8.0) {
         return None;
     }
-    let mv = if nullish(g("mv")) {
-        None
-    } else {
-        Some(sd_move(g("mv"))?)
-    };
-    let atk = if nullish(g("atk")) {
-        None
-    } else {
-        Some(sd_atk(g("atk")).filter(|a| is_n(a.get("b"), b))?)
-    };
-    let mut o: Obj = ["x", "z", "yw"]
-        .iter()
-        .map(|f| ((*f).to_string(), cp(g(f))))
-        .collect();
+    let mv = if nullish(g("mv")) { None } else { Some(sd_move(g("mv"))?) };
+    let atk = if nullish(g("atk")) { None } else { Some(sd_atk(g("atk")).filter(|a| is_n(a.get("b"), b))?) };
+    let mut o: Obj = ["x", "z", "yw"].iter().map(|f| ((*f).to_string(), cp(g(f)))).collect();
     put(&mut o, "mv", mv.map_or(Value::Null, Value::Object));
     put(&mut o, "atk", atk.map_or(Value::Null, Value::Object));
     Some(o)
@@ -1017,12 +877,7 @@ fn sd_cx(cx: V, with_hp: bool) -> Option<Obj> {
                 && sd_xz(at(q, 1))
                 && (!with_hp || (gate_hp(at(q, 2)) && n(at(q, 2)) <= max))
         });
-    ok.then(|| {
-        ["i", "m", "c"]
-            .iter()
-            .map(|f| ((*f).to_string(), cp(g(f))))
-            .collect()
-    })
+    ok.then(|| ["i", "m", "c"].iter().map(|f| ((*f).to_string(), cp(g(f)))).collect())
 }
 /// wire.js `gateTop`.
 fn gate_top(top: V) -> Value {
@@ -1030,13 +885,7 @@ fn gate_top(top: V) -> Value {
         return json!([]);
     };
     let take = L::GATE_TOP_MAX as usize;
-    Value::Array(
-        a.iter()
-            .take(take)
-            .filter(|x| x.as_str().is_some_and(|s| !s.is_empty()))
-            .map(sanitize)
-            .collect(),
-    )
+    Value::Array(a.iter().take(take).filter(|x| x.as_str().is_some_and(|s| !s.is_empty())).map(sanitize).collect())
 }
 /// wire.js `gateChartRow`.
 fn gate_chart_row(r: &Value) -> Option<Obj> {
@@ -1074,17 +923,12 @@ fn gate_chart_row(r: &Value) -> Option<Obj> {
 fn gate_chart(dm: V) -> Option<Value> {
     let a = arr(dm).filter(|a| a.len() <= L::GATE_CHART_MAX as usize)?;
     let rows: Vec<Obj> = a.iter().map(gate_chart_row).collect::<Option<_>>()?;
-    let sorted = rows
-        .windows(2)
-        .all(|w| n(w[1].get("d")) <= n(w[0].get("d")));
+    let sorted = rows.windows(2).all(|w| n(w[1].get("d")) <= n(w[0].get("d")));
     sorted.then(|| Value::Array(rows.into_iter().map(Value::Object).collect()))
 }
 /// wire.js `gateFell`.
 fn gate_fell(x: V) -> Option<Obj> {
-    if !(obj_like(x)
-        && gate_ms(gv(x, "at"))
-        && safe_int(gv(x, "n")).is_some_and(|n| (0..=4096).contains(&n)))
-    {
+    if !(obj_like(x) && gate_ms(gv(x, "at")) && safe_int(gv(x, "n")).is_some_and(|n| (0..=4096).contains(&n))) {
         return None;
     }
     let mut o = Obj::new();
@@ -1142,10 +986,7 @@ fn valid_sd_fight_out(m: &Value) -> Option<Obj> {
                     if !ok {
                         return None;
                     }
-                    let o: Obj = ["h", "m", "up", "dn"]
-                        .iter()
-                        .map(|f| ((*f).to_string(), cp(gv(e, f))))
-                        .collect();
+                    let o: Obj = ["h", "m", "up", "dn"].iter().map(|f| ((*f).to_string(), cp(gv(e, f)))).collect();
                     out.push(Value::Object(merge(o, body)));
                 }
                 Value::Array(out)
@@ -1155,23 +996,12 @@ fn valid_sd_fight_out(m: &Value) -> Option<Obj> {
             } else {
                 Some(sd_atk(g("clk")).filter(|a| is_n(a.get("b"), (L::SD_BODIES - 1) as f64))?)
             };
-            let cx = if nullish(g("cx")) {
-                None
-            } else {
-                Some(sd_cx(g("cx"), true)?)
-            };
-            let fell = if nullish(g("fell")) {
-                None
-            } else {
-                Some(gate_fell(g("fell"))?)
-            };
+            let cx = if nullish(g("cx")) { None } else { Some(sd_cx(g("cx"), true)?) };
+            let fell = if nullish(g("fell")) { None } else { Some(gate_fell(g("fell"))?) };
             let mut o = with(
                 "st",
                 m,
-                &[
-                    "s", "fi", "ph", "h", "m", "op", "ou", "pu", "pa", "ends", "ended", "su", "rk",
-                    "n", "lost",
-                ],
+                &["s", "fi", "ph", "h", "m", "op", "ou", "pu", "pa", "ends", "ended", "su", "rk", "n", "lost"],
             );
             put(&mut o, "rem", Value::Object(rem));
             put(&mut o, "ec", ec);
@@ -1189,11 +1019,7 @@ fn valid_sd_fight_out(m: &Value) -> Option<Obj> {
             o
         }
         "mv" => {
-            let mv = if int_in(g("b"), 0.0, (L::SD_BODIES - 2) as f64) {
-                sd_move(Some(m))
-            } else {
-                None
-            }?;
+            let mv = if int_in(g("b"), 0.0, (L::SD_BODIES - 2) as f64) { sd_move(Some(m)) } else { None }?;
             merge(with("mv", m, &["b"]), mv)
         }
         "atk" => merge(with("atk", m, &[]), sd_atk(Some(m))?),
@@ -1245,8 +1071,7 @@ fn valid_sd_fight_out(m: &Value) -> Option<Obj> {
         "fell" => merge(with("fell", m, &[]), gate_fell(Some(m))?),
         "lost" => gate_ms(g("at")).then(|| with("lost", m, &["at"]))?,
         "no" => one_of(g("m"), SD_NO_WORDS).then(|| with("no", m, &["m"]))?,
-        "rcpt" => receipt(g("r"), "h1", L::SD_RECEIPT_WIRE_MAX as usize)
-            .then(|| with("rcpt", m, &["r"]))?,
+        "rcpt" => receipt(g("r"), "h1", L::SD_RECEIPT_WIRE_MAX as usize).then(|| with("rcpt", m, &["r"]))?,
         _ => return None,
     })
 }
@@ -1263,9 +1088,7 @@ pub fn valid_sd_out(m: &Value) -> Value {
             let stones = L::SD_PZ_STONES as f64;
             let ok = int_in(g("s"), 1.0, SLOT_MAX)
                 && len_is(g("st"), L::SD_PZ_STONES as usize)
-                && every(g("st"), |h| {
-                    int_in(Some(h), 0.0, (L::SD_PZ_HOURS - 1) as f64)
-                })
+                && every(g("st"), |h| int_in(Some(h), 0.0, (L::SD_PZ_HOURS - 1) as f64))
                 && int_in(g("f"), 0.0, L::SD_PZ_FRAY_MAX as f64)
                 && int_in(g("lit"), 0.0, stones)
                 && g("ok").is_some_and(Value::is_boolean);
@@ -1274,8 +1097,7 @@ pub fn valid_sd_out(m: &Value) -> Value {
             }
             let mut o = with("pz", m, &["s", "st", "f", "lit", "ok"]);
             if !nullish(g("i")) {
-                if !int_in(g("i"), 0.0, stones - 1.0) || !(is_n(g("a"), 1.0) || is_n(g("a"), -1.0))
-                {
+                if !int_in(g("i"), 0.0, stones - 1.0) || !(is_n(g("a"), 1.0) || is_n(g("a"), -1.0)) {
                     return Value::Null;
                 }
                 put(&mut o, "i", cp(g("i")));
@@ -1323,8 +1145,8 @@ pub fn valid_sd_out(m: &Value) -> Value {
         k => {
             let keys: &[&str] = match k {
                 "st" => &[
-                    "k", "s", "fi", "ph", "h", "m", "op", "ou", "rem", "ec", "clk", "pu", "pa",
-                    "ends", "ended", "cx", "su", "rk", "n", "fell", "lost",
+                    "k", "s", "fi", "ph", "h", "m", "op", "ou", "rem", "ec", "clk", "pu", "pa", "ends", "ended", "cx",
+                    "su", "rk", "n", "fell", "lost",
                 ],
                 "ec" => &["k", "e", "at", "d", "n", "r"],
                 "cxb" => &["k", "i", "c", "n", "at"],
@@ -1337,13 +1159,10 @@ pub fn valid_sd_out(m: &Value) -> Value {
 
 // ── SKY-KETCH ───────────────────────────────────────────────────────────────────────────────────────────────────
 
-const KT_IN_KINDS: &[&str] = &[
-    "in", "hit", "pick", "bank", "drop", "hurt", "vt", "spent", "rz",
-];
+const KT_IN_KINDS: &[&str] = &["in", "hit", "pick", "bank", "drop", "hurt", "vt", "spent", "rz"];
 const KT_OUT_KINDS: &[&str] = &[
-    "st", "nb", "mv", "bl", "hp", "dn", "sg", "cl", "wave", "wk", "drop", "pick", "bank", "wf",
-    "ws", "whp", "ph", "ward", "rs", "fk", "fkh", "fkb", "stun", "sec", "lost", "wl", "fell",
-    "rcpt", "no", "bd", "rez",
+    "st", "nb", "mv", "bl", "hp", "dn", "sg", "cl", "wave", "wk", "drop", "pick", "bank", "wf", "ws", "whp", "ph",
+    "ward", "rs", "fk", "fkh", "fkb", "stun", "sec", "lost", "wl", "fell", "rcpt", "no", "bd", "rez",
 ];
 /// ketch/ketchLaw.js `KT_WATCH_WAVES`.
 const KT_WATCH_WAVES: f64 = 5.0;
@@ -1381,11 +1200,7 @@ pub fn valid_ketch_in(m: &Value) -> Value {
         _ => {
             // a blow that reached a body for nothing is told where the game server rolls, with its terms
             let r = g("r");
-            let named = if is_n(r, 0.0) || is_n(r, 1.0) || is_n(r, 2.0) {
-                read_boss_terms(m, n(r))
-            } else {
-                None
-            };
+            let named = if is_n(r, 0.0) || is_n(r, 1.0) || is_n(r, 2.0) { read_boss_terms(m, n(r)) } else { None };
             let ok = int_in(g("o"), 1.0, KT_ID)
                 && int_in(g("q"), 0.0, L::GATE_SEQ_MAX as f64)
                 && num_in(g("d"), 0.0, L::GATE_DMG_WIRE_MAX as f64);
@@ -1503,10 +1318,7 @@ fn kt_cells(m: V) -> Option<Obj> {
         for f in ["cr", "br", "lo", "bk", "nd", "sk"] {
             put(&mut o, f, cp(g(f)));
         }
-        let ca = arr(g("ca"))
-            .into_iter()
-            .flatten()
-            .map(|c| json!([cp(at(Some(c), 0)), cp(at(Some(c), 1))]));
+        let ca = arr(g("ca")).into_iter().flatten().map(|c| json!([cp(at(Some(c), 0)), cp(at(Some(c), 1))]));
         put(&mut o, "ca", Value::Array(ca.collect()));
         order(o, &["k", "cr", "br", "lo", "ca"])
     })
@@ -1536,32 +1348,17 @@ fn kt_fell(f: V) -> Value {
     let mut o = Obj::new();
     put(&mut o, "at", cp(gv(f, "at")));
     put(&mut o, "top", kt_top(gv(f, "top")));
-    put(
-        &mut o,
-        "n",
-        or0(gv(f, "n"), int_in(gv(f, "n"), 0.0, KT_CREW)),
-    );
+    put(&mut o, "n", or0(gv(f, "n"), int_in(gv(f, "n"), 0.0, KT_CREW)));
     Value::Object(o)
 }
 /// `top.filter(string).slice(0, 3).map(sanitizeName)`, or [].
 fn kt_top(top: V) -> Value {
-    Value::Array(
-        arr(top)
-            .into_iter()
-            .flatten()
-            .filter(|x| x.is_string())
-            .take(3)
-            .map(sanitize)
-            .collect(),
-    )
+    Value::Array(arr(top).into_iter().flatten().filter(|x| x.is_string()).take(3).map(sanitize).collect())
 }
 /// A list of `f`'s projections, each one taken, or None.
 fn all_of(v: V, max: usize, f: impl Fn(V) -> Option<Value>) -> Option<Value> {
     let a = arr(v).filter(|a| a.len() <= max)?;
-    a.iter()
-        .map(|x| f(Some(x)))
-        .collect::<Option<Vec<_>>>()
-        .map(Value::Array)
+    a.iter().map(|x| f(Some(x))).collect::<Option<Vec<_>>>().map(Value::Array)
 }
 /// wire.js `ktWardenState`.
 fn kt_warden_state(m: V) -> Option<Obj> {
@@ -1573,12 +1370,7 @@ fn kt_warden_state(m: V) -> Option<Obj> {
         && int_in(g("m"), 0.0, KT_HP)
         && kt_ms(g("op"));
     let w = g("wd");
-    if !ok
-        || !truthy(w)
-        || !kt_xz(gv(w, "x"))
-        || !kt_xz(gv(w, "z"))
-        || finite(gv(w, "yw")).is_none()
-    {
+    if !ok || !truthy(w) || !kt_xz(gv(w, "x")) || !kt_xz(gv(w, "z")) || finite(gv(w, "yw")).is_none() {
         return None;
     }
     // `{...W.mv, o: 1}`: anything but an object spreads to no fields the walk reads
@@ -1604,10 +1396,7 @@ fn kt_warden_state(m: V) -> Option<Obj> {
             && len_le(gv(fk, "c"), 7)
             && every(gv(fk, "c"), |q| {
                 let q = Some(q);
-                arr(q).is_some()
-                    && kt_xz(at(q, 0))
-                    && kt_xz(at(q, 1))
-                    && int_in(at(q, 2), 0.0, KT_HP)
+                arr(q).is_some() && kt_xz(at(q, 0)) && kt_xz(at(q, 1)) && int_in(at(q, 2), 0.0, KT_HP)
             });
         if !ok {
             return None;
@@ -1625,11 +1414,7 @@ fn kt_warden_state(m: V) -> Option<Obj> {
     let wd = json!({ "x": cp(gv(w, "x")), "z": cp(gv(w, "z")), "yw": cp(gv(w, "yw")), "mv": mv });
     put(&mut o, "wd", wd);
     put(&mut o, "bl", bl);
-    put(
-        &mut o,
-        "ward",
-        json!(if is_n(g("ward"), 1.0) { 1 } else { 0 }),
-    );
+    put(&mut o, "ward", json!(if is_n(g("ward"), 1.0) { 1 } else { 0 }));
     put(&mut o, "rs", cp(g("rs")));
     for f in ["da", "su", "sa"] {
         put(&mut o, f, ms(f));
@@ -1680,11 +1465,9 @@ fn ketch_out(m: &Value) -> Option<Obj> {
     };
     Some(match k {
         "bd" => with("bd", m, &[]),
-        "rez" => (id_ok(g("s")) && kt_ms(g("at")))
-            .then(|| named(named(with("rez", m, &["s", "at"]), "n"), "by"))?,
+        "rez" => (id_ok(g("s")) && kt_ms(g("at"))).then(|| named(named(with("rez", m, &["s", "at"]), "n"), "by"))?,
         "no" => int_in(g("m"), 0.0, (KT_NO_WORDS - 1) as f64).then(|| with("no", m, &["m"]))?,
-        "rcpt" => receipt(g("r"), "y1", L::KT_RECEIPT_WIRE_MAX as usize)
-            .then(|| with("rcpt", m, &["r"]))?,
+        "rcpt" => receipt(g("r"), "y1", L::KT_RECEIPT_WIRE_MAX as usize).then(|| with("rcpt", m, &["r"]))?,
         "nb" => {
             let b = kt_body(g("b"))?;
             if !kt_ms(g("up")) {
@@ -1705,10 +1488,7 @@ fn ketch_out(m: &Value) -> Option<Obj> {
             if !pairs(g("h"), 64, 1.0, KT_ID, KT_HP) {
                 return None;
             }
-            let h = arr(g("h"))
-                .into_iter()
-                .flatten()
-                .map(|e| json!([cp(at(Some(e), 0)), cp(at(Some(e), 1))]));
+            let h = arr(g("h")).into_iter().flatten().map(|e| json!([cp(at(Some(e), 0)), cp(at(Some(e), 1))]));
             let mut o = with("hp", m, &[]);
             put(&mut o, "h", Value::Array(h.collect()));
             o
@@ -1723,9 +1503,7 @@ fn ketch_out(m: &Value) -> Option<Obj> {
             }
             o
         }
-        "wk" => {
-            (int_in(g("o"), 1.0, KT_ID) && kt_ms(g("at"))).then(|| with("wk", m, &["o", "at"]))?
-        }
+        "wk" => (int_in(g("o"), 1.0, KT_ID) && kt_ms(g("at"))).then(|| with("wk", m, &["o", "at"]))?,
         "sg" => {
             if !(int_in(g("sg"), 0.0, 5.0) && kt_ms(g("at"))) {
                 return None;
@@ -1737,8 +1515,7 @@ fn ketch_out(m: &Value) -> Option<Obj> {
                 named(o, "by")
             }
         }
-        "wave" => (int_in(g("w"), 1.0, KT_WATCH_WAVES) && kt_ms(g("at")))
-            .then(|| with("wave", m, &["w", "at"]))?,
+        "wave" => (int_in(g("w"), 1.0, KT_WATCH_WAVES) && kt_ms(g("at"))).then(|| with("wave", m, &["w", "at"]))?,
         "cl" => kt_cells(Some(m))?,
         "drop" | "pick" | "bank" => {
             if !(id_ok(g("s")) && kt_ms(g("at"))) {
@@ -1753,14 +1530,12 @@ fn ketch_out(m: &Value) -> Option<Obj> {
             }
             o
         }
-        "wf" => {
-            (int_in(g("fi"), 1.0, 1e9) && kt_ms(g("at"))).then(|| with("wf", m, &["fi", "at"]))?
-        }
+        "wf" => (int_in(g("fi"), 1.0, 1e9) && kt_ms(g("at"))).then(|| with("wf", m, &["fi", "at"]))?,
         "ws" => kt_warden_state(Some(m))?,
-        "whp" => (int_in(g("h"), 0.0, KT_HP) && int_in(g("m"), 0.0, KT_HP))
-            .then(|| with("whp", m, &["h", "m"]))?,
-        "ph" => (int_in(g("n"), 2.0, 3.0) && kt_ms(g("at")) && kt_ms(g("up")))
-            .then(|| with("ph", m, &["n", "at", "up"]))?,
+        "whp" => (int_in(g("h"), 0.0, KT_HP) && int_in(g("m"), 0.0, KT_HP)).then(|| with("whp", m, &["h", "m"]))?,
+        "ph" => {
+            (int_in(g("n"), 2.0, 3.0) && kt_ms(g("at")) && kt_ms(g("up"))).then(|| with("ph", m, &["n", "at", "up"]))?
+        }
         "ward" => {
             if !(flag(g("on")) && kt_ms(g("at"))) {
                 return None;
@@ -1785,23 +1560,16 @@ fn ketch_out(m: &Value) -> Option<Obj> {
             if !ok {
                 return None;
             }
-            let c = arr(g("c"))
-                .into_iter()
-                .flatten()
-                .map(|q| json!([cp(at(Some(q), 0)), cp(at(Some(q), 1))]));
+            let c = arr(g("c")).into_iter().flatten().map(|q| json!([cp(at(Some(q), 0)), cp(at(Some(q), 1))]));
             let mut o = with("fk", m, &["i", "at", "m"]);
             put(&mut o, "c", Value::Array(c.collect()));
             o
         }
-        "fkh" => (int_in(g("i"), 1.0, 1e9)
-            && len_le(g("h"), 7)
-            && every(g("h"), |v| int_in(Some(v), 0.0, KT_HP)))
-        .then(|| with("fkh", m, &["i", "h"]))?,
+        "fkh" => (int_in(g("i"), 1.0, 1e9) && len_le(g("h"), 7) && every(g("h"), |v| int_in(Some(v), 0.0, KT_HP)))
+            .then(|| with("fkh", m, &["i", "h"]))?,
         "fkb" => (int_in(g("i"), 1.0, 1e9) && int_in(g("c"), 0.0, 6.0) && kt_ms(g("at")))
             .then(|| named(with("fkb", m, &["i", "c", "at"]), "n"))?,
-        "stun" => {
-            (kt_ms(g("until")) && kt_ms(g("at"))).then(|| with("stun", m, &["until", "at"]))?
-        }
+        "stun" => (kt_ms(g("until")) && kt_ms(g("at"))).then(|| with("stun", m, &["until", "at"]))?,
         "sec" => {
             let s = kt_sec(g("s"))?;
             let mut o = with("sec", m, &[]);
@@ -1831,25 +1599,14 @@ fn ketch_out(m: &Value) -> Option<Obj> {
             let mv = all_of(g("mv"), 64, |x| kt_mv(x).map(Value::Object))?;
             let bl = all_of(g("bl"), 64, |x| kt_blow(x).map(Value::Object))?;
             let cl = kt_cells(g("cl"))?;
-            let ws = if nullish(g("ws")) {
-                Value::Null
-            } else {
-                Value::Object(kt_warden_state(g("ws"))?)
-            };
+            let ws = if nullish(g("ws")) { Value::Null } else { Value::Object(kt_warden_state(g("ws"))?) };
             let mut o = with("st", m, &["n", "sg", "sga"]);
-            let cr = arr(g("cr"))
-                .into_iter()
-                .flatten()
-                .map(|c| json!([cp(at(Some(c), 0)), kt_name(at(Some(c), 1))]));
+            let cr = arr(g("cr")).into_iter().flatten().map(|c| json!([cp(at(Some(c), 0)), kt_name(at(Some(c), 1))]));
             put(&mut o, "cr", Value::Array(cr.collect()));
             put(&mut o, "bd", bd);
             put(&mut o, "mv", mv);
             put(&mut o, "bl", bl);
-            put(
-                &mut o,
-                "wv",
-                or0(g("wv"), int_in(g("wv"), 0.0, KT_WATCH_WAVES)),
-            );
+            put(&mut o, "wv", or0(g("wv"), int_in(g("wv"), 0.0, KT_WATCH_WAVES)));
             put(&mut o, "cl", Value::Object(cl));
             let br = g("br");
             let br = if truthy(br) && kt_ms(gv(br, "at")) {
@@ -1872,29 +1629,19 @@ fn ketch_out(m: &Value) -> Option<Obj> {
 // ── ELITE BREACH ────────────────────────────────────────────────────────────────────────────────────────────────
 
 const EG_KINDS: &[&str] = &[
-    "open", "in", "down", "home", "hit", "pick", "surplus", "vote", "cant", "buy", "lping", "ping",
-    "bequest", "forsake", "pz", "fell", "use", "vt", "clk", "spec", "void", "claimed", "heal",
-    "tonic", "mast", "wkpaid", "yield", "rz", "pot",
+    "open", "in", "down", "home", "hit", "pick", "surplus", "vote", "cant", "buy", "lping", "ping", "bequest",
+    "forsake", "pz", "fell", "use", "vt", "clk", "spec", "void", "claimed", "heal", "tonic", "mast", "wkpaid", "yield",
+    "rz", "pot",
 ];
 const EG_OUT_KINDS: &[&str] = &[
-    "call", "st", "sg", "co", "fall", "down", "rd", "rcpt", "end", "no", "bd", "clk", "spec",
-    "efs", "ead", "emv", "ehp", "edie", "efl", "eb", "ecut", "etx", "emk", "eph", "efell", "eob",
-    "ez", "esay", "egust", "edark", "erail", "tell", "untell", "ebridge", "offer", "ask", "asked",
-    "tally", "egot", "run", "rise", "eping", "pz", "eheal", "toll", "eland", "efair",
+    "call", "st", "sg", "co", "fall", "down", "rd", "rcpt", "end", "no", "bd", "clk", "spec", "efs", "ead", "emv",
+    "ehp", "edie", "efl", "eb", "ecut", "etx", "emk", "eph", "efell", "eob", "ez", "esay", "egust", "edark", "erail",
+    "tell", "untell", "ebridge", "offer", "ask", "asked", "tally", "egot", "run", "rise", "eping", "pz", "eheal",
+    "toll", "eland", "efair",
 ];
 const EG_FAIR_WIRE_WORDS: &[&str] = &["blind", "speed", "air", "void"];
 const EG_STAGES: &[&str] = &["wait", "arrive", "trial", "closing", "rest", "end"];
-const EG_END_WORDS: &[&str] = &[
-    "tear",
-    "wipe",
-    "gone",
-    "last",
-    "empty",
-    "rehearsal",
-    "void",
-    "home",
-    "seal",
-];
+const EG_END_WORDS: &[&str] = &["tear", "wipe", "gone", "last", "empty", "rehearsal", "void", "home", "seal"];
 const EG_NO_WORDS: &[&str] = &[
     "the breach is closed",
     "the breach answers only to its company",
@@ -2029,34 +1776,14 @@ fn eg_stamp_ok(s: V, b: f64) -> bool {
     match a.first().and_then(Value::as_str) {
         Some("d") => a.len() == 4 && c(1) && c(2) && nn(3, 0.1, 80.0),
         Some("l") => a.len() == 6 && c(1) && c(2) && c(3) && c(4) && nn(5, 0.1, 80.0),
-        Some("c") => {
-            a.len() == 6
-                && c(1)
-                && c(2)
-                && nn(3, -4.0, 4.0)
-                && nn(4, 0.1, 80.0)
-                && nn(5, 1.0, 360.0)
-        }
-        Some("r") => {
-            a.len() == 5
-                && c(1)
-                && c(2)
-                && nn(3, 0.0, 80.0)
-                && nn(4, 0.1, 120.0)
-                && n(a.get(3)) < n(a.get(4))
-        }
+        Some("c") => a.len() == 6 && c(1) && c(2) && nn(3, -4.0, 4.0) && nn(4, 0.1, 80.0) && nn(5, 1.0, 360.0),
+        Some("r") => a.len() == 5 && c(1) && c(2) && nn(3, 0.0, 80.0) && nn(4, 0.1, 120.0) && n(a.get(3)) < n(a.get(4)),
         Some("a") => a.len() == 1,
         Some("h") => {
             a.len() >= 4
                 && (a.len() - 1) % 3 == 0
                 && a.len() <= 1 + 3 * 8
-                && (1..a.len()).all(|i| {
-                    if (i - 1) % 3 == 2 {
-                        nn(i, 0.1, 40.0)
-                    } else {
-                        c(i)
-                    }
-                })
+                && (1..a.len()).all(|i| if (i - 1) % 3 == 2 { nn(i, 0.1, 40.0) } else { c(i) })
         }
         _ => false,
     }
@@ -2070,12 +1797,7 @@ fn eg_site(s: V) -> Option<Value> {
         && ["x", "y", "z"].iter().all(|f| abs_le(gv(s, f), 1e7))
         && abs_le(gv(s, "yaw"), 8.0);
     ok.then(|| {
-        Value::Object(
-            ["px", "py", "x", "y", "z", "yaw"]
-                .iter()
-                .map(|f| ((*f).to_string(), cp(gv(s, f))))
-                .collect(),
-        )
+        Value::Object(["px", "py", "x", "y", "z", "yaw"].iter().map(|f| ((*f).to_string(), cp(gv(s, f)))).collect())
     })
 }
 
@@ -2086,16 +1808,8 @@ fn eg_company(co: V, full: bool) -> Option<Value> {
     for t in a {
         let tv = Some(t);
         let row = arr(tv)?;
-        let len_ok = if full {
-            row.len() == 10 || row.len() == 11
-        } else {
-            row.len() == 3
-        };
-        if !len_ok
-            || !id_ok(at(tv, 0))
-            || text(at(tv, 1)).is_none()
-            || !int_in(at(tv, 2), 1.0, EG_COMPANY_MAX)
-        {
+        let len_ok = if full { row.len() == 10 || row.len() == 11 } else { row.len() == 3 };
+        if !len_ok || !id_ok(at(tv, 0)) || text(at(tv, 1)).is_none() || !int_in(at(tv, 2), 1.0, EG_COMPANY_MAX) {
             return None;
         }
         if full {
@@ -2108,12 +1822,7 @@ fn eg_company(co: V, full: bool) -> Option<Value> {
             }
         }
         let mut r = vec![cp(at(tv, 0)), sanitize(&cp(at(tv, 1)))];
-        r.extend(
-            row.iter()
-                .skip(2)
-                .take(if full { usize::MAX } else { 1 })
-                .cloned(),
-        );
+        r.extend(row.iter().skip(2).take(if full { usize::MAX } else { 1 }).cloned());
         out.push(Value::Array(r));
     }
     let subs: Vec<V> = out.iter().map(|t| at(Some(t), 0)).collect();
@@ -2134,10 +1843,8 @@ fn eg_stage(m: &Value) -> Option<Obj> {
     if !ok {
         return None;
     }
-    let mut o: Obj = ["h", "sg", "sa", "su", "cl", "ca", "hw", "dn"]
-        .iter()
-        .map(|f| ((*f).to_string(), cp(g(f))))
-        .collect();
+    let mut o: Obj =
+        ["h", "sg", "sa", "su", "cl", "ca", "hw", "dn"].iter().map(|f| ((*f).to_string(), cp(g(f)))).collect();
     if gate_ms(g("tm")) {
         put(&mut o, "tm", cp(g("tm")));
     }
@@ -2165,12 +1872,7 @@ fn eg_body(t: V) -> Option<Value> {
         && eg_xz(i(14))
         && int_in(i(15), 0.0, 99.0)
         && eg_ms(i(16))
-        && (is_n(i(17), 0.0)
-            || int_in(
-                i(17),
-                L::EG_SIZE_WIRE_MIN as f64,
-                L::EG_SIZE_WIRE_MAX as f64,
-            ))
+        && (is_n(i(17), 0.0) || int_in(i(17), L::EG_SIZE_WIRE_MIN as f64, L::EG_SIZE_WIRE_MAX as f64))
         && eg_yaw(i(18));
     ok.then(|| cp(t))
 }
@@ -2179,17 +1881,13 @@ fn eg_body(t: V) -> Option<Value> {
 fn eg_radii(r: V, len: usize) -> Result<Option<Value>, ()> {
     match r {
         None => Ok(None),
-        Some(_) if len_is(r, len) && every(r, |v| num_in(Some(v), 0.0, EG_XZ_MAX)) => {
-            Ok(Some(cp(r)))
-        }
+        Some(_) if len_is(r, len) && every(r, |v| num_in(Some(v), 0.0, EG_XZ_MAX)) => Ok(Some(cp(r))),
         _ => Err(()),
     }
 }
 
 /// wire.js `egBlowW`: a blow with its FULL shape stamp.
-const BLOW_KEYS: &[&str] = &[
-    "i", "o", "s", "at", "wu", "p", "b", "el", "nm", "ch", "pu", "sp", "on", "ol", "y",
-];
+const BLOW_KEYS: &[&str] = &["i", "o", "s", "at", "wu", "p", "b", "el", "nm", "ch", "pu", "sp", "on", "ol", "y"];
 fn eg_blow(m: V) -> Option<Obj> {
     let g = |k: &str| gv(m, k);
     let ok = truthy(m)
@@ -2206,17 +1904,14 @@ fn eg_blow(m: V) -> Option<Obj> {
         && num_in(g("pu"), 0.0, 20.0)
         && int_in(g("sp"), 0.0, 60_000.0)
         && (nullish(g("on"))
-            || (arr(g("on")).is_some_and(|a| (1..=8).contains(&a.len()))
-                && every(g("on"), |x| id_ok(Some(x)))))
+            || (arr(g("on")).is_some_and(|a| (1..=8).contains(&a.len())) && every(g("on"), |x| id_ok(Some(x)))))
         && (nullish(g("ol")) || int_in(g("ol"), 1.0, L::EG_OUTLINE_WIRE_MAX as f64))
         && (nullish(g("y")) || eg_xz(g("y")));
     if !ok {
         return None;
     }
-    let mut o: Obj = ["i", "o", "s", "at", "wu", "p", "b", "ch", "pu", "sp"]
-        .iter()
-        .map(|f| ((*f).to_string(), cp(g(f))))
-        .collect();
+    let mut o: Obj =
+        ["i", "o", "s", "at", "wu", "p", "b", "ch", "pu", "sp"].iter().map(|f| ((*f).to_string(), cp(g(f)))).collect();
     put(&mut o, "el", cp(g("el").filter(|v| !v.is_null())));
     put(&mut o, "nm", eg_text(g("nm"), 48));
     for f in ["on", "ol", "y"] {
@@ -2243,10 +1938,8 @@ fn eg_zone(m: V) -> Option<Obj> {
     if !ok {
         return None;
     }
-    let mut o: Obj = ["i", "kind", "s", "from", "until", "p", "b"]
-        .iter()
-        .map(|f| ((*f).to_string(), cp(g(f))))
-        .collect();
+    let mut o: Obj =
+        ["i", "kind", "s", "from", "until", "p", "b"].iter().map(|f| ((*f).to_string(), cp(g(f)))).collect();
     put(&mut o, "el", cp(g("el").filter(|v| !v.is_null())));
     if !nullish(g("y")) {
         put(&mut o, "y", cp(g("y")));
@@ -2257,21 +1950,13 @@ fn eg_zone(m: V) -> Option<Obj> {
 /// wire.js `egTether`: `[a, b, kind, r]`.
 fn eg_tether(t: V) -> Option<Value> {
     let end = |v: V| int_in(v, 1.0, 1e9) || id_ok(v);
-    (len_is(t, 4)
-        && end(at(t, 0))
-        && end(at(t, 1))
-        && int_in(at(t, 2), 0.0, 9.0)
-        && int_in(at(t, 3), 0.0, 99_999.0))
-    .then(|| cp(t))
+    (len_is(t, 4) && end(at(t, 0)) && end(at(t, 1)) && int_in(at(t, 2), 0.0, 9.0) && int_in(at(t, 3), 0.0, 99_999.0))
+        .then(|| cp(t))
 }
 /// wire.js `egMarkW`: `[sub, mark, until, n]`.
 fn eg_mark(t: V) -> Option<Value> {
-    (len_is(t, 4)
-        && id_ok(at(t, 0))
-        && int_in(at(t, 1), 0.0, 15.0)
-        && eg_ms(at(t, 2))
-        && int_in(at(t, 3), 0.0, 9.0))
-    .then(|| cp(t))
+    (len_is(t, 4) && id_ok(at(t, 0)) && int_in(at(t, 1), 0.0, 15.0) && eg_ms(at(t, 2)) && int_in(at(t, 3), 0.0, 9.0))
+        .then(|| cp(t))
 }
 /// `m.f ?? []`.
 fn or_empty(v: V) -> Value {
@@ -2301,9 +1986,7 @@ fn eg_progress(pg: V) -> Value {
                 a.len() <= 12
                     && a.iter().all(|x| {
                         small(x)
-                            || x.as_array().is_some_and(|y| {
-                                y.len() <= 3 && y.iter().all(|z| finite(Some(z)).is_some())
-                            })
+                            || x.as_array().is_some_and(|y| y.len() <= 3 && y.iter().all(|z| finite(Some(z)).is_some()))
                     })
             }
             _ => false,
@@ -2327,30 +2010,19 @@ fn eg_run(t: V) -> Option<Value> {
         && len_le(i(5), 3)
         && every(i(5), |c| int_in(Some(c), 0.0, 9.0))
         && len_le(i(6), 32)
-        && every(i(6), |p| {
-            len_is(Some(p), 2)
-                && int_in(at(Some(p), 0), 0.0, 99.0)
-                && int_in(at(Some(p), 1), 1.0, 3.0)
-        })
+        && every(i(6), |p| len_is(Some(p), 2) && int_in(at(Some(p), 0), 0.0, 99.0) && int_in(at(Some(p), 1), 1.0, 3.0))
         && int_in(i(7), -1.0, 199.0)
-        && (len_is(t, 8)
-            || (len_le(i(8), EG_RUN_REL_MAX) && every(i(8), |w| int_in(Some(w), 1.0, 19_999.0))));
+        && (len_is(t, 8) || (len_le(i(8), EG_RUN_REL_MAX) && every(i(8), |w| int_in(Some(w), 1.0, 19_999.0))));
     ok.then(|| cp(t))
 }
 fn eg_decrees(a: V) -> Option<Value> {
-    all_of(a, 9, |p| {
-        (len_is(p, 2) && int_in(at(p, 0), 0.0, 31.0) && int_in(at(p, 1), 1.0, 2.0)).then(|| cp(p))
-    })
+    all_of(a, 9, |p| (len_is(p, 2) && int_in(at(p, 0), 0.0, 31.0) && int_in(at(p, 1), 1.0, 2.0)).then(|| cp(p)))
 }
 fn tally_n(v: V) -> bool {
     int_in(v, 0.0, EG_TALLY_WIRE_MAX)
 }
 fn subs_unique(rows: &Value) -> bool {
-    let subs: Vec<V> = arr(Some(rows))
-        .into_iter()
-        .flatten()
-        .map(|r| at(Some(r), 0))
-        .collect();
+    let subs: Vec<V> = arr(Some(rows)).into_iter().flatten().map(|r| at(Some(r), 0)).collect();
     unique(&subs)
 }
 /// wire.js `egChartW`: a Court's damage chart, most dealt first, no member twice.
@@ -2370,10 +2042,7 @@ fn eg_chart(a: V) -> Option<Value> {
             && tally_n(i(7));
         ok.then(|| cp(t))
     })?;
-    let sorted = arr(Some(&rows)).is_some_and(|r| {
-        r.windows(2)
-            .all(|w| n(at(Some(&w[1]), 2)) <= n(at(Some(&w[0]), 2)))
-    });
+    let sorted = arr(Some(&rows)).is_some_and(|r| r.windows(2).all(|w| n(at(Some(&w[1]), 2)) <= n(at(Some(&w[0]), 2))));
     (sorted && subs_unique(&rows)).then_some(rows)
 }
 /// wire.js `egTalliesW`: `[sub, dealt, healed]`, no member twice.
@@ -2422,10 +2091,7 @@ fn eg_in(m: &Value) -> Option<Obj> {
             Some(o)
         }
         "in" => {
-            let mut o = take(
-                eg_order(g("z")) && int_in(g("lv"), 1.0, L::GATE_LV_WIRE_MAX as f64),
-                &["z", "lv"],
-            )?;
+            let mut o = take(eg_order(g("z")) && int_in(g("lv"), 1.0, L::GATE_LV_WIRE_MAX as f64), &["z", "lv"])?;
             if int_in(g("bv"), 0.0, 999.0) {
                 put(&mut o, "bv", cp(g("bv")));
             }
@@ -2436,32 +2102,17 @@ fn eg_in(m: &Value) -> Option<Obj> {
         "rz" => take(id_ok(g("to")), &["to"]),
         "hit" => {
             // a blow the game server rolls carries its terms, and a miss goes as nothing
-            let terms = if int_in(g("r"), 0.0, 2.0) {
-                read_boss_terms(m, n(g("r")))
-            } else {
-                None
-            };
-            let ok = int_in(g("i"), 1.0, 1e9)
-                && int_in(g("q"), 0.0, 2_147_483_647.0)
-                && num_in(g("d"), 0.0, 1e6);
+            let terms = if int_in(g("r"), 0.0, 2.0) { read_boss_terms(m, n(g("r"))) } else { None };
+            let ok = int_in(g("i"), 1.0, 1e9) && int_in(g("q"), 0.0, 2_147_483_647.0) && num_in(g("d"), 0.0, 1e6);
             Some(merge(take(ok, &["i", "q", "d", "r"])?, terms?))
         }
         "pick" => take(int_in(g("v"), 0.0, 199.0), &["v"]),
         "surplus" => take(flag(g("use")), &["use"]),
-        "vote" => take(
-            text(g("q")).is_some_and(|q| lower(q, 1, 24, true)) && int_in(g("y"), 0.0, 9.0),
-            &["q", "y"],
-        ),
+        "vote" => take(text(g("q")).is_some_and(|q| lower(q, 1, 24, true)) && int_in(g("y"), 0.0, 9.0), &["q", "y"]),
         "cant" | "buy" => take(int_in(g("i"), 0.0, 2.0), &["i"]),
-        "lping" | "ping" => take(
-            eg_xz(g("x")) && eg_xz(g("z")) && int_in(g("w"), 0.0, 2.0),
-            &["x", "z", "w"],
-        ),
+        "lping" | "ping" => take(eg_xz(g("x")) && eg_xz(g("z")) && int_in(g("w"), 0.0, 2.0), &["x", "z", "w"]),
         "bequest" => take(int_in(g("v"), 0.0, 99.0), &["v"]),
-        "pz" => take(
-            int_in(g("i"), 0.0, 5.0) && (is_n(g("a"), 1.0) || is_n(g("a"), -1.0)),
-            &["i", "a"],
-        ),
+        "pz" => take(int_in(g("i"), 0.0, 5.0) && (is_n(g("a"), 1.0) || is_n(g("a"), -1.0)), &["i", "a"]),
         "use" => take(int_in(g("i"), 0.0, 7.0), &["i"]),
         "vt" => take(int_in(g("v"), 0.0, L::BODY_WORD_MAX as f64), &["v"]),
         "clk" => {
@@ -2473,13 +2124,8 @@ fn eg_in(m: &Value) -> Option<Obj> {
         }
         "void" => take(eg_order(g("z")), &["z"]),
         "claimed" => {
-            let w = if nullish(g("w")) {
-                json!(0)
-            } else {
-                cp(g("w"))
-            };
-            let ok =
-                eg_b(g("b")) && one_of(g("q"), &["w", "x", "v"]) && int_in(Some(&w), 0.0, 19_999.0);
+            let w = if nullish(g("w")) { json!(0) } else { cp(g("w")) };
+            let ok = eg_b(g("b")) && one_of(g("q"), &["w", "x", "v"]) && int_in(Some(&w), 0.0, 19_999.0);
             let mut o = take(ok, &["b", "q"])?;
             put(&mut o, "w", w);
             Some(o)
@@ -2506,9 +2152,7 @@ fn eg_spec(sp: V, h: V) -> Option<Value> {
         && int_in(Some(&geo), 0.0, 8.0);
     // shortcut: serde's JSON text stands in for JSON.stringify's (they differ only in a float's exponent form, so
     // only a spec within a few characters of the bound could be judged otherwise); upgrade if a fixture shows one
-    let len = serde_json::to_string(sp?)
-        .map(|t| js_len(&t))
-        .unwrap_or(usize::MAX);
+    let len = serde_json::to_string(sp?).map(|t| js_len(&t)).unwrap_or(usize::MAX);
     (ok && len <= EG_SPEC_WIRE_MAX).then(|| cp(sp))
 }
 
@@ -2518,22 +2162,19 @@ pub fn valid_eg_out(m: &Value) -> Value {
         return Value::Null;
     }
     let keys: &[&str] = match text(get(m, "k")) {
-        Some("call") => &[
-            "k", "b", "o", "os", "seed", "op", "rh", "co", "site", "ew", "wg", "sg",
-        ],
+        Some("call") => &["k", "b", "o", "os", "seed", "op", "rh", "co", "site", "ew", "wg", "sg"],
         Some("st") => &[
-            "k", "b", "seed", "egv", "op", "wk", "h", "sg", "sa", "su", "cl", "ca", "hw", "dn",
-            "tm", "co", "rd", "rh", "dg", "end", "dc", "nx", "pr", "wg", "td", "sr", "geo", "ms",
-            "ca2", "mm", "rp", "sp", "as", "ds", "bb", "site",
+            "k", "b", "seed", "egv", "op", "wk", "h", "sg", "sa", "su", "cl", "ca", "hw", "dn", "tm", "co", "rd", "rh",
+            "dg", "end", "dc", "nx", "pr", "wg", "td", "sr", "geo", "ms", "ca2", "mm", "rp", "sp", "as", "ds", "bb",
+            "site",
         ],
         Some("fall") => &["k", "s", "n", "at", "fin"],
         Some("down") => &["k", "s", "n", "until"],
         Some("ead") => &["k", "a", "r", "at"],
         Some("edie") => &["k", "is", "w", "n", "at"],
-        Some("tell") => &[
-            "k", "i", "o", "s", "at", "wu", "p", "b", "el", "nm", "ch", "pu", "sp", "on", "ol",
-            "y", "sh",
-        ],
+        Some("tell") => {
+            &["k", "i", "o", "s", "at", "wu", "p", "b", "el", "nm", "ch", "pu", "sp", "on", "ol", "y", "sh"]
+        }
         _ => &[],
     };
     obj_or_null(eg_out(m).map(|o| order(o, keys)))
@@ -2618,23 +2259,15 @@ fn eg_out(m: &Value) -> Option<Obj> {
             });
             let ds = eg_tallies(Some(&or_empty(g("ds"))));
             let (geo, rp, sp) = (or_zero(g("geo")), or_zero(g("rp")), or_zero(g("sp")));
-            let ok = int_in(Some(&geo), 0.0, 8.0)
-                && int_in(Some(&rp), 0.0, 1e8)
-                && int_in(Some(&sp), 0.0, 9.0);
+            let ok = int_in(Some(&geo), 0.0, 8.0) && int_in(Some(&rp), 0.0, 1e8) && int_in(Some(&sp), 0.0, 9.0);
             let (dc, nx, ms, mm, as_, ds) = (dc?, nx?, ms?, mm?, as_?, ds?);
             if !ok {
                 return None;
             }
             let sr = or_empty(g("sr"));
-            let sr_ok = len_le(Some(&sr), 8)
-                && every(Some(&sr), |x| {
-                    x.as_str().is_some_and(|s| lower(s, 0, 16, false))
-                });
-            if !sr_ok
-                || !re_or_empty(g("pr"), 16)
-                || !re_or_empty(g("td"), 16)
-                || !re_or_empty(g("ca2"), 8)
-            {
+            let sr_ok =
+                len_le(Some(&sr), 8) && every(Some(&sr), |x| x.as_str().is_some_and(|s| lower(s, 0, 16, false)));
+            if !sr_ok || !re_or_empty(g("pr"), 16) || !re_or_empty(g("td"), 16) || !re_or_empty(g("ca2"), 8) {
                 return None;
             }
             let mut o = merge(with("st", m, &["b", "seed", "egv", "op", "wk"]), st);
@@ -2673,10 +2306,7 @@ fn eg_out(m: &Value) -> Option<Obj> {
         }
         "fall" | "down" => {
             let when = if k == "fall" { "at" } else { "until" };
-            let mut o = take(
-                id_ok(g("s")) && text(g("n")).is_some() && gate_ms(g(when)),
-                &["s", when],
-            )?;
+            let mut o = take(id_ok(g("s")) && text(g("n")).is_some() && gate_ms(g(when)), &["s", when])?;
             put(&mut o, "n", sanitize(&cp(g("n"))));
             if k == "fall" {
                 put(&mut o, "fin", one_if(g("fin")));
@@ -2684,11 +2314,7 @@ fn eg_out(m: &Value) -> Option<Obj> {
             Some(o)
         }
         "rd" => {
-            let dm = if g("dm").is_none() {
-                None
-            } else {
-                eg_chart(g("dm"))
-            };
+            let dm = if g("dm").is_none() { None } else { eg_chart(g("dm")) };
             let gg = or_zero(g("g"));
             let ok = int_in(g("w"), 1.0, EG_HALL)
                 && int_in(g("h"), 1.0, EG_HALL)
@@ -2707,15 +2333,8 @@ fn eg_out(m: &Value) -> Option<Obj> {
         "rcpt" => take(receipt(g("r"), "e1", EG_RECEIPT_WIRE_MAX), &["r"]),
         "end" => {
             let ds = eg_tallies(Some(&or_empty(g("ds")))).unwrap_or_else(|| json!([]));
-            let dm = if g("dm").is_none() {
-                None
-            } else {
-                eg_chart(g("dm"))
-            };
-            let mut o = take(
-                one_of(g("why"), EG_END_WORDS) && gate_ms(g("at")),
-                &["why", "at"],
-            )?;
+            let dm = if g("dm").is_none() { None } else { eg_chart(g("dm")) };
+            let mut o = take(one_of(g("why"), EG_END_WORDS) && gate_ms(g("at")), &["why", "at"])?;
             put(&mut o, "ds", ds);
             if let Some(dm) = dm.filter(|d| !arr(Some(d)).is_some_and(Vec::is_empty)) {
                 put(&mut o, "dm", dm);
@@ -2724,10 +2343,7 @@ fn eg_out(m: &Value) -> Option<Obj> {
         }
         "no" => take(one_of(g("m"), EG_NO_WORDS), &["m"]),
         "bd" => take(true, &[]),
-        "clk" => take(
-            int_in(g("c"), 0.0, 2_147_483_647.0) && gate_ms(g("now")),
-            &["c", "now"],
-        ),
+        "clk" => take(int_in(g("c"), 0.0, 2_147_483_647.0) && gate_ms(g("now")), &["c", "now"]),
         "spec" => {
             let ok = int_in(g("egv"), 1.0, 999.0) && int_in(g("h"), 1.0, EG_HALL);
             let sp = if ok { eg_spec(g("sp"), g("h")) } else { None }?;
@@ -2737,14 +2353,10 @@ fn eg_out(m: &Value) -> Option<Obj> {
         }
         "efs" => {
             let b = all_of(g("b"), EG_WIRE_BODIES_MAX, eg_body);
-            let bl = all_of(Some(&or_empty(g("bl"))), EG_WIRE_BLOWS_MAX, |x| {
-                eg_blow(x).map(Value::Object)
-            });
+            let bl = all_of(Some(&or_empty(g("bl"))), EG_WIRE_BLOWS_MAX, |x| eg_blow(x).map(Value::Object));
             let tx = all_of(Some(&or_empty(g("tx"))), EG_WIRE_LIST_MAX, eg_tether);
             let mk = all_of(Some(&or_empty(g("mk"))), EG_WIRE_LIST_MAX, eg_mark);
-            let zs = all_of(Some(&or_empty(g("zs"))), EG_WIRE_LIST_MAX, |x| {
-                eg_zone(x).map(Value::Object)
-            });
+            let zs = all_of(Some(&or_empty(g("zs"))), EG_WIRE_LIST_MAX, |x| eg_zone(x).map(Value::Object));
             let b = b?;
             let r = eg_radii(g("r"), arr(Some(&b)).map_or(0, Vec::len)).ok()?;
             let (bl, tx, mk, zs) = (bl?, tx?, mk?, zs?);
@@ -2789,8 +2401,7 @@ fn eg_out(m: &Value) -> Option<Obj> {
         }
         "ehp" => {
             let h = all_of(g("h"), EG_WIRE_BODIES_MAX, |t| {
-                (len_is(t, 2) && int_in(at(t, 0), 1.0, 1e9) && int_in(at(t, 1), 0.0, EG_HP_MAX))
-                    .then(|| cp(t))
+                (len_is(t, 2) && int_in(at(t, 0), 1.0, 1e9) && int_in(at(t, 1), 0.0, EG_HP_MAX)).then(|| cp(t))
             })?;
             let mut o = with("ehp", m, &[]);
             put(&mut o, "h", h);
@@ -2805,10 +2416,7 @@ fn eg_out(m: &Value) -> Option<Obj> {
             put(&mut o, "n", eg_text(g("n"), 48));
             Some(o)
         }
-        "efl" => take(
-            int_in(g("i"), 1.0, 1e9) && int_in(g("fl"), 0.0, 65535.0),
-            &["i", "fl"],
-        ),
+        "efl" => take(int_in(g("i"), 1.0, 1e9) && int_in(g("fl"), 0.0, 65535.0), &["i", "fl"]),
         "eb" => Some(merge(with("eb", m, &[]), eg_blow(Some(m))?)),
         "ecut" => {
             let mut o = take(int_in(g("i"), 1.0, 1e9), &["i"])?;
@@ -2834,19 +2442,13 @@ fn eg_out(m: &Value) -> Option<Obj> {
             put(&mut o, "m", mk);
             Some(o)
         }
-        "eph" => take(
-            int_in(g("i"), 1.0, 1e9) && int_in(g("ph"), 1.0, 3.0),
-            &["i", "ph"],
-        ),
+        "eph" => take(int_in(g("i"), 1.0, 1e9) && int_in(g("ph"), 1.0, 3.0), &["i", "ph"]),
         "efell" => {
             let mut o = take(int_in(g("i"), 1.0, 1e9) && gate_ms(g("at")), &["i", "at"])?;
             put(&mut o, "n", eg_text(g("n"), 48));
             Some(o)
         }
-        "eob" => take(
-            int_in(g("i"), 1.0, 1e9) && int_in(g("st"), 0.0, 99.0) && gate_ms(g("at")),
-            &["i", "st", "at"],
-        ),
+        "eob" => take(int_in(g("i"), 1.0, 1e9) && int_in(g("st"), 0.0, 99.0) && gate_ms(g("at")), &["i", "st", "at"]),
         "ez" => Some(merge(with("ez", m, &[]), eg_zone(Some(m))?)),
         "esay" => {
             let mut o = take(one_of(g("w"), EG_SAY_KEYS), &["w"])?;
@@ -2880,25 +2482,18 @@ fn eg_out(m: &Value) -> Option<Obj> {
         }
         "offer" => {
             let nn = or_zero(g("n"));
-            let ok = len_le(g("v"), 6)
-                && every(g("v"), |c| int_in(Some(c), 0.0, 199.0))
-                && int_in(Some(&nn), 0.0, 9.0);
+            let ok = len_le(g("v"), 6) && every(g("v"), |c| int_in(Some(c), 0.0, 199.0)) && int_in(Some(&nn), 0.0, 9.0);
             let mut o = take(ok, &["v"])?;
             put(&mut o, "n", nn);
             Some(o)
         }
         "ask" => {
-            let ok = q_word()
-                && len_le(g("o"), 4)
-                && every(g("o"), |x| int_in(Some(x), 0.0, 99.0))
-                && gate_ms(g("until"));
+            let ok =
+                q_word() && len_le(g("o"), 4) && every(g("o"), |x| int_in(Some(x), 0.0, 99.0)) && gate_ms(g("until"));
             take(ok, &["q", "o", "until"])
         }
         "asked" => take(q_word() && int_in(g("r"), -1.0, 9.0), &["q", "r"]),
-        "tally" => take(
-            q_word() && len_le(g("v"), 8) && every(g("v"), |x| int_in(Some(x), 0.0, 9.0)),
-            &["q", "v"],
-        ),
+        "tally" => take(q_word() && len_le(g("v"), 8) && every(g("v"), |x| int_in(Some(x), 0.0, 9.0)), &["q", "v"]),
         "egot" => {
             if !one_of(g("w"), EG_GOT_WORDS) {
                 return None;
@@ -2952,14 +2547,8 @@ fn eg_out(m: &Value) -> Option<Obj> {
             put(&mut o, "why", if why { cp(g("why")) } else { json!("") });
             Some(o)
         }
-        "toll" => take(
-            int_in(g("q"), 1.0, L::EG_TOLL_WIRE_MAX as f64) && int_in(g("h"), 1.0, EG_HALL),
-            &["q", "h"],
-        ),
-        "eland" => take(
-            int_in(g("i"), 1.0, 1e9) && int_in(g("d"), 0.0, EG_HP_MAX),
-            &["i", "d"],
-        ),
+        "toll" => take(int_in(g("q"), 1.0, L::EG_TOLL_WIRE_MAX as f64) && int_in(g("h"), 1.0, EG_HALL), &["q", "h"]),
+        "eland" => take(int_in(g("i"), 1.0, 1e9) && int_in(g("d"), 0.0, EG_HP_MAX), &["i", "d"]),
         "efair" => take(one_of(g("w"), EG_FAIR_WIRE_WORDS), &["w"]),
         _ => None,
     }

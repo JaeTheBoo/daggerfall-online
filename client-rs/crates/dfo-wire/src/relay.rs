@@ -28,12 +28,9 @@ mod client;
 mod server;
 
 pub use client::{
-    parse_client, Chat, ClientToRelay, Find, Hello, Order, QuestShare, Refusal, Roll,
-    CHAT_LINE_CHANNELS, LIVE_EVENTS,
+    parse_client, Chat, ClientToRelay, Find, Hello, Order, QuestShare, Refusal, Roll, CHAT_LINE_CHANNELS, LIVE_EVENTS,
 };
-pub use server::{
-    parse_relay, parse_relay_value, unbatch, Ignored, Join, RelayToClient, Said, Until,
-};
+pub use server::{parse_relay, parse_relay_value, unbatch, Ignored, Join, RelayToClient, Said, Until};
 
 use serde::{Deserialize, Serialize, Serializer};
 use serde_json::{Map, Value};
@@ -88,15 +85,9 @@ pub fn js_ordered(v: Value) -> Value {
                     .flatten()
                     .filter(|n| *n < u32::MAX as u64)
             };
-            let (mut ix, rest): (Vec<_>, Vec<_>) =
-                m.into_iter().partition(|(k, _)| index(k).is_some());
+            let (mut ix, rest): (Vec<_>, Vec<_>) = m.into_iter().partition(|(k, _)| index(k).is_some());
             ix.sort_by_key(|(k, _)| index(k));
-            Value::Object(
-                ix.into_iter()
-                    .chain(rest)
-                    .map(|(k, v)| (k, js_ordered(v)))
-                    .collect(),
-            )
+            Value::Object(ix.into_iter().chain(rest).map(|(k, v)| (k, js_ordered(v))).collect())
         }
         v => v,
     }
@@ -119,9 +110,7 @@ pub(crate) fn integer(v: Option<&Value>) -> Option<f64> {
 
 /// The safe integer a JSON value holds (`Number.isSafeInteger`).
 pub(crate) fn safe_int(v: Option<&Value>) -> Option<i64> {
-    integer(v)
-        .filter(|f| f.abs() <= 9_007_199_254_740_991.0)
-        .map(|f| f as i64)
+    integer(v).filter(|f| f.abs() <= 9_007_199_254_740_991.0).map(|f| f as i64)
 }
 
 /// Is this value a JSON object that is not an array (the JS's `v && typeof v === 'object' && !Array.isArray(v)`)?

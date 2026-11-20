@@ -228,11 +228,7 @@ fn json_len(v: &Value) -> usize {
         Value::String(s) => json_str_len(s),
         Value::Array(a) => 2 + a.iter().map(json_len).sum::<usize>() + a.len().saturating_sub(1),
         Value::Object(o) => {
-            2 + o
-                .iter()
-                .map(|(k, v)| json_str_len(k) + 1 + json_len(v))
-                .sum::<usize>()
-                + o.len().saturating_sub(1)
+            2 + o.iter().map(|(k, v)| json_str_len(k) + 1 + json_len(v)).sum::<usize>() + o.len().saturating_sub(1)
         }
     }
 }
@@ -273,11 +269,7 @@ fn js_number(f: f64) -> String {
         format!("0.{}{digits}", "0".repeat((-n) as usize))
     } else {
         let (a, b) = digits.split_at(1);
-        let frac = if b.is_empty() {
-            String::new()
-        } else {
-            format!(".{b}")
-        };
+        let frac = if b.is_empty() { String::new() } else { format!(".{b}") };
         let es = if n > 0 { "+" } else { "-" };
         format!("{a}{frac}e{es}{}", (n - 1).abs())
     };
@@ -291,9 +283,7 @@ pub(crate) fn valid_chat_item(v: &Value) -> bool {
     if o.is_empty() || o.len() > 48 {
         return false;
     }
-    if o.keys()
-        .any(|k| k.is_empty() || js_len(k) > 128 || k == "__proto__")
-    {
+    if o.keys().any(|k| k.is_empty() || js_len(k) > 128 || k == "__proto__") {
         return false;
     }
     json_len(v) <= CHAT_ITEM_MAX as usize
@@ -344,16 +334,13 @@ pub fn valid_roll(v: &Value) -> Value {
 
 /// `wire.js` validLiveEvent: a known event word and a positive safe-integer stamp.
 pub fn valid_live_event(v: &Value) -> Value {
-    let ok = word_of(v.get("kind"), &LIVE_EVENTS).is_some()
-        && safe_int(v.get("at")).is_some_and(|at| at > 0);
+    let ok = word_of(v.get("kind"), &LIVE_EVENTS).is_some() && safe_int(v.get("at")).is_some_and(|at| at > 0);
     Value::Bool(ok)
 }
 
 /// `wire.js` mutedUntilOf: a `muted` frame's `until`, a safe integer from 0, or null.
 pub fn muted_until_of(v: &Value) -> Value {
-    safe_int(v.get("until"))
-        .filter(|u| *u >= 0)
-        .map_or(Value::Null, Value::from)
+    safe_int(v.get("until")).filter(|u| *u >= 0).map_or(Value::Null, Value::from)
 }
 
 /// `identityToken.js` seatTitleClaimOk: [seat key 0..2^32-1, Season 0..9999].
@@ -385,9 +372,8 @@ pub fn read_badge(v: &Value) -> Value {
     let mut out = Map::new();
     out.insert("title".into(), title.map_or(Value::Null, Value::from));
     out.insert("glyphs".into(), Value::from(glyphs));
-    if let Some((key, season)) = title
-        .filter(|t| CLAIMED_TITLES.contains(t))
-        .and_then(|_| seat_title_claim(v.get("ts")))
+    if let Some((key, season)) =
+        title.filter(|t| CLAIMED_TITLES.contains(t)).and_then(|_| seat_title_claim(v.get("ts")))
     {
         out.insert("ts".into(), Value::from(vec![key, season]));
     }
@@ -448,11 +434,7 @@ pub fn read_icon(v: &Value) -> Value {
 
 /// `wire.js` readRibbon: two different whole indexes of HERALDRY_COLOURS (`heraldryLaw.js` ribbonClaimOk), or null.
 pub fn read_ribbon(v: &Value) -> Value {
-    let Some(rb) = v
-        .get("rb")
-        .and_then(Value::as_array)
-        .filter(|a| a.len() == 2)
-    else {
+    let Some(rb) = v.get("rb").and_then(Value::as_array).filter(|a| a.len() == 2) else {
         return Value::Null;
     };
     let idx = |i: usize| integer(rb.get(i)).filter(|x| (0.0..HERALDRY_COLOURS_LEN).contains(x));
@@ -464,22 +446,13 @@ pub fn read_ribbon(v: &Value) -> Value {
 
 /// `wire.js` readRenown: a level 1..RENOWN_MAX (`identityToken.js` renownIssuable), or null.
 pub fn read_renown(v: &Value) -> Value {
-    safe_int(v.get("lv"))
-        .filter(|lv| (1.0..=RENOWN_MAX).contains(&(*lv as f64)))
-        .map_or(Value::Null, Value::from)
+    safe_int(v.get("lv")).filter(|lv| (1.0..=RENOWN_MAX).contains(&(*lv as f64))).map_or(Value::Null, Value::from)
 }
 
 /// `wire.js` readGuildTag: a tag of 2..4 of A-Z0-9 (`guildLaw.js` GUILD_TAG_RE), or null.
 pub fn read_guild_tag(v: &Value) -> Value {
-    let ok = |s: &&str| {
-        (2..=4).contains(&s.len())
-            && s.bytes()
-                .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit())
-    };
-    v.get("gt")
-        .and_then(Value::as_str)
-        .filter(ok)
-        .map_or(Value::Null, Value::from)
+    let ok = |s: &&str| (2..=4).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_uppercase() || b.is_ascii_digit());
+    v.get("gt").and_then(Value::as_str).filter(ok).map_or(Value::Null, Value::from)
 }
 
 /// `\p{L}`, as near as std gets: Alphabetic less the letter numbers and the circled letters.
@@ -534,8 +507,7 @@ pub fn read_house(v: &Value) -> Value {
         h.insert("hb".into(), num(1.0));
     }
     if let Some(hg) = row.get("hg") {
-        let Some(g) = safe_int(Some(hg)).filter(|g| (2.0..=HOUSE_GEN_MAX).contains(&(*g as f64)))
-        else {
+        let Some(g) = safe_int(Some(hg)).filter(|g| (2.0..=HOUSE_GEN_MAX).contains(&(*g as f64))) else {
             return Value::Null;
         };
         h.insert("hg".into(), Value::from(g));
@@ -546,12 +518,7 @@ pub fn read_house(v: &Value) -> Value {
 /// `wire.js` subOf: the account id (`ID_RE`: 4..40 of A-Za-z0-9_-) a row carries, or null.
 pub fn sub_of(v: &Value) -> Value {
     let ok = |s: &&str| {
-        (4..=40).contains(&s.len())
-            && s.bytes()
-                .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+        (4..=40).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
     };
-    v.get("sub")
-        .and_then(Value::as_str)
-        .filter(ok)
-        .map_or(Value::Null, Value::from)
+    v.get("sub").and_then(Value::as_str).filter(ok).map_or(Value::Null, Value::from)
 }

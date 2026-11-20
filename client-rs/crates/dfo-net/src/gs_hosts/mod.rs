@@ -148,11 +148,7 @@ impl GsHosts {
     }
 
     fn vitals_ctx(&self, mode: Mode) -> vitals::VitalsCtx {
-        vitals::VitalsCtx {
-            live: self.foes.live(),
-            mode,
-            cast_seen: self.magic.seen(),
-        }
+        vitals::VitalsCtx { live: self.foes.live(), mode, cast_seen: self.magic.seen() }
     }
 
     /// The socket closed or left the room (`connect`, `onclose`): every host stops but the magic one, which the JS
@@ -240,10 +236,7 @@ impl GsHosts {
                 if let Some((_, seed)) = open {
                     game.open_door(seed);
                 }
-                let landed = self
-                    .foes
-                    .harm(f, in_dungeon)
-                    .is_some_and(|e| game.event(HostEvent::Foes(e)));
+                let landed = self.foes.harm(f, in_dungeon).is_some_and(|e| game.event(HostEvent::Foes(e)));
                 if !landed {
                     if let Some(e) = self.led.harm(f, mode, game.led()) {
                         game.event(HostEvent::Led(e));
@@ -303,13 +296,7 @@ impl GsHosts {
 
     /// The hosts that pump with the session's own while the socket is open (`gsShadowHost.js` pump: vitals, led,
     /// wear), as [`GsSession::after_update_with`] hands them the session.
-    pub fn pump(
-        &mut self,
-        at: &led::LedPump,
-        wear_now: &wear::WearNow,
-        game: &mut dyn Game,
-        gs: &mut GsSession,
-    ) {
+    pub fn pump(&mut self, at: &led::LedPump, wear_now: &wear::WearNow, game: &mut dyn Game, gs: &mut GsSession) {
         let send = &mut |f: &Value| gs.send_frame(f);
         let vc = self.vitals_ctx(at.mode);
         self.vitals.pump(at.now, &vc, game.vitals(), send);

@@ -8,11 +8,10 @@ use serde_json::{Map, Value};
 
 use super::num;
 use crate::relay::limits::{
-    CHAT_MAX, CLIMB_MOVE_RISE_MAX, CLIMB_MOVE_TIME_MAX, FOOT_SKINS, HORSE_LOOK_MAX,
-    KILL_FX_HEIGHT_MAX, MAX_LOOK_ITEMS, NAME_MAX, POSE_ABOARD_LOCAL_MAX, POSE_ABOARD_OWNER_MAX,
-    POSE_ABOARD_SLOTS, POSE_BOUND, POSE_CAST_ELEMENTS, POSE_CAST_RANGES, POSE_GATHER_ACTS,
-    POSE_GATHER_BEAT_MAX, POSE_GATHER_BEAT_MIN, POSE_GATHER_THROW_MAX, POSE_RIDE_OFF_MAX,
-    POSE_RIDE_SPRITES, POSE_SEAT_TOP_MAX, POSE_TS_MOD, POSE_Y_BOUND,
+    CHAT_MAX, CLIMB_MOVE_RISE_MAX, CLIMB_MOVE_TIME_MAX, FOOT_SKINS, HORSE_LOOK_MAX, KILL_FX_HEIGHT_MAX, MAX_LOOK_ITEMS,
+    NAME_MAX, POSE_ABOARD_LOCAL_MAX, POSE_ABOARD_OWNER_MAX, POSE_ABOARD_SLOTS, POSE_BOUND, POSE_CAST_ELEMENTS,
+    POSE_CAST_RANGES, POSE_GATHER_ACTS, POSE_GATHER_BEAT_MAX, POSE_GATHER_BEAT_MIN, POSE_GATHER_THROW_MAX,
+    POSE_RIDE_OFF_MAX, POSE_RIDE_SPRITES, POSE_SEAT_TOP_MAX, POSE_TS_MOD, POSE_Y_BOUND,
 };
 use crate::relay::{finite, integer, js_len};
 
@@ -57,11 +56,7 @@ pub fn js_number_string(f: f64) -> String {
     } else {
         let (a, b) = digits.split_at(1);
         let e = n - 1;
-        let frac = if b.is_empty() {
-            String::new()
-        } else {
-            format!(".{b}")
-        };
+        let frac = if b.is_empty() { String::new() } else { format!(".{b}") };
         format!("{a}{frac}e{}{}", if e >= 0 { "+" } else { "-" }, e.abs())
     };
     format!("{sign}{body}")
@@ -74,17 +69,9 @@ pub fn js_string(v: &Value) -> String {
         Value::Bool(b) => b.to_string(),
         Value::Number(n) => js_number_string(n.as_f64().unwrap_or(0.0)),
         Value::String(s) => s.clone(),
-        Value::Array(a) => a
-            .iter()
-            .map(|x| {
-                if x.is_null() {
-                    String::new()
-                } else {
-                    js_string(x)
-                }
-            })
-            .collect::<Vec<_>>()
-            .join(","),
+        Value::Array(a) => {
+            a.iter().map(|x| if x.is_null() { String::new() } else { js_string(x) }).collect::<Vec<_>>().join(",")
+        }
         Value::Object(_) => "[object Object]".into(),
     }
 }
@@ -103,13 +90,7 @@ fn js_space(c: char) -> bool {
     matches!(
         c,
         '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'
-            ..='\u{200a}'
-                | '\u{2028}'
-                | '\u{2029}'
-                | '\u{202f}'
-                | '\u{205f}'
-                | '\u{3000}'
-                | '\u{feff}'
+            ..='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}'
     )
 }
 
@@ -202,10 +183,7 @@ fn ride_of(out: &mut Map<String, Value>, p: &Map<String, Value>) {
         return;
     }
     out.insert("rd".into(), num(r));
-    out.insert(
-        "rv".into(),
-        num(uint(p.get("rv"), (POSE_RIDE_SPRITES - 1) as f64).unwrap_or(0.0)),
-    );
+    out.insert("rv".into(), num(uint(p.get("rv"), (POSE_RIDE_SPRITES - 1) as f64).unwrap_or(0.0)));
     if uint(p.get("hs"), 1.0).is_some_and(|f| f != 0.0) {
         out.insert("hs".into(), num(1.0));
     }
@@ -271,11 +249,8 @@ fn ridden_of(out: &mut Map<String, Value>, pl: Option<&Value>) {
     let Some(i) = int_in(a.first(), 0.0, 255.0) else {
         return;
     };
-    let offs: Vec<f64> = a[1..]
-        .iter()
-        .filter_map(|v| finite(Some(v)))
-        .filter(|f| f.abs() <= POSE_RIDE_OFF_MAX as f64)
-        .collect();
+    let offs: Vec<f64> =
+        a[1..].iter().filter_map(|v| finite(Some(v))).filter(|f| f.abs() <= POSE_RIDE_OFF_MAX as f64).collect();
     if offs.len() != 3 {
         return;
     }
@@ -289,21 +264,14 @@ pub fn valid_aboard(ab: &Value) -> Value {
     let Some(a) = ab.as_array().filter(|a| a.len() == 5) else {
         return Value::Null;
     };
-    let Some(owner) = a[0]
-        .as_str()
-        .filter(|s| !s.is_empty() && js_len(s) <= POSE_ABOARD_OWNER_MAX as usize)
-    else {
+    let Some(owner) = a[0].as_str().filter(|s| !s.is_empty() && js_len(s) <= POSE_ABOARD_OWNER_MAX as usize) else {
         return Value::Null;
     };
-    let Some(slot) = integer(a.get(1)).filter(|f| *f >= 0.0 && *f < POSE_ABOARD_SLOTS as f64)
-    else {
+    let Some(slot) = integer(a.get(1)).filter(|f| *f >= 0.0 && *f < POSE_ABOARD_SLOTS as f64) else {
         return Value::Null;
     };
-    let xyz: Vec<f64> = a[2..]
-        .iter()
-        .filter_map(|v| finite(Some(v)))
-        .filter(|f| f.abs() <= POSE_ABOARD_LOCAL_MAX as f64)
-        .collect();
+    let xyz: Vec<f64> =
+        a[2..].iter().filter_map(|v| finite(Some(v))).filter(|f| f.abs() <= POSE_ABOARD_LOCAL_MAX as f64).collect();
     if xyz.len() != 3 {
         return Value::Null;
     }
@@ -317,11 +285,7 @@ fn gather_of(out: &mut Map<String, Value>, p: &Map<String, Value>) {
     if let Some(ga) = ga {
         out.insert("ga".into(), num(ga));
     }
-    if let Some(gb) = int_in(
-        p.get("gb"),
-        POSE_GATHER_BEAT_MIN as f64,
-        POSE_GATHER_BEAT_MAX as f64,
-    ) {
+    if let Some(gb) = int_in(p.get("gb"), POSE_GATHER_BEAT_MIN as f64, POSE_GATHER_BEAT_MAX as f64) {
         out.insert("gb".into(), num(gb));
     }
     if let (Some(_), Some(gm)) = (ga, int_in(p.get("gm"), 1.0, POSE_GATHER_THROW_MAX as f64)) {
@@ -336,9 +300,7 @@ pub fn valid_pose(v: &Value) -> Value {
         return Value::Null;
     };
     let f = |k: &str| finite(p.get(k));
-    let (Some(x), Some(y), Some(z), Some(yaw), Some(_)) =
-        (f("x"), f("y"), f("z"), f("yaw"), f("pitch"))
-    else {
+    let (Some(x), Some(y), Some(z), Some(yaw), Some(_)) = (f("x"), f("y"), f("z"), f("yaw"), f("pitch")) else {
         return Value::Null;
     };
     if x.abs() > POSE_BOUND as f64 || z.abs() > POSE_BOUND as f64 || y.abs() > POSE_Y_BOUND as f64 {
@@ -421,17 +383,11 @@ pub fn valid_pose(v: &Value) -> Value {
 // validLook (wire.js), validLookItem, and the appearance law (appearanceLaw.js) an item's `ap` answers to.
 
 /// `wire.js` LOOK_GROUPS.
-const LOOK_GROUPS: [&str; 5] = [
-    "MensClothing",
-    "WomensClothing",
-    "Armor",
-    "Weapons",
-    "Jewellery",
-];
+const LOOK_GROUPS: [&str; 5] = ["MensClothing", "WomensClothing", "Armor", "Weapons", "Jewellery"];
 /// `wire.js` LOOK_GLOW_RE, spelled out: the thirteen words a glow may be.
 const LOOK_GLOWS: [&str; 13] = [
-    "fire1", "fire2", "fire3", "frost1", "frost2", "frost3", "shock1", "shock2", "shock3",
-    "arcane2", "brand2", "edge2", "gilded2",
+    "fire1", "fire2", "fire3", "frost1", "frost2", "frost3", "shock1", "shock2", "shock3", "arcane2", "brand2",
+    "edge2", "gilded2",
 ];
 /// `wire.js` LOOK_GLOW_SLOTS (`siege/siegeRef.js` SIEGE_HAND_SLOTS).
 const LOOK_GLOW_SLOTS: [f64; 2] = [19.0, 21.0];
@@ -483,20 +439,10 @@ const APPEARANCE_KINDS: [(i64, &str); 43] = [
     (526, "rightArm"),
 ];
 /// `appearanceLaw.js` ARMOR_TEMPLATES.
-const ARMOR_TEMPLATES: [i64; 23] = [
-    102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 515, 516, 517, 518, 519, 520, 521, 522,
-    523, 524, 525, 526,
-];
+const ARMOR_TEMPLATES: [i64; 23] =
+    [102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526];
 /// `appearanceLaw.js` LOOK_VARIANTS.
-const LOOK_VARIANTS: [(i64, i64); 7] = [
-    (102, 5),
-    (103, 2),
-    (104, 7),
-    (105, 5),
-    (106, 5),
-    (107, 6),
-    (108, 3),
-];
+const LOOK_VARIANTS: [(i64, i64); 7] = [(102, 5), (103, 2), (104, 7), (105, 5), (106, 5), (107, 6), (108, 3)];
 /// `systems/armorMaterials.js` ARMOR_MATERIAL's Leather, Chain and Iron.
 const LEATHER: i64 = 0x0000;
 const CHAIN: i64 = 0x0100;
@@ -504,20 +450,13 @@ const CHAIN2: i64 = 0x0103;
 const IRON: i64 = 0x0200;
 
 fn kind_of(t: i64) -> Option<&'static str> {
-    APPEARANCE_KINDS
-        .iter()
-        .find(|(k, _)| *k == t)
-        .map(|(_, v)| *v)
+    APPEARANCE_KINDS.iter().find(|(k, _)| *k == t).map(|(_, v)| *v)
 }
 
 /// `appearanceLaw.js` groupOfTemplate.
 fn group_of_template(t: i64) -> Option<&'static str> {
     kind_of(t)?;
-    Some(if ARMOR_TEMPLATES.contains(&t) {
-        "Armor"
-    } else {
-        "Weapons"
-    })
+    Some(if ARMOR_TEMPLATES.contains(&t) { "Armor" } else { "Weapons" })
 }
 
 /// `systems/armorMaterials.js` clampArmorVariant.
@@ -558,10 +497,7 @@ fn clamp_armor_variant(t: i64, m: i64, v: i64) -> i64 {
 
 /// `appearanceLaw.js` lookVariant.
 fn look_variant(t: i64, m: i64, v: i64) -> i64 {
-    let n = LOOK_VARIANTS
-        .iter()
-        .find(|(k, _)| *k == t)
-        .map_or(0, |(_, n)| *n);
+    let n = LOOK_VARIANTS.iter().find(|(k, _)| *k == t).map_or(0, |(_, n)| *n);
     if n == 0 {
         return 0;
     }
@@ -581,11 +517,7 @@ fn is_look(t: i64, m: i64, v: i64) -> bool {
     if !mat_ok {
         return false;
     }
-    let n = LOOK_VARIANTS
-        .iter()
-        .find(|(k, _)| *k == t)
-        .map_or(0, |(_, n)| *n)
-        .max(1);
+    let n = LOOK_VARIANTS.iter().find(|(k, _)| *k == t).map_or(0, |(_, n)| *n).max(1);
     // neverMinted: the chain boots' only look is their variant 1 (Chain2 never reaches here: no list holds it)
     let never = |v: i64| t == 108 && m == CHAIN && v != 1;
     (0..n).any(|i| look_variant(t, m, i) == v) && !never(v)
@@ -600,13 +532,8 @@ fn valid_wire_appearance(t_item: f64, group: &str, ap: Option<&Value>) -> Option
         return None;
     }
     let ti = t_item as i64;
-    let kind = if group_of_template(ti) == Some(group) {
-        kind_of(ti)
-    } else {
-        None
-    };
-    (kind.is_some() && kind == kind_of(t))
-        .then(|| Value::Array(vec![num(t as f64), num(m as f64), num(v as f64)]))
+    let kind = if group_of_template(ti) == Some(group) { kind_of(ti) } else { None };
+    (kind.is_some() && kind == kind_of(t)).then(|| Value::Array(vec![num(t as f64), num(m as f64), num(v as f64)]))
 }
 
 /// `wire.js` validLookItem: one equipped item as the doll art reads it, or nothing.
@@ -614,17 +541,10 @@ pub fn valid_look_item(it: &Value) -> Value {
     let Value::Object(it) = it else {
         return Value::Null;
     };
-    let (Some(ti), Some(slot)) = (
-        uint(it.get("templateIndex"), 65535.0),
-        uint(it.get("equipSlot"), 1e6),
-    ) else {
+    let (Some(ti), Some(slot)) = (uint(it.get("templateIndex"), 65535.0), uint(it.get("equipSlot"), 1e6)) else {
         return Value::Null;
     };
-    let Some(group) = it
-        .get("group")
-        .and_then(Value::as_str)
-        .filter(|g| LOOK_GROUPS.contains(g))
-    else {
+    let Some(group) = it.get("group").and_then(Value::as_str).filter(|g| LOOK_GROUPS.contains(g)) else {
         return Value::Null;
     };
     if slot >= MAX_LOOK_ITEMS as f64 {
@@ -663,23 +583,15 @@ pub fn valid_look(v: &Value) -> Value {
         Some(r) if (1..=16).contains(&r.len()) && r.bytes().all(|b| b.is_ascii_alphabetic()) => r,
         _ => "Breton",
     };
-    let gender = if look.get("gender").and_then(Value::as_str) == Some("female") {
-        "female"
-    } else {
-        "male"
-    };
+    let gender = if look.get("gender").and_then(Value::as_str) == Some("female") { "female" } else { "male" };
     let mut out = Map::new();
     out.insert("race".into(), Value::String(race.into()));
     out.insert("gender".into(), Value::String(gender.into()));
-    out.insert(
-        "faceIndex".into(),
-        num(uint(look.get("faceIndex"), 9.0).unwrap_or(0.0)),
-    );
+    out.insert("faceIndex".into(), num(uint(look.get("faceIndex"), 9.0).unwrap_or(0.0)));
     if let Some(c) = look.get("class").and_then(Value::as_str) {
         let t = js_trim(c);
         let shaped = (1..=32).contains(&t.len())
-            && t.bytes()
-                .all(|b| b.is_ascii_alphanumeric() || b == b'\'' || b == b' ' || b == b'-');
+            && t.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'\'' || b == b' ' || b == b'-');
         if shaped && caught_words(c).1.is_empty() {
             out.insert("class".into(), Value::String(t.into()));
         }
@@ -694,12 +606,9 @@ pub fn valid_look(v: &Value) -> Value {
         out.insert("hc".into(), num(1.0));
     }
     let items: Vec<Value> = match look.get("items") {
-        Some(Value::Array(a)) => a
-            .iter()
-            .map(valid_look_item)
-            .filter(|i| !i.is_null())
-            .take(MAX_LOOK_ITEMS as usize)
-            .collect(),
+        Some(Value::Array(a)) => {
+            a.iter().map(valid_look_item).filter(|i| !i.is_null()).take(MAX_LOOK_ITEMS as usize).collect()
+        }
         _ => Vec::new(),
     };
     out.insert("items".into(), Value::Array(items));
@@ -728,8 +637,7 @@ pub fn sanitize_name_str(name: &str) -> String {
     }
 }
 
-static INVISIBLE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"[\p{Cf}\x{FE00}-\x{FE0E}\x{E0100}-\x{E01EF}]"));
+static INVISIBLE: LazyLock<Regex> = LazyLock::new(|| re(r"[\p{Cf}\x{FE00}-\x{FE0E}\x{E0100}-\x{E01EF}]"));
 static EMOJI_PICTO: LazyLock<Regex> = LazyLock::new(|| re(r"\p{Extended_Pictographic}"));
 static MARK_STACK: LazyLock<Regex> = LazyLock::new(|| re(r"(\p{M}{3})\p{M}+"));
 
@@ -819,41 +727,28 @@ const TAILS: [&str; 10] = ["s", "es", "z", "er", "ers", "ed", "ing", "y", "ie", 
 
 /// `nameFilter.js` CRUDE.
 pub const CRUDE: [&str; 42] = [
-    "anus", "arse", "arsehole", "ass", "asshole", "bastard", "bitch", "bollock", "boner", "boob",
-    "bullshit", "clit", "cock", "cum", "cunt", "dick", "dickhead", "dildo", "dipshit", "dumbass",
-    "fuck", "jizz", "knob", "minge", "nonce", "penis", "piss", "prick", "pussy", "scrotum",
-    "semen", "shit", "shithead", "slut", "smegma", "spunk", "testicle", "tit", "twat", "vagina",
-    "wank", "whore",
+    "anus", "arse", "arsehole", "ass", "asshole", "bastard", "bitch", "bollock", "boner", "boob", "bullshit", "clit",
+    "cock", "cum", "cunt", "dick", "dickhead", "dildo", "dipshit", "dumbass", "fuck", "jizz", "knob", "minge", "nonce",
+    "penis", "piss", "prick", "pussy", "scrotum", "semen", "shit", "shithead", "slut", "smegma", "spunk", "testicle",
+    "tit", "twat", "vagina", "wank", "whore",
 ];
 
 /// `nameFilter.js` SLURS.
 pub const SLURS: [&str; 17] = [
-    "chink", "coon", "dyke", "fag", "faggot", "gook", "kike", "nig", "nigga", "nigger", "paki",
-    "raghead", "retard", "spic", "tard", "tranny", "wetback",
+    "chink", "coon", "dyke", "fag", "faggot", "gook", "kike", "nig", "nigga", "nigger", "paki", "raghead", "retard",
+    "spic", "tard", "tranny", "wetback",
 ];
 
 /// `nameFilter.js` IMPERSONATION.
-pub const IMPERSONATION: [&str; 7] = [
-    "admin",
-    "moderator",
-    "mod",
-    "staf",
-    "sistem",
-    "ofical",
-    "server",
-];
+pub const IMPERSONATION: [&str; 7] = ["admin", "moderator", "mod", "staf", "sistem", "ofical", "server"];
 
 /// `nameFilter.js` ANYWHERE: the words caught inside any other, slurs first.
-const ANYWHERE: [&[&str]; 2] = [
-    &["faggot", "nigga", "nigger"],
-    &["cocksuck", "fuck", "prostitute", "strangler"],
-];
+const ANYWHERE: [&[&str]; 2] = [&["faggot", "nigga", "nigger"], &["cocksuck", "fuck", "prostitute", "strangler"]];
 
 /// `nameFilter.js` INNOCENT.
 const INNOCENT: [&str; 20] = [
-    "snigger", "niggard", "spicy", "spiced", "spices", "titter", "titters", "titer", "titers",
-    "booby", "cocky", "cocked", "cocking", "dicker", "dickers", "knobby", "knobbed", "pricked",
-    "pricking", "spunky",
+    "snigger", "niggard", "spicy", "spiced", "spices", "titter", "titters", "titer", "titers", "booby", "cocky",
+    "cocked", "cocking", "dicker", "dickers", "knobby", "knobbed", "pricked", "pricking", "spunky",
 ];
 
 /// `nameFilter.js` SPELLED_MAX.
@@ -1244,11 +1139,7 @@ fn normalise_char(c: char, out: &mut String) {
     let cp = c as u32;
     let run = NFKD_RUNS.partition_point(|(start, _)| *start <= cp);
     if let Some((start, letters)) = run.checked_sub(1).and_then(|i| NFKD_RUNS.get(i)) {
-        if let Some(b) = letters
-            .as_bytes()
-            .get((cp - start) as usize)
-            .filter(|b| b.is_ascii_lowercase())
-        {
+        if let Some(b) = letters.as_bytes().get((cp - start) as usize).filter(|b| b.is_ascii_lowercase()) {
             out.push(char::from(*b));
             return;
         }
@@ -1282,24 +1173,16 @@ fn collapse_runs(flat: &str) -> String {
 fn anywhere_in(flat: &str) -> Option<&'static str> {
     let holds = |plain: &str| {
         let stretched = collapse_runs(plain);
-        ANYWHERE.iter().find_map(|words| {
-            words
-                .iter()
-                .find(|w| plain.contains(*w) || stretched.contains(*w))
-                .copied()
-        })
+        ANYWHERE.iter().find_map(|words| words.iter().find(|w| plain.contains(*w) || stretched.contains(*w)).copied())
     };
     holds(flat)?;
-    let cleared = INNOCENT
-        .iter()
-        .fold(flat.to_string(), |s, w| s.replace(w, " "));
+    let cleared = INNOCENT.iter().fold(flat.to_string(), |s, w| s.replace(w, " "));
     holds(&cleared)
 }
 
 /// `nameFilter.js` PAD: nothing but padding (`x`, `_`, `-`, digits) around a word.
 fn pad(s: &str) -> bool {
-    s.bytes()
-        .all(|b| matches!(b, b'x' | b'_' | b'-' | b'0'..=b'9'))
+    s.bytes().all(|b| matches!(b, b'x' | b'_' | b'-' | b'0'..=b'9'))
 }
 
 /// `nameFilter.js` standsAlone: the word stands in the letters with nothing but padding, `the`, or a tail around it.
@@ -1311,11 +1194,7 @@ fn stands_alone(flat: &str, word: &str) -> bool {
     let tail_ok = |s: &str| pad(s) || TAILS.iter().any(|t| s.strip_prefix(t).is_some_and(pad));
     // the letters are a-z alone, so a byte index is the JS index
     let mut from = 0;
-    while let Some(i) = flat
-        .get(from..)
-        .and_then(|rest| rest.find(word))
-        .map(|i| i + from)
-    {
+    while let Some(i) = flat.get(from..).and_then(|rest| rest.find(word)).map(|i| i + from) {
         let before = strip(&flat[..i]);
         let after = strip(&flat[i + word.len()..]);
         if pad(&before) && tail_ok(&after) {
@@ -1334,10 +1213,7 @@ fn check_name(name: &str) -> bool {
     }
     let stretched = collapse_runs(&flat);
     let lists: [&[&str]; 3] = [&SLURS, &CRUDE, &IMPERSONATION];
-    !lists
-        .iter()
-        .flat_map(|l| l.iter())
-        .any(|w| stands_alone(&flat, w) || stands_alone(&stretched, w))
+    !lists.iter().flat_map(|l| l.iter()).any(|w| stands_alone(&flat, w) || stands_alone(&stretched, w))
 }
 
 /// `nameFilter.js` nameAllowed: whether the filter allows this name.
@@ -1388,11 +1264,7 @@ fn word_caught(word: &str) -> Option<&'static str> {
     }
     let stretched = collapse_runs(&flat);
     let lists: [&[&str]; 2] = [&SLURS, &CRUDE];
-    lists
-        .iter()
-        .flat_map(|l| l.iter())
-        .find(|w| stands_alone(&flat, w) || stands_alone(&stretched, w))
-        .copied()
+    lists.iter().flat_map(|l| l.iter()).find(|w| stands_alone(&flat, w) || stands_alone(&stretched, w)).copied()
 }
 
 /// One caught span of a line, in code points.
@@ -1431,11 +1303,7 @@ fn caught_words(text: &str) -> (Vec<char>, Vec<Caught>) {
         while to > from && edge_tail(cps[to - 1]) {
             to -= 1;
         }
-        let mut word = if from < to {
-            word_caught(&text_of(from, to))
-        } else {
-            None
-        };
+        let mut word = if from < to { word_caught(&text_of(from, to)) } else { None };
         if word.is_none() && (from != wf || to != wt) {
             (from, to) = (wf, wt);
             word = word_caught(&text_of(from, to));
@@ -1465,11 +1333,7 @@ fn caught_words(text: &str) -> (Vec<char>, Vec<Caught>) {
             if may_hold(&joined(i, last)) {
                 for j in i + 3..=last {
                     if let Some(word) = word_caught(&joined(i, j)) {
-                        out.extend((i..j).map(|x| Caught {
-                            from: words[x].0,
-                            to: words[x].1,
-                            word,
-                        }));
+                        out.extend((i..j).map(|x| Caught { from: words[x].0, to: words[x].1, word }));
                         hit = j;
                         break;
                     }

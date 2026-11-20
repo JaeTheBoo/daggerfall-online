@@ -60,13 +60,7 @@ pub struct RenownSock {
 
 impl Default for RenownSock {
     fn default() -> Self {
-        Self {
-            ok: false,
-            lv: 0.0,
-            sent: 0.0,
-            at: f64::NEG_INFINITY,
-            bucket: None,
-        }
+        Self { ok: false, lv: 0.0, sent: 0.0, at: f64::NEG_INFINITY, bucket: None }
     }
 }
 
@@ -164,28 +158,16 @@ impl RelaySession {
     /// The open sockets of my room and my halos, mine first (`down(this._ws) ... down(h.ws)`).
     fn order_socks(&self) -> Vec<SockId> {
         let mut l: Vec<SockId> = self.open_ws().into_iter().collect();
-        l.extend(
-            self.halo
-                .values()
-                .filter(|h| h.status == HaloStatus::Open)
-                .filter_map(|h| h.ws),
-        );
+        l.extend(self.halo.values().filter(|h| h.status == HaloStatus::Open).filter_map(|h| h.ws));
         l
     }
 
     fn hub_ws(&self) -> Option<SockId> {
-        self.open_ws()
-            .filter(|_| rooms::is_social_room(&self.room.clone().unwrap_or_default()))
+        self.open_ws().filter(|_| rooms::is_social_room(&self.room.clone().unwrap_or_default()))
     }
 
     /// One gate on a named bucket, spent when `go` says the frame went.
-    fn gate_go(
-        &mut self,
-        bucket: &str,
-        hz: f64,
-        now: f64,
-        go: impl FnOnce(&mut Self) -> bool,
-    ) -> bool {
+    fn gate_go(&mut self, bucket: &str, hz: f64, now: f64, go: impl FnOnce(&mut Self) -> bool) -> bool {
         let g = token_gate(self.buckets.get(bucket).copied(), now, hz, hz);
         if !g.pass || !go(self) {
             return false;
@@ -196,9 +178,8 @@ impl RelaySession {
 
     /// `sendRoll(spec, {ch})`: dice for the room (or a channel) to see.
     pub fn send_roll(&mut self, spec: &Value, ch: Option<&str>, now: f64) -> bool {
-        let int = |k: &str, lo: f64, hi: f64| {
-            crate::js::is_integer(spec.get(k)) && (lo..=hi).contains(&number(spec.get(k)))
-        };
+        let int =
+            |k: &str, lo: f64, hi: f64| crate::js::is_integer(spec.get(k)) && (lo..=hi).contains(&number(spec.get(k)));
         let ok = int("n", 1.0, L::ROLL_DICE_MAX as f64)
             && int("m", 2.0, L::ROLL_SIDES_MAX as f64)
             && int("k", -(L::ROLL_MOD_MAX as f64), L::ROLL_MOD_MAX as f64);
@@ -206,11 +187,7 @@ impl RelaySession {
             return false;
         }
         if let Some(c) = ch {
-            let routed = if c == "guild" {
-                self.guild_ok
-            } else {
-                self.chan_ok
-            };
+            let routed = if c == "guild" { self.guild_ok } else { self.chan_ok };
             if !dfo_wire::relay::CHAT_LINE_CHANNELS.contains(&c) || !routed {
                 return false;
             }
@@ -223,9 +200,7 @@ impl RelaySession {
         if let Some(c) = ch {
             f.insert("ch".into(), json!(c));
         }
-        self.gate_go("roll", L::ROLL_HZ_MAX as f64, now, |s| {
-            s.send(&Value::Object(f), now)
-        })
+        self.gate_go("roll", L::ROLL_HZ_MAX as f64, now, |s| s.send(&Value::Object(f), now))
     }
 
     /// `sendGuildOrder(order)`: a guild order held until a socket whose relay knows guilds takes it.
@@ -266,26 +241,14 @@ impl RelaySession {
         }
         let mut went = 0;
         for ws in self.order_socks() {
-            let (ok, at) = self
-                .orders
-                .gd_sock
-                .get(&ws)
-                .copied()
-                .unwrap_or((false, f64::NEG_INFINITY));
+            let (ok, at) = self.orders.gd_sock.get(&ws).copied().unwrap_or((false, f64::NEG_INFINITY));
             if !ok || now - at < GUILD_SEND_MS {
                 continue;
             }
             let held = &self.orders.gd_held;
-            let i = held
-                .iter()
-                .position(|x| !x.sent.contains_key(&ws))
-                .or_else(|| {
-                    held.iter().position(|x| {
-                        x.sent
-                            .get(&ws)
-                            .is_some_and(|(n, a)| *n == 1 && now - a >= GUILD_RESEND_MS)
-                    })
-                });
+            let i = held.iter().position(|x| !x.sent.contains_key(&ws)).or_else(|| {
+                held.iter().position(|x| x.sent.get(&ws).is_some_and(|(n, a)| *n == 1 && now - a >= GUILD_RESEND_MS))
+            });
             let Some(i) = i else {
                 continue;
             };
@@ -322,10 +285,11 @@ impl RelaySession {
             return 0;
         }
         let held = &self.orders.hm_held;
-        let Some(i) = held.iter().position(|x| x.n == 0).or_else(|| {
-            held.iter()
-                .position(|x| x.n == 1 && now - x.at >= GUILD_RESEND_MS)
-        }) else {
+        let Some(i) = held
+            .iter()
+            .position(|x| x.n == 0)
+            .or_else(|| held.iter().position(|x| x.n == 1 && now - x.at >= GUILD_RESEND_MS))
+        else {
             return 0;
         };
         let frame = held[i].frame.clone();
@@ -355,11 +319,7 @@ impl RelaySession {
 
     /// `heldRenown()`: the rise still held, `(order, lv)`.
     pub fn held_renown(&self, now: f64) -> Option<(String, f64)> {
-        self.orders
-            .rn_order
-            .as_ref()
-            .filter(|o| now < o.2)
-            .map(|o| (o.0.clone(), o.1))
+        self.orders.rn_order.as_ref().filter(|o| now < o.2).map(|o| (o.0.clone(), o.1))
     }
 
     pub(super) fn flush_renown(&mut self, now: f64) -> usize {
@@ -383,15 +343,7 @@ impl RelaySession {
                 continue;
             }
             self.put(ws, frame.clone(), now);
-            self.orders.rn_sock.insert(
-                ws,
-                RenownSock {
-                    bucket: Some(g.bucket),
-                    at: now,
-                    sent: lv,
-                    ..st
-                },
-            );
+            self.orders.rn_sock.insert(ws, RenownSock { bucket: Some(g.bucket), at: now, sent: lv, ..st });
             went += 1;
         }
         went
@@ -401,9 +353,7 @@ impl RelaySession {
     pub fn send_red(&mut self, text: &str, now: f64) -> bool {
         let line = sanitize_chat_str(text);
         !line.is_empty()
-            && self.gate_go("red", L::RED_HZ_MAX as f64, now, |s| {
-                s.send(&json!({"t": "say", "text": line}), now)
-            })
+            && self.gate_go("red", L::RED_HZ_MAX as f64, now, |s| s.send(&json!({"t": "say", "text": line}), now))
     }
 
     /// `sendDm(text)`: the dungeon master's narration.
@@ -411,9 +361,7 @@ impl RelaySession {
         let line = sanitize_chat_str(text);
         !line.is_empty()
             && self.ok("dm")
-            && self.gate_go("dm", L::DM_HZ_MAX as f64, now, |s| {
-                s.send(&json!({"t": "narrate", "text": line}), now)
-            })
+            && self.gate_go("dm", L::DM_HZ_MAX as f64, now, |s| s.send(&json!({"t": "narrate", "text": line}), now))
     }
 
     /// `sendStage(kind)`: a live event staged on the hub (`""` ends it).
@@ -425,9 +373,7 @@ impl RelaySession {
         if !self.ok("event") || !rooms::is_social_room(&room) {
             return false;
         }
-        self.gate_go("event", L::EVENT_HZ_MAX as f64, now, |s| {
-            s.send(&json!({"t": "stage", "kind": kind}), now)
-        })
+        self.gate_go("event", L::EVENT_HZ_MAX as f64, now, |s| s.send(&json!({"t": "stage", "kind": kind}), now))
     }
 
     /// `sendMuteOrder(order)`, `sendBanOrder(order)`: a moderator's signed order, on one bucket.
@@ -435,9 +381,7 @@ impl RelaySession {
         if !order_ok(order) || (t == "ban" && !self.ok("ban")) || !["mute", "ban"].contains(&t) {
             return false;
         }
-        self.gate_go("mute", L::MUTE_HZ_MAX as f64, now, |s| {
-            s.send(&json!({"t": t, "order": order}), now)
-        })
+        self.gate_go("mute", L::MUTE_HZ_MAX as f64, now, |s| s.send(&json!({"t": t, "order": order}), now))
     }
 
     /// `sendRelayCfg(frame)`: a relay setting, to a hub whose relay knows it.
@@ -471,9 +415,7 @@ impl RelaySession {
 
     /// `askFind(q)`: the chat box's search, asked of the hub only when its list is cut.
     pub fn ask_find(&mut self, q: &str, now: f64) -> bool {
-        let t = js_cut(&q.trim().to_lowercase(), HUB_FIND_Q_MAX)
-            .trim()
-            .to_string();
+        let t = js_cut(&q.trim().to_lowercase(), HUB_FIND_Q_MAX).trim().to_string();
         if t.is_empty() {
             self.orders.hub_found = None;
             return false;
@@ -494,10 +436,7 @@ impl RelaySession {
         if now - o.box_ask_at < HUB_FIND_ASK_MS {
             return false;
         }
-        if o.hub_found
-            .as_ref()
-            .is_some_and(|(fq, _, at)| *fq == t && now - at < HUB_FIND_FRESH_MS)
-        {
+        if o.hub_found.as_ref().is_some_and(|(fq, _, at)| *fq == t && now - at < HUB_FIND_FRESH_MS) {
             return false;
         }
         o.box_asks.retain(|(_, at)| now - at < HUB_FIND_FRESH_MS);
@@ -532,10 +471,7 @@ impl RelaySession {
     /// `sendGuildWho()`: my guild online.
     pub fn send_guild_who(&mut self, now: f64) -> bool {
         let room = self.room.clone().unwrap_or_default();
-        if !self.ok("find")
-            || !rooms::is_social_room(&room)
-            || !self.ws.is_some_and(|w| self.welcomed.contains(&w))
-        {
+        if !self.ok("find") || !rooms::is_social_room(&room) || !self.ws.is_some_and(|w| self.welcomed.contains(&w)) {
             return false;
         }
         if now - self.orders.guild_who_at < HUB_GUILD_WHO_MS {
@@ -547,19 +483,14 @@ impl RelaySession {
 
     /// `sendStaffTeleport(frame)`: a staff teleport's word to the hub.
     pub fn send_staff_teleport(&mut self, frame: &Value, now: f64) -> bool {
-        if !self.ok("staffTeleport")
-            || !rooms::is_social_room(&self.room.clone().unwrap_or_default())
-        {
+        if !self.ok("staffTeleport") || !rooms::is_social_room(&self.room.clone().unwrap_or_default()) {
             return false;
         }
         let m = hub::valid_staff_teleport_in(frame);
         let k = m.get("k").and_then(Value::as_str);
         let dest = m.get("dest").filter(|d| !d.is_null());
         let unavailable = |s: &mut Self| {
-            s.send(
-                &json!({"t": "stp", "k": "answer", "ticket": m["ticket"], "error": "unavailable"}),
-                now,
-            )
+            s.send(&json!({"t": "stp", "k": "answer", "ticket": m["ticket"], "error": "unavailable"}), now)
         };
         if k == Some("answer") && dest.is_some() && !self.ok("worldPixels") {
             let p = &m["dest"]["pixel"];
@@ -570,9 +501,7 @@ impl RelaySession {
         if k == Some("pull") && !self.ok("staffPull") {
             return false;
         }
-        if dest.and_then(|d| d.get("kind")).and_then(Value::as_str) == Some("abyss")
-            && !self.ok("abyssWorld")
-        {
+        if dest.and_then(|d| d.get("kind")).and_then(Value::as_str) == Some("abyss") && !self.ok("abyssWorld") {
             let a = &m["dest"]["abyss"];
             if !super::laws::bay_map_pixel(a.get("PitMapX"), a.get("PitMapY")) {
                 return k == Some("answer") && unavailable(self);
@@ -601,9 +530,7 @@ impl RelaySession {
         let mut f = Map::new();
         f.insert("t".into(), json!("social"));
         f.extend(shaped);
-        self.gate_go("social", L::SOCIAL_HZ_MAX as f64, now, |s| {
-            s.send(&Value::Object(f), now)
-        })
+        self.gate_go("social", L::SOCIAL_HZ_MAX as f64, now, |s| s.send(&Value::Object(f), now))
     }
 
     /// `sendParty(p, {force, urgent})`: my place to my party (or my where note, alone).
@@ -619,12 +546,7 @@ impl RelaySession {
         let o = &self.orders;
         let changed = o.last_party.as_deref() != Some(s.as_str());
         if self.solo {
-            let due = now - o.last_party_at
-                >= if changed {
-                    WHERE_NOTE_MOVING_MS
-                } else {
-                    WHERE_NOTE_STILL_MS
-                };
+            let due = now - o.last_party_at >= if changed { WHERE_NOTE_MOVING_MS } else { WHERE_NOTE_STILL_MS };
             if !self.ok("follow") || !due {
                 return false;
             }
@@ -632,9 +554,7 @@ impl RelaySession {
             return false;
         }
         let frame = json!({"t": "party", "p": pose});
-        if !self.gate_go("party", L::PARTY_HZ_MAX as f64, now, |x| {
-            x.send(&frame, now)
-        }) {
+        if !self.gate_go("party", L::PARTY_HZ_MAX as f64, now, |x| x.send(&frame, now)) {
             return false;
         }
         self.orders.last_party = Some(s);
@@ -651,11 +571,7 @@ impl RelaySession {
         let bd = rest.remove("bd");
         let sr = rest.remove("sr");
         let rest = Value::Object(rest);
-        let mark = if p.is_null() {
-            Value::Null
-        } else {
-            hub::valid_traveller_mark(&rest)
-        };
+        let mark = if p.is_null() { Value::Null } else { hub::valid_traveller_mark(&rest) };
         if !p.is_null() && mark.is_null() {
             return false;
         }
@@ -665,8 +581,7 @@ impl RelaySession {
         if !mark.is_null() {
             for (k, w) in [("bd", bd), ("sr", sr)] {
                 let some = w.as_ref().is_some_and(|w| {
-                    w.as_array().is_some_and(|a| !a.is_empty())
-                        || w.as_str().is_some_and(|s| !s.is_empty())
+                    w.as_array().is_some_and(|a| !a.is_empty()) || w.as_str().is_some_and(|s| !s.is_empty())
                 });
                 if !some {
                     continue;
@@ -691,10 +606,7 @@ impl RelaySession {
 
     /// `shareQuest({questName, displayName, data})`: a quest shared with my party.
     pub fn share_quest(&mut self, share: &Value, now: f64) -> bool {
-        let name = share
-            .get("questName")
-            .and_then(Value::as_str)
-            .filter(|n| !n.is_empty());
+        let name = share.get("questName").and_then(Value::as_str).filter(|n| !n.is_empty());
         let data = share.get("data").filter(|d| d.is_object() || d.is_array());
         let (Some(name), Some(data), true) = (name, data, self.acct.is_some()) else {
             return false;
@@ -702,10 +614,7 @@ impl RelaySession {
         if now - self.orders.last_quest_at < QUEST_SEND_MS {
             return false;
         }
-        let shown = share
-            .get("displayName")
-            .and_then(Value::as_str)
-            .unwrap_or("");
+        let shown = share.get("displayName").and_then(Value::as_str).unwrap_or("");
         let quest = quest_of(name, shown, data);
         if !self.send(&json!({"t": "quest", "quest": quest}), now) {
             return false;

@@ -16,19 +16,8 @@ pub const SESSION_KEY: &str = "dagger.account.session";
 pub const SERVICE_KEY: &str = "dagger.account.service";
 
 /// The fields a kept session holds, in the order `keepSession` writes them.
-pub const SESSION_FIELDS: [&str; 11] = [
-    "id",
-    "name",
-    "kind",
-    "sessionId",
-    "secret",
-    "glyphs",
-    "aura",
-    "icon",
-    "armory",
-    "effects",
-    "nameAsAt",
-];
+pub const SESSION_FIELDS: [&str; 11] =
+    ["id", "name", "kind", "sessionId", "secret", "glyphs", "aura", "icon", "armory", "effects", "nameAsAt"];
 
 /// A string store by key, as the page's storage is read: a failure of any kind is an absent value or a `false`, never a
 /// panic, as every JS read of it is wrapped in try/catch.
@@ -143,10 +132,7 @@ impl Storage for FileStorage {
 pub fn stored_session(store: &dyn Storage) -> Option<Value> {
     let raw = store.get(SESSION_KEY).filter(|r| !r.is_empty())?;
     let v: Value = serde_json::from_str(&raw).ok()?;
-    v.get("secret")
-        .and_then(Value::as_str)
-        .is_some_and(|s| !s.is_empty())
-        .then_some(v)
+    v.get("secret").and_then(Value::as_str).is_some_and(|s| !s.is_empty()).then_some(v)
 }
 
 /// The stored session's secret.
@@ -214,9 +200,7 @@ fn same(a: Option<&Value>, b: Option<&Value>) -> bool {
 }
 
 fn safe_int(v: Option<&Value>) -> Option<f64> {
-    crate::js::is_safe_integer(v)
-        .then(|| v.and_then(Value::as_f64))
-        .flatten()
+    crate::js::is_safe_integer(v).then(|| v.and_then(Value::as_f64)).flatten()
 }
 
 /// `adoptIdentity`: the identity the service issued written into the kept session it was asked under - its name and
@@ -238,24 +222,15 @@ pub fn adopt_identity(store: &dyn Storage, who: &Value) -> bool {
     }
     let mut next = was.as_object().cloned().unwrap_or_default();
     let mut moved: Vec<&str> = Vec::new();
-    if let Some(n) = get("name")
-        .and_then(Value::as_str)
-        .filter(|n| !n.is_empty())
-    {
+    if let Some(n) = get("name").and_then(Value::as_str).filter(|n| !n.is_empty()) {
         next.insert("name".into(), json!(n));
         moved.push("name");
     }
-    if let Some(k) = get("kind")
-        .and_then(Value::as_str)
-        .filter(|k| *k == "guest" || *k == "linked")
-    {
+    if let Some(k) = get("kind").and_then(Value::as_str).filter(|k| *k == "guest" || *k == "linked") {
         next.insert("kind".into(), json!(k));
         moved.push("kind");
     }
-    let off: Vec<Value> = get("glyphsOff")
-        .and_then(Value::as_array)
-        .cloned()
-        .unwrap_or_default();
+    let off: Vec<Value> = get("glyphsOff").and_then(Value::as_array).cloned().unwrap_or_default();
     if let Some(g) = get("glyphs").and_then(Value::as_array) {
         let kept: Vec<Value> = g
             .iter()
@@ -281,10 +256,7 @@ pub fn adopt_identity(store: &dyn Storage, who: &Value) -> bool {
     }
     if let Some(at) = safe_int(get("nameAsAt")).filter(|at| *at > 0.0) {
         if !safe_int(was.get("nameAsAt")).is_some_and(|w| w >= at) {
-            next.insert(
-                "nameAsAt".into(),
-                get("nameAsAt").cloned().unwrap_or(Value::Null),
-            );
+            next.insert("nameAsAt".into(), get("nameAsAt").cloned().unwrap_or(Value::Null));
             moved.push("nameAsAt");
         }
     }
@@ -302,15 +274,8 @@ pub fn adopt_identity(store: &dyn Storage, who: &Value) -> bool {
             same(next.get(k), was.get(k))
         }
     };
-    let same_worn = ["aura", "icon", "armory", "effects"]
-        .iter()
-        .all(|k| unchanged(k, true));
-    if unchanged("name", false)
-        && unchanged("kind", false)
-        && ng == wg
-        && same_worn
-        && unchanged("nameAsAt", false)
-    {
+    let same_worn = ["aura", "icon", "armory", "effects"].iter().all(|k| unchanged(k, true));
+    if unchanged("name", false) && unchanged("kind", false) && ng == wg && same_worn && unchanged("nameAsAt", false) {
         return false;
     }
     keep_session(store, &Value::Object(next))
@@ -321,51 +286,20 @@ pub fn adopt_identity(store: &dyn Storage, who: &Value) -> bool {
 pub fn issued_identity(data: &Value) -> Value {
     let get = |k: &str| data.get(k);
     let has = |k: &str| data.get(k).is_some();
-    let str_or_null = |k: &str| {
-        get(k)
-            .filter(|v| v.is_string())
-            .cloned()
-            .unwrap_or(Value::Null)
-    };
+    let str_or_null = |k: &str| get(k).filter(|v| v.is_string()).cloned().unwrap_or(Value::Null);
     let mut who = Map::new();
     for k in ["name", "kind"] {
         if let Some(v) = get(k) {
             who.insert(k.into(), v.clone());
         }
     }
-    who.insert(
-        "title".into(),
-        get("title")
-            .filter(|v| !v.is_null())
-            .cloned()
-            .unwrap_or(Value::Null),
-    );
-    who.insert(
-        "ts".into(),
-        get("ts")
-            .filter(|v| v.is_array())
-            .cloned()
-            .unwrap_or(Value::Null),
-    );
-    who.insert(
-        "glyphs".into(),
-        get("glyphs")
-            .filter(|v| v.is_array())
-            .cloned()
-            .unwrap_or(json!([])),
-    );
+    who.insert("title".into(), get("title").filter(|v| !v.is_null()).cloned().unwrap_or(Value::Null));
+    who.insert("ts".into(), get("ts").filter(|v| v.is_array()).cloned().unwrap_or(Value::Null));
+    who.insert("glyphs".into(), get("glyphs").filter(|v| v.is_array()).cloned().unwrap_or(json!([])));
     let level = safe_int(get("level"));
-    who.insert(
-        "level".into(),
-        level.map_or(Value::Null, |_| {
-            get("level").cloned().unwrap_or(Value::Null)
-        }),
-    );
+    who.insert("level".into(), level.map_or(Value::Null, |_| get("level").cloned().unwrap_or(Value::Null)));
     let xp = safe_int(get("xp")).filter(|x| *x >= 0.0);
-    who.insert(
-        "xp".into(),
-        xp.map_or(Value::Null, |_| get("xp").cloned().unwrap_or(Value::Null)),
-    );
+    who.insert("xp".into(), xp.map_or(Value::Null, |_| get("xp").cloned().unwrap_or(Value::Null)));
     if has("guild") {
         who.insert("guild".into(), str_or_null("guild"));
     }
@@ -382,9 +316,7 @@ pub fn issued_identity(data: &Value) -> Value {
         who.insert("ribbon".into(), r.unwrap_or(Value::Null));
     }
     if has("house") {
-        let h = get("house")
-            .filter(|v| v.is_object() || v.is_array())
-            .cloned();
+        let h = get("house").filter(|v| v.is_object() || v.is_array()).cloned();
         who.insert("house".into(), h.unwrap_or(Value::Null));
     }
     if let Some(a) = get("accountName").filter(|v| v.as_str().is_some_and(|s| !s.is_empty())) {
@@ -400,10 +332,7 @@ pub fn issued_identity(data: &Value) -> Value {
         }
     }
     if has("conduct") {
-        who.insert(
-            "conduct".into(),
-            json!(get("conduct") == Some(&json!(true))),
-        );
+        who.insert("conduct".into(), json!(get("conduct") == Some(&json!(true))));
     }
     if get("hidden").and_then(Value::as_f64) == Some(1.0) {
         who.insert("hidden".into(), json!(true));
@@ -438,12 +367,7 @@ pub struct StoredSignIn {
 impl StoredSignIn {
     /// A sign-in off `store`; `account` is the page's client, whose session pass goes with a forgotten session.
     pub fn new(store: Arc<dyn Storage>, account: Option<Account>, character: Named) -> Self {
-        Self {
-            store,
-            account,
-            character,
-            on_issued: None,
-        }
+        Self { store, account, character, on_issued: None }
     }
 
     /// Who to tell when a token is issued (a panic there is the hearer's; the token still goes).
@@ -488,14 +412,8 @@ mod tests {
         assert!(dir.join("%2E.%2Fescape.val").exists());
         assert!(fs.remove(SESSION_KEY) && fs.remove(SESSION_KEY));
         assert_eq!(fs.get(SESSION_KEY), None);
-        let names: Vec<_> = std::fs::read_dir(&dir)
-            .unwrap()
-            .flatten()
-            .map(|e| e.file_name())
-            .collect();
-        assert!(!names
-            .iter()
-            .any(|n| n.to_string_lossy().starts_with(".tmp")));
+        let names: Vec<_> = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.file_name()).collect();
+        assert!(!names.iter().any(|n| n.to_string_lossy().starts_with(".tmp")));
         let _ = std::fs::remove_dir_all(&dir);
         // a directory that cannot be made is a write that did not happen
         let bad = FileStorage::new("/proc/no-such-dir/x");

@@ -13,8 +13,8 @@ use dfo_wire::gs::down::read_down;
 use dfo_wire::gs::js::count;
 use dfo_wire::gs::pure::spell_key;
 use dfo_wire::gs::{
-    CARRIED_NUMBER_MAX, GS_BOOK_MAX, GS_CARRIED_EFFECTS_MAX, GS_CAST_N_MAX, GS_CAST_ON_MAX,
-    GS_GIFT_MATES_MAX, GS_PACK_MAX, GS_SPELL_INDEX_MAX, SPELL_EFFECT_KEYS,
+    CARRIED_NUMBER_MAX, GS_BOOK_MAX, GS_CARRIED_EFFECTS_MAX, GS_CAST_N_MAX, GS_CAST_ON_MAX, GS_GIFT_MATES_MAX,
+    GS_PACK_MAX, GS_SPELL_INDEX_MAX, SPELL_EFFECT_KEYS,
 };
 use indexmap::IndexMap;
 use serde_json::{json, Map, Value};
@@ -65,21 +65,14 @@ pub fn landing(harm: &Value) -> Option<Landing> {
     let sl = u("sl").unwrap_or(0);
     // a spell named but not one of the book's (a negative or broken index) lands nothing, as the JS's lookup fails
     if harm.get("sp").is_some_and(|v| !v.is_null()) {
-        let sp = harm
-            .get("sp")
-            .and_then(Value::as_u64)
-            .and_then(|n| u32::try_from(n).ok())?;
+        let sp = harm.get("sp").and_then(Value::as_u64).and_then(|n| u32::try_from(n).ok())?;
         if harm.get("sv").is_some_and(|s| !s.is_null()) {
             return Some(Landing::Served { sp, sl });
         }
         let reflect = harm.get("rf").and_then(Value::as_f64).map(|r| r == 1.0);
         return Some(Landing::Foe { sp, sl, reflect });
     }
-    Some(Landing::Own {
-        bk: u("bk")?,
-        bh: u("bh").unwrap_or(0),
-        sl,
-    })
+    Some(Landing::Own { bk: u("bk")?, bh: u("bh").unwrap_or(0), sl })
 }
 
 /// The `reflect` frame for a foe's spell this player's reflection sent back, once the chain reached it.
@@ -91,10 +84,7 @@ pub fn reflect_frame(harm: &Value) -> Option<Value> {
     f.insert("t".into(), json!("reflect"));
     f.insert("i".into(), harm.get("i").cloned().unwrap_or(Value::Null));
     f.insert("sp".into(), harm.get("sp").cloned().unwrap_or(Value::Null));
-    if harm
-        .get("xs")
-        .is_some_and(|x| !x.is_null() && x != &json!(0))
-    {
+    if harm.get("xs").is_some_and(|x| !x.is_null() && x != &json!(0)) {
         f.insert("xs".into(), json!(1));
     }
     Some(Value::Object(f))
@@ -104,15 +94,8 @@ pub fn reflect_frame(harm: &Value) -> Option<Value> {
 pub fn carried_part(spell: &Value) -> Map<String, Value> {
     let mut out = Map::new();
     let index = spell.get("index");
-    let custom = spell
-        .get("custom")
-        .is_some_and(|c| !matches!(c, Value::Null | Value::Bool(false)));
-    if count(index)
-        && index
-            .and_then(Value::as_f64)
-            .is_some_and(|i| i < GS_SPELL_INDEX_MAX)
-        && !custom
-    {
+    let custom = spell.get("custom").is_some_and(|c| !matches!(c, Value::Null | Value::Bool(false)));
+    if count(index) && index.and_then(Value::as_f64).is_some_and(|i| i < GS_SPELL_INDEX_MAX) && !custom {
         out.insert("s".into(), index.cloned().unwrap_or(Value::Null));
         return out;
     }
@@ -121,33 +104,19 @@ pub fn carried_part(spell: &Value) -> Map<String, Value> {
         .and_then(Value::as_array)
         .into_iter()
         .flatten()
-        .filter(|e| {
-            e.get("type")
-                .and_then(Value::as_f64)
-                .is_some_and(|t| t >= 0.0)
-        })
+        .filter(|e| e.get("type").and_then(Value::as_f64).is_some_and(|t| t >= 0.0))
         .collect();
     let rows: Vec<Vec<Value>> = effects
         .iter()
-        .map(|e| {
-            SPELL_EFFECT_KEYS
-                .iter()
-                .map(|k| e.get(*k).cloned().unwrap_or(Value::Null))
-                .collect()
-        })
+        .map(|e| SPELL_EFFECT_KEYS.iter().map(|k| e.get(*k).cloned().unwrap_or(Value::Null)).collect())
         .collect();
-    let small = |v: Option<&Value>, most: f64| {
-        count(v) && v.and_then(Value::as_f64).is_some_and(|n| n <= most)
-    };
+    let small = |v: Option<&Value>, most: f64| count(v) && v.and_then(Value::as_f64).is_some_and(|n| n <= most);
     let (r, e) = (spell.get("rangeType"), spell.get("element"));
     let ok = small(r, 4.0)
         && small(e, 4.0)
         && (1..=GS_CARRIED_EFFECTS_MAX).contains(&rows.len())
         && rows.iter().all(|row| {
-            row.iter().all(|n| {
-                n.as_f64()
-                    .is_some_and(|n| n.fract() == 0.0 && n.abs() <= CARRIED_NUMBER_MAX)
-            })
+            row.iter().all(|n| n.as_f64().is_some_and(|n| n.fract() == 0.0 && n.abs() <= CARRIED_NUMBER_MAX))
         });
     if ok {
         out.insert("m".into(), json!({"r": r, "e": e, "f": rows}));
@@ -158,13 +127,7 @@ pub fn carried_part(spell: &Value) -> Map<String, Value> {
 /// `readGsFx`'s round from a frame its reader took: what lingers `l`, the fatigue `f`, magicka `m` and health `dmg`
 /// it took, and the health's word `w` and door seed `ev` where it carries them.
 pub fn read_fx(frame: &Value) -> Value {
-    let or0 = |k: &str| {
-        frame
-            .get(k)
-            .filter(|v| !v.is_null())
-            .cloned()
-            .unwrap_or(json!(0))
-    };
+    let or0 = |k: &str| frame.get(k).filter(|v| !v.is_null()).cloned().unwrap_or(json!(0));
     let mut out = Map::new();
     out.insert("l".into(), frame.get("l").cloned().unwrap_or(json!([])));
     out.insert("f".into(), or0("f"));
@@ -190,19 +153,15 @@ pub struct Item {
 /// `usedPart`: an item's `it` part, or None.
 pub fn used_part(item: Option<&Item>, spell: &Value) -> Option<Value> {
     let item = item?;
-    let s = spell
-        .get("index")
-        .filter(|i| count(Some(i)) && i.as_f64().is_some_and(|i| i < GS_SPELL_INDEX_MAX))?;
-    if let Some(u) = item.uid.as_ref().filter(|u| {
-        u.len() == 16
-            && u.bytes()
-                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-    }) {
+    let s = spell.get("index").filter(|i| count(Some(i)) && i.as_f64().is_some_and(|i| i < GS_SPELL_INDEX_MAX))?;
+    if let Some(u) = item
+        .uid
+        .as_ref()
+        .filter(|u| u.len() == 16 && u.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)))
+    {
         return Some(json!({"u": u, "s": s}));
     }
-    item.place
-        .filter(|p| (*p as f64) < GS_PACK_MAX)
-        .map(|p| json!({"p": p, "s": s}))
+    item.place.filter(|p| (*p as f64) < GS_PACK_MAX).map(|p| json!({"p": p, "s": s}))
 }
 
 /// A spell as a cast names it: the record and, when it is the book's very spell, its place there.
@@ -228,8 +187,7 @@ pub fn book_place(book: &[Value], spell: &Spell) -> Option<usize> {
         return Some(at);
     }
     let key = spell_key(spell.value);
-    book.iter()
-        .position(|o| !o.is_null() && spell_key(o) == key)
+    book.iter().position(|o| !o.is_null() && spell_key(o) == key)
 }
 
 /// A release's token: what the page took for it, and the cast number it went up as.
@@ -356,14 +314,7 @@ impl Default for MagicHost {
 impl MagicHost {
     /// A host whose cast door stands.
     pub fn new() -> Self {
-        Self {
-            n: 0.0,
-            costs: IndexMap::new(),
-            seen: 0,
-            open: true,
-            reached: IndexMap::new(),
-            items: IndexMap::new(),
-        }
+        Self { n: 0.0, costs: IndexMap::new(), seen: 0, open: true, reached: IndexMap::new(), items: IndexMap::new() }
     }
     /// The last cast whose verdict the page applied, 0 for none.
     pub fn seen(&self) -> u32 {
@@ -383,23 +334,14 @@ impl MagicHost {
         self.n
     }
     fn paid_for(&mut self, cast: f64, token: Option<&Token>, free: bool) {
-        let cost = if free {
-            0.0
-        } else {
-            token
-                .and_then(|t| t.cost)
-                .filter(|c| c.is_finite())
-                .unwrap_or(0.0)
-        };
+        let cost = if free { 0.0 } else { token.and_then(|t| t.cost).filter(|c| c.is_finite()).unwrap_or(0.0) };
         self.costs.insert(cast as u32, cost);
         if self.costs.len() > SERVED_COSTS_KEPT {
             self.costs.shift_remove_index(0);
         }
     }
     fn used_of(&self, token: Option<&Token>, spell: &Value) -> Option<Value> {
-        token
-            .and_then(|t| self.items.get(&t.id))
-            .and_then(|i| used_part(Some(i), spell))
+        token.and_then(|t| self.items.get(&t.id)).and_then(|i| used_part(Some(i), spell))
     }
     fn place(book: &[Value], spell: &Spell) -> Option<usize> {
         book_place(book, spell).filter(|k| (*k as f64) < GS_BOOK_MAX)
@@ -410,11 +352,8 @@ impl MagicHost {
         let Some(foe) = foe.filter(|f| !f.companion) else {
             return false;
         };
-        let near = spell
-            .and_then(Spell::range)
-            .is_some_and(|r| r == 1.0 || r == 3.0);
-        (ctx.served() && !foe.owned_by_other && foe.puppet)
-            || (ctx.live && near && foe.led_held.is_some())
+        let near = spell.and_then(Spell::range).is_some_and(|r| r == 1.0 || r == 3.0);
+        (ctx.served() && !foe.owned_by_other && foe.puppet) || (ctx.live && near && foe.led_held.is_some())
     }
 
     /// `cast`: a release goes up. `token` is told the cast's number.
@@ -432,16 +371,8 @@ impl MagicHost {
         let Some(at) = ctx.in_room(c.eye) else {
             return false;
         };
-        let it = if c.free {
-            used_part(c.item.as_ref(), c.spell.value)
-        } else {
-            None
-        };
-        let k = if it.is_some() {
-            Some(0)
-        } else {
-            Self::place(ctx.book, &c.spell)
-        };
+        let it = if c.free { used_part(c.item.as_ref(), c.spell.value) } else { None };
+        let k = if it.is_some() { Some(0) } else { Self::place(ctx.book, &c.spell) };
         let Some(k) = k.filter(|_| !(c.free && it.is_none())) else {
             return false;
         };
@@ -489,14 +420,7 @@ impl MagicHost {
 
     /// `land`: this player's missile, or its blast, reached the held foe `gs` in a cell or a building. One frame
     /// names every foe a release reached: the driver calls [`MagicHost::flush`] once the engine's call returns.
-    pub fn land(
-        &mut self,
-        spell: &Spell,
-        gs: Option<i64>,
-        token: Option<&Token>,
-        ctx: &CastCtx,
-        send: Send,
-    ) -> bool {
+    pub fn land(&mut self, spell: &Spell, gs: Option<i64>, token: Option<&Token>, ctx: &CastCtx, send: Send) -> bool {
         let far = spell.range().is_some_and(|r| r == 2.0 || r == 4.0);
         let Some(gs) = gs.filter(|_| ctx.led_room() && far) else {
             return false;
@@ -540,16 +464,8 @@ impl MagicHost {
         send: Send,
     ) -> bool {
         let it = self.used_of(token, spell);
-        let s = Spell {
-            value: spell,
-            at,
-            gift_only: false,
-        };
-        let k = if it.is_some() {
-            Some(0)
-        } else {
-            Self::place(ctx.book, &s)
-        };
+        let s = Spell { value: spell, at, gift_only: false };
+        let k = if it.is_some() { Some(0) } else { Self::place(ctx.book, &s) };
         let Some(k) = k.filter(|_| !on.is_empty()) else {
             return false;
         };
@@ -578,14 +494,7 @@ impl MagicHost {
     }
 
     /// `raise`: a Resurrect cast at a fallen mate's body, wherever the server counts this player.
-    pub fn raise(
-        &mut self,
-        spell: &Spell,
-        eye: [f64; 3],
-        dir: [f64; 3],
-        ctx: &CastCtx,
-        send: Send,
-    ) -> bool {
+    pub fn raise(&mut self, spell: &Spell, eye: [f64; 3], dir: [f64; 3], ctx: &CastCtx, send: Send) -> bool {
         let Some(k) = Self::place(ctx.book, spell).filter(|_| ctx.live && ctx.mode.roomed()) else {
             return false;
         };
@@ -604,15 +513,7 @@ impl MagicHost {
     }
 
     /// `ally`: a gift to the mate `id` under the crosshair; the eye is told only where the room's frame is known.
-    pub fn ally(
-        &mut self,
-        spell: &Spell,
-        eye: [f64; 3],
-        dir: [f64; 3],
-        id: &str,
-        ctx: &CastCtx,
-        send: Send,
-    ) -> bool {
+    pub fn ally(&mut self, spell: &Spell, eye: [f64; 3], dir: [f64; 3], id: &str, ctx: &CastCtx, send: Send) -> bool {
         let Some(k) = Self::place(ctx.book, spell).filter(|_| ctx.counts()) else {
             return false;
         };
@@ -644,23 +545,12 @@ impl MagicHost {
         }
         let n = |k: &str| frame.get(k).and_then(Value::as_f64).unwrap_or(0.0);
         let r = frame.get("r").and_then(Value::as_str).map(str::to_string);
-        Some(MagicEvent::Gain {
-            h: n("h"),
-            f: n("f"),
-            m: n("m"),
-            r,
-            rn: n("rn"),
-        })
+        Some(MagicEvent::Gain { h: n("h"), f: n("f"), m: n("m"), r, rn: n("rn") })
     }
 
     /// A `spell` frame: the server's word on this player's cast. What the page took for it is set right by the
     /// difference (`magicka` and its most; NaN for a pool the entity lacks). Whether it was read.
-    pub fn verdict(
-        &mut self,
-        frame: &Value,
-        magicka: &mut f64,
-        max_magicka: f64,
-    ) -> (bool, Option<MagicEvent>) {
+    pub fn verdict(&mut self, frame: &Value, magicka: &mut f64, max_magicka: f64) -> (bool, Option<MagicEvent>) {
         if read_down(frame) != Some(true) {
             return (false, None);
         }
@@ -671,11 +561,7 @@ impl MagicHost {
         if let Some(paid) = self.costs.shift_remove(&n) {
             let owed = (if no { 0.0 } else { c }) - paid;
             if owed != 0.0 {
-                let most = if max_magicka.is_nan() {
-                    f64::INFINITY
-                } else {
-                    max_magicka
-                };
+                let most = if max_magicka.is_nan() { f64::INFINITY } else { max_magicka };
                 let had = if magicka.is_nan() { 0.0 } else { *magicka };
                 *magicka = (had - owed).min(most).max(0.0);
             }

@@ -20,11 +20,7 @@ fn write(v: &Value, out: &mut String) {
                 out.push_str(&n.to_string());
             } else {
                 let f = n.as_f64().unwrap_or(0.0);
-                out.push_str(&if f.is_finite() {
-                    js_number_string(f)
-                } else {
-                    "null".into()
-                });
+                out.push_str(&if f.is_finite() { js_number_string(f) } else { "null".into() });
             }
         }
         Value::String(s) => out.push_str(&serde_json::to_string(s).unwrap_or_default()),
@@ -84,11 +80,7 @@ pub fn int32(v: Option<&Value>) -> i32 {
         return 0;
     }
     let m = f.trunc().rem_euclid(4_294_967_296.0);
-    (if m >= 2_147_483_648.0 {
-        m - 4_294_967_296.0
-    } else {
-        m
-    }) as i32
+    (if m >= 2_147_483_648.0 { m - 4_294_967_296.0 } else { m }) as i32
 }
 
 /// src/world/mat4.js `wrapAngle`: into (-PI, PI].

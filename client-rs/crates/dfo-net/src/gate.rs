@@ -21,25 +21,13 @@ pub struct Gated {
 
 /// `tokenGate(bucket, nowMs, rate, cap)`.
 pub fn token_gate(bucket: Option<Bucket>, now: f64, rate: f64, cap: f64) -> Gated {
-    let b = bucket.unwrap_or(Bucket {
-        tokens: cap,
-        at: now,
-    });
+    let b = bucket.unwrap_or(Bucket { tokens: cap, at: now });
     let refill = ((now - b.at) / 1000.0) * rate;
     let tokens = cap.min(b.tokens + refill.max(0.0));
     if tokens < 1.0 {
-        return Gated {
-            bucket: Bucket { tokens, at: now },
-            pass: false,
-        };
+        return Gated { bucket: Bucket { tokens, at: now }, pass: false };
     }
-    Gated {
-        bucket: Bucket {
-            tokens: tokens - 1.0,
-            at: now,
-        },
-        pass: true,
-    }
+    Gated { bucket: Bucket { tokens: tokens - 1.0, at: now }, pass: true }
 }
 
 #[cfg(test)]

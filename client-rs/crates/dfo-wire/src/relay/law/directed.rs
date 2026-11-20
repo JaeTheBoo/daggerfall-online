@@ -20,18 +20,8 @@ const PARTY_LOC_MAX: usize = 32;
 /// `wire.js` PARK_KIND_DEPLOYED and PARK_TIERS.
 const PARK_KIND_DEPLOYED: f64 = 2.0;
 const PARK_TIERS: [f64; 5] = [0.0, 25.0, 50.0, 75.0, 90.0];
-const TRADE_KINDS: [&str; 8] = [
-    "ask", "yes", "no", "offer", "lock", "confirm", "commit", "cancel",
-];
-const TRADE_WHY: [&str; 7] = [
-    "declined",
-    "cancelled",
-    "left",
-    "busy",
-    "timeout",
-    "range",
-    "refused",
-];
+const TRADE_KINDS: [&str; 8] = ["ask", "yes", "no", "offer", "lock", "confirm", "commit", "cancel"];
+const TRADE_WHY: [&str; 7] = ["declined", "cancelled", "left", "busy", "timeout", "range", "refused"];
 const CAST_SETTINGS: [&str; 11] = [
     "durationBase",
     "durationMod",
@@ -45,51 +35,19 @@ const CAST_SETTINGS: [&str; 11] = [
     "magnitudeLevelHigh",
     "magnitudePerLevel",
 ];
-const DUEL_KINDS: [&str; 8] = [
-    "ask", "yes", "no", "start", "cancel", "strike", "spell", "end",
-];
-const DUEL_WHY: [&str; 11] = [
-    "declined",
-    "cancelled",
-    "busy",
-    "timeout",
-    "range",
-    "outdoors",
-    "left",
-    "dead",
-    "draw",
-    "fell",
-    "yield",
-];
+const DUEL_KINDS: [&str; 8] = ["ask", "yes", "no", "start", "cancel", "strike", "spell", "end"];
+const DUEL_WHY: [&str; 11] =
+    ["declined", "cancelled", "busy", "timeout", "range", "outdoors", "left", "dead", "draw", "fell", "yield"];
 const DUEL_BLOWS: [&str; 2] = ["melee", "arrow"];
-const DUEL_SWINGS: [&str; 6] = [
-    "StrikeUp",
-    "StrikeDownRight",
-    "StrikeDownLeft",
-    "StrikeDown",
-    "StrikeLeft",
-    "StrikeRight",
-];
+const DUEL_SWINGS: [&str; 6] =
+    ["StrikeUp", "StrikeDownRight", "StrikeDownLeft", "StrikeDown", "StrikeLeft", "StrikeRight"];
 const DUEL_REF_KINDS: [&str; 4] = ["bout", "hp", "end", "no"];
 const WED_KINDS: [&str; 4] = ["ask", "yes", "no", "done"];
-const WED_WHY: [&str; 8] = [
-    "declined",
-    "busy",
-    "temple",
-    "house",
-    "wed",
-    "timeout",
-    "cancelled",
-    "refused",
-];
-const WILD_KINDS: [&str; 10] = [
-    "strike", "spell", "worn", "pick", "zone", "fall", "take", "helm", "shot", "board",
-];
+const WED_WHY: [&str; 8] = ["declined", "busy", "temple", "house", "wed", "timeout", "cancelled", "refused"];
+const WILD_KINDS: [&str; 10] = ["strike", "spell", "worn", "pick", "zone", "fall", "take", "helm", "shot", "board"];
 const WILD_DIRECTED: [&str; 4] = ["strike", "spell", "worn", "shot"];
 const WILD_OUT_KINDS: [&str; 6] = ["ri", "rm", "got", "no", "gone", "cr"];
-const WILD_REF_KINDS: [&str; 11] = [
-    "hp", "fell", "rc", "hull", "wreck", "wc", "down", "grace", "flag", "bar", "vil",
-];
+const WILD_REF_KINDS: [&str; 11] = ["hp", "fell", "rc", "hull", "wreck", "wc", "down", "grace", "flag", "bar", "vil"];
 const WILD_BLOW_SID: &str = "wildzone";
 const WDUN_IN: [&str; 7] = ["hi", "in", "out", "here", "die", "gk", "fk"];
 
@@ -127,9 +85,7 @@ fn ascii_word(v: Option<&Value>, lo: usize, hi: usize, ok: fn(u8) -> bool) -> Op
 
 /// `wire.js` ID_RE: `^[A-Za-z0-9_-]{4,40}$`.
 fn id_of(v: Option<&Value>) -> Option<&str> {
-    ascii_word(v, 4, 40, |b| {
-        b.is_ascii_alphanumeric() || b == b'_' || b == b'-'
-    })
+    ascii_word(v, 4, 40, |b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
 }
 
 /// TRADE_SID_RE, DUEL_SID_RE and WILD_ID_RE, one alphabet: `^[A-Za-z0-9]{6,16}$`.
@@ -167,22 +123,13 @@ fn js_space(c: char) -> bool {
     matches!(
         c,
         '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'
-            ..='\u{200a}'
-                | '\u{2028}'
-                | '\u{2029}'
-                | '\u{202f}'
-                | '\u{205f}'
-                | '\u{3000}'
-                | '\u{feff}'
+            ..='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}'
     )
 }
 
 /// `.replace(/\s+/g, ' ').trim()`.
 fn collapse_trim(s: &str) -> String {
-    s.split(js_space)
-        .filter(|w| !w.is_empty())
-        .collect::<Vec<_>>()
-        .join(" ")
+    s.split(js_space).filter(|w| !w.is_empty()).collect::<Vec<_>>().join(" ")
 }
 
 /// A core law's string answer, '' when it gives none.
@@ -207,9 +154,7 @@ fn sanitize_label(text: &str, max: usize) -> String {
 
 /// `wire.js` wordsLine: a line of a player's words, visible characters only, whitespace one space, trimmed, masked.
 fn words_line(line: &str) -> String {
-    let seen = text_of(super::core::visible_text(&Value::from(
-        line.replace('\t', " "),
-    )));
+    let seen = text_of(super::core::visible_text(&Value::from(line.replace('\t', " "))));
     text_of(super::core::mask_text(&Value::from(collapse_trim(&seen))))
 }
 
@@ -275,11 +220,7 @@ fn json_len(v: &Value) -> usize {
         Value::String(s) => str_json_len(s),
         Value::Array(a) => 2 + a.iter().map(json_len).sum::<usize>() + a.len().saturating_sub(1),
         Value::Object(o) => {
-            2 + o
-                .iter()
-                .map(|(k, v)| str_json_len(k) + 1 + json_len(v))
-                .sum::<usize>()
-                + o.len().saturating_sub(1)
+            2 + o.iter().map(|(k, v)| str_json_len(k) + 1 + json_len(v)).sum::<usize>() + o.len().saturating_sub(1)
         }
     }
 }
@@ -408,9 +349,7 @@ fn cast_spell_of(sp: Option<&Value>, range_types: &[f64]) -> Option<Value> {
     let name = match sp.get("name").and_then(Value::as_str) {
         Some(n) => {
             let s = sanitize_label(n, PARTY_LOC_MAX);
-            s.get(..(l::CAST_NAME_MAX as usize).min(s.len()))
-                .unwrap_or("")
-                .to_string()
+            s.get(..(l::CAST_NAME_MAX as usize).min(s.len())).unwrap_or("").to_string()
         }
         None => String::new(),
     };
@@ -478,21 +417,13 @@ fn page_data(v: &Value) -> Option<Value> {
 fn valid_page(p: Option<&Value>) -> Option<Value> {
     let p = p?.as_object()?;
     let head = p.get("head")?.as_str()?;
-    let raw: Vec<&str> = p
-        .get("lines")?
-        .as_array()?
-        .iter()
-        .map(Value::as_str)
-        .collect::<Option<_>>()?;
+    let raw: Vec<&str> = p.get("lines")?.as_array()?.iter().map(Value::as_str).collect::<Option<_>>()?;
     let head = words_line(head);
     if js_len(&head) > l::PAGE_HEAD_MAX as usize {
         return None;
     }
     let cleaned: Vec<String> = raw.into_iter().map(words_line).collect();
-    if cleaned
-        .iter()
-        .any(|x| js_len(x) > l::PAGE_LINE_MAX as usize)
-    {
+    if cleaned.iter().any(|x| js_len(x) > l::PAGE_LINE_MAX as usize) {
         return None;
     }
     // foldBlankLines: a run of blank lines one, none at either end
@@ -535,9 +466,7 @@ fn duel_weapon(v: Option<&Value>) -> Option<Value> {
 
 /// `wire.js` validDuelData: a duel frame's data, projected to exactly what its kind carries, or null.
 pub fn valid_duel_data(v: &Value) -> Value {
-    v.as_object()
-        .and_then(duel)
-        .map_or(Value::Null, Value::Object)
+    v.as_object().and_then(duel).map_or(Value::Null, Value::Object)
 }
 
 fn duel(d: &Obj) -> Option<Obj> {
@@ -662,9 +591,7 @@ fn duel_ref(v: &Value) -> Option<Value> {
             if !int_in(m.get("d"), 0.0, vmax) || !int_in(m.get("r"), 0.0, 2.0) {
                 return None;
             }
-            Some(
-                json!({ "k": "hp", "s": s, "by": by, "to": to, "d": got(m, "d"), "r": got(m, "r"), "h": h? }),
-            )
+            Some(json!({ "k": "hp", "s": s, "by": by, "to": to, "d": got(m, "d"), "r": got(m, "r"), "h": h? }))
         }
         "end" => {
             let w = m.get("w").and_then(Value::as_str)?;
@@ -760,11 +687,7 @@ fn wild(v: &Value) -> Option<Obj> {
         "helm" => {
             let hl = integer(d.get("hl")).filter(|x| (-1.0..=4.0).contains(x))?;
             let ok = int_in(d.get("t"), 100.0, f(l::SEA_TOUGH_WIRE_MAX))
-                && int_in(
-                    d.get("u"),
-                    if hl >= 0.0 { 1.0 } else { 0.0 },
-                    2_147_483_647.0,
-                )
+                && int_in(d.get("u"), if hl >= 0.0 { 1.0 } else { 0.0 }, 2_147_483_647.0)
                 && int_in(d.get("h"), 0.0, 1000.0);
             if !ok {
                 return None;
@@ -793,14 +716,10 @@ fn wild(v: &Value) -> Option<Obj> {
             match k {
                 "board" => {}
                 "pick" => {
-                    let w = integer(d.get("w"))
-                        .filter(|x| *x >= -1.0 && *x <= f(l::WILD_ITEMS_MAX - 1))?;
+                    let w = integer(d.get("w")).filter(|x| *x >= -1.0 && *x <= f(l::WILD_ITEMS_MAX - 1))?;
                     put("w", got(d, "w"));
                     if d.contains_key("t") || d.contains_key("m") {
-                        if w < 0.0
-                            || !int_in(d.get("t"), 0.0, 65535.0)
-                            || !int_in(d.get("m"), 0.0, 65535.0)
-                        {
+                        if w < 0.0 || !int_in(d.get("t"), 0.0, 65535.0) || !int_in(d.get("m"), 0.0, 65535.0) {
                             return None;
                         }
                         put("t", got(d, "t"));
@@ -858,26 +777,19 @@ fn wild_out(v: &Value) -> Option<Value> {
     match k {
         "ri" => {
             let p = point(m.get("p"))?;
-            let ok = int_in(m.get("ttl"), 0.0, f(l::WILD_REMAINS_MS))
-                && slot("off")
-                && bit(m.get("end"));
+            let ok = int_in(m.get("ttl"), 0.0, f(l::WILD_REMAINS_MS)) && slot("off") && bit(m.get("end"));
             if !ok {
                 return None;
             }
             let items = m.get("items")?.as_array()?;
             let off = integer(m.get("off"))?;
-            if items.len() > l::WILD_ITEMS_MAX as usize
-                || off + items.len() as f64 > f(l::WILD_REMAINS_ITEMS_MAX)
-            {
+            if items.len() > l::WILD_ITEMS_MAX as usize || off + items.len() as f64 > f(l::WILD_REMAINS_ITEMS_MAX) {
                 return None;
             }
             if !items.iter().all(|it| it.is_null() || is_object(Some(it))) {
                 return None;
             }
-            let os = m
-                .get("os")
-                .and_then(Value::as_str)
-                .filter(|s| js_len(s) <= 64);
+            let os = m.get("os").and_then(Value::as_str).filter(|s| js_len(s) <= 64);
             let nm = match m.get("nm") {
                 Some(n @ Value::String(_)) => super::core::sanitize_name(n),
                 _ => json!(""),
@@ -886,10 +798,7 @@ fn wild_out(v: &Value) -> Option<Value> {
                 "k": "ri", "r": r, "p": p, "nm": nm, "os": os, "oid": id_of(m.get("oid")),
                 "ttl": got(m, "ttl"), "off": got(m, "off"), "items": got(m, "items"), "end": got(m, "end"),
             });
-            let wk = m
-                .get("wk")
-                .and_then(Value::as_str)
-                .filter(|s| js_len(s) <= 64);
+            let wk = m.get("wk").and_then(Value::as_str).filter(|s| js_len(s) <= 64);
             if let (Some(wk), true) = (wk, slot("wi")) {
                 out["wk"] = wk.into();
                 out["wi"] = got(m, "wi");
@@ -976,14 +885,10 @@ fn wild_ref(v: &Value) -> Option<Value> {
             }
             return Some(out);
         }
-        "vil" => {
-            return int_in(m.get("n"), 0.0, 10_000.0)
-                .then(|| json!({ "k": "vil", "n": got(m, "n") }))
-        }
+        "vil" => return int_in(m.get("n"), 0.0, 10_000.0).then(|| json!({ "k": "vil", "n": got(m, "n") })),
         "grace" => {
             let who = id("id")?;
-            let ok = int_in(m.get("ms"), 0.0, f(l::WILD_GRACE_MS_MAX))
-                && (!has("n") || is_n(m.get("n"), 1.0));
+            let ok = int_in(m.get("ms"), 0.0, f(l::WILD_GRACE_MS_MAX)) && (!has("n") || is_n(m.get("n"), 1.0));
             if !ok {
                 return None;
             }
@@ -1039,8 +944,7 @@ fn epoch_ok(v: Option<&Value>) -> bool {
 
 /// `Array.isArray(v) && v.length === n && v.every((x) => intIn(x, 0, max))`.
 fn int_list(v: Option<&Value>, n: usize, max: f64) -> bool {
-    v.and_then(Value::as_array)
-        .is_some_and(|a| a.len() == n && a.iter().all(|x| int_in(Some(x), 0.0, max)))
+    v.and_then(Value::as_array).is_some_and(|a| a.len() == n && a.iter().all(|x| int_in(Some(x), 0.0, max)))
 }
 
 /// `wire.js` validVitIn: a client's health report, `{ report, share, seen, ... }`, or null.
@@ -1105,11 +1009,7 @@ fn vit_in(v: &Value) -> Option<Value> {
         ("pe", "evade"),
     ] {
         if has(from) {
-            out[to] = if from == "sh" && is_n(sh, 1.0) {
-                json!(l::VIT_SHIELD_MAX)
-            } else {
-                got(m, from)
-            };
+            out[to] = if from == "sh" && is_n(sh, 1.0) { json!(l::VIT_SHIELD_MAX) } else { got(m, from) };
         }
     }
     Some(out)
@@ -1148,11 +1048,7 @@ fn vit_out(v: &Value) -> Option<Value> {
 
 /// `\d{1,max}`, optionally after a `-`, as its number.
 fn digits(s: &str, signed: bool, max: usize) -> Option<i64> {
-    let body = if signed {
-        s.strip_prefix('-').unwrap_or(s)
-    } else {
-        s
-    };
+    let body = if signed { s.strip_prefix('-').unwrap_or(s) } else { s };
     if body.is_empty() || body.len() > max || !body.bytes().all(|b| b.is_ascii_digit()) {
         return None;
     }
@@ -1192,9 +1088,7 @@ fn wdun_in(v: &Value) -> Option<Value> {
     let k = one_of(m.get("k"), &WDUN_IN)?;
     match k {
         "hi" => Some(json!({ "k": "hi" })),
-        "gk" => safe_int(m.get("g"))
-            .filter(|g| (0..8).contains(g))
-            .map(|_| json!({ "k": "gk", "g": got(m, "g") })),
+        "gk" => safe_int(m.get("g")).filter(|g| (0..8).contains(g)).map(|_| json!({ "k": "gk", "g": got(m, "g") })),
         "fk" => fleet_n(m.get("n")).then(|| json!({ "k": "fk", "n": got(m, "n") })),
         _ => Some(json!({ "k": k, "h": wdun_hall(m.get("h"))? })),
     }
@@ -1202,16 +1096,12 @@ fn wdun_in(v: &Value) -> Option<Value> {
 
 /// `wire.js` msOf: a time left within a week, rounded, or null.
 fn ms_of(v: Option<&Value>) -> Option<Value> {
-    finite(v)
-        .filter(|x| *x >= 0.0 && *x <= 7.0 * f(l::WDUN_DAY_MS))
-        .map(|x| num((x + 0.5).floor()))
+    finite(v).filter(|x| *x >= 0.0 && *x <= 7.0 * f(l::WDUN_DAY_MS)).map(|x| num((x + 0.5).floor()))
 }
 
 /// `wire.js` pairs: `[[hall, ms]]`, the first `max` read, the unreadable dropped.
 fn pairs(v: Option<&Value>, max: usize) -> Value {
-    let list = v
-        .and_then(Value::as_array)
-        .map_or(&[][..], |a| &a[..a.len().min(max)]);
+    let list = v.and_then(Value::as_array).map_or(&[][..], |a| &a[..a.len().min(max)]);
     let out = list.iter().filter_map(|e| {
         let e = e.as_array()?;
         Some(json!([wdun_hall(e.first())?, ms_of(e.get(1))?]))
@@ -1221,9 +1111,7 @@ fn pairs(v: Option<&Value>, max: usize) -> Value {
 
 /// `wire.js` giantPairs: the giants down, `[[g, msLeft]]`.
 fn giant_pairs(v: Option<&Value>) -> Value {
-    let list = v
-        .and_then(Value::as_array)
-        .map_or(&[][..], |a| &a[..a.len().min(8)]);
+    let list = v.and_then(Value::as_array).map_or(&[][..], |a| &a[..a.len().min(8)]);
     let out = list.iter().filter_map(|e| {
         let e = e.as_array()?;
         safe_int(e.first()).filter(|g| (0..8).contains(g))?;
@@ -1234,9 +1122,7 @@ fn giant_pairs(v: Option<&Value>) -> Value {
 
 /// `wire.js` fleetList: the sailings sunk, at most four read.
 fn fleet_list(v: Option<&Value>) -> Value {
-    let list = v
-        .and_then(Value::as_array)
-        .map_or(&[][..], |a| &a[..a.len().min(4)]);
+    let list = v.and_then(Value::as_array).map_or(&[][..], |a| &a[..a.len().min(4)]);
     Value::Array(list.iter().filter(|n| fleet_n(Some(n))).cloned().collect())
 }
 
@@ -1346,9 +1232,7 @@ fn park(v: &Value) -> Option<Value> {
             rec.insert("we".into(), got(r, "we"));
         }
         let guild = is_n(rec.get("we"), f(l::PARK_WAGON_ENTRY_GUILD));
-        let tag = ascii_word(r.get("wg"), 2, 4, |b| {
-            b.is_ascii_uppercase() || b.is_ascii_digit()
-        });
+        let tag = ascii_word(r.get("wg"), 2, 4, |b| b.is_ascii_uppercase() || b.is_ascii_digit());
         if let (true, Some(tag)) = (guild, tag) {
             rec.insert("wg".into(), tag.into());
         }
@@ -1361,16 +1245,10 @@ fn park(v: &Value) -> Option<Value> {
         }
         let hs = r.get("h").and_then(Value::as_array)?;
         let facing = [num(h[3] / fl), num(h[4] / fl)];
-        rec.insert(
-            "h".into(),
-            json!([hs[0], hs[1], hs[2], facing[0], facing[1], 0]),
-        );
+        rec.insert("h".into(), json!([hs[0], hs[1], hs[2], facing[0], facing[1], 0]));
     }
     if r.contains_key("n") {
-        let n = r
-            .get("n")
-            .and_then(Value::as_str)
-            .filter(|n| js_len(n) <= 124)?;
+        let n = r.get("n").and_then(Value::as_str).filter(|n| js_len(n) <= 124)?;
         let n = sanitize_label(n, 31);
         if !n.is_empty() && rec.contains_key("h") {
             rec.insert("n".into(), n.into());
@@ -1385,10 +1263,7 @@ fn park(v: &Value) -> Option<Value> {
     let land = f(l::WARDEN_LAND_REACH);
     let ly = finite_list(r.get("ly"), 2);
     if let (Some((sx, sz)), Some(ly)) = (spot, ly) {
-        if ly.iter().all(|x| x.abs() <= pb)
-            && (ly[0] - sx).abs() <= land
-            && (ly[1] - sz).abs() <= land
-        {
+        if ly.iter().all(|x| x.abs() <= pb) && (ly[0] - sx).abs() <= land && (ly[1] - sz).abs() <= land {
             rec.insert("ly".into(), got(r, "ly"));
             if int_in(r.get("tw"), 0.0, f(l::WARDEN_TOWN_MAX)) {
                 rec.insert("tw".into(), got(r, "tw"));
@@ -1418,13 +1293,9 @@ fn park_yeet(v: &Value) -> Option<Value> {
         return None;
     }
     if m.contains_key("k") {
-        ascii_word(m.get("k"), 24, 24, |b| {
-            b.is_ascii_digit() || (b'a'..=b'f').contains(&b)
-        })?;
+        ascii_word(m.get("k"), 24, 24, |b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))?;
     }
-    Some(
-        json!({ "at": got(m, "at"), "from": got(m, "from"), "to": got(m, "to"), "k": got(m, "k") }),
-    )
+    Some(json!({ "at": got(m, "at"), "from": got(m, "from"), "to": got(m, "to"), "k": got(m, "k") }))
 }
 
 /// `wire.js` validCaravanData: a caravan frame's data, `{ c, d }` (the document a plain object or null), or null.

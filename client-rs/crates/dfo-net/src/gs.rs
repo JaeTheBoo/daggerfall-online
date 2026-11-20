@@ -49,11 +49,7 @@ pub enum GsEffect {
     /// Send one text frame.
     Send { sock: SockId, text: String },
     /// Close a socket.
-    Close {
-        sock: SockId,
-        code: u16,
-        reason: String,
-    },
+    Close { sock: SockId, code: u16, reason: String },
     /// Mint a token from the relay session's minter, for [`GS_TOKEN_ROOM`]; answer with [`GsSession::on_minted`].
     Mint { room: String },
     /// Tell the minter the hello carried `tok` (`opened(GS_TOKEN_ROOM, tok)`).
@@ -149,13 +145,7 @@ struct PassAsk {
 
 impl PassAsk {
     fn new() -> Self {
-        Self {
-            unnamed: false,
-            at: f64::NEG_INFINITY,
-            wait: GS_PASS_ASK_MS + PASS_ASK_SLACK_MS,
-            seen: None,
-            ends: None,
-        }
+        Self { unnamed: false, at: f64::NEG_INFINITY, wait: GS_PASS_ASK_MS + PASS_ASK_SLACK_MS, seen: None, ends: None }
     }
     fn heard(&mut self, named: bool) {
         self.unnamed = !named;
@@ -196,11 +186,7 @@ pub fn gs_pass_expiry(pass: &str) -> Option<f64> {
 }
 
 fn unb64u(text: &str) -> Option<Vec<u8>> {
-    if text.is_empty()
-        || !text
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
-    {
+    if text.is_empty() || !text.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_') {
         return None;
     }
     let val = |b: u8| -> u32 {
@@ -217,10 +203,7 @@ fn unb64u(text: &str) -> Option<Vec<u8>> {
     }
     let mut out = Vec::new();
     for chunk in text.as_bytes().chunks(4) {
-        let n = chunk
-            .iter()
-            .enumerate()
-            .fold(0u32, |a, (i, b)| a | val(*b) << (18 - 6 * i));
+        let n = chunk.iter().enumerate().fold(0u32, |a, (i, b)| a | val(*b) << (18 - 6 * i));
         let bytes = [(n >> 16) as u8, (n >> 8) as u8, n as u8];
         out.extend_from_slice(&bytes[..chunk.len() - 1]);
     }
@@ -239,9 +222,7 @@ pub fn read_fix(f: &Value) -> Option<(i64, [f64; 3], String)> {
     }
     let mut at = [0.0; 3];
     for (i, c) in p.iter().enumerate() {
-        let v = c
-            .as_f64()
-            .filter(|v| v.is_finite() && v.abs() < COORD_MAX)?;
+        let v = c.as_f64().filter(|v| v.is_finite() && v.abs() < COORD_MAX)?;
         at[i] = v;
     }
     let why = f
@@ -254,10 +235,7 @@ pub fn read_fix(f: &Value) -> Option<(i64, [f64; 3], String)> {
 }
 
 fn id_ok(id: &str) -> bool {
-    (4..=40).contains(&id.len())
-        && id
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+    (4..=40).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
 }
 
 /// One page's game server session.
@@ -373,11 +351,7 @@ impl GsSession {
     /// a placement to tell of: no [`GsSession::anchor`] for it), in the page's scene.
     pub fn before_update(&mut self, frame: Option<&RoomFrame>) -> Option<[f64; 3]> {
         self.fix.as_ref()?;
-        let at = if self.open {
-            frame.and_then(|f| f.at)
-        } else {
-            None
-        }?;
+        let at = if self.open { frame.and_then(|f| f.at) } else { None }?;
         let (n, p, _) = self.fix.take()?;
         self.fix_n = n;
         self.frames.clear();
@@ -427,29 +401,17 @@ impl GsSession {
     }
 
     fn pass_of(&self, ctx: &PumpContext) -> Option<String> {
-        ctx.pass
-            .as_ref()
-            .filter(|(r, _)| Some(r) == self.ws_room.as_ref())
-            .map(|(_, p)| p.clone())
+        ctx.pass.as_ref().filter(|(r, _)| Some(r) == self.ws_room.as_ref()).map(|(_, p)| p.clone())
     }
 
-    fn pump(
-        &mut self,
-        now: f64,
-        motor: &MotorReport,
-        ctx: &PumpContext,
-        hosts: &mut dyn FnMut(&mut GsSession),
-    ) {
+    fn pump(&mut self, now: f64, motor: &MotorReport, ctx: &PumpContext, hosts: &mut dyn FnMut(&mut GsSession)) {
         if ctx.room != self.ws_room && now >= self.retry_at {
             self.connect(ctx.room.clone());
         }
         if self.open {
             self.renew_id(ctx, now);
             let pass = self.pass_of(ctx);
-            if self
-                .pass_ask
-                .pump(pass.as_deref(), now, ctx.wall_s, ctx.pass_askable)
-            {
+            if self.pass_ask.pump(pass.as_deref(), now, ctx.wall_s, ctx.pass_askable) {
                 self.effects.push(GsEffect::AskGsPass);
             }
             hosts(self);
@@ -466,11 +428,7 @@ impl GsSession {
         }
         let (p, w) = match frame.at {
             Some(at) => (
-                Some([
-                    motor.pos[0] - at[0],
-                    motor.pos[1] - at[1],
-                    motor.pos[2] - at[2],
-                ]),
+                Some([motor.pos[0] - at[0], motor.pos[1] - at[1], motor.pos[2] - at[2]]),
                 motor.water.map(|y| y - at[1]),
             ),
             None => (motor.world, None),
@@ -498,10 +456,7 @@ impl GsSession {
             }
         }
         if let Some(ws) = self.ws {
-            self.effects.push(GsEffect::Send {
-                sock: ws,
-                text: stringify(&Value::Object(f)),
-            });
+            self.effects.push(GsEffect::Send { sock: ws, text: stringify(&Value::Object(f)) });
         }
         self.frames.clear();
         self.jumps.clear();
@@ -528,20 +483,13 @@ impl GsSession {
             f.insert("pass".into(), json!(p));
         }
         if let Some(ws) = self.ws {
-            self.effects.push(GsEffect::Send {
-                sock: ws,
-                text: stringify(&Value::Object(f)),
-            });
+            self.effects.push(GsEffect::Send { sock: ws, text: stringify(&Value::Object(f)) });
         }
     }
 
     fn connect(&mut self, room: Option<String>) {
         if let Some(ws) = self.ws.take() {
-            self.effects.push(GsEffect::Close {
-                sock: ws,
-                code: 1000,
-                reason: "leaving".into(),
-            });
+            self.effects.push(GsEffect::Close { sock: ws, code: 1000, reason: "leaving".into() });
         }
         self.open = false;
         self.enforce = false;
@@ -584,10 +532,7 @@ impl GsSession {
         self.unminted = false;
         let sock = self.next_sock;
         self.next_sock += 1;
-        self.effects.push(GsEffect::Open {
-            sock,
-            url: self.play_url.clone(),
-        });
+        self.effects.push(GsEffect::Open { sock, url: self.play_url.clone() });
         self.ws = Some(sock);
         self.named = id;
         self.pass_sent = pass.filter(|(r, _)| r == room).map(|(_, p)| p);
@@ -620,10 +565,7 @@ impl GsSession {
             f.insert(k.clone(), v.clone());
         }
         f.insert("bt".into(), json!(hello.bt));
-        self.effects.push(GsEffect::Send {
-            sock,
-            text: stringify(&Value::Object(f)),
-        });
+        self.effects.push(GsEffect::Send { sock, text: stringify(&Value::Object(f)) });
         self.effects.push(GsEffect::Opened { tok });
     }
 
@@ -631,10 +573,7 @@ impl GsSession {
     pub fn send_frame(&mut self, frame: &Value) -> bool {
         match (self.open, self.ws) {
             (true, Some(ws)) => {
-                self.effects.push(GsEffect::Send {
-                    sock: ws,
-                    text: stringify(frame),
-                });
+                self.effects.push(GsEffect::Send { sock: ws, text: stringify(frame) });
                 true
             }
             _ => false,
@@ -673,8 +612,7 @@ impl GsSession {
             }
             Some("id") => {
                 if self.pass_sent.is_some() {
-                    self.pass_ask
-                        .heard(f.get("ok").and_then(Value::as_f64) == Some(1.0));
+                    self.pass_ask.heard(f.get("ok").and_then(Value::as_f64) == Some(1.0));
                 }
             }
             Some("fix") if self.enforce => {
@@ -725,10 +663,7 @@ mod tests {
     fn a_pass_says_when_it_ends() {
         // [s, ci, room, id, e] as base64url JSON, then a signature
         let body = "WyJzIixudWxsLCJyIiwiaWQiLDE3OTAwMDAwMDBd";
-        assert_eq!(
-            gs_pass_expiry(&format!("{body}.sig")),
-            Some(1_790_000_000.0)
-        );
+        assert_eq!(gs_pass_expiry(&format!("{body}.sig")), Some(1_790_000_000.0));
         assert_eq!(gs_pass_expiry("pass.sig"), None);
     }
 

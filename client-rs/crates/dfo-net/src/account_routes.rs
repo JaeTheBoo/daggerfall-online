@@ -13,11 +13,8 @@ use serde_json::Value;
 
 /// cloudSaves.js slotPath.
 fn slot_path(character_id: &Value, save_name: &Value, part: Option<&str>) -> String {
-    let mut p = format!(
-        "/v1/saves/{}/{}",
-        encode_uri_component(&arg(character_id)),
-        encode_uri_component(&arg(save_name))
-    );
+    let mut p =
+        format!("/v1/saves/{}/{}", encode_uri_component(&arg(character_id)), encode_uri_component(&arg(save_name)));
     if let Some(part) = part {
         p.push('/');
         p.push_str(part);
@@ -27,9 +24,7 @@ fn slot_path(character_id: &Value, save_name: &Value, part: Option<&str>) -> Str
 
 /// A door's own header, by the names the JS sends.
 fn header_name(k: &str) -> Option<&'static str> {
-    ["x-realm-lease", "x-realm-seq", "x-realm-summary"]
-        .into_iter()
-        .find(|h| *h == k)
+    ["x-realm-lease", "x-realm-seq", "x-realm-summary"].into_iter().find(|h| *h == k)
 }
 
 /// `readAccount` (src/net/accountClient.js:1390): GET /v1/account.
@@ -45,19 +40,11 @@ pub fn read_account() -> Result<Ask, Thrown> {
 pub fn equip_armory(slot: &Value, piece: &Value) -> Result<Ask, Thrown> {
     let slot = arg(slot);
     let piece = arg(piece);
-    let mut a = Ask::new(
-        "equipArmory",
-        "POST",
-        "/v1/account/armory".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("equipArmory", "POST", "/v1/account/armory".into(), Door::Call);
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("slot", slot.clone());
-        o1.put(
-            "piece",
-            coalesce(piece.clone(), lit(serde_json::json!(null))),
-        );
+        o1.put("piece", coalesce(piece.clone(), lit(serde_json::json!(null))));
         o1.done()
     });
     Ok(a)
@@ -81,12 +68,7 @@ pub fn equip_aura(aura: &Value) -> Result<Ask, Thrown> {
 pub fn equip_effect(slot: &Value, key: &Value) -> Result<Ask, Thrown> {
     let slot = arg(slot);
     let key = arg(key);
-    let mut a = Ask::new(
-        "equipEffect",
-        "POST",
-        "/v1/account/effect".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("equipEffect", "POST", "/v1/account/effect".into(), Door::Call);
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("slot", slot.clone());
@@ -143,12 +125,7 @@ pub fn equip_icon(icon: &Value) -> Result<Ask, Thrown> {
 pub fn buy_insignia(item: &Value, rid: &Value) -> Result<Ask, Thrown> {
     let item = arg(item);
     let rid = arg(rid);
-    let mut a = Ask::new(
-        "buyInsignia",
-        "POST",
-        "/v1/account/insignia".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("buyInsignia", "POST", "/v1/account/insignia".into(), Door::Call);
     a.set_call_body(if truthy(&rid.clone()) {
         {
             let mut o1 = Obj::new();
@@ -170,12 +147,7 @@ pub fn buy_insignia(item: &Value, rid: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn choose_name_as(as_: &Value) -> Result<Ask, Thrown> {
     let as_ = arg(as_);
-    let mut a = Ask::new(
-        "chooseNameAs",
-        "POST",
-        "/v1/account/name".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("chooseNameAs", "POST", "/v1/account/name".into(), Door::Call);
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("as", as_.clone());
@@ -189,12 +161,7 @@ pub fn choose_name_as(as_: &Value) -> Result<Ask, Thrown> {
 pub fn change_password(old_password: &Value, password: &Value) -> Result<Ask, Thrown> {
     let old_password = arg(old_password);
     let password = arg(password);
-    let mut a = Ask::new(
-        "changePassword",
-        "POST",
-        "/v1/account/password".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("changePassword", "POST", "/v1/account/password".into(), Door::Call);
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("oldPassword", old_password.clone());
@@ -217,12 +184,7 @@ pub fn beat_play() -> Result<Ask, Thrown> {
 pub fn new_recovery_codes(password: &Value, code: &Value) -> Result<Ask, Thrown> {
     let password = arg(password);
     let code = arg(code);
-    let mut a = Ask::new(
-        "newRecoveryCodes",
-        "POST",
-        "/v1/account/recovery-codes".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("newRecoveryCodes", "POST", "/v1/account/recovery-codes".into(), Door::Call);
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("password", password.clone());
@@ -239,10 +201,7 @@ pub fn equip_title(title: &Value) -> Result<Ask, Thrown> {
     let mut a = Ask::new("equipTitle", "POST", "/v1/account/title".into(), Door::Call);
     a.set_call_body({
         let mut o1 = Obj::new();
-        o1.put(
-            "title",
-            coalesce(title.clone(), lit(serde_json::json!(null))),
-        );
+        o1.put("title", coalesce(title.clone(), lit(serde_json::json!(null))));
         o1.done()
     });
     Ok(a)
@@ -254,14 +213,8 @@ pub fn account_arena_attempt(tier: &Value, bout: &Value, room: &Value) -> Result
     let tier = arg(tier);
     let bout = arg(bout);
     let room = arg(room);
-    let mut a = Ask::new(
-        "accountArena.attempt",
-        "POST",
-        "/v1/arena/attempt".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountArena.attempt", "POST", "/v1/arena/attempt".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("tier", tier.clone());
@@ -275,14 +228,8 @@ pub fn account_arena_attempt(tier: &Value, bout: &Value, room: &Value) -> Result
 /// `accountArena.board` (src/net/accountClient.js:2275): POST /v1/arena/board.
 #[allow(unused_variables, clippy::all)]
 pub fn account_arena_board() -> Result<Ask, Thrown> {
-    let mut a = Ask::new(
-        "accountArena.board",
-        "POST",
-        "/v1/arena/board".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountArena.board", "POST", "/v1/arena/board".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(Obj::new().done());
     Ok(a)
 }
@@ -290,22 +237,12 @@ pub fn account_arena_board() -> Result<Ask, Thrown> {
 /// `accountArena.claim` (src/net/accountClient.js:2274): POST /v1/arena/claim.
 /// The JS's defaults: `character` = `null`, `name` = `null`.
 #[allow(unused_variables, clippy::all)]
-pub fn account_arena_claim(
-    receipt: &Value,
-    character: &Value,
-    name: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_arena_claim(receipt: &Value, character: &Value, name: &Value) -> Result<Ask, Thrown> {
     let receipt = arg(receipt);
     let character = arg(character);
     let name = arg(name);
-    let mut a = Ask::new(
-        "accountArena.claim",
-        "POST",
-        "/v1/arena/claim".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountArena.claim", "POST", "/v1/arena/claim".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("receipt", receipt.clone());
@@ -336,20 +273,10 @@ pub fn account_arena_claim(
 #[allow(unused_variables, clippy::all)]
 pub fn account_arena_team(banner: &Value) -> Result<Ask, Thrown> {
     let banner = arg(banner);
-    let mut a = Ask::new(
-        "accountArena.team",
-        "POST",
-        "/v1/arena/team".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountArena.team", "POST", "/v1/arena/team".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
-        o1.put(
-            "banner",
-            coalesce(banner.clone(), lit(serde_json::json!(null))),
-        );
+        o1.put("banner", coalesce(banner.clone(), lit(serde_json::json!(null))));
         o1.done()
     });
     Ok(a)
@@ -385,14 +312,8 @@ pub fn account_aurum_cache_claim(id: &Value, proof: &Value, as_: &Value) -> Resu
     let id = arg(id);
     let proof = arg(proof);
     let as_ = arg(as_);
-    let mut a = Ask::new(
-        "accountAurumCache.claim",
-        "POST",
-        "/v1/aurum/cache".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountAurumCache.claim", "POST", "/v1/aurum/cache".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("id", id.clone());
@@ -418,12 +339,7 @@ pub fn discord_finish(state: &Value, verifier: &Value, label: &Value) -> Result<
     let state = arg(state);
     let verifier = arg(verifier);
     let label = arg(label);
-    let mut a = Ask::new(
-        "discordFinish",
-        "POST",
-        "/v1/auth/discord/finish".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("discordFinish", "POST", "/v1/auth/discord/finish".into(), Door::Call);
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("state", state.clone());
@@ -438,12 +354,7 @@ pub fn discord_finish(state: &Value, verifier: &Value, label: &Value) -> Result<
 /// `discordWays` (src/net/accountClient.js:1364): GET /v1/auth/discord/start.
 #[allow(unused_variables, clippy::all)]
 pub fn discord_ways() -> Result<Ask, Thrown> {
-    let mut a = Ask::new(
-        "discordWays",
-        "POST",
-        "/v1/auth/discord/start".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("discordWays", "POST", "/v1/auth/discord/start".into(), Door::Call);
     a.set_call_body(None);
     a.anonymous = true;
     Ok(a)
@@ -455,12 +366,7 @@ pub fn discord_ways() -> Result<Ask, Thrown> {
 pub fn discord_start(challenge: &Value, accepted: &Value) -> Result<Ask, Thrown> {
     let challenge = arg(challenge);
     let accepted = arg(accepted);
-    let mut a = Ask::new(
-        "discordStart",
-        "POST",
-        "/v1/auth/discord/start".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("discordStart", "POST", "/v1/auth/discord/start".into(), Door::Call);
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("challenge", challenge.clone());
@@ -619,9 +525,7 @@ pub fn account_board_mod_remove(id: &Value) -> Result<Ask, Thrown> {
         "accountBoard.modRemove",
         "POST",
         "/v1/board/mod/remove".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -639,9 +543,7 @@ pub fn account_board_mod_restore(id: &Value) -> Result<Ask, Thrown> {
         "accountBoard.modRestore",
         "POST",
         "/v1/board/mod/restore".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -663,14 +565,8 @@ pub fn account_board_notice(opts: &Value, rid: &Value) -> Result<Ask, Thrown> {
     let body = opt_member(&opts, "body");
     let days = opt_member(&opts, "days");
     let rid = arg(rid);
-    let mut a = Ask::new(
-        "accountBoard.notice",
-        "POST",
-        "/v1/board/notice".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountBoard.notice", "POST", "/v1/board/notice".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("subject", subject.clone());
@@ -690,9 +586,7 @@ pub fn account_board_notice_remove(id: &Value) -> Result<Ask, Thrown> {
         "accountBoard.noticeRemove",
         "POST",
         "/v1/board/notice/remove".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -732,14 +626,7 @@ pub fn account_board_pin(opts: &Value, rid: &Value) -> Result<Ask, Thrown> {
         }
     };
     let rid = arg(rid);
-    let mut a = Ask::new(
-        "accountBoard.pin",
-        "POST",
-        "/v1/board/pin".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountBoard.pin", "POST", "/v1/board/pin".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("map", map.clone());
@@ -758,14 +645,7 @@ pub fn account_board_pin(opts: &Value, rid: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_board_read(map: &Value) -> Result<Ask, Thrown> {
     let map = arg(map);
-    let mut a = Ask::new(
-        "accountBoard.read",
-        "POST",
-        "/v1/board/read".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountBoard.read", "POST", "/v1/board/read".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("map", map.clone());
@@ -778,14 +658,8 @@ pub fn account_board_read(map: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_board_report(id: &Value) -> Result<Ask, Thrown> {
     let id = arg(id);
-    let mut a = Ask::new(
-        "accountBoard.report",
-        "POST",
-        "/v1/board/report".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountBoard.report", "POST", "/v1/board/report".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("id", id.clone());
@@ -798,14 +672,8 @@ pub fn account_board_report(id: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_board_take_down(id: &Value) -> Result<Ask, Thrown> {
     let id = arg(id);
-    let mut a = Ask::new(
-        "accountBoard.takeDown",
-        "POST",
-        "/v1/board/take-down".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountBoard.takeDown", "POST", "/v1/board/take-down".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("id", id.clone());
@@ -818,12 +686,7 @@ pub fn account_board_take_down(id: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn settle_broker_sale(body: &Value) -> Result<Ask, Thrown> {
     let body = arg(body);
-    let mut a = Ask::new(
-        "settleBrokerSale",
-        "POST",
-        "/v1/broker/settle".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("settleBrokerSale", "POST", "/v1/broker/settle".into(), Door::Call);
     a.set_call_body(body.clone());
     Ok(a)
 }
@@ -832,14 +695,8 @@ pub fn settle_broker_sale(body: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_cards_cashout(req: &Value) -> Result<Ask, Thrown> {
     let req = arg(req);
-    let mut a = Ask::new(
-        "accountCards.cashout",
-        "POST",
-        "/v1/cards/cashout".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountCards.cashout", "POST", "/v1/cards/cashout".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(req.clone());
     Ok(a)
 }
@@ -848,14 +705,7 @@ pub fn account_cards_cashout(req: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_iliac_deck(req: &Value) -> Result<Ask, Thrown> {
     let req = arg(req);
-    let mut a = Ask::new(
-        "accountIliac.deck",
-        "POST",
-        "/v1/cards/deck".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountIliac.deck", "POST", "/v1/cards/deck".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(req.clone());
     Ok(a)
 }
@@ -864,38 +714,21 @@ pub fn account_iliac_deck(req: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_cards_stake(req: &Value) -> Result<Ask, Thrown> {
     let req = arg(req);
-    let mut a = Ask::new(
-        "accountCards.stake",
-        "POST",
-        "/v1/cards/stake".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountCards.stake", "POST", "/v1/cards/stake".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(req.clone());
     Ok(a)
 }
 
 /// `accountRoll.back` (src/net/accountClient.js:2492): POST /v1/chapters/back.
 #[allow(unused_variables, clippy::all)]
-pub fn account_roll_back(
-    character: &Value,
-    faction: &Value,
-    region: &Value,
-    side: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_roll_back(character: &Value, faction: &Value, region: &Value, side: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let faction = arg(faction);
     let region = arg(region);
     let side = arg(side);
-    let mut a = Ask::new(
-        "accountRoll.back",
-        "POST",
-        "/v1/chapters/back".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountRoll.back", "POST", "/v1/chapters/back".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -921,14 +754,8 @@ pub fn account_roll_claim(
     let rid = arg(rid);
     let deltas = arg(deltas);
     let members = arg(members);
-    let mut a = Ask::new(
-        "accountRoll.claim",
-        "POST",
-        "/v1/chapters/claim".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountRoll.claim", "POST", "/v1/chapters/claim".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -943,24 +770,13 @@ pub fn account_roll_claim(
 
 /// `accountRoll.focus` (src/net/accountClient.js:2489): POST /v1/chapters/focus.
 #[allow(unused_variables, clippy::all)]
-pub fn account_roll_focus(
-    character: &Value,
-    faction: &Value,
-    region: &Value,
-    focus: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_roll_focus(character: &Value, faction: &Value, region: &Value, focus: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let faction = arg(faction);
     let region = arg(region);
     let focus = arg(focus);
-    let mut a = Ask::new(
-        "accountRoll.focus",
-        "POST",
-        "/v1/chapters/focus".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountRoll.focus", "POST", "/v1/chapters/focus".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -976,14 +792,8 @@ pub fn account_roll_focus(
 #[allow(unused_variables, clippy::all)]
 pub fn account_roll_halls(region: &Value) -> Result<Ask, Thrown> {
     let region = arg(region);
-    let mut a = Ask::new(
-        "accountRoll.halls",
-        "POST",
-        "/v1/chapters/halls".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountRoll.halls", "POST", "/v1/chapters/halls".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("region", region.clone());
@@ -996,14 +806,8 @@ pub fn account_roll_halls(region: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_roll_history(region: &Value) -> Result<Ask, Thrown> {
     let region = arg(region);
-    let mut a = Ask::new(
-        "accountRoll.history",
-        "POST",
-        "/v1/chapters/history".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountRoll.history", "POST", "/v1/chapters/history".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("region", region.clone());
@@ -1015,14 +819,8 @@ pub fn account_roll_history(region: &Value) -> Result<Ask, Thrown> {
 /// `accountRoll.list` (src/net/accountClient.js:2487): POST /v1/chapters/list.
 #[allow(unused_variables, clippy::all)]
 pub fn account_roll_list() -> Result<Ask, Thrown> {
-    let mut a = Ask::new(
-        "accountRoll.list",
-        "POST",
-        "/v1/chapters/list".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountRoll.list", "POST", "/v1/chapters/list".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(Obj::new().done());
     Ok(a)
 }
@@ -1041,14 +839,8 @@ pub fn account_roll_patron(
     let region = arg(region);
     let marks = arg(marks);
     let rid = arg(rid);
-    let mut a = Ask::new(
-        "accountRoll.patron",
-        "POST",
-        "/v1/chapters/patron".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountRoll.patron", "POST", "/v1/chapters/patron".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -1068,14 +860,8 @@ pub fn account_roll_read(character: &Value, lease: &Value, seed: &Value) -> Resu
     let character = arg(character);
     let lease = arg(lease);
     let seed = arg(seed);
-    let mut a = Ask::new(
-        "accountRoll.read",
-        "POST",
-        "/v1/chapters/roll".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountRoll.read", "POST", "/v1/chapters/roll".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -1098,14 +884,8 @@ pub fn account_roll_read(character: &Value, lease: &Value, seed: &Value) -> Resu
 #[allow(unused_variables, clippy::all)]
 pub fn account_roll_strike(key: &Value) -> Result<Ask, Thrown> {
     let key = arg(key);
-    let mut a = Ask::new(
-        "accountRoll.strike",
-        "POST",
-        "/v1/chapters/strike".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountRoll.strike", "POST", "/v1/chapters/strike".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("key", key.clone());
@@ -1118,14 +898,8 @@ pub fn account_roll_strike(key: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_roll_witness(hall: &Value) -> Result<Ask, Thrown> {
     let hall = arg(hall);
-    let mut a = Ask::new(
-        "accountRoll.witness",
-        "POST",
-        "/v1/chapters/witness".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountRoll.witness", "POST", "/v1/chapters/witness".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("hall", hall.clone());
@@ -1138,14 +912,8 @@ pub fn account_roll_witness(hall: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_crew_signs_hall(req: &Value) -> Result<Ask, Thrown> {
     let req = arg(req);
-    let mut a = Ask::new(
-        "accountCrewSigns.hall",
-        "POST",
-        "/v1/crew/hall".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountCrewSigns.hall", "POST", "/v1/crew/hall".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(req.clone());
     Ok(a)
 }
@@ -1154,14 +922,8 @@ pub fn account_crew_signs_hall(req: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_crew_signs_release(req: &Value) -> Result<Ask, Thrown> {
     let req = arg(req);
-    let mut a = Ask::new(
-        "accountCrewSigns.release",
-        "POST",
-        "/v1/crew/release".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountCrewSigns.release", "POST", "/v1/crew/release".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(req.clone());
     Ok(a)
 }
@@ -1170,14 +932,8 @@ pub fn account_crew_signs_release(req: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_crew_signs_sign(req: &Value) -> Result<Ask, Thrown> {
     let req = arg(req);
-    let mut a = Ask::new(
-        "accountCrewSigns.sign",
-        "POST",
-        "/v1/crew/sign".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountCrewSigns.sign", "POST", "/v1/crew/sign".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(req.clone());
     Ok(a)
 }
@@ -1185,22 +941,12 @@ pub fn account_crew_signs_sign(req: &Value) -> Result<Ask, Thrown> {
 /// `claimDragonReceipt` (src/net/accountClient.js:2101): POST /v1/dragon/claim.
 /// The JS's defaults: `name` = `null`, `cid` = `null`.
 #[allow(unused_variables, clippy::all)]
-pub fn claim_dragon_receipt(
-    receipt: &Value,
-    character: &Value,
-    name: &Value,
-    cid: &Value,
-) -> Result<Ask, Thrown> {
+pub fn claim_dragon_receipt(receipt: &Value, character: &Value, name: &Value, cid: &Value) -> Result<Ask, Thrown> {
     let receipt = arg(receipt);
     let character = arg(character);
     let name = arg(name);
     let cid = arg(cid);
-    let mut a = Ask::new(
-        "claimDragonReceipt",
-        "POST",
-        "/v1/dragon/claim".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("claimDragonReceipt", "POST", "/v1/dragon/claim".into(), Door::Call);
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("receipt", receipt.clone());
@@ -1223,12 +969,7 @@ pub fn claim_dragon_receipt(
 /// `dragonTamesOf` (src/net/accountClient.js:2103): POST /v1/dragon/tames.
 #[allow(unused_variables, clippy::all)]
 pub fn dragon_tames_of() -> Result<Ask, Thrown> {
-    let mut a = Ask::new(
-        "dragonTamesOf",
-        "POST",
-        "/v1/dragon/tames".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("dragonTamesOf", "POST", "/v1/dragon/tames".into(), Door::Call);
     a.set_call_body(Obj::new().done());
     Ok(a)
 }
@@ -1237,12 +978,7 @@ pub fn dragon_tames_of() -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn claim_duel_receipt(receipt: &Value) -> Result<Ask, Thrown> {
     let receipt = arg(receipt);
-    let mut a = Ask::new(
-        "claimDuelReceipt",
-        "POST",
-        "/v1/duel/claim".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("claimDuelReceipt", "POST", "/v1/duel/claim".into(), Door::Call);
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("receipt", receipt.clone());
@@ -1255,12 +991,7 @@ pub fn claim_duel_receipt(receipt: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn read_duel_record(id: &Value) -> Result<Ask, Thrown> {
     let id = arg(id);
-    let mut a = Ask::new(
-        "readDuelRecord",
-        "POST",
-        "/v1/duel/record".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("readDuelRecord", "POST", "/v1/duel/record".into(), Door::Call);
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("id", id.clone());
@@ -1273,14 +1004,7 @@ pub fn read_duel_record(id: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_eg_admit(b: &Value) -> Result<Ask, Thrown> {
     let b = arg(b);
-    let mut a = Ask::new(
-        "accountEg.admit",
-        "POST",
-        "/v1/eg/admit".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountEg.admit", "POST", "/v1/eg/admit".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("b", b.clone());
@@ -1292,14 +1016,7 @@ pub fn account_eg_admit(b: &Value) -> Result<Ask, Thrown> {
 /// `accountEg.board` (src/net/accountClient.js:2195): POST /v1/eg/board.
 #[allow(unused_variables, clippy::all)]
 pub fn account_eg_board() -> Result<Ask, Thrown> {
-    let mut a = Ask::new(
-        "accountEg.board",
-        "POST",
-        "/v1/eg/board".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountEg.board", "POST", "/v1/eg/board".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(Obj::new().done());
     Ok(a)
 }
@@ -1310,28 +1027,19 @@ pub fn account_eg_board() -> Result<Ask, Thrown> {
 pub fn account_eg_claim(receipt: &Value, character: &Value) -> Result<Ask, Thrown> {
     let receipt = arg(receipt);
     let character = arg(character);
-    let mut a = Ask::new(
-        "accountEg.claim",
-        "POST",
-        "/v1/eg/claim".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountEg.claim", "POST", "/v1/eg/claim".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("receipt", receipt.clone());
-        o1.spread(
-            &if type_is(&character.clone(), "string") && truthy(&character.clone()) {
-                {
-                    let mut o2 = Obj::new();
-                    o2.put("character", character.clone());
-                    o2.done()
-                }
-            } else {
-                Obj::new().done()
-            },
-        );
+        o1.spread(&if type_is(&character.clone(), "string") && truthy(&character.clone()) {
+            {
+                let mut o2 = Obj::new();
+                o2.put("character", character.clone());
+                o2.done()
+            }
+        } else {
+            Obj::new().done()
+        });
         o1.done()
     });
     Ok(a)
@@ -1341,14 +1049,7 @@ pub fn account_eg_claim(receipt: &Value, character: &Value) -> Result<Ask, Throw
 #[allow(unused_variables, clippy::all)]
 pub fn account_eg_find(tier: &Value) -> Result<Ask, Thrown> {
     let tier = arg(tier);
-    let mut a = Ask::new(
-        "accountEg.find",
-        "POST",
-        "/v1/eg/find".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountEg.find", "POST", "/v1/eg/find".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("tier", tier.clone());
@@ -1361,14 +1062,7 @@ pub fn account_eg_find(tier: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_eg_first(bits: &Value) -> Result<Ask, Thrown> {
     let bits = arg(bits);
-    let mut a = Ask::new(
-        "accountEg.first",
-        "POST",
-        "/v1/eg/first".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountEg.first", "POST", "/v1/eg/first".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("bits", bits.clone());
@@ -1380,14 +1074,7 @@ pub fn account_eg_first(bits: &Value) -> Result<Ask, Thrown> {
 /// `accountEg.keys` (src/net/accountClient.js:2188): POST /v1/eg/keys.
 #[allow(unused_variables, clippy::all)]
 pub fn account_eg_keys() -> Result<Ask, Thrown> {
-    let mut a = Ask::new(
-        "accountEg.keys",
-        "POST",
-        "/v1/eg/keys".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountEg.keys", "POST", "/v1/eg/keys".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(Obj::new().done());
     Ok(a)
 }
@@ -1430,14 +1117,7 @@ pub fn account_eg_open(rq: &Value, rh: &Value, opts3: &Value) -> Result<Ask, Thr
             v
         }
     };
-    let mut a = Ask::new(
-        "accountEg.open",
-        "POST",
-        "/v1/eg/open".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountEg.open", "POST", "/v1/eg/open".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o2 = Obj::new();
         o2.put("rq", rq.clone());
@@ -1450,17 +1130,15 @@ pub fn account_eg_open(rq: &Value, rh: &Value, opts3: &Value) -> Result<Ask, Thr
         } else {
             Obj::new().done()
         });
-        o2.spread(
-            &if to_number(&ew.clone()) > to_number(&lit(serde_json::json!(0))) {
-                {
-                    let mut o4 = Obj::new();
-                    o4.put("ew", ew.clone());
-                    o4.done()
-                }
-            } else {
-                Obj::new().done()
-            },
-        );
+        o2.spread(&if to_number(&ew.clone()) > to_number(&lit(serde_json::json!(0))) {
+            {
+                let mut o4 = Obj::new();
+                o4.put("ew", ew.clone());
+                o4.done()
+            }
+        } else {
+            Obj::new().done()
+        });
         o2.spread(&if truthy(&opt_member(&wg.clone(), "length")) {
             {
                 let mut o5 = Obj::new();
@@ -1494,14 +1172,7 @@ pub fn account_eg_open(rq: &Value, rh: &Value, opts3: &Value) -> Result<Ask, Thr
 pub fn account_eg_sink(piece: &Value, rid: &Value) -> Result<Ask, Thrown> {
     let piece = arg(piece);
     let rid = arg(rid);
-    let mut a = Ask::new(
-        "accountEg.sink",
-        "POST",
-        "/v1/eg/sink".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountEg.sink", "POST", "/v1/eg/sink".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(if truthy(&rid.clone()) {
         {
             let mut o1 = Obj::new();
@@ -1523,14 +1194,7 @@ pub fn account_eg_sink(piece: &Value, rid: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_eg_starts(subs: &Value) -> Result<Ask, Thrown> {
     let subs = arg(subs);
-    let mut a = Ask::new(
-        "accountEg.starts",
-        "POST",
-        "/v1/eg/starts".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountEg.starts", "POST", "/v1/eg/starts".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("subs", {
@@ -1548,14 +1212,8 @@ pub fn account_eg_starts(subs: &Value) -> Result<Ask, Thrown> {
 pub fn account_festival_buy(ware: &Value, rid: &Value) -> Result<Ask, Thrown> {
     let ware = arg(ware);
     let rid = arg(rid);
-    let mut a = Ask::new(
-        "accountFestival.buy",
-        "POST",
-        "/v1/festival/buy".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountFestival.buy", "POST", "/v1/festival/buy".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("ware", ware.clone());
@@ -1575,9 +1233,7 @@ pub fn account_festival_discard(kind: &Value, n: &Value, rid: &Value) -> Result<
         "accountFestival.discard",
         "POST",
         "/v1/festival/discard".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -1593,14 +1249,8 @@ pub fn account_festival_discard(kind: &Value, n: &Value, rid: &Value) -> Result<
 #[allow(unused_variables, clippy::all)]
 pub fn account_festival_find(source: &Value) -> Result<Ask, Thrown> {
     let source = arg(source);
-    let mut a = Ask::new(
-        "accountFestival.find",
-        "POST",
-        "/v1/festival/find".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountFestival.find", "POST", "/v1/festival/find".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("source", source.clone());
@@ -1612,14 +1262,8 @@ pub fn account_festival_find(source: &Value) -> Result<Ask, Thrown> {
 /// `accountFestival.mine` (src/net/accountClient.js:2214): POST /v1/festival/mine.
 #[allow(unused_variables, clippy::all)]
 pub fn account_festival_mine() -> Result<Ask, Thrown> {
-    let mut a = Ask::new(
-        "accountFestival.mine",
-        "POST",
-        "/v1/festival/mine".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountFestival.mine", "POST", "/v1/festival/mine".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(Obj::new().done());
     Ok(a)
 }
@@ -1639,9 +1283,7 @@ pub fn account_festival_fill(opts: &Value) -> Result<Ask, Thrown> {
         "accountFestival.fill",
         "POST",
         "/v1/festival/offering/fill".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -1668,9 +1310,7 @@ pub fn account_festival_set(opts: &Value) -> Result<Ask, Thrown> {
         "accountFestival.set",
         "POST",
         "/v1/festival/offering/set".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -1696,9 +1336,7 @@ pub fn account_festival_take(opts: &Value) -> Result<Ask, Thrown> {
         "accountFestival.take",
         "POST",
         "/v1/festival/offering/take".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -1724,9 +1362,7 @@ pub fn account_festival_take_in(opts: &Value) -> Result<Ask, Thrown> {
         "accountFestival.takeIn",
         "POST",
         "/v1/festival/offering/take-in".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -1742,14 +1378,8 @@ pub fn account_festival_take_in(opts: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_festival_town(map_id: &Value) -> Result<Ask, Thrown> {
     let map_id = arg(map_id);
-    let mut a = Ask::new(
-        "accountFestival.town",
-        "POST",
-        "/v1/festival/town".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountFestival.town", "POST", "/v1/festival/town".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("mapId", map_id.clone());
@@ -1761,12 +1391,7 @@ pub fn account_festival_town(map_id: &Value) -> Result<Ask, Thrown> {
 /// `accountFirmament.respec` (src/net/accountClient.js:2654): POST /v1/firmament/respec.
 /// The JS's defaults: `realm` = `null`, `region` = `null`.
 #[allow(unused_variables, clippy::all)]
-pub fn account_firmament_respec(
-    character: &Value,
-    rid: &Value,
-    realm: &Value,
-    region: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_firmament_respec(character: &Value, rid: &Value, realm: &Value, region: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let rid = arg(rid);
     let realm = arg(realm);
@@ -1775,9 +1400,7 @@ pub fn account_firmament_respec(
         "accountFirmament.respec",
         "POST",
         "/v1/firmament/respec".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -1812,14 +1435,8 @@ pub fn account_firmament_set(character: &Value, tree: &Value, rid: &Value) -> Re
     let character = arg(character);
     let tree = arg(tree);
     let rid = arg(rid);
-    let mut a = Ask::new(
-        "accountFirmament.set",
-        "POST",
-        "/v1/firmament/set".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountFirmament.set", "POST", "/v1/firmament/set".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -1838,9 +1455,7 @@ pub fn account_firmament_state(character: &Value) -> Result<Ask, Thrown> {
         "accountFirmament.state",
         "POST",
         "/v1/firmament/state".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -1853,14 +1468,8 @@ pub fn account_firmament_state(character: &Value) -> Result<Ask, Thrown> {
 /// `accountGambit.board` (src/net/accountClient.js:2764): POST /v1/gambit/board.
 #[allow(unused_variables, clippy::all)]
 pub fn account_gambit_board() -> Result<Ask, Thrown> {
-    let mut a = Ask::new(
-        "accountGambit.board",
-        "POST",
-        "/v1/gambit/board".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountGambit.board", "POST", "/v1/gambit/board".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(Obj::new().done());
     Ok(a)
 }
@@ -1869,14 +1478,8 @@ pub fn account_gambit_board() -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_gambit_claim(receipt: &Value) -> Result<Ask, Thrown> {
     let receipt = arg(receipt);
-    let mut a = Ask::new(
-        "accountGambit.claim",
-        "POST",
-        "/v1/gambit/claim".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountGambit.claim", "POST", "/v1/gambit/claim".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("receipt", receipt.clone());
@@ -1891,12 +1494,7 @@ pub fn account_gambit_claim(receipt: &Value) -> Result<Ask, Thrown> {
 pub fn claim_gate_receipt(receipt: &Value, extra: &Value) -> Result<Ask, Thrown> {
     let receipt = arg(receipt);
     let extra = arg(extra);
-    let mut a = Ask::new(
-        "claimGateReceipt",
-        "POST",
-        "/v1/gate/claim".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("claimGateReceipt", "POST", "/v1/gate/claim".into(), Door::Call);
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("receipt", receipt.clone());
@@ -1917,12 +1515,7 @@ pub fn account_guilds_answer(opts: &Value) -> Result<Ask, Thrown> {
     let character = opt_member(&opts, "character");
     let guild = opt_member(&opts, "guild");
     let accept = opt_member(&opts, "accept");
-    let mut a = Ask::new(
-        "accountGuilds.answer",
-        "POST",
-        "/v1/guilds/answer".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountGuilds.answer", "POST", "/v1/guilds/answer".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -1937,12 +1530,7 @@ pub fn account_guilds_answer(opts: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_guilds_arms(tags: &Value) -> Result<Ask, Thrown> {
     let tags = arg(tags);
-    let mut a = Ask::new(
-        "accountGuilds.arms",
-        "POST",
-        "/v1/guilds/arms".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountGuilds.arms", "POST", "/v1/guilds/arms".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("tags", tags.clone());
@@ -1955,14 +1543,8 @@ pub fn account_guilds_arms(tags: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_board_guild_read(character: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
-    let mut a = Ask::new(
-        "accountBoard.guildRead",
-        "POST",
-        "/v1/guilds/board".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountBoard.guildRead", "POST", "/v1/guilds/board".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -1988,9 +1570,7 @@ pub fn account_board_guild_pin(opts: &Value, rid: &Value) -> Result<Ask, Thrown>
         "accountBoard.guildPin",
         "POST",
         "/v1/guilds/board/pin".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -2013,9 +1593,7 @@ pub fn account_board_guild_take_down(character: &Value, id: &Value) -> Result<As
         "accountBoard.guildTakeDown",
         "POST",
         "/v1/guilds/board/take-down".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -2028,20 +1606,12 @@ pub fn account_board_guild_take_down(character: &Value, id: &Value) -> Result<As
 
 /// `accountGuilds.castleBuy` (src/net/accountClient.js:2417): POST /v1/guilds/castle/buy.
 #[allow(unused_variables, clippy::all)]
-pub fn account_guilds_castle_buy(
-    character: &Value,
-    region: &Value,
-    rid: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_guilds_castle_buy(character: &Value, region: &Value, rid: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let region = arg(region);
     let rid = arg(rid);
-    let mut a = Ask::new(
-        "accountGuilds.castleBuy",
-        "POST",
-        "/v1/guilds/castle/buy".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a =
+        Ask::new("accountGuilds.castleBuy", "POST", "/v1/guilds/castle/buy".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2054,20 +1624,12 @@ pub fn account_guilds_castle_buy(
 
 /// `accountGuilds.castleSell` (src/net/accountClient.js:2418): POST /v1/guilds/castle/sell.
 #[allow(unused_variables, clippy::all)]
-pub fn account_guilds_castle_sell(
-    character: &Value,
-    region: &Value,
-    rid: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_guilds_castle_sell(character: &Value, region: &Value, rid: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let region = arg(region);
     let rid = arg(rid);
-    let mut a = Ask::new(
-        "accountGuilds.castleSell",
-        "POST",
-        "/v1/guilds/castle/sell".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a =
+        Ask::new("accountGuilds.castleSell", "POST", "/v1/guilds/castle/sell".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2081,22 +1643,12 @@ pub fn account_guilds_castle_sell(
 /// `accountGuilds.deposit` (src/net/accountClient.js:2405): POST /v1/guilds/deposit.
 /// The JS's defaults: `realm` = `null`, `region` = `null`.
 #[allow(unused_variables, clippy::all)]
-pub fn account_guilds_deposit(
-    character: &Value,
-    gold: &Value,
-    realm: &Value,
-    region: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_guilds_deposit(character: &Value, gold: &Value, realm: &Value, region: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let gold = arg(gold);
     let realm = arg(realm);
     let region = arg(region);
-    let mut a = Ask::new(
-        "accountGuilds.deposit",
-        "POST",
-        "/v1/guilds/deposit".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountGuilds.deposit", "POST", "/v1/guilds/deposit".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2120,12 +1672,7 @@ pub fn account_guilds_deposit(
 #[allow(unused_variables, clippy::all)]
 pub fn account_guilds_disband(character: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
-    let mut a = Ask::new(
-        "accountGuilds.disband",
-        "POST",
-        "/v1/guilds/disband".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountGuilds.disband", "POST", "/v1/guilds/disband".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2162,12 +1709,7 @@ pub fn account_guilds_found(opts: &Value) -> Result<Ask, Thrown> {
             v
         }
     };
-    let mut a = Ask::new(
-        "accountGuilds.found",
-        "POST",
-        "/v1/guilds/found".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountGuilds.found", "POST", "/v1/guilds/found".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2210,12 +1752,8 @@ pub fn account_guilds_hall_buy(opts: &Value) -> Result<Ask, Thrown> {
             v
         }
     };
-    let mut a = Ask::new(
-        "accountGuilds.hallBuy",
-        "POST",
-        "/v1/guilds/hall/buy".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a =
+        Ask::new("accountGuilds.hallBuy", "POST", "/v1/guilds/hall/buy".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2234,12 +1772,8 @@ pub fn account_guilds_hall_buy(opts: &Value) -> Result<Ask, Thrown> {
 pub fn account_guilds_hall_entry(character: &Value, entry: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let entry = arg(entry);
-    let mut a = Ask::new(
-        "accountGuilds.hallEntry",
-        "POST",
-        "/v1/guilds/hall/entry".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a =
+        Ask::new("accountGuilds.hallEntry", "POST", "/v1/guilds/hall/entry".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2255,12 +1789,8 @@ pub fn account_guilds_hall_entry(character: &Value, entry: &Value) -> Result<Ask
 pub fn account_guilds_hall_sell(character: &Value, at: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let at = arg(at);
-    let mut a = Ask::new(
-        "accountGuilds.hallSell",
-        "POST",
-        "/v1/guilds/hall/sell".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a =
+        Ask::new("accountGuilds.hallSell", "POST", "/v1/guilds/hall/sell".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2284,12 +1814,8 @@ pub fn account_guilds_hall_sell(character: &Value, at: &Value) -> Result<Ask, Th
 pub fn account_guilds_hand_over(character: &Value, member: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let member = arg(member);
-    let mut a = Ask::new(
-        "accountGuilds.handOver",
-        "POST",
-        "/v1/guilds/handover".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a =
+        Ask::new("accountGuilds.handOver", "POST", "/v1/guilds/handover".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2302,20 +1828,12 @@ pub fn account_guilds_hand_over(character: &Value, member: &Value) -> Result<Ask
 /// `accountGuilds.heraldry` (src/net/accountClient.js:2419): POST /v1/guilds/heraldry.
 /// The JS's defaults: `rid` = `null`.
 #[allow(unused_variables, clippy::all)]
-pub fn account_guilds_heraldry(
-    character: &Value,
-    heraldry: &Value,
-    rid: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_guilds_heraldry(character: &Value, heraldry: &Value, rid: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let heraldry = arg(heraldry);
     let rid = arg(rid);
-    let mut a = Ask::new(
-        "accountGuilds.heraldry",
-        "POST",
-        "/v1/guilds/heraldry".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a =
+        Ask::new("accountGuilds.heraldry", "POST", "/v1/guilds/heraldry".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2339,12 +1857,7 @@ pub fn account_guilds_heraldry(
 pub fn account_guilds_invite(character: &Value, handle: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let handle = arg(handle);
-    let mut a = Ask::new(
-        "accountGuilds.invite",
-        "POST",
-        "/v1/guilds/invite".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountGuilds.invite", "POST", "/v1/guilds/invite".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2357,12 +1870,7 @@ pub fn account_guilds_invite(character: &Value, handle: &Value) -> Result<Ask, T
 /// `accountGuilds.invites` (src/net/accountClient.js:2392): POST /v1/guilds/invites.
 #[allow(unused_variables, clippy::all)]
 pub fn account_guilds_invites() -> Result<Ask, Thrown> {
-    let mut a = Ask::new(
-        "accountGuilds.invites",
-        "POST",
-        "/v1/guilds/invites".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountGuilds.invites", "POST", "/v1/guilds/invites".into(), Door::Session { wait_ms: None });
     a.set_call_body(Obj::new().done());
     Ok(a)
 }
@@ -2371,12 +1879,7 @@ pub fn account_guilds_invites() -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_guilds_leave(character: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
-    let mut a = Ask::new(
-        "accountGuilds.leave",
-        "POST",
-        "/v1/guilds/leave".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountGuilds.leave", "POST", "/v1/guilds/leave".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2391,12 +1894,7 @@ pub fn account_guilds_logo(character: &Value, image: &Value, rid: &Value) -> Res
     let character = arg(character);
     let image = arg(image);
     let rid = arg(rid);
-    let mut a = Ask::new(
-        "accountGuilds.logo",
-        "POST",
-        "/v1/guilds/logo".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountGuilds.logo", "POST", "/v1/guilds/logo".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2412,30 +1910,17 @@ pub fn account_guilds_logo(character: &Value, image: &Value, rid: &Value) -> Res
 pub fn guild_logo_url(id: &Value) -> Result<Ask, Thrown> {
     let id = id
         .as_str()
-        .filter(|s| {
-            s.len() == 32
-                && s.bytes()
-                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-        })
+        .filter(|s| s.len() == 32 && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)))
         .ok_or(Thrown)?;
-    Ok(Ask::new(
-        "guildLogoUrl",
-        "GET",
-        format!("/v1/guilds/logo/{id}"),
-        Door::Plain,
-    ))
+    Ok(Ask::new("guildLogoUrl", "GET", format!("/v1/guilds/logo/{id}"), Door::Plain))
 }
 
 /// `accountGuilds.logoClear` (src/net/accountClient.js:2430): POST /v1/guilds/logo/clear.
 #[allow(unused_variables, clippy::all)]
 pub fn account_guilds_logo_clear(character: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
-    let mut a = Ask::new(
-        "accountGuilds.logoClear",
-        "POST",
-        "/v1/guilds/logo/clear".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a =
+        Ask::new("accountGuilds.logoClear", "POST", "/v1/guilds/logo/clear".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2466,12 +1951,7 @@ pub fn account_guilds_logo_withdraw(character: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_guilds_mine(character: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
-    let mut a = Ask::new(
-        "accountGuilds.mine",
-        "POST",
-        "/v1/guilds/mine".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountGuilds.mine", "POST", "/v1/guilds/mine".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2485,12 +1965,7 @@ pub fn account_guilds_mine(character: &Value) -> Result<Ask, Thrown> {
 pub fn account_guilds_powers(character: &Value, powers: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let powers = arg(powers);
-    let mut a = Ask::new(
-        "accountGuilds.powers",
-        "POST",
-        "/v1/guilds/powers".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountGuilds.powers", "POST", "/v1/guilds/powers".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2506,12 +1981,7 @@ pub fn account_guilds_rank(character: &Value, member: &Value, rank: &Value) -> R
     let character = arg(character);
     let member = arg(member);
     let rank = arg(rank);
-    let mut a = Ask::new(
-        "accountGuilds.rank",
-        "POST",
-        "/v1/guilds/rank".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountGuilds.rank", "POST", "/v1/guilds/rank".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2527,12 +1997,7 @@ pub fn account_guilds_rank(character: &Value, member: &Value, rank: &Value) -> R
 pub fn account_guilds_ranks(character: &Value, ranks: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let ranks = arg(ranks);
-    let mut a = Ask::new(
-        "accountGuilds.ranks",
-        "POST",
-        "/v1/guilds/ranks".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountGuilds.ranks", "POST", "/v1/guilds/ranks".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2547,12 +2012,7 @@ pub fn account_guilds_ranks(character: &Value, ranks: &Value) -> Result<Ask, Thr
 pub fn account_guilds_remove(character: &Value, member: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let member = arg(member);
-    let mut a = Ask::new(
-        "accountGuilds.remove",
-        "POST",
-        "/v1/guilds/remove".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountGuilds.remove", "POST", "/v1/guilds/remove".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2565,22 +2025,12 @@ pub fn account_guilds_remove(character: &Value, member: &Value) -> Result<Ask, T
 /// `accountGuilds.rename` (src/net/accountClient.js:2422): POST /v1/guilds/rename.
 /// The JS's defaults: `rid` = `null`.
 #[allow(unused_variables, clippy::all)]
-pub fn account_guilds_rename(
-    character: &Value,
-    name: &Value,
-    tag: &Value,
-    rid: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_guilds_rename(character: &Value, name: &Value, tag: &Value, rid: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let name = arg(name);
     let tag = arg(tag);
     let rid = arg(rid);
-    let mut a = Ask::new(
-        "accountGuilds.rename",
-        "POST",
-        "/v1/guilds/rename".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountGuilds.rename", "POST", "/v1/guilds/rename".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2621,12 +2071,7 @@ pub fn account_guilds_rename(
 pub fn account_guilds_request(character: &Value, tag: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let tag = arg(tag);
-    let mut a = Ask::new(
-        "accountGuilds.request",
-        "POST",
-        "/v1/guilds/request".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountGuilds.request", "POST", "/v1/guilds/request".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2638,11 +2083,7 @@ pub fn account_guilds_request(character: &Value, tag: &Value) -> Result<Ask, Thr
 
 /// `accountGuilds.requestAnswer` (src/net/accountClient.js:2404): POST /v1/guilds/request/answer.
 #[allow(unused_variables, clippy::all)]
-pub fn account_guilds_request_answer(
-    character: &Value,
-    request: &Value,
-    accept: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_guilds_request_answer(character: &Value, request: &Value, accept: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let request = arg(request);
     let accept = arg(accept);
@@ -2656,10 +2097,7 @@ pub fn account_guilds_request_answer(
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
         o1.put("request", request.clone());
-        o1.put(
-            "accept",
-            bool_of(strict_eq(&accept.clone(), &lit(serde_json::json!(true)))),
-        );
+        o1.put("accept", bool_of(strict_eq(&accept.clone(), &lit(serde_json::json!(true)))));
         o1.done()
     });
     Ok(a)
@@ -2689,12 +2127,7 @@ pub fn account_guilds_request_withdraw(character: &Value, guild: &Value) -> Resu
 #[allow(unused_variables, clippy::all)]
 pub fn account_guilds_shop(character: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
-    let mut a = Ask::new(
-        "accountGuilds.shop",
-        "POST",
-        "/v1/guilds/shop".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountGuilds.shop", "POST", "/v1/guilds/shop".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2705,20 +2138,12 @@ pub fn account_guilds_shop(character: &Value) -> Result<Ask, Thrown> {
 
 /// `accountGuilds.shopBuy` (src/net/accountClient.js:2426): POST /v1/guilds/shop/buy.
 #[allow(unused_variables, clippy::all)]
-pub fn account_guilds_shop_buy(
-    character: &Value,
-    ware: &Value,
-    rid: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_guilds_shop_buy(character: &Value, ware: &Value, rid: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let ware = arg(ware);
     let rid = arg(rid);
-    let mut a = Ask::new(
-        "accountGuilds.shopBuy",
-        "POST",
-        "/v1/guilds/shop/buy".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a =
+        Ask::new("accountGuilds.shopBuy", "POST", "/v1/guilds/shop/buy".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2733,12 +2158,7 @@ pub fn account_guilds_shop_buy(
 #[allow(unused_variables, clippy::all)]
 pub fn account_guilds_vault(character: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
-    let mut a = Ask::new(
-        "accountGuilds.vault",
-        "POST",
-        "/v1/guilds/vault".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountGuilds.vault", "POST", "/v1/guilds/vault".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2760,12 +2180,8 @@ pub fn account_guilds_vault_grant(
     let member = arg(member);
     let level = arg(level);
     let limit = arg(limit);
-    let mut a = Ask::new(
-        "accountGuilds.vaultGrant",
-        "POST",
-        "/v1/guilds/vault/grant".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a =
+        Ask::new("accountGuilds.vaultGrant", "POST", "/v1/guilds/vault/grant".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2790,12 +2206,8 @@ pub fn account_guilds_vault_put(opts: &Value) -> Result<Ask, Thrown> {
     let pick = opt_member(&opts, "pick");
     let item = opt_member(&opts, "item");
     let count = opt_member(&opts, "count");
-    let mut a = Ask::new(
-        "accountGuilds.vaultPut",
-        "POST",
-        "/v1/guilds/vault/put".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a =
+        Ask::new("accountGuilds.vaultPut", "POST", "/v1/guilds/vault/put".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2836,12 +2248,8 @@ pub fn account_guilds_vault_take(opts: &Value) -> Result<Ask, Thrown> {
             v
         }
     };
-    let mut a = Ask::new(
-        "accountGuilds.vaultTake",
-        "POST",
-        "/v1/guilds/vault/take".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a =
+        Ask::new("accountGuilds.vaultTake", "POST", "/v1/guilds/vault/take".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2873,22 +2281,13 @@ pub fn account_guilds_vault_take(opts: &Value) -> Result<Ask, Thrown> {
 /// `accountGuilds.withdraw` (src/net/accountClient.js:2407): POST /v1/guilds/withdraw.
 /// The JS's defaults: `realm` = `null`, `letter` = `false`.
 #[allow(unused_variables, clippy::all)]
-pub fn account_guilds_withdraw(
-    character: &Value,
-    gold: &Value,
-    realm: &Value,
-    letter: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_guilds_withdraw(character: &Value, gold: &Value, realm: &Value, letter: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let gold = arg(gold);
     let realm = arg(realm);
     let letter = arg(letter);
-    let mut a = Ask::new(
-        "accountGuilds.withdraw",
-        "POST",
-        "/v1/guilds/withdraw".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a =
+        Ask::new("accountGuilds.withdraw", "POST", "/v1/guilds/withdraw".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2897,10 +2296,7 @@ pub fn account_guilds_withdraw(
             {
                 let mut o2 = Obj::new();
                 o2.put("realm", realm.clone());
-                o2.put(
-                    "letter",
-                    bool_of(strict_eq(&letter.clone(), &lit(serde_json::json!(true)))),
-                );
+                o2.put("letter", bool_of(strict_eq(&letter.clone(), &lit(serde_json::json!(true)))));
                 o2.done()
             }
         } else {
@@ -2914,12 +2310,7 @@ pub fn account_guilds_withdraw(
 /// `createHeartbeat` (src/net/heartbeat.js:173): POST /v1/heartbeat. Written by hand from the JS.
 #[allow(unused_variables)]
 pub fn create_heartbeat(body: &Value) -> Result<Ask, Thrown> {
-    let mut a = Ask::new(
-        "createHeartbeat",
-        "POST",
-        "/v1/heartbeat".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("createHeartbeat", "POST", "/v1/heartbeat".into(), Door::Call);
     a.set_call_body(arg(body));
     Ok(a)
 }
@@ -2945,12 +2336,8 @@ pub fn account_homes_arena_move(opts: &Value) -> Result<Ask, Thrown> {
             v
         }
     };
-    let mut a = Ask::new(
-        "accountHomes.arenaMove",
-        "POST",
-        "/v1/homes/arena-move".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a =
+        Ask::new("accountHomes.arenaMove", "POST", "/v1/homes/arena-move".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("mapId", map_id.clone());
@@ -2975,12 +2362,8 @@ pub fn account_homes_arena_move(opts: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_homes_arena_moves(character: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
-    let mut a = Ask::new(
-        "accountHomes.arenaMoves",
-        "POST",
-        "/v1/homes/arena-moves".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a =
+        Ask::new("accountHomes.arenaMoves", "POST", "/v1/homes/arena-moves".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -2994,12 +2377,8 @@ pub fn account_homes_arena_moves(character: &Value) -> Result<Ask, Thrown> {
 pub fn account_homes_arena_seen(map_id: &Value, from: &Value) -> Result<Ask, Thrown> {
     let map_id = arg(map_id);
     let from = arg(from);
-    let mut a = Ask::new(
-        "accountHomes.arenaSeen",
-        "POST",
-        "/v1/homes/arena-seen".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a =
+        Ask::new("accountHomes.arenaSeen", "POST", "/v1/homes/arena-seen".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("mapId", map_id.clone());
@@ -3055,12 +2434,7 @@ pub fn account_homes_claim(opts: &Value) -> Result<Ask, Thrown> {
             v
         }
     };
-    let mut a = Ask::new(
-        "accountHomes.claim",
-        "POST",
-        "/v1/homes/claim".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountHomes.claim", "POST", "/v1/homes/claim".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("mapId", map_id.clone());
@@ -3096,24 +2470,12 @@ pub fn account_homes_claim(opts: &Value) -> Result<Ask, Thrown> {
 /// `accountDecor.list` (src/net/accountClient.js:2370): POST /v1/homes/decor.
 /// The JS's defaults: `seat` = `false`, `yard` = `false`.
 #[allow(unused_variables, clippy::all)]
-pub fn account_decor_list(
-    map_id: &Value,
-    building_key: &Value,
-    seat: &Value,
-    yard: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_decor_list(map_id: &Value, building_key: &Value, seat: &Value, yard: &Value) -> Result<Ask, Thrown> {
     let map_id = arg(map_id);
     let building_key = arg(building_key);
     let seat = arg(seat);
     let yard = arg(yard);
-    let mut a = Ask::new(
-        "accountDecor.list",
-        "POST",
-        "/v1/homes/decor".into(),
-        Door::Session {
-            wait_ms: Some(10000),
-        },
-    );
+    let mut a = Ask::new("accountDecor.list", "POST", "/v1/homes/decor".into(), Door::Session { wait_ms: Some(10000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("mapId", map_id.clone());
@@ -3173,12 +2535,7 @@ pub fn account_decor_batch(opts: &Value) -> Result<Ask, Thrown> {
             v
         }
     };
-    let mut a = Ask::new(
-        "accountDecor.batch",
-        "POST",
-        "/v1/homes/decor/batch".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountDecor.batch", "POST", "/v1/homes/decor/batch".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("mapId", map_id.clone());
@@ -3223,12 +2580,8 @@ pub fn account_decor_hidden(opts: &Value) -> Result<Ask, Thrown> {
     let building_key = opt_member(&opts, "buildingKey");
     let character = opt_member(&opts, "character");
     let keys = opt_member(&opts, "keys");
-    let mut a = Ask::new(
-        "accountDecor.hidden",
-        "POST",
-        "/v1/homes/decor/hidden".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a =
+        Ask::new("accountDecor.hidden", "POST", "/v1/homes/decor/hidden".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("mapId", map_id.clone());
@@ -3270,12 +2623,7 @@ pub fn account_decor_move(opts: &Value) -> Result<Ask, Thrown> {
             v
         }
     };
-    let mut a = Ask::new(
-        "accountDecor.move",
-        "POST",
-        "/v1/homes/decor/move".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountDecor.move", "POST", "/v1/homes/decor/move".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("mapId", map_id.clone());
@@ -3343,12 +2691,7 @@ pub fn account_decor_place(opts: &Value) -> Result<Ask, Thrown> {
             v
         }
     };
-    let mut a = Ask::new(
-        "accountDecor.place",
-        "POST",
-        "/v1/homes/decor/place".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountDecor.place", "POST", "/v1/homes/decor/place".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("mapId", map_id.clone());
@@ -3416,12 +2759,8 @@ pub fn account_decor_remove(opts: &Value) -> Result<Ask, Thrown> {
             v
         }
     };
-    let mut a = Ask::new(
-        "accountDecor.remove",
-        "POST",
-        "/v1/homes/decor/remove".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a =
+        Ask::new("accountDecor.remove", "POST", "/v1/homes/decor/remove".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("mapId", map_id.clone());
@@ -3455,12 +2794,7 @@ pub fn account_decor_remove(opts: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_decor_use(body: &Value) -> Result<Ask, Thrown> {
     let body = arg(body);
-    let mut a = Ask::new(
-        "accountDecor.use",
-        "POST",
-        "/v1/homes/decor/use".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountDecor.use", "POST", "/v1/homes/decor/use".into(), Door::Session { wait_ms: None });
     a.set_call_body(body.clone());
     Ok(a)
 }
@@ -3502,12 +2836,7 @@ pub fn account_homes_deed(opts: &Value) -> Result<Ask, Thrown> {
             v
         }
     };
-    let mut a = Ask::new(
-        "accountHomes.deed",
-        "POST",
-        "/v1/homes/deed".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountHomes.deed", "POST", "/v1/homes/deed".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("mapId", map_id.clone());
@@ -3532,20 +2861,11 @@ pub fn account_homes_deed(opts: &Value) -> Result<Ask, Thrown> {
 
 /// `accountHomes.entry` (src/net/accountClient.js:2329): POST /v1/homes/entry.
 #[allow(unused_variables, clippy::all)]
-pub fn account_homes_entry(
-    map_id: &Value,
-    building_key: &Value,
-    entry: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_homes_entry(map_id: &Value, building_key: &Value, entry: &Value) -> Result<Ask, Thrown> {
     let map_id = arg(map_id);
     let building_key = arg(building_key);
     let entry = arg(entry);
-    let mut a = Ask::new(
-        "accountHomes.entry",
-        "POST",
-        "/v1/homes/entry".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountHomes.entry", "POST", "/v1/homes/entry".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("mapId", map_id.clone());
@@ -3585,12 +2905,7 @@ pub fn account_homes_inherit(opts: &Value) -> Result<Ask, Thrown> {
             v
         }
     };
-    let mut a = Ask::new(
-        "accountHomes.inherit",
-        "POST",
-        "/v1/homes/inherit".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountHomes.inherit", "POST", "/v1/homes/inherit".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("mapId", map_id.clone());
@@ -3615,12 +2930,7 @@ pub fn account_homes_inherit(opts: &Value) -> Result<Ask, Thrown> {
 /// `accountHomes.layouts` (src/net/accountClient.js:2326): POST /v1/homes/layouts.
 #[allow(unused_variables, clippy::all)]
 pub fn account_homes_layouts() -> Result<Ask, Thrown> {
-    let mut a = Ask::new(
-        "accountHomes.layouts",
-        "POST",
-        "/v1/homes/layouts".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountHomes.layouts", "POST", "/v1/homes/layouts".into(), Door::Session { wait_ms: None });
     a.set_call_body(Obj::new().done());
     Ok(a)
 }
@@ -3645,12 +2955,7 @@ pub fn account_homes_look(opts: &Value) -> Result<Ask, Thrown> {
             v
         }
     };
-    let mut a = Ask::new(
-        "accountHomes.look",
-        "POST",
-        "/v1/homes/look".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountHomes.look", "POST", "/v1/homes/look".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("mapId", map_id.clone());
@@ -3665,12 +2970,7 @@ pub fn account_homes_look(opts: &Value) -> Result<Ask, Thrown> {
 /// `accountHomes.mine` (src/net/accountClient.js:2324): POST /v1/homes/mine.
 #[allow(unused_variables, clippy::all)]
 pub fn account_homes_mine() -> Result<Ask, Thrown> {
-    let mut a = Ask::new(
-        "accountHomes.mine",
-        "POST",
-        "/v1/homes/mine".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountHomes.mine", "POST", "/v1/homes/mine".into(), Door::Session { wait_ms: None });
     a.set_call_body(Obj::new().done());
     Ok(a)
 }
@@ -3678,20 +2978,11 @@ pub fn account_homes_mine() -> Result<Ask, Thrown> {
 /// `accountHomes.release` (src/net/accountClient.js:2327): POST /v1/homes/release.
 /// The JS's defaults: `realm` = `null`.
 #[allow(unused_variables, clippy::all)]
-pub fn account_homes_release(
-    map_id: &Value,
-    building_key: &Value,
-    realm: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_homes_release(map_id: &Value, building_key: &Value, realm: &Value) -> Result<Ask, Thrown> {
     let map_id = arg(map_id);
     let building_key = arg(building_key);
     let realm = arg(realm);
-    let mut a = Ask::new(
-        "accountHomes.release",
-        "POST",
-        "/v1/homes/release".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountHomes.release", "POST", "/v1/homes/release".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("mapId", map_id.clone());
@@ -3713,20 +3004,11 @@ pub fn account_homes_release(
 /// `accountHomes.rooms` (src/net/accountClient.js:2332): POST /v1/homes/rooms.
 /// The JS's defaults: `character` = `null`.
 #[allow(unused_variables, clippy::all)]
-pub fn account_homes_rooms(
-    map_id: &Value,
-    building_key: &Value,
-    character: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_homes_rooms(map_id: &Value, building_key: &Value, character: &Value) -> Result<Ask, Thrown> {
     let map_id = arg(map_id);
     let building_key = arg(building_key);
     let character = arg(character);
-    let mut a = Ask::new(
-        "accountHomes.rooms",
-        "POST",
-        "/v1/homes/rooms".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountHomes.rooms", "POST", "/v1/homes/rooms".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("mapId", map_id.clone());
@@ -3765,12 +3047,8 @@ pub fn account_homes_collect_rent(opts: &Value) -> Result<Ask, Thrown> {
             v
         }
     };
-    let mut a = Ask::new(
-        "accountHomes.collectRent",
-        "POST",
-        "/v1/homes/rooms/collect".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a =
+        Ask::new("accountHomes.collectRent", "POST", "/v1/homes/rooms/collect".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("mapId", map_id.clone());
@@ -3804,12 +3082,8 @@ pub fn account_homes_offer_room(opts: &Value) -> Result<Ask, Thrown> {
     let room = opt_member(&opts, "room");
     let anchor = opt_member(&opts, "anchor");
     let price = opt_member(&opts, "price");
-    let mut a = Ask::new(
-        "accountHomes.offerRoom",
-        "POST",
-        "/v1/homes/rooms/offer".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a =
+        Ask::new("accountHomes.offerRoom", "POST", "/v1/homes/rooms/offer".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("mapId", map_id.clone());
@@ -3846,12 +3120,8 @@ pub fn account_homes_rent_room(opts: &Value) -> Result<Ask, Thrown> {
             v
         }
     };
-    let mut a = Ask::new(
-        "accountHomes.rentRoom",
-        "POST",
-        "/v1/homes/rooms/rent".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a =
+        Ask::new("accountHomes.rentRoom", "POST", "/v1/homes/rooms/rent".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("mapId", map_id.clone());
@@ -3909,12 +3179,7 @@ pub fn account_homes_withdraw_room(opts: &Value) -> Result<Ask, Thrown> {
 pub fn account_homes_town(map_id: &Value, character: &Value) -> Result<Ask, Thrown> {
     let map_id = arg(map_id);
     let character = arg(character);
-    let mut a = Ask::new(
-        "accountHomes.town",
-        "POST",
-        "/v1/homes/town".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountHomes.town", "POST", "/v1/homes/town".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("mapId", map_id.clone());
@@ -3936,12 +3201,7 @@ pub fn account_homes_town(map_id: &Value, character: &Value) -> Result<Ask, Thro
 #[allow(unused_variables, clippy::all)]
 pub fn account_homes_transfer(body: &Value) -> Result<Ask, Thrown> {
     let body = arg(body);
-    let mut a = Ask::new(
-        "accountHomes.transfer",
-        "POST",
-        "/v1/homes/transfer".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountHomes.transfer", "POST", "/v1/homes/transfer".into(), Door::Session { wait_ms: None });
     a.set_call_body(body.clone());
     Ok(a)
 }
@@ -3958,12 +3218,7 @@ pub fn account_homes_vote(opts: &Value) -> Result<Ask, Thrown> {
     let building_key = opt_member(&opts, "buildingKey");
     let vote = opt_member(&opts, "vote");
     let owner = opt_member(&opts, "owner");
-    let mut a = Ask::new(
-        "accountHomes.vote",
-        "POST",
-        "/v1/homes/vote".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountHomes.vote", "POST", "/v1/homes/vote".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("mapId", map_id.clone());
@@ -3984,9 +3239,7 @@ pub fn account_decor_yard_cells(map_id: &Value, cells: &Value) -> Result<Ask, Th
         "accountDecor.yardCells",
         "POST",
         "/v1/homes/yards/cells".into(),
-        Door::Session {
-            wait_ms: Some(10000),
-        },
+        Door::Session { wait_ms: Some(10000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -4004,14 +3257,7 @@ pub fn account_hunt_clear(character: &Value, id: &Value, region: &Value) -> Resu
     let character = arg(character);
     let id = arg(id);
     let region = arg(region);
-    let mut a = Ask::new(
-        "accountHunt.clear",
-        "POST",
-        "/v1/hunt/clear".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountHunt.clear", "POST", "/v1/hunt/clear".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -4034,14 +3280,7 @@ pub fn account_hunt_clear(character: &Value, id: &Value, region: &Value) -> Resu
 #[allow(unused_variables, clippy::all)]
 pub fn account_hunt_state(character: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
-    let mut a = Ask::new(
-        "accountHunt.state",
-        "POST",
-        "/v1/hunt/state".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountHunt.state", "POST", "/v1/hunt/state".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -4053,14 +3292,8 @@ pub fn account_hunt_state(character: &Value) -> Result<Ask, Thrown> {
 /// `accountIliac.board` (src/net/accountClient.js:2752): POST /v1/iliac/board.
 #[allow(unused_variables, clippy::all)]
 pub fn account_iliac_board() -> Result<Ask, Thrown> {
-    let mut a = Ask::new(
-        "accountIliac.board",
-        "POST",
-        "/v1/iliac/board".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountIliac.board", "POST", "/v1/iliac/board".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(Obj::new().done());
     Ok(a)
 }
@@ -4069,14 +3302,8 @@ pub fn account_iliac_board() -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_iliac_claim(receipt: &Value) -> Result<Ask, Thrown> {
     let receipt = arg(receipt);
-    let mut a = Ask::new(
-        "accountIliac.claim",
-        "POST",
-        "/v1/iliac/claim".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountIliac.claim", "POST", "/v1/iliac/claim".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("receipt", receipt.clone());
@@ -4090,12 +3317,7 @@ pub fn account_iliac_claim(receipt: &Value) -> Result<Ask, Thrown> {
 pub fn claim_ketch_receipt(receipt: &Value, cid: &Value) -> Result<Ask, Thrown> {
     let receipt = arg(receipt);
     let cid = arg(cid);
-    let mut a = Ask::new(
-        "claimKetchReceipt",
-        "POST",
-        "/v1/ketch/claim".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("claimKetchReceipt", "POST", "/v1/ketch/claim".into(), Door::Call);
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("receipt", receipt.clone());
@@ -4108,14 +3330,7 @@ pub fn claim_ketch_receipt(receipt: &Value, cid: &Value) -> Result<Ask, Thrown> 
 /// `accountLamp.claim` (src/net/accountClient.js:2157): POST /v1/lamp/claim.
 #[allow(unused_variables, clippy::all)]
 pub fn account_lamp_claim() -> Result<Ask, Thrown> {
-    let mut a = Ask::new(
-        "accountLamp.claim",
-        "POST",
-        "/v1/lamp/claim".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountLamp.claim", "POST", "/v1/lamp/claim".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(Obj::new().done());
     a.forget_on_auth = true;
     Ok(a)
@@ -4193,14 +3408,8 @@ pub fn send_call(opts: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_market_auction(req: &Value) -> Result<Ask, Thrown> {
     let req = arg(req);
-    let mut a = Ask::new(
-        "accountMarket.auction",
-        "POST",
-        "/v1/market/auction".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountMarket.auction", "POST", "/v1/market/auction".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(req.clone());
     Ok(a)
 }
@@ -4209,14 +3418,7 @@ pub fn account_market_auction(req: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_market_bid(req: &Value) -> Result<Ask, Thrown> {
     let req = arg(req);
-    let mut a = Ask::new(
-        "accountMarket.bid",
-        "POST",
-        "/v1/market/bid".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountMarket.bid", "POST", "/v1/market/bid".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(req.clone());
     Ok(a)
 }
@@ -4225,36 +3427,19 @@ pub fn account_market_bid(req: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_market_buy(req: &Value) -> Result<Ask, Thrown> {
     let req = arg(req);
-    let mut a = Ask::new(
-        "accountMarket.buy",
-        "POST",
-        "/v1/market/buy".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountMarket.buy", "POST", "/v1/market/buy".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(req.clone());
     Ok(a)
 }
 
 /// `accountMarket.cancel` (src/net/accountClient.js:2667): POST /v1/market/cancel.
 #[allow(unused_variables, clippy::all)]
-pub fn account_market_cancel(
-    character: &Value,
-    listing: &Value,
-    rid: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_market_cancel(character: &Value, listing: &Value, rid: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let listing = arg(listing);
     let rid = arg(rid);
-    let mut a = Ask::new(
-        "accountMarket.cancel",
-        "POST",
-        "/v1/market/cancel".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountMarket.cancel", "POST", "/v1/market/cancel".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -4292,14 +3477,8 @@ pub fn account_market_collect(
             v
         }
     };
-    let mut a = Ask::new(
-        "accountMarket.collect",
-        "POST",
-        "/v1/market/collect".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountMarket.collect", "POST", "/v1/market/collect".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -4332,14 +3511,8 @@ pub fn account_market_collect(
 #[allow(unused_variables, clippy::all)]
 pub fn account_market_fill(req: &Value) -> Result<Ask, Thrown> {
     let req = arg(req);
-    let mut a = Ask::new(
-        "accountMarket.fill",
-        "POST",
-        "/v1/market/fill".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountMarket.fill", "POST", "/v1/market/fill".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(req.clone());
     Ok(a)
 }
@@ -4348,14 +3521,8 @@ pub fn account_market_fill(req: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_market_gold(req: &Value) -> Result<Ask, Thrown> {
     let req = arg(req);
-    let mut a = Ask::new(
-        "accountMarket.gold",
-        "POST",
-        "/v1/market/gold".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountMarket.gold", "POST", "/v1/market/gold".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(req.clone());
     Ok(a)
 }
@@ -4364,14 +3531,8 @@ pub fn account_market_gold(req: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_market_list(req: &Value) -> Result<Ask, Thrown> {
     let req = arg(req);
-    let mut a = Ask::new(
-        "accountMarket.list",
-        "POST",
-        "/v1/market/list".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountMarket.list", "POST", "/v1/market/list".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(req.clone());
     Ok(a)
 }
@@ -4384,9 +3545,7 @@ pub fn account_market_my_vendors(character: &Value) -> Result<Ask, Thrown> {
         "accountMarket.myVendors",
         "POST",
         "/v1/market/myvendors".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -4400,14 +3559,8 @@ pub fn account_market_my_vendors(character: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_market_order(req: &Value) -> Result<Ask, Thrown> {
     let req = arg(req);
-    let mut a = Ask::new(
-        "accountMarket.order",
-        "POST",
-        "/v1/market/order".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountMarket.order", "POST", "/v1/market/order".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(req.clone());
     Ok(a)
 }
@@ -4416,14 +3569,8 @@ pub fn account_market_order(req: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_market_read(req: &Value) -> Result<Ask, Thrown> {
     let req = arg(req);
-    let mut a = Ask::new(
-        "accountMarket.read",
-        "POST",
-        "/v1/market/read".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountMarket.read", "POST", "/v1/market/read".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(req.clone());
     Ok(a)
 }
@@ -4432,14 +3579,8 @@ pub fn account_market_read(req: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_market_remove(listing: &Value) -> Result<Ask, Thrown> {
     let listing = arg(listing);
-    let mut a = Ask::new(
-        "accountMarket.remove",
-        "POST",
-        "/v1/market/remove".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountMarket.remove", "POST", "/v1/market/remove".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("listing", listing.clone());
@@ -4452,14 +3593,8 @@ pub fn account_market_remove(listing: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_market_report(listing: &Value) -> Result<Ask, Thrown> {
     let listing = arg(listing);
-    let mut a = Ask::new(
-        "accountMarket.report",
-        "POST",
-        "/v1/market/report".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountMarket.report", "POST", "/v1/market/report".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("listing", listing.clone());
@@ -4472,14 +3607,8 @@ pub fn account_market_report(listing: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_market_road(character: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
-    let mut a = Ask::new(
-        "accountMarket.road",
-        "POST",
-        "/v1/market/road".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountMarket.road", "POST", "/v1/market/road".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -4493,14 +3622,8 @@ pub fn account_market_road(character: &Value) -> Result<Ask, Thrown> {
 pub fn account_market_unorder(order: &Value, rid: &Value) -> Result<Ask, Thrown> {
     let order = arg(order);
     let rid = arg(rid);
-    let mut a = Ask::new(
-        "accountMarket.unorder",
-        "POST",
-        "/v1/market/unorder".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountMarket.unorder", "POST", "/v1/market/unorder".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("order", order.clone());
@@ -4514,14 +3637,8 @@ pub fn account_market_unorder(order: &Value, rid: &Value) -> Result<Ask, Thrown>
 #[allow(unused_variables, clippy::all)]
 pub fn account_market_vendor(vendor: &Value) -> Result<Ask, Thrown> {
     let vendor = arg(vendor);
-    let mut a = Ask::new(
-        "accountMarket.vendor",
-        "POST",
-        "/v1/market/vendor".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountMarket.vendor", "POST", "/v1/market/vendor".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("vendor", vendor.clone());
@@ -4536,14 +3653,8 @@ pub fn account_market_vendor(vendor: &Value) -> Result<Ask, Thrown> {
 pub fn account_market_vendors(region: &Value, character: &Value) -> Result<Ask, Thrown> {
     let region = arg(region);
     let character = arg(character);
-    let mut a = Ask::new(
-        "accountMarket.vendors",
-        "POST",
-        "/v1/market/vendors".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountMarket.vendors", "POST", "/v1/market/vendors".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("region", region.clone());
@@ -4564,14 +3675,8 @@ pub fn account_market_vendors(region: &Value, character: &Value) -> Result<Ask, 
 /// `accountMarks.balance` (src/net/accountClient.js:2460): POST /v1/marks/balance.
 #[allow(unused_variables, clippy::all)]
 pub fn account_marks_balance() -> Result<Ask, Thrown> {
-    let mut a = Ask::new(
-        "accountMarks.balance",
-        "POST",
-        "/v1/marks/balance".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountMarks.balance", "POST", "/v1/marks/balance".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(Obj::new().done());
     Ok(a)
 }
@@ -4583,14 +3688,8 @@ pub fn account_marks_exchange(marks: &Value, rid: &Value, lent: &Value) -> Resul
     let marks = arg(marks);
     let rid = arg(rid);
     let lent = arg(lent);
-    let mut a = Ask::new(
-        "accountMarks.exchange",
-        "POST",
-        "/v1/marks/exchange".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountMarks.exchange", "POST", "/v1/marks/exchange".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("marks", marks.clone());
@@ -4608,14 +3707,7 @@ pub fn account_marks_find(kind: &Value, rid: &Value, account: &Value) -> Result<
     let kind = arg(kind);
     let rid = arg(rid);
     let account = arg(account);
-    let mut a = Ask::new(
-        "accountMarks.find",
-        "POST",
-        "/v1/marks/find".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountMarks.find", "POST", "/v1/marks/find".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("kind", kind.clone());
@@ -4628,11 +3720,7 @@ pub fn account_marks_find(kind: &Value, rid: &Value, account: &Value) -> Result<
 
 /// `accountMarks.guildDeposit` (src/net/accountClient.js:2462): POST /v1/marks/guild/deposit.
 #[allow(unused_variables, clippy::all)]
-pub fn account_marks_guild_deposit(
-    character: &Value,
-    marks: &Value,
-    rid: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_marks_guild_deposit(character: &Value, marks: &Value, rid: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let marks = arg(marks);
     let rid = arg(rid);
@@ -4640,9 +3728,7 @@ pub fn account_marks_guild_deposit(
         "accountMarks.guildDeposit",
         "POST",
         "/v1/marks/guild/deposit".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -4656,11 +3742,7 @@ pub fn account_marks_guild_deposit(
 
 /// `accountMarks.guildWithdraw` (src/net/accountClient.js:2463): POST /v1/marks/guild/withdraw.
 #[allow(unused_variables, clippy::all)]
-pub fn account_marks_guild_withdraw(
-    character: &Value,
-    marks: &Value,
-    rid: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_marks_guild_withdraw(character: &Value, marks: &Value, rid: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let marks = arg(marks);
     let rid = arg(rid);
@@ -4668,9 +3750,7 @@ pub fn account_marks_guild_withdraw(
         "accountMarks.guildWithdraw",
         "POST",
         "/v1/marks/guild/withdraw".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -4685,14 +3765,8 @@ pub fn account_marks_guild_withdraw(
 /// `accountMarks.report` (src/net/accountClient.js:2464): POST /v1/marks/report.
 #[allow(unused_variables, clippy::all)]
 pub fn account_marks_report() -> Result<Ask, Thrown> {
-    let mut a = Ask::new(
-        "accountMarks.report",
-        "POST",
-        "/v1/marks/report".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountMarks.report", "POST", "/v1/marks/report".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(Obj::new().done());
     Ok(a)
 }
@@ -4818,14 +3892,8 @@ pub fn pass_buy(season: &Value, grant: &Value) -> Result<Ask, Thrown> {
 pub fn account_battle_pass_find(source: &Value, rid: &Value) -> Result<Ask, Thrown> {
     let source = arg(source);
     let rid = arg(rid);
-    let mut a = Ask::new(
-        "accountBattlePass.find",
-        "POST",
-        "/v1/pass/find".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountBattlePass.find", "POST", "/v1/pass/find".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("source", source.clone());
@@ -4838,14 +3906,8 @@ pub fn account_battle_pass_find(source: &Value, rid: &Value) -> Result<Ask, Thro
 /// `accountBattlePass.mine` (src/net/accountClient.js:2235): POST /v1/pass/mine.
 #[allow(unused_variables, clippy::all)]
 pub fn account_battle_pass_mine() -> Result<Ask, Thrown> {
-    let mut a = Ask::new(
-        "accountBattlePass.mine",
-        "POST",
-        "/v1/pass/mine".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountBattlePass.mine", "POST", "/v1/pass/mine".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(Obj::new().done());
     Ok(a)
 }
@@ -4866,12 +3928,7 @@ pub fn pass_unlock(season: &Value) -> Result<Ask, Thrown> {
 /// `unlinkPatreon` (src/net/accountClient.js:1457): POST /v1/patreon/unlink.
 #[allow(unused_variables, clippy::all)]
 pub fn unlink_patreon() -> Result<Ask, Thrown> {
-    let mut a = Ask::new(
-        "unlinkPatreon",
-        "POST",
-        "/v1/patreon/unlink".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("unlinkPatreon", "POST", "/v1/patreon/unlink".into(), Door::Call);
     a.set_call_body(Obj::new().done());
     Ok(a)
 }
@@ -4882,11 +3939,7 @@ pub fn poi_put_asset(sha: &Value, kind: &Value) -> Result<Ask, Thrown> {
     Ok(Ask::new(
         "poiPutAsset",
         "PUT",
-        format!(
-            "/v1/poi/asset/{}?kind={}",
-            js_string(&arg(sha)),
-            js_string(&arg(kind))
-        ),
+        format!("/v1/poi/asset/{}?kind={}", js_string(&arg(sha)), js_string(&arg(kind))),
         Door::PoiPut,
     ))
 }
@@ -4966,13 +4019,7 @@ pub fn poi_retire(id: &Value) -> Result<Ask, Thrown> {
 /// `poiReview` (src/poi/poiService.js:83): POST /v1/poi/review.
 /// The JS's defaults: `note` = `null`, `docSha` = `null`.
 #[allow(unused_variables, clippy::all)]
-pub fn poi_review(
-    id: &Value,
-    rev: &Value,
-    verdict: &Value,
-    note: &Value,
-    doc_sha: &Value,
-) -> Result<Ask, Thrown> {
+pub fn poi_review(id: &Value, rev: &Value, verdict: &Value, note: &Value, doc_sha: &Value) -> Result<Ask, Thrown> {
     let id = arg(id);
     let rev = arg(rev);
     let verdict = arg(verdict);
@@ -5131,12 +4178,7 @@ pub fn post_claim_call(opts: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn post_delete_call(id: &Value) -> Result<Ask, Thrown> {
     let id = arg(id);
-    let mut a = Ask::new(
-        "postDeleteCall",
-        "POST",
-        "/v1/post/delete".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("postDeleteCall", "POST", "/v1/post/delete".into(), Door::Call);
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("id", id.clone());
@@ -5195,14 +4237,7 @@ pub fn account_prof_brew(
     let rid = arg(rid);
     let seat = arg(seat);
     let st = arg(st);
-    let mut a = Ask::new(
-        "accountProf.brew",
-        "POST",
-        "/v1/prof/brew".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountProf.brew", "POST", "/v1/prof/brew".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -5268,14 +4303,7 @@ pub fn account_prof_craft(
     let seat = arg(seat);
     let cracked = arg(cracked);
     let st = arg(st);
-    let mut a = Ask::new(
-        "accountProf.craft",
-        "POST",
-        "/v1/prof/craft".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountProf.craft", "POST", "/v1/prof/craft".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -5302,17 +4330,15 @@ pub fn account_prof_craft(
                 o3.done()
             }
         });
-        o1.spread(
-            &if strict_eq(&cracked.clone(), &lit(serde_json::json!(true))) {
-                {
-                    let mut o4 = Obj::new();
-                    o4.put("cracked", lit(serde_json::json!(true)));
-                    o4.done()
-                }
-            } else {
-                Obj::new().done()
-            },
-        );
+        o1.spread(&if strict_eq(&cracked.clone(), &lit(serde_json::json!(true))) {
+            {
+                let mut o4 = Obj::new();
+                o4.put("cracked", lit(serde_json::json!(true)));
+                o4.done()
+            }
+        } else {
+            Obj::new().done()
+        });
         o1.put("mint", lit(serde_json::json!(4)));
         o1.spread(&{
             let p5 = st.clone();
@@ -5358,9 +4384,7 @@ pub fn account_prof_disenchant(
         "accountProf.disenchant",
         "POST",
         "/v1/prof/disenchant".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -5406,14 +4430,8 @@ pub fn account_prof_disenchant(
 pub fn account_prof_ground(character: &Value, tiles: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let tiles = arg(tiles);
-    let mut a = Ask::new(
-        "accountProf.ground",
-        "POST",
-        "/v1/prof/ground".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountProf.ground", "POST", "/v1/prof/ground".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -5427,14 +4445,8 @@ pub fn account_prof_ground(character: &Value, tiles: &Value) -> Result<Ask, Thro
 #[allow(unused_variables, clippy::all)]
 pub fn account_prof_harvest(req: &Value) -> Result<Ask, Thrown> {
     let req = arg(req);
-    let mut a = Ask::new(
-        "accountProf.harvest",
-        "POST",
-        "/v1/prof/harvest".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountProf.harvest", "POST", "/v1/prof/harvest".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(req.clone());
     Ok(a)
 }
@@ -5458,14 +4470,8 @@ pub fn account_prof_master(
     let rid = arg(rid);
     let dye = arg(dye);
     let st = arg(st);
-    let mut a = Ask::new(
-        "accountProf.master",
-        "POST",
-        "/v1/prof/master".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountProf.master", "POST", "/v1/prof/master".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -5515,9 +4521,7 @@ pub fn account_prof_motherlodes(character: &Value) -> Result<Ask, Thrown> {
         "accountProf.motherlodes",
         "POST",
         "/v1/prof/motherlodes".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -5530,22 +4534,12 @@ pub fn account_prof_motherlodes(character: &Value) -> Result<Ask, Thrown> {
 /// `accountProf.pixels` (src/net/accountClient.js:2611): POST /v1/prof/pixels.
 /// The JS's defaults: `dungeons` = `[]`.
 #[allow(unused_variables, clippy::all)]
-pub fn account_prof_pixels(
-    character: &Value,
-    pixels: &Value,
-    dungeons: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_prof_pixels(character: &Value, pixels: &Value, dungeons: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let pixels = arg(pixels);
     let dungeons = arg(dungeons);
-    let mut a = Ask::new(
-        "accountProf.pixels",
-        "POST",
-        "/v1/prof/pixels".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountProf.pixels", "POST", "/v1/prof/pixels".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -5571,14 +4565,8 @@ pub fn account_prof_reforge(
     let rid = arg(rid);
     let count = arg(count);
     let st = arg(st);
-    let mut a = Ask::new(
-        "accountProf.reforge",
-        "POST",
-        "/v1/prof/reforge".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountProf.reforge", "POST", "/v1/prof/reforge".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -5627,31 +4615,22 @@ pub fn account_prof_smelt(
     let rid = arg(rid);
     let clean = arg(clean);
     let st = arg(st);
-    let mut a = Ask::new(
-        "accountProf.smelt",
-        "POST",
-        "/v1/prof/smelt".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountProf.smelt", "POST", "/v1/prof/smelt".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
         o1.put("recipe", recipe.clone());
         o1.put("count", count.clone());
         o1.put("rid", rid.clone());
-        o1.spread(
-            &if strict_eq(&clean.clone(), &lit(serde_json::json!(true))) {
-                {
-                    let mut o2 = Obj::new();
-                    o2.put("clean", lit(serde_json::json!(true)));
-                    o2.done()
-                }
-            } else {
-                Obj::new().done()
-            },
-        );
+        o1.spread(&if strict_eq(&clean.clone(), &lit(serde_json::json!(true))) {
+            {
+                let mut o2 = Obj::new();
+                o2.put("clean", lit(serde_json::json!(true)));
+                o2.done()
+            }
+        } else {
+            Obj::new().done()
+        });
         o1.spread(&{
             let p3 = st.clone();
             if type_is(&opt_member(&p3.clone(), "v"), "string") {
@@ -5696,14 +4675,7 @@ pub fn account_prof_spec(
     let from = arg(from);
     let rid = arg(rid);
     let trial = arg(trial);
-    let mut a = Ask::new(
-        "accountProf.spec",
-        "POST",
-        "/v1/prof/spec".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountProf.spec", "POST", "/v1/prof/spec".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -5730,14 +4702,7 @@ pub fn account_prof_spec(
 #[allow(unused_variables, clippy::all)]
 pub fn account_prof_state(character: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
-    let mut a = Ask::new(
-        "accountProf.state",
-        "POST",
-        "/v1/prof/state".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountProf.state", "POST", "/v1/prof/state".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -5748,24 +4713,12 @@ pub fn account_prof_state(character: &Value) -> Result<Ask, Thrown> {
 
 /// `accountProf.stock` (src/net/accountClient.js:2622): POST /v1/prof/stock.
 #[allow(unused_variables, clippy::all)]
-pub fn account_prof_stock(
-    character: &Value,
-    material: &Value,
-    qty: &Value,
-    rid: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_prof_stock(character: &Value, material: &Value, qty: &Value, rid: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let material = arg(material);
     let qty = arg(qty);
     let rid = arg(rid);
-    let mut a = Ask::new(
-        "accountProf.stock",
-        "POST",
-        "/v1/prof/stock".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountProf.stock", "POST", "/v1/prof/stock".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -5794,14 +4747,8 @@ pub fn account_prof_temper(
     let provenance = arg(provenance);
     let rid = arg(rid);
     let st = arg(st);
-    let mut a = Ask::new(
-        "accountProf.temper",
-        "POST",
-        "/v1/prof/temper".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountProf.temper", "POST", "/v1/prof/temper".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -5846,14 +4793,8 @@ pub fn account_prof_temper(
 #[allow(unused_variables, clippy::all)]
 pub fn account_questlines_claim(body: &Value) -> Result<Ask, Thrown> {
     let body = arg(body);
-    let mut a = Ask::new(
-        "accountQuestlines.claim",
-        "POST",
-        "/v1/ql/claim".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountQuestlines.claim", "POST", "/v1/ql/claim".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(body.clone());
     a.forget_on_auth = true;
     Ok(a)
@@ -5862,22 +4803,12 @@ pub fn account_questlines_claim(body: &Value) -> Result<Ask, Thrown> {
 /// `claimRaidReceipt` (src/net/accountClient.js:2043): POST /v1/raid/claim.
 /// The JS's defaults: `name` = `null`, `cid` = `null`.
 #[allow(unused_variables, clippy::all)]
-pub fn claim_raid_receipt(
-    receipt: &Value,
-    character: &Value,
-    name: &Value,
-    cid: &Value,
-) -> Result<Ask, Thrown> {
+pub fn claim_raid_receipt(receipt: &Value, character: &Value, name: &Value, cid: &Value) -> Result<Ask, Thrown> {
     let receipt = arg(receipt);
     let character = arg(character);
     let name = arg(name);
     let cid = arg(cid);
-    let mut a = Ask::new(
-        "claimRaidReceipt",
-        "POST",
-        "/v1/raid/claim".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("claimRaidReceipt", "POST", "/v1/raid/claim".into(), Door::Call);
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("receipt", receipt.clone());
@@ -5918,9 +4849,7 @@ pub fn realm_fetch(id: &Value) -> Result<Ask, Thrown> {
                 {
                     let mut s3 = String::new();
                     s3.push_str("/v1/realm/");
-                    s3.push_str(&js_string(&lit(Value::String(encode_uri_component(
-                        &p2.clone(),
-                    )))));
+                    s3.push_str(&js_string(&lit(Value::String(encode_uri_component(&p2.clone())))));
                     s3.push_str("/data");
                     lit(Value::String(s3))
                 }
@@ -5978,9 +4907,7 @@ pub fn realm_put(id: &Value, opts2: &Value, text: &Value, opts4: &Value) -> Resu
             {
                 let mut s2 = String::new();
                 s2.push_str("/v1/realm/");
-                s2.push_str(&js_string(&lit(Value::String(encode_uri_component(
-                    &p1.clone(),
-                )))));
+                s2.push_str(&js_string(&lit(Value::String(encode_uri_component(&p1.clone())))));
                 s2.push_str("/data");
                 lit(Value::String(s2))
             }
@@ -5995,10 +4922,7 @@ pub fn realm_put(id: &Value, opts2: &Value, text: &Value, opts4: &Value) -> Resu
         o3.spread(&if truthy(&summary.clone()) {
             {
                 let mut o4 = Obj::new();
-                o4.put(
-                    "x-realm-summary",
-                    lit(Value::String(header_json(&summary.clone()))),
-                );
+                o4.put("x-realm-summary", lit(Value::String(header_json(&summary.clone()))));
                 o4.done()
             }
         } else {
@@ -6022,12 +4946,7 @@ pub fn realm_create(name: &Value, summary: &Value, born: &Value) -> Result<Ask, 
     let name = arg(name);
     let summary = arg(summary);
     let born = arg(born);
-    let mut a = Ask::new(
-        "realmCreate",
-        "POST",
-        "/v1/realm/create".into(),
-        Door::Realm,
-    );
+    let mut a = Ask::new("realmCreate", "POST", "/v1/realm/create".into(), Door::Realm);
     a.body = body_of(if truthy(&born.clone()) {
         {
             let mut o1 = Obj::new();
@@ -6055,12 +4974,7 @@ pub fn realm_customs(origin: &Value, name: &Value, summary: &Value) -> Result<As
     let origin = arg(origin);
     let name = arg(name);
     let summary = arg(summary);
-    let mut a = Ask::new(
-        "realmCustoms",
-        "POST",
-        "/v1/realm/customs".into(),
-        Door::Realm,
-    );
+    let mut a = Ask::new("realmCustoms", "POST", "/v1/realm/customs".into(), Door::Realm);
     a.body = body_of({
         let mut o1 = Obj::new();
         o1.put("origin", origin.clone());
@@ -6075,12 +4989,7 @@ pub fn realm_customs(origin: &Value, name: &Value, summary: &Value) -> Result<As
 #[allow(unused_variables, clippy::all)]
 pub fn realm_delete(id: &Value) -> Result<Ask, Thrown> {
     let id = arg(id);
-    let mut a = Ask::new(
-        "realmDelete",
-        "POST",
-        "/v1/realm/delete".into(),
-        Door::Realm,
-    );
+    let mut a = Ask::new("realmDelete", "POST", "/v1/realm/delete".into(), Door::Realm);
     a.body = body_of({
         let mut o1 = Obj::new();
         o1.put("id", id.clone());
@@ -6118,34 +5027,32 @@ pub fn realm_die(id: &Value, lease: &Value, why: &Value, opts4: &Value) -> Resul
         }
     };
     let mut a = Ask::new("realmDie", "POST", "/v1/realm/die".into(), Door::Realm);
-    a.body = body_of(
-        if strict_eq(&why.clone(), &lit(serde_json::json!("retired"))) {
+    a.body = body_of(if strict_eq(&why.clone(), &lit(serde_json::json!("retired"))) {
+        {
+            let mut o1 = Obj::new();
+            o1.put("id", id.clone());
+            o1.put("lease", lease.clone());
+            o1.put("why", why.clone());
+            o1.done()
+        }
+    } else {
+        if truthy(&hold.clone()) {
             {
-                let mut o1 = Obj::new();
-                o1.put("id", id.clone());
-                o1.put("lease", lease.clone());
-                o1.put("why", why.clone());
-                o1.done()
+                let mut o2 = Obj::new();
+                o2.put("id", id.clone());
+                o2.put("lease", lease.clone());
+                o2.put("hold", lit(serde_json::json!(true)));
+                o2.done()
             }
         } else {
-            if truthy(&hold.clone()) {
-                {
-                    let mut o2 = Obj::new();
-                    o2.put("id", id.clone());
-                    o2.put("lease", lease.clone());
-                    o2.put("hold", lit(serde_json::json!(true)));
-                    o2.done()
-                }
-            } else {
-                {
-                    let mut o3 = Obj::new();
-                    o3.put("id", id.clone());
-                    o3.put("lease", lease.clone());
-                    o3.done()
-                }
+            {
+                let mut o3 = Obj::new();
+                o3.put("id", id.clone());
+                o3.put("lease", lease.clone());
+                o3.done()
             }
-        },
-    );
+        }
+    });
     a.keepalive = truthy(&keepalive.clone());
     Ok(a)
 }
@@ -6200,12 +5107,7 @@ pub fn realm_lineage_put(id: &Value, record: &Value, base: &Value) -> Result<Ask
     let id = arg(id);
     let record = arg(record);
     let base = arg(base);
-    let mut a = Ask::new(
-        "realmLineagePut",
-        "POST",
-        "/v1/realm/lineage".into(),
-        Door::Realm,
-    );
+    let mut a = Ask::new("realmLineagePut", "POST", "/v1/realm/lineage".into(), Door::Realm);
     a.body = body_of(if nullish(&base.clone()) {
         {
             let mut o1 = Obj::new();
@@ -6229,12 +5131,7 @@ pub fn realm_lineage_put(id: &Value, record: &Value, base: &Value) -> Result<Ask
 #[allow(unused_variables, clippy::all)]
 pub fn realm_lineage_remove(id: &Value) -> Result<Ask, Thrown> {
     let id = arg(id);
-    let mut a = Ask::new(
-        "realmLineageRemove",
-        "POST",
-        "/v1/realm/lineage/remove".into(),
-        Door::Realm,
-    );
+    let mut a = Ask::new("realmLineageRemove", "POST", "/v1/realm/lineage/remove".into(), Door::Realm);
     a.body = body_of({
         let mut o1 = Obj::new();
         o1.put("id", id.clone());
@@ -6246,12 +5143,7 @@ pub fn realm_lineage_remove(id: &Value) -> Result<Ask, Thrown> {
 /// `realmLineages` (src/systems/realmSaves.js:137): POST /v1/realm/lineages.
 #[allow(unused_variables, clippy::all)]
 pub fn realm_lineages() -> Result<Ask, Thrown> {
-    let mut a = Ask::new(
-        "realmLineages",
-        "POST",
-        "/v1/realm/lineages".into(),
-        Door::Realm,
-    );
+    let mut a = Ask::new("realmLineages", "POST", "/v1/realm/lineages".into(), Door::Realm);
     a.body = body_of(Obj::new().done());
     Ok(a)
 }
@@ -6277,12 +5169,7 @@ pub fn realm_raise(id: &Value, lease: &Value, died_at: &Value) -> Result<Ask, Th
 #[allow(unused_variables, clippy::all)]
 pub fn realm_trade_call(half: &Value) -> Result<Ask, Thrown> {
     let half = arg(half);
-    let mut a = Ask::new(
-        "realmTradeCall",
-        "POST",
-        "/v1/realm/trade".into(),
-        Door::Realm,
-    );
+    let mut a = Ask::new("realmTradeCall", "POST", "/v1/realm/trade".into(), Door::Realm);
     a.body = body_of(half.clone());
     Ok(a)
 }
@@ -6303,12 +5190,7 @@ pub fn realm_undo(id: &Value) -> Result<Ask, Thrown> {
 /// `realmUnions` (src/systems/realmSaves.js:167): POST /v1/realm/unions.
 #[allow(unused_variables, clippy::all)]
 pub fn realm_unions() -> Result<Ask, Thrown> {
-    let mut a = Ask::new(
-        "realmUnions",
-        "POST",
-        "/v1/realm/unions".into(),
-        Door::Realm,
-    );
+    let mut a = Ask::new("realmUnions", "POST", "/v1/realm/unions".into(), Door::Realm);
     a.body = body_of(Obj::new().done());
     Ok(a)
 }
@@ -6405,17 +5287,15 @@ pub fn report_renown_xp(
         } else {
             Obj::new().done()
         });
-        o1.spread(
-            &if to_number(&vd.clone()) > to_number(&lit(serde_json::json!(0))) {
-                {
-                    let mut o4 = Obj::new();
-                    o4.put("vd", vd.clone());
-                    o4.done()
-                }
-            } else {
-                Obj::new().done()
-            },
-        );
+        o1.spread(&if to_number(&vd.clone()) > to_number(&lit(serde_json::json!(0))) {
+            {
+                let mut o4 = Obj::new();
+                o4.put("vd", vd.clone());
+                o4.done()
+            }
+        } else {
+            Obj::new().done()
+        });
         o1.done()
     });
     Ok(a)
@@ -6426,12 +5306,7 @@ pub fn report_renown_xp(
 pub fn report_close_call(id: &Value, state: &Value) -> Result<Ask, Thrown> {
     let id = arg(id);
     let state = arg(state);
-    let mut a = Ask::new(
-        "reportCloseCall",
-        "POST",
-        "/v1/report/close".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("reportCloseCall", "POST", "/v1/report/close".into(), Door::Call);
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("id", id.clone());
@@ -6447,12 +5322,7 @@ pub fn report_close_call(id: &Value, state: &Value) -> Result<Ask, Thrown> {
 pub fn report_inbox_call(which: &Value, page: &Value) -> Result<Ask, Thrown> {
     let which = arg(which);
     let page = arg(page);
-    let mut a = Ask::new(
-        "reportInboxCall",
-        "POST",
-        "/v1/report/inbox".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("reportInboxCall", "POST", "/v1/report/inbox".into(), Door::Call);
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("which", which.clone());
@@ -6465,12 +5335,7 @@ pub fn report_inbox_call(which: &Value, page: &Value) -> Result<Ask, Thrown> {
 /// `reportMineCall` (src/net/privateReport.js:25): POST /v1/report/mine.
 #[allow(unused_variables, clippy::all)]
 pub fn report_mine_call() -> Result<Ask, Thrown> {
-    let mut a = Ask::new(
-        "reportMineCall",
-        "POST",
-        "/v1/report/mine".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("reportMineCall", "POST", "/v1/report/mine".into(), Door::Call);
     a.set_call_body(Obj::new().done());
     Ok(a)
 }
@@ -6479,12 +5344,7 @@ pub fn report_mine_call() -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn report_read_call(id: &Value) -> Result<Ask, Thrown> {
     let id = arg(id);
-    let mut a = Ask::new(
-        "reportReadCall",
-        "POST",
-        "/v1/report/read".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("reportReadCall", "POST", "/v1/report/read".into(), Door::Call);
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("id", id.clone());
@@ -6497,12 +5357,7 @@ pub fn report_read_call(id: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn report_send_call(o: &Value) -> Result<Ask, Thrown> {
     let o = arg(o);
-    let mut a = Ask::new(
-        "reportSendCall",
-        "POST",
-        "/v1/report/send".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("reportSendCall", "POST", "/v1/report/send".into(), Door::Call);
     a.set_call_body(o.clone());
     Ok(a)
 }
@@ -6523,12 +5378,7 @@ pub fn safety_block(target: &Value) -> Result<Ask, Thrown> {
 /// `safetyBlocks` (src/net/accountClient.js:1473): POST /v1/safety/blocks.
 #[allow(unused_variables, clippy::all)]
 pub fn safety_blocks() -> Result<Ask, Thrown> {
-    let mut a = Ask::new(
-        "safetyBlocks",
-        "POST",
-        "/v1/safety/blocks".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("safetyBlocks", "POST", "/v1/safety/blocks".into(), Door::Call);
     a.set_call_body(Obj::new().done());
     Ok(a)
 }
@@ -6537,12 +5387,7 @@ pub fn safety_blocks() -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn safety_conduct(v: &Value) -> Result<Ask, Thrown> {
     let v = arg(v);
-    let mut a = Ask::new(
-        "safetyConduct",
-        "POST",
-        "/v1/safety/conduct".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("safetyConduct", "POST", "/v1/safety/conduct".into(), Door::Call);
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("v", v.clone());
@@ -6571,12 +5416,7 @@ pub fn safety_report(opts: &Value) -> Result<Ask, Thrown> {
         }
     };
     let lines = opt_member(&opts, "lines");
-    let mut a = Ask::new(
-        "safetyReport",
-        "POST",
-        "/v1/safety/report".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("safetyReport", "POST", "/v1/safety/report".into(), Door::Call);
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("target", target.clone());
@@ -6591,12 +5431,7 @@ pub fn safety_report(opts: &Value) -> Result<Ask, Thrown> {
 /// `createStaffMessages.ok` (src/net/staffMessages.js:81): POST /v1/safety/staff-message-ok. Written by hand from the JS.
 #[allow(unused_variables)]
 pub fn create_staff_messages_ok(id: &Value) -> Result<Ask, Thrown> {
-    let mut a = Ask::new(
-        "createStaffMessages.ok",
-        "POST",
-        "/v1/safety/staff-message-ok".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("createStaffMessages.ok", "POST", "/v1/safety/staff-message-ok".into(), Door::Call);
     let mut o = Obj::new();
     o.put("id", arg(id));
     a.set_call_body(o.done());
@@ -6606,12 +5441,7 @@ pub fn create_staff_messages_ok(id: &Value) -> Result<Ask, Thrown> {
 /// `createStaffMessages.ask` (src/net/staffMessages.js:111): POST /v1/safety/staff-messages. Written by hand from the JS.
 #[allow(unused_variables)]
 pub fn create_staff_messages_ask() -> Result<Ask, Thrown> {
-    let mut a = Ask::new(
-        "createStaffMessages.ask",
-        "POST",
-        "/v1/safety/staff-messages".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("createStaffMessages.ask", "POST", "/v1/safety/staff-messages".into(), Door::Call);
     a.set_call_body(lit(serde_json::json!({})));
     Ok(a)
 }
@@ -6620,12 +5450,7 @@ pub fn create_staff_messages_ask() -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn safety_unblock(target: &Value) -> Result<Ask, Thrown> {
     let target = arg(target);
-    let mut a = Ask::new(
-        "safetyUnblock",
-        "POST",
-        "/v1/safety/unblock".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("safetyUnblock", "POST", "/v1/safety/unblock".into(), Door::Call);
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("target", target.clone());
@@ -6661,13 +5486,9 @@ pub fn remove_cloud_slot(opts: &Value) -> Result<Ask, Thrown> {
             {
                 let mut s4 = String::new();
                 s4.push_str("/v1/saves/");
-                s4.push_str(&js_string(&lit(Value::String(encode_uri_component(
-                    &p1.clone(),
-                )))));
+                s4.push_str(&js_string(&lit(Value::String(encode_uri_component(&p1.clone())))));
                 s4.push_str("/");
-                s4.push_str(&js_string(&lit(Value::String(encode_uri_component(
-                    &p2.clone(),
-                )))));
+                s4.push_str(&js_string(&lit(Value::String(encode_uri_component(&p2.clone())))));
                 s4.push_str(&js_string(&if truthy(&p3.clone()) {
                     {
                         let mut s5 = String::new();
@@ -6692,32 +5513,12 @@ pub fn push_slot(character_id: &Value, save_name: &Value, info: &Value) -> Resul
     let info = arg(info);
     let dt = opt_member(&info, "dateAndTime");
     let mut o = Obj::new();
-    o.put(
-        "characterName",
-        coalesce(opt_member(&info, "characterName"), lit(Value::Null)),
-    );
-    o.put(
-        "gameTime",
-        coalesce(opt_member(&dt, "gameTime"), lit(Value::Null)),
-    );
-    o.put(
-        "realTime",
-        coalesce(opt_member(&dt, "realTime"), lit(Value::Null)),
-    );
-    o.put(
-        "dfuVersion",
-        coalesce(opt_member(&info, "dfuVersion"), lit(Value::Null)),
-    );
-    o.put(
-        "saveVersion",
-        coalesce(opt_member(&info, "saveVersion"), lit(Value::Null)),
-    );
-    let mut a = Ask::new(
-        "pushSlot",
-        "PUT",
-        slot_path(character_id, save_name, None),
-        Door::Cloud,
-    );
+    o.put("characterName", coalesce(opt_member(&info, "characterName"), lit(Value::Null)));
+    o.put("gameTime", coalesce(opt_member(&dt, "gameTime"), lit(Value::Null)));
+    o.put("realTime", coalesce(opt_member(&dt, "realTime"), lit(Value::Null)));
+    o.put("dfuVersion", coalesce(opt_member(&info, "dfuVersion"), lit(Value::Null)));
+    o.put("saveVersion", coalesce(opt_member(&info, "saveVersion"), lit(Value::Null)));
+    let mut a = Ask::new("pushSlot", "PUT", slot_path(character_id, save_name, None), Door::Cloud);
     a.body = body_of(o.done());
     Ok(a)
 }
@@ -6725,23 +5526,13 @@ pub fn push_slot(character_id: &Value, save_name: &Value, info: &Value) -> Resul
 /// `pullSlot` (src/systems/cloudSaves.js:306): GET /v1/saves/:character/:name/data. Written by hand from the JS.
 #[allow(unused_variables)]
 pub fn pull_slot(character_id: &Value, save_name: &Value) -> Result<Ask, Thrown> {
-    Ok(Ask::new(
-        "pullSlot",
-        "GET",
-        slot_path(character_id, save_name, Some("data")),
-        Door::Cloud,
-    ))
+    Ok(Ask::new("pullSlot", "GET", slot_path(character_id, save_name, Some("data")), Door::Cloud))
 }
 
 /// `pushSlot.put` (src/systems/cloudSaves.js:255): PUT /v1/saves/:character/:name/data. Written by hand from the JS.
 #[allow(unused_variables)]
 pub fn push_slot_put(character_id: &Value, save_name: &Value, data: &Value) -> Result<Ask, Thrown> {
-    let mut a = Ask::new(
-        "pushSlot.put",
-        "PUT",
-        slot_path(character_id, save_name, Some("data")),
-        Door::Cloud,
-    );
+    let mut a = Ask::new("pushSlot.put", "PUT", slot_path(character_id, save_name, Some("data")), Door::Cloud);
     a.raw = Some(js_string(&arg(data)));
     Ok(a)
 }
@@ -6749,12 +5540,7 @@ pub fn push_slot_put(character_id: &Value, save_name: &Value, data: &Value) -> R
 /// `pullSlot.get` (src/systems/cloudSaves.js:313): GET /v1/saves/:character/:name/shot. Written by hand from the JS.
 #[allow(unused_variables)]
 pub fn pull_slot_get(character_id: &Value, save_name: &Value) -> Result<Ask, Thrown> {
-    Ok(Ask::new(
-        "pullSlot.get",
-        "GET",
-        slot_path(character_id, save_name, Some("shot")),
-        Door::Cloud,
-    ))
+    Ok(Ask::new("pullSlot.get", "GET", slot_path(character_id, save_name, Some("shot")), Door::Cloud))
 }
 
 /// `claimSdReceipt` (src/net/accountClient.js:2117): POST /v1/sd/claim.
@@ -6778,9 +5564,7 @@ pub fn account_sea_bounty_board(req: &Value) -> Result<Ask, Thrown> {
         "accountSeaBounty.board",
         "POST",
         "/v1/sea/bounty/board".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body(req.clone());
     Ok(a)
@@ -6794,9 +5578,7 @@ pub fn account_sea_bounty_collect(req: &Value) -> Result<Ask, Thrown> {
         "accountSeaBounty.collect",
         "POST",
         "/v1/sea/bounty/collect".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body(req.clone());
     Ok(a)
@@ -6806,14 +5588,8 @@ pub fn account_sea_bounty_collect(req: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_sea_bounty_post(req: &Value) -> Result<Ask, Thrown> {
     let req = arg(req);
-    let mut a = Ask::new(
-        "accountSeaBounty.post",
-        "POST",
-        "/v1/sea/bounty/post".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountSeaBounty.post", "POST", "/v1/sea/bounty/post".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(req.clone());
     Ok(a)
 }
@@ -6826,9 +5602,7 @@ pub fn account_sea_wreck_collect(req: &Value) -> Result<Ask, Thrown> {
         "accountSeaWreck.collect",
         "POST",
         "/v1/sea/prize/collect".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body(req.clone());
     Ok(a)
@@ -6842,9 +5616,7 @@ pub fn account_sea_wreck_reclaim(req: &Value) -> Result<Ask, Thrown> {
         "accountSeaWreck.reclaim",
         "POST",
         "/v1/sea/prize/reclaim".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body(req.clone());
     Ok(a)
@@ -6858,9 +5630,7 @@ pub fn account_sea_season_board(req: &Value) -> Result<Ask, Thrown> {
         "accountSeaSeason.board",
         "POST",
         "/v1/sea/season/board".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body(req.clone());
     Ok(a)
@@ -6870,14 +5640,8 @@ pub fn account_sea_season_board(req: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_sea_wreck_wreck(req: &Value) -> Result<Ask, Thrown> {
     let req = arg(req);
-    let mut a = Ask::new(
-        "accountSeaWreck.wreck",
-        "POST",
-        "/v1/sea/wreck".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountSeaWreck.wreck", "POST", "/v1/sea/wreck".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(req.clone());
     Ok(a)
 }
@@ -6888,14 +5652,8 @@ pub fn account_sea_wreck_wreck(req: &Value) -> Result<Ask, Thrown> {
 pub fn account_season_maul_claim(rid: &Value, proof: &Value) -> Result<Ask, Thrown> {
     let rid = arg(rid);
     let proof = arg(proof);
-    let mut a = Ask::new(
-        "accountSeasonMaul.claim",
-        "POST",
-        "/v1/season/maul".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountSeasonMaul.claim", "POST", "/v1/season/maul".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("rid", rid.clone());
@@ -6915,22 +5673,12 @@ pub fn account_season_maul_claim(rid: &Value, proof: &Value) -> Result<Ask, Thro
 
 /// `accountSeats.bounty` (src/net/accountClient.js:2564): POST /v1/seats/bounty.
 #[allow(unused_variables, clippy::all)]
-pub fn account_seats_bounty(
-    character: &Value,
-    site: &Value,
-    region: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_seats_bounty(character: &Value, site: &Value, region: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let site = arg(site);
     let region = arg(region);
-    let mut a = Ask::new(
-        "accountSeats.bounty",
-        "POST",
-        "/v1/seats/bounty".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountSeats.bounty", "POST", "/v1/seats/bounty".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -6944,40 +5692,27 @@ pub fn account_seats_bounty(
 /// `accountSeats.edict` (src/net/accountClient.js:2563): POST /v1/seats/edict.
 /// The JS's defaults: `setAside` = `0`.
 #[allow(unused_variables, clippy::all)]
-pub fn account_seats_edict(
-    character: &Value,
-    key: &Value,
-    edict: &Value,
-    set_aside: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_seats_edict(character: &Value, key: &Value, edict: &Value, set_aside: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let key = arg(key);
     let edict = arg(edict);
     let set_aside = arg(set_aside);
-    let mut a = Ask::new(
-        "accountSeats.edict",
-        "POST",
-        "/v1/seats/edict".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountSeats.edict", "POST", "/v1/seats/edict".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
         o1.put("key", key.clone());
         o1.put("edict", edict.clone());
-        o1.spread(
-            &if strict_eq(&edict.clone(), &lit(serde_json::json!("bounty"))) {
-                {
-                    let mut o2 = Obj::new();
-                    o2.put("setAside", set_aside.clone());
-                    o2.done()
-                }
-            } else {
-                Obj::new().done()
-            },
-        );
+        o1.spread(&if strict_eq(&edict.clone(), &lit(serde_json::json!("bounty"))) {
+            {
+                let mut o2 = Obj::new();
+                o2.put("setAside", set_aside.clone());
+                o2.done()
+            }
+        } else {
+            Obj::new().done()
+        });
         o1.done()
     });
     Ok(a)
@@ -6989,14 +5724,8 @@ pub fn account_seats_fealty(character: &Value, tag: &Value, as_: &Value) -> Resu
     let character = arg(character);
     let tag = arg(tag);
     let as_ = arg(as_);
-    let mut a = Ask::new(
-        "accountSeats.fealty",
-        "POST",
-        "/v1/seats/fealty".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountSeats.fealty", "POST", "/v1/seats/fealty".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -7016,9 +5745,7 @@ pub fn account_seats_fealty_accept(character: &Value, tag: &Value) -> Result<Ask
         "accountSeats.fealtyAccept",
         "POST",
         "/v1/seats/fealty/accept".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -7038,9 +5765,7 @@ pub fn account_seats_fealty_break(character: &Value, tag: &Value) -> Result<Ask,
         "accountSeats.fealtyBreak",
         "POST",
         "/v1/seats/fealty/break".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -7074,14 +5799,8 @@ pub fn account_seats_fort_fund(
     let work = arg(work);
     let rid = arg(rid);
     let port = arg(port);
-    let mut a = Ask::new(
-        "accountSeats.fortFund",
-        "POST",
-        "/v1/seats/fort/fund".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountSeats.fortFund", "POST", "/v1/seats/fort/fund".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -7106,14 +5825,8 @@ pub fn account_seats_fort_fund(
 #[allow(unused_variables, clippy::all)]
 pub fn account_seats_forts(key: &Value) -> Result<Ask, Thrown> {
     let key = arg(key);
-    let mut a = Ask::new(
-        "accountSeats.forts",
-        "POST",
-        "/v1/seats/forts".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountSeats.forts", "POST", "/v1/seats/forts".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("key", key.clone());
@@ -7127,14 +5840,8 @@ pub fn account_seats_forts(key: &Value) -> Result<Ask, Thrown> {
 pub fn account_seats_gifts(character: &Value, region: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let region = arg(region);
-    let mut a = Ask::new(
-        "accountSeats.gifts",
-        "POST",
-        "/v1/seats/gifts".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountSeats.gifts", "POST", "/v1/seats/gifts".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -7158,14 +5865,7 @@ pub fn account_seats_give(
     let material = arg(material);
     let units = arg(units);
     let rid = arg(rid);
-    let mut a = Ask::new(
-        "accountSeats.give",
-        "POST",
-        "/v1/seats/give".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountSeats.give", "POST", "/v1/seats/give".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -7181,36 +5881,19 @@ pub fn account_seats_give(
 /// `accountSeats.list` (src/net/accountClient.js:2549): POST /v1/seats/list.
 #[allow(unused_variables, clippy::all)]
 pub fn account_seats_list() -> Result<Ask, Thrown> {
-    let mut a = Ask::new(
-        "accountSeats.list",
-        "POST",
-        "/v1/seats/list".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountSeats.list", "POST", "/v1/seats/list".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(Obj::new().done());
     Ok(a)
 }
 
 /// `accountSeats.orcCamp` (src/net/accountClient.js:2590): POST /v1/seats/orc-camp.
 #[allow(unused_variables, clippy::all)]
-pub fn account_seats_orc_camp(
-    character: &Value,
-    site: &Value,
-    region: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_seats_orc_camp(character: &Value, site: &Value, region: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let site = arg(site);
     let region = arg(region);
-    let mut a = Ask::new(
-        "accountSeats.orcCamp",
-        "POST",
-        "/v1/seats/orc-camp".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountSeats.orcCamp", "POST", "/v1/seats/orc-camp".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -7226,14 +5909,7 @@ pub fn account_seats_orc_camp(
 pub fn account_seats_pact(character: &Value, tag: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let tag = arg(tag);
-    let mut a = Ask::new(
-        "accountSeats.pact",
-        "POST",
-        "/v1/seats/pact".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountSeats.pact", "POST", "/v1/seats/pact".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -7252,9 +5928,7 @@ pub fn account_seats_pact_break(character: &Value, tag: &Value) -> Result<Ask, T
         "accountSeats.pactBreak",
         "POST",
         "/v1/seats/pact/break".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -7272,14 +5946,8 @@ pub fn account_seats_pledge(character: &Value, key: &Value, region: &Value) -> R
     let character = arg(character);
     let key = arg(key);
     let region = arg(region);
-    let mut a = Ask::new(
-        "accountSeats.pledge",
-        "POST",
-        "/v1/seats/pledge".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountSeats.pledge", "POST", "/v1/seats/pledge".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -7302,14 +5970,8 @@ pub fn account_seats_pledge(character: &Value, key: &Value, region: &Value) -> R
 #[allow(unused_variables, clippy::all)]
 pub fn account_seats_records(key: &Value) -> Result<Ask, Thrown> {
     let key = arg(key);
-    let mut a = Ask::new(
-        "accountSeats.records",
-        "POST",
-        "/v1/seats/records".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountSeats.records", "POST", "/v1/seats/records".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("key", key.clone());
@@ -7327,9 +5989,7 @@ pub fn account_seats_relinquish(character: &Value, key: &Value) -> Result<Ask, T
         "accountSeats.relinquish",
         "POST",
         "/v1/seats/relinquish".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -7348,9 +6008,7 @@ pub fn account_seats_claim_royal(receipt: &Value) -> Result<Ask, Thrown> {
         "accountSeats.claimRoyal",
         "POST",
         "/v1/seats/royal/claim".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -7370,9 +6028,7 @@ pub fn account_seats_royal_pass(key: &Value, field: &Value, watch: &Value) -> Re
         "accountSeats.royalPass",
         "POST",
         "/v1/seats/royal/pass".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -7409,9 +6065,7 @@ pub fn account_seats_claim_siege(receipt: &Value, character: &Value) -> Result<A
         "accountSeats.claimSiege",
         "POST",
         "/v1/seats/siege/claim".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -7425,24 +6079,13 @@ pub fn account_seats_claim_siege(receipt: &Value, character: &Value) -> Result<A
 /// `accountSeats.hire` (src/net/accountClient.js:2569): POST /v1/seats/siege/hire.
 /// The JS's defaults: `fee` = `0`.
 #[allow(unused_variables, clippy::all)]
-pub fn account_seats_hire(
-    character: &Value,
-    key: &Value,
-    handle: &Value,
-    fee: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_seats_hire(character: &Value, key: &Value, handle: &Value, fee: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let key = arg(key);
     let handle = arg(handle);
     let fee = arg(fee);
-    let mut a = Ask::new(
-        "accountSeats.hire",
-        "POST",
-        "/v1/seats/siege/hire".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountSeats.hire", "POST", "/v1/seats/siege/hire".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -7459,14 +6102,8 @@ pub fn account_seats_hire(
 pub fn account_seats_pass(key: &Value, field: &Value) -> Result<Ask, Thrown> {
     let key = arg(key);
     let field = arg(field);
-    let mut a = Ask::new(
-        "accountSeats.pass",
-        "POST",
-        "/v1/seats/siege/pass".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountSeats.pass", "POST", "/v1/seats/siege/pass".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("key", key.clone());
@@ -7489,14 +6126,8 @@ pub fn account_seats_pass(key: &Value, field: &Value) -> Result<Ask, Thrown> {
 pub fn account_seats_sign(character: &Value, key: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let key = arg(key);
-    let mut a = Ask::new(
-        "accountSeats.sign",
-        "POST",
-        "/v1/seats/siege/sign".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountSeats.sign", "POST", "/v1/seats/siege/sign".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -7514,9 +6145,7 @@ pub fn account_seats_unsign(key: &Value) -> Result<Ask, Thrown> {
         "accountSeats.unsign",
         "POST",
         "/v1/seats/siege/unsign".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -7534,9 +6163,7 @@ pub fn account_seats_void_siege(key: &Value) -> Result<Ask, Thrown> {
         "accountSeats.voidSiege",
         "POST",
         "/v1/seats/siege/void".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -7548,11 +6175,7 @@ pub fn account_seats_void_siege(key: &Value) -> Result<Ask, Thrown> {
 
 /// `accountSeats.withdrawHire` (src/net/accountClient.js:2570): POST /v1/seats/siege/withdraw.
 #[allow(unused_variables, clippy::all)]
-pub fn account_seats_withdraw_hire(
-    character: &Value,
-    key: &Value,
-    handle: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_seats_withdraw_hire(character: &Value, key: &Value, handle: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let key = arg(key);
     let handle = arg(handle);
@@ -7560,9 +6183,7 @@ pub fn account_seats_withdraw_hire(
         "accountSeats.withdrawHire",
         "POST",
         "/v1/seats/siege/withdraw".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -7583,9 +6204,7 @@ pub fn account_seats_standings(key: &Value, character: &Value) -> Result<Ask, Th
         "accountSeats.standings",
         "POST",
         "/v1/seats/standings".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body({
         let mut o1 = Obj::new();
@@ -7600,14 +6219,8 @@ pub fn account_seats_standings(key: &Value, character: &Value) -> Result<Ask, Th
 #[allow(unused_variables, clippy::all)]
 pub fn account_seats_strike(key: &Value) -> Result<Ask, Thrown> {
     let key = arg(key);
-    let mut a = Ask::new(
-        "accountSeats.strike",
-        "POST",
-        "/v1/seats/strike".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountSeats.strike", "POST", "/v1/seats/strike".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("key", key.clone());
@@ -7622,14 +6235,8 @@ pub fn account_seats_tithe(character: &Value, key: &Value, pct: &Value) -> Resul
     let character = arg(character);
     let key = arg(key);
     let pct = arg(pct);
-    let mut a = Ask::new(
-        "accountSeats.tithe",
-        "POST",
-        "/v1/seats/tithe".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountSeats.tithe", "POST", "/v1/seats/tithe".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -7642,24 +6249,13 @@ pub fn account_seats_tithe(character: &Value, key: &Value, pct: &Value) -> Resul
 
 /// `accountSeats.tribute` (src/net/accountClient.js:2559): POST /v1/seats/tribute.
 #[allow(unused_variables, clippy::all)]
-pub fn account_seats_tribute(
-    character: &Value,
-    key: &Value,
-    marks: &Value,
-    rid: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_seats_tribute(character: &Value, key: &Value, marks: &Value, rid: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let key = arg(key);
     let marks = arg(marks);
     let rid = arg(rid);
-    let mut a = Ask::new(
-        "accountSeats.tribute",
-        "POST",
-        "/v1/seats/tribute".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountSeats.tribute", "POST", "/v1/seats/tribute".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -7676,14 +6272,8 @@ pub fn account_seats_tribute(
 pub fn account_seats_watch(character: &Value, receipts: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let receipts = arg(receipts);
-    let mut a = Ask::new(
-        "accountSeats.watch",
-        "POST",
-        "/v1/seats/watch".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountSeats.watch", "POST", "/v1/seats/watch".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -7695,24 +6285,13 @@ pub fn account_seats_watch(character: &Value, receipts: &Value) -> Result<Ask, T
 
 /// `accountSeats.window` (src/net/accountClient.js:2566): POST /v1/seats/window.
 #[allow(unused_variables, clippy::all)]
-pub fn account_seats_window(
-    character: &Value,
-    key: &Value,
-    day: &Value,
-    hour: &Value,
-) -> Result<Ask, Thrown> {
+pub fn account_seats_window(character: &Value, key: &Value, day: &Value, hour: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let key = arg(key);
     let day = arg(day);
     let hour = arg(hour);
-    let mut a = Ask::new(
-        "accountSeats.window",
-        "POST",
-        "/v1/seats/window".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountSeats.window", "POST", "/v1/seats/window".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -7730,14 +6309,8 @@ pub fn account_seats_window(
 pub fn account_seats_witness(seat: &Value, domain: &Value) -> Result<Ask, Thrown> {
     let seat = arg(seat);
     let domain = arg(domain);
-    let mut a = Ask::new(
-        "accountSeats.witness",
-        "POST",
-        "/v1/seats/witness".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountSeats.witness", "POST", "/v1/seats/witness".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("seat", seat.clone());
@@ -7758,22 +6331,12 @@ pub fn account_seats_witness(seat: &Value, domain: &Value) -> Result<Ask, Thrown
 /// `claimSerpentReceipt` (src/net/accountClient.js:2065): POST /v1/serpent/claim.
 /// The JS's defaults: `name` = `null`, `cid` = `null`.
 #[allow(unused_variables, clippy::all)]
-pub fn claim_serpent_receipt(
-    receipt: &Value,
-    character: &Value,
-    name: &Value,
-    cid: &Value,
-) -> Result<Ask, Thrown> {
+pub fn claim_serpent_receipt(receipt: &Value, character: &Value, name: &Value, cid: &Value) -> Result<Ask, Thrown> {
     let receipt = arg(receipt);
     let character = arg(character);
     let name = arg(name);
     let cid = arg(cid);
-    let mut a = Ask::new(
-        "claimSerpentReceipt",
-        "POST",
-        "/v1/serpent/claim".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("claimSerpentReceipt", "POST", "/v1/serpent/claim".into(), Door::Call);
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("receipt", receipt.clone());
@@ -7799,12 +6362,8 @@ pub fn claim_serpent_receipt(
 #[allow(unused_variables, clippy::all)]
 pub fn account_staff_chat_read(after: &Value) -> Result<Ask, Thrown> {
     let after = arg(after);
-    let mut a = Ask::new(
-        "accountStaffChat.read",
-        "POST",
-        "/v1/staff-chat/read".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a =
+        Ask::new("accountStaffChat.read", "POST", "/v1/staff-chat/read".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("after", after.clone());
@@ -7817,12 +6376,8 @@ pub fn account_staff_chat_read(after: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_staff_chat_send(text: &Value) -> Result<Ask, Thrown> {
     let text = arg(text);
-    let mut a = Ask::new(
-        "accountStaffChat.send",
-        "POST",
-        "/v1/staff-chat/send".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a =
+        Ask::new("accountStaffChat.send", "POST", "/v1/staff-chat/send".into(), Door::Session { wait_ms: None });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("text", text.clone());
@@ -7834,22 +6389,12 @@ pub fn account_staff_chat_send(text: &Value) -> Result<Ask, Thrown> {
 /// `claimStarReceipt` (src/net/accountClient.js:2083): POST /v1/star/claim.
 /// The JS's defaults: `name` = `null`, `cid` = `null`.
 #[allow(unused_variables, clippy::all)]
-pub fn claim_star_receipt(
-    receipt: &Value,
-    character: &Value,
-    name: &Value,
-    cid: &Value,
-) -> Result<Ask, Thrown> {
+pub fn claim_star_receipt(receipt: &Value, character: &Value, name: &Value, cid: &Value) -> Result<Ask, Thrown> {
     let receipt = arg(receipt);
     let character = arg(character);
     let name = arg(name);
     let cid = arg(cid);
-    let mut a = Ask::new(
-        "claimStarReceipt",
-        "POST",
-        "/v1/star/claim".into(),
-        Door::Call,
-    );
+    let mut a = Ask::new("claimStarReceipt", "POST", "/v1/star/claim".into(), Door::Call);
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("receipt", receipt.clone());
@@ -7888,14 +6433,8 @@ pub fn account_prof_deposit(
     let order = arg(order);
     let rid = arg(rid);
     let seen = arg(seen);
-    let mut a = Ask::new(
-        "accountProf.deposit",
-        "POST",
-        "/v1/stores/deposit".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountProf.deposit", "POST", "/v1/stores/deposit".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -7922,14 +6461,8 @@ pub fn account_prof_deposit(
 #[allow(unused_variables, clippy::all)]
 pub fn account_writs_stores(character: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
-    let mut a = Ask::new(
-        "accountWrits.stores",
-        "POST",
-        "/v1/stores/guild".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountWrits.stores", "POST", "/v1/stores/guild".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -7946,9 +6479,7 @@ pub fn account_writs_deposit(req: &Value) -> Result<Ask, Thrown> {
         "accountWrits.deposit",
         "POST",
         "/v1/stores/guild-deposit".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body(req.clone());
     Ok(a)
@@ -7962,9 +6493,7 @@ pub fn account_writs_withdraw_stores(req: &Value) -> Result<Ask, Thrown> {
         "accountWrits.withdrawStores",
         "POST",
         "/v1/stores/guild-withdraw".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body(req.clone());
     Ok(a)
@@ -7985,14 +6514,8 @@ pub fn account_prof_withdraw(
     let qty = arg(qty);
     let rid = arg(rid);
     let carry = arg(carry);
-    let mut a = Ask::new(
-        "accountProf.withdraw",
-        "POST",
-        "/v1/stores/withdraw".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountProf.withdraw", "POST", "/v1/stores/withdraw".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -8029,14 +6552,8 @@ pub fn account_prof_withdraw(
 pub fn account_towns_audit(region: &Value, page: &Value) -> Result<Ask, Thrown> {
     let region = arg(region);
     let page = arg(page);
-    let mut a = Ask::new(
-        "accountTowns.audit",
-        "POST",
-        "/v1/towns/audit".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountTowns.audit", "POST", "/v1/towns/audit".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(if truthy(&page.clone()) {
         {
             let mut o1 = Obj::new();
@@ -8057,14 +6574,7 @@ pub fn account_towns_audit(region: &Value, page: &Value) -> Result<Ask, Thrown> 
 /// `accountTowns.econ` (src/net/accountClient.js:2507): POST /v1/towns/econ.
 #[allow(unused_variables, clippy::all)]
 pub fn account_towns_econ() -> Result<Ask, Thrown> {
-    let mut a = Ask::new(
-        "accountTowns.econ",
-        "POST",
-        "/v1/towns/econ".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountTowns.econ", "POST", "/v1/towns/econ".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(Obj::new().done());
     Ok(a)
 }
@@ -8073,14 +6583,8 @@ pub fn account_towns_econ() -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_towns_strike(map: &Value) -> Result<Ask, Thrown> {
     let map = arg(map);
-    let mut a = Ask::new(
-        "accountTowns.strike",
-        "POST",
-        "/v1/towns/strike".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountTowns.strike", "POST", "/v1/towns/strike".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("map", map.clone());
@@ -8095,14 +6599,8 @@ pub fn account_towns_strike(map: &Value) -> Result<Ask, Thrown> {
 pub fn account_towns_watch(receipts: &Value, sea: &Value) -> Result<Ask, Thrown> {
     let receipts = arg(receipts);
     let sea = arg(sea);
-    let mut a = Ask::new(
-        "accountTowns.watch",
-        "POST",
-        "/v1/towns/watch".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountTowns.watch", "POST", "/v1/towns/watch".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(if truthy(&member(&sea.clone(), "length")?) {
         {
             let mut o1 = Obj::new();
@@ -8125,14 +6623,8 @@ pub fn account_towns_watch(receipts: &Value, sea: &Value) -> Result<Ask, Thrown>
 pub fn account_towns_witness(town: &Value, receipt: &Value) -> Result<Ask, Thrown> {
     let town = arg(town);
     let receipt = arg(receipt);
-    let mut a = Ask::new(
-        "accountTowns.witness",
-        "POST",
-        "/v1/towns/witness".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountTowns.witness", "POST", "/v1/towns/witness".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("town", town.clone());
@@ -8146,12 +6638,7 @@ pub fn account_towns_witness(town: &Value, receipt: &Value) -> Result<Ask, Throw
 #[allow(unused_variables, clippy::all)]
 pub fn account_wild_collect(body: &Value) -> Result<Ask, Thrown> {
     let body = arg(body);
-    let mut a = Ask::new(
-        "accountWild.collect",
-        "POST",
-        "/v1/wild/collect".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountWild.collect", "POST", "/v1/wild/collect".into(), Door::Session { wait_ms: None });
     a.set_call_body(body.clone());
     Ok(a)
 }
@@ -8160,12 +6647,7 @@ pub fn account_wild_collect(body: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_wild_escrows(body: &Value) -> Result<Ask, Thrown> {
     let body = arg(body);
-    let mut a = Ask::new(
-        "accountWild.escrows",
-        "POST",
-        "/v1/wild/escrows".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountWild.escrows", "POST", "/v1/wild/escrows".into(), Door::Session { wait_ms: None });
     a.set_call_body(body.clone());
     Ok(a)
 }
@@ -8174,12 +6656,7 @@ pub fn account_wild_escrows(body: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_wild_fall(body: &Value) -> Result<Ask, Thrown> {
     let body = arg(body);
-    let mut a = Ask::new(
-        "accountWild.fall",
-        "POST",
-        "/v1/wild/fall".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountWild.fall", "POST", "/v1/wild/fall".into(), Door::Session { wait_ms: None });
     a.set_call_body(body.clone());
     Ok(a)
 }
@@ -8188,12 +6665,7 @@ pub fn account_wild_fall(body: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_wild_insure(body: &Value) -> Result<Ask, Thrown> {
     let body = arg(body);
-    let mut a = Ask::new(
-        "accountWild.insure",
-        "POST",
-        "/v1/wild/insure".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountWild.insure", "POST", "/v1/wild/insure".into(), Door::Session { wait_ms: None });
     a.set_call_body(body.clone());
     Ok(a)
 }
@@ -8202,12 +6674,7 @@ pub fn account_wild_insure(body: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_wild_policies(body: &Value) -> Result<Ask, Thrown> {
     let body = arg(body);
-    let mut a = Ask::new(
-        "accountWild.policies",
-        "POST",
-        "/v1/wild/policies".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountWild.policies", "POST", "/v1/wild/policies".into(), Door::Session { wait_ms: None });
     a.set_call_body(body.clone());
     Ok(a)
 }
@@ -8216,12 +6683,7 @@ pub fn account_wild_policies(body: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_wild_reclaim(body: &Value) -> Result<Ask, Thrown> {
     let body = arg(body);
-    let mut a = Ask::new(
-        "accountWild.reclaim",
-        "POST",
-        "/v1/wild/reclaim".into(),
-        Door::Session { wait_ms: None },
-    );
+    let mut a = Ask::new("accountWild.reclaim", "POST", "/v1/wild/reclaim".into(), Door::Session { wait_ms: None });
     a.set_call_body(body.clone());
     Ok(a)
 }
@@ -8230,14 +6692,8 @@ pub fn account_wild_reclaim(body: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_writs_budget(req: &Value) -> Result<Ask, Thrown> {
     let req = arg(req);
-    let mut a = Ask::new(
-        "accountWrits.budget",
-        "POST",
-        "/v1/writs/budget".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountWrits.budget", "POST", "/v1/writs/budget".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(req.clone());
     Ok(a)
 }
@@ -8247,14 +6703,8 @@ pub fn account_writs_budget(req: &Value) -> Result<Ask, Thrown> {
 pub fn account_writs_cancel(commission: &Value, rid: &Value) -> Result<Ask, Thrown> {
     let commission = arg(commission);
     let rid = arg(rid);
-    let mut a = Ask::new(
-        "accountWrits.cancel",
-        "POST",
-        "/v1/writs/cancel".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountWrits.cancel", "POST", "/v1/writs/cancel".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("commission", commission.clone());
@@ -8272,9 +6722,7 @@ pub fn account_writs_commission(req: &Value) -> Result<Ask, Thrown> {
         "accountWrits.commission",
         "POST",
         "/v1/writs/commission".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body(req.clone());
     Ok(a)
@@ -8284,14 +6732,8 @@ pub fn account_writs_commission(req: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_writs_contract(req: &Value) -> Result<Ask, Thrown> {
     let req = arg(req);
-    let mut a = Ask::new(
-        "accountWrits.contract",
-        "POST",
-        "/v1/writs/contract".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountWrits.contract", "POST", "/v1/writs/contract".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(req.clone());
     Ok(a)
 }
@@ -8304,9 +6746,7 @@ pub fn account_writs_withdraw_contract(req: &Value) -> Result<Ask, Thrown> {
         "accountWrits.withdrawContract",
         "POST",
         "/v1/writs/contract-withdraw".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
+        Door::Session { wait_ms: Some(15000) },
     );
     a.set_call_body(req.clone());
     Ok(a)
@@ -8327,14 +6767,8 @@ pub fn account_prof_craft_writ(
     let rid = arg(rid);
     let realm = arg(realm);
     let pieces = arg(pieces);
-    let mut a = Ask::new(
-        "accountProf.craftWrit",
-        "POST",
-        "/v1/writs/craft".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountProf.craftWrit", "POST", "/v1/writs/craft".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -8360,14 +6794,8 @@ pub fn account_prof_craft_writ(
 pub fn account_writs_decline(commission: &Value, rid: &Value) -> Result<Ask, Thrown> {
     let commission = arg(commission);
     let rid = arg(rid);
-    let mut a = Ask::new(
-        "accountWrits.decline",
-        "POST",
-        "/v1/writs/decline".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountWrits.decline", "POST", "/v1/writs/decline".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("commission", commission.clone());
@@ -8383,14 +6811,8 @@ pub fn account_prof_deliver(character: &Value, id: &Value, rid: &Value) -> Resul
     let character = arg(character);
     let id = arg(id);
     let rid = arg(rid);
-    let mut a = Ask::new(
-        "accountProf.deliver",
-        "POST",
-        "/v1/writs/deliver".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountProf.deliver", "POST", "/v1/writs/deliver".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -8405,14 +6827,8 @@ pub fn account_prof_deliver(character: &Value, id: &Value, rid: &Value) -> Resul
 #[allow(unused_variables, clippy::all)]
 pub fn account_writs_fulfil(req: &Value) -> Result<Ask, Thrown> {
     let req = arg(req);
-    let mut a = Ask::new(
-        "accountWrits.fulfil",
-        "POST",
-        "/v1/writs/fulfil".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountWrits.fulfil", "POST", "/v1/writs/fulfil".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(req.clone());
     Ok(a)
 }
@@ -8422,14 +6838,7 @@ pub fn account_writs_fulfil(req: &Value) -> Result<Ask, Thrown> {
 pub fn account_prof_writs(character: &Value, region: &Value) -> Result<Ask, Thrown> {
     let character = arg(character);
     let region = arg(region);
-    let mut a = Ask::new(
-        "accountProf.writs",
-        "POST",
-        "/v1/writs/list".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountProf.writs", "POST", "/v1/writs/list".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body({
         let mut o1 = Obj::new();
         o1.put("character", character.clone());
@@ -8443,14 +6852,7 @@ pub fn account_prof_writs(character: &Value, region: &Value) -> Result<Ask, Thro
 #[allow(unused_variables, clippy::all)]
 pub fn account_writs_post(req: &Value) -> Result<Ask, Thrown> {
     let req = arg(req);
-    let mut a = Ask::new(
-        "accountWrits.post",
-        "POST",
-        "/v1/writs/post".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a = Ask::new("accountWrits.post", "POST", "/v1/writs/post".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(req.clone());
     Ok(a)
 }
@@ -8459,14 +6861,8 @@ pub fn account_writs_post(req: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_writs_supply(req: &Value) -> Result<Ask, Thrown> {
     let req = arg(req);
-    let mut a = Ask::new(
-        "accountWrits.supply",
-        "POST",
-        "/v1/writs/supply".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountWrits.supply", "POST", "/v1/writs/supply".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(req.clone());
     Ok(a)
 }
@@ -8475,14 +6871,8 @@ pub fn account_writs_supply(req: &Value) -> Result<Ask, Thrown> {
 #[allow(unused_variables, clippy::all)]
 pub fn account_writs_withdraw(req: &Value) -> Result<Ask, Thrown> {
     let req = arg(req);
-    let mut a = Ask::new(
-        "accountWrits.withdraw",
-        "POST",
-        "/v1/writs/withdraw".into(),
-        Door::Session {
-            wait_ms: Some(15000),
-        },
-    );
+    let mut a =
+        Ask::new("accountWrits.withdraw", "POST", "/v1/writs/withdraw".into(), Door::Session { wait_ms: Some(15000) });
     a.set_call_body(req.clone());
     Ok(a)
 }
@@ -8707,9 +7097,7 @@ pub fn ask_by_name(name: &str, args: &[Value]) -> Option<Result<Ask, Thrown>> {
         "lostCall" => lost_call(a(0)),
         "postReadCall" => post_read_call(a(0)),
         "accountProf.brew" => account_prof_brew(a(0), a(1), a(2), a(3), a(4), a(5)),
-        "accountProf.craft" => {
-            account_prof_craft(a(0), a(1), a(2), a(3), a(4), a(5), a(6), a(7), a(8), a(9))
-        }
+        "accountProf.craft" => account_prof_craft(a(0), a(1), a(2), a(3), a(4), a(5), a(6), a(7), a(8), a(9)),
         "accountProf.disenchant" => account_prof_disenchant(a(0), a(1), a(2), a(3), a(4)),
         "accountProf.ground" => account_prof_ground(a(0), a(1)),
         "accountProf.harvest" => account_prof_harvest(a(0)),

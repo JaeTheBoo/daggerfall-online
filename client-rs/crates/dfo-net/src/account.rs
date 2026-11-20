@@ -137,26 +137,15 @@ pub fn retry_after_ms(header: Option<&str>) -> f64 {
 
 /// `lineHoldMs`: the hold a `queue` answer telling `wait` puts on the next mint.
 pub fn line_hold_ms(wait: Option<&Value>, r: f64) -> f64 {
-    let w = wait
-        .and_then(Value::as_f64)
-        .filter(|w| w.is_finite())
-        .unwrap_or(MINT_LINE_WAIT_MIN_MS);
+    let w = wait.and_then(Value::as_f64).filter(|w| w.is_finite()).unwrap_or(MINT_LINE_WAIT_MIN_MS);
     let told = MINT_LINE_WAIT_MAX_MS.min(MINT_LINE_WAIT_MIN_MS.max(w));
-    MINT_LINE_WAIT_MAX_MS.min(crate::backoff::js_round(
-        told * (1.0 + MINT_LINE_JITTER * r),
-    ))
+    MINT_LINE_WAIT_MAX_MS.min(crate::backoff::js_round(told * (1.0 + MINT_LINE_JITTER * r)))
 }
 
 /// `serviceBase`: the service a stored override names when it is an https address, else the default.
 pub fn service_base(stored: Option<&str>) -> String {
     match stored {
-        Some(v)
-            if v.len() > "https://".len()
-                && v.starts_with("https://")
-                && !v.chars().any(js_space) =>
-        {
-            v.to_string()
-        }
+        Some(v) if v.len() > "https://".len() && v.starts_with("https://") && !v.chars().any(js_space) => v.to_string(),
         _ => DEFAULT_ACCOUNT_SERVICE.to_string(),
     }
 }
@@ -173,26 +162,15 @@ pub fn service_base_for(stored: Option<&str>, private_run: bool) -> String {
 /// `accountRefusalText`: the English sentence for a refusal word; a word the table has not met is the service's
 /// own trouble (`server`). `banned` is the table's own sentence: the one naming a heard ban's end is `safetyLaw.js`'s.
 pub fn account_refusal_text(error: &str) -> &'static str {
-    let find = |w: &str| {
-        refusals::REFUSALS
-            .iter()
-            .find(|(k, _)| *k == w)
-            .map(|(_, v)| *v)
-    };
+    let find = |w: &str| refusals::REFUSALS.iter().find(|(k, _)| *k == w).map(|(_, v)| *v);
     find(error).or_else(|| find("server")).unwrap_or_default()
 }
 
 /// `nameWhyText`: the line said once when a mint signed the account's name where the player chose the character's,
 /// or None where it did not. `who` is the mint's issued identity.
 pub fn name_why_text(who: &Value) -> Option<String> {
-    let why = who
-        .get("nameWhy")
-        .and_then(Value::as_str)
-        .filter(|w| !w.is_empty())?;
-    let word = who
-        .get("nameWord")
-        .and_then(Value::as_str)
-        .filter(|w| !w.is_empty());
+    let why = who.get("nameWhy").and_then(Value::as_str).filter(|w| !w.is_empty())?;
+    let word = who.get("nameWord").and_then(Value::as_str).filter(|w| !w.is_empty());
     let reason = match (why, word) {
         ("refused", Some(w)) => format!("the name filter reads it as \"{w}\""),
         _ => refusals::NAME_WHY_TEXT
@@ -202,9 +180,7 @@ pub fn name_why_text(who: &Value) -> Option<String> {
             .to_string(),
     };
     let name = jsops::js_string(&who.get("name").cloned());
-    Some(format!(
-        "Your character's name cannot be shown online: {reason}. Others see you as {name}."
-    ))
+    Some(format!("Your character's name cannot be shown online: {reason}. Others see you as {name}."))
 }
 
 fn js_space(c: char) -> bool {
@@ -223,12 +199,9 @@ fn mark_ok(m: &str) -> bool {
 fn position_shape(m: &str) -> bool {
     let b = m.as_bytes();
     b.len() >= 27
-        && [0usize, 9, 18].iter().all(|&s| {
-            b[s..s + 8]
-                .iter()
-                .all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(c))
-                && b[s + 8] == b'-'
-        })
+        && [0usize, 9, 18]
+            .iter()
+            .all(|&s| b[s..s + 8].iter().all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(c)) && b[s + 8] == b'-')
 }
 
 /// `newerMark`: D1's own shape orders by its first 26 characters; another shape is taken as newest.
@@ -299,10 +272,7 @@ pub struct Answer {
 
 impl Answer {
     fn header(&self, name: &str) -> Option<&str> {
-        self.headers
-            .iter()
-            .find(|(k, _)| k.eq_ignore_ascii_case(name))
-            .map(|(_, v)| v.as_str())
+        self.headers.iter().find(|(k, _)| k.eq_ignore_ascii_case(name)).map(|(_, v)| v.as_str())
     }
 }
 
@@ -344,19 +314,13 @@ impl AccountClient {
     /// `d1BookmarkFor`.
     pub fn bookmark_for(&self, secret: Option<&str>) -> Option<&str> {
         let s = some_secret(secret)?;
-        self.mark
-            .as_ref()
-            .filter(|(ms, _)| ms.as_deref() == Some(s))
-            .map(|(_, m)| m.as_str())
+        self.mark.as_ref().filter(|(ms, _)| ms.as_deref() == Some(s)).map(|(_, m)| m.as_str())
     }
 
     /// `sessionPassFor`.
     pub fn pass_for(&self, secret: Option<&str>) -> Option<&str> {
         let s = some_secret(secret)?;
-        self.pass
-            .as_ref()
-            .filter(|(ps, _)| ps == s)
-            .map(|(_, p)| p.as_str())
+        self.pass.as_ref().filter(|(ps, _)| ps == s).map(|(_, p)| p.as_str())
     }
 
     /// `forgetD1Bookmark`.
@@ -429,35 +393,16 @@ impl AccountClient {
         if let Some(p) = self.pass_for(secret) {
             headers.push((SESSION_PASS_HEADER, p.to_string()));
         }
-        let req = Request {
-            url: format!("{base}{path}"),
-            method,
-            headers,
-            body: body.map(stringify),
-            keepalive,
-        };
+        let req = Request { url: format!("{base}{path}"), method, headers, body: body.map(stringify), keepalive };
         Asked::Go(
             req,
-            Call {
-                path: path.into(),
-                method,
-                secret: secret.map(str::to_string),
-                read,
-                era: self.era,
-                sent_at: now,
-            },
+            Call { path: path.into(), method, secret: secret.map(str::to_string), read, era: self.era, sent_at: now },
         )
     }
 
     /// The call could not be made: `{ok: false, error: 'offline'}`, the bookmark and pass let go as the JS does, and a
     /// read that timed out is the overload's word.
-    pub fn failed(
-        &mut self,
-        call: &Call,
-        failure: Failure,
-        now: f64,
-        rand: &mut dyn FnMut() -> f64,
-    ) -> Value {
+    pub fn failed(&mut self, call: &Call, failure: Failure, now: f64, rand: &mut dyn FnMut() -> f64) -> Value {
         let kept = matches!(failure, Failure::Timeout | Failure::Aborted);
         if !call.read || !kept {
             self.forget_bookmark();
@@ -465,10 +410,7 @@ impl AccountClient {
         if !kept {
             self.forget_pass();
         }
-        if failure == Failure::Timeout
-            && busy_read(&call.path, call.method)
-            && call.sent_at >= self.busy_until
-        {
+        if failure == Failure::Timeout && busy_read(&call.path, call.method) && call.sent_at >= self.busy_until {
             let n = self.busy_n + 1;
             self.busy_n = n;
             self.busy_until = now + busy_wait_ms(n, rand());
@@ -477,20 +419,11 @@ impl AccountClient {
     }
 
     /// The service answered: the call's result, in the JS's shape.
-    pub fn answered(
-        &mut self,
-        call: &Call,
-        res: &Answer,
-        now: f64,
-        rand: &mut dyn FnMut() -> f64,
-    ) -> Value {
+    pub fn answered(&mut self, call: &Call, res: &Answer, now: f64, rand: &mut dyn FnMut() -> f64) -> Value {
         let secret = call.secret.as_deref();
         if PASS_MOVES.contains(&call.path.as_str()) {
             self.forget_pass();
-        } else if let (Some(s), Some(p)) = (
-            secret,
-            res.header(SESSION_PASS_HEADER).filter(|p| !p.is_empty()),
-        ) {
+        } else if let (Some(s), Some(p)) = (secret, res.header(SESSION_PASS_HEADER).filter(|p| !p.is_empty())) {
             self.pass = Some((s.to_string(), p.to_string()));
         }
         let said = res.header(BOOKMARK_HEADER).map(str::to_string);
@@ -499,11 +432,7 @@ impl AccountClient {
         } else if call.era == self.era {
             match said {
                 None => {
-                    if self
-                        .mark
-                        .as_ref()
-                        .is_some_and(|(ms, _)| ms.as_deref() == secret)
-                    {
+                    if self.mark.as_ref().is_some_and(|(ms, _)| ms.as_deref() == secret) {
                         self.forget_bookmark();
                     }
                 }
@@ -513,11 +442,7 @@ impl AccountClient {
         let data = res.body.as_ref();
         let ok = (200..300).contains(&res.status);
         if !ok {
-            let error = data
-                .and_then(|d| d.get("error"))
-                .and_then(Value::as_str)
-                .unwrap_or("server")
-                .to_string();
+            let error = data.and_then(|d| d.get("error")).and_then(Value::as_str).unwrap_or("server").to_string();
             if error == "auth" {
                 self.forget_pass();
             }
@@ -545,11 +470,7 @@ impl AccountClient {
             self.busy_n = 0;
         }
         if let Some(orders) = data.get("homeOrders").and_then(Value::as_array) {
-            for o in orders
-                .iter()
-                .filter_map(Value::as_str)
-                .filter(|o| !o.is_empty())
-            {
+            for o in orders.iter().filter_map(Value::as_str).filter(|o| !o.is_empty()) {
                 self.heard.push(Heard::HomeOrder(o.to_string()));
             }
         }
@@ -566,27 +487,13 @@ impl AccountClient {
         r.insert("error".into(), json!(error));
         for k in ["why", "seq", "at", "card", "position", "wait"] {
             let v = get(k);
-            let fits = if matches!(k, "why" | "card") {
-                v.is_some_and(Value::is_string)
-            } else {
-                is_safe_integer(v)
-            };
+            let fits = if matches!(k, "why" | "card") { v.is_some_and(Value::is_string) } else { is_safe_integer(v) };
             if let (true, Some(v)) = (fits, v) {
                 r.insert(k.into(), v.clone());
             }
         }
         if let Some(keeps) = get("keeps").and_then(Value::as_array) {
-            r.insert(
-                "keeps".into(),
-                Value::Array(
-                    keeps
-                        .iter()
-                        .filter(|k| k.is_string())
-                        .take(16)
-                        .cloned()
-                        .collect(),
-                ),
-            );
+            r.insert("keeps".into(), Value::Array(keeps.iter().filter(|k| k.is_string()).take(16).cloned().collect()));
         }
         for k in ["cakes", "bowls"] {
             if is_safe_integer(get(k)) {
@@ -597,18 +504,14 @@ impl AccountClient {
             r.insert("rs".into(), rs.clone());
         }
         if error == "banned" {
-            let until = get("until")
-                .filter(|u| is_safe_integer(Some(u)))
-                .and_then(Value::as_f64)
-                .filter(|u| *u > 0.0);
-            let reason = get("reason")
-                .and_then(Value::as_str)
-                .map(|s| s.trim_matches(js_space))
-                .filter(|s| !s.is_empty())
-                .map(|s| {
-                    let u: Vec<u16> = s.encode_utf16().take(200).collect();
-                    String::from_utf16_lossy(&u)
-                });
+            let until = get("until").filter(|u| is_safe_integer(Some(u))).and_then(Value::as_f64).filter(|u| *u > 0.0);
+            let reason =
+                get("reason").and_then(Value::as_str).map(|s| s.trim_matches(js_space)).filter(|s| !s.is_empty()).map(
+                    |s| {
+                        let u: Vec<u16> = s.encode_utf16().take(200).collect();
+                        String::from_utf16_lossy(&u)
+                    },
+                );
             if let Some(u) = until {
                 r.insert("until".into(), json!(u));
                 if let Some(why) = &reason {
@@ -693,12 +596,7 @@ impl Default for TokenMinter {
             minting: None,
             flights: 0,
             forgets: 0,
-            cool: Cool {
-                secret: None,
-                fails: 0,
-                until: f64::NEG_INFINITY,
-                why: None,
-            },
+            cool: Cool { secret: None, fails: 0, until: f64::NEG_INFINITY, why: None },
             last_why: None,
         }
     }
@@ -728,19 +626,11 @@ impl TokenMinter {
 
     fn lives(&self, t: f64, secret: &str, busy: bool) -> bool {
         self.held.as_ref().is_some_and(|h| {
-            t - h.at < TOKEN_REUSE_MS
-                || (self.stretching(secret, busy) && t - h.sent < TOKEN_STRETCH_MS)
+            t - h.at < TOKEN_REUSE_MS || (self.stretching(secret, busy) && t - h.sent < TOKEN_STRETCH_MS)
         })
     }
 
-    fn reuse(
-        &self,
-        room: Option<&str>,
-        secret: &str,
-        named: Option<&str>,
-        now: f64,
-        busy: bool,
-    ) -> Option<String> {
+    fn reuse(&self, room: Option<&str>, secret: &str, named: Option<&str>, now: f64, busy: bool) -> Option<String> {
         let h = self.held.as_ref()?;
         let room = room?;
         if h.rooms.contains(room) || h.secret != secret || h.character.as_deref() != named {
@@ -804,14 +694,7 @@ impl TokenMinter {
         rand: &mut dyn FnMut() -> f64,
     ) -> (Option<String>, bool) {
         let ok = res["ok"] == json!(true);
-        let token = if ok {
-            res["data"]
-                .get("token")
-                .and_then(Value::as_str)
-                .map(str::to_string)
-        } else {
-            None
-        };
+        let token = if ok { res["data"].get("token").and_then(Value::as_str).map(str::to_string) } else { None };
         let wait = if ok { None } else { res.get("wait").cloned() };
         let error = res.get("error").and_then(Value::as_str);
         self.last_why = match (&token, ok) {
@@ -830,18 +713,9 @@ impl TokenMinter {
                     rooms: HashSet::new(),
                 });
             }
-            self.cool = Cool {
-                secret: None,
-                fails: 0,
-                until: f64::NEG_INFINITY,
-                why: None,
-            };
+            self.cool = Cool { secret: None, fails: 0, until: f64::NEG_INFINITY, why: None };
         } else if self.last_why.as_deref() == Some("queue") {
-            let fails = if self.cool.secret.as_deref() == Some(&flight.secret) {
-                self.cool.fails
-            } else {
-                0
-            };
+            let fails = if self.cool.secret.as_deref() == Some(&flight.secret) { self.cool.fails } else { 0 };
             self.cool = Cool {
                 secret: Some(flight.secret.clone()),
                 fails,
@@ -852,13 +726,8 @@ impl TokenMinter {
             if self.last_why.as_deref() == Some("banned") {
                 self.held = None;
             }
-            let fails = if self.cool.secret.as_deref() == Some(&flight.secret) {
-                self.cool.fails + 1
-            } else {
-                1
-            };
-            let base = MINT_COOL_MAX_MS
-                .min(MINT_COOL_MS * 2f64.powi(fails.saturating_sub(1).min(64) as i32));
+            let fails = if self.cool.secret.as_deref() == Some(&flight.secret) { self.cool.fails + 1 } else { 1 };
+            let base = MINT_COOL_MAX_MS.min(MINT_COOL_MS * 2f64.powi(fails.saturating_sub(1).min(64) as i32));
             self.cool = Cool {
                 secret: Some(flight.secret.clone()),
                 fails,
@@ -895,14 +764,7 @@ impl TokenMinter {
     }
 
     /// `holds`: whether `room` would be handed a token now, nothing on the wire.
-    pub fn holds(
-        &self,
-        room: Option<&str>,
-        secret: Option<&str>,
-        named: Option<&str>,
-        now: f64,
-        busy: bool,
-    ) -> bool {
+    pub fn holds(&self, room: Option<&str>, secret: Option<&str>, named: Option<&str>, now: f64, busy: bool) -> bool {
         some_secret(secret).is_some_and(|s| self.reuse(room, s, named, now, busy).is_some())
     }
 
@@ -922,16 +784,9 @@ impl TokenMinter {
         if self.minting.is_some() || self.cooling(secret, now) {
             return None;
         }
-        let by = now
-            + if within_ms.is_finite() {
-                within_ms.max(0.0)
-            } else {
-                0.0
-            };
+        let by = now + if within_ms.is_finite() { within_ms.max(0.0) } else { 0.0 };
         let opens = self.held.as_ref().is_some_and(|h| {
-            h.secret == secret
-                && h.character.as_deref() == named
-                && !room.is_some_and(|r| h.rooms.contains(r))
+            h.secret == secret && h.character.as_deref() == named && !room.is_some_and(|r| h.rooms.contains(r))
         }) && self.lives(by, secret, busy);
         if opens {
             return None;
@@ -962,28 +817,16 @@ mod tests {
 
     #[test]
     fn a_stored_service_must_be_https() {
-        assert_eq!(
-            service_base(Some("https://acct.example")),
-            "https://acct.example"
-        );
-        assert_eq!(
-            service_base(Some("http://acct.example")),
-            DEFAULT_ACCOUNT_SERVICE
-        );
+        assert_eq!(service_base(Some("https://acct.example")), "https://acct.example");
+        assert_eq!(service_base(Some("http://acct.example")), DEFAULT_ACCOUNT_SERVICE);
         assert_eq!(service_base(Some("https://a b")), DEFAULT_ACCOUNT_SERVICE);
         assert_eq!(service_base(None), DEFAULT_ACCOUNT_SERVICE);
     }
 
     #[test]
     fn marks_order_by_position() {
-        assert!(newer_mark(
-            "00000002-00000002-00000003-c",
-            "00000001-00000002-00000003-a"
-        ));
-        assert!(!newer_mark(
-            "00000000-00000002-00000003-b",
-            "00000001-00000002-00000003-a"
-        ));
+        assert!(newer_mark("00000002-00000002-00000003-c", "00000001-00000002-00000003-a"));
+        assert!(!newer_mark("00000000-00000002-00000003-b", "00000001-00000002-00000003-a"));
         assert!(newer_mark("other", "00000001-00000002-00000003-a"));
         assert!(!mark_ok("not a mark!"));
     }

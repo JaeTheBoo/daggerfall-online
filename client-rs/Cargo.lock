@@ -524,6 +524,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-combat"
+version = "0.1.0"
+dependencies = [
+ "dfo-motor",
+ "dfo-sheet",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-hosts"
 version = "0.1.0"
 dependencies = [
@@ -537,6 +547,24 @@ dependencies = [
 name = "dfo-intent"
 version = "0.1.0"
 dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-items"
+version = "0.1.0"
+dependencies = [
+ "dfo-wire",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-magic"
+version = "0.1.0"
+dependencies = [
+ "dfo-sheet",
  "serde",
  "serde_json",
 ]
@@ -556,6 +584,7 @@ dependencies = [
 name = "dfo-motor"
 version = "0.1.0"
 dependencies = [
+ "libm",
  "serde",
  "serde_json",
 ]
@@ -595,6 +624,14 @@ dependencies = [
  "dfo-assets",
  "dfo-render",
  "png",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-sheet"
+version = "0.1.0"
+dependencies = [
+ "serde",
  "serde_json",
 ]
 

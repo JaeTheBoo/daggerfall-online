@@ -115,9 +115,7 @@ impl Ask {
                         stored.as_deref()
                     }
                 };
-                account
-                    .call(secret, &self.path, self.body.as_ref(), self.keepalive)
-                    .await
+                account.call(secret, &self.path, self.body.as_ref(), self.keepalive).await
             }
             Door::Session { wait_ms } => {
                 let session = match who {
@@ -134,15 +132,7 @@ impl Ask {
                 }
                 let secret = s["secret"].as_str().unwrap_or_default();
                 let wait = wait_ms.map(Duration::from_millis);
-                let res = account
-                    .call_within(
-                        Some(secret),
-                        &self.path,
-                        self.body.as_ref(),
-                        self.keepalive,
-                        wait,
-                    )
-                    .await;
+                let res = account.call_within(Some(secret), &self.path, self.body.as_ref(), self.keepalive, wait).await;
                 if self.forget_on_auth && res["error"] == "auth" {
                     if let Who::Stored(store) = who {
                         forget_session(store, Some(account));

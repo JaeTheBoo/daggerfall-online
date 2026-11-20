@@ -41,10 +41,7 @@ impl Obj {
             }
             Some(Value::String(s)) => {
                 for (i, u) in s.encode_utf16().enumerate() {
-                    self.put(
-                        &i.to_string(),
-                        Some(Value::String(String::from_utf16_lossy(&[u]))),
-                    );
+                    self.put(&i.to_string(), Some(Value::String(String::from_utf16_lossy(&[u]))));
                 }
             }
             _ => {}

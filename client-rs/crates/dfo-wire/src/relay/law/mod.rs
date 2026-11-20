@@ -145,9 +145,6 @@ mod tests {
         assert_eq!(num(-0.0), json!(0));
         assert_eq!(num(1.5), json!(1.5));
         assert_eq!(num(f64::NAN), json!(null));
-        assert_eq!(
-            num(1e17),
-            serde_json::from_str::<serde_json::Value>("100000000000000000").unwrap()
-        );
+        assert_eq!(num(1e17), serde_json::from_str::<serde_json::Value>("100000000000000000").unwrap());
     }
 }

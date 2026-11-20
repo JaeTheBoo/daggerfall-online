@@ -8,9 +8,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 fn fixture(name: &str) -> Value {
-    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../conformance/fixtures/net")
-        .join(name);
+    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance/fixtures/net").join(name);
     let text = std::fs::read_to_string(&p)
         .unwrap_or_else(|e| panic!("{}: {e} (run node conformance/run-all.mjs)", p.display()));
     serde_json::from_str(&text).expect("fixture is JSON")
@@ -63,26 +61,16 @@ fn relay_sessions_match_the_js() {
         let name = s(sc, "name");
         let cfg = &sc["config"];
         let minter = &sc["minter"];
-        let rands: Vec<f64> = sc["rands"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|v| v.as_f64().unwrap())
-            .collect();
+        let rands: Vec<f64> = sc["rands"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
         let drawn = Arc::new(Mutex::new(0usize));
         let d2 = drawn.clone();
         let rand = Box::new(move || {
             let mut i = d2.lock().unwrap();
-            let v = rands
-                .get(*i)
-                .copied()
-                .unwrap_or_else(|| panic!("more draws than the JS made"));
+            let v = rands.get(*i).copied().unwrap_or_else(|| panic!("more draws than the JS made"));
             *i += 1;
             v
         });
-        let acct = cfg["acct"]
-            .as_str()
-            .map(|a| (a.to_string(), s(cfg, "asecret")));
+        let acct = cfg["acct"].as_str().map(|a| (a.to_string(), s(cfg, "asecret")));
         let config = RelayConfig {
             url: cfg["url"].as_str().unwrap_or("wss://relay.example").into(),
             id: "peer-me-1".into(),
@@ -102,13 +90,8 @@ fn relay_sessions_match_the_js() {
         });
         let answers: Vec<Value> = minter["answers"].as_array().cloned().unwrap_or_default();
         let mut minted = 0usize;
-        let mut r = RelaySession::new(
-            config,
-            rand,
-            Arc::new(Mutex::new(ReconnectWave::new())),
-            Box::new(move || wall),
-            hooks,
-        );
+        let mut r =
+            RelaySession::new(config, rand, Arc::new(Mutex::new(ReconnectWave::new())), Box::new(move || wall), hooks);
         for (i, rec) in sc["records"].as_array().unwrap().iter().enumerate() {
             let step = &rec["step"];
             let at = step["at"].as_f64().unwrap();
@@ -127,12 +110,9 @@ fn relay_sessions_match_the_js() {
                     Value::Null
                 }
                 "pose" => json!(r.send_pose(step["pose"].clone(), at)),
-                "chat" => json!(r.send_chat(
-                    &s(step, "text"),
-                    step["ch"].as_str(),
-                    step["me"].as_bool().unwrap_or(false),
-                    at
-                )),
+                "chat" => {
+                    json!(r.send_chat(&s(step, "text"), step["ch"].as_str(), step["me"].as_bool().unwrap_or(false), at))
+                }
                 "death" => json!(r.send_death(at)),
                 "supersede" => {
                     r.supersede(at);
@@ -160,12 +140,7 @@ fn relay_sessions_match_the_js() {
                     Value::Null
                 }
                 "close" => {
-                    r.on_close(
-                        sock,
-                        step["code"].as_u64().unwrap() as u16,
-                        step["reason"].as_str().unwrap_or(""),
-                        at,
-                    );
+                    r.on_close(sock, step["code"].as_u64().unwrap() as u16, step["reason"].as_str().unwrap_or(""), at);
                     Value::Null
                 }
                 "error" => {
@@ -182,30 +157,18 @@ fn relay_sessions_match_the_js() {
                 }
                 for e in effects {
                     match e {
-                        Effect::Open { sock, url } => {
-                            out.push(json!({"op": "open", "sock": sock, "url": url}))
+                        Effect::Open { sock, url } => out.push(json!({"op": "open", "sock": sock, "url": url})),
+                        Effect::Send { sock, text } => out.push(json!({"op": "send", "sock": sock, "text": text})),
+                        Effect::Close { sock, code, reason } => {
+                            out.push(json!({"op": "close", "sock": sock, "code": code, "reason": reason}))
                         }
-                        Effect::Send { sock, text } => {
-                            out.push(json!({"op": "send", "sock": sock, "text": text}))
-                        }
-                        Effect::Close { sock, code, reason } => out.push(
-                            json!({"op": "close", "sock": sock, "code": code, "reason": reason}),
-                        ),
-                        Effect::Opened { room, tok } => {
-                            out.push(json!({"op": "opened", "room": room, "tok": tok}))
-                        }
-                        Effect::Unopened { room, tok } => {
-                            out.push(json!({"op": "unopened", "room": room, "tok": tok}))
-                        }
+                        Effect::Opened { room, tok } => out.push(json!({"op": "opened", "room": room, "tok": tok})),
+                        Effect::Unopened { room, tok } => out.push(json!({"op": "unopened", "room": room, "tok": tok})),
                         Effect::Mint { sock, room } => {
                             let a = &answers[minted.min(answers.len() - 1)];
                             minted += 1;
                             let tok = a["tok"].as_str().map(str::to_string);
-                            let why = if tok.is_some() {
-                                None
-                            } else {
-                                a["why"].as_str().map(str::to_string)
-                            };
+                            let why = if tok.is_some() { None } else { a["why"].as_str().map(str::to_string) };
                             out.push(json!({"op": "mint", "room": room, "tok": tok, "why": why}));
                             r.on_minted(sock, tok, why, at);
                         }
@@ -219,12 +182,10 @@ fn relay_sessions_match_the_js() {
                     Event::Chat(line) => Some(json!({"ev": "chat", "line": line})),
                     Event::Host { id, mine } => Some(json!({"ev": "host", "id": id, "mine": mine})),
                     Event::Superseded => Some(json!({"ev": "superseded"})),
-                    Event::PeerDeath {
-                        id, room, intro, ..
-                    } => Some(json!({"ev": "death", "id": id, "room": room, "intro": intro})),
-                    Event::Law { kind, value } => {
-                        Some(json!({"ev": "law", "kind": kind, "value": value}))
+                    Event::PeerDeath { id, room, intro, .. } => {
+                        Some(json!({"ev": "death", "id": id, "room": room, "intro": intro}))
                     }
+                    Event::Law { kind, value } => Some(json!({"ev": "law", "kind": kind, "value": value})),
                     _ => None,
                 })
                 .collect();
@@ -236,10 +197,6 @@ fn relay_sessions_match_the_js() {
                 assert_eq!(ret, rec["ret"], "{ctx}: answer");
             }
         }
-        assert_eq!(
-            *drawn.lock().unwrap(),
-            sc["rands"].as_array().unwrap().len(),
-            "{name}: every draw the JS made"
-        );
+        assert_eq!(*drawn.lock().unwrap(), sc["rands"].as_array().unwrap().len(), "{name}: every draw the JS made");
     }
 }

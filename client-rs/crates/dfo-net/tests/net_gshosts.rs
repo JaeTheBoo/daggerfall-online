@@ -5,9 +5,7 @@
 use dfo_net::gs_hosts::foes::{Companion, FoesEvent, FoesHost, HitRoute};
 use dfo_net::gs_hosts::led::{LedEvent, LedFoe, LedHost, LedPump, LedWorld};
 use dfo_net::gs_hosts::loot::LootHost;
-use dfo_net::gs_hosts::magic::{
-    self, Cast, CastCtx, FoeView, Item, MagicEvent, MagicHost, Spell, Token,
-};
+use dfo_net::gs_hosts::magic::{self, Cast, CastCtx, FoeView, Item, MagicEvent, MagicHost, Spell, Token};
 use dfo_net::gs_hosts::vitals::{door_claims, DoorSeen, Vitals, VitalsCtx, VitalsHost};
 use dfo_net::gs_hosts::wear::{WearEvent, WearHost, WearNow};
 use dfo_net::gs_hosts::{Mode, RoomAt};
@@ -18,8 +16,7 @@ use std::cell::RefCell;
 use std::path::PathBuf;
 
 fn fixture() -> Value {
-    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../conformance/fixtures/net/gshosts.json");
+    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance/fixtures/net/gshosts.json");
     let text = std::fs::read_to_string(&p)
         .unwrap_or_else(|e| panic!("{}: {e} (run node conformance/run-all.mjs)", p.display()));
     serde_json::from_str(&text).expect("fixture is JSON")
@@ -46,10 +43,7 @@ struct Sock {
 }
 impl Sock {
     fn new() -> Self {
-        Self {
-            open: true,
-            sent: Vec::new(),
-        }
+        Self { open: true, sent: Vec::new() }
     }
     fn send(&mut self) -> impl FnMut(&Value) -> bool + '_ {
         |f| {
@@ -83,38 +77,14 @@ fn records(sc: &Value) -> &Vec<Value> {
 #[test]
 fn constants_match_the_js() {
     let c = &fixture()["constants"];
-    assert_eq!(
-        c["GS_FOES_MS"].as_u64(),
-        Some(u64::from(dfo_net::gs_hosts::foes::GS_FOES_MS))
-    );
-    assert_eq!(
-        c["GS_FOE_OWNER"].as_str(),
-        Some(dfo_net::gs_hosts::foes::GS_FOE_OWNER)
-    );
-    assert_eq!(
-        c["WEAR_LOOK_MS"].as_f64(),
-        Some(dfo_net::gs_hosts::wear::WEAR_LOOK_MS)
-    );
-    assert_eq!(
-        c["SERVED_COSTS_KEPT"].as_u64(),
-        Some(magic::SERVED_COSTS_KEPT as u64)
-    );
-    assert_eq!(
-        c["LED_REPORT_MS"].as_f64(),
-        Some(dfo_net::gs_hosts::led::LED_REPORT_MS)
-    );
-    assert_eq!(
-        c["LED_ASK_AGAIN_MS"].as_f64(),
-        Some(dfo_net::gs_hosts::led::LED_ASK_AGAIN_MS)
-    );
-    assert_eq!(
-        c["LED_ASK_LOST_MS"].as_f64(),
-        Some(dfo_net::gs_hosts::led::LED_ASK_LOST_MS)
-    );
-    assert_eq!(
-        c["GS_LED_MAX"].as_u64(),
-        Some(dfo_wire::gs::GS_LED_MAX as u64)
-    );
+    assert_eq!(c["GS_FOES_MS"].as_u64(), Some(u64::from(dfo_net::gs_hosts::foes::GS_FOES_MS)));
+    assert_eq!(c["GS_FOE_OWNER"].as_str(), Some(dfo_net::gs_hosts::foes::GS_FOE_OWNER));
+    assert_eq!(c["WEAR_LOOK_MS"].as_f64(), Some(dfo_net::gs_hosts::wear::WEAR_LOOK_MS));
+    assert_eq!(c["SERVED_COSTS_KEPT"].as_u64(), Some(magic::SERVED_COSTS_KEPT as u64));
+    assert_eq!(c["LED_REPORT_MS"].as_f64(), Some(dfo_net::gs_hosts::led::LED_REPORT_MS));
+    assert_eq!(c["LED_ASK_AGAIN_MS"].as_f64(), Some(dfo_net::gs_hosts::led::LED_ASK_AGAIN_MS));
+    assert_eq!(c["LED_ASK_LOST_MS"].as_f64(), Some(dfo_net::gs_hosts::led::LED_ASK_LOST_MS));
+    assert_eq!(c["GS_LED_MAX"].as_u64(), Some(dfo_wire::gs::GS_LED_MAX as u64));
 }
 
 // ---------------------------------------------------------------- vitals
@@ -174,20 +144,12 @@ fn vitals_match_the_js() {
                 "cv" => cv = step["cv"].as_u64().unwrap() as u32,
                 "set" => vit = pools(&rec["state"]["pools"]),
                 "pump" => {
-                    let ctx = VitalsCtx {
-                        live,
-                        mode,
-                        cast_seen: cv,
-                    };
+                    let ctx = VitalsCtx { live, mode, cast_seen: cv };
                     events.push(json!(host.pump(at, &ctx, &vit, &mut sock.send())));
                 }
                 "tick" => {
                     if host.timer_at().is_some_and(|t| t <= at) {
-                        let ctx = VitalsCtx {
-                            live,
-                            mode,
-                            cast_seen: cv,
-                        };
+                        let ctx = VitalsCtx { live, mode, cast_seen: cv };
                         host.fire_timer(at, &ctx, &vit, &mut sock.send());
                     }
                 }
@@ -201,27 +163,13 @@ fn vitals_match_the_js() {
                 "item" => {
                     let t = f(&step["template"]);
                     if GS_VIT_ITEMS.contains(&t) {
-                        host.item_used(
-                            t,
-                            &VitalsCtx {
-                                live,
-                                mode,
-                                cast_seen: cv,
-                            },
-                        );
+                        host.item_used(t, &VitalsCtx { live, mode, cast_seen: cv });
                     }
                 }
                 "place" => {
                     let c = f(&step["code"]);
                     if GS_VIT_PLACES.contains(&c) {
-                        host.place_used(
-                            c,
-                            &VitalsCtx {
-                                live,
-                                mode,
-                                cast_seen: cv,
-                            },
-                        );
+                        host.place_used(c, &VitalsCtx { live, mode, cast_seen: cv });
                     }
                 }
                 "sock" => sock.open = step["open"] == json!(true),
@@ -244,46 +192,21 @@ fn vitals_match_the_js() {
 
 #[test]
 fn foes_match_the_js() {
-    use dfo_net::gs_hosts::foes::{
-        ally_blow, ally_of, corpse_spell, encounter_blow, hit_of, layout_blow,
-    };
+    use dfo_net::gs_hosts::foes::{ally_blow, ally_of, corpse_spell, encounter_blow, hit_of, layout_blow};
     let fx = fixture();
     for b in fx["foes"]["blows"].as_array().unwrap() {
         let v = &b["b"];
         let what = format!("blow {v}");
         assert_eq!(layout_blow(v), b["layout"] == json!(true), "{what}: layout");
-        assert_eq!(
-            encounter_blow(v),
-            b["encounter"] == json!(true),
-            "{what}: encounter"
-        );
+        assert_eq!(encounter_blow(v), b["encounter"] == json!(true), "{what}: encounter");
         assert_eq!(ally_blow(v), b["ally"] == json!(true), "{what}: ally");
-        assert_eq!(
-            corpse_spell(v),
-            b["corpse"] == json!(true),
-            "{what}: corpse"
-        );
-        if v.get("i")
-            .and_then(Value::as_f64)
-            .is_some_and(|i| i.fract() == 0.0)
-        {
-            eq(
-                hit_of(v).unwrap_or(Value::Null),
-                &b["hit"],
-                &format!("{what}: hit"),
-            );
+        assert_eq!(corpse_spell(v), b["corpse"] == json!(true), "{what}: corpse");
+        if v.get("i").and_then(Value::as_f64).is_some_and(|i| i.fract() == 0.0) {
+            eq(hit_of(v).unwrap_or(Value::Null), &b["hit"], &format!("{what}: hit"));
         }
         if v.is_object() {
-            let c = Companion {
-                dead: false,
-                feet: Some([1.005, 0.0, -2.4449]),
-                mobile_type: Some(260.0),
-            };
-            eq(
-                ally_of(v, Some(&c)).unwrap_or(Value::Null),
-                &b["allyOf"],
-                &format!("{what}: ally frame"),
-            );
+            let c = Companion { dead: false, feet: Some([1.005, 0.0, -2.4449]), mobile_type: Some(260.0) };
+            eq(ally_of(v, Some(&c)).unwrap_or(Value::Null), &b["allyOf"], &format!("{what}: ally frame"));
         }
     }
     for sc in fx["foes"]["scenarios"].as_array().unwrap() {
@@ -292,11 +215,7 @@ fn foes_match_the_js() {
         let mut sock = Sock::new();
         let mut mode = Mode::Dungeon;
         let mut unquiet = [true; 3];
-        let mut companion = Companion {
-            dead: false,
-            feet: Some([1.234, 2.5, -3.456]),
-            mobile_type: Some(260.0),
-        };
+        let mut companion = Companion { dead: false, feet: Some([1.234, 2.5, -3.456]), mobile_type: Some(260.0) };
         for (i, rec) in records(sc).iter().enumerate() {
             let step = &rec["step"];
             sock.sent.clear();
@@ -351,21 +270,11 @@ fn foes_match_the_js() {
                 "hit" => {
                     let data = &step["data"];
                     let c = (data["ac"] == json!(4)).then_some(&companion);
-                    out = route(
-                        host.route_hit(data, dungeon, c, &mut sock.send()),
-                        "relayHit",
-                        data,
-                        &mut calls,
-                    );
+                    out = route(host.route_hit(data, dungeon, c, &mut sock.send()), "relayHit", data, &mut calls);
                 }
                 "act" => {
                     let data = &step["data"];
-                    out = route(
-                        host.route_act(data, dungeon, &mut sock.send()),
-                        "relayAct",
-                        data,
-                        &mut calls,
-                    );
+                    out = route(host.route_act(data, dungeon, &mut sock.send()), "relayAct", data, &mut calls);
                 }
                 "dead" => companion.dead = step["dead"] == json!(true),
                 "stop" => host.stop(),
@@ -375,11 +284,7 @@ fn foes_match_the_js() {
             eq(json!(sock.sent), &rec["sent"], &format!("{what}: sent"));
             eq(json!(calls), &rec["calls"], &format!("{what}: calls"));
             eq(out, &rec["out"], &format!("{what}: out"));
-            eq(
-                json!({"live": host.live(), "unquiet": unquiet}),
-                &rec["state"],
-                &format!("{what}: state"),
-            );
+            eq(json!({"live": host.live(), "unquiet": unquiet}), &rec["state"], &format!("{what}: state"));
         }
     }
 }
@@ -407,11 +312,7 @@ fn loot_matches_the_js() {
                 }
                 "askWent" => {
                     if let Some(lane) = host.lane_mut() {
-                        lane.ask_went(
-                            step["canon"].as_str().unwrap(),
-                            f(&step["g"]),
-                            f(&step["at"]),
-                        );
+                        lane.ask_went(step["canon"].as_str().unwrap(), f(&step["g"]), f(&step["at"]));
                     }
                 }
                 "stop" => host.stop(),
@@ -456,19 +357,9 @@ fn worn_of(state: &Value) -> (Vec<(String, u32)>, Vec<u32>) {
         .as_array()
         .unwrap()
         .iter()
-        .map(|p| {
-            (
-                p[0].as_str().unwrap().to_string(),
-                p[1].as_u64().unwrap() as u32,
-            )
-        })
+        .map(|p| (p[0].as_str().unwrap().to_string(), p[1].as_u64().unwrap() as u32))
         .collect();
-    let keep = state["keep"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|s| s.as_u64().unwrap() as u32)
-        .collect();
+    let keep = state["keep"].as_array().unwrap().iter().map(|s| s.as_u64().unwrap() as u32).collect();
     (worn, keep)
 }
 
@@ -488,19 +379,11 @@ fn wear_matches_the_js() {
                 "welcome" => host.welcome(),
                 "pump" => {
                     let look = || now.clone();
-                    host.pump(
-                        &WearNow {
-                            now: f(&step["at"]),
-                            look: &look,
-                        },
-                        &mut sock.send(),
-                    );
+                    host.pump(&WearNow { now: f(&step["at"]), look: &look }, &mut sock.send());
                 }
                 "unequip" => host.equip_changed(),
                 "worn" => {
-                    if let Some(WearEvent::Refused(line)) =
-                        host.worn(&step["frame"], |_| now.clone())
-                    {
+                    if let Some(WearEvent::Refused(line)) = host.worn(&step["frame"], |_| now.clone()) {
                         said.push(line);
                     }
                 }
@@ -524,11 +407,7 @@ fn a_kit_is_kept_by_its_id() {
     let row = json!({"templateIndex": 3, "group": "Armor", "equipSlot": 2, "material": 1});
     host.kit(&json!({"t": "kit", "k": [["peer-aa-1", [row]], ["peer-bb-2", []]]}));
     host.kit(&json!({"t": "kit", "k": [["peer-aa-1", null], ["x", []]]}));
-    assert_eq!(
-        host.kits().len(),
-        2,
-        "a frame its reader refuses changes nothing"
-    );
+    assert_eq!(host.kits().len(), 2, "a frame its reader refuses changes nothing");
     host.kit(&json!({"t": "kit", "k": [["peer-bb-2", null], ["peer-aa-1", [row, row]]]}));
     assert_eq!(host.kits().keys().collect::<Vec<_>>(), vec!["peer-aa-1"]);
 }
@@ -539,20 +418,12 @@ fn a_kit_is_kept_by_its_id() {
 fn magic_matches_the_js() {
     let fx = fixture();
     let book: Vec<Value> = fx["magic"]["book"].as_array().unwrap().clone();
-    let gift: Vec<bool> = fx["magic"]["gift"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|g| g == &json!(true))
-        .collect();
+    let gift: Vec<bool> = fx["magic"]["gift"].as_array().unwrap().iter().map(|g| g == &json!(true)).collect();
     let items: Vec<Item> = fx["magic"]["items"]
         .as_array()
         .unwrap()
         .iter()
-        .map(|i| Item {
-            uid: i["uid"].as_str().map(str::to_string),
-            place: i["place"].as_u64().map(|p| p as usize),
-        })
+        .map(|i| Item { uid: i["uid"].as_str().map(str::to_string), place: i["place"].as_u64().map(|p| p as usize) })
         .collect();
     let to = |p: [f64; 3]| [p[0] / 2.0, p[1], p[2] / 2.0];
     let (at, world) = (RoomAt::At([10.0, 0.0, 10.0]), RoomAt::To(&to));
@@ -574,39 +445,19 @@ fn magic_matches_the_js() {
                 Mode::Exterior => Some(&world),
                 _ => None,
             };
-            let ctx = CastCtx {
-                live,
-                mode,
-                frame,
-                book: &book,
-            };
+            let ctx = CastCtx { live, mode, frame, book: &book };
             let sp = step["spell"].as_u64().map(|s| s as usize);
-            let spell = sp.map(|s| Spell {
-                value: &book[s],
-                at: Some(s),
-                gift_only: gift[s],
-            });
+            let spell = sp.map(|s| Spell { value: &book[s], at: Some(s), gift_only: gift[s] });
             let token_of = |tokens: &mut Vec<(String, Token)>, t: &Value| -> Option<usize> {
                 let id = t.as_str()?;
                 if let Some(at) = tokens.iter().position(|(k, _)| k == id) {
                     return Some(at);
                 }
                 let cost = (id != "free").then_some(7.0);
-                tokens.push((
-                    id.to_string(),
-                    Token {
-                        id: tokens.len() as u64,
-                        cost,
-                        served: None,
-                    },
-                ));
+                tokens.push((id.to_string(), Token { id: tokens.len() as u64, cost, served: None }));
                 Some(tokens.len() - 1)
             };
-            let foe_gs = |foe: &Value| {
-                (foe["held"] == json!(true))
-                    .then(|| foe["_gs"].as_i64())
-                    .flatten()
-            };
+            let foe_gs = |foe: &Value| (foe["held"] == json!(true)).then(|| foe["_gs"].as_i64()).flatten();
             match step["op"].as_str().unwrap() {
                 "live" => live = step["live"] == json!(true),
                 "mode" => mode = mode_of(step["mode"].as_str().unwrap()),
@@ -629,33 +480,19 @@ fn magic_matches_the_js() {
                 }
                 "gift" => {
                     let t = token_of(&mut tokens, &step["token"]).unwrap();
-                    let ids: Vec<String> = step["ids"]
-                        .as_array()
-                        .unwrap()
-                        .iter()
-                        .map(|s| s.as_str().unwrap().into())
-                        .collect();
+                    let ids: Vec<String> =
+                        step["ids"].as_array().unwrap().iter().map(|s| s.as_str().unwrap().into()).collect();
                     out = json!(host.gift(&tokens[t].1, &ids, &ctx, &mut sock.send()));
                 }
                 "land" => {
                     let t = token_of(&mut tokens, &step["token"]);
                     let token = t.map(|t| tokens[t].1.clone());
-                    out = json!(host.land(
-                        &spell.unwrap(),
-                        foe_gs(&step["foe"]),
-                        token.as_ref(),
-                        &ctx,
-                        &mut sock.send()
-                    ));
+                    out =
+                        json!(host.land(&spell.unwrap(), foe_gs(&step["foe"]), token.as_ref(), &ctx, &mut sock.send()));
                 }
                 "raise" => {
-                    out = json!(host.raise(
-                        &spell.unwrap(),
-                        xyz(&step["eye"]),
-                        xyz(&step["dir"]),
-                        &ctx,
-                        &mut sock.send()
-                    ))
+                    out =
+                        json!(host.raise(&spell.unwrap(), xyz(&step["eye"]), xyz(&step["dir"]), &ctx, &mut sock.send()))
                 }
                 "ally" => {
                     let id = step["id"].as_str().unwrap();
@@ -686,9 +523,7 @@ fn magic_matches_the_js() {
                     out = json!(read);
                 }
                 "gain" => {
-                    if let Some(MagicEvent::Gain { h, f, m, .. }) =
-                        host.gain(&step["frame"], health)
-                    {
+                    if let Some(MagicEvent::Gain { h, f, m, .. }) = host.gain(&step["frame"], health) {
                         calls.push(json!(["restore", h, f, m]));
                     }
                 }
@@ -704,9 +539,7 @@ fn magic_matches_the_js() {
                     out = json!(match magic::landing(&step["frame"]) {
                         None => "undefined",
                         Some(magic::Landing::Own { bk, bh, .. }) => {
-                            let named = book
-                                .get(bk as usize)
-                                .is_some_and(|s| dfo_wire::gs::pure::spell_key(s) == bh)
+                            let named = book.get(bk as usize).is_some_and(|s| dfo_wire::gs::pure::spell_key(s) == bh)
                                 || book.iter().any(|s| dfo_wire::gs::pure::spell_key(s) == bh);
                             if named {
                                 "function"
@@ -729,12 +562,8 @@ fn magic_matches_the_js() {
             eq(json!(said), &rec["said"], &format!("{what}: said"));
             eq(out, &rec["out"], &format!("{what}: out"));
             let served: Vec<Value> = tokens.iter().map(|(_, t)| json!(t.served)).collect();
-            let want: Vec<Value> = rec["state"]["tokens"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(|t| t["served"].clone())
-                .collect();
+            let want: Vec<Value> =
+                rec["state"]["tokens"].as_array().unwrap().iter().map(|t| t["served"].clone()).collect();
             eq(json!(served), &json!(want), &format!("{what}: tokens"));
             eq(
                 json!({"seen": host.seen(), "magicka": magicka}),
@@ -758,18 +587,11 @@ struct Pool {
 
 impl Pool {
     fn new() -> Self {
-        Self {
-            foes: RefCell::new(Vec::new()),
-            next: Vec::new(),
-            waited: Default::default(),
-            calls: Vec::new(),
-        }
+        Self { foes: RefCell::new(Vec::new()), next: Vec::new(), waited: Default::default(), calls: Vec::new() }
     }
     fn snap(&self, key: u64) -> Option<Value> {
         let foes = self.foes.borrow();
-        foes.iter()
-            .find(|f| f["seq"].as_u64() == Some(key))
-            .cloned()
+        foes.iter().find(|f| f["seq"].as_u64() == Some(key)).cloned()
     }
     /// The foe as this step left it.
     fn turn(&mut self, key: u64) {
@@ -793,12 +615,7 @@ impl LedWorld for Pool {
         vec![0]
     }
     fn list(&self, _pool: u32) -> Vec<u64> {
-        self.foes
-            .borrow()
-            .iter()
-            .filter(|f| f["out"] != json!(true))
-            .map(|f| f["seq"].as_u64().unwrap())
-            .collect()
+        self.foes.borrow().iter().filter(|f| f["out"] != json!(true)).map(|f| f["seq"].as_u64().unwrap()).collect()
     }
     fn foe(&self, key: u64) -> Option<LedFoe> {
         let s = self.snap(key)?;
@@ -837,11 +654,7 @@ impl LedWorld for Pool {
             .foes
             .borrow()
             .iter()
-            .find(|f| {
-                f["puppet"] == json!(true)
-                    && f["owner"].as_str() == Some(owner)
-                    && f["n"].as_f64() == Some(n)
-            })
+            .find(|f| f["puppet"] == json!(true) && f["owner"].as_str() == Some(owner) && f["n"].as_f64() == Some(n))
             .and_then(|f| f["seq"].as_u64())?;
         self.turn(key);
         Some(key)
@@ -890,23 +703,12 @@ fn led_matches_the_js() {
             let mut calls: Vec<Value> = Vec::new();
             let mut out = Value::Null;
             let frame = if mode == Mode::Exterior { &world } else { &at };
-            let pump = LedPump {
-                now: clock,
-                mode,
-                frame: Some(frame),
-                body: Some(me),
-                body_told: told,
-            };
+            let pump = LedPump { now: clock, mode, frame: Some(frame), body: Some(me), body_told: told };
             let note = |e: LedEvent, calls: &mut Vec<Value>| match e {
-                LedEvent::Sync {
-                    key,
-                    record,
-                    by_other,
-                    mine,
-                } => calls.push(json!(["sync", key, record, by_other, mine])),
-                LedEvent::Blow {
-                    key, land: Some(d), ..
-                } => calls.push(json!(["land", key, d])),
+                LedEvent::Sync { key, record, by_other, mine } => {
+                    calls.push(json!(["sync", key, record, by_other, mine]))
+                }
+                LedEvent::Blow { key, land: Some(d), .. } => calls.push(json!(["land", key, d])),
                 LedEvent::Harm { key, frame } => calls.push(json!(["blow", key, frame["i"]])),
                 _ => {}
             };
@@ -931,29 +733,18 @@ fn led_matches_the_js() {
                     out = json!(n);
                 }
                 "stand" => out = json!(host.stand(seq, 0, &pump, &mut pool, &mut sock.send())),
-                "stood" => {
-                    out = json!(host.stood(&step["frame"], clock, &pool, &mut sock.send()).0)
-                }
+                "stood" => out = json!(host.stood(&step["frame"], clock, &pool, &mut sock.send()).0),
                 "foes" => {
                     let read;
-                    (read, evs) = host.foes(
-                        &step["data"],
-                        mode,
-                        Some("peer-me-1"),
-                        &mut pool,
-                        &mut sock.send(),
-                    );
+                    (read, evs) = host.foes(&step["data"], mode, Some("peer-me-1"), &mut pool, &mut sock.send());
                     out = json!(read);
                 }
                 "rest" => out = host.rest(&step["data"], mode),
                 "blow" => {
-                    out =
-                        json!(host
-                            .blow(&step["frame"], mode, &pool)
-                            .is_some_and(|(e, stands)| {
-                                evs.push(e);
-                                stands
-                            }));
+                    out = json!(host.blow(&step["frame"], mode, &pool).is_some_and(|(e, stands)| {
+                        evs.push(e);
+                        stands
+                    }));
                 }
                 "harm" => {
                     out = json!(host.harm(&step["frame"], mode, &pool).is_some_and(|e| {
@@ -977,24 +768,14 @@ fn led_matches_the_js() {
                 .map(|f| {
                     let key = f["seq"].as_u64().unwrap();
                     let (gs, ask, own) = host.kept_of(key);
-                    json!([
-                        key,
-                        gs.unwrap_or(json!("~undefined")),
-                        ask,
-                        own,
-                        host.held(key)
-                    ])
+                    json!([key, gs.unwrap_or(json!("~undefined")), ask, own, host.held(key)])
                 })
                 .collect();
             let what = format!("{name}: step {i} {step}");
             eq(json!(sock.sent), &rec["sent"], &format!("{what}: sent"));
             eq(json!(calls), &rec["calls"], &format!("{what}: calls"));
             eq(out, &rec["out"], &format!("{what}: out"));
-            eq(
-                json!({"live": host.live(), "held": held}),
-                &rec["state"],
-                &format!("{what}: state"),
-            );
+            eq(json!({"live": host.live(), "held": held}), &rec["state"], &format!("{what}: state"));
         }
     }
 }
@@ -1018,10 +799,7 @@ fn a_router_lands_each_frame_where_the_shadow_host_does() {
             self.seeds.push(seed);
         }
         fn close_door(&mut self) -> Vec<DoorSeen> {
-            vec![DoorSeen {
-                kept: vec![("lootPowers".into(), 2.0)],
-                ..DoorSeen::default()
-            }]
+            vec![DoorSeen { kept: vec![("lootPowers".into(), 2.0)], ..DoorSeen::default() }]
         }
         fn vitals(&mut self) -> &mut Vitals {
             &mut self.vit
@@ -1029,27 +807,12 @@ fn a_router_lands_each_frame_where_the_shadow_host_does() {
         fn led(&mut self) -> &mut dyn LedWorld {
             &mut self.pool
         }
-        fn lay_worn(
-            &mut self,
-            _: &dfo_net::gs_hosts::wear::Worn,
-        ) -> (dfo_net::gs_hosts::wear::Worn, Vec<u32>) {
+        fn lay_worn(&mut self, _: &dfo_net::gs_hosts::wear::Worn) -> (dfo_net::gs_hosts::wear::Worn, Vec<u32>) {
             (Vec::new(), Vec::new())
         }
     }
-    let vit = Vitals {
-        health: 10.0,
-        max_health: 10.0,
-        magicka: 5.0,
-        max_magicka: 5.0,
-        fatigue: 1.0,
-        max_fatigue: 2.0,
-    };
-    let mut game = Game {
-        vit,
-        pool: Pool::new(),
-        events: Vec::new(),
-        seeds: Vec::new(),
-    };
+    let vit = Vitals { health: 10.0, max_health: 10.0, magicka: 5.0, max_magicka: 5.0, fatigue: 1.0, max_fatigue: 2.0 };
+    let mut game = Game { vit, pool: Pool::new(), events: Vec::new(), seeds: Vec::new() };
     let mut hosts = GsHosts::new();
     let mut sock = Sock::new();
     let ctx = RouteCtx {
@@ -1060,36 +823,15 @@ fn a_router_lands_each_frame_where_the_shadow_host_does() {
         layout_foes: Some(4.0),
     };
     let welcome = json!({"t": "welcome", "foes": true, "vt": 1, "loot": "dungeon:m1", "lb": 1});
-    hosts.route(
-        &GsEvent::Welcome(welcome),
-        &ctx,
-        &mut game,
-        &mut sock.send(),
-    );
+    hosts.route(&GsEvent::Welcome(welcome), &ctx, &mut game, &mut sock.send());
     assert!(hosts.foes.live() && hosts.vitals.on() && hosts.loot.live() && hosts.led.live());
-    assert_eq!(
-        sock.sent.len(),
-        1,
-        "the welcome's report goes at once: {:?}",
-        sock.sent
-    );
+    assert_eq!(sock.sent.len(), 1, "the welcome's report goes at once: {:?}", sock.sent);
     let harm = json!({"t": "harm", "i": 2, "dmg": 3, "w": 5, "ev": 77});
     let ctx = RouteCtx { now: 1000.0, ..ctx };
-    hosts.route(
-        &GsEvent::Frame(harm.clone()),
-        &ctx,
-        &mut game,
-        &mut sock.send(),
-    );
+    hosts.route(&GsEvent::Frame(harm.clone()), &ctx, &mut game, &mut sock.send());
     assert_eq!(game.seeds, vec![Some(77)]);
-    assert!(game
-        .events
-        .contains(&HostEvent::Foes(FoesEvent::Harm(harm))));
-    assert!(
-        sock.sent[1].contains("\"w\":5") && sock.sent[1].contains("\"g\":[[5,1,2]]"),
-        "{:?}",
-        sock.sent
-    );
+    assert!(game.events.contains(&HostEvent::Foes(FoesEvent::Harm(harm))));
+    assert!(sock.sent[1].contains("\"w\":5") && sock.sent[1].contains("\"g\":[[5,1,2]]"), "{:?}", sock.sent);
     hosts.route(&GsEvent::Stopped, &ctx, &mut game, &mut sock.send());
     assert!(!hosts.foes.live() && !hosts.vitals.on() && !hosts.loot.live() && !hosts.led.live());
 }

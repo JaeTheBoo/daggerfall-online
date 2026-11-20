@@ -77,14 +77,7 @@ impl Default for WearHost {
 impl WearHost {
     /// A host that tells nothing yet.
     pub fn new() -> Self {
-        Self {
-            live: false,
-            q: 0.0,
-            sent_key: None,
-            dirty: false,
-            looked_at: f64::NEG_INFINITY,
-            kits: IndexMap::new(),
-        }
+        Self { live: false, q: 0.0, sent_key: None, dirty: false, looked_at: f64::NEG_INFINITY, kits: IndexMap::new() }
     }
     /// The last wear's number the server took.
     pub fn q(&self) -> f64 {
@@ -130,10 +123,7 @@ impl WearHost {
         let mut f = Map::new();
         f.insert("t".into(), json!("wear"));
         f.insert("q".into(), num(n));
-        f.insert(
-            "worn".into(),
-            json!(worn.iter().map(|(u, s)| json!([u, s])).collect::<Vec<_>>()),
-        );
+        f.insert("worn".into(), json!(worn.iter().map(|(u, s)| json!([u, s])).collect::<Vec<_>>()));
         if !keep.is_empty() {
             f.insert("x".into(), json!(keep));
         }
@@ -146,11 +136,7 @@ impl WearHost {
 
     /// The server's answer to a set: a refusal of the latest one lays the server's set back through `lay`, which
     /// answers what the player wears after it.
-    pub fn worn(
-        &mut self,
-        frame: &Value,
-        lay: impl FnOnce(&Worn) -> (Worn, Vec<u32>),
-    ) -> Option<WearEvent> {
+    pub fn worn(&mut self, frame: &Value, lay: impl FnOnce(&Worn) -> (Worn, Vec<u32>)) -> Option<WearEvent> {
         if read_down(frame) != Some(true) || frame.get("ok").and_then(Value::as_f64) == Some(1.0) {
             return None;
         }
@@ -158,10 +144,7 @@ impl WearHost {
             return None;
         }
         let worn = worn_of(frame.get("worn")?)?;
-        let why = frame
-            .get("why")
-            .and_then(Value::as_u64)
-            .and_then(|i| GS_WEAR_WHY.get(i as usize))?;
+        let why = frame.get("why").and_then(Value::as_u64).and_then(|i| GS_WEAR_WHY.get(i as usize))?;
         let (now, keep) = lay(&worn);
         self.sent_key = Some(worn_key(&now, &keep));
         Some(WearEvent::Refused(refused_line(why)))
@@ -175,12 +158,7 @@ impl WearHost {
         if read_down(frame) != Some(true) {
             return;
         }
-        for e in frame
-            .get("k")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-        {
+        for e in frame.get("k").and_then(Value::as_array).into_iter().flatten() {
             let (Some(id), Some(items)) = (e.get(0).and_then(Value::as_str), e.get(1)) else {
                 continue;
             };

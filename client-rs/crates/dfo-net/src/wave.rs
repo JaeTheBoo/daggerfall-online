@@ -60,9 +60,7 @@ impl ReconnectWave {
             self.drops.remove(0);
         }
         self.drops.push(t);
-        if self.drops.len() >= WAVE_DROPS
-            && !self.wave.is_some_and(|(at, _)| t - at <= WAVE_WINDOW_MS)
-        {
+        if self.drops.len() >= WAVE_DROPS && !self.wave.is_some_and(|(at, _)| t - at <= WAVE_WINDOW_MS) {
             self.wave = Some((self.drops[0], rand() * wave_spread_ms(self.count as f64)));
         }
         t
@@ -92,9 +90,6 @@ mod tests {
         w.dropped(1000.0, &mut r);
         assert_eq!(w.hold_until(Some(1000.0), 1500.0), None);
         w.dropped(1100.0, &mut r);
-        assert_eq!(
-            w.hold_until(Some(1000.0), 1500.0),
-            Some(1000.0 + 0.5 * 10_000.0)
-        );
+        assert_eq!(w.hold_until(Some(1000.0), 1500.0), Some(1000.0 + 0.5 * 10_000.0));
     }
 }

@@ -16,18 +16,14 @@ fn re(s: &str) -> Regex {
 static ID: LazyLock<Regex> = LazyLock::new(|| re(r"^[A-Za-z0-9_-]{4,40}$"));
 static WDUN_SEA: LazyLock<Regex> = LazyLock::new(|| re(r"^e(\d{1,3}),(\d{1,3})$"));
 static RAID_KEY: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"^(?:(?:0|[1-5]?\d|6[01]):(?:0|[1-9]\d{0,3})|(?:6[2-9]|70):-[1-9]\d{0,7}):(?:0|[1-9]\d{0,6})$",
-    )
+    re(r"^(?:(?:0|[1-5]?\d|6[01]):(?:0|[1-9]\d{0,3})|(?:6[2-9]|70):-[1-9]\d{0,7}):(?:0|[1-9]\d{0,6})$")
 });
 static ROYAL: LazyLock<Regex> = LazyLock::new(|| re(r"^royal:(0|[1-9]\d{0,9}):(0|[1-9]\d{0,5})$"));
-static SD_ROOM: LazyLock<Regex> =
-    LazyLock::new(|| re(r"^sd:([1-9]\d{0,8})\.([0-9a-f]{16}|p(?:0|[1-9]\d?))$"));
+static SD_ROOM: LazyLock<Regex> = LazyLock::new(|| re(r"^sd:([1-9]\d{0,8})\.([0-9a-f]{16}|p(?:0|[1-9]\d?))$"));
 static EG_ROOM: LazyLock<Regex> = LazyLock::new(|| re(r"^eg:[0-9a-f]{16}$"));
 static KT_ROOM: LazyLock<Regex> = LazyLock::new(|| re(r"^kt:([0-9a-f]{8})\.([0-9a-f]{16})$"));
-static ARENA: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"^arena:(?:hall|b[0-9a-f]{16}|x(?:0|[1-9]\d{0,8})|p[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{6})$")
-});
+static ARENA: LazyLock<Regex> =
+    LazyLock::new(|| re(r"^arena:(?:hall|b[0-9a-f]{16}|x(?:0|[1-9]\d{0,8})|p[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{6})$"));
 static CARAVAN: LazyLock<Regex> = LazyLock::new(|| re(r"^caravan:([0-9a-f]{24})$"));
 static OW_ID: LazyLock<Regex> = LazyLock::new(|| re(r"^([br])(-?\d{1,4})\.(-?\d{1,4})\.\d{1,9}$"));
 
@@ -38,10 +34,7 @@ pub fn id_ok(s: &str) -> bool {
 
 /// wire.js `hitOwnerOf(data)`: a hit's foe's owner.
 pub fn hit_owner_of(data: &Value) -> Option<String> {
-    data.get("to")
-        .and_then(Value::as_str)
-        .filter(|t| id_ok(t))
-        .map(str::to_string)
+    data.get("to").and_then(Value::as_str).filter(|t| id_ok(t)).map(str::to_string)
 }
 
 /// wire.js `seaVaultCell(h)`: a vault of the deep's cell, `"e<cx>,<cy>"`.
@@ -59,10 +52,7 @@ pub fn gate_place_wire(s: Option<&Value>) -> String {
         None | Some(Value::Null) => String::new(),
         Some(v) => dfo_wire::relay::law::core::js_string(v),
     };
-    let kept: String = raw
-        .chars()
-        .filter(|c| c.is_ascii_alphanumeric() || " ',-".contains(*c))
-        .collect();
+    let kept: String = raw.chars().filter(|c| c.is_ascii_alphanumeric() || " ',-".contains(*c)).collect();
     let one = kept.split_whitespace().collect::<Vec<_>>().join(" ");
     let cut: String = one.chars().take(L::GATE_PLACE_MAX as usize).collect();
     cut.trim().to_string()
@@ -83,11 +73,7 @@ pub fn raid_lane_of_key(key: Option<&Value>) -> i64 {
     let Some(k) = key.and_then(Value::as_str).filter(|k| RAID_KEY.is_match(k)) else {
         return -1;
     };
-    let r: i64 = k
-        .split(':')
-        .next()
-        .and_then(|r| r.parse().ok())
-        .unwrap_or(-1);
+    let r: i64 = k.split(':').next().and_then(|r| r.parse().ok()).unwrap_or(-1);
     if !(0..71).contains(&r) {
         -1
     } else if r < 62 {
@@ -127,10 +113,7 @@ pub fn is_caravan_room(k: &str) -> bool {
 
 /// online.js `bayMapPixel(x, y)`: a pixel of the Bay's own map.
 pub fn bay_map_pixel(x: Option<&Value>, y: Option<&Value>) -> bool {
-    is_integer(x)
-        && is_integer(y)
-        && (0.0..1000.0).contains(&number(x))
-        && (0.0..500.0).contains(&number(y))
+    is_integer(x) && is_integer(y) && (0.0..1000.0).contains(&number(x)) && (0.0..500.0).contains(&number(y))
 }
 
 // ── grantLaw.js validGrantAsk ─────────────────────────────────
@@ -139,18 +122,8 @@ const GRANT_ASK_ID_MAX: f64 = 2_147_483_647.0;
 const GRANT_RENEW_MAX: usize = 32;
 const GRANT_TALLY_ROWS_MAX: usize = 32;
 const GRANT_TALLY_COUNT_MAX: f64 = 10_000.0;
-const GRANT_READER_REFUSALS: [&str; 10] = [
-    "unsigned",
-    "sender",
-    "cell",
-    "expired",
-    "member",
-    "marks",
-    "dice",
-    "twice",
-    "ungranted",
-    "stats",
-];
+const GRANT_READER_REFUSALS: [&str; 10] =
+    ["unsigned", "sender", "cell", "expired", "member", "marks", "dice", "twice", "ungranted", "stats"];
 /// grantLaw.js GRANT_RELAY_MIN.
 pub const GRANT_RELAY_MIN: i64 = 218;
 
@@ -159,8 +132,7 @@ fn int_in(v: Option<&Value>, lo: f64, hi: f64) -> bool {
 }
 
 fn signed_grant(v: &Value) -> Option<Value> {
-    (dfo_wire::gs::grant::valid_grant(v) && v.get("sg").is_some_and(Value::is_string))
-        .then(|| v.clone())
+    (dfo_wire::gs::grant::valid_grant(v) && v.get("sg").is_some_and(Value::is_string)).then(|| v.clone())
 }
 
 /// grantLaw.js `grantModeOf(v)`.
@@ -182,21 +154,14 @@ pub fn valid_grant_ask(m: &Value) -> Option<Value> {
     match m.get("k").and_then(Value::as_str)? {
         "mint" => {
             let kind = m.get("kind").and_then(Value::as_str)?;
-            let max = dfo_wire::gs::grant::GRANT_KINDS
-                .iter()
-                .find(|(k, _)| *k == kind && kind != "encr")?
-                .1;
-            int_in(m.get("n"), 1.0, max)
-                .then(|| json!({"k": "mint", "id": id, "kind": kind, "n": m["n"]}))
+            let max = dfo_wire::gs::grant::GRANT_KINDS.iter().find(|(k, _)| *k == kind && kind != "encr")?.1;
+            int_in(m.get("n"), 1.0, max).then(|| json!({"k": "mint", "id": id, "kind": kind, "n": m["n"]}))
         }
         "free" => {
             let gs = m.get("gs").and_then(Value::as_array)?;
             let ok = (1..=GRANT_RENEW_MAX).contains(&gs.len())
                 && gs.iter().all(|g| int_in(Some(g), 0.0, GRANT_ASK_ID_MAX))
-                && gs
-                    .iter()
-                    .enumerate()
-                    .all(|(i, g)| !gs[..i].iter().any(|h| number(Some(h)) == number(Some(g))));
+                && gs.iter().enumerate().all(|(i, g)| !gs[..i].iter().any(|h| number(Some(h)) == number(Some(g))));
             ok.then(|| json!({"k": "free", "id": id, "gs": gs}))
         }
         k @ ("renew" | "carry") => {
@@ -235,12 +200,8 @@ pub fn valid_grant_ask(m: &Value) -> Option<Value> {
                 .iter()
                 .map(|r| {
                     let o = r.get("o").and_then(Value::as_str).filter(|o| id_ok(o))?;
-                    let why = r
-                        .get("r")
-                        .and_then(Value::as_str)
-                        .filter(|w| GRANT_READER_REFUSALS.contains(w))?;
-                    int_in(r.get("n"), 1.0, GRANT_TALLY_COUNT_MAX)
-                        .then(|| json!({"o": o, "r": why, "n": r["n"]}))
+                    let why = r.get("r").and_then(Value::as_str).filter(|w| GRANT_READER_REFUSALS.contains(w))?;
+                    int_in(r.get("n"), 1.0, GRANT_TALLY_COUNT_MAX).then(|| json!({"o": o, "r": why, "n": r["n"]}))
                 })
                 .collect();
             Some(json!({"k": "tally", "id": id, "rows": rows?}))
@@ -295,12 +256,7 @@ fn in_square(s: Option<[f64; 4]>, x: Option<&Value>, y: Option<&Value>) -> bool 
         return false;
     };
     let (x, y) = (number(x), number(y));
-    is_finite(Some(&json!(x)))
-        && is_finite(Some(&json!(y)))
-        && x >= x0
-        && x < x1
-        && y >= y0
-        && y < y1
+    is_finite(Some(&json!(x))) && is_finite(Some(&json!(y))) && x >= x0 && x < x1 && y >= y0 && y < y1
 }
 
 /// overworldLaw.js `owIdInCell(id, roomKey)`.
@@ -308,22 +264,14 @@ pub fn ow_id_in_cell(id: &Value, room: &str) -> bool {
     let Some(m) = id.as_str().and_then(|s| OW_ID.captures(s)) else {
         return false;
     };
-    let (cx, cy): (f64, f64) = (
-        m[2].parse().unwrap_or(f64::NAN),
-        m[3].parse().unwrap_or(f64::NAN),
-    );
-    let (x, y) = if &m[1] == "b" {
-        (cx * 2.0, 499.0 - cy * 2.0)
-    } else {
-        (cx * 6.0, cy * 6.0)
-    };
+    let (cx, cy): (f64, f64) = (m[2].parse().unwrap_or(f64::NAN), m[3].parse().unwrap_or(f64::NAN));
+    let (x, y) = if &m[1] == "b" { (cx * 2.0, 499.0 - cy * 2.0) } else { (cx * 6.0, cy * 6.0) };
     in_square(ow_cell_square(room), Some(&json!(x)), Some(&json!(y)))
 }
 
 /// overworldLaw.js `owRowInCell(row, roomKey)`.
 pub fn ow_row_in_cell(r: &Value, room: &str) -> bool {
-    r.as_array()
-        .is_some_and(|a| in_square(ow_cell_square(room), a.first(), a.get(1)))
+    r.as_array().is_some_and(|a| in_square(ow_cell_square(room), a.first(), a.get(1)))
 }
 
 /// wire.js `owWireRow` (a pixel pair, a seen time, a clear time or null) - kept or None.
@@ -349,7 +297,6 @@ pub fn ow_row_sane(r: &Value) -> bool {
     let Some(w) = ow_wire_row(r) else {
         return false;
     };
-    let unit =
-        |k: f64| f64::from(gate_hash(&[f64::from(OW_WORLD_SALT), w[0], w[1], k])) / 4_294_967_296.0;
+    let unit = |k: f64| f64::from(gate_hash(&[f64::from(OW_WORLD_SALT), w[0], w[1], k])) / 4_294_967_296.0;
     unit(1.0) < OW_SPAWN_CHANCE && unit(3.0) < OW_SPAWN_KEEP && (w.len() < 4 || w[3] >= w[2])
 }

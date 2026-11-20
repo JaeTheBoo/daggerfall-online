@@ -108,13 +108,11 @@ pub fn cushion_of(samples: &[f64], cadence: f64) -> f64 {
     if samples.is_empty() {
         return 0.0;
     }
-    let far = samples
-        .iter()
-        .map(|x| (x - cadence).abs())
-        .fold(
-            f64::NEG_INFINITY,
-            |a, b| if b > a || b.is_nan() { b } else { a },
-        );
+    let far =
+        samples
+            .iter()
+            .map(|x| (x - cadence).abs())
+            .fold(f64::NEG_INFINITY, |a, b| if b > a || b.is_nan() { b } else { a });
     js_min(cadence, far)
 }
 
@@ -135,16 +133,9 @@ pub fn segment_for(since: Option<f64>, cadence: f64, was_moving: bool) -> f64 {
 
 /// `rateFor(ahead, cushion, cadence, segment)`: the play-out rate once a pose lands.
 pub fn rate_for(ahead: f64, cushion: f64, cadence: f64, segment: f64) -> f64 {
-    let top = if segment > cadence {
-        1.0
-    } else {
-        PLAY_RATE_MAX
-    };
+    let top = if segment > cadence { 1.0 } else { PLAY_RATE_MAX };
     // Math.min and Math.max: a NaN rate (an empty cadence over an empty segment) stays NaN, as the JS's does
-    js_max(
-        PLAY_RATE_MIN,
-        js_min(top, (ahead - cushion) / js_max(cadence, segment)),
-    )
+    js_max(PLAY_RATE_MIN, js_min(top, (ahead - cushion) / js_max(cadence, segment)))
 }
 
 /// `aboardAlong(from, to, k)`: a place aboard eased on one deck, the newer whole across decks.
@@ -467,12 +458,7 @@ pub type Holds<'a> = &'a dyn Fn(&str) -> bool;
 impl Play {
     /// A peer stood by an introduction or a pose (`_peer`): drawn where it stands.
     pub fn new(pose: &Value, now: f64) -> Self {
-        Self {
-            from: pose.clone(),
-            at: now,
-            shown: pose.clone(),
-            ..Self::default()
-        }
+        Self { from: pose.clone(), at: now, shown: pose.clone(), ..Self::default() }
     }
 
     /// `_play(p, now)`: the cursor moved on to `now`; waypoints behind it let go.
@@ -481,8 +467,7 @@ impl Play {
             return;
         };
         let end = path[path.len() - 1].c;
-        let cur = self.cur.unwrap_or(0.0)
-            + js_max(0.0, now - self.play_at.unwrap_or(now)) * self.rate.unwrap_or(1.0);
+        let cur = self.cur.unwrap_or(0.0) + js_max(0.0, now - self.play_at.unwrap_or(now)) * self.rate.unwrap_or(1.0);
         self.cur = Some(js_min(end, cur));
         self.play_at = Some(now);
         let c = self.cur.unwrap_or(0.0);
@@ -496,12 +481,7 @@ impl Play {
         let (Some(src), Some(at)) = (&self.src, self.src_at) else {
             return false;
         };
-        if now - at
-            > js_max(
-                SOURCE_STALE_MIN_MS,
-                SOURCE_STALE_GAPS * self.gap.unwrap_or(DEFAULT_CADENCE),
-            )
-        {
+        if now - at > js_max(SOURCE_STALE_MIN_MS, SOURCE_STALE_GAPS * self.gap.unwrap_or(DEFAULT_CADENCE)) {
             return false;
         }
         holds(src)
@@ -553,20 +533,14 @@ impl Play {
             let seen_alt = if self.src.as_deref() == Some(room) {
                 self.alts
                     .iter()
-                    .find(|(r, p, _)| {
-                        r != room && !crate::relay::pose_changed(Some(p), Some(&pose))
-                    })
+                    .find(|(r, p, _)| r != room && !crate::relay::pose_changed(Some(p), Some(&pose)))
                     .cloned()
             } else {
                 None
             };
             match seen_alt {
                 Some((r, _, at)) if now - at >= SOURCE_LEAD_MIN_MS => {
-                    self.leads = if Some(&r) == self.lead_room.as_ref() {
-                        self.leads + 1.0
-                    } else {
-                        1.0
-                    };
+                    self.leads = if Some(&r) == self.lead_room.as_ref() { self.leads + 1.0 } else { 1.0 };
                     self.lead_room = Some(r);
                 }
                 _ => self.leads = 0.0,
@@ -603,30 +577,20 @@ impl Play {
         }
         let cadence = self.gap.unwrap_or(DEFAULT_CADENCE);
         if self.path.as_ref().is_none_or(Vec::is_empty) {
-            self.path = Some(vec![Waypoint {
-                pose: shown.clone(),
-                c: 0.0,
-            }]);
+            self.path = Some(vec![Waypoint { pose: shown.clone(), c: 0.0 }]);
             self.cur = Some(0.0);
             self.play_at = Some(now);
         }
         let path = self.path.get_or_insert_with(Vec::new);
         let end = path.last().map_or(0.0, |w| w.c);
         let seg = segment_for(since, cadence, was_moving);
-        path.push(Waypoint {
-            pose: pose.clone(),
-            c: end + seg,
-        });
+        path.push(Waypoint { pose: pose.clone(), c: end + seg });
         if path.len() > PATH_MAX {
             let n = path.len() - PATH_MAX;
             path.drain(2..2 + n);
         }
-        self.rate = Some(rate_for(
-            end + seg - self.cur.unwrap_or(f64::NAN),
-            cushion_of(&self.cadence, cadence),
-            cadence,
-            seg,
-        ));
+        self.rate =
+            Some(rate_for(end + seg - self.cur.unwrap_or(f64::NAN), cushion_of(&self.cadence, cadence), cadence, seg));
         self.from = shown;
         *held = pose;
         self.at = now;
@@ -634,10 +598,7 @@ impl Play {
     }
 
     fn snap(&mut self, held: &mut Value, seen: &mut f64, pose: Value, now: f64, c: f64) {
-        self.path = Some(vec![Waypoint {
-            pose: pose.clone(),
-            c,
-        }]);
+        self.path = Some(vec![Waypoint { pose: pose.clone(), c }]);
         self.cur = Some(c);
         self.rate = Some(1.0);
         self.play_at = Some(now);
@@ -649,15 +610,7 @@ impl Play {
     }
 
     /// `_arriveTimed(p, pose, now, room, intro)`: a pose carrying its send time.
-    fn arrive_timed(
-        &mut self,
-        held: &mut Value,
-        seen: &mut f64,
-        pose: Value,
-        now: f64,
-        room: &str,
-        intro: bool,
-    ) {
+    fn arrive_timed(&mut self, held: &mut Value, seen: &mut f64, pose: Value, now: f64, room: &str, intro: bool) {
         if !self.timed {
             self.timed = true;
             self.path = None;
@@ -706,11 +659,7 @@ impl Play {
             *seen = now;
             return;
         }
-        if let Some(dt) = self
-            .moved_u
-            .map(|m| u - m)
-            .filter(|d| *d >= GAP_MIN_MS && *d <= PAUSE_MS)
-        {
+        if let Some(dt) = self.moved_u.map(|m| u - m).filter(|d| *d >= GAP_MIN_MS && *d <= PAUSE_MS) {
             self.cadence.push(dt);
             if self.cadence.len() > CADENCE_SAMPLES {
                 self.cadence.remove(0);
@@ -727,42 +676,25 @@ impl Play {
         }
         let cadence = self.gap.unwrap_or(DEFAULT_CADENCE);
         if self.path.as_ref().is_none_or(Vec::is_empty) {
-            self.path = Some(vec![Waypoint {
-                pose: shown.clone(),
-                c: u - cadence,
-            }]);
+            self.path = Some(vec![Waypoint { pose: shown.clone(), c: u - cadence }]);
             self.cur = Some(u - cadence);
             self.play_at = Some(now);
         }
         let path = self.path.get_or_insert_with(Vec::new);
         let end = path.last().map_or(0.0, |w| w.c);
         let at = js_max(u, end + 1.0);
-        let longest = if was_moving {
-            js_max(GAP_MAX_MS, cadence)
-        } else {
-            cadence
-        };
+        let longest = if was_moving { js_max(GAP_MAX_MS, cadence) } else { cadence };
         if at - end > longest {
             let last = path.last().map(|w| w.pose.clone()).unwrap_or(Value::Null);
-            path.push(Waypoint {
-                pose: last,
-                c: at - longest,
-            });
+            path.push(Waypoint { pose: last, c: at - longest });
         }
         let starts_at = path.last().map_or(0.0, |w| w.c);
-        path.push(Waypoint {
-            pose: pose.clone(),
-            c: at,
-        });
+        path.push(Waypoint { pose: pose.clone(), c: at });
         if path.len() > PATH_MAX {
             let n = path.len() - PATH_MAX;
             path.drain(2..2 + n);
         }
-        let offs: Vec<f64> = if self.offs.is_empty() {
-            vec![now - u]
-        } else {
-            self.offs.clone()
-        };
+        let offs: Vec<f64> = if self.offs.is_empty() { vec![now - u] } else { self.offs.clone() };
         let fastest = offs.iter().copied().fold(f64::INFINITY, js_min);
         let slowest = offs.iter().copied().fold(f64::NEG_INFINITY, js_max);
         let target = now - (fastest + cadence + js_min(cadence, slowest - fastest));
@@ -770,13 +702,8 @@ impl Play {
         if cur >= end && !was_moving {
             self.cur = Some(js_max(cur, js_min(target, starts_at)));
         }
-        self.rate = Some(js_max(
-            PLAY_RATE_MIN,
-            js_min(
-                PLAY_RATE_MAX,
-                1.0 + (target - self.cur.unwrap_or(f64::NAN)) / cadence,
-            ),
-        ));
+        self.rate =
+            Some(js_max(PLAY_RATE_MIN, js_min(PLAY_RATE_MAX, 1.0 + (target - self.cur.unwrap_or(f64::NAN)) / cadence)));
         self.from = shown;
         *held = pose;
         self.at = now;
@@ -787,34 +714,20 @@ impl Play {
     /// body drawn standing still read standing after SHOWN_MOVE_HOLD_MS.
     pub fn draw(&mut self, held: &Value, now: f64) {
         if self.path.as_ref().is_none_or(Vec::is_empty) {
-            let c = if self.timed {
-                self.ts_u.unwrap_or(0.0)
-            } else {
-                0.0
-            };
-            let base = if self.shown.is_null() {
-                held.clone()
-            } else {
-                self.shown.clone()
-            };
+            let c = if self.timed { self.ts_u.unwrap_or(0.0) } else { 0.0 };
+            let base = if self.shown.is_null() { held.clone() } else { self.shown.clone() };
             self.path = Some(vec![Waypoint { pose: base, c }]);
             self.cur = Some(c);
             self.rate = Some(1.0);
             self.play_at = Some(now);
         }
         self.play(now);
-        let Some(mut s) = self
-            .path
-            .as_ref()
-            .and_then(|p| pose_along(p, self.cur.unwrap_or(0.0)))
-        else {
+        let Some(mut s) = self.path.as_ref().and_then(|p| pose_along(p, self.cur.unwrap_or(0.0))) else {
             return;
         };
         let moved = match &self.drawn {
             None => true,
-            Some(was) => ["x", "y", "z"]
-                .iter()
-                .any(|k| number(s.get(*k)) != number(was.get(*k))),
+            Some(was) => ["x", "y", "z"].iter().any(|k| number(s.get(*k)) != number(was.get(*k))),
         };
         if moved {
             self.drawn_at = now;
@@ -838,10 +751,7 @@ pub fn in_range(room: &str, from: Option<&Value>, to: Option<&Value>) -> bool {
     };
     let u = L::PIXEL_UNITS as f64;
     let px = |v: &Value, k: &str| (number(v.get(k)) / u).floor();
-    let d = js_max(
-        (px(a, "x") - px(b, "x")).abs(),
-        (px(a, "z") - px(b, "z")).abs(),
-    );
+    let d = js_max((px(a, "x") - px(b, "x")).abs(), (px(a, "z") - px(b, "z")).abs());
     d <= L::RANGE_PIXELS as f64
 }
 

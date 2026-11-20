@@ -44,15 +44,11 @@ fn int_in(v: V, lo: f64, hi: f64) -> bool {
 }
 /// identityToken.js `ID_RE`: `/^[A-Za-z0-9_-]{4,40}$/`.
 fn id(s: &str) -> bool {
-    run_of(s, 4, 40, |c| {
-        c.is_ascii_alphanumeric() || c == '_' || c == '-'
-    })
+    run_of(s, 4, 40, |c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
 }
 /// `roomOf(`/room/${q}`) === q`: `/^[A-Za-z0-9_.,:+-]{1,80}$/`.
 fn room_key(s: &str) -> bool {
-    run_of(s, 1, 80, |c| {
-        c.is_ascii_alphanumeric() || "_.,:+-".contains(c)
-    })
+    run_of(s, 1, 80, |c| c.is_ascii_alphanumeric() || "_.,:+-".contains(c))
 }
 /// wire.js `worldPixelOk`.
 fn world_pixel(v: &Value) -> bool {
@@ -60,9 +56,7 @@ fn world_pixel(v: &Value) -> bool {
 }
 /// wire.js `EG_CALL_SG_RE`: `/^[A-Za-z0-9_-]{86}$/`.
 fn signature(s: &str) -> bool {
-    run_of(s, 86, 86, |c| {
-        c.is_ascii_alphanumeric() || c == '_' || c == '-'
-    })
+    run_of(s, 86, 86, |c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
 }
 
 /// grantLaw.js `validGrant`: whether `v` is a grant read whole.
@@ -71,9 +65,7 @@ pub fn valid_grant(v: &Value) -> bool {
         return false;
     }
     let g = |k: &str| get(v, k);
-    let Some(max) = string(g("k"))
-        .and_then(|k| GRANT_KINDS.iter().find(|(name, _)| *name == k))
-        .map(|(_, m)| *m)
+    let Some(max) = string(g("k")).and_then(|k| GRANT_KINDS.iter().find(|(name, _)| *name == k)).map(|(_, m)| *m)
     else {
         return false;
     };

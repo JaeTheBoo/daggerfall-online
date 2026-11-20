@@ -63,19 +63,14 @@ fn sc_of(m: &Value) -> Value {
         .filter(|s| {
             s.len() == 21
                 && s.starts_with('r')
-                && s[1..]
-                    .bytes()
-                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+                && s[1..].bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
         })
         .map_or(Value::Null, |s| json!(s))
 }
 
 fn park_key(k: Option<&Value>) -> Option<&str> {
-    k.and_then(Value::as_str).filter(|k| {
-        k.len() == 24
-            && k.bytes()
-                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-    })
+    k.and_then(Value::as_str)
+        .filter(|k| k.len() == 24 && k.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)))
 }
 
 /// `s.slice(0, 32)` in UTF-16 units, never splitting a char.
@@ -106,14 +101,7 @@ impl RelaySession {
     }
 
     /// A feature frame in, after the welcome: whether this port knows its kind.
-    pub(super) fn feature_frame(
-        &mut self,
-        kind: &str,
-        m: &Value,
-        room: &str,
-        primary: bool,
-        now: f64,
-    ) -> bool {
+    pub(super) fn feature_frame(&mut self, kind: &str, m: &Value, room: &str, primary: bool, now: f64) -> bool {
         let id = m.get("id").and_then(Value::as_str).map(str::to_string);
         let here = self.room.clone().unwrap_or_default();
         let cell = rooms::is_cell_room(room);
@@ -130,9 +118,7 @@ impl RelaySession {
             }
             "foes" => {
                 let sender = match &other {
-                    Some(i) if rooms::is_cell_room(&here) => {
-                        self.peers.get(i).is_some_and(|p| p.told)
-                    }
+                    Some(i) if rooms::is_cell_room(&here) => self.peers.get(i).is_some_and(|p| p.told),
                     Some(i) => Some(i) == self.host.as_ref(),
                     None => false,
                 };
@@ -223,11 +209,7 @@ impl RelaySession {
             }
             "sev" => {
                 let r = law("validStaffEventOut", m);
-                let ok = if matches!(k_of(&r), "st" | "bd" | "rc") {
-                    cell
-                } else {
-                    social
-                };
+                let ok = if matches!(k_of(&r), "st" | "bd" | "rc") { cell } else { social };
                 if ok && truthy(Some(&r)) {
                     self.tell("onRaid", vec![json!({"k": "sev", "sev": r}), json!(room)]);
                 }
@@ -235,32 +217,20 @@ impl RelaySession {
             "serpent" => {
                 let r = law("validSerpentOut", m);
                 let k = k_of(&r);
-                let ok = if social {
-                    matches!(k, "fell" | "rcpt" | "at")
-                } else {
-                    cell && k != "at"
-                };
+                let ok = if social { matches!(k, "fell" | "rcpt" | "at") } else { cell && k != "at" };
                 if ok {
                     self.room_word("onSerpent", r, room);
                 }
             }
             "dragon" => {
                 let r = law("validDragonOut", m);
-                let ok = if social {
-                    k_of(&r) == "rcpt"
-                } else {
-                    cell || k_of(&r) == "omen"
-                };
+                let ok = if social { k_of(&r) == "rcpt" } else { cell || k_of(&r) == "omen" };
                 if ok {
                     self.room_word("onDragon", r, room);
                 }
             }
             "wdun" => {
-                let w = if social {
-                    law("validWdunOut", m)
-                } else {
-                    Value::Null
-                };
+                let w = if social { law("validWdunOut", m) } else { Value::Null };
                 if truthy(Some(&w)) {
                     self.tell("onWdun", vec![w]);
                 }
@@ -313,28 +283,16 @@ impl RelaySession {
             }
             "watch" => {
                 let r = m.get("r").cloned().unwrap_or(Value::Null);
-                let w = if primary && cell {
-                    law("readWatchReceipt", &r)
-                } else {
-                    Value::Null
-                };
+                let w = if primary && cell { law("readWatchReceipt", &r) } else { Value::Null };
                 if truthy(Some(&w)) {
                     self.tell("onWatch", vec![r, w]);
                 }
             }
             "grant" => {
-                let g = if primary && rooms::streams_foes(room) {
-                    law("validGrantOut", m)
-                } else {
-                    Value::Null
-                };
+                let g = if primary && rooms::streams_foes(room) { law("validGrantOut", m) } else { Value::Null };
                 if k_of(&g) == "off" {
                     self.grant_mode = Some("off".into());
-                } else if let Some(gm) = g
-                    .get("gm")
-                    .and_then(Value::as_str)
-                    .filter(|s| !s.is_empty())
-                {
+                } else if let Some(gm) = g.get("gm").and_then(Value::as_str).filter(|s| !s.is_empty()) {
                     self.grant_mode = Some(gm.to_string());
                 }
                 if truthy(Some(&g)) {
@@ -349,11 +307,7 @@ impl RelaySession {
             "park" => self.park_in(m, room),
             "parks" => self.parks_in(m, room),
             "parkYeet" => {
-                let y = if cell {
-                    law("validParkYeet", m)
-                } else {
-                    Value::Null
-                };
+                let y = if cell { law("validParkYeet", m) } else { Value::Null };
                 if truthy(Some(&y)) {
                     self.tell("onParkYeet", vec![json!(room), y]);
                 }
@@ -362,16 +316,11 @@ impl RelaySession {
                 let d = m.get("data");
                 let shaped = d.is_some_and(|d| d.is_null() || d.is_object());
                 if primary && laws::is_caravan_room(room) && shaped {
-                    self.tell(
-                        "onCaravan",
-                        vec![json!(room), d.cloned().unwrap_or(Value::Null)],
-                    );
+                    self.tell("onCaravan", vec![json!(room), d.cloned().unwrap_or(Value::Null)]);
                 }
             }
             "act" => {
-                if let (true, true, Some(i), Some(d)) =
-                    (primary, rooms::is_world_room(&here), &other, &data)
-                {
+                if let (true, true, Some(i), Some(d)) = (primary, rooms::is_world_room(&here), &other, &data) {
                     self.tell("onAct", vec![json!(i), d.clone()]);
                 }
             }
@@ -392,11 +341,7 @@ impl RelaySession {
             }
             "roll" => self.roll_in(m, room, now),
             "red" | "dm" => {
-                let text = m
-                    .get("text")
-                    .and_then(Value::as_str)
-                    .map(sanitize_chat_str)
-                    .unwrap_or_default();
+                let text = m.get("text").and_then(Value::as_str).map(sanitize_chat_str).unwrap_or_default();
                 if text.is_empty() || !self.line_in(room, None, now) {
                     return true;
                 }
@@ -405,10 +350,7 @@ impl RelaySession {
                 self.tell(on, vec![json!({"text": text, "at": at})]);
             }
             "smsg" => {
-                let mi = m
-                    .get("mi")
-                    .and_then(Value::as_str)
-                    .filter(|s| dfo_wire::relay::js_len(s) <= 64);
+                let mi = m.get("mi").and_then(Value::as_str).filter(|s| dfo_wire::relay::js_len(s) <= 64);
                 if let (true, true, Some(mi)) = (primary, social, mi) {
                     self.tell("onStaffMessage", vec![json!(mi)]);
                 }
@@ -416,10 +358,7 @@ impl RelaySession {
             // restartSoon.js keeps the restart's word and saves the page; the game's own module takes it.
             "restart" => {
                 if primary && social {
-                    self.tell(
-                        "restartHeard",
-                        vec![m.get("s").cloned().unwrap_or(Value::Null)],
-                    );
+                    self.tell("restartHeard", vec![m.get("s").cloned().unwrap_or(Value::Null)]);
                 }
             }
             "event" => {
@@ -459,10 +398,7 @@ impl RelaySession {
                 if social {
                     self.lease_soon(now);
                 }
-                self.events.push(Event::Law {
-                    kind: "muted".into(),
-                    value: json!({"until": until}),
-                });
+                self.events.push(Event::Law { kind: "muted".into(), value: json!({"until": until}) });
             }
             "social" => self.social_in(m, room, now),
             "stp" | "fol" | "cfg" => {
@@ -471,11 +407,7 @@ impl RelaySession {
                     "fol" => ("validFollowOut", "onFollow"),
                     _ => ("validRelayCfgOut", "onRelayCfg"),
                 };
-                let f = if primary && social {
-                    law(name, m)
-                } else {
-                    Value::Null
-                };
+                let f = if primary && social { law(name, m) } else { Value::Null };
                 if truthy(Some(&f)) {
                     self.tell(on, vec![f]);
                 }
@@ -487,24 +419,17 @@ impl RelaySession {
                 }
             }
             "rf" => {
-                let ws = if primary {
-                    self.ws
-                } else {
-                    self.halo.get(room).and_then(|h| h.ws)
-                };
-                let on = m
-                    .get("on")
-                    .and_then(Value::as_f64)
-                    .filter(|o| *o == 0.0 || *o == 1.0);
+                let ws = if primary { self.ws } else { self.halo.get(room).and_then(|h| h.ws) };
+                let on = m.get("on").and_then(Value::as_f64).filter(|o| *o == 0.0 || *o == 1.0);
                 if let (Some(ws), Some(on)) = (ws, on) {
                     self.rf_on.insert(ws, on == 1.0);
                 }
             }
             "hub" => {
                 let key = law("hubHopOf", m);
-                if let Some(key) = key.as_str().filter(|k| {
-                    primary && rooms::is_chat_room(room) && Some(*k) != self.room.as_deref()
-                }) {
+                if let Some(key) =
+                    key.as_str().filter(|k| primary && rooms::is_chat_room(room) && Some(*k) != self.room.as_deref())
+                {
                     if rooms::channel_of(key) == rooms::channel_of(room) {
                         let key = key.to_string();
                         self.join(&key, None, now);
@@ -564,8 +489,7 @@ impl RelaySession {
     /// `_setEvent(ev, live)`: the hub's live event changed.
     pub(super) fn set_event(&mut self, ev: Value, live: bool) {
         let cur = &self.heard.live_event;
-        let same =
-            |a: &Value, b: &Value| a.get("kind") == b.get("kind") && a.get("at") == b.get("at");
+        let same = |a: &Value, b: &Value| a.get("kind") == b.get("kind") && a.get("at") == b.get("at");
         if *cur == ev || (!cur.is_null() && !ev.is_null() && same(cur, &ev)) {
             return;
         }
@@ -575,11 +499,7 @@ impl RelaySession {
 
     /// `_directedIn`: a frame one peer meant for me alone, gated per sender.
     fn directed_in(&mut self, kind: &'static str, m: &Value, now: f64) {
-        let Some(id) = m
-            .get("id")
-            .and_then(Value::as_str)
-            .filter(|i| *i != self.id)
-        else {
+        let Some(id) = m.get("id").and_then(Value::as_str).filter(|i| *i != self.id) else {
             return;
         };
         let (hz, name) = match kind {
@@ -603,9 +523,7 @@ impl RelaySession {
         }
         let sub = super::sub_of(m);
         if ["trade", "card", "page", "duel", "wed"].contains(&kind) {
-            let who = sub
-                .clone()
-                .or_else(|| self.peers.get(id).and_then(|p| p.sub.clone()));
+            let who = sub.clone().or_else(|| self.peers.get(id).and_then(|p| p.sub.clone()));
             if let Some(h) = self.heard.hears.as_mut() {
                 if !h(who.as_deref()) {
                     return;
@@ -656,12 +574,8 @@ impl RelaySession {
     }
 
     fn park_in(&mut self, m: &Value, room: &str) {
-        let id = m
-            .get("id")
-            .and_then(Value::as_str)
-            .filter(|i| *i != self.id);
-        let (true, Some(k), Some(id)) = (rooms::is_cell_room(room), park_key(m.get("k")), id)
-        else {
+        let id = m.get("id").and_then(Value::as_str).filter(|i| *i != self.id);
+        let (true, Some(k), Some(id)) = (rooms::is_cell_room(room), park_key(m.get("k")), id) else {
             return;
         };
         let data = m.get("data").cloned().unwrap_or(Value::Null);
@@ -673,10 +587,7 @@ impl RelaySession {
     }
 
     fn parks_in(&mut self, m: &Value, room: &str) {
-        let (true, Some(rows)) = (
-            rooms::is_cell_room(room),
-            m.get("data").and_then(Value::as_array),
-        ) else {
+        let (true, Some(rows)) = (rooms::is_cell_room(room), m.get("data").and_then(Value::as_array)) else {
             return;
         };
         let stamp = finite(m.get("now"));
@@ -686,10 +597,7 @@ impl RelaySession {
             .take(L::PARK_CELL_MAX as usize)
             .filter_map(|e| {
                 let k = park_key(e.get("k"))?;
-                let id = e
-                    .get("id")
-                    .and_then(Value::as_str)
-                    .filter(|i| *i != self.id)?;
+                let id = e.get("id").and_then(Value::as_str).filter(|i| *i != self.id)?;
                 let ttl = match (stamp, finite(e.get("at"))) {
                     (Some(n), Some(at)) => 0f64.max(ttl_max.min(ttl_max - (n - at))),
                     _ => ttl_max,
@@ -730,11 +638,7 @@ impl RelaySession {
             return;
         };
         if id == self.id {
-            let ws = if primary {
-                self.ws
-            } else {
-                self.halo.get(room).and_then(|h| h.ws)
-            };
+            let ws = if primary { self.ws } else { self.halo.get(room).and_then(|h| h.ws) };
             if let Some(ws) = ws {
                 let st = self.orders.rn_sock.entry(ws).or_default();
                 if lv > st.lv {
@@ -792,10 +696,7 @@ impl RelaySession {
         if !truthy(Some(&law("validRoll", &roll))) {
             return;
         }
-        let ch = m
-            .get("ch")
-            .and_then(Value::as_str)
-            .filter(|c| dfo_wire::relay::CHAT_LINE_CHANNELS.contains(c));
+        let ch = m.get("ch").and_then(Value::as_str).filter(|c| dfo_wire::relay::CHAT_LINE_CHANNELS.contains(c));
         if !self.line_in(room, ch, now) {
             return;
         }
@@ -885,36 +786,17 @@ impl RelaySession {
     /// A party member's automap piece or quest, gated by room and by sender.
     fn shared_in(&mut self, kind: &str, m: &Value, room: &str, now: f64) {
         let quest = kind == "quest";
-        let f = law(
-            if quest {
-                "validQuestFrame"
-            } else {
-                "validAmapFrame"
-            },
-            m,
-        );
-        let Some(acct) = f
-            .get("acct")
-            .and_then(Value::as_str)
-            .filter(|_| truthy(Some(&f)))
-        else {
+        let f = law(if quest { "validQuestFrame" } else { "validAmapFrame" }, m);
+        let Some(acct) = f.get("acct").and_then(Value::as_str).filter(|_| truthy(Some(&f))) else {
             return;
         };
         if Some(acct) == self.acct_id() {
             return;
         }
-        let min = if quest {
-            L::QUEST_HUB_MIN_MS
-        } else {
-            L::AMAP_HUB_MIN_MS
-        } as f64;
+        let min = if quest { L::QUEST_HUB_MIN_MS } else { L::AMAP_HUB_MIN_MS } as f64;
         let cap = (L::PARTY_MAX - 1) as f64;
         let h = &mut self.heard;
-        let (rooms_b, by) = if quest {
-            (&mut h.quest_room, &mut h.quest)
-        } else {
-            (&mut h.amap_room, &mut h.amap)
-        };
+        let (rooms_b, by) = if quest { (&mut h.quest_room, &mut h.quest) } else { (&mut h.amap_room, &mut h.amap) };
         let g = token_gate(rooms_b.get(room).copied(), now, cap * 1000.0 / min, cap);
         rooms_b.insert(room.to_string(), g.bucket);
         if !g.pass {
@@ -932,10 +814,7 @@ impl RelaySession {
         if quest {
             self.tell("onQuestShared", vec![json!(acct), name, f["quest"].clone()]);
         } else {
-            self.tell(
-                "onAmap",
-                vec![json!(acct), name, f["k"].clone(), f["r"].clone()],
-            );
+            self.tell("onAmap", vec![json!(acct), name, f["k"].clone(), f["r"].clone()]);
         }
     }
 
@@ -956,13 +835,7 @@ impl RelaySession {
     /// name, so a flood spent before the crossing stays spent after it.
     pub(super) fn rename_heard(&mut self, from: &str, to: &str) {
         let h = &mut self.heard;
-        for m in [
-            &mut h.social,
-            &mut h.note,
-            &mut h.party,
-            &mut h.quest_room,
-            &mut h.amap_room,
-        ] {
+        for m in [&mut h.social, &mut h.note, &mut h.party, &mut h.quest_room, &mut h.amap_room] {
             if let Some(b) = m.remove(from) {
                 m.insert(to.to_string(), b);
             }

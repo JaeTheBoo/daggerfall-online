@@ -97,9 +97,9 @@ impl LootLane {
     }
     /// `gsBonusAskDue`: container `canon`'s bonus at generation `g` may be asked now.
     pub fn ask_due(&self, canon: &str, g: f64, now: f64) -> bool {
-        self.asked.get(canon).is_none_or(|&(wg, at, n)| {
-            wg != g || (n < GS_BONUS_ASKS_MAX && now - at >= GS_BONUS_ASK_MS)
-        })
+        self.asked
+            .get(canon)
+            .is_none_or(|&(wg, at, n)| wg != g || (n < GS_BONUS_ASKS_MAX && now - at >= GS_BONUS_ASK_MS))
     }
     /// `gsBonusAsked`: an ask went.
     pub fn ask_went(&mut self, canon: &str, g: f64, now: f64) {
@@ -116,18 +116,9 @@ impl LootLane {
         let full = row
             .pieces
             .iter()
-            .map(|p| {
-                p.get("stackCount")
-                    .and_then(Value::as_f64)
-                    .filter(|n| n.fract() == 0.0)
-            })
+            .map(|p| p.get("stackCount").and_then(Value::as_f64).filter(|n| n.fract() == 0.0))
             .collect();
-        let base = LootBase {
-            g: row.g,
-            h: row.h.clone().unwrap_or_default(),
-            items: row.pieces.clone(),
-            full,
-        };
+        let base = LootBase { g: row.g, h: row.h.clone().unwrap_or_default(), items: row.pieces.clone(), full };
         self.bases.insert(row.k.clone(), base);
         self.fresh.insert(row.k.clone());
     }
@@ -146,11 +137,7 @@ fn loot_key(k: &str) -> bool {
         return false;
     };
     matches!(kind, "loot" | "corpse" | "enc")
-        && (n == "0"
-            || (n.len() <= 5
-                && !n.starts_with('0')
-                && n.bytes().all(|b| b.is_ascii_digit())
-                && !n.is_empty()))
+        && (n == "0" || (n.len() <= 5 && !n.starts_with('0') && n.bytes().all(|b| b.is_ascii_digit()) && !n.is_empty()))
 }
 
 fn js_key(v: &Value) -> String {
@@ -161,9 +148,7 @@ fn js_key(v: &Value) -> String {
 }
 
 fn signature(s: &str) -> bool {
-    (1..=16).contains(&s.len())
-        && s.bytes()
-            .all(|b| b.is_ascii_digit() || b.is_ascii_lowercase())
+    (1..=16).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_digit() || b.is_ascii_lowercase())
 }
 
 /// `bonusRowOf`: one bonus list or container list, its pieces held to `law`; None for a malformed one.
@@ -178,19 +163,10 @@ fn row_of(row: &Value, law: &dyn ItemLaw) -> Option<LootRow> {
         Some(_) => return None,
         None => None,
     };
-    let pieces = a[2]
-        .as_array()
-        .filter(|p| p.len() as f64 <= LOOT_LIST_MAX)?;
+    let pieces = a[2].as_array().filter(|p| p.len() as f64 <= LOOT_LIST_MAX)?;
     // validLootList keeps the pieces its law takes: a list it cut is no list the server rolled
-    let all = pieces
-        .iter()
-        .all(|p| p.is_object() && law.judge(p) == ItemVerdict::Item);
-    all.then(|| LootRow {
-        k,
-        g: a[1].as_f64().unwrap_or(0.0),
-        pieces: pieces.clone(),
-        h,
-    })
+    let all = pieces.iter().all(|p| p.is_object() && law.judge(p) == ItemVerdict::Item);
+    all.then(|| LootRow { k, g: a[1].as_f64().unwrap_or(0.0), pieces: pieces.clone(), h })
 }
 
 /// `readGsLoot` as the host reads it: `(l, b, u, s, n)`, or None.
@@ -198,13 +174,7 @@ fn row_of(row: &Value, law: &dyn ItemLaw) -> Option<LootRow> {
 pub fn read_loot(
     f: &Value,
     law: &dyn ItemLaw,
-) -> Option<(
-    Vec<Value>,
-    Vec<LootRow>,
-    Vec<(String, String)>,
-    Vec<LootRow>,
-    Vec<(String, String)>,
-)> {
+) -> Option<(Vec<Value>, Vec<LootRow>, Vec<(String, String)>, Vec<LootRow>, Vec<(String, String)>)> {
     if read_down(f) != Some(true) {
         return None;
     }
@@ -222,21 +192,14 @@ pub fn read_loot(
         list("s", GS_LOOT_BASES_A_FRAME)?,
         list("n", GS_LOOT_WORDS_MAX)?,
     );
-    let words = l
-        .into_iter()
-        .filter(|r| r.is_object() && r.get("k").is_some_and(|k| loot_key(&js_key(k))))
-        .collect();
+    let words = l.into_iter().filter(|r| r.is_object() && r.get("k").is_some_and(|k| loot_key(&js_key(k)))).collect();
     let bonus = rows.iter().filter_map(|r| row_of(r, law)).collect();
     let pair = |p: &Value, ok: &dyn Fn(&str) -> bool| -> Option<(String, String)> {
         let a = p.as_array().filter(|a| a.len() == 2)?;
         let v = a[1].as_str().filter(|s| ok(s))?;
         room_id(Some(&a[0])).then(|| (a[0].as_str().unwrap_or_default().to_string(), v.to_string()))
     };
-    let uid = |s: &str| {
-        s.len() == 16
-            && s.bytes()
-                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-    };
+    let uid = |s: &str| s.len() == 16 && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
     let why = |s: &str| (2..=12).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_lowercase());
     let ids = uids.iter().filter_map(|p| pair(p, &uid)).collect();
     let bases = lists
@@ -288,10 +251,7 @@ impl LootHost {
     /// The welcome's word: the dungeon whose loot the server judges, or nothing; and whether it rolls this player a
     /// bonus there.
     pub fn welcome(&mut self, key: Option<&Value>, served: bool) {
-        self.lane = key
-            .and_then(Value::as_str)
-            .filter(|k| !k.is_empty())
-            .map(|k| LootLane::new(k, served));
+        self.lane = key.and_then(Value::as_str).filter(|k| !k.is_empty()).map(|k| LootLane::new(k, served));
     }
 
     /// One `loot` frame: ids, refusals, lists and bonus kept, then the room's words landed. Whether a lane read it.
@@ -315,13 +275,7 @@ impl LootHost {
             lane.fresh.insert(row.k.clone());
             lane.bonus.insert(row.k.clone(), row);
         }
-        (
-            true,
-            (!l.is_empty()).then(|| LootEvent::Words {
-                k: lane.key.clone(),
-                l,
-            }),
-        )
+        (true, (!l.is_empty()).then(|| LootEvent::Words { k: lane.key.clone(), l }))
     }
 
     /// The socket closed or left the room.

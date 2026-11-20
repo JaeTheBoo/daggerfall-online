@@ -2,9 +2,7 @@
 //! in the game, [`HttpTransport`]), and [`Minter`] runs `accountTokenMinter` - one flight a sign-in, shared by every
 //! room asking while it flies. The laws are `account`'s; this file only waits.
 
-use crate::account::{
-    AccountClient, Answer, Asked, Failure, MintAsk, TokenMinter, BUSY_HOLD_MS, TOKEN_ROUTE,
-};
+use crate::account::{AccountClient, Answer, Asked, Failure, MintAsk, TokenMinter, BUSY_HOLD_MS, TOKEN_ROUTE};
 use crate::relay::MinterHooks;
 use futures_util::future::{BoxFuture, FutureExt, Shared};
 use serde_json::Value;
@@ -18,11 +16,7 @@ pub trait Transport: Send + Sync {
 }
 
 /// The headers an answer is read for.
-const READ_HEADERS: [&str; 3] = [
-    crate::account::SESSION_PASS_HEADER,
-    crate::account::BOOKMARK_HEADER,
-    "retry-after",
-];
+const READ_HEADERS: [&str; 3] = [crate::account::SESSION_PASS_HEADER, crate::account::BOOKMARK_HEADER, "retry-after"];
 
 /// reqwest, with a whole-call timeout.
 #[derive(Clone)]
@@ -34,20 +28,13 @@ pub struct HttpTransport {
 impl HttpTransport {
     /// A transport whose calls time out after `timeout`.
     pub fn new(timeout: Duration) -> Self {
-        Self {
-            client: reqwest::Client::new(),
-            timeout,
-        }
+        Self { client: reqwest::Client::new(), timeout }
     }
 }
 
 impl Transport for HttpTransport {
     fn send(&self, req: crate::account::Request) -> BoxFuture<'static, Result<Answer, Failure>> {
-        let method = if req.method == "POST" {
-            reqwest::Method::POST
-        } else {
-            reqwest::Method::GET
-        };
+        let method = if req.method == "POST" { reqwest::Method::POST } else { reqwest::Method::GET };
         let mut b = self.client.request(method, &req.url).timeout(self.timeout);
         for (k, v) in &req.headers {
             b = b.header(*k, v);
@@ -56,21 +43,12 @@ impl Transport for HttpTransport {
             b = b.body(body);
         }
         async move {
-            let res = b.send().await.map_err(|e| {
-                if e.is_timeout() {
-                    Failure::Timeout
-                } else {
-                    Failure::Network
-                }
-            })?;
+            let res = b.send().await.map_err(|e| if e.is_timeout() { Failure::Timeout } else { Failure::Network })?;
             let status = res.status().as_u16();
             let headers = READ_HEADERS
                 .iter()
                 .filter_map(|k| {
-                    res.headers()
-                        .get(*k)
-                        .and_then(|v| v.to_str().ok())
-                        .map(|v| (k.to_string(), v.to_string()))
+                    res.headers().get(*k).and_then(|v| v.to_str().ok()).map(|v| (k.to_string(), v.to_string()))
                 })
                 .collect();
             // a body cut off mid-way is an unreadable one, as `res.json()` throwing is
@@ -78,11 +56,7 @@ impl Transport for HttpTransport {
                 Ok(b) => serde_json::from_slice(&b).ok(),
                 Err(_) => None,
             };
-            Ok(Answer {
-                status,
-                headers,
-                body,
-            })
+            Ok(Answer { status, headers, body })
         }
         .boxed()
     }
@@ -128,13 +102,7 @@ impl Account {
     }
 
     /// `call`: a GET of `path`, or a POST of `body`, under `secret`. Never fails: every arm answers the one shape.
-    pub async fn call(
-        &self,
-        secret: Option<&str>,
-        path: &str,
-        body: Option<&Value>,
-        keepalive: bool,
-    ) -> Value {
+    pub async fn call(&self, secret: Option<&str>, path: &str, body: Option<&Value>, keepalive: bool) -> Value {
         self.call_within(secret, path, body, keepalive, None).await
     }
 
@@ -158,9 +126,7 @@ impl Account {
         };
         let sent = self.transport.send(req);
         let res = match wait {
-            Some(w) => tokio::time::timeout(w, sent)
-                .await
-                .unwrap_or(Err(Failure::Timeout)),
+            Some(w) => tokio::time::timeout(w, sent).await.unwrap_or(Err(Failure::Timeout)),
             None => sent.await,
         };
         let now = self.now();
@@ -197,12 +163,7 @@ pub struct Minter {
 impl Minter {
     /// A minter minting through `account` for whoever `sign_in` says.
     pub fn new(account: Account, sign_in: Arc<dyn SignIn>) -> Self {
-        Self {
-            account,
-            sign_in,
-            laws: Arc::new(Mutex::new(TokenMinter::new())),
-            flight: Arc::new(Mutex::new(None)),
-        }
+        Self { account, sign_in, laws: Arc::new(Mutex::new(TokenMinter::new())), flight: Arc::new(Mutex::new(None)) }
     }
 
     fn busy(&self, now: f64) -> bool {
@@ -259,15 +220,7 @@ impl Minter {
     ) -> Shared<BoxFuture<'static, ()>> {
         let me = self.clone();
         let fut = async move {
-            let res = me
-                .account
-                .call(
-                    Some(&flight.secret),
-                    TOKEN_ROUTE,
-                    Some(&flight.body()),
-                    false,
-                )
-                .await;
+            let res = me.account.call(Some(&flight.secret), TOKEN_ROUTE, Some(&flight.body()), false).await;
             let now = me.account.now();
             let (token, auth) = {
                 let mut rand = lock(&me.account.rand);
@@ -346,13 +299,7 @@ impl Minter {
     pub fn holds(&self, room: Option<&str>) -> bool {
         let now = self.account.now();
         let busy = self.busy(now);
-        lock(&self.laws).holds(
-            room,
-            self.sign_in.secret().as_deref(),
-            self.sign_in.named().as_deref(),
-            now,
-            busy,
-        )
+        lock(&self.laws).holds(room, self.sign_in.secret().as_deref(), self.sign_in.named().as_deref(), now, busy)
     }
 }
 
@@ -368,17 +315,11 @@ const SUBJECT_KEY: &str = "dfo.privateSubject";
 pub fn private_subject(store: &dyn crate::identity::Storage, fresh: [u8; 12]) -> String {
     if let Some(kept) = store.get(SUBJECT_KEY) {
         let hex = kept.strip_prefix('p').unwrap_or_default();
-        if hex.len() == 24
-            && hex
-                .bytes()
-                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-        {
+        if hex.len() == 24 && hex.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)) {
             return kept;
         }
     }
-    let made: String = std::iter::once("p".to_string())
-        .chain(fresh.iter().map(|b| format!("{b:02x}")))
-        .collect();
+    let made: String = std::iter::once("p".to_string()).chain(fresh.iter().map(|b| format!("{b:02x}"))).collect();
     store.set(SUBJECT_KEY, &made);
     made
 }
@@ -398,32 +339,18 @@ pub struct PrivateMinter {
 
 impl PrivateMinter {
     /// A minter at the private server `url` (its relay address), naming `subject()` and `name()` at each mint.
-    pub fn new(
-        url: &str,
-        transport: Arc<dyn Transport>,
-        subject: Subject,
-        name: ShownName,
-    ) -> Self {
+    pub fn new(url: &str, transport: Arc<dyn Transport>, subject: Subject, name: ShownName) -> Self {
         let http = match url.strip_prefix("ws") {
             Some(rest) => format!("http{rest}"),
             None => url.to_string(),
         };
-        Self {
-            at: format!("{http}/private/token"),
-            transport,
-            subject,
-            name,
-        }
+        Self { at: format!("{http}/private/token"), transport, subject, name }
     }
 
     /// The token request, as it is sent now.
     pub fn request(&self) -> crate::account::Request {
         let name = (self.name)();
-        let raw = if name.is_null() {
-            String::new()
-        } else {
-            crate::account::jsops::js_string(&Some(name))
-        };
+        let raw = if name.is_null() { String::new() } else { crate::account::jsops::js_string(&Some(name)) };
         let mut shown = dfo_wire::relay::law::core::sanitize_name_str(&raw);
         if shown.is_empty() {
             shown = "Traveller".into();

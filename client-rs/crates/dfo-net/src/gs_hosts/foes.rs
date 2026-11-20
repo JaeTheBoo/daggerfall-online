@@ -82,13 +82,7 @@ fn room_blow(b: &Value) -> bool {
     let Some(i) = int(b.get("i")) else {
         return false;
     };
-    b.is_object()
-        && !is1(b.get("own"))
-        && if is1(b.get("xs")) {
-            i >= 1.0
-        } else {
-            i >= 0.0 && nullish(b.get("xs"))
-        }
+    b.is_object() && !is1(b.get("own")) && if is1(b.get("xs")) { i >= 1.0 } else { i >= 0.0 && nullish(b.get("xs")) }
 }
 /// `allyBlow`: a companion's blow, naming it by its number on this player's lane.
 pub fn ally_blow(b: &Value) -> bool {
@@ -114,14 +108,8 @@ pub fn hit_of(b: &Value) -> Option<Value> {
     f.insert("i".into(), b.get("i").cloned().unwrap_or(Value::Null));
     f.insert("kind".into(), json!(kind));
     if kind != "melee" {
-        let dmg = b
-            .get("dmg")
-            .and_then(Value::as_f64)
-            .filter(|d| d.is_finite() && *d > 0.0);
-        f.insert(
-            "dmg".into(),
-            crate::js::num(dmg.map_or(0.0, |d| d.min(GS_HIT_DMG_MAX))),
-        );
+        let dmg = b.get("dmg").and_then(Value::as_f64).filter(|d| d.is_finite() && *d > 0.0);
+        f.insert("dmg".into(), crate::js::num(dmg.map_or(0.0, |d| d.min(GS_HIT_DMG_MAX))));
     }
     if is1(b.get("xs")) {
         f.insert("xs".into(), json!(1));
@@ -142,10 +130,7 @@ pub fn ally_of(b: &Value, companion: Option<&Companion>) -> Option<Value> {
         f.insert("n".into(), ac.clone());
     }
     f.insert("m".into(), crate::js::num(m));
-    f.insert(
-        "f".into(),
-        json!(feet.map(|x| crate::js::num(centimetres(x)))),
-    );
+    f.insert("f".into(), json!(feet.map(|x| crate::js::num(centimetres(x)))));
     if is1(b.get("xs")) {
         f.insert("xs".into(), json!(1));
     }
@@ -181,12 +166,7 @@ impl FoesHost {
 
     /// One `foes` frame's data (the led host's records taken out), stood as a room host's stream: the layout foes it
     /// names under this page's own run are the server's first.
-    pub fn apply(
-        &mut self,
-        data: &Value,
-        in_dungeon: bool,
-        layout_foes: Option<f64>,
-    ) -> Vec<FoesEvent> {
+    pub fn apply(&mut self, data: &Value, in_dungeon: bool, layout_foes: Option<f64>) -> Vec<FoesEvent> {
         if !self.live || !in_dungeon || !(data.is_object() || data.is_array()) {
             return Vec::new();
         }
@@ -196,12 +176,7 @@ impl FoesHost {
         // under the server's count and this page's own run: past its run the page's slot is a quest's foe or a summon
         let run = self.layout.min(layout_foes.unwrap_or(self.layout));
         let mut out = Vec::new();
-        for r in data
-            .get("f")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-        {
+        for r in data.get("f").and_then(Value::as_array).into_iter().flatten() {
             if let Some(i) = r.get("i").and_then(Value::as_f64) {
                 if i < run && i >= 0.0 && i.fract() == 0.0 {
                     out.push(FoesEvent::OwnFoe(i as usize));
@@ -218,33 +193,22 @@ impl FoesHost {
             return None;
         }
         let u = |k: &str| frame.get(k).and_then(Value::as_u64).unwrap_or(0) as u32;
-        Some(FoesEvent::Calm {
-            m: u("m"),
-            s: u("s"),
-        })
+        Some(FoesEvent::Calm { m: u("m"), s: u("s") })
     }
 
     /// One `harm` frame, for the dungeon to land once.
     pub fn harm(&self, frame: &Value, in_dungeon: bool) -> Option<FoesEvent> {
-        (self.live && in_dungeon && read_down(frame) == Some(true))
-            .then(|| FoesEvent::Harm(frame.clone()))
+        (self.live && in_dungeon && read_down(frame) == Some(true)).then(|| FoesEvent::Harm(frame.clone()))
     }
 
     /// One `blow` frame: the server's verdict on this player's swing.
     pub fn blow(&self, frame: &Value, in_dungeon: bool) -> Option<FoesEvent> {
-        (self.live && in_dungeon && read_down(frame) == Some(true))
-            .then(|| FoesEvent::Blow(frame.clone()))
+        (self.live && in_dungeon && read_down(frame) == Some(true)).then(|| FoesEvent::Blow(frame.clone()))
     }
 
     /// A blow the session would send the relay's host (`relay.sendHit`): to the server while it runs the foes.
     /// `companion` is the companion an ally blow names (`ac`), when the page stands it.
-    pub fn route_hit(
-        &self,
-        data: &Value,
-        in_dungeon: bool,
-        companion: Option<&Companion>,
-        send: Send,
-    ) -> HitRoute {
+    pub fn route_hit(&self, data: &Value, in_dungeon: bool, companion: Option<&Companion>, send: Send) -> HitRoute {
         if !self.live || !in_dungeon {
             return HitRoute::Relay;
         }
@@ -258,10 +222,7 @@ impl FoesHost {
             return HitRoute::Relay;
         }
         // an arrow's shot and a spell's cast went up as they were loosed
-        if matches!(
-            data.get("kind").and_then(Value::as_str),
-            Some("arrow" | "spell")
-        ) {
+        if matches!(data.get("kind").and_then(Value::as_str), Some("arrow" | "spell")) {
             return HitRoute::Taken(true);
         }
         HitRoute::Taken(hit_of(data).is_some_and(|h| send(&h)))
@@ -270,9 +231,7 @@ impl FoesHost {
     /// An act the session would send the relay (`relay.sendAct`): a rest's ask goes up whole as `rest`.
     pub fn route_act(&self, data: &Value, in_dungeon: bool, send: Send) -> HitRoute {
         match data.get("rs").filter(|r| !r.is_null()) {
-            Some(rs) if self.live && in_dungeon => {
-                HitRoute::Taken(send(&json!({"t": "rest", "rs": rs})))
-            }
+            Some(rs) if self.live && in_dungeon => HitRoute::Taken(send(&json!({"t": "rest", "rs": rs}))),
             _ => HitRoute::Relay,
         }
     }

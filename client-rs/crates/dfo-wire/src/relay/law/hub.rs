@@ -97,11 +97,7 @@ fn js_num(f: f64) -> String {
     if f.abs() >= 1e21 || f.abs() < 1e-6 {
         let s = format!("{f:e}");
         if let Some((m, e)) = s.split_once('e') {
-            return if e.starts_with('-') {
-                format!("{m}e{e}")
-            } else {
-                format!("{m}e+{e}")
-            };
+            return if e.starts_with('-') { format!("{m}e{e}") } else { format!("{m}e+{e}") };
         }
     }
     format!("{f}")
@@ -114,17 +110,9 @@ fn js_str(v: &Value) -> String {
         Value::Bool(b) => b.to_string(),
         Value::Number(n) => n.as_f64().map(js_num).unwrap_or_default(),
         Value::String(s) => s.clone(),
-        Value::Array(a) => a
-            .iter()
-            .map(|x| {
-                if x.is_null() {
-                    String::new()
-                } else {
-                    js_str(x)
-                }
-            })
-            .collect::<Vec<_>>()
-            .join(","),
+        Value::Array(a) => {
+            a.iter().map(|x| if x.is_null() { String::new() } else { js_str(x) }).collect::<Vec<_>>().join(",")
+        }
         Value::Object(_) => "[object Object]".into(),
     }
 }
@@ -143,13 +131,7 @@ fn js_ws(c: char) -> bool {
     matches!(
         c,
         '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'
-            ..='\u{200a}'
-                | '\u{2028}'
-                | '\u{2029}'
-                | '\u{202f}'
-                | '\u{205f}'
-                | '\u{3000}'
-                | '\u{feff}'
+            ..='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}'
     )
 }
 
@@ -251,9 +233,7 @@ impl<'a> Cur<'a> {
 
 /// The number a run of ASCII digits spells.
 fn value(d: &[u8]) -> u64 {
-    d.iter().fold(0u64, |a, c| {
-        a.saturating_mul(10).saturating_add(u64::from(c - b'0'))
-    })
+    d.iter().fold(0u64, |a, c| a.saturating_mul(10).saturating_add(u64::from(c - b'0')))
 }
 
 /// wire.js `ID_RE` (identityToken.js's own): `^[A-Za-z0-9_-]{4,40}$`.
@@ -357,8 +337,7 @@ fn private_interior_of(s: &str) -> Option<Private> {
     } else {
         return None;
     };
-    (c.end() && map <= 0xffff_ffff && key <= 0xffff_ffff && key != 0)
-        .then_some(Private::Room(key as f64))
+    (c.end() && map <= 0xffff_ffff && key <= 0xffff_ffff && key != 0).then_some(Private::Room(key as f64))
 }
 
 /// `isWorldRoom(v) || isCellRoom(v) || privateInteriorOf(v)`: a room a spectator can stand in.
@@ -405,19 +384,9 @@ fn sanitize_name(v: Option<&Value>) -> Value {
 
 /// wire.js `sanitizeLabel`: printable ASCII, spaces collapsed, trimmed, cut, filtered unless told not to.
 fn sanitize_label(v: Option<&Value>, max: usize, filter: bool) -> String {
-    let kept: String = coerce(v)
-        .chars()
-        .filter(|c| (' '..='~').contains(c))
-        .collect();
-    let collapsed = kept
-        .split(' ')
-        .filter(|w| !w.is_empty())
-        .collect::<Vec<_>>()
-        .join(" ");
-    let cut = collapsed
-        .get(..max.min(collapsed.len()))
-        .unwrap_or_default()
-        .trim();
+    let kept: String = coerce(v).chars().filter(|c| (' '..='~').contains(c)).collect();
+    let collapsed = kept.split(' ').filter(|w| !w.is_empty()).collect::<Vec<_>>().join(" ");
+    let cut = collapsed.get(..max.min(collapsed.len())).unwrap_or_default().trim();
     if cut.is_empty() || (filter && !name_allowed(cut)) {
         return String::new();
     }
@@ -519,11 +488,7 @@ fn pending_row(r: Option<&Value>) -> Option<Value> {
 fn member_row(r: Option<&Value>) -> Option<Value> {
     let mut row = social_row(r)?;
     let p = at(r, "p");
-    let pose = if nullish(p) {
-        Value::Null
-    } else {
-        party_pose(p)?
-    };
+    let pose = if nullish(p) { Value::Null } else { party_pose(p)? };
     row.insert("p".into(), pose);
     Some(Value::Object(row))
 }
@@ -536,10 +501,7 @@ fn party_view(v: Option<&Value>) -> Option<Value> {
     if list.len() > lim::PARTY_MAX as usize {
         return None;
     }
-    let members = list
-        .iter()
-        .map(|r| member_row(Some(r)))
-        .collect::<Option<Vec<_>>>()?;
+    let members = list.iter().map(|r| member_row(Some(r))).collect::<Option<Vec<_>>>()?;
     if !members.iter().any(|m| m["acct"] == leader) {
         return None;
     }
@@ -590,42 +552,21 @@ fn social_frame(v: &Value) -> Option<Value> {
         return None;
     }
     let k = st(m.get("k")).filter(|k| SOCIAL_KINDS.contains(k))?;
-    let head = |k: &str| {
-        json!({ "t": "social", "k": k })
-            .as_object()
-            .cloned()
-            .unwrap_or_default()
-    };
+    let head = |k: &str| json!({ "t": "social", "k": k }).as_object().cloned().unwrap_or_default();
     match k {
         "state" => {
             let acct = id_of(m.get("acct"))?;
-            fn list(
-                v: Option<&Value>,
-                max: i64,
-                one: impl Fn(Option<&Value>) -> Option<Value>,
-            ) -> Option<Vec<Value>> {
+            fn list(v: Option<&Value>, max: i64, one: impl Fn(Option<&Value>) -> Option<Value>) -> Option<Vec<Value>> {
                 if nullish(v) {
                     return Some(Vec::new());
                 }
-                v?.as_array()?
-                    .iter()
-                    .take(max as usize)
-                    .map(|r| one(Some(r)))
-                    .collect()
+                v?.as_array()?.iter().take(max as usize).map(|r| one(Some(r))).collect()
             }
-            let friends = list(m.get("friends"), lim::FRIENDS_MAX, |r| {
-                social_row(r).map(Value::Object)
-            })?;
+            let friends = list(m.get("friends"), lim::FRIENDS_MAX, |r| social_row(r).map(Value::Object))?;
             let inbox = list(m.get("in"), lim::PENDING_MAX, pending_row)?;
             let outbox = list(m.get("out"), lim::PENDING_MAX, pending_row)?;
-            let invites = list(m.get("invites"), lim::PENDING_MAX, |r| {
-                invite(r).map(Value::Object)
-            })?;
-            let party = if nullish(m.get("party")) {
-                Value::Null
-            } else {
-                party_view(m.get("party"))?
-            };
+            let invites = list(m.get("invites"), lim::PENDING_MAX, |r| invite(r).map(Value::Object))?;
+            let party = if nullish(m.get("party")) { Value::Null } else { party_view(m.get("party"))? };
             let peers = social_row(Some(v)).map(|r| cv(r.get("peers")))?;
             Some(json!({
                 "t": "social", "k": "state", "acct": acct, "name": sanitize_name(m.get("name")), "peers": peers,
@@ -634,24 +575,14 @@ fn social_frame(v: &Value) -> Option<Value> {
         }
         "presence" => Some(merged(head(k), social_row(Some(v))?)),
         "party" => {
-            let party = if nullish(m.get("party")) {
-                Value::Null
-            } else {
-                party_view(m.get("party"))?
-            };
+            let party = if nullish(m.get("party")) { Value::Null } else { party_view(m.get("party"))? };
             Some(json!({ "t": "social", "k": "party", "party": party }))
         }
         "invite" => Some(merged(head(k), invite(Some(v))?)),
         "note" => {
             let code = st(m.get("code")).filter(|c| NOTE_CODES.contains(c))?;
-            let name = if nullish(m.get("name")) {
-                Value::Null
-            } else {
-                sanitize_name(m.get("name"))
-            };
-            Some(
-                json!({ "t": "social", "k": "note", "code": code, "acct": id_of(m.get("acct")), "name": name }),
-            )
+            let name = if nullish(m.get("name")) { Value::Null } else { sanitize_name(m.get("name")) };
+            Some(json!({ "t": "social", "k": "note", "code": code, "acct": id_of(m.get("acct")), "name": name }))
         }
         _ => {
             let text = sanitize_label(m.get("m"), lim::SOCIAL_ERROR_MAX as usize, false);
@@ -729,31 +660,16 @@ fn party_pose(pv: Option<&Value>) -> Option<Value> {
     put("px", num(px));
     put("py", num(py));
     put("in", num(inn));
-    put(
-        "loc",
-        sanitize_label(g("loc"), lim::PARTY_LOC_MAX as usize, true).into(),
-    );
+    put("loc", sanitize_label(g("loc"), lim::PARTY_LOC_MAX as usize, true).into());
     for k in ["h", "hm", "f", "fm", "m", "mm"] {
         let v = numf(g(k)).filter(|v| *v >= 0.0 && *v <= lim::FOE_HEALTH_MAX as f64)?;
         put(k, num(round(v)));
     }
     let race = st(g("race")).filter(|r| all(r, 1, 16, |c| c.is_ascii_alphabetic()));
     put("race", race.unwrap_or("Breton").into());
-    put(
-        "gender",
-        if st(g("gender")) == Some("female") {
-            "female"
-        } else {
-            "male"
-        }
-        .into(),
-    );
+    put("gender", if st(g("gender")) == Some("female") { "female" } else { "male" }.into());
     put("face", num(uint(g("face"), 9.0).unwrap_or(0.0)));
-    let bk = if inn == 2.0 {
-        uint(g("bk"), 4_294_967_295.0)
-    } else {
-        None
-    };
+    let bk = if inn == 2.0 { uint(g("bk"), 4_294_967_295.0) } else { None };
     put("bk", bk.map_or(Value::Null, num));
     if inn != 0.0 && st(g("ins")).is_some_and(instance_room) {
         put("ins", cv(g("ins")));
@@ -765,10 +681,7 @@ fn party_pose(pv: Option<&Value>) -> Option<Value> {
     } else {
         let r = obj(rest)?;
         let mode = rest_mode(r.get("mode"))?;
-        let (left, total) = (
-            rest_hours(r.get("hoursRemaining"))?,
-            rest_hours(r.get("totalHours"))?,
-        );
+        let (left, total) = (rest_hours(r.get("hoursRemaining"))?, rest_hours(r.get("totalHours"))?);
         let kind = r.get("kind");
         if !nullish(kind) && !st(kind).is_some_and(|k| PARTY_REST_KINDS.contains(&k)) {
             return None;
@@ -785,10 +698,7 @@ fn party_pose(pv: Option<&Value>) -> Option<Value> {
         let r = obj(pending)?;
         let mode = rest_mode(r.get("mode"))?;
         let hours = rest_hours(r.get("hours"))?;
-        put(
-            "restPending",
-            json!({ "mode": num(mode), "hours": num(hours) }),
-        );
+        put("restPending", json!({ "mode": num(mode), "hours": num(hours) }));
     }
     put("ready", (g("ready") == Some(&Value::Bool(true))).into());
     put("readyAt", pose_stamp(g("readyAt")));
@@ -800,8 +710,7 @@ fn party_pose(pv: Option<&Value>) -> Option<Value> {
     if let Some(dd) = obj(g("dd")) {
         let k = st(dd.get("k")).filter(|k| all(k, 1, 96, |c| word(c) || b":.,-".contains(&c)));
         let n = |key: &str| numf(dd.get(key));
-        if let (Some(k), Some(x), Some(y), Some(z), Some(a)) = (k, n("x"), n("y"), n("z"), n("at"))
-        {
+        if let (Some(k), Some(x), Some(y), Some(z), Some(a)) = (k, n("x"), n("y"), n("z"), n("at")) {
             if x.abs() <= POSE_BOUND && z.abs() <= POSE_BOUND && y.abs() <= POSE_Y_BOUND {
                 let mut d = json!({ "k": k, "x": cv(dd.get("x")), "y": cv(dd.get("y")), "z": cv(dd.get("z")) });
                 if n("fy").is_some_and(|fy| fy.abs() <= POSE_Y_BOUND) {
@@ -828,19 +737,12 @@ fn party_pose(pv: Option<&Value>) -> Option<Value> {
         {
             let at_ = nonneg(tv.get("at")).map_or(Value::Null, |a| num(round(a)));
             let go = nonneg(tv.get("go")).map_or(Value::Null, |a| num(round(a)));
-            put(
-                "tv",
-                json!({ "x": cv(tv.get("x")), "y": cv(tv.get("y")), "o": cv(tv.get("o")), "at": at_, "go": go }),
-            );
+            put("tv", json!({ "x": cv(tv.get("x")), "y": cv(tv.get("y")), "o": cv(tv.get("o")), "at": at_, "go": go }));
         }
     }
     if let Some(Value::Array(a)) = g("fx") {
         let mut fx = Vec::new();
-        for e in a
-            .iter()
-            .take(lim::PARTY_FX_MAX as usize)
-            .filter_map(Value::as_object)
-        {
+        for e in a.iter().take(lim::PARTY_FX_MAX as usize).filter_map(Value::as_object) {
             let r = uint(e.get("r"), lim::PARTY_FX_ROUNDS_MAX as f64);
             let (true, Some(r)) = (int_in(e.get("i"), 0.0, lim::CAST_ICON_MAX as f64), r) else {
                 continue;
@@ -865,17 +767,11 @@ fn party_pose(pv: Option<&Value>) -> Option<Value> {
         let spot = (nullish(sx) && nullish(sz)) || (near(sx) && near(sz));
         let (at_, go) = (nonneg(tw.get("at")), nonneg(tw.get("go")));
         if let (true, Some(a), Some(go)) = (
-            spot && world_pixel_ok(tw.get("x"))
-                && world_pixel_ok(tw.get("y"))
-                && (nullish(h) || nonneg(h).is_some()),
+            spot && world_pixel_ok(tw.get("x")) && world_pixel_ok(tw.get("y")) && (nullish(h) || nonneg(h).is_some()),
             at_,
             go,
         ) {
-            let hv = if nullish(h) {
-                Value::Null
-            } else {
-                numf(h).map_or(Value::Null, |x| num(round(x)))
-            };
+            let hv = if nullish(h) { Value::Null } else { numf(h).map_or(Value::Null, |x| num(round(x))) };
             let mut w = json!({ "x": cv(tw.get("x")), "y": cv(tw.get("y")), "at": num(round(a)), "go": num(round(go)), "h": hv });
             if !nullish(sx) {
                 w["sx"] = cv(sx);
@@ -895,11 +791,7 @@ fn party_pose(pv: Option<&Value>) -> Option<Value> {
     }
     if let Some(Value::Array(a)) = g("bq") {
         let mut bq = Vec::new();
-        for r in a
-            .iter()
-            .take(lim::BOUNTY_POSE_MAX as usize)
-            .filter_map(Value::as_object)
-        {
+        for r in a.iter().take(lim::BOUNTY_POSE_MAX as usize).filter_map(Value::as_object) {
             let Some(i) = st(r.get("i")).filter(|i| bounty_id(i)) else {
                 continue;
             };
@@ -932,9 +824,7 @@ fn party_pose(pv: Option<&Value>) -> Option<Value> {
             put(k, num(round(t)));
         }
     }
-    if let (true, Some(x), Some(y), Some(z)) =
-        (inn == 0.0, numf(g("wx")), numf(g("wy")), numf(g("wz")))
-    {
+    if let (true, Some(x), Some(y), Some(z)) = (inn == 0.0, numf(g("wx")), numf(g("wy")), numf(g("wz"))) {
         if x.abs() <= POSE_BOUND && z.abs() <= POSE_BOUND && y.abs() <= POSE_Y_BOUND {
             put("wx", num(round(x)));
             put("wy", cents(y));
@@ -946,16 +836,10 @@ fn party_pose(pv: Option<&Value>) -> Option<Value> {
     }
     if let Some(Value::Array(a)) = g("qk") {
         let mut qk = Vec::new();
-        for r in a
-            .iter()
-            .take(lim::KEPT_KILL_POSE_MAX as usize)
-            .filter_map(Value::as_object)
-        {
+        for r in a.iter().take(lim::KEPT_KILL_POSE_MAX as usize).filter_map(Value::as_object) {
             let q = st(r.get("q")).filter(|q| all(q, 1, 80, |c| word(c) || b"$.-".contains(&c)));
             let s = st(r.get("s")).filter(|s| all(s, 1, 48, |c| word(c) || b".#=-".contains(&c)));
-            if let (Some(q), Some(s), true) =
-                (q, s, int_in(r.get("i"), 0.0, lim::KEPT_KILL_SEQ_MAX as f64))
-            {
+            if let (Some(q), Some(s), true) = (q, s, int_in(r.get("i"), 0.0, lim::KEPT_KILL_SEQ_MAX as f64)) {
                 qk.push(json!({ "q": q, "s": s, "i": cv(r.get("i")) }));
             }
         }
@@ -972,14 +856,10 @@ fn party_pose(pv: Option<&Value>) -> Option<Value> {
     if let Some(pg) = obj(g("pg")) {
         let k = st(pg.get("k")).filter(|k| all(k, 1, 96, |c| word(c) || b":.,-".contains(&c)));
         let n = |key: &str| numf(pg.get(key));
-        if let (Some(k), Some(x), Some(y), Some(z), Some(a)) =
-            (k, n("x"), n("y"), n("z"), nonneg(pg.get("at")))
-        {
+        if let (Some(k), Some(x), Some(y), Some(z), Some(a)) = (k, n("x"), n("y"), n("z"), nonneg(pg.get("at"))) {
             if x.abs() <= POSE_BOUND && z.abs() <= POSE_BOUND && y.abs() <= POSE_Y_BOUND {
                 let mut o = json!({ "k": k, "x": cents(x), "y": cents(y), "z": cents(z), "at": num(round(a)) });
-                if let Some(name) =
-                    st(pg.get("n")).filter(|s| all(s, 1, 48, |c| word(c) || b" .'-".contains(&c)))
-                {
+                if let Some(name) = st(pg.get("n")).filter(|s| all(s, 1, 48, |c| word(c) || b" .'-".contains(&c))) {
                     o["n"] = name.into();
                 }
                 if is(pg.get("e"), 1.0) {
@@ -1021,8 +901,7 @@ fn amap_dungeon(s: &str) -> bool {
     }
     // the first '/' is the one after the digits, so the rest is everything past it
     let rest = s.split_once('/').map_or("", |(_, r)| r);
-    (1..=64).contains(&js_len(rest))
-        && !rest.chars().any(|ch| (ch as u32) <= 0x1f || ch == '\u{7f}')
+    (1..=64).contains(&js_len(rest)) && !rest.chars().any(|ch| (ch as u32) <= 0x1f || ch == '\u{7f}')
 }
 
 fn amap(m: Option<&Value>) -> Option<Obj> {
@@ -1054,11 +933,7 @@ pub fn valid_amap_frame(v: &Value) -> Value {
     let (Some(acct), Some(body)) = (id_of(m.get("acct")), amap(Some(v))) else {
         return Value::Null;
     };
-    let name = if nullish(m.get("name")) {
-        Value::Null
-    } else {
-        sanitize_name(m.get("name"))
-    };
+    let name = if nullish(m.get("name")) { Value::Null } else { sanitize_name(m.get("name")) };
     let head = json!({ "t": "amap", "acct": acct, "name": name });
     merged(head.as_object().cloned().unwrap_or_default(), body)
 }
@@ -1071,14 +946,9 @@ pub fn valid_quest_frame(v: &Value) -> Value {
 fn quest_frame(v: &Value) -> Option<Value> {
     let m = v.as_object().filter(|m| st(m.get("t")) == Some("quest"))?;
     let acct = id_of(m.get("acct"))?;
-    let name = if nullish(m.get("name")) {
-        Value::Null
-    } else {
-        sanitize_name(m.get("name"))
-    };
+    let name = if nullish(m.get("name")) { Value::Null } else { sanitize_name(m.get("name")) };
     let q = obj(m.get("quest"))?;
-    let cut =
-        |k: &str| st(q.get(k)).map_or(String::new(), |s| js_slice(s, lim::QUEST_NAME_MAX as usize));
+    let cut = |k: &str| st(q.get(k)).map_or(String::new(), |s| js_slice(s, lim::QUEST_NAME_MAX as usize));
     let (quest_name, display_name) = (cut("questName"), cut("displayName"));
     let data = obj(q.get("data"))?;
     if quest_name.is_empty() {
@@ -1104,12 +974,8 @@ fn trav_mark(pv: Option<&Value>) -> Option<(Value, f64, f64)> {
     let whole = |k: &str, max: f64| int_in(p.get(k), 0.0, max).then(|| cv(p.get(k)));
     let pixel = |k: &str| is_int(p.get(k)).filter(|f| f.abs() < B);
     let (px, py) = (pixel("px")?, pixel("py")?);
-    let (fx, fy, h, m) = (
-        whole("fx", 255.0)?,
-        whole("fy", 255.0)?,
-        whole("h", 255.0)?,
-        whole("m", TRAV_MODES_LEN - 1.0)?,
-    );
+    let (fx, fy, h, m) =
+        (whole("fx", 255.0)?, whole("fy", 255.0)?, whole("h", 255.0)?, whole("m", TRAV_MODES_LEN - 1.0)?);
     let tv = p.get("tv");
     let tv = if nullish(tv) || is(tv, 0.0) {
         0.0
@@ -1118,7 +984,8 @@ fn trav_mark(pv: Option<&Value>) -> Option<(Value, f64, f64)> {
     } else {
         return None;
     };
-    let out = json!({ "px": cv(p.get("px")), "py": cv(p.get("py")), "fx": fx, "fy": fy, "h": h, "m": m, "tv": num(tv) });
+    let out =
+        json!({ "px": cv(p.get("px")), "py": cv(p.get("py")), "fx": fx, "fy": fy, "h": h, "m": m, "tv": num(tv) });
     Some((out, px, py))
 }
 
@@ -1151,9 +1018,7 @@ fn trav_word(v: Option<&Value>, lead: &str, px: f64, py: f64) -> Option<Vec<Valu
         let [id, x, z, flag] = e.as_array()?.as_slice() else {
             return None;
         };
-        let id = id
-            .as_str()
-            .filter(|s| ow_id(s, lead) && !seen.contains(s))?;
+        let id = id.as_str().filter(|s| ow_id(s, lead) && !seen.contains(s))?;
         let (one, two) = (is(Some(flag), 1.0), is(Some(flag), 2.0));
         if !one && !two {
             return None;
@@ -1199,9 +1064,7 @@ pub fn valid_traveller_mark(v: &Value) -> Value {
 
 /// wire.js `validTravWords(m, validTravellerMark(m.p))`, null when the mark is refused.
 pub fn valid_trav_words(v: &Value) -> Value {
-    trav_mark(at(Some(v), "p"))
-        .and_then(|(_, px, py)| trav_words(v, px, py))
-        .map_or(Value::Null, Value::Object)
+    trav_mark(at(Some(v), "p")).and_then(|(_, px, py)| trav_words(v, px, py)).map_or(Value::Null, Value::Object)
 }
 
 /// wire.js `validTravellerFrame`.
@@ -1217,10 +1080,7 @@ fn traveller_frame(v: &Value) -> Option<Value> {
         p => Some(trav_mark(p)?),
     };
     // a chase word refused is dropped, never the mark
-    let words = mark
-        .as_ref()
-        .and_then(|(_, px, py)| trav_words(v, *px, *py))
-        .unwrap_or_default();
+    let words = mark.as_ref().and_then(|(_, px, py)| trav_words(v, *px, *py)).unwrap_or_default();
     let mut out = json!({
         "t": "trav", "id": id, "name": sanitize_name(m.get("name")), "sub": id_of(m.get("sub")),
         "p": mark.map_or(Value::Null, |(p, _, _)| p),
@@ -1272,20 +1132,13 @@ fn home_word(w: &Value) -> Option<Value> {
 
 /// A frame's `l`, every word kept by `one`, or null.
 fn word_list(v: &Value, max: usize, one: impl Fn(&Value) -> Option<Value>) -> Value {
-    let Some(l) = truthy(Some(v))
-        .then(|| at(Some(v), "l"))
-        .flatten()
-        .and_then(Value::as_array)
-    else {
+    let Some(l) = truthy(Some(v)).then(|| at(Some(v), "l")).flatten().and_then(Value::as_array) else {
         return Value::Null;
     };
     if l.is_empty() || l.len() > max {
         return Value::Null;
     }
-    l.iter()
-        .map(one)
-        .collect::<Option<Vec<_>>>()
-        .map_or(Value::Null, Value::Array)
+    l.iter().map(one).collect::<Option<Vec<_>>>().map_or(Value::Null, Value::Array)
 }
 
 /// wire.js `validHomeFrame`.
@@ -1299,9 +1152,7 @@ fn yard_word(w: &Value) -> Option<Value> {
         return None;
     };
     let cell_max = (HOME_KEY_MAX / 256.0).floor();
-    let ok = home_map_id_ok(Some(m))
-        && int_in(Some(c), 0.0, cell_max)
-        && safe(Some(v)).is_some_and(|v| v > 0.0);
+    let ok = home_map_id_ok(Some(m)) && int_in(Some(c), 0.0, cell_max) && safe(Some(v)).is_some_and(|v| v > 0.0);
     ok.then(|| json!([m, c, v]))
 }
 
@@ -1322,9 +1173,7 @@ fn channel_key(key: Option<&Value>) -> bool {
     let s = coerce(key);
     let mut c = Cur::new(&s);
     if c.lit("chat:world.") {
-        return c
-            .take(1, 2, digit)
-            .is_some_and(|d| c.end() && canon(d, lim::HUB_SHARDS));
+        return c.take(1, 2, digit).is_some_and(|d| c.end() && canon(d, lim::HUB_SHARDS));
     }
     if st(key) == Some("chat:world") {
         return true;
@@ -1339,8 +1188,7 @@ fn channel_key(key: Option<&Value>) -> bool {
         return canon(r, lim::REGION_CHANNELS);
     }
     c.lit(".")
-        && c.take(1, 2, digit)
-            .is_some_and(|k| c.end() && canon(r, lim::REGION_SPLIT) && canon(k, lim::REGION_SHARDS))
+        && c.take(1, 2, digit).is_some_and(|k| c.end() && canon(r, lim::REGION_SPLIT) && canon(k, lim::REGION_SHARDS))
 }
 
 /// hubShards.js `hubHopOf`.
@@ -1382,11 +1230,7 @@ fn staff_event_id(v: Option<&Value>) -> Option<&str> {
 
 /// staffEventLaw.js `worldPx`.
 fn staff_px(v: Option<&Value>) -> bool {
-    int_in(
-        v,
-        1.0 - STAFF_EVENT_PIXEL_BOUND,
-        STAFF_EVENT_PIXEL_BOUND - 1.0,
-    )
+    int_in(v, 1.0 - STAFF_EVENT_PIXEL_BOUND, STAFF_EVENT_PIXEL_BOUND - 1.0)
 }
 
 /// `v ?? d` for a number.
@@ -1412,26 +1256,17 @@ fn clean(v: Option<&Value>, max: usize) -> String {
     let Some(s) = st(v) else {
         return String::new();
     };
-    let kept: String = s
-        .chars()
-        .filter(|c| !((*c as u32) <= 0x1f || matches!(c, '\u{7f}' | '<' | '>')))
-        .collect();
+    let kept: String = s.chars().filter(|c| !((*c as u32) <= 0x1f || matches!(c, '\u{7f}' | '<' | '>'))).collect();
     js_slice(js_trim(&kept), max)
 }
 
 /// staffEventLaw.js `staffEventKindOk`.
 fn staff_kind_ok(v: Option<&Value>) -> bool {
-    int_in(v, 0.0, STAFF_EVENT_KIND_MAX)
-        && !numf(v).is_some_and(|t| STAFF_EVENT_KINDS_BARRED.contains(&t))
+    int_in(v, 0.0, STAFF_EVENT_KIND_MAX) && !numf(v).is_some_and(|t| STAFF_EVENT_KINDS_BARRED.contains(&t))
 }
 
 /// staffEventLaw.js `staffTownPixelOk`.
-fn staff_town_pixel_ok(
-    px: Option<&Value>,
-    py: Option<&Value>,
-    loc: f64,
-    rg: Option<&Value>,
-) -> bool {
+fn staff_town_pixel_ok(px: Option<&Value>, py: Option<&Value>, loc: f64, rg: Option<&Value>) -> bool {
     let bay = int_in(px, 0.0, 999.0) && int_in(py, 0.0, 499.0);
     if loc >= 0.0 {
         bay
@@ -1450,10 +1285,7 @@ fn staff_event(ev: &Value) -> Option<Value> {
     }
     let loc = g("loc");
     let area = is(loc, STAFF_EVENT_AREA);
-    if !(area
-        || int_in(loc, 0.0, 9999.0)
-        || int_in(loc, STAFF_TOWN_INDEX_MIN, STAFF_EVENT_AREA - 1.0))
-    {
+    if !(area || int_in(loc, 0.0, 9999.0) || int_in(loc, STAFF_TOWN_INDEX_MIN, STAFF_EVENT_AREA - 1.0)) {
         return None;
     }
     if !staff_px(g("px")) || !staff_px(g("py")) {
@@ -1463,10 +1295,7 @@ fn staff_event(ev: &Value) -> Option<Value> {
         return None;
     }
     let mt = g("mt")?.as_array()?;
-    if mt.is_empty()
-        || mt.len() > STAFF_EVENT_KINDS_MAX
-        || !mt.iter().all(|t| staff_kind_ok(Some(t)))
-    {
+    if mt.is_empty() || mt.len() > STAFF_EVENT_KINDS_MAX || !mt.iter().all(|t| staff_kind_ok(Some(t))) {
         return None;
     }
     let n = numf(g("n")).filter(|_| int_in(g("n"), 1.0, STAFF_EVENT_TOTAL_MAX))?;
@@ -1474,12 +1303,7 @@ fn staff_event(ev: &Value) -> Option<Value> {
         return None;
     }
     if !int_in(g("bs"), STAFF_BOSS_SIZE_MIN, STAFF_BOSS_SIZE_MAX)
-        || !int_or_in(
-            g("bh"),
-            STAFF_BOSS_HEALTH_DEFAULT,
-            1.0,
-            STAFF_BOSS_HEALTH_MAX,
-        )
+        || !int_or_in(g("bh"), STAFF_BOSS_HEALTH_DEFAULT, 1.0, STAFF_BOSS_HEALTH_MAX)
         || !int_or_in(g("hp"), 0.0, 0.0, STAFF_BOSS_HP_MAX)
     {
         return None;
@@ -1522,9 +1346,7 @@ fn staff_event_in(v: &Value) -> Option<Value> {
         && int_or_in(g("fb"), 0.0, 0.0, 99.0)
         && int_or_in(g("h"), 0.0, 0.0, STAFF_EVENT_WORD_KILLS_MAX);
     // a flag is 0 or 1, or not said; null is said
-    let flags = ["s", "bu", "bk"]
-        .iter()
-        .all(|k| g(k).is_none() || is(g(k), 0.0) || is(g(k), 1.0));
+    let flags = ["s", "bu", "bk"].iter().all(|k| g(k).is_none() || is(g(k), 0.0) || is(g(k), 1.0));
     (ok && flags).then(|| {
         json!({
             "k": "w", "id": id, "px": cv(g("px")), "py": cv(g("py")), "n": cv(g("n")),
@@ -1577,18 +1399,15 @@ fn staff_event_out(v: &Value) -> Option<Value> {
     let id = staff_event_id(g("id"))?;
     match k {
         "end" => {
-            let why = st(g("why"))
-                .filter(|w| ["staff", "boss", "time", "done"].contains(w))
-                .unwrap_or("staff");
+            let why = st(g("why")).filter(|w| ["staff", "boss", "time", "done"].contains(w)).unwrap_or("staff");
             Some(json!({ "k": "end", "id": id, "why": why }))
         }
         "bd" => staff_board(g("top")).map(|top| json!({ "k": "bd", "id": id, "top": top })),
-        "rc" => st(g("r"))
-            .filter(|r| js_len(r) <= STAFF_RECEIPT_WIRE_MAX)
-            .map(|r| json!({ "k": "rc", "id": id, "r": r })),
+        "rc" => {
+            st(g("r")).filter(|r| js_len(r) <= STAFF_RECEIPT_WIRE_MAX).map(|r| json!({ "k": "rc", "id": id, "r": r }))
+        }
         _ => {
-            let ok =
-                int_in(g("n"), 0.0, STAFF_EVENT_TOTAL_MAX) && int_or_in(g("fc"), 0.0, 0.0, 99.0);
+            let ok = int_in(g("n"), 0.0, STAFF_EVENT_TOTAL_MAX) && int_or_in(g("fc"), 0.0, 0.0, 99.0);
             ok.then(|| {
                 json!({
                     "k": "st", "id": id, "n": cv(g("n")), "bd": bit(g("bd")), "bu": bit(g("bu")), "bk": bit(g("bk")),
@@ -1601,16 +1420,8 @@ fn staff_event_out(v: &Value) -> Option<Value> {
 
 // ---------------------------------------------------------------- staff teleports
 
-const STAFF_TP_ERRORS: [&str; 8] = [
-    "offline",
-    "ambiguous",
-    "busy",
-    "private",
-    "battle",
-    "unavailable",
-    "denied",
-    "frozen",
-];
+const STAFF_TP_ERRORS: [&str; 8] =
+    ["offline", "ambiguous", "busy", "private", "battle", "unavailable", "denied", "frozen"];
 const STAFF_TP_FALLBACKS: [&str; 2] = ["missing", "mismatch"];
 const GATE_COURTS_MAX: f64 = 16.0;
 const U32_MAX: f64 = 4_294_967_295.0;
@@ -1632,8 +1443,7 @@ fn tp_int(v: Option<&Value>, max: f64) -> bool {
 
 /// staffTeleport.js `point`.
 fn point(v: Option<&Value>, len: usize) -> bool {
-    v.and_then(Value::as_array)
-        .is_some_and(|a| a.len() == len && a.iter().all(|x| tp_finite(Some(x))))
+    v.and_then(Value::as_array).is_some_and(|a| a.len() == len && a.iter().all(|x| tp_finite(Some(x))))
 }
 
 /// staffTeleport.js `pixel`.
@@ -1644,9 +1454,7 @@ fn tp_pixel(v: Option<&Value>) -> bool {
 /// staffTeleport.js `label`.
 fn label(v: Option<&Value>) -> Option<&str> {
     st(v).filter(|s| {
-        !js_trim(s).is_empty()
-            && js_len(s) <= 64
-            && !s.chars().any(|c| (c as u32) <= 0x1f || c == '\u{7f}')
+        !js_trim(s).is_empty() && js_len(s) <= 64 && !s.chars().any(|c| (c as u32) <= 0x1f || c == '\u{7f}')
     })
 }
 
@@ -1677,10 +1485,7 @@ fn staff_layout(v: Option<&Value>) -> Option<String> {
     if parts.len() > 2 || !parts.iter().all(|p| pack(p)) {
         return None;
     }
-    let names: Vec<&str> = parts
-        .iter()
-        .map(|p| p.split('@').next().unwrap_or_default())
-        .collect();
+    let names: Vec<&str> = parts.iter().map(|p| p.split('@').next().unwrap_or_default()).collect();
     if names.len() == 2 && names.first() == names.get(1) {
         return None;
     }
@@ -1711,24 +1516,14 @@ fn gate_pixel_ok(d: Option<&Value>, px: Option<&Value>, py: Option<&Value>) -> b
     };
     let lane = (d / lim::GATE_LANE_SPAN_WIRE as f64).floor();
     let bay = int_in(px, 0.0, 999.0) && int_in(py, 0.0, 499.0);
-    (0.0..=8.0).contains(&lane)
-        && if lane == 0.0 {
-            bay
-        } else {
-            !bay && world_pixel_ok(px) && world_pixel_ok(py)
-        }
+    (0.0..=8.0).contains(&lane) && if lane == 0.0 { bay } else { !bay && world_pixel_ok(px) && world_pixel_ok(py) }
 }
 
 /// staffTeleport.js `validStaffDestination`.
 fn staff_destination(d: Option<&Value>) -> Option<Value> {
     let g = |k: &str| at(d, k);
     let pixel = g("pixel");
-    if !truthy(d)
-        || !tp_pixel(pixel)
-        || !point(g("pos"), 3)
-        || !tp_finite(g("yaw"))
-        || !tp_finite(g("pitch"))
-    {
+    if !truthy(d) || !tp_pixel(pixel) || !point(g("pos"), 3) || !tp_finite(g("yaw")) || !tp_finite(g("pitch")) {
         return None;
     }
     let mut out = json!({
@@ -1742,10 +1537,7 @@ fn staff_destination(d: Option<&Value>) -> Option<Value> {
             if !nullish(boat) {
                 let b = |k: &str| at(boat, k);
                 let owner = token(b("owner"))?;
-                if !tp_int(b("slot"), 255.0)
-                    || !point(b("local"), 3)
-                    || (!nullish(b("uid")) && !boat_uid(b("uid")))
-                {
+                if !tp_int(b("slot"), 255.0) || !point(b("local"), 3) || (!nullish(b("uid")) && !boat_uid(b("uid"))) {
                     return None;
                 }
                 let mut o = json!({ "owner": owner, "slot": cv(b("slot")) });
@@ -1760,12 +1552,10 @@ fn staff_destination(d: Option<&Value>) -> Option<Value> {
             let room_v = g("privateRoom");
             if !nullish(g("sailingCabin")) {
                 let cabin = sailing_cabin(g("sailingCabin"))?;
-                let uid = st(room_v)
-                    .and_then(private_interior_of)
-                    .and_then(|r| match r {
-                        Private::Boat(u) => Some(u),
-                        _ => None,
-                    });
+                let uid = st(room_v).and_then(private_interior_of).and_then(|r| match r {
+                    Private::Boat(u) => Some(u),
+                    _ => None,
+                });
                 let owner = token(g("cabinOwner"))?;
                 if uid.is_none() || uid != cabin["uid"].as_f64() {
                     return None;
@@ -1902,12 +1692,7 @@ fn staff_teleport_in(v: &Value) -> Option<Value> {
         Some("pull") if token(g("nonce")).is_some() => {
             let dest = staff_destination(g("dest"))?;
             let nonce = cv(g("nonce"));
-            if ["id", "acct", "name"]
-                .iter()
-                .filter(|k| !nullish(g(k)))
-                .count()
-                != 1
-            {
+            if ["id", "acct", "name"].iter().filter(|k| !nullish(g(k))).count() != 1 {
                 return None;
             }
             if let Some(id) = token(g("id")) {
@@ -1916,8 +1701,7 @@ fn staff_teleport_in(v: &Value) -> Option<Value> {
             if let Some(acct) = token(g("acct")) {
                 return Some(json!({ "k": "pull", "nonce": nonce, "acct": acct, "dest": dest }));
             }
-            label(g("name"))
-                .map(|n| json!({ "k": "pull", "nonce": nonce, "name": js_trim(n), "dest": dest }))
+            label(g("name")).map(|n| json!({ "k": "pull", "nonce": nonce, "name": js_trim(n), "dest": dest }))
         }
         Some("landed") if token(g("ticket")).is_some() => {
             let ticket = cv(g("ticket"));
@@ -1950,8 +1734,7 @@ fn staff_teleport_in(v: &Value) -> Option<Value> {
             if let Some(e) = error("error") {
                 return Some(json!({ "k": "answer", "ticket": ticket, "error": e }));
             }
-            staff_destination(g("dest"))
-                .map(|dest| json!({ "k": "answer", "ticket": ticket, "dest": dest }))
+            staff_destination(g("dest")).map(|dest| json!({ "k": "answer", "ticket": ticket, "dest": dest }))
         }
         _ => None,
     }
@@ -1969,8 +1752,7 @@ fn staff_teleport_out(v: &Value) -> Option<Value> {
         return Some(json!({ "k": "capture", "ticket": t }));
     }
     if let (Some("pull"), Some(t)) = (k, token(g("ticket"))) {
-        return staff_destination(g("dest"))
-            .map(|dest| json!({ "k": "pull", "ticket": t, "dest": dest }));
+        return staff_destination(g("dest")).map(|dest| json!({ "k": "pull", "ticket": t, "dest": dest }));
     }
     let nonce = token(g("nonce")).filter(|_| k == Some("result"))?;
     if let Some(e) = st(g("error")).filter(|e| STAFF_TP_ERRORS.contains(e)) {
@@ -1988,9 +1770,7 @@ fn staff_teleport_out(v: &Value) -> Option<Value> {
     if st(g("via")) == Some("note") {
         who["via"] = "note".into();
         who["note"] = party_pose(g("note"))?;
-        who["ag"] = safe(g("ag"))
-            .filter(|a| *a >= 0.0)
-            .map_or(num(0.0), |_| cv(g("ag")));
+        who["ag"] = safe(g("ag")).filter(|a| *a >= 0.0).map_or(num(0.0), |_| cv(g("ag")));
         return Some(who);
     }
     who["dest"] = staff_destination(g("dest"))?;
@@ -2020,16 +1800,13 @@ fn follow_out(v: &Value) -> Option<Value> {
         "on" | "gone" => Some(json!({ "k": k, "sub": sub })),
         "note" => {
             let p = party_pose(g("p"))?;
-            let ag = safe(g("ag"))
-                .filter(|a| *a >= 0.0)
-                .map_or(num(0.0), |_| cv(g("ag")));
+            let ag = safe(g("ag")).filter(|a| *a >= 0.0).map_or(num(0.0), |_| cv(g("ag")));
             Some(json!({ "k": "note", "sub": sub, "p": p, "ag": ag }))
         }
         _ => {
             // staffFollow.js validFollowSay, then a room a spectator can stand in
-            let room = st(g("room")).filter(|r| {
-                js_len(r) <= 128 && all(r, 1, usize::MAX, |c| word(c) || b":.,#@+-".contains(&c))
-            })?;
+            let room = st(g("room"))
+                .filter(|r| js_len(r) <= 128 && all(r, 1, usize::MAX, |c| word(c) || b":.,#@+-".contains(&c)))?;
             if !standing_room(g("room")) {
                 return None;
             }
@@ -2130,9 +1907,8 @@ const GRANT_KINDS: [(&str, f64); 16] = [
     ("star", 24.0),
     ("delve", 12.0),
 ];
-const GRANT_REFUSALS: [&str; 10] = [
-    "kind", "size", "bucket", "ceiling", "unsigned", "sender", "cell", "expired", "member", "marks",
-];
+const GRANT_REFUSALS: [&str; 10] =
+    ["kind", "size", "bucket", "ceiling", "unsigned", "sender", "cell", "expired", "member", "marks"];
 const GRANT_MODES: [&str; 3] = ["off", "measure", "enforce"];
 const GRANT_ASK_ID_MAX: f64 = 2_147_483_647.0;
 const GRANT_RENEW_MAX: usize = 32;
@@ -2150,11 +1926,7 @@ fn grant(v: &Value) -> Option<Value> {
         return None;
     }
     // roomOf(`/room/${q}`) === q: the room key's own shape
-    let q = st(g("q")).filter(|q| {
-        all(q, 1, 80, |c| {
-            c.is_ascii_alphanumeric() || b"_.,:+-".contains(&c)
-        })
-    })?;
+    let q = st(g("q")).filter(|q| all(q, 1, 80, |c| c.is_ascii_alphanumeric() || b"_.,:+-".contains(&c)))?;
     let a = st(g("a")).filter(|a| a.is_empty() || id_re(a))?;
     let [p0, p1] = g("p")?.as_array()?.as_slice() else {
         return None;
@@ -2242,13 +2014,7 @@ fn grant_out(v: &Value) -> Option<Value> {
             // a null in the list stands for itself; anything else must be a grant
             let grs = list
                 .iter()
-                .map(|x| {
-                    if x.is_null() {
-                        Some(Value::Null)
-                    } else {
-                        grant(x)
-                    }
-                })
+                .map(|x| if x.is_null() { Some(Value::Null) } else { grant(x) })
                 .collect::<Option<Vec<_>>>()?;
             Some(json!({ "k": kind, "id": id, "grs": grs }))
         }
@@ -2321,9 +2087,7 @@ fn watch_pixel_ok(x: Option<&Value>, y: Option<&Value>) -> bool {
 fn watch_valid(c: &Obj) -> bool {
     let g = |k: &str| c.get(k);
     let (i, e) = (safe(g("i")), safe(g("e")));
-    ["n", "k", "t", "o", "d", "b", "w"]
-        .iter()
-        .all(|k| !c.contains_key(*k))
+    ["n", "k", "t", "o", "d", "b", "w"].iter().all(|k| !c.contains_key(*k))
         && st(g("s")).is_some_and(id_re)
         && watch_pixel_ok(g("x"), g("y"))
         && int_in(g("c"), 0.0, U32_MAX)
@@ -2372,8 +2136,5 @@ pub fn read_maul_proof(v: &Value) -> Value {
 pub fn gs_pass_of(v: &Value) -> Value {
     st(at(Some(v), "gp"))
         .filter(|p| js_len(p) <= GS_PASS_MAX)
-        .map_or(
-            Value::Null,
-            |pass| json!({ "room": "world:12,34", "pass": pass }),
-        )
+        .map_or(Value::Null, |pass| json!({ "room": "world:12,34", "pass": pass }))
 }

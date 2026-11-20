@@ -80,6 +80,17 @@ impl NetWorld {
         self.view.place = place;
     }
 
+    /// The player is at the place on world pixel `(px, py)` (anywhere in Tamriel, negative west and north of the
+    /// Bay): outside it, or inside its dungeon of MAPS type `dungeon`. The pixel is the key; `names` (region,
+    /// location) are for display and come from the Bay's own tables where it has them, else they stay empty.
+    pub fn set_world_place(&mut self, px: i32, py: i32, dungeon: Option<u8>, names: Option<(String, String)>) {
+        let (region, location) = names.unwrap_or_default();
+        self.view.place = Some(match dungeon {
+            Some(kind) => Place::Dungeon { px, py, kind, region, location },
+            None => Place::Exterior { px, py, region, location },
+        });
+    }
+
     /// The mobiles the game shows, as the foe stream placed them.
     pub fn set_mobiles(&mut self, mobiles: Vec<Mobile>) {
         self.view.mobiles = mobiles;
@@ -95,11 +106,7 @@ impl NetWorld {
         if let relay::Event::Chat(line) = ev {
             let name = line.get("name").and_then(|v| v.as_str()).unwrap_or("");
             if let Some(text) = line.get("text").and_then(|v| v.as_str()) {
-                let said = if name.is_empty() {
-                    text.to_string()
-                } else {
-                    format!("{name}: {text}")
-                };
+                let said = if name.is_empty() { text.to_string() } else { format!("{name}: {text}") };
                 self.events.push(Event::Notice(said));
             }
         }
@@ -145,51 +152,26 @@ mod tests {
     #[test]
     fn keys_and_look_become_the_motors_input_and_acts_wait_for_the_game() {
         let mut w = NetWorld::new();
-        let keys = MoveKeys {
-            back: true,
-            left: true,
-            run: true,
-            ..MoveKeys::default()
-        };
+        let keys = MoveKeys { back: true, left: true, run: true, ..MoveKeys::default() };
         w.tick(
             1.0 / 60.0,
             &[
                 Intent::Move(keys),
-                Intent::Look {
-                    yaw: 0.5,
-                    pitch: -0.25,
-                },
+                Intent::Look { yaw: 0.5, pitch: -0.25 },
                 Intent::Jump,
                 Intent::Attack,
                 Intent::Hotbar(3),
             ],
         );
         let m = w.motor_input();
-        assert_eq!(
-            (m.forward, m.strafe, m.back, m.run, m.jump),
-            (-1.0, -1.0, true, true, true)
-        );
+        assert_eq!((m.forward, m.strafe, m.back, m.run, m.jump), (-1.0, -1.0, true, true, true));
         assert_eq!(w.look(), (0.5, -0.25));
         assert_eq!(w.take_acts(), vec![Intent::Attack, Intent::Hotbar(3)]);
         assert!(w.take_acts().is_empty());
-        w.tick(
-            1.0 / 60.0,
-            &[Intent::Look {
-                yaw: f32::NAN,
-                pitch: 0.0,
-            }],
-        );
+        w.tick(1.0 / 60.0, &[Intent::Look { yaw: f32::NAN, pitch: 0.0 }]);
         let m = w.motor_input();
-        assert_eq!(
-            (m.forward, m.jump),
-            (-1.0, false),
-            "keys hold, a jump is one tick"
-        );
-        assert_eq!(
-            w.view().pose.yaw,
-            0.5,
-            "a look that is not a number is no look"
-        );
+        assert_eq!((m.forward, m.jump), (-1.0, false), "keys hold, a jump is one tick");
+        assert_eq!(w.view().pose.yaw, 0.5, "a look that is not a number is no look");
     }
 
     #[test]
@@ -216,5 +198,13 @@ mod tests {
         assert_eq!(w.view().hud.health, (5.0, 10.0));
         assert_eq!(w.view().hud.magicka, (1.0, 2.0));
         assert_eq!(w.drain_events(), vec![Event::Notice("Ada: hail".into())]);
+        // past the Bay: the pixel alone keys the place, no names needed
+        w.set_world_place(-40, 1200, Some(3), None);
+        assert_eq!(
+            w.view().place,
+            Some(Place::Dungeon { px: -40, py: 1200, kind: 3, region: String::new(), location: String::new() })
+        );
+        w.set_world_place(213, 340, None, Some(("Daggerfall".into(), "Daggerfall".into())));
+        assert_eq!(w.view().place.as_ref().and_then(Place::pixel), Some((213, 340)));
     }
 }

@@ -9,8 +9,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 fn fixture() -> Value {
-    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../conformance/fixtures/net/relay3.json");
+    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance/fixtures/net/relay3.json");
     let text = std::fs::read_to_string(&p)
         .unwrap_or_else(|e| panic!("{}: {e} (run node conformance/net.relay3.mjs)", p.display()));
     serde_json::from_str(&text).expect("fixture is JSON")
@@ -53,19 +52,12 @@ fn call(r: &mut RelaySession, f: &str, a: &[Value], at: f64) -> Value {
     let arg = |i: usize| a.get(i).cloned().unwrap_or(Value::Null);
     let st = |i: usize| a.get(i).and_then(Value::as_str).unwrap_or("").to_string();
     let cell = |i: usize| a.get(i).and_then(Value::as_str).map(str::to_string);
-    let opt = |i: usize, k: &str| {
-        a.get(i)
-            .and_then(|o| o.get(k))
-            .cloned()
-            .unwrap_or(Value::Null)
-    };
+    let opt = |i: usize, k: &str| a.get(i).and_then(|o| o.get(k)).cloned().unwrap_or(Value::Null);
     let b = |x: bool| json!(x);
     match f {
         "sendFoes" => b(r.send_foes(&arg(0), at)),
         "sendOwnFoes" => b(r.send_own_foes(&arg(0), at)),
-        "sendPark" => r
-            .send_park(&arg(0), cell(1).as_deref(), at)
-            .map_or(json!(false), |w| json!(w)),
+        "sendPark" => r.send_park(&arg(0), cell(1).as_deref(), at).map_or(json!(false), |w| json!(w)),
         "sendCaravan" => b(r.send_caravan(&arg(0), at)),
         "sendHit" => b(r.send_hit(&arg(0), at)),
         "sendTrade" => b(r.send_directed("trade", &arg(0), at)),
@@ -78,12 +70,7 @@ fn call(r: &mut RelaySession, f: &str, a: &[Value], at: f64) -> Value {
         "sendWild" => b(r.send_wild(&arg(0), opt_str(&opt(1, "room")), at)),
         "setWildZone" => {
             let z = arg(0).as_i64().unwrap_or(0);
-            r.set_wild_zone(
-                z,
-                arg(1).as_bool().unwrap_or(false),
-                arg(2).as_bool().unwrap_or(false),
-                at,
-            );
+            r.set_wild_zone(z, arg(1).as_bool().unwrap_or(false), arg(2).as_bool().unwrap_or(false), at);
             Value::Null
         }
         "setWildFlag" => {
@@ -141,9 +128,7 @@ fn call(r: &mut RelaySession, f: &str, a: &[Value], at: f64) -> Value {
         "sendGuildOut" => b(r.send_guild_out(&st(0), at)),
         "sendHomeOrder" => b(r.send_home_order(&st(0), at)),
         "sendRenownOrder" => b(r.send_renown_order(&st(0), &arg(1), at)),
-        "heldRenown" => r
-            .held_renown(at)
-            .map_or(Value::Null, |(order, lv)| json!({"order": order, "lv": lv})),
+        "heldRenown" => r.held_renown(at).map_or(Value::Null, |(order, lv)| json!({"order": order, "lv": lv})),
         "sendRed" => b(r.send_red(&st(0), at)),
         "sendDm" => b(r.send_dm(&st(0), at)),
         "sendStage" => b(r.send_stage(&st(0), at)),
@@ -177,12 +162,8 @@ fn step(r: &mut RelaySession, step: &Value, at: f64) -> Value {
         "tick" => r.tick(at),
         "solo" => r.solo = step["on"].as_bool().unwrap(),
         "halo" => {
-            let rooms: Vec<String> = step["rooms"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(|v| v.as_str().unwrap().to_string())
-                .collect();
+            let rooms: Vec<String> =
+                step["rooms"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
             r.set_halo(&rooms, at);
         }
         "call" => return call(r, &s(step, "fn"), step["args"].as_array().unwrap(), at),
@@ -192,12 +173,7 @@ fn step(r: &mut RelaySession, step: &Value, at: f64) -> Value {
                 r.on_message(sock, &serde_json::to_string(d).unwrap(), at);
             }
         }
-        "close" => r.on_close(
-            sock,
-            step["code"].as_u64().unwrap() as u16,
-            step["reason"].as_str().unwrap_or(""),
-            at,
-        ),
+        "close" => r.on_close(sock, step["code"].as_u64().unwrap() as u16, step["reason"].as_str().unwrap_or(""), at),
         op => panic!("unknown step {op}"),
     }
     Value::Null
@@ -209,21 +185,13 @@ fn relay3_sessions_match_the_js() {
     let wall = f["wall"].as_f64().unwrap();
     for sc in f["scenarios"].as_array().unwrap() {
         let name = s(sc, "name");
-        let rands: Vec<f64> = sc["rands"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|v| v.as_f64().unwrap())
-            .collect();
+        let rands: Vec<f64> = sc["rands"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
         let total = rands.len();
         let drawn = Arc::new(Mutex::new(0usize));
         let d2 = drawn.clone();
         let rand = Box::new(move || {
             let mut i = d2.lock().unwrap();
-            let v = rands
-                .get(*i)
-                .copied()
-                .unwrap_or_else(|| panic!("more draws than the JS made"));
+            let v = rands.get(*i).copied().unwrap_or_else(|| panic!("more draws than the JS made"));
             *i += 1;
             v
         });
@@ -239,20 +207,12 @@ fn relay3_sessions_match_the_js() {
             wire2: false,
             mints: false,
         };
-        let mut r = RelaySession::new(
-            config,
-            rand,
-            Arc::new(Mutex::new(ReconnectWave::new())),
-            Box::new(move || wall),
-            None,
-        );
+        let mut r =
+            RelaySession::new(config, rand, Arc::new(Mutex::new(ReconnectWave::new())), Box::new(move || wall), None);
         r.set_hears(Box::new(|sub| sub != Some("acct-blocked")));
         r.set_owner_tm(Box::new(|| Some(4321.0)));
         if let Some(passes) = sc["siege"].as_array() {
-            let mut passes: Vec<Option<String>> = passes
-                .iter()
-                .map(|p| p.as_str().map(str::to_string))
-                .collect();
+            let mut passes: Vec<Option<String>> = passes.iter().map(|p| p.as_str().map(str::to_string)).collect();
             passes.reverse();
             r.set_siege_pass(Box::new(move |_| passes.pop().flatten()));
         }
@@ -263,14 +223,11 @@ fn relay3_sessions_match_the_js() {
             let mut out = Vec::new();
             for e in r.take_effects() {
                 match e {
-                    Effect::Open { sock, url } => {
-                        out.push(json!({"op": "open", "sock": sock, "url": url}))
+                    Effect::Open { sock, url } => out.push(json!({"op": "open", "sock": sock, "url": url})),
+                    Effect::Send { sock, text } => out.push(json!({"op": "send", "sock": sock, "text": text})),
+                    Effect::Close { sock, code, reason } => {
+                        out.push(json!({"op": "close", "sock": sock, "code": code, "reason": reason}))
                     }
-                    Effect::Send { sock, text } => {
-                        out.push(json!({"op": "send", "sock": sock, "text": text}))
-                    }
-                    Effect::Close { sock, code, reason } => out
-                        .push(json!({"op": "close", "sock": sock, "code": code, "reason": reason})),
                     other => panic!("{name}: no minter here, got {other:?}"),
                 }
             }
@@ -278,14 +235,10 @@ fn relay3_sessions_match_the_js() {
                 .take_events()
                 .into_iter()
                 .filter_map(|e| match e {
-                    Event::Feature { on, args } => {
-                        Some(json!({"ev": "feat", "on": on, "args": args}))
-                    }
+                    Event::Feature { on, args } => Some(json!({"ev": "feat", "on": on, "args": args})),
                     Event::World(d) => Some(json!({"ev": "feat", "on": "onWorld", "args": [d]})),
                     Event::Chat(line) => Some(json!({"ev": "chat", "line": line})),
-                    Event::Law { kind, value } => {
-                        Some(json!({"ev": "law", "kind": kind, "value": value}))
-                    }
+                    Event::Law { kind, value } => Some(json!({"ev": "law", "kind": kind, "value": value})),
                     _ => None,
                 })
                 .collect();
@@ -297,11 +250,7 @@ fn relay3_sessions_match_the_js() {
                 assert_eq!(num(&state(&r, at)), num(want), "{ctx}: state");
             }
         }
-        assert_eq!(
-            *drawn.lock().unwrap(),
-            total,
-            "{name}: every draw the JS made"
-        );
+        assert_eq!(*drawn.lock().unwrap(), total, "{name}: every draw the JS made");
     }
 }
 
@@ -320,28 +269,17 @@ fn a_held_yard_order_goes_on_the_tick_it_is_due() {
         wire2: false,
         mints: false,
     };
-    let mut r = RelaySession::new(
-        config,
-        Box::new(|| 0.5),
-        Arc::new(Mutex::new(ReconnectWave::new())),
-        Box::new(|| 0.0),
-        None,
-    );
+    let mut r =
+        RelaySession::new(config, Box::new(|| 0.5), Arc::new(Mutex::new(ReconnectWave::new())), Box::new(|| 0.0), None);
     let yards = |r: &mut RelaySession| {
         r.take_effects()
             .into_iter()
-            .filter(
-                |e| matches!(e, Effect::Send { text, .. } if text.starts_with("{\"t\":\"yard\"")),
-            )
+            .filter(|e| matches!(e, Effect::Send { text, .. } if text.starts_with("{\"t\":\"yard\"")))
             .count()
     };
     r.join("chat:world", None, 0.0);
     r.on_open(1, 10.0);
-    r.on_message(
-        1,
-        r#"{"t":"welcome","v":"world350","yd":1,"peers":[],"n":1}"#,
-        20.0,
-    );
+    r.on_message(1, r#"{"t":"welcome","v":"world350","yd":1,"peers":[],"n":1}"#, 20.0);
     r.take_effects();
     assert!(r.carry_yard_order("a", 100.0));
     assert!(!r.carry_yard_order("b", 150.0));
@@ -354,10 +292,6 @@ fn a_held_yard_order_goes_on_the_tick_it_is_due() {
     assert_eq!(yards(&mut r), 1, "on the first tick past it");
     assert_eq!(r.yard_due(), Some(1350.0));
     r.tick(5000.0);
-    assert_eq!(
-        yards(&mut r),
-        1,
-        "a late tick sends it late, never loses it"
-    );
+    assert_eq!(yards(&mut r), 1, "a late tick sends it late, never loses it");
     assert_eq!(r.yard_due(), None);
 }

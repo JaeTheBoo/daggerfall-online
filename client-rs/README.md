@@ -16,6 +16,10 @@ The server decides, the client displays: this client sends intents and shows the
     cd client-rs
     node conformance/run-all.mjs   # writes conformance/fixtures from the JS
     cargo test
+- `crates/dfo-items`: the item rules the client shows and predicts with (templates, materials, worth, stacks,
+  weights, equip slots, the card's words, the powers' lines, the piece book's print), held to the JS by
+  `conformance/items.fixture.mjs`. `data/templates.json` and `data/powers.json` are that fixture's
+  `templates.json` and `powers.json`: after the JS changes them, copy them over (a test fails until they match).
 
 ## The relay wire (`dfo-wire::relay`)
 
@@ -75,6 +79,64 @@ step: every frame, socket, minter call, result and state must match the JS's.
 - `crates/dfo-ui`: the 2D layer: classic fonts, text layout, HUD. `crates/dfo-audio`: sound effects, the FM music
   synth and the mixer (`device` feature for real output; needs libasound2-dev on Linux).
 - `crates/dfo-intent`: the seam between the window and the world: `WorldSource`, `Intent` and the plain world types.
+Motor and math: `conformance/math.fixture.mjs` draws V8 Math results; `conformance/motor.fixture.mjs` drives the JS
+PlayerMotor the way the game server's shadow does and records its state every frame. `crates/dfo-motor` must match both
+bit for bit. For a long random soak: `MOTOR_SOAK=/tmp/soak MOTOR_SOAK_N=400 node conformance/motor.fixture.mjs`, then
+`MOTOR_FIXTURES=/tmp/soak cargo test -p dfo-motor --test motor`.
+The motor and camera fixtures commit their inputs and one FNV-1a 64 digest of the expected state per frame or row, not
+the state itself. The soak commands above still work. With `MOTOR_FIXTURE_FULL=1` the fixture scripts also write the
+full expected states to the git-ignored `conformance/fixtures/motor-full/` and `camera-full/` (a soak's to
+`<dir>/full.json`), and the tests then name the first field that differs.
+## dfo-sheet
+`crates/dfo-sheet`: the character sheet rules (attributes, skills, levels, derived stats, effects as shown, the sheet
+slice), matched to the JS bit for bit over generated characters by `conformance/sheet.fixture.mjs`. Its fixtures are
+written by `node conformance/run-all.mjs` and stay out of git.
+It also holds classic Daggerfall's random stream (`dfrandom.rs`, from `src/formats/dfRandom.js`) and the faction
+ruler draws that use it; the caller owns the stream.
+Every field of a save is read the way the JS reads it (`jsval.rs`): `null`, booleans, odd numbers and old negative
+words. `characters-odd.json` checks such saves against the JS; `characters-odd-types.json` (strings, arrays and
+objects in number fields) checks that every rule runs on them.
+## The item law, names and sigils (`dfo-items`)
+- `conformance/itemlaw.fixture.mjs` writes the item law's tables (`data/law.json`) and its answers on a few thousand
+  honest and forged items. `dfo_items::law::WireLaw` answers the gs wire's `room::ItemLaw` with that law, and the gs
+  claim cases get the JS verdicts through it. A book's file price reads the file through `law::ArenaData`.
+- `conformance/itemnames.fixture.mjs` writes the name filter's Unicode tables and the names' data (`data/names.json`),
+  and the JS's answers on texts, items and painting draws. Names are the default locale's (English).
+- `conformance/sigils.fixture.mjs` writes the sigil stages and the sets' words at each stage (`data/sigils.json`), and
+  the JS's answers on sigils and worn sets.
+- The DFRandom draws (`dfo_items::dfrandom`, `dfo_items::painting`) are bit-exact with `formats/dfRandom.js`. A
+  painting's PAINT.DAT records and TEXT.RSC variant counts come through `painting::PaintSource`.
+After the JS changes a table, copy the fixture's file over the crate's `data/` copy: a test fails until they match.
+- Item names in other languages: `dfo_items::locale::LocaleText` holds a locale's string tables (loaded from DFU-format
+  CSV) and MAGIC.DEF's names. `fixtures/itemnames/locales.json` holds the JS's names for every locale in `locales/`.
+
+Motor and math: `conformance/math.fixture.mjs` draws V8 Math results; `conformance/motor.fixture.mjs` drives the JS
+PlayerMotor the way the game server's shadow does and records its state every frame. `crates/dfo-motor` must match both
+bit for bit. For a long random soak: `MOTOR_SOAK=/tmp/soak MOTOR_SOAK_N=400 node conformance/motor.fixture.mjs`, then
+`MOTOR_FIXTURES=/tmp/soak cargo test -p dfo-motor --test motor`.
+
+The motor and camera fixtures commit their inputs and one FNV-1a 64 digest of the expected state per frame or row, not
+the state itself. The soak commands above still work. With `MOTOR_FIXTURE_FULL=1` the fixture scripts also write the
+full expected states to the git-ignored `conformance/fixtures/motor-full/` and `camera-full/` (a soak's to
+`<dir>/full.json`), and the tests then name the first field that differs.
+
+## dfo-combat
+
+`crates/dfo-combat`: the combat rules the client shows and predicts (the weapon machine and the swing's clock, the
+first-person weapon's view state, spell hands, techniques, two hands, reach and target picking, guns and shafts, blood
+timing, combat feel, the terms a blow carries, and the hit and damage chains the JS client still rolls), each held to the
+JS bit for bit by a `conformance/combat_*.fixture.mjs`. Its fixtures are seeded, written by `node conformance/run-all.mjs`
+and stay out of git. `crates/dfo-combat/README.md` lists the modules and the CLIENT-DECIDES places.
+## dfo-magic
+`crates/dfo-magic`: the magic rules the client shows and predicts - spell costs (both of DFU's formulas), the spell
+maker's limits and Buy ladder, a shop's and the maker's prices, a school's potency, the cast rate and the casting
+hands' frames, the ready gate, alchemy (DFU's twenty potions, a brew's spend, count and Potent chance) and the item
+maker's ladder. `conformance/magic.fixture.mjs` runs the JS over generated inputs; its fixtures stay out of git.
+The maker's effect list and the potion tables are the JS's own data, kept in `crates/dfo-magic/data/` and checked
+against the fixture. SPELLS.STD and MAGIC.DEF are read by dfo-assets and handed in through `record::SpellFiles`.
+The enchantment catalogue's costs, the item templates' points, the jeweller's recipes and the arcane paths are
+embedded the same way (`enchanting-data.json`, `paths-data.json`); the port's registered templates are the caller's
+(`enchant::Templates`).
 - `crates/dfo-intent`: the seam the network crates fill: `WorldSource`, `Intent` (requests only), `Place` keyed by
   world pixel (TAMRIEL-WIDE). `dfo-app` flags: `--place`, `--dungeon` (`Region/Location` in the Bay or `px,py`),
   `--block`, `--town`, `--snapshot <png>`, `--no-intro`.

@@ -11,8 +11,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 fn fixture() -> Value {
-    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../conformance/fixtures/net/relay2.json");
+    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance/fixtures/net/relay2.json");
     let text = std::fs::read_to_string(&p)
         .unwrap_or_else(|e| panic!("{}: {e} (run node conformance/net.relay2.mjs)", p.display()));
     serde_json::from_str(&text).expect("fixture is JSON")
@@ -50,18 +49,7 @@ fn state(r: &RelaySession) -> Value {
     let halo: Vec<Value> = r
         .halo_rooms()
         .iter()
-        .filter_map(|room| {
-            r.halo(room).map(|h| {
-                json!([
-                    room,
-                    h.status.as_str(),
-                    h.retry_at,
-                    h.backoff,
-                    h.cover,
-                    h.ly
-                ])
-            })
-        })
+        .filter_map(|room| r.halo(room).map(|h| json!([room, h.status.as_str(), h.retry_at, h.backoff, h.cover, h.ly])))
         .collect();
     let (healthy, epoch) = r.yard_state();
     json!({
@@ -94,30 +82,20 @@ fn step(r: &mut RelaySession, step: &Value, at: f64) -> Value {
         }
         "death" => return json!(r.send_death(at)),
         "halo" => {
-            let rooms: Vec<String> = step["rooms"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(|v| v.as_str().unwrap().to_string())
-                .collect();
+            let rooms: Vec<String> =
+                step["rooms"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
             r.set_halo(&rooms, at);
         }
         "crosses" => {
             let room = s(step, "room");
-            return json!([
-                r.crosses_now(&room, at),
-                r.in_room(&room),
-                r.cover_of(&room)
-            ]);
+            return json!([r.crosses_now(&room, at), r.in_room(&room), r.cover_of(&room)]);
         }
         "rehello" => return json!(r.rehello(at)),
         "lease" => return json!(r.send_lease(&s(step, "l"), at)),
         "yard" => return json!(r.carry_yard_order(&s(step, "order"), at)),
         "look" => return json!(r.set_look(&step["look"], at)),
         "table" => return json!(r.send_table(&s(step, "game"), &step["word"], at)),
-        "world" => {
-            return json!(r.send_world(&step["data"], step["final"].as_bool().unwrap_or(false), at))
-        }
+        "world" => return json!(r.send_world(&step["data"], step["final"].as_bool().unwrap_or(false), at)),
         "sopen" => r.on_open(sock, at),
         "msg" => {
             let text = match &step["data"] {
@@ -126,12 +104,7 @@ fn step(r: &mut RelaySession, step: &Value, at: f64) -> Value {
             };
             r.on_message(sock, &text, at);
         }
-        "close" => r.on_close(
-            sock,
-            step["code"].as_u64().unwrap() as u16,
-            step["reason"].as_str().unwrap_or(""),
-            at,
-        ),
+        "close" => r.on_close(sock, step["code"].as_u64().unwrap() as u16, step["reason"].as_str().unwrap_or(""), at),
         "error" => r.on_error(sock),
         op => panic!("unknown step {op}"),
     }
@@ -145,21 +118,13 @@ fn relay2_sessions_match_the_js() {
     for sc in f["scenarios"].as_array().unwrap() {
         let name = s(sc, "name");
         let minter = &sc["minter"];
-        let rands: Vec<f64> = sc["rands"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|v| v.as_f64().unwrap())
-            .collect();
+        let rands: Vec<f64> = sc["rands"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
         let total = rands.len();
         let drawn = Arc::new(Mutex::new(0usize));
         let d2 = drawn.clone();
         let rand = Box::new(move || {
             let mut i = d2.lock().unwrap();
-            let v = rands
-                .get(*i)
-                .copied()
-                .unwrap_or_else(|| panic!("more draws than the JS made"));
+            let v = rands.get(*i).copied().unwrap_or_else(|| panic!("more draws than the JS made"));
             *i += 1;
             v
         });
@@ -182,13 +147,8 @@ fn relay2_sessions_match_the_js() {
         });
         let answers: Vec<Value> = minter["answers"].as_array().cloned().unwrap_or_default();
         let mut minted = 0usize;
-        let mut r = RelaySession::new(
-            config,
-            rand,
-            Arc::new(Mutex::new(ReconnectWave::new())),
-            Box::new(move || wall),
-            hooks,
-        );
+        let mut r =
+            RelaySession::new(config, rand, Arc::new(Mutex::new(ReconnectWave::new())), Box::new(move || wall), hooks);
         if sc["mayChat"].as_bool() == Some(true) {
             r.set_may_chat(Box::new(|line| !line.contains("bad")));
         }
@@ -204,30 +164,18 @@ fn relay2_sessions_match_the_js() {
                 }
                 for e in effects {
                     match e {
-                        Effect::Open { sock, url } => {
-                            out.push(json!({"op": "open", "sock": sock, "url": url}))
+                        Effect::Open { sock, url } => out.push(json!({"op": "open", "sock": sock, "url": url})),
+                        Effect::Send { sock, text } => out.push(json!({"op": "send", "sock": sock, "text": text})),
+                        Effect::Close { sock, code, reason } => {
+                            out.push(json!({"op": "close", "sock": sock, "code": code, "reason": reason}))
                         }
-                        Effect::Send { sock, text } => {
-                            out.push(json!({"op": "send", "sock": sock, "text": text}))
-                        }
-                        Effect::Close { sock, code, reason } => out.push(
-                            json!({"op": "close", "sock": sock, "code": code, "reason": reason}),
-                        ),
-                        Effect::Opened { room, tok } => {
-                            out.push(json!({"op": "opened", "room": room, "tok": tok}))
-                        }
-                        Effect::Unopened { room, tok } => {
-                            out.push(json!({"op": "unopened", "room": room, "tok": tok}))
-                        }
+                        Effect::Opened { room, tok } => out.push(json!({"op": "opened", "room": room, "tok": tok})),
+                        Effect::Unopened { room, tok } => out.push(json!({"op": "unopened", "room": room, "tok": tok})),
                         Effect::Mint { sock, room } => {
                             let a = &answers[minted.min(answers.len() - 1)];
                             minted += 1;
                             let tok = a["tok"].as_str().map(str::to_string);
-                            let why = if tok.is_some() {
-                                None
-                            } else {
-                                a["why"].as_str().map(str::to_string)
-                            };
+                            let why = if tok.is_some() { None } else { a["why"].as_str().map(str::to_string) };
                             out.push(json!({"op": "mint", "room": room, "tok": tok, "why": why}));
                             r.on_minted(sock, tok, why, at);
                         }
@@ -241,12 +189,10 @@ fn relay2_sessions_match_the_js() {
                     Event::Chat(line) => Some(json!({"ev": "chat", "line": line})),
                     Event::Host { id, mine } => Some(json!({"ev": "host", "id": id, "mine": mine})),
                     Event::Superseded => Some(json!({"ev": "superseded"})),
-                    Event::PeerDeath {
-                        id, room, intro, ..
-                    } => Some(json!({"ev": "death", "id": id, "room": room, "intro": intro})),
-                    Event::Law { kind, value } => {
-                        Some(json!({"ev": "law", "kind": kind, "value": value}))
+                    Event::PeerDeath { id, room, intro, .. } => {
+                        Some(json!({"ev": "death", "id": id, "room": room, "intro": intro}))
                     }
+                    Event::Law { kind, value } => Some(json!({"ev": "law", "kind": kind, "value": value})),
                     Event::Lease(l) => Some(json!({"ev": "lease", "l": l})),
                     Event::YardWords(words) => Some(json!({"ev": "yard", "words": words})),
                     _ => None,
@@ -258,20 +204,12 @@ fn relay2_sessions_match_the_js() {
             assert_eq!(num(&state(&r)), num(&rec["state"]), "{ctx}: state");
             assert_eq!(num(&ret), num(&rec["ret"]), "{ctx}: answer");
         }
-        assert_eq!(
-            *drawn.lock().unwrap(),
-            total,
-            "{name}: every draw the JS made"
-        );
+        assert_eq!(*drawn.lock().unwrap(), total, "{name}: every draw the JS made");
     }
 }
 
 fn f64s(v: &Value) -> Vec<f64> {
-    v.as_array()
-        .unwrap()
-        .iter()
-        .map(|x| x.as_f64().unwrap())
-        .collect()
+    v.as_array().unwrap().iter().map(|x| x.as_f64().unwrap()).collect()
 }
 
 #[test]
@@ -285,11 +223,7 @@ fn smoothing_matches_the_js_samples() {
         let got = match sm["fn"].as_str().unwrap() {
             "cadenceOf" => json!(smooth::cadence_of(&f64s(&a[0]))),
             "cushionOf" => json!(smooth::cushion_of(&f64s(&a[0]), fl(1))),
-            "segmentFor" => json!(smooth::segment_for(
-                a[0].as_f64(),
-                fl(1),
-                a[2].as_bool().unwrap()
-            )),
+            "segmentFor" => json!(smooth::segment_for(a[0].as_f64(), fl(1), a[2].as_bool().unwrap())),
             "rateFor" => json!(smooth::rate_for(fl(0), fl(1), fl(2), fl(3))),
             "lerpPose" => smooth::lerp_pose(Some(&a[0]).filter(|v| !v.is_null()), &a[1], fl(2)),
             "poseAlong" => {
@@ -297,10 +231,7 @@ fn smoothing_matches_the_js_samples() {
                     .as_array()
                     .unwrap()
                     .iter()
-                    .map(|w| Waypoint {
-                        pose: w["pose"].clone(),
-                        c: w["c"].as_f64().unwrap(),
-                    })
+                    .map(|w| Waypoint { pose: w["pose"].clone(), c: w["c"].as_f64().unwrap() })
                     .collect();
                 smooth::pose_along(&path, fl(1)).unwrap_or(Value::Null)
             }

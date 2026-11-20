@@ -114,10 +114,7 @@ impl RelaySession {
         if Some(r) == self.room.as_deref() {
             self.open_ws()
         } else {
-            self.halo
-                .get(r)
-                .filter(|h| h.status == HaloStatus::Open)
-                .and_then(|h| h.ws)
+            self.halo.get(r).filter(|h| h.status == HaloStatus::Open).and_then(|h| h.ws)
         }
     }
 
@@ -131,10 +128,7 @@ impl RelaySession {
         rs.extend(self.halo.keys().cloned());
         rs.iter()
             .filter(|r| self.rooms.get(*r).is_some_and(|s| s.contains(id)))
-            .find_map(|r| {
-                self.room_sock(r)
-                    .filter(|w| said || self.welcomed.contains(w))
-            })
+            .find_map(|r| self.room_sock(r).filter(|w| said || self.welcomed.contains(w)))
     }
 
     /// `reachesPeer(id)`.
@@ -147,8 +141,7 @@ impl RelaySession {
         if self.mine(cell) {
             self.ok(k)
         } else {
-            self.halo_for(cell)
-                .is_some_and(|h| h.oks.get(k).copied().unwrap_or(false))
+            self.halo_for(cell).is_some_and(|h| h.oks.get(k).copied().unwrap_or(false))
         }
     }
 
@@ -157,9 +150,7 @@ impl RelaySession {
         if self.mine(cell) {
             self.open_ws()
         } else {
-            self.halo_for(cell)
-                .filter(|h| h.status == HaloStatus::Open)
-                .and_then(|h| h.ws)
+            self.halo_for(cell).filter(|h| h.status == HaloStatus::Open).and_then(|h| h.ws)
         }
     }
 
@@ -206,14 +197,11 @@ impl RelaySession {
             if f.is_some_and(|f| !f.is_array()) {
                 return false;
             }
-            let it = f
-                .and_then(Value::as_array)
-                .is_some_and(|l| l.iter().any(|r| r.get("it").is_some()));
+            let it = f.and_then(Value::as_array).is_some_and(|l| l.iter().any(|r| r.get("it").is_some()));
             if it && !self.ok("foeInventory") {
                 return false;
             }
-            let room_ok =
-                rooms::is_cell_room(&room) || (self.is_host() && rooms::is_world_room(&room));
+            let room_ok = rooms::is_cell_room(&room) || (self.is_host() && rooms::is_world_room(&room));
             match self.primary_welcomed() {
                 Some(w) if room_ok => w,
                 _ => return false,
@@ -241,19 +229,10 @@ impl RelaySession {
 
     /// `sendPark(data, cell)`: a parked team's word - to the cell that holds it when I hold one, else my room.
     /// Answers `"cell"`, `"room"` or None.
-    pub fn send_park(
-        &mut self,
-        data: &Value,
-        cell: Option<&str>,
-        now: f64,
-    ) -> Option<&'static str> {
+    pub fn send_park(&mut self, data: &Value, cell: Option<&str>, now: f64) -> Option<&'static str> {
         let c = data.get("c");
         let a = data.get("a");
-        if !self.ok("park")
-            || !obj(data)
-            || !c.is_some_and(Value::is_string)
-            || a.is_some_and(|a| !a.is_array())
-        {
+        if !self.ok("park") || !obj(data) || !c.is_some_and(Value::is_string) || a.is_some_and(|a| !a.is_array()) {
             return None;
         }
         let primary = self.primary_welcomed();
@@ -271,11 +250,7 @@ impl RelaySession {
             _ => return None,
         };
         let b = self.gated("park", now)?;
-        let out = if a.is_some() && !in_cell {
-            json!({"c": c, "a": a})
-        } else {
-            data.clone()
-        };
+        let out = if a.is_some() && !in_cell { json!({"c": c, "a": a}) } else { data.clone() };
         self.raw_send(ws, stringify(&json!({"t": "park", "data": out})), now);
         self.spend("park", b);
         self.stats.sent += 1;
@@ -316,9 +291,7 @@ impl RelaySession {
         let cell = rooms::is_cell_room(&room);
         let owned = !cell && data.get("own").and_then(Value::as_f64) == Some(1.0);
         let owner = laws::hit_owner_of(data);
-        let peer_ok = owner
-            .as_ref()
-            .is_some_and(|o| *o != self.id && self.peers.contains_key(o));
+        let peer_ok = owner.as_ref().is_some_and(|o| *o != self.id && self.peers.contains_key(o));
         let refused = if owned {
             !self.ok("own") || !rooms::is_world_room(&room) || !peer_ok
         } else if cell {
@@ -331,10 +304,7 @@ impl RelaySession {
         }
         let ws = if cell {
             let owner = owner.unwrap_or_default();
-            let k = data
-                .get("k")
-                .and_then(Value::as_str)
-                .map_or(room.clone(), str::to_string);
+            let k = data.get("k").and_then(Value::as_str).map_or(room.clone(), str::to_string);
             let mut rs = vec![k, room.clone()];
             rs.extend(self.halo.keys().cloned());
             let via = rs.iter().find_map(|r| {
@@ -375,11 +345,7 @@ impl RelaySession {
     /// `sendTrade`, `sendCast`, `sendCard`, `sendPage`, `sendWed`: a word to one peer, down the socket it is heard on.
     pub fn send_directed(&mut self, t: &str, data: &Value, now: f64) -> bool {
         let (d, flag, max) = match t {
-            "trade" => (
-                directed::valid_trade_data(data),
-                "trade",
-                L::TRADE_FRAME_MAX,
-            ),
+            "trade" => (directed::valid_trade_data(data), "trade", L::TRADE_FRAME_MAX),
             "cast" => (directed::valid_cast_data(data), "cast", L::CAST_FRAME_MAX),
             "card" => (directed::valid_card_data(data), "card", L::CARD_FRAME_MAX),
             "page" => (directed::valid_page_data(data), "page", L::PAGE_FRAME_MAX),
@@ -389,11 +355,7 @@ impl RelaySession {
         let Some(d) = law(d) else {
             return false;
         };
-        let to = d
-            .get("to")
-            .and_then(Value::as_str)
-            .unwrap_or_default()
-            .to_string();
+        let to = d.get("to").and_then(Value::as_str).unwrap_or_default().to_string();
         if to == self.id || !self.ok(flag) {
             return false;
         }
@@ -418,11 +380,7 @@ impl RelaySession {
         let Some(d) = law(directed::valid_duel_data(data)) else {
             return false;
         };
-        let to = d
-            .get("to")
-            .and_then(Value::as_str)
-            .unwrap_or_default()
-            .to_string();
+        let to = d.get("to").and_then(Value::as_str).unwrap_or_default().to_string();
         if to == self.id || !self.ok("duel") {
             return false;
         }
@@ -464,9 +422,7 @@ impl RelaySession {
         if Some(room) == self.room.as_deref() {
             self.ok("wildCollect")
         } else {
-            self.halo
-                .get(room)
-                .is_some_and(|h| h.oks.get("wildCollect").copied().unwrap_or(false))
+            self.halo.get(room).is_some_and(|h| h.oks.get("wildCollect").copied().unwrap_or(false))
         }
     }
 
@@ -483,10 +439,7 @@ impl RelaySession {
         if Some(ws) == self.ws {
             return self.ok("seaPvp");
         }
-        self.halo
-            .values()
-            .find(|h| h.ws == Some(ws))
-            .is_some_and(|h| h.oks.get("seaPvp").copied().unwrap_or(false))
+        self.halo.values().find(|h| h.ws == Some(ws)).is_some_and(|h| h.oks.get("seaPvp").copied().unwrap_or(false))
     }
 
     /// `sendVit(report)`: my health and stamina for my room's shared bars.
@@ -515,20 +468,12 @@ impl RelaySession {
         let Some(d) = law(directed::valid_wild_data(data)) else {
             return false;
         };
-        let k = d
-            .get("k")
-            .and_then(Value::as_str)
-            .unwrap_or_default()
-            .to_string();
+        let k = d.get("k").and_then(Value::as_str).unwrap_or_default().to_string();
         if !self.ok("wild") || k == "zone" {
             return false;
         }
         let aimed = crate::smooth::truthy(Some(&directed::wild_directed(&d)));
-        let to = d
-            .get("to")
-            .and_then(Value::as_str)
-            .unwrap_or_default()
-            .to_string();
+        let to = d.get("to").and_then(Value::as_str).unwrap_or_default().to_string();
         if aimed && to == self.id {
             return false;
         }
@@ -541,9 +486,7 @@ impl RelaySession {
         } else if let Some(r) = other {
             self.halo
                 .get(r)
-                .filter(|h| {
-                    h.status == HaloStatus::Open && h.oks.get("wild").copied().unwrap_or(false)
-                })
+                .filter(|h| h.status == HaloStatus::Open && h.oks.get("wild").copied().unwrap_or(false))
                 .and_then(|h| h.ws)
         } else {
             self.open_ws()
@@ -588,11 +531,7 @@ impl RelaySession {
 
     pub(super) fn say_zone(&mut self, ws: SockId, zone: i64, dead: bool, edge: bool, now: f64) {
         let sf = zone == 1 && self.wild_streets;
-        let z = if sf && !self.ok("wildStreets") {
-            0
-        } else {
-            zone
-        };
+        let z = if sf && !self.ok("wildStreets") { 0 } else { zone };
         let mut d = Map::new();
         d.insert("k".into(), json!("zone"));
         d.insert("z".into(), json!(z));
@@ -695,11 +634,7 @@ impl RelaySession {
             return false;
         };
         let room = self.here();
-        let ok = if laws::is_royal_room(&room) {
-            self.ok("royal")
-        } else {
-            self.ok("siege")
-        };
+        let ok = if laws::is_royal_room(&room) { self.ok("royal") } else { self.ok("siege") };
         if !rooms::is_battle_room(&room) || !ok {
             return false;
         }
@@ -769,14 +704,7 @@ impl RelaySession {
     }
 
     /// `sendSerpentSite(day, sx, sz, place)`: where the day's serpent rises, to the hub once a socket and day.
-    pub fn send_serpent_site(
-        &mut self,
-        day: &Value,
-        sx: f64,
-        sz: f64,
-        place: &Value,
-        now: f64,
-    ) -> bool {
+    pub fn send_serpent_site(&mut self, day: &Value, sx: f64, sz: f64, place: &Value, now: f64) -> bool {
         if self.serpent_site_said.as_ref() == Some(&(self.ws, day.clone())) {
             return true;
         }
@@ -809,9 +737,8 @@ impl RelaySession {
         if self.mine(cell) {
             return self.ok(k) && self.open_ws().is_some();
         }
-        self.halo_for(cell).is_some_and(|h| {
-            h.oks.get(k).copied().unwrap_or(false) && h.status == HaloStatus::Open && h.ws.is_some()
-        })
+        self.halo_for(cell)
+            .is_some_and(|h| h.oks.get(k).copied().unwrap_or(false) && h.status == HaloStatus::Open && h.ws.is_some())
     }
 
     /// `serpentReady(cell)`.
@@ -833,26 +760,14 @@ impl RelaySession {
             return false;
         };
         let ask = w.get("k").and_then(Value::as_str) == Some("ask");
-        let ok = if ask {
-            self.ok("dragon") && self.open_ws().is_some()
-        } else {
-            self.dragon_ready(cell)
-        };
+        let ok = if ask { self.ok("dragon") && self.open_ws().is_some() } else { self.dragon_ready(cell) };
         if !ok {
             return false;
         }
         let mine = cell.is_some_and(|c| self.mine(c));
-        let ws = if ask || mine {
-            self.ws
-        } else {
-            cell.and_then(|c| self.halo_for(c)).and_then(|h| h.ws)
-        };
+        let ws = if ask || mine { self.ws } else { cell.and_then(|c| self.halo_for(c)).and_then(|h| h.ws) };
         if w.get("k").and_then(Value::as_str) == Some("vt") {
-            let ok = if mine {
-                self.ok("dragonBody")
-            } else {
-                cell.is_some_and(|c| self.cell_ok(c, "dragonBody"))
-            };
+            let ok = if mine { self.ok("dragonBody") } else { cell.is_some_and(|c| self.cell_ok(c, "dragonBody")) };
             return self.body_send("dragon", &w, ws, ok, now);
         }
         let Some(ws) = ws else {
@@ -896,11 +811,7 @@ impl RelaySession {
         if number(w.get("k")) >= L::STAR_STARS_MAX as f64 && !self.cell_ok(cell, "ww5") {
             return false;
         }
-        let ws = if self.mine(cell) {
-            self.ws
-        } else {
-            self.halo_for(cell).and_then(|h| h.ws)
-        };
+        let ws = if self.mine(cell) { self.ws } else { self.halo_for(cell).and_then(|h| h.ws) };
         let Some(ws) = ws else {
             return false;
         };
@@ -1010,16 +921,12 @@ impl RelaySession {
     }
 
     fn sd_room_ws(&self) -> Option<SockId> {
-        (self.ok("sd") && laws::is_sd_room(&self.here()))
-            .then(|| self.primary_welcomed())
-            .flatten()
+        (self.ok("sd") && laws::is_sd_room(&self.here())).then(|| self.primary_welcomed()).flatten()
     }
 
     /// `sendSdTurn(i, a)`: my turn at a Hollow's puzzle, numbered.
     pub fn send_sd_turn(&mut self, i: &Value, a: &Value, now: f64) -> bool {
-        let Some(w) = law(realms::valid_sd_in(
-            &json!({"k": "pz", "i": i, "a": a, "q": self.sd_turn_q + 1.0}),
-        )) else {
+        let Some(w) = law(realms::valid_sd_in(&json!({"k": "pz", "i": i, "a": a, "q": self.sd_turn_q + 1.0}))) else {
             return false;
         };
         let Some(ws) = self.sd_room_ws() else {
@@ -1125,8 +1032,7 @@ impl RelaySession {
     /// `egSiteOk(site)`.
     pub fn eg_site_ok(&self, site: Option<&Value>) -> bool {
         site.is_some_and(|s| {
-            crate::smooth::truthy(Some(s))
-                && (self.ok("worldPixels") || laws::bay_map_pixel(s.get("px"), s.get("py")))
+            crate::smooth::truthy(Some(s)) && (self.ok("worldPixels") || laws::bay_map_pixel(s.get("px"), s.get("py")))
         })
     }
 
@@ -1151,11 +1057,7 @@ impl RelaySession {
         }
         let hub = ["open", "void", "claimed"].contains(&k);
         let room = self.here();
-        if if hub {
-            !rooms::is_social_room(&room)
-        } else {
-            !laws::is_eg_room(&room)
-        } {
+        if if hub { !rooms::is_social_room(&room) } else { !laws::is_eg_room(&room) } {
             return false;
         }
         let bucket = if k == "vt" {
@@ -1198,9 +1100,7 @@ impl RelaySession {
 
     /// `sendGrant(ask)`: an ask of my cell's grant authority, while its law is on.
     pub fn send_grant(&mut self, ask: &Value, now: f64) -> bool {
-        if self.grant_mode.as_deref().is_none_or(|m| m == "off")
-            || !rooms::streams_foes(&self.here())
-        {
+        if self.grant_mode.as_deref().is_none_or(|m| m == "off") || !rooms::streams_foes(&self.here()) {
             return false;
         }
         let Some(ws) = self.open_ws() else {
@@ -1228,9 +1128,7 @@ impl RelaySession {
         };
         let bay = |r: &Value| laws::bay_map_pixel(r.get(0), r.get(1));
         let w = match k {
-            "sp" => events::valid_ow_in(
-                &json!({"k": k, "ids": pick(&|id| laws::ow_id_in_cell(id, &room), ids)}),
-            ),
+            "sp" => events::valid_ow_in(&json!({"k": k, "ids": pick(&|id| laws::ow_id_in_cell(id, &room), ids)})),
             "dg" => {
                 let world = self.ok("owWorld");
                 events::valid_ow_in(
@@ -1252,11 +1150,7 @@ impl RelaySession {
         let Some(b) = self.gated("ow", now) else {
             return Vec::new();
         };
-        let gb = if grave {
-            self.gated("owGrave", now)
-        } else {
-            None
-        };
+        let gb = if grave { self.gated("owGrave", now) } else { None };
         if grave && gb.is_none() {
             return Vec::new();
         }
@@ -1268,15 +1162,8 @@ impl RelaySession {
         if let Some(gb) = gb {
             self.spend("owGrave", gb);
         }
-        let key = if w.get("k").and_then(Value::as_str) == Some("sp") {
-            "ids"
-        } else {
-            "rows"
-        };
-        w.get(key)
-            .and_then(Value::as_array)
-            .cloned()
-            .unwrap_or_default()
+        let key = if w.get("k").and_then(Value::as_str) == Some("sp") { "ids" } else { "rows" };
+        w.get(key).and_then(Value::as_array).cloned().unwrap_or_default()
     }
 
     /// `sendGateSpent(day)`: a gate's receipt spent, to the hub.
@@ -1294,14 +1181,7 @@ impl RelaySession {
     }
 
     /// `sendGateSite(day, px, py, place)`: where a day's gate stands, to the hub once a socket and day.
-    pub fn send_gate_site(
-        &mut self,
-        day: &Value,
-        px: &Value,
-        py: &Value,
-        place: &Value,
-        now: f64,
-    ) -> bool {
+    pub fn send_gate_site(&mut self, day: &Value, px: &Value, py: &Value, place: &Value, now: f64) -> bool {
         if self.gate_site_said.0 != self.ws {
             self.gate_site_said = (self.ws, Vec::new());
         }
