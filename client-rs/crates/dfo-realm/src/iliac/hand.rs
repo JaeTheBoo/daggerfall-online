@@ -687,6 +687,7 @@ fn draw_cards(st: &mut GameState, p: usize, n: i64) -> i64 {
     k
 }
 
+// shortcut: private copy of src/net/dice.js:drawBelow (dfo-arena holds another), dedupe at merge.
 /// `src/net/dice.js drawBelow`: an unbiased draw in `0..m` off a 32-bit source.
 pub fn draw_below(m: usize, rand32: &mut dyn FnMut() -> Option<u32>) -> Option<usize> {
     let m = m as u64;
@@ -699,6 +700,7 @@ pub fn draw_below(m: usize, rand32: &mut dyn FnMut() -> Option<u32>) -> Option<u
     }
 }
 
+// shortcut: private copy of src/net/card/cardLaw.js:shuffleDeck, dedupe at merge.
 /// `src/net/card/cardLaw.js shuffleDeck`: a Fisher-Yates copy, from the top down.
 pub fn shuffle<T: Clone>(rand32: &mut dyn FnMut() -> Option<u32>, deck: &[T]) -> Option<Vec<T>> {
     let mut d = deck.to_vec();
