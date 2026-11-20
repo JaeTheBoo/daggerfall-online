@@ -73,6 +73,8 @@ pub struct WorldScene {
     pub gate: Option<super::telegraph::GateFloor>,
     /// The siege, the dragon, the camps, the lighthouses and the deck fires (sections.rs).
     pub sections: super::sections::SectionRows,
+    /// Come Sail Away's boats standing in the world (the relay's boat rows once the feed carries them).
+    pub boats: Vec<super::boats::SeaBoat>,
 }
 
 /// The place's ground at a scene point (x, z), for what stands on it: the drawn height and normal, and the grass's
@@ -141,6 +143,8 @@ pub struct WorldFrame {
     /// The sea's top where the place has one (the client's water sheets): Deep Waters reads it.
     pub sea: Option<f32>,
     pub sections: super::sections::Sections,
+    boats: Option<super::boats::Boats>,
+    boats_ms: Option<f64>,
 }
 
 impl WorldFrame {
@@ -170,6 +174,8 @@ impl WorldFrame {
             deep: None,
             sea: None,
             sections: Default::default(),
+            boats: None,
+            boats_ms: None,
         }
     }
 
@@ -370,6 +376,29 @@ impl WorldFrame {
         }
         let hosts = self.stars_drawn + self.rocket_drawn + self.elite_on as usize + self.grass_on as usize;
         hosts + self.bolts_drawn + wind + self.telegraphs
+    }
+
+    /// The boats after [`WorldFrame::frame`] (they put meshes, views and flats on the renderer, and their lanterns join
+    /// the frame's lights): `arena2` where their classic models and pictures are read. Answers how many parts drew.
+    pub fn step_boats(
+        &mut self,
+        gpu: &Gpu,
+        renderer: &mut dfo_render::Renderer,
+        arena2: Option<&std::path::Path>,
+        cam: &Camera,
+        now_ms: f64,
+        height: u32,
+    ) -> Result<usize, String> {
+        let Some(arena2) = arena2 else { return Ok(0) };
+        if self.scene.boats.is_empty() && self.boats.is_none() {
+            return Ok(0);
+        }
+        let dt = self.boats_ms.map_or(0.0, |t| ((now_ms - t) / 1000.0).clamp(0.0, 0.25));
+        self.boats_ms = Some(now_ms);
+        let boats = self.boats.get_or_insert_with(|| super::boats::Boats::new(arena2.to_path_buf()));
+        // shortcut: the city lights' switch reads the sun's absence, not the clock's lamp hours (worldTick's).
+        let night = self.lighting.sun_scale <= 0.0;
+        boats.step(gpu, renderer, &self.scene.boats, cam, height, dt, night, &mut self.lighting)
     }
 
     /// world.js frameGrass: the field filled round the eye a few cells a frame, rooted on `land`'s grass tiles, then

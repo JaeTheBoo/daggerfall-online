@@ -16,7 +16,7 @@ layer) and `screen.wgsl`. The spell missiles and their impacts are classic flats
 
 Left out of the ported programs, for later work:
 
-- world (VS + FS): the cloud shadow, the dissolve, the real windows and window light, the third light, the
+- world (VS + FS): the cloud shadow, the real windows and window light, the third light, the
   automap modes and slice, the mesh alpha, the Deep Waters fog.
 - flats (BB_VS + BB_FS): the wind sway, the felled tree's tip, the lamp facing, the
   low-poly trees, the dissolve, the vein cracks, the batch tint and dye, the cloud shadow,

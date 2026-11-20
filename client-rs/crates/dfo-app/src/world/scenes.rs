@@ -35,6 +35,9 @@ pub const NAMES: [&str; 5] = ["town", "dungeon", "sea", "elite", "wilds"];
 const SEA_PIXEL: (i32, i32) = (360, 310);
 const WILDS_PIXEL: (i32, i32) = (300, 150);
 
+/// The sea scene's boat: the mod's hull number (0 the dinghy).
+const HULL: i64 = 2;
+
 /// The place a scene stands in (None: the staged Elite Gate hall, which no place of the world names) and whether an
 /// exterior stands on its pixel's ground.
 pub fn place(name: &str) -> Option<(Option<Place>, bool)> {
@@ -114,6 +117,9 @@ pub fn stage(name: &str, eye: [f64; 3], now_ms: f64) -> WorldScene {
                 FoeTells { glint: Some([1.0, 0.4, 0.1, 0.8]), ..foe(3) },
             ];
             sections::stage_sea(&mut s.sections, eye);
+            // one of the mod's hulls, broadside on, 70 m ahead and right of the foes, at the feet's height
+            let at = [eye[0] - 20.0, eye[1] - EYE_HEIGHT, eye[2] + 70.0];
+            s.boats = vec![super::boats::SeaBoat { hull: HULL, variant: 0, at, yaw: std::f64::consts::FRAC_PI_2 }];
         }
         "elite" => s.elite = Some(sample_circle()),
         _ => {}
