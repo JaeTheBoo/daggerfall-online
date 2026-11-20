@@ -260,3 +260,13 @@ string rules the modules share.
   `conformance/realm/<part>.mjs` in its own Node process and writes `fixtures/realm/<part>.json` (git-ignored);
   `cargo test -p dfo-realm` holds every case to it. `crates/dfo-realm/src/js.rs` holds the JS value rules the crate
   reads loose JSON by.
+## Actors (`dfo-actors`)
+`crates/dfo-actors` holds the client rules for foes, people, points of interest and the player: the telegraphed
+blows, their tells and the ground's verdict (`ai`), foe targeting, aim, spacing, sounds, casting picks, meaner
+monsters, static NPCs, the people of towns and houses and the encounter tables (`enemy`), the navmesh and its paths
+(`nav`), the player's own rules and the combat rules no other crate holds (`player`, `combat`), and the points of
+interest with the file formats they read (`poi`, `formats`). Host state machines (the target machine, the attack and
+cast machines, the tactics step) stay with the host; their pure rules are here. `conformance/actors.fixture.mjs`
+runs each `conformance/actors/<part>.mjs` in its own Node process and writes `fixtures/actors/<part>.json`
+(git-ignored); `cargo test -p dfo-actors` holds every case to it bit for bit. `src/shared.rs` holds the JS number
+rules the modules share, including V8's `Math.acos`.
