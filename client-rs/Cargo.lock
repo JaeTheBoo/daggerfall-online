@@ -984,6 +984,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-ui-frame"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-intent",
+ "dfo-render",
+ "dfo-ui",
+ "dfo-ui-enhanced",
+ "dfo-ui-world",
+ "png",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-ui-hud"
 version = "0.1.0"
 dependencies = [
@@ -1008,6 +1022,35 @@ dependencies = [
  "dfo-ui-enhanced",
  "dfo-ui-systems",
  "naga",
+ "png",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-ui-marks"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-intent",
+ "dfo-render",
+ "dfo-ui",
+ "dfo-ui-enhanced",
+ "dfo-ui-world",
+ "png",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-ui-panes"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-intent",
+ "dfo-render",
+ "dfo-scene",
+ "dfo-ui",
+ "dfo-ui-enhanced",
+ "dfo-ui-world",
  "png",
  "serde_json",
 ]
