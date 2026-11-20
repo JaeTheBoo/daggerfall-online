@@ -9,7 +9,6 @@
 //! The servers roll and award loot. The client keeps these rolls so it shows and predicts what it does today;
 //! `client-rs/README.md` (dfo-loot) lists where the client still decides.
 
-pub mod shared;
 pub mod abyss;
 pub mod body_loot;
 pub mod claims;
@@ -29,6 +28,7 @@ pub mod rarity;
 pub mod room_carried;
 pub mod scry;
 pub mod server_bodies;
+pub mod shared;
 pub mod spoils;
 pub mod tables;
 pub mod themes;
