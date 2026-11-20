@@ -121,12 +121,16 @@ fn the_maps_circles_past_the_bay_too() {
         let b = MarksBox { x0: f(&b["x0"]), y0: f(&b["y0"]), w: f(&b["w"]), h: f(&b["h"]) };
         same_marks(&map_marks(c["bounties"].as_array().unwrap(), m["lairs"].as_array().unwrap(), b), &c["out"]);
     }
-    // the world keeps them across sheets, as it keeps the door
-    let mut world = NetWorld::new();
-    world.set_map_marks(m["bounties"].as_array().unwrap(), m["lairs"].as_array().unwrap());
-    world.set_player(Some(Player::default()));
-    let bay = map_marks(m["bounties"].as_array().unwrap(), m["lairs"].as_array().unwrap(), BAY_SHEET);
-    assert_eq!(world.player().unwrap().map_marks, bay);
+    // the world keeps them across sheets, as it keeps the door, over the box of the sheet shown: the Bay's own, then
+    // the continent's frame, where a hunt past the Bay stays
+    for (c, sheet) in m["boxed"].as_array().unwrap().iter().zip([Some(BAY_SHEET), None]) {
+        let b = &c["box"];
+        let b = sheet.unwrap_or(MarksBox { x0: f(&b["x0"]), y0: f(&b["y0"]), w: f(&b["w"]), h: f(&b["h"]) });
+        let mut world = NetWorld::new();
+        world.set_map_marks(c["bounties"].as_array().unwrap(), m["lairs"].as_array().unwrap(), b);
+        world.set_player(Some(Player::default()));
+        same_marks(&world.player().unwrap().map_marks, &c["out"]);
+    }
 }
 
 #[test]

@@ -35,7 +35,7 @@ Outcomes the JS client decides today. The ports keep today's behaviour; the serv
 | ui/bankWindow.js:362, :382 | `bank_commit` | offline, runs the bank transaction on the local accounts | through a home the server judges first; it must also own the balances |
 | ui/spell/spellMakerWindow.js:822 | `SpellSheet::make_args` | none online (the realm's `spellMake` act makes it); offline the book act runs locally | judge the made rows, price and gold |
 | ui/charSheetDoor.js:114 | `level_up_rollout` | opens the level-up a character says it owes | check each level rise against the XP it earned |
-| ui/gambitTableHud.js:166 | `stake_picks` | refuses a stake over the purse or the night | the relay referees online stakes; offline the session settles them |
+| ui/gambitTableHud.js:166 | `stake_picks`, `stake_picks_model` | refuses a stake over the purse or the night | the relay referees online stakes; offline the session settles them |
 
 Not ported, also client-decided: naval/crewDeal.js:20 `crewDealOf`, naval/navalSeaSet.js:35 `legendTidemail`,
 naval/cacheHaul.js:17 `cacheHauled`, deepWater/deepWatersEncounters.js:532 `trySpawnTreasureGuards`,

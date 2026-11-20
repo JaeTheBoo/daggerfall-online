@@ -125,7 +125,11 @@ pub fn bank_button(name: &str, s: &BankSeen) -> BankPress {
             if let Some(lines) = &s.online_home_lines {
                 return BankPress::Lines(lines.clone());
             }
-            refused(buy_house_decision(s.houses_full, s.houses_for_sale)).unwrap_or(BankPress::OpenHousePurchase)
+            // `if (d.lines)`: buyHouseDecision sets lines (even an empty list) only for houses full
+            match buy_house_decision(s.houses_full, s.houses_for_sale) {
+                Decision::Refuse { result: tr::ALREADY_OWN_HOUSE, lines, .. } => BankPress::Lines(lines),
+                d => refused(d).unwrap_or(BankPress::OpenHousePurchase),
+            }
         }
         "buyShip" => refused(buy_ship_decision(s.owns_ship, s.is_port_town)).unwrap_or(BankPress::OpenShipPurchase),
         "sellHouse" => BankPress::OfferHouses,

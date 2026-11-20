@@ -24,7 +24,7 @@ pub struct Main<'a, M> {
 }
 
 /// The lane's own session as it stands this tick.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub struct Link {
     /// `status === 'open'`.
     pub open: bool,
@@ -32,6 +32,8 @@ pub struct Link {
     pub others_here: f64,
     /// `welcomes`: the joiners it has welcomed.
     pub welcomes: f64,
+    /// `room`: the room the session stands in (None before a join, or after a reconnect resets it).
+    pub room: Option<String>,
 }
 
 /// What the lane does to its session.
@@ -52,14 +54,13 @@ pub enum LaneDo {
 /// `createSailingCabinLink`'s state.
 pub struct CabinLane<M> {
     source: Option<M>,
-    link_room: Option<String>,
     sent_at: f64,
     welcome: f64,
 }
 
 impl<M> Default for CabinLane<M> {
     fn default() -> Self {
-        Self { source: None, link_room: None, sent_at: f64::NEG_INFINITY, welcome: -1.0 }
+        Self { source: None, sent_at: f64::NEG_INFINITY, welcome: -1.0 }
     }
 }
 
@@ -74,7 +75,7 @@ impl<M: PartialEq + Clone> CabinLane<M> {
         if self.source.is_some() {
             out.push(LaneDo::Leave);
         }
-        *self = Self { source: None, link_room: None, sent_at: f64::NEG_INFINITY, welcome: -1.0 };
+        *self = Self { source: None, sent_at: f64::NEG_INFINITY, welcome: -1.0 };
     }
 
     /// One tick: the cabin's pose (None out of it), the boat's map pixel, the lane's session as it stands, and
@@ -105,9 +106,10 @@ impl<M: PartialEq + Clone> CabinLane<M> {
             out.push(LaneDo::New);
         }
         let pose = cabin_pose(origin, yaw);
-        if self.link_room.as_deref() != Some(room.as_str()) {
+        // the session's own room: a new session (just opened above) stands in none yet
+        let link_room = if out.contains(&LaneDo::New) { None } else { link.room.as_deref() };
+        if link_room != Some(room.as_str()) {
             out.push(LaneDo::Join(room.clone(), pose));
-            self.link_room = Some(room.clone());
             self.sent_at = f64::NEG_INFINITY;
         } else {
             out.push(LaneDo::Pose(pose));

@@ -1,7 +1,7 @@
 //! The King's Gambit panel's rules (`src/ui/gambitTableHud.js`): a unit's card, a tier's step, the recruit grid's
 //! order, a piece's range on the cloth, the stake picks the purse and the night allow, what the information box shows,
-//! and the board's own keys. The panel's model (`gambitHudModel`) needs the panel's words (`gambitTableWords.js`)
-//! first; the painter is the drawing thread's.
+//! and the board's own keys. The panel's model (`gambitHudModel`) is [`super::gambit_hud_model`], over the panel's
+//! words ([`super::gambit_table_words`]); the painter is the drawing thread's.
 
 use dfo_arena::card::sources::FOE_CARDS;
 use dfo_arena::gambit::law::{

@@ -13,8 +13,11 @@ use dfo_scene::build::read_arena2;
 
 use crate::places::{Kind, Loaded};
 
+pub mod deep;
 pub mod frame;
 pub mod scenes;
+pub mod telegraph;
+pub mod wind;
 
 /// A texture to upload: RGBA8, rows bottom-up (the JS's layout), with its window mask if it is a window (its glass
 /// wears the window style).

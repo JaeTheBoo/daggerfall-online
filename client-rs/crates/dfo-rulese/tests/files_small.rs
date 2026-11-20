@@ -86,7 +86,7 @@ fn small_files() {
         "buyPackAsked" => {
             json!({ "sent": [["cardPackBuy", card_pack_ask::pack_buy_args(common::f(&a[0]))]], "ok": false })
         }
-        "cardsOf" => json!(card_pack_ask::cards_of(Some(&a[0]).filter(|v| !v.is_null()))),
+        "cardsOf" => card_pack_ask::cards_of(Some(&a[0]).filter(|v| !v.is_null())).map_or(json!("throw"), |c| json!(c)),
         _ => Value::String(format!("unported {name}")),
     });
 }

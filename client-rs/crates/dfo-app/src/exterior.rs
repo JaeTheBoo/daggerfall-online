@@ -20,16 +20,20 @@ use dfo_assets::maps::{longitude_latitude_to_map_pixel, world_climate_settings, 
 use dfo_assets::palette::DfPalette;
 use dfo_assets::texture::{tex_name, TextureFile};
 use dfo_assets::woods::WoodsFile;
+use dfo_render::lab_grass::{grass_records_of, tile_mean_colour, Tile};
 use dfo_render::{BillboardBatch, MeshData, PuddleMask, SceneData, TexKey, WaterSheet};
 use dfo_scene::build::read_arena2;
 use dfo_scene::own::OwnBake;
 use dfo_terrain::bed::{body_color, pixel_bed, water_sheet};
 use dfo_terrain::continent::{Continent, GroundWoods};
 use dfo_terrain::location::{calc_avg_max_height, set_location_tiles_with, tile_origin, LocationRect};
-use dfo_terrain::nature::layout_nature;
-use dfo_terrain::sampler::{generate_samples, HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE};
+use dfo_terrain::nature::{layout_nature, walk_ground_at};
+use dfo_terrain::sampler::{
+    generate_samples, HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT, SCALED_OCEAN_ELEVATION, STREAMING_TERRAIN_SCALE,
+};
+use dfo_terrain::snow::ground::surface_normal_at;
 use dfo_terrain::stream::{Frame, StreamState, TERRAIN_DISTANCE};
-use dfo_terrain::water::puddle_masks;
+use dfo_terrain::water::{puddle_masks, water_mask_table};
 use dfo_terrain::{build_grid, build_location_pixel, build_pixel, pixel_mesh, HeightSource, TERRAIN_SIZE};
 
 use crate::places::{town_on, Loaded};
@@ -47,6 +51,10 @@ struct Pixel {
     flats: Vec<(u16, u32, [f32; 3])>,
     water: Option<WaterSheet>,
     archive: u16,
+    /// Its heights (PixelTerrain's samples), its drawn grid's vertex normals and its tile bytes, for point queries.
+    samples: Vec<f32>,
+    normals: Vec<f32>,
+    tiles: Vec<u8>,
 }
 
 /// A ring neighbour asked of the town builder: its pixel, the scene origin's pixel and its ground archive's water.
@@ -79,8 +87,11 @@ struct Builder {
 /// A ground archive's water: its body colour (record 0's average) and its puddle masks.
 type WaterLook = ([f32; 3], Vec<PuddleMask>);
 
-/// An archive read: each record's flat size, its textures, and a ground archive's water.
-type ArchiveRead = (Vec<[f32; 2]>, Vec<TextureData>, Option<WaterLook>);
+/// A ground archive's grass: the records a blade stands on (labGrass.js grassRecordsOf) and each record's mean colour.
+type GrassLook = (Vec<usize>, Vec<[f64; 3]>);
+
+/// An archive read: each record's flat size, its textures, and a ground archive's water and grass.
+type ArchiveRead = (Vec<[f32; 2]>, Vec<TextureData>, Option<(WaterLook, GrassLook)>);
 
 /// The ground about the camera, rebuilt when the camera crosses into another map pixel.
 pub struct Ground {
@@ -107,6 +118,8 @@ pub struct Ground {
     archives: HashMap<u16, Option<Vec<[f32; 2]>>>,
     /// Each ground archive's water, read with its textures.
     waters: HashMap<u16, WaterLook>,
+    /// Each ground archive's grass, read with its textures.
+    grass: HashMap<u16, GrassLook>,
     /// The ring neighbours' towns landed, each on its own pixel's ground.
     towns: HashMap<(i32, i32), SceneData>,
     /// The neighbours sent to the builder (in flight, landed, or with no town), not asked again while in the ring.
@@ -192,7 +205,9 @@ fn pixel_ground(
     // Water carves its bed into the ground drawn; the sheet lies over the ground as it stood.
     let grid = build_grid(ground, x, y, &t.samples, 1);
     let bed = pixel_bed(ground, x, y, &grid, &t.tilemap_bytes, 1);
-    let mut mesh = pixel_mesh(bed.as_ref().map_or(&grid, |b| &b.ground), &t.tilemap_bytes, archive);
+    let drawn = bed.as_ref().map_or(&grid, |b| &b.ground);
+    let mut mesh = pixel_mesh(drawn, &t.tilemap_bytes, archive);
+    let normals = drawn.normals.clone();
     let o = corner((x, y), origin);
     mesh.model[12] = o[0];
     mesh.model[14] = o[1];
@@ -204,7 +219,7 @@ fn pixel_ground(
     let water = water.and_then(|(body, puddles)| {
         water_sheet(&grid, bed.as_ref(), &t.tilemap_bytes, 1, mesh.model, *body, puddles.clone())
     });
-    Ok(Pixel { mesh, flats, water, archive })
+    Ok(Pixel { mesh, flats, water, archive, normals, tiles: t.tilemap_bytes, samples: t.samples })
 }
 
 impl Builder {
@@ -325,6 +340,7 @@ impl Ground {
             pixels: HashMap::new(),
             archives: HashMap::new(),
             waters: HashMap::new(),
+            grass: HashMap::new(),
             towns: HashMap::new(),
             asked: HashSet::new(),
             queue: Vec::new(),
@@ -366,11 +382,66 @@ impl Ground {
         Ok(build_location_pixel(&ground, x, y, tiles.clone(), rect, *level)?.samples)
     }
 
+    /// The pixel whose corner is the scene's origin.
+    pub fn origin(&self) -> (i32, i32) {
+        self.town_pixel
+    }
+
     /// The map pixel under scene position `eye`.
     pub fn pixel_at(&self, eye: [f32; 3]) -> (i32, i32) {
         let (tx, ty) = self.town_pixel;
         // a pixel's corner is at ((x - tx) * size, -(y - ty) * size) and the pixel runs +x, +z from it
         (tx + (eye[0] as f64 / TERRAIN_SIZE).floor() as i32, ty - (eye[2] as f64 / TERRAIN_SIZE).floor() as i32)
+    }
+
+    /// The pixel held under scene point (x, z) and the point in that pixel's own metres.
+    fn held_at(&self, x: f64, z: f64) -> Option<(&Pixel, f64, f64)> {
+        let (tx, ty) = self.town_pixel;
+        let p = (tx + (x / TERRAIN_SIZE).floor() as i32, ty - (z / TERRAIN_SIZE).floor() as i32);
+        let o = corner(p, self.town_pixel);
+        Some((self.pixels.get(&p)?, x - o[0] as f64, z - o[1] as f64))
+    }
+
+    /// The drawn ground's height at scene point (x, z) (terrainSurface.js walkGroundAt), None off the pixels held.
+    pub fn height_at(&self, x: f64, z: f64) -> Option<f64> {
+        let (p, lx, lz) = self.held_at(x, z)?;
+        Some(walk_ground_at(&p.samples, lx, lz))
+    }
+
+    /// The drawn ground's normal at scene point (x, z) (surfaceNormalAt over its grid's vertex normals).
+    pub fn normal_at(&self, x: f64, z: f64) -> Option<[f64; 3]> {
+        let (p, lx, lz) = self.held_at(x, z)?;
+        Some(surface_normal_at(&p.normals, lx, lz))
+    }
+
+    /// The tile byte under scene point (x, z) and the pixel's ground archive's grass.
+    fn grass_tile(&self, x: f64, z: f64) -> Option<(u8, &GrassLook, &Pixel, f64, f64)> {
+        let (p, lx, lz) = self.held_at(x, z)?;
+        let (tx, tz) = ((lx / TILE).floor() as usize, (lz / TILE).floor() as usize);
+        let byte = *p.tiles.get(tz.min(127) * 128 + tx.min(127))?;
+        Some((byte, self.grass.get(&p.archive)?, p, lx, lz))
+    }
+
+    /// world.js frameGrass `keep`: the ground's height where a blade stands at (x, z), None where none does (off a
+    /// grass record, a tile with any water corner, under the sea plane).
+    // shortcut: a puddle record's dry part, road painters' paths, winter and a star's or a rite's clearing are not
+    // asked (the app builds no roads or seasons yet); add them with those.
+    pub fn grass_at(&self, x: f64, z: f64) -> Option<f64> {
+        static WATER: std::sync::OnceLock<[u8; 256]> = std::sync::OnceLock::new();
+        let (byte, (records, _), p, lx, lz) = self.grass_tile(x, z)?;
+        let rec = (byte >> 2) as usize;
+        let wet = WATER.get_or_init(|| water_mask_table(true))[byte as usize] != 0;
+        if rec == 0 || wet || !records.contains(&rec) {
+            return None;
+        }
+        let h = walk_ground_at(&p.samples, lx, lz);
+        (h > SCALED_OCEAN_ELEVATION * STREAMING_TERRAIN_SCALE + 0.5).then_some(h)
+    }
+
+    /// world.js frameGrass `ground`: the mean colour of the tile under (x, z), for a blade's root.
+    pub fn grass_colour(&self, x: f64, z: f64) -> Option<[f64; 3]> {
+        let (byte, (_, means), ..) = self.grass_tile(x, z)?;
+        means.get((byte >> 2) as usize).copied()
     }
 
     /// When `eye` stands in another pixel than the last call's, or a neighbour's town has landed since: the scene about
@@ -481,9 +552,12 @@ impl Ground {
                 let up = match self.archives.get(&a) {
                     Some(sizes) => sizes.is_some(),
                     None => match archive_textures(&self.arena2, &self.palette, a, flat) {
-                        Ok((sizes, tex, water)) => {
+                        Ok((sizes, tex, looks)) => {
                             textures.extend(tex);
-                            self.waters.extend(water.map(|w| (a, w)));
+                            if let Some((water, grass)) = looks {
+                                self.waters.insert(a, water);
+                                self.grass.insert(a, grass);
+                            }
                             self.archives.insert(a, Some(sizes));
                             true
                         }
@@ -565,8 +639,11 @@ fn archive_textures(arena2: &Path, palette: &DfPalette, archive: u16, flat: bool
             layers.push(rgba);
         }
     }
+    let tiles: Vec<Tile> =
+        layers.iter().map(|l| Tile { width: l.width as usize, height: l.height as usize, colors: &l.colors }).collect();
+    let grass = (grass_records_of(&tiles), tiles.iter().map(tile_mean_colour).collect());
     let water = layers.first().map(|w| (body_color(w), puddle_masks(&layers).unwrap_or_default()));
-    Ok((sizes, out, water))
+    Ok((sizes, out, water.map(|w| (w, grass))))
 }
 
 #[cfg(test)]
@@ -687,6 +764,36 @@ mod tests {
         let (scene, tex) = g.follow([400.0, 0.0, 400.0]).unwrap().unwrap();
         assert_eq!(scene.meshes.len(), 25, "the near ring and no town");
         assert!(!tex.is_empty());
+    }
+
+    #[test]
+    fn the_ground_answers_its_drawn_height_normal_and_grass_at_a_point() {
+        let Some((mut g, _, _)) = arkbridge() else { return };
+        // TAMRIEL-WIDE: the Bay's own ring, and one east of its edge.
+        for centre in [g.town_pixel, (1100, 200)] {
+            g.around(centre).unwrap();
+            assert!(g.height_at(1e7, 1e7).is_none(), "off the ring");
+            // The drawn mesh's corners lie on the surface the query reads (dry land: water carves its bed).
+            let (mut on, mut n, mut grass) = (0, 0, 0);
+            for p in g.pixels.values() {
+                let m = &p.mesh;
+                for v in m.positions.chunks_exact(3).step_by(97) {
+                    let (x, z) = ((v[0] + m.model[12]) as f64 + 0.01, (v[2] + m.model[14]) as f64 + 0.01);
+                    let Some(h) = g.height_at(x, z).filter(|_| v[1] as f64 > SCALED_OCEAN_ELEVATION + 3.0) else {
+                        continue;
+                    };
+                    n += 1;
+                    on += ((h - v[1] as f64).abs() < 0.05) as usize;
+                    grass += g.grass_at(x, z).is_some() as usize;
+                    assert!(g.grass_colour(x, z).is_some());
+                    let up = g.normal_at(x, z).unwrap();
+                    assert!((up.iter().map(|c| c * c).sum::<f64>() - 1.0).abs() < 1e-6 && up[1] > 0.0);
+                }
+            }
+            assert!(n > 100 && on * 10 >= n * 9, "{centre:?}: {on} of {n} corners on the queried surface");
+            // Past the Bay this ring is high rock, which grows none.
+            assert!(grass > 0 || centre != g.town_pixel, "{centre:?}: some dry land is grass");
+        }
     }
 
     /// Whether the continent's and the places' bakes are there (and why not).

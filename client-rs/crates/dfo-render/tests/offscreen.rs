@@ -212,3 +212,37 @@ fn readback_strips_the_row_padding() {
     assert!(near(at(37, 25), [255, 0, 0], 1), "right: {:?}", at(37, 25));
     assert!(!near(at(12, 25), [255, 0, 0], 40), "left: {:?}", at(12, 25));
 }
+
+#[test]
+fn a_struck_flat_flashes_red_and_an_elites_rim_rings_its_silhouette() {
+    let Some(g) = gpu() else { return };
+    let mut r = Renderer::new(&g, OFFSCREEN_FORMAT);
+    // 8x8: a green body in the middle 4x4, its margin cut.
+    let mut rgba = vec![0u8; 8 * 8 * 4];
+    for y in 2..6 {
+        for x in 2..6 {
+            rgba[(y * 8 + x) * 4..][..4].copy_from_slice(&[0, 200, 0, 255]);
+        }
+    }
+    r.add_texture(&g, GREEN, 8, 8, &rgba, None);
+    let flats = BillboardBatch { texture: GREEN, size: [2.0, 2.0], bases: vec![[0.0, -1.0, 4.0]] };
+    r.load_scene(&g, &SceneData { meshes: vec![], billboards: vec![flats] }).unwrap();
+    let light = Lighting { flat_tint: [0.5; 3], flat_sun: [0.5; 3], ..Lighting::default() };
+    let plain = r.render_to_rgba(&g, W, H, &cam(), &light);
+    let centre = px(&plain, W / 2, H / 2);
+    assert!(near(centre, [0, 200, 0], 2), "{centre:?}");
+    let margin = px(&plain, W / 2 + 7, H / 2);
+    r.set_batch_fx(&g, 0, FlatFx { hit_flash: 1.0, ..FlatFx::default() });
+    let struck = r.render_to_rgba(&g, W, H, &cam(), &light);
+    let c = px(&struck, W / 2, H / 2);
+    assert!(c[0] > 200 && c[1] < 60, "the struck red: {c:?}");
+    assert_eq!(px(&struck, W / 2 + 7, H / 2), margin, "the flash keeps to the body");
+    r.set_batch_fx(&g, 0, FlatFx { elite_glow: 1.0, ..FlatFx::default() });
+    let elite = r.render_to_rgba(&g, W, H, &cam(), &light);
+    // The texel beside the body (x 6 of 8) is the rim's bright blue; the body is warmed, still green.
+    let rim = px(&elite, W / 2 + 7, H / 2);
+    assert!(near(rim, [179, 255, 255], 2), "the rim: {rim:?}");
+    let body = px(&elite, W / 2, H / 2);
+    assert!(body[1] > 190 && body[2] < 40, "the body: {body:?}");
+    r.set_batch_fx(&g, 3, FlatFx { hit_flash: 1.0, ..FlatFx::default() });
+}

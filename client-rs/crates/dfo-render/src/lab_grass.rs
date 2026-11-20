@@ -1710,7 +1710,7 @@ impl LabGrassPass {
     }
 
     /// The field's draws, into a pass whose colour target is this pass's format and whose depth is the world's.
-    pub fn draw<'a>(&'a self, pass: &mut wgpu::RenderPass<'a>) {
+    pub fn draw(&self, pass: &mut wgpu::RenderPass<'_>) {
         let (Some(lanes), Some(slot_bg)) = (&self.lanes, &self.slot_bg) else { return };
         if self.calls.is_empty() {
             return;

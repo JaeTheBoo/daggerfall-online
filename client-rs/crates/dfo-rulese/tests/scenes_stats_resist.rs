@@ -48,7 +48,7 @@ fn resistances() {
             "resistanceRows" => Value::Array(
                 s::resistance_rows(&target(&a[0]))
                     .into_iter()
-                    .map(|r| json!({"label": r.label, "save": r.save, "ward": common::num(r.ward), "total": r.total, "immune": r.immune}))
+                    .map(|r| json!({"label": r.label, "save": r.save, "ward": common::num(r.ward), "total": common::num(r.total), "immune": r.immune}))
                     .collect(),
             ),
             _ => panic!("unknown case {name}"),
