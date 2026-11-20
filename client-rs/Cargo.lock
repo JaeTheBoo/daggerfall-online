@@ -494,6 +494,7 @@ dependencies = [
  "dfo-assets",
  "dfo-render",
  "png",
+ "serde",
  "serde_json",
 ]
 

@@ -3,6 +3,7 @@
 //!   snap dungeon "Region/Location" [online] OUT.png
 //!   snap lair PX,PY,KIND,CLIMATE OUT.png
 //!   snap interior BLOCK.RMB RECORD OUT.png
+//!   snap place PX,PY OUT.png (a town on its world pixel, past the Bay off the places bake)
 //! and optionally `--pose x,y,z,yaw,pitch` (metres, degrees) in place of the start, `--bright` for an unlit overview.
 use dfo_render::{Camera, Gpu, Lighting, PointLight, Renderer, SkyPanorama};
 
@@ -26,7 +27,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             dfo_scene::build::load_lair(&arena2, v[0], v[1], v[2] as u32, v[3])?
         }
         "interior" => dfo_scene::load_interior(&arena2, &args[1], args[2].parse()?)?,
-        _ => return Err("dungeon | lair | interior".into()),
+        "place" => {
+            let v: Vec<i32> = args[1].split(',').map(|v| v.parse().unwrap()).collect();
+            let bake = dfo_scene::places::PlacesBake::load_default()?;
+            dfo_scene::load_place(&arena2, &bake, v[0], v[1])?.ok_or("no town stands there")?
+        }
+        _ => return Err("dungeon | lair | interior | place".into()),
     };
     let (eye, yaw, pitch) = match pose {
         Some(p) => ([p[0], p[1], p[2]], p[3].to_radians(), p[4].to_radians()),
@@ -49,11 +55,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let lighting = if bright { Lighting::default() } else { lighting };
     let gpu = Gpu::headless()?;
     let mut renderer = Renderer::new(&gpu, dfo_render::OFFSCREEN_FORMAT);
-    // Indoors clears to black: no sky in the gaps.
-    renderer.set_sky(
-        &gpu,
-        &SkyPanorama { width: 1, height: 1, rgba: vec![0, 0, 0, 255], clear_color: [0.0; 3], fill_color: [0.0; 3] },
-    );
+    // Indoors clears to black: no sky in the gaps; a town clears to a plain day sky.
+    let sky = if built.place == dfo_scene::Place::Exterior { [0.62, 0.72, 0.86] } else { [0.0; 3] };
+    let rgba = sky.iter().map(|c| (c * 255.0) as u8).chain([255]).collect();
+    renderer.set_sky(&gpu, &SkyPanorama { width: 1, height: 1, rgba, clear_color: sky, fill_color: sky });
     for t in &built.textures {
         renderer.add_texture(&gpu, t.key, t.width, t.height, &t.rgba, None);
     }

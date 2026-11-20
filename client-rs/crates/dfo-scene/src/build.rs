@@ -39,6 +39,7 @@ use crate::dungeon::{self, DungeonLayout, DungeonSite, DungeonSize};
 use crate::interior::{self, InteriorModel, INTERIOR_AMBIENT, INTERIOR_AMBIENT_ONLY};
 use crate::mat::Mat4;
 use crate::mesh::{model_doors, model_mesh, ModelDoor, ModelMesh};
+use crate::places::{place_at, PlacesBake, Templates, TownGrid};
 use crate::rdb::{layout_rdb_block, Flat, Light, Placed};
 use crate::rmb::{layout_rmb_block, GroundTile, RmbLayout, GROUND_OFFSET, GROUND_TILE_DIM};
 use crate::GLOBAL_SCALE;
@@ -390,34 +391,111 @@ fn town_eye(width: u8, height: u8) -> [f32; 3] {
     ]
 }
 
-/// A whole town by region and location name (locationLayout.js `layoutLocation`): every block of its exterior on
-/// its grid, in its own climate.
 pub fn load_town(arena2: &Path, region: &str, location: &str) -> Result<Built, String> {
-    let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
-    let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
     let (maps_b, climate_b, politic_b) =
         (read_arena2(arena2, "MAPS.BSA")?, read_arena2(arena2, "CLIMATE.PAK")?, read_arena2(arena2, "POLITIC.PAK")?);
     let maps = MapsFile::new(&maps_b, &climate_b, &politic_b).map_err(|e| e.0)?;
     let r = maps.region_index(region).ok_or_else(|| format!("no region {region}"))?;
     let reg = maps.region(r).map_err(|e| e.0)?;
     let l = reg.location_by_name(location).ok_or_else(|| format!("no location {location} in {region}"))?;
-    let loc = maps.location_in(&reg, r, l).map_err(|e| e.0)?;
+    load_town_row(arena2, r, l)
+}
+
+/// A Bay town by its MAPS.BSA row (region and location index): its exterior on its grid, in its own climate.
+pub fn load_town_row(arena2: &Path, region: usize, location: usize) -> Result<Built, String> {
+    let (maps_b, climate_b, politic_b) =
+        (read_arena2(arena2, "MAPS.BSA")?, read_arena2(arena2, "CLIMATE.PAK")?, read_arena2(arena2, "POLITIC.PAK")?);
+    let maps = MapsFile::new(&maps_b, &climate_b, &politic_b).map_err(|e| e.0)?;
+    let loc = maps.location(region, location).map_err(|e| e.0)?;
     let ext = &loc.exterior.exterior_data;
-    let c = loc.climate;
+    lay_grid(
+        arena2,
+        &TownGrid {
+            width: ext.width as usize,
+            height: ext.height as usize,
+            block_names: ext.block_names.clone(),
+            climate: loc.climate,
+        },
+    )
+}
+
+/// A Bay town by its world pixel: the first MAPS.BSA row (regions, then locations, in order) whose map pixel it is.
+pub fn load_town_at(arena2: &Path, px: i32, py: i32) -> Result<Built, String> {
+    let (maps_b, climate_b, politic_b) =
+        (read_arena2(arena2, "MAPS.BSA")?, read_arena2(arena2, "CLIMATE.PAK")?, read_arena2(arena2, "POLITIC.PAK")?);
+    let maps = MapsFile::new(&maps_b, &climate_b, &politic_b).map_err(|e| e.0)?;
+    let (r, l) = bay_row_at(&maps, px, py).ok_or_else(|| format!("no town on ({px}, {py})"))?;
+    load_town_row(arena2, r, l)
+}
+
+/// The first MAPS.BSA row on a Bay pixel (its map table's longitude and latitude), or None.
+pub fn bay_row_at(maps: &MapsFile, px: i32, py: i32) -> Option<(usize, usize)> {
+    (0..maps.region_count()).find_map(|r| {
+        let reg = maps.region(r).ok()?;
+        reg.map_table
+            .iter()
+            .position(|e| {
+                dfo_assets::maps::longitude_latitude_to_map_pixel(e.longitude as i32, e.latitude as i32) == (px, py)
+            })
+            .map(|l| (r, l))
+    })
+}
+
+/// BAY-OWN: the Bay's own grid (WOODS.WLD's 1000 x 500), whose places are MAPS.BSA's rows.
+fn in_bay(px: i32, py: i32) -> bool {
+    (0..1000).contains(&px) && (0..500).contains(&py)
+}
+
+/// THE PLACE ON A WORLD PIXEL (TAMRIEL-WIDE): on the Bay the MAPS.BSA town there; past it what the world host stands
+/// (`crate::places::place_at`: a capital's slice, an Arena place, the countryside's) off the roll in `bake`. None where
+/// no town stands (a lair or bare ground: the caller's).
+pub fn load_place(arena2: &Path, bake: &PlacesBake, px: i32, py: i32) -> Result<Option<Built>, String> {
+    let (maps_b, climate_b, politic_b) =
+        (read_arena2(arena2, "MAPS.BSA")?, read_arena2(arena2, "CLIMATE.PAK")?, read_arena2(arena2, "POLITIC.PAK")?);
+    let maps = MapsFile::new(&maps_b, &climate_b, &politic_b).map_err(|e| e.0)?;
+    if in_bay(px, py) {
+        return match bay_row_at(&maps, px, py) {
+            Some((r, l)) => load_town_row(arena2, r, l).map(Some),
+            None => Ok(None),
+        };
+    }
+    let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
+    let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
+    let templates = Templates::new(&all_locations(&maps));
+    match place_at(bake, &templates, &blocks, px, py) {
+        Some((_, grid)) => lay_grid_with(arena2, &blocks, &grid).map(Some),
+        None => Ok(None),
+    }
+}
+
+/// A town's grid laid out (locationLayout.js layoutLocation): each cell's block as BLOCKS.BSA serves it (a name that
+/// resolves nowhere, the port's own blocks among them, stands nothing), in the grid's climate.
+pub fn lay_grid(arena2: &Path, grid: &TownGrid) -> Result<Built, String> {
+    let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
+    let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
+    lay_grid_with(arena2, &blocks, grid)
+}
+
+fn lay_grid_with(arena2: &Path, blocks: &BlocksFile, grid: &TownGrid) -> Result<Built, String> {
+    let c = grid.climate;
     let nature = climate::nature_archive(c.nature_archive, Season::Summer) as u16;
     let ground = climate::ground_archive(c.ground_archive, c.climate_type, Season::Summer);
     let mut b = Builder::new(arena2)?;
-    for y in 0..ext.height as usize {
-        for x in 0..ext.width as usize {
-            let Some(raw) = ext.block_names.get(y * ext.width as usize + x) else { continue };
+    for y in 0..grid.height {
+        for x in 0..grid.width {
+            let Some(raw) = grid.block_names.get(y * grid.width + x) else { continue };
             let name = blocks.check_name(raw);
+            // "" is no block (the alternate search of "" matches every one); the port's own blocks check to it
+            if name.is_empty() {
+                continue;
+            }
             let Ok(block) = blocks.block_by_name(&name) else { continue }; // unresolvable even after the alternate search
             let Some(rmb) = &block.rmb_block else { continue };
             let layout = layout_rmb_block(rmb, nature);
             town_block(&mut b, &layout, [x as f64 * RMB_SIDE, y as f64 * RMB_SIDE], c.climate_type, ground)?;
         }
     }
-    Ok(b.finish(Place::Exterior, town_eye(ext.width, ext.height), 0.0, vec![]))
+    Ok(b.finish(Place::Exterior, town_eye(grid.width as u8, grid.height as u8), 0.0, vec![]))
 }
 
 /// A whole dungeon by region and location name, laid out as the JS lays it: at the world's size for it when `online`

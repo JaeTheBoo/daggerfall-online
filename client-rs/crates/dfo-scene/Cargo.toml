@@ -8,7 +8,8 @@ description = "ARENA2 blocks laid out as the JS client lays them out (src/world)
 [dependencies]
 dfo-assets = { path = "../dfo-assets" }
 dfo-render = { path = "../dfo-render" }
+serde.workspace = true
+serde_json.workspace = true
 
 [dev-dependencies]
-serde_json.workspace = true
 png = "0.18"

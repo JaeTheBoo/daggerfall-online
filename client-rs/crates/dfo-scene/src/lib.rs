@@ -10,6 +10,8 @@
 //! - `mesh`: `src/world/meshReader.js` (an ARCH3D model's arrays);
 //! - `climate`: `src/world/climateSwaps.js` and `src/world/dungeon/dungeonTextures.js` (which archive draws);
 //! - `mat`: `src/world/mat4.js` (`trs`, `multiply`);
+//! - `places`, `outline`: `src/scenes/tamrielPlacesHost.js` and what it calls (`src/world/tamrielCapitals.js`,
+//!   `capitalPlans.js`, `arenaLocations.js`, `tamrielCountry.js`, `townOutline.js`): the places past the Bay by pixel;
 //! - `build`: the scene hosts' placement and texture rules (`src/scenes/dungeonContext.js`, `src/scenes/exterior.js`,
 //!   `src/scenes/dataPipeline.js`, `src/world/locationLayout.js`).
 //!
@@ -22,10 +24,14 @@ pub mod dungeon;
 pub mod interior;
 pub mod mat;
 pub mod mesh;
+pub mod outline;
+pub mod places;
 pub mod rdb;
 pub mod rmb;
 
-pub use build::{load_block, load_dungeon, load_interior, load_town, Built, Place, SceneTexture};
+pub use build::{
+    load_block, load_dungeon, load_interior, load_place, load_town, load_town_at, Built, Place, SceneTexture,
+};
 
 /// DFU's MeshReader.GlobalScale (meshReader.js GLOBAL_SCALE): native units to metres.
 pub const GLOBAL_SCALE: f64 = 0.025;
