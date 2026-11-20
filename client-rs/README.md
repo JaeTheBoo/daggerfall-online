@@ -182,3 +182,12 @@ embedded the same way (`enchanting-data.json`, `paths-data.json`); the port's re
 - `conformance/questworld.fixture.mjs`: binds the vendored quests' Places and Persons to the real world. It needs the
   freeware game files (`sh tools/fetch-data.sh`, then `export ARENA2_PATH=/home/claude/dfdata/arena2`); without them
   it writes nothing and `tests/questworld.rs` skips.
+
+## dfo-society
+
+`crates/dfo-society`: the living world's people as the client shows them, matched to the JS by
+`conformance/society.fixture.mjs` (fixtures written by `run-all.mjs`, kept out of git). It holds a player guild's law
+and shop, the classic guilds' rank law, the party's weight in a fight, the Shared Cartography sender, the hub's
+`social` picture (friends, requests, party, invites), talk's tone, knowledge and compass rules, the talk macros' walk
+over TEXT.RSC tokens (read through its `TextRecords` trait), the living world's seeds, a character's regards, and the
+automap's model. The servers decide joins, ranks and seats; the client checks a button and sends the intent.

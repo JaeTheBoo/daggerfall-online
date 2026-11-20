@@ -667,6 +667,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-society"
+version = "0.1.0"
+dependencies = [
+ "dfo-sheet",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-terrain"
 version = "0.1.0"
 dependencies = [

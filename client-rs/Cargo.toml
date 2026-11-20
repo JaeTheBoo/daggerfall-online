@@ -18,6 +18,7 @@ members = [
     "crates/dfo-scene",
     "crates/dfo-sea",
     "crates/dfo-sheet",
+    "crates/dfo-society",
     "crates/dfo-terrain",
     "crates/dfo-travel",
     "crates/dfo-ui",
