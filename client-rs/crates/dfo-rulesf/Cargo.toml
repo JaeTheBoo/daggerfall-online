@@ -34,6 +34,8 @@ dfo-quest = { path = "../dfo-quest" }
 dfo-society = { path = "../dfo-society" }
 # the realm checkpoint's unsaved notice (online::checkpoint Said)
 dfo-realm = { path = "../dfo-realm" }
+# the professions' act numbers (HERB_ACT, BASKET_ACT, MINE_ACT, strikesFor)
+dfo-trades = { path = "../dfo-trades" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 # a foe's flat skill (enemyEntity.js skillsLevel)
 dfo-actors = { path = "../dfo-actors" }
