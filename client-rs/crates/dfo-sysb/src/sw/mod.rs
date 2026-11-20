@@ -10,6 +10,7 @@ pub mod ship;
 pub mod shot_tally;
 pub mod signature_spells;
 pub mod silver_finds;
+pub mod skill_swap;
 pub mod skill_swap_kept;
 pub mod skill_uses;
 pub mod soul_traps;
