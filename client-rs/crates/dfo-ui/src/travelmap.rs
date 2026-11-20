@@ -225,7 +225,7 @@ pub const BOUNTY_DOT_RGB: [u8; 3] = [12, 12, 12];
 pub const REVENANT_DOT_RGB: [u8; 3] = [122, 10, 10];
 /// `BOUNTY_RING_R`: the target pixel with a ring of its neighbours as the band.
 pub const BOUNTY_RING_R: f64 = 1.5;
-/// `BOUNTY_MARKS_MAX`.
+/// `BOUNTY_MARKS_MAX`: the cap on each kind (bounties, lairs); the world applies it per kind.
 pub const BOUNTY_MARKS_MAX: usize = 8;
 /// `GATE_RING_BAND`, map pixels.
 const RING_BAND: f64 = 1.0;
@@ -293,7 +293,7 @@ pub fn region_dots(
         }
     }
     // The marks' circles, on the open province's pixels alone (`_drawPartyMarks`'s plot).
-    for m in s.marks().iter().take(BOUNTY_MARKS_MAX) {
+    for m in &s.marks() {
         for (x, y) in ring_texels(m, origin, w, h) {
             let offset = ((((h - y - 1) * w + x) as f64) * scale) as usize;
             if offset >= w * h || s.politic(origin.0 + x as i32, origin.1 + y as i32) - 128 != region {
