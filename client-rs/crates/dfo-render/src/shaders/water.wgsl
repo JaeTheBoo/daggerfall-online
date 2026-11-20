@@ -1,7 +1,7 @@
 // Port of src/render/waterSurface.js WATER_SURFACE_VS + waterSurfaceFs, the classic lane's arm (uSceneOn 0: no copy
 // of the frame under the water, so the blend shows the ground drawn under the sheet and the sheet's alpha is how much
 // of it the water hides). Kept: the lift and the swell (SWELL_GLSL, built from the same trains in water.rs), the
-// corner table and its shore feather, the puddle records' art masks, the open sea, WATER1's fine trains and the rain,
+// corner table and its shore feather, the puddle records' art masks, the open sea, the fine wave trains and the rain,
 // Fresnel and the sky's reflection, the body's light (sun, moon, the 16 point lights and the indirect light at a
 // quarter), Beer-Lambert over the bed's path, the foam, the sun's, moon's and lamps' glints and the fog. Not ported
 // yet: the frame copy and refraction, the ripple field, the aurora, the cloud and sun shadows, the coast's wander,
@@ -100,7 +100,7 @@ fn puddle_trans(turn: u32) -> vec2<f32> {
   }
 }
 
-// WATER1's fine trains on the wind and the rain's two, each fading with distance on its own wavelength's scale.
+// The fine wave trains on the wind and the rain's two, each fading with distance on its own wavelength's scale.
 fn wave_gradient(p: vec2<f32>, t: f32, dist: f32) -> vec2<f32> {
   let s = 0.35 + 0.65 * water.wind.z;
   let d0 = water.wind.xy;

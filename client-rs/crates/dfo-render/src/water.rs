@@ -7,8 +7,7 @@ use wgpu::util::DeviceExt;
 use crate::scene::{WaterFrame, WaterSheet};
 
 /// waterSurface.js SWELL_TRAINS: [angle off the wind (radians), wavelength (units), share of the amplitude].
-pub const SWELL_TRAINS: [[f32; 3]; 3] =
-    [[0.0, 48.0, 0.55], [0.54, 31.0, 0.28], [-0.75, 25.6, 0.17]];
+pub const SWELL_TRAINS: [[f32; 3]; 3] = [[0.0, 48.0, 0.55], [0.54, 31.0, 0.28], [-0.75, 25.6, 0.17]];
 /// The trains' g, units a second squared.
 pub const SWELL_G: f32 = 9.8;
 /// The swell's height at a calm and at a gale.
@@ -91,13 +90,11 @@ struct WaterUniform {
 
 impl WaterUniform {
     fn new(w: &WaterFrame) -> Self {
+        // waterUniforms: a unit direction, and the default sea's when none is known.
+        let m = w.wind_dir[0].hypot(w.wind_dir[1]);
+        let dir = if m > 1e-9 { [w.wind_dir[0] / m, w.wind_dir[1] / m] } else { WaterFrame::default().wind_dir };
         WaterUniform {
-            wind: [
-                w.wind_dir[0],
-                w.wind_dir[1],
-                w.wind_strength.clamp(0.0, 1.0),
-                w.rain.clamp(0.0, 1.0),
-            ],
+            wind: [dir[0], dir[1], w.wind_strength.clamp(0.0, 1.0), w.rain.clamp(0.0, 1.0)],
             time: [w.seconds, swell_amplitude(w.wind_strength), 0.0, 0.0],
             zenith: [w.sky_zenith[0], w.sky_zenith[1], w.sky_zenith[2], 0.0],
             horizon: [w.sky_horizon[0], w.sky_horizon[1], w.sky_horizon[2], 0.0],
@@ -194,21 +191,13 @@ impl WaterPass {
                     attributes: &wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32],
                 })],
             },
-            primitive: wgpu::PrimitiveState {
-                front_face: wgpu::FrontFace::Cw,
-                cull_mode: None,
-                ..Default::default()
-            },
+            primitive: wgpu::PrimitiveState { front_face: wgpu::FrontFace::Cw, cull_mode: None, ..Default::default() },
             depth_stencil: Some(wgpu::DepthStencilState {
                 format: crate::renderer::DEPTH_FORMAT,
                 depth_write_enabled: Some(false),
-                depth_compare: Some(wgpu::CompareFunction::Less),
+                depth_compare: Some(wgpu::CompareFunction::LessEqual),
                 stencil: Default::default(),
-                bias: wgpu::DepthBiasState {
-                    constant: SURFACE_BIAS,
-                    slope_scale: 0.0,
-                    clamp: 0.0,
-                },
+                bias: wgpu::DepthBiasState { constant: SURFACE_BIAS, slope_scale: 0.0, clamp: 0.0 },
             }),
             multisample: Default::default(),
             fragment: Some(wgpu::FragmentState {
@@ -224,7 +213,7 @@ impl WaterPass {
             multiview_mask: None,
             cache: None,
         });
-        // The puddle masks as the tile array reads them: linear within the level, over its mips (GRAIN1).
+        // The puddle masks as the tile array reads them: linear within the level, over its mips.
         let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
             label: Some("puddles"),
             mag_filter: wgpu::FilterMode::Linear,
@@ -240,27 +229,13 @@ impl WaterPass {
         let frame_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
             label: Some("water frame"),
             layout: &water_layout,
-            entries: &[wgpu::BindGroupEntry {
-                binding: 0,
-                resource: frame_buf.as_entire_binding(),
-            }],
+            entries: &[wgpu::BindGroupEntry { binding: 0, resource: frame_buf.as_entire_binding() }],
         });
-        WaterPass {
-            pipeline,
-            sheet_layout,
-            sampler,
-            frame_buf,
-            frame_group,
-            sheets: Vec::new(),
-        }
+        WaterPass { pipeline, sheet_layout, sampler, frame_buf, frame_group, sheets: Vec::new() }
     }
 
     pub(crate) fn set_frame(&self, queue: &wgpu::Queue, w: &WaterFrame) {
-        queue.write_buffer(
-            &self.frame_buf,
-            0,
-            bytemuck::bytes_of(&WaterUniform::new(w)),
-        );
+        queue.write_buffer(&self.frame_buf, 0, bytemuck::bytes_of(&WaterUniform::new(w)));
     }
 
     pub(crate) fn clear(&mut self) {
@@ -284,12 +259,7 @@ impl WaterPass {
         }
         let u = SheetUniform {
             model: s.model,
-            params: [
-                s.tile_size,
-                s.tile_dim as f32,
-                if s.open { 1.0 } else { 0.0 },
-                s.puddles.len() as f32,
-            ],
+            params: [s.tile_size, s.tile_dim as f32, if s.open { 1.0 } else { 0.0 }, s.puddles.len() as f32],
             body: [s.body_color[0], s.body_color[1], s.body_color[2], 1.0],
             mask: pack_mask(&s.corners),
             puddle_layer: layers,
@@ -299,25 +269,12 @@ impl WaterPass {
             contents: bytemuck::bytes_of(&u),
             usage: wgpu::BufferUsages::UNIFORM,
         });
-        let (dim, map) = if s.open {
-            (1, vec![0u8])
-        } else {
-            (s.tile_dim, s.tilemap.clone())
-        };
-        let tilemap = texture(
-            device,
-            queue,
-            wgpu::TextureFormat::R8Uint,
-            dim,
-            &[vec![(dim, dim, map)]],
-        );
+        let (dim, map) = if s.open { (1, vec![0u8]) } else { (s.tile_dim, s.tilemap.clone()) };
+        let tilemap = texture(device, queue, wgpu::TextureFormat::R8Uint, dim, &[vec![(dim, dim, map)]]);
         let puddles: Vec<_> = if s.puddles.is_empty() {
             vec![vec![(1, 1, vec![0u8])]]
         } else {
-            s.puddles
-                .iter()
-                .map(|p| alpha_chain(p.size, &p.alpha))
-                .collect()
+            s.puddles.iter().map(|p| alpha_chain(p.size, &p.alpha)).collect()
         };
         let size = puddles[0][0].0;
         let puddle_view = texture(device, queue, wgpu::TextureFormat::R8Unorm, size, &puddles);
@@ -325,30 +282,14 @@ impl WaterPass {
             label: Some("water sheet"),
             layout: &self.sheet_layout,
             entries: &[
-                wgpu::BindGroupEntry {
-                    binding: 0,
-                    resource: ubuf.as_entire_binding(),
-                },
-                wgpu::BindGroupEntry {
-                    binding: 1,
-                    resource: wgpu::BindingResource::TextureView(&tilemap),
-                },
-                wgpu::BindGroupEntry {
-                    binding: 2,
-                    resource: wgpu::BindingResource::TextureView(&puddle_view),
-                },
-                wgpu::BindGroupEntry {
-                    binding: 3,
-                    resource: wgpu::BindingResource::Sampler(&self.sampler),
-                },
+                wgpu::BindGroupEntry { binding: 0, resource: ubuf.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::TextureView(&tilemap) },
+                wgpu::BindGroupEntry { binding: 2, resource: wgpu::BindingResource::TextureView(&puddle_view) },
+                wgpu::BindGroupEntry { binding: 3, resource: wgpu::BindingResource::Sampler(&self.sampler) },
             ],
         });
         let buf = |contents: &[u8], usage| {
-            device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-                label: Some("water"),
-                contents,
-                usage,
-            })
+            device.create_buffer_init(&wgpu::util::BufferInitDescriptor { label: Some("water"), contents, usage })
         };
         self.sheets.push(GpuSheet {
             vbuf: buf(bytemuck::cast_slice(&verts), wgpu::BufferUsages::VERTEX),
@@ -393,11 +334,7 @@ fn texture(
     let levels = layers[0].len() as u32;
     let tex = device.create_texture(&wgpu::TextureDescriptor {
         label: Some("water"),
-        size: wgpu::Extent3d {
-            width: size,
-            height: size,
-            depth_or_array_layers: layers.len() as u32,
-        },
+        size: wgpu::Extent3d { width: size, height: size, depth_or_array_layers: layers.len() as u32 },
         mip_level_count: levels,
         sample_count: 1,
         dimension: wgpu::TextureDimension::D2,
@@ -411,24 +348,12 @@ fn texture(
                 wgpu::TexelCopyTextureInfo {
                     texture: &tex,
                     mip_level: level as u32,
-                    origin: wgpu::Origin3d {
-                        x: 0,
-                        y: 0,
-                        z: layer as u32,
-                    },
+                    origin: wgpu::Origin3d { x: 0, y: 0, z: layer as u32 },
                     aspect: wgpu::TextureAspect::All,
                 },
                 data,
-                wgpu::TexelCopyBufferLayout {
-                    offset: 0,
-                    bytes_per_row: Some(*w),
-                    rows_per_image: Some(*h),
-                },
-                wgpu::Extent3d {
-                    width: *w,
-                    height: *h,
-                    depth_or_array_layers: 1,
-                },
+                wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(*w), rows_per_image: Some(*h) },
+                wgpu::Extent3d { width: *w, height: *h, depth_or_array_layers: 1 },
             );
         }
     }
@@ -437,10 +362,7 @@ fn texture(
     } else {
         wgpu::TextureViewDimension::D2Array
     };
-    tex.create_view(&wgpu::TextureViewDescriptor {
-        dimension: Some(dimension),
-        ..Default::default()
-    })
+    tex.create_view(&wgpu::TextureViewDescriptor { dimension: Some(dimension), ..Default::default() })
 }
 
 #[cfg(test)]

@@ -249,9 +249,15 @@ pub fn get_spectral_emission_colors32(
         let dst_row = (dh - 1 - border as i64 - y) * dw;
         for x in 0..sw {
             let d = ((dst_row + border as i64 + x) * 4) as usize;
+            let eyes = bitmap.data.get((y * sw + x) as usize) == Some(&eyes_index);
             // A texel past the albedo's end reads `undefined` in the JS, NaN through the maths, 0 in the store.
-            let a = albedo.colors.get(d..d + 4).map_or([0; 4], |s| [s[0], s[1], s[2], s[3]]);
-            colors[d..d + 4].copy_from_slice(&if bitmap.data.get((y * sw + x) as usize) == Some(&eyes_index) {
+            let Some(a) = albedo.colors.get(d..d + 4).map(|s| [s[0], s[1], s[2], s[3]]) else {
+                if eyes {
+                    colors[d..d + 4].copy_from_slice(&[eye[0], eye[1], eye[2], 255]);
+                }
+                continue;
+            };
+            colors[d..d + 4].copy_from_slice(&if eyes {
                 [eye[0], eye[1], eye[2], 255]
             } else {
                 let v = a[0].max(a[1]).max(a[2]) as f64 / 255.0;

@@ -87,7 +87,7 @@ pub enum FlatBlend {
     },
 }
 
-/// ECV1's conceal modes (systems/concealDraw.js), with the shader's numbers.
+/// The conceal modes (systems/concealDraw.js), with the shader's numbers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ConcealMode {
     /// A slow horizontal ripple across the sprite.
@@ -132,7 +132,8 @@ pub struct WaterSheet {
     pub body_color: [f32; 3],
     /// The puddle records' art masks (world/puddleMask.js PUDDLE_RECORDS): only the texels the art paints are water.
     pub puddles: Vec<PuddleMask>,
-    /// The open sea (Deep Waters' top): no tilemap, all water, swelling everywhere.
+    /// The open sea (Deep Waters' top): no tilemap, all water, swelling everywhere. Bake the mod's top colour
+    /// (uOpenColor) into `body_color`.
     pub open: bool,
 }
 

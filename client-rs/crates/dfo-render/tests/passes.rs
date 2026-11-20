@@ -259,3 +259,26 @@ fn water_lies_on_its_tiles_and_puddles_on_their_art() {
     bad.depths.pop();
     assert!(r.load_passes(&g, &ScenePasses { blended: vec![], water: vec![bad] }).is_err());
 }
+
+#[test]
+fn blended_flats_draw_farthest_first_and_a_new_scene_drops_them() {
+    let Some(g) = gpu() else { return };
+    let mut r = Renderer::new(&g, OFFSCREEN_FORMAT);
+    let green = TexKey::new(14, 0, 0);
+    r.add_texture(&g, BLUE, 1, 1, &[0, 0, 255, 255], None);
+    r.add_texture(&g, RED, 1, 1, &[255, 0, 0, 180], None);
+    r.add_texture(&g, green, 1, 1, &[0, 255, 0, 180], None);
+    r.load_scene(&g, &scene(vec![wall(8.0, 6.0, 1.0, BLUE)], vec![])).unwrap();
+    let at = |tex, z: f32| BlendedBatch {
+        batch: BillboardBatch { texture: tex, size: [2.0, 2.0], bases: vec![[0.0, -1.0, z]] },
+        blend: FlatBlend::Spectral,
+    };
+    // Handed nearest first: the draw must still put the far red under the near green.
+    r.load_passes(&g, &ScenePasses { blended: vec![at(green, 3.0), at(RED, 5.0)], water: vec![] }).unwrap();
+    let img = r.render_to_rgba(&g, W, H, &cam(), &Lighting::default());
+    let p = px(&img, W / 2, H / 2);
+    assert!(near(p, [53, 180, 22], 3), "{p:?}");
+    r.load_scene(&g, &scene(vec![wall(8.0, 6.0, 1.0, BLUE)], vec![])).unwrap();
+    let img = r.render_to_rgba(&g, W, H, &cam(), &Lighting::default());
+    assert!(near(px(&img, W / 2, H / 2), [0, 0, 255], 1), "{:?}", px(&img, W / 2, H / 2));
+}

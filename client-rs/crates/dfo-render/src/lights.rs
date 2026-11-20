@@ -20,11 +20,7 @@ pub const DUNGEON_LIGHT_BLOCK_RANGE: f32 = 2060.0 * 0.025;
 /// WeatherManager.DungeonFogSettings: exponential, density 0.005, black.
 pub const DUNGEON_FOG_DENSITY: f32 = 0.005;
 /// EnablePlayerTorch's offset in the player's space: 0.3 left, 1.2 up, 0.2 forward of the feet.
-pub const TORCH_OFFSET: TorchOffset = TorchOffset {
-    left: 0.3,
-    up: 1.2,
-    forward: 0.2,
-};
+pub const TORCH_OFFSET: TorchOffset = TorchOffset { left: 0.3, up: 1.2, forward: 0.2 };
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TorchOffset {
@@ -49,12 +45,7 @@ pub fn dungeon_light_range(radius: f32) -> f32 {
 
 /// cityLights.js nearestLights: the `max` lights nearest `pos` (3D distance), nearest first, ties keeping the
 /// earlier light. With `xz_range` > 0 a light farther than it on XZ is no candidate (a light exactly at it stays).
-pub fn nearest_lights(
-    lights: &[PointLight],
-    pos: [f32; 3],
-    max: usize,
-    xz_range: f32,
-) -> Vec<PointLight> {
+pub fn nearest_lights(lights: &[PointLight], pos: [f32; 3], max: usize, xz_range: f32) -> Vec<PointLight> {
     let mut picked: Vec<(f32, usize)> = Vec::with_capacity(max + 1);
     for (i, l) in lights.iter().enumerate() {
         let (dx, dy, dz) = (l.pos[0] - pos[0], l.pos[1] - pos[1], l.pos[2] - pos[2]);
@@ -99,31 +90,28 @@ pub fn player_torch_light(
 }
 
 /// One dungeon frame's light: `ambient` (from [`dungeon_ambient`]), the block lights picked round `cam_pos`, and the
-/// player's own lights (torch, candle) first. Every block light takes the dungeon lights' colour; the flats take the
-/// ambient as their tint (BB_FS uTint = ambient + half the moon, and a dungeon has none).
+/// player's own lights (torch, candle) first. Every light, the player's too, takes the dungeon lights' one colour (the
+/// classic path's shared uPointColor); the flats take the ambient as their tint (BB_FS uTint = ambient + half the
+/// moon, and a dungeon has none).
 pub fn dungeon_lighting(
     ambient: [f32; 3],
     block_lights: &[PointLight],
     cam_pos: [f32; 3],
     player_lights: &[PointLight],
 ) -> Lighting {
-    let near = nearest_lights(
-        block_lights,
-        cam_pos,
-        MAX_POINT_LIGHTS,
-        DUNGEON_LIGHT_BLOCK_RANGE,
-    );
+    let near = nearest_lights(block_lights, cam_pos, MAX_POINT_LIGHTS, DUNGEON_LIGHT_BLOCK_RANGE);
     let mut points: Vec<PointLight> = player_lights.to_vec();
     // The cap cuts the farthest block lights, the player's own sitting first.
     points.extend(near);
     points.truncate(MAX_POINT_LIGHTS);
+    for p in &mut points {
+        p.color = [DUNGEON_LIGHT_INTENSITY; 3];
+    }
     Lighting {
         light_dir: [0.0, 1.0, 0.0],
         sun_scale: 0.0,
         ambient,
-        fog: Fog::Exp {
-            density: DUNGEON_FOG_DENSITY,
-        },
+        fog: Fog::Exp { density: DUNGEON_FOG_DENSITY },
         fog_color: [0.0; 3],
         points,
         flat_tint: ambient,
@@ -151,32 +139,16 @@ mod tests {
     use super::*;
 
     fn at(x: f32, z: f32) -> PointLight {
-        PointLight {
-            pos: [x, 0.0, z],
-            range: 5.0,
-            color: [1.0; 3],
-        }
+        PointLight { pos: [x, 0.0, z], range: 5.0, color: [1.0; 3] }
     }
 
     #[test]
     fn nearest_keeps_the_closest_and_the_earlier_tie() {
-        let ls = [
-            at(5.0, 0.0),
-            at(1.0, 0.0),
-            at(-1.0, 0.0),
-            at(3.0, 0.0),
-            at(60.0, 0.0),
-        ];
+        let ls = [at(5.0, 0.0), at(1.0, 0.0), at(-1.0, 0.0), at(3.0, 0.0), at(60.0, 0.0)];
         let got = nearest_lights(&ls, [0.0; 3], 3, DUNGEON_LIGHT_BLOCK_RANGE);
-        assert_eq!(
-            got.iter().map(|l| l.pos[0]).collect::<Vec<_>>(),
-            [1.0, -1.0, 3.0]
-        );
+        assert_eq!(got.iter().map(|l| l.pos[0]).collect::<Vec<_>>(), [1.0, -1.0, 3.0]);
         // 60 m is past the 51.5 m block range on XZ: not a candidate at any cap
-        assert_eq!(
-            nearest_lights(&ls, [0.0; 3], 16, DUNGEON_LIGHT_BLOCK_RANGE).len(),
-            4
-        );
+        assert_eq!(nearest_lights(&ls, [0.0; 3], 16, DUNGEON_LIGHT_BLOCK_RANGE).len(), 4);
         assert_eq!(nearest_lights(&ls, [0.0; 3], 16, 0.0).len(), 5);
     }
 
@@ -190,10 +162,7 @@ mod tests {
         let l = dungeon_lighting(DUNGEON_AMBIENT, &many, [0.0; 3], &[t]);
         assert_eq!(l.points.len(), MAX_POINT_LIGHTS);
         assert_eq!(l.points[0], t);
-        assert_eq!(
-            l.points[15].pos[0], 14.0,
-            "the farthest block lights are cut"
-        );
+        assert_eq!(l.points[15].pos[0], 14.0, "the farthest block lights are cut");
         assert_eq!(l.fog, Fog::Exp { density: 0.005 });
     }
 

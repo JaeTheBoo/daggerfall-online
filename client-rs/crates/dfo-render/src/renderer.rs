@@ -450,7 +450,8 @@ impl Renderer {
         self.inside_clear = clear;
     }
 
-    /// The seam: replace everything drawn with `scene`. Textures stay; upload them with `add_texture`.
+    /// The seam: replace everything drawn with `scene`, the optional passes too (hand the new area's to
+    /// `load_passes` after). Textures stay; upload them with `add_texture`.
     /// A bad mesh refuses the whole scene and keeps the last one on screen.
     pub fn load_scene(&mut self, gpu: &Gpu, scene: &SceneData) -> Result<(), String> {
         for m in &scene.meshes {
@@ -458,6 +459,8 @@ impl Renderer {
         }
         self.meshes.clear();
         self.batches.clear();
+        self.blended.clear();
+        self.water.clear();
         for m in &scene.meshes {
             self.add_mesh(gpu, m)?;
         }
@@ -682,6 +685,13 @@ impl Renderer {
                     pass.draw_indexed(range.clone(), 0, 0..1);
                 }
             }
+            if self.inside_clear.is_none() {
+                pass.set_pipeline(&self.sky);
+                pass.set_bind_group(1, &self.sky_bg, &[]);
+                pass.draw(0..3, 0..1);
+            }
+            // The water before every flat, as the JS hosts draw it: a flat standing in it is not tinted by it.
+            self.water.draw(&mut pass);
             pass.set_pipeline(&self.flats);
             for b in &self.batches {
                 pass.set_vertex_buffer(0, b.vbuf.slice(..));
@@ -690,12 +700,6 @@ impl Renderer {
                 pass.set_bind_group(2, &b.size, &[]);
                 pass.draw_indexed(0..b.index_count, 0, 0..1);
             }
-            if self.inside_clear.is_none() {
-                pass.set_pipeline(&self.sky);
-                pass.set_bind_group(1, &self.sky_bg, &[]);
-                pass.draw(0..3, 0..1);
-            }
-            self.water.draw(&mut pass);
             if !self.blended.is_empty() {
                 // Back to front, so a translucent foe behind another shows through it.
                 let d2 = |b: &GpuBatch| {
