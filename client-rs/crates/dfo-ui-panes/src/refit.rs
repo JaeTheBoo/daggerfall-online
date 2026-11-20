@@ -31,6 +31,9 @@ pub fn carving_name(n: usize) -> &'static str {
     }
 }
 
+/// A face of the picture: its corners, its depth toward the eye, its colour.
+type Tri = ([(f64, f64); 3], f64, [f64; 3]);
+
 /// The light the picture is shaded by, from her starboard bow and above.
 fn light() -> [f64; 3] {
     let l: [f64; 3] = [0.55, 0.62, 0.56];
@@ -47,7 +50,7 @@ pub fn carving_picture(n: usize, paint: i64, paints: &[[f64; 3]], width: u32) ->
     let (cy, sy) = ((-0.6f64).cos(), (-0.6f64).sin());
     let view = |x: f64, z: f64| (x * cy - z * sy, x * sy + z * cy);
     let lt = light();
-    let mut tris: Vec<([(f64, f64); 3], f64, [f64; 3])> = Vec::new();
+    let mut tris: Vec<Tri> = Vec::new();
     for d in &mesh.draws {
         let rgb = record_rgb(d.record, paints);
         for i in (d.start_index..d.start_index + d.index_count).step_by(3) {
