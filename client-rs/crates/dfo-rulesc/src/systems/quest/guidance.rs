@@ -179,7 +179,8 @@ pub fn town_quest_buildings(views: &[Value], map_id: Option<&Value>, followed_id
     for v in views {
         let Some(b) = v.pointer("/target/building").filter(|b| truthy(Some(b))) else { continue };
         let key = b.get("buildingKey").cloned().unwrap_or(Value::Null);
-        if !(to_number(Some(&key)) > 0.0) || to_uint32(to_number(b.get("mapId"))) != here {
+        let k = to_number(Some(&key));
+        if k.is_nan() || k <= 0.0 || to_uint32(to_number(b.get("mapId"))) != here {
             continue;
         }
         let followed = followed_id.is_some_and(|f| nullish(v.get("id")).is_some_and(|i| value_to_string(i) == f));
