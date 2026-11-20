@@ -1,6 +1,7 @@
 //! src/systems/s*.js .. w*.js.
 
 pub mod sailing_cabin;
+pub mod scene_cache;
 pub mod sea_helm;
 pub mod served;
 pub mod served_spell;
