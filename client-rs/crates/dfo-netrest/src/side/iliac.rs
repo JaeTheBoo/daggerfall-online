@@ -1,4 +1,4 @@
-//! iliac/iliacReceipt.js's page half (a ranked game's receipt read, never verified) and iliac/iliacClaims.js's verdict.
+//! src/net/iliac/iliacReceipt.js's page half (a ranked game's receipt read, never verified) and src/net/iliac/iliacClaims.js's verdict.
 //! The relay's mint and the account service's Ed25519 verify are not here: the page never holds a key.
 
 use serde_json::Value;
@@ -7,29 +7,29 @@ use super::util::{b64url_decode, text_decode};
 use crate::js::is_safe_integer;
 use crate::peer::util::{get, truthy};
 
-/// iliacReceipt.js `ILIAC_HOW`: how a ranked game ended.
+/// src/net/iliac/iliacReceipt.js `ILIAC_HOW`: how a ranked game ended.
 pub const ILIAC_HOW: [&str; 4] = ["holdings", "power", "draw", "left"];
-/// iliacReceipt.js `ILIAC_RECEIPT_V`: the only version read.
+/// src/net/iliac/iliacReceipt.js `ILIAC_RECEIPT_V`: the only version read.
 pub const ILIAC_RECEIPT_V: &str = "i1";
-/// iliacReceipt.js `ILIAC_RECEIPT_TTL_S`: a week.
+/// src/net/iliac/iliacReceipt.js `ILIAC_RECEIPT_TTL_S`: a week.
 pub const ILIAC_RECEIPT_TTL_S: f64 = 7.0 * 24.0 * 3600.0;
-/// iliacReceipt.js `ILIAC_RECEIPT_MAX`: the bound on a receipt's length.
+/// src/net/iliac/iliacReceipt.js `ILIAC_RECEIPT_MAX`: the bound on a receipt's length.
 pub const ILIAC_RECEIPT_MAX: usize = 640;
-/// iliacReceipt.js `FOREIGN`: another signed shape's fields, never admitted.
+/// src/net/iliac/iliacReceipt.js `FOREIGN`: another signed shape's fields, never admitted.
 const FOREIGN: [&str; 17] = ["a", "s", "q", "u", "z", "w", "n", "k", "t", "g", "o", "d", "b", "c", "x", "y", "l"];
-/// arenaClaims.js `ARENA_CLAIM_MENDABLE`: refusals the service can mend, so the receipt is kept.
+/// src/net/arena/arenaClaims.js `ARENA_CLAIM_MENDABLE`: refusals the service can mend, so the receipt is kept.
 pub const ARENA_CLAIM_MENDABLE: [&str; 4] = ["signature", "verify-threw", "future", "clock"];
-/// iliacClaims.js `ILIAC_CLAIMS_MAX`: the most receipts kept.
+/// src/net/iliac/iliacClaims.js `ILIAC_CLAIMS_MAX`: the most receipts kept.
 pub const ILIAC_CLAIMS_MAX: usize = 32;
-/// iliacClaims.js `ILIAC_CLAIM_RETRY_MS`: the least time between two offers.
+/// src/net/iliac/iliacClaims.js `ILIAC_CLAIM_RETRY_MS`: the least time between two offers.
 pub const ILIAC_CLAIM_RETRY_MS: f64 = 5.0 * 60.0 * 1000.0;
 
-/// identityToken.js `ID_RE`: an account id.
+/// src/net/identityToken.js `ID_RE`: an account id.
 fn id_ok(s: &str) -> bool {
     (4..=40).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
 }
 
-/// iliacReceipt.js `iliacReceiptValid`: everything a game receipt's claims must be.
+/// src/net/iliac/iliacReceipt.js `iliacReceiptValid`: everything a game receipt's claims must be.
 pub fn iliac_receipt_valid(c: &Value) -> bool {
     let Some(m) = c.as_object() else { return false };
     // a parsed key is never undefined, even when null
@@ -60,7 +60,7 @@ pub fn iliac_receipt_valid(c: &Value) -> bool {
     e > i && e - i <= ILIAC_RECEIPT_TTL_S
 }
 
-/// iliacReceipt.js `readIliacReceipt`: the claims of a receipt the relay handed this socket, with `signed`, or None.
+/// src/net/iliac/iliacReceipt.js `readIliacReceipt`: the claims of a receipt the relay handed this socket, with `signed`, or None.
 pub fn read_iliac_receipt(r: Option<&Value>) -> Option<Value> {
     let r = r?.as_str()?;
     if r.encode_utf16().count() > ILIAC_RECEIPT_MAX {
@@ -79,7 +79,7 @@ pub fn read_iliac_receipt(r: Option<&Value>) -> Option<Value> {
     Some(c)
 }
 
-/// iliacClaims.js `iliacClaimVerdict`: "done" lets a kept receipt go, "keep" holds it.
+/// src/net/iliac/iliacClaims.js `iliacClaimVerdict`: "done" lets a kept receipt go, "keep" holds it.
 pub fn iliac_claim_verdict(answer: Option<&Value>) -> &'static str {
     if truthy(get(answer, "ok")) {
         let guest = get(get(answer, "data"), "why").and_then(Value::as_str) == Some("guest");

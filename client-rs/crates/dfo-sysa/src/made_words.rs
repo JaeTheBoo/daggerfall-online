@@ -2,8 +2,8 @@
 //! the thing's proof of kind 'made' until the home sees it, and a crafted piece's record held until the piece shows
 //! in the lists.
 //!
-//! Minting the pieces, potions and materials an answer names (smithItems.js, alchemyItems.js, profItems.js) and the
-//! proof store itself (proofTold.js) are the host's; these are the words and the waiting records.
+//! Minting the pieces, potions and materials an answer names (src/systems/smithItems.js, src/systems/alchemyItems.js, src/systems/professions/profItems.js) and the
+//! proof store itself (src/systems/proofTold.js) are the host's; these are the words and the waiting records.
 
 use serde_json::{json, Value};
 
@@ -13,9 +13,9 @@ pub const MADE_KIND: &str = "made";
 pub const MADE_KEPT_MS: f64 = 10.0 * 60_000.0;
 /// How many records wait at once.
 pub const MADE_HELD_MAX: usize = 64;
-/// `MADE_PER_ENTRY` (net/realm/madeGrant.js): the most words one proof carries.
+/// `MADE_PER_ENTRY` (src/net/realm/madeGrant.js): the most words one proof carries.
 pub const MADE_PER_ENTRY: usize = 4;
-/// `PROOF_CHARS_MAX` (net/realm/proofBook.js): a proof's most characters, as JSON.
+/// `PROOF_CHARS_MAX` (src/net/realm/proofBook.js): a proof's most characters, as JSON.
 pub const PROOF_CHARS_MAX: usize = 2048;
 
 /// `told(it, word)`'s words: those told of the thing before (its proof `was`, when of kind made), with `word` last,
@@ -73,7 +73,7 @@ pub fn reforged_proof(data: &Value, index: f64) -> Option<Value> {
 }
 
 /// The goods an answer's word is told for by kind (`madeAnswered`'s last loop): its material, its gem and its extra
-/// when the bag does not store it (`extra_stored`, net/bagLaw.js `extraStored`), each once.
+/// when the bag does not store it (`extra_stored`, src/net/bagLaw.js `extraStored`), each once.
 pub fn answered_goods(data: &Value, extra_stored: bool) -> Vec<String> {
     let s = |k: &str| data.get(k).and_then(Value::as_str);
     let extra = if data.get("extra").is_some_and(crate::js::truthy) && !extra_stored { s("extra") } else { None };

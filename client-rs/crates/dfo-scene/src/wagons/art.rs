@@ -67,7 +67,7 @@ pub const CARAVAN_CORNICE_Y: f64 = 2.86;
 /// How far a look's records stand from the built ones'.
 pub const LOOK_RECORD_STRIDE: u32 = 100;
 
-/// galleonArt.js C: the fleet's colours.
+/// src/world/ships/galleonArt.js C: the fleet's colours.
 mod c {
     pub const TAR: [f64; 3] = [30.0, 27.0, 24.0];
     pub const OXBLOOD: [f64; 3] = [118.0, 34.0, 27.0];
@@ -152,7 +152,7 @@ fn trim_for(paint: &str) -> [Rgb; 2] {
     }
 }
 
-// ── galleonArt.js's tools ──────────────────────────────────────────────────────────────────────────────────────
+// ── src/world/ships/galleonArt.js's tools ──────────────────────────────────────────────────────────────────────────────────────
 
 fn picture() -> Picture {
     Picture { width: S as u32, height: S as u32, rgba: vec![0; (S * S * 4) as usize] }
@@ -316,7 +316,7 @@ fn band(img: &mut Picture, y0: i32, y1: i32, col: Rgb, seed: u32, amp: f64) {
     }
 }
 
-/// galleonArt.js ironArt: the fleet's iron, flecked with rust.
+/// src/world/ships/galleonArt.js ironArt: the fleet's iron, flecked with rust.
 fn iron_art() -> Picture {
     let mut img = picture();
     let n = Noise::new(0x1e1, S, S, 16, 16);

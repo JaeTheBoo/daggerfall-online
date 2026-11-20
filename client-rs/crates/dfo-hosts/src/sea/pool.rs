@@ -1,4 +1,4 @@
-//! Come Sail Away's boats, drawn (scenes/comeSailAway/comeSailAwayPool.js `createComeSailAwayPool`): what Unity draws
+//! Come Sail Away's boats, drawn (src/scenes/comeSailAway/comeSailAwayPool.js `createComeSailAwayPool`): what Unity draws
 //! of a built boat - every active object's switched-on MeshRenderer, each sail's FixDeformations bake, each billboard as
 //! a flat, each lantern's light - culled as the world's meshes are, her still parts merged into one mesh.
 //!
@@ -20,12 +20,12 @@
 //! GPU meshes stay the app's: the pool queues [`MeshJob`]s (create, update, destroy) by [`MeshRef`] and answers each
 //! frame's draws by the same refs. A classic model's mesh is the app's pipeline's ([`MeshRef::Classic`]).
 //!
-//! **Departures:** spawning a boat (comeSailAwayBoat.js `spawnBoat`, the mod's SpawnBoat) is the caller's: it builds
+//! **Departures:** spawning a boat (src/systems/comeSailAway/comeSailAwayBoat.js `spawnBoat`, the mod's SpawnBoat) is the caller's: it builds
 //! her tree in [`BoatPool::tree`] and hands her nodes over ([`PoolBoat`]). The JS's frame-cost caches (the kept walk
 //! records, plans, part keys) are not kept: each is the same product of the same values made again. A held boat's flat
 //! sizes are read again each frame rather than kept from her last life. Not here: the livery paint and the guild's
-//! arms on her sails (shipLiveryPaint.js), her name boards (shipPlaque.js) and her figurehead's draw (the fit is
-//! [`super::figurehead`]), the sea ship's grafted flag and its particles (unityParticles.js), the deck and surface
+//! arms on her sails (src/scenes/comeSailAway/shipLiveryPaint.js), her name boards (src/scenes/comeSailAway/shipPlaque.js) and her figurehead's draw (the fit is
+//! [`super::figurehead`]), the sea ship's grafted flag and its particles (src/world/unityParticles.js), the deck and surface
 //! probes (`deckOf`, `hullSurface`), the hull rig and portrait probes, and the texture uploads (the app uploads each
 //! draw's records, the stern glass as a cut-out with its night twin: [`super::boats::night_key`]).
 
@@ -46,7 +46,7 @@ use super::boats::{
 };
 use super::life::{far_tree_step, Life};
 
-/// The people archives (world/npcFlatArchives.js NPC_FLAT_ARCHIVES): a flat in one is a person.
+/// The people archives (src/world/npcFlatArchives.js NPC_FLAT_ARCHIVES): a flat in one is a person.
 pub const NPC_FLAT_ARCHIVES: [i64; 13] = [334, 346, 357, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184];
 
 /// A boat's handle in the pool.
@@ -162,7 +162,7 @@ impl Cull {
     }
 }
 
-/// The meshes the extractor's files hold (comeSailAwayModels.js `models.geometry`).
+/// The meshes the extractor's files hold (src/systems/comeSailAway/comeSailAwayModels.js `models.geometry`).
 pub trait BoatModels {
     fn geometry(&self, mesh: &str) -> Option<&MeshGeometry>;
 }

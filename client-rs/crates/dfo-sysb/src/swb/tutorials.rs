@@ -3,7 +3,7 @@
 //! The catalogue is fixed text, so it is kept as data written from the JS by conformance/sysb/swb_tutorials.mjs
 //! (data/swb-tutorials.json): the pages as the enhanced skin reads them, and the few pages the classic skin reads
 //! differently. The law is plain: which pages a player has read and whether the popups are on (`TutorialShelf`, the
-//! two prefs the JS keeps on uiPrefs.js), the first-use trigger's early queue (`TutorialTrigger`), and how a page
+//! two prefs the JS keeps on src/systems/uiPrefs.js), the first-use trigger's early queue (`TutorialTrigger`), and how a page
 //! becomes the rows a box shows (`fill_keys`, `wrap_tutorial_text`, `tutorial_rows`).
 
 use std::sync::OnceLock;
@@ -23,10 +23,10 @@ pub const MENU_ONLY: &str = "Menu only.";
 /// `keyName(action)`: the key bound to an action now, or None when unbound.
 pub type KeyName<'a> = &'a dyn Fn(&str) -> Option<String>;
 
-/// The trigger queue's bound before a handler registers (tutorials.js EARLY_MAX).
+/// The trigger queue's bound before a handler registers (src/systems/tutorials.js EARLY_MAX).
 const EARLY_MAX: usize = 16;
 
-/// A page of the catalogue (tutorialCatalogue.js `Tutorial`).
+/// A page of the catalogue (src/systems/tutorialCatalogue.js `Tutorial`).
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 pub struct Tutorial {
     pub id: String,
@@ -54,7 +54,7 @@ fn catalogue() -> &'static (Catalogue, Vec<Tutorial>) {
     })
 }
 
-/// `TUTORIALS`: every page, in the menu's order. `enhanced` is the skin (uiSkin.js isEnhanced): one page's line
+/// `TUTORIALS`: every page, in the menu's order. `enhanced` is the skin (src/systems/uiSkin.js isEnhanced): one page's line
 /// points at the enhanced skin's Stats page.
 pub fn tutorials(enhanced: bool) -> &'static [Tutorial] {
     let (c, classic) = catalogue();
@@ -89,7 +89,7 @@ fn known(id: &str) -> bool {
     tutorials(true).iter().any(|t| t.id == id)
 }
 
-/// The two prefs the JS keeps on the prefs shelf (uiPrefs.js): the popups' switch and the read list, as the shelf
+/// The two prefs the JS keeps on the prefs shelf (src/systems/uiPrefs.js): the popups' switch and the read list, as the shelf
 /// holds them (`Value::Null` reads as the default: popups on, nothing read).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct TutorialShelf {
@@ -156,7 +156,7 @@ impl TutorialShelf {
     }
 }
 
-/// The first-use trigger's queue (tutorials.js `noteFirstUse` / `setTutorialHandler`): the ids that fired before any
+/// The first-use trigger's queue (src/systems/tutorials.js `noteFirstUse` / `setTutorialHandler`): the ids that fired before any
 /// box registered, a few at most.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct TutorialTrigger {
@@ -261,7 +261,7 @@ pub fn tutorial_text(t: &Tutorial, key_name: Option<KeyName<'_>>) -> Tutorial {
     }
 }
 
-/// A popup row (notify.js's row records): the centred title, or a plain line.
+/// A popup row (src/systems/notify.js's row records): the centred title, or a plain line.
 #[derive(Debug, Clone, PartialEq)]
 pub enum TutorialRow {
     /// `{ text, center: true, cls: 'tut-title' }`.

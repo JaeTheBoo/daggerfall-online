@@ -71,7 +71,7 @@ fn alpha_block(src: &[u8], out: &mut [u8], width: usize, height: usize, x0: usiz
     }
 }
 
-/// dxt.js dxtDecode: a DXT1 (`dxt5` false) or DXT5 image to RGBA8, rows in the order the blocks are stored.
+/// src/formats/dxt.js dxtDecode: a DXT1 (`dxt5` false) or DXT5 image to RGBA8, rows in the order the blocks are stored.
 pub fn dxt_decode(src: &[u8], width: usize, height: usize, dxt5: bool) -> Result<Vec<u8>, String> {
     let (bw, bh) = (width.div_ceil(4), height.div_ceil(4));
     let block_bytes = if dxt5 { 16 } else { 8 };

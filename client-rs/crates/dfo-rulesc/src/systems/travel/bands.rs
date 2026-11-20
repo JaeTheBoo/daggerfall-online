@@ -1,4 +1,4 @@
-//! travel/travelBands.js: the roaming bands seen from the Overworld. A band is born of the land and the shared clock
+//! src/systems/travel/travelBands.js: the roaming bands seen from the Overworld. A band is born of the land and the shared clock
 //! (a cell of map pixels, a life's bucket of shared milliseconds and the bands' salt), so every player in an area
 //! computes the same bands with nothing sent; only a chase is one player's, and its word rides the foes frame.
 //!
@@ -60,7 +60,7 @@ pub const BANDS_WIRE_MAX: usize = 8;
 pub const BAND_WORD_MS: f64 = 3000.0;
 /// Native units a map pixel.
 const PIXEL_NATIVE: f64 = 32768.0;
-/// Native units a metre (travelDungeons.js `NATIVE_PER_M`).
+/// Native units a metre (src/systems/travel/travelDungeons.js `NATIVE_PER_M`).
 pub const NATIVE_PER_M: f64 = 32768.0 / 819.2;
 /// The bands' own salt ('BAND').
 const BAND_SEED: u32 = 0x4241_4e44;

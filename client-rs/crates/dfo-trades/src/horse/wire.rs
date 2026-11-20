@@ -19,7 +19,7 @@ pub const HCC_WIRE_TRAILING: f64 = 1.0;
 pub const HCC_WIRE_DEPLOYED: f64 = 2.0;
 pub const HCC_WIRE_FOLLOWING: f64 = 3.0;
 
-/// An online home's entries (net/homeLaw.js), the caravan door's codes their places.
+/// An online home's entries (src/net/homeLaw.js), the caravan door's codes their places.
 pub const HOME_ENTRIES: [&str; 4] = ["private", "party", "public", "guild"];
 pub const CARAVAN_GUILD_CODE: f64 = 3.0;
 /// caravanEntryCode: an entry's place in HOME_ENTRIES, 0 for anything else.
@@ -39,7 +39,7 @@ pub fn caravan_guild_tag(tag: Option<&Value>) -> Option<String> {
     ((2..=4).contains(&t.len()) && t.bytes().all(|b| b.is_ascii_uppercase() || b.is_ascii_digit())).then(|| t.into())
 }
 
-/// net/wire.js sanitizeLabel with the name filter: printable ASCII, spaces collapsed, trimmed, cut to `max`; '' when
+/// src/net/wire.js sanitizeLabel with the name filter: printable ASCII, spaces collapsed, trimmed, cut to `max`; '' when
 /// nothing is left or the filter refuses it.
 pub fn sanitize_label(text: &str, max: usize) -> String {
     let kept: String = text.chars().filter(|c| (' '..='~').contains(c)).collect();

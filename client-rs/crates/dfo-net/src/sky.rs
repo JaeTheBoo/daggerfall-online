@@ -1,7 +1,7 @@
 //! The world's sky as the online client shows it: the hour, the season, the weather word and the sky's WeatherStyle.
 //! No frame carries them. Online the world's time is a function of wall time read through the relay's clock offset
-//! (`wire.js` sharedClassicMinutes, `skyLaw.js` skyClassicMinutes), and every client rolls the same weather off it
-//! (`weatherSim.js` setSharedWeather, its classic lane). [`Sky::at`] is the glue `scenes/world.js` runs each exterior
+//! (`src/net/wire.js` sharedClassicMinutes, `src/net/skyLaw.js` skyClassicMinutes), and every client rolls the same weather off it
+//! (`src/systems/weather/weatherSim.js` setSharedWeather, its classic lane). [`Sky::at`] is the glue `src/scenes/world.js` runs each exterior
 //! frame (the drain, the day's roll, applyWeather's sky pick) over the ported rules in `dfo-travel`.
 
 use dfo_travel::clock::{date_from_classic_minutes, season_value, shared_classic_minutes, SkyLaw};
@@ -12,7 +12,7 @@ use dfo_travel::weather_sim::WeatherSim;
 pub struct SkyNow {
     /// The sky's minute of the day, 0..1440.
     pub minute: u16,
-    /// The sky's season (gameDate.js SEASONS: 0 fall, 1 spring, 2 summer, 3 winter).
+    /// The sky's season (src/systems/gameDate.js SEASONS: 0 fall, 1 spring, 2 summer, 3 winter).
     pub season: u8,
     /// The weather word (`sunny`, `rain`, `snow` ...).
     pub weather: &'static str,
@@ -20,7 +20,7 @@ pub struct SkyNow {
     pub style: u8,
 }
 
-/// `umRandom.js` UMRandom (Unity.Mathematics.Random): the sky's 50/50 picks draw from `weatherRng(1)`.
+/// `src/formats/umRandom.js` UMRandom (Unity.Mathematics.Random): the sky's 50/50 picks draw from `weatherRng(1)`.
 #[derive(Clone, Debug)]
 struct UmRandom(u32);
 
@@ -44,7 +44,7 @@ impl UmRandom {
     }
 }
 
-/// `world/weather.js` skyOffsetForWeather: the WeatherStyle for a weather word.
+/// `src/world/weather.js` skyOffsetForWeather: the WeatherStyle for a weather word.
 fn sky_offset_for_weather(weather: &str, rng: &mut UmRandom) -> u8 {
     match weather {
         "rain" | "thunder" | "fog" => {
@@ -73,7 +73,7 @@ pub struct Sky {
     offset_ms: f64,
     law: SkyLaw,
     sim: WeatherSim,
-    /// The shared clock's day at the last reading: worldTick.js rolls the days crossed since it, so a clock set
+    /// The shared clock's day at the last reading: src/systems/worldTick.js rolls the days crossed since it, so a clock set
     /// back rolls its day turn again.
     day: Option<f64>,
     /// The relay's clock moved by more than a second: the arrival rolls the day again.

@@ -106,7 +106,7 @@ impl NodeKind {
     }
 }
 
-/// firmamentTree.js FIRM_RADII.life and .lifeKeystone: the craft ring and its keystones' radius.
+/// src/net/firmament/firmamentTree.js FIRM_RADII.life and .lifeKeystone: the craft ring and its keystones' radius.
 pub const FIRM_RADIUS_LIFE: f64 = 900.0;
 pub const FIRM_RADIUS_LIFE_KEYSTONE: f64 = 1290.0;
 pub const Z_CEIL: f64 = 2.5;

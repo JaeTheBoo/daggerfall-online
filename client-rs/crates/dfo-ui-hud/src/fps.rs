@@ -19,7 +19,7 @@ pub fn hitch_count(stamps: &[f64]) -> usize {
     stamps.windows(2).filter(|w| w[1] - w[0] >= HITCH_MS).count()
 }
 
-/// One frame's script time (frameClock.js `frameSampleAt` / `frameCpu`).
+/// One frame's script time (src/systems/frameClock.js `frameSampleAt` / `frameCpu`).
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct Cpu {
     pub mean_ms: f64,

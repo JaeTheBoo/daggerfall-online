@@ -1,28 +1,28 @@
-//! journalPage.js's pure half: a page's words, a page as a letter, and the pages held out to me.
-//! pageOfNote (wire.js pageLaw, in dfo-wire) and the kept tokens (notebook.js breakableNote) are not here.
+//! src/net/journalPage.js's pure half: a page's words, a page as a letter, and the pages held out to me.
+//! pageOfNote (src/net/wire.js pageLaw, in dfo-wire) and the kept tokens (src/systems/notebook.js breakableNote) are not here.
 //!
 //! Full paths of the JS this module ports: `src/net/journalPage.js`.
 
 use serde_json::{json, Value};
 
-/// wire.js `PAGE_LINES_MAX`: the most lines a page holds.
+/// src/net/wire.js `PAGE_LINES_MAX`: the most lines a page holds.
 pub const PAGE_LINES_MAX: usize = 60;
-/// journalPage.js `PAGE_LETTER_SUBJECT`.
+/// src/net/journalPage.js `PAGE_LETTER_SUBJECT`.
 pub const PAGE_LETTER_SUBJECT: &str = "A page from my journal";
-/// journalPage.js `PAGE_HOLD_MS`: how long a page held out waits for its reader.
+/// src/net/journalPage.js `PAGE_HOLD_MS`: how long a page held out waits for its reader.
 pub const PAGE_HOLD_MS: f64 = 5.0 * 60.0 * 1000.0;
-/// journalPage.js `PAGE_NOTICE_MS`: a writer's pages are said once in this long.
+/// src/net/journalPage.js `PAGE_NOTICE_MS`: a writer's pages are said once in this long.
 pub const PAGE_NOTICE_MS: f64 = 30.0 * 1000.0;
-/// journalPage.js `PAGE_OFFERS_MAX`: the most writers whose pages wait at once.
+/// src/net/journalPage.js `PAGE_OFFERS_MAX`: the most writers whose pages wait at once.
 pub const PAGE_OFFERS_MAX: usize = 8;
-/// journalPage.js `PAGE_UNSUPPORTED_TEXT`.
+/// src/net/journalPage.js `PAGE_UNSUPPORTED_TEXT`.
 pub const PAGE_UNSUPPORTED_TEXT: &str = "This server cannot share journal pages yet.";
-/// journalPage.js `PAGE_NO_READERS_TEXT`.
+/// src/net/journalPage.js `PAGE_NO_READERS_TEXT`.
 pub const PAGE_NO_READERS_TEXT: &str = "No one is near enough to show it to.";
-/// journalPage.js `PAGE_GONE_TEXT`.
+/// src/net/journalPage.js `PAGE_GONE_TEXT`.
 pub const PAGE_GONE_TEXT: &str = "That page is no longer held out to you.";
 
-/// journalPage.js `pageRefusalText`: why a page cannot be shown.
+/// src/net/journalPage.js `pageRefusalText`: why a page cannot be shown.
 pub fn page_refusal_text(error: &str) -> String {
     match error {
         "no-words" => "There is nothing written on this page.".into(),
@@ -33,7 +33,7 @@ pub fn page_refusal_text(error: &str) -> String {
     }
 }
 
-/// journalPage.js `letterOfPage`: the draft a page opens as a letter - its head, a blank line, its lines.
+/// src/net/journalPage.js `letterOfPage`: the draft a page opens as a letter - its head, a blank line, its lines.
 pub fn letter_of_page(head: &str, lines: &[String]) -> Value {
     let body = if head.is_empty() {
         lines.join("\n")
@@ -43,19 +43,19 @@ pub fn letter_of_page(head: &str, lines: &[String]) -> Value {
     json!({"subject": PAGE_LETTER_SUBJECT, "body": body})
 }
 
-/// journalPage.js `pageOfferText`: whose page is held out, and how to read it.
+/// src/net/journalPage.js `pageOfferText`: whose page is held out, and how to read it.
 pub fn page_offer_text(name: &str, how: &str) -> String {
     let name = if name.is_empty() { "Someone" } else { name };
     let how = if how.is_empty() { "turn to them" } else { how };
     format!("{name} holds out a page of their journal: {how} to read it.")
 }
 
-/// journalPage.js `pageShownText`.
+/// src/net/journalPage.js `pageShownText`.
 pub fn page_shown_text(name: &str) -> String {
     format!("You hold out the page to {}.", if name.is_empty() { "them" } else { name })
 }
 
-/// journalPage.js `pageTooFarText`.
+/// src/net/journalPage.js `pageTooFarText`.
 pub fn page_too_far_text(name: &str) -> String {
     if name.is_empty() {
         "They are not near enough any more.".into()
@@ -88,7 +88,7 @@ pub struct HeldPage {
     pub kept: bool,
 }
 
-/// journalPage.js `PageOffers`: the pages held out to me, one per writer, in the order they were last held out.
+/// src/net/journalPage.js `PageOffers`: the pages held out to me, one per writer, in the order they were last held out.
 /// `now` is a monotonic clock, passed per call.
 #[derive(Clone, Debug, Default)]
 pub struct PageOffers {

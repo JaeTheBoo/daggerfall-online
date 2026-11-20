@@ -6,9 +6,9 @@ use crate::js::jsmath;
 
 /// Daggerfall's chest model.
 pub const CROWN_HALL_CHEST_MODEL: f64 = 41811.0;
-/// The roster board: Daggerfall's notice board (`rmbLayout.js` BULLETIN_BOARD_MODEL_ID).
+/// The roster board: Daggerfall's notice board (`src/world/rmbLayout.js` BULLETIN_BOARD_MODEL_ID).
 pub const CROWN_HALL_BOARD_MODEL: f64 = 41739.0;
-/// `bannerPass.js` BANNER_H_M: a banner's cloth, metres.
+/// `src/render/bannerPass.js` BANNER_H_M: a banner's cloth, metres.
 pub const BANNER_H_M: f64 = 2.7;
 pub const CROWN_HALL_EYE_M: f64 = 1.2;
 pub const CROWN_HALL_WALL_EYE_M: f64 = 2.4;
@@ -25,7 +25,7 @@ pub const CROWN_HALL_STEP_M: f64 = 0.6;
 /// `FACTION_TYPES.Province` and `.Individual`.
 pub const FACTION_PROVINCE: f64 = 7.0;
 pub const FACTION_INDIVIDUAL: f64 = 4.0;
-/// `capitalCastles.js` CASTLE_SEATS.ruler.faction: the castle copy's throne seat.
+/// `src/world/capitalCastles.js` CASTLE_SEATS.ruler.faction: the castle copy's throne seat.
 pub const CASTLE_SEAT_RULER_FACTION: f64 = 852.0;
 
 /// A faction record as the ruler's search reads it.

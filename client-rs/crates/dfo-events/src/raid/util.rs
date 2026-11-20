@@ -1,5 +1,5 @@
 //! What the raid, dragon and staff modules share beyond `crate::js`: the text's `{name}` fill, a receipt's base64url
-//! body read as `JSON.parse` reads it, mulberry32 (`systems/wind/wind.js seededRng`), `Math.imul`, and JS's string
+//! body read as `JSON.parse` reads it, mulberry32 (`src/systems/wind/wind.js seededRng`), `Math.imul`, and JS's string
 //! trims and UTF-16 lengths.
 
 use serde_json::Value;
@@ -36,7 +36,7 @@ impl Arg {
     }
 }
 
-/// `textManager.js t(key, en, args)` in English: each `{name}` with an argument filled, any other left as it stands.
+/// `src/systems/textManager.js t(key, en, args)` in English: each `{name}` with an argument filled, any other left as it stands.
 pub fn fill(pattern: &str, args: &[(&str, Arg)]) -> String {
     let mut out = String::new();
     let mut rest = pattern;
@@ -64,7 +64,7 @@ pub fn fill(pattern: &str, args: &[(&str, Arg)]) -> String {
 
 pub use dfo_js::imul;
 
-/// mulberry32 from its advanced state: `wind.js mulberryDraw`.
+/// mulberry32 from its advanced state: `src/systems/wind/wind.js mulberryDraw`.
 pub fn mulberry_draw(a: u32) -> f64 {
     let mut t = a;
     t = (t ^ (t >> 15)).wrapping_mul(t | 1);
@@ -72,7 +72,7 @@ pub fn mulberry_draw(a: u32) -> f64 {
     f64::from(t ^ (t >> 14)) / 4_294_967_296.0
 }
 
-/// `wind.js seededRng(seed)`: mulberry32 off a seed (`seed >>> 0`).
+/// `src/systems/wind/wind.js seededRng(seed)`: mulberry32 off a seed (`seed >>> 0`).
 #[derive(Clone, Debug)]
 pub struct Mulberry(pub u32);
 impl Mulberry {
@@ -101,7 +101,7 @@ pub fn utf16_cut(s: &str, max: usize) -> String {
 
 pub use crate::gate::receipt::b64url_decode;
 
-/// A signed receipt's three parts read as every reader reads them (`raidReceipt.js readRaidReceipt`'s steps): the
+/// A signed receipt's three parts read as every reader reads them (`src/net/raid/raidReceipt.js readRaidReceipt`'s steps): the
 /// version, the body base64url-decoded, UTF-8 read lossily, `JSON.parse`d. Answers the claims and whether it is signed.
 pub fn receipt_claims(r: &Value, version: &str, max: usize) -> Option<(Value, bool)> {
     let r = r.as_str()?;
@@ -170,7 +170,7 @@ pub fn js_stringify(v: &Value) -> String {
     }
 }
 
-/// A hex SHA-256 of a text's UTF-8 (`raidLaw.js raidTownsHash`'s digest).
+/// A hex SHA-256 of a text's UTF-8 (`src/net/raid/raidLaw.js raidTownsHash`'s digest).
 pub fn sha256_hex(text: &str) -> String {
     const K: [u32; 64] = [
         0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98,

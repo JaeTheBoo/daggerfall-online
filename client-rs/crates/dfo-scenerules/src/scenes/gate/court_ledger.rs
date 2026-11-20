@@ -4,12 +4,12 @@
 //! The court's body, sounds, bursts and cards are the drawing thread's; where he stands (`bossPlace`) the host answers.
 //!
 //! CLIENT-DECIDES:
-//! - gateCourt.js:777 `spoilsNow('gate', ...)`: with no home holding the spoils, the client rolls its own spoils
+//! - src/scenes/gate/gateCourt.js:777 `spoilsNow('gate', ...)`: with no home holding the spoils, the client rolls its own spoils
 //!   (`gateSpoilsList` off the receipt's seed `c`, at `spoilsLevel`) and spews them. The server needs the receipt and
 //!   the roll: it should roll `gateSpoilsList(c, level, claims)` itself and hand the pieces.
-//! - gateCourt.js:797 `spoilsNow('tithe', ...)`: the Tithe-Imp's tithe is rolled here (`titheList`) and taken into the
+//! - src/scenes/gate/gateCourt.js:797 `spoilsNow('tithe', ...)`: the Tithe-Imp's tithe is rolled here (`titheList`) and taken into the
 //!   pack. The server needs the tithe's seed and the taker's level.
-//! - gateCourt.js:538 `judgeTrap`: my soul trap's roll at his fall (`soulTrap` - the host's attemptSoulTrap) is this
+//! - src/scenes/gate/gateCourt.js:538 `judgeTrap`: my soul trap's roll at his fall (`soulTrap` - the host's attemptSoulTrap) is this
 //!   machine's, with the chance frozen at the cast. The server needs the trap's chance, its end and his fall's moment.
 
 use dfo_wire::relay::limits::{GATE_HEAL_ROWS_MAX, GATE_HEAL_WIRE_MAX};

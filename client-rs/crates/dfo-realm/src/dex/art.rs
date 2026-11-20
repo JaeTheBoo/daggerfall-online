@@ -1,4 +1,4 @@
-//! Which pictures the fifty draw (`src/systems/enemyExpansion/dexArt.js` data, `dexSprites.js` rules): each archive's
+//! Which pictures the fifty draw (`src/systems/enemyExpansion/dexArt.js` data, `src/systems/enemyExpansion/dexSprites.js` rules): each archive's
 //! records and frames, its emission maps and its xml scales - what picks a foe's billboard and its size. The bytes
 //! (the PNG fetch, the derived rebuild from ARENA2) are the render track's: an entry only names its source.
 //!
@@ -42,7 +42,7 @@ pub enum Source {
     File(String),
 }
 
-/// One texture-door entry (dexSprites.js `dexSpriteEntries`).
+/// One texture-door entry (src/systems/enemyExpansion/dexSprites.js `dexSpriteEntries`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpriteEntry {
     /// The JS record's `archive`.
@@ -59,7 +59,7 @@ pub struct SpriteEntry {
     pub source: Source,
 }
 
-/// dexSprites.js `dexSpriteEntries`, without the loaders.
+/// src/systems/enemyExpansion/dexSprites.js `dexSpriteEntries`, without the loaders.
 pub fn dex_sprite_entries() -> Vec<SpriteEntry> {
     let a = art();
     let mut out = Vec::new();
@@ -104,7 +104,7 @@ pub fn dex_sprite_entries() -> Vec<SpriteEntry> {
     out
 }
 
-/// dexSprites.js `dexXmlScales`: archive -> record -> [x, y].
+/// src/systems/enemyExpansion/dexSprites.js `dexXmlScales`: archive -> record -> [x, y].
 pub fn dex_xml_scales() -> Value {
     let mut out = serde_json::Map::new();
     if let Some(m) = art().art.as_object() {

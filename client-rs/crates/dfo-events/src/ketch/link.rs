@@ -15,7 +15,7 @@ use crate::js::{num_str, JsMath};
 
 /// How long the page waits for the room's answer to its `in` before it says it again.
 pub const KT_IN_RETRY_MS: f64 = 2000.0;
-/// A ship silent this long has left me behind: three of its beats' whole states (`gateBrain.js STATE_SEND_MS`).
+/// A ship silent this long has left me behind: three of its beats' whole states (`src/net/gate/gateBrain.js STATE_SEND_MS`).
 pub const KT_HEARD_MS: f64 = 3.0 * 5000.0;
 /// The whole bridge's blows a link keeps owed at most.
 pub const KT_OWED_MAX: usize = 32;

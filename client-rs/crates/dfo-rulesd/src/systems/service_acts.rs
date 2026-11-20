@@ -3,7 +3,7 @@
 //! at a seat, the tavern a seat names and the rooms still held. The judge runs each rule on the server's copy, its
 //! rolls seeded by the home; the page runs the same rule as its half and reads the judge's answer from the book.
 //!
-//! The donation's favour (guildActs.js donatedFavour) is the judge's alone: the page's run leaves it, as here.
+//! The donation's favour (src/systems/guildActs.js donatedFavour) is the judge's alone: the page's run leaves it, as here.
 
 use dfo_economy::trade_modes::Skills;
 use dfo_loot::shared::seeded_rolls;
@@ -112,7 +112,7 @@ pub fn live_rooms(rooms: &Value, held: f64, own: f64) -> Vec<Value> {
         .collect()
 }
 
-/// A knight's room is free from this rank (guildServices.js freeTavernRooms).
+/// A knight's room is free from this rank (src/systems/guild/guildServices.js freeTavernRooms).
 const KNIGHT_FREE_RANK: f64 = 4.0;
 const DAY_MINUTES: f64 = 24.0 * 60.0;
 
@@ -139,7 +139,7 @@ fn no(text: impl Into<String>) -> ActAnswer {
 pub struct Knight {
     /// The member's rank (`m.rank ?? -1`).
     pub rank: f64,
-    /// journeyAct.js `orderHomeRegion(order.factionId)`: None when it is not read (undefined), Some(None) for no
+    /// src/systems/travel/journeyAct.js `orderHomeRegion(order.factionId)`: None when it is not read (undefined), Some(None) for no
     /// region (null).
     pub home: Option<Option<f64>>,
 }
@@ -156,7 +156,7 @@ pub struct ServiceWorld<'a> {
     pub knight: Option<Knight>,
     /// isOnlinePage(): the essentials' half and the haggle's.
     pub online: bool,
-    /// layoutPins.js recordStands: whether a room's building still stands in its town's layout.
+    /// src/systems/layoutPins.js recordStands: whether a room's building still stands in its town's layout.
     pub stands: &'a dyn Fn(&Value) -> bool,
 }
 

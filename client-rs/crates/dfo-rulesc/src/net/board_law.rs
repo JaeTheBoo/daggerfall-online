@@ -1,4 +1,4 @@
-//! The notice board's law, the page's half (`net/boardLaw.js`): a board's key, a note's id, what is new to a reader,
+//! The notice board's law, the page's half (`src/net/boardLaw.js`): a board's key, a note's id, what is new to a reader,
 //! and the subject of a letter answering a note. The window's constants live in `dfo-ui-social::notices`.
 
 use serde_json::Value;
@@ -11,7 +11,7 @@ pub const NOTES_LIVE_MAX: usize = 3;
 pub const BOARD_CACHE_MS: f64 = 60_000.0;
 /// `GUILD_NOTES_LIVE_MAX`.
 pub const GUILD_NOTES_LIVE_MAX: usize = 3;
-/// `LETTER_SUBJECT_MAX` (letterLaw.js): a note's subject bound, and a reply's.
+/// `LETTER_SUBJECT_MAX` (src/net/letterLaw.js): a note's subject bound, and a reply's.
 const LETTER_SUBJECT_MAX: usize = 60;
 
 /// `boardKeyOk`: a whole number 0..2^32-1.

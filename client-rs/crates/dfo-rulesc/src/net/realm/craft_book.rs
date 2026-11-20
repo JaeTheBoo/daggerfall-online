@@ -1,4 +1,4 @@
-//! A craft's pieces as its judged act answers them (`net/realm/craftBook.js`), the page's half: whether an answer is
+//! A craft's pieces as its judged act answers them (`src/net/realm/craftBook.js`), the page's half: whether an answer is
 //! one, and laying it on the character the page carries: the pieces gone (`x`), changed (`b`), made (`n`) and each
 //! stacking kind's count moved in a list (`s`).
 

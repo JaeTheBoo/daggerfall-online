@@ -57,7 +57,7 @@ struct C {
     y: i64,
 }
 
-/// The giants' field over one mask (`wildGiants.js` `cellsOf`): its ring cells, and the memo of free cells, homes and
+/// The giants' field over one mask (`src/systems/wild/wildGiants.js` `cellsOf`): its ring cells, and the memo of free cells, homes and
 /// legs. Keep one per mask, `free` and `height_at`.
 pub struct WildGiantField<'a> {
     mask: &'a WildMask,

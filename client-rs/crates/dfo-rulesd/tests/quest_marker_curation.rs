@@ -1,4 +1,4 @@
-//! quest/markerCuration.js held to the JS (`conformance/rulesd/quest_marker_curation.mjs`).
+//! src/systems/quest/markerCuration.js held to the JS (`conformance/rulesd/quest_marker_curation.mjs`).
 
 mod common;
 mod quest_kit;

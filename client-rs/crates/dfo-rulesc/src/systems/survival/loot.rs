@@ -1,6 +1,6 @@
-//! `systems/survival/loot.js`: the food a corpse carries. An animal's meat (or a slaughterfish's fish), half of it
+//! `src/systems/survival/loot.js`: the food a corpse carries. An animal's meat (or a slaughterfish's fish), half of it
 //! already turning; a humanoid's ration, bread or waterskin on a good roll. The rolls are the client's; the host
-//! mints each drop (survival/items.js `createSurvivalItem`) and turns a spoiled one once (dfo-travel `rot_once`).
+//! mints each drop (src/systems/survival/items.js `createSurvivalItem`) and turns a spoiled one once (dfo-travel `rot_once`).
 //! The corpse door's install is the host's wiring.
 
 use serde_json::Value;
@@ -9,7 +9,7 @@ use crate::js::{jsmath, truthy};
 
 /// The death handler's name.
 pub const SURVIVAL_LOOT_HANDLER: &str = "survival";
-/// Food templates (food.js `TEMPLATE`).
+/// Food templates (src/systems/survival/food.js `TEMPLATE`).
 pub mod template {
     pub const RATIONS: i64 = 531;
     pub const APPLE: i64 = 532;

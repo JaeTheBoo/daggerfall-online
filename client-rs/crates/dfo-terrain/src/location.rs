@@ -2,7 +2,7 @@
 //! blocks' ground tiles stamped at the town's tile origin), calcAvgMaxHeight and blendLocationTerrain (the rect at the
 //! pixel's mean, the land eased to it).
 //!
-//! **Departure:** the JS stamps and flattens a town to its outline (world/townShape.js), and a capital to
+//! **Departure:** the JS stamps and flattens a town to its outline (src/world/townShape.js), and a capital to
 //! its plan. Neither is ported: every location here takes DFU's whole-rect stamp and blend (TerrainHelper.cs).
 
 use std::collections::HashMap;
@@ -16,7 +16,7 @@ use crate::sampler::HEIGHTMAP_DIMENSION;
 use crate::tiles::{convert_tile, WORLD_MAP_TILE_DIM};
 use crate::water::{water_mask_table, SHALLOW_DRAWN, SHALLOW_WHOLE};
 
-/// A ground record at or over this is none of the location's (terrainTiles.js GROUND_RECORD_LIMIT).
+/// A ground record at or over this is none of the location's (src/world/terrain/terrainTiles.js GROUND_RECORD_LIMIT).
 pub const GROUND_RECORD_LIMIT: u8 = 56;
 const RMB_TILES_PER_BLOCK: i32 = 16;
 const RMB_TILES_PER_TERRAIN: i32 = 128;
@@ -105,7 +105,7 @@ pub fn set_location_tiles_with(
     Some(LocationRect { x_min: x_min - clear, x_max: x_max + clear, y_min: y_min - clear, y_max: y_max + clear })
 }
 
-/// world/puddleDry.js dryPuddles: a block's ground as the game serves it (formats/blocksFile.js getBlock) - each
+/// src/world/puddleDry.js dryPuddles: a block's ground as the game serves it (src/formats/blocksFile.js getBlock) - each
 /// patch of wet tiles that is a single tile or all shallow-water art takes its dry neighbours' commonest tile.
 /// `ground` is the reader's `[x][y]` 16 x 16 grid.
 pub fn dry_puddles(ground: &mut [Vec<RmbGroundTile>]) -> usize {

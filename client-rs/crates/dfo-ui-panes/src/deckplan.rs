@@ -15,7 +15,7 @@ use dfo_ui_world::canvas::{hex, Canvas, Pt};
 
 use crate::flow::button_w;
 
-/// Her deck's cells (systems/naval/navalDeck.js): `nx` by `nz` cells of `cell` metres from (`min_x`, `min_z`), each
+/// Her deck's cells (src/systems/naval/navalDeck.js): `nx` by `nz` cells of `cell` metres from (`min_x`, `min_z`), each
 /// its height, NaN where there is no open deck.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct DeckGrid {

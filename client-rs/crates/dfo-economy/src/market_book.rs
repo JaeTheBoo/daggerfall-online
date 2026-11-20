@@ -56,7 +56,7 @@ pub fn is_kept(r: &Value) -> bool {
     error_of(r).is_some_and(|e| RETRY.contains(&e) || WAIT.contains(&e))
 }
 
-/// `backoff.js` ASK_AGAIN_NOW: the answers one ask tries again at once (after its short wait).
+/// `src/net/backoff.js` ASK_AGAIN_NOW: the answers one ask tries again at once (after its short wait).
 pub const ASK_AGAIN_NOW: [&str; 2] = ["offline", "server"];
 
 /// `ask`'s rule: whether a try's answer is asked again (up to MARKET_TRIES).
@@ -65,7 +65,7 @@ pub fn ask_again(r: &Value) -> bool {
         && error_of(r).is_some_and(|e| ASK_AGAIN_NOW.contains(&e))
 }
 
-/// `backoff.js` jittered: `ms` spread to anywhere in [ms/2, 3ms/2), `rand` in [0, 1).
+/// `src/net/backoff.js` jittered: `ms` spread to anywhere in [ms/2, 3ms/2), `rand` in [0, 1).
 pub fn jittered(ms: f64, rand: f64) -> f64 {
     js_max(0.0, round(ms * (0.5 + rand)))
 }

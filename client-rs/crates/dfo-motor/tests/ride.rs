@@ -266,7 +266,7 @@ fn replay(
         let input = Input::of(from_hex(&row[3]), from_hex(&row[4]), row[5].as_u64().unwrap() as u32);
         let dt = from_hex(&row[0]);
         m.update(&c, dt, &input, from_hex(&row[1]), from_hex(&row[2]));
-        // actionSystem.js update: each playing tween stepped, the body met
+        // src/world/actionSystem.js update: each playing tween stepped, the body met
         for o in movers.iter_mut() {
             let dir = match o.state.as_str() {
                 "forward" => 1.0,

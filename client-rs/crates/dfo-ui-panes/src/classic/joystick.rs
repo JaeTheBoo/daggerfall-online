@@ -240,7 +240,7 @@ impl JoystickControlsWindow {
             let said = if axis { "Move an axis..." } else { "Press a key..." };
             pen.put(out, said, 4.0, MOUSE_PANEL[3] - 12.0, TEXT_COLOR);
         }
-        // shortcut: no tooltip on an elongated key face (toolTip.js is not ported), add it with the tooltip port.
+        // shortcut: no tooltip on an elongated key face (src/ui/toolTip.js is not ported), add it with the tooltip port.
         if self.multiple {
             let b = layout_message_box(font, vec![BoxRow::centred(MULTIPLE_ASSIGNMENTS)], &[]);
             prompt(out, boxes, &pen, &b);

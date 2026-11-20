@@ -3,7 +3,7 @@
 
 use serde_json::{json, Value};
 
-/// `textRsc.js` TOKEN_TEXT, and the RSC codes the board uses.
+/// `src/formats/textRsc.js` TOKEN_TEXT, and the RSC codes the board uses.
 pub const TOKEN_TEXT: i64 = -1;
 pub const RSC_NEW_LINE: i64 = 0x00;
 pub const RSC_JUSTIFY_CENTER: i64 = 0xfd;

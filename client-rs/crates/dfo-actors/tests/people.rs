@@ -1,4 +1,4 @@
-//! Holds `dfo_actors::enemy::people` to exteriorNpcs.js and interiorPeople.js: replays conformance/actors/people.mjs.
+//! Holds `dfo_actors::enemy::people` to src/characters/exteriorNpcs.js and src/characters/interiorPeople.js: replays conformance/actors/people.mjs.
 
 mod common;
 use common::*;

@@ -1,5 +1,5 @@
-//! The professions pages, ported from `src/ui/professions/profPages.js` (with `craftHall.js`'s words in [`hall`] and
-//! `masterBox.js` in [`master`]), drawn with dfo-ui's [`page`](dfo_ui::page) kit: three tabs (Professions, Crafting,
+//! The professions pages, ported from `src/ui/professions/profPages.js` (with `src/ui/professions/craftHall.js`'s words in [`hall`] and
+//! `src/ui/professions/masterBox.js` in [`master`]), drawn with dfo-ui's [`page`](dfo_ui::page) kit: three tabs (Professions, Crafting,
 //! Stores) as `PROF_PAGE_SECTIONS` lays them.
 //!
 //! - **Professions**: the ten professions by group with their rank and bar; the picked one's rank line, XP line,
@@ -14,7 +14,7 @@
 //! rules', handed in through [`ProfState`]; the pages keep only what the JS keeps in module state (the pick, the armed
 //! card, the Stores' search and sort, the station picks) and answer every press as a [`ProfRequest`].
 //! [`hud`] draws the prompt, toasts, chip and banner; [`reticle`] the act on the crosshair (its tones are
-//! `profActStyle.js`'s, and `profStationStyle.js`'s bar tones are the act panel's below).
+//! `src/ui/professions/profActStyle.js`'s, and `src/ui/professions/profStationStyle.js`'s bar tones are the act panel's below).
 
 pub mod hall;
 pub mod hud;
@@ -39,7 +39,7 @@ use reticle::{BRASS, BRASS_HI, INK, PARCH};
 pub const PROF_RANK_MAX: i64 = 100;
 /// `CRAFT_TIMES_MAX`.
 pub const CRAFT_TIMES_MAX: i64 = 10;
-/// professionLaw.js `WITHDRAW_MAX`: the most one withdrawal takes.
+/// src/net/professionLaw.js `WITHDRAW_MAX`: the most one withdrawal takes.
 pub const WITHDRAW_MAX: i64 = 200;
 
 /// The three tabs, `PROF_PAGE_SECTIONS`.

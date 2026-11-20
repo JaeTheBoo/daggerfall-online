@@ -6,20 +6,20 @@ use serde_json::{Map, Value};
 
 use crate::peer::util::get;
 
-/// heraldryLaw.js `HERALDRY_COLOURS`' keys.
+/// src/net/heraldryLaw.js `HERALDRY_COLOURS`' keys.
 pub const HERALDRY_COLOURS: [&str; 16] = [
     "azure", "crimson", "gold", "argent", "sable", "vert", "purpure", "tenne", "sanguine", "celeste", "murrey",
     "ochre", "teal", "rose", "ash", "umber",
 ];
-/// heraldryLaw.js `HERALDRY_UNHELD`: the colour of no guild.
+/// src/net/heraldryLaw.js `HERALDRY_UNHELD`: the colour of no guild.
 pub const HERALDRY_UNHELD: &str = "ash";
-/// heraldryLaw.js `HERALDRY_DEVICES`.
+/// src/net/heraldryLaw.js `HERALDRY_DEVICES`.
 pub const HERALDRY_DEVICES: [&str; 40] = [
     "wolf", "bear", "boar", "stag", "lion", "eagle", "raven", "dragon", "serpent", "fish", "tower", "gate", "crown",
     "sword", "axe", "hammer", "bow", "shield", "sun", "moon", "star", "eye", "rose", "tree", "skull", "key", "anchor",
     "ship", "horse", "spider", "hand", "flame", "scales", "book", "chalice", "dagger", "owl", "bat", "swords", "anvil",
 ];
-/// heraldryLaw.js `HERALDRY_DIVISIONS`.
+/// src/net/heraldryLaw.js `HERALDRY_DIVISIONS`.
 pub const HERALDRY_DIVISIONS: [&str; 8] =
     ["plain", "pale", "fess", "bend", "bend-sinister", "quarterly", "chevron", "saltire"];
 
@@ -27,7 +27,7 @@ fn colour(v: Option<&Value>) -> Option<&str> {
     v.and_then(Value::as_str).filter(|k| HERALDRY_COLOURS.contains(k))
 }
 
-/// heraldryLaw.js `heraldryOf`: a heraldry made whole and legal, or None.
+/// src/net/heraldryLaw.js `heraldryOf`: a heraldry made whole and legal, or None.
 pub fn heraldry_of(raw: Option<&Value>) -> Option<Value> {
     let o = raw?.as_object()?;
     let field = colour(o.get("field"))?;
@@ -86,7 +86,7 @@ pub struct Herald {
     pub heraldry: Value,
 }
 
-/// heraldryIndex.js `heraldryIndex`: each guild by its tag, the first word on a tag kept - a guild, the seats' list,
+/// src/net/heraldryIndex.js `heraldryIndex`: each guild by its tag, the first word on a tag kept - a guild, the seats' list,
 /// a seat (its holder's guild, its battle's guild and against), a seat's standings. In the order first told.
 pub fn heraldry_index(sources: &[Value]) -> Vec<(String, Herald)> {
     let mut out: Vec<(String, Herald)> = Vec::new();
@@ -120,7 +120,7 @@ pub fn heraldry_index(sources: &[Value]) -> Vec<(String, Herald)> {
     out
 }
 
-/// heraldryIndex.js `armsNamed`: the heraldry the index holds for `tag` - with `name` given, only where the guild
+/// src/net/heraldryIndex.js `armsNamed`: the heraldry the index holds for `tag` - with `name` given, only where the guild
 /// holding the tag bears that name too.
 pub fn arms_named<'a>(index: &'a [(String, Herald)], tag: &str, name: Option<Option<&str>>) -> Option<&'a Value> {
     let (_, e) = index.iter().find(|(t, _)| t == tag)?;

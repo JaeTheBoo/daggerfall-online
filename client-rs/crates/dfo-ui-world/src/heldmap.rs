@@ -47,9 +47,9 @@ pub const MAP_HINT: &str = "drag to pan · scroll to zoom · Esc to close";
 pub const KEY_ZOOM: f64 = 1.35;
 /// The Find box shows this many rows.
 pub const FIND_ROWS: usize = 12;
-/// A pick reaches this far from the pointer, paper pixels (tamrielInk.js CITY_HIT_PX).
+/// A pick reaches this far from the pointer, paper pixels (src/ui/tamrielInk.js CITY_HIT_PX).
 pub const PICK_PX: f64 = 9.0;
-/// eventBoard.js PIXEL_M: metres across a map pixel.
+/// src/ui/eventBoard.js PIXEL_M: metres across a map pixel.
 pub const PIXEL_M: f64 = 819.2;
 
 /// A rect in window pixels.

@@ -1,6 +1,6 @@
 //! A friend made, said (`src/systems/livingWorld/friendWord.js`): the HUD's line when a resident's regard reaches
 //! friendship, and where the house can court them, where to ask. The English is the JS's fallback; a locale's table
-//! (textManager.js `t`) comes in through `text`, keyed as the JS keys it.
+//! (src/systems/textManager.js `t`) comes in through `text`, keyed as the JS keys it.
 
 use crate::lw_census::{CensusWorld, LwTown, Resident};
 use crate::lw_people::resident_of_id;

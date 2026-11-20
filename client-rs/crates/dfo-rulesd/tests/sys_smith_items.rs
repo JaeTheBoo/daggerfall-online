@@ -1,4 +1,4 @@
-//! smithItems.js: the repair kits and the craft's words, against the JS.
+//! src/systems/smithItems.js: the repair kits and the craft's words, against the JS.
 
 mod common;
 mod netkit;

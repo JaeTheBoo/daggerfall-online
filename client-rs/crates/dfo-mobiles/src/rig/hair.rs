@@ -8,7 +8,7 @@ use super::pieces::{compress, loft_piece, push_quad, row, shade_piece, Face, Gro
 
 use std::f64::consts::PI;
 
-/// hair.js HAIR_RAMPS.
+/// src/characters/pieces/hair.js HAIR_RAMPS.
 pub const HAIR_BROWN: [Rgb; 4] = [[22.0, 15.0, 10.0], [40.0, 28.0, 18.0], [60.0, 44.0, 28.0], [84.0, 62.0, 42.0]];
 pub const HAIR_BLACK: [Rgb; 4] = [[12.0, 10.0, 12.0], [24.0, 20.0, 24.0], [38.0, 33.0, 40.0], [54.0, 48.0, 56.0]];
 pub const HAIR_BLONDE: [Rgb; 4] = [[70.0, 54.0, 28.0], [104.0, 82.0, 44.0], [140.0, 114.0, 66.0], [178.0, 150.0, 96.0]];
@@ -369,7 +369,7 @@ fn argonian_head(f: &mut Vec<Face>) {
     }
 }
 
-/// hair.js buildHair: `race` is Human, Elf, Khajiit or Argonian; `skin` shades the race features (the hair ramp
+/// src/characters/pieces/hair.js buildHair: `race` is Human, Elf, Khajiit or Argonian; `skin` shades the race features (the hair ramp
 /// when None); `style` is short, buzz, medium, long, ponytail, topknot, mohawk or bald (any other is short).
 pub fn build_hair(ramp: &[Rgb], race: &str, skin: Option<&[Rgb]>, style: &str) -> Vec<Face> {
     let mut faces = Vec::new();

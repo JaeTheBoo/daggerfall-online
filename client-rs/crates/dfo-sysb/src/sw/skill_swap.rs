@@ -3,9 +3,9 @@
 //!
 //! A character gives up an unmastered class skill for one outside the class (or trades it with a class skill of
 //! another group), for SKILL_SWAP_GOLD. The JS pays the gold and writes the career and the two level sums onto the
-//! character; here [`swap_skill`] answers them as a [`SwapDone`] and the host applies them (the gold through court.js
+//! character; here [`swap_skill`] answers them as a [`SwapDone`] and the host applies them (the gold through src/systems/court.js
 //! `payUndoable`, the given-up lists through `skill_swap_kept::kept_after_swap`). The purse (`have`) is
-//! specReset.js `resetGold`, read by the host.
+//! src/systems/specReset.js `resetGold`, read by the host.
 
 use dfo_sheet::character::{Career, Character};
 use dfo_sheet::js::intl_number;
@@ -43,7 +43,7 @@ pub fn swap_trade_choices(e: &Character, out: usize) -> Vec<JsNum> {
 }
 
 /// `skillSwapRefusal`: why giving up `out` for `inn` cannot be done now, or None. `have` is the purse
-/// (specReset.js `resetGold`).
+/// (src/systems/specReset.js `resetGold`).
 pub fn skill_swap_refusal(e: &Character, out: usize, inn: usize, have: f64) -> Option<String> {
     if e.career.is_none() {
         return Some("You have no class to change.".into());

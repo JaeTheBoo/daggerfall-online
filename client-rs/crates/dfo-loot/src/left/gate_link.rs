@@ -19,7 +19,7 @@ use serde_json::{json, Map, Value};
 use crate::shared::js::{strict_eq, truthy, value_to_string};
 use crate::shared::jsmath::atan2;
 
-/// `GATE_WALKS_MAX` (wire.js): the most walkways a gate lays.
+/// `GATE_WALKS_MAX` (src/net/wire.js): the most walkways a gate lays.
 const GATE_WALKS_MAX: u64 = 6;
 
 /// The halves' numbers (`HALF`): the Blade's and the Flame's.

@@ -6,7 +6,7 @@ pub const DEATH_TIME_BEFORE_RESET: f64 = 3.0;
 pub const DEATH_FADE_DURATION: f64 = 2.0;
 /// `SOUND.WoodElfMalePain1`: classic's one death cry.
 pub const CLASSIC_PLAYER_DEATH_SOUND: i64 = 405;
-/// `player/motor.js` EYE_HEIGHT and CAPSULE_HEIGHT.
+/// `src/player/motor.js` EYE_HEIGHT and CAPSULE_HEIGHT.
 pub const EYE_HEIGHT: f64 = 1.7;
 pub const CAPSULE_HEIGHT: f64 = 1.8;
 

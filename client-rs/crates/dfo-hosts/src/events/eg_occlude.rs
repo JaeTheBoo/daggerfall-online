@@ -347,7 +347,7 @@ mod tests {
         v.iter().map(|s| [s.record, s.start_index, s.index_count / 3]).collect()
     }
 
-    // Pinned from a Node run of egOcclude.js on the same inputs.
+    // Pinned from a Node run of src/scenes/eliteGates/egOcclude.js on the same inputs.
     #[test]
     fn segment_tests_match_the_js() {
         let (o, d) = ([0.4, 0.3, -1.0], unit([0.1, 0.05, 1.0]));

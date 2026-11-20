@@ -1,12 +1,12 @@
-//! The small ears: the lock's tumblers (`lockpick/lockpickSounds.js`), the sea fight's ranges (`naval/navalSounds.js`),
-//! the storefront's effect sounds (`storefrontSounds.js`), the animal flats' barks (`animalAmbience.js`) and the
-//! Audio tab's monster, companion, horse and animal volumes (`monsterVolume.js`, `animalVolume.js`).
+//! The small ears: the lock's tumblers (`src/systems/lockpick/lockpickSounds.js`), the sea fight's ranges (`src/systems/naval/navalSounds.js`),
+//! the storefront's effect sounds (`src/systems/storefrontSounds.js`), the animal flats' barks (`src/systems/animalAmbience.js`) and the
+//! Audio tab's monster, companion, horse and animal volumes (`src/systems/monsterVolume.js`, `src/systems/animalVolume.js`).
 
 use crate::cues::{Clip, Cue, Opts3d};
 use crate::made::Dice;
 use crate::songs::DfRandom;
 
-// ---- lockpickSounds.js -----------------------------------------------------------------------------------------------
+// ---- src/systems/lockpick/lockpickSounds.js -----------------------------------------------------------------------------------------------
 
 pub const BUTTON_CLICK: u32 = 360;
 pub const PARRY6: u32 = 433;
@@ -85,7 +85,7 @@ impl LockEar {
     }
 }
 
-// ---- navalSounds.js --------------------------------------------------------------------------------------------------
+// ---- src/systems/naval/navalSounds.js --------------------------------------------------------------------------------------------------
 
 pub const NAVAL_SFX: [&str; 10] = [
     "naval:cannon",
@@ -148,7 +148,7 @@ pub fn naval_play(clip: Clip, pos: [f64; 3], volume: f64) -> Cue {
     }
 }
 
-// ---- storefrontSounds.js ---------------------------------------------------------------------------------------------
+// ---- src/systems/storefrontSounds.js ---------------------------------------------------------------------------------------------
 
 pub const STOREFRONT_SFX: [(&str, &str); 10] = [
     ("storefront:kill-ashen", "fx-kill-ashen.wav"),
@@ -169,7 +169,7 @@ pub fn storefront_late_ok(asked_ms: f64, landed_ms: f64) -> bool {
     landed_ms - asked_ms <= STOREFRONT_SFX_LATE_MS
 }
 
-// ---- monsterVolume.js, animalVolume.js -------------------------------------------------------------------------------
+// ---- src/systems/monsterVolume.js, src/systems/animalVolume.js -------------------------------------------------------------------------------
 
 /// A 0..1 volume off the uiPrefs shelf: 1 when it holds nothing usable, 0 a real value.
 pub fn shelf_volume(v: Option<f64>) -> f64 {
@@ -179,7 +179,7 @@ pub fn shelf_volume(v: Option<f64>) -> f64 {
     }
 }
 
-// ---- animalAmbience.js -----------------------------------------------------------------------------------------------
+// ---- src/systems/animalAmbience.js -----------------------------------------------------------------------------------------------
 
 pub const ANIMAL_MAX_DISTANCE: f64 = 19.2;
 pub const AMBIENT_RANDOM_PLAY_MAX: u32 = 100;

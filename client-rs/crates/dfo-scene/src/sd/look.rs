@@ -1,4 +1,4 @@
-//! sdLook.js: the Hour's look in one place: its palette ramps (sRGB, dark to light), its lights (linear rgb), the
+//! src/world/superDungeon/sdLook.js: the Hour's look in one place: its palette ramps (sRGB, dark to light), its lights (linear rgb), the
 //! escapement every hand ticks on, and the hand that runs a countdown to twelve.
 
 use super::pixel_kit::Rgb;
@@ -52,14 +52,14 @@ pub const SD_LIGHT: Lights = Lights {
 /// The escapement's ease, seconds.
 pub const SD_TICK_EASE_S: f64 = 0.25;
 
-/// sdLook.js sdTick: the machine's seconds at clock time `t`, eased over the first SD_TICK_EASE_S of each.
+/// src/world/superDungeon/sdLook.js sdTick: the machine's seconds at clock time `t`, eased over the first SD_TICK_EASE_S of each.
 pub fn sd_tick(t: f64) -> f64 {
     let s = t.floor();
     let e = ((t - s) / SD_TICK_EASE_S).min(1.0);
     s + e * e * (3.0 - 2.0 * e)
 }
 
-/// sdLook.js handToTwelve: how far round a countdown's hand stands, 1 at the start, 0 at twelve.
+/// src/world/superDungeon/sdLook.js handToTwelve: how far round a countdown's hand stands, 1 at the start, 0 at twelve.
 pub fn hand_to_twelve(remaining: f64, total: f64) -> f64 {
     if total > 0.0 {
         (remaining / total).clamp(0.0, 1.0)

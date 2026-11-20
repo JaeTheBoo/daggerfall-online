@@ -4,7 +4,7 @@
 //! a four-wheeler's bogie (front axle and pole) on its kingpin, the body's box - every face wearing its picture, and
 //! every part lifted down the mod's metre (NORMAL_GROUND_OFFSET), so the wheels meet the ground at y -1.
 //!
-//! The faces are laid on galleonModel.js `benchPart`'s law (each triangle split at the part's corners on its edges,
+//! The faces are laid on src/world/ships/galleonModel.js `benchPart`'s law (each triangle split at the part's corners on its edges,
 //! a livery's faces worn on their height). A wagon's liveries are one slice each, so no face is cut at a slice's
 //! height and the slabs of benchPart are not needed here.
 //!
@@ -25,7 +25,7 @@ use crate::ships::bench::{
 };
 use serde::Deserialize;
 
-/// How far down every part is lifted (horseCartLaw.js NORMAL_GROUND_OFFSET).
+/// How far down every part is lifted (src/systems/horse/horseCartLaw.js NORMAL_GROUND_OFFSET).
 pub const LIFT: f64 = 1.0;
 /// The bake's parts that turn with a four-wheeler's front wheels on its kingpin.
 const BOGIE_ROLES: [&str; 1] = ["axleFront"];
@@ -107,7 +107,7 @@ fn measured(kind: &str) -> Measured {
     }
 }
 
-/// wagonKinds.js: how far ahead of the rear axle a kind's horse is hitched (m).
+/// src/systems/wagon/wagonKinds.js: how far ahead of the rear axle a kind's horse is hitched (m).
 fn hitch_of(kind: &str) -> f64 {
     match kind {
         "openWagon" => 7.1,
@@ -125,7 +125,7 @@ const TREE_HALF: f64 = 0.3;
 const POLE_TIP: f64 = 0.5;
 const YOKE_Y: f64 = 1.15;
 
-// ── quat.js ──────────────────────────────────────────────────────────────────────────────────────────────────
+// ── src/world/quat.js ──────────────────────────────────────────────────────────────────────────────────────────────────
 
 fn quat_angle_axis(deg: f64, axis: V3) -> [f64; 4] {
     let l = hypot(&axis);
@@ -259,7 +259,7 @@ fn lay_face(kind: &str, role: &str, n: V3, c: V3, pivot: Option<V3>, r: f64) -> 
     }
 }
 
-// ── galleonModel.js benchPart ────────────────────────────────────────────────────────────────────────────────
+// ── src/world/ships/galleonModel.js benchPart ────────────────────────────────────────────────────────────────────────────────
 
 /// A part's triangles `(polygon, [a, b, c])`, each split at every corner of the part lying inside one of its edges
 /// (within 2e-5 m), so a corner one face has on a shared edge the face beside it has too.

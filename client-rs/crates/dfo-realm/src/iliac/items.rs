@@ -2,7 +2,7 @@
 //! name and lines, the pack's collection, the binder's decks, and the gift of a binder with the starter deck.
 //!
 //! CLIENT-DECIDES: `mint_iliac_card`, `mint_card_pack`, `mint_binder` and the binder gift mint items on the device
-//! (`iliacItems.js` mintIliacCard / mintCardPack / mintBinder / giveBinder); the realm's customs bound what comes in.
+//! (`src/systems/iliac/iliacItems.js` mintIliacCard / mintCardPack / mintBinder / giveBinder); the realm's customs bound what comes in.
 //! The template rows and the binder's Use handler are installers into the item tables and are not ported here.
 
 use serde_json::{json, Map, Value};
@@ -12,21 +12,21 @@ use crate::js::{to_js_string, truthy, utf16_slice};
 
 /// `src/net/card/cardWorthLaw.js ILIAC_CARD_TEMPLATE`.
 pub const ILIAC_CARD_TEMPLATE: f64 = 581.0;
-/// `iliacItems.js CARD_BINDER_TEMPLATE`.
+/// `src/systems/iliac/iliacItems.js CARD_BINDER_TEMPLATE`.
 pub const CARD_BINDER_TEMPLATE: f64 = 582.0;
 /// `src/net/card/cardWorthLaw.js CARD_PACK_TEMPLATE`.
 pub const CARD_PACK_TEMPLATE: f64 = 583.0;
 const GROUP: &str = "UselessItems2";
-/// `iliacItems.js CARD_PACK_LINES`.
+/// `src/systems/iliac/iliacItems.js CARD_PACK_LINES`.
 pub const CARD_PACK_LINES: [&str; 2] = ["Five sealed Iliac Hand cards. One is rare or better.", "Use it to open it."];
-/// `iliacItems.js BINDER_CARD_LINES`.
+/// `src/systems/iliac/iliacItems.js BINDER_CARD_LINES`.
 pub const BINDER_CARD_LINES: [&str; 2] =
     ["Holds your Iliac Hand cards and your decks.", "Your collection is on the Holdings page, under Collections."];
-/// `iliacItems.js BINDER_DECKS_MAX`.
+/// `src/systems/iliac/iliacItems.js BINDER_DECKS_MAX`.
 pub const BINDER_DECKS_MAX: usize = 12;
-/// `iliacItems.js DECK_NAME_MAX` (`itemFields.js BINDER_DECK_NAME_MAX`).
+/// `src/systems/iliac/iliacItems.js DECK_NAME_MAX` (`src/systems/item/itemFields.js BINDER_DECK_NAME_MAX`).
 pub const DECK_NAME_MAX: usize = 40;
-/// `iliacItems.js BINDER_GIFT`.
+/// `src/systems/iliac/iliacItems.js BINDER_GIFT`.
 pub const BINDER_GIFT: f64 = 1.0;
 
 // shortcut: private copy of src/net/card/cardWorthLaw.js:CARD_WORTH (dfo-arena worth.rs holds another), dedupe at merge.
@@ -40,7 +40,7 @@ const CARD_WORTH: [(&str, f64); 7] = [
     ("gilded", 5000.0),
 ];
 
-/// `cardWorthLaw.js cardWorth`: a card's worth by its tier, 0 for an id the catalog does not know.
+/// `src/net/card/cardWorthLaw.js cardWorth`: a card's worth by its tier, 0 for an id the catalog does not know.
 pub fn card_worth(id: Option<&Value>) -> f64 {
     card_by_value(id).and_then(|c| CARD_WORTH.iter().find(|w| w.0 == c.tier)).map_or(0.0, |w| w.1)
 }
@@ -53,34 +53,34 @@ fn group_ok(item: &Value) -> bool {
     item.get("group").and_then(Value::as_str) == Some(GROUP)
 }
 
-/// `iliacItems.js isIliacCard`.
+/// `src/systems/iliac/iliacItems.js isIliacCard`.
 pub fn is_iliac_card(item: &Value) -> bool {
     num_is(item.get("templateIndex"), ILIAC_CARD_TEMPLATE)
         && group_ok(item)
         && item.get("card").is_some_and(Value::is_string)
 }
 
-/// `iliacItems.js isCardPack`.
+/// `src/systems/iliac/iliacItems.js isCardPack`.
 pub fn is_card_pack(item: &Value) -> bool {
     num_is(item.get("templateIndex"), CARD_PACK_TEMPLATE) && group_ok(item)
 }
 
-/// `iliacItems.js isCardBinder`.
+/// `src/systems/iliac/iliacItems.js isCardBinder`.
 pub fn is_card_binder(item: &Value) -> bool {
     num_is(item.get("templateIndex"), CARD_BINDER_TEMPLATE) && group_ok(item)
 }
 
-/// `iliacItems.js binderOf`: the pack's binder.
+/// `src/systems/iliac/iliacItems.js binderOf`: the pack's binder.
 pub fn binder_of(items: &Value) -> Option<&Value> {
     items.as_array()?.iter().find(|x| is_card_binder(x))
 }
 
-/// `iliacItems.js iliacCardName`: "Card: Rat", or "Card".
+/// `src/systems/iliac/iliacItems.js iliacCardName`: "Card: Rat", or "Card".
 pub fn iliac_card_name(item: &Value) -> String {
     card_by_value(item.get("card")).map_or("Card".into(), |c| format!("Card: {}", c.name))
 }
 
-/// `iliacItems.js iliacCardLines`: a card's lines on its item card.
+/// `src/systems/iliac/iliacItems.js iliacCardLines`: a card's lines on its item card.
 pub fn iliac_card_lines(item: &Value) -> Vec<String> {
     let Some(c) = card_by_value(item.get("card")) else {
         return vec!["An unknown card.".into()];
@@ -116,7 +116,7 @@ fn minted(template: f64, name: &str, value: f64) -> Map<String, Value> {
     m
 }
 
-/// `iliacItems.js mintIliacCard`: `count` cards of `id`, one stack, or `None` for an id the catalog does not know
+/// `src/systems/iliac/iliacItems.js mintIliacCard`: `count` cards of `id`, one stack, or `None` for an id the catalog does not know
 /// (`count` `None` is the default 1).
 pub fn mint_iliac_card(id: &Value, count: Option<&Value>) -> Option<Value> {
     let count = count.map_or(Some(1.0), |c| c.as_f64().filter(|x| crate::js::is_integer(*x) && *x >= 1.0))?;
@@ -128,7 +128,7 @@ pub fn mint_iliac_card(id: &Value, count: Option<&Value>) -> Option<Value> {
     Some(Value::Object(m))
 }
 
-/// `iliacItems.js mintCardPack`: a sealed pack (`count` `None` is the default 1).
+/// `src/systems/iliac/iliacItems.js mintCardPack`: a sealed pack (`count` `None` is the default 1).
 pub fn mint_card_pack(count: Option<&Value>) -> Value {
     let c = count.map_or(1.0, |c| crate::js::trunc(crate::js::to_number(Some(c))));
     let c = if c.is_nan() || c == 0.0 { 1.0 } else { c };
@@ -147,7 +147,7 @@ fn deck_copy(d: &Value, default_name: Option<&str>) -> Option<Value> {
     Some(json!({ "name": utf16_slice(&name, 0, DECK_NAME_MAX), "cards": cards }))
 }
 
-/// `iliacItems.js mintBinder`: a binder holding `decks`, or `None` where the JS throws (a deck with no card list).
+/// `src/systems/iliac/iliacItems.js mintBinder`: a binder holding `decks`, or `None` where the JS throws (a deck with no card list).
 pub fn mint_binder(decks: &Value) -> Option<Value> {
     let decks = match decks {
         Value::Array(a) => a.iter().map(|d| deck_copy(d, None)).collect::<Option<Vec<_>>>()?,
@@ -171,7 +171,7 @@ fn stack_count(it: &Value) -> f64 {
     }
 }
 
-/// `iliacItems.js collectionOf`: catalog id to how many the pack holds, in the order first met.
+/// `src/systems/iliac/iliacItems.js collectionOf`: catalog id to how many the pack holds, in the order first met.
 pub fn collection_of(items: &Value) -> Vec<(String, f64)> {
     let mut out: Vec<(String, f64)> = Vec::new();
     for it in items.as_array().into_iter().flatten().filter(|x| is_iliac_card(x)) {
@@ -185,7 +185,7 @@ pub fn collection_of(items: &Value) -> Vec<(String, f64)> {
     out
 }
 
-/// `iliacItems.js deckHeldRefusal`: `not held` when the pack holds fewer copies of a card than the deck needs.
+/// `src/systems/iliac/iliacItems.js deckHeldRefusal`: `not held` when the pack holds fewer copies of a card than the deck needs.
 pub fn deck_held_refusal(cards: &[Value], items: &Value) -> Option<&'static str> {
     let have = collection_of(items);
     let mut need: Vec<(String, f64)> = Vec::new();
@@ -209,7 +209,7 @@ pub fn deck_held_refusal(cards: &[Value], items: &Value) -> Option<&'static str>
     None
 }
 
-/// `itemFields.js validBinderDeck`.
+/// `src/systems/item/itemFields.js validBinderDeck`.
 pub fn valid_binder_deck(d: &Value) -> bool {
     let Some(o) = d.as_object() else { return false };
     o.get("name").and_then(Value::as_str).is_some_and(|n| crate::js::utf16_len(n) <= DECK_NAME_MAX)
@@ -218,7 +218,7 @@ pub fn valid_binder_deck(d: &Value) -> bool {
         })
 }
 
-/// `iliacItems.js binderDecks`: the binder's decks a reader may trust.
+/// `src/systems/iliac/iliacItems.js binderDecks`: the binder's decks a reader may trust.
 pub fn binder_decks(binder: &Value) -> Vec<Value> {
     binder
         .get("decks")
@@ -227,7 +227,7 @@ pub fn binder_decks(binder: &Value) -> Vec<Value> {
         .unwrap_or_default()
 }
 
-/// `iliacItems.js cleanBinders`: every binder's decks made sound and every card worth its tier, in place.
+/// `src/systems/iliac/iliacItems.js cleanBinders`: every binder's decks made sound and every card worth its tier, in place.
 pub fn clean_binders(items: &mut Value) {
     let Some(list) = items.as_array_mut() else { return };
     for it in list {
@@ -249,7 +249,7 @@ pub fn clean_binders(items: &mut Value) {
     }
 }
 
-/// `iliacItems.js setBinderDeck`: deck `i` replaced (or added at the end). `None` where the JS throws (no card list).
+/// `src/systems/iliac/iliacItems.js setBinderDeck`: deck `i` replaced (or added at the end). `None` where the JS throws (no card list).
 pub fn set_binder_deck(binder: &mut Value, i: &Value, deck: &Value) -> Option<bool> {
     if !is_card_binder(binder) {
         return Some(false);
@@ -272,7 +272,7 @@ pub fn set_binder_deck(binder: &mut Value, i: &Value, deck: &Value) -> Option<bo
     Some(true)
 }
 
-/// `iliacItems.js dropBinderDeck`: deck `i` taken out.
+/// `src/systems/iliac/iliacItems.js dropBinderDeck`: deck `i` taken out.
 pub fn drop_binder_deck(binder: &mut Value, i: &Value) -> bool {
     let decks = binder_decks(binder);
     let at = i.as_f64().filter(|x| crate::js::is_integer(*x) && *x >= 0.0 && (*x as usize) < decks.len());
@@ -282,8 +282,8 @@ pub fn drop_binder_deck(binder: &mut Value, i: &Value) -> bool {
     true
 }
 
-/// `iliacItems.js giveBinder`: a character with no binder is given one, the starter deck laid in it and its cards
-/// with it, each added through `add_item` (`inventory.js addItem`, which stacks). 1 given, 0 not.
+/// `src/systems/iliac/iliacItems.js giveBinder`: a character with no binder is given one, the starter deck laid in it and its cards
+/// with it, each added through `add_item` (`src/systems/inventory.js addItem`, which stacks). 1 given, 0 not.
 pub fn give_binder(entity: &mut Value, add_item: &mut dyn FnMut(&mut Vec<Value>, Value)) -> u32 {
     let Some(e) = entity.as_object_mut() else { return 0 };
     if !e.get("items").is_some_and(Value::is_array) {
@@ -312,7 +312,7 @@ pub fn give_binder(entity: &mut Value, add_item: &mut dyn FnMut(&mut Vec<Value>,
     1
 }
 
-/// `iliacItems.js giveBinderGift`: the gift once, by the entity's `binderGift` mark.
+/// `src/systems/iliac/iliacItems.js giveBinderGift`: the gift once, by the entity's `binderGift` mark.
 pub fn give_binder_gift(entity: &mut Value, add_item: &mut dyn FnMut(&mut Vec<Value>, Value)) -> u32 {
     let Some(e) = entity.as_object_mut() else { return 0 };
     let mark = e.get("binderGift").and_then(Value::as_f64).filter(|x| crate::js::is_safe_integer(*x)).unwrap_or(0.0);
@@ -323,7 +323,7 @@ pub fn give_binder_gift(entity: &mut Value, add_item: &mut dyn FnMut(&mut Vec<Va
     give_binder(entity, add_item)
 }
 
-/// `iliacItems.js giveBinderAtChargen`: the binder given and the mark set, ungated.
+/// `src/systems/iliac/iliacItems.js giveBinderAtChargen`: the binder given and the mark set, ungated.
 pub fn give_binder_at_chargen(entity: &mut Value, add_item: &mut dyn FnMut(&mut Vec<Value>, Value)) -> u32 {
     if !entity.is_object() {
         return 0;

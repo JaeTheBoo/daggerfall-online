@@ -1,4 +1,4 @@
-//! A town past the Bay's outline (src/world/townOutline.js, its noise from townShape.js `shapeWander`): the cells of
+//! A town past the Bay's outline (src/world/townOutline.js, its noise from src/world/townShape.js `shapeWander`): the cells of
 //! its template's grid it keeps, the rest laid as the open cell ([`TOWN_OUTLINE_BLOCK`]), a walled template's
 //! south-west
 //! cell its wall's carrier ([`town_wall_block_name`]).
@@ -11,7 +11,7 @@ use dfo_assets::blocks::{BlocksFile, BuildingData};
 /// The open cell's block: the port's own, nothing in it (no tile, model or flat of the town's).
 pub const TOWN_OUTLINE_BLOCK: &str = "TESAOPEN.RMB";
 
-/// The blob's measures (townOutline.js TOWN_OUTLINE, ROUND_OUTLINE).
+/// The blob's measures (src/world/townOutline.js TOWN_OUTLINE, ROUND_OUTLINE).
 #[derive(Clone, Copy, Debug)]
 pub struct Measures {
     pub reach: f64,
@@ -28,13 +28,13 @@ pub const TOWN_OUTLINE: Measures =
 /// The Imperial City's outskirts: round, no lobe and no noise.
 pub const ROUND_OUTLINE: Measures = Measures { reach: 0.9, depth: [0.0, 0.0], noise: 0.0, ..TOWN_OUTLINE };
 
-/// A town's kind of building: its type, and for a guild hall or a temple its faction too (townOutline.js buildingKind).
+/// A town's kind of building: its type, and for a guild hall or a temple its faction too (src/world/townOutline.js buildingKind).
 pub type Kind = (u8, Option<u16>);
 const GUILD_HALL: u8 = 11;
 const TEMPLE: u8 = 14;
-/// buildingNames.js NAMED_BUILDING_TYPES.
+/// src/world/buildingNames.js NAMED_BUILDING_TYPES.
 const NAMED: [u8; 15] = [0, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
-/// talkTopics.js UNCARRIED_GUILD_FACTIONS.
+/// src/systems/talk/talkTopics.js UNCARRIED_GUILD_FACTIONS.
 const UNCARRIED_GUILD: u16 = 1000;
 /// The Order of the Raven's hall (RMBLayout.cs:677-683): a guild hall of faction 414.
 const RAVEN: Kind = (GUILD_HALL, Some(414));
@@ -43,13 +43,13 @@ fn kind_of(t: u8, faction: u16) -> Kind {
     (t, (t == GUILD_HALL || t == TEMPLE).then_some(faction))
 }
 
-/// townShape.js isWallBlock: one of Daggerfall's wall blocks.
+/// src/world/townShape.js isWallBlock: one of Daggerfall's wall blocks.
 pub fn is_wall_block(name: &str) -> bool {
     let n = name.as_bytes();
     n.len() >= 8 && n[..6].eq_ignore_ascii_case(b"WALLAA") && n[6].is_ascii_digit() && n[7].is_ascii_digit()
 }
 
-/// townWalls.js townWallBlockName: the block that carries a walled town's wall.
+/// src/world/townWalls.js townWallBlockName: the block that carries a walled town's wall.
 pub fn town_wall_block_name(map_id: u32) -> String {
     format!("TESW{}.RMB", radix36((map_id & 0xfffff) as usize).to_ascii_uppercase())
 }
@@ -67,7 +67,7 @@ pub fn radix36(mut v: usize) -> String {
     d.iter().rev().collect()
 }
 
-/// townShape.js hash01.
+/// src/world/townShape.js hash01.
 fn hash01(seed: u32, x: i32, y: i32) -> f64 {
     let mut h = seed ^ 0x9e3779b9;
     for v in [x, y] {
@@ -79,7 +79,7 @@ fn hash01(seed: u32, x: i32, y: i32) -> f64 {
     h as f64 / 4294967296.0
 }
 
-/// townShape.js shapeWander: two octaves of smoothed value noise on the seed, in [-1, 1].
+/// src/world/townShape.js shapeWander: two octaves of smoothed value noise on the seed, in [-1, 1].
 pub fn shape_wander(seed: u32, x: f64, y: f64, scale: f64) -> f64 {
     let (mut v, mut amp, mut sum, mut s) = (0.0, 1.0, 0.0, scale);
     for o in 0..2u32 {

@@ -3,7 +3,7 @@
 //! skinned bake (`src/world/skinnedBake.js`, [`bake`]) and the meshes' frustum cull (`src/render/bounds.js`, [`cull`]).
 //!
 //! Not here: `src/world/unityParticles.js` (the particle systems a boat's flag and wake run; their simulation and
-//! drawing are `comeSailAwayRender.js`'s, not ported).
+//! drawing are `src/render/comeSailAwayRender.js`'s, not ported).
 
 pub mod bake;
 pub mod batch;

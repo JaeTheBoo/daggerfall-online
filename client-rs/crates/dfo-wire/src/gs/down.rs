@@ -59,7 +59,7 @@ frame!(/** `stood`: the answer to a `stand` ask `n`: the foe's number `i`, or `n
     no: Flag = (default, skip_serializing_if = "Option::is_none"),
 });
 frame!(/** `loot`: the room's words on the containers the server judges (loot.js:107). */ Loot {
-    /// The room words, each the room host's law's (roomLoot.js).
+    /// The room words, each the room host's law's (src/systems/roomLoot.js).
     l: Vec<Value>,
     /// This player's bonus lists `[canon, g, pieces, h]`.
     b: Option<Vec<Value>> = (default, skip_serializing_if = "Option::is_none"),

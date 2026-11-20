@@ -6,7 +6,7 @@ use serde_json::{json, Map, Value};
 
 use crate::js::t;
 
-/// `EFFECTS` (net/effectLaw.js): every effect as `(slot, key)`, in the catalogue's order.
+/// `EFFECTS` (src/net/effectLaw.js): every effect as `(slot, key)`, in the catalogue's order.
 pub const EFFECTS: [(&str, &str); 12] = [
     ("kill", "ashen"),
     ("kill", "voidrend"),

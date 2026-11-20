@@ -1,4 +1,4 @@
-//! A caravan leader's lines against the JS (conformance/assets/scb_windows.mjs: caravanHost.js CARAVAN_LINES). Skips
+//! A caravan leader's lines against the JS (conformance/assets/scb_windows.mjs: src/scenes/caravanHost.js CARAVAN_LINES). Skips
 //! when the fixture is missing.
 
 use dfo_ui_world::caravan::*;

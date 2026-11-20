@@ -13,7 +13,7 @@ pub const WEAPON_GLOW_PREF: &str = "weaponGlow";
 pub const GLOW_LOOKS: [&str; 8] = ["none", "fire", "frost", "shock", "arcane", "brand", "edge", "gilded"];
 /// Law 3: the strength a total reads at (the elemental bands' own edges).
 pub const GLOW_LEVEL_EDGES: [f64; 2] = [3.0, 6.0];
-/// The elements a blow carries, in the ladder's order (lootRarity.js PROC_ELEMENTS).
+/// The elements a blow carries, in the ladder's order (src/systems/loot/lootRarity.js PROC_ELEMENTS).
 pub const PROC_ELEMENTS: [&str; 3] = ["fire", "frost", "shock"];
 /// Law 7's one strength.
 pub const ARMORY_LEVEL: u8 = 2;
@@ -36,7 +36,7 @@ pub const GLOW_RAMPS: [(&str, [[f64; 3]; 4]); 7] = [
     ("gilded", [[0.45, 0.04, 0.1], [0.72, 0.08, 0.15], [1.0, 59.0 / 255.0, 74.0 / 255.0], [1.0, 0.82, 0.84]]),
 ];
 
-/// The sprite's search window per look (render/weaponGlowGlsl.js GLOW_SPRITE_WINDOW).
+/// The sprite's search window per look (src/render/weaponGlowGlsl.js GLOW_SPRITE_WINDOW).
 pub const GLOW_SPRITE_WINDOW: [(&str, [u32; 3]); 7] = [
     ("fire", [10, 4, 18]),
     ("frost", [6, 6, 6]),
@@ -124,7 +124,7 @@ pub fn glow_from_word(word: &str) -> Option<GlowSpec> {
     glow_spec(look, level).filter(|s| s.word() == word)
 }
 
-/// `armoryWeaponLook`: the look of the kit's weapon piece (its key, armoryLaw.js `armoryKitPieces(kit).weapon`).
+/// `armoryWeaponLook`: the look of the kit's weapon piece (its key, src/net/armoryLaw.js `armoryKitPieces(kit).weapon`).
 pub fn armory_weapon_look(weapon_piece: Option<&str>) -> Option<&'static str> {
     let key = weapon_piece?;
     ARMORY_GLOW.iter().find(|g| g.0 == key).map(|g| g.1)

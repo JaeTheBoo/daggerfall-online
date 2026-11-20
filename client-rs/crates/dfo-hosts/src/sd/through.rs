@@ -1,7 +1,7 @@
 //! The Way Through (src/scenes/superDungeon/sdThrough.js), its display side: once someone has gone through a
 //! Hollow's Rift, a second Rift stands beside me where it stands whole, asked once a second, once a visit; it goes
 //! with the Return. Which ring the veil closes on, the rings' draw order, and its light let go far off. The Rift's
-//! own look and step are sdEnd.js's; the word that says it is through is the world host's.
+//! own look and step are src/scenes/superDungeon/sdEnd.js's; the word that says it is through is the world host's.
 
 use dfo_motor::jsmath::hypot2;
 use dfo_scene::sd::dungeon::{sd_through_place, Ring, SdProbe, SD_THROUGH_NEAR_RIFT_M};

@@ -154,7 +154,7 @@ impl WearHost {
 
     /// What the server holds other players of the room wear.
     ///
-    /// shortcut: rows are kept as the frame carries them, where the JS drops a row wire.js validLookItem refuses;
+    /// shortcut: rows are kept as the frame carries them, where the JS drops a row src/net/wire.js validLookItem refuses;
     /// upgrade when dfo-wire exposes that law.
     pub fn kit(&mut self, frame: &Value) {
         if read_down(frame) != Some(true) {

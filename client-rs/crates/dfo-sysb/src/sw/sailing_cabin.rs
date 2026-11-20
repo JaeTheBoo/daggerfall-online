@@ -1,11 +1,11 @@
-//! Each owned, enclosed sailing ship's cabin (src/systems/sailingCabin.js, net/boatIdentity.js): which hulls have
+//! Each owned, enclosed sailing ship's cabin (src/systems/sailingCabin.js, src/net/boatIdentity.js): which hulls have
 //! one, the cabin's scene name, and why the door refuses now.
 
 use serde_json::{json, Value};
 
-/// SHIP_TYPES (banking.js): None -1, Small 0, Large 1.
+/// SHIP_TYPES (src/systems/banking.js): None -1, Small 0, Large 1.
 pub const SHIP_NONE: i32 = -1;
-/// The Warm Ashes ship blocks by ship type (warmAshesShips.js `WA_SHIP_BLOCKS`).
+/// The Warm Ashes ship blocks by ship type (src/systems/warmAshesShips.js `WA_SHIP_BLOCKS`).
 pub const WA_SHIP_BLOCKS: [&str; 2] = ["SHIPAA00.RMB", "SHIPAA01.RMB"];
 
 /// `CABIN_REFUSAL.helm`.
@@ -88,7 +88,7 @@ fn vec3(v: Option<&Value>) -> Option<Vec<f64>> {
     a.iter().map(|n| n.as_f64().filter(|n| n.abs() <= 1e9)).collect()
 }
 
-/// `readSailingCabin(v)` (net/boatIdentity.js): the cabin descriptor saves, doors and staff teleports carry, or
+/// `readSailingCabin(v)` (src/net/boatIdentity.js): the cabin descriptor saves, doors and staff teleports carry, or
 /// None when `v` is not one.
 pub fn read_sailing_cabin(v: &Value) -> Option<Value> {
     if v.get("v").and_then(Value::as_f64) != Some(1.0) || !v.get("uid").is_some_and(boat_uid) {

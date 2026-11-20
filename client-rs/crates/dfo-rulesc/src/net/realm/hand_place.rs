@@ -1,4 +1,4 @@
-//! The places a hand of goods may be laid (`net/realm/handPlace.js`): the rooms a character set them down in, newest
+//! The places a hand of goods may be laid (`src/net/realm/handPlace.js`): the rooms a character set them down in, newest
 //! last, at most [`HAND_PLACES_MAX`].
 
 use serde_json::Value;

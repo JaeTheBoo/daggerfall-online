@@ -1,4 +1,4 @@
-//! A theft the server judges where it counts every skill (`net/realm/theftLaw.js`): the page names the pieces of a
+//! A theft the server judges where it counts every skill (`src/net/realm/theftLaw.js`): the page names the pieces of a
 //! counter's basket (`shop`) or a stranger's cupboard (`house`) it took, the stock rolls the theft, and the page acts
 //! out the answer.
 

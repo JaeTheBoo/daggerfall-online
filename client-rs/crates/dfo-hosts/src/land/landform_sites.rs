@@ -1,10 +1,10 @@
-//! The landform sites past the Bay (scenes/landformSitesHost.js): when the table of sites moves (a site made, gone or
+//! The landform sites past the Bay (src/scenes/landformSitesHost.js): when the table of sites moves (a site made, gone or
 //! another rect), the standing pixels within its reach are built again behind their views, and the ones in flight once
-//! they publish. The table itself is world/landforms.js's; the rebuild queue is the host's.
+//! they publish. The table itself is src/world/landforms.js's; the rebuild queue is the host's.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
-/// How far a site moves the ground, pixels (the 5x5 of landforms.js sitesAbout).
+/// How far a site moves the ground, pixels (the 5x5 of src/world/landforms.js sitesAbout).
 pub const SITE_REACH_PIXELS: i32 = 2;
 
 /// sitesMoved: the pixels whose site moved from one table to the next, in key order. A table maps a pixel to its

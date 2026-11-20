@@ -31,7 +31,7 @@ impl Text {
         self
     }
 
-    /// The English line: each `{name}` its value, a name with none left as written (textManager.js formatMessage).
+    /// The English line: each `{name}` its value, a name with none left as written (src/systems/textManager.js formatMessage).
     pub fn english(&self) -> String {
         let mut out = String::new();
         let mut rest = self.en;

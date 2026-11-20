@@ -1,4 +1,4 @@
-//! The POI history's words match the JS (conformance/assets/worldui_places.mjs, poiReviewPanel.js revStateText).
+//! The POI history's words match the JS (conformance/assets/worldui_places.mjs, src/ui/poi/poiReviewPanel.js revStateText).
 use dfo_ui_world::poi::review::rev_state_text;
 
 #[test]

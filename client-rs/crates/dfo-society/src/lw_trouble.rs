@@ -3,7 +3,7 @@
 //! fated death. The foes are the land's (the host's [`TroubleWorld::foes_of`]) or an outlaw band's; the end is the
 //! party's strength against theirs, the lives' dice, and the character's own turn of the fight.
 //!
-//! CLIENT-DECIDES: the hold-up's outcome (`robbed`, trouble.js:169) and who falls are rolled on the client from the
+//! CLIENT-DECIDES: the hold-up's outcome (`robbed`, src/systems/livingWorld/trouble.js:169) and who falls are rolled on the client from the
 //! trip's seed; no server checks them.
 
 use crate::lw_census::Resident;

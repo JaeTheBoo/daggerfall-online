@@ -1,4 +1,4 @@
-//! The street frame's look, classic lane (scenes/exterior.js and world.js `frame`): the sun, ambient and indirect
+//! The street frame's look, classic lane (src/scenes/exterior.js and src/scenes/world.js `frame`): the sun, ambient and indirect
 //! light by the clock and the weather, the weather's fog over the sky's clear colour, the lanterns at their hours
 //! with the player's own lights first, the sky panorama's pick, the town glass, what falls and which ambience plays.
 //!
@@ -23,9 +23,9 @@ use crate::weather::{
     weather_sunlight_scale, Ambience, Fall, FogMode, FogSetting, Weather,
 };
 
-/// cityLights.js CITY_LIGHT_COLOR: every street light's one colour, the player's own included.
+/// src/world/city/cityLights.js CITY_LIGHT_COLOR: every street light's one colour, the player's own included.
 pub const CITY_LIGHT_COLOR: [f32; 3] = [1.0; 3];
-/// How far out the sky's fog mix is measured (exterior.js `fogFactor(fogNow, 800)`).
+/// How far out the sky's fog mix is measured (src/scenes/exterior.js `fogFactor(fogNow, 800)`).
 const SKY_FOG_DISTANCE: f64 = 800.0;
 
 /// What the street frame reads beside the [`WorldView`] (the view carries no weather or sky yet: see the crate's
@@ -42,7 +42,7 @@ pub struct Street<'a> {
     pub sky_base: i32,
     /// The sky's WeatherStyle (0 normal, 4/5 rain, 6/7 snow), as the weather's sky roll left it.
     pub weather_style: i32,
-    /// The Land View Distance setting (world.js scales the linear haze by it; exterior.js keeps DFU's 3).
+    /// The Land View Distance setting (src/scenes/world.js scales the linear haze by it; src/scenes/exterior.js keeps DFU's 3).
     pub terrain_distance: f64,
     /// The player's Night Brightness setting (Enhancements/NightAmbientLightScale), 0..1.
     pub night_ambient_scale: f64,
@@ -142,9 +142,9 @@ pub fn street_look(view: &WorldView, s: &Street) -> StreetLook {
     }
 }
 
-/// climateSwaps.js isExteriorWindow (DFU's ClimateSwaps.IsExteriorWindow): whether a TEXTURE record is a window
+/// src/world/climateSwaps.js isExteriorWindow (DFU's ClimateSwaps.IsExteriorWindow): whether a TEXTURE record is a window
 /// whose glass (palette index 0xff) wears the window style.
-/// shortcut: the twelve records whose glass is another colour (world/exteriorGlass.js) get DFU's empty mask, so no
+/// shortcut: the twelve records whose glass is another colour (src/world/exteriorGlass.js) get DFU's empty mask, so no
 /// glow; port that table if those castles and desert homes should light at night.
 pub fn is_exterior_window(archive: u16, record: u16) -> bool {
     if (375..=379).contains(&archive) || archive == 210 || archive == 280 {
@@ -190,7 +190,7 @@ mod tests {
 
     #[test]
     fn windows_are_the_records_dfus_table_names() {
-        // Pinned from a Node run of climateSwaps.js isExteriorWindow.
+        // Pinned from a Node run of src/world/climateSwaps.js isExteriorWindow.
         let cases = [
             ((9, 3), true),
             ((9, 2), false),

@@ -1,10 +1,10 @@
 //! The game's own little books' pages as reader tokens (`src/ui/chapterRoll.js` `chapterRollTokens`) and a cutscene
 //! text's tokens back to lines (`src/ui/daedraSummonedWindow.js` `tokensToLines`). A token is the JS's
-//! `{ formatting, text?, x? }`: `formatting` the RSC code (textRsc.js), TOKEN_TEXT for a reader's text and "text" for a cutscene's.
+//! `{ formatting, text?, x? }`: `formatting` the RSC code (src/formats/textRsc.js), TOKEN_TEXT for a reader's text and "text" for a cutscene's.
 
 use serde_json::{json, Value};
 
-/// `RSC.NewLine`, `RSC.FontPrefix`, `RSC.JustifyLeft`, `RSC.JustifyCenter` (formats/textRsc.js).
+/// `RSC.NewLine`, `RSC.FontPrefix`, `RSC.JustifyLeft`, `RSC.JustifyCenter` (src/formats/textRsc.js).
 pub const RSC_NEW_LINE: u8 = 0x00;
 pub const RSC_FONT_PREFIX: u8 = 0xf9;
 pub const RSC_JUSTIFY_LEFT: u8 = 0xfc;
@@ -14,7 +14,7 @@ const TITLE_FONT: u8 = 5;
 /// The chapter clerk's byline (`CHAPTER_ROLL_AUTHOR`).
 pub const CHAPTER_ROLL_AUTHOR: &str = "the chapter's clerk";
 
-/// `TOKEN_TEXT` (textRsc.js): a reader token's text formatting.
+/// `TOKEN_TEXT` (src/formats/textRsc.js): a reader token's text formatting.
 pub const TOKEN_TEXT: i32 = -1;
 
 fn text(s: &str) -> Value {

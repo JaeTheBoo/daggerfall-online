@@ -5,7 +5,7 @@
 //! world sets it aside ([`Loading::set_aside`]) without ending it.
 //!
 //! The JS runs timers; here the host calls [`Loading::tick`] with its clock each frame. The screenshot gallery
-//! (shotGallery.js) and the night sky (pixelGround.js) are the host's: it hands their textures to the draw.
+//! (src/systems/shotGallery.js) and the night sky (src/ui/pixelGround.js) are the host's: it hands their textures to the draw.
 
 use dfo_ui::{Quad, Quads, TexId, FULL_UV};
 use dfo_ui_enhanced::tones::c;
@@ -18,7 +18,7 @@ pub const MIN_SHOWN_MS: f64 = 650.0;
 pub const LOADING_FADE_MS: f64 = 240.0;
 pub const HOLD_MAX_MS: f64 = 180_000.0;
 pub const BOOT_HOLD_MAX_MS: f64 = 600_000.0;
-/// `GALLERY_MAX` (shotGallery.js), named in the first tip.
+/// `GALLERY_MAX` (src/systems/shotGallery.js), named in the first tip.
 pub const GALLERY_MAX: usize = 120;
 
 /// `LOADING_TIPS`: no tip names a key (keys are the player's to rebind).

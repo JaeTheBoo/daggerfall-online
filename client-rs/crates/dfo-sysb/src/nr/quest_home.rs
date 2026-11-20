@@ -8,7 +8,7 @@ use dfo_items::piece::print_of;
 use dfo_items::Item;
 use serde_json::{json, Map, Value};
 
-/// questBook.js's bounds.
+/// src/net/realm/questBook.js's bounds.
 pub const QUEST_RANK_MOST: f64 = 9.0;
 pub const QUEST_POWER_MOST: f64 = 100.0;
 pub const QUEST_PRICE_MOST: f64 = 4000.0;

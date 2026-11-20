@@ -1,6 +1,6 @@
-//! Deep Waters (Iliac Puddle No More) drawn: the swimmer's underwater fog (scenes/deepWater/deepWatersPlayer.js `fog`,
-//! `fogPresentation`), the decorations' archives (deepWatersDecor.js), a fish's click box (deepWatersFish.js), the
-//! mod's look settings (deepWatersHost.js) and the walls' one-sided collider faces. The sea's water state and fog laws
+//! Deep Waters (Iliac Puddle No More) drawn: the swimmer's underwater fog (src/scenes/deepWater/deepWatersPlayer.js `fog`,
+//! `fogPresentation`), the decorations' archives (src/scenes/deepWater/deepWatersDecor.js), a fish's click box (src/scenes/deepWater/deepWatersFish.js), the
+//! mod's look settings (src/scenes/deepWater/deepWatersHost.js) and the walls' one-sided collider faces. The sea's water state and fog laws
 //! are dfo-terrain's `deep`; the floors and tiles its `deepwaters`. What spawns, what a pile holds and who stands the
 //! deep's foes are rules (see the report's flagged list).
 
@@ -155,7 +155,7 @@ pub fn wall_collider_indices(indices: &[u32], floor_grid_index_count: usize) -> 
     (!out.is_empty()).then_some(out)
 }
 
-/// The seafloor's TEXTURE record, its strength and its colours by the biome's climate (world/deepWater/deepWaterLook.js
+/// The seafloor's TEXTURE record, its strength and its colours by the biome's climate (src/world/deepWater/deepWaterLook.js
 /// seafloorTexture, seafloorTextureStrength, seafloorPalette, seafloorAmbientBoost). `ground_archive` is the climate's
 /// own ground (MapsFile.GetWorldClimateSettings), `snowy` whether it wears snow.
 pub fn seafloor_texture(climate: i32, ground_archive: i32, snowy: bool) -> (i32, i32) {

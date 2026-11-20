@@ -1,4 +1,4 @@
-//! passText.js against the JS: conformance/fixtures/rulese/scenes_pass_text.json.
+//! src/ui/passText.js against the JS: conformance/fixtures/rulese/scenes_pass_text.json.
 
 mod common;
 

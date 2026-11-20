@@ -17,7 +17,7 @@ pub const DF_WALK_BASE: f64 = 150.0;
 pub const DF_CROUCH_BASE: f64 = 50.0;
 pub const JUMP_SPEED: f64 = 4.5;
 pub const GROUNDED_JUMP_GATE_S: f64 = 0.1;
-/// One physics step (motor.js FIXED_DT).
+/// One physics step (src/player/motor.js FIXED_DT).
 pub const FIXED_DT: f64 = 1.0 / 60.0;
 pub const ODOMETER_MAX_SPEED: f64 = 60.0;
 /// The longest frame one update takes (Unity's maximumDeltaTime).
@@ -48,29 +48,29 @@ const STEP_PROBE_RADIUS: f64 = 0.1;
 const STEP_PROBE_DISPLACEMENT: f64 = 0.1;
 const STEP_PROBE_RANGE: f64 = 2.1;
 
-/// motor.js walkSpeed: metres a second on foot.
+/// src/player/motor.js walkSpeed: metres a second on foot.
 pub fn walk_speed(live: f64) -> f64 {
     let drag = 0.5 * (100.0 - (if live >= 30.0 { live } else { 30.0 }));
     (live + DF_WALK_BASE - drag) / CLASSIC_TO_UNITY_RATIO
 }
 
-/// motor.js runSpeed, on foot.
+/// src/player/motor.js runSpeed, on foot.
 pub fn run_speed(live: f64, running: f64, crouching: bool) -> f64 {
     let base = (live + if crouching { DF_CROUCH_BASE } else { DF_WALK_BASE }) / CLASSIC_TO_UNITY_RATIO;
     base * (1.35 + running / 200.0)
 }
 
-/// motor.js crouchSpeed.
+/// src/player/motor.js crouchSpeed.
 pub fn crouch_speed(live: f64) -> f64 {
     (live + DF_CROUCH_BASE) / CLASSIC_TO_UNITY_RATIO
 }
 
-/// motor.js sneakSpeed.
+/// src/player/motor.js sneakSpeed.
 pub fn sneak_speed(speed: f64) -> f64 {
     speed / 2.0 - 1.0 / CLASSIC_TO_UNITY_RATIO
 }
 
-/// motor.js swimSpeed.
+/// src/player/motor.js swimSpeed.
 pub fn swim_speed(base: f64, swimming: f64) -> f64 {
     base * (swimming / 200.0) + base / 4.0
 }
@@ -88,7 +88,7 @@ pub struct Stats {
     pub jump: Option<f64>,
 }
 
-/// One frame's input, as gsWire.js inputOf builds it from a movement frame.
+/// One frame's input, as src/net/gsWire.js inputOf builds it from a movement frame.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Input {
     pub forward: f64,
@@ -104,7 +104,7 @@ pub struct Input {
 }
 
 impl Input {
-    /// gsWire.js inputOf: the frame's bits in BITS order (run, autoRun, back, sneak, jump, up, down, crouch).
+    /// src/net/gsWire.js inputOf: the frame's bits in BITS order (run, autoRun, back, sneak, jump, up, down, crouch).
     pub fn of(forward: f64, strafe: f64, bits: u32) -> Input {
         let b = |i: u32| bits & (1 << i) != 0;
         Input {
@@ -221,7 +221,7 @@ pub struct PlayerMotor {
     pub climb: Option<crate::climb::ClimbingState>,
     /// myLedgeDirection (`_climbWallDir`): the wall's way, latched while a wall is in reach.
     pub climb_wall_dir: Option<[f64; 3]>,
-    /// The enhanced climb's deps (scenes/shared.js parkourDeps); None, and the lane casts not one ray.
+    /// The enhanced climb's deps (src/scenes/shared.js parkourDeps); None, and the lane casts not one ray.
     pub parkour: Option<Box<dyn lane::ParkourDeps>>,
     /// The enhanced climb's state.
     pub pk: lane::Lane,
@@ -331,7 +331,7 @@ impl PlayerMotor {
         self.client.mods.fly_hold().or_else(|| self.ride.fly_hold())
     }
 
-    /// motor.js setTransportMode: a mount rises to the saddle over the medium clock and clears the crouch; a
+    /// src/player/motor.js setTransportMode: a mount rises to the saddle over the medium clock and clears the crouch; a
     /// dismount falls over the fast one.
     pub fn set_transport_mode(&mut self, mode: TransportMode) {
         let was = self.riding();
@@ -349,7 +349,7 @@ impl PlayerMotor {
         }
     }
 
-    /// motor.js carryBy: a deck's or a mover's motion put on the body and both ends of its render span, the smoothed eye
+    /// src/player/motor.js carryBy: a deck's or a mover's motion put on the body and both ends of its render span, the smoothed eye
     /// with it; a fall's start, a move in flight and a hold's lip ride with it, and the move's and the hold's movers are
     /// read afresh from `collider` (the deck's motion is carried here, not again by the next step). No motion state is
     /// touched.
@@ -376,7 +376,7 @@ impl PlayerMotor {
         }
     }
 
-    /// motor.js _reanchor: the move's and the hold's movers read afresh, each kept where its bucket has no pose now.
+    /// src/player/motor.js _reanchor: the move's and the hold's movers read afresh, each kept where its bucket has no pose now.
     fn reanchor(&mut self, collider: &Collider) {
         if let Some(m) = self.pk.mv.as_mut() {
             if m.carrier.is_some() {
@@ -394,7 +394,7 @@ impl PlayerMotor {
         }
     }
 
-    /// motor.js pinFeet: the body put at (x, y, z), both ends of the span with it. A pin is a placement: the move, the
+    /// src/player/motor.js pinFeet: the body put at (x, y, z), both ends of the span with it. A pin is a placement: the move, the
     /// hold, the late press, the flight and a carried hold are over, and the eye's smoothing primes afresh.
     pub fn pin_feet(&mut self, x: f64, y: f64, z: f64) {
         self.pk.mv = None;
@@ -409,7 +409,7 @@ impl PlayerMotor {
         self.view.eye_feet_y = None;
     }
 
-    /// motor.js carryTurn: a turn the world gave the body, counted.
+    /// src/player/motor.js carryTurn: a turn the world gave the body, counted.
     pub fn carry_turn(&mut self, rad: f64) {
         if rad.is_finite() {
             self.ride.carried_yaw += rad;
@@ -448,7 +448,7 @@ impl PlayerMotor {
         }
     }
 
-    /// motor.js spawn: the body put down at rest.
+    /// src/player/motor.js spawn: the body put down at rest.
     pub fn spawn(&mut self, x: f64, y: f64, z: f64) {
         self.pos = [x as f32, y as f32, z as f32];
         self.vel_y = 0.0;
@@ -467,7 +467,7 @@ impl PlayerMotor {
         self.pk_spawn();
     }
 
-    /// motor.js _eyeLevel: the eye over the feet across the height actions.
+    /// src/player/motor.js _eyeLevel: the eye over the feet across the height actions.
     pub fn eye_level(&self) -> f64 {
         let t = min(self.height_timer / self.height_timer_max, 1.0);
         if let Some(e) = self.sink_eye(t) {
@@ -484,7 +484,7 @@ impl PlayerMotor {
         }
     }
 
-    /// The eye (motor.js `eye`, the head bob at rest).
+    /// The eye (src/player/motor.js `eye`, the head bob at rest).
     pub fn eye(&self) -> [f64; 3] {
         [self.pos[0] as f64 + 0.0, self.pos[1] as f64 + self.eye_level() + 0.0, self.pos[2] as f64 + 0.0]
     }
@@ -576,7 +576,7 @@ impl PlayerMotor {
         }
     }
 
-    /// motor.js standHeadClear: no face over the head that a standing body would reach.
+    /// src/player/motor.js standHeadClear: no face over the head that a standing body would reach.
     fn stand_head_clear(&self, collider: &Collider) -> bool {
         let height = self.height();
         let rise = CAPSULE_HEIGHT - height;
@@ -673,7 +673,7 @@ impl PlayerMotor {
         r
     }
 
-    /// motor.js update: one frame of `dt` seconds, stepped in FIXED_DT steps; `yaw` and `pitch` in radians. It asks
+    /// src/player/motor.js update: one frame of `dt` seconds, stepped in FIXED_DT steps; `yaw` and `pitch` in radians. It asks
     /// no climbing host, so a motor with a classic climb mounted steps through `update_with` instead.
     pub fn update(&mut self, collider: &Collider, dt: f64, input: &Input, yaw: f64, pitch: f64) {
         self.update_with(collider, dt, input, yaw, pitch, None);
@@ -981,7 +981,7 @@ impl PlayerMotor {
         }
     }
 
-    /// moveScanner.js findStep: how far below a point just ahead the ground is (0 for none, or while jumping).
+    /// src/player/moveScanner.js findStep: how far below a point just ahead the ground is (0 for none, or while jumping).
     fn find_step(&mut self, collider: &Collider, position: [f64; 3], hx: f64, hz: f64) {
         let max_range = self.height() / 2.0 + STEP_PROBE_RANGE;
         let len = hypot2(hx, hz);

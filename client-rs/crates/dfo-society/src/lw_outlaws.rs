@@ -2,7 +2,7 @@
 //! past the Bay) keeps a band or a few, each at a hideout off the road between two of its towns; a band holds it for
 //! a generation till the dice rout it (or the character does), and its people, name and take are drawn off its key.
 //!
-//! CLIENT-DECIDES: the hold-up (`bandTrouble`, outlaws.js:334) and the band's take (`takeOf`, outlaws.js:360: the
+//! CLIENT-DECIDES: the hold-up (`bandTrouble`, src/systems/livingWorld/outlaws.js:334) and the band's take (`takeOf`, src/systems/livingWorld/outlaws.js:360: the
 //! chest's gold and goods count) are rolled on the client; the game server rolls the chest's own pieces.
 
 use crate::lw_caravan_door::{caravan_quality, purse_of};
@@ -52,14 +52,14 @@ const HIDE: f64 = 0x68696465u32 as f64;
 const BAND: f64 = 0x62616e64u32 as f64;
 const ROUT: f64 = 0x726f7574u32 as f64;
 
-/// worldGrid.js: the Bay's areas (its regions), a district's side and the areas past the Bay.
+/// src/world/worldWide/worldGrid.js: the Bay's areas (its regions), a district's side and the areas past the Bay.
 pub const BAY_AREA_COUNT: f64 = 62.0;
 pub const DISTRICT_PX: f64 = 96.0;
 const THEATRE_SLOTS: f64 = 16.0;
 /// `DISTRICTS_ACROSS`: districts across the world's grid, each way.
 pub const DISTRICTS_ACROSS: f64 = 171.0;
 pub const AREA_COUNT: f64 = BAY_AREA_COUNT + THEATRE_SLOTS * DISTRICTS_ACROSS * DISTRICTS_ACROSS;
-/// The Iliac Bay's theatre, and its map (tamrielFrame.js `BAY_W`, `BAY_H`).
+/// The Iliac Bay's theatre, and its map (src/world/tamriel/tamrielFrame.js `BAY_W`, `BAY_H`).
 pub const BAY_THEATRE: f64 = 0.0;
 pub const BAY_W: f64 = 1000.0;
 pub const BAY_H: f64 = 500.0;
@@ -89,7 +89,7 @@ pub fn in_world_grid(px: f64, py: f64) -> bool {
     is_int(px) && is_int(py) && px.abs() < WORLD_PIXEL_SPAN && py.abs() < WORLD_PIXEL_SPAN
 }
 
-/// tamrielFrame.js `inBay(x, y)`.
+/// src/world/tamriel/tamrielFrame.js `inBay(x, y)`.
 pub fn in_bay(x: f64, y: f64) -> bool {
     x >= 0.0 && y >= 0.0 && x < BAY_W && y < BAY_H
 }
@@ -108,15 +108,15 @@ pub trait OutlawWorld {
     fn waiting_area(&self, _area: f64) -> bool {
         false
     }
-    /// worldGrid.js `theatreAt(px, py)` (the provinces' picture: game data).
+    /// src/world/worldWide/worldGrid.js `theatreAt(px, py)` (the provinces' picture: game data).
     fn theatre_at(&self, px: f64, py: f64) -> f64;
 }
 
-/// The names a band's people bear (characters/personNames.js over the name banks: game data).
+/// The names a band's people bear (src/characters/personNames.js over the name banks: game data).
 pub trait OutlawNames {
-    /// areaNameBank.js `nameBankOfArea(area)`.
+    /// src/characters/areaNameBank.js `nameBankOfArea(area)`.
     fn name_bank_of_area(&self, area: f64) -> i32;
-    /// personNames.js `seededPersonName(seed, bank, gender, { region })`.
+    /// src/characters/personNames.js `seededPersonName(seed, bank, gender, { region })`.
     fn person_name(&self, seed: u32, bank: i32, gender: i32, region: f64) -> String;
 }
 

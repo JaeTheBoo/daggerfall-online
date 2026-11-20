@@ -1,6 +1,6 @@
 //! The carvings: `src/world/ships/figureheadModels.js`. Low-poly figureheads built with the yards' face kit, each in
 //! its own frame (its root on the stem's face, +z out of her bow, +y up) inside CARVING_BOX, its faces by ROLE
-//! (`super::figurehead_art::role`). The ids' order is the rules' (systems/naval/figurehead.js FIGUREHEADS).
+//! (`super::figurehead_art::role`). The ids' order is the rules' (src/systems/naval/figurehead.js FIGUREHEADS).
 
 use super::figurehead_art::{self as art, role};
 use crate::makers::js::{cos, hypot, sin, PI};

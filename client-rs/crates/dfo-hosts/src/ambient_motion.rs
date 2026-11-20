@@ -1,4 +1,4 @@
-//! The creatures' motion (systems/ambientLife/ambientLife.js, ambientFlight.js and ambientGround.js): the birds that
+//! The creatures' motion (src/systems/ambientLife/ambientLife.js, src/systems/ambientLife/ambientFlight.js and src/systems/ambientLife/ambientGround.js): the birds that
 //! cross the sky, perch on the roofs and flock, the bats and soarers, and what lives on the ground (runners,
 //! butterflies, fireflies), stepped a frame at a time toward the counts [`ambient_cast`](crate::ambient::ambient_cast)
 //! asks, and written as the instances [`write_body`] lays out.
@@ -20,18 +20,18 @@ use dfo_js::jsmath::hypot as hyp;
 const TAU: f64 = std::f64::consts::TAU;
 const PI: f64 = std::f64::consts::PI;
 
-/// ambientLife.js AL_JUMP_M: a jump further than this between two outdoor frames starts the creatures afresh.
+/// src/systems/ambientLife/ambientLife.js AL_JUMP_M: a jump further than this between two outdoor frames starts the creatures afresh.
 pub const AL_JUMP_M: f64 = 150.0;
-/// ambientLife.js AL_FAST: the player runs from this speed (m/s); the creatures go sooner.
+/// src/systems/ambientLife/ambientLife.js AL_FAST: the player runs from this speed (m/s); the creatures go sooner.
 pub const AL_FAST: f64 = 6.6;
-/// ambientLife.js AL_RUN_MAX: faster than this (m/s) the player was set down somewhere, not run there.
+/// src/systems/ambientLife/ambientLife.js AL_RUN_MAX: faster than this (m/s) the player was set down somewhere, not run there.
 pub const AL_RUN_MAX: f64 = 30.0;
-/// ambientLife.js AL_COAST_RINGS: rings round the player looked at for water (the gulls), eight points a ring.
+/// src/systems/ambientLife/ambientLife.js AL_COAST_RINGS: rings round the player looked at for water (the gulls), eight points a ring.
 pub const AL_COAST_RINGS: [f64; 4] = [15.0, 30.0, 45.0, 60.0];
-/// ambientLife.js AL_COAST_EVERY: seconds between two looks for water.
+/// src/systems/ambientLife/ambientLife.js AL_COAST_EVERY: seconds between two looks for water.
 pub const AL_COAST_EVERY: f64 = 2.0;
 
-/// ambientFlight.js AL_FLIGHT, distances in metres and times in seconds.
+/// src/systems/ambientLife/ambientFlight.js AL_FLIGHT, distances in metres and times in seconds.
 mod f {
     pub const WANDER_RING: [f64; 2] = [35.0, 60.0];
     pub const WANDER_ALT: [f64; 2] = [8.0, 28.0];
@@ -75,7 +75,7 @@ mod f {
     pub const PERCH_CHECK: f64 = 1.0;
 }
 
-/// ambientGround.js AL_GROUND, distances in metres and times in seconds.
+/// src/systems/ambientLife/ambientGround.js AL_GROUND, distances in metres and times in seconds.
 mod g {
     pub const RUNNER_RING: [f64; 2] = [9.0, 30.0];
     pub const RUNNER_LEAVE: f64 = 42.0;
@@ -97,7 +97,7 @@ mod g {
 /// The climb to a ridge: coarse steps first, then finer (metres).
 const CLIMB: [f64; 7] = [1.0, 1.0, 1.0, 0.5, 0.5, 0.25, 0.25];
 
-/// ambientFlight.js BIRD: a bird's state. `Pending` is still on its roof, about to go.
+/// src/systems/ambientLife/ambientFlight.js BIRD: a bird's state. `Pending` is still on its roof, about to go.
 pub mod bird {
     pub const WANDER: u8 = 0;
     pub const APPROACH: u8 = 1;
@@ -108,7 +108,7 @@ pub mod bird {
     pub const PENDING: u8 = 6;
 }
 
-/// ambientGround.js RUNNER: a runner's state.
+/// src/systems/ambientLife/ambientGround.js RUNNER: a runner's state.
 pub mod runner {
     pub const IDLE: u8 = 0;
     pub const DART: u8 = 1;
@@ -116,7 +116,7 @@ pub mod runner {
     pub const BURROW: u8 = 3;
 }
 
-/// ambientFlight.js FLOCK: a flock's mode.
+/// src/systems/ambientLife/ambientFlight.js FLOCK: a flock's mode.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FlockMode {
     Sky,
@@ -125,14 +125,14 @@ pub enum FlockMode {
     Leave,
 }
 
-/// A building's box (ambientLife.js AmbientWorld `boxes`), where perches are looked for first.
+/// A building's box (src/systems/ambientLife/ambientLife.js AmbientWorld `boxes`), where perches are looked for first.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Aabb {
     pub min: [f64; 3],
     pub max: [f64; 3],
 }
 
-/// What the host lends the creatures (ambientLife.js AmbientWorld), scene metres, y up.
+/// What the host lends the creatures (src/systems/ambientLife/ambientLife.js AmbientWorld), scene metres, y up.
 pub trait AmbientWorld {
     /// The drawn ground's height, `-inf` off the built world.
     fn ground(&self, x: f64, z: f64) -> f64;
@@ -159,13 +159,13 @@ impl Env<'_> {
     fn between(&mut self, r: [f64; 2]) -> f64 {
         r[0] + (r[1] - r[0]) * self.r()
     }
-    /// ambientBody.js ringPoint: a point in the ring `r0..r1` metres round `c`, as [x, z].
+    /// src/systems/ambientLife/ambientBody.js ringPoint: a point in the ring `r0..r1` metres round `c`, as [x, z].
     fn ring_point(&mut self, c: [f64; 3], r0: f64, r1: f64) -> [f64; 2] {
         let a = self.r() * TAU;
         let r = r0 + (r1 - r0) * self.r().sqrt();
         [c[0] + a.sin() * r, c[2] + a.cos() * r]
     }
-    /// ambientFlight.js groundAt: the ground's height, the player's feet where the world has none built.
+    /// src/systems/ambientLife/ambientFlight.js groundAt: the ground's height, the player's feet where the world has none built.
     fn ground_at(&self, x: f64, z: f64, feet: [f64; 3]) -> f64 {
         let g = self.world.ground(x, z);
         if g.is_finite() {
@@ -174,7 +174,7 @@ impl Env<'_> {
             feet[1]
         }
     }
-    /// ambientGround.js open and Flock openGround: built, dry ground under no roof (looked for from `over` above
+    /// src/systems/ambientLife/ambientGround.js open and Flock openGround: built, dry ground under no roof (looked for from `over` above
     /// it); its height, or NaN.
     fn open(&self, x: f64, z: f64, over: f64) -> f64 {
         let g = self.world.ground(x, z);
@@ -195,7 +195,7 @@ fn wide(x: f32) -> f64 {
     x.to_string().parse().unwrap_or(f64::from(x))
 }
 
-/// A creature (ambientBody.js makeCreature's record); `state` and the timers are its group's.
+/// A creature (src/systems/ambientLife/ambientBody.js makeCreature's record); `state` and the timers are its group's.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Creature {
     pub kind: Kind,
@@ -239,13 +239,13 @@ pub struct Creature {
     flush: f64,
 }
 
-/// ambientFlight.js SMALL: the birds that bound (a burst of wingbeats, then wings shut).
+/// src/systems/ambientLife/ambientFlight.js SMALL: the birds that bound (a burst of wingbeats, then wings shut).
 fn small(k: Kind) -> bool {
     matches!(k, Kind::Sparrow | Kind::Starling | Kind::Parrot | Kind::Butterfly)
 }
 
 impl Creature {
-    /// ambientBody.js makeCreature: the rolls in its order (colour, shade, yaw, phase, beat, size).
+    /// src/systems/ambientLife/ambientBody.js makeCreature: the rolls in its order (colour, shade, yaw, phase, beat, size).
     fn new(kind: Kind, id: u32, e: &mut Env) -> Self {
         let l = kind.look();
         let n = l.colors.len();
@@ -298,7 +298,7 @@ impl Creature {
         }
     }
 
-    /// What ambientBody.js writeBody reads.
+    /// What src/systems/ambientLife/ambientBody.js writeBody reads.
     pub fn body(&self) -> Body {
         Body {
             kind: self.kind,
@@ -318,7 +318,7 @@ impl Creature {
         }
     }
 
-    /// ambientBody.js offsetBody: moved with the floating origin.
+    /// src/systems/ambientLife/ambientBody.js offsetBody: moved with the floating origin.
     fn offset(&mut self, o: [f64; 3]) {
         self.x += o[0];
         self.y += o[1];
@@ -330,7 +330,7 @@ impl Creature {
         self.cz += o[2];
     }
 
-    /// ambientBody.js faceVelocity: the yaw turned toward the velocity, the nose to the climb, a bank into the turn.
+    /// src/systems/ambientLife/ambientBody.js faceVelocity: the yaw turned toward the velocity, the nose to the climb, a bank into the turn.
     fn face_velocity(&mut self, dt: f64, rate: f64) {
         let h = hyp(&[self.vx, self.vz]);
         if h < 0.05 {
@@ -343,7 +343,7 @@ impl Creature {
         self.bank += ((-turn * 0.35).clamp(-0.9, 0.9) - self.bank) * (dt * 5.0).min(1.0);
     }
 
-    /// ambientBody.js steerBody: the velocity eased toward the point at `speed` by `agility` a second, and moved.
+    /// src/systems/ambientLife/ambientBody.js steerBody: the velocity eased toward the point at `speed` by `agility` a second, and moved.
     fn steer(&mut self, dt: f64, t: [f64; 3], speed: f64, agility: f64) -> f64 {
         let (dx, dy, dz) = (t[0] - self.x, t[1] - self.y, t[2] - self.z);
         let d = hyp(&[dx, dy, dz]);
@@ -363,7 +363,7 @@ impl Creature {
     }
 }
 
-/// ambientBody.js headingToward: the angle `a` turned toward `b` by at most `step`, the short way.
+/// src/systems/ambientLife/ambientBody.js headingToward: the angle `a` turned toward `b` by at most `step`, the short way.
 pub fn heading_toward(a: f64, b: f64, step: f64) -> f64 {
     let mut d = (b - a) % TAU;
     if d > PI {
@@ -381,7 +381,7 @@ pub struct Ctx {
     pub town: bool,
 }
 
-/// ambientFlight.js flushRadius: how near the player comes before a bird goes; nearer at night, further from a runner.
+/// src/systems/ambientLife/ambientFlight.js flushRadius: how near the player comes before a bird goes; nearer at night, further from a runner.
 pub fn flush_radius(b: &Creature, cast: &Cast, ctx: Ctx) -> f64 {
     b.flush * if cast.roost { f::ROOST_FLUSH } else { 1.0 } * if ctx.fast { f::FAST_FLUSH } else { 1.0 }
 }
@@ -397,7 +397,7 @@ struct Site {
     rest: f64,
 }
 
-/// ambientFlight.js Flight: the lone birds, the perches on the roofs, the soarers, the bats and the flocks.
+/// src/systems/ambientLife/ambientFlight.js Flight: the lone birds, the perches on the roofs, the soarers, the bats and the flocks.
 #[derive(Clone, Debug)]
 pub struct Flight {
     pub birds: Vec<Creature>,
@@ -1147,7 +1147,7 @@ fn beat(b: &mut Creature, dt: f64, flap_for: f64, glide_for: f64, e: &mut Env) {
     }
 }
 
-/// ambientFlight.js Flock: scattered birds that gather on an anchor that wanders the sky, come down to feed, and
+/// src/systems/ambientLife/ambientFlight.js Flock: scattered birds that gather on an anchor that wanders the sky, come down to feed, and
 /// burst up when startled. A member's `state` is 0 flying, 2 on the ground, 3 about to take off.
 #[derive(Clone, Debug)]
 pub struct Flock {
@@ -1494,7 +1494,7 @@ fn feed(b: &mut Creature, dt: f64, age: f64, e: &mut Env) {
     }
 }
 
-/// ambientGround.js Ground: runners that sit still, dart and bolt; butterflies by day, fireflies at night. Nothing
+/// src/systems/ambientLife/ambientGround.js Ground: runners that sit still, dart and bolt; butterflies by day, fireflies at night. Nothing
 /// stands on water, under a roof or on a slope too steep to keep to.
 #[derive(Clone, Debug, Default)]
 pub struct Ground {
@@ -1824,7 +1824,7 @@ fn farthest(list: &mut [Creature], feet: [f64; 3]) -> Option<&mut Creature> {
     best.map(move |i| &mut list[i])
 }
 
-/// ambientLife.js AmbientLife: the creatures round the player, run a frame at a time.
+/// src/systems/ambientLife/ambientLife.js AmbientLife: the creatures round the player, run a frame at a time.
 #[derive(Clone, Debug)]
 pub struct AmbientLife {
     pub flight: Flight,
@@ -2054,7 +2054,7 @@ mod tests {
         [b.x, b.y, b.z]
     }
 
-    // Expected values from node: ambientLife.js AmbientLife with the same world, source and walk.
+    // Expected values from node: src/systems/ambientLife/ambientLife.js AmbientLife with the same world, source and walk.
     #[test]
     fn two_seconds_in_a_town_match_the_js() {
         let life = run(120);

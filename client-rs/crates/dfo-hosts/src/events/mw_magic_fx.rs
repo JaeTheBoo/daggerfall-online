@@ -1,4 +1,4 @@
-//! Morrowind spell effects when its data is attached (scenes/mwMagicFx.js): where each visual stands. A cast at the
+//! Morrowind spell effects when its data is attached (src/scenes/mwMagicFx.js): where each visual stands. A cast at the
 //! caster's feet (a creature's sized off its body), a bolt along its flight and spinning, a hit at the struck one's
 //! feet, an area at twice Daggerfall's radius. Every placement is in the Morrowind world; [`MW_TO_PASS`] carries it
 //! into the world pass. dfo-mw's `vfx` runs each effect's streams; the app keeps the live list (see the report's
@@ -80,7 +80,7 @@ pub fn eye_of(view: &[f64; 16], cam: [f64; 3]) -> ([f64; 3], [f64; 3], [f64; 3])
 mod tests {
     use super::*;
 
-    // Pinned from a Node run of mwMagicFx.js and mwSpellFx.js.
+    // Pinned from a Node run of src/scenes/mwMagicFx.js and src/formats/morrowind/mwSpellFx.js.
     #[test]
     fn placements_match_the_js() {
         let p = pass_to_mw([1.0, 2.0, 3.0]);

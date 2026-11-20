@@ -1,4 +1,4 @@
-//! A carving at her stem (scenes/comeSailAway/shipFigurehead.js): where a figurehead stands on each hull. Her stem is
+//! A carving at her stem (src/scenes/comeSailAway/shipFigurehead.js): where a figurehead stands on each hull. Her stem is
 //! read by rays cast aft along her middle into her planking; the carving is fitted under what stands over her stem (her
 //! bowsprit, a chaser): it crosses nothing solid of hers, and only its root leans on her planking. A rope's faces are no
 //! obstacle. The highest place that fits wins, the largest size first; one mount a hull serves every carving.
@@ -269,7 +269,7 @@ fn crosses_carving(l: &[f64; 9], planking: bool, seen: &mut Vec<u32>, mark: &mut
     false
 }
 
-/// The mount on a hull (`fitCarving`): her surface meshes, which of them is her planking (shipPlaque.js plankingOf's
+/// The mount on a hull (`fitCarving`): her surface meshes, which of them is her planking (src/scenes/comeSailAway/shipPlaque.js plankingOf's
 /// answer, the caller's), and her build. None where no carving fits her stem (none is drawn there).
 pub fn fit_carving(surface: &[MeshRef], planking: usize, build: &HullBuild) -> Option<Mount> {
     let stem = stem_of(*surface.get(planking)?, build)?;

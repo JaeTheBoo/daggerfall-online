@@ -7,15 +7,15 @@ use std::sync::OnceLock;
 
 use serde::Deserialize;
 
-/// anims.js MOUSE_DIRECTIONS (DFU WeaponManager.MouseDirections).
+/// src/characters/anims.js MOUSE_DIRECTIONS (DFU WeaponManager.MouseDirections).
 pub const MOUSE_DIRECTIONS: [&str; 9] =
     ["None", "UpLeft", "Up", "UpRight", "Left", "Right", "DownLeft", "Down", "DownRight"];
 
-/// anims.js STRIKES.
+/// src/characters/anims.js STRIKES.
 pub const STRIKES: [&str; 6] =
     ["StrikeDown", "StrikeDownLeft", "StrikeDownRight", "StrikeLeft", "StrikeRight", "StrikeUp"];
 
-/// anims.js DIRECTION_TO_STRIKE: Up, UpLeft and UpRight all thrust; None strikes nothing.
+/// src/characters/anims.js DIRECTION_TO_STRIKE: Up, UpLeft and UpRight all thrust; None strikes nothing.
 pub fn direction_to_strike(dir: &str) -> Option<&'static str> {
     Some(match dir {
         "Down" => "StrikeDown",
@@ -39,7 +39,7 @@ pub struct Clip {
     pub tracks: Vec<(String, Vec<Key>)>,
 }
 
-/// The five clip tables of anims.js, each in the JS's order.
+/// The five clip tables of src/characters/anims.js, each in the JS's order.
 #[derive(Debug, Deserialize)]
 #[allow(non_snake_case)]
 pub struct Clips {
@@ -75,7 +75,7 @@ pub fn clip(table: &str, name: &str) -> Option<&'static Clip> {
     clips().table(table)?.iter().find(|(n, _)| n == name).map(|(_, c)| c)
 }
 
-/// anims.js EASE: an unknown or missing name is smooth (hermite).
+/// src/characters/anims.js EASE: an unknown or missing name is smooth (hermite).
 fn ease(name: Option<&str>, t: f64) -> f64 {
     match name {
         Some("snap") => t * t * t,
@@ -92,7 +92,7 @@ fn ease(name: Option<&str>, t: f64) -> f64 {
     }
 }
 
-/// anims.js sampleTrack: one track at normalised `u`.
+/// src/characters/anims.js sampleTrack: one track at normalised `u`.
 pub fn sample_track(keys: &[Key], u: f64) -> f64 {
     if u <= keys[0].0 {
         return keys[0].1;
@@ -107,7 +107,7 @@ pub fn sample_track(keys: &[Key], u: f64) -> f64 {
     keys[keys.len() - 1].1
 }
 
-/// anims.js sampleClip: every channel's delta at `t` seconds, as (path, value) in the clip's order; None once the
+/// src/characters/anims.js sampleClip: every channel's delta at `t` seconds, as (path, value) in the clip's order; None once the
 /// clip is done. A path `limb.channel` is the JS's nested `{ limb: { channel } }`.
 pub fn sample_clip(clip: &Clip, t: f64) -> Option<Vec<(&str, f64)>> {
     let u = t / clip.dur;

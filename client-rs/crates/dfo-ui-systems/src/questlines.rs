@@ -268,7 +268,7 @@ pub struct Step {
     pub refused: Option<String>,
 }
 
-/// A row of the questLog's `lines` (`qlLineRunner.js rows`).
+/// A row of the questLog's `lines` (`src/systems/questlines/qlLineRunner.js rows`).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct QlLine {
     pub lead: String,

@@ -1,5 +1,5 @@
 //! The halo (the neighbouring cells held beside my own), a node's cover, and the rehello's socket swap
-//! (online.js `setHalo`, `_openHalo`, `coversCell`, `rehello`, `_promote`).
+//! (src/net/online.js `setHalo`, `_openHalo`, `coversCell`, `rehello`, `_promote`).
 
 use super::{Effect, RelaySession, SockId, Status, BACKOFF_MAX_MS, BACKOFF_MIN_MS};
 use crate::js::{self, int32, number, stringify};
@@ -122,7 +122,7 @@ pub struct Swap {
     pub since: f64,
 }
 
-// ── cellTree.js ────────────────────────────────────────────────────
+// ── src/net/cellTree.js ────────────────────────────────────────────────────
 
 fn cell_of_room(key: &str) -> Option<(i64, i64)> {
     if !rooms::is_cell_room(key) {

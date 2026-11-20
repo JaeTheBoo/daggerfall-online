@@ -3,9 +3,9 @@
 
 use serde_json::Value;
 
-/// Privateer's Hold's map id (world/dungeon/dungeonTextures.js).
+/// Privateer's Hold's map id (src/world/dungeon/dungeonTextures.js).
 pub const PRIVATEERS_HOLD_MAP_ID: u32 = 187_853_213;
-/// The shipped start cell (settingsDefaults.js Startup.StartCellX/Y).
+/// The shipped start cell (src/systems/settings/settingsDefaults.js Startup.StartCellX/Y).
 pub const DEFAULT_START_CELL: (i64, i64) = (109, 158);
 /// HOLD-ONCE's word at a way back into the Hold, refused online.
 pub const HOLD_ONCE_TEXT: &str = "You cannot go back into Privateer's Hold.";

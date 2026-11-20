@@ -1,4 +1,4 @@
-//! `src/systems/tradeModes.js`, `tradeActs.js` and `tradePack.js` against the JS's answers
+//! `src/systems/tradeModes.js`, `src/systems/tradeActs.js` and `src/systems/tradePack.js` against the JS's answers
 //! (`conformance/economy/trade_modes.mjs`).
 
 mod common;

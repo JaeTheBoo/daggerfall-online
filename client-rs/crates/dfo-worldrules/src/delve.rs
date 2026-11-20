@@ -1,9 +1,9 @@
-//! world/dungeon/delveSites.js: where a dungeon's Delve encounters stand. A disc of level floor with walls round it,
+//! src/world/dungeon/delveSites.js: where a dungeon's Delve encounters stand. A disc of level floor with walls round it,
 //! clear of the doors, the markers, the fires and the way in, chosen deepest first and spread apart, its kind drawn off
 //! the dungeon's seed. Every client stands the same sites, so nothing of them rides the wire.
 //!
 //! The collider's answers come in through [`SiteProbe`] (`colliderSiteProbe` asks the scene's collider; the host
-//! keeps it). A curated block's anchors come in as [`Anchor`]s (curatedBlocks.js reads the shipped records). The
+//! keeps it). A curated block's anchors come in as [`Anchor`]s (src/world/dungeon/curatedBlocks.js reads the shipped records). The
 //! census tally the tools read is left out.
 //!
 //! CLIENT-DECIDES: src/world/dungeon/delveSites.js:336 `siteKinds` and :382 `delveSitePlan`: the Delve sites and their
@@ -81,15 +81,15 @@ pub fn dsite_small() -> SiteLaw {
     }
 }
 
-/// One dungeon block's side in metres (rdbLayout.js RDB_SIDE).
+/// One dungeon block's side in metres (src/world/rdbLayout.js RDB_SIDE).
 pub const RDB_SIDE: f64 = 2048.0 * GLOBAL_SCALE;
-/// The meshes' scale (meshReader.js).
+/// The meshes' scale (src/world/meshReader.js).
 const GLOBAL_SCALE: f64 = 0.025;
-/// A block with no water (dungeonFires.js).
+/// A block with no water (src/world/dungeon/dungeonFires.js).
 const WATER_NONE: f64 = 10000.0;
-/// How far under its storey a floor ray reaches (dungeonFires.js DFIRE.floorM).
+/// How far under its storey a floor ray reaches (src/world/dungeon/dungeonFires.js DFIRE.floorM).
 const DFIRE_FLOOR_M: f64 = 4.0;
-/// The enemy markers' records, and the item markers' (dungeonFires.js).
+/// The enemy markers' records, and the item markers' (src/world/dungeon/dungeonFires.js).
 const ENEMY_MARKER_RECORDS: [f64; 2] = [15.0, 16.0];
 const FIRE_MARKER_RECORDS: [f64; 5] = [10.0, 8.0, 19.0, 11.0, 18.0];
 const FIXED_TREASURE_ARCHIVE: f64 = 216.0;
@@ -98,17 +98,17 @@ const SITE_SALT: f64 = 0x5d17 as f64;
 const CLEAR_H: f64 = 2.5;
 
 const R2: f64 = std::f64::consts::FRAC_1_SQRT_2;
-/// The eight bearings, in dungeonFires.js ringOf's order.
+/// The eight bearings, in src/world/dungeon/dungeonFires.js ringOf's order.
 const EIGHT: [[f64; 2]; 8] =
     [[1.0, 0.0], [-1.0, 0.0], [0.0, 1.0], [0.0, -1.0], [R2, R2], [R2, -R2], [-R2, R2], [-R2, -R2]];
 /// The Litany's plates' bearings: four for a regular dungeon, five for an elite one.
 const PLATES4: [[f64; 2]; 4] = [[0.0, 1.0], [1.0, 0.0], [0.0, -1.0], [-1.0, 0.0]];
 const PLATES5: [[f64; 2]; 5] =
     [[0.0, 1.0], [0.951057, 0.309017], [0.587785, -0.809017], [-0.587785, -0.809017], [-0.951057, 0.309017]];
-/// The plates' ring about a site's heart (net/delve/delveLaw.js).
+/// The plates' ring about a site's heart (src/net/delve/delveLaw.js).
 pub const LITANY_RING_M: f64 = 2.5;
 
-/// The kinds by name in their numbers' order, with their family (net/delve/delveLaw.js).
+/// The kinds by name in their numbers' order, with their family (src/net/delve/delveLaw.js).
 pub const DELVE_KINDS: [(&str, &str); 7] = [
     ("hold", "wave"),
     ("litany", "puzzle"),
@@ -507,7 +507,7 @@ pub struct Anchor {
     pub vault: V3,
 }
 
-/// A site as delveLaw.js reads it.
+/// A site as src/net/delve/delveLaw.js reads it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Site {
     pub i: usize,

@@ -12,7 +12,7 @@ pub struct BlowFeel {
     pub hands_y: f64,
 }
 
-/// gatherBlow.js GATHER_BLOW_FEEL, by the act's kind ("chop", "mine") and whether it was the clean one.
+/// src/systems/gatherBlow.js GATHER_BLOW_FEEL, by the act's kind ("chop", "mine") and whether it was the clean one.
 pub fn gather_blow_row(kind: &str, clean: bool) -> Option<BlowFeel> {
     let r = |pitch, eye, hands_y| Some(BlowFeel { pitch, eye, hands_y });
     match (kind, clean) {
@@ -24,12 +24,12 @@ pub fn gather_blow_row(kind: &str, clean: bool) -> Option<BlowFeel> {
     }
 }
 
-/// gatherBlow.js landedBlow: whether the blow just struck was a Clean Cut or a strike on the glint.
+/// src/systems/gatherBlow.js landedBlow: whether the blow just struck was a Clean Cut or a strike on the glint.
 pub fn landed_clean(last: Option<&str>) -> bool {
     matches!(last, Some("clean") | Some("glint"))
 }
 
-/// gatherBlow.js gatherBlowFeel: the feel to kick into the technique springs at `motion` (the player's technique
+/// src/systems/gatherBlow.js gatherBlowFeel: the feel to kick into the technique springs at `motion` (the player's technique
 /// camera motion), or None on the classic skin, under reduced motion, at Off, or for an act that swings nothing.
 pub fn gather_blow_feel(kind: &str, clean: bool, enhanced: bool, motion: f64, reduced: bool) -> Option<BlowFeel> {
     let row = gather_blow_row(kind, clean)?;
@@ -39,7 +39,7 @@ pub fn gather_blow_feel(kind: &str, clean: bool, enhanced: bool, motion: f64, re
     Some(row)
 }
 
-/// gatherBlow.js VEIN_CHUNKS.
+/// src/systems/gatherBlow.js VEIN_CHUNKS.
 pub const CHUNKS_PLAIN: usize = 3;
 pub const CHUNKS_CLEAN: usize = 5;
 pub const CHUNKS_LAST: usize = 7;
@@ -54,7 +54,7 @@ pub const CHUNK_REST_S: f64 = 1.2;
 pub const CHUNK_SINK_S: f64 = 0.35;
 pub const CHUNK_FLY_MAX_S: f64 = 1.5;
 
-/// gatherBlow.js chunksFor.
+/// src/systems/gatherBlow.js chunksFor.
 pub fn chunks_for(last: bool, clean: bool) -> usize {
     if last {
         CHUNKS_LAST
@@ -77,7 +77,7 @@ pub struct Chunk {
     pub floor: f64,
 }
 
-/// gatherBlow.js shedChunks: `n` chunks out of the struck face at `at`, toward `eye`. `ground` the ground's height
+/// src/systems/gatherBlow.js shedChunks: `n` chunks out of the struck face at `at`, toward `eye`. `ground` the ground's height
 /// anywhere (None: the flat `floor`).
 pub fn shed_chunks(
     at: [f64; 3],
@@ -119,7 +119,7 @@ fn arc_y(p: [f64; 3], v: [f64; 3], t: f64) -> f64 {
 const LAND_STEPS: u32 = 64;
 const LAND_HALVINGS: u32 = 24;
 
-/// gatherBlow.js chunkLandingOf: (seconds aloft, height it lies at), onto the flat `floor` or where the arc first
+/// src/systems/gatherBlow.js chunkLandingOf: (seconds aloft, height it lies at), onto the flat `floor` or where the arc first
 /// meets `ground`; at most CHUNK_FLY_MAX_S aloft.
 pub fn chunk_landing_of(p: [f64; 3], v: [f64; 3], floor: f64, ground: Option<&dyn Fn(f64, f64) -> f64>) -> (f64, f64) {
     let (g, tm) = (CHUNK_GRAVITY, CHUNK_FLY_MAX_S);
@@ -151,7 +151,7 @@ pub fn chunk_landing_of(p: [f64; 3], v: [f64; 3], floor: f64, ground: Option<&dy
     (tm, arc_y(p, v, tm))
 }
 
-/// gatherBlow.js stepChunk: one chunk's frame, landing at the very moment within the step. False once it has lain
+/// src/systems/gatherBlow.js stepChunk: one chunk's frame, landing at the very moment within the step. False once it has lain
 /// and sunk away.
 pub fn step_chunk(c: &mut Chunk, dt: f64) -> bool {
     let gone = CHUNK_REST_S + CHUNK_SINK_S;
@@ -179,7 +179,7 @@ pub fn step_chunk(c: &mut Chunk, dt: f64) -> bool {
     c.rest < gone
 }
 
-/// gatherBlow.js chunkSink: how far a lying chunk has sunk, of its height `h`.
+/// src/systems/gatherBlow.js chunkSink: how far a lying chunk has sunk, of its height `h`.
 pub fn chunk_sink(c: &Chunk, h: f64) -> f64 {
     if c.rest < CHUNK_REST_S {
         0.0
@@ -188,7 +188,7 @@ pub fn chunk_sink(c: &Chunk, h: f64) -> f64 {
     }
 }
 
-/// gatherBlow.js chunkBox: the box `[x0, y0, z0, x1, y1, z1]` a burst's chunks can reach.
+/// src/systems/gatherBlow.js chunkBox: the box `[x0, y0, z0, x1, y1, z1]` a burst's chunks can reach.
 pub fn chunk_box(at: [f64; 3], floor: f64, h: f64, w: f64) -> [f64; 6] {
     let g = CHUNK_GRAVITY;
     let drop = (at[1] + CHUNK_SPREAD - floor).max(0.0);

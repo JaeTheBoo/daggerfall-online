@@ -1,4 +1,4 @@
-//! THE COLUMN RINGS, PLANNED (egRuin.js egRuinColumns / planRings): round every court, isle, plate and bastion at the
+//! THE COLUMN RINGS, PLANNED (src/world/eliteGates/egRuin.js egRuinColumns / planRings): round every court, isle, plate and bastion at the
 //! rim plus 2.5 m, the lamps first on their old bearings, then a column each 6-9 m of arc, the statues, the plates' arches
 //! and the band's things among them. Pure; the lamps' columns are the same on both tiers.
 

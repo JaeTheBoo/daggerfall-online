@@ -2,7 +2,7 @@
 //! present, whose vote stands, whose night is carried, and the camp's one roller. The pose and seat types live here
 //! because every party law reads them.
 //!
-//! CLIENT-DECIDES: each client elects the camp's roller (the lowest account in the open camp, partyRestLaw.js:335
+//! CLIENT-DECIDES: each client elects the camp's roller (the lowest account in the open camp, src/systems/party/partyRestLaw.js:335
 //! `verdict`) and sleeps or refuses a carried night (:252 `carriedNightAction`). The relay should own both.
 
 use crate::party_walk::Walk;
@@ -421,7 +421,7 @@ pub enum CampVerdict {
 }
 
 /// `createCampWatch`: one rest window's view of its camp. `kind_of` answers a night stamp's rest kind, `camp_of` a
-/// stamp's camp mark (restAct.js nightKindOf and campMarkOf, the caller's).
+/// stamp's camp mark (src/systems/rest/restAct.js nightKindOf and campMarkOf, the caller's).
 pub struct CampWatch<K: Fn(f64) -> Option<String>, C: Fn(f64) -> Option<String>> {
     kind_of: K,
     camp_of: C,

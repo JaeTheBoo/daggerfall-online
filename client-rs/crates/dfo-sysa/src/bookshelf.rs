@@ -5,14 +5,14 @@ use serde_json::Value;
 
 /// `BOOKSHELF_CAPACITY`.
 pub const BOOKSHELF_CAPACITY: usize = 10;
-/// `buildingNames.js` BUILDING_TYPES: Library, GuildHall, Temple.
+/// `src/world/buildingNames.js` BUILDING_TYPES: Library, GuildHall, Temple.
 pub const LIBRARY: f64 = 10.0;
 pub const GUILD_HALL: f64 = 11.0;
 pub const TEMPLE: f64 = 14.0;
 /// The refusal for a non-member (`accessMembersOnly`).
 pub const MEMBERS_ONLY_TEXT: &str = "You need to be a member of sufficient rank to access this.";
 
-/// `populateBookshelf(rolls)`: `draw()` is `books.js` getShelfBookID; `title(id)` is bookTitle.
+/// `populateBookshelf(rolls)`: `draw()` is `src/systems/books.js` getShelfBookID; `title(id)` is bookTitle.
 pub fn populate_bookshelf(mut draw: impl FnMut() -> Value, title: impl Fn(&Value) -> Option<String>) -> Vec<Value> {
     (0..BOOKSHELF_CAPACITY).map(|_| draw()).filter(|id| title(id).is_some_and(|t| !t.is_empty())).collect()
 }

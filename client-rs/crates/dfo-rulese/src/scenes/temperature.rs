@@ -63,7 +63,7 @@ pub fn weather_name(w: &str) -> Option<&'static str> {
     })
 }
 
-/// gameDate.js `monthNames()` (English).
+/// src/systems/gameDate.js `monthNames()` (English).
 pub const MONTH_NAMES: [&str; 12] = [
     "Morning Star",
     "Sun's Dawn",

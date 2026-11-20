@@ -1,4 +1,4 @@
-//! `systems/online/onlineHomes.js`: what a player's home door shows and offers, read off the town's answer (a home's
+//! `src/systems/online/onlineHomes.js`: what a player's home door shows and offers, read off the town's answer (a home's
 //! loose record as the account service sends it). The words the door says stay the UI's; this is which rows stand.
 //! The service decides every claim, sale and move (`createOnlineHomes`, `buyOnlineHome`, `sellOnlineHome`,
 //! `moveArenaHomes`); the client only asks.
@@ -16,11 +16,11 @@ pub const HOME_RETRY_MAX_MS: f64 = 300_000.0;
 pub const HOME_ASK_WAIT_MS: f64 = 2_500.0;
 /// `HOME_BUY_ARM_MS`: how long a first press on Buy stays armed.
 pub const HOME_BUY_ARM_MS: f64 = 5_000.0;
-/// `net/homeLaw.js HOME_KEY_MAX`.
+/// `src/net/homeLaw.js HOME_KEY_MAX`.
 pub const HOME_KEY_MAX: f64 = 16_777_216.0;
-/// `banking.js DEED_SELL_MULT`: the deed share a sale gives back.
+/// `src/systems/banking.js DEED_SELL_MULT`: the deed share a sale gives back.
 pub const DEED_SELL_MULT: f64 = 0.85;
-/// `net/homeVoteLaw.js HOME_VOTE_UP` / `HOME_VOTE_DOWN`.
+/// `src/net/homeVoteLaw.js HOME_VOTE_UP` / `HOME_VOTE_DOWN`.
 pub const HOME_VOTE_UP: i64 = 1;
 /// One of the table above, as the JS names it.
 pub const HOME_VOTE_DOWN: i64 = -1;
@@ -31,11 +31,11 @@ pub fn home_retry_ms(n: f64) -> f64 {
     dfo_motor::jsmath::min(HOME_RETRY_MAX_MS, HOME_RETRY_MS * dfo_sheet::jspow::pow(2.0, k))
 }
 
-/// `net/homeLaw.js homeMapIdOk`.
+/// `src/net/homeLaw.js homeMapIdOk`.
 pub fn home_map_id_ok(v: Option<&Value>) -> bool {
     v.and_then(Value::as_f64).is_some_and(map_id_ok)
 }
-/// `net/homeLaw.js homeBuildingKeyOk`.
+/// `src/net/homeLaw.js homeBuildingKeyOk`.
 pub fn home_building_key_ok(v: Option<&Value>) -> bool {
     v.and_then(Value::as_f64).is_some_and(building_key_ok)
 }
@@ -46,7 +46,7 @@ fn building_key_ok(x: f64) -> bool {
     is_safe_integer(x) && x > 0.0 && x <= HOME_KEY_MAX
 }
 
-/// `world/buildingNames.js BUILDING_TYPES`: the house kinds a home can be.
+/// `src/world/buildingNames.js BUILDING_TYPES`: the house kinds a home can be.
 pub mod building {
     /// One of the table above, as the JS names it.
     pub const HOUSE_FOR_SALE: f64 = 1.0;
@@ -92,12 +92,12 @@ pub fn home_candidate(bd: &Value) -> bool {
 }
 
 /// `homePurchasable`: a candidate with a room to enter that no active quest uses and the town's listing keeps on the
-/// market (`listed_off`, `net/homeListingLaw.js homeListedOff`, is the caller's).
+/// market (`listed_off`, `src/net/homeListingLaw.js homeListedOff`, is the caller's).
 pub fn home_purchasable(bd: &Value, listed_off: bool, quest_building: bool) -> bool {
     !listed_off && home_candidate(bd) && bd.get("hasInterior") != Some(&Value::Bool(false)) && !quest_building
 }
 
-/// `net/homeScene.js homeSceneName`.
+/// `src/net/homeScene.js homeSceneName`.
 pub fn home_scene_name(map_id: f64, building_key: f64) -> String {
     format!("OnlineHome [MapID={}, BuildingKey={}]", to_uint32(map_id), crate::js::num_to_string(building_key))
 }
@@ -180,7 +180,7 @@ impl Door {
     }
 }
 
-/// `homeDoorAnswer`. `may_enter` is `net/homeLaw.js homeMayEnter`'s answer for the reader.
+/// `homeDoorAnswer`. `may_enter` is `src/net/homeLaw.js homeMayEnter`'s answer for the reader.
 pub fn home_door_answer(home: Option<&Value>, may_enter: bool, quest_site: bool) -> Door {
     match home {
         None | Some(Value::Null) => Door::None,
@@ -244,7 +244,7 @@ pub fn home_stations_serve(home: Option<&Value>) -> bool {
     home.is_some_and(|h| is_true(h, "mine"))
 }
 
-/// `homeVotable` (and `homeMute.js homeMutable`, the same law): anybody's home but the reader's account's own, a hall
+/// `homeVotable` (and `src/systems/online/homeMute.js homeMutable`, the same law): anybody's home but the reader's account's own, a hall
 /// of the reader's guild and a knight's deed house.
 pub fn home_votable(home: Option<&Value>) -> bool {
     let Some(h) = home.filter(|h| truthy(Some(h))) else { return false };
@@ -254,7 +254,7 @@ pub fn home_votable(home: Option<&Value>) -> bool {
         && !(truthy(h.get("hall")) && (is_true(h, "member") || is_true(h, "insider")))
 }
 
-/// `net/homeVoteLaw.js homeMyVoteOf`.
+/// `src/net/homeVoteLaw.js homeMyVoteOf`.
 pub fn home_my_vote_of(raw: Option<&Value>) -> i64 {
     match raw.and_then(Value::as_f64) {
         Some(1.0) => HOME_VOTE_UP,
@@ -323,7 +323,7 @@ pub const GIVE: &str = "home-give";
 pub const TAKE: &str = "home-take";
 /// One of the table above, as the JS names it.
 pub const REFUSE: &str = "home-refuse";
-/// `homeRent.js RENT_VERB`.
+/// `src/systems/homeRent.js RENT_VERB`.
 pub const RENT: &str = "home-rent";
 /// One of the table above, as the JS names it.
 pub const HALL_BUY: &str = "home-hall";
@@ -365,7 +365,7 @@ pub fn home_hall_rows(home: Option<&Value>, door: Door) -> Option<Vec<&'static s
     Some(rows)
 }
 
-/// `homeVisitorRows`' ids. `rent_days_left` is `net/homeLaw.js rentDaysLeft(home.tenant, now)`.
+/// `homeVisitorRows`' ids. `rent_days_left` is `src/net/homeLaw.js rentDaysLeft(home.tenant, now)`.
 pub fn home_visitor_rows(home: Option<&Value>, door: Door, rent_days_left: f64) -> Option<Vec<&'static str>> {
     if home.is_some_and(|h| truthy(h.get("hall"))) {
         return home_hall_rows(home, door);
@@ -401,7 +401,7 @@ pub fn checkpoint_landed(c: Option<&Value>) -> bool {
     }
 }
 
-/// `homeMute.js HOME_MUTE_VERB`: the door's two rows for a home hidden for me alone.
+/// `src/systems/online/homeMute.js HOME_MUTE_VERB`: the door's two rows for a home hidden for me alone.
 pub const HIDE_ROW: &str = "home-mute-hide";
 /// One of the table above, as the JS names it.
 pub const SHOW_ROW: &str = "home-mute-show";

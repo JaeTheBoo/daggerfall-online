@@ -2,7 +2,7 @@
 //! are at any minute. Pure over the host's world ([`TripWorld`]), a seed and the clock, so every reader sees the
 //! same caravan at the same bend. A traveller lives in cycles of days: go or stay, pick a town of their job's kind,
 //! walk by day, camp by night, stay, walk home; trains, companies, markets, the wild, dungeons and the sea follow
-//! trips.js. Answers that wait on a way still being planned are `None` where the JS answers `undefined`.
+//! src/systems/livingWorld/trips.js. Answers that wait on a way still being planned are `None` where the JS answers `undefined`.
 
 use crate::lw_census::{is_wide_place, Resident, Roster, CITY_COURT_BLOCKS};
 use crate::lw_companies::{
@@ -21,7 +21,7 @@ use std::rc::Rc;
 
 /// A map pixel in native units (MapsFile's `WORLD_MAP_TERRAIN_DIM`).
 pub const NATIVE_PIXEL: f64 = 32768.0;
-/// Native units a metre (travelDungeons.js).
+/// Native units a metre (src/systems/travel/travelDungeons.js).
 pub const NATIVE_PER_M: f64 = 32768.0 / 819.2;
 /// The native units of one RMB block.
 pub const NATIVE_BLOCK: f64 = 4096.0;
@@ -76,7 +76,7 @@ pub const HALT_CATCH_UP: f64 = 0.5;
 /// How long the fallen lie on the road, and in the deep (minutes).
 pub const REMAINS_MIN: f64 = DAY_MIN;
 pub const DEEP_REMAINS_MIN: f64 = 3.0 * DAY_MIN;
-/// `worldGrid.js`: the world's grid's half-span and the number of its pixel keys.
+/// `src/world/worldWide/worldGrid.js`: the world's grid's half-span and the number of its pixel keys.
 pub const WORLD_PIXEL_SPAN: f64 = 8192.0;
 pub const WORLD_PIXEL_KEYS: f64 = (2.0 * WORLD_PIXEL_SPAN) * (2.0 * WORLD_PIXEL_SPAN);
 
@@ -405,7 +405,7 @@ pub trait TripWorld {
     fn towns_near(&self, px: f64, py: f64, r: f64) -> Vec<Rc<Town>>;
     /// The planner's way between two towns: `None` while asked, `Some(None)` for none.
     fn route_of(&self, a: &Town, b: &Town) -> Option<Option<WayPlan>>;
-    /// A town's travellers (census.js travellerRoster).
+    /// A town's travellers (src/systems/livingWorld/census.js travellerRoster).
     fn roster_of(&self, town: &Town) -> Rc<Roster>;
     /// Whether a town keeps a temple; `None` when the host has no temples to ask (holy days then never draw).
     fn temple_town(&self, _town: &Town) -> Option<bool> {
@@ -479,7 +479,7 @@ pub fn living_near_key(px: f64, py: f64, r: f64) -> f64 {
     r * WORLD_PIXEL_KEYS + world_pixel_key(px, py)
 }
 
-/// worldGrid.js `worldPixelKey(px, py)`.
+/// src/world/worldWide/worldGrid.js `worldPixelKey(px, py)`.
 pub fn world_pixel_key(px: f64, py: f64) -> f64 {
     (py + WORLD_PIXEL_SPAN) * (2.0 * WORLD_PIXEL_SPAN) + (px + WORLD_PIXEL_SPAN)
 }

@@ -29,7 +29,7 @@ pub const SUB_REACH: f64 = 1.0;
 pub const M_PER_NATIVE: f64 = 819.2 / 32768.0;
 const LARGE_GALLEY: i64 = 3;
 
-/// The merchant and navy classes a packet draws from (navalShips.js SHIP_CLASSES): id, `minLevel`, `weight`.
+/// The merchant and navy classes a packet draws from (src/systems/naval/navalShips.js SHIP_CLASSES): id, `minLevel`, `weight`.
 const POOL: [(&str, &str, i64, f64); 7] = [
     ("merchantCoaster", "merchant", 1, 5.0),
     ("merchantGalleon", "merchant", 3, 3.0),

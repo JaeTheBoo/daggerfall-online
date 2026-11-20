@@ -3,9 +3,9 @@
 //! owner's unequip (`src/systems/equip.js` unequipItem).
 //!
 //! The payloads that fire on a made item are four: FeatherWeight (0.25 kg), ExtraWeight (four times the weight),
-//! SoulBound (the bound soul's gem taken from the owner's pack, mysticism.js removeFilledTrap) and HealthLeech (its
+//! SoulBound (the bound soul's gem taken from the owner's pack, src/systems/mysticism.js removeFilledTrap) and HealthLeech (its
 //! clock started). The unequip clears the owner's slots that hold the piece; the armour give-back and the Unequipped
-//! payloads are the host's (equip.js unequipSlot), so the slots cleared are answered for it to run them.
+//! payloads are the host's (src/systems/equip.js unequipSlot), so the slots cleared are answered for it to run them.
 
 use dfo_items::{js, Item, ItemRules};
 use serde_json::{json, Value};

@@ -109,7 +109,7 @@ pub fn fold_hall(s: &Hall, w: Option<&ArenaOut>, now: f64, off: f64) -> Hall {
     s
 }
 
-/// One fighter of a mirrored bout, in the bout law's shape (systems/arena/arenaBout.js BoutFighter).
+/// One fighter of a mirrored bout, in the bout law's shape (src/systems/arena/arenaBout.js BoutFighter).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BoutFighter {
@@ -183,7 +183,7 @@ pub struct BoutRing {
     pub radius: f64,
 }
 
-/// A mirrored bout, in the bout law's own state shape (systems/arena/arenaBout.js `newBout`).
+/// A mirrored bout, in the bout law's own state shape (src/systems/arena/arenaBout.js `newBout`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MirrorBout {
@@ -263,7 +263,7 @@ pub struct Mirror {
     pub spectators: i64,
 }
 
-/// How a relay fighter is billed on this screen (systems/arena/arenaFighters.js fighterIdentity).
+/// How a relay fighter is billed on this screen (src/systems/arena/arenaFighters.js fighterIdentity).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct FighterIdentity {
     /// Its name.

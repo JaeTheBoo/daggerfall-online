@@ -10,7 +10,7 @@ use crate::js::{number_to_string, round, t};
 
 /// `RVN_SKY_EDGE`: the sky's own edge.
 pub const RVN_SKY_EDGE: f64 = 820.0;
-/// revenantErrands.js `ERRAND.ODDS.PER`: the odds a point of the odds stat is worth.
+/// src/systems/revenant/revenantErrands.js `ERRAND.ODDS.PER`: the odds a point of the odds stat is worth.
 const ODDS_PER: f64 = 0.1;
 
 fn say(key: &str, en: &str) -> String {

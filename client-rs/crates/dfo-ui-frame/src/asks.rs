@@ -4,13 +4,13 @@
 //! - the chapter's roll (`src/ui/chapterRoll.js`): the roll as a one-page book (its title centred in font 5, each
 //!   line after a blank), for the book reader;
 //! - the status readout (`src/ui/statusBox.js`): the status lines, the health lines and the survival lines, a blank
-//!   between, as one text box. The lines are the rules' (healthStatus.js, survival/status.js).
+//!   between, as one text box. The lines are the rules' (src/systems/healthStatus.js, src/systems/survival/status.js).
 
 use dfo_assets::text_rsc::{rsc, Token, TOKEN_TEXT};
 
-/// `PVP_FLAG.level` (wild/pvpFlag.js): the level the PvP zones open at.
+/// `PVP_FLAG.level` (src/systems/wild/pvpFlag.js): the level the PvP zones open at.
 pub const PVP_LEVEL: i64 = 30;
-/// `ETHER_WORD` (world/ethericSea.js).
+/// `ETHER_WORD` (src/world/ethericSea.js).
 pub const ETHER_WORD: &str = "Eltheric";
 
 /// `pvp30Asks(e)`: online, ready to level, not by Oghma's book, one level short, and not yet asked.

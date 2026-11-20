@@ -2,7 +2,7 @@
 //! stands for the target machine as a body of their own, hunted by a hostile monster that fights hand to hand, and
 //! struck down by its first landed blow, as Daggerfall Unity's civilian is by the player's.
 //!
-//! CLIENT-DECIDES: the blow that kills a townsperson is the client's (quarry.js `hurtFromFoe`).
+//! CLIENT-DECIDES: the blow that kills a townsperson is the client's (src/systems/livingWorld/quarry.js `hurtFromFoe`).
 
 /// A townsperson's height for the target machine's eye and reach (m).
 pub const QUARRY_HEIGHT: f64 = 1.8;

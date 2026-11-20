@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 
 use crate::js::js_len;
 
-/// `yardWordLaw.js` YARD_ORDER_HZ_MAX, YARD_IN_HZ_MAX and YARD_WELCOME_FIELD.
+/// `src/net/yardWordLaw.js` YARD_ORDER_HZ_MAX, YARD_IN_HZ_MAX and YARD_WELCOME_FIELD.
 pub const YARD_ORDER_HZ_MAX: f64 = 2.0;
 pub const YARD_IN_HZ_MAX: f64 = 2.0;
 pub const YARD_WELCOME_FIELD: &str = "yd";
@@ -17,7 +17,7 @@ pub const YARD_ORDER_KEEP_MS: f64 = 50_000.0;
 /// The wait between two orders down the link: `ceil(1000 / YARD_ORDER_HZ_MAX) + 100`.
 pub const YARD_SEND_MS: f64 = 600.0;
 
-/// `wire.js` tokenGate's bucket.
+/// `src/net/wire.js` tokenGate's bucket.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Bucket {
     pub tokens: f64,

@@ -20,7 +20,7 @@ impl<T> Button<T> {
 }
 
 /// The button under window pixel `(px, py)`: the FIRST that contains it, as the JS windows loop their buttons
-/// (messageBox.js, controlsWindow.js). `None` outside the panel or over no button.
+/// (src/ui/messageBox.js, src/ui/controlsWindow.js). `None` outside the panel or over no button.
 pub fn hit<T: Copy>(buttons: &[Button<T>], m: Metrics, px: f64, py: f64) -> Option<T> {
     let (x, y) = point_to_native(m, px, py)?;
     buttons.iter().find(|b| b.contains(x, y)).map(|b| b.id)

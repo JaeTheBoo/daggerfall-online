@@ -1,4 +1,4 @@
-//! The bank's rules held to `src/systems/banking.js` and `bankActs.js` (`conformance/economy/bank.mjs`). The
+//! The bank's rules held to `src/systems/banking.js` and `src/systems/bankActs.js` (`conformance/economy/bank.mjs`). The
 //! fixtures write account and house tables compactly (a blank row as 0) and a call's changes as a diff.
 
 mod common;
@@ -132,7 +132,7 @@ fn ref_value(d: Option<DeedRef>) -> Value {
     d.map_or(Value::Null, |d| json!([d.region, d.at]))
 }
 
-// ── the purse: court.js over a character's coins, letters and wagon ──
+// ── the purse: src/systems/court.js over a character's coins, letters and wagon ──
 
 struct FakePurse {
     coins: f64,
@@ -164,7 +164,7 @@ impl Purse for FakePurse {
     fn total_gold(&self) -> f64 {
         self.coins + self.letters.iter().sum::<f64>()
     }
-    #[allow(clippy::neg_cmp_op_on_partial_ord)] // court.js: a NaN price takes nothing
+    #[allow(clippy::neg_cmp_op_on_partial_ord)] // src/systems/court.js: a NaN price takes nothing
     fn deduct_gold(&mut self, amount: f64) -> f64 {
         if !(amount > 0.0) {
             return 0.0;

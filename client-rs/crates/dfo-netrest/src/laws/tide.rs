@@ -1,4 +1,4 @@
-//! `tideLaw.js`: the Tides, a pure roll of the seat week and a salt that every client, the service and the relay
+//! `src/net/tideLaw.js`: the Tides, a pure roll of the seat week and a salt that every client, the service and the relay
 //! make alike, and what each Tide does.
 //!
 //! Full paths of the JS this module ports: `src/net/tideLaw.js`.
@@ -8,9 +8,9 @@ use dfo_events::gate::law::gate_hash;
 use super::util::{is_free_land, is_march, kingdom_name, kingdom_of};
 use crate::js::is_safe_integer;
 
-/// `tideLaw.js` TIDE_SALT.
+/// `src/net/tideLaw.js` TIDE_SALT.
 pub const TIDE_SALT: f64 = 0x71de as f64;
-/// `tideLaw.js` TIDES: id, name, weight out of 100, in the roll's order.
+/// `src/net/tideLaw.js` TIDES: id, name, weight out of 100, in the roll's order.
 pub const TIDES: [(&str, &str, u32); 10] = [
     ("calm", "Calm", 40),
     ("harvest", "Harvest", 10),
@@ -23,10 +23,10 @@ pub const TIDES: [(&str, &str, u32); 10] = [
     ("storms", "Storm Season", 5),
     ("revolt", "Tax Revolt", 5),
 ];
-/// `tideLaw.js` TIDE_LANDS: the lands a Tide rolls for, in the roll's order.
+/// `src/net/tideLaw.js` TIDE_LANDS: the lands a Tide rolls for, in the roll's order.
 pub const TIDE_LANDS: [&str; 5] = ["daggerfall", "wayrest", "sentinel", "marches", "free"];
 
-/// `tideLaw.js` `tideLandName(land)`: "the Kingdom of Wayrest", "the Marches", "the Free Lands", or None.
+/// `src/net/tideLaw.js` `tideLandName(land)`: "the Kingdom of Wayrest", "the Marches", "the Free Lands", or None.
 pub fn tide_land_name(land: Option<&str>) -> Option<String> {
     let land = land?;
     if let Some(n) = kingdom_name(land) {
@@ -39,7 +39,7 @@ pub fn tide_land_name(land: Option<&str>) -> Option<String> {
     }
 }
 
-/// `tideLaw.js` `tideLandOf(region)`: the land a region's Tide is, or None (always Calm).
+/// `src/net/tideLaw.js` `tideLandOf(region)`: the land a region's Tide is, or None (always Calm).
 pub fn tide_land_of(region: f64) -> Option<&'static str> {
     match kingdom_of(region) {
         Some(k) if TIDE_LANDS.contains(&k) => Some(k),
@@ -49,7 +49,7 @@ pub fn tide_land_of(region: f64) -> Option<&'static str> {
     }
 }
 
-/// `tideLaw.js` `tideOf(week, land)`: the Tide of a land in a seat week; Calm for no land.
+/// `src/net/tideLaw.js` `tideOf(week, land)`: the Tide of a land in a seat week; Calm for no land.
 pub fn tide_of(week: f64, land: Option<&str>) -> &'static str {
     let Some(i) = land.and_then(|l| TIDE_LANDS.iter().position(|t| *t == l)) else { return "calm" };
     if !is_safe_integer(week) {
@@ -65,7 +65,7 @@ pub fn tide_of(week: f64, land: Option<&str>) -> &'static str {
     "calm"
 }
 
-/// `tideLaw.js` `tideAt(week, region, counted)`: the Tide at a region while a Season is counted, else Calm.
+/// `src/net/tideLaw.js` `tideAt(week, region, counted)`: the Tide at a region while a Season is counted, else Calm.
 pub fn tide_at(week: f64, region: f64, counted: bool) -> &'static str {
     if counted {
         tide_of(week, tide_land_of(region))
@@ -74,21 +74,21 @@ pub fn tide_at(week: f64, region: f64, counted: bool) -> &'static str {
     }
 }
 
-/// `tideLaw.js` `tideName(id)`: a Tide's name, or None.
+/// `src/net/tideLaw.js` `tideName(id)`: a Tide's name, or None.
 pub fn tide_name(id: &str) -> Option<&'static str> {
     TIDES.iter().find(|t| t.0 == id).map(|t| t.1)
 }
 
-/// `tideLaw.js` TIDE_EFFECTS' numbers the yields and the couriers read.
+/// `src/net/tideLaw.js` TIDE_EFFECTS' numbers the yields and the couriers read.
 pub const HARVEST_YIELD: f64 = 1.25;
-/// `tideLaw.js` TIDE_EFFECTS.blightYield.
+/// `src/net/tideLaw.js` TIDE_EFFECTS.blightYield.
 pub const BLIGHT_YIELD: f64 = 0.75;
-/// `tideLaw.js` TIDE_EFFECTS.stormsFish.
+/// `src/net/tideLaw.js` TIDE_EFFECTS.stormsFish.
 pub const STORMS_FISH: f64 = 1.5;
-/// `tideLaw.js` TIDE_EFFECTS.banditsCourier.
+/// `src/net/tideLaw.js` TIDE_EFFECTS.banditsCourier.
 pub const BANDITS_COURIER: f64 = 2.0;
 
-/// `tideLaw.js` TIDE_WORDS: what a Tide does, in the Seat tab's words.
+/// `src/net/tideLaw.js` TIDE_WORDS: what a Tide does, in the Seat tab's words.
 pub fn tide_words(id: &str) -> Option<&'static str> {
     Some(match id {
         "calm" => "Nothing stirs.",
@@ -105,7 +105,7 @@ pub fn tide_words(id: &str) -> Option<&'static str> {
     })
 }
 
-/// `tideLaw.js` `tideLine(region, now, next)`: the Seat tab's Tide line, or None. `now` must be a Tide's id (the JS
+/// `src/net/tideLaw.js` `tideLine(region, now, next)`: the Seat tab's Tide line, or None. `now` must be a Tide's id (the JS
 /// throws on any other); an unknown `next` reads "null" as the JS writes it.
 pub fn tide_line(region: f64, now: Option<&str>, next: Option<&str>) -> Option<String> {
     let land = tide_land_name(tide_land_of(region))?;
@@ -120,10 +120,10 @@ pub fn tide_line(region: f64, now: Option<&str>, next: Option<&str>) -> Option<S
     Some(format!("The Tide in {land} this week: {} - {first}{}{next}", tide_name(now).unwrap_or("null"), cs.as_str()))
 }
 
-/// `tideLaw.js` HARVEST_KINDS: the land's gathering a Harvest raises.
+/// `src/net/tideLaw.js` HARVEST_KINDS: the land's gathering a Harvest raises.
 pub const HARVEST_KINDS: [&str; 5] = ["herb", "food", "tree", "vein", "boulder"];
 
-/// `tideLaw.js` `tideYield(tide, kind)`: a Tide on a gathering's yield.
+/// `src/net/tideLaw.js` `tideYield(tide, kind)`: a Tide on a gathering's yield.
 pub fn tide_yield(tide: &str, kind: &str) -> f64 {
     match tide {
         "harvest" if HARVEST_KINDS.contains(&kind) => HARVEST_YIELD,
@@ -133,7 +133,7 @@ pub fn tide_yield(tide: &str, kind: &str) -> f64 {
     }
 }
 
-/// `tideLaw.js` `tideCourier(tide)`: the factor on a courier's seconds into a land.
+/// `src/net/tideLaw.js` `tideCourier(tide)`: the factor on a courier's seconds into a land.
 pub fn tide_courier(tide: &str) -> f64 {
     if tide == "bandits" {
         BANDITS_COURIER

@@ -1,4 +1,4 @@
-//! arenaPlaques.js: the Hall of Champions' plaque wall: the board (bare or with its picture set in) and the row of
+//! src/world/arena/arenaPlaques.js: the Hall of Champions' plaque wall: the board (bare or with its picture set in) and the row of
 //! plaques about the Keeper, laid off the collider's rays.
 
 use crate::makers::js::{atan2, cos, sin, PI};

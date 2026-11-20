@@ -1,4 +1,4 @@
-//! cardMotion.js: how a card and a chip move on the cloth. A dealt card flies, lands, slides to rest and spins down; a
+//! src/world/card/cardMotion.js: how a card and a chip move on the cloth. A dealt card flies, lands, slides to rest and spins down; a
 //! card turns over on its edge or its middle; chips stand in columns and slide between places; the deck is gathered and
 //! riffled. Every motion is a pure function of the clock.
 

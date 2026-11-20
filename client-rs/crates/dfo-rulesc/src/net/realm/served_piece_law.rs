@@ -1,4 +1,4 @@
-//! The pieces a served room made (`net/realm/servedPieceLaw.js`): a soul trapped, an item conjured, pieces
+//! The pieces a served room made (`src/net/realm/servedPieceLaw.js`): a soul trapped, an item conjured, pieces
 //! identified, as the game server tells them; and the made pieces laid in the character.
 
 use serde_json::Value;
@@ -11,7 +11,7 @@ pub const SERVED_PIECE_KINDS: [&str; 3] = ["soul", "conj", "idfy"];
 pub const IDENTIFY_PIECES_MOST: usize = 256;
 /// `SOUL_KIND_MAX`.
 pub const SOUL_KIND_MAX: f64 = 1023.0;
-/// `CREATE_ITEM_ROWS.length` (systems/createItemRows.js).
+/// `CREATE_ITEM_ROWS.length` (src/systems/createItemRows.js).
 // shortcut: the count is copied from dfo-sysa's CREATE_ITEM_ROWS (29), pinned by the fixture's edge cases; depend on
 // dfo-sysa if another of its tables is needed here.
 const CREATE_ITEM_ROWS: f64 = 29.0;

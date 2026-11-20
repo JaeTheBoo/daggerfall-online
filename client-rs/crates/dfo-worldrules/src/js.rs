@@ -1,4 +1,4 @@
-//! The JS number rules the ports share: `Math.imul`, `>>> 0`, `Math.round`, and world/blockHash.js `hash32`.
+//! The JS number rules the ports share: `Math.imul`, `>>> 0`, `Math.round`, and src/world/blockHash.js `hash32`.
 
 /// `Math.imul(a, b)` on two 32-bit words.
 pub fn imul(a: u32, b: u32) -> u32 {

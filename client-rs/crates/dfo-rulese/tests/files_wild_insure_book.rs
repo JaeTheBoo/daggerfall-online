@@ -1,4 +1,4 @@
-//! net/wild/wildInsureBook.js against the JS: conformance/fixtures/rulese/files_wild_insure_book.json, one scenario
+//! src/net/wild/wildInsureBook.js against the JS: conformance/fixtures/rulese/files_wild_insure_book.json, one scenario
 //! replayed step by step (each step's answer, the bodies sent, and every piece's policy, offer and refusal).
 
 mod common;

@@ -1,5 +1,5 @@
-//! The Abyss's rules against the JS: conformance/fixtures/wrules/sd.json (world/superDungeon/sdDungeon.js, sdSteps.js,
-//! sdHall.js).
+//! The Abyss's rules against the JS: conformance/fixtures/wrules/sd.json (src/world/superDungeon/sdDungeon.js, src/world/superDungeon/sdSteps.js,
+//! src/world/superDungeon/sdHall.js).
 
 mod common;
 

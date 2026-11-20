@@ -102,7 +102,7 @@ pub fn passive_host(clock_minutes: f64, inside: bool, in_dungeon: bool, swimming
     PassiveHost { now: Some(clock_minutes), inside, in_prison: false, holy_place: false, swimming, in_dungeon }
 }
 
-/// The boss bar's title (bossTraits.js `title`): the first trait's word before the name, at most the traits a
+/// The boss bar's title (src/systems/bossTraits.js `title`): the first trait's word before the name, at most the traits a
 /// leader or the Colossus may carry; the name alone with none.
 pub fn boss_bar_title(name: &str, mask: f64, leader: bool, colossus: bool) -> String {
     match boss_traits_of_mask(mask, Some(boss_traits_most(leader, colossus))).first() {

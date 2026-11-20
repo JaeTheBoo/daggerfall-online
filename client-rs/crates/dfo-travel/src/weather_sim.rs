@@ -34,7 +34,7 @@ pub fn enum_of(name: &str) -> usize {
 fn is_wet(name: &str) -> bool {
     matches!(name, "rain" | "thunder" | "snow")
 }
-/// mapsFile.js getWorldClimateSettings: a climate's base type and ground archive.
+/// src/formats/mapsFile.js getWorldClimateSettings: a climate's base type and ground archive.
 pub fn climate_settings(c: Option<i64>) -> (i64, i64) {
     match c {
         Some(climate::OCEAN) | Some(climate::RAINFOREST) | Some(climate::SWAMP) => (400, 402),

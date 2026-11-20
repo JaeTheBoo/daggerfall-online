@@ -9,7 +9,7 @@ use dfo_assets::palette::DfPalette;
 
 use crate::textures::TexKey;
 
-/// WeaponBasics' Alignment (combat/weapon/weaponAlign.js).
+/// WeaponBasics' Alignment (src/combat/weapon/weaponAlign.js).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Align {
     Left,
@@ -17,7 +17,7 @@ pub enum Align {
     Right,
 }
 
-/// WeaponTypes (DaggerfallUnityEnums), the animation-set ids, as fpsWeapon.js WEAPON_TYPES numbers them.
+/// WeaponTypes (DaggerfallUnityEnums), the animation-set ids, as src/combat/fpsWeapon.js WEAPON_TYPES numbers them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum WeaponType {
     LongBlade = 0,
@@ -40,7 +40,7 @@ pub enum WeaponType {
 }
 
 impl WeaponType {
-    /// GetWeaponFilename (fpsWeapon.js WEAPON_FILE).
+    /// GetWeaponFilename (src/combat/fpsWeapon.js WEAPON_FILE).
     pub fn file_name(self) -> &'static str {
         use WeaponType::*;
         match self {
@@ -65,7 +65,7 @@ impl WeaponType {
     }
 }
 
-/// WeaponStates, in the order every animation table is indexed by (fpsWeapon.js STATE_INDEX).
+/// WeaponStates, in the order every animation table is indexed by (src/combat/fpsWeapon.js STATE_INDEX).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WeaponState {
     Idle = 0,
@@ -148,12 +148,12 @@ pub fn weapon_anims(t: WeaponType) -> &'static [WeaponAnim; 7] {
     }
 }
 
-/// The classic 320x200 surface a weapon image overlays (ui/native/nativePanel.js NATIVE_W/NATIVE_H).
+/// The classic 320x200 surface a weapon image overlays (src/ui/native/nativePanel.js NATIVE_W/NATIVE_H).
 pub const NATIVE_W: f32 = 320.0;
 pub const NATIVE_H: f32 = 200.0;
 
 /// A picture on the screen: `rect` is x, y, width, height in pixels from the top-left; `uv` is u0, v0, u1, v1 over
-/// the picture with v = 0 at its top (u0 > u1 mirrors it); `color` multiplies it (renderer.js drawScreenQuad's
+/// the picture with v = 0 at its top (u0 > u1 mirrors it); `color` multiplies it (src/render/renderer.js drawScreenQuad's
 /// colour: a tint, or with `texture` None a solid fill at its alpha).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ScreenSprite {
@@ -226,7 +226,7 @@ pub fn weapon_sprite(
     }
 }
 
-/// The spell's element as the port numbers it (fpsSpellCasting.js ELEMENT_TYPES; missile archives 375..379).
+/// The spell's element as the port numbers it (src/combat/fpsSpellCasting.js ELEMENT_TYPES; missile archives 375..379).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Element {
     Fire = 0,
@@ -241,7 +241,7 @@ impl Element {
     pub fn hands_file(self) -> &'static str {
         ["FIRE00C6.CIF", "FRST00C6.CIF", "POIS00C6.CIF", "SHOK00C6.CIF", "MJIC00C6.CIF"][self as usize]
     }
-    /// spellcast.js missileArchive: the missile and its impact flash.
+    /// src/systems/spellcast.js missileArchive: the missile and its impact flash.
     pub fn missile_archive(self) -> u16 {
         375 + self as u16
     }
@@ -262,7 +262,7 @@ pub const fn spell_tex_key(e: Element, record: u16) -> TexKey {
     TexKey::new(0xF200 + e as u16, record, 0)
 }
 
-/// The record the hands show `seconds` into a cast at `rate` (1 is the base pace, held to 0.5..2 as castSpeed.js
+/// The record the hands show `seconds` into a cast at `rate` (1 is the base pace, held to 0.5..2 as src/systems/castSpeed.js
 /// validCastRate holds it), or None once they are down.
 pub fn cast_frame(seconds: f32, rate: f32) -> Option<u16> {
     let rate = if rate.is_finite() && rate > 0.0 { rate.clamp(0.5, 2.0) } else { 1.0 };

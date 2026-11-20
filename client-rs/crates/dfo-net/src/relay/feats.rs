@@ -1,4 +1,4 @@
-//! The lease (net/roomLease.js), the yard push (net/yardPush.js), the look, the welcome's word on what the relay
+//! The lease (src/net/roomLease.js), the yard push (src/net/yardPush.js), the look, the welcome's word on what the relay
 //! knows, and the sends of the features this port carries.
 
 use super::{Effect, Event, RelaySession, SockId, Status};
@@ -122,7 +122,7 @@ struct YardOrder {
     due: Option<f64>,
 }
 
-/// The yard push's link to the hub (net/yardPush.js, a module of one link in the JS; here the session's own).
+/// The yard push's link to the hub (src/net/yardPush.js, a module of one link in the JS; here the session's own).
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Yard {
     linked: bool,

@@ -3,7 +3,7 @@
 
 use serde_json::Value;
 
-/// `races.js` RACES.Argonian.
+/// `src/systems/races.js` RACES.Argonian.
 pub const ARGONIAN: f64 = 8.0;
 
 fn kynareth() -> &'static str {

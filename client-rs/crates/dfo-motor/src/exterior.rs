@@ -1,4 +1,4 @@
-//! Exterior water (src/player/exteriorSurface.js) and the swimmer's sunk capsule (motor.js `_beginSink`,
+//! Exterior water (src/player/exteriorSurface.js) and the swimmer's sunk capsule (src/player/motor.js `_beginSink`,
 //! `_beginUnsink`, `forceUnsink` and DecideHeightAction's sink arms).
 //!
 //! Above ground Daggerfall Unity has no submersion: the one water state is OnExteriorWaterMethod, read from a ray
@@ -7,21 +7,21 @@
 
 use crate::motor::{HeightAction, PlayerMotor, CAPSULE_RADIUS, CROUCH_EYE_HEIGHT, EYE_HEIGHT, HEIGHT_TIMER_FAST};
 
-/// motor.js SWIM_HEIGHT: the sunk capsule.
+/// src/player/motor.js SWIM_HEIGHT: the sunk capsule.
 pub const SWIM_HEIGHT: f64 = 0.30;
-/// motor.js SWIM_EYE_HEIGHT: the sunk eye, half the swim height over the sphere's centre.
+/// src/player/motor.js SWIM_EYE_HEIGHT: the sunk eye, half the swim height over the sphere's centre.
 pub const SWIM_EYE_HEIGHT: f64 = CAPSULE_RADIUS + SWIM_HEIGHT / 2.0;
-/// motor.js HEIGHT_TIMER_SLOW: the sink's and the unsink's clock.
+/// src/player/motor.js HEIGHT_TIMER_SLOW: the sink's and the unsink's clock.
 pub const HEIGHT_TIMER_SLOW: f64 = 0.4;
-/// exteriorSurface.js WALKING_RAY_DISTANCE and RIDING_RAY_DISTANCE: the down ray is cast twice these.
+/// src/player/exteriorSurface.js WALKING_RAY_DISTANCE and RIDING_RAY_DISTANCE: the down ray is cast twice these.
 pub const WALKING_RAY_DISTANCE: f64 = 1.0;
 pub const RIDING_RAY_DISTANCE: f64 = 2.0;
-/// exteriorSurface.js SWIM_COVERAGE: the water's share of the feet's spot that swims.
+/// src/player/exteriorSurface.js SWIM_COVERAGE: the water's share of the feet's spot that swims.
 pub const SWIM_COVERAGE: f64 = 0.5;
-/// terrainSurface.js WATER_TILE_INDEX: record 0 is water.
+/// src/world/terrain/terrainSurface.js WATER_TILE_INDEX: record 0 is water.
 pub const WATER_TILE_INDEX: i32 = 0;
 
-/// waterCorners.js WATER_MASK_TABLE: each converted tile byte's water corners (bit 0 the (0,0) corner, 1 (1,0),
+/// src/world/water/waterCorners.js WATER_MASK_TABLE: each converted tile byte's water corners (bit 0 the (0,0) corner, 1 (1,0),
 /// 2 (0,1), 3 (1,1)). Built in the JS from the tile atlas's march table; the fixture checks this copy against it.
 #[rustfmt::skip]
 pub const WATER_MASK_TABLE: [u8; 256] = [
@@ -62,7 +62,7 @@ pub fn on_path_tile(tile_index: i32) -> bool {
     matches!(tile_index, 46 | 47 | 55)
 }
 
-/// terrainSurface.js convertTile: a raw tilemap byte to its record byte (record << 2 | rotate/flip).
+/// src/world/terrain/terrainSurface.js convertTile: a raw tilemap byte to its record byte (record << 2 | rotate/flip).
 pub fn convert_tile(tile: u8) -> u8 {
     if tile == 0xff {
         return 0;
@@ -77,12 +77,12 @@ pub fn convert_tile(tile: u8) -> u8 {
     record
 }
 
-/// terrainSurface.js playerTileMapIndex: the record under the player, -1 off built terrain.
+/// src/world/terrain/terrainSurface.js playerTileMapIndex: the record under the player, -1 off built terrain.
 pub fn player_tile_map_index(raw_tile: Option<u8>) -> i32 {
     raw_tile.map_or(-1, |t| (convert_tile(t) >> 2) as i32)
 }
 
-/// What the ray down from the controller's centre met (exteriorSurface.js downProbe).
+/// What the ray down from the controller's centre met (src/player/exteriorSurface.js downProbe).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DownProbe {
     pub hit: bool,

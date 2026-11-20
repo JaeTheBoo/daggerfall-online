@@ -1,19 +1,19 @@
 //! The fires on a burning ship's deck (src/scenes/naval/navalFlames.js): the camp's fire flat (TEXTURE.210 record 1)
 //! drawn bigger, each flame a billboard the naval host moves with her deck, hides and retires, its frames turned at
-//! the lights' rate (render/flatAnimation.js).
+//! the lights' rate (src/render/flatAnimation.js).
 
 use super::V3;
 
-/// The camp fire's flat (systems/survival/camp.js FIRE_FLAT): archive, record.
+/// The camp fire's flat (src/systems/survival/camp.js FIRE_FLAT): archive, record.
 pub const FIRE_FLAT: (u32, u32) = (210, 1);
 /// A deck fire is this much the camp's.
 pub const FLAME_SCALE: f64 = 1.8;
-/// flatAnimation.js GENERAL_FPS, ANIMAL_FPS and LIGHT_FPS, by archive.
+/// src/render/flatAnimation.js GENERAL_FPS, ANIMAL_FPS and LIGHT_FPS, by archive.
 pub const GENERAL_FPS: f64 = 5.0;
 pub const ANIMAL_FPS: f64 = 5.0;
 pub const LIGHT_FPS: f64 = 12.0;
 
-/// flatAnimation.js flatFps.
+/// src/render/flatAnimation.js flatFps.
 pub fn flat_fps(archive: u32, fps: f64) -> f64 {
     match archive {
         201 => ANIMAL_FPS,
@@ -22,7 +22,7 @@ pub fn flat_fps(archive: u32, fps: f64) -> f64 {
     }
 }
 
-/// flatAnimation.js FlatAnim: a flat's frame turned at its archive's rate, once or looping.
+/// src/render/flatAnimation.js FlatAnim: a flat's frame turned at its archive's rate, once or looping.
 #[derive(Debug, Clone, PartialEq)]
 pub struct FlatAnim {
     pub frame_count: u32,

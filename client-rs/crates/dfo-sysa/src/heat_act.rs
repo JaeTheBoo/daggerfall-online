@@ -4,13 +4,13 @@
 
 use crate::js::{jsmath, to_int32};
 
-/// `recipeLaw.js` HEAT_ACT: three strikes, a two-second breath, the band's floor and width, a hammer's gap.
+/// `src/net/recipeLaw.js` HEAT_ACT: three strikes, a two-second breath, the band's floor and width, a hammer's gap.
 pub const HEAT_STRIKES: usize = 3;
 pub const HEAT_PERIOD_S: f64 = 2.0;
 pub const HEAT_BAND_LO: f64 = 0.62;
 pub const HEAT_BAND_W: f64 = 0.2;
 pub const HEAT_GAP_S: f64 = 0.35;
-/// `stitchAct.js` PRESS_LEAD_MAX_S: how far past the act's last frame a press's own moment may stand.
+/// `src/systems/stitchAct.js` PRESS_LEAD_MAX_S: how far past the act's last frame a press's own moment may stand.
 pub const PRESS_LEAD_MAX_S: f64 = 0.1;
 
 /// `glowAt(t)`: 0 cold to 1 white; it starts cold and breathes.

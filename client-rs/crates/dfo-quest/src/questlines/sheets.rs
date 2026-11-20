@@ -1,5 +1,5 @@
-//! The objective sheets (`qlSheets.js`), the families they are filed by (`qlFamilies.js`) and the flagship quests'
-//! branches as text patches (`qlPatches.js`). The data is the JS's own files, read in at build time with
+//! The objective sheets (`src/systems/questlines/qlSheets.js`), the families they are filed by (`src/systems/questlines/qlFamilies.js`) and the flagship quests'
+//! branches as text patches (`src/systems/questlines/qlPatches.js`). The data is the JS's own files, read in at build time with
 //! `include_str!` from `src/systems/questlines/{sheets,patches}` and parsed once on first use.
 //!
 //! Full paths of the JS this module ports: `src/systems/questlines/patches/commoners.json`,

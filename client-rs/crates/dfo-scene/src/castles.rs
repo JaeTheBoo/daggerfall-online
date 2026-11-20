@@ -4,8 +4,8 @@
 //! person's flat but the castle's guards, bards and children goes, with the quest markers, and the court is re-seated as
 //! the capital's own under DFU's generic factions ([`CASTLE_SEATS`]).
 //!
-//! Also the two archive leaves the castle law reads: `npcFlatArchives.js` (a flat in one is a person) and
-//! `natureArchives.js` (the nature range a sub-record flat swaps to the climate's).
+//! Also the two archive leaves the castle law reads: `src/world/npcFlatArchives.js` (a flat in one is a person) and
+//! `src/world/natureArchives.js` (the nature range a sub-record flat swaps to the climate's).
 
 use dfo_assets::blocks::{DfBlock, RdbObject, RDB_RESOURCE_FLAT, RDB_RESOURCE_MODEL};
 use std::collections::HashSet;
@@ -13,7 +13,7 @@ use std::collections::HashSet;
 /// RDBLayout.NPCFlatArchives: a flat in one of these archives is a person.
 pub const NPC_FLAT_ARCHIVES: [u16; 13] = [334, 346, 357, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184];
 
-/// npcFlatArchives.js isNpcFlat.
+/// src/world/npcFlatArchives.js isNpcFlat.
 pub fn is_npc_flat(archive: u16) -> bool {
     NPC_FLAT_ARCHIVES.contains(&archive)
 }
@@ -22,7 +22,7 @@ pub fn is_npc_flat(archive: u16) -> bool {
 pub const NATURE_ARCHIVE_MIN: u16 = 500;
 pub const NATURE_ARCHIVE_MAX: u16 = 511;
 
-/// natureArchives.js isNatureArchive: an archive in the nature range.
+/// src/world/natureArchives.js isNatureArchive: an archive in the nature range.
 pub fn is_nature_archive(archive: u16) -> bool {
     (NATURE_ARCHIVE_MIN..=NATURE_ARCHIVE_MAX).contains(&archive)
 }
@@ -94,7 +94,7 @@ pub const BAY_CASTLE_HALLS: [BayCastle; 3] = [
     },
 ];
 
-/// Whose halls each capital (tamrielCapitals.js CAPITALS, by index) borrows.
+/// Whose halls each capital (src/world/tamrielCapitals.js CAPITALS, by index) borrows.
 pub const CAPITAL_CASTLE_HALLS: [&str; 7] =
     ["wayrest", "sentinel", "wayrest", "daggerfall", "daggerfall", "sentinel", "daggerfall"];
 

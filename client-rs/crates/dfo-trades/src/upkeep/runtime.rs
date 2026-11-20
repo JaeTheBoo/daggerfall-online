@@ -31,7 +31,7 @@ use crate::horse::law::{horse_mode, transport, wagon_mode};
 /// A breath under this share shows short on the HUD.
 pub const BREATH_LOW: f64 = 0.25;
 
-/// The tamed dragon's keep as its door reads it (dragonKeep.js model): where it is ('ridden', 'waiting', 'away'),
+/// The tamed dragon's keep as its door reads it (src/systems/dragon/dragonKeep.js model): where it is ('ridden', 'waiting', 'away'),
 /// whether its owner stands by it, and its name.
 #[derive(Clone, Debug, PartialEq)]
 pub struct DragonKeepView {
@@ -121,7 +121,7 @@ impl Default for Frame {
     }
 }
 
-/// The dragon's care words (dragonKeep.js DRAGON_CARE_TEXT, their English).
+/// The dragon's care words (src/systems/dragon/dragonKeep.js DRAGON_CARE_TEXT, their English).
 pub mod dragon_text {
     pub const WINDED: &str = "Your dragon is winded. It will not gallop or take off until it has its breath back.";
     pub const RESTED: &str = "Your dragon has its breath back.";
@@ -138,7 +138,7 @@ pub mod dragon_text {
         }
     }
 }
-/// Wagon upkeep's words the upkeep says (wagonUpkeep.js WAGON_UPKEEP_TEXT).
+/// Wagon upkeep's words the upkeep says (src/systems/wagon/wagonUpkeep.js WAGON_UPKEEP_TEXT).
 pub mod wagon_text {
     pub const NO_WAGON: &str = "You do not own a wagon.";
     pub const NO_KIT: &str = "You have no Wagon Repair Kit. A Wagon Yard sells them.";
@@ -300,7 +300,7 @@ pub enum ListId {
     Stores,
     Bags,
 }
-/// An act's reach and its source (upkeepRuntime.js act's options).
+/// An act's reach and its source (src/systems/upkeep/upkeepRuntime.js act's options).
 #[derive(Clone, Debug, PartialEq)]
 pub struct ActOpts {
     pub near: bool,
@@ -871,7 +871,7 @@ impl Upkeep {
     pub fn dragon_breath(&self) -> Breath {
         self.dragon_breath
     }
-    /// Whether the dragon is winded where horse care rules it (dragonRide.js's winded source).
+    /// Whether the dragon is winded where horse care rules it (src/player/dragonRide.js's winded source).
     pub fn dragon_winded(&self, d: &Doors) -> bool {
         d.horse_care.is_some() && d.dragon().is_some() && self.dragon_breath.winded
     }

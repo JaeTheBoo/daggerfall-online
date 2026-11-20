@@ -4,7 +4,7 @@
 
 use serde_json::Value;
 
-/// `sheetServed.js`: whether the character's home rolls the sheet music a kill drops.
+/// `src/systems/sheetServed.js`: whether the character's home rolls the sheet music a kill drops.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct SheetsServed {
     served: bool,
@@ -21,7 +21,7 @@ impl SheetsServed {
     }
 }
 
-/// `SOUL_TRAP_TEXT` (mysticism.js): the HUD's words for a soul trap's outcome, by key.
+/// `SOUL_TRAP_TEXT` (src/systems/mysticism.js): the HUD's words for a soul trap's outcome, by key.
 pub const SOUL_TRAP_TEXT: [(&str, &str); 5] = [
     ("trapActive", "Trap active."),
     ("trapHumanoid", "Trap will not work on humanoids."),
@@ -30,7 +30,7 @@ pub const SOUL_TRAP_TEXT: [(&str, &str); 5] = [
     ("trapNoneEmpty", "You have no empty soul traps!"),
 ];
 
-/// `soulHome.js`: whether the character's home fills the gems and lays what the game server rolled.
+/// `src/systems/soulHome.js`: whether the character's home fills the gems and lays what the game server rolled.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct SoulHome {
     held: bool,

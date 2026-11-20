@@ -14,7 +14,7 @@ const WORLD_FLAG: f64 = 524_288.0;
 pub const SPAWN_WORLD_STEPS: [f64; 2] = [896.0, 1408.0];
 /// `LAIR_STEP`.
 pub const LAIR_STEP: f64 = 832.0;
-// shortcut: private copy of world/capitalLane.js:CAPITAL_LANE, dedupe at merge.
+// shortcut: private copy of src/world/capitalLane.js:CAPITAL_LANE, dedupe at merge.
 const CAPITAL_LANE: f64 = 833.0;
 const CAPITAL_FLAG: f64 = 524_288.0;
 /// `CASTLE_CAPITALS`.

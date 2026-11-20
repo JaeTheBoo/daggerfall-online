@@ -10,7 +10,7 @@ use super::UiRoute;
 use crate::account_routes as ar;
 use serde_json::json;
 
-/// One piece in the post window's list (serverPost.js `post`'s head): whether it carries an item, and whether that
+/// One piece in the post window's list (src/net/serverPost.js `post`'s head): whether it carries an item, and whether that
 /// item was claimed.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct PostHead {
@@ -24,11 +24,11 @@ pub struct PostHead {
 pub struct EnhBooks {
     /// The post box's list as it was shown.
     pub post: Vec<PostHead>,
-    /// The pieces already read this sitting (serverPost.js `opened`): opening one again asks nothing.
+    /// The pieces already read this sitting (src/net/serverPost.js `opened`): opening one again asks nothing.
     pub post_opened: Vec<String>,
-    /// A look at the box is out (serverPost.js `_looking`): Retry joins it.
+    /// A look at the box is out (src/net/serverPost.js `_looking`): Retry joins it.
     pub post_looking: bool,
-    /// The account flow is busy (accountFlow.js `busy`): a second sign-out asks nothing.
+    /// The account flow is busy (src/ui/accountFlow.js `busy`): a second sign-out asks nothing.
     pub account_busy: bool,
 }
 
@@ -103,7 +103,7 @@ pub fn route(screen: &str, verb: &str, a: &Args, b: &EnhBooks) -> Option<UiRoute
     Some(r)
 }
 
-/// enhancedAccount.js over accountFlow.js: a sign-out tells the service (`logout(all)`) whatever it answers; the
+/// src/ui/enhanced/enhancedAccount.js over src/ui/accountFlow.js: a sign-out tells the service (`logout(all)`) whatever it answers; the
 /// form's own steps stay on the card.
 fn account_card(a: &Args, b: &EnhBooks) -> UiRoute {
     let Some((verb, fields)) = a.at(0).map(nested) else { return UiRoute::Refused };
@@ -121,7 +121,7 @@ fn account_card(a: &Args, b: &EnhBooks) -> UiRoute {
     }
 }
 
-/// enhancedPost.js over serverPost.js: open reads a piece once a sitting, throw never takes a gift still waiting,
+/// src/ui/enhanced/enhancedPost.js over src/net/serverPost.js: open reads a piece once a sitting, throw never takes a gift still waiting,
 /// Retry looks at the box again; a claim is the realm record's act.
 fn post(a: &Args, b: &EnhBooks) -> UiRoute {
     let Some((verb, fields)) = a.at(0).map(nested) else { return UiRoute::Refused };

@@ -1,7 +1,7 @@
 //! Herbalism's acts: `src/systems/herbAct.js` createHerbAct - the hand's plain pick, the Sickle's steady hand (a turn
 //! past the window or a step past a quarter metre bruises the herb) and the Basket's three glints. BASKET_SPOTS is
 //! dfo-ui-systems `professions::reticle`; the act's numbers (HERB_ACT, BASKET_ACT) are dfo-trades
-//! `professions::law`. The Firmament's widening (firmamentLive.js firmActMult('herbalism')) is the host's `sky`, and
+//! `professions::law`. The Firmament's widening (src/systems/firmamentLive.js firmActMult('herbalism')) is the host's `sky`, and
 //! the die is the host's. The report rides the gather's intent; the server rules the yield.
 
 use dfo_motor::jsmath;

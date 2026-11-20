@@ -1,7 +1,7 @@
 //! Physical items in the scene (src/scenes/physicalItemsLayer.js), the layer's own display duties: the pseudo-archive
 //! its pictures go up under, the press box's least size, the picture's retries, and the pictures held per renderer,
 //! counted across every host's layer so one host's teardown never frees another's. The proxies' law (sizes, scatter,
-//! the fall, the rarity rim: systems/physicalItems.js) and the take through the pack are other homes'.
+//! the fall, the rarity rim: src/systems/physicalItems.js) and the take through the pack are other homes'.
 
 use std::collections::HashMap;
 

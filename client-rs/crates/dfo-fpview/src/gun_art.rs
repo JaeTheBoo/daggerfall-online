@@ -1,7 +1,7 @@
 //! The Dwarven guns' own first-person art: the Thunderlock's seven-frame strip and the Pistolet's six, cut, hardened,
 //! gilded or shimmered, and (the Pistolet) the forearm carried on past the cut. Pure pixel laws over decoded RGBA; the
 //! caller decodes the PNG and uploads the frames. Port of src/combat/thunderlockArt.js, src/combat/gun/pistoletArt.js
-//! and the leaves they read (pistolStrip.js, gunFlash.js, gunSheet.js contentBox/unionBox).
+//! and the leaves they read (src/combat/gun/pistolStrip.js, src/combat/gun/gunFlash.js, src/combat/gun/gunSheet.js contentBox/unionBox).
 //!
 //! Full paths of the JS this module ports: `src/combat/gun/pistolStrip.js`.
 

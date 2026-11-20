@@ -1,4 +1,4 @@
-//! DFU's Daedra summoned window (daedraSummonedWindow.js): SUMMON.FLC full screen, the offer's text four lines a
+//! DFU's Daedra summoned window (src/ui/daedraSummonedWindow.js): SUMMON.FLC full screen, the offer's text four lines a
 //! page over it, a blinking caret, and Y/N on the last page. The caller plays the FLC (dfo-video) and hands the
 //! frame in; the answer goes to the server's quest offer, and the reply's popup is fed back with [`DaedraSummoned::reply`].
 

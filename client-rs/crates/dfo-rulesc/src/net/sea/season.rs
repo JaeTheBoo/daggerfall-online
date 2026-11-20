@@ -1,4 +1,4 @@
-//! The sea's season (`net/sea/seaSeasonLaw.js`): the season a game day falls in, and the season board the relay
+//! The sea's season (`src/net/sea/seaSeasonLaw.js`): the season a game day falls in, and the season board the relay
 //! sends.
 
 use serde_json::{json, Value};

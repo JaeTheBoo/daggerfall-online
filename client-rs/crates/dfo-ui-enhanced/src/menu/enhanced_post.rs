@@ -3,7 +3,7 @@
 //! all, Throw away - and the private report's doors, whose panes (`enhanced_report`) the window shows in place of the
 //! post.
 //!
-//! Departures: the box (`net/serverPost.js`) is the app's and comes in as data; `postDayText` reads the browser's
+//! Departures: the box (`src/net/serverPost.js`) is the app's and comes in as data; `postDayText` reads the browser's
 //! clock, so each piece carries its day already said. The window stands at its largest height (the JS sizes it to its
 //! rows, up to the same cap) and scrolls by `scroll`. A receipt's ware tag is drawn as its name (`shopWareTag` is the
 //! shop's).
@@ -332,7 +332,7 @@ fn piece(s: &mut Sheet<PostRequest>, v: &View, f: &mut Flow, d: &PostData, o: &O
     }
 }
 
-/// Escape: a report pane goes back, else the window closes (enhancedMenu.js onKey answers the window first).
+/// Escape: a report pane goes back, else the window closes (src/ui/enhanced/enhancedMenu.js onKey answers the window first).
 pub fn key(d: &PostData, escape: bool) -> Option<PostRequest> {
     escape.then(|| if d.report.is_some() || d.opened.is_some() { PostRequest::Back } else { PostRequest::Close })
 }

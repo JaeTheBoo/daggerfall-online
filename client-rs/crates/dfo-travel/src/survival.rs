@@ -1,5 +1,5 @@
-//! Survival (src/systems/survival): the needs' stages and boons (needs.js), the tiers' rules (difficulty.js), food,
-//! its rot and the waterskin (food.js), and the weather's warmth before clothes (temperature.js).
+//! Survival (src/systems/survival): the needs' stages and boons (src/systems/survival/needs.js), the tiers' rules (src/systems/survival/difficulty.js), food,
+//! its rot and the waterskin (src/systems/survival/food.js), and the weather's warmth before clothes (src/systems/survival/temperature.js).
 //!
 //! The per-minute law (`survivalMinute`) is in [`crate::needs`]; felt temperature and the wardrobe in [`crate::felt`].
 
@@ -14,7 +14,7 @@ use crate::js;
 
 // ---- the tiers' rules ----
 
-/// What a survival tier turns on (difficulty.js SURVIVAL_RULES).
+/// What a survival tier turns on (src/systems/survival/difficulty.js SURVIVAL_RULES).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SurvivalRules {
     pub id: &'static str,
@@ -205,7 +205,7 @@ const RECORD_NUMBERS: [&str; 11] = [
     "stiffUntil",
 ];
 
-/// A saved record read at `now` (needs.js `survivalOf`): anything not a record is a fresh one; a record with a number
+/// A saved record read at `now` (src/systems/survival/needs.js `survivalOf`): anything not a record is a fresh one; a record with a number
 /// gone bad has every bad number put back as a fresh record holds it.
 pub fn survival_of(v: &Value, now: f64) -> Survival {
     let Some(o) = v.as_object() else { return new_survival(now) };
@@ -645,7 +645,7 @@ pub struct Food {
 /// Foods other systems add (a profession's dishes), by template; the survival table's own come first.
 static MORE_FOOD: RwLock<BTreeMap<i64, Food>> = RwLock::new(BTreeMap::new());
 
-/// Adds foods by template (food.js `registerFoods`); a template the survival table has keeps its own.
+/// Adds foods by template (src/systems/survival/food.js `registerFoods`); a template the survival table has keeps its own.
 pub fn register_foods(rows: impl IntoIterator<Item = (i64, Food)>) {
     let mut more = MORE_FOOD.write().unwrap_or_else(|e| e.into_inner());
     for (t, row) in rows {

@@ -9,7 +9,7 @@ use dfo_motor::jsmath;
 use dfo_sheet::js;
 use std::cmp::Ordering;
 
-/// The motor's gravity (player/motor.js GRAVITY).
+/// The motor's gravity (src/player/motor.js GRAVITY).
 pub const GRAVITY: f64 = 20.0;
 /// How far below the feet a leap or a dash may land (metres).
 pub const TECH_DROP_MAX: f64 = 4.0;
@@ -17,7 +17,7 @@ pub const TECH_DROP_MAX: f64 = 4.0;
 pub const TECH_RISE_MAX: f64 = 2.5;
 /// A dash's own apex: a low hop.
 pub const DASH_APEX: f64 = 0.25;
-/// A plain swing's reach (playerWeapon.js WEAPON_REACH: DFU's 2.25 and the sphere cast's 0.25).
+/// A plain swing's reach (src/combat/playerWeapon.js WEAPON_REACH: DFU's 2.25 and the sphere cast's 0.25).
 pub const WEAPON_REACH: f64 = 2.25 + 0.25;
 
 /// Said when the aim cannot be reached.
@@ -364,7 +364,7 @@ pub fn swing_blow(tech: &Technique, value: f64, cam: &Cam) -> Blow {
     }
 }
 
-/// Whether a foe at `foe_feet` facing `foe_yaw` has its back to `viewer` (enemyMotor.js isBackFacing).
+/// Whether a foe at `foe_feet` facing `foe_yaw` has its back to `viewer` (src/characters/enemy/enemyMotor.js isBackFacing).
 pub fn is_back_facing(foe_yaw: f64, foe_feet: [f64; 3], viewer: [f64; 3]) -> bool {
     let (dx, dz) = (viewer[0] - foe_feet[0], viewer[2] - foe_feet[2]);
     let a = jsmath::atan2(dx, dz) - foe_yaw;

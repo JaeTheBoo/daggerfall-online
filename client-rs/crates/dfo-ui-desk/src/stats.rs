@@ -2,8 +2,8 @@
 //! the card over to what a swing does (damage, hit, critical, backstab, per swing direction and against four
 //! reference foes), the breakdown, defence, resistances, attributes, skills, the felt temperature and the boons.
 //!
-//! Every number is the rules' (combat/combatStats.js `computeCombatStats`, spellcast.js `savingChance`,
-//! armourCard.js `dollArmour`, temperatureCard.js's rows), handed in as a [`StatsView`]; this file words and lays it
+//! Every number is the rules' (src/combat/combatStats.js `computeCombatStats`, src/systems/spellcast.js `savingChance`,
+//! src/ui/armourCard.js `dollArmour`, src/ui/temperatureCard.js's rows), handed in as a [`StatsView`]; this file words and lays it
 //! out on the page kit. The 3D turn is kept as its timing ([`flip_edge_ms`]): the face swaps when the card is edge-on.
 
 use crate::plus::{self, bevel, line_top, px, DIM, HI, INK, SOFT};
@@ -37,7 +37,7 @@ pub fn flip_edge_ms(ms: f64, [x1, y1, x2, y2]: [f64; 4], mid: f64, past: f64) ->
     (ms * mid * ((ax * lo + bx) * lo + cx) * lo + 0.5).floor()
 }
 
-/// armourCard.js `PART_NAMES`, DFU's BodyParts order.
+/// src/ui/armourCard.js `PART_NAMES`, DFU's BodyParts order.
 pub const PART_NAMES: [&str; 7] = ["Head", "Right arm", "Left arm", "Chest", "Hands", "Legs", "Feet"];
 
 /// A damage roll's range and its makings (the headline's).
@@ -154,7 +154,7 @@ pub struct StatsView {
     pub resists: Vec<Resist>,
     pub attributes: Vec<Attribute>,
     pub carry: f64,
-    /// temperatureCard.js `temperatureStatRows` and `boonStatRows`, worded.
+    /// src/ui/temperatureCard.js `temperatureStatRows` and `boonStatRows`, worded.
     pub temperature: Vec<(String, String)>,
     pub boons: Vec<(String, String)>,
 }
@@ -399,7 +399,7 @@ impl StatsCard {
     }
 }
 
-/// The Plus card's measures (statsCard.js STATS_CARD_CSS), in CSS px.
+/// The Plus card's measures (src/ui/statsCard.js STATS_CARD_CSS), in CSS px.
 const PAD: [f64; 2] = [12.0, 14.0];
 const CHIP_H: f64 = 12.0 * 1.2 + 6.0 + 4.0;
 const ROW_H: f64 = 13.0 * 1.4 + 4.0;
@@ -747,7 +747,7 @@ mod tests {
 
     #[test]
     fn the_edge_falls_where_the_js_puts_it() {
-        // statsCard.js: FLIP_EDGE_MS is about 226 ms of the 900 ms turn
+        // src/ui/statsCard.js: FLIP_EDGE_MS is about 226 ms of the 900 ms turn
         let e = flip_edge_ms(FLIP_MS, FLIP_EASE, FLIP_MID, FLIP_PAST);
         assert!((220.0..=232.0).contains(&e), "{e}");
     }

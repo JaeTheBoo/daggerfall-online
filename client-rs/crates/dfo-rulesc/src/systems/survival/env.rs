@@ -1,4 +1,4 @@
-//! `systems/survival/env.js`: the minute's surroundings as survival reads them. The host's reading filled out with
+//! `src/systems/survival/env.js`: the minute's surroundings as survival reads them. The host's reading filled out with
 //! the defaults (a swimmer whose head is above water wades), and what the rest gate reads (the felt word, a fire,
 //! a roof). The feed's body context (vampirism, race, resistances) and the last feed kept per body are the host's.
 

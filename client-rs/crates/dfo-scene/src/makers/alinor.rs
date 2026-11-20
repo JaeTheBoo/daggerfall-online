@@ -1,4 +1,4 @@
-//! Alinor's landmarks (`src/world/capitalAlinor.js`, its measures from `capitalPlans.js` ALINOR): the Royal Palace on
+//! Alinor's landmarks (`src/world/capitalAlinor.js`, its measures from `src/world/capitalPlans.js` ALINOR): the Royal Palace on
 //! its three terraces, the bridges over the river, the harbour's quay and piers, the white walls and their towers.
 //! Metres from Alinor's anchor, x east, z south.
 
@@ -20,7 +20,7 @@ const DRESSED: Tex = [URBAN_ARCHIVE, urban_art::WHITE_ASHLAR];
 /// A ground tile's side: the bank's last tile, where the ground slopes to the river.
 const BANK_TILE: f64 = BLOCK_M / 16.0;
 
-// capitalPlans.js ALINOR.palace
+// src/world/capitalPlans.js ALINOR.palace
 const KEEP: f64 = 36.0;
 const KEEP_H: f64 = 30.0;
 const WING: [f64; 3] = [30.0, 20.0, 18.0];
@@ -324,7 +324,7 @@ pub fn towers() -> Vec<[f64; 2]> {
     out
 }
 
-/// Alinor's landmark models by id (tamrielCapitals.js CAPITAL_MODELS), as the model door builds them.
+/// Alinor's landmark models by id (src/world/tamrielCapitals.js CAPITAL_MODELS), as the model door builds them.
 pub fn build(id: u32) -> Option<MeshBuilder> {
     Some(match id {
         910130 => palace(),

@@ -1,4 +1,4 @@
-//! `systems/discovery.js`: what the player has found. The buildings of each town (PlayerGPS's discovered buildings:
+//! `src/systems/discovery.js`: what the player has found. The buildings of each town (PlayerGPS's discovered buildings:
 //! their names, a quest's override, the automap's own name, the last lockpick try), the places found by map id, the
 //! layout each town's records were made in, and the save's snapshot and restore.
 //!
@@ -74,7 +74,7 @@ pub fn town_book_of(loc: Option<&Value>) -> String {
     book_id(&region, &name, map_id)
 }
 
-/// `isHallMapId` (net/wire.js): an Elite hall's map id, in the world lane 0xf.
+/// `isHallMapId` (src/net/wire.js): an Elite hall's map id, in the world lane 0xf.
 pub fn is_hall_map_id(id: f64) -> bool {
     id.fract() == 0.0
         && id.abs() <= 9_007_199_254_740_991.0

@@ -14,7 +14,7 @@ pub enum Reposition {
     DirectionFromStartMarker,
 }
 
-/// A map pixel (world pixel coordinates: the ship's pixel is the Bay's own, from banking.js SHIP_COORDS).
+/// A map pixel (world pixel coordinates: the ship's pixel is the Bay's own, from src/systems/banking.js SHIP_COORDS).
 pub type Pixel = (f64, f64);
 
 /// A boarding remembered: the pixel and the scene position (`{ mapPixel, pos, compensationFree }`).

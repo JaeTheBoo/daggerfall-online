@@ -1,4 +1,4 @@
-//! The ship's name plaque (dfo_scene::sail_away::plaque) against shipPlaque.js (conformance/assets/scb_sea.mjs): the
+//! The ship's name plaque (dfo_scene::sail_away::plaque) against src/scenes/comeSailAway/shipPlaque.js (conformance/assets/scb_sea.mjs): the
 //! block lettering's picture byte for byte, and the board's fit on a hull made in code. Skips when the fixture is
 //! missing.
 

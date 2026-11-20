@@ -1,4 +1,4 @@
-//! The gate's rules against the JS: conformance/fixtures/wrules/gate.json (world/gate/gateClearance.js, gateSpew.js).
+//! The gate's rules against the JS: conformance/fixtures/wrules/gate.json (src/world/gate/gateClearance.js, src/world/gate/gateSpew.js).
 
 mod common;
 

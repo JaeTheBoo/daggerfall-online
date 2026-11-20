@@ -5,7 +5,7 @@
 
 use dfo_assets::sky::{SkyFile, SKY_FRAME_HEIGHT, SKY_FRAME_WIDTH};
 
-/// skyRenderer.js SKY_ANGLE_PER_PIXEL: one panorama row is this much elevation.
+/// src/render/skyRenderer.js SKY_ANGLE_PER_PIXEL: one panorama row is this much elevation.
 pub const SKY_ANGLE_PER_PIXEL: f32 = std::f32::consts::PI / 512.0;
 
 /// RGBA8 rows bottom-up (row 0 is the horizon), as the JS builds them.
@@ -21,7 +21,7 @@ pub struct SkyPanorama {
 }
 
 impl SkyPanorama {
-    /// skyRenderer.js buildFallbackSkyPanorama: the gradient drawn when SKY??.DAT is missing, horizon-light to
+    /// src/render/skyRenderer.js buildFallbackSkyPanorama: the gradient drawn when SKY??.DAT is missing, horizon-light to
     /// zenith-blue.
     pub fn fallback() -> SkyPanorama {
         let (w, h) = (512u32, 220u32);
@@ -44,14 +44,14 @@ impl SkyPanorama {
         }
     }
 
-    /// The elevation the strip covers (skyRenderer.js vSpan = height * SKY_ANGLE_PER_PIXEL).
+    /// The elevation the strip covers (src/render/skyRenderer.js vSpan = height * SKY_ANGLE_PER_PIXEL).
     pub fn v_span(&self) -> f32 {
         self.height as f32 * SKY_ANGLE_PER_PIXEL
     }
 }
 
 impl SkyPanorama {
-    /// skyRenderer.js buildDaySkyPanorama: the 1024-wide panorama for a day frame 0..63. Morning (n < 32) is
+    /// src/render/skyRenderer.js buildDaySkyPanorama: the 1024-wide panorama for a day frame 0..63. Morning (n < 32) is
     /// [east | west] of frame n; afternoon is [mirror(west) | mirror(east)] of frame 63 - n, so the sun side moves
     /// east to west. The clear colour is DFU's `colors.west[0]` (the horizon), the fill the west half's zenith texel.
     /// `None` when the frame is out of 0..63.
@@ -87,7 +87,7 @@ impl SkyPanorama {
         })
     }
 
-    /// skyRenderer.js buildNightSkyPanorama: a night IMG (NITE??I0.IMG through its palette, rows bottom-up, after
+    /// src/render/skyRenderer.js buildNightSkyPanorama: a night IMG (NITE??I0.IMG through its palette, rows bottom-up, after
     /// [`apply_night_stars`]) across both halves, its last column taking its neighbour's (LoadVanillaNightSky's seam
     /// fix).
     pub fn night(width: u32, height: u32, rgba: &[u8]) -> SkyPanorama {
@@ -117,18 +117,18 @@ fn rgb01(c: &[u8]) -> [f32; 3] {
     [c[0] as f32 / 255.0, c[1] as f32 / 255.0, c[2] as f32 / 255.0]
 }
 
-/// DFU's WeatherStyle as the sky reads it (world/weather.js skyOffsetForWeather): Normal 0, Rain1 4, Rain2 5,
+/// DFU's WeatherStyle as the sky reads it (src/world/weather.js skyOffsetForWeather): Normal 0, Rain1 4, Rain2 5,
 /// Snow1 6, Snow2 7.
 pub type WeatherStyle = i32;
 
-/// The SKY##.DAT index (world.js / exterior.js `sky.use`): the climate's sky base (dfo-assets' climate settings,
+/// The SKY##.DAT index (src/scenes/world.js / src/scenes/exterior.js `sky.use`): the climate's sky base (dfo-assets' climate settings,
 /// `sky_base`) plus the calendar season (Fall 0, Spring 1, Summer 2, Winter 3) in normal weather, else the weather
 /// style.
 pub fn sky_index(sky_base: i32, style: WeatherStyle, season: i32) -> i32 {
     sky_base + if style == 0 { season } else { style }
 }
 
-/// skyRenderer.js nightSkyImageName (LoadVanillaNightSky): NITE??I0.IMG for a sky index.
+/// src/render/skyRenderer.js nightSkyImageName (LoadVanillaNightSky): NITE??I0.IMG for a sky index.
 pub fn night_sky_image_name(sky_index: i32) -> String {
     let n = match sky_index {
         0..=7 => 3,
@@ -139,7 +139,7 @@ pub fn night_sky_image_name(sky_index: i32) -> String {
     format!("NITE{n:02}I0.IMG")
 }
 
-/// worldClock.js skyFrameForTime and shared.js skyFrameForWeatherTime: the day frame 0..63 for a minute of the day
+/// src/world/worldClock.js skyFrameForTime and src/scenes/shared.js skyFrameForWeatherTime: the day frame 0..63 for a minute of the day
 /// (dawn 06:00 to dusk 18:00 mapped onto 0..63), or `None` for the night sky. Bad weather (`style` != 0) has no clear
 /// night sky: DFU then draws day frame 0.
 pub fn sky_frame_for_time(minute_of_day: i32, style: WeatherStyle) -> Option<i32> {
@@ -153,11 +153,11 @@ pub fn sky_frame_for_time(minute_of_day: i32, style: WeatherStyle) -> Option<i32
     Some(((fraction * 63.0 + 0.5).floor() as i32).clamp(0, 63))
 }
 
-/// shared.js STAR_CHANCE and STAR_COLOR_INDICES (DaggerfallSky.cs's star pass).
+/// src/scenes/shared.js STAR_CHANCE and STAR_COLOR_INDICES (DaggerfallSky.cs's star pass).
 pub const STAR_CHANCE: f64 = 0.004;
 pub const STAR_COLOR_INDICES: [u8; 6] = [16, 32, 74, 105, 112, 120];
 
-/// shared.js applyNightStars (LoadVanillaNightSky :586-603): on the palette-index bitmap, before the palette, each
+/// src/scenes/shared.js applyNightStars (LoadVanillaNightSky :586-603): on the palette-index bitmap, before the palette, each
 /// index 17..31 becomes a star at STAR_CHANCE. The game keeps one `NetRandom::new(0)` for the sky's life, so a
 /// second night continues the same sequence.
 pub fn apply_night_stars(indices: &mut [u8], random: &mut NetRandom) {
@@ -168,7 +168,7 @@ pub fn apply_night_stars(indices: &mut [u8], random: &mut NetRandom) {
     }
 }
 
-/// .NET's System.Random (formats/netRuntime.js NetRandom): DFU's stars come from its sequence.
+/// .NET's System.Random (src/formats/netRuntime.js NetRandom): DFU's stars come from its sequence.
 #[derive(Clone, Debug)]
 pub struct NetRandom {
     seed: [i32; 56],

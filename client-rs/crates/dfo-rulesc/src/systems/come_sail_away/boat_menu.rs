@@ -1,4 +1,4 @@
-//! `systems/comeSailAway/csaBoatMenu.js`: one menu for a boat. The rows a boat's parts offer (the helm, boarding, the
+//! `src/systems/comeSailAway/csaBoatMenu.js`: one menu for a boat. The rows a boat's parts offer (the helm, boarding, the
 //! hold, the cabin and its door, packing her up, her style, status and position, and a naval ship's crew and orders),
 //! the row the pressed part starts on, the refusals, and which of her trigger parts a press acts through.
 //!

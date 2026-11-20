@@ -2,12 +2,12 @@
 //! `src/assets/jungle/source/`, the largest a tree is drawn, where it reads its sun, the far pictures' alpha cut, and
 //! the five species read and packed for the tree door. No ARENA2 is read.
 //!
-//! shortcut: the roadside pairs (jungleRoadside.js readPair) are not ported; the pack stands the species alone, as the
+//! shortcut: the roadside pairs (src/world/jungle/jungleRoadside.js readPair) are not ported; the pack stands the species alone, as the
 //! JS does when a pair will not read. Low Poly Trees' door's own rules are [`super::lpt_door`].
 
 use super::models::{jungle_files, pack_jungle_trees, read_jungle_species, Packed, JUNGLE_SPECIES};
 
-/// The largest a jungle tree is drawn, a share of the owner's (jungleNature.js JUNGLE.emergentScale's top).
+/// The largest a jungle tree is drawn, a share of the owner's (src/world/terrain/jungleNature.js JUNGLE.emergentScale's top).
 pub const JUNGLE_SCALE_MAX: f64 = 1.55;
 /// A jungle tree reads its sun this far up its own height (its crown), never at its root under the canopy.
 pub const JUNGLE_SUN_LIFT: f64 = 0.6;
@@ -16,7 +16,7 @@ pub const JUNGLE_TREE_SLOT: u32 = 1;
 /// Where the owner's files stand, from the repository root.
 pub const JUNGLE_SOURCE_DIR: &str = "src/assets/jungle/source";
 
-/// jungleTreesAssets.js JUNGLE_URLS: the owner's files by name, the five species' OBJ, MTL and picture and the
+/// src/systems/jungleTreesAssets.js JUNGLE_URLS: the owner's files by name, the five species' OBJ, MTL and picture and the
 /// three roadside pairs' OBJ and MTL.
 pub const JUNGLE_FILES: [&str; 21] = [
     "jungle_tree.obj",
@@ -42,7 +42,7 @@ pub const JUNGLE_FILES: [&str; 21] = [
     "pine2.mtl",
 ];
 
-/// jungleTreesAssets.js cutPicture: a decoded RGBA picture's alpha cut to 0 or 255, as a flat's.
+/// src/systems/jungleTreesAssets.js cutPicture: a decoded RGBA picture's alpha cut to 0 or 255, as a flat's.
 pub fn cut_picture(rgba: &mut [u8]) {
     for a in rgba.iter_mut().skip(3).step_by(4) {
         *a = if *a >= 128 { 255 } else { 0 };

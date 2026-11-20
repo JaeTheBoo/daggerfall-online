@@ -1,4 +1,4 @@
-//! Holds `dfo_sea::cargo` to tradeGoods.js and `dfo_sea::yard` to navalYard.js, bit for bit
+//! Holds `dfo_sea::cargo` to src/systems/naval/tradeGoods.js and `dfo_sea::yard` to src/systems/naval/navalYard.js, bit for bit
 //! (`fixtures/sea-cargo/`, written by `conformance/sea-cargo.fixture.mjs`).
 mod common;
 

@@ -131,7 +131,7 @@ pub fn unpack_tile(tx: f64, ty: f64, s: &Value) -> Option<Vec<(f64, f64)>> {
     Some(out)
 }
 
-// ---- bagLaw.js: what a character carries, counted ----
+// ---- src/net/bagLaw.js: what a character carries, counted ----
 
 /// `CARRIED_MAX`: the service's carried count of one material, at most.
 pub const CARRIED_MAX: f64 = STORES_MAX;

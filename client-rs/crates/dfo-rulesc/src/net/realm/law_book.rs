@@ -1,4 +1,4 @@
-//! The law book (`net/realm/lawBook.js`), the page's half: the crimes the realm keeps, the seat a crime was seen at,
+//! The law book (`src/net/realm/lawBook.js`), the page's half: the crimes the realm keeps, the seat a crime was seen at,
 //! a trial, and the lawful read of the book (its regions' maps of bounties, pardons and wanted counts).
 
 use serde_json::{json, Map, Value};
@@ -7,7 +7,7 @@ use super::kill_renown::REGIONS;
 use crate::js::{js_key_order, number_to_string, string_to_number};
 use crate::net::v::{is_safe, n, rec, undef};
 
-/// `LAW_CRIMES` (systems/crimes.js numbers): Pickpocketing, Theft, Attempted Breaking and Entering, Breaking and
+/// `LAW_CRIMES` (src/systems/crimes.js numbers): Pickpocketing, Theft, Attempted Breaking and Entering, Breaking and
 /// Entering, Assault, Murder.
 pub const LAW_CRIMES: [f64; 6] = [12.0, 13.0, 1.0, 3.0, 4.0, 5.0];
 /// `TRIED_CRIMES`: the law's crimes and Criminal Conspiracy.

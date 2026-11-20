@@ -5,7 +5,7 @@ use dfo_items::item::Item;
 use dfo_loot::generate::Gen;
 use serde_json::{json, Value};
 
-/// `characters/handWrapsIds.js` HAND_WRAPS_TEMPLATE.
+/// `src/characters/handWrapsIds.js` HAND_WRAPS_TEMPLATE.
 pub const HAND_WRAPS_TEMPLATE: i64 = 563;
 
 /// `HAND_WRAPS_TEMPLATES`: the row in DFU's ItemTemplates.txt columns.

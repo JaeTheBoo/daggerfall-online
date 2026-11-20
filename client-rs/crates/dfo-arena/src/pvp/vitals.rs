@@ -3,7 +3,7 @@
 //! referees (net/siege, net/wild) ask these of a fighter; the client builds its `vit` report from `DECLARE`.
 //!
 //! CLIENT-DECIDES: a report from an unflagged or unheard fighter sets both ledgers to the game's own word
-//! (`vitals_report`, pvpVitals.js `vitalsReport`), and the declarations (`use`) are the game's word that it drank or cast.
+//! (`vitals_report`, src/net/wild/pvpVitals.js `vitalsReport`), and the declarations (`use`) are the game's word that it drank or cast.
 
 use std::collections::BTreeMap;
 
@@ -252,7 +252,7 @@ pub fn vitals_of(f: &mut VitalFighter, now: f64) -> &mut Vitals {
     })
 }
 
-/// The regen since the ledgers last moved (pvpVitals.js `accrue`).
+/// The regen since the ledgers last moved (src/net/wild/pvpVitals.js `accrue`).
 fn accrue(fmax: f64, v: &mut Vitals, now: f64) {
     let s = max(0.0, now - v.at) / 1000.0;
     let from = v.at;
@@ -391,7 +391,7 @@ pub fn kit_landed(t: &mut VitalFighter, id: &str, now: f64, hp: Option<f64>, res
     }
 }
 
-/// The `vit` report's ledger fields (net/wire.js validVitIn): `mp` and `fp` shares (NaN for none), `use` declarations
+/// The `vit` report's ledger fields (src/net/wire.js validVitIn): `mp` and `fp` shares (NaN for none), `use` declarations
 /// (NaN for an entry that is not a number; None for no list).
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct VitReport {
@@ -427,7 +427,7 @@ impl Default for VitReportOpts {
 pub fn vitals_report(f: &mut VitalFighter, report: &VitReport, now: f64, o: &VitReportOpts) {
     let (_, v) = touch(f, now);
     if !o.flagged || !v.heard {
-        // CLIENT-DECIDES: the game's own magicka and fatigue anchor the relay's ledgers (pvpVitals.js `vitalsReport`)
+        // CLIENT-DECIDES: the game's own magicka and fatigue anchor the relay's ledgers (src/net/wild/pvpVitals.js `vitalsReport`)
         v.mp = if report.mp.is_finite() { share(report.mp) } else { VITAL_WHOLE };
         v.fp = if report.fp.is_finite() { share(report.fp) } else { VITAL_WHOLE };
         v.heard = true;

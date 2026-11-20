@@ -576,7 +576,7 @@ pub fn culture_at<'a>(culture: &'a str, home: Option<&str>, seed: f64) -> &'a st
     }
 }
 
-/// `provinceOfHome(home)`: the province a provinceFolk.js zone lies in; a province is its own.
+/// `provinceOfHome(home)`: the province a src/characters/provinceFolk.js zone lies in; a province is its own.
 pub fn province_of_home(home: Option<&str>) -> Option<String> {
     let h = home?;
     Some(
@@ -629,7 +629,7 @@ fn custom_weights(culture: &str, region: f64, c: &Ctx) -> Vec<f64> {
 }
 
 /// `regionName({ culture, gender, seed, region, home, classic })`: a person's name, their culture's customs as their
-/// region keeps them. `region` -1 for none; `home` a provinceFolk.js key (None on the Bay); `classic` Daggerfall's own
+/// region keeps them. `region` -1 for none; `home` a src/characters/provinceFolk.js key (None on the Bay); `classic` Daggerfall's own
 /// name (empty: never chosen). None for an unknown culture (the JS throws).
 pub fn region_name(
     culture: &str,
@@ -691,7 +691,7 @@ pub fn person_name(
     region_name(culture, gender, f64::from(seed), region, home, &classic)
 }
 
-/// `seededPersonName(seed, bank, gender, where)`: census.js's frame, DFRandom seeded with the person's own seed.
+/// `seededPersonName(seed, bank, gender, where)`: src/systems/livingWorld/census.js's frame, DFRandom seeded with the person's own seed.
 pub fn seeded_person_name(
     seed: f64,
     bank: f64,

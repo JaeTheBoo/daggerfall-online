@@ -9,39 +9,39 @@ use super::util::{b64url_decode, js_len, js_space, js_trim, text_decode};
 use crate::js::is_safe_integer;
 use crate::peer::util::get;
 
-/// safetyLaw.js `BLOCKS_MAX`: the most accounts one account may block.
+/// src/net/safety/safetyLaw.js `BLOCKS_MAX`: the most accounts one account may block.
 pub const BLOCKS_MAX: usize = 200;
-/// safetyLaw.js `REPORT_REASONS`.
+/// src/net/safety/safetyLaw.js `REPORT_REASONS`.
 pub const REPORT_REASONS: [&str; 6] = ["harassment", "hate", "sexual", "threat", "spam", "other"];
-/// safetyLaw.js `REPORT_LINES_MAX`.
+/// src/net/safety/safetyLaw.js `REPORT_LINES_MAX`.
 pub const REPORT_LINES_MAX: usize = 16;
-/// safetyLaw.js `REPORT_LINE_AGE_MS`.
+/// src/net/safety/safetyLaw.js `REPORT_LINE_AGE_MS`.
 pub const REPORT_LINE_AGE_MS: f64 = 24.0 * 3600.0 * 1000.0;
-/// safetyLaw.js `REPORT_LINE_AHEAD_MS`.
+/// src/net/safety/safetyLaw.js `REPORT_LINE_AHEAD_MS`.
 pub const REPORT_LINE_AHEAD_MS: f64 = 60_000.0;
-/// safetyLaw.js `REPORT_PICK_AGE_MS`: the page's own bound, an hour under the service's.
+/// src/net/safety/safetyLaw.js `REPORT_PICK_AGE_MS`: the page's own bound, an hour under the service's.
 pub const REPORT_PICK_AGE_MS: f64 = REPORT_LINE_AGE_MS - 3600.0 * 1000.0;
-/// safetyLaw.js `REPORT_NOTE_MAX`.
+/// src/net/safety/safetyLaw.js `REPORT_NOTE_MAX`.
 pub const REPORT_NOTE_MAX: usize = 200;
-/// safetyLaw.js `LADDER_MIN`: the mute each strike earns, minutes.
+/// src/net/safety/safetyLaw.js `LADDER_MIN`: the mute each strike earns, minutes.
 pub const LADDER_MIN: [f64; 3] = [30.0, 24.0 * 60.0, 7.0 * 24.0 * 60.0];
-/// safetyLaw.js `LADDER_BAN_AT`.
+/// src/net/safety/safetyLaw.js `LADDER_BAN_AT`.
 pub const LADDER_BAN_AT: usize = 3;
-/// safetyLaw.js `STRIKE_WINDOW_S`: ninety days.
+/// src/net/safety/safetyLaw.js `STRIKE_WINDOW_S`: ninety days.
 pub const STRIKE_WINDOW_S: f64 = 90.0 * 24.0 * 3600.0;
-/// safetyLaw.js `BAN_DAYS_MAX`.
+/// src/net/safety/safetyLaw.js `BAN_DAYS_MAX`.
 pub const BAN_DAYS_MAX: f64 = 365.0;
-/// safetyLaw.js `BAN_DAYS_DEFAULT`.
+/// src/net/safety/safetyLaw.js `BAN_DAYS_DEFAULT`.
 pub const BAN_DAYS_DEFAULT: f64 = 30.0;
-/// safetyLaw.js `BAN_FOREVER`: the last second of 9999.
+/// src/net/safety/safetyLaw.js `BAN_FOREVER`: the last second of 9999.
 pub const BAN_FOREVER: f64 = 253_402_300_799.0;
-/// safetyLaw.js `SAFETY_COMMANDS`.
+/// src/net/safety/safetyLaw.js `SAFETY_COMMANDS`.
 pub const SAFETY_COMMANDS: [&str; 13] = [
     "block", "unblock", "blocked", "report", "conduct", "rules", "ban", "unban", "strikes", "cases", "case", "dismiss",
     "modhelp",
 ];
 
-/// safetyLaw.js `reportReasonLabel` (English): a reason's label, or the word itself.
+/// src/net/safety/safetyLaw.js `reportReasonLabel` (English): a reason's label, or the word itself.
 pub fn report_reason_label(r: &str) -> &str {
     match r {
         "harassment" => "Harassment or bullying",
@@ -54,12 +54,12 @@ pub fn report_reason_label(r: &str) -> &str {
     }
 }
 
-/// identityToken.js `ID_RE`: an account id.
+/// src/net/identityToken.js `ID_RE`: an account id.
 fn id_ok(s: &str) -> bool {
     (4..=40).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
 }
 
-/// safetyLaw.js `reportShape`: `{ target, reason, note, lines }` - lines out of their day dropped, the same line
+/// src/net/safety/safetyLaw.js `reportShape`: `{ target, reason, note, lines }` - lines out of their day dropped, the same line
 /// twice once, in the order said - or `{ error }` in the service's refusal words.
 pub fn report_shape(body: &Value, now_ms: f64) -> Value {
     let err = |e: &str| json!({ "error": e });
@@ -110,13 +110,13 @@ pub fn report_shape(body: &Value, now_ms: f64) -> Value {
     json!({ "target": target, "reason": reason, "note": js_trim(note), "lines": out.into_iter().map(|(_, l)| l).collect::<Vec<_>>() })
 }
 
-/// safetyLaw.js `ladderMinutes`: the mute the next strike earns, given the strikes standing.
+/// src/net/safety/safetyLaw.js `ladderMinutes`: the mute the next strike earns, given the strikes standing.
 pub fn ladder_minutes(strikes: f64) -> f64 {
     let s = if strikes.is_nan() { 0.0 } else { strikes.trunc() };
     LADDER_MIN[s.clamp(0.0, (LADDER_MIN.len() - 1) as f64) as usize]
 }
 
-/// safetyLaw.js `banUntil`: when a ban of `days` (0 for good) ends, epoch seconds.
+/// src/net/safety/safetyLaw.js `banUntil`: when a ban of `days` (0 for good) ends, epoch seconds.
 pub fn ban_until(days: f64, now_s: f64) -> f64 {
     if days == 0.0 {
         BAN_FOREVER
@@ -125,12 +125,12 @@ pub fn ban_until(days: f64, now_s: f64) -> f64 {
     }
 }
 
-/// safetyLaw.js `banRangeText` (English).
+/// src/net/safety/safetyLaw.js `banRangeText` (English).
 pub fn ban_range_text() -> String {
     format!("A ban is 1 to {} days, or perm.", BAN_DAYS_MAX)
 }
 
-/// safetyLaw.js `orderKindOf`: "mute", "ban" or "staffcut", read off an order's body (never verified here), or None.
+/// src/net/safety/safetyLaw.js `orderKindOf`: "mute", "ban" or "staffcut", read off an order's body (never verified here), or None.
 pub fn order_kind_of(order: Option<&Value>) -> Option<&'static str> {
     let body = order?.as_str()?.split('.').nth(1)?;
     let raw = b64url_decode(body)?;
@@ -143,7 +143,7 @@ pub fn order_kind_of(order: Option<&Value>) -> Option<&'static str> {
     }
 }
 
-/// safetyLaw.js `modHelpLines` (English).
+/// src/net/safety/safetyLaw.js `modHelpLines` (English).
 pub const MOD_HELP_LINES: [&str; 7] = [
     "Moderators' commands:",
     "/mute <name> [minutes], /unmute <name> - stop a player chatting for a while, or allow it again",
@@ -154,7 +154,7 @@ pub const MOD_HELP_LINES: [&str; 7] = [
     "/dismiss <name> - close a case with no action; an automatic mute it caused is lifted",
 ];
 
-/// A command's usage line (safetyLaw.js `USAGE`, English); None for the commands that take no name.
+/// A command's usage line (src/net/safety/safetyLaw.js `USAGE`, English); None for the commands that take no name.
 fn usage(op: &str) -> Option<&'static str> {
     Some(match op {
         "block" => "Usage: /block <name> - hides their messages. /unblock <name> undoes it; /blocked lists them.",
@@ -183,7 +183,7 @@ fn last_word(s: &str) -> Option<(&str, &str)> {
     (!word.is_empty() && !head.is_empty() && !head.chars().any(line_end)).then_some((head, word))
 }
 
-/// safetyLaw.js `parseSafetyCommand`: a line read as a safety command (`{ op, name?, reason?, note?, days? }`, or
+/// src/net/safety/safetyLaw.js `parseSafetyCommand`: a line read as a safety command (`{ op, name?, reason?, note?, days? }`, or
 /// `{ error }` for one typed wrong), or None when it is not one. A name may hold spaces: a report's reason and a
 /// ban's length are the last word; the words after the first colon are the note or the reason.
 pub fn parse_safety_command(text: &str) -> Option<Value> {

@@ -4,10 +4,10 @@
 //! the foes' bodies are the drawing thread's and the host's.
 //!
 //! CLIENT-DECIDES:
-//! - riteHost.js:637 `chest`: with no home holding the stock, the casket's pieces are rolled here
+//! - src/scenes/riteHost.js:637 `chest`: with no home holding the stock, the casket's pieces are rolled here
 //!   (`riteChestItems(level(), rolls)`, `Math.random` by default) and seeded once the rite is broken. The server needs
 //!   the day, the character and its level, and should roll the chest itself.
-//! - riteHost.js:510 `counted`: the falls this character saw (`riteMemory` - slain by career, the Summoner's fall) are
+//! - src/scenes/riteHost.js:510 `counted`: the falls this character saw (`riteMemory` - slain by career, the Summoner's fall) are
 //!   kept in its own save and sent as the rite's word (`s`, `f`, `c`). The server needs the kills by the circle's tag
 //!   (`riteKillTag`), which the game server already hears.
 
@@ -89,7 +89,7 @@ fn keep_last<T>(rows: &mut Vec<(String, T)>, k: String, v: T) {
 }
 
 impl RiteWords {
-    /// `onBroken(w)`: the hub's word (`net/wire.js validRiteOut`) - broken, or (`k` "cl") cleared.
+    /// `onBroken(w)`: the hub's word (`src/net/wire.js validRiteOut`) - broken, or (`k` "cl") cleared.
     pub fn on_broken(&mut self, w: &Value) {
         let safe = |k: &str| w.get(k).and_then(Value::as_f64).filter(|x| is_safe_integer(*x));
         let (Some(d), Some(px), Some(py)) = (safe("d"), safe("px"), safe("py")) else { return };
@@ -408,7 +408,7 @@ pub struct RiteHost {
 }
 
 impl RiteHost {
-    /// The host's frame (riteHost.js `update`) at time `t`: the circle made or dropped, the foes tended, the faithful
+    /// The host's frame (src/scenes/riteHost.js `update`) at time `t`: the circle made or dropped, the foes tended, the faithful
     /// stood, the broken line said once, the pass at the window's end, and the word sent within reach.
     pub fn frame(&mut self, t: f64, f: &RiteFrame) -> Vec<RiteDo> {
         let mut out = Vec::new();

@@ -1,4 +1,4 @@
-//! `systems/rarityTier.js`: which rarity tiers a piece carries. A rolled tier (magic, rare, legendary) is Loot
+//! `src/systems/rarityTier.js`: which rarity tiers a piece carries. A rolled tier (magic, rare, legendary) is Loot
 //! Rarity's own; a stamped one adds the aetheric and the gilded.
 
 use serde_json::Value;

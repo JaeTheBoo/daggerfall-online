@@ -1,13 +1,13 @@
-//! A ship's living crew, drawn (scenes/naval/navalCrew.js): each hand carried out of her deck's frame by her mesh node,
+//! A ship's living crew, drawn (src/scenes/naval/navalCrew.js): each hand carried out of her deck's frame by her mesh node,
 //! turned to his walk, his sprite sized and flipped by dfo-mobiles' unit, his line over his head. The crew's walk on her
-//! deck (who stands where, the muster, the songs) is dfo-sea's `crew` (crewLife.js); how many stand is the server's.
+//! deck (who stands where, the muster, the songs) is dfo-sea's `crew` (src/systems/naval/crewLife.js); how many stand is the server's.
 
 /// A ship's crew stands within this of the eye (metres), and is kept to CREW_KEEP (a band, so it never flickers).
 pub const CREW_RANGE: f64 = 110.0;
 pub const CREW_KEEP: f64 = 130.0;
 /// A hand's line stands this far over his sprite's top (metres).
 pub const HEAD_LIFT: f64 = 0.25;
-/// navalDeck.js DECK_STEP: a people flat below her main deck by more than this is a rower, never a hand.
+/// src/systems/naval/navalDeck.js DECK_STEP: a people flat below her main deck by more than this is a rower, never a hand.
 pub const DECK_STEP: f64 = 0.4;
 
 /// Whether a crew at `d` metres from the eye stands, given whether it stands now (the band).
@@ -15,7 +15,7 @@ pub fn crew_in_range(d: f64, standing: bool) -> bool {
     d <= if standing { CREW_KEEP } else { CREW_RANGE }
 }
 
-/// A world point into her deck's frame (navalDeck.js `intoDeck`): through the inverse of her mesh node's matrix `m`
+/// A world point into her deck's frame (src/systems/naval/navalDeck.js `intoDeck`): through the inverse of her mesh node's matrix `m`
 /// (column-major, affine).
 pub fn into_deck(m: &[f64; 16], p: [f64; 3]) -> [f64; 3] {
     let (a00, a10, a20, a01, a11, a21, a02, a12, a22) = (m[0], m[1], m[2], m[4], m[5], m[6], m[8], m[9], m[10]);
@@ -30,7 +30,7 @@ pub fn into_deck(m: &[f64; 16], p: [f64; 3]) -> [f64; 3] {
     ]
 }
 
-/// A deck point out to the world (navalDeck.js `outOfDeck`).
+/// A deck point out to the world (src/systems/naval/navalDeck.js `outOfDeck`).
 pub fn out_of_deck(m: &[f64; 16], q: [f64; 3]) -> [f64; 3] {
     [
         m[0] * q[0] + m[4] * q[1] + m[8] * q[2] + m[12],

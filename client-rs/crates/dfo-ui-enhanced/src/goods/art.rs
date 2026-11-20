@@ -4,7 +4,7 @@
 //! Departure: the pictures themselves (`itemIconUrl`, `sheetCutUrl`, `spellIconPicture`, `paintFrame`) are the app's,
 //! handed in as `TexId`s; `itemLongName` is the item law's, and `item_name` takes its answer.
 
-/// `SPELL_ICON_COUNT` (systems/spell/spellMaker.js): the icons on ICON00I0.
+/// `SPELL_ICON_COUNT` (src/systems/spell/spellMaker.js): the icons on ICON00I0.
 pub const SPELL_ICON_COUNT: i64 = 69;
 /// `SPELL_ICON_ROW_COUNT`: twenty to a row.
 pub const SPELL_ICON_ROW_COUNT: i64 = 20;

@@ -383,7 +383,7 @@ pub fn current_objective(objectives: &[Objective]) -> Option<&str> {
     open.iter().find(|o| !o.optional).or(open.first()).map(|o| o.text.as_str())
 }
 
-/// questMarks.js constants.
+/// src/ui/quest/questMarks.js constants.
 pub const QUEST_MARK_CSS: &str = "#c9962c";
 pub const QUEST_LEGEND_TEXT: &str = "Quest";
 pub const QUEST_HIT_PX: f64 = 16.0;

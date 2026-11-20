@@ -1,4 +1,4 @@
-//! quest/localizedQuest.js parseLocalizedQuest against the JS: conformance/fixtures/rulesc/a_localized_quest.json.
+//! src/systems/quest/localizedQuest.js parseLocalizedQuest against the JS: conformance/fixtures/rulesc/a_localized_quest.json.
 
 mod common;
 

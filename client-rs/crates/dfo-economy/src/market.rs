@@ -19,9 +19,9 @@ pub const MARKET_ORDER_S: f64 = 7.0 * 86_400.0;
 pub const MARKET_LISTINGS_MAX: f64 = 30.0;
 /// Live buy orders an account may hold.
 pub const MARKET_ORDERS_MAX: f64 = 20.0;
-/// `marksLaw.js` MARKS_MAX: what one balance holds.
+/// `src/net/marksLaw.js` MARKS_MAX: what one balance holds.
 pub const MARKS_MAX: f64 = 10_000_000.0;
-/// `professionLaw.js` STORES_MAX: what one Stores holds of a material.
+/// `src/net/professionLaw.js` STORES_MAX: what one Stores holds of a material.
 pub const STORES_MAX: f64 = 5000.0;
 /// A listing's or an order's whole worth, at most.
 pub const MARKET_WORTH_MAX: f64 = MARKS_MAX;
@@ -65,7 +65,7 @@ pub const MARKET_HELD_MAX: f64 = 64.0;
 pub const GOOD_ARROW_TEMPLATE: i64 = 131;
 /// The most gold a character's sales hold for it uncollected.
 pub const MARKET_GOLD_HELD_MAX: f64 = 10.0 * MARKS_MAX;
-/// `recipeLaw.js` MASTERWORK: the best quality.
+/// `src/net/recipeLaw.js` MASTERWORK: the best quality.
 pub const MASTERWORK: f64 = 4.0;
 
 /// An auction stands this long (24 hours).
@@ -121,7 +121,7 @@ pub const CRAFTED_FAMILIES: [(&str, &str); 13] = [
     ("dishes", "Dishes"),
     ("jewellery", "Jewellery"),
 ];
-/// The Materials view's families: the Stores' own (`professionLaw.js` MATERIAL_FAMILIES).
+/// The Materials view's families: the Stores' own (`src/net/professionLaw.js` MATERIAL_FAMILIES).
 pub const MARKET_FAMILIES: [(&str, &str); 10] = [
     ("metals", "Ores and Metals"),
     ("wood", "Wood"),
@@ -221,7 +221,7 @@ pub fn market_quality_of(n: f64) -> f64 {
     }
 }
 
-/// A recipe as the market reads it (`recipeLaw.js` RECIPES): its id, its name, its family and its kind.
+/// A recipe as the market reads it (`src/net/recipeLaw.js` RECIPES): its id, its name, its family and its kind.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Recipe {
     pub id: String,
@@ -231,7 +231,7 @@ pub struct Recipe {
 }
 
 impl Recipe {
-    /// `recipeLaw.js` takesQuality: every piece but a kit, arrows, a siege work or a dish takes a quality.
+    /// `src/net/recipeLaw.js` takesQuality: every piece but a kit, arrows, a siege work or a dish takes a quality.
     pub fn takes_quality(&self) -> bool {
         !matches!(self.kind.as_str(), "kit" | "arrows" | "siege" | "dish")
     }
@@ -304,7 +304,7 @@ pub fn wear_ok(n: f64) -> bool {
     safe_int(n) && (1.0..=WEAR_WHOLE).contains(&n)
 }
 
-/// `provenanceOk` (`recipeLaw.js` PROVENANCE_RE): sixteen lower-case hex digits.
+/// `provenanceOk` (`src/net/recipeLaw.js` PROVENANCE_RE): sixteen lower-case hex digits.
 pub fn provenance_ok(p: &str) -> bool {
     p.len() == 16 && p.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
@@ -386,15 +386,15 @@ pub fn gold_text(n: f64) -> String {
     format!("{} gold", locale_en(n))
 }
 
-/// `marksLaw.js` marksText: "1,234 silver".
+/// `src/net/marksLaw.js` marksText: "1,234 silver".
 pub fn marks_text(n: f64) -> String {
     format!("{} silver", locale_en(n))
 }
 
-/// `wire.js` WORLD_PIXEL_BOUND: one axis of the world's grid is under this, either side of nought.
+/// `src/net/wire.js` WORLD_PIXEL_BOUND: one axis of the world's grid is under this, either side of nought.
 pub const WORLD_PIXEL_BOUND: f64 = 8192.0;
 
-/// `nodeLaw.js` pixelOk: a pixel of the world's grid (the Bay's and past it).
+/// `src/net/nodeLaw.js` pixelOk: a pixel of the world's grid (the Bay's and past it).
 pub fn pixel_ok(x: f64, y: f64) -> bool {
     safe_int(x) && safe_int(y) && x.abs() < WORLD_PIXEL_BOUND && y.abs() < WORLD_PIXEL_BOUND
 }
@@ -424,7 +424,7 @@ pub struct WitnessRow {
     pub at: f64,
 }
 
-/// `nodeLaw.js` WITNESS.confirm: the accounts that confirm an answer.
+/// `src/net/nodeLaw.js` WITNESS.confirm: the accounts that confirm an answer.
 pub const WITNESS_CONFIRM: usize = 3;
 
 /// A hub's pixel as the witnesses say it is (`hubPixel`).
@@ -435,7 +435,7 @@ pub struct HubPixel {
     pub confirmed: bool,
 }
 
-/// `nodeLaw.js` witnessedFact over hub reports: the confirmed report, else the one most accounts give; `None` with no
+/// `src/net/nodeLaw.js` witnessedFact over hub reports: the confirmed report, else the one most accounts give; `None` with no
 /// readable report. A dispute after the confirmation is not read: `factConfirmed` holds a disputed fact confirmed.
 fn witnessed_hub(rows: &[WitnessRow]) -> Option<((f64, f64), bool)> {
     let mut sorted: Vec<&WitnessRow> = rows.iter().filter(|r| parse_hub_report(&r.report).is_some()).collect();
@@ -614,7 +614,7 @@ pub fn auctionable(recipes: &[Recipe], recipe_id: &str, quality: f64) -> bool {
         && recipes.iter().find(|r| r.id == recipe_id).is_some_and(Recipe::takes_quality)
 }
 
-/// `marketCatalogue`'s order over the materials the registry names (`nodeLaw.js` material, each a JSON row with
+/// `marketCatalogue`'s order over the materials the registry names (`src/net/nodeLaw.js` material, each a JSON row with
 /// `family` and `tier`): by the families' order, then by tier, stable.
 pub fn market_catalogue(mut materials: Vec<Value>) -> Vec<Value> {
     let family = |m: &Value| {
@@ -676,15 +676,15 @@ pub fn stores_form(forms: &StoresForms, rec: &Value) -> bool {
     forms.contains(&format!("{g}:{t}")) || forms.contains(&format!("*:{t}"))
 }
 
-/// `realmTradeLaw.js` BOUND_TEMPLATES: the rows that bind every piece of their kind.
+/// `src/net/realm/realmTradeLaw.js` BOUND_TEMPLATES: the rows that bind every piece of their kind.
 pub const BOUND_TEMPLATES: [i64; 10] = [570, 571, 572, 575, 577, 580, 582, 1820, 2000, 2001];
-/// `realmTradeLaw.js` GOLD_PIECES_TEMPLATE.
+/// `src/net/realm/realmTradeLaw.js` GOLD_PIECES_TEMPLATE.
 pub const GOLD_PIECES_TEMPLATE: i64 = 276;
-/// `realmTradeLaw.js` VALUE_IS_IDENTITY_TEMPLATES: the letter of credit.
+/// `src/net/realm/realmTradeLaw.js` VALUE_IS_IDENTITY_TEMPLATES: the letter of credit.
 pub const VALUE_IS_IDENTITY_TEMPLATES: [i64; 1] = [275];
-/// `realmTradeLaw.js` BOAT_TEMPLATES: a boat's parts and deed.
+/// `src/net/realm/realmTradeLaw.js` BOAT_TEMPLATES: a boat's parts and deed.
 pub const BOAT_TEMPLATES: [i64; 2] = [1320, 1321];
-/// `bagLaw.js` BAG_TEMPLATE: the Materials Bag.
+/// `src/net/bagLaw.js` BAG_TEMPLATE: the Materials Bag.
 pub const BAG_TEMPLATE: i64 = 600;
 
 fn template_of(rec: &Value) -> Option<i64> {
@@ -692,7 +692,7 @@ fn template_of(rec: &Value) -> Option<i64> {
     (safe_int(t)).then_some(t as i64)
 }
 
-/// `realmTradeLaw.js` boundRecord: its own mark, or its row's.
+/// `src/net/realm/realmTradeLaw.js` boundRecord: its own mark, or its row's.
 pub fn bound_record(rec: &Value) -> bool {
     rec.get("bound") == Some(&Value::Bool(true)) || template_of(rec).is_some_and(|t| BOUND_TEMPLATES.contains(&t))
 }
@@ -710,9 +710,9 @@ fn group_is(rec: &Value, g: &str) -> bool {
     rec.get("group").and_then(Value::as_str) == Some(g)
 }
 
-// shortcut: private copy of src/net/realm/realmTradeLaw.js:tradeableRecord (and bagLaw.js isBagItem), dedupe when a
+// shortcut: private copy of src/net/realm/realmTradeLaw.js:tradeableRecord (and src/net/bagLaw.js isBagItem), dedupe when a
 // realm-trade crate ports it
-/// `realmTradeLaw.js` tradeableRecord: may this record leave in a trade.
+/// `src/net/realm/realmTradeLaw.js` tradeableRecord: may this record leave in a trade.
 pub fn tradeable_record(rec: &Value) -> bool {
     if !rec.is_object() {
         return false;

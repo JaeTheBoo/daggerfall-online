@@ -7,7 +7,7 @@
 use crate::makers::js::{cos, sin};
 use std::f64::consts::PI;
 
-/// oceanHoles.js SURFACE_MIASMA_MAX_PARTICLES, _LIFETIME, _EMISSION_RATE.
+/// src/world/oceanHoles.js SURFACE_MIASMA_MAX_PARTICLES, _LIFETIME, _EMISSION_RATE.
 pub const SURFACE_MIASMA_MAX_PARTICLES: f64 = 72.0;
 pub const SURFACE_MIASMA_LIFETIME: f64 = 30.0;
 pub const SURFACE_MIASMA_EMISSION_RATE: f64 = 2.0;

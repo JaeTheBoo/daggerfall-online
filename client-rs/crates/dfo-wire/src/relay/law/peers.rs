@@ -6,15 +6,15 @@ use super::num;
 use crate::relay::limits::{CHAT_ITEMS_BYTES, CHAT_ITEMS_MAX, CHAT_ITEM_MAX};
 use crate::relay::{finite, integer, js_len, safe_int};
 
-/// `wire.js` LIVE_EVENTS.
+/// `src/net/wire.js` LIVE_EVENTS.
 const LIVE_EVENTS: [&str; 4] = ["dread", "sunbaby", "rocket", "newera"];
 
-/// `dice.js` bounds.
+/// `src/net/dice.js` bounds.
 const ROLL_DICE_MAX: f64 = 10.0;
 const ROLL_SIDES_MAX: f64 = 1000.0;
 const ROLL_MOD_MAX: f64 = 1000.0;
 
-/// `identityToken.js` TITLES.
+/// `src/net/identityToken.js` TITLES.
 const TITLES: [&str; 83] = [
     "founder",
     "developer",
@@ -100,7 +100,7 @@ const TITLES: [&str; 83] = [
     "numidiumecho",
     "coldharbour",
 ];
-/// `identityToken.js` SEAT_TITLES and CHAPTER_TITLES: the titles that carry a `ts` claim (`titleClaimed`).
+/// `src/net/identityToken.js` SEAT_TITLES and CHAPTER_TITLES: the titles that carry a `ts` claim (`titleClaimed`).
 const CLAIMED_TITLES: [&str; 10] = [
     "warden",
     "protector",
@@ -113,7 +113,7 @@ const CLAIMED_TITLES: [&str; 10] = [
     "highmaster",
     "seasonmaster",
 ];
-/// `identityToken.js` GLYPHS.
+/// `src/net/identityToken.js` GLYPHS.
 const GLYPHS: [&str; 34] = [
     "sprout",
     "dev",
@@ -150,9 +150,9 @@ const GLYPHS: [&str; 34] = [
     "cog",
     "coldharbour",
 ];
-/// `identityToken.js` GLYPHS_MAX.
+/// `src/net/identityToken.js` GLYPHS_MAX.
 const GLYPHS_MAX: usize = GLYPHS.len();
-/// `identityToken.js` AURAS.
+/// `src/net/identityToken.js` AURAS.
 const AURAS: [&str; 21] = [
     "dagonfire",
     "oblivionward",
@@ -176,7 +176,7 @@ const AURAS: [&str; 21] = [
     "aetherwings",
     "vampirichaze",
 ];
-/// `identityToken.js` ICONS.
+/// `src/net/identityToken.js` ICONS.
 const ICONS: [&str; 16] = [
     "tallowskull",
     "twinmoons",
@@ -195,15 +195,15 @@ const ICONS: [&str; 16] = [
     "whitegold",
     "guildcrest",
 ];
-/// `identityToken.js` RENOWN_MAX.
+/// `src/net/identityToken.js` RENOWN_MAX.
 const RENOWN_MAX: f64 = 50.0;
-/// `heraldryLaw.js` HERALDRY_COLOURS.length.
+/// `src/net/heraldryLaw.js` HERALDRY_COLOURS.length.
 const HERALDRY_COLOURS_LEN: f64 = 16.0;
-/// `armoryLaw.js` ARMORY_PIECES' codes, by slot (head, torso, arms, legs, weapon).
+/// `src/net/armoryLaw.js` ARMORY_PIECES' codes, by slot (head, torso, arms, legs, weapon).
 const ARMORY_CODES: [&[u8]; 5] = [b"ab", b"ab", b"abcd", b"ab", b"ab"];
-/// `effectLaw.js` EFFECTS' codes, by slot (kill, portal, mount).
+/// `src/net/effectLaw.js` EFFECTS' codes, by slot (kill, portal, mount).
 const EFFECT_CODES: [&[u8]; 3] = [b"abcd", b"abcd", b"abcd"];
-/// `houseLaw.js` bounds.
+/// `src/net/houseLaw.js` bounds.
 const HOUSE_NAME_MAX: usize = 24;
 const HOUSE_GIVEN_MAX: usize = 20;
 const HOUSE_GEN_MAX: f64 = 20.0;
@@ -252,7 +252,7 @@ fn js_number(f: f64) -> String {
     dfo_js::num_str(f)
 }
 
-/// `wire.js` validChatItem: a plain object of 1..48 keys, each 1..128 units and not `__proto__`, whose JSON fits
+/// `src/net/wire.js` validChatItem: a plain object of 1..48 keys, each 1..128 units and not `__proto__`, whose JSON fits
 /// CHAT_ITEM_MAX.
 pub(crate) fn valid_chat_item(v: &Value) -> bool {
     let Value::Object(o) = v else { return false };
@@ -265,7 +265,7 @@ pub(crate) fn valid_chat_item(v: &Value) -> bool {
     json_len(v) <= CHAT_ITEM_MAX as usize
 }
 
-/// `wire.js` validChatItems: one to CHAT_ITEMS_MAX items, each a chat item, their JSON within CHAT_ITEMS_BYTES.
+/// `src/net/wire.js` validChatItems: one to CHAT_ITEMS_MAX items, each a chat item, their JSON within CHAT_ITEMS_BYTES.
 pub fn valid_chat_items(v: &Value) -> Value {
     let Value::Array(a) = v else {
         return Value::Null;
@@ -286,7 +286,7 @@ pub fn valid_chat_items(v: &Value) -> Value {
     v.clone()
 }
 
-/// `dice.js` validRollSpec: {n, m, k} integers in the bounds.
+/// `src/net/dice.js` validRollSpec: {n, m, k} integers in the bounds.
 pub(crate) fn valid_roll_spec(s: &Value) -> Option<(f64, f64, f64)> {
     let n = integer(s.get("n")).filter(|n| (1.0..=ROLL_DICE_MAX).contains(n))?;
     let m = integer(s.get("m")).filter(|m| (2.0..=ROLL_SIDES_MAX).contains(m))?;
@@ -294,7 +294,7 @@ pub(crate) fn valid_roll_spec(s: &Value) -> Option<(f64, f64, f64)> {
     Some((n, m, k))
 }
 
-/// `dice.js` validRoll: the spec's law, n dice each 1..m, the total their sum plus k.
+/// `src/net/dice.js` validRoll: the spec's law, n dice each 1..m, the total their sum plus k.
 pub fn valid_roll(v: &Value) -> Value {
     let ok = (|| {
         let (n, m, k) = valid_roll_spec(v)?;
@@ -308,18 +308,18 @@ pub fn valid_roll(v: &Value) -> Value {
     Value::Bool(ok.is_some())
 }
 
-/// `wire.js` validLiveEvent: a known event word and a positive safe-integer stamp.
+/// `src/net/wire.js` validLiveEvent: a known event word and a positive safe-integer stamp.
 pub fn valid_live_event(v: &Value) -> Value {
     let ok = word_of(v.get("kind"), &LIVE_EVENTS).is_some() && safe_int(v.get("at")).is_some_and(|at| at > 0);
     Value::Bool(ok)
 }
 
-/// `wire.js` mutedUntilOf: a `muted` frame's `until`, a safe integer from 0, or null.
+/// `src/net/wire.js` mutedUntilOf: a `muted` frame's `until`, a safe integer from 0, or null.
 pub fn muted_until_of(v: &Value) -> Value {
     safe_int(v.get("until")).filter(|u| *u >= 0).map_or(Value::Null, Value::from)
 }
 
-/// `identityToken.js` seatTitleClaimOk: [seat key 0..2^32-1, Season 0..9999].
+/// `src/net/identityToken.js` seatTitleClaimOk: [seat key 0..2^32-1, Season 0..9999].
 fn seat_title_claim(ts: Option<&Value>) -> Option<(i64, i64)> {
     let ts = ts?.as_array().filter(|a| a.len() == 2)?;
     let key = safe_int(ts.first()).filter(|k| (0..=0xffff_ffff).contains(k))?;
@@ -327,7 +327,7 @@ fn seat_title_claim(ts: Option<&Value>) -> Option<(i64, i64)> {
     Some((key, season))
 }
 
-/// `wire.js` readBadge: `{title, glyphs, ts?}`, the title and glyphs checked against their vocabularies.
+/// `src/net/wire.js` readBadge: `{title, glyphs, ts?}`, the title and glyphs checked against their vocabularies.
 pub fn read_badge(v: &Value) -> Value {
     let title = word_of(v.get("title"), &TITLES);
     let mut glyphs: Vec<&str> = Vec::new();
@@ -356,7 +356,7 @@ pub fn read_badge(v: &Value) -> Value {
     Value::Object(out)
 }
 
-/// `wire.js` readAura: a known aura word, or null.
+/// `src/net/wire.js` readAura: a known aura word, or null.
 pub fn read_aura(v: &Value) -> Value {
     word_of(v.get("au"), &AURAS).map_or(Value::Null, Value::from)
 }
@@ -383,7 +383,7 @@ fn kit_ok(kit: Option<&Value>, codes: &[&[u8]]) -> bool {
     any
 }
 
-/// `wire.js` readArmory: an Aura Armory kit of known pieces (`armoryLaw.js` armoryKitOk), or null.
+/// `src/net/wire.js` readArmory: an Aura Armory kit of known pieces (`src/net/armoryLaw.js` armoryKitOk), or null.
 pub fn read_armory(v: &Value) -> Value {
     let ak = v.get("ak");
     if kit_ok(ak, &ARMORY_CODES) {
@@ -393,7 +393,7 @@ pub fn read_armory(v: &Value) -> Value {
     }
 }
 
-/// `wire.js` readEffects: an effects kit of known effects (`effectLaw.js` effectKitOk), or null.
+/// `src/net/wire.js` readEffects: an effects kit of known effects (`src/net/effectLaw.js` effectKitOk), or null.
 pub fn read_effects(v: &Value) -> Value {
     let fx = v.get("fx");
     if kit_ok(fx, &EFFECT_CODES) {
@@ -403,12 +403,12 @@ pub fn read_effects(v: &Value) -> Value {
     }
 }
 
-/// `wire.js` readIcon: a known profile icon word, or null.
+/// `src/net/wire.js` readIcon: a known profile icon word, or null.
 pub fn read_icon(v: &Value) -> Value {
     word_of(v.get("pi"), &ICONS).map_or(Value::Null, Value::from)
 }
 
-/// `wire.js` readRibbon: two different whole indexes of HERALDRY_COLOURS (`heraldryLaw.js` ribbonClaimOk), or null.
+/// `src/net/wire.js` readRibbon: two different whole indexes of HERALDRY_COLOURS (`src/net/heraldryLaw.js` ribbonClaimOk), or null.
 pub fn read_ribbon(v: &Value) -> Value {
     let Some(rb) = v.get("rb").and_then(Value::as_array).filter(|a| a.len() == 2) else {
         return Value::Null;
@@ -420,12 +420,12 @@ pub fn read_ribbon(v: &Value) -> Value {
     }
 }
 
-/// `wire.js` readRenown: a level 1..RENOWN_MAX (`identityToken.js` renownIssuable), or null.
+/// `src/net/wire.js` readRenown: a level 1..RENOWN_MAX (`src/net/identityToken.js` renownIssuable), or null.
 pub fn read_renown(v: &Value) -> Value {
     safe_int(v.get("lv")).filter(|lv| (1.0..=RENOWN_MAX).contains(&(*lv as f64))).map_or(Value::Null, Value::from)
 }
 
-/// `wire.js` readGuildTag: a tag of 2..4 of A-Z0-9 (`guildLaw.js` GUILD_TAG_RE), or null.
+/// `src/net/wire.js` readGuildTag: a tag of 2..4 of A-Z0-9 (`src/net/guild/guildLaw.js` GUILD_TAG_RE), or null.
 pub fn read_guild_tag(v: &Value) -> Value {
     let ok = |s: &&str| (2..=4).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_uppercase() || b.is_ascii_digit());
     v.get("gt").and_then(Value::as_str).filter(ok).map_or(Value::Null, Value::from)
@@ -444,7 +444,7 @@ fn is_letter(c: char) -> bool {
             | 0x24b6..=0x24e9 | 0x1f130..=0x1f149 | 0x1f150..=0x1f169 | 0x1f170..=0x1f189)
 }
 
-/// `houseLaw.js` nameOk: a letter, then letters, apostrophes, hyphens and single spaces, not ending on one of those.
+/// `src/net/houseLaw.js` nameOk: a letter, then letters, apostrophes, hyphens and single spaces, not ending on one of those.
 fn name_ok(v: &Value, max: usize) -> bool {
     let Some(s) = v.as_str() else { return false };
     let len = js_len(s);
@@ -457,7 +457,7 @@ fn name_ok(v: &Value, max: usize) -> bool {
         && !s.ends_with([' ', '\'', '-'])
 }
 
-/// `houseLaw.js` readHouse: `{hn, hc?, hb?, hg?}` when it fits houseClaimOk, or null.
+/// `src/net/houseLaw.js` readHouse: `{hn, hc?, hb?, hg?}` when it fits houseClaimOk, or null.
 pub fn read_house(v: &Value) -> Value {
     let Value::Object(row) = v else {
         return Value::Null;
@@ -491,7 +491,7 @@ pub fn read_house(v: &Value) -> Value {
     Value::Object(h)
 }
 
-/// `wire.js` subOf: the account id (`ID_RE`: 4..40 of A-Za-z0-9_-) a row carries, or null.
+/// `src/net/wire.js` subOf: the account id (`ID_RE`: 4..40 of A-Za-z0-9_-) a row carries, or null.
 pub fn sub_of(v: &Value) -> Value {
     let ok = |s: &&str| {
         (4..=40).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')

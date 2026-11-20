@@ -9,7 +9,7 @@ use serde::Serialize;
 const CENTER_TOKEN: &str = "<ce>";
 const SPLIT_TOKEN: &str = "<--->";
 
-/// How a token lays out (`Formatting` in message.js).
+/// How a token lays out (`Formatting` in src/systems/quest/message.js).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Formatting {

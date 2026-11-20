@@ -1,7 +1,7 @@
-//! The gathering nodes' looks: a vein's or a boulder's ore and stone (scenes/mineHost.js), an herb patch
-//! (herbHost.js) and a tree, its stump and its fall (treeHost.js). Each answer is where a node's flats stand, what they
+//! The gathering nodes' looks: a vein's or a boulder's ore and stone (src/scenes/mineHost.js), an herb patch
+//! (src/scenes/herbHost.js) and a tree, its stump and its fall (src/scenes/treeHost.js). Each answer is where a node's flats stand, what they
 //! wear and how the hand's tool swings. Which nodes stand on a day, their tiers, what E may do at them and what a
-//! strike yields are the law's (net/nodeLaw.js, the plans): left for dfo-scenerules.
+//! strike yields are the law's (src/net/nodeLaw.js, the plans): left for dfo-scenerules.
 
 use std::f64::consts::PI;
 
@@ -379,7 +379,7 @@ mod tests {
 
     #[test]
     fn trees_fall_and_mark() {
-        // treeHost.js jungleTreeMark({ jungle: 0, js: 1.25 }) gave pull 10.975: species 0 hangs to the ground, foot 8.3.
+        // src/scenes/treeHost.js jungleTreeMark({ jungle: 0, js: 1.25 }) gave pull 10.975: species 0 hangs to the ground, foot 8.3.
         let m = jungle_tree_mark(1.44, 8.3, true, 1.25);
         assert!((m.pull.unwrap() - 10.975).abs() < 1e-12 && m.w == 2.6 && m.h == 3.4);
         assert_eq!(stump_record(506), Some(19));

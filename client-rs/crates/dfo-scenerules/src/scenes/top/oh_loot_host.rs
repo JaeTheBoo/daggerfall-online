@@ -1,4 +1,4 @@
-//! The abyss's loot upgrade (`ohLootHost.js`): a pile or a corpse rolled in the dungeon while the abyss asks for it
+//! The abyss's loot upgrade (`src/scenes/ohLootHost.js`): a pile or a corpse rolled in the dungeon while the abyss asks for it
 //! takes dfo-loot `upgrade_abyss_loot` (the game server's rolls take it too).
 
 /// `ohUpgrade`'s gate: only a dungeon's roll, and only while the abyss says to upgrade (asked only then).

@@ -12,7 +12,7 @@ use crate::shared::{js, round};
 
 /// Gold a level, before the dice's variation.
 pub const DELVE_VAULT_GOLD_PER_LEVEL: f64 = 40.0;
-/// An elite dungeon's loot quality (`spawnedDungeons.js ELITE_LOOT_QUALITY_MULT`).
+/// An elite dungeon's loot quality (`src/world/spawnedDungeons.js ELITE_LOOT_QUALITY_MULT`).
 pub const ELITE_LOOT_QUALITY_MULT: f64 = 1.2;
 /// The luck a vault's source is read at.
 pub const VAULT_LUCK: f64 = 50.0;

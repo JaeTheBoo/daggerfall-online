@@ -13,22 +13,22 @@ use super::law::{gate_spot_local, omen_ring, pick_gate_pixel, pick_gate_region, 
 const W: usize = 1000;
 const H: usize = 500;
 
-/// mapsFile.js LOCATION_TYPES TownCity, TownHamlet, TownVillage: the towns a gate may be reached from.
+/// src/formats/mapsFile.js LOCATION_TYPES TownCity, TownHamlet, TownVillage: the towns a gate may be reached from.
 pub const GATE_TOWN_TYPES: [f64; 3] = [0.0, 1.0, 2.0];
 /// How far from its town a gate may stand, map pixels (Chebyshev).
 pub const GATE_TOWN_MIN_PX: i64 = 2;
 pub const GATE_TOWN_MAX_PX: i64 = 4;
 /// A region needs at least this many suitable pixels to hold a gate.
 pub const GATE_REGION_MIN_PIXELS: usize = 24;
-/// mapsTables.js BAY_REGION_COUNT.
+/// src/formats/mapsTables.js BAY_REGION_COUNT.
 pub const BAY_REGION_COUNT: f64 = 62.0;
-/// wildZone.js WILD_REGION: Cyrodiil's region, the open zone, where no world event stands.
+/// src/systems/wild/wildZone.js WILD_REGION: Cyrodiil's region, the open zone, where no world event stands.
 pub const WILD_REGION: f64 = 70.0;
-/// mapsTables.js CLIMATES.Ocean.
+/// src/formats/mapsTables.js CLIMATES.Ocean.
 pub const CLIMATE_OCEAN: f64 = 223.0;
-/// terrainSampler.js BASE_HEIGHT_SCALE.
+/// src/world/terrain/terrainSampler.js BASE_HEIGHT_SCALE.
 pub const BASE_HEIGHT_SCALE: f64 = 8.0;
-/// terrainSampler.js SCALED_OCEAN_ELEVATION: `Math.fround(3.4 * 8)`.
+/// src/world/terrain/terrainSampler.js SCALED_OCEAN_ELEVATION: `Math.fround(3.4 * 8)`.
 pub const SCALED_OCEAN_ELEVATION: f64 = 27.200_000_762_939_453;
 
 /// `politicClaimed`: is a politic value one of the Bay's provinces (or DFU's Wrothgarian 128 + 105)?
@@ -59,7 +59,7 @@ pub struct MapRow {
     pub location_type: f64,
 }
 
-/// The Bay's map as the scan reads it (formats/mapsFile.js and the WOODS heights).
+/// The Bay's map as the scan reads it (src/formats/mapsFile.js and the WOODS heights).
 pub trait BayMaps {
     fn region_count(&self) -> usize;
     /// A region's location table and names, `None` for a region with none.
@@ -75,7 +75,7 @@ pub trait BayMaps {
     fn height_at(&self, _x: usize, _y: usize) -> Option<f64> {
         None
     }
-    /// world/spawnedDungeons.js `spawnsDungeon(salt, x, y)`.
+    /// src/world/spawnedDungeons.js `spawnsDungeon(salt, x, y)`.
     fn spawns_dungeon(&self, x: usize, y: usize) -> bool;
 }
 
@@ -254,7 +254,7 @@ pub struct GateSite {
     pub place: String,
 }
 
-/// `findGateSite`: a day's site on the Bay's scan, or `None`. `region_names` mapsTables.js REGION_NAMES.
+/// `findGateSite`: a day's site on the Bay's scan, or `None`. `region_names` src/formats/mapsTables.js REGION_NAMES.
 pub fn find_gate_site(day: f64, scan: &GateScan, region_names: &[&str]) -> Option<GateSite> {
     let region = pick_gate_region(day, &gate_regions(scan))?;
     let id = pick_gate_pixel(day, scan.by_region.get(&(region as i64))?)?;
@@ -287,18 +287,18 @@ pub fn find_gate_site(day: f64, scan: &GateScan, region_names: &[&str]) -> Optio
     })
 }
 
-/// worldGrid.js WORLD_PIXEL_SPAN: a pixel the world holds lies within this of the Bay's corner.
+/// src/world/worldWide/worldGrid.js WORLD_PIXEL_SPAN: a pixel the world holds lies within this of the Bay's corner.
 pub const WORLD_PIXEL_SPAN: i64 = 8192;
 const SIDE: i64 = 2 * WORLD_PIXEL_SPAN;
-/// worldGrid.js `inWorldGrid`.
+/// src/world/worldWide/worldGrid.js `inWorldGrid`.
 pub fn in_world_grid(px: i64, py: i64) -> bool {
     px.abs() < WORLD_PIXEL_SPAN && py.abs() < WORLD_PIXEL_SPAN
 }
-/// worldGrid.js `worldPixelKey`.
+/// src/world/worldWide/worldGrid.js `worldPixelKey`.
 pub fn world_pixel_key(px: i64, py: i64) -> i64 {
     (py + WORLD_PIXEL_SPAN) * SIDE + (px + WORLD_PIXEL_SPAN)
 }
-/// worldGrid.js `worldPixelOfKey`.
+/// src/world/worldWide/worldGrid.js `worldPixelOfKey`.
 pub fn world_pixel_of_key(key: i64) -> (i64, i64) {
     (key.rem_euclid(SIDE) - WORLD_PIXEL_SPAN, key.div_euclid(SIDE) - WORLD_PIXEL_SPAN)
 }
@@ -306,7 +306,7 @@ const BAY_AREA_COUNT: i64 = 62;
 const THEATRE_SLOTS: i64 = 16;
 const DISTRICTS_ACROSS: i64 = (2 * WORLD_PIXEL_SPAN + 95) / 96;
 const AREA_COUNT: i64 = BAY_AREA_COUNT + THEATRE_SLOTS * DISTRICTS_ACROSS * DISTRICTS_ACROSS;
-/// worldGrid.js `theatreOfArea`.
+/// src/world/worldWide/worldGrid.js `theatreOfArea`.
 pub fn theatre_of_area(a: i64) -> i64 {
     if !(0..AREA_COUNT).contains(&a) {
         -1
@@ -316,11 +316,11 @@ pub fn theatre_of_area(a: i64) -> i64 {
         (a - BAY_AREA_COUNT) % THEATRE_SLOTS + 1
     }
 }
-/// worldGrid.js `isBayArea`.
+/// src/world/worldWide/worldGrid.js `isBayArea`.
 pub fn is_bay_area(a: i64) -> bool {
     (0..BAY_AREA_COUNT).contains(&a)
 }
-/// mapsTables.js `regionOfTheatre`: a province's region (61 + t), -1 for none.
+/// src/formats/mapsTables.js `regionOfTheatre`: a province's region (61 + t), -1 for none.
 pub fn region_of_theatre(t: i64) -> i64 {
     if (1..=9).contains(&t) {
         BAY_AREA_COUNT - 1 + t
@@ -505,7 +505,7 @@ pub fn theatre_gate_areas(scan: &TheatreGateScan) -> Vec<f64> {
         .collect()
 }
 
-/// `findTheatreGateSite`: a theatre's gate's site by its number, or `None`. `area_name` worldGrid.js `areaName`.
+/// `findTheatreGateSite`: a theatre's gate's site by its number, or `None`. `area_name` src/world/worldWide/worldGrid.js `areaName`.
 pub fn find_theatre_gate_site(n: f64, scan: &TheatreGateScan, area_name: &dyn Fn(i64) -> String) -> Option<GateSite> {
     let area = pick_gate_region(n, &theatre_gate_areas(scan))? as i64;
     let k = pick_gate_pixel(n, scan.by_area.get(&area)?)? as i64;

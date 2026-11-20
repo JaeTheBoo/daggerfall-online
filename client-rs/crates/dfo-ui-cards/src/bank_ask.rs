@@ -1,4 +1,4 @@
-//! The bank's acts through a home's realm (bankActAsk.js): which act a bank transaction asks for, and the ship buy.
+//! The bank's acts through a home's realm (src/ui/bankActAsk.js): which act a bank transaction asks for, and the ship buy.
 //! The realm's acts and their answers are the server's (realmActs); this answers the request to send.
 
 /// `BANK_ACT_OF_TYPE`: a bank transaction's act, by DFU's TransactionType name.

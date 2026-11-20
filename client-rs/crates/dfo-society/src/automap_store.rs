@@ -2,7 +2,7 @@
 //! their save, the reveal scans, the entrance beacon, notes, teleporter links, the trail and console answers. No
 //! drawing. [`AutomapStore`] is the JS's one module-wide store; the caller sets the map-keep setting (0..100).
 //!
-//! CLIENT-DECIDES: a mate's revealed rows are taken on the client's word (automap.js:1176 `mergePartyAutomap`);
+//! CLIENT-DECIDES: a mate's revealed rows are taken on the client's word (src/systems/automap/automap.js:1176 `mergePartyAutomap`);
 //! the relay forwards them unchecked.
 
 use crate::automap::{AutomapModel, AABB_TOLERANCE};
@@ -21,7 +21,7 @@ pub const FLOOR_MARCH_STEP: f64 = 1.0;
 pub const PROTECTION_RAYCAST_OFFSET: f64 = 0.1;
 /// DFU's per-ray true-vs-copy tolerance: recorded, not applied (the door-bucket test is its whole content here).
 pub const HIT_DISTANCE_AGREEMENT: f64 = 0.01;
-/// motor.js's standing capsule and eye.
+/// src/player/motor.js's standing capsule and eye.
 pub const CAPSULE_RADIUS: f64 = 0.35;
 pub const CAPSULE_HEIGHT: f64 = 1.8;
 pub const EYE_HEIGHT: f64 = 1.7;

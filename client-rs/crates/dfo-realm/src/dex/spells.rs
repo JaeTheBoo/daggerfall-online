@@ -4,7 +4,7 @@
 use super::tables::Props;
 
 /// `MONSTER_SPELL_LISTS` (the careers the tables name).
-// shortcut: private copy of systems/enemySpells.js:MONSTER_SPELL_LISTS (the careers the tables name), dedupe at merge.
+// shortcut: private copy of src/systems/enemySpells.js:MONSTER_SPELL_LISTS (the careers the tables name), dedupe at merge.
 pub const MONSTER_SPELL_LISTS: &[(i64, &[i64])] = &[
     (1, &[7, 10, 29, 44]),
     (18, &[34]),
@@ -41,7 +41,7 @@ fn book(career: i64, min_level: f64) -> Book {
     Book { spell_ids: list(career), min_level }
 }
 
-/// dexSpells.js `DEX_SPELLBOOK_TABLES`, in the C#'s order.
+/// src/systems/enemyExpansion/dexSpells.js `DEX_SPELLBOOK_TABLES`, in the C#'s order.
 pub fn dex_spellbook_tables() -> Vec<(&'static str, Vec<Book>)> {
     let one = |c| vec![book(c, 0.0)];
     vec![
@@ -73,12 +73,12 @@ pub fn dex_spellbook_tables() -> Vec<(&'static str, Vec<Book>)> {
     ]
 }
 
-/// dexSpells.js `spellbookOf`: the last book whose minLevel `level` reaches.
+/// src/systems/enemyExpansion/dexSpells.js `spellbookOf`: the last book whose minLevel `level` reaches.
 pub fn spellbook_of(table: &[Book], level: f64) -> Option<&Book> {
     table.iter().rfind(|b| level >= b.min_level)
 }
 
-/// dexSpells.js `createDexSpellbooks`: the tables by lower-cased name.
+/// src/systems/enemyExpansion/dexSpells.js `createDexSpellbooks`: the tables by lower-cased name.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct DexSpellbooks {
     /// The JS record's `tables`.

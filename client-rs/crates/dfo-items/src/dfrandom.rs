@@ -1,5 +1,5 @@
 //! Classic Daggerfall's random number generator (`src/formats/dfRandom.js`, Daggerfall Unity's DFRandom.cs): the draws
-//! the asset readers leave to the rules crates. Here a book file's price (formats/bookFile.js: seeded with the file's
+//! the asset readers leave to the rules crates. Here a book file's price (src/formats/bookFile.js: seeded with the file's
 //! first four bytes, 300 to 800 inclusive). The JS keeps one module-wide state; here each draw sequence owns its own.
 
 /// The generator's state: only its low 32 bits are ever observable, so a `u32` is exact.

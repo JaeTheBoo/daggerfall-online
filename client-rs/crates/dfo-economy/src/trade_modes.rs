@@ -111,25 +111,25 @@ pub fn holiday_id(minutes: f64, region_index: f64) -> f64 {
 fn template_is(item: &Item, t: f64) -> bool {
     item.template_index() == Some(t)
 }
-/// `isPotion` (`item/itemKinds.js`): a filled Glass Bottle.
+/// `isPotion` (`src/systems/item/itemKinds.js`): a filled Glass Bottle.
 fn is_potion(item: &Item) -> bool {
     item.in_group("UselessItems1") && template_is(item, 83.0)
 }
-/// `isCampfireKit` (`survival/items.js`) and `isFirewood` (`rest/restItems.js`): the rest's two essentials.
+/// `isCampfireKit` (`src/systems/survival/items.js`) and `isFirewood` (`src/systems/rest/restItems.js`): the rest's two essentials.
 fn is_rest_essential(item: &Item) -> bool {
     template_is(item, 541.0) || template_is(item, 1702.0)
 }
-/// `TRANSPORT_SMALL_CART`, `TRANSPORT_HORSE` (`item/itemTemplates.js`).
+/// `TRANSPORT_SMALL_CART`, `TRANSPORT_HORSE` (`src/systems/item/itemTemplates.js`).
 const SMALL_CART: f64 = 93.0;
 const HORSE: f64 = 94.0;
-/// `isBagItem` (`net/bagLaw.js`): the Materials Bag.
+/// `isBagItem` (`src/net/bagLaw.js`): the Materials Bag.
 pub fn is_bag_item(item: &Item) -> bool {
     template_is(item, 600.0) && item.in_group("UselessItems2")
 }
-/// `BOAT_TEMPLATES` (`net/realm/realmTradeLaw.js`): a boat's deed and parts.
+/// `BOAT_TEMPLATES` (`src/net/realm/realmTradeLaw.js`): a boat's deed and parts.
 pub const BOAT_TEMPLATES: [f64; 2] = [1320.0, 1321.0];
 
-/// `isEnchantedItem` (`systems/enchantments.js`): an enchantment list with a row that is not `None` (-1).
+/// `isEnchantedItem` (`src/systems/enchantments.js`): an enchantment list with a row that is not `None` (-1).
 // shortcut: private copy of src/systems/enchantments.js isEnchantedItem, dedupe at merge
 pub fn is_enchanted_item(item: &Item) -> bool {
     let Some(Value::Array(list)) = item.get("enchantments") else { return false };
@@ -138,7 +138,7 @@ pub fn is_enchanted_item(item: &Item) -> bool {
     })
 }
 
-/// `activeWagonItem(items)` (`wagon/wagonKinds.js`): the wagon a player drives, the best ranked (the first of a rank).
+/// `activeWagonItem(items)` (`src/systems/wagon/wagonKinds.js`): the wagon a player drives, the best ranked (the first of a rank).
 // shortcut: private copy of src/systems/wagon/wagonKinds.js activeWagonItem over Item (dfo-travel has it over its own
 // CarriedItem), dedupe at merge
 pub fn active_wagon_item(items: &[Item]) -> Option<usize> {
@@ -161,7 +161,7 @@ pub fn active_wagon_item(items: &[Item]) -> Option<usize> {
     best
 }
 
-// ---- the shop's price law (shopStock.js), private copies ----
+// ---- the shop's price law (src/systems/shopStock.js), private copies ----
 
 /// The haggler's two numbers (`{ mercantile, personality }`, 0 and 50 where the JS's defaults stand).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -195,7 +195,7 @@ fn shr(x: f64, n: u32) -> f64 {
     f64::from(dfo_items::js::to_int32(x) >> n)
 }
 
-/// `essentialPrice(price, { online })` (`shopStock.js`): online an essential's rounded-up half, at least 1.
+/// `essentialPrice(price, { online })` (`src/systems/shopStock.js`): online an essential's rounded-up half, at least 1.
 // shortcut: private copy of src/systems/shopStock.js essentialPrice (dfo-travel journey.rs), dedupe at merge
 pub fn essential_price(price: f64, online: bool) -> f64 {
     if !online || price.is_nan() || price <= 0.0 {
@@ -204,7 +204,7 @@ pub fn essential_price(price: f64, online: bool) -> f64 {
     max(1.0, ceil(price * ONLINE_ESSENTIALS_PRICE_SCALE))
 }
 
-/// `calculateTradePrice(cost, quality, skills, selling, { online })` (`shopStock.js`): DFU's haggle, its skills held
+/// `calculateTradePrice(cost, quality, skills, selling, { online })` (`src/systems/shopStock.js`): DFU's haggle, its skills held
 /// to 0..100 online and a sale held under half the counter's least ask.
 // shortcut: private copy of src/systems/shopStock.js calculateTradePrice (dfo-magic prices.rs), dedupe at merge
 pub fn calculate_trade_price(cost: f64, quality: f64, s: Skills, selling: bool, online: bool) -> f64 {
@@ -239,7 +239,7 @@ pub fn calculate_trade_price(cost: f64, quality: f64, s: Skills, selling: bool, 
     floor(((shr(192.0 * dm, 8) + shr(dp, 8)) * cost) / 256.0)
 }
 
-/// `cureOfferMessageOffset(before, cost)` (`guild/guildServiceActions.js`): the haggle's three bands.
+/// `cureOfferMessageOffset(before, cost)` (`src/systems/guild/guildServiceActions.js`): the haggle's three bands.
 // shortcut: private copy of src/systems/guild/guildServiceActions.js cureOfferMessageOffset (dfo-society), dedupe at
 // merge
 pub fn cure_offer_message_offset(before: f64, cost: f64) -> f64 {
@@ -447,7 +447,7 @@ pub fn local_list_accepts(
     }
 }
 
-/// `repairRefusal(item, { allowMagicRepairs })` (`repairService.js`): why a smith will not take a piece, or `None`.
+/// `repairRefusal(item, { allowMagicRepairs })` (`src/systems/repairService.js`): why a smith will not take a piece, or `None`.
 pub fn repair_refusal(rules: &ItemRules, item: &Item, allow_magic_repairs: bool) -> Option<&'static str> {
     if template_is(item, HORSE) || template_is(item, SMALL_CART) {
         return Some("transport");
@@ -507,7 +507,7 @@ fn sockets_of(item: &Item) -> Vec<&Value> {
     }
 }
 
-/// `gemWorthOf(gem)` (`loot/lootRarity.js`): a set gem's template price, 0 for anything that is no gem id.
+/// `gemWorthOf(gem)` (`src/systems/loot/lootRarity.js`): a set gem's template price, 0 for anything that is no gem id.
 fn gem_worth_of(rules: &ItemRules, gem: Option<&Value>) -> f64 {
     let Some(Value::String(id)) = gem else { return 0.0 };
     // SOCKET_VALUES is 'empty' then ALL_GEM_IDS: DFU's eight on templates 0..7, the graded rows from 1900 on
@@ -522,7 +522,7 @@ fn gem_worth_of(rules: &ItemRules, gem: Option<&Value>) -> f64 {
     rules.item_base_value(&gem)
 }
 
-/// `craftedRarityWorth(item)` (`loot/lootRarity.js`): what a crafted (or imbued) piece's tier rolled onto its value.
+/// `craftedRarityWorth(item)` (`src/systems/loot/lootRarity.js`): what a crafted (or imbued) piece's tier rolled onto its value.
 // shortcut: private copy of src/systems/loot/lootRarity.js craftedRarityWorth, dedupe at merge
 fn crafted_rarity_worth(item: &Item) -> f64 {
     let d = LawData::get();
@@ -556,7 +556,7 @@ fn own_value(item: &Item) -> Option<f64> {
 }
 
 impl Counter<'_> {
-    /// `calculateCost(baseValue, quality, priceAdjustment, conditionPercentage)` (`shopStock.js`): the counter's cost,
+    /// `calculateCost(baseValue, quality, priceAdjustment, conditionPercentage)` (`src/systems/shopStock.js`): the counter's cost,
     /// by condition where Roleplay & Realism: Items prices so.
     // shortcut: private copy of src/systems/shopStock.js calculateCost, dedupe at merge
     pub fn calculate_cost(&self, base_value: f64, quality: f64, price_adjustment: f64, condition: f64) -> f64 {
@@ -582,7 +582,7 @@ impl Counter<'_> {
     }
 
     /// `calculateItemRepairCost(value, quality, condition, max, { reducedRepairCost, priceAdjustment })`
-    /// (`repairService.js`): free at full condition, else a third of DFU's price, a gold at least.
+    /// (`src/systems/repairService.js`): free at full condition, else a third of DFU's price, a gold at least.
     // shortcut: private copy of src/systems/repairService.js calculateItemRepairCost, dedupe at merge
     pub fn calculate_item_repair_cost(
         &self,
@@ -866,7 +866,7 @@ impl Counter<'_> {
     }
 }
 
-// ---- tradeActs.js: a paid service as a realm act ----
+// ---- src/systems/tradeActs.js: a paid service as a realm act ----
 
 /// `SERVICE_ACTS`: the acts a counter's paid services are, by mode.
 pub fn service_act(mode: &str) -> Option<&'static str> {
@@ -985,7 +985,7 @@ fn pieces_of(held: &[Item], u: &Value) -> Option<Vec<usize>> {
     Some(out)
 }
 
-// ---- tradePack.js: what may go on the table ----
+// ---- src/systems/tradePack.js: what may go on the table ----
 
 /// `BAG_TRADE_TEXT`.
 pub const BAG_TRADE_TEXT: &str = "Your Materials Bag stays with you. Every General Store sells one.";
@@ -993,12 +993,12 @@ pub const BAG_TRADE_TEXT: &str = "Your Materials Bag stays with you. Every Gener
 pub const WAGON_LOADED_TRADE_TEXT: &str = "Empty your wagon before it changes hands.";
 /// `WAGON_LOADED_MARKET_WORDS`.
 pub const WAGON_LOADED_MARKET_WORDS: &str = "your wagon. Empty it first";
-/// `BOUND_TRADE_TEXT` (`item/itemBound.js`).
+/// `BOUND_TRADE_TEXT` (`src/systems/item/itemBound.js`).
 pub const BOUND_TRADE_TEXT: &str = "Bound items cannot be traded.";
 /// The realm lock's trade refusal (`realm.locked.trade`).
 pub const REALM_LOCKED_TRADE_TEXT: &str = "A piece the realm locked cannot be traded.";
 
-/// `isRealmLocked(item)` (`item/itemBound.js`): its ledger key (a craft's provenance, or its id) among `locked`.
+/// `isRealmLocked(item)` (`src/systems/item/itemBound.js`): its ledger key (a craft's provenance, or its id) among `locked`.
 pub fn is_realm_locked(item: &Item, locked: &[String]) -> bool {
     let has = |k: &str| item.str(k).is_some_and(|s| locked.iter().any(|l| l == s));
     !locked.is_empty() && (has("provenance") || has("uid"))

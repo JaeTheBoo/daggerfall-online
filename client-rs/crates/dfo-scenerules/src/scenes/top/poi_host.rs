@@ -1,4 +1,4 @@
-//! poiHost.js's rules: whether a POI's new word changes what is built or only where it stands.
+//! src/scenes/poiHost.js's rules: whether a POI's new word changes what is built or only where it stands.
 
 use serde_json::Value;
 

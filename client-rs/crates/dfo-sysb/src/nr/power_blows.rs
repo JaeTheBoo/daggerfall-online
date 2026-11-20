@@ -4,7 +4,7 @@
 pub use dfo_loot::powers::{POTENCY_CAP, SPELL_POWER_MOST};
 pub use dfo_magic::power::SCHOOL_POTENCY_PER_POINT;
 
-/// sigilSets.js `RAMPAGE_STACKS`, `BLOOD_STACKS`, `COIL_STACKS`.
+/// src/systems/sigil/sigilSets.js `RAMPAGE_STACKS`, `BLOOD_STACKS`, `COIL_STACKS`.
 pub const RAMPAGE_STACKS: f64 = 3.0;
 pub const BLOOD_STACKS: f64 = 5.0;
 pub const COIL_STACKS: f64 = 5.0;

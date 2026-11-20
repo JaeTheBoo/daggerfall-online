@@ -1,5 +1,5 @@
 //! The LeFay monument's pictures (`src/world/lefayArt.js`): its granite, marble, gilt and bronze, and a bronze plaque
-//! with its lines cut in a 5 x 7 capital alphabet. The monument's words are the caller's (lefayMonument.js).
+//! with its lines cut in a 5 x 7 capital alphabet. The monument's words are the caller's (src/world/lefayMonument.js).
 
 use crate::makers::js::{round, sin, PI};
 use crate::makers::paint::{rng, Picture};
@@ -8,7 +8,7 @@ use crate::port::art::{fill, image, mix, noise_field, put, Rgb};
 pub const LEFAY_ART_SIZE: u32 = 64;
 pub const LEFAY_PLAQUE_W: u32 = 160;
 pub const LEFAY_PLAQUE_H: u32 = 128;
-/// lefayMonument.js LEFAY_ARCHIVE and each picture's record.
+/// src/world/lefayMonument.js LEFAY_ARCHIVE and each picture's record.
 pub const LEFAY_ARCHIVE: u32 = 38211;
 pub const LEFAY_GRANITE: u32 = 0;
 pub const LEFAY_MARBLE: u32 = 1;

@@ -1,7 +1,7 @@
 //! Daggerfall Enemy Expansion's encounter selector (`src/systems/enemyExpansion/dexEncounters.js`): a dungeon's table
 //! by DFRandom seeded from the dungeon, a climate's by UnityEngine.Random.
 //!
-//! CLIENT-DECIDES: the climate picks (`selectTable`'s `random`, dexEncounters.js:37) are the page's own roll; the
+//! CLIENT-DECIDES: the climate picks (`selectTable`'s `random`, src/systems/enemyExpansion/dexEncounters.js:37) are the page's own roll; the
 //! dungeon pick is seeded from the dungeon and the same on every machine.
 
 use super::enums::climate_band;
@@ -17,7 +17,7 @@ pub struct DungeonSeed {
     pub region: f64,
 }
 
-/// dexEncounters.js `createDexEncounterSelector`'s state: what each pick wrote, by table index.
+/// src/systems/enemyExpansion/dexEncounters.js `createDexEncounterSelector`'s state: what each pick wrote, by table index.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct DexEncounterSelector {
     /// The JS record's `written`.

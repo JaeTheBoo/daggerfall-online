@@ -1,4 +1,4 @@
-//! interactionMode.js: PlayerActivate's interaction mode, global to the player, and how often each was asked for.
+//! src/player/interactionMode.js: PlayerActivate's interaction mode, global to the player, and how often each was asked for.
 //! The mode-change HUD line is text and stays with the client's localisation.
 
 /// PlayerActivateModes, in NextInteractionMode's order.

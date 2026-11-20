@@ -1,4 +1,4 @@
-//! spellEffects.js's readers against the JS: conformance/fixtures/rulesf/b_spell_effects.json.
+//! src/systems/spell/spellEffects.js's readers against the JS: conformance/fixtures/rulesf/b_spell_effects.json.
 
 mod common;
 

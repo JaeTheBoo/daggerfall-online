@@ -1,4 +1,4 @@
-//! lockOn.js: the touch layer's lock-on. While locked the camera faces the foe's chest: each frame the error to it
+//! src/player/lockOn.js: the touch layer's lock-on. While locked the camera faces the foe's chest: each frame the error to it
 //! is paid into the look filter, so smoothing and the pitch clamp hold over the lock as over a drag.
 //!
 //! Full paths of the JS this module ports: `src/player/lockOn.js`.

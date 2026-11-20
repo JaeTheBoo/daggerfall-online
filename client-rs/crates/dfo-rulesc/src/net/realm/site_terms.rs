@@ -1,4 +1,4 @@
-//! The terms a page names for a site of the living world whose spoils its home rolls (`net/realm/siteTerms.js`): a
+//! The terms a page names for a site of the living world whose spoils its home rolls (`src/net/realm/siteTerms.js`): a
 //! hideout's chest names each party its band robbed, a fallen resident's remains name its class, sex, name, town,
 //! home and id.
 

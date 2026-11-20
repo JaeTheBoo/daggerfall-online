@@ -1,11 +1,11 @@
-//! map/mapWaypoints.js: the player's flags on the maps - personal ones, and the party's and the guild's said on their
+//! src/systems/map/mapWaypoints.js: the player's flags on the maps - personal ones, and the party's and the guild's said on their
 //! chat channels as `[WP1]` lines - kept on the device, with the kinds' show switches, the followed ones, and the
 //! groups a shared flag belongs to (it goes when its party or guild is left).
 //!
 //! Module state becomes [`Waypoints`]. The host hands what the JS reads from the page: a fresh id and the clock
 //! (`newId`, `Date.now`), and the channel sender (`setWaypointSender`) as the `say` argument; the struct marks
 //! `changed` with the JS's save reason, and the host stores [`Waypoints::state_word`] and tells its listeners.
-//! A waypoint's pixel is the world's (TAMRIEL-WIDE: wire.js worldPixelOk), the Bay's and past it.
+//! A waypoint's pixel is the world's (TAMRIEL-WIDE: src/net/wire.js worldPixelOk), the Bay's and past it.
 //!
 //! Full paths of the JS this module ports: `src/systems/map/mapWaypoints.js`.
 

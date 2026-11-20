@@ -5,7 +5,7 @@
 
 use crate::shared::jsmath;
 
-/// `MOBILE_NPC_ACTIVATION_DISTANCE` (activate.js): 256 x GLOBAL_SCALE.
+/// `MOBILE_NPC_ACTIVATION_DISTANCE` (src/player/activate.js): 256 x GLOBAL_SCALE.
 pub const MOBILE_NPC_ACTIVATION_DISTANCE: f64 = 256.0 * 0.025;
 /// `GROUND_KEY`.
 pub const GROUND_KEY: &str = "__ground__";

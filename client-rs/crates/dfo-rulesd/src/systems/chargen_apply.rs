@@ -1,14 +1,14 @@
 //! A new character built from the creation flow's answers: `src/systems/chargenSession.js` finishChargen and
-//! applyCreationExtras, with the pieces they chain that no crate ported - chargen.js applyCharacter and
-//! assignStartingSpells (startingSpells, healOtherSpell), customClass.js customSpellSetIndex, factionRep.js
-//! createFactionRep and attachFactionRep, and biography.js applyBiographyEffects (the list, over dfo-sysa's one effect).
+//! applyCreationExtras, with the pieces they chain that no crate ported - src/systems/chargen.js applyCharacter and
+//! assignStartingSpells (startingSpells, healOtherSpell), src/systems/customClass.js customSpellSetIndex, src/systems/faction/factionRep.js
+//! createFactionRep and attachFactionRep, and src/systems/biography.js applyBiographyEffects (the list, over dfo-sysa's one effect).
 //!
 //! The character is the JS entity as JSON. The two stores the JS holds in shapes JSON cannot carry stand beside it:
 //! the faction store (a Map: its records in insertion order) and the region conditions (typed arrays: dfo-realm's
 //! store). Everything that rolls draws from one injected stream, as every roll of the page's creation draws from
-//! Math.random. The host hands in what is its own: the starting kit (startingGear.js assignStartingEquipment, which
+//! Math.random. The host hands in what is its own: the starting kit (src/systems/startingGear.js assignStartingEquipment, which
 //! equips and adds the survival, wallet, Portal Book and lockpick tail), the province and custom faction records
-//! (provinceFactions.js, the custom registry), the character's new id, and the item generator.
+//! (src/systems/faction/provinceFactions.js, the custom registry), the character's new id, and the item generator.
 //!
 //! Left to the host (glue): the grammar's hero gender (handHeroGenderToGrammar) and the world variants' reset
 //! (clearWorldDataVariants), both module state of the page.
@@ -25,36 +25,36 @@ use serde_json::{json, Map, Value};
 
 use super::act_place::js_num;
 
-/// skills.js `SKILL_COUNT`.
+/// src/systems/skills.js `SKILL_COUNT`.
 pub const SKILL_COUNT: usize = 35;
-/// skills.js `SKILLS_RECENTLY_RAISED_WORDS`.
+/// src/systems/skills.js `SKILLS_RECENTLY_RAISED_WORDS`.
 pub const SKILLS_RECENTLY_RAISED_WORDS: usize = 2;
-/// skills.js `MAGIC_SKILLS`: Destruction, Restoration, Illusion, Alteration, Thaumaturgy, Mysticism.
+/// src/systems/skills.js `MAGIC_SKILLS`: Destruction, Restoration, Illusion, Alteration, Thaumaturgy, Mysticism.
 pub const MAGIC_SKILLS: [f64; 6] = [22.0, 23.0, 24.0, 25.0, 26.0, 27.0];
-/// gameDate.js `CLASSIC_GAME_START_TIME`: the first skill check's anchor.
+/// src/systems/gameDate.js `CLASSIC_GAME_START_TIME`: the first skill check's anchor.
 pub const CLASSIC_GAME_START_TIME: f64 = 523530.0;
-/// statMods.js `FATIGUE_MULTIPLIER`.
+/// src/systems/statMods.js `FATIGUE_MULTIPLIER`.
 pub const FATIGUE_MULTIPLIER: f64 = 64.0;
-/// factionFile.js `SOCIAL_GROUP_COUNT`.
+/// src/formats/factionFile.js `SOCIAL_GROUP_COUNT`.
 pub const SOCIAL_GROUP_COUNT: usize = 11;
-/// armorMaterials.js `NUMBER_BODY_PARTS`: the armour values a new character holds, 100 each ("no armor").
+/// src/systems/armorMaterials.js `NUMBER_BODY_PARTS`: the armour values a new character holds, 100 each ("no armor").
 pub const NUMBER_BODY_PARTS: usize = 7;
-/// chargen.js `STARTING_SPELL_SETS`: SPELLS.STD indices for careers 0..6.
+/// src/systems/chargen.js `STARTING_SPELL_SETS`: SPELLS.STD indices for careers 0..6.
 pub const STARTING_SPELL_SETS: [&[i64]; 7] =
     [&[1, 37, 2, 97, 8], &[8, 44, 37], &[8, 2, 37], &[1, 37, 2, 97, 8], &[97, 2, 1, 37], &[44, 2], &[37]];
-/// chargen.js `HEALER_CAREER_INDEX`.
+/// src/systems/chargen.js `HEALER_CAREER_INDEX`.
 pub const HEALER_CAREER_INDEX: f64 = 4.0;
-/// chargen.js `HEAL_OTHER_SOURCE_SPELL`: Balyna's Balm.
+/// src/systems/chargen.js `HEAL_OTHER_SOURCE_SPELL`: Balyna's Balm.
 pub const HEAL_OTHER_SOURCE_SPELL: i64 = 97;
-/// chargen.js `HEAL_OTHER_INDEX` and `HEAL_OTHER_NAME`.
+/// src/systems/chargen.js `HEAL_OTHER_INDEX` and `HEAL_OTHER_NAME`.
 pub const HEAL_OTHER_INDEX: f64 = -1000.0;
 pub const HEAL_OTHER_NAME: &str = "Balyna's Healing Touch";
 
-/// SPELLS.STD by index (chargenSession.js loadSpellIndex): the record as the JS reads it, or None.
+/// SPELLS.STD by index (src/systems/chargenSession.js loadSpellIndex): the record as the JS reads it, or None.
 pub type SpellsByIndex<'a> = &'a dyn Fn(i64) -> Option<Value>;
 /// The uniform draw every creation roll takes.
 pub type Rolls<'a> = &'a mut dyn FnMut() -> f64;
-/// startingGear.js assignStartingEquipment(entity, { classIndex, isCustom, rolls }), as the host wires it.
+/// src/systems/startingGear.js assignStartingEquipment(entity, { classIndex, isCustom, rolls }), as the host wires it.
 pub type Kit<'a> = &'a mut dyn FnMut(&mut Value, f64, bool, &mut dyn FnMut() -> f64);
 
 fn get<'v>(v: &'v Value, k: &str) -> Option<&'v Value> {
@@ -108,7 +108,7 @@ pub fn starting_spells(career_index: f64, spells: SpellsByIndex) -> Vec<Value> {
     out
 }
 
-/// rriSpells.js `assignSkillSpellbook(career, spellsByIndex)`, the starting-spells assigner Roleplay & Realism:
+/// src/systems/roleplayRealismItems/rriSpells.js `assignSkillSpellbook(career, spellsByIndex)`, the starting-spells assigner Roleplay & Realism:
 /// Items installs: the book the primary and major skills hand out.
 pub fn rri_skill_spellbook(career: &Value, spells: SpellsByIndex) -> Vec<Value> {
     use dfo_realm::realism::rri_spells::{assign_skill_spellbook, rri_spell, SpellPick};
@@ -140,17 +140,17 @@ pub struct ChargenHost<'a> {
     pub gen: &'a Gen,
     /// SPELLS.STD by index, None when it could not be read (the spellbook is left as it was).
     pub spells: Option<SpellsByIndex<'a>>,
-    /// provinceFactions.js provinceFactionRecords(), in order.
+    /// src/systems/faction/provinceFactions.js provinceFactionRecords(), in order.
     pub province_factions: &'a [Value],
-    /// factionFile.js customFactions(), in order.
+    /// src/formats/factionFile.js customFactions(), in order.
     pub custom_factions: &'a [Value],
-    /// startingGear.js assignStartingEquipment(entity, { classIndex, isCustom, rolls }).
+    /// src/systems/startingGear.js assignStartingEquipment(entity, { classIndex, isCustom, rolls }).
     pub kit: Kit<'a>,
     /// The page's Math.random (and the `rolls` it hands every step).
     pub rolls: Rolls<'a>,
-    /// factionRelations.js's DFRandom stream, which a new ruler's data draws on.
+    /// src/systems/faction/factionRelations.js's DFRandom stream, which a new ruler's data draws on.
     pub dfrandom: &'a mut DfRandom,
-    /// characterId.js mintCharacterId().
+    /// src/systems/characterId.js mintCharacterId().
     pub character_id: String,
     /// Roleplay & Realism: Items' skillBasedStartingSpells is on: its assigner replaces the class's starting set.
     pub rri_skill_spells: bool,
@@ -242,7 +242,7 @@ pub fn create_faction_rep(base: &[Value], province: &[Value], custom: &[Value]) 
         relink |= num(f.get("parent")) > 0.0;
     }
     if relink {
-        // factionFile.js relinkChildren: every record's id onto its parent's children
+        // src/formats/factionFile.js relinkChildren: every record's id onto its parent's children
         for i in 0..dict.len() {
             let (id, parent) = (dict[i].get("id").cloned(), dict[i].get("parent").and_then(Value::as_f64));
             let Some(p) = dict.iter_mut().find(|d| parent.is_some() && id_of(d) == parent) else { continue };
@@ -294,7 +294,7 @@ pub fn attach_faction_rep(entity: &mut Value, mut dict: Vec<Value>) -> Vec<Value
     dict
 }
 
-/// biography.js mintItem: an IT line's piece - a weapon through createWeapon (an arrow takes no material), a book
+/// src/systems/biography.js mintItem: an IT line's piece - a weapon through createWeapon (an arrow takes no material), a book
 /// through createRandomBook, any other row named, priced and its condition minted.
 pub fn mint_bio_item(gen: &Gen, it: &BioItem, rolls: &mut dyn FnMut() -> f64) -> Item {
     match it.group {

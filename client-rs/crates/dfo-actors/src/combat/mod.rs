@@ -1,6 +1,6 @@
-//! The combat rules no other crate holds: `stats` (combatStats.js), `blood` (bloodMarks.js), `diverse`
-//! (diverseWeaponsAssets.js, diverseWeaponsIcons.js over the index), `swap` (swapPace.js),
-//! `rri` (rriEnemyEquipment.js's picks) and `voices` (combatVoices.js).
+//! The combat rules no other crate holds: `stats` (src/combat/combatStats.js), `blood` (src/combat/blood/bloodMarks.js), `diverse`
+//! (src/combat/diverseWeapons/diverseWeaponsAssets.js, src/combat/diverseWeapons/diverseWeaponsIcons.js over the index), `swap` (src/combat/weapon/swapPace.js),
+//! `rri` (src/combat/rriEnemyEquipment.js's picks) and `voices` (src/combat/combatVoices.js).
 
 pub mod blood;
 pub mod diverse;

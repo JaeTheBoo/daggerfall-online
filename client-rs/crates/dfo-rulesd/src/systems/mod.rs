@@ -1,13 +1,13 @@
 //! src/systems: each module names its JS file.
 
-// src/systems/quest and src/systems/questlines, and topicTree.js
+// src/systems/quest and src/systems/questlines, and src/systems/topicTree.js
 pub mod quest;
 pub mod questlines;
 // src/systems/item, card, bounty
 pub mod bounty;
 pub mod card;
 pub mod item;
-// skills.js skillUseGain
+// src/systems/skills.js skillUseGain
 pub mod skills;
 // the other src/systems folders and files
 pub mod act_place;
@@ -29,8 +29,8 @@ pub mod thunderlock;
 pub mod topic_tree;
 pub mod town;
 pub mod wild;
-// reforge.js, enchantmentCatalogue.js's pickers, itemActs.js CRAFT_RULES
+// src/systems/reforge.js, src/systems/enchantmentCatalogue.js's pickers, src/systems/item/itemActs.js CRAFT_RULES
 pub mod enchant_catalogue;
 pub mod reforge;
-// smithItems.js mint and temper
+// src/systems/smithItems.js mint and temper
 pub mod smith_mint;

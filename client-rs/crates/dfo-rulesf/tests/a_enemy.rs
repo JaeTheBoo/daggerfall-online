@@ -1,4 +1,4 @@
-//! enemyEntity.js and enemyCasting.js castEnemySpell against the JS: conformance/fixtures/rulesf/a_enemy.json.
+//! src/characters/enemy/enemyEntity.js and src/characters/enemy/enemyCasting.js castEnemySpell against the JS: conformance/fixtures/rulesf/a_enemy.json.
 
 mod common;
 

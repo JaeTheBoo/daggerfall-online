@@ -1,4 +1,4 @@
-//! The features' sends (online.js `sendFoes` ... `askGsPass`): each validated by its law, gated on its own bucket, and
+//! The features' sends (src/net/online.js `sendFoes` ... `askGsPass`): each validated by its law, gated on its own bucket, and
 //! sent down the socket its room says - my own, a halo's, or the one a peer is heard on.
 
 use super::laws;
@@ -163,7 +163,7 @@ impl RelaySession {
         self.owner_tm = Some(f);
     }
 
-    /// ownerClock.js `stampedFrameText`: the frame with its owner's clock when that fits, else without.
+    /// src/net/ownerClock.js `stampedFrameText`: the frame with its owner's clock when that fits, else without.
     fn stamped(&mut self, t: &str, data: &Value, max: i64) -> Option<String> {
         if let Some(tm) = self.owner_tm.as_mut().and_then(|f| f()) {
             let mut d = data.as_object().cloned().unwrap_or_default();

@@ -7,7 +7,7 @@
 //!
 //! The mod's tables are dfo-sysa `immersive_travel_tables`. Its Init (faction and service registration, the driver's
 //! face), immersiveTravelLoaded's latch and the service door are wiring. The region a pixel answers (MapsFile
-//! GetPoliticIndex) and whether a capital stands on a pixel past the Bay (tamrielCapitals.js capitalOnPixel) are the
+//! GetPoliticIndex) and whether a capital stands on a pixel past the Bay (src/world/tamrielCapitals.js capitalOnPixel) are the
 //! host's readers. A trip's fare is reckoned on the page and paid from the page's purse (CLIENT-DECIDES).
 
 use dfo_sysa::immersive_travel_tables::{CAPITAL_MAP_IDS, DOCK_PIXEL_IDS, LARGE_DOCK_MAP_IDS};
@@ -163,7 +163,7 @@ pub fn read_settings(get: &dyn Fn(&str, &str) -> Value) -> ItSettings {
     }
 }
 
-/// mapsFile.js LOCATION_TYPES, by value.
+/// src/formats/mapsFile.js LOCATION_TYPES, by value.
 mod lt {
     pub const TOWN_CITY: f64 = 0.0;
     pub const TOWN_HAMLET: f64 = 1.0;

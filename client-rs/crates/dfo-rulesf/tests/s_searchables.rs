@@ -1,4 +1,4 @@
-//! searchables.js against the JS: conformance/fixtures/rulesf/s_searchables.json.
+//! src/systems/searchables.js against the JS: conformance/fixtures/rulesf/s_searchables.json.
 
 mod common;
 

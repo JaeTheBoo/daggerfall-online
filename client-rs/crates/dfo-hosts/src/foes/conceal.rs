@@ -1,4 +1,4 @@
-//! Enhanced Combat Visuals (src/systems/combatVisuals.js, its numbers in systems/concealDraw.js): how a concealed foe
+//! Enhanced Combat Visuals (src/systems/combatVisuals.js, its numbers in src/systems/concealDraw.js): how a concealed foe
 //! or player is drawn. Chameleon a translucent shimmer, a shade a dark silhouette, and a landed blow a short reveal.
 //! Off, a concealed foe is not drawn at all (EntityConcealmentBehaviour disables the renderer).
 //!

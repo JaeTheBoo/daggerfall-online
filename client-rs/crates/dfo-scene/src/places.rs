@@ -1,4 +1,4 @@
-//! The places past the Bay by world pixel, in `_locationToBuild`'s order (scenes/tamrielPlacesHost.js): a capital's
+//! The places past the Bay by world pixel, in `_locationToBuild`'s order (src/scenes/tamrielPlacesHost.js): a capital's
 //! slice, an Arena place, the countryside's. Each is its template's grid (a capital's its plan's), cloned onto its
 //! pixel,
 //! outlined (`crate::outline`), in its pixel's climate and its province's town look.
@@ -31,7 +31,7 @@ pub fn default_path() -> PathBuf {
     cache.join("dfo").join("places.json")
 }
 
-/// An Arena place as it stands (world/arenaPlaces.js standArenaPixels).
+/// An Arena place as it stands (src/world/arenaPlaces.js standArenaPixels).
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ArenaPlace {
@@ -143,11 +143,11 @@ impl PlacesBake {
     }
 }
 
-/// imperialCity.js IMPERIAL_SPAN, IMPERIAL_OUTSKIRTS.
+/// src/world/imperialCity.js IMPERIAL_SPAN, IMPERIAL_OUTSKIRTS.
 const IMPERIAL_SPAN: i32 = 25;
 const IMPERIAL_OUTSKIRTS: i32 = 2 * IMPERIAL_SPAN;
 
-/// MAPS.BSA location types the places clone (mapsFile.js LOCATION_TYPES).
+/// MAPS.BSA location types the places clone (src/formats/mapsFile.js LOCATION_TYPES).
 pub mod types {
     pub const TOWN_CITY: u32 = 0;
     pub const TOWN_HAMLET: u32 = 1;
@@ -160,7 +160,7 @@ pub mod types {
     pub const HOME_POOR: u32 = 11;
 }
 
-/// tamrielCountry.js COUNTRY_TYPES, COUNTRY_SALT, the ordinal's grid and lane.
+/// src/world/tamrielCountry.js COUNTRY_TYPES, COUNTRY_SALT, the ordinal's grid and lane.
 pub const COUNTRY_TYPES: [u32; 8] = [
     types::TOWN_HAMLET,
     types::TOWN_VILLAGE,
@@ -173,7 +173,7 @@ pub const COUNTRY_TYPES: [u32; 8] = [
 ];
 const COUNTRY_SALT: u32 = 0xc0c7;
 const COUNTRY_LANE: u32 = 0x300;
-/// arenaLocations.js ARENA_PLACE_SALT, ARENA_PLACE_BASE; tamrielPlaces.js PLACES_PER_PROVINCE.
+/// src/world/arenaLocations.js ARENA_PLACE_SALT, ARENA_PLACE_BASE; src/world/tamrielPlaces.js PLACES_PER_PROVINCE.
 const ARENA_PLACE_SALT: u32 = 0xa7;
 const ARENA_PLACE_BASE: u32 = 500000;
 const PLACES_PER_PROVINCE: u32 = 48;
@@ -319,9 +319,9 @@ pub struct Dims {
     pub my: i32,
 }
 
-/// A capital (tamrielCapitals.js CAPITALS): its tag, whether it stands on the shore, its span and its plan (rows north
-/// to south, cells west to east; capitalPlans.js and capitalSolitude.js). The Imperial City's plan is its own law
-/// (imperialCity.js cellOf), not ported: `plan` empty.
+/// A capital (src/world/tamrielCapitals.js CAPITALS): its tag, whether it stands on the shore, its span and its plan (rows north
+/// to south, cells west to east; src/world/capitalPlans.js and src/world/capitalSolitude.js). The Imperial City's plan is its own law
+/// (src/world/imperialCity.js cellOf), not ported: `plan` empty.
 pub struct Capital {
     pub key: &'static str,
     pub tag: &'static str,
@@ -459,7 +459,7 @@ pub const CAPITALS: [Capital; 7] = [
     },
 ];
 
-/// tamrielCapitals.js CAPITAL_SALT; the kinds a cell falls back to; the wet kinds an inland capital keeps dry.
+/// src/world/tamrielCapitals.js CAPITAL_SALT; the kinds a cell falls back to; the wet kinds an inland capital keeps dry.
 const CAPITAL_SALT: u32 = 0xca9c;
 const FALLBACK_KINDS: [&str; 2] = ["RESI", "GENR"];
 const WET_KINDS: [&str; 1] = ["CUST"];
@@ -479,7 +479,7 @@ fn dry_kinds(names: &BTreeMap<String, Vec<String>>, blocks: &BlocksFile) -> BTre
         let Some(list) = names.get(kind).filter(|l| !l.is_empty()) else { continue };
         let wet = |name: &String| {
             let Ok(b) = blocks.block_by_name(name) else { return false };
-            // getBlockByName serves a block with its puddles dried (puddleDry.js)
+            // getBlockByName serves a block with its puddles dried (src/world/puddleDry.js)
             let mut tiles = b.rmb_block.map(|r| r.fld_header.ground_data.ground_tiles).unwrap_or_default();
             dry_puddles(&mut tiles);
             tiles.iter().flatten().filter(|t| t.texture_record == 0).count() >= WET_TILES

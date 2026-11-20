@@ -1,4 +1,4 @@
-//! Tempering and reforging with Essence (net/temperLaw.js): which recipe tempers a piece, what a temper spends and
+//! Tempering and reforging with Essence (src/net/temperLaw.js): which recipe tempers a piece, what a temper spends and
 //! pays, why one is refused, and what a reforge's Essence costs. The service tempers; the page shows these.
 
 use serde_json::Value;
@@ -13,7 +13,7 @@ pub const TEMPER_KINDS: [&str; 6] = ["weapon", "plate", "shield", "chain", "leat
 pub const TEMPER_SHUT: [&str; 4] = ["legendary", "aetheric", "artifact", "gilded"];
 /// The Enchanting rank a Reforge with Essence asks (`REFORGE_RANK`).
 pub const REFORGE_RANK: f64 = 50.0;
-/// Leather and chain armour materials (recipeLaw.js `ARMOR_LEATHER`, `ARMOR_CHAIN`).
+/// Leather and chain armour materials (src/net/recipeLaw.js `ARMOR_LEATHER`, `ARMOR_CHAIN`).
 const ARMOR_LEATHER: f64 = 0.0;
 const ARMOR_CHAIN: i64 = 0x0100;
 

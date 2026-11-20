@@ -4,7 +4,7 @@
 //!
 //! Left out: the door's requests, the realm act's reserve and refund, and the listeners (the host's). The item law's
 //! answers (insureKeyOf, wildInsurable, wildPremium) come in from the caller; a plain piece's minted id (wildInsureKey)
-//! is the caller's too. The account service's refusal words (accountClient.js REFUSALS) come in as `words`.
+//! is the caller's too. The account service's refusal words (src/net/accountClient.js REFUSALS) come in as `words`.
 
 use serde_json::{json, Value};
 

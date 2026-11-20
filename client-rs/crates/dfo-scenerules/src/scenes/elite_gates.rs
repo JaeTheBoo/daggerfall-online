@@ -17,7 +17,7 @@ use dfo_events::js::is_safe_integer;
 
 use crate::js::{jsmath, round, to_uint32};
 
-/// A breach a player was in when the page closed (egClient.js `egBackOf`'s answer).
+/// A breach a player was in when the page closed (src/scenes/eliteGates/egClient.js `egBackOf`'s answer).
 #[derive(Clone, Debug, PartialEq)]
 pub struct EgBack {
     pub b: String,
@@ -32,7 +32,7 @@ pub struct EgBack {
     pub wf: f64,
 }
 
-/// egClient.js `egBackOf`: a kept breach record (a value or its JSON text), or None where it is not one or is over.
+/// src/scenes/eliteGates/egClient.js `egBackOf`: a kept breach record (a value or its JSON text), or None where it is not one or is over.
 pub fn eg_back_of(v: &Value) -> Option<EgBack> {
     let parsed;
     let r = match v {
@@ -75,7 +75,7 @@ pub fn eg_back_of(v: &Value) -> Option<EgBack> {
     })
 }
 
-/// egClient.js `egRestVitals`: a rest's share `p` of the pools laid back on magicka and fatigue (each to its most);
+/// src/scenes/eliteGates/egClient.js `egRestVitals`: a rest's share `p` of the pools laid back on magicka and fatigue (each to its most);
 /// answers the new (magicka, fatigue). CLIENT-DECIDES: the client restores its own vitals.
 pub fn eg_rest_vitals(magicka: f64, max_magicka: f64, fatigue: f64, max_fatigue: f64, p: f64) -> (f64, f64) {
     if !(p > 0.0) {
@@ -86,7 +86,7 @@ pub fn eg_rest_vitals(magicka: f64, max_magicka: f64, fatigue: f64, max_fatigue:
     (m, f)
 }
 
-/// `EG_WITNESS_DAMP_S` / `EG_WITNESS_SNAP_M` (egClient.js): a witness's smoothing time and the jump that snaps it.
+/// `EG_WITNESS_DAMP_S` / `EG_WITNESS_SNAP_M` (src/scenes/eliteGates/egClient.js): a witness's smoothing time and the jump that snaps it.
 pub const EG_WITNESS_DAMP_S: f64 = 0.35;
 pub const EG_WITNESS_SNAP_M: f64 = 8.0;
 
@@ -98,7 +98,7 @@ pub struct EgWitness {
     pub who: String,
 }
 
-/// egClient.js `egWitnessDamp`: the pose `cur` brought `dt` seconds toward `want` (a critically damped spring); a
+/// src/scenes/eliteGates/egClient.js `egWitnessDamp`: the pose `cur` brought `dt` seconds toward `want` (a critically damped spring); a
 /// first pose, a pause or a jump past `EG_WITNESS_SNAP_M` snaps to it.
 #[allow(clippy::needless_range_loop)] // three axes, as the JS walks them
 pub fn eg_witness_damp(cur: Option<EgWitness>, want: [f64; 3], dt: f64, who: &str) -> EgWitness {
@@ -128,7 +128,7 @@ fn held_of(vs: &Value) -> Vec<(f64, f64)> {
     vs.as_array().map_or_else(Vec::new, |a| a.iter().map(|p| (num(p.get(0)), num(p.get(1)))).collect())
 }
 
-/// egClient.js `egLifelineOf`: the best Lifeline any other member of the company holds (`subs` the members).
+/// src/scenes/eliteGates/egClient.js `egLifelineOf`: the best Lifeline any other member of the company holds (`subs` the members).
 pub fn eg_lifeline_of(e: &Value, me: &str, subs: &[&str]) -> f64 {
     let mut v = 0.0;
     for &s in subs {
@@ -139,7 +139,7 @@ pub fn eg_lifeline_of(e: &Value, me: &str, subs: &[&str]) -> f64 {
     v
 }
 
-/// egFight.js `egToldAt`: where a blow word `bl` was told (its first placed step: a dash, leap, charge or rush), else
+/// src/scenes/eliteGates/egFight.js `egToldAt`: where a blow word `bl` was told (its first placed step: a dash, leap, charge or rush), else
 /// the feet given, else None.
 pub fn eg_told_at(bl: &Value, feet: Option<[f64; 2]>) -> Option<[f64; 2]> {
     for s in bl.get("s").and_then(Value::as_array).into_iter().flatten() {
@@ -157,7 +157,7 @@ pub fn eg_told_at(bl: &Value, feet: Option<[f64; 2]>) -> Option<[f64; 2]> {
     feet
 }
 
-/// egFight.js `egPlateY`: the height a pressure plate (`q.plate`) stands at in hall spec `spec`: a pillar's top it lies
+/// src/scenes/eliteGates/egFight.js `egPlateY`: the height a pressure plate (`q.plate`) stands at in hall spec `spec`: a pillar's top it lies
 /// on, a ramp's height along its run, else the floor.
 pub fn eg_plate_y(spec: &Value, plate: [f64; 2]) -> f64 {
     let [x, z] = plate;
@@ -184,12 +184,12 @@ pub fn eg_plate_y(spec: &Value, plate: [f64; 2]) -> f64 {
     0.0
 }
 
-/// `EG_LORD_PRESENCE` (world/eliteGates/egKit.js): how much larger than life a lord, a Valkynaz and a champion stand.
+/// `EG_LORD_PRESENCE` (src/world/eliteGates/egKit.js): how much larger than life a lord, a Valkynaz and a champion stand.
 pub const EG_PRESENCE_LORD: f64 = 1.6;
 pub const EG_PRESENCE_VALKYNAZ: f64 = 1.8;
 pub const EG_PRESENCE_CHAMPION: f64 = 1.4;
 
-/// egFight.js `egPresenceOf`: a boss's presence by its key.
+/// src/scenes/eliteGates/egFight.js `egPresenceOf`: a boss's presence by its key.
 pub fn eg_presence_of(key: &str) -> f64 {
     if EG_CHAMPIONS.iter().any(|c| c.key == key) {
         EG_PRESENCE_CHAMPION
@@ -200,12 +200,12 @@ pub fn eg_presence_of(key: &str) -> f64 {
     }
 }
 
-/// `EG_GIVEN_*` (egFight.js): an errand's numerals over a drawn head, over a lord's feet, over any other's.
+/// `EG_GIVEN_*` (src/scenes/eliteGates/egFight.js): an errand's numerals over a drawn head, over a lord's feet, over any other's.
 pub const EG_GIVEN_OVER_HEAD_M: f64 = 0.6;
 pub const EG_GIVEN_UP_LORD_M: f64 = 5.0;
 pub const EG_GIVEN_UP_M: f64 = 2.4;
 
-/// egFight.js `egGivenAt`: where an errand's numerals stand over body `b` at `t` (the hall's `centre` frame): over its
+/// src/scenes/eliteGates/egFight.js `egGivenAt`: where an errand's numerals stand over body `b` at `t` (the hall's `centre` frame): over its
 /// drawn head `top` when finite, else the law's height over its feet.
 pub fn eg_given_at(b: &Value, centre: [f64; 3], t: f64, top: f64) -> [f64; 3] {
     let [x, z] = eg_body_place(b, t);
@@ -218,7 +218,7 @@ pub fn eg_given_at(b: &Value, centre: [f64; 3], t: f64, top: f64) -> [f64; 3] {
     [centre[0] + x, y, centre[2] + z]
 }
 
-/// egFight.js `egShieldBreach`: the census's view of the company for a shield's read: the hour `h`, and each member's
+/// src/scenes/eliteGates/egFight.js `egShieldBreach`: the census's view of the company for a shield's read: the hour `h`, and each member's
 /// standing and Vestiges (mine with my Lifeline `ll`); `hy` passed through where given.
 pub fn eg_shield_breach(e: &Value, me: Option<&str>, ll: &Value, hy: Option<&Value>) -> Value {
     let rows = |k: &str| e.get(k).and_then(Value::as_array).cloned().unwrap_or_default();
@@ -294,7 +294,7 @@ fn key_of(v: Option<&Value>) -> String {
     }
 }
 
-/// egFight.js `egTouchedX`: the weight my blow on the twins' lord takes while I bear its own clan's mark (Touched), else 1.
+/// src/scenes/eliteGates/egFight.js `egTouchedX`: the weight my blow on the twins' lord takes while I bear its own clan's mark (Touched), else 1.
 pub fn eg_touched_x(f: &Value, bl: &Value, me: Option<&str>, t: f64) -> f64 {
     let Some(me) = me.filter(|m| !m.is_empty()) else { return 1.0 };
     let Some(o) = bl.get("o").and_then(Value::as_f64).filter(|o| o.fract() == 0.0 && o.is_finite()) else {
@@ -334,7 +334,7 @@ pub fn eg_touched_x(f: &Value, bl: &Value, me: Option<&str>, t: f64) -> f64 {
     }
 }
 
-/// egFight.js `egChainMates`: the members chained to me through the tether rows `tx` (`[a, b, kind]`, kind 2 a chain),
+/// src/scenes/eliteGates/egFight.js `egChainMates`: the members chained to me through the tether rows `tx` (`[a, b, kind]`, kind 2 a chain),
 /// in the order the chain reaches them.
 pub fn eg_chain_mates(tx: &Value, me: &str) -> Vec<String> {
     let mut out = Vec::new();
@@ -365,7 +365,7 @@ pub fn eg_chain_mates(tx: &Value, me: &str) -> Vec<String> {
     out
 }
 
-/// gateCourt.js `PHASE_NUMERALS`: a phase card's numerals.
+/// src/scenes/gate/gateCourt.js `PHASE_NUMERALS`: a phase card's numerals.
 pub const PHASE_NUMERALS: [&str; 3] = ["I", "II", "III"];
 
 /// A phase card: its numeral (None past the third), the phase's name and its order.
@@ -376,7 +376,7 @@ pub struct PhaseCard {
     pub sub: &'static str,
 }
 
-/// egFight.js `egPhaseCard`: lord `key`'s phase `ph` card (`c` the hour, for Garoth's sign), or None.
+/// src/scenes/eliteGates/egFight.js `egPhaseCard`: lord `key`'s phase `ph` card (`c` the hour, for Garoth's sign), or None.
 pub fn eg_phase_card(key: &str, ph: f64, c: f64) -> Option<PhaseCard> {
     let (main, sub) = eg_lord_phase(key, ph, c)?;
     let i = ph - 1.0;

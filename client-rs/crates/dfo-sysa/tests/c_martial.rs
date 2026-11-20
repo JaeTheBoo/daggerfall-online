@@ -30,7 +30,7 @@ fn body(v: &Value) -> Body {
     }
 }
 
-/// playerHeal.js `healMine`: the whole points of a heal, its fraction carried to the next.
+/// src/systems/playerHeal.js `healMine`: the whole points of a heal, its fraction carried to the next.
 struct Heal {
     owed: f64,
 }

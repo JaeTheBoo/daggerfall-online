@@ -1,4 +1,4 @@
-//! travelViewMarks.js's rules: a quest mark's words on the overworld.
+//! src/scenes/travelViewMarks.js's rules: a quest mark's words on the overworld.
 
 /// `QUEST_OW_TITLE_MAX`: a mark's title's most UTF-16 units before it is cut at a word.
 pub const QUEST_OW_TITLE_MAX: usize = 40;

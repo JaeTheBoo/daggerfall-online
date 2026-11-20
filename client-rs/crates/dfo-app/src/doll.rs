@@ -1,4 +1,4 @@
-//! The player's paper doll, composed from the world's player: the race's body set (races.js raceArt: BODY, FACE and
+//! The player's paper doll, composed from the world's player: the race's body set (src/systems/races.js raceArt: BODY, FACE and
 //! SCBG by the race's art index), the worn pieces' layers (dfo-ui's `doll_plan` and `item_layer`) and the click map
 //! for `slot_at`. The inventory, the character sheet and the trade window show it.
 //!
@@ -11,7 +11,7 @@ use dfo_assets::texture::{tex_name, TextureFile};
 use dfo_intent::{Look, Player};
 use dfo_ui::paperdoll::{compose, doll_plan, item_layer, Body, Doll, ItemGroup, Layer, WornPiece};
 
-/// races.js RACES' order: a race's art index.
+/// src/systems/races.js RACES' order: a race's art index.
 const RACES: [&str; 8] = ["Breton", "Redguard", "Nord", "DarkElf", "HighElf", "WoodElf", "Khajiit", "Argonian"];
 
 /// A race's art index (Breton for one this client does not know) and its BODY_MORPHOLOGY (Argonian 0, the elves

@@ -1,4 +1,4 @@
-//! serviceActs.js: the standing, the coven's draw, the summoner's way, the tavern seat and the rooms held, against
+//! src/systems/serviceActs.js: the standing, the coven's draw, the summoner's way, the tavern seat and the rooms held, against
 //! the JS.
 
 mod common;

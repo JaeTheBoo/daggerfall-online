@@ -15,7 +15,7 @@ const CELL: f64 = 2.0;
 const FINE_CELLS_MAX: f64 = 64.0;
 const SUBSTEPS_MAX: f64 = 256.0;
 const SUBSTEP_LEN: f64 = CAPSULE_RADIUS * 0.75;
-/// The resolve's contact skin (collider.js SKIN).
+/// The resolve's contact skin (src/player/collider.js SKIN).
 pub const SKIN: f64 = 0.02;
 const BOX_SKIN: f64 = 1e-3;
 const RAY_Y_SLACK: f64 = 1e-3;
@@ -35,7 +35,7 @@ const STAND_SPREAD: f64 = CAPSULE_RADIUS / 2.0;
 const STAND_ACROSS: [f64; 3] = [0.0, 1.0, -1.0];
 const UP: [f64; 3] = [0.0, 1.0, 0.0];
 
-/// cos(70 degrees), as collider.js works it out: a face this upright or more is ground.
+/// cos(70 degrees), as src/player/collider.js works it out: a face this upright or more is ground.
 fn ground_ny() -> f64 {
     crate::jsmath::cos((SLOPE_LIMIT_DEG * std::f64::consts::PI) / 180.0)
 }
@@ -71,7 +71,7 @@ pub type Translation = Box<dyn Fn() -> [f64; 3]>;
 /// A bucket's turn provider: a column-major orthonormal 3x3 (world = R b + t), or None for no turn now.
 pub type Rotation = Box<dyn Fn() -> Option<[f64; 9]>>;
 
-/// What `move` answers (collider.js `out`), less the fields no motor path reads (`groundY`, `sides`).
+/// What `move` answers (src/player/collider.js `out`), less the fields no motor path reads (`groundY`, `sides`).
 #[derive(Clone, Copy, Debug, Default)]
 pub struct MoveOut {
     pub grounded: bool,
@@ -127,12 +127,12 @@ struct Bucket {
     min: [f64; 3],
     max: [f64; 3],
     marks: RefCell<Vec<u64>>,
-    /// Which addMesh call laid each triangle (collider.js `part`), and how many calls have.
+    /// Which addMesh call laid each triangle (src/player/collider.js `part`), and how many calls have.
     part: Vec<usize>,
     parts: usize,
     /// Whether the bucket stands: a removed one keeps its slot, so a bucket index names its key for good.
     live: bool,
-    /// Its translation and turn providers (collider.js `t`, `r`); None for a bucket that stands still.
+    /// Its translation and turn providers (src/player/collider.js `t`, `r`); None for a bucket that stands still.
     t_fn: Option<Translation>,
     r_fn: Option<Rotation>,
     /// A mover whose host calls `poses_moved` after moving it: its world box is kept between those calls.
@@ -153,7 +153,7 @@ enum Filed {
 /// The static collision world.
 pub struct Collider {
     buckets: Vec<Bucket>,
-    /// The live buckets in the walk's order (collider.js's Map order: a bucket stood again goes to the end).
+    /// The live buckets in the walk's order (src/player/collider.js's Map order: a bucket stood again goes to the end).
     order: Vec<usize>,
     filed: RefCell<Option<Vec<Filed>>>,
     stamp: Cell<u64>,
@@ -162,12 +162,12 @@ pub struct Collider {
     no_step: Cell<bool>,
     on_ground: Cell<bool>,
     keep_floor: Cell<bool>,
-    /// collider.js `_poseCount`, moved by `poses_moved`.
+    /// src/player/collider.js `_poseCount`, moved by `poses_moved`.
     pose_count: Cell<u64>,
     /// The posed movers' boxes ([x0, x1, z0, z1] a bucket) and their union, and the pose count they were made at
     /// (None: to be made at the next query).
     pose_boxes: RefCell<PoseBoxes>,
-    /// Whether collider.js's filing (`_broad`) would be dropped now, its posed boxes made again when it is rebuilt.
+    /// Whether src/player/collider.js's filing (`_broad`) would be dropped now, its posed boxes made again when it is rebuilt.
     broad_dropped: Cell<bool>,
     /// `heightAt` / `surfaceAt`; None is the game server's ground, -Infinity everywhere.
     pub(crate) ground: Option<Box<dyn crate::terrain::HeightSource>>,
@@ -241,7 +241,7 @@ fn segment_hits_box(o: [f64; 3], dir: &[f64; 3], mn: &[f64; 3], mx: &[f64; 3], l
     true
 }
 
-/// collider.js closestPointOnTriangle.
+/// src/player/collider.js closestPointOnTriangle.
 fn closest_point_on_triangle(px: f64, py: f64, pz: f64, t: &Tri) -> [f64; 3] {
     let (a, b, c) = (&t[0], &t[1], &t[2]);
     let (abx, aby, abz) = (b[0] - a[0], b[1] - a[1], b[2] - a[2]);
@@ -300,7 +300,7 @@ fn face_ny(t: &Tri) -> f64 {
     }
 }
 
-/// collider.js rayTriangle: Moller-Trumbore, a hit past 1e-4 only.
+/// src/player/collider.js rayTriangle: Moller-Trumbore, a hit past 1e-4 only.
 fn ray_triangle(ox: f64, oy: f64, oz: f64, d: &[f64; 3], t: &Tri) -> Option<f64> {
     let (a, b, c) = (&t[0], &t[1], &t[2]);
     let (e1x, e1y, e1z) = (b[0] - a[0], b[1] - a[1], b[2] - a[2]);
@@ -333,7 +333,7 @@ fn ray_triangle(ox: f64, oy: f64, oz: f64, d: &[f64; 3], t: &Tri) -> Option<f64>
     }
 }
 
-/// collider.js faceNyTurned: faceNy of a turned bucket's triangle, its normal as the turn stands it in the world.
+/// src/player/collider.js faceNyTurned: faceNy of a turned bucket's triangle, its normal as the turn stands it in the world.
 fn face_ny_turned(t: &Tri, r: &[f64; 9]) -> f64 {
     let (a, b, c) = (&t[0], &t[1], &t[2]);
     let (ux, uy, uz) = (b[0] - a[0], b[1] - a[1], b[2] - a[2]);
@@ -349,16 +349,16 @@ fn face_ny_turned(t: &Tri, r: &[f64; 9]) -> f64 {
     }
 }
 
-/// collider.js intoBucket: a world point in a turned bucket's own frame (local = R^T (p - t)).
+/// src/player/collider.js intoBucket: a world point in a turned bucket's own frame (local = R^T (p - t)).
 fn into_bucket(x: f64, y: f64, z: f64, t: &[f64; 3], r: &[f64; 9]) -> [f64; 3] {
     let (px, py, pz) = (x - t[0], y - t[1], z - t[2]);
     [r[0] * px + r[1] * py + r[2] * pz, r[3] * px + r[4] * py + r[5] * pz, r[6] * px + r[7] * py + r[8] * pz]
 }
 
-/// collider.js MOVER_TURN_EPS: how far a turn may stray from a rotation's own, over a box's own coordinates.
+/// src/player/collider.js MOVER_TURN_EPS: how far a turn may stray from a rotation's own, over a box's own coordinates.
 const MOVER_TURN_EPS: f64 = 1e-4;
 
-/// collider.js moverBox: a mover's world box where it stands now, [x0, x1, z0, z1], grown by the skins and the turn's
+/// src/player/collider.js moverBox: a mover's world box where it stands now, [x0, x1, z0, z1], grown by the skins and the turn's
 /// stray; unbounded where its own box is not finite.
 fn mover_box(b: &Bucket) -> [f64; 4] {
     let (mn, mx) = (&b.min, &b.max);
@@ -398,7 +398,7 @@ impl Bucket {
         self.r_fn.as_ref().and_then(|f| f())
     }
 
-    /// Whether it moves with a pose (collider.js `moves`).
+    /// Whether it moves with a pose (src/player/collider.js `moves`).
     fn moves(&self) -> bool {
         self.t_fn.is_some() || self.r_fn.is_some()
     }
@@ -410,7 +410,7 @@ impl Bucket {
         std::cell::Ref::map(self.wide_tree.borrow(), |t| t.as_ref().expect("built"))
     }
 
-    /// collider.js wideTree: a binned-SAH tree over the wide triangles' boxes.
+    /// src/player/collider.js wideTree: a binned-SAH tree over the wide triangles' boxes.
     fn build_wide_tree(&self) -> WideTree {
         let n = self.wide.len();
         let mut order = self.wide.clone();
@@ -592,7 +592,7 @@ impl Bucket {
         WideTree { order, bx, left, start, count }
     }
 
-    /// collider.js wideNear: the wide triangles whose boxes come within r of the point.
+    /// src/player/collider.js wideNear: the wide triangles whose boxes come within r of the point.
     fn wide_near(&self, lx: f64, ly: f64, lz: f64, r: f64) -> Vec<usize> {
         let t = self.wide_tree();
         let b = &t.bx;
@@ -620,7 +620,7 @@ impl Bucket {
         out
     }
 
-    /// collider.js wideOnRay: the wide triangles whose boxes the segment meets.
+    /// src/player/collider.js wideOnRay: the wide triangles whose boxes the segment meets.
     fn wide_on_ray(&self, o: [f64; 3], dir: &[f64; 3], reach: f64) -> Vec<usize> {
         let t = self.wide_tree();
         let b = &t.bx;
@@ -672,7 +672,7 @@ impl Bucket {
         out
     }
 
-    /// collider.js nearCells: the 3x3 grid cells round the point, then the wide triangles near it.
+    /// src/player/collider.js nearCells: the 3x3 grid cells round the point, then the wide triangles near it.
     fn near_cells(&self, lx: f64, lz: f64) -> Vec<&[usize]> {
         let gx = floor(lx / CELL);
         let gz = floor(lz / CELL);
@@ -719,7 +719,7 @@ impl Collider {
         self.buckets.iter().position(|b| b.live && b.key == key)
     }
 
-    /// collider.js removeBucket: the bucket under `key` taken down (its slot kept for the key, out of the walk).
+    /// src/player/collider.js removeBucket: the bucket under `key` taken down (its slot kept for the key, out of the walk).
     pub fn remove_bucket(&mut self, key: &str) {
         let Some(bi) = self.bucket_of(key) else {
             return;
@@ -747,9 +747,9 @@ impl Collider {
         self.broad_dropped.set(true);
     }
 
-    /// collider.js restand: the bucket taken down and, for a matrix, laid again at the walk's end.
+    /// src/player/collider.js restand: the bucket taken down and, for a matrix, laid again at the walk's end.
     pub fn restand(&mut self, key: &str, positions: &[f64], indices: &[usize], m: Option<&[f64; 16]>) {
-        // collider.js keeps its filing (and the posed boxes in it) when a still bucket filed in the fine cells, or in
+        // src/player/collider.js keeps its filing (and the posed boxes in it) when a still bucket filed in the fine cells, or in
         // none, is stood again; any other takes the plain path, which drops it
         let kept = !self.broad_dropped.get()
             && self.bucket_of(key).is_some_and(|bi| {
@@ -765,12 +765,12 @@ impl Collider {
         }
     }
 
-    /// collider.js posesMoved: the posed movers may stand elsewhere now; their boxes are made again at the next query.
+    /// src/player/collider.js posesMoved: the posed movers may stand elsewhere now; their boxes are made again at the next query.
     pub fn poses_moved(&self) {
         self.pose_count.set(self.pose_count.get() + 1);
     }
 
-    /// collider.js bucketPose: where a bucket that moves with a pose stands now, or None (no such bucket, or one that
+    /// src/player/collider.js bucketPose: where a bucket that moves with a pose stands now, or None (no such bucket, or one that
     /// stands still or is stood again instead).
     pub fn bucket_pose(&self, bucket: usize) -> Option<crate::parkour::Pose> {
         let b = self.buckets.get(bucket)?;
@@ -780,7 +780,7 @@ impl Collider {
         Some(crate::parkour::Pose { t: b.t(), r: b.r() })
     }
 
-    /// collider.js bounds: the box every bucket's triangles stand in, or None for a collider with none.
+    /// src/player/collider.js bounds: the box every bucket's triangles stand in, or None for a collider with none.
     pub fn bounds(&self) -> Option<([f64; 3], [f64; 3])> {
         let mut mn = [f64::INFINITY; 3];
         let mut mx = [f64::NEG_INFINITY; 3];
@@ -807,7 +807,7 @@ impl Collider {
         }
     }
 
-    /// collider.js worldBoxOf: a bucket's world box as it stands, [min xyz, max xyz] (a turned one's as turnedBox
+    /// src/player/collider.js worldBoxOf: a bucket's world box as it stands, [min xyz, max xyz] (a turned one's as turnedBox
     /// bounds it).
     fn world_box_of(b: &Bucket) -> [f64; 6] {
         let t = b.t();
@@ -832,7 +832,7 @@ impl Collider {
         out
     }
 
-    /// collider.js capsuleContact (no `beneath`): the nearest point of the buckets (`only` one, or all) within `reach`
+    /// src/player/collider.js capsuleContact (no `beneath`): the nearest point of the buckets (`only` one, or all) within `reach`
     /// of the capsule's surface, or None.
     pub fn capsule_contact(&self, feet: [f64; 3], height: f64, reach: f64, only: Option<usize>) -> Option<[f64; 3]> {
         let axis = max(0.0, height - 2.0 * CAPSULE_RADIUS);
@@ -916,7 +916,7 @@ impl Collider {
         }
     }
 
-    /// collider.js insideSolid: whether the point is inside a closed part of any bucket (an odd count of faces over it).
+    /// src/player/collider.js insideSolid: whether the point is inside a closed part of any bucket (an odd count of faces over it).
     pub fn inside_solid(&self, p: [f64; 3]) -> bool {
         const CROSSING_SAME: f64 = 1e-4;
         for &bi in &self.order {
@@ -970,13 +970,13 @@ impl Collider {
         false
     }
 
-    /// collider.js addMesh for a static bucket: `positions` (x, y, z a vertex), `indices` (three a triangle) and a
+    /// src/player/collider.js addMesh for a static bucket: `positions` (x, y, z a vertex), `indices` (three a triangle) and a
     /// column-major 4x4 `matrix`. A mesh added to an existing key joins that bucket.
     pub fn add_mesh(&mut self, key: &str, positions: &[f64], indices: &[usize], m: &[f64; 16], sight: Option<&[bool]>) {
         self.add_mesh_posed(key, positions, indices, m, sight, None, None, false);
     }
 
-    /// collider.js addMesh with its mover's providers: `translation` and `rotation` where the bucket rides a pose (world
+    /// src/player/collider.js addMesh with its mover's providers: `translation` and `rotation` where the bucket rides a pose (world
     /// = R b + t, asked at every query), and `posed` for one whose host calls `poses_moved` after each move. A mesh added
     /// to a standing bucket joins it and leaves its providers as they were.
     #[allow(clippy::too_many_arguments)]
@@ -1027,7 +1027,7 @@ impl Collider {
             self.order.push(bi);
         }
         if self.buckets[bi].posed && !self.broad_dropped.get() {
-            // collider.js filePosed: a new or grown posed bucket's box is made again at the next query
+            // src/player/collider.js filePosed: a new or grown posed bucket's box is made again at the next query
             self.pose_boxes.borrow_mut().0 = None;
         }
         let bucket = &mut self.buckets[bi];
@@ -1119,7 +1119,7 @@ impl Collider {
         std::cell::Ref::map(self.filed.borrow(), |f| f.as_ref().expect("filed"))
     }
 
-    /// collider.js fileBucket for one bucket. A mover that rides a floating frame unturned is filed there by its place
+    /// src/player/collider.js fileBucket for one bucket. A mover that rides a floating frame unturned is filed there by its place
     /// in the JS; here it is asked by its box where it stands, which answers the same buckets to the narrow phase.
     fn file_of(b: &Bucket) -> Filed {
         if b.moves() {
@@ -1141,7 +1141,7 @@ impl Collider {
         Filed::Always
     }
 
-    /// collider.js posedBoxes, when the pose count moved since they were made (or the filing was made again).
+    /// src/player/collider.js posedBoxes, when the pose count moved since they were made (or the filing was made again).
     fn posed_boxes(&self, filed: &[Filed]) {
         let mut pb = self.pose_boxes.borrow_mut();
         let seen = self.pose_count.get();
@@ -1165,12 +1165,12 @@ impl Collider {
         pb.1 = u;
     }
 
-    /// collider.js _near: the buckets that may hold anything in the XZ box, in the order they were added, after
+    /// src/player/collider.js _near: the buckets that may hold anything in the XZ box, in the order they were added, after
     /// `after` (the walk's last bucket when a sphere's walk restarts).
     fn near(&self, x0: f64, x1: f64, z0: f64, z1: f64, after: Option<usize>) -> Vec<usize> {
         let filed = self.filing();
         if self.broad_dropped.get() {
-            // collider.js builds its filing here, its posed boxes to be made afresh
+            // src/player/collider.js builds its filing here, its posed boxes to be made afresh
             self.broad_dropped.set(false);
             self.pose_boxes.borrow_mut().0 = None;
         }
@@ -1209,18 +1209,18 @@ impl Collider {
             .collect()
     }
 
-    /// collider.js raycast: the distance to the nearest face along `dir` within `max_dist`, Infinity for none.
+    /// src/player/collider.js raycast: the distance to the nearest face along `dir` within `max_dist`, Infinity for none.
     /// `bodies` leaves out the faces a sight-only mesh marked (BODY_RAY).
     pub fn raycast(&self, origin: [f64; 3], dir: [f64; 3], max_dist: f64, bodies: bool) -> f64 {
         self.raycast_hit(origin, dir, max_dist, bodies).dist
     }
 
-    /// collider.js raycastHit, less the normal (`raycast_normal` answers it).
+    /// src/player/collider.js raycastHit, less the normal (`raycast_normal` answers it).
     pub fn raycast_hit(&self, origin: [f64; 3], dir: [f64; 3], max_dist: f64, bodies: bool) -> RayHit {
         self.ray_walk(origin, dir, max_dist, bodies)
     }
 
-    /// collider.js raycastHit with its normal: the hit triangle's unit normal turned to face the ray, None on a miss.
+    /// src/player/collider.js raycastHit with its normal: the hit triangle's unit normal turned to face the ray, None on a miss.
     pub fn raycast_normal(
         &self,
         origin: [f64; 3],
@@ -1233,7 +1233,7 @@ impl Collider {
         (hit, normal)
     }
 
-    /// collider.js penetrationAt: how far the resolve pushes a capsule of `height` standing at `feet` (a copy).
+    /// src/player/collider.js penetrationAt: how far the resolve pushes a capsule of `height` standing at `feet` (a copy).
     pub fn penetration_at(&self, feet: [f64; 3], height: f64) -> f64 {
         let mut probe = feet;
         let mut out = MoveOut::default();
@@ -1241,7 +1241,7 @@ impl Collider {
         hypot3(probe[0] - feet[0], probe[1] - feet[1], probe[2] - feet[2])
     }
 
-    /// collider.js sphereOverlaps: whether any face a body meets lies within `radius` of `center`.
+    /// src/player/collider.js sphereOverlaps: whether any face a body meets lies within `radius` of `center`.
     pub fn sphere_overlaps(&self, center: [f64; 3], radius: f64) -> bool {
         let r2 = radius * radius;
         let g = radius + 2.0 * BOX_SKIN;
@@ -1402,7 +1402,7 @@ impl Collider {
         RayHit { dist: best, bucket: best_key, tri: best_tri, turn: best_r }
     }
 
-    /// collider.js raycastHit's `normal`: the hit triangle's unit normal, turned to face the ray along `dir`.
+    /// src/player/collider.js raycastHit's `normal`: the hit triangle's unit normal, turned to face the ray along `dir`.
     pub fn hit_normal(&self, hit: &RayHit, dir: [f64; 3]) -> Option<[f64; 3]> {
         let [a, b, c] = *self.buckets.get(hit.bucket?)?.tris.get(hit.tri?)?;
         let mut nx = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]);
@@ -1431,7 +1431,7 @@ impl Collider {
         Some([nx, ny, nz])
     }
 
-    /// collider.js capsuleCast: rays from nine spokes round each of `samples` points on p1..p2.
+    /// src/player/collider.js capsuleCast: rays from nine spokes round each of `samples` points on p1..p2.
     pub fn capsule_cast(
         &self,
         p1: [f64; 3],
@@ -1485,12 +1485,12 @@ impl Collider {
         }
     }
 
-    /// collider.js sphereCast.
+    /// src/player/collider.js sphereCast.
     pub fn sphere_cast(&self, origin: [f64; 3], radius: f64, dir: [f64; 3], max_dist: f64) -> RayHit {
         self.capsule_cast(origin, origin, radius, dir, max_dist, 1)
     }
 
-    /// collider.js _resolveSphere: pushes `center` out of every face within the radius, one face at a time.
+    /// src/player/collider.js _resolveSphere: pushes `center` out of every face within the radius, one face at a time.
     #[allow(clippy::too_many_arguments)]
     fn resolve_sphere(
         &self,
@@ -1677,7 +1677,7 @@ impl Collider {
         }
     }
 
-    /// collider.js _resolveCapsule: the capsule's beads resolved bottom to top, up to three rounds.
+    /// src/player/collider.js _resolveCapsule: the capsule's beads resolved bottom to top, up to three rounds.
     pub(crate) fn resolve_capsule<F: Feet>(
         &self,
         feet: &mut F,
@@ -1770,7 +1770,7 @@ impl Collider {
         }
     }
 
-    /// collider.js move with its last three flags: `keep_floor`, `no_step` (no step ladder) and `on_ground`.
+    /// src/player/collider.js move with its last three flags: `keep_floor`, `no_step` (no step ladder) and `on_ground`.
     #[allow(clippy::too_many_arguments)]
     pub fn move_feet_with<F: Feet>(
         &self,
@@ -1794,7 +1794,7 @@ impl Collider {
         r
     }
 
-    /// collider.js move: the capsule of `height` moved by (dx, dy, dz) from `feet`, which it writes back. `snap` lets a
+    /// src/player/collider.js move: the capsule of `height` moved by (dx, dy, dz) from `feet`, which it writes back. `snap` lets a
     /// walk keep to a floor up to a step below.
     pub fn move_feet<F: Feet>(&self, feet: &mut F, dx: f64, dy: f64, dz: f64, height: f64, snap: bool) -> MoveOut {
         let was = (self.keep_floor.get(), self.no_step.get(), self.on_ground.get(), self.walk.get());
@@ -1827,7 +1827,7 @@ impl Collider {
         self.move_step(feet, dx, dy, dz, height, snap)
     }
 
-    /// collider.js _standsOn: whether a walk's new floor has room for the body above it.
+    /// src/player/collider.js _standsOn: whether a walk's new floor has room for the body above it.
     fn stands_on(&self, x: f64, z: f64, ix: f64, iz: f64, cy: f64, r: f64) -> bool {
         let reach = self.walk.get() - r;
         if !(reach > 0.0) {
@@ -1845,7 +1845,7 @@ impl Collider {
         true
     }
 
-    /// collider.js _moveStep: the sideways pass (with the step ladder), the vertical pass, the landing search and
+    /// src/player/collider.js _moveStep: the sideways pass (with the step ladder), the vertical pass, the landing search and
     /// the floor snap.
     fn move_step<F: Feet>(&self, feet: &mut F, dx: f64, dy: f64, dz: f64, height: f64, snap: bool) -> MoveOut {
         let mut out = MoveOut::default();

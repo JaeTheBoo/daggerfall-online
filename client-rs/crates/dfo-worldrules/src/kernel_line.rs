@@ -1,4 +1,4 @@
-//! world/water/kernelSea.js `kernelLine`: whether the sea holds the line between two native points, asked every
+//! src/world/water/kernelSea.js `kernelLine`: whether the sea holds the line between two native points, asked every
 //! sixty-fourth of a pixel. The sea test itself (`createKernelSea`) samples the terrain kernel, which dfo-terrain
 //! owns; it is handed in here as a closure.
 

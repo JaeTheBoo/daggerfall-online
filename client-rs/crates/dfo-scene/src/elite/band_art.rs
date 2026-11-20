@@ -1,4 +1,4 @@
-//! egBandArt.js: each Elite band's own dress, painted in code into its own archive (`band_archive`) with the Hour's paint
+//! src/world/eliteGates/egBandArt.js: each Elite band's own dress, painted in code into its own archive (`band_archive`) with the Hour's paint
 //! box (`sd::pixel_kit`): the ground's records (floor, metal, root, arena, cobble, edge, molten, pillar) and the kit's
 //! thirteen (shaft to chain). The same pixels every call. The Beats' tell records (egBeatWarnArt) are not here.
 
@@ -24,7 +24,7 @@ pub mod dress {
     pub const PILLAR: u32 = 56;
 }
 
-/// EG_BAND_RECORDS: the dress records, then the kit's (egKit.js EG_KIT_RECORDS).
+/// EG_BAND_RECORDS: the dress records, then the kit's (src/world/eliteGates/egKit.js EG_KIT_RECORDS).
 pub const EG_BAND_RECORDS: [u32; 21] = [0, 1, 2, 4, 31, 32, 33, 56, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 81];
 /// EG_CUTOUT_RECORDS: the banner's and the fixture's pictures have holes.
 pub const EG_CUTOUT_RECORDS: [u32; 2] = [64, 67];

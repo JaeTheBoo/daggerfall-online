@@ -2,8 +2,8 @@
 //! raisable work's line, a lever under each the guild may raise, the stockpile) and the gift box (the rule line, a
 //! row a material the member holds with its count and Give, the Siege Camp's holdings, the recent gifts).
 //!
-//! Which works stand, which may be raised, their lines and their grades' silver are fortLaw.js's; what a member may
-//! give is seatGiftLaw.js's: the host hands them in as rows. A press is a request ([`SeatAsk`]); the count typed is
+//! Which works stand, which may be raised, their lines and their grades' silver are src/net/fortLaw.js's; what a member may
+//! give is src/net/seatGiftLaw.js's: the host hands them in as rows. A press is a request ([`SeatAsk`]); the count typed is
 //! kept between 1 and the most held, the server judges the rest.
 
 use crate::draw::{bordered, hex, thousands, wrap};

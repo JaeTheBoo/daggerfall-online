@@ -1,4 +1,4 @@
-//! LightningFlash.cs (dynamicSkies.js LightningFlash): a point light over the player, half the times an ambient effect
+//! LightningFlash.cs (src/systems/dynamicSkies/dynamicSkies.js LightningFlash): a point light over the player, half the times an ambient effect
 //! plays under a Thunder sky, a third of those a double flash. Coroutines overlap as in Unity: a later flash re-rolls
 //! the light and the earliest routine to end switches it off. The rng is the sky's, passed in.
 

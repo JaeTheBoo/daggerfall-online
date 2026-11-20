@@ -5,7 +5,7 @@ use super::js::{cos, hypot, sin, PI};
 use super::meshkit::{translated, MeshBuilder, Tex, Uv, V3};
 use super::paint::{art, CAPITAL_ARCHIVE};
 
-/// capitalShapes.js art: a capital picture's [archive, record].
+/// src/world/capitalShapes.js art: a capital picture's [archive, record].
 pub const fn cap_art(record: u32) -> Tex {
     [CAPITAL_ARCHIVE, record]
 }
@@ -429,7 +429,7 @@ pub fn dark_door(mb: &mut MeshBuilder, tex: Tex, x: f64, z: f64, w: f64, h: f64,
     mb.quad(tex, pt(-w / 2.0, 0.0), pt(w / 2.0, 0.0), pt(w / 2.0, h), pt(-w / 2.0, h), [nx, 0.0, nz]);
 }
 
-/// capitalShapes.js entranceDoor: a castle's way into its halls, a face `w` x `h` at (x, z) from `y` on the plane facing
+/// src/world/capitalShapes.js entranceDoor: a castle's way into its halls, a face `w` x `h` at (x, z) from `y` on the plane facing
 /// `n` ([nx, nz]), a hair proud: a dungeon entrance as the model door's doors carry one.
 #[allow(clippy::too_many_arguments)]
 pub fn entrance_door(x: f64, z: f64, w: f64, h: f64, n: [f64; 2], y: f64) -> crate::mesh::ModelDoor {

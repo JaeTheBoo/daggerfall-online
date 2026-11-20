@@ -144,7 +144,7 @@ impl EnhArt {
         arrange.apply(&mut q[from..], &spans, &pieces);
     }
 
-    /// The Enhanced HUD's quest card (questTracker.js, `.qtrack`).
+    /// The Enhanced HUD's quest card (src/ui/quest/questTracker.js, `.qtrack`).
     pub fn draw_tracker(&self, q: &mut Quads, dress: Dress, (w, h): (f64, f64), t: &dfo_intent::Tracker) {
         let v = View::new(w, h, dress, self.fonts(dress));
         tracker_sheet(&v, t).draw(&self.kit(dress), self.fonts(dress), q);
@@ -294,7 +294,7 @@ enum Kind {
     Shop,
 }
 
-/// The loot window's filter (storeFilter.js): its choices, the menu open and whether the search has the caret.
+/// The loot window's filter (src/ui/storeFilter.js): its choices, the menu open and whether the search has the caret.
 #[derive(Default)]
 struct Sift {
     f: StoreFilter,
@@ -670,7 +670,7 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
     Ok(Out::None)
 }
 
-/// The Sound card's rows this client keeps (overhauls.js SOUND_ROWS): Enhanced sounds. Immersive Footsteps is a
+/// The Sound card's rows this client keeps (src/systems/overhauls.js SOUND_ROWS): Enhanced sounds. Immersive Footsteps is a
 /// mod's row, not in this client, so the presets leave it out.
 fn sound_row_laws() -> impl Iterator<Item = &'static LawItem> {
     SOUND_ROWS.iter().filter_map(|r| law(&format!("feat:{r}"))).filter(|l| l.kind == "switch")
@@ -742,7 +742,7 @@ fn segments(l: &LawItem, raw: &str) -> Option<(Vec<String>, usize)> {
     Some((labels, at))
 }
 
-/// The stored value a press on segment `at` of row `item` sets (settingsLaw.js's encode), when it moves.
+/// The stored value a press on segment `at` of row `item` sets (src/ui/settings/settingsLaw.js's encode), when it moves.
 fn segment_pref(item: &str, at: usize, store: &Store) -> Option<(&'static str, String)> {
     let l = law(item)?;
     let raw = store.raw(l);
@@ -779,7 +779,7 @@ fn setting_row(item: &str, store: &Store) -> Option<SettingRow> {
     Some(SettingRow { key: item.into(), name, note: None, kinds, value, locked, picked: false })
 }
 
-/// The Settings screen from the player's store (settingsMap.js's tabs, settingsLaw.js's words), keeping the tab, the
+/// The Settings screen from the player's store (src/ui/settings/settingsMap.js's tabs, src/ui/settings/settingsLaw.js's words), keeping the tab, the
 /// filter and the picked row.
 fn bind_settings(s: &mut SettingsData, store: &Store) {
     let picked = s.sections.iter().flat_map(|s| &s.rows).find(|r| r.picked).map(|r| r.key.clone());
@@ -937,7 +937,7 @@ fn line(i: &Item, icon: &dyn Fn(&Item) -> Option<(Art, dfo_ui::itemicon::Cut)>) 
     }
 }
 
-/// The enhanced pack's nine pages (packPages.js `PACK_PAGES`).
+/// The enhanced pack's nine pages (src/ui/packPages.js `PACK_PAGES`).
 const PACK_PAGES: [&str; 9] =
     ["Weapons", "Armor", "Clothing", "Magic", "Potions", "Ingredients", "Books", "Valuables", "Misc"];
 

@@ -1,9 +1,9 @@
-//! The pack, pictured, where a piece is chosen to sell (`packPicker.js`): the Market's List form, its auctions and a
+//! The pack, pictured, where a piece is chosen to sell (`src/ui/packPicker.js`): the Market's List form, its auctions and a
 //! trader's "Put up a piece" all choose a piece here.
 //!
 //! The picker is a sift over the caller's entries (search, page, tier, metal), tiles of what may go, a fold of what may
 //! not go and why, and a card for the piece chosen. Which page, tier and metal a piece is on is the store filter's law
-//! (`storeFilter.js`); that law stays in dfo-scenerules and comes in through `SiftRules`. A press answers a
+//! (`src/ui/storeFilter.js`); that law stays in dfo-scenerules and comes in through `SiftRules`. A press answers a
 //! `PackPress`; the picker never chooses a piece by itself, since a sale takes the piece out of the pack.
 //!
 //! Drawn in the Notice Board's Plus dress with the dfo-ui-enhanced kit. Departures: the words are Daggerfall's FNT
@@ -15,7 +15,7 @@ use dfo_ui_enhanced::kit::{Look, Rect, Role};
 use dfo_ui_enhanced::sheet::{Align, Face, Sheet, View};
 use dfo_ui_enhanced::tones::{c, Rgba};
 
-/// A tier the loot ladder gives (`lootRarity.js` RARITIES and the sheet's RARITY_VARS): id, label, colour, light edge,
+/// A tier the loot ladder gives (`src/systems/loot/lootRarity.js` RARITIES and the sheet's RARITY_VARS): id, label, colour, light edge,
 /// dark edge.
 pub const RARITIES: [(&str, &str, &str, &str, &str); 7] = [
     ("common", "Common", "#e9e4d9", "#e9e4d9", "#e9e4d9"),
@@ -258,7 +258,7 @@ impl Default for PackWords {
     }
 }
 
-/// The CSS numbers (`enhancedPlusStyle.js` `.packpick*`).
+/// The CSS numbers (`src/ui/enhanced/enhancedPlusStyle.js` `.packpick*`).
 pub const TILE_MIN_W: f64 = 190.0;
 pub const GAP: f64 = 4.0;
 pub const BAR_GAP: f64 = 6.0;
@@ -547,17 +547,17 @@ fn cut_to(v: &View, face: Face, text: &str, w: f64) -> String {
     format!("{}...", s.trim_end())
 }
 
-/// What the piece chosen looks like on its card (`itemLook.js`): rows and magic.
+/// What the piece chosen looks like on its card (`src/systems/item/itemLook.js`): rows and magic.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct PackLook {
     pub rows: Vec<String>,
     pub magic: Vec<String>,
 }
 
-/// `itemLookRows`: a piece's look - its stat rows as "Label: text" (or the text alone; itemInfo.js itemStatRows), and
+/// `itemLookRows`: a piece's look - its stat rows as "Label: text" (or the text alone; src/systems/item/itemInfo.js itemStatRows), and
 /// its magic: the loot ladder's lines (`rarityLines` with the sigil and set, no lore), then, unless the ladder speaks
-/// for a rarity piece, an enchanted piece's power lines not already said (itemPowers.js magicPowersLines). The stolen
-/// line (stolenGoods.js) is the caller's to add.
+/// for a rarity piece, an enchanted piece's power lines not already said (src/systems/item/itemPowers.js magicPowersLines). The stolen
+/// line (src/systems/stolenGoods.js) is the caller's to add.
 pub fn item_look(
     stat_rows: &[(Option<&str>, &str)],
     rarity_lines: Vec<String>,

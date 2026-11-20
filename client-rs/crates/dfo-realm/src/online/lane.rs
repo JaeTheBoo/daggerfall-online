@@ -5,7 +5,7 @@
 use serde_json::{json, Value};
 use std::sync::OnceLock;
 
-/// `onlineLane.js BOOT_DOOR_KEYS`: the keys the front door decides per choice.
+/// `src/systems/online/onlineLane.js BOOT_DOOR_KEYS`: the keys the front door decides per choice.
 pub const BOOT_DOOR_KEYS: [&str; 13] = [
     "load",
     "online",
@@ -22,7 +22,7 @@ pub const BOOT_DOOR_KEYS: [&str; 13] = [
     "start",
 ];
 
-/// `onlineLane.js ONLINE_REFUSED_FLAGS`: the URL's powers an online boot drops.
+/// `src/systems/online/onlineLane.js ONLINE_REFUSED_FLAGS`: the URL's powers an online boot drops.
 pub const ONLINE_REFUSED_FLAGS: [&str; 16] = [
     "shot",
     "fly",
@@ -42,7 +42,7 @@ pub const ONLINE_REFUSED_FLAGS: [&str; 16] = [
     "editor",
 ];
 
-/// `onlineLane.js refuseOnlinePowerFlags`: the refused flags an online boot's params hold, in the table's order (the
+/// `src/systems/online/onlineLane.js refuseOnlinePowerFlags`: the refused flags an online boot's params hold, in the table's order (the
 /// caller drops them). None offline.
 pub fn refuse_online_power_flags(has: &dyn Fn(&str) -> bool) -> Vec<&'static str> {
     if !has("online") {
@@ -51,7 +51,7 @@ pub fn refuse_online_power_flags(has: &dyn Fn(&str) -> bool) -> Vec<&'static str
     ONLINE_REFUSED_FLAGS.iter().copied().filter(|k| has(k)).collect()
 }
 
-/// `onlineLane.js publishBootParams`' search: a params string (`URLSearchParams#toString`) with each empty value's
+/// `src/systems/online/onlineLane.js publishBootParams`' search: a params string (`URLSearchParams#toString`) with each empty value's
 /// `=` dropped, behind a `?` (empty for no params).
 pub fn boot_search(params: &str) -> String {
     let mut body = String::new();
@@ -70,11 +70,11 @@ pub fn boot_search(params: &str) -> String {
     }
 }
 
-/// `onlineLane.js ONLINE_LAND_TRAVEL_REFUSAL`.
+/// `src/systems/online/onlineLane.js ONLINE_LAND_TRAVEL_REFUSAL`.
 pub const ONLINE_LAND_TRAVEL_REFUSAL: &str =
     "Online, journeys over land cannot be skipped. Turn on Travel Options and try again.";
 
-/// `onlineLane.js ONLINE_PLAYERS_OWN_PREFS` as the module ships it (the Features registry grows it at load:
+/// `src/systems/online/onlineLane.js ONLINE_PLAYERS_OWN_PREFS` as the module ships it (the Features registry grows it at load:
 /// `Prefs::declare`).
 pub const ONLINE_PLAYERS_OWN_PREFS: [&str; 40] = [
     "tutorialPopups",
@@ -146,7 +146,7 @@ pub enum PrefAnswer {
 }
 
 impl Prefs {
-    /// `onlineLane.js declareOnlinePrefs`: idempotent.
+    /// `src/systems/online/onlineLane.js declareOnlinePrefs`: idempotent.
     pub fn declare(&mut self, table: &[(&str, PrefAnswer)]) {
         for (key, answer) in table {
             match answer {
@@ -169,21 +169,21 @@ impl Prefs {
         }
     }
 
-    /// `onlineLane.js onlineForcedPref`.
+    /// `src/systems/online/onlineLane.js onlineForcedPref`.
     pub fn forced_pref(&self, key: &str, online: bool) -> Option<bool> {
         self.forced.iter().find(|(k, _)| k == key).filter(|_| online).map(|e| e.1)
     }
 }
 
-/// `onlineLane.js ONLINE_FORCED_SETTINGS`: the DFU settings the room plays by, DFU's own strings.
+/// `src/systems/online/onlineLane.js ONLINE_FORCED_SETTINGS`: the DFU settings the room plays by, DFU's own strings.
 pub const ONLINE_FORCED_SETTINGS: [(&str, &str, &str); 1] = [("Controls", "AllowMagicRepairs", "True")];
 
-/// `onlineLane.js onlineForcedSetting`: a DFU `section/key`'s forced raw value online.
+/// `src/systems/online/onlineLane.js onlineForcedSetting`: a DFU `section/key`'s forced raw value online.
 pub fn online_forced_setting(section: &str, key: &str, online: bool) -> Option<&'static str> {
     ONLINE_FORCED_SETTINGS.iter().find(|(s, k, _)| *s == section && *k == key).filter(|_| online).map(|e| e.2)
 }
 
-/// `onlineLane.js ONLINE_ROOM_MOD_KEYS`: the mod keys the room owns online and their values (the floor the room
+/// `src/systems/online/onlineLane.js ONLINE_ROOM_MOD_KEYS`: the mod keys the room owns online and their values (the floor the room
 /// stands on, and the switches that spend another player's evening), vendor by vendor in the JS's order.
 pub fn online_room_mod_keys() -> &'static Value {
     static T: OnceLock<Value> = OnceLock::new();
@@ -241,7 +241,7 @@ pub fn online_room_mod_keys() -> &'static Value {
     })
 }
 
-/// `onlineLane.js ONLINE_PLAYERS_OWN_MODS`: the mods whose every switch is the player's online.
+/// `src/systems/online/onlineLane.js ONLINE_PLAYERS_OWN_MODS`: the mods whose every switch is the player's online.
 pub const ONLINE_PLAYERS_OWN_MODS: [&str; 23] = [
     "world-tooltips",
     "dynamic-skies",
@@ -268,7 +268,7 @@ pub const ONLINE_PLAYERS_OWN_MODS: [&str; 23] = [
     "snowfall",
 ];
 
-/// `onlineLane.js ONLINE_WHOLE_MODS`: the balance mods the room owns whole online, each with the keys that stay the
+/// `src/systems/online/onlineLane.js ONLINE_WHOLE_MODS`: the balance mods the room owns whole online, each with the keys that stay the
 /// player's.
 pub const ONLINE_WHOLE_MODS: [(&str, &[&str]); 8] = [
     ("meanerMonsters", &[]),
@@ -290,7 +290,7 @@ pub const ONLINE_WHOLE_MODS: [(&str, &[&str]); 8] = [
     ),
 ];
 
-/// `onlineLane.js onlineForcedModSetting`: the room's value for a mod key online.
+/// `src/systems/online/onlineLane.js onlineForcedModSetting`: the room's value for a mod key online.
 pub fn online_forced_mod_setting(vendor: &str, key: &str, online: bool) -> Option<&'static Value> {
     if !online {
         return None;
@@ -303,7 +303,7 @@ pub fn room_owns_key(vendor: &str, key: &str) -> bool {
     online_room_mod_keys().get(vendor).is_some_and(|r| r.get(key).is_some())
 }
 
-/// `onlineLane.js onlineWholeModKey`: a key the room owns whole, read at its shipped default. While a room's base
+/// `src/systems/online/onlineLane.js onlineWholeModKey`: a key the room owns whole, read at its shipped default. While a room's base
 /// rolls (`room_rolling`, `asTheRoom`) every mod is the room's whole; `offline` asks the table alone.
 pub fn online_whole_mod_key(vendor: &str, key: &str, online: bool, room_rolling: bool, offline: bool) -> bool {
     if room_rolling {

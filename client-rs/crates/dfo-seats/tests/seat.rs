@@ -1,4 +1,4 @@
-//! The seats' law (townSeatLaw.js, the client's part) against the JS (conformance/fixtures/seats/seat.json): the
+//! The seats' law (src/net/townSeatLaw.js, the client's part) against the JS (conformance/fixtures/seats/seat.json): the
 //! registry, the words the town, the map and the Seat tab say, the week, the Chronicle, the Edicts, battles and Seasons.
 mod common;
 

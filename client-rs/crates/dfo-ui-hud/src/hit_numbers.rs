@@ -1,4 +1,4 @@
-//! The floating damage numbers, ported from `src/ui/hitNumbers.js` and its sheet (`.hitnum` in enhancedStyle.js): a
+//! The floating damage numbers, ported from `src/ui/hitNumbers.js` and its sheet (`.hitnum` in src/ui/enhanced/enhancedStyle.js): a
 //! blow's number rises from above the reticle and fades over 950 ms; a crit is bigger and gold; a word (Stagger,
 //! Perfect) rides the number it joins or rises alone. The app feeds [`HitNumbers::blow`] from the formula's report
 //! (the JS's `setPlayerAttackHook` seam) and draws the layer each frame.

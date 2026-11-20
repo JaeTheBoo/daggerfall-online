@@ -1,4 +1,4 @@
-//! A Master's work (net/masterLaw.js): which recipes take one, the lines a Master may choose, why a choice is
+//! A Master's work (src/net/masterLaw.js): which recipes take one, the lines a Master may choose, why a choice is
 //! refused, the service's roll of their values, and a record's lines read back. The roll is the service's; the page
 //! shows the options and sends the choice.
 

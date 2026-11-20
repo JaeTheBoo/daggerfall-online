@@ -8,7 +8,7 @@ pub const BREACH_BOOK_TEXT: &str =
     "A Mages Guild courier finds you: 'On the Burning Doors', with the Guild's compliments.";
 /// The save's slot for the record.
 pub const BREACH_BOOK_SAVE_VENDOR: &str = "BreachBook";
-/// The Sigil Stone's template (`gate/gateSpoils.js` SIGIL_STONE_TEMPLATE).
+/// The Sigil Stone's template (`src/systems/gate/gateSpoils.js` SIGIL_STONE_TEMPLATE).
 const SIGIL_STONE_TEMPLATE: f64 = 570.0;
 
 /// The record: whether this character has had the book.

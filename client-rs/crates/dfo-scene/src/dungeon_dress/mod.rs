@@ -1,5 +1,5 @@
 //! A dungeon's dressing laid by pure laws over its layout, the collider's answers handed in: its own campfires
-//! (dungeonFires.js, [`fires`]) and the seabed under its water (dungeonFlora.js, [`flora`]). Every client stands the
+//! (src/world/dungeon/dungeonFires.js, [`fires`]) and the seabed under its water (src/world/dungeon/dungeonFlora.js, [`flora`]). Every client stands the
 //! same and nothing rides the wire. Standing the plants into the host's flat batches (standDungeonFlora's texture
 //! reads) is the renderer's.
 
@@ -31,7 +31,7 @@ pub struct DressFlat {
 }
 
 /// A door: its block-local matrix, its face's centre (an exit door's face; None for a model's action door), its
-/// model and whether it is a dungeon-exit door (dungeonLayout.js isDungeonExitDoor).
+/// model and whether it is a dungeon-exit door (src/world/dungeon/dungeonLayout.js isDungeonExitDoor).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Door {
     pub matrix: Mat4,
@@ -40,7 +40,7 @@ pub struct Door {
     pub exit: bool,
 }
 
-/// What the laws read of a block's layout (rdbLayout.js's fields of the same names).
+/// What the laws read of a block's layout (src/world/rdbLayout.js's fields of the same names).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct DressLayout {
     pub markers: Vec<Marker>,

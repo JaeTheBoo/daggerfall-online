@@ -1,8 +1,8 @@
 //! The questlines layer's binding vocabulary (`src/systems/questlines/qlLaw.js` BINDING_KINDS, bindingSymbols,
 //! QUESTLINES_PREF) and the questlines' own quest-table row (`src/systems/questlines/qlActions.js` QL_PLACE_ROWS).
-//! The rest of qlLaw.js is dfo-quest `questlines::law` and `questlines::state` (QL_STAMP, the state's reads and
+//! The rest of src/systems/questlines/qlLaw.js is dfo-quest `questlines::law` and `questlines::state` (QL_STAMP, the state's reads and
 //! writes); `startStamp` is `QlState::default()` while the switch is on, and `isStamped` is a quest holding a state.
-//! qlActions.js's six actions are dfo-quest `action` (QlAsk .. QlGone, ASK_AGAIN_TICKS).
+//! src/systems/questlines/qlActions.js's six actions are dfo-quest `action` (QlAsk .. QlGone, ASK_AGAIN_TICKS).
 
 use serde_json::Value;
 

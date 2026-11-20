@@ -1,8 +1,8 @@
-//! The social book held to the JS: `conformance/net6/social.mjs` ran net/social.js's SocialState through a session of
+//! The social book held to the JS: `conformance/net6/social.mjs` ran src/net/social.js's SocialState through a session of
 //! hub frames and poses on a fake clock (a pose past the Iliac Bay among them) and kept, after each step, what the
 //! friends and party panel and the party HUD read (fixtures/net6/social/social.json). dfo-net's [`SocialBook`] takes
 //! the same frames as the relay's `onSocial` and `onParty` hooks, and its [`SocialView`] words the same picture.
-//! Also chat.js localLineHeard over scene feet near and far.
+//! Also src/net/chat.js localLineHeard over scene feet near and far.
 
 use dfo_net::chat_log::{local_line_heard, CHAT_SAY_RANGE};
 use dfo_net::social_book::SocialBook;

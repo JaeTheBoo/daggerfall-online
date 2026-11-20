@@ -5,7 +5,7 @@
 //!   (`src/world/puddleDry.js` `dryPuddles`);
 //! - flats: `src/world/rmbFlats.js` `collectBlockFlats` (misc flats, subrecord flats, ground scenery, with
 //!   `heldFootprints` / `sceneryUnderRoof` and `src/ui/town/townQuarters.js` `quarterOf`), less the editor flats
-//!   `src/scenes/exterior.js` never draws. Its crop fields (`flatFields.js`) are a mod's: no classic model sows one.
+//!   `src/scenes/exterior.js` never draws. Its crop fields (`src/world/flatFields.js`) are a mod's: no classic model sows one.
 
 use dfo_assets::blocks::{RmbBlock, RmbBlock3dObjectRecord, RmbGroundTile, RMB_DIMENSION, ROTATION_DIVISOR};
 
@@ -87,7 +87,7 @@ pub fn layout_rmb_block(rmb: &RmbBlock, nature_archive: u16) -> RmbLayout {
     RmbLayout { models, ground: ground_tilemap(&tiles), flats: block_flats(rmb, nature_archive) }
 }
 
-/// The block's building doors (exterior.js's `buildingDoors`, block-local): every door face of each subrecord's
+/// The block's building doors (src/scenes/exterior.js's `buildingDoors`, block-local): every door face of each subrecord's
 /// exterior models, each naming its subrecord, whose interior it opens (`crate::interior`). `doors_of` answers a
 /// model's door faces.
 pub fn building_doors(
@@ -132,10 +132,10 @@ pub fn ground_tilemap(tiles: &[Vec<RmbGroundTile>]) -> Vec<[GroundTile; GROUND_T
         .collect()
 }
 
-/// The ground records whose tile holds water (puddleDry.js `groundTileWet`, over `waterCorners`' table).
+/// The ground records whose tile holds water (src/world/puddleDry.js `groundTileWet`, over `waterCorners`' table).
 const WET_RECORDS: [u8; 29] =
     [0, 4, 5, 6, 7, 8, 9, 19, 20, 21, 22, 23, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 43, 44, 48, 49, 50];
-/// The shallow-water art (puddleMask.js PUDDLE_RECORDS).
+/// The shallow-water art (src/world/puddleMask.js PUDDLE_RECORDS).
 const PUDDLE_RECORDS: [u8; 7] = [8, 9, 23, 33, 34, 35, 36];
 
 fn tile_wet(t: &RmbGroundTile) -> bool {
@@ -220,7 +220,7 @@ pub fn dry_puddles(tiles: &mut [Vec<RmbGroundTile>]) {
 const AUTOMAP_SIDE: usize = 64;
 const AUTOMAP_PER_TILE: usize = AUTOMAP_SIDE / 16;
 
-/// townQuarters.js `quarterOf(byte) !== null`: the automap bytes that are a building (temple, shop, tavern, house).
+/// src/ui/town/townQuarters.js `quarterOf(byte) !== null`: the automap bytes that are a building (temple, shop, tavern, house).
 fn is_architecture(byte: u8) -> bool {
     (1..=24).contains(&byte)
 }

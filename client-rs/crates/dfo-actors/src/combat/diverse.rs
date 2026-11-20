@@ -1,5 +1,5 @@
 //! The Diverse Weapons sprite index's rules (`src/combat/diverseWeapons/diverseWeaponsAssets.js`
-//! hasDiverseWeaponsSprite and DIVERSE_WEAPONS_SPRITE_COUNT, `diverseWeaponsIcons.js` diverseWeaponsIconEntries):
+//! hasDiverseWeaponsSprite and DIVERSE_WEAPONS_SPRITE_COUNT, `src/combat/diverseWeapons/diverseWeaponsIcons.js` diverseWeaponsIconEntries):
 //! whether the shipped set carries a name, how many it carries, and the icons it registers. The bundle, the fetches
 //! and the texture door are the drawing thread's.
 //!
@@ -74,7 +74,7 @@ pub fn diverse_weapons_sprite_count() -> usize {
 /// `ICON_ARCHIVES`: the inventory, paper-doll and the two artifact archives.
 pub const ICON_ARCHIVES: [u32; 4] = [233, 234, 432, 433];
 
-/// `DYE_COLORS` of each metal, in `METALS` order (`characters/dyes.js`); Silver is Unchanged (18).
+/// `DYE_COLORS` of each metal, in `METALS` order (`src/characters/dyes.js`); Silver is Unchanged (18).
 pub const METAL_DYES: [u32; 10] = [15, 16, 18, 19, 20, 21, 22, 23, 24, 25];
 const UNCHANGED: u32 = 18;
 

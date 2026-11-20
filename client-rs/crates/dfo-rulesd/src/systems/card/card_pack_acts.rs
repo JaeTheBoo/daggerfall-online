@@ -1,15 +1,15 @@
-//! The card packs' act rules (systems/card/cardPackActs.js, realmActRules.js ACT_RULES): a pack bought at a tavern's
+//! The card packs' act rules (src/systems/card/cardPackActs.js, src/systems/realmActRules.js ACT_RULES): a pack bought at a tavern's
 //! counter and a pack opened off a list, as the judge runs them over the act. The pack's five cards are drawn from the
-//! act's own seeded source, so the page and the judge open the same cards. The purse is the host's (court.js
+//! act's own seeded source, so the page and the judge open the same cards. The purse is the host's (src/systems/court.js
 //! totalGoldAmount and deductGold, letters of credit and all): `buy` takes the price and puts the pack in, or refuses.
 
 use dfo_items::{Item, ItemRules};
 use dfo_magic::prices::{trade_buy_price, Haggler};
 use serde_json::{json, Map, Value};
 
-/// `CARD_PACK_BASE_PRICE` (cardSources.js).
+/// `CARD_PACK_BASE_PRICE` (src/systems/card/cardSources.js).
 pub const CARD_PACK_BASE_PRICE: f64 = 40.0;
-/// serviceActs.js `SERVICE_BUILDINGS.tavern`.
+/// src/systems/serviceActs.js `SERVICE_BUILDINGS.tavern`.
 const TAVERN: f64 = 15.0;
 
 /// An act's answer: done, or refused with the line.
@@ -36,7 +36,7 @@ pub fn card_pack_price(quality: f64, h: Haggler, online: bool) -> f64 {
     dfo_motor::jsmath::max(1.0, trade_buy_price(CARD_PACK_BASE_PRICE, quality, h, online))
 }
 
-/// actPlace.js `actPlaceOf(a)`, as the rule reads it.
+/// src/systems/actPlace.js `actPlaceOf(a)`, as the rule reads it.
 #[derive(Clone, Debug, PartialEq)]
 pub enum ActPlace {
     /// The act names no seat (null): the act's own quality stands.

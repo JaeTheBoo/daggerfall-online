@@ -1,10 +1,10 @@
-//! sdWorksModel.js: the Works, the broken clock's own gears turning far below the islands: the train laid so its
+//! src/world/superDungeon/sdWorksModel.js: the Works, the broken clock's own gears turning far below the islands: the train laid so its
 //! gears mesh, one gear's mesh (`lay_gear`, which the islands' gear rims lay too), and the matrix that turns each.
 
 use super::{Faces, Uv, SD_REALM_ORIGIN, V3};
 use crate::makers::js::{cos, sin, PI};
 
-/// The Works' record (the realm's archive, sdHangArt.js): dark brass, its tip band alight.
+/// The Works' record (the realm's archive, src/world/superDungeon/sdHangArt.js): dark brass, its tip band alight.
 pub const SD_WORKS_RECORD: u32 = 80;
 pub const SD_WORKS_TIP_V: [f64; 2] = [0.02, 0.1];
 pub const SD_WORKS_FACE_V: f64 = 0.14;

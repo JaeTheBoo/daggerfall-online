@@ -1,6 +1,6 @@
 //! The soundscape out of doors: the deck's air at sea (`src/systems/soundscape/seaAir.js`), the land's air - the shore,
-//! the wild by climate, the town (`soundscape/worldAir.js`) - the clips they play (`soundscape/soundscapeSfx.js`) and the
-//! clip loader's retry law (`soundscape/clipInstall.js`). Each driver answers [`Cue`]s; `ensure(bed)` is the app's
+//! the wild by climate, the town (`src/systems/soundscape/worldAir.js`) - the clips they play (`src/systems/soundscape/soundscapeSfx.js`) and the
+//! clip loader's retry law (`src/systems/soundscape/clipInstall.js`). Each driver answers [`Cue`]s; `ensure(bed)` is the app's
 //! (beds::MadeStore over the engine), true once that bed stands.
 
 // The checks below keep the JS's NaN-false comparisons and its index loops, so the draws line up.
@@ -29,7 +29,7 @@ fn pick<'a>(d: &mut impl Dice, list: &'a [String]) -> &'a str {
     &list[((d.roll() * list.len() as f64).floor() as usize).min(list.len() - 1)]
 }
 
-// ---- the clips (soundscapeSfx.js) ----
+// ---- the clips (src/systems/soundscape/soundscapeSfx.js) ----
 
 /// The groups' takes: (group, stem, count).
 pub const SCAPE_GROUPS: [(&str, &str, usize); 7] = [
@@ -50,7 +50,7 @@ pub fn scape_sfx(group: &str) -> Vec<String> {
         .collect()
 }
 
-// ---- the loader (clipInstall.js) ----
+// ---- the loader (src/systems/soundscape/clipInstall.js) ----
 
 /// The gaps after a pass that left a clip unloaded, then none (ms).
 pub const CLIP_RETRY_MS: [f64; 4] = [2000.0, 8000.0, 30000.0, 120000.0];
@@ -108,7 +108,7 @@ impl ClipInstaller {
     }
 }
 
-// ---- the deck (seaAir.js) ----
+// ---- the deck (src/systems/soundscape/seaAir.js) ----
 
 pub const SEA_FAR: &str = "seaAir";
 pub const SWELL: (&str, f64, f64, f64) = ("sea:swell", 0.15, 0.78, 0.55);
@@ -125,11 +125,11 @@ fn sea_weather(w: &str) -> f64 {
         _ => 0.0,
     }
 }
-/// seaAir.js seaState: the floor, the wind's seven tenths, the weather's own.
+/// src/systems/soundscape/seaAir.js seaState: the floor, the wind's seven tenths, the weather's own.
 pub fn sea_state(wind: f64, weather: &str) -> f64 {
     clamp01(SEA_STATE_FLOOR + 0.7 * clamp01(wind) + sea_weather(weather))
 }
-/// seaAir.js seaSwellAt: the three long waves summed, 0..1.
+/// src/systems/soundscape/seaAir.js seaSwellAt: the three long waves summed, 0..1.
 pub fn sea_swell_at(t: f64) -> f64 {
     let mut v = 0.0;
     for [period, share, phase] in SWELL_WAVES {
@@ -139,19 +139,19 @@ pub fn sea_swell_at(t: f64) -> f64 {
 }
 /// A bed's (volume, pitch).
 pub type BedLevel = (f64, f64);
-/// seaAir.js swellBed.
+/// src/systems/soundscape/seaAir.js swellBed.
 pub fn swell_bed(state: f64, t: f64) -> BedLevel {
     let (_, min, max, depth) = SWELL;
     let s = sea_swell_at(t);
     ((min + (max - min) * clamp01(state)) * (1.0 - depth + depth * s), 0.9 + 0.1 * clamp01(state) + 0.06 * (s - 0.5))
 }
-/// seaAir.js washBed.
+/// src/systems/soundscape/seaAir.js washBed.
 pub fn wash_bed(way: f64, state: f64, t: f64) -> BedLevel {
     let (_, max, from, full) = WASH;
     let w = smooth(from, full, way);
     (max * w * (0.75 + 0.25 * sea_swell_at(t - 1.7)) * (0.8 + 0.2 * clamp01(state)), 0.85 + 0.3 * clamp01(way / full))
 }
-/// seaAir.js riggingBed.
+/// src/systems/soundscape/seaAir.js riggingBed.
 pub fn rigging_bed(wind: f64, gust: f64, weather: &str) -> BedLevel {
     let (_, max, from) = RIGGING;
     let add = match weather {
@@ -164,11 +164,11 @@ pub fn rigging_bed(wind: f64, gust: f64, weather: &str) -> BedLevel {
 }
 pub const GULL_GAP_S: [f64; 2] = [7.0, 26.0];
 pub const GULL_PAIR: f64 = 0.3;
-/// seaAir.js gullsAbout.
+/// src/systems/soundscape/seaAir.js gullsAbout.
 pub fn gulls_about(near_land: bool, night: bool, weather: &str) -> bool {
     near_land && !night && !matches!(weather, "rain" | "thunder" | "snow")
 }
-/// seaAir.js watchBells: the bells struck at a minute of the day.
+/// src/systems/soundscape/seaAir.js watchBells: the bells struck at a minute of the day.
 pub fn watch_bells(minute_of_day: f64) -> u32 {
     let m = (minute_of_day.floor() as i64).rem_euclid(1440);
     let n = (m % 240) / 30;
@@ -180,7 +180,7 @@ pub fn watch_bells(minute_of_day: f64) -> u32 {
 }
 pub const BELL_STROKE_S: f64 = 0.42;
 pub const BELL_PAIR_S: f64 = 1.15;
-/// seaAir.js bellStrokes: the strokes' times from the first.
+/// src/systems/soundscape/seaAir.js bellStrokes: the strokes' times from the first.
 pub fn bell_strokes(n: u32) -> Vec<f64> {
     (0..n).map(|i| (i / 2) as f64 * BELL_PAIR_S + (i % 2) as f64 * BELL_STROKE_S).collect()
 }
@@ -191,7 +191,7 @@ pub const BELL_PACE_TAU_S: f64 = 3.0;
 pub const BELL_CLIP: u32 = 107;
 pub const BELL_PITCH: f64 = 1.22;
 
-/// seaAir.js's SeaFrame.
+/// src/systems/soundscape/seaAir.js's SeaFrame.
 #[derive(Clone, Debug, Default)]
 pub struct SeaFrame {
     pub ear: [f64; 3],
@@ -227,7 +227,7 @@ fn play3d(clip: Clip, pos: [f64; 3], volume: f64, pitch: f64, r: f64, max: f64, 
     }
 }
 
-/// seaAir.js createSeaAir.
+/// src/systems/soundscape/seaAir.js createSeaAir.
 #[derive(Default)]
 pub struct SeaAir {
     t: f64,
@@ -380,7 +380,7 @@ impl SeaAir {
     }
 }
 
-// ---- the land (worldAir.js) ----
+// ---- the land (src/systems/soundscape/worldAir.js) ----
 
 pub const SURF_NAME: &str = "shore:surf";
 pub const SURF_MAX: f64 = 0.3;
@@ -398,7 +398,7 @@ pub const BREAKER_CURL_S: f64 = 1.0;
 pub const BREAKER_RUN: f64 = 0.45;
 pub const SURF_REF: f64 = 12.0;
 
-/// worldAir.js surfReach.
+/// src/systems/soundscape/worldAir.js surfReach.
 pub fn surf_reach(d: f64) -> f64 {
     if !d.is_finite() || d >= SURF_REACH {
         return 0.0;
@@ -409,7 +409,7 @@ pub fn surf_reach(d: f64) -> f64 {
     let fall = 1.0 / (1.0 + ((d - SURF_FULL) / 25.0).powf(1.5));
     fall * ((SURF_REACH - d) / 40.0).min(1.0)
 }
-/// worldAir.js breakerAt.
+/// src/systems/soundscape/worldAir.js breakerAt.
 pub fn breaker_at(u: f64, period: f64) -> f64 {
     let t = if u.is_nan() { 0.0 } else { u.max(0.0) };
     if t < BREAKER_CURL_S {
@@ -418,11 +418,11 @@ pub fn breaker_at(u: f64, period: f64) -> f64 {
     let run = (period * BREAKER_RUN).max(0.5);
     SURF_FLOOR + (1.0 - SURF_FLOOR) * (-(t - BREAKER_CURL_S) / (run / 3.0)).exp()
 }
-/// worldAir.js surfGain.
+/// src/systems/soundscape/worldAir.js surfGain.
 pub fn surf_gain(dist: f64, state: f64, env: f64) -> f64 {
     SURF_MAX * surf_reach(dist) * (0.4 + 0.6 * clamp01(state)) * clamp01(env)
 }
-/// worldAir.js surfEdgeGain.
+/// src/systems/soundscape/worldAir.js surfEdgeGain.
 pub fn surf_edge_gain(dist: f64, state: f64, env: f64) -> f64 {
     if dist < SURF_REACH {
         SURF_MAX * ((SURF_REACH - dist) / 40.0).min(1.0) * (0.4 + 0.6 * clamp01(state)) * clamp01(env)
@@ -430,7 +430,7 @@ pub fn surf_edge_gain(dist: f64, state: f64, env: f64) -> f64 {
         0.0
     }
 }
-/// worldAir.js lapGain.
+/// src/systems/soundscape/worldAir.js lapGain.
 pub fn lap_gain(dist: f64, state: f64) -> f64 {
     if dist < LAP_REACH && clamp01(state) < LAP_STATE {
         LAP_MAX * (1.0 - dist / LAP_REACH) * (1.0 - clamp01(state) / LAP_STATE)
@@ -472,7 +472,7 @@ const FROG_DAY: WildRow = wv("frog", [8.0, 25.0], [6.0, 28.0], [-0.5, 0.0], [0.3
 const FROG_NIGHT: WildRow = wv("frog", [1.5, 6.0], [5.0, 30.0], [-0.5, 0.0], [0.3, 0.55], 3);
 const FROG_SELDOM: WildRow = wv("frog", [10.0, 30.0], [8.0, 30.0], [-0.5, 0.0], [0.3, 0.45], 2);
 
-/// worldAir.js WILD: (day, night, marsh) by climate.
+/// src/systems/soundscape/worldAir.js WILD: (day, night, marsh) by climate.
 fn wild(climate: i32) -> Option<(&'static [WildRow], &'static [WildRow], bool)> {
     Some(match climate {
         231 => (&[CROW], &[OWL, WOLF], false),
@@ -500,7 +500,7 @@ pub struct WildNow<'a> {
     pub in_town: bool,
 }
 
-/// worldAir.js wildVoicesFor.
+/// src/systems/soundscape/worldAir.js wildVoicesFor.
 pub fn wild_voices_for(climate: i32, n: &WildNow) -> Vec<WildVoice> {
     let Some((day, night, _)) = wild(climate) else { return vec![] };
     let mut out = vec![];
@@ -533,7 +533,7 @@ pub fn wild_voices_for(climate: i32, n: &WildNow) -> Vec<WildVoice> {
     }
     out
 }
-/// worldAir.js marshGain.
+/// src/systems/soundscape/worldAir.js marshGain.
 pub fn marsh_gain(climate: i32, n: &WildNow) -> f64 {
     match wild(climate) {
         Some((_, _, true)) if !n.in_town && !n.winter && n.weather != "snow" => {
@@ -561,7 +561,7 @@ fn in_hours(h: f64, from: f64, to: f64) -> bool {
 fn hour24(h: f64) -> f64 {
     (h % 24.0 + 24.0) % 24.0
 }
-/// worldAir.js murmurGain.
+/// src/systems/soundscape/worldAir.js murmurGain.
 pub fn murmur_gain(hour: f64, blocks: f64, weather: &str) -> f64 {
     let h = hour24(hour);
     let (max, open, close, busy) = (0.22, 6.5, 21.5, [10.0, 17.0]);
@@ -585,11 +585,11 @@ pub fn murmur_gain(hour: f64, blocks: f64, weather: &str) -> f64 {
     };
     max * clamp01(busyness) * size * w
 }
-/// worldAir.js smithAtWork.
+/// src/systems/soundscape/worldAir.js smithAtWork.
 pub fn smith_at_work(hour: f64) -> bool {
     in_hours(hour24(hour), 7.0, 19.0)
 }
-/// worldAir.js tavernGain.
+/// src/systems/soundscape/worldAir.js tavernGain.
 pub fn tavern_gain(hour: f64) -> f64 {
     let h = hour24(hour);
     if in_hours(h, 17.0, 2.0) {
@@ -618,7 +618,7 @@ fn wild_pitch(kind: &str) -> [f64; 2] {
     }
 }
 
-/// worldAir.js's WorldFrame.
+/// src/systems/soundscape/worldAir.js's WorldFrame.
 #[derive(Clone, Debug, Default)]
 pub struct WorldFrame {
     pub ear: [f64; 3],
@@ -643,7 +643,7 @@ struct Due {
     cue: Cue,
 }
 
-/// worldAir.js createWorldAir.
+/// src/systems/soundscape/worldAir.js createWorldAir.
 pub struct WorldAir {
     pub on: bool,
     wave_t: f64,

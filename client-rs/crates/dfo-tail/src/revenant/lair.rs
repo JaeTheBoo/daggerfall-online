@@ -10,7 +10,7 @@ use super::js::{get, slice_units};
 /// `LAIR_MEND_PX`: how far a lost lair is looked for again, in world pixels either way.
 pub const LAIR_MEND_PX: f64 = RUMOR_PX;
 
-/// `worldPixelOk(v)` (`net/wire.js`): a world pixel's coordinate, Tamriel-wide.
+/// `worldPixelOk(v)` (`src/net/wire.js`): a world pixel's coordinate, Tamriel-wide.
 pub fn world_pixel_ok(v: f64) -> bool {
     v.trunc() == v && v.abs() < dfo_sea::acts::WORLD_PIXEL_BOUND as f64
 }

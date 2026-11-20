@@ -14,7 +14,7 @@ use dfo_sheet::character::Character;
 use dfo_sheet::skills::skill_mod_of;
 use dfo_sheet::softcap::SKILL_SOFT_CAP;
 
-/// Each effective point of the climb past 100: 1% (powerBlows.js).
+/// Each effective point of the climb past 100: 1% (src/systems/powerBlows.js).
 pub const WEAPON_POTENCY_PER_POINT: f64 = SCHOOL_POTENCY_PER_POINT;
 /// The halves' rate (the Axe's and the Blunt's), twice the sword's.
 pub const WEAPON_HALF_PER_POINT: f64 = 2.0 * WEAPON_POTENCY_PER_POINT;
@@ -27,7 +27,7 @@ pub const WEAPON_HALF_LINE: f64 = 0.5;
 /// The registry's name (the blow and pace mods' key).
 pub const WEAPON_MASTERY: &str = "weaponMastery";
 
-/// The skill ids (skills.js SKILLS).
+/// The skill ids (src/systems/skills.js SKILLS).
 const SHORT_BLADE: usize = 28;
 const LONG_BLADE: usize = 29;
 const HAND_TO_HAND: usize = 30;
@@ -176,7 +176,7 @@ impl MasteryCarry {
 }
 
 /// `weaponMasteryPace`: a short blade's swing, its skill past 100, 1% quicker a point. `short_blade` is whether the
-/// swing's family is the short blade's (combat/swingLaw.js).
+/// swing's family is the short blade's (src/combat/swingLaw.js).
 pub fn weapon_mastery_pace(s: Option<Striker<'_>>, short_blade: bool, dueling: bool, online: bool) -> f64 {
     if dueling {
         return 0.0;

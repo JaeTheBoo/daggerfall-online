@@ -1,4 +1,4 @@
-//! The Staff Panel's region map, the game's half (net/staffMap.js): one hidden link to a region's channel, and the
+//! The Staff Panel's region map, the game's half (src/net/staffMap.js): one hidden link to a region's channel, and the
 //! travellers' marks it keeps, handed to the panel. Hidden or nothing: a token that is not hidden is never sent
 //! (the link stays out and the panel is told `hide`). The link itself is the host's; this is its book.
 
@@ -10,16 +10,16 @@ use super::places::region_of;
 
 /// `STAFF_MAP_SEND_MS`: the least time between two answers while marks move.
 pub const STAFF_MAP_SEND_MS: f64 = 1000.0;
-/// wire.js `TRAV_STALE_MS`: a mark older than this is gone.
+/// src/net/wire.js `TRAV_STALE_MS`: a mark older than this is gone.
 pub const TRAV_STALE_MS: f64 = 300_000.0;
-/// wire.js `TRAV_WELCOME_MAX`: the most marks a welcome carries.
+/// src/net/wire.js `TRAV_WELCOME_MAX`: the most marks a welcome carries.
 pub const TRAV_WELCOME_MAX: usize = 256;
-/// wire.js `TRAV_MODES`: the ways a traveller goes, by the mark's `m`.
+/// src/net/wire.js `TRAV_MODES`: the ways a traveller goes, by the mark's `m`.
 pub const TRAV_MODES: [&str; 4] = ["foot", "horse", "cart", "ship"];
 /// The keepalive gap: an unchanged map is said again this often.
 const RESEND_MS: f64 = 10_000.0;
 
-/// wire.js `chatRegionRoom(r)`: a region's channel.
+/// src/net/wire.js `chatRegionRoom(r)`: a region's channel.
 pub fn chat_region_room(region: i32) -> String {
     format!("chat:region.{region}")
 }

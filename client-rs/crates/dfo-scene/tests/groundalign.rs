@@ -1,4 +1,4 @@
-//! DFU's ground aligns (dfo_scene::ground_align) against groundAlign.js (conformance/assets/groundalign.mjs).
+//! DFU's ground aligns (dfo_scene::ground_align) against src/world/groundAlign.js (conformance/assets/groundalign.mjs).
 
 mod sdcommon;
 

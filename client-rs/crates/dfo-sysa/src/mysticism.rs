@@ -348,7 +348,7 @@ pub fn remove_filled_trap(items: &mut Vec<Value>, monster_id: f64) -> Option<Val
     emptied
 }
 
-/// `fillEmptyTrap(items, soulType, { azurasStarOnly })` (soulTraps.js): an empty Azura's Star first, then an empty
+/// `fillEmptyTrap(items, soulType, { azurasStarOnly })` (src/systems/soulTraps.js): an empty Azura's Star first, then an empty
 /// gem; answers the index filled.
 pub fn fill_empty_trap(items: &mut [Value], soul_type: &Value, azuras_star_only: bool) -> Option<usize> {
     if soul_type.as_f64() == Some(DWARVEN_DRAGON_ID) {

@@ -5,10 +5,10 @@ use serde_json::{json, Value};
 
 use crate::js::{to_int32, to_number, to_uint32};
 
-/// `regionHubs.js HUB_CAPITALS`.
+/// `src/systems/region/regionHubs.js HUB_CAPITALS`.
 pub const HUB_CAPITALS: [&str; 3] = ["Daggerfall", "Wayrest", "Sentinel"];
 
-/// `regionHubs.js settlementRank`: 3 a city, 2 a town, 1 a village, 0 no settlement (`LOCATION_TYPES` 0, 1, 2).
+/// `src/systems/region/regionHubs.js settlementRank`: 3 a city, 2 a town, 1 a village, 0 no settlement (`LOCATION_TYPES` 0, 1, 2).
 pub fn settlement_rank(location_type: Option<&Value>) -> f64 {
     // `KIND_RANK[type]`: an object's key is the value's string.
     match crate::js::to_js_string(location_type).as_str() {
@@ -23,7 +23,7 @@ fn norm(s: &str) -> String {
     s.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}').to_lowercase()
 }
 
-/// `regionHubs.js same`: two strings equal trimmed and lower-cased.
+/// `src/systems/region/regionHubs.js same`: two strings equal trimmed and lower-cased.
 fn same(a: Option<&Value>, b: &str) -> bool {
     a.and_then(Value::as_str).is_some_and(|a| norm(a) == norm(b))
 }
@@ -32,7 +32,7 @@ fn int_of(v: Option<&Value>) -> f64 {
     f64::from(to_int32(to_number(v)))
 }
 
-/// `regionHubs.js hubClaim`: `[kind, named for the region, exterior blocks, buildings, -index]`, or `None` for a
+/// `src/systems/region/regionHubs.js hubClaim`: `[kind, named for the region, exterior blocks, buildings, -index]`, or `None` for a
 /// location that is no settlement.
 pub fn hub_claim(loc: &Value, region_name: &str) -> Option<[f64; 5]> {
     let kind = settlement_rank(loc.get("mapTableData").and_then(|m| m.get("locationType")));
@@ -47,7 +47,7 @@ pub fn hub_claim(loc: &Value, region_name: &str) -> Option<[f64; 5]> {
     Some([kind, named, blocks, buildings, -int_of(loc.get("locationIndex"))])
 }
 
-/// `regionHubs.js outranks`: the first place two claims differ decides.
+/// `src/systems/region/regionHubs.js outranks`: the first place two claims differ decides.
 pub fn outranks(a: &[f64], b: &[f64]) -> bool {
     for (i, &x) in a.iter().enumerate() {
         let y = b.get(i).copied().unwrap_or(f64::NAN);
@@ -58,7 +58,7 @@ pub fn outranks(a: &[f64], b: &[f64]) -> bool {
     false
 }
 
-/// `regionHubs.js pickRegionHubs`'s answer: the same hub under its region and under its map id, each in the JS
+/// `src/systems/region/regionHubs.js pickRegionHubs`'s answer: the same hub under its region and under its map id, each in the JS
 /// Map's order.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct RegionHubs {
@@ -73,7 +73,7 @@ pub fn region_name_of(r: i64) -> String {
     usize::try_from(r).ok().and_then(|i| dfo_assets::maps::REGION_NAMES.get(i)).copied().unwrap_or("").to_string()
 }
 
-/// `regionHubs.js pickRegionHubs`: one hub per region holding a settlement, over the rows `is_base` keeps.
+/// `src/systems/region/regionHubs.js pickRegionHubs`: one hub per region holding a settlement, over the rows `is_base` keeps.
 pub fn pick_region_hubs(
     locations: &[Value],
     region_name_of: &dyn Fn(i64) -> String,
@@ -129,12 +129,12 @@ pub fn pick_region_hubs(
     out
 }
 
-/// `regionHubs.js hubOfRegion`.
+/// `src/systems/region/regionHubs.js hubOfRegion`.
 pub fn hub_of_region(hubs: &RegionHubs, region: i64) -> Option<&Value> {
     hubs.by_region.iter().find(|h| h.0 == region).map(|h| &h.1)
 }
 
-/// `regionHubs.js hubAtMapId`: the hub a location is, by its map id (signed or not).
+/// `src/systems/region/regionHubs.js hubAtMapId`: the hub a location is, by its map id (signed or not).
 pub fn hub_at_map_id<'a>(hubs: &'a RegionHubs, map_id: &Value) -> Option<&'a Value> {
     if map_id.is_null() {
         return None;
@@ -151,7 +151,7 @@ fn region_name(hub: &Value) -> String {
     crate::js::to_js_string(hub.get("regionName"))
 }
 
-/// `regionHubs.js hubTitle`: "Capital of the Kingdom of Daggerfall", "Hub of Dragontail Mountains".
+/// `src/systems/region/regionHubs.js hubTitle`: "Capital of the Kingdom of Daggerfall", "Hub of Dragontail Mountains".
 pub fn hub_title(hub: &Value) -> String {
     if crate::js::truthy(hub.get("capital")) {
         format!("Capital of the Kingdom of {}", region_name(hub))
@@ -160,7 +160,7 @@ pub fn hub_title(hub: &Value) -> String {
     }
 }
 
-/// `regionHubs.js hubMapWord`.
+/// `src/systems/region/regionHubs.js hubMapWord`.
 pub fn hub_map_word(hub: &Value) -> &'static str {
     if crate::js::truthy(hub.get("capital")) {
         "Capital"
@@ -169,7 +169,7 @@ pub fn hub_map_word(hub: &Value) -> &'static str {
     }
 }
 
-/// `regionHubs.js hubArrivalLine`.
+/// `src/systems/region/regionHubs.js hubArrivalLine`.
 pub fn hub_arrival_line(hub: &Value) -> String {
     let what = if crate::js::truthy(hub.get("capital")) { "capital of the Kingdom of" } else { "hub of" };
     format!("{}, {what} {}.", crate::js::to_js_string(hub.get("name")), region_name(hub))

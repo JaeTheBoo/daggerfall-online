@@ -21,7 +21,7 @@ pub const PACK_PAGES: [(&str, &str); 9] = [
 
 const VALUABLES: [&str; 6] = ["Gems", "Jewellery", "Currency", "Paintings", "Deeds", "Artifacts"];
 
-/// `isIngredientTemplate(i)` (ui/native/nativeInventory.js): templates 0 to 77 are ingredients, `i` compared as JS
+/// `isIngredientTemplate(i)` (src/ui/native/nativeInventory.js): templates 0 to 77 are ingredients, `i` compared as JS
 /// does (null reads 0, a numeric string its number).
 pub fn is_ingredient_template(i: Option<&Value>) -> bool {
     ge(i, Some(&json!(0))) && le(i, Some(&json!(77)))

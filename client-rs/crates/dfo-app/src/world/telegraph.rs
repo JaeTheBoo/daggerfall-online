@@ -1,4 +1,4 @@
-//! The Gate's telegraphs on its court floors (gateTelegraph.js): the shapes the gate host lays (dfo-hosts
+//! The Gate's telegraphs on its court floors (src/render/gate/gateTelegraph.js): the shapes the gate host lays (dfo-hosts
 //! gate_telegraph) drawn by dfo-render's pass over the courts, after the opaque world and before the flats.
 
 use dfo_events::gate::brain::{COURTS, COURT_CENTRE, COURT_R};
@@ -15,7 +15,7 @@ pub struct GateFloor {
 }
 
 impl GateFloor {
-    /// The floor in the Gate's arena, its frame at COURT_CENTRE (gateTelegraph.js draw's default).
+    /// The floor in the Gate's arena, its frame at COURT_CENTRE (src/render/gate/gateTelegraph.js draw's default).
     pub fn arena(shapes: Vec<TelegraphShape>) -> GateFloor {
         GateFloor { centre: COURT_CENTRE, shapes }
     }
@@ -66,6 +66,6 @@ pub fn set(
     let draws: Vec<TelegraphDraw> = floor.shapes.iter().map(draw_of).collect();
     let courts: Vec<[f32; 2]> = COURTS.iter().map(|c| c.map(|v| v as f32)).collect();
     let tf = TelegraphFloor { centre: floor.centre.map(|v| v as f32), courts: &courts, r: COURT_R as f32, ks: None };
-    // shortcut: no walkways (gateBrain.js walkwayOf) reach the app yet; their strips draw once the relay rows them.
+    // shortcut: no walkways (src/net/gate/gateBrain.js walkwayOf) reach the app yet; their strips draw once the relay rows them.
     pass.set(&gpu.device, &draws, &tf, &[], view_h)
 }

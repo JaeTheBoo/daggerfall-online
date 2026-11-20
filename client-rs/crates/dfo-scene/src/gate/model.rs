@@ -14,7 +14,7 @@ use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
-/// The gate's pseudo-archive and its records (gateArt.js paints them).
+/// The gate's pseudo-archive and its records (src/world/gate/gateArt.js paints them).
 pub const GATE_ARCHIVE: u32 = 38101;
 pub const GATE_STONE_RECORD: u32 = 0;
 pub const GATE_PLINTH_RECORD: u32 = 1;

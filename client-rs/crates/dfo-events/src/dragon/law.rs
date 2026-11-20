@@ -11,7 +11,7 @@ pub const DRAGON_STAY_MS: f64 = 40.0 * 60_000.0;
 pub const DRAGON_CLIMB_MS: f64 = 15_000.0;
 pub const DRAGON_REMAINS_MS: f64 = 10.0 * 60_000.0;
 pub const DRAGON_SHINY_ONE_IN: u32 = 20;
-/// A cell's side, pixels: the relay's own cells (`wire.js WORLD_CELL`).
+/// A cell's side, pixels: the relay's own cells (`src/net/wire.js WORLD_CELL`).
 pub const DRAGON_CELL_PX: f64 = 16.0;
 /// The cells a seed picks from: the continent's frame.
 pub const DRAGON_CELLS_CX0: f64 = -54.0;
@@ -24,7 +24,7 @@ pub const DRAGON_NATIVE_PER_M: f64 = 40.0;
 pub const DRAGON_SITES_MAX: f64 = 3.0;
 pub const DRAGON_BRAIN_V: f64 = 3.0;
 pub const DRAGON_BRAIN_MIN: f64 = 3.0;
-/// Native units a map pixel (`wire.js PIXEL_UNITS`).
+/// Native units a map pixel (`src/net/wire.js PIXEL_UNITS`).
 const PIXEL_UNITS: f64 = 32768.0;
 
 /// An omen: a watch's number and the relay's seed for it.
@@ -114,7 +114,7 @@ pub fn dragon_cell_of(o: Omen) -> Cell {
         cy: DRAGON_CELLS_CY0 + f64::from(n / DRAGON_CELLS_COLS),
     }
 }
-/// `wire.js mapPixelOfWire`: a native point's map pixel.
+/// `src/net/wire.js mapPixelOfWire`: a native point's map pixel.
 pub fn map_pixel_of_wire(x: f64, z: f64) -> (f64, f64) {
     ((x / PIXEL_UNITS).floor(), 499.0 - (z / PIXEL_UNITS).floor())
 }

@@ -2,12 +2,12 @@
 //!
 //! A port's packets are every packet of every lane with the port at either end, lane by lane (their keys in order),
 //! packet by packet; its sailors, in slot order, are dealt over them, round again. Where a sailor is follows their
-//! packet on the shared clock (naval/seaLanes.js `packetAt`, another group's): under way, at sea; lying at their own
+//! packet on the shared clock (src/systems/naval/seaLanes.js `packetAt`, another group's): under way, at sea; lying at their own
 //! port, at home; lying at the far port, ashore there until her dwell is done.
 
 use dfo_sheet::js::to_int32;
 
-/// A sea lane between two ports (seaLanes.js `laneNetwork`'s): its key and its ends' map ids.
+/// A sea lane between two ports (src/systems/naval/seaLanes.js `laneNetwork`'s): its key and its ends' map ids.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Lane {
     pub key: String,
@@ -23,7 +23,7 @@ pub struct Berth {
     pub count: usize,
 }
 
-/// A packet as the shared clock has her now (seaLanes.js `packetAt`'s): her phase (`dwell` lying at a port), the
+/// A packet as the shared clock has her now (src/systems/naval/seaLanes.js `packetAt`'s): her phase (`dwell` lying at a port), the
 /// port she lies at, and her dwell's end in shared seconds.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PacketNow {

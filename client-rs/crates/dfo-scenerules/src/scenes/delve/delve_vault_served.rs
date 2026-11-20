@@ -1,9 +1,9 @@
-//! A delve's vault share as the server rolls it (`delve/delveVaultServed.js`): the page's own vault as a spoils
+//! A delve's vault share as the server rolls it (`src/scenes/delve/delveVaultServed.js`): the page's own vault as a spoils
 //! list, and a served roll split into the gold paid now and the pieces left to lay.
 
 use serde_json::{json, Value};
 
-/// inventory.js `isGoldPieces` over a JSON piece.
+/// src/systems/inventory.js `isGoldPieces` over a JSON piece.
 pub fn is_gold_value(it: &Value) -> bool {
     it.get("group").and_then(Value::as_str) == Some("Currency")
         && it.get("templateIndex").and_then(Value::as_f64) == Some(dfo_items::inventory::GOLD_TEMPLATE as f64)
@@ -28,14 +28,14 @@ pub fn vault_as_spoils(items: &[Value]) -> Vec<Value> {
 }
 
 /// A roll split as `laid` does it: the gold entries to pay (each `{ kind: 'gold', gold }` with gold over 0, paid
-/// with spoilHome.js `spoilGold(p)`'s tag) and the pieces left to lay.
+/// with src/systems/spoilHome.js `spoilGold(p)`'s tag) and the pieces left to lay.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Laid {
     pub gold: Vec<Value>,
     pub items: Vec<Value>,
 }
 
-/// delveVaultServed.js `laid`: the gold to pay and the pieces to lay, in the roll's order.
+/// src/scenes/delve/delveVaultServed.js `laid`: the gold to pay and the pieces to lay, in the roll's order.
 /// CLIENT-DECIDES: the page pays the gold itself (addGoldPieces); the server must pay it with the claimed slot.
 pub fn vault_laid(roll: &[Value]) -> Laid {
     let mut out = Laid::default();
@@ -62,7 +62,7 @@ pub enum VaultShare {
     Ask,
 }
 
-/// `openVaultShare(receipt, own, entity, show)`'s step. `now` is spoilHome.js `spoilsNow('delve', receipt, local)`:
+/// `openVaultShare(receipt, own, entity, show)`'s step. `now` is src/systems/spoilHome.js `spoilsNow('delve', receipt, local)`:
 /// None for undefined (not in hand), Some(None) for null, Some(Some(roll)) for a roll.
 pub fn open_vault_share(served: bool, receipt: &str, now: impl FnOnce() -> Option<Option<Vec<Value>>>) -> VaultShare {
     if !served {

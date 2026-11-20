@@ -25,7 +25,7 @@ pub const MAX_EFFECTS_PER_SPELL: usize = 3;
 pub const DEFAULT_SPELL_ICON: f64 = 1.0;
 pub const SPELL_ICON_COUNT: f64 = 69.0;
 pub const MAX_SPELL_NAME: usize = 31;
-/// A book entry's new name may run to this (actKinds.js SPELL_RENAME_MAX).
+/// A book entry's new name may run to this (src/net/realm/actKinds.js SPELL_RENAME_MAX).
 pub const SPELL_RENAME_MAX: usize = 64;
 /// A crafted Spell Absorption's chance stops here, not at 100.
 pub const SPELL_ABSORPTION_KEY: (i64, i64) = (20, 255);
@@ -64,7 +64,7 @@ const SELF_TARGET_KEYS: [(i64, i64); 17] = [
     (46, 255),
 ];
 
-/// `MAGIC_ONLY_KEYS` (effects.js): the effects whose AllowedElements is Magic alone.
+/// `MAGIC_ONLY_KEYS` (src/systems/effects.js): the effects whose AllowedElements is Magic alone.
 pub fn magic_only(kind: i64, sub: i64) -> bool {
     match kind {
         2 | 14..=18 | 20..=22 | 25..=31 | 35 | 40 | 43 | 44 | 46 => sub == 255,
@@ -412,7 +412,7 @@ pub fn sold_in_shops(spell: Option<&SpellRecord>) -> bool {
     spell.is_some_and(|s| !s.name.starts_with('!'))
 }
 
-/// One row of the maker's effect list (spellEffects.js SPELL_MAKER_EFFECTS).
+/// One row of the maker's effect list (src/systems/spell/spellEffects.js SPELL_MAKER_EFFECTS).
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 pub struct MakerEffect {
     pub key: String,

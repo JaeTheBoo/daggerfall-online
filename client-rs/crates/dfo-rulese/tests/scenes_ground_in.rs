@@ -1,4 +1,4 @@
-//! gateLanes.js groundIn against the JS, over the fixture's stand-in registry and scanner:
+//! src/scenes/gate/gateLanes.js groundIn against the JS, over the fixture's stand-in registry and scanner:
 //! conformance/fixtures/rulese/scenes_ground_in.json.
 
 mod common;

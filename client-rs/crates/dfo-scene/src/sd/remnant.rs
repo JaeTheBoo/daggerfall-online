@@ -1,4 +1,4 @@
-//! sdRemnantModel.js: the Brass Remnant, its Echoes and the Reset's Hearts, meshes in their own frames (feet at the
+//! src/world/superDungeon/sdRemnantModel.js: the Brass Remnant, its Echoes and the Reset's Hearts, meshes in their own frames (feet at the
 //! origin, facing +z, y up): the body whole or as the rig's seven parts, the back-dial and its hand, the rib lamps, the
 //! torn heart, the Volley's gear and a Heart, and the matrix that stands a body.
 
@@ -13,7 +13,7 @@ use crate::makers::js::PI;
 use crate::makers::js::{cos, sin};
 use crate::mesh::{js_hypot, ModelMesh};
 
-/// net/superDungeon/sdRemnant.js (the rule thread's): the Remnant's and an Echo's height, a Heart's height and radius.
+/// src/net/superDungeon/sdRemnant.js (the rule thread's): the Remnant's and an Echo's height, a Heart's height and radius.
 pub const SD_REM_H: f64 = 7.2;
 pub const SD_ECHO_H: f64 = 5.6;
 pub const SD_HEART_H: f64 = 2.4;

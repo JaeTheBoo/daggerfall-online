@@ -10,7 +10,7 @@ use serde_json::Value;
 use crate::js::{from_units, template_string, truthy, units};
 use crate::ui::top::work_sift::name_order;
 
-/// `CHAT_ITEMS_MAX` (net/wire.js): the most pieces one line links.
+/// `CHAT_ITEMS_MAX` (src/net/wire.js): the most pieces one line links.
 pub const CHAT_ITEMS_MAX: f64 = dfo_wire::relay::limits::CHAT_ITEMS_MAX as f64;
 
 /// `chatItemOf(rec)`: a plain object through the host's loot check, else None.

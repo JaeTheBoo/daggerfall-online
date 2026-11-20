@@ -16,7 +16,7 @@
 //!
 //! Departures:
 //! - Every pane's contents come in as data (`MenuData`): the saves' cards, the settings' rows with their words already
-//!   said (`settingsCopy.js`, `settingsLaw.js`), the journal's rail and page as `Block`s. The panes other modules
+//!   said (`src/ui/settings/settingsCopy.js`, `src/ui/settings/settingsLaw.js`), the journal's rail and page as `Block`s. The panes other modules
 //!   draw in the JS (Growth, Holdings, Family, Tutorials, Screenshots, the professions' pages, the credits) arrive the
 //!   same way; their own drawing is theirs to port.
 //! - The UI card offers the Rust client's three skins (`skin::Skin`), plain Enhanced among them (retired in the JS;
@@ -287,7 +287,7 @@ pub fn bar_reading(labels: &[String], at: usize) -> BarReading {
     BarReading { off, switch: off.is_some(), on: off.is_none_or(|o| at != o) }
 }
 
-/// A skill's progress toward its next point (`systems/advancement.js skillAdvanceProgress`).
+/// A skill's progress toward its next point (`src/systems/advancement.js skillAdvanceProgress`).
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct SkillTick {
     /// `"cap"`, `"master"`, `"lock"` or none.
@@ -531,7 +531,7 @@ pub enum Window {
     Account(AccountData),
     Post(PostData),
     Season(SeasonData),
-    /// The hourglass's and the shop's windows are other modules' (enhancedTimers.js, enhancedShop.js): the app
+    /// The hourglass's and the shop's windows are other modules' (src/ui/enhanced/enhancedTimers.js, src/ui/enhanced/enhancedShop.js): the app
     /// draws them; the face under them is held.
     Other,
 }

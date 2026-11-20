@@ -1,4 +1,4 @@
-//! Quest sharing with the party (`questShare.js`, `shareActions.js` and the machine's share methods).
+//! Quest sharing with the party (`src/systems/quest/questShare.js`, `src/systems/quest/shareActions.js` and the machine's share methods).
 //!
 //! The sender hands over one quest's save envelope; the receiver checks it against its own parse of the quest by name
 //! and builds its own copy from it, or, for a copy it already keeps in step with the party, merges it into that copy.
@@ -59,7 +59,7 @@ pub struct QuestMeta {
     pub membership: char,
 }
 
-/// `onlineRepute.js` `reputeGated`: the guild pool as the shared world offers it - online, without a gated quest
+/// `src/systems/quest/onlineRepute.js` `reputeGated`: the guild pool as the shared world offers it - online, without a gated quest
 /// whose standing `rep` has not reached.
 pub fn repute_gated(pool: Vec<String>, rep: i32, online: bool) -> Vec<String> {
     if !online {
@@ -102,7 +102,7 @@ fn canon(v: &Value) -> String {
     }
 }
 
-/// `same` (shareActions.js): equal as canonical JSON; a missing value is equal only to a missing one.
+/// `same` (src/systems/quest/shareActions.js): equal as canonical JSON; a missing value is equal only to a missing one.
 fn same(a: Option<&Value>, b: Option<&Value>) -> bool {
     match (a, b) {
         (Some(a), Some(b)) => canon(a) == canon(b),
@@ -140,7 +140,7 @@ fn inner_name(original: &str) -> String {
     Symbol::new(original).name
 }
 
-// ---- shareActions.js ----
+// ---- src/systems/quest/shareActions.js ----
 
 /// One progress field's check: the partner's value and the local parse's.
 type Check = fn(Option<&Value>, Option<&Value>) -> bool;
@@ -309,7 +309,7 @@ pub fn take_local_actions(local: &Value, data: &Value, live: Option<&Value>) -> 
     out
 }
 
-// ---- questShare.js: the envelope ----
+// ---- src/systems/quest/questShare.js: the envelope ----
 
 /// The task types whose symbol is minted at parse (`MINTED_TASK_TYPES`): the same task by its place, not its number.
 fn minted_task_type(t: &str) -> bool {
@@ -594,7 +594,7 @@ pub fn sync_baseline_after(q: &Quest, result: &ShareResult, prev: Option<String>
     Some(if q.kept_local > 0 || !result.resync { String::new() } else { share_signature(q) })
 }
 
-/// The frame a share is sent in (`online.js shareQuest`): `{t:'quest', quest:{questName, displayName, data}}`.
+/// The frame a share is sent in (`src/net/online.js shareQuest`): `{t:'quest', quest:{questName, displayName, data}}`.
 pub fn quest_frame(p: &Prepared, extra: &[(&str, Value)]) -> Value {
     let mut data = p.data.clone();
     for (k, v) in extra {
@@ -610,7 +610,7 @@ pub fn quest_frame(p: &Prepared, extra: &[(&str, Value)]) -> Value {
     })
 }
 
-/// A party member's share as the hub hands it on (`wire.js validQuestFrame`).
+/// A party member's share as the hub hands it on (`src/net/wire.js validQuestFrame`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct QuestFrame {
     /// The sender's account.
@@ -662,7 +662,7 @@ pub fn valid_quest_frame(m: &Value) -> Option<QuestFrame> {
     Some(QuestFrame { acct: acct.to_string(), name, quest_name, display_name, data: data.clone() })
 }
 
-// ---- the stamps on a partner's envelope (questStamps.js) ----
+// ---- the stamps on a partner's envelope (src/systems/quest/questStamps.js) ----
 
 /// `questDataOnThisClock`: a partner's envelope with its countdowns moved onto this character's clock.
 pub fn quest_data_on_this_clock(data: &Value, now_seconds: f64, world_seconds: f64) -> Value {
@@ -1542,12 +1542,12 @@ pub fn shared_pick_roll(share_id: &str, task: &str, index: usize) -> f64 {
     seeded_first(string_hash(&format!("{share_id}|{task}|{index}")))
 }
 
-/// `netRuntime.js stringHash`: Java's string hash over UTF-16 units.
+/// `src/formats/netRuntime.js stringHash`: Java's string hash over UTF-16 units.
 pub fn string_hash(s: &str) -> i32 {
     s.encode_utf16().fold(0i32, |h, c| h.wrapping_shl(5).wrapping_sub(h).wrapping_add(i32::from(c)))
 }
 
-/// `wind.js seededFirst`: mulberry32's first draw of a seed.
+/// `src/systems/wind/wind.js seededFirst`: mulberry32's first draw of a seed.
 pub fn seeded_first(seed: i32) -> f64 {
     let mut t = (seed as u32).wrapping_add(0x6d2b_79f5);
     t = (t ^ (t >> 15)).wrapping_mul(t | 1);
@@ -1561,7 +1561,7 @@ mod tests {
 
     #[test]
     fn the_seeded_die_is_the_js() {
-        // stringHash('abc') = 96354; seededFirst(1) as wind.js draws it
+        // stringHash('abc') = 96354; seededFirst(1) as src/systems/wind/wind.js draws it
         assert_eq!(string_hash("abc"), 96354);
         assert_eq!(string_hash("hello world, the hash wraps"), {
             let mut h: i32 = 0;

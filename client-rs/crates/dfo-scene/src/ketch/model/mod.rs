@@ -1,6 +1,6 @@
 //! `src/world/ketch/ketchModel.js`: the sky-ketch made whole. The static ship (`ship`), the parts that move or come
 //! and go (`parts`), the anchor-lift lowered and the land below. Every place a body stands is the deck law's
-//! (net/ketch/ketchDeck.js, the rules thread's): it comes in as a [`Deck`], read from the law's own numbers. The dress
+//! (src/net/ketch/ketchDeck.js, the rules thread's): it comes in as a [`Deck`], read from the law's own numbers. The dress
 //! (a rail's height, a lamp's place) is this module's.
 
 mod parts;
@@ -183,7 +183,7 @@ pub struct Gap {
     pub half: f64,
 }
 
-/// The deck law's numbers the made level reads (ketchDeck.js, each under its JS name).
+/// The deck law's numbers the made level reads (src/net/ketch/ketchDeck.js, each under its JS name).
 #[derive(Clone, Debug, Deserialize)]
 pub struct Deck {
     #[serde(rename = "KT_ANCHOR")]
@@ -274,7 +274,7 @@ pub struct Deck {
     pub bow: Bow,
 }
 
-/// mat4.js wrapAngle: an angle into (-pi, pi].
+/// src/world/mat4.js wrapAngle: an angle into (-pi, pi].
 fn wrap_angle(a: f64) -> f64 {
     let mut r = a % (2.0 * PI);
     if r > PI {
@@ -287,7 +287,7 @@ fn wrap_angle(a: f64) -> f64 {
 }
 
 impl Deck {
-    /// ketchDeck.js sectionAt: the bridge's outer section under (x, z), or None.
+    /// src/net/ketch/ketchDeck.js sectionAt: the bridge's outer section under (x, z), or None.
     pub fn section_at(&self, x: f64, z: f64) -> Option<u32> {
         let b = &self.bridge;
         let (dx, dz) = (x - b.x, z - b.z);
@@ -299,7 +299,7 @@ impl Deck {
         Some((a / (PI / 4.0)).floor() as u32 % self.sections)
     }
 
-    /// ketchDeck.js railRuns: a section's rail from bearing a0 to a1, less the gaps (each at its bearing nearest the
+    /// src/net/ketch/ketchDeck.js railRuns: a section's rail from bearing a0 to a1, less the gaps (each at its bearing nearest the
     /// arc's middle).
     pub fn rail_runs(&self, a0: f64, a1: f64) -> Vec<[f64; 2]> {
         let mid = (a0 + a1) / 2.0;

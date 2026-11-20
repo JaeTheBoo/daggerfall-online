@@ -24,16 +24,16 @@ pub fn rr_record_182_0(quality: f64) -> i64 {
     }
 }
 
-// shortcut: private copy of world/buildingNames.js:BUILDING_TYPES (Tavern, the houses) and shopStock.js:isShop, dedupe at merge.
+// shortcut: private copy of src/world/buildingNames.js:BUILDING_TYPES (Tavern, the houses) and src/systems/shopStock.js:isShop, dedupe at merge.
 const TAVERN: f64 = 15.0;
 const SHOPS: [f64; 9] = [0.0, 2.0, 5.0, 6.0, 7.0, 8.0, 9.0, 12.0, 13.0];
 
-/// `isShop(buildingType)` (shopStock.js).
+/// `isShop(buildingType)` (src/systems/shopStock.js).
 pub fn is_shop(t: f64) -> bool {
     SHOPS.contains(&t)
 }
 
-/// `isResidence(t)` (buildingNames.js): House1..House4.
+/// `isResidence(t)` (src/world/buildingNames.js): House1..House4.
 pub fn is_residence(t: f64) -> bool {
     (17.0..=20.0).contains(&t)
 }
@@ -88,7 +88,7 @@ pub fn rr_resident_gender(archive: f64, record: f64) -> i64 {
     }
 }
 
-/// `raceOfPeople(people)` (mobilePerson.js): Nord (0), Redguard (2), else Breton.
+/// `raceOfPeople(people)` (src/characters/mobile/mobilePerson.js): Nord (0), Redguard (2), else Breton.
 pub fn race_of_people(people: Option<f64>) -> &'static str {
     match people {
         Some(p) if p == 0.0 => "Nord",
@@ -97,7 +97,7 @@ pub fn race_of_people(people: Option<f64>) -> &'static str {
     }
 }
 
-/// `walkerRace(people, region)` (mobilePerson.js): a Redguard region's folk are Redguards (`redguard_region`, the world
+/// `walkerRace(people, region)` (src/characters/mobile/mobilePerson.js): a Redguard region's folk are Redguards (`redguard_region`, the world
 /// grid's areaRace - TAMRIEL-WIDE), else the climate's.
 pub fn walker_race(people: Option<f64>, redguard_region: bool) -> &'static str {
     if redguard_region {
@@ -107,7 +107,7 @@ pub fn walker_race(people: Option<f64>, redguard_region: bool) -> &'static str {
     }
 }
 
-// shortcut: private copy of characters/mobile/mobilePerson.js:PERSON_TEXTURES, PERSON_FACE_RECORDS,
+// shortcut: private copy of src/characters/mobile/mobilePerson.js:PERSON_TEXTURES, PERSON_FACE_RECORDS,
 // PERSON_IDLE_RECORD and NUM_PERSON_FACE_VARIANTS, dedupe at merge.
 const PERSON_IDLE_RECORD: i64 = 5;
 const NUM_PERSON_FACE_VARIANTS: f64 = 24.0;

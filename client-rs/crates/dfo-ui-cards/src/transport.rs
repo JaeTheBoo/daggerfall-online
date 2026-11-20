@@ -1,4 +1,4 @@
-//! DFU's transport window (transportWindow.js): MOVE00I0 with the modes the player lacks greyed from MOVE01I0, and
+//! DFU's transport window (src/ui/transportWindow.js): MOVE00I0 with the modes the player lacks greyed from MOVE01I0, and
 //! the port's Dwarven Dragon row under it. A pick answers [`TransportPick`]; the caller asks the server for the mode.
 
 use dfo_ui::hud::Art;

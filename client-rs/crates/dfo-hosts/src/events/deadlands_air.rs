@@ -1,25 +1,25 @@
-//! The Deadlands' air under the Burning Court's sky (scenes/deadlandsAir.js): the wind's and the sea's beds, each
+//! The Deadlands' air under the Burning Court's sky (src/scenes/deadlandsAir.js): the wind's and the sea's beds, each
 //! brazier's fire, and the events of the sky's clock (the thunder of each strike, the beasts' roars, the sea's plops),
 //! played from a stand-in out in their quarter. The clock is the relay's, so every screen hears one moment.
 //!
-//! [`flash_of_slot`] is render/deadlands.js's strike pick, the one answer the sky's flash and the thunder both read.
+//! [`flash_of_slot`] is src/render/deadlands.js's strike pick, the one answer the sky's flash and the thunder both read.
 #![allow(clippy::neg_cmp_op_on_partial_ord)] // the JS's NaN reads: a NaN fails every test
 
 use dfo_audio::cues::{Clip, Cue, Opts3d};
 use dfo_scene::gate::deadlands::DEAD_CLOCK_PERIOD;
 
-/// render/deadlands.js FLASH_SLOT_S, FLASH_S and FLASH_DIST: a strike's slot, how long it lights, how far off it is.
+/// src/render/deadlands.js FLASH_SLOT_S, FLASH_S and FLASH_DIST: a strike's slot, how long it lights, how far off it is.
 pub const FLASH_SLOT_S: f64 = 7.5;
 pub const FLASH_SLOTS: f64 = DEAD_CLOCK_PERIOD / FLASH_SLOT_S;
 pub const FLASH_S: f64 = 0.55;
 pub const FLASH_DIST: [f64; 2] = [350.0, 2600.0];
-/// render/deadlands.js LIFE_BRAZIERS_MAX: the braziers that burn round the court.
+/// src/render/deadlands.js LIFE_BRAZIERS_MAX: the braziers that burn round the court.
 pub const LIFE_BRAZIERS_MAX: usize = 6;
-/// systems/distantStorms.js SPEED_OF_SOUND and THUNDER_SOURCE_M.
+/// src/systems/distantStorms.js SPEED_OF_SOUND and THUNDER_SOURCE_M.
 pub const SPEED_OF_SOUND: f64 = 343.0;
 pub const THUNDER_SOURCE_M: f64 = 13.0;
 
-/// ambientEffects.js AMBIENT_SOUNDS.storm's thunder and roll; SoundClips' AmbientMonsterRoar, SplashLarge, Burning
+/// src/systems/ambientEffects.js AMBIENT_SOUNDS.storm's thunder and roll; SoundClips' AmbientMonsterRoar, SplashLarge, Burning
 /// and AmbientWindMoanDeep.
 pub const CLIP_THUNDER: u32 = 349;
 pub const CLIP_ROLL: u32 = 350;
@@ -79,7 +79,7 @@ fn hash01(n: f64) -> f64 {
     hash01_salted(n, 0x2545_f491)
 }
 
-/// render/deadlands.js deadClock: the clock wrapped to its period.
+/// src/render/deadlands.js deadClock: the clock wrapped to its period.
 pub fn dead_clock(seconds: f64) -> f64 {
     ((seconds % DEAD_CLOCK_PERIOD) + DEAD_CLOCK_PERIOD) % DEAD_CLOCK_PERIOD
 }
@@ -94,7 +94,7 @@ pub struct Strike {
     pub dist: f64,
 }
 
-/// render/deadlands.js flashOfSlot: slot `n`'s strike (wrapped to the period's slots), or None as about half are.
+/// src/render/deadlands.js flashOfSlot: slot `n`'s strike (wrapped to the period's slots), or None as about half are.
 pub fn flash_of_slot(n: f64) -> Option<Strike> {
     let slot = ((n.floor() % FLASH_SLOTS) + FLASH_SLOTS) % FLASH_SLOTS;
     let h = |k: f64| hash01_salted(k, 0x9e37_79b9);
@@ -309,7 +309,7 @@ mod tests {
         assert!((a - b).abs() < 1e-9, "{a} vs {b}");
     }
 
-    // Pinned from a Node run of deadlandsAir.js.
+    // Pinned from a Node run of src/scenes/deadlandsAir.js.
     #[test]
     fn events_match_the_js() {
         let e = deadlands_air_events(0.0, 60.0);

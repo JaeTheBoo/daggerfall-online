@@ -1,4 +1,4 @@
-//! world/interior/doorsToNowhere.js: an interior's action door that opens onto nothing (a floor on one side, none on
+//! src/world/interior/doorsToNowhere.js: an interior's action door that opens onto nothing (a floor on one side, none on
 //! the other) is sealed, and the player reads a line at it. The collider's ray is handed in as a closure.
 
 /// The player's line at a sealed door, in English (the text table's `player.sealedDoor` translates it).

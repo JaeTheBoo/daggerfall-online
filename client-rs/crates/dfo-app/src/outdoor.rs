@@ -15,7 +15,7 @@ use dfo_terrain::deep::{
     world_y_to_block_water_level, SwimState, DEFAULT_UNDERWATER_FOG_COLOR,
 };
 
-/// The Land View Distance exterior.js keeps (DFU's 3), and the settings' midpoints (Night Brightness full, the fog
+/// The Land View Distance src/scenes/exterior.js keeps (DFU's 3), and the settings' midpoints (Night Brightness full, the fog
 /// sliders at half).
 // shortcut: fixed settings; read them from the client's settings when it keeps these.
 const TERRAIN_DISTANCE: f64 = 3.0;

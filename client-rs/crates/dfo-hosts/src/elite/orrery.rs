@@ -16,11 +16,11 @@ pub const EG_STONE_TOP_M: f64 = gear::Y + gear::TIP;
 pub const SD_HAND_RATE: f64 = 3.0;
 /// sdHall.js SD_HANDLE.reach: a lever's activation box, this far about its knob.
 const HANDLE_REACH: f64 = 0.25;
-/// player/activate.js RAY_DISTANCE and DEFAULT_ACTIVATION_DISTANCE: a lever's ray and reach.
+/// src/player/activate.js RAY_DISTANCE and DEFAULT_ACTIVATION_DISTANCE: a lever's ray and reach.
 pub const RAY_DISTANCE: f64 = 3072.0 * dfo_scene::GLOBAL_SCALE;
 pub const DEFAULT_ACTIVATION_DISTANCE: f64 = 128.0 * dfo_scene::GLOBAL_SCALE;
 
-/// sdBrain.js sdHour.
+/// src/net/superDungeon/sdBrain.js sdHour.
 pub fn sd_hour(h: f64) -> f64 {
     ((h % 12.0) + 12.0) % 12.0
 }

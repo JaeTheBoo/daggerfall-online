@@ -49,7 +49,7 @@ pub fn hunt_game_day_at(now_ms: f64) -> f64 {
 }
 
 const H: f64 = 3_600_000.0;
-/// townSeatLaw.js `SEAT_WEEK_MS`, `SEAT_WEEK0_MS`.
+/// src/net/townSeatLaw.js `SEAT_WEEK_MS`, `SEAT_WEEK0_MS`.
 pub const SEAT_WEEK_MS: f64 = 7.0 * 24.0 * H;
 pub const SEAT_WEEK0_MS: f64 = ONLINE_EPOCH_MS + 6.0 * 24.0 * H + 18.0 * H;
 
@@ -219,7 +219,7 @@ pub fn hunt_mark_gold(level: f64) -> f64 {
 
 pub const HUNT_TITLES: [(&str, f64); 4] =
     [("bloodhound", 25.0), ("beastbane", 100.0), ("grandhuntsman", 300.0), ("huntlegend", 750.0)];
-/// professionLaw.js `PROFESSIONS`' ids, in their order.
+/// src/net/professionLaw.js `PROFESSIONS`' ids, in their order.
 pub const PROFESSION_IDS: [&str; 10] = {
     let p = &crate::professions::law::PROFESSIONS;
     [p[0].id, p[1].id, p[2].id, p[3].id, p[4].id, p[5].id, p[6].id, p[7].id, p[8].id, p[9].id]

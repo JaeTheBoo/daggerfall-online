@@ -1,4 +1,4 @@
-//! The Sky-Ketch stations on this screen (scenes/ketch/ketchStations.js): where each province's ketch keeps station, at
+//! The Sky-Ketch stations on this screen (src/scenes/ketch/ketchStations.js): where each province's ketch keeps station, at
 //! its crown city, and whether this screen frames her ship. The voyages' clock and which theatres keep a station are
 //! dfo-events' `ketch::law`.
 

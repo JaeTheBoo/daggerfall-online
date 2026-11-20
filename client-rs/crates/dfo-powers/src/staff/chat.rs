@@ -1,4 +1,4 @@
-//! A staff freeze and the staff chat, the game's half (net/staffChat.js). The relay holds a frozen player whatever the
+//! A staff freeze and the staff chat, the game's half (src/net/staffChat.js). The relay holds a frozen player whatever the
 //! game does; this paints the screen, keeps the Staff tab, and reads the thread the account service keeps. A hub
 //! nudge is a reason to read the thread again, never a line.
 //!
@@ -20,7 +20,7 @@ pub const STAFF_TAB_LABEL: &str = "Staff";
 pub const STAFF_TAB_HINT: &str = "Only you and the game staff";
 /// `STAFF_POLL_MS`: the thread read again this often while the tab is on the bar.
 pub const STAFF_POLL_MS: f64 = 30_000.0;
-/// safetyLaw.js `BAN_FOREVER`: an end that never comes, epoch seconds.
+/// src/net/safety/safetyLaw.js `BAN_FOREVER`: an end that never comes, epoch seconds.
 pub const BAN_FOREVER: f64 = 253_402_300_799.0;
 
 /// `frozenTitleText()`.
@@ -225,7 +225,7 @@ impl StaffChat {
         vec![ChatOut::Send(text.into())]
     }
 
-    /// The send's answer; `refusal` the host's words for a refusal word (accountClient.js `accountRefusalText`).
+    /// The send's answer; `refusal` the host's words for a refusal word (src/net/accountClient.js `accountRefusalText`).
     pub fn said(&mut self, answer: Option<&Value>, refusal: impl Fn(&str) -> String, now: f64) -> Vec<ChatOut> {
         let ok = answer.and_then(|r| r.get("ok")).is_some_and(crate::js::truthy);
         if !ok {

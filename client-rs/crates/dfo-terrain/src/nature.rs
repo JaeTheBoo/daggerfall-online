@@ -34,7 +34,7 @@ pub struct NatureFlat {
     pub z: f64,
 }
 
-/// umRandom.js UMRandom (Unity.Mathematics.Random), the draws the scatter makes.
+/// src/formats/umRandom.js UMRandom (Unity.Mathematics.Random), the draws the scatter makes.
 struct UmRandom(u32);
 
 impl UmRandom {

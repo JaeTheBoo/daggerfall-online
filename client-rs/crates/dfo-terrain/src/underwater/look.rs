@@ -1,4 +1,4 @@
-//! underwaterLook.js: the port's own look under the sea, a departure from Iliac Puddle No More, whose distance fog
+//! src/world/underwater/underwaterLook.js: the port's own look under the sea, a departure from Iliac Puddle No More, whose distance fog
 //! stands under it made thicker. The murk shortens the mod's vision distance; the water body keeps less of a pixel
 //! (red first) and adds less light the deeper the eye and the darker the day; the sun's shafts come through the
 //! surface refracted (Snell, n = 1.333) and fade with depth, night and cloud. The pass reads these values.

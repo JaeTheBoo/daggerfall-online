@@ -67,7 +67,7 @@ pub const SILVER: i64 = 2;
 pub const RIGHT_HAND_SLOT: i64 = 19;
 /// `EQUIP_SLOTS.LeftHand`.
 pub const LEFT_HAND_SLOT: i64 = 21;
-/// The game act that asks the realm for a curse's spells (curseBookAsk.js `bookAct(entity, 'curseSpells', {})`).
+/// The game act that asks the realm for a curse's spells (src/systems/spell/curseBookAsk.js `bookAct(entity, 'curseSpells', {})`).
 pub const CURSE_SPELLS_ACT: &str = "curseSpells";
 
 /// The live lycanthropy entry (the curse's `activeEffects` entry, CustomSaveData_v1).
@@ -175,7 +175,7 @@ pub struct FormsEntity {
     pub rings: [Option<Vec<(i64, i64)>>; 2],
     /// The right and left hands.
     pub hands: [Option<Held>; 2],
-    /// A cloak or robe is worn hood up (survival/temperature.js cloakState's `hood`).
+    /// A cloak or robe is worn hood up (src/systems/survival/temperature.js cloakState's `hood`).
     pub hood_up: bool,
     /// The career's DamageFromSunlight bit.
     pub career_sun_damage: bool,

@@ -145,28 +145,28 @@ pub const LOC_MINIMUM: f64 = 100.0;
 pub const LOAN_MINIMUM: f64 = 100.0;
 pub const MINUTES_PER_MONTH: f64 = MINUTES_PER_DAY * DAYS_PER_MONTH;
 pub const LOAN_REMINDER_MONTHS: [f64; 3] = [6.0, 3.0, 1.0];
-/// `BANK_REGION_COUNT`: every region of Tamriel (`mapsTables.js` REGION_NAMES), the Bay's 62 and the provinces'.
+/// `BANK_REGION_COUNT`: every region of Tamriel (`src/formats/mapsTables.js` REGION_NAMES), the Bay's 62 and the provinces'.
 pub const BANK_REGION_COUNT: usize = 71;
-/// `HOUSES_PER_REGION` (`net/homeLaw.js` HOME_CAP).
+/// `HOUSES_PER_REGION` (`src/net/homeLaw.js` HOME_CAP).
 pub const HOUSES_PER_REGION: usize = 3;
 pub const MAX_HOUSES_FOR_SALE: f64 = 20.0;
 /// `EMPIRE_ACCOUNT_REGION`: online, the one account every branch keeps, at Daggerfall's index.
 pub const EMPIRE_ACCOUNT_REGION: i64 = 17;
 pub const EMPIRE_LOAN_DIVISOR: f64 = 10.0;
-/// `LOAN_AMNESTY` (`net/realm/realmGoldLaw.js`).
+/// `LOAN_AMNESTY` (`src/net/realm/realmGoldLaw.js`).
 pub const LOAN_AMNESTY: f64 = 1.0;
-/// `CRIMES.LoanDefault` (`systems/crimes.js`): the crime a default costs.
+/// `CRIMES.LoanDefault` (`src/systems/crimes.js`): the crime a default costs.
 pub const CRIME_LOAN_DEFAULT: i32 = 15;
 pub const CROSSED_DEED_LINES: [&str; 2] =
     ["That came into the realm through customs.", "The bank of the Empire does not buy it back."];
 pub const BANKING_STATUS_COLUMNS: [f64; 4] = [0.0, 60.0, 120.0, 180.0];
 pub const BANKING_STATUS_HEADERS: [&str; 4] = ["Region", "Account", "Loan", "Loan Due Date"];
 pub const NO_ACCOUNT_TEXT: &str = "None";
-/// `BUILDING_TYPES.HouseForSale` and House1..House4 (`world/buildingNames.js`).
+/// `BUILDING_TYPES.HouseForSale` and House1..House4 (`src/world/buildingNames.js`).
 const HOUSE_FOR_SALE: f64 = 1.0;
 const HOUSE1: f64 = 17.0;
 const HOUSE4: f64 = 20.0;
-/// `LETTER_OF_CREDIT_TEMPLATE` (`systems/inventory.js`).
+/// `LETTER_OF_CREDIT_TEMPLATE` (`src/systems/inventory.js`).
 pub const LETTER_OF_CREDIT_TEMPLATE: i64 = 275;
 
 /// The JS threw: a region outside the account or house table.
@@ -591,7 +591,7 @@ pub fn empire_call_in_lines(called: f64, owed: f64) -> Vec<String> {
 
 // ── the transactions ─────────────────────────────────────────────────
 
-/// The host's purse the transactions take (banking.js's `player`, bankActs.js bankPurseOf).
+/// The host's purse the transactions take (src/systems/banking.js's `player`, src/systems/bankActs.js bankPurseOf).
 pub trait Purse {
     /// The coins.
     fn gold(&self) -> f64;
@@ -616,7 +616,7 @@ pub trait Purse {
     fn max_encumbrance_kg(&self) -> f64;
 }
 
-/// `letterOfCredit` (`systems/inventory.js`): the letter a bank writes.
+/// `letterOfCredit` (`src/systems/inventory.js`): the letter a bank writes.
 pub fn letter_of_credit(book: &TemplateBook, value: f64) -> Item {
     let name = book
         .by_index(LETTER_OF_CREDIT_TEMPLATE as f64)
@@ -1074,7 +1074,7 @@ pub struct House {
     pub location: String,
     pub map_id: f64,
     pub building_key: f64,
-    /// The layout the deed's town stood in when bought (`layoutPins.js` stampLayout); None the classic.
+    /// The layout the deed's town stood in when bought (`src/systems/layoutPins.js` stampLayout); None the classic.
     pub layout: Option<String>,
     /// Came through customs (`crossed`).
     pub crossed: bool,
@@ -1113,7 +1113,7 @@ pub fn deed(houses: &[House], d: DeedRef) -> Option<&House> {
     }
 }
 
-/// `regionDeeds` (`net/homeLaw.js` regionDeedsOf): the region's deeds, its slot's own first.
+/// `regionDeeds` (`src/net/homeLaw.js` regionDeedsOf): the region's deeds, its slot's own first.
 pub fn region_deeds(houses: &[House], r: i64) -> Vec<DeedRef> {
     let Some(region) = at(houses.len(), r) else { return vec![] };
     let slot = &houses[region];
@@ -1158,7 +1158,7 @@ pub fn house_offer_text(n: f64, count: f64) -> String {
     format!("This is your house {} of {} in this town.", num_text(n), num_text(count))
 }
 
-/// `BAY_PIXEL_IDS` (`world/placeIds.js`): the Bay's pixel ids, 1000 x 500.
+/// `BAY_PIXEL_IDS` (`src/world/placeIds.js`): the Bay's pixel ids, 1000 x 500.
 const BAY_PIXEL_IDS: u32 = 500_000;
 // shortcut: private copy of src/world/placeIds.js isMadePlaceId, dedupe at merge.
 fn is_made_place_id(id: f64) -> bool {
@@ -1592,7 +1592,7 @@ pub fn sell_ship(
     Ok(ShipSale::Sold { price, ship })
 }
 
-// ── the bank's realm acts (bankActs.js) ──────────────────────────────
+// ── the bank's realm acts (src/systems/bankActs.js) ──────────────────────────────
 
 /// `accountsOf`: the character's table (a fresh one where it has none), padded to every region, in place.
 pub fn accounts_of(rows: &mut Vec<Account>) -> &mut Vec<Account> {
@@ -1644,7 +1644,7 @@ pub fn answer_of(result: i32, done: String) -> ActAnswer {
     }
 }
 
-/// The place an act is asked at, as the judge resolved it (`actPlace.js` actPlaceOf).
+/// The place an act is asked at, as the judge resolved it (`src/systems/actPlace.js` actPlaceOf).
 #[derive(Clone, Debug, PartialEq)]
 pub enum ActPlace {
     /// The act carries no seat (the page's own run).
@@ -1669,7 +1669,7 @@ pub fn at_bank(place: &ActPlace, r: f64) -> bool {
     }
 }
 
-/// `cabinRow`: the ship's cabin's row in `sceneDecorPaid` (`sceneCache.js` interiorSceneName, BUILDING_KEY_0).
+/// `cabinRow`: the ship's cabin's row in `sceneDecorPaid` (`src/systems/sceneCache.js` interiorSceneName, BUILDING_KEY_0).
 pub fn cabin_row(ship: f64) -> String {
     let map_id = ship_at(&SHIP_INTERIOR_MAP_IDS, ship).map_or_else(|| "undefined".to_string(), num_text);
     format!("DaggerfallInterior [MapID={map_id}, BuildingKey={}]", 1 << 24)
@@ -1711,7 +1711,7 @@ pub fn ship_sold_text(g: f64) -> String {
     format!("You sold your ship for {} gold.", gold_words(g))
 }
 
-/// A bank act as the law reads it (`net/realm/actKinds.js`): `g` the gold, `m`/`c` the held and the sky's minutes,
+/// A bank act as the law reads it (`src/net/realm/actKinds.js`): `g` the gold, `m`/`c` the held and the sky's minutes,
 /// `s` the ship, `port` the port flag.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum BankAct {

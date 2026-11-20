@@ -1,5 +1,5 @@
 //! The Warden's marks and a night's portents: `src/net/gate/gateMods.js`. English text: the JS reads each portent and
-//! captive name through `textManager.js t(key, fallback)`, and the fallback is what this holds.
+//! captive name through `src/systems/textManager.js t(key, fallback)`, and the fallback is what this holds.
 
 /// The most challengers a Soul-Hungry Warden feeds on in one fight.
 pub const GATE_FEEDS_MAX: f64 = 5.0;

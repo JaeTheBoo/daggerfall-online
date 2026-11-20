@@ -1,4 +1,4 @@
-//! travel/travelMapState.js: the travel map's filters, its popup's three choices and the middle-click mark, and their
+//! src/systems/travel/travelMapState.js: the travel map's filters, its popup's three choices and the middle-click mark, and their
 //! save envelope (DaggerfallTravelMapWindow GetTravelMapSaveData / SetTravelMapFromSaveData). Module state becomes
 //! [`TravelMapState`].
 //!

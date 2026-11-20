@@ -1,7 +1,7 @@
-//! The crafts' rules the judge runs (item/itemActs.js CRAFT_RULES, realmActRules.js ACT_RULES) over the home's copy of
+//! The crafts' rules the judge runs (src/systems/item/itemActs.js CRAFT_RULES, src/systems/realmActRules.js ACT_RULES) over the home's copy of
 //! the character: hone, reforge, the Imbue, the gems' setting, unsetting and extraction, the curse lifted, the imprint,
 //! the salvage, the fletching, the potion maker's mix and the fire's cook, and the Item Maker's enchant. Each is rolled on the home's seed (`a.r`, `craft:<kind>:<seed>`), finds its piece by the uid the home gave
-//! it, in the pack alone, and runs reforge.js's own press. The Rust client sends the act and lays the answer through
+//! it, in the pack alone, and runs src/systems/reforge.js's own press. The Rust client sends the act and lays the answer through
 //! dfo-rulesc's craft book; this port is for the offline game and the conformance.
 //!
 //! The enchant is [`enchant_rule`], apart from [`craft_rule`] (which answers `None` for it): it takes the host's
@@ -86,7 +86,7 @@ pub const CRAFT_RULED: [&str; 12] = [
 ];
 
 /// `CRAFT_RULES[kind](entity, a)`: the craft judged and made on `entity` (its pack and purse), at the act's `place`
-/// (actPlace.js actPlaceOf). `None` for a kind not ported here.
+/// (src/systems/actPlace.js actPlaceOf). `None` for a kind not ported here.
 pub fn craft_rule(forge: &Forge, kind: &str, entity: &mut Payer, a: &Value, place: &ActPlace) -> Option<ActAnswer> {
     let seed = a.get("r").cloned().unwrap_or(Value::Null);
     if !CRAFT_RULED.contains(&kind) {
@@ -208,7 +208,7 @@ fn fletch_rule(forge: &Forge, entity: &mut Payer, a: &Value) -> ActAnswer {
     }
 }
 
-/// inventory.js `removeOne(list, templateIndex, { group, allowEnchantedItem: false })`: one of the piece GetItem picks
+/// src/systems/inventory.js `removeOne(list, templateIndex, { group, allowEnchantedItem: false })`: one of the piece GetItem picks
 /// off its stack, or out. Answers whether there was one.
 pub fn remove_one(list: &mut Vec<Item>, template_index: &Value, group: &Value) -> bool {
     let (Some(t), Some(g)) = (template_index.as_f64().filter(|t| t.fract() == 0.0), group.as_str()) else {
@@ -253,7 +253,7 @@ fn carried(it: &Item) -> Option<dfo_travel::survival::CarriedItem> {
 }
 
 /// `cookRule(entity, a)`: the raw food of template `t`, group `g` and stage `s` off the pack (or, `w` 'b', the Materials
-/// Bag, when the pack holds one), cooked (camp.js cookFood: the cooked food a stage nearer fresh), into the pack.
+/// Bag, when the pack holds one), cooked (src/systems/survival/camp.js cookFood: the cooked food a stage nearer fresh), into the pack.
 fn cook_rule(forge: &Forge, entity: &mut Payer, a: &Value) -> ActAnswer {
     use dfo_travel::survival::{food_of, food_stage};
     let bag = a.get("w").and_then(Value::as_str) == Some("b");
@@ -298,7 +298,7 @@ fn cook_rule(forge: &Forge, entity: &mut Payer, a: &Value) -> ActAnswer {
     done()
 }
 
-// ─── the Item Maker's enchant (itemActs.js enchantPicked, enchantRule) ───
+// ─── the Item Maker's enchant (src/systems/item/itemActs.js enchantPicked, enchantRule) ───
 
 /// `keptEnchantments(item) ?? []` as settings: the rows a crafted jewel, an identified Rare or a Gilded piece keeps,
 /// a Rare's ladder rows at no cost; none for any other piece or a row the catalogue cannot cost.
@@ -403,7 +403,7 @@ fn maker_row(e: &Settings) -> dfo_magic::enchant::Row {
 
 /// `enchantRule(entity, a)`: the Item Maker's enchant as its window works it, at the act's `place`: the piece found
 /// (by uid, or the first unquested stack of key `a.k`), the picks taken again, the price and the piece's room judged
-/// (with the enchanter's share `a.d` off), the gold spent, then one of a stack split off (`split` is inventory.js
+/// (with the enchanter's share `a.d` off), the gold spent, then one of a stack split off (`split` is src/systems/inventory.js
 /// splitStack; the part lands at the pack's end; None enchants the whole stack, as `?? held` does), the rows laid on
 /// at the clock `a.m` and the name `a.nm` given (a Gilded piece keeps its own). The piece is held by identity: a
 /// letter of credit the payment spends whole is enchanted apart from the pack, which keeps no enchanted piece.

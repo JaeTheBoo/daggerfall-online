@@ -1,5 +1,5 @@
 //! The travel map's path and dot pixels, ported from `src/ui/travel/travelPathsOverlay.js` (Travel Options'
-//! DrawPath, DrawLocation and DrawMapSection) and the junction mini-map of `travelJunctionMap.js`.
+//! DrawPath, DrawLocation and DrawMapSection) and the junction mini-map of `src/ui/travel/travelJunctionMap.js`.
 //!
 //! Buffers hold packed RGBA (`r | g << 8 | b << 16 | a << 24`, the JS's `packRGBA`), bottom row first as the mod
 //! writes them. A write outside the buffer is dropped, as a JS typed array drops it. Map pixels are the world's
@@ -45,7 +45,7 @@ pub fn pack_color(c: [u8; 4]) -> u32 {
     pack_rgba(c[0], c[1], c[2], c[3])
 }
 
-/// worldGrid.js inWorldGrid: a pixel of the world's grid.
+/// src/world/worldWide/worldGrid.js inWorldGrid: a pixel of the world's grid.
 pub fn in_world_grid(px: i64, py: i64) -> bool {
     i32::try_from(px).is_ok_and(world_pixel_ok) && i32::try_from(py).is_ok_and(world_pixel_ok)
 }

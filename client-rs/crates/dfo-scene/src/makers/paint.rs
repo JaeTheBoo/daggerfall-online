@@ -1,19 +1,19 @@
-//! The capitals' painted pictures (`src/world/capitalModels.js` capitalArt and its kit, `imperialArt.js`,
-//! `capitalTreeArt.js`, `urban/urbanArt.js` urbanPictures): every texel a seeded law, so the native client paints the
+//! The capitals' painted pictures (`src/world/capitalModels.js` capitalArt and its kit, `src/world/imperialArt.js`,
+//! `src/world/capitalTreeArt.js`, `src/world/urban/urbanArt.js` urbanPictures): every texel a seeded law, so the native client paints the
 //! same stone as the JS, byte for byte.
 
 use std::collections::BTreeMap;
 
 use super::js::{atan2, cos, hypot, round, sin, PI};
 
-/// capitalShapes.js CAPITAL_ARCHIVE: the capitals' pictures' archive.
+/// src/world/capitalShapes.js CAPITAL_ARCHIVE: the capitals' pictures' archive.
 pub const CAPITAL_ARCHIVE: u32 = 38400;
-/// urbanRecords.js URBAN_ARCHIVE: the towns' own cut stone.
+/// src/world/urban/urbanRecords.js URBAN_ARCHIVE: the towns' own cut stone.
 pub const URBAN_ARCHIVE: u32 = 38500;
 /// CAPITAL_ART_SIZE: a picture's side, texels.
 const S: i32 = 64;
 
-/// capitalShapes.js CAPITAL_ART: the capitals' pictures by record.
+/// src/world/capitalShapes.js CAPITAL_ART: the capitals' pictures by record.
 pub mod art {
     pub const MARBLE: u32 = 0;
     pub const GOLD: u32 = 1;
@@ -64,7 +64,7 @@ pub struct Picture {
 }
 
 impl Picture {
-    /// color32Order.js toColor32: the rows turned bottom-up, as every picture reaches the GL.
+    /// src/formats/color32Order.js toColor32: the rows turned bottom-up, as every picture reaches the GL.
     pub fn bottom_up(&self) -> Vec<u8> {
         let row = self.width as usize * 4;
         self.rgba.chunks_exact(row).rev().flatten().copied().collect()
@@ -76,7 +76,7 @@ type Ramp = Vec<Rgb>;
 /// A tone law's answer: a value in [0, 1] and the ramp it paints from.
 type Tone = (f64, usize);
 
-/// mulberry32 (capitalModels.js rng): numbers in [0, 1).
+/// mulberry32 (src/world/capitalModels.js rng): numbers in [0, 1).
 pub fn rng(seed: u32) -> impl FnMut() -> f64 {
     let mut a = seed;
     move || {
@@ -88,7 +88,7 @@ pub fn rng(seed: u32) -> impl FnMut() -> f64 {
     }
 }
 
-/// capitalTreeArt.js lcg.
+/// src/world/capitalTreeArt.js lcg.
 fn lcg(seed: u32) -> impl FnMut() -> f64 {
     let mut s = seed;
     move || {
@@ -661,7 +661,7 @@ pub fn capital_art() -> BTreeMap<u32, Picture> {
     out
 }
 
-// ---------------------------------------------------------------- imperialArt.js
+// ---------------------------------------------------------------- src/world/imperialArt.js
 
 /// FACADE_WINDOW: the window's rect [x0, y0, x1, y1], its mullion's column and its transom's row.
 const WINDOW: [i32; 4] = [16, 30, 48, 86];
@@ -962,7 +962,7 @@ fn imperial_art(out: &mut BTreeMap<u32, Picture>) {
     );
 }
 
-// ---------------------------------------------------------------- capitalTreeArt.js
+// ---------------------------------------------------------------- src/world/capitalTreeArt.js
 
 const GRAHT_BARK: [Rgb; 6] =
     [c(28, 22, 18), c(52, 43, 35), c(80, 68, 55), c(108, 95, 78), c(140, 128, 106), c(168, 158, 134)];
@@ -1396,7 +1396,7 @@ fn mournhold_spray() -> Picture {
     cut_picture(&rr, w, h, &MH_LEAVES, 0x9b28)
 }
 
-// ---------------------------------------------------------------- urban/urbanArt.js
+// ---------------------------------------------------------------- src/world/urban/urbanArt.js
 
 /// URBAN_KINDS: a style's four pictures at `style * 8 + kind`.
 pub mod urban_kind {

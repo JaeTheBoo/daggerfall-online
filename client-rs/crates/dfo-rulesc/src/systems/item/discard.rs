@@ -1,4 +1,4 @@
-//! item/itemDiscard.js: why a piece may not be destroyed, the destroy made on a pack, and its words.
+//! src/systems/item/itemDiscard.js: why a piece may not be destroyed, the destroy made on a pack, and its words.
 //!
 //! A counted face (a Soul Cake, a Hearth Offering) is let go through the account service's door, which is the host's:
 //! [`destroy_piece`] answers [`Destroy::AskService`] for it, and the host asks the service and restacks the pack.
@@ -8,9 +8,9 @@ use serde_json::Value;
 use super::marks::{is_locked, locked_text, Binds};
 use crate::js::{to_number, truthy, value_to_string};
 
-/// `SOUL_CAKE_TEMPLATE` (net/festivalLaw.js).
+/// `SOUL_CAKE_TEMPLATE` (src/net/festivalLaw.js).
 pub const SOUL_CAKE_TEMPLATE: f64 = 2000.0;
-/// `HEARTH_OFFERING_TEMPLATE` (net/festivalLaw.js).
+/// `HEARTH_OFFERING_TEMPLATE` (src/net/festivalLaw.js).
 pub const HEARTH_OFFERING_TEMPLATE: f64 = 2001.0;
 
 /// `countedKind(item)`: the count a piece is a face of ('cakes', 'bowls'), or none.

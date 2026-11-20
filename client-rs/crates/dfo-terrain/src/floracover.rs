@@ -1,6 +1,6 @@
 //! The woods past the streamed grid (`src/world/terrain/floraCover.js`), by the near law: the middle ring's packed
 //! flora samples, the near law's trees a tile, the canopy's cover from afar, and a far pixel's own trees as the stream
-//! would stand them. With the forest field they read (terrainNature.js forestCover and forestAt, FOREST1's numbers).
+//! would stand them. With the forest field they read (src/world/terrain/terrainNature.js forestCover and forestAt, FOREST1's numbers).
 //! The far views draw from these; the GL upload is theirs.
 
 use crate::nature::{

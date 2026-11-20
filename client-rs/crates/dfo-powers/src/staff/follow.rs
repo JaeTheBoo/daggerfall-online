@@ -1,4 +1,4 @@
-//! The where note and following a player (net/staffFollow.js): the law both ends run. The hub reads the note for
+//! The where note and following a player (src/net/staffFollow.js): the law both ends run. The hub reads the note for
 //! staff alone; a follow is a hidden spectator's link whose token the account service mints and audits.
 //! The `fol` frame's own check is dfo-wire's (`valid_follow_out`).
 
@@ -89,7 +89,7 @@ pub struct FollowSay {
 static ID: LazyLock<Regex> = LazyLock::new(|| re(r"^[A-Za-z0-9_-]{4,40}$"));
 static ROOM: LazyLock<Regex> = LazyLock::new(|| re(r"^[A-Za-z0-9_:.,#@+-]+$"));
 
-/// identityToken.js `ID_RE`: an account's or a socket's id.
+/// src/net/identityToken.js `ID_RE`: an account's or a socket's id.
 pub fn id_ok(s: &str) -> bool {
     ID.is_match(s)
 }

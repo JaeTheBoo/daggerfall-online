@@ -3,7 +3,7 @@
 //! clock `EG_WRECK_TURN_HZ` times a second of it, and the Spire's underside hung from the eye. Every draw casts no
 //! shadow.
 //!
-//! The wreck itself (`world/eliteGates/egVista.js` buildEgVista) is not ported: the app hands it in as a [`Vista`].
+//! The wreck itself (`src/world/eliteGates/egVista.js` buildEgVista) is not ported: the app hands it in as a [`Vista`].
 //! The app makes the meshes from [`WreckLook::wings_model`] and [`WreckLook::under_model`], and uploads the wings'
 //! positions and normals again whenever [`WreckLook::frame`] answers true.
 
@@ -232,7 +232,7 @@ impl WreckLook {
             return false;
         }
         self.release();
-        // shortcut: no buildEgVista in Rust, so a band with no built vista holds no wreck; port egVista.js to make it here.
+        // shortcut: no buildEgVista in Rust, so a band with no built vista holds no wreck; port src/world/eliteGates/egVista.js to make it here.
         let v = built.filter(|v| v.band == band);
         let batch = v.as_ref().filter(|v| !v.wings.is_empty()).map(|v| (eg_wreck_batch(&v.wings), LookDraw::default()));
         let under = v.and_then(|v| v.under).map(|u| HeldUnder {
@@ -333,7 +333,7 @@ mod tests {
         crate::events::fnv_bytes(v.iter().flat_map(|x| x.to_le_bytes()))
     }
 
-    // Pinned from a Node run of egWreckLook.js egWreckBatch / egWreckLay on the same two wings.
+    // Pinned from a Node run of src/scenes/eliteGates/egWreckLook.js egWreckBatch / egWreckLay on the same two wings.
     #[test]
     fn the_batch_and_its_lay_match_the_js() {
         let wings = [

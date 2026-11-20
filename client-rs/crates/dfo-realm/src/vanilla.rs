@@ -3,7 +3,7 @@
 //!
 //! The door's state (the registered mods, Replace Game Artwork, the loose pack's count, the kept add-ons pref) is the
 //! caller's: each rule takes it as plain values, and a wear answers its plan for the caller to apply. The fetch and the
-//! PNG decode are the render track's. `vanillaEnhancedDecodeWorker.js` is a web worker (a fetch, a decode and a resample
+//! PNG decode are the render track's. `src/systems/vanillaEnhanced/vanillaEnhancedDecodeWorker.js` is a web worker (a fetch, a decode and a resample
 //! off the page's thread): no rule lives there, so nothing of it is ported.
 
 use serde_json::Value;
@@ -46,7 +46,7 @@ pub fn is_ve_family(m: &TexMod) -> bool {
     is_ve_base(m) || m.deps.iter().any(|d| d == VE_BASE)
 }
 
-/// `isIilMod(m)` (improvedInteriorLighting.js): the lighting mod, by its GUID or its title.
+/// `isIilMod(m)` (src/systems/improvedInteriorLighting.js): the lighting mod, by its GUID or its title.
 pub fn is_iil_mod(m: &TexMod) -> bool {
     m.guid.as_deref() == Some(IIL_GUID)
         || crate::dex::csv::js_trim(&m.title).eq_ignore_ascii_case("improved interior lighting")
@@ -143,7 +143,7 @@ pub fn wear_classic_textures(replacement: bool, mods: &[TexMod]) -> (Option<Vec<
     (pref, texture_mods(mods).into_iter().map(|m| m.key.clone()).collect())
 }
 
-// ---- vanillaEnhancedPack.js: the shipped packs
+// ---- src/systems/vanillaEnhanced/vanillaEnhancedPack.js: the shipped packs
 
 /// `VE_PACK_SOURCE`.
 pub const VE_PACK_SOURCE: (&str, &str) =

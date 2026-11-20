@@ -1,6 +1,6 @@
-//! The served doors: each JS module's one setter and its readers (src/systems/standingOwed.js, servedCasts.js,
-//! classicLootFrame.js, item/craftDoor.js, spell/curseBookDoor.js with curseBookAsk.js, ledDoor.js, proofTold.js,
-//! decor/homeDecorCap.js, eliteGates/spireKit.js, src/net/wild/wildInsureSlot.js), as one struct the client owns.
+//! The served doors: each JS module's one setter and its readers (src/systems/standingOwed.js, src/systems/servedCasts.js,
+//! src/systems/classicLootFrame.js, src/systems/item/craftDoor.js, src/systems/spell/curseBookDoor.js with src/systems/spell/curseBookAsk.js, src/systems/ledDoor.js, src/systems/proofTold.js,
+//! src/systems/decor/homeDecorCap.js, src/systems/eliteGates/spireKit.js, src/net/wild/wildInsureSlot.js), as one struct the client owns.
 //! A served row comes in through [`Doors::serve`], keyed by the JS setter's name; a retry goes out from
 //! [`Doors::frame`]. The checks are the JS's own, so a bad row reads as the JS reads it.
 
@@ -12,11 +12,11 @@ use dfo_rulesc::net::realm::piece_book_shape::piece_uid_ok;
 use dfo_rulesc::net::realm::proof_book::proof_valid;
 use serde_json::Value;
 
-/// ledDoor.js `LED_NUMBERS`: the numbers a foe's lead takes.
+/// src/systems/ledDoor.js `LED_NUMBERS`: the numbers a foe's lead takes.
 pub const LED_NUMBERS: i64 = 32767;
-/// proofTold.js `PROOFS_HELD_MAX`.
+/// src/systems/proofTold.js `PROOFS_HELD_MAX`.
 pub const PROOFS_HELD_MAX: usize = 256;
-/// curseBookAsk.js `CURSE_ASK_AGAIN_MS`: the waits between asks for the curse book, the last held.
+/// src/systems/spell/curseBookAsk.js `CURSE_ASK_AGAIN_MS`: the waits between asks for the curse book, the last held.
 pub const CURSE_ASK_AGAIN_MS: [f64; 4] = [5_000.0, 15_000.0, 30_000.0, 60_000.0];
 
 /// `ledNumberOf(f)`: a led foe's number from its sequence.
@@ -63,7 +63,7 @@ impl Default for Doors {
             served_casts: false,
             served_foe_casts: false,
             craft_served: false,
-            // ledDoor.js: cells are served until a host says not; dungeons only once one says so
+            // src/systems/ledDoor.js: cells are served until a host says not; dungeons only once one says so
             cells_served: true,
             dungeon_served: false,
             stood_room: None,

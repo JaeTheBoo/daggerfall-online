@@ -1,9 +1,9 @@
 //! The open zone's fights on my side (src/net/wild/wildFight.js): my blows out as numbered `strike` and `spell` frames on
 //! the `wild` frame for the relay to judge, my fall's worn offer, and the one piece I pick off a victim's body.
 //!
-//! CLIENT-DECIDES: a blow carries the damage my own sheet rolled (`d`, wildFight.js `blow`; the host rolls it,
-//! scenes/world.js), which the relay caps and judges but does not roll; and a fallen's game lists its own worn offer
-//! (`offer_worn`, wildFight.js `offerWorn`).
+//! CLIENT-DECIDES: a blow carries the damage my own sheet rolled (`d`, src/net/wild/wildFight.js `blow`; the host rolls it,
+//! src/scenes/world.js), which the relay caps and judges but does not roll; and a fallen's game lists its own worn offer
+//! (`offer_worn`, src/net/wild/wildFight.js `offerWorn`).
 
 use serde_json::{Map, Value};
 
@@ -12,7 +12,7 @@ use super::js::is_int;
 /// How long a body's offer stands at the killer's side, ms (src/net/wild/wildFight.js `WILD_BODY_MS`).
 pub const WILD_BODY_MS: f64 = 10_000.0;
 
-/// A victim's body I may take from (wildFight.js's `bodies` entry).
+/// A victim's body I may take from (src/net/wild/wildFight.js's `bodies` entry).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Body {
     /// The fall's remains id.

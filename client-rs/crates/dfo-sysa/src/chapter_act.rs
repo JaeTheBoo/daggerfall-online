@@ -18,7 +18,7 @@ pub const MOVED_TEXT: &str = "The prices here have changed. Open the window agai
 /// The hall is shut for the Season.
 pub const SHUT_TEXT: &str = "The hall is shut this Season, by the watch's order.";
 
-/// `npcChapterLaw.js` chapterPatronOf(p)?.id: a guild id `g` + ten of 0-9a-z, with a non-blank name.
+/// `src/net/npcChapterLaw.js` chapterPatronOf(p)?.id: a guild id `g` + ten of 0-9a-z, with a non-blank name.
 pub fn chapter_patron_id(p: &Value) -> Option<String> {
     let id = p.get("id")?.as_str()?;
     let name = p.get("name")?.as_str()?;
@@ -140,7 +140,7 @@ pub fn hall_faction_of_key(g: &str) -> Option<i64> {
     dfo_society::guilds::GUILDS.iter().find(|x| x.name == g).map(|x| x.faction_id)
 }
 
-/// Where the act is seated (`actPlace.js` actPlaceOf): None for an act with no seat.
+/// Where the act is seated (`src/systems/actPlace.js` actPlaceOf): None for an act with no seat.
 #[derive(Debug, Clone, PartialEq)]
 pub enum ActPlace {
     /// The seat's reader found no place.
@@ -152,7 +152,7 @@ pub enum ActPlace {
 /// `chapterFactorRefusal(a, service, { hall, guild })`: None when the act's price `f` is one the sheet allows.
 /// `hall`: None for `undefined` (the building's faction), else the hall's faction. `guild`: None for `undefined`
 /// (the chapter's patron's price also counts), Some(None) for `null`. `factor(chapter, service, guild)` is
-/// `npcChapterLaw.js` chapterHallFactor.
+/// `src/net/npcChapterLaw.js` chapterHallFactor.
 pub fn chapter_factor_refusal(
     sheet: Option<&ChapterSheet>,
     place: Option<&ActPlace>,

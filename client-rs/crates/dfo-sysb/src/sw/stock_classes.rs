@@ -25,7 +25,7 @@ pub struct Revision(
     pub Vec<f64>,
     /// Minor skills.
     pub Vec<f64>,
-    /// The forbidden armour's bits (specialAdvantages.js ARMOR_BITS), None where the file's stand.
+    /// The forbidden armour's bits (src/systems/specialAdvantages.js ARMOR_BITS), None where the file's stand.
     pub Option<u32>,
 );
 

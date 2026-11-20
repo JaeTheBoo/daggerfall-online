@@ -1,8 +1,8 @@
 //! The live status readout's state and the yield: src/systems/statusReadout.js.
 //!
 //! One player, one status panel: the JS's module pair (the live box and the host's door out of its slot) is a
-//! [`StatusReadout`] keyed by the host's box id. The box itself is UI (ui/statusBox.js); the hint's key name is the
-//! host's (controlsConfig.js `buttonText` of the live Status binding).
+//! [`StatusReadout`] keyed by the host's box id. The box itself is UI (src/ui/statusBox.js); the hint's key name is the
+//! host's (src/systems/controlsConfig.js `buttonText` of the live Status binding).
 
 /// The actions a readout yields to: the ones that raise a window. Escape is spent closing it.
 pub const STATUS_YIELD_ACTIONS: [&str; 12] = [

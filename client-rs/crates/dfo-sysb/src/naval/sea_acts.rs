@@ -1,6 +1,6 @@
 //! The sea's realm acts' readers (src/systems/naval/seaActs.js): the record's charts and deliveries, and a board
 //! offer's id read. The act rules themselves (`chartRead`, `cacheRaise`, `jobTake`, `jobDone`, `jobDrop`) are the
-//! judge's: the server's copy of the character runs them (realmActRules.js); the client sends the act (dfo-sea
+//! judge's: the server's copy of the character runs them (src/systems/realmActRules.js); the client sends the act (dfo-sea
 //! `acts`) and shows the answer.
 
 use serde_json::Value;

@@ -1,4 +1,4 @@
-//! A ship's life by her range (scenes/comeSailAway/farLife.js): past [`NEAR_LIFE_M`] of the eye her rigging, sails and
+//! A ship's life by her range (src/scenes/comeSailAway/farLife.js): past [`NEAR_LIFE_M`] of the eye her rigging, sails and
 //! particles step one frame in [`FAR_LIFE_EVERY`], on the time she missed. Every boat the sea draws reads the same law:
 //! the Come Sail Away pool's, the peers' and the naval host's. A ship whose tree was reshaped or switched since she last
 //! lived lives this frame, whatever her range.
@@ -63,7 +63,7 @@ pub fn far_tree_step(
 mod tests {
     use super::*;
 
-    // Pinned from a Node run of farLife.js: farLife(5), then farLifeStep with a far ship, then a near one.
+    // Pinned from a Node run of src/scenes/comeSailAway/farLife.js: farLife(5), then farLifeStep with a far ship, then a near one.
     #[test]
     fn a_far_ship_lives_one_frame_in_four_on_her_own_stride() {
         let mut life = Life::new(5);

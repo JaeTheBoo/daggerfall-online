@@ -1,4 +1,4 @@
-//! cardScene.js: the table's evening as card and chip bodies on the cloth. The session's events (the rule thread's,
+//! src/world/card/cardScene.js: the table's evening as card and chip bodies on the cloth. The session's events (the rule thread's,
 //! taken here as plain data) throw the hole cards, burn and turn the board, slide a fold to the muck, turn a shown
 //! hand and push the bets and the pot; `poses(t)` is the whole picture at clock `t` (seconds). Nothing here draws.
 

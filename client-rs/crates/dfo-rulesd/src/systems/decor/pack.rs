@@ -1,4 +1,4 @@
-//! A home's own things into a room and back (decor/decorPack.js decorPackTake and decorPackGive, which dfo-rulesc's
+//! A home's own things into a room and back (src/systems/decor/decorPack.js decorPackTake and decorPackGive, which dfo-rulesc's
 //! `systems::decor::pack` waited on): a carried piece taken out of the pack one at a time as a drop moves it, a
 //! furnishing out of the deliveries whole, and either given back where it lives. `entity` is the character's JSON.
 

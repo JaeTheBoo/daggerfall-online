@@ -1,4 +1,4 @@
-//! quest/questStamps.js's rest held to the JS (`conformance/rulesd/quest_stamps.mjs`).
+//! src/systems/quest/questStamps.js's rest held to the JS (`conformance/rulesd/quest_stamps.mjs`).
 
 mod common;
 

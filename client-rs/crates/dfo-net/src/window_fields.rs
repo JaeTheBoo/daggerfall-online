@@ -2,8 +2,8 @@
 //! pack page, its condition and a shelf ware's price; the doll's armour numbers and overall figure; the remote list's
 //! title (`Loot::title`); the travel map's bounty and lair circles.
 //!
-//! Each reads the JS record as the JS window reads it (`ui/enhanced/enhancedInventory.js`, `ui/armourCard.js`,
-//! `ui/enhanced/enhancedTrade.js`, `ui/bounty/bountyMapMark.js`), so the Rust windows show what the JS ones show.
+//! Each reads the JS record as the JS window reads it (`src/ui/enhanced/enhancedInventory.js`, `src/ui/armourCard.js`,
+//! `src/ui/enhanced/enhancedTrade.js`, `src/ui/bounty/bountyMapMark.js`), so the Rust windows show what the JS ones show.
 
 use dfo_combat::damage::pcaao::PCAAO_BODY_PARTS;
 use dfo_combat::damage::stock::STRUCK_BODY_PARTS;
@@ -26,14 +26,14 @@ const BOUNTY_LABEL: &str = "Bounty";
 const REVENANT_LABEL: &str = "Revenant lair";
 /// `readBountyMarks`' label cut, in UTF-16 units.
 const MARK_LABEL_MAX: usize = 40;
-/// bountyMapMark.js `BOUNTY_MARKS_MAX`: the circles a map reads of each kind, the hunts and the lairs apart.
+/// src/ui/bounty/bountyMapMark.js `BOUNTY_MARKS_MAX`: the circles a map reads of each kind, the hunts and the lairs apart.
 const BOUNTY_MARKS_MAX: usize = 8;
 
 fn num(v: &Value, k: &str) -> Option<f64> {
     v.get(k).and_then(Value::as_f64)
 }
 
-/// `isSurvivalItem` (systems/survival/items.js): a camping piece, its count of uses its condition.
+/// `isSurvivalItem` (src/systems/survival/items.js): a camping piece, its count of uses its condition.
 fn is_survival_item(it: &Value) -> bool {
     let t = num(it, "templateIndex").unwrap_or(f64::NAN);
     let group = it.get("group");
@@ -42,9 +42,9 @@ fn is_survival_item(it: &Value) -> bool {
 }
 
 /// Fills an item's dye, enhanced page and condition from its JS record.
-/// - dye: itemDye.js `itemDyeColor`, the DyeColors value the icon is tinted with (`inventoryItemImage(item).dye`),
+/// - dye: src/systems/item/itemDye.js `itemDyeColor`, the DyeColors value the icon is tinted with (`inventoryItemImage(item).dye`),
 ///   only where `itemDyeTarget` names a tint (weapons, armour, clothing); other icons are drawn as they are.
-/// - page: packPages.js `pageOf`, as an index into `PACK_PAGES`.
+/// - page: src/ui/packPages.js `pageOf`, as an index into `PACK_PAGES`.
 /// - condition: `(currentCondition, maxCondition)` where the row shows a condition (`itemLine`: a positive
 ///   maxCondition, and not a survival piece, whose uses are said in words).
 pub fn fill_item(it: &mut Item, js: &Value) {
@@ -71,9 +71,9 @@ pub fn fill_loot_facts(it: &mut Item, js: &Value, bag: &dfo_sysa::materials_bag:
 /// takes it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LootFacts {
-    /// lootRarity.js `rarityOf`: an artifact, its own rolled tier, Magic for an enchanted piece, else Common.
+    /// src/systems/loot/lootRarity.js `rarityOf`: an artifact, its own rolled tier, Magic for an enchanted piece, else Common.
     pub rarity: String,
-    /// materialsBag.js `isMaterialItem`: a piece the bag's mint makes, unworn, unenchanted and fresh.
+    /// src/systems/materialsBag.js `isMaterialItem`: a piece the bag's mint makes, unworn, unenchanted and fresh.
     pub material_item: bool,
 }
 
@@ -86,7 +86,7 @@ pub fn loot_facts(js: &Value, bag: &dfo_sysa::materials_bag::MaterialsBag) -> Lo
     }
 }
 
-/// A shelf ware's price at a counter that sells (enhancedTrade.js `rowPrice` in Buy mode, `quotePriceFor`'s remote
+/// A shelf ware's price at a counter that sells (src/ui/enhanced/enhancedTrade.js `rowPrice` in Buy mode, `quotePriceFor`'s remote
 /// side): the one ware's lot cost (`tradeCost`), haggled (`getTradePrice`). None where the JS throws.
 pub fn shelf_price(counter: &Counter, ware: &Value, opts: &CostOptions, skills: Skills) -> Option<i64> {
     let item = dfo_items::Item::from_value(ware)?;
@@ -95,8 +95,8 @@ pub fn shelf_price(counter: &Counter, ware: &Value, opts: &CostOptions, skills: 
     price.is_finite().then_some(price as i64)
 }
 
-/// armourCard.js `dollArmour`: the doll's seven numbers, `armorLabelValue(armorValues[part] ?? 100, displayMod)`:
-/// `trunc((100 - av) / 5)` plus the part's display mod (entityMods.js `entityArmorDisplayMod`, which the caller folds).
+/// src/ui/armourCard.js `dollArmour`: the doll's seven numbers, `armorLabelValue(armorValues[part] ?? 100, displayMod)`:
+/// `trunc((100 - av) / 5)` plus the part's display mod (src/systems/entityMods.js `entityArmorDisplayMod`, which the caller folds).
 pub fn doll_armour(armor_values: &Value, display_mods: &[f64; 7]) -> [i32; 7] {
     std::array::from_fn(|part| {
         let av = armor_values.get(part).and_then(Value::as_f64).unwrap_or(100.0);
@@ -104,7 +104,7 @@ pub fn doll_armour(armor_values: &Value, display_mods: &[f64; 7]) -> [i32; 7] {
     })
 }
 
-/// armourCard.js `tenth(overallArmour(parts, struckBodyPartTable()))`: each part's number weighed by how often a blow
+/// src/ui/armourCard.js `tenth(overallArmour(parts, struckBodyPartTable()))`: each part's number weighed by how often a blow
 /// lands there, to the tenth. `redone` is the combat overhaul's switch (`armorHitFormulaRedone`), whose table wins.
 pub fn armour_figure(parts: &[i32; 7], redone: bool) -> f32 {
     let table = if redone { &PCAAO_BODY_PARTS } else { &STRUCK_BODY_PARTS };
@@ -113,7 +113,7 @@ pub fn armour_figure(parts: &[i32; 7], redone: bool) -> f32 {
     (dfo_js::round(sum / table.len() as f64 * 10.0) / 10.0 + 0.0) as f32
 }
 
-/// What the enhanced pack's remote side shows (enhancedInventory.js `remoteModel`'s inputs).
+/// What the enhanced pack's remote side shows (src/ui/enhanced/enhancedInventory.js `remoteModel`'s inputs).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Remote<'a> {
     /// A beaten revenant's choice (`deps.fate`): Some, with its name if it has one.
@@ -147,8 +147,8 @@ pub fn remote_title(r: &Remote) -> String {
     }
 }
 
-/// A box of map pixels the marks are read over (bountyMapMark.js `readBountyMarksIn`'s `{ x0, y0, w, h }`): the held
-/// map's continent frame while it is shown, the Bay's own sheet else (heldMap.js `_marksBox`).
+/// A box of map pixels the marks are read over (src/ui/bounty/bountyMapMark.js `readBountyMarksIn`'s `{ x0, y0, w, h }`): the held
+/// map's continent frame while it is shown, the Bay's own sheet else (src/ui/heldMap.js `_marksBox`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MarksBox {
     pub x0: f64,
@@ -158,7 +158,7 @@ pub struct MarksBox {
 }
 
 /// The Bay's own sheet (`{ x0: 0, y0: 0, w: MAP_WIDTH, h: MAP_HEIGHT }`), the box the travel map reads its marks over
-/// while it shows the Bay. The continent or zone map reads them over the continent's frame instead (heldMap.js
+/// while it shows the Bay. The continent or zone map reads them over the continent's frame instead (src/ui/heldMap.js
 /// _marksBox).
 // BAY-OWN: the Bay sheet's own size, used only while the Bay's sheet is shown
 pub const BAY_SHEET: MarksBox = MarksBox { x0: 0.0, y0: 0.0, w: 1000.0, h: 500.0 };
@@ -191,9 +191,9 @@ fn read_marks(list: &[Value], kind: MapMarkKind, fallback: &str, b: MarksBox) ->
         .collect()
 }
 
-/// The travel map's circles (`Player::map_marks`): the world's bounty marks (world.js `bounties`: the hunts held, the
-/// named mark, the house's fallen) then the lairs heard of (revenant.js `revenantMapMarks`), each read over the map's
-/// box `b` as bountyMapMark.js `readBountyMarksIn` reads it (finite, a positive radius, on the box, the label cut to
+/// The travel map's circles (`Player::map_marks`): the world's bounty marks (src/scenes/world.js `bounties`: the hunts held, the
+/// named mark, the house's fallen) then the lairs heard of (src/systems/revenant/revenant.js `revenantMapMarks`), each read over the map's
+/// box `b` as src/ui/bounty/bountyMapMark.js `readBountyMarksIn` reads it (finite, a positive radius, on the box, the label cut to
 /// 40, at most `BOUNTY_MARKS_MAX` of each kind, counted after the bounds).
 pub fn map_marks(bounties: &[Value], revenants: &[Value], b: MarksBox) -> Vec<MapMark> {
     let mut out = read_marks(bounties, MapMarkKind::Bounty, BOUNTY_LABEL, b);

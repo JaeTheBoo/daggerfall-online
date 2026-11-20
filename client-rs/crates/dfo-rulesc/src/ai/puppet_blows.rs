@@ -1,7 +1,7 @@
 //! A wind-up on the wire, the owner's half (src/ai/puppetBlows.js): the record's blow fields (`blowWire`) and their
 //! dedupe key (`blowWireKey`). The puppet's half (`applyBlowRecord`, `puppetBlowTurn`, `puppetGapLanded`) drives the
 //! host's brain state and live-blow map, which dfo-actors' `BlowBoard` holds without a blow's serial, feint, signature
-//! or late sample: it ports with the brain (ai/tactics.js). `blowClassOf` is dfo-actors' `blow_k` and `behind`.
+//! or late sample: it ports with the brain (src/ai/tactics.js). `blowClassOf` is dfo-actors' `blow_k` and `behind`.
 
 use crate::js::{max, min, template_string, to_int32, to_number, truthy};
 use crate::net::v::round;

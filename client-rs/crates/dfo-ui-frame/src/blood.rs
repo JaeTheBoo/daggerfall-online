@@ -1,6 +1,6 @@
 //! Blood on the screen when the player is struck hard (`src/ui/bloodScreen.js`): a few spatter drops from the blood
 //! atlas, more the harder the hit, each holding, sliding a little and fading over 2.5 s. The atlas and its spatter
-//! cells are combat's (bloodArt.js): the host picks each drop's cell and hands the atlas's texture to the draw.
+//! cells are combat's (src/combat/blood/bloodArt.js): the host picks each drop's cell and hands the atlas's texture to the draw.
 //!
 //! Departure: the JS turns each drop by its own angle (`rotate`); dfo-ui's quads are not turned, so the drops stand
 //! upright (`turn` is kept for a renderer that turns).
@@ -58,7 +58,7 @@ pub struct BloodScreen {
 }
 
 impl BloodScreen {
-    /// `spatter`: answers the drops thrown. `cell` picks a spatter cell (bloodArt.js `pickCell`) with the same roll.
+    /// `spatter`: answers the drops thrown. `cell` picks a spatter cell (src/combat/blood/bloodArt.js `pickCell`) with the same roll.
     pub fn spatter(&mut self, share: f64, rng: &mut dyn FnMut() -> f64, cell: Option<CellRoll>) -> usize {
         let n = screen_drops(share);
         let mut cell = cell;
@@ -87,7 +87,7 @@ impl BloodScreen {
         self.drops.len()
     }
 
-    /// The drops over a `width` x `height` window from the atlas `tex`, tinted `base` (bloodArt.js `BLOOD_BASE`).
+    /// The drops over a `width` x `height` window from the atlas `tex`, tinted `base` (src/combat/blood/bloodArt.js `BLOOD_BASE`).
     pub fn draw(&self, out: &mut Quads, tex: TexId, base: [f64; 3], width: f64, height: f64) -> usize {
         let mut n = 0;
         for d in &self.drops {

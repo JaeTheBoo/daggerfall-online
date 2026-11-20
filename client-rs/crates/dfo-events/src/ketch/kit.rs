@@ -1,6 +1,6 @@
 //! Small JS helpers the sea-and-sky events share (the Sky-Ketch, starfall, delves and the sea serpent): the seeded
-//! draw (`systems/wind/wind.js seededRng`), the text core's `{name}` fill, and the receipt reader every event's
-//! `read*Receipt` keeps (`net/identityToken.js` base64url, `ID_RE`; `net/bossBody.js bodyMeasureValid`).
+//! draw (`src/systems/wind/wind.js seededRng`), the text core's `{name}` fill, and the receipt reader every event's
+//! `read*Receipt` keeps (`src/net/identityToken.js` base64url, `ID_RE`; `src/net/bossBody.js bodyMeasureValid`).
 
 use serde_json::{Map, Value};
 

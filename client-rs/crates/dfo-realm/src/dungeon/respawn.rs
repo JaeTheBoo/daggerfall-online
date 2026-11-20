@@ -1,7 +1,7 @@
 //! The dungeon respawn clock (`src/systems/dungeon/dungeonRespawn.js`).
 
-/// `RESPAWN_MS` (net/wire.js): the wilds' and an Abyss dungeon's respawn.
-// shortcut: private copy of net/wire.js:RESPAWN_MS, dedupe at merge.
+/// `RESPAWN_MS` (src/net/wire.js): the wilds' and an Abyss dungeon's respawn.
+// shortcut: private copy of src/net/wire.js:RESPAWN_MS, dedupe at merge.
 pub const RESPAWN_MS: f64 = 1_800_000.0;
 /// `DUNGEON_RESPAWN_MS`.
 pub const DUNGEON_RESPAWN_MS: f64 = 20.0 * 60_000.0;

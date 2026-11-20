@@ -39,7 +39,7 @@ pub fn safe_integer(v: Option<&Value>) -> bool {
     num(v).is_some_and(|n| n.fract() == 0.0 && n.abs() <= MAX_SAFE)
 }
 
-/// gsWire.js `count`: a safe integer, 0 or more.
+/// src/net/gsWire.js `count`: a safe integer, 0 or more.
 pub fn count(v: Option<&Value>) -> bool {
     safe_integer(v) && num(v).is_some_and(|n| n >= 0.0)
 }

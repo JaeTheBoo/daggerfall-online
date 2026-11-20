@@ -1,6 +1,6 @@
 //! The world's sections the relay or the world stands beside the place, beyond the frame's own hosts: the siege's
-//! fighters (scenes/siegeNpcs.js), the Dwarven Dragon (scenes/dragonHost.js), the camps' fires (scenes/camps.js), the
-//! lighthouses' lamps (scenes/portHost.js) and a burning ship's deck fires (scenes/naval/navalFlames.js). Each is a
+//! fighters (src/scenes/siegeNpcs.js), the Dwarven Dragon (src/scenes/dragonHost.js), the camps' fires (src/scenes/camps.js), the
+//! lighthouses' lamps (src/scenes/portHost.js) and a burning ship's deck fires (src/scenes/naval/navalFlames.js). Each is a
 //! row of [`SectionRows`] (net-feed-fields.md lists them): the offline scenes stage them, online they wait for the
 //! feed. Their lights join the frame's, the lamps' glows draw added at the water stage, and their pictures are
 //! billboards the client puts up with the mobiles'.
@@ -98,7 +98,7 @@ fn dragon_dir() -> PathBuf {
 }
 
 impl Sections {
-    /// The lights the rows throw this frame (camps.js lights, portHost.js lights) and the lamps' glows laid in the
+    /// The lights the rows throw this frame (src/scenes/camps.js lights, src/scenes/portHost.js lights) and the lamps' glows laid in the
     /// pass; `feet` the eye's feet, `now_ms` the relay's clock.
     #[allow(clippy::too_many_arguments)]
     pub fn frame(
@@ -121,7 +121,7 @@ impl Sections {
         for h in rows.lighthouses.iter().filter(|h| h.lit) {
             let l = port_light(PortKind::Lighthouse, h.at, h.yaw, 1.0);
             out.push(PointLight { pos: l.at.map(|v| v as f32), range: l.range as f32, color: lantern });
-            // render/navalRender.js's added puffs; the Starfall's added glow draws each one.
+            // src/render/navalRender.js's added puffs; the Starfall's added glow draws each one.
             // shortcut: the glow's falloff is the Starfall's, not the naval particles'; port that pass with the boats'.
             for p in lighthouse_glows(lamp_of(h.at, h.yaw), beam_phase(&h.key), eye, now_ms / 1000.0) {
                 let (at, w, light) = (p.pos.map(|v| v as f32), p.size as f32, p.alpha as f32);
@@ -174,7 +174,7 @@ impl Sections {
     ) -> Vec<BillboardBatch> {
         let mut frames: Vec<SpriteFrame> = Vec::new();
         let feet_y = eye[1] - dfo_scene::build::EYE_HEIGHT;
-        // The siege's fighters (siegeNpcs.js): each look's mobile, its act's frame of the record it shows the eye.
+        // The siege's fighters (src/scenes/siegeNpcs.js): each look's mobile, its act's frame of the record it shows the eye.
         for n in &rows.siege {
             let look = siege_npc_look(&n.kind, &n.id);
             let act = siege_npc_act(n, now_ms, look);
@@ -189,7 +189,7 @@ impl Sections {
                 frames.push(f);
             }
         }
-        // The Dwarven Dragon (dragonHost.js draw): its act's frame at DRAGON_SCALE.
+        // The Dwarven Dragon (src/scenes/dragonHost.js draw): its act's frame at DRAGON_SCALE.
         if let Some(d) = &rows.dragon {
             let act = dragon_act(None, now_ms, d.blow, d.moving, d.hurt_at);
             let archive = DWARVEN_DRAGON_ARCHIVE as u16;
@@ -213,11 +213,11 @@ impl Sections {
             }
             rows.flames.iter().enumerate().for_each(|(i, &p)| self.flames.move_to(i, p));
             self.flames.tick(dt);
-            // shortcut: a camp's fire turns on the deck fires' clock (camps.js keeps its own per fire).
+            // shortcut: a camp's fire turns on the deck fires' clock (src/scenes/camps.js keeps its own per fire).
             let frame = self.flames.flames.iter().flatten().find_map(|f| f.anim.as_ref().map(|a| a.frame));
             let frame = frame.unwrap_or((now_ms / 1000.0 * 12.0) as u32 % n.max(1));
             for c in rows.camps.iter().filter(|c| c.lit) {
-                // camps.js stands the fire on the ground under its spot
+                // src/scenes/camps.js stands the fire on the ground under its spot
                 let base = [c.pos[0], ground(c.pos[0], c.pos[2]).unwrap_or(c.pos[1]), c.pos[2]];
                 frames.push(SpriteFrame {
                     archive: fa,

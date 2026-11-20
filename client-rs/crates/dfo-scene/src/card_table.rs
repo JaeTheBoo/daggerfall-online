@@ -18,7 +18,7 @@ pub const PLACE_GRID_OFF: [f64; 2] = [1.0 / 320.0, 1.0 / 640.0];
 pub const PLACE_REACH_M: f64 = 16.0;
 /// The nearest to the entrance, by the walk's steps, the table may stand (metres).
 pub const PLACE_FROM_DOOR_M: f64 = 3.0;
-/// The seat's distance out (seatPose.js SEAT_OUT).
+/// The seat's distance out (src/player/seatPose.js SEAT_OUT).
 const SEAT_OUT: f64 = 0.35;
 /// The clear floor round the table's edge: the seat and a seated body behind it (metres).
 pub const PLACE_RING_M: f64 = SEAT_OUT + 0.4;

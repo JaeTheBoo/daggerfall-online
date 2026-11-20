@@ -9,7 +9,7 @@ use serde_json::{json, Map, Value};
 
 use crate::js::safe_int;
 
-/// `net/wire.js` WORLD_PIXEL_BOUND: a world pixel's bound either way.
+/// `src/net/wire.js` WORLD_PIXEL_BOUND: a world pixel's bound either way.
 pub const WORLD_PIXEL_BOUND: i64 = 8192;
 
 /// The sea's act kinds the page asks.
@@ -55,7 +55,7 @@ pub fn job_drop(id: &str) -> Value {
 pub fn sea_meet(seed: f64, class_row: usize, x: i64, y: i64, waters: i64) -> Value {
     json!({ "s": crate::js::to_uint32(seed), "c": class_row, "x": x, "y": y, "w": waters })
 }
-/// A ship taken as a prize (`seaFightHeld.js`'s `seaTake`).
+/// A ship taken as a prize (`src/scenes/naval/seaFightHeld.js`'s `seaTake`).
 pub fn sea_take(seed: f64) -> Value {
     json!({ "s": crate::js::to_uint32(seed) })
 }
@@ -76,7 +76,7 @@ fn pixel_ok(v: Option<&Value>) -> bool {
 fn str_of<'a>(a: &'a Map<String, Value>, k: &str) -> Option<&'a str> {
     a.get(k).and_then(Value::as_str)
 }
-/// `saveOwners.js` JOB_ID_RE: `x,y:serial:n`.
+/// `src/net/realm/saveOwners.js` JOB_ID_RE: `x,y:serial:n`.
 pub fn job_id_ok(s: &str) -> bool {
     let mut parts = s.split(':');
     let (Some(place), Some(serial), Some(n), None) = (parts.next(), parts.next(), parts.next(), parts.next()) else {
@@ -93,13 +93,13 @@ fn port_ok(s: &str) -> bool {
     let signed = |p: &str| digits(p.strip_prefix('-').unwrap_or(p), 1, 5);
     signed(x) && signed(y)
 }
-/// `pieceBookShape.js` PIECE_UID_RE: sixteen lower hex digits.
+/// `src/net/realm/pieceBookShape.js` PIECE_UID_RE: sixteen lower hex digits.
 fn uid_ok(v: Option<&Value>) -> bool {
     v.and_then(Value::as_str)
         .is_some_and(|s| s.len() == 16 && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)))
 }
 
-/// The home's door for a sea act's arguments (`actKinds.js` ACT_KINDS[kind].ok, less the act id and the seed): whether
+/// The home's door for a sea act's arguments (`src/net/realm/actKinds.js` ACT_KINDS[kind].ok, less the act id and the seed): whether
 /// the home takes them. An unknown kind is refused.
 pub fn act_ok(kind: &str, a: &Value) -> bool {
     let Some(a) = a.as_object() else { return false };

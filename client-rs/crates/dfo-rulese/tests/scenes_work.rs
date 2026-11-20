@@ -1,4 +1,4 @@
-//! workTab.js commissionPieceText against the JS: conformance/fixtures/rulese/scenes_work.json.
+//! src/ui/workTab.js commissionPieceText against the JS: conformance/fixtures/rulese/scenes_work.json.
 
 mod common;
 

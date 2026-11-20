@@ -1,4 +1,4 @@
-//! quest/sceneMount.js held to the JS (`conformance/rulesd/quest_scene_mount.mjs`).
+//! src/systems/quest/sceneMount.js held to the JS (`conformance/rulesd/quest_scene_mount.mjs`).
 
 mod common;
 mod quest_kit;

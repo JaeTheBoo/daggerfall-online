@@ -1,7 +1,7 @@
 //! The Rift's bell, ported from `src/systems/superDungeon/sdRiftSound.js`: its key, the archive's voices it is made of,
 //! its rate, length, level and range, its shape, and the way home's toll.
 //!
-//! Building the toll (`buildRiftBell` over systems/arena/arenaSound.js's voices and filters) and sounding it
+//! Building the toll (`buildRiftBell` over src/systems/arena/arenaSound.js's voices and filters) and sounding it
 //! (`startRiftBell`, `tollRiftBell`) are the audio engine's; they are not here.
 
 /// The made sound's key on the engine.

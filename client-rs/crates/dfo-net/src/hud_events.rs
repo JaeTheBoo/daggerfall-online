@@ -1,6 +1,6 @@
-//! The HUD's one-off events off what the client heard: the speech bubbles (`ui/nameLayer.js`), the pickup feed's cards
-//! (`ui/pickupFeed.js` showPickups, `ui/haulCards.js` claimHauls), the loot banners' arrivals (`systems/acquireWatch.js`
-//! and `ui/lootBanner.js` bannerEntry) and the honour popups (`announceHonour`, from a claim's answer).
+//! The HUD's one-off events off what the client heard: the speech bubbles (`src/ui/nameLayer.js`), the pickup feed's cards
+//! (`src/ui/pickupFeed.js` showPickups, `src/ui/haulCards.js` claimHauls), the loot banners' arrivals (`src/systems/acquireWatch.js`
+//! and `src/ui/lootBanner.js` bannerEntry) and the honour popups (`announceHonour`, from a claim's answer).
 //!
 //! Nothing here decides an outcome: a line, a take, a pack and a claim's answer are what the server and the take
 //! already settled; these only word them for the window.
@@ -58,7 +58,7 @@ pub fn bubble_line_ok(line: &Value) -> bool {
     nonempty("id") && nonempty("text")
 }
 
-/// The bubble a chat line stands as over its speaker (`nameLayer.js` say: `bubbleLineOk`, then `bubbleSaid`), or None.
+/// The bubble a chat line stands as over its speaker (`src/ui/nameLayer.js` say: `bubbleLineOk`, then `bubbleSaid`), or None.
 pub fn said_of(line: &Value) -> Option<Event> {
     if !bubble_line_ok(line) {
         return None;
@@ -70,7 +70,7 @@ pub fn said_of(line: &Value) -> Option<Event> {
     Some(Event::Said { id: line["id"].as_str()?.to_string(), text })
 }
 
-/// The honour popups a claim's answer earns (`sdClaims.js`, `serpentClaims.js`: `titleNew`, `auraNew`), a grant the
+/// The honour popups a claim's answer earns (`src/net/superDungeon/sdClaims.js`, `src/net/serpent/serpentClaims.js`: `titleNew`, `auraNew`), a grant the
 /// account did not hold before. `keys` is the claim's (title key, aura key).
 pub fn claim_honours(data: &Value, keys: (&str, &str)) -> Vec<Event> {
     let mut out = Vec::new();
@@ -350,7 +350,7 @@ pub fn is_ooc_text(text: &str) -> bool {
     text.trim_matches(js_space).starts_with("((")
 }
 
-/// A relay chat line as the chat log keeps it (`net/chat.js` `_line`): its `kind` read off the flag and the words
+/// A relay chat line as the chat log keeps it (`src/net/chat.js` `_line`): its `kind` read off the flag and the words
 /// (`me` an action, `ooc` an aside), which is what the bubble's law reads.
 pub fn chat_line(line: &Value) -> Value {
     let mut l = line.clone();

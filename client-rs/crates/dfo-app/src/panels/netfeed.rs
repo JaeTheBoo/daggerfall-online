@@ -21,11 +21,11 @@ pub struct PaneRows<'a> {
     /// The bank's region and whether the Empire account answers online.
     pub bank_region: i64,
     pub online: bool,
-    /// The character's own clock, minutes (worldTick.js `_ownMinutes`).
+    /// The character's own clock, minutes (src/systems/worldTick.js `_ownMinutes`).
     pub own_minutes: Option<f64>,
     /// The guild window's view and whether its book is busy.
     pub guild: Option<(&'a Value, bool)>,
-    /// A ship can be taken here (mountRig.js isShipAvailable).
+    /// A ship can be taken here (src/player/mountRig.js isShipAvailable).
     pub ship: bool,
     /// A house's door: the map, the building and the home's row.
     pub home: Option<(i64, i64, &'a Value)>,

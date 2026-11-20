@@ -1,13 +1,13 @@
 //! Dynamic Snow (demifiend000's Snowfall mod) as the JS port stands it: the law the snow lies by
-//! (systems/snowfall.js: `law`), the ground it lies on (systems/snowfall/snowGroundLaw.js: `ground`) and the runtime
-//! that stands it round the player in three tiers and a far track mask (systems/snowfallRuntime.js: `runtime`).
+//! (src/systems/snowfall.js: `law`), the ground it lies on (src/systems/snowfall/snowGroundLaw.js: `ground`) and the runtime
+//! that stands it round the player in three tiers and a far track mask (src/systems/snowfallRuntime.js: `runtime`).
 //!
 //! The arithmetic is the JS's: single precision where the mod computes in float (each step rounded to f32), double
 //! where it computes in double, so the meshes and masks match the JS's bytes. The runtime keeps its meshes and masks
 //! as arrays and says what changed; a surface pass uploads and draws them.
 //!
-//! The JS hands the runtime's builds to a worker thread (snowBuildClient.js) and checks that worker against a shadow
-//! (snowBuildVerify.js). Here every build runs on the caller's thread over the ground it borrows, so there is no
+//! The JS hands the runtime's builds to a worker thread (src/systems/snowfall/snowBuildClient.js) and checks that worker against a shadow
+//! (src/systems/snowfall/snowBuildVerify.js). Here every build runs on the caller's thread over the ground it borrows, so there is no
 //! held copy that could go stale and nothing for that check to compare.
 
 pub mod ground;
@@ -16,7 +16,7 @@ pub mod runtime;
 
 use crate::seafloor::{clamp01, f32r, round_to_int};
 
-/// mathf.js lerpF (Mathf.Lerp in single precision): a + (b - a) x Clamp01(t), each step rounded to a float.
+/// src/systems/mathf.js lerpF (Mathf.Lerp in single precision): a + (b - a) x Clamp01(t), each step rounded to a float.
 pub fn lerp_f(a: f64, b: f64, t: f64) -> f64 {
     f32r(a + f32r(f32r(b - a) * clamp01(t)))
 }

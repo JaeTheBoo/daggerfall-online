@@ -4,7 +4,7 @@
 //! **Departure:** the continent's per-pixel bytes (tamrielHeightByte, tamrielClimateAt, rumareBasin) come from a bake,
 //! [`Continent`], not a port of what makes them (the trace of TMAP00I0.IMG and TAMRIEL2.IMG, the fit, the relief, the
 //! biomes, the land's rows). conformance/assets/world.mjs writes it with the JS; it is derived from ARENA2, so it lives
-//! in a cache outside the repo ([`default_path`]). The Eltheric Ocean (ethericSea.js etherWoods) is not composed here.
+//! in a cache outside the repo ([`default_path`]). The Eltheric Ocean (src/world/ethericSea.js etherWoods) is not composed here.
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -15,7 +15,7 @@ use dfo_assets::woods::WoodsFile;
 use crate::sampler::{cubic, BASE_HEIGHT_SCALE, EXTRA_NOISE_SCALE, MAX_TERRAIN_HEIGHT, NOISE_MAP_SCALE};
 use crate::{in_bay, HeightSource};
 
-/// roadsProducer.js WATER_BYTE + 1: the least any land past the Bay stands.
+/// src/world/roadsProducer.js WATER_BYTE + 1: the least any land past the Bay stands.
 pub const SHORE_BYTE: u8 = 6;
 /// Pixels past the Bay's edge that answer the Bay's own clamped read.
 pub const SEAM_PX: i32 = 2;

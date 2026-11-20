@@ -5,7 +5,7 @@
 //! die, the water, the cover, the body's vitals, a wagon seat, a leader's feet and trail) come in through
 //! [`MotorHost`]; the tactics brain through [`Brain`] (`super::tactics_brain`).
 //!
-//! CLIENT-DECIDES: the page-hosted foe's whole pursuit (`EnemyAi::update`, enemyMotor.js:1622) - its stealth rolls
+//! CLIENT-DECIDES: the page-hosted foe's whole pursuit (`EnemyAi::update`, src/characters/enemy/enemyMotor.js:1622) - its stealth rolls
 //! (`stealth_check`, :912), the illusion re-roll (:685) and the detour's hand (:1179, :1200). The game server would
 //! need the foe's step, the level's collider and the hunted seat's senses to run it.
 
@@ -15,15 +15,15 @@ use dfo_motor::motor::{CAPSULE_HEIGHT, CAPSULE_RADIUS, CLASSIC_TO_UNITY_RATIO, D
 use super::tactics_brain::{Tac, TacIo};
 use crate::js::jsmath as m;
 
-/// meshReader.js `GLOBAL_SCALE`.
+/// src/world/meshReader.js `GLOBAL_SCALE`.
 pub const GLOBAL_SCALE: f64 = 0.025;
-/// weaponStates.js `CLASSIC_UPDATE_INTERVAL` (GameManager's classic 16 Hz).
+/// src/characters/weaponStates.js `CLASSIC_UPDATE_INTERVAL` (GameManager's classic 16 Hz).
 pub const CLASSIC_UPDATE_INTERVAL: f64 = 0.0625;
-/// motor.js `MAX_FRAME_DT`.
+/// src/player/motor.js `MAX_FRAME_DT`.
 pub const MAX_FRAME_DT: f64 = 0.25;
-/// motor.js `FALL_DAMAGE_THRESHOLD`.
+/// src/player/motor.js `FALL_DAMAGE_THRESHOLD`.
 pub const FALL_DAMAGE_THRESHOLD: f64 = 5.0;
-/// motor.js `SYSTEM_TIMER_UPDATES_DIVISOR`.
+/// src/player/motor.js `SYSTEM_TIMER_UPDATES_DIVISOR`.
 pub const SYSTEM_TIMER_UPDATES_DIVISOR: f64 = 0.0549254;
 
 pub const FOE_MAX_FRAME_DT: f64 = 3.0 * FIXED_DT;
@@ -68,7 +68,7 @@ pub const STEALTH_TALLY: u8 = 0;
 pub const STEALTH_SKIP: u8 = 1;
 pub const STEALTH_SEEN: u8 = 2;
 pub const OPEN_DOOR_DISTANCE: f64 = 2.0;
-/// mobileTypes.js `Slaughterfish`.
+/// src/characters/mobile/mobileTypes.js `Slaughterfish`.
 pub const MOBILE_SLAUGHTERFISH_ID: i64 = 11;
 pub const WATER_HEAD_MARGIN: f64 = 100.0 * GLOBAL_SCALE;
 pub const FLYER_FLOOR_CLEARANCE: f64 = 1.0;
@@ -93,7 +93,7 @@ pub const DETOUR_TIMER: f64 = 0.75;
 pub const DETOUR_ARRIVAL: f64 = 0.3;
 pub const DETOUR_RETRY: f64 = 0.25;
 pub const WALK_ARRIVE_M: f64 = 0.35;
-/// capsuleCast's default axis samples (collider.js).
+/// capsuleCast's default axis samples (src/player/collider.js).
 const CAST_SAMPLES: usize = 3;
 
 const DEG: f64 = std::f64::consts::PI / 180.0;
@@ -207,7 +207,7 @@ pub fn blocked_by_illusion_effect(sees_through: bool, c: Concealment, rolls: &mu
     !dice100(if c.blending { 8.0 } else { 4.0 }, rolls())
 }
 
-/// world/mat4.js `wrapAngle`.
+/// src/world/mat4.js `wrapAngle`.
 pub fn wrap_angle(a: f64) -> f64 {
     let two_pi = 2.0 * std::f64::consts::PI;
     let mut r = a % two_pi;
@@ -275,7 +275,7 @@ fn hit_key(c: &Collider, h: &RayHit) -> Option<String> {
     h.bucket.map(|b| c.key(b).to_string())
 }
 
-/// `canSeeTarget(...)`: range, field of view, then the eye-to-eye ray (and `cover` between, ai/cover.js). With
+/// `canSeeTarget(...)`: range, field of view, then the eye-to-eye ray (and `cover` between, src/ai/cover.js). With
 /// `blocker` the bucket key that stopped the ray is written there.
 #[allow(clippy::too_many_arguments)]
 pub fn can_see_target(
@@ -529,7 +529,7 @@ pub struct Cx<'a> {
     pub host: &'a mut dyn MotorHost,
 }
 
-/// The tactics brain as the motor calls it (ai/tactics.js `tacticsStep`, `tacticsNow`, `breakWindup`).
+/// The tactics brain as the motor calls it (src/ai/tactics.js `tacticsStep`, `tacticsNow`, `breakWindup`).
 pub trait Brain {
     /// `tacticsNow()`.
     fn now(&self) -> f64;
@@ -539,7 +539,7 @@ pub trait Brain {
     fn break_windup(&mut self, ai: &mut EnemyAi, cx: &mut Cx) -> bool;
 }
 
-/// The seam a subclass answers differently (enhancedMotor.js): where the foe walks to, and a follower's goal.
+/// The seam a subclass answers differently (src/ai/enhancedMotor.js): where the foe walks to, and a follower's goal.
 pub trait Seam {
     /// `_getDestination`: `true` when it set `ai.destination` itself.
     fn destination(&mut self, _ai: &mut EnemyAi, _cx: &mut Cx, _target: [f64; 3]) -> bool {
@@ -662,7 +662,7 @@ pub struct EnemyAi {
     pub walk_goal: Option<[f64; 3]>,
     pub walk_arrived: bool,
     pace: f64,
-    // The brain's reads and writes on the body (ai/tactics.js).
+    // The brain's reads and writes on the body (src/ai/tactics.js).
     pub tac: Option<Box<Tac>>,
     pub tac_dir: Option<[f64; 2]>,
     pub tac_speed: f64,
@@ -1512,7 +1512,7 @@ impl EnemyAi {
         self.update_with(cx, brain, &mut Classic, dt, player, senses, paralyzed, paused);
     }
 
-    /// `update`, with a subclass's seam (enhancedMotor.js) and its per-step tail.
+    /// `update`, with a subclass's seam (src/ai/enhancedMotor.js) and its per-step tail.
     #[allow(clippy::too_many_arguments)]
     pub fn update_with<S: Seam + StepTail>(
         &mut self,
@@ -1559,11 +1559,11 @@ impl EnemyAi {
     }
 
     /// One Move, its flags kept (`isGrounded`; `collidedSides` is false: dfo-motor's MoveOut does not carry
-    /// collider.js's `sides`).
+    /// src/player/collider.js's `sides`).
     fn mv(&mut self, c: &Collider, d: [f64; 3], on_ground: bool) -> bool {
         let r = c.move_feet_with(&mut self.feet, d, self.controller_height, true, FOE_KEEPS_FLOOR, false, on_ground);
         self.is_grounded = r.grounded;
-        // shortcut: collider.js move's `sides` is not in dfo-motor's MoveOut, so HeightAdjust never triggers here; read it once the collider carries it.
+        // shortcut: src/player/collider.js move's `sides` is not in dfo-motor's MoveOut, so HeightAdjust never triggers here; read it once the collider carries it.
         self.collided_sides = false;
         r.grounded
     }
@@ -2218,7 +2218,7 @@ impl EnemyAi {
     }
 }
 
-/// What a subclass runs after each fixed step (enhancedMotor.js `_step`'s tail).
+/// What a subclass runs after each fixed step (src/ai/enhancedMotor.js `_step`'s tail).
 pub trait StepTail {
     fn after_step(&mut self, _ai: &mut EnemyAi, _cx: &mut Cx, _brain: &mut dyn Brain, _dt: f64) {}
 }

@@ -1,5 +1,5 @@
-//! The horse cart and wagon as they are drawn (scenes/horseCartPool.js over systems/horse/horseCartLaw.js and
-//! horseCart.js): the horse's eight-way billboard (five drawn views, three mirrored), its walk clock, and each wheel
+//! The horse cart and wagon as they are drawn (src/scenes/horseCartPool.js over src/systems/horse/horseCartLaw.js and
+//! src/systems/horse/horseCart.js): the horse's eight-way billboard (five drawn views, three mirrored), its walk clock, and each wheel
 //! rolled by its own contact's travel. Where the wagon and its horse stand is the motion's (the runtime and the
 //! server); this module turns a pose it is handed into what the eye sees.
 
@@ -8,7 +8,7 @@ use dfo_js::round as js_round;
 /// The horse art (the mod's 45 pictures) on the texture map: `hcc` archive, `h<view>` a standing view,
 /// `w<view>#<frame>` a walk frame.
 pub const HORSE_ARCHIVE: &str = "hcc";
-/// The world's scale (meshReader.js GLOBAL_SCALE): metres a Daggerfall unit.
+/// The world's scale (src/world/meshReader.js GLOBAL_SCALE): metres a Daggerfall unit.
 const GLOBAL_SCALE: f64 = 0.025;
 /// StationaryHorseVisual's picture size, pixels; the walk set is one row taller.
 pub const HORSE_SPRITE_WIDTH: f64 = 121.0;
@@ -49,7 +49,7 @@ fn cross(a: V3, b: V3) -> V3 {
     [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 }
 
-/// quat.js quatRotate: `v` turned by the unit quaternion `q` [x, y, z, w].
+/// src/world/quat.js quatRotate: `v` turned by the unit quaternion `q` [x, y, z, w].
 pub fn quat_rotate(q: [f64; 4], v: V3) -> V3 {
     let u = [q[0], q[1], q[2]];
     let uv = cross(u, v);
@@ -57,7 +57,7 @@ pub fn quat_rotate(q: [f64; 4], v: V3) -> V3 {
     [0, 1, 2].map(|k| v[k] + 2.0 * (q[3] * uv[k] + uuv[k]))
 }
 
-/// horseFollow.js yawed: `v` turned `deg` degrees about the up axis.
+/// src/systems/horse/horseFollow.js yawed: `v` turned `deg` degrees about the up axis.
 pub fn yawed(v: V3, deg: f64) -> V3 {
     let (s, c) = (deg * std::f64::consts::PI / 180.0).sin_cos();
     [v[0] * c + v[2] * s, v[1], -v[0] * s + v[2] * c]
@@ -145,7 +145,7 @@ pub struct HorseFlat {
     pub size: [f64; 2],
 }
 
-/// poseHorseBatch: the horse's picture as `camera` sees it. `look_suffix` is horseCoats.js lookSuffix (`~<code>` or
+/// poseHorseBatch: the horse's picture as `camera` sees it. `look_suffix` is src/systems/horse/horseCoats.js lookSuffix (`~<code>` or
 /// empty), `grow` the rig's grow under the Overworld.
 pub fn horse_flat(
     camera: V3,

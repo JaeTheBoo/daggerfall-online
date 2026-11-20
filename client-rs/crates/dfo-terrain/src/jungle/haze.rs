@@ -1,7 +1,7 @@
 //! The jungle's haze (`src/world/jungle/jungleHaze.js`): how thick, how high, what colour, and what it hides. Pure: the
 //! host hands it the frame's eye, clock and weather, and hands its answer (eight uniforms) to the renderer.
 //!
-//! **Departure:** fogColorWith takes the weather's fog factor at JUNGLE_HAZE.weighAt (weather.js fogFactor, which lives
+//! **Departure:** fogColorWith takes the weather's fog factor at JUNGLE_HAZE.weighAt (src/world/weather.js fogFactor, which lives
 //! with the weather's host) already read, instead of the weather's row.
 
 use super::region::{eco_hash, smoothstep};

@@ -4,7 +4,7 @@
 //! the double click. The items and what a pick means are the caller's: a pick or a cancel comes back as a
 //! [`PickerAnswer`].
 //!
-//! Under Enhanced Plus the JS draws the list as its own DOM window (enhancedPicker.js); that face is not here.
+//! Under Enhanced Plus the JS draws the list as its own DOM window (src/ui/enhanced/enhancedPicker.js); that face is not here.
 
 use dfo_ui::hud::Art;
 use dfo_ui::inventory::draw_thumb;
@@ -27,7 +27,7 @@ pub const ROWS_DISPLAYED: usize = 9;
 pub const ROW_SPACING: f64 = 1.0;
 /// The SmallFont (FONT0002) pickers' rows.
 pub const SMALL_FONT_PICKER_ROWS: usize = 12;
-/// `DOUBLE_CLICK_DELAY_MS` (chargenArt.js).
+/// `DOUBLE_CLICK_DELAY_MS` (src/ui/chargenArt.js).
 pub const DOUBLE_CLICK_MS: f64 = 300.0;
 
 pub const SELECTED_TEXT_COLOR: [f64; 4] = [162.0 / 255.0, 36.0 / 255.0, 12.0 / 255.0, 1.0];

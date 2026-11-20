@@ -1,4 +1,4 @@
-//! `src/systems/travel/seaLegsMend.js` and the way it steers (`naval/seaLanes.js` subWay): a sailed leg round the
+//! `src/systems/travel/seaLegsMend.js` and the way it steers (`src/systems/naval/seaLanes.js` subWay): a sailed leg round the
 //! kernel's land. The planner reads one byte a pixel, and the ground the game builds bends a rock's or an isle's land
 //! a pixel past its last land byte. Each sailed leg whose line from the leg before crosses the kernel's land gets
 //! marks of its own put before it, round that land through its pixels' water - each a `sea` leg aimed at its own
@@ -15,11 +15,11 @@ use serde_json::{json, Value};
 
 /// `MEND_PAD`: how far past the kernel's land along a leg (native) the way round it begins and ends: a pixel.
 pub const MEND_PAD: f64 = MP_WORLD_UNITS;
-/// seaRaiders.js `NATIVE_PIXEL`.
+/// src/systems/seaRaiders.js `NATIVE_PIXEL`.
 const NATIVE_PIXEL: f64 = 32768.0;
-/// seaLanes.js `SUB_CELL`: the way's cells, an eighth of a pixel.
+/// src/systems/naval/seaLanes.js `SUB_CELL`: the way's cells, an eighth of a pixel.
 pub const SUB_CELL: f64 = 1.0 / 8.0;
-/// seaLanes.js `SUB_REACH`: the pixels about the leg the way may stray.
+/// src/systems/naval/seaLanes.js `SUB_REACH`: the pixels about the leg the way may stray.
 pub const SUB_REACH: f64 = 1.0;
 /// The most cells a way searches; past it no way is found (the JS's typed arrays would refuse it).
 const SUB_CELLS_MOST: f64 = 50_000_000.0;

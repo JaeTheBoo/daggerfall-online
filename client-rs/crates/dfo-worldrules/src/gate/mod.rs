@@ -1,6 +1,6 @@
 //! The Oblivion Gate's world rules: the clearing a gate (and every arch, star and fissure beside it) keeps from World of
-//! Daggerfall's rock (world/gate/gateClearance.js), and the boss's spoils thrown from his chest on the thrown torch's
-//! flight (world/gate/gateSpew.js). The gate's model, its fire and its sounds are the drawing crates'.
+//! Daggerfall's rock (src/world/gate/gateClearance.js), and the boss's spoils thrown from his chest on the thrown torch's
+//! flight (src/world/gate/gateSpew.js). The gate's model, its fire and its sounds are the drawing crates'.
 
 pub mod clearance;
 pub mod spew;

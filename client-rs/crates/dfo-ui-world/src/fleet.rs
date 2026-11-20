@@ -15,14 +15,14 @@ use crate::naval::{gold, ActPage, WIDE_LABEL_W};
 /// Come Sail Away's pictures: a held deed's (209/5), a ship's packed parts (212/11).
 pub const DEED_ART: (u32, u32) = (209, 5);
 pub const PARTS_ART: (u32, u32) = (212, 11);
-/// systems/fleet.js SHIP_NAME_MAX.
+/// src/systems/fleet.js SHIP_NAME_MAX.
 pub const SHIP_NAME_MAX: usize = 24;
-/// systems/fleet.js REFIT_NUMERALS.
+/// src/systems/fleet.js REFIT_NUMERALS.
 pub const REFIT_NUMERALS: [&str; 13] = ["-", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
-/// systems/fleet.js UPGRADE_LINES, `(id, label)`.
+/// src/systems/fleet.js UPGRADE_LINES, `(id, label)`.
 pub const UPGRADE_LINES: [(&str, &str); 4] =
     [("hold", "Hold"), ("rigging", "Rigging"), ("hull", "Hull"), ("guns", "Guns")];
-/// systems/naval/shipCrew.js CREW_ROLES.
+/// src/systems/naval/shipCrew.js CREW_ROLES.
 pub const CREW_ROLES: [&str; 7] = ["First Mate", "Bosun", "Gunner", "Carpenter", "Lookout", "Cook", "Deckhand"];
 
 /// Where a ship is.
@@ -64,7 +64,7 @@ pub struct Refusals {
     pub yard: Option<String>,
 }
 
-/// A named hand: his post, and his service in words (shipCrew.js veteranOf's label; postWords while he holds it).
+/// A named hand: his post, and his service in words (src/systems/naval/shipCrew.js veteranOf's label; postWords while he holds it).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Hand {
     pub name: String,
@@ -78,7 +78,7 @@ pub struct Hand {
     pub worth: String,
 }
 
-/// One ship's card (scenes/fleetHost.js model's).
+/// One ship's card (src/scenes/fleetHost.js model's).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Ship {
     pub uid: String,
@@ -130,7 +130,7 @@ pub struct NextRefit {
     pub level: i64,
 }
 
-/// A refit line's row (fleetHost.js offer's).
+/// A refit line's row (src/scenes/fleetHost.js offer's).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct RefitRow {
     pub id: String,
@@ -161,13 +161,13 @@ pub struct Choice {
     pub value: usize,
 }
 
-/// The fleet host (scenes/fleetHost.js through holdingsPages.js).
+/// The fleet host (src/scenes/fleetHost.js through src/ui/holdingsPages.js).
 pub trait FleetState {
     fn ships(&self) -> Vec<Ship>;
     fn at_port(&self) -> bool;
     fn offer(&self, uid: &str) -> Option<RefitOffer>;
     /// The flag designer's choices for `draft` (each key's value; empty is her colours as flown), laid by
-    /// shipFlag.js fitFlag (a division's second colour only with a division, and so on).
+    /// src/systems/naval/shipFlag.js fitFlag (a division's second colour only with a division, and so on).
     fn flag_choices(&self, uid: &str, draft: &[(String, usize)]) -> Vec<Choice>;
     /// The paint designer's choices, as `flag_choices`.
     fn paint_choices(&self, uid: &str, draft: &[(String, usize)]) -> Vec<Choice>;
@@ -222,7 +222,7 @@ fn quay_words(port: &str) -> String {
     }
 }
 
-/// holdingsPages.js farWords.
+/// src/ui/holdingsPages.js farWords.
 pub fn far_words(m: Option<f64>) -> String {
     match m {
         None => "away from here".into(),

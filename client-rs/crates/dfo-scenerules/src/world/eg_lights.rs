@@ -25,7 +25,7 @@ pub const GLYPH_MINE: f64 = 2.0;
 pub const GLYPH_EYE: f64 = 3.0;
 /// Battlemage blue: "yours".
 pub const EG_LIGHT_BLUE: [f64; 3] = [0.435, 0.616, 1.0];
-/// The Standard danger palette's safety gold (ui/eliteGates/egAccess.js).
+/// The Standard danger palette's safety gold (src/ui/eliteGates/egAccess.js).
 pub const SAFETY_GOLD: [f64; 3] = [1.0, 0.82, 0.38];
 pub const EG_LIGHTS_MAX: usize = 48;
 pub const EG_FLOOR_NEAR_UP: f64 = 0.5;
@@ -36,7 +36,7 @@ const BEACON: [f64; 6] = [1.5, 1.2, 90.0, 2.4, 0.8, 1.6]; // at, climb, h, w, fl
 const RECALL: [f64; 5] = [6.0, 1.1, 3.0, 0.4, 0.6]; // h, w, s, rise, fade
 const PING: [f64; 6] = [6.0, 0.5, 5.0, 1.0, 0.25, 0.9]; // h, w, s, fade, rise, glyph
 const SIGHT: [f64; 4] = [1.2, 0.14, 0.7, 2.2]; // r, w, glyph, up
-/// egBodies.js EG_ROLE.add, EG_FL.dormant; egLegion.js EG_KIND.lurker.
+/// src/net/eliteGates/egBodies.js EG_ROLE.add, EG_FL.dormant; src/net/eliteGates/egLegion.js EG_KIND.lurker.
 const ROLE_ADD: f64 = 1.0;
 const FL_DORMANT: i64 = 4;
 const KIND_LURKER: f64 = 6.0;

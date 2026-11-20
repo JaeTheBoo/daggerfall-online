@@ -4,7 +4,7 @@
 
 use crate::makers::js::{atan2, cos, hypot, sin};
 
-/// The card table and the card (cardTableProp.js, cardMotion.js) and the board (net/kingsGambit.js), metres and cells.
+/// The card table and the card (src/world/card/cardTableProp.js, src/world/card/cardMotion.js) and the board (src/net/kingsGambit.js), metres and cells.
 const CARD_TABLE_W: f64 = 1.5;
 const CARD_TABLE_D: f64 = 1.0;
 const CARD_TABLE_RAIL: f64 = 0.04;

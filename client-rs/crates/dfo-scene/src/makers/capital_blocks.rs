@@ -1,9 +1,9 @@
 //! The capitals' own blocks, native (`src/world/tamrielCapitals.js` capitalPortBlocks and portBlockJson, the laws of
-//! `capitalPlans.js` and `tamrielCapitals.js`, the approaches of `capitalApproaches.js`, the footprint of
-//! `capitalModels.js` capitalFootprint): Mournhold's and Solitude's own blocks, gardens and lakes, each the record
+//! `src/world/capitalPlans.js` and `src/world/tamrielCapitals.js`, the approaches of `src/world/capitalApproaches.js`, the footprint of
+//! `src/world/capitalModels.js` capitalFootprint): Mournhold's and Solitude's own blocks, gardens and lakes, each the record
 //! `own.rs` `rmb_from_json` reads back from the JS's bake.
 //!
-//! Not ported: the carriages at the gates (`capitalCarriages.js`). They stand only where Immersive Travel's records are
+//! Not ported: the carriages at the gates (`src/world/capitalCarriages.js`). They stand only where Immersive Travel's records are
 //! loaded, and the bake's blocks carry none.
 
 use std::collections::HashSet;
@@ -27,7 +27,7 @@ pub(crate) const NO_GROUND: i32 = 0xff;
 const CLOSED_BYTE: u8 = 0xfe;
 const CAPITAL_SALT: u32 = 0xca9c;
 const GARDEN_TREES: [i32; 4] = [12, 15, 16, 18];
-/// The road painter's middle tile (roadPainter.js TILE.road), the approach's ground.
+/// The road painter's middle tile (src/world/road/roadPainter.js TILE.road), the approach's ground.
 const APPROACH_TILE: i32 = 46;
 const CAPITAL_RIM_TILES: f64 = 11.0;
 /// A tile's sixteen automap cells' centres about its centre.
@@ -218,7 +218,7 @@ fn carrier(c: Capital) -> Option<(usize, usize)> {
     None
 }
 
-// ---------------------------------------------------------------- Mournhold's laws (capitalPlans.js)
+// ---------------------------------------------------------------- Mournhold's laws (src/world/capitalPlans.js)
 
 fn in_box(dx: f64, dz: f64, x: f64, z: f64, w: f64, d: f64) -> bool {
     (dx - x).abs() < w / 2.0 && (dz - z).abs() < d / 2.0
@@ -258,7 +258,7 @@ fn mournhold_closed(dx: f64, dz: f64) -> bool {
     in_box(dx, dz, 0.0, 0.0, 84.0, 56.0)
 }
 
-/// Mournhold's approaches (capitalApproaches.js, its span one pixel): each gate's rectangles in its side's frame
+/// Mournhold's approaches (src/world/capitalApproaches.js, its span one pixel): each gate's rectangles in its side's frame
 /// `[u, v]`, with the side's edge.
 struct Way {
     side: u8,
@@ -314,7 +314,7 @@ fn mournhold_ways() -> &'static [Way] {
     })
 }
 
-// ---------------------------------------------------------------- Solitude's laws (tamrielCapitals.js)
+// ---------------------------------------------------------------- Solitude's laws (src/world/tamrielCapitals.js)
 
 const SO_WATER: i32 = 0;
 const SO_ROCK: i32 = 1;

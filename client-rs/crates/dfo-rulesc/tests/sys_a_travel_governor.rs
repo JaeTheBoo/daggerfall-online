@@ -1,4 +1,4 @@
-//! travel/travelGovernor.js and travel/travelPorts.js against the JS:
+//! src/systems/travel/travelGovernor.js and src/systems/travel/travelPorts.js against the JS:
 //! conformance/fixtures/rulesc/a_travel_governor.json.
 
 mod common;

@@ -1,4 +1,4 @@
-//! The living world's parties on the roads, as they are drawn (livingWorld/livingRoads.js): a party's map mark and its
+//! The living world's parties on the roads, as they are drawn (src/scenes/livingWorld/livingRoads.js): a party's map mark and its
 //! label, the shared night camps and the lanes parties keep on a road. These are drawing laws: no party's timeline
 //! moves. Where a party is, who walks in it, its team and its file span are dfo-society's (lw_trips, lw_wagons).
 //! [`LivingRoads`] is the host's frame() and speech(): each party near laid out as it is drawn (its file, its train,
@@ -87,7 +87,7 @@ pub const ABREAST_N: f64 = 120.0;
 pub const ABREAST_GAP_N: f64 = 80.0;
 /// Past the gap, a file eases back into one lane over this far along, and half of it across (native, 6 m).
 pub const ABREAST_EASE_N: f64 = 240.0;
-/// wagons.js LANE_N: a party walks this far right of the road's middle (native).
+/// src/systems/livingWorld/wagons.js LANE_N: a party walks this far right of the road's middle (native).
 pub const LANE_N: f64 = 80.0;
 
 /// A camped party, for the shared camps.
@@ -251,7 +251,7 @@ pub const STRIKE_S: f64 = 1.3;
 pub const PASS_N: f64 = 1000.0;
 /// A wagon's front, for its tilt off the ground (native).
 pub const WAGON_FRONT_N: f64 = 60.0;
-/// survival/camp.js FIRE_FLAT: a camp's flame.
+/// src/systems/survival/camp.js FIRE_FLAT: a camp's flame.
 pub const CAMP_FIRE_FLAT: (u16, u16) = (210, 1);
 
 fn seed_turn(id: &str, salt: u32) -> f64 {
@@ -1072,7 +1072,7 @@ mod tests {
         LabelTrip { kind, n, to, ..Default::default() }
     }
 
-    // Pinned from Node runs of livingRoads.js partyLabel.
+    // Pinned from Node runs of src/scenes/livingWorld/livingRoads.js partyLabel.
     #[test]
     fn labels() {
         assert_eq!(party_label(&t("merchant", 2, Some("Daggerfall")), "", ""), "Caravan to Daggerfall");
@@ -1234,7 +1234,7 @@ mod tests {
         v.into_iter().map(|p| (p.x, p.z, p.yaw)).collect()
     }
 
-    // Pinned from a Node run of livingRoads.js fightPlaces, foePlaces and partyPlaces on the trip above.
+    // Pinned from a Node run of src/scenes/livingWorld/livingRoads.js fightPlaces, foePlaces and partyPlaces on the trip above.
     #[test]
     fn places_match_the_js() {
         let t = trip();

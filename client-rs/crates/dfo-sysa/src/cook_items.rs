@@ -8,13 +8,13 @@ use serde_json::{json, Value};
 /// The tart's stamina effect's kind, and how much slower stamina drains under it.
 pub const DISH_STAMINA_KIND: &str = "dishStamina";
 pub const DISH_STAMINA_DIVISOR: f64 = 1.2;
-/// `recipeLaw.js`: the dishes' icon, the hands, the Chef's feast length.
+/// `src/net/recipeLaw.js`: the dishes' icon, the hands, the Chef's feast length.
 pub const DISH_ICON: f64 = 3.0;
 pub const HAND_CHEF: f64 = 1.0;
 pub const HAND_PROVISIONER: f64 = 2.0;
 pub const CHEF_FEAST: f64 = 1.5;
 
-/// One dish (`recipeLaw.js` DISHES).
+/// One dish (`src/net/recipeLaw.js` DISHES).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Dish {
     pub id: &'static str,
@@ -72,7 +72,7 @@ pub fn dish_of(id: &str) -> Option<&'static Dish> {
     DISHES.iter().find(|d| d.id == id || id.strip_prefix(d.id).is_some_and(|r| r.starts_with(':')))
 }
 
-/// The dish recipes' ids (`recipeLaw.js` RECIPES of kind `dish`).
+/// The dish recipes' ids (`src/net/recipeLaw.js` RECIPES of kind `dish`).
 pub const DISH_RECIPES: [&str; 7] =
     ["stew:north", "stew:south", "supper:north", "supper:south", "tart:north", "tart:south", "feast:hearth"];
 
@@ -167,7 +167,7 @@ pub fn renew_dish(effects: &mut Vec<Value>, name: &str, rounds: f64, feast_entry
     true
 }
 
-/// `effects.js` assignModBundle as the dish asks it: a bundle of `kind` named `name` for `rounds`, its effect.
+/// `src/systems/effects.js` assignModBundle as the dish asks it: a bundle of `kind` named `name` for `rounds`, its effect.
 pub type ModBundle<'a> = dyn FnMut(&mut Vec<Value>, &str, &str, f64) -> Value + 'a;
 
 /// `feedEffect(entity, d, hand)`: the effects laid (none when the dish already lasts as long). The first stat's

@@ -7,7 +7,7 @@
 
 use dfo_motor::jsmath;
 
-/// NODE_REACH: player/activate.js DEFAULT_ACTIVATION_DISTANCE, 128 units (metres).
+/// NODE_REACH: src/player/activate.js DEFAULT_ACTIVATION_DISTANCE, 128 units (metres).
 pub const NODE_REACH: f64 = 128.0 * 0.025;
 /// A node within this many degrees of the crosshair is aimed at.
 pub const NODE_AIM_DEG: f64 = 12.0;
@@ -117,8 +117,8 @@ pub struct Goods<'a> {
     pub extra_qty: f64,
 }
 
-/// `storesLine`: a harvest's goods in one line. `label(key, n)` is profItems.js materialCountLabel; `where_words` is
-/// bagLaw.js goodsWhere's line; `extra_stored` its extraStored (a body's meat went to the Stores, the rest to the bag).
+/// `storesLine`: a harvest's goods in one line. `label(key, n)` is src/systems/professions/profItems.js materialCountLabel; `where_words` is
+/// src/net/bagLaw.js goodsWhere's line; `extra_stored` its extraStored (a body's meat went to the Stores, the rest to the bag).
 pub fn stores_line(d: &Goods, label: impl Fn(&str, f64) -> String, where_words: &str, extra_stored: bool) -> String {
     let mut goods = vec![format!("{} {}", js_num(d.qty), label(d.material, d.qty))];
     if let Some(gem) = d.gem.filter(|g| !g.is_empty()) {
@@ -150,7 +150,7 @@ pub fn left_words(lost: &[(&str, f64)], label: impl Fn(&str, f64) -> String) -> 
     and_list(&parts)
 }
 
-/// `storesWhereLine`: where the Stores are, said with a session's first harvest; `carry_line` is bagLaw.js
+/// `storesWhereLine`: where the Stores are, said with a session's first harvest; `carry_line` is src/net/bagLaw.js
 /// BAG_WORDS.where, said instead when the goods went into the bag.
 pub fn stores_where_line(key: Option<&str>, carrying: bool, carry_line: &str) -> String {
     if carrying {
@@ -300,7 +300,7 @@ pub struct GroupMark {
     pub key: String,
     pub at: [f64; 3],
     pub label: String,
-    /// `gather <profession>`: the mark's kind (its colour is the profession's compass colour, ui/nodeMarks.js).
+    /// `gather <profession>`: the mark's kind (its colour is the profession's compass colour, src/ui/nodeMarks.js).
     pub kind: String,
     pub profession: String,
     /// How far off, km.
@@ -309,7 +309,7 @@ pub struct GroupMark {
 
 /// `overworldGroups`: each profession's nodes on a stood pixel as one mark at the node nearest their middle, with
 /// their count; the nearest GROUP_MAX within GROUP_M, then the nearest OW_ONE_MAX single nodes. Every other single node
-/// rides its pixel's group. `name(profession)` is professionLaw.js professionName. The marks stand GROUP_LIFT_M over
+/// rides its pixel's group. `name(profession)` is src/net/professionLaw.js professionName. The marks stand GROUP_LIFT_M over
 /// their node, placed by the translation each node carries.
 pub fn overworld_groups(pos: [f64; 3], nodes: &[GroupNode], name: impl Fn(&str) -> String) -> Vec<GroupMark> {
     struct Group<'a> {

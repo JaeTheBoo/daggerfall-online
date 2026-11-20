@@ -1,4 +1,4 @@
-//! The asks a page makes of a stock's lists (`net/realm/stockBook.js`, the ask's half): which list a piece came off
+//! The asks a page makes of a stock's lists (`src/net/realm/stockBook.js`, the ask's half): which list a piece came off
 //! (`at`), the town of a yard's piece (`tn`), and the piece by its print (`p`) or `n` of a stack kind (`s`). The lists
 //! themselves are rolled and kept by the stock on the server.
 

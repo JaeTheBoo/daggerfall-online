@@ -4,7 +4,7 @@
 //!
 //! The JS keys its marks and carries by object; here every body and weapon is a [`Body`] or a string id the host
 //! hands in. What a power does to the world (a heal, fatigue, a follow-up blow, a cast, a line) comes back as an
-//! [`Effect`] for the host to apply: the heal's own carry is `healMine`'s (playerHeal.js), not this module's.
+//! [`Effect`] for the host to apply: the heal's own carry is `healMine`'s (src/systems/playerHeal.js), not this module's.
 
 // `!(x > 0)` is the JS's test: it is true for NaN as well.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
@@ -308,7 +308,7 @@ impl MartialPowers {
     }
 
     /// `martialRound(entity)`: Grit's health and fatigue each round. `held` is the made level's regeneration share
-    /// (`regenShare(n, 'grit', entity)`, courtRules.js).
+    /// (`regenShare(n, 'grit', entity)`, src/systems/courtRules.js).
     pub fn round(&self, e: &Body, held: impl FnOnce(f64) -> f64) -> Vec<Effect> {
         let mut out = Vec::new();
         if !e.is("brawler") {

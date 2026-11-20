@@ -28,7 +28,7 @@ pub use dfo_js::utf16_cmp;
 
 const B64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
-/// identityToken.js `bytesFromB64url`: base64url (no padding) to bytes, None for anything else - as `atob` reads it,
+/// src/net/identityToken.js `bytesFromB64url`: base64url (no padding) to bytes, None for anything else - as `atob` reads it,
 /// a length that leaves one odd character is refused and leftover bits are dropped.
 pub fn b64url_decode(s: &str) -> Option<Vec<u8>> {
     if s.is_empty() || s.len() % 4 == 1 {
@@ -49,7 +49,7 @@ pub fn b64url_decode(s: &str) -> Option<Vec<u8>> {
     Some(out)
 }
 
-/// identityToken.js `b64urlFromBytes`: bytes to base64url with no padding.
+/// src/net/identityToken.js `b64urlFromBytes`: bytes to base64url with no padding.
 pub fn b64url_encode(bytes: &[u8]) -> String {
     let mut out = String::new();
     for ch in bytes.chunks(3) {

@@ -1,5 +1,5 @@
 //! The hit and damage rules against the JS: conformance/combat_damage.fixture.mjs drives the real cores
-//! (combat/formulas.js, combat/pcaao.js) and the small laws, and writes what they answered.
+//! (src/combat/formulas.js, src/combat/pcaao.js) and the small laws, and writes what they answered.
 
 use std::fs;
 use std::path::PathBuf;

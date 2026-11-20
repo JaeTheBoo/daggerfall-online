@@ -27,7 +27,7 @@ pub const HP_DIGITS_BELOW: f64 = 50.0;
 pub const PARTY_RIGHT: f64 = 8.0;
 pub const PARTY_TOP: f64 = 92.0;
 pub const PARTY_W: f64 = 200.0;
-/// The seats a party holds (`net/wire.js PARTY_MAX`).
+/// The seats a party holds (`src/net/wire.js PARTY_MAX`).
 pub const PARTY_MAX: usize = 8;
 const CARD_H: f64 = 42.0;
 const NAME_SCALE: f64 = 1.5;
@@ -53,7 +53,7 @@ pub struct Pose {
     pub bk: Option<String>,
 }
 
-/// One live effect on a member (`net/partyBuffs.js`): its short word, the rounds left, a debuff's red edge.
+/// One live effect on a member (`src/net/partyBuffs.js`): its short word, the rounds left, a debuff's red edge.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Effect {
     pub word: String,

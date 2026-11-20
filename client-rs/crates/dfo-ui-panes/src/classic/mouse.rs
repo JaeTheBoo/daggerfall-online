@@ -352,7 +352,7 @@ impl MouseControlsWindow {
         if self.capture.is_some() {
             pen.put(out, "Press a key...", 4.0, MOUSE_PANEL[3] - 12.0, TEXT_COLOR);
         }
-        // shortcut: no tooltip on an elongated key face (toolTip.js is not ported), add it with the tooltip port.
+        // shortcut: no tooltip on an elongated key face (src/ui/toolTip.js is not ported), add it with the tooltip port.
         self.boxed = self.top.as_ref().map(|t| {
             let rows = match t {
                 Top::Remove(a) => s.remove_rows(a),

@@ -5,10 +5,10 @@ use serde_json::Value;
 
 use crate::js::jsmath::hypot3;
 
-/// peerEffects.js `KILL_FX_NEAR_M`: "near" shows peers' effects within this many metres of my eye.
+/// src/net/peer/peerEffects.js `KILL_FX_NEAR_M`: "near" shows peers' effects within this many metres of my eye.
 pub const KILL_FX_NEAR_M: f64 = 20.0;
 
-/// peerEffects.js `killFxOthersOf`: a stored choice read - "near", "none", or "all" for anything else.
+/// src/net/peer/peerEffects.js `killFxOthersOf`: a stored choice read - "near", "none", or "all" for anything else.
 pub fn kill_fx_others_of(v: Option<&Value>) -> &'static str {
     match v.and_then(Value::as_str) {
         Some("near") => "near",
@@ -17,7 +17,7 @@ pub fn kill_fx_others_of(v: Option<&Value>) -> &'static str {
     }
 }
 
-/// peerEffects.js `othersEffectShown`: whether a peer's effect standing at `at` is shown by the choice `pref`
+/// src/net/peer/peerEffects.js `othersEffectShown`: whether a peer's effect standing at `at` is shown by the choice `pref`
 /// (`getPref('killFxOthers')`), my eye at `eye`. Near needs both places: one it cannot measure is not near.
 pub fn others_effect_shown(pref: Option<&Value>, at: Option<[f64; 3]>, eye: Option<[f64; 3]>) -> bool {
     let mode = kill_fx_others_of(pref);

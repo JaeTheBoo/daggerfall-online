@@ -20,7 +20,7 @@ pub struct Look {
     pub drop: bool,
 }
 
-/// KT_LOOKS by kind (net/ketch/ketchConstructs.js keys).
+/// KT_LOOKS by kind (src/net/ketch/ketchConstructs.js keys).
 pub fn kt_look(kind: &str) -> Option<Look> {
     let l = |mobile, scale, tint, drop| Some(Look { mobile, scale, tint, drop });
     match kind {
@@ -38,7 +38,7 @@ pub const KT_WARDEN_LOOK: Look = Look { mobile: 36, scale: 2.6, tint: None, drop
 /// KT_WARDEN_DARKS: the Iron Atronach's near-black greys to the Dwarven ramp's darks.
 pub const KT_WARDEN_DARKS: [(u8, u8); 4] = [(216, 158), (217, 159), (218, 159), (219, 95)];
 
-/// ktWardenDye's second half: KT_WARDEN_DARKS over an indexed frame already dyed Dwarven (characters/dyes.js
+/// ktWardenDye's second half: KT_WARDEN_DARKS over an indexed frame already dyed Dwarven (src/characters/dyes.js
 /// changeDyeBitmap with the Dwarven table over the weapons-and-armour band is the dye pass's).
 pub fn kt_warden_darks(data: &mut [u8]) {
     for p in data.iter_mut() {

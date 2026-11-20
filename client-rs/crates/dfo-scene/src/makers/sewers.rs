@@ -1,4 +1,4 @@
-//! imperialSewers.js: the sewers' mains under the city's roads and the branches under the fabric's streets, as far as
+//! src/world/imperialSewers.js: the sewers' mains under the city's roads and the branches under the fabric's streets, as far as
 //! their covers in the street (the manholes and grates the fabric's cell models lay).
 
 // The JS's own tests kept as written: `!(a < b)` is true for NaN, `x % n == 0` reads as the JS's.

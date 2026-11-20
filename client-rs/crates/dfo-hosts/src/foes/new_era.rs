@@ -34,7 +34,7 @@ pub const NEWERA_SPEECH_PITCH: f64 = 0.0;
 pub const NEWERA_SPEECH_RATE: f64 = 0.62;
 /// A 3D cue's reach (m).
 pub const NEWERA_MAX_DISTANCE: f64 = 2000.0;
-/// The game's clips the show borrows: a horse (soundClips.js AnimalHorse) and the storm's thunder and roll.
+/// The game's clips the show borrows: a horse (src/systems/soundClips.js AnimalHorse) and the storm's thunder and roll.
 pub const ANIMAL_HORSE: u16 = 99;
 pub const STORM_THUNDER: u16 = 349;
 pub const STORM_ROLL: u16 = 350;

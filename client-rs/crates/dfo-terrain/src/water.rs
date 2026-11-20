@@ -75,7 +75,7 @@ pub fn water_tiles(tilemap_bytes: &[u8]) -> WaterTiles {
     WaterTiles { corners, any }
 }
 
-/// puddleMask.js PUDDLE_RECORDS: the records whose water is the art's own shape (record 9 and the shallow water), so
+/// src/world/puddleMask.js PUDDLE_RECORDS: the records whose water is the art's own shape (record 9 and the shallow water), so
 /// the water pass cuts its sheet by each one's mask.
 pub const PUDDLE_RECORDS: [u8; 7] = [8, 9, 23, 33, 34, 35, 36];
 /// How far (Euclidean RGB) from one of the water tile's colours a texel may sit and still be water.

@@ -54,7 +54,7 @@ pub const DEX_ENEMY_NAME_TEXT: &[(i64, &str)] = &[
     (398, "Archer Rider"),
 ];
 
-/// dexNames.js `dexEnemyNameText`: the name of `id`, or `None` where the mod names no such enemy.
+/// src/systems/enemyExpansion/dexNames.js `dexEnemyNameText`: the name of `id`, or `None` where the mod names no such enemy.
 pub fn dex_enemy_name_text(id: f64) -> Option<&'static str> {
     DEX_ENEMY_NAME_TEXT.iter().find(|(k, _)| *k as f64 == id).map(|(_, n)| *n)
 }

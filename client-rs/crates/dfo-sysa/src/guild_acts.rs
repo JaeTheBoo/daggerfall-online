@@ -1,12 +1,12 @@
 //! `src/systems/guildActs.js`: the judge's guild acts - the parts that stand without the faction book. With no book
 //! (the page's own run) every rule answers ok and nothing moves; the joins, reviews and regard over a book are
-//! guilds.js's and factionRep.js's, which this crate does not hold.
+//! guilds.js's and src/systems/faction/factionRep.js's, which this crate does not hold.
 
 use serde_json::Value;
 
 use crate::js::{is_safe_integer, truthy};
 
-/// `ROLL_BOOK_RANK_MAX` (npcChapterLaw.js): the Roll's rank ceiling.
+/// `ROLL_BOOK_RANK_MAX` (src/net/npcChapterLaw.js): the Roll's rank ceiling.
 pub const ROLL_BOOK_RANK_MAX: f64 = 7.0;
 
 pub const GUILD_ACT_NOT_TAKEN: &str = "The guild will not take you now.";

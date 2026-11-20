@@ -1,4 +1,4 @@
-//! The Elite Gates' spoils (`src/systems/eliteGates/egSpoils.js`), the lords' named pieces (`egLordArms.js`) and an
+//! The Elite Gates' spoils (`src/systems/eliteGates/egSpoils.js`), the lords' named pieces (`src/systems/eliteGates/egLordArms.js`) and an
 //! elite foe's drop (`src/systems/eliteFoes.js` eliteLoot, tieredGear, grantEliteLoot, eliteRareChance).
 //!
 //! The pay law (passes, seeds, the Panoply's odds, the Legendary share) and the gold, keys and words are

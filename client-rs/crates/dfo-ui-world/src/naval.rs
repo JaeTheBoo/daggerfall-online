@@ -1,6 +1,6 @@
-//! The naval screens, ported from `src/ui/naval`: the helm's readout and the ships' tags ([`hud`], navalHud.js), a
-//! taken ship's window ([`plunder`], navalPlunderWindow.js), the shipwright's, harbourmaster's and exchange's window
-//! ([`yard`], navalYardWindow.js) and the doors that open them one at a time ([`doors`], navalPlunderDoor.js).
+//! The naval screens, ported from `src/ui/naval`: the helm's readout and the ships' tags ([`hud`], src/ui/naval/navalHud.js), a
+//! taken ship's window ([`plunder`], src/ui/naval/navalPlunderWindow.js), the shipwright's, harbourmaster's and exchange's window
+//! ([`yard`], src/ui/naval/navalYardWindow.js) and the doors that open them one at a time ([`doors`], src/ui/naval/navalPlunderDoor.js).
 //!
 //! Every number shown (a price, a share, a count) comes in on the state; the screens only word and lay it out.
 

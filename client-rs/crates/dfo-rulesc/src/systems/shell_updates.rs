@@ -1,4 +1,4 @@
-//! `systems/shellUpdates.js`: the desktop shell's update notice. The words the player is told when a new version is
+//! `src/systems/shellUpdates.js`: the desktop shell's update notice. The words the player is told when a new version is
 //! ready, and whether the shell restarts for it. The shell's own hooks (`onUpdateReady`, `restartForUpdate`) are the
 //! host's; [`ForcedUpdates`] is the forced-restart listener's memory.
 

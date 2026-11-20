@@ -1,7 +1,7 @@
-//! Who owns each top-level field of a realm character's save (`net/realm/saveOwners.js`). The page writes its client
+//! Who owns each top-level field of a realm character's save (`src/net/realm/saveOwners.js`). The page writes its client
 //! fields freely; the server keeps its own, and a checkpoint that changes one is answered with the server's value.
 //! A field in no list is the server's. The page reads this law to know what a checkpoint keeps, to merge the judge's
-//! answers into its save, and in its offline home (systems/realmHome.js) to merge as the relay's home does.
+//! answers into its save, and in its offline home (src/systems/realmHome.js) to merge as the relay's home does.
 //!
 //! The JS keeps three live switches as module state (the skill slots held, the page fields held, the standing held);
 //! here they are one `Owners` value the host keeps and changes as the home's word arrives.
@@ -116,12 +116,12 @@ pub const YARD_JOBS_MOST: usize = 32;
 pub const SEA_FIGHTS_MOST: usize = 32;
 /// `SEA_TASKS_MOST`.
 pub const SEA_TASKS_MOST: usize = 32;
-/// `LEVEL_CAP` (levelCap.js).
+/// `LEVEL_CAP` (src/systems/levelCap.js).
 pub const LEVEL_CAP: f64 = 45.0;
-/// `STAT_KEYS_ORDER` (statMods.js).
+/// `STAT_KEYS_ORDER` (src/systems/statMods.js).
 pub const STAT_KEYS_ORDER: [&str; 8] =
     ["strength", "intelligence", "willpower", "agility", "endurance", "personality", "speed", "luck"];
-/// `MAX_STAT_VALUE` (statMods.js).
+/// `MAX_STAT_VALUE` (src/systems/statMods.js).
 pub const MAX_STAT_VALUE: f64 = 100.0;
 const U32: f64 = 4_294_967_295.0;
 const MAX_SAFE: f64 = crate::net::v::MAX_SAFE;
@@ -522,9 +522,9 @@ pub struct Owners {
     pub all_skills: bool,
     /// `HELD_PAGE`: the page fields the server holds now.
     pub held_page: BTreeSet<String>,
-    /// `standingHeld()` (standingReps.js).
+    /// `standingHeld()` (src/net/realm/standingReps.js).
     pub standing_held: bool,
-    /// The held groups (heldGroups.js), in the order first named.
+    /// The held groups (src/net/realm/heldGroups.js), in the order first named.
     pub groups: Vec<String>,
 }
 

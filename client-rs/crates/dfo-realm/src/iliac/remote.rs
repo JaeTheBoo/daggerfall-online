@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 
 use crate::js::truthy;
 
-/// `iliacRemoteTable.js RemoteIliacTable`.
+/// `src/systems/iliac/iliacRemoteTable.js RemoteIliacTable`.
 #[derive(Clone, Debug, Default)]
 pub struct RemoteIliacTable {
     /// This client's id.

@@ -11,7 +11,7 @@ pub const POI_FILL: Rgba = [90.0 / 255.0, 45.0 / 255.0, 140.0 / 255.0, 0.16];
 /// The classic map's dot.
 pub const POI_DOT_RGB: [u8; 3] = [186, 120, 255];
 pub const POI_MARKS_MAX: usize = 256;
-/// bountyMapMark.js BOUNTY_RING_R: the ring's radius, map pixels.
+/// src/ui/bounty/bountyMapMark.js BOUNTY_RING_R: the ring's radius, map pixels.
 pub const POI_RING_R: f64 = 1.5;
 pub const POI_LEGEND_TEXT: &str = "Point of interest";
 

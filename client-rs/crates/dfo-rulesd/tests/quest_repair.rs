@@ -1,4 +1,4 @@
-//! quest/questRepair.js held to the JS (`conformance/rulesd/quest_repair.mjs`).
+//! src/systems/quest/questRepair.js held to the JS (`conformance/rulesd/quest_repair.mjs`).
 
 mod common;
 mod quest_kit;

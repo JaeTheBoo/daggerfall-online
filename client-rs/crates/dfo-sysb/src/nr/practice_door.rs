@@ -6,7 +6,7 @@
 use crate::js::{is_safe_integer, safe_int_v};
 use serde_json::{Map, Value};
 
-/// net/realm/practicePace.js `PACED`: Climbing, Swimming, Jumping, Running, Stealth.
+/// src/net/realm/practicePace.js `PACED`: Climbing, Swimming, Jumping, Running, Stealth.
 pub const PACED: [f64; 5] = [18.0, 17.0, 3.0, 21.0, 16.0];
 /// `SERVED_COUNTS`: the skills the game server counts in a room it serves.
 pub const SERVED_COUNTS: [f64; 4] = [3.0, 16.0, 17.0, 21.0];
@@ -32,12 +32,12 @@ pub struct PracticeDoor {
     pub served: bool,
     /// The page's motion goes in a batch the game server does not step (`setPracticeFree`).
     pub free: bool,
-    /// The home holds every skill slot (saveOwners.js `skillsAllHeld`).
+    /// The home holds every skill slot (src/net/realm/saveOwners.js `skillsAllHeld`).
     pub skills_all_held: bool,
 }
 
 impl PracticeDoor {
-    /// `practiceRoom()`: `(wr, ly)` the relay room the page stands in, or None. `streams_foes` is wire.js's test of
+    /// `practiceRoom()`: `(wr, ly)` the relay room the page stands in, or None. `streams_foes` is src/net/wire.js's test of
     /// the room key.
     pub fn practice_room(
         &self,
@@ -83,7 +83,7 @@ impl PracticeDoor {
     }
 }
 
-/// `practiceSaved(v)` (practicePace.js `practiceCounts`): the whole counts of the paced skills.
+/// `practiceSaved(v)` (src/net/realm/practicePace.js `practiceCounts`): the whole counts of the paced skills.
 pub fn practice_saved(v: &Value) -> Map<String, Value> {
     let mut out = Map::new();
     if let Some(o) = v.as_object() {

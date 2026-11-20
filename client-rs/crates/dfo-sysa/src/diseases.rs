@@ -119,7 +119,7 @@ pub const DISEASE_LIST_C: [i64; 11] = [
 pub const SPECIAL_INFECTION_CHANCE: f64 = 0.6;
 /// Spider Touch, the classic spell a spider or scorpion readies.
 pub const SPIDER_TOUCH_SPELL_INDEX: f64 = 66.0;
-/// `statMods.js` FATIGUE_MULTIPLIER.
+/// `src/systems/statMods.js` FATIGUE_MULTIPLIER.
 pub const FATIGUE_MULTIPLIER: f64 = 64.0;
 /// `EFFECT_FLAGS.Disease` and DFCareer.Elements.DiseaseOrPoison.
 pub const EFFECT_FLAG_DISEASE: f64 = 64.0;
@@ -306,7 +306,7 @@ pub fn update_diseases(
 }
 
 /// `inflictDisease(target, list, { rolls, currentDay })`: the level-1 immunity, a full save resisting, then a uniform
-/// pick. `saving_throw` is spellcast.js's `savingThrow(2, Disease, target, 0, rolls)`. Answers the entry's index.
+/// pick. `saving_throw` is src/systems/spellcast.js's `savingThrow(2, Disease, target, 0, rolls)`. Answers the entry's index.
 pub fn inflict_disease(
     target: &mut Value,
     list: &[i64],
@@ -352,7 +352,7 @@ pub fn classic_hit_arm(career: f64) -> u8 {
 }
 pub const MONSTER_HIT_ARMS: u8 = 9;
 
-/// `infection.js` INFECTION: the strains an arm may start.
+/// `src/systems/infection.js` INFECTION: the strains an arm may start.
 pub const INFECTION_VAMPIRISM: &str = "Vampirism-Infection";
 pub const INFECTION_WEREWOLF: &str = "Werewolf-Infection";
 pub const INFECTION_WEREBOAR: &str = "Wereboar-Infection";

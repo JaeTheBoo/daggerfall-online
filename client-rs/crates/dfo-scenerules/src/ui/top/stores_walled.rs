@@ -10,7 +10,7 @@ use crate::js::{t, to_int32, to_number, truthy};
 pub const WALLED_SAID: usize = 8;
 
 /// `walledUnits(s, currency)`: a material's units a listing in `currency` may not take (the other currency's bought
-/// units and the loose ones, `net/bagLaw.js LOOSE_ORIGIN`).
+/// units and the loose ones, `src/net/bagLaw.js LOOSE_ORIGIN`).
 pub fn walled_units(s: &Value, currency: &str) -> f64 {
     if !truthy(Some(s)) {
         return 0.0;

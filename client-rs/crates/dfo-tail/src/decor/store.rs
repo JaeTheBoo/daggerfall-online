@@ -1,5 +1,5 @@
 //! The decorator's two per-device lists, as text in and text out (`src/systems/decor/decorHotbar.js`,
-//! `decorFavourites.js`): the hotbar's ten catalogue ids and the favourites. Where they are kept is the host's.
+//! `src/systems/decor/decorFavourites.js`): the hotbar's ten catalogue ids and the favourites. Where they are kept is the host's.
 
 use serde_json::Value;
 

@@ -2,7 +2,7 @@
 //! heads (resting, hauled up, raised and slammed down to their landing), the steam lanes' and arc-coils' bursts and
 //! their warnings, and a deck section's drop and rise (its shudder before it goes, its fall, its climb back).
 //!
-//! The timings and each hammer's phase are the deck's law (net/ketch/ketchDeck.js, the rules thread's): they come in
+//! The timings and each hammer's phase are the deck's law (src/net/ketch/ketchDeck.js, the rules thread's): they come in
 //! as `Cycle`s and a phase.
 
 use crate::makers::js::sin;
@@ -40,7 +40,7 @@ fn wrap(t: f64, c: f64) -> f64 {
     ((t % c) + c) % c
 }
 
-/// hammerHeadY: a hammer's head's height at `t` (s), its phase `phase` (ketchDeck.js hammerPhase).
+/// hammerHeadY: a hammer's head's height at `t` (s), its phase `phase` (src/net/ketch/ketchDeck.js hammerPhase).
 pub fn hammer_head_y(h: Cycle, p: HammerPose, phase: f64, t: f64) -> f64 {
     let (c, sp, wu) = (h.cycle, h.sp / 1000.0, h.wu / 1000.0);
     let u = wrap(t - phase, c);

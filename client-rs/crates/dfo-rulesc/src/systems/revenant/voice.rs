@@ -1,4 +1,4 @@
-//! `systems/revenant/revenantVoice.js`: a revenant's event is shown by the presenter (the speech card) when one
+//! `src/systems/revenant/revenantVoice.js`: a revenant's event is shown by the presenter (the speech card) when one
 //! stands and takes it; else its line is said in the log.
 
 /// Shows an event (`revenantSay`): true when the presenter showed it; else the line, if any, goes to `say`.

@@ -1,4 +1,4 @@
-//! thunderlock.js: the pellets' count and spending and a find's stack, against the JS.
+//! src/systems/thunderlock.js: the pellets' count and spending and a find's stack, against the JS.
 
 mod common;
 mod netkit;

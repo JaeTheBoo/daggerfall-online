@@ -1,4 +1,4 @@
-//! world/gate/gateClearance.js: the clearing the Oblivion Gate keeps from World of Daggerfall's pieces, and the clearings
+//! src/world/gate/gateClearance.js: the clearing the Oblivion Gate keeps from World of Daggerfall's pieces, and the clearings
 //! an Elite Breach's arch, a fallen star and a Brass Fissure keep beside it. The gate does not move (every client rolls
 //! the same spot from the day), so the rock yields: a whole site that reaches a clearing is refused at its pick, and a
 //! piece whose box reaches one is not stood. Everything is in metres, pixel-local to the pixel the caller names: x east,
@@ -16,7 +16,7 @@ use super::is_safe_integer;
 use super::js_num_str;
 use crate::js::hash32;
 
-/// net/gate/gateLaw.js `PIXEL_M`: metres across a map pixel.
+/// src/net/gate/gateLaw.js `PIXEL_M`: metres across a map pixel.
 pub const PIXEL_M: f64 = 819.2;
 /// The clearing about the gate's foot, metres: its stone, the way home's landing and room to walk round them.
 pub const GATE_CLEAR_M: f64 = 24.0;
@@ -34,7 +34,7 @@ pub const FISSURE_ROCK_M: f64 = 26.0;
 pub const CLEAR_KEY_JOIN: &str = "|";
 /// The reach's stride: each stood thing as [x0, z0, x1, z1, margin].
 pub const GATE_REACH_STRIDE: usize = 5;
-/// world/road/roadClearance.js `WOD_SITE_OBJECT_RADIUS_M`: a whole site's objects stand within this of their position.
+/// src/world/road/roadClearance.js `WOD_SITE_OBJECT_RADIUS_M`: a whole site's objects stand within this of their position.
 pub const WOD_SITE_OBJECT_RADIUS_M: f64 = 8.0;
 
 /// A box asks only the members on the pixels it reaches, this many metres past it (for the sums' rounding)...
@@ -42,29 +42,29 @@ const CELL_PAD: f64 = 1.0;
 /// ...and a box or a member past this many pixels across asks or is asked by them all.
 const CELL_SPAN: f64 = 8.0;
 
-/// The faithful's circle's ring about the gate, metres (net/gate/gateRite.js).
+/// The faithful's circle's ring about the gate, metres (src/net/gate/gateRite.js).
 const RITE_MIN_M: f64 = 90.0;
 const RITE_MAX_M: f64 = 180.0;
 const RITE_OFF_APPROACH_DEG: f64 = 50.0;
-/// net/gate/gateLaw.js: the gate's roll salt and how far from its pixel's centre it may stand.
+/// src/net/gate/gateLaw.js: the gate's roll salt and how far from its pixel's centre it may stand.
 const GATE_SALT: f64 = 27_262.0;
 const GATE_SPOT_SPREAD_M: f64 = 200.0;
 
-/// net/gate/gateLaw.js `unit(day, k)`: roll `k` of a gate's day, in [0, 1).
+/// src/net/gate/gateLaw.js `unit(day, k)`: roll `k` of a gate's day, in [0, 1).
 fn gate_unit(day: f64, k: f64) -> f64 {
     f64::from(hash32(&[GATE_SALT, day, k])) / 4_294_967_296.0
 }
-/// net/gate/gateLaw.js `gateSpotLocal`: the gate's spot in its pixel, [east, north] metres.
+/// src/net/gate/gateLaw.js `gateSpotLocal`: the gate's spot in its pixel, [east, north] metres.
 fn gate_spot_local(day: f64) -> [f64; 2] {
     let a = gate_unit(day, 3.0) * 2.0 * std::f64::consts::PI;
     let r = jsmath::sqrt(gate_unit(day, 4.0)) * GATE_SPOT_SPREAD_M;
     [PIXEL_M / 2.0 + jsmath::cos(a) * r, PIXEL_M / 2.0 + jsmath::sin(a) * r]
 }
-/// net/gate/gateLaw.js `gateYaw`.
+/// src/net/gate/gateLaw.js `gateYaw`.
 fn gate_yaw(day: f64) -> f64 {
     gate_unit(day, 8.0) * 2.0 * std::f64::consts::PI
 }
-/// net/gate/gateRite.js `riteLocalOf`: the faithful's circle, [east, north] metres in the gate's pixel. A copy of
+/// src/net/gate/gateRite.js `riteLocalOf`: the faithful's circle, [east, north] metres in the gate's pixel. A copy of
 /// dfo-events' `gate::rite::rite_local_of` (this crate does not depend on dfo-events).
 pub fn rite_local_of(day: f64) -> [f64; 2] {
     let a = gate_unit(day, 16.0) * (90.0 - RITE_OFF_APPROACH_DEG) * (std::f64::consts::PI / 180.0);
@@ -146,7 +146,7 @@ impl Clear {
     }
 }
 
-/// The gate's site as systems/gate/gateSite.js answers it: the day, its pixel and its spot in it ([east, north]).
+/// The gate's site as src/systems/gate/gateSite.js answers it: the day, its pixel and its spot in it ([east, north]).
 #[derive(Clone, Debug, PartialEq)]
 pub struct GateSite {
     pub day: f64,
@@ -379,7 +379,7 @@ pub fn gate_clear_set(
     Some(Clear::Set(ClearSet::new(key, list)))
 }
 
-/// roadClearance.js `wodPiecewise`: a rock field or a mountain (not a cave's rocks) answers piece by piece, with its
+/// src/world/road/roadClearance.js `wodPiecewise`: a rock field or a mountain (not a cave's rocks) answers piece by piece, with its
 /// meshes, at placement - not whole at its pick.
 pub fn wod_piecewise(prefab_name: Option<&str>) -> bool {
     let n = prefab_name.unwrap_or("");

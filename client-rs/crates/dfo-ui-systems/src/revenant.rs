@@ -1,5 +1,5 @@
-//! The revenants (`src/ui/revenant`): the Revenants page of the pause window (`revenantPage.js`), the HUD's typed cards
-//! (`revenantCard.js`) and the fate side of the kneeling window (`revenantFateView.js`), on the page kit and the card.
+//! The revenants (`src/ui/revenant`): the Revenants page of the pause window (`src/ui/revenant/revenantPage.js`), the HUD's typed cards
+//! (`src/ui/revenant/revenantCard.js`) and the fate side of the kneeling window (`src/ui/revenant/revenantFateView.js`), on the page kit and the card.
 //!
 //! The words a record alone decides (when it comes, its deeds, its scars, what it learned, its lair, its wrath) are
 //! ported here. The lines that read the feud's tables (its will, last stand, flight, wounds, ambition, signature, art,
@@ -15,7 +15,7 @@ use crate::card::{draw_card, CardLine};
 use crate::questlines::{fold_view, para, TEXT_W_FULL};
 
 /// `REVENANT_MAX`, `REVENANT_MAX_RANK`, `REVENANT_MIN_RENOWN` (`src/systems/revenant/revenant.js`), `WRATH_MAX`
-/// (`revenantFeud.js`).
+/// (`src/systems/revenant/revenantFeud.js`).
 pub const REVENANT_MAX: usize = 3;
 pub const REVENANT_MAX_RANK: i32 = 5;
 pub const REVENANT_MIN_RENOWN: u32 = 10;
@@ -489,7 +489,7 @@ impl RevenantsPage {
     }
 }
 
-// ---- the HUD's cards (revenantCard.js) ----
+// ---- the HUD's cards (src/ui/revenant/revenantCard.js) ----
 
 pub const REVENANT_CARDS_MAX: usize = 2;
 pub const REVENANT_TYPE_CPS: f64 = 42.0;
@@ -500,7 +500,7 @@ pub fn revenant_hold_ms(text: &str) -> f64 {
     (2600.0 + 38.0 * text.chars().count() as f64).clamp(3500.0, 7500.0)
 }
 
-/// A voice event (`revenantVoice.js`): who speaks and what.
+/// A voice event (`src/systems/revenant/revenantVoice.js`): who speaks and what.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct VoiceEvent {
     pub id: Option<String>,
@@ -599,7 +599,7 @@ impl RevenantCards {
     }
 }
 
-// ---- the fate side (revenantFateView.js) ----
+// ---- the fate side (src/ui/revenant/revenantFateView.js) ----
 
 /// One option of `fateModel`: kill or spare.
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -614,7 +614,7 @@ pub struct FateOption {
     pub disabled: bool,
 }
 
-/// The kneeling revenant's fate (`revenantFate.js fateModel`).
+/// The kneeling revenant's fate (`src/systems/revenant/revenantFate.js fateModel`).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Fate {
     pub name: String,

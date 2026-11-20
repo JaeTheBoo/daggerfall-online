@@ -1,4 +1,4 @@
-//! `comeSailAwayItems.js`: the boats' parts and deeds - their names, messages, the load's weight repair, the shelf's
+//! `src/systems/comeSailAway/comeSailAwayItems.js`: the boats' parts and deeds - their names, messages, the load's weight repair, the shelf's
 //! UIDs and the shelf's variants. Minting them waits on the template rows 1320/1321, which no crate's table holds.
 //!
 //! Full paths of the JS this module ports: `src/systems/comeSailAway/comeSailAwayItems.js`.

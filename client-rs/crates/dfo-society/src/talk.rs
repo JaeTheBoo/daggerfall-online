@@ -1,4 +1,4 @@
-//! The talk window's rules (`src/systems/talk/talk.js`, `talkTopics.js`; DFU's TalkManager): the compass a "where
+//! The talk window's rules (`src/systems/talk/talk.js`, `src/systems/talk/talkTopics.js`; DFU's TalkManager): the compass a "where
 //! is" answer names, what a townsperson knows, how a tone is taken, and which TEXT.RSC record answers. The words come
 //! from TEXT.RSC by record id; the caller expands them.
 //!

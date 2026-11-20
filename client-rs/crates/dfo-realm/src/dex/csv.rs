@@ -5,7 +5,7 @@ pub use dfo_js::is_space as js_space;
 
 pub use dfo_js::trim as js_trim;
 
-/// dexCsv.js `splitCsvLine`: BestiaryMod.SplitCsvLine over `/(?:^|,)("(?:\\"|[^"])*"|[^,]*)/g`, its empty first
+/// src/systems/enemyExpansion/dexCsv.js `splitCsvLine`: BestiaryMod.SplitCsvLine over `/(?:^|,)("(?:\\"|[^"])*"|[^,]*)/g`, its empty first
 /// cell's double push kept.
 pub fn split_csv_line(line: &str) -> Vec<String> {
     let c: Vec<char> = line.chars().collect();
@@ -56,12 +56,12 @@ pub fn split_csv_line(line: &str) -> Vec<String> {
     out
 }
 
-/// dexCsv.js `splitCsvHeader`: split on `;` or `,`, each `"`-trimmed.
+/// src/systems/enemyExpansion/dexCsv.js `splitCsvHeader`: split on `;` or `,`, each `"`-trimmed.
 pub fn split_csv_header(header: &str) -> Vec<String> {
     header.split([';', ',']).map(|f| f.trim_start_matches('"').trim_end_matches('"').to_string()).collect()
 }
 
-/// dexCsv.js `csvLines`: the lines (CRLF, LF or CR), a leading BOM dropped, no line for a final terminator.
+/// src/systems/enemyExpansion/dexCsv.js `csvLines`: the lines (CRLF, LF or CR), a leading BOM dropped, no line for a final terminator.
 pub fn csv_lines(text: &str) -> Vec<String> {
     let t = text.strip_prefix('\u{feff}').unwrap_or(text);
     let mut lines: Vec<String> = t.replace("\r\n", "\n").split(['\n', '\r']).map(str::to_string).collect();
@@ -71,7 +71,7 @@ pub fn csv_lines(text: &str) -> Vec<String> {
     lines
 }
 
-/// dexCsv.js `parseCsInt`: C#'s int.Parse as the mod calls it.
+/// src/systems/enemyExpansion/dexCsv.js `parseCsInt`: C#'s int.Parse as the mod calls it.
 pub fn parse_cs_int(s: &str, context: &str) -> Result<f64, String> {
     let v = js_trim(s);
     let d = v.strip_prefix(['+', '-']).unwrap_or(v);
@@ -96,7 +96,7 @@ fn bracket_body<'a>(a: &'a str, context: &str) -> Result<&'a str, String> {
     Ok(a)
 }
 
-/// dexCsv.js `parseArrayArg`: `{0,1}`, `[0;1]` or `7,10` as integers, an empty element -1.
+/// src/systems/enemyExpansion/dexCsv.js `parseArrayArg`: `{0,1}`, `[0;1]` or `7,10` as integers, an empty element -1.
 pub fn parse_array_arg(arg: Option<&str>, context: &str) -> Result<Vec<f64>, String> {
     let Some(a) = arg.filter(|a| !a.is_empty()) else { return Ok(Vec::new()) };
     let body = bracket_body(a, context)?;
@@ -123,7 +123,7 @@ fn float_ok(v: &str) -> bool {
     mant_ok && exp_ok
 }
 
-/// dexCsv.js `parseFloatArrayArg`: the same shape, invariant-culture floats.
+/// src/systems/enemyExpansion/dexCsv.js `parseFloatArrayArg`: the same shape, invariant-culture floats.
 pub fn parse_float_array_arg(arg: Option<&str>, context: &str) -> Result<Vec<f64>, String> {
     let Some(a) = arg.filter(|a| !a.is_empty()) else { return Ok(Vec::new()) };
     let body = bracket_body(a, context)?;
@@ -139,7 +139,7 @@ pub fn parse_float_array_arg(arg: Option<&str>, context: &str) -> Result<Vec<f64
         .collect()
 }
 
-/// dexCsv.js `parseBool`: empty false, `true`/`false` in any case, else an error.
+/// src/systems/enemyExpansion/dexCsv.js `parseBool`: empty false, `true`/`false` in any case, else an error.
 pub fn parse_bool(value: Option<&str>, context: &str) -> Result<bool, String> {
     let Some(v) = value.filter(|v| !v.is_empty()) else { return Ok(false) };
     match v.to_lowercase().as_str() {
@@ -149,7 +149,7 @@ pub fn parse_bool(value: Option<&str>, context: &str) -> Result<bool, String> {
     }
 }
 
-/// One row of a table (dexCsv.js `readCsvTable`'s rows).
+/// One row of a table (src/systems/enemyExpansion/dexCsv.js `readCsvTable`'s rows).
 #[derive(Clone, Debug, PartialEq)]
 pub struct CsvRow {
     /// The JS record's `lineNumber`.
@@ -160,7 +160,7 @@ pub struct CsvRow {
     pub tokens: Vec<String>,
 }
 
-/// dexCsv.js `readCsvTable`: the header's fields and every later line split.
+/// src/systems/enemyExpansion/dexCsv.js `readCsvTable`: the header's fields and every later line split.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CsvTable {
     /// The JS record's `fields`.

@@ -3,7 +3,7 @@
 //! and which look a resident wears - their class's in its sprite, a still picture's kind's garments, else the street's
 //! outfit their own sprite wears - each off their own id's seed, so they are one person wherever they are drawn.
 //!
-//! The looks themselves are other ports' (foeBodies.js rosterLook, folkBodies.js folkLookOf, wardrobe.js dressPerson):
+//! The looks themselves are other ports' (src/characters/foeBodies.js rosterLook, src/characters/folkBodies.js folkLookOf, src/characters/wardrobe.js dressPerson):
 //! [`resident_look`] answers which one to build and with what.
 
 use dfo_society::lw_seed::text_seed;
@@ -134,9 +134,9 @@ pub struct Resident {
 /// Which look a resident wears, and what it is built from.
 #[derive(Clone, Debug, PartialEq)]
 pub enum ResidentLook {
-    /// foeBodies.js rosterLook: their class's look in their own race and sex.
+    /// src/characters/foeBodies.js rosterLook: their class's look in their own race and sex.
     Class { mobile_type: u16, gender: &'static str, seed: u32, race: Option<String> },
-    /// wardrobe.js dressPerson: a still picture's kind's garments.
+    /// src/characters/wardrobe.js dressPerson: a still picture's kind's garments.
     Still {
         race: String,
         gender: &'static str,
@@ -145,7 +145,7 @@ pub enum ResidentLook {
         seed: u32,
         cut: Option<&'static str>,
     },
-    /// folkBodies.js folkLookOf: the street's outfit their own sprite wears.
+    /// src/characters/folkBodies.js folkLookOf: the street's outfit their own sprite wears.
     Folk { archive: u16, face: u32, gender: u32, guard: bool, race: String, seed: u32 },
 }
 

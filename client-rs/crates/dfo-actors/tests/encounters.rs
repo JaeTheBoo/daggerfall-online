@@ -1,4 +1,4 @@
-//! Holds `dfo_actors::enemy::encounters` to encounterTables.js and encounterTableDoor.js: replays
+//! Holds `dfo_actors::enemy::encounters` to src/characters/encounterTables.js and src/characters/encounterTableDoor.js: replays
 //! conformance/actors/encounters.mjs.
 
 mod common;

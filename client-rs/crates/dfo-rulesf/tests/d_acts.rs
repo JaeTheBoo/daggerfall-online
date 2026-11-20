@@ -1,4 +1,4 @@
-//! herbAct.js and mineAct.js against the JS: conformance/fixtures/rulesf/d_acts.json.
+//! src/systems/herbAct.js and src/systems/mineAct.js against the JS: conformance/fixtures/rulesf/d_acts.json.
 
 mod common;
 
@@ -139,7 +139,7 @@ fn acts_match_js() {
     });
 }
 
-/// mineAct.js moveGlint and the strike: a NaN die names a glint `st.glint >= 0` never counts, and a die of 1 names
+/// src/systems/mineAct.js moveGlint and the strike: a NaN die names a glint `st.glint >= 0` never counts, and a die of 1 names
 /// no point (the JS throws reading it; here the strike is plain, never a panic).
 #[test]
 fn an_odd_die_names_no_glint() {

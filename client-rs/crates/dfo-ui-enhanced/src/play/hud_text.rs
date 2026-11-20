@@ -1,4 +1,4 @@
-//! The HUD's loose words (`src/ui/enhanced/enhancedHudText.js`, its sheet `enhancedStyle.js` `.hudmid`, `.hudstatus`):
+//! The HUD's loose words (`src/ui/enhanced/enhancedHudText.js`, its sheet `src/ui/enhanced/enhancedStyle.js` `.hudmid`, `.hudstatus`):
 //! the mid-screen label (MidScreenText - "You are now in ...", a mod's own HUD label) at the classic line's height in
 //! the popup's yellow, the prison's line in the court window's colour, and the online status line at the top left.
 //!
@@ -11,7 +11,7 @@ use crate::tones::c;
 
 use super::paint::{gold, ink};
 
-/// The classic panel's native size (`nativePanel.js` NATIVE_W/H).
+/// The classic panel's native size (`src/ui/native/nativePanel.js` NATIVE_W/H).
 pub const NATIVE_W: f64 = 320.0;
 pub const NATIVE_H: f64 = 200.0;
 

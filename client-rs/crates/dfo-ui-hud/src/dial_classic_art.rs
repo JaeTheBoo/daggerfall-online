@@ -222,7 +222,7 @@ pub fn cut_bar_icon(bar: &DfBitmap, palette: &DfPalette, icon: &DialIcon) -> Dia
     }
 }
 
-/// The curse whose head the player wears, if any (systems/vampirism.js `racialOverrideHeadArt`; whether the curse
+/// The curse whose head the player wears, if any (src/systems/vampirism.js `racialOverrideHeadArt`; whether the curse
 /// is live and transformed is the world's to say).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HeadCurse {

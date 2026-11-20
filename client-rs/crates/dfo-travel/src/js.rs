@@ -19,7 +19,7 @@ pub fn is_integer(x: f64) -> bool {
 
 pub use dfo_js::num_str;
 
-/// `textManager.js formatText`'s `{n:00}`: rounded, the zeros' width, the sign in front.
+/// `src/systems/textManager.js formatText`'s `{n:00}`: rounded, the zeros' width, the sign in front.
 pub fn zeros(x: f64, width: usize) -> String {
     let digits = num_str(round(x).abs());
     format!("{}{:0>width$}", if x < 0.0 { "-" } else { "" }, digits)

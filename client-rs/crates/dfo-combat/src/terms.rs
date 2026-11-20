@@ -8,10 +8,10 @@
 use serde_json::{json, Map, Value};
 use std::collections::HashMap;
 
-/// The ways a swing strikes, a `hit` frame's `sw` by place (net/gsWire.js GS_SWING_WAYS).
+/// The ways a swing strikes, a `hit` frame's `sw` by place (src/net/gsWire.js GS_SWING_WAYS).
 pub const GS_SWING_WAYS: [&str; 6] =
     ["StrikeLeft", "StrikeRight", "StrikeDown", "StrikeUp", "StrikeDownLeft", "StrikeDownRight"];
-/// The highest press number (net/gsWire.js GS_PRESS_MAX).
+/// The highest press number (src/net/gsWire.js GS_PRESS_MAX).
 pub const GS_PRESS_MAX: u32 = 0xffff;
 
 /// A swing's terms: its way `sw`, the off hand of a pair `oh`, and a technique `tc` with its press's number `tu`.
@@ -116,7 +116,7 @@ impl Presses {
     }
 }
 
-// ---- bossBlowLaw.js ---------------------------------------------------------------------------------------------------
+// ---- src/net/bossBlowLaw.js ---------------------------------------------------------------------------------------------------
 
 /// The setting's modes, in the order they trust the page less.
 pub const BOSS_BLOWS_MODES: [&str; 3] = ["page", "log", "server"];

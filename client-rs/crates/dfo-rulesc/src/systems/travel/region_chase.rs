@@ -1,4 +1,4 @@
-//! travel/regionChase.js: the chase words a traveller's mark carries to its region (the bands' `bd`, the raiders'
+//! src/systems/travel/regionChase.js: the chase words a traveller's mark carries to its region (the bands' `bd`, the raiders'
 //! `sr`), which of a region's words are mine to hear, and a far chaser's word withdrawn.
 //!
 //! Full paths of the JS this module ports: `src/systems/travel/regionChase.js`.
@@ -9,11 +9,11 @@ use serde_json::{json, Value};
 
 use super::bands::{BANDS_WIRE_MAX, BAND_CELL_PX, BAND_REACH_PX};
 
-/// A chase heard from the region stands this long (two refreshes and a half; wire.js TRAV_SEND_MIN_MS is one).
+/// A chase heard from the region stands this long (two refreshes and a half; src/net/wire.js TRAV_SEND_MIN_MS is one).
 pub const TRAV_BAND_HOLD_MS: f64 = 2.5 * 10_000.0;
 /// The farthest a sender of band words may stand (map pixels) to be heard.
 pub const REGION_BANDS_NEAR_PX: f64 = BAND_REACH_PX + BAND_CELL_PX + 1.0;
-/// The farthest a sender of raider words may stand (seaRaiders.js RAIDER_REACH_PX 12 and RAIDER_CELL_PX 6).
+/// The farthest a sender of raider words may stand (src/systems/seaRaiders.js RAIDER_REACH_PX 12 and RAIDER_CELL_PX 6).
 pub const REGION_RAIDERS_NEAR_PX: f64 = 12.0 + 6.0 + 1.0;
 
 /// The life an id names (`Number` of its last dot's tail).

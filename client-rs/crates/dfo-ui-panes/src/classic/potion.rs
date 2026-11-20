@@ -148,7 +148,7 @@ impl PotionMakerWindow {
         if let Some(p) = &mut self.picker {
             p.hover(vx, vy, held);
         }
-        // shortcut: no item tooltip (toolTip.js is not ported), add it with the tooltip port.
+        // shortcut: no item tooltip (src/ui/toolTip.js is not ported), add it with the tooltip port.
     }
 
     pub fn wheel(&mut self, dir: f64) {

@@ -1,4 +1,4 @@
-//! scenes/superDungeon/sdHost.js, its display side: the collapse's and the fade's readouts over the screen (which one
+//! src/scenes/superDungeon/sdHost.js, its display side: the collapse's and the fade's readouts over the screen (which one
 //! is owed now, and its words). The Hollow's record, its site, its standing in the location index, the found word and
 //! the chat's lines are the hub's and the rule thread's; the omen's light, the map's ring and the rumour are dfo-events
 //! `super_dungeon::omen`'s.
@@ -51,7 +51,7 @@ pub fn sd_fade_readout(left: f64, hour: bool) -> String {
 mod tests {
     use super::*;
 
-    /// Pinned from a Node run of sdHost.js's readouts.
+    /// Pinned from a Node run of src/scenes/superDungeon/sdHost.js's readouts.
     #[test]
     fn readouts_match_the_js() {
         let inf = f64::INFINITY;

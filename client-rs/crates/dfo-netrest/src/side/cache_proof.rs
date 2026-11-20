@@ -8,17 +8,17 @@ use super::aurum_cache::aurum_cache_dungeon_key;
 use super::util::{b64url_decode, text_decode};
 use crate::js::is_safe_integer;
 
-/// cacheProof.js `CACHE_PROOF_V`.
+/// src/net/cacheProof.js `CACHE_PROOF_V`.
 pub const CACHE_PROOF_V: &str = "q1";
-/// cacheProof.js `CACHE_PROOF_TTL_S`: a long dungeon's visit.
+/// src/net/cacheProof.js `CACHE_PROOF_TTL_S`: a long dungeon's visit.
 pub const CACHE_PROOF_TTL_S: f64 = 6.0 * 3600.0;
-/// cacheProof.js `CACHE_PROOF_MAX`: the longest proof read.
+/// src/net/cacheProof.js `CACHE_PROOF_MAX`: the longest proof read.
 pub const CACHE_PROOF_MAX: usize = 400;
-/// cacheProof.js `CACHE_BAY_IDS`: the Bay's pixel ids, under which a map id keys by its low 20 bits.
+/// src/net/cacheProof.js `CACHE_BAY_IDS`: the Bay's pixel ids, under which a map id keys by its low 20 bits.
 pub const CACHE_BAY_IDS: u32 = 500_000;
 const MAP_MAX: f64 = 4_294_967_295.0;
 
-/// cacheProof.js `cacheProofRoomMap`: the map id of a dungeon's room (`dungeon:m<id>` then `.`, `:` or the end).
+/// src/net/cacheProof.js `cacheProofRoomMap`: the map id of a dungeon's room (`dungeon:m<id>` then `.`, `:` or the end).
 pub fn cache_proof_room_map(key: &str) -> Option<f64> {
     let rest = key.strip_prefix("dungeon:m")?;
     let end = rest.find(|c: char| !c.is_ascii_digit()).unwrap_or(rest.len());
@@ -33,7 +33,7 @@ pub fn cache_proof_room_map(key: &str) -> Option<f64> {
     (id <= MAP_MAX).then_some(id)
 }
 
-/// cacheProof.js `cacheProofPlace`: the cache a map id's dungeon holds, `d<id>`. A Bay id keys by its low 20 bits,
+/// src/net/cacheProof.js `cacheProofPlace`: the cache a map id's dungeon holds, `d<id>`. A Bay id keys by its low 20 bits,
 /// a map id past the Bay's whole.
 pub fn cache_proof_place(map_id: Option<f64>) -> Option<String> {
     let m = map_id.filter(|m| is_safe_integer(*m) && *m >= 1.0 && *m <= MAP_MAX)?;
@@ -42,12 +42,12 @@ pub fn cache_proof_place(map_id: Option<f64>) -> Option<String> {
     aurum_cache_dungeon_key(f64::from(if low < CACHE_BAY_IDS { low } else { whole }))
 }
 
-/// cacheProof.js `ID_RE` (identityToken.js): an account id.
+/// src/net/cacheProof.js `ID_RE` (src/net/identityToken.js): an account id.
 fn id_ok(s: &str) -> bool {
     (4..=40).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
 }
 
-/// cacheProof.js `cacheProofValid`: exactly `s`, `m`, `i`, `e` - an account id, a map id, and a span of at most the
+/// src/net/cacheProof.js `cacheProofValid`: exactly `s`, `m`, `i`, `e` - an account id, a map id, and a span of at most the
 /// proof's life.
 pub fn cache_proof_valid(c: &Value) -> bool {
     let Some(m) = c.as_object() else { return false };
@@ -65,7 +65,7 @@ pub fn cache_proof_valid(c: &Value) -> bool {
     e > i && e - i <= CACHE_PROOF_TTL_S
 }
 
-/// cacheProof.js `readCacheProof`: the claims of a proof the page was handed, or None.
+/// src/net/cacheProof.js `readCacheProof`: the claims of a proof the page was handed, or None.
 pub fn read_cache_proof(r: Option<&Value>) -> Option<Value> {
     let r = r?.as_str()?;
     if r.encode_utf16().count() > CACHE_PROOF_MAX {
@@ -80,7 +80,7 @@ pub fn read_cache_proof(r: Option<&Value>) -> Option<Value> {
     cache_proof_valid(&c).then_some(c)
 }
 
-/// cacheProof.js's kept proof: the last a welcome brought, with its room's coffer.
+/// src/net/cacheProof.js's kept proof: the last a welcome brought, with its room's coffer.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct CacheProofKeep {
     kept: Option<(String, String)>,
@@ -92,7 +92,7 @@ impl CacheProofKeep {
         Self::default()
     }
 
-    /// cacheProof.js `keepCacheProof`: keep a welcome's proof for its room, when it is one for that room's dungeon.
+    /// src/net/cacheProof.js `keepCacheProof`: keep a welcome's proof for its room, when it is one for that room's dungeon.
     pub fn keep(&mut self, room: Option<&Value>, proof: Option<&Value>) {
         let room_key = match room {
             None | Some(Value::Null) => String::new(),
@@ -108,7 +108,7 @@ impl CacheProofKeep {
         }
     }
 
-    /// cacheProof.js `cacheProofFor`: the kept proof for cache `id`, or None.
+    /// src/net/cacheProof.js `cacheProofFor`: the kept proof for cache `id`, or None.
     pub fn proof_for(&self, id: &str) -> Option<&str> {
         self.kept.as_ref().filter(|(p, _)| p == id).map(|(_, proof)| proof.as_str())
     }

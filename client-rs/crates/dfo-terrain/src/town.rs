@@ -1,4 +1,4 @@
-//! A town's own outline instead of DFU's rect (world/townShape.js, terrain/terrainTiles.js): the tiles its
+//! A town's own outline instead of DFU's rect (src/world/townShape.js, src/world/terrain/terrainTiles.js): the tiles its
 //! buildings, misc models and flats stand on, a margin about them that wanders on the town's seed, its holes filled.
 //! Only the outline's tiles are stamped; the ground is flattened to it and eased back to the land (blendShapedTerrain);
 //! its tiles over the sea go back to the land (townGroundMask), and a road paves a ring round it (townRoadRing).
@@ -261,7 +261,7 @@ fn location_blocks(loc: &Location, blocks: &BlocksFile) -> Vec<Option<RmbBlock>>
         .collect()
 }
 
-/// townShape.js isWallCarrier.
+/// src/world/townShape.js isWallCarrier.
 fn is_wall_carrier(name: &str) -> bool {
     let u = name.to_ascii_uppercase();
     u.len() > "TESW.RMB".len()

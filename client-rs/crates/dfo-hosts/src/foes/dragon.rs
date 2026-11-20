@@ -1,5 +1,5 @@
-//! The Dwarven Dragon on this screen, its display side (src/scenes/dragonHost.js, dragonViewHost.js and
-//! dragonKeepHost.js): how far it is drawn and heard, its size, what its sprite shows at an instant, where an unfought
+//! The Dwarven Dragon on this screen, its display side (src/scenes/dragonHost.js, src/scenes/dragonViewHost.js and
+//! src/scenes/dragonKeepHost.js): how far it is drawn and heard, its size, what its sprite shows at an instant, where an unfought
 //! dragon flies, the colours of its blows, its voice, and where the camera and a rider's cosmetics sit on a ridden one.
 //! Its fight, its blows' verdicts, the sighting's asks and the keep's calls are rules (dfo-events::dragon).
 
@@ -24,7 +24,7 @@ pub const DRAGON_LATE_MS: f64 = 400.0;
 pub const DRAGON_LINGER_MS: f64 = 300.0;
 /// Its remains' wash once its glow is out.
 pub const REMAINS_WASH: [f64; 3] = [0.42, 0.4, 0.38];
-/// The dragon's mobile id (characters/dwarvenDragonId.js).
+/// The dragon's mobile id (src/characters/dwarvenDragonId.js).
 pub const DWARVEN_DRAGON_ID: u16 = 512;
 
 /// A blow's telegraph colour by its element ("fire", "shock", anything else the plain one).
@@ -162,7 +162,7 @@ pub fn sky_watch_at(t: f64, seed_of: impl Fn(f64) -> Option<f64>) -> Option<SkyW
     None
 }
 
-// dragonViewHost.js: the camera and the rider's cosmetics on a ridden dragon.
+// src/scenes/dragonViewHost.js: the camera and the rider's cosmetics on a ridden dragon.
 
 /// The camera's pivot over the dragon's feet as a share of the drawn sprite's height, and the seat until it is up (m).
 pub const DRAGON_VIEW_SEAT: f64 = 0.75;
@@ -206,7 +206,7 @@ pub fn dragon_aura_lift(h: f64, record: &str) -> f64 {
     (if h > 0.0 { h * dragon_rider_seat_share(record) } else { DRAGON_VIEW_SEAT_M }) - DRAGON_AURA_DROP_M
 }
 
-// dragonKeepHost.js: a tamed dragon where it waits.
+// src/scenes/dragonKeepHost.js: a tamed dragon where it waits.
 
 /// Its press's reach off its body's box, and how far from the eye it is drawn (m).
 pub const DRAGON_KEEP_REACH: f64 = 4.0;

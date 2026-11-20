@@ -292,7 +292,7 @@ impl Machine {
         }
     }
 
-    /// The uid count (`quest.js nextUid`'s counter): the JS keeps one per page, so two machines of one page share it.
+    /// The uid count (`src/systems/quest/quest.js nextUid`'s counter): the JS keeps one per page, so two machines of one page share it.
     pub fn uid_counter(&self) -> u64 {
         self.next_uid
     }

@@ -1,4 +1,4 @@
-//! The account client on the wire: [`Account::call`] runs `accountClient.js` `call` through a [`Transport`] (reqwest
+//! The account client on the wire: [`Account::call`] runs `src/net/accountClient.js` `call` through a [`Transport`] (reqwest
 //! in the game, [`HttpTransport`]), and [`Minter`] runs `accountTokenMinter` - one flight a sign-in, shared by every
 //! room asking while it flies. The laws are `account`'s; this file only waits.
 
@@ -303,14 +303,14 @@ impl Minter {
     }
 }
 
-/// `privateServer.js` privateServer: a private server's loopback relay (a `ws://` address `relayUrl` takes), or None.
+/// `src/net/privateServer.js` privateServer: a private server's loopback relay (a `ws://` address `relayUrl` takes), or None.
 pub fn private_server(url: &str) -> Option<String> {
     crate::rooms::relay_url(url).filter(|u| u.starts_with("ws://"))
 }
 
 const SUBJECT_KEY: &str = "dfo.privateSubject";
 
-/// `privateServer.js` privateSubject: this device's account id on private servers - the kept one when it has the
+/// `src/net/privateServer.js` privateSubject: this device's account id on private servers - the kept one when it has the
 /// shape (`p` and 24 hex), else one made of `fresh` (12 random bytes) and kept, as far as the store lets it.
 pub fn private_subject(store: &dyn crate::identity::Storage, fresh: [u8; 12]) -> String {
     if let Some(kept) = store.get(SUBJECT_KEY) {
@@ -327,7 +327,7 @@ pub fn private_subject(store: &dyn crate::identity::Storage, fresh: [u8; 12]) ->
 type Subject = Box<dyn Fn() -> String + Send + Sync>;
 type ShownName = Box<dyn Fn() -> Value + Send + Sync>;
 
-/// `privateServer.js` privateMinter: a private run signs in at its host - a guest token for this device and the
+/// `src/net/privateServer.js` privateMinter: a private run signs in at its host - a guest token for this device and the
 /// character's name (POST /private/token) - never at the account service. None on any failure, as the account
 /// minter answers, so the session's own retry and refusal paths hold.
 pub struct PrivateMinter {

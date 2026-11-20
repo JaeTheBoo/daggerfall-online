@@ -1,7 +1,7 @@
 //! The weapon machine and the swing's clock: `src/characters/weaponStates.js` (DFU's WeaponManager and FPSWeapon timing
 //! with the port's SWING-LAW, BOW-LAW and pace), `src/combat/swingLaw.js` (what the law reads of the weapon in the hand)
-//! and the swing laws the two Roleplay & Realism mods register (`rriKits.js` rriAnimTimeOverride, `rriRealism.js`
-//! rriMeleeWeaponAnimTime, `rrInstall.js` and `rrRealism.js` rrMeleeWeaponAnimTime).
+//! and the swing laws the two Roleplay & Realism mods register (`src/systems/roleplayRealismItems/rriKits.js` rriAnimTimeOverride, `src/systems/roleplayRealismItems/rriRealism.js`
+//! rriMeleeWeaponAnimTime, `src/systems/roleplayRealism/rrInstall.js` and `src/systems/roleplayRealism/rrRealism.js` rrMeleeWeaponAnimTime).
 //!
 //! The JS machine is a plain object a caller steps every frame; [`WeaponMachine`] is the same record. Its clock asks a
 //! [`SwingCtx`]: the JS reads the wielder off its entity (equip table, live Strength, registered pace modifiers); the
@@ -56,7 +56,7 @@ impl WeaponState {
     pub fn from_name(s: &str) -> Option<Self> {
         WEAPON_STATES.iter().copied().find(|w| w.name() == s)
     }
-    /// The row in an anim table (fpsWeapon.js STATE_INDEX).
+    /// The row in an anim table (src/combat/fpsWeapon.js STATE_INDEX).
     pub fn index(self) -> usize {
         self as usize
     }
@@ -89,7 +89,7 @@ pub const SWING_FRAME_MIN: f64 = 0.09;
 pub const SWING_FRAME_MAX: f64 = 0.4;
 /// The most every pace modifier together quickens a swing (%).
 pub const SWING_PACE_MOST: f64 = 50.0;
-/// RRI's weaponBalance: the speed lost per kilogram of felt weight (rriRealism.js SPEED_REDUCTION_FACTOR).
+/// RRI's weaponBalance: the speed lost per kilogram of felt weight (src/systems/roleplayRealismItems/rriRealism.js SPEED_REDUCTION_FACTOR).
 pub const SPEED_REDUCTION_FACTOR: f64 = 3.4;
 
 /// WeaponManager.cs: the longest gesture.
@@ -184,14 +184,14 @@ pub fn classic_frame_seconds(live_speed: f64) -> f64 {
     (3.0 * (115.0 - live_speed)) / CLASSIC_FRAME_UPDATE
 }
 
-/// The weapon in the hand, as swingLaw.js and the two mods read it off the equip table.
+/// The weapon in the hand, as src/combat/swingLaw.js and the two mods read it off the equip table.
 #[derive(Clone, Debug, PartialEq)]
 pub struct HandWeapon {
     /// Its template's base weight (kg).
     pub weight: f64,
-    /// It takes both hands (equipTable.js ITEM_HANDS.Both).
+    /// It takes both hands (src/characters/equipTable.js ITEM_HANDS.Both).
     pub two_handed: bool,
-    /// The family it swings with (techniqueRoster.js techniqueFamily), e.g. "shortBlade".
+    /// The family it swings with (src/combat/technique/techniqueRoster.js techniqueFamily), e.g. "shortBlade".
     pub family: Option<String>,
 }
 
@@ -200,20 +200,20 @@ pub struct HandWeapon {
 pub enum AnimLaw {
     /// No override answers: SWING-LAW.
     Port,
-    /// Roleplay & Realism: Items' weaponBalance is on (rriKits.js rriAnimTimeOverride).
+    /// Roleplay & Realism: Items' weaponBalance is on (src/systems/roleplayRealismItems/rriKits.js rriAnimTimeOverride).
     ItemsBalance,
-    /// Roleplay & Realism's weaponSpeed is on and Items' weaponBalance off (rrInstall.js).
+    /// Roleplay & Realism's weaponSpeed is on and Items' weaponBalance off (src/systems/roleplayRealism/rrInstall.js).
     RealismSpeed,
 }
 
 /// The wielder the swing's clock reads (the JS `ctx.entity` and what is read off it).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Wielder {
-    /// The live Strength (statMods.js liveStat).
+    /// The live Strength (src/systems/statMods.js liveStat).
     pub strength: f64,
     /// The weapon in the swinging hand, None for an empty hand.
     pub item: Option<HandWeapon>,
-    /// What each registered pace modifier answers (percent; weaponMastery.js, martialPowers.js).
+    /// What each registered pace modifier answers (percent; src/systems/weaponMastery.js, src/systems/martialPowers.js).
     pub pace: Vec<f64>,
     /// The law that answers.
     pub law: AnimLaw,
@@ -222,13 +222,13 @@ pub struct Wielder {
 /// The swing's ctx: `{ entity, weaponType, usingRightHand }` with the entity's numbers read.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SwingCtx {
-    /// The machine's weapon type (fpsWeapon.js WEAPON_TYPES).
+    /// The machine's weapon type (src/combat/fpsWeapon.js WEAPON_TYPES).
     pub weapon_type: i64,
     /// The wielder, None for one the port does not know (a foe's machine, a peer's walker).
     pub wielder: Option<Wielder>,
 }
 
-/// What swingLaw.js readSwing answers.
+/// What src/combat/swingLaw.js readSwing answers.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SwingRead {
     /// The machine's weapon type.
@@ -245,7 +245,7 @@ pub struct SwingRead {
     pub short_blade: bool,
 }
 
-/// swingLaw.js readSwing: what the swing law reads of a wielder.
+/// src/combat/swingLaw.js readSwing: what the swing law reads of a wielder.
 pub fn read_swing(weapon_type: i64, wielder: &Wielder) -> SwingRead {
     let bare = wielder.item.is_none() || weapon_type == weapon_type::MELEE || weapon_type == weapon_type::WERECREATURE;
     let family = if weapon_type == weapon_type::WERECREATURE {
@@ -291,7 +291,7 @@ fn is_melee_hand(ctx: &SwingCtx, w: &Wielder) -> bool {
     ctx.weapon_type == weapon_type::MELEE || w.item.is_none()
 }
 
-/// rriRealism.js rriMeleeWeaponAnimTime through rriKits.js rriAnimTimeOverride.
+/// src/systems/roleplayRealismItems/rriRealism.js rriMeleeWeaponAnimTime through src/systems/roleplayRealismItems/rriKits.js rriAnimTimeOverride.
 fn items_balance(live_speed: f64, ctx: &SwingCtx, w: &Wielder) -> f64 {
     let melee = is_melee_hand(ctx, w);
     let adjusted = match (&w.item, melee) {
@@ -309,7 +309,7 @@ fn items_balance(live_speed: f64, ctx: &SwingCtx, w: &Wielder) -> f64 {
     swing_frame_seconds(adjusted, 1.0, swing_handling(ctx.weapon_type, item.is_some_and(|i| i.two_handed), short))
 }
 
-/// rrRealism.js rrMeleeWeaponAnimTime as rrInstall.js asks it.
+/// src/systems/roleplayRealism/rrRealism.js rrMeleeWeaponAnimTime as src/systems/roleplayRealism/rrInstall.js asks it.
 fn realism_speed(live_speed: f64, ctx: &SwingCtx, w: &Wielder) -> f64 {
     let read = read_swing(ctx.weapon_type, w);
     let both = w.item.as_ref().is_some_and(|i| i.two_handed);

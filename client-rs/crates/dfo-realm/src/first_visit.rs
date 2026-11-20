@@ -5,7 +5,7 @@
 use serde_json::Value;
 use std::collections::HashMap;
 
-/// `formats/fnv1a.js fnv1a`: FNV-1a 32 over bytes, continuing from `h`.
+/// `src/formats/fnv1a.js fnv1a`: FNV-1a 32 over bytes, continuing from `h`.
 pub fn fnv1a(bytes: &[u8], mut h: u32) -> u32 {
     for b in bytes {
         h ^= u32::from(*b);
@@ -34,7 +34,7 @@ pub fn base36(mut n: u64) -> String {
 
 const SAMPLE: usize = 64 * 1024;
 
-/// `firstVisitStore.js bytesStamp`: the length and FNV-1a over the first and last 64 KB; `None` for no bytes.
+/// `src/systems/firstVisit/firstVisitStore.js bytesStamp`: the length and FNV-1a over the first and last 64 KB; `None` for no bytes.
 pub fn bytes_stamp(bytes: &[u8]) -> Option<String> {
     if bytes.is_empty() {
         return None;
@@ -44,12 +44,12 @@ pub fn bytes_stamp(bytes: &[u8]) -> Option<String> {
     Some(format!("{}.{}", base36(bytes.len() as u64), base36(u64::from(fnv1a(tail, fnv1a(head, FNV_START))))))
 }
 
-/// `firstVisitStore.js textStamp`: the parts (JS's `String(p ?? '')` each) joined by U+0001, FNV-1a over UTF-8.
+/// `src/systems/firstVisit/firstVisitStore.js textStamp`: the parts (JS's `String(p ?? '')` each) joined by U+0001, FNV-1a over UTF-8.
 pub fn text_stamp(parts: &[&str]) -> String {
     base36(u64::from(fnv1a(parts.join("\u{1}").as_bytes(), FNV_START)))
 }
 
-/// `firstVisitStore.js firstVisitPin`: the cache's generated pin (8 hex digits), or the JS's refusal.
+/// `src/systems/firstVisit/firstVisitStore.js firstVisitPin`: the cache's generated pin (8 hex digits), or the JS's refusal.
 pub fn first_visit_pin<'a>(cache: &str, pins: &'a HashMap<String, String>) -> Result<&'a str, String> {
     match pins.get(cache) {
         Some(p) if p.len() == 8 && p.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)) => Ok(p),
@@ -59,7 +59,7 @@ pub fn first_visit_pin<'a>(cache: &str, pins: &'a HashMap<String, String>) -> Re
     }
 }
 
-/// `firstVisitStore.js staleKey`: a stored key of `scope` that is not `keep`.
+/// `src/systems/firstVisit/firstVisitStore.js staleKey`: a stored key of `scope` that is not `keep`.
 pub fn stale_key(key: &str, scope: &str, keep: &str) -> bool {
     key.starts_with(scope) && key != keep
 }
@@ -71,7 +71,7 @@ pub trait AnswerStore {
     fn sweep(&mut self, scope: &str, keep: &str);
 }
 
-/// `firstVisitStore.js keepAnswer`: write, and only a landed write sweeps the scope's older keys.
+/// `src/systems/firstVisit/firstVisitStore.js keepAnswer`: write, and only a landed write sweeps the scope's older keys.
 pub fn keep_answer(store: &mut dyn AnswerStore, key: &str, value: &Value, scope: &str) -> bool {
     if !store.set(key, value) {
         return false;
@@ -80,7 +80,7 @@ pub fn keep_answer(store: &mut dyn AnswerStore, key: &str, value: &Value, scope:
     true
 }
 
-/// `firstVisitStore.js keptAnswer`: the stored answer when `accept` takes it, else `build()`'s, kept when taken.
+/// `src/systems/firstVisit/firstVisitStore.js keptAnswer`: the stored answer when `accept` takes it, else `build()`'s, kept when taken.
 /// Answers `(value, cached)`; `value` is `None` only when `build` answered none.
 pub fn kept_answer(
     store: Option<&mut dyn AnswerStore>,

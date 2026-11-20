@@ -1,5 +1,5 @@
-//! The generator group's wire leaves against the JS (conformance/loot/gen-wire.mjs): grantUid.js, serverBodies.js,
-//! lifeAdds.js and net/bodyLoot.js.
+//! The generator group's wire leaves against the JS (conformance/loot/gen-wire.mjs): src/systems/loot/grantUid.js, src/systems/loot/serverBodies.js,
+//! src/systems/loot/lifeAdds.js and src/net/bodyLoot.js.
 mod common;
 
 use dfo_items::law::NoArena;

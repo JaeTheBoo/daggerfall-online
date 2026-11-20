@@ -1,7 +1,7 @@
 //! The stats card's resistances (`src/ui/statsCard.js` RESIST_ROWS, resistanceRows) and the saving throw's chance they
 //! read (`src/systems/spellcast.js` savingChance, careerTolerance, spellHasFlags, elementalResistanceChance): DFU's
 //! FormulaHelper.SavingThrow folds, the port's resistance channel and its live willpower. The live willpower
-//! (statMods.js liveStat), the race's flags (races.js) and the worn resistances (entityMods.js entityResistMod's
+//! (src/systems/statMods.js liveStat), the race's flags (src/systems/races.js) and the worn resistances (src/systems/entityMods.js entityResistMod's
 //! `resist` table) are other crates' readers, handed in as [`SaveTarget`].
 
 use serde_json::Value;

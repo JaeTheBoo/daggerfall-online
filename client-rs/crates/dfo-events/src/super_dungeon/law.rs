@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use super::front;
 
-/// The hub's record of one Hollow (net/wire.js `SdRecord`): its slot, its phase word, its region, when it rose, when it
+/// The hub's record of one Hollow (src/net/wire.js `SdRecord`): its slot, its phase word, its region, when it rose, when it
 /// fades unbeaten, when the next may rise, and what its finding, entering and fall stamped.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct SdRecord {
@@ -37,9 +37,9 @@ pub struct SdRecord {
     pub n: Option<f64>,
 }
 
-/// net/wire.js `SD_LANE_SPAN`: lane `t`'s slots are `t * SD_LANE_SPAN + 1`, `+ 2` ...
+/// src/net/wire.js `SD_LANE_SPAN`: lane `t`'s slots are `t * SD_LANE_SPAN + 1`, `+ 2` ...
 pub const SD_LANE_SPAN: f64 = 10_000_000.0;
-/// net/wire.js `SITE_EVENT_LANES`: the lanes that keep a Hollow.
+/// src/net/wire.js `SITE_EVENT_LANES`: the lanes that keep a Hollow.
 pub const SD_LANES: [f64; 9] = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0];
 /// The lane slot `s` is on.
 pub fn sd_lane_of(s: f64) -> f64 {
@@ -71,7 +71,7 @@ pub const SD_FOUND_RADIUS_M: f64 = 160.0;
 /// How near the Hollow's door a player stands to find it, metres, and how often a finder says it again.
 pub const SD_FOUND_NEAR_M: f64 = 25.0;
 pub const SD_FOUND_RESEND_MS: f64 = 15_000.0;
-/// The Hollows that stand past the Bay at once, at most (net/frontLaw.js `FRONT_PER_DAY`).
+/// The Hollows that stand past the Bay at once, at most (src/net/frontLaw.js `FRONT_PER_DAY`).
 pub const SD_FRONT_HOLLOWS: usize = front::FRONT_PER_DAY;
 
 /// Where a record's Hollow stands in its life at `now`: its own phase word until its time runs out, then `gone`.
@@ -98,7 +98,7 @@ pub fn sd_marked(phase: &str) -> bool {
     matches!(phase, "found" | "fell")
 }
 
-/// The first instant from `now` on at which lane `lane` may raise a Hollow (net/frontLaw.js's turn).
+/// The first instant from `now` on at which lane `lane` may raise a Hollow (src/net/frontLaw.js's turn).
 pub fn sd_front_from(now: f64, lane: f64) -> f64 {
     let day = front::front_day_of_minute(front::shared_classic_minutes(now));
     let next = front::front_next_day(day, lane);

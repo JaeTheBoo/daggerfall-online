@@ -1,4 +1,4 @@
-//! The seats' book's own pure parts (`src/net/townSeatBook.js`, `net/seatLive.js`): a moderator's chat words for the
+//! The seats' book's own pure parts (`src/net/townSeatBook.js`, `src/net/seatLive.js`): a moderator's chat words for the
 //! registry and the week's battle, and the page's clock of a dungeon room's named seat. The book's reads and asks ride
 //! dfo-net's account routes (accountSeats.*); whether a player may strike or void is the service's question.
 
@@ -57,7 +57,7 @@ pub struct SeatClock {
     frame_at: Option<f64>,
 }
 impl SeatClock {
-    /// A clock of `stale_ms` patience (wire.js FOES_STALE_MS by default).
+    /// A clock of `stale_ms` patience (src/net/wire.js FOES_STALE_MS by default).
     pub fn new(stale_ms: f64) -> Self {
         SeatClock { stale_ms, heard_at: f64::NEG_INFINITY, frame_at: None }
     }

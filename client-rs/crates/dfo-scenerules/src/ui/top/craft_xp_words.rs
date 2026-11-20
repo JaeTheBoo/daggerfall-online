@@ -1,7 +1,7 @@
 //! What a craft pays, said where it is earned (`src/ui/craftXpWords.js`): a station's XP line for a recipe, the
 //! crafter's limit's and Master's lines, the rule line of the crafts above Journeyman, and the craft's word after the
 //! service's answer. The service credits the XP; these lines say what it will credit. A recipe's facts that live in
-//! `net/recipeLaw.js` (made wholly of counter goods, its first-make XP, whether that first pays) come from the host
+//! `src/net/recipeLaw.js` (made wholly of counter goods, its first-make XP, whether that first pays) come from the host
 //! as `RecipeFacts`; the XP law (`craftXp`, `scaleXp`, `creditedXp`) is dfo-magic's, dfo-powers' and dfo-trades'.
 
 use dfo_magic::alchemy::craft_xp;
@@ -26,7 +26,7 @@ pub struct CraftPay {
     pub pct: f64,
 }
 
-/// A recipe's facts from recipeLaw.js: its tier, `counterMade(r)`, `firstCraftXp(r, true)` and `firstCraftPays(r)`.
+/// A recipe's facts from src/net/recipeLaw.js: its tier, `counterMade(r)`, `firstCraftXp(r, true)` and `firstCraftPays(r)`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RecipeFacts {
     pub tier: f64,

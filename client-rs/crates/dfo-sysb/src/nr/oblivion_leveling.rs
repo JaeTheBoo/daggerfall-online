@@ -16,7 +16,7 @@ pub const LEVELING_CLASSIC: &str = "classic";
 pub const LEVELING_VIRTUE: &str = "virtue";
 /// Online characters level the classic way.
 pub const ONLINE_LEVELING_SYSTEM: &str = LEVELING_CLASSIC;
-/// chargen.js `STAT_KEYS_ORDER`.
+/// src/systems/chargen.js `STAT_KEYS_ORDER`.
 pub const STAT_KEYS_ORDER: [&str; 8] =
     ["strength", "intelligence", "willpower", "agility", "endurance", "personality", "speed", "luck"];
 

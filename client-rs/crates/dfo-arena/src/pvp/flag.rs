@@ -11,7 +11,7 @@ use super::js::{ceil, max, min, num_of, num_value, round, truthy};
 use super::text::Text;
 use super::villain::is_villain;
 
-/// `PVP_FLAG` (pvpFlag.js): the lock after a PvP blow, the level the flag opens at, how often the referee says aggro.
+/// `PVP_FLAG` (src/systems/wild/pvpFlag.js): the lock after a PvP blow, the level the flag opens at, how often the referee says aggro.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct PvpFlagConsts {
     /// The combat lock, ms.
@@ -305,7 +305,7 @@ impl PvpFlagHost {
                 if is_me(g.get("by")) || is_me(g.get("to")) {
                     self.fight_at = ctx.now;
                     self.was_lock = true;
-                    // the struck gear's powers (combat/pvpGearPowers.js pvpGearStruck) are the combat module's
+                    // the struck gear's powers (src/combat/pvpGearPowers.js pvpGearStruck) are the combat module's
                     let foe = if is_me(g.get("by")) { to.clone() } else { by.clone() };
                     self.foes.insert(foe, self.fight_at);
                     let d = g.get("d").cloned().unwrap_or(Value::Null);

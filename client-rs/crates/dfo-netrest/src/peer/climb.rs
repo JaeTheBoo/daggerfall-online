@@ -7,38 +7,38 @@ use serde_json::{json, Value};
 use super::util::{finite, get, int_of, jnum, truthy};
 use crate::js::jsmath::{cos, sin};
 
-/// peerClimb.js `PEER_CLIMB`: the wire's climb states (`cl`).
+/// src/net/peer/peerClimb.js `PEER_CLIMB`: the wire's climb states (`cl`).
 pub const HANG: i32 = 1;
 /// The face of a wall.
 pub const FACE: i32 = 2;
 /// A move in flight.
 pub const MOVE: i32 = 3;
 
-/// climbSounds.js `CLIMB_SOUND` volumes the peer cues read.
+/// src/player/climb/climbSounds.js `CLIMB_SOUND` volumes the peer cues read.
 const GRAB: f64 = 0.6;
 const CATCH_BASE: f64 = 0.5;
 const LET_GO: f64 = 0.22;
 const PULL: f64 = 0.55;
-/// parkour.js PARKOUR_UP_GAP, PARKOUR_BODY_RADIUS + PARKOUR_HANG_GAP (climbPose.js POSE.FACE_BACK), PARKOUR_HANG_DROP.
+/// src/player/parkour.js PARKOUR_UP_GAP, PARKOUR_BODY_RADIUS + PARKOUR_HANG_GAP (src/player/climb/climbPose.js POSE.FACE_BACK), PARKOUR_HANG_DROP.
 const UP_GAP: f64 = 0.04;
 const FACE_BACK: f64 = 0.35 + UP_GAP;
 const HANG_DROP: f64 = 1.8;
-/// wire.js `CLIMB_MOVE_KINDS`: a move's kind by `ck - 1`.
+/// src/net/wire.js `CLIMB_MOVE_KINDS`: a move's kind by `ck - 1`.
 pub const CLIMB_MOVE_KINDS: [&str; 8] = ["catch", "reach", "mantle", "vault", "lower", "corner", "leap", "wallrun"];
 
-/// peerClimb.js `PEER_CUE_MS`: the least time between one peer's climb cues.
+/// src/net/peer/peerClimb.js `PEER_CUE_MS`: the least time between one peer's climb cues.
 pub const PEER_CUE_MS: f64 = 150.0;
-/// peerClimb.js `PEER_RHYTHM_MS`: the least time between its hands' and boots' sounds.
+/// src/net/peer/peerClimb.js `PEER_RHYTHM_MS`: the least time between its hands' and boots' sounds.
 pub const PEER_RHYTHM_MS: f64 = 100.0;
-/// peerClimb.js `PEER_MOVE_DUR`: the time a move without its `cd` is taken to last (s).
+/// src/net/peer/peerClimb.js `PEER_MOVE_DUR`: the time a move without its `cd` is taken to last (s).
 pub const PEER_MOVE_DUR: f64 = 0.9;
 
-/// peerClimb.js `peerClimbing`: is this drawn pose on the climb.
+/// src/net/peer/peerClimb.js `peerClimbing`: is this drawn pose on the climb.
 pub fn peer_climbing(shown: Option<&Value>) -> bool {
     int_of(shown, "cl") > 0
 }
 
-/// peerClimb.js `peerBodyYaw`: the climb's facing (`cw`) on the wall, the pose's own `yaw` otherwise (as the pose
+/// src/net/peer/peerClimb.js `peerBodyYaw`: the climb's facing (`cw`) on the wall, the pose's own `yaw` otherwise (as the pose
 /// holds it, any value).
 pub fn peer_body_yaw(shown: Option<&Value>) -> Value {
     match finite(get(shown, "cw")) {
@@ -47,12 +47,12 @@ pub fn peer_body_yaw(shown: Option<&Value>) -> Value {
     }
 }
 
-/// peerClimb.js `peerMoving`: the move bit, never on the wall nor seated.
+/// src/net/peer/peerClimb.js `peerMoving`: the move bit, never on the wall nor seated.
 pub fn peer_moving(shown: Option<&Value>) -> bool {
     truthy(get(shown, "mv")) && !peer_climbing(shown) && !truthy(get(shown, "st"))
 }
 
-/// peerClimb.js `peerClimbCues`: the `[sound, volume]` pairs a change of climb state sounds (0 off the wall).
+/// src/net/peer/peerClimb.js `peerClimbCues`: the `[sound, volume]` pairs a change of climb state sounds (0 off the wall).
 pub fn peer_climb_cues(was: i32, now: i32) -> Vec<(&'static str, f64)> {
     if was == now {
         return vec![];
@@ -76,7 +76,7 @@ pub fn peer_climb_cues(was: i32, now: i32) -> Vec<(&'static str, f64)> {
     vec![("grab", GRAB * 0.75)]
 }
 
-/// A move rebuilt from its start (peerClimb.js `peerMove`'s record).
+/// A move rebuilt from its start (src/net/peer/peerClimb.js `peerMove`'s record).
 #[derive(Clone, Debug, PartialEq)]
 pub struct PeerMove {
     /// The move's kind (a `CLIMB_MOVE_KINDS` name).
@@ -114,7 +114,7 @@ impl PeerMove {
     }
 }
 
-/// peerClimb.js `peerMove`: a move rebuilt from its start (`from`, facing `fwd`), its lip `rise` metres over it (a
+/// src/net/peer/peerClimb.js `peerMove`: a move rebuilt from its start (`from`, facing `fwd`), its lip `rise` metres over it (a
 /// hang's when unknown), and its time.
 pub fn peer_move(kind: &str, from: [f64; 3], fwd: [f64; 3], rise: Option<f64>, dur: f64) -> PeerMove {
     let rise = rise.filter(|r| r.is_finite());
@@ -151,7 +151,7 @@ pub fn peer_move(kind: &str, from: [f64; 3], fwd: [f64; 3], rise: Option<f64>, d
     m
 }
 
-/// peerClimb.js `PeerClimbTrack`: one body's climb, a move rebuilt once as it begins.
+/// src/net/peer/peerClimb.js `PeerClimbTrack`: one body's climb, a move rebuilt once as it begins.
 #[derive(Clone, Debug, Default)]
 pub struct PeerClimbTrack {
     /// The move in flight, if any.
@@ -177,7 +177,7 @@ impl PeerClimbTrack {
         Self::default()
     }
 
-    /// peerClimb.js `input`: this frame's snapshot (None off the wall), as the JS's record. `floor_gap` is
+    /// src/net/peer/peerClimb.js `input`: this frame's snapshot (None off the wall), as the JS's record. `floor_gap` is
     /// `floorGapAt(collider, feet)` (infinity with no collider).
     pub fn input(
         &mut self,

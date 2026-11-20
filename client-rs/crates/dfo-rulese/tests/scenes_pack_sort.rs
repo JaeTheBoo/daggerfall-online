@@ -1,4 +1,4 @@
-//! packSort.js sortedItems and sortInPlace against the JS: conformance/fixtures/rulese/scenes_pack_sort.json.
+//! src/ui/packSort.js sortedItems and sortInPlace against the JS: conformance/fixtures/rulese/scenes_pack_sort.json.
 
 mod common;
 

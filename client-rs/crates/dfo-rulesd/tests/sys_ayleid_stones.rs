@@ -1,4 +1,4 @@
-//! ayleidStones.js: the two stones used, against the JS.
+//! src/systems/ayleidStones.js: the two stones used, against the JS.
 
 mod common;
 mod netkit;

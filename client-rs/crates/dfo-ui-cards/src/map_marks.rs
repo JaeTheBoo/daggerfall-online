@@ -1,4 +1,4 @@
-//! Marks on the world maps' ink (vendor/vendorMapMark.js, witnessMapMark.js, lodeMapMark.js): the trader waypoint's
+//! Marks on the world maps' ink (src/ui/vendor/vendorMapMark.js, src/ui/witnessMapMark.js, src/ui/lodeMapMark.js): the trader waypoint's
 //! ring, post and coin; the witnessed ground's wash; the motherlodes' rings and words. They paint on dfo-ui-world's
 //! CPU canvas, in the map's view; text (the coin's label) is answered as a place for the caller's text pass.
 

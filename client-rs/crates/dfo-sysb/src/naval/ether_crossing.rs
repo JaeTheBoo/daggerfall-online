@@ -10,7 +10,7 @@ pub const CROSS_DAYS: f64 = 3.0;
 pub const CROSS_CHECK_S: f64 = 0.5;
 pub const CROSS_WALK_MS: f64 = 4.0;
 pub const ROW_CHARS: usize = 56;
-/// ethericSea.js: the crossing's line, reaches, margin and the home waters.
+/// src/world/ethericSea.js: the crossing's line, reaches, margin and the home waters.
 pub const CROSS_X: f64 = 230.0;
 pub const CROSS_LAND_PX: f64 = 20.0;
 pub const CROSS_SEA_PX: f64 = 20.0;
@@ -18,13 +18,13 @@ pub const ETHER_MARGIN: f64 = 64.0;
 pub const HOME_WATERS: (f64, f64) = (180.0, 300.0);
 pub const ETHER_WORD: &str = "Eltheric";
 pub const ETHER_SEA_NAME: &str = "the Eltheric Ocean";
-/// Native world units a map pixel (seaRaiders.js `NATIVE_PIXEL`).
+/// Native world units a map pixel (src/systems/seaRaiders.js `NATIVE_PIXEL`).
 pub const NATIVE_PIXEL: f64 = 32768.0;
 pub const CROSS_STALE: &str = "The moment has passed. Return to the crossing waters to be asked again.";
 pub const CROSS_FAILED: &str = "The crossing failed. You are back where you started.";
 pub const CROSS_HOSTILE: &str = "Not with an enemy at your heels.";
 
-/// ethericSea.js `inEtherLaw`: in the box or its margin.
+/// src/world/ethericSea.js `inEtherLaw`: in the box or its margin.
 pub fn in_ether_law(x: f64, y: f64) -> bool {
     x >= ETHER_BOX.0 - ETHER_MARGIN
         && x < ETHER_BOX.1 + ETHER_MARGIN
@@ -32,7 +32,7 @@ pub fn in_ether_law(x: f64, y: f64) -> bool {
         && y < ETHER_BOX.3 + ETHER_MARGIN
 }
 
-/// ethericSea.js `crossingWaters`: a measure nobody took (`None`, NaN) is none.
+/// src/world/ethericSea.js `crossingWaters`: a measure nobody took (`None`, NaN) is none.
 pub fn crossing_waters(x: f64, y: f64, land_px: Option<f64>, sea_px: f64) -> bool {
     !in_ether_law(x, y) && x < CROSS_X && land_px.is_some_and(|l| l >= CROSS_LAND_PX) && sea_px >= CROSS_SEA_PX
 }

@@ -5,7 +5,7 @@
 use crate::heat_act::{int_of, press_lead};
 use crate::js::jsmath;
 
-/// `recipeLaw.js` FACET_ACT.
+/// `src/net/recipeLaw.js` FACET_ACT.
 pub const FACETS: f64 = 3.0;
 pub const GEM_FACETS: f64 = 5.0;
 pub const DEG_PER_S: f64 = 60.0;

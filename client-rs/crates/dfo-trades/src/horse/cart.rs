@@ -315,11 +315,11 @@ impl FollowVisual for StationaryHorseVisual {
     }
 }
 
-// ---- the parked wagon's box collider (horseCartPool.js) ----
+// ---- the parked wagon's box collider (src/scenes/horseCartPool.js) ----
 
 /// How far a capsule must reach into the box before the box is not stood (m).
 pub const CAPSULE_BOX_SKIN: f64 = 0.05;
-/// EnsureUsableBoundsSize (wagon41214.js usableBounds): an axis thinner than 10 cm stands 10 cm about its middle.
+/// EnsureUsableBoundsSize (src/systems/wagon/wagon41214.js usableBounds): an axis thinner than 10 cm stands 10 cm about its middle.
 pub fn usable_bounds(min: V3, max: V3) -> (V3, V3) {
     let (mut lo, mut hi) = (min, max);
     for a in 0..3 {

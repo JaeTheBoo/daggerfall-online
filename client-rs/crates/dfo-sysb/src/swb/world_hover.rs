@@ -3,7 +3,7 @@
 //! The activation race decides who won the pick; this decides what the winner is called. The frame (`HoverFrame`)
 //! is what the plaque paints, the selection fold (`next_selection`) is quick loot's highlight, and the window
 //! (`plaque_window`) is the rows the plaque draws of a long pile. A pile row's name, tier and owner are the item
-//! rules' (itemInfo.js itemNameParts, lootRarity.js rarityAttr, roomLoot.js isPersonalLoot): the host hands them
+//! rules' (src/systems/item/itemInfo.js itemNameParts, src/systems/loot/lootRarity.js rarityAttr, src/systems/roomLoot.js isPersonalLoot): the host hands them
 //! in as a `RowOf`.
 
 use serde_json::Value;

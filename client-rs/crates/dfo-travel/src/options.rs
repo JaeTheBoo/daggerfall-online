@@ -451,7 +451,7 @@ pub struct PlaceBox {
     pub cz: f64,
 }
 
-/// Whether a click stands in a place's own middle (travelPathMode.js pickNearPlaceMiddle).
+/// Whether a click stands in a place's own middle (src/systems/travel/travelPathMode.js pickNearPlaceMiddle).
 pub fn pick_near_place_middle(p: NativePt, r: &PlaceBox, grow: f64) -> bool {
     let hx = 0f64.js_max((r.max_x - r.min_x) / 2.0 - grow);
     let hz = 0f64.js_max((r.max_z - r.min_z) / 2.0 - grow);

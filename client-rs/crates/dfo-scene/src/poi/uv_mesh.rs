@@ -546,7 +546,7 @@ pub fn project_box(s: &mut UvSession, faces: &[usize]) {
     }
 }
 
-/// world/mat4.js wrapAngle: into (-pi, pi].
+/// src/world/mat4.js wrapAngle: into (-pi, pi].
 fn wrap_angle(a: f64) -> f64 {
     let tau = 2.0 * std::f64::consts::PI;
     let mut r = a % tau;

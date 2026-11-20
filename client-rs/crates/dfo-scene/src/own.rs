@@ -47,7 +47,7 @@ pub struct OwnBake {
     pub places: Vec<OwnPlace>,
     pub blocks: HashMap<String, RmbBlock>,
     pub models: HashMap<u32, ModelMesh>,
-    /// The models the hosts never swap the climate's pictures on (customModels.js isClimateFreeModel).
+    /// The models the hosts never swap the climate's pictures on (src/world/customModels.js isClimateFreeModel).
     pub climate_free: HashSet<u32>,
     pub textures: HashMap<TexKey, SceneTexture>,
 }

@@ -1,4 +1,4 @@
-//! A lone page's sleep (`net/loneSleep.js`), the pure part: whether a relay keeps lone poses, whether a page is alone
+//! A lone page's sleep (`src/net/loneSleep.js`), the pure part: whether a relay keeps lone poses, whether a page is alone
 //! in its room and may hold its poses, whether a fight moved, and what the next pose does. The session's own wiring
 //! (its sockets, halo and welcomes) stays the host's: it hands in what the JS reads off the session.
 
@@ -6,7 +6,7 @@ use serde_json::Value;
 
 use crate::js::to_int32;
 
-/// `LONE_RELAY_MIN` (wire.js WORLD_WIDE_RELAY_MIN): the first relay that keeps lone poses.
+/// `LONE_RELAY_MIN` (src/net/wire.js WORLD_WIDE_RELAY_MIN): the first relay that keeps lone poses.
 pub const LONE_RELAY_MIN: f64 = 276.0;
 /// `LONE_POSE_MS`: a lone page still sends a pose this often.
 pub const LONE_POSE_MS: f64 = 60_000.0;

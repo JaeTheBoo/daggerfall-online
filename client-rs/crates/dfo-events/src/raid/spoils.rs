@@ -1,5 +1,5 @@
 //! A town's thanks (`src/systems/raidSpoils.js`): the gold, the pool's keys and the words. The pieces are rolled by the
-//! loot ladder (`gateSpoils.js`, `lootRarity.js`), which the Rust client does not mint; the gold is the seed's first
+//! loot ladder (`src/systems/gate/gateSpoils.js`, `src/systems/loot/lootRarity.js`), which the Rust client does not mint; the gold is the seed's first
 //! draw, so it is here.
 
 use crate::js::round;

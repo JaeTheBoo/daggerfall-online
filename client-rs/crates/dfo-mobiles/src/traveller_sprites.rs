@@ -1,7 +1,7 @@
 //! The living world's travellers on the roads as they are drawn (src/world/travellerSprites.js
 //! `createTravellerSprites`): a body a key, armed in its class's sprite where it has one, else its own outfit, or a
 //! still picture (the fallen, a camp's fire); under the Overworld each fades in and out by its distance
-//! (bandSprites.js `bandSpriteReach`, `stepBandAlpha`). Each sync hands back the frame's drawn quads and talk seats.
+//! (src/world/bandSprites.js `bandSpriteReach`, `stepBandAlpha`). Each sync hands back the frame's drawn quads and talk seats.
 //!
 //! **Departures:** the archives' record sizes come in through `sizes_landed` (the JS awaits its texture loads); the
 //! body's talk seed and its fall's pose come with the row (dfo-society's seeds, which this crate does not reach). The
@@ -14,7 +14,7 @@ use crate::person::PersonSprite;
 use crate::size::RecordSizes;
 use crate::unit::{Intent, MobileUnit, Pick};
 
-/// bandSprites.js BAND_SPRITE_FAR_M: past this (m) under the Overworld nothing is drawn.
+/// src/world/bandSprites.js BAND_SPRITE_FAR_M: past this (m) under the Overworld nothing is drawn.
 pub const BAND_SPRITE_FAR_M: f64 = 420.0;
 /// BAND_SPRITE_NEAR_M: inside this a sprite stands whole.
 pub const BAND_SPRITE_NEAR_M: f64 = 240.0;
@@ -45,7 +45,7 @@ pub fn step_band_alpha(alpha: f64, target: f64, dt: f64) -> f64 {
     }
 }
 
-/// render/flatAnimation.js flatFps: the animals' and the lights' own rates, else the general five.
+/// src/render/flatAnimation.js flatFps: the animals' and the lights' own rates, else the general five.
 pub fn flat_fps(archive: u16) -> f64 {
     match archive {
         201 => 5.0,
@@ -54,7 +54,7 @@ pub fn flat_fps(archive: u16) -> f64 {
     }
 }
 
-/// render/flatAnimation.js FlatAnim (looping): a still picture's frame clock, its coroutine's first pass already run.
+/// src/render/flatAnimation.js FlatAnim (looping): a still picture's frame clock, its coroutine's first pass already run.
 #[derive(Clone, Debug)]
 pub struct FlatAnim {
     frames: i64,

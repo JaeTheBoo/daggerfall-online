@@ -1,5 +1,5 @@
-//! Windfall's leaves and snow on the wind (scenes/windfallHost.js frame and draw): WindMod (dfo-hosts
-//! windfall_model, systems/windfall.js) is the wind's source, the presentation picks the flows and the wind's sounds
+//! Windfall's leaves and snow on the wind (src/scenes/windfallHost.js frame and draw): WindMod (dfo-hosts
+//! windfall_model, src/systems/windfall.js) is the wind's source, the presentation picks the flows and the wind's sounds
 //! (dfo-hosts windfall_effects), the particle systems step them, and the pass draws them once the opaque world stands.
 //! The sounds go out as cues for the audio bus.
 
@@ -80,7 +80,7 @@ impl Default for Wind {
 }
 
 impl Wind {
-    /// One frame (windfallHost.js tick): `day` the place and clock, `outside` whether the eye is out under the sky,
+    /// One frame (src/scenes/windfallHost.js tick): `day` the place and clock, `outside` whether the eye is out under the sky,
     /// `weather` the world's word, `eye` the camera, `dt` the game's seconds.
     pub fn step(&mut self, day: &WindDay, outside: bool, weather: &str, eye: [f64; 3], dt: f64) {
         let mut seed = self.seed;
@@ -115,7 +115,7 @@ impl Wind {
             self.effects.suppress(dt, true);
         } else {
             let mut events = wf.events.clone();
-            // windfallHost.js command 'gust': a gust now, outside only, its sound off the console's events
+            // src/scenes/windfallHost.js command 'gust': a gust now, outside only, its sound off the console's events
             if day.gust_test && outside && !self.gust_asked {
                 self.gust_asked = true;
                 self.model.trigger_gust();

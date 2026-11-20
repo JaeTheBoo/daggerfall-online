@@ -1,5 +1,5 @@
-//! The plain parchment boxes: DFU's input message box (inputMessageBox.js), the Yes/No and OK box (yesNoBox.js), the
-//! decision box (decisionBox.js), the wait window (waitWindow.js) and the staff message box (staffMessageBox.js).
+//! The plain parchment boxes: DFU's input message box (src/ui/inputMessageBox.js), the Yes/No and OK box (src/ui/yesNoBox.js), the
+//! decision box (src/ui/decisionBox.js), the wait window (src/ui/waitWindow.js) and the staff message box (src/ui/staffMessageBox.js).
 //! Each draws dfo-ui's message box and answers a [`Reply`]; the caller acts on it.
 //!
 //! Departures: the enhanced skin's DOM cards (the input card, the Yes/No card, the staff card) are drawn as the

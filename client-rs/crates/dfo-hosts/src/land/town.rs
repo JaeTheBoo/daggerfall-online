@@ -5,7 +5,7 @@
 
 use std::collections::HashMap;
 
-/// formats/mapsFile.js LOCATION_TYPES: TownCity, TownHamlet, TownVillage - the towns whose walls a neighbour meets.
+/// src/formats/mapsFile.js LOCATION_TYPES: TownCity, TownHamlet, TownVillage - the towns whose walls a neighbour meets.
 pub const MEET_TYPES: [u8; 3] = [0, 1, 2];
 /// The outlines kept, most recently asked last.
 pub const ABOUT_KEPT: usize = 64;
@@ -25,7 +25,7 @@ pub fn meets_town(f: &TownFacts) -> bool {
 }
 
 /// `createTownMeets`'s keep: each pixel's outline by the place standing there when it was read, the least recently
-/// asked let go past ABOUT_KEPT. `L` is a place's identity, `S` its outline (terrainTiles.js shape).
+/// asked let go past ABOUT_KEPT. `L` is a place's identity, `S` its outline (src/world/terrain/terrainTiles.js shape).
 #[derive(Debug)]
 pub struct TownMeets<L, S> {
     kept: Vec<((i32, i32), L, Option<S>)>,
@@ -92,7 +92,7 @@ pub fn towns_about<S>(
     (!out.is_empty()).then_some(out)
 }
 
-/// blockAhead.js: the longest a town waits for its files (ms), how often it looks (ms), and how many queued pixels a
+/// src/scenes/blockAhead.js: the longest a town waits for its files (ms), how often it looks (ms), and how many queued pixels a
 /// sweep asks ahead for.
 pub const BLOCK_AHEAD_WAIT_MS: f64 = 20_000.0;
 pub const BLOCK_AHEAD_POLL_MS: f64 = 8.0;
@@ -109,8 +109,8 @@ pub struct Owed {
 }
 
 /// `owedOf`: the replacement files a town's blocks owe, each block name once, the walls' carriers left out.
-/// `check(name)` is BlocksFile.checkName (None: no block), `wall(name)` townShape.js isWallCarrier, and `owed(name)`
-/// worldDataReplacement.js blockFileOwed for this town (vendor, file).
+/// `check(name)` is BlocksFile.checkName (None: no block), `wall(name)` src/world/townShape.js isWallCarrier, and `owed(name)`
+/// src/formats/worldData/worldDataReplacement.js blockFileOwed for this town (vendor, file).
 pub fn owed_of(
     width: usize,
     height: usize,
@@ -169,7 +169,7 @@ pub fn sweep_key(held: usize, taken: usize, queue: &[(i32, i32)]) -> String {
     at
 }
 
-/// imperialCity.js IMPERIAL_SPAN and imperialBlocks.js NEAR_RING.
+/// src/world/imperialCity.js IMPERIAL_SPAN and src/world/imperialBlocks.js NEAR_RING.
 pub const IMPERIAL_SPAN: i32 = 25;
 pub const NEAR_RING: i32 = 1;
 /// The slices asked ahead reach this far past the city's edge.
@@ -216,7 +216,7 @@ pub fn prebuild_wanted(x: i32, y: i32, px: i32, py: i32, heading: Option<(i32, i
     out
 }
 
-/// A slice's piece key: `b:<block name>` or `m:<model id>` (imperialPrebuild.js sliceWork's kinds).
+/// A slice's piece key: `b:<block name>` or `m:<model id>` (src/world/imperialPrebuild.js sliceWork's kinds).
 pub fn piece_key(block: Option<&str>, model: Option<u32>) -> String {
     match (block, model) {
         (Some(b), _) => format!("b:{b}"),
@@ -256,12 +256,12 @@ pub fn first_ready(
     (first, holes)
 }
 
-/// townScratch.js `recordFrameKey`: a record's frame's texture key, `record#frame`.
+/// src/scenes/townScratch.js `recordFrameKey`: a record's frame's texture key, `record#frame`.
 pub fn record_frame_key(record: i64, frame: i64) -> String {
     format!("{record}#{frame}")
 }
 
-/// townScratch.js `createPersonTextureKeys`: a person's picture's texture key, `archive_record#frame`, made once.
+/// src/scenes/townScratch.js `createPersonTextureKeys`: a person's picture's texture key, `archive_record#frame`, made once.
 #[derive(Debug, Default)]
 pub struct PersonTextureKeys(HashMap<(u32, u32, u32), String>);
 
@@ -271,7 +271,7 @@ impl PersonTextureKeys {
     }
 }
 
-/// frameKept.js `pixelsInto`: the built pixels with their grid distance squared from (x, y), in the map's order, into
+/// src/scenes/frameKept.js `pixelsInto`: the built pixels with their grid distance squared from (x, y), in the map's order, into
 /// a kept list (cleared, its storage kept).
 pub fn pixels_into<P>(out: &mut Vec<(i64, P)>, built: impl Iterator<Item = ((i32, i32), P)>, x: i32, y: i32) {
     out.clear();
@@ -281,7 +281,7 @@ pub fn pixels_into<P>(out: &mut Vec<(i64, P)>, built: impl Iterator<Item = ((i32
     }));
 }
 
-/// frameKept.js `bothInto`: `first` then `second` into a kept list.
+/// src/scenes/frameKept.js `bothInto`: `first` then `second` into a kept list.
 pub fn both_into<T: Clone>(out: &mut Vec<T>, first: &[T], second: &[T]) {
     out.clear();
     out.extend_from_slice(first);

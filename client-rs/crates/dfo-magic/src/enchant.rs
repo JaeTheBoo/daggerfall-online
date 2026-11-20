@@ -1,7 +1,7 @@
 //! The item maker's ladder as the window shows it, from `src/systems/enchanting.js` (DFU DaggerfallItemMakerWindow):
 //! an item's enchantment power, the points and gold the chosen rows cost, and the two decisions (open a picker,
-//! enchant). The rows' costs are the enchantment catalogue's (enchantmentCatalogue.js), a crafted jewel's points the
-//! jeweller's (recipeLaw.js); a home decides the enchant. An item is read as the JS reads it, a loose JSON object.
+//! enchant). The rows' costs are the enchantment catalogue's (src/systems/enchantmentCatalogue.js), a crafted jewel's points the
+//! jeweller's (src/net/recipeLaw.js); a home decides the enchant. An item is read as the JS reads it, a loose JSON object.
 
 use dfo_sheet::js;
 use dfo_sheet::jsval::value_to_js_string;
@@ -348,7 +348,7 @@ pub struct Jewel<'a> {
     pub gem: Option<&'a str>,
 }
 
-/// A jeweller's recipe by id (recipeLaw.js recipeById, for its jewels).
+/// A jeweller's recipe by id (src/net/recipeLaw.js recipeById, for its jewels).
 pub fn jewel_by_id(id: &str) -> Option<Jewel<'static>> {
     data().jewels.iter().find(|j| j.0 == id).map(|(id, t, m, g)| Jewel {
         id,

@@ -22,9 +22,9 @@ pub const MAGAZINE_SHAKE: f64 = 2.4;
 /// My ship smokes below this share of her hull, along this share of her length.
 pub const MY_SMOKE_FROM: f64 = 0.6;
 pub const MY_SMOKE_SPAN: f64 = 0.6;
-/// navalShots.js NEAR_MISS_M: a ball this near my ship whistles.
+/// src/systems/naval/navalShots.js NEAR_MISS_M: a ball this near my ship whistles.
 pub const NEAR_MISS_M: f64 = 8.0;
-/// navalSounds.js NAVAL_SFX's keys.
+/// src/systems/naval/navalSounds.js NAVAL_SFX's keys.
 pub const SFX_WHISTLE: &str = "naval:whistle";
 pub const SFX_BLAST: &str = "naval:blast";
 

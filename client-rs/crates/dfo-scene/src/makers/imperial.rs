@@ -1,6 +1,6 @@
 //! The Imperial City's landmarks (`src/world/capitalImperial.js`, its measures and fixed points from
 //! `src/world/imperialCity.js` IMPERIAL, polar, palaceGates, palacePillars, palaceFountains, palaceStatues) and their
-//! parts (`capitalModels.js` imperialPartModel: a landmark's triangles whose middles stand in a slice's square).
+//! parts (`src/world/capitalModels.js` imperialPartModel: a landmark's triangles whose middles stand in a slice's square).
 
 use super::js::{cos, hypot, round, sin, PI};
 use super::meshkit::{landmark, model_part, translated, MeshBuilder, Model, Tex, V3};

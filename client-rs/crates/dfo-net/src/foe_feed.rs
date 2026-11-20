@@ -1,10 +1,10 @@
 //! The foes other clients own, as the world frame tells them (`onFoes`, `onOwnFoes`, and the game server's stream
-//! under GS_FOE_OWNER): per record, its health as last sent (a drop is the hit flash's, systems/hitFlash.js
+//! under GS_FOE_OWNER): per record, its health as last sent (a drop is the hit flash's, src/systems/hitFlash.js
 //! foeHitFlash), whether it stands as an elite (`z`) and a staff event's mini boss (the frame's `sb` and `rz` tags,
-//! world/raidShared.js), its pulse's phase (systems/eliteFoes.js eliteGlow's), and its wind-up's glint (the record's
-//! `wk`..`ws`, ai/puppetBlows.js applyBlowRecord onto a puppet's synthetic brain, read by ai/tactics.js foeGlint).
+//! src/world/raidShared.js), its pulse's phase (src/systems/eliteFoes.js eliteGlow's), and its wind-up's glint (the record's
+//! `wk`..`ws`, src/ai/puppetBlows.js applyBlowRecord onto a puppet's synthetic brain, read by src/ai/tactics.js foeGlint).
 //!
-//! A frame is the owner's (scenes/exteriorFoes.js applyFoes): one older than the owner's last (`n`) is not the world,
+//! A frame is the owner's (src/scenes/exteriorFoes.js applyFoes): one older than the owner's last (`n`) is not the world,
 //! a full one (`full` 1) takes down every record of that owner it does not name, and a record of another species, or
 //! one that says a dead foe lives, stands anew. The puppet's clock is the caller's, seconds (tacticsNow).
 
@@ -15,18 +15,18 @@ use dfo_actors::ai::tactics::{foe_glint, BrainBlow, BrainState};
 use dfo_actors::ai::tells::{blow, TELL_IRON_EXTRA};
 use serde_json::Value;
 
-/// wire.js FOE_SEQ_MAX, FOE_TYPE_MAX, FOE_HEALTH_MAX.
+/// src/net/wire.js FOE_SEQ_MAX, FOE_TYPE_MAX, FOE_HEALTH_MAX.
 const FOE_SEQ_MAX: f64 = 1e9;
 const FOE_TYPE_MAX: f64 = 65535.0;
 const FOE_HEALTH_MAX: f64 = 1e5;
-/// puppetBlows.js WIRE_KINDS and `wk`'s flags.
+/// src/ai/puppetBlows.js WIRE_KINDS and `wk`'s flags.
 const WIRE_KINDS: [&str; 7] = ["lunge", "sweep", "slam", "ring", "charge", "leap", "aimed"];
 const WIRE_IRON: i64 = 8;
 const WIRE_FEINT: i64 = 16;
 const WIRE_LANDED: i64 = 32;
-/// staffEventLaw.js STAFF_BOSS_SIZE_MIN..MAX: a mini boss tag's size, per cent.
+/// src/net/staffEvent/staffEventLaw.js STAFF_BOSS_SIZE_MIN..MAX: a mini boss tag's size, per cent.
 const STAFF_BOSS_SIZE: std::ops::RangeInclusive<i64> = 150..=300;
-/// raidShared.js RAID_TAGS_MAX.
+/// src/world/raidShared.js RAID_TAGS_MAX.
 const RAID_TAGS_MAX: usize = 64;
 
 /// One foe's tells for the frame (dfo-app `world::frame::FoeTells`; `id` its record number, which a puppet's `seq` is).
@@ -43,7 +43,7 @@ pub struct FoeTell {
     pub dead: bool,
     pub elite: bool,
     pub staff_boss: bool,
-    /// eliteGlow's phase: `(seq * 1.7) % 6.28` in the open (exteriorFoes.js), `(mobileType * 1.7) % 6.28` in a dungeon.
+    /// eliteGlow's phase: `(seq * 1.7) % 6.28` in the open (src/scenes/exteriorFoes.js), `(mobileType * 1.7) % 6.28` in a dungeon.
     pub phase: f64,
     /// `[r, g, b, strength]`: an honest wind-up's glint now.
     pub glint: Option<[f64; 4]>,
@@ -85,7 +85,7 @@ fn int(v: Option<&Value>) -> Option<i64> {
     v.and_then(Value::as_f64).filter(|n| n.fract() == 0.0 && n.abs() <= 9.007_199_254_740_991e15).map(|n| n as i64)
 }
 
-/// wire.js `validFoeRecord`'s refusals, field by field: whether the record stands at all (one bad field refuses it
+/// src/net/wire.js `validFoeRecord`'s refusals, field by field: whether the record stands at all (one bad field refuses it
 /// whole). What the record projects to is [`rec`]'s, for the fields the tells read.
 fn foe_record_ok(r: &Value) -> bool {
     use dfo_wire::relay::limits as lim;
@@ -232,12 +232,12 @@ fn ints(v: &Value, n: usize) -> Option<&Vec<Value>> {
     v.as_array().filter(|a| a.len() == n && a.iter().all(|x| int(Some(x)).is_some()))
 }
 
-/// identityToken.js `ID_RE`: an account or peer id, 4 to 40 of `[A-Za-z0-9_-]`.
+/// src/net/identityToken.js `ID_RE`: an account or peer id, 4 to 40 of `[A-Za-z0-9_-]`.
 fn id_ok(s: &str) -> bool {
     (4..=40).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
 }
 
-/// wire.js `LIVING_ID_RE`: `L<digits>.[t|w]<digits>[~<digits>]`.
+/// src/net/wire.js `LIVING_ID_RE`: `L<digits>.[t|w]<digits>[~<digits>]`.
 fn living_id_ok(s: &str) -> bool {
     static RE: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
     RE.get_or_init(|| regex::Regex::new(r"^L[0-9]{1,10}\.[tw]?[0-9]{1,6}(?:~[0-9]{1,9})?$").unwrap()).is_match(s)
@@ -293,7 +293,7 @@ fn rec(r: &Value) -> Option<Rec<'_>> {
     Some(Rec { i, t, d, z, h, k, raw: r })
 }
 
-/// raidShared.js validRaidTags' numbers (`[[i, key], ...]`) and validStaffBossTags' (`[[i, size%]]`, one at most):
+/// src/world/raidShared.js validRaidTags' numbers (`[[i, key], ...]`) and validStaffBossTags' (`[[i, size%]]`, one at most):
 /// a record is the event's mini boss when it is in both.
 fn staff_bosses(data: &Value) -> HashSet<u64> {
     let raid_like = |k: &Value| {
@@ -462,12 +462,12 @@ impl FoeBook {
         }
     }
 
-    /// Everything heard let go (exteriorFoes.js clearPuppets: the player left the room).
+    /// Everything heard let go (src/scenes/exteriorFoes.js clearPuppets: the player left the room).
     pub fn clear(&mut self) {
         self.owners.clear();
     }
 
-    /// exteriorFoes.js pruneOwners: an owner no longer among the room's peers (`alive`) takes its foes with it.
+    /// src/scenes/exteriorFoes.js pruneOwners: an owner no longer among the room's peers (`alive`) takes its foes with it.
     pub fn prune(&mut self, alive: &[&str]) {
         self.owners.retain(|o, _| alive.contains(&o.as_str()));
     }

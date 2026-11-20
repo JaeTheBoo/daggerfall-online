@@ -1,13 +1,13 @@
 //! What moves under and round the body: a mover's meet with it (src/player/moverBody.js, driven as
 //! src/world/actionSystem.js stands a mover), the gate that withholds a late solid from a body it would close on
 //! (src/player/lateSolid.js), and the hands-full carry's step (src/player/carryStep.js). The 4x4 maths is
-//! src/world/mat4.js's and tapRay.js's, on singles as their `Float32Array`s keep them.
+//! src/world/mat4.js's and src/player/tapRay.js's, on singles as their `Float32Array`s keep them.
 
 use crate::collider::{Collider, SKIN};
 use crate::jsmath::{ceil, cos, hypot3, max, min, sin};
 use crate::motor::{PlayerMotor, CAPSULE_HEIGHT, CAPSULE_RADIUS};
 
-/// A column-major 4x4, as mat4.js keeps it.
+/// A column-major 4x4, as src/world/mat4.js keeps it.
 pub type Mat4 = [f32; 16];
 
 /// The identity.
@@ -18,7 +18,7 @@ pub fn widen(m: &Mat4) -> [f64; 16] {
     m.map(|v| v as f64)
 }
 
-/// mat4.js multiply: a * b.
+/// src/world/mat4.js multiply: a * b.
 pub fn multiply(a: &Mat4, b: &Mat4) -> Mat4 {
     let mut r = [0.0f32; 16];
     for col in 0..4 {
@@ -33,7 +33,7 @@ pub fn multiply(a: &Mat4, b: &Mat4) -> Mat4 {
     r
 }
 
-/// mat4.js trs: translation * rotation (degrees, Unity's Ry * Rx * Rz), unit scale.
+/// src/world/mat4.js trs: translation * rotation (degrees, Unity's Ry * Rx * Rz), unit scale.
 pub fn trs(tx: f64, ty: f64, tz: f64, rx_deg: f64, ry_deg: f64, rz_deg: f64) -> Mat4 {
     let d2r = std::f64::consts::PI / 180.0;
     let (rx, ry, rz) = (rx_deg * d2r, ry_deg * d2r, rz_deg * d2r);
@@ -55,7 +55,7 @@ pub fn trs(tx: f64, ty: f64, tz: f64, rx_deg: f64, ry_deg: f64, rz_deg: f64) -> 
     ]
 }
 
-/// tapRay.js invert4, or None for a singular matrix.
+/// src/player/tapRay.js invert4, or None for a singular matrix.
 pub fn invert4(m: &Mat4) -> Option<Mat4> {
     let a = m.map(|v| v as f64);
     let (a00, a01, a02, a03) = (a[0], a[1], a[2], a[3]);
@@ -100,7 +100,7 @@ pub fn invert4(m: &Mat4) -> Option<Mat4> {
     Some(o.map(|v| v as f32))
 }
 
-/// mat4.js transformPoint.
+/// src/world/mat4.js transformPoint.
 pub fn transform_point(m: &Mat4, x: f64, y: f64, z: f64) -> [f64; 3] {
     let m = m.map(|v| v as f64);
     [
@@ -187,7 +187,7 @@ pub fn meet_body(
     before || !mover_presses(collider, key, body)
 }
 
-/// An action object that moves (actionSystem.js's `action` kind): its mesh, its rest pose and its Move's
+/// An action object that moves (src/world/actionSystem.js's `action` kind): its mesh, its rest pose and its Move's
 /// translation and rotation (degrees), at tween `t`.
 #[derive(Clone, Debug)]
 pub struct Mover {
@@ -202,7 +202,7 @@ pub struct Mover {
 }
 
 impl Mover {
-    /// actionSystem.js _applyMatrix (a mover, not a door): the pose at `t`.
+    /// src/world/actionSystem.js _applyMatrix (a mover, not a door): the pose at `t`.
     pub fn apply_matrix(&mut self) {
         let p = self.t;
         let (tr, ro) = (self.translation, self.rotation);
@@ -217,7 +217,7 @@ impl Mover {
         collider.restand(&self.key, &self.positions, &self.indices, m.as_ref());
     }
 
-    /// actionSystem.js update's step of one tween: `t` moved `dir` (1 or -1) by `dt` over `duration`, clamped to
+    /// src/world/actionSystem.js update's step of one tween: `t` moved `dir` (1 or -1) by `dt` over `duration`, clamped to
     /// 0..1, the pose applied and the bucket stood there, meeting the body. Answers whether the tween reached its end.
     pub fn tween(
         &mut self,
@@ -238,7 +238,7 @@ impl Mover {
         }
     }
 
-    /// actionSystem.js _standMover: the bucket stood at the new pose and the body met in MOVER_STEP pieces; a body
+    /// src/world/actionSystem.js _standMover: the bucket stood at the new pose and the body met in MOVER_STEP pieces; a body
     /// the carry cannot clear holds the mover at the last pose that closed on nobody.
     pub fn stand(&mut self, collider: &mut Collider, t0: f64, m0: Mat4, body: Option<&mut PlayerMotor>) {
         let me = self.clone();
@@ -295,7 +295,7 @@ fn box_meets_body(b: &[f64; 6], feet: [f64; 3], height: f64) -> bool {
         && b[5] >= feet[2] - CAPSULE_RADIUS
 }
 
-/// enterExit.js heldInSolid: the body's feet or head inside a closed part.
+/// src/player/enterExit.js heldInSolid: the body's feet or head inside a closed part.
 pub fn held_in_solid(collider: &Collider, feet: [f64; 3], height: f64) -> bool {
     collider.inside_solid([feet[0], feet[1] + CAPSULE_RADIUS, feet[2]])
         || collider.inside_solid([feet[0], feet[1] + height - CAPSULE_RADIUS, feet[2]])
@@ -313,7 +313,7 @@ pub fn late_solid_closes(probe: &Collider, body: &LateBody) -> bool {
     probe.capsule_contact(body.pos, height, -SKIN, None).is_some() || held_in_solid(probe, body.pos, height)
 }
 
-/// frustum.js localAabb.
+/// src/render/frustum.js localAabb.
 fn local_aabb(p: &[f64]) -> [f64; 6] {
     let mut b = [f64::INFINITY, f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY];
     for v in p.chunks(3) {
@@ -341,7 +341,7 @@ fn local_aabb(p: &[f64]) -> [f64; 6] {
     b
 }
 
-/// frustum.js transformedAabb.
+/// src/render/frustum.js transformedAabb.
 fn transformed_aabb(b: &[f64; 6], m: &[f64; 16]) -> [f64; 6] {
     let mut o = [f64::INFINITY, f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY];
     for i in 0..8 {
@@ -554,10 +554,10 @@ impl LateSolids {
     }
 }
 
-/// carryStep.js: the hands given back this long after a let-go before the room's word is waited on again, ms.
+/// src/player/carryStep.js: the hands given back this long after a let-go before the room's word is waited on again, ms.
 pub const CARRY_LET_GO_MS: f64 = 1500.0;
 
-/// carryStep.js's state: carrying, the readied weapon's word (None: unknown), forced, the last let-go's time.
+/// src/player/carryStep.js's state: carrying, the readied weapon's word (None: unknown), forced, the last let-go's time.
 #[derive(Clone, Copy, Debug)]
 pub struct CarryState {
     pub carrying: bool,
@@ -573,7 +573,7 @@ pub enum CarrySay {
     LetGo,
 }
 
-/// carryStep.js's answer: `say` None for none (or an explicit null).
+/// src/player/carryStep.js's answer: `say` None for none (or an explicit null).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CarryOut {
     pub forced: bool,
@@ -582,7 +582,7 @@ pub struct CarryOut {
     pub say: Option<CarrySay>,
 }
 
-/// carryStep.js carryStep: a carrier's readied weapon put up, said once; readied again after that, the piece let go.
+/// src/player/carryStep.js carryStep: a carrier's readied weapon put up, said once; readied again after that, the piece let go.
 pub fn carry_step(st: CarryState, t: f64, send_drop: &mut dyn FnMut() -> bool) -> CarryOut {
     let out = |forced, let_go_at, sheathe, say| CarryOut { forced, let_go_at, sheathe, say };
     if !st.carrying {

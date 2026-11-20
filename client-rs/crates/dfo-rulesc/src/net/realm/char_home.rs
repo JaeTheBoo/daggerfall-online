@@ -1,4 +1,4 @@
-//! A character's home (`net/realm/charHome.js`), the page's half: its path and fields, its socket's close codes,
+//! A character's home (`src/net/realm/charHome.js`), the page's half: its path and fields, its socket's close codes,
 //! and a save cut into frames and put back together.
 
 use serde_json::{json, Map, Value};

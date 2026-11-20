@@ -1,6 +1,6 @@
 //! Foes kept apart and out of doorways: src/characters/foeSpacing.js on dfo-motor's collider.
 //!
-//! Every move goes through `Collider::move_feet`, as the JS goes through collider.js `move`, so a pushed foe stops
+//! Every move goes through `Collider::move_feet`, as the JS goes through src/player/collider.js `move`, so a pushed foe stops
 //! where the JS one stops. Not ported, named in the report: `keepFoesOffBodies` (the collider's cover index is not in
 //! dfo-motor; without one the JS moves nobody), `actionDoorSpots` (it reads an ActionSystem's meshes) and the
 //! crate-free pass (`lodgedIn`, `clearPast`, `freeLodgedFeet`: they read which side of a face a ray met, which
@@ -16,7 +16,7 @@ pub const DOORWAY_DEPTH: f64 = 1.4;
 pub const DOORWAY_HALF_WIDTH: f64 = 1.2;
 pub const DOORWAY_CLEAR_SPEED: f64 = 1.6;
 pub const FIT_SKIN: f64 = 0.02;
-/// enemyMotor.js `FALL_CHECK_DROP`: how far below a walker's reach the fall check looks for ground.
+/// src/characters/enemy/enemyMotor.js `FALL_CHECK_DROP`: how far below a walker's reach the fall check looks for ground.
 pub const FALL_CHECK_DROP: f64 = 1.5;
 
 /// One foe as the spacing reads it (`f.ai` and the record's flags).

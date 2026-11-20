@@ -1,8 +1,8 @@
 //! The sea's display side from src/scenes (sailing, naval, Deep Waters, quays, harbours): ships' looks, crews'
 //! bodies and sounds. The server decides every outcome.
 //!
-//! The sea's scene hosts' display side (src/scenes: portHost.js, serpentHost.js, oceanHolesHost.js, crewAshore.js,
-//! comeSailAway/comeSailAwayAboard.js, naval/navalFeel.js, navalFlames.js, navalTally.js, passageHelm.js): what the
+//! The sea's scene hosts' display side (src/scenes: src/scenes/portHost.js, src/scenes/serpentHost.js, src/scenes/oceanHolesHost.js, src/scenes/crewAshore.js,
+//! src/scenes/comeSailAway/comeSailAwayAboard.js, src/scenes/naval/navalFeel.js, src/scenes/naval/navalFlames.js, src/scenes/naval/navalTally.js, src/scenes/naval/passageHelm.js): what the
 //! port's places show, the sea serpent's cues and telegraphs, a passenger's place on a moving deck, a broadside's feel,
 //! the deck fires, the volley's tally line, the passenger's helm and the ocean pits' records. Nothing here decides an
 //! outcome: a blow, a coil, a wreck and a fare are the server's and the rule crates'.
@@ -48,7 +48,7 @@ pub mod tally;
 
 pub type V3 = [f64; 3];
 
-/// systems/livingWorld/seed.js textSeed: FNV-1a over a string's UTF-16 code units.
+/// src/systems/livingWorld/seed.js textSeed: FNV-1a over a string's UTF-16 code units.
 pub fn fnv_utf16(s: &str) -> u32 {
     let mut h: u32 = 0x811c9dc5;
     for c in s.encode_utf16() {

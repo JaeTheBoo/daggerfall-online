@@ -1,4 +1,4 @@
-//! world/standingHorses.js: which flats are a town's standing horses, and each one's heading and idle seed off its
+//! src/world/standingHorses.js: which flats are a town's standing horses, and each one's heading and idle seed off its
 //! key, the same on every machine. Standing them in 3D (the rig, the budget) is the drawing host's.
 
 use crate::js::imul;
@@ -9,7 +9,7 @@ pub const STANDING_HORSES_MAX: usize = 8;
 pub const STANDING_HORSE_RANGE: f64 = 60.0;
 /// A horse already standing keeps its place this much past the cut.
 pub const STANDING_HORSE_HOLD: f64 = 1.15;
-/// TEXTURE.201, the animals' flats; records 0 and 1 are the horses (soundClips.js ANIMAL_SOUND_BY_RECORD).
+/// TEXTURE.201, the animals' flats; records 0 and 1 are the horses (src/systems/soundClips.js ANIMAL_SOUND_BY_RECORD).
 pub const ANIMALS_ARCHIVE: u32 = 201;
 
 /// Is this flat one of Daggerfall's town horses?

@@ -1,5 +1,5 @@
-//! Deep Waters' decorations as the engine stands them (scenes/deepWater/deepWatersDecor.js
-//! `createUnderwaterDecorations`, `createDecorTextureSource`; deepWatersFish.js `createFishPictures`): the work
+//! Deep Waters' decorations as the engine stands them (src/scenes/deepWater/deepWatersDecor.js
+//! `createUnderwaterDecorations`, `createDecorTextureSource`; src/scenes/deepWater/deepWatersFish.js `createFishPictures`): the work
 //! queue that places a pixel's kelp and rocks ring by ring about the player, the pending batches that wait on their
 //! pictures, the batch's groups as they stand, and the pictures' and the fish pictures' bookkeeping.
 //!

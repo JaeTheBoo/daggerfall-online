@@ -1,5 +1,5 @@
-//! The Warden's and his Flame's look against Node runs of world/gate/gateBoss.js, render/gate/gateTelegraph.js and
-//! scenes/gate/gateFlame.js (the pins below are their outputs).
+//! The Warden's and his Flame's look against Node runs of src/world/gate/gateBoss.js, src/render/gate/gateTelegraph.js and
+//! src/scenes/gate/gateFlame.js (the pins below are their outputs).
 
 use dfo_events::gate::brain::{attack, profile_of, AtkWord, Move};
 use dfo_hosts::events::gate_boss::*;

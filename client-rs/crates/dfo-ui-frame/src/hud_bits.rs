@@ -1,6 +1,6 @@
 //! The HUD's small pieces with no drawing of their own:
 //! - the renown bar's reading (`src/ui/hud/hudRenown.js`): the level, the bar's share, the ghost of XP still on its
-//!   way and the `1,234 / 5,510 XP` words, from the renown law's progress (net/renown.js, dfo-netrest's `renown`);
+//!   way and the `1,234 / 5,510 XP` words, from the renown law's progress (src/net/renown.js, dfo-netrest's `renown`);
 //! - the HUD's own keys (`src/ui/hud/hudShortcuts.js`): the large HUD, the HUD shown or hidden, the retro screen;
 //! - the HUD pieces' placer seat (`src/ui/hud/hudPlacer.js`) needs no port: the host places a piece when it builds it;
 //! - the level-up door (`src/ui/levelUp/levelUpOpener.js`): the sheet's own key, pressed for the player;
@@ -78,7 +78,7 @@ pub enum HudKey {
 }
 
 /// `hudShortcutKey`: the action bound to the press, if one of the HUD's (a held key's repeat is none). `bound` answers
-/// whether an action's hotkey is this press (dialogShortcuts.js `hotkeyHit`).
+/// whether an action's hotkey is this press (src/systems/dialogShortcuts.js `hotkeyHit`).
 pub fn hud_shortcut_key(repeat: bool, bound: &dyn Fn(&str) -> bool) -> Option<HudKey> {
     if repeat {
         return None;

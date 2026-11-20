@@ -1,4 +1,4 @@
-//! The moderator's chat commands, `/mute` and `/unmute` (net/moderation.js). This side decides nothing about
+//! The moderator's chat commands, `/mute` and `/unmute` (src/net/moderation.js). This side decides nothing about
 //! authority: it parses, finds the one account a name belongs to, and asks the account service, which decides and
 //! signs the order the relay checks.
 
@@ -128,7 +128,7 @@ impl MuteAnswer {
 }
 
 /// `muteNamed`'s line, after the ask: `carried` is how many rooms took the order (`sendMuteOrder`); `refusal` the
-/// host's words for a refusal (accountClient.js). `minutes` 0 lifts the mute.
+/// host's words for a refusal (src/net/accountClient.js). `minutes` 0 lifts the mute.
 pub fn mute_named_line(
     who: &Target,
     minutes: f64,

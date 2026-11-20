@@ -1,4 +1,4 @@
-//! THE WRITER (egRuin.js ruinWriter): a bucket a (band, record), every triangle flat-shaded and wound to face the way
+//! THE WRITER (src/world/eliteGates/egRuin.js ruinWriter): a bucket a (band, record), every triangle flat-shaded and wound to face the way
 //! asked, stored as the JS's Float32Arrays store it; a PIECE begun, laid, then judged against the hall's law and let go
 //! whole when it breaks it - its runs kept as an occluder when asked.
 

@@ -1,4 +1,4 @@
-//! mapDirectory.js against the JS: conformance/fixtures/rulesf/b_map_directory.json.
+//! src/systems/map/mapDirectory.js against the JS: conformance/fixtures/rulesf/b_map_directory.json.
 
 mod common;
 

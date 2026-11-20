@@ -1,8 +1,8 @@
-//! The rules of `src/scenes/starfall/*.js`: what a star's receipt grants (starRewards.js `grant`), the level its
-//! spoils roll at (spoilsPool.js `spoilsLevel`) and the Renown a star's record adopts (`adopt`). The claims' carrier,
+//! The rules of `src/scenes/starfall/*.js`: what a star's receipt grants (src/scenes/starfall/starRewards.js `grant`), the level its
+//! spoils roll at (src/scenes/spoilsPool.js `spoilsLevel`) and the Renown a star's record adopts (`adopt`). The claims' carrier,
 //! the spoils pool and the save hooks are the host's wiring.
 //!
-//! CLIENT-DECIDES (starRewards.js:69, `grant`): where the realm does not serve the spoils, this client rolls the star's
+//! CLIENT-DECIDES (src/scenes/starfall/starRewards.js:69, `grant`): where the realm does not serve the spoils, this client rolls the star's
 //! spoils itself from the receipt's seed (`starSpoilsList`) and puts them in its own pack. The server needs to roll
 //! and grant them against the receipt.
 
@@ -15,7 +15,7 @@ use serde_json::{json, Value};
 
 use crate::js::{is_safe_integer, number_to_string, string_to_number, to_int32};
 
-/// spoilsPool.js `spoilsLevel`: the level spoils roll at - the player's own, never past the claim's (a whole number
+/// src/scenes/spoilsPool.js `spoilsLevel`: the level spoils roll at - the player's own, never past the claim's (a whole number
 /// from 1), never under 1.
 pub fn spoils_level(player_level: f64, claim_level: f64) -> f64 {
     let cap = if is_safe_integer(claim_level) && claim_level >= 1.0 { claim_level } else { f64::INFINITY };
@@ -46,7 +46,7 @@ pub struct StarGrant {
     pub kept: String,
 }
 
-/// starRewards.js `grant`: a kept entry `{ r, ch, lv, nm }` read - None for a receipt that is not a star's. `who` the
+/// src/scenes/starfall/starRewards.js `grant`: a kept entry `{ r, ch, lv, nm }` read - None for a receipt that is not a star's. `who` the
 /// standing character, `my_level` its level.
 pub fn star_grant(entry: &Value, who: Option<&str>, my_level: f64) -> Option<StarGrant> {
     let c = read_star_receipt(entry.get("r")?)?;
@@ -79,7 +79,7 @@ pub fn star_grant(entry: &Value, who: Option<&str>, my_level: f64) -> Option<Sta
     })
 }
 
-/// starRewards.js `adopt`: the Renown a star's record answers, for the character that held it alone (None for any
+/// src/scenes/starfall/starRewards.js `adopt`: the Renown a star's record answers, for the character that held it alone (None for any
 /// other); `said` the rise the page last said.
 pub fn star_renown(data: &Value, who: Option<&str>, said: Option<f64>) -> Option<RenownAnswer> {
     let renown = data.get("renown")?;

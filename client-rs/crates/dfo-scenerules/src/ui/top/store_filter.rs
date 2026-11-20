@@ -148,7 +148,7 @@ pub fn store_rarity_options(items: &[Value], chosen: &str) -> Vec<MenuRow> {
     out
 }
 
-/// `metalLabel(id)` (systems/item/itemInfo.js) in English: a material's word.
+/// `metalLabel(id)` (src/systems/item/itemInfo.js) in English: a material's word.
 pub fn metal_label(id: &str) -> String {
     id.to_string()
 }

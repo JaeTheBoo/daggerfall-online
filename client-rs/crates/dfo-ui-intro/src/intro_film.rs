@@ -1,10 +1,10 @@
-//! The intro film's whole frame (`introLandscape.js` render, `introShaders.js`), on wgpu: the sun's shadow map, the
+//! The intro film's whole frame (`src/ui/intro/introLandscape.js` render, `src/ui/intro/introShaders.js`), on wgpu: the sun's shadow map, the
 //! sky, the continent and its sea at their own scale, then the city over it (ground and lake, landmarks, houses,
 //! trees, birds, the cloud deck), resolved from 4x MSAA, mipmapped for the bloom, and the last pass. WGSL in
 //! `intro_film.wgsl` and `intro_film_post.wgsl`.
 //!
-//! The built city and continent (`introCity.js` buildIntroCity, `introTamriel.js` buildTamrielField) are the app's to
-//! make and hand in as `FilmData`; this crate does not build them. Matrices are made as the JS's `mat4.js` makes them
+//! The built city and continent (`src/ui/intro/introCity.js` buildIntroCity, `src/ui/intro/introTamriel.js` buildTamrielField) are the app's to
+//! make and hand in as `FilmData`; this crate does not build them. Matrices are made as the JS's `src/world/mat4.js` makes them
 //! (GL clip space) and turned to WebGPU's depth range only where they reach the GPU's position output.
 
 use dfo_render::wgpu::util::DeviceExt;
@@ -21,7 +21,7 @@ pub const FILM_POST_WGSL: &str = include_str!("intro_film_post.wgsl");
 
 type M4 = [f64; 16];
 
-/// `mat4.js` multiply: `a * b`, column-major.
+/// `src/world/mat4.js` multiply: `a * b`, column-major.
 pub fn multiply(a: &M4, b: &M4) -> M4 {
     let mut r = [0.0; 16];
     for col in 0..4 {
@@ -31,7 +31,7 @@ pub fn multiply(a: &M4, b: &M4) -> M4 {
     }
     r
 }
-/// `mat4.js` perspective (GL clip space).
+/// `src/world/mat4.js` perspective (GL clip space).
 pub fn perspective(fovy: f64, aspect: f64, near: f64, far: f64) -> M4 {
     let f = 1.0 / (fovy / 2.0).tan();
     let mut o = [0.0; 16];
@@ -42,7 +42,7 @@ pub fn perspective(fovy: f64, aspect: f64, near: f64, far: f64) -> M4 {
     o[14] = (2.0 * far * near) / (near - far);
     o
 }
-/// `mat4.js` lookAt (right-handed).
+/// `src/world/mat4.js` lookAt (right-handed).
 pub fn look_at(eye: [f64; 3], center: [f64; 3], up: [f64; 3]) -> M4 {
     let z0 = [eye[0] - center[0], eye[1] - center[1], eye[2] - center[2]];
     let zl = (z0[0] * z0[0] + z0[1] * z0[1] + z0[2] * z0[2]).sqrt();
@@ -54,7 +54,7 @@ pub fn look_at(eye: [f64; 3], center: [f64; 3], up: [f64; 3]) -> M4 {
     let dot = |a: [f64; 3]| a[0] * eye[0] + a[1] * eye[1] + a[2] * eye[2];
     [x[0], y[0], z[0], 0.0, x[1], y[1], z[1], 0.0, x[2], y[2], z[2], 0.0, -dot(x), -dot(y), -dot(z), 1.0]
 }
-/// `mat4.js` ortho(halfW, halfH, near, far).
+/// `src/world/mat4.js` ortho(halfW, halfH, near, far).
 pub fn ortho(hw: f64, hh: f64, near: f64, far: f64) -> M4 {
     let mut o = [0.0; 16];
     o[0] = 1.0 / hw;
@@ -80,7 +80,7 @@ fn sstep(a: f64, b: f64, v: f64) -> f64 {
     k * k * (3.0 - 2.0 * k)
 }
 
-/// The built city and continent, as `introBuild.js` hands them to the landscape.
+/// The built city and continent, as `src/ui/intro/introBuild.js` hands them to the landscape.
 pub struct FilmData {
     pub landmark_positions: Vec<f32>,
     pub landmark_normals: Vec<f32>,

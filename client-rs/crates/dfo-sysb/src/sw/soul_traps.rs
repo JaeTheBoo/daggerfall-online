@@ -5,14 +5,14 @@ use serde_json::Value;
 
 /// MiscItems.Soul_trap's template index (`SOUL_TRAP_TEMPLATE`).
 pub const SOUL_TRAP_TEMPLATE: f64 = 274.0;
-/// The Dwarven Dragon's monster id (characters/dwarvenDragonId.js): a clockwork has no soul.
+/// The Dwarven Dragon's monster id (src/characters/dwarvenDragonId.js): a clockwork has no soul.
 pub const DWARVEN_DRAGON_ID: f64 = 512.0;
 /// ENCHANTMENT_TYPES.SpecialArtifactEffect.
 const SPECIAL_ARTIFACT_EFFECT: f64 = 26.0;
 /// ARTIFACTS.AzurasStar.
 const AZURAS_STAR: f64 = 9.0;
 
-/// `hasArtifactSubtype(item, AzurasStar)` (artifactEffects.js): an enchantment of type 26 with param 9.
+/// `hasArtifactSubtype(item, AzurasStar)` (src/systems/artifactEffects.js): an enchantment of type 26 with param 9.
 pub fn is_azuras_star(it: &Value) -> bool {
     it.get("enchantments").and_then(Value::as_array).is_some_and(|m| {
         m.iter().any(|e| {

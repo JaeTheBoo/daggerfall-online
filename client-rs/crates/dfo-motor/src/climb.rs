@@ -14,7 +14,7 @@ use crate::collider::Collider;
 use crate::jsmath::{atan2, cos, hypot2, max, min, sin, sq, sqrt};
 use crate::motor::{Input, PlayerMotor, CAPSULE_RADIUS, GRAVITY};
 
-/// motor.js SYSTEM_TIMER_UPDATES_DIVISOR: the seconds in one of DFU's system timer units.
+/// src/player/motor.js SYSTEM_TIMER_UPDATES_DIVISOR: the seconds in one of DFU's system timer units.
 pub const SYSTEM_TIMER_UPDATES_DIVISOR: f64 = 0.0549254;
 pub const CONTINUE_CLIMBING_SKILL_CHECK_FREQUENCY: f64 = 15.0;
 pub const REGAIN_HOLD_SKILL_CHECK_FREQUENCY: f64 = 5.0;
@@ -27,16 +27,16 @@ pub const START_CLIMB_HORIZONTAL_TOLERANCE: f64 = 0.12;
 pub const KHAJIIT_CLIMBING_BONUS: f64 = 30.0;
 /// The HUD line a climb says once an attempt.
 pub const CLIMBING_MODE_TEXT: &str = "Climbing mode.";
-/// motor.js CLIMB_SIDE_REACH: how far the wall probe reaches past the capsule's axis.
+/// src/player/motor.js CLIMB_SIDE_REACH: how far the wall probe reaches past the capsule's axis.
 pub const CLIMB_SIDE_REACH: f64 = CAPSULE_RADIUS + 0.1;
-/// motor.js CLIMB_GROUND_NEAR: the ground this close under the feet is too close to climb.
+/// src/player/motor.js CLIMB_GROUND_NEAR: the ground this close under the feet is too close to climb.
 pub const CLIMB_GROUND_NEAR: f64 = 0.12;
-/// skillSoftcap.js: the soft cap, the effective cap and what each effective point past the soft cap adds to the pace.
+/// src/systems/skillSoftcap.js: the soft cap, the effective cap and what each effective point past the soft cap adds to the pace.
 const SKILL_SOFT_CAP: f64 = 100.0;
 const EFFECTIVE_SKILL_MAX: f64 = 140.0;
 const CLIMB_OVERCAP_SPEED_PER_POINT: f64 = 0.01;
 
-/// motor.js CLIMB_CAP_LOW: the height over the feet where the capsule's lower cap meets a wall it rests against.
+/// src/player/motor.js CLIMB_CAP_LOW: the height over the feet where the capsule's lower cap meets a wall it rests against.
 pub fn climb_cap_low() -> f64 {
     CAPSULE_RADIUS - sqrt(sq(CLIMB_SIDE_REACH) - sq(CAPSULE_RADIUS))
 }
@@ -71,7 +71,7 @@ fn clamp_lerp(a: f64, b: f64, t: f64) -> f64 {
     a + (b - a) * min(1.0, max(0.0, t))
 }
 
-/// climbing.js climbingChance: FormulaHelper.CalculateClimbingChance.
+/// src/player/climbing.js climbingChance: FormulaHelper.CalculateClimbingChance.
 pub fn climbing_chance(base: f64, i: &ClimbInputs) -> f64 {
     let mut skill = i.climbing + if i.khajiit { KHAJIIT_CLIMBING_BONUS } else { 0.0 };
     if i.enhanced {
@@ -81,7 +81,7 @@ pub fn climbing_chance(base: f64, i: &ClimbInputs) -> f64 {
     (clamp_lerp(base, 100.0, skill * 0.01) + clamp_lerp(0.0, 10.0, i.luck * 0.01)).trunc()
 }
 
-/// skillSoftcap.js overcapClimbSpeed: the climb's pace multiplier for a live Climbing value.
+/// src/systems/skillSoftcap.js overcapClimbSpeed: the climb's pace multiplier for a live Climbing value.
 pub fn overcap_climb_speed(live: f64) -> f64 {
     let gain = min(EFFECTIVE_SKILL_MAX, live) - SKILL_SOFT_CAP;
     if gain > 0.0 {
@@ -91,12 +91,12 @@ pub fn overcap_climb_speed(live: f64) -> f64 {
     }
 }
 
-/// climbing.js climbingSpeed: the climb's rise in metres a second.
+/// src/player/climbing.js climbingSpeed: the climb's rise in metres a second.
 pub fn climbing_speed(base_speed: f64, enhanced: bool, live_climbing: f64) -> f64 {
     (base_speed / 3.0) * (if enhanced { 2.0 } else { 1.0 }) * overcap_climb_speed(live_climbing)
 }
 
-/// One step's reads for the check machine (climbing.js step's `c`).
+/// One step's reads for the check machine (src/player/climbing.js step's `c`).
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ClimbCheck {
     pub forward: bool,
@@ -112,7 +112,7 @@ pub struct ClimbCheck {
     pub horizontal_pos: [f64; 2],
 }
 
-/// climbing.js ClimbingState: the classic climb's check machine.
+/// src/player/climbing.js ClimbingState: the classic climb's check machine.
 #[derive(Clone, Debug)]
 pub struct ClimbingState {
     pub is_climbing: bool,
@@ -248,7 +248,7 @@ impl ClimbingState {
 
 // ---- what the climb's readers see of a frame ---------------------------------------------------------------------
 
-/// A move's kind (motor.js CLIMB_MOVE_KINDS).
+/// A move's kind (src/player/motor.js CLIMB_MOVE_KINDS).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MoveKind {
     Catch,
@@ -268,7 +268,7 @@ pub enum HoldMode {
     Climb,
 }
 
-/// A climb event's type (motor.js _pkEmit).
+/// A climb event's type (src/player/motor.js _pkEmit).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EventType {
     Move,
@@ -361,12 +361,12 @@ pub struct ClimbFrame<'a> {
     /// bodyYawFor's terms: the body's own yaw, else the view's plus this offset.
     pub body_yaw: Option<f64>,
     pub body_yaw_off: Option<f64>,
-    /// climbPose.js floorGapAt.
+    /// src/player/climb/climbPose.js floorGapAt.
     pub floor_gap: f64,
 }
 
 impl ClimbFrame<'_> {
-    /// motor.js bodyYawFor.
+    /// src/player/motor.js bodyYawFor.
     pub fn body_yaw_for(&self, view_yaw: f64) -> f64 {
         match (self.body_yaw, self.body_yaw_off) {
             (Some(y), _) => y,
@@ -376,7 +376,7 @@ impl ClimbFrame<'_> {
     }
 }
 
-/// climbPose.js floorGapAt: how far the floor (the meshes' or the ground's) is under `feet`, or Infinity with none within
+/// src/player/climb/climbPose.js floorGapAt: how far the floor (the meshes' or the ground's) is under `feet`, or Infinity with none within
 /// a metre.
 pub fn floor_gap_at(collider: &Collider, feet: [f64; 3]) -> f64 {
     let hit = collider.surface_hit([feet[0], feet[1] + 0.05, feet[2]], [0.0, -1.0, 0.0], 1.05, false);
@@ -417,7 +417,7 @@ impl PlayerMotor {
         self
     }
 
-    /// motor.js _climbWallProbe: rays along the latched wall direction (else the facing) at four heights.
+    /// src/player/motor.js _climbWallProbe: rays along the latched wall direction (else the facing) at four heights.
     fn climb_wall_probe(&mut self, collider: &Collider, yaw: f64, is_climbing: bool) -> Probe {
         let dir = self.climb_wall_dir.unwrap_or([sin(yaw), 0.0, cos(yaw)]);
         let h = self.height();
@@ -441,14 +441,14 @@ impl PlayerMotor {
         Probe { touching: false, wall_dir: None }
     }
 
-    /// motor.js _groundNear: ground within height/2 + CLIMB_GROUND_NEAR under the capsule's centre.
+    /// src/player/motor.js _groundNear: ground within height/2 + CLIMB_GROUND_NEAR under the capsule's centre.
     pub(crate) fn ground_near(&self, collider: &Collider) -> bool {
         let h = self.height();
         let o = [self.pos[0] as f64, self.pos[1] as f64 + h / 2.0, self.pos[2] as f64];
         collider.surface_hit(o, [0.0, -1.0, 0.0], h / 2.0 + CLIMB_GROUND_NEAR, false).dist.is_finite()
     }
 
-    /// motor.js _climbStep: the check and, while climbing, the classic climb's movement. True when the climb owned
+    /// src/player/motor.js _climbStep: the check and, while climbing, the classic climb's movement. True when the climb owned
     /// this step.
     pub(crate) fn climb_step(
         &mut self,
@@ -536,7 +536,7 @@ impl PlayerMotor {
         self.climb.as_ref().is_some_and(|c| c.is_climbing)
     }
 
-    /// motor.js climbFacing: into the wall held (a parkour hold, a move's hang or wall), along a move's way, into
+    /// src/player/motor.js climbFacing: into the wall held (a parkour hold, a move's hang or wall), along a move's way, into
     /// the classic climb's latched wall, or None.
     pub fn climb_facing(&self) -> Option<f64> {
         let m = self.pk.mv.as_ref();

@@ -1,5 +1,5 @@
 //! Replays conformance/fixtures/combat/swing/swing.json (written by conformance/combat_swing.fixture.mjs from the real
-//! weaponStates.js, swingLaw.js, the two mods' swing laws and fpsWeapon.js) and compares every number bit for bit.
+//! src/characters/weaponStates.js, src/combat/swingLaw.js, the two mods' swing laws and src/combat/fpsWeapon.js) and compares every number bit for bit.
 
 use dfo_combat::swing::*;
 use dfo_combat::view::*;

@@ -190,7 +190,7 @@ fn sample_hall() -> Value {
 /// The circle `--scene elite` stands in.
 pub fn sample_circle() -> EliteCircle {
     let hall = sample_hall();
-    // EG_LAMP (egHall.js): a lamp 2.6 m over the floor in its warm colour
+    // EG_LAMP (src/world/eliteGates/egHall.js): a lamp 2.6 m over the floor in its warm colour
     let lamp = |x: f64, z: f64| Lamp { at: eg_to_dungeon(&hall, x, 2.6, z), color: [1.0, 0.78, 0.42] };
     let lamps = vec![lamp(-10.0, 4.0), lamp(10.0, 4.0)];
     EliteCircle { seed: 7, c: 1.0, geo: 0, specs: vec![hall], lamps }
@@ -218,12 +218,12 @@ pub fn elite_hall(arena2: &Path) -> Result<Loaded, String> {
         models.extend(eg_floor_models(&ground, &floors, 0));
     }
     let atmos = eg_atmos_of(0);
-    // The circle's lamps are the hall's own lights (egHall.js egLightsWith), EG_LAMP's range.
+    // The circle's lamps are the hall's own lights (src/world/eliteGates/egHall.js egLightsWith), EG_LAMP's range.
     let lights =
         (circle.lamps.iter()).map(|l| Light { pos: l.at, range: 14.0, color: l.color.map(|c| c as f32) }).collect();
     let built = load_models(arena2, models, elite_entry().eye, 0.0, lights, atmos.tri_equator.map(|v| v as f32))?;
     let mut loaded = Loaded::from_built(built, Kind::Dungeon);
-    // The band's dress (egBandArt.js) under its own archive, each picture with its own light.
+    // The band's dress (src/world/eliteGates/egBandArt.js) under its own archive, each picture with its own light.
     let archive = band_archive(0) as u16;
     for (rec, art) in eg_band_art(0) {
         let key = TexKey::new(archive, rec as u16, 0);

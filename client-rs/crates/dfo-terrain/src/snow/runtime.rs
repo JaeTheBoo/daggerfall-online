@@ -1,4 +1,4 @@
-//! The snow stood round the player (systems/snowfallRuntime.js): DynamicSnowController's local window,
+//! The snow stood round the player (src/systems/snowfallRuntime.js): DynamicSnowController's local window,
 //! MidDetailSnowRing, StreamedSnowBlanketPrototype's blanket over every loaded tile, FarTrackMask, SnowContextData
 //! and BlanketSurfaceSamples. It keeps the meshes and the masks as arrays and says what changed; a surface pass uploads
 //! and draws them, and the host hands it the frame and the world (`SnowWorld`).
@@ -840,7 +840,7 @@ pub struct StatusExtra {
     pub roads: Option<String>,
 }
 
-/// The status line's terrain part: the climate's index and type, the season (gameDate.js SEASONS: Fall 0, Spring 1,
+/// The status line's terrain part: the climate's index and type, the season (src/systems/gameDate.js SEASONS: Fall 0, Spring 1,
 /// Summer 2, Winter 3) and the archive the ground should wear.
 pub fn status_terrain_line(climate: i32, season: i32) -> String {
     let cs = dfo_assets::maps::world_climate_settings(climate);

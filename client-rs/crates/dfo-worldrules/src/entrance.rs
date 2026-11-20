@@ -1,4 +1,4 @@
-//! world/locationEntrance.js: where a player lands on arriving at a place (StreamingWorld.PositionPlayerToLocation):
+//! src/world/locationEntrance.js: where a player lands on arriving at a place (StreamingWorld.PositionPlayerToLocation):
 //! the side picked, the point just outside it facing in, or the nearest start marker for a town or a ship.
 
 use dfo_motor::jsmath::{floor, hypot3, min};

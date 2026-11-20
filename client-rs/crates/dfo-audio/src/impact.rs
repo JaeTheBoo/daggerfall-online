@@ -61,7 +61,7 @@ pub const HEAL_PITCH_SPREAD: f64 = 0.03;
 pub const IMPACT_GAP_MS: f64 = 70.0;
 pub const IMPACT_SOUND_SEED: u32 = 0x5f1c3d;
 
-/// spellImpactSound.js parseWav: a PCM WAV's samples (8/16/24-bit, channels mixed to one) and its rate.
+/// src/systems/spell/spellImpactSound.js parseWav: a PCM WAV's samples (8/16/24-bit, channels mixed to one) and its rate.
 pub fn parse_wav(b: &[u8]) -> Option<(Vec<f32>, u32)> {
     let tag = |o: usize| b.get(o..o + 4);
     let u16_at = |o: usize| u16::from_le_bytes([b[o], b[o + 1]]);
@@ -200,7 +200,7 @@ fn add_crackle(
     }
 }
 
-/// spellImpactSound.js finish: no DC, levelled, softly saturated (a soft look only levelled), 8 bits, a tail fade.
+/// src/systems/spell/spellImpactSound.js finish: no DC, levelled, softly saturated (a soft look only levelled), 8 bits, a tail fade.
 pub fn finish(out: &mut [f32], soft: bool) {
     low_cut(out, 25.0);
     let peak = out.iter().fold(0f64, |p, &v| p.max((v as f64).abs()));
@@ -218,7 +218,7 @@ pub fn finish(out: &mut [f32], soft: bool) {
     }
 }
 
-/// The archive's voices one look is built over (spellImpactSound.js impactVoices' answer), any of them missing.
+/// The archive's voices one look is built over (src/systems/spell/spellImpactSound.js impactVoices' answer), any of them missing.
 #[derive(Default, Clone, Copy)]
 pub struct ImpactVoices<'a> {
     pub cast: Option<&'a [f32]>,
@@ -229,7 +229,7 @@ pub struct ImpactVoices<'a> {
     pub lightning_short: Option<&'a [f32]>,
 }
 
-/// spellImpactSound.js impactVoices: the records a look asks for, read through `samples_of(index)`; the cast clip by
+/// src/systems/spell/spellImpactSound.js impactVoices: the records a look asks for, read through `samples_of(index)`; the cast clip by
 /// its sound ID through `index_for_id`.
 pub fn impact_voices<'a>(
     kind: &str,
@@ -252,7 +252,7 @@ fn fx_index(kind: &str) -> u32 {
     KINDS.iter().position(|k| *k == kind).unwrap_or(4) as u32
 }
 
-/// spellImpactSound.js buildImpactSound: one look's samples (mono, IMPACT_SOUND_RATE). Pure.
+/// src/systems/spell/spellImpactSound.js buildImpactSound: one look's samples (mono, IMPACT_SOUND_RATE). Pure.
 pub fn build_impact_sound(kind: &str, v: &ImpactVoices, seed: u32) -> Vec<f32> {
     let mut rng = Mulberry32::new(seed ^ fx_index(kind).wrapping_mul(0x9e37_79b1));
     let sec = seconds(kind);
@@ -406,7 +406,7 @@ pub enum HealClip {
     Ready(Vec<f32>, u32),
 }
 
-/// spellImpactSound.js createSpellImpactSounds: the driver. The app builds and registers each look's samples when
+/// src/systems/spell/spellImpactSound.js createSpellImpactSounds: the driver. The app builds and registers each look's samples when
 /// `wants_build` names it (it holds the archive), and tells the driver with `registered`.
 pub struct SpellImpactSounds {
     pub heal_clip: HealClip,

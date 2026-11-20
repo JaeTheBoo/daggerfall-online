@@ -140,7 +140,7 @@ pub fn wallet_contents(
                 .collect()
         })
         .unwrap_or_default();
-    // inventory.js itemWeight: the unit weight times `stackCount ?? 1`, a string count coerced as JS multiplies it
+    // src/systems/inventory.js itemWeight: the unit weight times `stackCount ?? 1`, a string count coerced as JS multiplies it
     let weigh = |it: &Value| {
         let n = match it.get("stackCount") {
             None | Some(Value::Null) => 1.0,

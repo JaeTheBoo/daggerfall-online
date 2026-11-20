@@ -190,7 +190,7 @@ pub enum PairTrigger {
     PerHand,
 }
 
-/// The flurry window (`handsLaw.js` FLURRY_WINDOW), seconds.
+/// The flurry window (`src/combat/twoHands/handsLaw.js` FLURRY_WINDOW), seconds.
 const FLURRY_WINDOW: f64 = 0.75;
 
 /// The shot a pull fired: its hand, whether the off hand's, whether a flurry's.
@@ -270,7 +270,7 @@ impl Pair {
         }
     }
 
-    /// `strikeHandOf` in Dual mode (`handsLaw.js`): the hand to strike and whether it is a flurry's.
+    /// `strikeHandOf` in Dual mode (`src/combat/twoHands/handsLaw.js`): the hand to strike and whether it is a flurry's.
     // hands::strike_hand_of in Dual mode, on this pair's own Hand type
     fn flurry_hand(&self) -> (Hand, bool) {
         let since = self.since_last();

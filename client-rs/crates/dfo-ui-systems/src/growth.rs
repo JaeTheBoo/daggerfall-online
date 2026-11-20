@@ -1,8 +1,8 @@
 //! The Growth tab of the pause window (`src/ui/growth`): one rail for how a character grows - Level, Specializations,
-//! Firmament and Captain's Stars (`growthTab.js`, `growthPages.js`) - and the specialization guide (`specGuide.js`).
+//! Firmament and Captain's Stars (`src/ui/growth/growthTab.js`, `src/ui/growth/growthPages.js`) - and the specialization guide (`src/ui/growth/specGuide.js`).
 //!
 //! The Level, Firmament and Captain's Stars pages embed other windows in the JS (the Ascension, the Firmament tree,
-//! the captain's sky, `growthStage.js`); here each page says what it is and offers Open, answered as a
+//! the captain's sky, `src/ui/growth/growthStage.js`); here each page says what it is and offers Open, answered as a
 //! [`GrowthRequest`] the app turns into that window. The guide's model (`specGuideModel`: each family's paths, their
 //! states, the skills' standing, the reset and swap rules) is the specialization rules': it comes in through
 //! [`GrowthState::spec_model`]. The guide's words (`stateTag`, `stateLine`, `skillStandText`, `familyLine`,
@@ -82,7 +82,7 @@ pub fn number(n: u64) -> String {
     out
 }
 
-// ---- the guide's words (specGuide.js) ----
+// ---- the guide's words (src/ui/growth/specGuide.js) ----
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Family {

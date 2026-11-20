@@ -1,4 +1,4 @@
-//! walkMode.js: walk mode, a latched sneak one button turns on and off. A Run press lets it go.
+//! src/player/walkMode.js: walk mode, a latched sneak one button turns on and off. A Run press lets it go.
 
 /// The action that toggles walk mode.
 pub const WALK_MODE_ACTION: &str = "WalkMode";

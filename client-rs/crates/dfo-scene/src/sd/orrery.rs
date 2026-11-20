@@ -1,4 +1,4 @@
-//! sdOrreryModel.js: the orrery overhead - six brass rings nested about an axle over the hall's dial, each carrying
+//! src/world/superDungeon/sdOrreryModel.js: the orrery overhead - six brass rings nested about an axle over the hall's dial, each carrying
 //! its Ending's medallion, and the Mantella soul-gem at the axle's foot: the meshes in their own frames and the
 //! matrices that hang and turn them (mode A's decor: ticks, shiver, snap and the Concord's settle).
 

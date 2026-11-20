@@ -4,7 +4,7 @@
 //! and Make it the family seat, the homes, the fallen), the Hall of Ancestors and How it works. The tree is drawn in
 //! the page's content; the other pages are rows of the classic [`page`](dfo_ui::page) kit.
 //!
-//! The family comes through [`FamilyState`] with the tree already laid out (`systems/legacy/tree.js layoutTree` is
+//! The family comes through [`FamilyState`] with the tree already laid out (`src/systems/legacy/tree.js layoutTree` is
 //! the legacy system's); a press answers a [`FamilyIntent`]. Ported here: the pan and zoom (`zoomAbout`, `centreOn`),
 //! the tree's geometry, the pages' fixed words, `modelWord`, `modelLine`, `noFamilyLine` and the Hall's line.
 //! Departures: the faces are not drawn (a plate shows its name and its mark); the card's lines and the guide's steps

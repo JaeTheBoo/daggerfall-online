@@ -10,7 +10,7 @@
 
 use dfo_ui::image::UiImage;
 
-/// inkMap.js INK_RGB.
+/// src/ui/ink/inkMap.js INK_RGB.
 pub const INK_RGB: [f64; 3] = [58.0, 40.0, 22.0];
 /// `slicingPositionY(0, EYE_HEIGHT, DEFAULT_SLICING_BIAS_Y)`: how far above a storey's floor its slice is cut.
 pub const SLICE_ABOVE: f64 = 1.7 + 0.2;
@@ -28,7 +28,7 @@ pub const JOINT_TONE: f64 = 0.24;
 pub const WATER_RULE: f64 = 0.3;
 /// Every storey but the player's is drawn at this share of the ink.
 pub const OTHER_FLOOR: f64 = 0.3;
-/// automapFloors.js `FLOOR_NY`: cos of the motor's 70 degree slope limit.
+/// src/systems/automap/automapFloors.js `FLOOR_NY`: cos of the motor's 70 degree slope limit.
 pub fn floor_face_ny() -> f64 {
     (70.0f64 * std::f64::consts::PI / 180.0).cos()
 }

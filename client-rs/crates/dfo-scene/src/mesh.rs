@@ -72,7 +72,7 @@ pub fn model_mesh(mesh: &Mesh, mut texture_size: impl FnMut(u32, u32) -> (f64, f
     m
 }
 
-/// DFU's DoorTypes (meshReader.js `DOOR_TYPE`).
+/// DFU's DoorTypes (src/world/meshReader.js `DOOR_TYPE`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DoorType {
     Building = 1,

@@ -24,7 +24,7 @@ pub const MAGERY_REDUCED_FRACTION: f64 = -0.33;
 pub const MAGERY_UNABLE: f64 = -10_000_000.0;
 /// `FIGHTER_TRAINERS_FACTION`: the holy pair's second member.
 pub const FIGHTER_TRAINERS_FACTION: f64 = 849.0;
-/// `REGENERATION_FLAGS` (specialAdvantages.js): general, in darkness, in light, while immersed.
+/// `REGENERATION_FLAGS` (src/systems/specialAdvantages.js): general, in darkness, in light, while immersed.
 const REGEN_GENERAL: f64 = 8.0;
 const REGEN_IN_DARKNESS: f64 = 2.0;
 const REGEN_IN_LIGHT: f64 = 1.0;
@@ -112,7 +112,7 @@ pub struct RoundOut {
 }
 
 /// `passiveSpecialsMagicRound(entity, { nowMinutes, clockMinutes, sinks })` for the player (no other entity has
-/// these). `regen_share` is courtRules.js regenShare(n, 'career', player).
+/// these). `regen_share` is src/systems/courtRules.js regenShare(n, 'career', player).
 pub fn passive_specials_magic_round(
     r: &RoundIn,
     host: Option<&PassiveHost>,

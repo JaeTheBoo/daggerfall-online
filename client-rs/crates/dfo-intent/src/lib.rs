@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 
 /// Where the player is: the window loads this place's geometry when it changes.
 ///
-/// A place of the world (`Exterior`, `Dungeon`) is keyed by its map pixel `(px, py)`, as worldPlaces.js keys its
+/// A place of the world (`Exterior`, `Dungeon`) is keyed by its map pixel `(px, py)`, as src/world/worldWide/worldPlaces.js keys its
 /// places ([`world_pixel_key`]): the Bay's own coordinates, negative west and north of the Bay, anywhere in Tamriel.
 /// `region` and `location` are its names, for display.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -37,16 +37,16 @@ impl Place {
     }
 }
 
-/// A map pixel the wire carries lies within this of the Bay's corner, either way, on both axes (wire.js
-/// WORLD_PIXEL_BOUND, worldGrid.js WORLD_PIXEL_SPAN).
+/// A map pixel the wire carries lies within this of the Bay's corner, either way, on both axes (src/net/wire.js
+/// WORLD_PIXEL_BOUND, src/world/worldWide/worldGrid.js WORLD_PIXEL_SPAN).
 pub const WORLD_PIXEL_SPAN: i32 = 8192;
 
-/// wire.js worldPixelOk: one axis of a map pixel of the world.
+/// src/net/wire.js worldPixelOk: one axis of a map pixel of the world.
 pub fn world_pixel_ok(v: i32) -> bool {
     v.abs() < WORLD_PIXEL_SPAN
 }
 
-/// worldGrid.js worldPixelKey: one whole number for every pixel of the world's grid, unlike MapsFile's
+/// src/world/worldWide/worldGrid.js worldPixelKey: one whole number for every pixel of the world's grid, unlike MapsFile's
 /// `y * 1000 + x`, which only the Bay's own pixels keep apart.
 pub fn world_pixel_key(px: i32, py: i32) -> u32 {
     debug_assert!(world_pixel_ok(px) && world_pixel_ok(py), "({px}, {py}) is off the world's grid");
@@ -158,7 +158,7 @@ pub enum Event {
     LevelNotice(Vec<String>),
     /// Things the player picked up (a loot pile's take, a gathering haul): the pickup feed's cards.
     Pickup(Vec<Pickup>),
-    /// A new piece the player holds, for the loot banner (hud.js drawLootBanners' arrivals).
+    /// A new piece the player holds, for the loot banner (src/ui/hud/hud.js drawLootBanners' arrivals).
     Loot(Vec<LootArrival>),
     /// An honour won (`announceHonour`): an aura when `aura`, else a title, by its key.
     Honour { aura: bool, key: String },
@@ -235,7 +235,7 @@ pub struct Item {
     /// The item's own dye (`item.dye`, a DyeColors value), drawn on its icon when it has no look to carry it.
     #[serde(default)]
     pub dye: Option<u8>,
-    /// The enhanced pack's page (packPages.js `pageOf`, an index into PACK_PAGES: weapons .. misc); None: the
+    /// The enhanced pack's page (src/ui/packPages.js `pageOf`, an index into PACK_PAGES: weapons .. misc); None: the
     /// window derives it from `tab` and the look.
     #[serde(default)]
     pub page: Option<u8>,
@@ -246,10 +246,10 @@ pub struct Item {
     /// A ware's price as the trader states it (the server prices; the window only shows it).
     #[serde(default)]
     pub price: Option<i64>,
-    /// lootRarity.js `rarityOf`'s tier id ("common" .. "gilded"); empty when the world has not said.
+    /// src/systems/loot/lootRarity.js `rarityOf`'s tier id ("common" .. "gilded"); empty when the world has not said.
     #[serde(default)]
     pub rarity: String,
-    /// materialsBag.js `isMaterialItem`: the Materials Bag takes this piece.
+    /// src/systems/materialsBag.js `isMaterialItem`: the Materials Bag takes this piece.
     #[serde(default)]
     pub material_item: bool,
 }
@@ -340,7 +340,7 @@ pub struct Player {
     /// rows are the screens' feed; this only says it is open. None offline.
     #[serde(default)]
     pub door: Option<String>,
-    /// The circles the travel map draws: each held bounty's and each revenant lair heard of (bountyMapMark.js).
+    /// The circles the travel map draws: each held bounty's and each revenant lair heard of (src/ui/bounty/bountyMapMark.js).
     #[serde(default)]
     pub map_marks: Vec<MapMark>,
     /// The paper doll's seven armour numbers (head, right arm, left arm, chest, hands, legs, feet), as the classic
@@ -481,7 +481,7 @@ pub struct Guild {
     pub logo_take_down: bool,
     /// The line under the window: the last act's answer.
     pub foot: String,
-    /// The guild's arms as the guild service holds them (heraldryLaw.js `heraldryOf` checks them); None: none drawn
+    /// The guild's arms as the guild service holds them (src/net/heraldryLaw.js `heraldryOf` checks them); None: none drawn
     /// yet.
     #[serde(default)]
     pub arms: Option<GuildArms>,
@@ -819,7 +819,7 @@ mod tests {
 
     #[test]
     fn a_pixel_keys_one_place_anywhere_in_tamriel() {
-        // worldGrid.js: past the Bay two pixels a thousand apart share MapsFile's y * 1000 + x, never a world key.
+        // src/world/worldWide/worldGrid.js: past the Bay two pixels a thousand apart share MapsFile's y * 1000 + x, never a world key.
         assert_ne!(world_pixel_key(-5, 250), world_pixel_key(995, 249));
         assert_eq!(world_pixel_key(1 - WORLD_PIXEL_SPAN, 1 - WORLD_PIXEL_SPAN), (2 * WORLD_PIXEL_SPAN + 1) as u32);
         assert_eq!(world_pixel_key(0, 0), (WORLD_PIXEL_SPAN * 2 * WORLD_PIXEL_SPAN + WORLD_PIXEL_SPAN) as u32);

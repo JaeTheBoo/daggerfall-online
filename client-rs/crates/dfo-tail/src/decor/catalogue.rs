@@ -181,15 +181,15 @@ const MODEL_WHAT: [(&str, &str); 26] = [
 ];
 const EXTERIOR_FIRST: f64 = 43000.0;
 const EXTERIOR_LAST: f64 = 43999.0;
-/// `rrRealism.js` BED_MODELS.
+/// `src/systems/roleplayRealism/rrRealism.js` BED_MODELS.
 pub const BED_MODELS: [f64; 3] = [41000.0, 41001.0, 41002.0];
-/// `shopStock.js` CONTAINER_MODEL_OFFSET and SHOP_SHELF_MODEL_INDICES.
+/// `src/systems/shopStock.js` CONTAINER_MODEL_OFFSET and SHOP_SHELF_MODEL_INDICES.
 pub const CONTAINER_MODEL_OFFSET: f64 = 41000.0;
 pub const SHOP_SHELF_MODEL_INDICES: [f64; 27] = [
     5.0, 6.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 26.0, 28.0, 29.0, 31.0, 35.0, 36.0, 37.0, 40.0,
     41.0, 42.0, 44.0, 46.0, 47.0, 48.0, 49.0, 808.0,
 ];
-/// `containers.js` HOUSE_CONTAINER_GROUP and HOUSE_CONTAINER_INDICES.
+/// `src/systems/containers.js` HOUSE_CONTAINER_GROUP and HOUSE_CONTAINER_INDICES.
 pub const HOUSE_CONTAINER_GROUP: f64 = 418.0;
 pub const HOUSE_CONTAINER_INDICES: [f64; 13] =
     [3.0, 4.0, 7.0, 8.0, 27.0, 32.0, 33.0, 34.0, 35.0, 37.0, 38.0, 50.0, 51.0];
@@ -284,9 +284,9 @@ pub const DECOR_FREE_STANDING: [f64; 37] = [
     74094.0, 74221.0, 74224.0, 74225.0, 74226.0, 74227.0, 74228.0, 74229.0, 74800.0, 74804.0, 74806.0, 75800.0,
     99800.0,
 ];
-/// `enterExit.js` LADDER_MODEL_ID.
+/// `src/player/enterExit.js` LADDER_MODEL_ID.
 pub const LADDER_MODEL_ID: f64 = 41409.0;
-/// `rmbLayout.js` WINDMILL_MODEL_ID, BULLETIN_BOARD_MODEL_ID and the city gates.
+/// `src/world/rmbLayout.js` WINDMILL_MODEL_ID, BULLETIN_BOARD_MODEL_ID and the city gates.
 pub const WINDMILL_MODEL_ID: f64 = 41600.0;
 pub const BULLETIN_BOARD_MODEL_ID: f64 = 41739.0;
 pub const CITY_GATE_OPEN_MODEL_ID: f64 = 446.0;

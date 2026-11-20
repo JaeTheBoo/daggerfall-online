@@ -18,7 +18,7 @@ const BAY_REGION_COUNT: i64 = 62;
 pub const PROVINCE_FACTION_BASE: [(&str, i64); 4] =
     [("province", 6000), ("ruler", 6100), ("court", 6200), ("people", 6300)];
 
-/// Is `region` one of the provinces past the Bay (mapsTables.js isProvinceRegion)?
+/// Is `region` one of the provinces past the Bay (src/formats/mapsTables.js isProvinceRegion)?
 fn is_province_region(region: f64) -> bool {
     region.fract() == 0.0 && (BAY_REGION_COUNT as f64..REGION_NAMES.len() as f64).contains(&region)
 }
@@ -59,7 +59,7 @@ pub struct ProvinceCourt {
     pub face: i64,
     /// A crown's province (High Rock's and Hammerfell's land past the Bay is not).
     pub crown: bool,
-    /// The region's name bank (mapsTables.js REGION_NAME_BANKS).
+    /// The region's name bank (src/formats/mapsTables.js REGION_NAME_BANKS).
     bank: usize,
 }
 
@@ -123,7 +123,7 @@ fn people_name(province: &str) -> String {
     format!("People of {province}")
 }
 
-/// A FACTION.TXT-shaped record, every field, defaults first (factionFile.js newFaction's fields).
+/// A FACTION.TXT-shaped record, every field, defaults first (src/formats/factionFile.js newFaction's fields).
 fn record(fields: Value) -> Value {
     let mut r = json!({
         "id": 0, "parent": 0, "type": 0, "name": "", "rep": 0, "summon": -1, "region": -1, "power": 0, "flags": 0,

@@ -54,7 +54,7 @@ use crate::places::TownMap;
 use crate::screenart::{ScreenArt, PLAN_H};
 use crate::store::{self, Store};
 
-/// soundClips.js ButtonClick: the rollout plays it when a raise or a lower moved the pool.
+/// src/systems/soundClips.js ButtonClick: the rollout plays it when a raise or a lower moved the pool.
 pub const BUTTON_CLICK: u32 = 360;
 
 /// A screen, by the name `--screen` takes.
@@ -138,7 +138,7 @@ pub fn opener(binds: &Bindings, code: KeyCode) -> Option<Screen> {
     OPENERS.iter().find(|(a, _)| actions.contains(a)).map(|(_, s)| *s)
 }
 
-/// The pause window reads and writes the same store keys as the JS's (pauseWindow.js setValue).
+/// The pause window reads and writes the same store keys as the JS's (src/ui/pauseWindow.js setValue).
 impl PauseState for Store {
     fn sound_volume(&self) -> f64 {
         self.get("Controls/SoundVolume", "0.5").parse::<f64>().unwrap_or(0.5).clamp(0.0, 1.0)

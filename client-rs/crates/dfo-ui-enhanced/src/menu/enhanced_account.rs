@@ -1,5 +1,5 @@
-//! Ports `src/ui/enhanced/enhancedAccount.js`: the account card, in the pause window's frame (enhancedMenu.js
-//! `accountWindow`). One card through every stage of `ui/accountFlow.js`: out (Create account, Sign in, Discord), the
+//! Ports `src/ui/enhanced/enhancedAccount.js`: the account card, in the pause window's frame (src/ui/enhanced/enhancedMenu.js
+//! `accountWindow`). One card through every stage of `src/ui/accountFlow.js`: out (Create account, Sign in, Discord), the
 //! forms (register, login, recover, password, codes), the recovery codes shown once, and signed in - the record, the
 //! characters' Renown, the account's facts, the name the room reads, and the presses that sign out.
 //!
@@ -125,7 +125,7 @@ pub fn fields(s: Stage) -> &'static [FieldKey] {
     }
 }
 
-/// `PASSWORD_MIN_LEN` (net/accountClient.js).
+/// `PASSWORD_MIN_LEN` (src/net/accountClient.js).
 pub const PASSWORD_MIN_LEN: u32 = 8;
 
 /// `FIELD_SPEC`: label, secret, max, hint.
@@ -574,7 +574,7 @@ pub fn sheet(v: &View, d: &AccountData) -> Sheet<AccountRequest> {
     s
 }
 
-/// Escape closes the window, but not while the codes show (enhancedMenu.js onKey).
+/// Escape closes the window, but not while the codes show (src/ui/enhanced/enhancedMenu.js onKey).
 pub fn key(d: &AccountData, escape: bool) -> Option<AccountRequest> {
     (escape && d.stage != Stage::Code).then_some(AccountRequest::Close)
 }

@@ -1,4 +1,4 @@
-//! travelThreat.js against the JS: conformance/fixtures/rulesf/b_travel_threat.json.
+//! src/systems/travel/travelThreat.js against the JS: conformance/fixtures/rulesf/b_travel_threat.json.
 
 mod common;
 

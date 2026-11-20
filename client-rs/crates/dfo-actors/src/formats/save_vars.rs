@@ -35,7 +35,7 @@ pub const SAVEVARS_MIN_BYTES: usize = LAST_SKILL_CHECK_TIME_OFFSET + 4;
 /// `EMPEROR_SON_NAMES`: chosen per game; fills `%imp`.
 pub const EMPEROR_SON_NAMES: [&str; 6] = ["Pelagius", "Cephorus", "Uriel", "Cassynder", "Voragiel", "Trabbatus"];
 
-/// `SHIP_TYPES` (systems/banking.js): none, small, large.
+/// `SHIP_TYPES` (src/systems/banking.js): none, small, large.
 pub const SHIP_NONE: i32 = -1;
 pub const SHIP_SMALL: i32 = 0;
 pub const SHIP_LARGE: i32 = 1;
@@ -54,7 +54,7 @@ pub struct RegionData {
     pub price_adjustment: u16,
 }
 
-/// One faction's record (factionFile.js's shape and the three list pointers only the save carries).
+/// One faction's record (src/formats/factionFile.js's shape and the three list pointers only the save carries).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SaveFaction {

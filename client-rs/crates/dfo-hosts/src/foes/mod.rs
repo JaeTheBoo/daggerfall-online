@@ -1,8 +1,8 @@
-//! Outdoor and dungeon foes' display side from src/scenes (exteriorFoes.js and the files that feed it): the puppets'
+//! Outdoor and dungeon foes' display side from src/scenes (src/scenes/exteriorFoes.js and the files that feed it): the puppets'
 //! easing, which bodies draw and how. The server decides who fights, hits and dies.
 //!
-//! Foes and figures the relay or the world stands on this screen, their display side (src/scenes: dragonHost.js,
-//! dragonViewHost.js, dragonKeepHost.js, siegeNpcs.js, witchesHost.js, newEraHost.js): which sprite a body shows at an
+//! Foes and figures the relay or the world stands on this screen, their display side (src/scenes: src/scenes/dragonHost.js,
+//! src/scenes/dragonViewHost.js, src/scenes/dragonKeepHost.js, src/scenes/siegeNpcs.js, src/scenes/witchesHost.js, src/scenes/newEraHost.js): which sprite a body shows at an
 //! instant, its size, its light, its sounds and its words. Who they are, what they do and every outcome stay the
 //! relay's and the rule crates' (dfo-events); see crates/dfo-hosts/HOSTS.md for each file's rule half.
 
@@ -45,7 +45,7 @@ pub struct Drawn {
     pub flip: bool,
 }
 
-/// world/gate/gateBoss.js bossFrame: the record its facing `yaw` shows the camera, and the act's frame of that record's
+/// src/world/gate/gateBoss.js bossFrame: the record its facing `yaw` shows the camera, and the act's frame of that record's
 /// `frame_count` (a loop wraps, a one-shot holds its last).
 pub fn boss_frame(
     act: &Act,

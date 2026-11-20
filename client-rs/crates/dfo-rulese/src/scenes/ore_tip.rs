@@ -1,7 +1,7 @@
 //! What the held map's ore card reads off the vein law for one pixel (`src/ui/oreMapTip.js` oreMapTip's facts, and
 //! `src/net/nodeLaw.js` VEIN_TABLES, veinTable, DUNGEON_VEINS, deepClimateOres and regionSignature): the climate's
 //! veins, the province's own ore and richness, the ores the witnesses hold back, a dungeon's climate ore. The card's
-//! lines from these facts are dfo-ui-marks' (`map_marks::ore_map_tip`). An ore's word (profItems.js materialLabel,
+//! lines from these facts are dfo-ui-marks' (`map_marks::ore_map_tip`). An ore's word (src/systems/professions/profItems.js materialLabel,
 //! which reads the item templates) is the host's, handed in.
 
 use dfo_netrest::laws::province::{province_ores, rich_climates, richness, CYRODIIL_REGION};
@@ -9,7 +9,7 @@ use dfo_netrest::laws::util::{kingdom_name, kingdom_of};
 use dfo_trades::professions::materials::mined_material;
 use dfo_ui_marks::map_marks::OreFacts;
 
-/// nodeLaw.js `VEIN_TABLES`: each climate's vein metals.
+/// src/net/nodeLaw.js `VEIN_TABLES`: each climate's vein metals.
 pub fn vein_table_of(climate: f64) -> Option<&'static [&'static str]> {
     const DESERT: &[&str] = &["metal:iron", "metal:lead", "metal:sulphur", "metal:gold", "ore:ebony"];
     Some(match climate as i64 {
@@ -26,14 +26,14 @@ pub fn vein_table_of(climate: f64) -> Option<&'static [&'static str]> {
     })
 }
 
-/// nodeLaw.js `DUNGEON_VEINS`: the deep veins every dungeon holds.
+/// src/net/nodeLaw.js `DUNGEON_VEINS`: the deep veins every dungeon holds.
 pub const DUNGEON_VEINS: [&str; 5] = ["metal:silver", "metal:gold", "ore:dwarven", "metal:platinum", "ore:adamantium"];
-/// nodeLaw.js `UNCONFIRMED_VEIN_TIER`: the tier a vein on unwitnessed ground is held to.
+/// src/net/nodeLaw.js `UNCONFIRMED_VEIN_TIER`: the tier a vein on unwitnessed ground is held to.
 pub const UNCONFIRMED_VEIN_TIER: f64 = 3.0;
-/// nodeLaw.js `WITNESS.confirm`: the accounts that witness ground.
+/// src/net/nodeLaw.js `WITNESS.confirm`: the accounts that witness ground.
 pub const WITNESS_CONFIRM: u32 = 3;
 
-/// nodeLaw.js `deepClimateOres(climate)`: a Woodlands or Haunted Woodlands dungeon's Moonstone, none elsewhere.
+/// src/net/nodeLaw.js `deepClimateOres(climate)`: a Woodlands or Haunted Woodlands dungeon's Moonstone, none elsewhere.
 pub fn deep_climate_ores(climate: f64) -> Vec<&'static str> {
     if climate == 231.0 || climate == 232.0 {
         vec!["ore:moonstone"]
@@ -42,7 +42,7 @@ pub fn deep_climate_ores(climate: f64) -> Vec<&'static str> {
     }
 }
 
-/// nodeLaw.js `regionSignature(region)?.ores`: a crown's or a Free Land's signature ore a slot each, or a province's
+/// src/net/nodeLaw.js `regionSignature(region)?.ores`: a crown's or a Free Land's signature ore a slot each, or a province's
 /// own ores; empty for none.
 pub fn region_signature_ores(region: f64) -> Vec<&'static str> {
     match kingdom_of(region) {
@@ -60,7 +60,7 @@ pub fn region_signature_ores(region: f64) -> Vec<&'static str> {
     province_ores(region)
 }
 
-/// nodeLaw.js `veinTable({ climate, region, confirmed })`: the climate's table, and on confirmed Cyrodiil every rich
+/// src/net/nodeLaw.js `veinTable({ climate, region, confirmed })`: the climate's table, and on confirmed Cyrodiil every rich
 /// province's merged after it without repeats.
 pub fn vein_table(climate: f64, region: Option<f64>, confirmed: bool) -> Option<Vec<&'static str>> {
     let own = vein_table_of(climate)?;
@@ -129,7 +129,7 @@ pub fn ore_facts(
         cyrodiil,
         own_ore,
         region_name,
-        // a province's richness is a small whole number (provinceNodes.js)
+        // a province's richness is a small whole number (src/net/provinceNodes.js)
         richness: rich as u32,
         held: words(&held_keys),
         deep: words(&deep_climate_ores(climate)),

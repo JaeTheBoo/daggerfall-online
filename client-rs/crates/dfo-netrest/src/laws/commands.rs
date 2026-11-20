@@ -1,5 +1,5 @@
-//! The developers' and moderators' chat words the books read - `/note` (`noticeBook.js`), `/hall` (`npcHallBook.js`)
-//! and `/town` (`townEconBook.js`) - and the lines their audits print. Never guarded here: whether this player may is
+//! The developers' and moderators' chat words the books read - `/note` (`src/net/noticeBook.js`), `/hall` (`src/net/npcHallBook.js`)
+//! and `/town` (`src/net/townEconBook.js`) - and the lines their audits print. Never guarded here: whether this player may is
 //! the service's question.
 
 use serde_json::Value;
@@ -8,12 +8,12 @@ use super::post::id_shape;
 use super::util::text_of;
 use crate::js::is_safe_integer;
 
-/// `noticeBook.js` NOTE_USAGE.
+/// `src/net/noticeBook.js` NOTE_USAGE.
 pub const NOTE_USAGE: &str = "Usage: /note remove <note id> - the id a moderator sees on the note.";
-/// `npcHallBook.js` HALL_USAGE.
+/// `src/net/npcHallBook.js` HALL_USAGE.
 pub const HALL_USAGE: &str =
     "Usage: /hall audit - the towns of this region the audit names; /hall strike <map id> - a false town struck.";
-/// `townEconBook.js` TOWN_USAGE.
+/// `src/net/townEconBook.js` TOWN_USAGE.
 pub const TOWN_USAGE: &str = "Usage: /town audit [page] - the confirmed towns of this region, 400 a page; /town strike <map id> - a false town struck from the registry.";
 
 /// A book's chat word.
@@ -50,7 +50,7 @@ fn digits(s: &str) -> bool {
     !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit())
 }
 
-/// `noticeBook.js` `parseNoteCommand(text)`: `/note remove <id>`, an error, or None for another line.
+/// `src/net/noticeBook.js` `parseNoteCommand(text)`: `/note remove <id>`, an error, or None for another line.
 pub fn parse_note_command(text: &str) -> Option<BookCommand> {
     let w = words_after(text, "note")?;
     let op = w.first().map(|s| s.to_lowercase());
@@ -60,7 +60,7 @@ pub fn parse_note_command(text: &str) -> Option<BookCommand> {
     }
 }
 
-/// `npcHallBook.js` `parseHallCommand(text)`: `/hall audit`, `/hall strike <map id>`, an error, or None.
+/// `src/net/npcHallBook.js` `parseHallCommand(text)`: `/hall audit`, `/hall strike <map id>`, an error, or None.
 pub fn parse_hall_command(text: &str) -> Option<BookCommand> {
     let w = words_after(text, "hall")?;
     let op = w.first().map(|s| s.to_lowercase()).unwrap_or_default();
@@ -75,7 +75,7 @@ pub fn parse_hall_command(text: &str) -> Option<BookCommand> {
     Some(BookCommand::Strike(k))
 }
 
-/// `townEconBook.js` `parseTownCommand(text)`: `/town audit [page]`, `/town strike <map id>`, an error, or None.
+/// `src/net/townEconBook.js` `parseTownCommand(text)`: `/town audit [page]`, `/town strike <map id>`, an error, or None.
 pub fn parse_town_command(text: &str) -> Option<BookCommand> {
     let w = words_after(text, "town")?;
     let op = w.first().map(|s| s.to_lowercase()).unwrap_or_default();
@@ -93,7 +93,7 @@ pub fn parse_town_command(text: &str) -> Option<BookCommand> {
     Some(BookCommand::Strike(k))
 }
 
-/// `npcHallBook.js` `hallAuditLines(data, name)`: a line a town the audit names, or a line that none is.
+/// `src/net/npcHallBook.js` `hallAuditLines(data, name)`: a line a town the audit names, or a line that none is.
 pub fn hall_audit_lines(data: &Value, name: &dyn Fn(&Value) -> String) -> Vec<String> {
     let towns: Vec<&Value> =
         data["towns"].as_array().into_iter().flatten().filter(|t| super::util::truthy(t.get("audit"))).collect();
@@ -117,7 +117,7 @@ pub fn hall_audit_lines(data: &Value, name: &dyn Fn(&Value) -> String) -> Vec<St
         .collect()
 }
 
-/// `townEconBook.js` `townAuditLines(data, mapAt)`: a confirmed town a line, FALSE where this client's map holds
+/// `src/net/townEconBook.js` `townAuditLines(data, mapAt)`: a confirmed town a line, FALSE where this client's map holds
 /// another town at that pixel; `mapAt(px, py)` the map id here, or None.
 pub fn town_audit_lines(data: &Value, map_at: &dyn Fn(&Value, &Value) -> Option<f64>) -> Vec<String> {
     let towns = data["towns"].as_array().map_or(&[][..], |v| v.as_slice());
@@ -165,8 +165,8 @@ pub fn town_audit_lines(data: &Value, map_at: &dyn Fn(&Value, &Value) -> Option<
     lines
 }
 
-/// A request id of a prefix and fifteen base-36 digits, one a random byte (`x % 36`): `noticeBook.js` `mintNoticeRid`
-/// ('n') and `writBook.js` `mintWritRid` ('w').
+/// A request id of a prefix and fifteen base-36 digits, one a random byte (`x % 36`): `src/net/noticeBook.js` `mintNoticeRid`
+/// ('n') and `src/net/writBook.js` `mintWritRid` ('w').
 pub fn rid36(prefix: char, bytes: &[u8; 15]) -> String {
     let mut s = String::from(prefix);
     for b in bytes {
@@ -175,7 +175,7 @@ pub fn rid36(prefix: char, bytes: &[u8; 15]) -> String {
     s
 }
 
-/// Random bytes as lower-case hex: `renownTracker.js` `renownRid` (8 bytes) and `npcRollTracker.js` `rollRid` (12).
+/// Random bytes as lower-case hex: `src/net/renownTracker.js` `renownRid` (8 bytes) and `src/net/npcRollTracker.js` `rollRid` (12).
 pub fn hex_rid(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }

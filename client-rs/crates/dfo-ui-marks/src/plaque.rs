@@ -1,9 +1,9 @@
 //! The plaque under the crosshair (Enhanced skin), ported from `src/ui/worldPlaque.js` and its dress in
-//! `enhancedStyle.js` (`.wplaque`): the thing's title (a player's Renown boxed before it), its sub-lines, and for a
+//! `src/ui/enhanced/enhancedStyle.js` (`.wplaque`): the thing's title (a player's Renown boxed before it), its sub-lines, and for a
 //! pile its rows (a window of [`HOVER_MAX`] about the lit row, "N more above", "and N more"), or for a thing with
 //! verbs its acts; beside the list, the lit row's numbers.
 //!
-//! What the hover resolves (systems/worldHover.js `resolveHover`) and the quick-loot fold are the rules crate's:
+//! What the hover resolves (src/systems/worldHover.js `resolveHover`) and the quick-loot fold are the rules crate's:
 //! the plaque reads a resolved [`PlaqueFrame`] and draws it. It takes no input (the CSS's `pointer-events: none`).
 //! Departure: long titles and rows are cut with an ellipsis rather than wrapped.
 
@@ -20,9 +20,9 @@ pub const STATS_GAP: f64 = 8.0;
 pub const STATS_MARGIN: f64 = 12.0;
 /// From the crosshair's arm to the plaque's top.
 pub const PLAQUE_GAP: f64 = 18.0;
-/// systems/worldHover.js `HOVER_MAX`: rows a pile shows at once.
+/// src/systems/worldHover.js `HOVER_MAX`: rows a pile shows at once.
 pub const HOVER_MAX: usize = 6;
-/// systems/roomLoot.js `PLAQUE_MINE_TAG`.
+/// src/systems/roomLoot.js `PLAQUE_MINE_TAG`.
 pub const PLAQUE_MINE_TAG: &str = "yours";
 const PAD_X: f64 = 14.0;
 const PAD_Y: f64 = 10.0;
@@ -47,7 +47,7 @@ pub struct PlaqueRow {
     pub disabled: bool,
 }
 
-/// A resolved hover frame, as worldHover.js hands it.
+/// A resolved hover frame, as src/systems/worldHover.js hands it.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct PlaqueFrame {
     pub key: String,

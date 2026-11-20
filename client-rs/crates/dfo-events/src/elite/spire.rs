@@ -1,7 +1,7 @@
 //! The Spire's client systems, their rules without their hosts: the spoils' keys, gold and words
-//! (`src/systems/eliteGates/egSpoils.js`), the Athenaeum's Orrery slot and stone words (`spireOrrery.js`), the holder's
-//! Vestiges on its own body (`spireVestiges.js`, `egHolderBlow`), the Weir Key (`weirKey.js`, `weirKeyRow.js`), the key
-//! a dungeon elite drops (`egFind.js`), and the mix's and score's numbers (`egMix.js`, `egScore.js`).
+//! (`src/systems/eliteGates/egSpoils.js`), the Athenaeum's Orrery slot and stone words (`src/systems/eliteGates/spireOrrery.js`), the holder's
+//! Vestiges on its own body (`src/systems/eliteGates/spireVestiges.js`, `egHolderBlow`), the Weir Key (`src/systems/eliteGates/weirKey.js`, `src/systems/eliteGates/weirKeyRow.js`), the key
+//! a dungeon elite drops (`src/systems/eliteGates/egFind.js`), and the mix's and score's numbers (`src/systems/eliteGates/egMix.js`, `src/systems/eliteGates/egScore.js`).
 //!
 //! The spoils' item rolls (`rollEgSpoils`, `egSpoilsList`, `egReliquaryList`, `egLordArm`), the Orrery's own draw
 //! (`orreryOf`, the Super Dungeons' law) and the WebAudio hosts (`createSpireMix`, `createEgReverb`,
@@ -210,7 +210,7 @@ pub fn eg_holder_blow(vs: &Held, d: f64, r: f64, stacks: f64, low: bool) -> f64 
     x
 }
 
-/// The holder's Vestiges on its own body (`spireVestiges.js`): what it holds this breach and hall, its Second Wind
+/// The holder's Vestiges on its own body (`src/systems/eliteGates/spireVestiges.js`): what it holds this breach and hall, its Second Wind
 /// and Spellweave, and the news the HUD shows.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct SpireHolder {

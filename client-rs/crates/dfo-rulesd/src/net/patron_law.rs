@@ -1,4 +1,4 @@
-//! The patrons (net/patronLaw.js): the living world's townsfolk buying from a player's hired trader. Each listing's
+//! The patrons (src/net/patronLaw.js): the living world's townsfolk buying from a player's hired trader. Each listing's
 //! hour is drawn on a hash of its id, so every end agrees which pieces a town buys and when; the town and each seller
 //! are capped an hour and a day. The marks a counter writes are dfo-items' (inventory.rs). The page shows the patrons'
 //! buys; the server settles the gold.

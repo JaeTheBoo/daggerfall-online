@@ -19,7 +19,7 @@ pub fn rev_state_text(state: &str) -> String {
     .to_string()
 }
 
-/// How long ago, in seconds (`saveTile.js` `agoText`): floored, so "1 hour ago" can be reached.
+/// How long ago, in seconds (`src/ui/saveTile.js` `agoText`): floored, so "1 hour ago" can be reached.
 pub fn ago_text(then_s: f64, now_s: f64) -> String {
     if !then_s.is_finite() || !now_s.is_finite() {
         return String::new();

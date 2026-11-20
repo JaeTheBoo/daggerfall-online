@@ -31,7 +31,7 @@ pub const TG_SPYMASTER_FACTION_ID: i64 = 806;
 pub const SOCIAL_GROUP_MERCHANTS: i64 = 1;
 pub const FACTION_TYPE_WITCHES_COVEN: i64 = 8;
 
-/// The chapter seats' ranks online (`SEAT_RANK`), and the seats' Merit rules (`npcChapterLaw.js`).
+/// The chapter seats' ranks online (`SEAT_RANK`), and the seats' Merit rules (`src/net/npcChapterLaw.js`).
 pub const SEAT_RANK_OFFICER: i64 = 8;
 pub const SEAT_RANK_MASTER: i64 = 9;
 pub const SEAT_MERIT_WEEKS: i64 = 4;

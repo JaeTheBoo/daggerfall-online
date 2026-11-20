@@ -187,14 +187,14 @@ pub fn fort_may_raise(id: &str, tier: Option<&str>, coastal: bool, walls: f64) -
     }
 }
 
-/// `professionLaw.js` BUILDER_STONE_OFF_PCT: a Builder's stone a tenth less.
+/// `src/net/professionLaw.js` BUILDER_STONE_OFF_PCT: a Builder's stone a tenth less.
 pub const BUILDER_STONE_OFF_PCT: f64 = 10.0;
-/// Whether a material is the Stores' stone family - of the works' materials, Cut Stone alone (professionLaw.js
+/// Whether a material is the Stores' stone family - of the works' materials, Cut Stone alone (src/net/professionLaw.js
 /// minedMaterial's `family`, checked by the fixture).
 fn is_stone(key: &str) -> bool {
     key == "stone:cut"
 }
-/// `professionLaw.js` fortificationStone: a Builder's stone rounded up.
+/// `src/net/professionLaw.js` fortificationStone: a Builder's stone rounded up.
 fn fortification_stone(need: f64, builder: bool) -> f64 {
     if !(crate::js::is_safe_int(need) && need > 0.0) {
         return 0.0;
@@ -365,7 +365,7 @@ pub fn station_steps(profession: &str, forts: &[(String, f64)]) -> f64 {
         .map(|(id, _)| max(0.0, or_zero(tier_in(forts, id))))
         .fold(0.0, |a, b| a + b)
 }
-/// A seat as the station's line reads it (world.js seatHere): its key, its holder's guild id, its works' tiers.
+/// A seat as the station's line reads it (src/scenes/world.js seatHere): its key, its holder's guild id, its works' tiers.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct HallSeat {
     pub key: Option<f64>,

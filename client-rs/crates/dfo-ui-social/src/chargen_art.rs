@@ -160,14 +160,14 @@ pub const CLASS_DESCRIPTION_TEXT_ID: u32 = 2100;
 /// ListBox.cs:36-37: nine rows, one pixel apart.
 pub const CLASS_LIST_ROWS: usize = 9;
 
-/// The special advantage label block (specialAdvantages.js).
+/// The special advantage label block (src/systems/specialAdvantages.js).
 pub const LABEL_ORIGIN: [f64; 2] = [8.0, 35.0];
 pub const LABEL_SPACING: f64 = 8.0;
 pub const TANDEM_SPACING: f64 = 6.0;
 pub const LABEL_HIT_HEIGHT: f64 = 5.0;
 pub const MAX_LABELS: usize = 14;
 
-/// The difficulty dagger's track (customClass.js).
+/// The difficulty dagger's track (src/systems/customClass.js).
 pub const DAGGER_Y_MIN: f64 = 46.0;
 pub const DAGGER_Y_MAX: f64 = 186.0;
 pub const DAGGER_Y_DEFAULT: f64 = 115.0;
@@ -195,7 +195,7 @@ pub const IMG_NAMES: [&str; 19] = [
     "CUST02I0.IMG",
 ];
 
-/// One playable race (races.js): its key, its id (TAMRIEL2's palette index), its TEXT.RSC description and its
+/// One playable race (src/systems/races.js): its key, its id (TAMRIEL2's palette index), its TEXT.RSC description and its
 /// art index.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Race {
@@ -300,7 +300,7 @@ pub(crate) fn in_rect(r: [f64; 4], vx: f64, vy: f64) -> bool {
     vx >= r[0] && vy >= r[1] && vx < r[0] + r[2] && vy < r[1] + r[3]
 }
 
-/// BUTTONS.RCI's records past the shared [`dfo_ui::msgbox::MbButton`]s (messageBox.js MB_BUTTONS).
+/// BUTTONS.RCI's records past the shared [`dfo_ui::msgbox::MbButton`]s (src/ui/messageBox.js MB_BUTTONS).
 pub const BUTTON_MALE: usize = 6;
 pub const BUTTON_FEMALE: usize = 7;
 pub const BUTTON_DELETE: usize = 9;

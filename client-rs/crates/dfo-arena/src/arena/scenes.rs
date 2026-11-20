@@ -145,7 +145,7 @@ pub const EX_RETRY_MS: f64 = 30_000.0;
 pub fn new_bout_id(bytes: [u8; 8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
-/// `hitKindOf(kind)`: a blow's kind on the wire (`net/arena/arenaLaw.js` ARENA_HIT: Melee 0, Shaft 1, Spell 2).
+/// `hitKindOf(kind)`: a blow's kind on the wire (`src/net/arena/arenaLaw.js` ARENA_HIT: Melee 0, Shaft 1, Spell 2).
 pub fn hit_kind_of(kind: &str) -> i64 {
     match kind {
         "arrow" => 1,
@@ -182,7 +182,7 @@ pub const THROW_MS: f64 = 900.0;
 pub const CITY_SNAP_M: f64 = 3.0;
 /// `CHEER_SLACK_MS`.
 pub const CHEER_SLACK_MS: f64 = 250.0;
-/// `CHEER_GAP_MS`: `net/arena/arenaLaw.js` ARENA_CHEER_MS (1500) and the slack.
+/// `CHEER_GAP_MS`: `src/net/arena/arenaLaw.js` ARENA_CHEER_MS (1500) and the slack.
 pub const CHEER_GAP_MS: f64 = 1500.0 + CHEER_SLACK_MS;
 
 /// `ARENA_HUD_WIDTH`.

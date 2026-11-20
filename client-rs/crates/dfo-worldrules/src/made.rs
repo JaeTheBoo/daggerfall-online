@@ -1,6 +1,6 @@
-//! The places the port makes as dungeons, their rule parts: world/gate/gateArena.js (the Burning Court's location and
+//! The places the port makes as dungeons, their rule parts: src/world/gate/gateArena.js (the Burning Court's location and
 //! block records, its lines, the way home's fade and door, the way in's step, the floor the motor keeps a fighter on,
-//! where the way home lands) and world/ketch/ketchShip.js (the Sky-Ketch's location and block records).
+//! where the way home lands) and src/world/ketch/ketchShip.js (the Sky-Ketch's location and block records).
 //!
 //! Left to the drawing crates: the court's meshes, spires, braziers and lights (buildCourtModel, courtLights,
 //! withCourtLights, walkSlabs' matrices), dfo-scene's gate/arena.rs; the ketch's look numbers, dfo-scene's ketch.
@@ -44,7 +44,7 @@ pub const WAY_IN_NEAR_M: f64 = 6.0;
 pub const COURT_SILENT_MS: f64 = 20000.0;
 pub const COURT_DOOR_WAIT_MS: f64 = 60000.0;
 pub const COURT_FRAME_GAP_MS: f64 = 2000.0;
-/// The portal's foot: the gate's arch starts at the ground (gateModel.js ARCH_Y0).
+/// The portal's foot: the gate's arch starts at the ground (src/world/gate/gateModel.js ARCH_Y0).
 pub const PORTAL_DROP: f64 = 0.0;
 /// How far before the gate the way home lands, metres.
 pub const GATE_LANDING_M: f64 = 10.0;

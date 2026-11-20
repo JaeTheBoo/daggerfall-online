@@ -1,4 +1,4 @@
-//! `renownTracker.js`: which kills pay this player's Renown (a blow of theirs within half a minute of the death), what
+//! `src/net/renownTracker.js`: which kills pay this player's Renown (a blow of theirs within half a minute of the death), what
 //! the page does with a report's answer, and whether the next report goes at the minute's pace. The account service
 //! credits every report against its own bounds; the report loop over the account client is the host's.
 //!
@@ -11,9 +11,9 @@ use serde_json::Value;
 use super::renown::{renown_progress, RENOWN_REPORT_MS};
 use crate::js::is_safe_integer;
 
-/// `renownTracker.js` RENOWN_ASSIST_MS.
+/// `src/net/renownTracker.js` RENOWN_ASSIST_MS.
 pub const RENOWN_ASSIST_MS: f64 = 30_000.0;
-/// `renownTracker.js` RENOWN_BACKOFF_MAX_MS.
+/// `src/net/renownTracker.js` RENOWN_BACKOFF_MAX_MS.
 pub const RENOWN_BACKOFF_MAX_MS: f64 = 15.0 * 60_000.0;
 
 /// A foe's stamp: when this player's last blow landed, and whether it has paid.
@@ -23,7 +23,7 @@ struct Struck {
     paid: bool,
 }
 
-/// `renownTracker.js`'s kill stamps, keyed by the host's own foe handle.
+/// `src/net/renownTracker.js`'s kill stamps, keyed by the host's own foe handle.
 #[derive(Clone, Debug, Default)]
 pub struct RenownKills {
     struck: HashMap<u64, Struck>,
@@ -78,7 +78,7 @@ impl RenownKills {
     }
 }
 
-/// `renownTracker.js` `renownFoeLevel(foe)`: the level its owner streamed, the entity's, or the one it was built at.
+/// `src/net/renownTracker.js` `renownFoeLevel(foe)`: the level its owner streamed, the entity's, or the one it was built at.
 pub fn renown_foe_level(streamed: Option<f64>, entity: Option<f64>, built: Option<f64>) -> f64 {
     let l = streamed.or(entity).or(built).unwrap_or(f64::NAN);
     if l.is_finite() && l > 0.0 {
@@ -88,7 +88,7 @@ pub fn renown_foe_level(streamed: Option<f64>, entity: Option<f64>, built: Optio
     }
 }
 
-/// `renownTracker.js` `renownAnswer(data, sent, said)`'s answer.
+/// `src/net/renownTracker.js` `renownAnswer(data, sent, said)`'s answer.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RenownAnswer {
     /// The service's level, for the page to adopt.
@@ -109,7 +109,7 @@ fn safe(v: &Value) -> Option<f64> {
     v.as_f64().filter(|x| is_safe_integer(*x))
 }
 
-/// `renownTracker.js` `renownAnswer(data, sent, said)`: what the page does with a report's answer.
+/// `src/net/renownTracker.js` `renownAnswer(data, sent, said)`: what the page does with a report's answer.
 pub fn renown_answer(data: &Value, sent: f64, said: Option<f64>) -> RenownAnswer {
     let level = safe(&data["level"]).filter(|l| *l >= 1.0);
     let order = data["order"].as_str().filter(|o| !o.is_empty()).map(str::to_string);
@@ -126,7 +126,7 @@ pub fn renown_answer(data: &Value, sent: f64, said: Option<f64>) -> RenownAnswer
     }
 }
 
-/// `renownTracker.js` `renownReportSoon({ xp, pending, room, capped, hourLeftMs })`: whether the next report's answer
+/// `src/net/renownTracker.js` `renownReportSoon({ xp, pending, room, capped, hourLeftMs })`: whether the next report's answer
 /// is one the page needs at the minute's pace.
 pub fn renown_report_soon(
     xp: Option<f64>,

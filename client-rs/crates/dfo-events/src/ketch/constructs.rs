@@ -1,6 +1,6 @@
 //! The Ketch's constructs' kinds, ported from `src/net/ketch/ketchConstructs.js` (`KT_KINDS`, `KT_KIND_BY_K`): each
 //! kind's body, walk, health share and blows, read by the page to draw and name what the ship sends. The constructs'
-//! walking, choosing and beating are the relay's brain (`net/ketch/ketchBrain.js`) and are not here.
+//! walking, choosing and beating are the relay's brain (`src/net/ketch/ketchBrain.js`) and are not here.
 
 use serde::Serialize;
 
@@ -313,7 +313,7 @@ pub fn kt_kind(key: &str) -> Option<&'static Kind> {
     KT_KIND_BY_K.iter().find(|k| k.key == key)
 }
 
-/// `ketchLink.js ktKindOf`: a kind by its wire number.
+/// `src/net/ketch/ketchLink.js ktKindOf`: a kind by its wire number.
 pub fn kt_kind_of(k: f64) -> Option<&'static Kind> {
     if k >= 0.0 && k.trunc() == k {
         KT_KIND_BY_K.get(k as usize)

@@ -1,26 +1,26 @@
-//! `updateNotice.js`: when the page says the relay restarted or a new build is out. The page's two remembered sets
+//! `src/net/updateNotice.js`: when the page says the relay restarted or a new build is out. The page's two remembered sets
 //! and the restart clock are one `UpdateNotice`; the fetch of the live page is the host's.
 //!
 //! Full paths of the JS this module ports (in part): `src/net/updateNotice.js`.
 
-/// `updateNotice.js` RELAY_RESTART_TEXT.
+/// `src/net/updateNotice.js` RELAY_RESTART_TEXT.
 pub const RELAY_RESTART_TEXT: &str =
     "The server was updated and restarted. Players nearby and chat will come back on their own in a moment.";
-/// `updateNotice.js` BUILD_UPDATE_TEXT.
+/// `src/net/updateNotice.js` BUILD_UPDATE_TEXT.
 pub const BUILD_UPDATE_TEXT: &str =
     "A new version of the game is out. Your character will be saved and the game reloaded in one minute.";
-/// `updateNotice.js` RELAY_SEEN_MAX.
+/// `src/net/updateNotice.js` RELAY_SEEN_MAX.
 pub const RELAY_SEEN_MAX: usize = 32;
-/// `updateNotice.js` RELAY_NOTICE_MIN_MS.
+/// `src/net/updateNotice.js` RELAY_NOTICE_MIN_MS.
 pub const RELAY_NOTICE_MIN_MS: f64 = 30_000.0;
-/// `updateNotice.js` BUILD_POLL_MS.
+/// `src/net/updateNotice.js` BUILD_POLL_MS.
 pub const BUILD_POLL_MS: f64 = 120_000.0;
-/// `updateNotice.js` BUILD_FETCH_TIMEOUT_MS.
+/// `src/net/updateNotice.js` BUILD_FETCH_TIMEOUT_MS.
 pub const BUILD_FETCH_TIMEOUT_MS: f64 = 15_000.0;
-/// `wire.js` RELAY_VERSION_MAX: the longest relay version a welcome may name.
+/// `src/net/wire.js` RELAY_VERSION_MAX: the longest relay version a welcome may name.
 pub const RELAY_VERSION_MAX: usize = 32;
 
-/// The page's memory of what it was told: `updateNotice.js`'s module state.
+/// The page's memory of what it was told: `src/net/updateNotice.js`'s module state.
 #[derive(Clone, Debug)]
 pub struct UpdateNotice {
     relay_seen: Vec<String>,
@@ -35,7 +35,7 @@ impl Default for UpdateNotice {
 }
 
 impl UpdateNotice {
-    /// `updateNotice.js` `relayVersionSeen(v, now)`: 'unknown', 'first', 'same', 'flood' or 'changed' (`v` the welcome's
+    /// `src/net/updateNotice.js` `relayVersionSeen(v, now)`: 'unknown', 'first', 'same', 'flood' or 'changed' (`v` the welcome's
     /// version where it is a string).
     pub fn relay_version_seen(&mut self, v: Option<&str>, now: f64) -> &'static str {
         let Some(s) = v.map(js_trim).filter(|s| !s.is_empty() && super::util::js_len(s) <= RELAY_VERSION_MAX) else {
@@ -59,7 +59,7 @@ impl UpdateNotice {
         "changed"
     }
 
-    /// `updateNotice.js` `buildUpdateSeen(liveTag, mine)`: 'unknown', 'current', 'told' or 'changed'.
+    /// `src/net/updateNotice.js` `buildUpdateSeen(liveTag, mine)`: 'unknown', 'current', 'told' or 'changed'.
     pub fn build_update_seen(&mut self, live_tag: &str, mine: &str) -> &'static str {
         let (live, own) = (js_trim(live_tag), js_trim(mine));
         if live.is_empty() || own.is_empty() {
@@ -78,7 +78,7 @@ impl UpdateNotice {
 
 use dfo_js::trim as js_trim;
 
-/// `updateNotice.js` `buildTagOf(html)`: the commit a built page was stamped with (`<meta name="build-tag">`), or None.
+/// `src/net/updateNotice.js` `buildTagOf(html)`: the commit a built page was stamped with (`<meta name="build-tag">`), or None.
 pub fn build_tag_of(html: &str) -> Option<String> {
     let lower = html.to_ascii_lowercase();
     let mut from = 0;

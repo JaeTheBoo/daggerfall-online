@@ -5,9 +5,9 @@
 use super::ladder::to_i32;
 use serde::{Deserialize, Serialize};
 
-/// The arena's cell in Daggerfall city (`world/arena/arenaCity.js` ARENA_CELL).
+/// The arena's cell in Daggerfall city (`src/world/arena/arenaCity.js` ARENA_CELL).
 const ARENA_CELL: [i64; 2] = [4, 3];
-/// `world/buildingNames.js` BUILDING_TYPES.House1 and House4.
+/// `src/world/buildingNames.js` BUILDING_TYPES.House1 and House4.
 const HOUSE1: i64 = 17;
 const HOUSE4: i64 = 20;
 
@@ -35,7 +35,7 @@ pub fn pick(n: usize, map_id: f64, old_key: f64) -> usize {
     ((f64::from(seed) / 4_294_967_296.0) * n as f64).floor() as usize
 }
 
-/// A building of the city's list (`world/buildingSummaries.js`): its key and type.
+/// A building of the city's list (`src/world/buildingSummaries.js`): its key and type.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BuildingSummary {
@@ -88,7 +88,7 @@ pub struct LightItem {
     pub group: &'static str,
     /// The template.
     pub template_index: i64,
-    /// The template's hit points (`itemTemplates.js` hitPoints).
+    /// The template's hit points (`src/systems/item/itemTemplates.js` hitPoints).
     pub max_condition: i64,
     /// What burn is left, in 20 s steps, at least 1.
     pub current_condition: f64,

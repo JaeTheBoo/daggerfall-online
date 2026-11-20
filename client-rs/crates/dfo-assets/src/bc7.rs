@@ -196,7 +196,7 @@ fn weights_for(bits: u32) -> &'static [u32] {
     }
 }
 
-/// bc7.js decodeBc7Block: one 16-byte block into 16 RGBA texels, row-major.
+/// src/formats/bc7.js decodeBc7Block: one 16-byte block into 16 RGBA texels, row-major.
 pub fn decode_bc7_block(block: &[u8], px: &mut [u8; 64]) {
     let mode = (0..8).find(|m| (block[0] >> m) & 1 != 0);
     let Some(mode) = mode else {
@@ -301,7 +301,7 @@ pub fn decode_bc7_block(block: &[u8], px: &mut [u8; 64]) {
     }
 }
 
-/// bc7.js bc7Decode: a BC7 mip-0 run to RGBA8, block order (bottom-up for Unity).
+/// src/formats/bc7.js bc7Decode: a BC7 mip-0 run to RGBA8, block order (bottom-up for Unity).
 pub fn bc7_decode(src: &[u8], width: usize, height: usize) -> Result<Vec<u8>, String> {
     let (bw, bh) = (width.div_ceil(4), height.div_ceil(4));
     if src.len() < bw * bh * 16 {

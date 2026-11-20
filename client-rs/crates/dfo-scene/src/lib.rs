@@ -4,11 +4,11 @@
 //! - `rdb`: `src/world/rdbLayout.js` and `src/world/dungeon/dungeonLights.js` (an RDB dungeon block);
 //! - `dungeon`: `src/world/dungeon/dungeonLayout.js`, `src/world/smallerDungeons.js`, `src/world/tamrielDungeons.js`
 //!   (a whole dungeon, past the Bay too);
-//! - `interior`: `src/world/interior/interiorLayout.js` and `interiorLights.js` (a building's interior);
+//! - `interior`: `src/world/interior/interiorLayout.js` and `src/world/interior/interiorLights.js` (a building's interior);
 //! - `doors`: `src/world/staticDoors.js` (door faces as display data);
-//! - `lands`: `src/world/lands/landPropMesh.js`, `landProps.js` (the landmarks past the Bay: made, and where they stand);
+//! - `lands`: `src/world/lands/landPropMesh.js`, `src/world/lands/landProps.js` (the landmarks past the Bay: made, and where they stand);
 //! - `ghostfence`: `src/world/tamriel/ghostfenceModel.js` (the Ghostfence's pylons and Ghostgate);
-//! - `jungle`: `src/world/jungle/jungleModels.js`, `jungleCanopy.js`, `grahtOaks.js` (the jungle's trees and light);
+//! - `jungle`: `src/world/jungle/jungleModels.js`, `src/world/jungle/jungleCanopy.js`, `src/world/jungle/grahtOaks.js` (the jungle's trees and light);
 //! - `wod`: `src/world/worldOfDaggerfall/` (World of Daggerfall's placement and its stretched rock's UVs);
 //! - `skyrim`: `src/world/tamriel/skyrimFlora*.js` (Skyrim's plants);
 //! - `rmb`: `src/world/rmbLayout.js`, `src/world/rmbFlats.js`, `src/world/puddleDry.js` (an RMB town block);
@@ -17,7 +17,7 @@
 //! - `climate`: `src/world/climateSwaps.js` and `src/world/dungeon/dungeonTextures.js` (which archive draws);
 //! - `mat`: `src/world/mat4.js` (`trs`, `multiply`);
 //! - `places`, `outline`: `src/scenes/tamrielPlacesHost.js` and what it calls (`src/world/tamrielCapitals.js`,
-//!   `capitalPlans.js`, `arenaLocations.js`, `tamrielCountry.js`, `townOutline.js`): the places past the Bay by pixel;
+//!   `src/world/capitalPlans.js`, `src/world/arenaLocations.js`, `src/world/tamrielCountry.js`, `src/world/townOutline.js`): the places past the Bay by pixel;
 //! - `own`: the port's own blocks there (capitals' landmarks, the Imperial City, town walls), read from the JS's bake;
 //! - `build`: the scene hosts' placement and texture rules (`src/scenes/dungeonContext.js`, `src/scenes/exterior.js`,
 //!   `src/scenes/dataPipeline.js`, `src/world/locationLayout.js`).
@@ -31,6 +31,7 @@ pub mod caravan;
 pub mod card_table;
 pub mod cards;
 pub mod castles;
+pub mod city_gate;
 pub mod climate;
 pub mod df_look;
 pub mod doors;
@@ -92,5 +93,5 @@ pub use build::{
     load_block, load_dungeon, load_interior, load_place, load_town, load_town_at, Built, Place, SceneTexture,
 };
 
-/// DFU's MeshReader.GlobalScale (meshReader.js GLOBAL_SCALE): native units to metres.
+/// DFU's MeshReader.GlobalScale (src/world/meshReader.js GLOBAL_SCALE): native units to metres.
 pub const GLOBAL_SCALE: f64 = 0.025;

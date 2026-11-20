@@ -1,4 +1,4 @@
-//! Strangers' yards merged a block at a time (scenes/yardBlockMerge.js): each block's yards in range are merged into one
+//! Strangers' yards merged a block at a time (src/scenes/yardBlockMerge.js): each block's yards in range are merged into one
 //! model once their pieces have stood DECOR_MERGE_SETTLE_MS unchanged, nearest first, within the frame's budget (and
 //! always one). The merged mesh and batches are built and drawn by the decor room's pass; this keeps the blocks, what
 //! each merge holds and which are due.
@@ -7,7 +7,7 @@ use std::collections::{BTreeSet, HashMap};
 
 /// How long one frame spends merging blocks, ms.
 pub const YARD_BLOCK_MERGE_BUDGET_MS: f64 = 2.0;
-/// decorRoom.js DECOR_MERGE_SETTLE_MS: a block's pieces stand this long unchanged before a merge.
+/// src/scenes/decor/decorRoom.js DECOR_MERGE_SETTLE_MS: a block's pieces stand this long unchanged before a merge.
 pub const DECOR_MERGE_SETTLE_MS: f64 = 500.0;
 
 /// A yard, by the host's id.

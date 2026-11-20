@@ -69,7 +69,7 @@ pub fn state_named(name: &str) -> Option<WeaponState> {
         .find(|s| state_name(*s) == name)
 }
 
-/// The weapon in the hand as the swing law reads it (combat/swingLaw.js's reader answer).
+/// The weapon in the hand as the swing law reads it (src/combat/swingLaw.js's reader answer).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Wield {
     pub weight: f64,

@@ -26,7 +26,7 @@ pub mod text;
 
 use serde::Serialize;
 
-/// One press of a keyed choice (`ui/talkWindow.js` ChoiceWindow's option): its key code, its label (`None` the key
+/// One press of a keyed choice (`src/ui/talkWindow.js` ChoiceWindow's option): its key code, its label (`None` the key
 /// alone), what the host does, and a stake for the bookmaker's.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct ChoiceOption {

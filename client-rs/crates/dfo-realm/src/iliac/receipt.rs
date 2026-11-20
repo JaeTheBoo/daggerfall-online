@@ -7,27 +7,27 @@ use serde_json::Value;
 
 use crate::js::{is_safe_integer, utf16_len};
 
-/// `iliacReceipt.js ILIAC_HOW`.
+/// `src/net/iliac/iliacReceipt.js ILIAC_HOW`.
 pub const ILIAC_HOW: [&str; 4] = ["holdings", "power", "draw", "left"];
-/// `iliacReceipt.js ILIAC_RECEIPT_V`.
+/// `src/net/iliac/iliacReceipt.js ILIAC_RECEIPT_V`.
 pub const ILIAC_RECEIPT_V: &str = "i1";
-/// `iliacReceipt.js ILIAC_RECEIPT_TTL_S`: a week.
+/// `src/net/iliac/iliacReceipt.js ILIAC_RECEIPT_TTL_S`: a week.
 pub const ILIAC_RECEIPT_TTL_S: f64 = 7.0 * 24.0 * 3600.0;
-/// `iliacReceipt.js ILIAC_RECEIPT_MAX`.
+/// `src/net/iliac/iliacReceipt.js ILIAC_RECEIPT_MAX`.
 pub const ILIAC_RECEIPT_MAX: usize = 640;
 const FOREIGN: [&str; 17] = ["a", "s", "q", "u", "z", "w", "n", "k", "t", "g", "o", "d", "b", "c", "x", "y", "l"];
 
-/// `iliacReceipt.js ILIAC_GAME_ID_RE`: sixteen lower-case hex digits.
+/// `src/net/iliac/iliacReceipt.js ILIAC_GAME_ID_RE`: sixteen lower-case hex digits.
 pub fn iliac_game_id_ok(s: &str) -> bool {
     s.len() == 16 && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
-/// `identityToken.js ID_RE`: `^[A-Za-z0-9_-]{4,40}$`.
+/// `src/net/identityToken.js ID_RE`: `^[A-Za-z0-9_-]{4,40}$`.
 pub fn account_id_ok(s: &str) -> bool {
     (4..=40).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
 }
 
-/// `identityToken.js bytesFromB64url`: unpadded base64url to bytes as `atob` reads it, or `None`.
+/// `src/net/identityToken.js bytesFromB64url`: unpadded base64url to bytes as `atob` reads it, or `None`.
 // shortcut: private copy of src/net/identityToken.js:bytesFromB64url (dfo-arena common.rs holds another), dedupe at merge.
 pub fn b64url_decode(s: &str) -> Option<Vec<u8>> {
     if s.is_empty() || s.len() % 4 == 1 {
@@ -55,7 +55,7 @@ pub fn b64url_decode(s: &str) -> Option<Vec<u8>> {
     Some(out)
 }
 
-/// `iliacReceipt.js iliacReceiptValid`: everything a well-formed game receipt's claims must be.
+/// `src/net/iliac/iliacReceipt.js iliacReceiptValid`: everything a well-formed game receipt's claims must be.
 pub fn iliac_receipt_valid(c: &Value) -> bool {
     let Some(o) = c.as_object() else { return false };
     if FOREIGN.iter().any(|k| o.contains_key(*k)) {
@@ -81,7 +81,7 @@ pub fn iliac_receipt_valid(c: &Value) -> bool {
     e > i && e - i <= ILIAC_RECEIPT_TTL_S
 }
 
-/// `iliacReceipt.js readIliacReceipt`: the claims of a receipt, signed or not (`signed` added), or `None`.
+/// `src/net/iliac/iliacReceipt.js readIliacReceipt`: the claims of a receipt, signed or not (`signed` added), or `None`.
 pub fn read_iliac_receipt(r: &Value) -> Option<Value> {
     let r = r.as_str().filter(|s| utf16_len(s) <= ILIAC_RECEIPT_MAX)?;
     let parts: Vec<&str> = r.split('.').collect();

@@ -1,7 +1,7 @@
 //! The Spire's underside: `src/world/eliteGates/egUndersideModel.js` egUndersidePlan and buildEgUndersideModel. The
 //! torn floor, the rock hanging under it ring by ring, the spires of rock round it, the galleries' broken floors, the
 //! colonnade hanging upside down and the girders, laid with the mesh kit from one seeded plan (the same on every
-//! screen) and packed under the band's archive. Its four pictures (egBandArt.js) are not painted here.
+//! screen) and packed under the band's archive. Its four pictures (src/world/eliteGates/egBandArt.js) are not painted here.
 
 use super::band_archive;
 use super::kit::{MeshKit, Out, V3};
@@ -67,9 +67,9 @@ pub struct Dress {
     pub stone: u32,
 }
 
-/// EG_UNDERSIDE_DRESS, the fall's: the band's flags, metal, strata and ashlar (egBandArt.js EG_DRESS).
+/// EG_UNDERSIDE_DRESS, the fall's: the band's flags, metal, strata and ashlar (src/world/eliteGates/egBandArt.js EG_DRESS).
 pub const FALL_DRESS: Dress = Dress { floor: 0, metal: 1, rock: 2, stone: 56 };
-/// egVista.js EG_VISTA_UNDER_DRESS, THE WRECK's overhead copy: the kit's far stone and foundations.
+/// src/world/eliteGates/egVista.js EG_VISTA_UNDER_DRESS, THE WRECK's overhead copy: the kit's far stone and foundations.
 pub const WRECK_DRESS: Dress = Dress { floor: 69, metal: 69, rock: 68, stone: 69 };
 
 fn lerp(r: [f64; 2], u: f64) -> f64 {

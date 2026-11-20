@@ -10,7 +10,7 @@ use dfo_trades::professions::law::{strikes_for, MINE_ACT};
 /// `MINE_POINTS`: the five points on a node's face, `[yaw, pitch]` degrees from its centre.
 pub const MINE_POINTS: [[f64; 2]; 5] = [[0.0, 0.0], [-5.0, 2.5], [5.0, 2.5], [-4.0, -2.5], [4.0, -2.5]];
 
-/// weaponStates.js `MELEE_HIT_SHARE`: the share of a swing before its blow lands.
+/// src/characters/weaponStates.js `MELEE_HIT_SHARE`: the share of a swing before its blow lands.
 const MELEE_HIT_SHARE: f64 = 0.4;
 
 /// The swing still to run once its blow has landed.

@@ -1,11 +1,11 @@
-//! What several of the laws read: the crowns' regions (`kingdomLaw.js`, which this crate cannot reach in dfo-seats),
+//! What several of the laws read: the crowns' regions (`src/net/kingdomLaw.js`, which this crate cannot reach in dfo-seats),
 //! and JS's `Number.isSafeInteger` on a value that may not be a number.
 
 use serde_json::Value;
 
 use crate::js::is_safe_integer;
 
-/// `kingdomLaw.js` KINGDOMS: each crown's id, name, seat (a province's capital, else its name) and regions.
+/// `src/net/kingdomLaw.js` KINGDOMS: each crown's id, name, seat (a province's capital, else its name) and regions.
 pub const KINGDOMS: &[(&str, &str, Option<&str>, &[i32])] = &[
     ("daggerfall", "Daggerfall", None, &[17, 59, 58, 60, 18, 42, 41, 32]),
     ("wayrest", "Wayrest", None, &[23, 33, 34, 35, 36, 37, 5, 38, 39, 40, 57]),
@@ -19,27 +19,27 @@ pub const KINGDOMS: &[(&str, &str, Option<&str>, &[i32])] = &[
     ("cyrodiil", "Cyrodiil", Some("Imperial City"), &[70]),
 ];
 
-/// `kingdomLaw.js` MARCH_REGIONS: Betony, Anticlere, Lainlyn.
+/// `src/net/kingdomLaw.js` MARCH_REGIONS: Betony, Anticlere, Lainlyn.
 pub const MARCH_REGIONS: [f64; 3] = [19.0, 21.0, 22.0];
-/// `kingdomLaw.js` FREE_LAND_REGIONS: Balfiera, Orsinium, the Wrothgarian Mountains.
+/// `src/net/kingdomLaw.js` FREE_LAND_REGIONS: Balfiera, Orsinium, the Wrothgarian Mountains.
 pub const FREE_LAND_REGIONS: [f64; 3] = [9.0, 26.0, 16.0];
 
-/// `kingdomLaw.js` `kingdomOf(region)`: the crown a region is under, or None.
+/// `src/net/kingdomLaw.js` `kingdomOf(region)`: the crown a region is under, or None.
 pub fn kingdom_of(region: f64) -> Option<&'static str> {
     KINGDOMS.iter().find(|k| k.3.iter().any(|r| f64::from(*r) == region)).map(|k| k.0)
 }
 
-/// `kingdomLaw.js` KINGDOMS[id].name.
+/// `src/net/kingdomLaw.js` KINGDOMS[id].name.
 pub fn kingdom_name(id: &str) -> Option<&'static str> {
     KINGDOMS.iter().find(|k| k.0 == id).map(|k| k.1)
 }
 
-/// `kingdomLaw.js` `isMarch(region)`.
+/// `src/net/kingdomLaw.js` `isMarch(region)`.
 pub fn is_march(region: f64) -> bool {
     MARCH_REGIONS.contains(&region)
 }
 
-/// `kingdomLaw.js` `isFreeLand(region)`.
+/// `src/net/kingdomLaw.js` `isFreeLand(region)`.
 pub fn is_free_land(region: f64) -> bool {
     FREE_LAND_REGIONS.contains(&region)
 }

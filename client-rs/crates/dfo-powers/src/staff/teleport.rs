@@ -1,4 +1,4 @@
-//! The staff teleport, the client's half (net/staffTeleport.js): `/tp @player` and `/tpa`. The hub authenticates
+//! The staff teleport, the client's half (src/net/staffTeleport.js): `/tp @player` and `/tpa`. The hub authenticates
 //! staff and routes one target's fresh answer only to its asker; the frames' own checks are dfo-wire's
 //! (`valid_staff_teleport_in` / `_out`). Destinations stay JSON values: they are wire data of many shapes.
 
@@ -63,7 +63,7 @@ fn finite(v: Option<&Value>) -> bool {
 fn integer(v: Option<&Value>, max: f64) -> bool {
     num(v).is_some_and(|x| is_safe_integer(x) && (0.0..=max).contains(&x))
 }
-/// wire.js `worldPixelOk`.
+/// src/net/wire.js `worldPixelOk`.
 fn world_pixel(v: Option<&Value>) -> bool {
     num(v).is_some_and(|x| crate::js::is_integer(x) && x.abs() < f64::from(WORLD_PIXEL_SPAN))
 }

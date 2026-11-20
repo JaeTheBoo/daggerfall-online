@@ -1,7 +1,7 @@
 //! The Starfall in the sky (src/render/starfall/starfallPass.js): the omen's new star, the fall's streak, the landing's
 //! flash and its ring of shock over the ground, and the star's beacon while it stands. One pass after the world's,
 //! added onto the frame (ONE, ONE), depth tested, no depth written. The beacon's column is the gate's own
-//! (render/gate/gatePass.js BEACON_DRAW_VS/FS, `beacon_vertices`, `gate_clock`), in the star's violet, gold once held.
+//! (src/render/gate/gatePass.js BEACON_DRAW_VS/FS, `beacon_vertices`, `gate_clock`), in the star's violet, gold once held.
 //!
 //! The sky is far, the frame is not: a star burns kilometres over its site, past the far plane, so every sky thing is
 //! drawn scaled about the eye to [`STAR_SKY_R`] ([`sky_clamp`]): the same direction and the same size on the screen.
@@ -38,16 +38,16 @@ pub const STAR_RING_LIFT_M: f64 = 0.6;
 /// The fall's colour, white at its heart.
 pub const STAR_FALL_COLOR: [f32; 3] = [0.66, 0.5, 1.0];
 
-/// gatePass.js: every rate is whole cycles over this many seconds; the clock is handed wrapped to it.
+/// src/render/gate/gatePass.js: every rate is whole cycles over this many seconds; the clock is handed wrapped to it.
 pub const GATE_CLOCK_PERIOD: f64 = 120.0;
-/// gatePass.js BEACON_RADIUS_M, BEACON_CLIMB_HZ, BEACON_FOG_FLOOR, BEACON_SEGMENTS, BEACON_WIDEN.
+/// src/render/gate/gatePass.js BEACON_RADIUS_M, BEACON_CLIMB_HZ, BEACON_FOG_FLOOR, BEACON_SEGMENTS, BEACON_WIDEN.
 pub const BEACON_RADIUS_M: f64 = 1.6;
 pub const BEACON_CLIMB_HZ: f64 = 0.25;
 pub const BEACON_FOG_FLOOR: f64 = 0.3;
 pub const BEACON_SEGMENTS: usize = 24;
 pub const BEACON_WIDEN: f64 = 0.006;
 
-/// gatePass.js gateClock: `seconds` wrapped to the period, both ways.
+/// src/render/gate/gatePass.js gateClock: `seconds` wrapped to the period, both ways.
 pub fn gate_clock(seconds: f64) -> f64 {
     seconds.rem_euclid(GATE_CLOCK_PERIOD)
 }
@@ -104,7 +104,7 @@ pub fn ring_strip(segs: usize) -> Vec<f32> {
         .collect()
 }
 
-/// gatePass.js beaconVertices: the column, (around, up) pairs, two triangles a segment.
+/// src/render/gate/gatePass.js beaconVertices: the column, (around, up) pairs, two triangles a segment.
 pub fn beacon_vertices(segments: usize) -> Vec<f32> {
     (0..segments)
         .flat_map(|i| {
@@ -154,7 +154,7 @@ pub struct StarRing {
     pub ground: Option<[f32; STAR_RING_SEGS * 2]>,
 }
 
-/// What the pass is handed for a frame (starfallHost.js skyLists).
+/// What the pass is handed for a frame (src/scenes/starfall/starfallHost.js skyLists).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct StarSky {
     pub beacons: Vec<StarBeacon>,
@@ -358,7 +358,7 @@ mod tests {
         (a - b).abs() <= 1e-9 * b.abs().max(1.0)
     }
 
-    // Pins from a Node run of render/starfall/starfallPass.js (scratchpad starfall_pins.mjs).
+    // Pins from a Node run of src/render/starfall/starfallPass.js (scratchpad starfall_pins.mjs).
     #[test]
     fn the_paths_match_the_js() {
         let (h, d) = streak_at([10.0, 5.0, -20.0], 1.1, 0.3);

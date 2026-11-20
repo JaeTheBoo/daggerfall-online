@@ -18,7 +18,7 @@ pub(crate) const SWAY_HZ: f64 = 0.16;
 const TREMBLE_DEG: f64 = 0.7;
 const TREMBLE_Y: f64 = 0.004;
 const TREMBLE_HZ: f64 = 9.0;
-/// A hand's reach along the lip (parkour.js PARKOUR_HAND_SPAN).
+/// A hand's reach along the lip (src/player/parkour.js PARKOUR_HAND_SPAN).
 pub(crate) const SHIMMY_SPAN: f64 = 0.25;
 const SHIMMY_ROLL_DEG: f64 = 1.6;
 const SHIMMY_BOB: f64 = 0.012;
@@ -39,7 +39,7 @@ const VAULT_FOV: f64 = 3.0;
 const WALLRUN_FOV: f64 = 4.0;
 const TURN_TAU: f64 = 0.12;
 const EJECT_TURN_S: f64 = 0.3;
-/// parkour.js PARKOUR_GRIP_LOW: the grip this low is failing.
+/// src/player/parkour.js PARKOUR_GRIP_LOW: the grip this low is failing.
 pub(crate) const GRIP_LOW: f64 = 0.25;
 
 const DEG: f64 = PI / 180.0;
@@ -48,7 +48,7 @@ pub(crate) fn clamp01(t: f64) -> f64 {
     min(1.0, max(0.0, t))
 }
 
-/// climbFeel.js bump: a sine bump over [a, b] of t.
+/// src/player/climb/climbFeel.js bump: a sine bump over [a, b] of t.
 pub fn bump(t: f64, a: f64, b: f64) -> f64 {
     if t <= a || t >= b {
         0.0
@@ -57,7 +57,7 @@ pub fn bump(t: f64, a: f64, b: f64) -> f64 {
     }
 }
 
-/// climbFeel.js spring: one exact step of a critically damped spring toward `target`.
+/// src/player/climb/climbFeel.js spring: one exact step of a critically damped spring toward `target`.
 pub fn spring(x: f64, v: f64, target: f64, k: f64, dt: f64) -> (f64, f64) {
     let w = sqrt(k);
     let y = x - target;
@@ -66,7 +66,7 @@ pub fn spring(x: f64, v: f64, target: f64, k: f64, dt: f64) -> (f64, f64) {
     (target + (y + c * dt) * e, (v - w * c * dt) * e)
 }
 
-/// climbFeel.js tremble: three incommensurate sines, -1..1.
+/// src/player/climb/climbFeel.js tremble: three incommensurate sines, -1..1.
 // the JS writes 6.283, not TAU
 #[allow(clippy::approx_constant)]
 pub fn tremble(t: f64) -> f64 {
@@ -94,7 +94,7 @@ pub struct FeelOut {
     pub yaw: f64,
 }
 
-/// climbFeel.js ClimbFeel.
+/// src/player/climb/climbFeel.js ClimbFeel.
 #[derive(Clone, Debug)]
 pub struct ClimbFeel {
     pub t: f64,

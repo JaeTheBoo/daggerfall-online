@@ -10,7 +10,7 @@ use dfo_sheet::js::{max, min, number_to_string};
 use std::collections::HashMap;
 use std::f64::consts::PI;
 
-/// The crew's beat (naval/crewLife.js `CREW_LINE_S`): a circle says a line every this many real seconds.
+/// The crew's beat (src/systems/naval/crewLife.js `CREW_LINE_S`): a circle says a line every this many real seconds.
 pub const CREW_LINE_S: f64 = 3.4;
 /// A round at a spot, in the reader's real seconds.
 pub const ROUND_S: f64 = 120.0;
@@ -337,7 +337,7 @@ pub fn line_minutes(minutes_per_second: f64) -> f64 {
 
 // ─── WHERE THEY STAND ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-/// The street about a spot (places.js `Street`): whether it holds a body at a point, how far along the way from `a`
+/// The street about a spot (src/systems/livingWorld/places.js `Street`): whether it holds a body at a point, how far along the way from `a`
 /// toward `b` it holds one, and whether it holds one the whole way.
 pub trait Street {
     fn holds(&self, x: f64, z: f64) -> bool;

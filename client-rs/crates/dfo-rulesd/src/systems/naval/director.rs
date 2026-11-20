@@ -50,10 +50,10 @@ pub const DEEP_LEVEL: f64 = 3.0;
 pub const DEEP_BOLD: f64 = 0.5;
 pub const DEEP_TIER: f64 = 2.0;
 pub const SEED_SALT: u32 = 0x5ea;
-/// `navalShips.js` HULL.LargeBoat: the one hull with variants drawn.
+/// `src/systems/naval/navalShips.js` HULL.LargeBoat: the one hull with variants drawn.
 const LARGE_BOAT: i64 = 1;
 
-/// Each class's `minLevel` and `weight` (`navalShips.js` SHIP_CLASSES), in dfo-sea's SHIP_CLASSES order.
+/// Each class's `minLevel` and `weight` (`src/systems/naval/navalShips.js` SHIP_CLASSES), in dfo-sea's SHIP_CLASSES order.
 pub const CLASS_DRAW: [(f64, f64); 17] = [
     (1.0, 5.0),
     (4.0, 4.0),

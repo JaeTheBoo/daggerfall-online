@@ -128,9 +128,9 @@ pub const PARKOUR_WALLRUN_REACH: f64 = 1.0;
 pub const PARKOUR_WALLRUN_MIN: f64 = 1.0;
 pub const PARKOUR_WALLRUN_MAX: f64 = 2.0;
 pub const PARKOUR_WALLRUN_SPEED: f64 = 5.0;
-/// climbing.js KHAJIIT_CLIMBING_BONUS.
+/// src/player/climbing.js KHAJIIT_CLIMBING_BONUS.
 pub const KHAJIIT_CLIMBING_BONUS: f64 = 30.0;
-/// skillSoftcap.js: the soft cap, the highest effective skill and the climb's pace a point past the cap.
+/// src/systems/skillSoftcap.js: the soft cap, the highest effective skill and the climb's pace a point past the cap.
 const SKILL_SOFT_CAP: f64 = 100.0;
 const EFFECTIVE_SKILL_MAX: f64 = 140.0;
 const CLIMB_OVERCAP_SPEED_PER_POINT: f64 = 0.01;
@@ -207,7 +207,7 @@ fn ray_hit(c: &Collider, o: [f64; 3], d: [f64; 3], reach: f64) -> Hit {
 fn ray(c: &Collider, o: [f64; 3], d: [f64; 3], reach: f64) -> f64 {
     c.raycast(o, d, reach, false)
 }
-/// collider.js surfaceHit: the meshes' ray, or the drawn ground nearer on the way down.
+/// src/player/collider.js surfaceHit: the meshes' ray, or the drawn ground nearer on the way down.
 fn surface_hit(c: &Collider, o: [f64; 3], d: [f64; 3], reach: f64) -> Hit {
     let h = c.surface_hit(o, d, reach, false);
     Hit { dist: h.dist, normal: h.normal, key: h.bucket }
@@ -260,7 +260,7 @@ pub fn grip_seconds(skill: f64, fatigue: f64) -> f64 {
     lerp(PARKOUR_GRIP_MIN_S, PARKOUR_GRIP_MAX_S, clamp01(skill / 100.0))
         * lerp(PARKOUR_GRIP_TIRED, 1.0, clamp01(fatigue))
 }
-/// skillSoftcap.js overcapClimbSpeed: the climb's pace for the points of the live Climbing past 100.
+/// src/systems/skillSoftcap.js overcapClimbSpeed: the climb's pace for the points of the live Climbing past 100.
 pub fn overcap_climb_speed(live: f64) -> f64 {
     let gain = min(EFFECTIVE_SKILL_MAX, live) - SKILL_SOFT_CAP;
     if gain > 0.0 {
@@ -269,7 +269,7 @@ pub fn overcap_climb_speed(live: f64) -> f64 {
         1.0
     }
 }
-/// climbing.js climbingSpeed: the classic climb's pace.
+/// src/player/climbing.js climbingSpeed: the classic climb's pace.
 pub fn climbing_speed(base: f64, enhanced: bool, live: f64) -> f64 {
     (base / 3.0) * (if enhanced { 2.0 } else { 1.0 }) * overcap_climb_speed(live)
 }

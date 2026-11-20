@@ -1,5 +1,5 @@
 //! The Elite Gates' rooms (the Ascent's): `src/world/eliteGates/egRoomModel.js` egRoomModelInto and
-//! egRoomColliderInto. A hero's room is the law's (net/eliteGates/egRoomLaw.js egRoomBuild, turned: the other
+//! egRoomColliderInto. A hero's room is the law's (src/net/eliteGates/egRoomLaw.js egRoomBuild, turned: the other
 //! thread's) and comes in as data, egRoomsOf's output: its floors and ceilings as polygons, its walls as runs. Each
 //! floor is a slab, each ceiling a slab, each wall two-sided; the collider is the faces you stand on and against.
 //! egClimbZones and egClimbKeep (the climbs' camera clamp) are rules and not here.
@@ -39,7 +39,7 @@ pub struct Room {
     pub walls: Vec<Wall>,
 }
 
-/// The records a room wears (egHall.js passes the realm's floor, root, pillar and brass).
+/// The records a room wears (src/world/eliteGates/egHall.js passes the realm's floor, root, pillar and brass).
 #[derive(Clone, Copy, Debug)]
 pub struct RoomRecs {
     pub floor: u32,

@@ -1,4 +1,4 @@
-//! `net/reconnectWave.js`: a relay deploy's reconnect, spread by the hub's own count. A page shares one wave between
+//! `src/net/reconnectWave.js`: a relay deploy's reconnect, spread by the hub's own count. A page shares one wave between
 //! every session it holds (the presence session and each chat link).
 
 use crate::backoff::js_round;

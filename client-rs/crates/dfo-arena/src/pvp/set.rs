@@ -7,7 +7,7 @@ use super::js::{ceil, js_string, max, min};
 use super::kit::{is_kit_id, kit_bar_of, kit_def, kit_slot_name, kit_slot_of, kit_slot_value, KitSlot};
 use super::text::Text;
 
-/// `PVP_SET` (pvpSet.js): the set's slots, the most made spells, the slot the old bar's first spell lands on.
+/// `PVP_SET` (src/systems/wild/pvpSet.js): the set's slots, the most made spells, the slot the old bar's first spell lands on.
 pub const PVP_SET_SLOTS: usize = 16;
 /// `PVP_SET.made` (src/systems/wild/pvpSet.js).
 pub const PVP_SET_MADE: usize = 24;

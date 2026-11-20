@@ -1,10 +1,10 @@
 //! The character's standing with the law: src/systems/standing.js (banishment, pardons, the watch's stops, the fine,
 //! the first offender's warning, penance and the bounty contract's points).
 //!
-//! The JS reads and writes the player's `legalRep` through court.js; here the region's legal reputation is passed in
-//! (`rep`, court.js `legalRepOf`) and the points a rule moves are answered, for the host to apply with
+//! The JS reads and writes the player's `legalRep` through src/systems/court.js; here the region's legal reputation is passed in
+//! (`rep`, src/systems/court.js `legalRepOf`) and the points a rule moves are answered, for the host to apply with
 //! `changeLegalRep` (and, for a fine, a sentence and a penance, `raisePeopleForAnswer` with the same points). The
-//! sky's calendar (skyCalendar.js) is `sky`: the sky's law when it is on, None when the calendar is the event clock.
+//! sky's calendar (src/systems/skyCalendar.js) is `sky`: the sky's law when it is on, None when the calendar is the event clock.
 
 use std::collections::BTreeMap;
 
@@ -31,11 +31,11 @@ pub const PENANCE_BASE_PRICE: f64 = 200.0;
 pub const PARDON_BASE_PRICE: f64 = 2500.0;
 /// A bounty contract finished for a region's board: two points of its law.
 pub const CONTRACT_LEGAL_GAIN: f64 = 2.0;
-/// court.js LEGAL_REP_MAX.
+/// src/systems/court.js LEGAL_REP_MAX.
 pub const LEGAL_REP_MAX: f64 = 100.0;
-/// encounters.js SEVERE_PUNISHMENT_BANISHED: DFU's banishment bit.
+/// src/systems/encounters.js SEVERE_PUNISHMENT_BANISHED: DFU's banishment bit.
 pub const SEVERE_PUNISHMENT_BANISHED: i32 = 1;
-/// The court's Criminal Conspiracy penalty (court.js tables, index CRIMES.Criminal_Conspiracy - 1): base, per point
+/// The court's Criminal Conspiracy penalty (src/systems/court.js tables, index CRIMES.Criminal_Conspiracy - 1): base, per point
 /// of legal reputation, least, most.
 const CONSPIRACY_PENALTY: (f64, f64, f64, f64) = (500.0, 5.0, 10.0, 1500.0);
 /// The minor offences the watch warns a first offender for (CRIMES ids): a door tried, a trespass, vagrancy, a pocket

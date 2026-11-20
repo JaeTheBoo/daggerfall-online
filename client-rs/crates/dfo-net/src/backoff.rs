@@ -1,4 +1,4 @@
-//! `net/backoff.js`: how a tab asks again - a wait jittered to anywhere in [ms/2, 3ms/2).
+//! `src/net/backoff.js`: how a tab asks again - a wait jittered to anywhere in [ms/2, 3ms/2).
 
 /// The answers worth asking again within one press: the network, and the service's own fault.
 pub const ASK_AGAIN_NOW: [&str; 2] = ["offline", "server"];

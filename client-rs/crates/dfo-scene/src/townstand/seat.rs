@@ -1,4 +1,4 @@
-//! A block's drawn hills as a seat (townStandIns.js blockHillSeat, seatNatureFlat) and the pads a block lays under what
+//! A block's drawn hills as a seat (src/world/townStandIns.js blockHillSeat, seatNatureFlat) and the pads a block lays under what
 //! its author stood on them (blockHillPatch, hillPad): a flat top just under a model's base over its footprint, and a
 //! bank falling until it is under what the block draws, leaving every other model's vertices and every door's approach
 //! in the open.
@@ -28,7 +28,7 @@ const HILL_PATCH_RAY: f64 = 1.0;
 const HILL_PATCH_FAN: f64 = PI / 6.0;
 const HILL_PATCH_STEEPEST: f64 = 8.0;
 const HILL_PATCH_ROUNDS: usize = 8;
-/// curatedPlacements.js DOOR_APPROACH_M: a door's approach, metres.
+/// src/world/curatedPlacements.js DOOR_APPROACH_M: a door's approach, metres.
 pub const DOOR_APPROACH_M: f64 = 4.0;
 const CELL: f64 = 2.0;
 
@@ -410,7 +410,7 @@ impl Open {
     }
 }
 
-/// mat4.js wrapAngle: an angle into (-pi, pi].
+/// src/world/mat4.js wrapAngle: an angle into (-pi, pi].
 fn wrap_angle(a: f64) -> f64 {
     let mut r = a % (2.0 * PI);
     if r > PI {

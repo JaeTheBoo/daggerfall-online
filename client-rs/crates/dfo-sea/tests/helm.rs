@@ -1,4 +1,4 @@
-//! Holds `dfo_sea::helm` to helmWay.js, navalAI.js (helm, moveShip, drift) and comeSailAwayPeers.js, bit for bit
+//! Holds `dfo_sea::helm` to src/systems/helmWay.js, src/systems/naval/navalAI.js (helm, moveShip, drift) and src/scenes/comeSailAway/comeSailAwayPeers.js, bit for bit
 //! (`fixtures/sea/helm.json`).
 mod common;
 

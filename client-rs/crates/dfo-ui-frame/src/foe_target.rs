@@ -2,8 +2,8 @@
 //! fading over the last one and a half; a foe that threatens the player takes the bar too, except within two seconds of
 //! a strike or while a duel's opponent holds it. A bout's foe out of the chain is never a target.
 //!
-//! The foe is the host's key; its title, health and traits are read at draw time ([`FoeView`], from foeTitle.js and
-//! bossTraits.js, the rules crate's).
+//! The foe is the host's key; its title, health and traits are read at draw time ([`FoeView`], from src/systems/foeTitle.js and
+//! src/systems/bossTraits.js, the rules crate's).
 
 pub const FOE_TARGET_SECONDS: f64 = 6.0;
 pub const THREAT_YIELD_S: f64 = 2.0;

@@ -55,7 +55,7 @@ pub struct Light {
 }
 
 impl Light {
-    /// A dungeon light: the lantern colour (dungeonLights.js DUNGEON_LIGHT_COLOR).
+    /// A dungeon light: the lantern colour (src/world/dungeon/dungeonLights.js DUNGEON_LIGHT_COLOR).
     pub fn lantern(pos: [f64; 3], range: f64) -> Light {
         Light { pos, range, color: [crate::build::DUNGEON_LIGHT_INTENSITY; 3] }
     }
@@ -123,7 +123,7 @@ pub struct Action {
     pub previous_object: i64,
 }
 
-/// rdbLayout.js ACTION_FLAGS' values: an undefined one reads as None (0).
+/// src/world/rdbLayout.js ACTION_FLAGS' values: an undefined one reads as None (0).
 const ACTION_FLAG_VALUES: [u32; 32] = [
     0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0b, 0x0c, 0x0e, 0x10, 0x11, 0x12, 0x14, 0x15, 0x16,
     0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0x20, 0x32, 0x63, 0x64,
@@ -131,7 +131,7 @@ const ACTION_FLAG_VALUES: [u32; 32] = [
 const TRIGGER_FLAG_VALUES: [u32; 9] = [0x00, 0x01, 0x02, 0x03, 0x05, 0x06, 0x08, 0x09, 0x0a];
 const LOCK_VALUES: [u8; 16] =
     [0x00, 0x02, 0x04, 0x06, 0x08, 0x0a, 0x0c, 0x0e, 0x10, 0x12, 0x14, 0x19, 0x1e, 0x32, 0x80, 0xff];
-/// The axes (rdbLayout.js AXES): NegativeX 1, PositiveX 2, NegativeY 3, PositiveY 4, NegativeZ 5, PositiveZ 6.
+/// The axes (src/world/rdbLayout.js AXES): NegativeX 1, PositiveX 2, NegativeY 3, PositiveY 4, NegativeZ 5, PositiveZ 6.
 const AXIS_SIGNS: [[f64; 3]; 7] =
     [[0.0; 3], [-1.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, -1.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, -1.0], [0.0, 0.0, 1.0]];
 

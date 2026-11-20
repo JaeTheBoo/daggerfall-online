@@ -1,6 +1,6 @@
 //! Blood as data and timing: when a blow marks, how much and how far, when a wounded body drips, how a corpse's pool
-//! spreads, how long marks stay wet, how the gibs fly. Ports the rule parts of `src/combat/blood/` (bloodSwitch.js,
-//! bloodDecals.js, bloodBleed.js, bloodGibs.js, bloodArt.js's drying). The decal geometry, the atlas and the shading
+//! spreads, how long marks stay wet, how the gibs fly. Ports the rule parts of `src/combat/blood/` (src/combat/blood/bloodSwitch.js,
+//! src/combat/blood/bloodDecals.js, src/combat/blood/bloodBleed.js, src/combat/blood/bloodGibs.js, src/combat/blood/bloodArt.js's drying). The decal geometry, the atlas and the shading
 //! are the drawing thread's. Held to the JS by `conformance/combat_blood.fixture.mjs`.
 //!
 //! Full paths of the JS this module ports: `src/combat/blood/bloodBleed.js`, `src/combat/blood/bloodDecals.js`,
@@ -10,7 +10,7 @@
 use dfo_motor::camera::{pow, round};
 use dfo_motor::jsmath;
 
-// ---- bloodSwitch.js ----------------------------------------------------------------------------------------------
+// ---- src/combat/blood/bloodSwitch.js ----------------------------------------------------------------------------------------------
 
 /// The player's gore setting (`GORE_TIERS`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -64,7 +64,7 @@ pub fn blood_marks_on(pref_off: bool, page_param: Option<&str>) -> bool {
     !pref_off && page_param != Some("off")
 }
 
-// ---- bloodDecals.js ----------------------------------------------------------------------------------------------
+// ---- src/combat/blood/bloodDecals.js ----------------------------------------------------------------------------------------------
 
 /// A blow of at least this percent of a body's health is overkill.
 pub const OVERKILL_PERCENT: f64 = 175.0;
@@ -326,7 +326,7 @@ pub fn impact_stretch(across: f64, down: f64) -> f64 {
     jsmath::min(STREAK_MAX, jsmath::hypot2(h, v) / v)
 }
 
-// ---- bloodGibs.js ------------------------------------------------------------------------------------------------
+// ---- src/combat/blood/bloodGibs.js ------------------------------------------------------------------------------------------------
 
 /// Gibs an overkill throws.
 pub const GIB_COUNT: f64 = 10.0;
@@ -469,7 +469,7 @@ pub fn shift_gibs(gibs: &mut [Gib], delta: [f64; 3]) -> usize {
     gibs.len()
 }
 
-// ---- bloodBleed.js -----------------------------------------------------------------------------------------------
+// ---- src/combat/blood/bloodBleed.js -----------------------------------------------------------------------------------------------
 
 /// A body below this share of its health bleeds.
 pub const BLEED_THRESHOLD: f64 = 0.5;
@@ -664,7 +664,7 @@ impl BleedLedger {
     }
 }
 
-// ---- bloodArt.js: drying -----------------------------------------------------------------------------------------
+// ---- src/combat/blood/bloodArt.js: drying -----------------------------------------------------------------------------------------
 
 /// Seconds a mark takes to dry.
 pub const DRY_TIME: f64 = 180.0;

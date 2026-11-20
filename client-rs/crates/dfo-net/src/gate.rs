@@ -1,4 +1,4 @@
-//! `wire.js` tokenGate: a token bucket - `rate` tokens a second, `cap` deep - that the client runs on its own frames
+//! `src/net/wire.js` tokenGate: a token bucket - `rate` tokens a second, `cap` deep - that the client runs on its own frames
 //! out (the relay's own law, run first) and on the frames coming in.
 
 /// A bucket as the JS keeps it: tokens left, and when it was last read (ms).

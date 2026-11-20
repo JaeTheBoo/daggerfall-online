@@ -7,14 +7,14 @@ use super::kit::{MeshKit, Out, V3};
 use crate::makers::js::{cos, hypot, sin, PI};
 use crate::mesh::ModelMesh;
 
-/// egKit.js EG_KIT_RECORD: the kit's records this module lays.
+/// src/world/eliteGates/egKit.js EG_KIT_RECORD: the kit's records this module lays.
 pub const MOULDING: u32 = 61;
 pub const COFFER: u32 = 65;
 pub const FOUND: u32 = 68;
-/// egBandArt.js EG_DRESS: the court's plates and the edge line.
+/// src/world/eliteGates/egBandArt.js EG_DRESS: the court's plates and the edge line.
 pub const ARENA: u32 = 4;
 pub const EDGE: u32 = 32;
-/// sdRealm.js SD_ISLAND_SIDES: an isle's sides (its collider's).
+/// src/world/superDungeon/sdRealm.js SD_ISLAND_SIDES: an isle's sides (its collider's).
 pub const ISLAND_SIDES: usize = 48;
 
 /// EG_PIECE_LOOK.edge: THE EDGE LINE's strip, out from the side, its top over the top and its foot under it.
@@ -22,7 +22,7 @@ const EDGE_OUT: f64 = 0.02;
 const EDGE_TOP: f64 = 0.004;
 const EDGE_FOOT: f64 = -0.05;
 
-/// The moulding picture's bands (egBandArt.js EG_KIT_MAP[moulding].bands): v at a face's top and foot.
+/// The moulding picture's bands (src/world/eliteGates/egBandArt.js EG_KIT_MAP[moulding].bands): v at a face's top and foot.
 fn mould(band: &str) -> [f64; 2] {
     match band {
         "fillet" => [0.0, 4.0 / 64.0],

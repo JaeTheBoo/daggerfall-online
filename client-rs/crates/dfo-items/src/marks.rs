@@ -1,5 +1,5 @@
 //! The marks a piece carries beside its tier, held to the record that mints them: a sigil (`src/systems/sigil/sigil.js`
-//! validSigil and its floor, `sigilSets.js` setPieceKind), an Aetheric record's (`src/systems/aetheric.js`
+//! validSigil and its floor, `src/systems/sigil/sigilSets.js` setPieceKind), an Aetheric record's (`src/systems/aetheric.js`
 //! validSetMarks), a Gilded record's (`src/systems/gilded.js` validGildedMarks) and a worn look
 //! (`src/net/appearanceLaw.js` validAppearanceField).
 
@@ -12,7 +12,7 @@ use crate::lawdata::{LawData, Record};
 use crate::rarity::{field, list, or_null, valid_affix};
 use crate::ItemRules;
 
-/// The fields a Gilded piece never carries (gilded.js NEVER_ON_GILDED): every mark another door lays.
+/// The fields a Gilded piece never carries (src/systems/gilded.js NEVER_ON_GILDED): every mark another door lays.
 pub const NEVER_ON_GILDED: [&str; 11] = [
     "sigil",
     "legendary",

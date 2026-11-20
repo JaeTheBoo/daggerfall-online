@@ -1,7 +1,7 @@
 //! THE MOTES (`src/render/eliteGates/egMotes.js` EgMotesPass and its law): a band's kinds of mote - the Galleries'
 //! embers and ash, the Cairn's soul-motes, the Shade's moon-dust, the Wellhead's sparks and cinders - in one draw about
 //! the hall the eye stands in, faded off every floor's top. The band's counts and colours are its air's
-//! (`world/eliteGates/egAtmos.js` `motes`), handed in; the hall's floors come from dfo-hosts' `eg_look_draw`
+//! (`src/world/eliteGates/egAtmos.js` `motes`), handed in; the hall's floors come from dfo-hosts' `eg_look_draw`
 //! (egMoteFloors), eight floats a floor.
 
 use super::{eg_shader, wf, ADD};

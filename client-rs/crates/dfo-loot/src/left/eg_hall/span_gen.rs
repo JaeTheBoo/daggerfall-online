@@ -1,4 +1,4 @@
-//! The span generator (`egSpanLaw.js` egSpanOf and courseOf) and the ascent's tape (`egAscent.js` egTape): every
+//! The span generator (`src/net/eliteGates/egSpanLaw.js` egSpanOf and courseOf) and the ascent's tape (`src/net/eliteGates/egAscent.js` egTape): every
 //! course of a hall, one a road, drawn off the hall's die in the law's integers (centimetres, milliseconds) and laid
 //! into the hall's steps.
 

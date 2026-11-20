@@ -3,7 +3,7 @@
 
 const B64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
-/// `base64Bytes.js base64ToBytes`.
+/// `src/systems/save/base64Bytes.js base64ToBytes`.
 pub fn base64_to_bytes(s: &str) -> Vec<u8> {
     let mut out = Vec::new();
     let (mut buf, mut bits) = (0u32, 0u32);
@@ -19,7 +19,7 @@ pub fn base64_to_bytes(s: &str) -> Vec<u8> {
     out
 }
 
-/// `base64Bytes.js bytesToBase64`, padded with `=`.
+/// `src/systems/save/base64Bytes.js bytesToBase64`, padded with `=`.
 pub fn bytes_to_base64(bytes: &[u8]) -> String {
     let mut s = String::new();
     for ch in bytes.chunks(3) {

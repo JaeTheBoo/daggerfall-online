@@ -160,7 +160,7 @@ impl DiseaseSinks for Log {
         self.0.push(json!(["spl", num(n)]));
     }
 }
-/// spellcast.js savingThrow for a target with no elemental resistance: `[immune, chance]` from savingChance.
+/// src/systems/spellcast.js savingThrow for a target with no elemental resistance: `[immune, chance]` from savingChance.
 fn saving(save: &Value) -> impl FnMut(&Value, &mut dyn FnMut() -> f64) -> f64 {
     let (immune, saving) = (b(&save[0]), f(&save[1]));
     move |_t, rolls| {

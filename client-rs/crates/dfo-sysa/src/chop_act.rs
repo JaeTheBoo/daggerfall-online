@@ -3,7 +3,7 @@
 
 use dfo_trades::professions::law::{chops_for, ring_band, CHOP_ACT};
 
-/// `weaponStates.js` MELEE_HIT_SHARE: the share of a swing before its blow lands.
+/// `src/characters/weaponStates.js` MELEE_HIT_SHARE: the share of a swing before its blow lands.
 pub const MELEE_HIT_SHARE: f64 = 0.4;
 
 /// The swing's rest after its blow.

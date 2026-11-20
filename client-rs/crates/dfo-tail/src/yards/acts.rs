@@ -8,7 +8,7 @@ use super::shipyard::hull_build_crew;
 use crate::decor::val::{fin, get, js_number, js_to_string, safe_int, spread, strict_eq, truthy};
 use crate::js::{num, round};
 
-/// `fortLaw.js` SEA_RING and `wire.js` WORLD_CELL.
+/// `src/net/fortLaw.js` SEA_RING and `src/net/wire.js` WORLD_CELL.
 pub const SEA_RING: f64 = 2.0;
 pub const WORLD_CELL: f64 = 16.0;
 

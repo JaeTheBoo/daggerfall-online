@@ -1,6 +1,6 @@
 //! `src/systems/ayleidStones.js`: the Welkynd Stone (magicka full) and the Varla Stone (every enchanted piece worn made
 //! whole), each spent on use. The template rows and the unique-find registrations are data the item registry reads.
-//! A found piece's mark (`foundMark.js` creditOwnMend) and the mend's told line are the host's (`credit`).
+//! A found piece's mark (`src/systems/item/foundMark.js` creditOwnMend) and the mend's told line are the host's (`credit`).
 
 use dfo_items::inventory::is_enchanted;
 use dfo_items::item::Item;

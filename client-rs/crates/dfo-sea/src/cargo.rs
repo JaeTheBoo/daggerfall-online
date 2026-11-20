@@ -2,7 +2,7 @@
 //! stands to each, a good's price on a day, and the exchange's board.
 //!
 //! The client shows the board and asks for a deal at its price; where the server holds the fleet, the judge holds the
-//! price between the day's least and most (`yardActs.js`) and answers. The goods' item rows are `dfo-items`' book's
+//! price between the day's least and most (`src/systems/yardActs.js`) and answers. The goods' item rows are `dfo-items`' book's
 //! own (the book holds every row the client registers, these among them).
 
 use dfo_items::{Item, ItemRules};
@@ -225,7 +225,7 @@ pub struct Port {
     pub ether: bool,
 }
 
-/// `hashKey` (`net/wire.js`): FNV-1a over a string's UTF-16 code units.
+/// `hashKey` (`src/net/wire.js`): FNV-1a over a string's UTF-16 code units.
 pub fn hash_key(s: &str) -> u32 {
     s.encode_utf16().fold(0x811c9dc5u32, |h, c| (h ^ c as u32).wrapping_mul(0x01000193))
 }

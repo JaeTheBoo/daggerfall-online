@@ -18,17 +18,17 @@ pub const ECHO_FIND_M: f64 = 12.0;
 pub const ECHO_MAP_MAX: usize = 8;
 /// `ECHO_LOOK_S`.
 pub const ECHO_LOOK_S: f64 = 0.25;
-/// `ECHO_CHAIN_MAX` (actionSystem.js PLAY_DEPTH_MAX).
-// shortcut: private copy of world/actionSystem.js:PLAY_DEPTH_MAX, dedupe at merge.
+/// `ECHO_CHAIN_MAX` (src/world/actionSystem.js PLAY_DEPTH_MAX).
+// shortcut: private copy of src/world/actionSystem.js:PLAY_DEPTH_MAX, dedupe at merge.
 pub const ECHO_CHAIN_MAX: usize = 32;
 /// `ECHO_PREF`.
 pub const ECHO_PREF: &str = "dungeonEchoes";
 
-// shortcut: private copy of systems/compassWords.js:COMPASS_WORDS, dedupe at merge.
+// shortcut: private copy of src/systems/compassWords.js:COMPASS_WORDS, dedupe at merge.
 const COMPASS_WORDS: [&str; 8] =
     ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
 
-/// compassWords.js `sceneCompassWord(dx, dz)`.
+/// src/systems/compassWords.js `sceneCompassWord(dx, dz)`.
 pub fn scene_compass_word(dx: f64, dz: f64) -> &'static str {
     let r = crate::js::round(jsmath::atan2(dx, dz) * 180.0 / std::f64::consts::PI / 45.0);
     let i = ((r % 8.0) + 8.0) % 8.0;

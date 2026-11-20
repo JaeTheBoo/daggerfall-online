@@ -1,4 +1,4 @@
-//! What a restored room can no longer hold, set down where the player arrives (`arrivalSetDown.js`): a chest record
+//! What a restored room can no longer hold, set down where the player arrives (`src/scenes/arrivalSetDown.js`): a chest record
 //! no chest of this visit stands for, and a pile that furniture now stands on.
 
 use serde_json::Value;

@@ -1,5 +1,5 @@
 //! The graht-oaks' sites (`src/world/jungle/grahtOaks.js`): where Valenwood's giant trees stand, the storeys' mask
-//! under them and their bodies. Each variant's measures are read off its skeleton (`grahtOakMesh.js` grahtSkeleton,
+//! under them and their bodies. Each variant's measures are read off its skeleton (`src/world/jungle/grahtOakMesh.js` grahtSkeleton,
 //! grahtTrunkRadius and finSection's height and edge, ported here: their meshes are not).
 
 // the JS's own literals (6.283, 6.283185307, 1.5708): the draws round as its do
@@ -44,7 +44,7 @@ pub const GRAHT_TREE_FLOATS: usize = 6;
 pub const GRAHT_FIN_STEP: f64 = 2.5;
 /// A body's least radius (m, at scale 1).
 pub const GRAHT_FIN_BODY_R: f64 = 1.6;
-/// The land a foot may cover: terrainTiles.js createLookupTable's rings past the water's (dirt, grass, stone and
+/// The land a foot may cover: src/world/terrain/terrainTiles.js createLookupTable's rings past the water's (dirt, grass, stone and
 /// their transitions).
 pub const GRAHT_LAND_RECORDS: [u8; 11] = [1, 2, 3, 10, 11, 12, 15, 16, 17, 51, 53];
 

@@ -2,7 +2,7 @@
 //! trace said, a body's id. The bodies' pools, the stamps, the trace's machine and the hand are the world's and the
 //! drawing side's.
 //!
-//! CLIENT-DECIDES: a body's id is drawn on the page at the player's own kill (huntHost.js:62 `bodyId`, `stamp`); the
+//! CLIENT-DECIDES: a body's id is drawn on the page at the player's own kill (src/scenes/huntHost.js:62 `bodyId`, `stamp`); the
 //! account service bounds the hides, so the server would need the game server's word on whose blow felled it.
 
 use dfo_arena::arena::ladder::enemy_display_name;
@@ -10,7 +10,7 @@ use serde::Serialize;
 
 use crate::professions::law::{TIER_RANKS, TRACE_ACT};
 
-/// professionLaw.js `HIGH_HIDES_PER_DAY` and `HIGH_HIDE_TIER`, as the plan counts them.
+/// src/net/professionLaw.js `HIGH_HIDES_PER_DAY` and `HIGH_HIDE_TIER`, as the plan counts them.
 pub const HIGH_HIDES_PER_DAY: i64 = crate::professions::law::HIGH_HIDES_PER_DAY as i64;
 pub const HIGH_HIDE_TIER: i64 = crate::professions::law::HIGH_HIDE_TIER as i64;
 const TRACE_CLEAN: f64 = TRACE_ACT.clean;

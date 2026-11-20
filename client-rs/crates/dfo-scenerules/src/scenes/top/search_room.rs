@@ -1,4 +1,4 @@
-//! A dungeon's searched object is its searcher's party's (`searchRoom.js`): whose a `srch:` word is, the strangers'
+//! A dungeon's searched object is its searcher's party's (`src/scenes/searchRoom.js`): whose a `srch:` word is, the strangers'
 //! words kept unlanded (bounded, never stamped ahead of now) and read again at the object, the records this client
 //! publishes, and the server's word of a search between its outcome and its find. The party lens, the room word's
 //! law and the loot list's are the host's (`SearchHost`).
@@ -12,9 +12,9 @@ pub const SEARCH_FOREIGN_MAX: usize = 24;
 pub const SEARCH_FOREIGN_PER_OBJECT: usize = 4;
 /// A kept word's record stays under this many characters.
 pub const SEARCH_FOREIGN_BYTES: usize = 4096;
-/// searchables.js `SEARCH_ACCT_MAX`.
+/// src/systems/searchables.js `SEARCH_ACCT_MAX`.
 pub const SEARCH_ACCT_MAX: usize = 128;
-/// searchables.js `SEARCH_LOOT_MAX`: an honest find's pieces at most.
+/// src/systems/searchables.js `SEARCH_LOOT_MAX`: an honest find's pieces at most.
 pub const SEARCH_LOOT_MAX: usize = 4;
 /// What a player reads when the realm did not answer what a search turned up.
 pub const SEARCH_AWAY_TEXT: &str = "The realm did not answer. Search again in a moment.";
@@ -22,14 +22,14 @@ pub const SEARCH_AWAY_TEXT: &str = "The realm did not answer. Search again in a 
 /// What a stranger's word holds as a find, by the host's laws.
 #[derive(Clone, Debug, PartialEq)]
 pub struct WordFind {
-    /// roomLoot.js `isRoomWord(rec) ? validRoomWord(rec) : null`: the birth's terms, or None for an older build's list.
+    /// src/systems/roomLoot.js `isRoomWord(rec) ? validRoomWord(rec) : null`: the birth's terms, or None for an older build's list.
     pub room: Option<Value>,
-    /// The pieces: peerWord.js `peerHanded` over the birth's `b` (or over loot.js `validLootList(rec.r)`), None for
+    /// The pieces: src/systems/peerWord.js `peerHanded` over the birth's `b` (or over loot.js `validLootList(rec.r)`), None for
     /// no honest list.
     pub items: Option<Vec<Value>>,
 }
 
-/// The host's seams: the party lens (searchables.js), the room's clock and the word laws.
+/// The host's seams: the party lens (src/systems/searchables.js), the room's clock and the word laws.
 pub trait SearchHost {
     /// `searchAcctOfPeer(id)`: a live speaker's account.
     fn acct_of_peer(&self, id: &str) -> Option<String>;
@@ -37,7 +37,7 @@ pub trait SearchHost {
     fn kin_of(&self, acct: Option<&str>) -> Option<&'static str>;
     /// `searchToldBy(acct, name)`: the name the search is told by.
     fn told_by(&self, acct: Option<&str>, name: Option<&str>) -> Value;
-    /// net/wire.js: a name the wire would carry (length 1..NAME_MAX and `sanitizeName(bn) === bn`).
+    /// src/net/wire.js: a name the wire would carry (length 1..NAME_MAX and `sanitizeName(bn) === bn`).
     fn name_ok(&self, bn: &str) -> bool;
     /// `searchSelfAcct()` and `searchSelfName()`.
     fn self_acct(&self) -> Option<String>;
@@ -224,7 +224,7 @@ impl SearchRoom {
             .collect()
     }
 
-    /// `outcomeOf(sb, ...)`: the server's word of the search (`told`, stockLists.js searchToldOf) for its outcome's
+    /// `outcomeOf(sb, ...)`: the server's word of the search (`told`, src/systems/stockLists.js searchToldOf) for its outcome's
     /// roll: `{ graveyard, served }`, `{ graveyard }` in a graveyard, else None.
     pub fn outcome_of(&mut self, told: Option<Value>, graveyard: bool) -> Option<Value> {
         self.served = told.is_some();
@@ -247,7 +247,7 @@ impl SearchRoom {
     }
 }
 
-/// `waits`' gate before the ask (stockLists.js searchAsks): a fresh search of a thing not resting and not locked.
+/// `waits`' gate before the ask (src/systems/stockLists.js searchAsks): a fresh search of a thing not resting and not locked.
 /// `cooldown_left` searchCooldownLeft, `locked` the searchable's lock over 0 and `picked` isPicked.
 pub fn search_waits(sb: Option<&Value>, mode: &str, cooldown_left: f64, picked: bool) -> bool {
     let Some(sb) = sb.filter(|v| crate::js::truthy(Some(v))) else { return false };

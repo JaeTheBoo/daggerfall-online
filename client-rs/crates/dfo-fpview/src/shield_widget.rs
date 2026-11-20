@@ -11,7 +11,7 @@ use crate::widget::{move_towards, move_towards2, snap};
 use dfo_mw::jsmath::{hypot, v8math::sin};
 use std::cell::Cell;
 
-/// The classic surface the sprite's scale is measured against (ui/native/nativePanel.js).
+/// The classic surface the sprite's scale is measured against (src/ui/native/nativePanel.js).
 pub const NATIVE_W: f64 = 320.0;
 pub const NATIVE_H: f64 = 200.0;
 
@@ -193,7 +193,7 @@ pub struct ShieldItem {
     pub template_index: i32,
     pub native_material_value: i32,
     pub condition_percentage: f64,
-    /// The piece's own template under a look (weaponRig.js shieldItem), when it wears one.
+    /// The piece's own template under a look (src/combat/weapon/weaponRig.js shieldItem), when it wears one.
     pub cover_template: Option<i32>,
 }
 
@@ -211,7 +211,7 @@ pub fn shield_texture_name(index: i32) -> (i32, i32, i32) {
     (SHIELD_ARCHIVE_FIRST + index.div_euclid(per), within / SHIELD_FRAMES, within % SHIELD_FRAMES)
 }
 
-/// GetShieldProtectedBodyParts (combat/enemyEquipment.js): the body parts a template covers.
+/// GetShieldProtectedBodyParts (src/combat/enemyEquipment.js): the body parts a template covers.
 pub fn shield_protected_body_parts(template_index: i32) -> &'static [i32] {
     match template_index {
         BUCKLER => &[2, 4],

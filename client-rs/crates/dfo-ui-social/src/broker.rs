@@ -15,7 +15,7 @@ use dfo_ui::page::{Cell, Page, PageHit, PageView, Row};
 use dfo_ui::text::Font;
 use dfo_ui::Quads;
 
-/// `stonesText` (sigilBroker.js): "1 Deadlands Ember", "3 Deadlands Embers".
+/// `stonesText` (src/systems/sigil/sigilBroker.js): "1 Deadlands Ember", "3 Deadlands Embers".
 pub fn stones_text(n: i64) -> String {
     format!("{n} Deadlands Ember{}", if n == 1 { "" } else { "s" })
 }
@@ -44,7 +44,7 @@ pub fn broker_sold(name: &str, price: i64) -> String {
     format!("Bought: {name}, for {}.", stones_text(price))
 }
 
-/// `BROKER_REFUSALS` (sigilBroker.js): the whole reason a Buy cannot.
+/// `BROKER_REFUSALS` (src/systems/sigil/sigilBroker.js): the whole reason a Buy cannot.
 pub fn broker_refusal(reason: &str) -> &'static str {
     match reason {
         "bought" => "You bought this one today. You can buy each piece once a day.",

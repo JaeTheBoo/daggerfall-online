@@ -1,4 +1,4 @@
-//! A night's courts: `src/net/gate/gateCourts.js`. The client reads the counts and a seat's life (net/wire.js bounds
+//! A night's courts: `src/net/gate/gateCourts.js`. The client reads the counts and a seat's life (src/net/wire.js bounds
 //! the frames by them); the book's placing, kills and night's word are the relay's alone and are not ported.
 
 /// The fighters a court seats before the book opens the next.

@@ -1,4 +1,4 @@
-//! herald/heraldCard.js: the heralds' one Discord card. Pure and the relay's; nothing here fetches.
+//! src/net/herald/heraldCard.js: the heralds' one Discord card. Pure and the relay's; nothing here fetches.
 //!
 //! Full paths of the JS this module ports: `src/net/herald/heraldCard.js`.
 
@@ -7,7 +7,7 @@ use serde_json::{json, Map, Value};
 use super::util::js_num_str;
 use crate::js::is_safe_integer;
 
-/// heraldCard.js `HERALD_FAMILIES`: each event's card - key, author line, edge colour, thread setting.
+/// src/net/herald/heraldCard.js `HERALD_FAMILIES`: each event's card - key, author line, edge colour, thread setting.
 pub const HERALD_FAMILIES: [(&str, &str, u32, &str); 5] = [
     ("gate", "Dagon's Breach", 0xe2554c, "gateThread"),
     ("serpent", "The Sea Serpent", 0x3fd6c6, "serpentThread"),
@@ -15,23 +15,23 @@ pub const HERALD_FAMILIES: [(&str, &str, u32, &str); 5] = [
     ("spire", "The Battlespire", 0xffd56a, "egThread"),
     ("ketch", "The Sky-Ketch", 0x7cc4ff, "ktThread"),
 ];
-/// heraldCard.js `HERALD_CONTENT_MAX`.
+/// src/net/herald/heraldCard.js `HERALD_CONTENT_MAX`.
 pub const HERALD_CONTENT_MAX: usize = 2000;
-/// heraldCard.js `HERALD_TITLE_MAX`.
+/// src/net/herald/heraldCard.js `HERALD_TITLE_MAX`.
 pub const HERALD_TITLE_MAX: usize = 256;
-/// heraldCard.js `HERALD_TEXT_MAX`.
+/// src/net/herald/heraldCard.js `HERALD_TEXT_MAX`.
 pub const HERALD_TEXT_MAX: usize = 4096;
-/// heraldCard.js `HERALD_FIELDS_MAX`.
+/// src/net/herald/heraldCard.js `HERALD_FIELDS_MAX`.
 pub const HERALD_FIELDS_MAX: usize = 25;
-/// heraldCard.js `HERALD_FIELD_NAME_MAX`.
+/// src/net/herald/heraldCard.js `HERALD_FIELD_NAME_MAX`.
 pub const HERALD_FIELD_NAME_MAX: usize = 256;
-/// heraldCard.js `HERALD_FIELD_VALUE_MAX`.
+/// src/net/herald/heraldCard.js `HERALD_FIELD_VALUE_MAX`.
 pub const HERALD_FIELD_VALUE_MAX: usize = 1024;
-/// heraldCard.js `HERALD_FOOTER_MAX`.
+/// src/net/herald/heraldCard.js `HERALD_FOOTER_MAX`.
 pub const HERALD_FOOTER_MAX: usize = 2048;
-/// heraldCard.js `HERALD_EMBED_MAX`: the whole embed's bound.
+/// src/net/herald/heraldCard.js `HERALD_EMBED_MAX`: the whole embed's bound.
 pub const HERALD_EMBED_MAX: usize = 6000;
-/// wire.js `NAME_MAX`.
+/// src/net/wire.js `NAME_MAX`.
 const NAME_MAX: usize = 24;
 
 fn family(key: &str) -> Option<&'static (&'static str, &'static str, u32, &'static str)> {
@@ -59,7 +59,7 @@ fn u16_slice(s: &str, n: usize) -> String {
     String::from_utf16_lossy(&s.encode_utf16().take(n).collect::<Vec<_>>())
 }
 
-/// heraldCard.js `heraldCss`: a family's colour as a stylesheet writes it.
+/// src/net/herald/heraldCard.js `heraldCss`: a family's colour as a stylesheet writes it.
 pub fn herald_css(fam: &str) -> String {
     format!("#{:06x}", family(fam).map_or(0, |f| f.2))
 }
@@ -89,26 +89,26 @@ fn snowflake_ok(s: &str) -> bool {
     (15..=21).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_digit())
 }
 
-/// heraldCard.js `heraldWebhook`: the channel's webhook, or None.
+/// src/net/herald/heraldCard.js `heraldWebhook`: the channel's webhook, or None.
 pub fn herald_webhook(raw: Option<&Value>) -> Option<String> {
     let s = js_string(raw);
     let s = super::util::js_trim(&s);
     webhook_ok(s).then(|| s.to_string())
 }
 
-/// heraldCard.js `heraldRole`: the role a post pings, or None.
+/// src/net/herald/heraldCard.js `heraldRole`: the role a post pings, or None.
 pub fn herald_role(raw: Option<&Value>) -> Option<String> {
     let s = js_string(raw);
     let s = super::util::js_trim(&s);
     snowflake_ok(s).then(|| s.to_string())
 }
 
-/// heraldCard.js `heraldThread`: a family's thread, or None.
+/// src/net/herald/heraldCard.js `heraldThread`: a family's thread, or None.
 pub fn herald_thread(raw: Option<&Value>) -> Option<String> {
     herald_role(raw)
 }
 
-/// heraldCard.js `heraldPostUrl`: the webhook, into a thread when one is named.
+/// src/net/herald/heraldCard.js `heraldPostUrl`: the webhook, into a thread when one is named.
 pub fn herald_post_url(hook: &str, thread: Option<&str>) -> String {
     match thread {
         Some(t) if !t.is_empty() => format!("{hook}?thread_id={t}"),
@@ -116,7 +116,7 @@ pub fn herald_post_url(hook: &str, thread: Option<&str>) -> String {
     }
 }
 
-/// heraldCard.js `heraldName`: a name as a post says it - never a hyphen first, at most NAME_MAX.
+/// src/net/herald/heraldCard.js `heraldName`: a name as a post says it - never a hyphen first, at most NAME_MAX.
 pub fn herald_name(n: Option<&Value>) -> String {
     let kept: String = js_string(n).chars().filter(|c| c.is_ascii_alphanumeric() || " '-".contains(*c)).collect();
     // only spaces survive the filter, so `\s+` is a run of them
@@ -130,17 +130,17 @@ pub fn herald_name(n: Option<&Value>) -> String {
     lead.chars().take(NAME_MAX).collect::<String>().trim().to_string()
 }
 
-/// heraldCard.js `heraldStamp`: an instant as Discord draws it in each reader's own time.
+/// src/net/herald/heraldCard.js `heraldStamp`: an instant as Discord draws it in each reader's own time.
 pub fn herald_stamp(ms: f64, style: &str) -> String {
     format!("<t:{}:{style}>", js_num_str((ms / 1000.0).floor()))
 }
 
-/// heraldCard.js `heraldWhen`: "14:32 (in 15 minutes)".
+/// src/net/herald/heraldCard.js `heraldWhen`: "14:32 (in 15 minutes)".
 pub fn herald_when(ms: f64) -> String {
     format!("{} ({})", herald_stamp(ms, "t"), herald_stamp(ms, "R"))
 }
 
-/// heraldCard.js `heraldList`: "Ann", "Ann and Bran", "Ann, Bran and Cid".
+/// src/net/herald/heraldCard.js `heraldList`: "Ann", "Ann and Bran", "Ann, Bran and Cid".
 pub fn herald_list(xs: &[String]) -> String {
     match xs {
         [] => String::new(),
@@ -149,7 +149,7 @@ pub fn herald_list(xs: &[String]) -> String {
     }
 }
 
-/// heraldCard.js `heraldWho`: the names a post may say, and how many more of the `n` who fought.
+/// src/net/herald/heraldCard.js `heraldWho`: the names a post may say, and how many more of the `n` who fought.
 pub fn herald_who(names: Option<&Value>, n: Option<&Value>) -> String {
     let mut shown: Vec<String> = names
         .and_then(Value::as_array)
@@ -166,7 +166,7 @@ pub fn herald_who(names: Option<&Value>, n: Option<&Value>) -> String {
     herald_list(&shown)
 }
 
-/// heraldCard.js `clip`: a string held to `max` UTF-16 units, cut with an ellipsis.
+/// src/net/herald/heraldCard.js `clip`: a string held to `max` UTF-16 units, cut with an ellipsis.
 fn clip(v: &str, max: usize) -> String {
     if u16_len(v) > max {
         format!("{}\u{2026}", u16_slice(v, max.saturating_sub(1)))
@@ -175,7 +175,7 @@ fn clip(v: &str, max: usize) -> String {
     }
 }
 
-/// heraldCard.js `heraldEmbedSize`: the characters a card's embed counts against HERALD_EMBED_MAX.
+/// src/net/herald/heraldCard.js `heraldEmbedSize`: the characters a card's embed counts against HERALD_EMBED_MAX.
 pub fn herald_embed_size(body: &Value) -> usize {
     let e = &body["embeds"][0];
     let mut n = [&e["title"], &e["description"], &e["footer"]["text"], &e["author"]["name"]]
@@ -195,7 +195,7 @@ fn truthy(v: Option<&Value>) -> bool {
     crate::peer::util::truthy(v)
 }
 
-/// heraldCard.js `heraldCard`: a Discord webhook body - one embed in the family's colour, content only when it pings.
+/// src/net/herald/heraldCard.js `heraldCard`: a Discord webhook body - one embed in the family's colour, content only when it pings.
 /// `o` is the JS options object: `family`, `moment`, `title`, `text`, `fields` (`[name, value, inline?]`), `role`, `ping`.
 pub fn herald_card(o: &Value) -> Value {
     let fam = o["family"].as_str().and_then(family).unwrap_or(&HERALD_FAMILIES[0]);

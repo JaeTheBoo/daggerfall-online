@@ -9,7 +9,7 @@ use serde_json::Value;
 
 /// `ACQUIRED_FIELD`.
 pub const ACQUIRED_FIELD: &str = "acquired";
-/// The tiers by rank (`loot/lootRarity.js` RARITIES).
+/// The tiers by rank (`src/systems/loot/lootRarity.js` RARITIES).
 pub const RARITY_RANKS: [&str; 7] = ["common", "magic", "rare", "legendary", "aetheric", "artifact", "gilded"];
 const TIERED_GROUPS: [&str; 5] = ["Weapons", "Armor", "Jewellery", "MensClothing", "WomensClothing"];
 
@@ -28,9 +28,9 @@ pub fn tier_is_big(tier: Option<&str>) -> bool {
 
 /// What the watch asks of the item rules.
 pub trait ItemRules {
-    /// `iliac/iliacItems.js` isIliacCard.
+    /// `src/systems/iliac/iliacItems.js` isIliacCard.
     fn is_card(&self, item: &Value) -> bool;
-    /// `item/itemTemplates.js` isAmmunition.
+    /// `src/systems/item/itemTemplates.js` isAmmunition.
     fn is_ammunition(&self, item: &Value) -> bool;
     /// `acquiredTier(item)`: a card's tier from its card, else `rarityAttr` (None for common).
     fn tier(&self, item: &Value) -> Option<String>;

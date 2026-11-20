@@ -1,4 +1,4 @@
-//! The motor's render eye (motor.js `eye`, eyeAt, feetAt, bodyFeetAt, _eyeLevel, _downEye, _smoothEyeFeet) and the
+//! The motor's render eye (src/player/motor.js `eye`, eyeAt, feetAt, bodyFeetAt, _eyeLevel, _downEye, _smoothEyeFeet) and the
 //! body's drawn yaw (_stepBodyYaw, bodyYawFor).
 //!
 //! The camera reads the feet lerped across the last physics step, their height low-passed so a stair is climbed by
@@ -173,7 +173,7 @@ impl Default for EyeView {
 }
 
 impl EyeView {
-    /// motor.js `eye`: the simulation's eye, bobbed.
+    /// src/player/motor.js `eye`: the simulation's eye, bobbed.
     pub fn eye(&self, b: &EyeBody) -> [f64; 3] {
         let o = &self.bob_offset;
         [b.pos[0] as f64 + o[0], b.pos[1] as f64 + eye_level(b) + o[1], b.pos[2] as f64 + o[2]]
@@ -336,7 +336,7 @@ impl PlayerMotor {
         self.view.body_yaw_for(view_yaw)
     }
 
-    /// The end of motor.js update: the eye's low-pass and the body's yaw, once per render frame.
+    /// The end of src/player/motor.js update: the eye's low-pass and the body's yaw, once per render frame.
     pub(crate) fn after_update_view(&mut self, frame_dt: f64, yaw: f64) {
         let b = self.eye_body();
         self.view.smooth_eye_feet(&b, frame_dt);

@@ -1,6 +1,6 @@
 //! The Ketchmaster's hold, ported from `src/systems/ketch/ketchSpoils.js`: the share's numbers, the Pellets a downed
 //! construct lays and their voyage cap, the spoils pool's keys and words, and the share's gold. The share's pieces,
-//! guns and Gilded are rolled by the loot ladder (`lootRarity.js`, `gateSpoils.js`), which this crate does not hold.
+//! guns and Gilded are rolled by the loot ladder (`src/systems/loot/lootRarity.js`, `src/systems/gate/gateSpoils.js`), which this crate does not hold.
 
 use super::kit::{int32, SeededRng};
 use crate::js::round;

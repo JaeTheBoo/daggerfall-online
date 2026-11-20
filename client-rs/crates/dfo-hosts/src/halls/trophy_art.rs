@@ -1,4 +1,4 @@
-//! scenes/decor/trophyArt.js: a mounted trophy's picture, a carved shield of dark wood with a brass plate, drawn in
+//! src/scenes/decor/trophyArt.js: a mounted trophy's picture, a carved shield of dark wood with a brass plate, drawn in
 //! code, with the beast's own front frame from the player's data set on it. Composed at runtime and uploaded under its
 //! own key; nothing of ARENA2 is kept. Loading the frame (record 0, frame 0, spectral ones as the world draws them) and
 //! the upload are dfo-app's.
@@ -111,7 +111,7 @@ pub fn compose_trophy(frame: Option<(usize, usize, &[u8])>) -> Vec<u8> {
 mod tests {
     use super::*;
 
-    /// Pinned from a Node run of trophyArt.js composeTrophy (testdata/trophy_art.mjs) over a made-up beast.
+    /// Pinned from a Node run of src/scenes/decor/trophyArt.js composeTrophy (testdata/trophy_art.mjs) over a made-up beast.
     #[test]
     fn matches_the_js() {
         let doc: serde_json::Value = serde_json::from_str(include_str!("testdata/trophy_art.json")).unwrap();

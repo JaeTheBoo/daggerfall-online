@@ -2,7 +2,7 @@
 //! omen on this screen, its site on the map, the court's floors, the Warden's arsenal and what it strikes, his host,
 //! the rite, the crowd, the score, the receipts and the spoils' rows.
 //!
-//! Each module names its JS source in `src/net/gate/`, `src/systems/gate/`, `activateGate.js` or `gainGate.js`; the
+//! Each module names its JS source in `src/net/gate/`, `src/systems/gate/`, `src/systems/activateGate.js` or `src/systems/gainGate.js`; the
 //! shared clock and the provinces' turns they read are in `clock`.
 
 // The JS's `!(x > 0)` reads NaN as false; the port keeps that shape.

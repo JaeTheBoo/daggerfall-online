@@ -1,5 +1,5 @@
-//! Deep Waters on this screen (scenes/deepWatersHost.js and world.js's DW-C draws): each Bay pixel's bake as the
-//! ground builds it (deepWatersPixel.js buildDeepWatersPixel: the floor, the surface and the cap that hides or clips
+//! Deep Waters on this screen (scenes/deepWatersHost.js and src/scenes/world.js's DW-C draws): each Bay pixel's bake as the
+//! ground builds it (src/world/deepWater/deepWatersPixel.js buildDeepWatersPixel: the floor, the surface and the cap that hides or clips
 //! the pixel's own ground), its floor and surface on the GPU, the pass's frame from the camera, the world's fog and the
 //! sea, the floors after the ground, the distance fog over the sky, the underside while the eye is under the sea and
 //! the look under it. The pass binds its own group 0, so each of its draws comes last in its stage (the renderer binds
@@ -275,7 +275,7 @@ impl Deep {
     }
 
     /// drawSurfaces while the eye is under the sea: the underside. From above, the ground's own water sheets are the
-    /// sea's top (world.js draws it with the water program over these sheets, WATER-NEXT 2).
+    /// sea's top (src/scenes/world.js draws it with the water program over these sheets, WATER-NEXT 2).
     pub fn draw_surfaces(&self, pass: &mut wgpu::RenderPass<'_>) {
         if !self.under || !self.surface_texture {
             return;

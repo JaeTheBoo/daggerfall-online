@@ -1,14 +1,14 @@
 //! A loot find's silver (src/systems/silverFinds.js): a body, a treasure pile or a searched thing, opened online,
 //! is rolled once a session for a find; the account service's own dice say what a find strikes.
 //!
-//! CLIENT-DECIDES: the device rolls the find's chance (silverFinds.js:68); the service bounds it by its day.
+//! CLIENT-DECIDES: the device rolls the find's chance (src/systems/silverFinds.js:68); the service bounds it by its day.
 
 use std::collections::{HashSet, VecDeque};
 
 /// The containers a session remembers rolling, at most (`SILVER_FINDS_KEPT`).
 pub const SILVER_FINDS_KEPT: usize = 4096;
 
-/// `findChanceOf(kind)` (net/marksLaw.js MARKS_FAUCETS.find.chance): 0 for no such kind.
+/// `findChanceOf(kind)` (src/net/marksLaw.js MARKS_FAUCETS.find.chance): 0 for no such kind.
 pub fn find_chance_of(kind: &str) -> f64 {
     match kind {
         "corpse" => 0.05,

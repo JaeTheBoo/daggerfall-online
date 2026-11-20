@@ -4,11 +4,11 @@
 
 use crate::js::{is_safe_integer, to_int32};
 
-/// wire.js `ONLINE_EPOCH_MS`: 2026-09-14T00:00:00Z.
+/// src/net/wire.js `ONLINE_EPOCH_MS`: 2026-09-14T00:00:00Z.
 pub const ONLINE_EPOCH_MS: f64 = 1_789_344_000_000.0;
-/// wire.js `ONLINE_EPOCH_MINUTES`: the classic minute the world read then.
+/// src/net/wire.js `ONLINE_EPOCH_MINUTES`: the classic minute the world read then.
 pub const ONLINE_EPOCH_MINUTES: f64 = 523_530.0;
-/// wire.js `ONLINE_MINUTES_PER_MS`: classic minutes a real millisecond (TimeScale 12).
+/// src/net/wire.js `ONLINE_MINUTES_PER_MS`: classic minutes a real millisecond (TimeScale 12).
 pub const ONLINE_MINUTES_PER_MS: f64 = 12.0 / 60.0 / 1000.0;
 
 /// The shared clock, classic minutes, at a real instant.
@@ -20,14 +20,14 @@ pub fn wall_ms_for_classic_minutes(classic_minutes: f64) -> f64 {
     ONLINE_EPOCH_MS + (classic_minutes - ONLINE_EPOCH_MINUTES) / ONLINE_MINUTES_PER_MS
 }
 
-/// wire.js `GATE_LANES_OPEN`: the lanes whose gates stand (the Bay's and eight provinces; Cyrodiil's never).
+/// src/net/wire.js `GATE_LANES_OPEN`: the lanes whose gates stand (the Bay's and eight provinces; Cyrodiil's never).
 pub const GATE_LANES_OPEN: [f64; 9] = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0];
-/// wire.js `gateLaneOpen`.
+/// src/net/wire.js `gateLaneOpen`.
 pub fn gate_lane_open(lane: f64) -> bool {
     GATE_LANES_OPEN.contains(&lane)
 }
 
-/// frontLaw.js `FRONT_PROVINCES`: the lanes that take turns.
+/// src/net/frontLaw.js `FRONT_PROVINCES`: the lanes that take turns.
 pub const FRONT_PROVINCES: [i64; 8] = [1, 2, 3, 4, 5, 6, 7, 8];
 /// The provinces stirred a game day.
 pub const FRONT_PER_DAY: usize = 2;
@@ -85,7 +85,7 @@ fn cycle_order(c: f64) -> Vec<i64> {
     out
 }
 
-/// frontLaw.js `frontLanes`: the provinces stirred on game day `day`, ascending.
+/// src/net/frontLaw.js `frontLanes`: the provinces stirred on game day `day`, ascending.
 pub fn front_lanes(day: f64) -> Vec<i64> {
     if !is_safe_integer(day) || day < 0.0 {
         return Vec::new();
@@ -96,12 +96,12 @@ pub fn front_lanes(day: f64) -> Vec<i64> {
     v.sort_unstable();
     v
 }
-/// frontLaw.js `frontStands`: does lane `lane` stand its events on game day `day`?
+/// src/net/frontLaw.js `frontStands`: does lane `lane` stand its events on game day `day`?
 pub fn front_stands(day: f64, lane: f64) -> bool {
     let in_front = FRONT_PROVINCES.iter().any(|&p| p as f64 == lane);
     !in_front || front_lanes(day).iter().any(|&p| p as f64 == lane)
 }
-/// frontLaw.js `frontDayOfMinute`.
+/// src/net/frontLaw.js `frontDayOfMinute`.
 pub fn front_day_of_minute(minute: f64) -> f64 {
     (minute / FRONT_DAY_MINUTES).floor()
 }

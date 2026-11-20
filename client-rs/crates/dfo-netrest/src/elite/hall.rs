@@ -36,7 +36,7 @@ pub const EG_SHAFT_WAY: [f64; 2] = [0.0, 1.0];
 const NICHE_W: f64 = 2.0;
 const NICHE_D: f64 = 2.4;
 const NICHE_H: f64 = 2.6;
-/// `EG_RING_DOOR.w` (`egWalkGraph.js`): an alcove's doorway through a court's ring (m).
+/// `EG_RING_DOOR.w` (`src/net/eliteGates/egWalkGraph.js`): an alcove's doorway through a court's ring (m).
 const RING_DOOR_W: f64 = 2.2;
 
 /// `v ?? d`: a field, or `d` where it is missing or null; NaN where it is no number.

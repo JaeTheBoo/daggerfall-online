@@ -1,4 +1,4 @@
-//! quest/questActionsExtension.js held to the JS (`conformance/rulesd/quest_qae.mjs`).
+//! src/systems/quest/questActionsExtension.js held to the JS (`conformance/rulesd/quest_qae.mjs`).
 
 mod common;
 mod netkit;

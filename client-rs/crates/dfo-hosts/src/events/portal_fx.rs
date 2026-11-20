@@ -1,4 +1,4 @@
-//! The violet portal a companion steps out of (scenes/portalFx.js): a vortex painted in code, standing a step behind
+//! The violet portal a companion steps out of (src/scenes/portalFx.js): a vortex painted in code, standing a step behind
 //! the body as seen from the eye, tearing open with a little overshoot, held, then sealing. A wearer's portal skin
 //! (portal_skins.rs) swaps the vortex and stands its pieces about it. The set answers each portal's billboard and the
 //! cast's sound; the app draws the billboards with the pool's flats (self-lit, no shadow).
@@ -130,7 +130,7 @@ pub struct PortalBoard {
     pub alpha: f64,
 }
 
-/// A burst the app plays through the player-door's kill effects (render/killFx.js recipe): at a portal's foot.
+/// A burst the app plays through the player-door's kill effects (src/render/killFx.js recipe): at a portal's foot.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Burst {
     pub recipe: &'static str,
@@ -321,7 +321,7 @@ mod tests {
     use super::*;
     use crate::events::fnv_bytes;
 
-    // Pinned from a Node run of portalFx.js.
+    // Pinned from a Node run of src/scenes/portalFx.js.
     #[test]
     fn vortex_matches_the_js() {
         for (k, h) in [(0, 4_141_034_464u32), (5, 4_167_702_102), (11, 3_757_085_533)] {

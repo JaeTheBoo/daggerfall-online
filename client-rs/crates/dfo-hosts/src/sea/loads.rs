@@ -1,4 +1,4 @@
-//! The captain's choice of load at the helm (scenes/naval/navalLoads.js): which guns the choice is for, the wheel's
+//! The captain's choice of load at the helm (src/scenes/naval/navalLoads.js): which guns the choice is for, the wheel's
 //! step, the helm button's label and the line said. The choice goes to the server as a request
 //! (`Intent::Ui` screen "helm", verb "load"); the deck's loads and what each shot does are the server's.
 
@@ -8,10 +8,10 @@ use dfo_sea::gunnery::battery_of;
 /// The quiet the wheel keeps before it steps again (seconds), counted from its last notch.
 pub const SHOT_WHEEL_S: f64 = 0.18;
 
-/// The load groups, in the order a hull's first one with guns is found (navalGunnery.js LOAD_GROUPS).
+/// The load groups, in the order a hull's first one with guns is found (src/systems/naval/navalGunnery.js LOAD_GROUPS).
 pub const LOAD_GROUPS: [&str; 3] = ["broadside", "bow", "stern"];
 
-/// shotKinds.js SHOT_ORDER: the loads the wheel steps through.
+/// src/systems/naval/shotKinds.js SHOT_ORDER: the loads the wheel steps through.
 pub const SHOT_ORDER: [&str; 4] = ["round", "grape", "chain", "heated"];
 
 /// A load's name (English; the text key is `naval.shot.<id>`).

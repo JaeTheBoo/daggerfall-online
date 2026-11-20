@@ -1,5 +1,5 @@
 //! The Gate's fight and floor held to the JS: `conformance/net9gate.fixture.mjs` handed synthetic relay words (each
-//! through net/wire.js validGateOut) to the real gate link and recorded its state after each, and the floor the court
+//! through src/net/wire.js validGateOut) to the real gate link and recorded its state after each, and the floor the court
 //! host lays from it at a few instants (fixtures/net9gate/gate.json); [`dfo_net::gate_feed::GateBook`] reads the same
 //! words to the same state, number for number, and lays the same shapes.
 

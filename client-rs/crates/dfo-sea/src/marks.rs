@@ -1,6 +1,6 @@
 //! A ship's own marks as her word carries them: her name (`src/systems/fleet.js` shipNameVerdict), her flag
-//! (`systems/naval/shipFlag.js`), her paint and sailcloth (`shipLivery.js`, `sailCloth.js`), her deck's fittings
-//! (`deckFittings.js`) and her figurehead (`figurehead.js`). Each goes through its own door, as the JS's does: a mark
+//! (`src/systems/naval/shipFlag.js`), her paint and sailcloth (`src/systems/naval/shipLivery.js`, `src/systems/naval/sailCloth.js`), her deck's fittings
+//! (`src/systems/naval/deckFittings.js`) and her figurehead (`src/systems/naval/figurehead.js`). Each goes through its own door, as the JS's does: a mark
 //! the door refuses is none, never a reason to drop the word it rides.
 
 use serde::Serialize;
@@ -8,7 +8,7 @@ use serde_json::{Map, Value};
 
 use crate::js::{num, round};
 
-/// `fleet.js` SHIP_NAME_MAX: the longest name a ship keeps.
+/// `src/systems/fleet.js` SHIP_NAME_MAX: the longest name a ship keeps.
 pub const SHIP_NAME_MAX: usize = 24;
 
 /// Her name through the ledger's law (`shipNameVerdict`): printable ASCII, runs of space made one, trimmed, cut to
@@ -29,20 +29,20 @@ pub fn ship_name_verdict(raw: &str) -> Option<String> {
     dfo_items::namefilter::text_caught(&s).is_none().then_some(s)
 }
 
-/// `heraldryLaw.js` HERALDRY_COLOURS' keys.
+/// `src/net/heraldryLaw.js` HERALDRY_COLOURS' keys.
 pub const COLOURS: [&str; 16] = [
     "azure", "crimson", "gold", "argent", "sable", "vert", "purpure", "tenne", "sanguine", "celeste", "murrey",
     "ochre", "teal", "rose", "ash", "umber",
 ];
-/// `heraldryLaw.js` HERALDRY_DEVICES.
+/// `src/net/heraldryLaw.js` HERALDRY_DEVICES.
 pub const DEVICES: [&str; 40] = [
     "wolf", "bear", "boar", "stag", "lion", "eagle", "raven", "dragon", "serpent", "fish", "tower", "gate", "crown",
     "sword", "axe", "hammer", "bow", "shield", "sun", "moon", "star", "eye", "rose", "tree", "skull", "key", "anchor",
     "ship", "horse", "spider", "hand", "flame", "scales", "book", "chalice", "dagger", "owl", "bat", "swords", "anvil",
 ];
-/// `heraldryLaw.js` HERALDRY_DIVISIONS.
+/// `src/net/heraldryLaw.js` HERALDRY_DIVISIONS.
 pub const DIVISIONS: [&str; 8] = ["plain", "pale", "fess", "bend", "bend-sinister", "quarterly", "chevron", "saltire"];
-/// `shipFlag.js` FLAG_SHAPES, in their wire order.
+/// `src/systems/naval/shipFlag.js` FLAG_SHAPES, in their wire order.
 pub const FLAG_SHAPES: [&str; 4] = ["flag", "swallowtail", "pennant", "burgee"];
 
 /// A flag through its door (`shipFlagOf`).
@@ -184,12 +184,12 @@ pub fn flag_of_code(code: &Value) -> Option<Flag> {
     ship_flag_of(&Value::Object(r))
 }
 
-/// `shipLivery.js` PAINT_MAX: the paints' last index (0 is none, as built).
+/// `src/systems/naval/shipLivery.js` PAINT_MAX: the paints' last index (0 is none, as built).
 pub const PAINT_MAX: f64 = 14.0;
-/// `sailCloth.js` SAIL_PATTERNS, in their wire order.
+/// `src/systems/naval/sailCloth.js` SAIL_PATTERNS, in their wire order.
 pub const SAIL_PATTERNS: [&str; 8] =
     ["plain", "stripes", "bands", "quartered", "chevron", "cross", "border", "saltire"];
-/// `sailCloth.js` SAIL_SECOND_MAX.
+/// `src/systems/naval/sailCloth.js` SAIL_SECOND_MAX.
 pub const SAIL_SECOND_MAX: f64 = 14.0;
 
 /// A sailcloth through its door (`sailClothOf`).
@@ -305,7 +305,7 @@ fn livery_of_parts(strake: i64, accent: i64, sail: i64, stain: i64, cloth: Optio
     livery_of(&Value::Object(r), None)
 }
 
-/// `deckFittings.js` DECK_FITTINGS' models, in the word's order: twenty crates, then three chests.
+/// `src/systems/naval/deckFittings.js` DECK_FITTINGS' models, in the word's order: twenty crates, then three chests.
 pub const DECK_FITTINGS: [i64; 23] = [
     41815, 41816, 41817, 41818, 41819, 41820, 41821, 41822, 41823, 41824, 41825, 41826, 41827, 41828, 41829, 41830,
     41831, 41832, 41833, 41834, 41811, 41812, 41813,
@@ -399,7 +399,7 @@ pub fn fittings_of_code(code: &Value) -> Vec<Fitting> {
     fittings_of(&Value::Array(raw))
 }
 
-/// `figurehead.js` FIGUREHEAD_MAX: the carvings' last number (0 none).
+/// `src/systems/naval/figurehead.js` FIGUREHEAD_MAX: the carvings' last number (0 none).
 pub const FIGUREHEAD_MAX: f64 = 8.0;
 
 /// The word's number as a carving: one the door refuses is none (`figureheadOfCode`).

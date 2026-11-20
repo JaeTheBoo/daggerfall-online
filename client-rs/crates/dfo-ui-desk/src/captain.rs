@@ -3,7 +3,7 @@
 //! Commander, to the right, in its battle-ring brass.
 //!
 //! Nothing here decides what may be set. The sky's stars, lines and the captain's level come in as plain data
-//! ([`CaptainSkyData`]) and the law (`systems/naval/captainTree.js`: what is held, the way to a star, what taking one
+//! ([`CaptainSkyData`]) and the law (`src/systems/naval/captainTree.js`: what is held, the way to a star, what taking one
 //! back takes with it, the stars' sums) is asked through [`CaptainLaw`], which the world fills.
 
 use dfo_ui_world::firmament::{NodeKind, StatLine};
@@ -47,7 +47,7 @@ pub struct CaptainSkyData {
     pub committed: Vec<String>,
 }
 
-/// The captain tree's law (`captainTree.js`), filled by the world.
+/// The captain tree's law (`src/systems/naval/captainTree.js`), filled by the world.
 pub trait CaptainLaw {
     /// `heldStars(ids, points)`: `ids` made whole within `points` (`i64::MAX` for no limit).
     fn held(&self, ids: &[String], points: i64) -> Vec<String>;

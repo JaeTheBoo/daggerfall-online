@@ -7,7 +7,7 @@
 pub const PASSENGER_KEYS: [&str; 5] =
     ["BoatDisembark", "Transport", "BoatTimeScaleUp", "BoatTimeScaleDown", "BoatTimeScaleReset"];
 
-/// passage.js charterRecord's `to`: where the passage goes.
+/// src/systems/naval/passage.js charterRecord's `to`: where the passage goes.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CharterTo {
     pub name: String,

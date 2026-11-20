@@ -336,7 +336,7 @@ pub fn gltf_warning_text(code: &str, args: &Value) -> String {
     said(GLTF_WARN, code, args)
 }
 
-/// `POI_MESH_LIMITS` (poiMesh.js): the bounds a mesh's refusal names.
+/// `POI_MESH_LIMITS` (src/poi/poiMesh.js): the bounds a mesh's refusal names.
 pub const POI_MESH_VERTICES: f64 = 262_144.0;
 pub const POI_MESH_INDICES: f64 = 3.0 * 1_048_576.0;
 pub const POI_MESH_SUBMESHES: f64 = 64.0;

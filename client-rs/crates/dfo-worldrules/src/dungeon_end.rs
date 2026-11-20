@@ -1,4 +1,4 @@
-//! world/dungeon/dungeonEnd.js: a dungeon's far end, the mark farthest from the way in across the floor plan, and
+//! src/world/dungeon/dungeonEnd.js: a dungeon's far end, the mark farthest from the way in across the floor plan, and
 //! the farthest a walk from the way in reaches. Marks are `(x, z)`; answers are indices into the list handed in.
 
 use dfo_motor::jsmath::hypot2;

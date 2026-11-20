@@ -74,9 +74,9 @@ pub const EG_ROOM_RAIL_CM: f64 = 110.0;
 pub const EG_ROOM_THRESHOLD_CM: f64 = 150.0;
 /// `EG_ROOM_WINDOW`: a window's sill, head, width and the pier between two (cm).
 pub const EG_ROOM_WINDOW: Window = Window { sill: 110.0, head: 300.0, w: 200.0, pier: 300.0 };
-/// `EG_ALCOVE_HOLDS` (`egFragLaw.js`): what an alcove holds.
+/// `EG_ALCOVE_HOLDS` (`src/net/eliteGates/egFragLaw.js`): what an alcove holds.
 pub const EG_ALCOVE_HOLDS: [&str; 3] = ["lumen", "shard", "page"];
-/// `EG_FRAG_V` (`egFragLaw.js`): the hero record's version.
+/// `EG_FRAG_V` (`src/net/eliteGates/egFragLaw.js`): the hero record's version.
 pub const EG_FRAG_V: f64 = 1.0;
 
 /// THE LONG WAY ROUND's measures.
@@ -1654,7 +1654,7 @@ pub fn eg_room_hero(r: &Room, out_i: usize, sides: &[usize], id: &str) -> Option
     }))
 }
 
-/// `egFragArea2(poly)` (`egFragLaw.js`): twice a polygon's signed area.
+/// `egFragArea2(poly)` (`src/net/eliteGates/egFragLaw.js`): twice a polygon's signed area.
 pub fn eg_frag_area2(poly: &[[f64; 2]]) -> f64 {
     let mut a = 0.0;
     for i in 0..poly.len() {
@@ -1664,7 +1664,7 @@ pub fn eg_frag_area2(poly: &[[f64; 2]]) -> f64 {
     a
 }
 
-/// `egFragInPoly(poly, x, z)` (`egFragLaw.js`): does a polygon hold (x, z), its edges and corners its own?
+/// `egFragInPoly(poly, x, z)` (`src/net/eliteGates/egFragLaw.js`): does a polygon hold (x, z), its edges and corners its own?
 pub fn eg_frag_in_poly(poly: &[[f64; 2]], x: f64, z: f64) -> bool {
     let mut inside = false;
     let n = poly.len();

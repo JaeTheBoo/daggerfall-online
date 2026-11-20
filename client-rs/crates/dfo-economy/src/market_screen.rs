@@ -10,7 +10,7 @@ use crate::market::{
     CRAFTED_FAMILIES, MARKET_PAGED_VIEWS, MARKET_PAGES_MAX, MARKET_SHOWN,
 };
 
-/// `marksLaw.js` MARK_WORTH_GOLD: a Drake's worth in gold.
+/// `src/net/marksLaw.js` MARK_WORTH_GOLD: a Drake's worth in gold.
 pub const MARK_WORTH_GOLD: f64 = 10.0;
 /// The units a picked row offers first.
 pub const PICK_UNITS: f64 = 20.0;

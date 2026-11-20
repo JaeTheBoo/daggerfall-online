@@ -2,8 +2,8 @@
 //! at every place, set by the land's climate and, past the Bay, by its zone; the cap's cover over it, a steep face shed
 //! to rock, the pack's snowline merged with the cap's, Red Mountain's ash kept bare, and the far views' whitening.
 //!
-//! **Departure:** the zones past the Bay (tamrielBiomes.js tamrielBiomeAt), the land layer's rows (landLayer.js) and
-//! Red Mountain's lift (redMountain.js) stand on the continent's trace, which this crate takes as a bake; a host hands
+//! **Departure:** the zones past the Bay (src/world/tamriel/tamrielBiomes.js tamrielBiomeAt), the land layer's rows (src/world/land/landLayer.js) and
+//! Red Mountain's lift (src/world/tamriel/redMountain.js) stand on the continent's trace, which this crate takes as a bake; a host hands
 //! them in through [`CapLand`].
 
 use crate::continent::{bay_edge_distance, SEAM_PX};
@@ -12,7 +12,7 @@ use crate::sampler::STREAMING_TERRAIN_SCALE;
 /// A line no ground reaches (metres above the sea).
 pub const CAP_NONE: f64 = 9000.0;
 
-/// CLIMATE.PAK's climate values (formats/mapsTables.js CLIMATES).
+/// CLIMATE.PAK's climate values (src/formats/mapsTables.js CLIMATES).
 pub mod climates {
     pub const OCEAN: i32 = 223;
     pub const DESERT: i32 = 224;
@@ -27,7 +27,7 @@ pub mod climates {
 }
 use climates::*;
 
-/// Past the Bay, each zone's perennial line (tamrielBiomes.js BIOMES' keys).
+/// Past the Bay, each zone's perennial line (src/world/tamriel/tamrielBiomes.js BIOMES' keys).
 pub const ZONE_LINES: [(&str, f64); 44] = [
     ("skyrimFrozenCoast", 900.0),
     ("skyrimTundra", 1300.0),
@@ -95,7 +95,7 @@ pub const WINTER: f64 = 450.0;
 /// The cover's rise about the line.
 pub const BAND_BELOW: f64 = 140.0;
 pub const BAND_ABOVE: f64 = 180.0;
-/// A steep face sheds the cap (render/snowCapGlsl.js CAP_FACE): normal y from `held` down to `bare`, from `from` metres
+/// A steep face sheds the cap (src/render/snowCapGlsl.js CAP_FACE): normal y from `held` down to `bare`, from `from` metres
 /// under the line to `full` under it.
 pub const FACE_BARE: f64 = 0.62;
 pub const FACE_HELD: f64 = 0.8;

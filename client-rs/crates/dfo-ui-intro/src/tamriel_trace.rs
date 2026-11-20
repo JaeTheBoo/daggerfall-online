@@ -10,7 +10,7 @@
 pub const SPECK_PX: usize = 12;
 /// A hole in the land smaller than this is a dab of blue, not a lake.
 pub const HOLE_PX: usize = 6;
-/// `IMPERIAL_ID` (world/tamriel/tamrielLand.js): the remainder's province.
+/// `IMPERIAL_ID` (src/world/tamriel/tamrielLand.js): the remainder's province.
 pub const IMPERIAL_ID: u8 = 9;
 /// `RACE_TEMPLATES`' ids: the eight homelands.
 pub const RACE_IDS: [u8; 8] = [1, 2, 3, 4, 5, 6, 7, 8];

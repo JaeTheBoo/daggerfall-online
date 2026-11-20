@@ -1,4 +1,4 @@
-//! The sea's boards as the client reads the services' answers (`src/net/sea/seaBountyLaw.js`, `seaSeasonLaw.js`).
+//! The sea's boards as the client reads the services' answers (`src/net/sea/seaBountyLaw.js`, `src/net/sea/seaSeasonLaw.js`).
 //! The service decides each figure; the client only reads and shows it.
 
 use serde::Serialize;

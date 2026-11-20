@@ -15,7 +15,7 @@ pub(crate) fn fnv_bytes(b: impl IntoIterator<Item = u8>) -> u32 {
     b.into_iter().fold(0x811c_9dc5u32, |h, x| (h ^ x as u32).wrapping_mul(0x0100_0193))
 }
 pub mod eg_arch;
-/// The ruin and the wreck on this screen (egGroundLook.js, egWreckLook.js, egOcclude.js).
+/// The ruin and the wreck on this screen (src/scenes/eliteGates/egGroundLook.js, src/scenes/eliteGates/egWreckLook.js, src/scenes/eliteGates/egOcclude.js).
 pub mod eg_ground_look;
 pub mod eg_look_draw;
 pub mod eg_lord_fall;

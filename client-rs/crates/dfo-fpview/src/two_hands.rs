@@ -1,10 +1,10 @@
-//! The sprite lane's two hands, ported from src/combat/twoHands/twoHands.js and the display half of handsLaw.js: both
+//! The sprite lane's two hands, ported from src/combat/twoHands/twoHands.js and the display half of src/combat/twoHands/handsLaw.js: both
 //! fists up, a pair of weapons, and the hands that pump on the run. A second hand is the same picture in the mirror:
 //! each hand is placed as a right hand would be, and the hand drawn on the left of the screen is mirrored whole.
 //!
 //! Here: which record each hand draws and whether mirrored (the painted arm), the guard that draws the resting hand in
 //! while the other strikes, the fists' bounce, the run's pump on the head bob's clock, and the rects the run draws.
-//! Which hand a strike is thrown with and the off hand's odds and damage are rules (handsLaw.js strikeHandOf, DUAL,
+//! Which hand a strike is thrown with and the off hand's odds and damage are rules (src/combat/twoHands/handsLaw.js strikeHandOf, DUAL,
 //! offHand*), handed in as `strike_hand`, never decided here.
 use dfo_mw::jsmath::{js_round, v8math};
 use std::f64::consts::PI;

@@ -1,7 +1,7 @@
 //! The Imperial City's town sheet, ported from `src/ui/town/imperialSheet.js`: the whole city drawn under the slice
 //! of streets the player stands in, its districts and landmarks named.
 //!
-//! The city's geometry is the world's (`src/world/imperialCity.js`, `imperialFabric.js`): the caller hands it in as
+//! The city's geometry is the world's (`src/world/imperialCity.js`, `src/world/imperialFabric.js`): the caller hands it in as
 //! an [`ImperialPlan`] in metres from the city's centre (x east, z south on the paper), each shape tagged with the
 //! ink the JS gives it. The sheet places the plan, the slice and the labels, and paints.
 

@@ -1,6 +1,6 @@
 //! The yards' own pictures: `src/world/merchantYards/merchantYardArt.js`. Every picture the Stable, the Wagon Yard and
 //! the Joinery wear is made from seeded noise and drawn shapes, under the YARD_ARCHIVE pseudo-archive. Nothing of
-//! Daggerfall's is read. The sign words are the rules' (systems/merchantYards.js YARD_KINDS `sign`), kept here.
+//! Daggerfall's is read. The sign words are the rules' (src/systems/merchantYards.js YARD_KINDS `sign`), kept here.
 
 use crate::makers::js::{atan2, cos, hypot, round, sin, PI};
 use crate::makers::paint::{rng, Picture};
@@ -520,7 +520,7 @@ fn paint_saw(img: &mut Picture) {
     }
 }
 
-/// YARD_KINDS[kind].sign (systems/merchantYards.js): the word a yard's board carries.
+/// YARD_KINDS[kind].sign (src/systems/merchantYards.js): the word a yard's board carries.
 pub fn sign_word(kind: &str) -> &'static str {
     match kind {
         "transport" => "WAGONS",

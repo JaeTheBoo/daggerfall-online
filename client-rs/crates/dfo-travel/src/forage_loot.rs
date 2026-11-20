@@ -56,7 +56,7 @@ pub fn is_foraging_tool(t: i64) -> bool {
 
 // ---- the checks ----
 
-/// The High Rock sea coast's region (nodeLaw.js SEA_REGION).
+/// The High Rock sea coast's region (src/net/nodeLaw.js SEA_REGION).
 pub const SEA_REGION: f64 = 31.0;
 /// LOCATION_TYPES the checks read.
 pub const GRAVEYARD: f64 = 12.0;

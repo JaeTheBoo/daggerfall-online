@@ -1,4 +1,4 @@
-//! wearLaw.js against the JS: conformance/fixtures/rulesf/s_wear_law.json.
+//! src/systems/wearLaw.js against the JS: conformance/fixtures/rulesf/s_wear_law.json.
 
 mod common;
 

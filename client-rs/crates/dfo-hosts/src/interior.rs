@@ -1,7 +1,7 @@
 //! The light of the modes the world steps into: src/scenes/worldModes.js's interior arm (a building) and its
 //! dungeon arm, with src/world/interior/interiorLights.js (the room's ambient, DFU's PlayerAmbientLight). The room's
 //! lamps themselves (collectInteriorLights, the per-record colours) are dfo-scene's `interior_lights`; the dungeon's
-//! block lights and ambient are dfo-render's `lights` module. Each mode clears to black (renderer.js INTERIOR_CLEAR,
+//! block lights and ambient are dfo-render's `lights` module. Each mode clears to black (src/render/renderer.js INTERIOR_CLEAR,
 //! DFU's CameraClearManager) and draws no sky.
 //!
 //! Not ported: the special places' own light (the Oblivion court, the Hour's realm, the Spire halls, the arena
@@ -27,7 +27,7 @@ pub const INTERIOR_AMBIENT_ONLY: [f32; 3] = [0.8, 0.8, 0.8];
 pub const INTERIOR_NIGHT_AMBIENT_ONLY: [f32; 3] = [0.5, 0.5, 0.5];
 /// The interior arm's fog: exp at this density, black.
 pub const INTERIOR_FOG_DENSITY: f32 = 0.001;
-/// renderer.js INTERIOR_CLEAR: what an inside frame clears to (`Renderer::set_inside`).
+/// src/render/renderer.js INTERIOR_CLEAR: what an inside frame clears to (`Renderer::set_inside`).
 pub const INSIDE_CLEAR: [f32; 3] = [0.0; 3];
 
 /// roomAmbient: the clock's ambient for a room built with a lamp, the ambient-only level for one built without.
@@ -125,7 +125,7 @@ mod tests {
         PointLight { pos: [x, 1.0, 0.0], range: 5.0, color }
     }
 
-    // Values restated from interiorLights.js and worldModes.js by hand (the module imports in Node, but its numbers
+    // Values restated from src/world/interior/interiorLights.js and src/scenes/worldModes.js by hand (the module imports in Node, but its numbers
     // are constants).
     #[test]
     fn the_players_own_lights_are_the_carried_ones() {

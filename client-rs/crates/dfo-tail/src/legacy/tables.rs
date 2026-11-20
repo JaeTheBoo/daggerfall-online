@@ -1,8 +1,8 @@
 //! The game's tables the family law reads, restated from their JS homes (each pinned equal by the fixture):
-//! `systems/chargen.js` CLASS_CAREERS, `systems/races.js` RACES and FACES_PER_RACE, `systems/statMods.js`
-//! STAT_KEYS_ORDER, `systems/skills.js` SKILL_COUNT, `characters/mobile/mobilePerson.js` PERSON_TEXTURES and
-//! PERSON_FACE_RECORDS, `systems/races.js` raceArt's heads, `systems/livingWorld/relations.js` FRIEND_AT and EVENTS,
-//! `systems/court.js` the legal bounds, `systems/banking.js` HOUSES_PER_REGION.
+//! `src/systems/chargen.js` CLASS_CAREERS, `src/systems/races.js` RACES and FACES_PER_RACE, `src/systems/statMods.js`
+//! STAT_KEYS_ORDER, `src/systems/skills.js` SKILL_COUNT, `src/characters/mobile/mobilePerson.js` PERSON_TEXTURES and
+//! PERSON_FACE_RECORDS, `src/systems/races.js` raceArt's heads, `src/systems/livingWorld/relations.js` FRIEND_AT and EVENTS,
+//! `src/systems/court.js` the legal bounds, `src/systems/banking.js` HOUSES_PER_REGION.
 
 /// The eighteen stock careers, by index.
 pub const CLASS_CAREERS: [&str; 18] = [

@@ -1,4 +1,4 @@
-//! A caravan's visit link (net/caravanVisitLink.js): its two pure reads, whether a cell's record still stands the
+//! A caravan's visit link (src/net/caravanVisitLink.js): its two pure reads, whether a cell's record still stands the
 //! caravan where the visitor's link was made (`caravanStands`) and the record a cell's park word stands its team on
 //! (`caravanRecordOf`). The link itself (the session, its retries and callbacks) is the host's glue.
 

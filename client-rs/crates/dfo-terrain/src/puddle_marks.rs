@@ -1,7 +1,7 @@
 //! A ground set's water written into its layers' alpha (`src/world/puddleMask.js` markPuddleWater, markShoreWater,
 //! carryPuddleMask): 255 where a puddle or shore record's art paints water, 0 where it paints ground, cleaned into
 //! shapes. The water pass's per-record masks are [`crate::water::puddle_masks`]; these are the layers the ground
-//! set uploads (render/labGrass.js reads the grass's puddles off them, the bed's silt the shores).
+//! set uploads (src/render/labGrass.js reads the grass's puddles off them, the bed's silt the shores).
 //!
 //! **Departure:** the JS marks a record a breath (a generator the build's breather walks between frames); this marks
 //! the set whole, in the same order and the same arithmetic, so the bytes are the JS's.
@@ -228,7 +228,7 @@ mod tests {
     #[test]
     fn the_marks_are_the_js_bytes() {
         let marked = mark_puddle_water_default(&set(16));
-        // pinned by running puddleMask.js markPuddleWater on the same set under node
+        // pinned by running src/world/puddleMask.js markPuddleWater on the same set under node
         assert_eq!(fnv(&marked), PIN_MARKED);
         let carried = carry_puddle_mask(&set(32), &marked);
         assert_eq!(fnv(&carried), PIN_CARRIED);

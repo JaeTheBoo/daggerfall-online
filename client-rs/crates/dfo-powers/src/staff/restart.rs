@@ -1,4 +1,4 @@
-//! A restart the realm's servers say is coming (net/restartSoon.js): the hub's `{ t: 'restart', s }`. The save it
+//! A restart the realm's servers say is coming (src/net/restartSoon.js): the hub's `{ t: 'restart', s }`. The save it
 //! starts is the host's; this is the law and the line.
 
 /// `RESTART_SECONDS_MIN`: the fewest seconds a restart is told ahead.

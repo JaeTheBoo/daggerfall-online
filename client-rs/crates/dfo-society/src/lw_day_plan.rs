@@ -4,7 +4,7 @@
 //! A day is a run of entries covering every minute once: a stay at a place (a building, through its door; a spot in
 //! the street) or a walk between two. The job sets the day, and the temper, drink, piety and liking for company set
 //! the rest. The watch keeps the town round the clock in four companies and three shifts. A window the roads hold the
-//! resident (`away`, from trips.js, another group's) is handed in and the day bends round it.
+//! resident (`away`, from src/systems/livingWorld/trips.js, another group's) is handed in and the day bends round it.
 
 use crate::lw_census::{has_shop_job, Resident, WATCH_COMPANIES};
 use crate::lw_places::{exit_nearest, Places, Spot, SpotId};
@@ -613,7 +613,7 @@ pub struct Away {
     pub halt: f64,
 }
 
-/// A patron's visit to a trader's house (patrons.js).
+/// A patron's visit to a trader's house (src/systems/livingWorld/patrons.js).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Errand {
     pub at: Option<SpotId>,

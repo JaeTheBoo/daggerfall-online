@@ -1,4 +1,4 @@
-//! Picking a pocket (`net/realm/pocketLaw.js`): the frame a pick asks with, the chance, the roll and the answer the
+//! Picking a pocket (`src/net/realm/pocketLaw.js`): the frame a pick asks with, the chance, the roll and the answer the
 //! page reads back.
 
 use serde_json::{json, Value};
@@ -8,7 +8,7 @@ use crate::net::v::{is_safe, len16, rec, s, undef, whole};
 
 /// `POCKET_NOTHING`: the chance in a hundred a lifted pocket holds nothing.
 pub const POCKET_NOTHING: f64 = 33.0;
-/// `FOE_LEVEL_MAX` (net/wire.js).
+/// `FOE_LEVEL_MAX` (src/net/wire.js).
 const FOE_LEVEL_MAX: f64 = 100.0;
 
 /// `MARK`: `/^[\w:.,|-]{1,96}$/`.

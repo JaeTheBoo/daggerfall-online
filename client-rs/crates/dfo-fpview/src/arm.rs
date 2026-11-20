@@ -115,7 +115,7 @@ pub fn blow_rate(span: f64, left: f64) -> f64 {
     BLOW_RATE_MAX.min(BLOW_RATE_MIN.max(span / left.max(BLOW_LEFT_MIN)))
 }
 
-/// The render target's side the arm's frame is drawn into (render/renderer.js CHAR_SPRITE_RT_SIZE).
+/// The render target's side the arm's frame is drawn into (src/render/renderer.js CHAR_SPRITE_RT_SIZE).
 pub const CHAR_SPRITE_RT_SIZE: i64 = 1024;
 
 /// fpFrameWindow's answer: the first column and row of the frame the screen shows, how many, and where they land.

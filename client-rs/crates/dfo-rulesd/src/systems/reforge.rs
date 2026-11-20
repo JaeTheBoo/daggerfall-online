@@ -1,10 +1,10 @@
-//! The Mages Guild's Reforge and the pack's salvage (reforge.js): what a piece salvages into and why it may not, the
+//! The Mages Guild's Reforge and the pack's salvage (src/systems/reforge.js): what a piece salvages into and why it may not, the
 //! reforge, the hone and the Imbue's prices and refusals, the sockets' setting, unsetting and extraction, and the
 //! presses made (salvage, hone, reforge, set, unset, extract) on a payer's pack and purse.
 //!
 //! A piece is named by its index in the payer's pack (the JS holds the record itself). The presses answer what moved;
 //! the quest hooks (`noteAct`) and the wearer's fold again (`notifyEquipChange`) are the host's, not this module's.
-//! The Imbue's law check is dfo-items' item law (`itemFindings`, which loot.js registers as `itemLawFindings`).
+//! The Imbue's law check is dfo-items' item law (`itemFindings`, which src/systems/loot/loot.js registers as `itemLawFindings`).
 
 use dfo_items::{js, Item};
 use dfo_loot::gems::{all_gem_ids, gem_grade, is_gem_id};
@@ -14,12 +14,12 @@ use dfo_rulesc::systems::item::marks::Binds;
 use dfo_sysb::nr::portal_stone::{shards_held, spend_shards};
 use serde_json::{json, Value};
 
-/// `LETTER_OF_CREDIT_TEMPLATE` (inventory.js).
+/// `LETTER_OF_CREDIT_TEMPLATE` (src/systems/inventory.js).
 pub(crate) const LETTER_OF_CREDIT_TEMPLATE: i64 = 275;
-/// `PATRON_COUNTER_MARK`, `COUNTER_PAID_MARK`, `COUNTER_VALUE_MARK` (net/patronLaw.js).
+/// `PATRON_COUNTER_MARK`, `COUNTER_PAID_MARK`, `COUNTER_VALUE_MARK` (src/net/patronLaw.js).
 use dfo_items::inventory::{COUNTER_PAID_MARK, COUNTER_VALUE_MARK, PATRON_COUNTER_MARK};
 
-/// A payer: the pack (`items`) and the purse (`goldPieces`), as court.js reads a player.
+/// A payer: the pack (`items`) and the purse (`goldPieces`), as src/systems/court.js reads a player.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Payer {
     pub items: Vec<Item>,
@@ -30,7 +30,7 @@ pub struct Payer {
 }
 
 impl Payer {
-    /// court.js `totalGoldAmount(player)`: the coins and every letter of credit's value.
+    /// src/systems/court.js `totalGoldAmount(player)`: the coins and every letter of credit's value.
     pub fn total_gold(&self) -> f64 {
         let credit = self
             .items
@@ -40,7 +40,7 @@ impl Payer {
         self.gold_pieces + credit
     }
 
-    /// court.js `deductGold(player, amount)`: the coins when they cover it, else the letters first and then the coins.
+    /// src/systems/court.js `deductGold(player, amount)`: the coins when they cover it, else the letters first and then the coins.
     /// Answers what could not be covered.
     pub fn deduct_gold(&mut self, amount: f64) -> f64 {
         if !(amount > 0.0) {
@@ -91,7 +91,7 @@ impl Price {
 }
 
 /// What the Reforge reads beyond a piece: the ladder (its switch, lines and sockets), the bound law, and the mint of a
-/// stack of Welkynd Shards (gateSpoils.js `welkyndShards(n)`).
+/// stack of Welkynd Shards (src/systems/gate/gateSpoils.js `welkyndShards(n)`).
 pub struct Forge<'a> {
     /// The generator (its rules are the ladder's): the arrows, the potions and the survival foods a craft mints.
     pub gen: &'a dfo_loot::generate::Gen,
@@ -666,7 +666,7 @@ pub fn extract_price(item: &Item, at: Option<usize>) -> Option<f64> {
     extract_grade_price(gem_grade(&g).unwrap_or("plain"))
 }
 
-/// lootRarity.js `socketGem(item, at)`: the gem in socket `at` (the first set one when `None`).
+/// src/systems/loot/lootRarity.js `socketGem(item, at)`: the gem in socket `at` (the first set one when `None`).
 pub fn socket_gem(item: &Item, at: Option<usize>) -> Option<String> {
     let list = sockets_of(item);
     let v = match at {

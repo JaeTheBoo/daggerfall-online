@@ -4,7 +4,7 @@
 //! (classAffinityIndex), the help topics (HELP_TOPICS), the reputation window (REP_GROUPS, REP_MAX, repStep,
 //! roundNearestBarHeight, repClick, repPointsToDistribute) and the class file (customClassDoc,
 //! parseCustomClassDoc). The special windows' gates the file's reader passes picks through (`src/systems/
-//! specialAdvantages.js` ADVANTAGE_KEYS, DISADVANTAGE_KEYS, secondaryListFor, ONLY_ONE_KEYS, MAX_ITEMS, DIFFICULTY,
+//! src/systems/specialAdvantages.js` ADVANTAGE_KEYS, DISADVANTAGE_KEYS, secondaryListFor, ONLY_ONE_KEYS, MAX_ITEMS, DIFFICULTY,
 //! advDisAdjustment, totalAdjust, cannotAdd) are here too: no crate had them.
 //!
 //! Already ported elsewhere: HP_MIN and HP_MAX in dfo-sheet `level`; DAGGER_Y_* and daggerY, and the rep bar's
@@ -180,7 +180,7 @@ pub fn rep_points_to_distribute(reps: &Reps) -> i64 {
     -reps.iter().sum::<i64>()
 }
 
-// ---- the special windows' gates (specialAdvantages.js) ----
+// ---- the special windows' gates (src/systems/specialAdvantages.js) ----
 
 /// `ADVANTAGE_KEYS`, `DISADVANTAGE_KEYS`.
 pub const ADVANTAGE_KEYS: [&str; 11] = [

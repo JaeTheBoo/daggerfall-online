@@ -1,4 +1,4 @@
-//! The questlines (`qlLines.js`) and what the account service pays each (`net/questlineClaims.js`): data, read by
+//! The questlines (`src/systems/questlines/qlLines.js`) and what the account service pays each (`src/net/questlineClaims.js`): data, read by
 //! id. A line's words are the window's; this keeps each line's and step's English title, which the host translates
 //! by its key (`ql.line.<id>`, `ql.step.<QUEST>`).
 //!

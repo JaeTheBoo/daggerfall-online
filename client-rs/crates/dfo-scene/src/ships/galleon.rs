@@ -1,6 +1,6 @@
 //! `src/world/ships/galleonModel.js`: the galleon's parts built on the bench alone (her hatch covers, doors, gunport
 //! shutters, guns, chasers, wheel and binnacle, stove flue, companions and rope ladders), with the measurements and
-//! pictures they read (`galleonArt.js` TEX and GALLEON_TILE). Her hull and castle come out of the Come Sail Away bake,
+//! pictures they read (`src/world/ships/galleonArt.js` TEX and GALLEON_TILE). Her hull and castle come out of the Come Sail Away bake,
 //! which this does not read.
 
 use super::bench::{add, box_, cross, norm, prism, rope, scl, sub, BoxOpts, Geometry, MeshBench, PrismOpts, Uv, V3};
@@ -9,7 +9,7 @@ use crate::makers::js::{cos, round, sin, PI};
 /// GALLEON_ARCHIVE: the texture archive her pictures stand in.
 pub const GALLEON_ARCHIVE: u32 = 38131;
 
-/// galleonArt.js TEX: the records, by what wears them.
+/// src/world/ships/galleonArt.js TEX: the records, by what wears them.
 pub mod tex {
     pub const DECK: u32 = 3;
     pub const TRIM: u32 = 4;
@@ -22,7 +22,7 @@ pub mod tex {
     pub const DOOR: u32 = 14;
 }
 
-/// galleonArt.js GALLEON_TILE: metres a tile, u then v.
+/// src/world/ships/galleonArt.js GALLEON_TILE: metres a tile, u then v.
 pub mod tile {
     pub const DECK: [f64; 2] = [2.0, 2.0];
     pub const TRIM: [f64; 2] = [2.0, 2.0];

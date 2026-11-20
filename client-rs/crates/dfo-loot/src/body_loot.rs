@@ -11,13 +11,13 @@ use serde_json::{json, Map, Value};
 
 use crate::shared::js;
 
-/// roomLoot.js `ROOM_BASE_MAX`: the most base places a container has.
+/// src/systems/roomLoot.js `ROOM_BASE_MAX`: the most base places a container has.
 pub const ROOM_BASE_MAX: usize = 255;
-/// roomLoot.js `ROOM_CLAIMS_MAX`.
+/// src/systems/roomLoot.js `ROOM_CLAIMS_MAX`.
 pub const ROOM_CLAIMS_MAX: usize = 32;
 /// loot.js `LOOT_STACK_MAX`.
 pub const LOOT_STACK_MAX: f64 = 65_535.0;
-/// wire.js `FOE_SEQ_MAX`.
+/// src/net/wire.js `FOE_SEQ_MAX`.
 pub const FOE_SEQ_MAX: f64 = 1e9;
 /// A grant frame's ceiling.
 pub const GRANT_FRAME_MAX: usize = 12 * 1024;
@@ -44,7 +44,7 @@ pub const DIGEST_HEX_MAX: usize = ROOM_BASE_MAX.div_ceil(4);
 pub const GENERATION_SPACE: f64 = 1_073_741_824.0;
 /// The keys of the frames this wire speaks.
 pub const BODY_KEYS: [&str; 5] = ["bw", "bp", "br", "bq", "bv"];
-/// The letter of credit's template (realmGoldLaw.js `REALM_LETTER_TEMPLATE`).
+/// The letter of credit's template (src/net/realm/realmGoldLaw.js `REALM_LETTER_TEMPLATE`).
 pub const REALM_LETTER_TEMPLATE: i64 = 275;
 
 // ---- what a peer's word may hand another player ---------------------------------------------------------------------
@@ -372,14 +372,14 @@ pub fn valid_peek(bp: &Value) -> Option<Vec<usize>> {
     Some(out)
 }
 
-/// roomLoot.js `validRoomId(id)`: 3 to 80 of `[A-Za-z0-9_.:-]`.
+/// src/systems/roomLoot.js `validRoomId(id)`: 3 to 80 of `[A-Za-z0-9_.:-]`.
 pub fn valid_room_id(id: &Value) -> bool {
     id.as_str().is_some_and(|s| {
         (3..=80).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b"_.:-".contains(&b))
     })
 }
 
-/// roomLoot.js `claimOf(id, from)`: whether peer `from` made claim `id`.
+/// src/systems/roomLoot.js `claimOf(id, from)`: whether peer `from` made claim `id`.
 pub fn claim_of(id: &str, from: &str) -> bool {
     id.starts_with(&format!("{from}:"))
 }

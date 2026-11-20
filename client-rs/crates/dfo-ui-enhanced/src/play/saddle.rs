@@ -27,7 +27,7 @@ pub const SADDLE_BREATH_LOW: f64 = 0.25;
 pub const SADDLE_HELLO_MS: f64 = 6000.0;
 pub const SADDLE_PANEL_MODES: [&str; 3] = ["auto", "always", "off"];
 
-/// The horse's read (`upkeepRuntime.js`).
+/// The horse's read (`src/systems/upkeep/upkeepRuntime.js`).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Horse {
     pub breath: Option<f64>,
@@ -86,12 +86,12 @@ fn is_cart(s: &Saddle) -> bool {
     s.mode == "Cart"
 }
 
-/// saddleHost.js SADDLE_SPEED_TAU: the pace's smoothing, seconds (a frame's metres jitter with its length).
+/// src/scenes/saddleHost.js SADDLE_SPEED_TAU: the pace's smoothing, seconds (a frame's metres jitter with its length).
 pub const SADDLE_SPEED_TAU: f64 = 0.35;
-/// saddleHost.js SADDLE_MODES: the modes the panel stands in.
+/// src/scenes/saddleHost.js SADDLE_MODES: the modes the panel stands in.
 pub const SADDLE_MODES: [&str; 2] = ["Horse", "Cart"];
 
-/// saddleHost.js `motion`: the panel's pace after a frame that rolled `metres` over `dt` seconds (the upkeep's own
+/// src/scenes/saddleHost.js `motion`: the panel's pace after a frame that rolled `metres` over `dt` seconds (the upkeep's own
 /// odometer). A pause or a frame with no number holds the pace.
 pub fn saddle_pace(speed: f64, dt: f64, metres: f64) -> f64 {
     if dt.is_nan() || dt <= 0.0 || !metres.is_finite() {

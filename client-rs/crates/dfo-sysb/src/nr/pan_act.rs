@@ -1,7 +1,7 @@
 //! The pan, Cooking's act at the fire (src/systems/panAct.js): each pan's heat climbs from raw to burnt, and a take
 //! in its window is done. CLIENT-DECIDES: the act's `clean` report moves the service by its bounded step.
 
-/// recipeLaw.js `PAN_ACT`.
+/// src/net/recipeLaw.js `PAN_ACT`.
 pub mod law {
     pub const PANS: f64 = 3.0;
     pub const FEAST_PANS: f64 = 5.0;
@@ -13,13 +13,13 @@ pub mod law {
     pub const PACE_LO: f64 = 0.85;
     pub const PACE_HI: f64 = 1.2;
     pub const GAP_S: f64 = 0.3;
-    /// stitchAct.js `PRESS_LEAD_MAX_S`.
+    /// src/systems/stitchAct.js `PRESS_LEAD_MAX_S`.
     pub const PRESS_LEAD_MAX_S: f64 = 0.1;
     /// `PROF_RANK_MAX`.
     pub const PROF_RANK_MAX: f64 = 100.0;
 }
 
-/// `panWindow(rank, band, skillet)` (recipeLaw.js): the done band, never past 0.95.
+/// `panWindow(rank, band, skillet)` (src/net/recipeLaw.js): the done band, never past 0.95.
 pub fn pan_window(rank: f64, band: f64, skillet: bool) -> [f64; 2] {
     let r = crate::js::max(0.0, crate::js::min(law::PROF_RANK_MAX, rank));
     let w =

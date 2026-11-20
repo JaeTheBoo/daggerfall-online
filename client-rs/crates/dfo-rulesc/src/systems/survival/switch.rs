@@ -1,4 +1,4 @@
-//! `systems/survival/switch.js`: survival's switch. The tier the prefs shelf stores, whether survival is on, its
+//! `src/systems/survival/switch.js`: survival's switch. The tier the prefs shelf stores, whether survival is on, its
 //! rules, and whether corpses carry food (survival on, or any online game). The prefs shelf and the page's
 //! online flag are the host's.
 
@@ -12,7 +12,7 @@ pub const SURVIVAL_PREF: &str = "survival";
 pub const SURVIVAL_OFF: &str = "off";
 pub const SURVIVAL_DEFAULT: &str = "boons";
 
-/// The tier a stored pref names (difficulty.js `tierOfStored`): `false` is off, a tier's name is itself, anything
+/// The tier a stored pref names (src/systems/survival/difficulty.js `tierOfStored`): `false` is off, a tier's name is itself, anything
 /// else the default.
 pub fn tier_of_stored(v: Option<&Value>) -> &'static str {
     match v {

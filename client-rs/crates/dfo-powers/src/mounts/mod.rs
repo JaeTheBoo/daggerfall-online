@@ -17,12 +17,12 @@ pub mod wire;
 
 use dfo_motor::ride::TransportMode;
 
-/// transport.js isOnFoot.
+/// src/systems/transport.js isOnFoot.
 pub fn is_on_foot(m: TransportMode) -> bool {
     m == TransportMode::Foot
 }
 
-/// transport.js dismountOnTransition: a building or dungeon interior puts the rider on foot; anything else leaves
+/// src/systems/transport.js dismountOnTransition: a building or dungeon interior puts the rider on foot; anything else leaves
 /// the mode alone.
 pub fn dismount_on_transition(m: TransportMode, transition: &str) -> TransportMode {
     if transition == "ToBuildingInterior" || transition == "ToDungeonInterior" {

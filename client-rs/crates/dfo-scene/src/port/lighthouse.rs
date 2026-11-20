@@ -14,7 +14,7 @@ use crate::merchant::kit::{
 /// The tower's sides (a face square to each axis).
 pub const TOWER_SIDES: u32 = 16;
 
-/// lighthouseModel.js LIGHTHOUSE, metres in the lighthouse's frame.
+/// src/world/lighthouseModel.js LIGHTHOUSE, metres in the lighthouse's frame.
 pub mod dims {
     use super::LIGHTHOUSE_FOOT as F;
     pub const WALL_X0: f64 = -F[0] + 0.3;

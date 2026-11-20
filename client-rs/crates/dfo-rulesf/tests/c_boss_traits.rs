@@ -1,4 +1,4 @@
-//! bossTraits.js against the JS: conformance/fixtures/rulesf/c_boss_traits.json.
+//! src/systems/bossTraits.js against the JS: conformance/fixtures/rulesf/c_boss_traits.json.
 
 mod common;
 

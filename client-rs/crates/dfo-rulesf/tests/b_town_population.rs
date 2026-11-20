@@ -1,4 +1,4 @@
-//! townPopulation.js's pool against the JS: conformance/fixtures/rulesf/b_town_population.json.
+//! src/systems/town/townPopulation.js's pool against the JS: conformance/fixtures/rulesf/b_town_population.json.
 
 mod common;
 

@@ -8,7 +8,7 @@ use dfo_events::siege::referee::siege_npc;
 use dfo_mobiles::unit::{state_anims, Anims, State, HURT_ANIMS, HURT_ANIM_SPEED, PRIMARY_ATTACK_ANIM_SPEED};
 use dfo_mobiles::{basics, Basics};
 
-/// The City Watch knight (characters/mobile/mobileTypes.js KNIGHT_CITY_WATCH).
+/// The City Watch knight (src/characters/mobile/mobileTypes.js KNIGHT_CITY_WATCH).
 pub const KNIGHT_CITY_WATCH: u16 = 146;
 
 /// One kind's look: its mobiles by turn, its name, how much taller it is drawn.

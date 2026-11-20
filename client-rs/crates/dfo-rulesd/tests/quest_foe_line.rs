@@ -1,4 +1,4 @@
-//! quest/questFoeLine.js held to the JS (`conformance/rulesd/quest_foe_line.mjs`).
+//! src/systems/quest/questFoeLine.js held to the JS (`conformance/rulesd/quest_foe_line.mjs`).
 
 mod common;
 mod netkit;

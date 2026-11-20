@@ -7,7 +7,7 @@ use serde_json::Value;
 
 use crate::js::string_to_number;
 
-/// ketchClient.js `ketchPressSpot`: the deck spot (x, z) a press key names - a cradle, a bridge cradle, a socket, a
+/// src/scenes/ketch/ketchClient.js `ketchPressSpot`: the deck spot (x, z) a press key names - a cradle, a bridge cradle, a socket, a
 /// resonator, or a loose thing in the deck word `cl` (`lo` rows `[n, x, y, z]`) - or None.
 pub fn ketch_press_spot(key: &str, cl: Option<&Value>) -> Option<[f64; 2]> {
     let n = key.split(':').nth(2).map_or(f64::NAN, string_to_number);
@@ -33,13 +33,13 @@ pub fn ketch_press_spot(key: &str, cl: Option<&Value>) -> Option<[f64; 2]> {
     None
 }
 
-/// `KT_STATION_REACH_PX` (ketchStations.js): how near, map pixels, a station's pixel counts as at it.
+/// `KT_STATION_REACH_PX` (src/scenes/ketch/ketchStations.js): how near, map pixels, a station's pixel counts as at it.
 pub const KT_STATION_REACH_PX: f64 = 17.0;
 
-/// `KT_BAY_STATION_ROWS` (ketchStations.js): the Bay's crown stations' pixels by lane (Daggerfall, Sentinel).
+/// `KT_BAY_STATION_ROWS` (src/scenes/ketch/ketchStations.js): the Bay's crown stations' pixels by lane (Daggerfall, Sentinel).
 pub const KT_BAY_STATION_PIXELS: [(f64, [f64; 2]); 2] = [(0.0, [207.0, 213.0]), (2.0, [397.0, 343.0])];
 
-/// ketchStations.js `ketchStationPixel`: a theatre's station pixel - the Bay's own rows, else the arena city the world
+/// src/scenes/ketch/ketchStations.js `ketchStationPixel`: a theatre's station pixel - the Bay's own rows, else the arena city the world
 /// stands for it (`arena_city`, None until the arena places stand). TAMRIEL-WIDE: world pixels.
 pub fn ketch_station_pixel(theatre: f64, arena_city: impl Fn(f64) -> Option<[f64; 2]>) -> Option<[f64; 2]> {
     if !ketch_station_ok(theatre) {
@@ -51,7 +51,7 @@ pub fn ketch_station_pixel(theatre: f64, arena_city: impl Fn(f64) -> Option<[f64
     arena_city(theatre)
 }
 
-/// ketchStations.js `ketchStationNear`: whether pixel (px, py) stands within `KT_STATION_REACH_PX` of the station.
+/// src/scenes/ketch/ketchStations.js `ketchStationNear`: whether pixel (px, py) stands within `KT_STATION_REACH_PX` of the station.
 pub fn ketch_station_near(station: Option<[f64; 2]>, px: f64, py: f64) -> bool {
     station.is_some_and(|s| {
         px.is_finite() && py.is_finite() && (s[0] - px).abs().max((s[1] - py).abs()) <= KT_STATION_REACH_PX

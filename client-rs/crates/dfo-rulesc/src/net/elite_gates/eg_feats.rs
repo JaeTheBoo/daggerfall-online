@@ -1,4 +1,4 @@
-//! The lords' feats (`net/eliteGates/egFeats.js`): three bits a lord, judged at its fall from what its Court saw.
+//! The lords' feats (`src/net/eliteGates/egFeats.js`): three bits a lord, judged at its fall from what its Court saw.
 //! Unbroken (no member fell in the Court), Swift (felled soon after its wake) and the lord's own signature. The page
 //! reads the bits to name what a band holds.
 
@@ -25,7 +25,7 @@ pub const EG_FEAT_BANDS: [&[&str]; 4] = [
     &["dusk", "stalker", "seyth"],
     &["colossus", "wyrm", "garoth"],
 ];
-/// `EG_HERALD_TELL_MAX` (egHerald.js): the most herald lines a breach tells.
+/// `EG_HERALD_TELL_MAX` (src/net/eliteGates/egHerald.js): the most herald lines a breach tells.
 pub const EG_HERALD_TELL_MAX: usize = 16;
 
 /// `v ?? d` read as a number (JS compares the value itself; a nullish one is `d`).

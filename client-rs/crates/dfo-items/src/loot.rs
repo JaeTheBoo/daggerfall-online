@@ -1,6 +1,6 @@
-//! The loot lists the server sends, as data (`src/systems/loot/loot.js`, `itemLaw.js`): the bounds a list and a
+//! The loot lists the server sends, as data (`src/systems/loot/loot.js`, `src/systems/item/itemLaw.js`): the bounds a list and a
 //! stack keep on the wire and the class-to-group names. The client shows what the server rolled and never rolls, so
-//! `loot.js`'s rolls are not ported.
+//! `src/systems/loot/loot.js`'s rolls are not ported.
 
 use crate::inventory::GOLD_TEMPLATE;
 use crate::item::Item;

@@ -117,7 +117,7 @@ fn every_world_press_has_its_route() {
     use K::*;
     let px = "pixel=(-37, 1412)";
     let table: &[(&str, &str, &[&str], K)] = &[
-        // HeldRequest (heldMap.js), on each of its three sheets
+        // HeldRequest (src/ui/heldMap.js), on each of its three sheets
         ("heldmap", "Closed", &[], W),
         ("heldmap", "Travel", &[px, "opts=TravelOpts { speed: Reckless }"], L),
         ("heldmap", "Teleport", &[px], L),
@@ -126,30 +126,30 @@ fn every_world_press_has_its_route() {
         ("heldtown", "Travel", &["pixel=(212, 340)", "opts=TravelOpts { speed: Cautious }"], L),
         ("helddungeon", "Help", &[], W),
         ("heldmap", "Travel", &["pixel=(1, two)"], R),
-        // PopupRequest (travel/travelPopUp.js); the app sends its Travel as the choice alone
+        // PopupRequest (src/ui/travel/travelPopUp.js); the app sends its Travel as the choice alone
         ("travelpopup", "Travel", &["Choice { speed: Cautious, ship: false, inn: true }"], L),
         ("travelpopup", "Exit", &[], W),
         ("travelpopup", "LocationInfo", &[], W),
-        // ControlRequest (travel/travelControlUI.js) and the pace dials (PaceRequest)
+        // ControlRequest (src/ui/travel/travelControlUI.js) and the pace dials (PaceRequest)
         ("journey", "OpenMap", &[], L),
         ("journey", "Close", &[], L),
         ("journey", "Cancel", &[], L),
         ("journey", "Swallowed", &[], W),
         ("journey", "PaceRequest", &["dial=Foe", "dir=1"], L),
-        // ChartRequest (etherChartWindow.js)
+        // ChartRequest (src/ui/etherChartWindow.js)
         ("etherchart", "Close", &[], W),
         ("etherchart", "Overworld", &[], L),
-        // LegendRequest (wild/wildZoneMap.js)
+        // LegendRequest (src/ui/wild/wildZoneMap.js)
         ("wildzone", "Back", &[], W),
         ("wildzone", "ToggleNames", &[], W),
         ("wildzone", "Begin", &[], L),
-        // PlunderRequest (naval/navalPlunderWindow.js)
+        // PlunderRequest (src/ui/naval/navalPlunderWindow.js)
         ("plunder", "TakeAll", &[], L),
         ("plunder", "OpenHold", &[], L),
         ("plunder", "Choose", &["cannon"], L),
         ("plunder", "Fate", &["Scuttle"], L),
         ("plunder", "Exit", &["leave"], L),
-        // YardRequest (naval/navalYardWindow.js)
+        // YardRequest (src/ui/naval/navalYardWindow.js)
         ("yard", "Buy", &["hull"], L),
         ("yard", "BuyAll", &[], L),
         ("yard", "BuyProvision", &["rum"], L),
@@ -166,7 +166,7 @@ fn every_world_press_has_its_route() {
         ("yard", "ExBuy", &["silk", "10"], L),
         ("yard", "ExSell", &["silk", "None"], L),
         ("yard", "Exit", &["close"], L),
-        // FleetRequest (fleetPage.js)
+        // FleetRequest (src/ui/fleetPage.js)
         ("fleet", "Act", &["uid=s-1", "verb=summon"], L),
         ("fleet", "Refit", &["uid=s-1", "line=copper"], L),
         ("fleet", "Rename", &["uid=s-1", "name=Gull"], L),
@@ -189,7 +189,7 @@ fn every_world_press_has_its_route() {
         ("egpanel", "SurplusReroll", &[], S),
         ("egpanel", "Take", &["five"], R),
         ("egrecap", "Close", &[], W),
-        // FirmamentRequest (firmamentWindow.js)
+        // FirmamentRequest (src/ui/firmamentWindow.js)
         ("firmament", "Learn", &["sw_1"], W),
         ("firmament", "Remove", &["sw_1"], W),
         ("firmament", "Accept", &[], L),
@@ -197,7 +197,7 @@ fn every_world_press_has_its_route() {
         ("firmament", "Respec", &[], L),
         ("firmament", "Share", &[], W),
         ("firmament", "Close", &[], W),
-        // PoiRequest (poi/poiEditorPanel.js)
+        // PoiRequest (src/ui/poi/poiEditorPanel.js)
         ("poieditor", "Tool", &["Move"], L),
         ("poieditor", "ToggleSpace", &[], L),
         ("poieditor", "ToggleSnap", &[], L),
@@ -231,7 +231,7 @@ fn every_world_press_has_its_route() {
         ("poieditor", "Retire", &[], L),
         ("poieditor", "Revert", &[], L),
         ("poieditor", "Close", &[], W),
-        // LibraryRequest and KeepRequest (poi/poiLibraryPanel.js); Query is the search field's answer
+        // LibraryRequest and KeepRequest (src/ui/poi/poiLibraryPanel.js); Query is the search field's answer
         ("poilibrary", "EditQuery", &[], W),
         ("poilibrary", "Query", &["tower"], W),
         ("poilibrary", "ToggleMine", &[], W),
@@ -247,7 +247,7 @@ fn every_world_press_has_its_route() {
         ("poilibrary", "EditAbout", &[], W),
         ("poilibrary", "Keep", &[], L),
         ("poilibrary", "Cancel", &[], W),
-        // ReviewRequest and HistoryRequest (poi/poiReviewPanel.js)
+        // ReviewRequest and HistoryRequest (src/ui/poi/poiReviewPanel.js)
         ("poireview", "Refresh", &[], A),
         ("poireview", "Close", &[], W),
         ("poireview", "Look", &["poi-7", "3"], L),
@@ -258,7 +258,7 @@ fn every_world_press_has_its_route() {
         ("poihistory", "Close", &[], W),
         ("poihistory", "Open", &["2"], L),
         ("poihistory", "PutBack", &["2"], W),
-        // UvRequest (poi/poiUvPanel.js)
+        // UvRequest (src/ui/poi/poiUvPanel.js)
         ("poiuv", "Mode", &["Faces"], L),
         ("poiuv", "Tool", &["Move"], L),
         ("poiuv", "Material", &["1"], L),

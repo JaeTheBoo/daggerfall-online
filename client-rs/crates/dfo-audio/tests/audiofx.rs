@@ -1,5 +1,5 @@
 //! The reverb impulses and the pack naming match the JS on the cases conformance/assets/audiofx.mjs records from
-//! src/systems/reverbPresets.js, musicReplacement.js and soundReplacer.js.
+//! src/systems/reverbPresets.js, src/systems/musicReplacement.js and src/systems/soundReplacer.js.
 use std::path::PathBuf;
 
 use dfo_audio::packs::*;

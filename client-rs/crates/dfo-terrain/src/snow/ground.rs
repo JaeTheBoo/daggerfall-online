@@ -1,5 +1,5 @@
-//! The ground the snow stands on (systems/snowfall/snowGroundLaw.js): a built pixel's drawn height, normal and
-//! bareness, over the pixel's own fields: its samples at its ring's stride (terrainSurface.js), its grass normals, the
+//! The ground the snow stands on (src/systems/snowfall/snowGroundLaw.js): a built pixel's drawn height, normal and
+//! bareness, over the pixel's own fields: its samples at its ring's stride (src/world/terrain/terrainSurface.js), its grass normals, the
 //! bed carved under its water and the Deep Waters floor (no snow lies on the carved sea). `floors` is the host's Deep
 //! Waters switch: off, a carved pixel reads as the terrain's own. Also the streaming world's frame the snow host
 //! turns scene points with.
@@ -72,7 +72,7 @@ pub fn snow_global_of(mx: i32, my: i32, cx: f64, cz: f64, size: f64, x: f64, z: 
     [mx as f64 * size + (x - cx), (499 - my) as f64 * size + (z - cz)]
 }
 
-// ---- terrainSurface.js: the drawn surface at a stride, its normals and a grid's value on it ----
+// ---- src/world/terrain/terrainSurface.js: the drawn surface at a stride, its normals and a grid's value on it ----
 
 const H_DIM: usize = HEIGHTMAP_DIMENSION;
 

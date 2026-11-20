@@ -1,10 +1,10 @@
-//! `systems/online/strandedCopy.js`: a save set aside on this device (`realmSaves.js`' stranded copy) and its keys.
-//! The copy to offline itself needs `realmSaves.js`, `offlineCopy.js` and `characterId.js`, which this crate does not
+//! `src/systems/online/strandedCopy.js`: a save set aside on this device (`src/systems/realmSaves.js`' stranded copy) and its keys.
+//! The copy to offline itself needs `src/systems/realmSaves.js`, `src/systems/offlineCopy.js` and `src/systems/characterId.js`, which this crate does not
 //! port; the slot it writes is `save::slots::save_slot`.
 
 use crate::save::slots::Storage;
 
-/// `realmSaves.js REALM_STRANDED_PREFIX`.
+/// `src/systems/realmSaves.js REALM_STRANDED_PREFIX`.
 pub const REALM_STRANDED_PREFIX: &str = "dagger.realm.stranded.";
 
 /// The set-aside copy's text key.

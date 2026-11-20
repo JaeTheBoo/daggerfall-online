@@ -1,18 +1,18 @@
-//! A kill's Renown as the game server tells it to a character's home (`net/realm/killRenown.js`): the foe's level,
+//! A kill's Renown as the game server tells it to a character's home (`src/net/realm/killRenown.js`): the foe's level,
 //! the party it paid for, whether the seat fought without the last blow, and the region it was earned in.
 
 use serde_json::{json, Value};
 
 use crate::net::v::{arr, is_num, rec, whole};
 
-/// `RENOWN_PARTY_COUNT_MAX` (renown.js).
+/// `RENOWN_PARTY_COUNT_MAX` (src/net/renown.js).
 pub const RENOWN_PARTY_COUNT_MAX: f64 = 8.0;
 /// `KILL_REGION_NONE`.
 pub const KILL_REGION_NONE: f64 = -1.0;
 // shortcut: REGION_NAMES.length (71, regions 0..70) inlined so the crate needs no ARENA2 reader; the fixture holds it.
 pub(crate) const REGIONS: f64 = 71.0;
 
-/// `seatRegionOk` (townSeatLaw.js): a region of REGION_NAMES.
+/// `seatRegionOk` (src/net/townSeatLaw.js): a region of REGION_NAMES.
 pub fn seat_region_ok(r: Option<&Value>) -> bool {
     whole(r, 0.0, REGIONS - 1.0)
 }

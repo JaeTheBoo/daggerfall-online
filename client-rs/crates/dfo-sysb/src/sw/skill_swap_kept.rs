@@ -7,7 +7,7 @@ use serde_json::Value;
 pub const SWAP_KEPT_MAX: usize = 32;
 /// How many skills each list holds: primary, major and minor.
 const LIST_SIZES: [usize; 3] = [3, 3, 6];
-/// SKILL_COUNT (skills.js).
+/// SKILL_COUNT (src/systems/skills.js).
 const SKILL_COUNT: f64 = dfo_sheet::skills::SKILL_COUNT as f64;
 
 /// Three lists of skill ids: primary, major, minor.

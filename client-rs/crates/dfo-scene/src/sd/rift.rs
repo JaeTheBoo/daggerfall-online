@@ -1,4 +1,4 @@
-//! sdRiftModel.js: the Rift, built: a brass astrolabe on its edge in the hall, at the ring's own size, in its own frame
+//! src/world/superDungeon/sdRiftModel.js: the Rift, built: a brass astrolabe on its edge in the hall, at the ring's own size, in its own frame
 //! (x across its face, y up, its front facing -z, its foot the origin). The crater, plinth and claws (static), the
 //! outer gear, the hour-ring, the studs, the iris, the shards, and the Return (whole, in parts, its hand and its plate).
 
@@ -84,7 +84,7 @@ fn tri(f: &mut Faces, rec: u32, a: V3, b: V3, c: V3, ua: Uv, ub: Uv, uc: Uv, wan
     }
 }
 
-/// sdRiftModel.js cell: an atlas cell's uv at (s, t), t down its rows.
+/// src/world/superDungeon/sdRiftModel.js cell: an atlas cell's uv at (s, t), t down its rows.
 fn cell(name: &str, s: f64, t: f64) -> Uv {
     let c = rift_cell(name).map(|v| v as f64);
     let size = SD_RIFT_ATLAS_SIZE as f64;

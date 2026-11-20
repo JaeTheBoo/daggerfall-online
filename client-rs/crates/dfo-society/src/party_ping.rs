@@ -54,7 +54,7 @@ pub trait RayCollider {
     fn raycast(&mut self, o: [f64; 3], d: [f64; 3], max: f64) -> f64;
 }
 
-/// travelPick.js `groundHit`'s march: where a ray meets the height field, `None` when it stays in the air.
+/// src/player/travelPick.js `groundHit`'s march: where a ray meets the height field, `None` when it stays in the air.
 fn ground_hit(
     eye: [f64; 3],
     dir: [f64; 3],

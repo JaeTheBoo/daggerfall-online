@@ -1,4 +1,4 @@
-//! What a guild's NPCs offer and to whom (`src/systems/guild/guildServices.js` and `guildNpcServices.js`, DFU's
+//! What a guild's NPCs offer and to whom (`src/systems/guild/guildServices.js` and `src/systems/guild/guildNpcServices.js`, DFU's
 //! GuildServices and each guild's CanAccessService): the service each NPC faction gives, training, who may use a
 //! service, and a member's benefits (rests, free healing, rooms and ships, Stendarr's mercy, the rank's prices).
 //!
@@ -357,7 +357,7 @@ fn rank_or0(m: Option<&Membership>) -> f64 {
     m.map_or(0.0, |m| m.rank as f64)
 }
 
-/// `alterReward(guild, m, reward)` (guildServices.js): the Fighters Guild pays more by rank.
+/// `alterReward(guild, m, reward)` (src/systems/guild/guildServices.js): the Fighters Guild pays more by rank.
 pub fn alter_reward(guild: &GuildDef, m: Option<&Membership>, reward: f64) -> f64 {
     if guild.name == "FightersGuild" {
         scale_by_rank(10.0 + rank_or0(m), reward)

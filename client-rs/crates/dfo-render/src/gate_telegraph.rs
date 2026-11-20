@@ -4,7 +4,7 @@
 //! its courts join. Light added and the floor under a fill darkened (ONE, ONE_MINUS_SRC_ALPHA; the frame's alpha kept),
 //! no depth written, pulled toward the eye (polygonOffset(-2, -4)), no culling. The fog is the frame's.
 // shortcut: the Spire's stage (spireTelegraphFs/Vs: the fog floor, the fill's opacity, the looks, the grammars' pools
-// 3..8 and drawFloors' fight-floor triangles) is not ported; port it with the Elite Spire's fight (egFight.js).
+// 3..8 and drawFloors' fight-floor triangles) is not ported; port it with the Elite Spire's fight (src/scenes/eliteGates/egFight.js).
 
 use crate::renderer::{buffer, shader, uniform_group, uniform_layout, DEPTH_FORMAT};
 
@@ -88,7 +88,7 @@ pub struct TelegraphFloor<'a> {
     pub ks: Option<&'a [usize]>,
 }
 
-/// A walkway (gateBrain.js walkwayOf): its floors `a` and `b`, its start, its direction, its length, and how far it is
+/// A walkway (src/net/gate/gateBrain.js walkwayOf): its floors `a` and `b`, its start, its direction, its length, and how far it is
 /// laid now (0..1, walkFormed).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TelegraphWalk {

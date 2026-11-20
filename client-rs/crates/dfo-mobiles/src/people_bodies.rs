@@ -3,15 +3,15 @@
 //! a figure a player placed is read off its picture (FLATS.CFG's sex and caption). A child, a vampire's people, a
 //! Daedra, a god and the Fey keep their sprites. A standing person turns toward the player at a person's rate.
 //!
-//! The dressing itself (characters/wardrobe.js dressPerson) is dfo-rulesc's: these answer the [`DressAsk`] it takes,
-//! with the race, sex and face the look wears. Past the Bay the place's own people (provinceFolk.js nativeAt) come in
+//! The dressing itself (src/characters/wardrobe.js dressPerson) is dfo-rulesc's: these answer the [`DressAsk`] it takes,
+//! with the race, sex and face the look wears. Past the Bay the place's own people (src/characters/provinceFolk.js nativeAt) come in
 //! from the caller, who knows where the person stands.
 
 use dfo_mw::jsmath::v8math;
 use dfo_society::lw_seed::text_seed;
 use std::sync::OnceLock;
 
-/// FACTION.TXT's types, social groups and guild groups this reads (formats/factionFile.js).
+/// FACTION.TXT's types, social groups and guild groups this reads (src/formats/factionFile.js).
 pub mod faction {
     pub const DAEDRA: i32 = 0;
     pub const GOD: i32 = 1;
@@ -50,7 +50,7 @@ pub struct FactionRow {
     pub region: Option<f64>,
 }
 
-/// RACES (systems/races.js), by id.
+/// RACES (src/systems/races.js), by id.
 pub const RACE_NAMES: [&str; 8] =
     ["Breton", "Redguard", "Nord", "DarkElf", "HighElf", "WoodElf", "Khajiit", "Argonian"];
 pub fn race_name(id: i64) -> Option<&'static str> {
@@ -119,7 +119,7 @@ pub fn wardrobe_of(f: Option<&FactionRow>) -> &'static str {
     "common"
 }
 
-/// What a look is dressed from (wardrobe.js dressPerson's options) and what it wears beside the garments.
+/// What a look is dressed from (src/characters/wardrobe.js dressPerson's options) and what it wears beside the garments.
 #[derive(Clone, Debug, PartialEq)]
 pub struct DressAsk {
     pub race: String,

@@ -3,7 +3,7 @@
 //! then a newcomer holds it. A character's own turns (one spared or fallen beside them, one slain by a hand) are read
 //! over the dice.
 //!
-//! CLIENT-DECIDES: the turns are the character's own record (lives.js `roadHits`, `handDeath`); no server checks them.
+//! CLIENT-DECIDES: the turns are the character's own record (src/systems/livingWorld/lives.js `roadHits`, `handDeath`); no server checks them.
 
 use crate::lw_seed::lw_roll;
 use std::collections::{HashMap, HashSet};

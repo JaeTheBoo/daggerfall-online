@@ -1,5 +1,5 @@
 //! The audio logic matches the JS on the cases conformance/assets/audiomix.mjs records from src/systems/audio.js,
-//! gmSynth.js, song/songPlayer.js and song/songManager.js; DAGGER.SND decodes to the same samples as `pcm8ToFloat32`.
+//! src/systems/gmSynth.js, src/systems/song/songPlayer.js and src/systems/song/songManager.js; DAGGER.SND decodes to the same samples as `pcm8ToFloat32`.
 use std::path::PathBuf;
 
 use dfo_assets::hmi::{HmiEvent, HmiEventKind, MidiBsaFile};

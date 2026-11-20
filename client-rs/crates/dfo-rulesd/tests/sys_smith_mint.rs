@@ -1,4 +1,4 @@
-//! smithItems.js's mint and temper, against the JS.
+//! src/systems/smithItems.js's mint and temper, against the JS.
 
 mod common;
 

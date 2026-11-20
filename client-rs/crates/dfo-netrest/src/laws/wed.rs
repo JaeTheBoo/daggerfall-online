@@ -1,18 +1,18 @@
-//! `wedSession.js`: a proposal's bounds and why it came to nothing, in words. The manager that sends the wed frames
+//! `src/net/wedSession.js`: a proposal's bounds and why it came to nothing, in words. The manager that sends the wed frames
 //! and calls the account service's half of the wedding is the host's session glue, not ported here.
 //!
 //! Full paths of the JS this module ports: `src/net/wedSession.js`.
 
-/// `wedSession.js` WED_ASK_TTL_MS.
+/// `src/net/wedSession.js` WED_ASK_TTL_MS.
 pub const WED_ASK_TTL_MS: f64 = 60_000.0;
-/// `wedSession.js` WED_DONE_WAIT_MS.
+/// `src/net/wedSession.js` WED_DONE_WAIT_MS.
 pub const WED_DONE_WAIT_MS: f64 = 20_000.0;
-/// `wedSession.js` WED_REASK_MS.
+/// `src/net/wedSession.js` WED_REASK_MS.
 pub const WED_REASK_MS: f64 = 30_000.0;
-/// `wedSession.js` WED_INCOMING_MAX.
+/// `src/net/wedSession.js` WED_INCOMING_MAX.
 pub const WED_INCOMING_MAX: usize = 4;
 
-/// `wedSession.js` `wedWhyText(why, name)`: why a proposal came to nothing (`name` the other player, 'They' for none).
+/// `src/net/wedSession.js` `wedWhyText(why, name)`: why a proposal came to nothing (`name` the other player, 'They' for none).
 pub fn wed_why_text(why: &str, name: &str) -> String {
     match why {
         "declined" => format!("{name} declined your proposal."),
@@ -27,7 +27,7 @@ pub fn wed_why_text(why: &str, name: &str) -> String {
     }
 }
 
-/// `wedSession.js` `wedMineText(why)`: why I cannot wed now.
+/// `src/net/wedSession.js` `wedMineText(why)`: why I cannot wed now.
 pub fn wed_mine_text(why: &str) -> &'static str {
     match why {
         "house" => "Only a character who belongs to a house (Project Legacy) can wed in the realm.",

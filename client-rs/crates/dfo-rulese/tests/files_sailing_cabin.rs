@@ -1,4 +1,4 @@
-//! net/sailingCabinLink.js against the JS: conformance/fixtures/rulese/files_sailing_cabin.json, the lane's ticks.
+//! src/net/sailingCabinLink.js against the JS: conformance/fixtures/rulese/files_sailing_cabin.json, the lane's ticks.
 
 mod common;
 

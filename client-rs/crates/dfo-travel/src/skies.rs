@@ -1,8 +1,8 @@
 //! Dynamic Skies' data and pure rules (src/systems/dynamicSkies/dynamicSkies.js): the mod's presets read with Unity's
 //! JsonUtility semantics, the skybox material's values, the day parts, the moons' phases and orbits, the sun, the fog
-//! colour, the lightning routine and the pixel-snow numbers. The texture list is dynamicSkiesAssets.js's.
+//! colour, the lightning routine and the pixel-snow numbers. The texture list is src/systems/dynamicSkies/dynamicSkiesAssets.js's.
 //!
-//! Drawing stays with the renderer: dynamicSkiesRuntime.js and src/render/* (the shader, the GL upload, the texture
+//! Drawing stays with the renderer: src/systems/dynamicSkies/dynamicSkiesRuntime.js and src/render/* (the shader, the GL upload, the texture
 //! loads) are not here. `conformance/travel_skies.fixture.mjs` holds every function to the JS.
 //!
 //! Full paths of the JS this module ports: `src/systems/dynamicSkies/dynamicSkiesAssets.js`.

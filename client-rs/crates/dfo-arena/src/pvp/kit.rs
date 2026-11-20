@@ -7,7 +7,7 @@ use serde_json::Value;
 use super::js::{floor, max, min, round, trunc};
 use super::text::Text;
 
-/// `PVP_KIT` (pvpKit.js): the old bar's slots, a gift's reach, a buff's rounds, the scaling's two skill ends.
+/// `PVP_KIT` (src/systems/wild/pvpKit.js): the old bar's slots, a gift's reach, a buff's rounds, the scaling's two skill ends.
 pub const PVP_KIT_SLOTS: usize = 8;
 /// `PVP_KIT.reachM` (src/systems/wild/pvpKit.js).
 pub const PVP_KIT_REACH_M: f64 = 15.0;

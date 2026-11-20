@@ -10,7 +10,7 @@ use crate::sampler::TERRAIN_SIZE;
 const WORLD_MAP_TILE_DIM: usize = 128;
 const WATER: u8 = 0;
 const DIRT: u8 = 1;
-/// terrainNature.js NATURE_CLEARANCE.
+/// src/world/terrain/terrainNature.js NATURE_CLEARANCE.
 const NATURE_CLEARANCE: f64 = 4.0;
 
 /// One family: its field's lattice (tiles), its salt, its lattice's turn (cos, sin) and its warp (cell, amp).
@@ -158,7 +158,7 @@ pub fn trails_reach(nine: &[f64; 9]) -> bool {
     hi * TERRAIN_SIZE + JUNGLE_WANDER_MAX >= JUNGLE_EDGE[1]
 }
 
-/// A location's rect in tiles, and its town's outline (128 x 128, terrainTiles.js locationShapeField's) if it has one.
+/// A location's rect in tiles, and its town's outline (128 x 128, src/world/terrain/terrainTiles.js locationShapeField's) if it has one.
 pub struct TrailRect {
     pub x_min: i32,
     pub x_max: i32,

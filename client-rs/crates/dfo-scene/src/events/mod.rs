@@ -36,7 +36,7 @@ pub fn lerp(a: f64, b: f64, k: f64) -> f64 {
     a + (b - a) * k
 }
 
-/// dreadSky.js slotHash: a slot's 32-bit hash.
+/// src/world/dreadSky.js slotHash: a slot's 32-bit hash.
 pub fn slot_hash(slot: u32) -> u32 {
     let mut h = slot.wrapping_mul(0x9e3779b1) ^ 0x7f4a7c15;
     h = (h ^ (h >> 15)).wrapping_mul(0x85ebca6b);
@@ -58,7 +58,7 @@ pub fn stage_seed(at: f64) -> f64 {
     }
 }
 
-/// wind.js seededRng: mulberry32.
+/// src/systems/wind/wind.js seededRng: mulberry32.
 pub fn seeded_rng(seed: u32) -> impl FnMut() -> f64 {
     crate::makers::paint::rng(seed)
 }

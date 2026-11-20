@@ -1,4 +1,4 @@
-//! The practice pace (`net/realm/practicePace.js`), the page's half: which skills the pace holds and which counts a
+//! The practice pace (`src/net/realm/practicePace.js`), the page's half: which skills the pace holds and which counts a
 //! served room or a free one says, and the lawful read of a pace record and of a count table.
 
 use serde_json::{json, Map, Value};

@@ -1,5 +1,5 @@
-//! A piece's marks and what they close: item/itemLock.js (the player's lock), item/itemJunk.js (the junk mark),
-//! item/itemBound.js (bound by nature or by the realm's lock) and item/itemKinds.js (the template indices the
+//! A piece's marks and what they close: src/systems/item/itemLock.js (the player's lock), src/systems/item/itemJunk.js (the junk mark),
+//! src/systems/item/itemBound.js (bound by nature or by the realm's lock) and src/systems/item/itemKinds.js (the template indices the
 //! predicates name, isLightSource, isPotion).
 //!
 //! The realm's locked ledger keys are module state in the JS (setRealmLocked); here they are [`Binds`]'s, beside the
@@ -10,7 +10,7 @@
 use dfo_items::templates::TemplateBook;
 use serde_json::Value;
 
-// ---- itemLock.js ----
+// ---- src/systems/item/itemLock.js ----
 
 /// `isLocked(item)`.
 pub fn is_locked(item: &Value) -> bool {
@@ -59,7 +59,7 @@ pub fn locked_text(name: &str) -> String {
 /// `LOCKED_LINE`.
 pub const LOCKED_LINE: &str = "Locked. It will not be dropped, sold or traded.";
 
-// ---- itemBound.js ----
+// ---- src/systems/item/itemBound.js ----
 
 /// What binds a piece beyond its own mark: the template rows and the realm's locked ledger keys (none offline).
 pub struct Binds<'a> {
@@ -144,7 +144,7 @@ impl Binds<'_> {
         }
     }
 
-    // ---- itemJunk.js (junkable reads the binding) ----
+    // ---- src/systems/item/itemJunk.js (junkable reads the binding) ----
 
     /// `junkable(item)`: gear, never a quest's item or a bound one.
     pub fn junkable(&self, item: &Value) -> bool {
@@ -167,7 +167,7 @@ pub fn pack_only_text(name: &str) -> String {
     format!("{} stays in your pack.", or_that(name))
 }
 
-// ---- itemJunk.js ----
+// ---- src/systems/item/itemJunk.js ----
 
 /// `JUNK_GROUPS`: the groups the mark is for.
 pub const JUNK_GROUPS: [&str; 5] = ["Weapons", "Armor", "Jewellery", "MensClothing", "WomensClothing"];
@@ -205,7 +205,7 @@ pub fn lock_lifts_junk(item: &mut Value) {
     }
 }
 
-// ---- itemKinds.js ----
+// ---- src/systems/item/itemKinds.js ----
 
 /// `TEMPLATES`: the template indices the predicates name (ItemEnums.cs).
 pub mod templates {

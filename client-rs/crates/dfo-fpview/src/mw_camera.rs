@@ -21,7 +21,7 @@ pub const SHOULDER_SIDES: [&str; 3] = ["off", "right", "left"];
 /// camera.cpp:323-331's pitch clamp.
 pub const PITCH_LIMIT: f64 = std::f64::consts::FRAC_PI_2 - 0.000001;
 
-/// seaZoom.js: a helm's zoom reach in hull half-extents, and one notch's ratio.
+/// src/player/seaZoom.js: a helm's zoom reach in hull half-extents, and one notch's ratio.
 pub const SEA_ZOOM_REACH: f64 = 3.0;
 pub const SEA_ZOOM_RATIO: f64 = 1.5;
 

@@ -30,12 +30,12 @@ pub const SHIELD_WIDGET_MOD: ModId = ModId {
     author: "RedRoryOTheGlen",
 };
 
-// shortcut: private copies of seasonsIliacBayAssets.js DFMOD_KEY_PREFIX (dfo-hosts) and itemInfo.js MATERIAL_NAMES
+// shortcut: private copies of src/systems/seasonsIliacBayAssets.js DFMOD_KEY_PREFIX (dfo-hosts) and src/systems/item/itemInfo.js MATERIAL_NAMES
 // (dfo-items), whose crates this one does not reach; dedupe at merge.
 pub const DFMOD_KEY_PREFIX: &str = "dfmod/";
 const MATERIAL_NAMES: [&str; 10] =
     ["Iron", "Steel", "Silver", "Elven", "Dwarven", "Mithril", "Adamantium", "Ebony", "Orcish", "Daedric"];
-/// weapons.js WEAPON_MATERIALS.None: bare hands, the werecreature.
+/// src/characters/weapons.js WEAPON_MATERIALS.None: bare hands, the werecreature.
 pub const MATERIAL_NONE: i32 = -1;
 
 /// widgetMetalName: the metal's name, or None for bare hands (or an index past the table).
@@ -46,7 +46,7 @@ pub fn widget_metal_name(material: Option<i32>) -> Option<&'static str> {
     }
 }
 
-/// widgetTextureName: a weapon frame's picture name, `w_` under `double_scale` (diverseWeapons.js
+/// widgetTextureName: a weapon frame's picture name, `w_` under `double_scale` (src/combat/diverseWeapons/diverseWeapons.js
 /// customTextureNames' first).
 pub fn widget_texture_name(file: &str, record: i64, frame: i64, material: Option<i32>, double_scale: bool) -> String {
     let metal = widget_metal_name(material).map(|m| format!("_{m}")).unwrap_or_default();

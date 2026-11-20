@@ -1,8 +1,8 @@
-//! The dungeon's light model, as scenes/dungeon.js sets it each frame: the flat dungeon ambient
-//! (world/dungeon/dungeonLights.js, DFU's PlayerAmbientLight), no sun, the black exponential dungeon fog
-//! (render/underwaterFog.js DUNGEON_FOG), and the point lights: the RDB block's lights inside the block range on XZ,
-//! the nearest 16 of them (world/city/cityLights.js nearestLights), with the player's torch in the first slot
-//! (scenes/magicCandle.js withPlayerLights, systems/playerTorch.js playerTorchLight).
+//! The dungeon's light model, as src/scenes/dungeon.js sets it each frame: the flat dungeon ambient
+//! (src/world/dungeon/dungeonLights.js, DFU's PlayerAmbientLight), no sun, the black exponential dungeon fog
+//! (src/render/underwaterFog.js DUNGEON_FOG), and the point lights: the RDB block's lights inside the block range on XZ,
+//! the nearest 16 of them (src/world/city/cityLights.js nearestLights), with the player's torch in the first slot
+//! (src/scenes/magicCandle.js withPlayerLights, src/systems/playerTorch.js playerTorchLight).
 //!
 //! It only turns plain data into a [`Lighting`]; which lights exist, the torch's range and its guttering are the
 //! caller's (the server's state).
@@ -29,7 +29,7 @@ pub struct TorchOffset {
     pub forward: f32,
 }
 
-/// The ambient for where the player stands (dungeonLights.js dungeonAmbientFor): the castle block first, then the
+/// The ambient for where the player stands (src/world/dungeon/dungeonLights.js dungeonAmbientFor): the castle block first, then the
 /// special area, else the dungeon's own, scaled by the DungeonAmbientLightScale setting (0..1).
 pub fn dungeon_ambient(in_castle: bool, in_special_area: bool, scale: f32) -> [f32; 3] {
     if in_castle || in_special_area {
@@ -43,7 +43,7 @@ pub fn dungeon_light_range(radius: f32) -> f32 {
     radius * 0.025 * 3.0
 }
 
-/// cityLights.js nearestLights: the `max` lights nearest `pos` (3D distance), nearest first, ties keeping the
+/// src/world/city/cityLights.js nearestLights: the `max` lights nearest `pos` (3D distance), nearest first, ties keeping the
 /// earlier light. With `xz_range` > 0 a light farther than it on XZ is no candidate (a light exactly at it stays).
 pub fn nearest_lights(lights: &[PointLight], pos: [f32; 3], max: usize, xz_range: f32) -> Vec<PointLight> {
     let mut picked: Vec<(f32, usize)> = Vec::with_capacity(max + 1);
@@ -64,7 +64,7 @@ pub fn nearest_lights(lights: &[PointLight], pos: [f32; 3], max: usize, xz_range
     picked.into_iter().map(|(_, i)| lights[i]).collect()
 }
 
-/// playerTorch.js playerTorchLight: the torch at the offset from the feet, turned by yaw only (a torch in the hand
+/// src/systems/playerTorch.js playerTorchLight: the torch at the offset from the feet, turned by yaw only (a torch in the hand
 /// does not swing up when the camera looks up). `None` when the range is 0 (no lit torch).
 pub fn player_torch_light(
     feet: [f32; 3],
@@ -120,7 +120,7 @@ pub fn dungeon_lighting(
     }
 }
 
-/// A dungeon light record placed in the scene (dungeonLights.js collectDungeonLights): at the record's (x, -y, z) x
+/// A dungeon light record placed in the scene (src/world/dungeon/dungeonLights.js collectDungeonLights): at the record's (x, -y, z) x
 /// GLOBAL_SCALE plus the block's origin, its range from the radius, the dungeon lights' colour.
 pub fn dungeon_light(block_origin: [f32; 3], x: i32, y: i32, z: i32, radius: f32) -> PointLight {
     PointLight {

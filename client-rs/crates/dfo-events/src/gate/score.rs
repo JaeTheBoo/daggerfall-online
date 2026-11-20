@@ -51,7 +51,7 @@ const KIT_LEVEL: u8 = 114;
 /// `SCORE_LEVEL`: each song over the player's own level.
 pub const SCORE_LEVEL: [(&str, f64); 4] = [("war1", 1.42), ("war2", 1.6), ("war3", 1.64), ("fell", 1.7)];
 
-/// A song's press (systems/song/songPlayer.js songPress).
+/// A song's press (src/systems/song/songPlayer.js songPress).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Press {
     pub threshold: f64,
@@ -139,7 +139,7 @@ impl Ev {
     }
 }
 
-/// A song in the shape the player plays (formats/hmiFile.js HmiFile).
+/// A song in the shape the player plays (src/formats/hmiFile.js HmiFile).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Song {
     pub name: &'static str,
@@ -659,7 +659,7 @@ pub fn gate_score_songs() -> &'static GateSongs {
     S.get_or_init(|| GateSongs { war1: war1(), war2: war2(), war3: war3(), fell: fell() })
 }
 
-/// The court's state as the score reads it (net/gate/gateLink.js GateState).
+/// The court's state as the score reads it (src/net/gate/gateLink.js GateState).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ScoreState {
     pub day: Option<f64>,

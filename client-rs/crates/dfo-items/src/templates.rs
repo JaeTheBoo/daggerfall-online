@@ -1,4 +1,4 @@
-//! The item templates (`src/systems/item/itemTemplates.js`, `itemTemplatesData.js`, `itemLaw.js` lawTemplate and
+//! The item templates (`src/systems/item/itemTemplates.js`, `src/systems/item/itemTemplatesData.js`, `src/systems/item/itemLaw.js` lawTemplate and
 //! templateGroups): Daggerfall's 288 rows and every row the client registers above them, as the client holds them once
 //! its homes have loaded.
 //!
@@ -42,7 +42,7 @@ pub struct Template {
     pub is_not_repairable: Option<bool>,
     /// A row of the port's own, above Daggerfall's 288.
     pub custom: Option<bool>,
-    /// A row the item law also reads from its leaves (`lawLeafRows.js` LAW_ONLY).
+    /// A row the item law also reads from its leaves (`src/systems/item/lawLeafRows.js` LAW_ONLY).
     pub law_only: Option<bool>,
     /// The row says its kind stacks.
     pub stackable: Option<bool>,

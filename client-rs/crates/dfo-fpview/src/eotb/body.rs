@@ -123,7 +123,7 @@ pub fn read_body_look(get: Option<SettingsGet>, own: Option<&str>) -> BodyLook {
     }
 }
 
-/// The hosts' motion bag (player/motor.js motionBagOf), as much as the body reads. Numbers as the JS has them (NaN
+/// The hosts' motion bag (src/player/motor.js motionBagOf), as much as the body reads. Numbers as the JS has them (NaN
 /// for unset where the JS reads `|| 0`).
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Motion {

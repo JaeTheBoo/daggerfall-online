@@ -14,12 +14,12 @@ pub const CAMP_LIGHT_REACH: f64 = 64.0;
 pub const CAMP_LIGHTS_MAX: usize = 4;
 /// A deck camp whose boat is gone this long (s) is packed back.
 pub const DECK_GONE_S: f64 = 2.0;
-/// survival/camp.js FIRE_LIGHT_RANGE.
+/// src/systems/survival/camp.js FIRE_LIGHT_RANGE.
 pub const FIRE_LIGHT_RANGE: f64 = 12.0;
-/// survival/camp.js TENT_BEHIND: a tent stands this far behind its fire.
+/// src/systems/survival/camp.js TENT_BEHIND: a tent stands this far behind its fire.
 pub const TENT_BEHIND: f64 = 2.2;
 
-/// A seen camp's fire: its spot and whether it burns now (camp.js fireLit).
+/// A seen camp's fire: its spot and whether it burns now (src/systems/survival/camp.js fireLit).
 #[derive(Clone, Copy, Debug)]
 pub struct Fire {
     pub pos: [f64; 3],
@@ -59,7 +59,7 @@ pub fn camp_lights(fires: &[Fire], feet: Option<[f64; 3]>) -> Vec<FireLight> {
         .collect()
 }
 
-/// camp.js tentPos: the tent's spot behind its fire (`yaw` radians).
+/// src/systems/survival/camp.js tentPos: the tent's spot behind its fire (`yaw` radians).
 pub fn tent_pos(fire: [f64; 3], yaw: f64) -> [f64; 3] {
     [fire[0] - jsmath::sin(yaw) * TENT_BEHIND, fire[1], fire[2] - jsmath::cos(yaw) * TENT_BEHIND]
 }

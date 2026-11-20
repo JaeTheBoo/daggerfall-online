@@ -1,4 +1,4 @@
-//! The enhanced pack's felt temperature (temperatureCard.js): the plaque on the doll, the card's "Wearing it" /
+//! The enhanced pack's felt temperature (src/ui/temperatureCard.js): the plaque on the doll, the card's "Wearing it" /
 //! "Without it" row, and the sheet's breakdown rows. The readout, the breakdown and the felt temperatures are the
 //! survival rules' (dfo-scenerules: packTemperature, temperatureWear, temperatureReadout); this file lays them out.
 

@@ -1,5 +1,5 @@
 //! The Witches' Night and its Heart-Star, ported from `src/systems/starfall/starfallNight.js`: the sky's day of the
-//! year at a night's dusk (`net/skyLaw.js skyClassicMinutes`, `systems/gameDate.js dayOfYearFromMinutes`).
+//! year at a night's dusk (`src/net/skyLaw.js skyClassicMinutes`, `src/systems/gameDate.js dayOfYearFromMinutes`).
 
 use super::law::{shared_classic_minutes, star_index_of, STAR_FALLS_MS, STAR_HOUR_MS, STAR_PER_NIGHT};
 

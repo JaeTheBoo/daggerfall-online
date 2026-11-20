@@ -1,6 +1,6 @@
-//! The laws of a blow and a spell between players: `src/combat/duelCombat.js`, `siegeCombat.js`, `pvpTriangle.js`,
-//! `pvpSpellCrit.js`, `pvpBuffs.js`, `pvpArmourCasting.js`, `pvpGuard.js`, `pvpEvade.js`, `pvpDeclare.js` and
-//! `pvpPotions.js`'s clock. The referee on the relay clips every number the page sends; the page still rolls the blow
+//! The laws of a blow and a spell between players: `src/combat/duelCombat.js`, `src/combat/siegeCombat.js`, `src/combat/pvpTriangle.js`,
+//! `src/combat/pvpSpellCrit.js`, `src/combat/pvpBuffs.js`, `src/combat/pvpArmourCasting.js`, `src/combat/pvpGuard.js`, `src/combat/pvpEvade.js`, `src/combat/pvpDeclare.js` and
+//! `src/combat/pvpPotions.js`'s clock. The referee on the relay clips every number the page sends; the page still rolls the blow
 //! (CLIENT-DECIDES in the crate's README).
 //!
 //! Full paths of the JS this module ports: `src/combat/pvpBuffs.js`, `src/combat/pvpDeclare.js`,
@@ -132,7 +132,7 @@ pub fn pvp_armour_cast_cost(in_fight: bool, cost_pct: f64, sp: f64) -> f64 {
     }
 }
 
-/// `VIT_GUARD_MAX`, `VIT_DODGE_MAX`, `VIT_EVADE_MAX` (net/wire.js).
+/// `VIT_GUARD_MAX`, `VIT_DODGE_MAX`, `VIT_EVADE_MAX` (src/net/wire.js).
 pub const VIT_GUARD_MAX: f64 = 150.0;
 pub const VIT_DODGE_MAX: f64 = 1000.0;
 pub const VIT_EVADE_MAX: f64 = 40.0;
@@ -223,7 +223,7 @@ pub fn pvp_first_effect(first: Option<(f64, Option<f64>)>, element: Option<f64>,
 
 /// `DUEL_SPELL_TYPES`: Paralyze, Continuous Damage, Damage, Disintegrate, Drain, Silence.
 pub const DUEL_SPELL_TYPES: [f64; 6] = [0.0, 1.0, 4.0, 5.0, 7.0, 19.0];
-/// `DUEL_SWINGS` (net/wire.js).
+/// `DUEL_SWINGS` (src/net/wire.js).
 pub const DUEL_SWINGS: [&str; 6] =
     ["StrikeUp", "StrikeDownRight", "StrikeDownLeft", "StrikeDown", "StrikeLeft", "StrikeRight"];
 /// `duelSwingOf`.
@@ -236,7 +236,7 @@ pub const DUEL_MELEE_POS_SLACK_M: f64 = 3.0;
 pub const DUEL_TRAIL_MS: f64 = 500.0;
 pub const DUEL_WEAR_MULT: f64 = 6.0;
 pub const PVP_SKILL_TOP: f64 = 1100.0;
-/// `WEAPON_REACH` (combat/playerWeapon.js: WeaponManager's 2.25 plus the sphere cast's 0.25).
+/// `WEAPON_REACH` (src/combat/playerWeapon.js: WeaponManager's 2.25 plus the sphere cast's 0.25).
 pub const WEAPON_REACH: f64 = 2.5;
 const NATIVES_PER_M: f64 = 40.0;
 
@@ -296,7 +296,7 @@ pub fn duel_wear_damage(dmg: f64, top_roll: f64, strength_mod: f64, material: f6
     d.min(top.max(1.0) * DUEL_WEAR_MULT)
 }
 
-/// `DECLARE` codes and the queue's bounds (pvpDeclare.js, net/wild/pvpVitals.js).
+/// `DECLARE` codes and the queue's bounds (src/combat/pvpDeclare.js, src/net/wild/pvpVitals.js).
 pub const DECLARE_HP_POTION: u32 = 1;
 pub const DECLARE_MP_POTION: u32 = 2;
 pub const DECLARE_OTHER_POTION: u32 = 3;
@@ -304,7 +304,7 @@ pub const DECLARE_KIT: u32 = 10;
 pub const DECLARES_PER_REPORT: usize = 8;
 const DECLARE_QUEUE_MAX: usize = 32;
 
-/// What my game tells the referee it spent (`pvpDeclare.js`): the queue of declarations and my cast number.
+/// What my game tells the referee it spent (`src/combat/pvpDeclare.js`): the queue of declarations and my cast number.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Declares {
     queue: Vec<u32>,
@@ -353,7 +353,7 @@ impl Declares {
 pub const PVP_POTION_MS: f64 = 15_000.0;
 pub const POTION_KINDS: [&str; 3] = ["health", "magicka", "other"];
 
-/// The potion clock (`pvpPotions.js`): when each kind was last drunk while a clock ran.
+/// The potion clock (`src/combat/pvpPotions.js`): when each kind was last drunk while a clock ran.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct PotionClock {
     last: [Option<f64>; 3],

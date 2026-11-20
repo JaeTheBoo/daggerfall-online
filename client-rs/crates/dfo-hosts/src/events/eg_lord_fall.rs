@@ -1,6 +1,6 @@
-//! A breach lord's fall (scenes/eliteGates/egLordFall.js): the gate's own fall grown to the lord's size. Its death cry
+//! A breach lord's fall (src/scenes/eliteGates/egLordFall.js): the gate's own fall grown to the lord's size. Its death cry
 //! and burst at the kill, the court's white flash, the thud and the column of embers as the body meets the floor, its
-//! ember's glow fading over the fall, and its corpse left where it fell. The fight (egFight.js) hands it each fallen
+//! ember's glow fading over the fall, and its corpse left where it fell. The fight (src/scenes/eliteGates/egFight.js) hands it each fallen
 //! lord as it draws it; the app draws the bursts with the gate's spark pass and the corpses with the fight's flats.
 #![allow(clippy::neg_cmp_op_on_partial_ord)] // the JS's NaN reads: a NaN fails every test
 
@@ -98,7 +98,7 @@ pub struct FallBurst {
     pub color: [f64; 3],
     pub floor: f64,
 }
-/// render/gate/gateFx.js FX_BURST_MS and FX_BURSTS_MAX: a burst's life and the slots kept.
+/// src/render/gate/gateFx.js FX_BURST_MS and FX_BURSTS_MAX: a burst's life and the slots kept.
 pub const FX_BURST_MS: f64 = 1100.0;
 pub const FX_BURSTS_MAX: usize = 16;
 
@@ -270,7 +270,7 @@ impl LordFalls {
 mod tests {
     use super::*;
 
-    // Pinned from a Node run of egLordFall.js.
+    // Pinned from a Node run of src/scenes/eliteGates/egLordFall.js.
     #[test]
     fn act_and_sizes_match_the_js() {
         assert_eq!(

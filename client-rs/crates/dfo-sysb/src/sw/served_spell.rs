@@ -4,9 +4,9 @@
 
 use serde_json::{json, Map, Value};
 
-/// GS_LINGER (net/gsWire.js): each lingering kind by its code.
+/// GS_LINGER (src/net/gsWire.js): each lingering kind by its code.
 pub const LINGER_KINDS: [(f64, &str); 3] = [(1.0, "paralyze"), (2.0, "silenced"), (3.0, "continuousDamageFatigue")];
-/// BUFF_START_TEXT.silenced (effects.js), English.
+/// BUFF_START_TEXT.silenced (src/systems/effects.js), English.
 pub const SILENCED_TEXT: &str = "You are silenced.";
 /// The line an absorbed spell says (`spellAbsorbed`), English.
 pub const ABSORBED_TEXT: &str = "Spell was absorbed.";
@@ -23,7 +23,7 @@ pub fn is_served_effect(a: &Value) -> bool {
 
 /// `setServedLingering(target, list, spell)`: each kind the server's `[[code, rounds]]` list names stands as one
 /// marker with the server's rounds; a marker it no longer names goes. A new marker is stamped as `spell`'s bundle
-/// with an id from `new_bundle_id` (effects.js newBundleId). Answers whether the kinds held changed.
+/// with an id from `new_bundle_id` (src/systems/effects.js newBundleId). Answers whether the kinds held changed.
 pub fn set_served_lingering(
     target: &mut Value,
     list: &Value,

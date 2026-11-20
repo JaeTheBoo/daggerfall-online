@@ -5,54 +5,54 @@
 
 pub mod js;
 
-// world/spawnedDungeons.js, world/dungeon/dungeonEnd.js, world/dungeon/dungeonLabel.js
+// src/world/spawnedDungeons.js, src/world/dungeon/dungeonEnd.js, src/world/dungeon/dungeonLabel.js
 pub mod dungeon_end;
 pub mod dungeon_label;
 pub mod spawned;
-// world/locationEntrance.js, world/groundAlign.js
+// src/world/locationEntrance.js, src/world/groundAlign.js
 pub mod entrance;
 pub mod ground_align;
-// world/placeIds.js, world/etherPlaces.js (the ids)
+// src/world/placeIds.js, src/world/etherPlaces.js (the ids)
 pub mod place_ids;
-// world/water/kernelSea.js (kernelLine)
+// src/world/water/kernelSea.js (kernelLine)
 pub mod kernel_line;
-// world/deepWater/deepWaterRuntime.js
+// src/world/deepWater/deepWaterRuntime.js
 pub mod deep_water;
-// world/interior/doorsToNowhere.js
+// src/world/interior/doorsToNowhere.js
 pub mod doors;
-// world/standingHorses.js (the yaw, the seed, the flat)
+// src/world/standingHorses.js (the yaw, the seed, the flat)
 pub mod horses;
-// world/staticBuildings.js
+// src/world/staticBuildings.js
 pub mod static_buildings;
-// world/capitalCastles.js CASTLE_SEATS
+// src/world/capitalCastles.js CASTLE_SEATS
 pub mod castle_seats;
-// world/pastBayPlaces.js
+// src/world/pastBayPlaces.js
 pub mod past_bay;
-// world/gate/gateArena.js and world/ketch/ketchShip.js: the made places' records and the court's rules
+// src/world/gate/gateArena.js and src/world/ketch/ketchShip.js: the made places' records and the court's rules
 pub mod made;
-// world/merchantYards/merchantYardSites.js (all but YARD_FOOT, which dfo-scene holds)
+// src/world/merchantYards/merchantYardSites.js (all but YARD_FOOT, which dfo-scene holds)
 pub mod yards;
 
-// world/gate/gateClearance.js, world/gate/gateSpew.js
+// src/world/gate/gateClearance.js, src/world/gate/gateSpew.js
 pub mod gate;
-// world/ketch/ketchStates.js
+// src/world/ketch/ketchStates.js
 pub mod ketch;
-// world/arena/arenaUndercroft.js, world/arena/arenaFloor.js (location and rail)
+// src/world/arena/arenaUndercroft.js, src/world/arena/arenaFloor.js (location and rail)
 pub mod arena;
-// world/superDungeon/sdDungeon.js, sdSteps.js, sdHall.js (their rule parts)
+// src/world/superDungeon/sdDungeon.js, src/world/superDungeon/sdSteps.js, src/world/superDungeon/sdHall.js (their rule parts)
 pub mod sd;
-// world/card/cardHand.js dragBet, cardTables.js leavesSeat, cardRegulars.js regularBark, world/gambitMotion.js
+// src/world/card/cardHand.js dragBet, src/world/card/cardTables.js leavesSeat, src/world/card/cardRegulars.js regularBark, src/world/gambitMotion.js
 pub mod cards;
-// world/witchesDecor.js (its rules)
+// src/world/witchesDecor.js (its rules)
 pub mod witches;
 
-// world/underwater/underwaterLoot.js, underwaterEnemies.js
+// src/world/underwater/underwaterLoot.js, src/world/underwater/underwaterEnemies.js
 pub mod underwater;
-// world/passiveFish.js (its rules)
+// src/world/passiveFish.js (its rules)
 pub mod fish;
-// world/interior/interiorShared.js, interiorRoomLoot.js
+// src/world/interior/interiorShared.js, src/world/interior/interiorRoomLoot.js
 pub mod interior;
-// world/dungeon/delveSites.js, curatedLab.js
+// src/world/dungeon/delveSites.js, src/world/dungeon/curatedLab.js
 pub mod delve;
-// world/urban/townLook.js
+// src/world/urban/townLook.js
 pub mod town_look;

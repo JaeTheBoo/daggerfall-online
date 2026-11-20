@@ -65,7 +65,7 @@ pub fn stack(item: &Item) -> f64 {
         Some(v) => v.as_f64().unwrap_or(1.0),
     }
 }
-/// One of a stack spent: a stack one less, a last one taken out of `list` (steedCare.js spend, the kit's own).
+/// One of a stack spent: a stack one less, a last one taken out of `list` (src/systems/steedCare.js spend, the kit's own).
 pub fn spend(list: &mut Vec<Item>, i: usize) {
     if i >= list.len() {
         return;

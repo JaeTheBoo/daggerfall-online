@@ -1,6 +1,6 @@
 //! The line in the middle of the screen (`src/ui/midScreenText.js`, DFU's DaggerfallHUD midScreenTextLabel): one
 //! message, centred at native y 146 (higher over the large HUD), gone after its delay. The Enhanced face is
-//! enhancedHudText.js's and not here.
+//! src/ui/enhanced/enhancedHudText.js's and not here.
 
 use dfo_ui::native::{native_metrics, DEFAULT_TEXT_COLOR, NATIVE_W};
 use dfo_ui::text::{draw_text, measure_text, Font};

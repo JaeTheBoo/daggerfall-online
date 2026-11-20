@@ -8,16 +8,16 @@ use serde_json::{json, Map, Value};
 
 type Obj = Map<String, Value>;
 
-/// `wire.js` WORD_MAX: a report's and a word's number, at most.
+/// `src/net/wire.js` WORD_MAX: a report's and a word's number, at most.
 const WORD_MAX: f64 = 2_147_483_647.0;
-/// `refereeHealthShare.js` HEALTH_SHARE_WHOLE: a pool's whole, in parts.
+/// `src/net/siege/refereeHealthShare.js` HEALTH_SHARE_WHOLE: a pool's whole, in parts.
 const HEALTH_SHARE_WHOLE: f64 = 10_000.0;
-/// `pvpVitals.js` DECLARES_PER_REPORT and DECLARE_MAX (DECLARE.kit + the kit's eleven spells - 1).
+/// `src/net/wild/pvpVitals.js` DECLARES_PER_REPORT and DECLARE_MAX (DECLARE.kit + the kit's eleven spells - 1).
 const DECLARES_PER_REPORT: usize = 8;
 const DECLARE_MAX: f64 = 20.0;
-/// `wire.js` PARTY_LOC_MAX: sanitizeLabel's default bound.
+/// `src/net/wire.js` PARTY_LOC_MAX: sanitizeLabel's default bound.
 const PARTY_LOC_MAX: usize = 32;
-/// `wire.js` PARK_KIND_DEPLOYED and PARK_TIERS.
+/// `src/net/wire.js` PARK_KIND_DEPLOYED and PARK_TIERS.
 const PARK_KIND_DEPLOYED: f64 = 2.0;
 const PARK_TIERS: [f64; 5] = [0.0, 25.0, 50.0, 75.0, 90.0];
 const TRADE_KINDS: [&str; 8] = ["ask", "yes", "no", "offer", "lock", "confirm", "commit", "cancel"];
@@ -83,7 +83,7 @@ fn ascii_word(v: Option<&Value>, lo: usize, hi: usize, ok: fn(u8) -> bool) -> Op
     (s.len() >= lo && s.len() <= hi && s.bytes().all(ok)).then_some(s)
 }
 
-/// `wire.js` ID_RE: `^[A-Za-z0-9_-]{4,40}$`.
+/// `src/net/wire.js` ID_RE: `^[A-Za-z0-9_-]{4,40}$`.
 fn id_of(v: Option<&Value>) -> Option<&str> {
     ascii_word(v, 4, 40, |b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
 }
@@ -133,7 +133,7 @@ fn text_of(v: Value) -> String {
     }
 }
 
-/// `wire.js` sanitizeLabel(text, max) with the filter on: printable ASCII, spaces collapsed, trimmed, cut, and ''
+/// `src/net/wire.js` sanitizeLabel(text, max) with the filter on: printable ASCII, spaces collapsed, trimmed, cut, and ''
 /// when the name filter catches it.
 fn sanitize_label(text: &str, max: usize) -> String {
     let kept: String = text.chars().filter(|c| (' '..='~').contains(c)).collect();
@@ -145,7 +145,7 @@ fn sanitize_label(text: &str, max: usize) -> String {
     s.to_string()
 }
 
-/// `wire.js` wordsLine: a line of a player's words, visible characters only, whitespace one space, trimmed, masked.
+/// `src/net/wire.js` wordsLine: a line of a player's words, visible characters only, whitespace one space, trimmed, masked.
 fn words_line(line: &str) -> String {
     let seen = text_of(super::core::visible_text(&Value::from(line.replace('\t', " "))));
     text_of(super::core::mask_text(&Value::from(collapse_trim(&seen))))
@@ -229,7 +229,7 @@ fn fits(out: Obj, max: i64) -> Value {
 
 // ── trade ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-/// `wire.js` validTradeData: a trade frame's data, projected to exactly what its kind carries, or null.
+/// `src/net/wire.js` validTradeData: a trade frame's data, projected to exactly what its kind carries, or null.
 pub fn valid_trade_data(v: &Value) -> Value {
     trade(v).map_or(Value::Null, |o| fits(o, l::TRADE_DATA_MAX))
 }
@@ -284,7 +284,7 @@ fn trade(v: &Value) -> Option<Obj> {
 
 // ── cast ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-/// `wire.js` validCastData: a cast frame's data, `{ to, level, spell }`, or null.
+/// `src/net/wire.js` validCastData: a cast frame's data, `{ to, level, spell }`, or null.
 pub fn valid_cast_data(v: &Value) -> Value {
     cast(v).unwrap_or(Value::Null)
 }
@@ -299,7 +299,7 @@ fn cast(v: &Value) -> Option<Value> {
     Some(json!({ "to": to, "level": got(d, "level"), "spell": spell }))
 }
 
-/// `wire.js` castSpellOf: a spell record through the cast frame's law, or null.
+/// `src/net/wire.js` castSpellOf: a spell record through the cast frame's law, or null.
 fn cast_spell_of(sp: Option<&Value>, range_types: &[f64]) -> Option<Value> {
     let sp = sp?.as_object()?;
     if !int_in(sp.get("element"), 0.0, 4.0) {
@@ -357,7 +357,7 @@ fn cast_spell_of(sp: Option<&Value>, range_types: &[f64]) -> Option<Value> {
 
 // ── card and page ──────────────────────────────────────────────────────────────────────────────────────────────────
 
-/// `wire.js` validCardData: `{ to, ask: true }` or `{ to, card }`, exactly one of the two, or null.
+/// `src/net/wire.js` validCardData: `{ to, ask: true }` or `{ to, card }`, exactly one of the two, or null.
 pub fn valid_card_data(v: &Value) -> Value {
     card_data(v).unwrap_or(Value::Null)
 }
@@ -374,7 +374,7 @@ fn card_data(v: &Value) -> Option<Value> {
     Some(json!({ "to": to, "card": valid_card(d.get("card"))? }))
 }
 
-/// `wire.js` validCard: `{ level, attrs[8], vitals[3], look }`, every number inside its bound, or null.
+/// `src/net/wire.js` validCard: `{ level, attrs[8], vitals[3], look }`, every number inside its bound, or null.
 fn valid_card(c: Option<&Value>) -> Option<Value> {
     let c = c?.as_object()?;
     if !int_in(c.get("level"), 1.0, f(l::CARD_LEVEL_MAX)) {
@@ -395,7 +395,7 @@ fn valid_card(c: Option<&Value>) -> Option<Value> {
     }))
 }
 
-/// `wire.js` validPageData: `{ to, page }`, the page through pageLaw, or null.
+/// `src/net/wire.js` validPageData: `{ to, page }`, the page through pageLaw, or null.
 pub fn valid_page_data(v: &Value) -> Value {
     page_data(v).unwrap_or(Value::Null)
 }
@@ -406,7 +406,7 @@ fn page_data(v: &Value) -> Option<Value> {
     Some(json!({ "to": to, "page": valid_page(d.get("page"))? }))
 }
 
-/// `wire.js` pageLaw's page (validPage): its head and lines cleaned and laid out, or null.
+/// `src/net/wire.js` pageLaw's page (validPage): its head and lines cleaned and laid out, or null.
 fn valid_page(p: Option<&Value>) -> Option<Value> {
     let p = p?.as_object()?;
     let head = p.get("head")?.as_str()?;
@@ -438,7 +438,7 @@ fn valid_page(p: Option<&Value>) -> Option<Value> {
 
 // ── duel ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-/// `wire.js` duelPoint and wildPoint (one law): `[x, y, z]` inside the world, or null.
+/// `src/net/wire.js` duelPoint and wildPoint (one law): `[x, y, z]` inside the world, or null.
 fn point(v: Option<&Value>) -> Option<Value> {
     let p = finite_list(v, 3)?;
     let (b, yb) = (f(l::POSE_BOUND), f(l::POSE_Y_BOUND));
@@ -448,7 +448,7 @@ fn point(v: Option<&Value>) -> Option<Value> {
     v.cloned()
 }
 
-/// `wire.js` duelWeapon: `{ t, m, c }`, or null.
+/// `src/net/wire.js` duelWeapon: `{ t, m, c }`, or null.
 fn duel_weapon(v: Option<&Value>) -> Option<Value> {
     let w = v?.as_object()?;
     let ok = int_in(w.get("t"), 0.0, f(l::DUEL_TEMPLATE_MAX))
@@ -457,7 +457,7 @@ fn duel_weapon(v: Option<&Value>) -> Option<Value> {
     ok.then(|| json!({ "t": got(w, "t"), "m": got(w, "m"), "c": got(w, "c") }))
 }
 
-/// `wire.js` validDuelData: a duel frame's data, projected to exactly what its kind carries, or null.
+/// `src/net/wire.js` validDuelData: a duel frame's data, projected to exactly what its kind carries, or null.
 pub fn valid_duel_data(v: &Value) -> Value {
     v.as_object().and_then(duel).map_or(Value::Null, Value::Object)
 }
@@ -530,7 +530,7 @@ fn duel(d: &Obj) -> Option<Obj> {
     (json_len(&Value::Object(out.clone())) as i64 <= l::DUEL_DATA_MAX).then_some(out)
 }
 
-/// `wire.js` duelRefVitals: `[[id, hp, max], [id, hp, max]]`, two fighters, `hp` held to `max`, or null.
+/// `src/net/wire.js` duelRefVitals: `[[id, hp, max], [id, hp, max]]`, two fighters, `hp` held to `max`, or null.
 fn duel_ref_vitals(v: Option<&Value>) -> Option<Value> {
     let h = v?.as_array()?;
     if h.len() != 2 {
@@ -556,7 +556,7 @@ fn duel_ref_vitals(v: Option<&Value>) -> Option<Value> {
     Some(Value::Array(out.into_iter().map(|(_, v)| v).collect()))
 }
 
-/// `wire.js` validDuelRefOut: the referee's word on a duel (`bout`, `hp`, `end`, `no`), projected, or null.
+/// `src/net/wire.js` validDuelRefOut: the referee's word on a duel (`bout`, `hp`, `end`, `no`), projected, or null.
 pub fn valid_duel_ref_out(v: &Value) -> Value {
     duel_ref(v).unwrap_or(Value::Null)
 }
@@ -606,7 +606,7 @@ fn duel_ref(v: &Value) -> Option<Value> {
     }
 }
 
-/// `wire.js` validWedData: `{ to, k, s }` and, on a `no` alone, its `why`, or null.
+/// `src/net/wire.js` validWedData: `{ to, k, s }` and, on a `no` alone, its `why`, or null.
 pub fn valid_wed_data(v: &Value) -> Value {
     wed(v).unwrap_or(Value::Null)
 }
@@ -628,7 +628,7 @@ fn wed(v: &Value) -> Option<Value> {
 
 // ── the open zone ──────────────────────────────────────────────────────────────────────────────────────────────────
 
-/// `wire.js` validWildData: a wild frame's data, projected to exactly what its kind carries, or null.
+/// `src/net/wire.js` validWildData: a wild frame's data, projected to exactly what its kind carries, or null.
 pub fn valid_wild_data(v: &Value) -> Value {
     wild(v).map_or(Value::Null, |o| fits(o, l::WILD_DATA_MAX))
 }
@@ -749,7 +749,7 @@ fn wild(v: &Value) -> Option<Obj> {
     Some(out)
 }
 
-/// `wire.js` wildDirected over validWildData: whether the projected frame names one socket, or null when refused.
+/// `src/net/wire.js` wildDirected over validWildData: whether the projected frame names one socket, or null when refused.
 pub fn wild_directed(v: &Value) -> Value {
     match valid_wild_data(v) {
         Value::Object(o) => Value::Bool(one_of(o.get("k"), &WILD_DIRECTED).is_some()),
@@ -757,7 +757,7 @@ pub fn wild_directed(v: &Value) -> Value {
     }
 }
 
-/// `wire.js` validWildOut: a room's word on its remains (`ri`, `rm`, `got`, `no`, `gone`, `cr`), projected, or null.
+/// `src/net/wire.js` validWildOut: a room's word on its remains (`ri`, `rm`, `got`, `no`, `gone`, `cr`), projected, or null.
 pub fn valid_wild_out(v: &Value) -> Value {
     wild_out(v).unwrap_or(Value::Null)
 }
@@ -812,7 +812,7 @@ fn wild_out(v: &Value) -> Option<Value> {
     }
 }
 
-/// `wire.js` validWildRefOut: the zone referee's word (`wref`), projected, or null.
+/// `src/net/wire.js` validWildRefOut: the zone referee's word (`wref`), projected, or null.
 pub fn valid_wild_ref_out(v: &Value) -> Value {
     wild_ref(v).unwrap_or(Value::Null)
 }
@@ -904,7 +904,7 @@ fn wild_ref(v: &Value) -> Option<Value> {
     }
 }
 
-/// `wire.js` validWildDown: a `down` word, its time left, and the body's remains' id and place together or neither.
+/// `src/net/wire.js` validWildDown: a `down` word, its time left, and the body's remains' id and place together or neither.
 fn wild_down(m: &Obj) -> Option<Value> {
     if !int_in(m.get("ms"), 1.0, f(l::WILD_DOWN_MS_MAX)) {
         return None;
@@ -940,7 +940,7 @@ fn int_list(v: Option<&Value>, n: usize, max: f64) -> bool {
     v.and_then(Value::as_array).is_some_and(|a| a.len() == n && a.iter().all(|x| int_in(Some(x), 0.0, max)))
 }
 
-/// `wire.js` validVitIn: a client's health report, `{ report, share, seen, ... }`, or null.
+/// `src/net/wire.js` validVitIn: a client's health report, `{ report, share, seen, ... }`, or null.
 pub fn valid_vit_in(v: &Value) -> Value {
     vit_in(v).unwrap_or(Value::Null)
 }
@@ -1008,7 +1008,7 @@ fn vit_in(v: &Value) -> Option<Value> {
     Some(out)
 }
 
-/// `wire.js` validVitOut: the referee's pool word (`h`) or its ask (`ask`), projected, or null.
+/// `src/net/wire.js` validVitOut: the referee's pool word (`h`) or its ask (`ask`), projected, or null.
 pub fn valid_vit_out(v: &Value) -> Value {
     vit_out(v).unwrap_or(Value::Null)
 }
@@ -1048,14 +1048,14 @@ fn digits(s: &str, signed: bool, max: usize) -> Option<i64> {
     s.parse().ok()
 }
 
-/// `wire.js` seaVaultCell: `e<cx>,<cy>` inside the sea's lattice, as its cell.
+/// `src/net/wire.js` seaVaultCell: `e<cx>,<cy>` inside the sea's lattice, as its cell.
 fn sea_vault_cell(s: &str) -> Option<(i64, i64)> {
     let (a, b) = s.strip_prefix('e')?.split_once(',')?;
     let (cx, cy) = (digits(a, false, 3)?, digits(b, false, 3)?);
     (cx < l::WDUN_SEA_CELLS_W && cy < l::WDUN_SEA_CELLS_H).then_some((cx, cy))
 }
 
-/// `wire.js` wdunHall: a hall's key as the hub spells it (`px,py` a world pixel, or a sea vault's), or null.
+/// `src/net/wire.js` wdunHall: a hall's key as the hub spells it (`px,py` a world pixel, or a sea vault's), or null.
 fn wdun_hall(v: Option<&Value>) -> Option<String> {
     let s = v?.as_str()?;
     if let Some((cx, cy)) = sea_vault_cell(s) {
@@ -1066,12 +1066,12 @@ fn wdun_hall(v: Option<&Value>) -> Option<String> {
     (x.abs() < l::WORLD_PIXEL_BOUND && y.abs() < l::WORLD_PIXEL_BOUND).then(|| format!("{x},{y}"))
 }
 
-/// `wire.js` fleetN: a sailing's number.
+/// `src/net/wire.js` fleetN: a sailing's number.
 fn fleet_n(v: Option<&Value>) -> bool {
     safe_int(v).is_some_and(|n| (0..100_000_000).contains(&n))
 }
 
-/// `wire.js` validWdunIn: a client's word to the hub about the zone's halls, projected, or null.
+/// `src/net/wire.js` validWdunIn: a client's word to the hub about the zone's halls, projected, or null.
 pub fn valid_wdun_in(v: &Value) -> Value {
     wdun_in(v).unwrap_or(Value::Null)
 }
@@ -1087,12 +1087,12 @@ fn wdun_in(v: &Value) -> Option<Value> {
     }
 }
 
-/// `wire.js` msOf: a time left within a week, rounded, or null.
+/// `src/net/wire.js` msOf: a time left within a week, rounded, or null.
 fn ms_of(v: Option<&Value>) -> Option<Value> {
     finite(v).filter(|x| *x >= 0.0 && *x <= 7.0 * f(l::WDUN_DAY_MS)).map(|x| num((x + 0.5).floor()))
 }
 
-/// `wire.js` pairs: `[[hall, ms]]`, the first `max` read, the unreadable dropped.
+/// `src/net/wire.js` pairs: `[[hall, ms]]`, the first `max` read, the unreadable dropped.
 fn pairs(v: Option<&Value>, max: usize) -> Value {
     let list = v.and_then(Value::as_array).map_or(&[][..], |a| &a[..a.len().min(max)]);
     let out = list.iter().filter_map(|e| {
@@ -1102,7 +1102,7 @@ fn pairs(v: Option<&Value>, max: usize) -> Value {
     Value::Array(out.collect())
 }
 
-/// `wire.js` giantPairs: the giants down, `[[g, msLeft]]`.
+/// `src/net/wire.js` giantPairs: the giants down, `[[g, msLeft]]`.
 fn giant_pairs(v: Option<&Value>) -> Value {
     let list = v.and_then(Value::as_array).map_or(&[][..], |a| &a[..a.len().min(8)]);
     let out = list.iter().filter_map(|e| {
@@ -1113,13 +1113,13 @@ fn giant_pairs(v: Option<&Value>) -> Value {
     Value::Array(out.collect())
 }
 
-/// `wire.js` fleetList: the sailings sunk, at most four read.
+/// `src/net/wire.js` fleetList: the sailings sunk, at most four read.
 fn fleet_list(v: Option<&Value>) -> Value {
     let list = v.and_then(Value::as_array).map_or(&[][..], |a| &a[..a.len().min(4)]);
     Value::Array(list.iter().filter(|n| fleet_n(Some(n))).cloned().collect())
 }
 
-/// `wire.js` validWdunOut: the hub's word about the zone's halls (`st`, `ok`, `no`, `lk`, `cr`, `gd`, `fd`), or null.
+/// `src/net/wire.js` validWdunOut: the hub's word about the zone's halls (`st`, `ok`, `no`, `lk`, `cr`, `gd`, `fd`), or null.
 pub fn valid_wdun_out(v: &Value) -> Value {
     wdun_out(v).unwrap_or(Value::Null)
 }
@@ -1172,7 +1172,7 @@ fn wdun_out(v: &Value) -> Option<Value> {
 
 // ── the parked team ────────────────────────────────────────────────────────────────────────────────────────────────
 
-/// `wire.js` validParkData: a park frame's data, `{ c, a?, r? }`, the team's record checked and normalised, or null.
+/// `src/net/wire.js` validParkData: a park frame's data, `{ c, a?, r? }`, the team's record checked and normalised, or null.
 pub fn valid_park_data(v: &Value) -> Value {
     park(v).unwrap_or(Value::Null)
 }
@@ -1270,7 +1270,7 @@ fn park(v: &Value) -> Option<Value> {
     Some(out)
 }
 
-/// `wire.js` validParkYeet: the watch's word that it threw the owner's team, `{ at, from, to, k }`, or null.
+/// `src/net/wire.js` validParkYeet: the watch's word that it threw the owner's team, `{ at, from, to, k }`, or null.
 pub fn valid_park_yeet(v: &Value) -> Value {
     park_yeet(v).unwrap_or(Value::Null)
 }
@@ -1291,7 +1291,7 @@ fn park_yeet(v: &Value) -> Option<Value> {
     Some(json!({ "at": got(m, "at"), "from": got(m, "from"), "to": got(m, "to"), "k": got(m, "k") }))
 }
 
-/// `wire.js` validCaravanData: a caravan frame's data, `{ c, d }` (the document a plain object or null), or null.
+/// `src/net/wire.js` validCaravanData: a caravan frame's data, `{ c, d }` (the document a plain object or null), or null.
 pub fn valid_caravan_data(v: &Value) -> Value {
     let Some(d) = v.as_object() else {
         return Value::Null;

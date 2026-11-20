@@ -1,5 +1,5 @@
 //! Round 5 held to the JS: the hub's signature on an arch's call (`fixtures/net5/netrest/egcall.json`, each case signed
-//! and judged by egCallSig.js) and the sea referee's numbers (`searef.json`).
+//! and judged by src/net/eliteGates/egCallSig.js) and the sea referee's numbers (`searef.json`).
 
 use std::path::PathBuf;
 

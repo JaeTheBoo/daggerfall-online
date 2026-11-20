@@ -1,8 +1,8 @@
 //! The settings store (`src/systems/settings/settings.js`, DFU's SettingsManager): DFU's sections, keys and raw
-//! default strings (`data/settings_defaults.json`, written from settingsDefaults.js), the port's own defaults over them,
+//! default strings (`data/settings_defaults.json`, written from src/systems/settings/settingsDefaults.js), the port's own defaults over them,
 //! the player's overrides, and the typed getters with DFU's failure modes. A mod's switches are `mods`.
 //!
-//! Not ported: the settings screen's labels and help (settingsText.js, the UI crate's player text) and the change
+//! Not ported: the settings screen's labels and help (src/systems/settings/settingsText.js, the UI crate's player text) and the change
 //! listeners (the host's wiring: `set_value` answers what the JS would publish).
 //!
 //! Full paths of the JS this module ports: `src/systems/settings/settingsDefaults.js`.
@@ -14,16 +14,16 @@ use dfo_motor::jsmath::{max as jmax, min as jmin};
 use serde_json::{Map, Value};
 use std::sync::OnceLock;
 
-/// `settings.js STORAGE_KEY`.
+/// `src/systems/settings/settings.js STORAGE_KEY`.
 pub const STORAGE_KEY: &str = "dagger.settings.v1";
 
-/// `settingsDefaults.js SETTINGS_DEFAULTS`: section -> key -> the raw string DFU's ini carries.
+/// `src/systems/settings/settingsDefaults.js SETTINGS_DEFAULTS`: section -> key -> the raw string DFU's ini carries.
 pub fn defaults() -> &'static Map<String, Value> {
     static T: OnceLock<Map<String, Value>> = OnceLock::new();
     T.get_or_init(|| serde_json::from_str(include_str!("../../data/settings_defaults.json")).unwrap_or_default())
 }
 
-/// `settings.js ALL_KEYS`: every key as `Section/Key`.
+/// `src/systems/settings/settings.js ALL_KEYS`: every key as `Section/Key`.
 pub fn all_keys() -> Vec<String> {
     defaults()
         .iter()
@@ -31,7 +31,7 @@ pub fn all_keys() -> Vec<String> {
         .collect()
 }
 
-/// `settings.js LIVE`: the keys a consumer reads (each with the JS file that reads it).
+/// `src/systems/settings/settings.js LIVE`: the keys a consumer reads (each with the JS file that reads it).
 pub const LIVE: [(&str, &str); 91] = [
     ("Controls/EnableController", "src/systems/gamepad.js"),
     ("Controls/JoystickLookSensitivity", "src/systems/gamepad.js"),
@@ -132,7 +132,7 @@ pub fn live() -> &'static [(&'static str, &'static str)] {
 }
 
 const NO_MOD_LOADER: &str = "there is no mod loader to set up";
-/// `settings.js UNAVAILABLE`: the keys shown disabled, each with its reason.
+/// `src/systems/settings/settings.js UNAVAILABLE`: the keys shown disabled, each with its reason.
 pub const UNAVAILABLE: [(&str, &str); 13] = [
     ("Enhancements/EnhancedCombatAI", "this game uses the classic enemy AI"),
     ("Enhancements/AdvancedClimbing", "this game uses the classic climbing"),
@@ -148,7 +148,7 @@ pub const UNAVAILABLE: [(&str, &str); 13] = [
     ("Video/ExclusiveFullscreen", "your browser controls fullscreen"),
     ("Video/VSync", "the browser always waits for the screen refresh"),
 ];
-/// `settings.js SHELL_AT_LAUNCH`: the keys the desktop shell reads at its next launch.
+/// `src/systems/settings/settings.js SHELL_AT_LAUNCH`: the keys the desktop shell reads at its next launch.
 pub const SHELL_AT_LAUNCH: [(&str, &str); 1] = [("Video/VSync", "app/lib/frameRate.cjs")];
 
 /// A key's tier on the settings screen (`tierOf`).
@@ -172,7 +172,7 @@ impl Tier {
     }
 }
 
-/// `settings.js tierOf`: `in_shell` is the desktop shell's bridge being on the page.
+/// `src/systems/settings/settings.js tierOf`: `in_shell` is the desktop shell's bridge being on the page.
 pub fn tier_of(key: &str, in_shell: bool) -> Tier {
     if live().iter().any(|(k, _)| *k == key) {
         Tier::Live
@@ -185,7 +185,7 @@ pub fn tier_of(key: &str, in_shell: bool) -> Tier {
     }
 }
 
-/// `settings.js PORT_DEFAULTS`: the port's own defaults over DFU's ini.
+/// `src/systems/settings/settings.js PORT_DEFAULTS`: the port's own defaults over DFU's ini.
 pub const PORT_DEFAULTS: [(&str, &str, &str); 4] = [
     ("Enhancements", "PlayerTorchFromItems", "True"),
     ("Controls", "WeaponSwingMode", "2"),
@@ -193,7 +193,7 @@ pub const PORT_DEFAULTS: [(&str, &str, &str); 4] = [
     ("Controls", "InstantRepairs", "True"),
 ];
 
-/// `settings.js defaultOf`: the port's default, else the ini's.
+/// `src/systems/settings/settings.js defaultOf`: the port's default, else the ini's.
 pub fn default_of(section: &str, key: &str) -> Option<Value> {
     PORT_DEFAULTS
         .iter()
@@ -235,7 +235,7 @@ fn trim(s: &str) -> &str {
 }
 
 impl Settings {
-    /// `settings.js loadSettings`: the stored text; missing, unreadable or not an object is "defaults".
+    /// `src/systems/settings/settings.js loadSettings`: the stored text; missing, unreadable or not an object is "defaults".
     pub fn load(raw: Option<&str>, online: bool) -> Settings {
         let values = match raw.filter(|r| !r.is_empty()).map(serde_json::from_str::<Value>) {
             Some(Ok(Value::Object(m))) => m,
@@ -249,7 +249,7 @@ impl Settings {
         crate::js::stringify(&Value::Object(self.values.clone()))
     }
 
-    /// `settings.js getData`: the room's value online, else the override, else the default.
+    /// `src/systems/settings/settings.js getData`: the room's value online, else the override, else the default.
     pub fn get_data(&self, section: &str, key: &str) -> Option<Value> {
         if let Some(f) = lane::online_forced_setting(section, key, self.online) {
             return Some(Value::String(f.into()));
@@ -270,12 +270,12 @@ impl Settings {
         }
     }
 
-    /// `settings.js getBool`: bool.Parse; a value that will not parse reads false, not the default.
+    /// `src/systems/settings/settings.js getBool`: bool.Parse; a value that will not parse reads false, not the default.
     pub fn get_bool(&self, section: &str, key: &str) -> bool {
         trim(&self.raw_text(section, key)).to_lowercase() == "true"
     }
 
-    /// `settings.js getInt`: int.Parse then Mathf.Clamp; a value that will not parse reads `min` (0 with no range).
+    /// `src/systems/settings/settings.js getInt`: int.Parse then Mathf.Clamp; a value that will not parse reads `min` (0 with no range).
     pub fn get_int(&self, section: &str, key: &str, range: Option<(f64, f64)>) -> f64 {
         let raw = self.raw_text(section, key);
         let t = trim(&raw);
@@ -293,7 +293,7 @@ impl Settings {
         clamp_or_min(n, range)
     }
 
-    /// `settings.js getFloat`: the same shape as `get_int`, over JS's `Number(...)`.
+    /// `src/systems/settings/settings.js getFloat`: the same shape as `get_int`, over JS's `Number(...)`.
     pub fn get_float(&self, section: &str, key: &str, range: Option<(f64, f64)>) -> f64 {
         let raw = self.raw_text(section, key);
         let t = trim(&raw);
@@ -302,12 +302,12 @@ impl Settings {
         clamp_or_min(n, range)
     }
 
-    /// `settings.js getString`: raw, no parse.
+    /// `src/systems/settings/settings.js getString`: raw, no parse.
     pub fn get_string(&self, section: &str, key: &str) -> String {
         self.raw_text(section, key)
     }
 
-    /// `settings.js setValue`: a value back at its default drops the override. Answers the `(section, key, text)`
+    /// `src/systems/settings/settings.js setValue`: a value back at its default drops the override. Answers the `(section, key, text)`
     /// the JS publishes to its listeners.
     pub fn set_value(&mut self, section: &str, key: &str, value: &SetTo) -> (String, String, String) {
         let s = value.text();
@@ -335,7 +335,7 @@ impl Settings {
         (section.into(), key.into(), s)
     }
 
-    /// `settings.js effectiveSettings`: every section's defaults with the port's and the player's over them, and the
+    /// `src/systems/settings/settings.js effectiveSettings`: every section's defaults with the port's and the player's over them, and the
     /// room's online.
     pub fn effective(&self) -> Map<String, Value> {
         let mut out = Map::new();
@@ -363,7 +363,7 @@ impl Settings {
         out
     }
 
-    /// `settings.js resetToDefaults`: drops every override; answers what the JS publishes for each.
+    /// `src/systems/settings/settings.js resetToDefaults`: drops every override; answers what the JS publishes for each.
     pub fn reset(&mut self) -> Vec<(String, String, String)> {
         let dropped = std::mem::take(&mut self.values);
         let mut out = Vec::new();

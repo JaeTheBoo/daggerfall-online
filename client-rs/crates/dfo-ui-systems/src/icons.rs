@@ -1,5 +1,5 @@
 //! The drawn icons: the profile icons (the festival's, Season One's and the daily wares', `src/ui/profileIcons.js` with
-//! `src/ui/icons/seasonIconArt.js` and `dailyIconArt.js`) and the effects' emblems (`src/ui/icons/effectEmblemArt.js`),
+//! `src/ui/icons/seasonIconArt.js` and `src/ui/icons/dailyIconArt.js`) and the effects' emblems (`src/ui/icons/effectEmblemArt.js`),
 //! each a round field in a bezel drawn in code. `src/ui/icons/iconKit.js`'s path helpers are ported as
 //! [`gear_path`], [`star_path`] and [`glint_path`].
 //!

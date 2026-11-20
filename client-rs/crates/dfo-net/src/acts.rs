@@ -1,5 +1,5 @@
 //! The game's acts ([`crate::intent::NetWorld::take_acts`]) that put a request on the wire, as the JS sends one for
-//! the same press: the Vendor page's region read (`marketBook.vendors(region)`, vendorPage.js's search) and its
+//! the same press: the Vendor page's region read (`marketBook.vendors(region)`, src/ui/vendor/vendorPage.js's search) and its
 //! other buttons, and the shop popup's. A pickup is not an act's send: it changes the standing place's memory, which
 //! the room's host says in its next publish ([`crate::world_publish::WorldPublish`]).
 
@@ -25,7 +25,7 @@ pub struct ActBooks {
 }
 
 impl ActBooks {
-    /// vendorPage.js's reads as the page draws: the region here first (0 with none), its traders read once a
+    /// src/ui/vendor/vendorPage.js's reads as the page draws: the region here first (0 with none), its traders read once a
     /// region (`marketBook.vendors(region)`: `/v1/market/vendors` with the character). Window when read already.
     pub fn vendor_draw(&mut self) -> UiRoute {
         let region = *self.vendor_region.get_or_insert(self.region_here.unwrap_or(0));
@@ -54,11 +54,11 @@ pub fn act_route(intent: &Intent, b: &mut ActBooks) -> Option<UiRoute> {
                 UiRoute::Window => UiRoute::Local("the search over the region's traders read (vendorPage.js)"),
                 read => read,
             },
-            // vendorHost.js vendorTake: the listing cancelled through the market book, its piece collected back
+            // src/scenes/vendorHost.js vendorTake: the listing cancelled through the market book, its piece collected back
             VendorAsk::TakeBack { .. } => {
                 UiRoute::Unported("a piece taken back off the trader (vendorHost vendorTake: marketBook.cancel)")
             }
-            // vendorHost.js vendorCollectGold: only in a region with a bank, under the realm record's act
+            // src/scenes/vendorHost.js vendorCollectGold: only in a region with a bank, under the realm record's act
             VendorAsk::Collect => match b.region_here {
                 None => UiRoute::Window,
                 Some(_) => {

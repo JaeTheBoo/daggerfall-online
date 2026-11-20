@@ -7,7 +7,7 @@
 //!   `src/scenes/gambitTableGame.js` `regularCrown`, `gambitRegulars`.
 //! - `table`: the client's half of `src/net/gambit/gambitTable.js` (words in and out, the guest's eye).
 //! - `remote`: `src/systems/gambit/gambitRemoteTable.js`, the relay's table and game as this client sees them.
-//! - `stakes`, `receipt`: `src/net/gambit/gambitStakes.js`, `gambitClaims.js`'s key, `gambitReceipt.js`'s reader.
+//! - `stakes`, `receipt`: `src/net/gambit/gambitStakes.js`, `src/net/gambit/gambitClaims.js`'s key, `src/net/gambit/gambitReceipt.js`'s reader.
 //!
 //! CLIENT-DECIDES: offline, against a regular, the client builds the board, rolls every blow, plays the regular, decides
 //! the winner and settles the stake and the regular's night book (`session`, `law::gambit_act`,

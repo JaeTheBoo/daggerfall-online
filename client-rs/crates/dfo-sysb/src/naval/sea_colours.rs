@@ -7,7 +7,7 @@ use serde_json::{json, Map, Value};
 
 use crate::js::imul;
 
-/// `SHIP_PAINTS` ids by index (shipLivery.js); 0 is none.
+/// `SHIP_PAINTS` ids by index (src/systems/naval/shipLivery.js); 0 is none.
 pub const SHIP_PAINTS: [&str; 15] = [
     "", "oxblood", "crimson", "black", "navy", "bay", "teal", "sea", "forest", "ochre", "gold", "white", "grey",
     "purple", "tan",
@@ -165,7 +165,7 @@ pub struct FlagAsk<'a> {
     pub charge: Option<&'a str>,
 }
 
-/// A flag fitted to the door (shipFlag.js `fitFlag`): what is no part of a flag falls back to the default's.
+/// A flag fitted to the door (src/systems/naval/shipFlag.js `fitFlag`): what is no part of a flag falls back to the default's.
 pub fn fit_flag(d: FlagAsk) -> Option<Flag> {
     fn colour(c: Option<&str>) -> Option<&str> {
         c.filter(|c| COLOURS.contains(c))

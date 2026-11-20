@@ -22,7 +22,7 @@ use super::{arena2_palette, arena2_read, ask, req, Feed, Out, PCtx, PEv, Panel, 
 pub fn make(id: PanelId, f: &Feed, _p: &Player) -> Option<Box<dyn Panel>> {
     Some(match id {
         PanelId::Professions if f.professions.is_some() => {
-            // At a station the key lands on the Crafting page (profPages.js professionsKeyAt).
+            // At a station the key lands on the Crafting page (src/ui/professions/profPages.js professionsKeyAt).
             let at_station = f.professions.as_deref().is_some_and(|s| s.station_here());
             let tab = if at_station { ProfTab::Crafting } else { ProfTab::Professions };
             Box::new(Professions(ProfessionsWindow::open(tab, None)))
@@ -405,7 +405,7 @@ impl Panel for Growth {
     }
 }
 
-/// The founding choice at character creation (chargenSession.js legacyModelScreen).
+/// The founding choice at character creation (src/systems/chargenSession.js legacyModelScreen).
 struct Legacy(ModelChoice);
 
 impl Panel for Legacy {
@@ -436,7 +436,7 @@ fn legacy_out(id: PanelId, r: LegacyRequest) -> Out {
     }
 }
 
-/// The succession (scenes/legacyHost.js through legacyDoor.js).
+/// The succession (src/scenes/legacyHost.js through src/ui/legacy/legacyDoor.js).
 struct Succession(SuccessionWindow);
 
 impl Panel for Succession {

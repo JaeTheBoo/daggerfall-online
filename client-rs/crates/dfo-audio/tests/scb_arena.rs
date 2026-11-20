@@ -1,5 +1,5 @@
 //! The Shattered Hour's air (dfo_audio::sd_air) against the JS (conformance/assets/scb_arena.mjs, src/scenes/
-//! superDungeon/sdAir.js): the made loops from made voices (length, FNV of the f32 bytes, picked samples), the
+//! src/scenes/superDungeon/sdAir.js): the made loops from made voices (length, FNV of the f32 bytes, picked samples), the
 //! events in a window and the wind's breath. Skips when the fixture is missing.
 
 use dfo_audio::sd_air::*;

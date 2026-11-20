@@ -7,7 +7,7 @@ pub const PVP_EVADE_TEXT: &str = "You evade the blow.";
 /// What the page does when the referee says a blow was evaded.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EvadeHeard {
-    /// The player's own blow: report it as a miss (formulas.js reportPlayerAttack).
+    /// The player's own blow: report it as a miss (src/combat/formulas.js reportPlayerAttack).
     Missed,
     /// The player evaded: show the line.
     Line(&'static str),

@@ -102,7 +102,7 @@ fn table_ok(m: &Value) -> bool {
     int_in(get(m, "table"), 0.0, HOLDEM_TABLES_MAX - 1.0)
 }
 
-/// identityToken.js `STAKE_ID_RE`: `/^[a-z0-9]{16,32}$/`.
+/// src/net/identityToken.js `STAKE_ID_RE`: `/^[a-z0-9]{16,32}$/`.
 fn stake_id_ok(v: Option<&Value>) -> bool {
     str_of(v).is_some_and(|s| ascii_run(s, 16, 32, |b| b.is_ascii_lowercase() || b.is_ascii_digit()))
 }
@@ -123,7 +123,7 @@ fn card_ok(c: &Value) -> bool {
     int_in(Some(c), 0.0, 51.0)
 }
 
-/// `holdemTable.js` `validHoldemIn`: a client's word to a Hold'em table, projected, or null.
+/// `src/net/holdemTable.js` `validHoldemIn`: a client's word to a Hold'em table, projected, or null.
 pub fn valid_holdem_in(m: &Value) -> Value {
     if !is_obj(Some(m)) || !str_in(get(m, "op"), &HOLDEM_OPS) || !table_ok(m) {
         return Value::Null;
@@ -186,7 +186,7 @@ pub fn valid_holdem_in(m: &Value) -> Value {
     }
 }
 
-/// `holdemTable.js` `validHoldemOut`: a relay's word from a Hold'em table, true or false.
+/// `src/net/holdemTable.js` `validHoldemOut`: a relay's word from a Hold'em table, true or false.
 pub fn valid_holdem_out(m: &Value) -> Value {
     Value::Bool(holdem_out(m))
 }
@@ -260,7 +260,7 @@ fn holdem_out(m: &Value) -> bool {
         && hand_shape_ok(t, chairs)
 }
 
-/// `holdemTable.js` `handShapeOk`: the rest of a table's shape, each field checked only when it is there.
+/// `src/net/holdemTable.js` `handShapeOk`: the rest of a table's shape, each field checked only when it is there.
 fn hand_shape_ok(t: &Value, chairs: f64) -> bool {
     let chair = |x: &Value| int_in(Some(x), 0.0, chairs - 1.0);
     if get(t, "handNo").is_some() && !safe_nonneg(get(t, "handNo")) {
@@ -306,7 +306,7 @@ const ILIAC_HOLDINGS: usize = 3;
 const ILIAC_ORDER_MAX: usize = 1024;
 const ILIAC_RECEIPT_MAX: usize = 640;
 const CARD_ID_MAX: usize = 32;
-/// iliacCards.js: every card and holding `cardById` finds (ILIAC_CARDS then ILIAC_LOCATIONS).
+/// src/net/iliac/iliacCards.js: every card and holding `cardById` finds (ILIAC_CARDS then ILIAC_LOCATIONS).
 const ILIAC_CARD_IDS: [&str; 124] = [
     "rat",
     "giant-bat",
@@ -457,7 +457,7 @@ fn plays_ok(v: Option<&Value>) -> bool {
     })
 }
 
-/// `iliacTable.js` `validIliacIn`: a client's word to an Iliac table, projected, or null.
+/// `src/net/iliac/iliacTable.js` `validIliacIn`: a client's word to an Iliac table, projected, or null.
 pub fn valid_iliac_in(m: &Value) -> Value {
     if !is_obj(Some(m)) || !str_in(get(m, "op"), &ILIAC_OPS) || !table_ok(m) {
         return Value::Null;
@@ -539,7 +539,7 @@ fn view_card_ok(c: &Value) -> bool {
             || (str_of(get(c, "id")).is_some() && card_by_id(form.or(get(c, "id")))))
 }
 
-/// `iliacTable.js` `viewOk`: what the client's panel and cloth read off a view.
+/// `src/net/iliac/iliacTable.js` `viewOk`: what the client's panel and cloth read off a view.
 fn view_ok(v: Option<&Value>) -> bool {
     if !is_obj(v) {
         return false;
@@ -580,7 +580,7 @@ fn seat_or(x: Option<&Value>, none_null: bool) -> bool {
     is_num(x, 0.0) || is_num(x, 1.0) || (none_null && x == Some(&Value::Null))
 }
 
-/// `iliacTable.js` `eventOk`: an event of the room's, checked for the fields the panel reads off its kind.
+/// `src/net/iliac/iliacTable.js` `eventOk`: an event of the room's, checked for the fields the panel reads off its kind.
 fn iliac_event_ok(e: &Value) -> bool {
     if !is_obj(Some(e)) {
         return false;
@@ -609,7 +609,7 @@ fn name_or_none(v: Option<&Value>) -> bool {
     matches!(v, None | Some(Value::Null | Value::String(_)))
 }
 
-/// `iliacTable.js` `validIliacOut`: a relay's word from an Iliac table, true or false.
+/// `src/net/iliac/iliacTable.js` `validIliacOut`: a relay's word from an Iliac table, true or false.
 pub fn valid_iliac_out(m: &Value) -> Value {
     Value::Bool(iliac_out(m))
 }
@@ -682,7 +682,7 @@ const GAMBIT_OPS: [&str; 8] = ["sit", "stand", "ready", "unready", "act", "forfe
 const GAMBIT_CROWN_COUNT: f64 = 4.0;
 const WORD_MAX: usize = 40;
 const GAMBIT_RECEIPT_MAX: usize = 640;
-/// kingsGambit.js: the board, its tiles and the law's numbers.
+/// src/net/kingsGambit.js: the board, its tiles and the law's numbers.
 const KG_COLS: f64 = 15.0;
 const KG_ROWS: f64 = 13.0;
 const KG_TILE_FLOOR: f64 = 0.0;
@@ -696,20 +696,20 @@ const KG_ACTIONS_PER_TURN: f64 = 2.0;
 const KG_POTIONS_MAX: f64 = 9.0;
 const KG_KING_CLASSES: [f64; 2] = [145.0, 143.0];
 const GAMBIT_PIECES_MAX: usize = 2 * (KG_MAX_UNITS + 1);
-/// kingsGambit.js `rosterUnit`: the mobile types a recruitable unit is (the roster's ids).
+/// src/net/kingsGambit.js `rosterUnit`: the mobile types a recruitable unit is (the roster's ids).
 const KG_ROSTER_IDS: [f64; 46] = [
     0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0,
     21.0, 22.0, 23.0, 24.0, 25.0, 26.0, 27.0, 28.0, 29.0, 30.0, 31.0, 32.0, 33.0, 34.0, 35.0, 36.0, 37.0, 38.0, 40.0,
     41.0, 42.0, 128.0, 131.0, 141.0, 142.0,
 ];
-/// gambitStakes.js `GAMBIT_ONLINE_STAKES`.
+/// src/net/gambit/gambitStakes.js `GAMBIT_ONLINE_STAKES`.
 const GAMBIT_ONLINE_STAKES: [f64; 5] = [10.0, 50.0, 200.0, 1000.0, 5000.0];
 
 fn crown_ok(v: Option<&Value>) -> bool {
     int_in(v, 0.0, GAMBIT_CROWN_COUNT - 1.0)
 }
 
-/// `gambitTable.js` `cmdOk`: a command as the law reads it, its numbers in range, or None.
+/// `src/net/gambit/gambitTable.js` `cmdOk`: a command as the law reads it, its numbers in range, or None.
 fn cmd_ok(c: Option<&Value>) -> Option<Value> {
     if !is_obj(c) || !str_in(get_o(c, "type"), &KG_COMMANDS) {
         return None;
@@ -731,7 +731,7 @@ fn cmd_ok(c: Option<&Value>) -> Option<Value> {
     }
 }
 
-/// `gambitTable.js` `validGambitIn`: a client's word to a King's Gambit table, projected, or null.
+/// `src/net/gambit/gambitTable.js` `validGambitIn`: a client's word to a King's Gambit table, projected, or null.
 pub fn valid_gambit_in(m: &Value) -> Value {
     if !is_obj(Some(m)) || !str_in(get(m, "op"), &GAMBIT_OPS) || !table_ok(m) {
         return Value::Null;
@@ -793,7 +793,7 @@ pub fn valid_gambit_in(m: &Value) -> Value {
     }
 }
 
-/// `gambitTable.js` `eventOk`: an event of the room's, checked for the fields the panel reads off its kind.
+/// `src/net/gambit/gambitTable.js` `eventOk`: an event of the room's, checked for the fields the panel reads off its kind.
 fn gambit_event_ok(e: &Value) -> bool {
     if !is_obj(Some(e)) {
         return false;
@@ -827,7 +827,7 @@ fn gambit_event_ok(e: &Value) -> bool {
     }
 }
 
-/// `gambitTable.js` `validGambitState`: whether a game state is one the law could have minted.
+/// `src/net/gambit/gambitTable.js` `validGambitState`: whether a game state is one the law could have minted.
 fn valid_gambit_state(st: Option<&Value>) -> bool {
     let Some(st) = st.filter(|s| is_obj(Some(s))) else {
         return false;
@@ -903,7 +903,7 @@ fn valid_gambit_state(st: Option<&Value>) -> bool {
         || (is_obj(over) && seat_or(get_o(over, "winner"), false) && seat_or(get_o(over, "fallen"), false))
 }
 
-/// `gambitTable.js` `validGambitOut`: a relay's word from a King's Gambit table, true or false.
+/// `src/net/gambit/gambitTable.js` `validGambitOut`: a relay's word from a King's Gambit table, true or false.
 pub fn valid_gambit_out(m: &Value) -> Value {
     Value::Bool(gambit_out(m))
 }
@@ -1008,12 +1008,12 @@ const ARENA_SPECTATORS_MAX: f64 = 60.0;
 const ARENA_PRIVATE_MEMBERS_MAX: usize = 62;
 const ARENA_PRIVATE_HIST_MAX: usize = 20;
 
-/// arenaLaw.js `int`: the value when it is an integer in `lo..=hi`.
+/// src/net/arena/arenaLaw.js `int`: the value when it is an integer in `lo..=hi`.
 fn a_int(v: Option<&Value>, lo: f64, hi: f64) -> Option<&Value> {
     v.filter(|_| int_in(v, lo, hi))
 }
 
-/// arenaLaw.js `num`: the value when it is a finite number no bigger than `lim` either way.
+/// src/net/arena/arenaLaw.js `num`: the value when it is a finite number no bigger than `lim` either way.
 fn a_num(v: Option<&Value>, lim: f64) -> Option<&Value> {
     v.filter(|_| finite(v).is_some_and(|f| f.abs() <= lim))
 }
@@ -1059,7 +1059,7 @@ fn name_ok(v: Option<&Value>) -> bool {
     str_of(v).is_some_and(|s| (1..=40).contains(&js_len(s)) && !s.chars().any(|c| c < '\u{20}' || c == '\u{7f}'))
 }
 
-/// `arenaLaw.js` `validArenaIn`: a client's arena word, projected, or null.
+/// `src/net/arena/arenaLaw.js` `validArenaIn`: a client's arena word, projected, or null.
 pub fn valid_arena_in(m: &Value) -> Value {
     if !is_obj(Some(m)) || !str_in(get(m, "k"), &ARENA_IN_KINDS) {
         return Value::Null;
@@ -1274,7 +1274,7 @@ fn private_code(v: Option<&Value>) -> bool {
     str_of(v).is_some_and(|s| ascii_run(s, 6, 6, |b| b"ABCDEFGHJKMNPQRSTUVWXYZ23456789".contains(&b)))
 }
 
-/// `wire.js` `readArenaOut` (arenaLaw.js `validArenaOut`): a relay's arena word, projected, or null.
+/// `src/net/wire.js` `readArenaOut` (src/net/arena/arenaLaw.js `validArenaOut`): a relay's arena word, projected, or null.
 pub fn read_arena_out(m: &Value) -> Value {
     if !is_obj(Some(m)) || !str_in(get(m, "k"), &ARENA_OUT_KINDS) {
         return Value::Null;

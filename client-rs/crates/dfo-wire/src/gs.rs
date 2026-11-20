@@ -21,7 +21,7 @@ mod read;
 pub mod room;
 pub mod up;
 
-/// The most frames one input batch carries; a batch goes up every 50 ms (gsWire.js `IN_FRAMES_MAX`).
+/// The most frames one input batch carries; a batch goes up every 50 ms (src/net/gsWire.js `IN_FRAMES_MAX`).
 pub const IN_FRAMES_MAX: usize = 64;
 /// The longest frame the server replays, in seconds; a longer one is cut to it.
 pub const IN_DT_MAX: f64 = 0.25;
@@ -69,7 +69,7 @@ pub const GS_RISE_SAY_MS: u32 = 5000;
 pub const GS_VIT_MOST: f64 = 1_000_000.0;
 /// The guards' registries a report's claims name, coded from 1 by their place here.
 pub const GS_GUARD_REGISTRIES: [&str; 5] = ["lootPowers", "sigilSets", "martialPowers", "firmament", "arcanePowers"];
-/// The codes of a claim's other steps (gsWire.js `GS_DOOR_STEP`).
+/// The codes of a claim's other steps (src/net/gsWire.js `GS_DOOR_STEP`).
 pub mod door_step {
     /// Shield, and the points its pool took.
     pub const SHIELD: f64 = 6.0;
@@ -145,7 +145,7 @@ pub const SPELL_EFFECT_KEYS: [&str; 13] = [
 ];
 /// The most real effects a carried spell holds.
 pub const GS_CARRIED_EFFECTS_MAX: usize = 3;
-/// The most a carried effect's number may read (gsWire.js `CARRIED_NUMBER_MAX`).
+/// The most a carried effect's number may read (src/net/gsWire.js `CARRIED_NUMBER_MAX`).
 pub const CARRIED_NUMBER_MAX: f64 = 65535.0;
 /// The most a `gain` frame gives back.
 pub const GS_GAIN_MAX: f64 = 1_000_000.0;
@@ -167,7 +167,7 @@ pub const GS_LOOT_NUMBER_MAX: f64 = 99_999.0;
 pub const GS_LOOT_WORDS_MAX: usize = 64;
 /// The most containers' own lists one `loot` frame carries.
 pub const GS_LOOT_BASES_A_FRAME: usize = 16;
-/// A report's number and a count's word wrap at this (gsWire.js `VIT_WORD_MAX`).
+/// A report's number and a count's word wrap at this (src/net/gsWire.js `VIT_WORD_MAX`).
 pub const VIT_WORD_MAX: f64 = 2_147_483_648.0;
 /// The highest weapon template a shot or a hand names (`SHOT_TEMPLATE_MAX`).
 pub const SHOT_TEMPLATE_MAX: f64 = 1000.0;
@@ -178,59 +178,59 @@ pub const AIM_LENGTH_SLACK: f64 = 0.25;
 /// The longest technique id (`SHOT_TECHNIQUE_ID_MAX`).
 pub const SHOT_TECHNIQUE_ID_MAX: usize = 32;
 
-/// The laws gsWire.js reads from other files: wire.js, pvpVitals.js, roomLoot.js, loot.js and the rest.
+/// The laws src/net/gsWire.js reads from other files: src/net/wire.js, src/net/wild/pvpVitals.js, src/systems/roomLoot.js, loot.js and the rest.
 pub mod other {
-    /// wire.js `FOE_SEQ_MAX`: a room's encounter numbers.
+    /// src/net/wire.js `FOE_SEQ_MAX`: a room's encounter numbers.
     pub const FOE_SEQ_MAX: f64 = 1e9;
-    /// wire.js `FOE_LEVEL_MAX`.
+    /// src/net/wire.js `FOE_LEVEL_MAX`.
     pub const FOE_LEVEL_MAX: f64 = 100.0;
-    /// wire.js `FOE_TYPE_MAX`.
+    /// src/net/wire.js `FOE_TYPE_MAX`.
     pub const FOE_TYPE_MAX: f64 = 65535.0;
-    /// wire.js `HIT_POISON_MIN`.
+    /// src/net/wire.js `HIT_POISON_MIN`.
     pub const HIT_POISON_MIN: f64 = 128.0;
-    /// wire.js `HIT_POISON_MAX`.
+    /// src/net/wire.js `HIT_POISON_MAX`.
     pub const HIT_POISON_MAX: f64 = 139.0;
-    /// wire.js `DUEL_TEMPLATE_MAX`.
+    /// src/net/wire.js `DUEL_TEMPLATE_MAX`.
     pub const DUEL_TEMPLATE_MAX: f64 = 65535.0;
-    /// wire.js `MAX_LOOK_ITEMS`.
+    /// src/net/wire.js `MAX_LOOK_ITEMS`.
     pub const MAX_LOOK_ITEMS: usize = 27;
-    /// pvpVitals.js `DECLARE` potions: health, magicka, other.
+    /// src/net/wild/pvpVitals.js `DECLARE` potions: health, magicka, other.
     pub const DECLARE_POTIONS: [f64; 3] = [1.0, 2.0, 3.0];
-    /// pvpVitals.js `DECLARES_PER_REPORT`.
+    /// src/net/wild/pvpVitals.js `DECLARES_PER_REPORT`.
     pub const DECLARES_PER_REPORT: usize = 8;
-    /// armorMaterials.js `NUMBER_BODY_PARTS`.
+    /// src/systems/armorMaterials.js `NUMBER_BODY_PARTS`.
     pub const NUMBER_BODY_PARTS: f64 = 7.0;
-    /// roomLoot.js `ROOM_CLAIMS_MAX`.
+    /// src/systems/roomLoot.js `ROOM_CLAIMS_MAX`.
     pub const ROOM_CLAIMS_MAX: usize = 32;
     /// loot.js `LOOT_LIST_MAX`.
     pub const LOOT_LIST_MAX: f64 = 64.0;
     /// loot.js `LOOT_STACK_MAX`.
     pub const LOOT_STACK_MAX: f64 = 65535.0;
-    /// createItemRows.js `CREATE_ITEM_ROWS.length`.
+    /// src/systems/createItemRows.js `CREATE_ITEM_ROWS.length`.
     pub const CREATE_ITEM_ROWS_LEN: f64 = 29.0;
-    /// travelPace.js `PACE_STEPS`.
+    /// src/systems/travel/travelPace.js `PACE_STEPS`.
     pub const PACE_STEPS: [f64; 7] = [5.0, 10.0, 20.0, 30.0, 40.0, 60.0, 100.0];
-    /// travelThreat.js `JOURNEY_FOE_PACE`.
+    /// src/systems/travel/travelThreat.js `JOURNEY_FOE_PACE`.
     pub const JOURNEY_FOE_PACE: f64 = 5.0;
-    /// roomEncounters.js `REST_ASK_BAND_MAX`.
+    /// src/systems/dungeon/roomEncounters.js `REST_ASK_BAND_MAX`.
     pub const REST_ASK_BAND_MAX: f64 = 64.0;
-    /// roomEncounters.js `REST_ASK_POS_MAX`.
+    /// src/systems/dungeon/roomEncounters.js `REST_ASK_POS_MAX`.
     pub const REST_ASK_POS_MAX: f64 = 1e6;
-    /// sheetSlice.js `SHEET_WORN_MAX`.
+    /// src/net/realm/sheetSlice.js `SHEET_WORN_MAX`.
     pub const SHEET_WORN_MAX: usize = 64;
-    /// sheetSlice.js `SLOT_MAX`.
+    /// src/net/realm/sheetSlice.js `SLOT_MAX`.
     pub const SLOT_MAX: f64 = 63.0;
-    /// skillSoftcap.js `SKILL_HARD_CAP`.
+    /// src/systems/skillSoftcap.js `SKILL_HARD_CAP`.
     pub const SKILL_HARD_CAP: f64 = 200.0;
-    /// statMods.js `MAX_STAT_VALUE`.
+    /// src/systems/statMods.js `MAX_STAT_VALUE`.
     pub const MAX_STAT_VALUE: f64 = 100.0;
-    /// gsItemUses.js `GS_VIT_ITEMS`: the templates a report may name as used.
+    /// src/net/gsItemUses.js `GS_VIT_ITEMS`: the templates a report may name as used.
     pub const GS_VIT_ITEMS: [f64; 8] = [1703.0, 1704.0, 1605.0, 1608.0, 1609.0, 1610.0, 1611.0, 573.0];
-    /// gsPlaceUses.js `GS_VIT_PLACES`: heal, drink, recharge.
+    /// src/net/gsPlaceUses.js `GS_VIT_PLACES`: heal, drink, recharge.
     pub const GS_VIT_PLACES: [f64; 3] = [1.0, 2.0, 3.0];
 }
 
-/// gsDeedLaw.js, gsBashLaw.js, gsTripLaw.js, gsWear.js, gsSheet.js, gsAddress.js, gsPass.js limits.
+/// src/net/gsDeedLaw.js, src/net/gsBashLaw.js, src/net/gsTripLaw.js, src/net/gsWear.js, src/net/gsSheet.js, src/net/gsAddress.js, src/net/gsPass.js limits.
 pub mod laws {
     /// The most pieces one Identify pass names.
     pub const DEED_IDENTIFY_MOST: usize = 256;
@@ -290,13 +290,13 @@ pub mod door {
     pub const CLOSE_BAD_HELLO: u16 = 4001;
     /// A frame its reader refused (reason `bad <kind>`, `bad input` for `in`).
     pub const CLOSE_BAD_FRAME: u16 = 4002;
-    /// A room the server's reach does not hold (gsShadowHost.js `CLOSE_ROOM_SHUT`).
+    /// A room the server's reach does not hold (src/scenes/gsShadowHost.js `CLOSE_ROOM_SHUT`).
     pub const CLOSE_BAD_ROOM: u16 = 4003;
-    /// A room the server has no walls for: the client does not ask again (gsWire.js `CLOSE_NO_WALLS`).
+    /// A room the server has no walls for: the client does not ask again (src/net/gsWire.js `CLOSE_NO_WALLS`).
     pub const CLOSE_NO_WALLS: u16 = 4004;
-    /// A page of another build than the server's (pageBuild.js `CLOSE_OLD_PAGE`).
+    /// A page of another build than the server's (src/net/pageBuild.js `CLOSE_OLD_PAGE`).
     pub const CLOSE_OLD_PAGE: u16 = 4005;
-    /// The reason that close carries (pageBuild.js `OLD_PAGE_WORD`).
+    /// The reason that close carries (src/net/pageBuild.js `OLD_PAGE_WORD`).
     pub const OLD_PAGE_WORD: &str = "this game is out of date: a new version is loading";
     /// A newer socket took this character's seat (rooms.js `CLOSE_REPLACED`).
     pub const CLOSE_REPLACED: u16 = 4100;
@@ -304,6 +304,6 @@ pub mod door {
     pub const CLOSE_FAULT: u16 = 1011;
     /// A room that failed, or its worker lost (rooms.js `CLOSE_ROOM_FAILED`, pool.js `CLOSE_WORKER_LOST`).
     pub const CLOSE_ROOM_FAILED: u16 = 1012;
-    /// The client leaving a room (gsShadowHost.js `ws.close(1000, 'leaving')`).
+    /// The client leaving a room (src/scenes/gsShadowHost.js `ws.close(1000, 'leaving')`).
     pub const CLOSE_LEAVING: u16 = 1000;
 }

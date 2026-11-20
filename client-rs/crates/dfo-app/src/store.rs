@@ -1,7 +1,7 @@
 //! The client's own settings, kept on this computer: the settings screen's store (DFU's `[Section] Key` values, the
 //! Features rows' prefs) and the pause window's volumes, written as `key=value` lines to `settings.txt` in the
-//! config folder. The law that words and steps each row is the JS's (settingsLaw.js `widgetFor`, `formatValue`,
-//! `stepValue`, `blockedReason`; settingsCopy.js's labels and help), generated into settings_law.json by
+//! config folder. The law that words and steps each row is the JS's (src/ui/settings/settingsLaw.js `widgetFor`, `formatValue`,
+//! `stepValue`, `blockedReason`; src/ui/settings/settingsCopy.js's labels and help), generated into settings_law.json by
 //! tools/settings-law.mjs. These are the player's own choices: no game outcome reads them.
 
 use std::collections::{BTreeMap, HashMap};

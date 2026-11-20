@@ -23,7 +23,7 @@ pub const LED_ASK_AGAIN_MS: f64 = 2000.0;
 pub const LED_ASK_AGAIN_MOST_MS: f64 = 30_000.0;
 /// `LED_ASK_LOST_MS`: an ask with no answer this long is taken as refused.
 pub const LED_ASK_LOST_MS: f64 = 5000.0;
-/// `ledStandLaw.js` LED_STAND_M: the server stands a foe this near its asker's body at most.
+/// `src/net/ledStandLaw.js` LED_STAND_M: the server stands a foe this near its asker's body at most.
 pub const LED_STAND_M: f64 = 250.0;
 /// The fate a held revenant's page tells the server: it rose for a last stand, or knelt.
 const FATE_STAND: i64 = 1;
@@ -162,9 +162,9 @@ pub enum LedEvent {
         /// The frame.
         frame: Value,
     },
-    /// A held foe's blow at another, the server's verdict (`gsMaulHost.js`).
+    /// A held foe's blow at another, the server's verdict (`src/scenes/gsMaulHost.js`).
     Maul(Value),
-    /// A `loot` frame for my held foes' bodies (`gsBodyHost.js`).
+    /// A `loot` frame for my held foes' bodies (`src/scenes/gsBodyHost.js`).
     Loot(Value),
 }
 
@@ -475,7 +475,7 @@ impl LedHost {
 
     /// `door.struck` / `door.sent`: my swing reached a held foe; the blow goes up unrolled.
     ///
-    /// shortcut: the swing's number and terms (gsBlowHost.js sendServedSwing) are the blow host's, not ported; the
+    /// shortcut: the swing's number and terms (src/scenes/gsBlowHost.js sendServedSwing) are the blow host's, not ported; the
     /// frame goes as sendServedSwing sends one with no swing kept.
     pub fn hit(&self, key: u64, send: Send) -> bool {
         if !self.held(key) {

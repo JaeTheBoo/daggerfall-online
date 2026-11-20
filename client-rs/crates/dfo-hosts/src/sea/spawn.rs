@@ -1,4 +1,4 @@
-//! A Come Sail Away boat, built (systems/comeSailAway/comeSailAwayBoat.js `spawnBoat`, the mod's SpawnBoat,
+//! A Come Sail Away boat, built (src/systems/comeSailAway/comeSailAwayBoat.js `spawnBoat`, the mod's SpawnBoat,
 //! ApplyBoatVariant / ReinitializeBoat / SetBoatVariant, SetupBillboardHelper / AddBillboardLight / SetupModelHelper
 //! / SetLights and GetBoatTransforms, and `boatAssetNeeds`) over dfo-scene's prefab tree: the GameObjects and
 //! Transforms the C# makes and walks, by the names it walks them by.
@@ -8,7 +8,7 @@
 //! them in ([`SpawnCtx`]), loaded first ([`boat_asset_needs`]), so the spawn runs straight through as the C# does.
 //! [`spawn_into`] builds a boat in a [`BoatPool`]'s tree and adds her to the pool.
 //!
-//! Departures: the Animators' and particle systems' runtimes (world/unityAnimator.js, unityParticles.js) are not
+//! Departures: the Animators' and particle systems' runtimes (src/world/unityAnimator.js, src/world/unityParticles.js) are not
 //! ported, so no runtime is attached as a prefab is instanced and the sails are not stowed (CrossFade("Stowed")): the
 //! sail, wake, flag, rudder and oar objects are kept by their nodes. The audio sources are records only.
 
@@ -113,7 +113,7 @@ impl ModPrefabs {
     }
 }
 
-/// What a spawn reads from the world (comeSailAwayBoat.js `ctx`): the mod's prefabs, the player's pose (Unity
+/// What a spawn reads from the world (src/systems/comeSailAway/comeSailAwayBoat.js `ctx`): the mod's prefabs, the player's pose (Unity
 /// space: position and rotation), a flat's scaled size (Summary.Size) and a classic model's vertex box (min, max).
 pub struct SpawnCtx<'a> {
     pub prefabs: &'a ModPrefabs,

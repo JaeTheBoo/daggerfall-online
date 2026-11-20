@@ -232,7 +232,7 @@ pub fn skills_ready_to_improve(e: &Character) -> Option<Vec<usize>> {
 }
 
 /// `countReadyToImprove(entity, { now })`: how many skills the next raise will raise; 0 while the raise wait
-/// runs, the character's own or the home's (`held_wait_ms`, heldWaits.js's `heldWaitMs('raise')`).
+/// runs, the character's own or the home's (`held_wait_ms`, src/systems/heldWaits.js's `heldWaitMs('raise')`).
 pub fn count_ready_to_improve(e: &Character, now: Option<f64>, held_wait_ms: f64) -> Option<usize> {
     if !e.chargen_done || e.skill_uses.is_none() || skill_check_wait(e, now) > 0.0 {
         return Some(0);

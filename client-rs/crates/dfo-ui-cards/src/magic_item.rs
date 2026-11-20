@@ -1,8 +1,8 @@
-//! DFU's use-magic-item window (useMagicItemWindow.js): the usable items (cast-when-used enchantments and potions,
+//! DFU's use-magic-item window (src/ui/useMagicItemWindow.js): the usable items (cast-when-used enchantments and potions,
 //! filtered by the caller with the item rules) in a DaggerfallListPickerWindow over PICK00I0. Escape or the
 //! UseMagicItem key closes it on the key's release. A pick answers [`MagicItemRequest::Use`].
 //!
-//! The list picker here is the classic one (listPicker.js's layout, colours and keys) without the enhanced skin's
+//! The list picker here is the classic one (src/ui/listPicker.js's layout, colours and keys) without the enhanced skin's
 //! DOM picker.
 
 use dfo_ui::hud::Art;

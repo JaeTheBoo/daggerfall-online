@@ -1,10 +1,10 @@
 //! The world map's and the compass's marks past quests: the raids (`src/ui/eventMapMarks.js`: a town under attack,
-//! its tip, the tip's place beside the pointer), the fissures (`fissureMapMark.js`, read as raid marks with their
-//! heart), the sea serpent's ink (`serpentMapMark.js`), the gathering nodes and fires on the compass
-//! (`nodeMarks.js`), the boats (`boatMarks.js`) and the ore tip (`oreMapTip.js`).
+//! its tip, the tip's place beside the pointer), the fissures (`src/ui/fissureMapMark.js`, read as raid marks with their
+//! heart), the sea serpent's ink (`src/ui/serpentMapMark.js`), the gathering nodes and fires on the compass
+//! (`src/ui/nodeMarks.js`), the boats (`src/ui/boatMarks.js`) and the ore tip (`src/ui/oreMapTip.js`).
 //!
 //! Whether a raid is on, how many it must drive off, the ore tables, a region's signature and a fact's witnesses are
-//! the rules' (raidingParties.js, nodeLaw.js): the host hands their answers in. The marks are words, colours and
+//! the rules' (src/systems/raidingParties.js, src/net/nodeLaw.js): the host hands their answers in. The marks are words, colours and
 //! points; the map and compass draw them.
 
 use crate::quest::Tip;

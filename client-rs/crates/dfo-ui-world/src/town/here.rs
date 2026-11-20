@@ -3,7 +3,7 @@
 //! home marks' trader flags. The window itself is [`super::sheet`] or dfo-ui's classic automap, picked by
 //! [`super::door::town_map_door`].
 //!
-//! Left to the caller (dfo-app): the town's building summaries and quest-name stamps (world/buildingSummaries.js,
+//! Left to the caller (dfo-app): the town's building summaries and quest-name stamps (src/world/buildingSummaries.js,
 //! the quest machine), switching the Morrowind view to first person, and asking the homes and traders of the town.
 
 use super::nameplates::WORLD_PER_PX;

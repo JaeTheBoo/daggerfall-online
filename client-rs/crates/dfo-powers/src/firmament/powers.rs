@@ -1,4 +1,4 @@
-//! What the Firmament does (firmamentPowers.js): the stars' channels laid on a character's sheet, a weapon blow, a
+//! What the Firmament does (src/systems/firmamentPowers.js): the stars' channels laid on a character's sheet, a weapon blow, a
 //! spell, what lands on the character, a kill, the magic round and the online layer. The JS registers these on the
 //! game's seams and reads the entity itself; here each rule takes what it reads as plain inputs, and the host wires
 //! it to its own seams.

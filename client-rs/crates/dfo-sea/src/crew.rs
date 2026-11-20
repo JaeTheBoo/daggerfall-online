@@ -1,14 +1,14 @@
 //! A player's crew as people (`src/systems/naval/shipCrew.js`) and a ship's crew at their work on her deck
-//! (`src/systems/naval/crewLife.js`), with the leaves they lean on (`navalBoarding.js` `MOBILE`, `MUSTERS`, `musterOf`;
-//! `navalDeck.js` `mainLevel`, `DECK_STEP`, `FLIGHT_OVER`; `shipWatch.js` `watchCount`). Bit for bit with the JS.
+//! (`src/systems/naval/crewLife.js`), with the leaves they lean on (`src/systems/naval/navalBoarding.js` `MOBILE`, `MUSTERS`, `musterOf`;
+//! `src/systems/naval/navalDeck.js` `mainLevel`, `DECK_STEP`, `FLIGHT_OVER`; `src/systems/naval/shipWatch.js` `watchCount`). Bit for bit with the JS.
 //!
 //! Two things stay outside: a hand's NAME (`handName`: DFU's NameHelper over the name banks, not ported here - the
 //! caller names each hire, and [`hand_name_seed`] gives the DFRandom seed the JS draws it on), and the DECK itself
-//! (`navalDeck.js` `deckOf`: its cells, spots, walks and rail) - a crew asks its questions through [`Deck`].
+//! (`src/systems/naval/navalDeck.js` `deckOf`: its cells, spots, walks and rail) - a crew asks its questions through [`Deck`].
 //!
-//! The client decides (`crewLife.js` `createCrewLife`): every crew's walks, talks, songs and lines are drawn on the
+//! The client decides (`src/systems/naval/crewLife.js` `createCrewLife`): every crew's walks, talks, songs and lines are drawn on the
 //! client off the ship's seed, so every client draws the same crew; none of it touches a fight's outcome. The spirits
-//! (`shipCrew.js` `createShipCrew`) do: they nudge the guns' reload, the mending and a boarding's hands, and live in the
+//! (`src/systems/naval/shipCrew.js` `createShipCrew`) do: they nudge the guns' reload, the mending and a boarding's hands, and live in the
 //! player's save.
 
 use std::collections::{BTreeMap, HashSet};
@@ -21,9 +21,9 @@ use crate::js::{num, round, to_int32, Mulberry32};
 const PI: f64 = std::f64::consts::PI;
 const TAU: f64 = PI * 2.0;
 
-// ── leaves: navalBoarding.js, navalDeck.js, shipWatch.js ─────────────────────────────────────────────────────────────
+// ── leaves: src/systems/naval/navalBoarding.js, src/systems/naval/navalDeck.js, src/systems/naval/shipWatch.js ─────────────────────────────────────────────────────────────
 
-/// DFU's MobileTypes for the musters (`navalBoarding.js` `MOBILE`).
+/// DFU's MobileTypes for the musters (`src/systems/naval/navalBoarding.js` `MOBILE`).
 pub mod mobile {
     pub const SPELLSWORD: f64 = 129.0;
     pub const BATTLE_MAGE: f64 = 130.0;
@@ -63,7 +63,7 @@ pub const MUSTER_MIN: f64 = 3.0;
 pub const MUSTER_MAX: f64 = 12.0;
 pub const CREW_PER_HAND: f64 = 6.0;
 
-/// Who a ship sends to her rail, by faction: `(faction, men, captain)` (`navalBoarding.js` `MUSTERS`).
+/// Who a ship sends to her rail, by faction: `(faction, men, captain)` (`src/systems/naval/navalBoarding.js` `MUSTERS`).
 pub const MUSTERS: [(&str, &[f64], f64); 3] = [
     (
         "pirate",
@@ -94,7 +94,7 @@ pub struct ShipClass {
     pub boarders: f64,
 }
 
-/// `navalBoarding.js` `clamp`: a NaN passes through.
+/// `src/systems/naval/navalBoarding.js` `clamp`: a NaN passes through.
 fn pass_clamp(v: f64, lo: f64, hi: f64) -> f64 {
     if v < lo {
         lo
@@ -118,11 +118,11 @@ pub fn muster_of(class: &ShipClass, crew_share: f64) -> (f64, Vec<f64>) {
     (*captain, out)
 }
 
-/// `navalDeck.js` `DECK_STEP`, `FLIGHT_OVER`.
+/// `src/systems/naval/navalDeck.js` `DECK_STEP`, `FLIGHT_OVER`.
 pub const DECK_STEP: f64 = 0.4;
 pub const FLIGHT_OVER: f64 = 1.0;
 
-/// `shipWatch.js` `watchCount`: her watch by night, a third of her crew.
+/// `src/systems/naval/shipWatch.js` `watchCount`: her watch by night, a third of her crew.
 pub fn watch_count(n: f64) -> f64 {
     if n > 0.0 {
         max(1.0, ceil(n / 3.0))
@@ -131,7 +131,7 @@ pub fn watch_count(n: f64) -> f64 {
     }
 }
 
-// ── shipCrew.js ──────────────────────────────────────────────────────────────────────────────────────────────────────
+// ── src/systems/naval/shipCrew.js ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
 pub const MORALE_START: f64 = 60.0;
 pub const MORALE_MAX: f64 = 100.0;
@@ -198,7 +198,7 @@ pub fn spirits_of(m: f64) -> Spirits {
     SPIRITS.iter().copied().find(|s| m >= s.at).unwrap_or(SPIRITS[4])
 }
 
-/// `shipCrew.js` `clamp`: `Math.max(lo, Math.min(hi, v))`.
+/// `src/systems/naval/shipCrew.js` `clamp`: `Math.max(lo, Math.min(hi, v))`.
 fn clamp(v: f64, lo: f64, hi: f64) -> f64 {
     max(lo, min(hi, v))
 }
@@ -869,7 +869,7 @@ impl ShipCrew {
     }
 }
 
-// ── crewLife.js: the roster ──────────────────────────────────────────────────────────────────────────────────────────
+// ── src/systems/naval/crewLife.js: the roster ──────────────────────────────────────────────────────────────────────────────────────────
 
 pub const CREW_WALK: f64 = 1.2;
 pub const CREW_HURRY: f64 = 2.4;
@@ -972,7 +972,7 @@ pub fn crew_roster(hull: f64, seed: u32, class: Option<&ShipClass>, crew_share: 
         .collect()
 }
 
-// ── crewLife.js: what they say ───────────────────────────────────────────────────────────────────────────────────────
+// ── src/systems/naval/crewLife.js: what they say ───────────────────────────────────────────────────────────────────────────────────────
 
 /// A man's own words, by what the ship is about and by her trade.
 pub const CREW_BLURBS: [(&str, &[&str]); 11] = [
@@ -1156,12 +1156,12 @@ pub fn sung(text: &str) -> String {
     format!("♪ {text} ♪")
 }
 
-// ── crewLife.js: the deck a crew stands on ───────────────────────────────────────────────────────────────────────────
+// ── src/systems/naval/crewLife.js: the deck a crew stands on ───────────────────────────────────────────────────────────────────────────
 
 /// A point in her deck's frame.
 pub type P3 = [f64; 3];
 
-/// Her deck's cells, as `navalDeck.js` `deckOf` keeps them (`y` NaN off her deck).
+/// Her deck's cells, as `src/systems/naval/navalDeck.js` `deckOf` keeps them (`y` NaN off her deck).
 #[derive(Debug, Clone, Copy)]
 pub struct DeckCells<'a> {
     pub cell: f64,
@@ -1170,7 +1170,7 @@ pub struct DeckCells<'a> {
     pub y: &'a [f64],
 }
 
-/// The questions a crew asks of her deck (`navalDeck.js` `deckOf`'s answers). A level of NaN is none asked.
+/// The questions a crew asks of her deck (`src/systems/naval/navalDeck.js` `deckOf`'s answers). A level of NaN is none asked.
 pub trait Deck {
     /// How many cells are deck.
     fn count(&self) -> usize;
@@ -1186,7 +1186,7 @@ pub trait Deck {
     fn path(&mut self, a: [f64; 2], b: [f64; 2]) -> Option<Vec<P3>>;
 }
 
-/// `navalDeck.js` `mainLevel`: the median of her deck's cells, 0 for none.
+/// `src/systems/naval/navalDeck.js` `mainLevel`: the median of her deck's cells, 0 for none.
 pub fn main_level(c: &DeckCells) -> f64 {
     let mut ys: Vec<f64> = c.y.iter().copied().filter(|v| !v.is_nan()).collect();
     dfo_js::sort_by(&mut ys, |a, b| a - b);
@@ -1214,7 +1214,7 @@ pub fn deck_extent_z(c: &DeckCells, count: usize, level: f64) -> Option<[f64; 2]
     Some([lo, hi])
 }
 
-// ── crewLife.js: the crew at their work ──────────────────────────────────────────────────────────────────────────────
+// ── src/systems/naval/crewLife.js: the crew at their work ──────────────────────────────────────────────────────────────────────────────
 
 /// What a man is about.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

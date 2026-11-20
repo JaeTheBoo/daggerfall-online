@@ -8,7 +8,7 @@ use std::f64::consts::PI;
 
 type V3 = [f64; 3];
 
-/// parkour.js PARKOUR_BODY_RADIUS, PARKOUR_UP_GAP (= PARKOUR_HANG_GAP), PARKOUR_LIP_FOLLOW.
+/// src/player/parkour.js PARKOUR_BODY_RADIUS, PARKOUR_UP_GAP (= PARKOUR_HANG_GAP), PARKOUR_LIP_FOLLOW.
 const BODY_RADIUS: f64 = 0.35;
 const UP_GAP: f64 = 0.04;
 const LIP_FOLLOW: f64 = 0.15;
@@ -113,7 +113,7 @@ fn lat_of(right: bool) -> f64 {
     }
 }
 
-/// climbPose.js wallFrame: the wall's frame from its normal.
+/// src/player/climb/climbPose.js wallFrame: the wall's frame from its normal.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct WallFrame {
     pub n: V3,
@@ -135,7 +135,7 @@ pub struct Gait {
     pub cycle: f64,
 }
 
-/// climbPose.js gait.
+/// src/player/climb/climbPose.js gait.
 pub fn gait(travel: f64, stride: f64, phase: f64, duty: f64) -> Gait {
     let u = travel / stride - phase;
     let k = floor(u);
@@ -147,7 +147,7 @@ pub fn gait(travel: f64, stride: f64, phase: f64, duty: f64) -> Gait {
     Gait { anchor: centre, next: centre + stride, swing: (f - duty) / (1.0 - duty), cycle: k }
 }
 
-/// climbPose.js shimmyGait.
+/// src/player/climb/climbPose.js shimmyGait.
 pub fn shimmy_gait(travel: f64, stride: f64, centre: f64, width: f64) -> Gait {
     let v = (travel - (centre - width / 2.0)) / stride;
     let j = floor(v);
@@ -217,7 +217,7 @@ pub struct MoveStart {
     pub normal: Option<V3>,
 }
 
-/// climbPose.js climbRigInput's answer: the climb's snapshot for one body.
+/// src/player/climb/climbPose.js climbRigInput's answer: the climb's snapshot for one body.
 #[derive(Clone, Debug)]
 pub struct RigInput<'a> {
     pub feet: V3,
@@ -234,7 +234,7 @@ pub struct RigInput<'a> {
     pub flight: Option<(V3, f64)>,
 }
 
-/// climbPose.js climbRigInput: the own body's climb this frame, or None off the wall, out of a move and a flight.
+/// src/player/climb/climbPose.js climbRigInput: the own body's climb this frame, or None off the wall, out of a move and a flight.
 pub fn climb_rig_input<'a>(m: &ClimbFrame<'a>, view_yaw: f64) -> Option<RigInput<'a>> {
     let mv = m.mv;
     let on_wall = m.on_wall;
@@ -266,7 +266,7 @@ pub fn climb_rig_input<'a>(m: &ClimbFrame<'a>, view_yaw: f64) -> Option<RigInput
     })
 }
 
-/// climbPose.js ClimbPose.
+/// src/player/climb/climbPose.js ClimbPose.
 #[derive(Clone, Debug)]
 pub struct ClimbPose {
     pub t: f64,
@@ -1053,7 +1053,7 @@ fn hang_lip(m: &ClimbMove, c: &RigInput) -> f64 {
     m.hang.and_then(|h| h.1).or(c.lip_y).unwrap_or(0.0)
 }
 
-/// climbPose.js _fitDown: the most the body may be let down, less what the floor leaves.
+/// src/player/climb/climbPose.js _fitDown: the most the body may be let down, less what the floor leaves.
 fn fit_down(c: &RigInput, most: f64) -> f64 {
     let gap = if c.floor_gap.is_finite() { c.floor_gap - FLOOR_CLEAR } else { f64::INFINITY };
     max(0.0, min(most, gap))

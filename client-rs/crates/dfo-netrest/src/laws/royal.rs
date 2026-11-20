@@ -1,4 +1,4 @@
-//! `royalLink.js`: the Royal Tourney's room words folded into what this page knows, and what the HUD says of it. The
+//! `src/net/royalLink.js`: the Royal Tourney's room words folded into what this page knows, and what the HUD says of it. The
 //! room referees every bout; this only shows it.
 //!
 //! Full paths of the JS this module ports: `src/net/royalLink.js`.
@@ -8,11 +8,11 @@ use serde_json::Value;
 use super::util::{text_of, truthy};
 use crate::js::{grouped, jsmath, num_str, round};
 
-/// `siegeRef.js` ROYAL_RING.askMs: how long a challenge stands.
+/// `src/net/siege/siegeRef.js` ROYAL_RING.askMs: how long a challenge stands.
 pub const ROYAL_ASK_MS: f64 = 30_000.0;
-/// `royalLink.js` ROYAL_HUD_ROWS.
+/// `src/net/royalLink.js` ROYAL_HUD_ROWS.
 pub const ROYAL_HUD_ROWS: usize = 5;
-/// `royalLink.js` ROYAL_LAST_SHOWN_MS.
+/// `src/net/royalLink.js` ROYAL_LAST_SHOWN_MS.
 pub const ROYAL_LAST_SHOWN_MS: f64 = 10_000.0;
 
 /// A contender's vitality.
@@ -56,7 +56,7 @@ pub struct BoutEnd {
     pub at: f64,
 }
 
-/// `royalLink.js` RoyalState: what this page knows of the Tourney. Keyed lists keep JS's object key order.
+/// `src/net/royalLink.js` RoyalState: what this page knows of the Tourney. Keyed lists keep JS's object key order.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct RoyalState {
     /// Each contender's vitality.
@@ -101,7 +101,7 @@ fn num(v: &Value) -> f64 {
     v.as_f64().unwrap_or(f64::NAN)
 }
 
-/// `royalLink.js` `foldRoyal(s, g, now)`: one room word folded in.
+/// `src/net/royalLink.js` `foldRoyal(s, g, now)`: one room word folded in.
 pub fn fold_royal(s: &mut RoyalState, g: &Value, now: f64) {
     if !truthy(Some(g)) {
         return;
@@ -147,7 +147,7 @@ pub fn fold_royal(s: &mut RoyalState, g: &Value, now: f64) {
     s.heard_at = now;
 }
 
-/// `royalLink.js` `royalAskStands(s, id, now)`: whether a challenge at this player still stands.
+/// `src/net/royalLink.js` `royalAskStands(s, id, now)`: whether a challenge at this player still stands.
 pub fn royal_ask_stands(s: &RoyalState, id: &str, now: f64) -> bool {
     s.asks.iter().find(|(k, _)| k == id).is_some_and(|(_, at)| at.is_finite() && now - at <= ROYAL_ASK_MS)
 }
@@ -188,7 +188,7 @@ pub struct RoyalHud {
     pub own: Vec<String>,
 }
 
-/// `royalLink.js` `royalHudModel(s, t, me, now, { watching, name })`: the siege HUD's shape for the Tourney.
+/// `src/net/royalLink.js` `royalHudModel(s, t, me, now, { watching, name })`: the siege HUD's shape for the Tourney.
 pub fn royal_hud_model(
     s: &RoyalState,
     t: &Tourney,

@@ -1,8 +1,8 @@
-//! The gate night's other lines: the Vanguard's (scenes/gate/gateVanguard.js) and the Sundering's
-//! (scenes/gate/gateFlame.js SUNDER_TEXT), each the event and its order. The Flame's body, blows and sounds wait on
-//! world/gate/gateBoss.js's port (its act, frame and glow).
+//! The gate night's other lines: the Vanguard's (src/scenes/gate/gateVanguard.js) and the Sundering's
+//! (src/scenes/gate/gateFlame.js SUNDER_TEXT), each the event and its order. The Flame's body, blows and sounds wait on
+//! src/world/gate/gateBoss.js's port (its act, frame and glow).
 
-/// net/gate/gateBrain.js VG_WORD: the Vanguard's word kinds.
+/// src/net/gate/gateBrain.js VG_WORD: the Vanguard's word kinds.
 pub mod vg_word {
     pub const WAVE: u8 = 0;
     pub const CLEAR: u8 = 1;

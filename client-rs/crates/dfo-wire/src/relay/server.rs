@@ -154,7 +154,7 @@ pub enum RelayToClient {
     /// Homes that moved (`validHomeFrame`).
     #[serde(rename = "home")]
     Home(Body),
-    /// Yard cells that moved (`yardWordLaw.js validYardFrame`).
+    /// Yard cells that moved (`src/net/yardWordLaw.js validYardFrame`).
     #[serde(rename = "yard")]
     Yard(Body),
     /// A player's Renown rose.
@@ -335,7 +335,7 @@ fn says(v: Option<&Value>) -> bool {
 }
 
 /// What the client's reader asks of a kind's body before it hands it on, whatever room it stands in: the arm's own
-/// law (`_frame` in online.js). A frame one of these refuses is dropped in every room.
+/// law (`_frame` in src/net/online.js). A frame one of these refuses is dropped in every room.
 fn body_ok(t: &str, m: &Body) -> bool {
     use law::{core, directed, events, hub, peers, realms, tables};
     let whole = Value::Object(m.clone());
@@ -398,7 +398,7 @@ fn body_ok(t: &str, m: &Body) -> bool {
         "maul" => yes(&hub::read_maul_proof(&field("p"))),
         "renown" => id_ok && yes(&peers::read_renown(&whole)),
         "guild" => id_ok,
-        // restartSoon.js restartSecondsOk: told 5 to 900 seconds ahead
+        // src/net/restartSoon.js restartSecondsOk: told 5 to 900 seconds ahead
         "restart" => safe_int(m.get("s")).is_some_and(|s| (5..=900).contains(&s)),
         "pose" => id_ok && yes(&core::valid_pose(&field("p"))),
         "chat" if m.get("ch").and_then(Value::as_str) == Some("staff") => safe_int(m.get("sl")).is_some_and(|n| n > 0),

@@ -11,7 +11,7 @@ pub use crate::account::door::{Ask, Door, Who};
 use crate::account::jsops::*;
 use serde_json::Value;
 
-/// cloudSaves.js slotPath.
+/// src/systems/cloudSaves.js slotPath.
 fn slot_path(character_id: &Value, save_name: &Value, part: Option<&str>) -> String {
     let mut p =
         format!("/v1/saves/{}/{}", encode_uri_component(&arg(character_id)), encode_uri_component(&arg(save_name)));

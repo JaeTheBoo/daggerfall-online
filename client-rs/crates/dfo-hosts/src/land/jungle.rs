@@ -46,7 +46,7 @@ pub struct HazeIn<'a> {
     pub canopy_depth: Option<f64>,
     /// The eye's height over the ground under it (the canopy fades as one climbs out of it).
     pub over_ground: f64,
-    /// The ground under the focus as the haze lies on it (jungleHost.js groundUnder), scene height.
+    /// The ground under the focus as the haze lies on it (src/scenes/jungleHost.js groundUnder), scene height.
     pub ground_under: f64,
     /// The floating origin's height (the scene's compensation).
     pub cy: f64,

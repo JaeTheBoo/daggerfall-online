@@ -257,7 +257,7 @@ mod tests {
 
     #[test]
     fn twenty_frames_match_a_node_run_of_the_js() {
-        // windfallParticles.js WindfallParticles(null, { random: seq }) stepped 20 x 0.05 s on these flows
+        // src/render/windfallParticles.js WindfallParticles(null, { random: seq }) stepped 20 x 0.05 s on these flows
         let mut p = WindfallParticles::default();
         let mut r = seq();
         let mut flows = [Flow::default(), Flow::default(), Flow::default()];

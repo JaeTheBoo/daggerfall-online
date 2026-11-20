@@ -1,4 +1,4 @@
-//! The Eltheric Ocean's ground (world/ethericSea.js): its own box far north of the continent's frame, open water
+//! The Eltheric Ocean's ground (src/world/ethericSea.js): its own box far north of the continent's frame, open water
 //! with one isle at most in each 10-pixel cell, laid by a hash of the cell. [`EtherWoods`] composes it over the ground
 //! it is handed, as etherWoods does, and [`ether_climate`] its climates.
 //!

@@ -1,4 +1,4 @@
-//! What an outcome pays, the client's half (`qlRewards.js`): the gold's factor, the tier's step, the reward's seed,
+//! What an outcome pays, the client's half (`src/systems/questlines/qlRewards.js`): the gold's factor, the tier's step, the reward's seed,
 //! the gold still owed at the end and the standing moved. The three pieces of gear themselves are the item system's
 //! roll ([`crate::World::roll_reward_choice`]): this crate hands it the seed, level, tier and named piece.
 

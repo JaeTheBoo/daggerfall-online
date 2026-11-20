@@ -1,5 +1,5 @@
-//! The snow on the ground about the player, as it is drawn (scenes/snowCoverHost.js, with the CPU half of
-//! render/snowCoverGlsl.js). The snow lane's pack (dfo-travel `snowpack`) says where the snowlines lie; this module
+//! The snow on the ground about the player, as it is drawn (src/scenes/snowCoverHost.js, with the CPU half of
+//! src/render/snowCoverGlsl.js). The snow lane's pack (dfo-travel `snowpack`) says where the snowlines lie; this module
 //! holds the window of lines about the player, eases the shown lines toward the pack's, packs them into the frame's
 //! texture, and answers what the ground, a flat, the grass and the feet show. It decides no outcome.
 //!
@@ -19,9 +19,9 @@ pub const RADIUS: i32 = 5;
 pub const SIDE: i32 = 2 * RADIUS + 1;
 pub const EASE_S: f64 = 0.6;
 pub const WINTER: f64 = 0.5;
-/// A map pixel's side in metres (terrainSampler.js TERRAIN_SIZE).
+/// A map pixel's side in metres (src/world/terrain/terrainSampler.js TERRAIN_SIZE).
 pub const PIXEL_M: f64 = 819.2;
-/// snowCoverGlsl.js SNOW_TILE_ROW0: the ecotone's frame, a pixel's first tile north is (row0 - py) x 128.
+/// src/render/snowCoverGlsl.js SNOW_TILE_ROW0: the ecotone's frame, a pixel's first tile north is (row0 - py) x 128.
 pub const SNOW_TILE_ROW0: i32 = 512;
 /// A world tile (m): the patches' lattice.
 pub const SNOW_TILE_M: f64 = 6.4;
@@ -79,7 +79,7 @@ pub fn twin_layers(summer: &[Layer], winter: &[Layer]) -> Vec<Layer> {
     summer.iter().chain(winter).map(fit).collect()
 }
 
-// ---- the ground's cover as drawn, on the CPU (snowCoverGlsl.js) ----
+// ---- the ground's cover as drawn, on the CPU (src/render/snowCoverGlsl.js) ----
 
 const PATCH: [(f64, f64); 3] = [(1.0, 0.35), (4.0, 0.4), (16.0, 0.25)];
 const EDGE: f64 = 0.07;
@@ -133,7 +133,7 @@ pub fn snow_cover_at(cover: f64, lx: f64, lz: f64, ox: f64, oz: f64) -> f64 {
     smooth(-EDGE, EDGE, -EDGE + (1.0 + 2.0 * EDGE) * cover - p)
 }
 
-/// ecotone.js ecoOrigin: a pixel's first world tile on each axis.
+/// src/world/ecotone.js ecoOrigin: a pixel's first world tile on each axis.
 pub fn eco_origin(px: i32, py: i32) -> [f64; 2] {
     [px as f64 * 128.0, (SNOW_TILE_ROW0 - py) as f64 * 128.0]
 }
@@ -158,7 +158,7 @@ pub struct Lines {
     pub cap: f64,
 }
 
-/// The frame's snow for the renderer (renderer.js setSnowFrame): the window's shown lines as one RGBA float texture
+/// The frame's snow for the renderer (src/render/renderer.js setSnowFrame): the window's shown lines as one RGBA float texture
 /// (rows south, alpha the cap line), its first point's world tile, and the map pixel whose translation anchors it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SnowFrame {
@@ -395,7 +395,7 @@ mod tests {
     use super::*;
 
     fn cover(line: [f64; 3], h: f64) -> f64 {
-        // snowpack.js coverAtHeight, restated for the tests only.
+        // src/systems/weather/snowpack.js coverAtHeight, restated for the tests only.
         let [h10, h50, h90] = line;
         let (lo, hi) = ((h50 - h10).max(1.0), (h90 - h50).max(1.0));
         if h <= h10 {

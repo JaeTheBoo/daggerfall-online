@@ -1,4 +1,4 @@
-//! arcanePaths.js's choice and words against the JS: conformance/fixtures/rulesf/s_arcane_paths.json.
+//! src/systems/arcanePaths.js's choice and words against the JS: conformance/fixtures/rulesf/s_arcane_paths.json.
 
 mod common;
 

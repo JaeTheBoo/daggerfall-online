@@ -1,22 +1,22 @@
-//! `moderation.js`: a moderator's /mute and /unmute read off the chat line, the lines a mute's answer and a muted
+//! `src/net/moderation.js`: a moderator's /mute and /unmute read off the chat line, the lines a mute's answer and a muted
 //! player read, and the one-notice-per-event gate. Finding the account a name belongs to reads the wire's name law
 //! (`sanitizeName`, dfo-wire's) and the mute itself is the account service's call: not ported here.
 
 use crate::js::{jsmath, num_str};
 
-/// `moderation.js` MUTE_MAX_MIN: a week.
+/// `src/net/moderation.js` MUTE_MAX_MIN: a week.
 pub const MUTE_MAX_MIN: f64 = 7.0 * 24.0 * 60.0;
-/// `moderation.js` MUTE_DEFAULT_MIN.
+/// `src/net/moderation.js` MUTE_DEFAULT_MIN.
 pub const MUTE_DEFAULT_MIN: f64 = 30.0;
-/// `moderation.js` MUTE_USAGE.
+/// `src/net/moderation.js` MUTE_USAGE.
 pub const MUTE_USAGE: &str = "Usage: /mute <name> [minutes], or /unmute <name>.";
 
-/// `moderation.js` `muteRangeText()` (the English).
+/// `src/net/moderation.js` `muteRangeText()` (the English).
 pub fn mute_range_text() -> String {
     format!("A mute is 1 to {} minutes (one week).", num_str(MUTE_MAX_MIN))
 }
 
-/// A moderation command: `moderation.js` `parseModCommand`'s answer.
+/// A moderation command: `src/net/moderation.js` `parseModCommand`'s answer.
 #[derive(Clone, Debug, PartialEq)]
 pub enum ModCommand {
     /// Mute `name` for `minutes`.
@@ -40,7 +40,7 @@ fn line_break(c: char) -> bool {
     matches!(c, '\n' | '\r' | '\u{2028}' | '\u{2029}')
 }
 
-/// `moderation.js` `parseModCommand(text)`: a line as a moderation command, or None. A name may hold a space, so the
+/// `src/net/moderation.js` `parseModCommand(text)`: a line as a moderation command, or None. A name may hold a space, so the
 /// minutes are the last word, and only when that word is a number.
 pub fn parse_mod_command(text: &str) -> Option<ModCommand> {
     let t = text.trim_matches(js_space);
@@ -82,7 +82,7 @@ fn minutes_words(n: f64, more: bool) -> String {
     format!("{}{m} minute{}", num_str(n), if n == 1.0 { "" } else { "s" })
 }
 
-/// `moderation.js` `muteNamed`'s line for the moderator: `carried` whether the order reached a room now.
+/// `src/net/moderation.js` `muteNamed`'s line for the moderator: `carried` whether the order reached a room now.
 pub fn mute_answer_text(name: &str, minutes: f64, carried: bool) -> String {
     if minutes == 0.0 || minutes.is_nan() {
         return format!("{name} can chat again.");
@@ -94,7 +94,7 @@ pub fn mute_answer_text(name: &str, minutes: f64, carried: bool) -> String {
     }
 }
 
-/// `moderation.js` `mutedText(until, nowS)`: the line a muted player reads, minutes rounded up.
+/// `src/net/moderation.js` `mutedText(until, nowS)`: the line a muted player reads, minutes rounded up.
 pub fn muted_text(until: f64, now_s: f64) -> String {
     if until == 0.0 || until.is_nan() || until <= now_s {
         return "You can chat again.".into();
@@ -103,7 +103,7 @@ pub fn muted_text(until: f64, now_s: f64) -> String {
     format!("You are muted for {}.", minutes_words(left, true))
 }
 
-/// `moderation.js` `mutedNotices({ windowMs })`: says one notice per event.
+/// `src/net/moderation.js` `mutedNotices({ windowMs })`: says one notice per event.
 #[derive(Clone, Debug)]
 pub struct MutedNotices {
     window_ms: f64,

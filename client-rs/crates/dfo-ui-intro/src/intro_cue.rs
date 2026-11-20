@@ -1,7 +1,7 @@
 //! The intro film's timing, ported from `src/ui/intro/introCue.js`: the recording's landmarks (seconds in the decoded
 //! score), the credits and narration fades, the title's flight out of the depth, the one camera (keyed shots, then
 //! the ascent to the map), the morning's sun and air, and one frame's whole state. The continent's middle and span
-//! come from `introTamriel.js` as [`Land`].
+//! come from `src/ui/intro/introTamriel.js` as [`Land`].
 
 use std::f64::consts::PI;
 
@@ -215,7 +215,7 @@ fn keyed(keys: &[Key], time: f64, f: usize) -> Vec<f64> {
     (0..p0.len()).map(|j| h00 * p0[j] + h10 * h * m0[j] + h01 * p1[j] + h11 * h * m1[j]).collect()
 }
 
-/// The continent the last frame holds (`tamrielCentre()`, `tamrielSpan()` from introTamriel.js), metres.
+/// The continent the last frame holds (`tamrielCentre()`, `tamrielSpan()` from src/ui/intro/introTamriel.js), metres.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Land {
     pub centre: [f64; 2],

@@ -1,4 +1,4 @@
-//! DFU's VerticalScrollBar (verticalScrollBar.js): the thumb's span, a click on the rail pages, a drag moves by whole
+//! DFU's VerticalScrollBar (src/ui/verticalScrollBar.js): the thumb's span, a click on the rail pages, a drag moves by whole
 //! units. Drawn with dfo-ui's `inventory::draw_thumb`, the same 5-column greys.
 
 use dfo_ui::inventory::draw_thumb;

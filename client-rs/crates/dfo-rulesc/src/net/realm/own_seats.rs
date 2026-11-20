@@ -1,4 +1,4 @@
-//! The seats that play an owned character (`net/realm/ownSeats.js`), the page's half: a seat's nonce, and whether a
+//! The seats that play an owned character (`src/net/realm/ownSeats.js`), the page's half: a seat's nonce, and whether a
 //! use event's marks and a seat event hold.
 
 use serde_json::Value;
@@ -13,12 +13,12 @@ pub const SKILL_WEIGHED_MAX: f64 = 200.0;
 const LEVEL_MAX: f64 = 1000.0;
 /// `SWINGS_MAX`: the most swings one seat batch may draw.
 const SWINGS_MAX: f64 = 10_000.0;
-/// `REFEREE_CREDITS_MAX` (refereeUses.js).
+/// `REFEREE_CREDITS_MAX` (src/net/refereeUses.js).
 const REFEREE_CREDITS_MAX: usize = 64;
-/// `CREDIT_SKILLS`: -1 (a weapon it did not know) and the weapon skills of refereeUses.js SWING_SKILLS less
-/// Critical Strike, as skills.js numbers them.
+/// `CREDIT_SKILLS`: -1 (a weapon it did not know) and the weapon skills of src/net/refereeUses.js SWING_SKILLS less
+/// Critical Strike, as src/systems/skills.js numbers them.
 const CREDIT_SKILLS: [f64; 7] = [-1.0, 28.0, 29.0, 30.0, 31.0, 32.0, 33.0];
-/// `OTHER_SKILLS`: refereeUses.js REFEREE_SKILLS (Backstabbing, Dodging, Destruction, Restoration).
+/// `OTHER_SKILLS`: src/net/refereeUses.js REFEREE_SKILLS (Backstabbing, Dodging, Destruction, Restoration).
 const OTHER_SKILLS: [f64; 4] = [19.0, 20.0, 22.0, 23.0];
 
 fn whole(v: Option<&Value>, most: f64) -> bool {

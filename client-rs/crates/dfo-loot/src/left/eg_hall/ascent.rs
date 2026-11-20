@@ -1,4 +1,4 @@
-//! THE ASCENT (`egAscent.js`, spec law 9): a hall laid as a way through the torn academy. The hall law hands the planner
+//! THE ASCENT (`src/net/eliteGates/egAscent.js`, spec law 9): a hall laid as a way through the torn academy. The hall law hands the planner
 //! its own laying (`Lay`: its closures, its die a tape, its parts) and the planner lays the hall's courses where a way of
 //! bridges, stairs, landings and rooms brings the company, each course measured first and taken back. Then the route's
 //! sanity (`egAscentSane`) and its crossings, read off a hall's spec in metres.

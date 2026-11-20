@@ -8,53 +8,53 @@ use serde_json::{Map, Value};
 
 type Obj = Map<String, Value>;
 
-// ─── Constants the JS holds outside wire.js's scalar exports (each pinned to its JS source) ───
+// ─── Constants the JS holds outside src/net/wire.js's scalar exports (each pinned to its JS source) ───
 
-/// wire.js GATE_KINDS.
+/// src/net/wire.js GATE_KINDS.
 const GATE_KINDS: &[&str] = &["in", "hit", "spent", "site", "xhit", "ahit", "heal", "vt"];
-/// wire.js GATE_OUT_KINDS.
+/// src/net/wire.js GATE_OUT_KINDS.
 const GATE_OUT_KINDS: &[&str] = &[
     "st", "mv", "atk", "hp", "ph", "wrath", "fell", "rcpt", "no", "fed", "cx", "cxh", "cxb", "stun", "ad", "amv",
     "aatk", "ah", "adie", "bd", "vgw", "sdh", "kn", "kr", "rj", "tithe", "cpf", "cpw", "go", "cf",
 ];
-/// wire.js GATE_NO_WORDS.
+/// src/net/wire.js GATE_NO_WORDS.
 const GATE_NO_WORDS: &[&str] =
     &["the gate is closed", "the gate is sealed", "the gate is closing", "the court is full"];
-/// gate/gateCourts.js GATE_COURTS_MAX.
+/// src/net/gate/gateCourts.js GATE_COURTS_MAX.
 const GATE_COURTS_MAX: f64 = 16.0;
-/// gate/gateMods.js GATE_FEEDS_MAX.
+/// src/net/gate/gateMods.js GATE_FEEDS_MAX.
 const GATE_FEEDS_MAX: usize = 5;
-/// gate/titheReceipt.js TITHE_RECEIPT_MAX.
+/// src/net/gate/titheReceipt.js TITHE_RECEIPT_MAX.
 const TITHE_RECEIPT_MAX: usize = 400;
-/// gate/gateMods.js GATE_ASPECTS' ids, GATE_TRIALS' ids, GATE_TRIALS_A_DAY.
+/// src/net/gate/gateMods.js GATE_ASPECTS' ids, GATE_TRIALS' ids, GATE_TRIALS_A_DAY.
 const GATE_ASPECTS: &[&str] = &["burning", "rime", "storm", "venom"];
 const GATE_TRIALS: &[&str] =
     &["colossal", "unyielding", "vengeful", "scarring", "grudge", "soulhungry", "favoured", "echoing", "legion"];
 const GATE_TRIALS_A_DAY: usize = 2;
-/// gate/gateMods.js GATE_PORTENTS' ids in order, GATE_PORTENTS_MAX, GATE_DIRE.
+/// src/net/gate/gateMods.js GATE_PORTENTS' ids in order, GATE_PORTENTS_MAX, GATE_DIRE.
 const GATE_PORTENTS: &[&str] = &["vanguard", "sunder", "captive"];
 const GATE_PORTENTS_MAX: usize = 2;
 const GATE_DIRE: [&str; 2] = ["vanguard", "sunder"];
-/// wire.js GATE_LANES_OPEN and SITE_EVENT_LANES: lanes 0 to 8 stand (both lists are the same nine).
+/// src/net/wire.js GATE_LANES_OPEN and SITE_EVENT_LANES: lanes 0 to 8 stand (both lists are the same nine).
 const LANE_OPEN_MAX: f64 = 8.0;
 
-/// wire.js SIEGE_KINDS, SIEGE_OUT_KINDS, SIEGE_END_RESULTS.
+/// src/net/wire.js SIEGE_KINDS, SIEGE_OUT_KINDS, SIEGE_END_RESULTS.
 const SIEGE_KINDS: &[&str] = &["in", "blow", "cast", "ask", "yes"];
 const SIEGE_OUT_KINDS: &[&str] =
     &["st", "hp", "fell", "up", "back", "no", "f", "end", "ask", "bout", "bend", "lad", "won"];
 const SIEGE_END_RESULTS: &[&str] = &["attack", "defend", "tie", "forfeit", "absent"];
-/// siege/siegeRef.js SIEGE_WORK_IDS, SIEGE_WORK_TIER_MAX, SIEGE_RAMS_MAX, SIEGE_NPC_MAX, SIEGE_NPC_KINDS.length.
+/// src/net/siege/siegeRef.js SIEGE_WORK_IDS, SIEGE_WORK_TIER_MAX, SIEGE_RAMS_MAX, SIEGE_NPC_MAX, SIEGE_NPC_KINDS.length.
 const SIEGE_WORK_GATE: &str = "gh";
 const SIEGE_WORK_RAM: &str = "rm";
 const SIEGE_WORK_TIER_MAX: f64 = 3.0;
 const SIEGE_RAMS_MAX: f64 = 999.0;
 const SIEGE_NPC_MAX: usize = 13;
 const SIEGE_NPC_KINDS_LEN: f64 = 4.0;
-/// siege/siegeRef.js siegeGateVitality(SIEGE_WORK_TIER_MAX) and siegeRamVitality(true).
+/// src/net/siege/siegeRef.js siegeGateVitality(SIEGE_WORK_TIER_MAX) and siegeRamVitality(true).
 const SIEGE_GATE_VITALITY_MAX: f64 = 50_000.0;
 const SIEGE_RAM_VITALITY_MAX: f64 = 4_500.0;
 
-/// raid/raidLaw.js's bounds.
+/// src/net/raid/raidLaw.js's bounds.
 const RAID_TARGET_MIN: f64 = 15.0;
 const RAID_TARGET_MAX: f64 = 25.0;
 const RAID_TYPES: f64 = 3.0;
@@ -64,12 +64,12 @@ const RAID_TOP_MAX: usize = 3;
 const RAID_TOWNS_CHUNK: usize = 12288;
 const RAID_TOWNS_CHUNKS_MAX: f64 = 22.0;
 
-/// wire.js STAR_NIGHT_MAX.
+/// src/net/wire.js STAR_NIGHT_MAX.
 const STAR_NIGHT_MAX: f64 = 2_147_483_648.0;
-/// wire.js OW_KINDS.
+/// src/net/wire.js OW_KINDS.
 const OW_KINDS: &[&str] = &["sp", "dg", "gr"];
 
-/// wire.js SERPENT_KINDS, SERPENT_OUT_KINDS, SERPENT_NO_WORDS.
+/// src/net/wire.js SERPENT_KINDS, SERPENT_OUT_KINDS, SERPENT_NO_WORDS.
 const SERPENT_KINDS: &[&str] = &["in", "hit", "held", "esc", "wr", "site", "vt"];
 const SERPENT_OUT_KINDS: &[&str] = &[
     "st", "sw", "dv", "atk", "hp", "ph", "coil", "ch", "cb", "cr", "cx", "mael", "fell", "gone", "no", "rcpt", "bd",
@@ -83,12 +83,12 @@ const SERPENT_NO_WORDS: &[&str] = &[
     "it is already slain",
     "reload",
 ];
-/// wire.js DRAGON_KINDS, DRAGON_OUT_KINDS, DRAGON_NO_WORDS.
+/// src/net/wire.js DRAGON_KINDS, DRAGON_OUT_KINDS, DRAGON_NO_WORDS.
 const DRAGON_KINDS: &[&str] = &["in", "hit", "ask", "vt"];
 const DRAGON_OUT_KINDS: &[&str] = &["st", "mv", "atk", "hp", "ph", "md", "fell", "gone", "no", "rcpt", "bd", "omen"];
 const DRAGON_NO_WORDS: &[&str] = &["gone", "far", "full", "slain", "reload"];
 
-/// bossBlowLaw.js's bounds.
+/// src/net/bossBlowLaw.js's bounds.
 const BOSS_SWING_WAYS: f64 = 6.0;
 const BOSS_PRESS_MAX: f64 = 65535.0;
 const TECHNIQUE_ID_MAX: usize = 32;
@@ -103,7 +103,7 @@ const GUN_SIDES: f64 = 4.0;
 const GUN_LOADS: f64 = 8.0;
 const GUN_STAR_MAX: f64 = 100.0;
 const MAX_SAFE: f64 = 9_007_199_254_740_991.0;
-/// bossBlowLaw.js BOSS_KINDS.
+/// src/net/bossBlowLaw.js BOSS_KINDS.
 const MELEE: f64 = 0.0;
 const SHAFT: f64 = 1.0;
 const SPELL: f64 = 2.0;
@@ -138,7 +138,7 @@ fn is(v: Option<&Value>, x: f64) -> bool {
 fn flag(v: Option<&Value>) -> bool {
     is(v, 0.0) || is(v, 1.0)
 }
-/// wire.js intIn: `Number.isInteger(v) && v >= lo && v <= hi` (bossBlowLaw.js's safe-integer one agrees on every bound
+/// src/net/wire.js intIn: `Number.isInteger(v) && v >= lo && v <= hi` (src/net/bossBlowLaw.js's safe-integer one agrees on every bound
 /// it is given, all inside the safe range).
 fn int_in(v: Option<&Value>, lo: f64, hi: f64) -> bool {
     integer(v).is_some_and(|x| x >= lo && x <= hi)
@@ -223,7 +223,7 @@ fn canon(t: &str, hi: usize) -> bool {
 fn signed4(t: &str) -> bool {
     digits(t.strip_prefix('-').unwrap_or(t), 1, 4)
 }
-/// wire.js ID_RE: `^[A-Za-z0-9_-]{4,40}$`.
+/// src/net/wire.js ID_RE: `^[A-Za-z0-9_-]{4,40}$`.
 fn id_ok(v: Option<&Value>) -> bool {
     st(v).is_some_and(|t| (4..=40).contains(&t.len()) && t.bytes().all(word_char))
 }
@@ -241,7 +241,7 @@ fn receipt_ok(t: &str, prefix: &str, a: (usize, usize), b: (usize, usize)) -> bo
 fn wire_receipt(v: Option<&Value>, prefix: &str, max: i64) -> bool {
     st(v).is_some_and(|t| js_len(t) <= max as usize && receipt_ok(t, prefix, (1, usize::MAX), (0, usize::MAX)))
 }
-/// `^[a-z]{1,16}$` - a boss's id (wire.js GATE_BOSS_RE, SERPENT_BOSS_RE).
+/// `^[a-z]{1,16}$` - a boss's id (src/net/wire.js GATE_BOSS_RE, SERPENT_BOSS_RE).
 fn boss_id_ok(v: Option<&Value>) -> bool {
     st(v).is_some_and(|t| (1..=16).contains(&t.len()) && t.bytes().all(|b| b.is_ascii_lowercase()))
 }
@@ -254,7 +254,7 @@ fn starts_alpha(t: &str) -> bool {
     t.bytes().next().is_some_and(|b| b.is_ascii_alphabetic())
 }
 
-/// raid/raidLaw.js RAID_KEY_RE: a Bay region's `r:n:s`, or a province's `r:-n:s`.
+/// src/net/raid/raidLaw.js RAID_KEY_RE: a Bay region's `r:n:s`, or a province's `r:-n:s`.
 fn raid_key_ok(v: Option<&Value>) -> bool {
     let Some(t) = st(v) else { return false };
     let p: Vec<&str> = t.split(':').collect();
@@ -273,20 +273,20 @@ fn raid_key_ok(v: Option<&Value>) -> bool {
     let far = matches!(r.as_bytes(), [b'6', b'2'..=b'9'] | [b'7', b'0']);
     far && n.strip_prefix('-').is_some_and(|d| digits(d, 1, 8) && !d.starts_with('0'))
 }
-/// raid/raidLaw.js RAID_SIG_RE: `^\d{1,11}\.\d{1,2}\.\d\.-?\d{1,4}\.-?\d{1,4}$`.
+/// src/net/raid/raidLaw.js RAID_SIG_RE: `^\d{1,11}\.\d{1,2}\.\d\.-?\d{1,4}\.-?\d{1,4}$`.
 fn raid_sig_shape(t: &str) -> bool {
     let p: Vec<&str> = t.split('.').collect();
     p.len() == 5 && digits(p[0], 1, 11) && digits(p[1], 1, 2) && digits(p[2], 1, 1) && signed4(p[3]) && signed4(p[4])
 }
-/// wire.js raidSigOk.
+/// src/net/wire.js raidSigOk.
 fn raid_sig_ok(v: Option<&Value>) -> bool {
     st(v).is_some_and(|t| js_len(t) <= 32 && raid_sig_shape(t))
 }
-/// raid/raidLaw.js RAID_TOWNS_SHA_RE.
+/// src/net/raid/raidLaw.js RAID_TOWNS_SHA_RE.
 fn raid_sha_ok(v: Option<&Value>) -> bool {
     st(v).is_some_and(|t| hex_ok(t, 64))
 }
-/// wire.js owWireId: OW_BAND_ID_RE or OW_RAIDER_ID_RE, `^[br]-?\d{1,4}\.-?\d{1,4}\.\d{1,9}$`.
+/// src/net/wire.js owWireId: OW_BAND_ID_RE or OW_RAIDER_ID_RE, `^[br]-?\d{1,4}\.-?\d{1,4}\.\d{1,9}$`.
 fn ow_wire_id(v: &Value) -> bool {
     let Some(rest) = v.as_str().and_then(|t| t.strip_prefix('b').or_else(|| t.strip_prefix('r'))) else {
         return false;
@@ -294,14 +294,14 @@ fn ow_wire_id(v: &Value) -> bool {
     let p: Vec<&str> = rest.split('.').collect();
     p.len() == 3 && signed4(p[0]) && signed4(p[1]) && digits(p[2], 1, 9)
 }
-/// siege/siegeRef.js isSiegeNpcId: `n` and a number under SIEGE_NPC_MAX, `^n(?:0|[1-9]\d?)$`.
+/// src/net/siege/siegeRef.js isSiegeNpcId: `n` and a number under SIEGE_NPC_MAX, `^n(?:0|[1-9]\d?)$`.
 fn siege_npc_id(v: Option<&Value>) -> bool {
     st(v)
         .and_then(|t| t.strip_prefix('n'))
         .is_some_and(|d| canon(d, 2) && d.parse::<usize>().is_ok_and(|n| n < SIEGE_NPC_MAX))
 }
 
-/// wire.js gatePlaceWire on a string: the place's letters, digits, spaces, commas, apostrophes and hyphens, one space
+/// src/net/wire.js gatePlaceWire on a string: the place's letters, digits, spaces, commas, apostrophes and hyphens, one space
 /// at a time, trimmed and cut at GATE_PLACE_MAX.
 fn gate_place_wire(p: &str) -> String {
     let mut out = String::new();
@@ -319,7 +319,7 @@ fn place_ok(v: Option<&Value>) -> bool {
     st(v).is_some_and(|t| starts_alpha(t) && gate_place_wire(t) == t)
 }
 
-// ─── The lanes (wire.js worldPixelOk, gateLanePixelOk, gateNumberOk, gatePixelOk, starWireOk) ───
+// ─── The lanes (src/net/wire.js worldPixelOk, gateLanePixelOk, gateNumberOk, gatePixelOk, starWireOk) ───
 
 fn world_pixel_ok(v: Option<&Value>) -> bool {
     integer(v).is_some_and(|x| x.abs() < WORLD_PIXEL_BOUND as f64)
@@ -351,15 +351,15 @@ fn star_wire_ok(k: Option<&Value>, px: Option<&Value>, py: Option<&Value>) -> bo
     })
 }
 
-// ─── bossBlowLaw.js: a blow's terms ───
+// ─── src/net/bossBlowLaw.js: a blow's terms ───
 
-/// bossBlowLaw.js readBossSpell.
+/// src/net/bossBlowLaw.js readBossSpell.
 fn read_boss_spell(sp: Option<&Value>) -> Option<Value> {
     let a = arr(sp).filter(|a| a.len() == 2)?;
     ok(int_in(at(a, 0), 0.0, GS_BOOK_MAX - 1.0) && int_in(at(a, 1), 0.0, 4_294_967_295.0))?;
     Some(Value::Array(vec![a[0].clone(), a[1].clone()]))
 }
-/// bossBlowLaw.js readBossItem.
+/// src/net/bossBlowLaw.js readBossItem.
 fn read_boss_item(it: Option<&Value>) -> Option<Value> {
     let it = it.filter(|v| v.is_object())?;
     let (u, p, s) = (get(it, "u"), get(it, "p"), get(it, "s"));
@@ -371,7 +371,7 @@ fn read_boss_item(it: Option<&Value>) -> Option<Value> {
     ok(int_in(p, 0.0, PACK_MAX - 1.0))?;
     Some(Value::Object(obj(vec![("p", cl(p)), ("s", cl(s))])))
 }
-/// bossBlowLaw.js readBossHand: Ok(None) where it names no hand, Err where it is malformed.
+/// src/net/bossBlowLaw.js readBossHand: Ok(None) where it names no hand, Err where it is malformed.
 fn read_boss_hand(m: &Value) -> Result<Option<Obj>, ()> {
     let (hw, hu, hb) = (get(m, "hw"), get(m, "hu"), get(m, "hb"));
     if nullish(hw) && nullish(hu) && nullish(hb) {
@@ -393,7 +393,7 @@ fn read_boss_hand(m: &Value) -> Result<Option<Obj>, ()> {
     }
     Ok(Some(o))
 }
-/// bossBlowLaw.js readBossGuns.
+/// src/net/bossBlowLaw.js readBossGuns.
 fn read_boss_guns(m: &Value) -> Option<Obj> {
     let gn = arr(get(m, "gn")).filter(|a| (1..=BOSS_GUN_VOLLEYS_MAX).contains(&a.len()))?;
     let gp = arr(get(m, "gp")).filter(|a| a.len() == 4)?;
@@ -411,7 +411,7 @@ fn read_boss_guns(m: &Value) -> Option<Obj> {
     ok(gp.iter().all(|x| finite(Some(x)).is_some_and(|x| x.abs() <= GUN_STAR_MAX)))?;
     Some(obj(vec![("gn", Value::Array(gn.clone())), ("gp", Value::Array(gp.clone()))]))
 }
-/// bossBlowLaw.js readTerms.
+/// src/net/bossBlowLaw.js readTerms.
 fn read_terms(m: &Value, r: f64) -> Option<Obj> {
     let f = |k: &str| get(m, k);
     let swing = !nullish(f("sw")) || !nullish(f("oh")) || !nullish(f("tc")) || !nullish(f("tu"));
@@ -466,7 +466,7 @@ fn read_terms(m: &Value, r: f64) -> Option<Obj> {
     }
     Some(o)
 }
-/// bossBlowLaw.js readBossTerms: a blow of kind `r`'s terms, `{}` for none, None for a malformed one.
+/// src/net/bossBlowLaw.js readBossTerms: a blow of kind `r`'s terms, `{}` for none, None for a malformed one.
 fn read_boss_terms(m: &Value, r: f64) -> Option<Obj> {
     ok(m.is_object())?;
     let hand = read_boss_hand(m).ok()?;
@@ -478,7 +478,7 @@ fn read_boss_terms(m: &Value, r: f64) -> Option<Obj> {
     })
 }
 
-// ─── The gate (wire.js validGateIn, validGateOut and their helpers) ───
+// ─── The gate (src/net/wire.js validGateIn, validGateOut and their helpers) ───
 
 /// `validGateIn` (src/net/wire.js validGateIn): a client's gate frame, projected.
 pub fn valid_gate_in(v: &Value) -> Value {
@@ -582,22 +582,22 @@ fn le(a: Option<&Value>, b: Option<&Value>) -> bool {
 fn copy_fields(m: &Value, keys: &[&str]) -> Obj {
     keys.iter().map(|k| (k.to_string(), cl(get(m, k)))).collect()
 }
-/// wire.js gateMove.
+/// src/net/wire.js gateMove.
 fn gate_move(mv: &Value) -> Option<Obj> {
     let f = |k: &str| get(mv, k);
     ok(mv.is_object() && ["x", "z", "tx", "tz"].iter().all(|k| gate_xz(f(k))))?;
     ok(finite(f("v")).is_some_and(|v| (0.0..=20.0).contains(&v)) && gate_ms(f("at")))?;
     Some(copy_fields(mv, &["x", "z", "tx", "tz", "v", "at"]))
 }
-/// wire.js gateVg, on its two numbers.
+/// src/net/wire.js gateVg, on its two numbers.
 fn gate_vg(a: Option<&Value>, b: Option<&Value>) -> bool {
     int_in(a, 0.0, 2.0) && int_in(b, 0.0, 3.0)
 }
-/// wire.js gateHalves: a pair, each passing `each`.
+/// src/net/wire.js gateHalves: a pair, each passing `each`.
 fn gate_halves(v: Option<&Value>, each: impl Fn(Option<&Value>) -> bool) -> bool {
     arr(v).is_some_and(|a| a.len() == 2 && a.iter().all(|x| each(Some(x))))
 }
-/// wire.js gateAtk.
+/// src/net/wire.js gateAtk.
 fn gate_atk(a: &Value) -> Option<Obj> {
     let f = |k: &str| get(a, k);
     ok(a.is_object() && sint_ge(f("i"), 1.0) && int_in(f("a"), 0.0, GATE_ATK_ID_MAX as f64))?;
@@ -622,7 +622,7 @@ fn gate_atk(a: &Value) -> Option<Obj> {
     }
     Some(o)
 }
-/// wire.js gateSd.
+/// src/net/wire.js gateSd.
 fn gate_sd(sd: &Value) -> Option<Obj> {
     let f = |k: &str| get(sd, k);
     ok(sd.is_object() && gate_half(f("two")) && gate_hp(f("m")))?;
@@ -643,14 +643,14 @@ fn gate_sd(sd: &Value) -> Option<Obj> {
     put(&mut o, "fl", Value::Object(flo));
     Some(o)
 }
-/// wire.js gateCp.
+/// src/net/wire.js gateCp.
 fn gate_cp(c: &Value) -> Option<Value> {
     let a = c.as_array().filter(|a| a.len() == 5)?;
     ok(ms_or_none(at(a, 0)) && int_in(at(a, 1), 0.0, GATE_HOST_MAX as f64) && ms_or_none(at(a, 2)))?;
     ok(sint_ge(at(a, 3), 0.0) && ms_or_none(at(a, 4)))?;
     Some(c.clone())
 }
-/// wire.js gateXa: Some(list) or None for a bad one (the JS's undefined).
+/// src/net/wire.js gateXa: Some(list) or None for a bad one (the JS's undefined).
 fn gate_xa(xa: Option<&Value>) -> Option<Value> {
     if nullish(xa) {
         return Some(Value::Array(vec![]));
@@ -660,7 +660,7 @@ fn gate_xa(xa: Option<&Value>) -> Option<Value> {
     ok(a.last().is_none_or(|t| !t.is_null()))?;
     Some(Value::Array(a.clone()))
 }
-/// wire.js gateCx.
+/// src/net/wire.js gateCx.
 fn gate_cx(cx: &Value, with_hp: bool) -> Option<Obj> {
     let f = |k: &str| get(cx, k);
     ok(cx.is_object() && sint_ge(f("i"), 1.0) && gate_hp(f("m")))?;
@@ -680,7 +680,7 @@ fn gate_cx(cx: &Value, with_hp: bool) -> Option<Obj> {
     put(&mut o, "c", Value::Array(c.clone()));
     Some(o)
 }
-/// wire.js gateChartRow.
+/// src/net/wire.js gateChartRow.
 fn gate_chart_row(r: &Value) -> Option<Obj> {
     let f = |k: &str| get(r, k);
     let d = f("d");
@@ -698,7 +698,7 @@ fn gate_chart_row(r: &Value) -> Option<Obj> {
     }
     Some(o)
 }
-/// wire.js gateChart.
+/// src/net/wire.js gateChart.
 fn gate_chart(dm: &Value) -> Option<Value> {
     let a = dm.as_array().filter(|a| a.len() <= GATE_CHART_MAX as usize)?;
     let mut rows: Vec<Value> = Vec::new();
@@ -712,7 +712,7 @@ fn gate_chart(dm: &Value) -> Option<Value> {
     }
     Some(Value::Array(rows))
 }
-/// wire.js gateHostList: `min` to GATE_HOST_MAX tuples, each passing `each`, copied.
+/// src/net/wire.js gateHostList: `min` to GATE_HOST_MAX tuples, each passing `each`, copied.
 fn gate_host_list(v: Option<&Value>, each: impl Fn(&[Value]) -> bool, min: usize) -> Option<Value> {
     let a = arr(v).filter(|a| (min..=GATE_HOST_MAX as usize).contains(&a.len()))?;
     ok(a.iter().all(|t| t.as_array().is_some_and(|t| each(t))))?;
@@ -724,7 +724,7 @@ fn host_id(v: Option<&Value>) -> bool {
 fn host_pace(v: Option<&Value>) -> bool {
     finite(v).is_some_and(|x| (0.0..=20.0).contains(&x))
 }
-/// wire.js gateHostState.
+/// src/net/wire.js gateHostState.
 fn gate_host_state(lg: Option<&Value>) -> Option<Value> {
     gate_host_list(
         lg,
@@ -743,7 +743,7 @@ fn gate_host_state(lg: Option<&Value>) -> Option<Value> {
         0,
     )
 }
-/// wire.js gateFell.
+/// src/net/wire.js gateFell.
 fn gate_fell(x: &Value) -> Option<Obj> {
     let f = |k: &str| get(x, k);
     ok(x.is_object() && gate_ms(f("at")) && sint(f("n")).is_some_and(|n| (0.0..=4096.0).contains(&n)))?;
@@ -755,7 +755,7 @@ fn gate_fell(x: &Value) -> Option<Obj> {
     }
     Some(o)
 }
-/// gate/gateMods.js validGateMods: Ok(null or the list), Err for a bad one (the JS's undefined).
+/// src/net/gate/gateMods.js validGateMods: Ok(null or the list), Err for a bad one (the JS's undefined).
 fn valid_gate_mods(md: Option<&Value>) -> Result<Value, ()> {
     if nullish(md) {
         return Ok(Value::Null);
@@ -768,7 +768,7 @@ fn valid_gate_mods(md: Option<&Value>) -> Result<Value, ()> {
     }
     Ok(Value::Array(a.clone()))
 }
-/// gate/gateMods.js validGatePortents: Ok(None) for none, Ok(Some(list)), Err for a bad one.
+/// src/net/gate/gateMods.js validGatePortents: Ok(None) for none, Ok(Some(list)), Err for a bad one.
 fn valid_gate_portents(pt: Option<&Value>) -> Result<Option<Value>, ()> {
     if nullish(pt) {
         return Ok(None);
@@ -942,7 +942,7 @@ fn gate_out(m: &Value) -> Option<Obj> {
         _ => None,
     }
 }
-/// wire.js validGateOut's `st`: the whole fight.
+/// src/net/wire.js validGateOut's `st`: the whole fight.
 fn gate_state(m: &Value) -> Option<Obj> {
     let f = |key: &str| get(m, key);
     ok(sint_ge(f("d"), 0.0) && boss_id_ok(f("b")))?;
@@ -1006,7 +1006,7 @@ fn gate_state(m: &Value) -> Option<Obj> {
     Some(o)
 }
 
-// ─── The siege (wire.js validSiegeIn, validSiegeOut) ───
+// ─── The siege (src/net/wire.js validSiegeIn, validSiegeOut) ───
 
 /// `validSiegeIn` (src/net/wire.js validSiegeIn): a client's siege frame, projected.
 pub fn valid_siege_in(v: &Value) -> Value {
@@ -1161,7 +1161,7 @@ fn siege_out(m: &Value) -> Option<Obj> {
         _ => None,
     }
 }
-/// wire.js validSiegeOut's `f`: the field each second.
+/// src/net/wire.js validSiegeOut's `f`: the field each second.
 fn siege_field(m: &Value) -> Option<Obj> {
     let f = |key: &str| get(m, key);
     let revolt = is(f("v"), 1.0);
@@ -1221,7 +1221,7 @@ fn siege_field(m: &Value) -> Option<Obj> {
     Some(o)
 }
 
-// ─── The raid (wire.js validRaidTownsIn, validRaidIn, validRaidOut) ───
+// ─── The raid (src/net/wire.js validRaidTownsIn, validRaidIn, validRaidOut) ───
 
 /// `validRaidTownsIn` (src/net/wire.js validRaidTownsIn): a piece of the towns table a client hands the hub.
 pub fn valid_raid_towns_in(v: &Value) -> Value {
@@ -1299,7 +1299,7 @@ fn raid_out(m: &Value) -> Option<Obj> {
     }
 }
 
-// ─── The rite (wire.js validRiteIn, validRiteOut) ───
+// ─── The rite (src/net/wire.js validRiteIn, validRiteOut) ───
 
 /// `validRiteIn` (src/net/wire.js validRiteIn): a client's rite word, projected.
 pub fn valid_rite_in(v: &Value) -> Value {
@@ -1335,7 +1335,7 @@ fn rite_out(m: &Value) -> Option<Obj> {
     Some(order(o, &["k", "d", "px", "py", "at", "by", "n"]))
 }
 
-// ─── The star (wire.js validStarIn, validStarOut) ───
+// ─── The star (src/net/wire.js validStarIn, validStarOut) ───
 
 fn night_ok(v: Option<&Value>) -> bool {
     sint(v).is_some_and(|n| n > 0.0 && n < STAR_NIGHT_MAX)
@@ -1418,9 +1418,9 @@ fn star_out(m: &Value) -> Option<Obj> {
     Some(order(o, &["k", "n", "s", "px", "py", "p", "w", "wz"]))
 }
 
-// ─── The overworld's `ow` (wire.js validOwIn, validOwOut, owGraveIn, owGraveOut, owWireRow) ───
+// ─── The overworld's `ow` (src/net/wire.js validOwIn, validOwOut, owGraveIn, owGraveOut, owWireRow) ───
 
-/// wire.js owGraveIn.
+/// src/net/wire.js owGraveIn.
 fn ow_grave_in(r: &[Value]) -> Option<Vec<Value>> {
     ok(r.len() == 3
         && world_pixel_ok(at(r, 0))
@@ -1428,7 +1428,7 @@ fn ow_grave_in(r: &[Value]) -> Option<Vec<Value>> {
         && int_in(at(r, 2), 0.0, OW_GRAVE_N_MAX as f64))?;
     Some(r.to_vec())
 }
-/// wire.js owGraveOut.
+/// src/net/wire.js owGraveOut.
 fn ow_grave_out(r: &Value) -> Option<Value> {
     let r = r.as_array().filter(|r| r.len() == 6)?;
     let g = ow_grave_in(&r[..3])?;
@@ -1437,7 +1437,7 @@ fn ow_grave_out(r: &Value) -> Option<Value> {
     ok(st(at(r, 5)).is_some_and(|n| js_len(n) <= NAME_MAX as usize))?;
     Some(Value::Array(g.into_iter().chain(r[3..].iter().cloned()).collect()))
 }
-/// wire.js owWireRow.
+/// src/net/wire.js owWireRow.
 fn ow_wire_row(r: &Value) -> Option<Value> {
     let a = r.as_array().filter(|a| a.len() == 3 || a.len() == 4)?;
     ok(world_pixel_ok(at(a, 0)) && world_pixel_ok(at(a, 1)) && finite(at(a, 2)).is_some_and(|s| s >= 0.0))?;
@@ -1508,7 +1508,7 @@ fn ow_out(m: &Value) -> Option<Obj> {
     Some(obj(vec![("k", k.into()), (key, Value::Array(list))]))
 }
 
-// ─── The serpent (wire.js validSerpentIn, validSerpentOut and their helpers) ───
+// ─── The serpent (src/net/wire.js validSerpentIn, validSerpentOut and their helpers) ───
 
 fn sp_xz(v: Option<&Value>) -> bool {
     finite(v).is_some_and(|x| x.abs() <= SERPENT_XZ_BOUND as f64)
@@ -1591,7 +1591,7 @@ fn serpent_in(m: &Value) -> Option<Obj> {
     }
 }
 
-/// wire.js spLeg.
+/// src/net/wire.js spLeg.
 fn sp_leg(l: &Value) -> Option<Obj> {
     let f = |k: &str| get(l, k);
     ok(l.is_object() && flag(f("k")) && sp_ms(f("at")) && sp_xz(f("x")) && sp_xz(f("z")) && yaw8(f("yw")))?;
@@ -1606,12 +1606,12 @@ fn sp_leg(l: &Value) -> Option<Obj> {
     }
     Some(o)
 }
-/// wire.js spMode.
+/// src/net/wire.js spMode.
 fn sp_mode(d: &Value) -> Option<Obj> {
     (d.is_object() && sp_ms(get(d, "at")) && int_in(get(d, "m"), 0.0, (SERPENT_MODES - 1) as f64))
         .then(|| copy_fields(d, &["at", "m"]))
 }
-/// wire.js spAtk.
+/// src/net/wire.js spAtk.
 fn sp_atk(a: &Value) -> Option<Obj> {
     let f = |k: &str| get(a, k);
     ok(a.is_object() && sint_ge(f("i"), 1.0) && int_in(f("a"), 0.0, (SERPENT_ATTACKS - 1) as f64) && sp_ms(f("at")))?;
@@ -1625,7 +1625,7 @@ fn sp_atk(a: &Value) -> Option<Obj> {
     }
     Some(o)
 }
-/// wire.js spCoil.
+/// src/net/wire.js spCoil.
 fn sp_coil(c: &Value) -> Option<Obj> {
     let f = |k: &str| get(c, k);
     ok(c.is_object() && sint_ge(f("i"), 1.0) && (matches!(f("s"), Some(Value::Null)) || id_ok(f("s"))))?;
@@ -1640,7 +1640,7 @@ fn sp_coil(c: &Value) -> Option<Obj> {
     put(&mut o, "off", if f("off").is_some() { cl(f("off")) } else { num(0.0) });
     Some(order(o, &["i", "s", "x", "z", "th", "at", "w", "until", "off", "h", "m"]))
 }
-/// wire.js spChart.
+/// src/net/wire.js spChart.
 fn sp_chart(dm: &Value) -> Option<Value> {
     let a = dm.as_array()?;
     let row = |r: &Value| -> Option<Value> {
@@ -1654,7 +1654,7 @@ fn sp_chart(dm: &Value) -> Option<Value> {
     let rows: Option<Vec<Value>> = a.iter().take(SERPENT_CHART_MAX as usize).map(row).collect();
     rows.map(Value::Array)
 }
-/// wire.js spFell and dgFell: the kill, its names and its chart (`chart` the kind's own).
+/// src/net/wire.js spFell and dgFell: the kill, its names and its chart (`chart` the kind's own).
 fn boss_fell(x: &Value, top_max: i64, chart: fn(&Value) -> Option<Value>) -> Option<Obj> {
     let f = |k: &str| get(x, k);
     ok(x.is_object() && ms_ok(f("at")) && int_in(f("n"), 0.0, 100_000.0))?;
@@ -1690,7 +1690,7 @@ fn serpent_out(m: &Value) -> Option<Obj> {
     };
     Some(merge(serpent_out_of(m, k)?, site))
 }
-/// wire.js serpentOutOf: a word's own fields.
+/// src/net/wire.js serpentOutOf: a word's own fields.
 fn serpent_out_of(m: &Value, k: &str) -> Option<Obj> {
     let f = |key: &str| get(m, key);
     let kv = |pairs: &[&str]| merge(obj(vec![("k", k.into())]), copy_fields(m, pairs));
@@ -1743,7 +1743,7 @@ fn serpent_out_of(m: &Value, k: &str) -> Option<Obj> {
         _ => None,
     }
 }
-/// wire.js serpentOutOf's `st`: the whole state.
+/// src/net/wire.js serpentOutOf's `st`: the whole state.
 fn serpent_state(m: &Value) -> Option<Obj> {
     let f = |key: &str| get(m, key);
     ok(sint_ge(f("d"), 0.0) && boss_id_ok(f("b")) && pose_bound(f("sx")) && pose_bound(f("sz")))?;
@@ -1783,7 +1783,7 @@ fn serpent_state(m: &Value) -> Option<Obj> {
     Some(o)
 }
 
-// ─── The dragon (wire.js validDragonIn, validDragonOut and their helpers) ───
+// ─── The dragon (src/net/wire.js validDragonIn, validDragonOut and their helpers) ───
 
 fn dg_xz(v: Option<&Value>) -> bool {
     finite(v).is_some_and(|x| x.abs() <= DRAGON_XZ_BOUND as f64)
@@ -1824,7 +1824,7 @@ fn dragon_in(m: &Value) -> Option<Obj> {
     }
 }
 
-/// eliteGates/egShape.js egStampOk: a blow's shape stamp, `bound` the frame's coordinate bound.
+/// src/net/eliteGates/egShape.js egStampOk: a blow's shape stamp, `bound` the frame's coordinate bound.
 fn eg_stamp_ok(s: &Value, bound: f64) -> bool {
     let Some(s) = s.as_array() else { return false };
     let Some(kind) = s.first().and_then(Value::as_str) else {
@@ -1849,7 +1849,7 @@ fn eg_stamp_ok(s: &Value, bound: f64) -> bool {
         _ => false,
     }
 }
-/// wire.js dgLeg.
+/// src/net/wire.js dgLeg.
 fn dg_leg(l: &Value) -> Option<Value> {
     let f = |k: &str| get(l, k);
     ok(l.is_object() && ms_ok(f("at")))?;
@@ -1873,13 +1873,13 @@ fn dg_leg(l: &Value) -> Option<Value> {
     o.extend(copy_fields(l, &["at", "cx", "cz", "r", "a0", "sd", "a", "ta", "ams"]));
     Some(Value::Object(o))
 }
-/// wire.js dgLegs.
+/// src/net/wire.js dgLegs.
 fn dg_legs(legs: Option<&Value>) -> Option<Value> {
     let a = arr(legs).filter(|a| (1..=DRAGON_LEGS_MAX as usize).contains(&a.len()))?;
     let out: Option<Vec<Value>> = a.iter().map(dg_leg).collect();
     out.map(Value::Array)
 }
-/// wire.js dgBlow.
+/// src/net/wire.js dgBlow.
 fn dg_blow(b: &Value) -> Option<Obj> {
     let f = |k: &str| get(b, k);
     ok(b.is_object() && sint_ge(f("i"), 1.0) && int_in(f("a"), 0.0, (DRAGON_BLOW_KINDS - 1) as f64) && ms_ok(f("at")))?;
@@ -1894,7 +1894,7 @@ fn dg_blow(b: &Value) -> Option<Obj> {
     }
     Some(o)
 }
-/// wire.js dgChart.
+/// src/net/wire.js dgChart.
 fn dg_chart(dm: &Value) -> Option<Value> {
     let a = dm.as_array()?;
     let row = |r: &Value| -> Option<Value> {
@@ -1938,7 +1938,7 @@ fn dragon_out(m: &Value) -> Option<Obj> {
     let w = dragon_out_of(m, k)?;
     Some(merge(w, copy_fields(m, &["w", "sx", "sz"])))
 }
-/// wire.js dragonOutOf: a fight word's own fields.
+/// src/net/wire.js dragonOutOf: a fight word's own fields.
 fn dragon_out_of(m: &Value, k: &str) -> Option<Obj> {
     let f = |key: &str| get(m, key);
     let kv = |pairs: &[&str]| merge(obj(vec![("k", k.into())]), copy_fields(m, pairs));

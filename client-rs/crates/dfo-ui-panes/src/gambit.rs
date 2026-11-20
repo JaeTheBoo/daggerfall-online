@@ -17,7 +17,7 @@ use dfo_ui_enhanced::tones::c;
 
 use crate::flow::{button_w, ellipsis, shift, Flow};
 
-/// `KG_COLS`, `KG_ROWS` (net/kingsGambit.js): the board's size.
+/// `KG_COLS`, `KG_ROWS` (src/net/kingsGambit.js): the board's size.
 pub const KG_COLS: i32 = 15;
 pub const KG_ROWS: i32 = 13;
 /// MEASURE: a grid tile's picture, the unit shown large, a crown's King, CSS px tall.
@@ -342,7 +342,7 @@ pub fn board_cursor_step((c, r): (i32, i32), key: BoardKey) -> (i32, i32) {
     ((c + dc).clamp(0, KG_COLS - 1), (r + dr).clamp(0, KG_ROWS - 1))
 }
 
-// The chrome's colours (cardPanelKit.js CHROME_CSS and the panel's sheet).
+// The chrome's colours (src/ui/card/cardPanelKit.js CHROME_CSS and the panel's sheet).
 const WORD: &str = "#e9e4d9";
 const DIM: &str = "#b9ab93";
 const CP_WORD: &str = "#d8cfae";

@@ -6,7 +6,7 @@
 //! The runtime's view comes through [`HoldingsState`]; a press answers a [`HoldingsIntent`]. The horse's new name is a
 //! field the caller keeps. Departures: the pictures, the meters' bars (their numbers are drawn), the look and paint
 //! swatches and the tamed dragon's card are not drawn; the care lines (hunger, bond, breath, repair, feed and kit
-//! presses) are the state's words. The Fleet page is `fleetPage.js`'s, not ported here.
+//! presses) are the state's words. The Fleet page is `src/ui/fleetPage.js`'s, not ported here.
 
 use crate::market::Lines;
 use dfo_ui::page::{Cell, Page, PageHit, PageView, Row, Tone};
@@ -14,7 +14,7 @@ use dfo_ui::settingsmap::CATEGORIES;
 use dfo_ui::text::Font;
 use dfo_ui::Quads;
 
-/// `optionPath` (settingsMap.js): where a switch lives, "Settings › World › Travel"; the last place an item stands.
+/// `optionPath` (src/ui/settings/settingsMap.js): where a switch lives, "Settings › World › Travel"; the last place an item stands.
 pub fn option_path(item: &str) -> String {
     let mut found = None;
     for t in CATEGORIES {
@@ -51,7 +51,7 @@ pub enum Transport {
     Ship,
 }
 
-/// `HORSE_MODE` (horseCartLaw.js).
+/// `HORSE_MODE` (src/systems/horse/horseCartLaw.js).
 pub mod horse_mode {
     pub const HITCHED_TO_WAGON: u8 = 0;
     pub const LOOSE_STATIONARY: u8 = 1;
@@ -60,7 +60,7 @@ pub mod horse_mode {
     pub const FOLLOWING_PLAYER: u8 = 4;
 }
 
-/// `WAGON_MODE` (horseCartLaw.js).
+/// `WAGON_MODE` (src/systems/horse/horseCartLaw.js).
 pub mod wagon_mode {
     pub const NONE: u8 = 0;
     pub const WITH_PLAYER: u8 = 1;
@@ -68,7 +68,7 @@ pub mod wagon_mode {
     pub const FOLLOWING_PLAYER: u8 = 3;
 }
 
-/// The runtime's view (`horseCart.js stableView`) while Horse Cart and Cargo is on.
+/// The runtime's view (`src/systems/horse/horseCart.js stableView`) while Horse Cart and Cargo is on.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct StableView {
     pub persistence: bool,

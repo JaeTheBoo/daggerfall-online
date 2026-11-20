@@ -1,24 +1,24 @@
-//! The creatures round the player (scenes/ambientLifeHost.js, systems/ambientLife/ambientCast.js and ambientBody.js):
+//! The creatures round the player (src/scenes/ambientLifeHost.js, src/systems/ambientLife/ambientCast.js and src/systems/ambientLife/ambientBody.js):
 //! who stands now by the hour, the weather, the climate, a town and a coast, and the sixteen floats an instance
 //! carries to the instanced pass. They are the open world's on the enhanced lane: the hosts build none indoors.
 //!
-//! The birds' flight and the ground's runners (ambientFlight.js, ambientGround.js) step in
+//! The birds' flight and the ground's runners (src/systems/ambientLife/ambientFlight.js, src/systems/ambientLife/ambientGround.js) step in
 //! [`ambient_motion`](crate::ambient_motion).
 
 use crate::clock::{hour_of, is_night, DUSK_HOUR};
 use crate::weather::{ambience_for_exterior, fall_for_weather, Ambience, Fall, Weather};
 
-/// ambientLifeHost.js AL_CAST_EVERY_S: game seconds between two reads of who stands.
+/// src/scenes/ambientLifeHost.js AL_CAST_EVERY_S: game seconds between two reads of who stands.
 pub const AL_CAST_EVERY_S: f64 = 0.5;
-/// ambientBody.js AL_INSTANCE_FLOATS: x, y, z, scale | yaw, pitch, bank, phase | spread, amp, kind, glow | r, g, b, lift.
+/// src/systems/ambientLife/ambientBody.js AL_INSTANCE_FLOATS: x, y, z, scale | yaw, pitch, bank, phase | spread, amp, kind, glow | r, g, b, lift.
 pub const AL_INSTANCE_FLOATS: usize = 16;
-/// ambientBody.js AL_MAX_INSTANCES: the most the pass draws at once.
+/// src/systems/ambientLife/ambientBody.js AL_MAX_INSTANCES: the most the pass draws at once.
 pub const AL_MAX_INSTANCES: usize = 320;
-/// ambientBody.js AL_REACH and AL_EDGE: a creature fades out over the last AL_EDGE metres before its reach.
+/// src/systems/ambientLife/ambientBody.js AL_REACH and AL_EDGE: a creature fades out over the last AL_EDGE metres before its reach.
 pub const AL_REACH: f64 = 85.0;
 pub const AL_EDGE: f64 = 15.0;
 
-/// ambientCast.js AL_SHAPE: how the pass builds a kind.
+/// src/systems/ambientLife/ambientCast.js AL_SHAPE: how the pass builds a kind.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Shape {
     Wing = 0,
@@ -26,7 +26,7 @@ pub enum Shape {
     Glow = 2,
 }
 
-/// ambientCast.js AL_KINDS, by id. `a` and `b` are its body in metres, `colors` the backs it may wear, `lift` its
+/// src/systems/ambientLife/ambientCast.js AL_KINDS, by id. `a` and `b` are its body in metres, `colors` the backs it may wear, `lift` its
 /// underside's pale, `speed` metres a second, `flush` how near the player comes before it goes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
@@ -228,7 +228,7 @@ impl Kind {
         }
     }
 
-    /// ambientCast.js AL_FLOCK_SIZE: a flock's size range by its kind (the kinds that flock).
+    /// src/systems/ambientLife/ambientCast.js AL_FLOCK_SIZE: a flock's size range by its kind (the kinds that flock).
     pub fn flock_size(self) -> Option<[u32; 2]> {
         match self {
             Kind::Starling => Some([14, 26]),
@@ -240,7 +240,7 @@ impl Kind {
     }
 }
 
-/// ambientCast.js AmbientPalette: a climate's kinds and its multipliers; `town` its towns' roof bird.
+/// src/systems/ambientLife/ambientCast.js AmbientPalette: a climate's kinds and its multipliers; `town` its towns' roof bird.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Palette {
     pub flock: Option<Kind>,
@@ -254,7 +254,7 @@ pub struct Palette {
     pub town: Kind,
 }
 
-/// ambientCast.js climatePalette: by MapsFile climate index (223..232, the same ten past the Bay); any other reads as
+/// src/systems/ambientLife/ambientCast.js climatePalette: by MapsFile climate index (223..232, the same ten past the Bay); any other reads as
 /// the woods.
 pub fn climate_palette(climate: i32) -> Palette {
     use Kind::*;
@@ -284,7 +284,7 @@ pub fn climate_palette(climate: i32) -> Palette {
     }
 }
 
-/// ambientCast.js AL_BASE: the counts at full life, before the weather, the season and the density.
+/// src/systems/ambientLife/ambientCast.js AL_BASE: the counts at full life, before the weather, the season and the density.
 pub const AL_BASE_FLOCKS: f64 = 1.0;
 pub const AL_BASE_WANDERERS: f64 = 5.0;
 pub const AL_BASE_PERCHED: f64 = 8.0;
@@ -294,7 +294,7 @@ pub const AL_BASE_RUNNERS: f64 = 5.0;
 pub const AL_BASE_BUTTERFLIES: f64 = 8.0;
 pub const AL_BASE_FIREFLIES: f64 = 28.0;
 
-/// ambientCast.js AmbientCast: who stands. `roost` is night: the roofs' birds asleep and slower to go.
+/// src/systems/ambientLife/ambientCast.js AmbientCast: who stands. `roost` is night: the roofs' birds asleep and slower to go.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Cast {
     pub flocks: u32,
@@ -313,7 +313,7 @@ pub struct Cast {
     pub roost: bool,
 }
 
-/// ambientCast.js NO_CAST: nothing stands (indoors, the switch off).
+/// src/systems/ambientLife/ambientCast.js NO_CAST: nothing stands (indoors, the switch off).
 pub const NO_CAST: Cast = Cast {
     flocks: 0,
     flock_kind: None,
@@ -345,7 +345,7 @@ pub struct CastInput {
     pub density: f64,
 }
 
-/// ambientCast.js ambientCast: the birds seen fly when DFU's ambience hears birds (SunnyDay), the night is the bats'
+/// src/systems/ambientLife/ambientCast.js ambientCast: the birds seen fly when DFU's ambience hears birds (SunnyDay), the night is the bats'
 /// and the fireflies'; rain, a storm, sand or ash shelter everything that flies.
 pub fn ambient_cast(f: CastInput) -> Cast {
     let night = is_night(f.minute_of_day);
@@ -404,14 +404,14 @@ pub fn ambient_cast(f: CastInput) -> Cast {
     }
 }
 
-/// ambientLifeHost.js wildlifeDoor: the `?wildlife=` door's answer.
+/// src/scenes/ambientLifeHost.js wildlifeDoor: the `?wildlife=` door's answer.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Door {
     Off,
     Density(f64),
 }
 
-/// ambientLifeHost.js wildlifeDoor: 'off', a density 0..2 ('on' and empty are 1), or `None` for the player's switch.
+/// src/scenes/ambientLifeHost.js wildlifeDoor: 'off', a density 0..2 ('on' and empty are 1), or `None` for the player's switch.
 pub fn wildlife_door(v: Option<&str>) -> Option<Door> {
     let s = v?.trim().to_ascii_lowercase();
     match s.as_str() {
@@ -421,7 +421,7 @@ pub fn wildlife_door(v: Option<&str>) -> Option<Door> {
     }
 }
 
-/// ambientLifeHost.js wildlifeDensity: the door wins, else the `ambientLife` pref (on is 1). 0 stands nothing.
+/// src/scenes/ambientLifeHost.js wildlifeDensity: the door wins, else the `ambientLife` pref (on is 1). 0 stands nothing.
 pub fn wildlife_density(door: Option<Door>, pref_on: bool) -> f64 {
     match door {
         Some(Door::Off) => 0.0,
@@ -430,7 +430,7 @@ pub fn wildlife_density(door: Option<Door>, pref_on: bool) -> f64 {
     }
 }
 
-/// ambientLifeHost.js wildlifeWord: the word DFU's ambience hears, except a sandstorm or an ashfall by its own word
+/// src/scenes/ambientLifeHost.js wildlifeWord: the word DFU's ambience hears, except a sandstorm or an ashfall by its own word
 /// (the ear hears those as a cloudy day; the birds do not).
 pub fn wildlife_word(heard: Weather, weather: Weather) -> Weather {
     if matches!(fall_for_weather(weather), Some(Fall::Sand | Fall::Ash)) {
@@ -440,7 +440,7 @@ pub fn wildlife_word(heard: Weather, weather: Weather) -> Weather {
     }
 }
 
-/// One creature as ambientBody.js writeBody reads it: where it stands, its turn, its wings and its colour.
+/// One creature as src/systems/ambientLife/ambientBody.js writeBody reads it: where it stands, its turn, its wings and its colour.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Body {
     pub kind: Kind,
@@ -459,12 +459,12 @@ pub struct Body {
     pub reach: f64,
 }
 
-/// ambientBody.js reachShare: how much of a body shows `d` metres from the player.
+/// src/systems/ambientLife/ambientBody.js reachShare: how much of a body shows `d` metres from the player.
 pub fn reach_share(reach: f64, d: f64) -> f64 {
     ((reach - d) / AL_EDGE).clamp(0.0, 1.0)
 }
 
-/// ambientBody.js writeBody: the body's sixteen floats, its size by `share`; the angles wrapped (JS `%`, sign kept)
+/// src/systems/ambientLife/ambientBody.js writeBody: the body's sixteen floats, its size by `share`; the angles wrapped (JS `%`, sign kept)
 /// so a body that lives for hours keeps a float's precision.
 pub fn write_body(b: &Body, share: f64) -> [f32; AL_INSTANCE_FLOATS] {
     let tau = std::f64::consts::TAU;

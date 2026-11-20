@@ -1,5 +1,5 @@
 //! The hall's training as the window asks it: src/systems/skillActs.js (`hallKey`, `hallKeyOf`, `trainWhy`), and the
-//! pure halves of serviceAsk.js (`lineBox`, `paidOf`) and trainAct.js (the session a yes applies, the boxes it says).
+//! pure halves of src/systems/serviceAsk.js (`lineBox`, `paidOf`) and src/systems/trainAct.js (the session a yes applies, the boxes it says).
 //!
 //! The judge's rules in these files (`trainRule`, `raiseRule`, `lessonRule`, `trainPrice` under Refined Training,
 //! `hallSeatRefusal`, the asks' async wiring) are the realm's: not ported here (see the crate's report).
@@ -13,7 +13,7 @@ use dfo_society::guild_service_actions::{
 use dfo_society::guild_services::{TEMPLE_TRAINING_SKILLS, TRAINING_SKILLS};
 use serde_json::{json, Value};
 
-/// rrRealism.js RR_INTENSIVE_DAYS: an intensive session's days.
+/// src/systems/roleplayRealism/rrRealism.js RR_INTENSIVE_DAYS: an intensive session's days.
 pub const RR_INTENSIVE_DAYS: f64 = 4.0;
 
 fn temple_list(g: &str) -> Option<&'static [i64]> {
@@ -107,7 +107,7 @@ pub fn paid_of(out: &Value) -> f64 {
     -(crate::js::to_number(Some(c)) + crate::js::to_number(Some(p)))
 }
 
-/// The session a yes applies (trainAct.js): the skill, no tally, the hours (and an intensive session's days), the
+/// The session a yes applies (src/systems/trainAct.js): the skill, no tally, the hours (and an intensive session's days), the
 /// fatigue, and the text's record.
 pub fn train_session(k: f64, intensive: bool) -> Value {
     let days = if intensive { RR_INTENSIVE_DAYS * 24.0 * 60.0 } else { 0.0 };
@@ -117,7 +117,7 @@ pub fn train_session(k: f64, intensive: bool) -> Value {
     })
 }
 
-/// The record ids trainAct.js's answer shows: on a yes the trainer's (after an intensive session's own lines, which
+/// The record ids src/systems/trainAct.js's answer shows: on a yes the trainer's (after an intensive session's own lines, which
 /// the host adds); a no inside the held wait the too-soon record; else the realm's own words (None here).
 pub fn train_answer_record(ok: bool, held_wait: bool) -> Option<i64> {
     if ok {
@@ -129,7 +129,7 @@ pub fn train_answer_record(ok: bool, held_wait: bool) -> Option<i64> {
     }
 }
 
-/// The record a window shows before asking (trainAct.js `trainThroughHome`): too soon, too skilled, or none.
+/// The record a window shows before asking (src/systems/trainAct.js `trainThroughHome`): too soon, too skilled, or none.
 pub fn train_refusal_record(why: Option<TrainWhy>) -> Option<i64> {
     match why {
         Some(TrainWhy::Soon) => Some(TRAINING_TOO_SOON_ID),

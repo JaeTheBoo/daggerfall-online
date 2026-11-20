@@ -1,6 +1,6 @@
 //! `src/systems/encounters.js`: RandomEncounters.cs, PlayerEntity.IntermittentEnemySpawn and FormulaHelper.RollRandomSpawn_*
 //! verbatim, the passive watch's rolls, the enemy alert and GameManager.AreEnemiesNearby. The table is DFU's 45 lists
-//! of 20 mobile ids (`encounterTables.js`); a mod's table selector (`encounterTableDoor.js`) is the host's to apply.
+//! of 20 mobile ids (`src/characters/encounterTables.js`); a mod's table selector (`src/characters/encounterTableDoor.js`) is the host's to apply.
 //! CLIENT-DECIDES: the page rolls which foe spawns and when.
 #![allow(clippy::neg_cmp_op_on_partial_ord)] // the JS's `!(a > b)` reads NaN as false; kept as written
 
@@ -350,7 +350,7 @@ impl EnemyAlert {
 
 /// The resting test's shorter distance.
 pub const RESTING_DISTANCE: f64 = 12.0;
-/// `meshReader.js` GLOBAL_SCALE and the classic spawn band's exterior reach.
+/// `src/world/meshReader.js` GLOBAL_SCALE and the classic spawn band's exterior reach.
 pub const GLOBAL_SCALE: f64 = 0.025;
 pub const CLASSIC_SPAWN_DESPAWN_EXTERIOR: f64 = 4096.0 * GLOBAL_SCALE;
 
@@ -412,7 +412,7 @@ pub fn are_enemies_nearby(foes: &[Value], resting: bool, including_pacified: boo
     false
 }
 
-/// `enemyMotor.js` wouldBeSpawnedInClassic for the open world (no Y test outdoors), not yet spawned.
+/// `src/characters/enemy/enemyMotor.js` wouldBeSpawnedInClassic for the open world (no Y test outdoors), not yet spawned.
 pub fn would_be_spawned_outdoors(distance: f64, y_diff: f64) -> bool {
     if distance >= 1094.0 * GLOBAL_SCALE {
         return false;

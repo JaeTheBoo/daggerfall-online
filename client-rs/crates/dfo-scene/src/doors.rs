@@ -43,7 +43,7 @@ pub fn static_doors(doors: &[ModelDoor], block_index: usize, record_index: usize
         .collect()
 }
 
-/// mat4.js `transformPoint`: `m * (p, 1)`, in f64.
+/// src/world/mat4.js `transformPoint`: `m * (p, 1)`, in f64.
 pub fn transform_point(m: &Mat4, p: [f64; 3]) -> [f64; 3] {
     let m = m.map(|v| v as f64);
     [0, 1, 2].map(|r| m[r] * p[0] + m[4 + r] * p[1] + m[8 + r] * p[2] + m[12 + r])

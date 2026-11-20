@@ -35,7 +35,7 @@ pub struct TagGroup {
     pub members: Vec<TagMember>,
 }
 
-// A tag's box as ui/staffTags.js draws it (12 px pixel font, padded plate), estimated, never measured.
+// A tag's box as src/ui/staffTags.js draws it (12 px pixel font, padded plate), estimated, never measured.
 const TAG_CHAR_PX: f64 = 7.0;
 const TAG_LINE_PX: f64 = 15.0;
 const TAG_PAD_PX: f64 = 12.0;

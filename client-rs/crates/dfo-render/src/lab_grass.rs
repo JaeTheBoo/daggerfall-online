@@ -69,7 +69,7 @@ pub const GRASS_FAR_AT: f64 = 0.5;
 pub const GRASS_FAR_SEGMENTS: usize = 1;
 /// The most texels a tile's mean reads.
 pub const GRASS_MEAN_SAMPLES: usize = 65536;
-/// How often a calm field looks again (frameRates.js RATE_HZ.grassLook).
+/// How often a calm field looks again (src/systems/frameRates.js RATE_HZ.grassLook).
 pub const GRASS_LOOK_HZ: f64 = 4.0;
 /// The road records no grass grows on.
 pub const ROAD_RECORDS: [usize; 3] = [46, 47, 55];
@@ -128,7 +128,7 @@ pub fn cell_key(cx: i64, cz: i64) -> i64 {
     cx * 65536 + cz
 }
 
-// ── Enhanced Lighting's curve (enhancedLighting.js), for grassLit and the lane's colours ───────────────────────
+// ── Enhanced Lighting's curve (src/render/enhancedLighting.js), for grassLit and the lane's colours ───────────────────────
 
 pub const EL_EXPOSURE: f64 = 1.4;
 const EL_WHITE: f64 = 4.0;
@@ -1257,7 +1257,7 @@ struct DrawCall {
     budget: u32,
 }
 
-/// labGrass.js LabGrassRenderer: the field's slots on the GPU and its draw. Make it once, size it through
+/// src/render/labGrass.js LabGrassRenderer: the field's slots on the GPU and its draw. Make it once, size it through
 /// [`GrassSlots`] (a [`GrassField`] does), [`LabGrassPass::set`] each frame, then [`LabGrassPass::draw`] inside
 /// the world's colour pass (after the opaque world, depth on).
 pub struct LabGrassPass {
@@ -1800,7 +1800,7 @@ mod tests {
         fnv(bytemuck::cast_slice(v))
     }
 
-    // Pins from labGrass.js run under Node (the same inputs).
+    // Pins from src/render/labGrass.js run under Node (the same inputs).
     #[test]
     fn the_numbers_are_the_js_numbers() {
         assert_eq!(

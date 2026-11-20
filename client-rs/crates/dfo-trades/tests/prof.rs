@@ -1,5 +1,5 @@
-//! The professions against the JS: professionLaw.js's tables and rules, the ground's and the bag's laws, the trade's
-//! items, and profBook.js replayed step by step on a scripted door (fixtures from conformance/trades/prof.mjs).
+//! The professions against the JS: src/net/professionLaw.js's tables and rules, the ground's and the bag's laws, the trade's
+//! items, and src/net/profBook.js replayed step by step on a scripted door (fixtures from conformance/trades/prof.mjs).
 
 mod common;
 

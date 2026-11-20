@@ -204,7 +204,7 @@ pub trait TravelMapState {
     fn region_name(&self, region: i32) -> String {
         REGION_NAMES.get(region as usize).copied().unwrap_or("").to_string()
     }
-    /// The circles the region page draws under its dots (bountyMapMark.js): the held bounties', the lairs'.
+    /// The circles the region page draws under its dots (src/ui/bounty/bountyMapMark.js): the held bounties', the lairs'.
     fn marks(&self) -> Vec<MapMark> {
         Vec::new()
     }

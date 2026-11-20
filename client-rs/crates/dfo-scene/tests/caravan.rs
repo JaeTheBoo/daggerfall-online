@@ -1,4 +1,4 @@
-//! The caravan's room (dfo_scene::caravan) against caravanRoomModel.js (conformance/assets/caravan.mjs): its model
+//! The caravan's room (dfo_scene::caravan) against src/world/caravanRoomModel.js (conformance/assets/caravan.mjs): its model
 //! buffer for buffer, built and painted, its measures and its ceiling's arc. Skips without the fixture.
 
 mod sdcommon;

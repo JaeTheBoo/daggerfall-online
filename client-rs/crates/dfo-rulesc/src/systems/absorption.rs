@@ -1,4 +1,4 @@
-//! `systems/absorption.js`: spell absorption. Whether a destruction spell's magicka is drunk by its target (her
+//! `src/systems/absorption.js`: spell absorption. Whether a destruction spell's magicka is drunk by its target (her
 //! active absorption effects, other registered chances, her career's absorption, an absorbing enchantment), and how
 //! much of it.
 //!

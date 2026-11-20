@@ -1,6 +1,6 @@
-//! Horse care and wagon upkeep: the two switches' tiers (src/systems/upkeep/upkeepTiers.js, upkeepSwitch.js), the
-//! upkeep's items (upkeepItemRows.js - their rows are the item crate's), horse care's law (src/systems/steedCare.js,
-//! [`steed`]) and the frame machine that runs both over a pack and a clock (upkeepRuntime.js, [`runtime`]).
+//! Horse care and wagon upkeep: the two switches' tiers (src/systems/upkeep/upkeepTiers.js, src/systems/upkeep/upkeepSwitch.js), the
+//! upkeep's items (src/systems/upkeep/upkeepItemRows.js - their rows are the item crate's), horse care's law (src/systems/steedCare.js,
+//! [`steed`]) and the frame machine that runs both over a pack and a clock (src/systems/upkeep/upkeepRuntime.js, [`runtime`]).
 //!
 //! Wagon upkeep's own law and its tiers' rules are the travel crate's (`dfo_travel::wagon`); this module reads them.
 //!
@@ -18,7 +18,7 @@ use serde_json::Value;
 
 pub use item::Item;
 
-// ---- the tiers (upkeepTiers.js) ----
+// ---- the tiers (src/systems/upkeep/upkeepTiers.js) ----
 
 /// Horse care's Off: no rules run.
 pub const HORSE_CARE_OFF: &str = "off";
@@ -101,7 +101,7 @@ pub fn wagon_upkeep_rules_for_tier(tier: &str) -> Option<WagonUpkeepRules> {
     }
 }
 
-// ---- the switches (upkeepSwitch.js) ----
+// ---- the switches (src/systems/upkeep/upkeepSwitch.js) ----
 
 /// The prefs' keys.
 pub const HORSE_CARE_PREF: &str = "horseCare";
@@ -123,7 +123,7 @@ pub fn wagon_upkeep_rules(enhanced: bool, stored: Option<&Value>) -> Option<Wago
     wagon_upkeep_rules_for_tier(tier_of_stored(stored.unwrap_or(&Value::Null)))
 }
 
-// ---- the upkeep's items (upkeepItemRows.js) ----
+// ---- the upkeep's items (src/systems/upkeep/upkeepItemRows.js) ----
 
 /// The block's templates: the Sack of Oats, the Wagon Repair Kit, Dwarven Oil.
 pub const OATS: f64 = 1710.0;

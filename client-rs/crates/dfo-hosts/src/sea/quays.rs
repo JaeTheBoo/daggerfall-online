@@ -1,4 +1,4 @@
-//! The quays the world host stands (scenes/quayPool.js): a harbour's quays stand while its mouth is near and come down
+//! The quays the world host stands (src/scenes/quayPool.js): a harbour's quays stand while its mouth is near and come down
 //! past a band; their lanterns light the nearest few; a gangway is laid from a ship's rail to the quay; the docks'
 //! Overworld mark stands over the first laid quay. The quay's plan and model are dfo-scene's `port::quay`; nothing here
 //! is saved or sent.
@@ -64,7 +64,7 @@ pub fn quay_lights(heads: &[[f64; 3]], feet: [f64; 3]) -> Vec<[f64; 3]> {
 }
 
 /// The docks' Overworld mark (`overworldMarks`): over the first laid quay, its key and its place. `deck_up` is
-/// quays.js QUAY_DECK_UP. The label is portPlaces.js's ("<Town> Docks"), the kind "yard docks".
+/// src/systems/naval/quays.js QUAY_DECK_UP. The label is src/systems/portPlaces.js's ("<Town> Docks"), the kind "yard docks".
 pub fn docks_mark(key: &str, berth: [f64; 2], sea_y: f64, deck_up: f64) -> (String, [f64; 3]) {
     (format!("docks:{key}"), [berth[0], sea_y + deck_up + DOCKS_MARK_LIFT, berth[1]])
 }

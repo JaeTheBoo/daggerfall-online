@@ -1,5 +1,5 @@
-//! Holds `dfo_sea::damage`, `dfo_sea::law` and the battery weights to navalDamage.js, seaBountyLaw.js, seaSeasonLaw.js
-//! and navalShips.js (`fixtures/sea/damage.json`, `boards.json`).
+//! Holds `dfo_sea::damage`, `dfo_sea::law` and the battery weights to src/systems/naval/navalDamage.js, src/net/sea/seaBountyLaw.js, src/net/sea/seaSeasonLaw.js
+//! and src/systems/naval/navalShips.js (`fixtures/sea/damage.json`, `boards.json`).
 mod common;
 
 use common::*;
@@ -64,7 +64,7 @@ fn the_damage_matches_the_js() {
 
 #[test]
 fn the_battery_weights_match_the_js() {
-    // navalShips.js shipBatteryWeight for hulls 0..5, each side, a player's and a captain's (the fixture's own run)
+    // src/systems/naval/navalShips.js shipBatteryWeight for hulls 0..5, each side, a player's and a captain's (the fixture's own run)
     let js = [
         [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
         [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],

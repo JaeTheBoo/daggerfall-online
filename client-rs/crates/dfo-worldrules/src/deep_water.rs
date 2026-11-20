@@ -1,8 +1,8 @@
-//! world/deepWater/deepWaterRuntime.js: the deep water's load-grace clock. After a load or a teleport the heavy work
+//! src/world/deepWater/deepWaterRuntime.js: the deep water's load-grace clock. After a load or a teleport the heavy work
 //! (the sea floor's spawns, the terrain's edits) waits 1.5 s; a location still loading holds it too, unless it has been
 //! stuck for 12 s. The JS keeps this as module state with subscriber lists; here it is one value the host owns, and
 //! the calls that fire the JS's transient reset answer `true` so the host runs its own resets.
-//! The spawners' object list (deepWaterTransients.js) is dfo-terrain's.
+//! The spawners' object list (src/world/deepWater/deepWaterTransients.js) is dfo-terrain's.
 
 /// Seconds heavy work waits after a load lands or a teleport.
 pub const LOAD_GRACE_SECONDS: f64 = 1.5;

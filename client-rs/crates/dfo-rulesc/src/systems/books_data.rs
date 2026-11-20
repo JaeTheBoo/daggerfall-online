@@ -1,4 +1,4 @@
-//! `systems/booksData.js`: DFU's classic book id to title table (its vendored books.txt, MIT).
+//! `src/systems/booksData.js`: DFU's classic book id to title table (its vendored books.txt, MIT).
 
 /// The classic books' titles by id (`BOOK_ID_TITLES`), in the table's order.
 pub const BOOK_ID_TITLES: [(i64, &str); 92] = [

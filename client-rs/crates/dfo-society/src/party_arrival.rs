@@ -5,7 +5,7 @@
 use crate::party_js::{atan2, hypot2};
 use crate::party_travel_law::{ring_start, BESIDE_LEVEL, BESIDE_OFFSETS, BESIDE_REACH};
 
-/// motor.js `CAPSULE_HEIGHT`.
+/// src/player/motor.js `CAPSULE_HEIGHT`.
 pub const CAPSULE_HEIGHT: f64 = 1.8;
 pub const PARTY_ARRIVAL_WAIT_MS: f64 = 4000.0;
 pub const PARTY_ARRIVAL_POLL_MS: f64 = 100.0;

@@ -1,12 +1,12 @@
-//! world/dungeon/dungeonLabel.js: what a surface says of a dungeon online - its tier and its size - and the places the
+//! src/world/dungeon/dungeonLabel.js: what a surface says of a dungeon online - its tier and its size - and the places the
 //! port made as dungeons, which carry no label.
 //!
-//! The online size asks the size law for the built dungeon (smallerDungeons.js dungeonLocationFor), which the scene
+//! The online size asks the size law for the built dungeon (src/world/smallerDungeons.js dungeonLocationFor), which the scene
 //! owns; the caller hands in that built dungeon's block count.
 
 use serde_json::Value;
 
-/// A dungeon of this many blocks or fewer reads Small (smallerDungeons.js SMALLER_DUNGEON_THRESHOLD).
+/// A dungeon of this many blocks or fewer reads Small (src/world/smallerDungeons.js SMALLER_DUNGEON_THRESHOLD).
 pub const SMALLER_DUNGEON_THRESHOLD: usize = 5;
 /// ... and Medium up to this many (MEDIUM_DUNGEON_THRESHOLD).
 pub const MEDIUM_DUNGEON_THRESHOLD: usize = 8;
@@ -93,7 +93,7 @@ pub fn dungeon_tier_label(loc: &Value, built_blocks: Option<usize>) -> Option<Du
     Some(DungeonLabel { tier, text, size })
 }
 
-/// systems/dungeon/dungeonTier.js dungeonTier over a location.
+/// src/systems/dungeon/dungeonTier.js dungeonTier over a location.
 fn dfo_realm_tier(loc: &Value) -> Option<&'static str> {
     if !truthy(loc.get("hasDungeon")) {
         return None;

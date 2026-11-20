@@ -713,7 +713,7 @@ pub const WORLD_WIDE_RELAY_MIN: i64 = 276;
 pub const WORN_PIECES_MAX: i64 = 27;
 pub const WW5_RELAY_MIN: i64 = 276;
 
-/// Every constant above, by its JS name, in the order wire.js exports them.
+/// Every constant above, by its JS name, in the order src/net/wire.js exports them.
 pub const ALL: &[(&str, Limit)] = &[
     ("CLOSE_HUB", Limit::Int(CLOSE_HUB)),
     ("HUB_BATCH_BYTES", Limit::Int(HUB_BATCH_BYTES)),

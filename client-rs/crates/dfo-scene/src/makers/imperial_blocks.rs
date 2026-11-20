@@ -1,9 +1,9 @@
 //! The Imperial City's own blocks, native (`src/world/imperialBlocks.js` imperialBlockJson, its 'own' kind: `TESAI` and
 //! a cell's row and column in base 36), with the laws it reads: imperialOwnLaws and plainCell, the slices' start
-//! markers (imperialSliceMarkers, imperialOpenAt), the fabric's lamps (`imperialFabricLights.js` fabricCellLamps), the
-//! carriers (isCarrier) and the landmarks' footprint of a slice (`capitalModels.js` imperialSliceFootprint).
+//! markers (imperialSliceMarkers, imperialOpenAt), the fabric's lamps (`src/world/imperialFabricLights.js` fabricCellLamps), the
+//! carriers (isCarrier) and the landmarks' footprint of a slice (`src/world/capitalModels.js` imperialSliceFootprint).
 //!
-//! Not ported: withFabricBuildings (`imperialFabricBuildings.js`). The bake's own blocks hold no building records, so
+//! Not ported: withFabricBuildings (`src/world/imperialFabricBuildings.js`). The bake's own blocks hold no building records, so
 //! it
 //! changes nothing there. The far (`TESAK`) and lake (`TESLIC`) kinds are not ported either: the bake holds none.
 

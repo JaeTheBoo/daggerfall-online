@@ -151,7 +151,7 @@ pub struct WornPiece<'a> {
     pub group: Option<&'a str>,
     pub template: i32,
     pub material: Option<f64>,
-    /// The garment's dye: `dye` where it is an integer, else `dye_color` (itemDye.js itemDyeColor's order).
+    /// The garment's dye: `dye` where it is an integer, else `dye_color` (src/systems/item/itemDye.js itemDyeColor's order).
     pub dye: Option<f64>,
     pub dye_color: Option<f64>,
 }
@@ -319,7 +319,7 @@ pub fn layered_gender_of(choice: i32, own: Option<&str>) -> Option<&'static str>
     }
 }
 
-/// The class-sheet record group a body table reads (classSkins.js CLASS_TABLE_BASE's law).
+/// The class-sheet record group a body table reads (src/player/classSkins.js CLASS_TABLE_BASE's law).
 pub fn record_base(table: &str, has_ranged: bool, has_hurt: bool) -> Option<i32> {
     Some(match table {
         "Move" | "MoveMelee" | "MoveRanged" | "MoveSpell" => 0,

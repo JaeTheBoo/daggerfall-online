@@ -1,4 +1,4 @@
-//! The land's own wild (systems/bounty/bountyQuarry.js): every monster a pixel's wild-by-day and wild-by-night tables
+//! The land's own wild (src/systems/bounty/bountyQuarry.js): every monster a pixel's wild-by-day and wild-by-night tables
 //! hold, with its level, for a bounty's quarry. The encounter tables, the monsters' rows and their levels as the game
 //! loaded them (Daggerfall Enemy Expansion, Meaner Monsters) are the host's: [`Wild`] hands them in. The host's
 //! per-pixel memo (`bountyLandWild`) is glue and stays with it.

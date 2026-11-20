@@ -12,8 +12,8 @@ pub const SENSE_M: f64 = 8.0;
 pub const SENSE_HOLD_S: f64 = 6.0;
 /// `SENSE_FADE_S`.
 pub const SENSE_FADE_S: f64 = 1.5;
-/// `SENSE_MAX` (render/nodeGlow.js NODE_GLOW_MAX).
-// shortcut: private copy of render/nodeGlow.js:NODE_GLOW_MAX, dedupe at merge.
+/// `SENSE_MAX` (src/render/nodeGlow.js NODE_GLOW_MAX).
+// shortcut: private copy of src/render/nodeGlow.js:NODE_GLOW_MAX, dedupe at merge.
 pub const SENSE_MAX: usize = 16;
 /// `SENSE_PREF`.
 pub const SENSE_PREF: &str = "dungeonSense";
@@ -29,7 +29,7 @@ pub const SENSE_CARD_MIN: f64 = 0.5;
 pub const SENSE_CARD_W_MAX: f64 = 2.4;
 /// One of the table above, as the JS names it.
 pub const SENSE_CARD_H_MAX: f64 = 2.8;
-// shortcut: private copy of player/activate.js:PICK_PARDON_M, dedupe at merge.
+// shortcut: private copy of src/player/activate.js:PICK_PARDON_M, dedupe at merge.
 const PICK_PARDON_M: f64 = 0.15;
 
 /// `SENSE_RGB`: each kind's colour as floats.
@@ -198,7 +198,7 @@ pub fn sense_finds(
     out
 }
 
-// shortcut: private copy of world/actionSystem.js:TRIGGER_GATE (by world/rdbLayout.js TRIGGER_FLAGS), dedupe at merge.
+// shortcut: private copy of src/world/actionSystem.js:TRIGGER_GATE (by src/world/rdbLayout.js TRIGGER_FLAGS), dedupe at merge.
 const TRIGGER_GATE: &[(i64, &[&str])] = &[
     (0, &[]),
     (1, &["WalkOn"]),
@@ -211,7 +211,7 @@ const TRIGGER_GATE: &[(i64, &[&str])] = &[
     (10, &["Door"]),
 ];
 
-/// `isActionDoorObject(o)` (actionSystem.js): a door that is not special.
+/// `isActionDoorObject(o)` (src/world/actionSystem.js): a door that is not special.
 pub fn is_action_door_object(o: Option<&Value>) -> bool {
     o.is_some_and(|o| o.get("kind").and_then(Value::as_str) == Some("door") && !crate::js::truthy(o.get("special")))
 }

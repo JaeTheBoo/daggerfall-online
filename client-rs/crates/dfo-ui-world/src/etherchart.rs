@@ -19,22 +19,22 @@ use crate::kit::{draw_art, in_rect};
 use crate::naval::cap_first;
 use crate::naval::hud::{outlined, text_w};
 
-/// world/ethericSea.js ETHER_BOX: the sea's box on the Bay's pixel grid.
+/// src/world/ethericSea.js ETHER_BOX: the sea's box on the Bay's pixel grid.
 pub const ETHER_BOX: [f64; 4] = [64.0, -7680.0, 8128.0, -2688.0];
 /// A league in map pixels (LEAGUE_M / PIXEL_M).
 pub const LEAGUE_PX: f64 = 4828.0 / 819.2;
 /// The Veil's west edge: the box's east 16 pixels.
 pub const VEIL_X: f64 = 8128.0 - 16.0;
-/// world/ethericSea.js BANDS: `(id, name, from)` leagues west of the Veil.
+/// src/world/ethericSea.js BANDS: `(id, name, from)` leagues west of the Veil.
 pub const BANDS: [(&str, &str, f64); 4] = [
     ("shallows", "the Shallows", 0.0),
     ("reaches", "the Reaches", 12.0),
     ("deep", "the Deep Aether", 45.0),
     ("abyss", "the Abyss", 140.0),
 ];
-/// systems/naval/etherShips.js HAUNT_PX: a haunt's half side.
+/// src/systems/naval/etherShips.js HAUNT_PX: a haunt's half side.
 pub const HAUNT_PX: f64 = 36.0;
-/// systems/wild/etherWild.js ETHER_PEACE_PX.
+/// src/systems/wild/etherWild.js ETHER_PEACE_PX.
 pub const ETHER_PEACE_PX: f64 = 12.0;
 
 pub const CHART_ZOOMS: [f64; 5] = [1.0, 2.0, 4.0, 8.0, 16.0];
@@ -66,7 +66,7 @@ pub fn kind_colour(kind: &str) -> u32 {
     }
 }
 
-/// world/ethericSea.js KIND_WORDS.
+/// src/world/ethericSea.js KIND_WORDS.
 pub fn kind_words(kind: &str) -> &'static str {
     match kind {
         "port" => "a port",
@@ -116,10 +116,10 @@ pub const CHART_VAULT_KEY: (&str, &str) = ("vault", "A vault of the deep, open t
 pub const CHART_STORM_KEY: (&str, &str) = ("storm", "The Aether storm, blowing now");
 pub const CHART_FLEET_KEY: (&str, &str) = ("fleet", "The treasure fleet, under way");
 pub const CHART_HINT: &str = "Drag or use the arrow keys to pan. Scroll, pinch or press + and - to zoom. C finds your ship. Point at or tap an isle to see its name.";
-/// scenes/travelView.js TRAVEL_VIEW_BUTTON: the Overworld door's words.
+/// src/scenes/travelView.js TRAVEL_VIEW_BUTTON: the Overworld door's words.
 pub const OVERWORLD_BUTTON: &str = "Overworld (O)";
 
-/// A charted isle, resolved (world/ethericSea.js isleByKey).
+/// A charted isle, resolved (src/world/ethericSea.js isleByKey).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Isle {
     pub key: String,
@@ -179,7 +179,7 @@ pub struct Stats {
     pub legends: i64,
 }
 
-/// What the chart shows (etherHost.js chart's word).
+/// What the chart shows (src/scenes/etherHost.js chart's word).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct ChartWord {
     pub px: f64,
@@ -256,7 +256,7 @@ const POINTS: [&str; 16] = [
     "north-north-west",
 ];
 
-/// world/ethericSea.js compassPoint (map y runs south); `None` for no offset.
+/// src/world/ethericSea.js compassPoint (map y runs south); `None` for no offset.
 pub fn compass_point(dx: f64, dy: f64) -> Option<&'static str> {
     if dx == 0.0 && dy == 0.0 {
         return None;

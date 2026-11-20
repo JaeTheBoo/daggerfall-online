@@ -1,4 +1,4 @@
-//! Iliac Hand on the cloth (dfo_scene::cards::iliac) against iliacCloth.js (conformance/assets/iliaccloth.mjs): the
+//! Iliac Hand on the cloth (dfo_scene::cards::iliac) against src/world/iliacCloth.js (conformance/assets/iliaccloth.mjs): the
 //! places for both viewers and a board's poses as cards land. Skips without the fixture.
 
 mod sdcommon;

@@ -89,7 +89,7 @@ pub struct Fighter {
     /// `minMetalToHit`, -1 for none.
     pub min_metal_to_hit: f64,
     pub in_beast_form: bool,
-    /// `clawMetalDamage` (combat/clawMetal.js): the gauntlets' metal on a beast's claws.
+    /// `clawMetalDamage` (src/combat/clawMetal.js): the gauntlets' metal on a beast's claws.
     pub claw_metal: f64,
     pub basics: Option<Basics>,
     /// `reflexes`: the player's Reflexes setting (2 = Average).
@@ -153,7 +153,7 @@ impl Fighter {
     }
 }
 
-/// A weapon as the formulas read it, resolved off its template (characters/weapons.js, systems/equip.js).
+/// A weapon as the formulas read it, resolved off its template (src/characters/weapons.js, src/systems/equip.js).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Weapon {
     pub template_index: f64,
@@ -186,7 +186,7 @@ pub struct Notes {
     pub ineffective: bool,
 }
 
-/// The port's own modifier doors the JS cores read (systems/entityMods.js, the stock's mod hooks). Each is identity
+/// The port's own modifier doors the JS cores read (src/systems/entityMods.js, the stock's mod hooks). Each is identity
 /// unless a caller has the same law to apply.
 pub struct Hooks<'a> {
     /// `weaponDamageMods(weapon, d)`: the weapon's own modifiers over its roll.

@@ -1,6 +1,6 @@
 //! The swimmer's water state and the underwater look: src/world/deepWater/deepWaterSwim.js (the in-water, swimming,
 //! head-under and presentation-underwater decisions, the forged water line, the block water level) and the fog laws of
-//! deepWaterLook.js (the vision distance, the fog's density and colour by the daylight). Pure: the host hands the sea's
+//! src/world/deepWater/deepWaterLook.js (the vision distance, the fog's density and colour by the daylight). Pure: the host hands the sea's
 //! height, the capsule and the camera; the renderer's fog takes the answers (dfo-render's screen::underwater_fog).
 //! These decide what the client shows; the motor's own swim stays the motor's.
 

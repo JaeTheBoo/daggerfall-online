@@ -1,4 +1,4 @@
-//! The held seat as the client lives it (seatEdicts.js) against the JS (conformance/fixtures/seats/edicts.json): a
+//! The held seat as the client lives it (src/systems/seatEdicts.js) against the JS (conformance/fixtures/seats/edicts.json): a
 //! scripted host - its seats, where the player stands, the clocks - and what each of the edicts' reads and asks answers.
 mod common;
 

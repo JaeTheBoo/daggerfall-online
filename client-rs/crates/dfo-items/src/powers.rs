@@ -1,6 +1,6 @@
 //! An enchanted item's powers as its card lists them (`src/systems/item/itemPowers.js` magicPowersLines), in
 //! English. The names a line reads come from `PowerNames`: the catalogue's by default (`data/powers.json`, written by
-//! the conformance fixture from `src/systems/enchantmentCatalogue.js` and `skills.js`).
+//! the conformance fixture from `src/systems/enchantmentCatalogue.js` and `src/systems/skills.js`).
 
 use serde::Deserialize;
 use serde_json::Value;

@@ -117,7 +117,7 @@ pub fn disc(out: &mut Quads, (cx, cy): (f64, f64), r: f64, color: [f64; 4]) {
     }
 }
 
-/// The stone-and-brass kit's raised frame (enhancedFrame.js), as the Plus sheet paints it: a 3 px drop shadow, a 1 px
+/// The stone-and-brass kit's raised frame (src/ui/enhanced/enhancedFrame.js), as the Plus sheet paints it: a 3 px drop shadow, a 1 px
 /// #050608 outline, a 2 px bevel (`[top, left, right, bottom]`), then `ground` inside. Answers the inside rect.
 pub fn kit_frame(
     out: &mut Quads,

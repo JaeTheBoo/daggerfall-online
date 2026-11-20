@@ -10,12 +10,12 @@ pub const UI_PACK_NONE: &str = "none";
 pub const GRIMOIRE_ID: &str = "grimoire";
 pub const GRIMOIRE_DIR: &str = "art/grimoire-ui";
 
-/// uiPack.js clean: 'none' or a known pack id, else None.
+/// src/systems/uiPack.js clean: 'none' or a known pack id, else None.
 fn clean(v: Option<&str>) -> Option<&str> {
     v.filter(|v| *v == UI_PACK_NONE || *v == GRIMOIRE_ID)
 }
 
-/// uiPack.js activeUiPack: the pack being worn, or None. `skin` is uiSkin's answer, `url` the page's `uipack`,
+/// src/systems/uiPack.js activeUiPack: the pack being worn, or None. `skin` is uiSkin's answer, `url` the page's `uipack`,
 /// `skin_override` whether the URL overrides the skin, `pref` the stored choice.
 pub fn active_ui_pack(skin: &str, url: Option<&str>, skin_override: bool, pref: Option<&str>) -> Option<&'static str> {
     if skin != "classic" {
@@ -25,7 +25,7 @@ pub fn active_ui_pack(skin: &str, url: Option<&str>, skin_override: bool, pref: 
     (id == GRIMOIRE_ID).then_some(GRIMOIRE_ID)
 }
 
-/// uiPack.js setUiPack: whether a choice is one to store (a bad value is a typo and changes nothing).
+/// src/systems/uiPack.js setUiPack: whether a choice is one to store (a bad value is a typo and changes nothing).
 pub fn ui_pack_choice_ok(id: &str) -> bool {
     clean(Some(id)).is_some()
 }
@@ -57,7 +57,7 @@ fn served_path(file: &str) -> &str {
     file.strip_prefix("StreamingAssets/Textures/").or_else(|| file.strip_prefix("StreamingAssets/")).unwrap_or(file)
 }
 
-/// uiPack.js packIndex: the pack's index from its listing.
+/// src/systems/uiPack.js packIndex: the pack's index from its listing.
 pub fn pack_index(files: &[&str]) -> PackIndex {
     let mut ix = PackIndex::default();
     for f in files {

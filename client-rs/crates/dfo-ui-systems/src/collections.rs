@@ -1,6 +1,6 @@
 //! The Collections page's parts (`src/ui/collections/`): the account's wardrobe a kind a part (titles, auras, the aura
-//! armory, icons, glyphs: `wardrobePart.js` over `wardrobeCatalogue.js`), the character's looks (`appearancesPart.js`)
-//! and what a character gathers (`gatheredPart.js`: trophies, fish, tunes, the annals). Drawn with the
+//! armory, icons, glyphs: `src/ui/collections/wardrobePart.js` over `src/ui/collections/wardrobeCatalogue.js`), the character's looks (`src/ui/collections/appearancesPart.js`)
+//! and what a character gathers (`src/ui/collections/gatheredPart.js`: trophies, fish, tunes, the annals). Drawn with the
 //! [`page`](dfo_ui::page) kit: the parts are the rail, a part's filters a row of buttons, a source a section title, a
 //! thing a row with its tags, and a row pressed opens the whole of it beneath.
 //!
@@ -168,7 +168,7 @@ pub enum CollPart {
     Gathered(Gathered),
 }
 
-/// `COLLECTION_PARTS` in the switch's order, without the codex and the cards (`collectionsPage.js` draws those).
+/// `COLLECTION_PARTS` in the switch's order, without the codex and the cards (`src/ui/collectionsPage.js` draws those).
 pub const COLLECTION_PARTS: [(CollPart, &str); 10] = [
     (CollPart::Wardrobe(WardrobeKind::Title), "Titles"),
     (CollPart::Wardrobe(WardrobeKind::Aura), "Auras"),

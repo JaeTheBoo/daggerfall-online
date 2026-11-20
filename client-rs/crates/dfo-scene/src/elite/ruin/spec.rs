@@ -1,5 +1,5 @@
-//! The hall spec's numbers the ruin reads (net/eliteGates/egLaw.js egCircleSpecs' shape, as the relay gives it), and the
-//! few egHall.js tests of it the ruin asks (`egIsleDisc`, `egTubeBand`, `egWallBand`, `egWallFoot`).
+//! The hall spec's numbers the ruin reads (src/net/eliteGates/egLaw.js egCircleSpecs' shape, as the relay gives it), and the
+//! few src/world/eliteGates/egHall.js tests of it the ruin asks (`egIsleDisc`, `egTubeBand`, `egWallBand`, `egWallFoot`).
 
 use serde::Deserialize;
 use serde_json::Value;

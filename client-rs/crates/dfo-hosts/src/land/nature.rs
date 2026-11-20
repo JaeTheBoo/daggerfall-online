@@ -1,19 +1,19 @@
 //! The trees and plants the land hosts stand, their display side: a yard's placed nature flats and low-poly trees
 //! (src/scenes/yardNature.js), the pixels whose tree sets the trees host frames (src/scenes/treesHost.js) and the
 //! jungle's roadside pairs left standing (src/scenes/roadsidePairs.js). The pictures and the sway come in from their
-//! own homes (naturePicture.js, windDrive.js, windfall.js).
+//! own homes (src/world/naturePicture.js, src/systems/wind/windDrive.js, src/systems/windfall.js).
 
-/// lowPolyTrees.js LPT_SET_FLOATS: [handle, x, y, z, scale, yaw].
+/// src/world/lowPolyTrees.js LPT_SET_FLOATS: [handle, x, y, z, scale, yaw].
 pub const LPT_SET_FLOATS: usize = 6;
-/// lowPolyTrees.js LPT_SCALE_MAX: a far picture is painted at this scale.
+/// src/world/lowPolyTrees.js LPT_SCALE_MAX: a far picture is painted at this scale.
 pub const LPT_SCALE_MAX: f64 = 1.4;
 
-/// climateSwaps.js SEASON.Winter.
+/// src/world/climateSwaps.js SEASON.Winter.
 pub const SEASON_WINTER: u32 = 1;
 const NATURE_WINTER_SETS: [u32; 4] = [504, 506, 508, 510];
 const NATURE_SETS: [u32; 8] = [500, 501, 502, 503, 504, 506, 508, 510];
 
-/// climateSwaps.js `getNatureArchive`: a nature set's archive for the season (a winter set's snowy one in Winter); an
+/// src/world/climateSwaps.js `getNatureArchive`: a nature set's archive for the season (a winter set's snowy one in Winter); an
 /// archive no set names is the temperate woodland's, or itself past 511.
 pub fn get_nature_archive(base: u32, season: u32) -> u32 {
     if !NATURE_SETS.contains(&base) {

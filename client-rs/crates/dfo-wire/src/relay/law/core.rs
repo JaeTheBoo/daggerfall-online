@@ -1,5 +1,5 @@
 //! The core family of the wire's laws, ported from the JS one function at a time (see law/mod.rs): poses, looks,
-//! names and a player's words, with the word filter (`nameFilter.js`) they all run through.
+//! names and a player's words, with the word filter (`src/net/nameFilter.js`) they all run through.
 
 use std::sync::LazyLock;
 
@@ -83,24 +83,24 @@ fn re(src: &str) -> Regex {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// validPose (wire.js) and the parts it assembles.
+// validPose (src/net/wire.js) and the parts it assembles.
 
-/// `wire.js` the number of `POSE_STRIKES`.
+/// `src/net/wire.js` the number of `POSE_STRIKES`.
 const POSE_STRIKES_LEN: f64 = 7.0;
-/// `wire.js` the number of `CLIMB_MOVE_KINDS`.
+/// `src/net/wire.js` the number of `CLIMB_MOVE_KINDS`.
 const CLIMB_MOVE_KINDS_LEN: f64 = 8.0;
-/// `wire.js` POSE_RIDE.Dragon.
+/// `src/net/wire.js` POSE_RIDE.Dragon.
 const POSE_RIDE_DRAGON: f64 = 3.0;
-/// `realm/stepLaw.js` bounds.
+/// `src/net/realm/stepLaw.js` bounds.
 const STEP_PLACED_MAX: f64 = 255.0;
 const STEP_PACE_MAX: f64 = 100.0;
 
-/// `wire.js` uint: a finite number at or over 0, floored, clamped to `max`.
+/// `src/net/wire.js` uint: a finite number at or over 0, floored, clamped to `max`.
 fn uint(v: Option<&Value>, max: f64) -> Option<f64> {
     finite(v).filter(|f| *f >= 0.0).map(|f| max.min(f.floor()))
 }
 
-/// `world/mat4.js` wrapAngle: an angle into (-PI, PI].
+/// `src/world/mat4.js` wrapAngle: an angle into (-PI, PI].
 fn wrap_angle(a: f64) -> f64 {
     use std::f64::consts::PI;
     let mut r = a % (2.0 * PI);
@@ -216,7 +216,7 @@ fn ridden_of(out: &mut Map<String, Value>, pl: Option<&Value>) {
     out.insert("pl".into(), Value::Array(w));
 }
 
-/// `wire.js` validAboard: a pose aboard a boat - the owner, the boat's slot, the feet in her frame (to the cm).
+/// `src/net/wire.js` validAboard: a pose aboard a boat - the owner, the boat's slot, the feet in her frame (to the cm).
 pub fn valid_aboard(ab: &Value) -> Value {
     let Some(a) = ab.as_array().filter(|a| a.len() == 5) else {
         return Value::Null;
@@ -250,7 +250,7 @@ fn gather_of(out: &mut Map<String, Value>, p: &Map<String, Value>) {
     }
 }
 
-/// `wire.js` validPose: a pose the room relays - the place and turn checked, every other field clamped, defaulted, or
+/// `src/net/wire.js` validPose: a pose the room relays - the place and turn checked, every other field clamped, defaulted, or
 /// omitted when it says nothing.
 pub fn valid_pose(v: &Value) -> Value {
     let Value::Object(p) = v else {
@@ -337,19 +337,19 @@ pub fn valid_pose(v: &Value) -> Value {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// validLook (wire.js), validLookItem, and the appearance law (appearanceLaw.js) an item's `ap` answers to.
+// validLook (src/net/wire.js), validLookItem, and the appearance law (src/net/appearanceLaw.js) an item's `ap` answers to.
 
-/// `wire.js` LOOK_GROUPS.
+/// `src/net/wire.js` LOOK_GROUPS.
 const LOOK_GROUPS: [&str; 5] = ["MensClothing", "WomensClothing", "Armor", "Weapons", "Jewellery"];
-/// `wire.js` LOOK_GLOW_RE, spelled out: the thirteen words a glow may be.
+/// `src/net/wire.js` LOOK_GLOW_RE, spelled out: the thirteen words a glow may be.
 const LOOK_GLOWS: [&str; 13] = [
     "fire1", "fire2", "fire3", "frost1", "frost2", "frost3", "shock1", "shock2", "shock3", "arcane2", "brand2",
     "edge2", "gilded2",
 ];
-/// `wire.js` LOOK_GLOW_SLOTS (`siege/siegeRef.js` SIEGE_HAND_SLOTS).
+/// `src/net/wire.js` LOOK_GLOW_SLOTS (`src/net/siege/siegeRef.js` SIEGE_HAND_SLOTS).
 const LOOK_GLOW_SLOTS: [f64; 2] = [19.0, 21.0];
 
-/// `appearanceLaw.js` APPEARANCE_KINDS.
+/// `src/net/appearanceLaw.js` APPEARANCE_KINDS.
 const APPEARANCE_KINDS: [(i64, &str); 43] = [
     (102, "chest"),
     (103, "hands"),
@@ -395,12 +395,12 @@ const APPEARANCE_KINDS: [(i64, &str); 43] = [
     (525, "leftArm"),
     (526, "rightArm"),
 ];
-/// `appearanceLaw.js` ARMOR_TEMPLATES.
+/// `src/net/appearanceLaw.js` ARMOR_TEMPLATES.
 const ARMOR_TEMPLATES: [i64; 23] =
     [102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526];
-/// `appearanceLaw.js` LOOK_VARIANTS.
+/// `src/net/appearanceLaw.js` LOOK_VARIANTS.
 const LOOK_VARIANTS: [(i64, i64); 7] = [(102, 5), (103, 2), (104, 7), (105, 5), (106, 5), (107, 6), (108, 3)];
-/// `systems/armorMaterials.js` ARMOR_MATERIAL's Leather, Chain and Iron.
+/// `src/systems/armorMaterials.js` ARMOR_MATERIAL's Leather, Chain and Iron.
 const LEATHER: i64 = 0x0000;
 const CHAIN: i64 = 0x0100;
 const CHAIN2: i64 = 0x0103;
@@ -410,13 +410,13 @@ fn kind_of(t: i64) -> Option<&'static str> {
     APPEARANCE_KINDS.iter().find(|(k, _)| *k == t).map(|(_, v)| *v)
 }
 
-/// `appearanceLaw.js` groupOfTemplate.
+/// `src/net/appearanceLaw.js` groupOfTemplate.
 fn group_of_template(t: i64) -> Option<&'static str> {
     kind_of(t)?;
     Some(if ARMOR_TEMPLATES.contains(&t) { "Armor" } else { "Weapons" })
 }
 
-/// `systems/armorMaterials.js` clampArmorVariant.
+/// `src/systems/armorMaterials.js` clampArmorVariant.
 fn clamp_armor_variant(t: i64, m: i64, v: i64) -> i64 {
     let leather = m == LEATHER;
     let chain = m == CHAIN || m == CHAIN2;
@@ -452,7 +452,7 @@ fn clamp_armor_variant(t: i64, m: i64, v: i64) -> i64 {
     }
 }
 
-/// `appearanceLaw.js` lookVariant.
+/// `src/net/appearanceLaw.js` lookVariant.
 fn look_variant(t: i64, m: i64, v: i64) -> i64 {
     let n = LOOK_VARIANTS.iter().find(|(k, _)| *k == t).map_or(0, |(_, n)| *n);
     if n == 0 {
@@ -461,7 +461,7 @@ fn look_variant(t: i64, m: i64, v: i64) -> i64 {
     0.max((n - 1).min(clamp_armor_variant(t, m, v)))
 }
 
-/// `appearanceLaw.js` isLook: whether `t.m.v` is one of ALL_LOOKS (a template 102-130, a material its group mints,
+/// `src/net/appearanceLaw.js` isLook: whether `t.m.v` is one of ALL_LOOKS (a template 102-130, a material its group mints,
 /// a variant lookVariants gives it).
 fn is_look(t: i64, m: i64, v: i64) -> bool {
     if !(102..=130).contains(&t) {
@@ -480,7 +480,7 @@ fn is_look(t: i64, m: i64, v: i64) -> bool {
     (0..n).any(|i| look_variant(t, m, i) == v) && !never(v)
 }
 
-/// `appearanceLaw.js` validWireAppearance: an item's `ap` - a look of the item's own kind, or none.
+/// `src/net/appearanceLaw.js` validWireAppearance: an item's `ap` - a look of the item's own kind, or none.
 fn valid_wire_appearance(t_item: f64, group: &str, ap: Option<&Value>) -> Option<Value> {
     let a = ap?.as_array().filter(|a| a.len() == 3)?;
     let (t, m, v) = (integer(a.first())?, integer(a.get(1))?, integer(a.get(2))?);
@@ -493,7 +493,7 @@ fn valid_wire_appearance(t_item: f64, group: &str, ap: Option<&Value>) -> Option
     (kind.is_some() && kind == kind_of(t)).then(|| Value::Array(vec![num(t as f64), num(m as f64), num(v as f64)]))
 }
 
-/// `wire.js` validLookItem: one equipped item as the doll art reads it, or nothing.
+/// `src/net/wire.js` validLookItem: one equipped item as the doll art reads it, or nothing.
 pub fn valid_look_item(it: &Value) -> Value {
     let Value::Object(it) = it else {
         return Value::Null;
@@ -527,7 +527,7 @@ pub fn valid_look_item(it: &Value) -> Value {
     Value::Object(out)
 }
 
-/// `wire.js` validLook: a player's look - race, gender, face, a class the filter allows, the chosen skins, the items.
+/// `src/net/wire.js` validLook: a player's look - race, gender, face, a class the filter allows, the chosen skins, the items.
 pub fn valid_look(v: &Value) -> Value {
     // an array is an object to the JS: every field it reads is absent, so it is the default look
     let empty = Map::new();
@@ -573,17 +573,17 @@ pub fn valid_look(v: &Value) -> Value {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// A name and a player's words (wire.js sanitizeName, visibleText, sanitizeChat).
+// A name and a player's words (src/net/wire.js sanitizeName, visibleText, sanitizeChat).
 
-/// `wire.js` FALLBACK_NAME.
+/// `src/net/wire.js` FALLBACK_NAME.
 const FALLBACK_NAME: &str = "Traveller";
 
-/// `wire.js` sanitizeName: printable ASCII, trimmed, bounded, never empty, never one the filter refuses.
+/// `src/net/wire.js` sanitizeName: printable ASCII, trimmed, bounded, never empty, never one the filter refuses.
 pub fn sanitize_name(v: &Value) -> Value {
     Value::String(sanitize_name_str(&js_string_or_empty(v)))
 }
 
-/// `wire.js` sanitizeName on a string.
+/// `src/net/wire.js` sanitizeName on a string.
 pub fn sanitize_name_str(name: &str) -> String {
     let s: String = name.chars().filter(|c| (' '..='~').contains(c)).collect();
     let s = js_slice_to(js_trim(&s), NAME_MAX as usize);
@@ -602,13 +602,13 @@ fn emoji_tail(c: char) -> bool {
     matches!(c, '\u{fe0f}' | '\u{20e3}' | '\u{1f3fb}'..='\u{1f3ff}')
 }
 
-/// `wire.js` visibleText: what a player's words may carry - no control or format characters, a stack of combining
+/// `src/net/wire.js` visibleText: what a player's words may carry - no control or format characters, a stack of combining
 /// marks cut to three, a joiner kept only between two pictographs.
 pub fn visible_text(v: &Value) -> Value {
     Value::String(visible_text_str(&js_string_or_empty(v)))
 }
 
-/// `wire.js` visibleText on a string.
+/// `src/net/wire.js` visibleText on a string.
 pub fn visible_text_str(text: &str) -> String {
     let cps: Vec<char> = text.chars().collect();
     let mut s = String::new();
@@ -630,12 +630,12 @@ pub fn visible_text_str(text: &str) -> String {
     MARK_STACK.replace_all(&s, "$1").into_owned()
 }
 
-/// `wire.js` sanitizeChat: a chat line the room relays - visible, whitespace collapsed, trimmed, bounded, starred.
+/// `src/net/wire.js` sanitizeChat: a chat line the room relays - visible, whitespace collapsed, trimmed, bounded, starred.
 pub fn sanitize_chat(v: &Value) -> Value {
     Value::String(sanitize_chat_str(&js_string_or_empty(v)))
 }
 
-/// `wire.js` sanitizeChat on a string.
+/// `src/net/wire.js` sanitizeChat on a string.
 pub fn sanitize_chat_str(text: &str) -> String {
     let mut collapsed = String::new();
     for c in visible_text_str(text).chars() {
@@ -656,9 +656,9 @@ pub fn sanitize_chat_str(text: &str) -> String {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// The word filter (nameFilter.js): its lists verbatim, and the reading of a name and of a line of words.
+// The word filter (src/net/nameFilter.js): its lists verbatim, and the reading of a name and of a line of words.
 
-/// `nameFilter.js` LEET: the stand-ins a name spells a letter with.
+/// `src/net/nameFilter.js` LEET: the stand-ins a name spells a letter with.
 const LEET: [(char, char); 17] = [
     ('0', 'o'),
     ('1', 'i'),
@@ -679,10 +679,10 @@ const LEET: [(char, char); 17] = [
     ('£', 'l'),
 ];
 
-/// `nameFilter.js` TAILS.
+/// `src/net/nameFilter.js` TAILS.
 const TAILS: [&str; 10] = ["s", "es", "z", "er", "ers", "ed", "ing", "y", "ie", "ies"];
 
-/// `nameFilter.js` CRUDE.
+/// `src/net/nameFilter.js` CRUDE.
 pub const CRUDE: [&str; 42] = [
     "anus", "arse", "arsehole", "ass", "asshole", "bastard", "bitch", "bollock", "boner", "boob", "bullshit", "clit",
     "cock", "cum", "cunt", "dick", "dickhead", "dildo", "dipshit", "dumbass", "fuck", "jizz", "knob", "minge", "nonce",
@@ -690,25 +690,25 @@ pub const CRUDE: [&str; 42] = [
     "tit", "twat", "vagina", "wank", "whore",
 ];
 
-/// `nameFilter.js` SLURS.
+/// `src/net/nameFilter.js` SLURS.
 pub const SLURS: [&str; 17] = [
     "chink", "coon", "dyke", "fag", "faggot", "gook", "kike", "nig", "nigga", "nigger", "paki", "raghead", "retard",
     "spic", "tard", "tranny", "wetback",
 ];
 
-/// `nameFilter.js` IMPERSONATION.
+/// `src/net/nameFilter.js` IMPERSONATION.
 pub const IMPERSONATION: [&str; 7] = ["admin", "moderator", "mod", "staf", "sistem", "ofical", "server"];
 
-/// `nameFilter.js` ANYWHERE: the words caught inside any other, slurs first.
+/// `src/net/nameFilter.js` ANYWHERE: the words caught inside any other, slurs first.
 const ANYWHERE: [&[&str]; 2] = [&["faggot", "nigga", "nigger"], &["cocksuck", "fuck", "prostitute", "strangler"]];
 
-/// `nameFilter.js` INNOCENT.
+/// `src/net/nameFilter.js` INNOCENT.
 const INNOCENT: [&str; 20] = [
     "snigger", "niggard", "spicy", "spiced", "spices", "titter", "titters", "titer", "titers", "booby", "cocky",
     "cocked", "cocking", "dicker", "dickers", "knobby", "knobbed", "pricked", "pricking", "spunky",
 ];
 
-/// `nameFilter.js` SPELLED_MAX.
+/// `src/net/nameFilter.js` SPELLED_MAX.
 const SPELLED_MAX: usize = 12;
 
 /// What `normaliseName` (NFKD, lower case, LEET, a-z kept) makes of one character past ASCII, as Node's ICU makes it.
@@ -1106,7 +1106,7 @@ fn normalise_char(c: char, out: &mut String) {
     }
 }
 
-/// `nameFilter.js` normaliseName: a name as the filter reads it - accents and leet off, lower case, letters only.
+/// `src/net/nameFilter.js` normaliseName: a name as the filter reads it - accents and leet off, lower case, letters only.
 pub fn normalise_name(name: &str) -> String {
     let mut out = String::new();
     for c in name.chars() {
@@ -1115,7 +1115,7 @@ pub fn normalise_name(name: &str) -> String {
     out
 }
 
-/// `nameFilter.js` collapseRuns: a run of one letter read as one.
+/// `src/net/nameFilter.js` collapseRuns: a run of one letter read as one.
 fn collapse_runs(flat: &str) -> String {
     let mut out = String::new();
     for c in flat.chars() {
@@ -1126,7 +1126,7 @@ fn collapse_runs(flat: &str) -> String {
     out
 }
 
-/// `nameFilter.js` anywhereIn: an ANYWHERE word inside the letters, the INNOCENT words taken out first.
+/// `src/net/nameFilter.js` anywhereIn: an ANYWHERE word inside the letters, the INNOCENT words taken out first.
 fn anywhere_in(flat: &str) -> Option<&'static str> {
     let holds = |plain: &str| {
         let stretched = collapse_runs(plain);
@@ -1137,12 +1137,12 @@ fn anywhere_in(flat: &str) -> Option<&'static str> {
     holds(&cleared)
 }
 
-/// `nameFilter.js` PAD: nothing but padding (`x`, `_`, `-`, digits) around a word.
+/// `src/net/nameFilter.js` PAD: nothing but padding (`x`, `_`, `-`, digits) around a word.
 fn pad(s: &str) -> bool {
     s.bytes().all(|b| matches!(b, b'x' | b'_' | b'-' | b'0'..=b'9'))
 }
 
-/// `nameFilter.js` standsAlone: the word stands in the letters with nothing but padding, `the`, or a tail around it.
+/// `src/net/nameFilter.js` standsAlone: the word stands in the letters with nothing but padding, `the`, or a tail around it.
 fn stands_alone(flat: &str, word: &str) -> bool {
     let strip = |s: &str| -> String {
         let s = s.strip_prefix("the").unwrap_or(s);
@@ -1162,7 +1162,7 @@ fn stands_alone(flat: &str, word: &str) -> bool {
     false
 }
 
-/// `nameFilter.js` checkName's verdict: whether a name is allowed.
+/// `src/net/nameFilter.js` checkName's verdict: whether a name is allowed.
 fn check_name(name: &str) -> bool {
     let flat = normalise_name(js_trim(name));
     if flat.is_empty() || anywhere_in(&flat).is_some() {
@@ -1173,7 +1173,7 @@ fn check_name(name: &str) -> bool {
     !lists.iter().flat_map(|l| l.iter()).any(|w| stands_alone(&flat, w) || stands_alone(&stretched, w))
 }
 
-/// `nameFilter.js` nameAllowed: whether the filter allows this name.
+/// `src/net/nameFilter.js` nameAllowed: whether the filter allows this name.
 pub fn name_allowed(v: &Value) -> Value {
     Value::Bool(check_name(&js_string_or_empty(v)))
 }
@@ -1182,7 +1182,7 @@ static WORD_CHAR: LazyLock<Regex> = LazyLock::new(|| re(r"[\p{L}\p{M}\p{N}]"));
 static ALL_NUMBERS: LazyLock<Regex> = LazyLock::new(|| re(r"^\p{N}+$"));
 static ONE_LETTER: LazyLock<Regex> = LazyLock::new(|| re(r"^\p{L}\p{M}*$"));
 
-/// `nameFilter.js` isWordChar: a letter, mark or number, or a leet stand-in for one.
+/// `src/net/nameFilter.js` isWordChar: a letter, mark or number, or a leet stand-in for one.
 fn is_word_char(c: char) -> bool {
     is_char(&WORD_CHAR, c) || LEET.iter().any(|(k, _)| *k == c)
 }
@@ -1195,7 +1195,7 @@ fn edge_tail(c: char) -> bool {
     matches!(c, '!' | '|' | '+')
 }
 
-/// `nameFilter.js` mayHold: whether the letters could hold a sentence word at all (the cheap test first).
+/// `src/net/nameFilter.js` mayHold: whether the letters could hold a sentence word at all (the cheap test first).
 fn may_hold(letters: &str) -> bool {
     let flat = normalise_name(letters);
     let stretched = collapse_runs(&flat);
@@ -1207,7 +1207,7 @@ fn may_hold(letters: &str) -> bool {
         .any(|w| flat.contains(w) || stretched.contains(w))
 }
 
-/// `nameFilter.js` wordCaught: the listed word one word of a line reads as, or none.
+/// `src/net/nameFilter.js` wordCaught: the listed word one word of a line reads as, or none.
 fn word_caught(word: &str) -> Option<&'static str> {
     if ALL_NUMBERS.is_match(word) {
         return None;
@@ -1231,7 +1231,7 @@ struct Caught {
     word: &'static str,
 }
 
-/// `nameFilter.js` caughtWords: the line's code points and every span the filter catches - each word on its own, and
+/// `src/net/nameFilter.js` caughtWords: the line's code points and every span the filter catches - each word on its own, and
 /// a word spelled out one letter at a time.
 fn caught_words(text: &str) -> (Vec<char>, Vec<Caught>) {
     let cps: Vec<char> = text.chars().collect();
@@ -1303,7 +1303,7 @@ fn caught_words(text: &str) -> (Vec<char>, Vec<Caught>) {
     (cps, out)
 }
 
-/// `nameFilter.js` textCaught: the first word of a line the filter catches, or null.
+/// `src/net/nameFilter.js` textCaught: the first word of a line the filter catches, or null.
 pub fn text_caught(v: &Value) -> Value {
     let (_, out) = caught_words(&js_string_or_empty(v));
     let first = out.iter().fold(None::<&Caught>, |a, b| match a {
@@ -1313,12 +1313,12 @@ pub fn text_caught(v: &Value) -> Value {
     first.map_or(Value::Null, |c| Value::String(c.word.into()))
 }
 
-/// `nameFilter.js` maskText: a line with every caught word's letters starred, its punctuation kept.
+/// `src/net/nameFilter.js` maskText: a line with every caught word's letters starred, its punctuation kept.
 pub fn mask_text(v: &Value) -> Value {
     Value::String(mask_text_str(&js_string_or_empty(v)))
 }
 
-/// `nameFilter.js` maskText on a string.
+/// `src/net/nameFilter.js` maskText on a string.
 pub fn mask_text_str(text: &str) -> String {
     let (mut cps, out) = caught_words(text);
     if out.is_empty() {

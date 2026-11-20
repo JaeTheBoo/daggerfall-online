@@ -27,7 +27,7 @@ pub const SD_SCORE_SILENCE: &str = "silence";
 /// The last stretch before the Hour's End at which HOURLAST plays, and the fall's song's whole length.
 pub const SD_SCORE_ENDS_WARN_MS: f64 = 60.0 * 1000.0;
 pub const SD_SCORE_STING_MS: f64 = 16500.0;
-/// systems/gate/gateScore.js `SCORE_STING_LEAD_MS`: a sting's first note after its word.
+/// src/systems/gate/gateScore.js `SCORE_STING_LEAD_MS`: a sting's first note after its word.
 pub const SCORE_STING_LEAD_MS: f64 = 1560.0;
 /// GM programs by voice.
 pub const HOUR_PROGRAMS: [(&str, u8); 13] = [
@@ -74,7 +74,7 @@ pub const HOUR_LEVEL: [(&str, f64); 9] = [
     ("fell", 1.7),
     ("gone", 1.3),
 ];
-/// A song's press (songPlayer.js `song.press`): the shared compressor and each song's makeup.
+/// A song's press (src/systems/song/songPlayer.js `song.press`): the shared compressor and each song's makeup.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct HourPress {
     pub threshold: f64,
@@ -108,9 +108,9 @@ pub const HOUR_CHIME_MENDED: [[&str; 4]; 4] =
 
 /// How far past the edge it began at a place's song holds, metres.
 pub const SD_SCORE_HOLD_M: f64 = 4.0;
-/// ui/superDungeon/sdRemnantBar.js `SD_BAR_NEAR_M`: the bar's reach past the arena's rim.
+/// src/ui/superDungeon/sdRemnantBar.js `SD_BAR_NEAR_M`: the bar's reach past the arena's rim.
 pub const SD_BAR_NEAR_M: f64 = 20.0;
-/// world/superDungeon/sdHall.js `SD_FIRST_STEP`: the first step's z and radius.
+/// src/world/superDungeon/sdHall.js `SD_FIRST_STEP`: the first step's z and radius.
 pub const SD_FIRST_STEP: (f64, f64) = (72.0, 3.0);
 /// Where I stand in the Hour, by the realm's frame: `arena`, `steps` or `hall` (`was` where I stood last).
 pub fn sd_score_place(x: f64, z: f64, was: Option<&str>) -> Option<&'static str> {

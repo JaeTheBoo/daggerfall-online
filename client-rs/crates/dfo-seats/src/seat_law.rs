@@ -315,7 +315,7 @@ pub fn seat_banner_of(seat: &Value) -> Option<Value> {
 // ─── the seat week ───
 
 const H: f64 = 3_600_000.0;
-/// `wire.js` ONLINE_EPOCH_MS.
+/// `src/net/wire.js` ONLINE_EPOCH_MS.
 pub const ONLINE_EPOCH_MS: f64 = 1_789_344_000_000.0;
 pub const SEAT_WEEK_MS: f64 = 7.0 * 24.0 * H;
 pub const SEAT_WEEK0_MS: f64 = ONLINE_EPOCH_MS + 6.0 * 24.0 * H + 18.0 * H;
@@ -573,7 +573,7 @@ fn their_of(work: Option<&Value>) -> &'static str {
 fn work_name(work: Option<&Value>) -> &'static str {
     work.and_then(Value::as_str).and_then(fort_work).map_or("works", |w| w.name)
 }
-/// `marksLaw.js` marksText: "1,200 silver".
+/// `src/net/marksLaw.js` marksText: "1,200 silver".
 pub fn marks_text(n: f64) -> String {
     format!("{} silver", locale(n))
 }
@@ -1036,7 +1036,7 @@ pub fn edict_for_tier(e: &str, tier: &str) -> bool {
 pub fn edict_may_follow(e: &str, last: Option<&str>) -> bool {
     edict(e).is_some_and(|x| Some(e) != last || x.repeat)
 }
-/// `tideLaw.js` TIDE_EFFECTS: a Plague's Festival double, a Royal Wedding's half.
+/// `src/net/tideLaw.js` TIDE_EFFECTS: a Plague's Festival double, a Royal Wedding's half.
 pub const PLAGUE_FESTIVAL: f64 = 2.0;
 pub const WEDDING_FESTIVAL: f64 = 0.5;
 /// `edictCost`: what an Edict costs at a seat of `tier` in the coming week's `tide`.

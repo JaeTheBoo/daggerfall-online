@@ -1,4 +1,4 @@
-//! statsCard.js resistanceRows and spellcast.js savingChance against the JS:
+//! src/ui/statsCard.js resistanceRows and src/systems/spellcast.js savingChance against the JS:
 //! conformance/fixtures/rulese/scenes_stats_resist.json.
 
 mod common;

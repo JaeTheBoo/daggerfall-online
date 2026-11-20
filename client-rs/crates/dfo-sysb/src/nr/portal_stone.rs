@@ -1,7 +1,7 @@
 //! The Portal Stone (src/systems/portalStone.js): the counter's sale in Welkynd Shards, the holds that keep a portal
 //! shut, where a portal opens, the step in, and the portal as its opener says it on the wire.
 //!
-//! The sale's mint (gateSpoils.js `portalStones`, the fresh stack it adds) is not ported: the counting rules are, and
+//! The sale's mint (src/systems/gate/gateSpoils.js `portalStones`, the fresh stack it adds) is not ported: the counting rules are, and
 //! the caller passes the stack the stones land on (`onto`, dfo-items `ItemRules::find_existing_stack`).
 
 use crate::js::{is_integer, jsmath, number_to_string, round};
@@ -89,7 +89,7 @@ pub mod text {
     pub fn full(max: f64) -> String {
         format!("Your stack of Portal Stones holds no more than {}.", grouped(max))
     }
-    /// `shardsText(n)` (reforge.js): "1 Welkynd Shard", "3 Welkynd Shards".
+    /// `shardsText(n)` (src/systems/reforge.js): "1 Welkynd Shard", "3 Welkynd Shards".
     pub fn shards_text(n: f64) -> String {
         format!("{} Welkynd Shard{}", number_to_string(n), if n == 1.0 { "" } else { "s" })
     }
@@ -188,7 +188,7 @@ fn spendable(it: &Item) -> bool {
     is_shard(it) && !it.is_true("locked") && !it.has("equipSlot")
 }
 
-/// `shardsHeld(items)` (reforge.js): the shards a pack may spend.
+/// `shardsHeld(items)` (src/systems/reforge.js): the shards a pack may spend.
 pub fn shards_held(items: &[Item]) -> f64 {
     items.iter().filter(|it| spendable(it)).map(count).fold(0.0, |a, b| a + b)
 }
@@ -198,7 +198,7 @@ pub fn shards_kept(items: &[Item]) -> f64 {
     items.iter().filter(|it| is_shard(it)).map(count).fold(0.0, |a, b| a + b) - shards_held(items)
 }
 
-/// `spendShards(items, n)` (reforge.js): `n` shards off the spendable stacks, from the pack's end, emptied stacks
+/// `spendShards(items, n)` (src/systems/reforge.js): `n` shards off the spendable stacks, from the pack's end, emptied stacks
 /// out; nothing taken when it could not.
 pub fn spend_shards(items: &mut Vec<Item>, n: f64) -> bool {
     if !(n > 0.0) {

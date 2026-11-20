@@ -2,9 +2,9 @@
 //! home hands each its word: the seat the court sits at (`at`), the crime it kept (`c`, `cs`), the trial it opened
 //! (`t`), a seed (`r`) and `lh` to say it holds the standing. The judge runs the court on the save the home holds.
 //!
-//! The client's own run sets no place reader (actPlace.js), so every path of both rules ends refused: a court with no
-//! readable seat has no region. The home's book is laid on the sheet first (lawActs.js bookOnSheet). What the client keeps is the act it asks (`PLEAS`) and the court's answer it shows
-//! (`CourtTold`). The court itself (court.js startCourt, pleas, guildRescue; standing.js) is the server's and is not
+//! The client's own run sets no place reader (src/systems/actPlace.js), so every path of both rules ends refused: a court with no
+//! readable seat has no region. The home's book is laid on the sheet first (src/systems/lawActs.js bookOnSheet). What the client keeps is the act it asks (`PLEAS`) and the court's answer it shows
+//! (`CourtTold`). The court itself (src/systems/court.js startCourt, pleas, guildRescue; src/systems/standing.js) is the server's and is not
 //! ported here.
 
 use dfo_rulesc::net::realm::law_book::{law_map_of, law_trial_of};
@@ -43,12 +43,12 @@ pub fn court_plea(entity: &mut Value, a: &Value) -> ActAnswer {
     ActAnswer { ok: false, text: REFUSED.into() }
 }
 
-/// lawActs.js `bookOnSheet(entity, a)`: the home's book laid on `entity`. Its pardons, penances and warnings (`pd`,
+/// src/systems/lawActs.js `bookOnSheet(entity, a)`: the home's book laid on `entity`. Its pardons, penances and warnings (`pd`,
 /// `pn`, `wr`) replace the sheet's, and each banishment it keeps (`bn`) that ends past the world's minute `wn` bans
-/// the region the sheet holds (standing.js banish) until that end.
+/// the region the sheet holds (src/systems/standing.js banish) until that end.
 pub fn book_on_sheet(entity: &mut Value, a: &Value) {
     let Some(e) = entity.as_object_mut() else { return };
-    // standing.js standingOf: the five maps made objects
+    // src/systems/standing.js standingOf: the five maps made objects
     if !e.get("standing").is_some_and(|s| s.is_object() || s.is_array()) {
         e.insert("standing".into(), json!({}));
     }

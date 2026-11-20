@@ -169,7 +169,7 @@ pub fn recruit_fee(grade: Option<&Grade>, trade: &str) -> f64 {
     jsmath::max(HAND_PRICE, round((grade.map_or(HAND_PRICE, |g| g.fee) * p) / 10.0) * 10.0)
 }
 
-/// The names a hall's sailors bear (`personNames.js` and the region banks: game data the host holds).
+/// The names a hall's sailors bear (`src/characters/personNames.js` and the region banks: game data the host holds).
 pub trait RecruitNames {
     /// `getNameBankOfRegion(regionIndex)`.
     fn name_bank_of_region(&self, region: i64) -> i64;

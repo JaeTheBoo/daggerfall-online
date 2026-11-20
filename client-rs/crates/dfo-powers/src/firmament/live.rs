@@ -1,4 +1,4 @@
-//! The Firmament in force (firmamentLive.js): the tree this page plays under, whether it plays online, and the
+//! The Firmament in force (src/systems/firmamentLive.js): the tree this page plays under, whether it plays online, and the
 //! mentor's share. The JS keeps these in module state and tells listeners; here the host owns a `FirmamentLive`
 //! and each setter answers whether the listeners would have been told.
 //!

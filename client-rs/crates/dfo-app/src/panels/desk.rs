@@ -480,7 +480,7 @@ impl Panel for Sky {
     }
 }
 
-/// captainTree.js's law (dfo-sysb), which the captain's sky asks for its holds, ways and sums.
+/// src/systems/naval/captainTree.js's law (dfo-sysb), which the captain's sky asks for its holds, ways and sums.
 pub struct SysbLaw;
 
 impl CaptainLaw for SysbLaw {

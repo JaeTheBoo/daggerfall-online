@@ -1,5 +1,5 @@
-//! gateSpew.js: a fallen boss's spoils leaving his chest, each piece on its own arc toward the player's side of him,
-//! falling and bouncing with the thrown torch's own physics (droppedTorches.js stepProjectile) until it rests. The
+//! src/world/gate/gateSpew.js: a fallen boss's spoils leaving his chest, each piece on its own arc toward the player's side of him,
+//! falling and bouncing with the thrown torch's own physics (src/scenes/droppedTorches.js stepProjectile) until it rests. The
 //! server says what drops; this only draws the throw.
 
 // `!(a > b)` as the JS's: a NaN reads as the comparison's false.
@@ -8,7 +8,7 @@
 use crate::makers::js::{cos, sin};
 use crate::mesh::js_hypot as hypot;
 
-/// droppedTorches.js PROJECTILE_FIXED_DT and PROJECTILE's gravity and rest fraction.
+/// src/scenes/droppedTorches.js PROJECTILE_FIXED_DT and PROJECTILE's gravity and rest fraction.
 pub const PROJECTILE_FIXED_DT: f64 = 0.02;
 const GRAVITY_ACCEL: f64 = -9.81;
 const REST_FRACTION: f64 = 0.2;

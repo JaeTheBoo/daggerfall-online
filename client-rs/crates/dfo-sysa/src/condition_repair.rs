@@ -13,7 +13,7 @@ use serde_json::Value;
 pub const WEARABLE_GROUPS: [&str; 5] = ["Weapons", "Armor", "MensClothing", "WomensClothing", "Jewellery"];
 /// `QUESTIONS_DAGGER_WEAR`: Roleplay & Realism's kit wears the questions' dagger to a fifth.
 pub const QUESTIONS_DAGGER_WEAR: f64 = 0.2;
-/// `QUALITY_EFFECTS[q].condition` (net/recipeLaw.js): a made piece's condition by its quality.
+/// `QUALITY_EFFECTS[q].condition` (src/net/recipeLaw.js): a made piece's condition by its quality.
 const QUALITY_CONDITION: [f64; 5] = [0.75, 1.0, 1.15, 1.3, 1.3];
 const STEEL: f64 = 1.0;
 
@@ -22,7 +22,7 @@ pub fn is_questions_dagger(it: &Item) -> bool {
     it.in_group("Weapons") && it.is_template(w::DAGGER) && it.num("material").unwrap_or(0.0) > STEEL
 }
 
-/// `markFound` (item/foundMark.js): the condition the piece was handed over at.
+/// `markFound` (src/systems/item/foundMark.js): the condition the piece was handed over at.
 fn mark_found(it: &mut Item) {
     let cur = it.num("currentCondition");
     if let Some(c) = cur.filter(|c| c.is_finite()) {
@@ -33,7 +33,7 @@ fn mark_found(it: &mut Item) {
     }
 }
 
-/// `scaleFoundMark` (item/foundMark.js): the mark and the owner's mends moved to a new maximum by the same share.
+/// `scaleFoundMark` (src/systems/item/foundMark.js): the mark and the owner's mends moved to a new maximum by the same share.
 fn scale_found_mark(it: &mut Item, old_max: f64, new_max: f64) {
     if !(old_max > 0.0) || old_max == new_max {
         return;

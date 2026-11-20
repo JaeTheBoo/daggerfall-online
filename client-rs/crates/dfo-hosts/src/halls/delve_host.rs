@@ -1,4 +1,4 @@
-//! scenes/delve/delveHost.js, its display and input side: the line each site says (near, sealed, won, failed), the
+//! src/scenes/delve/delveHost.js, its display and input side: the line each site says (near, sealed, won, failed), the
 //! press keys on the activation ray, where a carried flame or weight is held, the chest's facing. The ledgers, waves,
 //! foes and the vault's roll are the server's and the rule thread's (see the halls report's flagged list).
 

@@ -25,7 +25,7 @@ pub const SKILLET_COOK_MINUTES: f64 = 15.0;
 pub const CAMPS_PER_OWNER: f64 = 4.0;
 pub const DECK_LOCAL_BOUND: f64 = 120.0;
 pub const DECK_LOCAL_Y_BOUND: f64 = 60.0;
-/// The wire's pose bounds (wire.js POSE_BOUND, POSE_Y_BOUND).
+/// The wire's pose bounds (src/net/wire.js POSE_BOUND, POSE_Y_BOUND).
 pub const POSE_BOUND: f64 = 268_435_456.0;
 pub const POSE_Y_BOUND: f64 = 1e5;
 /// A fresh Camping Equipment's uses and a fresh Campfire's fuel (the survival templates' hit points).
@@ -73,7 +73,7 @@ pub mod text {
     pub const EMBERS_OUT: &str = "The embers die out.";
     pub const CARRIED_OUT: &str = "You take your Campfire with you.";
     pub const CAMP_WORN: &str = "Your camping equipment wears through.";
-    /// items.js SURVIVAL_USE_TEXT's camping refusals.
+    /// src/systems/survival/items.js SURVIVAL_USE_TEXT's camping refusals.
     pub const CAMPING_INDOORS: &str = "You cannot set up camp in here.";
     pub const CAMPING_TOWN: &str = "It is illegal to camp in town.";
     pub const CAMPING_FOES: &str = "There are enemies nearby.";
@@ -87,7 +87,7 @@ pub fn fuel_left(n: f64) -> String {
     format!("{} {} of fuel", num_str(n), if n == 1.0 { "night" } else { "nights" })
 }
 
-/// `mat4.js wrapAngle`: into (-pi, pi].
+/// `src/world/mat4.js wrapAngle`: into (-pi, pi].
 pub fn wrap_angle(a: f64) -> f64 {
     let tau = 2.0 * std::f64::consts::PI;
     let mut r = a % tau;

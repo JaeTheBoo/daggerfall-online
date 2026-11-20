@@ -1,6 +1,6 @@
-//! The Rocket's host, its heard side (scenes/rocketHost.js): the sky's neighs and farts since the last frame, the
+//! The Rocket's host, its heard side (src/scenes/rocketHost.js): the sky's neighs and farts since the last frame, the
 //! frenzy's farts held to a budget, a mound's splash near the traveller while the jets are up, the earth's rumble on
-//! the rise and the frenzy, and the made fart (world/rocketEvent.js rocketSounds and rocketFartSamples, which the host
+//! the rise and the frenzy, and the made fart (src/world/rocketEvent.js rocketSounds and rocketFartSamples, which the host
 //! alone reads). The show itself is dfo-scene's `events::rocket`; what its drawn side hands dfo-render's `rocket` pass
 //! is [`rocket_look`], [`placed_mounds`] and [`rocket_show`].
 #![allow(clippy::neg_cmp_op_on_partial_ord)] // the JS's NaN reads: a NaN fails every test
@@ -219,7 +219,7 @@ impl RocketEars {
     }
 }
 
-/// The event's tables as dfo-render's rocket pass writes them into its shaders (rocketPass.js's generated colours).
+/// The event's tables as dfo-render's rocket pass writes them into its shaders (src/render/rocketPass.js's generated colours).
 pub fn rocket_look() -> RocketLook {
     use dfo_scene::events::rocket as r;
     RocketLook {
@@ -270,7 +270,7 @@ pub fn placed_mounds(
         .collect()
 }
 
-/// rocketHost.js draw: the frame's show for dfo-render's rocket pass. `t` the cycle's second, `rise`, `jet` (already
+/// src/scenes/rocketHost.js draw: the frame's show for dfo-render's rocket pass. `t` the cycle's second, `rise`, `jet` (already
 /// rocketJetScale's) and `frenzy` weighted by the show's weight, `since` the seconds since the show began (the pass's
 /// clock), the sky's horses and clouds round the camera's `eye`, `light` the frame's ambient and sun scale.
 #[allow(clippy::too_many_arguments)]
@@ -329,7 +329,7 @@ mod tests {
         assert_eq!(show.light, 0.35);
     }
 
-    // Pinned from a Node run of rocketEvent.js.
+    // Pinned from a Node run of src/world/rocketEvent.js.
     #[test]
     fn fart_and_sounds_match_the_js() {
         let f = rocket_fart_samples(0);

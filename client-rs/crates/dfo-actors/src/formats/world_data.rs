@@ -1,5 +1,5 @@
 //! A mod's world data carried as edits over the player's own classic data: `src/formats/worldData/worldDataJson.js`'s
-//! JSON rules (`canonicalJson`, `patchJson`, `jsonAt`) and `worldDataPack.js`'s pack (its record rows, references
+//! JSON rules (`canonicalJson`, `patchJson`, `jsonAt`) and `src/formats/worldData/worldDataPack.js`'s pack (its record rows, references
 //! and file rebuild). A pack's file is rebuilt exactly as the author shipped it.
 //!
 //! The classic block and location JSON (`blockToDfuJson`, `locationToDfuJson`) is read from the player's BLOCKS.BSA

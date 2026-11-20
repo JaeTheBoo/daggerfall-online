@@ -10,9 +10,9 @@ use dfo_scene::jungle::graht::{graht_lod_of, graht_measures, GRAHT_TREE_FLOATS, 
 use dfo_scene::lands::mesh::{LAND_LODS, LAND_VARIANTS};
 use dfo_scene::lands::props::{land_lod_of, land_measures, LAND_KIND_LAW, LAND_LOOKS, LAND_PROP_FLOATS};
 
-/// world/lowPolyTrees.js LPT_INSTANCE_FLOATS: x, y, z, yaw, scale.
+/// src/world/lowPolyTrees.js LPT_INSTANCE_FLOATS: x, y, z, yaw, scale.
 pub const LPT_INSTANCE_FLOATS: usize = 5;
-/// grahtOakMesh.js GRAHT_LODS.
+/// src/world/jungle/grahtOakMesh.js GRAHT_LODS.
 pub const GRAHT_LODS: usize = 3;
 /// The renderer's low-poly trees slots: the graht-oaks' and the landmarks'.
 pub const GRAHT_SLOT: u32 = 2;
@@ -182,7 +182,7 @@ pub fn sphere_in_planes(planes: &[f32], x: f64, cy: f64, z: f64, rad: f64) -> bo
 }
 
 /// A built pixel's set as the frame reads it: its packed trees or props, their rises to the drawn ground
-/// (floraSeat.js), and the pixel's translation.
+/// (src/scenes/floraSeat.js), and the pixel's translation.
 pub struct PixelSet<'a> {
     pub items: &'a [f32],
     pub lift: Option<&'a [f32]>,
@@ -190,7 +190,7 @@ pub struct PixelSet<'a> {
 }
 
 /// `createGrahtHost().frame`: the graht-oaks of every pixel. `focus` is the travel view's traveller (casters are
-/// measured from it); `hides(box, t)` is the jungle's haze hiding a tree whole (jungleHaze.js hazeHides).
+/// measured from it); `hides(box, t)` is the jungle's haze hiding a tree whole (src/world/jungle/jungleHaze.js hazeHides).
 pub fn graht_frame(
     sets: &[PixelSet],
     eye: [f64; 3],

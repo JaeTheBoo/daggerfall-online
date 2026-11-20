@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 use crate::js::{is_integer, jsmath::max, round};
 use crate::peer::util::get;
 
-/// foeBounds.js `FOE_BOUND`'s multipliers, each from its home.
+/// src/net/foeBounds.js `FOE_BOUND`'s multipliers, each from its home.
 pub mod bound {
     /// A class foe's base health.
     pub const CLASS_BASE: f64 = 10.0;
@@ -50,10 +50,10 @@ pub mod bound {
     pub const WATCH: f64 = 146.0;
 }
 
-/// foeBounds.js `FOE_HERO_HEALTH_MAX`: 1.04^20 x 1.005^35, the hero's worst health factor (pinned: `**` is V8's pow).
+/// src/net/foeBounds.js `FOE_HERO_HEALTH_MAX`: 1.04^20 x 1.005^35, the hero's worst health factor (pinned: `**` is V8's pow).
 pub const FOE_HERO_HEALTH_MAX: f64 = 2.609_029_246_525_337_5;
 
-/// foeBounds.js `FOE_BOUND_ROWS`: each monster's `[max health, level, share level]` at its most, by type.
+/// src/net/foeBounds.js `FOE_BOUND_ROWS`: each monster's `[max health, level, share level]` at its most, by type.
 pub const FOE_BOUND_ROWS: [(i32, [f64; 3]); 42] = [
     (0, [35.0, 1.0, 1.0]),
     (1, [20.0, 2.0, 2.0]),
@@ -99,12 +99,12 @@ pub const FOE_BOUND_ROWS: [(i32, [f64; 3]); 42] = [
     (42, [74.0, 16.0, 16.0]),
 ];
 
-/// skillSoftcap.js `DUNGEON_SHARE`'s largest (a Desecrated Temple's, a Coven's ...).
+/// src/systems/skillSoftcap.js `DUNGEON_SHARE`'s largest (a Desecrated Temple's, a Coven's ...).
 const DUNGEON_SHARE_MAX: f64 = 1.0;
-/// skillSoftcap.js `wildernessShare(true)` and `placeVeteran(wildernessThreat(true))`: the night's.
+/// src/systems/skillSoftcap.js `wildernessShare(true)` and `placeVeteran(wildernessThreat(true))`: the night's.
 const WILD_NIGHT_SHARE: f64 = 0.44;
 const WILD_NIGHT_PLACE: f64 = (7.0 - 4.0) / (18.0 - 4.0);
-/// skillSoftcap.js `FOE_SHARE_FLOOR`, `FOE_SHARE_SPAN`.
+/// src/systems/skillSoftcap.js `FOE_SHARE_FLOOR`, `FOE_SHARE_SPAN`.
 const FOE_SHARE_FLOOR: f64 = 4.0;
 const FOE_SHARE_SPAN: f64 = 8.0;
 
@@ -122,7 +122,7 @@ fn stage(v: f64, m: f64) -> f64 {
     max(1.0, round(v * m))
 }
 
-/// skillSoftcap.js `progressionScaling`'s `healthMult` at its worst for this foe (a veteran with every climb, the
+/// src/systems/skillSoftcap.js `progressionScaling`'s `healthMult` at its worst for this foe (a veteran with every climb, the
 /// hero at its top), the place's worst handed in; 1 where it scales nothing.
 fn worst_progression(t: f64, d_share: f64, place: f64) -> f64 {
     let f_share =
@@ -191,7 +191,7 @@ fn dungeon_bound(t: f64, base: f64, wild: bool) -> f64 {
     }
 }
 
-/// A foe's lane (foeBounds.js's `lane`).
+/// A foe's lane (src/net/foeBounds.js's `lane`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Lane {
     /// A cell's or a building's pool.
@@ -202,7 +202,7 @@ pub enum Lane {
     Any,
 }
 
-/// foeBounds.js `foeHealthBound`: the most health record `r` can legally stand with in `lane` (`wild`: the open zone
+/// src/net/foeBounds.js `foeHealthBound`: the most health record `r` can legally stand with in `lane` (`wild`: the open zone
 /// may be about it; `camp`: it stands in a camp), or None where it is unverified.
 pub fn foe_health_bound(r: &Value, lane: Lane, wild: bool, camp: bool) -> Option<f64> {
     let t = int_field(r, "t")?;
@@ -214,7 +214,7 @@ pub fn foe_health_bound(r: &Value, lane: Lane, wild: bool, camp: bool) -> Option
     })
 }
 
-/// foeBounds.js `foeStatsRefusal`: None when record `r` stands; else `{ t, k, mx }` - what it claimed against what
+/// src/net/foeBounds.js `foeStatsRefusal`: None when record `r` stands; else `{ t, k, mx }` - what it claimed against what
 /// it may (a mark no builder gives its kind answers mx 0).
 pub fn foe_stats_refusal(r: &Value, lane: Lane, wild: bool, camp: bool) -> Option<Value> {
     let t = int_field(r, "t")?;

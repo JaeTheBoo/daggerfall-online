@@ -358,7 +358,7 @@ pub fn eg_keep_on_fight(spec: &HallFloors, x: f64, z: f64, inset: f64, y: f64) -
     best.unwrap_or_else(|| vec![x, z])
 }
 
-/// The nearest point of a segment and its distance (`segD` in `egLaw.js`).
+/// The nearest point of a segment and its distance (`segD` in `src/net/eliteGates/egLaw.js`).
 fn seg_point(px: f64, pz: f64, ax: f64, az: f64, bx: f64, bz: f64) -> (f64, f64, f64) {
     let (dx, dz) = (bx - ax, bz - az);
     let l = dx * dx + dz * dz;

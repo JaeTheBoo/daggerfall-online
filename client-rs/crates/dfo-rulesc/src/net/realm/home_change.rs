@@ -1,4 +1,4 @@
-//! What a realm character's home did to its save and tells the page (`net/realm/homeChange.js`): a numbered change of
+//! What a realm character's home did to its save and tells the page (`src/net/realm/homeChange.js`): a numbered change of
 //! uses (`u`), shifts (`d`), coin (`c`) and paper (`p`), and pieces dropped, put back or added. The home and the page
 //! place a change alike.
 

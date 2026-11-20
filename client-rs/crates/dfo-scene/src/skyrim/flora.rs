@@ -1,4 +1,4 @@
-//! Skyrim's plants (`src/world/tamriel/skyrimFlora.js`, `skyrimFloraArt.js`, `skyrimFloraMesh.js`): the catalogue
+//! Skyrim's plants (`src/world/tamriel/skyrimFlora.js`, `src/world/tamriel/skyrimFloraArt.js`, `src/world/tamriel/skyrimFloraMesh.js`): the catalogue
 //! under its pseudo-archive, each picture cut by its alpha, the ground plants as three crossed cards and the hanging
 //! moss as two crossed strips draped from trees, rocks and the landmarks.
 //!
@@ -92,7 +92,7 @@ pub fn cut_picture(rgba: &[u8]) -> Vec<u8> {
     out
 }
 
-// ─── the plants drawn (skyrimFloraMesh.js) ───
+// ─── the plants drawn (src/world/tamriel/skyrimFloraMesh.js) ───
 
 use crate::lands::mesh::LAND_KINDS;
 use crate::lands::props::{land_measures, LAND_PROP_FLOATS};
@@ -111,7 +111,7 @@ pub fn is_skyrim_moss_rock(base_archive: u32, record: u32) -> bool {
     (base_archive == 510 || base_archive == 511) && ROCK_RECORDS.contains(&record)
 }
 
-/// terrainNature.js tileDraw: draw `k` of world tile (tx, tz), uniform in [0, 1).
+/// src/world/terrain/terrainNature.js tileDraw: draw `k` of world tile (tx, tz), uniform in [0, 1).
 fn tile_draw(tx: i32, tz: i32, k: i32) -> f64 {
     let m = |a: i32, b: u32| (a as u32).wrapping_mul(b);
     let mut h = m(tx, 0x9e3779b1) ^ m(tz, 0x85ebca77) ^ m(k.wrapping_add(0x632be5ab), 0xc2b2ae3d);

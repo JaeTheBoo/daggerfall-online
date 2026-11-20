@@ -129,7 +129,7 @@ pub enum AskPlan {
     Ask(Vec<String>),
 }
 
-/// The book (`guildArmsBook.js`' module state). `door` is whether the service can be asked.
+/// The book (`src/net/guild/guildArmsBook.js`' module state). `door` is whether the service can be asked.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ArmsBook {
     arms: BTreeMap<String, Entry>,

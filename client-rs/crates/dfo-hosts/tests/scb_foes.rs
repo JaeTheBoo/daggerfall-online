@@ -143,7 +143,7 @@ fn words_match_js() {
     }
 }
 
-/// Hand-checked against newEraHost.js `hear`: a frame across the crack's second rumbles once (1.4 x weight, pitch
+/// Hand-checked against src/scenes/newEraHost.js `hear`: a frame across the crack's second rumbles once (1.4 x weight, pitch
 /// 0.8) and cracks once aloud (48 s is also the first heard crack); the shaker kicks on the first frame.
 #[test]
 fn new_era_ear_crossing() {
@@ -163,7 +163,7 @@ fn new_era_ear_crossing() {
         .all(|h| matches!(h, Heard::Shake { .. })));
 }
 
-/// gateBoss.js bossFrame: a loop wraps (a negative frame too), a one-shot holds its last frame.
+/// src/world/gate/gateBoss.js bossFrame: a loop wraps (a negative frame too), a one-shot holds its last frame.
 #[test]
 fn boss_frame_wraps_and_holds() {
     use dfo_hosts::foes::boss_frame;

@@ -1,4 +1,4 @@
-//! travel/townWalk.js: a journey through a town walks its streets. From where the traveller stands to the street cell
+//! src/systems/travel/townWalk.js: a journey through a town walks its streets. From where the traveller stands to the street cell
 //! nearest its point, or (its point outside the town) to the town's edge nearest it through the open gates; the way's
 //! turns string-pulled to straight runs the grid can see along.
 //!

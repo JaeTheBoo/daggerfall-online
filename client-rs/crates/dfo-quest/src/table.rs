@@ -1,4 +1,4 @@
-//! The data tables the quest engine reads (`src/systems/quest/table.js`, `tables.js`): DFU's Table.cs text format.
+//! The data tables the quest engine reads (`src/systems/quest/table.js`, `src/systems/quest/tables.js`): DFU's Table.cs text format.
 //!
 //! `-` starts a comment line, `//` an inline comment, `schema:` names the columns (`*` marks the key, `$` a quoted
 //! string column), and every other non-empty line is a row. A duplicate key keeps its first row.

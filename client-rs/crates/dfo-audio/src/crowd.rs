@@ -29,7 +29,7 @@ pub const KEY_BOO: &str = "arena:boo";
 pub const KEY_APPLAUSE: &str = "arena:applause";
 /// The rate the made sounds are built at.
 pub const ARENA_SOUND_RATE: f64 = 22050.0;
-/// DAGGER.SND's own rate (formats/sndFile.js SAMPLE_RATE).
+/// DAGGER.SND's own rate (src/formats/sndFile.js SAMPLE_RATE).
 pub const SND_RATE: f64 = 11025.0;
 /// Each made sound's length, seconds: bed, cheer, roar, boo, applause.
 pub const SECONDS: [f64; 5] = [8.0, 2.6, 3.6, 2.8, 3.4];
@@ -50,7 +50,7 @@ fn usable<'a>(voices: &'a [&'a [f32]]) -> Vec<&'a [f32]> {
     voices.iter().copied().filter(|v| v.len() > 32).collect()
 }
 
-/// arenaSound.js synthBed: the voices layered round the loop over a murmur (noise only with no voices). Periodic.
+/// src/systems/arena/arenaSound.js synthBed: the voices layered round the loop over a murmur (noise only with no voices). Periodic.
 pub fn synth_bed(voices: &[&[f32]], rate: f64, src_rate: f64, seed: u32) -> Vec<f32> {
     let mut rng = Mulberry32::new(seed);
     let n = crate::made::js_round(SECONDS[0] * rate) as usize;
@@ -123,7 +123,7 @@ fn shout(voices: &[&[f32]], rate: f64, src_rate: f64, seed: u32, s: Shout) -> Ve
     out
 }
 
-/// arenaSound.js synthCheer.
+/// src/systems/arena/arenaSound.js synthCheer.
 pub fn synth_cheer(voices: &[&[f32]], rate: f64, src_rate: f64, seed: u32) -> Vec<f32> {
     let s = Shout {
         seconds: SECONDS[1],
@@ -138,7 +138,7 @@ pub fn synth_cheer(voices: &[&[f32]], rate: f64, src_rate: f64, seed: u32) -> Ve
     };
     shout(voices, rate, src_rate, seed, s)
 }
-/// arenaSound.js synthRoar.
+/// src/systems/arena/arenaSound.js synthRoar.
 pub fn synth_roar(voices: &[&[f32]], rate: f64, src_rate: f64, seed: u32) -> Vec<f32> {
     let s = Shout {
         seconds: SECONDS[2],
@@ -153,7 +153,7 @@ pub fn synth_roar(voices: &[&[f32]], rate: f64, src_rate: f64, seed: u32) -> Vec
     };
     shout(voices, rate, src_rate, seed, s)
 }
-/// arenaSound.js synthBoo.
+/// src/systems/arena/arenaSound.js synthBoo.
 pub fn synth_boo(voices: &[&[f32]], rate: f64, src_rate: f64, seed: u32) -> Vec<f32> {
     let s = Shout {
         seconds: SECONDS[3],
@@ -169,7 +169,7 @@ pub fn synth_boo(voices: &[&[f32]], rate: f64, src_rate: f64, seed: u32) -> Vec<
     shout(voices, rate, src_rate, seed, s)
 }
 
-/// arenaSound.js synthApplause: many hand claps, thickening then thinning, a few voices under them.
+/// src/systems/arena/arenaSound.js synthApplause: many hand claps, thickening then thinning, a few voices under them.
 pub fn synth_applause(voices: &[&[f32]], rate: f64, src_rate: f64, seed: u32) -> Vec<f32> {
     let mut rng = Mulberry32::new(seed);
     let n = crate::made::js_round(SECONDS[4] * rate) as usize;
@@ -213,7 +213,7 @@ pub fn synth_applause(voices: &[&[f32]], rate: f64, src_rate: f64, seed: u32) ->
     out
 }
 
-/// arenaSound.js synthArenaSounds: every made sound by key, at the crowd's rate and seeds.
+/// src/systems/arena/arenaSound.js synthArenaSounds: every made sound by key, at the crowd's rate and seeds.
 pub fn synth_arena_sounds(voices: &[&[f32]]) -> Vec<(&'static str, Vec<f32>)> {
     let (r, s, seed) = (ARENA_SOUND_RATE, SND_RATE, ARENA_SOUND_SEED);
     vec![
@@ -225,12 +225,12 @@ pub fn synth_arena_sounds(voices: &[&[f32]]) -> Vec<(&'static str, Vec<f32>)> {
     ]
 }
 
-/// arenaSound.js bedGain: a murmur at rest, louder either way the mood goes, by how near the crowd is.
+/// src/systems/arena/arenaSound.js bedGain: a murmur at rest, louder either way the mood goes, by how near the crowd is.
 pub fn bed_gain(mood: f64, near: f64) -> f64 {
     near.clamp(0.0, 1.0) * BED_GAIN * (0.55 + 0.45 * (mood.abs() * 1.4).min(1.0))
 }
 
-/// A crowd law cue (systems/arena/arenaCrowd.js crowdHear): its sound and volume.
+/// A crowd law cue (src/systems/arena/arenaCrowd.js crowdHear): its sound and volume.
 pub struct CrowdCue<'a> {
     pub s: &'a str,
     pub v: f64,
@@ -246,7 +246,7 @@ pub enum BedCue {
     FadeStop,
 }
 
-/// arenaSound.js createArenaSound: `made` once the sounds are built and registered (the app's doing); `cue` the crowd
+/// src/systems/arena/arenaSound.js createArenaSound: `made` once the sounds are built and registered (the app's doing); `cue` the crowd
 /// law's cues; `bed` the bed's level.
 #[derive(Default)]
 pub struct ArenaSound {

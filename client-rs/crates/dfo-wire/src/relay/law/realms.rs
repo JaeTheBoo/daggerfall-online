@@ -1,6 +1,6 @@
 //! The realms family of the wire's laws: the Delve's, the Sky-Ketch's, the Elite Breach's and the Super Dungeon's
-//! words both ways (`src/net/wire.js`), with the helpers they lean on from `bossBlowLaw.js`,
-//! `eliteGates/egShape.js` and `superDungeon/sdMarks.js`.
+//! words both ways (`src/net/wire.js`), with the helpers they lean on from `src/net/bossBlowLaw.js`,
+//! `src/net/eliteGates/egShape.js` and `src/net/superDungeon/sdMarks.js`.
 
 use crate::relay::limits as L;
 use crate::relay::{finite, integer, js_len, safe_int};
@@ -57,7 +57,7 @@ fn is_s(v: V, s: &str) -> bool {
 fn one_of(v: V, list: &[&str]) -> bool {
     text(v).is_some_and(|s| list.contains(&s))
 }
-/// wire.js `intIn` (Number.isInteger within the bounds).
+/// src/net/wire.js `intIn` (Number.isInteger within the bounds).
 fn int_in(v: V, lo: f64, hi: f64) -> bool {
     integer(v).is_some_and(|x| x >= lo && x <= hi)
 }
@@ -181,14 +181,14 @@ fn receipt(v: V, p: &str, max: usize) -> bool {
     text(v).is_some_and(|s| js_len(s) <= max && token(s, p, 0))
 }
 
-// ── bossBlowLaw.js: a blow's terms ──────────────────────────────────────────────────────────────────────────────
+// ── src/net/bossBlowLaw.js: a blow's terms ──────────────────────────────────────────────────────────────────────────────
 
-/// bossBlowLaw.js `readBossSpell`.
+/// src/net/bossBlowLaw.js `readBossSpell`.
 fn read_boss_spell(sp: V) -> Option<Value> {
     (len_is(sp, 2) && int_in(at(sp, 0), 0.0, 1023.0) && int_in(at(sp, 1), 0.0, 4_294_967_295.0)).then(|| cp(sp))
 }
 
-/// bossBlowLaw.js `readBossItem`.
+/// src/net/bossBlowLaw.js `readBossItem`.
 fn read_boss_item(it: V) -> Option<Obj> {
     if !obj_like(it) || !int_in(gv(it, "s"), 0.0, 4095.0) || nullish(gv(it, "u")) == nullish(gv(it, "p")) {
         return None;
@@ -209,7 +209,7 @@ fn read_boss_item(it: V) -> Option<Obj> {
     Some(o)
 }
 
-/// bossBlowLaw.js `readBossHand`: `Ok(None)` names no hand, `Err` a malformed one.
+/// src/net/bossBlowLaw.js `readBossHand`: `Ok(None)` names no hand, `Err` a malformed one.
 fn read_boss_hand(m: &Value) -> Result<Option<Obj>, ()> {
     let (hw, hu, hb) = (get(m, "hw"), get(m, "hu"), get(m, "hb"));
     if nullish(hw) && nullish(hu) && nullish(hb) {
@@ -236,7 +236,7 @@ fn read_boss_hand(m: &Value) -> Result<Option<Obj>, ()> {
     Ok(Some(o))
 }
 
-/// bossBlowLaw.js `readBossGuns`.
+/// src/net/bossBlowLaw.js `readBossGuns`.
 fn read_boss_guns(m: &Value) -> Option<Obj> {
     let (gn, gp) = (get(m, "gn"), get(m, "gp"));
     if !arr(gn).is_some_and(|a| (1..=8).contains(&a.len())) || !len_is(gp, 4) {
@@ -260,7 +260,7 @@ fn read_boss_guns(m: &Value) -> Option<Obj> {
     Some(o)
 }
 
-/// bossBlowLaw.js `readTerms`.
+/// src/net/bossBlowLaw.js `readTerms`.
 fn read_terms(m: &Value, r: f64) -> Option<Obj> {
     let nn = |k: &str| !nullish(get(m, k));
     let swing = nn("sw") || nn("oh") || nn("tc") || nn("tu");
@@ -328,7 +328,7 @@ fn read_terms(m: &Value, r: f64) -> Option<Obj> {
     Some(o)
 }
 
-/// bossBlowLaw.js `readBossTerms`: the terms a blow of kind `r` names, or None for a malformed one.
+/// src/net/bossBlowLaw.js `readBossTerms`: the terms a blow of kind `r` names, or None for a malformed one.
 fn read_boss_terms(m: &Value, r: f64) -> Option<Obj> {
     if !obj_like(Some(m)) {
         return None;
@@ -358,7 +358,7 @@ fn ms_or_none(v: V) -> bool {
 fn world_pixel_ok(v: V) -> bool {
     integer(v).is_some_and(|x| x.abs() < L::WORLD_PIXEL_BOUND as f64)
 }
-/// wire.js `siteEventPixelOk`: a lane that stands, and its pixel (the Bay's map on lane 0, a world pixel off it past).
+/// src/net/wire.js `siteEventPixelOk`: a lane that stands, and its pixel (the Bay's map on lane 0, a world pixel off it past).
 fn site_event_pixel_ok(lane: f64, px: V, py: V) -> bool {
     if !(0.0..=8.0).contains(&lane) || lane.fract() != 0.0 {
         return false;
@@ -386,7 +386,7 @@ fn site_i_ok(v: V) -> bool {
 }
 const PIECE_MAX: f64 = (L::DELVE_PIECES_MAX - 1) as f64;
 
-/// wire.js `delveSiteWire`.
+/// src/net/wire.js `delveSiteWire`.
 fn delve_site_ok(q: &Value) -> bool {
     let q = Some(q);
     len_is(q, 9)
@@ -396,7 +396,7 @@ fn delve_site_ok(q: &Value) -> bool {
         && at(q, 5).and_then(Value::as_f64).is_some_and(|r| r > 0.0 && r <= L::DELVE_R_MAX as f64)
 }
 
-/// `validDelveIn` (net/wire.js): a client's `dv` word, projected.
+/// `validDelveIn` (src/net/wire.js): a client's `dv` word, projected.
 pub fn valid_delve_in(m: &Value) -> Value {
     let g = |k: &str| get(m, k);
     if !obj_like(Some(m)) || !hash_ok(g("h")) {
@@ -459,7 +459,7 @@ pub fn valid_delve_in(m: &Value) -> Value {
     }
 }
 
-/// wire.js `delveEventWire`: an event the room says moved a site, or None.
+/// src/net/wire.js `delveEventWire`: an event the room says moved a site, or None.
 fn delve_event(e: &Value) -> Option<Value> {
     let mut o = Obj::new();
     put(&mut o, "k", cp(get(e, "k")));
@@ -500,7 +500,7 @@ fn weight_ok(t: &Value) -> bool {
     len_is(t, 4) && int_in(at(t, 0), 0.0, 3.0) && int_in(at(t, 1), -1.0, 2.0) && at_ok(at(t, 2)) && at_ok(at(t, 3))
 }
 
-/// `validDelveOut` (net/wire.js): the room's `dv` word, projected for the client.
+/// `validDelveOut` (src/net/wire.js): the room's `dv` word, projected for the client.
 pub fn valid_delve_out(m: &Value) -> Value {
     let g = |k: &str| get(m, k);
     if !obj_like(Some(m)) || !is_s(g("t"), "dv") {
@@ -603,7 +603,7 @@ const SD_OUT_KINDS: &[&str] = &[
 const SD_PHASES: &[&str] = &["risen", "found", "fell", "gone"];
 const SD_NO_WORDS: &[&str] = &["the Hour has closed", "the fight is over", "the arena is full", "an older Hour"];
 const SD_FIGHTERS_MAX: f64 = 256.0;
-/// superDungeon/sdMarks.js: the Endings' ids and the omens'.
+/// src/net/superDungeon/sdMarks.js: the Endings' ids and the omens'.
 const SD_ENDINGS: &[&str] = &["daggerfall", "sentinel", "wayrest", "orsinium", "underking", "blades"];
 const SD_OMENS: &[&str] =
     &["brazen", "quickened", "short", "hardened", "burning", "fraying", "restless", "unending", "twin"];
@@ -613,12 +613,12 @@ const SLOT_MAX: f64 = L::SD_SLOT_MAX as f64;
 fn sd_lane(s: f64) -> f64 {
     (s / SPAN).floor()
 }
-/// wire.js `sdSlotOk`.
+/// src/net/wire.js `sdSlotOk`.
 fn sd_slot_ok(s: V) -> bool {
     int_in(s, 1.0, SLOT_MAX) && n(s) % SPAN != 0.0 && (0.0..=8.0).contains(&sd_lane(n(s)))
 }
 
-/// sdMarks.js `validSdMarks`: one known Ending, then two distinct known omens.
+/// src/net/superDungeon/sdMarks.js `validSdMarks`: one known Ending, then two distinct known omens.
 fn valid_sd_marks(mk: V) -> bool {
     len_is(mk, 3)
         && one_of(at(mk, 0), SD_ENDINGS)
@@ -627,7 +627,7 @@ fn valid_sd_marks(mk: V) -> bool {
         && at(mk, 1) != at(mk, 2)
 }
 
-/// wire.js `validSdRecord`: a Hollow's record, projected (names sanitized), or None.
+/// src/net/wire.js `validSdRecord`: a Hollow's record, projected (names sanitized), or None.
 fn valid_sd_record(r: &Value) -> Option<Obj> {
     let g = |k: &str| get(r, k);
     let sd_ms = |v: V| safe_int(v).is_some_and(|x| x >= 0);
@@ -684,7 +684,7 @@ fn valid_sd_record(r: &Value) -> Option<Obj> {
     Some(order(o, &keys))
 }
 
-/// `validSdIn` (net/wire.js): a client's sd word, projected.
+/// `validSdIn` (src/net/wire.js): a client's sd word, projected.
 pub fn valid_sd_in(m: &Value) -> Value {
     let g = |k: &str| get(m, k);
     if !obj_like(Some(m)) || !one_of(g("k"), SD_KINDS) {
@@ -740,7 +740,7 @@ pub fn valid_sd_in(m: &Value) -> Value {
 fn sd_xz(v: V) -> bool {
     abs_le(v, L::SD_ARENA_BOUND as f64)
 }
-/// wire.js `sdMove`.
+/// src/net/wire.js `sdMove`.
 fn sd_move(mv: V) -> Option<Obj> {
     let ok = obj_like(mv)
         && ["x", "z", "tx", "tz"].iter().all(|f| sd_xz(gv(mv, f)))
@@ -748,7 +748,7 @@ fn sd_move(mv: V) -> Option<Obj> {
         && gate_ms(gv(mv, "at"));
     ok.then(|| ["x", "z", "tx", "tz", "v", "at"].iter().map(|f| ((*f).to_string(), cp(gv(mv, f)))).collect())
 }
-/// wire.js `SD_SHAPE_BOUNDS`.
+/// src/net/wire.js `SD_SHAPE_BOUNDS`.
 fn sd_shape_bound(k: &str) -> Option<(f64, f64)> {
     Some(match k {
         "r" => (1.0, 15.0),
@@ -776,7 +776,7 @@ const PROTO_KEYS: &[&str] = &[
     "__lookupSetter__",
     "__proto__",
 ];
-/// wire.js `sdShape`: a blow's shape as its Hollow's marks changed it, or None.
+/// src/net/wire.js `sdShape`: a blow's shape as its Hollow's marks changed it, or None.
 fn sd_shape(sh: V) -> Option<Obj> {
     let Some(Value::Object(sh)) = sh else {
         return None;
@@ -802,7 +802,7 @@ fn sd_shape(sh: V) -> Option<Obj> {
     }
     (!o.is_empty()).then_some(o)
 }
-/// wire.js `sdAtk`.
+/// src/net/wire.js `sdAtk`.
 fn sd_atk(a: V) -> Option<Obj> {
     let g = |k: &str| gv(a, k);
     let ok = obj_like(a)
@@ -835,7 +835,7 @@ fn sd_atk(a: V) -> Option<Obj> {
     }
     Some(o)
 }
-/// wire.js `sdBody`: a body as the state says it, its blow its own.
+/// src/net/wire.js `sdBody`: a body as the state says it, its blow its own.
 fn sd_body(body: V, b: f64) -> Option<Obj> {
     let g = |k: &str| gv(body, k);
     if !obj_like(body) || !sd_xz(g("x")) || !sd_xz(g("z")) || !abs_le(g("yw"), 8.0) {
@@ -848,7 +848,7 @@ fn sd_body(body: V, b: f64) -> Option<Obj> {
     put(&mut o, "atk", atk.map_or(Value::Null, Value::Object));
     Some(o)
 }
-/// wire.js `sdEchoes`.
+/// src/net/wire.js `sdEchoes`.
 fn sd_echoes(e: V) -> Option<Value> {
     let ok = len_is(e, L::SD_ECHOES as usize)
         && every(e, |t| {
@@ -862,7 +862,7 @@ fn sd_echoes(e: V) -> Option<Value> {
         });
     ok.then(|| cp(e))
 }
-/// wire.js `sdCx` (and the gate's `gateCx` shape): a Reset's Hearts.
+/// src/net/wire.js `sdCx` (and the gate's `gateCx` shape): a Reset's Hearts.
 fn sd_cx(cx: V, with_hp: bool) -> Option<Obj> {
     let g = |k: &str| gv(cx, k);
     let max = n(g("m"));
@@ -879,7 +879,7 @@ fn sd_cx(cx: V, with_hp: bool) -> Option<Obj> {
         });
     ok.then(|| ["i", "m", "c"].iter().map(|f| ((*f).to_string(), cp(g(f)))).collect())
 }
-/// wire.js `gateTop`.
+/// src/net/wire.js `gateTop`.
 fn gate_top(top: V) -> Value {
     let Some(a) = arr(top) else {
         return json!([]);
@@ -887,7 +887,7 @@ fn gate_top(top: V) -> Value {
     let take = L::GATE_TOP_MAX as usize;
     Value::Array(a.iter().take(take).filter(|x| x.as_str().is_some_and(|s| !s.is_empty())).map(sanitize).collect())
 }
-/// wire.js `gateChartRow`.
+/// src/net/wire.js `gateChartRow`.
 fn gate_chart_row(r: &Value) -> Option<Obj> {
     let g = |k: &str| get(r, k);
     let d = n(g("d"));
@@ -919,14 +919,14 @@ fn gate_chart_row(r: &Value) -> Option<Obj> {
     }
     Some(o)
 }
-/// wire.js `gateChart`: rows most dealt first, or None.
+/// src/net/wire.js `gateChart`: rows most dealt first, or None.
 fn gate_chart(dm: V) -> Option<Value> {
     let a = arr(dm).filter(|a| a.len() <= L::GATE_CHART_MAX as usize)?;
     let rows: Vec<Obj> = a.iter().map(gate_chart_row).collect::<Option<_>>()?;
     let sorted = rows.windows(2).all(|w| n(w[1].get("d")) <= n(w[0].get("d")));
     sorted.then(|| Value::Array(rows.into_iter().map(Value::Object).collect()))
 }
-/// wire.js `gateFell`.
+/// src/net/wire.js `gateFell`.
 fn gate_fell(x: V) -> Option<Obj> {
     if !(obj_like(x) && gate_ms(gv(x, "at")) && safe_int(gv(x, "n")).is_some_and(|n| (0..=4096).contains(&n))) {
         return None;
@@ -946,7 +946,7 @@ fn obj_or_null(o: Option<Obj>) -> Value {
     o.map_or(Value::Null, Value::Object)
 }
 
-/// wire.js `validSdFightOut`: the realm's fight word, projected.
+/// src/net/wire.js `validSdFightOut`: the realm's fight word, projected.
 fn valid_sd_fight_out(m: &Value) -> Option<Obj> {
     let g = |k: &str| get(m, k);
     let hp_pair = || gate_hp(g("h")) && gate_hp(g("m")) && n(g("h")) <= n(g("m"));
@@ -1076,7 +1076,7 @@ fn valid_sd_fight_out(m: &Value) -> Option<Obj> {
     })
 }
 
-/// `validSdOut` (net/wire.js): the relay's sd word, projected for the client.
+/// `validSdOut` (src/net/wire.js): the relay's sd word, projected for the client.
 pub fn valid_sd_out(m: &Value) -> Value {
     let g = |k: &str| get(m, k);
     if !obj_like(Some(m)) || !one_of(g("k"), SD_OUT_KINDS) {
@@ -1164,14 +1164,14 @@ const KT_OUT_KINDS: &[&str] = &[
     "st", "nb", "mv", "bl", "hp", "dn", "sg", "cl", "wave", "wk", "drop", "pick", "bank", "wf", "ws", "whp", "ph",
     "ward", "rs", "fk", "fkh", "fkb", "stun", "sec", "lost", "wl", "fell", "rcpt", "no", "bd", "rez",
 ];
-/// ketch/ketchLaw.js `KT_WATCH_WAVES`.
+/// src/net/ketch/ketchLaw.js `KT_WATCH_WAVES`.
 const KT_WATCH_WAVES: f64 = 5.0;
 const KT_NO_WORDS: usize = 3;
 const KT_HP: f64 = L::KT_HP_MAX as f64;
 const KT_ID: f64 = L::KT_BODY_ID_MAX as f64;
 const KT_CREW: f64 = L::KT_CREW_WIRE_MAX as f64;
 
-/// `validKetchIn` (net/wire.js): a member's word, projected.
+/// `validKetchIn` (src/net/wire.js): a member's word, projected.
 pub fn valid_ketch_in(m: &Value) -> Value {
     let g = |k: &str| get(m, k);
     if !obj_like(Some(m)) || !one_of(g("k"), KT_IN_KINDS) {
@@ -1238,7 +1238,7 @@ fn kt_name(v: V) -> Value {
         _ => json!(""),
     }
 }
-/// wire.js `ktMv`.
+/// src/net/wire.js `ktMv`.
 fn kt_mv(m: V) -> Option<Obj> {
     let ok = obj_like(m)
         && int_in(gv(m, "o"), 1.0, KT_ID)
@@ -1254,7 +1254,7 @@ fn kt_mv(m: V) -> Option<Obj> {
         o
     })
 }
-/// wire.js `ktBlow`: the Spire's blow, with the Warden's blow number and a jump's pass.
+/// src/net/wire.js `ktBlow`: the Spire's blow, with the Warden's blow number and a jump's pass.
 fn kt_blow(m: V) -> Option<Obj> {
     let mut b = eg_blow(m)?;
     if !nullish(gv(m, "a")) {
@@ -1268,7 +1268,7 @@ fn kt_blow(m: V) -> Option<Obj> {
     }
     Some(b)
 }
-/// wire.js `ktBody`.
+/// src/net/wire.js `ktBody`.
 fn kt_body(b: V) -> Option<Value> {
     let ok = arr(b).is_some_and(|a| a.len() >= 8)
         && int_in(at(b, 0), 1.0, KT_ID)
@@ -1286,7 +1286,7 @@ fn kt_body(b: V) -> Option<Value> {
         Value::Array(out)
     })
 }
-/// wire.js `ktCells`.
+/// src/net/wire.js `ktCells`.
 fn kt_cells(m: V) -> Option<Obj> {
     let g = |k: &str| gv(m, k);
     let spots = |a: V, l: usize| len_is(a, l) && every(a, |v| is_n(Some(v), 1.0) || kt_ms(Some(v)));
@@ -1360,7 +1360,7 @@ fn all_of(v: V, max: usize, f: impl Fn(V) -> Option<Value>) -> Option<Value> {
     let a = arr(v).filter(|a| a.len() <= max)?;
     a.iter().map(|x| f(Some(x))).collect::<Option<Vec<_>>>().map(Value::Array)
 }
-/// wire.js `ktWardenState`.
+/// src/net/wire.js `ktWardenState`.
 fn kt_warden_state(m: V) -> Option<Obj> {
     let g = |k: &str| gv(m, k);
     let ok = obj_like(m)
@@ -1433,7 +1433,7 @@ fn kt_warden_state(m: V) -> Option<Obj> {
     Some(o)
 }
 
-/// `validKetchOut` (net/wire.js): the room's word, projected for the page.
+/// `validKetchOut` (src/net/wire.js): the room's word, projected for the page.
 pub fn valid_ketch_out(m: &Value) -> Value {
     if !obj_like(Some(m)) || !one_of(get(m, "k"), KT_OUT_KINDS) {
         return Value::Null;
@@ -1766,7 +1766,7 @@ fn eg_text(v: V, max: usize) -> Value {
     }
 }
 
-/// eliteGates/egShape.js `egStampOk`.
+/// src/net/eliteGates/egShape.js `egStampOk`.
 fn eg_stamp_ok(s: V, b: f64) -> bool {
     let Some(a) = arr(s) else {
         return false;
@@ -1789,7 +1789,7 @@ fn eg_stamp_ok(s: V, b: f64) -> bool {
     }
 }
 
-/// wire.js `egSite`: where a member answered from.
+/// src/net/wire.js `egSite`: where a member answered from.
 fn eg_site(s: V) -> Option<Value> {
     let ok = obj_like(s)
         && world_pixel_ok(gv(s, "px"))
@@ -1801,7 +1801,7 @@ fn eg_site(s: V) -> Option<Value> {
     })
 }
 
-/// wire.js `egCompany`: the company, unique by account.
+/// src/net/wire.js `egCompany`: the company, unique by account.
 fn eg_company(co: V, full: bool) -> Option<Value> {
     let a = arr(co).filter(|a| (1..=EG_COMPANY_MAX as usize).contains(&a.len()))?;
     let mut out = Vec::new();
@@ -1829,7 +1829,7 @@ fn eg_company(co: V, full: bool) -> Option<Value> {
     unique(&subs).then_some(Value::Array(out))
 }
 
-/// wire.js `egStage`.
+/// src/net/wire.js `egStage`.
 fn eg_stage(m: &Value) -> Option<Obj> {
     let g = |k: &str| get(m, k);
     let ok = int_in(g("h"), 0.0, EG_HALL)
@@ -1851,7 +1851,7 @@ fn eg_stage(m: &Value) -> Option<Obj> {
     Some(o)
 }
 
-/// wire.js `egBody`: a body's row of 19.
+/// src/net/wire.js `egBody`: a body's row of 19.
 fn eg_body(t: V) -> Option<Value> {
     let i = |k: usize| at(t, k);
     let ok = len_is(t, 19)
@@ -1877,7 +1877,7 @@ fn eg_body(t: V) -> Option<Value> {
     ok.then(|| cp(t))
 }
 
-/// wire.js `egRadii`: `Ok(None)` for none, `Err` for a malformed list.
+/// src/net/wire.js `egRadii`: `Ok(None)` for none, `Err` for a malformed list.
 fn eg_radii(r: V, len: usize) -> Result<Option<Value>, ()> {
     match r {
         None => Ok(None),
@@ -1886,7 +1886,7 @@ fn eg_radii(r: V, len: usize) -> Result<Option<Value>, ()> {
     }
 }
 
-/// wire.js `egBlowW`: a blow with its FULL shape stamp.
+/// src/net/wire.js `egBlowW`: a blow with its FULL shape stamp.
 const BLOW_KEYS: &[&str] = &["i", "o", "s", "at", "wu", "p", "b", "el", "nm", "ch", "pu", "sp", "on", "ol", "y"];
 fn eg_blow(m: V) -> Option<Obj> {
     let g = |k: &str| gv(m, k);
@@ -1922,7 +1922,7 @@ fn eg_blow(m: V) -> Option<Obj> {
     Some(order(o, BLOW_KEYS))
 }
 
-/// wire.js `egZone`.
+/// src/net/wire.js `egZone`.
 fn eg_zone(m: V) -> Option<Obj> {
     let g = |k: &str| gv(m, k);
     let ok = truthy(m)
@@ -1947,13 +1947,13 @@ fn eg_zone(m: V) -> Option<Obj> {
     Some(o)
 }
 
-/// wire.js `egTether`: `[a, b, kind, r]`.
+/// src/net/wire.js `egTether`: `[a, b, kind, r]`.
 fn eg_tether(t: V) -> Option<Value> {
     let end = |v: V| int_in(v, 1.0, 1e9) || id_ok(v);
     (len_is(t, 4) && end(at(t, 0)) && end(at(t, 1)) && int_in(at(t, 2), 0.0, 9.0) && int_in(at(t, 3), 0.0, 99_999.0))
         .then(|| cp(t))
 }
-/// wire.js `egMarkW`: `[sub, mark, until, n]`.
+/// src/net/wire.js `egMarkW`: `[sub, mark, until, n]`.
 fn eg_mark(t: V) -> Option<Value> {
     (len_is(t, 4) && id_ok(at(t, 0)) && int_in(at(t, 1), 0.0, 15.0) && eg_ms(at(t, 2)) && int_in(at(t, 3), 0.0, 9.0))
         .then(|| cp(t))
@@ -1967,7 +1967,7 @@ fn or_empty(v: V) -> Value {
     }
 }
 
-/// wire.js `egProgress`: each errand's own small numbers, the first sixteen entries.
+/// src/net/wire.js `egProgress`: each errand's own small numbers, the first sixteen entries.
 fn eg_progress(pg: V) -> Value {
     let mut out = Obj::new();
     let Some(Value::Object(pg)) = pg else {
@@ -1998,7 +1998,7 @@ fn eg_progress(pg: V) -> Value {
     Value::Object(out)
 }
 
-/// wire.js `egRunW`: a member's run row.
+/// src/net/wire.js `egRunW`: a member's run row.
 fn eg_run(t: V) -> Option<Value> {
     let i = |k: usize| at(t, k);
     let ok = arr(t).is_some_and(|a| a.len() == 8 || a.len() == 9)
@@ -2025,7 +2025,7 @@ fn subs_unique(rows: &Value) -> bool {
     let subs: Vec<V> = arr(Some(rows)).into_iter().flatten().map(|r| at(Some(r), 0)).collect();
     unique(&subs)
 }
-/// wire.js `egChartW`: a Court's damage chart, most dealt first, no member twice.
+/// src/net/wire.js `egChartW`: a Court's damage chart, most dealt first, no member twice.
 fn eg_chart(a: V) -> Option<Value> {
     let rows = all_of(a, EG_COMPANY_MAX as usize, |t| {
         let i = |k: usize| at(t, k);
@@ -2045,7 +2045,7 @@ fn eg_chart(a: V) -> Option<Value> {
     let sorted = arr(Some(&rows)).is_some_and(|r| r.windows(2).all(|w| n(at(Some(&w[1]), 2)) <= n(at(Some(&w[0]), 2))));
     (sorted && subs_unique(&rows)).then_some(rows)
 }
-/// wire.js `egTalliesW`: `[sub, dealt, healed]`, no member twice.
+/// src/net/wire.js `egTalliesW`: `[sub, dealt, healed]`, no member twice.
 fn eg_tallies(a: V) -> Option<Value> {
     let rows = all_of(a, EG_COMPANY_MAX as usize, |t| {
         (len_is(t, 3) && id_ok(at(t, 0)) && tally_n(at(t, 1)) && tally_n(at(t, 2))).then(|| cp(t))
@@ -2061,7 +2061,7 @@ fn eg_wager(v: V) -> Value {
     }
 }
 
-/// `validGateIn`'s `heal` (net/wire.js): each caster by peer id, once, and what it healed.
+/// `validGateIn`'s `heal` (src/net/wire.js): each caster by peer id, once, and what it healed.
 fn gate_heal(h: V) -> Option<Value> {
     let ok = arr(h).is_some_and(|a| (1..=L::GATE_HEAL_ROWS_MAX as usize).contains(&a.len()))
         && every(h, |t| {
@@ -2071,7 +2071,7 @@ fn gate_heal(h: V) -> Option<Value> {
     (ok && subs_unique(h?)).then(|| cp(h))
 }
 
-/// `validEgIn` (net/wire.js): a client's breach frame, projected.
+/// `validEgIn` (src/net/wire.js): a client's breach frame, projected.
 pub fn valid_eg_in(m: &Value) -> Value {
     if !obj_like(Some(m)) || !one_of(get(m, "k"), EG_KINDS) {
         return Value::Null;
@@ -2141,7 +2141,7 @@ fn eg_in(m: &Value) -> Option<Obj> {
     }
 }
 
-/// wire.js `egSpecW`: a hall's spec as the room says it, handed on whole.
+/// src/net/wire.js `egSpecW`: a hall's spec as the room says it, handed on whole.
 fn eg_spec(sp: V, h: V) -> Option<Value> {
     let Some(Value::Object(_)) = sp else {
         return None;
@@ -2156,7 +2156,7 @@ fn eg_spec(sp: V, h: V) -> Option<Value> {
     (ok && len <= EG_SPEC_WIRE_MAX).then(|| cp(sp))
 }
 
-/// `validEgOut` (net/wire.js): a breach frame from the hub or a breach's room, projected for the client.
+/// `validEgOut` (src/net/wire.js): a breach frame from the hub or a breach's room, projected for the client.
 pub fn valid_eg_out(m: &Value) -> Value {
     if !obj_like(Some(m)) || !one_of(get(m, "k"), EG_OUT_KINDS) {
         return Value::Null;

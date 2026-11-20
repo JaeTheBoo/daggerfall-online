@@ -1,6 +1,6 @@
 //! The pure rules of `src/player/seatPose.js`: the table's top on the wire, the seated motion bag's stillness, and
 //! the seated and saddled bodies' world requests (hands, feet, hips) the climb rig solves. The rig's own mapping
-//! (`seatRequestFor`/`saddleRequestFor` through climbRig.js) is drawing.
+//! (`seatRequestFor`/`saddleRequestFor` through src/combat/climbRig.js) is drawing.
 
 use crate::shared::{js_round, jsmath};
 
@@ -9,7 +9,7 @@ pub const SEAT_TOP_DEFAULT: f64 = 0.8;
 pub const SEAT_HIP_DROP: f64 = 0.48;
 pub const SEAT_PELVIS_HEIGHT: f64 = 1.09;
 pub const SEATED_HIP_HEIGHT: f64 = SEAT_PELVIS_HEIGHT - SEAT_HIP_DROP;
-/// motor.js `EYE_HEIGHT`, lowered by the hips' drop.
+/// src/player/motor.js `EYE_HEIGHT`, lowered by the hips' drop.
 pub const SEATED_EYE_HEIGHT: f64 = 1.7 - SEAT_HIP_DROP;
 pub const SEAT_OUT: f64 = 0.35;
 pub const SEAT_HAND_ON: f64 = 0.1;
@@ -25,7 +25,7 @@ pub const REIN_AHEAD: f64 = 0.36;
 pub const REIN_UP: f64 = 0.18;
 pub const REIN_SIDE: f64 = 0.12;
 pub const SADDLE_LEAN_GALLOP: f64 = 0.28;
-/// wire.js `POSE_SEAT_TOP_MAX`.
+/// src/net/wire.js `POSE_SEAT_TOP_MAX`.
 pub const POSE_SEAT_TOP_MAX: f64 = 40.0;
 
 /// `seatTopByte(top)`: the table's top above the feet as the wire's byte (NaN reads 0).

@@ -1,10 +1,10 @@
-//! world/ketch/ketchStates.js: one kept record of the Sky Ketch's state that every pass, board, sound and HUD line reads
+//! src/world/ketch/ketchStates.js: one kept record of the Sky Ketch's state that every pass, board, sound and HUD line reads
 //! (her three states, the cells, the lift, the hazards' wind-ups, the spiders' next pour, the Watch's wave, the bridge's
 //! sections, the Warden's song), each field from the link's folded state or the shared clock, so every screen reads the
 //! same number. And the PVS: the part groups each zone of her can see.
 //!
-//! Left out: the record's `voyage` (net/ketch/ketchLaw.js `ketchVoyageOf(n)`, ported as dfo-events'
-//! `ketch::law::ketch_voyage_of`; the caller reads it by `n`). The deck's zone (net/ketch/ketchDeck.js `deckZoneAt`,
+//! Left out: the record's `voyage` (src/net/ketch/ketchLaw.js `ketchVoyageOf(n)`, ported as dfo-events'
+//! `ketch::law::ketch_voyage_of`; the caller reads it by `n`). The deck's zone (src/net/ketch/ketchDeck.js `deckZoneAt`,
 //! dfo-events' `ketch::deck::deck_zone_at`) comes in as a function: this crate does not depend on dfo-events.
 
 #![allow(clippy::neg_cmp_op_on_partial_ord)] // the JS's `!(a >= b)` reads NaN as false; kept as written
@@ -12,30 +12,30 @@
 use dfo_motor::jsmath;
 use serde_json::Value;
 
-/// net/ketch/ketchLaw.js `KT_STAGE`: the voyage's stages.
+/// src/net/ketch/ketchLaw.js `KT_STAGE`: the voyage's stages.
 pub const KT_STAGE_WATCH: f64 = 0.0;
 pub const KT_STAGE_ENGINE: f64 = 2.0;
 pub const KT_STAGE_SAILWALK: f64 = 3.0;
-/// net/ketch/ketchLaw.js `KT_CREW_MAX`.
+/// src/net/ketch/ketchLaw.js `KT_CREW_MAX`.
 pub const KT_CREW_MAX: f64 = 8.0;
-/// net/ketch/ketchBrain.js: how long a loose cell lies, a hold cradle and a bridge cradle refill, the spiders' pour,
+/// src/net/ketch/ketchBrain.js: how long a loose cell lies, a hold cradle and a bridge cradle refill, the spiders' pour,
 /// and the Watch's gap between waves (ms).
 pub const KT_CELL_LIES_MS: f64 = 15_000.0;
 pub const KT_CRADLE_BACK_MS: f64 = 28_000.0;
 pub const KT_BRIDGE_CRADLE_BACK_MS: f64 = 12_000.0;
 pub const KT_SPIDER_EVERY_MS: f64 = 6000.0;
 pub const KT_WAVE_GAP_MS: f64 = 3000.0;
-/// net/ketch/ketchWarden.js `KW_SECTION_WARN_MS`: a bridge section's warning before it drops.
+/// src/net/ketch/ketchWarden.js `KW_SECTION_WARN_MS`: a bridge section's warning before it drops.
 pub const KW_SECTION_WARN_MS: f64 = 3000.0;
-/// net/ketch/ketchConstructs.js: the spider's wire number (`KT_KIND_BY_K[2]`).
+/// src/net/ketch/ketchConstructs.js: the spider's wire number (`KT_KIND_BY_K[2]`).
 pub const KT_SPIDER_K: f64 = 2.0;
 
-/// net/ketch/ketchDeck.js: how many hold cradles, bridge cradles, engine sockets and bridge sections she has.
+/// src/net/ketch/ketchDeck.js: how many hold cradles, bridge cradles, engine sockets and bridge sections she has.
 pub const KT_CRADLES_N: usize = 6;
 pub const KT_BRIDGE_CRADLES_N: usize = 2;
 pub const KT_SOCKETS_N: usize = 7;
 pub const KT_SECTIONS: usize = 8;
-/// net/ketch/ketchDeck.js `KT_LIFT`: the cage's axis, its foot and top heights (the deck's y), its rise and wait (s).
+/// src/net/ketch/ketchDeck.js `KT_LIFT`: the cage's axis, its foot and top heights (the deck's y), its rise and wait (s).
 pub const KT_LIFT_X: f64 = 9.0;
 pub const KT_LIFT_Z: f64 = 58.0;
 pub const KT_LIFT_Y0: f64 = -12.0;
@@ -44,12 +44,12 @@ pub const KT_LIFT_RISE: f64 = 9.0;
 pub const KT_LIFT_WAIT: f64 = 7.0;
 /// The cage's cycle (s).
 pub const KT_LIFT_CYCLE: f64 = 2.0 * (KT_LIFT_RISE + KT_LIFT_WAIT);
-/// net/ketch/ketchDeck.js `KT_HAMMER`: its rows and lanes, its cycle (s) and wind-up (ms).
+/// src/net/ketch/ketchDeck.js `KT_HAMMER`: its rows and lanes, its cycle (s) and wind-up (ms).
 pub const KT_HAMMER_ROWS: usize = 6;
 pub const KT_HAMMER_LANES: usize = 3;
 pub const KT_HAMMER_CYCLE: f64 = 3.0;
 pub const KT_HAMMER_WU: f64 = 1000.0;
-/// net/ketch/ketchDeck.js: how many steam lanes and arcs.
+/// src/net/ketch/ketchDeck.js: how many steam lanes and arcs.
 pub const KT_STEAM_N: usize = 2;
 pub const KT_ARCS_N: usize = 3;
 
@@ -60,7 +60,7 @@ pub struct HazardCycle {
     pub wu: f64,
     pub sp: f64,
 }
-/// net/ketch/ketchDeck.js `KT_STEAM` and `KT_ARCS`.
+/// src/net/ketch/ketchDeck.js `KT_STEAM` and `KT_ARCS`.
 pub const KT_STEAM: HazardCycle = HazardCycle { cycle: 4.0, wu: 900.0, sp: 1200.0 };
 pub const KT_ARCS: HazardCycle = HazardCycle { cycle: 5.0, wu: 800.0, sp: 1400.0 };
 
@@ -92,7 +92,7 @@ fn wrap(t: f64, c: f64) -> f64 {
     ((t % c) + c) % c
 }
 
-/// net/ketch/ketchDeck.js `liftYAt`: the cage's top's height at shared second `t`; at its foot while the engine is
+/// src/net/ketch/ketchDeck.js `liftYAt`: the cage's top's height at shared second `t`; at its foot while the engine is
 /// unfed (`on` false).
 pub fn lift_y_at(t: f64, on: bool) -> f64 {
     if !on || !t.is_finite() {
@@ -112,7 +112,7 @@ pub fn lift_y_at(t: f64, on: bool) -> f64 {
     }
 }
 
-/// net/ketch/ketchDeck.js `hammerPhase`: row `ri`, lane `li`'s offset in the hammers' cycle.
+/// src/net/ketch/ketchDeck.js `hammerPhase`: row `ri`, lane `li`'s offset in the hammers' cycle.
 pub fn hammer_phase(ri: f64, li: f64) -> f64 {
     (ri * 0.5 + li * 1.0) % KT_HAMMER_CYCLE
 }
@@ -125,7 +125,7 @@ pub struct HazardState {
     pub k: f64,
 }
 
-/// world/ketch/ketchPose.js `hazardState`: steam lane (`steam` true) or arc `j` at shared second `t`.
+/// src/world/ketch/ketchPose.js `hazardState`: steam lane (`steam` true) or arc `j` at shared second `t`.
 pub fn hazard_state(steam: bool, j: f64, t: f64) -> HazardState {
     let h = if steam { KT_STEAM } else { KT_ARCS };
     let phase = if steam { (j * KT_STEAM.cycle) / 2.0 } else { (j * KT_ARCS.cycle) / 3.0 };
@@ -520,7 +520,7 @@ pub struct PvsDoor {
     pub r: f64,
 }
 
-/// net/ketch/ketchDeck.js `KT_GANGWAY`'s bridge foot (bx, bz), as the JS lays it from the course.
+/// src/net/ketch/ketchDeck.js `KT_GANGWAY`'s bridge foot (bx, bz), as the JS lays it from the course.
 const KT_GANGWAY_BX: f64 = 16.461331076631723;
 const KT_GANGWAY_BZ: f64 = 184.22455771822803;
 
@@ -546,7 +546,7 @@ pub fn pvs_view_of(zone: Option<&str>) -> Option<&'static str> {
 }
 
 /// `pvsGroupsAt`: the view the eye holds at deck point `p` (feet; the next frame's `keep`) and the groups it sees, in
-/// the order the JS adds them. `zone_at` is net/ketch/ketchDeck.js `deckZoneAt`. A `keep` that is no view (the JS
+/// the order the JS adds them. `zone_at` is src/net/ketch/ketchDeck.js `deckZoneAt`. A `keep` that is no view (the JS
 /// throws on it) holds an empty view that sees nothing of its own.
 pub fn pvs_groups_at(
     p: [f64; 3],

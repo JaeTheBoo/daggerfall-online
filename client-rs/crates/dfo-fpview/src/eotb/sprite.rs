@@ -30,7 +30,7 @@ pub struct SpriteOffset {
     pub y: f64,
 }
 
-/// `class_scale` is classSkins.js `classRecordScale(archive, record)` (1 for the mod's own sets).
+/// `class_scale` is src/player/classSkins.js `classRecordScale(archive, record)` (1 for the mod's own sets).
 pub fn sprite_offset(archive: i32, record: i32, class_scale: f64) -> SpriteOffset {
     let info = sprite_info();
     let o = &info["offsets"][format!("{archive}_{record}-0")];
@@ -69,7 +69,7 @@ pub struct Look {
     pub on_foot: i32,
     pub on_horse: i32,
     pub lycanthropy: i32,
-    /// horseCoats.js `horseLookCode`, already canonical; 0 the bay as drawn.
+    /// src/systems/horse/horseCoats.js `horseLookCode`, already canonical; 0 the bay as drawn.
     pub horse: u64,
 }
 
@@ -88,7 +88,7 @@ pub struct Sprite {
 }
 
 /// The sprite one state wants this frame. `flip` is a second mirror laid over the wheel's; two cancel.
-// shortcut: class skins and worn armour (classSkins.js, layeredArmor.js) are not ported; the host picks those sprites
+// shortcut: class skins and worn armour (src/player/classSkins.js, src/player/eyeOfTheBeholder/layeredArmor.js) are not ported; the host picks those sprites
 // before it falls back here. Port them when the Rust host draws class skins or worn armour.
 pub fn sprite_for(table: &str, orientation: i32, frame: i32, look: &Look, flip: bool) -> Option<Sprite> {
     let st = state_for(table, orientation)?;

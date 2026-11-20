@@ -1,4 +1,4 @@
-//! world/underwater/underwaterLoot.js: where the sunken loot lies and how much of it a pulse lays. The pulse's two
+//! src/world/underwater/underwaterLoot.js: where the sunken loot lies and how much of it a pulse lays. The pulse's two
 //! rolls (a treasure cluster, the stray piles), the spot a pile may lie on, the floor under it, the wreck's depth, the
 //! cluster's own spots, the debris round a pile and a wreck, the piles' and the rubble's pictures, and the seven item
 //! kinds a pile's item is drawn from.

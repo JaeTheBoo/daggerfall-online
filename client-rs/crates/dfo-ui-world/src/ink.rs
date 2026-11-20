@@ -8,7 +8,7 @@
 
 use crate::canvas::{Canvas, Pt, Rgba};
 
-/// inkMap.js INK_RGB and PARCHMENT_RGB, 0..255.
+/// src/ui/ink/inkMap.js INK_RGB and PARCHMENT_RGB, 0..255.
 pub const INK_RGB: [f64; 3] = [58.0, 40.0, 22.0];
 pub const PARCHMENT_RGB: [f64; 3] = [238.0, 222.0, 190.0];
 
@@ -22,7 +22,7 @@ pub fn mix_rgb(from: [f64; 3], to: [f64; 3], t: f64) -> [f64; 3] {
     [0, 1, 2].map(|i| from[i] + (to[i] - from[i]) * t)
 }
 
-/// inkMap.js PEN.
+/// src/ui/ink/inkMap.js PEN.
 pub mod pen {
     use super::{rgba, Rgba, INK_RGB, PARCHMENT_RGB};
     pub const LINE: Rgba = rgba(INK_RGB, 0.92);
@@ -105,7 +105,7 @@ impl MarkKind {
     }
 }
 
-/// `markKind`: the classic dot colour bucket (travelMapWindow.js getPixelColorIndex) to a glyph.
+/// `markKind`: the classic dot colour bucket (src/ui/travel/travelMapWindow.js getPixelColorIndex) to a glyph.
 pub fn mark_kind(color_index: u8) -> MarkKind {
     match color_index {
         0..=2 => MarkKind::Dungeon,
@@ -178,7 +178,7 @@ pub fn spaced_name(name: &str) -> String {
     name.to_uppercase().chars().map(String::from).collect::<Vec<_>>().join("\u{2009}")
 }
 
-/// overworldModel.js TREELINE_BYTE and SNOWLINE_BYTE: the high ground's carets.
+/// src/ui/overworldModel.js TREELINE_BYTE and SNOWLINE_BYTE: the high ground's carets.
 pub const TREELINE_BYTE: u8 = 64;
 pub const SNOWLINE_BYTE: u8 = 104;
 
@@ -251,7 +251,7 @@ pub fn link_segments(segs: &[Seg]) -> Vec<Vec<Pt>> {
     chains
 }
 
-/// overworldModel.js `simplifyChain`: Douglas-Peucker at `eps` map pixels.
+/// src/ui/overworldModel.js `simplifyChain`: Douglas-Peucker at `eps` map pixels.
 pub fn simplify_chain(line: &[Pt], eps: f64) -> Vec<Pt> {
     if line.len() < 3 {
         return line.to_vec();

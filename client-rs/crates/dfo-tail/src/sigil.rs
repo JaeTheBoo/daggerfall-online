@@ -4,11 +4,11 @@
 //! `setState`, `setCardView`, `wornSetPieces`, `setPlacesWorn`, `reachOfRanks`); this module calls them and holds the
 //! rest the client runs:
 //!
-//! - `grow`: a sigil's chance, roll, drink and blow (`sigil.js`).
-//! - `reach`: a set's reach and the catch-up drink (`setReach.js`).
-//! - `sets`: the set rolls, a stage's numbers, the whole drink and the stat fold (`sigilSets.js`, `sigilSetPowers.js`).
-//! - `broker`: the Broker's day, purse, offer state, record, owed list and dismantle (`sigilBroker.js`).
-//! - `pool`: where the Broker stands, her turn, her cage's door and her words (`sigilBrokerPool.js`).
+//! - `grow`: a sigil's chance, roll, drink and blow (`src/systems/sigil/sigil.js`).
+//! - `reach`: a set's reach and the catch-up drink (`src/systems/sigil/setReach.js`).
+//! - `sets`: the set rolls, a stage's numbers, the whole drink and the stat fold (`src/systems/sigil/sigilSets.js`, `src/systems/sigil/sigilSetPowers.js`).
+//! - `broker`: the Broker's day, purse, offer state, record, owed list and dismantle (`src/systems/sigil/sigilBroker.js`).
+//! - `pool`: where the Broker stands, her turn, her cage's door and her words (`src/scenes/sigilBrokerPool.js`).
 //!
 //! The JS client decides the rolls, the drinks, the blow and the Broker's sales: `notes/sigil.md` lists each.
 

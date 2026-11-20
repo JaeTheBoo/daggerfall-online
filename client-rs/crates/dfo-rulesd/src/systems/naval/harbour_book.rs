@@ -1,6 +1,6 @@
 //! `src/systems/naval/harbourBook.js`, its pure parts: how far past a port's town a sounding reaches to its sea ring,
 //! the order a town's pixels are read in, and whether the world is known all round a town's rect (`harbourOf`'s
-//! `ready`: points under 400 m apart, both edges read). The book itself sounds with `shipLife.js` findHarbour, which no
+//! `ready`: points under 400 m apart, both edges read). The book itself sounds with `src/systems/naval/shipLife.js` findHarbour, which no
 //! crate ports, and keys a sounding's ground by the host's object identities (`builtGround`): it ports with it.
 
 use dfo_motor::jsmath::{ceil, max, min};

@@ -1,7 +1,7 @@
 //! Ports `src/ui/enhanced/enhancedSeason.js`: the laurel beside the envelope on the pause face, and the Season window
 //! it opens - each section's title, its count down and its moment, its rows with their standing, and a row's door.
 //!
-//! Departures: the sections come in already built (`seasonBookModel` belongs to `systems/seasonBook.js`, the app's);
+//! Departures: the sections come in already built (`seasonBookModel` belongs to `src/systems/seasonBook.js`, the app's);
 //! `when` is the moment already said in the player's clock (`seasonWhenText` reads the browser's Intl). The window
 //! stands at its largest height (the JS sizes it to its rows, up to the same cap) and scrolls by `scroll`. The laurel's
 //! placing beside the other marks (`anchorSeason`) is the pause face's (enhanced_menu).
@@ -191,7 +191,7 @@ pub fn sheet(v: &View, d: &SeasonData) -> Sheet<SeasonRequest> {
     s
 }
 
-/// Escape closes the window (enhancedMenu.js onKey: the season window before the pause face's resume).
+/// Escape closes the window (src/ui/enhanced/enhancedMenu.js onKey: the season window before the pause face's resume).
 pub fn key(escape: bool) -> Option<SeasonRequest> {
     escape.then_some(SeasonRequest::Close)
 }

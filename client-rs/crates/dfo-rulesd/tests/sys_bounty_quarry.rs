@@ -1,4 +1,4 @@
-//! bountyQuarry.js landWildOf against the JS: conformance/fixtures/rulesd/sys_bounty_quarry.json.
+//! src/systems/bounty/bountyQuarry.js landWildOf against the JS: conformance/fixtures/rulesd/sys_bounty_quarry.json.
 
 mod common;
 

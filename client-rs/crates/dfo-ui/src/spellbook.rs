@@ -99,7 +99,7 @@ pub struct SpellIcons {
     pub src: [Option<[f64; 4]>; 3],
 }
 
-/// `classicSpellIconsRowCount`, SpellIconCollection.SpellIconCount and the MASK04I0 icon sizes (spellIcons.js).
+/// `classicSpellIconsRowCount`, SpellIconCollection.SpellIconCount and the MASK04I0 icon sizes (src/ui/spell/spellIcons.js).
 pub const SPELL_ICON_ROW_COUNT: i32 = 20;
 pub const SPELL_ICON_COUNT: i32 = 69;
 pub const TARGET_ICON_W: f64 = 24.0;

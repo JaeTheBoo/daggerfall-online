@@ -363,7 +363,7 @@ pub enum IliacPress {
 pub const LANE_CARD_H: f64 = 46.0;
 pub const HAND_CARD_H: f64 = 80.0;
 pub const PLACE_CARD_H: f64 = 43.0;
-/// `ILIAC_CARD_ASPECT` (render/iliacCardFaces.js): a card's width over its height.
+/// `ILIAC_CARD_ASPECT` (src/render/iliacCardFaces.js): a card's width over its height.
 pub const CARD_ASPECT: f64 = 0.7;
 /// The rules' ceilings: a hand's most, the magicka's, the turns, a side's room.
 pub const BACKS_MAX: usize = 7;

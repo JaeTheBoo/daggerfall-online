@@ -1,4 +1,4 @@
-//! sdStepsArt.js: what the Unmoored Steps wear, painted in code through the Hour's paint box: one atlas a kind (drift,
+//! src/world/superDungeon/sdStepsArt.js: what the Unmoored Steps wear, painted in code through the Hour's paint box: one atlas a kind (drift,
 //! riser, the Beat's twelve frames and its falter, the Crumble at rest and its three stages) and the parts (rods, gears,
 //! waystones, the vane, the grit). Each an albedo and an emission picture, row 0 the texture's v 0.
 
@@ -138,7 +138,7 @@ fn ember() -> Rgb {
 }
 const BLACK: Rgb = [0, 0, 0];
 
-/// sdStepsArt.js fill: `f(s, t, x, y)` the colour of each texel (image x, y), None to leave it.
+/// src/world/superDungeon/sdStepsArt.js fill: `f(s, t, x, y)` the colour of each texel (image x, y), None to leave it.
 fn fill(img: &mut Img, cell: Cell, mut f: impl FnMut(f64, f64, f64, f64) -> Option<Rgb>) {
     let [x0, y0, w, h] = cell;
     for y in 0..h {

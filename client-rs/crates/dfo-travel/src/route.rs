@@ -4,7 +4,7 @@
 //! afloat, ashore with the boat left). Then the legs a journey walks, the drawn route's points, and the small laws the
 //! host asks (the join to a road, the road's share, a dry line, a sea route pulled taut).
 //!
-//! The roads past the Bay (the installed layer, `pathsBeyond`), its land's pieces (landPieces.js), the sea lanes
+//! The roads past the Bay (the installed layer, `pathsBeyond`), its land's pieces (src/systems/travel/landPieces.js), the sea lanes
 //! (planSeaLanes, shoreLanes) and the sea legs' kernel mend are not ported: a plan here runs as the JS runs with none of
 //! them installed.
 #![allow(clippy::neg_cmp_op_on_partial_ord)] // a NaN fails every comparison, as it does in the JS
@@ -88,7 +88,7 @@ pub fn in_ether(x: i64, y: i64) -> bool {
     x >= ETHER_BOX.0 && x < ETHER_BOX.1 && y >= ETHER_BOX.2 && y < ETHER_BOX.3
 }
 
-/// A pixel's key past the Bay's table (arenaRoads.js beyondKey).
+/// A pixel's key past the Bay's table (src/world/arenaRoads.js beyondKey).
 pub fn beyond_key(x: i64, y: i64) -> i64 {
     (y + 32768) * 65536 + (x + 32768)
 }
@@ -977,7 +977,7 @@ pub fn route_legs(
     legs
 }
 
-// ---- the painted curves past the Bay (roadCurves.js, roadLine.js) ----
+// ---- the painted curves past the Bay (src/world/road/roadCurves.js, src/systems/travel/roadLine.js) ----
 
 /// A pixel's tiles a side.
 pub const CURVE_DIM: f64 = 128.0;

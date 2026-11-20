@@ -1,5 +1,5 @@
 //! The caravan's room as a model (`src/world/caravanRoomModel.js`): the inside of the caravan's body, every face
-//! looking in, on the caravan's own pictures (wagonArt.js WAGON_ARCHIVE). Measures from wagonModels.js MEASURED.caravan.
+//! looking in, on the caravan's own pictures (src/world/wagonArt.js WAGON_ARCHIVE). Measures from src/world/wagonModels.js MEASURED.caravan.
 
 use crate::makers::js::{cos, sin};
 use crate::mesh::{ModelMesh, SubMeshDraw};
@@ -8,9 +8,9 @@ use crate::ships::bench::planar_uv;
 type V3 = [f64; 3];
 type Uv = [f64; 2];
 
-/// wagonArt.js WAGON_ARCHIVE.
+/// src/world/wagonArt.js WAGON_ARCHIVE.
 pub const WAGON_ARCHIVE: u32 = 38181;
-/// wagonArt.js TEX's room records.
+/// src/world/wagonArt.js TEX's room records.
 pub mod tex {
     pub const ROOM_SIDE: u32 = 15;
     pub const ROOM_FRONT: u32 = 16;
@@ -18,7 +18,7 @@ pub mod tex {
     pub const ROOM_CEILING: u32 = 18;
     pub const ROOM_FLOOR: u32 = 19;
 }
-// wagonArt.js WAGON_TILE's room tiles, its side's band and the side window's texels.
+// src/world/wagonArt.js WAGON_TILE's room tiles, its side's band and the side window's texels.
 const TILE_ROOM_SIDE: f64 = 2.9;
 const TILE_ROOM_CEILING: [f64; 2] = [1.6, 1.6];
 const TILE_ROOM_FLOOR: [f64; 2] = [1.6, 1.6];
@@ -26,7 +26,7 @@ const SIDE_Y0: f64 = 0.94;
 const SIDE_Y1: f64 = 3.06;
 const SIDE_WINDOW_X: [f64; 2] = [22.0, 42.0];
 const TEX_SIZE: f64 = 64.0;
-// wagonModels.js LIFT (horseCartLaw.js NORMAL_GROUND_OFFSET) and MEASURED.caravan.
+// src/world/wagonModels.js LIFT (src/systems/horse/horseCartLaw.js NORMAL_GROUND_OFFSET) and MEASURED.caravan.
 const LIFT: f64 = 1.0;
 const FLOOR_Y: f64 = 0.9425;
 const SIDE_X: f64 = 1.36;
@@ -85,7 +85,7 @@ fn sub(a: V3, b: V3) -> V3 {
 fn baked(p: V3) -> V3 {
     [p[0], p[1] + LIFT, p[2]]
 }
-/// wagonModels.js caravanSideU: u along the caravan's side from the body's middle, the side window centred.
+/// src/world/wagonModels.js caravanSideU: u along the caravan's side from the body's middle, the side window centred.
 fn caravan_side_u(p: V3, n: V3, tile: f64) -> f64 {
     let mid = (REAR_Z + BED_FRONT_Z) / 2.0;
     let window_u = (SIDE_WINDOW_X[0] + SIDE_WINDOW_X[1] + 1.0) / 2.0 / TEX_SIZE;

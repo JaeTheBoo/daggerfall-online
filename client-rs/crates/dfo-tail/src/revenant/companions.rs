@@ -1,4 +1,4 @@
-//! `revenantCompanions.js`: the sworn, as the player's retinue - called and sent away, knocked out and rested,
+//! `src/systems/revenant/revenantCompanions.js`: the sworn, as the player's retinue - called and sent away, knocked out and rested,
 //! released, abroad on errands, given gear and stars, and their loyalty moved by what happens at the player's side.
 //! The module's own memory (`_heldUntil`, `_errandWords`, `_wonLevel`, `_levelLines`, `_errandClock`, `_errandOwed`
 //! and the arts' clocks) is [`Retinue`]; the list is the caller's [`Registry`]. What the JS reads from the rest of the
@@ -38,7 +38,7 @@ pub const REVENANT_REST_MIN: f64 = 480.0;
 /// `SWORN_HEALTH_PER_RANK`, `SWORN_DAMAGE_PER_RANK`.
 pub const SWORN_HEALTH_PER_RANK: f64 = 0.25;
 pub const SWORN_DAMAGE_PER_RANK: f64 = 0.1;
-/// `WILD_REVENANTS_MAX` (`wild/wildLeaf.js`): how many stand at the player's side in the open zone.
+/// `WILD_REVENANTS_MAX` (`src/systems/wild/wildLeaf.js`): how many stand at the player's side in the open zone.
 pub const WILD_REVENANTS_MAX: usize = 1;
 /// `MINUTES_PER_DAY`.
 const DAY: f64 = 1440.0;
@@ -80,7 +80,7 @@ pub struct Retinue {
     pub errand_clock: Option<(f64, f64)>,
     /// `_errandOwed`.
     pub errand_owed: f64,
-    /// The arts' clocks (`revenantArts.js`).
+    /// The arts' clocks (`src/systems/revenant/revenantArts.js`).
     pub arts: SwornArts,
 }
 

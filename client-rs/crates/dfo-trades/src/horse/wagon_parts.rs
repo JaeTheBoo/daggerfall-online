@@ -27,7 +27,7 @@ pub struct SubMesh {
     pub primitive_count: usize,
 }
 
-/// A model record as the scene's CPU copy holds it (dataPipeline.js): one vertex per plane point.
+/// A model record as the scene's CPU copy holds it (src/scenes/dataPipeline.js): one vertex per plane point.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Model {
     pub name: String,

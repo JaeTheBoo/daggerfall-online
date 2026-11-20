@@ -346,7 +346,7 @@ pub fn paint_orbit_buttons(c: &mut Canvas, layout: &[OrbitButton], hover: Option
     }
 }
 
-/// TOOL_ICONS as strokes in their 24-unit box (heldMap.js's SVG paths, arcs as polylines); a closed path repeats its
+/// TOOL_ICONS as strokes in their 24-unit box (src/ui/heldMap.js's SVG paths, arcs as polylines); a closed path repeats its
 /// first point, and `home` is filled.
 fn tool_icon(id: &str) -> Vec<Vec<Pt>> {
     let arc = |cx: f64, cy: f64, r: f64, a0: f64, a1: f64| -> Vec<Pt> {

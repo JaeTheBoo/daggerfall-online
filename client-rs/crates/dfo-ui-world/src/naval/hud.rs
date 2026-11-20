@@ -29,7 +29,7 @@ pub const CREW_BAR_W: f64 = 30.0;
 pub const MATE_BAR_W: f64 = 52.0;
 pub const MATE_FX_MAX: usize = 6;
 pub const MATE_FX_BOX: f64 = 16.0;
-/// net/social.js PARTY_GREEN_CSS, #73ff73.
+/// src/net/social.js PARTY_GREEN_CSS, #73ff73.
 pub const CREW_GREEN: [f64; 4] = [0x73 as f64 / 255.0, 1.0, 0x73 as f64 / 255.0, 1.0];
 pub const CREW_BAR_RANGE: f64 = 45.0;
 pub const CREW_BAR_LIFT: f64 = 0.3;
@@ -679,7 +679,7 @@ pub struct Boarding {
     pub raid: bool,
 }
 
-/// The host's model of the helm (navalHost.js), as [`NavalHudState`] hands it each frame.
+/// The host's model of the helm (src/scenes/naval/navalHost.js), as [`NavalHudState`] hands it each frame.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct NavalModel {
     pub armed: bool,

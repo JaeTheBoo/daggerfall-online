@@ -1,13 +1,13 @@
 //! What a spell costs in gold, from `src/systems/spell/spellPrices.js`: a shop's offer (DFU DaggerfallSpellBookWindow)
 //! and the spell maker's price, each with the hall's chapter band. The pieces they lean on are ported beside them:
-//! the shop's buying price (shopStock.js calculateTradePrice, the buying arm), the chapter band (npcChapterLaw.js
-//! chapterPriced) and the holiday calendar the Witches Festival halves prices on (holidays.js getHolidayId).
+//! the shop's buying price (src/systems/shopStock.js calculateTradePrice, the buying arm), the chapter band (src/net/npcChapterLaw.js
+//! chapterPriced) and the holiday calendar the Witches Festival halves prices on (src/systems/holidays.js getHolidayId).
 
 use dfo_sheet::js;
 
 /// The Witches Festival's holiday id.
 pub const WITCHES_FESTIVAL: u32 = 43;
-/// Online, the haggle's skills are held to 0..this (shopStock.js ONLINE_HAGGLE_MAX).
+/// Online, the haggle's skills are held to 0..this (src/systems/shopStock.js ONLINE_HAGGLE_MAX).
 pub const ONLINE_HAGGLE_MAX: f64 = 100.0;
 
 const REGION_CELEBRATING_HOLIDAY: [u32; 53] = [
@@ -89,7 +89,7 @@ fn haggle(h: Haggler, online: bool) -> (f64, f64) {
 
 /// The best haggler a counter can meet.
 const BEST: Haggler = Haggler { mercantile: ONLINE_HAGGLE_MAX, personality: ONLINE_HAGGLE_MAX };
-/// Online, a sale pays at most this share of the least the shop asks (shopStock.js ONLINE_SALE_SHARE).
+/// Online, a sale pays at most this share of the least the shop asks (src/systems/shopStock.js ONLINE_SALE_SHARE).
 pub const ONLINE_SALE_SHARE: f64 = 0.5;
 /// How strongly a seller's own skills move an online sale under that share (ONLINE_SALE_SKILL_WEIGHT).
 pub const ONLINE_SALE_SKILL_WEIGHT: f64 = 0.5;
@@ -148,7 +148,7 @@ pub fn shop_price(presented: f64, shop: Shop, h: Haggler, online: bool) -> f64 {
 }
 
 /// `offerPrice`: a shop's price of a spell from its cast cost and the calendar's minute. The cast cost a shop reads
-/// online leaves the port's cost powers out (spellPrices.js offerCastCost: calculate_cast_cost with no player mods).
+/// online leaves the port's cost powers out (src/systems/spell/spellPrices.js offerCastCost: calculate_cast_cost with no player mods).
 pub fn offer_price(cast_cost: f64, minutes: f64, shop: Shop, h: Haggler, online: bool) -> f64 {
     shop_price(presented_cost(cast_cost, minutes), shop, h, online)
 }

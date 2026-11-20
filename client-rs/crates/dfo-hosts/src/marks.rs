@@ -1,6 +1,6 @@
-//! What lies or hangs in the world beside the mobiles: a foe's corpse (scenes/corpseMarker.js), a hit's blood splash
-//! (hitEffects.js), the Light effect's candle (magicCandle.js), the beams over good finds (lootLines.js) and a dropped
-//! torch's look (droppedTorches.js). Each answer is a flat to batch or a light to add; whether a body has loot, what a
+//! What lies or hangs in the world beside the mobiles: a foe's corpse (src/scenes/corpseMarker.js), a hit's blood splash
+//! (src/scenes/hitEffects.js), the Light effect's candle (src/scenes/magicCandle.js), the beams over good finds (src/scenes/lootLines.js) and a dropped
+//! torch's look (src/scenes/droppedTorches.js). Each answer is a flat to batch or a light to add; whether a body has loot, what a
 //! find holds or whether a torch burns a foe is the rule crates' (dfo-items, dfo-combat).
 
 use dfo_render::{BillboardBatch, PointLight, TexKey};
@@ -48,7 +48,7 @@ pub const RANDOM_TREASURE_ARCHIVE: u16 = 216;
 pub const RANDOM_TREASURE_ICONS: [u16; 20] =
     [0, 20, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 37, 43, 44, 45, 46, 47];
 
-/// The line over my remains in the open zone (droppedLoot.js WILD_MINE_MARK): red, tall, pulsing, twice a find's
+/// The line over my remains in the open zone (src/scenes/droppedLoot.js WILD_MINE_MARK): red, tall, pulsing, twice a find's
 /// reach.
 pub const WILD_MINE_MARK: FindMark =
     FindMark { colour: [0.95, 0.24, 0.16], height: Some(9.0), pulse: true, reach: Some(80.0) };
@@ -90,7 +90,7 @@ pub fn splash_flat(record: u16, pos: [f64; 3], facing: Option<[f64; 3]>, height:
 
 // ---- the magic candle ----
 
-/// LIGHTS_ARCHIVE (world/city/cityLights.js).
+/// LIGHTS_ARCHIVE (src/world/city/cityLights.js).
 pub const CANDLE_ARCHIVE: u16 = 210;
 pub const CANDLE_RECORD: u16 = 3;
 pub const CANDLE_DISTANCE: f64 = 1.4;
@@ -172,7 +172,7 @@ pub const LOOT_LINES_MAX: usize = 8;
 pub const LOOT_LINES_REACH: f64 = 40.0;
 pub const LOOT_LINE_CROWN: f64 = 0.6;
 
-/// systems/loot/lootRarity.js RARITIES, by rank.
+/// src/systems/loot/lootRarity.js RARITIES, by rank.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Rarity {
     Common,
@@ -257,7 +257,7 @@ pub fn pick_loot_lines(finds: &[Find], eye: [f64; 3], rarity_on: bool, max: usiz
 
 // ---- dropped torches ----
 
-/// systems/handheldTorches.js DROPPED_RECORD: the dropped light's record in its own art, doused ten on.
+/// src/systems/handheldTorches.js DROPPED_RECORD: the dropped light's record in its own art, doused ten on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DroppedLight {
     Torch = 0,
@@ -272,7 +272,7 @@ pub const LIGHT_ABOVE_BILLBOARD: f64 = 0.5;
 pub const PUFF: (u16, u16, f64) = (375, 0, 15.0);
 
 impl DroppedLight {
-    /// RECORD_FOR: the item template a dropped light is (systems/useItem.js TEMPLATES).
+    /// RECORD_FOR: the item template a dropped light is (src/systems/useItem.js TEMPLATES).
     pub fn of_template(template: u32) -> Option<DroppedLight> {
         match template {
             247 => Some(DroppedLight::Torch),

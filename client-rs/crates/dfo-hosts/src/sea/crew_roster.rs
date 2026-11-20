@@ -1,4 +1,4 @@
-//! The living crews' bookkeeping (scenes/naval/navalCrew.js `createNavalCrew`: `sync`, `standDown`, `frame`, `take`,
+//! The living crews' bookkeeping (src/scenes/naval/navalCrew.js `createNavalCrew`: `sync`, `standDown`, `frame`, `take`,
 //! `speech`, `batches`, `reset`): which ships stand their crew, in whose people flats' places, how many stand, and
 //! where each hand's sprite stands this frame. The walk on her deck is dfo-sea's [`CrewLife`]; the sprite's
 //! animation is dfo-mobiles' `MobileUnit` (the app holds one a [`Sprite::id`], fed `origin`, `yaw`, `moving` and

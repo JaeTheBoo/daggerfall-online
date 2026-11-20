@@ -1,4 +1,4 @@
-//! The client's frame, the shape of the JS scene hosts' frame (src/scenes/dungeon.js and exterior.js `frame`):
+//! The client's frame, the shape of the JS scene hosts' frame (src/scenes/dungeon.js and src/scenes/exterior.js `frame`):
 //!
 //! - every frame, with `dt` capped at 0.1 s: the held look keys, the place (a new one is loaded), the camera, the
 //!   HUD's message stack and compass, the sound engine's ear, and the draw;
@@ -31,12 +31,12 @@ use crate::sprites::Sprites;
 use crate::world::{self, TextureData};
 use dfo_ui_social::loot_banner::BannerSound;
 
-/// The game server's input batch (gsWire.js: inputs go every 50 ms), the tick intents are handed over at.
+/// The game server's input batch (src/net/gsWire.js: inputs go every 50 ms), the tick intents are handed over at.
 pub const TICK: f64 = 0.05;
-/// The scene hosts' cap on a frame's step (dungeon.js `Math.min(0.1, ...)`): a stall is not a leap.
+/// The scene hosts' cap on a frame's step (src/scenes/dungeon.js `Math.min(0.1, ...)`): a stall is not a leap.
 pub const MAX_DT: f64 = 0.1;
 
-/// soundClips.js `ArenaFanfareLevelUp` and `LevelUp`: the loot banners' fanfare and the codex's chime.
+/// src/systems/soundClips.js `ArenaFanfareLevelUp` and `LevelUp`: the loot banners' fanfare and the codex's chime.
 const SOUND_ARENA_FANFARE_LEVEL_UP: u32 = 32;
 const SOUND_LEVEL_UP: u32 = 96;
 
@@ -479,7 +479,7 @@ impl Client {
             self.mobiles_fresh = false;
         }
         if let Some(l) = self.loaded.as_ref().filter(|l| l.kind != Kind::Exterior) {
-            // A lit torch moves with the player each frame, as dungeon.js lights it.
+            // A lit torch moves with the player each frame, as src/scenes/dungeon.js lights it.
             if self.lights_rate.due(now, self.source.view().torch > 0.0) {
                 self.lighting = l.lighting(self.cam.eye, self.cam.yaw, self.source.view().torch);
                 // The hand's torch sits first when it is lit, and it is carried.
@@ -575,8 +575,8 @@ impl Client {
         self.panels.grimoire = crate::panels::grimoire::worn(skin, self.dress_override.as_deref(), store);
         self.panels.vitals = self.source.view().hud;
         self.panels.heading = (self.cam.yaw as f64 / std::f64::consts::TAU).rem_euclid(1.0);
-        // lootBanner.js `sound`: the top tiers' fanfare while the port's own sounds are on (enhancedSoundsOn), else
-        // the codex's chime for a first find; both are DAGGER.SND clips (soundClips.js).
+        // src/ui/lootBanner.js `sound`: the top tiers' fanfare while the port's own sounds are on (enhancedSoundsOn), else
+        // the codex's chime for a first find; both are DAGGER.SND clips (src/systems/soundClips.js).
         let own_sounds =
             skin.is_enhanced() && self.screens.store.get("pref:soundEnhancements", "true").eq_ignore_ascii_case("true");
         for s in self.panels.layers.sounds.drain(..) {

@@ -77,7 +77,7 @@ pub struct BatchStats {
     pub models: usize,
 }
 
-/// sphereInPlanes (render/bounds.js): is a sphere at least touching the volume six normalised planes bound?
+/// sphereInPlanes (src/render/bounds.js): is a sphere at least touching the volume six normalised planes bound?
 pub fn sphere_in_planes(planes: &[f32; 24], x: f64, y: f64, z: f64, r: f64) -> bool {
     (0..6).all(|k| {
         let p = |j: usize| planes[k * 4 + j] as f64;

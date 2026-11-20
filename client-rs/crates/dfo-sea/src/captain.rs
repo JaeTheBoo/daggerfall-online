@@ -2,12 +2,12 @@
 //! `stepCaptain` and every private rule it reaches). She keeps off the land and other hulls, picks who she fights, runs,
 //! boards, and lays her guns. Bit for bit with the JS.
 //!
-//! The client decides (`navalAI.js` `stepCaptain`): the client that stands a ship (see `wire::claim_beats`) sails her,
+//! The client decides (`src/systems/naval/navalAI.js` `stepCaptain`): the client that stands a ship (see `wire::claim_beats`) sails her,
 //! picks her enemy, and draws her lay error from its own `random`. To own it the game server would run the captains
 //! and say each ship's pose, mode and volleys; the readers would then fly the volleys from the word.
 //!
 //! The world is handed in ([`World`]): the water test, the law's notoriety, the draw, and what else is at sea. The
-//! ship's hurt ([`Damage`]) is read, never changed here. Not ported: a ship's errand (`shipLife.js` `stepErrand`,
+//! ship's hurt ([`Damage`]) is read, never changed here. Not ported: a ship's errand (`src/systems/naval/shipLife.js` `stepErrand`,
 //! `moor`); a ship here has none and keeps the cruise.
 
 use std::cell::RefCell;
@@ -126,22 +126,22 @@ pub const BOW_SWING: f64 = 60.0;
 pub const LAY_MIN_STEP: f64 = 1.0;
 pub const GRAPE_CLOSE_M: f64 = 120.0;
 pub const GRAPE_KEEP: f64 = 1.5;
-/// `shipWatch.js`: by night a lit ship is seen this far, a dark one this far (m).
+/// `src/systems/naval/shipWatch.js`: by night a lit ship is seen this far, a dark one this far (m).
 pub const NIGHT_LIT_SIGHT: f64 = 650.0;
 pub const NIGHT_DARK_SIGHT: f64 = 220.0;
-/// `navalBoarding.js` BERTH_GAP: the water between two hulls lying alongside (m).
+/// `src/systems/naval/navalBoarding.js` BERTH_GAP: the water between two hulls lying alongside (m).
 pub const BERTH_GAP: f64 = 2.2;
-/// `navalDamage.js` STRUCK_AT: the hull share a ship strikes at.
+/// `src/systems/naval/navalDamage.js` STRUCK_AT: the hull share a ship strikes at.
 pub const STRUCK_AT: f64 = 0.25;
-/// `navalGunnery.js`: the reload's figures.
+/// `src/systems/naval/navalGunnery.js`: the reload's figures.
 pub const RELOAD_UNDERMANNED: f64 = 0.8;
 pub const RELOAD_SINGLEHANDED: f64 = 1.4;
 pub const BARREL_DROP_S: f64 = 1.2;
-/// `shotKinds.js` SHOT_SWITCH: a loaded battery drawn and loaded again takes this share of the new load's reload.
+/// `src/systems/naval/shotKinds.js` SHOT_SWITCH: a loaded battery drawn and loaded again takes this share of the new load's reload.
 pub const SHOT_SWITCH: f64 = 0.5;
-/// `navalShips.js` BARREL.stock: the barrels a ship sails with.
+/// `src/systems/naval/navalShips.js` BARREL.stock: the barrels a ship sails with.
 pub const BARREL_STOCK: f64 = 4.0;
-/// `etherShips.js` LEGEND_RELOAD_K: a `gunnery` legend's quicker guns.
+/// `src/systems/naval/etherShips.js` LEGEND_RELOAD_K: a `gunnery` legend's quicker guns.
 pub const LEGEND_RELOAD_K: f64 = 0.7;
 
 const LARGE_BOAT: i64 = 1;
@@ -183,7 +183,7 @@ fn finite(x: Option<f64>) -> Option<f64> {
     x.filter(|v| v.is_finite())
 }
 
-/// A ship class's row (`navalShips.js` SHIP_CLASSES): the fields a captain reads.
+/// A ship class's row (`src/systems/naval/navalShips.js` SHIP_CLASSES): the fields a captain reads.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ShipClass {
     pub id: &'static str,
@@ -197,7 +197,7 @@ pub struct ShipClass {
     pub range: f64,
     pub flagship: bool,
     pub tactic: &'static str,
-    /// Her guns' reload scale: a `gunnery` legend's LEGEND_RELOAD_K (`etherShips.js` legendOfClass), else 1.
+    /// Her guns' reload scale: a `gunnery` legend's LEGEND_RELOAD_K (`src/systems/naval/etherShips.js` legendOfClass), else 1.
     pub reload_k: f64,
 }
 
@@ -252,7 +252,7 @@ pub fn class_by_id(id: &str) -> Option<&'static ShipClass> {
     SHIP_CLASSES.iter().find(|c| c.id == id)
 }
 
-/// The rest of a hull's build a captain reads (`navalShips.js` HULL_BUILDS): her hull points, her freeboard's top
+/// The rest of a hull's build a captain reads (`src/systems/naval/navalShips.js` HULL_BUILDS): her hull points, her freeboard's top
 /// over the sea, and her rig as one band of height (`rigBand`; none for a hull with no rig).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct HullMore {
@@ -301,7 +301,7 @@ fn group_ix(side: &str) -> usize {
     }
 }
 
-/// One ship's gun deck (`navalGunnery.js` createGunDeck), crewed: each battery's clock, the barrels, the brace, and
+/// One ship's gun deck (`src/systems/naval/navalGunnery.js` createGunDeck), crewed: each battery's clock, the barrels, the brace, and
 /// each load group's load (`None` its bores' own).
 #[derive(Debug, Clone, PartialEq)]
 pub struct GunDeck {
@@ -411,7 +411,7 @@ impl GunDeck {
     }
 }
 
-/// A ship's hurt as the captain reads it (`navalDamage.js` createShipDamage): her state, her hull and men, and the way
+/// A ship's hurt as the captain reads it (`src/systems/naval/navalDamage.js` createShipDamage): her state, her hull and men, and the way
 /// her canvas left allows (`wayShare`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Damage {
@@ -686,7 +686,7 @@ pub fn temper_of(cls: &ShipClass, seed: u32, bold: f64) -> &'static str {
     }
 }
 
-/// How far a lookout sees by night (`shipWatch.js` nightSight).
+/// How far a lookout sees by night (`src/systems/naval/shipWatch.js` nightSight).
 pub fn night_sight(range: f64, night: bool, lit: bool) -> f64 {
     if !night {
         return range;
@@ -694,7 +694,7 @@ pub fn night_sight(range: f64, night: bool, lit: bool) -> f64 {
     min(range, if lit { NIGHT_LIT_SIGHT } else { NIGHT_DARK_SIGHT })
 }
 
-/// The open water between two hulls on the flat (`hullGap`, `navalShips.js` flatHull and flatGap).
+/// The open water between two hulls on the flat (`hullGap`, `src/systems/naval/navalShips.js` flatHull and flatGap).
 pub fn hull_gap(
     a_pos: [f64; 3],
     a_yaw: f64,

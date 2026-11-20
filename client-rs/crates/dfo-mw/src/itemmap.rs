@@ -720,7 +720,7 @@ pub fn own_cloak_for(name: Option<&str>, dye: Option<i64>) -> Option<OwnCloak> {
     Some(OwnCloak { id: "daggerfall_cloak", model: format!("cloak_{painting}.nif"), painting })
 }
 
-/// A townsperson's outfit (ownClothingModels.js TOWNSFOLK_OUTFITS): the slots it hides, the skin it covers.
+/// A townsperson's outfit (src/characters/ownModels/ownClothingModels.js TOWNSFOLK_OUTFITS): the slots it hides, the skin it covers.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Outfit {
     pub id: String,
@@ -1632,7 +1632,7 @@ pub const WEAPON_MATERIALS: [(&str, i32); 11] = [
 /// The port's own weapons that carry their own mesh (src/characters/ownModels/ownWeaponModels.js OWN_MW_MODELS).
 pub const OWN_MW_MODELS: [(i32, &str, &str); 2] =
     [(560, "Dwarven Thunderlock", "thunderlock.nif"), (562, "Dwarven Pistolet", "pistolet.nif")];
-/// The cloak's paintings, one mesh each (ownClothingModels.js CLOAK_PAINTINGS).
+/// The cloak's paintings, one mesh each (src/characters/ownModels/ownClothingModels.js CLOAK_PAINTINGS).
 pub const CLOAK_PAINTINGS: [&str; 8] = ["blue", "grey", "red", "dark_brown", "purple", "light_brown", "white", "green"];
 /// The weapon rows kept as sprites rather than mapped, each with its reason.
 pub const DECLARED_SPRITE_WEAPONS: [(&str, &str); 1] =

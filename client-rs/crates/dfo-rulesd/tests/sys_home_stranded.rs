@@ -1,4 +1,4 @@
-//! homeStranded.js: the homes kept, the goods brought home and the ghosts dropped, against the JS.
+//! src/systems/decor/homeStranded.js: the homes kept, the goods brought home and the ghosts dropped, against the JS.
 
 mod common;
 mod netkit;

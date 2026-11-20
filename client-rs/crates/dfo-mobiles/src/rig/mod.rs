@@ -1,5 +1,5 @@
-//! The neutral rig: the body, its pieces and its runtime animation, ported from src/characters (neutralBody.js,
-//! pieces/, palettes.js, raceCharacter.js, animate.js). Display only: the faces carry baked colours and animation
+//! The neutral rig: the body, its pieces and its runtime animation, ported from src/characters (src/characters/neutralBody.js,
+//! pieces/, src/characters/palettes.js, src/characters/raceCharacter.js, src/characters/animate.js). Display only: the faces carry baked colours and animation
 //! groups, and the runtime moves vertices by gait, pose and clip.
 
 pub mod animate;

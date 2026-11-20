@@ -31,7 +31,7 @@ pub(crate) fn smoothstep(a: f64, b: f64, v: f64) -> f64 {
     t * t * (3.0 - 2.0 * t)
 }
 
-/// ecotone.js ecoHash: the lattice hash, the top 24 bits as [0, 1).
+/// src/world/ecotone.js ecoHash: the lattice hash, the top 24 bits as [0, 1).
 pub(crate) fn eco_hash(ix: f64, iz: f64, salt: i32) -> f64 {
     let mut h = (to_int32(ix) as u32).wrapping_mul(0x8da6b343)
         ^ (to_int32(iz) as u32).wrapping_mul(0xd8163841)
@@ -44,12 +44,12 @@ pub(crate) fn eco_hash(ix: f64, iz: f64, salt: i32) -> f64 {
     (h >> 8) as f64 / 16777216.0
 }
 
-/// ecotone.js ecoOrigin: the pixel's first world tile on each axis (ECOTONE.row0 512).
+/// src/world/ecotone.js ecoOrigin: the pixel's first world tile on each axis (ECOTONE.row0 512).
 pub(crate) fn eco_origin(px: i32, py: i32) -> [f64; 2] {
     [px as f64 * 128.0, (512 - py) as f64 * 128.0]
 }
 
-/// ecotone.js ecoNoise: value noise on a lattice of `cell` tiles at a pixel-local point (tiles).
+/// src/world/ecotone.js ecoNoise: value noise on a lattice of `cell` tiles at a pixel-local point (tiles).
 pub(crate) fn eco_noise(origin: [f64; 2], tx: f64, tz: f64, cell: f64, salt: i32) -> f64 {
     let (qx, qz) = (tx / cell, tz / cell);
     let (fx0, fz0) = (qx.floor(), qz.floor());

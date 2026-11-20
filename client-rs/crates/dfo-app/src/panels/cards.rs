@@ -149,7 +149,7 @@ fn vendor_dir() -> std::path::PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../vendor")
 }
 
-/// skinCard.js `skinSets`' pictures: each set's idle front frame from the Eye of the Beholder bundle (eotbSpriteUrl),
+/// src/ui/skinCard.js `skinSets`' pictures: each set's idle front frame from the Eye of the Beholder bundle (eotbSpriteUrl),
 /// and each layered body in plain leather (layeredPreviewUrl). A set whose picture does not load stays blank.
 fn with_pictures(mut sets: skin::SkinSets, up: &mut dyn FnMut(&UiImage) -> TexId) -> skin::SkinSets {
     use dfo_fpview::eotb::sprite::{sprite_for, Look};

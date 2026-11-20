@@ -1,4 +1,4 @@
-//! A puppet's pose: a foe its owner's machine runs, drawn here from the owner's stream (exteriorFoes.js puppetStep and
+//! A puppet's pose: a foe its owner's machine runs, drawn here from the owner's stream (src/scenes/exteriorFoes.js puppetStep and
 //! the puppet arm of its update). The feet ease toward the streamed feet, a far jump snaps, the yaw is the stream's, and
 //! the pose is picked from the streamed state. Whether a puppet's blow or cast lands, its leap gate and its owner's
 //! blow budget are rules (dfo-scenerules); this module only draws what the stream says.

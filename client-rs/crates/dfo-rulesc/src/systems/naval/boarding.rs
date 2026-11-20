@@ -1,4 +1,4 @@
-//! `systems/naval/navalBoarding.js`: boarding a ship. The grapple (her berth beside the anchor ship and the haul that
+//! `src/systems/naval/navalBoarding.js`: boarding a ship. The grapple (her berth beside the anchor ship and the haul that
 //! draws her into it), the fight's party sizes and teams, the raid quest it runs as, and when a boarding is won.
 //!
 //! Skipped (already in dfo-sea crew): `MOBILE`, `MUSTERS`, `musterOf`. Left out: `boardableState` (it reads the host's
@@ -29,7 +29,7 @@ pub const WA_ATTACK_PIRATE: &str = "WAQ_SHIP_ATTACK_PIRATE";
 pub const RAID_WIN_TASKS: [&str; 4] = ["winner", "endquestproper", "endquestproper2", "endquestproper5"];
 pub const RAID_RETREAT_TASKS: [&str; 1] = ["retreat"];
 
-/// navalShips.js HULL_BUILDS' half beam at the deck, by hull (Rowboat's for any other).
+/// src/systems/naval/navalShips.js HULL_BUILDS' half beam at the deck, by hull (Rowboat's for any other).
 const HULL_BEAM: [f64; 5] = [1.0, 1.5, 5.4, 8.8, 6.0];
 
 fn clamp(v: f64, lo: f64, hi: f64) -> f64 {
@@ -144,7 +144,7 @@ pub struct Pose {
     pub yaw: f64,
 }
 
-/// A hull on the flat (navalShips.js `flatHull`): centre, forward, right, half length and half width.
+/// A hull on the flat (src/systems/naval/navalShips.js `flatHull`): centre, forward, right, half length and half width.
 struct Flat {
     c: [f64; 2],
     f: [f64; 2],
@@ -166,7 +166,7 @@ fn flat_hull(pos: [f64; 3], yaw: f64, hull: i64) -> Flat {
     }
 }
 
-/// navalShips.js `hullOverlap`: the least push that takes `a` out of `b`, or None when they stand apart.
+/// src/systems/naval/navalShips.js `hullOverlap`: the least push that takes `a` out of `b`, or None when they stand apart.
 fn hull_overlap(a: &Flat, b: &Flat) -> Option<[f64; 2]> {
     let d = [b.c[0] - a.c[0], b.c[1] - a.c[1]];
     let mut best = None;

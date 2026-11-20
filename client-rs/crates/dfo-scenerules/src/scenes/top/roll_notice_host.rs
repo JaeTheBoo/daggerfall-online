@@ -36,7 +36,7 @@ pub fn standing_name(f: i64) -> String {
     ROLL_NAMES.iter().find(|r| r.0 == f).map_or_else(|| f.to_string(), |r| t(r.1, r.2, &json!({})))
 }
 
-/// One move of an adoption (npcChapterLaw.js `rollMovesOf`): the faction, the standing's move and what was owed and
+/// One move of an adoption (src/net/npcChapterLaw.js `rollMovesOf`): the faction, the standing's move and what was owed and
 /// paid, the standing now and what is still owed.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct StandingMove {

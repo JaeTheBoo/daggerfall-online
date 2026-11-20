@@ -2,8 +2,8 @@
 //! rarity at the lot's tier and the won weapons' sigils. Each piece is dfo-loot's, held to the JS by its own
 //! fixtures; this is their chain in holdLots' order.
 //!
-//! The client decides (holdLots.js `holdLots`): the page rolls a hold's and a cask's lots on its own dice. The judge
-//! already rolls a chart's cache on the home's seed (seaActs.js); a hold's would need the same seed and the wreck.
+//! The client decides (src/systems/naval/holdLots.js `holdLots`): the page rolls a hold's and a cask's lots on its own dice. The judge
+//! already rolls a chart's cache on the home's seed (src/systems/naval/seaActs.js); a hold's would need the same seed and the wreck.
 
 use dfo_items::Item;
 use dfo_loot::generate::{LootHandler, LootOpts, Who};

@@ -1,5 +1,5 @@
-//! The gameplay HUD (`src/ui/enhanced/enhancedHud.js`, its sheet in `enhancedStyle.js` `.hud-*`, Plus's dressed vitals
-//! in `enhancedPlusStyle.js` `VITALS_CSS`, the status widget's numbers in `src/ui/hud/hudStatus.js`): the compass strip
+//! The gameplay HUD (`src/ui/enhanced/enhancedHud.js`, its sheet in `src/ui/enhanced/enhancedStyle.js` `.hud-*`, Plus's dressed vitals
+//! in `src/ui/enhanced/enhancedPlusStyle.js` `VITALS_CSS`, the status widget's numbers in `src/ui/hud/hudStatus.js`): the compass strip
 //! and its marks, the foe's bar with its loss readout and poise track, the three vitals with their lost chunk and the
 //! low-health frame, the breath and grip bars, the Renown row and its two advance tiles, the status widget's tiles, the
 //! quickslot diamond and its caption (the temperature plate, the mode word, the spell chip, the readied spell), and
@@ -477,7 +477,7 @@ pub fn sheet(v: &View, d: &HudData) -> Sheet<HudRequest> {
     sheet_pieces(v, d).0
 }
 
-/// The movable pieces the sheet drew (hudLayout.js `HUD_PIECES` ids), each the run of its items. A bar's run lies
+/// The movable pieces the sheet drew (src/ui/hud/hudLayout.js `HUD_PIECES` ids), each the run of its items. A bar's run lies
 /// inside the three bars' (`vitals`), as its element lies inside theirs.
 pub type Marks = Vec<(&'static str, Range<usize>)>;
 

@@ -1,4 +1,4 @@
-//! THE HALL'S LAW, AS THE RUIN READS IT (egRuin.js ruinLaw): its floors, the room it keeps clear and its ways. Nothing here
+//! THE HALL'S LAW, AS THE RUIN READS IT (src/world/eliteGates/egRuin.js ruinLaw): its floors, the room it keeps clear and its ways. Nothing here
 //! is the law itself: these are the shapes the ruin keeps its pieces out of.
 
 use super::spec::{isle_disc, tube_band, wall_band, wall_foot, Spec};
@@ -69,7 +69,7 @@ fn mx(a: f64, b: f64) -> f64 {
     }
 }
 
-/// ruinLaw: hall `spec`'s floors, boxes, air, rings, ways and magma. `niches` the niche boxes (egHall.js egNicheBoxes'
+/// ruinLaw: hall `spec`'s floors, boxes, air, rings, ways and magma. `niches` the niche boxes (src/world/eliteGates/egHall.js egNicheBoxes'
 /// `b`, the dungeon's frame).
 pub fn ruin_law(spec: &Spec, niches: &[[f64; 6]]) -> Law {
     let mut l = Law::default();

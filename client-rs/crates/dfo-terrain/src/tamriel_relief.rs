@@ -4,7 +4,7 @@
 //! of land past the Bay; a named range's summit is the relief's highest cell near the range's authored spine.
 //!
 //! The JS keeps the trace, the fit and its lines in module state; here the caller holds them, and the province reader
-//! is the caller's (tamrielLand.js provinceKeyAt, with its waterfront canal).
+//! is the caller's (src/world/tamriel/tamrielLand.js provinceKeyAt, with its waterfront canal).
 
 use crate::tamriel_land::{Fit, Trace, BAY_H, BAY_W};
 use std::collections::HashMap;

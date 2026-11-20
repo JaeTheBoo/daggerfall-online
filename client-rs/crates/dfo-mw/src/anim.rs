@@ -353,7 +353,7 @@ pub fn anim_velocity(keys: &[ClipKey], track: Option<&Track>, group: &str) -> f6
     hypot(&[a[0] - b[0], a[1] - b[1]]) / (stop - start)
 }
 
-/// The weapon short groups (sorted), from mwFirstPerson.js allWeaponShortGroups.
+/// The weapon short groups (sorted), from src/formats/morrowind/mwFirstPerson.js allWeaponShortGroups.
 pub const WEAPON_SHORT_GROUPS: [&str; 11] =
     ["1b", "1h", "1s", "1t", "2b", "2c", "2w", "bow", "crossbow", "hh", "spell"];
 

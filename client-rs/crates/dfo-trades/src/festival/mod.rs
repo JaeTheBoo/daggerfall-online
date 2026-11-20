@@ -1,5 +1,5 @@
 //! The Witches' Festival: its law (`src/net/festivalLaw.js`), what a foe is to it (`src/systems/festival/
-//! festivalFoes.js`) and its item rows (`festivalRows.js`). The account service holds every Soul Cake an account has;
+//! src/systems/festival/festivalFoes.js`) and its item rows (`src/systems/festival/festivalRows.js`). The account service holds every Soul Cake an account has;
 //! the pack's cakes are the count's face ([`cake`]). The page's half of the economy is [`client`], its words [`words`],
 //! and the page's rest after a refusal, shared with the Battle Pass, [`rest`].
 //!

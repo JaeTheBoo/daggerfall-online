@@ -1,4 +1,4 @@
-//! underwaterDecorations.js: Iliac Puddle No More's seafloor decorations (UnderwaterDecorationCatalog.cs,
+//! src/world/underwater/underwaterDecorations.js: Iliac Puddle No More's seafloor decorations (UnderwaterDecorationCatalog.cs,
 //! UnderwaterDecorations.cs and the placement half of UnderwaterDecorationBatchFactory.cs).
 //!
 //! The catalog: six weighted pools of Daggerfall flats, one per water biome. The placement, per map pixel and seeded
@@ -200,7 +200,7 @@ pub fn pool_for_biome(biome: u32) -> &'static [Rec] {
     &p[POOL_BIOMES.iter().position(|&b| b == biome).unwrap_or(0)]
 }
 
-/// Unity.Mathematics.Random (umRandom.js UMRandom), the draws the placement makes.
+/// Unity.Mathematics.Random (src/formats/umRandom.js UMRandom), the draws the placement makes.
 struct UmRandom(u32);
 
 impl UmRandom {

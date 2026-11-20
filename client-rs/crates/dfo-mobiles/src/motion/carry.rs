@@ -149,7 +149,7 @@ fn stand(l: [f64; 2], r: [f64; 2], hip_yaw: f64, lean: f64) -> Option<Stand> {
     Some(Stand { feet: [l, r], hip_yaw, lean })
 }
 
-/// The table (carry.js CARRY); `Clip` has none of its own and reads `Free`'s.
+/// The table (src/characters/bodyMotion/carry.js CARRY); `Clip` has none of its own and reads `Free`'s.
 pub fn carry_rows(cls: CarryClass) -> &'static ClassRows {
     static T: OnceLock<[ClassRows; 7]> = OnceLock::new();
     let t = T.get_or_init(|| {
@@ -234,7 +234,7 @@ pub fn carry_rows(cls: CarryClass) -> &'static ClassRows {
 
 /// The gait's four shares, summing to one: (idle, walk, run, sneak).
 pub type Shares = [f64; 4];
-/// The gait as the carry reads it (gait.js gaitPose): how much it moves, runs and sneaks, and the free arm's swing.
+/// The gait as the carry reads it (src/characters/bodyMotion/gait.js gaitPose): how much it moves, runs and sneaks, and the free arm's swing.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct GaitRead {
     pub mv: f64,

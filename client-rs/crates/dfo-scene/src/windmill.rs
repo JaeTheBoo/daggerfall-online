@@ -1,5 +1,5 @@
 //! Kamer's "Windmills of Daggerfall" (vendored with the author's permission, vendor/windmills-kamer/): the rotor, the
-//! mill's body, its machinery and the machinery's two moving parts, each as meshReader.js's shape with the
+//! mill's body, its machinery and the machinery's two moving parts, each as src/world/meshReader.js's shape with the
 //! (archive, record) of the player's own pictures; the body's climate skins; the seven farm blocks that each gain a mill;
 //! and the machinery's moving parts with their turns. Generated from src/world/windmillMesh.js by
 //! conformance/assets/_gen_windmill.mjs: do not hand-edit.

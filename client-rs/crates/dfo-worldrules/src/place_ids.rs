@@ -1,4 +1,4 @@
-//! world/placeIds.js and the ids of world/etherPlaces.js: whether a map id names a place the port made (past the
+//! src/world/placeIds.js and the ids of src/world/etherPlaces.js: whether a map id names a place the port made (past the
 //! Bay or past the Veil), and an isle's place's id and location index. The isles themselves (which cell holds a port
 //! or a ruin) are dfo-terrain's ether map; the templates and the cloned location are the scene's.
 
@@ -9,7 +9,7 @@ pub const ETHER_PLACE_SALT: u32 = 0xe7;
 pub const ETHER_PLACE_BASE: u32 = 500000;
 /// The region the Eltheric Ocean answers for.
 pub const ETHER_REGION: u32 = 19;
-/// The isles' cells across (ethericSea.js CELLS_W).
+/// The isles' cells across (src/world/ethericSea.js CELLS_W).
 pub const ETHER_CELLS_W: u32 = 806;
 
 /// Is a map id a place the port made: its low 20 bits past the Bay's pixel ids? `id` is read `>>> 0`.

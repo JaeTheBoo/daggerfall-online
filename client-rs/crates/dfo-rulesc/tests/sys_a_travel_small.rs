@@ -1,4 +1,4 @@
-//! travel/travelMapState.js, travelPathMode.js, seaMark.js and travelLairs.js against the JS:
+//! src/systems/travel/travelMapState.js, src/systems/travel/travelPathMode.js, src/systems/travel/seaMark.js and src/systems/travel/travelLairs.js against the JS:
 //! conformance/fixtures/rulesc/a_travel_small.json.
 
 mod common;

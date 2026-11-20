@@ -1,7 +1,7 @@
-//! `systems/sea/seaVaults.js`: the day's sea vaults. Each day picks ruined isles in the Deep Aether and the Abyss, off a
+//! `src/systems/sea/seaVaults.js`: the day's sea vaults. Each day picks ruined isles in the Deep Aether and the Abyss, off a
 //! hash of the day, spaced apart, in the waters the legends haunt.
 //!
-//! The isles are the host's (dfo-terrain `isle_of_cell` and ethericSea.js `isleName`): `ruin_of(cx, cy)` answers a
+//! The isles are the host's (dfo-terrain `isle_of_cell` and src/world/ethericSea.js `isleName`): `ruin_of(cx, cy)` answers a
 //! cell's ruin, if it holds one. The JS keeps the last few days' picks; the host may cache them.
 
 use crate::js::{jsmath, to_int32};
@@ -29,7 +29,7 @@ pub struct Ruin {
 /// A day's vault.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SeaVault {
-    /// net/wire.js `seaVaultKey`.
+    /// src/net/wire.js `seaVaultKey`.
     pub key: String,
     pub cx: i32,
     pub cy: i32,

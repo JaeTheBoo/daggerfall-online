@@ -2,8 +2,8 @@
 //! conditions cadence the alliances, rivalries, wars, famines, plagues, persecuted temples, crime waves, witch burnings
 //! and new rulers, over the faction dictionary and the region store, DFU's quirks kept.
 //!
-//! CLIENT-DECIDES: the whole walk rolls on the device (`regionPower.js:117` factionPowerStep, `:248`
-//! factionConditionsStep, `:658` regionPowerUpdate, from worldTick.js and chargen); faction power, the regions' wars and
+//! CLIENT-DECIDES: the whole walk rolls on the device (`src/systems/region/regionPower.js:117` factionPowerStep, `:248`
+//! factionConditionsStep, `:658` regionPowerUpdate, from src/systems/worldTick.js and chargen); faction power, the regions' wars and
 //! plagues and the rulers are the character's offline world. A shared world would need the server to run this walk on
 //! its own clock and send the conditions down.
 
@@ -20,13 +20,13 @@ use super::relations::{
     FACTION_SUBGROUP, FACTION_WITCHES_COVEN, RULER_IMMUNE,
 };
 
-/// `regionPower.js RUMOR_MILL_EXCLUDED`.
+/// `src/systems/region/regionPower.js RUMOR_MILL_EXCLUDED`.
 pub const RUMOR_MILL_EXCLUDED: [i64; 13] = [17, 514, 844, 845, 846, 847, 848, 240, 810, 813, 811, 852, 350];
-/// `regionPower.js ALWAYS_AVAILABLE_RUMORS`.
+/// `src/systems/region/regionPower.js ALWAYS_AVAILABLE_RUMORS`.
 pub const ALWAYS_AVAILABLE_RUMORS: [i64; 7] = [1450, 1451, 1452, 1453, 1454, 1455, 1456];
-/// `factionRep.js THE_THIEVES_GUILD`.
+/// `src/systems/faction/factionRep.js THE_THIEVES_GUILD`.
 pub const THE_THIEVES_GUILD: i64 = 42;
-/// `factionRep.js THE_DARK_BROTHERHOOD`.
+/// `src/systems/faction/factionRep.js THE_DARK_BROTHERHOOD`.
 pub const THE_DARK_BROTHERHOOD: i64 = 108;
 /// `guilds.js MERCHANTS_FACTION_ID`.
 pub const MERCHANTS_FACTION_ID: i64 = 510;
@@ -55,12 +55,12 @@ impl Walk<'_> {
     }
 }
 
-/// `combat/formulas.js dice100`.
+/// `src/combat/formulas.js dice100`.
 pub fn dice100(chance: f64, roll: f64) -> bool {
     (roll * 100.0).floor() < chance
 }
 
-/// `regionPower.js isFactionValidForRumorMill`: a Province, Group or Subgroup not excluded.
+/// `src/systems/region/regionPower.js isFactionValidForRumorMill`: a Province, Group or Subgroup not excluded.
 pub fn is_faction_valid_for_rumor_mill(f: Option<&Faction>) -> bool {
     f.is_some_and(|f| {
         matches!(f.faction_type, FACTION_PROVINCE | FACTION_GROUP | FACTION_SUBGROUP)
@@ -80,7 +80,7 @@ fn tr(x: f64) -> f64 {
     x.trunc()
 }
 
-/// `regionPower.js factionPowerStep`: one faction's power walk; answers the net change (-1, +1 or +2).
+/// `src/systems/region/regionPower.js factionPowerStep`: one faction's power walk; answers the net change (-1, +1 or +2).
 pub fn faction_power_step(d: &mut FactionDict, id: i64, rolls: &mut dyn FnMut() -> f64) -> i64 {
     let Some(f) = d.get(id).cloned() else { return 0 };
     let sum = |ids: [i64; 3]| ids.iter().map(|i| power_of(d, *i)).sum::<f64>();
@@ -117,7 +117,7 @@ pub struct Snapshot {
     pub allies_power: f64,
 }
 
-/// `regionPower.js alliesEnemiesSnapshot`.
+/// `src/systems/region/regionPower.js alliesEnemiesSnapshot`.
 pub fn allies_enemies_snapshot(d: &FactionDict, f: &Faction) -> Snapshot {
     let allies = [f.ally1, f.ally2, f.ally3];
     Snapshot {
@@ -172,7 +172,7 @@ fn partner_free(d: &FactionDict, f: &Faction, rid: i64) -> bool {
         && !is_ally(d, f.enemy3, rid)
 }
 
-/// `regionPower.js factionConditionsStep`: the conditions half for one faction (already power-stepped). False with no
+/// `src/systems/region/regionPower.js factionConditionsStep`: the conditions half for one faction (already power-stepped). False with no
 /// region store.
 pub fn faction_conditions_step(
     d: &mut FactionDict,
@@ -461,7 +461,7 @@ pub fn faction_conditions_step(
     true
 }
 
-/// `regionPower.js regionPowerUpdate`'s answer.
+/// `src/systems/region/regionPower.js regionPowerUpdate`'s answer.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Walked {
     /// Factions walked.
@@ -470,7 +470,7 @@ pub struct Walked {
     pub changed: u32,
 }
 
-/// `regionPower.js regionPowerUpdate`: the power walk over every faction the rumor mill takes, and the conditions half
+/// `src/systems/region/regionPower.js regionPowerUpdate`: the power walk over every faction the rumor mill takes, and the conditions half
 /// when `update_conditions`.
 pub fn region_power_update(
     d: &mut FactionDict,
@@ -505,7 +505,7 @@ pub fn region_power_update(
     Walked { walked, changed }
 }
 
-/// `regionPower.js bootstrapRegionPower`: InitializeRegionData's twelve passes of both arms.
+/// `src/systems/region/regionPower.js bootstrapRegionPower`: InitializeRegionData's twelve passes of both arms.
 pub fn bootstrap_region_power(d: &mut FactionDict, w: &mut Walk, mut rc: Option<&mut [RegionRecord]>) {
     for _ in 0..12 {
         region_power_update(d, w, false, None);

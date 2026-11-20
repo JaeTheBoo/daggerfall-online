@@ -1,5 +1,5 @@
-//! The classic HUD, ported from `src/ui/hud/`: the vitals bars (hud.js + hudVitals.js), the compass (hud.js
-//! drawCompassStrip), the crosshair (hudCrosshair.js) and the popup message rows (hudText.js, DFU's PopupText).
+//! The classic HUD, ported from `src/ui/hud/`: the vitals bars (src/ui/hud/hud.js + src/ui/hud/hudVitals.js), the compass (src/ui/hud/hud.js
+//! drawCompassStrip), the crosshair (src/ui/hud/hudCrosshair.js) and the popup message rows (src/ui/hud/hudText.js, DFU's PopupText).
 //!
 //! It reads the game through [`HudState`], which the network and rules crates implement; the HUD only shows it.
 //!

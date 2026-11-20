@@ -32,12 +32,12 @@ pub const SEA_WRECK_GRACE_S: f64 = 300.0;
 /// A boat's most uid (src/net/wild/wildReceipt.js `SEA_BOAT_UID_MAX`).
 pub const SEA_BOAT_UID_MAX: f64 = 2_147_483_647.0;
 
-/// Every other receipt's own fields, never in a fall's (wildReceipt.js `WILD_FOREIGN`).
+/// Every other receipt's own fields, never in a fall's (src/net/wild/wildReceipt.js `WILD_FOREIGN`).
 const WILD_FOREIGN: [&str; 19] =
     ["s", "l", "sk", "sw", "sd", "a", "h", "th", "t", "o", "d", "b", "x", "y", "j", "q", "u", "z", "n"];
-/// A collect never carries a fall's own fields either (wildReceipt.js `COLLECT_FOREIGN`).
+/// A collect never carries a fall's own fields either (src/net/wild/wildReceipt.js `COLLECT_FOREIGN`).
 const COLLECT_EXTRA: [&str; 7] = ["f", "w", "wt", "m", "kc", "g", "vp"];
-/// A wreck's foreign fields: the fall's but `u` and `b`, and `w`, `wt` (wildReceipt.js `WRECK_FOREIGN`).
+/// A wreck's foreign fields: the fall's but `u` and `b`, and `w`, `wt` (src/net/wild/wildReceipt.js `WRECK_FOREIGN`).
 const WRECK_EXTRA: [&str; 2] = ["w", "wt"];
 
 /// The grace a fall's killer waits before carrying its receipt, s (src/net/wild/wildReceipt.js `wildFallGraceS`): none
@@ -182,7 +182,7 @@ pub struct ReadReceipt {
     pub signed: bool,
 }
 
-/// A signed shape read, signed or not, never a verdict (wildReceipt.js `readAs`).
+/// A signed shape read, signed or not, never a verdict (src/net/wild/wildReceipt.js `readAs`).
 fn read_as(v: &str, valid: fn(&Value) -> bool, r: &Value) -> Option<ReadReceipt> {
     let r = r.as_str()?;
     if r.encode_utf16().count() > WILD_RECEIPT_MAX {

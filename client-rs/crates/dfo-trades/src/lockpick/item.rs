@@ -1,5 +1,5 @@
-//! The lockpick (`src/systems/lockpick/lockpickItem.js`, its row `lockpickRow.js`, and who hears a lock opened,
-//! `lockpickHeard.js`): template 584, miscellany, stacked. A lock in Steal mode needs one, and a pick that snaps is gone.
+//! The lockpick (`src/systems/lockpick/lockpickItem.js`, its row `src/systems/lockpick/lockpickRow.js`, and who hears a lock opened,
+//! `src/systems/lockpick/lockpickHeard.js`): template 584, miscellany, stacked. A lock in Steal mode needs one, and a pick that snaps is gone.
 //! Its picture is drawn by the second thread.
 //!
 //! Full paths of the JS this module ports: `src/systems/lockpick/lockpickRow.js`.
@@ -235,7 +235,7 @@ pub fn lockpick_use(w: &dyn Words) -> String {
     )
 }
 
-/// A lock opened in its window: its key and the picks snapped on it first (`lockpickHeard.js`). The game server counts
+/// A lock opened in its window: its key and the picks snapped on it first (`src/systems/lockpick/lockpickHeard.js`). The game server counts
 /// the snaps, so the shadow listens.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LockOpened {

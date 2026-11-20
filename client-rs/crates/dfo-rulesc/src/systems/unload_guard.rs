@@ -1,4 +1,4 @@
-//! `systems/unloadGuard.js`: whether leaving the game now would lose something. Each part at risk arms the guard with
+//! `src/systems/unloadGuard.js`: whether leaving the game now would lose something. Each part at risk arms the guard with
 //! its own question; the guard asks before the window closes while any says yes. The browser's `beforeunload` hook
 //! is the page's; a native client asks the same question before it quits.
 

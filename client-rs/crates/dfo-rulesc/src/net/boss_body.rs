@@ -1,4 +1,4 @@
-//! The body counted (`net/bossBody.js`): the relay's own count of each fighter's body in a boss fight and of each
+//! The body counted (`src/net/bossBody.js`): the relay's own count of each fighter's body in a boss fight and of each
 //! ship's hull in a serpent's, kept beside the client's. A blow the relay judged takes a share off the count; the
 //! client's word of its body claims a mend out of a budget a fighter fills with time. The page runs the same count for
 //! the fights its own machine hosts, and says its body to the relay with a sayer (`BodySayer`).

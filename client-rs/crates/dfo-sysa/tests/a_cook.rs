@@ -39,7 +39,7 @@ fn run(name: &str, a: &[Value], want: &Value) -> Value {
             let d = cook::dish_of(s(&a[0])).expect("a dish");
             let hand = a[1].as_f64();
             let mut l = arr(&a[2]);
-            // the bundle the JS's effects.js made, as it stood before the dish's own fields
+            // the bundle the JS's src/systems/effects.js made, as it stood before the dish's own fields
             let mut base = want[0].get(0).cloned().unwrap_or(Value::Null);
             if let Some(o) = base.as_object_mut() {
                 o.remove("stat");

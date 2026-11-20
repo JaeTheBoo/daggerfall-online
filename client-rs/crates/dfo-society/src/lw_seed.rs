@@ -1,5 +1,5 @@
-//! The living world's seeds (`src/systems/livingWorld/seed.js`, with `hash32` from world/blockHash.js and the
-//! mulberry32 generator from systems/wind/wind.js): every resident, schedule and crowd is rolled from these, so a
+//! The living world's seeds (`src/systems/livingWorld/seed.js`, with `hash32` from src/world/blockHash.js and the
+//! mulberry32 generator from src/systems/wind/wind.js): every resident, schedule and crowd is rolled from these, so a
 //! client that draws the same seeds sees the same town.
 
 /// The living world's salt: changing it re-rolls every resident in the world.

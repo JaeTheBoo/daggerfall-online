@@ -1,4 +1,4 @@
-//! groundAlign.js: DFU GameObjectHelper's two ground aligns (GameObjectHelper.cs AlignBillboardToGround and
+//! src/world/groundAlign.js: DFU GameObjectHelper's two ground aligns (GameObjectHelper.cs AlignBillboardToGround and
 //! AlignControllerToGround). The caller casts the ray down from 0.2 over the centre and hands in its distance (None
 //! for no hit); a hit within `distance` sets the centre to the hit plus 0.52 of a height, a miss leaves it.
 

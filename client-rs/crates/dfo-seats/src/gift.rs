@@ -4,7 +4,7 @@
 use crate::fort::{FORT_MATERIALS, RAM_KIT_KEY};
 use crate::js::{is_safe_int, max, min, or_zero};
 
-/// `professionLaw.js` STORES_MAX: a whole Stores' material.
+/// `src/net/professionLaw.js` STORES_MAX: a whole Stores' material.
 pub const STORES_MAX: f64 = 5000.0;
 /// `GIFT_UNITS_MAX`: the most units one gift moves.
 pub const GIFT_UNITS_MAX: f64 = STORES_MAX;

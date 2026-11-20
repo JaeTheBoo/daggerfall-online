@@ -9,7 +9,7 @@
 use crate::dress::Layer;
 use dfo_assets::resample::resample_rgba;
 
-/// classicAt: a layer at `w` x `h` (itself when it is that size already), box-filtered by resample.js.
+/// classicAt: a layer at `w` x `h` (itself when it is that size already), box-filtered by src/formats/resample.js.
 pub fn classic_at(c: &Layer, w: usize, h: usize) -> Layer {
     if c.width == w && c.height == h {
         return c.clone();

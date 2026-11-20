@@ -13,7 +13,7 @@ use serde_json::Value;
 use crate::js::{locale_en, num_text, number_of, safe_int};
 use crate::market::{provenance_ok, tradeable_record, Recipe};
 
-/// Crafting writs an account fills a UTC day (`marksLaw.js` MARKS_FAUCETS.craftWrit.perDay).
+/// Crafting writs an account fills a UTC day (`src/net/marksLaw.js` MARKS_FAUCETS.craftWrit.perDay).
 pub const CRAFT_WRITS_PER_DAY: f64 = 3.0;
 /// The writs an account is asked a UTC day.
 pub const CRAFT_WRIT_SLOTS: f64 = 3.0;
@@ -48,9 +48,9 @@ pub struct CraftBook {
     pub products: HashMap<String, CraftProduct>,
     /// The recipes whose kind is `dish` (`recipeById(r).kind === 'dish'`).
     pub dish_recipes: HashSet<String>,
-    /// `npcChapterLaw.js` hallPosterName, by faction id.
+    /// `src/net/npcChapterLaw.js` hallPosterName, by faction id.
     pub guild_names: HashMap<i64, String>,
-    /// `professionLaw.js` professionName, by track id.
+    /// `src/net/professionLaw.js` professionName, by track id.
     pub track_names: HashMap<String, String>,
 }
 

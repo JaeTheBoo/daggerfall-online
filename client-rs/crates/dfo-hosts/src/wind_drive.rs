@@ -15,10 +15,10 @@ pub const WIND_STEP_DT_MAX: f64 = 0.05;
 /// The gust wave's rate and wavenumber (the grass's and the flats' shaders share the wave).
 pub const GUST_RATE: f64 = 1.7;
 pub const GUST_K: f64 = 0.35;
-/// world/flatDistance.js TALL_FLAT_HEIGHT: a flat this tall or more is a tree.
+/// src/world/flatDistance.js TALL_FLAT_HEIGHT: a flat this tall or more is a tree.
 pub const TALL_FLAT_HEIGHT: f64 = 2.5;
 
-/// render/labGrass.js labWindSlider: a sunny row lands at the lab's default of 70, storms at the top.
+/// src/render/labGrass.js labWindSlider: a sunny row lands at the lab's default of 70, storms at the top.
 pub fn lab_wind_slider(w: [f64; 2]) -> f64 {
     (hypot(&[w[0], w[1]]) * 6500.0).min(200.0)
 }

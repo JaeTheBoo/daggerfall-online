@@ -8,7 +8,7 @@ use serde_json::{Map, Value};
 
 /// `SKILL_COUNT`.
 pub const SKILL_COUNT: f64 = 35.0;
-/// `SOCIAL_GROUP_COUNT` (formats/factionFile.js).
+/// `SOCIAL_GROUP_COUNT` (src/formats/factionFile.js).
 pub const SOCIAL_GROUP_COUNT: usize = 11;
 /// The Arrow's template: it is minted of no material.
 const ARROW_TEMPLATE: i64 = 131;

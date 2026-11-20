@@ -1,16 +1,16 @@
-//! The ocean pits as they are shown (the display half of src/scenes/oceanHolesHost.js and oceanHolesPits.js, and
-//! deepWater/deepWatersSwitch.js): the mod's sliders read as the C# reads them, the record a pit's discs, miasma, black
+//! The ocean pits as they are shown (the display half of src/scenes/oceanHolesHost.js and src/scenes/oceanHolesPits.js, and
+//! src/scenes/deepWater/deepWatersSwitch.js): the mod's sliders read as the C# reads them, the record a pit's discs, miasma, black
 //! floor and entrance are drawn from, and the entrance's box. Which pixel holds a pit and how its floor is cut are
 //! dfo-terrain's (`ocean_holes`); the bake filter and the tile queue wait on the deep waters' seafloor host.
 
 use dfo_motor::jsmath::fround as f32r;
 use dfo_terrain::ocean_holes::{get_scaled_slider_value, SURFACE_OUTER_RADIUS};
 
-/// deepWatersSwitch.js DEEP_WATERS_VENDOR: Iliac Puddle No More's settings key.
+/// src/scenes/deepWater/deepWatersSwitch.js DEEP_WATERS_VENDOR: Iliac Puddle No More's settings key.
 pub const DEEP_WATERS_VENDOR: &str = "iliac-puddle-no-more";
-/// oceanHoles.js OCEAN_HOLES_VENDOR.
+/// src/world/oceanHoles.js OCEAN_HOLES_VENDOR.
 pub const OCEAN_HOLES_VENDOR: &str = "ocean-holes";
-/// oceanHoles.js SURFACE_MIASMA_MAX_PARTICLES and SURFACE_MIASMA_HEIGHT.
+/// src/world/oceanHoles.js SURFACE_MIASMA_MAX_PARTICLES and SURFACE_MIASMA_HEIGHT.
 pub const SURFACE_MIASMA_MAX_PARTICLES: f64 = 72.0;
 pub const SURFACE_MIASMA_HEIGHT: f64 = 300.0;
 
@@ -130,7 +130,7 @@ pub fn pit_record(map: [i32; 2], world: [f64; 2], t: [f64; 3], surface_y: f64, o
     }
 }
 
-/// oceanHolesPits.js: the entrance's box about the pit's marker (the tile's frame) - eight corners and twelve
+/// src/scenes/oceanHolesPits.js: the entrance's box about the pit's marker (the tile's frame) - eight corners and twelve
 /// triangles, for the collider a swimmer touches.
 pub fn entrance_box(p: &Pit) -> ([f64; 24], [u32; 36]) {
     let [sx, sy, sz] = p.entrance_size;

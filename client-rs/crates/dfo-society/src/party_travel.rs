@@ -2,7 +2,7 @@
 //! between frames. The host owns the picture, fare, prompt and journey ([`TravelHost`]); prompt answers and the
 //! journey's end come back by `answer_prompt` and `travel_done`, where the JS ran a callback and a promise.
 //!
-//! CLIENT-DECIDES: the leader's client sets out once its own tally reads everyone ready (partyTravel.js:333
+//! CLIENT-DECIDES: the leader's client sets out once its own tally reads everyone ready (src/systems/party/partyTravel.js:333
 //! `tripSetsOut`) and checks the fare itself (:334 `canAfford`) before stamping `go` (:339).
 
 use crate::party_js::hypot2;
@@ -30,7 +30,7 @@ fn pix(x: Option<f64>, y: Option<f64>) -> Pixel {
     (x.unwrap_or(f64::NAN), y.unwrap_or(f64::NAN))
 }
 
-/// The social picture as the session reads it (net/social.js SocialState): my party, my account, the shared clock.
+/// The social picture as the session reads it (src/net/social.js SocialState): my party, my account, the shared clock.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct SocialView {
     pub party: Option<Party>,
@@ -109,7 +109,7 @@ pub struct TravelPick {
     pub beside: Option<BesideAsk>,
 }
 
-/// The host's seams (scenes/world.js). Queries are asked in the JS's order; the side effects are `say`, `mid`,
+/// The host's seams (src/scenes/world.js). Queries are asked in the JS's order; the side effects are `say`, `mid`,
 /// `prompt`, `close_prompt`, `travel`, `open_map` and `pose_dirty`.
 pub trait TravelHost {
     /// The travel popup's priced fare, whatever the host keeps of it.

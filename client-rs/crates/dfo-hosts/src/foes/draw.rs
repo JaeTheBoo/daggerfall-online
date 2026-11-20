@@ -1,5 +1,5 @@
-//! How an outdoor foe's body is drawn (exteriorFoes.js batches, drawBodies, moveCorpse and the companion portal's
-//! steps; hideouts.js's camp fire). Each answer is a quad for dfo-render's billboard pass or a flag on it. The size
+//! How an outdoor foe's body is drawn (src/scenes/exteriorFoes.js batches, drawBodies, moveCorpse and the companion portal's
+//! steps; src/scenes/hideouts.js's camp fire). Each answer is a quad for dfo-render's billboard pass or a flag on it. The size
 //! factors (an elite's, a last stand's, a wild giant's), the glow, glint and dissolve values are other crates' answers
 //! (dfo-events elite, dfo-tail revenant, dfo-arena wild, dfo-actors tactics); this module composes them.
 
@@ -8,7 +8,7 @@ use dfo_mobiles::{
     Behaviour, Pick, RecordSizes, SpriteFrame,
 };
 
-/// A wagon seat a companion is drawn on (crewAshore.js ai.seatDraw): the wagon's grow under the Overworld and where
+/// A wagon seat a companion is drawn on (src/scenes/crewAshore.js ai.seatDraw): the wagon's grow under the Overworld and where
 /// the seat is drawn.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Seat {
@@ -65,7 +65,7 @@ pub fn foe_billboard(b: &FoeBody) -> FoeBillboard {
 }
 
 /// Whether a foe stands in the Morrowind body lane this frame (its billboard then only casts the shadow, once the lane
-/// says the body stands): the lane is on, the foe is not drawn grown, and it is a foe with a body (foeBodies.js
+/// says the body stands): the lane is on, the foe is not drawn grown, and it is a foe with a body (src/characters/foeBodies.js
 /// isBodyFoe).
 pub fn stands_as_body(lane_on: bool, grown: bool, body_foe: bool) -> bool {
     lane_on && !grown && body_foe
@@ -118,7 +118,7 @@ pub fn carried_corpse_origin(minted: [f64; 3], now: [f64; 3]) -> [f64; 3] {
     [now[0] - minted[0], now[1] - minted[1], now[2] - minted[2]]
 }
 
-/// An outlaw hideout's camp fire (hideouts.js batches, survival/camp.js FIRE_FLAT): TEXTURE.210 record 1, its file
+/// An outlaw hideout's camp fire (src/scenes/hideouts.js batches, src/systems/survival/camp.js FIRE_FLAT): TEXTURE.210 record 1, its file
 /// size at the global scale, on the camp's centre. Only a camp with a band that has not been routed burns.
 pub const FIRE_FLAT: (u16, u16) = (210, 1);
 
@@ -137,7 +137,7 @@ pub fn hideout_fire(band: bool, routed: bool, pixels: (u32, u32), centre: [f64; 
 
 /// A hideout's tents stand this far from its fire (m).
 pub const TENT_RING_M: f64 = 6.0;
-/// trips.js NATIVE_PER_M: native map units a metre.
+/// src/systems/livingWorld/trips.js NATIVE_PER_M: native map units a metre.
 const NATIVE_PER_M: f64 = 40.0;
 
 /// A tent's place (native units) and its yaw (facing the fire).
@@ -148,7 +148,7 @@ pub struct Tent {
     pub yaw: f64,
 }
 
-/// hideouts.js stand's tents (survival/camp.js TENT_MODEL each): one each three of the band's people, at least two,
+/// src/scenes/hideouts.js stand's tents (src/systems/survival/camp.js TENT_MODEL each): one each three of the band's people, at least two,
 /// evenly round the fire from the camp's `turn` (its seed's, lwSeed of the hideout key). A band not heard yet counts
 /// four.
 pub fn hideout_tents(x: f64, z: f64, people: Option<usize>, turn: f64) -> Vec<Tent> {

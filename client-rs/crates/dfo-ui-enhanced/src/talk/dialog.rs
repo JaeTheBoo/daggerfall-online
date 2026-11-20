@@ -1,5 +1,5 @@
 //! The decision box and the keyed menu, ported from `src/ui/enhanced/enhancedDialog.js` (layout from
-//! `enhancedDialogStyle.js` DIALOG_CSS).
+//! `src/ui/enhanced/enhancedDialogStyle.js` DIALOG_CSS).
 //!
 //! A box with buttons (`MessageBox`) and a keyed menu (`choice_sheet`) share one window: centred rows over a footer of
 //! presses, each press with its key cap. The window behind still decides: a press answers the button's number or the
@@ -76,7 +76,7 @@ impl DialogRow {
     }
 }
 
-/// A `ui/messageBox.js` layout as the dialog reads it.
+/// A `src/ui/messageBox.js` layout as the dialog reads it.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct MessageBox {
     pub rows: Vec<DialogRow>,

@@ -1,4 +1,4 @@
-//! The pack (`src/systems/inventory.js`, `stolenGoods.js`, `item/foundMark.js`, `item/itemKnown.js`): what stacks
+//! The pack (`src/systems/inventory.js`, `src/systems/stolenGoods.js`, `src/systems/item/foundMark.js`, `src/systems/item/itemKnown.js`): what stacks
 //! with what, weights and the carry limit's arithmetic, gold, and finding a piece in a list.
 
 use serde_json::Value;
@@ -22,7 +22,7 @@ pub const GLASS_BOTTLE_TEMPLATE: i64 = 83;
 /// What one gold piece weighs.
 pub const GOLD_PIECE_WEIGHT_KG: f64 = 0.0025;
 
-/// The marks a counter writes on a piece (`net/patronLaw.js`): kept when stacks merge.
+/// The marks a counter writes on a piece (`src/net/patronLaw.js`): kept when stacks merge.
 pub const PATRON_COUNTER_MARK: &str = "counterBought";
 pub const COUNTER_PAID_MARK: &str = "counterPaid";
 pub const COUNTER_VALUE_MARK: &str = "counterValue";

@@ -2,7 +2,7 @@
 //! spell, the pack's weight, a journey's pace, the classic climb's deps and the enhanced climb's), on a collider with a
 //! ground height function, static meshes, a mover stood again each frame and a deck that rides a pose. The host feeds
 //! the scenes' fields (the water of a dungeon and of the exterior, levitation, the slow fall, a freeze, a teleport, the
-//! transport mode) and runs the camera as world.js does: the look filter, the head bob, the motor, the mover, the eye
+//! transport mode) and runs the camera as src/scenes/world.js does: the look filter, the head bob, the motor, the mover, the eye
 //! and the climb's feel. Every frame's state is hashed (FNV-1a over the IEEE bits, as the fixture hashes it) and must
 //! match the JS's. With `MOTOR_FIXTURE_FULL=1 node conformance/mixed.fixture.mjs` run first, a mismatch names the
 //! first field that differs.
@@ -624,7 +624,7 @@ fn replay(t: &Value, scene: &Value, full: &Option<Value>) -> Result<usize, Strin
             }
             _ => {}
         }
-        // the frame as world.js runs it: the look, the bob, the motor, the movers, the eye, the climb's feel
+        // the frame as src/scenes/world.js runs it: the look, the bob, the motor, the movers, the eye, the climb's feel
         let (dyaw, dpitch) = (from_hex(&row[1]), from_hex(&row[2]));
         if dyaw != 0.0 || dpitch != 0.0 {
             k.look.add(dyaw, dpitch, &mut k.frame_look);

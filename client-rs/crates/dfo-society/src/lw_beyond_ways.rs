@@ -8,7 +8,7 @@ use crate::lw_ways::WayPlan;
 use dfo_sheet::js::to_int32;
 use std::collections::HashMap;
 
-/// The Bay's own map is 1000 x 500 pixels (formats/woodsFile.js `MAP_WIDTH`, `MAP_HEIGHT`).
+/// The Bay's own map is 1000 x 500 pixels (src/formats/woodsFile.js `MAP_WIDTH`, `MAP_HEIGHT`).
 pub const BAY_W: i64 = 1000;
 pub const BAY_H: i64 = 500;
 /// The ground is read a tile this many pixels a side at a time.
@@ -21,7 +21,7 @@ pub const BEYOND_NEAR_MARGINS: &[f64] = &[6.0, 20.0];
 /// The wide window's reach and rungs.
 pub const BEYOND_FAR_PX: i64 = 61;
 pub const BEYOND_FAR_MARGINS: &[f64] = &[6.0, 20.0, 60.0];
-/// A road step's cost (travelRoute.js `ROUTE_COST.road`).
+/// A road step's cost (src/systems/travel/travelRoute.js `ROUTE_COST.road`).
 pub const ROUTE_COST_ROAD: f64 = 1.0;
 
 /// `inBay(x, y)`: whether a world pixel is the Bay's own.
@@ -29,7 +29,7 @@ pub fn in_bay(x: i64, y: i64) -> bool {
     x >= 0 && y >= 0 && x < BAY_W && y < BAY_H
 }
 
-/// The layers of the roads past the Bay a tile reads (world/arenaRoads.js `layerByte`'s kinds).
+/// The layers of the roads past the Bay a tile reads (src/world/arenaRoads.js `layerByte`'s kinds).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LayerKind {
     Roads,

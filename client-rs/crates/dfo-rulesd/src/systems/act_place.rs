@@ -1,4 +1,4 @@
-//! `src/systems/actPlace.js` and court.js's purse: where an act with a place is asked, as its rule reads it, and the
+//! `src/systems/actPlace.js` and src/systems/court.js's purse: where an act with a place is asked, as its rule reads it, and the
 //! gold a rule tests and takes (`totalGoldAmount`, `deductGold`, letters of credit and all).
 //!
 //! Through a home the act carries the seat the home read (`a.at`), and the judge answers what stands there from the
@@ -16,7 +16,7 @@ pub enum Seat {
     Unseated,
     /// A seat no reader can place (false): the rule refuses it.
     Unknown,
-    /// The place the reader answered: `kind`, `regionIndex`, `building` ... as actPlace.js's ActPlace.
+    /// The place the reader answered: `kind`, `regionIndex`, `building` ... as src/systems/actPlace.js's ActPlace.
     At(Value),
 }
 
@@ -49,7 +49,7 @@ pub fn act_place_of(a: &Value, reader: Option<PlaceReader>) -> Seat {
     }
 }
 
-/// inventory.js `LETTER_OF_CREDIT_TEMPLATE`.
+/// src/systems/inventory.js `LETTER_OF_CREDIT_TEMPLATE`.
 pub const LETTER_OF_CREDIT_TEMPLATE: f64 = 275.0;
 
 /// `goldPiecesOf(entity)`: `goldPieces ?? 0`.
@@ -72,13 +72,13 @@ fn value_of(it: &Value) -> f64 {
     }
 }
 
-/// court.js `totalGoldAmount(player)`: the coins and every letter of credit in the pack, by value.
+/// src/systems/court.js `totalGoldAmount(player)`: the coins and every letter of credit in the pack, by value.
 pub fn total_gold_amount(entity: &Value) -> f64 {
     let items = entity.get("items").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
     gold_pieces_of(entity) + items.iter().filter(|it| is_letter(it)).fold(0.0, |s, it| s + value_of(it))
 }
 
-/// court.js `deductGold(player, amount)` (PlayerEntity.DeductGoldAmount): the purse when it covers it all, else the
+/// src/systems/court.js `deductGold(player, amount)` (PlayerEntity.DeductGoldAmount): the purse when it covers it all, else the
 /// letters first and the purse for the rest. Answers the shortfall; nothing is taken for an amount not above 0.
 pub fn deduct_gold(entity: &mut Value, amount: f64) -> f64 {
     if !(amount > 0.0) {

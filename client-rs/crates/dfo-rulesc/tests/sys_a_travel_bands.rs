@@ -1,4 +1,4 @@
-//! travel/travelBands.js against the JS: conformance/fixtures/rulesc/a_travel_bands.json.
+//! src/systems/travel/travelBands.js against the JS: conformance/fixtures/rulesc/a_travel_bands.json.
 
 mod common;
 

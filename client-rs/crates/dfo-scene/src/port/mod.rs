@@ -8,10 +8,10 @@ pub mod lighthouse;
 pub mod quay;
 pub mod shipyard;
 
-/// portArt.js PORT_ARCHIVE.
+/// src/world/portArt.js PORT_ARCHIVE.
 pub const PORT_ARCHIVE: u32 = 38231;
 
-/// portArt.js PORT_REC: each material's record in PORT_ARCHIVE.
+/// src/world/portArt.js PORT_REC: each material's record in PORT_ARCHIVE.
 pub mod rec {
     pub const WOOD: u32 = 0;
     pub const PLANK: u32 = 1;
@@ -41,6 +41,6 @@ pub mod rec {
     pub const EMBERS: u32 = 29;
 }
 
-/// portSites.js PORT_FOOT: each place's half extents [hx, hz].
+/// src/world/portSites.js PORT_FOOT: each place's half extents [hx, hz].
 pub const SHIPYARD_FOOT: [f64; 2] = [11.0, 8.0];
 pub const LIGHTHOUSE_FOOT: [f64; 2] = [6.5, 6.5];

@@ -1,7 +1,7 @@
 //! The box filter for RGBA pictures (src/formats/resample.js): fits a mod's hi-res sprite into its classic rect, and
 //! shrinks a picture past the chosen texture detail when it carries no smaller mip.
 
-/// resample.js mipFitSize: the size a mip chain reaches under `max_size` on its longer side, halved until it fits.
+/// src/formats/resample.js mipFitSize: the size a mip chain reaches under `max_size` on its longer side, halved until it fits.
 pub fn mip_fit_size(width: u32, height: u32, max_size: f64) -> (u32, u32) {
     let (mut w, mut h) = (width, height);
     while (w.max(h) as f64) > max_size && (w > 1 || h > 1) {
@@ -19,7 +19,7 @@ fn clamp8(v: f64) -> u8 {
     v.clamp(0.0, 255.0).round_ties_even() as u8
 }
 
-/// resample.js resampleRgba: box-filter an RGBA picture to w x h, alpha-weighted so a sprite's clear edge does not
+/// src/formats/resample.js resampleRgba: box-filter an RGBA picture to w x h, alpha-weighted so a sprite's clear edge does not
 /// bleed dark. Sizes round as Math.round does; the same size returns the picture unchanged.
 pub fn resample_rgba(src: &[u8], sw: usize, sh: usize, w: f64, h: f64) -> (usize, usize, Vec<u8>) {
     let w = (w + 0.5).floor().max(1.0) as usize;

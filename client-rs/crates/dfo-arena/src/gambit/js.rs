@@ -80,7 +80,7 @@ pub fn number(x: f64) -> Value {
 }
 
 /// `Mathf.RoundToInt` (`src/systems/mathf.js` `roundToInt`): a half to the even neighbour, else `Math.round`.
-// shortcut: private copy of systems/mathf.js:roundToInt (owned by no arena module), dedupe at merge.
+// shortcut: private copy of src/systems/mathf.js:roundToInt (owned by no arena module), dedupe at merge.
 pub fn round_to_int(v: f64) -> f64 {
     let f = v.floor();
     let d = v - f;

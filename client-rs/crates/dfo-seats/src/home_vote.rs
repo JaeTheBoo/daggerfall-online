@@ -10,7 +10,7 @@ pub const HOME_VOTE_DOWN: f64 = -1.0;
 pub const HOME_VOTE_UP: f64 = 1.0;
 pub const HOME_VOTES_MAX: f64 = 30.0;
 pub const HOME_VOTES_WINDOW_S: f64 = 3600.0;
-/// `HOME_VOTE_AGE_S`: an account a week registered (nodeLaw.js WITNESS.ageS).
+/// `HOME_VOTE_AGE_S`: an account a week registered (src/net/nodeLaw.js WITNESS.ageS).
 pub const HOME_VOTE_AGE_S: f64 = 7.0 * 86_400.0;
 pub const HOME_VOTE_OWNER_MAX: usize = 64;
 /// `HOME_SHUN_AT`: five votes down, net.

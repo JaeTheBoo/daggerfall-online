@@ -24,13 +24,13 @@ pub const RAIDER_CONTACT_PLAY_M: f64 = 120.0;
 pub const RAIDER_REACH_PX: f64 = 12.0;
 pub const RAIDER_LABEL: &str = "Pirates";
 pub const RAIDER_LEG_PROBES: u32 = 16;
-/// The most entries a chase word carries (`travelBands.js BANDS_WIRE_MAX`).
+/// The most entries a chase word carries (`src/systems/travel/travelBands.js BANDS_WIRE_MAX`).
 pub const RAIDERS_WIRE_MAX: usize = 8;
 pub const RAIDER_WORD_MS: f64 = 3000.0;
 const RAIDER_SEED: i32 = 0x5241_4944;
 /// Native units a metre.
 const M: f64 = NATIVE_PIXEL / 819.2;
-/// `wire.js WORLD_PIXEL_BOUND`.
+/// `src/net/wire.js WORLD_PIXEL_BOUND`.
 const WORLD_PIXEL_BOUND: f64 = 8192.0;
 
 /// A native point: x east, z north.
@@ -238,7 +238,7 @@ pub fn raider_id_ok(id: &str) -> bool {
     p.len() == 3 && signed(p[0]) && signed(p[1]) && digits(p[2], 9)
 }
 
-/// `raiderWordOf` (`travelBands.js chaseWordOf`): `[id, x, z, 1]` for each chase of me, then `[id, 0, 0, 2]` for each
+/// `raiderWordOf` (`src/systems/travel/travelBands.js chaseWordOf`): `[id, x, z, 1]` for each chase of me, then `[id, 0, 0, 2]` for each
 /// spent here, at most RAIDERS_WIRE_MAX.
 pub fn raider_word_of(chases: &[(String, Native)], spent: &[String]) -> Value {
     let mut out = Vec::new();
@@ -261,7 +261,7 @@ fn world_pixel_ok(v: f64) -> bool {
     crate::js::is_integer(v) && v.abs() < WORLD_PIXEL_BOUND
 }
 
-/// `validRaiderWord` (`travelBands.js validChaseWord`): the valid entries, each raider once, at most RAIDERS_WIRE_MAX.
+/// `validRaiderWord` (`src/systems/travel/travelBands.js validChaseWord`): the valid entries, each raider once, at most RAIDERS_WIRE_MAX.
 pub fn valid_raider_word(raw: &Value) -> Value {
     let Some(list) = raw.as_array() else { return Value::Array(vec![]) };
     let mut out: Vec<Value> = Vec::new();

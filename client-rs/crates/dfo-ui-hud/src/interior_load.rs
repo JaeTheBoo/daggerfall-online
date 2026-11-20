@@ -7,7 +7,7 @@ use dfo_ui::Quads;
 
 use crate::kit::fill;
 
-/// The loading screen's own delay before it shows (loadingScreen.js `APPEAR_MS`).
+/// The loading screen's own delay before it shows (src/ui/loadingScreen.js `APPEAR_MS`).
 pub const APPEAR_MS: f64 = 280.0;
 /// One turn of the ring.
 pub const SPIN_MS: f64 = 750.0;

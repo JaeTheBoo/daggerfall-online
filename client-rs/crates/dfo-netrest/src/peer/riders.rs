@@ -8,26 +8,26 @@ use super::climb::peer_moving;
 use super::gather::{gather_act_of, peer_gather_tool};
 use super::util::{get, truthy};
 
-/// peerRiders.js `CLAW_TABLE`: the claw a beast's swing plays.
+/// src/net/peer/peerRiders.js `CLAW_TABLE`: the claw a beast's swing plays.
 pub const CLAW_TABLE: &str = "AttackMeleeLycan";
-/// peerRiders.js `RIDER_RETRY_MS`: a sprite whose fetch failed is asked again after this long.
+/// src/net/peer/peerRiders.js `RIDER_RETRY_MS`: a sprite whose fetch failed is asked again after this long.
 pub const RIDER_RETRY_MS: f64 = 30000.0;
-/// peerRiders.js `RIDER_LOOKS_KEPT`: riders' dyed horse looks kept at once.
+/// src/net/peer/peerRiders.js `RIDER_LOOKS_KEPT`: riders' dyed horse looks kept at once.
 pub const RIDER_LOOKS_KEPT: usize = 12;
-/// peerRiders.js `RIDER_LOOK_IDLE_MS`: how long a look undrawn stands before it may go.
+/// src/net/peer/peerRiders.js `RIDER_LOOK_IDLE_MS`: how long a look undrawn stands before it may go.
 pub const RIDER_LOOK_IDLE_MS: f64 = 2000.0;
-/// peerRiders.js `RIDER_PIXELS_KEPT`: sprites' decoded pictures kept.
+/// src/net/peer/peerRiders.js `RIDER_PIXELS_KEPT`: sprites' decoded pictures kept.
 pub const RIDER_PIXELS_KEPT: usize = 64;
-/// peerRiders.js `PEER_SWING_SPEED`: the Speed a peer's on-foot swing is timed at.
+/// src/net/peer/peerRiders.js `PEER_SWING_SPEED`: the Speed a peer's on-foot swing is timed at.
 pub const PEER_SWING_SPEED: f64 = 50.0;
-/// peerRiders.js `WALK_GATHER_STROKES`: the melee clip's stroke a gathering act's blow plays.
+/// src/net/peer/peerRiders.js `WALK_GATHER_STROKES`: the melee clip's stroke a gathering act's blow plays.
 pub const WALK_GATHER_STROKE_BLOW: i32 = 1;
 /// The stroke the net's throw plays.
 pub const WALK_GATHER_STROKE_THROW: i32 = 0;
-/// peerRiders.js `WARM_QUEUE_MAX`: the most walker frames waiting to be composed.
+/// src/net/peer/peerRiders.js `WARM_QUEUE_MAX`: the most walker frames waiting to be composed.
 pub const WARM_QUEUE_MAX: usize = 960;
 
-/// peerRiders.js `rideTable`: standing, walking or galloping, by the pose's `mv` (strictly 1 or 2).
+/// src/net/peer/peerRiders.js `rideTable`: standing, walking or galloping, by the pose's `mv` (strictly 1 or 2).
 pub fn ride_table(mv: Option<&Value>) -> &'static str {
     let m = mv.and_then(Value::as_f64);
     if m == Some(2.0) {
@@ -39,7 +39,7 @@ pub fn ride_table(mv: Option<&Value>) -> &'static str {
     }
 }
 
-/// peerRiders.js `beastTable`: the loop a beast-form pose shows (eotbBillboard.js chooseTable, transformed).
+/// src/net/peer/peerRiders.js `beastTable`: the loop a beast-form pose shows (src/player/eyeOfTheBeholder/eotbBillboard.js chooseTable, transformed).
 pub fn beast_table(pose: Option<&Value>) -> &'static str {
     if peer_moving(pose) {
         "MoveLycan"
@@ -50,7 +50,7 @@ pub fn beast_table(pose: Option<&Value>) -> &'static str {
     }
 }
 
-/// peerRiders.js `spriteLookOf`: a sprite's look - a rider's horse, or a worn-armour walker's `LA:` key less its
+/// src/net/peer/peerRiders.js `spriteLookOf`: a sprite's look - a rider's horse, or a worn-armour walker's `LA:` key less its
 /// record and frame - None for the shared class sprites.
 pub fn sprite_look_of(s: Option<&Value>) -> Option<Value> {
     if let Some(h) = get(s, "horse").filter(|h| truthy(Some(h))) {
@@ -78,7 +78,7 @@ fn strip_cast(s: &str) -> &str {
     s
 }
 
-/// A walker's hands as its standing table reads them (peerRiders.js `walkerHands`).
+/// A walker's hands as its standing table reads them (src/net/peer/peerRiders.js `walkerHands`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct WalkerHands {
     /// No weapon drawn.
@@ -89,7 +89,7 @@ pub struct WalkerHands {
     pub using_bow: bool,
 }
 
-/// peerRiders.js `walkerHands`: at a gathering act the act's (ready only while it holds a tool), else the pose's own.
+/// src/net/peer/peerRiders.js `walkerHands`: at a gathering act the act's (ready only while it holds a tool), else the pose's own.
 pub fn walker_hands(pose: Option<&Value>) -> WalkerHands {
     if gather_act_of(pose).is_some() {
         return WalkerHands { sheathed: peer_gather_tool(pose).is_none(), spellcasting: false, using_bow: false };

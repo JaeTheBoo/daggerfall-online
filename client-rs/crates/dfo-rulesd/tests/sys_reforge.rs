@@ -1,4 +1,4 @@
-//! reforge.js and enchantmentCatalogue.js's pickers, against the JS: the prices, the refusals, every press made on a
+//! src/systems/reforge.js and src/systems/enchantmentCatalogue.js's pickers, against the JS: the prices, the refusals, every press made on a
 //! payer, the purse's payment, and the Item Maker's pickers.
 
 mod common;

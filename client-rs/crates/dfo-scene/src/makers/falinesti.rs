@@ -1,4 +1,4 @@
-//! Falinesti's landmark, the Great Graht-Oak (`src/world/capitalFalinesti.js`, its measures from `capitalPlans.js`
+//! Falinesti's landmark, the Great Graht-Oak (`src/world/capitalFalinesti.js`, its measures from `src/world/capitalPlans.js`
 //! FALINESTI): its fluted trunk, the buttress roots round its foot, the boughs under its four platforms, the great limbs
 //! and their fork decks, the crown of leaves over the city, the walkway winding up the trunk, the hide houses and the
 //! porch into its foot. Metres from the tree's axis on its ground, +z south.
@@ -21,7 +21,7 @@ const TIMBER: Tex = cap_art(art::TIMBER);
 const HIDE: Tex = cap_art(art::HIDE);
 const DARK: Tex = cap_art(art::DARK);
 
-// capitalPlans.js FALINESTI.
+// src/world/capitalPlans.js FALINESTI.
 const TRUNK: [[f64; 2]; 6] = [[-3.0, 34.0], [20.0, 28.0], [60.0, 22.0], [100.0, 18.0], [140.0, 15.0], [170.0, 12.0]];
 const BARK_SIDES: u32 = 33;
 const FURROW: f64 = 0.07;

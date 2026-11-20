@@ -13,7 +13,7 @@ use serde_json::{json, Map, Value};
 
 use crate::js::{jsmath, t, to_int32, truthy};
 
-/// The copy a player enters (sdCopy.js `sdCopyChoice`): a kept copy's owner digest, or the captain whose copy it is.
+/// The copy a player enters (src/scenes/superDungeon/sdCopy.js `sdCopyChoice`): a kept copy's owner digest, or the captain whose copy it is.
 #[derive(Clone, Debug, PartialEq)]
 pub enum SdCopy {
     Owner(String),
@@ -24,7 +24,7 @@ fn owner_shaped(o: &str) -> bool {
     o.len() == 16 && o.bytes().all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c))
 }
 
-/// sdCopy.js `sdCopyChoice`: the kept copy where it is slot `s`'s, mine (`mine`), kept in the party I am in now and
+/// src/scenes/superDungeon/sdCopy.js `sdCopyChoice`: the kept copy where it is slot `s`'s, mine (`mine`), kept in the party I am in now and
 /// owned by a member; else the leader's (alone, mine).
 pub fn sd_copy_choice(
     s: f64,
@@ -58,7 +58,7 @@ pub fn sd_copy_choice(
     SdCopy::Captain(leader.unwrap_or(mine).to_string())
 }
 
-/// sdCopy.js `sdCopyLine`: the line under the Hour's door for a copy's owner and the players in it.
+/// src/scenes/superDungeon/sdCopy.js `sdCopyLine`: the line under the Hour's door for a copy's owner and the players in it.
 pub fn sd_copy_line(owner: Option<&str>, n: f64) -> Option<String> {
     let owner = owner.filter(|o| !o.is_empty())?;
     if !is_sd_pub_owner(owner) {
@@ -68,11 +68,11 @@ pub fn sd_copy_line(owner: Option<&str>, n: f64) -> Option<String> {
     Some(t("sd.copy.shared", "{n} of {max} players are in this shared Hour.", &json!({ "n": n, "max": SD_PUB_SEATS })))
 }
 
-/// `SD_REWIND_SEEN` (sdFx.js): how far under the void a fall reads as one, and how near a checkpoint a landing is.
+/// `SD_REWIND_SEEN` (src/scenes/superDungeon/sdFx.js): how far under the void a fall reads as one, and how near a checkpoint a landing is.
 pub const SD_REWIND_FELL: f64 = 1.5;
 pub const SD_REWIND_LANDED: f64 = 0.6;
 
-/// sdFx.js `sdCastBackSeen`: the checkpoint a fall from `was_y` landed the player on, or -1.
+/// src/scenes/superDungeon/sdFx.js `sdCastBackSeen`: the checkpoint a fall from `was_y` landed the player on, or -1.
 pub fn sd_cast_back_seen(was_y: f64, x: f64, y: f64, z: f64) -> i32 {
     sd_cast_back_seen_on(was_y, x, y, z, &SD_CHECKPOINTS)
 }
@@ -93,10 +93,10 @@ pub fn sd_cast_back_seen_on(was_y: f64, x: f64, y: f64, z: f64, checkpoints: &[C
     -1
 }
 
-/// `SD_LASH_NAMED` (sdHall.js): how many of the lashed the snap's line names.
+/// `SD_LASH_NAMED` (src/scenes/superDungeon/sdHall.js): how many of the lashed the snap's line names.
 pub const SD_LASH_NAMED: usize = 5;
 
-/// sdHall.js `sdHallNamed`: a hall word with its turner (`by`) and the lashed (`lsn`) named; `name_of` answers a
+/// src/scenes/superDungeon/sdHall.js `sdHallNamed`: a hall word with its turner (`by`) and the lashed (`lsn`) named; `name_of` answers a
 /// peer's name, `me` names me "you". Anything but an object passes through.
 pub fn sd_hall_named(w: &Value, name_of: impl Fn(&str) -> Option<String>, me: Option<&str>) -> Value {
     let mut out: Map<String, Value> = match w {
@@ -126,7 +126,7 @@ pub fn sd_hall_named(w: &Value, name_of: impl Fn(&str) -> Option<String>, me: Op
     Value::Object(out)
 }
 
-/// sdHall.js `sdSnapLine`: the snap's line, naming at most `SD_LASH_NAMED` of the lashed, then how many more.
+/// src/scenes/superDungeon/sdHall.js `sdSnapLine`: the snap's line, naming at most `SD_LASH_NAMED` of the lashed, then how many more.
 pub fn sd_snap_line(w: &Value) -> String {
     let lsn: Vec<String> =
         w.get("lsn").and_then(Value::as_array).map(|a| a.iter().map(js_string).collect()).unwrap_or_default();
@@ -158,12 +158,12 @@ fn js_string(v: &Value) -> String {
     }
 }
 
-/// `SD_COLLAPSE_WARN_MS` (sdHost.js): the collapse's warnings, ms left.
+/// `SD_COLLAPSE_WARN_MS` (src/scenes/superDungeon/sdHost.js): the collapse's warnings, ms left.
 pub const SD_COLLAPSE_WARN_MS: [f64; 3] = [60_000.0, 30_000.0, 10_000.0];
-/// `SD_FADE_WARN_MS` (sdHost.js): the fade's warnings, ms left.
+/// `SD_FADE_WARN_MS` (src/scenes/superDungeon/sdHost.js): the fade's warnings, ms left.
 pub const SD_FADE_WARN_MS: [f64; 4] = [300_000.0, 60_000.0, 30_000.0, 10_000.0];
 
-/// sdHost.js `sdCollapseDue`: the warning due with `left` ms to the collapse, below the last one `said`, or None.
+/// src/scenes/superDungeon/sdHost.js `sdCollapseDue`: the warning due with `left` ms to the collapse, below the last one `said`, or None.
 pub fn sd_collapse_due(left: f64, said: f64) -> Option<f64> {
     if !(left > 0.0) {
         return None;
@@ -177,7 +177,7 @@ pub fn sd_collapse_due(left: f64, said: f64) -> Option<f64> {
     (due < said).then_some(due)
 }
 
-/// sdHost.js `sdCollapseLine`: the collapse's warning, the Hour's own (`hour`) or the dungeon's, the `first` naming why.
+/// src/scenes/superDungeon/sdHost.js `sdCollapseLine`: the collapse's warning, the Hour's own (`hour`) or the dungeon's, the `first` naming why.
 pub fn sd_collapse_line(left: f64, hour: bool, first: bool) -> String {
     let t = countdown_text(left);
     match (hour, first) {
@@ -188,7 +188,7 @@ pub fn sd_collapse_line(left: f64, hour: bool, first: bool) -> String {
     }
 }
 
-/// sdHost.js `sdFadeDue`: the fade's warning due with `left` ms, below the last one `said`, or None.
+/// src/scenes/superDungeon/sdHost.js `sdFadeDue`: the fade's warning due with `left` ms, below the last one `said`, or None.
 pub fn sd_fade_due(left: f64, said: f64) -> Option<f64> {
     if !(left > 0.0) || left > SD_FADE_WARN_MS[0] {
         return None;
@@ -202,12 +202,12 @@ pub fn sd_fade_due(left: f64, said: f64) -> Option<f64> {
     (due < said).then_some(due)
 }
 
-/// `SD_PERIL_*` (sdArenaRead.js): the way out's bearings, step, reach and the rim it keeps off.
+/// `SD_PERIL_*` (src/scenes/superDungeon/sdArenaRead.js): the way out's bearings, step, reach and the rim it keeps off.
 pub const SD_PERIL_BEARINGS: u32 = 24;
 pub const SD_PERIL_STEP_M: f64 = 0.25;
 pub const SD_PERIL_REACH_M: f64 = 20.0;
 pub const SD_PERIL_RIM_M: f64 = 1.0;
-/// The arena's radius (net/superDungeon/sdBrain.js `SD_ARENA.r`).
+/// The arena's radius (src/net/superDungeon/sdBrain.js `SD_ARENA.r`).
 pub const SD_ARENA_R: f64 = 26.0;
 
 /// A way out of a peril: the bearing (x, z) and the metres to safe ground.
@@ -217,7 +217,7 @@ pub struct SdWayOut {
     pub m: f64,
 }
 
-/// sdArenaRead.js `sdWayOut`: the nearest safe ground from (fx, fz) along 24 bearings, inside the arena's rim; `inside`
+/// src/scenes/superDungeon/sdArenaRead.js `sdWayOut`: the nearest safe ground from (fx, fz) along 24 bearings, inside the arena's rim; `inside`
 /// answers whether a place is in the peril.
 pub fn sd_way_out(inside: impl Fn(f64, f64) -> bool, fx: f64, fz: f64) -> Option<SdWayOut> {
     let r = SD_ARENA_R - SD_PERIL_RIM_M;
@@ -241,7 +241,7 @@ pub fn sd_way_out(inside: impl Fn(f64, f64) -> bool, fx: f64, fz: f64) -> Option
     best
 }
 
-/// A blow's sweep as sdArenaRead.js `handSweepOf` lays it out for the hand's ground.
+/// A blow's sweep as src/scenes/superDungeon/sdArenaRead.js `handSweepOf` lays it out for the hand's ground.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct HandSweep {
     pub ax: f64,
@@ -256,7 +256,7 @@ pub struct HandSweep {
     pub over: bool,
 }
 
-/// sdArenaRead.js `handSweepOf`: the Hour-hand's sweep from `t` on, for a blow at (`at`, x, z, yaw `yw`, side `sw`)
+/// src/scenes/superDungeon/sdArenaRead.js `handSweepOf`: the Hour-hand's sweep from `t` on, for a blow at (`at`, x, z, yaw `yw`, side `sw`)
 /// of shape (`active`, `len`, `width`, `arc`).
 #[allow(clippy::too_many_arguments)]
 pub fn hand_sweep_of(
@@ -288,10 +288,10 @@ pub fn hand_sweep_of(
     }
 }
 
-/// sdCopy.js `SD_COPY_KEY`: where the device keeps the copy I last went into.
+/// src/scenes/superDungeon/sdCopy.js `SD_COPY_KEY`: where the device keeps the copy I last went into.
 pub const SD_COPY_KEY: &str = "sd.myCopy";
 
-/// sdCopy.js `sdCopyKeyOf`: one kept copy a lane; the Bay's lane (0) keeps the key it always had.
+/// src/scenes/superDungeon/sdCopy.js `sdCopyKeyOf`: one kept copy a lane; the Bay's lane (0) keeps the key it always had.
 pub fn sd_copy_key_of(s: f64) -> String {
     let lane = dfo_events::super_dungeon::law::sd_lane_of(s);
     // JS `lane ? .. : ..`: 0 and NaN keep the plain key

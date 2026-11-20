@@ -1,10 +1,10 @@
-//! world/pastBayPlaces.js: the places past the Bay a journey may go to, kept in bins of 64 x 64 map pixels and read
+//! src/world/pastBayPlaces.js: the places past the Bay a journey may go to, kept in bins of 64 x 64 map pixels and read
 //! back by a pixel rectangle (TAMRIEL-WIDE: any world pixel). The law that names a place's summary is the host's;
 //! the thread packing (packPastBayPlaces) is the JS's worker transport.
 
 use std::collections::HashMap;
 
-/// A bin's side in map pixels (arenaRoads.js ROAD_TILE).
+/// A bin's side in map pixels (src/world/arenaRoads.js ROAD_TILE).
 pub const ROAD_TILE: f64 = 64.0;
 
 /// A place past the Bay: its pixel and its kind.
@@ -15,7 +15,7 @@ pub struct PastBayPlace {
     pub kind: u8,
 }
 
-/// arenaRoads.js roadTileKey.
+/// src/world/arenaRoads.js roadTileKey.
 fn road_tile_key(tx: f64, ty: f64) -> f64 {
     (ty + 4096.0) * 8192.0 + (tx + 4096.0)
 }

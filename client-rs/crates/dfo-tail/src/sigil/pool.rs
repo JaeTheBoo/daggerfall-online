@@ -30,7 +30,7 @@ pub const BROKER_GROUND_EVERY: u32 = 15;
 /// `BROKER_BODY_R`, `BROKER_BODY_H`: her post in the collider.
 pub const BROKER_BODY_R: f64 = 0.3;
 pub const BROKER_BODY_H: f64 = 1.9;
-/// `cageModel.js`: the cage's width, depth, height, cap, foot under the ground and walls' reach out.
+/// `src/world/cageModel.js`: the cage's width, depth, height, cap, foot under the ground and walls' reach out.
 pub const CAGE_W: f64 = 2.2;
 pub const CAGE_D: f64 = 2.2;
 pub const CAGE_H: f64 = 2.7;

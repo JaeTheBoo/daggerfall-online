@@ -20,13 +20,13 @@ pub const DRAGON_BOLT_MEET: f64 = 300.0;
 pub const DRAGON_AIM_SLACK: f64 = 3.0;
 pub const DRAGON_FIRE_SHOW_MS: f64 = 160.0;
 pub const SADDLE_PICTURES: [&str; 2] = ["saddle-0", "saddle-1"];
-/// `wire.js POSE_RIDE.Dragon`, and the first relay that keeps it.
+/// `src/net/wire.js POSE_RIDE.Dragon`, and the first relay that keeps it.
 pub const DRAGON_POSE_RIDE: f64 = 3.0;
 pub const DRAGON_RIDE_RELAY_MIN: f64 = 288.0;
 pub const DRAGON_HELP_LINE: &str =
     "/dragon [on|off|blue|brass] - ride the Dwarven Dragon, blue the Aetherbright (Admins only)";
 
-/// `wire.js relaySupportsDragonRide`.
+/// `src/net/wire.js relaySupportsDragonRide`.
 pub fn relay_supports_dragon_ride(v: &str) -> bool {
     relay_at_least(v, DRAGON_RIDE_RELAY_MIN)
 }

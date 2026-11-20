@@ -8,22 +8,22 @@ use crate::collider::Collider;
 use crate::jsmath::{hypot2, max, min, sqrt};
 use crate::motor::{HeightAction, Input, PlayerMotor, CAPSULE_RADIUS, EYE_HEIGHT, GRAVITY, STEP_OFFSET};
 
-/// motor.js BLOW_PUSH_DECAY: a blow's push slows by this, m/s a second.
+/// src/player/motor.js BLOW_PUSH_DECAY: a blow's push slows by this, m/s a second.
 pub const BLOW_PUSH_DECAY: f64 = 12.0;
-/// motor.js BLOW_PUSH_EDGE: a push never carries the body over a drop deeper than this.
+/// src/player/motor.js BLOW_PUSH_EDGE: a push never carries the body over a drop deeper than this.
 pub const BLOW_PUSH_EDGE: f64 = 2.0;
-/// motor.js SLOWFALL_VELOCITY: DFU's slow fall, slowFallSpeed times Unity's own 0.02 step.
+/// src/player/motor.js SLOWFALL_VELOCITY: DFU's slow fall, slowFallSpeed times Unity's own 0.02 step.
 pub const SLOWFALL_VELOCITY: f64 = 105.0 * 0.02;
-/// motor.js LEVITATE_MOVE_SPEED.
+/// src/player/motor.js LEVITATE_MOVE_SPEED.
 pub const LEVITATE_MOVE_SPEED: f64 = 4.0;
-/// motor.js OVER_ENCUMBERED_LIMIT: carried weight times 4 past this sinks a swimmer.
+/// src/player/motor.js OVER_ENCUMBERED_LIMIT: carried weight times 4 past this sinks a swimmer.
 pub const OVER_ENCUMBERED_LIMIT: f64 = 250.0;
-/// motor.js FALL_CARRY_MAX: MAX_TERRAIN_HEIGHT * STREAMING_TERRAIN_SCALE, the tallest fall a save carries.
+/// src/player/motor.js FALL_CARRY_MAX: MAX_TERRAIN_HEIGHT * STREAMING_TERRAIN_SCALE, the tallest fall a save carries.
 pub const FALL_CARRY_MAX: f64 = 1539.0 * 1.25;
-/// motor.js TELEPORT_FREEZE_S: the freeze a teleport arms.
+/// src/player/motor.js TELEPORT_FREEZE_S: the freeze a teleport arms.
 pub const TELEPORT_FREEZE_S: f64 = 0.5;
 
-/// A host's answer read every step (a registry entry of motor.js).
+/// A host's answer read every step (a registry entry of src/player/motor.js).
 pub type Answer = Box<dyn Fn() -> f64>;
 /// A move cap: its answer now, or None where it holds nothing.
 pub type CapFn = Box<dyn Fn() -> Option<MoveCap>>;
@@ -38,7 +38,7 @@ pub struct MoveCap {
     pub jump: f64,
 }
 
-/// motor.js's named registries, kept per motor. Each is ordered as a JS Map is (a name set again keeps its place),
+/// src/player/motor.js's named registries, kept per motor. Each is ordered as a JS Map is (a name set again keeps its place),
 /// and that order is the order of the float products.
 #[derive(Default)]
 pub struct Mods {
@@ -156,7 +156,7 @@ impl Mods {
     }
 }
 
-/// A walled floor the body is kept in (motor.js `arena`): a ring of `radius` about `centre`, or a host's own clamp.
+/// A walled floor the body is kept in (src/player/motor.js `arena`): a ring of `radius` about `centre`, or a host's own clamp.
 pub struct Arena {
     pub centre: [f64; 3],
     pub radius: f64,
@@ -255,7 +255,7 @@ impl ClientState {
     }
 }
 
-/// duelSession.js clampToRing: where feet outside the ring (less the body's radius) are put back, or None.
+/// src/net/duel/duelSession.js clampToRing: where feet outside the ring (less the body's radius) are put back, or None.
 pub fn clamp_to_ring(pos: [f64; 3], centre: [f64; 3], radius: f64, body_r: f64) -> Option<[f64; 2]> {
     if !pos.iter().chain(centre.iter()).all(|v| v.is_finite()) {
         return None;
@@ -274,7 +274,7 @@ pub fn clamp_to_ring(pos: [f64; 3], centre: [f64; 3], radius: f64, body_r: f64) 
     Some([centre[0] + dx * k, centre[2] + dz * k])
 }
 
-/// motor.js FALL_CARRY_MAX_SPEED: that drop's speed from rest.
+/// src/player/motor.js FALL_CARRY_MAX_SPEED: that drop's speed from rest.
 pub fn fall_carry_max_speed() -> f64 {
     sqrt(2.0 * GRAVITY * FALL_CARRY_MAX)
 }

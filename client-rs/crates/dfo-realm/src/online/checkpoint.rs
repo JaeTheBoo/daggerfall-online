@@ -1,5 +1,5 @@
-//! When the online character is saved as it plays: `systems/online/onlineCheckpoint.js` (the gate and the periodic
-//! checkpoint), `onlineCheckpointClock.js` (the frame's clock and a module's ask) and `realmUnsavedNotice.js` (the
+//! When the online character is saved as it plays: `src/systems/online/onlineCheckpoint.js` (the gate and the periodic
+//! checkpoint), `src/systems/online/onlineCheckpointClock.js` (the frame's clock and a module's ask) and `src/systems/online/realmUnsavedNotice.js` (the
 //! word to the player while the realm holds nothing new). The service decides whether a put lands; these only say
 //! when one is sent and what the player is told.
 //!
@@ -88,7 +88,7 @@ pub enum FrameDo {
     Periodic,
 }
 
-/// `onlineCheckpointClock.js`: a module's ask stands until a checkpoint gets past the gate.
+/// `src/systems/online/onlineCheckpointClock.js`: a module's ask stands until a checkpoint gets past the gate.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct CheckpointClock {
     /// The JS record's `asked`.

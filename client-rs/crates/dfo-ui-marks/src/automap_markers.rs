@@ -4,9 +4,9 @@
 //! shape the dungeon's own models take (positions, normals, uvs, indices, one sub-mesh naming a 1x1 solid colour in
 //! the `amap` archive), placed by a row's matrix, so the automap's existing draw path draws them.
 //!
-//! The pick (which marker a ray hits, automapPick.js) and the notes' store are the automap's rules, not here.
+//! The pick (which marker a ray hits, src/systems/automap/automapPick.js) and the notes' store are the automap's rules, not here.
 
-/// A column-major 4x4 matrix, as mat4.js keeps it.
+/// A column-major 4x4 matrix, as src/world/mat4.js keeps it.
 pub type Mat4 = [f64; 16];
 
 /// `MARKER_TEX`: the 1x1 textures' records.
@@ -32,7 +32,7 @@ pub mod colour {
     pub const CONNECTION: [f64; 4] = [0.43, 0.34, 0.85, 1.0];
 }
 
-/// automapPick.js `MARKER_NAMES`: the names the pick answers by.
+/// src/systems/automap/automapPick.js `MARKER_NAMES`: the names the pick answers by.
 pub mod names {
     pub const PLAYER_ARROW: &str = "PlayerMarkerArrow";
     pub const PLAYER_BEACON: &str = "BeaconPlayerPosition";
@@ -41,7 +41,7 @@ pub mod names {
     pub const ENTRANCE_RAY: &str = "BeaconEntrancePositionMarker";
     pub const ENTRANCE_CUBE: &str = "CubeEntrancePositionMarker";
     pub const PORTAL: &str = "PortalMarker";
-    /// automap.js `USER_NOTE_MARKER_PREFIX`.
+    /// src/systems/automap/automap.js `USER_NOTE_MARKER_PREFIX`.
     pub const NOTE_PREFIX: &str = "UserNoteMarker_";
 }
 
@@ -267,7 +267,7 @@ pub fn marker_model(k: ModelKey) -> Option<MarkerModel> {
     })
 }
 
-/// mat4.js `trs`: translation x rotation (Unity's ZXY euler, degrees) x scale.
+/// src/world/mat4.js `trs`: translation x rotation (Unity's ZXY euler, degrees) x scale.
 pub fn trs(t: [f64; 3], r_deg: [f64; 3], s: [f64; 3]) -> Mat4 {
     let [rx, ry, rz] = r_deg.map(f64::to_radians);
     let (cx, sxn, cy, syn, cz, szn) = (rx.cos(), rx.sin(), ry.cos(), ry.sin(), rz.cos(), rz.sin());
@@ -290,7 +290,7 @@ pub fn trs(t: [f64; 3], r_deg: [f64; 3], s: [f64; 3]) -> Mat4 {
     m
 }
 
-/// mat4.js `multiply`.
+/// src/world/mat4.js `multiply`.
 pub fn multiply(a: &Mat4, b: &Mat4) -> Mat4 {
     let mut r = [0.0; 16];
     for col in 0..4 {

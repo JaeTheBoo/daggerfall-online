@@ -1,5 +1,5 @@
-//! The family law's leaves: Casual (`casual.js`), the house's name in a sentence (`houseName.js`), a person's
-//! portrait (`facePose.js`), the settings resolved (`settings.js`), and the house-name law a union reads
+//! The family law's leaves: Casual (`src/systems/legacy/casual.js`), the house's name in a sentence (`src/systems/legacy/houseName.js`), a person's
+//! portrait (`src/systems/legacy/facePose.js`), the settings resolved (`src/systems/legacy/settings.js`), and the house-name law a union reads
 //! (`src/net/houseLaw.js` `houseNameOk` and `readHouse`, restated: `dfo-wire` holds the relay's copy and is no
 //! dependency of this crate).
 

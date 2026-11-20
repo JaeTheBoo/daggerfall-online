@@ -35,7 +35,7 @@ fn scale_bump(out: &mut Vec<Face>, p: V, n: V, size: f64, lift: f64, g: Group) {
     }
 }
 
-/// bodyScales.js buildBodyScales: raised scales over every second front-facing body face below the neck, and the
+/// src/characters/pieces/bodyScales.js buildBodyScales: raised scales over every second front-facing body face below the neck, and the
 /// chest plates.
 pub fn build_body_scales(body: &[Face], skin: &[Rgb]) -> Vec<Face> {
     let mut faces = Vec::new();
@@ -104,7 +104,7 @@ fn fur_tuft(out: &mut Vec<Face>, p: V, n: V, len: f64, g: Group) {
     out.push(Face::new([a[0], a[1], a[2], b[0], b[1], b[2], tip[0], tip[1], tip[2], tip[0], tip[1], tip[2]], nn, g));
 }
 
-/// bodyScales.js buildBodyFur: a tuft on each front-facing body face below the neck, the belly ramp on the ventral
+/// src/characters/pieces/bodyScales.js buildBodyFur: a tuft on each front-facing body face below the neck, the belly ramp on the ventral
 /// side. `region` all, coat or belly. `coat` and `belly` default to the first Khajiit fur.
 pub fn build_body_fur(body: &[Face], coat: Option<&[Rgb]>, belly: Option<&[Rgb]>, region: &str) -> Vec<Face> {
     let first = &palettes().khajiit[0];

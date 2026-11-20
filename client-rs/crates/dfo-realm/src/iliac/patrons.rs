@@ -2,8 +2,8 @@
 //! deck by his temper and the tavern's grade off his own seed, and his play, found by trying each play on a copy of the
 //! game and judging the board as his seat sees it.
 //!
-//! CLIENT-DECIDES: the regulars play offline on the device (`iliacPatrons.js:242` patronPlays) and the card a beaten
-//! one pays is drawn here (`iliacPatrons.js:269` forfeitCard); a server would have to run the evening to own them.
+//! CLIENT-DECIDES: the regulars play offline on the device (`src/systems/iliac/iliacPatrons.js:242` patronPlays) and the card a beaten
+//! one pays is drawn here (`src/systems/iliac/iliacPatrons.js:269` forfeitCard); a server would have to run the evening to own them.
 
 use serde_json::Value;
 
@@ -15,20 +15,20 @@ use super::hand::{
 use super::tanh::tanh;
 use crate::js::{imul, round, to_number};
 
-/// `iliacPatrons.js ILIAC_GRADE_BANDS`.
+/// `src/systems/iliac/iliacPatrons.js ILIAC_GRADE_BANDS`.
 pub const ILIAC_GRADE_BANDS: [f64; 2] = [7.0, 13.0];
-/// `iliacPatrons.js GRADE_SLIP`.
+/// `src/systems/iliac/iliacPatrons.js GRADE_SLIP`.
 pub const GRADE_SLIP: [f64; 3] = [0.25, 0.1, 0.0];
-/// `iliacPatrons.js GRADE_SWAPS`.
+/// `src/systems/iliac/iliacPatrons.js GRADE_SWAPS`.
 pub const GRADE_SWAPS: [usize; 3] = [6, 3, 2];
-/// `iliacPatrons.js ILIAC_THINK_TRIALS`.
+/// `src/systems/iliac/iliacPatrons.js ILIAC_THINK_TRIALS`.
 pub const ILIAC_THINK_TRIALS: usize = 64;
-/// `iliacPatrons.js ILIAC_TEMPER_NAMES` (Hold'em's names: `TEMPERS_AGREE`).
+/// `src/systems/iliac/iliacPatrons.js ILIAC_TEMPER_NAMES` (Hold'em's names: `TEMPERS_AGREE`).
 pub const ILIAC_TEMPER_NAMES: [&str; 3] = ["tight", "loose", "bluffer"];
-/// `iliacPatrons.js TEMPERS_AGREE`.
+/// `src/systems/iliac/iliacPatrons.js TEMPERS_AGREE`.
 pub const TEMPERS_AGREE: bool = true;
 
-/// `iliacPatrons.js GRADE_TIERS`: the tiers a grade's decks are drawn from and the most of each.
+/// `src/systems/iliac/iliacPatrons.js GRADE_TIERS`: the tiers a grade's decks are drawn from and the most of each.
 pub const GRADE_TIERS: [&[(&str, usize)]; 3] = [
     &[("common", 30), ("magic", 30)],
     &[("common", 30), ("magic", 30), ("rare", 3)],
@@ -39,7 +39,7 @@ fn cap(grade: usize, tier: &str) -> Option<usize> {
     GRADE_TIERS[grade].iter().find(|x| x.0 == tier).map(|x| x.1)
 }
 
-/// One temper's deck and play (`iliacPatrons.js ILIAC_TEMPERS`).
+/// One temper's deck and play (`src/systems/iliac/iliacPatrons.js ILIAC_TEMPERS`).
 #[derive(Debug)]
 pub struct Temper {
     /// The tags he builds round.
@@ -56,7 +56,7 @@ pub struct Temper {
     pub veil: f64,
 }
 
-/// `iliacPatrons.js ILIAC_TEMPERS`, by name (`tight` for one it does not know).
+/// `src/systems/iliac/iliacPatrons.js ILIAC_TEMPERS`, by name (`tight` for one it does not know).
 pub fn temper_of(name: &str) -> &'static Temper {
     static TIGHT: Temper = Temper {
         tags: &["knight", "temple", "priest", "guild", "noble"],
@@ -89,7 +89,7 @@ pub fn temper_of(name: &str) -> &'static Temper {
     }
 }
 
-/// `iliacPatrons.js TEMPER_UPGRADES`.
+/// `src/systems/iliac/iliacPatrons.js TEMPER_UPGRADES`.
 pub fn temper_upgrades(name: &str) -> &'static [&'static str] {
     match name {
         "loose" => &["hircine", "werewolf", "orc-shaman", "dragonling"],
@@ -125,7 +125,7 @@ const BOSS_IDS: [&str; 22] = [
     "spectre-of-lysandus",
 ];
 
-/// `iliacPatrons.js iliacGrade`: the tavern's grade by its building's quality (0 a village, 1 a town, 2 a city).
+/// `src/systems/iliac/iliacPatrons.js iliacGrade`: the tavern's grade by its building's quality (0 a village, 1 a town, 2 a city).
 pub fn iliac_grade(quality: &Value) -> u8 {
     let n = to_number(Some(quality));
     let n = if n.is_nan() || n == 0.0 { 1.0 } else { n };
@@ -139,7 +139,7 @@ pub fn iliac_grade(quality: &Value) -> u8 {
     }
 }
 
-/// `iliacPatrons.js seededUnit`: mulberry32, a [0, 1) source off a seed.
+/// `src/systems/iliac/iliacPatrons.js seededUnit`: mulberry32, a [0, 1) source off a seed.
 pub fn seeded_unit(seed: f64) -> impl FnMut() -> f64 {
     let mut a = crate::js::to_uint32(seed);
     move || {
@@ -159,7 +159,7 @@ fn card(id: &str) -> &'static Card {
     card_by_id(id).expect("a regular's cards are the catalog's")
 }
 
-/// `iliacPatrons.js patronDeck`: a regular's thirty ids, sorted; the same seed, temper and grade build the same deck.
+/// `src/systems/iliac/iliacPatrons.js patronDeck`: a regular's thirty ids, sorted; the same seed, temper and grade build the same deck.
 pub fn patron_deck(seed: f64, temper: &str, grade: f64) -> Vec<String> {
     let g = grade_of(grade);
     let tp = if ILIAC_TEMPER_NAMES.contains(&temper) { temper } else { "tight" };
@@ -281,7 +281,7 @@ pub fn patron_deck(seed: f64, temper: &str, grade: f64) -> Vec<String> {
     deck
 }
 
-/// `iliacPatrons.js boardScore` on a view's numbers: each holding's `[p0, p1]` power as seat `p` sees it, whether the
+/// `src/systems/iliac/iliacPatrons.js boardScore` on a view's numbers: each holding's `[p0, p1]` power as seat `p` sees it, whether the
 /// game is over, and its turn.
 pub fn board_score(power: &[[i64; 2]], over: bool, turn: i64, p: usize, t: &Temper) -> f64 {
     let (mut s, mut held, mut mine) = (0.0, 0, 0.0);
@@ -342,7 +342,7 @@ fn trial(st: &GameState, p: usize, plays: &[Play], t: &Temper) -> f64 {
     s
 }
 
-/// `iliacPatrons.js patronPlays`: a regular's plays for this turn, a play at a time; `unit` is the table's [0, 1)
+/// `src/systems/iliac/iliacPatrons.js patronPlays`: a regular's plays for this turn, a play at a time; `unit` is the table's [0, 1)
 /// source, drawn only for a slip.
 pub fn patron_plays(st: &GameState, p: usize, temper: &str, grade: f64, unit: &mut dyn FnMut() -> f64) -> Vec<Play> {
     let t = temper_of(temper);
@@ -387,7 +387,7 @@ pub fn patron_plays(st: &GameState, p: usize, temper: &str, grade: f64, unit: &m
     chosen
 }
 
-/// `iliacPatrons.js forfeitCard`: the card a beaten regular pays, drawn off the table's source.
+/// `src/systems/iliac/iliacPatrons.js forfeitCard`: the card a beaten regular pays, drawn off the table's source.
 pub fn forfeit_card(deck: &Value, unit: &mut dyn FnMut() -> f64) -> Value {
     match deck.as_array() {
         Some(d) if !d.is_empty() => {
@@ -398,7 +398,7 @@ pub fn forfeit_card(deck: &Value, unit: &mut dyn FnMut() -> f64) -> Value {
     }
 }
 
-/// `iliacPatrons.js patronDeckSound`: the rules' law, and no tier past the grade's.
+/// `src/systems/iliac/iliacPatrons.js patronDeckSound`: the rules' law, and no tier past the grade's.
 pub fn patron_deck_sound(deck: &Value, grade: f64) -> bool {
     if deck_valid(deck).is_some() {
         return false;

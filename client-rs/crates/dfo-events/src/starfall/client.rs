@@ -86,7 +86,7 @@ pub struct Mine {
     pub hb: f64,
     pub mf: bool,
 }
-/// The word this player says at a star (`net/wire.js validStarIn`'s shape).
+/// The word this player says at a star (`src/net/wire.js validStarIn`'s shape).
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 pub struct StarWord {
     pub n: f64,

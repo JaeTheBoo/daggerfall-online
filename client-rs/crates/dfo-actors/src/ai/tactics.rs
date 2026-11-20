@@ -2,8 +2,8 @@
 //!
 //! The brain itself (token boards, the ring, kiting, the wind-up and landing machine, `tacticsStep`) runs the
 //! foes a page hosts and mutates their AI objects in place; it is the host port's, and a CLIENT-DECIDES item
-//! (tactics.js:497). What is here is what the target bar and the glint show (`poise_track`, `foe_glint`), the poise
-//! meter's fill (tactics.js:316) and the cowardice table.
+//! (src/ai/tactics.js:497). What is here is what the target bar and the glint show (`poise_track`, `foe_glint`), the poise
+//! meter's fill (src/ai/tactics.js:316) and the cowardice table.
 
 use super::foe_blows::{BLOW_COLOR, BLOW_STALE};
 use super::tells::{self, TellFoe};
@@ -43,7 +43,7 @@ pub const STALE: f64 = 1.5;
 
 /// `COWARD_CLASSES`: Mage, Sorcerer, Healer, Bard, Burglar, Acrobat, Thief.
 pub const COWARD_CLASSES: [i64; 7] = [128, 131, 132, 134, 135, 137, 138];
-/// The base table's Animal-affinity kinds (enemyBasics.js): Rat, Giant Bat, Grizzly Bear, Sabertooth Tiger, Spider,
+/// The base table's Animal-affinity kinds (src/characters/enemy/enemyBasics.js): Rat, Giant Bat, Grizzly Bear, Sabertooth Tiger, Spider,
 /// Giant Scorpion.
 const ANIMALS: [i64; 6] = [0, 3, 4, 5, 6, 20];
 
@@ -52,7 +52,7 @@ pub fn is_coward(mobile_id: i64) -> bool {
     COWARD_CLASSES.contains(&mobile_id) || ANIMALS.contains(&mobile_id)
 }
 
-/// The foes' own clock (tacticsClock.js): ticked by the hosts with the foe step, never the wall's.
+/// The foes' own clock (src/ai/tacticsClock.js): ticked by the hosts with the foe step, never the wall's.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct TacticsClock {
     t: f64,

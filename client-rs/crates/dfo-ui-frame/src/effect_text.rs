@@ -1,6 +1,6 @@
 //! The cosmetic effects' words and inks (`src/ui/effectText.js`): each kill, portal and mount effect's name, what it
 //! looks like, its slot's name, and the colour and glow a card writes its name in. Which effects exist and who holds
-//! them is the effect law's (net/effectLaw.js); `effects_held_of` here only filters a held list by it.
+//! them is the effect law's (src/net/effectLaw.js); `effects_held_of` here only filters a held list by it.
 
 /// `effectName(slot, key)`: the key itself when unknown.
 pub fn effect_name(slot: &str, key: &str) -> String {
@@ -80,7 +80,7 @@ pub fn kind_ink(kind: &str) -> (&'static str, &'static str) {
     }
 }
 
-/// `effectsHeldOf(held)`: each slot's held keys the law knows (`known(slot, key)`, effectLaw.js `effectOf`).
+/// `effectsHeldOf(held)`: each slot's held keys the law knows (`known(slot, key)`, src/net/effectLaw.js `effectOf`).
 pub fn effects_held_of(
     slots: &[&str],
     held: &dyn Fn(&str) -> Vec<String>,

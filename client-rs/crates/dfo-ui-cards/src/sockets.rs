@@ -1,4 +1,4 @@
-//! A socketed piece's gem wells and the gem chooser (socketWells.js). Which gems an item holds, their lines and
+//! A socketed piece's gem wells and the gem chooser (src/ui/socketWells.js). Which gems an item holds, their lines and
 //! names are the loot rules' (dfo-scenerules: socketsOf, gemLine, affixLabel, gemGrade); this file draws the wells
 //! and answers presses as [`SocketRequest`]s. Setting or shattering a gem is the server's.
 

@@ -144,12 +144,12 @@ impl MeshBuilder {
         }
     }
 
-    /// The number of position values so far, per group (capitalShapes.js translated's mark).
+    /// The number of position values so far, per group (src/world/capitalShapes.js translated's mark).
     pub fn mark(&self) -> Vec<usize> {
         self.groups.iter().map(|g| g.positions.len()).collect()
     }
 
-    /// capitalShapes.js translated: everything added since `mark`, moved by (x, y, z).
+    /// src/world/capitalShapes.js translated: everything added since `mark`, moved by (x, y, z).
     pub fn shift_since(&mut self, mark: &[usize], x: f64, y: f64, z: f64) {
         for (k, g) in self.groups.iter_mut().enumerate() {
             let mut i = mark.get(k).copied().unwrap_or(0);
@@ -179,7 +179,7 @@ impl MeshBuilder {
     }
 }
 
-/// capitalShapes.js translated: what `f` adds to `mb`, moved by (x, y, z).
+/// src/world/capitalShapes.js translated: what `f` adds to `mb`, moved by (x, y, z).
 pub fn translated(mb: &mut MeshBuilder, x: f64, y: f64, z: f64, f: impl FnOnce(&mut MeshBuilder)) {
     let mark = mb.mark();
     f(mb);
@@ -231,7 +231,7 @@ pub const CAPITAL_TEXEL_METRES: f64 = 1.6;
 const TIE: f64 = 1e-3;
 const RANK: [u8; 3] = [1, 0, 2];
 
-/// capitalShapes.js flatTriangles: the triangles a tree's cut picture covers (their own coordinates kept).
+/// src/world/capitalShapes.js flatTriangles: the triangles a tree's cut picture covers (their own coordinates kept).
 pub fn flat_triangles(m: &Model) -> Option<Vec<bool>> {
     let cut = |s: &Sub| s.tex[0] == CAPITAL_ARCHIVE && CAPITAL_CUT_RECORDS.contains(&s.tex[1]);
     if !m.sub_meshes.iter().any(cut) {

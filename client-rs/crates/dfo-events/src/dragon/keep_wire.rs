@@ -7,7 +7,7 @@ use super::keep::{DRAGON_COME_MS, DRAGON_LEAVE_MS, DRAGON_NAME_MAX};
 use crate::js::round;
 use crate::raid::util::utf16_len;
 
-/// `wire.js POSE_BOUND` (WORLD_PIXEL_BOUND pixels of PIXEL_UNITS) and `POSE_Y_BOUND`.
+/// `src/net/wire.js POSE_BOUND` (WORLD_PIXEL_BOUND pixels of PIXEL_UNITS) and `POSE_Y_BOUND`.
 pub const POSE_BOUND: f64 = 8192.0 * 32768.0;
 pub const POSE_Y_BOUND: f64 = 1e5;
 
@@ -18,7 +18,7 @@ fn r4(v: f64) -> f64 {
     round(v * 10000.0) / 10000.0
 }
 
-/// `wire.js sanitizeLabel(text, max)` with the filter: printable ASCII, spaces collapsed, trimmed, cut, and '' when
+/// `src/net/wire.js sanitizeLabel(text, max)` with the filter: printable ASCII, spaces collapsed, trimmed, cut, and '' when
 /// the name filter refuses it.
 pub fn sanitize_label(text: &str, max: usize) -> String {
     let kept: String = text.chars().filter(|c| (' '..='~').contains(c)).collect();

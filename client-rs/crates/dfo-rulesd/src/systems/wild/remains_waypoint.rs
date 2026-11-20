@@ -1,6 +1,6 @@
 //! `src/systems/wild/wildRemainsWaypoint.js`: the map's mark on a fallen player's remains and the dungeon "mine" kept
 //! across a reload - what is written, what a stored text reads back as, and when the mark is due to go. The storage
-//! (`appStorage`) and the map's waypoints (`mapWaypoints.js`) are the host's: these read and write their texts.
+//! (`appStorage`) and the map's waypoints (`src/systems/map/mapWaypoints.js`) are the host's: these read and write their texts.
 
 use serde_json::{json, Value};
 

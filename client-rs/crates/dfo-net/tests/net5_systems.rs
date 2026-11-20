@@ -83,7 +83,7 @@ fn kind(r: &UiRoute) -> Option<K> {
 fn every_systems_press_has_its_route() {
     use K::*;
     let table: &[(&str, &str, &[&str], K)] = &[
-        // ProfRequest (profPages.js)
+        // ProfRequest (src/ui/professions/profPages.js)
         ("professions", "None", &[], W),
         ("professions", "Close", &[], W),
         ("professions", "Choose", &["profession=smithing", "rank=2", "spec=edge", "trial=false"], L),
@@ -98,20 +98,20 @@ fn every_systems_press_has_its_route() {
         ("professions", "ActPress", &["station=forge"], L),
         ("professions", "SetDown", &["station=forge"], L),
         ("professions", "MasterGo", &["station=forge", "recipe=dagger", "lines=[\"a\", \"b\"]"], L),
-        // CollRequest (collections/wardrobePart.js)
+        // CollRequest (src/ui/collections/wardrobePart.js)
         ("collections", "None", &[], W),
         ("collections", "Part", &["2"], W),
         ("collections", "Wear", &["kind=Title", "key=sprout"], A),
         ("collections", "Wear", &["kind=Armory", "key=nowhere"], R),
         ("collections", "Retry", &[], A),
         ("collections", "Close", &[], W),
-        // WardrobeRequest (wardrobe/wardrobeWindow.js)
+        // WardrobeRequest (src/ui/wardrobe/wardrobeWindow.js)
         ("wardrobe", "None", &[], W),
         ("wardrobe", "Try", &["piece=0", "look=Some(2)"], W),
         ("wardrobe", "Wear", &["piece=0", "look=2"], L),
         ("wardrobe", "Clear", &["piece=0"], L),
         ("wardrobe", "Close", &[], W),
-        // ReforgeRequest (reforgeWindow.js), the guild's and the temple's
+        // ReforgeRequest (src/ui/reforgeWindow.js), the guild's and the temple's
         ("reforge", "None", &[], W),
         ("reforge", "Page", &["Imbue"], W),
         ("reforge", "Pick", &["page=Reforge", "row=1"], W),
@@ -119,7 +119,7 @@ fn every_systems_press_has_its_route() {
         ("reforge", "Close", &[], W),
         ("lift", "Press", &["page=Lift", "at=Row"], L),
         ("lift", "Page", &["Lift"], W),
-        // DecorRequest (decorPanel.js over decorTool.js)
+        // DecorRequest (src/ui/decorPanel.js over src/scenes/decor/decorTool.js)
         ("decor", "None", &[], W),
         ("decor", "Start", &[], L),
         ("decor", "Mode", &["Room"], W),
@@ -130,7 +130,7 @@ fn every_systems_press_has_its_route() {
         ("decor", "Bar", &["Place"], L),
         ("decor", "Slot", &["4"], L),
         ("decor", "Close", &[], L),
-        // RestRequest (restWindow.js)
+        // RestRequest (src/ui/restWindow.js)
         ("rest", "None", &[], W),
         ("rest", "RestWhile", &["warned=false"], L),
         ("rest", "RestHealed", &["warned=true"], L),
@@ -140,7 +140,7 @@ fn every_systems_press_has_its_route() {
         ("rest", "StopChannel", &["snuff=true"], L),
         ("rest", "Close", &[], L),
         ("rest", "Finished", &[], L),
-        // BountyRequest (bounty/bountyWindow.js), and the payday notice
+        // BountyRequest (src/ui/bounty/bountyWindow.js), and the payday notice
         ("bounty", "None", &[], W),
         ("bounty", "Pick", &[], W),
         ("bounty", "Take", &["b:1:2:3"], L),
@@ -150,18 +150,18 @@ fn every_systems_press_has_its_route() {
         ("bounty", "DropMark", &["m:1"], L),
         ("bounty", "Close", &[], W),
         ("payday", "Close", &[], W),
-        // QlRequest (questlines/qlJournal.js)
+        // QlRequest (src/ui/questlines/qlJournal.js)
         ("questlines", "None", &[], W),
         ("questlines", "Select", &["1"], W),
         ("questlines", "Take", &["offer=o-1", "index=2"], L),
         ("questlines", "Close", &[], W),
-        // the Revenants page and FateRequest (revenant/revenantFateView.js)
+        // the Revenants page and FateRequest (src/ui/revenant/revenantFateView.js)
         ("revenants", "Close", &[], W),
         ("fate", "None", &[], W),
         ("fate", "Pick", &["Some(\"spare\")"], W),
         ("fate", "Choose", &["spare"], L),
         ("fate", "Leave", &[], L),
-        // GrowthRequest (growth/growthTab.js, specGuide.js)
+        // GrowthRequest (src/ui/growth/growthTab.js, src/ui/growth/specGuide.js)
         ("growth", "None", &[], W),
         ("growth", "Section", &["Level"], W),
         ("growth", "OpenLevel", &[], L),
@@ -173,7 +173,7 @@ fn every_systems_press_has_its_route() {
         ("growth", "Reset", &["Combat"], L),
         ("growth", "Swap", &["out=3", "inn=9"], L),
         ("growth", "Close", &[], W),
-        // LegacyRequest (legacy/legacyModelChoice.js, legacySuccession.js, legacyDoor.js)
+        // LegacyRequest (src/ui/legacy/legacyModelChoice.js, src/ui/legacy/legacySuccession.js, src/ui/legacy/legacyDoor.js)
         ("legacy", "None", &[], W),
         ("legacy", "Model", &["bloodline"], L),
         ("legacy", "End", &[], L),

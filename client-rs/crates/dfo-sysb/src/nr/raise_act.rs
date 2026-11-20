@@ -39,7 +39,7 @@ pub fn told_pass(before: &[Value], now: &[Value], primary: &[f64]) -> Vec<Raised
     out
 }
 
-/// `notKept(why)`: the realm did not keep the ask (`offline`, or one of actKinds.js `ACT_NOT_KEPT`).
+/// `notKept(why)`: the realm did not keep the ask (`offline`, or one of src/net/realm/actKinds.js `ACT_NOT_KEPT`).
 pub fn not_kept(why: Option<&str>) -> bool {
     why.is_some_and(|w| w == "offline" || super::realm_acts::ACT_NOT_KEPT.contains(&w))
 }

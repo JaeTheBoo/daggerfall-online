@@ -1,4 +1,4 @@
-//! The recap's numbers as the breach's director counts them (`net/eliteGates/egTally.js`): each member's part in a
+//! The recap's numbers as the breach's director counts them (`src/net/eliteGates/egTally.js`): each member's part in a
 //! Court (its damage chart at the lord's fall) and each member's damage and healing over the whole breach. The breach
 //! record is the JSON the director keeps; these laws change it in place as the JS does.
 

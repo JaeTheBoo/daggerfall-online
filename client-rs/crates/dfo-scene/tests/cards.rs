@@ -188,7 +188,7 @@ fn cards_match_the_js() {
         got.insert(k.to_string(), v);
     };
 
-    // cardMotion.js
+    // src/world/card/cardMotion.js
     let seeds: [&[i64]; 7] =
         [&[], &[0], &[1, 2, 3], &[4000000000, 5, 0, 1], &[-1, 90], &[123456789, 2, 3, 100], &[7, 8, 200]];
     put("hashSeed", json!(seeds.iter().map(|x| m::hash_seed(x)).collect::<Vec<u32>>()));
@@ -282,7 +282,7 @@ fn cards_match_the_js() {
             .collect::<Vec<_>>()),
     );
 
-    // cardTables.js
+    // src/world/card/cardTables.js
     put("seatFloorOk", json!([0.0, 0.66, 0.67, 1.0, 2.0, 2.01, f64::INFINITY, f64::NAN, -1.0].map(t::seat_floor_ok)));
     let yt = [[0.0, 0.0, 1.0, 1.0], [0.0, 0.0, -1.0, 0.0], [2.0, 3.0, 2.0, 3.0], [1.0, -1.0, -4.0, 5.0]];
     put("yawToward", json!(f64s(&yt.map(|a| t::yaw_toward(a[0], a[1], a[2], a[3])))));
@@ -330,7 +330,7 @@ fn cards_match_the_js() {
             .map(|[x, z]| [idx(t::nearest_free_seat(&s0, x, z, &[])), idx(t::nearest_free_seat(&s0, x, z, &[0, 2]))])),
     );
 
-    // cardTableProp.js
+    // src/world/card/cardTableProp.js
     put(
         "prop",
         json!([p::FELT_RECORD, p::GOLD_FELT_RECORD].map(|felt| {
@@ -361,7 +361,7 @@ fn cards_match_the_js() {
         json!(f64s(&[(0, 0, 1), (63, 63, 3), (-5, 7, 2), (1000, -3, 1)].map(|(x, y, s)| p::texel_noise(x, y, s)))),
     );
 
-    // cardHand.js
+    // src/world/card/cardHand.js
     put("faceTheEye", json!(f32s(&h::face_the_eye())));
     put("views", want["views"].clone());
     let held_cfg: [(usize, f64, f64, f64); 5] =
@@ -439,7 +439,7 @@ fn cards_match_the_js() {
     let base = h::held_matrices(&views[1], 2, 0.5, 0.0, 1.0).unwrap()[1];
     put("squeezeMatrix", json!(mats(&[-0.5, 0.0, 0.4, 1.0, 3.0].map(|s| h::squeeze_matrix(&base, s)))));
 
-    // cardScene.js
+    // src/world/card/cardScene.js
     put("places", json!(f64s(&place_nums(&places))));
     put(
         "placesTurned",
@@ -481,7 +481,7 @@ fn cards_match_the_js() {
     put("evenings", json!(evenings));
     put("script", script.clone());
 
-    // cardRegulars.js
+    // src/world/card/cardRegulars.js
     put("nativeHere", Value::Null);
     let mut looks = Vec::new();
     for seed in SEEDS {

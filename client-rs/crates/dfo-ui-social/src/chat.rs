@@ -24,9 +24,9 @@ pub const CHAT_LIST_MIN: f64 = 80.0;
 pub const CHAT_LIST_MAX_VH: f64 = 75.0;
 /// The friends panel's width, which the chat measures itself against ([`chat_fit`]).
 pub const SOCIAL_PANEL_WIDTH: f64 = 360.0;
-/// `net/wire.js CHAT_MAX`: the field's bound, in characters.
+/// `src/net/wire.js CHAT_MAX`: the field's bound, in characters.
 pub const CHAT_MAX: usize = 240;
-/// `net/chat.js CHAT_FIND_MAX`.
+/// `src/net/chat.js CHAT_FIND_MAX`.
 pub const CHAT_FIND_MAX: usize = 32;
 /// The box's place on the screen (`.dfchat` left and top).
 pub const CHAT_LEFT: f64 = 14.0;
@@ -105,7 +105,7 @@ pub fn roster_title(total: usize, label: &str) -> String {
     format!("{label} \u{2014} {total}")
 }
 
-/// One row of `net/chat.js CHAT_TABS`: id, label and the hint a hover gives.
+/// One row of `src/net/chat.js CHAT_TABS`: id, label and the hint a hover gives.
 pub const CHAT_TABS: [(&str, &str, &str); 8] = [
     ("world", "World", "Everyone online"),
     ("region", "Region", "Everyone in your region"),
@@ -234,7 +234,7 @@ pub struct RosterRow {
     pub guild: String,
 }
 
-/// Who is online (`net/roster.js rosterRows`): the drawn rows, every player the search may read, the count and its word.
+/// Who is online (`src/net/roster.js rosterRows`): the drawn rows, every player the search may read, the count and its word.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Roster {
     pub rows: Vec<RosterRow>,
@@ -243,7 +243,7 @@ pub struct Roster {
     pub label: String,
 }
 
-/// An action a roster row offers for a peer (`net/social.js actionsFor`), with the reason a refused one gives.
+/// An action a roster row offers for a peer (`src/net/social.js actionsFor`), with the reason a refused one gives.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct RowAction {
     pub label: String,
@@ -251,7 +251,7 @@ pub struct RowAction {
     pub why: String,
 }
 
-/// What a spoken line's menu row asks for (chatSafetyHost.js `lineActions`). `sub` is the line's account.
+/// What a spoken line's menu row asks for (src/scenes/chatSafetyHost.js `lineActions`). `sub` is the line's account.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LinePress {
     Report {
@@ -499,7 +499,7 @@ pub const INK: [f64; 4] = [0x0e as f64 / 255.0, 0x10 as f64 / 255.0, 0x13 as f64
 /// The badge on the Social button.
 pub const BADGE_RED: [f64; 4] = [0xc8 as f64 / 255.0, 0x50 as f64 / 255.0, 0x3c as f64 / 255.0, 1.0];
 
-/// `chatColours.js`: a name's ink, a channel's colour and the kinds that keep their own.
+/// `src/ui/chatColours.js`: a name's ink, a channel's colour and the kinds that keep their own.
 fn name_ink(line: &ChatLine) -> [f64; 4] {
     hex(if line.mine { 0xe8cf86 } else { 0xf4b86c })
 }

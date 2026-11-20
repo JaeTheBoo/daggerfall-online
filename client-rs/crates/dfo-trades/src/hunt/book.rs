@@ -43,7 +43,7 @@ pub enum HuntAsk {
 }
 
 impl HuntAsk {
-    /// The request's body, as accountClient.js `accountHunt` posts it.
+    /// The request's body, as src/net/accountClient.js `accountHunt` posts it.
     pub fn body(&self) -> Value {
         match self {
             HuntAsk::State { character } => json!({ "character": character }),

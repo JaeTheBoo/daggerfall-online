@@ -15,7 +15,7 @@ use crate::account_routes as ar;
 /// What the dfo-ui-systems routes read beyond the press.
 #[derive(Debug, Default)]
 pub struct SystemsBooks {
-    /// The title the account wears (accountFlow.js `wardrobe.title`); pressing it again takes it off.
+    /// The title the account wears (src/ui/accountFlow.js `wardrobe.title`); pressing it again takes it off.
     pub title: Option<String>,
     /// The aura worn (`wardrobe.aura`).
     pub aura: Option<String>,
@@ -23,9 +23,9 @@ pub struct SystemsBooks {
     pub icon: Option<String>,
     /// The glyphs hidden (`wardrobe.glyphsOff`): pressing one shows it again.
     pub glyphs_off: Vec<String>,
-    /// Each armory piece's slot, by piece key (armoryLaw.js `armoryPieceOf(key).slot`).
+    /// Each armory piece's slot, by piece key (src/net/armoryLaw.js `armoryPieceOf(key).slot`).
     pub armory_slot: HashMap<String, String>,
-    /// The piece worn in each slot, by slot (armoryLaw.js `armoryKitPieces(wardrobe.armory)`).
+    /// The piece worn in each slot, by slot (src/net/armoryLaw.js `armoryKitPieces(wardrobe.armory)`).
     pub armory_worn: HashMap<String, String>,
 }
 
@@ -101,7 +101,7 @@ pub(super) fn account<E>(r: Result<super::Ask, E>) -> UiRoute {
     r.map_or(UiRoute::Refused, UiRoute::Account)
 }
 
-/// wardrobePart.js wearPress over accountFlow.js: pressing what is worn takes it off (a glyph hidden is shown), the
+/// src/ui/collections/wardrobePart.js wearPress over src/ui/accountFlow.js: pressing what is worn takes it off (a glyph hidden is shown), the
 /// armory's piece in its own slot.
 fn wear(a: &Args, b: &SystemsBooks) -> UiRoute {
     let (Some(kind), Some(key)) = (a.named("kind"), a.named("key")) else { return UiRoute::Refused };

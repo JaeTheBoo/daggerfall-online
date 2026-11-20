@@ -82,7 +82,7 @@ pub struct TextureState {
     pub ve_worn: bool,
     /// Vanilla Enhanced's installed version.
     pub ve_version: Option<String>,
-    /// What stands in Classic's way now (vanillaEnhanced.js classicBlocked), or none.
+    /// What stands in Classic's way now (src/systems/vanillaEnhanced/vanillaEnhanced.js classicBlocked), or none.
     pub classic_blocked: Option<String>,
 }
 

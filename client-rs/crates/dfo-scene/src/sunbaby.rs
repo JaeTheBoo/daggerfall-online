@@ -11,7 +11,7 @@ use std::f64::consts::PI;
 
 pub type Rgb = [f64; 3];
 
-/// The live event this draws (net/wire.js LIVE_EVENTS).
+/// The live event this draws (src/net/wire.js LIVE_EVENTS).
 pub const SUNBABY_EVENT: &str = "sunbaby";
 /// Real seconds the sun takes to rise on a player watching the event begin, and to set as it ends.
 pub const SUNBABY_FADE_S: f64 = 8.0;
@@ -119,7 +119,7 @@ fn mix3(a: Rgb, b: Rgb, t: f64) -> Rgb {
     [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
 }
 
-/// dreadSky.js slotHash: one hash for the shared clock's slot (its int32).
+/// src/world/dreadSky.js slotHash: one hash for the shared clock's slot (its int32).
 pub fn slot_hash(slot: f64) -> u32 {
     let mut h = (slot as i64 as u32).wrapping_mul(0x9e3779b1) ^ 0x7f4a7c15;
     h = (h ^ (h >> 15)).wrapping_mul(0x85ebca6b);

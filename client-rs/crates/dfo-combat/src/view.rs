@@ -65,7 +65,7 @@ pub fn is_pistolet_type(t: i64) -> bool {
     matches!(t, T::PISTOLET | T::PISTOLET_MAGIC)
 }
 
-/// WeaponBasics' Alignment (combat/weapon/weaponAlign.js ALIGN).
+/// WeaponBasics' Alignment (src/combat/weapon/weaponAlign.js ALIGN).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum Align {
     /// AlignLeft (0).
@@ -168,9 +168,9 @@ pub const WERECREATURE_ANIMS: [WeaponAnim; 7] = [
     a(5, 5, 20.0, L, 0.0),
     a(6, 5, 20.0, L, 0.2),
 ];
-/// The Thunderlock's strip frames (gun/thunderlockStrip.js).
+/// The Thunderlock's strip frames (src/combat/gun/thunderlockStrip.js).
 pub const THUNDERLOCK_STRIP_FRAMES: i64 = 7;
-/// The Pistolet's strip frames (gun/pistolStrip.js).
+/// The Pistolet's strip frames (src/combat/gun/pistolStrip.js).
 pub const PISTOL_STRIP_FRAMES: i64 = 6;
 
 const fn gun_anims(n: i64) -> [WeaponAnim; 7] {
@@ -213,7 +213,7 @@ pub fn plain_weapon_type(t: i64) -> i64 {
     }
 }
 
-/// The states a left-handed view mirrors (fpsWeapon.js FLIP_STATES).
+/// The states a left-handed view mirrors (src/combat/fpsWeapon.js FLIP_STATES).
 pub const FLIP_STATES: [WeaponState; 3] = [WeaponState::Idle, WeaponState::StrikeDown, WeaponState::StrikeUp];
 /// The classic design surface's width.
 pub const NATIVE_W: f64 = 320.0;
@@ -293,7 +293,7 @@ pub fn weapon_quad(
     Some(WeaponQuad { record, frame: f, rect: Rect { x, y, w, h }, alignment, mirrored: flip })
 }
 
-/// What a gun's own clock says, read from the gun's feel (combat/gun/gunFeel.js): its tick, hit frame and reload.
+/// What a gun's own clock says, read from the gun's feel (src/combat/gun/gunFeel.js): its tick, hit frame and reload.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct GunClock {
     /// GUN_TICK_SECONDS.
@@ -304,7 +304,7 @@ pub struct GunClock {
     pub reload: f64,
 }
 
-/// playerWeapon.js update's per-step reads and _tuneClassic: the machine's gates and cadence for the screen weapon
+/// src/combat/playerWeapon.js update's per-step reads and _tuneClassic: the machine's gates and cadence for the screen weapon
 /// type `t`. `bow_drawback` is the Controls/BowDrawback setting; `gun` the gun's clock, read only for a gun.
 pub fn tune_classic(
     m: &mut WeaponMachine,
@@ -377,7 +377,7 @@ impl From<Schedule> for ScheduleView {
     }
 }
 
-/// The view of machine `m` swinging weapon type `t` (playerWeapon.js strikeSchedule for its clock).
+/// The view of machine `m` swinging weapon type `t` (src/combat/playerWeapon.js strikeSchedule for its clock).
 pub fn weapon_view(
     m: &WeaponMachine,
     t: i64,

@@ -1,4 +1,4 @@
-//! sdRemnantArt.js: what the Remnant and its Echoes wear: the Echoes' gilt and silver plate, each Ending's light, and
+//! src/world/superDungeon/sdRemnantArt.js: what the Remnant and its Echoes wear: the Echoes' gilt and silver plate, each Ending's light, and
 //! the Remnant's own archive (its tells' atlas at each heat, the white heart, the husk, the back-dial's chapter ring,
 //! its hand, the rib lamps, the rim lines and the Volley's gears forming).
 
@@ -8,7 +8,7 @@ use super::realm_art::{realm_brass_art, Art};
 use super::sky_art::{numeral_cell, numeral_width, SD_HOUR_NUMERALS};
 use crate::makers::js::round;
 
-/// sdMarks.js SD_ENDINGS (the rule thread's): each Ending's id and light, in their order.
+/// src/net/superDungeon/sdMarks.js SD_ENDINGS (the rule thread's): each Ending's id and light, in their order.
 pub const SD_ENDINGS: [(&str, [f64; 3]); 6] = [
     ("daggerfall", [0.75, 0.82, 1.0]),
     ("sentinel", [1.0, 0.62, 0.22]),
@@ -165,7 +165,7 @@ pub const SD_TELL_GLOW: [f64; 3] = [0.0, 0.55, 1.0];
 pub const SD_DIAL_ART: (usize, usize) = (256, 16);
 pub const SD_LAMP_ART: (usize, usize) = (32, 4);
 
-/// The blows' colours (scenes/superDungeon/sdRemnantBlows.js SD_BLOW_COLOR's shape, linear).
+/// The blows' colours (src/scenes/superDungeon/sdRemnantBlows.js SD_BLOW_COLOR's shape, linear).
 #[derive(Clone, Copy, Debug)]
 pub struct BlowColors {
     pub stomp: [f64; 3],

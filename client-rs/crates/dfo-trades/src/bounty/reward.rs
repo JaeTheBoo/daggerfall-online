@@ -1,6 +1,6 @@
-//! The purse's words and a bounty in the quest log (`src/systems/bounty/bountyReward.js`, `bountyJournal.js`).
+//! The purse's words and a bounty in the quest log (`src/systems/bounty/bountyReward.js`, `src/systems/bounty/bountyJournal.js`).
 //!
-//! CLIENT-DECIDES: `mintBountyItem` (bountyReward.js:29) rolls the piece on the page where no home holds the rules;
+//! CLIENT-DECIDES: `mintBountyItem` (src/systems/bounty/bountyReward.js:29) rolls the piece on the page where no home holds the rules;
 //! it is not ported here (no loot generator in Rust): the home's `spoil` answer carries the piece, and the server
 //! should be the only one that mints it.
 
@@ -41,7 +41,7 @@ pub fn bounty_item_name(name: Option<&str>) -> String {
     format!("{} {n}", if an { "an" } else { "a" })
 }
 
-/// lootRarity.js `RARITIES`: each tier's label and colour.
+/// src/systems/loot/lootRarity.js `RARITIES`: each tier's label and colour.
 pub const RARITIES: [(&str, &str, &str); 7] = [
     ("common", "Common", "#e9e4d9"),
     ("magic", "Magic", "#6f9ee8"),

@@ -86,7 +86,7 @@ pub fn bound_key_name(code: Option<&str>, fallback: &dyn Fn(&str) -> String) -> 
     code.filter(|c| !c.is_empty() && !c.starts_with("Joystick")).map(|c| key_word(c, fallback))
 }
 
-/// The catalogue (systems/tutorialCatalogue.js and its seen record).
+/// The catalogue (src/systems/tutorialCatalogue.js and its seen record).
 pub trait Catalogue {
     /// `tutorialDue(id)`: popups on and the page never read.
     fn due(&self, id: &str) -> bool;

@@ -1,5 +1,5 @@
 //! The Sky Ketch's kept record and its PVS against the JS: conformance/fixtures/wrules/ketch.json
-//! (world/ketch/ketchStates.js).
+//! (src/world/ketch/ketchStates.js).
 
 mod common;
 

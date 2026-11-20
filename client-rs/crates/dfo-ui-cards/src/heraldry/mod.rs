@@ -20,7 +20,7 @@ use dfo_scene::naval::flag::{heraldry_ink, heraldry_of, Arms, HERALDRY_COLOURS, 
 use dfo_ui::image::UiImage;
 use serde_json::Value;
 
-/// heraldryLaw.js HERALDRY_COLOURS' names and hexes, in [`HERALDRY_COLOURS`]' order.
+/// src/net/heraldryLaw.js HERALDRY_COLOURS' names and hexes, in [`HERALDRY_COLOURS`]' order.
 const COLOUR_ROWS: [(&str, &str); 16] = [
     ("Azure", "#3b6fd8"),
     ("Crimson", "#b3262e"),

@@ -1,8 +1,8 @@
 //! The small game tables the town's modules read, ported as constants (`conformance/society_town.fixture.mjs` checks
-//! each against the JS): the building types (world/buildingNames.js), the class and creature numbers
-//! (characters/mobile/mobileTypes.js), the navgrid's cell (world/city/cityNavigation.js), the guilds' factions
-//! (guilds.js, guildVariants.js), the name banks (nameHelper.js), the theatres (worldGrid.js, mapsTables.js) and the
-//! holidays (holidayTables.js).
+//! each against the JS): the building types (src/world/buildingNames.js), the class and creature numbers
+//! (src/characters/mobile/mobileTypes.js), the navgrid's cell (src/world/city/cityNavigation.js), the guilds' factions
+//! (src/systems/guild/guilds.js, src/systems/guild/guildVariants.js), the name banks (src/characters/nameHelper.js), the theatres (src/world/worldWide/worldGrid.js, src/formats/mapsTables.js) and the
+//! holidays (src/systems/holidayTables.js).
 
 /// `BUILDING_TYPES`, the ones the town reads.
 pub mod building {
@@ -109,7 +109,7 @@ pub const THEATRE_KEYS: [&str; 10] = [
     "BlackMarsh",
     "Imperial",
 ];
-/// The Bay's regions, and the provinces' after them (mapsTables.js BAY_REGION_COUNT, PROVINCE_REGION_NAMES).
+/// The Bay's regions, and the provinces' after them (src/formats/mapsTables.js BAY_REGION_COUNT, PROVINCE_REGION_NAMES).
 pub const BAY_REGION_COUNT: f64 = 62.0;
 pub const PROVINCE_REGIONS: f64 = 9.0;
 

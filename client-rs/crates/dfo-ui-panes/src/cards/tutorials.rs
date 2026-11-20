@@ -3,7 +3,7 @@
 //! reads on the right: the popups' switch, Show all again and Mark all read over it, then its title between wing
 //! rules, its group and trigger, its paragraphs, its diamond-marked points, and Previous / Next.
 //!
-//! The catalogue, the pages read and the popups' switch are the host's (`systems/tutorials.js`, with the bound keys
+//! The catalogue, the pages read and the popups' switch are the host's (`src/systems/tutorials.js`, with the bound keys
 //! already filled into the words); a press that changes them goes out as a [`TutorialsRequest`].
 use std::collections::HashSet;
 

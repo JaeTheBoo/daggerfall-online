@@ -13,7 +13,7 @@ use dfo_sysb::nr::portal_stone::{
 
 use crate::js::{is_js_space, number_to_string};
 
-/// `SPLIT_INPUT_MAX` (itemTransfer.js): the count field's most characters.
+/// `SPLIT_INPUT_MAX` (src/systems/item/itemTransfer.js): the count field's most characters.
 pub const SPLIT_INPUT_MAX: f64 = 8.0;
 
 /// `portalCountField(max)`: the split popup's field, seeded with one - never the most.
@@ -25,7 +25,7 @@ pub struct CountField {
     pub label: String,
 }
 
-/// `HOW_MANY_ITEMS(max)` (itemTransfer.js): the split popup's words.
+/// `HOW_MANY_ITEMS(max)` (src/systems/item/itemTransfer.js): the split popup's words.
 pub fn how_many_items(max: f64) -> String {
     format_text("Pick how many items (max {0})?", &[&number_to_string(max)])
 }
@@ -34,7 +34,7 @@ pub fn portal_count_field(max: f64) -> CountField {
     CountField { numeric: true, max_characters: SPLIT_INPUT_MAX, initial: "1", label: how_many_items(max) }
 }
 
-/// `parseSplitAmount(text, max)` (itemTransfer.js): `int.TryParse`'s shape (a sign and digits inside white space),
+/// `parseSplitAmount(text, max)` (src/systems/item/itemTransfer.js): `int.TryParse`'s shape (a sign and digits inside white space),
 /// then a whole count from 1 to `max`; else None, and nothing moves.
 pub fn parse_split_amount(text: &str, max: f64) -> Option<f64> {
     let t = text.trim_matches(is_js_space);

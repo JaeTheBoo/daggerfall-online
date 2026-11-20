@@ -1,4 +1,4 @@
-//! The sigil rolls a won list takes (`src/systems/sigil/sigil.js` rollSigil, `sigilSets.js` rollSetSigil and
+//! The sigil rolls a won list takes (`src/systems/sigil/sigil.js` rollSigil, `src/systems/sigil/sigilSets.js` rollSetSigil and
 //! rollSetJoin): the minimum the ladder's door needs, over `dfo_items`' sigil tables.
 
 use dfo_items::lawdata::LawData;

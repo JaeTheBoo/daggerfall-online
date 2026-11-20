@@ -14,7 +14,7 @@ pub const CAST_SPEED_PIVOT: f64 = 50.0;
 pub const CAST_SPEED_SPAN: f64 = 200.0;
 pub const CAST_RATE_MIN: f64 = 0.5;
 pub const CAST_RATE_MAX: f64 = 2.0;
-/// An attribute's most (statMods.js MAX_STAT_VALUE).
+/// An attribute's most (src/systems/statMods.js MAX_STAT_VALUE).
 const MAX_STAT_VALUE: f64 = 100.0;
 
 /// The step the spell leaves the hands on.

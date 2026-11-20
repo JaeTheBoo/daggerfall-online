@@ -19,7 +19,7 @@ pub const PACK_SPACING: f64 = 6.0;
 pub const CAMP_ALERT_RADIUS: f64 = CAMP_SPACING * 3.0;
 pub const PACK_ALERT_RADIUS: f64 = PACK_SPACING * 2.0;
 pub const CAMP_WINDOW_REAL_MINUTES: f64 = 15.0;
-/// `worldTick.js` CLASSIC_MINUTES_PER_SECOND.
+/// `src/systems/worldTick.js` CLASSIC_MINUTES_PER_SECOND.
 pub const CLASSIC_MINUTES_PER_SECOND: f64 = 12.0 / 60.0;
 pub const CAMP_CHANCE: f64 = 0.05;
 pub const CAMP_CHANCE_ON_CHUNK_LOAD: f64 = 0.5;
@@ -32,7 +32,7 @@ pub fn camp_window_minutes() -> f64 {
     CAMP_WINDOW_REAL_MINUTES * 60.0 * CLASSIC_MINUTES_PER_SECOND
 }
 
-/// `mobileFactions.js` FACTIONS: the faction each mobile id groups with (SOLITARY_TYPES have none).
+/// `src/characters/mobile/mobileFactions.js` FACTIONS: the faction each mobile id groups with (SOLITARY_TYPES have none).
 const FACTIONS: [(&str, &[i64]); 8] = [
     ("BEASTPACK", &[0, 4, 5]),
     ("VERMIN", &[3, 6, 20]),

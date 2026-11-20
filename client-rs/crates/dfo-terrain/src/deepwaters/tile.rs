@@ -1,7 +1,7 @@
 //! What Deep Waters knows about one streamed pixel (src/world/deepWater/deepWaterTileData.js, the mod's
 //! DeepWaterTileData.cs): its 3 x 3 climates blended into the floor's base depth and band, whether it is
 //! ocean-connected, whether the fine bake missed its water (the local fallback), and its distance to the sea's edge.
-//! It is the [`FloorTile`] the seafloor reads. Also the cell tests deepWaterClassification.js keeps for the surface
+//! It is the [`FloorTile`] the seafloor reads. Also the cell tests src/world/deepWater/deepWaterClassification.js keeps for the surface
 //! and the cap (mapDataHasWater, mapDataFullySubmerged, the cell tests).
 //!
 //! Coordinates are pixel-local metres: lx east, lz north from the pixel's south-west corner.

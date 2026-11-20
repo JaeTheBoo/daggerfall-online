@@ -25,16 +25,16 @@ pub const DYE_UNCHANGED: f64 = 18.0;
 /// The metals' dyes, Iron..Daedric (`DYE_COLORS`): a weapon's by its material 0..9, a Repair Kit's by its metal.
 pub const METAL_DYES: [f64; 10] = [15.0, 16.0, 18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0];
 
-/// The pistolet's template and archive (systems/pistolet.js).
+/// The pistolet's template and archive (src/systems/pistolet.js).
 pub const PISTOLET_TEMPLATE: i64 = 562;
-/// The tame dragon's item (systems/dragon/dragonMount.js) and its picture's record in its look's archive.
+/// The tame dragon's item (src/systems/dragon/dragonMount.js) and its picture's record in its look's archive.
 pub const DRAGON_MOUNT_TEMPLATE: i64 = 1820;
 const DRAGON_ICON_RECORD: f64 = 15.0;
-/// `DWARVEN_DRAGON_ARCHIVE`, `AETHERBRIGHT_ARCHIVE` (characters/dwarvenDragonId.js).
+/// `DWARVEN_DRAGON_ARCHIVE`, `AETHERBRIGHT_ARCHIVE` (src/characters/dwarvenDragonId.js).
 const DRAGON_ARCHIVES: [f64; 2] = [1800.0, 1801.0];
 /// The Horse: the one Transportation row whose picture columns are its own.
 const TRANSPORT_HORSE: i64 = 94;
-/// The cloaks, which skip their interior picture (`CLOAK_TEMPLATES`, characters/paperdoll/paperdollArt.js).
+/// The cloaks, which skip their interior picture (`CLOAK_TEMPLATES`, src/characters/paperdoll/paperdollArt.js).
 const CLOAK_TEMPLATES: [i64; 4] = [154, 155, 191, 192];
 /// The groups that keep their world sprite (`WORLD_TEXTURE_GROUPS`).
 const WORLD_TEXTURE_GROUPS: [&str; 3] = ["UselessItems1", "ReligiousItems", "MiscItems"];
@@ -101,7 +101,7 @@ fn col(x: Option<f64>) -> f64 {
 
 use dfo_js::min as js_min;
 
-/// `weaponDyeColor(material)` (characters/weapons.js).
+/// `weaponDyeColor(material)` (src/characters/weapons.js).
 pub fn weapon_dye_color(material: f64) -> f64 {
     METAL_DYES.iter().enumerate().find(|(m, _)| *m as f64 == material).map_or(DYE_UNCHANGED, |(_, d)| *d)
 }
@@ -182,7 +182,7 @@ pub fn uses_world_texture(item: &Item, t: &Template) -> bool {
         || item.is("Weapons", ids::ARROW)
 }
 
-/// `ownItemImage(item)`: the port's own weapon art (systems/thunderlock.js, pistolet.js, dragon/dragonMount.js).
+/// `ownItemImage(item)`: the port's own weapon art (src/systems/thunderlock.js, src/systems/pistolet.js, src/systems/dragon/dragonMount.js).
 pub fn own_item_image(item: &Item) -> Option<(f64, f64)> {
     let gilded = item.str("rarity") == Some("gilded");
     let gun_icon = if gilded { 3.0 } else { 1.0 };
@@ -197,7 +197,7 @@ pub fn own_item_image(item: &Item) -> Option<(f64, f64)> {
     }
 }
 
-/// The Repair Kit's dye by the metal it mends (`kitDye`, systems/professions/profTemplates.js).
+/// The Repair Kit's dye by the metal it mends (`kitDye`, src/systems/professions/profTemplates.js).
 pub fn kit_dye(item: &Item) -> Option<f64> {
     let m = item.num("kitMetal").filter(|m| m.fract() == 0.0 && (0.0..10.0).contains(m))?;
     Some(METAL_DYES[m as usize])
@@ -211,7 +211,7 @@ fn rri_raw(item: &Item) -> f64 {
     }
 }
 
-/// A light-set class's record (`lightRecord`, `helmetRecord`, roleplayRealismItems/rriItems.js).
+/// A light-set class's record (`lightRecord`, `helmetRecord`, src/systems/roleplayRealismItems/rriItems.js).
 fn light_record(item: &Item, body_archive: f64, helmet: bool) -> f64 {
     let raw = rri_raw(item);
     let fur = raw == armor::ARMOR_LEATHER as f64 && item.num("message").unwrap_or(0.0) == 1.0;

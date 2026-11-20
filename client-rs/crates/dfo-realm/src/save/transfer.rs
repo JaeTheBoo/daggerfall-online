@@ -1,22 +1,22 @@
 //! Saves moved between the website and the app (`src/systems/save/saveTransfer.js`): every slot written as one STORED
 //! zip in the app's on-disk layout (`Saves/SAVE<n>/SaveData.txt`, `SaveInfo.txt`, `Screenshot.jpg`), and that layout
-//! read back into a store, a slot never overwriting another. Reading a zip is the asset crate's (dataSource.js
+//! read back into a store, a slot never overwriting another. Reading a zip is the asset crate's (src/scenes/dataSource.js
 //! readZipEntries); this takes its entries.
 
 use super::base64::{base64_to_bytes, bytes_to_base64};
 use super::slots::{first_free_key, Storage, SAVE_DATA_PREFIX, SAVE_INFO_PREFIX, SAVE_SHOT_PREFIX};
 use serde_json::Value;
 
-/// `saveTransfer.js TRANSFER_DIR`.
+/// `src/systems/save/saveTransfer.js TRANSFER_DIR`.
 pub const TRANSFER_DIR: &str = "Saves";
-/// `saveTransfer.js TRANSFER_DATA_FILE`.
+/// `src/systems/save/saveTransfer.js TRANSFER_DATA_FILE`.
 pub const TRANSFER_DATA_FILE: &str = "SaveData.txt";
-/// `saveTransfer.js TRANSFER_INFO_FILE`.
+/// `src/systems/save/saveTransfer.js TRANSFER_INFO_FILE`.
 pub const TRANSFER_INFO_FILE: &str = "SaveInfo.txt";
-/// `saveTransfer.js TRANSFER_SHOT_FILES`: each spelling and the image type it holds (`None`: the data URL as text).
+/// `src/systems/save/saveTransfer.js TRANSFER_SHOT_FILES`: each spelling and the image type it holds (`None`: the data URL as text).
 pub const TRANSFER_SHOT_FILES: [(&str, Option<&str>); 3] =
     [("Screenshot.jpg", Some("image/jpeg")), ("Screenshot.png", Some("image/png")), ("Screenshot.dataurl", None)];
-/// `saveTransfer.js TRANSFER_ZIP_NAME`.
+/// `src/systems/save/saveTransfer.js TRANSFER_ZIP_NAME`.
 pub const TRANSFER_ZIP_NAME: &str = "DFO-Online-Saves.zip";
 
 /// A stored slot (`slotsOf` row): the stored strings and the screenshot's data URL.
@@ -32,7 +32,7 @@ pub struct StoredSlot {
     pub shot: Option<String>,
 }
 
-/// `saveTransfer.js slotsOf`: every slot whose card parses and whose key is written plainly, by key.
+/// `src/systems/save/saveTransfer.js slotsOf`: every slot whose card parses and whose key is written plainly, by key.
 pub fn slots_of(storage: &dyn Storage) -> Vec<StoredSlot> {
     let mut out = Vec::new();
     for k in storage.keys() {
@@ -72,7 +72,7 @@ fn decode(bytes: &[u8]) -> String {
 
 use dfo_js::is_space as js_space;
 
-/// `saveTransfer.js shotToFile`: a jpeg/png data URL to the image's own bytes, anything else kept as text.
+/// `src/systems/save/saveTransfer.js shotToFile`: a jpeg/png data URL to the image's own bytes, anything else kept as text.
 pub fn shot_to_file(shot: Option<&str>) -> Option<Entry> {
     let shot = shot.filter(|s| !s.is_empty())?;
     for (name, mime) in TRANSFER_SHOT_FILES {
@@ -86,7 +86,7 @@ pub fn shot_to_file(shot: Option<&str>) -> Option<Entry> {
     Some(Entry { name: "Screenshot.dataurl".into(), data: shot.as_bytes().to_vec() })
 }
 
-/// `saveTransfer.js fileToShot`: a screenshot file back to its data URL.
+/// `src/systems/save/saveTransfer.js fileToShot`: a screenshot file back to its data URL.
 pub fn file_to_shot(name: &str, data: &[u8]) -> Option<String> {
     let (_, mime) = TRANSFER_SHOT_FILES.iter().find(|(n, _)| *n == name)?;
     Some(match mime {
@@ -95,7 +95,7 @@ pub fn file_to_shot(name: &str, data: &[u8]) -> Option<String> {
     })
 }
 
-/// `saveTransfer.js crc32`.
+/// `src/systems/save/saveTransfer.js crc32`.
 pub fn crc32(bytes: &[u8]) -> u32 {
     let mut c = 0xffff_ffffu32;
     for b in bytes {
@@ -108,7 +108,7 @@ pub fn crc32(bytes: &[u8]) -> u32 {
     c ^ 0xffff_ffff
 }
 
-/// `saveTransfer.js zipStore`: entries to one zip, method 0 (stored), UTF-8 names, no zip64.
+/// `src/systems/save/saveTransfer.js zipStore`: entries to one zip, method 0 (stored), UTF-8 names, no zip64.
 pub fn zip_store(entries: &[Entry]) -> Vec<u8> {
     let u16b = |v: usize| [(v & 255) as u8, ((v >> 8) & 255) as u8];
     let u32b = |v: u32| v.to_le_bytes();
@@ -160,7 +160,7 @@ pub fn zip_store(entries: &[Entry]) -> Vec<u8> {
     out
 }
 
-/// `saveTransfer.js exportEntries`: the store's slots in the app's layout.
+/// `src/systems/save/saveTransfer.js exportEntries`: the store's slots in the app's layout.
 pub fn export_entries(storage: &dyn Storage) -> Vec<Entry> {
     let mut out = Vec::new();
     for s in slots_of(storage) {
@@ -174,13 +174,13 @@ pub fn export_entries(storage: &dyn Storage) -> Vec<Entry> {
     out
 }
 
-/// `saveTransfer.js exportSavesZip`: one zip's bytes, or none when the store holds nothing.
+/// `src/systems/save/saveTransfer.js exportSavesZip`: one zip's bytes, or none when the store holds nothing.
 pub fn export_saves_zip(storage: &dyn Storage) -> Option<Vec<u8>> {
     let e = export_entries(storage);
     (!e.is_empty()).then(|| zip_store(&e))
 }
 
-/// `saveTransfer.js slotPathOf`: `.../SAVE<n>/<file>` to `(n, file)`; `n` written plainly.
+/// `src/systems/save/saveTransfer.js slotPathOf`: `.../SAVE<n>/<file>` to `(n, file)`; `n` written plainly.
 pub fn slot_path_of(name: &str) -> Option<(u64, String)> {
     let (dir, file) = name.rsplit_once('/')?;
     if file.is_empty() {
@@ -208,7 +208,7 @@ pub struct CarriedSlot {
     pub shot: Option<String>,
 }
 
-/// `saveTransfer.js collectSlots`: the slots the entries carry, each with its data and a card that both parse.
+/// `src/systems/save/saveTransfer.js collectSlots`: the slots the entries carry, each with its data and a card that both parse.
 pub fn collect_slots(entries: &[Entry]) -> Vec<CarriedSlot> {
     struct Acc {
         n: u64,
@@ -266,7 +266,7 @@ fn field<'a>(v: &'a Value, p: &str) -> Option<&'a Value> {
     v.pointer(p).filter(|x| !x.is_null())
 }
 
-/// `saveTransfer.js sameSave`: same character, same slot name, same game minute.
+/// `src/systems/save/saveTransfer.js sameSave`: same character, same slot name, same game minute.
 fn same_save(a: &Value, b: &Value) -> bool {
     let eq = |p: &str, d: Value| {
         let x = field(a, p).cloned().unwrap_or(d.clone());
@@ -282,7 +282,7 @@ fn same_save(a: &Value, b: &Value) -> bool {
         && eq("/dateAndTime/gameTime", Value::from(-1))
 }
 
-/// `saveTransfer.js importSlots`: each slot under its own number when free, the first free one otherwise, skipped
+/// `src/systems/save/saveTransfer.js importSlots`: each slot under its own number when free, the first free one otherwise, skipped
 /// when the store holds the same save; the card is written last, and a refused write leaves nothing half done.
 pub fn import_slots(slots: &[CarriedSlot], storage: &mut dyn Storage) -> Imported {
     let mut r = Imported::default();

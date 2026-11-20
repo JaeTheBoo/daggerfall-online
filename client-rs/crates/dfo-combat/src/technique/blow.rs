@@ -30,7 +30,7 @@ pub struct Foe {
     pub player_body: bool,
     /// A companion.
     pub companion: bool,
-    /// A foe at peace with the player (playerWeapon.js friendlyProtected).
+    /// A foe at peace with the player (src/combat/playerWeapon.js friendlyProtected).
     pub protected: bool,
 }
 
@@ -131,7 +131,7 @@ pub fn blow_reaches(blow: &Blow, foe: &Foe, sight: &Sight) -> bool {
 }
 
 /// The blow's weight on a foe (blowMult): its multiplier, and Headsman's Chop's share of what the foe has lost.
-/// `health_share` is combat/healthShare.js's answer for the foe (None where its word said nothing: whole).
+/// `health_share` is src/combat/healthShare.js's answer for the foe (None where its word said nothing: whole).
 pub fn blow_mult(mult: f64, wounded: f64, health_share: Option<f64>) -> f64 {
     let mut m = if mult.is_finite() { mult } else { 1.0 };
     if wounded > 0.0 {

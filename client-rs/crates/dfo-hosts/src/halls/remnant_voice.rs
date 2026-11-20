@@ -1,4 +1,4 @@
-//! scenes/superDungeon/sdRemnantVoice.js: the Brass Remnant's voice and its Echoes', read off the fight each frame.
+//! src/scenes/superDungeon/sdRemnantVoice.js: the Brass Remnant's voice and its Echoes', read off the fight each frame.
 //! Its body (the Iron Atronach's clips pitched down): strides, growls, grunts, its wake, its turns to the Dragon Break
 //! and the Last Moment, outside time and back, a stun and its recovery, the gears slipping once, its fall's cry and
 //! the lost fight's bell. Its Echoes rising, striding, hurt and broken. Each blow's release before it lands, and a
@@ -13,7 +13,7 @@ use dfo_events::super_dungeon::fight::{sd_body_at, sd_end_again, SdBody, SdFight
 use dfo_events::super_dungeon::remnant::{sd_blow_of, SdAtk, SD_BODY_GOLD, SD_BODY_HOUR, SD_BODY_REMNANT};
 use std::collections::BTreeMap;
 
-/// The Iron Atronach's voice (enemyBasics.js row 36: move, bark, attack).
+/// The Iron Atronach's voice (src/characters/enemy/enemyBasics.js row 36: move, bark, attack).
 pub const SD_IRON_MOVE: u32 = 222;
 pub const SD_IRON_BARK: u32 = 223;
 pub const SD_IRON_ATTACK: u32 = 224;
@@ -21,7 +21,7 @@ pub const SD_IRON_ATTACK: u32 = 224;
 const TOLL: u32 = 107;
 const CHIME: u32 = 364;
 const GRIND: u32 = 68;
-/// gateBoss.js's clips: a body meeting the floor, the storm's roll, a great blade loosed, the crystals' ring and break.
+/// src/world/gate/gateBoss.js's clips: a body meeting the floor, the storm's roll, a great blade loosed, the crystals' ring and break.
 const BODY_FALL: u32 = 15;
 const THUNDER_ROLL: u32 = 350;
 const SWING_LOW: u32 = 105;
@@ -461,7 +461,7 @@ mod tests {
     use super::*;
     use serde_json::Value;
 
-    /// A scripted fight's frames pinned from Node runs of sdRemnantVoice.js (testdata/remnant_voice.mjs): each frame's
+    /// A scripted fight's frames pinned from Node runs of src/scenes/superDungeon/sdRemnantVoice.js (testdata/remnant_voice.mjs): each frame's
     /// plays, clip, pitch, volume, reach and place, in order.
     #[test]
     fn matches_the_js() {

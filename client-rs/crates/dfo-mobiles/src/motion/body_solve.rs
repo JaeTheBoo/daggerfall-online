@@ -1,4 +1,4 @@
-//! The body measured and the solve (src/characters/bodyMotion/bodyKit.js bodyOf, bodySolve.js): a whole body's request
+//! The body measured and the solve (src/characters/bodyMotion/bodyKit.js bodyOf, src/characters/bodyMotion/bodySolve.js): a whole body's request
 //! laid on a Morrowind skeleton over the clip's pose, from the ground up - the hips turned and moved, the chest's turn
 //! spread up the spine, the neck and collarbones put back on the chest, the head turned level, the legs reached to
 //! their ankles and the arms to their wrists (dfo-mw's climb_rig two-bone solve). Every turn is toward the request by
@@ -43,7 +43,7 @@ pub(crate) fn wide(m: &M3) -> [f64; 9] {
     m.map(|v| v as f64)
 }
 
-/// The body measured once per skeleton off its rest pose (bodyKit.js bodyOf): lengths, widths, the trunk's bones, the
+/// The body measured once per skeleton off its rest pose (src/characters/bodyMotion/bodyKit.js bodyOf): lengths, widths, the trunk's bones, the
 /// rest's turns and the frames that square it. None where the skeleton is not a biped with two legs, two arms and a
 /// trunk.
 #[derive(Clone, Debug)]
@@ -175,7 +175,7 @@ pub fn body_of(sk: &Skeleton, root_ref: Ref) -> Option<Body> {
     })
 }
 
-/// The body's frames as they stand in `mats` (bodySolve.js bodyFrames): the chest's [right, forward, up] and each
+/// The body's frames as they stand in `mats` (src/characters/bodyMotion/bodySolve.js bodyFrames): the chest's [right, forward, up] and each
 /// shoulder's and wrist's point.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Frames {
@@ -207,7 +207,7 @@ pub fn body_frames(body: &Body, mats: &Mats) -> Option<Frames> {
 pub const ANKLE_DORSI: f64 = 25.0;
 pub const ANKLE_PLANTAR: f64 = 50.0;
 
-/// A body-frame turn (radians, bodyKit.js bodyTurn's sense).
+/// A body-frame turn (radians, src/characters/bodyMotion/bodyKit.js bodyTurn's sense).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Turn {
     pub yaw: f64,
@@ -357,7 +357,7 @@ fn rest_rot_of(sk: &Skeleton, body: &Body, r: Ref) -> Option<M3> {
     Some(chain.iter().rev().fold(IDENT, |m, n| mul(&m, &n.rest.rotation)))
 }
 
-/// THE SOLVE (bodySolve.js solveBody): writes new entries into `pose`; None when nothing was posed.
+/// THE SOLVE (src/characters/bodyMotion/bodySolve.js solveBody): writes new entries into `pose`; None when nothing was posed.
 pub fn solve_body(sk: &Skeleton, pose: &mut Pose, root_ref: Ref, plan: &Plan) -> Option<Report> {
     let w = clamp01(plan.w);
     if !(w > 0.0) {
@@ -646,7 +646,7 @@ pub struct GripAsk {
     pub w: Option<f64>,
 }
 
-/// A hand that holds a weapon, asked by the weapon (bodySolve.js gripRequest): the climb hand request that stands the
+/// A hand that holds a weapon, asked by the weapon (src/characters/bodyMotion/bodySolve.js gripRequest): the climb hand request that stands the
 /// Weapon Bone `wb` at the grip with the blade and edge asked. None where the hand or the bone is missing.
 pub fn grip_request(mats: &Mats, body: &Body, side: usize, wb: Option<Ref>, ask: &GripAsk) -> Option<HandReq> {
     let limb = &body.bones.sides[side];
@@ -681,7 +681,7 @@ pub fn grip_request(mats: &Mats, body: &Body, side: usize, wb: Option<Ref>, ask:
     })
 }
 
-/// Where the Weapon Bone stands and how it is turned (bodySolve.js weaponFrame): (grip, ways).
+/// Where the Weapon Bone stands and how it is turned (src/characters/bodyMotion/bodySolve.js weaponFrame): (grip, ways).
 pub fn weapon_frame(mats: &Mats, wb: Option<Ref>) -> Option<(V3, WeaponWays)> {
     let m = mats.get(&wb?)?;
     let r = rotation_part(&m.a).map(|v| v as f64);

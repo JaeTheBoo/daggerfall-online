@@ -1,4 +1,4 @@
-//! The room laws the staff tools read (net/wire.js, instanceRoom.js, privateInterior.js). dfo-wire and dfo-net keep
+//! The room laws the staff tools read (src/net/wire.js, src/net/instanceRoom.js, src/net/privateInterior.js). dfo-wire and dfo-net keep
 //! their copies private or behind a network stack this crate does not need, so the few patterns are here again.
 
 use std::sync::LazyLock;
@@ -24,17 +24,17 @@ static OWNED: LazyLock<Regex> =
     LazyLock::new(|| re(r"^owned:([a-f0-9]{32})\.([a-f0-9]{16}):(0|[1-9][0-9]{0,9})\.(0|[1-9][0-9]{0,9})$"));
 static BOAT: LazyLock<Regex> = LazyLock::new(|| re(r"^owned:([a-f0-9]{32})\.([a-f0-9]{16}):boat\.([1-9][0-9]{0,15})$"));
 
-/// wire.js `isCellRoom`: a streaming-world cell (`world:x,y`), past the Bay too (negative keys).
+/// src/net/wire.js `isCellRoom`: a streaming-world cell (`world:x,y`), past the Bay too (negative keys).
 pub fn is_cell_room(key: &str) -> bool {
     CELL.is_match(key)
 }
 
-/// wire.js `isWorldRoom`: a dungeon's or a building's room, an instance's included.
+/// src/net/wire.js `isWorldRoom`: a dungeon's or a building's room, an instance's included.
 pub fn is_world_room(key: &str) -> bool {
     WORLD.is_match(key)
 }
 
-/// An instance room's parts (instanceRoom.js `instanceOf`): the public room, its owner's digest and its epoch.
+/// An instance room's parts (src/net/instanceRoom.js `instanceOf`): the public room, its owner's digest and its epoch.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Instance {
     pub base: String,
@@ -42,24 +42,24 @@ pub struct Instance {
     pub epoch: String,
 }
 
-/// instanceRoom.js `instanceOf`.
+/// src/net/instanceRoom.js `instanceOf`.
 pub fn instance_of(key: &str) -> Option<Instance> {
     let m = INSTANCE.captures(key)?;
     Some(Instance { base: m[1].into(), owner: m[2].into(), epoch: m[3].into() })
 }
 
-/// instanceRoom.js `instanceWord`: `<owner>.<epoch>`. Every `Instance` from `instance_of` has the right shape.
+/// src/net/instanceRoom.js `instanceWord`: `<owner>.<epoch>`. Every `Instance` from `instance_of` has the right shape.
 pub fn instance_word(i: &Instance) -> Option<String> {
     let w = format!("{}.{}", i.owner, i.epoch);
     WORD.is_match(&w).then_some(w)
 }
 
-/// instanceRoom.js `instanceOfWord`'s test: whether `word` names an instance.
+/// src/net/instanceRoom.js `instanceOfWord`'s test: whether `word` names an instance.
 pub fn is_instance_word(word: &str) -> bool {
     WORD.is_match(word)
 }
 
-/// What privateInterior.js `privateInteriorOf` reads a room key as.
+/// What src/net/privateInterior.js `privateInteriorOf` reads a room key as.
 #[derive(Clone, Debug, PartialEq)]
 pub enum PrivateRoom {
     /// A caravan's room: its owner's park key.
@@ -80,7 +80,7 @@ impl PrivateRoom {
     }
 }
 
-/// privateInterior.js `privateInteriorOf`.
+/// src/net/privateInterior.js `privateInteriorOf`.
 pub fn private_interior_of(key: &str) -> Option<PrivateRoom> {
     if let Some(c) = CARAVAN.captures(key) {
         return Some(PrivateRoom::Caravan(c[1].into()));
@@ -101,12 +101,12 @@ pub fn private_interior_of(key: &str) -> Option<PrivateRoom> {
     Some(PrivateRoom::Home { owner: m[1].into(), character: m[2].into(), map_id, building_key })
 }
 
-/// wire.js `CHAT_WORLD_ROOM`: the hub's room, the World channel.
+/// src/net/wire.js `CHAT_WORLD_ROOM`: the hub's room, the World channel.
 pub const CHAT_WORLD_ROOM: &str = "chat:world";
 const CHAT_LANG_PREFIX: &str = "chat:lang.";
 const CHAT_LANG_CODES: [&str; 15] =
     ["en", "de", "fr", "es", "pt", "it", "nl", "pl", "ru", "fi", "sv", "tr", "ja", "zh", "ko"];
-/// hubShards.js `HUB_SHARDS`, wire.js `REGION_SPLIT` and `REGION_SHARDS`, and the regions' count.
+/// src/net/hubShards.js `HUB_SHARDS`, src/net/wire.js `REGION_SPLIT` and `REGION_SHARDS`, and the regions' count.
 const HUB_SHARDS: u32 = 16;
 const REGION_SPLIT: u32 = 62;
 const REGION_SHARDS: u32 = 4;
@@ -116,17 +116,17 @@ static HUB_SHARD: LazyLock<Regex> = LazyLock::new(|| re(r"^chat:world\.([0-9]{1,
 static REGION_BUS: LazyLock<Regex> = LazyLock::new(|| re(r"^chat:region\.([0-9]{1,2})$"));
 static REGION_SHARD: LazyLock<Regex> = LazyLock::new(|| re(r"^chat:region\.([0-9]{1,2})\.([0-9]{1,2})$"));
 
-/// hubShards.js canon: a number written as JS writes it, under `n`.
+/// src/net/hubShards.js canon: a number written as JS writes it, under `n`.
 fn canon(d: &str, n: u32) -> bool {
     d.parse::<u32>().is_ok_and(|v| v.to_string() == d && v < n)
 }
 
-/// wire.js `isSocialRoom`: the hub's room or one of its shards.
+/// src/net/wire.js `isSocialRoom`: the hub's room or one of its shards.
 pub fn is_social_room(key: &str) -> bool {
     key == CHAT_WORLD_ROOM || HUB_SHARD.captures(key).is_some_and(|m| canon(&m[1], HUB_SHARDS))
 }
 
-/// wire.js `isChatRoom`: one of the chat's channels.
+/// src/net/wire.js `isChatRoom`: one of the chat's channels.
 pub fn is_chat_room(key: &str) -> bool {
     key == CHAT_WORLD_ROOM
         || key == "chat:trade"
@@ -137,7 +137,7 @@ pub fn is_chat_room(key: &str) -> bool {
         || key.strip_prefix(CHAT_LANG_PREFIX).is_some_and(|c| CHAT_LANG_CODES.contains(&c))
 }
 
-/// wire.js `cellRoomOfWire(x, z)`: the cell room a native-frame position stands in (32768 units a map pixel).
+/// src/net/wire.js `cellRoomOfWire(x, z)`: the cell room a native-frame position stands in (32768 units a map pixel).
 pub fn cell_room_of_wire(x: f64, z: f64) -> String {
     let px = (x / 32768.0).floor();
     let py = 499.0 - (z / 32768.0).floor();

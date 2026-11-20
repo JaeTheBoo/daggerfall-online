@@ -1,4 +1,4 @@
-//! The enhanced pack's armour readings (armourCard.js): the doll's number on each worn panel, the overall figure's
+//! The enhanced pack's armour readings (src/ui/armourCard.js): the doll's number on each worn panel, the overall figure's
 //! plaque, and the card's comparison of a wear. The numbers come from the rules (wearComparison, dollArmour,
 //! overallArmour, struckCounts: dfo-scenerules); this file lays them out.
 

@@ -27,7 +27,7 @@ impl SlotsLaw for Law {
     fn effect_worn(&self, _: Option<&str>, _: &str) -> Option<String> {
         None
     }
-    /// The Crown's line is Dagon's Fire, painted as the Gatebreaker title (playerBadge.js): coal, fire, ember.
+    /// The Crown's line is Dagon's Fire, painted as the Gatebreaker title (src/ui/playerBadge.js): coal, fire, ember.
     fn paint(&self, _: WornKind, _: &str, key: &str) -> Option<Vec<[f64; 4]>> {
         match key {
             "burningcrown" => Some(vec![[0.62, 0.05, 0.07, 1.0], [1.0, 0.42, 0.08, 1.0], [1.0, 0.82, 0.32, 1.0]]),

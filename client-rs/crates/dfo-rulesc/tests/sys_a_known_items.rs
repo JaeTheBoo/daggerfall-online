@@ -1,4 +1,4 @@
-//! item/knownItemsOnly.js against the JS: conformance/fixtures/rulesc/a_known_items.json.
+//! src/systems/item/knownItemsOnly.js against the JS: conformance/fixtures/rulesc/a_known_items.json.
 
 mod common;
 

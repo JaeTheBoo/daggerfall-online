@@ -4,7 +4,7 @@
 
 use dfo_motor::jsmath::{ceil, floor, hypot2, max, min};
 
-/// A block's side (m): spawnedDungeons.js BLOCK_M.
+/// A block's side (m): src/world/spawnedDungeons.js BLOCK_M.
 pub const BLOCK_M: f64 = 102.4;
 pub const KEEP_SPARE: f64 = 1.0;
 pub const TOWN_WALL_KEEP: f64 = 4.8 * std::f64::consts::SQRT_2 + KEEP_SPARE;

@@ -1,4 +1,4 @@
-//! The notice stack (`src/ui/enhanced/enhancedNotice.js`, its sheet `enhancedStyle.js` `.notice-*`): a click-anywhere
+//! The notice stack (`src/ui/enhanced/enhancedNotice.js`, its sheet `src/ui/enhanced/enhancedStyle.js` `.notice-*`): a click-anywhere
 //! box's words as a panel sliding in at the right edge, its quiet "click or press a key" caption under them, and the
 //! HUD's PopupText lines as toasts in the same stack (one panel a line, a quest herald's kind, title and line as one).
 //!

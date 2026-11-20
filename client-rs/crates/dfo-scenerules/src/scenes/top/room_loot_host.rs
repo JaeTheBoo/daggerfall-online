@@ -1,32 +1,32 @@
-//! Room loot's host rules (`roomLootHost.js` createRoomLoot): a body's room key, a mint's terms, a claim too old to
+//! Room loot's host rules (`src/scenes/roomLootHost.js` createRoomLoot): a body's room key, a mint's terms, a claim too old to
 //! grant, the claims' frame (lapse, say again, give up, trim), a verdict's line and the takes and puts a list shows
-//! since its last compose. The judging and composing laws are systems/roomLoot.js's (judgeRoomClaim,
+//! since its last compose. The judging and composing laws are src/systems/roomLoot.js's (judgeRoomClaim,
 //! composeRoomView, mergeRoomWord), and not here: see the crate's report.
 
 use serde_json::Value;
 
 use crate::js::t;
 
-/// roomLoot.js `ROOM_CLAIM_TIMEOUT_MS`: a claim with no verdict this long lapses.
+/// src/systems/roomLoot.js `ROOM_CLAIM_TIMEOUT_MS`: a claim with no verdict this long lapses.
 pub const ROOM_CLAIM_TIMEOUT_MS: f64 = 4000.0;
-/// roomLoot.js `ROOM_PUT_RESAY_MS`: a put or claim with no verdict is said again this often.
+/// src/systems/roomLoot.js `ROOM_PUT_RESAY_MS`: a put or claim with no verdict is said again this often.
 pub const ROOM_PUT_RESAY_MS: f64 = 1500.0;
-/// claimLedger.js `CLAIM_KEEP_MS`: a claim is given up this long after it was made.
+/// src/systems/loot/claimLedger.js `CLAIM_KEEP_MS`: a claim is given up this long after it was made.
 pub const CLAIM_KEEP_MS: f64 = 300_000.0;
-/// claimLedger.js `CLAIMS_KEPT_MAX`: the most lapsed claims kept for a late verdict.
+/// src/systems/loot/claimLedger.js `CLAIMS_KEPT_MAX`: the most lapsed claims kept for a late verdict.
 pub const CLAIMS_KEPT_MAX: usize = 512;
 /// The host waits this long for the room's memory before it mints a pile's terms, and another client this long for
 /// the host's word before it mints at all (ms).
 pub const ROOM_TERMS_WAIT_HOST_MS: f64 = 1500.0;
 pub const ROOM_TERMS_WAIT_PEER_MS: f64 = 6000.0;
-/// roomLoot.js `ROOM_TAKEN_TEXT` (wildZone.js WILD_TEXT.taken).
+/// src/systems/roomLoot.js `ROOM_TAKEN_TEXT` (src/systems/wild/wildZone.js WILD_TEXT.taken).
 pub const ROOM_TAKEN_TEXT: &str = "Someone took that first.";
 
-/// roomLoot.js `ROOM_LAPSED_TEXT()`.
+/// src/systems/roomLoot.js `ROOM_LAPSED_TEXT()`.
 pub fn room_lapsed_text() -> String {
     t("loot.room.lapsed", "That take was not confirmed in time, so the item is back where it was.", &Value::Null)
 }
-/// roomLoot.js `LOOT_SKEW_TEXT()`.
+/// src/systems/roomLoot.js `LOOT_SKEW_TEXT()`.
 pub fn loot_skew_text() -> String {
     t(
         "loot.room.skew",

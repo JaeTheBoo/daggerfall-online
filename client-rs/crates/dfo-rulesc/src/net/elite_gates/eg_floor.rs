@@ -1,4 +1,4 @@
-//! The union floor, in time (`net/eliteGates/egFloor.js`): whether a new blow, with the landings already pending on a
+//! The union floor, in time (`src/net/eliteGates/egFloor.js`): whether a new blow, with the landings already pending on a
 //! member, would leave the member no floor to stand on; the fight's zones and the place's hazards as landings of that
 //! set; and how near a point stands to a blow. The relay holds the blows; the page that hosts a fight runs the same
 //! search, and Watchfire's warning reads `eg_blow_near`.

@@ -12,7 +12,7 @@ use crate::ships::bench::{cross, dot, norm, sub, Uv, V3};
 
 /// A texel tile, metres.
 pub const KT_TILE_M: f64 = 2.0;
-/// sdBrain.js SD_REALM_ORIGIN: the deck's frame's origin in the dungeon's (deckToDungeon is realmToDungeon).
+/// src/net/superDungeon/sdBrain.js SD_REALM_ORIGIN: the deck's frame's origin in the dungeon's (deckToDungeon is realmToDungeon).
 pub const DECK_ORIGIN: V3 = [25.6, 0.0, 25.6];
 
 /// `D`: a deck point in the dungeon's frame.

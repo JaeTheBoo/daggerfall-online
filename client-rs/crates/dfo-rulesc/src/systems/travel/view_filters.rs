@@ -1,4 +1,4 @@
-//! travel/travelViewFilters.js: the Overworld's show/hide switches (towns, distant places, dungeons, enemies,
+//! src/systems/travel/travelViewFilters.js: the Overworld's show/hide switches (towns, distant places, dungeons, enemies,
 //! travellers, gathering) and the players' "who" (kin switches, a Renown floor, the gathering nodes' reach), kept on
 //! the device, and which marks they let be drawn.
 //!

@@ -1,4 +1,4 @@
-//! Mournhold's landmarks (`src/world/capitalMournhold.js`, its measures and tree sites from `capitalPlans.js`
+//! Mournhold's landmarks (`src/world/capitalMournhold.js`, its measures and tree sites from `src/world/capitalPlans.js`
 //! MOURNHOLD and mournholdTreeSites): Plaza Brindisi Dorom and its statue, the High Fane, the Royal Palace, the Great
 //! Bazaar, the walls and the gardens' trees.
 
@@ -13,7 +13,7 @@ use super::trees::{cards, column, mass, tree_rng, tube, within, Cards, Column, M
 use crate::dungeon::hash32;
 use crate::GLOBAL_SCALE;
 
-/// blockHash.js BLOCK_M: a block's side, metres.
+/// src/world/blockHash.js BLOCK_M: a block's side, metres.
 pub const BLOCK_M: f64 = 4096.0 * GLOBAL_SCALE;
 
 const OCHRE_ASHLAR: Tex = [URBAN_ARCHIVE, urban_art::OCHRE_ASHLAR];
@@ -30,7 +30,7 @@ const MH_LEAVES: Tex = cap_art(art::MH_LEAVES);
 const MH_SPRAY: Tex = cap_art(art::MH_SPRAY);
 const BED: Tex = cap_art(art::PLANTER_BED);
 
-// capitalPlans.js MOURNHOLD: metres from the city's anchor, x east, z south.
+// src/world/capitalPlans.js MOURNHOLD: metres from the city's anchor, x east, z south.
 const PLAZA_X: f64 = 0.0;
 const PLAZA_Z: f64 = 2.0 * BLOCK_M;
 const PLAZA_R: f64 = 70.0;

@@ -1,4 +1,4 @@
-//! `systems/survival/status.js`: what survival shows. The HUD's chips (each need's stage, its cost level and its
+//! `src/systems/survival/status.js`: what survival shows. The HUD's chips (each need's stage, its cost level and its
 //! place on its ladder, the stiff morning, drink, the hearty meal and the boons), the temperature readout, and the
 //! status box's lines. The needs themselves are dfo-travel's (`survival`, `needs`, `rest`).
 
@@ -105,7 +105,7 @@ fn warmed_by(s: &Survival, word: &str) -> bool {
     crate::js::truthy(s.other.get("warmed")) && COLD_WORDS.contains(&word)
 }
 
-/// The rules a tier names (difficulty.js `rulesForTier`), for the host's switch.
+/// The rules a tier names (src/systems/survival/difficulty.js `rulesForTier`), for the host's switch.
 pub fn rules_of(tier: &str) -> Option<SurvivalRules> {
     rules_for_tier(tier)
 }
@@ -189,7 +189,7 @@ pub fn survival_hud_chips(survival: Option<&Value>, now: f64, o: &ChipsAt) -> Ve
 pub const TEMP_SCALE_MIN: f64 = -60.0;
 pub const TEMP_SCALE_MAX: f64 = 60.0;
 
-/// A whole number of degrees with its sign (temperature.js `signedDegrees`).
+/// A whole number of degrees with its sign (src/systems/survival/temperature.js `signedDegrees`).
 pub fn signed_degrees(n: f64) -> String {
     let v = round(if n.is_nan() { 0.0 } else { n });
     let sign = if v > 0.0 {

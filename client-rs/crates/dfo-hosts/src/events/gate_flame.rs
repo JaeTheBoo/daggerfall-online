@@ -3,8 +3,8 @@
 //! telegraph, and the body my blows meet (out as a hit request). Every piece reads the Flame's view of the court's
 //! state (`flame_of`): the state with the Flame's body in his place, so the Warden's own look serves it unchanged.
 //!
-//! Left to the rules' port: the verdict of its blows on my feet (`judge`: gateStrike.js strikeVerdict) and its
-//! arsenal's (gateArsenal.js), and the stand-in entity a blow is computed against (gateBoss.js bossStandIn).
+//! Left to the rules' port: the verdict of its blows on my feet (`judge`: src/net/gate/gateStrike.js strikeVerdict) and its
+//! arsenal's (src/scenes/gate/gateArsenal.js), and the stand-in entity a blow is computed against (src/world/gate/gateBoss.js bossStandIn).
 #![allow(clippy::neg_cmp_op_on_partial_ord)] // the JS's NaN reads: a NaN fails every test
 
 use super::gate_boss::{

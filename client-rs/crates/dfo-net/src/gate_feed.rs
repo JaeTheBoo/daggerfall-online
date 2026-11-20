@@ -1,8 +1,8 @@
 //! The Gate's fight as the page holds it, and the floor its court lays from it: the relay's gate words (`onGate`,
-//! net/wire.js validGateOut's projection) folded into one state as `src/net/gate/gateLink.js` folds them (`foldGate`,
+//! src/net/wire.js validGateOut's projection) folded into one state as `src/net/gate/gateLink.js` folds them (`foldGate`,
 //! `foldHost`, `foldSunder`, `hostOfState`), and the court's telegraph floor at a moment as the court host builds it
-//! each frame (scenes/gate/gateCourt.js frame: his mark and his blow, the Captive's dress over it; gateHost.js
-//! hostShapes; gateFlame.js frame: the Flame's mark and blow; gateCaptive.js captiveChains).
+//! each frame (src/scenes/gate/gateCourt.js frame: his mark and his blow, the Captive's dress over it; src/scenes/gate/gateHost.js
+//! hostShapes; src/scenes/gate/gateFlame.js frame: the Flame's mark and blow; src/scenes/gate/gateCaptive.js captiveChains).
 //!
 //! The state is the JS's own object as JSON (`GateState`, key for key), so `conformance/net9gate.fixture.mjs` holds it
 //! to the real fold word by word. Where it departs from the JS:
@@ -11,9 +11,9 @@
 //! - the link's own books (the falls and receipts by day, the court the book seats me in, the watcher's and the served
 //!   flags, the words said) are not kept: `go` empties the state as the link does, and `no`, `rcpt`, `cf`, the hub's
 //!   `fell` (one naming its day) and `bd` (the page's boss count) leave the state alone;
-//! - the floor leaves out his burning ground (gateCourt.js `pools`): the court gathers it from the landings it saw,
+//! - the floor leaves out his burning ground (src/scenes/gate/gateCourt.js `pools`): the court gathers it from the landings it saw,
 //!   frame by frame, and no state holds it;
-//! - his host's blows are laid in their order in the state, never sorted nearest my feet first (gateHost.js `mine`):
+//! - his host's blows are laid in their order in the state, never sorted nearest my feet first (src/scenes/gate/gateHost.js `mine`):
 //!   the sort only matters past HOST_SHAPES_MAX blows at once, and my feet are not on the wire;
 //! - a mark's `end` stays at the court's origin, as the court's refilled mark keeps it (markShape([0, 0]) moved).
 #![allow(clippy::neg_cmp_op_on_partial_ord)] // the JS's NaN reads: a NaN fails every test
@@ -42,7 +42,7 @@ use serde_json::{json, Map, Value};
 
 use crate::js::{js_max, num, truthy};
 
-/// world/gate/gateBoss.js HOST_BITE_COLOR and HOST_PULSE_FIRE: a host blow's disc, and a pulse's under the Burning.
+/// src/world/gate/gateBoss.js HOST_BITE_COLOR and HOST_PULSE_FIRE: a host blow's disc, and a pulse's under the Burning.
 pub const HOST_BITE_COLOR: [f64; 3] = [1.0, 0.4, 0.16];
 pub const HOST_PULSE_FIRE: [f64; 3] = [1.0, 0.5, 0.12];
 
@@ -139,7 +139,7 @@ fn md_of(s: &Value) -> Option<Vec<&str>> {
     s.get("md").and_then(Value::as_array).map(|v| v.iter().filter_map(Value::as_str).collect())
 }
 
-// ── the fold (gateLink.js) ──
+// ── the fold (src/net/gate/gateLink.js) ──
 
 /// A host body's facing as it rises: into the court it stands in.
 fn facing_in(x: f64, z: f64) -> f64 {
@@ -689,7 +689,7 @@ pub fn fold_gate(s: &Value, g: &Value, now: f64) -> Value {
     }
 }
 
-// ── the floor (gateCourt.js, gateHost.js, gateFlame.js, gateCaptive.js) ──
+// ── the floor (src/scenes/gate/gateCourt.js, src/scenes/gate/gateHost.js, src/scenes/gate/gateFlame.js, src/scenes/gate/gateCaptive.js) ──
 
 /// One court of the night's plan: its floor index, its centre and radius (the court's frame), and whether it is floor
 /// now (a walkway laid whole reaches it).
@@ -730,7 +730,7 @@ fn view_of(s: &Value) -> BossView {
         max: f(s, "max"),
     }
 }
-/// The Flame's view of the state (gateFlame.js flameOf), while he is sundered.
+/// The Flame's view of the state (src/scenes/gate/gateFlame.js flameOf), while he is sundered.
 fn flame_view(s: &Value, view: &BossView) -> Option<BossView> {
     let sd = s.get("sd").filter(|d| some(Some(d)))?;
     let fl = &sd["fl"];
@@ -777,7 +777,7 @@ fn style_of(el: &str) -> u8 {
         _ => style::WEIGHT,
     }
 }
-/// gateBoss.js hostPulseColor: his aspect's Nova, the Burning's own fire.
+/// src/world/gate/gateBoss.js hostPulseColor: his aspect's Nova, the Burning's own fire.
 fn host_pulse_color(p: &Profile) -> [f64; 3] {
     match p.aspect.id {
         "rime" | "storm" | "venom" => attack_color(attack("nova"), p).unwrap_or(HOST_PULSE_FIRE),
@@ -813,7 +813,7 @@ fn plain(kind: u8, origin: [f64; 2], end: [f64; 2]) -> TelegraphShape {
     }
 }
 
-/// gateHost.js hostShapes (no `mine`): each blow of his host in flight its disc, the Ward-Bearers' tethers while his
+/// src/scenes/gate/gateHost.js hostShapes (no `mine`): each blow of his host in flight its disc, the Ward-Bearers' tethers while his
 /// ward holds, each walking Sapper's path to him; at most HOST_SHAPES_MAX.
 fn host_shapes(s: &Value, view: &BossView, now: f64, p: &Profile, out: &mut Vec<TelegraphShape>) {
     let ads = arr(s.get("lg").and_then(|l| l.get("ads")));
@@ -901,7 +901,7 @@ pub fn floor_of(s: &Value, now: f64, mark_at: &dyn Fn(usize) -> Option<[f64; 2]>
     let wrath = some(s.get("wrath"));
     let cp = captive_of(s);
     let mut shapes = Vec::new();
-    // gateCourt.js frame: his blow (the warded Reckoning in the ward's gold), and his mark under him
+    // src/scenes/gate/gateCourt.js frame: his blow (the warded Reckoning in the ward's gold), and his mark under him
     let shape = if view.fell.is_some() {
         None
     } else {
@@ -923,14 +923,14 @@ pub fn floor_of(s: &Value, now: f64, mark_at: &dyn Fn(usize) -> Option<[f64; 2]>
     if some(s.get("lg")) {
         host_shapes(s, &view, now, &p, &mut shapes);
     }
-    // gateFlame.js frame: the Flame's mark, then its blow
+    // src/scenes/gate/gateFlame.js frame: the Flame's mark, then its blow
     if let Some(fv) = flame_view(s, &view).filter(|_| view.fell.is_none() && !wrath) {
         let pf = profile_of(md.as_deref(), Some(half::FLAME as f64), true);
         let color = if now < fv.shield_until { WARD_COLOR } else { ember_color(Some(pf.aspect.id)) };
         shapes.push(mark_at_place(boss_place(&fv, now), fv.yaw, color, pf.boss_r));
         shapes.extend(telegraph_shape(fv.atk.as_ref(), fv.phase, now, &pf, mark_at));
     }
-    // gateCaptive.js frame: his chains to each gaoler standing, while he is on the floor and chained
+    // src/scenes/gate/gateCaptive.js frame: his chains to each gaoler standing, while he is on the floor and chained
     let cv = CourtView { cp: cp.as_ref(), atk: view.atk.as_ref(), ended: view.fell.is_some() || wrath };
     if cp.is_some() && captive_shown(&cv, now) {
         let gaolers: Vec<[f64; 2]> = arr(s.get("lg").and_then(|l| l.get("ads")))
@@ -959,7 +959,7 @@ pub fn floor_of(s: &Value, now: f64, mark_at: &dyn Fn(usize) -> Option<[f64; 2]>
     Some(GateFloorRow { centre: COURT_CENTRE, courts, shapes })
 }
 
-/// The page's gate state, fed the relay's gate words as `scenes/world.js` feeds its gate link.
+/// The page's gate state, fed the relay's gate words as `src/scenes/world.js` feeds its gate link.
 #[derive(Clone, Debug)]
 pub struct GateBook {
     state: Value,
@@ -987,7 +987,7 @@ impl GateBook {
         }
         true
     }
-    /// The court's state now (gateLink.js GateState, as JSON).
+    /// The court's state now (src/net/gate/gateLink.js GateState, as JSON).
     pub fn state(&self) -> &Value {
         &self.state
     }

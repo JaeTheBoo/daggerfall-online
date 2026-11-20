@@ -1,17 +1,17 @@
-//! `staffCommands.js`: the staff's chat commands read off a line, and the place or player a typed name means. The
-//! relay's own settings (`/relay`) are `relayCfg.js`'s words: the line is handed on unread.
+//! `src/net/staffCommands.js`: the staff's chat commands read off a line, and the place or player a typed name means. The
+//! relay's own settings (`/relay`) are `src/net/relayCfg.js`'s words: the line is handed on unread.
 
 use serde_json::Value;
 
-/// `staffCommands.js` STAFF_GLYPHS.
+/// `src/net/staffCommands.js` STAFF_GLYPHS.
 pub const STAFF_GLYPHS: [&str; 3] = ["dev", "dm", "shadowfang"];
-/// `staffCommands.js` STAFF_COMMANDS.
+/// `src/net/staffCommands.js` STAFF_COMMANDS.
 pub const STAFF_COMMANDS: [&str; 8] = ["tp", "tpa", "god", "fly", "heal", "pos", "staff", "relay"];
-/// `staffCommands.js` TP_MAP_W: the Bay's map's pixels across (a `/tp x y` is the Bay's own).
+/// `src/net/staffCommands.js` TP_MAP_W: the Bay's map's pixels across (a `/tp x y` is the Bay's own).
 pub const TP_MAP_W: f64 = 1000.0;
-/// `staffCommands.js` TP_MAP_H.
+/// `src/net/staffCommands.js` TP_MAP_H.
 pub const TP_MAP_H: f64 = 500.0;
-/// `staffCommands.js` STAFF_HELP_LINES.
+/// `src/net/staffCommands.js` STAFF_HELP_LINES.
 pub const STAFF_HELP_LINES: [&str; 10] = [
     "Staff commands:",
     "/tp <place> - to a named place: any on the Bay, past it a city or town the map names",
@@ -25,12 +25,12 @@ pub const STAFF_HELP_LINES: [&str; 10] = [
     "/relay [<setting> <value>|-] - server settings (developers only)",
 ];
 
-/// `staffCommands.js` `isStaff(glyphs)`.
+/// `src/net/staffCommands.js` `isStaff(glyphs)`.
 pub fn is_staff(glyphs: &Value) -> bool {
     glyphs.as_array().is_some_and(|g| g.iter().any(|x| x.as_str().is_some_and(|s| STAFF_GLYPHS.contains(&s))))
 }
 
-/// A staff line: `staffCommands.js` `parseStaffCommand`'s answer.
+/// A staff line: `src/net/staffCommands.js` `parseStaffCommand`'s answer.
 #[derive(Clone, Debug, PartialEq)]
 pub enum StaffCommand {
     /// `/tp <place>`, the name cut to 64 UTF-16 units.
@@ -45,7 +45,7 @@ pub enum StaffCommand {
     Toggle(&'static str, bool),
     /// `/heal`, `/pos` or `/staff`.
     Plain(&'static str),
-    /// `/relay` and the rest of its line, for `relayCfg.js parseRelayCfgCommand`.
+    /// `/relay` and the rest of its line, for `src/net/relayCfg.js parseRelayCfgCommand`.
     Relay(String),
     /// A line in a shape its command refuses: the words.
     Error(String),
@@ -63,7 +63,7 @@ fn cut(s: &str, n: usize) -> String {
     String::from_utf16_lossy(&s.encode_utf16().take(n).collect::<Vec<u16>>())
 }
 
-/// `staffCommands.js` `parseStaffCommand(text, now)`: a staff line, or None when it is not one; `god`/`fly` the
+/// `src/net/staffCommands.js` `parseStaffCommand(text, now)`: a staff line, or None when it is not one; `god`/`fly` the
 /// toggles' present state, so a bare one flips it.
 pub fn parse_staff_command(text: &str, god: bool, fly: bool) -> Option<StaffCommand> {
     let t = text.trim_matches(js_space);
@@ -141,7 +141,7 @@ fn name_of(p: &Value) -> String {
     }
 }
 
-/// `staffCommands.js` `findPlace(places, typed)`: an exact name first, then one the name begins, then one it contains -
+/// `src/net/staffCommands.js` `findPlace(places, typed)`: an exact name first, then one the name begins, then one it contains -
 /// the shortest of the first rung that holds any. The index into `places`, or None.
 pub fn find_place(places: &[Value], typed: &str) -> Option<usize> {
     let want = fold(typed);
@@ -171,7 +171,7 @@ pub fn find_place(places: &[Value], typed: &str) -> Option<usize> {
     rungs.iter().flatten().next().map(|(i, _)| *i)
 }
 
-/// `staffCommands.js` `findPlayer(players, typed)`: exact (folded), else the first it begins. The index, or None.
+/// `src/net/staffCommands.js` `findPlayer(players, typed)`: exact (folded), else the first it begins. The index, or None.
 pub fn find_player(players: &[Value], typed: &str) -> Option<usize> {
     let want = fold(typed);
     if want.is_empty() {

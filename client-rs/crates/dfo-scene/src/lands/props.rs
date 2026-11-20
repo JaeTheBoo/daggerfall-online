@@ -202,7 +202,7 @@ pub enum Where {
     Wet,
     Any,
 }
-/// One of a tile's owner's props (tamrielLands.js LANDS' `props`): its kind, rate, where, patch and looks' names.
+/// One of a tile's owner's props (src/world/tamriel/tamrielLands.js LANDS' `props`): its kind, rate, where, patch and looks' names.
 #[derive(Clone, Debug)]
 pub struct OwnerProp {
     pub kind: usize,
@@ -496,7 +496,7 @@ pub fn flats_off_props<F>(flats: &mut Vec<F>, xz: impl Fn(&F) -> (f64, f64), pro
     }
 }
 
-/// A solid body (world/propBodies.js's shape, less its flags): its foot `c` pixel-local, its radius and height.
+/// A solid body (src/world/propBodies.js's shape, less its flags): its foot `c` pixel-local, its radius and height.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Body {
     pub c: [f64; 3],

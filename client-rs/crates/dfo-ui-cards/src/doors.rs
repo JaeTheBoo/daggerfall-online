@@ -1,7 +1,7 @@
-//! The doors to the shop, talk and service windows (talkDoor.js, tradeDoor.js, merchant/merchantRepairDoor.js,
-//! merchant/merchantServiceDoor.js, tavernDoor.js, playerTradeDoor.js, arena/arenaDoor.js, brokerDoor.js,
-//! reforgeDoor.js, bounty/bountyDoor.js), the box click catcher (boxClickCatcher.js) and the painting cache
-//! (paintingImage.js).
+//! The doors to the shop, talk and service windows (src/ui/talkDoor.js, src/ui/tradeDoor.js, src/ui/merchant/merchantRepairDoor.js,
+//! src/ui/merchant/merchantServiceDoor.js, src/ui/tavernDoor.js, src/ui/playerTradeDoor.js, src/ui/arena/arenaDoor.js, src/ui/brokerDoor.js,
+//! src/ui/reforgeDoor.js, src/ui/bounty/bountyDoor.js), the box click catcher (src/ui/boxClickCatcher.js) and the painting cache
+//! (src/ui/paintingImage.js).
 //!
 //! A door picks the face a window opens in (the classic art window, or the enhanced skin's panel), the tutorial page
 //! its first open pops, and keeps one overlay of its kind open at a time. The windows themselves live in dfo-ui

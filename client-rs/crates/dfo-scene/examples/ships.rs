@@ -1,8 +1,8 @@
 //! Renders the ships' bench-built parts offscreen, for proof shots (needs a GPU or lavapipe; no ARENA2):
 //!   ships parts OUT.png   the galleon's and the carrack's parts in a row, each in its own frame
 //!   ships rig OUT.png     the galleon's still rig (yards, gaff, standing rigging) in her frame
-//! The pictures are flat colours from galleonArt.js's palette with a dark seam at each tile's edge, not the painted
-//! pictures (galleonArt.js is not ported).
+//! The pictures are flat colours from src/world/ships/galleonArt.js's palette with a dark seam at each tile's edge, not the painted
+//! pictures (src/world/ships/galleonArt.js is not ported).
 use dfo_render::{Camera, Gpu, Lighting, MeshData, MeshDraw, Renderer, SceneData, SkyPanorama, TexKey};
 use dfo_scene::ships::bench::Geometry;
 use dfo_scene::ships::{carrack, galleon, rig};
@@ -30,7 +30,7 @@ fn mesh(g: &Option<Geometry>, at: [f32; 3]) -> Option<MeshData> {
     })
 }
 
-/// galleonArt.js C: each record's main colour.
+/// src/world/ships/galleonArt.js C: each record's main colour.
 fn colour(rec: u32) -> [u8; 3] {
     match rec {
         3 => [148, 120, 86],  // deck: pine

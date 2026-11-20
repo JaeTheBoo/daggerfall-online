@@ -61,7 +61,7 @@ pub struct LootRule {
 }
 
 /// `plainFoeLootRule(entity, basics)`: None for a titled foe or a boss. `basics_level` and `affinity` are the foe's
-/// ENEMY_BASICS row; `wide` its open-zone multiplier (wildZone.js wildFoeLoot).
+/// ENEMY_BASICS row; `wide` its open-zone multiplier (src/systems/wild/wildZone.js wildFoeLoot).
 pub fn plain_foe_loot_rule(
     entity: &Value,
     basics_level: Option<f64>,

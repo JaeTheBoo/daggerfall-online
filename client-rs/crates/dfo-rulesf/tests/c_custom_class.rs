@@ -1,4 +1,4 @@
-//! customClass.js against the JS: conformance/fixtures/rulesf/c_custom_class.json.
+//! src/systems/customClass.js against the JS: conformance/fixtures/rulesf/c_custom_class.json.
 
 mod common;
 

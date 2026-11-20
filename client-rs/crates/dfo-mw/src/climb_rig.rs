@@ -169,7 +169,7 @@ pub fn solve_reach(root: V3, a: f64, b: f64, target: V3, pole: V3, max_frac: f64
     Reach { mid: add(root, add(scale(dir, a * cos_a), scale(side, a * sin_a))), end: add(root, scale(dir, dist)) }
 }
 
-/// The part-attach family's names for the Bip01 arm bones (combat/heldPose.js HELD_BONE_ALIASES), Bip01 name first.
+/// The part-attach family's names for the Bip01 arm bones (src/combat/heldPose.js HELD_BONE_ALIASES), Bip01 name first.
 pub const HELD_BONE_ALIASES: [(&str, &str); 8] = [
     ("left clavicle", "bip01 l clavicle"),
     ("left upper arm", "bip01 l upperarm"),
@@ -430,7 +430,7 @@ pub struct Ray {
     pub dir: V3,
 }
 
-/// A hand's or a foot's request (climbRig.js's `hands`/`feet` entries). Every field is optional.
+/// A hand's or a foot's request (src/combat/climbRig.js's `hands`/`feet` entries). Every field is optional.
 #[derive(Clone, Copy, Debug, PartialEq, Default)]
 pub struct Limb {
     pub at: Option<V3>,
@@ -755,7 +755,7 @@ pub fn apply_climb_rig(
     Some(out)
 }
 
-/// The world's request (player/climb/climbPose.js, metres; y up) before it is mapped into a rig.
+/// The world's request (src/player/climb/climbPose.js, metres; y up) before it is mapped into a rig.
 #[derive(Clone, Copy, Debug, PartialEq, Default)]
 pub struct WorldReq {
     pub w: f64,

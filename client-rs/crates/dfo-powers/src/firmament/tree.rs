@@ -1,4 +1,4 @@
-//! The sky itself (firmamentTree.js): every star, where it stands, what it carries and what it is joined to. Built once
+//! The sky itself (src/net/firmament/firmamentTree.js): every star, where it stands, what it carries and what it is joined to. Built once
 //! from the authored spec below, the same way the JS builds it, so every key, stat and position matches.
 //!
 //! Full paths of the JS this module ports: `src/net/firmament/firmamentTree.js`.

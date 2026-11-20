@@ -1,4 +1,4 @@
-//! Windfall's wind model (systems/windfall.js, WindMod, WindNaturalPlanner and WindRecordWeights off the mod's
+//! Windfall's wind model (src/systems/windfall.js, WindMod, WindNaturalPlanner and WindRecordWeights off the mod's
 //! assembly): the nature records' response bytes, the day's plan and its natural event, the presentation state, the
 //! gusts, the profile the flora sway by, the save record and the console's status. Single precision where the C#
 //! runs in float (every `f` below is the JS's Math.fround), so the frames match the JS bit for bit. The answer feeds
@@ -19,7 +19,7 @@ fn clamp01(v: f64) -> f64 {
 fn clamp_f(v: f64, lo: f64, hi: f64) -> f64 {
     v.clamp(lo, hi)
 }
-/// mathf.js lerpF: Mathf.Lerp in float, t clamped.
+/// src/systems/mathf.js lerpF: Mathf.Lerp in float, t clamped.
 fn lerp_f(a: f64, b: f64, t: f64) -> f64 {
     f(a + f(f(b - a) * clamp01(t)))
 }
@@ -59,7 +59,7 @@ fn two_pi_f() -> f64 {
     f(PI_F * 2.0)
 }
 
-/// windfall.js WINDFALL_NATURE: the archives the mod patches.
+/// src/systems/windfall.js WINDFALL_NATURE: the archives the mod patches.
 pub const WINDFALL_NATURE: (i32, i32) = (500, 511);
 
 /// NaturalEventSource.
@@ -99,7 +99,7 @@ const W_RAIN: i32 = 4;
 const W_THUNDER: i32 = 5;
 const W_SNOW: i32 = 6;
 
-/// windfall.js RESPONSE: Low, Medium, Full.
+/// src/systems/windfall.js RESPONSE: Low, Medium, Full.
 pub const RESPONSE: [u8; 3] = [89, 166, 255];
 
 /// WindRecordWeights.Weights[archive - 500][record].
@@ -169,7 +169,7 @@ pub fn response_byte_for_atlas(archive: i32, record: i32, atlas: &str) -> u8 {
     }
 }
 
-/// windfall.js windfallResponse: the record's share of the lean, 0 off the nature archives.
+/// src/systems/windfall.js windfallResponse: the record's share of the lean, 0 off the nature archives.
 pub fn windfall_response(archive: i32, record: i32, season_prefix: Option<&str>) -> f64 {
     if !(WINDFALL_NATURE.0..=WINDFALL_NATURE.1).contains(&archive) {
         return 0.0;
@@ -321,7 +321,7 @@ impl Profile {
     }
 }
 
-/// The presentation's settings (windfallEffects.js reads them).
+/// The presentation's settings (src/systems/windfallEffects.js reads them).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PresentationSettings {
     pub audio_enabled: bool,
@@ -368,7 +368,7 @@ const fn prof(strength: f32, sa: f32, sf: f32, ha: f32, hf: f32) -> Profile {
     }
 }
 
-/// windfall.js WINDFALL_BUILT_IN: WindMod's own defaults.
+/// src/systems/windfall.js WINDFALL_BUILT_IN: WindMod's own defaults.
 pub const WINDFALL_BUILT_IN: Settings = Settings {
     enabled: true,
     wind_direction_degrees: 35.0,
@@ -397,7 +397,7 @@ pub const WINDFALL_BUILT_IN: Settings = Settings {
     },
 };
 
-/// windfall.js windfallSettings: the mod's keys read through `num` (a number, NaN when missing) and `flag` (true only
+/// src/systems/windfall.js windfallSettings: the mod's keys read through `num` (a number, NaN when missing) and `flag` (true only
 /// when the setting is the boolean true), clamped as LoadSettings clamps them.
 pub fn windfall_settings(num: impl Fn(&str) -> f64, flag: impl Fn(&str) -> bool) -> Settings {
     let read = |k: &str| f(num(k));

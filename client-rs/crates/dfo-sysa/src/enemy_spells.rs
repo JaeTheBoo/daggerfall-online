@@ -1,4 +1,4 @@
-//! enemySpells.js: what a foe casts (DFU EnemyEntity.cs's spell lists and SetEnemySpells).
+//! src/systems/enemySpells.js: what a foe casts (DFU EnemyEntity.cs's spell lists and SetEnemySpells).
 //!
 //! Entities are JSON bags, as the JS reads plain objects. A mod's spellbook is a closure the caller passes.
 
@@ -49,7 +49,7 @@ pub const ENEMY_CLASS_SPELLS: [&[u32]; 7] = [
 ];
 
 pub const ENEMY_MAGIC_SKILL: f64 = 80.0;
-/// skills.js's `MAGIC_SKILLS` in its order: Destruction .. Mysticism.
+/// src/systems/skills.js's `MAGIC_SKILLS` in its order: Destruction .. Mysticism.
 pub const MAGIC_SKILLS: [u32; 6] = [22, 23, 24, 25, 26, 27];
 /// DAGGER.SND record ids (not indices), fire/cold/poison/shock/magic.
 pub const SPELL_CAST_SOUND: [u32; 5] = [352, 353, 350, 351, 349];

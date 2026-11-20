@@ -31,7 +31,7 @@ pub const LOCAL_CG_SHARE: f64 = 0.6;
 /// The base of a thunderstorm's cloud above the eye, metres.
 pub const STORM_BASE_M: f64 = 500.0;
 
-/// wind.js seededRng: mulberry32.
+/// src/systems/wind/wind.js seededRng: mulberry32.
 pub fn seeded_rng(seed: u32) -> impl FnMut() -> f64 {
     let mut a = seed;
     move || {
@@ -64,7 +64,7 @@ pub struct Strike {
     pub seed: u32,
 }
 
-/// lightning.js strikeOf: a strike's kind and its strokes from its seed; `force` sets the kind.
+/// src/systems/lightning.js strikeOf: a strike's kind and its strokes from its seed; `force` sets the kind.
 pub fn strike_of(seed: u32, force: Option<StrikeKind>) -> Strike {
     let mut r = seeded_rng(seed);
     let kind = force.unwrap_or_else(|| if r() < CG_SHARE { StrikeKind::Cg } else { StrikeKind::Ic });
@@ -86,7 +86,7 @@ pub fn strike_of(seed: u32, force: Option<StrikeKind>) -> Strike {
     Strike { kind, strokes, seed }
 }
 
-/// lightning.js flickerAt: the strike's brightness `age` seconds after it fired, 0..1.
+/// src/systems/lightning.js flickerAt: the strike's brightness `age` seconds after it fired, 0..1.
 pub fn flicker_at(strike: &Strike, age: f64) -> f64 {
     if !(age >= 0.0) || age >= BOLT_LIFE_S {
         return 0.0;
@@ -102,7 +102,7 @@ pub fn flicker_at(strike: &Strike, age: f64) -> f64 {
     b.min(1.0)
 }
 
-/// lightning.js boltPath: a cloud-to-ground channel from `top` down to `ground_y`, as segments of seven floats
+/// src/systems/lightning.js boltPath: a cloud-to-ground channel from `top` down to `ground_y`, as segments of seven floats
 /// [x0, y0, z0, x1, y1, z1, weight] (1 the main channel, less along a branch). The main channel ends on the ground.
 pub fn bolt_path(seed: u32, top: [f64; 3], ground_y: f64) -> Vec<f32> {
     let mut r = seeded_rng(seed ^ 0x5bd1e995);
@@ -214,7 +214,7 @@ struct Live {
     segs: Option<Vec<f32>>,
 }
 
-/// lightning.js createBoltField: the strikes burning now (at most 16).
+/// src/systems/lightning.js createBoltField: the strikes burning now (at most 16).
 #[derive(Default)]
 pub struct BoltField {
     live: Vec<Live>,
@@ -276,7 +276,7 @@ impl BoltField {
     }
 }
 
-/// lightning.js strikeColumn: (base_y, ground_y) of a strike at (x, z) seen from `eye`, both dropped by the
+/// src/systems/lightning.js strikeColumn: (base_y, ground_y) of a strike at (x, z) seen from `eye`, both dropped by the
 /// Earth's curve at that distance.
 pub fn strike_column(eye: [f64; 3], x: f64, z: f64, base_above: f64, eye_height: f64) -> (f64, f64) {
     let d = (x - eye[0]).hypot(z - eye[2]);
@@ -293,7 +293,7 @@ pub struct LocalStrike {
     pub kind: StrikeKind,
 }
 
-/// lightning.js localStrike: a crack lands 600 m to 4 km off, a roll (`far`) 2.5 to 8 km.
+/// src/systems/lightning.js localStrike: a crack lands 600 m to 4 km off, a roll (`far`) 2.5 to 8 km.
 pub fn local_strike(seed: u32, far: bool) -> LocalStrike {
     let mut r = seeded_rng(seed ^ 0x2545f491);
     let distance = if far { 2500.0 + 5500.0 * r() } else { 600.0 + 3400.0 * r() };
@@ -335,7 +335,7 @@ pub struct StormFrame<'a> {
     pub test: f64,
 }
 
-/// lightning.js createStormLights: the hosts' one call a frame.
+/// src/systems/lightning.js createStormLights: the hosts' one call a frame.
 #[derive(Default)]
 pub struct StormLights {
     field: BoltField,

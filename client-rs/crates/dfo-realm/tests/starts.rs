@@ -28,13 +28,13 @@ fn h(px: i64, py: i64) -> u32 {
     ((px as i32).wrapping_mul(73_856_093) ^ (py as i32).wrapping_mul(19_349_663)) as u32
 }
 
-/// conformance/realm/starts.mjs `fake`, with the lair sites the fixture read from tamrielDungeons.js.
+/// conformance/realm/starts.mjs `fake`, with the lair sites the fixture read from src/world/tamrielDungeons.js.
 struct FakeWorld {
     province: Option<String>,
     sites: HashMap<i64, (i64, i64)>,
 }
 
-/// tamrielDungeons.js lairCellOf over COUNTRY_GRID (x0 1024, y0 1024, 8192 wide, 4096 high, cells of 8).
+/// src/world/tamrielDungeons.js lairCellOf over COUNTRY_GRID (x0 1024, y0 1024, 8192 wide, 4096 high, cells of 8).
 fn lair_cell_of(px: i64, py: i64) -> Option<i64> {
     let (x, y) = (px + 1024, py + 1024);
     (x >= 0 && y >= 0 && x < 8192 && y < 4096).then(|| (y / 8) * 1024 + x / 8)

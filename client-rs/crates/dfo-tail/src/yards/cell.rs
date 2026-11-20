@@ -7,7 +7,7 @@ use serde_json::Value;
 use crate::decor::val::{fin, safe_int};
 use crate::decor::DECOR_YARD_CAP;
 
-/// `homeLaw.js` HOME_TOWN_BLOCKS_MAX and HOME_KEY_MAX (BUILDING_KEY_0, 1 << 24).
+/// `src/net/homeLaw.js` HOME_TOWN_BLOCKS_MAX and HOME_KEY_MAX (BUILDING_KEY_0, 1 << 24).
 pub const HOME_TOWN_BLOCKS_MAX: f64 = 64.0;
 pub const HOME_KEY_MAX: f64 = 16_777_216.0;
 
@@ -71,7 +71,7 @@ pub fn yard_range_of(v: Option<&Value>) -> f64 {
     }
 }
 
-/// `yardCellSync.js`'s timings.
+/// `src/scenes/yardCellSync.js`'s timings.
 pub const YARD_TOWN_TTL_MS: f64 = 60_000.0;
 pub const YARD_SLOW_POLL_MS: f64 = 300_000.0;
 pub const YARD_SLOW_POLL_MAX_MS: f64 = 1_200_000.0;

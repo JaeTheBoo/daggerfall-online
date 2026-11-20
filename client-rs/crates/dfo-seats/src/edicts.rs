@@ -20,7 +20,7 @@ pub const ORC_CAMP_TEXT: &str = "The Orc Raids: your guild gains 50 influence at
 /// `BOUNTY_DEN_ASK_GAP_MS`: a den's claim is asked again no sooner than this.
 pub const BOUNTY_DEN_ASK_GAP_MS: f64 = 10.0 * 60.0 * 1000.0;
 const MINUTES_A_DAY: f64 = 1440.0;
-/// `gameDate.js` DAWN_HOUR, DUSK_HOUR.
+/// `src/systems/gameDate.js` DAWN_HOUR, DUSK_HOUR.
 const DAWN_HOUR: f64 = 6.0;
 const DUSK_HOUR: f64 = 18.0;
 
@@ -45,7 +45,7 @@ pub fn lair_den_of(country: Option<&Value>) -> Option<String> {
 pub fn festive_mods(keys: &[&str]) -> Vec<(String, f64)> {
     keys.iter().map(|k| (k.to_string(), FESTIVE_ATTRIBUTES)).collect()
 }
-/// `worldClock.js` isNight.
+/// `src/world/worldClock.js` isNight.
 pub fn is_night(minute_of_day: f64) -> bool {
     let hour = (((minute_of_day % MINUTES_A_DAY) + MINUTES_A_DAY) % MINUTES_A_DAY / 60.0).floor();
     !(DAWN_HOUR..DUSK_HOUR).contains(&hour)

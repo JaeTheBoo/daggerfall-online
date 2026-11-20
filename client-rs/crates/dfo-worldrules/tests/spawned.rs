@@ -1,4 +1,4 @@
-//! world/spawnedDungeons.js against the JS: conformance/fixtures/wrules/spawned.json.
+//! src/world/spawnedDungeons.js against the JS: conformance/fixtures/wrules/spawned.json.
 
 mod common;
 

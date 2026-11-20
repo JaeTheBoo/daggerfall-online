@@ -27,11 +27,11 @@ pub const BUBBLE_MAX: usize = 4;
 /// The most characters a bubble shows.
 pub const BUBBLE_CHARS: usize = 100;
 pub const BUBBLE_ELLIPSIS: &str = "...";
-/// The screen-pixel clearance between a head and its label (`remotePlayers.js` NAME_GAP_PX).
+/// The screen-pixel clearance between a head and its label (`src/net/remotePlayers.js` NAME_GAP_PX).
 pub const NAME_GAP_PX: f64 = 5.0;
 /// A flagged player's bar flashes under this share of health, never at 0.
 pub const PVP_BAR_LOW: f64 = 20.0;
-/// The crosshair cone a tag is full inside (`nameCone.js` NAME_CONE): degrees, the fade band, and the ease.
+/// The crosshair cone a tag is full inside (`src/ui/nameCone.js` NAME_CONE): degrees, the fade band, and the ease.
 pub const NAME_CONE_DEG: f64 = 20.0;
 pub const NAME_CONE_BAND: f64 = 6.0;
 pub const NAME_CONE_FADE_MS: f64 = 250.0;
@@ -78,7 +78,7 @@ pub fn bubble_said(text: &str) -> String {
     }
 }
 
-/// A chat line as the bubble law reads it (`net/chat.js` ChatLog's record).
+/// A chat line as the bubble law reads it (`src/net/chat.js` ChatLog's record).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct HeardLine {
     /// The speaker's peer id.

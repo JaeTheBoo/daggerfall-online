@@ -1,4 +1,4 @@
-//! The map doors' shared pieces, ported from `src/ui/map` (mapScale.js, mapSkin.js, mapStrip.js) and the table they
+//! The map doors' shared pieces, ported from `src/ui/map` (src/ui/map/mapScale.js, src/ui/map/mapSkin.js, src/ui/map/mapStrip.js) and the table they
 //! read, `src/systems/map/mapTabs.js`: the held map's interface scale, which map a door opens, the sheets each place
 //! offers, and the tab strip across the paper's top with its grab law.
 //!
@@ -64,7 +64,7 @@ pub fn next_map_scale(pref: MapScale, dir: i32) -> MapScale {
     MAP_SCALE_CHOICES[(i + dir.signum() as i64).clamp(0, MAP_SCALE_CHOICES.len() as i64 - 1) as usize]
 }
 
-/// The player's map switches (mapSkin.js reads them off the prefs and the page's query).
+/// The player's map switches (src/ui/map/mapSkin.js reads them off the prefs and the page's query).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MapPrefs {
     /// The Enhanced skin is on.
@@ -89,7 +89,7 @@ impl MapPrefs {
     }
 }
 
-/// mapTabs.js MAP_SHEETS: every sheet the one map can ink, in strip order.
+/// src/systems/map/mapTabs.js MAP_SHEETS: every sheet the one map can ink, in strip order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Sheet {
     Automap,
@@ -97,7 +97,7 @@ pub enum Sheet {
     World,
 }
 
-/// mapTabs.js MAP_CONTEXTS: where the map is opened from.
+/// src/systems/map/mapTabs.js MAP_CONTEXTS: where the map is opened from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MapContext {
     Dungeon,
@@ -144,7 +144,7 @@ pub fn sheet_title(sheet: Sheet, c: MapContext, continent: bool) -> &'static str
     }
 }
 
-/// mapStrip.js STRIP, paper pixels at `REF_PAPER` wide.
+/// src/ui/map/mapStrip.js STRIP, paper pixels at `REF_PAPER` wide.
 pub const REF_PAPER: f64 = 520.0;
 pub const STRIP_SCALE_MIN: f64 = 0.72;
 pub const STRIP_SCALE_MAX: f64 = 1.45;

@@ -7,7 +7,7 @@ use std::sync::OnceLock;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-/// One effect record of a card's text (`iliacHand.js` header, THE EFFECT LANGUAGE).
+/// One effect record of a card's text (`src/net/iliac/iliacHand.js` header, THE EFFECT LANGUAGE).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Fx {
     /// When: `reveal`, `ongoing` or `end`.
@@ -45,7 +45,7 @@ impl Fx {
     }
 }
 
-/// A card or a holding (`iliacCards.js`, A CARD).
+/// A card or a holding (`src/net/iliac/iliacCards.js`, A CARD).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Card {
     /// The catalog id.
@@ -83,7 +83,7 @@ pub struct Catalog {
     pub locations: Vec<Card>,
     /// `STARTER_DECK`.
     pub starter: Vec<String>,
-    /// `iliacCardWords.js` WORDS in English: `id -> [rules, flavor]`, in the catalog's order.
+    /// `src/systems/iliac/iliacCardWords.js` WORDS in English: `id -> [rules, flavor]`, in the catalog's order.
     pub words: serde_json::Map<String, Value>,
 }
 
@@ -93,37 +93,37 @@ pub fn catalog() -> &'static Catalog {
     CAT.get_or_init(|| serde_json::from_str(include_str!("../../data/iliac.json")).expect("data/iliac.json"))
 }
 
-/// `iliacCards.js ILIAC_TIERS`.
+/// `src/net/iliac/iliacCards.js ILIAC_TIERS`.
 pub fn iliac_tiers() -> &'static [String] {
     &catalog().tiers
 }
 
-/// `iliacCards.js ILIAC_TAGS`.
+/// `src/net/iliac/iliacCards.js ILIAC_TAGS`.
 pub fn iliac_tags() -> &'static [String] {
     &catalog().tags
 }
 
-/// `iliacCards.js CARD_EMBLEMS`.
+/// `src/net/iliac/iliacCards.js CARD_EMBLEMS`.
 pub fn card_emblems() -> &'static [String] {
     &catalog().emblems
 }
 
-/// `iliacCards.js ILIAC_CARDS`.
+/// `src/net/iliac/iliacCards.js ILIAC_CARDS`.
 pub fn iliac_cards() -> &'static [Card] {
     &catalog().cards
 }
 
-/// `iliacCards.js ILIAC_LOCATIONS`.
+/// `src/net/iliac/iliacCards.js ILIAC_LOCATIONS`.
 pub fn iliac_locations() -> &'static [Card] {
     &catalog().locations
 }
 
-/// `iliacCards.js STARTER_DECK`.
+/// `src/net/iliac/iliacCards.js STARTER_DECK`.
 pub fn starter_deck() -> &'static [String] {
     &catalog().starter
 }
 
-/// `iliacCards.js cardById`: the card or holding an id names.
+/// `src/net/iliac/iliacCards.js cardById`: the card or holding an id names.
 pub fn card_by_id(id: &str) -> Option<&'static Card> {
     let c = catalog();
     c.cards.iter().chain(&c.locations).find(|x| x.id == id)
@@ -139,7 +139,7 @@ pub fn tier_rank(tier: &str) -> i64 {
     iliac_tiers().iter().position(|t| t == tier).map_or(-1, |i| i as i64)
 }
 
-/// `iliacCardWords.js CARD_WORD_IDS`.
+/// `src/systems/iliac/iliacCardWords.js CARD_WORD_IDS`.
 pub fn card_word_ids() -> Vec<&'static str> {
     catalog().words.keys().map(String::as_str).collect()
 }
@@ -154,12 +154,12 @@ fn word(card: &Value, i: usize) -> String {
         .to_string()
 }
 
-/// `iliacCardWords.js cardRules`: a card's rules in English, `''` for a card the set does not hold.
+/// `src/systems/iliac/iliacCardWords.js cardRules`: a card's rules in English, `''` for a card the set does not hold.
 pub fn card_rules(card: &Value) -> String {
     word(card, 0)
 }
 
-/// `iliacCardWords.js cardFlavor`: a card's flavor in English, `''` for a card the set does not hold.
+/// `src/systems/iliac/iliacCardWords.js cardFlavor`: a card's flavor in English, `''` for a card the set does not hold.
 pub fn card_flavor(card: &Value) -> String {
     word(card, 1)
 }

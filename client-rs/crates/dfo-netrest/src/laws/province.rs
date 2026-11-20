@@ -1,9 +1,9 @@
-//! `provinceNodes.js`: the provinces' ground - what each province past the Bay is rich in, its own ore, and Cyrodiil
-//! rich in all of it. On confirmed ground alone; both ends read it through nodeLaw.js.
+//! `src/net/provinceNodes.js`: the provinces' ground - what each province past the Bay is rich in, its own ore, and Cyrodiil
+//! rich in all of it. On confirmed ground alone; both ends read it through src/net/nodeLaw.js.
 //!
 //! Full paths of the JS this module ports: `src/net/provinceNodes.js`.
 
-/// `mapsTables.js` CLIMATES' numbers the ground reads.
+/// `src/formats/mapsTables.js` CLIMATES' numbers the ground reads.
 pub mod climate {
     /// Desert.
     pub const DESERT: f64 = 224.0;
@@ -23,16 +23,16 @@ pub mod climate {
     pub const WOODLANDS: f64 = 231.0;
 }
 
-/// `mapsTables.js` CYRODIIL_REGION.
+/// `src/formats/mapsTables.js` CYRODIIL_REGION.
 pub const CYRODIIL_REGION: f64 = 70.0;
-/// `provinceNodes.js` RICH_KINDS.
+/// `src/net/provinceNodes.js` RICH_KINDS.
 pub const RICH_KINDS: [&str; 4] = ["tree", "herb", "vein", "boulder"];
-/// `provinceNodes.js` PROVINCE_ORE_SLOTS.
+/// `src/net/provinceNodes.js` PROVINCE_ORE_SLOTS.
 pub const PROVINCE_ORE_SLOTS: usize = 2;
-/// `provinceNodes.js` CYRODIIL_CLIMATE.
+/// `src/net/provinceNodes.js` CYRODIIL_CLIMATE.
 pub const CYRODIIL_CLIMATE: f64 = climate::WOODLANDS;
 
-/// A province's ground: `provinceNodes.js` `ground(climate, rich, ore)`.
+/// A province's ground: `src/net/provinceNodes.js` `ground(climate, rich, ore)`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ProvinceGround {
     /// Its region (theatres 1..8: 62..69).
@@ -45,7 +45,7 @@ pub struct ProvinceGround {
     pub ore: Option<&'static str>,
 }
 
-/// `provinceNodes.js` PROVINCE_GROUND: each province's but Cyrodiil's.
+/// `src/net/provinceNodes.js` PROVINCE_GROUND: each province's but Cyrodiil's.
 pub const PROVINCE_GROUND: [ProvinceGround; 8] = [
     ProvinceGround {
         region: 62.0,
@@ -94,7 +94,7 @@ fn rich_of(p: &ProvinceGround, kind: &str) -> f64 {
     p.rich.iter().find(|(k, _)| *k == kind).map_or(1.0, |r| r.1)
 }
 
-/// `provinceNodes.js` `richness(region, kind)`: how many times its climate's count of `kind` a confirmed pixel stands.
+/// `src/net/provinceNodes.js` `richness(region, kind)`: how many times its climate's count of `kind` a confirmed pixel stands.
 pub fn richness(region: f64, kind: &str) -> f64 {
     if region == CYRODIIL_REGION {
         return PROVINCE_GROUND.iter().fold(1.0, |m, p| m.max(rich_of(p, kind)));
@@ -102,7 +102,7 @@ pub fn richness(region: f64, kind: &str) -> f64 {
     ground_of(region).map_or(1.0, |p| rich_of(p, kind))
 }
 
-/// `provinceNodes.js` `provinceOres(region)`: the ores a confirmed pixel stands beside its climate's veins.
+/// `src/net/provinceNodes.js` `provinceOres(region)`: the ores a confirmed pixel stands beside its climate's veins.
 pub fn province_ores(region: f64) -> Vec<&'static str> {
     if region == CYRODIIL_REGION {
         return PROVINCE_GROUND.iter().filter_map(|p| p.ore).collect();
@@ -110,7 +110,7 @@ pub fn province_ores(region: f64) -> Vec<&'static str> {
     ground_of(region).and_then(|p| p.ore).map(|o| vec![o; PROVINCE_ORE_SLOTS]).unwrap_or_default()
 }
 
-/// `provinceNodes.js` `richClimates(region, kind, climate)`: the climates whose tables a confirmed pixel draws over.
+/// `src/net/provinceNodes.js` `richClimates(region, kind, climate)`: the climates whose tables a confirmed pixel draws over.
 pub fn rich_climates(region: f64, kind: &str, climate: f64) -> Vec<f64> {
     if region != CYRODIIL_REGION {
         return vec![climate];

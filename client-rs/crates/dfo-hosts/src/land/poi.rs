@@ -1,7 +1,7 @@
 //! The places of interest standing in the world (src/scenes/poiHost.js), their display side: whether a new document
 //! only moves a build or replaces it, the press ray against a part's box and faces, a POI's height on its ground, and
 //! each part's drawn matrix and box in the scene. The documents, their matrices and lights are dfo-actors::poi's
-//! (poiRuntime.js); loading, decoding and the collider's filing are the app's.
+//! (src/poi/poiRuntime.js); loading, decoding and the collider's filing are the app's.
 
 use dfo_actors::poi::runtime::{box_through, part_matrix, place_matrix, Mat4};
 use serde_json::Value;

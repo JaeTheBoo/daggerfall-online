@@ -1,10 +1,10 @@
-//! The character on the signed-in profile (`characterSlots.js`): its slots around the stage, and the picker of the
+//! The character on the signed-in profile (`src/ui/characterSlots.js`): its slots around the stage, and the picker of the
 //! slot pressed. A choice pointed at is tried on; a choice pressed asks to be worn through the account flow.
 //!
-//! The armory, effect and title laws (`armoryLaw.js`, `effectLaw.js`; their Rust is dfo-netrest `side::armory`) and
-//! the words (`armoryText.js`, `effectText.js`, `playerBadge.js`) come in through `SlotsLaw`, so this crate never
-//! decides what a kit holds. Not drawn here: the stage itself (`characterStage.js`, the body and its plate rendered in
-//! 3D), the mount's horse (`mountPreview.js`) and the title flames on the words; the stage stands as an empty frame.
+//! The armory, effect and title laws (`src/net/armoryLaw.js`, `src/net/effectLaw.js`; their Rust is dfo-netrest `side::armory`) and
+//! the words (`src/ui/armoryText.js`, `src/ui/effectText.js`, `src/ui/playerBadge.js`) come in through `SlotsLaw`, so this crate never
+//! decides what a kit holds. Not drawn here: the stage itself (`src/render/characterStage.js`, the body and its plate rendered in
+//! 3D), the mount's horse (`src/ui/mountPreview.js`) and the title flames on the words; the stage stands as an empty frame.
 
 use dfo_ui_enhanced::kit::Rect;
 use dfo_ui_enhanced::sheet::{Align, Face, Sheet, View};

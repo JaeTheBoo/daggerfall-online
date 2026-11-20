@@ -1,4 +1,4 @@
-//! quest/noAsksAgain.js held to the JS (`conformance/rulesd/quest_no_asks_again.mjs`).
+//! src/systems/quest/noAsksAgain.js held to the JS (`conformance/rulesd/quest_no_asks_again.mjs`).
 
 mod common;
 mod netkit;

@@ -1,15 +1,15 @@
-//! The tables' small rules: world/card/cardHand.js `dragBet` (the bet a drag onto the cloth sends), cardTables.js
-//! `leavesSeat` (a frame's movement stands a seated player up), cardRegulars.js `regularBark` (what a table's regular
-//! says), and world/gambitMotion.js's fallen piles (where King's Gambit's taken pieces lie).
+//! The tables' small rules: src/world/card/cardHand.js `dragBet` (the bet a drag onto the cloth sends), src/world/card/cardTables.js
+//! `leavesSeat` (a frame's movement stands a seated player up), src/world/card/cardRegulars.js `regularBark` (what a table's regular
+//! says), and src/world/gambitMotion.js's fallen piles (where King's Gambit's taken pieces lie).
 //!
-//! The rest of those files is the tables' drawing (dfo-scene cards); gambitMotion.js `monsterClip` picks a sound
+//! The rest of those files is the tables' drawing (dfo-scene cards); src/world/gambitMotion.js `monsterClip` picks a sound
 //! (the audio crate's), and `createGambitMotion` is the pieces' animation.
 
 use dfo_motor::jsmath::{floor, hypot2, max, min};
 
 /// How far the stick must be thrown to stand a seated player up.
 pub const SEAT_STICK_LEAVE: f64 = 0.3;
-/// King's Gambit's board, cells (net/kingsGambit.js).
+/// King's Gambit's board, cells (src/net/kingsGambit.js).
 pub const KG_COLS: f64 = 15.0;
 pub const KG_ROWS: f64 = 13.0;
 

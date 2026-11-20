@@ -1,4 +1,4 @@
-//! The classic guilds as the client holds them (`src/systems/guild/guilds.js` and `guildVariants.js`, DFU's Guild.cs
+//! The classic guilds as the client holds them (`src/systems/guild/guilds.js` and `src/systems/guild/guildVariants.js`, DFU's Guild.cs
 //! and its subclasses): the four guilds, the eight temples and the ten knightly orders; a character's memberships;
 //! joining, the rank review, titles, and what the next rank asks. The rank law itself is [`crate::guild_rank`].
 //!
@@ -977,7 +977,7 @@ pub fn join_guild(
     m
 }
 
-/// `alterReward(guildGroup, rank, reward)` (guilds.js): the Fighters Guild's reward grows with rank.
+/// `alterReward(guildGroup, rank, reward)` (src/systems/guild/guilds.js): the Fighters Guild's reward grows with rank.
 pub fn alter_reward_group(group: i64, rank: i64, reward: f64) -> f64 {
     if group != GUILD_GROUP_FIGHTERS_GUILD {
         return reward;
@@ -1068,7 +1068,7 @@ pub fn guild_join_ask(guild: &GuildDef) -> Option<Value> {
     is_joinable_by_application(guild).then(|| json!({ "f": guild.faction_id }))
 }
 
-/// `guildHeld.js`'s review ask: the `guildReview` act's payload, none where the character holds no membership.
+/// `src/systems/guildHeld.js`'s review ask: the `guildReview` act's payload, none where the character holds no membership.
 pub fn guild_review_ask(guild: &GuildDef, memberships: &Memberships, ctx: &ReviewCtx) -> Option<Value> {
     membership_of(memberships, guild)?;
     let mut o = serde_json::Map::new();

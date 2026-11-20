@@ -8,7 +8,7 @@ use super::rules::{enemy_entity_group, ENEMY_GROUP_ANIMALS, ENEMY_GROUP_DAEDRA, 
 use super::rules::{ENEMY_GROUP_NONE, ENEMY_GROUP_UNDEAD};
 use super::{clamp_js, dice100, idx, range, to_i32, Fighter, Hooks, Notes, Weapon};
 
-/// `RACES` (systems/races.js): the DFU race ids the racial terms read.
+/// `RACES` (src/systems/races.js): the DFU race ids the racial terms read.
 pub mod races {
     pub const BRETON: f64 = 1.0;
     pub const REDGUARD: f64 = 2.0;

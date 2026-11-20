@@ -397,7 +397,7 @@ pub fn sagging(a: V3, b: V3, sag: f64, n: u32) -> Vec<V3> {
         .collect()
 }
 
-/// carrackModel.js `mirroredX`: x negated (normals with it), triangles wound back, uvs as they were.
+/// src/world/ships/carrackModel.js `mirroredX`: x negated (normals with it), triangles wound back, uvs as they were.
 pub fn mirrored_x(g: &Geometry) -> Geometry {
     let mut out = g.clone();
     for p in out.model.positions.chunks_exact_mut(3) {

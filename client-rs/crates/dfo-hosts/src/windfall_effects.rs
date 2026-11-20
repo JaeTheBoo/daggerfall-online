@@ -100,7 +100,7 @@ impl Default for Flow {
     }
 }
 
-/// windfall.js windfallSettings().presentation.
+/// src/systems/windfall.js windfallSettings().presentation.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Presentation {
     pub audio_enabled: bool,

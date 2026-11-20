@@ -5,7 +5,7 @@
 //!
 //! Ported: the simulation, the four kill looks (ashen, voidrend, pyre, tonal) and every shape the pass draws.
 //! Left out (named): the portal skins', the mount looks' and the season's recipes (their own features), and
-//! effectStage.js, the storefront's preview card that shows these bursts in the shop.
+//! src/render/effectStage.js, the storefront's preview card that shows these bursts in the shop.
 
 use std::f32::consts::TAU;
 

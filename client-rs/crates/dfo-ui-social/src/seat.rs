@@ -16,7 +16,7 @@ use dfo_ui::page::{Cell, Page, PageHit, PageView, Row, Tone};
 use dfo_ui::text::Font;
 use dfo_ui::Quads;
 
-/// `SEAT_PLEDGE_REGIONS_MAX` (townSeatLaw.js).
+/// `SEAT_PLEDGE_REGIONS_MAX` (src/net/townSeatLaw.js).
 pub const SEAT_PLEDGE_REGIONS_MAX: usize = 5;
 /// `SEAT_MEMBER_WAIT_S`.
 pub const SEAT_MEMBER_WAIT_S: f64 = 7.0 * 86_400.0;
@@ -103,7 +103,7 @@ pub struct SeatData {
     pub mine: Option<SeatMine>,
 }
 
-/// `seatSpanWords` (townSeatLaw.js): "2d 3h", "4h 10m", "12m".
+/// `seatSpanWords` (src/net/townSeatLaw.js): "2d 3h", "4h 10m", "12m".
 pub fn seat_span_words(s: f64) -> String {
     let t = s.floor().max(0.0) as i64;
     let (d, h, m) = (t / 86_400, (t % 86_400) / 3600, (t % 3600) / 60);

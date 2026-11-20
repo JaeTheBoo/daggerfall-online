@@ -2,9 +2,9 @@
 //! start with its story under the chosen one, the homeland marked and the starts past the Bay shut while that land is
 //! off. Up, down, a digit or a click picks; the page has no way out but an answer.
 //!
-//! The starts (`systems/starts/starts.js`, dfo-realm's `STARTS`) and which are open come from the host as
+//! The starts (`src/systems/starts/starts.js`, dfo-realm's `STARTS`) and which are open come from the host as
 //! [`StartOption`]s; the answer goes out as [`StartOut::Answer`] with the start's key. The Enhanced Plus face
-//! (enhancedStartChoice.js) is not here.
+//! (src/ui/enhanced/enhancedStartChoice.js) is not here.
 
 use dfo_ui::native::{native_metrics, NATIVE_W};
 use dfo_ui::text::{draw_text, measure_text, Font};

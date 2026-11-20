@@ -1,7 +1,7 @@
 //! The item maker window's rules (`src/ui/item/itemMakerWindow.js`, DFU's DaggerfallItemMakerWindow): which pieces each
 //! tab lists, the enchanting share's bounds, the enchantment lists' row layout, the rows the realm's enchant takes
 //! again, and the name an enchant writes. The enchanting law is dfo-magic's (`enchant`); the kept-enchantment and
-//! refusal checks (`systems/enchanting.js`) are another worker's and come in from the host. The panel and the pickers
+//! refusal checks (`src/systems/enchanting.js`) are another worker's and come in from the host. The panel and the pickers
 //! are the drawing thread's.
 
 use serde_json::Value;

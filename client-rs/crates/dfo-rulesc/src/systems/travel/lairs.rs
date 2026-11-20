@@ -1,6 +1,6 @@
-//! travel/travelLairs.js: the lairs past the Bay the Overworld marks - a few cells read a call, kept until what
+//! src/systems/travel/travelLairs.js: the lairs past the Bay the Overworld marks - a few cells read a call, kept until what
 //! stands the places changes - and the lair a pixel holds, laid out unstood. Also `lairCellOf` and `lairSite`
-//! (world/tamrielDungeons.js), the lattice the lairs stand on.
+//! (src/world/tamrielDungeons.js), the lattice the lairs stand on.
 //!
 //! Full paths of the JS this module ports: `src/systems/travel/travelLairs.js`.
 
@@ -16,7 +16,7 @@ pub const TV_LAIR_READS: usize = 4;
 pub const LAIR_SALT: f64 = 53447.0;
 /// A cell's side, pixels.
 pub const LAIR_CELL: f64 = 8.0;
-/// The country grid's corner (tamrielCountry.js COUNTRY_GRID x0, y0) and size (2^13 wide, 4096 high).
+/// The country grid's corner (src/world/tamrielCountry.js COUNTRY_GRID x0, y0) and size (2^13 wide, 4096 high).
 const GRID_X0: f64 = 1024.0;
 const GRID_Y0: f64 = 1024.0;
 /// The cells' grid.

@@ -1,7 +1,7 @@
 //! The game server session: `src/scenes/gsShadowHost.js` createGsShadowHost's own socket - where the page opens it
 //! (a dungeon's, a building's or, when the server takes it, a cell's room), its token and hello, the motor's frames
 //! batched every SEND_MS into `in` frames (at most IN_FRAMES_MAX a batch), a fix obeyed, the relay id renewed, the
-//! pass asked again (`gsPassAsk.js`), and its closes and retries - as a pure state machine like `relay`.
+//! pass asked again (`src/scenes/gsPassAsk.js`), and its closes and retries - as a pure state machine like `relay`.
 //!
 //! The motor is the caller's: before each motor update it asks [`GsSession::before_update`] for a fix to stand the
 //! body at, and after it reports the motor's word in [`GsSession::after_update`]. A placement the game makes (a spawn,
@@ -20,25 +20,25 @@ use serde_json::{json, Map, Value};
 pub const SEND_MS: f64 = 50.0;
 /// `RETRY_MS`: the wait after a lost or refused socket.
 pub const RETRY_MS: f64 = 3000.0;
-/// `gsWire.js` IN_FRAMES_MAX: the most frames a batch carries; a batch this full goes at once.
+/// `src/net/gsWire.js` IN_FRAMES_MAX: the most frames a batch carries; a batch this full goes at once.
 pub const IN_FRAMES_MAX: usize = 64;
-/// `gsWire.js` COORD_MAX.
+/// `src/net/gsWire.js` COORD_MAX.
 pub const COORD_MAX: f64 = 1e7;
 /// `CLOSE_ROOM_SHUT`: the server's reach does not hold this room.
 pub const CLOSE_ROOM_SHUT: u16 = 4003;
-/// `gsWire.js` CLOSE_NO_WALLS: the server has no walls for the room.
+/// `src/net/gsWire.js` CLOSE_NO_WALLS: the server has no walls for the room.
 pub const CLOSE_NO_WALLS: u16 = 4004;
-/// `pageBuild.js` CLOSE_OLD_PAGE: a server of a newer build seats no page of this one.
+/// `src/net/pageBuild.js` CLOSE_OLD_PAGE: a server of a newer build seats no page of this one.
 pub const CLOSE_OLD_PAGE: u16 = 4005;
 /// `GS_TOKEN_ROOM`: the room the minter keeps the game server under.
 pub const GS_TOKEN_ROOM: &str = "gs";
-/// `gsPass.js` GS_PASS_RENEW_S.
+/// `src/net/gsPass.js` GS_PASS_RENEW_S.
 pub const GS_PASS_RENEW_S: f64 = 3600.0;
-/// `gsPass.js` GS_PASS_ASK_MS.
+/// `src/net/gsPass.js` GS_PASS_ASK_MS.
 pub const GS_PASS_ASK_MS: f64 = 30_000.0;
-/// `gsPassAsk.js` PASS_ASK_MAX_MS.
+/// `src/scenes/gsPassAsk.js` PASS_ASK_MAX_MS.
 pub const PASS_ASK_MAX_MS: f64 = 600_000.0;
-/// `gsPassAsk.js` PASS_ASK_SLACK_MS.
+/// `src/scenes/gsPassAsk.js` PASS_ASK_SLACK_MS.
 pub const PASS_ASK_SLACK_MS: f64 = 2000.0;
 
 /// What the session wants done.
@@ -189,7 +189,7 @@ impl PassAsk {
     }
 }
 
-/// `gsPass.js` gsPassExpiry: the end a pass says (its body's fifth field), unchecked.
+/// `src/net/gsPass.js` gsPassExpiry: the end a pass says (its body's fifth field), unchecked.
 pub fn gs_pass_expiry(pass: &str) -> Option<f64> {
     if dfo_wire::relay::js_len(pass) > 512 {
         return None;
@@ -226,7 +226,7 @@ fn unb64u(text: &str) -> Option<Vec<u8>> {
     Some(out)
 }
 
-/// `gsWire.js` readFix: a fix's stamp, place and why, or None.
+/// `src/net/gsWire.js` readFix: a fix's stamp, place and why, or None.
 pub fn read_fix(f: &Value) -> Option<(i64, [f64; 3], String)> {
     let n = f.get("n");
     if !is_safe_integer(n) || number(n) < 1.0 {
@@ -547,7 +547,7 @@ impl GsSession {
     }
 
     /// [`GsSession::on_minted`] with the relay's part from `ctx` and the hold read off the minter set by
-    /// [`GsSession::set_minter`] only when the mint failed, as gsShadowHost.js reads `coolMs()` (0 with no minter).
+    /// [`GsSession::set_minter`] only when the mint failed, as src/scenes/gsShadowHost.js reads `coolMs()` (0 with no minter).
     pub fn on_minted_by(&mut self, room: &str, tok: Option<String>, ctx: &PumpContext, now: f64) {
         let mut minter = self.minter.take();
         let mut cool = || minter.as_mut().map_or(0.0, |m| m.cool_ms());

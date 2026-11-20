@@ -2,7 +2,7 @@
 //! mod's custom template indices, the armor piece a class's preference rolls for a slot, and which materials the Orcs
 //! convert to Orcish.
 //!
-//! CLIENT-DECIDES: `assignRriEnemyEquipment` (rriEnemyEquipment.js:240) and `convertOrcish` (:434) roll a foe's kit
+//! CLIENT-DECIDES: `assignRriEnemyEquipment` (src/combat/rriEnemyEquipment.js:240) and `convertOrcish` (:434) roll a foe's kit
 //! on the page, and the kit is the corpse's loot. Its mint interleaves the item crate's own draws (createWeapon,
 //! mintCondition), so it is not ported here; the server would roll and mint the kit at spawn.
 
@@ -25,7 +25,7 @@ pub mod rri_item {
 }
 use rri_item as R;
 
-/// `ARMOR_ENUM` (`combat/enemyEquipment.js`).
+/// `ARMOR_ENUM` (`src/combat/enemyEquipment.js`).
 pub mod armor {
     pub const CUIRASS: i32 = 102;
     pub const GAUNTLETS: i32 = 103;

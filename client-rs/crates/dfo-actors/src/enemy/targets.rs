@@ -1,6 +1,6 @@
 //! Whom a foe targets and where it aims: src/characters/enemy/enemyTargets.js.
 //!
-//! CLIENT-DECIDES: `get_targets` picks a page-hosted foe's target (enemyTargets.js:198); the server would need the
+//! CLIENT-DECIDES: `get_targets` picks a page-hosted foe's target (src/characters/enemy/enemyTargets.js:198); the server would need the
 //! foe's candidates, their teams and its own line-of-sight test to pick it. The classic tick around it
 //! (`runTargetMachine`) mutates the host's foe objects in place and stays with the host port.
 
@@ -40,7 +40,7 @@ pub const ARROW_ORIGIN_FORWARD: f64 = 0.6;
 pub const ARROW_ORIGIN_HEIGHT_DIVISOR: f64 = 3.0;
 pub const ARROW_CROUCH_DIP: f64 = 0.05;
 
-/// `staticTeamOf(mobileType)`: the base table's team (enemyBasics.js); a mod's kind the dex adds reads PlayerEnemy
+/// `staticTeamOf(mobileType)`: the base table's team (src/characters/enemy/enemyBasics.js); a mod's kind the dex adds reads PlayerEnemy
 /// here, so a caller holding the dex's row passes its team instead.
 pub fn static_team_of(mobile_type: i64) -> &'static str {
     match mobile_type {

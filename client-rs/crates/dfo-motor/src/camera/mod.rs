@@ -1,5 +1,5 @@
 //! The player's camera as pure math, ported from `src/player/` (cameraView, headBobber, cameraRecoiler, lookFilter,
-//! lockOn, travelCamera, seaZoom, walkMode, interactionMode) and the motor's render eye (motor.js eyeAt and its kin).
+//! lockOn, travelCamera, seaZoom, walkMode, interactionMode) and the motor's render eye (src/player/motor.js eyeAt and its kin).
 //!
 //! Nothing here draws or reads a setting: where the JS reads a setting or a module-level latch, the Rust takes the
 //! value as an argument. `conformance/camera.fixture.mjs` records the JS; `tests/camera.rs` holds these to its bits.
@@ -62,7 +62,7 @@ pub fn sign(x: f64) -> f64 {
     }
 }
 
-/// world/mat4.js wrapAngle: an angle into (-PI, PI].
+/// src/world/mat4.js wrapAngle: an angle into (-PI, PI].
 pub fn wrap_angle(a: f64) -> f64 {
     let two_pi = 2.0 * std::f64::consts::PI;
     let mut r = a % two_pi;

@@ -1,5 +1,5 @@
 //! The stone-and-brass kit (`src/ui/enhanced/enhancedFrame.js`) and the plain enhanced sheet's frames
-//! (`enhancedStyle.js`), as quads. A surface is given a ROLE and the role says how it is painted and how it answers
+//! (`src/ui/enhanced/enhancedStyle.js`), as quads. A surface is given a ROLE and the role says how it is painted and how it answers
 //! a press, the same everywhere. Paint only: a role never changes a box's size, so a screen lays out once for both
 //! dresses.
 //!

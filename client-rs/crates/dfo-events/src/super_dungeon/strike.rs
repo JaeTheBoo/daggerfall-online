@@ -8,7 +8,7 @@ use super::remnant::{
     SD_ARENA_SLACK, SD_END_PCT, SD_RESET_PCT,
 };
 
-/// A landing first seen later than this is not judged (net/gate/gateStrike.js `STRIKE_LATE_MS`).
+/// A landing first seen later than this is not judged (src/net/gate/gateStrike.js `STRIKE_LATE_MS`).
 pub const SD_STRIKE_LATE_MS: f64 = 400.0;
 
 /// One strike: which part of the blow, a share of the struck player's maximum health, a base, its element.

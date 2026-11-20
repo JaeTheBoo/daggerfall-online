@@ -1,4 +1,4 @@
-//! fabricInteriorKit.js: the Daggerfall pieces a fabric building's interior is laid from (classic units, forty a
+//! src/world/interior/fabricInteriorKit.js: the Daggerfall pieces a fabric building's interior is laid from (classic units, forty a
 //! metre), measured off its own models: the kit's cell, storey and inset, the building sets, the pieces and their
 //! shifts, the door and the ladder, the furniture's extents, and what each pool's building is laid out as.
 

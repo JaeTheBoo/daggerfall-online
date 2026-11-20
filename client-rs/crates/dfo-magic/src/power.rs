@@ -15,7 +15,7 @@ use std::sync::OnceLock;
 pub const SCHOOL_POTENCY_PER_POINT: f64 = 0.01;
 /// The least a damage spell is multiplied by, whatever its modifiers add to.
 pub const SPELL_POWER_FLOOR: f64 = 0.5;
-/// The skill a school pays past (skillSoftcap.js SKILL_SOFT_CAP).
+/// The skill a school pays past (src/systems/skillSoftcap.js SKILL_SOFT_CAP).
 pub const SKILL_SOFT_CAP: f64 = 100.0;
 
 /// The caster and target marks the rules read.
@@ -82,7 +82,7 @@ pub fn spell_pierce(own_at: bool, mod_points: &[f64]) -> f64 {
     mod_points.iter().filter(|v| v.is_finite() && **v > 0.0).fold(0.0, |a, v| a + v)
 }
 
-/// An arcane path: its id, its two schools and its signature spell's index (arcanePaths.js PATHS).
+/// An arcane path: its id, its two schools and its signature spell's index (src/systems/arcanePaths.js PATHS).
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 pub struct Path(pub String, pub [usize; 2], pub f64);
 

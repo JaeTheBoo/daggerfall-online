@@ -1,6 +1,6 @@
 //! The guns' first-person frame, ported from src/combat/gun/gunViewmodel.js (the Thunderlock's viewmodel: the three
-//! Weapon Widget modules on the gun's rig and the frame's rect), gunPlacement.js placeSprite, gunSheet.js
-//! unionDrawRect and gunHold.js's test of which weapons the arms hold in a gun stance.
+//! Weapon Widget modules on the gun's rig and the frame's rect), src/combat/gun/gunPlacement.js placeSprite, src/combat/gun/gunSheet.js
+//! unionDrawRect and src/combat/gun/gunHold.js's test of which weapons the arms hold in a gun stance.
 //!
 //! Full paths of the JS this module ports: `src/combat/gun/pistolLane.js`.
 // The two hands' machines and rigs are parallel arrays, stepped by index as the JS does.
@@ -10,7 +10,7 @@ use crate::widget::{
     RectOpts,
 };
 
-/// The Thunderlock's Offset module's hidden target (gunFeel.js GUN_FEEL.hiddenTarget).
+/// The Thunderlock's Offset module's hidden target (src/combat/gun/gunFeel.js GUN_FEEL.hiddenTarget).
 pub const GUN_HIDDEN_TARGET: [f64; 2] = [0.0, 0.55];
 
 /// ALIGN.
@@ -162,7 +162,7 @@ pub fn gun_rig_step(rig: &mut GunRig, s: &GunSettings, dt: f64, f: &GunFrame) {
     }
 }
 
-// player/motor.js's speeds: DF_WALK_BASE, DF_CROUCH_BASE and the classic-to-Unity ratio.
+// src/player/motor.js's speeds: DF_WALK_BASE, DF_CROUCH_BASE and the classic-to-Unity ratio.
 const WALK_BASE: f64 = 150.0;
 const CROUCH_BASE: f64 = 50.0;
 const TO_UNITY: f64 = 39.5;
@@ -292,13 +292,13 @@ pub enum HoldAs {
     Pistol,
 }
 
-/// gunHold.js holdsGun: the weapon is a gun the arms hold in a stance of its own. The pistol's is
-/// [`crate::pistol_stance`]; the rifle's (rifleStance.js) is not in this port.
+/// src/combat/gun/gunHold.js holdsGun: the weapon is a gun the arms hold in a stance of its own. The pistol's is
+/// [`crate::pistol_stance`]; the rifle's (src/combat/gun/rifleStance.js) is not in this port.
 pub fn holds_gun(hold_as: Option<HoldAs>) -> bool {
     hold_as.is_some()
 }
 
-/// The Pistolet's recoil spring (gunFeel.js createRecoil): a punch up (and back), sprung home, sub-stepped.
+/// The Pistolet's recoil spring (src/combat/gun/gunFeel.js createRecoil): a punch up (and back), sprung home, sub-stepped.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Recoil {
     pub x: f64,
@@ -329,7 +329,7 @@ impl Recoil {
     }
 }
 
-/// The Pistolet's feel the hands read (gunFeel.js PISTOLET_FEEL): the spring, the kick, the targets, the reload.
+/// The Pistolet's feel the hands read (src/combat/gun/gunFeel.js PISTOLET_FEEL): the spring, the kick, the targets, the reload.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PistolFeel {
     pub kick: f64,
@@ -540,7 +540,7 @@ pub fn pistol_draw_order(order: &[usize], drawn: &[usize]) -> Vec<usize> {
 }
 
 /// pistolWidgetSettings(PISTOL_PANEL, switches): the modules' settings the pistol page opens on - the three modules on
-/// and the owner's Bob and Inertia (gunFeel.js PISTOLET_FEEL.widget), through readWidgetSettings' multipliers, with no
+/// and the owner's Bob and Inertia (src/combat/gun/gunFeel.js PISTOLET_FEEL.widget), through readWidgetSettings' multipliers, with no
 /// Diverse Weapons preset over them. `switches` (offset, bob): the player's own two switches; Inertia stays on.
 pub fn pistol_widget_settings(switches: Option<(bool, bool)>) -> GunSettings {
     // PISTOLET_FEEL.widget, read as LoadSettings reads it: Offset.Speed x10, Bob.Length /100, SizeX/Y x2,
@@ -569,7 +569,7 @@ pub fn pistol_widget_settings(switches: Option<(bool, bool)>) -> GunSettings {
     }
 }
 
-/// The pistols' lane (pistolLane.js createPistolLane): each hand's frame state and the shots it has seen.
+/// The pistols' lane (src/combat/gun/pistolLane.js createPistolLane): each hand's frame state and the shots it has seen.
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct PistolLane {
     pub hands: [PistolHand; 2],

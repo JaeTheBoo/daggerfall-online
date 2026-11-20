@@ -254,7 +254,7 @@ pub fn named_none(cmd: Named, name: &str) -> String {
     }
 }
 
-/// `actText`: a record's act in the player's words; `until` is the end already written as words (safetyLaw.js
+/// `actText`: a record's act in the player's words; `until` is the end already written as words (src/net/safety/safetyLaw.js
 /// untilText, the caller's clock and language).
 pub fn act_text(kind: &str, until: &str) -> String {
     match kind {
@@ -267,7 +267,7 @@ pub fn act_text(kind: &str, until: &str) -> String {
     }
 }
 
-/// `reasonsText`: a case's reasons (already labelled, safetyLaw.js reportReasonLabel), or that the reviewer opened it.
+/// `reasonsText`: a case's reasons (already labelled, src/net/safety/safetyLaw.js reportReasonLabel), or that the reviewer opened it.
 pub fn reasons_text(labels: &[&str]) -> String {
     if labels.is_empty() {
         "opened by the reviewer".into()

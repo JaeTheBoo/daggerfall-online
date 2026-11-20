@@ -11,9 +11,9 @@ use crate::motor::{CAPSULE_RADIUS, SLOPE_LIMIT_DEG, STEP_OFFSET};
 
 /// The world's ground, as a host samples it.
 pub trait HeightSource {
-    /// collider.js `heightAt`: the floor beneath everything at (x, z); -Infinity (or NaN) where there is none.
+    /// src/player/collider.js `heightAt`: the floor beneath everything at (x, z); -Infinity (or NaN) where there is none.
     fn height_at(&self, x: f64, z: f64) -> f64;
-    /// collider.js `surfaceAt`: the ground as it is drawn. A host that draws none keeps the default, which is
+    /// src/player/collider.js `surfaceAt`: the ground as it is drawn. A host that draws none keeps the default, which is
     /// `heightAt` itself, as the JS's `surfaceAt ?? heightAt` reads.
     fn surface_at(&self, x: f64, z: f64) -> f64 {
         self.height_at(x, z)
@@ -29,14 +29,14 @@ pub struct SurfaceHit {
     pub normal: Option<[f64; 3]>,
 }
 
-/// collider.js GROUND_NORMAL_STEP: the half-width of groundNormal's central difference.
+/// src/player/collider.js GROUND_NORMAL_STEP: the half-width of groundNormal's central difference.
 pub const GROUND_NORMAL_STEP: f64 = 0.5;
-/// groundRay.js GROUND_MARCH_STEP: the stride of the ground ray's march.
+/// src/player/groundRay.js GROUND_MARCH_STEP: the stride of the ground ray's march.
 pub const GROUND_MARCH_STEP: f64 = 0.25;
 const GROUND_MARCH_REFINE: usize = 10;
 const DOWN: [f64; 3] = [0.0, -1.0, 0.0];
 
-/// collider.js minmod: the smaller of two one-sided grades that agree in sign, else 0.
+/// src/player/collider.js minmod: the smaller of two one-sided grades that agree in sign, else 0.
 pub fn minmod(a: f64, b: f64) -> f64 {
     if a * b <= 0.0 {
         0.0
@@ -57,7 +57,7 @@ fn or_zero(x: f64) -> f64 {
 }
 
 impl Collider {
-    /// A collider standing on `ground` (collider.js `new Collider(heightAt, surfaceAt)`).
+    /// A collider standing on `ground` (src/player/collider.js `new Collider(heightAt, surfaceAt)`).
     pub fn with_ground(ground: Box<dyn HeightSource>) -> Self {
         let mut c = Collider::new();
         c.ground = Some(ground);
@@ -79,7 +79,7 @@ impl Collider {
         self.ground.as_ref().map_or(f64::NEG_INFINITY, |g| g.surface_at(x, z))
     }
 
-    /// collider.js restFloor: where a capsule's feet rest on the terrain at (x, z) - its lower sphere sits on the
+    /// src/player/collider.js restFloor: where a capsule's feet rest on the terrain at (x, z) - its lower sphere sits on the
     /// grade, each axis taking the gentler of its one-sided grades, so a step in the sampler is no slope.
     pub fn rest_floor(&self, x: f64, z: f64) -> f64 {
         let h = self.height_at(x, z);
@@ -99,7 +99,7 @@ impl Collider {
         h + r * (sqrt(1.0 + gx * gx + gz * gz) - 1.0)
     }
 
-    /// collider.js surfaceHit: the nearer of the meshes along the ray and, on the way down, the drawn ground.
+    /// src/player/collider.js surfaceHit: the nearer of the meshes along the ray and, on the way down, the drawn ground.
     pub fn surface_hit(&self, origin: [f64; 3], dir: [f64; 3], max_dist: f64, bodies: bool) -> SurfaceHit {
         let hit = self.raycast_hit(origin, dir, max_dist, bodies);
         let mesh = SurfaceHit { dist: hit.dist, bucket: hit.bucket, normal: self.hit_normal(&hit, dir) };
@@ -120,7 +120,7 @@ impl Collider {
         SurfaceHit { dist: d, bucket: None, normal: Some(self.ground_normal(origin[0], origin[2])) }
     }
 
-    /// collider.js groundNormal: the drawn ground's unit normal at (x, z), straight up where it has no slope or
+    /// src/player/collider.js groundNormal: the drawn ground's unit normal at (x, z), straight up where it has no slope or
     /// no ground.
     pub fn ground_normal(&self, x: f64, z: f64) -> [f64; 3] {
         let h = GROUND_NORMAL_STEP;
@@ -139,7 +139,7 @@ impl Collider {
         [nx / l, 1.0 / l, nz / l]
     }
 
-    /// The end of collider.js _moveStep: the terrain floor's snap (a walk kept on a hill, within a step or the
+    /// The end of src/player/collider.js _moveStep: the terrain floor's snap (a walk kept on a hill, within a step or the
     /// slope limit's fall over the step's run) and the floor beneath everything.
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn terrain_floor<F: Feet>(
@@ -176,7 +176,7 @@ impl Collider {
         }
     }
 
-    /// groundRay.js groundAt: the drawn ground's height at (x, z), or NaN where there is none.
+    /// src/player/groundRay.js groundAt: the drawn ground's height at (x, z), or NaN where there is none.
     pub fn ground_at(&self, x: f64, z: f64) -> f64 {
         let h = self.surface_at(x, z);
         if h.is_finite() {
@@ -186,7 +186,7 @@ impl Collider {
         }
     }
 
-    /// groundRay.js groundHit: how far along the unit `dir` the ray first meets the terrain within `max_dist`,
+    /// src/player/groundRay.js groundHit: how far along the unit `dir` the ray first meets the terrain within `max_dist`,
     /// marched and then halved down to the crossing; Infinity for none, where there is no terrain, and from under it.
     pub fn ground_hit(&self, origin: [f64; 3], dir: [f64; 3], max_dist: f64) -> f64 {
         if !self.ground_at(origin[0], origin[2]).is_finite() {
@@ -224,7 +224,7 @@ impl Collider {
         f64::INFINITY
     }
 
-    /// groundRay.js rayHit: the nearer of the meshes and the terrain along the unit `dir` within `max_dist`.
+    /// src/player/groundRay.js rayHit: the nearer of the meshes and the terrain along the unit `dir` within `max_dist`.
     pub fn ray_hit(&self, origin: [f64; 3], dir: [f64; 3], max_dist: f64) -> f64 {
         let mut best = f64::INFINITY;
         let m = self.raycast(origin, dir, max_dist, false);
@@ -234,7 +234,7 @@ impl Collider {
         min(best, self.ground_hit(origin, dir, min(max_dist, best)))
     }
 
-    /// motor.js _pushStep's and _groundNear's ground below: `surfaceHit(o, down, d).dist`.
+    /// src/player/motor.js _pushStep's and _groundNear's ground below: `surfaceHit(o, down, d).dist`.
     pub fn ground_below(&self, origin: [f64; 3], max_dist: f64) -> f64 {
         self.surface_hit(origin, DOWN, max_dist, false).dist
     }

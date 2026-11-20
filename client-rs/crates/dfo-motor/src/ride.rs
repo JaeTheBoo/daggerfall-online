@@ -1,6 +1,6 @@
 //! Riding: the transport mode and its laws (src/systems/transport.js), a tamed dragon's flight
-//! (src/systems/dragon/dragonFlight.js, src/player/dragonRide.js, dragonJourney.js's governor), and the numbers the
-//! mount rig and the dragon's saddle compute (src/player/mountRig.js, dragonSaddle.js). The motor's own ride paths
+//! (src/systems/dragon/dragonFlight.js, src/player/dragonRide.js, src/systems/dragon/dragonJourney.js's governor), and the numbers the
+//! mount rig and the dragon's saddle compute (src/player/mountRig.js, src/player/dragonSaddle.js). The motor's own ride paths
 //! (the speed, the height, the mounted jump, the flight's levitation) read these from `PlayerMotor::ride`.
 
 use crate::jsmath::{atan2, cos, max, min, sin};
@@ -26,17 +26,17 @@ pub const HORSE_JUMP_MULTIPLIER: f64 = 1.75;
 /// The rider's eye over the feet: 0.09 under the ride capsule's top.
 pub const RIDE_EYE_HEIGHT: f64 = 2.51;
 
-/// transport.js isRiding.
+/// src/systems/transport.js isRiding.
 pub fn is_riding(m: TransportMode) -> bool {
     matches!(m, TransportMode::Horse | TransportMode::Cart | TransportMode::Dragon)
 }
 
-/// transport.js isHorseRide: the horse or the cart.
+/// src/systems/transport.js isHorseRide: the horse or the cart.
 pub fn is_horse_ride(m: TransportMode) -> bool {
     matches!(m, TransportMode::Horse | TransportMode::Cart)
 }
 
-/// transport.js rideBaseFor.
+/// src/systems/transport.js rideBaseFor.
 pub fn ride_base_for(m: TransportMode) -> f64 {
     if m == TransportMode::Cart {
         DF_CART_BASE
@@ -45,7 +45,7 @@ pub fn ride_base_for(m: TransportMode) -> f64 {
     }
 }
 
-/// transport.js toggleMount: mounted dismounts; on foot the horse, then the cart, then the dragon.
+/// src/systems/transport.js toggleMount: mounted dismounts; on foot the horse, then the cart, then the dragon.
 pub fn toggle_mount(m: TransportMode, has_horse: bool, has_cart: bool, has_dragon: bool) -> TransportMode {
     if is_riding(m) {
         TransportMode::Foot
@@ -60,17 +60,17 @@ pub fn toggle_mount(m: TransportMode, has_horse: bool, has_cart: bool, has_drago
     }
 }
 
-/// motor.js rideSpeed: GetBaseSpeed's riding arm, undragged.
+/// src/player/motor.js rideSpeed: GetBaseSpeed's riding arm, undragged.
 pub fn ride_speed(live: f64, ride_base: f64) -> f64 {
     (live + ride_base) / CLASSIC_TO_UNITY_RATIO
 }
 
-/// motor.js runSpeed's riding arm: the ride speed times the run multiplier.
+/// src/player/motor.js runSpeed's riding arm: the ride speed times the run multiplier.
 pub fn ride_run_speed(live: f64, running: f64, ride_base: f64) -> f64 {
     ((live + ride_base) / CLASSIC_TO_UNITY_RATIO) * (1.35 + running / 200.0)
 }
 
-/// A mod's word on a gallop (transport.js setCanRunOverride): Some(answer), or None for DFU's.
+/// A mod's word on a gallop (src/systems/transport.js setCanRunOverride): Some(answer), or None for DFU's.
 pub type CanRunFn = Box<dyn Fn(TransportMode) -> Option<bool>>;
 /// Horse care's word on a gallop after the mod's (setGallopGate): Some(answer), or None for no word.
 pub type GallopFn = Box<dyn Fn(TransportMode, Option<bool>) -> Option<bool>>;
@@ -86,13 +86,13 @@ pub struct RideGates {
 }
 
 impl RideGates {
-    /// transport.js canRunUnlessRiding.
+    /// src/systems/transport.js canRunUnlessRiding.
     pub fn can_run_unless_riding(&self, m: TransportMode) -> bool {
         let mods = self.can_run.as_ref().and_then(|f| f(m));
         self.gallop.as_ref().and_then(|f| f(m, mods)).or(mods).unwrap_or(!is_riding(m))
     }
 
-    /// transport.js rideWalks.
+    /// src/systems/transport.js rideWalks.
     pub fn ride_walks(&self, m: TransportMode, run_asked: bool) -> bool {
         is_riding(m) && self.walk.as_ref().is_some_and(|f| f(m, run_asked))
     }
@@ -108,7 +108,7 @@ pub struct Ride {
     /// PlayerMotor.rideWalking: the last step's ride took the walk.
     pub walking: bool,
     pub gates: RideGates,
-    /// dragonRide.js, registered on the motor (`registerRideStep` and its fly hooks); None is none registered.
+    /// src/player/dragonRide.js, registered on the motor (`registerRideStep` and its fly hooks); None is none registered.
     pub dragon: Option<DragonRide>,
     /// PlayerMotor.carriedYaw: the turns the world gave the body.
     pub carried_yaw: f64,
@@ -120,7 +120,7 @@ impl Ride {
         Ride { speed_scale: 1.0, ..Default::default() }
     }
 
-    /// motor.js _rideScale.
+    /// src/player/motor.js _rideScale.
     pub fn scale(&self) -> f64 {
         let k = self.speed_scale;
         if k.is_finite() && k > 0.0 {
@@ -130,7 +130,7 @@ impl Ride {
         }
     }
 
-    /// motor.js _rideBaseNow: the walk's base where horse care walks the ride, else the mode's.
+    /// src/player/motor.js _rideBaseNow: the walk's base where horse care walks the ride, else the mode's.
     pub fn base_now(&self, run_mode: bool) -> f64 {
         if self.gates.ride_walks(self.mode, run_mode) {
             DF_WALK_BASE
@@ -139,7 +139,7 @@ impl Ride {
         }
     }
 
-    /// motor.js flySpeedMult: the dragon's pace multiple (1 with none registered).
+    /// src/player/motor.js flySpeedMult: the dragon's pace multiple (1 with none registered).
     pub fn fly_mult(&self) -> f64 {
         let mut k = 1.0;
         if let Some(d) = &self.dragon {
@@ -151,7 +151,7 @@ impl Ride {
         k
     }
 
-    /// motor.js flySink.
+    /// src/player/motor.js flySink.
     pub fn fly_sink(&self) -> f64 {
         let mut k = 0.0;
         if let Some(d) = &self.dragon {
@@ -163,7 +163,7 @@ impl Ride {
         k
     }
 
-    /// motor.js flyHold: the cruise's climb or dive in -1..1, or None.
+    /// src/player/motor.js flyHold: the cruise's climb or dive in -1..1, or None.
     pub fn fly_hold(&self) -> Option<f64> {
         let v = self.dragon.as_ref()?.hold()?;
         if !v.is_finite() {
@@ -192,7 +192,7 @@ pub const DRAGON_CRUISE_M: f64 = 60.0;
 /// The governor's band, m.
 pub const DRAGON_CRUISE_BAND_M: f64 = 15.0;
 
-/// dragonJourney.js cruiseHold: the climb (1) or dive (-1) that holds the cruise height.
+/// src/systems/dragon/dragonJourney.js cruiseHold: the climb (1) or dive (-1) that holds the cruise height.
 pub fn cruise_hold(height_over: f64) -> f64 {
     if !height_over.is_finite() {
         return 0.0;
@@ -207,7 +207,7 @@ pub enum Heard {
     Landed,
 }
 
-/// dragonFlight.js createDragonFlight: one rider's flight.
+/// src/systems/dragon/dragonFlight.js createDragonFlight: one rider's flight.
 #[derive(Clone, Debug, Default)]
 pub struct DragonFlight {
     aloft: bool,
@@ -301,7 +301,7 @@ impl DragonFlight {
     }
 }
 
-/// dragonRide.js's journey state: cruising while a journey flies it, coming down after.
+/// src/player/dragonRide.js's journey state: cruising while a journey flies it, coming down after.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum Cruise {
     #[default]
@@ -310,7 +310,7 @@ pub enum Cruise {
     Down,
 }
 
-/// dragonRide.js: a tamed dragon's flight on the motor.
+/// src/player/dragonRide.js: a tamed dragon's flight on the motor.
 #[derive(Clone, Debug)]
 pub struct DragonRide {
     pub flight: DragonFlight,
@@ -343,7 +343,7 @@ impl Default for DragonRide {
 }
 
 impl DragonRide {
-    /// On the ground, nothing heard (dragonRide.js _resetDragonFlight).
+    /// On the ground, nothing heard (src/player/dragonRide.js _resetDragonFlight).
     pub fn new() -> Self {
         Self::default()
     }
@@ -438,7 +438,7 @@ impl DragonRide {
     }
 }
 
-/// dragonRide.js heightOver: no ground height (the collider's floor is -Infinity), so the sea's.
+/// src/player/dragonRide.js heightOver: no ground height (the collider's floor is -Infinity), so the sea's.
 fn height_over(feet_y: f64, water: Option<f64>) -> f64 {
     let sea = water.unwrap_or(0.0);
     let under = max(f64::NEG_INFINITY, if sea.is_finite() { sea } else { f64::NEG_INFINITY });
@@ -449,7 +449,7 @@ fn height_over(feet_y: f64, water: Option<f64>) -> f64 {
     }
 }
 
-/// mountRig.js setMode's numbers: the mode the motor is set to (a Dragon not held is Foot), or None where a ride
+/// src/player/mountRig.js setMode's numbers: the mode the motor is set to (a Dragon not held is Foot), or None where a ride
 /// is barred (`barred`: the PvP rules' refusal stands now).
 pub fn mount_mode(mode: TransportMode, has_dragon: bool, barred: bool) -> Option<TransportMode> {
     let mode = if mode == TransportMode::Dragon && !has_dragon { TransportMode::Foot } else { mode };
@@ -460,14 +460,14 @@ pub fn mount_mode(mode: TransportMode, has_dragon: bool, barred: bool) -> Option
     }
 }
 
-/// EnhancedRiding's terrain ring (rrRealism.js RR_RIDING.samples).
+/// EnhancedRiding's terrain ring (src/systems/roleplayRealism/rrRealism.js RR_RIDING.samples).
 pub const TERRAIN_SAMPLES: usize = 16;
 /// `PitchMaxLimit = terrainAngle + 18`.
 pub const PITCH_MAX_OFFSET: f64 = 18.0;
 /// LookPitchRatio.
 pub const LOOK_PITCH_RATIO: f64 = 2.6;
 
-/// mountRig.js's terrain ring and the angle OnGUI averages from it.
+/// src/player/mountRig.js's terrain ring and the angle OnGUI averages from it.
 #[derive(Clone, Debug)]
 pub struct TerrainRing {
     pub angles: [f64; TERRAIN_SAMPLES],
@@ -487,7 +487,7 @@ impl TerrainRing {
         (x + sin(yaw), z + cos(yaw))
     }
 
-    /// The frame's sample (mountRig.js frame): the ground here against one unit ahead, kept where both are finite.
+    /// The frame's sample (src/player/mountRig.js frame): the ground here against one unit ahead, kept where both are finite.
     pub fn sample(&mut self, here: f64, ahead: f64) {
         if here.is_finite() && ahead.is_finite() {
             self.angles[self.idx] = atan2(here - ahead, 1.0) * 100.0;
@@ -522,10 +522,10 @@ impl TerrainRing {
     }
 }
 
-/// lookFilter.js PITCH_FLOOR: the look's own floor, radians.
+/// src/player/lookFilter.js PITCH_FLOOR: the look's own floor, radians.
 pub const PITCH_FLOOR: f64 = (75.0 * std::f64::consts::PI) / 180.0;
 
-/// lookFilter.js pitchFloor: the floor a provider's limit (degrees, down-positive) sets, in radians, clamped to
+/// src/player/lookFilter.js pitchFloor: the floor a provider's limit (degrees, down-positive) sets, in radians, clamped to
 /// PITCH_FLOOR; None or a non-finite limit is PITCH_FLOOR.
 pub fn look_pitch_floor(limit_deg: Option<f64>) -> f64 {
     match limit_deg {
@@ -534,13 +534,13 @@ pub fn look_pitch_floor(limit_deg: Option<f64>) -> f64 {
     }
 }
 
-/// mountRig.js liftForLook's yAdj: `pitch` the look's (radians, up positive).
+/// src/player/mountRig.js liftForLook's yAdj: `pitch` the look's (radians, up positive).
 pub fn riding_y_adj(pitch: f64, terrain_angle: f64) -> f64 {
     let pitch_deg = -((pitch * 180.0) / std::f64::consts::PI);
     (pitch_deg - terrain_angle - 10.0) * LOOK_PITCH_RATIO
 }
 
-/// dragonSaddle.js draw's rectangle: the picture as wide as the screen along its bottom, over the HUD's band.
+/// src/player/dragonSaddle.js draw's rectangle: the picture as wide as the screen along its bottom, over the HUD's band.
 /// Answers [x, y, w, h].
 pub fn saddle_rect(ui_w: f64, ui_h: f64, pic_w: f64, pic_h: f64, hud_offset: f64) -> [f64; 4] {
     let w = ui_w;

@@ -1,5 +1,5 @@
 //! A Stores material as the pack holds it (`src/systems/professions/profItems.js`): the item a withdrawal mints, its
-//! name and its counted name; and what `profTemplates.js` adds past the template rows dfo-items already holds - the
+//! name and its counted name; and what `src/systems/professions/profTemplates.js` adds past the template rows dfo-items already holds - the
 //! knife's shelf and the dishes as food.
 
 use serde_json::Value;

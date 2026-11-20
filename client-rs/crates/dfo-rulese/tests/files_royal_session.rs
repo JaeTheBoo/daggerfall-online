@@ -1,4 +1,4 @@
-//! net/royalSession.js's rule parts against the JS: conformance/fixtures/rulese/files_royal_session.json. The room's
+//! src/net/royalSession.js's rule parts against the JS: conformance/fixtures/rulese/files_royal_session.json. The room's
 //! words fold through dfo-netrest; the session's life (enter, the pass's answer, leave) is replayed here as the
 //! fixture's fakes drove it.
 

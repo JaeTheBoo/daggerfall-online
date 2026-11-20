@@ -1,11 +1,11 @@
-//! headBobber.js: DFU's HeadBobber. The eye sways and rises as the body walks, dips on a landing, and the look
+//! src/player/headBobber.js: DFU's HeadBobber. The eye sways and rises as the body walks, dips on a landing, and the look
 //! nods; the nod is a per-frame offset on the look, taken back off before the next is put on.
 
 use super::{Look, DEG};
 use crate::jsmath::{cos, max, min, sin};
 use std::f64::consts::PI;
 
-/// footsteps.js WALK_STEP_INTERVAL.
+/// src/systems/footsteps.js WALK_STEP_INTERVAL.
 pub const WALK_STEP_INTERVAL: f64 = 2.5;
 /// bobSpeed = WalkStepInterval / 2.
 pub const BOB_SPEED: f64 = WALK_STEP_INTERVAL / 2.0;

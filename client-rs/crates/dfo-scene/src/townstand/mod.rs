@@ -122,7 +122,7 @@ pub fn recolour_bedcloth(rgba: &[u8], colour: &BedColour) -> Vec<u8> {
 pub const CLASSIC_PAINTINGS: [[u32; 3]; 6] =
     [[0, 50, 31], [1, 45, 37], [2, 38, 27], [3, 41, 30], [4, 23, 26], [5, 21, 22]];
 
-/// How a painting hangs (townStandIns.js TOWN_PAINTINGS).
+/// How a painting hangs (src/world/townStandIns.js TOWN_PAINTINGS).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Hang {
     /// Upright, facing +Z.
@@ -209,7 +209,7 @@ fn or_one(x: f64) -> f64 {
 
 // ---- Rosy's other pieces -------------------------------------------------------------------------------------------
 
-/// world/townPictures.js's archive.
+/// src/world/townPictures.js's archive.
 pub const TOWN_PICTURE_ARCHIVE: u32 = 38202;
 /// Rosy's small hangings (69467-69469) and rugs (69471, 69472) and the townPictures record each wears
 /// (PICTURE.smallHanging(k) = 45 + k, PICTURE.rug(k) = 40 + k % 4).
@@ -260,7 +260,7 @@ pub fn rug(record: u32) -> Model {
 
 // ---- the crop fields -----------------------------------------------------------------------------------------------
 
-/// The four crop prefabs: [id, rangeX, rangeZ, spacing, noise] (world/flatFields.js sows them).
+/// The four crop prefabs: [id, rangeX, rangeZ, spacing, noise] (src/world/flatFields.js sows them).
 pub const TOWN_CROP_FIELDS: [(u32, f64, f64, f64, f64); 4] = [
     (53211, 85.0, 85.0, 4.0, 0.5),
     (53212, 35.0, 85.0, 4.0, 0.5),
@@ -395,11 +395,11 @@ pub const RMBRP_HILLS: [(u32, bool); 23] = [
     (52816, true),
     (52973, true),
 ];
-/// rmbrpHillShapes.js: bearings and rings of a hill's polar profile.
+/// src/world/rmbrpHillShapes.js: bearings and rings of a hill's polar profile.
 pub const SHAPE_BEARINGS: usize = 16;
 pub const SHAPE_RINGS: usize = 10;
 
-/// A hill's measured polar profile (rmbrpHillShapes.js RMBRP_HILL_SHAPES).
+/// A hill's measured polar profile (src/world/rmbrpHillShapes.js RMBRP_HILL_SHAPES).
 #[derive(Clone, Debug, Deserialize)]
 pub struct HillShape {
     pub c: [f64; 2],
@@ -491,7 +491,7 @@ pub const RMBRP_STALL_SCALE: f64 = 0.75;
 pub const RMBRP_STALL_OPEN_FIRST: u32 = 53113;
 pub const RMBRP_STALL_OPEN_SHIFT: V3 = [-0.2, 0.206, 0.066];
 
-/// The pack's stall, measured (townStandIns.js RMBRP_STALL_FRAME), before the prefab's scale.
+/// The pack's stall, measured (src/world/townStandIns.js RMBRP_STALL_FRAME), before the prefab's scale.
 mod frame {
     pub const BACK: [f64; 2] = [-2.75, -2.382];
     pub const FRONT: [f64; 2] = [-0.257, 0.118];

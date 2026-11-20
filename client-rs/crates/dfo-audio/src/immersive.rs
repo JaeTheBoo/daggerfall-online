@@ -21,13 +21,13 @@ pub const FLOOR_WOOD: i32 = 2;
 const FLOOR_LEFT: i32 = -2;
 pub const LANDING_VOLUME_SCALE: f64 = 4.0;
 pub const SWAY_WEIGHTS: [f64; 6] = [2.0, 1.0, 1.0, 3.0, 1.0, 4.0];
-/// DAGGER.SND's two fall sounds the mod takes over (soundClips.js FallDamage, FallHard).
+/// DAGGER.SND's two fall sounds the mod takes over (src/systems/soundClips.js FallDamage, FallHard).
 pub const SOUND_FALL_DAMAGE: u32 = 91;
 pub const SOUND_FALL_HARD: u32 = 92;
-/// armorMaterials.js ARMOR_MATERIAL's two rungs the mod reads.
+/// src/systems/armorMaterials.js ARMOR_MATERIAL's two rungs the mod reads.
 pub const MATERIAL_CHAIN: i32 = 0x0100;
 pub const MATERIAL_IRON: i32 = 0x0200;
-/// The seasons the tile ladder reads (climateSwaps.js SEASON).
+/// The seasons the tile ladder reads (src/world/climateSwaps.js SEASON).
 pub const SEASON_SUMMER: i32 = 0;
 pub const SEASON_WINTER: i32 = 1;
 
@@ -65,7 +65,7 @@ fn file_word(s: &str) -> &str {
     }
 }
 
-/// immersiveFootsteps.js clipTable: one table's clip names at a quality (`ChainmailFootstepsMain`, `PlateSwaying`,
+/// src/systems/immersiveFootsteps.js clipTable: one table's clip names at a quality (`ChainmailFootstepsMain`, `PlateSwaying`,
 /// `LeatherHardLanding`, `WaterLandingSound` ...); empty for no such table.
 pub fn clip_table(quality: i32, table: &str) -> Vec<String> {
     let p = prefix(quality);
@@ -90,7 +90,7 @@ pub fn clip_table(quality: i32, table: &str) -> Vec<String> {
     vec![]
 }
 
-/// immersiveFootsteps.js clipNames: every clip LoadAudio asks for at a quality (105).
+/// src/systems/immersiveFootsteps.js clipNames: every clip LoadAudio asks for at a quality (105).
 pub fn clip_names(quality: i32) -> Vec<String> {
     let mut t = vec![];
     for s in FOOTSTEP_SETS {
@@ -103,7 +103,7 @@ pub fn clip_names(quality: i32) -> Vec<String> {
     t.iter().flat_map(|k| clip_table(quality, k)).collect()
 }
 
-/// immersiveFootsteps.js clipFolder: the clip's folder under vendor/immersive-footsteps/Audio/.
+/// src/systems/immersiveFootsteps.js clipFolder: the clip's folder under vendor/immersive-footsteps/Audio/.
 pub fn clip_folder(name: &str) -> &'static str {
     let hq = name.starts_with("HQ_");
     let set = name.get(3..).unwrap_or("").split('_').next().unwrap_or("");

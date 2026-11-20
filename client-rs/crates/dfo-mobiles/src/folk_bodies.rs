@@ -1,7 +1,7 @@
 //! A townsperson read for their body, the seeded parts (src/characters/folkBodies.js): what each outfit variant is,
 //! the variant and sex a walker's picture shows, and the seed their spawn dresses them from.
 //!
-//! shortcut: folkLookOf's wardrobe (characters/wardrobe.js dressPerson, npcHint, ownClothingModels.js) and the actor
+//! shortcut: folkLookOf's wardrobe (src/characters/wardrobe.js dressPerson, npcHint, src/characters/ownModels/ownClothingModels.js) and the actor
 //! the lane stands are not ported; port them with the wardrobe when dfo-app stands Morrowind bodies for walkers.
 
 use crate::foe_bodies::mix;

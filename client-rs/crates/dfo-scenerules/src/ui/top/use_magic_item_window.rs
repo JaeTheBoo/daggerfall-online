@@ -9,7 +9,7 @@ use serde_json::Value;
 /// `NO_ITEM_TO_ACTIVATE_TEXT`: what a press says with nothing to use.
 pub const NO_ITEM_TO_ACTIVATE_TEXT: &str = "You have no usable magic item";
 
-/// itemKinds.js `isPotion`: a filled bottle.
+/// src/systems/item/itemKinds.js `isPotion`: a filled bottle.
 fn is_potion(it: &Item) -> bool {
     it.is("UselessItems1", 83)
 }

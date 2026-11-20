@@ -1,4 +1,4 @@
-//! The made book (`net/realm/madeBook.js`): the made pieces a character has spent (`s`, `[id, at]` rows) and the
+//! The made book (`src/net/realm/madeBook.js`): the made pieces a character has spent (`s`, `[id, at]` rows) and the
 //! floor under which every older one counts as spent (`f`).
 
 use serde_json::{json, Map, Value};

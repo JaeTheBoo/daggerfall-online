@@ -3,7 +3,7 @@
 //! reload coming, a Reload Now button - and the page reloads (or the desktop app restarts).
 //!
 //! The host feeds its clock and whether the player is busy ([`ForcedUpdate::tick`]); the save and the reload go out as
-//! [`UpdateOut`]. The build tag's fetch and the shell's update signal (updateNotice.js, shellUpdates.js) are the net's.
+//! [`UpdateOut`]. The build tag's fetch and the shell's update signal (src/net/updateNotice.js, src/systems/shellUpdates.js) are the net's.
 
 use dfo_ui::{Quad, Quads, FULL_UV};
 use dfo_ui_enhanced::tones::c;

@@ -1,4 +1,4 @@
-//! levelUpAct.js's Oghma act and settles against the JS: conformance/fixtures/rulesf/d_level_up_act.json.
+//! src/systems/levelUpAct.js's Oghma act and settles against the JS: conformance/fixtures/rulesf/d_level_up_act.json.
 
 mod common;
 

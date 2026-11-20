@@ -30,7 +30,7 @@ pub const BAG_REWARD_TEXT: &str = "Choose your reward first, then open your Mate
 /// The bag's template and group (`isBagItem`).
 pub const BAG_TEMPLATE: f64 = 600.0;
 
-/// `STORAGE_CONTEXT` (horse/horseCartLaw.js).
+/// `STORAGE_CONTEXT` (src/systems/horse/horseCartLaw.js).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StorageContext {
     NormalInventory = 0,

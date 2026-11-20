@@ -328,7 +328,7 @@ pub fn parse_light_curve(json: &str) -> Result<Vec<[f64; 4]>, String> {
     Ok(times.iter().enumerate().map(|(i, t)| [n(Some(t)), n(values.get(i)), 0.0, 0.0]).collect())
 }
 
-/// A fog row in the port's FOG_SETTINGS shape (world/weather.js).
+/// A fog row in the port's FOG_SETTINGS shape (src/world/weather.js).
 #[derive(Clone, Debug, PartialEq)]
 pub struct FogRow {
     /// "linear", "exp", "exp2" or "off" (UnityEngine.FogMode).

@@ -1,4 +1,4 @@
-//! `systems/comeSailAway/comeSailAwayActions.js`: the boat's key actions' names, as the bindings know them.
+//! `src/systems/comeSailAway/comeSailAwayActions.js`: the boat's key actions' names, as the bindings know them.
 
 /// (the JS's key, the binding's action name) for each boat action (`BOAT_ACTIONS`).
 pub const BOAT_ACTIONS: [(&str, &str); 11] = [

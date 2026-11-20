@@ -1,7 +1,7 @@
 //! The court and prison screens (`src/ui/prisonScreen.js`, DFU's DaggerfallCourtWindow art and
 //! DaggerfallPrisonScreenWindow): CORT01I0 while the court decides, PRIS00I0 and "%d days until freedom." while the
 //! sentence runs a day each 0.3 s (0.001 s sped up). The sentence's end goes out as [`PrisonOut::Served`]; the host
-//! sets the clock forward. The Enhanced label (enhancedHudText.js) is not here: both skins draw the classic one.
+//! sets the clock forward. The Enhanced label (src/ui/enhanced/enhancedHudText.js) is not here: both skins draw the classic one.
 
 use dfo_ui::hud::Art;
 use dfo_ui::native::{draw_img, draw_rect, native_metrics, NATIVE_W};

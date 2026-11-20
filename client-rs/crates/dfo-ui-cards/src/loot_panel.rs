@@ -1,4 +1,4 @@
-//! The classic skin's loot list beside the crosshair (classicLootPanel.js): a tooltip box, or the grimoire pack's
+//! The classic skin's loot list beside the crosshair (src/ui/classicLootPanel.js): a tooltip box, or the grimoire pack's
 //! parchment cut at its two rules and stretched to the rows. The rows are the server's loot frame; nothing is decided.
 
 use dfo_ui::hud::Art;

@@ -38,7 +38,7 @@ pub fn hover_key_for_hit(name: Option<&str>, portal: Option<&str>) -> Option<&'s
 /// A column-major 4x4.
 pub type Mat4 = [f64; 16];
 
-/// tapRay.js `invert4` in doubles: the inverse, or none for a singular matrix.
+/// src/player/tapRay.js `invert4` in doubles: the inverse, or none for a singular matrix.
 pub fn invert_mat4(m: &Mat4) -> Option<Mat4> {
     let [a00, a01, a02, a03, a10, a11, a12, a13, a20, a21, a22, a23, a30, a31, a32, a33] = *m;
     let b00 = a00 * a11 - a01 * a10;
@@ -153,7 +153,7 @@ pub fn ray_triangle(
     (t > 1e-9).then_some(t)
 }
 
-/// activate.js `rayAabb(origin, dir, aabb)`: the slab test, an origin inside answering 0.
+/// src/player/activate.js `rayAabb(origin, dir, aabb)`: the slab test, an origin inside answering 0.
 pub fn ray_aabb(o: [f64; 3], d: [f64; 3], b: &Aabb) -> Option<f64> {
     let mut t_min = 0.0;
     let mut t_max = f64::INFINITY;

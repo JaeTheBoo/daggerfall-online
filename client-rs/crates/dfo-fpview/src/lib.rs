@@ -15,8 +15,8 @@
 //! - [`climb_hands`]: the classic lane's fists on the wall and the reaching arm (src/combat/climbHands.js).
 //! - [`pistol_stance`]: the pistol's stances on the Morrowind skeleton (src/combat/gun/pistolStance.js).
 //! - [`spell_hand_arm`]: the Morrowind arm's spell hand (src/combat/twoHands/spellHandArm.js).
-//! - [`widget_assets`]: Weapon Widget's and Shield Widget's picture names, files and sizes (weaponWidgetAssets.js,
-//!   shieldWidgetAssets.js).
+//! - [`widget_assets`]: Weapon Widget's and Shield Widget's picture names, files and sizes (src/combat/weapon/weaponWidgetAssets.js,
+//!   src/combat/shieldWidgetAssets.js).
 //!
 //! The client only draws: the hit frame is a cue for the picture and its sound, and hits and damage are the
 //! server's rules.

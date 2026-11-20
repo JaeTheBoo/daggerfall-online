@@ -12,7 +12,7 @@ use dfo_wire::relay::limits::CAST_LEVEL_MAX;
 use serde_json::{json, Value};
 use std::collections::HashMap;
 
-/// `spellcast.js` TOUCH_RANGE and TOUCH_SPHERE_CAST_RADIUS.
+/// `src/systems/spellcast.js` TOUCH_RANGE and TOUCH_SPHERE_CAST_RADIUS.
 const TOUCH_RANGE: f64 = 3.0;
 const TOUCH_SPHERE_CAST_RADIUS: f64 = 0.25;
 

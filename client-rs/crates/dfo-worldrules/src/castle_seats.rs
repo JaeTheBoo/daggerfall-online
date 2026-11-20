@@ -1,4 +1,4 @@
-//! world/capitalCastles.js CASTLE_SEATS: the seat a Bay court person takes in a capital castle's copy - the crown's
+//! src/world/capitalCastles.js CASTLE_SEATS: the seat a Bay court person takes in a capital castle's copy - the crown's
 //! ruler, its nobles, its knights, its people - by the FACTION.TXT id the palace block carries, and the faction and
 //! flat the copy re-seats them under. Building the copied blocks (castleBlockOf, castleKeeps) is the scene's.
 
@@ -40,7 +40,7 @@ pub struct Seated {
 }
 
 /// How a Bay court person of `faction_id` is re-seated, its flat chosen by the gender flag (bit 32 set: the female
-/// flat). The caller asks only for a person's flat (npcFlatArchives.js isNpcFlat); anything else stays as it is.
+/// flat). The caller asks only for a person's flat (src/world/npcFlatArchives.js isNpcFlat); anything else stays as it is.
 pub fn castle_seated(faction_id: u32, flags: u32) -> Option<Seated> {
     let seat = castle_seat_of(faction_id)?;
     let id = seat.faction;

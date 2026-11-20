@@ -5,7 +5,7 @@ use crate::motion::body_kit::{js_max, js_min};
 use dfo_mw::jsmath::{hypot3, js_round, v8math};
 
 pub const SEG_DEFAULT: usize = 24;
-/// neutralBody.js ARM_X: the arm axis's distance off the middle.
+/// src/characters/neutralBody.js ARM_X: the arm axis's distance off the middle.
 pub const ARM_X: f64 = 0.235;
 
 /// One flat face: four corners (a triangle repeats its last), its normal, its rig group, and once shaded its ramp
@@ -211,7 +211,7 @@ impl Boxer {
     }
 }
 
-/// The body's vertical compress (neutralBody.js).
+/// The body's vertical compress (src/characters/neutralBody.js).
 pub const HSCALE: f64 = 0.9;
 pub fn compress(faces: &mut [Face]) {
     for f in faces {

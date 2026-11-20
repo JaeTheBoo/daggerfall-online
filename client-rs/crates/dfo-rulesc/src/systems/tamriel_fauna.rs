@@ -1,4 +1,4 @@
-//! `systems/tamrielFauna.js`: the fauna past the Bay. Each biome has three encounter tables (the town at night, the
+//! `src/systems/tamrielFauna.js`: the fauna past the Bay. Each biome has three encounter tables (the town at night, the
 //! wild by day, the wild by night) of twenty mobile ids, drawn from its roster by a hash of the biome and the slot.
 //!
 //! The rosters, the stand-ins and the levels as the game loads them are `tamriel_fauna.json`, which the conformance part

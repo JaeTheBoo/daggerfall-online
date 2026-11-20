@@ -1,4 +1,4 @@
-//! world/passiveFish.js: the passive fish's species, how one is picked for a depth and a climate, and where a fish or
+//! src/world/passiveFish.js: the passive fish's species, how one is picked for a depth and a climate, and where a fish or
 //! a schoolmate is placed in the water column. Also the Unity draws (`Random.Range`, `insideUnitCircle`) and vector
 //! helpers the deep water's spawn rules share.
 //!
@@ -142,7 +142,7 @@ pub fn inside_unit_circle(roll: Roll) -> [f64; 2] {
     [0.0, 0.0]
 }
 
-/// WaterBiome's flags (world/underwater/underwaterDecorations.js).
+/// WaterBiome's flags (src/world/underwater/underwaterDecorations.js).
 pub mod water_biome {
     pub const NONE: u32 = 0;
     pub const OPEN_OCEAN: u32 = 1;

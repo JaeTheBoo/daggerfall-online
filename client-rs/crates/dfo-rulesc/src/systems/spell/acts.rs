@@ -1,4 +1,4 @@
-//! spell/spellActs.js: the spell acts' rules the page runs offline and as its prediction: a book entry's new name or
+//! src/systems/spell/spellActs.js: the spell acts' rules the page runs offline and as its prediction: a book entry's new name or
 //! icon (spellEdit), the next made spell's index, a made spell's rows as the spellMake act carries them, and the book
 //! with the live curse's spells (curseSpells).
 //!

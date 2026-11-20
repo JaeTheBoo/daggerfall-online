@@ -1,4 +1,4 @@
-//! allyCast.js against the JS: conformance/fixtures/rulesf/d_ally_cast.json.
+//! src/systems/allyCast.js against the JS: conformance/fixtures/rulesf/d_ally_cast.json.
 
 mod common;
 

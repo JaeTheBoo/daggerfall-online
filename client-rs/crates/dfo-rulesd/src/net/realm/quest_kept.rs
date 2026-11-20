@@ -1,4 +1,4 @@
-//! A quest's gold asked before the server holds its steps (net/realm/questKept.js): the home keeps the claim on its
+//! A quest's gold asked before the server holds its steps (src/net/realm/questKept.js): the home keeps the claim on its
 //! take (`kc`) and pays it the moment the take's record holds the steps. The home's book; the page reads it.
 
 use serde_json::{json, Value};

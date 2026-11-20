@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use super::js::{floor, is_safe_int, max, min, round, trunc};
 use super::text::Text;
 
-/// `VILLAIN` (villainLaw.js): the meter's numbers, in monster-kill units.
+/// `VILLAIN` (src/systems/wild/villainLaw.js): the meter's numbers, in monster-kill units.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct VillainConsts {
     /// The meter's top.
@@ -116,7 +116,7 @@ pub fn villain_raid_lowers(n: f64) -> f64 {
     }
 }
 
-/// `VILLAIN_HUNT` (villainHunt.js): guards at first, one more each `step_ms`, `max` standing, a hunter keeps `taken`.
+/// `VILLAIN_HUNT` (src/systems/wild/villainHunt.js): guards at first, one more each `step_ms`, `max` standing, a hunter keeps `taken`.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct VillainHuntConsts {
     /// Guards sent at first.

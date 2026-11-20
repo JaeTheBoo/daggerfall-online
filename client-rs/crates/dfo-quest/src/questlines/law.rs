@@ -1,4 +1,4 @@
-//! The questlines' law (`qlLaw.js`): the stamp, the bindings a sheet names read over the machine's own state, the
+//! The questlines' law (`src/systems/questlines/qlLaw.js`): the stamp, the bindings a sheet names read over the machine's own state, the
 //! latch, the outcome settled, and the tier.
 
 use serde_json::Value;

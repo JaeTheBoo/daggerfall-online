@@ -6,15 +6,15 @@
 /// The world's unit: one Daggerfall unit is this many metres (`src/world/meshReader.js` GLOBAL_SCALE). Scene
 /// positions are metres, as in the JS; the readers' raw units go through this.
 pub const GLOBAL_SCALE: f32 = 0.025;
-/// The vertical field of view's default, degrees (`settingsDefaults.js` Video/FieldOfView); the setting runs 60..120.
+/// The vertical field of view's default, degrees (`src/systems/settings/settingsDefaults.js` Video/FieldOfView); the setting runs 60..120.
 pub const DEFAULT_FOV_DEG: f32 = 65.0;
-/// The exterior's near plane (`exterior.js`); its far plane is `max(2000, extentX * 4)`.
+/// The exterior's near plane (`src/scenes/exterior.js`); its far plane is `max(2000, extentX * 4)`.
 pub const EXTERIOR_NEAR: f32 = 0.1;
 pub const EXTERIOR_FAR: f32 = 2000.0;
 
 pub type Mat4 = [f32; 16];
 
-/// mat4.js perspective: right-handed, GL clip space (z in -w..w).
+/// src/world/mat4.js perspective: right-handed, GL clip space (z in -w..w).
 pub fn perspective(fov_y_rad: f32, aspect: f32, near: f32, far: f32) -> Mat4 {
     let f = 1.0 / (fov_y_rad / 2.0).tan();
     let mut out = [0.0; 16];
@@ -26,7 +26,7 @@ pub fn perspective(fov_y_rad: f32, aspect: f32, near: f32, far: f32) -> Mat4 {
     out
 }
 
-/// mat4.js mirrorProjectionX: the handedness law. The world data is Daggerfall Unity's (left-handed), so the
+/// src/world/mat4.js mirrorProjectionX: the handedness law. The world data is Daggerfall Unity's (left-handed), so the
 /// projection negates NDC x and world +x lands on the screen's right; front faces then wind clockwise.
 pub fn mirror_projection_x(mut m: Mat4) -> Mat4 {
     m[0] = -m[0];
@@ -34,7 +34,7 @@ pub fn mirror_projection_x(mut m: Mat4) -> Mat4 {
     m
 }
 
-/// mat4.js lookAt: right-handed view matrix.
+/// src/world/mat4.js lookAt: right-handed view matrix.
 #[rustfmt::skip]
 pub fn look_at(eye: [f32; 3], center: [f32; 3], up: [f32; 3]) -> Mat4 {
     let z = norm([eye[0] - center[0], eye[1] - center[1], eye[2] - center[2]]);

@@ -14,15 +14,15 @@ use crate::collider::Collider;
 use crate::jsmath::{atan2, cos, hypot2, hypot3, max, min, sin};
 use crate::parkour::{self as pk, Grip, LeapWay, Move, MoveKind, Opts, ParkourInputs, Pose};
 
-/// motor.js SYSTEM_TIMER_UPDATES_DIVISOR and climbing.js CONTINUE_CLIMBING_SKILL_CHECK_FREQUENCY: the tally's cadence.
+/// src/player/motor.js SYSTEM_TIMER_UPDATES_DIVISOR and src/player/climbing.js CONTINUE_CLIMBING_SKILL_CHECK_FREQUENCY: the tally's cadence.
 const SYSTEM_TIMER_UPDATES_DIVISOR: f64 = 0.0549254;
 const CONTINUE_CLIMBING_SKILL_CHECK_FREQUENCY: f64 = 15.0;
-/// climbing.js START_CLIMB_HORIZONTAL_TOLERANCE.
+/// src/player/climbing.js START_CLIMB_HORIZONTAL_TOLERANCE.
 const START_CLIMB_HORIZONTAL_TOLERANCE: f64 = 0.12;
 /// `Math.tan(Math.acos(PARKOUR_FACE_FOLLOW))` as V8 answers it (the crate has no acos): tan 30 degrees.
 const TAN_ACOS_FACE_FOLLOW: f64 = f64::from_bits(0x3fe2_79a7_4590_331a);
 
-/// What the host hands the lane (scenes/shared.js parkourDeps): the switch, the skills, and the lines it says.
+/// What the host hands the lane (src/scenes/shared.js parkourDeps): the switch, the skills, and the lines it says.
 pub trait ParkourDeps {
     /// The enhanced lane's switch.
     fn enabled(&mut self) -> bool;
@@ -37,14 +37,14 @@ pub trait ParkourDeps {
     /// A line for the player.
     fn say(&mut self, _line: &str) {}
     /// True while something under the look holds the free climb's walk-in start.
-    /// motor.js `travelling`: a journey's pace, which no wall holds.
+    /// src/player/motor.js `travelling`: a journey's pace, which no wall holds.
     fn travelling(&mut self) -> bool {
         false
     }
     fn hold(&mut self) -> bool {
         false
     }
-    /// parkour.js parkourRefusal: the line a registered gate refuses a climb with.
+    /// src/player/parkour.js parkourRefusal: the line a registered gate refuses a climb with.
     fn refusal(&mut self) -> Option<String> {
         None
     }
@@ -90,7 +90,7 @@ pub enum WallMode {
     Climb,
 }
 
-/// The hold on a wall (motor.js `_wall`).
+/// The hold on a wall (src/player/motor.js `_wall`).
 #[derive(Clone, Copy, Debug)]
 pub struct WallHold {
     pub mode: WallMode,
@@ -151,9 +151,9 @@ pub struct Lane {
     pub last_pos: Option<[f64; 3]>,
     pub pace: f64,
     pub look_now: Option<[f64; 3]>,
-    /// The frame's climb events (motor.js `climbEvents`), cleared each update.
+    /// The frame's climb events (src/player/motor.js `climbEvents`), cleared each update.
     pub events: Vec<ClimbEvent>,
-    /// What a moving hold (a deck, a lift) carried the body, summed (motor.js `_climbCarried`).
+    /// What a moving hold (a deck, a lift) carried the body, summed (src/player/motor.js `_climbCarried`).
     pub climb_carried: [f64; 3],
     /// The move in flight's identity: a new one for each move begun or chained on.
     pub mv_id: u64,
@@ -308,7 +308,7 @@ impl PlayerMotor {
         self.pk.restore = None;
     }
 
-    /// motor.js `_parkourStep`: the move in flight, the hold, or a move begun. True when the lane owned the step.
+    /// src/player/motor.js `_parkourStep`: the move in flight, the hold, or a move begun. True when the lane owned the step.
     pub(super) fn parkour_step(&mut self, c: &Collider, dt: f64, input: &Input, yaw: f64) -> bool {
         self.pk.on = false;
         self.pk.look_now = Some([sin(yaw), 0.0, cos(yaw)]);
@@ -771,7 +771,7 @@ impl PlayerMotor {
         self.pk.events.push(e);
     }
 
-    /// motor.js _pkMoveEvent: a move begins.
+    /// src/player/motor.js _pkMoveEvent: a move begins.
     fn pk_move_event(&mut self, speed: f64) {
         let Some(m) = self.pk.mv.as_ref() else {
             return;

@@ -20,7 +20,7 @@ pub fn finite_v(v: Option<&serde_json::Value>) -> Option<f64> {
     num_v(v).filter(|x| x.is_finite())
 }
 
-/// `t(key, en, args)` (systems/textManager.js) in English: the fallback pattern said with `args` (a JS object), the
+/// `t(key, en, args)` (src/systems/textManager.js) in English: the fallback pattern said with `args` (a JS object), the
 /// ICU subset the game speaks. A locale's own table is the drawing thread's text loader's; English has none.
 pub fn t(_key: &str, en: &str, args: &serde_json::Value) -> String {
     dfo_actors::poi::text::format_message(en, args)

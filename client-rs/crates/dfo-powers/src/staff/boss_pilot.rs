@@ -1,4 +1,4 @@
-//! Play as boss (systems/staffBossPilot.js): a staff member steers their event's mini boss from the Staff Panel. The
+//! Play as boss (src/systems/staffBossPilot.js): a staff member steers their event's mini boss from the Staff Panel. The
 //! boss takes the staff member's feet and facing; a left click swings at the player nearest the facing, a right click
 //! lets its cast run. The JS keeps one pilot per page as module state; here the host owns one `BossPilot`.
 

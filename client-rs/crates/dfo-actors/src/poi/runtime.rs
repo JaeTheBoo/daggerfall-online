@@ -111,7 +111,7 @@ impl TextureBook {
     }
 }
 
-/// `quatToMat4` (world/mat4.js).
+/// `quatToMat4` (src/world/mat4.js).
 pub fn quat_to_mat4(q: [f64; 4]) -> Mat4 {
     let [x, y, z, w] = q;
     let (xx, yy, zz) = (x * x, y * y, z * z);
@@ -136,7 +136,7 @@ pub fn quat_to_mat4(q: [f64; 4]) -> Mat4 {
     ]
 }
 
-/// `mat4FromQuatPosScale` (world/quat.js): Unity's T * R(q) * S.
+/// `mat4FromQuatPosScale` (src/world/quat.js): Unity's T * R(q) * S.
 pub fn mat4_from_quat_pos_scale(q: [f64; 4], p: [f64; 3], s: [f64; 3]) -> Mat4 {
     let mut m = quat_to_mat4(q);
     for c in 0..3 {
@@ -150,7 +150,7 @@ pub fn mat4_from_quat_pos_scale(q: [f64; 4], p: [f64; 3], s: [f64; 3]) -> Mat4 {
     m
 }
 
-/// `multiply` (world/mat4.js): a * b.
+/// `multiply` (src/world/mat4.js): a * b.
 pub fn multiply(a: &Mat4, b: &Mat4) -> Mat4 {
     let mut r = [0f32; 16];
     for col in 0..4 {

@@ -24,7 +24,7 @@ pub fn clean(s: Option<&str>) -> String {
     kept.trim_matches(' ').chars().take(48).collect()
 }
 
-/// The foe a look hits (activate.js pickFoeHit): its own proper name (a champion's), the display name of its kind
+/// The foe a look hits (src/player/activate.js pickFoeHit): its own proper name (a champion's), the display name of its kind
 /// (enemyDisplayName), whether it is an elite, and the distance.
 #[derive(Clone, Debug, PartialEq)]
 pub struct FoeHit {
@@ -35,7 +35,7 @@ pub struct FoeHit {
 }
 
 /// An action object a look hits, as the caption names it: an action door, or a searchable's kind name
-/// (searchables.js SEARCH_KINDS' name; none for a kind without one) and its lock.
+/// (src/systems/searchables.js SEARCH_KINDS' name; none for a kind without one) and its lock.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ObjectHit {
     pub door: bool,
@@ -133,7 +133,7 @@ pub fn ping_subject(
     found.into_iter().next()
 }
 
-/// The two crowd picks the host makes (townTalk.js nearestPerson and socialPick.js pickPeerInFront), each with its
+/// The two crowd picks the host makes (src/scenes/townTalk.js nearestPerson and src/player/socialPick.js pickPeerInFront), each with its
 /// namer's answer for the record it found.
 pub trait CaptionPicks {
     /// The nearest walking person under the look: its distance and name.

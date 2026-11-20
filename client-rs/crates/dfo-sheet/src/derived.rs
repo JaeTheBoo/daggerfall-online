@@ -10,7 +10,7 @@ pub fn damage_modifier(strength: f64) -> f64 {
     ((strength - 50.0) / 5.0).floor()
 }
 
-/// The Physical Combat and Armor Overhaul's DamageModifier (pcaao.js `pcaaoDamageModifier`), which the game uses
+/// The Physical Combat and Armor Overhaul's DamageModifier (src/combat/pcaao.js `pcaaoDamageModifier`), which the game uses
 /// while its `fixedStrengthDamageModifier` module is on: (Strength - 50) / 10.
 pub fn pcaao_damage_modifier(strength: f64) -> f64 {
     ((strength - 50.0) / 10.0).floor()

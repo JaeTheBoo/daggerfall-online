@@ -1,5 +1,5 @@
 //! The picture the classic first-person weapon shows this frame: the machine's state and frame through dfo-render's
-//! placement (fpsWeapon.js drawFpsWeapon), hidden while sheathed (FPSWeapon.ShowWeapon).
+//! placement (src/combat/fpsWeapon.js drawFpsWeapon), hidden while sheathed (FPSWeapon.ShowWeapon).
 use dfo_render::fp_weapon::{weapon_record, weapon_sprite, ScreenSprite};
 
 use crate::kind::Kind;

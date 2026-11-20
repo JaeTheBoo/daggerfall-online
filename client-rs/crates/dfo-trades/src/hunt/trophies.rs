@@ -4,7 +4,7 @@
 //! Skipped: the trophy's picture (`trophyArchiveOf`, `TROPHY_BEASTS`: the beast's front frame, drawn on a plaque) is
 //! the drawing side's; [`mint_trophy`] takes its archive from there.
 //!
-//! CLIENT-DECIDES: `mintTrophy` (trophies.js:72) mints the piece on the page where no home holds the rules (a named
+//! CLIENT-DECIDES: `mintTrophy` (src/systems/hunt/trophies.js:72) mints the piece on the page where no home holds the rules (a named
 //! mark's payday, a Trophy Hunter's clean pelt); the server should mint it and hand the page its numbers.
 
 use std::collections::BTreeMap;
@@ -86,7 +86,7 @@ pub fn mint_trophy(foe: i64, name_index: Option<i64>, archive: Option<i64>) -> O
     })
 }
 
-/// huntHost.js `trophyLine(foe)`: the line a Trophy Hunter's trophy is told in.
+/// src/scenes/huntHost.js `trophyLine(foe)`: the line a Trophy Hunter's trophy is told in.
 pub fn trophy_line(foe: i64) -> String {
     format!("A trophy of the {}. It is in your pack.", trophy_beast_name(foe))
 }

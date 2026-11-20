@@ -12,7 +12,7 @@ pub const CHAPTER_CANDIDATE_SALT: u32 = 0xca7d;
 pub const SUCCESSION_CANDIDATES: usize = 3;
 
 /// The guilds that are one guild each, the Divines' temples and the knightly orders, by faction id
-/// (`systems/guild/guildFactions.js`), with each hall's name on its writs (`hallPosterName`).
+/// (`src/systems/guild/guildFactions.js`), with each hall's name on its writs (`hallPosterName`).
 const HALLS: [(f64, &str); 22] = [
     (41.0, "Fighters Guild"),
     (40.0, "Mages Guild"),
@@ -112,8 +112,8 @@ pub fn chapter_season_of(c: &Value) -> ChapterSeason {
     }
 }
 
-/// The names the region's bank gives a resident (`systems/livingWorld/census.js` residentName over
-/// `characters/nameHelper.js`): the name data is the living world's, so the host hands it in.
+/// The names the region's bank gives a resident (`src/systems/livingWorld/census.js` residentName over
+/// `src/characters/nameHelper.js`): the name data is the living world's, so the host hands it in.
 pub trait ResidentNames {
     /// The full name drawn on `seed` from `region`'s name bank, of the gender given.
     fn resident_name(&self, seed: u32, region: f64, female: bool) -> String;

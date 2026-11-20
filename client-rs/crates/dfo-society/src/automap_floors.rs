@@ -7,7 +7,7 @@ use crate::party_js::{cos, fround, hypot3};
 use dfo_sheet::js;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
-/// motor.js's slope limit, capsule and step.
+/// src/player/motor.js's slope limit, capsule and step.
 pub const SLOPE_LIMIT_DEG: f64 = 70.0;
 pub const CAPSULE_HEIGHT: f64 = 1.8;
 pub const STEP_OFFSET: f64 = 0.5;
@@ -777,7 +777,7 @@ pub fn field_occupancy(field: Option<&LevelField>, storeys: &[i64], row_mask: Op
 /// A chain of points in world units (x, z).
 pub type Chain = Vec<(f64, f64)>;
 
-/// The ink renderer's two outline functions (ui/ink/inkMap.js), handed in: `segments` the plain outline of the
+/// The ink renderer's two outline functions (src/ui/ink/inkMap.js), handed in: `segments` the plain outline of the
 /// covered cells, `link` the joining of unit edges into chains (grid units).
 pub struct Ink<'a> {
     pub segments: Option<SegmentsFn<'a>>,

@@ -1,5 +1,5 @@
 //! What the Steps' meshes read of sdSteps.js (the course's law, the other thread's): the slabs' sizes, the riser, the
-//! gusts' timing, and the Hour's course laid out (egSpanLaw.js courseOf over SD_COURSE_SPEC, the Hour's plain course: no
+//! gusts' timing, and the Hour's course laid out (src/net/eliteGates/egSpanLaw.js courseOf over SD_COURSE_SPEC, the Hour's plain course: no
 //! spire road, no ground runs). The rules (cast back, crumble, spans) stay the rule thread's.
 
 use super::SD_ARENA;
@@ -91,7 +91,7 @@ const CRUMBLE_GAPS: [f64; 8] = [2.6, 2.4, 2.8, 2.6, 2.8, 2.6, 2.8, 2.6];
 const CRUMBLE_TO_ARENA: f64 = 2.4;
 const CHECK_R: f64 = 3.0;
 
-/// sdSteps.js SD_COURSE: egSpanLaw.js courseOf(SD_COURSE_SPEC), the Hour's course.
+/// sdSteps.js SD_COURSE: src/net/eliteGates/egSpanLaw.js courseOf(SD_COURSE_SPEC), the Hour's course.
 pub fn sd_course() -> Course {
     let (sx, sz, sr) = SD_FIRST_STEP;
     let mut steps: Vec<Step> = Vec::new();

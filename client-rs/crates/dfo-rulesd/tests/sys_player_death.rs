@@ -1,4 +1,4 @@
-//! playerDeath.js: the cries and the death's sequence, against the JS.
+//! src/systems/playerDeath.js: the cries and the death's sequence, against the JS.
 
 mod common;
 mod netkit;

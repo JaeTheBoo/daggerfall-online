@@ -1,4 +1,4 @@
-//! quest/resourceBehaviour.js held to the JS (`conformance/rulesd/quest_resource_behaviour.mjs`).
+//! src/systems/quest/resourceBehaviour.js held to the JS (`conformance/rulesd/quest_resource_behaviour.mjs`).
 
 mod common;
 

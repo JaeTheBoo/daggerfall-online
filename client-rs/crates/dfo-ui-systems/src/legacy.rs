@@ -1,5 +1,5 @@
-//! The family line's windows (`src/ui/legacy`): the founding question (`legacyModelChoice.js`: Casual, Enduring or
-//! Bloodline), the Succession after a death and the kin met in the world (`legacySuccession.js`, `legacyDoor.js`).
+//! The family line's windows (`src/ui/legacy`): the founding question (`src/ui/legacy/legacyModelChoice.js`: Casual, Enduring or
+//! Bloodline), the Succession after a death and the kin met in the world (`src/ui/legacy/legacySuccession.js`, `src/ui/legacy/legacyDoor.js`).
 //!
 //! The heirs, the toll and whether a choice is refused are the legacy rules': they come in as [`Succession`] and the
 //! window answers [`LegacyRequest`]s. A choice is pressed twice (its `confirm` the second press's words); End the line
@@ -14,7 +14,7 @@ use crate::questlines::{act_row, fold_view, para, TEXT_W_FULL};
 /// A press that is a whole lit row, not a cell.
 const WHOLE_ROW: usize = usize::MAX;
 
-/// `MODELS` and `NO_LINEAGE` (`src/systems/legacy/family.js`, `casual.js`).
+/// `MODELS` and `NO_LINEAGE` (`src/systems/legacy/family.js`, `src/systems/legacy/casual.js`).
 pub const ENDURING: &str = "enduring";
 pub const BLOODLINE: &str = "bloodline";
 pub const NO_LINEAGE: &str = "none";

@@ -1,6 +1,6 @@
 //! The doors: which window a key or a press opens, by skin. Ported from `src/ui/charSheetDoor.js`,
-//! `charSheetNav.js`, `pauseDoor.js`, `chronicleDoor.js`, `inventoryDoor.js`, `bookDoor.js`, `spellbookDoor.js`,
-//! `lockpickDoor.js`, `wyrdDoor.js`, `noticeDoor.js` and `restDoor.js`.
+//! `src/ui/charSheetNav.js`, `src/ui/pauseDoor.js`, `src/ui/chronicleDoor.js`, `src/ui/inventoryDoor.js`, `src/ui/bookDoor.js`, `src/ui/spellbookDoor.js`,
+//! `src/ui/lockpickDoor.js`, `src/ui/wyrdDoor.js`, `src/ui/noticeDoor.js` and `src/ui/restDoor.js`.
 //!
 //! In the JS each door also mounts its DOM overlay (a host div, the lazy chunk, the Tab registry) and owns its
 //! close; here a door is the decision only, a pure map from what the host knows to the window it opens, plus the
@@ -22,7 +22,7 @@ pub enum Skin {
 /// What the sheet key (F5) opens (`createCharSheetWindow`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SheetOpens {
-    /// The level that opens PvP asks first (pvp30Ask.js).
+    /// The level that opens PvP asks first (src/ui/levelUp/pvp30Ask.js).
     Pvp30Ask,
     /// The enhanced level-up window over the rollout (virtue or classic).
     EnhancedLevelUp {
@@ -39,7 +39,7 @@ pub enum SheetOpens {
 pub struct SheetAsk {
     pub ready_to_level_up: bool,
     pub pvp30_asks: bool,
-    /// The character levels by virtue (oblivionLeveling.js) and this is not the Oghma's level.
+    /// The character levels by virtue (src/systems/oblivionLeveling.js) and this is not the Oghma's level.
     pub virtue: bool,
 }
 
@@ -133,7 +133,7 @@ pub enum PauseOpens {
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct PauseAsk {
     pub at: Option<String>,
-    /// The page is one of the professions' (profPages.js) and whether they show (online).
+    /// The page is one of the professions' (src/ui/professions/profPages.js) and whether they show (online).
     pub prof_page: bool,
     pub prof_shown: bool,
     /// The professions' key page to land on for "professions".
@@ -322,7 +322,7 @@ pub enum LockPad {
     Press,
     Left,
     Right,
-    /// Any other key: the lock window's own key map (lockpickWindow.js `lockKeyAct`).
+    /// Any other key: the lock window's own key map (src/ui/lockpickWindow.js `lockKeyAct`).
     Key(String),
 }
 

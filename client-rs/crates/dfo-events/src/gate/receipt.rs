@@ -14,7 +14,7 @@ pub const RECEIPT_EARNED: [&str; 3] = ["dealt", "stood", "rite"];
 pub const RECEIPT_MAX: usize = 512;
 pub const RECEIPT_LV_MAX: f64 = 999.0;
 pub const RECEIPT_PORTENTS_MAX: f64 = 7.0;
-/// bossBody.js BODY_MEASURE_MAX.
+/// src/net/bossBody.js BODY_MEASURE_MAX.
 pub const BODY_MEASURE_MAX: f64 = 999_999.0;
 
 pub const TITHE_RECEIPT_V: &str = "u1";
@@ -29,14 +29,14 @@ fn num(v: Option<&Value>) -> Option<f64> {
 fn safe_int(v: Option<&Value>) -> Option<f64> {
     num(v).filter(|x| crate::js::is_safe_integer(*x))
 }
-/// identityToken.js ID_RE: `^[A-Za-z0-9_-]{4,40}$`.
+/// src/net/identityToken.js ID_RE: `^[A-Za-z0-9_-]{4,40}$`.
 pub fn id_ok(s: &str) -> bool {
     (4..=40).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
 }
 fn boss_id_ok(s: &str) -> bool {
     (1..=16).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_lowercase())
 }
-/// bossBody.js `bodyMeasureValid`.
+/// src/net/bossBody.js `bodyMeasureValid`.
 pub fn body_measure_valid(m: &Value) -> bool {
     let Some(a) = m.as_array() else { return false };
     a.len() == 6
@@ -83,7 +83,7 @@ pub fn receipt_valid(c: &Value) -> bool {
     !(e <= i || e - i > RECEIPT_TTL_S)
 }
 
-/// identityToken.js `bytesFromB64url`: `None` for anything that is not unpadded base64url `atob` reads.
+/// src/net/identityToken.js `bytesFromB64url`: `None` for anything that is not unpadded base64url `atob` reads.
 pub fn b64url_decode(s: &str) -> Option<Vec<u8>> {
     if s.is_empty() || s.len() % 4 == 1 {
         return None;

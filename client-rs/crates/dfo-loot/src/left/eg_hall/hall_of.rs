@@ -1,4 +1,4 @@
-//! A hall laid whole (`egLaw.js` egHallOf): the tries the timed solver or the ascent's proof refuse laid again, the hero
+//! A hall laid whole (`src/net/eliteGates/egLaw.js` egHallOf): the tries the timed solver or the ascent's proof refuse laid again, the hero
 //! tossed for, the fork's crossings said and the try said as `laid`.
 
 use dfo_events::elite::law::eg_seed;

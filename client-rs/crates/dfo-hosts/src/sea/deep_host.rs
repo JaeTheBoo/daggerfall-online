@@ -1,4 +1,4 @@
-//! Deep Waters' host as the engine runs it (scenes/deepWater/deepWatersHost.js `createDeepWatersHost`): which
+//! Deep Waters' host as the engine runs it (src/scenes/deepWater/deepWatersHost.js `createDeepWatersHost`): which
 //! pixel goes to the builder next (the near promote at once, the rest deferred nearest-first, a refreshed tile ahead
 //! of all), one build in flight, the settings' change re-promoting every standing pixel, and each build's result
 //! stood on its pixel: the cap's patched tilemap (or the streamed one back), the floor's walls, the GPU half and the

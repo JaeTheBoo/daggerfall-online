@@ -1,8 +1,8 @@
-//! `systems/naval/navalPlunder.js`: what a taken ship gives. The lots in her hold (and strongboxes), the salvage and
+//! `src/systems/naval/navalPlunder.js`: what a taken ship gives. The lots in her hold (and strongboxes), the salvage and
 //! flotsam a sunk one leaves, and the four choices offered on her deck with what each does.
 //!
 //! A ship class stays the host's JSON (`faction`, `cargo`, `legend`, `flagship`, `fisher`, `hullHp`, `hull`). Left
-//! out: navalShips.js's modded hull builds (`MOD_BUILDS`); a hull's gun is read from the stock builds.
+//! out: src/systems/naval/navalShips.js's modded hull builds (`MOD_BUILDS`); a hull's gun is read from the stock builds.
 
 use crate::js::{jsmath, round, to_int32, to_number, truthy, value_to_string};
 use dfo_arena::wild::halls::mulberry32;
@@ -24,7 +24,7 @@ pub const LEGEND_STRONGBOXES: usize = 2;
 /// Every lot a hold can hold (`LOT_KEYS`).
 pub const LOT_KEYS: [&str; 8] = ["S", "E", "Q", "N", "P", "J", "T", "F"];
 pub const CHOICES: [&str; 4] = ["repair", "powder", "press", "papers"];
-/// `PAPERS_NOTORIETY`: navalLaw.js `NOTORIETY.board`.
+/// `PAPERS_NOTORIETY`: src/systems/naval/navalLaw.js `NOTORIETY.board`.
 pub const PAPERS_NOTORIETY: f64 = super::naval_law::NOTORIETY_BOARD;
 pub const REPAIR_SHARE: f64 = 0.4;
 pub const PRESS_SHARE: f64 = 0.6;

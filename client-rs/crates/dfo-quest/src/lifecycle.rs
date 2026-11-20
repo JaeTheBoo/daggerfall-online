@@ -1,4 +1,4 @@
-//! The machine's lifecycle the JS client runs (`machine.js`, `mainSpine.js`): the save envelope and its load, owed
+//! The machine's lifecycle the JS client runs (`src/systems/quest/machine.js`, `src/systems/quest/mainSpine.js`): the save envelope and its load, owed
 //! starts and the main spine, a quest set aside and reclaimed, a quest restarted, a failed main story step taken up
 //! again.
 //!

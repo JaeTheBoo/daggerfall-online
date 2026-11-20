@@ -1,4 +1,4 @@
-//! net/stepSay.js's step words held to the JS: `conformance/net6/stepsay.mjs` ran a script of placements, time
+//! src/net/stepSay.js's step words held to the JS: `conformance/net6/stepsay.mjs` ran a script of placements, time
 //! scales and poses said through the real module (fixtures/net6/stepsay/steps.json); the same script here gives the
 //! same words.
 

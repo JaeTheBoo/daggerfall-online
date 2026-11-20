@@ -1,4 +1,4 @@
-//! provinceFactions.js against the JS: conformance/fixtures/rulesf/b_province_factions.json.
+//! src/systems/faction/provinceFactions.js against the JS: conformance/fixtures/rulesf/b_province_factions.json.
 
 mod common;
 

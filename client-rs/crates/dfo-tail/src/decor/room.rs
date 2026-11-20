@@ -1,4 +1,4 @@
-//! The room's keys and the decorator's words (`src/scenes/decor/decorRoom.js`, `decorTool.js`): the parts of the
+//! The room's keys and the decorator's words (`src/scenes/decor/decorRoom.js`, `src/scenes/decor/decorTool.js`): the parts of the
 //! scene's decor that are rules, not drawing.
 
 use crate::js::to_uint32;

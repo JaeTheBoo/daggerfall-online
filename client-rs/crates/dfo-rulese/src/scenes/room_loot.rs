@@ -17,7 +17,7 @@ use serde_json::Value;
 pub const ROOM_BASE_KINDS: [&str; 4] = ["loot", "corpse", "enc", "srch"];
 /// `ROOM_BASE_LUCK`: the base's Luck.
 pub const ROOM_BASE_LUCK: f64 = 50.0;
-/// `ROOM_BASE_QUARTERS`: RENOWN-LOOT's first stage (renownLoot.js `RENOWN_LOOT_QUARTERS[0]`; the test holds the two
+/// `ROOM_BASE_QUARTERS`: RENOWN-LOOT's first stage (src/systems/renownLoot.js `RENOWN_LOOT_QUARTERS[0]`; the test holds the two
 /// equal).
 pub const ROOM_BASE_QUARTERS: f64 = 2.0;
 /// `ROOM_BASE_FIND`: the base's finders' multiplier.
@@ -58,7 +58,7 @@ pub fn room_container_name(room: &str, canon: &str, g: f64) -> String {
     format!("{room}|{canon}#{}", number_to_string(g))
 }
 
-/// mentorMode.js `groupReferenceLevel`: the harmonic mean of the levels of at least 1, or None.
+/// src/systems/mentorMode.js `groupReferenceLevel`: the harmonic mean of the levels of at least 1, or None.
 fn group_reference_level(levels: &[f64]) -> Option<f64> {
     let ls: Vec<f64> = levels.iter().copied().filter(|l| l.is_finite() && *l >= 1.0).collect();
     if ls.is_empty() {
@@ -192,7 +192,7 @@ pub fn bonus_share(base_p: f64, own_p: f64) -> f64 {
     }
 }
 
-/// A supply the bonus adds: the caller mints it (healingSupply.js mintHealingPotion, mintMagickaPotion; restItems.js
+/// A supply the bonus adds: the caller mints it (src/systems/healingSupply.js mintHealingPotion, mintMagickaPotion; src/systems/rest/restItems.js
 /// createRestItem by template).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BonusSupply {

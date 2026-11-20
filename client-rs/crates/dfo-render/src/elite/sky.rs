@@ -1,9 +1,9 @@
-//! THE SKY (`src/render/eliteGates/egSkyPass.js` EgSkyPass and `egSkyMap.js` EgSkyMap): each band's realm painted
+//! THE SKY (`src/render/eliteGates/egSkyPass.js` EgSkyPass and `src/render/eliteGates/egSkyMap.js` EgSkyMap): each band's realm painted
 //! into a 512 x 512 octahedral map a quadrant a call by the band's own painter (the Deadlands, the Soul Cairn, the
 //! Evergloam, the Havoc Wellhead), and fetched by one triangle at the far plane, only where nothing nearer has drawn.
 //! Nothing is fetched until the map holds its band whole.
 //!
-//! The painters' colours are the band's air (`world/eliteGates/egAtmos.js`, dfo-scene `elite::atmos`), handed in as
+//! The painters' colours are the band's air (`src/world/eliteGates/egAtmos.js`, dfo-scene `elite::atmos`), handed in as
 //! [`SkyAir`]: dfo-render reads no game tables of its own.
 
 use super::{eg_shader, v3};
@@ -46,7 +46,7 @@ pub fn eg_sky_haze(band: usize, e: f64) -> f64 {
     }
 }
 
-/// render/deadlands.js skyGain: the frame's fog colour over the band's own, by its red, at most 1.5 (1 without both).
+/// src/render/deadlands.js skyGain: the frame's fog colour over the band's own, by its red, at most 1.5 (1 without both).
 pub fn sky_gain(fog: Option<[f32; 3]>, band_fog: [f64; 3]) -> f64 {
     let (want, have) = (band_fog[0], fog.map_or(0.0, |f| f64::from(f[0])));
     if want > 0.0 && have > 0.0 {
@@ -404,7 +404,7 @@ mod tests {
     use super::super::harness::*;
     use super::*;
 
-    /// The four bands' air as world/eliteGates/egAtmos.js EG_ATMOS holds it (dfo-scene `elite::atmos` is its Rust home;
+    /// The four bands' air as src/world/eliteGates/egAtmos.js EG_ATMOS holds it (dfo-scene `elite::atmos` is its Rust home;
     /// dfo-render does not depend on it, so the test copies its numbers).
     pub(crate) fn air() -> [SkyAir; 4] {
         [

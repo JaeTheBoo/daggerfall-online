@@ -40,12 +40,12 @@ pub struct HelloStats {
     pub speed: f64,
     pub running: f64,
     pub swimming: f64,
-    /// The jump boost without a Jump spell (gsShadowHost.js `jumpBase`).
+    /// The jump boost without a Jump spell (src/scenes/gsShadowHost.js `jumpBase`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub jump: Option<f64>,
 }
 
-/// The sheet a hello claims (gsSheet.js `gsSheetOf`): four skills, three attributes, the weapon in hand.
+/// The sheet a hello claims (src/net/gsSheet.js `gsSheetOf`): four skills, three attributes, the weapon in hand.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Sheet {
     pub sk: Vec<u32>,
@@ -72,7 +72,7 @@ pub struct Used {
     pub s: u32,
 }
 
-/// The technique a loose is (gsShots.js `techniquePart`): its id, and a Volley's fall (`c`, `r`) or one of its
+/// The technique a loose is (src/scenes/gsShots.js `techniquePart`): its id, and a Volley's fall (`c`, `r`) or one of its
 /// shafts (`v`, `k`), with its shafts `n` and the conjured ones' bits `m`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ShotTechnique {
@@ -91,7 +91,7 @@ pub struct ShotTechnique {
     pub m: Option<u32>,
 }
 
-/// A rest's ask for its encounter (roomEncounters.js `RestAsk`).
+/// A rest's ask for its encounter (src/systems/dungeon/roomEncounters.js `RestAsk`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct RestAsk {
     pub t: u32,
@@ -106,7 +106,7 @@ pub struct RestAsk {
     pub s: Option<[f64; 3]>,
 }
 
-/// A revenant's terms on an ask (gsWire.js `readGsRevenant`).
+/// A revenant's terms on an ask (src/net/gsWire.js `readGsRevenant`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Revenant {
     pub id: String,
@@ -138,12 +138,12 @@ frame!(/** `hello`: the first frame on a socket (gsShadowHost.js:267). */ Hello 
     /// The identity token the session minted for room `gs`.
     tok: String,
     room: String,
-    /// The relay id, and the relay's pass for it (gsPass.js).
+    /// The relay id, and the relay's pass for it (src/net/gsPass.js).
     id: Option<String> = (default, skip_serializing_if = "Option::is_none"),
     pass: Option<String> = (default, skip_serializing_if = "Option::is_none"),
     stats: HelloStats,
     sheet: Option<Sheet> = (default, skip_serializing_if = "Option::is_none"),
-    /// 1: this client reports its health (gsVitalsHost.js `hello`).
+    /// 1: this client reports its health (src/scenes/gsVitalsHost.js `hello`).
     vt: Flag = (default, skip_serializing_if = "Option::is_none"),
     /// The page's build tag; another build than the server's is closed CLOSE_OLD_PAGE.
     bt: Option<String> = (default, skip_serializing_if = "Option::is_none"),
@@ -197,7 +197,7 @@ frame!(/** `hit`: a blow on one of the server's foes (gsFoesHost.js:76, gsBlowHo
     w: Option<[u32; 2]> = (default, skip_serializing_if = "Option::is_none"),
     u: Option<String> = (default, skip_serializing_if = "Option::is_none"),
     bh: Flag = (default, skip_serializing_if = "Option::is_none"),
-    /// The swing's terms (gsSwingTerms.js): way, off hand, technique and its press.
+    /// The swing's terms (src/net/gsSwingTerms.js): way, off hand, technique and its press.
     sw: Option<u8> = (default, skip_serializing_if = "Option::is_none"),
     oh: Flag = (default, skip_serializing_if = "Option::is_none"),
     tc: Option<String> = (default, skip_serializing_if = "Option::is_none"),
@@ -292,7 +292,7 @@ frame!(/** `stand`: an ask that the server stand a foe of the page's (gsLedHost.
     lv: Option<u32> = (default, skip_serializing_if = "Option::is_none"),
     sd: Option<u32> = (default, skip_serializing_if = "Option::is_none"),
     rv: Option<Revenant> = (default, skip_serializing_if = "Option::is_none"),
-    /// The relay's grant the foe stands on, whole (grantLaw.js), and its member.
+    /// The relay's grant the foe stands on, whole (src/net/grantLaw.js), and its member.
     gr: Option<Value> = (default, skip_serializing_if = "Option::is_none"),
     gi: Option<u32> = (default, skip_serializing_if = "Option::is_none"),
 });
@@ -327,7 +327,7 @@ frame!(/** `deed`: an act the server rolls (gsDeedLaw.js): pp, tk, pl, dr, tg, b
     u: Option<Vec<String>> = (default, skip_serializing_if = "Option::is_none"),
 });
 frame!(/** `claim`: a take from a container the server judges (gsBodyHost.js:109). */ Claim {
-    /// The room word (roomLoot.js `claimWord`): `k` the container, its terms, and `bq` or `q` the claim.
+    /// The room word (src/systems/roomLoot.js `claimWord`): `k` the container, its terms, and `bq` or `q` the claim.
     w: Value,
 });
 frame!(/** `pull`: a staff member brings a player by relay id, account or name (gsStaffPull.js:16). */ Pull {
@@ -346,7 +346,7 @@ frame!(/** `vit`: the page's report of its vitals (gsVitalsHost.js:143). */ Vit 
     f: Nullable<f64> = (default, skip_serializing_if = "Option::is_none", with = "nullable"),
     fm: Nullable<f64> = (default, skip_serializing_if = "Option::is_none", with = "nullable"),
     cv: Nullable<u32> = (default, skip_serializing_if = "Option::is_none", with = "nullable"),
-    /// Potions drunk (pvpVitals.js DECLARE), each bottle's recipe, the damage door's claims `[w, code, n]`.
+    /// Potions drunk (src/net/wild/pvpVitals.js DECLARE), each bottle's recipe, the damage door's claims `[w, code, n]`.
     u: Option<Vec<u8>> = (default, skip_serializing_if = "Option::is_none"),
     p: Option<Vec<i64>> = (default, skip_serializing_if = "Option::is_none"),
     g: Option<Vec<[f64; 3]>> = (default, skip_serializing_if = "Option::is_none"),
@@ -492,12 +492,12 @@ pub fn read_up_with(frame: &Value, items: &dyn super::room::ItemLaw) -> Result<(
     }
 }
 
-/// actionSystem.js `ACTION_STATES`: a door's or a platform's states.
+/// src/world/actionSystem.js `ACTION_STATES`: a door's or a platform's states.
 pub const ACTION_STATES: [&str; 4] = ["start", "forward", "end", "reverse"];
-/// actionSystem.js `ACTION_LOCK_MAX`.
+/// src/world/actionSystem.js `ACTION_LOCK_MAX`.
 pub const ACTION_LOCK_MAX: f64 = 255.0;
 
-/// actionSystem.js `validActionRecord`: whether one record of an `act` (or a `state`) is a door's or a platform's
+/// src/world/actionSystem.js `validActionRecord`: whether one record of an `act` (or a `state`) is a door's or a platform's
 /// state the server reads. A record of no shape is passed over, never a refused frame.
 pub fn act_record(r: &Value) -> bool {
     let g = |k: &str| get(r, k);
@@ -516,7 +516,7 @@ pub fn act_record(r: &Value) -> bool {
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 pub struct MotorFrame(pub f64, pub f64, pub f64, pub f64, pub f64, pub u32);
 
-/// An `in` frame as the server reads it (gsWire.js `InputBatch`), field for field.
+/// An `in` frame as the server reads it (src/net/gsWire.js `InputBatch`), field for field.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct InputBatch {
     pub frames: Vec<MotorFrame>,
@@ -531,7 +531,7 @@ pub struct InputBatch {
     pub sheathed: bool,
 }
 
-/// gsWire.js `readInputBatch`: the batch the server replays, or None where it closes the socket `bad input`.
+/// src/net/gsWire.js `readInputBatch`: the batch the server replays, or None where it closes the socket `bad input`.
 pub fn read_input_batch(frame: &Value) -> Option<InputBatch> {
     if !read::input_batch(frame) {
         return None;

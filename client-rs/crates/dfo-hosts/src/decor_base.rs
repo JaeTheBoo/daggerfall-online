@@ -1,7 +1,7 @@
 //! A room's own pieces as decorating sees them (`src/scenes/decor/decorBase.js`): every prop model and flat the
 //! room's layout stood, by its base key, each in or taken out of the room. A piece taken out is not drawn, not solid,
 //! gives no light and is no aim target; one that holds furniture contents is never taken out. The room's taken-out
-//! list is the account service's (decorLaw.js decides which names are lawful); this keeps what is shown in step with
+//! list is the account service's (src/net/decorLaw.js decides which names are lawful); this keeps what is shown in step with
 //! it. dfo-render reads [`BaseRoom::is_hidden`] for each piece's draw, batch and light.
 
 use dfo_tail::decor::law::{decor_base_key_ok, decor_hidden_of, decor_is_door_key, DECOR_HIDDEN_CAP};
@@ -13,7 +13,7 @@ pub fn base_bucket_of(key: &str) -> String {
 }
 /// `INTERIOR_SHELL_BUCKET`: the bucket the room's own shell stands in.
 pub const INTERIOR_SHELL_BUCKET: &str = "interior";
-/// player/activate.js RAY_DISTANCE and DEFAULT_ACTIVATION_DISTANCE (Daggerfall units at GLOBAL_SCALE).
+/// src/player/activate.js RAY_DISTANCE and DEFAULT_ACTIVATION_DISTANCE (Daggerfall units at GLOBAL_SCALE).
 pub const RAY_DISTANCE: f64 = 3072.0 * 0.025;
 pub const DEFAULT_ACTIVATION_DISTANCE: f64 = 128.0 * 0.025;
 
@@ -31,7 +31,7 @@ pub struct BasePiece {
     pub furnished: bool,
 }
 
-/// An aim target while decorating (decorBase.js aimTargets' shape).
+/// An aim target while decorating (src/scenes/decor/decorBase.js aimTargets' shape).
 #[derive(Clone, Debug, PartialEq)]
 pub struct AimTarget {
     pub key: String,

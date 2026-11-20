@@ -8,7 +8,7 @@ use super::law::V3;
 /// A rotation `[x, y, z, w]`.
 pub type Quat = [f64; 4];
 
-/// quat.js UNITY_QUAT_IDENTITY.
+/// src/world/quat.js UNITY_QUAT_IDENTITY.
 pub const IDENTITY: Quat = [0.0, 0.0, 0.0, 1.0];
 
 fn norm3(v: V3) -> V3 {
@@ -20,7 +20,7 @@ fn norm3(v: V3) -> V3 {
     }
 }
 
-/// quat.js cross.
+/// src/world/quat.js cross.
 pub fn cross(a: V3, b: V3) -> V3 {
     [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 }

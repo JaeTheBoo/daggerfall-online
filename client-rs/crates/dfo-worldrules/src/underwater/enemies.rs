@@ -1,4 +1,4 @@
-//! world/underwater/underwaterEnemies.js: which foe the deep stands at a depth, where in the water column it stands,
+//! src/world/underwater/underwaterEnemies.js: which foe the deep stands at a depth, where in the water column it stands,
 //! how many treasure guards a wreck gets, and the view tests that keep a spawn out of the player's sight.
 //!
 //! The draws are Unity's unseeded `Random`, so they take the host's roll in the order the C# makes them.
@@ -13,7 +13,7 @@ use dfo_motor::jsmath::{fround as f32, hypot2, max, min, sqrt};
 
 use crate::fish::{clamp01, range_float, range_int, round_to_int, Column, Roll, WaterColumns, DEPTH_EDGE_SOFTNESS, V3};
 
-/// The mobile ids the deep stands (characters/mobile/mobileTypes.js).
+/// The mobile ids the deep stands (src/characters/mobile/mobileTypes.js).
 pub mod mobile {
     pub const NYMPH: f64 = 10.0;
     pub const SLAUGHTERFISH: f64 = 11.0;

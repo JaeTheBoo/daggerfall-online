@@ -102,7 +102,7 @@ pub fn standing_line(mine: &[i64], changes: &[StandingMove]) -> Option<String> {
     Some(format!("Standing: {}", list_of(&list)))
 }
 
-/// `bookCappedLine` (net/npcChapterLaw.js): the book held at rank 7, or None when no guild is named.
+/// `bookCappedLine` (src/net/npcChapterLaw.js): the book held at rank 7, or None when no guild is named.
 pub fn book_capped_line(factions: &[i64]) -> Option<String> {
     let mut names: Vec<String> = Vec::new();
     for f in factions {

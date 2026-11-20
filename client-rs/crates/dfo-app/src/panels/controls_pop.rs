@@ -1,5 +1,5 @@
-//! The Controls window's two child popups (uib-panesb): the mouse grid (ADVANCED, mouseControlsWindow.js) and the
-//! joystick grid (JOYSTICK, joystickControlsWindow.js). They sit over the Controls window, work on its staged
+//! The Controls window's two child popups (uib-panesb): the mouse grid (ADVANCED, src/ui/mouseControlsWindow.js) and the
+//! joystick grid (JOYSTICK, src/ui/joystickControlsWindow.js). They sit over the Controls window, work on its staged
 //! bindings, and store their values in the player's settings when they close (`applyValues`).
 
 use dfo_audio::cues::Cue;

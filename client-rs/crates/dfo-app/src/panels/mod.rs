@@ -49,7 +49,7 @@ use crate::store::Store;
 
 pub use dfo_ui_enhanced::skin::Skin;
 
-/// The skin in force (systems/uiSkin.js `uiSkin`): the command line's `--skin` for this run, else the stored choice
+/// The skin in force (src/systems/uiSkin.js `uiSkin`): the command line's `--skin` for this run, else the stored choice
 /// (store key `UI/Skin`, dfo-ui-enhanced's tokens), else the JS's default, Enhanced Plus. Read each frame, so a new
 /// choice in the settings switches the windows at once.
 pub fn skin_of(store: &Store, cli: Option<&str>) -> Skin {
@@ -487,7 +487,7 @@ macro_rules! ctx {
 
 /// The DFO windows: the one up, the feed they read, the HUD's layers and the pads.
 pub struct Panels {
-    /// The window up (the stack's top) and the ones it covers, bottom first (windowStack.js order).
+    /// The window up (the stack's top) and the ones it covers, bottom first (src/ui/windowStack.js order).
     open: Option<Box<dyn Panel>>,
     under: Vec<Box<dyn Panel>>,
     stack: WindowStack<PanelId>,
@@ -696,7 +696,7 @@ impl Panels {
     /// the ether chart on them at sea past the Veil).
     pub fn opener(actions: &[&str], skin: Skin, store: &Store, past_veil: bool, inside: bool) -> Option<PanelId> {
         let has = |a: &str| actions.contains(&a);
-        // mapSkin.js heldMapChosen: the Enhanced skin and the Features row's `heldMap` switch, on by default.
+        // src/ui/map/mapSkin.js heldMapChosen: the Enhanced skin and the Features row's `heldMap` switch, on by default.
         let held = skin.is_enhanced() && store.get("UI/HeldMap", "True") == "True";
         if (has("TravelMap") || has("AutoMap")) && past_veil {
             return Some(PanelId::EtherChart);
@@ -707,7 +707,7 @@ impl Panels {
         if has("AutoMap") && held {
             return Some(if inside { PanelId::HeldDungeon } else { PanelId::HeldTown });
         }
-        // pixelDial.js `openPixelDial`: the quick dial is the Enhanced skins' only.
+        // src/ui/pixelDial.js `openPixelDial`: the quick dial is the Enhanced skins' only.
         if has("QuickDial") && skin.is_enhanced() {
             return Some(PanelId::QuickDial);
         }
@@ -1049,7 +1049,7 @@ impl Panels {
     }
 }
 
-/// The window drawn from `from` on, cut to its unfold's band and brightened (windowMotion.js `wm-unfold`).
+/// The window drawn from `from` on, cut to its unfold's band and brightened (src/ui/windowMotion.js `wm-unfold`).
 fn unfold(q: &mut Quads, from: usize, m: dfo_ui_frame::motion::MotionFrame) {
     let drawn = q.split_off(from);
     let (mut x0, mut y0, mut x1, mut y1) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);

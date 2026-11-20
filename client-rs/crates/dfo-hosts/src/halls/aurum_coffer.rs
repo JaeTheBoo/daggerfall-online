@@ -1,4 +1,4 @@
-//! scenes/aurumCacheHost.js, its look and its press: where the dungeon's Aurum coffer stands beside a treasure pile
+//! src/scenes/aurumCacheHost.js, its look and its press: where the dungeon's Aurum coffer stands beside a treasure pile
 //! (the same on every client), its facing and model, its press box and name, its words and the coin sound. The place
 //! key, the account service's claim and the week's record are the rule thread's (see the report's flagged list).
 
@@ -18,7 +18,7 @@ pub const AURUM_CACHE_SIDE_M: f64 = 0.45;
 pub const AURUM_CACHE_SHIN_M: f64 = 0.15;
 pub const AURUM_CACHE_KNEE_M: f64 = 0.5;
 pub const AURUM_CACHE_STEP_M: f64 = 0.3;
-/// The shut coffer's half-width and height (aurumCofferArt.js AURUM_COFFER_SIZE.shut, 33 x 24 texels) (m).
+/// The shut coffer's half-width and height (src/world/aurumCofferArt.js AURUM_COFFER_SIZE.shut, 33 x 24 texels) (m).
 pub const COFFER_HW: f64 = 33.0 * 0.025 / 2.0;
 pub const COFFER_H: f64 = 24.0 * 0.025;
 /// The coin sound as it opens: over its foot this high, heard this far (SOUND.GoldPieces).
@@ -82,7 +82,7 @@ fn meets(a: &Aabb, b: &Aabb, gap: f64) -> bool {
 pub fn coffer_box(f: V3) -> Aabb {
     Aabb { min: [f[0] - COFFER_HW, f[1], f[2] - COFFER_HW], max: [f[0] + COFFER_HW, f[1] + COFFER_H, f[2] + COFFER_HW] }
 }
-/// A treasure pile's press box (dungeonContext.js lootTargets's).
+/// A treasure pile's press box (src/scenes/dungeonContext.js lootTargets's).
 pub fn pile_box(p: &Pile) -> Aabb {
     let [hx, hy] = p.law_half;
     Aabb { min: [p.pos[0] - hx, p.pos[1], p.pos[2] - hx], max: [p.pos[0] + hx, p.pos[1] + hy * 2.0, p.pos[2] + hx] }
@@ -152,7 +152,7 @@ pub fn aurum_coffer_yaw(piles: &[Pile], foot: V3) -> f64 {
     let near = piles.iter().fold(None::<&Pile>, |b, p| if b.is_none_or(|b| d(&p) < d(&b)) { Some(p) } else { b });
     near.map_or(0.0, |p| (foot[0] - p.pos[0]).atan2(foot[2] - p.pos[2]) * 180.0 / PI)
 }
-/// The coffer's model (chestModel.js AURUM_COFFER_MODELS) and where it stands.
+/// The coffer's model (src/world/chestModel.js AURUM_COFFER_MODELS) and where it stands.
 pub fn aurum_coffer_draw(foot: V3, yaw: f64, open: bool) -> (u32, Mat4) {
     (if open { AURUM_COFFER_OPEN } else { AURUM_COFFER_SHUT }, trs(foot, 0.0, yaw, 0.0, [1.0, 1.0, 1.0]))
 }
@@ -190,7 +190,7 @@ mod tests {
         }
     }
 
-    /// Pinned from a Node run of aurumCacheHost.js's aurumCacheFoot and aurumCofferYaw over the same room.
+    /// Pinned from a Node run of src/scenes/aurumCacheHost.js's aurumCacheFoot and aurumCofferYaw over the same room.
     #[test]
     fn foot_and_yaw_match_the_js() {
         let doc: serde_json::Value = serde_json::from_str(include_str!("testdata/aurum_coffer.json")).unwrap();

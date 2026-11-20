@@ -14,7 +14,7 @@ pub struct SpellColours {
     pub vein: [u8; 3],
 }
 
-/// Fire, frost, poison, shock, magic (fpsSpellCasting.js ELEMENT_TYPES' order).
+/// Fire, frost, poison, shock, magic (src/combat/fpsSpellCasting.js ELEMENT_TYPES' order).
 pub const SPELL_COLOURS: [SpellColours; 5] = [
     SpellColours { core: [255, 236, 150], body: [236, 92, 36], rim: [128, 24, 12], vein: [64, 8, 6] },
     SpellColours { core: [244, 252, 255], body: [130, 196, 255], rim: [34, 78, 168], vein: [16, 34, 92] },

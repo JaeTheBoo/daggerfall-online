@@ -246,7 +246,7 @@ impl Arg {
     }
 }
 
-/// `t(key, en, args)` as English reads it (`textManager.js` formatMessage): `{arg}` and
+/// `t(key, en, args)` as English reads it (`src/systems/textManager.js` formatMessage): `{arg}` and
 /// `{arg, plural, one {..} other {..}}` (with `#` the count), English's plural rule (one for exactly 1). A missing
 /// argument is left as `{arg}`.
 pub fn t(en: &str, args: &[(&str, Arg)]) -> String {

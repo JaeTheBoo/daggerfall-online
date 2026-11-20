@@ -276,7 +276,7 @@ pub fn batch_done(n: usize, shards: u32, kept: usize) -> String {
     }
     s
 }
-/// `lockedText` (systems/item/itemLock.js).
+/// `lockedText` (src/systems/item/itemLock.js).
 pub fn locked_text(name: &str) -> String {
     format!("{} is locked. Unlock it first.", if name.is_empty() { "That" } else { name })
 }
@@ -481,7 +481,7 @@ pub struct RemoteSide {
     pub bag: Option<bool>,
     pub sort: bool,
     pub vault: bool,
-    /// The filter's query, when the store filters (storeFilter.js: a container and the player's own stores).
+    /// The filter's query, when the store filters (src/ui/storeFilter.js: a container and the player's own stores).
     pub filter: Option<String>,
     /// The filter's menus (pages, rarity, material: `store_filter::store_menus`) and the one open.
     pub menus: Vec<FilterMenu>,
@@ -841,7 +841,7 @@ fn framed<R: Clone>(s: &mut Sheet<R>, r: Rect, ground: &str, edge: &str, w: f64)
     rim_w(s, r, c(edge), w);
 }
 
-/// The cape switch's eye (enhancedInventory.js capeSwitch): the 16-unit almond `M1 8 Q8 0 15 8 Q8 16 1 8 Z` stroked
+/// The cape switch's eye (src/ui/enhanced/enhancedInventory.js capeSwitch): the 16-unit almond `M1 8 Q8 0 15 8 Q8 16 1 8 Z` stroked
 /// 1.5, a 2.2 pupil, and while hidden the 1.8 strike `M2 14 L14 2`, drawn at 14px. Each covered pixel and its cover
 /// (4x4 samples a pixel), so the strokes keep the SVG's soft edge.
 fn cape_eye(shown: bool) -> Vec<(u32, u32, f64)> {

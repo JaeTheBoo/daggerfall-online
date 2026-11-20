@@ -1,4 +1,4 @@
-//! THE SHAPES (egRuin.js, hall frame): a frame places a figure (its foot, its yaw, its scale); the lathe, the beam, the
+//! THE SHAPES (src/world/eliteGates/egRuin.js, hall frame): a frame places a figure (its foot, its yaw, its scale); the lathe, the beam, the
 //! tube, the box, the gem, the chain and the cornice, each into the writer.
 
 use super::writer::Writer;

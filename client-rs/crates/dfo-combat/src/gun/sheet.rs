@@ -1,5 +1,5 @@
 //! The guns' sprite geometry: the contact sheet's cells and their shared box (`src/combat/gun/gunSheet.js`), the strips
-//! (`pistolStrip.js`, `thunderlockStrip.js`) and the classic weapon rect (`gunPlacement.js` placeSprite). Pixel work
+//! (`src/combat/gun/pistolStrip.js`, `src/combat/gun/thunderlockStrip.js`) and the classic weapon rect (`src/combat/gun/gunPlacement.js` placeSprite). Pixel work
 //! (the background key, the content box, the alpha cut) needs the image and stays with the render thread.
 //!
 //! Full paths of the JS this module ports: `src/combat/gun/gunPlacement.js`.
@@ -91,7 +91,7 @@ pub fn strip_cell_rect(i: f64, strip: Strip) -> Rect {
     Rect { x: i * strip.cell_w, y: 0.0, w: strip.cell_w, h: strip.cell_h }
 }
 
-/// `ALIGN` (`weaponAlign.js`): where a weapon image sits on the surface.
+/// `ALIGN` (`src/combat/weapon/weaponAlign.js`): where a weapon image sits on the surface.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Align {
     /// AlignLeft (0).

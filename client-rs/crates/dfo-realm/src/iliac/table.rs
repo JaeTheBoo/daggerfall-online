@@ -7,21 +7,21 @@ use serde_json::{json, Value};
 use super::hand::{deck_valid, iliac_view, GameState};
 use crate::js::truthy;
 
-/// `iliacTable.js ILIAC_TURN_MS`.
+/// `src/net/iliac/iliacTable.js ILIAC_TURN_MS`.
 pub const ILIAC_TURN_MS: f64 = 45000.0;
-/// `iliacTable.js ILIAC_FIRST_MS`.
+/// `src/net/iliac/iliacTable.js ILIAC_FIRST_MS`.
 pub const ILIAC_FIRST_MS: f64 = 3000.0;
-/// `iliacTable.js ILIAC_GAP_MS`.
+/// `src/net/iliac/iliacTable.js ILIAC_GAP_MS`.
 pub const ILIAC_GAP_MS: f64 = 8000.0;
-/// `iliacTable.js ILIAC_RESULTS_MAX`.
+/// `src/net/iliac/iliacTable.js ILIAC_RESULTS_MAX`.
 pub const ILIAC_RESULTS_MAX: usize = 32;
-/// `iliacTable.js ILIAC_ORDER_MAX`.
+/// `src/net/iliac/iliacTable.js ILIAC_ORDER_MAX`.
 pub const ILIAC_ORDER_MAX: usize = 1024;
-/// `iliacTable.js ILIAC_IDLE_TURNS`.
+/// `src/net/iliac/iliacTable.js ILIAC_IDLE_TURNS`.
 pub const ILIAC_IDLE_TURNS: u32 = 3;
-/// `iliacTable.js ILIAC_GONE_MS`.
+/// `src/net/iliac/iliacTable.js ILIAC_GONE_MS`.
 pub const ILIAC_GONE_MS: f64 = 15000.0;
-/// `iliacTable.js ILIAC_LATE_MS`.
+/// `src/net/iliac/iliacTable.js ILIAC_LATE_MS`.
 pub const ILIAC_LATE_MS: f64 = 3000.0;
 
 fn strict_eq(a: Option<&Value>, b: &Value) -> bool {
@@ -60,7 +60,7 @@ fn seat_view(s: &Value) -> Value {
     Value::Object(m)
 }
 
-/// `iliacTable.js iliacPublicView`: the room's view of the table.
+/// `src/net/iliac/iliacTable.js iliacPublicView`: the room's view of the table.
 pub fn iliac_public_view(t: &Value) -> Value {
     let game = game_of(t);
     json!({
@@ -74,17 +74,17 @@ pub fn iliac_public_view(t: &Value) -> Value {
     })
 }
 
-/// `iliacTable.js iliacSeatOf`: the seat a player holds (0 or 1), or -1.
+/// `src/net/iliac/iliacTable.js iliacSeatOf`: the seat a player holds (0 or 1), or -1.
 pub fn iliac_seat_of(t: &Value, id: &Value) -> i64 {
     seats(t).iter().position(|s| truthy(Some(s)) && strict_eq(s.get("id"), id)).map_or(-1, |i| i as i64)
 }
 
-/// `iliacTable.js iliacEmpty`: nobody sits at the table.
+/// `src/net/iliac/iliacTable.js iliacEmpty`: nobody sits at the table.
 pub fn iliac_empty(t: &Value) -> bool {
     seats(t).iter().all(|s| !truthy(Some(s)))
 }
 
-/// `iliacTable.js iliacSitRefusal`: why a sit would be refused (`no such chair`, `seated`, `taken`, `full`, `bad
+/// `src/net/iliac/iliacTable.js iliacSitRefusal`: why a sit would be refused (`no such chair`, `seated`, `taken`, `full`, `bad
 /// deck`), or `None`.
 pub fn iliac_sit_refusal(t: &Value, id: &Value, chair: &Value, deck: &Value) -> Option<&'static str> {
     let chairs = t.get("chairs").and_then(Value::as_f64).unwrap_or(f64::NAN);
@@ -107,7 +107,7 @@ pub fn iliac_sit_refusal(t: &Value, id: &Value, chair: &Value, deck: &Value) -> 
     None
 }
 
-/// `iliacTable.js iliacLook`: what a player newly come (or asking) is owed - the room's view, and his own if he sits
+/// `src/net/iliac/iliacTable.js iliacLook`: what a player newly come (or asking) is owed - the room's view, and his own if he sits
 /// in the game. Each is `{to, frame}`.
 pub fn iliac_look(t: &Value, id: &Value) -> Vec<Value> {
     let mut out = vec![json!({ "to": id, "frame": { "events": [], "state": iliac_public_view(t) } })];

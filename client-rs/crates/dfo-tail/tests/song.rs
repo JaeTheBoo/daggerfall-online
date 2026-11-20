@@ -1,4 +1,4 @@
-//! `dfo_tail::song` held to `songFiles.js` (`fixtures/tail/song.json`).
+//! `dfo_tail::song` held to `src/systems/song/songFiles.js` (`fixtures/tail/song.json`).
 mod common;
 
 use dfo_tail::song::{is_song_file_defined, song_file_to_record_name, SONG_FILES};

@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use crate::js::jsmath::sq;
 use crate::js::to_int32;
 
-/// peerArrival.js `ARRIVALS_A_FRAME`: the newcomers a frame lets onto the screen.
+/// src/net/peer/peerArrival.js `ARRIVALS_A_FRAME`: the newcomers a frame lets onto the screen.
 pub const ARRIVALS_A_FRAME: i32 = 8;
 
 /// One peer of a frame's list: its id and where it stands in the scene (`at(peer)`), None with no place.
@@ -17,7 +17,7 @@ pub struct Placed {
     pub at: Option<[f64; 3]>,
 }
 
-/// peerArrival.js `createPeerArrival`: the door. `on` and `a_frame` are `PEER_ARRIVAL`'s switch and count.
+/// src/net/peer/peerArrival.js `createPeerArrival`: the door. `on` and `a_frame` are `PEER_ARRIVAL`'s switch and count.
 #[derive(Clone, Debug)]
 pub struct PeerArrival {
     here: HashSet<String>,
@@ -52,7 +52,7 @@ impl PeerArrival {
         Self::default()
     }
 
-    /// peerArrival.js `admit`: of the frame's `list`, those on the screen - every one let in before and the count of
+    /// src/net/peer/peerArrival.js `admit`: of the frame's `list`, those on the screen - every one let in before and the count of
     /// newcomers nearest `me` on the ground (a tie, or no place of mine, by the list's order). The ids left waiting
     /// are added to `gone`. Answers the ids drawn, in the list's order.
     pub fn admit(&mut self, list: &[Placed], me: Option<[f64; 3]>, gone: Option<&mut HashSet<String>>) -> Vec<String> {
@@ -110,7 +110,7 @@ impl PeerArrival {
         out
     }
 
-    /// peerArrival.js `size`: how many are on the screen by the last frame's word.
+    /// src/net/peer/peerArrival.js `size`: how many are on the screen by the last frame's word.
     pub fn size(&self) -> usize {
         self.here.len()
     }

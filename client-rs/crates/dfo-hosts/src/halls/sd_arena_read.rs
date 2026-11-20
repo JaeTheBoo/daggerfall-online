@@ -1,7 +1,7 @@
-//! scenes/superDungeon/sdArenaRead.js: what the Hour tells a fighter. A blow still to land on my feet (its name, its
+//! src/scenes/superDungeon/sdArenaRead.js: what the Hour tells a fighter. A blow still to land on my feet (its name, its
 //! wind-up's share, its colour, the nearest way out and the arrow to it, or the Stomp's ring "jump!"), and the fight's
 //! turns on the Hour's title card. The arena's frame throughout (x, z from its centre). The ground view's model itself
-//! (sdGroundModel over gateGroundView.js) is dfo-app's: it feeds `Peril` and `sd_ground_of` to dfo-ui-world.
+//! (sdGroundModel over src/ui/gate/gateGroundView.js) is dfo-app's: it feeds `Peril` and `sd_ground_of` to dfo-ui-world.
 
 use crate::events::gate_court::{screen_bearing, TELEGRAPH_NOW_MS};
 use dfo_events::super_dungeon::brain::{SD_ARENA, SD_PILLAR_W};
@@ -24,15 +24,15 @@ pub const SD_JUMP_CALL_M: f64 = 3.0;
 pub const SD_BEAT_LATE_MS: f64 = 1500.0;
 /// The Hour's last minute (ms).
 pub const SD_BEAT_LAST_MS: f64 = 60_000.0;
-/// gateTitleCard.js TITLE_IN_MS, TITLE_HOLD_MS, TITLE_OUT_MS: how long a card stands, whole.
+/// src/ui/gate/gateTitleCard.js TITLE_IN_MS, TITLE_HOLD_MS, TITLE_OUT_MS: how long a card stands, whole.
 pub const SD_BEAT_SHOW_MS: f64 = 300.0 + 2600.0 + 600.0;
-/// The burning brass's name under the crosshair, and its colour (sdRemnantBlows.js SD_POOL_COLOR).
+/// The burning brass's name under the crosshair, and its colour (src/scenes/superDungeon/sdRemnantBlows.js SD_POOL_COLOR).
 pub const SD_BURNING_GROUND: &str = "Burning brass";
 pub const SD_POOL_COLOR: [f64; 3] = [1.0, 0.45, 0.16];
 /// How far a blow's own colour leans to its Ending's element.
 pub const SD_TINT_LEAN: f64 = 0.35;
 
-/// sdRemnantBlows.js SD_BLOW_COLOR: a blow's own colour on the floor (an unknown key: the Stomp's).
+/// src/scenes/superDungeon/sdRemnantBlows.js SD_BLOW_COLOR: a blow's own colour on the floor (an unknown key: the Stomp's).
 pub fn sd_blow_color(key: &str) -> [f64; 3] {
     match key {
         "hand" => [1.0, 0.86, 0.5],
@@ -427,7 +427,7 @@ mod tests {
         (a - b).abs() < 1e-9 || (a.is_nan() && b.is_nan())
     }
 
-    /// Pinned from a Node run of sdArenaRead.js (testdata/sd_arena_read.mjs): perils over a grid of feet and moments,
+    /// Pinned from a Node run of src/scenes/superDungeon/sdArenaRead.js (testdata/sd_arena_read.mjs): perils over a grid of feet and moments,
     /// and the beats a scripted fight shows.
     #[test]
     fn matches_the_js() {

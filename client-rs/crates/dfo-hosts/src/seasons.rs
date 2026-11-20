@@ -2,13 +2,13 @@
 //! mountain nature flats swapped for the mod's fall, spring and winter records while the season lasts. Which archives a
 //! season manages, each archive's file prefix, the record set a prefix's files make, the size a seasonal record draws
 //! at, and the helper's install state over the host's seams. The textures themselves come from the player's own copy
-//! of the mod (seasonsIliacBayAssets.js); the host loads them and hands them over as `SeasonTex`.
+//! of the mod (src/systems/seasonsIliacBayAssets.js); the host loads them and hands them over as `SeasonTex`.
 //!
 //! Full paths of the JS this module ports: `src/systems/seasonsIliacBayAssets.js`.
 
 use std::collections::{HashMap, HashSet};
 
-/// gameDate.js SEASONS.
+/// src/systems/gameDate.js SEASONS.
 pub const FALL: i32 = 0;
 pub const SPRING: i32 = 1;
 pub const SUMMER: i32 = 2;
@@ -285,7 +285,7 @@ impl SeasonHelper {
     }
 }
 
-// ---- the texture door (seasonsIliacBayAssets.js) ----
+// ---- the texture door (src/systems/seasonsIliacBayAssets.js) ----
 //
 // shortcut: the `.dfmod` door (a Unity AssetBundle read whole, its manifest matched by GUID or title, its textures
 // decoded) is not ported: no Unity bundle reader exists in Rust yet. The loose folders are; port the bundle door
@@ -302,7 +302,7 @@ fn is_seasons_dfmod(name: &str) -> bool {
     low.ends_with(".dfmod") && low.contains("season")
 }
 
-/// seasonsIliacBayAssets.js seasonsAssetKey: the stored key a picked file is kept under, or None (not this mod's).
+/// src/systems/seasonsIliacBayAssets.js seasonsAssetKey: the stored key a picked file is kept under, or None (not this mod's).
 /// The `.dfmod` whole under `dfmod/<name>`; a PNG only under one of the mod's eleven folders.
 pub fn seasons_asset_key(relative_path: &str) -> Option<String> {
     let path = relative_path.replace('\\', "/");
@@ -322,7 +322,7 @@ pub fn seasons_asset_key(relative_path: &str) -> Option<String> {
         .map(|seg| format!("{LOOSE_KEY_PREFIX}{seg}/{base}"))
 }
 
-/// seasonsIliacBayAssets.js setSeasonsSources's filter: the stored names that belong to this mod.
+/// src/systems/seasonsIliacBayAssets.js setSeasonsSources's filter: the stored names that belong to this mod.
 pub fn seasons_source_names<'a>(names: &[&'a str]) -> Vec<&'a str> {
     names
         .iter()

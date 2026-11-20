@@ -1,4 +1,4 @@
-//! DFU's player history window (playerHistory.js): LGBK00I0 and the character's back story, 21 lines a page.
+//! DFU's player history window (src/ui/playerHistory.js): LGBK00I0 and the character's back story, 21 lines a page.
 
 use dfo_ui::hud::Art;
 use dfo_ui::native::{draw_img, Metrics};

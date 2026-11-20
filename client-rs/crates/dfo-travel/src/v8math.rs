@@ -339,7 +339,7 @@ pub fn min(a: f64, b: f64) -> f64 {
     dfo_motor::jsmath::min(a, b)
 }
 
-/// mulberry32's first draw from a seed (wind.js `seededFirst`).
+/// mulberry32's first draw from a seed (src/systems/wind/wind.js `seededFirst`).
 pub fn seeded_first(seed: u32) -> f64 {
     crate::weather::SeededRng::new(seed).next_f64()
 }

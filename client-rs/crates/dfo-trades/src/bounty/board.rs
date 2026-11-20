@@ -3,7 +3,7 @@
 //! ledger a hunter keeps and the party's word on the wire.
 //!
 //! CLIENT-DECIDES: the purse (`bounty_gold`) and the piece's rule (`bounty_item_rule`) are the page's numbers; the home
-//! rolls the paid reward (`spoilHome.js servedReward`), the page says them on the notice.
+//! rolls the paid reward (`src/systems/spoilHome.js servedReward`), the page says them on the notice.
 
 use std::collections::HashSet;
 
@@ -13,9 +13,9 @@ use serde_json::{Map, Value};
 
 use super::js::{self, items, number, safe_int, slice16, string_of, truthy};
 
-/// gameDate.js `MINUTES_PER_DAY`.
+/// src/systems/gameDate.js `MINUTES_PER_DAY`.
 pub const MINUTES_PER_DAY: f64 = 1440.0;
-/// wire.js `BOUNTY_POSE_MAX`: the most bounty rows one party pose carries.
+/// src/net/wire.js `BOUNTY_POSE_MAX`: the most bounty rows one party pose carries.
 pub const BOUNTY_POSE_MAX: usize = 8;
 pub const BOUNTY_VENDOR: &str = "bountyBoard";
 pub const BOUNTIES_PER_DAY: i64 = 4;
@@ -31,7 +31,7 @@ pub const BOUNTY_LEVEL_MAX: i64 = 99;
 pub const BOUNTY_DUNGEON_SLOTS_MAX: usize = 2;
 pub const BOUNTY_LEDGER_VERSION: i64 = 2;
 
-/// wire.js `worldPixelOk`: a whole number inside the world's grid.
+/// src/net/wire.js `worldPixelOk`: a whole number inside the world's grid.
 pub fn world_pixel_ok(v: i64) -> bool {
     v.abs() < 8192
 }

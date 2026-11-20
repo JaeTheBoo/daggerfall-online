@@ -1,5 +1,5 @@
-//! How a character's home takes a batch of skill uses into its owned copy (net/realm/ownUses.js), and the one event
-//! applied to the copy (ownedFields.js applyOwn, which dfo-rulesc left waiting on skillUseGain). The home paces every
+//! How a character's home takes a batch of skill uses into its owned copy (src/net/realm/ownUses.js), and the one event
+//! applied to the copy (src/net/realm/ownedFields.js applyOwn, which dfo-rulesc left waiting on skillUseGain). The home paces every
 //! striker's swings again on one bank, and weighs each relay credit as the page's skillUseGain does. Both are the
 //! home's: the page reads the copy the home answers.
 

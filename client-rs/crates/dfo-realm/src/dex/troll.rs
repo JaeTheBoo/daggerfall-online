@@ -2,8 +2,8 @@
 //! again, its trigger, its save record. The host's reach (where the body lies, the rise itself, the spell on the body)
 //! stays the host's: the corpse answers what the host must do.
 //!
-//! CLIENT-DECIDES: on a page-hosted foe the troll's revive is this machine's countdown (dexTroll.js:94) and a
-//! spell's burn of the body is this machine's (dexTroll.js:165); the game server would own both for its own foes.
+//! CLIENT-DECIDES: on a page-hosted foe the troll's revive is this machine's countdown (src/systems/enemyExpansion/dexTroll.js:94) and a
+//! spell's burn of the body is this machine's (src/systems/enemyExpansion/dexTroll.js:165); the game server would own both for its own foes.
 
 use serde_json::{json, Value};
 
@@ -47,7 +47,7 @@ pub fn troll_corpse() -> TrollCorpseArt {
 /// `TROLL_TRIGGER_RADIUS`.
 pub const TROLL_TRIGGER_RADIUS: f64 = 1.0;
 
-/// dexTroll.js `trollCorpseEntity`: the corpse's entity (health 1 of 1, the dead troll's career, level 0).
+/// src/systems/enemyExpansion/dexTroll.js `trollCorpseEntity`: the corpse's entity (health 1 of 1, the dead troll's career, level 0).
 pub fn troll_corpse_entity(career: Option<&Value>) -> Value {
     let s = 50;
     json!({
@@ -70,7 +70,7 @@ pub enum TrollAsk {
     Rise,
 }
 
-/// One body's state (dexTroll.js `makeTrollCorpse`).
+/// One body's state (src/systems/enemyExpansion/dexTroll.js `makeTrollCorpse`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct TrollCorpse {
     /// The JS record's `respawnBuffer`.
@@ -134,7 +134,7 @@ impl TrollCorpse {
     }
 }
 
-/// The bodies a save keeps and the times a load handed back (dexTroll.js `_down`, `_pending`); each body's time
+/// The bodies a save keeps and the times a load handed back (src/systems/enemyExpansion/dexTroll.js `_down`, `_pending`); each body's time
 /// is its own [`TrollCorpse`]'s, read through the callers' `time_of`.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct TrollBook {

@@ -3,7 +3,7 @@
 //! (100 x 300 cloth with a swallow cut) and a shield (100 x 104) lay the field, the division in the second colour,
 //! the border and the device, the device's field-coloured parts parted along the division too.
 //!
-//! Whether a heraldry is valid (`heraldryOf`, `plainBannerOf`) is net/heraldryLaw.js's rule: this reads a checked
+//! Whether a heraldry is valid (`heraldryOf`, `plainBannerOf`) is src/net/heraldryLaw.js's rule: this reads a checked
 //! [`Heraldry`] and paints it into a [`UiImage`]. The SVG-string forms (`bannerSvg`, `shieldSvg`) are the DOM's: the
 //! Rust client paints the same layers.
 
@@ -280,7 +280,7 @@ pub fn device_art(device: &str) -> &'static [Part] {
     DEVICE_ART.iter().find(|(k, _)| *k == device).map_or(&[], |(_, p)| p)
 }
 
-/// heraldryLaw.js `HERALDRY_COLOURS`: each colour's key and hex.
+/// src/net/heraldryLaw.js `HERALDRY_COLOURS`: each colour's key and hex.
 pub const HERALDRY_COLOURS: [(&str, &str); 16] = [
     ("azure", "#3b6fd8"),
     ("crimson", "#b3262e"),

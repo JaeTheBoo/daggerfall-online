@@ -1,4 +1,4 @@
-//! Weapon sheathing (src/systems/weaponSheathing.js, weaponSheathingAssets.js): which bone a sheathed weapon hangs
+//! Weapon sheathing (src/systems/weaponSheathing.js, src/systems/weaponSheathingAssets.js): which bone a sheathed weapon hangs
 //! at, the `_sh` scabbard mesh that goes with it, the arrows in the quiver, and which part hides when the weapon is
 //! out. The meshes are the vendored addon's (vendor/weapon-sheathing); binding them to the skeleton is dfo-mw's.
 

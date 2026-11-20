@@ -2,7 +2,7 @@
 //! (a kit, arrows, furniture, a weapon, a garment, a piece of jewellery or of armour, its quality's condition, weight
 //! and roll laid on, a Master's work's lines), a market piece at its wear, whether a piece is still what its record
 //! mints, whether a piece is of a recipe, and the temper and the Reforge with Essence laid on the pack's piece.
-//! A tool is minted as Foraging mints it (foragingInstall.js createForagingItem) and a dish as the cook's (cookItems.js
+//! A tool is minted as Foraging mints it (src/systems/foraging/foragingInstall.js createForagingItem) and a dish as the cook's (src/systems/cookItems.js
 //! mintDish).
 
 use dfo_items::{js, Item};
@@ -317,7 +317,7 @@ impl Smith<'_> {
         Some(item)
     }
 
-    /// foragingInstall.js `createForagingItem(t)`: Foraging's own range in its group; anything else as survival/items.js
+    /// src/systems/foraging/foragingInstall.js `createForagingItem(t)`: Foraging's own range in its group; anything else as src/systems/survival/items.js
     /// `createSurvivalItem` mints it (a custom row only, one of it).
     pub fn foraging_item(&self, ti: f64) -> Option<Item> {
         use dfo_travel::forage_loot::{ft, FORAGING_GROUP};
@@ -330,7 +330,7 @@ impl Smith<'_> {
         Some(self.minted(plain(dfo_travel::survival::SURVIVAL_GROUP, ti)))
     }
 
-    /// cookItems.js `mintDish({ recipe, maker, hand }, provenance)`: a dish on its row, its name the dish's, its cook's
+    /// src/systems/cookItems.js `mintDish({ recipe, maker, hand }, provenance)`: a dish on its row, its name the dish's, its cook's
     /// hand marked (a Provisioner's never spoils, a Chef's feast lasts longer).
     fn mint_dish(&self, r: &Value, made: &Made, prov: &str) -> Item {
         use dfo_sysa::cook_items::{dish_of, HAND_CHEF, HAND_PROVISIONER};
@@ -455,7 +455,7 @@ impl Smith<'_> {
 const TEMPER_MINTED: [&str; 9] =
     ["maxCondition", "weightInKg", "quality", "rarity", "affixes", "enchantments", "name", "isIdentified", "value"];
 
-/// foundMark.js `scaleFoundMark(item, oldMax, newMax)`: the found mark and the owner's mends moved to the new maximum.
+/// src/systems/item/foundMark.js `scaleFoundMark(item, oldMax, newMax)`: the found mark and the owner's mends moved to the new maximum.
 fn scale_found_mark(it: &mut Item, old_max: f64, new_max: f64) {
     if !(old_max > 0.0) || old_max == new_max {
         return;

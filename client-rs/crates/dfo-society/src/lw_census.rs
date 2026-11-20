@@ -3,7 +3,7 @@
 //! and class are drawn once from their own seed, so every reader sees the same person.
 //!
 //! The world's geography and the name banks come in through [`CensusWorld`]; the provinces' peoples
-//! (characters/provinceFolk.js) and the walkers' picture tables (characters/mobile/mobilePerson.js) are ported here.
+//! (src/characters/provinceFolk.js) and the walkers' picture tables (src/characters/mobile/mobilePerson.js) are ported here.
 //!
 //! Full paths of the JS this module ports: `src/characters/areaNameBank.js`.
 
@@ -16,18 +16,18 @@ use dfo_sheet::js::{max, min, number_to_string, to_int32};
 
 /// What the census asks of the world and its name banks (dfo-assets implements it over the JS's own tables).
 pub trait CensusWorld {
-    /// worldGrid.js `areaRace(a)` for an integer area: the race its people are.
+    /// src/world/worldWide/worldGrid.js `areaRace(a)` for an integer area: the race its people are.
     fn area_race(&self, area: f64) -> Option<String>;
-    /// worldGrid.js `theatreOfArea(a)`: 0 the Bay's, 1..9 a province's, else none.
+    /// src/world/worldWide/worldGrid.js `theatreOfArea(a)`: 0 the Bay's, 1..9 a province's, else none.
     fn theatre_of_area(&self, area: f64) -> f64;
-    /// tamrielBiomes.js `tamrielBiomeAt(px, py)?.key`, at a whole map pixel.
+    /// src/world/tamriel/tamrielBiomes.js `tamrielBiomeAt(px, py)?.key`, at a whole map pixel.
     fn biome_key_at(&self, px: f64, py: f64) -> Option<String>;
-    /// areaNameBank.js `nameBankOfArea(area)`.
+    /// src/characters/areaNameBank.js `nameBankOfArea(area)`.
     fn name_bank_of_area(&self, area: f64) -> i32;
-    /// personNames.js `personName(bank, gender, { race, region, home })` with DFRandom seeded `srand(srand)` and put
+    /// src/characters/personNames.js `personName(bank, gender, { race, region, home })` with DFRandom seeded `srand(srand)` and put
     /// back after (`seededPersonName`).
     fn person_name(&self, srand: u32, bank: i32, gender: i32, race: &str, region: f64, home: Option<&str>) -> String;
-    /// nameHelper.js `fullName(bank, gender)` with DFRandom seeded `srand(srand)` and put back after.
+    /// src/characters/nameHelper.js `fullName(bank, gender)` with DFRandom seeded `srand(srand)` and put back after.
     fn full_name(&self, srand: u32, bank: i32, gender: i32) -> String;
 }
 
@@ -94,7 +94,7 @@ pub const COURIER_CLASSES: [i32; 3] = [m::ACROBAT, m::RANGER, m::ROGUE];
 pub const HUNTER_CLASSES: [i32; 2] = [m::ARCHER, m::RANGER];
 pub const RETAINER_CLASSES: [i32; 3] = [m::KNIGHT, m::WARRIOR, m::ARCHER];
 
-/// The walkers' outfits by race and sex (mobilePerson.js `PERSON_TEXTURES`), and the watch's.
+/// The walkers' outfits by race and sex (src/characters/mobile/mobilePerson.js `PERSON_TEXTURES`), and the watch's.
 pub const PERSON_TEXTURES: [(&str, [i32; 4], [i32; 4]); 3] = [
     ("Redguard", [381, 382, 383, 384], [395, 396, 397, 398]),
     ("Nord", [387, 388, 389, 390], [392, 393, 451, 452]),
@@ -116,7 +116,7 @@ pub struct Folk {
     pub rows: &'static [(&'static str, u32)],
 }
 
-/// provinceFolk.js `PROVINCE_FOLK`: each province's people past the Bay.
+/// src/characters/provinceFolk.js `PROVINCE_FOLK`: each province's people past the Bay.
 pub const PROVINCE_FOLK: [Folk; 9] = [
     Folk {
         key: "HighRock",
@@ -159,7 +159,7 @@ pub const PROVINCE_FOLK: [Folk; 9] = [
         ],
     },
 ];
-/// provinceFolk.js `ZONE_FOLK`: the zones whose people differ from their province's.
+/// src/characters/provinceFolk.js `ZONE_FOLK`: the zones whose people differ from their province's.
 pub const ZONE_FOLK: [Folk; 4] = [
     Folk {
         key: "skyrimReach",

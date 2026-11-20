@@ -1,4 +1,4 @@
-//! `systems/grammar/frenchGrammar.js`: DFU's French grammar rules (`FrenchGrammarRules.cs`), the article, gender and
+//! `src/systems/grammar/frenchGrammar.js`: DFU's French grammar rules (`FrenchGrammarRules.cs`), the article, gender and
 //! number tokens a French text carries (`{.le}`, `{.MS}`, `{#beau#beaux#belle#belles}` ...). The JS works on UTF-16
 //! code units (`indexOf`, `slice`, `text[i]`), so this does too: an accented letter is one unit there and here.
 

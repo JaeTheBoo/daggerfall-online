@@ -1,4 +1,4 @@
-//! This device's Firmament (firmamentBook.js `createFirmamentBook`): the character's tree and purses as the account
+//! This device's Firmament (src/net/firmament/firmamentBook.js `createFirmamentBook`): the character's tree and purses as the account
 //! service last said them, and the change on its way. Sans I/O: each call answers either a result or a request
 //! (`BookAsk`) for the host to send; the host hands the reply back with `answer`, under the job id it came with.
 //! Effects the JS made through its listeners, its timer and the quest acts are queued for `take_effects`.

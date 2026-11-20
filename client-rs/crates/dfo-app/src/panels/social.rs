@@ -98,9 +98,9 @@ pub fn chat_input(chat: &mut ChatPanel, ev: PEv, c: &PCtx) -> Out {
         ChatRequest::None | ChatRequest::Open => Out::None,
         ChatRequest::Close => Out::Close,
         ChatRequest::Social => Out::Open(PanelId::Social),
-        // A line goes to the line parser (net/chatCommands.js), on the net thread's side.
+        // A line goes to the line parser (src/net/chatCommands.js), on the net thread's side.
         ChatRequest::Send { .. } => Out::SendClose(req(PanelId::Chat, &r)),
-        // A line menu's row is the chat safety host's (chatSafetyHost.js): the ban with a reason is typed in the field.
+        // A line menu's row is the chat safety host's (src/scenes/chatSafetyHost.js): the ban with a reason is typed in the field.
         ChatRequest::Line(LinePress::Staff(StaffPress::BanWithReason { field })) => {
             chat.input = field;
             Out::None
@@ -317,7 +317,7 @@ impl Panel for Market {
         }
     }
     fn answered(&mut self, _tag: &'static str, text: String, _c: &PCtx) -> Out {
-        // The book keeps the search's words (marketBook.js); the page reads again from its first.
+        // The book keeps the search's words (src/net/marketBook.js); the page reads again from its first.
         self.0.q.page = 0;
         Out::Send(super::ask(PanelId::Market, "Search", vec![text]))
     }

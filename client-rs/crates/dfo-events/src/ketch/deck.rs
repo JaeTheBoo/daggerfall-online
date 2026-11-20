@@ -158,7 +158,7 @@ pub const KT_COURSE_START: (f64, f64, f64, f64) = (24.0, KT_LIFT.y1, KT_LIFT.z, 
 pub const KT_COURSE_CHECK_R: f64 = 3.0;
 pub const KT_COURSE_TO_END: f64 = 2.4;
 
-/// One step of the course (`egSpanLaw.js courseOf`'s).
+/// One step of the course (`src/net/eliteGates/egSpanLaw.js courseOf`'s).
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Step {
     pub i: f64,
@@ -360,7 +360,7 @@ pub static KT_RAIL_GAPS: LazyLock<[RailGap; 2]> = LazyLock::new(|| {
     ]
 });
 
-/// `mat4.js wrapAngle`: into (-PI, PI].
+/// `src/world/mat4.js wrapAngle`: into (-PI, PI].
 pub fn wrap_angle(a: f64) -> f64 {
     let mut r = a % (2.0 * PI);
     if r > PI {
@@ -497,11 +497,11 @@ pub struct Hazard {
 fn r2(v: f64) -> f64 {
     round(v * 100.0) / 100.0
 }
-/// `egShape.js shDisc`.
+/// `src/net/eliteGates/egShape.js shDisc`.
 pub fn sh_disc(x: f64, z: f64, r: f64) -> Value {
     json!(["d", r2(x), r2(z), r2(r)])
 }
-/// `egShape.js shLane`.
+/// `src/net/eliteGates/egShape.js shLane`.
 pub fn sh_lane(ax: f64, az: f64, bx: f64, bz: f64, w: f64) -> Value {
     json!(["l", r2(ax), r2(az), r2(bx), r2(bz), r2(w)])
 }

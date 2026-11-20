@@ -1,7 +1,7 @@
-//! The travel view's horizon (scenes/travelHorizon.js): the fog's end and the lens's planes eased out as the view
+//! The travel view's horizon (src/scenes/travelHorizon.js): the fog's end and the lens's planes eased out as the view
 //! rises, so the land the far ring shows is not hazed or clipped, and how far a click on the land may reach.
 
-/// farRing.js RING_RIM_END: the haze's end under the view, metres from the traveller.
+/// src/render/farRing.js RING_RIM_END: the haze's end under the view, metres from the traveller.
 pub const TV_HAZE_END: f64 = 28016.64;
 /// The world lens's far plane on the ground, and the planes under the view.
 pub const WORLD_FAR: f64 = 6000.0;

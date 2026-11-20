@@ -1,6 +1,6 @@
 //! Daggerfall Enemy Expansion's combat doors (`src/systems/enemyExpansion/dexCombat.js`): which hit arm a monster's
 //! blow runs, the skeletal test, the fifty's group and language, the forced gender. The arms themselves are
-//! systems/diseases.js's (another crate's).
+//! src/systems/diseases.js's (another crate's).
 
 use super::enums::{career_skills, ENEMY_GROUPS, SKELETAL_WARRIOR_INDEX};
 use super::tables::{EnemyRead, Props};
@@ -9,11 +9,11 @@ use serde_json::Value;
 /// `DEX_HIT_SPELLS`: the spells the mod's own arms (10-13) ready.
 pub const DEX_HIT_SPELLS: &[(i64, i64)] = &[(10, 500), (11, 23), (12, 501), (13, 502)];
 
-/// `CLASSIC_HIT_ARM` (diseases.js): a classic monster's hit arm.
-// shortcut: private copy of systems/diseases.js:CLASSIC_HIT_ARM and MONSTER_HIT_ARMS, dedupe at merge.
+/// `CLASSIC_HIT_ARM` (src/systems/diseases.js): a classic monster's hit arm.
+// shortcut: private copy of src/systems/diseases.js:CLASSIC_HIT_ARM and MONSTER_HIT_ARMS, dedupe at merge.
 pub const CLASSIC_HIT_ARM: &[(i64, i64)] =
     &[(0, 1), (3, 2), (6, 3), (9, 4), (10, 5), (14, 6), (17, 7), (19, 8), (20, 3), (28, 9), (30, 9), (42, 5)];
-/// `MONSTER_HIT_ARMS` (diseases.js).
+/// `MONSTER_HIT_ARMS` (src/systems/diseases.js).
 pub const MONSTER_HIT_ARMS: i64 = 9;
 
 /// What a monster's hit does.
@@ -27,7 +27,7 @@ pub enum HitArm {
     None,
 }
 
-/// dexCombat.js `createDexMonsterHit`'s choice: the classic arm of `mobile_type` or the row's `OnHit`, in DFU's order,
+/// src/systems/enemyExpansion/dexCombat.js `createDexMonsterHit`'s choice: the classic arm of `mobile_type` or the row's `OnHit`, in DFU's order,
 /// else the mod's own spell arms.
 pub fn dex_monster_hit(mobile_type: f64, props: Option<&Props>) -> HitArm {
     let custom = props.map_or(0.0, |p| p.on_hit_effect);

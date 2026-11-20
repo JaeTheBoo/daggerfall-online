@@ -875,9 +875,9 @@ pub const WRIT_UNITS: [[f64; 2]; 7] =
 pub fn writ_pay(units: f64, value: f64) -> f64 {
     (units * value * 6.0) / 5.0
 }
-/// renown.js `RENOWN_RATE_PCT`: the share of every Renown source paid.
+/// src/net/renown.js `RENOWN_RATE_PCT`: the share of every Renown source paid.
 pub const RENOWN_RATE_PCT: f64 = 75.0;
-/// renown.js `renownRate`, floored to a whole XP.
+/// src/net/renown.js `renownRate`, floored to a whole XP.
 pub fn renown_rate(full_xp: f64) -> f64 {
     ((f64::max(0.0, or_zero(full_xp).trunc()) * RENOWN_RATE_PCT) / 100.0).floor()
 }

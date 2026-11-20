@@ -1,4 +1,4 @@
-//! `systems/comeSailAway/csaPixel.js`: the map pixel a boat floats over. A boat that knows its pixel keeps it; else
+//! `src/systems/comeSailAway/csaPixel.js`: the map pixel a boat floats over. A boat that knows its pixel keeps it; else
 //! the terrain tile under the player (outdoors) places her, and indoors the player's own pixel stands in.
 
 /// The tile the player stands on: its map pixel and its world position.

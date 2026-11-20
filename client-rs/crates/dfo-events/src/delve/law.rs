@@ -101,7 +101,7 @@ pub fn spring_count(seed: f64, i: f64) -> f64 {
 pub const SPRING_POUR_MS: f64 = 12_000.0;
 pub const SPRING_ALIVE: f64 = 3.0;
 pub const SPRING_TEAM_S: f64 = 12.0;
-/// `gateBrain.js dpsRef`: the reference damage a second at a level (1..60).
+/// `src/net/gate/gateBrain.js dpsRef`: the reference damage a second at a level (1..60).
 pub fn dps_ref(lv: f64) -> f64 {
     5.0 + (if lv.is_finite() { lv.floor() } else { 1.0 }).clamp(1.0, 60.0)
 }
@@ -143,7 +143,7 @@ pub fn seal_count(n: f64) -> f64 {
     6f64.min(2.0 + (delve_party(n) / 2.0).ceil())
 }
 pub const SEAL_RING_M: f64 = 3.0;
-/// A seal's health: `gateBrain.js crystalHpFor` over the party's levels and the seals.
+/// A seal's health: `src/net/gate/gateBrain.js crystalHpFor` over the party's levels and the seals.
 pub fn seal_hp(lvs: &[f64], k: f64) -> f64 {
     20f64.max(round((8.0 * lvs.iter().map(|l| dps_ref(*l)).sum::<f64>()) / k.js_max(1.0)))
 }

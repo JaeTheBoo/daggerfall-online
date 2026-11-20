@@ -1,4 +1,4 @@
-//! The staff's `/glow` (systems/staffGlow.js): a glow word written on the weapon or Hand Wraps in the staff
+//! The staff's `/glow` (src/systems/staffGlow.js): a glow word written on the weapon or Hand Wraps in the staff
 //! member's own hands. Only the wire's thirteen words, so peers wear it as any glow.
 
 use std::sync::LazyLock;
@@ -75,7 +75,7 @@ pub struct HeldItem {
     pub short_name: Option<String>,
     /// The item's group; only `Weapons` take a glow.
     pub group: String,
-    /// The glow word set on it (weaponGlow.js `GLOW_SET_FIELD`).
+    /// The glow word set on it (src/systems/weaponGlow.js `GLOW_SET_FIELD`).
     pub glow_set: Option<String>,
 }
 

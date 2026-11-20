@@ -1,6 +1,6 @@
 //! `src/systems/featureLanes.js`: three condensed Features rows over the prefs their consumers already read - the
 //! wind (sway and wisps), the quick slots (the diamond and the hotbar) and the blood (marks, overkill, lens and gore).
-//! The prefs store is the caller's (`Prefs`, uiPrefs.js getPref / setPref).
+//! The prefs store is the caller's (`Prefs`, src/systems/uiPrefs.js getPref / setPref).
 
 use serde_json::Value;
 
@@ -63,7 +63,7 @@ pub fn quick_slots_write(p: &mut dyn Prefs, v: &Value) {
     }
 }
 
-/// bloodSwitch.js's prefs: the marks, the overkill, the lens, and the gore dial.
+/// src/combat/blood/bloodSwitch.js's prefs: the marks, the overkill, the lens, and the gore dial.
 pub const BLOOD_PREF: &str = "blood-marks";
 pub const BLOOD_OVERKILL_PREF: &str = "blood-overkill";
 pub const BLOOD_SCREEN_PREF: &str = "blood-screen";

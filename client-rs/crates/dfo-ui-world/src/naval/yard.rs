@@ -61,7 +61,7 @@ pub struct ShipNow {
     pub wrecked: bool,
 }
 
-/// One row of the yard's offer (navalYard.js yardOffer): what is wanting, a piece's price, how many the purse pays
+/// One row of the yard's offer (src/systems/naval/navalYard.js yardOffer): what is wanting, a piece's price, how many the purse pays
 /// for and what they cost, and what making the row whole costs. Provisions add `have` and `drunk`.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct OfferRow {
@@ -118,7 +118,7 @@ pub struct Letter {
     pub open: bool,
 }
 
-/// The Bay's harbourmaster (scenes/harbourOffice.js model).
+/// The Bay's harbourmaster (src/scenes/harbourOffice.js model).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct BayOffice {
     pub port: String,
@@ -150,7 +150,7 @@ pub struct WantedRow {
     pub bounty: f64,
 }
 
-/// SEA-BOUNTY's model (scenes/seaBountyHost.js office).
+/// SEA-BOUNTY's model (src/scenes/seaBountyHost.js office).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Wanted {
     pub asking: bool,
@@ -166,7 +166,7 @@ pub struct Wanted {
     pub line: Option<(String, bool)>,
 }
 
-/// SEA-SEASON's model (scenes/seaSeasonHost.js office): each list `(name, figure)`; `mine_*` `(rank, figure)`.
+/// SEA-SEASON's model (src/scenes/seaSeasonHost.js office): each list `(name, figure)`; `mine_*` `(rank, figure)`.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Season {
     pub asking: bool,
@@ -181,7 +181,7 @@ pub struct Season {
     pub line: Option<(String, bool)>,
 }
 
-/// An Eltheric freeport's harbourmaster (scenes/etherHost.js office).
+/// An Eltheric freeport's harbourmaster (src/scenes/etherHost.js office).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct EtherOffice {
     pub port: String,
@@ -220,7 +220,7 @@ pub struct Good {
     pub why: String,
 }
 
-/// The exchange (scenes/harbourOffice.js exchange).
+/// The exchange (src/scenes/harbourOffice.js exchange).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Exchange {
     pub port: String,
@@ -232,7 +232,7 @@ pub struct Exchange {
     pub rows: Vec<Good>,
 }
 
-/// The host's yard model (navalHost.js yardModel).
+/// The host's yard model (src/scenes/naval/navalHost.js yardModel).
 pub trait YardState {
     fn name(&self) -> String;
     fn ship(&self) -> ShipNow;
@@ -911,7 +911,7 @@ pub fn exchange_text(x: &Exchange) -> (String, Vec<GoodText>) {
     (lede, rows)
 }
 
-/// What a yard press did (navalYard.js buy / buyAll).
+/// What a yard press did (src/systems/naval/navalYard.js buy / buyAll).
 #[derive(Debug, Clone, PartialEq)]
 pub enum YardResult {
     All { ok: bool, cost: f64, whole: bool },

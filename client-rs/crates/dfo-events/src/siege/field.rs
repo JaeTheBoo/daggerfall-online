@@ -145,7 +145,7 @@ fn unit(x: f64, z: f64) -> [f64; 2] {
 fn step(p: [f64; 2], d: [f64; 2], m: f64) -> [f64; 2] {
     [p[0] + d[0] * m, p[1] + d[1] * m]
 }
-/// systems/bounty/bountyBoard.js `noticeBoardIndex`: the rumour board nearest `centre`, past the bounty boards, its
+/// src/systems/bounty/bountyBoard.js `noticeBoardIndex`: the rumour board nearest `centre`, past the bounty boards, its
 /// tie broken by the boards' position. -1 for none.
 pub fn notice_board_index(boards: &[Option<Vec<f64>>], bounty: &HashSet<usize>, centre: Option<[f64; 2]>) -> i64 {
     let mut order: Vec<(&Vec<f64>, usize)> =

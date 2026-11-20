@@ -10,29 +10,29 @@ use serde_json::{json, Map, Value};
 use super::cards::{card_by_id, iliac_cards, iliac_locations, iliac_tags, tier_rank, Card, Fx};
 use crate::js::num_to_string;
 
-/// `iliacHand.js ILIAC_DECK_SIZE`.
+/// `src/net/iliac/iliacHand.js ILIAC_DECK_SIZE`.
 pub const ILIAC_DECK_SIZE: usize = 30;
-/// `iliacHand.js ILIAC_COPIES_MAX`.
+/// `src/net/iliac/iliacHand.js ILIAC_COPIES_MAX`.
 pub const ILIAC_COPIES_MAX: usize = 2;
-/// `iliacHand.js ILIAC_LEGENDARY_COPIES_MAX`.
+/// `src/net/iliac/iliacHand.js ILIAC_LEGENDARY_COPIES_MAX`.
 pub const ILIAC_LEGENDARY_COPIES_MAX: usize = 1;
-/// `iliacHand.js ILIAC_TURNS`.
+/// `src/net/iliac/iliacHand.js ILIAC_TURNS`.
 pub const ILIAC_TURNS: i64 = 6;
-/// `iliacHand.js ILIAC_MAGICKA_MAX`.
+/// `src/net/iliac/iliacHand.js ILIAC_MAGICKA_MAX`.
 pub const ILIAC_MAGICKA_MAX: i64 = 10;
-/// `iliacHand.js ILIAC_HAND_START`.
+/// `src/net/iliac/iliacHand.js ILIAC_HAND_START`.
 pub const ILIAC_HAND_START: usize = 4;
-/// `iliacHand.js ILIAC_HAND_MAX`.
+/// `src/net/iliac/iliacHand.js ILIAC_HAND_MAX`.
 pub const ILIAC_HAND_MAX: usize = 7;
-/// `iliacHand.js ILIAC_HOLDINGS`.
+/// `src/net/iliac/iliacHand.js ILIAC_HOLDINGS`.
 pub const ILIAC_HOLDINGS: usize = 3;
-/// `iliacHand.js ILIAC_ROOM`.
+/// `src/net/iliac/iliacHand.js ILIAC_ROOM`.
 pub const ILIAC_ROOM: i64 = 4;
-/// `iliacHand.js ILIAC_RAND_DRAWS_MAX`: the most draws a deal may take.
+/// `src/net/iliac/iliacHand.js ILIAC_RAND_DRAWS_MAX`: the most draws a deal may take.
 pub const ILIAC_RAND_DRAWS_MAX: u32 = 100_000;
-/// `iliacHand.js ILIAC_TRIGGERS`.
+/// `src/net/iliac/iliacHand.js ILIAC_TRIGGERS`.
 pub const ILIAC_TRIGGERS: [&str; 3] = ["reveal", "ongoing", "end"];
-/// `iliacHand.js ILIAC_VERBS`.
+/// `src/net/iliac/iliacHand.js ILIAC_VERBS`.
 pub const ILIAC_VERBS: [&str; 12] = [
     "buff",
     "weaken",
@@ -47,9 +47,9 @@ pub const ILIAC_VERBS: [&str; 12] = [
     "nospell",
     "discount",
 ];
-/// `iliacHand.js ILIAC_TARGETS`.
+/// `src/net/iliac/iliacHand.js ILIAC_TARGETS`.
 pub const ILIAC_TARGETS: [&str; 7] = ["self", "here.mine", "here.theirs", "here.all", "all.mine", "all.theirs", "here"];
-/// `iliacHand.js ILIAC_PICKS`.
+/// `src/net/iliac/iliacHand.js ILIAC_PICKS`.
 pub const ILIAC_PICKS: [&str; 2] = ["weakest", "strongest"];
 
 const TRIGGERED_VERBS: [&str; 8] = ["buff", "weaken", "destroy", "move", "draw", "magicka", "summon", "transform"];
@@ -238,7 +238,7 @@ fn join_and(xs: &[String]) -> String {
     }
 }
 
-/// `iliacHand.js fxText`: a card's effect list in the player's words.
+/// `src/net/iliac/iliacHand.js fxText`: a card's effect list in the player's words.
 pub fn fx_text(fx: &[Fx], kind: &str) -> String {
     let mut out = Vec::new();
     let mut i = 0;
@@ -269,7 +269,7 @@ fn int_of(v: Option<&Value>) -> Option<f64> {
     v.and_then(Value::as_f64).filter(|x| crate::js::is_integer(*x))
 }
 
-/// `iliacHand.js fxRefusal`: null (`None`) for a record of the language a card of `kind` may carry, else the word for
+/// `src/net/iliac/iliacHand.js fxRefusal`: null (`None`) for a record of the language a card of `kind` may carry, else the word for
 /// what is wrong.
 pub fn fx_refusal(fx: &Value, kind: &str) -> Option<&'static str> {
     if !(fx.is_object() || fx.is_array()) {
@@ -361,7 +361,7 @@ pub fn fx_refusal(fx: &Value, kind: &str) -> Option<&'static str> {
 
 // ── THE DECK ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
-/// `iliacHand.js deckValid`: a deck's refusal (`size`, `unknown card`, `legendary`, `copies`), or `None`.
+/// `src/net/iliac/iliacHand.js deckValid`: a deck's refusal (`size`, `unknown card`, `legendary`, `copies`), or `None`.
 pub fn deck_valid(ids: &Value) -> Option<&'static str> {
     let Some(ids) = ids.as_array().filter(|a| a.len() == ILIAC_DECK_SIZE) else {
         return Some("size");
@@ -510,7 +510,7 @@ fn holding_rule(st: &GameState, h: usize, verb: &str) -> Option<&'static Fx> {
     holding_card(st, h).fx.iter().find(|f| f.on == "ongoing" && f.verb == verb)
 }
 
-/// `iliacHand.js holdingRoomOf`: the cards one side of holding `h` stands.
+/// `src/net/iliac/iliacHand.js holdingRoomOf`: the cards one side of holding `h` stands.
 pub fn holding_room_of(st: &GameState, h: usize) -> i64 {
     holding_rule(st, h, "room").and_then(|f| f.n).map_or(ILIAC_ROOM, |n| n as i64)
 }
@@ -610,7 +610,7 @@ fn select(st: &GameState, ctx: Ctx, fx: &Fx, pw: Option<&BTreeMap<i64, i64>>) ->
         .collect()
 }
 
-/// `iliacHand.js powers`: every card's power now, by uid.
+/// `src/net/iliac/iliacHand.js powers`: every card's power now, by uid.
 pub fn powers(st: &GameState) -> BTreeMap<i64, i64> {
     let mut pw = BTreeMap::new();
     for hd in &st.holdings {
@@ -651,7 +651,7 @@ pub fn powers(st: &GameState) -> BTreeMap<i64, i64> {
     pw
 }
 
-/// `iliacHand.js costOf`: what `card` costs player `p` at holding `h`, its discounts taken, never below 0.
+/// `src/net/iliac/iliacHand.js costOf`: what `card` costs player `p` at holding `h`, its discounts taken, never below 0.
 pub fn cost_of(st: &GameState, p: usize, card: &Card, h: usize) -> i64 {
     let mut off = 0.0;
     let disc = |fx: &Fx| fx.on == "ongoing" && fx.verb == "discount" && fx.kind.as_deref() == Some(card.kind.as_str());
@@ -679,7 +679,7 @@ fn side_power(st: &GameState, pw: &BTreeMap<i64, i64>, h: usize, p: usize, seen:
     st.holdings[h].sides[p].iter().map(|x| if seen(x) { pw.get(&x.uid).copied().unwrap_or(0) } else { 0 }).sum()
 }
 
-/// `iliacHand.js revealOrder`: `[first, second]` this turn.
+/// `src/net/iliac/iliacHand.js revealOrder`: `[first, second]` this turn.
 pub fn reveal_order(st: &GameState) -> [usize; 2] {
     let pw = powers(st);
     let total: Vec<i64> = (0..2).map(|p| (0..3).map(|h| side_power(st, &pw, h, p, |x| !x.down)).sum()).collect();
@@ -727,7 +727,7 @@ pub fn shuffle<T: Clone>(rand32: &mut dyn FnMut() -> Option<u32>, deck: &[T]) ->
     Some(d)
 }
 
-/// `iliacHand.js newGame`: a new game off `source` (uniform 32-bit integers, as JS numbers), or `None` for one the law
+/// `src/net/iliac/iliacHand.js newGame`: a new game off `source` (uniform 32-bit integers, as JS numbers), or `None` for one the law
 /// refuses. `locations`, when given, names the three holdings.
 pub fn new_game(decks: &Value, source: &mut dyn FnMut() -> f64, locations: Option<&Value>) -> Option<GameState> {
     let decks = decks.as_array().filter(|d| d.len() == 2)?;
@@ -790,7 +790,7 @@ fn int_field(x: &Value, k: &str) -> Option<f64> {
     int_of(x.get(k))
 }
 
-/// `iliacHand.js playsRefusal`: why `player` may not commit `plays` now, or `None`.
+/// `src/net/iliac/iliacHand.js playsRefusal`: why `player` may not commit `plays` now, or `None`.
 pub fn plays_refusal(st: Option<&GameState>, player: f64, plays: &Value) -> Option<&'static str> {
     let st = match st {
         Some(s) if !s.over => s,
@@ -841,7 +841,7 @@ pub fn plays_refusal(st: Option<&GameState>, player: f64, plays: &Value) -> Opti
     (0..ILIAC_HOLDINGS).any(|h| units[h] > free_room(st, None, p, h)).then_some("room")
 }
 
-/// `iliacHand.js legalPlays`: every single play `player` could commit alone this turn.
+/// `src/net/iliac/iliacHand.js legalPlays`: every single play `player` could commit alone this turn.
 pub fn legal_plays(st: &GameState, player: usize) -> Vec<Play> {
     if plays_refusal(Some(st), player as f64, &json!([])).is_some() {
         return vec![];
@@ -862,7 +862,7 @@ pub fn plays_json(plays: &[Play]) -> Value {
     serde_json::to_value(plays).unwrap_or(Value::Null)
 }
 
-/// `iliacHand.js commit`: `player` commits his plays, hidden; `None`, or the refusal word (nothing changes).
+/// `src/net/iliac/iliacHand.js commit`: `player` commits his plays, hidden; `None`, or the refusal word (nothing changes).
 pub fn commit(st: &mut GameState, player: f64, plays: &Value) -> Option<&'static str> {
     if let Some(no) = plays_refusal(Some(st), player, plays) {
         return Some(no);
@@ -1015,7 +1015,7 @@ fn resolve_play(st: &mut GameState, t: &mut Turn, p: usize, x: Inst, h: usize) {
     holding_reveal(st, t, p, h);
 }
 
-/// `iliacHand.js reveal`: once both players have committed, the turn resolves. Answers the events in order (none
+/// `src/net/iliac/iliacHand.js reveal`: once both players have committed, the turn resolves. Answers the events in order (none
 /// while a player has yet to commit).
 pub fn reveal(st: &mut GameState) -> Vec<Value> {
     if st.over || st.players[0].plays.is_none() || st.players[1].plays.is_none() {
@@ -1100,7 +1100,7 @@ pub fn reveal(st: &mut GameState) -> Vec<Value> {
     t.events
 }
 
-/// A game's result (`iliacHand.js result`).
+/// A game's result (`src/net/iliac/iliacHand.js result`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct GameResult {
     /// The winning seat, or a draw.
@@ -1115,7 +1115,7 @@ pub struct GameResult {
     pub by: String,
 }
 
-/// `iliacHand.js result`: the game's result, or `None` while it is played.
+/// `src/net/iliac/iliacHand.js result`: the game's result, or `None` while it is played.
 pub fn game_result(st: &GameState) -> Option<GameResult> {
     if !st.over {
         return None;
@@ -1158,7 +1158,7 @@ pub fn view_powers(st: &GameState, pw: &BTreeMap<i64, i64>, viewer: f64) -> Vec<
         .collect()
 }
 
-/// `iliacHand.js iliacView`: the game as `viewer` (0, 1; -1 a spectator) may see it.
+/// `src/net/iliac/iliacHand.js iliacView`: the game as `viewer` (0, 1; -1 a spectator) may see it.
 pub fn iliac_view(st: &GameState, viewer: f64) -> Value {
     let pw = powers(st);
     let vp = view_powers(st, &pw, viewer);

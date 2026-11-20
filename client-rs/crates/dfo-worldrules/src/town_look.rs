@@ -1,4 +1,4 @@
-//! world/urban/townLook.js: a town past the Bay wears its province's building set (a climate base), or its zone's where
+//! src/world/urban/townLook.js: a town past the Bay wears its province's building set (a climate base), or its zone's where
 //! the zone's own country is another's stone. Only the location's `climateType` moves; its ground stays its zone's.
 //!
 //! `townClimateAt` reads the land under a pixel (the province and the zone, world/tamriel); here the caller hands both
@@ -27,7 +27,7 @@ pub const TOWN_LOOK: [(&str, f64, &str); 9] = [
     ("Imperial", base::TEMPERATE, "the Empire's half-timbering, brick and cut stone"),
 ];
 
-/// The zones (world/tamriel/tamrielBiomes.js keys) whose own country is another set's than their province's.
+/// The zones (src/world/tamriel/tamrielBiomes.js keys) whose own country is another set's than their province's.
 pub const TOWN_LOOK_ZONES: [(&str, f64, &str); 6] = [
     ("highRockWrothgar", base::MOUNTAIN, "Wrothgar's mountain stone"),
     ("morrowindAshlands", base::MOUNTAIN, "the ash country's dark rubble - the Redoran's"),

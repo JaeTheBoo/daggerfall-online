@@ -11,7 +11,7 @@ use crate::merchant::kit::{
     PLAIN, SIGN_BOARD_H, SIGN_BOARD_T, SIGN_BOARD_W, SINK, TILE_M, UNDER,
 };
 
-/// shipyardModel.js SHIPYARD, metres in the yard's frame.
+/// src/world/shipyardModel.js SHIPYARD, metres in the yard's frame.
 pub mod dims {
     use super::SHIPYARD_FOOT as F;
     pub const FENCE_X0: f64 = -F[0] + 0.2;

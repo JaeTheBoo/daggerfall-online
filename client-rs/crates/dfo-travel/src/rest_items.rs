@@ -1,4 +1,4 @@
-//! The seven rest supplies (src/systems/rest/restItems.js, restItemRows.js): their rows, their card lines, their
+//! The seven rest supplies (src/systems/rest/restItems.js, src/systems/rest/restItemRows.js): their rows, their card lines, their
 //! uses, the shelves that sell them and the piles and foes that drop them.
 //!
 //! Item minting, the use handlers' registry and the loot hooks are the item crate's and the host's; this is the rules
@@ -277,7 +277,7 @@ pub const REST_PILE_CHANCES: [(i64, f64); 6] = [
 pub const REST_FOE_CHANCES: [(i64, f64); 5] =
     [(item::EMBER_JAR, 3.0), (item::TONIC, 3.0), (item::CANDLE, 1.0), (item::SALTS, 1.0), (item::DRAUGHT, 1.0)];
 
-/// A knob `quarters` of the loot buff's way from `before` to `after` (renownLoot.js `lootEased`), to nine places.
+/// A knob `quarters` of the loot buff's way from `before` to `after` (src/systems/renownLoot.js `lootEased`), to nine places.
 pub fn loot_eased(before: f64, after: f64, quarters: f64) -> f64 {
     round((before + ((after - before) * quarters) / 4.0) * 1e9) / 1e9
 }

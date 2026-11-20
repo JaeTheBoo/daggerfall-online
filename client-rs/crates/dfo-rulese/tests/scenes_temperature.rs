@@ -1,4 +1,4 @@
-//! temperature.js temperatureBreakdown and hourBand against the JS: conformance/fixtures/rulese/scenes_temperature.json.
+//! src/systems/survival/temperature.js temperatureBreakdown and hourBand against the JS: conformance/fixtures/rulese/scenes_temperature.json.
 
 mod common;
 

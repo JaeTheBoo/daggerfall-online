@@ -1,6 +1,6 @@
 //! The covens and what they stand at a star, ported from `src/systems/starfall/starCoven.js` (the members, each
 //! wave's roster, the masters and their circles) and `src/systems/starfall/starfallCovens.js` (the Bay's thirteen
-//! covens, each province's own, and the night's coven by its shuffle bag). Careers are `mobileTypes.js` numbers.
+//! covens, each province's own, and the night's coven by its shuffle bag). Careers are `src/characters/mobile/mobileTypes.js` numbers.
 
 use serde::Serialize;
 
@@ -219,7 +219,7 @@ const fn province(
     member: &'static str,
     leader: &'static str,
 ) -> Coven {
-    // A province's region is its theatre's (mapsTables.js regionOfTheatre: 61 + theatre).
+    // A province's region is its theatre's (src/formats/mapsTables.js regionOfTheatre: 61 + theatre).
     Coven {
         id,
         region: 61.0 + theatre,

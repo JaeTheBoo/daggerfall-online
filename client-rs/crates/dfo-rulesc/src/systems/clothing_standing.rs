@@ -1,4 +1,4 @@
-//! `systems/clothingStanding.js`: what a player's clothes say of her. Common, fine and religious dress shift how each
+//! `src/systems/clothingStanding.js`: what a player's clothes say of her. Common, fine and religious dress shift how each
 //! social group (commoners, merchants, scholars, nobility, underworld) and the temples take her, each capped, with her
 //! gear's own standing on top.
 //!
@@ -13,7 +13,7 @@ pub const DRESS_GROUP_COUNT: usize = 5;
 pub const DRESS_SLOTS: [usize; 5] = [14, 16, 17, 24, 26];
 pub const DRESS_CAP: f64 = 10.0;
 pub const GEAR_STANDING_CAP: f64 = 10.0;
-/// factionFile.js `FACTION_TYPES.Temple`.
+/// src/formats/factionFile.js `FACTION_TYPES.Temple`.
 pub const FACTION_TYPE_TEMPLE: f64 = 9.0;
 
 /// A dress class's shift on each group and on the temples (`DRESS_EFFECT`).

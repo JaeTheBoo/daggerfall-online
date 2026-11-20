@@ -1,5 +1,5 @@
-//! world/gate/gateSpew.js: a fallen boss's spoils leave his chest one at a time, each on its own slot of a fan toward
-//! the player's side of him, and fall, bounce and come to rest on the thrown torch's flight (scenes/droppedTorches.js:
+//! src/world/gate/gateSpew.js: a fallen boss's spoils leave his chest one at a time, each on its own slot of a fan toward
+//! the player's side of him, and fall, bounce and come to rest on the thrown torch's flight (src/scenes/droppedTorches.js:
 //! the fixed 0.02 s step, gravity gathered on its own vector, the struck face reflecting it, rest once a bounce leaves
 //! it under a fifth of the throw's speed). A throw that would carry a piece off the court is thrown softer.
 
@@ -7,9 +7,9 @@
 
 use dfo_motor::jsmath;
 
-/// scenes/droppedTorches.js `PROJECTILE_FIXED_DT`: the flight's fixed step, seconds.
+/// src/scenes/droppedTorches.js `PROJECTILE_FIXED_DT`: the flight's fixed step, seconds.
 pub const PROJECTILE_FIXED_DT: f64 = 0.02;
-/// scenes/droppedTorches.js `PROJECTILE.gravityAccel` and `PROJECTILE.restFraction`.
+/// src/scenes/droppedTorches.js `PROJECTILE.gravityAccel` and `PROJECTILE.restFraction`.
 pub const PROJECTILE_GRAVITY_ACCEL: f64 = -9.81;
 pub const PROJECTILE_REST_FRACTION: f64 = 0.2;
 

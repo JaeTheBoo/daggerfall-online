@@ -2,7 +2,7 @@
 //!
 //! The rules read it the way the JS reads a plain object, so the record stays a map rather than a struct: a field the
 //! JS has never heard of rides through untouched, and the piece print (`piece.rs`) sees every field. The accessors
-//! assume a field holds the kind itemFields.js gives it (a number where it says number); a field of another kind reads
+//! assume a field holds the kind src/systems/item/itemFields.js gives it (a number where it says number); a field of another kind reads
 //! as absent, and `null` reads as absent too.
 
 use serde::{Deserialize, Serialize};

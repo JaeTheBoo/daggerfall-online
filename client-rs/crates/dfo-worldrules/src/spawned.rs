@@ -1,4 +1,4 @@
-//! world/spawnedDungeons.js: the spawned dungeons' pure law - the roll that puts one on a pixel, its kind, its map id,
+//! src/world/spawnedDungeons.js: the spawned dungeons' pure law - the roll that puts one on a pixel, its kind, its map id,
 //! the template it clones, the clearance gate, the sight line, and the ledger of its two clocks that the client keeps
 //! and tells its cell (`wire_row`).
 //!
@@ -38,14 +38,14 @@ pub const WORLD_SALT: f64 = 1.0;
 /// getMapPixelID's ceiling (the Bay's 1000 x 500 pixels).
 const PIXEL_ID_MAX: f64 = 500.0 * 1000.0;
 
-/// A map pixel's side in metres (terrainSampler.js TERRAIN_SIZE).
+/// A map pixel's side in metres (src/world/terrain/terrainSampler.js TERRAIN_SIZE).
 pub const TERRAIN_SIZE: f64 = 819.2;
 /// A block's side in metres: eight to a pixel.
 pub const BLOCK_M: f64 = TERRAIN_SIZE / 8.0;
 /// The least distance a player entering the pixel may be from the spawn's exterior.
 pub const SPAWN_CLEARANCE_M: f64 = 300.0;
 
-/// The game clock's minutes in a day (systems/gameDate.js).
+/// The game clock's minutes in a day (src/systems/gameDate.js).
 pub const MINUTES_PER_DAY: f64 = 1440.0;
 /// Emptied and left alone this many days: gone.
 pub const CLEARED_TTL_DAYS: f64 = 2.0;
@@ -57,23 +57,23 @@ pub const GENERAL_TTL_MINUTES: f64 = GENERAL_TTL_DAYS * MINUTES_PER_DAY;
 pub const REBIRTH_TTL_DAYS: f64 = 12.0;
 pub const REBIRTH_TTL_MINUTES: f64 = REBIRTH_TTL_DAYS * MINUTES_PER_DAY;
 
-/// The world lane a spawn past the Bay is named in (worldWide/worldLanes.js SPAWN_WORLD_LANE).
+/// The world lane a spawn past the Bay is named in (src/world/worldWide/worldLanes.js SPAWN_WORLD_LANE).
 pub const SPAWN_WORLD_LANE: u32 = 0x380;
-/// A map pixel lies within this of the Bay's corner, either way (worldWide/worldGrid.js WORLD_PIXEL_SPAN).
+/// A map pixel lies within this of the Bay's corner, either way (src/world/worldWide/worldGrid.js WORLD_PIXEL_SPAN).
 pub const WORLD_PIXEL_SPAN: f64 = 8192.0;
 
-/// tamriel/tamrielFrame.js inBay: the Bay's own 1000 x 500 pixels.
+/// src/world/tamriel/tamrielFrame.js inBay: the Bay's own 1000 x 500 pixels.
 pub fn in_bay(x: f64, y: f64) -> bool {
     x >= 0.0 && y >= 0.0 && x < 1000.0 && y < 500.0 // BAY-OWN: inBay itself
 }
 
-/// worldWide/worldGrid.js inWorldGrid: whole numbers within the world's span on both axes.
+/// src/world/worldWide/worldGrid.js inWorldGrid: whole numbers within the world's span on both axes.
 pub fn in_world_grid(px: f64, py: f64) -> bool {
     let whole = |v: f64| v.is_finite() && v == v.trunc();
     whole(px) && whole(py) && px.abs() < WORLD_PIXEL_SPAN && py.abs() < WORLD_PIXEL_SPAN
 }
 
-/// worldWide/worldLanes.js worldLaneMapId for the spawn lane: the lane plus the key's top bits in the high 12, a
+/// src/world/worldWide/worldLanes.js worldLaneMapId for the spawn lane: the lane plus the key's top bits in the high 12, a
 /// flag, and the key's low 19 bits. `None` off the world's grid.
 pub fn spawn_world_map_id(px: f64, py: f64) -> Option<u32> {
     if !in_world_grid(px, py) {

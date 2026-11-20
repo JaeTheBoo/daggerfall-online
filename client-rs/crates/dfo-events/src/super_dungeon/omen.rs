@@ -2,7 +2,7 @@
 //! and reach, the held map's mark and the notice board's card, the brass air, the banner, and the words the chat and
 //! the taverns say of it.
 //!
-//! The brass ramp and grade (`SD_BRASS_RAMP`, `sdBrassGrade`) are re-exported from world/superDungeon/sdBrassSky.js,
+//! The brass ramp and grade (`SD_BRASS_RAMP`, `sdBrassGrade`) are re-exported from src/world/superDungeon/sdBrassSky.js,
 //! the sky's own file; they are not here.
 
 use serde::Serialize;
@@ -23,7 +23,7 @@ pub const SD_RING_R: f64 = 1.25;
 pub const SD_COMPASS_M: f64 = 1000.0;
 /// How often "Any news?" in its city is answered with it while it stands.
 pub const SD_RUMOR_CHANCE: f64 = 0.5;
-/// systems/rumorMill.js: answers a talk gives to "Any news?".
+/// src/systems/rumorMill.js: answers a talk gives to "Any news?".
 const MAX_ANSWERS_TELL_ME_ABOUT_OR_RUMORS: i32 = 1;
 
 // The JS turns -0 to 0, which `f64::clamp` would keep.

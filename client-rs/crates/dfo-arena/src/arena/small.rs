@@ -1,13 +1,13 @@
 //! The arena's small laws: the grounds the Curse of Daggerfall keeps off (`src/systems/arena/arenaGround.js`), the
-//! sand's kit law (`arenaKit.js`), the quiver that comes back full (`arenaQuiver.js`), the music's law (`arenaScore.js`)
-//! and which sound each crowd cue plays (`arenaSound.js`).
+//! sand's kit law (`src/systems/arena/arenaKit.js`), the quiver that comes back full (`src/systems/arena/arenaQuiver.js`), the music's law (`src/systems/arena/arenaScore.js`)
+//! and which sound each crowd cue plays (`src/systems/arena/arenaSound.js`).
 //!
 //! Full paths of the JS this module ports: `src/systems/arena/arenaKit.js`.
 
 use dfo_motor::jsmath;
 use serde::{Deserialize, Serialize};
 
-// ── THE GROUNDS (arenaGround.js) ────────────────────────────────────────────────────────────────────────────────
+// ── THE GROUNDS (src/systems/arena/arenaGround.js) ────────────────────────────────────────────────────────────────────────────────
 /// `ARENA_GROUND_QUESTS`: the Curse of Daggerfall.
 pub const ARENA_GROUND_QUESTS: [&str; 1] = ["S0000977"];
 /// `ARENA_GROUND_M`: the grounds' reach from the sand.
@@ -33,7 +33,7 @@ pub fn kept_off_arena_ground(
     }
 }
 
-// ── THE KIT LAW (arenaKit.js) ───────────────────────────────────────────────────────────────────────────────────
+// ── THE KIT LAW (src/systems/arena/arenaKit.js) ───────────────────────────────────────────────────────────────────────────────────
 /// `SAND_BARRED_EFFECTS`: Invisibility, Levitate, Chameleon, Shadow, Pacify, Charm, Teleport.
 pub const SAND_BARRED_EFFECTS: [i64; 7] = [13, 14, 23, 24, 33, 34, 43];
 /// `SAND_BARRED_KINDS`: the live effects those leave on the player.
@@ -50,7 +50,7 @@ pub fn sand_spell_refusal(on_sand: bool, effect_types: &[i64]) -> Option<&'stati
     (on_sand && effect_types.iter().any(|t| SAND_BARRED_EFFECTS.contains(t))).then_some(super::text::refuse::MAGIC)
 }
 
-// ── THE QUIVER (arenaQuiver.js) ─────────────────────────────────────────────────────────────────────────────────
+// ── THE QUIVER (src/systems/arena/arenaQuiver.js) ─────────────────────────────────────────────────────────────────────────────────
 /// `ARROW_TEMPLATE` (Weapons.Arrow).
 pub const ARROW_TEMPLATE: i64 = 131;
 /// `PELLET_TEMPLATE` (the Dwemer Pellet).
@@ -121,7 +121,7 @@ pub fn quiver_owed(items: &[QuiverItem], mark: &[QuiverMark], loosed: &dyn Fn(i6
     out
 }
 
-// ── THE MUSIC (arenaScore.js) ───────────────────────────────────────────────────────────────────────────────────
+// ── THE MUSIC (src/systems/arena/arenaScore.js) ───────────────────────────────────────────────────────────────────────────────────
 /// `ARENA_SONGS.march`.
 pub const SONG_MARCH: &str = "ARENAMAR.HMI";
 /// `ARENA_SONGS.win`.
@@ -140,7 +140,7 @@ pub fn arena_score_for(phase: Option<&str>, verdict_at: f64, now: f64) -> Option
     }
 }
 
-// ── THE CROWD HEARD (arenaSound.js, the rule part) ──────────────────────────────────────────────────────────────
+// ── THE CROWD HEARD (src/systems/arena/arenaSound.js, the rule part) ──────────────────────────────────────────────────────────────
 /// `ARENA_CLIPS`: Daggerfall's own clips the crowd plays.
 #[allow(missing_docs)]
 pub mod clips {

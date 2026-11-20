@@ -5,17 +5,17 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
-/// `factionFile.js FACTION_TYPES.Province`.
+/// `src/formats/factionFile.js FACTION_TYPES.Province`.
 pub const FACTION_PROVINCE: i64 = 7;
-/// `factionFile.js FACTION_TYPES.Group`.
+/// `src/formats/factionFile.js FACTION_TYPES.Group`.
 pub const FACTION_GROUP: i64 = 2;
-/// `factionFile.js FACTION_TYPES.Subgroup`.
+/// `src/formats/factionFile.js FACTION_TYPES.Subgroup`.
 pub const FACTION_SUBGROUP: i64 = 3;
-/// `factionFile.js FACTION_TYPES.WitchesCoven`.
+/// `src/formats/factionFile.js FACTION_TYPES.WitchesCoven`.
 pub const FACTION_WITCHES_COVEN: i64 = 8;
-/// `factionFile.js FACTION_TYPES.None`.
+/// `src/formats/factionFile.js FACTION_TYPES.None`.
 pub const FACTION_NONE: i64 = -1;
-/// `factionFile.js FACTION_FLAGS.RulerImmune`.
+/// `src/formats/factionFile.js FACTION_FLAGS.RulerImmune`.
 pub const RULER_IMMUNE: i64 = 0x10;
 
 /// One faction record as the store keeps it; fields the walk does not read ride in `rest`.
@@ -99,22 +99,22 @@ impl FactionDict {
         self.list.iter_mut().find(|f| f.id == id)
     }
 
-    /// `factionRep.js changePower`: power changed and clamped to 1..100.
+    /// `src/systems/faction/factionRep.js changePower`: power changed and clamped to 1..100.
     pub fn change_power(&mut self, id: i64, amount: f64) -> bool {
         let Some(f) = self.get_mut(id) else { return false };
         f.power = (f.power + amount).clamp(1.0, 100.0);
         true
     }
 
-    /// `factionRep.js getFlag`.
+    /// `src/systems/faction/factionRep.js getFlag`.
     pub fn flag(&self, id: i64, flag: i64) -> bool {
         self.get(id).is_some_and(|f| (f.flags & flag) > 0)
     }
 }
 
-/// `factionRelations.js BORDERS_PER_REGION`.
+/// `src/systems/faction/factionRelations.js BORDERS_PER_REGION`.
 pub const BORDERS_PER_REGION: usize = 11;
-/// `factionRelations.js BORDER_REGIONS`: eleven neighbours per Bay region, zero-padded.
+/// `src/systems/faction/factionRelations.js BORDER_REGIONS`: eleven neighbours per Bay region, zero-padded.
 #[rustfmt::skip]
 pub const BORDER_REGIONS: [i64; 682] = [
     44, 45, 47, 21, 56, 48, 49, 2, 55, 12, 57,
@@ -180,7 +180,7 @@ pub const BORDER_REGIONS: [i64; 682] = [
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ];
-/// `factionRelations.js PROVINCE_BORDERS`: the pairs whose land meets past the Bay.
+/// `src/systems/faction/factionRelations.js PROVINCE_BORDERS`: the pairs whose land meets past the Bay.
 pub const PROVINCE_BORDERS: [(i64, i64); 23] = [
     (62, 63),
     (62, 64),
@@ -207,17 +207,17 @@ pub const PROVINCE_BORDERS: [(i64, i64); 23] = [
     (57, 63),
 ];
 
-/// `factionRelations.js provinceRegionsBorder`.
+/// `src/systems/faction/factionRelations.js provinceRegionsBorder`.
 pub fn province_regions_border(a: i64, b: i64) -> bool {
     PROVINCE_BORDERS.iter().any(|p| *p == (a, b) || *p == (b, a))
 }
 
-/// `mapsTables.js isProvinceRegion`: a province's region past the Bay (62..70).
+/// `src/formats/mapsTables.js isProvinceRegion`: a province's region past the Bay (62..70).
 pub fn is_province_region(r: i64) -> bool {
     dfo_travel::world::region_of_theatre(r - 61) == r
 }
 
-/// `factionRelations.js getNumberOfCommonAlliesAndEnemies`, empty slots counted as DFU counts them.
+/// `src/systems/faction/factionRelations.js getNumberOfCommonAlliesAndEnemies`, empty slots counted as DFU counts them.
 pub fn common_allies_and_enemies(d: &FactionDict, id1: i64, id2: i64) -> i64 {
     let (Some(f1), Some(f2)) = (d.get(id1), d.get(id2)) else { return 0 };
     let mut count = 0;
@@ -229,17 +229,17 @@ pub fn common_allies_and_enemies(d: &FactionDict, id1: i64, id2: i64) -> i64 {
     count
 }
 
-/// `factionRelations.js isFaction2AnAllyOfFaction1`.
+/// `src/systems/faction/factionRelations.js isFaction2AnAllyOfFaction1`.
 pub fn is_ally(d: &FactionDict, id1: i64, id2: i64) -> bool {
     d.get(id2).is_some() && d.get(id1).is_some_and(|f| f.allies().contains(&id2))
 }
 
-/// `factionRelations.js isFaction2AnEnemyOfFaction1`.
+/// `src/systems/faction/factionRelations.js isFaction2AnEnemyOfFaction1`.
 pub fn is_enemy(d: &FactionDict, id1: i64, id2: i64) -> bool {
     d.get(id2).is_some() && d.get(id1).is_some_and(|f| f.enemies().contains(&id2))
 }
 
-/// `factionRelations.js getFaction2RelationToFaction1`: 0 same, 1 ancestor, 3 descendant, 2 shared ancestor, -1 none.
+/// `src/systems/faction/factionRelations.js getFaction2RelationToFaction1`: 0 same, 1 ancestor, 3 descendant, 2 shared ancestor, -1 none.
 pub fn relation(d: &FactionDict, id1: i64, id2: i64) -> i64 {
     let (Some(mut f1), Some(start2)) = (d.get(id1), d.get(id2)) else { return -1 };
     if id1 == id2 {
@@ -267,7 +267,7 @@ pub fn relation(d: &FactionDict, id1: i64, id2: i64) -> i64 {
     }
 }
 
-/// `factionRelations.js isFaction2RelatedToFaction1`.
+/// `src/systems/faction/factionRelations.js isFaction2RelatedToFaction1`.
 pub fn is_related(d: &FactionDict, id1: i64, id2: i64) -> bool {
     if relation(d, id1, id2) > -1 || is_ally(d, id1, id2) || is_enemy(d, id1, id2) {
         return true;
@@ -311,7 +311,7 @@ fn clear(slots: [&mut i64; 3], v: i64) {
     }
 }
 
-/// `factionRelations.js startFactionAllies`: faction 1's slot set at `at`, faction 2's first empty one.
+/// `src/systems/faction/factionRelations.js startFactionAllies`: faction 1's slot set at `at`, faction 2's first empty one.
 pub fn start_faction_allies(d: &mut FactionDict, id1: i64, at: i64, id2: i64) -> bool {
     mutate_pair(d, id1, id2, |c1, c2| {
         set_slot([&mut c1.ally1, &mut c1.ally2, &mut c1.ally3], at, id2);
@@ -319,7 +319,7 @@ pub fn start_faction_allies(d: &mut FactionDict, id1: i64, at: i64, id2: i64) ->
     })
 }
 
-/// `factionRelations.js endFactionAllies`.
+/// `src/systems/faction/factionRelations.js endFactionAllies`.
 pub fn end_faction_allies(d: &mut FactionDict, id1: i64, id2: i64) -> bool {
     mutate_pair(d, id1, id2, |c1, c2| {
         clear([&mut c1.ally1, &mut c1.ally2, &mut c1.ally3], id2);
@@ -327,7 +327,7 @@ pub fn end_faction_allies(d: &mut FactionDict, id1: i64, id2: i64) -> bool {
     })
 }
 
-/// `factionRelations.js startFactionEnemies`.
+/// `src/systems/faction/factionRelations.js startFactionEnemies`.
 pub fn start_faction_enemies(d: &mut FactionDict, id1: i64, at: i64, id2: i64) -> bool {
     mutate_pair(d, id1, id2, |c1, c2| {
         set_slot([&mut c1.enemy1, &mut c1.enemy2, &mut c1.enemy3], at, id2);
@@ -335,7 +335,7 @@ pub fn start_faction_enemies(d: &mut FactionDict, id1: i64, at: i64, id2: i64) -
     })
 }
 
-/// `factionRelations.js endFactionEnemies`.
+/// `src/systems/faction/factionRelations.js endFactionEnemies`.
 pub fn end_faction_enemies(d: &mut FactionDict, id1: i64, id2: i64) -> bool {
     mutate_pair(d, id1, id2, |c1, c2| {
         clear([&mut c1.enemy1, &mut c1.enemy2, &mut c1.enemy3], id2);
@@ -343,7 +343,7 @@ pub fn end_faction_enemies(d: &mut FactionDict, id1: i64, id2: i64) -> bool {
     })
 }
 
-/// `factionRelations.js isEnemyStatePermanentUntilWarOver`: are the two regions neighbours.
+/// `src/systems/faction/factionRelations.js isEnemyStatePermanentUntilWarOver`: are the two regions neighbours.
 pub fn is_enemy_state_permanent_until_war_over(f1: &Faction, f2: &Faction) -> bool {
     if f1.region == -1 || f2.region == -1 {
         return false;
@@ -362,7 +362,7 @@ pub fn is_enemy_state_permanent_until_war_over(f1: &Faction, f2: &Faction) -> bo
     })
 }
 
-/// `factionRelations.js isFaction2APotentialWarEnemyOfFaction1`.
+/// `src/systems/faction/factionRelations.js isFaction2APotentialWarEnemyOfFaction1`.
 pub fn is_potential_war_enemy(d: &FactionDict, id1: i64, id2: i64) -> bool {
     let (Some(f1), Some(f2)) = (d.get(id1), d.get(id2)) else { return false };
     f1.region != -1
@@ -373,7 +373,7 @@ pub fn is_potential_war_enemy(d: &FactionDict, id1: i64, id2: i64) -> bool {
         && is_enemy_state_permanent_until_war_over(f1, f2)
 }
 
-/// `factionRelations.js setNewRulerData`: the ruler's power bonus and name seed off classic's random stream.
+/// `src/systems/faction/factionRelations.js setNewRulerData`: the ruler's power bonus and name seed off classic's random stream.
 pub fn set_new_ruler_data(d: &mut FactionDict, id: i64, rng: &mut dfo_sheet::dfrandom::DfRandom) -> bool {
     let Some(f) = d.get_mut(id) else { return false };
     let r = dfo_sheet::dfrandom::new_ruler_draws(rng);

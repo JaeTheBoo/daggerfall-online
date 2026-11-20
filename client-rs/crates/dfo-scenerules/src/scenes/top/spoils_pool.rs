@@ -1,4 +1,4 @@
-//! A boss's per-player spoils (`spoilsPool.js`): the words, a picture's size on the floor, the level the spoils roll
+//! A boss's per-player spoils (`src/scenes/spoilsPool.js`): the words, a picture's size on the floor, the level the spoils roll
 //! at, the device's record store and the crash's door that hands an unsaved record's pieces over at boot. The pool
 //! itself (the spew, the floor, the press and the mailbox) is not here: see the crate's report.
 
@@ -196,7 +196,7 @@ impl<S: DeviceStorage> RecordStore for SpoilsStore<S> {
 }
 
 /// `keptPiece(p)`: gold a whole positive sum (copied), an item one `valid_item` admits (loot.js `validLootItem`,
-/// then gateSpoils.js `nameEmbers` - the host's), else None.
+/// then src/systems/gate/gateSpoils.js `nameEmbers` - the host's), else None.
 pub fn kept_piece(p: &Value, valid_item: &mut dyn FnMut(&Value) -> Option<Value>) -> Option<Value> {
     match p.get("kind").and_then(Value::as_str) {
         Some("gold") => {

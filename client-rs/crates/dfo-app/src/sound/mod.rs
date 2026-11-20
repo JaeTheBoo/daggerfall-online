@@ -2,7 +2,7 @@
 //! and the client plays them on its one [`AudioEngine`] once a frame, after the listener has moved. A host never calls
 //! the engine itself, so the same frame runs headless and the order of a frame's sounds is the order they were posted.
 //!
-//! Cues as the JS's `systems/audio.js` takes them: a one-shot or 3D shot by DAGGER.SND index or a registered key, a
+//! Cues as the JS's `src/systems/audio.js` takes them: a one-shot or 3D shot by DAGGER.SND index or a registered key, a
 //! named bed (flat, or at a place) kept until another clip or `None` replaces it, `fadeFar` letting go of a group's far
 //! shots, and `Hush` stopping the shot kept under a voice key.
 

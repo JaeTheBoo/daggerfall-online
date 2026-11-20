@@ -5,7 +5,7 @@
 
 pub const SERPENT_RING_CSS: &str = "#8fe3cf";
 pub const STUN_CSS: &str = "#fff2a6";
-/// `SERPENT_PHASE_AT` (serpentBrain.js): the health shares a phase turns at.
+/// `SERPENT_PHASE_AT` (src/net/serpent/serpentBrain.js): the health shares a phase turns at.
 pub const SERPENT_PHASE_AT: [f64; 2] = [0.66, 0.33];
 pub const SOUND_WARN_MS: f64 = 5.0 * 60.0 * 1000.0;
 pub const SOUND_NEAR_MS: f64 = 60.0 * 1000.0;

@@ -1,4 +1,4 @@
-//! travel/travelDungeons.js and travel/travelFarPlaces.js against the JS:
+//! src/systems/travel/travelDungeons.js and src/systems/travel/travelFarPlaces.js against the JS:
 //! conformance/fixtures/rulesc/a_travel_dungeons.json.
 
 mod common;

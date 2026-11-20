@@ -1,4 +1,4 @@
-//! travel/travelDungeons.js: the dungeons the Overworld marks about the traveller (found first, then the nearest),
+//! src/systems/travel/travelDungeons.js: the dungeons the Overworld marks about the traveller (found first, then the nearest),
 //! the found spawns past the stream, the find within a kilometre, and where a walk to a spawn's door ends.
 //!
 //! Full paths of the JS this module ports: `src/systems/travel/travelDungeons.js`.
@@ -18,9 +18,9 @@ pub const TV_DUNGEON_MAX: usize = 12;
 pub const TV_DUNGEON_FIND_M: f64 = 1000.0;
 /// Native world units a metre.
 pub const NATIVE_PER_M: f64 = 32768.0 / 819.2;
-/// Where a place journey stops short of its rect (travelAutopilot.js ARRIVAL_BUFFER, native).
+/// Where a place journey stops short of its rect (src/systems/travel/travelAutopilot.js ARRIVAL_BUFFER, native).
 pub const ARRIVAL_BUFFER: f64 = 800.0;
-/// The world's grid's half-span (worldGrid.js WORLD_PIXEL_SPAN).
+/// The world's grid's half-span (src/world/worldWide/worldGrid.js WORLD_PIXEL_SPAN).
 const SPAN: f64 = dfo_intent::WORLD_PIXEL_SPAN as f64;
 
 /// `dungeonFoundText(name)`.

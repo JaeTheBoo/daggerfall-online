@@ -41,7 +41,7 @@ pub fn weather_table_for(c: i64) -> Option<&'static WeatherRows> {
     }
 }
 
-/// The season by its number (gameDate.js SEASONS), if it is one.
+/// The season by its number (src/systems/gameDate.js SEASONS), if it is one.
 pub fn season_of(n: i64) -> Option<Season> {
     match n {
         0 => Some(Season::Fall),

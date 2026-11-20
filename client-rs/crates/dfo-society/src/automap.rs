@@ -10,7 +10,7 @@ pub const AABB_TOLERANCE: f64 = 0.05;
 pub const GRID_CELL: f64 = 4.0;
 /// A box spanning more cells than this is always scanned instead of indexed.
 pub const MAX_CELLS_PER_ROW: f64 = 512.0;
-/// DFU's world scale (meshReader.js `GLOBAL_SCALE`).
+/// DFU's world scale (src/world/meshReader.js `GLOBAL_SCALE`).
 pub const GLOBAL_SCALE: f64 = 0.025;
 /// A block's two elements, in RDBLayout's order, and a building interior's.
 pub const ELEMENT_NAMES: [&str; 2] = ["Models", "Action Models"];

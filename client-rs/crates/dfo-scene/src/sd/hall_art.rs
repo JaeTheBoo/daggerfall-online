@@ -1,4 +1,4 @@
-//! sdHallArt.js: what the hall's stones, lecterns and lights wear (the realm's records 5 to 20), painted in code.
+//! src/world/superDungeon/sdHallArt.js: what the hall's stones, lecterns and lights wear (the realm's records 5 to 20), painted in code.
 #![allow(clippy::needless_range_loop)] // the loops mirror the JS index for index
 
 use super::look::SD_RAMP;

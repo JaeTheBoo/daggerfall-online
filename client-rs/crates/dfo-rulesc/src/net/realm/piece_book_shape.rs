@@ -1,4 +1,4 @@
-//! The piece book's shape (`net/realm/pieceBookShape.js`): the lawful read of the book the home keeps of a
+//! The piece book's shape (`src/net/realm/pieceBookShape.js`): the lawful read of the book the home keeps of a
 //! character's pieces (arrivals, ones away, offered, bought, worn, mends paid, served pieces and their marks).
 
 use serde_json::{json, Map, Value};

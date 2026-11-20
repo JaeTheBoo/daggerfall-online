@@ -1,4 +1,4 @@
-//! `systems/seasonBook.js`: the Season book's model. The realm's season (the Arena's eight weeks) and its boards' rows
+//! `src/systems/seasonBook.js`: the Season book's model. The realm's season (the Arena's eight weeks) and its boards' rows
 //! with the player's standing on each, the Seats' Season when the seats are open, and the Witches' Festival when one
 //! is on or coming. The window that draws it is dfo-ui-enhanced's (`enhanced_season`).
 //!

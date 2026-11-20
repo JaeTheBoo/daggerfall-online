@@ -1,11 +1,11 @@
-//! travel/landPieces.js: the land's pieces past the Bay, so a plan with no way by land is refused at once instead of
+//! src/systems/travel/landPieces.js: the land's pieces past the Bay, so a plan with no way by land is refused at once instead of
 //! spending the planner's whole count of cells. Two laws: the trace's land centres joined to every one within
 //! PIECE_REACH (the Bay's rectangle, padded, one piece with all of them), and the exact pieces the roads' regions
 //! label as they land, joined across their shared edges.
 //!
 //! The JS keeps both on module state (made once a trace and fit; reset, added to and cleared by the roads host);
 //! here they are [`TracePieces`] and [`ExactPieces`], which the host owns. Also here: `labelLand`, `landLabelOf` and
-//! `landRingDry` (world/tamrielLandPieces.js), the region's runs the exact law reads; no other crate has them.
+//! `landRingDry` (src/world/tamrielLandPieces.js), the region's runs the exact law reads; no other crate has them.
 //!
 //! Full paths of the JS this module ports: `src/systems/travel/landPieces.js`.
 
@@ -16,7 +16,7 @@ pub const BAY_PAD: f64 = 3.0;
 /// Two land centres within this many centres (the longest axis) are one piece.
 pub const PIECE_REACH: i64 = 2;
 
-/// The live fit: the Bay's origin on the picture and Bay pixels a picture unit (tamrielFrame.js `tamrielFit`).
+/// The live fit: the Bay's origin on the picture and Bay pixels a picture unit (src/world/tamriel/tamrielFrame.js `tamrielFit`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Fit {
     pub ox: f64,
