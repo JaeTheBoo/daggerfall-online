@@ -315,3 +315,9 @@ real JS client signs in, joins a dungeon room with a second page in it, takes it
 ways, sends a pickup (the room memory) and looks at a shop (the region's traders). Every frame both ways, with its time,
 goes to `fixtures/replay/session.jsonl`, with secrets and tokens scrubbed to placeholders. It is a recording, not a fixture: run-all.mjs skips it (guest names and times differ per run), so re-record it by hand with `node conformance/replay.record.mjs` and commit the new file. `cargo test -p dfo-replay`
 feeds it to dfo-net's sessions and `NetWorld`, and holds every request, frame, state and checkpoint to the JS's.
+## The rules left over (`dfo-rulesc`)
+`crates/dfo-rulesc` holds the client rules no other crate ported: the src/net laws (the realm's books and owners, the
+overworld, chain, patron and master laws, the Elite Gates' heralds and tallies) and the remaining src/systems,
+characters, combat, player, ai and formats rules. `conformance/rulesc.fixture.mjs` runs each `conformance/rulesc/<part>.mjs`
+against the real JS and writes `fixtures/rulesc/<part>.json`; `cargo test -p dfo-rulesc` holds every case to it.
+`crates/dfo-rulesc/README.md` lists what was ported, skipped and left to the client (CLIENT-DECIDES).

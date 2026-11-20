@@ -43,6 +43,7 @@ members = [
     "crates/dfo-video",
     "crates/dfo-wire",
     "crates/dfo-worldrules",
+    "crates/dfo-rulesc",
     "crates/dfo-sysb",
 ]
 
