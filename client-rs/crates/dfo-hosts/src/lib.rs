@@ -29,6 +29,7 @@ pub mod doors;
 pub mod dungeon;
 pub mod interior;
 pub mod marks;
+pub mod naval_fx;
 pub mod npc_marks;
 pub mod snowfall;
 pub mod street;
