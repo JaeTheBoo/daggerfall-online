@@ -13,8 +13,9 @@ use dfo_render::lights::{dungeon_lighting, nearest_lights, player_torch_light, T
 use dfo_render::{Fog, Lighting, PointLight, SceneData, SkyPanorama};
 use dfo_scene::build::{all_locations, lay_grid_with, load_site, read_arena2, EYE_HEIGHT};
 use dfo_scene::dungeon::{online_size, DungeonSite};
-use dfo_scene::own::OwnBake;
-use dfo_scene::places::{place_at, PlacesBake, Stand, Templates};
+use dfo_scene::makers::townwall::add_town_wall;
+use dfo_scene::own::{own_for, OwnBake};
+use dfo_scene::places::{arena_place_id, place_at, PlacesBake, Stand, Templates, TownGrid};
 use dfo_scene::Built;
 use dfo_terrain::{in_bay, TERRAIN_SIZE};
 
@@ -48,6 +49,35 @@ pub struct Loaded {
     pub sky_base: Option<i32>,
     /// An exterior on the world's ground: the pixels about the camera, rebuilt as it crosses them.
     pub ground: Option<Ground>,
+    /// A town's blocks for its town map (M outdoors).
+    pub town: Option<TownMap>,
+}
+
+/// A town's map: each grid cell's 64x64 automap bytes (row-major, empty where no block stands) and where block
+/// (0, 0)'s corner stands in the world (x, z metres).
+#[derive(Clone, Debug, Default)]
+pub struct TownMap {
+    pub width: usize,
+    pub height: usize,
+    pub cells: Vec<Vec<u8>>,
+    pub origin: [f32; 2],
+}
+
+impl TownMap {
+    /// The town map of `grid`: each cell's block as `lay_grid_with` resolves it (the port's own first, then
+    /// BLOCKS.BSA), at the world origin.
+    pub fn of(blocks: &BlocksFile, grid: &TownGrid, own: Option<&OwnBake>) -> TownMap {
+        let cell = |raw: &String| {
+            if let Some(rmb) = own.and_then(|o| o.blocks.get(raw)) {
+                return rmb.fld_header.auto_map_data.clone();
+            }
+            let name = blocks.check_name(raw);
+            let block = if name.is_empty() { None } else { blocks.block_by_name(&name).ok() };
+            block.and_then(|b| b.rmb_block.map(|r| r.fld_header.auto_map_data)).unwrap_or_default()
+        };
+        let cells = grid.block_names.iter().take(grid.width * grid.height).map(cell).collect();
+        TownMap { width: grid.width, height: grid.height, cells, origin: [0.0; 2] }
+    }
 }
 
 impl Loaded {
@@ -65,6 +95,7 @@ impl Loaded {
                 .collect(),
             sky_base: None,
             ground: None,
+            town: None,
         }
     }
 
@@ -74,6 +105,9 @@ impl Loaded {
         add(&mut self.entry.eye, t);
         for l in &mut self.lights {
             add(&mut l.pos, t);
+        }
+        if let Some(m) = &mut self.town {
+            m.origin = [m.origin[0] + t[0], m.origin[1] + t[2]];
         }
     }
 
@@ -219,6 +253,10 @@ fn load_bay(arena2: &Path, loc: &Location, place: &Place, ground: bool) -> Resul
     let built = dfo_scene::build::load_town_row(arena2, loc.region_index, loc.location_index)?;
     let mut town = Loaded::from_built(built, Kind::Exterior);
     town.sky_base = Some(loc.climate.sky_base);
+    let grid = dfo_scene::build::bay_town_grid(loc);
+    let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
+    let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
+    town.town = Some(TownMap::of(&blocks, &grid, Some(&own_for(&grid.block_names))));
     if ground {
         match Ground::new(arena2, loc, &mut town) {
             Ok(g) => stand_on(&mut town, g),
@@ -244,9 +282,10 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
     }
     // townsPastTheBay is asked only off the Bay, as the JS's _locationToBuild checks !onTheBay first.
     let past = if in_bay(px, py) { None } else { town_past_the_bay(arena2, px, py)? };
-    if let Some((built, loc)) = past {
+    if let Some((built, loc, map)) = past {
         let mut town = Loaded::from_built(built, Kind::Exterior);
         town.sky_base = Some(loc.climate.sky_base);
+        town.town = Some(map);
         if ground {
             match Ground::stamped(arena2, (px, py), &loc, &mut town) {
                 Ok(g) => stand_on(&mut town, g),
@@ -268,6 +307,7 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
         lights: Vec::new(),
         sky_base: Some(world_climate_settings(g.climate()?).sky_base),
         ground: None,
+        town: None,
     };
     stand_on(&mut out, g);
     match out.ground {
@@ -278,26 +318,9 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
 
 /// The world's roll past the Bay and the templates its places clone, read once (seconds); None without the bake.
 static PAST_THE_BAY: OnceLock<Option<(PlacesBake, Templates)>> = OnceLock::new();
-/// The port's own blocks (the Imperial City, the capitals' landmarks, the town walls), read once: the bake is about
-/// 51 MB. None without it: those cells stand nothing.
-static OWN: OnceLock<Option<OwnBake>> = OnceLock::new();
-
-fn own_bake() -> Option<&'static OwnBake> {
-    OWN.get_or_init(|| {
-        OwnBake::load_default()
-            .map_err(|e| {
-                if dfo_scene::own::default_path().exists() {
-                    eprintln!("dfo-app: the port's own blocks not laid ({e})");
-                }
-            })
-            .ok()
-    })
-    .as_ref()
-}
-
 /// The town the world host stands on pixel (px, py) past the Bay, laid out, and a row standing for it as the JS makes
 /// one up (its blocks, climate and type), for its ground's stamp. None where no town stands or with no places bake.
-fn town_past_the_bay(arena2: &Path, px: i32, py: i32) -> Result<Option<(Built, Location)>, String> {
+fn town_past_the_bay(arena2: &Path, px: i32, py: i32) -> Result<Option<(Built, Location, TownMap)>, String> {
     let [m, c, p] = maps_bytes(arena2)?;
     let maps = MapsFile::new(&m, &c, &p).map_err(|e| e.0)?;
     let rolled = PAST_THE_BAY.get_or_init(|| match PlacesBake::load_default() {
@@ -311,7 +334,16 @@ fn town_past_the_bay(arena2: &Path, px: i32, py: i32) -> Result<Option<(Built, L
     let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
     let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
     let Some((stand, grid)) = place_at(bake, templates, &blocks, px, py) else { return Ok(None) };
-    let built = lay_grid_with(arena2, &blocks, &grid, own_bake())?;
+    // load_place's own-block step, kept here so the bake and templates above are read once, not per town.
+    let mut own = own_for(&grid.block_names);
+    if let (Stand::Arena { .. }, Some(p)) = (&stand, bake.arena_on(px, py)) {
+        if let Some(t) = templates.arena_template(p) {
+            let names = &t.exterior.exterior_data.block_names;
+            add_town_wall(arena2, &blocks, &grid, names, arena_place_id(p), &mut own)?;
+        }
+    }
+    let built = lay_grid_with(arena2, &blocks, &grid, Some(&own))?;
+    let map = TownMap::of(&blocks, &grid, Some(&own));
     let mut loc = maps.location(0, 0).map_err(|e| e.0)?;
     let ext = &mut loc.exterior.exterior_data;
     (ext.width, ext.height, ext.block_names) = (grid.width as u8, grid.height as u8, grid.block_names);
@@ -322,7 +354,7 @@ fn town_past_the_bay(arena2: &Path, px: i32, py: i32) -> Result<Option<(Built, L
         Stand::Country { kind, .. } => kind,
         _ => 0,
     };
-    Ok(Some((built, loc)))
+    Ok(Some((built, loc, map)))
 }
 
 /// Put `town` on ground `g` about its entry; when that ground will not build, the town stands alone.

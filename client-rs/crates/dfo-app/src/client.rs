@@ -102,7 +102,7 @@ impl Client {
             audio: Audio::open(arena2.as_deref()),
             arena2,
             input: Input::new(0.0, 0.0),
-            screens: Screens::new(art),
+            screens: Screens::new(art, crate::store::config_dir().as_deref()),
             screen_up: false,
             shown: None,
             loaded: None,
@@ -156,6 +156,7 @@ impl Client {
         self.sky_shown = None;
         // A new place starts above water: the last place's swim state must not tint it.
         self.outdoor.leave_water();
+        self.screens.set_town(loaded.town.clone());
         self.scene = std::mem::take(&mut loaded.scene);
         self.renderer.load_scene(gpu, &self.scene)?;
         // load_scene keeps the last place's water: the new place's goes up in its stead.
@@ -271,10 +272,11 @@ impl Client {
             self.input.push(i);
         }
         if std::mem::take(&mut self.screens.settings_changed) {
-            let s = self.screens.settings;
+            use dfo_ui::menu::PauseState;
+            let s = &self.screens.store;
             let mut engine = self.audio.engine.lock().unwrap_or_else(|e| e.into_inner());
-            engine.set_sound_volume(s.sound);
-            engine.set_music_volume(s.music, false);
+            engine.set_sound_volume(s.sound_volume());
+            engine.set_music_volume(s.music_volume(), false);
         }
         self.arrive(gpu)?;
         self.input.frame(dt as f32);
@@ -291,9 +293,15 @@ impl Client {
         }
         self.place_camera();
         self.screens.watch(&Ctx::of(&*self.source));
-        self.screens.frame(dt);
+        self.screens.frame(dt, &Ctx::of(&*self.source));
+        if let Some(h) = &mut self.hud {
+            h.tracker = self.source.player().and_then(|p| p.tracker.as_ref()).map(crate::hud::tracker_frame);
+            if !self.screens.is_open() {
+                h.tick(dt);
+            }
+        }
 
-        let mut sounds = Vec::new();
+        let mut sounds: Vec<(u32, Option<[f32; 3]>)> = self.screens.sounds.drain(..).map(|id| (id, None)).collect();
         for e in self.source.drain_events() {
             match e {
                 Event::Notice(text) => {
@@ -302,6 +310,16 @@ impl Client {
                     }
                 }
                 Event::Sound { id, at } => sounds.push((id, at)),
+                Event::Herald(lines) => {
+                    if let Some(h) = &mut self.hud {
+                        h.notice(false, lines);
+                    }
+                }
+                Event::LevelNotice(lines) => {
+                    if let Some(h) = &mut self.hud {
+                        h.notice(true, lines);
+                    }
+                }
                 Event::Book(name) => {
                     if let Err(e) = self.screens.open_book(&name) {
                         eprintln!("dfo-app: the book {name} did not open ({e})");
@@ -379,9 +397,8 @@ impl Client {
             Some(h) if !self.screens.is_open() => h.draw(gpu, target, width, height),
             _ => {}
         }
-        let inside = self.loaded.as_ref().is_some_and(|l| l.kind != Kind::Exterior);
         let ctx = Ctx::of(&*self.source);
-        self.screens.draw(gpu, target, (width, height), &ctx, &self.scene, self.cam.eye, inside);
+        self.screens.draw(gpu, target, (width, height), &ctx, &self.scene);
     }
 
     /// A key went down or up: a screen's if one is up or the key opens one, else the game's. True when a screen took
@@ -390,7 +407,7 @@ impl Client {
         let taken = self.screens.key(code, down, repeat, &Ctx::of(&*self.source));
         // A release always reaches the game, so a key held as a screen opened is not left down.
         if !repeat && (!taken || !down) {
-            self.input.button(crate::input::Button::Key(code), down);
+            self.input.button(&self.screens.bindings, crate::input::Button::Key(code), down);
         }
         self.screens_up();
         taken
@@ -408,6 +425,16 @@ impl Client {
     /// A press at window pixels, for the screen that is up. True when a screen took it.
     pub fn click(&mut self, x: f64, y: f64, right: bool) -> bool {
         self.screens.click(x, y, right, &Ctx::of(&*self.source))
+    }
+
+    /// A mouse button for the game: its bound action.
+    pub fn button(&mut self, b: crate::input::Button, down: bool) {
+        self.input.button(&self.screens.bindings, b, down);
+    }
+
+    /// A press let go, for the screen that is up.
+    pub fn release(&mut self, x: f64, y: f64, right: bool) {
+        self.screens.release(x, y, right, &Ctx::of(&*self.source));
     }
 
     /// The pointer moved, for the screen that is up.
@@ -432,6 +459,7 @@ fn upload(renderer: &mut Renderer, gpu: &Gpu, textures: Vec<TextureData>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::input::Button;
     use dfo_intent::{Intent, WorldView};
     use std::sync::{Arc, Mutex};
 
@@ -525,7 +553,7 @@ mod tests {
     #[test]
     fn intents_go_once_a_tick_and_a_press_goes_once() {
         let Some((gpu, mut c, ticks)) = client() else { return };
-        c.input.button(crate::input::Button::Key(winit::keyboard::KeyCode::Space), true);
+        c.button(crate::input::Button::Key(winit::keyboard::KeyCode::Space), true);
         for _ in 0..8 {
             c.frame(&gpu, 1.0 / 60.0).unwrap();
         }
@@ -564,12 +592,13 @@ mod tests {
         c.frame(&gpu, TICK).unwrap();
         let t = since(&ticks, n);
         assert!(!held_forward(&t) && !t.contains(&Intent::Jump), "{t:?}");
-        // A press on the bag's first item in Equip mode asks to wear it (window pixels at 3x the native frame).
+        // A press on the bag's first item (the dagger: the sword is worn) in Equip mode asks to wear it (window
+        // pixels at 3x the native frame).
         c.draw(&gpu, &view, w, h);
         assert!(c.click((163.0 + 29.0) * 3.0, (48.0 + 10.0) * 3.0, false));
         let n = ticks.lock().unwrap().len();
         c.frame(&gpu, TICK).unwrap();
-        assert!(since(&ticks, n).contains(&Intent::Equip { item: 1 }));
+        assert!(since(&ticks, n).contains(&Intent::Equip { item: 2 }));
         // F6 again closes it; the game has its keys back.
         assert!(c.key(K::F6, true, false) && !c.screens.is_open());
         assert!(!c.key(K::Space, true, false));
@@ -615,6 +644,108 @@ mod tests {
         c.input.push(Intent::UseItem { item: crate::offline::BOOK_ITEM });
         c.frame(&gpu, TICK).unwrap();
         assert_eq!(c.screens.shown(), Some(Screen::Book));
+    }
+
+    #[test]
+    fn the_worlds_screens_open_as_it_says_and_send_their_requests() {
+        use crate::screens::Screen;
+        use dfo_intent::{GuildAsk, LevelAsk, ShopAsk, TradeAsk};
+        use winit::keyboard::KeyCode as K;
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let Some(gpu) = Gpu::headless().ok() else { return };
+        let source = crate::offline::OfflineViewer::new(None, None);
+        let mut c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(source), Some(a), false, 1.0);
+        let (w, h) = (960, 600);
+        let target = dfo_ui::gpu::offscreen_target(&gpu, w, h);
+        let view = target.create_view(&Default::default());
+        let player = |c: &Client| c.source.player().unwrap().clone();
+        c.frame(&gpu, 0.0).unwrap();
+        // Activate: the viewer's shopkeeper; the popup opens, its service opens the trade over it.
+        c.button(Button::Mouse(winit::event::MouseButton::Left), true);
+        c.button(Button::Mouse(winit::event::MouseButton::Left), false);
+        c.frame(&gpu, TICK).unwrap();
+        assert_eq!(c.screens.shown(), Some(Screen::Merchant));
+        c.draw(&gpu, &view, w, h);
+        // The service row (MERCHANT_PANEL + MERCHANT_SERVICE), at 3x.
+        assert!(c.click((95.0 + 5.0 + 10.0) * 3.0, (79.0 + 14.0 + 3.0) * 3.0, false));
+        c.frame(&gpu, TICK).unwrap();
+        assert_eq!(c.screens.shown(), Some(Screen::Trade), "{:?}", player(&c).trade);
+        c.draw(&gpu, &view, w, h);
+        // The pack's first cell stages the dagger; the price is the viewer's; Enter asks, Y confirms.
+        c.click((163.0 + 29.0) * 3.0, (48.0 + 10.0) * 3.0, false);
+        c.frame(&gpu, TICK).unwrap();
+        let t = player(&c).trade.unwrap();
+        assert_eq!((t.remote.len(), t.cost), (1, 25), "staged and priced by the world");
+        let gold = player(&c).gold;
+        c.key(K::Enter, true, false);
+        c.key(K::KeyY, true, false);
+        c.frame(&gpu, TICK).unwrap();
+        assert_eq!(player(&c).gold, gold + 25);
+        // Escape leaves the trade (the world ends it) and the popup is back; its Exit ends the shop.
+        c.key(K::Escape, true, false);
+        c.frame(&gpu, TICK).unwrap();
+        c.frame(&gpu, TICK).unwrap();
+        assert!(player(&c).trade.is_none());
+        assert_eq!(c.screens.shown(), Some(Screen::Merchant));
+        c.input.push(Intent::Shop(ShopAsk::Exit));
+        c.frame(&gpu, TICK).unwrap();
+        assert!(!c.screens.is_open());
+        // Rest: the level-30 question comes first, then the rollout; a raise moves the pool and clicks.
+        c.key(K::KeyR, true, false);
+        c.key(K::KeyR, false, false);
+        c.frame(&gpu, TICK).unwrap();
+        assert_eq!(c.screens.shown(), Some(Screen::Prompt));
+        c.key(K::KeyY, true, false);
+        c.frame(&gpu, TICK).unwrap();
+        c.frame(&gpu, TICK).unwrap();
+        assert_eq!(c.screens.shown(), Some(Screen::LevelUp));
+        c.input.push(Intent::LevelUp(LevelAsk::Raise(0)));
+        c.frame(&gpu, TICK).unwrap();
+        assert_eq!(player(&c).level_up.unwrap().pool, 2);
+        // F: the guild window; renaming a rank asks for the name in a field.
+        c.input.push(Intent::LevelUp(LevelAsk::Ascend));
+        c.frame(&gpu, TICK).unwrap();
+        assert!(!c.screens.is_open());
+        assert!(c.key(K::KeyF, true, false) && c.screens.shown() == Some(Screen::Guild));
+        c.input.push(Intent::Guild(GuildAsk::RenameRank { rank: 1, name: "Keeper".into() }));
+        c.frame(&gpu, TICK).unwrap();
+        assert_eq!(player(&c).guild.unwrap().rank_names[1], "Keeper");
+        let _ = TradeAsk::Close;
+    }
+
+    #[test]
+    fn controls_rebind_a_key_and_settings_step_a_value() {
+        use crate::screens::Screen;
+        use winit::keyboard::KeyCode as K;
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let Some(gpu) = Gpu::headless().ok() else { return };
+        let source = crate::offline::OfflineViewer::new(None, None);
+        let mut c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(source), Some(a), false, 1.0);
+        let (w, h) = (960, 600);
+        let target = dfo_ui::gpu::offscreen_target(&gpu, w, h);
+        let view = target.create_view(&Default::default());
+        c.frame(&gpu, 0.0).unwrap();
+        assert!(c.screens.open(Screen::Controls, &Ctx::of(&*c.source)));
+        c.draw(&gpu, &view, w, h);
+        // The grid's first button (MoveForwards), then K: forward is on K.
+        let b = &dfo_ui::controls::grid_buttons()[0];
+        assert_eq!(b.action, "MoveForwards");
+        c.click((b.x + 5.0) * 3.0, (b.y + 3.0) * 3.0, false);
+        c.key(K::KeyK, true, false);
+        c.key(K::Escape, true, false);
+        assert_eq!(c.screens.shown(), Some(Screen::Pause), "Close goes back to the pause window");
+        assert_eq!(c.screens.bindings.actions(Button::Key(K::KeyK)), ["MoveForwards"]);
+        c.key(K::Escape, false, false);
+        // F12: the settings; Down selects the first row, Right steps it.
+        c.key(K::Escape, true, false);
+        c.key(K::Escape, false, false);
+        assert!(!c.screens.is_open());
+        assert!(c.key(K::F12, true, false) && c.screens.shown() == Some(Screen::Settings));
+        let before = c.screens.store.get("Video/FieldOfView", "65").to_string();
+        c.key(K::ArrowDown, true, false);
+        c.key(K::ArrowDown, true, false);
+        c.key(K::ArrowRight, true, false);
+        assert_ne!(c.screens.store.get("Video/FieldOfView", "65"), before, "the second row, the field of view");
     }
 
     #[test]

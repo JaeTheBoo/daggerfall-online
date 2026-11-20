@@ -6,12 +6,14 @@ members = [
     "crates/dfo-assets",
     "crates/dfo-audio",
     "crates/dfo-combat",
-    "crates/dfo-intent",
+    "crates/dfo-events",
     "crates/dfo-hosts",
+    "crates/dfo-intent",
     "crates/dfo-items",
     "crates/dfo-magic",
     "crates/dfo-mobiles",
     "crates/dfo-motor",
+    "crates/dfo-mw",
     "crates/dfo-net",
     "crates/dfo-quest",
     "crates/dfo-render",
@@ -24,7 +26,6 @@ members = [
     "crates/dfo-ui",
     "crates/dfo-video",
     "crates/dfo-wire",
-    "crates/dfo-events",
 ]
 
 [workspace.package]

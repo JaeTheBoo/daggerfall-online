@@ -1,35 +1,63 @@
 //! The classic screens' pictures and the world data their maps read, loaded from ARENA2 into the screens' own
-//! [`UiRenderer`]: the fonts, the message box, each window's IMG, the travel map's art and places, the paper doll, the
-//! item icons and the automap's top view. The windows themselves are dfo-ui's; screens.rs drives them.
+//! [`UiRenderer`]: the fonts, the message box, each window's IMG, the travel map's art and places, the player's paper
+//! doll, the item icons, the spellbook's icon sheets, the automap's top view and its player marker (the disc and
+//! ARCH3D mesh 99900, the arrow). The windows themselves are dfo-ui's; screens.rs drives them.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use dfo_assets::cifrci::CifRciFile;
+use dfo_assets::arch3d::Arch3dFile;
 use dfo_assets::fnt::FntFile;
 use dfo_assets::img::ImgFile;
 use dfo_assets::maps::{longitude_latitude_to_map_pixel, MapsFile};
 use dfo_assets::palette::DfPalette;
 use dfo_assets::texture::{tex_name, TextureFile};
+use dfo_intent::{Look, Player};
 use dfo_render::{wgpu, Gpu, SceneData};
 use dfo_scene::build::read_arena2;
-use dfo_ui::automap::{rasterize_plan, AutomapArt, PlanTri, PlanView};
+use dfo_ui::automap::{
+    build_exterior_layout, rasterize_plan, view_layout, AutomapArt, LayoutBlock, PlanTri, PlanView, ViewMode,
+    CLASSIC_COLOURS,
+};
+use dfo_ui::automapcam::{disc_image, stamp_image, MarkerArt, STAMP_PX};
 use dfo_ui::charsheet::CharSheetArt;
 use dfo_ui::gpu::UiRenderer;
 use dfo_ui::hud::Art;
 use dfo_ui::image::{bitmap_rgba, load_cif_arts, load_img_art, UiImage};
 use dfo_ui::inventory::InventoryArt;
 use dfo_ui::msgbox::MsgBoxArt;
-use dfo_ui::paperdoll::{compose, Body, Layer};
+use dfo_ui::paperdoll::Doll;
+use dfo_ui::spellbook::{ICON_SHEET, MASK_SHEET};
 use dfo_ui::text::{build_font_atlas, Font};
+use dfo_ui::trade::{TradeArt, TradeMode};
 use dfo_ui::travelmap::{self, TravelMapArt, TravelMapState, LOCATION_PIXEL_COLOR_INDICES};
 use dfo_ui::TexId;
+
+use crate::places::TownMap;
 
 /// The automap panel's picture: the panel (318x169 native) at three times its size.
 pub const PLAN_W: u32 = 318 * 3;
 pub const PLAN_H: u32 = 169 * 3;
-/// The top view's pixels a metre.
-const PLAN_SCALE: f64 = 6.0;
+/// ARCH3D's player arrow (the automap marker's mesh).
+const ARROW_MESH: u32 = 99900;
+/// The trade window's modes, each with its action panel's art.
+const TRADE_MODES: [TradeMode; 5] =
+    [TradeMode::Buy, TradeMode::Sell, TradeMode::SellMagic, TradeMode::Repair, TradeMode::Identify];
+
+/// The shop popups' panels.
+pub struct ShopArt {
+    pub merchant: Art,
+    pub repair: Art,
+    pub guild: Art,
+    pub guild_member: Art,
+}
+
+/// The automap's player marker: the disc, the arrow's top-view triangles and its stamp at the last angle.
+pub struct MarkerParts {
+    disc: TexId,
+    arrow: Vec<[(f64, f64); 3]>,
+    stamp: Option<(f64, TexId, f64)>,
+}
 
 pub struct ScreenArt {
     pub ui: UiRenderer,
@@ -51,16 +79,31 @@ pub struct ScreenArt {
     pub logbook: Art,
     pub spellbook: Art,
     pub book: Art,
-    /// The composed paper doll (110x184).
+    /// The player's composed paper doll (110x184), its layers for `slot_at`, and what it shows.
     pub doll: Option<TexId>,
+    pub doll_layout: Option<Doll>,
+    doll_shown: Option<(String, bool, u8, Vec<Look>)>,
+    /// ICON00I0 and MASK04I0, the spellbook's icon sheets.
+    pub spell_sheets: (Option<Art>, Option<Art>),
+    /// CNFG00I0 and CNFG00I1, the controls window.
+    pub controls: (Art, Option<Art>),
+    pub shop: ShopArt,
+    pub trade: TradeArt,
+    trade_actions: Vec<(TradeMode, Art)>,
+    pub marker: MarkerParts,
     /// Item pictures by TEXTURE archive and record; None for one that would not load.
     pub icons: HashMap<(u16, u16), Option<Art>>,
     /// The travel map's region pages, by name.
     pages: HashMap<String, Art>,
     /// The travel map's places, read on its first opening.
     pub world: Option<TravelWorld>,
-    /// The automap's top view of the place, made when the automap opens.
+    /// The automap's top view of the place at its camera's view; the place's floors and roofs from above, read
+    /// when the automap opens.
     pub plan: Option<TexId>,
+    plan_view: Option<PlanView>,
+    plan_tris: Vec<PlanTri>,
+    /// A town's layout picture (the town map), drawn in the plan's stead.
+    layout: Option<UiImage>,
 }
 
 impl ScreenArt {
@@ -100,7 +143,20 @@ impl ScreenArt {
             confirm_rows: Vec::new(),
             not_found_rows: Vec::new(),
         };
-        let doll = sample_doll(&read, pal).map(|d| up(&d)).map_err(|e| eprintln!("dfo-app: no paper doll ({e})")).ok();
+        let arrow = arrow_tris(&read).map_err(|e| eprintln!("dfo-app: no automap arrow ({e})")).unwrap_or_default();
+        let inventory_art = |up: &mut dyn FnMut(&UiImage) -> TexId| -> Result<InventoryArt, String> {
+            Ok(InventoryArt {
+                base: img("INVE00I0.IMG", pal, up)?,
+                selected: img("INVE01I0.IMG", pal, up)?,
+                info: img("ITEM00I0.IMG", pal, up).ok(),
+                arrows: Some((img("INVE06I0.IMG", pal, up)?, img("INVE07I0.IMG", pal, up)?)),
+                font4: font(4, up)?,
+            })
+        };
+        let mut trade_actions = Vec::new();
+        for m in TRADE_MODES {
+            trade_actions.push((m, img(m.action_art(), pal, &mut up)?));
+        }
         Ok(ScreenArt {
             title: img("TITL00I0.IMG", pal, &mut up)?,
             menu: img("PICK03I0.IMG", pal, &mut up)?,
@@ -109,13 +165,22 @@ impl ScreenArt {
                 sheet: img("INFO00I0.IMG", pal, &mut up)?,
                 spinner: img("CHAR02I1.IMG", pal, &mut up).ok(),
             },
-            inventory: InventoryArt {
-                base: img("INVE00I0.IMG", pal, &mut up)?,
-                selected: img("INVE01I0.IMG", pal, &mut up)?,
-                info: img("ITEM00I0.IMG", pal, &mut up).ok(),
-                arrows: Some((img("INVE06I0.IMG", pal, &mut up)?, img("INVE07I0.IMG", pal, &mut up)?)),
-                font4: font(4, &mut up)?,
+            inventory: inventory_art(&mut up)?,
+            trade: TradeArt {
+                inventory: inventory_art(&mut up)?,
+                cost: img("SHOP00I0.IMG", pal, &mut up)?,
+                action: None,
             },
+            trade_actions,
+            spell_sheets: (img(ICON_SHEET, pal, &mut up).ok(), img(MASK_SHEET, pal, &mut up).ok()),
+            controls: (img("CNFG00I0.IMG", pal, &mut up)?, img("CNFG00I1.IMG", pal, &mut up).ok()),
+            shop: ShopArt {
+                merchant: img(dfo_ui::shops::MERCHANT_IMG, pal, &mut up)?,
+                repair: img(dfo_ui::shops::REPAIR_IMG, pal, &mut up)?,
+                guild: img(dfo_ui::shops::GUILD_IMG, pal, &mut up)?,
+                guild_member: img(dfo_ui::shops::GUILD_MEMBER_IMG, pal, &mut up)?,
+            },
+            marker: MarkerParts { disc: up(&disc_image(64)), arrow, stamp: None },
             container: load_cif_arts(&read, pal, "INVE16I0.CIF", &mut up).ok().and_then(|c| c.get(9).copied()),
             automap: AutomapArt {
                 background: img("AMAP00I0.IMG", pal, &mut up)?,
@@ -125,7 +190,9 @@ impl ScreenArt {
             logbook: img("LGBK00I0.IMG", pal, &mut up)?,
             spellbook: img("SPBK00I0.IMG", pal, &mut up)?,
             book: img("BOOK00I0.IMG", pal, &mut up)?,
-            doll,
+            doll: None,
+            doll_layout: None,
+            doll_shown: None,
             fonts,
             boxes,
             travel,
@@ -133,6 +200,9 @@ impl ScreenArt {
             pages: HashMap::new(),
             world: None,
             plan: None,
+            plan_view: None,
+            plan_tris: Vec::new(),
+            layout: None,
             arena2: arena2.to_path_buf(),
             palette,
             fmap,
@@ -197,14 +267,70 @@ impl ScreenArt {
         Ok(w)
     }
 
-    /// The automap's top view of `scene` about `eye`. Inside, what stands above the eye is cut away, as the classic
-    /// automap slices a dungeon's level; outside, the roofs show.
-    pub fn make_plan(&mut self, gpu: &Gpu, scene: &SceneData, eye: [f32; 3], inside: bool) {
-        let slice = if inside { eye[1] as f64 } else { f64::MAX };
-        let view = PlanView { centre: (eye[0] as f64, eye[2] as f64), scale: PLAN_SCALE, yaw_deg: 0.0, slice_y: slice };
-        let pic = rasterize_plan(&plan_tris(scene, eye[1]), view, PLAN_W, PLAN_H);
-        self.plan = Some(self.ui.upload(gpu, pic.width, pic.height, &pic.rgba));
+    /// The automap's source: the place's floors and roofs from above (`scene` about the eye's height), read when the
+    /// automap opens; its picture is made at the camera's first view.
+    pub fn make_plan(&mut self, scene: &SceneData, eye_y: f32, town: Option<&TownMap>) {
+        self.layout = town.map(town_layout);
+        self.plan_tris = if self.layout.is_some() { Vec::new() } else { plan_tris(scene, eye_y) };
+        self.plan_view = None;
     }
+
+    /// The top view at `view` (a view for a [`PLAN_H`]-pixel picture), made again only when the view moved.
+    pub fn plan_at(&mut self, gpu: &Gpu, view: PlanView) -> Option<TexId> {
+        if self.plan_view != Some(view) {
+            let pic = match &self.layout {
+                Some(l) => view_layout(l, view, PLAN_W, PLAN_H),
+                None => rasterize_plan(&self.plan_tris, view, PLAN_W, PLAN_H),
+            };
+            self.plan = Some(self.ui.upload(gpu, pic.width, pic.height, &pic.rgba));
+            self.plan_view = Some(view);
+        }
+        self.plan
+    }
+
+    /// The marker's art with the arrow stamped at `rad` (made again when the angle changed).
+    pub fn marker_at(&mut self, gpu: &Gpu, rad: f64) -> MarkerArt {
+        let m = &mut self.marker;
+        if m.stamp.is_none_or(|(r, _, _)| (r - rad).abs() > 1e-3) {
+            let s = stamp_image(&m.arrow, STAMP_PX, rad);
+            m.stamp = Some((rad, self.ui.upload(gpu, s.image.width, s.image.height, &s.image.rgba), s.units));
+        }
+        let (_, stamp, units) = m.stamp.expect("just stamped");
+        MarkerArt { disc: m.disc, stamp, units }
+    }
+
+    /// The trade window's action panel for `mode`.
+    pub fn set_trade_mode(&mut self, mode: TradeMode) {
+        self.trade.action = self.trade_actions.iter().find(|(m, _)| *m == mode).map(|(_, a)| *a);
+    }
+
+    /// The player's doll, composed again when the race, body or worn pieces changed.
+    pub fn update_doll(&mut self, gpu: &Gpu, p: &Player) {
+        let key = crate::doll::doll_key(p);
+        if self.doll_shown.as_ref() == Some(&key) {
+            return;
+        }
+        let read = |name: &str| read_arena2(&self.arena2, name).ok();
+        match crate::doll::compose_player(&read, &self.palette, p) {
+            Ok(d) => {
+                self.doll = Some(self.ui.upload(gpu, d.image.width, d.image.height, &d.image.rgba));
+                self.doll_layout = Some(d);
+            }
+            Err(e) => eprintln!("dfo-app: no paper doll ({e})"),
+        }
+        self.doll_shown = Some(key);
+    }
+}
+
+/// Mesh 99900's triangles seen from above, in the scene's frame (dfMeshToModel: x east, z north).
+fn arrow_tris(read: &dyn Fn(&str) -> Option<Vec<u8>>) -> Result<Vec<[(f64, f64); 3]>, String> {
+    let bytes = read("ARCH3D.BSA").ok_or("no ARCH3D.BSA")?;
+    let mut arch = Arch3dFile::new(&bytes).map_err(|e| e.0)?;
+    let i = arch.record_index(ARROW_MESH).ok_or("no mesh 99900")?;
+    let mesh = arch.mesh(i).map_err(|e| e.0)?;
+    let m = dfo_scene::mesh::model_mesh(&mesh, |_, _| (1.0, 1.0));
+    let at = |i: u32| (m.positions[i as usize * 3] as f64, m.positions[i as usize * 3 + 2] as f64);
+    Ok(m.indices.chunks_exact(3).map(|t| [at(t[0]), at(t[1]), at(t[2])]).collect())
 }
 
 /// A file or folder in `dir`, matched without case.
@@ -224,26 +350,12 @@ fn icon_rgba(arena2: &Path, palette: &DfPalette, (archive, record): (u16, u16)) 
     Ok(bitmap_rgba(&bmp, palette, Some(0)))
 }
 
-/// The paper doll from the Breton body set: the backdrop, the clothed body and the first head.
-// shortcut: one race's body and no worn layers; compose the player's race and gear when the seam carries them.
-fn sample_doll(read: &dyn Fn(&str) -> Option<Vec<u8>>, pal: &DfPalette) -> Result<UiImage, String> {
-    let file = |name: &str| {
-        ImgFile::load(&read(name).ok_or(name.to_string())?, name, Some(pal.clone())).map_err(|e| e.to_string())
-    };
-    let layer = |name: &str| -> Result<Layer, String> {
-        let f = file(name)?;
-        let (x, y) = f.image_offset();
-        Ok(Layer { bmp: f.bitmap(0, 0).cloned().unwrap_or_default(), off: (x as i32, y as i32), dye: None, slot: None })
-    };
-    let bg = file("SCBG00I0.IMG")?;
-    let (nude, clothed) = (layer("BODY00I0.IMG")?, layer("BODY00I1.IMG")?);
-    let bytes = read("FACE00I0.CIF").ok_or("FACE00I0.CIF")?;
-    let face = CifRciFile::load(&bytes, "FACE00I0.CIF", Some(pal.clone())).map_err(|e| e.to_string())?;
-    let (fx, fy) = face.offset(0);
-    let bmp = face.bitmap(0, 0).map_err(|e| e.to_string())?.unwrap_or_default();
-    let head = Layer { bmp, off: (fx as i32, fy as i32), dye: None, slot: None };
-    let body = Body { background: bg.bitmap(0, 0), nude: &nude, clothed: &clothed, head: &head };
-    Ok(compose(pal, &body, None, &[], false, false, false).image)
+/// The town map's picture in its first view mode (Original), DFU's quarter colours.
+fn town_layout(t: &TownMap) -> UiImage {
+    let cells = t.cells.iter().enumerate();
+    let blocks: Vec<LayoutBlock> =
+        cells.map(|(i, c)| LayoutBlock { x: i % t.width.max(1), y: i / t.width.max(1), auto_map: c }).collect();
+    build_exterior_layout(t.width, t.height, &blocks, ViewMode::Original, CLASSIC_COLOURS)
 }
 
 /// The scene's floors and roofs seen from above: each triangle that is not a wall, placed by its mesh's model
@@ -370,5 +482,41 @@ mod tests {
         let tris = plan_tris(&SceneData { meshes: vec![mesh], billboards: vec![] }, 1.7);
         assert_eq!(tris.len(), 2, "the wall is left out");
         assert_eq!(tris[0].xz[0], (10.0, 0.0), "placed by the model matrix");
+    }
+}
+
+#[cfg(test)]
+mod town_map {
+    use super::*;
+    use dfo_intent::Place;
+
+    /// The town map's buildings lie where the town's roofs stand: the layout bytes are not mirrored.
+    #[test]
+    fn the_town_map_lies_under_the_roofs() {
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let place = Place::Exterior { px: i32::MAX, py: 0, region: "Daggerfall".into(), location: "Arkbridge".into() };
+        let l = crate::places::load(&a, &place, false).unwrap();
+        let t = l.town.clone().expect("a town's map");
+        let ground = l.scene.meshes.iter().flat_map(|m| m.positions.chunks(3).map(|p| p[1])).fold(f32::MAX, f32::min);
+        let roofs: Vec<PlanTri> = plan_tris(&l.scene, 0.0).into_iter().filter(|p| p.y > ground as f64 + 3.0).collect();
+        let k = dfo_scene::build::RMB_SIDE / 64.0;
+        let (w, h) = (t.width as f64 * 64.0, t.height as f64 * 64.0);
+        let centre = (t.origin[0] as f64 + w * k / 2.0, t.origin[1] as f64 + h * k / 2.0);
+        let plan = rasterize_plan(
+            &roofs,
+            PlanView { centre, scale: 1.0 / k, yaw_deg: 0.0, slice_y: f64::INFINITY },
+            w as u32,
+            h as u32,
+        );
+        let view = PlanView { centre: (0.0, 0.0), scale: 1.0, yaw_deg: 0.0, slice_y: f64::INFINITY };
+        let map = view_layout(&town_layout(&t), view, w as u32, h as u32);
+        let (mut both, mut any) = (0, 0);
+        for i in 0..(w * h) as usize {
+            let (p, q) = (plan.rgba[i * 4 + 3] > 0, map.rgba[i * 4 + 3] > 0);
+            both += (p && q) as i32;
+            any += (p || q) as i32;
+        }
+        // 0.77 as laid; a block mirrored either way falls under 0.2
+        assert!(both as f64 / any as f64 > 0.6, "{both} of {any}");
     }
 }

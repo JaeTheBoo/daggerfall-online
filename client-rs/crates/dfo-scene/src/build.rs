@@ -37,11 +37,13 @@ use dfo_render::{BillboardBatch, MeshData, MeshDraw, SceneData, TexKey};
 use crate::climate::{self, Season};
 use crate::dungeon::{self, DungeonLayout, DungeonSite, DungeonSize};
 use crate::interior::{self, InteriorModel, INTERIOR_AMBIENT, INTERIOR_AMBIENT_ONLY};
+use crate::makers;
+use crate::makers::paint::{CAPITAL_ARCHIVE, CAPITAL_CUT_RECORDS};
 use crate::mat::Mat4;
 use crate::mesh::{model_doors, model_mesh, ModelDoor, ModelMesh};
 use crate::outline::wall_bay_city;
 use crate::own::OwnBake;
-use crate::places::{place_at, PlacesBake, Templates, TownGrid};
+use crate::places::{arena_place_id, place_at, PlacesBake, Stand, Templates, TownGrid};
 use crate::rdb::{layout_rdb_block, Flat, Light, Placed};
 use crate::rmb::{layout_rmb_block, GroundTile, RmbLayout, GROUND_OFFSET, GROUND_TILE_DIM};
 use crate::GLOBAL_SCALE;
@@ -136,6 +138,16 @@ impl Textures<'_> {
             rgba: rgba.colors,
         })
     }
+}
+
+/// The world shader drops a texel under half alpha, but the JS cuts only a flat's picture and the capitals' sprays
+/// (RW_MAIN_CUTOUT): any other own picture a mesh wears is drawn whole.
+fn opaque_unless_cut(mut t: SceneTexture, cut: bool) -> SceneTexture {
+    let spray = t.key.archive as u32 == CAPITAL_ARCHIVE && CAPITAL_CUT_RECORDS.contains(&(t.key.record as u32));
+    if !cut && !spray {
+        t.rgba.iter_mut().skip(3).step_by(4).for_each(|a| *a = 255);
+    }
+    t
 }
 
 /// scaledBillboardSize: the record's size grown by its scale fields, in metres; `None` past the last record.
@@ -308,7 +320,9 @@ impl<'p> Builder<'p> {
         let textures = self
             .wanted
             .iter()
-            .filter_map(|(&k, &cut)| own.get(&k).cloned().or_else(|| self.textures.decode(k, cut)))
+            .filter_map(|(&k, &cut)| {
+                own.get(&k).cloned().map(|t| opaque_unless_cut(t, cut)).or_else(|| self.textures.decode(k, cut))
+            })
             .collect();
         let billboards =
             self.flats.into_iter().map(|(texture, (bases, size))| BillboardBatch { texture, size, bases }).collect();
@@ -490,27 +504,28 @@ pub fn load_place(arena2: &Path, bake: &PlacesBake, px: i32, py: i32) -> Result<
     let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
     let templates = Templates::new(&all_locations(&maps));
     match place_at(bake, &templates, &blocks, px, py) {
-        // the port's own blocks from the JS's bake (`crate::own`); without it they stand nothing
-        Some((_, grid)) => {
-            let own = OwnBake::load_default()
-                .map_err(|e| {
-                    if crate::own::default_path().exists() {
-                        eprintln!("own blocks not laid: {e}")
-                    }
-                })
-                .ok();
-            lay_grid_with(arena2, &blocks, &grid, own.as_ref()).map(Some)
+        // the port's own blocks, models and pictures, made natively (`crate::own::own_for`)
+        Some((stand, grid)) => {
+            let mut own = crate::own::own_for(&grid.block_names);
+            if let (Stand::Arena { .. }, Some(p)) = (&stand, bake.arena_on(px, py)) {
+                if let Some(t) = templates.arena_template(p) {
+                    let names = &t.exterior.exterior_data.block_names;
+                    makers::townwall::add_town_wall(arena2, &blocks, &grid, names, arena_place_id(p), &mut own)?;
+                }
+            }
+            lay_grid_with(arena2, &blocks, &grid, Some(&own)).map(Some)
         }
         None => Ok(None),
     }
 }
 
-/// A town's grid laid out (locationLayout.js layoutLocation): each cell's block as BLOCKS.BSA serves it (a name that
-/// resolves nowhere, the port's own blocks among them, stands nothing), in the grid's climate.
+/// A town's grid laid out (locationLayout.js layoutLocation): each cell's block as the port's own makers or
+/// BLOCKS.BSA serve it (a name that resolves nowhere stands nothing), in the grid's climate. A walled town's wall
+/// needs its place: `load_place` lays it.
 pub fn lay_grid(arena2: &Path, grid: &TownGrid) -> Result<Built, String> {
     let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
     let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
-    lay_grid_with(arena2, &blocks, grid, None)
+    lay_grid_with(arena2, &blocks, grid, Some(&crate::own::own_for(&grid.block_names)))
 }
 
 /// `lay_grid` with the port's own blocks (`own`) laid where the grid names them.
@@ -670,4 +685,23 @@ pub fn load_interior(arena2: &Path, name: &str, record: usize) -> Result<Built, 
 fn interior_model(b: &mut Builder, id: u32) -> Option<InteriorModel> {
     let mesh = b.model(id).ok()??;
     Some(InteriorModel { lowest_y: interior::lowest_y(&mesh.positions), doors: b.doors(id) })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_a_cut_picture_keeps_its_clear_texels() {
+        let t = |archive: u32, record: u32| SceneTexture {
+            key: TexKey { archive: archive as u16, record: record as u16, frame: 0 },
+            width: 1,
+            height: 1,
+            rgba: vec![9, 9, 9, 0],
+        };
+        let spray = CAPITAL_CUT_RECORDS[0];
+        assert_eq!(opaque_unless_cut(t(CAPITAL_ARCHIVE, 0), false).rgba, [9, 9, 9, 255]);
+        assert_eq!(opaque_unless_cut(t(CAPITAL_ARCHIVE, spray), false).rgba[3], 0);
+        assert_eq!(opaque_unless_cut(t(CAPITAL_ARCHIVE, 0), true).rgba[3], 0);
+    }
 }

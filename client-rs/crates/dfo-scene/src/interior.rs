@@ -256,7 +256,8 @@ fn light_offset(record: u16, h: f64) -> f64 {
     }
 }
 
-/// interiorLightProperties: a light record's range, intensity and colour (DFU's prefab light, 15 m, 1, white, for the rest).
+/// interiorLightProperties: a light record's range, intensity and colour (DFU's prefab light, 15 m, 1, white, for the
+/// rest).
 pub fn interior_light_properties(record: u16) -> (f64, f64, [f64; 3]) {
     let white = [1.0; 3];
     match record {

@@ -1,14 +1,19 @@
 //! The offline viewer: a [`WorldSource`] with no server. It flies the camera where the intents ask (free-fly, no
 //! collision) and walks a few sample mobiles round the entry, so the window is usable before networking lands.
-//! It also stands in for the server behind the screens: a sample character, pack, journal and spellbook, a talk on
-//! Interact, a book on using the sample book, and a trip on a travel request. Nothing here is a game rule: the
-//! answers are samples, so every screen shows something.
+//! It also stands in for the server behind the screens: a sample character in gear, pack, journal, spellbook, guild
+//! and tracked quest, a talk on Interact, a book on using the sample book, a trip on a travel request, a shopkeeper
+//! on Activate (a merchant, then a smith, then a guild hall, in turn), the rollout on Rest (after the level-30
+//! question) and the notice board's traders page on Transport. Nothing here is a game rule: the answers are samples,
+//! so every screen shows something.
 
 use dfo_audio::songs::Playlist;
 use dfo_intent::{
-    Event, Hud, Intent, Item, Mobile, MobileAnim, MobileKind, MoveKeys, Place, Player, Pose, Skill, Spell, Talk,
-    WorldSource, WorldView,
+    Event, Guild, GuildAsk, GuildWare, Hud, Intent, Item, LevelAsk, LevelRow, LevelUp, Look, Mobile, MobileAnim,
+    MobileKind, MoveKeys, Place, Player, Pose, Prompt, Shop, ShopAsk, ShopKind, Skill, Spell, Talk, Tracker, Trade,
+    TradeAsk, TradeKind, Trader, Vendor, VendorAsk, VendorPiece, WorldSource, WorldView,
 };
+
+use crate::screens::Screen;
 
 /// Metres a second; Run is four times it.
 pub const SPEED: f32 = 6.0;
@@ -25,11 +30,35 @@ const CIRCLE: f32 = 0.8;
 /// The sample book's item id, and the book it opens.
 pub const BOOK_ITEM: u64 = 7;
 const BOOK_FILE: &str = "BOK00000.TXT";
+/// The level-30 question's id.
+const PVP_ASK: u32 = 30;
+/// The sample traders' clock (server seconds).
+const NOW: f64 = 1_000_000.0;
+/// A sample basket's price a piece.
+const PIECE_PRICE: i64 = 25;
+
+/// A worn piece's look: (group, template, archive, record, variants, draw order, material, slot).
+type LookRow = (u8, i32, i32, i32, i32, i32, i32, i32);
+
+/// A worn piece's look from its row.
+fn look((group, template, archive, record, variants, draw_order, material, slot): LookRow) -> Look {
+    Look { group, template, archive, record, variants, draw_order, material, slot, ..Look::default() }
+}
 
 /// The sample character: a Breton spellsword with a little in the pack (the icons are the item templates' pictures).
 pub(crate) fn sample_player() -> Player {
-    let item =
-        |id, name: &str, tab, icon, weight, worn| Item { id, name: name.into(), tab, icon, stack: 1, weight, worn };
+    let item = |id, name: &str, tab, icon, weight, worn| Item {
+        id,
+        name: name.into(),
+        tab,
+        icon,
+        stack: 1,
+        weight,
+        worn,
+        look: None,
+    };
+    // The worn ones: an iron cuirass and greaves, a cloak, a longsword and a kite shield.
+    let wear = |it: Item, l: LookRow| Item { worn: Some(l.7 as u8), look: Some(look(l)), ..it };
     let skill = |name: &str, value, page| Skill { name: name.into(), value, page };
     let pair = |a: &str, b: &str| (a.to_string(), b.to_string());
     Player {
@@ -55,9 +84,12 @@ pub(crate) fn sample_player() -> Player {
             skill("Swimming", 14, 4),
         ],
         items: vec![
-            item(1, "Longsword", 0, (234, 12), 5.0, None),
+            wear(item(1, "Longsword", 0, (234, 12), 5.0, None), (3, 120, 234, 12, 0, 100, 3, 19)),
             item(2, "Dagger", 0, (234, 5), 1.5, None),
-            item(3, "Cuirass", 0, (245, 3), 12.0, None),
+            wear(item(3, "Cuirass", 0, (245, 3), 12.0, None), (2, 102, 245, 3, 5, 50, 0x200, 18)),
+            wear(item(8, "Greaves", 0, (245, 10), 9.0, None), (2, 104, 245, 10, 7, 30, 0x200, 23)),
+            wear(item(9, "Cloak", 2, (239, 21), 2.0, None), (0, 154, 239, 21, 6, 90, 0, 14)),
+            wear(item(10, "Kite Shield", 0, (245, 35), 8.0, None), (2, 111, 245, 35, 0, 110, 0x200, 21)),
             item(4, "Ring", 1, (216, 4), 0.1, Some(4)),
             item(5, "Torch", 2, (210, 6), 1.0, None),
             item(6, "Ruby", 3, (254, 0), 0.1, None),
@@ -69,12 +101,128 @@ pub(crate) fn sample_player() -> Player {
         ],
         notes: vec![vec!["Buy a better shield.".into()], vec!["Ask about Lysandus.".into()]],
         spells: vec![
-            Spell { name: "Fireball".into(), cost: 18, effects: vec![pair("Damage", "Health")] },
-            Spell { name: "Heal".into(), cost: 9, effects: vec![pair("Heal", "Health")] },
-            Spell { name: "Levitate".into(), cost: 50, effects: vec![pair("Levitate", "")] },
-            Spell { name: "Light".into(), cost: 5, effects: vec![pair("Light", "")] },
+            spell("Fireball", 18, pair("Damage", "Health"), (12, 3, 0)),
+            spell("Heal", 9, pair("Heal", "Health"), (5, 0, 4)),
+            spell("Levitate", 50, pair("Levitate", ""), (30, 0, 4)),
+            spell("Light", 5, pair("Light", ""), (8, 0, 4)),
         ],
-        talk: None,
+        guild: Some(sample_guild()),
+        tracker: Some(Tracker {
+            title: "The Rusty Relic".into(),
+            main: true,
+            pinned: true,
+            opening: "Meet Lady Brisienna at the Rusty Relic.".into(),
+            place: "Daggerfall, Daggerfall".into(),
+            time: "Main Quest - 2 days left".into(),
+            ..Tracker::default()
+        }),
+        ..Player::default()
+    }
+}
+
+fn spell(name: &str, cost: i32, effect: (String, String), (icon, target, element): (u16, u8, u8)) -> Spell {
+    Spell { name: name.into(), cost, effects: vec![effect], icon, target, element }
+}
+
+fn sample_guild() -> Guild {
+    let ware = |name: &str, price: &str, held: bool, why: Option<&str>| GuildWare {
+        key: name.into(),
+        name: name.into(),
+        for_hall: !held,
+        state: if held { "You own this.".into() } else { "The guild owns 0 of 1. 0 set down.".into() },
+        price: price.into(),
+        held,
+        why: why.map(String::from),
+    };
+    Guild {
+        name: "The Iron Oath".into(),
+        shop_open: true,
+        marks: 120,
+        guild_marks: 900,
+        wares: vec![
+            ware("Banner of the Oath", "300 marks", false, None),
+            ware("Oak Table", "80 marks", false, Some("Your rank may not buy hall furniture.")),
+            ware("Guild Tabard", "40 marks", true, None),
+        ],
+        rank_names: vec!["Guildmaster".into(), "Warden".into(), "Member".into()],
+        rank_counts: vec![1, 2, 5],
+        master: true,
+        powers: vec![("invite".into(), "Invite members".into(), vec![true, true, false])],
+        can_add_rank: true,
+        can_remove_rank: true,
+        requests: vec!["Mara asks to join.".into()],
+        can_answer: true,
+        logo_state: "The guild has no logo yet.".into(),
+        logo_send: true,
+        ..Guild::default()
+    }
+}
+
+/// The sample shops in the order Activate opens them.
+fn sample_shop(n: usize) -> Shop {
+    let kind = match n % 3 {
+        0 => ShopKind::Merchant { service: "Sell".into() },
+        1 => ShopKind::Repair,
+        _ => ShopKind::Hall {
+            member: true,
+            service: "Training".into(),
+            key: Some('T'),
+            reforge: true,
+            lift: false,
+            heal_curse: true,
+        },
+    };
+    let rows = n.is_multiple_of(3);
+    Shop { kind, portal: rows.then(|| "Portal Stone".into()), wardrobe: rows.then(|| "Wardrobe".into()) }
+}
+
+fn sample_trade(mode: TradeKind) -> Trade {
+    let ware = |id, name: &str, icon| Item { id, name: name.into(), icon, stack: 1, weight: 5.0, ..Item::default() };
+    let remote = match mode {
+        TradeKind::Buy => vec![
+            ware(101, "Steel Longsword", (234, 12)),
+            ware(102, "Steel Dagger", (234, 5)),
+            ware(103, "Chain Cuirass", (245, 3)),
+        ],
+        _ => Vec::new(),
+    };
+    Trade { mode, remote, ..Trade::default() }
+}
+
+fn sample_vendor() -> Vendor {
+    let piece = |name: &str, price, at| VendorPiece { name: name.into(), price, at };
+    Vendor {
+        now: NOW,
+        traders: vec![Trader {
+            town: "Daggerfall".into(),
+            pieces: vec![
+                piece("Dwarven Longsword", 900, NOW + 3.0 * 86_400.0),
+                piece("Silver Ring", 140, NOW + 5.0 * 3600.0),
+            ],
+        }],
+        sold: vec![piece("Elven Dagger", 380, NOW - 2.0 * 3600.0)],
+        takings: 380,
+        region: "Daggerfall".into(),
+        ..Vendor::default()
+    }
+}
+
+fn sample_level_up(level: i32) -> LevelUp {
+    let names = ["Strength", "Intelligence", "Willpower", "Agility", "Endurance", "Personality", "Speed", "Luck"];
+    let row = |(i, n): (usize, &&str)| LevelRow {
+        label: n.to_string(),
+        value: 50 + i as i32,
+        live: 50 + i as i32,
+        can_raise: true,
+        ..LevelRow::default()
+    };
+    LevelUp {
+        crown: format!("You have risen to level {}", level + 1),
+        rows: names.iter().enumerate().map(row).collect(),
+        pool: 3,
+        vitals: vec![("Health".into(), "+9".into()), ("Magicka".into(), "+4".into())],
+        ribbon: vec!["Long Blade 42 -> 43".into()],
+        ..LevelUp::default()
     }
 }
 
@@ -85,6 +233,15 @@ fn sample_talk() -> Talk {
         options: vec!["Where am I?".into(), "Any news?".into(), "Goodbye.".into()],
     }
 }
+/// The level-30 question the rollout waits on.
+fn pvp_question() -> Prompt {
+    Prompt {
+        id: PVP_ASK,
+        rows: vec!["You can now fight other players.".into(), "Take part in PvP?".into()],
+        yes_no: true,
+    }
+}
+
 const REPLIES: [&str; 2] = [
     "You stand in the Iliac Bay, friend, where every road leads to trouble.",
     "They say a band of brigands waits by the old bridge at night.",
@@ -100,6 +257,10 @@ pub struct OfflineViewer {
     homes: Vec<[f32; 3]>,
     events: Vec<Event>,
     player: Player,
+    /// The shops Activate has opened so far.
+    shops: usize,
+    /// The sample mobiles walk (off for clean shots of a place).
+    mobiles: bool,
 }
 
 impl OfflineViewer {
@@ -126,6 +287,37 @@ impl OfflineViewer {
             homes: Vec::new(),
             events: Vec::new(),
             player: sample_player(),
+            shops: 0,
+            mobiles: true,
+        }
+    }
+
+    /// The viewer with no sample mobiles.
+    pub fn without_mobiles(mut self) -> OfflineViewer {
+        self.mobiles = false;
+        self
+    }
+
+    /// Open `screen`'s sample state at once, as the server would (for `--screen` snapshots).
+    pub fn stage(&mut self, screen: Screen) {
+        let p = &mut self.player;
+        match screen {
+            Screen::Merchant => p.shop = Some(sample_shop(0)),
+            Screen::Repair => p.shop = Some(sample_shop(1)),
+            Screen::Hall => p.shop = Some(sample_shop(2)),
+            Screen::Trade => p.trade = Some(sample_trade(TradeKind::Buy)),
+            Screen::Vendor => p.vendor = Some(sample_vendor()),
+            Screen::LevelUp => p.level_up = Some(sample_level_up(p.level)),
+            Screen::Prompt => p.prompt = Some(pvp_question()),
+            _ => {}
+        }
+    }
+
+    /// The sample basket's price, as the server would set it.
+    fn price(&mut self) {
+        if let Some(t) = &mut self.player.trade {
+            t.cost = t.remote.len() as i64 * PIECE_PRICE;
+            t.offer = vec![format!("The price is {} gold.", t.cost), "Agreed?".into()];
         }
     }
 
@@ -148,7 +340,12 @@ impl OfflineViewer {
             Intent::Equip { item } => {
                 let taken: Vec<u8> = self.player.items.iter().filter_map(|i| i.worn).collect();
                 let free = (0..12).find(|s| !taken.contains(s));
-                if let (Some(slot), Some(it)) = (free, self.item(item)) {
+                // A body piece goes to its own slot, whatever stood there going back to the pack.
+                let own = self.item(item).and_then(|i| i.look.as_ref()).map(|l| l.slot as u8);
+                if let Some(slot) = own {
+                    self.player.items.iter_mut().filter(|i| i.worn == Some(slot)).for_each(|i| i.worn = None);
+                }
+                if let (Some(slot), Some(it)) = (own.or(free), self.item(item)) {
                     it.worn = Some(slot);
                     let text = format!("You equip the {}.", it.name);
                     self.say(text);
@@ -182,7 +379,146 @@ impl OfflineViewer {
             Intent::Travel { px, py } => {
                 self.view.place = Some(Place::Exterior { px, py, region: String::new(), location: String::new() });
             }
+            Intent::Activate => {
+                self.player.shop = Some(sample_shop(self.shops));
+                self.shops += 1;
+            }
+            Intent::Rest => self.player.prompt = Some(pvp_question()),
+            Intent::Transport => self.player.vendor = Some(sample_vendor()),
+            Intent::Answer { id, yes } => {
+                self.player.prompt = None;
+                if id == PVP_ASK {
+                    self.say(if yes { "You will take part in PvP." } else { "You stay out of PvP." }.into());
+                    self.player.level_up = Some(sample_level_up(self.player.level));
+                }
+            }
+            Intent::Shop(a) => self.shop(a),
+            Intent::Trade(a) => self.trade(a),
+            Intent::Guild(a) => self.guild(a),
+            Intent::Vendor(a) => self.vendor(a),
+            Intent::LevelUp(a) => self.level_up(a),
             _ => {} // nothing to strike or cast offline
+        }
+    }
+
+    fn shop(&mut self, a: ShopAsk) {
+        let mode = match a {
+            ShopAsk::Exit => {
+                self.player.shop = None;
+                return;
+            }
+            ShopAsk::Service | ShopAsk::Sell => TradeKind::Sell,
+            ShopAsk::Repair => TradeKind::Repair,
+            ShopAsk::Talk => {
+                self.player.talk = Some(sample_talk());
+                return;
+            }
+            other => {
+                self.say(format!("Offline: {other:?} is the server's."));
+                return;
+            }
+        };
+        self.player.trade = Some(sample_trade(mode));
+        self.price();
+    }
+
+    fn trade(&mut self, a: TradeAsk) {
+        let Some(t) = &mut self.player.trade else { return };
+        match a {
+            TradeAsk::Pick { item, remote: false } => {
+                if let Some(at) = self.player.items.iter().position(|i| i.id == item) {
+                    t.remote.push(self.player.items.remove(at));
+                }
+            }
+            TradeAsk::Pick { item, remote: true } => {
+                if let Some(at) = t.remote.iter().position(|i| i.id == item) {
+                    self.player.items.push(t.remote.remove(at));
+                }
+            }
+            TradeAsk::Clear => self.player.items.append(&mut t.remote),
+            TradeAsk::Confirm => {
+                let (cost, mode) = (t.cost, t.mode);
+                self.player.gold += if mode == TradeKind::Buy { -cost } else { cost };
+                t.remote.clear();
+                self.say(format!("Done: {cost} gold."));
+            }
+            TradeAsk::Steal => self.say("Offline: nobody to steal from.".into()),
+            TradeAsk::Close => {
+                // The staged pieces go back to the pack.
+                self.player.items.append(&mut t.remote);
+                self.player.trade = None;
+            }
+        }
+        self.price();
+    }
+
+    fn guild(&mut self, a: GuildAsk) {
+        let Some(g) = &mut self.player.guild else { return };
+        g.foot = match a {
+            GuildAsk::Buy(k) => format!("You bought the {k}."),
+            GuildAsk::RenameRank { rank, name } => {
+                if let Some(n) = g.rank_names.get_mut(rank) {
+                    *n = name.clone();
+                }
+                format!("The rank is now {name}.")
+            }
+            other => format!("Offline: {other:?} is the guild service's."),
+        };
+    }
+
+    fn vendor(&mut self, a: VendorAsk) {
+        let Some(v) = &mut self.player.vendor else { return };
+        match a {
+            VendorAsk::Close => self.player.vendor = None,
+            VendorAsk::Collect => {
+                self.player.gold += v.takings;
+                v.takings = 0;
+            }
+            VendorAsk::TakeBack { trader, piece } => {
+                if let Some(t) = v.traders.get_mut(trader).filter(|t| piece < t.pieces.len()) {
+                    t.pieces.remove(piece);
+                }
+            }
+            VendorAsk::Search(q) => {
+                let hit = VendorPiece { name: format!("{q} (sample)"), price: 120, at: 0.0 };
+                v.hits = vec![(hit, "Wayrest".into(), false)];
+                v.query = q;
+            }
+            VendorAsk::Region(d) => v.region = if d < 0 { "Wayrest".into() } else { "Sentinel".into() },
+            VendorAsk::Waypoint(i) => {
+                v.waypoint = v.hits.get(i).map(|h| h.1.clone());
+                v.hits.iter_mut().enumerate().for_each(|(j, h)| h.2 = j == i);
+            }
+            VendorAsk::ClearWaypoint => {
+                v.waypoint = None;
+                v.hits.iter_mut().for_each(|h| h.2 = false);
+            }
+        }
+    }
+
+    fn level_up(&mut self, a: LevelAsk) {
+        let Some(l) = &mut self.player.level_up else { return };
+        match a {
+            LevelAsk::Raise(i) if l.pool > 0 => {
+                if let Some(r) = l.rows.get_mut(i) {
+                    (r.value, r.delta, r.can_lower) = (r.value + 1, r.delta + 1, true);
+                    l.pool -= 1;
+                }
+            }
+            LevelAsk::Lower(i) => {
+                if let Some(r) = l.rows.get_mut(i).filter(|r| r.delta > 0) {
+                    (r.value, r.delta) = (r.value - 1, r.delta - 1);
+                    r.can_lower = r.delta > 0;
+                    l.pool += 1;
+                }
+            }
+            LevelAsk::Ascend => {
+                self.player.level_up = None;
+                self.player.level += 1;
+                let text = format!("You are now level {}.", self.player.level);
+                self.events.push(Event::LevelNotice(vec!["Level up".into(), text]));
+            }
+            LevelAsk::Raise(_) => {}
         }
     }
 
@@ -224,7 +560,7 @@ impl OfflineViewer {
 impl WorldSource for OfflineViewer {
     fn tick(&mut self, dt: f64, intents: &[Intent]) {
         for i in intents {
-            match *i {
+            match i.clone() {
                 Intent::Move(k) => self.keys = k,
                 Intent::Look { yaw, pitch } => {
                     self.view.pose.yaw = yaw;
@@ -264,6 +600,9 @@ impl WorldSource for OfflineViewer {
         if walkers {
             kinds.push(MobileKind::Person { archive: dfo_mobiles::person_archive("Breton", false, 0) });
         }
+        if !self.mobiles {
+            kinds.clear();
+        }
         let (sy, cy) = (at.yaw.sin(), at.yaw.cos());
         let n = kinds.len() as f32;
         self.homes = (0..kinds.len())
@@ -298,6 +637,7 @@ impl WorldSource for OfflineViewer {
             Place::Block { name } | Place::Interior { block: name, .. } => name.clone(),
         };
         self.events.push(Event::Notice(format!("Offline viewer: {name}.")));
+        self.events.push(Event::Herald(vec!["New quest".into(), "Rats in Privateer's Hold".into()]));
     }
 }
 
@@ -328,7 +668,7 @@ mod tests {
             let d = ((w[0][0] - w[1][0]).powi(2) + (w[0][2] - w[1][2]).powi(2)).sqrt();
             assert!(d - 2.0 * CIRCLE > 1.39, "homes {d} m apart");
         }
-        assert!(matches!(v.drain_events()[..], [Event::Notice(_)]));
+        assert!(matches!(v.drain_events()[..], [Event::Notice(_), Event::Herald(_)]));
         assert!(v.drain_events().is_empty());
         assert_eq!(v.view().music.as_deref(), Some("DUNGEON.HMI"));
     }
@@ -347,7 +687,7 @@ mod tests {
     fn w_flies_forward_and_d_to_the_right() {
         let mut v = arrived();
         let fwd = Intent::Move(MoveKeys { forward: true, ..MoveKeys::default() });
-        v.tick(1.0, &[fwd]);
+        v.tick(1.0, std::slice::from_ref(&fwd));
         assert!((v.view().pose.eye[2] - (20.0 + SPEED)).abs() < 1e-4);
         // The keys hold between ticks only as the intents say: an empty tick keeps the last keys.
         v.tick(1.0, &[]);

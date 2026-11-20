@@ -502,6 +502,8 @@ dependencies = [
  "dfo-ui",
  "dfo-video",
  "png",
+ "serde",
+ "serde_json",
  "winit",
 ]
 
@@ -610,6 +612,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-mw"
+version = "0.1.0"
+dependencies = [
+ "dfo-render",
+ "png",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-net"
 version = "0.1.0"
 dependencies = [
@@ -654,6 +666,7 @@ version = "0.1.0"
 dependencies = [
  "dfo-assets",
  "dfo-render",
+ "libm",
  "png",
  "serde",
  "serde_json",

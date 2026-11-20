@@ -1,0 +1,18 @@
+[package]
+name = "dfo-mw"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "Morrowind-format readers ported from src/formats/morrowind: BSA, ESM, NIF, DDS, keys, skins, character assembly. Display data only."
+
+[dependencies]
+# Serialize on the decoded records: the conformance tests compare them as canonical JSON with the JS.
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+# The render_nif example draws a fixture NIF offscreen.
+dfo-render = { path = "../dfo-render" }
+png = "0.18"
+# Exact float parsing: the fixtures hold JS doubles that must read back bit for bit.
+serde_json = { workspace = true, features = ["float_roundtrip"] }

@@ -16,7 +16,7 @@ use crate::msgbox::{
 };
 use crate::native::{draw_img_crop, draw_rect, Metrics, DEFAULT_TEXT_COLOR};
 use crate::text::{draw_text, shadow_text, Font, Label};
-use crate::{Quad, Quads, FULL_UV, WHITE};
+use crate::Quads;
 
 /// `SPELLBOOK_RECTS`, panel-relative (x, y, w, h).
 pub mod rects {
@@ -95,6 +95,51 @@ pub struct SpellIcons {
     pub spell: Option<Art>,
     pub target: Option<Art>,
     pub element: Option<Art>,
+    /// Each icon's source rect in its picture's pixels (spell, target, element); none draws the whole picture.
+    pub src: [Option<[f64; 4]>; 3],
+}
+
+/// `classicSpellIconsRowCount`, SpellIconCollection.SpellIconCount and the MASK04I0 icon sizes (spellIcons.js).
+pub const SPELL_ICON_ROW_COUNT: i32 = 20;
+pub const SPELL_ICON_COUNT: i32 = 69;
+pub const TARGET_ICON_W: f64 = 24.0;
+pub const ELEMENT_ICON_W: f64 = 16.0;
+pub const ICON_H: f64 = 16.0;
+/// The two icon sheets.
+pub const ICON_SHEET: &str = "ICON00I0.IMG";
+pub const MASK_SHEET: &str = "MASK04I0.IMG";
+
+/// `spellIconRect`: icon `index` on ICON00I0 (the square side is the sheet's width / 20), none past the 69.
+pub fn spell_icon_rect(sheet_w: f64, index: i32) -> Option<[f64; 4]> {
+    if !(0..SPELL_ICON_COUNT).contains(&index) {
+        return None;
+    }
+    let dim = (sheet_w / SPELL_ICON_ROW_COUNT as f64).trunc();
+    Some([(index % SPELL_ICON_ROW_COUNT) as f64 * dim, (index / SPELL_ICON_ROW_COUNT) as f64 * dim, dim, dim])
+}
+
+/// `targetIconRect`: the five target icons down MASK04I0's left.
+pub fn target_icon_rect(target_type: i32) -> [f64; 4] {
+    [0.0, target_type.clamp(0, 4) as f64 * ICON_H, TARGET_ICON_W, ICON_H]
+}
+
+/// `elementIconRect`: the five element icons down MASK04I0's right.
+pub fn element_icon_rect(element_type: i32) -> [f64; 4] {
+    [TARGET_ICON_W, element_type.clamp(0, 4) as f64 * ICON_H, ELEMENT_ICON_W, ICON_H]
+}
+
+impl SpellIcons {
+    /// The selected spell's three icons cut from the two sheets (`drawSpellIcon`, `drawTargetIcon`,
+    /// `drawElementIcon`). A spell icon past the 69 leaves its panel black, as GetSpellIcon's null does.
+    pub fn from_sheets(icons: Option<Art>, mask: Option<Art>, spell_icon: i32, target: i32, element: i32) -> Self {
+        let spell_src = icons.and_then(|a| spell_icon_rect(a.w, spell_icon));
+        SpellIcons {
+            spell: icons.filter(|_| spell_src.is_some()),
+            target: mask,
+            element: mask,
+            src: [spell_src, Some(target_icon_rect(target)), Some(element_icon_rect(element))],
+        }
+    }
 }
 
 /// What a press asks of the caller. Sounds are the JS's: ButtonClick on Close in buy mode and on a box's answer,
@@ -456,16 +501,18 @@ impl Spellbook {
             shadow_text(out, font, &pts, m, PANEL_X + LABEL_POINTS.0, PANEL_Y + LABEL_POINTS.1, alt);
         }
         if let Some(s) = spell {
-            for (r, icon) in [
+            for ((r, icon), src) in [
                 (rects::SPELL_ICON, icons.spell),
                 (rects::TARGET_ICON, icons.target),
                 (rects::ELEMENT_ICON, icons.element),
-            ] {
+            ]
+            .into_iter()
+            .zip(icons.src)
+            {
                 let d = [PANEL_X + r[0], PANEL_Y + r[1], r[2], r[3]];
                 draw_rect(out, m, d[0], d[1], d[2], d[3], [0.0, 0.0, 0.0, 1.0]);
                 if let Some(a) = icon {
-                    let q = (m.ox + d[0] * m.s, m.oy + d[1] * m.s, d[2] * m.s, d[3] * m.s);
-                    out.push(Quad { tex: Some(a.tex), x: q.0, y: q.1, w: q.2, h: q.3, uv: FULL_UV, color: WHITE });
+                    draw_img_crop(out, a, m, src.unwrap_or([0.0, 0.0, a.w, a.h]), d);
                 }
             }
             for (slot, [ex, ey, ew, _]) in rects::EFFECT.iter().copied().enumerate() {

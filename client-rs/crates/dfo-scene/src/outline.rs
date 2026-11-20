@@ -1,5 +1,6 @@
 //! A town past the Bay's outline (src/world/townOutline.js, its noise from townShape.js `shapeWander`): the cells of
-//! its template's grid it keeps, the rest laid as the open cell ([`TOWN_OUTLINE_BLOCK`]), a walled template's south-west
+//! its template's grid it keeps, the rest laid as the open cell ([`TOWN_OUTLINE_BLOCK`]), a walled template's
+//! south-west
 //! cell its wall's carrier ([`town_wall_block_name`]).
 
 use std::collections::{HashMap, HashSet};
@@ -182,7 +183,8 @@ fn pieces(keep: &[u8], w: usize, h: usize) -> Vec<Vec<usize>> {
     out
 }
 
-/// wholeOutline: `keep` given back a cell of each kind it left out (the one nearest the grid's centre), then joined into
+/// wholeOutline: `keep` given back a cell of each kind it left out (the one nearest the grid's centre), then joined
+/// into
 /// one piece by shortest ways (never through a wall's cell).
 pub fn whole_outline(
     mut keep: Vec<u8>,
@@ -365,7 +367,8 @@ pub fn outline_names(
         .collect()
 }
 
-/// wallBayCity: a Bay city ringed by Daggerfall's own wall blocks (WALLAA00-11) and nothing else has its ring cells laid
+/// wallBayCity: a Bay city ringed by Daggerfall's own wall blocks (WALLAA00-11) and nothing else has its ring cells
+/// laid
 /// open, its south-west corner its wall's carrier; any other grid as it is.
 pub fn wall_bay_city(names: &[String], w: usize, h: usize, map_id: u32) -> Vec<String> {
     let classic_wall = |n: &str| {

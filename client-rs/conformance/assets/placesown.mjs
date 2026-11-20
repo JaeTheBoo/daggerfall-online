@@ -25,8 +25,8 @@ import { outlineTownLocation, installTownOutline, townOutlineBlockJson } from '.
 import { standTownWall } from '../../../src/world/townWalls.js';
 import { townClimateAt } from '../../../src/world/urban/townLook.js';
 import { installWorldDataReplacement } from '../../../src/formats/worldData/worldDataReplacement.js';
-import { installCapitals } from '../../../src/world/capitalModels.js';
-import { installUrbanArt } from '../../../src/world/urban/urbanArt.js';
+import { installCapitals, capitalArt } from '../../../src/world/capitalModels.js';
+import { installUrbanArt, urbanPictures } from '../../../src/world/urban/urbanArt.js';
 import { customModelFor, isClimateFreeModel } from '../../../src/world/customModels.js';
 import { layoutRmbBlock } from '../../../src/world/rmbLayout.js';
 import { collectBlockFlats } from '../../../src/world/rmbFlats.js';
@@ -203,6 +203,10 @@ export default async function (arena2) {
     for (const b of bin) { blob.set(b, at); at += b.byteLength; }
     writeFileSync(path.replace(/\.json$/, '.bin'), blob);
     writeFileSync(path, JSON.stringify({ version: VERSION, places, blocks: own, models, textures }));
+    // every painted picture's texels (rows bottom-up), baked or not: the native painters' reference (tests/makers.rs)
+    fixture.painted = {};
+    for (const [archive, set] of [[38400, capitalArt()], [38500, urbanPictures()]])
+      for (const [record, pic] of set) { const c = toColor32(pic); fixture.painted[`${archive}_${record}`] = [c.width, c.height, fnv(Uint8Array.from(c.colors))]; }
     fixture.counts = { blocks: Object.keys(own).length, models: Object.keys(models).length, textures: Object.keys(textures).length, bytes: binLen };
     return fixture;
   } finally {

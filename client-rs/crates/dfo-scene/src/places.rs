@@ -1,5 +1,6 @@
 //! The places past the Bay by world pixel, in `_locationToBuild`'s order (scenes/tamrielPlacesHost.js): a capital's
-//! slice, an Arena place, the countryside's. Each is its template's grid (a capital's its plan's), cloned onto its pixel,
+//! slice, an Arena place, the countryside's. Each is its template's grid (a capital's its plan's), cloned onto its
+//! pixel,
 //! outlined (`crate::outline`), in its pixel's climate and its province's town look.
 //!
 //! **Departure:** the world's roll (what stands where) needs the Tamriel trace, the Ghostfence and the continent's
@@ -177,7 +178,8 @@ const ARENA_PLACE_SALT: u32 = 0xa7;
 const ARENA_PLACE_BASE: u32 = 500000;
 const PLACES_PER_PROVINCE: u32 = 48;
 
-/// countryOrdinal: a pixel's ordinal on the country grid (Bay pixel + (1024, 1024), 2^13 wide, 2^12 high), or None off it.
+/// countryOrdinal: a pixel's ordinal on the country grid (Bay pixel + (1024, 1024), 2^13 wide, 2^12 high), or None off
+/// it.
 pub fn country_ordinal(px: i32, py: i32) -> Option<u32> {
     let (x, y) = (px as i64 + 1024, py as i64 + 1024);
     ((0..1 << 13).contains(&x) && (0..4096).contains(&y)).then_some(((y << 13) | x) as u32)
@@ -468,7 +470,8 @@ fn capital_cell_name(kind: char, tag: &str, cx: usize, r: usize) -> String {
     format!("TES{kind}{tag}{}{}.RMB", radix36(r), radix36(cx))
 }
 
-/// dryKinds: an inland capital's wet kinds kept to their blocks whose ground holds fewer than WET_TILES water tiles (the
+/// dryKinds: an inland capital's wet kinds kept to their blocks whose ground holds fewer than WET_TILES water tiles
+/// (the
 /// list whole where none of it is dry).
 fn dry_kinds(names: &BTreeMap<String, Vec<String>>, blocks: &BlocksFile) -> BTreeMap<String, Vec<String>> {
     let mut out = names.clone();
@@ -489,7 +492,8 @@ fn dry_kinds(names: &BTreeMap<String, Vec<String>>, blocks: &BlocksFile) -> BTre
     out
 }
 
-/// A capital's slice `s` laid out by its plan (synthesizeCapitalLocation, capitalBlockNames): its eight rows of the plan,
+/// A capital's slice `s` laid out by its plan (synthesizeCapitalLocation, capitalBlockNames): its eight rows of the
+/// plan,
 /// the grid's rows from the south, each classic cell a city block of its kind off the cell's hash; None where a kind
 /// has no block (nor its fallbacks). The Imperial City's slice: an 8 x 8 of its own blocks, none of them BLOCKS.BSA's.
 pub fn capital_grid(

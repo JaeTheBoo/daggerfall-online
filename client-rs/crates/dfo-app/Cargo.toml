@@ -18,6 +18,8 @@ dfo-video = { path = "../dfo-video" }
 dfo-hosts = { path = "../dfo-hosts" }
 winit = "0.30"
 png = "0.18"
+serde.workspace = true
+serde_json.workspace = true
 
 [features]
 # Sound on the default output device (dfo-audio's cpal output); without it the engine is fed but silent.

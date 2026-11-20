@@ -1,0 +1,3316 @@
+[
+ {
+  "item": "preset:graphics",
+  "key": "preset:graphics",
+  "label": "Graphics",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "Video/FieldOfView",
+  "key": "Video/FieldOfView",
+  "label": "Field Of View",
+  "help": "The observable world that is seen at any given moment",
+  "kind": "number",
+  "default": "65",
+  "number": {
+   "min": 60,
+   "max": 120,
+   "step": 5,
+   "coarse": 20,
+   "format": "deg"
+  }
+ },
+ {
+  "item": "feat:render-scale",
+  "key": "pref:renderScale",
+  "label": "Render scale",
+  "help": "Draws the world at a lower resolution and scales it up to fit; menus and the HUD stay sharp. Try 75% if the outdoors run slow on a big or high-resolution screen. Retro Picture Mode replaces this while it is on.",
+  "kind": "enum",
+  "default": "1",
+  "encode": "token",
+  "values": [
+   "1",
+   "0.85",
+   "0.75",
+   "0.67",
+   "0.5"
+  ],
+  "words": [
+   "100%",
+   "85%",
+   "75%",
+   "67%",
+   "50%"
+  ]
+ },
+ {
+  "item": "Video/TargetFrameRate",
+  "key": "Video/TargetFrameRate",
+  "label": "Frame Rate Cap",
+  "help": "The most frames a second the game draws. Off lets your screen set the pace. In the desktop app with Wait For Screen Refresh off, Off still holds the game at 300 frames a second.",
+  "kind": "number",
+  "default": "0",
+  "number": {
+   "min": 0,
+   "max": 300,
+   "step": 1,
+   "coarse": 3,
+   "format": "fps",
+   "stops": [
+    0,
+    30,
+    45,
+    60,
+    75,
+    90,
+    120,
+    144,
+    165,
+    240,
+    300
+   ],
+   "off_below": 30
+  }
+ },
+ {
+  "item": "Video/VSync",
+  "key": "Video/VSync",
+  "label": "Wait For Screen Refresh",
+  "help": "",
+  "kind": "blocked",
+  "default": "True",
+  "blocked": "the browser always waits for the screen refresh",
+  "readout": "always"
+ },
+ {
+  "item": "port:graphicsBackend",
+  "key": "port:graphicsBackend",
+  "label": "Graphics backend",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "port:showFps",
+  "key": "port:showFps",
+  "label": "FPS counter",
+  "help": "Frame rate in the top-right corner.",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "Video/Fullscreen",
+  "key": "Video/Fullscreen",
+  "label": "Fullscreen",
+  "help": "Enable fullscreen",
+  "kind": "blocked",
+  "default": "True",
+  "blocked": "your browser controls fullscreen",
+  "readout": "browser"
+ },
+ {
+  "item": "Video/ExclusiveFullscreen",
+  "key": "Video/ExclusiveFullscreen",
+  "label": "Exclusive Fullscreen",
+  "help": "Enable exclusive fullscreen",
+  "kind": "blocked",
+  "default": "False",
+  "blocked": "your browser controls fullscreen",
+  "readout": "browser"
+ },
+ {
+  "item": "Video/ResolutionWidth",
+  "key": "Video/ResolutionWidth",
+  "label": "Screen Width",
+  "help": "Screen resolution",
+  "kind": "blocked",
+  "default": "1920",
+  "blocked": "the game fills your browser window",
+  "readout": "your window"
+ },
+ {
+  "item": "Video/ResolutionHeight",
+  "key": "Video/ResolutionHeight",
+  "label": "Screen Height",
+  "help": "Screen resolution",
+  "kind": "blocked",
+  "default": "1080",
+  "blocked": "the game fills your browser window",
+  "readout": "your window"
+ },
+ {
+  "item": "Video/QualityLevel",
+  "key": "Video/QualityLevel",
+  "label": "Detail Level",
+  "help": "General graphic quality",
+  "kind": "enum",
+  "default": "5",
+  "values": [
+   "Fastest",
+   "Fast",
+   "Simple",
+   "Good",
+   "Beautiful",
+   "Fantastic"
+  ],
+  "encode": "index",
+  "words": [
+   "Fastest",
+   "Fast",
+   "Simple",
+   "Good",
+   "Beautiful",
+   "Fantastic"
+  ]
+ },
+ {
+  "item": "Video/RunInBackground",
+  "key": "Video/RunInBackground",
+  "label": "Keep Running In Background",
+  "help": "Should the game keep running when it loses focus",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "feat:land-view-distance",
+  "key": "pref:landViewDistance",
+  "label": "Land view distance",
+  "help": "How far the land around you is drawn, in map squares: up to 6 with the enhanced outdoors, and up to 4 on the classic UI or with the outdoors off.",
+  "kind": "blocked",
+  "default": "5",
+  "blocked": "This setting is not in this client yet."
+ },
+ {
+  "item": "Experimental/TerrainDistance",
+  "key": "Experimental/TerrainDistance",
+  "label": "Land View Distance",
+  "help": "Maximum distance of active terrains from player position",
+  "kind": "text",
+  "default": "3"
+ },
+ {
+  "item": "feat:ground-sharpness",
+  "key": "pref:groundSharpness",
+  "label": "Ground sharpness",
+  "help": "How sharp the ground looks into the distance. Off is the cheapest and blurs far ground; Maximum is the sharpest. Turn it down if the outdoors run slow.",
+  "kind": "enum",
+  "default": "default",
+  "encode": "token",
+  "values": [
+   "off",
+   "default",
+   "max"
+  ],
+  "words": [
+   "Off",
+   "Default (4x)",
+   "Maximum"
+  ]
+ },
+ {
+  "item": "feat:cloud-quality",
+  "key": "pref:cloudQuality",
+  "label": "Cloud quality",
+  "help": "How detailed the clouds in the enhanced outdoors are. Low is lighter on your machine; High looks best if you have power to spare.",
+  "kind": "enum",
+  "default": "default",
+  "encode": "token",
+  "values": [
+   "default",
+   "lo",
+   "hi"
+  ],
+  "words": [
+   "Default",
+   "Low",
+   "High"
+  ]
+ },
+ {
+  "item": "feat:real-windows",
+  "key": "pref:realWindows",
+  "label": "Real windows",
+  "help": "From the street, house windows show the rooms behind them, warmly lit at night; from inside, you can see out through them. Rooms only is lighter on your machine; Off is the classic flat glass.",
+  "kind": "enum",
+  "default": "full",
+  "encode": "token",
+  "values": [
+   "full",
+   "rooms",
+   "off"
+  ],
+  "words": [
+   "Full",
+   "Rooms only",
+   "Off"
+  ]
+ },
+ {
+  "item": "Experimental/TerrainHeightmapPixelError",
+  "key": "Experimental/TerrainHeightmapPixelError",
+  "label": "Land Detail Error",
+  "help": "",
+  "kind": "text",
+  "default": "5"
+ },
+ {
+  "item": "Experimental/AssetCacheThreshold",
+  "key": "Experimental/AssetCacheThreshold",
+  "label": "Asset Cache Size",
+  "help": "",
+  "kind": "text",
+  "default": "25"
+ },
+ {
+  "item": "feat:enhanced-lighting",
+  "key": "pref:enhancedLighting",
+  "label": "Enhanced lighting",
+  "help": "Warmer, more natural light: lanterns and torches that glow and fade with distance, light through fog, shadows from the sun and your torch, darker corners, a glow on windows and flames, and rays of sunlight. Off is the classic flat lighting. Steady shadows stops shadows flickering, at some cost to frame rate; Calmer eye slows how fast your eyes adjust to light and dark.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:modded-lighting",
+  "key": "pref:moddedLighting",
+  "label": "Modded lighting (Improved Interior Lighting)",
+  "help": "Needs the Improved Interior Lighting mod. Its warm, flickering lights replace the classic lighting, and with shadows on, lamps, people and monsters cast soft shadows too.",
+  "kind": "enum",
+  "default": "on",
+  "encode": "token",
+  "values": [
+   "off",
+   "on",
+   "shadows"
+  ],
+  "words": [
+   "Off",
+   "On",
+   "With shadows"
+  ]
+ },
+ {
+  "item": "feat:first-person-lighting",
+  "key": "pref:firstPersonLighting",
+  "label": "First-person lighting",
+  "help": "What you hold in first person takes the light of where you stand: your weapon, your spellcasting hands, the torch in your off hand and the Morrowind arms.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "Enhancements/DungeonAmbientLightScale",
+  "key": "Enhancements/DungeonAmbientLightScale",
+  "label": "Dungeon Brightness",
+  "help": "Scale of the ambient light inside dungeons",
+  "kind": "number",
+  "default": "1.0",
+  "number": {
+   "min": 0,
+   "max": 1,
+   "step": 0.05,
+   "coarse": 0.2,
+   "format": "pct"
+  }
+ },
+ {
+  "item": "Enhancements/NightAmbientLightScale",
+  "key": "Enhancements/NightAmbientLightScale",
+  "label": "Night Brightness",
+  "help": "Scale of the ambient light at night in interiors and exteriors",
+  "kind": "number",
+  "default": "1.0",
+  "number": {
+   "min": 0,
+   "max": 1,
+   "step": 0.05,
+   "coarse": 0.2,
+   "format": "pct"
+  }
+ },
+ {
+  "item": "Enhancements/PlayerTorchLightScale",
+  "key": "Enhancements/PlayerTorchLightScale",
+  "label": "Torch Brightness",
+  "help": "Scale of player personal light",
+  "kind": "number",
+  "default": "1.0",
+  "number": {
+   "min": 0,
+   "max": 1,
+   "step": 0.05,
+   "coarse": 0.2,
+   "format": "pct"
+  }
+ },
+ {
+  "item": "Spells/EnableSpellLighting",
+  "key": "Spells/EnableSpellLighting",
+  "label": "Spell Lighting",
+  "help": "Enable spell lighting",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "Spells/EnableSpellShadows",
+  "key": "Spells/EnableSpellShadows",
+  "label": "Spell Shadows",
+  "help": "Enable spell shadows",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "Video/AmbientLitInteriors",
+  "key": "Video/AmbientLitInteriors",
+  "label": "Lit Interiors",
+  "help": "Use less complex lighting for higher performance interiors",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "feat:enhanced-environments",
+  "key": "pref:enhancedEnvironments",
+  "label": "Enhanced environments",
+  "help": "A living sky with the sun, both moons and stars, clouds that build with the weather and cast shadows, falling rain and snow, and grass that bends in the wind. Off brings back the classic painted sky and weather. The third choice uses Dynamic Skies by BadLuckBurt and carademono, included with permission; its settings open on this tile.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:enhanced-water",
+  "key": "pref:enhancedWater",
+  "label": "Enhanced water",
+  "help": "Seas, rivers and ponds you can see into: waves that grow with the wind, foam where they meet the shore, ripples where things move, the sky and the moon on the surface. Off brings back the classic flat water.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:water-quality",
+  "key": "pref:waterQuality",
+  "label": "Water quality",
+  "help": "How detailed the enhanced water is. Full shows what lies under the surface and ripples where things move; Simple is lighter on your machine.",
+  "kind": "enum",
+  "default": "full",
+  "encode": "token",
+  "values": [
+   "full",
+   "simple"
+  ],
+  "words": [
+   "Full",
+   "Simple"
+  ]
+ },
+ {
+  "item": "feat:wet-world",
+  "key": "pref:wetWorld",
+  "label": "Wet world",
+  "help": "After rain the ground darkens and puddles shine. Wet is sheen and ripples; Full also mirrors buildings in them. Off stays dry.",
+  "kind": "enum",
+  "default": "full",
+  "encode": "token",
+  "values": [
+   "full",
+   "wet",
+   "off"
+  ],
+  "words": [
+   "Full",
+   "Wet",
+   "Off"
+  ]
+ },
+ {
+  "item": "feat:armory-others",
+  "key": "pref:armoryOthers",
+  "label": "Others' Aura Armory",
+  "help": "Whose Aura Armory pieces are shown. Near shows the players close to you. Your own pieces always show.",
+  "kind": "enum",
+  "default": "all",
+  "encode": "token",
+  "values": [
+   "all",
+   "near",
+   "none"
+  ],
+  "words": [
+   "All",
+   "Near",
+   "None"
+  ]
+ },
+ {
+  "item": "feat:killfx-others",
+  "key": "pref:killFxOthers",
+  "label": "Others' effects",
+  "help": "Whose kill effects and mount looks are shown. Near shows the players close to you. Your own always show.",
+  "kind": "enum",
+  "default": "all",
+  "encode": "token",
+  "values": [
+   "all",
+   "near",
+   "none"
+  ],
+  "words": [
+   "All",
+   "Near",
+   "None"
+  ]
+ },
+ {
+  "item": "feat:mod-heat-haze",
+  "key": "feat:mod-heat-haze",
+  "label": "Heat Haze by demifiend000",
+  "help": "Heat shimmer over the distant desert by day in the enhanced outdoors, strongest under a clear sky, fading in after sunrise and out before sunset.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:mod-snowfall",
+  "key": "feat:mod-snowfall",
+  "label": "Snowfall by demifiend000",
+  "help": "Deep snow on the ground in winter in the enhanced outdoors, thicker in the wild than in towns. It builds while snow falls, melts in clear weather and shows the tracks of everyone who walks through it.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:grass",
+  "key": "pref:grassDensity",
+  "label": "Grass",
+  "help": "How much grass grows in the enhanced outdoors. Grass is the heaviest thing outdoors, so try Half first if the game runs slow. Meadow is hand-drawn tufts, flowers and bushes; Pixel is finer, older tufts; Smooth is soft, shaded blades.",
+  "kind": "enum",
+  "default": "1",
+  "encode": "token",
+  "values": [
+   "1",
+   "0.5",
+   "0.25",
+   "0"
+  ],
+  "words": [
+   "Full",
+   "Half",
+   "Quarter",
+   "Off"
+  ]
+ },
+ {
+  "item": "feat:wind",
+  "key": "pref:floraSway",
+  "label": "Wind",
+  "help": "See the wind in the enhanced outdoors: trees and plants lean and sway with it, and faint streaks of air show which way it blows and how hard.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:mod-windfall",
+  "key": "feat:mod-windfall",
+  "label": "Windfall by demifiend000",
+  "help": "Wind in the enhanced outdoors that changes by the day. Trees and plants sway, some days turn windy or stormy, gusts come with their own sound, and leaves and snow blow off the trees.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:wildlife",
+  "key": "pref:ambientLife",
+  "label": "Wildlife",
+  "help": "Birds, bats and small animals live outdoors. Flocks cross the sky, birds sit on roofs and fly off as you come near, and small animals run from your feet.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:mod-low-poly-trees",
+  "key": "feat:mod-low-poly-trees",
+  "label": "Low Poly Trees by SquidKamer",
+  "help": "The wilderness trees, bushes and stumps in 3D, made from the original game’s tree pictures, out to your full view distance. They change with Seasons of the Iliac Bay and in winter.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:mod-seasons-iliac-bay",
+  "key": "feat:mod-seasons-iliac-bay",
+  "label": "Seasons of the Iliac Bay by RosyTheRascal",
+  "help": "Trees, rocks and plants change with autumn, spring and winter. Add your own copy of the mod under Your own textures, or the classic look is used.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "link:overhauls",
+  "key": "link:overhauls",
+  "label": "Overhauls",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "feat:dungeon-wall-style",
+  "key": "Video/RandomDungeonTextures",
+  "label": "Dungeon Wall Style",
+  "help": "Which textures dungeon walls use: Classic, the region’s climate (Climate) or random (Random). Climate and Random keep main-story dungeons classic; Climate Only and Random Only change them too. Classic by default in Daggerfall Unity.",
+  "kind": "enum",
+  "default": "0",
+  "values": [
+   "Classic",
+   "Climate",
+   "Climate Only",
+   "Random",
+   "Random Only"
+  ],
+  "encode": "index",
+  "words": [
+   "Classic",
+   "Climate",
+   "Climate Only",
+   "Random",
+   "Random Only"
+  ]
+ },
+ {
+  "item": "Video/RandomDungeonTextures",
+  "key": "Video/RandomDungeonTextures",
+  "label": "Dungeon Wall Style",
+  "help": "Generates dungeon texture table from random seed",
+  "kind": "enum",
+  "default": "0",
+  "values": [
+   "Classic",
+   "Climate",
+   "Climate Only",
+   "Random",
+   "Random Only"
+  ],
+  "encode": "index",
+  "words": [
+   "Classic",
+   "Climate",
+   "Climate Only",
+   "Random",
+   "Random Only"
+  ]
+ },
+ {
+  "item": "Video/MainFilterMode",
+  "key": "Video/MainFilterMode",
+  "label": "World Texture Filter",
+  "help": "Filter for game textures",
+  "kind": "enum",
+  "default": "0",
+  "values": [
+   "Point",
+   "Bilinear",
+   "Trilinear"
+  ],
+  "encode": "index",
+  "words": [
+   "Point",
+   "Bilinear",
+   "Trilinear"
+  ]
+ },
+ {
+  "item": "GUI/GUIFilterMode",
+  "key": "GUI/GUIFilterMode",
+  "label": "Menu Texture Filter",
+  "help": "",
+  "kind": "enum",
+  "default": "0",
+  "values": [
+   "Point",
+   "Bilinear",
+   "Trilinear"
+  ],
+  "encode": "index",
+  "words": [
+   "Point",
+   "Bilinear",
+   "Trilinear"
+  ]
+ },
+ {
+  "item": "GUI/VideoFilterMode",
+  "key": "GUI/VideoFilterMode",
+  "label": "Video Texture Filter",
+  "help": "Filter for movies",
+  "kind": "enum",
+  "default": "1",
+  "values": [
+   "Point",
+   "Bilinear",
+   "Trilinear"
+  ],
+  "encode": "index",
+  "words": [
+   "Point",
+   "Bilinear",
+   "Trilinear"
+  ]
+ },
+ {
+  "item": "Video/EnableTextureArrays",
+  "key": "Video/EnableTextureArrays",
+  "label": "Texture Arrays",
+  "help": "",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "GUI/AccelerateUICopyTexture",
+  "key": "GUI/AccelerateUICopyTexture",
+  "label": "Faster Menu Textures",
+  "help": "",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Video/RetroRenderingMode",
+  "key": "Video/RetroRenderingMode",
+  "label": "Retro Picture Mode",
+  "help": "Renders world at lower resolutions",
+  "kind": "enum",
+  "default": "0",
+  "values": [
+   "Off",
+   "320x200",
+   "640x400"
+  ],
+  "encode": "index",
+  "words": [
+   "Off",
+   "320x200",
+   "640x400"
+  ]
+ },
+ {
+  "item": "Video/PostProcessingInRetroMode",
+  "key": "Video/PostProcessingInRetroMode",
+  "label": "Retro Picture Effects",
+  "help": "",
+  "kind": "enum",
+  "default": "0",
+  "values": [
+   "Off",
+   "Posterization (full)",
+   "Posterization (-sky)",
+   "Palettization (full)",
+   "Palettization (-sky)"
+  ],
+  "encode": "index",
+  "words": [
+   "Off",
+   "Posterization (full)",
+   "Posterization (-sky)",
+   "Palettization (full)",
+   "Palettization (-sky)"
+  ]
+ },
+ {
+  "item": "Video/UseMipMapsInRetroMode",
+  "key": "Video/UseMipMapsInRetroMode",
+  "label": "Retro Mip Maps",
+  "help": "",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Video/RetroModeAspectCorrection",
+  "key": "Video/RetroModeAspectCorrection",
+  "label": "Retro Aspect",
+  "help": "",
+  "kind": "enum",
+  "default": "0",
+  "values": [
+   "Off",
+   "4:3",
+   "16:10"
+  ],
+  "encode": "index",
+  "words": [
+   "Off",
+   "4:3",
+   "16:10"
+  ]
+ },
+ {
+  "item": "Video/PalettizationLUTShift",
+  "key": "Video/PalettizationLUTShift",
+  "label": "Retro Palette Shift",
+  "help": "",
+  "kind": "number",
+  "default": "1",
+  "number": {
+   "min": 0,
+   "max": 7,
+   "step": 1,
+   "coarse": 1,
+   "format": ""
+  }
+ },
+ {
+  "item": "Video/DungeonLightShadows",
+  "key": "Video/DungeonLightShadows",
+  "label": "Dungeon Light Shadows",
+  "help": "Dungeon lights cast shadows",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Video/InteriorLightShadows",
+  "key": "Video/InteriorLightShadows",
+  "label": "Indoor Light Shadows",
+  "help": "Interior lights cast shadows",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "Video/ExteriorLightShadows",
+  "key": "Video/ExteriorLightShadows",
+  "label": "Outdoor Light Shadows",
+  "help": "Exterior sunlight casts shadows",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "Video/MobileNPCShadows",
+  "key": "Video/MobileNPCShadows",
+  "label": "Townsfolk Shadows",
+  "help": "",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Video/GeneralBillboardShadows",
+  "key": "Video/GeneralBillboardShadows",
+  "label": "Object Shadows",
+  "help": "",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Video/NatureBillboardShadows",
+  "key": "Video/NatureBillboardShadows",
+  "label": "Tree And Plant Shadows",
+  "help": "",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Video/DungeonShadowDistance",
+  "key": "Video/DungeonShadowDistance",
+  "label": "Dungeon Shadow Range",
+  "help": "",
+  "kind": "text",
+  "default": "20.0"
+ },
+ {
+  "item": "Video/InteriorShadowDistance",
+  "key": "Video/InteriorShadowDistance",
+  "label": "Indoor Shadow Range",
+  "help": "",
+  "kind": "text",
+  "default": "30.0"
+ },
+ {
+  "item": "Video/ExteriorShadowDistance",
+  "key": "Video/ExteriorShadowDistance",
+  "label": "Outdoor Shadow Range",
+  "help": "",
+  "kind": "text",
+  "default": "90.0"
+ },
+ {
+  "item": "Video/ShadowResolutionMode",
+  "key": "Video/ShadowResolutionMode",
+  "label": "Shadow Sharpness",
+  "help": "Quality of shadows",
+  "kind": "text",
+  "default": "0"
+ },
+ {
+  "item": "Effects/AntialiasingMethod",
+  "key": "Effects/AntialiasingMethod",
+  "label": "Edge Smoothing",
+  "help": "",
+  "kind": "text",
+  "default": "0"
+ },
+ {
+  "item": "Effects/AntialiasingFXAAFastMode",
+  "key": "Effects/AntialiasingFXAAFastMode",
+  "label": "Edge Smoothing Fast Mode",
+  "help": "",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Effects/AntialiasingSMAAQuality",
+  "key": "Effects/AntialiasingSMAAQuality",
+  "label": "Edge Smoothing Quality",
+  "help": "",
+  "kind": "text",
+  "default": "1"
+ },
+ {
+  "item": "Effects/AntialiasingTAASharpness",
+  "key": "Effects/AntialiasingTAASharpness",
+  "label": "Edge Smoothing Sharpness",
+  "help": "",
+  "kind": "text",
+  "default": "0.3"
+ },
+ {
+  "item": "Effects/AmbientOcclusionEnable",
+  "key": "Effects/AmbientOcclusionEnable",
+  "label": "Corner Shading",
+  "help": "",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Effects/AmbientOcclusionMethod",
+  "key": "Effects/AmbientOcclusionMethod",
+  "label": "Corner Shading Method",
+  "help": "",
+  "kind": "text",
+  "default": "0"
+ },
+ {
+  "item": "Effects/AmbientOcclusionIntensity",
+  "key": "Effects/AmbientOcclusionIntensity",
+  "label": "Corner Shading Strength",
+  "help": "Set intensity of AO postprocess effect",
+  "kind": "text",
+  "default": "1.2"
+ },
+ {
+  "item": "Effects/AmbientOcclusionThickness",
+  "key": "Effects/AmbientOcclusionThickness",
+  "label": "Corner Shading Thickness",
+  "help": "",
+  "kind": "text",
+  "default": "1.0"
+ },
+ {
+  "item": "Effects/AmbientOcclusionRadius",
+  "key": "Effects/AmbientOcclusionRadius",
+  "label": "Corner Shading Radius",
+  "help": "",
+  "kind": "text",
+  "default": "0.4"
+ },
+ {
+  "item": "Effects/AmbientOcclusionQuality",
+  "key": "Effects/AmbientOcclusionQuality",
+  "label": "Corner Shading Quality",
+  "help": "",
+  "kind": "text",
+  "default": "2"
+ },
+ {
+  "item": "Effects/BloomEnable",
+  "key": "Effects/BloomEnable",
+  "label": "Glow",
+  "help": "",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Effects/BloomIntensity",
+  "key": "Effects/BloomIntensity",
+  "label": "Glow Strength",
+  "help": "",
+  "kind": "text",
+  "default": "5"
+ },
+ {
+  "item": "Effects/BloomThreshold",
+  "key": "Effects/BloomThreshold",
+  "label": "Glow Threshold",
+  "help": "",
+  "kind": "text",
+  "default": "0.7"
+ },
+ {
+  "item": "Effects/BloomDiffusion",
+  "key": "Effects/BloomDiffusion",
+  "label": "Glow Spread",
+  "help": "",
+  "kind": "text",
+  "default": "6"
+ },
+ {
+  "item": "Effects/BloomFastMode",
+  "key": "Effects/BloomFastMode",
+  "label": "Glow Fast Mode",
+  "help": "",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Effects/DepthOfFieldEnable",
+  "key": "Effects/DepthOfFieldEnable",
+  "label": "Depth Of Field",
+  "help": "",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Effects/DepthOfFieldFocusDistance",
+  "key": "Effects/DepthOfFieldFocusDistance",
+  "label": "Focus Distance",
+  "help": "",
+  "kind": "text",
+  "default": "3.8"
+ },
+ {
+  "item": "Effects/DepthOfFieldAperture",
+  "key": "Effects/DepthOfFieldAperture",
+  "label": "Aperture",
+  "help": "",
+  "kind": "text",
+  "default": "5.0"
+ },
+ {
+  "item": "Effects/DepthOfFieldFocalLength",
+  "key": "Effects/DepthOfFieldFocalLength",
+  "label": "Focal Length",
+  "help": "",
+  "kind": "text",
+  "default": "50"
+ },
+ {
+  "item": "Effects/DepthOfFieldMaxBlurSize",
+  "key": "Effects/DepthOfFieldMaxBlurSize",
+  "label": "Maximum Blur",
+  "help": "",
+  "kind": "text",
+  "default": "1"
+ },
+ {
+  "item": "Effects/DitherEnable",
+  "key": "Effects/DitherEnable",
+  "label": "Dithering",
+  "help": "",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Effects/ColorBoostEnable",
+  "key": "Effects/ColorBoostEnable",
+  "label": "Color Boost",
+  "help": "",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Effects/ColorBoostRadius",
+  "key": "Effects/ColorBoostRadius",
+  "label": "Color Boost Radius",
+  "help": "",
+  "kind": "text",
+  "default": "25"
+ },
+ {
+  "item": "Effects/ColorBoostIntensity",
+  "key": "Effects/ColorBoostIntensity",
+  "label": "Color Boost Strength",
+  "help": "",
+  "kind": "text",
+  "default": "1.0"
+ },
+ {
+  "item": "Effects/ColorBoostDungeonScale",
+  "key": "Effects/ColorBoostDungeonScale",
+  "label": "Color Boost Dungeons",
+  "help": "",
+  "kind": "text",
+  "default": "1.5"
+ },
+ {
+  "item": "Effects/ColorBoostExteriorScale",
+  "key": "Effects/ColorBoostExteriorScale",
+  "label": "Color Boost Outdoors",
+  "help": "",
+  "kind": "text",
+  "default": "0.2"
+ },
+ {
+  "item": "Effects/ColorBoostInteriorScale",
+  "key": "Effects/ColorBoostInteriorScale",
+  "label": "Color Boost Indoors",
+  "help": "",
+  "kind": "text",
+  "default": "0.5"
+ },
+ {
+  "item": "Effects/ColorBoostDungeonFalloff",
+  "key": "Effects/ColorBoostDungeonFalloff",
+  "label": "Color Boost Falloff",
+  "help": "",
+  "kind": "text",
+  "default": "0.0"
+ },
+ {
+  "item": "Enhancements/LoiterLimitInHours",
+  "key": "Enhancements/LoiterLimitInHours",
+  "label": "Maximum Wait Time",
+  "help": "Change default loiter time limit in hours",
+  "kind": "number",
+  "default": "3",
+  "number": {
+   "min": 3,
+   "max": 12,
+   "step": 1,
+   "coarse": 3,
+   "format": "hours"
+  }
+ },
+ {
+  "item": "Controls/InstantRepairs",
+  "key": "Controls/InstantRepairs",
+  "label": "Instant Repairs",
+  "help": "Disables waiting for repairs and makes them instantaneous",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Controls/AllowMagicRepairs",
+  "key": "Controls/AllowMagicRepairs",
+  "label": "Repair Magic Items",
+  "help": "Allow magic items to be repaired like mundane items",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "ChildGuard/PlayerNudity",
+  "key": "ChildGuard/PlayerNudity",
+  "label": "Show Nudity",
+  "help": "",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "port:questRepair",
+  "key": "port:questRepair",
+  "label": "Quest repair",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "feat:questlines",
+  "key": "pref:questlines",
+  "label": "Questlines",
+  "help": "Every quest shows its objectives, some let you choose how they end, some offer a piece of gear fitted to you when done, and questlines lead to the Breaches, the Battlespire and the Abyss. Off is the classic journal and its rewards, and online it is always on.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:nearby-quests",
+  "key": "pref:nearbyQuests",
+  "label": "Nearby quests",
+  "help": "Quests from guilds, temples, nobles and townsfolk send you to towns and dungeons near where you took them: a day or two away at first, farther as you level, and anywhere in the region by about level 15. Off sends you anywhere in the region from the start, like the original.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:choose-guild-jobs",
+  "key": "Enhancements/GuildQuestListBox",
+  "label": "Choose Guild Jobs",
+  "help": "Guilds show you a list of the jobs you can take instead of giving you one at random. Off by default in Daggerfall Unity.",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Enhancements/GuildQuestListBox",
+  "key": "Enhancements/GuildQuestListBox",
+  "label": "Choose Guild Jobs",
+  "help": "Presents eligible guild quests in a list box",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "GUI/CanDropQuestItems",
+  "key": "GUI/CanDropQuestItems",
+  "label": "Drop Quest Items",
+  "help": "",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "GUI/QuestRumorWeight",
+  "key": "GUI/QuestRumorWeight",
+  "label": "Quest Rumor Weight",
+  "help": "",
+  "kind": "number",
+  "default": "50",
+  "number": {
+   "min": 1,
+   "max": 100,
+   "step": 1,
+   "coarse": 10,
+   "format": ""
+  }
+ },
+ {
+  "item": "GUI/EnableQuestDebugger",
+  "key": "GUI/EnableQuestDebugger",
+  "label": "Quest Debugger",
+  "help": "",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "feat:smaller-dungeons",
+  "key": "Experimental/SmallerDungeons",
+  "label": "Smaller dungeons",
+  "help": "Dungeons bigger than five blocks are cut down to five: a center block with four around it, the same every visit. Main-story dungeons keep full size; a quest keeps the size it was set up at. Online every dungeon has its own size instead.",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Experimental/SmallerDungeons",
+  "key": "Experimental/SmallerDungeons",
+  "label": "Smaller Dungeons",
+  "help": "Random dungeons will have only one interior block and four border blocks",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "feat:medium-dungeons",
+  "key": "pref:mediumDungeons",
+  "label": "Medium dungeons",
+  "help": "Dungeons over eight blocks are cut to eight: two side by side with six around them, the same every visit. If Smaller dungeons is on too, it wins. Main-story dungeons keep full size; a quest keeps the size it was set up at. Online every dungeon has its own size instead.",
+  "kind": "switch",
+  "default": "false"
+ },
+ {
+  "item": "feat:world-dungeon-sizes",
+  "key": "pref:worldDungeonSizes",
+  "label": "Dungeon sizes as online",
+  "help": "Every dungeon takes the size it has online (small, medium or large, half of them medium), the same every visit. If Smaller dungeons is on too, it wins; this row wins over Medium dungeons. A quest keeps the size it was set up at. Online it is always on.",
+  "kind": "switch",
+  "default": "false"
+ },
+ {
+  "item": "feat:dungeon-encounters",
+  "key": "pref:dungeonEncounters",
+  "label": "Dungeon encounters",
+  "help": "Some dungeon rooms hold an encounter: a ward to hold against foes, sources or seals to break, or a puzzle to work out. Win one to open its vault. Online, your party wins it together.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:varied-dungeon-monsters",
+  "key": "Enhancements/AlternateRandomEnemySelection",
+  "label": "Varied Dungeon Monsters",
+  "help": "Random monsters are picked from the dungeon’s full list around your level, so a dungeon has more variety instead of the same few. Off by default in Daggerfall Unity.",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Enhancements/AlternateRandomEnemySelection",
+  "key": "Enhancements/AlternateRandomEnemySelection",
+  "label": "Varied Dungeon Monsters",
+  "help": "Create random enemies in dungeons with more variability.",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "feat:quick-loot",
+  "key": "pref:quickLoot",
+  "label": "Quick loot",
+  "help": "Loot without opening a window: the mouse wheel moves through the list, Activate takes one item, and the Take everything key takes all but junk (Take gear sets which gear). Off uses the inventory window.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:loot-rarity",
+  "key": "pref:lootRarity",
+  "label": "Loot rarity",
+  "help": "Weapons, armor and jewelry can drop as Magic, Rare or Legendary, with extra bonuses you can read and compare. The odds depend on what you killed, where, and your luck. Rare and Legendary gear is rarer early on and becomes more common as you grow. Rare and Legendary items drop unidentified. Off is the classic loot. Online, some weapons carry a sigil that grows with your Renown.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:mod-unleveledloot",
+  "key": "feat:mod-unleveledloot",
+  "label": "Unleveled Loot by Ralzar",
+  "help": "Loot and shop stock no longer scale with your level. What materials drop depends on your luck, the shop’s quality and the type of dungeon, and the gold you find follows your luck. Off uses Daggerfall Unity’s rolls.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:mod-roleplay-realism-items",
+  "key": "feat:mod-roleplay-realism-items",
+  "label": "Roleplay & Realism: Items by Hazelnut & Ralzar",
+  "help": "Adds 2 new weapons and light and medium armor sets in every metal, and changes what items weigh and cost.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:mod-physical-items",
+  "key": "feat:mod-physical-items",
+  "label": "Physical Items by demifiend000",
+  "help": "A fallen foe’s gear lands around its body and you pick it up piece by piece. Shift-click an item in your pack, with no wagon or chest open, to drop it in front of you. Magic items and better are outlined.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:torches-from-items",
+  "key": "Enhancements/PlayerTorchFromItems",
+  "label": "Torches Light Your Way",
+  "help": "Your light in dungeons comes from a torch, lantern or candle you carry, and it burns down, instead of a light you always have. Off by default in Daggerfall Unity.",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Enhancements/PlayerTorchFromItems",
+  "key": "Enhancements/PlayerTorchFromItems",
+  "label": "Torches Light Your Way",
+  "help": "Player torch light is enabled by in-game light sources",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "feat:mod-handheld-torches",
+  "key": "feat:mod-handheld-torches",
+  "label": "Handheld Torches by RedRoryOTheGlen",
+  "help": "A lit torch, candle or lantern needs a free hand. You get keys to light, drop or throw one (a thrown torch can set an enemy on fire). You see the light in your hand in first person, and a dropped torch keeps burning, lights the room and can be picked up again.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:mod-oblivion-remaster-leveling",
+  "key": "feat:mod-oblivion-remaster-leveling",
+  "label": "Oblivion Remaster Like Leveling by Nexus Morrowind 56569",
+  "help": "Level up like Oblivion Remastered: every skill you raise fills a 100-point bar, and each level gives you virtues to spend on the attributes you choose. New characters are asked which system they want.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:mod-project-legacy",
+  "key": "feat:mod-project-legacy",
+  "label": "Project Legacy by Lattymoy, Ghð§† and Positronico",
+  "help": "A family, a family tree and an heir to carry on your line. In a Bloodline house each death is final; in an Enduring one it costs years.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:mod-climates-calories",
+  "key": "pref:survival",
+  "label": "Climates & Calories by Ralzar",
+  "help": "Hunger, thirst, sleep and the weather come into play: eat, drink, dress for the climate and rest by a campfire or in a bed. On Boons neglect costs nothing, and staying fed, watered and rested in a bed or by a fire gives bonuses; on Casual, unmet needs only drain some stamina (never more than half) and it comes back once you’ve seen to them; on Hard they cost attributes and health and can make you sick; Off is the classic game.",
+  "kind": "enum",
+  "default": "boons",
+  "encode": "token",
+  "values": [
+   "false",
+   "boons",
+   "casual",
+   "hard"
+  ],
+  "words": [
+   "Off",
+   "Boons",
+   "Casual",
+   "Hard"
+  ]
+ },
+ {
+  "item": "feat:mod-roleplay-realism",
+  "key": "feat:mod-roleplay-realism",
+  "label": "Roleplay & Realism by Hazelnut",
+  "help": "Realism changes: bows by draw weight, no climbing with a weapon out, fairer swing speed and hit chance, bank loans by level, ships only from ports, a heavy-load penalty, lights out when you leave a dungeon, purification that cures poison, reworked class enemies, harsher guild expulsions, and beds you can click to sleep in.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:enhanced-climbing",
+  "key": "pref:enhancedClimbing",
+  "label": "Enhanced climbing",
+  "help": "Press Jump at a ledge to climb onto or over it, or while moving forward to vault a low wall. Jump at a high ledge to catch it and hang: Forward climbs up, Left and Right move along it, Crouch lets go. Hold Forward against any wall to climb it. Holding on wears out your grip; your Climbing skill sets how long it lasts, how high you reach and how fast you climb. Off keeps the classic climbing.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "Enhancements/AdvancedClimbing",
+  "key": "Enhancements/AdvancedClimbing",
+  "label": "Advanced Climbing",
+  "help": "Climb walls in all directions & jump off them and grab them.",
+  "kind": "blocked",
+  "default": "False",
+  "blocked": "this game uses the classic climbing",
+  "readout": "classic"
+ },
+ {
+  "item": "feat:resource-highlights",
+  "key": "pref:resourceHighlights",
+  "label": "Resource highlights",
+  "help": "How herbs, veins, trees and other gathering spots near you stand out. Glint makes them catch the light with sparkles; Outline rings each one in its profession’s color, plain to see day or night; Both does both.",
+  "kind": "enum",
+  "default": "glint",
+  "encode": "token",
+  "values": [
+   "glint",
+   "outline",
+   "both"
+  ],
+  "words": [
+   "Glint",
+   "Outline",
+   "Both"
+  ]
+ },
+ {
+  "item": "feat:mod-foraging",
+  "key": "feat:mod-foraging",
+  "label": "Foraging by Harbinger451",
+  "help": "Gather in the wilderness: chop wood with a Wood-Axe, mine gems and metals with a Pick-Axe, cut plants with a Sickle, rob graves with a Spade, fish with a Fishing-Net and forage for food with a Basket. You gather by day, away from towns and enemies, and your attributes, the climate and the season decide what you find.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "Startup/StartInDungeon",
+  "key": "Startup/StartInDungeon",
+  "label": "Start In The Dungeon",
+  "help": "Start new game inside the first dungeon",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "Startup/StartCellX",
+  "key": "Startup/StartCellX",
+  "label": "Start Map Square X",
+  "help": "",
+  "kind": "text",
+  "default": "109"
+ },
+ {
+  "item": "Startup/StartCellY",
+  "key": "Startup/StartCellY",
+  "label": "Start Map Square Y",
+  "help": "",
+  "kind": "text",
+  "default": "158"
+ },
+ {
+  "item": "feat:mw-shoulder-camera",
+  "key": "pref:mwShoulderCam",
+  "label": "Over the Shoulder",
+  "help": "With a Morrowind body in third person, the camera sits behind a shoulder so your head no longer hides your aim. With a weapon or a spell out it rises over your head instead, so shots land on the crosshair.",
+  "kind": "enum",
+  "default": "off",
+  "encode": "token",
+  "values": [
+   "off",
+   "right",
+   "left"
+  ],
+  "words": [
+   "Off",
+   "Right",
+   "Left"
+  ]
+ },
+ {
+  "item": "feat:mod-eye-of-the-beholder",
+  "key": "feat:mod-eye-of-the-beholder",
+  "label": "Eye Of The Beholder by RedRoryOTheGlen",
+  "help": "Third person without Morrowind data. Scroll out and the camera moves behind your shoulder, and you see yourself as the mod’s character sprite, on foot and on horseback. Off keeps you in first person unless you use the Morrowind body.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "card:peerSprites",
+  "key": "card:peerSprites",
+  "label": "Peer sprites",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "Enhancements/LypyL_GameConsole",
+  "key": "Enhancements/LypyL_GameConsole",
+  "label": "Developer Console",
+  "help": "Enable input for console commands",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "feat:enhanced-ai",
+  "key": "pref:enhancedAI",
+  "label": "Enhanced AI",
+  "help": "Enemies take turns, back off when hurt, and archers keep their distance. Big attacks are marked on the ground: hit hard to stagger them or dodge. Red, hatched attacks can’t be stopped. Trees, rocks and crates block sight and missiles. Pathfinding works in dungeons only for now; towns, interiors and doors come later. Off keeps the classic behavior.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "Enhancements/EnhancedCombatAI",
+  "key": "Enhancements/EnhancedCombatAI",
+  "label": "Smarter Enemies",
+  "help": "Enable various enhancements to combat AI not in original Daggerfall",
+  "kind": "blocked",
+  "default": "True",
+  "blocked": "this game uses the classic enemy AI",
+  "readout": "classic"
+ },
+ {
+  "item": "feat:mod-meanermonsters",
+  "key": "feat:mod-meanermonsters",
+  "label": "Meaner Monsters by Ralzar",
+  "help": "Many monsters hit harder and take more to kill, while rats, bats and zombies are weaker. 20 monsters are changed, and werebeasts and the dragonling are bigger. With Physical Combat And Armor Overhaul also on, that mod’s version of these changes is used. With Daggerfall Enemy Expansion on, MUDEX, the author’s version made for it, is used instead.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:mod-daggerfall-enemy-expansion",
+  "key": "feat:mod-daggerfall-enemy-expansion",
+  "label": "Daggerfall Enemy Expansion by Kamer & Kab",
+  "help": "Fifty new enemies - goblins, trolls, minotaurs, golems, mounted knights, necromancers, witches and more - in new encounter tables for every dungeon and climate.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:enemy-infighting",
+  "key": "Enhancements/EnemyInfighting",
+  "label": "Enemies Fight Each Other",
+  "help": "Monsters attack anything they aren’t allied with, not just you: a bear fights a spider, a Daedra fights a knight. On by default in Daggerfall Unity.",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "Enhancements/EnemyInfighting",
+  "key": "Enhancements/EnemyInfighting",
+  "label": "Enemies Fight Each Other",
+  "help": "AI characters will fight others that they aren't allied with",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "feat:mod-pcaao",
+  "key": "feat:mod-pcaao",
+  "label": "Physical Combat And Armor Overhaul by Kirk.O",
+  "help": "Armour reduces the damage you take instead of your chance to be hit, your skills decide whether you hit, shields block according to their material, and critical hits multiply damage. Off uses Daggerfall Unity’s combat.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "MeleeAttacks/MeleeAttackFriendlyProtection",
+  "key": "MeleeAttacks/MeleeAttackFriendlyProtection",
+  "label": "Protect Bystanders",
+  "help": "Prevents non-hostile entities from being unintentionally attacked",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "MeleeAttacks/MeleeAttackDetection",
+  "key": "MeleeAttacks/MeleeAttackDetection",
+  "label": "Hit Detection",
+  "help": "Complexity of melee attack targeting",
+  "kind": "enum",
+  "default": "0",
+  "values": [
+   "Performance",
+   "Quality"
+  ],
+  "encode": "index",
+  "words": [
+   "Performance",
+   "Quality"
+  ]
+ },
+ {
+  "item": "feat:weapon-glow",
+  "key": "pref:weaponGlow",
+  "label": "Weapon glow",
+  "help": "A weapon with a fire, frost or shock damage bonus wears a moving outline of its element, brighter the stronger it is, and an enchanted Morrowind weapon glows. Off draws weapons as before.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:mod-weapon-widget",
+  "key": "feat:mod-weapon-widget",
+  "label": "Weapon Widget by RedRoryOTheGlen",
+  "help": "Livelier first-person weapons: swings that wind up and recover, the weapon in the hand you swing with, a sheathe animation, a bob as you walk, sway as you look and a kick when you hit or parry. The Morrowind arms move the same way.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:mod-shield-widget",
+  "key": "feat:mod-shield-widget",
+  "label": "Shield Widget by RedRoryOTheGlen",
+  "help": "See your shield in first person, which the original game never shows. It is drawn in its own metal, gets battered as it wears, and moves out of the way when you sheathe, swing or cast.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:mod-readied-spellcasting-hands",
+  "key": "feat:mod-readied-spellcasting-hands",
+  "label": "Readied Spellcasting Hands by jefetienne",
+  "help": "Your casting hands come up and stay raised while a readied spell waits for your click. Spells you cast on yourself go off at once.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:mod-diverse-weapons",
+  "key": "feat:mod-diverse-weapons",
+  "label": "Diverse Weapons by RealAKP",
+  "help": "A different first-person look for every weapon in every metal, plain and enchanted, instead of one per weapon type. A longsword no longer looks like a broadsword. A newer version added under Your own textures replaces the built-in one.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:bows-left-hand",
+  "key": "Enhancements/BowLeftHandWithSwitching",
+  "label": "Bows In Left Hand",
+  "help": "Bows go in your left hand only, so you can keep a one-handed weapon in your right and switch between them. Off by default in Daggerfall Unity.",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Enhancements/BowLeftHandWithSwitching",
+  "key": "Enhancements/BowLeftHandWithSwitching",
+  "label": "Bows In Left Hand",
+  "help": "Equip bows in left hand and allow 1H weapon switching - switching has a short delay",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "feat:mod-weapon-sheathing",
+  "key": "pref:mwSheathing",
+  "label": "Weapon Sheathing",
+  "help": "With the Morrowind body, a put-away weapon hangs in a scabbard on your hip or back, and a bow gets a quiver. Off, a put-away weapon disappears, as in Morrowind.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:steel-helm",
+  "key": "pref:mwSteelHelm",
+  "label": "Steel Helm",
+  "help": "With the Morrowind body, choose how a Steel Helm looks: Closed has a visor and a plume; Open is a nasal helm that shows the face.",
+  "kind": "enum",
+  "default": "closed",
+  "encode": "token",
+  "values": [
+   "closed",
+   "open"
+  ],
+  "words": [
+   "Closed",
+   "Open"
+  ]
+ },
+ {
+  "item": "feat:beast-footwear",
+  "key": "pref:mwBeastFeet",
+  "label": "Beast Footwear",
+  "help": "With the Morrowind body, how a Khajiit's or an Argonian's boots and shoes are drawn. Shafts only keeps a boot's shaft over the bare foot and hides shoes; Hidden hides all footwear, as in Morrowind.",
+  "kind": "enum",
+  "default": "worn",
+  "encode": "token",
+  "values": [
+   "worn",
+   "shafts",
+   "hidden"
+  ],
+  "words": [
+   "As worn",
+   "Shafts only",
+   "Hidden"
+  ]
+ },
+ {
+  "item": "feat:beast-helmets",
+  "key": "pref:mwBeastHelm",
+  "label": "Beast Helmets",
+  "help": "With the Morrowind body, how a Khajiit's or an Argonian's helmets are drawn. Open only hides closed helmets but keeps open ones such as the chain coif, as in Morrowind; Hidden hides them all.",
+  "kind": "enum",
+  "default": "worn",
+  "encode": "token",
+  "values": [
+   "worn",
+   "open",
+   "hidden"
+  ],
+  "words": [
+   "As worn",
+   "Open only",
+   "Hidden"
+  ]
+ },
+ {
+  "item": "feat:mw-spell-effects",
+  "key": "pref:mwSpellEffects",
+  "label": "Morrowind Spell Effects",
+  "help": "With Morrowind data, spells look as they do in Morrowind: a swirl and glowing hands as you cast, the bolt in flight, the hit and the burst. Off shows only the classic spell missiles.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:mw-body-motion",
+  "key": "pref:mwBodyMotion",
+  "label": "Morrowind Body Motion",
+  "help": "In third person a Morrowind body walks at the pace you move, carries each weapon its own way, and swings with its whole body while its legs keep moving. Off plays Morrowind’s own animations.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:mw-npc-bodies",
+  "key": "pref:mwNpcBodies",
+  "label": "Morrowind People",
+  "help": "With the Morrowind body, the people around you get Morrowind bodies too, nearest first. Near shows up to 24; All shows up to 48 but costs more.",
+  "kind": "enum",
+  "default": "near",
+  "encode": "token",
+  "values": [
+   "off",
+   "near",
+   "all"
+  ],
+  "words": [
+   "Off",
+   "Near",
+   "All"
+  ]
+ },
+ {
+  "item": "feat:mw-billboard-look",
+  "key": "pref:mwBillboardLook",
+  "label": "Billboard Look",
+  "help": "With the Morrowind body, bodies and horses stand as flat upright pictures, like the classic sprites. Off, they are drawn as the camera sees them in 3D.",
+  "kind": "switch",
+  "default": "false"
+ },
+ {
+  "item": "feat:mw-model-detail",
+  "key": "pref:mwModelDetail",
+  "label": "Morrowind Model Detail",
+  "help": "With the Morrowind body, Pixelated draws bodies, horses and your arms in large pixels like the classic sprites. Sharp draws them at your screen’s full resolution and uses more video memory.",
+  "kind": "enum",
+  "default": "pixel",
+  "encode": "token",
+  "values": [
+   "pixel",
+   "sharp"
+  ],
+  "words": [
+   "Pixelated",
+   "Sharp"
+  ]
+ },
+ {
+  "item": "feat:npc-marks",
+  "key": "pref:npcMarks",
+  "label": "Morrowind People Marks",
+  "help": "With Morrowind People on, a small icon bobs over the people worth finding: a yellow mark over someone a quest needs, a coin over a merchant, and a blue gem over guild trainers, guild quest givers and the arena’s officers.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:enhanced-combat-visuals",
+  "key": "pref:enhancedCombatVisuals",
+  "label": "Enhanced combat visuals",
+  "help": "Hidden enemies can be seen: a chameleon shimmers, a shadow is a silhouette, and an invisible enemy flashes when you hit it. The rules don’t change. Off hides them as the original does.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:blood",
+  "key": "pref:blood-gore",
+  "label": "Blood",
+  "help": "Stains stay on floors and walls where blood lands. A big killing blow sprays it further, and a heavy hit on you splashes a few drops on the screen. The slider sets how much, from Light to Abattoir; Off keeps the classic splash that fades away.",
+  "kind": "blocked",
+  "default": "normal",
+  "blocked": "This setting is not in this client yet."
+ },
+ {
+  "item": "feat:naval-combat",
+  "key": "pref:naval",
+  "label": "Naval Combat",
+  "help": "Ship battles on Come Sail Away’s boats: look to one side and hold Attack to aim a broadside, then let go to fire. Pirates, merchants and navies sail every sea. Board a ship that surrenders. Piracy is a crime.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:tamriel-land",
+  "key": "pref:tamrielLand",
+  "label": "Land beyond the Bay",
+  "help": "The world goes on past the Iliac Bay over all of Tamriel. Each province has its own land, sky and trees, and its own cities, towns, roads and dungeons. Off ends the world at the Bay’s edge.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:landforms",
+  "key": "pref:landforms",
+  "label": "Landforms",
+  "help": "Mountains and high ground stand taller, as the map draws them. Roads are cut level into hillsides and built up over hollows, and rivers run in channels below their banks. Off keeps the classic ground.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:real-forests",
+  "key": "pref:realForests",
+  "label": "Real forests",
+  "help": "Trees grow together in forests, with open grassland between them. Dungeons, ruins, shrines and camps are often hidden in the woods, and towns and farms stand in cleared fields. Deserts are unchanged. Off spreads the trees evenly, like the original.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:bantha-jungle",
+  "key": "pref:banthaJungle",
+  "label": "Jungle of Bantha",
+  "help": "Bantha, from Lainlyn to Mournoth, becomes dense jungle: giant trees overhead, palms, ferns and broad leaves underfoot, and a humid haze that is thickest at dawn and in rain. Off keeps its original woods.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:tamriel-lands",
+  "key": "pref:tamrielLands",
+  "label": "Lands of Tamriel",
+  "help": "Each region past the Bay gets its own ground, plants and landmarks: Morrowind's ash and giant mushrooms, Black Marsh's Hist, Summerset's vineyards. Off keeps each climate's original look.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:climate-blend",
+  "key": "pref:climateBlend",
+  "label": "Blended climates",
+  "help": "Where two climates meet, their ground, grass and trees mix across a wide, uneven border instead of changing along a straight line. Off changes them at a straight edge, like the original.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:road-verges",
+  "key": "pref:roadVerges",
+  "label": "Clear roadsides",
+  "help": "Trees, bushes, rocks and herbs keep off the roads and tracks, and no branch hangs over them. Off lets them grow up to the edge of the road, like the original.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:mod-roads-hazelnut",
+  "key": "feat:mod-roads-hazelnut",
+  "label": "Basic Roads by Hazelnut",
+  "help": "Hazelnut’s roads, tracks, rivers and streams across the whole Iliac Bay, painted onto the land. Off, the game builds its own roads between the towns on your map.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:weather-events",
+  "key": "pref:weatherEvents",
+  "label": "Weather as places",
+  "help": "Rain, storms and snow move across the land with the wind, so you can see a storm coming, walk into it and out the other side. Off uses the classic weather, the same everywhere in the region.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:mod-better-ambience",
+  "key": "feat:mod-better-ambience",
+  "label": "Better Ambience by Joshua Steinhauer",
+  "help": "The camera shakes when you’re hurt, each dungeon gets its own fog, light and echo, and you can hear rain indoors.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:living-world",
+  "key": "pref:livingWorld",
+  "label": "Living world",
+  "help": "Townsfolk have names, homes, trades and daily routines. They open their shops, meet and talk at the square and the tavern, sleep at night and remember how you treated them. Everyone online sees the same people. Off fills the streets with the classic wandering strangers, who vanish at dusk.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:mod-beautiful-villages",
+  "key": "feat:mod-beautiful-villages",
+  "label": "Beautiful Villages of Daggerfall by carademono",
+  "help": "Villages, hamlets, farms, manors and temples get new layouts, and roadside taverns are rebuilt. A town where you own a house, rent a room or have a quest building stays as you found it.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:mod-beautiful-cities",
+  "key": "feat:mod-beautiful-cities",
+  "label": "Beautiful Cities of Daggerfall by carademono",
+  "help": "Cities get new layouts, with new districts, walls, gates, markets and docks. A city where you own a house, rent a room or have a quest building stays as you found it.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:mod-windmills-kamer",
+  "key": "pref:windmills",
+  "label": "Windmills of Daggerfall by Kamer",
+  "help": "Windmills with turning sails on seven farms, with machinery inside and a look for every climate and season. Off leaves the farms as they were.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:mod-kings-gambit",
+  "key": "pref:kingsGambit",
+  "label": "The King’s Gambit by Unnamed (thekingsgambit.dfmod)",
+  "help": "A game of armies and kings at a tavern's card table, against a regular or another player, for gold or for fun. Off, the tables offer only Hold'em and Iliac Hand.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:town-watch",
+  "key": "pref:townWatch",
+  "label": "The watch defends the town",
+  "help": "When a monster attacks you in a town and you’re not wanted, the town guard comes to help, then leaves once it’s safe. Commit a crime and they come for you as usual. Off keeps the classic guard, which only shows up for crimes.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:mod-world-of-daggerfall",
+  "key": "feat:mod-world-of-daggerfall",
+  "label": "World of Daggerfall by Kamer",
+  "help": "More to find in the wilderness: bandit camps and forts, ruins, shrines, mountains and rock fields across the Iliac Bay, with bandits, bears and treasure, and a camp outside Privateer’s Hold.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:wilderness-camps",
+  "key": "pref:wildernessCamps",
+  "label": "Wilderness camps & packs",
+  "help": "Out in the wilds you sometimes meet a small group of enemies, a camp or a roaming pack, instead of only one at a time. Off keeps the classic single encounters.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:road-encounters",
+  "key": "pref:roadEncounters",
+  "label": "Encounters on the road",
+  "help": "While you travel, enemies far below your level no longer stop you, and others sometimes come as a patrol. Off stops for every encounter, like the original.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:mod-world-events-raiding-parties",
+  "key": "feat:mod-world-events-raiding-parties",
+  "label": "World Events - Raiding Parties by Kamer",
+  "help": "Knights, bandits or orcs raid towns across Tamriel for 2 hours. With the town guard, beat 15 to 25 raiders to free the town and raise your standing in the region. Online, everyone in town fights the same raid.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:mod-travel-options",
+  "key": "feat:mod-travel-options",
+  "label": "Travel Options by Hazelnut",
+  "help": "Choose between the original game’s fast travel and a journey you make yourself, sped up to 60 times, with a panel to steer it. Encounters and places along the way stop you, and you can follow the roads. Off brings back the classic travel map with fast travel only.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:mod-immersive-travel",
+  "key": "feat:mod-immersive-travel",
+  "label": "Immersive Travel by kkgobkk",
+  "help": "Carriage drivers wait outside the gates of the walled cities. Talk to one and pay the fare to fast travel to a town or village; with Disable Normal Travel on, a carriage is the only fast travel there is.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:mod-horse-cart-and-cargo",
+  "key": "feat:mod-horse-cart-and-cargo",
+  "label": "Horse Cart and Cargo by demifiend000",
+  "help": "Your horse and cart stay in the world: they wait where you get off, follow you or stay on command, and you hitch or mount them by walking up to them. Online, other players see them where you left them.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:horse-care",
+  "key": "pref:horseCare",
+  "label": "Horse care",
+  "help": "Every horse has its own Speed, Stamina, Endurance and Strength. It walks unless you hold Run to gallop, which tires it, and feeding it builds a bond that makes it better. On Boons neglect costs nothing and it is never slower than the classic horse; on Hard a hungry horse is weaker; Off is the classic horse.",
+  "kind": "enum",
+  "default": "boons",
+  "encode": "token",
+  "values": [
+   "false",
+   "boons",
+   "hard"
+  ],
+  "words": [
+   "Off",
+   "Boons",
+   "Hard"
+  ]
+ },
+ {
+  "item": "feat:wagon-upkeep",
+  "key": "pref:wagonUpkeep",
+  "label": "Wagon upkeep",
+  "help": "Your wagon wears as it rolls and on long journeys, and a Wagon Yard or a Wagon Repair Kit mends it. On Boons wear costs nothing; on Hard a worn wagon is slower and sells for less; Off is the classic wagon.",
+  "kind": "enum",
+  "default": "boons",
+  "encode": "token",
+  "values": [
+   "false",
+   "boons",
+   "hard"
+  ],
+  "words": [
+   "Off",
+   "Boons",
+   "Hard"
+  ]
+ },
+ {
+  "item": "feat:mod-come-sail-away",
+  "key": "feat:mod-come-sail-away",
+  "label": "Come Sail Away by RedRoryOTheGlen",
+  "help": "Own and sail a boat. Buy parts or a deed at a shipyard, put it in the water (a deed works only near a port) and take the helm to row, or raise the sails and trim them to the wind. Pack it up to take with you. It holds what you and your cart carry and shows on the travel map.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:mod-warm-ashes-ships",
+  "key": "feat:mod-warm-ashes-ships",
+  "label": "Warm Ashes - Ships by Kamer",
+  "help": "When you travel by ship, 1 trip in 4 is attacked by pirates. You fight them on deck beside your crew, on a borrowed ship if you don’t own one, then land where you were going.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:mod-iliac-puddle-no-more",
+  "key": "feat:mod-iliac-puddle-no-more",
+  "label": "Iliac Puddle No More by jet082",
+  "help": "A real sea: the seafloor drops away from every coast to as deep as 250 meters. Swim in open water with a breath meter among fish, weed, coral, shipwrecks, sunken loot and whatever lives in the deep.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:mod-ocean-holes",
+  "key": "feat:mod-ocean-holes",
+  "label": "There’s a Hole in the Bottom of the Ocean by jet082",
+  "help": "Blue holes in the deep sea lead down to flooded dungeons with better loot. About 1 open-sea square in 48 has one: a black hole in the seafloor under a cloud of dark mist. Needs Iliac Puddle No More.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "port:language",
+  "key": "port:language",
+  "label": "Language",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "port:shopHidden",
+  "key": "port:shopHidden",
+  "label": "Hide the shop",
+  "help": "Take the shop off the pause screen. Your Aurum and your items stay on your account.",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "port:hudScale",
+  "key": "port:hudScale",
+  "label": "Hud scale",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "port:hudLock",
+  "key": "port:hudLock",
+  "label": "Hud lock",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "port:hudBars",
+  "key": "port:hudBars",
+  "label": "Hud bars",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "port:hudReset",
+  "key": "port:hudReset",
+  "label": "Hud reset",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "feat:calm-hud",
+  "key": "pref:hudCalm",
+  "label": "Calm HUD",
+  "help": "Your health, fatigue and magicka bars fade away while all three are full, and come back the moment one changes.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "port:foeBarStyle",
+  "key": "port:foeBarStyle",
+  "label": "Foe bar style",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "feat:quick-slots",
+  "key": "pref:quickbarStyle",
+  "label": "Quick slots",
+  "help": "Diamond puts 4 slots in a diamond at the bottom left, on keys 1 to 4. Hotbar puts 10 above your health bars on keys 1 to 0; Diamonds makes them diamonds. Drag an item or spell onto a slot, or point at it and press the key. Off hides them, but their keys still work.",
+  "kind": "blocked",
+  "default": "hotbar",
+  "blocked": "This setting is not in this client yet."
+ },
+ {
+  "item": "GUI/Crosshair",
+  "key": "GUI/Crosshair",
+  "label": "Crosshair",
+  "help": "Enable Crosshair on HUD",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "GUI/EnableVitalsIndicators",
+  "key": "GUI/EnableVitalsIndicators",
+  "label": "Health And Fatigue Bars",
+  "help": "Show indicators on vitals bars that display changes in vitals",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "GUI/InteractionModeIcon",
+  "key": "GUI/InteractionModeIcon",
+  "label": "Interaction Icon",
+  "help": "Style of context icon for interaction mode",
+  "kind": "text",
+  "default": "classic"
+ },
+ {
+  "item": "GUI/EnableArrowCounter",
+  "key": "GUI/EnableArrowCounter",
+  "label": "Arrow Counter",
+  "help": "Enable an arrow counter on the HUD when using bows",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "GUI/IconsPositioningScheme",
+  "key": "GUI/IconsPositioningScheme",
+  "label": "Spell Icon Layout",
+  "help": "Size and position of onscreen (de)buff icons",
+  "kind": "text",
+  "default": "Classic"
+ },
+ {
+  "item": "feat:near-death-warning",
+  "key": "Enhancements/NearDeathWarning",
+  "label": "Near Death Warning",
+  "help": "The screen pulses as your health gets low: slowly below 40%, fast below 20%. On by default in Daggerfall Unity.",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "Enhancements/NearDeathWarning",
+  "key": "Enhancements/NearDeathWarning",
+  "label": "Near Death Warning",
+  "help": "Show blinking/pulsating screen effects to warn when near death.",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "feat:event-board",
+  "key": "pref:eventBoard",
+  "label": "Event board",
+  "help": "A board at the left of the screen lists the world events you can still reach, with how far away each one is and the time left. Their news opens at the top of the board and is kept in your journal. Turn an event off with its own button and it leaves the board, its news kept in your journal alone. Off, the news goes back to the chat and the screen's message line.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:mod-world-tooltips",
+  "key": "feat:mod-world-tooltips",
+  "label": "World Tooltips by jefetienne",
+  "help": "Shows the name of what you’re looking at under the crosshair: people, shops and their opening hours, doors and their locks, where an exit leads, levers, ladders, bookshelves and Daedra waiting to be summoned. Off, you still see what a chest or body holds.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:mod-ambient-text",
+  "key": "feat:mod-ambient-text",
+  "label": "Ambient Text by Regnier",
+  "help": "Now and then, a short line in the corner about where you are: what a crypt smells like, what a village sounds like at night, how the desert light looks. It depends on the place, the time and the weather, and stays quiet indoors.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "GUI/ShowQuestJournalClocksAsCountdown",
+  "key": "GUI/ShowQuestJournalClocksAsCountdown",
+  "label": "Journal Countdowns",
+  "help": "Show the remaining time instead of the time from start",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "GUI/DungeonExitWagonPrompt",
+  "key": "GUI/DungeonExitWagonPrompt",
+  "label": "Wagon Prompt At Exits",
+  "help": "Prompt for wagon access on dungeon exit. (Wagon is always accessible within 5m of exit)",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "GUI/IllegalRestWarning",
+  "key": "GUI/IllegalRestWarning",
+  "label": "Illegal Rest Warning",
+  "help": "",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "GUI/DisableEnemyDeathAlert",
+  "key": "GUI/DisableEnemyDeathAlert",
+  "label": "Silence Death Alerts",
+  "help": "",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "feat:quest-herald",
+  "key": "pref:questHerald",
+  "label": "Quest news",
+  "help": "A notice slides in when a quest begins, when its journal gains an entry, when one of its deadlines is less than a day away, and when it ends. Off updates the journal without a notice.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:quest-tracker",
+  "key": "pref:questTracker",
+  "label": "Quest tracker",
+  "help": "A card at the top right shows the quest you track from the journal, or else the one it last updated: its newest entry, where it points and the time left. Off keeps the classic screen, with no quest card.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:quest-marks",
+  "key": "pref:questMarks",
+  "label": "Quest marks",
+  "help": "Places your quests send you to are marked on the map once your map knows them, and the quest you follow is marked on the compass. Off is the classic map and compass, which mark nothing for a quest.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:quest-guidance",
+  "key": "pref:questGuidance",
+  "label": "Quest guidance",
+  "help": "Journal marks only places your map already knows. Town also circles the building your journal names, on the Enhanced town map and your compass. Exact also marks a quest’s item, person or foe in dungeons and buildings, which can spoil the search.",
+  "kind": "enum",
+  "default": "journal",
+  "encode": "token",
+  "values": [
+   "journal",
+   "town",
+   "exact"
+  ],
+  "words": [
+   "Journal",
+   "Town",
+   "Exact"
+  ]
+ },
+ {
+  "item": "feat:dungeon-sense",
+  "key": "pref:dungeonSense",
+  "label": "Look around",
+  "help": "In a dungeon, selecting Info mode makes the levers, doors and containers near you and in sight glow for a few seconds. With secrets, walls that only a lever moves glow too.",
+  "kind": "enum",
+  "default": "on",
+  "encode": "token",
+  "values": [
+   "off",
+   "on",
+   "secrets"
+  ],
+  "words": [
+   "Off",
+   "On",
+   "With secrets"
+  ]
+ },
+ {
+  "item": "feat:dungeon-echoes",
+  "key": "pref:dungeonEchoes",
+  "label": "Lever echoes",
+  "help": "When a lever or a plate moves something out of sight, a message says which way, the Enhanced map marks it, and it glows when you reach it. In Info mode, a lever’s World Tooltips label says which way it works.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:dungeon-way-out",
+  "key": "pref:dungeonWayOut",
+  "label": "Way out",
+  "help": "In a dungeon, an arrow on the compass leads you back the way you came, to the entrance.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "port:mapScale",
+  "key": "port:mapScale",
+  "label": "Map scale",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "feat:enhanced-map",
+  "key": "pref:heldMap",
+  "label": "Enhanced map",
+  "help": "One hand-drawn parchment map for the world, towns and dungeons, held in your hands, that you can pan and zoom. Off uses the classic three map windows.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:dungeon-map-3d",
+  "key": "pref:dungeonMap3d",
+  "label": "3D dungeon map",
+  "help": "The enhanced map shows dungeons in 3D, hand-drawn: turn, tilt and zoom it, with every floor you’ve explored at its own height. Off shows one flat floor at a time.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:tamriel-map",
+  "key": "pref:tamrielMap",
+  "label": "Tamriel on the map",
+  "help": "The enhanced map zooms out to all of Tamriel: its provinces, cities, mountains and seas, hand-drawn and joined to the Bay’s own coast. With Land beyond the Bay on, fast travel reaches them, except into or out of Cyrodiil online.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "GUI/TravelMapLocationsOutline",
+  "key": "GUI/TravelMapLocationsOutline",
+  "label": "Outline Map Locations",
+  "help": "Draw an outline around locations on regional maps to improve visibility",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "GUI/EnableGeographicBackgrounds",
+  "key": "GUI/EnableGeographicBackgrounds",
+  "label": "Map Backgrounds",
+  "help": "Contextual character backgrounds based on geographic location",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Map/ExteriorMapDefaultZoomLevel",
+  "key": "Map/ExteriorMapDefaultZoomLevel",
+  "label": "Town Map Zoom",
+  "help": "",
+  "kind": "text",
+  "default": "8"
+ },
+ {
+  "item": "Map/ExteriorMapResetZoomLevelOnNewLocation",
+  "key": "Map/ExteriorMapResetZoomLevelOnNewLocation",
+  "label": "Reset Town Map Zoom",
+  "help": "",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "Map/AutomapTempleColor",
+  "key": "Map/AutomapTempleColor",
+  "label": "Temple Color",
+  "help": "The color of temples and guildhalls on the exterior automap",
+  "kind": "colour",
+  "default": "457DC3FF"
+ },
+ {
+  "item": "Map/AutomapShopColor",
+  "key": "Map/AutomapShopColor",
+  "label": "Shop Color",
+  "help": "The color of shops on the exterior automap",
+  "kind": "colour",
+  "default": "BE5518FF"
+ },
+ {
+  "item": "Map/AutomapTavernColor",
+  "key": "Map/AutomapTavernColor",
+  "label": "Tavern Color",
+  "help": "The color of taverns on the exterior automap",
+  "kind": "colour",
+  "default": "557530FF"
+ },
+ {
+  "item": "Map/AutomapHouseColor",
+  "key": "Map/AutomapHouseColor",
+  "label": "House Color",
+  "help": "The color of residences and others on the exterior automap",
+  "kind": "colour",
+  "default": "453C28FF"
+ },
+ {
+  "item": "Map/AutomapNumberOfDungeons",
+  "key": "Map/AutomapNumberOfDungeons",
+  "label": "Dungeon Maps Remembered",
+  "help": "",
+  "kind": "text",
+  "default": "5"
+ },
+ {
+  "item": "Map/AutomapDisableMicroMap",
+  "key": "Map/AutomapDisableMicroMap",
+  "label": "Hide Dungeon Micro-Map",
+  "help": "",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Map/AutomapRememberSliceLevel",
+  "key": "Map/AutomapRememberSliceLevel",
+  "label": "Remember Map Slice",
+  "help": "",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Map/AutomapAlwaysMaxOutSliceLevel",
+  "key": "Map/AutomapAlwaysMaxOutSliceLevel",
+  "label": "Always Full Map Slice",
+  "help": "",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Map/DungeonMicMapQoL",
+  "key": "Map/DungeonMicMapQoL",
+  "label": "Improved Micro-Map",
+  "help": "False = Uses vanilla micro-map colors | True = Use micro-map QoL colors",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "Map/DunMicMapInnerColor",
+  "key": "Map/DunMicMapInnerColor",
+  "label": "Micro-Map Fill Color",
+  "help": "The color that Inner dungeon blocks will be on micromap while QoL option is true",
+  "kind": "colour",
+  "default": "D487D0FF"
+ },
+ {
+  "item": "Map/DunMicMapBorderColor",
+  "key": "Map/DunMicMapBorderColor",
+  "label": "Micro-Map Edge Color",
+  "help": "The color that Border dungeon blocks will be on micromap while QoL option is true",
+  "kind": "colour",
+  "default": "FAB403FF"
+ },
+ {
+  "item": "GUI/HelmAndShieldMaterialDisplay",
+  "key": "GUI/HelmAndShieldMaterialDisplay",
+  "label": "Helm And Shield Metal",
+  "help": "Show material for helms and shields in info popups and tooltips",
+  "kind": "enum",
+  "default": "0",
+  "values": [
+   "Off",
+   "No Leather Chain",
+   "No Leather",
+   "On"
+  ],
+  "encode": "index",
+  "words": [
+   "Off",
+   "No Leather Chain",
+   "No Leather",
+   "On"
+  ]
+ },
+ {
+  "item": "GUI/EnableInventoryInfoPanel",
+  "key": "GUI/EnableInventoryInfoPanel",
+  "label": "Inventory Info Panel",
+  "help": "Inventory Info Panel",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "GUI/EnableEnhancedItemLists",
+  "key": "GUI/EnableEnhancedItemLists",
+  "label": "Enhanced Item Lists",
+  "help": "Inventory 16x item grid",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "GUI/EnableModernConversationStyleInTalkWindow",
+  "key": "GUI/EnableModernConversationStyleInTalkWindow",
+  "label": "Modern Talk Layout",
+  "help": "Modern Conversation Style In TalkWindow",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "GUI/ShopQualityPresentation",
+  "key": "GUI/ShopQualityPresentation",
+  "label": "Shop Quality Text",
+  "help": "",
+  "kind": "text",
+  "default": "0"
+ },
+ {
+  "item": "GUI/ShopQualityHUDDelay",
+  "key": "GUI/ShopQualityHUDDelay",
+  "label": "Shop Quality Delay",
+  "help": "",
+  "kind": "number",
+  "default": "4",
+  "number": {
+   "min": 1,
+   "max": 10,
+   "step": 1,
+   "coarse": 2,
+   "format": "sec"
+  }
+ },
+ {
+  "item": "port:standingAll",
+  "key": "port:standingAll",
+  "label": "Standing all",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "GUI/EnableToolTips",
+  "key": "GUI/EnableToolTips",
+  "label": "Tooltips",
+  "help": "Shows information about GUI items",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "GUI/ToolTipDelayInSeconds",
+  "key": "GUI/ToolTipDelayInSeconds",
+  "label": "Tooltip Delay",
+  "help": "Tooltip delay in seconds",
+  "kind": "number",
+  "default": "0.0",
+  "number": {
+   "min": 0,
+   "max": 10,
+   "step": 0.5,
+   "coarse": 2,
+   "format": "sec"
+  }
+ },
+ {
+  "item": "GUI/ToolTipTextColor",
+  "key": "GUI/ToolTipTextColor",
+  "label": "Tooltip Text Color",
+  "help": "Font color for tooltips' text",
+  "kind": "colour",
+  "default": "E6E6C8FF"
+ },
+ {
+  "item": "GUI/ToolTipBackgroundColor",
+  "key": "GUI/ToolTipBackgroundColor",
+  "label": "Tooltip Background",
+  "help": "Background color for tooltips",
+  "kind": "colour",
+  "default": "404040D2"
+ },
+ {
+  "item": "port:skipStartVideo",
+  "key": "port:skipStartVideo",
+  "label": "Skip start video",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "port:autoUpdates",
+  "key": "port:autoUpdates",
+  "label": "Auto updates",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "feat:loading-screen",
+  "key": "pref:loadingScreen",
+  "label": "Loading screens",
+  "help": "While the world loads, a screen shows where you are going over one of your screenshots or the menu’s night sky. Choose the screenshots under Screenshots in the menu. Off keeps the classic load, with no screen.",
+  "kind": "enum",
+  "default": "shots",
+  "encode": "token",
+  "values": [
+   "shots",
+   "art",
+   "off"
+  ],
+  "words": [
+   "Your screenshots",
+   "Night sky",
+   "Off"
+  ]
+ },
+ {
+  "item": "GUI/ShowOptionsAtStart",
+  "key": "GUI/ShowOptionsAtStart",
+  "label": "Show Settings At Startup",
+  "help": "",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "GUI/HideLoginName",
+  "key": "GUI/HideLoginName",
+  "label": "Hide Login Name",
+  "help": "",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Controls/SoundVolume",
+  "key": "Controls/SoundVolume",
+  "label": "Sound Volume",
+  "help": "Volume of sound.",
+  "kind": "number",
+  "default": "0.5",
+  "number": {
+   "min": 0,
+   "max": 1,
+   "step": 0.05,
+   "coarse": 0.2,
+   "format": "pct"
+  }
+ },
+ {
+  "item": "Controls/MusicVolume",
+  "key": "Controls/MusicVolume",
+  "label": "Music Volume",
+  "help": "Volume of music.",
+  "kind": "number",
+  "default": "0.5",
+  "number": {
+   "min": 0,
+   "max": 1,
+   "step": 0.05,
+   "coarse": 0.2,
+   "format": "pct"
+  }
+ },
+ {
+  "item": "port:monsterVolume",
+  "key": "port:monsterVolume",
+  "label": "Monster volume",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "port:companionVolume",
+  "key": "port:companionVolume",
+  "label": "Companion volume",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "port:horseVolume",
+  "key": "port:horseVolume",
+  "label": "Horse volume",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "port:animalVolume",
+  "key": "port:animalVolume",
+  "label": "Animal volume",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "Audio/AlternateMusic",
+  "key": "Audio/AlternateMusic",
+  "label": "Alternate Music",
+  "help": "Use the OPL3-optimized version of the soundtrack.",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Audio/SoundFont",
+  "key": "Audio/SoundFont",
+  "label": "Music Instrument Set",
+  "help": "Active soundfont",
+  "kind": "text",
+  "default": ""
+ },
+ {
+  "item": "port:midiOut",
+  "key": "port:midiOut",
+  "label": "Midi out",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "feat:enhanced-sounds",
+  "key": "pref:soundEnhancements",
+  "label": "Enhanced sounds",
+  "help": "New sounds on the enhanced UI: wind outdoors that rises and falls with its strength and goes quiet indoors, a coin clink in the enhanced inventory, hands and boots on stone when you climb, the tools when you gather, a horse that snorts and breathes, its hooves changing with the ground, the sea under a deck with its bells and its own music at the helm, surf on the shore, the wild by region and hour, and a town's street, smithies and taverns.",
+  "kind": "switch",
+  "default": "true"
+ },
+ {
+  "item": "feat:mod-immersive-footsteps",
+  "key": "feat:mod-immersive-footsteps",
+  "label": "Immersive Footsteps by Kirk.O",
+  "help": "Footsteps that match the ground you walk on, and armour that rattles as you move.",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "Mod settings are not in this client yet."
+ },
+ {
+  "item": "feat:combat-voices",
+  "key": "Enhancements/CombatVoices",
+  "label": "Combat Voices",
+  "help": "You and your enemies grunt when swinging and cry out when hit. The sounds are in the original game but go unused. On by default in Daggerfall Unity.",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "Enhancements/CombatVoices",
+  "key": "Enhancements/CombatVoices",
+  "label": "Combat Voices",
+  "help": "Player and NPCs will vocalize when attacking or being hit",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "card:nightSounds",
+  "key": "card:nightSounds",
+  "label": "Night sounds",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "Controls/MouseLookSensitivity",
+  "key": "Controls/MouseLookSensitivity",
+  "label": "Mouse Sensitivity",
+  "help": "Mouse look sensitivity.",
+  "kind": "number",
+  "default": "2.0",
+  "number": {
+   "min": 0.1,
+   "max": 16,
+   "step": 0.1,
+   "coarse": 1,
+   "format": "mult"
+  }
+ },
+ {
+  "item": "Controls/InvertMouseVertical",
+  "key": "Controls/InvertMouseVertical",
+  "label": "Invert Look Up/Down",
+  "help": "",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Controls/MouseLookSmoothingFactor",
+  "key": "Controls/MouseLookSmoothingFactor",
+  "label": "Look Smoothing",
+  "help": "",
+  "kind": "number",
+  "default": "0.5",
+  "number": {
+   "min": 0,
+   "max": 0.9,
+   "step": 0.05,
+   "coarse": 0.2,
+   "format": "pct"
+  }
+ },
+ {
+  "item": "Controls/WeaponSwingMode",
+  "key": "Controls/WeaponSwingMode",
+  "label": "Weapon Swing Style",
+  "help": "",
+  "kind": "enum",
+  "default": "0",
+  "values": [
+   "Gesture",
+   "Click",
+   "Click or Hold"
+  ],
+  "encode": "index",
+  "words": [
+   "Gesture",
+   "Click",
+   "Click or Hold"
+  ]
+ },
+ {
+  "item": "Controls/WeaponSensitivity",
+  "key": "Controls/WeaponSensitivity",
+  "label": "Swing Sensitivity",
+  "help": "Sensitivity of weapon swings to mouse movements",
+  "kind": "text",
+  "default": "1.0"
+ },
+ {
+  "item": "Controls/WeaponAttackThreshold",
+  "key": "Controls/WeaponAttackThreshold",
+  "label": "Swing Travel Needed",
+  "help": "Minimum mouse gesture travel distance for an attack",
+  "kind": "number",
+  "default": "0.005",
+  "number": {
+   "min": 0.001,
+   "max": 1,
+   "step": 0.001,
+   "coarse": 0.01,
+   "format": "raw"
+  }
+ },
+ {
+  "item": "Controls/BowDrawback",
+  "key": "Controls/BowDrawback",
+  "label": "Draw And Release Bows",
+  "help": "Enables bow drawback while holding RH mouse; release to fire",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Controls/Handedness",
+  "key": "Controls/Handedness",
+  "label": "Weapon Hand",
+  "help": "",
+  "kind": "enum",
+  "default": "0",
+  "values": [
+   "Right Hand",
+   "Left Hand"
+  ],
+  "encode": "index",
+  "words": [
+   "Right Hand",
+   "Left Hand"
+  ]
+ },
+ {
+  "item": "Controls/ToggleSneak",
+  "key": "Controls/ToggleSneak",
+  "label": "Sneak Stays On",
+  "help": "Allows the Sneak action to be toggled rather than held",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Controls/MovementAcceleration",
+  "key": "Controls/MovementAcceleration",
+  "label": "Gradual Start And Stop",
+  "help": "Adds a small amount of acceleration/deceleration during movement",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "port:padCursorAssist",
+  "key": "port:padCursorAssist",
+  "label": "Pad cursor assist",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "Controls/EnableController",
+  "key": "Controls/EnableController",
+  "label": "Game Controller",
+  "help": "",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "Controls/JoystickLookSensitivity",
+  "key": "Controls/JoystickLookSensitivity",
+  "label": "Gamepad Look Speed",
+  "help": "",
+  "kind": "number",
+  "default": "1.0",
+  "number": {
+   "min": 0.1,
+   "max": 4,
+   "step": 0.1,
+   "coarse": 0.5,
+   "format": "mult"
+  }
+ },
+ {
+  "item": "Controls/JoystickCursorSensitivity",
+  "key": "Controls/JoystickCursorSensitivity",
+  "label": "Gamepad Cursor Speed",
+  "help": "",
+  "kind": "number",
+  "default": "1.0",
+  "number": {
+   "min": 0.1,
+   "max": 4,
+   "step": 0.1,
+   "coarse": 0.5,
+   "format": "mult"
+  }
+ },
+ {
+  "item": "Controls/JoystickMovementThreshold",
+  "key": "Controls/JoystickMovementThreshold",
+  "label": "Gamepad Movement Threshold",
+  "help": "",
+  "kind": "number",
+  "default": "0.9",
+  "number": {
+   "min": 0.05,
+   "max": 1,
+   "step": 0.05,
+   "coarse": 0.2,
+   "format": "pct"
+  }
+ },
+ {
+  "item": "Controls/JoystickDeadzone",
+  "key": "Controls/JoystickDeadzone",
+  "label": "Gamepad Stick Deadzone",
+  "help": "",
+  "kind": "number",
+  "default": "0.1",
+  "number": {
+   "min": 0,
+   "max": 0.9,
+   "step": 0.05,
+   "coarse": 0.2,
+   "format": "pct"
+  }
+ },
+ {
+  "item": "port:touchLookSensitivity",
+  "key": "port:touchLookSensitivity",
+  "label": "Touch look sensitivity",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "port:touchAnalogStick",
+  "key": "port:touchAnalogStick",
+  "label": "Analog stick",
+  "help": "Push farther to run. Off: any push is a full step.",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "port:touchStickAnchor",
+  "key": "port:touchStickAnchor",
+  "label": "Touch stick anchor",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "port:touchGyroLook",
+  "key": "port:touchGyroLook",
+  "label": "Gyro aim",
+  "help": "Tilt the phone to aim.",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "port:touchGyroSensitivity",
+  "key": "port:touchGyroSensitivity",
+  "label": "Touch gyro sensitivity",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "port:touchHaptics",
+  "key": "port:touchHaptics",
+  "label": "Haptics",
+  "help": "A short buzz on presses, swings and locks.",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "port:touchButton1",
+  "key": "port:touchButton1",
+  "label": "Touch button1",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "port:touchButton2",
+  "key": "port:touchButton2",
+  "label": "Touch button2",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "port:touchButton3",
+  "key": "port:touchButton3",
+  "label": "Touch button3",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "port:touchFullscreen",
+  "key": "port:touchFullscreen",
+  "label": "Fullscreen on touch",
+  "help": "Fullscreen on the first touch. On iPhone, add the game to the home screen.",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "bindings",
+  "key": "bindings",
+  "label": "Bindings",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "Controls/HeadBobbing",
+  "key": "Controls/HeadBobbing",
+  "label": "Head Bobbing",
+  "help": "",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "Controls/CameraRecoilStrength",
+  "key": "Controls/CameraRecoilStrength",
+  "label": "Screen Shake When Hurt",
+  "help": "Strength of screen recoil when player takes damage. Scales with damage.",
+  "kind": "enum",
+  "default": "3",
+  "values": [
+   "Off",
+   "Low",
+   "Medium",
+   "High",
+   "Very High"
+  ],
+  "encode": "index",
+  "words": [
+   "Off",
+   "Low",
+   "Medium",
+   "High",
+   "Very High"
+  ]
+ },
+ {
+  "item": "port:techniqueMotion",
+  "key": "port:techniqueMotion",
+  "label": "Technique motion",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "port:peerSpellShake",
+  "key": "port:peerSpellShake",
+  "label": "Peer spell shake",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "port:reducedMotion",
+  "key": "port:reducedMotion",
+  "label": "Reduced motion",
+  "help": "Nothing on the HUD pulses, flies or rises. Your system's own setting does the same.",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "Effects/MotionBlurEnable",
+  "key": "Effects/MotionBlurEnable",
+  "label": "Motion Blur",
+  "help": "",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Effects/MotionBlurShutterAngle",
+  "key": "Effects/MotionBlurShutterAngle",
+  "label": "Motion Blur Amount",
+  "help": "",
+  "kind": "text",
+  "default": "270"
+ },
+ {
+  "item": "Effects/MotionBlurSampleCount",
+  "key": "Effects/MotionBlurSampleCount",
+  "label": "Motion Blur Samples",
+  "help": "",
+  "kind": "text",
+  "default": "8"
+ },
+ {
+  "item": "Effects/VignetteEnable",
+  "key": "Effects/VignetteEnable",
+  "label": "Darkened Edges",
+  "help": "",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "Effects/VignetteIntensity",
+  "key": "Effects/VignetteIntensity",
+  "label": "Darkened Edge Strength",
+  "help": "",
+  "kind": "text",
+  "default": "0.6"
+ },
+ {
+  "item": "Effects/VignetteSmoothness",
+  "key": "Effects/VignetteSmoothness",
+  "label": "Darkened Edge Softness",
+  "help": "",
+  "kind": "text",
+  "default": "0.3"
+ },
+ {
+  "item": "Effects/VignetteRoundness",
+  "key": "Effects/VignetteRoundness",
+  "label": "Darkened Edge Shape",
+  "help": "",
+  "kind": "text",
+  "default": "0.5"
+ },
+ {
+  "item": "Effects/VignetteRounded",
+  "key": "Effects/VignetteRounded",
+  "label": "Round Darkened Edges",
+  "help": "",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "GUI/SwapHealthAndFatigueColors",
+  "key": "GUI/SwapHealthAndFatigueColors",
+  "label": "Swap Bar Colors",
+  "help": "",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "GUI/DimAlphaStrength",
+  "key": "GUI/DimAlphaStrength",
+  "label": "Dimming Strength",
+  "help": "",
+  "kind": "text",
+  "default": "0.5"
+ },
+ {
+  "item": "GUI/SDFFontRendering",
+  "key": "GUI/SDFFontRendering",
+  "label": "Smooth Fonts",
+  "help": "",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "port:dangerPalette",
+  "key": "port:dangerPalette",
+  "label": "Danger colors",
+  "help": "The color of a blow's edge, of safe ground and of a hazard.",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "port:telegraphFill",
+  "key": "port:telegraphFill",
+  "label": "Danger fill",
+  "help": "How brightly a blow's ground fills. Its edge stays whole.",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "GUI/LargeHUD",
+  "key": "GUI/LargeHUD",
+  "label": "Large Status Bar",
+  "help": "",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "GUI/LargeHUDDocked",
+  "key": "GUI/LargeHUDDocked",
+  "label": "Dock Large Status Bar",
+  "help": "",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "GUI/LargeHUDUndockedScale",
+  "key": "GUI/LargeHUDUndockedScale",
+  "label": "Large Status Bar Size",
+  "help": "",
+  "kind": "text",
+  "default": "0.75"
+ },
+ {
+  "item": "GUI/LargeHUDUndockedAlignment",
+  "key": "GUI/LargeHUDUndockedAlignment",
+  "label": "Large Status Bar Side",
+  "help": "",
+  "kind": "text",
+  "default": "0"
+ },
+ {
+  "item": "GUI/LargeHUDUndockedOffsetWeapon",
+  "key": "GUI/LargeHUDUndockedOffsetWeapon",
+  "label": "Keep Bar Clear Of Weapon",
+  "help": "",
+  "kind": "switch",
+  "default": "False"
+ },
+ {
+  "item": "GUI/LargeHUDOffsetHorse",
+  "key": "GUI/LargeHUDOffsetHorse",
+  "label": "Keep Bar Clear Of Horse",
+  "help": "",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "card:morrowind",
+  "key": "card:morrowind",
+  "label": "Morrowind",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "card:packs",
+  "key": "card:packs",
+  "label": "Packs",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ },
+ {
+  "item": "Enhancements/LypyL_ModSystem",
+  "key": "Enhancements/LypyL_ModSystem",
+  "label": "Mod Support",
+  "help": "Enable support for mods.",
+  "kind": "blocked",
+  "default": "True",
+  "blocked": "there is no mod loader to set up",
+  "readout": "none"
+ },
+ {
+  "item": "Enhancements/AssetInjection",
+  "key": "Enhancements/AssetInjection",
+  "label": "Replace Game Artwork",
+  "help": "Import asset overrides from enabled mods and loose files.",
+  "kind": "switch",
+  "default": "True"
+ },
+ {
+  "item": "Enhancements/CompressModdedTextures",
+  "key": "Enhancements/CompressModdedTextures",
+  "label": "Compress Mod Textures",
+  "help": "Import textures with a compressed format which uses less graphics memory.",
+  "kind": "blocked",
+  "default": "True",
+  "blocked": "there is no mod loader to set up",
+  "readout": "none"
+ },
+ {
+  "item": "Experimental/CustomBooksImport",
+  "key": "Experimental/CustomBooksImport",
+  "label": "Add Your Own Books",
+  "help": "",
+  "kind": "blocked",
+  "default": "True",
+  "blocked": "there is no mod loader to set up",
+  "readout": "none"
+ },
+ {
+  "item": "Daggerfall/MyDaggerfallPath",
+  "key": "Daggerfall/MyDaggerfallPath",
+  "label": "Daggerfall Folder",
+  "help": "",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "you choose a folder or zip in your browser instead of a path",
+  "readout": "your files"
+ },
+ {
+  "item": "Daggerfall/MyDaggerfallUnitySavePath",
+  "key": "Daggerfall/MyDaggerfallUnitySavePath",
+  "label": "Save Folder",
+  "help": "",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "saves are kept in your browser",
+  "readout": "this browser"
+ },
+ {
+  "item": "Daggerfall/MyDaggerfallUnityScreenshotsPath",
+  "key": "Daggerfall/MyDaggerfallUnityScreenshotsPath",
+  "label": "Screenshot Folder",
+  "help": "",
+  "kind": "blocked",
+  "default": "",
+  "blocked": "your browser decides where downloads go",
+  "readout": "downloads"
+ },
+ {
+  "item": "mods-index",
+  "key": "mods-index",
+  "label": "Mods index",
+  "help": "",
+  "kind": "open",
+  "default": ""
+ }
+]

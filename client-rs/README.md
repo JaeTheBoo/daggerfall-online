@@ -96,6 +96,10 @@ step: every frame, socket, minter call, result and state must match the JS's.
   `crates/dfo-hosts/HOSTS.md`.
 - `crates/dfo-ui`: the 2D layer: classic fonts, text layout, HUD. `crates/dfo-audio`: sound effects, the FM music
   synth and the mixer (`device` feature for real output; needs libasound2-dev on Linux).
+- `crates/dfo-mw`: Morrowind-format assets from `src/formats/morrowind`: BSA, ESM, NIF, DDS, skinning, particles and
+  spell effects, cloak and face fits, the first-person arm and the item map, as display data. `conformance/assets/mw*.mjs`
+  run the JS on `test/fixtures/mw` (and on `MW_DATA_PATH` when set). `cargo run -p dfo-mw --example render_nif --
+  <file.nif> <out.png>` draws a mesh offscreen.
 - `crates/dfo-intent`: the seam between the window and the world: `WorldSource`, `Intent` and the plain world types.
 Motor and math: `conformance/math.fixture.mjs` draws V8 Math results; `conformance/motor.fixture.mjs` drives the JS
 PlayerMotor the way the game server's shadow does and records its state every frame. `crates/dfo-motor` must match both
