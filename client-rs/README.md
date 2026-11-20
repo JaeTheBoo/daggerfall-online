@@ -253,3 +253,8 @@ servers referee every outcome; the async JS factories become state machines that
 `conformance/powers.fixture.mjs` runs each `conformance/powers/<part>.mjs` against the real JS and writes
 `fixtures/powers/<part>.json`; `cargo test -p dfo-powers` holds every case to it. `src/js.rs` holds the JS number and
 string rules the modules share.
+
+`dfo-sysa` ports the client rules of the remaining game systems (src/systems, acquireWatch.js to mysticism.js): what
+the client shows and the intents it sends; drawing and sound are the second track's. `conformance/sysa.fixture.mjs`
+runs each `conformance/sysa/<part>.mjs` against the real JS and writes `fixtures/sysa/<part>.json`; `cargo test -p
+dfo-sysa` holds every case to it. `src/js.rs` holds the JS number and string rules the modules share.
