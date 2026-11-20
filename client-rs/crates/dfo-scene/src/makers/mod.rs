@@ -6,12 +6,16 @@
 #![allow(clippy::approx_constant, clippy::int_plus_one)]
 
 pub mod capital_blocks;
+pub mod fabric;
+pub mod fabric_models;
 pub mod imperial;
+pub mod imperial_city;
 pub mod js;
 pub mod meshkit;
 pub mod mournhold;
 pub mod paint;
 pub mod perlin;
+pub mod sewers;
 pub mod shapes;
 pub mod solitude;
 pub mod townwall;
@@ -28,7 +32,7 @@ pub fn capital_model(id: u32) -> Option<Model> {
 
 /// Any own model a native maker answers: a capital landmark whole, or an Imperial City landmark's part.
 pub fn own_model(id: u32) -> Option<Model> {
-    capital_model(id).or_else(|| imperial::part_model(id))
+    capital_model(id).or_else(|| imperial::part_model(id)).or_else(|| fabric_models::model(id))
 }
 
 /// Any own block a native maker answers by its name alone, or None.
