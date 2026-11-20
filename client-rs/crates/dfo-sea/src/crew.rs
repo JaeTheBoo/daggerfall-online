@@ -2745,17 +2745,22 @@ fn js_integer(v: Option<&Value>) -> Option<f64> {
 }
 /// JS StringToNumber: decimal (sign, point, exponent), Infinity, 0x/0o/0b; blank is 0; else NaN.
 fn str_number(s: &str) -> f64 {
-    let t = s.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}');
+    // JS's white space is Unicode's less NEL (U+0085), plus the BOM
+    let t = s.trim_matches(|c: char| (c.is_whitespace() && c != '\u{85}') || c == '\u{feff}');
     if t.is_empty() {
         return 0.0;
     }
     let radix = |p: &str, r: u32| {
-        let d = &t[2..];
-        if !d.is_empty() && t[..2].eq_ignore_ascii_case(p) {
-            Some(d.chars().try_fold(0.0f64, |a, c| c.to_digit(r).map(|v| a * r as f64 + v as f64)).unwrap_or(f64::NAN))
-        } else {
-            None
+        let (Some(head), Some(d)) = (t.get(..2), t.get(2..)) else { return None };
+        if d.is_empty() || !head.eq_ignore_ascii_case(p) {
+            return None;
         }
+        // V8 rounds the whole literal once: exact in u128, folded in doubles past that
+        // shortcut: a literal past 128 bits rounds at each digit, upgrade if saves ever hold one
+        let exact = d.chars().try_fold(0u128, |a, c| a.checked_mul(r as u128)?.checked_add(c.to_digit(r)? as u128));
+        Some(exact.map(|v| v as f64).unwrap_or_else(|| {
+            d.chars().try_fold(0.0f64, |a, c| c.to_digit(r).map(|v| a * r as f64 + v as f64)).unwrap_or(f64::NAN)
+        }))
     };
     if t.len() > 2 {
         for (p, r) in [("0x", 16), ("0o", 8), ("0b", 2)] {
@@ -2821,5 +2826,20 @@ mod tests {
         assert_eq!(js_str(4294967299.0), "4294967299");
         assert_eq!(js_str(1e21), "1e+21");
         assert_eq!(watch_count(7.0), 3.0);
+    }
+}
+
+#[cfg(test)]
+mod str_number_tests {
+    use super::str_number;
+    #[test]
+    fn odd_strings_read_as_js_reads_them() {
+        for s in ["0é", "1é", "€", "中1", "0x€"] {
+            assert!(str_number(s).is_nan(), "{s}");
+        }
+        assert!(str_number("\u{85}50").is_nan());
+        assert_eq!(str_number(" 50 "), 50.0);
+        assert_eq!(str_number("0x200000000000018"), 144115188075855904.0);
+        assert_eq!(str_number("0b101"), 5.0);
     }
 }
