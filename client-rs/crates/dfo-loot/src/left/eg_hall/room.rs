@@ -504,7 +504,8 @@ fn windows_in(l0: f64, ys: &[f64], holes: &[[f64; 4]]) -> Vec<[f64; 4]> {
 
 #[allow(clippy::too_many_arguments)]
 fn walls4(k: &mut K, used: &[usize], x0: f64, x1: f64, l: f64, foot: f64, top: f64, ys: &[f64], more270: &[[f64; 4]]) {
-    for (ax, az, bx, bz, yaw) in [(x0, 0.0, x1, 0.0, 180.0), (x1, 0.0, x1, l, 90.0), (x1, l, x0, l, 0.0), (x0, l, x0, 0.0, 270.0)]
+    for (ax, az, bx, bz, yaw) in
+        [(x0, 0.0, x1, 0.0, 180.0), (x1, 0.0, x1, l, 90.0), (x1, l, x0, l, 0.0), (x0, l, x0, 0.0, 270.0)]
     {
         let extra: Vec<[f64; 4]> = if yaw == 270.0 {
             more270.iter().map(|&[z0, z1, h0, h1]| [l - z1, l - z0, h0, h1]).collect()
@@ -563,7 +564,11 @@ pub fn eg_room_draw(k: &str, r: &mut dyn FnMut() -> f64) -> Vec<f64> {
     match k {
         "stair" => {
             let g = between(r, 10.0, 16.0) * 50.0;
-            let climb = if g <= 2.0 * EG_CLIMB_PITCH_CM && g >= 2.0 * EG_CLIMB_PITCH_MIN_CM && r() < 0.7 { 1.0 } else { 0.0 };
+            let climb = if (2.0 * EG_CLIMB_PITCH_MIN_CM..=2.0 * EG_CLIMB_PITCH_CM).contains(&g) && r() < 0.7 {
+                1.0
+            } else {
+                0.0
+            };
             let w = between(r, 18.0, 22.0) * 100.0;
             vec![w, g, climb, between(r, 0.0, 1.0)]
         }
@@ -728,19 +733,20 @@ fn build_tower(k: &mut K, p: &[f64], used: &[usize]) {
     let top = h_t + EG_ROOM_HEAD_CM;
     k.floor(0.0, -ht, 0.0, ht, t, "+x+z-x", 0.0);
     k.roof(top, -ht, 0.0, ht, t);
-    let corners = [[ht - sw, t - sw, ht, t], [-ht, t - sw, -ht + sw, t], [-ht, 0.0, -ht + sw, sw], [ht - sw, 0.0, ht, sw]];
+    let corners =
+        [[ht - sw, t - sw, ht, t], [-ht, t - sw, -ht + sw, t], [-ht, 0.0, -ht + sw, sw], [ht - sw, 0.0, ht, sw]];
     let runs: [([f64; 4], &str); 4] = [
         ([ht - sw, sw, ht, t - sw], "+z"),
         ([-ht + sw, t - sw, ht - sw, t], "-x"),
         ([-ht, sw, -ht + sw, t - sw], "-z"),
         ([-ht + sw, 0.0, ht - sw, sw], "+x"),
     ];
-    let inner = [[ht - sw, sw, ht - sw, t - sw], [ht - sw, t - sw, -ht + sw, t - sw], [-ht + sw, t - sw, -ht + sw, sw], [
-        -ht + sw,
-        sw,
-        ht - sw,
-        sw,
-    ]];
+    let inner = [
+        [ht - sw, sw, ht - sw, t - sw],
+        [ht - sw, t - sw, -ht + sw, t - sw],
+        [-ht + sw, t - sw, -ht + sw, sw],
+        [-ht + sw, sw, ht - sw, sw],
+    ];
     let s0 = k.sock(ht - 240.0, 0.0, 0.0, 180.0, 480.0, DOOR_H);
     let mut prev = k.node(ht - half(sw), 0.0, sw - 50.0);
     let n0 = k.sn(s0);
@@ -776,7 +782,9 @@ fn build_tower(k: &mut K, p: &[f64], used: &[usize]) {
         let nn = k.sn(so);
         k.walk(nn, prev);
     }
-    for (ax, az, bx, bz, yaw) in [(-ht, 0.0, ht, 0.0, 180.0), (ht, 0.0, ht, t, 90.0), (ht, t, -ht, t, 0.0), (-ht, t, -ht, 0.0, 270.0)] {
+    for (ax, az, bx, bz, yaw) in
+        [(-ht, 0.0, ht, 0.0, 180.0), (ht, 0.0, ht, t, 90.0), (ht, t, -ht, t, 0.0), (-ht, t, -ht, 0.0, 270.0)]
+    {
         let mut holes = doors_in(k, used, ax, az, bx, bz, yaw);
         for &(lw, y) in &landings {
             let [a0, b0, a1, b1] = corners[lw];
@@ -858,7 +866,8 @@ fn build_gallery(k: &mut K, p: &[f64], used: &[usize]) {
     k.light(0.0, g + 300.0, half(l));
     k.light(hw - 150.0, g + 250.0, l - 200.0);
     k.light(-hw + 150.0, g + 250.0, l - 200.0);
-    k.alcove_at = vec![(hw + 120.0, 0.0, half(l) - 300.0, 1.0, "seam"), (-hw - 120.0, 0.0, half(l) + 300.0, -1.0, "seam")];
+    k.alcove_at =
+        vec![(hw + 120.0, 0.0, half(l) - 300.0, 1.0, "seam"), (-hw - 120.0, 0.0, half(l) + 300.0, -1.0, "seam")];
     k.well(-hw + gw + 50.0, zs + 50.0, hw - gw - 50.0, l - gw - 50.0, 300.0, g - 50.0);
 }
 
@@ -1329,7 +1338,11 @@ pub fn eg_room_turned(r: &Room, in_i: usize, t: f64) -> Room {
         cls: r.cls,
         t,
         in_i,
-        floors: r.floors.iter().map(|f| Floor { y: f.y - oy, poly: poly(&f.poly), fight: f.fight, open: f.open.clone() }).collect(),
+        floors: r
+            .floors
+            .iter()
+            .map(|f| Floor { y: f.y - oy, poly: poly(&f.poly), fight: f.fight, open: f.open.clone() })
+            .collect(),
         ramps: r
             .ramps
             .iter()

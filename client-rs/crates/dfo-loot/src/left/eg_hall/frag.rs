@@ -32,9 +32,11 @@ pub fn frag_named(kit: &str) -> Option<(&'static str, &'static str, &'static str
 }
 
 /// The passages each band's spans run through.
-pub const EG_PASSAGE_KITS: [&[&str]; 4] = [&["caverns", "stacks", "colonnade"], &["ossuary", "mist"], &["gloam"], &["forge", "deep"]];
+pub const EG_PASSAGE_KITS: [&[&str]; 4] =
+    [&["caverns", "stacks", "colonnade"], &["ossuary", "mist"], &["gloam"], &["forge", "deep"]];
 /// The chambers each band's courts stand in.
-pub const EG_CHAMBER_KITS: [&[&str]; 4] = [&["caverns", "stacks"], &["ossuary"], &["gloam", "eclipse"], &["forge", "clanpit", "deep"]];
+pub const EG_CHAMBER_KITS: [&[&str]; 4] =
+    [&["caverns", "stacks"], &["ossuary"], &["gloam", "eclipse"], &["forge", "clanpit", "deep"]];
 /// The shafts each band's Deepways go down.
 pub const EG_SHAFT_KITS: [&[&str]; 4] = [&["caverns"], &["mist"], &["gloam"], &["forge", "deep"]];
 /// The set pieces by band.
@@ -149,7 +151,7 @@ pub fn eg_frag_passage(kit: &str, r: Rolls, deep: f64, law: Option<f64>) -> Plan
             course.push(item(k, g, xs(q), 0.0));
         }
     };
-    let alt = |q: usize, v: f64| if q % 2 == 0 { -v } else { v };
+    let alt = |q: usize, v: f64| if q.is_multiple_of(2) { -v } else { v };
     let lamp = "band";
     match kit {
         "stacks" => {
@@ -238,7 +240,8 @@ pub fn eg_frag_passage(kit: &str, r: Rolls, deep: f64, law: Option<f64>) -> Plan
                 let p = between(r, 60.0, 80.0) * 100.0;
                 let ph = between(r, 0.0, 9.0) * 100.0;
                 for _ in 0..2 {
-                    course.push(json!({ "k": "rail", "gap": g, "x": 0, "dy": 0, "amp": 200, "period": p, "phase": ph }));
+                    course
+                        .push(json!({ "k": "rail", "gap": g, "x": 0, "dy": 0, "amp": 200, "period": p, "phase": ph }));
                 }
             } else {
                 let p = between(r, 60.0, 80.0) * 100.0;
@@ -276,7 +279,8 @@ pub fn eg_frag_passage(kit: &str, r: Rolls, deep: f64, law: Option<f64>) -> Plan
             let p = between(r, 0.0, 49.0) * 100.0;
             hazards.push(json!({ "kind": "fall", "sh": [-half_w, za0 + chasm + 120.0, half_w, za0 + chasm + 120.0], "w": 120, "y": 0, "phase": p }));
             let p = between(r, 0.0, 79.0) * 100.0;
-            hazards.push(json!({ "kind": "surge", "sh": [-200, 150, -200, za0 - 300.0], "w": 400, "y": 0, "phase": p }));
+            hazards
+                .push(json!({ "kind": "surge", "sh": [-200, 150, -200, za0 - 300.0], "w": 400, "y": 0, "phase": p }));
             let p = between(r, 0.0, 79.0) * 100.0;
             hazards.push(json!({ "kind": "surge", "sh": [200, za0 + chasm + 300.0, 200, len - 150.0], "w": 400, "y": 0, "phase": p }));
             lights.push(json!([0, 160, 300, "lava"]));
@@ -315,8 +319,10 @@ pub fn eg_frag_passage(kit: &str, r: Rolls, deep: f64, law: Option<f64>) -> Plan
     let vs = vignettes_of(kit);
     let nv = between(r, 1.0, 2.0) as usize;
     for q in 0..nv {
-        vignettes.push(json!({ "t": vs[q % vs.len()], "x": alt(q, half_w - 90.0), "z": if q == 0 { 200.0 } else { len - 200.0 },
-            "y": if q == 0 { 0.0 } else { y_b }, "yaw": if q % 2 == 0 { 90 } else { 270 } }));
+        vignettes.push(
+            json!({ "t": vs[q % vs.len()], "x": alt(q, half_w - 90.0), "z": if q == 0 { 200.0 } else { len - 200.0 },
+            "y": if q == 0 { 0.0 } else { y_b }, "yaw": if q % 2 == 0 { 90 } else { 270 } }),
+        );
     }
     json!({ "kit": kit, "cls": "passage", "name": f.1, "halfW": half_w, "height": height, "len": len, "zA": za, "zB": zb,
         "yB": y_b, "open": open, "course": course, "hazards": hazards, "anchors": { "lurker": lurker, "caster": [], "niche": [] },
@@ -371,7 +377,9 @@ pub fn eg_frag_shaft(kit: &str, r: Rolls) -> Plan {
     let y_b = y;
     if kit == "caverns" || kit == "deep" {
         let p = between(r, 0.0, 49.0) * 100.0;
-        hazards.push(json!({ "kind": "fall", "sh": [-half_w, za - 120.0, half_w, za - 120.0], "w": 120, "y": 0, "phase": p }));
+        hazards.push(
+            json!({ "kind": "fall", "sh": [-half_w, za - 120.0, half_w, za - 120.0], "w": 120, "y": 0, "phase": p }),
+        );
     } else if kit == "mist" {
         let p = between(r, 0.0, 119.0) * 100.0;
         hazards.push(json!({ "kind": "mist", "y": y_b - 300.0, "phase": p }));
@@ -458,21 +466,29 @@ fn eclipse_holds(d: f64) -> bool {
 /// `egFragChamber(kit, r, R, { law })`.
 pub fn eg_frag_chamber(kit: &str, r: Rolls, rr: f64, law: Option<f64>) -> Plan {
     let f = frag_of(kit);
-    let (mut hazards, mut floors, mut ramps, mut alcoves, mut vignettes, mut lights) = (vec![], vec![], vec![], vec![], vec![], vec![]);
+    let (mut hazards, mut floors, mut ramps, mut alcoves, mut vignettes, mut lights) =
+        (vec![], vec![], vec![], vec![], vec![], vec![]);
     let (mut caster, mut lurker) = (vec![], vec![]);
     let law0 = law.unwrap_or(0.0);
     let mut play = pick(r, if kit == "stacks" || kit == "deep" { &["balcony"] } else { &PLAYS });
     if kit == "deep" {
         play = "balcony";
     }
-    if kit == "eclipse" && play == "balcony" && law0 >= EG_SOLVE_LAW && !eclipse_holds(rr + EG_BALCONY_OUT_CM + EG_BALCONY_R_CM) {
+    if kit == "eclipse"
+        && play == "balcony"
+        && law0 >= EG_SOLVE_LAW
+        && !eclipse_holds(rr + EG_BALCONY_OUT_CM + EG_BALCONY_R_CM)
+    {
         play = "arch";
     }
     let mut arch = Value::Null;
     let mut engine = Value::Null;
     let l10 = law0 >= EG_FRAG_BROKEN_LAW;
-    let bear: [&[(f64, f64)]; 3] =
-        [&[(10000.0, 0.0)], &[(10000.0, 0.0), (-10000.0, 0.0)], &[(10000.0, 0.0), (-5000.0, -8660.0), (-5000.0, 8660.0)]];
+    let bear: [&[(f64, f64)]; 3] = [
+        &[(10000.0, 0.0)],
+        &[(10000.0, 0.0), (-10000.0, 0.0)],
+        &[(10000.0, 0.0), (-5000.0, -8660.0), (-5000.0, 8660.0)],
+    ];
     if play == "balcony" {
         let n = match kit {
             "stacks" => 2,
@@ -615,7 +631,8 @@ pub fn eg_frag_box_at(rec: &Value, x: f64, y: f64, z: f64) -> [f64; 6] {
 /// `egFragSwept`: an inner piece's swept box (cm) - the piece a step record (`kind`, `x`, `y`, `z`, `w`, `d`, `amp`, `gap`).
 pub fn eg_frag_swept(c: &Value) -> [f64; 6] {
     let kind = text(c, "kind");
-    let (x, y, z, w, d, amp, gap) = (nan(c, "x"), nan(c, "y"), nan(c, "z"), nan(c, "w"), nan(c, "d"), nan(c, "amp"), nan(c, "gap"));
+    let (x, y, z, w, d, amp, gap) =
+        (nan(c, "x"), nan(c, "y"), nan(c, "z"), nan(c, "w"), nan(c, "d"), nan(c, "amp"), nan(c, "gap"));
     let ax = match kind {
         "drift" | "slag" => amp,
         "pend" => crate::shared::round((PEND_REACH + PEND_HALF) * 100.0),
