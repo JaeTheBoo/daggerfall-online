@@ -165,8 +165,8 @@ pub fn label_land(dry_at: &dyn Fn(i64, i64) -> bool, w: usize, h: usize) -> Land
     let mut label: HashMap<usize, u32> = HashMap::new();
     let (mut len, mut lab): (Vec<u16>, Vec<u32>) = (Vec::new(), Vec::new());
     let mut row_start = vec![0u32; h + 1];
-    for v in 0..h {
-        row_start[v] = len.len() as u32;
+    for (v, start) in row_start.iter_mut().take(h).enumerate() {
+        *start = len.len() as u32;
         let mut cur: i64 = -1;
         for u in 0..w {
             let i = v * w + u;

@@ -810,6 +810,7 @@ version = "0.1.0"
 dependencies = [
  "dfo-intent",
  "dfo-items",
+ "dfo-magic",
  "dfo-motor",
  "dfo-seats",
  "dfo-society",

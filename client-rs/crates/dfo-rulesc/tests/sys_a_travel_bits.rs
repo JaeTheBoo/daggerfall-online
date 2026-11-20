@@ -58,9 +58,8 @@ fn travel_bits() {
             let px: Vec<fp::Px> =
                 a[0].as_array().unwrap().iter().map(|p| (f(&p["x"]) as i64, f(&p["y"]) as i64)).collect();
             let kinds: Vec<&str> = a[1].as_array().unwrap().iter().map(|k| k.as_str().unwrap()).collect();
-            fp::free_pull(&px, &kinds, &Ground).map_or(Value::Null, |k| {
-                Value::Array(k.iter().map(|(x, y)| json!({ "x": x, "y": y })).collect())
-            })
+            fp::free_pull(&px, &kinds, &Ground)
+                .map_or(Value::Null, |k| Value::Array(k.iter().map(|(x, y)| json!({ "x": x, "y": y })).collect()))
         }
         "pastBay" => json!([jb::past_bay_journey(&json!({ "ok": false, "text": "no" })), jb::teleport_journey()]),
         "journeyLineNow" => {

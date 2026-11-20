@@ -89,8 +89,11 @@ impl TravelMapState {
             Some(v) => v.clone(),
         };
         let (sc, si, ts) = (raw("speedCautious"), raw("sleepInn"), raw("travelShip"));
-        self.pop_up =
-            PopUp { speed_cautious: truthy(Some(&sc)), sleep_mode_inn: truthy(Some(&si)), travel_ship: truthy(Some(&ts)) };
+        self.pop_up = PopUp {
+            speed_cautious: truthy(Some(&sc)),
+            sleep_mode_inn: truthy(Some(&si)),
+            travel_ship: truthy(Some(&ts)),
+        };
         [sc, si, ts]
     }
 

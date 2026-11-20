@@ -10,7 +10,7 @@
 
 use std::collections::BTreeSet;
 
-use dfo_society::lw_town_paths::{TownPathSearch, NavGrid, PathOpts, PathScratch, PathStep};
+use dfo_society::lw_town_paths::{NavGrid, PathOpts, PathScratch, PathStep, TownPathSearch};
 
 use crate::js::jsmath::hypot2;
 
@@ -398,8 +398,7 @@ pub fn town_way_cells(
     opts: Option<PathOpts>,
 ) -> Option<TownWay> {
     let w = nav.width();
-    let opts = opts
-        .unwrap_or(PathOpts { max_expansions: (w * nav.height()) as f64, h_weight: TOWN_WAY_H_WEIGHT });
+    let opts = opts.unwrap_or(PathOpts { max_expansions: (w * nav.height()) as f64, h_weight: TOWN_WAY_H_WEIGHT });
     let a = snap_cell(nav, from, TOWN_SNAP_CELLS, None)?;
     let id = label.get(a[1] as usize * w + a[0] as usize).copied().unwrap_or(0);
     let mine = |x: i64, y: i64| label.get(y as usize * w + x as usize).copied() == Some(id);

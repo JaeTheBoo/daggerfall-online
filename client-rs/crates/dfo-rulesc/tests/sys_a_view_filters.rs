@@ -13,10 +13,7 @@ fn opt_num(x: Option<f64>) -> Value {
 
 #[test]
 fn view_filters() {
-    let marks = common::cases("a_view_filters.json")
-        .into_iter()
-        .find(|c| c[0] == "countGroups")
-        .unwrap()[1][0]
+    let marks = common::cases("a_view_filters.json").into_iter().find(|c| c[0] == "countGroups").unwrap()[1][0]
         .as_array()
         .unwrap()
         .clone();

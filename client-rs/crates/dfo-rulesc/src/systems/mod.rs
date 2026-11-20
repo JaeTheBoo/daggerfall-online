@@ -4,6 +4,7 @@
 pub mod item;
 pub mod map;
 pub mod settings;
+pub mod spell;
 pub mod travel;
 
 // ---- systems B: the rest of src/systems ----

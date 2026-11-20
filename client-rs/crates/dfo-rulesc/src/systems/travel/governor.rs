@@ -83,8 +83,7 @@ impl LoadGovernor {
             if self.ceiling < self.max {
                 self.clear += dt;
                 if self.clear >= TV_GOV_CLEAR_S {
-                    self.ceiling =
-                        min(self.max, (self.ceiling / TV_GOV_STEP).floor() * TV_GOV_STEP + TV_GOV_STEP);
+                    self.ceiling = min(self.max, (self.ceiling / TV_GOV_STEP).floor() * TV_GOV_STEP + TV_GOV_STEP);
                     self.clear = 0.0;
                     self.settling = false;
                 }
@@ -165,7 +164,7 @@ pub fn traveller_pace(player_speed: Option<f64>, boat_way: f64) -> f64 {
 /// `leadCap(metres, speedMps, leadS)`: the highest rate on the spinner's ladder at which `metres` takes `lead_s`
 /// real seconds or more; infinity with no owed pixel or no pace.
 pub fn lead_cap(metres: f64, speed_mps: f64, lead_s: f64) -> f64 {
-    if !metres.is_finite() || !(speed_mps > 0.0) {
+    if !metres.is_finite() || speed_mps.is_nan() || speed_mps <= 0.0 {
         return f64::INFINITY;
     }
     let n = metres / (speed_mps * lead_s);

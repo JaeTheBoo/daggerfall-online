@@ -24,7 +24,12 @@ pub const LAIR_ROWS: f64 = 4096.0 / LAIR_CELL;
 /// `lairCellOf(px, py)`: the cell a pixel is in, -1 off the grid.
 pub fn lair_cell_of(px: f64, py: f64) -> f64 {
     let (x, y) = (px + GRID_X0, py + GRID_Y0);
-    if x.fract() != 0.0 || y.fract() != 0.0 || x < 0.0 || y < 0.0 || x >= LAIR_COLS * LAIR_CELL || y >= LAIR_ROWS * LAIR_CELL
+    if x.fract() != 0.0
+        || y.fract() != 0.0
+        || x < 0.0
+        || y < 0.0
+        || x >= LAIR_COLS * LAIR_CELL
+        || y >= LAIR_ROWS * LAIR_CELL
     {
         return -1.0;
     }
@@ -35,10 +40,7 @@ pub fn lair_cell_of(px: f64, py: f64) -> f64 {
 pub fn lair_site(c: f64) -> (f64, f64) {
     let (cx, cy) = (c % LAIR_COLS, (c / LAIR_COLS).floor());
     let h = dfo_society::lw_seed::hash32(&[LAIR_SALT, cx, cy, 1.0]);
-    (
-        cx * LAIR_CELL + f64::from(h % 8) - GRID_X0,
-        cy * LAIR_CELL + f64::from((h >> 3) % 8) - GRID_Y0,
-    )
+    (cx * LAIR_CELL + f64::from(h % 8) - GRID_X0, cy * LAIR_CELL + f64::from((h >> 3) % 8) - GRID_Y0)
 }
 
 /// A lair the places host answers: `{ mapId, name, px, py, type }` (kept whole as the host gives it).
@@ -84,7 +86,13 @@ impl TravelLairs {
 
     /// `rowsNear(at, range, budget)`: the lairs within `range` whose cell's site lies past the Bay, nearest first, as
     /// `{ x, y, row: { mapID, regionIndex, locationType }, lair }`, of the cells read so far (at most `budget` new).
-    pub fn rows_near(&mut self, host: &mut dyn LairHost, at: (f64, f64), range: f64, budget: Option<usize>) -> Vec<Value> {
+    pub fn rows_near(
+        &mut self,
+        host: &mut dyn LairHost,
+        at: (f64, f64),
+        range: f64,
+        budget: Option<usize>,
+    ) -> Vec<Value> {
         self.fresh(host);
         let budget = budget.unwrap_or(self.reads);
         let r = range.ceil();
@@ -115,14 +123,13 @@ impl TravelLairs {
         let mut out = Vec::new();
         for (c, s, _) in near {
             let key = c as i64;
-            if !self.cells.contains_key(&key) {
+            if let std::collections::hash_map::Entry::Vacant(e) = self.cells.entry(key) {
                 if read >= budget {
                     owed = true;
                     continue;
                 }
                 read += 1;
-                let row = host.lair_at(s.0, s.1);
-                self.cells.insert(key, row);
+                e.insert(host.lair_at(s.0, s.1));
             }
             if let Some(Some(row)) = self.cells.get(&key) {
                 let (px, py) = (crate::js::to_number(row.get("px")), crate::js::to_number(row.get("py")));
@@ -145,9 +152,8 @@ impl TravelLairs {
     pub fn lair_place_at(&mut self, host: &mut dyn LairHost, x: f64, y: f64) -> Option<Value> {
         self.fresh(host);
         let key = (x as i64, y as i64);
-        if !self.laid.contains_key(&key) {
-            let v = if host.lair_at(x, y).is_some() { host.clone_at(x, y) } else { None };
-            self.laid.insert(key, v);
+        if let std::collections::hash_map::Entry::Vacant(e) = self.laid.entry(key) {
+            e.insert(if host.lair_at(x, y).is_some() { host.clone_at(x, y) } else { None });
         }
         self.laid.get(&key).cloned().flatten()
     }

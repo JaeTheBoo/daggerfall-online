@@ -16,6 +16,8 @@ dfo-intent = { path = "../dfo-intent" }
 dfo-society = { path = "../dfo-society" }
 # deedsOfHouses (net/homeLaw.js): the house deeds whose rooms a character holds
 dfo-seats = { path = "../dfo-seats" }
+# the spell maker's rules (spellNameOk, iconOk, the made indices, the effect setting keys)
+dfo-magic = { path = "../dfo-magic" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 

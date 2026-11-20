@@ -95,30 +95,26 @@ fn travel_dungeons() {
         ]),
         "dungeonFoundText" => json!(d::dungeon_found_text(a[0].as_str().unwrap())),
         "farDistanceText" => json!(fp::far_distance_text(f(&a[0]))),
-        "dungeonRows" => Value::Array(
-            rows.iter().map(|r| json!({ "x": num(r.x), "y": num(r.y), "row": r.row })).collect(),
-        ),
+        "dungeonRows" => {
+            Value::Array(rows.iter().map(|r| json!({ "x": num(r.x), "y": num(r.y), "row": r.row })).collect())
+        }
         "spawnedPixels" => Value::Array(d::spawned_pixels(&index(&a[0])).iter().map(pl).collect()),
         "settlementPixels" => Value::Array(fp::settlement_pixels(&index(&a[0])).iter().map(pl).collect()),
-        "nearDungeons" => {
-            Value::Array(near(a, &rows, f(&a[2]), f(&a[3]), f(&a[4]) as usize).iter().map(nd).collect())
+        "nearDungeons" => Value::Array(near(a, &rows, f(&a[2]), f(&a[3]), f(&a[4]) as usize).iter().map(nd).collect()),
+        "nearDungeonsDefaults" => {
+            Value::Array(near(a, &rows, -1.0, d::TV_DUNGEON_RANGE, d::TV_DUNGEON_MAX).iter().map(nd).collect())
         }
-        "nearDungeonsDefaults" => Value::Array(
-            near(a, &rows, -1.0, d::TV_DUNGEON_RANGE, d::TV_DUNGEON_MAX).iter().map(nd).collect(),
-        ),
         "dungeonToFind" => {
             let feet = (f(&a[0]["x"]), f(&a[0]["z"]));
             let list: Vec<d::NearDungeon> = a[1].as_array().unwrap().iter().map(nd_of).collect();
             let mid = |g: &d::NearDungeon| {
-                (i(g.x) % 6 != 0).then(|| (g.x * 32768.0 + 16384.0, (499.0 - g.y) * 32768.0 + 16384.0))
+                (i(g.x) % 6 != 0).then_some((g.x * 32768.0 + 16384.0, (499.0 - g.y) * 32768.0 + 16384.0))
             };
             d::dungeon_to_find(feet, &list, &mid).map_or(Value::Null, nd)
         }
         "farPlaces" => {
             let settle: Vec<(f64, f64)> = a[2].as_array().unwrap().iter().map(|s| (f(&s["x"]), f(&s["y"]))).collect();
-            let summary = |x: f64, y: f64| {
-                ((i(x) + 2 * i(y)) % 3 != 0).then(|| json!({ "mapId": i(x) * 7 + i(y) }))
-            };
+            let summary = |x: f64, y: f64| ((i(x) + 2 * i(y)) % 3 != 0).then(|| json!({ "mapId": i(x) * 7 + i(y) }));
             let got = fp::far_places(at(&a[0]), f(&a[1]), &settle, &summary, f(&a[3]), f(&a[4]) as usize);
             Value::Array(
                 got.iter()
@@ -142,11 +138,7 @@ fn travel_dungeons() {
                 .as_array()
                 .unwrap()
                 .iter()
-                .map(|l| d::LegAim {
-                    x: f(&l["x"]),
-                    y: f(&l["y"]),
-                    at: l.get("at").map(|p| (f(&p["x"]), f(&p["z"]))),
-                })
+                .map(|l| d::LegAim { x: f(&l["x"]), y: f(&l["y"]), at: l.get("at").map(|p| (f(&p["x"]), f(&p["z"]))) })
                 .collect();
             let (x, z) =
                 d::last_leg_start(&legs, (f(&a[1]["x"]), f(&a[1]["z"])), &|l| (l.x * 10.0 + 1.0, l.y * 10.0 + 2.0));

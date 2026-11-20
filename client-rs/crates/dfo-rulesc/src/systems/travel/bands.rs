@@ -90,8 +90,7 @@ pub fn band_stand_bearing(
     let spread = (asin(jmin(1.0, spacing_m / near_m)) * 180.0) / PI;
     let base = jmax(fov_degrees + 2.0, half + spread + 2.0);
     let r = jmax(1.0, near_m - spacing_m);
-    let turn =
-        if back_m > 0.0 { (asin(jmin(1.0, (back_m * sin((base * PI) / 180.0)) / r)) * 180.0) / PI } else { 0.0 };
+    let turn = if back_m > 0.0 { (asin(jmin(1.0, (back_m * sin((base * PI) / 180.0)) / r)) * 180.0) / PI } else { 0.0 };
     let edge = base + turn;
     let off = (((((yaw - cam_yaw) * 180.0) / PI) % 360.0) + 540.0) % 360.0 - 180.0;
     if seen || off.abs() >= edge {

@@ -304,7 +304,7 @@ pub fn player_shown(p: &Value, w: &Who) -> bool {
         return false;
     }
     let lv = to_number(p.get("lv"));
-    !(w.renown > 0.0) || (if lv.is_nan() { 0.0 } else { lv }) >= w.renown
+    w.renown.is_nan() || w.renown <= 0.0 || (if lv.is_nan() { 0.0 } else { lv }) >= w.renown
 }
 
 /// `isYardMark(m)`: a town's Stable or Wagon Yard.

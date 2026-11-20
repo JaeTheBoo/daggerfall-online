@@ -181,7 +181,10 @@ pub const SETTINGS_INFO: [(&str, &str); 78] = [
     ("iconsPositioningScheme", "Size and position of onscreen (de)buff icons"),
     ("helmAndShieldMaterialDisplay", "Show material for helms and shields in info popups and tooltips"),
     ("geographicBackgrounds", "Contextual character backgrounds based on geographic location"),
-    ("dungeonExitWagonPrompt", "Prompt for wagon access on dungeon exit. (Wagon is always accessible within 5m of exit)"),
+    (
+        "dungeonExitWagonPrompt",
+        "Prompt for wagon access on dungeon exit. (Wagon is always accessible within 5m of exit)",
+    ),
     ("travelMapLocationsOutline", "Draw an outline around locations on regional maps to improve visibility"),
     ("guildQuestListBox", "Presents eligible guild quests in a list box"),
     ("bowLeftHandWithSwitching", "Equip bows in left hand and allow 1H weapon switching - switching has a short delay"),
