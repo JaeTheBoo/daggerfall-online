@@ -61,6 +61,7 @@ mod ship_refit_data;
 pub mod ships;
 pub mod skyrim;
 pub mod starfall;
+pub mod sunbaby;
 pub mod townstand;
 pub mod windmill;
 pub mod wod;
