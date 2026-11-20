@@ -9,6 +9,7 @@ description = "DFO Online's larger windows beyond classic Daggerfall (item maker
 dfo-assets = { path = "../dfo-assets" }
 dfo-ui = { path = "../dfo-ui" }
 dfo-ui-world = { path = "../dfo-ui-world" }
+dfo-actors = { path = "../dfo-actors" }
 
 [dev-dependencies]
 dfo-render = { path = "../dfo-render" }
