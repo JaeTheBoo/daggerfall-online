@@ -10,6 +10,7 @@ type R = Result<(), Box<dyn std::error::Error>>;
 
 pub fn shots(ctx: &mut Ctx) -> R {
     mouse(ctx)?;
+    joystick(ctx)?;
     Ok(())
 }
 
@@ -87,6 +88,52 @@ fn mouse(ctx: &mut Ctx) -> R {
         }
         let mut q = Quads::new();
         w.draw(&mut q, &Keys, W as f64, H as f64, &ctx.f3, &boxes);
+        ctx.save(&name, &q)?;
+    }
+    Ok(())
+}
+
+struct Joy;
+
+impl dfo_ui_panes::classic::joystick::JoyState for Joy {
+    fn label(&self, action: &str) -> String {
+        match action {
+            "LeftClick" | "Back" => "J",
+            "MiddleClick" => "NONE",
+            "RightClick" => "K",
+            "MovementHorizontal" => "Axis1",
+            "MovementVertical" => "Axis2",
+            "CameraHorizontal" => "Axis4",
+            _ => "",
+        }
+        .into()
+    }
+    fn dupe(&self, action: &str) -> bool {
+        matches!(action, "LeftClick" | "Back")
+    }
+    fn dupes_ok(&self) -> bool {
+        false
+    }
+}
+
+fn joystick(ctx: &mut Ctx) -> R {
+    use dfo_ui_panes::classic::joystick::*;
+    for layer in ["main", "multiple"] {
+        let name = format!("joystick-{layer}");
+        if !ctx.wants(&name) {
+            continue;
+        }
+        let boxes = box_art(ctx);
+        let mut w = JoystickControlsWindow::new(&JoySettings {
+            enable: true,
+            sliders: [1.5, 2.0, 0.8, 0.2],
+            invert: [false, true, false, true],
+        });
+        if layer == "multiple" {
+            w.key_down(&Joy, "Escape");
+        }
+        let mut q = Quads::new();
+        w.draw(&mut q, &Joy, W as f64, H as f64, &ctx.f3, &boxes);
         ctx.save(&name, &q)?;
     }
     Ok(())
