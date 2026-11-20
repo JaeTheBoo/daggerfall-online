@@ -23,6 +23,8 @@ pub enum Face {
     Body,
     /// Captions, key hints, small print (the CSS's 11-13px).
     Small,
+    /// Small at half the capitals' letter-spacing (0.06em): the pack's page tabs.
+    Tight,
 }
 
 /// Widths and line heights, so a screen can lay out without a GPU. `Fonts` measures the real faces; a test can use
@@ -47,7 +49,7 @@ impl Fonts {
         match face {
             Face::Title => &self.title,
             Face::Body => &self.body,
-            Face::Small => &self.small,
+            Face::Small | Face::Tight => &self.small,
         }
     }
     fn web_of(&self, face: Face) -> Option<&WebFace> {
@@ -55,6 +57,7 @@ impl Fonts {
             Face::Title => &w.title,
             Face::Body => &w.body,
             Face::Small => &w.small,
+            Face::Tight => &w.tight,
         })
     }
 }

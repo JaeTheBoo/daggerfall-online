@@ -188,6 +188,8 @@ pub struct WebFaces {
     pub title: WebFace,
     pub body: WebFace,
     pub small: WebFace,
+    /// The small face at 0.06em (the pack's tabs), on the small face's atlas.
+    pub tight: WebFace,
 }
 
 impl WebFaces {
@@ -198,7 +200,9 @@ impl WebFaces {
             let tex = up(&r.atlas);
             r.face(tex, caps_em)
         };
-        WebFaces { title: face(20.0, 400, 0.18), body: face(15.0, 500, 0.12), small: face(12.0, 500, 0.12) }
+        let small = face(12.0, 500, 0.12);
+        let tight = WebFace { caps_tracking: small.px * 0.06, ..small.clone() };
+        WebFaces { title: face(20.0, 400, 0.18), body: face(15.0, 500, 0.12), small, tight }
     }
 }
 

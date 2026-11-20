@@ -155,6 +155,9 @@ fn body_loot(art: &ShotArt) -> RemoteSide {
         vault: false,
         filter: None,
         none_match: false,
+        menus: Vec::new(),
+        menu_open: None,
+        typing: false,
     }
 }
 
