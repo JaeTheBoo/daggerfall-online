@@ -21,6 +21,7 @@ members = [
     "crates/dfo-ui",
     "crates/dfo-video",
     "crates/dfo-wire",
+    "crates/dfo-tail",
 ]
 
 [workspace.package]
