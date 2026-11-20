@@ -455,6 +455,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-fpview"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-mw",
+ "dfo-render",
+ "dfo-ui",
+ "png",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-hosts"
 version = "0.1.0"
 dependencies = [
@@ -531,6 +543,7 @@ version = "0.1.0"
 dependencies = [
  "dfo-assets",
  "dfo-render",
+ "libm",
  "png",
  "serde_json",
 ]
@@ -542,6 +555,17 @@ dependencies = [
  "bytemuck",
  "dfo-assets",
  "dfo-render",
+ "png",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-ui-enhanced"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-render",
+ "dfo-ui",
  "png",
  "serde_json",
 ]

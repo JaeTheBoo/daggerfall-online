@@ -58,3 +58,8 @@ The server decides, the client displays: this client sends intents and shows the
   The port's own blocks (the Imperial City, the capitals' landmarks, the town walls) come from a second bake,
   `~/.cache/dfo/own.json` and `own.bin` (or `DFO_OWN` for the index; the `.bin` sits beside it), which the same run
   writes. dfo-app reads it once. Without it those cells stand nothing.
+- `crates/dfo-fpview`: the first-person weapon view: the swing machine's frame clock (`src/characters/weaponStates.js`),
+  the item's animation set and metal dye (`src/combat/fpsWeapon.js`), the sprite through dfo-render's `fp_weapon`,
+  Weapon Widget's sheathe, bob and inertia, and the Morrowind arm's pace tables (`src/combat/fpArm.js`).
+  `conformance/assets/fpview.mjs` traces the JS. `cargo run -p dfo-fpview --example snap -- <dir>` shoots every
+  weapon type mid-swing.
