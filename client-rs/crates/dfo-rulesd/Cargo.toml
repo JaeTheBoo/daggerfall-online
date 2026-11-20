@@ -49,6 +49,10 @@ dfo-assets = { path = "../dfo-assets" }
 dfo-sea = { path = "../dfo-sea" }
 # a garment's dress class (clothingStanding.js dressClassOf, in its rarity ladder)
 dfo-loot = { path = "../dfo-loot" }
+# the classic encounter tables and their roll (encounters.js)
+dfo-sysa = { path = "../dfo-sysa" }
+# the solitary kinds (mobileFactions.js SOLITARY_TYPES)
+dfo-sysb = { path = "../dfo-sysb" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
