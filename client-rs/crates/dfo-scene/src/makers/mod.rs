@@ -21,6 +21,7 @@ pub mod shapes;
 pub mod solitude;
 pub mod townwall;
 pub mod trees;
+pub(crate) mod trig;
 
 use meshkit::{landmark, Model};
 

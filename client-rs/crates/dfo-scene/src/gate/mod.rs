@@ -1,10 +1,14 @@
 //! The Oblivion gate's face kit (`src/world/gate/gateModel.js` faces, spike and the models' assembly) and the pieces
 //! drawn with it: the broker's cage (`cage`, `src/world/cageModel.js`), the summoning circle (`rite`,
 //! `src/world/riteModel.js`) and the Deadlands' islands and shards (`deadlands`, `src/world/deadlandsLand.js`).
-//! The gate itself is a bake this crate does not read. Procedural: no ARENA2 bytes are read.
+//! `model`, `art` and `arena` hold the gate's stone off its bake, its pictures and the Burning Court.
+//! TODO(dedupe): `model` repeats this face kit; fold one into the other. Procedural: no ARENA2 bytes are read.
 
+pub mod arena;
+pub mod art;
 pub mod cage;
 pub mod deadlands;
+pub mod model;
 pub mod rite;
 
 use crate::makers::js::{cos, sin, PI};

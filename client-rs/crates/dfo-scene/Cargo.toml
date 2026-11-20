@@ -9,7 +9,7 @@ description = "ARENA2 blocks laid out as the JS client lays them out (src/world)
 dfo-assets = { path = "../dfo-assets" }
 dfo-render = { path = "../dfo-render" }
 serde.workspace = true
-serde_json.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip"] }
 # fdlibm's sin, cos and atan2 (musl's port), the functions V8's Math calls: a maker's texels and vertices round as the
 # JS's
 libm = "0.2"

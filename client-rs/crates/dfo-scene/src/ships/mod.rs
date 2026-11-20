@@ -9,5 +9,7 @@
 
 pub mod bench;
 pub mod carrack;
+pub mod figurehead;
+pub mod figurehead_art;
 pub mod galleon;
 pub mod rig;
