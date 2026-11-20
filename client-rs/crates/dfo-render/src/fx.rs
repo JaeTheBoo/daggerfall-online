@@ -96,7 +96,13 @@ impl FxPass {
         frame_layout: &wgpu::BindGroupLayout,
         tex_layout: &wgpu::BindGroupLayout,
     ) -> FxPass {
-        let alpha = Some(wgpu::BlendState::ALPHA_BLENDING);
+        // blendFunc(SRC_ALPHA, ONE_MINUS_SRC_ALPHA): the same factors for the alpha channel too.
+        let over = wgpu::BlendComponent {
+            src_factor: wgpu::BlendFactor::SrcAlpha,
+            dst_factor: wgpu::BlendFactor::OneMinusSrcAlpha,
+            operation: wgpu::BlendOperation::Add,
+        };
+        let alpha = Some(wgpu::BlendState { color: over, alpha: over });
         // precipitation.js: blend src-alpha, depth-tested, no depth writes, both faces.
         let precip_layout = uniform_layout(device, wgpu::ShaderStages::VERTEX_FRAGMENT);
         let (precip_ubuf, precip_bg) = uniform_group(device, &precip_layout, &[0u8; 64]);
@@ -247,7 +253,7 @@ impl FxPass {
     }
 
     /// Lay this frame's sprites out for a `width` x `height` target.
-    pub(crate) fn prepare(&mut self, gpu: &Gpu, width: u32, height: u32) {
+    pub(crate) fn prepare(&mut self, gpu: &Gpu, textures: &TextureStore, width: u32, height: u32) {
         if self.precip_count > 0 {
             self.precip_block[15] = height as f32;
             gpu.queue.write_buffer(&self.precip_ubuf, 0, bytemuck::cast_slice(&self.precip_block));
@@ -277,6 +283,8 @@ impl FxPass {
             let at = i as u32 * 6;
             self.screen_draws.push((at..at + 6, s.texture));
         }
+        // A frame still loading draws nothing, as the JS returns with no texture (the store's white would show).
+        self.screen_draws.retain(|(_, k)| k.is_none_or(|key| textures.contains(key)));
         self.screen_vbuf = Some(buffer(&gpu.device, bytemuck::cast_slice(&verts), wgpu::BufferUsages::VERTEX));
     }
 

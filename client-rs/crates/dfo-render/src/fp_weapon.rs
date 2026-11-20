@@ -1,14 +1,9 @@
 //! The first-person sprites: the classic weapon (src/combat/fpsWeapon.js, DFU's FPSWeapon and WeaponBasics) and the
 //! spell-casting hands (src/combat/fpsSpellCasting.js, DFU's FPSSpellCasting), placed on the screen as the JS places
-//! them. The caller owns the animation (the weapon machine's state and frame, the cast's clock); this answers where
-//! each frame's picture goes and which texture it is. Display only.
-//!
-//! Textures: a frame's RGBA goes into the renderer's store under [`weapon_tex_key`] / [`spell_tex_key`], a range of
-//! archive numbers no TEXTURE.nnn file uses. [`cif_frame_rgba`] bakes a CIF frame the way the JS frameToColor32 does.
-//!
-//! Left out (named): the metal dye (characters/dyes.js has no Rust port yet, so every metal draws as steel), Diverse
-//! Weapons' custom frames, the port's guns (their frames come off their own strips, not a WEAPON*.CIF), the
-//! element glow outline (weaponGlowGlsl.js) and Weapon Widget's swing, bob and inertia modules (weaponWidget.js).
+//! them. The caller owns the animation (state and frame, the cast's clock). Frames go into the store under
+//! [`weapon_tex_key`] / [`spell_tex_key`], archives no TEXTURE.nnn uses; [`cif_frame_rgba`] bakes one.
+//! Left out: the metal dye (no Rust dye table: every metal draws as steel), Diverse Weapons' frames, the guns'
+//! strips, the glow outline and Weapon Widget's swing, bob and inertia.
 
 use dfo_assets::palette::DfPalette;
 
@@ -267,9 +262,10 @@ pub const fn spell_tex_key(e: Element, record: u16) -> TexKey {
     TexKey::new(0xF200 + e as u16, record, 0)
 }
 
-/// The record the hands show `seconds` into a cast at `rate` (1 is the base pace), or None once they are down.
+/// The record the hands show `seconds` into a cast at `rate` (1 is the base pace, held to 0.5..2 as castSpeed.js
+/// validCastRate holds it), or None once they are down.
 pub fn cast_frame(seconds: f32, rate: f32) -> Option<u16> {
-    let rate = if rate.is_finite() && rate > 0.0 { rate } else { 1.0 };
+    let rate = if rate.is_finite() && rate > 0.0 { rate.clamp(0.5, 2.0) } else { 1.0 };
     if seconds.is_nan() || seconds < 0.0 {
         return None;
     }
@@ -413,6 +409,8 @@ mod tests {
         assert_eq!(cast_frame(0.25, 1.0), Some(0));
         assert_eq!(cast_frame(0.29, 1.0), None);
         assert_eq!(cast_frame(0.1, 2.0), Some(5));
+        assert_eq!(cast_frame(0.1, 4.0), Some(5)); // held to 2
+        assert_eq!(cast_frame(0.04, 0.1), Some(0)); // held to 0.5
     }
 
     #[test]

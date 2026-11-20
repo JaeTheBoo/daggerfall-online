@@ -546,6 +546,7 @@ impl Renderer {
     /// The effects for the frames that follow: the spell flats, the fall, the kill effects, the first-person
     /// sprites and the screen's tints (see `fx.rs`). Hand a new one each frame; `FxFrame::default()` shows none.
     pub fn set_fx(&mut self, gpu: &Gpu, frame: &FxFrame) {
+        // shortcut: new buffers for each flat each frame; fine for a few missiles, pool them if a profile says so.
         self.fx_flats = frame.flats.iter().filter_map(|b| self.upload_batch(gpu, b, None)).collect();
         self.fx.set(gpu, frame);
     }
@@ -657,7 +658,7 @@ impl Renderer {
         ];
         gpu.queue
             .write_buffer(&self.sky_buf, 0, bytemuck::cast_slice(&sky));
-        self.fx.prepare(gpu, width, height);
+        self.fx.prepare(gpu, &self.textures, width, height);
 
         let mut enc = device.create_command_encoder(&Default::default());
         {

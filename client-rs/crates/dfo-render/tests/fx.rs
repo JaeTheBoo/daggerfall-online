@@ -66,6 +66,10 @@ fn the_weapon_sits_bottom_right_upright_and_mirrors() {
     assert_eq!(px(&img, x0 + 2, y0 + 2), [0, 255, 0, 255], "top-left green: upright, not flipped");
     assert_eq!(px(&img, x0 + 13, y0 + 2)[..3], [0, 0, 0], "a clear texel is cut, not drawn black-on");
     assert_eq!(px(&img, x0 - 2, y0 + 12)[..3], [0, 0, 0], "nothing left of the rect");
+    // A frame not yet in the store draws nothing (not a white box).
+    let missing = ScreenSprite { texture: Some(weapon_tex_key(WeaponType::Bow, 0, 0)), ..s };
+    let img = frame(&mut r, &g, &FxFrame { sprites: vec![missing], ..Default::default() });
+    assert_eq!(lit(&img), 0);
     // The left-handed mirror: the idle sits on the left and its green is on the right.
     let m =
         weapon_sprite([W as f32, H as f32], WeaponType::Melee, WeaponState::Idle, 0, [80.0, 80.0], 1, true, 0.0, None);
