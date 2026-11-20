@@ -89,7 +89,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         Some((r, shape)) => {
                             towns.push(loc.name.clone());
                             rect = Some(r);
-                            build_pixel_with(&ground, x, y, Some(PixelLocation { stamp, rect: &r, shape }), roads)?
+                            build_pixel_with(
+                                &ground,
+                                x,
+                                y,
+                                Some(PixelLocation { stamp, rect: &r, shape, level: None }),
+                                roads,
+                            )?
                         }
                         None => build_pixel_with(&ground, x, y, None, roads)?,
                     }

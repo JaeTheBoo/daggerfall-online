@@ -251,19 +251,11 @@ fn load_bay(arena2: &Path, loc: &Location, place: &Place, ground: bool) -> Resul
         return Ok(Loaded::from_built(built, Kind::Dungeon));
     }
     // One BLOCKS.BSA parse and one own bake serve both the town and its map.
-    let grid = dfo_scene::build::bay_town_grid(loc);
     let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
     let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
-    let own = own_for(&grid.block_names);
-    let built = lay_grid_with(arena2, &blocks, &grid, Some(&own))?;
-    let mut town = Loaded::from_built(built, Kind::Exterior);
-    town.sky_base = Some(loc.climate.sky_base);
+    let (mut town, laid, grid, own) = bay_town(arena2, &blocks, loc)?;
     town.town = Some(TownMap::of(&blocks, &grid, Some(&own)));
     if ground {
-        // The stamp reads the grid as the town was laid (a walled city's ring already swapped, as wallBayCity does
-        // before setLocationTiles), not MAPS.BSA's row.
-        let mut laid = loc.clone();
-        laid.exterior.exterior_data.block_names = grid.block_names.clone();
         match Ground::new(arena2, &laid, &blocks, Some(&own), &mut town) {
             Ok(g) => stand_on(&mut town, g),
             Err(e) => eprintln!("dfo-app: {} stands alone, with no ground ({e})", loc.name),
@@ -271,6 +263,41 @@ fn load_bay(arena2: &Path, loc: &Location, place: &Place, ground: bool) -> Resul
     }
     Ok(town)
 }
+
+/// A Bay town laid from its row: the town, the row as it was laid for the stamp to read (a walled city's ring already
+/// swapped, as wallBayCity does before setLocationTiles, not MAPS.BSA's row), its grid and its own blocks.
+fn bay_town(
+    arena2: &Path,
+    blocks: &BlocksFile,
+    loc: &Location,
+) -> Result<(Loaded, Location, TownGrid, OwnBake), String> {
+    let grid = dfo_scene::build::bay_town_grid(loc);
+    let own = own_for(&grid.block_names);
+    let mut town = Loaded::from_built(lay_grid_with(arena2, blocks, &grid, Some(&own))?, Kind::Exterior);
+    town.sky_base = Some(loc.climate.sky_base);
+    let mut laid = loc.clone();
+    laid.exterior.exterior_data.block_names = grid.block_names.clone();
+    Ok((town, laid, grid, own))
+}
+
+/// A town on world pixel (px, py) laid, for a neighbour in the ground's ring (pixelBuild.js builds each streamed
+/// pixel's place): the town, the row its stamp reads, its own blocks and a capital slice's centre pixel. None where no
+/// town stands.
+pub(crate) fn town_on(arena2: &Path, blocks: &BlocksFile, px: i32, py: i32) -> Result<Option<RingPlace>, String> {
+    if !in_bay(px, py) {
+        let past = town_past_the_bay(arena2, blocks, px, py)?;
+        return Ok(
+            past.map(|(built, loc, _, own, capital)| (Loaded::from_built(built, Kind::Exterior), loc, own, capital))
+        );
+    }
+    let place = Place::Exterior { px, py, region: String::new(), location: String::new() };
+    let Some(loc) = bay_row(arena2, &place)? else { return Ok(None) };
+    let (town, laid, _, own) = bay_town(arena2, blocks, &loc)?;
+    Ok(Some((town, laid, own, None)))
+}
+
+/// A ring neighbour's town: laid, the row its stamp reads, its own blocks and a capital slice's centre pixel.
+pub(crate) type RingPlace = (Loaded, Location, OwnBake, Option<(i32, i32)>);
 
 /// A pixel the game's rows leave empty: an exterior is the town the world host stands past the Bay (a capital's slice,
 /// an Arena place, the countryside's) on its ground, else its bare ground; a dungeon past the Bay is the lair of its
@@ -324,14 +351,15 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
     }
 }
 
-/// A town past the Bay laid: its build, its made-up row, its map, its own blocks and whether it is a capital's slice.
-type PastTheBay = (Built, Location, TownMap, OwnBake, bool);
+/// A town past the Bay laid: its build, its made-up row, its map, its own blocks and, for a capital's slice, the
+/// capital's centre pixel.
+type PastTheBay = (Built, Location, TownMap, OwnBake, Option<(i32, i32)>);
 
 /// The world's roll past the Bay and the templates its places clone, read once (seconds); None without the bake.
 static PAST_THE_BAY: OnceLock<Option<(PlacesBake, Templates)>> = OnceLock::new();
 /// The town the world host stands on pixel (px, py) past the Bay, laid out, and a row standing for it as the JS makes
 /// one up (its blocks, climate and type), for its ground's stamp. None where no town stands or with no places bake.
-/// Also answers the grid's own blocks and whether it is a capital's slice, for the stamp.
+/// Also answers the grid's own blocks and a capital slice's centre pixel, for the stamp.
 fn town_past_the_bay(arena2: &Path, blocks: &BlocksFile, px: i32, py: i32) -> Result<Option<PastTheBay>, String> {
     let [m, c, p] = maps_bytes(arena2)?;
     let maps = MapsFile::new(&m, &c, &p).map_err(|e| e.0)?;
@@ -364,7 +392,10 @@ fn town_past_the_bay(arena2: &Path, blocks: &BlocksFile, px: i32, py: i32) -> Re
         Stand::Country { kind, .. } => kind,
         _ => 0,
     };
-    let capital = matches!(stand, Stand::Capital { .. });
+    let capital = match stand {
+        Stand::Capital { k, .. } => bake.capitals[k].as_ref().map(|c| (c.px, c.py)),
+        _ => None,
+    };
     Ok(Some((built, loc, map, own, capital)))
 }
 
