@@ -16,6 +16,9 @@ dfo-arena = { path = "../dfo-arena" }
 dfo-netrest = { path = "../dfo-netrest" }
 # the dialog hotkeys
 dfo-sysa = { path = "../dfo-sysa" }
+# the potion clock (pvpPotions.js) and the survival boons (needs.js), for the status tips
+dfo-combat = { path = "../dfo-combat" }
+dfo-travel = { path = "../dfo-travel" }
 # the Iliac Hand catalog (cardById, cardRules) and its hand limits
 dfo-realm = { path = "../dfo-realm" }
 # the pack pages' item tests: enchanted (dfo-items), rarity (dfo-loot), the wallet (dfo-sysb), the spellbook (dfo-magic)
