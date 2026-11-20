@@ -1038,6 +1038,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-worldrules"
+version = "0.1.0"
+dependencies = [
+ "dfo-intent",
+ "dfo-motor",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "digest"
 version = "0.10.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"

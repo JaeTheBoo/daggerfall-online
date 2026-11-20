@@ -41,6 +41,7 @@ members = [
     "crates/dfo-ui-world",
     "crates/dfo-video",
     "crates/dfo-wire",
+    "crates/dfo-worldrules",
     "crates/dfo-sysb",
 ]
 

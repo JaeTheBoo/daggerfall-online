@@ -302,3 +302,9 @@ the real JS and writes `fixtures/sysb/<part>.json` (no ARENA2 data); `cargo test
 the client shows and the intents it sends; drawing and sound are the second track's. `conformance/sysa.fixture.mjs`
 runs each `conformance/sysa/<part>.mjs` against the real JS and writes `fixtures/sysa/<part>.json`; `cargo test -p
 dfo-sysa` holds every case to it. `src/js.rs` holds the JS number and string rules the modules share.
+## World rules (`dfo-worldrules`)
+`crates/dfo-worldrules` holds the src/world rules the drawing crates handed back: spawned dungeons and their ledger,
+arrivals at a place, gates' clearings and spew, the Sky-Ketch's states, the sea floor's loot and foes, interiors,
+delve sites, the Abyss's rule parts and the rest. `conformance/wrules.fixture.mjs` runs each `conformance/wrules/<part>.mjs`
+against the real JS and writes `fixtures/wrules/<part>.json`; `cargo test -p dfo-worldrules` holds every case to it.
+`crates/dfo-worldrules/README.md` lists what was ported, skipped and left to the client (CLIENT-DECIDES).
