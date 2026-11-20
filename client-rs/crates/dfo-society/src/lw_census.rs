@@ -711,7 +711,7 @@ pub fn household_census(
         lw_seed(&[map, f64::from(0x686f)])
     });
     let mut list: Vec<&LwBuilding> = buildings.iter().filter(|b| b.key.is_finite()).collect();
-    list.sort_by(|a, b| crate::town_js::order(a.key - b.key));
+    dfo_js::sort_by(&mut list, |a, b| (crate::town_js::order(a.key - b.key)) as i8 as f64);
     let houses: Vec<&LwBuilding> = list.iter().copied().filter(|b| is_home(b.kind)).collect();
     struct Trade {
         job: &'static str,
@@ -852,10 +852,10 @@ pub fn town_census(
     let households = household_census(world, town, buildings, 0.0);
     let open = |b: &LwBuilding| opens.is_none_or(|o| o.contains(&b.key));
     let mut houses: Vec<f64> = buildings.iter().filter(|b| is_home(b.kind) && open(b)).map(|b| b.key).collect();
-    houses.sort_by(|a, b| crate::town_js::order(a - b));
+    dfo_js::sort_by(&mut houses, |a, b| (crate::town_js::order(a - b)) as i8 as f64);
     let palace = buildings.iter().find(|b| b.kind == bt::PALACE && open(b)).map(|b| b.key);
     let mut tavern: Vec<f64> = buildings.iter().filter(|b| b.kind == bt::TAVERN && open(b)).map(|b| b.key).collect();
-    tavern.sort_by(|a, b| crate::town_js::order(a - b));
+    dfo_js::sort_by(&mut tavern, |a, b| (crate::town_js::order(a - b)) as i8 as f64);
     let home_of = |r: &Resident| -> Option<f64> {
         let pick = lw_seed(&[f64::from(r.town), f64::from(r.roll as u32), r.slot, f64::from(0x686d)]) as usize;
         if r.guard && palace.is_some() {

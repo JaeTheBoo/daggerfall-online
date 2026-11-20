@@ -439,15 +439,17 @@ pub struct HubPixel {
 /// readable report. A dispute after the confirmation is not read: `factConfirmed` holds a disputed fact confirmed.
 fn witnessed_hub(rows: &[WitnessRow]) -> Option<((f64, f64), bool)> {
     let mut sorted: Vec<&WitnessRow> = rows.iter().filter(|r| parse_hub_report(&r.report).is_some()).collect();
-    sorted.sort_by(|a, b| {
-        let d = a.at - b.at;
-        if d < 0.0 {
-            std::cmp::Ordering::Less
-        } else if d > 0.0 {
-            std::cmp::Ordering::Greater
-        } else {
-            js_cmp(&a.account, &b.account)
-        }
+    dfo_js::sort_by(&mut sorted, |a, b| {
+        ({
+            let d = a.at - b.at;
+            if d < 0.0 {
+                std::cmp::Ordering::Less
+            } else if d > 0.0 {
+                std::cmp::Ordering::Greater
+            } else {
+                js_cmp(&a.account, &b.account)
+            }
+        }) as i8 as f64
     });
     if sorted.is_empty() {
         return None;

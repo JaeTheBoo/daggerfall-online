@@ -157,14 +157,16 @@ pub fn aurum_daily_of(
             let seen = &cache.seen;
             let run = &cache.run;
             let key = |id: &str| seen.get(id).copied().unwrap_or(-1e9) + nudge * hash_of(d, id);
-            pool.sort_by(|a, b| {
-                let o = key(a) - key(b);
-                let r = run.get(b).copied().unwrap_or(0.0) - run.get(a).copied().unwrap_or(0.0);
-                let h = hash_of(d, a) - hash_of(d, b);
-                [o, r, h].into_iter().find(|x| *x != 0.0 && !x.is_nan()).map_or_else(
-                    || a.cmp(b),
-                    |x| if x < 0.0 { std::cmp::Ordering::Less } else { std::cmp::Ordering::Greater },
-                )
+            dfo_js::sort_by(&mut pool, |a, b| {
+                ({
+                    let o = key(a) - key(b);
+                    let r = run.get(b).copied().unwrap_or(0.0) - run.get(a).copied().unwrap_or(0.0);
+                    let h = hash_of(d, a) - hash_of(d, b);
+                    [o, r, h].into_iter().find(|x| *x != 0.0 && !x.is_nan()).map_or_else(
+                        || a.cmp(b),
+                        |x| if x < 0.0 { std::cmp::Ordering::Less } else { std::cmp::Ordering::Greater },
+                    )
+                }) as i8 as f64
             });
             let take: Vec<&'static str> = pool.into_iter().take(n).collect();
             short = n - take.len();

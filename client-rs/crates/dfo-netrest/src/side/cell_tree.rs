@@ -414,15 +414,15 @@ pub fn cell_move_due(
         }
     }
     let first = |mut c: Vec<String>, s: &[(String, f64)]| {
-        c.sort_by(|a, b| {
+        dfo_js::sort_by(&mut c, |a, b| {
             let d = since(s, a).unwrap_or(f64::NAN) - since(s, b).unwrap_or(f64::NAN);
             if d != 0.0 && !d.is_nan() {
-                return if d < 0.0 { std::cmp::Ordering::Less } else { std::cmp::Ordering::Greater };
+                return d;
             }
             if a < b {
-                std::cmp::Ordering::Less
+                -1.0
             } else {
-                std::cmp::Ordering::Greater
+                1.0
             }
         });
         c.into_iter().next()

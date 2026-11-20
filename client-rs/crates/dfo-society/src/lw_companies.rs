@@ -70,7 +70,7 @@ pub struct Company {
 /// `companiesOf(roster)`: a town's companies; a town of one adventurer keeps none.
 pub fn companies_of(roster: &Roster) -> Vec<Company> {
     let mut advs: Vec<&Resident> = roster.list.iter().filter(|r| r.job == "adventurer").collect();
-    advs.sort_by(|a, b| crate::town_js::order(a.slot - b.slot));
+    dfo_js::sort_by(&mut advs, |a, b| (crate::town_js::order(a.slot - b.slot)) as i8 as f64);
     let mut got = Vec::new();
     let first: Vec<Resident> = advs.iter().filter(|r| r.slot < roster.wide_from).map(|r| (*r).clone()).collect();
     let wide: Vec<Resident> = advs.iter().filter(|r| r.slot >= roster.wide_from).map(|r| (*r).clone()).collect();

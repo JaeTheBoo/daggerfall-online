@@ -739,7 +739,7 @@ pub fn road_bound(job: &str, home: &Town, t: &Town) -> bool {
 
 fn by_slot<'a>(roster: &'a Roster, job: &str) -> Vec<&'a Resident> {
     let mut v: Vec<&Resident> = roster.list.iter().filter(|r| r.job == job).collect();
-    v.sort_by(|a, b| order(a.slot - b.slot));
+    dfo_js::sort_by(&mut v, |a, b| (order(a.slot - b.slot)) as i8 as f64);
     v
 }
 
@@ -809,7 +809,9 @@ fn market_trip(
                 && matches!(t.kind, None | Some(0.0) | Some(2.0))
         })
         .collect();
-    near.sort_by(|a, b| order(or(dist_px(a, home) - dist_px(b, home), a.map_id - b.map_id)));
+    dfo_js::sort_by(&mut near, |a, b| {
+        (order(or(dist_px(a, home) - dist_px(b, home), a.map_id - b.map_id))) as i8 as f64
+    });
     let leave = ((5.0 + f.rng.next_f64()) * 60.0).floor();
     for to in near {
         let mut day = -1.0;
@@ -926,7 +928,7 @@ pub fn inns_along(mut way: Way, plan: &WayPlan, world: &dyn TripWorld, home: &To
         }
     }
     if !found.is_empty() {
-        found.sort_by(|a, b| order(or(a.s - b.s, a.town.map_id - b.town.map_id)));
+        dfo_js::sort_by(&mut found, |a, b| (order(or(a.s - b.s, a.town.map_id - b.town.map_id))) as i8 as f64);
         way.inns = Some(found);
     }
     way
@@ -1162,7 +1164,7 @@ pub fn road_choices(home: &Town, job: &str, world: &dyn TripWorld) -> Option<Roa
         }
     }
     let mut far_first: Vec<(Rc<Town>, f64)> = near.iter().map(|t| (t.clone(), dist_px(t, home))).collect();
-    far_first.sort_by(|a, b| order(or(b.1 - a.1, a.0.map_id - b.0.map_id)));
+    dfo_js::sort_by(&mut far_first, |a, b| (order(or(b.1 - a.1, a.0.map_id - b.0.map_id))) as i8 as f64);
     Some(RoadChoices { picks, total, far_first })
 }
 
@@ -1201,7 +1203,7 @@ pub fn temples_near(home: &Town, world: &dyn TripWorld) -> Vec<Rc<Town>> {
         .into_iter()
         .filter(|t| t.map_id != home.map_id && cheb_px(t, home) >= r_min && world.temple_town(t) == Some(true))
         .collect();
-    v.sort_by(|a, b| order(or(dist_px(a, home) - dist_px(b, home), a.map_id - b.map_id)));
+    dfo_js::sort_by(&mut v, |a, b| (order(or(dist_px(a, home) - dist_px(b, home), a.map_id - b.map_id))) as i8 as f64);
     v
 }
 
@@ -1297,13 +1299,15 @@ fn sea_trip(
     let Some(fi) = lanes.iter().position(|(l, _)| l.key == pick) else { return Some(None) };
     let first_len = lanes[fi].0.len;
     let mut rest: Vec<usize> = (0..lanes.len()).filter(|&i| i != fi && lanes[i].0.len < first_len).collect();
-    rest.sort_by(|&a, &b| {
-        let d = lanes[b].0.len - lanes[a].0.len;
-        if or(d, 0.0) != 0.0 {
-            order(d)
-        } else {
-            text_order(&lanes[a].0.key, &lanes[b].0.key)
-        }
+    dfo_js::sort_by(&mut rest, |&a, &b| {
+        ({
+            let d = lanes[b].0.len - lanes[a].0.len;
+            if or(d, 0.0) != 0.0 {
+                order(d)
+            } else {
+                text_order(&lanes[a].0.key, &lanes[b].0.key)
+            }
+        }) as i8 as f64
     });
     let [s_lo, s_hi] = stay_days(&res.job).unwrap_or([1.0, 1.0]);
     let stay = roll_int(f.rng, s_lo, s_hi);
@@ -1445,7 +1449,7 @@ fn dive_trip(
     let Some(first) = near.iter().find(|d| number_to_string(d.map_id) == pick).cloned() else { return Some(None) };
     let mut rest: Vec<Rc<Town>> =
         near.iter().filter(|d| !Rc::ptr_eq(d, &first) && dist(d) < dist(&first)).cloned().collect();
-    rest.sort_by(|a, b| order(or(dist(b) - dist(a), a.map_id - b.map_id)));
+    dfo_js::sort_by(&mut rest, |a, b| (order(or(dist(b) - dist(a), a.map_id - b.map_id))) as i8 as f64);
     let inside = roll_int(f.rng, DIVE_MIN[0], DIVE_MIN[1]);
     let depart_h = 6.0 + f.rng.next_f64() * 2.0;
     let offset_roll = f.rng.next_f64();
@@ -1788,7 +1792,7 @@ pub fn form_caravans(
                         r.slot != tr.leader.slot && leader_of(r, roster).is_some_and(|l| l.slot == tr.leader.slot)
                     })
                     .collect();
-                riders.sort_by(|a, b| order(a.slot - b.slot));
+                dfo_js::sort_by(&mut riders, |a, b| (order(a.slot - b.slot)) as i8 as f64);
                 let mut t = (**tr).clone();
                 t.party =
                     std::iter::once(tr.leader.clone()).chain(riders.iter().filter_map(|r| c.held(r, tr.k))).collect();
@@ -1885,7 +1889,7 @@ pub fn news_of(trips: &[Rc<Trip>], t: f64) -> Vec<RoadNews> {
             sea: tr.sea.is_some(),
         });
     }
-    out.sort_by(|a, b| order(b.t - a.t));
+    dfo_js::sort_by(&mut out, |a, b| (order(b.t - a.t)) as i8 as f64);
     out
 }
 
@@ -2078,7 +2082,7 @@ pub fn away_of(res: &Resident, trips: &[Rc<Trip>]) -> Vec<Away> {
             dock: tr.sea.is_some(),
         });
     }
-    out.sort_by(|a, b| order(a.t0 - b.t0));
+    dfo_js::sort_by(&mut out, |a, b| (order(a.t0 - b.t0)) as i8 as f64);
     out
 }
 
@@ -2444,13 +2448,15 @@ pub fn fallen_in(dungeon: &Town, t: f64, world: &dyn TripWorld, book: &mut RoadB
             back += 1.0;
         }
     }
-    found.sort_by(|a, b| {
-        let d = a.t - b.t;
-        if or(d, 0.0) != 0.0 {
-            order(d)
-        } else {
-            text_order(&a.key, &b.key)
-        }
+    dfo_js::sort_by(&mut found, |a, b| {
+        ({
+            let d = a.t - b.t;
+            if or(d, 0.0) != 0.0 {
+                order(d)
+            } else {
+                text_order(&a.key, &b.key)
+            }
+        }) as i8 as f64
     });
     (found, pending)
 }
@@ -2515,13 +2521,15 @@ pub fn dives_in(dungeon: &Town, t0: f64, t1: f64, world: &dyn TripWorld, book: &
             back += 1.0;
         }
     }
-    found.sort_by(|a, b| {
-        let d = a.dive.map_or(f64::NAN, |d| d[0]) - b.dive.map_or(f64::NAN, |d| d[0]);
-        if or(d, 0.0) != 0.0 {
-            order(d)
-        } else {
-            text_order(&a.id, &b.id)
-        }
+    dfo_js::sort_by(&mut found, |a, b| {
+        ({
+            let d = a.dive.map_or(f64::NAN, |d| d[0]) - b.dive.map_or(f64::NAN, |d| d[0]);
+            if or(d, 0.0) != 0.0 {
+                order(d)
+            } else {
+                text_order(&a.id, &b.id)
+            }
+        }) as i8 as f64
     });
     (found, pending)
 }
