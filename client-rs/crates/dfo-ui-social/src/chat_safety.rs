@@ -6,6 +6,8 @@
 //! the Staff Panel each check the role again. The block list, the reports, the mutes and the bans are the server's
 //! (left to the rule crates: see the module's report).
 
+use crate::chat::{LineAct, LinePress};
+
 /// `staffLineActs`: the acts a staff member's line menu offers, by the glyphs the service last issued them. An Admin
 /// (`dev`) gets every act; a Moderator (`mod`) or Shadow Fang (`shadowfang`) the same less Freeze, and less TP unless
 /// Shadow Fang. Anyone else gets none, and keeps Report.
@@ -180,6 +182,41 @@ pub fn staff_rows(
         .collect()
 }
 
+/// `lineActions`: a spoken line's menu for account `sub`. A player gets Report with each reason (`reasons`: the
+/// reason and its label); a staff member (`staff` Some) gets their rows in its place. Block, or Unblock when the
+/// account is `blocked`, comes last. An empty `sub` (the relay named no account) gets no menu.
+pub fn line_acts(sub: &str, staff: Option<Vec<StaffRow>>, reasons: &[(&str, &str)], blocked: bool) -> Vec<LineAct> {
+    if sub.is_empty() {
+        return Vec::new();
+    }
+    fn of(r: StaffRow) -> LineAct {
+        LineAct {
+            label: r.label,
+            title: r.title,
+            press: r.press.map(LinePress::Staff),
+            menu: r.menu.into_iter().map(of).collect(),
+        }
+    }
+    let mut out: Vec<LineAct> = match staff {
+        Some(rows) => rows.into_iter().map(of).collect(),
+        None => reasons
+            .iter()
+            .map(|(reason, label)| LineAct {
+                label: format!("Report: {label}"),
+                press: Some(LinePress::Report { sub: sub.into(), reason: (*reason).into() }),
+                ..LineAct::default()
+            })
+            .collect(),
+    };
+    let sub = sub.to_string();
+    out.push(if blocked {
+        LineAct { label: "Unblock".into(), press: Some(LinePress::Unblock { sub }), ..LineAct::default() }
+    } else {
+        LineAct { label: "Block".into(), press: Some(LinePress::Block { sub }), ..LineAct::default() }
+    });
+    out
+}
+
 /// The line said when an act is handed to the Staff Panel.
 pub fn handed_text(act: &str, name: &str) -> String {
     format!("Staff Panel: {} {name}. Nothing opens without the Staff Panel extension.", staff_label(act))
@@ -253,6 +290,23 @@ pub fn verdict_text(category: &str, severity: f64, confidence: f64, shadow: bool
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_line_menu_is_report_or_the_staff_rows_then_block() {
+        let reasons = [("spam", "Spam or scams"), ("other", "Something else")];
+        let p = line_acts("acc1", None, &reasons, false);
+        let labels: Vec<_> = p.iter().map(|a| a.label.as_str()).collect();
+        assert_eq!(labels, ["Report: Spam or scams", "Report: Something else", "Block"]);
+        assert_eq!(p[0].press, Some(LinePress::Report { sub: "acc1".into(), reason: "spam".into() }));
+        let staff = staff_rows(&staff_line_acts(&["mod"]), "acc1", true, "", "Ada", true, false);
+        let s = line_acts("acc1", Some(staff), &reasons, true);
+        assert_eq!(s[0].label, "Follow");
+        // the mute's lengths are a level under its row; the ban's confirm a level under each length
+        let mute = s.iter().find(|a| a.label == "Mute…").unwrap();
+        assert_eq!(mute.menu[0].press, Some(LinePress::Staff(StaffPress::Mute { sub: "acc1".into(), minutes: 30 })));
+        assert_eq!(s.last().unwrap().press, Some(LinePress::Unblock { sub: "acc1".into() }));
+        assert!(line_acts("", None, &reasons, false).is_empty());
+    }
 
     #[test]
     fn rows_follow_the_glyphs() {

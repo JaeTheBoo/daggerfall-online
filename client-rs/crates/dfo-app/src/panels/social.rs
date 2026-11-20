@@ -9,7 +9,11 @@ use dfo_ui_social::account::{AccountCard, AccountRequest};
 use dfo_ui_social::broker::{BrokerIntent, BrokerWindow};
 use dfo_ui_social::chargen::{ChargenRequest, ChargenScreen};
 use dfo_ui_social::chargen_art::ChargenArt;
-use dfo_ui_social::chat::{ChatPanel, ChatRequest};
+use dfo_ui_social::chat::{ChatPanel, ChatRequest, LinePress};
+use dfo_ui_social::chat_safety::StaffPress;
+
+/// The screen name the line menus' requests go to (the world's chat safety host).
+const CHAT_SAFETY: &str = "chatSafety";
 use dfo_ui_social::companions::{CompanionRequest, CompanionsPage};
 use dfo_ui_social::credits::{CreditsPage, CreditsRequest};
 use dfo_ui_social::family::{FamilyIntent, FamilyWindow};
@@ -18,7 +22,7 @@ use dfo_ui_social::market::{MarketIntent, MarketTab};
 use dfo_ui_social::notices::{Field, NoticeIntent, NoticeTab, NoticeWindow};
 use dfo_ui_social::save::{SaveMode, SaveRequest, SaveWindow};
 use dfo_ui_social::seat::{SeatIntent, SeatTab};
-use dfo_ui_social::social::{SocialPanel, SocialRequest};
+use dfo_ui_social::social::{GuildHead, SocialPanel, SocialRequest};
 
 use super::{req, Feed, Out, PCtx, PEv, Panel, PanelId};
 use crate::screens::Screen;
@@ -27,7 +31,7 @@ use crate::screens::Screen;
 pub fn make(id: PanelId, f: &Feed, _p: &Player) -> Option<Box<dyn Panel>> {
     Some(match id {
         PanelId::Chat if f.chat.is_some() => Box::new(Chat),
-        PanelId::Social if f.social.is_some() => Box::new(Social(SocialPanel::default())),
+        PanelId::Social if f.social.is_some() => Box::new(Social(SocialPanel::default(), None)),
         PanelId::Companions if f.companions.is_some() => Box::new(Companions(CompanionsPage::default())),
         PanelId::Notice if f.notice.is_some() => Box::new(Notice(NoticeWindow::default())),
         PanelId::Market if f.market.is_some() => Box::new(Market(MarketTab::default())),
@@ -96,11 +100,60 @@ pub fn chat_input(chat: &mut ChatPanel, ev: PEv, c: &PCtx) -> Out {
         ChatRequest::Social => Out::Open(PanelId::Social),
         // A line goes to the line parser (net/chatCommands.js), on the net thread's side.
         ChatRequest::Send { .. } => Out::SendClose(req(PanelId::Chat, &r)),
+        // A line menu's row is the chat safety host's (chatSafetyHost.js): the ban with a reason is typed in the field.
+        ChatRequest::Line(LinePress::Staff(StaffPress::BanWithReason { field })) => {
+            chat.input = field;
+            Out::None
+        }
+        ChatRequest::Line(LinePress::Staff(p)) => Out::Send(super::req_named(CHAT_SAFETY, &p)),
+        ChatRequest::Line(p) => Out::Send(super::req_named(CHAT_SAFETY, &p)),
         r => Out::Send(req(PanelId::Chat, &r)),
     }
 }
 
-struct Social(SocialPanel);
+/// The social panel and its crest as last uploaded (the arms' key and the picture).
+struct Social(SocialPanel, Option<(String, TexId)>);
+
+/// `GUILD_HERALDRY_NONE_TEXT`: the head's words for a guild with no arms.
+const NO_ARMS_TEXT: &str = "Your guild has no arms yet.";
+
+/// The Guild tab's head for `g`: its name, its arms in words (`heraldryText`) and its crest, drawn and uploaded once
+/// per arms.
+fn guild_head(
+    g: &dfo_intent::Guild,
+    crest: &mut Option<(String, TexId)>,
+    up: &mut dyn FnMut(&UiImage) -> TexId,
+) -> GuildHead {
+    use dfo_scene::naval::flag::{heraldry_of, Arms};
+    let arms = g.arms.as_ref().and_then(|a| {
+        heraldry_of(&Arms {
+            field: a.field.clone(),
+            border: a.border.clone(),
+            device: a.device.clone(),
+            division: a.division.clone(),
+            field2: a.field2.clone(),
+            charge: a.charge.clone(),
+        })
+    });
+    let key = format!("{arms:?}");
+    if crest.as_ref().is_none_or(|(k, _)| *k != key) {
+        let h = arms.as_ref().map(|a| dfo_ui_marks::heraldry::Heraldry {
+            field: a.field.clone(),
+            border: a.border.clone(),
+            device: Some(a.device.clone()),
+            division: a.division.clone(),
+            field2: a.field2.clone(),
+            charge: a.charge.clone(),
+        });
+        *crest = Some((key, up(&dfo_ui_marks::guild_look::draw_guild_crest(h.as_ref(), 64))));
+    }
+    let words = arms.as_ref().map(dfo_ui_cards::heraldry::heraldry_text).filter(|t| !t.is_empty());
+    GuildHead {
+        name: g.name.clone(),
+        arms: words.unwrap_or_else(|| NO_ARMS_TEXT.into()),
+        crest: crest.as_ref().map(|c| c.1),
+    }
+}
 
 impl Panel for Social {
     fn id(&self) -> PanelId {
@@ -131,8 +184,9 @@ impl Panel for Social {
             r => Out::Send(req(PanelId::Social, &r)),
         }
     }
-    fn draw(&mut self, q: &mut Quads, c: &PCtx, _up: &mut dyn FnMut(&UiImage) -> TexId) {
+    fn draw(&mut self, q: &mut Quads, c: &PCtx, up: &mut dyn FnMut(&UiImage) -> TexId) {
         if let Some(s) = c.feed.social.as_deref() {
+            self.0.guild_head = c.player.guild.as_ref().map(|g| guild_head(g, &mut self.1, up));
             self.0.draw(q, s, c.feed.mail.as_deref(), c.player.guild.is_some(), c.w, c.h, c.font);
         }
     }

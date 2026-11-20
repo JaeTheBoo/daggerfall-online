@@ -116,7 +116,15 @@ impl EnhArt {
     }
 
     /// The enhanced HUD's bars, compass and readouts from the world's vitals and the heading (0..1).
-    pub fn draw_hud(&self, q: &mut Quads, dress: Dress, (w, h): (f64, f64), vitals: &dfo_intent::Hud, heading: f64) {
+    pub fn draw_hud(
+        &self,
+        q: &mut Quads,
+        dress: Dress,
+        (w, h): (f64, f64),
+        vitals: &dfo_intent::Hud,
+        heading: f64,
+        arrange: &mut super::hudedit::HudArrange,
+    ) {
         let v = View::new(w, h, dress, self.fonts(dress));
         let vital = |(now, max): (f32, f32)| Vital { now: now as f64, max: max as f64, ghost: None };
         let d = HudData {
@@ -126,7 +134,11 @@ impl EnhArt {
             cross: true,
             ..HudData::default()
         };
-        ehud::sheet(&v, &d).draw(&self.kit(dress), self.fonts(dress), q);
+        let (sheet, pieces) = ehud::sheet_pieces(&v, &d);
+        let from = q.len();
+        let spans = sheet.draw_spans(&self.kit(dress), self.fonts(dress), q);
+        let spans: Vec<_> = spans.into_iter().map(|r| r.start - from..r.end - from).collect();
+        arrange.apply(&mut q[from..], &spans, &pieces);
     }
 
     /// The Enhanced HUD's quest card (questTracker.js, `.qtrack`).

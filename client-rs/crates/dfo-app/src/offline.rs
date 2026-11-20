@@ -175,6 +175,13 @@ fn sample_guild() -> Guild {
         can_answer: true,
         logo_state: "The guild has no logo yet.".into(),
         logo_send: true,
+        // The JS crest sample's wolf: gold on azure.
+        arms: Some(dfo_intent::GuildArms {
+            field: "azure".into(),
+            border: "gold".into(),
+            device: "wolf".into(),
+            ..dfo_intent::GuildArms::default()
+        }),
         ..Guild::default()
     }
 }
