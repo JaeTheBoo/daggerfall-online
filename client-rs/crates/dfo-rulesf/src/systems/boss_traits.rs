@@ -219,7 +219,7 @@ pub fn boss_strike(
     whole: bool,
     rri: &Rri,
 ) -> (f64, f64) {
-    if traits.is_empty() || whole || !(damage > 0.0) {
+    if traits.is_empty() || whole || damage.is_nan() || damage <= 0.0 {
         return (damage, 0.0);
     }
     let mut d = damage;
@@ -254,7 +254,7 @@ pub struct Take {
 /// `bossTake(entity, damage, { whole, nowS, blow, mine })`: the curb, then the ward; a player's blow keeps the fight
 /// alive and starts the wrath's clock.
 pub fn boss_take(e: &mut BossFoe, damage: f64, whole: bool, now_s: f64, blow: bool, mine: bool) -> Take {
-    if e.boss_traits.is_empty() || whole || !blow || !(damage > 0.0) {
+    if e.boss_traits.is_empty() || whole || !blow || damage.is_nan() || damage <= 0.0 {
         return Take { damage, ward: 0.0, broke: false };
     }
     let mut d = damage;

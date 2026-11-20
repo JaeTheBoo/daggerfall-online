@@ -154,6 +154,8 @@ pub fn round_nearest_bar_height(number: f64) -> f64 {
 
 /// `repClick(x, y)`: the group a click in the bar band picks and the value it sets; None outside the band.
 pub fn rep_click(x: f64, y: f64) -> Option<(&'static str, f64)> {
+    // A NaN y passes, as the JS's two compares let it.
+    #[allow(clippy::manual_range_contains)]
     if y < REP_BAR_TOP || y > REP_BAR_BOTTOM {
         return None;
     }

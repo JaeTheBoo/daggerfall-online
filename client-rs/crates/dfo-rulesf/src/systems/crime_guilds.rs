@@ -58,6 +58,9 @@ pub fn tally_crime_guild_requirements(e: &mut CrimeGuilds, thieving: bool, amoun
     false
 }
 
+/// The host's `startQuest(name, factionId)`: true for a quest started.
+pub type QuestStart<'a> = &'a mut dyn FnMut(&str, f64) -> bool;
+
 /// `handleStartingCrimeGuildQuests(entity, { nowClassicMinutes, inside, online })`: each letter come due while the
 /// player is outside starts its initiation quest through `start` (the host's `startQuest(name, factionId)`: true for
 /// a quest started, false for none or a throw). A started letter parks its tally; one that did not start is stamped
@@ -67,7 +70,7 @@ pub fn handle_starting_crime_guild_quests(
     now: f64,
     inside: bool,
     online: bool,
-    start: Option<&mut dyn FnMut(&str, f64) -> bool>,
+    start: Option<QuestStart>,
 ) -> Vec<&'static str> {
     let Some(start) = start else {
         return Vec::new();
@@ -92,7 +95,7 @@ pub fn handle_starting_crime_guild_quests(
         ),
     ];
     for (tally, clock, quest, faction) in letters {
-        if *tally == INVITE_SENT || !(*clock > 0.0) || !(*clock < due) {
+        if *tally == INVITE_SENT || clock.is_nan() || *clock <= 0.0 || due.is_nan() || *clock >= due {
             continue;
         }
         if start(quest, faction) {
