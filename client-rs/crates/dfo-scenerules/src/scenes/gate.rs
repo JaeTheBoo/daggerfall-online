@@ -168,6 +168,7 @@ pub fn captive_shown(cp: Option<&Captive>, atk: Option<&AtkWord>, fell: bool, wr
     if !captive_spent(cp, atk, now) {
         return true;
     }
-    let from = if k.s > 0.0 { k.s } else { atk.map(|a| a.at).filter(|x| !x.is_nan()).unwrap_or(now) };
+    // `s.atk?.at ?? now`: a NaN `at` is kept (spent already needed `now >= at`, so it cannot be NaN here).
+    let from = if k.s > 0.0 { k.s } else { atk.map_or(now, |a| a.at) };
     now < from + CAPTIVE_GONE_MS
 }

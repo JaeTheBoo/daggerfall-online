@@ -92,6 +92,8 @@ const WEIGHT_CARRIED: f64 = 1.0;
 /// delveOnline.js `delveView`: the HUD's view of site `site` from the room's word `st` (`prev` the last view), or None
 /// while the site is idle. JSON with the JS's keys but `inAt`, which comes back beside it as a number (-Infinity,
 /// never in, has no JSON form); `prev_in_at` is the last view's (`prev?.inAt`).
+/// Where the JS throws (a `wt` that is neither nullish nor an array, or a `wt` row that is not iterable), this
+/// reads no weights, or a row of nulls, instead of failing.
 pub fn delve_view(site: &DelveSite, st: &Value, prev: Option<&Value>, prev_in_at: Option<f64>) -> Option<(Value, f64)> {
     let p = st.get("p").and_then(Value::as_f64);
     if !truthy(Some(st)) || p == Some(0.0) {

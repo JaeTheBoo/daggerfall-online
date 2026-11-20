@@ -4,7 +4,7 @@
 //! The fight's outcomes are the room's (dfo-events `elite`).
 
 use dfo_events::elite::law::{eg_lord, EG_CHAMPIONS};
-use dfo_events::elite::link::{eg_member_of, eg_run_of_member};
+use dfo_events::elite::link::eg_run_of_member;
 use dfo_events::elite::lords::{eg_lord_phase, EG_BOSS_KEYS, EG_MARK_FIRE, EG_MARK_FROST, EG_ROLE_LORD, EG_TOUCH_X};
 use dfo_events::elite::vestige::eg_v_of;
 use dfo_loot::left::eg_link::{eg_body_height, eg_body_place};
@@ -218,27 +218,41 @@ pub fn eg_given_at(b: &Value, centre: [f64; 3], t: f64, top: f64) -> [f64; 3] {
 /// egFight.js `egShieldBreach`: the census's view of the company for a shield's read: the hour `h`, and each member's
 /// standing and Vestiges (mine with my Lifeline `ll`); `hy` passed through where given.
 pub fn eg_shield_breach(e: &Value, me: Option<&str>, ll: &Value, hy: Option<&Value>) -> Value {
+    let rows = |k: &str| e.get(k).and_then(Value::as_array).cloned().unwrap_or_default();
+    let (co, ms) = (rows("co"), rows("ms"));
+    // `x[0] === sub` over the rows; None is JS undefined (a row with no first cell).
+    let find = |list: &[Value], sub: Option<&Value>| {
+        list.iter().find(|x| strict_eq(x.as_array().and_then(|a| a.first()), sub)).and_then(Value::as_array).cloned()
+    };
+    let me_v = me.map_or(Value::Null, |m| Value::String(m.into()));
     let mut mem = Map::new();
-    for c in e.get("co").and_then(Value::as_array).into_iter().flatten() {
-        let sub = match c.get(0) {
-            Some(Value::String(s)) => s.clone(),
-            Some(Value::Number(n)) => crate::js::number_to_string(n.as_f64().unwrap_or(f64::NAN)),
-            _ => continue,
-        };
-        let m = eg_member_of(e, &sub);
-        let run = eg_run_of_member(e, &sub);
+    for c in &co {
+        let Some(c) = c.as_array() else { continue };
+        let sub = c.first();
         let mut row = Map::new();
-        for k in ["in", "alive", "home"] {
-            if let Some(v) = m.get(k).filter(|v| !v.is_null()) {
-                row.insert(k.into(), v.clone());
+        if let Some(t) = find(&co, sub) {
+            for (k, i) in [("alive", 3), ("home", 4), ("in", 5)] {
+                row.insert(k.into(), json!(t.get(i).and_then(Value::as_f64) == Some(1.0)));
             }
         }
-        row.insert("vs".into(), run["vs"].clone());
-        row.insert("mast".into(), run["mast"].clone());
-        if Some(sub.as_str()) == me {
+        match find(&ms, sub) {
+            // a cell the row does not carry is undefined (dropped); a null one is kept
+            Some(r) => {
+                for (k, i) in [("vs", 6), ("mast", 7)] {
+                    if let Some(v) = r.get(i) {
+                        row.insert(k.into(), v.clone());
+                    }
+                }
+            }
+            None => {
+                row.insert("vs".into(), json!([]));
+                row.insert("mast".into(), json!(-1));
+            }
+        }
+        if strict_eq(sub, Some(&me_v)) {
             row.insert("ll".into(), ll.clone());
         }
-        mem.insert(sub, Value::Object(row));
+        mem.insert(key_of(sub), Value::Object(row));
     }
     let h = match e.get("h") {
         None | Some(Value::Null) => json!(0),
@@ -249,6 +263,32 @@ pub fn eg_shield_breach(e: &Value, me: Option<&str>, ll: &Value, hy: Option<&Val
         out["hy"] = hy.clone();
     }
     out
+}
+
+/// JS `===` between two values (None: undefined); objects and arrays never match, being distinct here.
+fn strict_eq(a: Option<&Value>, b: Option<&Value>) -> bool {
+    match (a, b) {
+        (None, None) => true,
+        (Some(Value::Null), Some(Value::Null)) => true,
+        (Some(Value::Bool(x)), Some(Value::Bool(y))) => x == y,
+        (Some(Value::String(x)), Some(Value::String(y))) => x == y,
+        (Some(Value::Number(x)), Some(Value::Number(y))) => x.as_f64() == y.as_f64(),
+        _ => false,
+    }
+}
+/// A value as a JS object key (`String(v)`).
+fn key_of(v: Option<&Value>) -> String {
+    match v {
+        None => "undefined".into(),
+        Some(Value::Null) => "null".into(),
+        Some(Value::String(s)) => s.clone(),
+        Some(Value::Number(n)) => crate::js::number_to_string(n.as_f64().unwrap_or(f64::NAN)),
+        Some(Value::Bool(b)) => b.to_string(),
+        Some(Value::Array(a)) => {
+            a.iter().map(|x| if x.is_null() { String::new() } else { key_of(Some(x)) }).collect::<Vec<_>>().join(",")
+        }
+        Some(Value::Object(_)) => "[object Object]".into(),
+    }
 }
 
 /// egFight.js `egTouchedX`: the weight my blow on the twins' lord takes while I bear its own clan's mark (Touched), else 1.
@@ -264,7 +304,16 @@ pub fn eg_touched_x(f: &Value, bl: &Value, me: Option<&str>, t: f64) -> f64 {
     else {
         return 1.0;
     };
-    let k = l.get("k").and_then(Value::as_f64).filter(|k| k.fract() == 0.0 && *k >= 0.0);
+    // `EG_BOSS_KEYS[L.k]`: a property read, so a whole number or its canonical string ("1", never "01") is an index
+    let k = match l.get("k") {
+        Some(Value::Number(n)) => n.as_f64(),
+        Some(Value::String(s)) => {
+            let n = crate::js::string_to_number(s);
+            (crate::js::number_to_string(n) == *s).then_some(n)
+        }
+        _ => None,
+    };
+    let k = k.filter(|k| k.fract() == 0.0 && *k >= 0.0);
     let key = k.and_then(|k| EG_BOSS_KEYS.get(k as usize)).copied();
     if l.get("role").and_then(Value::as_f64) != Some(EG_ROLE_LORD) || key != Some("twins") {
         return 1.0;
