@@ -30,3 +30,15 @@ The server decides, the client displays: this client sends intents and shows the
 - A relay frame's `takes` in `fixtures/relay/r2c.json` is the real client's word: `conformance/relay.judge.mjs`
   reads it through `OnlineSession._receive` in each kind of room.
 - `node conformance/relay.crosscheck.mjs` feeds the frames this crate encodes back through the JS's `parseClient`.
+
+## The game server's wire (`dfo_wire::gs`)
+
+`conformance/gs.fixture.mjs` writes `fixtures/gs/`: `kinds.json` lists every frame kind between the client and the
+game server (direction, sender and reader with file:line, whether the game reaches the sender, the closes, and the
+frames where the page tells an outcome), and `cases.json` holds the JS samples and their mutants with the JS's verdict
+on each. `cargo test --test gs` holds the Rust readers to every verdict.
+
+A claim's room word is read whole (`gs::room`), its pieces judged by an `ItemLaw`: the game's item law is not in this
+crate yet, so `read_up` takes every piece as an item and the tests pass the JS law's verdicts (`fixtures/gs/items.json`)
+through `read_up_with`. A stand's grant (`gs::grant::stand_grant`) and an act's records (`gs::up::act_record`) are
+held to the JS on every case too.
