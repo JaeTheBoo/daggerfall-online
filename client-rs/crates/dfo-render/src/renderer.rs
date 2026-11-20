@@ -1,12 +1,14 @@
 //! The frame: the JS Renderer's world passes in its order (src/render/renderer.js), on wgpu. Opaque world meshes
 //! (VS + FS), then the cut-out flats (BB_VS + BB_FS), then the sky behind them (skyRenderer.js), then the optional
 //! passes: the water sheets (waterSurface.js) and the blended flats (BB_FS's spectral and concealed phase, farthest
-//! first), into one colour target and one depth buffer.
+//! first), then the frame's effects (`fx.rs`: the spell flats with the cut-out flats, the fall, the kill effects, the
+//! first-person sprites and the screen's tints), into one colour target and one depth buffer.
 
 use bytemuck::{Pod, Zeroable};
 use wgpu::util::DeviceExt;
 
 use crate::camera::Camera;
+use crate::fx::{FxFrame, FxPass};
 use crate::gpu::Gpu;
 use crate::scene::{BillboardBatch, FlatBlend, MeshData, SceneData, ScenePasses, WaterFrame};
 use crate::sky::SkyPanorama;
@@ -187,9 +189,12 @@ pub struct Renderer {
     meshes: Vec<GpuMesh>,
     batches: Vec<GpuBatch>,
     depth: Option<(wgpu::TextureView, u32, u32)>,
+    /// The frame's effects (`fx.rs`), and its spell flats, drawn with the cut-out flats.
+    fx: FxPass,
+    fx_flats: Vec<GpuBatch>,
 }
 
-fn shader(device: &wgpu::Device, label: &str, body: &str) -> wgpu::ShaderModule {
+pub(crate) fn shader(device: &wgpu::Device, label: &str, body: &str) -> wgpu::ShaderModule {
     let src = [
         include_str!("shaders/frame.wgsl"),
         include_str!("shaders/fog.wgsl"),
@@ -202,7 +207,7 @@ fn shader(device: &wgpu::Device, label: &str, body: &str) -> wgpu::ShaderModule 
     })
 }
 
-fn uniform_layout(device: &wgpu::Device, visibility: wgpu::ShaderStages) -> wgpu::BindGroupLayout {
+pub(crate) fn uniform_layout(device: &wgpu::Device, visibility: wgpu::ShaderStages) -> wgpu::BindGroupLayout {
     device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
         label: None,
         entries: &[wgpu::BindGroupLayoutEntry {
@@ -218,7 +223,7 @@ fn uniform_layout(device: &wgpu::Device, visibility: wgpu::ShaderStages) -> wgpu
     })
 }
 
-fn uniform_group(
+pub(crate) fn uniform_group(
     device: &wgpu::Device,
     layout: &wgpu::BindGroupLayout,
     data: &[u8],
@@ -239,18 +244,18 @@ fn uniform_group(
     (buf, bg)
 }
 
-struct PipeDesc<'a> {
-    label: &'a str,
-    module: &'a wgpu::ShaderModule,
-    layouts: &'a [&'a wgpu::BindGroupLayout],
-    buffers: &'a [Option<wgpu::VertexBufferLayout<'a>>],
-    cull: Option<wgpu::Face>,
-    depth_write: bool,
-    depth_compare: wgpu::CompareFunction,
-    blend: Option<wgpu::BlendState>,
+pub(crate) struct PipeDesc<'a> {
+    pub(crate) label: &'a str,
+    pub(crate) module: &'a wgpu::ShaderModule,
+    pub(crate) layouts: &'a [&'a wgpu::BindGroupLayout],
+    pub(crate) buffers: &'a [Option<wgpu::VertexBufferLayout<'a>>],
+    pub(crate) cull: Option<wgpu::Face>,
+    pub(crate) depth_write: bool,
+    pub(crate) depth_compare: wgpu::CompareFunction,
+    pub(crate) blend: Option<wgpu::BlendState>,
 }
 
-fn pipeline(
+pub(crate) fn pipeline(
     device: &wgpu::Device,
     format: wgpu::TextureFormat,
     d: PipeDesc,
@@ -392,6 +397,7 @@ impl Renderer {
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });
+        let fx = FxPass::new(device, format, &frame_layout, &textures.layout);
         let pano = SkyPanorama::fallback();
         let sky_bg = sky_bind_group(gpu, &sky_layout, &sky_buf, &pano);
         Renderer {
@@ -415,6 +421,8 @@ impl Renderer {
             meshes: Vec::new(),
             batches: Vec::new(),
             depth: None,
+            fx,
+            fx_flats: Vec::new(),
         }
     }
 
@@ -535,6 +543,14 @@ impl Renderer {
         Ok(())
     }
 
+    /// The effects for the frames that follow: the spell flats, the fall, the kill effects, the first-person
+    /// sprites and the screen's tints (see `fx.rs`). Hand a new one each frame; `FxFrame::default()` shows none.
+    pub fn set_fx(&mut self, gpu: &Gpu, frame: &FxFrame) {
+        // shortcut: new buffers for each flat each frame; fine for a few missiles, pool them if a profile says so.
+        self.fx_flats = frame.flats.iter().filter_map(|b| self.upload_batch(gpu, b, None)).collect();
+        self.fx.set(gpu, frame);
+    }
+
     /// The water's clock, wind, rain and sky for the frames that follow.
     pub fn set_water_frame(&mut self, gpu: &Gpu, frame: &WaterFrame) {
         self.water.set_frame(&gpu.queue, frame);
@@ -642,6 +658,7 @@ impl Renderer {
         ];
         gpu.queue
             .write_buffer(&self.sky_buf, 0, bytemuck::cast_slice(&sky));
+        self.fx.prepare(gpu, &self.textures, width, height);
 
         let mut enc = device.create_command_encoder(&Default::default());
         {
@@ -693,7 +710,7 @@ impl Renderer {
             // The water before every flat, as the JS hosts draw it: a flat standing in it is not tinted by it.
             self.water.draw(&mut pass);
             pass.set_pipeline(&self.flats);
-            for b in &self.batches {
+            for b in self.batches.iter().chain(&self.fx_flats) {
                 pass.set_vertex_buffer(0, b.vbuf.slice(..));
                 pass.set_index_buffer(b.ibuf.slice(..), wgpu::IndexFormat::Uint32);
                 pass.set_bind_group(1, self.textures.get(b.texture), &[]);
@@ -718,6 +735,9 @@ impl Renderer {
                     pass.draw_indexed(0..b.index_count, 0, 0..1);
                 }
             }
+            // After every world pass, as the JS hosts draw the fall and the kill effects; the screen last.
+            self.fx.draw_world(&mut pass);
+            self.fx.draw_screen(&mut pass, &self.textures);
         }
         gpu.queue.submit([enc.finish()]);
     }
@@ -796,7 +816,7 @@ impl Renderer {
     }
 }
 
-fn buffer(device: &wgpu::Device, contents: &[u8], usage: wgpu::BufferUsages) -> wgpu::Buffer {
+pub(crate) fn buffer(device: &wgpu::Device, contents: &[u8], usage: wgpu::BufferUsages) -> wgpu::Buffer {
     device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
         label: None,
         contents,

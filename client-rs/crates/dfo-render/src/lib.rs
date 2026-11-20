@@ -4,15 +4,21 @@
 //! It draws what it is handed ([`SceneData`], textures by [`TexKey`]) from where the camera is; it decides nothing.
 
 pub mod camera;
+pub mod fp_weapon;
+pub mod fx;
 pub mod gpu;
+pub mod kill_fx;
 pub mod lights;
+pub mod precip;
 pub mod renderer;
 pub mod scene;
+pub mod screen;
 pub mod sky;
 pub mod textures;
 pub mod water;
 
 pub use camera::Camera;
+pub use fx::{spell_flat, FxFrame, SpellFlat};
 pub use gpu::{Gpu, GpuError, OFFSCREEN_FORMAT};
 pub use renderer::{Fog, Lighting, PointLight, Renderer};
 pub use scene::{
