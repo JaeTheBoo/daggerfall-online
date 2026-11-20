@@ -297,8 +297,14 @@ fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::e
     stage_hall(&mut client, args)?;
     client.frame(&gpu, 0.0)?;
     stage_scene(&mut client, args);
+    // Each frame is drawn as the window draws it: the hosts that step as the frame is drawn (the boats' sails, the
+    // grass) see every frame's clock, not one leap at the end.
+    let scratch = (args.frames > 0).then(|| dfo_ui::gpu::offscreen_target(&gpu, w, h));
     for _ in 0..args.frames {
         client.frame(&gpu, 1.0 / 60.0)?;
+        if let Some(t) = &scratch {
+            client.draw(&gpu, &t.create_view(&Default::default()), w, h);
+        }
     }
     if args.scene.is_some() {
         // A staged foe struck now, so the still shows its flash (a frame for the drop to be seen, one to draw it).

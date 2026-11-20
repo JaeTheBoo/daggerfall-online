@@ -116,9 +116,10 @@ pub fn stage(name: &str, eye: [f64; 3], now_ms: f64) -> WorldScene {
                 FoeTells { elite: true, ..foe(2) },
                 FoeTells { glint: Some([1.0, 0.4, 0.1, 0.8]), ..foe(3) },
             ];
-            sections::stage_sea(&mut s.sections, eye);
-            // one of the mod's hulls, broadside on, 70 m ahead and right of the foes, at the feet's height
+            // one of the mod's hulls, broadside on, 70 m ahead and right of the foes, at the feet's height, her deck
+            // burning
             let at = [eye[0] - 20.0, eye[1] - EYE_HEIGHT, eye[2] + 70.0];
+            sections::stage_sea(&mut s.sections, eye, at);
             s.boats = vec![super::boats::SeaBoat { hull: HULL, variant: 0, at, yaw: std::f64::consts::FRAC_PI_2 }];
         }
         "elite" => s.elite = Some(sample_circle()),

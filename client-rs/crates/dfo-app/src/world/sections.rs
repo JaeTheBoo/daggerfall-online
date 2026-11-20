@@ -22,6 +22,7 @@ use dfo_hosts::sea::port::{beam_phase, lamp_of, lighthouse_glows, port_light, Po
 use dfo_mobiles::size::{RecordSize, RecordSizes, SpriteFrame};
 use dfo_mobiles::unit::Pick;
 use dfo_mobiles::{basics, Behaviour};
+use dfo_render::movers::{MeshView, ViewOf};
 use dfo_render::starfall::{StarGlow, StarSky, StarfallPass};
 use dfo_render::{wgpu, BillboardBatch, Gpu, PointLight, TexKey};
 use dfo_scene::build::{read_arena2, DUNGEON_LIGHT_INTENSITY};
@@ -89,6 +90,33 @@ pub struct Sections {
     flames: NavalFlames,
     glows: Option<StarfallPass>,
     glows_drawn: usize,
+    /// The lighthouse's tower and its beacon's fire are up as keyed meshes (their pictures with them).
+    towers_up: bool,
+}
+
+/// Mover keys of the lighthouse's tower and fire (the boats' start at 0xB0A7_0000_0000).
+const TOWER_KEY: u64 = 0x1164_7000_0001;
+const TOWER_FIRE_KEY: u64 = 0x1164_7000_0002;
+
+/// A yard model (dfo-scene's port meshes) as the renderer's mesh, its pictures by archive and record.
+fn yard_mesh(m: dfo_scene::mesh::ModelMesh) -> dfo_render::MeshData {
+    let draws = (m.draws.iter())
+        .map(|d| dfo_render::MeshDraw {
+            first_index: d.start_index,
+            index_count: d.index_count,
+            texture: TexKey::new(d.archive as u16, d.record as u16, 0),
+        })
+        .collect();
+    let (positions, normals, uvs, indices) = (m.positions, m.normals, m.uvs, m.indices);
+    dfo_render::MeshData { positions, normals, uvs, indices, draws, model: dfo_render::IDENTITY }
+}
+
+/// merchantYardsHost.js yardToScene as a matrix: the place's frame turned `yaw` degrees and stood at `at`.
+fn yard_matrix(at: [f64; 3], yaw: f64) -> dfo_render::camera::Mat4 {
+    let a = yaw.to_radians();
+    let (c, s) = (a.cos() as f32, a.sin() as f32);
+    let [x, y, z] = at.map(|v| v as f32);
+    [c, 0.0, -s, 0.0, 0.0, 1.0, 0.0, 0.0, s, 0.0, c, 0.0, x, y, z, 1.0]
 }
 
 /// The Dwarven Dragon's pictures (the repo's public/art/dwarven-dragon, 40 pixels a metre).
@@ -135,6 +163,43 @@ impl Sections {
             pass.set(&gpu.device, &sky, now_ms / 1000.0)
         };
         out
+    }
+
+    /// The lighthouses' towers (lighthouseModel.js, portHost.js draws one under each place's matrix) as mover views;
+    /// the meshes and the port's pictures go up the first time one stands.
+    pub fn towers(
+        &mut self,
+        gpu: &Gpu,
+        renderer: &mut dfo_render::Renderer,
+        rows: &[LighthouseRow],
+    ) -> Result<Vec<MeshView>, String> {
+        use dfo_scene::port::art::{port_art, port_how};
+        use dfo_scene::port::lighthouse::{build_lighthouse_fire, build_lighthouse_model};
+        use dfo_scene::port::PORT_ARCHIVE;
+        if rows.is_empty() {
+            return Ok(Vec::new());
+        }
+        if !self.towers_up {
+            for (rec, p) in port_art() {
+                let key = TexKey::new(PORT_ARCHIVE as u16, rec as u16, 0);
+                let glow = port_how(rec).1.then_some(p.rgba.as_slice());
+                renderer.add_texture(gpu, key, p.width, p.height, &p.rgba, glow);
+            }
+            renderer.put_mesh(gpu, TOWER_KEY, &yard_mesh(build_lighthouse_model().mesh))?;
+            renderer.put_mesh(gpu, TOWER_FIRE_KEY, &yard_mesh(build_lighthouse_fire().mesh))?;
+            self.towers_up = true;
+        }
+        let view = |key, h: &LighthouseRow| MeshView {
+            mesh: ViewOf::Keyed(key),
+            model: Some(yard_matrix(h.at, h.yaw)),
+            ranges: None,
+            keep: 1.0,
+        };
+        // the beacon's fire burns in the lanterns' hours only (portHost.js lit)
+        Ok(rows
+            .iter()
+            .flat_map(|h| std::iter::once(view(TOWER_KEY, h)).chain(h.lit.then(|| view(TOWER_FIRE_KEY, h))))
+            .collect())
     }
 
     /// The lamps' glows, added over the water's stage.
@@ -363,14 +428,18 @@ pub fn stage_wilds(rows: &mut SectionRows, eye: [f64; 3]) {
     ];
 }
 
-/// The sea's sample: a lighthouse on the water ahead in the lanterns' hours, and a burning deck's three fires.
-pub fn stage_sea(rows: &mut SectionRows, eye: [f64; 3]) {
+/// The sea's sample: a lighthouse on the water ahead in the lanterns' hours, and three fires on the deck of the ship
+/// whose root stands at `deck` (broadside on, her length along x; the hull's deck about 5 m over her root).
+pub fn stage_sea(rows: &mut SectionRows, eye: [f64; 3], deck: [f64; 3]) {
     let y = eye[1] - dfo_scene::build::EYE_HEIGHT;
     rows.lighthouses =
         vec![LighthouseRow { key: "sample-light".into(), at: [eye[0] + 30.0, y, eye[2] + 80.0], yaw: 0.0, lit: true }];
-    rows.flames =
-        vec![[eye[0] - 5.0, y, eye[2] + 14.0], [eye[0] - 3.5, y, eye[2] + 15.0], [eye[0] - 6.0, y, eye[2] + 16.5]];
+    let on = |dx: f64, dz: f64| [deck[0] + dx, deck[1] + DECK_Y, deck[2] + dz];
+    rows.flames = vec![on(-6.0, 0.5), on(-1.5, -1.0), on(4.0, 1.0)];
 }
+
+/// The sample hull's main deck over her root, metres.
+const DECK_Y: f64 = 5.0;
 
 #[cfg(test)]
 mod tests {
@@ -384,7 +453,7 @@ mod tests {
         assert_eq!(r.siege.len(), 3);
         assert!(r.has_flats() && r.dragon.is_some());
         let mut sea = SectionRows::default();
-        stage_sea(&mut sea, [0.0; 3]);
+        stage_sea(&mut sea, [0.0; 3], [0.0, 0.0, 20.0]);
         assert!(sea.lighthouses[0].lit && sea.flames.len() == 3);
     }
 
@@ -394,7 +463,7 @@ mod tests {
         let r = dfo_render::Renderer::new(&gpu, dfo_render::OFFSCREEN_FORMAT);
         let mut rows = SectionRows::default();
         stage_wilds(&mut rows, [0.0, 1.7, 0.0]);
-        stage_sea(&mut rows, [0.0, 1.7, 0.0]);
+        stage_sea(&mut rows, [0.0, 1.7, 0.0], [0.0, 0.0, 20.0]);
         let mut s = Sections::default();
         let lights =
             s.frame(&gpu, dfo_render::OFFSCREEN_FORMAT, r.frame_layout(), &rows, [0.0, 1.7, 0.0], [0.0; 3], 0.0);
@@ -412,7 +481,7 @@ mod tests {
         let eye = [0.0, 1.7, 0.0];
         stage_town(&mut rows, eye);
         stage_wilds(&mut rows, eye);
-        stage_sea(&mut rows, eye);
+        stage_sea(&mut rows, eye, [0.0, 0.0, 20.0]);
         let (mut s, mut up) = (Sections::default(), Vec::new());
         let b = s.flats(&a, &rows, eye, 1000.0, 0.016, &|_, _| None, &mut up);
         let bases: usize = b.iter().map(|b| b.bases.len()).sum();

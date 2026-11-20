@@ -147,6 +147,8 @@ pub struct WorldFrame {
     pub sections: super::sections::Sections,
     boats: Option<super::boats::Boats>,
     boats_ms: Option<f64>,
+    /// Views of the lighthouses' towers were set with no boats (so the list is cleared when they go).
+    towers_shown: bool,
 }
 
 impl WorldFrame {
@@ -178,6 +180,7 @@ impl WorldFrame {
             sections: Default::default(),
             boats: None,
             boats_ms: None,
+            towers_shown: false,
         }
     }
 
@@ -392,15 +395,21 @@ impl WorldFrame {
         height: u32,
     ) -> Result<usize, String> {
         let Some(arena2) = arena2 else { return Ok(0) };
+        // the lighthouses' towers share the renderer's view list with the boats
+        let towers = self.sections.towers(gpu, renderer, &self.scene.sections.lighthouses)?;
         if self.scene.boats.is_empty() && self.boats.is_none() {
-            return Ok(0);
+            if !towers.is_empty() || std::mem::take(&mut self.towers_shown) {
+                renderer.set_views(gpu, &towers);
+            }
+            self.towers_shown = !towers.is_empty();
+            return Ok(towers.len());
         }
         let dt = self.boats_ms.map_or(0.0, |t| ((now_ms - t) / 1000.0).clamp(0.0, 0.25));
         self.boats_ms = Some(now_ms);
         let boats = self.boats.get_or_insert_with(|| super::boats::Boats::new(arena2.to_path_buf()));
         // shortcut: the city lights' switch reads the sun's absence, not the clock's lamp hours (worldTick's).
         let night = self.lighting.sun_scale <= 0.0;
-        boats.step(gpu, renderer, &self.scene.boats, cam, height, dt, night, &mut self.lighting)
+        boats.step(gpu, renderer, &self.scene.boats, &towers, cam, height, dt, night, &mut self.lighting)
     }
 
     /// world.js frameGrass: the field filled round the eye a few cells a frame, rooted on `land`'s grass tiles, then
