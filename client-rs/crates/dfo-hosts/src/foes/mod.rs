@@ -17,8 +17,6 @@ pub mod shaft;
 pub mod siege;
 pub mod witches;
 
-
-
 use dfo_mobiles::unit::{mobile_orientation, Anims};
 
 /// What a sprite-drawn body is doing at an instant: the act's name, the animation table that shows it, the frame

@@ -44,4 +44,3 @@ pub mod town;
 pub mod travel;
 pub mod yard_merge;
 pub mod yards;
-
