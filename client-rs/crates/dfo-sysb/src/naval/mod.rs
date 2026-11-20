@@ -8,6 +8,7 @@ pub mod naval_raiders;
 pub mod naval_ram;
 pub mod naval_stores;
 pub mod naval_transfer;
+pub mod passage;
 pub mod sea_clearance;
 pub mod sea_clock;
 pub mod sea_colours;
