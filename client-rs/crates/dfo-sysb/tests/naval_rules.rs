@@ -214,6 +214,15 @@ fn naval_rules_match_js() {
             Some(b) => json!(b),
             None => Value::Null,
         },
+        "seaWatersAt" => {
+            let water = |x: f64, y: f64| (x * 3.0 + y * 5.0) % 7.0 != 0.0 && x > 20.0;
+            let door = sea_waters::SeaDoor { ports: vec![(100.0, 100.0), (400.0, 50.0)], water: &water };
+            let d = a[2].as_bool().unwrap().then_some(&door);
+            match sea_waters::sea_waters_at(d, None, f(&a[0]), f(&a[1])) {
+                None => Value::Null,
+                Some(w) => json!({ "sea": w.sea, "w": num(w.w) }),
+            }
+        }
         _ => panic!("unknown case {name}"),
     });
 }

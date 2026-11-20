@@ -12,6 +12,7 @@ import { storesIn, spendStore } from '../../../src/systems/naval/navalStores.js'
 import { navalLootWorth } from '../../../src/systems/naval/navalTransfer.js';
 import { shutSeaHold, openSeaHold, seaHoldShut, seaHoldShutText } from '../../../src/systems/naval/seaHoldGuard.js';
 import { shipNameBank } from '../../../src/systems/naval/shipNameBank.js';
+import { setSeaWaters, seaWatersAt } from '../../../src/systems/naval/seaWaters.js';
 import { sysbCases } from './cases.mjs';
 
 const c = sysbCases();
@@ -156,4 +157,12 @@ c.add('seaHoldShutText', [], seaHoldShutText());
 // shipNameBank
 for (const r of [-1, 0, 1, 17, 22, 60, 61, 62, 70, 71, 2.5, NaN, 999]) for (const a of [-1, 0, 61, 1.5, NaN])
   c.add('shipNameBank', [r, a], shipNameBank(r, a));
+// seaWaters
+const pix = [[100, 100], [130, 100], [131, 100], [112, 112], [50, 50], [0, 0], [-1, 0], [999, 499], [1000, 200], [1500, 300], [3000, -3000], [500, -4000], [8000, -3000], [7000, -3000], [100, -7000], [NaN, 1], [1, Infinity]];
+const waterA = (x, y) => (x * 3 + y * 5) % 7 !== 0 && x > 20;
+for (const [x, y] of pix) c.add('seaWatersAt', [x, y, false], seaWatersAt(x, y));
+setSeaWaters({ ports: [{ x: 100, y: 100 }, { x: 400, y: 50 }], water: waterA });
+for (const [x, y] of pix) c.add('seaWatersAt', [x, y, true], seaWatersAt(x, y));
+for (let x = 0; x < 140; x += 3) for (const y of [88, 100, 113]) c.add('seaWatersAt', [x, y, true], seaWatersAt(x, y));
+setSeaWaters(null);
 console.log(`sysb naval_rules: ${c.write('naval_rules.json')} cases`);
