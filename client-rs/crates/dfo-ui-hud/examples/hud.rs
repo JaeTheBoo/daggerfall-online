@@ -140,5 +140,39 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         dfo_ui_hud::town_panel::TownPanel::default().draw(&mut q, &shots.f3, &town, view, (view.0 / 2.0, 52.0));
         shots.save(&format!("uia-rs-hud-town-{v}"), &q)?;
     }
+    if want("escort") {
+        use dfo_ui_hud::escort::*;
+        let mut pal = dfo_assets::palette::DfPalette::new();
+        pal.load(&common::read_arena2("ART_PAL.COL").ok_or("ART_PAL.COL")?, "ART_PAL.COL")?;
+        let face = |uid, race, gender, face_index, faction_face_index| FaceDetails {
+            quest_uid: uid,
+            target_person: Some(format!("p{uid}")),
+            target_foe: None,
+            target_race: race,
+            gender,
+            is_child: false,
+            face_index,
+            faction_face_index,
+        };
+        let mut faces = EscortFaces::new();
+        faces.restore(Some(vec![face(1, 1, 0, 0, 5), face(2, 1, 0, 3, -1), face(3, 2, 1, 2, -1)]));
+        let mut arts = std::collections::HashMap::new();
+        for f in &faces.faces {
+            let fa = resolve_face_image(f);
+            if !arts.contains_key(&fa.file) {
+                let mut up = |p: &dfo_ui::image::UiImage| shots.upload(p);
+                arts.insert(
+                    fa.file.clone(),
+                    dfo_ui::image::load_cif_arts(&common::read_arena2, &pal, &fa.file, &mut up)?,
+                );
+            }
+        }
+        let mut q = Quads::new();
+        // the game renderer's clear colour behind the JS column
+        fill(&mut q, [0.0, 0.0, view.0, view.1], rgb(0x87b3eb, 1.0));
+        let look = |fa: &FaceArt| arts.get(&fa.file).and_then(|a| a.get(fa.record as usize)).copied();
+        faces.draw(&mut q, &NoWatch, &look, dfo_ui::hud::hud_scale(view.0, view.1));
+        shots.save(&format!("uia-rs-hud-escort-{v}"), &q)?;
+    }
     Ok(())
 }
