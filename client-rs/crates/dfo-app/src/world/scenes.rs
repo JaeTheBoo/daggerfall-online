@@ -12,7 +12,7 @@ use dfo_scene::elite::ruin::hall::{build_ruin_part, HallIn};
 use dfo_scene::elite::ruin::spec::Spec;
 use serde_json::{json, Value};
 
-use super::frame::{EliteCircle, Rocket, WorldScene};
+use super::frame::{EliteCircle, FoeTells, Rocket, WorldScene};
 use crate::places::{Kind, Loaded};
 
 /// The names `--scene` takes.
@@ -75,11 +75,30 @@ pub fn stage(name: &str, eye: [f64; 3], now_ms: f64) -> WorldScene {
             s.rocket = Some(Rocket { at_ms: now_ms - 80_000.0, anchor: [eye[0], eye[2]] });
             s.bolt_test = 120.0;
         }
-        "sea" => s.bolt_test = 200.0,
+        "sea" => {
+            s.bolt_test = 200.0;
+            // The offline sample's foes (offline.rs: 1 the rat, 2 the orc, 3 the skeleton): the rat struck (its
+            // health drops at `strike`), the orc an elite, the skeleton winding up a fire blow.
+            let foe = |id| FoeTells { id, ..FoeTells::default() };
+            s.foes = vec![
+                FoeTells { health: Some(10.0), ..foe(1) },
+                FoeTells { elite: true, ..foe(2) },
+                FoeTells { glint: Some([1.0, 0.4, 0.1, 0.8]), ..foe(3) },
+            ];
+        }
         "elite" => s.elite = Some(sample_circle()),
         _ => {}
     }
     s
+}
+
+/// A blow lands on every staged foe with a health (the relay's next health row): its hit flash starts.
+pub fn strike(s: &mut WorldScene) {
+    for f in &mut s.foes {
+        if let Some(h) = &mut f.health {
+            *h -= 1.0;
+        }
+    }
 }
 
 /// Whether the scene presses the follow key once staged: in the wilds, off a path, it puts the junction map up.

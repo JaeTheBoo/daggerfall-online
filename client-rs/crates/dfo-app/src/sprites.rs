@@ -18,6 +18,9 @@ use crate::world::TextureData;
 pub struct Drawn {
     pub opaque: Vec<BillboardBatch>,
     pub spectral: Vec<BillboardBatch>,
+    /// For each opaque batch, the mobile it alone holds when that mobile shows tells (its own batch, so a struck
+    /// foe's red is its own: renderer.js gives each foe its batch).
+    pub owners: Vec<Option<u64>>,
 }
 
 /// One mobile's picture clock.
@@ -108,7 +111,15 @@ impl Sprites {
 
     /// Run every mobile's clock `dt` seconds and pick its frame as seen from `camera`. New frames to upload go to
     /// `upload`; the result is the billboards to draw. A mobile the data cannot draw is skipped.
-    pub fn update(&mut self, mobiles: &[Mobile], dt: f64, camera: [f32; 3], upload: &mut Vec<TextureData>) -> Drawn {
+    /// `tells`: the mobiles whose batch carries tells (a hit flash, an elite's glow, a glint); each draws alone.
+    pub fn update(
+        &mut self,
+        mobiles: &[Mobile],
+        dt: f64,
+        camera: [f32; 3],
+        upload: &mut Vec<TextureData>,
+        tells: &dyn Fn(u64) -> bool,
+    ) -> Drawn {
         self.observe(mobiles);
         let camera = camera.map(|v| v as f64);
         self.shown.retain(|id, _| mobiles.iter().any(|m| m.id == *id));
@@ -142,20 +153,25 @@ impl Sprites {
             });
             let feet = m.feet.map(|v| v as f64);
             let one_shot = self.latched.remove(&m.id);
-            frames.push(match &mut shown.clock {
-                Clock::Monster { unit, archive } => {
-                    let pick = unit.update(dt, unit_intent(m.anim, one_shot), m.yaw as f64, feet, camera);
-                    SpriteFrame::mobile(*archive, pick, &sizes, unit.basics.behaviour, feet)
-                }
-                Clock::Person(p) => {
-                    let pick = p.update(dt, m.anim != MobileAnim::Move, m.yaw as f64, feet, camera);
-                    SpriteFrame::person(p.archive, pick, &sizes, feet)
-                }
-            });
+            let own = tells(m.id).then_some(m.id);
+            frames.push((
+                own,
+                match &mut shown.clock {
+                    Clock::Monster { unit, archive } => {
+                        let pick = unit.update(dt, unit_intent(m.anim, one_shot), m.yaw as f64, feet, camera);
+                        SpriteFrame::mobile(*archive, pick, &sizes, unit.basics.behaviour, feet)
+                    }
+                    Clock::Person(p) => {
+                        let pick = p.update(dt, m.anim != MobileAnim::Move, m.yaw as f64, feet, camera);
+                        SpriteFrame::person(p.archive, pick, &sizes, feet)
+                    }
+                },
+            ));
         }
-        let (spectral, opaque): (Vec<SpriteFrame>, Vec<SpriteFrame>) =
-            frames.into_iter().partition(|f| is_spectral_archive(f.archive as u32));
-        Drawn { opaque: batch(&opaque), spectral: batch(&spectral) }
+        let (spectral, opaque): (Vec<_>, Vec<_>) =
+            frames.into_iter().partition(|(_, f)| is_spectral_archive(f.archive as u32));
+        let (opaque, owners) = batch(&opaque);
+        Drawn { opaque, spectral: batch(&spectral).0, owners }
     }
 }
 
@@ -178,18 +194,24 @@ fn unit_intent(anim: MobileAnim, one_shot: Option<MobileAnim>) -> dfo_mobiles::I
     i
 }
 
-/// Frames that share a texture and a signed size share a batch, as the JS's billboard batches do.
-fn batch(frames: &[SpriteFrame]) -> Vec<BillboardBatch> {
-    let mut out: Vec<BillboardBatch> = Vec::new();
-    for f in frames {
+/// Frames that share a texture and a signed size share a batch, as the JS's billboard batches do; a frame with an
+/// owner (a mobile showing tells) has its own. Answers the batches and each one's owner.
+fn batch(frames: &[(Option<u64>, SpriteFrame)]) -> (Vec<BillboardBatch>, Vec<Option<u64>>) {
+    let (mut out, mut owners): (Vec<BillboardBatch>, Vec<Option<u64>>) = (Vec::new(), Vec::new());
+    for (own, f) in frames {
         let (texture, size) = (TexKey::new(f.archive, f.record, f.frame), f.signed_size());
         let base = f.base.map(|v| v as f32);
-        match out.iter_mut().find(|b| b.texture == texture && b.size == size) {
-            Some(b) => b.bases.push(base),
-            None => out.push(BillboardBatch { texture, size, bases: vec![base] }),
+        let shared = (out.iter_mut().zip(&owners))
+            .find(|(b, o)| own.is_none() && o.is_none() && b.texture == texture && b.size == size);
+        match shared {
+            Some((b, _)) => b.bases.push(base),
+            None => {
+                out.push(BillboardBatch { texture, size, bases: vec![base] });
+                owners.push(*own);
+            }
         }
     }
-    out
+    (out, owners)
 }
 
 #[cfg(test)]
@@ -216,7 +238,7 @@ mod tests {
     fn an_archive_that_cannot_be_read_is_not_read_again() {
         let mut s = Sprites::new(Some("/nonexistent".into()));
         let mut up = Vec::new();
-        assert!(s.update(&[mob(1, SKELETON, MobileAnim::Idle)], 0.1, [0.0; 3], &mut up).opaque.is_empty());
+        assert!(s.update(&[mob(1, SKELETON, MobileAnim::Idle)], 0.1, [0.0; 3], &mut up, &|_| false).opaque.is_empty());
         assert_eq!(s.archives.values().next(), Some(&None));
     }
 
@@ -225,9 +247,9 @@ mod tests {
         let Some(a) = dfo_assets::arena2_path() else { return };
         let mut s = Sprites::new(Some(a));
         let mut up = Vec::new();
-        s.update(&[mob(1, SKELETON, MobileAnim::Idle)], 0.1, [0.0, 1.7, -5.0], &mut up);
+        s.update(&[mob(1, SKELETON, MobileAnim::Idle)], 0.1, [0.0, 1.7, -5.0], &mut up, &|_| false);
         let person = MobileKind::Person { archive: dfo_mobiles::person_archive("Nord", true, 1) };
-        let b = s.update(&[mob(1, person, MobileAnim::Idle)], 0.1, [0.0, 1.7, -5.0], &mut up);
+        let b = s.update(&[mob(1, person, MobileAnim::Idle)], 0.1, [0.0, 1.7, -5.0], &mut up, &|_| false);
         assert_eq!(b.opaque[0].texture.archive, dfo_mobiles::person_archive("Nord", true, 1));
     }
 
@@ -251,7 +273,7 @@ mod tests {
             mirror,
             base: [x, 0.0, 0.0],
         };
-        let b = batch(&[f(0, false, 1.0), f(0, false, 2.0), f(0, true, 3.0), f(1, false, 4.0)]);
+        let b = batch(&[f(0, false, 1.0), f(0, false, 2.0), f(0, true, 3.0), f(1, false, 4.0)].map(|f| (None, f))).0;
         assert_eq!(b.len(), 3);
         assert_eq!(b[0].bases, vec![[1.0, 0.0, 0.0], [2.0, 0.0, 0.0]]);
         assert_eq!(b[1].size, [-1.0, 2.0], "a mirrored frame is its own batch");
@@ -268,13 +290,19 @@ mod tests {
             m(3, MobileKind::Monster { mobile_type: 18, female: false }),
         ];
         let mut up = Vec::new();
-        let d = s.update(&mobiles, 0.1, [0.0, 1.7, -5.0], &mut up);
+        let d = s.update(&mobiles, 0.1, [0.0, 1.7, -5.0], &mut up, &|_| false);
         assert_eq!(d.opaque.iter().map(|b| b.bases.len()).sum::<usize>(), 2);
         assert_eq!(d.spectral.len(), 1, "the ghost draws blended");
         let b: Vec<_> = d.opaque.iter().chain(&d.spectral).collect();
         assert!(b.iter().all(|b| up.iter().any(|t| t.key == b.texture)), "every drawn frame uploaded");
+        assert!(d.owners.iter().all(Option::is_none));
+        // Two of one kind side by side share a batch, unless one shows tells: then it draws alone.
+        let twins = [mobiles[0], Mobile { id: 4, ..mobiles[0] }];
+        assert_eq!(s.update(&twins, 0.0, [0.0, 1.7, -5.0], &mut up, &|_| false).opaque.len(), 1);
+        let d = s.update(&twins, 0.0, [0.0, 1.7, -5.0], &mut up, &|id| id == 4);
+        assert_eq!((d.opaque.len(), d.owners), (2, vec![None, Some(4)]));
         let n = up.len();
-        s.update(&mobiles[..1], 0.1, [0.0, 1.7, -5.0], &mut up);
+        s.update(&mobiles[..1], 0.1, [0.0, 1.7, -5.0], &mut up, &|_| false);
         assert_eq!(up.len(), n, "an archive is read once");
         assert_eq!(s.shown.len(), 1, "a mobile gone is forgotten");
     }

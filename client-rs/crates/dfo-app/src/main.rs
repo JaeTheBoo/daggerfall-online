@@ -251,6 +251,11 @@ fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::e
     for _ in 0..args.frames {
         client.frame(&gpu, 1.0 / 60.0)?;
     }
+    if args.scene.is_some() {
+        // A staged foe struck now, so the still shows its flash (a frame for the drop to be seen, one to draw it).
+        world::scenes::strike(&mut client.world.scene);
+        client.frame(&gpu, 1.0 / 60.0)?;
+    }
     client.settle_ground(&gpu);
     // Under the Enhanced skins the map keys' screens are the held map (heldMapWorn), not the classic windows.
     let held = args.screen.and_then(|s| client.held_map(s));

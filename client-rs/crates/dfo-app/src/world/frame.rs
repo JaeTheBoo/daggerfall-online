@@ -8,9 +8,11 @@
 //! What stands here past [`dfo_intent::WorldView`] is a [`WorldScene`]: the relay's event rows once the feed carries
 //! them (net-feed-fields.md lists the missing ones), the offline viewer's sample until then.
 
+use dfo_events::elite::foes::elite_glow;
 use dfo_hosts::events::eg_look_draw::{EgLookDraw, Lamp, LookGpu};
 use dfo_hosts::events::rocket::{placed_mounds, rocket_look, rocket_show};
 use dfo_hosts::events::starfall::{sky_of, star_flash, star_glow, SkyPhase, StarInSky};
+use dfo_hosts::hit_flash::{batch_glint, batch_hit_flash, HitWatch};
 use dfo_hosts::lightning::{StormFrame, StormLights, StormPlayer};
 use dfo_render::bolts::{BoltDraw, BoltView, BoltsPass, BOLT_SEEN_M};
 use dfo_render::lab_grass::{AtFn, FieldOptions, GrassAsk, GrassField, GrassFog, GrassFrame, LabGrassPass};
@@ -18,7 +20,7 @@ use dfo_render::lights::nearest_lights;
 use dfo_render::renderer::MAX_POINT_LIGHTS;
 use dfo_render::rocket::RocketPass;
 use dfo_render::starfall::{StarSky, StarfallPass, STAR_FALL_COLOR};
-use dfo_render::{wgpu, Camera, Fog, Gpu, Lighting, PointLight, Stage, WorldPasses};
+use dfo_render::{wgpu, Camera, FlatFx, Fog, Gpu, Lighting, PointLight, Stage, WorldPasses};
 use dfo_scene::build::EYE_HEIGHT;
 use dfo_scene::elite::atmos::eg_atmos_of;
 use dfo_scene::events::rocket::{
@@ -44,6 +46,18 @@ pub struct EliteCircle {
     pub lamps: Vec<Lamp>,
 }
 
+/// A foe's tells as the relay would row them (net-feed-fields.md): its health as last sent, whether it is an elite
+/// (and a staff event's boss) with its pulse's phase, and a wind-up's glint (rgb, strength).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct FoeTells {
+    pub id: u64,
+    pub health: Option<f64>,
+    pub elite: bool,
+    pub staff_boss: bool,
+    pub phase: f64,
+    pub glint: Option<[f64; 4]>,
+}
+
 /// What stands in the world beside the place, the mobiles and the weather.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct WorldScene {
@@ -52,6 +66,7 @@ pub struct WorldScene {
     pub elite: Option<EliteCircle>,
     /// A ground strike this many metres east, held at its first peak (lightning.js's `?bolttest` door); 0 is none.
     pub bolt_test: f64,
+    pub foes: Vec<FoeTells>,
 }
 
 /// The place's ground at a scene point (x, z), for what stands on it: the drawn height and normal, and the grass's
@@ -102,6 +117,9 @@ pub struct WorldFrame {
     bolts_drawn: usize,
     grass: Option<Grass>,
     grass_on: bool,
+    watches: std::collections::HashMap<u64, HitWatch>,
+    /// Each foe's tells on its flat batch this frame (systems/hitFlash.js): the client writes them to its batch.
+    pub foe_fx: std::collections::HashMap<u64, FlatFx>,
 }
 
 impl WorldFrame {
@@ -122,12 +140,36 @@ impl WorldFrame {
             bolts_drawn: 0,
             grass: None,
             grass_on: false,
+            watches: Default::default(),
+            foe_fx: Default::default(),
         }
     }
 
     /// A new place: the grass field grown on the last one's ground is dropped.
     pub fn new_place(&mut self) {
         self.grass = None;
+    }
+
+    /// The foes' tells for `now_ms` (systems/hitFlash.js, eliteFoes.js): a hit flash off the health's drop, an
+    /// elite's pulse, a wind-up's glint. Stepped every client frame, drawn or not, so no drop is missed.
+    pub fn step_tells(&mut self, now_ms: f64) {
+        let secs = now_ms / 1000.0;
+        self.watches.retain(|id, _| self.scene.foes.iter().any(|f| f.id == *id));
+        self.foe_fx.clear();
+        for f in &self.scene.foes {
+            let hit = batch_hit_flash(self.watches.entry(f.id).or_default().step(f.health, secs));
+            let glow = elite_glow(f.elite, f.staff_boss, secs, f.phase) as f32;
+            let fx = FlatFx {
+                hit_flash: hit as f32,
+                elite_glow: glow,
+                // setBatchEliteGlow: the embers' clock runs only while it glows
+                elite_time: if glow > 0.0 { (secs % 3600.0) as f32 } else { 0.0 },
+                glint: batch_glint(f.glint).map_or([0.0; 4], |g| g.map(|v| v as f32)),
+            };
+            if fx != FlatFx::default() {
+                self.foe_fx.insert(f.id, fx);
+            }
+        }
     }
 
     /// Step the hosts for this frame: `base` the place's lighting, `now_ms` the clock, `weather` the world's word,
@@ -407,6 +449,25 @@ mod tests {
         let n = w.frame(&gpu, r.frame_layout(), &Lighting::default(), &cam, 2500.0, "", (64, 64), None);
         assert!(n > 0, "the beacon, the flash and the ring draw");
         assert_eq!(w.lighting.points.len(), 2, "the landing's flash and the stone's glow");
+    }
+
+    #[test]
+    fn a_foes_health_drop_flashes_and_an_elite_pulses() {
+        let mut w = WorldFrame::new(dfo_render::OFFSCREEN_FORMAT);
+        let mut s = crate::world::scenes::stage("sea", [0.0; 3], 0.0);
+        w.scene = s.clone();
+        w.step_tells(1000.0);
+        assert!(!w.foe_fx.contains_key(&1), "no drop yet");
+        assert!(w.foe_fx[&2].elite_glow >= 0.55 && w.foe_fx[&3].glint[3] == 0.8);
+        crate::world::scenes::strike(&mut s);
+        w.scene = s;
+        w.step_tells(1016.0);
+        assert!((w.foe_fx[&1].hit_flash - 0.85).abs() < 1e-6, "the flash's peak");
+        w.step_tells(1500.0);
+        assert!(!w.foe_fx.contains_key(&1), "spent after 0.3 s");
+        w.scene.foes.clear();
+        w.step_tells(1600.0);
+        assert!(w.foe_fx.is_empty() && w.watches.is_empty());
     }
 
     #[test]

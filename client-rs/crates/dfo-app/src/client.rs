@@ -98,6 +98,8 @@ pub struct Client {
     /// The Travel Options follow journey and its junction map (junction.rs), over Basic Roads' net.
     pub junction: crate::junction::JunctionHost,
     roads: Option<std::sync::Arc<crate::junction::NetRoads>>,
+    /// The opaque flat batches a mobile with tells holds alone: (the renderer's batch index, the mobile).
+    fx_batches: Vec<(usize, u64)>,
 }
 
 impl Client {
@@ -153,6 +155,7 @@ impl Client {
             staged: None,
             junction: crate::junction::JunctionHost::new(&crate::junction::default_bag()),
             roads: crate::junction::load_roads(&crate::junction::default_bag()),
+            fx_batches: Vec::new(),
         }
     }
 
@@ -374,6 +377,7 @@ impl Client {
         }
         self.place_camera();
         self.junction_step(false);
+        self.world.step_tells(self.clock_ms);
         self.screens.watch(&Ctx::of(&*self.source));
         self.screens.frame(dt, &Ctx::of(&*self.source));
         self.panels_frame(dt);
@@ -423,12 +427,18 @@ impl Client {
             self.sprite_dt = 0.0;
         } else if self.mobiles_rate.due(now, self.mobiles_fresh) {
             let mut up = Vec::new();
-            let drawn = self.sprites.update(mobiles, self.sprite_dt, self.cam.eye, &mut up);
+            let tells = &self.world.scene.foes;
+            let shows = |id: u64| tells.iter().any(|f| f.id == id);
+            let drawn = self.sprites.update(mobiles, self.sprite_dt, self.cam.eye, &mut up, &shows);
             upload(&mut self.renderer, gpu, up);
             self.mobiles_drawn = !drawn.opaque.is_empty() || !drawn.spectral.is_empty();
             if self.opaque_drawn || !drawn.opaque.is_empty() {
                 // dfo-render replaces its whole scene: the static part goes up again with this turn's mobiles.
                 let n = self.scene.billboards.len();
+                // The renderer's batch index: the scene's non-empty ones come first.
+                let first = self.scene.billboards.iter().filter(|b| !b.bases.is_empty()).count();
+                self.fx_batches =
+                    drawn.owners.iter().enumerate().filter_map(|(i, o)| o.map(|id| (first + i, id))).collect();
                 self.opaque_drawn = !drawn.opaque.is_empty();
                 self.scene.billboards.extend(drawn.opaque);
                 let r = self.renderer.load_scene(gpu, &self.scene);
@@ -484,6 +494,9 @@ impl Client {
         let land =
             self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g as &dyn crate::world::frame::GroundQuery);
         self.world.frame(gpu, layout, &self.lighting, &self.cam, self.clock_ms, &weather, (width, height), land);
+        for &(i, id) in &self.fx_batches {
+            self.renderer.set_batch_fx(gpu, i, self.world.foe_fx.get(&id).copied().unwrap_or_default());
+        }
         self.renderer.render_with(gpu, target, width, height, &self.cam, &self.world.lighting, &self.world);
         // The classic windows hide the HUD while they are up; under the Enhanced skins its bars are the enhanced HUD's.
         let bars = !self.skin().is_enhanced();
