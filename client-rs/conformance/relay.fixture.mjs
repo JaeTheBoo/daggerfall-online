@@ -429,6 +429,27 @@ function buildR2CHand() {
   for (const [name, [text, why]] of Object.entries(drop)) addR2C(name, text, { takes: false, why, exact: false });
 }
 
+/** Every law's cases (relay.laws.mjs): its samples' parts, its own seeds, and their neighbours, with the law's output. */
+async function buildLaws() {
+  const S = await import(pathToFileURL(join(here, 'relay.samples.mjs')).href);
+  const L = await import(pathToFileURL(join(here, 'relay.laws.mjs')).href);
+  const more = {};   // each family's own seeds file (relay.laws.seeds.<family>.mjs)
+  for (const fam of new Set(Object.values(L.LAWS).map((l) => l.family))) {
+    const { SEEDS } = await import(pathToFileURL(join(here, `relay.laws.seeds.${fam}.mjs`)).href);
+    for (const [k, v] of Object.entries(SEEDS)) more[k] = [...(more[k] ?? []), ...v];
+  }
+  const out = {};
+  for (const [name, law] of Object.entries(L.LAWS)) {
+    const frames = [
+      ...(law.c2r ?? []).flatMap((k) => [...(S.C2R[k] ?? []), ...(S.C2R_BAD[k] ?? [])]),
+      ...(law.r2c ?? []).flatMap((k) => [...(S.R2C[k] ?? []), ...(S.R2C_BAD[k] ?? [])]),
+    ].map((s) => s.frame);
+    const seeds = [...frames.map(law.arg), ...(L.EXTRA_SEEDS[name] ?? []), ...(more[name] ?? [])].filter((v) => v !== undefined);
+    out[name] = { family: law.family, ...(law.note ? { note: law.note } : {}), cases: L.casesOf(law, seeds) };
+  }
+  return out;
+}
+
 async function buildR2CSamples() {
   const S = await import(pathToFileURL(join(here, 'relay.samples.mjs')).href);
   for (const [kind, list] of Object.entries(S.R2C)) for (const s of list) addR2C(`${kind}: ${s.name}`, JSON.stringify(s.frame), { source: 'relay.samples.mjs' });
@@ -439,6 +460,7 @@ async function buildR2CSamples() {
 
 if (!process.env.RELAY_FIXTURE_NO_WRITE) {
   // the relay stamps the clock and rolls dice: both held still while the frames are made, so the fixtures are stable
+  let laws;
   const realNow = Date.now, realRandom = Math.random, realFill = globalThis.crypto.getRandomValues;
   Date.now = () => 1_795_132_022_159;
   let seed = 7;
@@ -449,12 +471,14 @@ if (!process.env.RELAY_FIXTURE_NO_WRITE) {
     await buildR2CFromRoom();
     buildR2CHand();
     await buildR2CSamples();
+    laws = await buildLaws();
   } finally { Date.now = realNow; Math.random = realRandom; globalThis.crypto.getRandomValues = realFill; }
   mkdirSync(outDir, { recursive: true });
   const write = (n, v) => writeFileSync(join(outDir, n), `${JSON.stringify(v, null, 1)}\n`);
   write('kinds.json', kindList());
   write('limits.json', wireLimits());
   write('lists.json', { LIVE_EVENTS: W.LIVE_EVENTS, CHAT_LINE_CHANNELS: W.CHAT_LINE_CHANNELS });
+  writeFileSync(join(outDir, 'laws.json'), `${JSON.stringify(laws)}\n`);   // one line: the largest file, kept small
   write('c2r.json', c2r);
   write('r2c.json', r2c);
 }
