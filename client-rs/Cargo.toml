@@ -16,6 +16,7 @@ members = [
     "crates/dfo-motor",
     "crates/dfo-mw",
     "crates/dfo-net",
+    "crates/dfo-netrest",
     "crates/dfo-quest",
     "crates/dfo-render",
     "crates/dfo-scene",
