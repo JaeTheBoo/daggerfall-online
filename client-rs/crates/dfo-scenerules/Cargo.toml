@@ -11,6 +11,10 @@ dfo-motor = { path = "../dfo-motor" }
 dfo-items = { path = "../dfo-items" }
 # format_message: the ICU subset `t` speaks (English), for every window line
 dfo-actors = { path = "../dfo-actors" }
+# the Hour's and the gate's laws (shared seats, owners, countdowns, the arena, the blows)
+dfo-events = { path = "../dfo-events" }
+# the Hour's course (its checkpoints, the void)
+dfo-worldrules = { path = "../dfo-worldrules" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]

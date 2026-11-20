@@ -843,8 +843,10 @@ name = "dfo-scenerules"
 version = "0.1.0"
 dependencies = [
  "dfo-actors",
+ "dfo-events",
  "dfo-items",
  "dfo-motor",
+ "dfo-worldrules",
  "serde_json",
 ]
 
