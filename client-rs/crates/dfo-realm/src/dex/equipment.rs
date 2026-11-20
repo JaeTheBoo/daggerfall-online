@@ -2,7 +2,7 @@
 //! kit is drawn by and the armor piece its career allows. The arm that mints the kit (combat/rriEnemyEquipment.js
 //! assignRriEnemyEquipment) is the combat crate's; `createDexEquipmentAssigner` only hands it these reads.
 //!
-//! CLIENT-DECIDES: a page-hosted foe's kit is rolled here (`dex_armor_template_index`'s coin, dexEquipment.js:80).
+//! CLIENT-DECIDES: a page-hosted foe's kit is rolled here (`dex_armor_template_index`'s coin, dexEquipment.js:85).
 
 use super::enums::{mobile_type, MOBILE_TYPES};
 use super::tables::Props;

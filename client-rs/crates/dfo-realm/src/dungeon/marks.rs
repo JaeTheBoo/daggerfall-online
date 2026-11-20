@@ -2,7 +2,7 @@
 //! the ally's team, and the order the marks go on. The marks themselves (an elite's promotion, a champion's trait, the
 //! wilds' scaling, a revenant's stamp) are other modules': they come in through [`FoeMarker`].
 //!
-//! CLIENT-DECIDES: on a page-hosted foe the elite's trait draw (`eliteTraits(entity, e.eliteSeed)`, foeMarks.js:36)
+//! CLIENT-DECIDES: on a page-hosted foe the elite's trait draw (`eliteTraits(entity, e.eliteSeed)`, foeMarks.js:27)
 //! and the champion's trait are this machine's; the game server's foes arrive marked.
 
 use crate::js::round;

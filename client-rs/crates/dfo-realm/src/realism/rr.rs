@@ -3,8 +3,8 @@
 //! death squads, beds, riding's limits, the charge and the trample, refined training. `rrMeleeWeaponAnimTime` is
 //! dfo-combat's (swing.rs); the terrain ring and the mount's look are dfo-motor's (ride.rs).
 //!
-//! CLIENT-DECIDES: the training price (`rrTrainingCost`, rrRealism.js:556), the bank loan ceiling (`rrMaxBankLoan`,
-//! :246), the bow's hit and damage adjustments (:42, :56) and the encumbrance drain (:271) are worked here on the page.
+//! CLIENT-DECIDES: the training price (`rrTrainingCost`, rrRealism.js:562), the bank loan ceiling (`rrMaxBankLoan`,
+//! :192), the bow's hit and damage adjustments (:49, :62) and the encumbrance effect (:218) are worked here on the page.
 
 use super::ModSwitches;
 use serde_json::{json, Value};

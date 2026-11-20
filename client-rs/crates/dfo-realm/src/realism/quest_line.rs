@@ -2,7 +2,7 @@
 //! proximity lines, the master armorer's shop and its custom armor shelf. Minting the shelf's items is the item crate's:
 //! the shelf answers each item's fields.
 //!
-//! CLIENT-DECIDES: the custom armor shelf is stocked on the page (`rrCustomArmorStock`, rrQuestLine.js:219) and sold
+//! CLIENT-DECIDES: the custom armor shelf is stocked on the page (`rrCustomArmorStock`, rrQuestLine.js:223) and sold
 //! through the page's trade window; the server would hold the shelf by the player's level.
 
 use serde_json::Value;

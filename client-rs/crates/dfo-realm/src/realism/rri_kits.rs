@@ -4,9 +4,9 @@
 //! condition, a random potion's): a caller that must follow the JS's stream mints each order as it comes.
 //! `rriAnimTimeOverride` is dfo-combat's (swing.rs).
 //!
-//! CLIENT-DECIDES: a new character's kit and gold are rolled on the page (`assignSkillItems` rriKits.js:139,
-//! `assignSkillEquipment` :301 - the `Range(5, Luck)` gold, :325); a bandage's heal is applied here (`useBandage`
-//! :375). The server would mint the start kit and judge a bandage's use.
+//! CLIENT-DECIDES: a new character's kit and gold are rolled on the page (`assignSkillItems` rriKits.js:154,
+//! `assignSkillEquipment` :290 - the `Range(5, Luck)` gold, :320); a bandage's heal is applied here (`useBandage`
+//! :370). The server would mint the start kit and judge a bandage's use.
 
 use super::rri::{
     alchemist_potion_count, alchemist_potions_on, shelf_bandage_stack, store_quality_item_condition, store_quality_on,

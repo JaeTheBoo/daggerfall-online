@@ -5,7 +5,7 @@
 //! Each override answers its rule only while its module is on: advancedArchery, weaponMaterials, equipDamage,
 //! classicStrengthDamageBonus, climbingRestriction, enemyAppearance, purificationPotion (`ModSwitches::module`).
 //!
-//! CLIENT-DECIDES: the encumbrance round's fatigue (rrInstall.js:62-72) is drained on the page each magic round.
+//! CLIENT-DECIDES: the encumbrance round's fatigue (rrInstall.js:77) is drained on the page each magic round.
 
 use super::riding::{rr_can_run_riding, rr_riding_input_limits, rr_riding_on, rr_riding_setting};
 use super::rr::Underworld;

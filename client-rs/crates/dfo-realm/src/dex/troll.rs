@@ -2,8 +2,8 @@
 //! again, its trigger, its save record. The host's reach (where the body lies, the rise itself, the spell on the body)
 //! stays the host's: the corpse answers what the host must do.
 //!
-//! CLIENT-DECIDES: on a page-hosted foe the troll's revive is this machine's countdown (dexTroll.js:69-87) and a
-//! spell's burn of the body is this machine's (dexTroll.js:102-112); the game server would own both for its own foes.
+//! CLIENT-DECIDES: on a page-hosted foe the troll's revive is this machine's countdown (dexTroll.js:94) and a
+//! spell's burn of the body is this machine's (dexTroll.js:165); the game server would own both for its own foes.
 
 use serde_json::{json, Value};
 

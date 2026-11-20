@@ -3,9 +3,9 @@
 //! bandage's heal. The weapon tables, the bandage stack and the class virtuals are dfo-items' (rri.rs); the swing time
 //! is dfo-combat's.
 //!
-//! CLIENT-DECIDES: a found item's condition (`randomConditionLootItems`, rriRealism.js:540), a shelf's stock
-//! (`storeQualityItemCondition` :588, `alchemistPotionCount` :599, `shelfBandageStack` :528) and the repair and
-//! condition prices (:556, :567) are rolled and priced on the page; the server would roll the loot and the shelves.
+//! CLIENT-DECIDES: a found item's condition (`randomConditionLootItems`, rriRealism.js:524), a shelf's stock
+//! (`storeQualityItemCondition` :569, `alchemistPotionCount` :586, `shelfBandageStack` :509) and the repair and
+//! condition prices (:541, :551) are rolled and priced on the page; the server would roll the loot and the shelves.
 
 use super::ModSwitches;
 
