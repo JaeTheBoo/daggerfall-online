@@ -29,6 +29,9 @@ mod doll;
 mod exterior;
 mod film;
 mod host;
+// The combat list's scene hosts (src/hosts/combat), wired by path so the other host lists' modules stand beside it.
+#[path = "hosts/combat/mod.rs"]
+mod hosts_combat;
 mod hud;
 mod input;
 mod intro;

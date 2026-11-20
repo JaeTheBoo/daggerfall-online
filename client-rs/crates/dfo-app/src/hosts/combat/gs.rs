@@ -1,0 +1,244 @@
+//! The game server's hosts on the page: the seat's socket (src/scenes/gsShadowHost.js), the page's own foes the server
+//! holds (src/scenes/gsLedHost.js), this player's spells where the server counts them (src/scenes/gsMagicHost.js), and
+//! the combat feel's page half (src/scenes/combatFeelHost.js). The session and the six feature hosts are dfo-net's
+//! (`gs::GsSession`, `gs_hosts::GsHosts`); the feel is dfo-combat's (`feel::CombatFeel`) and its readout dfo-ui-hud's.
+//!
+//! The session exists only when a server is named (the JS's `?gs=`; here `DFO_GS`). What it heard is routed to the
+//! hosts each frame, and what the hosts tell the game is kept as [`GsTold`] for the page; the socket's own effects wait
+//! for the online driver ([`GsHostsHere::take_effects`]). Nothing here lands a blow: the server rolls them.
+
+use dfo_combat::feel::{CombatFeel, FEEL_SAMPLES_MAX, FEEL_WINDOW_MS};
+use dfo_net::gs::{GsEffect, GsEvent, GsSession};
+use dfo_net::gs_hosts::led::{LedFoe, LedWorld};
+use dfo_net::gs_hosts::vitals::Vitals;
+use dfo_net::gs_hosts::wear::Worn;
+use dfo_net::gs_hosts::{Game, GsHosts as NetHosts, HostEvent, Mode, RouteCtx};
+use dfo_ui_hud::combat_feel::{combat_feel_text, READOUT_EVERY_MS};
+use serde_json::Value;
+
+use super::Out;
+use crate::rate::Rate;
+
+/// src/scenes/combatFeelHost.js `perfCombat`: the feel measures only when asked (`?perf=combat`; here `DFO_PERF`).
+pub fn perf_combat(search: &str) -> bool {
+    search.split(['&', '?', ',']).any(|w| w == "perf=combat" || w == "combat")
+}
+
+/// What the game server's hosts read each frame.
+#[derive(Clone, Debug, Default)]
+pub struct GsFeed {
+    /// The world's mode.
+    pub mode: Option<Mode>,
+    /// This player's relay id and the session's room.
+    pub self_id: Option<String>,
+    /// Frames this page said and heard on the session since the last frame (the feel's).
+    pub said: Vec<Value>,
+    pub heard: Vec<Value>,
+    /// Events heard by a session the online driver runs (none offline).
+    pub events: Vec<GsEvent>,
+}
+
+/// What the hosts told the game this frame, for the page to show.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct GsTold {
+    pub events: Vec<HostEvent>,
+}
+
+/// The game the hosts read: this player's pools and the page's own foes. The online driver keeps them; offline the
+/// page has no foes the server holds.
+#[derive(Debug)]
+struct PageGame {
+    vitals: Vitals,
+    told: Vec<HostEvent>,
+    foes: Vec<(u64, LedFoe)>,
+}
+
+impl LedWorld for PageGame {
+    fn pools(&self) -> Vec<u32> {
+        if self.foes.is_empty() {
+            vec![]
+        } else {
+            vec![0]
+        }
+    }
+    fn list(&self, _pool: u32) -> Vec<u64> {
+        self.foes.iter().map(|(k, _)| *k).collect()
+    }
+    fn foe(&self, key: u64) -> Option<LedFoe> {
+        self.foes.iter().find(|(k, _)| *k == key).map(|(_, f)| f.clone())
+    }
+    fn puppet_of(&mut self, _pool: u32, _owner: &str, _n: f64, _dead: bool) -> Option<u64> {
+        None
+    }
+    fn ask_waits(&mut self, _key: u64) -> bool {
+        false
+    }
+    // shortcut: a held foe's fall and body are the foes pool's (src/scenes/exteriorFoes.js), not in dfo-app yet; the
+    // fall is told as an event and the pool's door waits for it.
+    fn fall(&mut self, _key: u64, _damage: f64, _whole: bool) {}
+    fn fell(&mut self, _key: u64) {}
+}
+
+impl Game for PageGame {
+    fn event(&mut self, e: HostEvent) -> bool {
+        self.told.push(e);
+        false
+    }
+    fn vitals(&mut self) -> &mut Vitals {
+        &mut self.vitals
+    }
+    fn led(&mut self) -> &mut dyn LedWorld {
+        self
+    }
+    fn lay_worn(&mut self, worn: &Worn) -> (Worn, Vec<u32>) {
+        // The server's set as the page wears it: the wear itself is the server's.
+        (worn.clone(), Vec::new())
+    }
+}
+
+/// The game server's hosts of one page.
+pub struct GsHostsHere {
+    pub session: Option<GsSession>,
+    pub hosts: NetHosts,
+    game: PageGame,
+    pub told: GsTold,
+    /// The combat feel, made on the first ask (`on()`); None until then.
+    pub feel: Option<CombatFeel>,
+    feel_asked: bool,
+    readout: Rate,
+    /// The feel's readout lines, refreshed once a second while it measures.
+    pub readout_text: Option<String>,
+    last_ms: Option<f64>,
+}
+
+/// The name the struct is wired under in the host list.
+pub type GsHosts = GsHostsHere;
+
+impl Default for GsHostsHere {
+    fn default() -> Self {
+        let url = std::env::var("DFO_GS").ok().filter(|u| !u.is_empty());
+        let feel_asked = std::env::var("DFO_PERF").is_ok_and(|s| perf_combat(&s));
+        GsHostsHere::new(url.as_deref(), feel_asked)
+    }
+}
+
+impl GsHostsHere {
+    /// The hosts, with a session when `url` names a server, measuring the feel when `feel`.
+    pub fn new(url: Option<&str>, feel: bool) -> Self {
+        let mut seed = 0x9e37_79b9u32;
+        let rand = Box::new(move || {
+            seed ^= seed << 13;
+            seed ^= seed >> 17;
+            seed ^= seed << 5;
+            seed as f64 / u32::MAX as f64
+        });
+        GsHostsHere {
+            session: url.map(|u| GsSession::new(u, true, rand)),
+            hosts: NetHosts::new(),
+            game: PageGame {
+                vitals: Vitals {
+                    health: 0.0,
+                    max_health: 0.0,
+                    magicka: 0.0,
+                    max_magicka: 0.0,
+                    fatigue: 0.0,
+                    max_fatigue: 0.0,
+                },
+                told: Vec::new(),
+                foes: Vec::new(),
+            },
+            told: GsTold::default(),
+            feel: None,
+            feel_asked: feel,
+            readout: Rate::new(1000.0 / READOUT_EVERY_MS),
+            readout_text: None,
+            last_ms: None,
+        }
+    }
+
+    /// The socket's effects for the online driver (dfo-net `wire_io::apply_gs`).
+    pub fn take_effects(&mut self) -> Vec<GsEffect> {
+        self.session.as_mut().map_or_else(Vec::new, GsSession::take_effects)
+    }
+
+    /// The player's pools as the view shows them (the vitals host reads them on its pump).
+    pub fn set_vitals(&mut self, v: Vitals) {
+        self.game.vitals = v;
+    }
+
+    /// One frame: what the session heard is routed to the hosts (gsShadowHost.js onmessage), then the feel's frame.
+    pub fn step(&mut self, now: f64, _dt: f64, feed: &GsFeed, out: &mut Out) {
+        let mut events = feed.events.clone();
+        if let Some(s) = self.session.as_mut() {
+            events.extend(s.take_events());
+        }
+        let mode = feed.mode.unwrap_or(Mode::Other);
+        let room = self.session.as_ref().and_then(|s| s.room().map(str::to_owned));
+        let ctx = RouteCtx { mode, now, room: room.as_deref(), self_id: feed.self_id.as_deref(), layout_foes: None };
+        let mut sent: Vec<Value> = Vec::new();
+        for ev in &events {
+            let send = &mut |f: &Value| {
+                sent.push(f.clone());
+                true
+            };
+            self.hosts.route(ev, &ctx, &mut self.game, send);
+        }
+        if let Some(s) = self.session.as_mut() {
+            for f in &sent {
+                s.send_frame(f);
+            }
+        }
+        self.told.events = std::mem::take(&mut self.game.told);
+        self.feel_frame(now, feed, out);
+    }
+
+    /// src/scenes/combatFeelHost.js: the feel's frame time, the frames it notes, its round trip asked, its readout.
+    fn feel_frame(&mut self, now: f64, feed: &GsFeed, out: &mut Out) {
+        if !self.feel_asked {
+            return;
+        }
+        let feel = self.feel.get_or_insert_with(|| CombatFeel::new(now, FEEL_WINDOW_MS, FEEL_SAMPLES_MAX));
+        if let Some(t) = self.last_ms {
+            feel.frame(now - t, now);
+        }
+        self.last_ms = Some(now);
+        for f in &feed.said {
+            feel.said(f, now);
+        }
+        for f in &feed.heard {
+            feel.heard(f, now);
+        }
+        if let Some(a) = feel.due(now) {
+            out.intents.push(super::ask("gs", "frame", vec![a.to_string()]));
+        }
+        if self.readout.due(now, false) {
+            self.readout_text = Some(combat_feel_text(&feel.snapshot(now)));
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn a_welcome_reaches_the_hosts_and_they_tell_the_game() {
+        let mut h = GsHostsHere::new(None, false);
+        let feed = GsFeed { mode: Some(Mode::Dungeon), events: vec![GsEvent::Welcome(json!({ "foes": true }))], ..GsFeed::default() };
+        h.step(0.0, 0.016, &feed, &mut Out::default());
+        assert!(!h.told.events.is_empty(), "the welcome told the game what the server runs");
+        assert!(h.feel.is_none(), "the feel waits to be asked");
+    }
+
+    #[test]
+    fn the_feel_measures_once_asked_and_reads_out_once_a_second() {
+        assert!(perf_combat("?perf=combat"));
+        assert!(!perf_combat("?perf=cpu"));
+        let mut h = GsHostsHere::new(None, true);
+        h.step(0.0, 0.016, &GsFeed::default(), &mut Out::default());
+        h.step(16.0, 0.016, &GsFeed::default(), &mut Out::default());
+        assert!(h.feel.is_some());
+        assert!(h.readout_text.is_some());
+    }
+}
