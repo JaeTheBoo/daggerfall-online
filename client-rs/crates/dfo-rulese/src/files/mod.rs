@@ -1,1 +1,12 @@
 //! The rule files no crate cited (src/net, src/systems).
+
+// net/realm/spoilBook.js
+pub mod spoil_book;
+// systems/killEffects.js (ghostOf)
+pub mod kill_effects;
+// systems/item/heldOut.js
+pub mod held_out;
+// systems/spell/bookActs.js (the acts' count and words)
+pub mod book_acts;
+// systems/card/cardPackAsk.js (the buy's ask, the cards laid)
+pub mod card_pack_ask;

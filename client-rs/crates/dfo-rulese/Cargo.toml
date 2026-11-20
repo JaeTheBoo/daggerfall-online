@@ -8,6 +8,12 @@ description = "The rules still waiting after the scenes rounds: the enchant chai
 [dependencies]
 # the item record and the JS value rules (truthiness, Number to string)
 dfo-items = { path = "../dfo-items" }
+# Math.round as JS rounds
+dfo-js = { path = "../dfo-js" }
+# V8's Math (min, max, floor, ceil) so numbers match the JS bit for bit
+dfo-motor = { path = "../dfo-motor" }
+# the spoils book's shape and kill rows, the site terms, the craft lists (net/realm)
+dfo-rulesc = { path = "../dfo-rulesc" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]
