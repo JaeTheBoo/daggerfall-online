@@ -12,9 +12,11 @@
 //! The servers decide journeys, fees and gold: the client shows these numbers and sends intents.
 
 pub mod clock;
+pub mod felt;
 pub mod foraging;
 pub mod held;
 pub mod js;
+pub mod needs;
 pub mod rest;
 pub mod survival;
 pub mod travel;

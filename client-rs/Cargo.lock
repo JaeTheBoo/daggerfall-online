@@ -32,6 +32,8 @@ dependencies = [
 name = "dfo-travel"
 version = "0.1.0"
 dependencies = [
+ "dfo-items",
+ "dfo-sheet",
  "serde",
  "serde_json",
 ]
