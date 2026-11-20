@@ -2,12 +2,9 @@
 
 use super::client::LIVE_EVENTS;
 use super::limits as L;
-use super::{
-    chat_says_something, integer, is_object, js_f64, js_f64_opt, js_len, pose_ok, safe_int, Body,
-    Pose,
-};
+use super::{chat_says_something, integer, is_object, js_len, pose_ok, safe_int, Body, Pose};
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+use serde_json::Value;
 
 /// Why the client's reader drops a relay frame whatever its state: the frame is no frame, its kind is unknown, or a
 /// field its kind's arm reads is out of law. The reader says nothing back; the frame is simply not acted on.
@@ -20,25 +17,6 @@ impl std::fmt::Display for Ignored {
     }
 }
 impl std::error::Error for Ignored {}
-
-/// The room's welcome, the answer to a hello: my id, the peers here, the host, the room's memory, the relay's clock.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct Welcome {
-    /// My id, as the room took it.
-    pub id: String,
-    /// The peers in range: `{id, name, look, pose, title?, glyphs?, lv?, gt?, sub?...}`.
-    pub peers: Vec<Value>,
-    /// The room's host, or null.
-    pub host: Value,
-    /// The room's memory, or null.
-    pub world: Value,
-    /// The relay's clock, epoch ms.
-    #[serde(serialize_with = "js_f64")]
-    pub now: f64,
-    /// Every other field the welcome carries (`v` the relay's version, `gm`, `n`, `gs`, `gp`, `ev`, `home`...).
-    #[serde(flatten)]
-    pub rest: Body,
-}
 
 /// A peer that joined: its id, name, look and pose, and its badge when it has one.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -72,23 +50,6 @@ pub struct Until {
     pub rest: Body,
 }
 
-/// A line the server says, known by its kind alone (no id, no name to forge).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct Line {
-    /// The words.
-    pub text: String,
-    /// When, epoch ms.
-    #[serde(
-        default,
-        serialize_with = "js_f64_opt",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub at: Option<f64>,
-    /// Any other field.
-    #[serde(flatten)]
-    pub rest: Body,
-}
-
 /// Every frame the relay may send the client, tagged by `t`. A [`Body`] variant is read by its kind's own law in
 /// the JS (`validGateOut`, `validSocialFrame`...), named on each; the body travels exactly as sent.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -96,7 +57,7 @@ pub struct Line {
 pub enum RelayToClient {
     /// The answer to my hello.
     #[serde(rename = "welcome")]
-    Welcome(Welcome),
+    Welcome(Body),
     /// A peer joined.
     #[serde(rename = "join")]
     Join(Join),
@@ -152,10 +113,10 @@ pub enum RelayToClient {
     Roll(Body),
     /// The server speaking.
     #[serde(rename = "red")]
-    Red(Line),
+    Red(Body),
     /// The dungeon master speaking.
     #[serde(rename = "dm")]
-    Dm(Line),
+    Dm(Body),
     /// I am muted until then, or no longer.
     #[serde(rename = "muted")]
     Muted(Until),
@@ -473,7 +434,16 @@ pub fn unbatch(frame: &RelayToClient) -> Vec<Value> {
         let mut i = 0;
         while i < l.len() && i < max {
             if let Value::Array(e) = &l[i] {
-                out.push(json!({ "t": "pose", "id": e.first().cloned().unwrap_or(Value::Null), "p": e.get(1).cloned().unwrap_or(Value::Null) }));
+                // `{t, id: e[0], p: e[1]}`: a missing entry is no key, as JSON writes the JS's undefined
+                let mut f = Body::new();
+                f.insert("t".into(), "pose".into());
+                if let Some(id) = e.first() {
+                    f.insert("id".into(), id.clone());
+                }
+                if let Some(p) = e.get(1) {
+                    f.insert("p".into(), p.clone());
+                }
+                out.push(Value::Object(f));
             }
             i += 1;
         }
@@ -490,13 +460,14 @@ pub fn unbatch(frame: &RelayToClient) -> Vec<Value> {
                 if left == 0 {
                     break;
                 }
-                let Value::Object(o) = x else {
+                // an array is an object to the JS: read as a frame (of no kind)
+                if !x.is_object() && !x.is_array() {
                     left -= 1;
                     continue;
-                };
-                match o.get("t").and_then(Value::as_str) {
+                }
+                match x.get("t").and_then(Value::as_str) {
                     Some("poses") => {
-                        let l = o
+                        let l = x
                             .get("l")
                             .and_then(Value::as_array)
                             .map(Vec::as_slice)

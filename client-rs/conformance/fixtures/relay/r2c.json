@@ -176,6 +176,49 @@
   "layer": "envelope"
  },
  {
+  "name": "welcome, bare",
+  "kind": "welcome",
+  "text": "{\"t\":\"welcome\"}",
+  "source": "hand",
+  "exact": true,
+  "takes": true,
+  "layer": "envelope"
+ },
+ {
+  "name": "red, at not a number",
+  "kind": "red",
+  "text": "{\"t\":\"red\",\"text\":\"hi\",\"at\":\"x\"}",
+  "source": "hand",
+  "exact": true,
+  "takes": true,
+  "layer": "envelope"
+ },
+ {
+  "name": "fb with an array entry and an empty pose entry",
+  "kind": "fb",
+  "text": "{\"t\":\"fb\",\"f\":[[1,2],{\"t\":\"poses\",\"l\":[[],[\"a\"]]},{\"t\":\"pong\"}]}",
+  "source": "hand",
+  "exact": true,
+  "takes": true,
+  "layer": "envelope",
+  "unbatched": [
+   [
+    1,
+    2
+   ],
+   {
+    "t": "pose"
+   },
+   {
+    "t": "pose",
+    "id": "a"
+   },
+   {
+    "t": "pong"
+   }
+  ]
+ },
+ {
   "name": "chat, every field",
   "kind": "chat",
   "text": "{\"t\":\"chat\",\"id\":\"bbbb-0001\",\"name\":\"Bran\",\"text\":\"hi\",\"at\":5,\"sub\":\"acct-b\",\"ch\":\"party\",\"me\":true,\"items\":[{\"a\":1}],\"item\":{\"a\":1},\"sg\":\"stamp\"}",

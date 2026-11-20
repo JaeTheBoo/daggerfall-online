@@ -5,13 +5,13 @@ use super::{chat_says_something, integer, is_object, js_len, pose_ok, safe_int, 
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
-/// The kinds the relay keeps a frame under once it is past the hello (`LIVE_EVENTS` in wire.js): a staged event.
+/// The live events a dev's token may stage (`LIVE_EVENTS` in wire.js).
 pub const LIVE_EVENTS: &[&str] = &["dread", "sunbaby", "rocket", "newera"];
 /// The channels a chat line or a roll may name (`CHAT_LINE_CHANNELS`).
 pub const CHAT_LINE_CHANNELS: &[&str] = &["party", "guild", "staff"];
 /// The most bytes a signed order (mute, ban, renown, guild, guildout, yard, home) may carry.
 pub const ORDER_MAX: usize = 1024;
-/// The most linked items one chat line carries, and the most keys one item has (`validChatItem`).
+/// The most keys one linked chat item has (`validChatItem`).
 pub const CHAT_ITEM_KEYS_MAX: usize = 48;
 /// The longest key in a linked chat item.
 pub const CHAT_ITEM_KEY_MAX: usize = 128;
@@ -54,7 +54,7 @@ pub struct Hello {
     /// 1: this build takes its picture under the player's id.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ps: Option<u8>,
-    /// 1: this tab takes the seat (ONE-SEAT).
+    /// 1: this tab takes the seat; a reconnect does not.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cl: Option<u8>,
     /// 1: the second wire offered (batched poses and frames).
@@ -785,8 +785,12 @@ pub fn parse_client(text: &str, has_hello: bool) -> Result<ClientToRelay, Refusa
             if m.contains_key("sp") && !token_ok(m.get("sp")) {
                 return no("bad pass");
             }
+            // an offer is 1 or none; written back as the integer the types hold (`1.0` is 1 to the JS)
             for k in ["w2", "hs", "ls", "sm", "fv"] {
                 keep_if(&mut m, k, |v| v.as_f64() == Some(1.0));
+                if m.contains_key(k) {
+                    m.insert(k.into(), Value::from(1));
+                }
             }
             for (k, max) in [
                 ("gl", L::GROUND_LAW_WIRE_MAX),
@@ -794,9 +798,10 @@ pub fn parse_client(text: &str, has_hello: bool) -> Result<ClientToRelay, Refusa
                 ("cv", L::CELL_HELLO_LAW_WIRE_MAX),
                 ("ll", L::LOOT_HELLO_LAW_WIRE_MAX),
             ] {
-                keep_if(&mut m, k, |v| {
-                    safe_int(Some(v)).is_some_and(|n| (1..=max).contains(&n))
-                });
+                match safe_int(m.get(k)).filter(|n| (1..=max).contains(n)) {
+                    Some(n) => m.insert(k.into(), Value::from(n)),
+                    None => m.remove(k),
+                };
             }
             m
         }
@@ -941,5 +946,8 @@ pub fn parse_client(text: &str, has_hello: bool) -> Result<ClientToRelay, Refusa
         }
         _ => return no("unknown message"),
     };
-    serde_json::from_value(Value::Object(frame)).map_err(|e| Refusal(format!("bad {t}: {e}")))
+    // only a field the arms above left unread can fail here (a park's, a caravan's or a towns piece's missing data):
+    // the JS's body law refuses it in its own words
+    let name = if t == "raidtowns" { "raid towns" } else { t };
+    serde_json::from_value(Value::Object(frame)).map_err(|_| Refusal(format!("bad {name}")))
 }

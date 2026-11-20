@@ -965,6 +965,30 @@
   }
  },
  {
+  "name": "hello, offers written 1.0",
+  "kind": "hello",
+  "has_hello": false,
+  "text": "{\"t\":\"hello\",\"id\":\"bran-0001\",\"secret\":\"secret-of-bran\",\"name\":\"Bran\",\"look\":{},\"pose\":null,\"w2\":1.0,\"gl\":2.0}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "parsed": {
+   "t": "hello",
+   "id": "bran-0001",
+   "secret": "secret-of-bran",
+   "name": "Bran",
+   "look": {
+    "race": "Breton",
+    "gender": "male",
+    "faceIndex": 0,
+    "items": []
+   },
+   "pose": null,
+   "w2": 1,
+   "gl": 2
+  }
+ },
+ {
   "name": "trade: trade ask",
   "kind": "trade",
   "has_hello": true,
@@ -3048,6 +3072,36 @@
   "exact": false,
   "layer": "envelope",
   "error": "bad trade"
+ },
+ {
+  "name": "bad park (no data)",
+  "kind": "park",
+  "has_hello": true,
+  "text": "{\"t\":\"park\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad park"
+ },
+ {
+  "name": "bad caravan (no data)",
+  "kind": "caravan",
+  "has_hello": true,
+  "text": "{\"t\":\"caravan\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad caravan"
+ },
+ {
+  "name": "bad raid towns (no data)",
+  "kind": "raidtowns",
+  "has_hello": true,
+  "text": "{\"t\":\"raidtowns\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad raid towns"
  },
  {
   "name": "foes before hello",

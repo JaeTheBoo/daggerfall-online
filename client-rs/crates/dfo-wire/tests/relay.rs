@@ -153,6 +153,11 @@ fn every_client_frame_the_js_refuses_is_refused_in_its_words() {
     eprintln!(
         "body laws not ported, {} frames the JS refuses are taken: {body_gap:?}",
         body_gap.len()
+    ); // the gap only shrinks: a check that breaks shows here as one frame more taken
+    assert!(
+        body_gap.len() <= 35,
+        "{} body refusals taken",
+        body_gap.len()
     );
 }
 
@@ -202,6 +207,7 @@ fn every_relay_frame_the_client_drops_is_dropped() {
         "body laws not ported, {} relay frames the client drops are taken: {body_gap:?}",
         body_gap.len()
     );
+    assert!(body_gap.len() <= 46, "{} body drops taken", body_gap.len());
 }
 
 #[test]

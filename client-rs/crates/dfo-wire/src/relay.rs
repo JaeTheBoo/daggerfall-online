@@ -12,9 +12,16 @@
 //!   shapes, the pose's bounds), with the JS's own error words;
 //! - the kinds whose body has a law of its own (a gate's, a siege's, a card table's...) carry that body as a JSON
 //!   map ([`Body`]): it travels exactly, but its law is not ported, so a body the JS refuses is still taken here.
-//!   `conformance/fixtures/relay/c2r.json` marks those refusals `layer: "body"`.
+//!   `conformance/fixtures/relay/c2r.json` marks those refusals `layer: "body"`. `social` and `amap` are ported;
+//! - what the JS takes is kept as it came: its projections (the pose's clamps and yaw wrap, `sanitizeName`,
+//!   `validLook`, the chat line's cut and word mask, the quest name's cut) are not ported;
+//! - JSON itself: serde_json refuses a lone surrogate escape, nesting past 128 levels and a number past `f64`,
+//!   which `JSON.parse` takes; a line of nothing but Unicode format characters outside [`chat_says_something`]'s
+//!   table is taken here and refused by the JS.
 //!
 //! The JS stays the source of truth: `conformance/relay.fixture.mjs` writes the fixtures the tests read.
+
+#![forbid(unsafe_code)]
 
 pub mod limits;
 
@@ -26,8 +33,7 @@ pub use client::{
     CHAT_LINE_CHANNELS, LIVE_EVENTS,
 };
 pub use server::{
-    parse_relay, parse_relay_value, unbatch, Ignored, Join, Line, RelayToClient, Said, Until,
-    Welcome,
+    parse_relay, parse_relay_value, unbatch, Ignored, Join, RelayToClient, Said, Until,
 };
 
 use serde::{Deserialize, Serialize, Serializer};
@@ -67,14 +73,6 @@ pub(crate) fn js_f64<S: Serializer>(v: &f64, s: S) -> Result<S::Ok, S::Error> {
         s.serialize_i64(*v as i64)
     } else {
         s.serialize_f64(*v)
-    }
-}
-
-/// [`js_f64`] for an optional number.
-pub(crate) fn js_f64_opt<S: Serializer>(v: &Option<f64>, s: S) -> Result<S::Ok, S::Error> {
-    match v {
-        Some(v) => js_f64(v, s),
-        None => s.serialize_none(),
     }
 }
 

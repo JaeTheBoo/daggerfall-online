@@ -18,10 +18,21 @@ fn main() {
         std::process::exit(1);
     };
     for e in all.iter().filter(|e| e.get("parsed").is_some()) {
-        let (Some(t), Some(has_hello)) = (e["text"].as_str(), e["has_hello"].as_bool()) else {
+        let Some(has_hello) = e["has_hello"].as_bool() else {
             continue;
         };
-        match parse_client(t, has_hello) {
+        // a long frame is kept as its parts: before, a run of 'x' this long, after
+        let t = match (e["text"].as_str(), e["text_parts"].as_array()) {
+            (Some(t), _) => t.to_string(),
+            (None, Some(p)) => format!(
+                "{}{}{}",
+                p[0].as_str().unwrap_or(""),
+                "x".repeat(p[1].as_u64().unwrap_or(0) as usize),
+                p[2].as_str().unwrap_or("")
+            ),
+            _ => continue,
+        };
+        match parse_client(&t, has_hello) {
             Ok(f) => println!(
                 "{}",
                 json!({ "name": e["name"], "has_hello": has_hello, "text": f.to_text() })

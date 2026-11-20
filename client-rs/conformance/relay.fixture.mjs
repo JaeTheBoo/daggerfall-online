@@ -226,6 +226,8 @@ async function buildC2R() {
   // a frame carrying a field the JS drops does not round-trip: it is checked for its verdict alone
   const dropsFields = new Set(['hello_w2_other', 'extra_field_ignored']);
   for (const [name, text] of Object.entries(hand)) addC2R(name, text, { hasHello: !name.startsWith('hello'), expect: 'ok', exact: !dropsFields.has(name) });
+  // a whole number written with a fraction is the same number to the JS
+  addC2R('hello, offers written 1.0', '{"t":"hello","id":"bran-0001","secret":"secret-of-bran","name":"Bran","look":{},"pose":null,"w2":1.0,"gl":2.0}', { hasHello: false, expect: 'ok' });
 
   // the samples (relay.samples.mjs): every body kind, built and checked against its own validator
   const S = await import(pathToFileURL(join(here, 'relay.samples.mjs')).href);
@@ -296,6 +298,9 @@ async function buildC2R() {
     'bad who': [P({ t: 'who', id: 'x' }), true],
     'bad look (frame)': [P({ t: 'look', look: 5 }), true],
     'bad trade (no data)': [P({ t: 'trade' }), true],
+    'bad park (no data)': [P({ t: 'park' }), true],
+    'bad caravan (no data)': [P({ t: 'caravan' }), true],
+    'bad raid towns (no data)': [P({ t: 'raidtowns' }), true],
   };
   for (const [name, [text, hasHello]] of Object.entries(bad)) addC2R(name, text, { hasHello, expect: 'error' });
   // every kind but `hello` and `ping` before the hello: '<kind> before hello'
@@ -360,6 +365,9 @@ function buildR2CHand() {
     pose: P({ t: 'pose', id: 'bbbb-0001', p: { ...pose, x: 1.25, rd: 1, rv: 2, ts: 77 } }),
     'pose, the last (a death)': P({ t: 'pose', id: 'bbbb-0001', p: { ...pose, dd: 1 } }),
     pong: '{"t":"pong"}',
+    'welcome, bare': P({ t: 'welcome' }),
+    'red, at not a number': P({ t: 'red', text: 'hi', at: 'x' }),
+    'fb with an array entry and an empty pose entry': P({ t: 'fb', f: [[1, 2], { t: 'poses', l: [[], ['a']] }, { t: 'pong' }] }),
     'chat, every field': P({ t: 'chat', id: 'bbbb-0001', name: 'Bran', text: 'hi', at: 5, sub: 'acct-b', ch: 'party', me: true, items: [{ a: 1 }], item: { a: 1 }, sg: 'stamp' }),
     'chat, staff nudge': P({ t: 'chat', ch: 'staff', sl: 12 }),
     red: P({ t: 'red', text: 'The server speaks.', at: 5 }),
