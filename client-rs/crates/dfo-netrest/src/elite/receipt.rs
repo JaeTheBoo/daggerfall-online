@@ -1,10 +1,13 @@
 //! THE ELITE BREACH'S RECEIPT as the client reads it, ported from `src/net/eliteGates/egReceipt.js` (`readEgReceipt`,
-//! `egReceiptValid`, the company's tag), and the bytes the hub signs over an arch's call (`egCallSig.js egCallBytes`).
+//! `egReceiptValid`, the company's tag), and the hub's signature over an arch's call (`egCallSig.js`: `egCallBytes`
+//! and the client's check, `verifyEgCall`, on ed25519-dalek).
 //!
 //! The relay mints a receipt and the account service verifies its Ed25519 signature; the client only reads the claims
-//! to show them and never gives a verdict. The signature checks (`verifyEgReceipt`, `verifyEgCall`) need an Ed25519
-//! verifier no crate here carries, and are not ported.
+//! to show them and never gives a verdict, so `verifyEgReceipt` (the service's) is not ported. A stranger's arch is
+//! the one signature the client checks: it stands the arch only when `verify_eg_call` holds. Signing (`signEgCall`,
+//! `mintEgReceipt`) needs the relay's secret key and stays with the relay.
 
+use ed25519_dalek::{Signature, Verifier, VerifyingKey};
 use serde_json::{Map, Value};
 
 use crate::js::{is_safe_integer, number_to_string};
@@ -39,6 +42,10 @@ pub const EG_MEASURE_MAX: f64 = 999_999.0;
 pub const EG_CO_TAG_HEX: usize = 12;
 /// `EG_CALL_SIG_V`: the version leading the call's signed bytes.
 pub const EG_CALL_SIG_V: &str = "ec1";
+/// identityToken.js `SIG_BYTES`: an Ed25519 signature's length.
+pub const SIG_BYTES: usize = 64;
+/// wire.js `EG_CALL_SG_RE`'s length: a signature in base64url, unpadded.
+pub const EG_CALL_SG_LEN: usize = 86;
 
 /// `egCompanyTag(subs)`: how many accounts, and the first 12 hex of a 64-bit FNV-1a over them sorted and joined.
 pub fn eg_company_tag(subs: &[&str]) -> (usize, String) {
@@ -231,4 +238,43 @@ pub fn eg_call_bytes(b: &str, os: &str, o: &str, op: f64, ew: Option<f64>, s: &C
         n(s.z),
         n(s.yaw)
     )
+}
+
+/// wire.js `EG_CALL_SG_RE` (`/^[A-Za-z0-9_-]{86}$/`): a call's signature's shape on the wire.
+pub fn eg_call_sg_ok(sg: &str) -> bool {
+    sg.len() == EG_CALL_SG_LEN && sg.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_')
+}
+
+/// A call's arch fields and the hub's signature over them, as a peer's foes frame carries them (`ea`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct EgCall {
+    /// The breach (16 hex).
+    pub b: String,
+    /// The opener's account.
+    pub os: String,
+    /// The opener's name.
+    pub o: String,
+    /// The opening (epoch ms).
+    pub op: f64,
+    /// The start Redoubt; None writes 0.
+    pub ew: Option<f64>,
+    /// The arch's site; None is a call with no site, which never verifies.
+    pub site: Option<CallSite>,
+    /// The hub's signature (`sg`); None where the call carries none.
+    pub sg: Option<String>,
+}
+
+/// `verifyEgCall(c, publicKey)`: whether `c.sg` is the hub's Ed25519 signature over `c`'s arch fields, under the
+/// relay's raw 32-byte public key. A key that is not 32 bytes or not a point verifies nothing, as identityToken.js
+/// `importPublicKey` gives null for it. Never panics.
+pub fn verify_eg_call(c: &EgCall, public_key: Option<&[u8]>) -> bool {
+    let Some(key) = public_key else { return false };
+    let Some(sg) = c.sg.as_deref().filter(|s| eg_call_sg_ok(s)) else { return false };
+    let Some(site) = &c.site else { return false };
+    let Some(sig) = b64url_decode(sg).and_then(|b| <[u8; SIG_BYTES]>::try_from(b).ok()) else { return false };
+    let Some(key) = <[u8; 32]>::try_from(key).ok().and_then(|k| VerifyingKey::from_bytes(&k).ok()) else {
+        return false;
+    };
+    let bytes = eg_call_bytes(&c.b, &c.os, &c.o, c.op, c.ew, site);
+    key.verify(bytes.as_bytes(), &Signature::from_bytes(&sig)).is_ok()
 }
