@@ -16,6 +16,7 @@ use dfo_ui_enhanced::webfont::WebFaces;
 mod classic;
 mod classic2;
 mod plus;
+mod plus2;
 
 pub const W: u32 = 960;
 pub const H: u32 = 600;
@@ -116,6 +117,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     palette.load(&std::fs::read(format!("{arena2}/ART_PAL.COL"))?, "ART_PAL.COL").map_err(|e| e.to_string())?;
     let mut ctx = Ctx { gpu, ui, f3, fonts, kit, palette, arena2, dir, filter };
     plus::shots(&mut ctx)?;
+    plus2::shots(&mut ctx)?;
     classic::shots(&mut ctx)?;
     classic2::shots(&mut ctx)?;
     Ok(())
