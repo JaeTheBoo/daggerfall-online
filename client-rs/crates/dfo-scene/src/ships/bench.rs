@@ -153,10 +153,6 @@ impl MeshBench {
         self.poly(rec, &[a, b, c, d], &uvs, facing);
     }
 
-    pub fn triangle_count(&self) -> usize {
-        self.groups.iter().map(|g| g.p.len() / 9).sum()
-    }
-
     /// `finish`: a sub-mesh per record in record order, each slot the bench's archive. None when it holds nothing.
     pub fn finish(&self) -> Option<Geometry> {
         let mut groups: Vec<&Group> = self.groups.iter().filter(|g| !g.p.is_empty()).collect();

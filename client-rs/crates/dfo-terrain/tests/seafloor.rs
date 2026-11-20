@@ -118,18 +118,17 @@ fn real(ground: &impl HeightSource, want: &Value) {
     check(want, &t.samples, &t.tilemap);
 }
 
-#[test]
-fn matches_the_js_seafloor() {
-    let Some(arena2) = dfo_assets::arena2_path() else {
-        eprintln!("seafloor: no ARENA2, skipped");
-        return;
-    };
+fn fixture() -> Option<Value> {
     let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance/fixtures/assets/seafloor.json");
-    let Ok(text) = std::fs::read_to_string(&p) else {
+    Some(serde_json::from_str(&std::fs::read_to_string(p).ok()?).unwrap())
+}
+
+#[test]
+fn matches_the_js_bathymetry() {
+    let Some(fx) = fixture() else {
         eprintln!("seafloor: no fixture, skipped (node conformance/run-all.mjs)");
         return;
     };
-    let fx: Value = serde_json::from_str(&text).unwrap();
     assert_eq!(f64s(&[dw_ocean_local_y(), DW_TERRAIN_HEIGHT]), fx["oceanLocalY"]);
 
     let mut depths = Vec::new();
@@ -144,6 +143,18 @@ fn matches_the_js_seafloor() {
         }
     }
     assert_eq!(json!({ "count": depths.len(), "hash": f64s(&depths) }), fx["depths"], "bathymetry");
+}
+
+#[test]
+fn matches_the_js_seafloor() {
+    let Some(arena2) = dfo_assets::arena2_path() else {
+        eprintln!("seafloor: no ARENA2, skipped");
+        return;
+    };
+    let Some(fx) = fixture() else {
+        eprintln!("seafloor: no fixture, skipped (node conformance/run-all.mjs)");
+        return;
+    };
 
     let dir = arena2.join("WOODS.WLD");
     let bytes = std::fs::read(&dir).or_else(|_| std::fs::read(arena2.join("woods.wld"))).expect("WOODS.WLD");
@@ -151,8 +162,25 @@ fn matches_the_js_seafloor() {
     let (sea, sea_tiles) = (vec![0f32; 129 * 129], vec![0u8; 128 * 128]);
     let cases = fx["cases"].as_array().unwrap();
     assert!(cases.iter().any(|c| c["floor"]["indexCount"].as_u64() > c["floor"]["floorGridIndexCount"].as_u64()));
+    let ramp: Vec<f32> = (0..129 * 129).map(|k| (((k % 129) as f64 / 128.0) * 0.04) as f32).collect();
+    let mixed: Vec<u8> = (0..128 * 128)
+        .map(|k| {
+            if k % 7 == 0 {
+                0xff
+            } else if k % 5 == 0 {
+                5
+            } else if k % 3 == 0 {
+                2
+            } else {
+                0
+            }
+        })
+        .collect();
     for want in cases {
-        if want["name"].as_str().unwrap().starts_with("openSea") {
+        let name = want["name"].as_str().unwrap();
+        if name == "rampMixed" {
+            check(want, &ramp, &mixed);
+        } else if name.starts_with("openSea") {
             check(want, &sea, &sea_tiles);
         } else {
             real(&woods, want);

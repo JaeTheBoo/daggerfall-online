@@ -103,7 +103,11 @@ export default async function (arena2) {
   if (!woods.load(bytes('WOODS.WLD'))) throw new Error('WOODS.WLD did not load');
   const sea = new Float32Array(129 * 129),
     seaTiles = new Uint8Array(128 * 128);
+  // a made-up coast: heights falling east to west across the sea line, tiles mixing DFU's 0xFF, water and land
+  const ramp = Float32Array.from({ length: 129 * 129 }, (_, k) => ((k % 129) / 128) * 0.04);
+  const mixed = Uint8Array.from({ length: 128 * 128 }, (_, k) => (k % 7 === 0 ? 0xff : k % 5 === 0 ? 5 : k % 3 === 0 ? 2 : 0));
   const cases = [
+    floorCase('rampMixed', 310, 405, ramp, mixed, true, 30, stubNearby),
     realCase('bayCoast', woods, 659, 206, false, null, stubNearby),
     realCase('bayCoastFallback', woods, 659, 206, true, 60, null),
     realCase('bayInland', woods, 207, 213, false, null, null),
