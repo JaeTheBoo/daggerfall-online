@@ -158,6 +158,22 @@ pub fn string_to_number(s: &str) -> f64 {
     t.parse::<f64>().unwrap_or(f64::NAN)
 }
 
+/// `String(v)` (`None` is `undefined`).
+pub fn to_string(v: Option<&Value>) -> String {
+    match v {
+        None => "undefined".into(),
+        Some(Value::Null) => "null".into(),
+        Some(Value::Bool(b)) => b.to_string(),
+        Some(Value::Number(n)) => num_str(n.as_f64().unwrap_or(f64::NAN)),
+        Some(Value::String(s)) => s.clone(),
+        // an array joins its elements, null as nothing
+        Some(Value::Array(a)) => {
+            a.iter().map(|x| if x.is_null() { String::new() } else { to_string(Some(x)) }).collect::<Vec<_>>().join(",")
+        }
+        Some(Value::Object(_)) => "[object Object]".into(),
+    }
+}
+
 /// `a === b`. Two objects or arrays are never the same here: the JS compares them by reference, and a parsed
 /// document never shares one.
 pub fn strict_eq(a: Option<&Value>, b: Option<&Value>) -> bool {

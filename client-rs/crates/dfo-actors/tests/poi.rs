@@ -4,7 +4,7 @@
 mod common;
 
 use common::{load, n, same, Value};
-use dfo_actors::poi::{diff, law};
+use dfo_actors::poi::{diff, image, law, pack};
 
 /// The JS answer and the Rust's equal: numbers bit for bit (the fixture's strings for -0 and the rest), objects by key.
 fn deep(got: &Value, want: &Value) -> bool {
@@ -59,6 +59,10 @@ fn rebuild(bases: &Value, r: &Value) -> Value {
         }
     }
     doc
+}
+
+fn unhex(s: &str) -> Vec<u8> {
+    (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap()).collect()
 }
 
 fn problems(ps: &[law::PoiProblem]) -> Value {
@@ -132,10 +136,44 @@ fn poi_matches_js() {
                     assert_deep(&what, &Value::Array(got.iter().map(diff::PoiChange::to_json).collect()), r);
                 }
             }
+            "image" => {
+                let bytes = match a["big"].as_u64() {
+                    Some(len) => vec![0u8; len as usize],
+                    None => unhex(a["hex"].as_str().unwrap()),
+                };
+                let got = match image::poi_image_meta_of(&bytes) {
+                    Ok(m) => serde_json::json!({
+                        "format": m.format.word(), "w": m.w, "h": m.h, "type": m.format.media_type()
+                    }),
+                    Err(e) => serde_json::json!({ "error": e }),
+                };
+                assert_deep(&what, &got, r);
+            }
+            "assetName" => {
+                let got = pack::pack_asset_name(a["sha"].as_str().unwrap(), &unhex(a["hex"].as_str().unwrap()));
+                assert_eq!(got, *r, "{what}");
+            }
+            "pack" => {
+                let docs =
+                    |k: &str| -> Vec<Value> { a[k].as_array().unwrap().iter().map(|d| rebuild(&bases, d)).collect() };
+                let got = pack::pack_refusal(&docs("pois"), &docs("shelf")).map_or(Value::Null, |r| r.to_json());
+                assert_deep(&what, &got, r);
+            }
+            "packMany" => {
+                let nulls = |k: &str| vec![Value::Null; a[k].as_u64().unwrap() as usize];
+                let got = pack::pack_refusal(&nulls("pois"), &nulls("shelf")).map_or(Value::Null, |r| r.to_json());
+                assert_deep(&what, &got, r);
+            }
+            "packRoot" => {
+                let names: Vec<&str> = a["names"].as_array().unwrap().iter().map(|x| x.as_str().unwrap()).collect();
+                assert_eq!(pack::pack_root(&names).map_or(Value::Null, Value::from), *r, "{what}");
+            }
             _ => panic!("unknown case {f}"),
         }
     }
-    for (f, k) in [("doc", 500), ("diff", 150), ("assets", 50), ("pixelKey", 250)] {
+    for (f, k) in
+        [("doc", 500), ("diff", 150), ("assets", 50), ("pixelKey", 250), ("image", 150), ("pack", 9), ("packRoot", 12)]
+    {
         assert!(counts.get(f).copied().unwrap_or(0) >= k, "too few {f} cases: {counts:?}");
     }
 }

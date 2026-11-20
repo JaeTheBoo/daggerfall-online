@@ -5,6 +5,8 @@
 import { part, rng } from './enc.mjs';
 import * as L from '../../../src/poi/poiLaw.js';
 import { poiDiff, quatAngleDeg } from '../../../src/poi/poiDiff.js';
+import { poiImageMetaOf } from '../../../src/poi/poiImage.js';
+import { packAssetName, packRefusal, packRoot } from '../../../src/poi/poiPack.js';
 
 const P = part('poi');
 const R = rng(0x5017);
@@ -281,5 +283,81 @@ delete marked.marker;
 const shown = base();
 shown.marker = { show: false };
 diff(marked, shown);
+
+// ---- a texture's header -------------------------------------------------------------------------------------------
+const hex = (b) => Buffer.from(b).toString('hex');
+const u32be = (v) => [(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255];
+const png = (w, h, n = 33) => {
+  const b = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, ...u32be(w), ...u32be(h), 8, 6, 0, 0, 0];
+  while (b.length < n) b.push(0);
+  return b.slice(0, n);
+};
+const seg = (m, body) => [0xff, m, ((body.length + 2) >> 8) & 255, (body.length + 2) & 255, ...body];
+const sof = (m, w, h) => seg(m, [8, h >> 8, h & 255, w >> 8, w & 255, 3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1]);
+const jpeg = (...parts) => [0xff, 0xd8, ...parts.flat()];
+const riff = (chunk, body) => {
+  const b = [...Buffer.from('RIFF'), 0, 0, 0, 0, ...Buffer.from('WEBP'), ...Buffer.from(chunk), 0, 0, 0, 0, ...body];
+  while (b.length < 30) b.push(0);
+  return b;
+};
+const vp8 = (w, h) => riff('VP8 ', [0, 0, 0, 0, 0, 0, 0, 0x9d, 0x01, 0x2a, w & 255, (w >> 8) & 255, h & 255, (h >> 8) & 255]);
+const vp8l = (w, h, magic = 0x2f) => {
+  const bits = ((w - 1) & 0x3fff) | (((h - 1) & 0x3fff) << 14);
+  return riff('VP8L', [magic, bits & 255, (bits >>> 8) & 255, (bits >>> 16) & 255, (bits >>> 24) & 255]);
+};
+const vp8x = (w, h) => riff('VP8X', [0, 0, 0, 0, (w - 1) & 255, ((w - 1) >> 8) & 255, ((w - 1) >> 16) & 255, (h - 1) & 255, ((h - 1) >> 8) & 255, ((h - 1) >> 16) & 255]);
+const IMAGES = [
+  [], [0xff], [0xff, 0xd8], [0xff, 0xd8, 0xff, 0xc0], png(64, 32), png(64, 32, 32), png(0, 5), png(4096, 4096), png(4097, 1),
+  png(0xffffffff, 1), png(1, 0x80000000), [...png(8, 8, 12), 0x49, 0x48, 0x44, 0x53, ...new Array(17).fill(0)],
+  jpeg(seg(0xe0, new Array(14).fill(0)), sof(0xc0, 640, 480), new Array(4).fill(0)),
+  jpeg([0xff, 0xff, 0xff], sof(0xc2, 100, 50), [0, 0, 0]),
+  jpeg([0xff, 0xd0, 0xff, 0x01], seg(0xc4, [1, 2, 3, 4]), sof(0xc1, 4096, 1), [0, 0]),
+  jpeg(seg(0xc8, [0, 0, 0, 0, 0, 0, 0, 0]), seg(0xcc, [0, 0, 0, 0, 0, 0, 0]), sof(0xcf, 5000, 10), [0]),
+  jpeg(seg(0xda, new Array(12).fill(0)), sof(0xc0, 8, 8)),
+  jpeg(seg(0xd9, new Array(12).fill(0))),
+  jpeg([0xff, 0xe1, 0, 1], new Array(20).fill(0)),
+  jpeg([0x00, 0xe1, 0, 4], new Array(20).fill(0)),
+  jpeg(seg(0xe0, new Array(30).fill(0))),
+  jpeg(sof(0xc0, 0, 10), [0, 0]),
+  jpeg(seg(0xe0, new Array(2).fill(0)), [0xff, 0xc0, 0, 17, 8, 0, 4]),
+  vp8(320, 200), vp8(0x7fff, 10), vp8(4096, 0), vp8l(4096, 4096), vp8l(1, 1, 0x2e), vp8l(16384, 2), vp8x(4096, 300),
+  vp8x(1 << 24, 3), riff('VP8Q', []), [...riff('VP8 ', []).slice(0, 23), 0x9d, 0x01, 0x2b, 0, 0, 0, 0],
+  [...Buffer.from('RIFF'), 0, 0, 0, 0, ...Buffer.from('WEBP')],
+];
+for (const b of IMAGES) P.put('image', { hex: hex(b) }, poiImageMetaOf(Uint8Array.from(b)));
+for (let i = 0; i < 120; i++) {
+  const b = Uint8Array.from(pick(IMAGES.filter((x) => x.length > 8)));
+  for (let k = 0; k < 1 + Math.floor(R() * 2); k++) b[Math.floor(R() * b.length)] = pick([0, 0xff, 0xc0, 0xd8, 0xda, 1, Math.floor(R() * 256)]);
+  P.put('image', { hex: hex(b) }, poiImageMetaOf(b));
+}
+P.put('image', { big: 16 * 1024 * 1024 + 1 }, poiImageMetaOf(new Uint8Array(16 * 1024 * 1024 + 1)));
+P.put('image', { big: 16 * 1024 * 1024 }, poiImageMetaOf(new Uint8Array(16 * 1024 * 1024)));
+for (const b of [png(16, 16), jpeg(sof(0xc0, 8, 8), [0, 0]), vp8x(9, 9), [1, 2, 3]])
+  P.put('assetName', { sha: SHA('9'), hex: hex(b) }, packAssetName(SHA('9'), Uint8Array.from(b)));
+
+// ---- a pack's own rules --------------------------------------------------------------------------------------------
+const pack = (pois, shelf) => {
+  const ps = pois.map(parsed), ss = shelf.map(parsed);
+  P.put('pack', { pois: ps.map(ref), shelf: ss.map(ref) }, packRefusal({ pois: ps, shelf: ss }));
+};
+const named = (id, name) => Object.assign(base(), { id, name });
+const shelved = (id, name) => Object.assign(shelfBase(), { id, name });
+pack([], []);
+pack([base()], [shelfBase()]);
+pack([base(), setPath(base(), ['place', 'px'], 9000)], []);
+pack([base()], [shelfBase(), setPath(shelfBase(), ['name'], 7)]);
+pack([shelfBase()], []);
+pack([], [setPath(shelfBase(), ['name'], DEL)]);
+pack([named('poi-000000000001', 'A'), named('poi-000000000002', 'B'), named('poi-000000000001', 'C')], []);
+pack([named('poi-000000000001', 'A')], [shelved('lib-000000000001', 'X'), shelved('lib-000000000001', 'Y')]);
+pack([named('poi-000000000001', 'A'), named('poi-000000000001', 'B')], [shelved('lib-000000000001', 'X'), shelved('lib-000000000001', 'Y')]);
+for (const [np, ns] of [[501, 0], [500, 2001], [0, 2001]])
+  P.put('packMany', { pois: np, shelf: ns }, packRefusal({ pois: new Array(np).fill(null), shelf: new Array(ns).fill(null) }));
+for (const names of [
+  [], ['pack.json'], ['a/pack.json', 'a/assets/x.mesh'], ['a/pack.json', 'b/x'], ['__MACOSX/a', 'Shrine/pack.json', 'Shrine/assets/y.png'],
+  ['Shrine/assets/y.png', 'Shrine/pack.json'], ['Shrine/assets/y.png'], ['/pack.json'], ['x', 'pack.json'], ['a/b/pack.json', 'a/b/c'],
+  ['a/b/pack.json'], ['__MACOSX/pack.json'], ['a//pack.json', 'a//x'],
+])
+  P.put('packRoot', { names }, packRoot(names));
 
 console.log(`actors/poi: ${P.done()} cases`);
