@@ -14,6 +14,8 @@ pub mod account_routes;
 pub mod acts;
 pub mod backoff;
 pub mod chat_log;
+pub mod chat_safety;
+pub mod foe_feed;
 pub mod gate;
 pub mod gs;
 pub mod gs_hosts;

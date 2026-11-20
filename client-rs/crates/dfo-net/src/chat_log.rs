@@ -29,6 +29,10 @@ pub struct Kept {
     pub at: f64,
     /// The speaker's verified account (`sub`), where the relay said it.
     pub sub: Option<String>,
+    /// The relay's stamp on the line (`sg`), and its words as stamped (`raw`) where they differ from the drawn ones:
+    /// what a report carries.
+    pub sg: Option<String>,
+    pub raw: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -51,6 +55,9 @@ pub struct Said {
     pub dm: bool,
     pub me: bool,
     pub sub: Option<String>,
+    /// The relay's stamp (`sg`) and the words it stamped (`raw`).
+    pub sg: Option<String>,
+    pub raw: Option<String>,
     /// The relay's roll (`{n, m, k, dice, total}`); a roll that breaks the dice's law keeps no line.
     pub roll: Option<Value>,
 }
@@ -67,6 +74,8 @@ impl Said {
             mine: line.get("mine") == Some(&Value::Bool(true)),
             me: line.get("me") == Some(&Value::Bool(true)),
             sub: line.get("sub").and_then(Value::as_str).filter(|s| !s.is_empty()).map(str::to_string),
+            sg: line.get("sg").and_then(Value::as_str).filter(|s| !s.is_empty()).map(str::to_string),
+            raw: line.get("raw").and_then(Value::as_str).filter(|s| !s.is_empty()).map(str::to_string),
             ..Said::default()
         }
     }
@@ -88,6 +97,8 @@ pub struct ChatLog {
     pub tz_minutes: i64,
     /// The accounts the player blocked (`hears`): their lines are not kept.
     pub blocked: std::collections::HashSet<String>,
+    /// The player's staff seat, which a line's menu reads (chatSafetyHost.js `glyphs`, `follow`, `teleport`).
+    pub safety: crate::chat_safety::SafetySeat,
     now: f64,
 }
 
@@ -201,6 +212,7 @@ impl ChatLog {
             seq: 0,
             tz_minutes: 0,
             blocked: Default::default(),
+            safety: Default::default(),
             now: 0.0,
         }
     }
@@ -254,6 +266,10 @@ impl ChatLog {
         };
         self.seq += 1;
         let at = s.at.filter(|a| a.is_finite()).unwrap_or(self.now);
+        // the stamp is kept only beside a spoken line's account, and its words only where they differ
+        let said = !sys && s.sub.is_some();
+        let sg = s.sg.clone().filter(|_| said);
+        let raw = s.raw.clone().filter(|r| sg.is_some() && *r != text);
         Some(Kept {
             line: ChatLine {
                 seq: self.seq,
@@ -272,6 +288,8 @@ impl ChatLog {
             t: self.now,
             at,
             sub: if sys { None } else { s.sub.clone() },
+            sg,
+            raw,
         })
     }
 
@@ -416,6 +434,45 @@ impl ChatLog {
         gone
     }
 
+    /// `reportLines(sub, {seq, max, before})`: what a report of `sub` carries - their stamped lines on any tab, each with
+    /// up to `before` stamped lines ahead of it for context, none heard more than REPORT_PICK_AGE_MS ago by the log's
+    /// clock, at most `max` (their own newest first past the bound), in the log's order. `seq` narrows it to one line.
+    pub fn report_lines(&self, sub: &str, seq: Option<u64>, max: usize, before: usize) -> Vec<Value> {
+        let fresh = |k: &Kept| !(self.now - k.t > crate::chat_safety::REPORT_PICK_AGE_MS);
+        let mut picked: std::collections::BTreeMap<u64, &Kept> = std::collections::BTreeMap::new();
+        for t in &self.tabs {
+            for (i, l) in t.lines.iter().enumerate() {
+                if l.sub.as_deref() != Some(sub) || l.sg.is_none() || seq.is_some_and(|q| l.line.seq != q) || !fresh(l)
+                {
+                    continue;
+                }
+                for k in &t.lines[i.saturating_sub(before)..=i] {
+                    if k.sg.is_some() && k.sub.is_some() && fresh(k) {
+                        picked.entry(k.line.seq).or_insert(k);
+                    }
+                }
+            }
+        }
+        let out: Vec<&Kept> = picked.into_values().collect();
+        let own: Vec<u64> = out.iter().filter(|k| k.sub.as_deref() == Some(sub)).map(|k| k.line.seq).collect();
+        let mut keep: std::collections::HashSet<u64> = own[own.len().saturating_sub(max)..].iter().copied().collect();
+        for k in out.iter().rev() {
+            if keep.len() >= max {
+                break;
+            }
+            keep.insert(k.line.seq);
+        }
+        out.iter()
+            .filter(|k| keep.contains(&k.line.seq))
+            .map(|k| {
+                serde_json::json!({
+                    "tab": k.line.tab, "sub": k.sub, "name": k.line.name, "at": crate::js::num(k.at),
+                    "text": k.raw.as_ref().unwrap_or(&k.line.text), "sg": k.sg,
+                })
+            })
+            .collect()
+    }
+
     /// `peek({count, fade})`: the closed panel's lines and their fade, at the log's clock.
     pub fn peek_at(&self, count: usize, fade: f64) -> Vec<(ChatLine, f64)> {
         let mut heard: Vec<&Kept> = Vec::new();
@@ -465,6 +522,11 @@ impl ChatState for ChatLog {
 
     fn peek(&self) -> Vec<(ChatLine, f64)> {
         self.peek_at(CHAT_PEEK, CHAT_FADE_MS)
+    }
+
+    fn line_actions(&self, line: &ChatLine) -> Vec<dfo_ui_social::chat::LineAct> {
+        let sub = self.kept(&line.tab).iter().find(|k| k.line.seq == line.seq).and_then(|k| k.sub.clone());
+        crate::chat_safety::line_actions(&self.safety, line, sub.as_deref(), &self.blocked)
     }
 }
 

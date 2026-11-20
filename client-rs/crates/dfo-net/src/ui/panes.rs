@@ -67,7 +67,7 @@ pub fn route(screen: &str, verb: &str, a: &Args, books: &PaneBooks, character: O
         }
         ("transport", "Close") => Window,
 
-        ("askbox", "Yes" | "No") => Local("the box's asker: its own answer to Yes or No"),
+        ("askbox", "Yes" | "No" | "OK") => Local("the box's asker: its own answer to Yes, No or OK"),
         ("wait", "Done" | "Stopped") => Local("foragingWait.js onClosed: the wait's end"),
 
         (
