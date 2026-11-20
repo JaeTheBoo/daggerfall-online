@@ -39,6 +39,7 @@ pub mod lw_places;
 pub mod lw_port_crews;
 pub mod lw_quarry;
 pub mod lw_seed;
+pub mod lw_stir;
 pub mod lw_town_paths;
 pub mod lw_watched_origin;
 pub mod lw_ways;
