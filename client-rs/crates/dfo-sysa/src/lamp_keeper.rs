@@ -53,7 +53,9 @@ pub fn is_lamp_candidate(pn: Option<&Person>, building_type: f64, building_facti
     is_shop(building_type)
         && ((pn.texture_archive == Some(LAMP_KEEPER_ARCHIVE)
             && pn.texture_record.is_some_and(|r| LAMP_KEEPER_RECORDS.contains(&r)))
-            || (building_faction_id != 0.0 && !building_faction_id.is_nan() && pn.faction_id == Some(building_faction_id)))
+            || (building_faction_id != 0.0
+                && !building_faction_id.is_nan()
+                && pn.faction_id == Some(building_faction_id)))
 }
 
 /// `isLampKeeper(pn, where)`: one seeded draw of the town, the building, the day and the person's place.

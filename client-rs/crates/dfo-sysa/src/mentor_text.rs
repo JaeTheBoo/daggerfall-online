@@ -57,7 +57,8 @@ pub fn mentor_status_text(e: Option<&Value>) -> String {
 
 /// `pupilStatusText(entity)`.
 pub fn pupil_status_text(e: Option<&Value>) -> Option<String> {
-    pupil(e).then(|| t("A mentor is beside you: your skills train {pct}% faster.", &[("pct", Arg::Num(pupil_bonus_pct()))]))
+    pupil(e)
+        .then(|| t("A mentor is beside you: your skills train {pct}% faster.", &[("pct", Arg::Num(pupil_bonus_pct()))]))
 }
 
 /// `mentorEndedText()`.
@@ -78,7 +79,11 @@ pub fn mentor_hud_tile(e: Option<&Value>) -> Option<Tile> {
     if let Some(m) = mentor(e) {
         return Some(Tile { name: t("Mentoring", &[]), foot: level_short(m.get("level")), pupil: false });
     }
-    pupil(e).then(|| Tile { name: t("Mentored", &[]), foot: format!("+{}%", crate::js::num_str(pupil_bonus_pct())), pupil: true })
+    pupil(e).then(|| Tile {
+        name: t("Mentored", &[]),
+        foot: format!("+{}%", crate::js::num_str(pupil_bonus_pct())),
+        pupil: true,
+    })
 }
 
 /// `mentorTipCard(entity)`: `{ meta, lines }`.
@@ -111,5 +116,8 @@ pub fn firmament_mentoring_text(scale: Option<f64>) -> String {
 
 /// `pathMentoringText(scale)`.
 pub fn path_mentoring_text(scale: Option<f64>) -> String {
-    t("Your specialization. Its powers act at {pct}% while you mentor a lower-level party.", &[("pct", Arg::Num(pct(scale)))])
+    t(
+        "Your specialization. Its powers act at {pct}% while you mentor a lower-level party.",
+        &[("pct", Arg::Num(pct(scale)))],
+    )
 }

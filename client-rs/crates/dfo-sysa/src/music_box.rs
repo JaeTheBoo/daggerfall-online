@@ -143,7 +143,9 @@ pub fn tune_of_song(name: Option<&str>) -> Option<&'static str> {
     }
     let twin: Option<String> = match FM_TWINS.iter().find(|(f, _)| *f == k) {
         Some((_, t)) => Some((*t).to_string()),
-        None if k.len() == 4 && k.as_bytes()[..2].iter().all(u8::is_ascii_digit) && &k[2..] == "FM" => Some(k[..2].to_string()),
+        None if k.len() == 4 && k.as_bytes()[..2].iter().all(u8::is_ascii_digit) && &k[2..] == "FM" => {
+            Some(k[..2].to_string())
+        }
         None if k.starts_with('F') => Some(format!("G{}", &k[1..])),
         None => None,
     };
@@ -317,7 +319,13 @@ pub fn sheet_text_known(tune: &str) -> String {
 
 /// `sheetForKill(entity, door, rolls)`'s roll: the tune a kill drops, or None. `first` is whether this body was not
 /// rolled before; `served` whether the server drops sheets (`sheetsServed()`); `me` whether the door has a player.
-pub fn sheet_for_kill(b: &MusicBox, first: bool, served: bool, me: bool, rolls: &mut dyn FnMut() -> f64) -> Option<&'static str> {
+pub fn sheet_for_kill(
+    b: &MusicBox,
+    first: bool,
+    served: bool,
+    me: bool,
+    rolls: &mut dyn FnMut() -> f64,
+) -> Option<&'static str> {
     if !first || served || !me || rolls() >= MUSIC_SHEET_CHANCE {
         return None;
     }

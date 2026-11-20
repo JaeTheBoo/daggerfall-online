@@ -38,13 +38,19 @@ fn gifts_and_keepsakes_match_the_js() {
                     json!({ "kind": "offer", "textId": text_id, "pieces": pieces.iter().map(|(p, m)| json!([p, m])).collect::<Vec<_>>(), "mask": mask })
                 }
             };
-            let ask = kg::HouseAsk { houses_full: a[5] == json!(true), houses_for_sale: f(&a[3]) as usize, rank_ceiling: opt_f(Some(&a[4])) };
+            let ask = kg::HouseAsk {
+                houses_full: a[5] == json!(true),
+                houses_for_sale: f(&a[3]) as usize,
+                rank_ceiling: opt_f(Some(&a[4])),
+            };
             let house = match kg::receive_house_decision(Some(&m), ask, &mut draws(&a[2])) {
                 kg::HouseDecision::RefuseLine(l) => json!({ "kind": "refuse", "line": l }),
                 kg::HouseDecision::RefuseText(id) => json!({ "kind": "refuse", "textId": id }),
                 kg::HouseDecision::RefuseFull(l) => json!({ "kind": "refuse", "result": null, "line": l }),
                 kg::HouseDecision::RefuseNone => json!({ "kind": "refuse", "result": null }),
-                kg::HouseDecision::Grant { text_id, house, mask } => json!({ "kind": "grant", "textId": text_id, "house": house, "mask": mask }),
+                kg::HouseDecision::Grant { text_id, house, mask } => {
+                    json!({ "kind": "grant", "textId": text_id, "house": house, "mask": mask })
+                }
             };
             let (mut c1, mut c2) = (m, m);
             let claim_house = kg::claim_house(&mut c1);
@@ -75,7 +81,10 @@ fn gifts_and_keepsakes_match_the_js() {
                 map_id: f(&w["mapId"]),
                 day: f(&w["day"]),
             };
-            json!([lk::is_lamp_candidate(pn.as_ref(), wh.building_type, wh.building_faction_id), lk::is_lamp_keeper(pn.as_ref(), wh)])
+            json!([
+                lk::is_lamp_candidate(pn.as_ref(), wh.building_type, wh.building_faction_id),
+                lk::is_lamp_keeper(pn.as_ref(), wh)
+            ])
         }
         "lampLines" => json!(lk::lamp_lines(f(&a[0]))),
         "lampTitle" => {
@@ -98,14 +107,16 @@ fn gifts_and_keepsakes_match_the_js() {
                     _ => {}
                 }
                 let mut p = title.speak(acct.as_deref(), true);
-                let second = if op == "busy" { json!(title.speak(acct.as_deref(), true).spoke.as_str()) } else { Value::Null };
+                let second =
+                    if op == "busy" { json!(title.speak(acct.as_deref(), true).spoke.as_str()) } else { Value::Null };
                 if op == "switch" {
                     acct = s[1].as_str().map(str::to_string);
                 }
                 if p.spoke == lk::Spoke::Asking {
                     p = title.answered(acct.as_deref(), if op == "throw" { None } else { Some(answer.clone()) });
                 }
-                let announced: Vec<Value> = if p.announce { vec![json!(["title", lk::LAMP_TITLE])] } else { Vec::new() };
+                let announced: Vec<Value> =
+                    if p.announce { vec![json!(["title", lk::LAMP_TITLE])] } else { Vec::new() };
                 out.push(json!({ "r": p.spoke.as_str(), "second": second, "said": p.said, "announced": announced }));
             }
             json!(out)
@@ -117,7 +128,10 @@ fn gifts_and_keepsakes_match_the_js() {
             said.extend(p2.said.clone());
             json!([p1.spoke.as_str(), p2.spoke.as_str(), said])
         }
-        "MUSIC_TUNES" => json!(mb::MUSIC_TUNES.iter().map(|x| json!({ "key": x.key, "group": x.group, "n": x.n, "of": x.of })).collect::<Vec<_>>()),
+        "MUSIC_TUNES" => json!(mb::MUSIC_TUNES
+            .iter()
+            .map(|x| json!({ "key": x.key, "group": x.group, "n": x.n, "of": x.of }))
+            .collect::<Vec<_>>()),
         "tuneOfSong" => json!(mb::tune_of_song(a[0].as_str())),
         "tuneName" => json!(mb::tune_name(a[0].as_str().unwrap())),
         "musicBox" => {
@@ -130,10 +144,19 @@ fn gifts_and_keepsakes_match_the_js() {
                     "find" => out.push(json!(music.sheet_find(&mut draws(&op[1])))),
                     "read" => {
                         let r = music.read_sheet(&op[1], 20000.0);
-                        out.push(json!([r.as_ref().map(|(t, _)| json!({ "kind": "text", "text": t })), if r.is_some_and(|(_, used)| used) { 0 } else { 1 }]));
+                        out.push(json!([
+                            r.as_ref().map(|(t, _)| json!({ "kind": "text", "text": t })),
+                            if r.is_some_and(|(_, used)| used) { 0 } else { 1 }
+                        ]));
                     }
                     "kill" => {
-                        let key = mb::sheet_for_kill(&music, op[1].as_bool().unwrap(), false, op[2].as_bool().unwrap(), &mut draws(&op[3]));
+                        let key = mb::sheet_for_kill(
+                            &music,
+                            op[1].as_bool().unwrap(),
+                            false,
+                            op[2].as_bool().unwrap(),
+                            &mut draws(&op[3]),
+                        );
                         out.push(key.map_or(Value::Null, |k| {
                             let s = mb::mint_sheet_fields(k).unwrap();
                             json!([k, s["name"], s["message"], [mb::sheet_text_found(&mb::tune_name(k))]])

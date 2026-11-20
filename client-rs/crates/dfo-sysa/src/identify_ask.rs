@@ -22,12 +22,19 @@ pub struct Served {
 
 /// A piece's uid as the deed can name it: sixteen lowercase hex.
 fn uid_ok(it: &Value) -> bool {
-    it.get("uid").and_then(Value::as_str).is_some_and(|u| u.len() == 16 && u.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')))
+    it.get("uid")
+        .and_then(Value::as_str)
+        .is_some_and(|u| u.len() == 16 && u.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')))
 }
 
 /// `identifyServed(staged)`.
 pub fn identify_served(s: Served, staged: &[Value]) -> bool {
-    s.home_lays && s.deed && s.casts && !staged.is_empty() && staged.len() <= DEED_IDENTIFY_MOST && staged.iter().all(uid_ok)
+    s.home_lays
+        && s.deed
+        && s.casts
+        && !staged.is_empty()
+        && staged.len() <= DEED_IDENTIFY_MOST
+        && staged.iter().all(uid_ok)
 }
 
 /// `identifyCast(staged, chance)`'s answer, and the deed it tells (None where the page rolled).

@@ -13,7 +13,8 @@ use dfo_sheet::skills::{id as sk, SKILL_NAMES_EN};
 use crate::js::{round, t, truthy, Arg};
 
 /// The six weapon skills, in the order the paths are tabled.
-pub const MARTIAL_SKILLS: [usize; 6] = [sk::LONG_BLADE, sk::SHORT_BLADE, sk::AXE, sk::BLUNT_WEAPON, sk::ARCHERY, sk::HAND_TO_HAND];
+pub const MARTIAL_SKILLS: [usize; 6] =
+    [sk::LONG_BLADE, sk::SHORT_BLADE, sk::AXE, sk::BLUNT_WEAPON, sk::ARCHERY, sk::HAND_TO_HAND];
 
 /// `MARTIAL_FAMILY`: a weapon skill's technique family.
 pub fn martial_family(skill: usize) -> Option<&'static str> {
@@ -78,34 +79,91 @@ const DEG: f64 = PI / 180.0;
 
 /// The forms' ids, in the table's order.
 pub const SIGNATURE_IDS: [&str; 20] = [
-    "thousandCuts", "rallyingCleave", "judgement", "huntersMark", "huntersPounce", "cyclone", "guttingLunge",
-    "blackjack", "vanishingShot", "vanishingStrike", "phantomStrike", "earthsplitter", "fellingVolley",
-    "fellingStrike", "savageWhirl", "hallowedShot", "hallowedStrike", "knockout", "windVolley", "windKick",
+    "thousandCuts",
+    "rallyingCleave",
+    "judgement",
+    "huntersMark",
+    "huntersPounce",
+    "cyclone",
+    "guttingLunge",
+    "blackjack",
+    "vanishingShot",
+    "vanishingStrike",
+    "phantomStrike",
+    "earthsplitter",
+    "fellingVolley",
+    "fellingStrike",
+    "savageWhirl",
+    "hallowedShot",
+    "hallowedStrike",
+    "knockout",
+    "windVolley",
+    "windKick",
 ];
 
 /// A form's own fields (its path, families, mechanic and numbers), as the table writes them.
 fn form(id: &str) -> Option<Value> {
     Some(match id {
-        "thousandCuts" => json!({ "path": "blademaster", "families": ["longBlade", "shortBlade"], "mech": "dash", "aim": "lane", "base": 1.0, "fatigue": 5, "cooldown": 12, "length": 5, "halfW": 0.9, "strike": "StrikeDown", "toHit": 15, "fx": "lunge" }),
-        "rallyingCleave" => json!({ "path": "warblade", "families": ["longBlade", "axe"], "mech": "swing", "aim": null, "base": 1.1, "fatigue": 5, "cooldown": 12, "reach": 3.2, "arc": 80.0 * DEG, "strike": "StrikeRight", "toHit": 15, "fx": "cleave" }),
-        "judgement" => json!({ "path": "vanguard", "families": ["longBlade", "blunt"], "mech": "leap", "aim": "target", "base": 1.3, "fatigue": 6, "cooldown": 14, "range": [3, 8], "apex": 1.5, "radius": 2.5, "strike": "StrikeDown", "toHit": 20, "fx": "leap" }),
-        "huntersMark" => json!({ "path": "ranger", "families": ["archery"], "mech": "pierce", "aim": "lane", "base": 1.2, "fatigue": 4, "cooldown": 12, "through": 3, "length": 30, "speed": 1.6, "fx": "pierce" }),
-        "huntersPounce" => json!({ "path": "ranger", "families": ["longBlade"], "mech": "leap", "aim": "target", "base": 1.3, "fatigue": 5, "cooldown": 12, "range": [3, 8], "apex": 1.4, "radius": 1.5, "strike": "StrikeDown", "toHit": 20, "fx": "leap" }),
-        "cyclone" => json!({ "path": "bladedancer", "families": ["longBlade", "handToHand"], "mech": "swing", "aim": null, "base": 1.0, "fatigue": 5, "cooldown": 10, "reach": 3.0, "arc": "all", "strike": "StrikeLeft", "toHit": 15, "fx": "whirlwind" }),
-        "guttingLunge" => json!({ "path": "bloodletter", "families": ["shortBlade", "axe"], "mech": "dash", "aim": "lane", "base": 1.2, "fatigue": 5, "cooldown": 11, "length": 5, "halfW": 0.9, "strike": "StrikeDown", "toHit": 15, "fx": "lunge" }),
-        "blackjack" => json!({ "path": "cutthroat", "families": ["shortBlade", "blunt"], "mech": "swing", "aim": null, "base": 1.4, "fatigue": 4, "cooldown": 10, "reach": 2.5, "arc": "view", "single": true, "strike": "StrikeDown", "toHit": 30, "fx": "crush" }),
-        "vanishingShot" => json!({ "path": "assassin", "families": ["archery"], "mech": "pierce", "aim": "lane", "base": 1.6, "fatigue": 4, "cooldown": 14, "through": 1, "length": 30, "speed": 1.6, "fx": "pierce" }),
-        "vanishingStrike" => json!({ "path": "assassin", "families": ["shortBlade"], "mech": "dash", "aim": "foe", "base": 1.3, "fatigue": 5, "cooldown": 14, "range": [2, 8], "behind": 1.0, "reach": 2.2, "arc": "view", "strike": "StrikeRight", "toHit": 20, "fx": "shadowstep" }),
-        "phantomStrike" => json!({ "path": "shadowdancer", "families": ["shortBlade", "handToHand"], "mech": "dash", "aim": "foe", "base": 1.2, "fatigue": 4, "cooldown": 12, "range": [2, 8], "behind": 1.0, "reach": 2.2, "arc": "view", "strike": "StrikeRight", "toHit": 20, "fx": "shadowstep" }),
-        "earthsplitter" => json!({ "path": "juggernaut", "families": ["axe", "blunt"], "mech": "swing", "aim": null, "base": 1.0, "fatigue": 6, "cooldown": 14, "reach": 3.5, "arc": "all", "strike": "StrikeDown", "toHit": 15, "fx": "slam" }),
-        "fellingVolley" => json!({ "path": "woodsman", "families": ["archery"], "mech": "rain", "aim": "ground", "base": 0.6, "fatigue": 6, "cooldown": 14, "arrows": 5, "radius": 3, "range": [6, 28], "height": 16, "delay": 0.55, "spread": 1.2, "fx": "volley" }),
-        "fellingStrike" => json!({ "path": "woodsman", "families": ["axe"], "mech": "leap", "aim": "target", "base": 1.3, "fatigue": 5, "cooldown": 14, "range": [3, 8], "apex": 1.5, "radius": 2.0, "strike": "StrikeDown", "toHit": 20, "fx": "leap" }),
-        "savageWhirl" => json!({ "path": "berserker", "families": ["axe", "handToHand"], "mech": "swing", "aim": null, "base": 1.2, "fatigue": 6, "cooldown": 14, "reach": 3.0, "arc": "all", "strike": "StrikeLeft", "toHit": 15, "fx": "whirlwind" }),
-        "hallowedShot" => json!({ "path": "crusader", "families": ["archery"], "mech": "pierce", "aim": "lane", "base": 1.2, "fatigue": 4, "cooldown": 12, "through": 3, "length": 30, "speed": 1.6, "fx": "pierce" }),
-        "hallowedStrike" => json!({ "path": "crusader", "families": ["blunt"], "mech": "swing", "aim": null, "base": 1.5, "fatigue": 5, "cooldown": 12, "reach": 2.5, "arc": "view", "single": true, "strike": "StrikeDown", "toHit": 25, "fx": "crush" }),
-        "knockout" => json!({ "path": "brawler", "families": ["blunt", "handToHand"], "mech": "swing", "aim": null, "base": 1.6, "fatigue": 5, "cooldown": 11, "reach": 2.5, "arc": "view", "single": true, "strike": "StrikeRight", "toHit": 30, "fx": "haymaker" }),
-        "windVolley" => json!({ "path": "windrunner", "families": ["archery"], "mech": "rain", "aim": "ground", "base": 0.5, "fatigue": 6, "cooldown": 16, "arrows": 6, "radius": 3.5, "range": [6, 28], "height": 16, "delay": 0.55, "spread": 1.35, "fx": "volley" }),
-        "windKick" => json!({ "path": "windrunner", "families": ["handToHand"], "mech": "leap", "aim": "target", "base": 1.2, "fatigue": 4, "cooldown": 11, "range": [2, 7], "apex": 1.2, "radius": 2.0, "strike": "StrikeDown", "toHit": 20, "airborne": true, "fx": "kick" }),
+        "thousandCuts" => {
+            json!({ "path": "blademaster", "families": ["longBlade", "shortBlade"], "mech": "dash", "aim": "lane", "base": 1.0, "fatigue": 5, "cooldown": 12, "length": 5, "halfW": 0.9, "strike": "StrikeDown", "toHit": 15, "fx": "lunge" })
+        }
+        "rallyingCleave" => {
+            json!({ "path": "warblade", "families": ["longBlade", "axe"], "mech": "swing", "aim": null, "base": 1.1, "fatigue": 5, "cooldown": 12, "reach": 3.2, "arc": 80.0 * DEG, "strike": "StrikeRight", "toHit": 15, "fx": "cleave" })
+        }
+        "judgement" => {
+            json!({ "path": "vanguard", "families": ["longBlade", "blunt"], "mech": "leap", "aim": "target", "base": 1.3, "fatigue": 6, "cooldown": 14, "range": [3, 8], "apex": 1.5, "radius": 2.5, "strike": "StrikeDown", "toHit": 20, "fx": "leap" })
+        }
+        "huntersMark" => {
+            json!({ "path": "ranger", "families": ["archery"], "mech": "pierce", "aim": "lane", "base": 1.2, "fatigue": 4, "cooldown": 12, "through": 3, "length": 30, "speed": 1.6, "fx": "pierce" })
+        }
+        "huntersPounce" => {
+            json!({ "path": "ranger", "families": ["longBlade"], "mech": "leap", "aim": "target", "base": 1.3, "fatigue": 5, "cooldown": 12, "range": [3, 8], "apex": 1.4, "radius": 1.5, "strike": "StrikeDown", "toHit": 20, "fx": "leap" })
+        }
+        "cyclone" => {
+            json!({ "path": "bladedancer", "families": ["longBlade", "handToHand"], "mech": "swing", "aim": null, "base": 1.0, "fatigue": 5, "cooldown": 10, "reach": 3.0, "arc": "all", "strike": "StrikeLeft", "toHit": 15, "fx": "whirlwind" })
+        }
+        "guttingLunge" => {
+            json!({ "path": "bloodletter", "families": ["shortBlade", "axe"], "mech": "dash", "aim": "lane", "base": 1.2, "fatigue": 5, "cooldown": 11, "length": 5, "halfW": 0.9, "strike": "StrikeDown", "toHit": 15, "fx": "lunge" })
+        }
+        "blackjack" => {
+            json!({ "path": "cutthroat", "families": ["shortBlade", "blunt"], "mech": "swing", "aim": null, "base": 1.4, "fatigue": 4, "cooldown": 10, "reach": 2.5, "arc": "view", "single": true, "strike": "StrikeDown", "toHit": 30, "fx": "crush" })
+        }
+        "vanishingShot" => {
+            json!({ "path": "assassin", "families": ["archery"], "mech": "pierce", "aim": "lane", "base": 1.6, "fatigue": 4, "cooldown": 14, "through": 1, "length": 30, "speed": 1.6, "fx": "pierce" })
+        }
+        "vanishingStrike" => {
+            json!({ "path": "assassin", "families": ["shortBlade"], "mech": "dash", "aim": "foe", "base": 1.3, "fatigue": 5, "cooldown": 14, "range": [2, 8], "behind": 1.0, "reach": 2.2, "arc": "view", "strike": "StrikeRight", "toHit": 20, "fx": "shadowstep" })
+        }
+        "phantomStrike" => {
+            json!({ "path": "shadowdancer", "families": ["shortBlade", "handToHand"], "mech": "dash", "aim": "foe", "base": 1.2, "fatigue": 4, "cooldown": 12, "range": [2, 8], "behind": 1.0, "reach": 2.2, "arc": "view", "strike": "StrikeRight", "toHit": 20, "fx": "shadowstep" })
+        }
+        "earthsplitter" => {
+            json!({ "path": "juggernaut", "families": ["axe", "blunt"], "mech": "swing", "aim": null, "base": 1.0, "fatigue": 6, "cooldown": 14, "reach": 3.5, "arc": "all", "strike": "StrikeDown", "toHit": 15, "fx": "slam" })
+        }
+        "fellingVolley" => {
+            json!({ "path": "woodsman", "families": ["archery"], "mech": "rain", "aim": "ground", "base": 0.6, "fatigue": 6, "cooldown": 14, "arrows": 5, "radius": 3, "range": [6, 28], "height": 16, "delay": 0.55, "spread": 1.2, "fx": "volley" })
+        }
+        "fellingStrike" => {
+            json!({ "path": "woodsman", "families": ["axe"], "mech": "leap", "aim": "target", "base": 1.3, "fatigue": 5, "cooldown": 14, "range": [3, 8], "apex": 1.5, "radius": 2.0, "strike": "StrikeDown", "toHit": 20, "fx": "leap" })
+        }
+        "savageWhirl" => {
+            json!({ "path": "berserker", "families": ["axe", "handToHand"], "mech": "swing", "aim": null, "base": 1.2, "fatigue": 6, "cooldown": 14, "reach": 3.0, "arc": "all", "strike": "StrikeLeft", "toHit": 15, "fx": "whirlwind" })
+        }
+        "hallowedShot" => {
+            json!({ "path": "crusader", "families": ["archery"], "mech": "pierce", "aim": "lane", "base": 1.2, "fatigue": 4, "cooldown": 12, "through": 3, "length": 30, "speed": 1.6, "fx": "pierce" })
+        }
+        "hallowedStrike" => {
+            json!({ "path": "crusader", "families": ["blunt"], "mech": "swing", "aim": null, "base": 1.5, "fatigue": 5, "cooldown": 12, "reach": 2.5, "arc": "view", "single": true, "strike": "StrikeDown", "toHit": 25, "fx": "crush" })
+        }
+        "knockout" => {
+            json!({ "path": "brawler", "families": ["blunt", "handToHand"], "mech": "swing", "aim": null, "base": 1.6, "fatigue": 5, "cooldown": 11, "reach": 2.5, "arc": "view", "single": true, "strike": "StrikeRight", "toHit": 30, "fx": "haymaker" })
+        }
+        "windVolley" => {
+            json!({ "path": "windrunner", "families": ["archery"], "mech": "rain", "aim": "ground", "base": 0.5, "fatigue": 6, "cooldown": 16, "arrows": 6, "radius": 3.5, "range": [6, 28], "height": 16, "delay": 0.55, "spread": 1.35, "fx": "volley" })
+        }
+        "windKick" => {
+            json!({ "path": "windrunner", "families": ["handToHand"], "mech": "leap", "aim": "target", "base": 1.2, "fatigue": 4, "cooldown": 11, "range": [2, 7], "apex": 1.2, "radius": 2.0, "strike": "StrikeDown", "toHit": 20, "airborne": true, "fx": "kick" })
+        }
         _ => return None,
     })
 }
@@ -410,7 +468,10 @@ pub fn martial_possible(e: &MartialEntity) -> bool {
 /// `masteredWeapons(entity)`: in MARTIAL_SKILLS order.
 pub fn mastered_weapons(e: &MartialEntity) -> Vec<usize> {
     let have = mastered_skills(&e.sheet);
-    MARTIAL_SKILLS.into_iter().filter(|&id| have.iter().any(|v| v.strict_eq(&dfo_sheet::jsval::JsNum::Num(id as f64)))).collect()
+    MARTIAL_SKILLS
+        .into_iter()
+        .filter(|&id| have.iter().any(|v| v.strict_eq(&dfo_sheet::jsval::JsNum::Num(id as f64))))
+        .collect()
 }
 
 /// `martialPathOf(entity)`.
@@ -431,7 +492,10 @@ pub fn martial_choices(e: &MartialEntity) -> Vec<&'static Path> {
 pub fn martial_refusal(e: &MartialEntity, id: Option<&str>) -> Option<String> {
     let Some(p) = id.and_then(martial_by_id) else { return Some(t("No such specialization.", &[])) };
     if let Some(have) = martial_path_of(e) {
-        return Some(t("Your martial specialization is already chosen: {name}.", &[("name", Arg::Str(have.words().name))]));
+        return Some(t(
+            "Your martial specialization is already chosen: {name}.",
+            &[("name", Arg::Str(have.words().name))],
+        ));
     }
     if !master_skills_active(&e.sheet) {
         return Some(t("Master Skills is off.", &[]));
@@ -453,7 +517,8 @@ pub fn choose_martial_path(e: &mut MartialEntity, id: &str) -> (bool, String) {
 }
 
 pub const MARTIAL_DECLINED_TEXT: &str = "You can choose a martial specialization later in your skill screen.";
-pub const MARTIAL_DECLINED_GROWTH_TEXT: &str = "You can choose a martial specialization later on the Growth tab of the pause menu.";
+pub const MARTIAL_DECLINED_GROWTH_TEXT: &str =
+    "You can choose a martial specialization later on the Growth tab of the pause menu.";
 /// `SPEC_RESET_GOLD` (arcanePaths.js): either family's reset.
 pub const SPEC_RESET_GOLD: f64 = 200_000.0;
 
@@ -485,7 +550,11 @@ fn reset_row() -> String {
 pub fn martial_choice_rows(e: &MartialEntity, id: &str, others: bool) -> Vec<String> {
     let Some(p) = martial_by_id(id) else { return Vec::new() };
     let more = if others { martial_choices(e).len() as f64 - 1.0 } else { 0.0 };
-    let mut rows = vec![t("Martial specialization: {name}?", &[("name", Arg::Str(p.words().name))]), martial_skills_text(p), String::new()];
+    let mut rows = vec![
+        t("Martial specialization: {name}?", &[("name", Arg::Str(p.words().name))]),
+        martial_skills_text(p),
+        String::new(),
+    ];
     rows.extend(martial_power_rows(p));
     rows.push(String::new());
     rows.push(reset_row());
@@ -533,8 +602,10 @@ pub fn martial_held(e: &MartialEntity) -> Option<&'static Path> {
         return None;
     }
     let p = martial_path_of(e)?;
-    (master_skills_active(&e.sheet) && is_mastered_skill(&e.sheet, p.skills[0]) && is_mastered_skill(&e.sheet, p.skills[1]))
-        .then_some(p)
+    (master_skills_active(&e.sheet)
+        && is_mastered_skill(&e.sheet, p.skills[0])
+        && is_mastered_skill(&e.sheet, p.skills[1]))
+    .then_some(p)
 }
 
 /// `martialAwake(entity)`: held.

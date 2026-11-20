@@ -6,6 +6,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use common::{check, f};
+use dfo_sysa::home_claims::HomeClaims;
 use dfo_sysa::hunt_journal::{is_hunt_quest_id, HuntJournal};
 use dfo_sysa::immersive_travel_tables as itt;
 use dfo_sysa::key_codes::{dom_code_for_key_code, is_bindable_key_code, key_code_for_dom_code};
@@ -17,7 +18,6 @@ use dfo_sysa::loiter_home::LoiterHome;
 use dfo_sysa::made_level::{made_level_here, made_level_rule, made_level_says, Rule};
 use dfo_sysa::mend_told::MendTold;
 use dfo_sysa::mentor_text as mt;
-use dfo_sysa::home_claims::HomeClaims;
 use serde_json::{json, Value};
 
 fn s(v: &Value) -> Option<&str> {
@@ -32,7 +32,8 @@ fn opt<T: Into<Value>>(o: Option<T>) -> Value {
 
 #[test]
 fn small_leaves_match_the_js() {
-    check("c_small.json", 300, |name, a| match name {
+    check("c_small.json", 300, |name, a| {
+        match name {
         "homeClaims" => {
             let mut h = HomeClaims::default();
             let mut out = Vec::new();
@@ -185,5 +186,6 @@ fn small_leaves_match_the_js() {
         }
         "mentorFixed" => json!([mt::pupil_bonus_pct(), mt::mentor_ended_text(), mt::level_short(Some(&json!(9)))]),
         _ => panic!("unknown case {name}"),
+    }
     });
 }

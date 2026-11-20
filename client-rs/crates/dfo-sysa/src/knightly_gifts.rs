@@ -90,9 +90,15 @@ pub fn gift_armor_material(rank: Option<f64>) -> f64 {
 /// `receiveArmorDecision`'s answer.
 #[derive(Clone, Debug, PartialEq)]
 pub enum ArmorDecision {
-    Refuse { text_id: i64 },
+    Refuse {
+        text_id: i64,
+    },
     /// The choose-one list: `(template, material)` per piece, and the rank's bit the take sets.
-    Offer { text_id: i64, pieces: Vec<(i64, f64)>, mask: i32 },
+    Offer {
+        text_id: i64,
+        pieces: Vec<(i64, f64)>,
+        mask: i32,
+    },
 }
 
 /// `receiveArmorDecision(membership, { rolls })`: three to six pieces, each drawn from the seven.

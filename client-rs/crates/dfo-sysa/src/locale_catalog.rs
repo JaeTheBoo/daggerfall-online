@@ -16,7 +16,13 @@ pub struct Locale {
     pub hidden: bool,
 }
 
-const fn l(code: &'static str, name: &'static str, english_name: &'static str, script: &'static str, drafting: bool) -> Locale {
+const fn l(
+    code: &'static str,
+    name: &'static str,
+    english_name: &'static str,
+    script: &'static str,
+    drafting: bool,
+) -> Locale {
     Locale { code, name, english_name, script, source: "machine", dir: "ltr", drafting, hidden: false }
 }
 

@@ -472,6 +472,7 @@ pub fn close_session(d: &Deps, icon: Option<DropIcon>, dropped: usize, container
         _ => false,
     };
     let n = dropped + if moves { container } else { 0 };
-    let drop_icon = if n > 0 { icon.and_then(|i| drop_icon_record(i.archive, i.texture).map(|r| (i.archive, r))) } else { None };
+    let drop_icon =
+        if n > 0 { icon.and_then(|i| drop_icon_record(i.archive, i.texture).map(|r| (i.archive, r))) } else { None };
     Close { moves_container: moves, drops: n > 0, drop_icon }
 }

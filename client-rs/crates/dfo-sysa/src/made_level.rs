@@ -12,9 +12,27 @@ pub const EG_NO_FLIGHT_TEXT: &str = "The Spire's spans are walked, not flown.";
 
 /// `MADE_LEVEL_RULE_KEYS`, in order.
 pub const MADE_LEVEL_RULE_KEYS: [&str; 21] = [
-    "save", "rest", "automap", "mark", "recall", "portalStone", "companions", "regen", "potions", "levitate",
-    "slowfall", "techFlight", "jumpBuffer", "latePress", "runLeap", "resurrect", "avoidDeath", "death", "deathPenalty",
-    "unstuck", "says",
+    "save",
+    "rest",
+    "automap",
+    "mark",
+    "recall",
+    "portalStone",
+    "companions",
+    "regen",
+    "potions",
+    "levitate",
+    "slowfall",
+    "techFlight",
+    "jumpBuffer",
+    "latePress",
+    "runLeap",
+    "resurrect",
+    "avoidDeath",
+    "death",
+    "deathPenalty",
+    "unstuck",
+    "says",
 ];
 
 /// A rule's value: the game's own (null), a word, or seconds.

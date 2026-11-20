@@ -23,8 +23,10 @@ pub const INSTANCE_EPOCH_HEX: usize = 8;
 pub const INSTANCE_ROWS_MAX: usize = 9;
 
 static INSTANCE_ROOM: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^(dungeon:m[1-9][0-9]{0,9}|interior:m[1-9][0-9]{0,9}\.[1-9][0-9]{0,7})\.i([0-9a-f]{16})\.([0-9a-f]{8})$")
-        .unwrap_or_else(|_| unreachable!())
+    Regex::new(
+        r"^(dungeon:m[1-9][0-9]{0,9}|interior:m[1-9][0-9]{0,9}\.[1-9][0-9]{0,7})\.i([0-9a-f]{16})\.([0-9a-f]{8})$",
+    )
+    .unwrap_or_else(|_| unreachable!())
 });
 
 /// An instance room's parts (net/instanceRoom.js `instanceOf`).
@@ -43,12 +45,15 @@ pub fn instance_of(key: Option<&Value>) -> Option<Instance> {
 
 /// `isInstanceEpoch(v)`: eight lowercase hex.
 pub fn is_instance_epoch(v: Option<&Value>) -> bool {
-    v.and_then(Value::as_str).is_some_and(|s| s.len() == INSTANCE_EPOCH_HEX && s.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')))
+    v.and_then(Value::as_str)
+        .is_some_and(|s| s.len() == INSTANCE_EPOCH_HEX && s.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')))
 }
 
 /// A quest that still runs and stands in the world: not ended, not thrown away, not set aside.
 fn live(q: &Value) -> bool {
-    truthy(q) && !q.get("questComplete").is_some_and(truthy) && !q.get("questTombstoned").is_some_and(truthy)
+    truthy(q)
+        && !q.get("questComplete").is_some_and(truthy)
+        && !q.get("questTombstoned").is_some_and(truthy)
         && q.get("shelvedAt").is_none_or(Value::is_null)
 }
 
@@ -73,12 +78,15 @@ pub fn quests_at_site(quests: &[Value], site: &Value) -> Vec<usize> {
             continue;
         }
         for r in q.get("resources").and_then(Value::as_array).map(Vec::as_slice).unwrap_or(&[]) {
-            let sd = if r.get("isPlace").is_some_and(truthy) { r.get("siteDetails").filter(|v| truthy(v)) } else { None };
+            let sd =
+                if r.get("isPlace").is_some_and(truthy) { r.get("siteDetails").filter(|v| truthy(v)) } else { None };
             let Some(sd) = sd else { continue };
             if !strict_eq(sd.get("siteType"), site_type) || to_uint32(to_number(sd.get("mapId"))) != id {
                 continue;
             }
-            if building && (sd.get("unseated").is_some_and(truthy) || to_uint32(to_number(sd.get("buildingKey"))) != key) {
+            if building
+                && (sd.get("unseated").is_some_and(truthy) || to_uint32(to_number(sd.get("buildingKey"))) != key)
+            {
                 continue;
             }
             out.push(i);
@@ -136,7 +144,8 @@ pub fn remains_whole_at<'a>(rows: &'a [Value], site: &Value) -> Vec<&'a Value> {
         .filter(|r| {
             let place = r.get("place");
             let size = place.and_then(|p| p.get("dungeon")).and_then(|d| d.get("size"));
-            size.and_then(Value::as_str) == Some("full") && strict_eq(place.and_then(|p| p.get("mapId")), site.get("mapId"))
+            size.and_then(Value::as_str) == Some("full")
+                && strict_eq(place.and_then(|p| p.get("mapId")), site.get("mapId"))
         })
         .collect()
 }
@@ -199,7 +208,9 @@ pub fn partner_instances(
         if r.base != base || out.iter().any(|o| o.owner == r.owner && o.epoch == r.epoch) {
             continue;
         }
-        let owner = members.iter().find(|o| o.get("acct").and_then(Value::as_str).is_some_and(|a| owner_of(a).as_deref() == Some(&r.owner)));
+        let owner = members
+            .iter()
+            .find(|o| o.get("acct").and_then(Value::as_str).is_some_and(|a| owner_of(a).as_deref() == Some(&r.owner)));
         if let Some(o) = owner {
             out.push(Partner {
                 acct: o.get("acct").and_then(Value::as_str).unwrap_or_default().into(),

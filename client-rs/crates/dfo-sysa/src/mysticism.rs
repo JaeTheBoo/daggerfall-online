@@ -3,6 +3,9 @@
 //!
 //! A Dispel's and a Soul Trap's rolls are drawn on the page here: the page decides a fight's outcome.
 
+// `!(x < y)` is the JS's test: it is true for NaN as well.
+#![allow(clippy::neg_cmp_op_on_partial_ord)]
+
 use serde_json::Value;
 
 use crate::js::truthy;
@@ -182,7 +185,13 @@ fn same_key(a: &Value, b: &Value) -> bool {
 }
 
 /// `dispelBundle(entity, bundleId, { selfCast, roll01, chance })`: `(removed, alert)`.
-pub fn dispel_bundle(entity: &mut Value, bundle_id: &Value, self_cast: bool, roll01: f64, chance: f64) -> (usize, Option<&'static str>) {
+pub fn dispel_bundle(
+    entity: &mut Value,
+    bundle_id: &Value,
+    self_cast: bool,
+    roll01: f64,
+    chance: f64,
+) -> (usize, Option<&'static str>) {
     let Some(list) = entity.get("activeEffects").and_then(Value::as_array) else { return (0, None) };
     let doomed = list.iter().filter(|a| strict(a.get("bundleId"), bundle_id)).count();
     if doomed == 0 {
@@ -207,11 +216,37 @@ fn strict(a: Option<&Value>, b: &Value) -> bool {
 
 /// `ENDABLE_KINDS`: the effects a player may end by hand.
 pub const ENDABLE_KINDS: [&str; 31] = [
-    "shield", "fortifyAttribute", "regenerate", "elementalResistance", "spellAbsorption", "spellReflection",
-    "spellResistance", "comprehendLanguages", "healHealth", "healFatigue", "healSpellPoints", "healAttribute",
-    "dishStamina", "slowfall", "waterWalking", "chameleonNormal", "levitate", "waterBreathing", "invisNormal",
-    "invisTrue", "shadeNormal", "shadeTrue", "chameleonTrue", "freeAction", "jumping", "climbing", "detectMagic",
-    "detectEnemy", "detectTreasure", "light", "sharedCartography",
+    "shield",
+    "fortifyAttribute",
+    "regenerate",
+    "elementalResistance",
+    "spellAbsorption",
+    "spellReflection",
+    "spellResistance",
+    "comprehendLanguages",
+    "healHealth",
+    "healFatigue",
+    "healSpellPoints",
+    "healAttribute",
+    "dishStamina",
+    "slowfall",
+    "waterWalking",
+    "chameleonNormal",
+    "levitate",
+    "waterBreathing",
+    "invisNormal",
+    "invisTrue",
+    "shadeNormal",
+    "shadeTrue",
+    "chameleonTrue",
+    "freeAction",
+    "jumping",
+    "climbing",
+    "detectMagic",
+    "detectEnemy",
+    "detectTreasure",
+    "light",
+    "sharedCartography",
 ];
 
 /// `canEndBundle(bundle)`.
@@ -282,7 +317,8 @@ pub fn enumerate_filled_traps(items: &[Value]) -> Vec<Value> {
     let mut found: Vec<Value> = Vec::new();
     for it in items {
         let Some(s) = soul(it) else { continue };
-        let take = (is_soul_trap(it) && s.as_f64().is_some_and(|n| n < SOUL_BOUND_MONSTER_ID_COUNT)) || is_azuras_star(it);
+        let take =
+            (is_soul_trap(it) && s.as_f64().is_some_and(|n| n < SOUL_BOUND_MONSTER_ID_COUNT)) || is_azuras_star(it);
         if take && !found.iter().any(|f| same_key(f, s)) {
             found.push(s.clone());
         }
@@ -352,13 +388,21 @@ pub struct SoulTrap {
 
 /// The target's live soul trap, if any.
 fn trap_of(target: Option<&Value>) -> Option<&Value> {
-    target?.get("activeEffects")?.as_array()?.iter().find(|a| {
-        a.get("kind").and_then(Value::as_str) == Some("soulTrap") && !a.get("ended").is_some_and(truthy)
-    })
+    target?
+        .get("activeEffects")?
+        .as_array()?
+        .iter()
+        .find(|a| a.get("kind").and_then(Value::as_str) == Some("soulTrap") && !a.get("ended").is_some_and(truthy))
 }
 
 /// `attemptSoulTrap(target, soulType, items, roll01, { azurasStarOnly })`.
-pub fn attempt_soul_trap(target: Option<&Value>, soul_type: &Value, items: &mut [Value], roll01: f64, azuras_star_only: bool) -> SoulTrap {
+pub fn attempt_soul_trap(
+    target: Option<&Value>,
+    soul_type: &Value,
+    items: &mut [Value],
+    roll01: f64,
+    azuras_star_only: bool,
+) -> SoulTrap {
     let Some(trap) = trap_of(target).filter(|_| soul_type.as_f64() != Some(DWARVEN_DRAGON_ID)) else {
         return SoulTrap { allow_death: true, alert: None, filled: None };
     };
@@ -394,7 +438,9 @@ pub fn is_silenced(entity: Option<&Value>) -> bool {
     let Some(e) = entity else { return false };
     e.get("isSilenced").is_some_and(truthy)
         || e.get("activeEffects").and_then(Value::as_array).is_some_and(|l| {
-            l.iter().any(|a| a.get("kind").and_then(Value::as_str) == Some("silenced") && !a.get("ended").is_some_and(truthy))
+            l.iter().any(|a| {
+                a.get("kind").and_then(Value::as_str) == Some("silenced") && !a.get("ended").is_some_and(truthy)
+            })
         })
 }
 

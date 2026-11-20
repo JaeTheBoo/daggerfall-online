@@ -72,7 +72,10 @@ fn doors_and_windows_match_the_js() {
                 epoch: a[3]["epoch"].as_str().unwrap().into(),
             });
             let got = ip::partner_instances(&members, a[1].as_str(), owner_of, stood);
-            json!(got.iter().map(|p| json!({ "acct": p.acct, "name": p.name, "owner": p.owner, "epoch": p.epoch })).collect::<Vec<_>>())
+            json!(got
+                .iter()
+                .map(|p| json!({ "acct": p.acct, "name": p.name, "owner": p.owner, "epoch": p.epoch }))
+                .collect::<Vec<_>>())
         }
         "instanceOffer" => {
             let o = &a[0];
@@ -91,7 +94,9 @@ fn doors_and_windows_match_the_js() {
                         epoch: p["epoch"].as_str().unwrap().into(),
                     })
                     .collect(),
-                castle: o["castle"].as_object().map(|c| (c["owner"].as_str().unwrap().into(), c["epoch"].as_str().unwrap().into())),
+                castle: o["castle"]
+                    .as_object()
+                    .map(|c| (c["owner"].as_str().unwrap().into(), c["epoch"].as_str().unwrap().into())),
                 start_lair: b(&o["startLair"]),
             };
             json!(ip::instance_offer(&ask))
@@ -102,7 +107,9 @@ fn doors_and_windows_match_the_js() {
             let held = inv::hold_chest_save(&mut g, b(&a[1]));
             json!([held, { "saving": g.saving, "saved": g.saved }])
         }
-        "refusals" => json!([inv::no_wagon().text, inv::exit_too_far().text, inv::chest_alone().text, inv::chest_act().text]),
+        "refusals" => {
+            json!([inv::no_wagon().text, inv::exit_too_far().text, inv::chest_alone().text, inv::chest_act().text])
+        }
         _ => panic!("unknown case {name}"),
     });
 }
@@ -121,9 +128,16 @@ fn inventory(o: &Value) -> Value {
         stolen_from: b(&l["stolenFrom"]),
     });
     let allowed: Vec<bool> = o["cart"]["allowed"].as_array().map(|x| x.iter().map(b).collect()).unwrap_or_default();
-    let access = move |c: inv::StorageContext| inv::Access { allowed: allowed[c as usize], denial: format!("no {}", c as usize) };
+    let access = move |c: inv::StorageContext| inv::Access {
+        allowed: allowed[c as usize],
+        denial: format!("no {}", c as usize),
+    };
     let horse_cart = o["cart"].as_object().map(|c| inv::HorseCart { select_wagon: b(&c["select"]), access: &access });
-    let dungeon = o["dungeon"].as_object().map(|d| inv::Dungeon { wagon_prompt: b(&d["wagonPrompt"]), inside: b(&d["inside"]), near_exit: b(&d["near"]) });
+    let dungeon = o["dungeon"].as_object().map(|d| inv::Dungeon {
+        wagon_prompt: b(&d["wagonPrompt"]),
+        inside: b(&d["inside"]),
+        near_exit: b(&d["near"]),
+    });
     let deps = inv::Deps {
         loot,
         choose_one: b(&o["chooseOne"]),
@@ -131,7 +145,11 @@ fn inventory(o: &Value) -> Value {
         dungeon,
         items: items.clone(),
         drop_refusal: (!o["dropRefusal"].is_null()).then(|| o["dropRefusal"].clone()),
-        store_refusal: if o["storeRefusal"] == "none" { None } else { Some((!o["storeRefusal"].is_null()).then(|| o["storeRefusal"].clone())) },
+        store_refusal: if o["storeRefusal"] == "none" {
+            None
+        } else {
+            Some((!o["storeRefusal"].is_null()).then(|| o["storeRefusal"].clone()))
+        },
         // the wild store lock: no blow landed in this run
         wild_refusal: None,
     };
@@ -153,7 +171,8 @@ fn inventory(o: &Value) -> Value {
     if let Some(r) = &op.refusal {
         open["refusal"] = refusal(r);
     }
-    let ic = o["icon"].as_object().map(|i| inv::DropIcon { archive: f(&i["archive"]) as i64, texture: f(&i["texture"]) });
+    let ic =
+        o["icon"].as_object().map(|i| inv::DropIcon { archive: f(&i["archive"]) as i64, texture: f(&i["texture"]) });
     let close = inv::close_session(&deps, ic, f(&o["dropped"]) as usize, f(&o["contents"]) as usize);
     let n = f(&o["dropped"]) as usize + if close.moves_container { f(&o["contents"]) as usize } else { 0 };
     json!({

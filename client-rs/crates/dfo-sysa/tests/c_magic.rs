@@ -28,7 +28,10 @@ fn mysticism_and_martial_paths_match_the_js() {
         "isMysticism" => json!(my::is_mysticism(a[0].as_f64(), if a[1].is_null() { Some(0.0) } else { a[1].as_f64() })),
         "castBySkeletonKey" => json!(my::cast_by_skeleton_key(ent(&a[0]))),
         "doorSpells" => {
-            let door = my::Door { current_lock_value: f(&a[0]["currentLockValue"]), state: a[0]["state"].as_str().unwrap().into() };
+            let door = my::Door {
+                current_lock_value: f(&a[0]["currentLockValue"]),
+                state: a[0]["state"].as_str().unwrap().into(),
+            };
             let (mut d1, mut d2) = (door.clone(), door.clone());
             let o = my::trigger_open(&mut d1, f(&a[1]), a[2].as_bool().unwrap());
             let (locked, closed, alert) = my::trigger_lock(&mut d2, f(&a[1]));
@@ -91,8 +94,21 @@ fn mysticism_and_martial_paths_match_the_js() {
             json!([
                 map(&["dispelMagicSuccess", "dispelMagicFailed"], my::dispel_magic_text),
                 map(&["trapActive", "trapHumanoid", "trapSuccess", "trapFail", "trapNoneEmpty"], my::soul_trap_text),
-                map(&["readyToOpen", "openFailed", "readyToLock", "doorLocked", "doorAlreadyLocked", "spellEffectFailed"], my::door_spell_text),
-                my::SILENCED_TEXT, my::PRESS_BUTTON_TO_FIRE_SPELL, my::ended_spell_text("Haste"), my::ENDABLE_KINDS,
+                map(
+                    &[
+                        "readyToOpen",
+                        "openFailed",
+                        "readyToLock",
+                        "doorLocked",
+                        "doorAlreadyLocked",
+                        "spellEffectFailed"
+                    ],
+                    my::door_spell_text
+                ),
+                my::SILENCED_TEXT,
+                my::PRESS_BUTTON_TO_FIRE_SPELL,
+                my::ended_spell_text("Haste"),
+                my::ENDABLE_KINDS,
             ])
         }
         "SIGNATURE_TECHNIQUES" => json!(mp::SIGNATURE_IDS.iter().map(|id| mp::signature_by_id(id)).collect::<Vec<_>>()),
@@ -101,7 +117,8 @@ fn mysticism_and_martial_paths_match_the_js() {
             .iter()
             .map(|p| {
                 let w = p.words();
-                let forms: serde_json::Map<String, Value> = p.forms().into_iter().map(|(k, v)| (k.to_string(), json!(v))).collect();
+                let forms: serde_json::Map<String, Value> =
+                    p.forms().into_iter().map(|(k, v)| (k.to_string(), json!(v))).collect();
                 json!({
                     "id": p.id, "skills": p.skills, "forms": forms, "name": w.name,
                     "passive": { "name": w.passive_name, "text": w.passive },
@@ -112,9 +129,13 @@ fn mysticism_and_martial_paths_match_the_js() {
             })
             .collect::<Vec<_>>()),
         "martialWordsNone" => json!([
-            words(mp::martial_words("x")), mp::martial_about_rows(None), mp::signature_by_id("x"),
-            mp::is_signature_technique("cyclone"), mp::is_martial_path_id(Some("toString")),
-            mp::MARTIAL_DECLINED_TEXT, mp::MARTIAL_DECLINED_GROWTH_TEXT,
+            words(mp::martial_words("x")),
+            mp::martial_about_rows(None),
+            mp::signature_by_id("x"),
+            mp::is_signature_technique("cyclone"),
+            mp::is_martial_path_id(Some("toString")),
+            mp::MARTIAL_DECLINED_TEXT,
+            mp::MARTIAL_DECLINED_GROWTH_TEXT,
         ]),
         "martialOfPair" => json!(mp::martial_of_pair(f(&a[0]) as usize, f(&a[1]) as usize).map(|p| p.id)),
         "martialEntity" => {
