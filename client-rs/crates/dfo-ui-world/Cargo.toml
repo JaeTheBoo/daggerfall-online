@@ -1,0 +1,16 @@
+[package]
+name = "dfo-ui-world"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "DFO Online's world screens beyond classic Daggerfall: the held map and its ink, the town and wild maps, the ether chart, the firmament, the fleet and naval windows, the gate and Elite Gate windows and the POI panels."
+
+[dependencies]
+dfo-assets = { path = "../dfo-assets" }
+dfo-ui = { path = "../dfo-ui" }
+dfo-intent = { path = "../dfo-intent" }
+
+[dev-dependencies]
+dfo-render = { path = "../dfo-render" }
+serde_json.workspace = true
+png = "0.18"

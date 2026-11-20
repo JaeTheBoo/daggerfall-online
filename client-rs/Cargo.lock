@@ -544,6 +544,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-ui-world"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-intent",
+ "dfo-render",
+ "dfo-ui",
+ "png",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-video"
 version = "0.1.0"
 dependencies = [
