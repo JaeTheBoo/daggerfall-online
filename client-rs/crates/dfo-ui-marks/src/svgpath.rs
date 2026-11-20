@@ -1,5 +1,5 @@
 //! SVG path data flattened to polygon rings, for the crate's drawn art (heraldry, the province map's marks): the
-//! commands the art uses (M L H V C A Z, absolute and relative), each subpath a ring of points. Curves are cut into
+//! commands the art uses (M L H V C Q A Z, absolute and relative), each subpath a ring of points. Curves are cut into
 //! short chords; a ring's fill follows dfo-ui-world's [`Canvas`](dfo_ui_world::canvas::Canvas) non-zero rule.
 
 use dfo_ui_world::canvas::Pt;
@@ -169,6 +169,20 @@ pub fn flatten(d: &str, f: &dyn Fn(Pt) -> Pt) -> Vec<Sub> {
                 }
                 pen = p3;
             }
+            'Q' => {
+                let v: Vec<f64> = (0..4).filter_map(|_| num(&mut i)).collect();
+                if v.len() < 4 {
+                    break;
+                }
+                let (p0, c1, p2) = (pen, (base.0 + v[0], base.1 + v[1]), (base.0 + v[2], base.1 + v[3]));
+                for k in 1..=STEPS {
+                    let t = k as f64 / STEPS as f64;
+                    let u = 1.0 - t;
+                    let (a, b, c) = (u * u, 2.0 * u * t, t * t);
+                    cur.push((a * p0.0 + b * c1.0 + c * p2.0, a * p0.1 + b * c1.1 + c * p2.1));
+                }
+                pen = p2;
+            }
             'A' => {
                 let v: Vec<f64> = (0..7).filter_map(|_| num(&mut i)).collect();
                 if v.len() < 7 {
@@ -211,5 +225,7 @@ mod tests {
         // and the curve ends where it says
         let c = flatten("M0 0 C10 0 10 10 20 10", &|p| (p.0 * 2.0, p.1));
         assert_eq!(*c[0].pts.last().unwrap(), (40.0, 10.0));
+        let q = flatten("M0 0 Q10 10 20 0", &|p| p);
+        assert_eq!((q[0].pts[8], *q[0].pts.last().unwrap()), ((10.0, 5.0), (20.0, 0.0)));
     }
 }
