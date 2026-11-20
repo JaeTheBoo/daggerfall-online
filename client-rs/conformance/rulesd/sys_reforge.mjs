@@ -261,10 +261,15 @@ const { enumerateFilledTraps } = await import(`${src}systems/mysticism.js`);
 const { stackKeyOf } = await import(`${src}net/realm/pieceBook.js`);
 const g = rulesdCases();
 const trap = (soul) => ({ group: 'MiscItems', templateIndex: 274, trappedSoulType: soul });
-for (let n = 0; n < 220; n++) {
+for (let n = 0; n < 240; n++) {
   const on = n % 4 !== 3;
   setPref(R.LOOT_RARITY_KEY, on);
   const p = payer();
+  // the last twenty pay from letters of credit ahead of the piece: the first is spent whole and leaves the pack
+  if (n >= 220) {
+    p.goldPieces = 0;
+    p.items.unshift({ group: 'UselessItems2', templateIndex: 275, value: 1 }, { group: 'UselessItems2', templateIndex: 275, value: 500000 });
+  }
   for (let k = Math.floor(r() * 4); k > 0; k--) p.items.splice(Math.floor(r() * (p.items.length + 1)), 0, trap(pick([3, 7, 0, 3])));
   p.items.forEach((it, i) => { if (r() < 0.95) it.uid = `e${i}`; });
   const at = pick(pieces(p).filter((i) => p.items[i].templateIndex !== 274));
