@@ -3,3 +3,4 @@
 // ---- systems A: quest, questlines, travel, map, item, spell, card, bounty, settings, roleplayRealismItems ----
 
 // ---- systems B: the rest of src/systems ----
+pub mod tamriel_fauna;
