@@ -55,6 +55,8 @@ pub mod port;
 pub mod rdb;
 pub mod rmb;
 pub mod sd;
+pub mod ship_refit;
+mod ship_refit_data;
 pub mod ships;
 pub mod skyrim;
 pub mod starfall;
