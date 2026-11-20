@@ -2,6 +2,8 @@
 //! models it lays. The rule part (the halls' law, rooms, picks) is not here: the server decides it.
 
 pub mod atmos;
+/// Each band's own dress, painted in code (egBandArt.js).
+pub mod band_art;
 pub mod fall;
 pub mod floors;
 pub mod ground;
