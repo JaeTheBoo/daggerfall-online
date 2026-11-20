@@ -50,6 +50,7 @@ export const TEX_PATHS = [
 export const TEX_FILES = ['textures/tx_hand.tga', 'textures/tx_hand.dds', 'textures/a.dds', 'bookart/x.bmp', 'textures/b.tga', 'textures/noext'];
 export const ACTOR_PATHS = ['meshes/base_anim_female.1st.nif', 'meshes\\xbase_anim.1st.nif', 'base.nif', 'meshes/a.kf', 'meshes/noext', 'm.x/y'];
 export const ACTOR_FILES = ['meshes/xbase_anim_female.1st.kf', 'xbase.kf', 'meshes/xa.kf', 'meshes/xnoext', 'meshes/xxbase_anim.1st.kf'];
+export const RES_FILES = ['meshes/tx_hand.nif', 'meshes/tx_a.tga', 'x/b.nif', 'meshes/b.tga'];
 const subsets = (files) => Array.from({ length: 1 << files.length }, (_, m) => files.filter((_, i) => m & (1 << i)));
 
 /** A TGA file: the 18-byte header, `id` bytes, the colour map, then `data`. */
@@ -128,7 +129,9 @@ function texturePart() {
   out.ext = TEX_PATHS.map((p) => T.changeExtension(T.normalizeVfsPath(p), 'dds'));
   out.correct = subsets(TEX_FILES).map((files) => TEX_PATHS.map((p) => T.correctTexturePath(p, (q) => files.includes(q))));
   out.actor = subsets(ACTOR_FILES).map((files) => ACTOR_PATHS.map((p) => T.correctActorModelPath(p, (q) => files.includes(q))));
+  out.resource = subsets(RES_FILES).map((files) => TEX_PATHS.map((p) => T.correctResourcePath(['meshes', 'x'], p, (q) => files.includes(q), 'nif')));
   out.wrap = [-1, 0, 1, 2, 3, 4, 7].map((c) => T.wrapModes(c));
+  out.consts = { top: T.TEXTURE_TOP_LEVEL, ext: T.TEXTURE_EXT, repeat: T.GL_REPEAT, clamp: T.GL_CLAMP_TO_EDGE };
   out.warning = img(T.warningImage());
   out.tga = tgaCases().map((b) => safe(() => img(T.decodeTga(b))));
   out.bmp = bmpCases().map((b) => safe(() => img(T.decodeBmp(b))));
@@ -395,7 +398,7 @@ function gpuPart() {
   const noSkin = { ...casesPiece(sk, false), batch: { positions: new Float32Array(3) } };
   const noSource = { ...asm.pieces.find((p) => p.kind === 'rigid'), source: null };
   const refusals = [[tooMany], [noSkin], [noSource], []].map((ps) => layoutCanon(G.skinLayout(ps)));
-  return { layout, stream, poses, cpu, same, refusals, row: G.SKIN_PAL_ROW, floats: [1, 2].map(G.skinStreamFloats) };
+  return { layout, stream, poses, cpu, same, refusals, row: G.SKIN_PAL_ROW, max: G.SKIN_MAX_INFLUENCES, staticFloats: G.SKIN_STATIC_FLOATS, floats: [1, 2].map(G.skinStreamFloats) };
 }
 
 // ---- the cloak ---------------------------------------------------------------------------------------------------
@@ -441,7 +444,12 @@ function cloakPart() {
     C.followCloak({ ...body(), pieces: body().pieces.filter((p) => !isCloak(p)) }, { isCloak, isGear }),
     C.followCloak(body(), { isCloak, isGear: () => false }),
   ];
-  return { samples, sheet: canonHash(sheet), cells: sheet.length, keys, stream: fnv(packed.stream), over, restOnly, fitted, same, gear, sources, moved, groups, poses, gpu, none };
+  const consts = {
+    clearance: C.CLOAK_CLEARANCE, push: C.CLOAK_PUSH_LIMIT, ease: C.CLOAK_EASE_RADIUS, hip: C.HIP_PITCH_LIMIT, slung: C.SLUNG_PITCH_LIMIT,
+    move: C.SLUNG_MOVE_LIMIT, step: C.SAMPLE_STEP, under: C.SLUNG_UNDER, follow: C.FOLLOW,
+    poses: C.CLOAK_FIT_POSES.map((t) => Object.entries(t).map(([name, [axis, deg]]) => [name, axis, deg])),
+  };
+  return { consts, samples, sheet: canonHash(sheet), cells: sheet.length, keys, stream: fnv(packed.stream), over, restOnly, fitted, same, gear, sources, moved, groups, poses, gpu, none };
 }
 
 export default function () {

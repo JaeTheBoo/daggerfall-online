@@ -35,11 +35,14 @@ pub fn js_number(v: f64) -> String {
     if v == 0.0 {
         return "0".into();
     }
-    let sci = format!("{:e}", v.abs());
-    let (mant, exp) = sci.split_once('e').unwrap();
-    let digits: String = mant.chars().filter(|c| *c != '.').collect();
-    let k = digits.len() as i32;
-    let n = exp.parse::<i32>().unwrap() + 1;
+    // ryu's shortest digits (serde_json prints with it) break 17-digit ties as V8 does; `{:e}` does not.
+    let text = serde_json::Number::from_f64(v.abs()).unwrap().to_string();
+    let (m, e) = text.split_once(['e', 'E']).map_or((text.as_str(), 0), |(m, e)| (m, e.parse::<i32>().unwrap()));
+    let point = m.find('.').unwrap_or(m.len()) as i32;
+    let all: String = m.chars().filter(|c| *c != '.').collect();
+    let lead = all.len() - all.trim_start_matches('0').len();
+    let digits = all.trim_start_matches('0').trim_end_matches('0');
+    let (k, n) = (digits.len() as i32, point - lead as i32 + e);
     let body = if k <= n && n <= 21 {
         format!("{digits}{}", "0".repeat((n - k) as usize))
     } else if 0 < n && n <= 21 {
@@ -122,6 +125,7 @@ mod tests {
             (0.000001, "0.000001"),
             (0.1f32 as f64, "0.10000000149011612"),
             (-2.25, "-2.25"),
+            (3.0326309204101562, "3.0326309204101562"),
             (f64::INFINITY, "null"),
         ] {
             assert_eq!(js_number(v), want, "{v}");

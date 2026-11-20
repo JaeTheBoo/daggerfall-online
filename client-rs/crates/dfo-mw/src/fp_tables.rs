@@ -2,10 +2,14 @@
 //! Morrowind's weapon types and their four columns (weapontype.cpp: short and long group, class, flags), the
 //! group fallback ladders (character.cpp), the attack key names, the movement and jump states, Daggerfall's
 //! weapons and materials against Morrowind's records, the animation source lists and their searches.
-use crate::anim::{anim_velocity, get_text_key_time, reset_clip, ClipKey, ClipOpts, ClipState, Track};
+use crate::anim::{
+    anim_velocity, clip_groups, collect_text_keys, extract_tracks, get_text_key_time, normalize_text_keys,
+    parse_anim_groups, reset_clip, AnimGroup, ClipKey, ClipOpts, ClipState, Track,
+};
+use crate::fp_records::{read_nif_header, NifHeader};
 use crate::fp_records::{Light, Weapon};
-use crate::nif::Ref;
-use crate::skin::{Skeleton, ACCUM_ROOT_NAMES};
+use crate::nif::{parse_nif, Ref, TextKey};
+use crate::skin::{accum_root_ref, track_binding, Skeleton, ACCUM_ROOT_NAMES};
 use serde::Serialize;
 use std::collections::{BTreeSet, HashMap, HashSet};
 
@@ -740,7 +744,7 @@ pub fn sources_velocity(sources: &[AnimSource], group: &str) -> f64 {
     };
     let mut velocity = source_velocity_of(Some(&sources[i]), group);
     let mut j = i as isize - 1;
-    while !(velocity > 1.0) && j >= 0 {
+    while (velocity.is_nan() || velocity <= 1.0) && j >= 0 {
         velocity = source_velocity_of(Some(&sources[j as usize]), group);
         j -= 1;
     }
@@ -789,4 +793,104 @@ pub fn clip_sweep_times(sources: &[&[ClipKey]], idle: Option<(f64, f64)>, per_cl
         }
     }
     out
+}
+
+/// trackBinding's answer: (matched bone and ref, unmatched tracks, untracked bones).
+pub type TrackBinding = (Vec<(String, Ref)>, Vec<String>, Vec<String>);
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct Channels {
+    pub rotation: i64,
+    pub translation: usize,
+    pub scale: usize,
+}
+
+/// One bone's track as the clip report lists it.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct TrackRow {
+    pub bone: String,
+    pub channels: Channels,
+    #[serde(rename = "rotationType")]
+    pub rotation_type: u32,
+    #[serde(rename = "translationType")]
+    pub translation_type: u32,
+    #[serde(rename = "startTime")]
+    pub start_time: f32,
+    #[serde(rename = "stopTime")]
+    pub stop_time: f32,
+    pub frequency: f32,
+    pub phase: f32,
+}
+
+/// What a .kf carries for one group: its header, keys, groups, the clip law's state and the legacy parse, its tracks
+/// (sorted by bone: the tracks are a map here) and, given a skeleton, which bones they drive.
+#[derive(Clone, Debug)]
+pub struct ClipReport {
+    pub header: NifHeader,
+    pub raw_keys: Vec<TextKey>,
+    pub keys: Vec<ClipKey>,
+    pub groups: Vec<String>,
+    pub group: String,
+    pub clip: Result<ClipState, String>,
+    pub loop_stop_finite: bool,
+    pub legacy: Option<AnimGroup>,
+    pub tracks: Vec<TrackRow>,
+    pub binding: Option<TrackBinding>,
+    pub accum_root: Option<Ref>,
+    pub track_map: HashMap<String, Track>,
+}
+
+pub fn clip_report(
+    kf_bytes: &[u8],
+    skeleton: Option<&Skeleton>,
+    group: &str,
+    opts: &ClipOpts,
+) -> Result<ClipReport, String> {
+    if kf_bytes.is_empty() {
+        return Err("no animation file - the archive carries no first-person .kf".into());
+    }
+    let nif = parse_nif(kf_bytes)?;
+    let raw_keys = collect_text_keys(&nif);
+    let keys = normalize_text_keys(&raw_keys);
+    let track_map = extract_tracks(&nif);
+    let clip = reset_clip(&keys, group, opts);
+    let legacy = parse_anim_groups(&raw_keys).into_iter().find(|(n, _)| n == group).map(|e| e.1);
+    let mut tracks: Vec<TrackRow> = track_map
+        .iter()
+        .map(|(bone, t)| TrackRow {
+            bone: bone.clone(),
+            channels: Channels {
+                rotation: if !t.rotation_keys.is_empty() {
+                    t.rotation_keys.len() as i64
+                } else if t.xyz_rotations.is_some() {
+                    -1
+                } else {
+                    0
+                },
+                translation: t.translations.keys.len(),
+                scale: t.scales.keys.len(),
+            },
+            rotation_type: t.rotation_type,
+            translation_type: t.translations.kind,
+            start_time: t.start_time,
+            stop_time: t.stop_time,
+            frequency: t.frequency,
+            phase: t.phase,
+        })
+        .collect();
+    tracks.sort_by(|a, b| a.bone.cmp(&b.bone));
+    Ok(ClipReport {
+        header: read_nif_header(kf_bytes),
+        groups: clip_groups(&keys),
+        group: group.into(),
+        loop_stop_finite: clip.as_ref().is_ok_and(|c| c.loop_stop_time.is_finite()),
+        clip,
+        legacy,
+        tracks,
+        binding: skeleton.map(|s| track_binding(s, &track_map)),
+        accum_root: skeleton.and_then(|s| accum_root_ref(s, &track_map)),
+        raw_keys,
+        keys,
+        track_map,
+    })
 }

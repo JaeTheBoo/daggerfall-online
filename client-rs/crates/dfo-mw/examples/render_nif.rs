@@ -29,7 +29,10 @@ impl Source {
             None => format!("{base}.dds"),
         };
         match self {
-            Source::Loose(dir) => std::fs::read(dir.join(&dds)).ok(),
+            // A meshes/ folder keeps its textures beside it, as src/assets/mw does.
+            Source::Loose(dir) => {
+                std::fs::read(dir.join(&dds)).or_else(|_| std::fs::read(dir.join("../textures").join(&dds))).ok()
+            }
             Source::Bsa(a) => a.get(&format!("textures/{dds}")).ok().map(<[u8]>::to_vec),
         }
     }

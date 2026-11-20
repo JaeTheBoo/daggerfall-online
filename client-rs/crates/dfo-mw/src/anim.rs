@@ -2,6 +2,7 @@
 //! inline-animated NIF or an external .kf, track sampling, and the clip law (OpenMW's TextKeyMap, Animation::reset,
 //! AnimState::shouldLoop and runAnimation's stepping). Display data only: the server decides what plays.
 use crate::jsmath::hypot;
+use crate::jsmath::v8math;
 use crate::keys::{sample_key_group, segment};
 use crate::nif::{key_type, Body, Key, KeyGroup, Nif, Ref, TextKey};
 use serde::Serialize;
@@ -195,16 +196,16 @@ fn slerp(a: Quat, b: Quat, u: f64) -> Quat {
         return out.map(|v| v / n);
     }
     let theta = dot.acos();
-    let s = theta.sin();
-    let wa = ((1.0 - u) * theta).sin() / s;
-    let wb = (u * theta).sin() / s;
+    let s = v8math::sin(theta);
+    let wa = v8math::sin((1.0 - u) * theta) / s;
+    let wb = v8math::sin(u * theta) / s;
     [0, 1, 2, 3].map(|i| wa * a[i] + wb * bw[i])
 }
 
 fn axis_quat(axis: usize, angle: f64) -> Quat {
     let h = angle / 2.0;
-    let mut q = [h.cos(), 0.0, 0.0, 0.0];
-    q[1 + axis] = h.sin();
+    let mut q = [v8math::cos(h), 0.0, 0.0, 0.0];
+    q[1 + axis] = v8math::sin(h);
     q
 }
 

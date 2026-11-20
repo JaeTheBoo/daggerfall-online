@@ -306,7 +306,7 @@ pub fn skin_layout(pieces: &[Piece]) -> Result<Layout, String> {
                 }
                 post_e[v] = post as i32;
                 // The CPU skin's collapse by its own test: live weights summing to none or less land on the post.
-                if fill[v] == 0 || !(wsum[v] > 0.0) {
+                if fill[v] == 0 || wsum[v].partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) {
                     for s in 0..fill[v] {
                         inf_w[v * SKIN_MAX_INFLUENCES + s] = 0.0;
                     }

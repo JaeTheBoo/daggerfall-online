@@ -4,6 +4,7 @@
 use dfo_mw::affine::{Affine, Mat3};
 use dfo_mw::canon::{canon_hash, fnv_f32};
 use dfo_mw::character::{bind_creature_model, bind_part, BindOpts};
+use dfo_mw::jsmath::v8math;
 use dfo_mw::mesh::FlattenOpts;
 use dfo_mw::nif::{parse_nif, Key, KeyGroup, KeyValue, Nif, VisKey};
 use dfo_mw::particles::{
@@ -37,6 +38,9 @@ impl Mulberry {
         (t ^ (t >> 14)) as f64 / 4294967296.0
     }
 }
+
+/// One particle step: dt, the clock, the emitter and the system placement.
+type Step<'a> = (f64, Option<f64>, Option<&'a Affine>, Option<&'a Affine>);
 
 fn hex(s: &str) -> Vec<u8> {
     (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap()).collect()
@@ -81,7 +85,7 @@ fn particle_run(desc: &ParticleDesc, seed: u32, k: &Consts) -> Value {
         "quota": sys.quota, "rate": sys.rate, "emitterToPs": sys.emitter_to_ps,
         "unsupported": sys.unsupported, "frozen": sys.frozen,
     }));
-    let steps: [(f64, Option<f64>, Option<&Affine>, Option<&Affine>); 10] = [
+    let steps: [Step; 10] = [
         (0.1, Some(0.0), None, None),
         (0.1, Some(0.1), None, None),
         (0.2, Some(0.3), None, None),
@@ -320,6 +324,31 @@ fn particle_and_effect_laws_match_the_js() {
         "flips": flips, "vis": vis,
     }));
     assert_eq!(got, fx["units"].as_str().unwrap());
+}
+
+#[test]
+fn maths_round_as_v8_does() {
+    let Some(fx) = skip_part("mw_fx") else { return };
+    let mut rng = Mulberry(7);
+    let pi = std::f64::consts::PI;
+    let mut xs = vec![0.0, -0.0, 1.0, -1.0, 0.5, pi / 4.0, pi / 2.0, pi, 3.0 * pi / 4.0, 1e-9, 1e-300, 709.0];
+    xs.extend([-745.0, 800.0, -800.0, f64::INFINITY, f64::NEG_INFINITY, f64::NAN]);
+    for scale in [1.0, 4.0, 30.0, 1000.0, 1e6] {
+        for _ in 0..400 {
+            xs.push((rng.next() - 0.5) * 2.0 * scale);
+        }
+    }
+    let mut unit: Vec<f64> = xs.iter().copied().filter(|x| x.abs() <= 1.0 || x.is_nan()).collect();
+    for _ in 0..400 {
+        unit.push((rng.next() - 0.5) * 2.0);
+    }
+    let map = |f: fn(f64) -> f64, v: &[f64]| v.iter().map(|&x| f(x)).collect::<Vec<_>>();
+    let atan2: Vec<f64> = xs.iter().enumerate().map(|(i, &y)| v8math::atan2(y, xs[(i * 7 + 3) % xs.len()])).collect();
+    let got = canon_hash(&json!({
+        "sin": map(v8math::sin, &xs), "cos": map(v8math::cos, &xs), "exp": map(v8math::exp, &xs),
+        "asin": map(v8math::asin, &unit), "atan2": atan2,
+    }));
+    assert_eq!(got, fx["maths"].as_str().unwrap());
 }
 
 fn eff(kind: i32, sub_type: Option<i32>) -> Option<DfEffect> {

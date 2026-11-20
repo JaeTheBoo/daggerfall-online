@@ -23,6 +23,7 @@ pub mod keys;
 pub mod mesh;
 pub mod nif;
 pub mod npc;
+pub mod partclock;
 pub mod particles;
 pub mod place;
 pub mod skin;

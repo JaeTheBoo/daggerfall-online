@@ -2,7 +2,7 @@
 // mwFirstPerson.js, mwItemMap.js) on a synthetic ESM written here (ours, no Morrowind data) and the repo's generated
 // MW fixtures. The ESM bytes and each case's spec ride in the JSON, so crates/dfo-mw/tests/fp.rs reads the same
 // inputs and matches the hashes.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { FIXTURES, TIMES } from './mw.mjs';
 import { fnv } from './_util.mjs';
@@ -10,12 +10,16 @@ import { canonHash } from './_canon.mjs';
 import * as FP from '../../../src/formats/morrowind/mwFirstPerson.js';
 import * as IM from '../../../src/formats/morrowind/mwItemMap.js';
 import { parseNif } from '../../../src/formats/morrowind/mwNifFile.js';
-import { buildSkeleton, accumRootRef, poseSkeleton } from '../../../src/formats/morrowind/mwSkin.js';
-import { collectTextKeys, normalizeTextKeys, extractTracks, clipGroups, sampleTrack, resetClip } from '../../../src/formats/morrowind/mwAnim.js';
+import { buildSkeleton, accumRootRef } from '../../../src/formats/morrowind/mwSkin.js';
+import { collectTextKeys, normalizeTextKeys, extractTracks, clipGroups, resetClip, sampleTrack } from '../../../src/formats/morrowind/mwAnim.js';
 import { nodeTransformOf } from '../../../src/formats/morrowind/mwCharacter.js';
 import { WEAPONS } from '../../../src/characters/weapons.js';
-import { retailSkeleton } from '../../../test/fixtures/mw/retailRig.mjs';
-import FACE_TABLE from '../../../src/formats/mwFaceTable.json' with { type: 'json' };
+import * as PC from '../../../src/formats/morrowind/mwPartClock.js';
+import { flattenNif } from '../../../src/formats/morrowind/mwNifMesh.js';
+import { ARMOR_MATERIAL } from '../../../src/systems/armorMaterials.js';
+import { ARMOR_ENUM } from '../../../src/combat/enemyEquipment.js';
+import { bowClip } from '../../../test/fixtures/mw/bowClip.mjs';
+import { creatureModel, creatureClip } from '../../../test/fixtures/mw/creatureRig.mjs';
 
 const file = (n) => new Uint8Array(readFileSync(join(FIXTURES, n)));
 const hex = (b) => Buffer.from(b).toString('hex');
@@ -297,4 +301,338 @@ function sources() {
     };
   });
   return { lists: canonHash(lists), searches: searches.map((s) => ({ ...s, keyTime: canonHash(s.keyTime), velocity: canonHash(s.velocity), sweep: canonHash(s.sweep), sweepIdle: canonHash(s.sweepIdle) })) };
+}
+
+// ---- the body-part law --------------------------------------------------------------------------------------------
+
+const RACES = ['fprace', 'breton', 'BRETON', 'argonian', 'nope'];
+const BODY_HAS = [null, ['meshes/b/breton_m_head_h04.nif'], ['meshes/breton_m_head_h04.nif', 'meshes/breton_m_head_h0411.nif', 'meshes/breton_m_head_h0423.nif', 'meshes/breton_m_hair_01.nif', 'meshes/breton_m_hair_0111.nif', 'meshes/breton_m_hair_widow.nif']];
+const ROW_OPTS = [
+  {},
+  { beast: true, faceIndex: 3 },
+  { faceIndex: 1, vampire: true },
+  { faceIndex: -7, walk: { head: 4, hair: null } },
+  { faceIndex: 2, faceMatch: { head: 'b_n_breton_m_head_02', hair: 'breton_m_hair_widow' }, faceTable: null },
+  { faceIndex: 0, ownHeads: true, has: 2 },
+  { faceIndex: 5, ownHeads: true, has: 1 },
+];
+
+function bodyLaw(parts) {
+  const out = [];
+  for (const race of RACES) {
+    for (const female of [false, true]) {
+      const rep = FP.armReport(parts, race, female);
+      out.push({
+        fp: canonHash([...FP.resolveBodyParts(parts, race, female, { firstPerson: true })]),
+        tp: canonHash([...FP.resolveBodyParts(parts, race, female)]),
+        report: canonHash(rep),
+        paths: canonHash(FP.armMeshPaths(rep)),
+        pools: BODY_HAS.map((h, i) => [false, true].map((own) => canonHash(FP.facePools(parts, race, female, { has: h && ((p) => BODY_HAS[i].includes(p)), own })))),
+        rows: ROW_OPTS.map((o) => canonHash(FP.playerBodyRows(parts, race, female, { ...o, has: o.has ? (p) => BODY_HAS[o.has].includes(p) : null }))),
+        vampire: canonHash(FP.vampireHeadRecord(parts, race, female)),
+        curated: [0, 1, 2, 3, 9].map((i) => FP.curatedAnswersFace(FP.facePools(parts, race, female), race, female, i)),
+      });
+    }
+  }
+  return { cases: out, werewolf: canonHash(FP.werewolfHeadRows(parts)) };
+}
+
+// ---- the arm assembly ---------------------------------------------------------------------------------------------
+
+const BOW_VARIANTS = { bow: {}, bowNoArrow: { arrow: false }, bowNoLimb: { limb: false } };
+const bowBytes = Object.fromEntries(Object.entries(BOW_VARIANTS).map(([k, o]) => [k, bowClip(o)]));
+const bytesOf = (n) => bowBytes[n] ?? file(n);
+
+/** Each case: a skeleton, its parts (a file name, and the arrow's pre-clip node in the bow's file), a .kf and times. */
+const ASM_CASES = [
+  { skel: 'armskel.nif', parts: [{ slot: 'hand', file: 'armhand.nif' }, { slot: 'upperarm', file: 'armcuff.nif' }], kf: 'armidle.kf' },
+  { skel: 'armskelx.nif', parts: [{ slot: 'hand', file: 'armhandx.nif' }, { slot: 'cuff', bones: ['Left Hand'], file: 'armcuffx.nif' }], kf: 'armidle.kf' },
+  { skel: 'armskel.nif', parts: [{ slot: 'hand', bones: ['right hand'], file: 'armmixed.nif' }, { slot: 'hand', file: 'armnameless.nif' }] },
+  { skel: 'armskel.nif', parts: [{ slot: 'hair', bones: ['left hand'], file: 'part.nif' }, { slot: 'chest', bones: ['Nope Bone'], file: 'part.nif' }, { slot: 'junk', file: 'armfp.esm' }] },
+  { skel: 'armfp.nif', parts: [{ slot: 'hand', file: 'armfphand.nif' }, { slot: 'forearm', file: 'armfparm.nif' }, { slot: 'weapon', bones: ['Weapon Bone'], file: 'weapon.nif' }], kf: 'armfpidle.kf' },
+  { skel: 'armfp.nif', parts: [{ slot: 'hand', file: 'armfphand.nif' }, { slot: 'weapon', bones: ['Weapon Bone Left'], file: 'bow' }, { slot: 'arrow', bones: ['Weapon Bone Left'], file: 'arrow.nif', ammo: true, preClip: { file: 'bow', node: 'ArrowBone' } }], kf: 'armfpweapon.kf', clocks: true },
+  { skel: 'armfp.nif', parts: [{ slot: 'weapon', bones: ['Weapon Bone Left'], file: 'bowNoArrow' }, { slot: 'arrow', bones: ['Weapon Bone Left'], file: 'arrow.nif', ammo: true, preClip: { file: 'bowNoArrow', node: 'ArrowBone' } }, { slot: 'shield', bones: ['Left Hand'], file: 'bow' }], clocks: true },
+  { skel: 'armfp.nif', parts: [{ slot: 'weapon', bones: ['Weapon Bone'], file: 'bowNoLimb' }, { slot: 'weapon', bones: ['Weapon Bone'], file: 'boneoffset.nif' }], clocks: true },
+  { skel: 'armskelw.nif', parts: [{ slot: 'weapon', file: 'weapon.nif' }, { slot: 'hand', file: 'armhand.nif' }], kf: 'armidle.kf' },
+];
+const CLOCK_TIMES = [0, 0.4, 0.55, 0.7, 0.9, 1, 5];
+
+function partOf(spec) {
+  const p = { slot: spec.slot, bytes: bytesOf(spec.file) };
+  if (spec.bones) p.bones = spec.bones;
+  if (spec.ammo) p.ammo = true;
+  if (spec.preClip) {
+    const nif = parseNif(bytesOf(spec.preClip.file));
+    p.preClip = { nif, node: spec.preClip.node };
+    p.preTransform = nodeTransformOf(nif, spec.preClip.node);
+  }
+  return p;
+}
+
+/** An assembly's whole state after a pose, hashed: the rows, every piece's buffers, the bounds, the effects. */
+function asmState(asm) {
+  return {
+    rows: canonHash(FP.armPieceRows(asm.pieces)),
+    positions: asm.pieces.map((p) => fnv(p.positions)),
+    normals: asm.pieces.map((p) => (p.normals ? fnv(p.normals) : null)),
+    sources: asm.pieces.map((p) => (p.source ? fnv(p.source) : null)),
+    boxes: canonHash(asm.pieces.map((p) => p.box ?? null)),
+    bounds: canonHash(asm.bounds),
+  };
+}
+
+async function assemblies() {
+  const out = [];
+  for (const c of ASM_CASES) {
+    const asm = await FP.assembleFirstPersonArm({ skeletonBytes: file(c.skel), parts: c.parts.map(partOf) });
+    const res = { ok: asm.ok, error: asm.error ?? null, notes: asm.notes ?? [], effects: (asm.effects ?? []).length };
+    if (!asm.ok) {
+      out.push(res);
+      continue;
+    }
+    res.rest = asmState(asm);
+    res.camera = FP.firstPersonCameraRef(asm.skeleton);
+    res.mask = [...FP.blendMaskBones(asm.skeleton)].sort();
+    res.poses = [];
+    if (c.kf) {
+      const tracks = extractTracks(parseNif(file(c.kf)));
+      const accumRoot = accumRootRef(asm.skeleton, tracks);
+      for (const t of TIMES) {
+        FP.poseAssembly(asm, { sampleTrack, tracks, time: t, accumRoot, neckPitch: t / 3, neckAim: 0.5, neckOffset: FP.sneakOffset(t > 1, 10) });
+        res.poses.push(asmState(asm));
+      }
+      const times = FP.clipSweepTimes([], { startTime: 0, stopTime: 2 }, { perClip: 5 });
+      res.union = canonHash(FP.clipUnionBounds(asm, (t) => FP.poseAssembly(asm, { sampleTrack, tracks, time: t, accumRoot }), times));
+      const rest = FP.poseAssembly(asm).bounds;
+      if (rest) {
+        const map = FP.frontViewMapper(rest, 320, 240, 8);
+        res.mapper = canonHash(asm.pieces.flatMap((p) => [map(p.positions[0], p.positions[1], p.positions[2])]));
+      }
+    }
+    if (c.clocks) {
+      res.clocks = [];
+      for (const t of CLOCK_TIMES) {
+        const moved = FP.posePartClocks(asm, t, { frameTime: t * 2 });
+        FP.poseAssembly(asm, { time: t });
+        res.clocks.push({ moved, state: asmState(asm), gens: asm.pieces.map((p) => p.sourceGen ?? 0) });
+      }
+      res.clocks.push({ moved: FP.posePartClocks(asm, 0.7, { slots: new Set(['shield']) }) });
+    }
+    out.push(res);
+  }
+  return out;
+}
+
+async function creatures() {
+  const out = {};
+  for (const [name, o] of Object.entries({ plain: {}, normals: { normals: true }, noTriBip: { withTriBip: false, normals: true } })) {
+    const bytes = creatureModel(o);
+    const asm = await FP.assembleCreature({ modelBytes: bytes });
+    const res = { ok: asm.ok, error: asm.error ?? null, notes: asm.notes ?? [], dropped: asm.dropped ?? [], effects: (asm.effects ?? []).length, rest: asmState(asm), poses: [] };
+    const tracks = extractTracks(parseNif(creatureClip()));
+    for (const t of [0, 1.5, 2.35, 2.5, 4]) {
+      FP.poseAssembly(asm, { sampleTrack, tracks, time: t, accumRoot: accumRootRef(asm.skeleton, tracks) });
+      res.poses.push(asmState(asm));
+    }
+    out[name] = { bytes: hex(bytes), ...res };
+  }
+  out.clip = hex(creatureClip());
+  out.junk = (await FP.assembleCreature({ modelBytes: file('armfp.esm') })).ok;
+  return out;
+}
+
+// ---- the part clock -----------------------------------------------------------------------------------------------
+
+function partClock(nif) {
+  const pc = PC.partClockOf(nif);
+  const ix = (r) => nif.records.indexOf(r);
+  const names = [...new Set(nif.records.map((r) => r?.name).filter((n) => typeof n === 'string' && n))];
+  const res = { names, tracks: [...pc.tracks.keys()].map(ix), morphs: [...pc.morphs.keys()].map(ix), animated: pc.animated };
+  const times = [...TIMES, ...CLOCK_TIMES];
+  res.nodes = canonHash(names.map((n) => times.map((t) => [PC.nodeClockAt(nif, n, t, t + 1), PC.nodeAffineAt(nif, n, t, t + 1)])));
+  let batches = [];
+  try {
+    batches = flattenNif(nif);
+  } catch {
+    batches = [];
+  }
+  res.batches = batches.map((b) => ({
+    moves: PC.batchMoves(nif, b),
+    poses: times.map((t) => {
+      const out = new Float32Array(b.positions.length);
+      const nrm = b.normals ? new Float32Array(b.normals.length) : null;
+      const ok = PC.posePartBatch(nif, b, t, out, nrm, t + 0.25);
+      return ok ? [fnv(out), nrm ? fnv(nrm) : null] : false;
+    }),
+  }));
+  return res;
+}
+
+function partClocks() {
+  const out = {};
+  for (const name of readdirSync(FIXTURES).sort()) {
+    if (!name.endsWith('.nif') && !name.endsWith('.kf')) continue;
+    let nif;
+    try {
+      nif = parseNif(file(name));
+    } catch {
+      continue;
+    }
+    out[name] = partClock(nif);
+  }
+  for (const n of Object.keys(bowBytes)) out[n] = partClock(parseNif(bowBytes[n]));
+  out.clockFor = [[0, 1, 2], [0x20, 1, 2], [0x21, 3, 4], [0x10, 5, 6]].map(([f, v, t]) => PC.clockFor(f, v, t));
+  return out;
+}
+
+// ---- the item map -------------------------------------------------------------------------------------------------
+
+const GARMENTS = ['Short Shirt', 'Long Shirt', 'Plain Robes', 'Casual Pants', 'Shoes', 'Short Skirt', 'Sash', 'Casual Cloak', 'Nope'];
+const EQUIP = ['Head', 'RightArm', 'LeftArm', 'ChestArmor', 'Gloves', 'LegsArmor', 'Feet', 'RightHand', 'LeftHand', 'ChestClothes', 'LegsClothes', 'Cloak1', 'Cloak2'];
+const EQUIP_SLOTS = Object.fromEntries(EQUIP.map((k, i) => [k, i]));
+const LOADOUTS = [
+  {},
+  { Head: [107, 0x0200], ChestArmor: [102, 0x0201], Gloves: [103, 0x0201], Feet: [108, 0x0200], LeftHand: [110, 0x0200], RightHand: [113, 0] },
+  { ChestClothes: [214, 0, 2], LegsClothes: [151, 0, 1], Feet: [147, 0, 3], Cloak1: [154, 0, 2], RightArm: [106, 0x0200], LeftArm: [105, 0x0200] },
+  { ChestArmor: [102, 0x0207], LegsArmor: [104, 0x0201], Head: [107, 0x0201], LeftHand: [112, 0x0200], ChestClothes: [215, 0, 9] },
+  { ChestClothes: [146, 0, 1], LegsClothes: [153, 0, 4], Cloak1: [155, 0, 7], Cloak2: [191, 0, 1], Feet: [149, 0, 0] },
+  { ChestArmor: [520, 0x0203], LegsArmor: [516, 0x0201], Gloves: [525, 0x0201], Head: [522, 0x0209] },
+];
+const SKIN_ROWS = [
+  { slot: 'chest', bones: ['chest'] },
+  { slot: 'hand', bones: ['left hand', 'right hand'] },
+  { slot: 'forearm', bones: ['left forearm', 'right forearm'] },
+  { slot: 'upperarm', bones: ['left upper arm', 'right upper arm'] },
+  { slot: 'foot', bones: ['left foot', 'right foot'] },
+  { slot: 'knee', bones: ['left knee'] },
+  { slot: 'groin', bones: ['groin'] },
+  { slot: 'neck', bones: [] },
+];
+const slotsOf = (l) => EQUIP.map((k) => (l[k] ? { templateIndex: l[k][0], material: l[k][1], dye: l[k][2] ?? undefined } : null));
+
+function itemMap(rr) {
+  const clothing = [];
+  for (const name of GARMENTS) {
+    for (const dye of [null, 0, 2, 9, 12]) {
+      for (const tier of [null, 0, 2, 3]) {
+        for (const pick of [null, 0, 1, 5]) {
+          clothing.push(IM.mwClothingRecord(rr.clothes, name, { dye, colourOf: dye === 12 ? null : colourOf, tier, pick }));
+        }
+      }
+    }
+  }
+  const armorCases = [];
+  for (const tmpl of [...Object.values(ARMOR_ENUM), 515, 520, 525, 526, 99]) {
+    for (const m of [...Object.values(ARMOR_MATERIAL), 12345]) armorCases.push([tmpl, m]);
+  }
+  const armor = armorCases.map(([t, m]) => IM.mwArmorRecords(rr.armors, t, m));
+  const worn = [];
+  for (const l of LOADOUTS) {
+    const pieces = IM.dfWornEquipment(slotsOf(l), EQUIP_SLOTS, ARMOR_ENUM);
+    const cases = [];
+    for (const female of [false, true]) {
+      for (const beast of [false, true]) {
+        for (const helmStyle of [undefined, 'open']) {
+          const args = { pieces, armors: rr.armors, clothes: rr.clothes, bodyPool: rr.parts, female, colourOf, helmStyle, beast, beastWear: beast && helmStyle ? { feet: 'bare', helm: 'refuse' } : IM.BEAST_WEAR_WORN };
+          const w = IM.composeWornArmor(args);
+          cases.push([canonHash(w), canonHash(IM.fpWornAdds(w.adds)), canonHash(IM.composeWornModest(args, false)), canonHash(IM.shadowSkinRows(SKIN_ROWS, w.shadows).map((r) => [r.slot, r.bones]))]);
+        }
+      }
+    }
+    worn.push({ pieces: canonHash(pieces), armor: canonHash(IM.dfWornArmor(slotsOf(l), EQUIP_SLOTS, ARMOR_ENUM)), cases });
+  }
+  const robe = IM.werewolfRobeOf(rr.clothes);
+  const pickWeapon = (ws, t, m) => FP.pickWeaponRecord(ws, t, m);
+  return {
+    armorCases,
+    loadouts: LOADOUTS,
+    skinRows: SKIN_ROWS,
+    coverage: canonHash(IM.itemMapCoverage()),
+    clothing: canonHash(clothing),
+    armor: canonHash(armor),
+    worn,
+    robe: canonHash(robe),
+    robeGroup: [false, true].map((f) => {
+      if (!robe) return null;
+      const g = IM.firstPersonPartGroup(robe, rr.parts, f);
+      return canonHash([g.adds, g.reserved]);
+    }),
+    tiers: ['common_shirt', 'Expensive_x', 'extravagant_', 'exquisite', 'mod_shirt', ''].map(IM.clothingTierOf),
+    report: [
+      canonHash(IM.mwItemReport(rr.armors)),
+      canonHash(IM.mwItemReport(rr.armors, { weapons: rr.weapons, clothes: rr.clothes, colourOf, pickWeapon })),
+    ],
+  };
+}
+
+// ---- the small readers --------------------------------------------------------------------------------------------
+
+async function inspector() {
+  const out = {};
+  const recs = FP.extractArmRecords(syntheticEsm());
+  out.isArm = [recs, { ...recs, version: 5 }, { ...recs, statics: null }, { ...recs, gmst: null }, null, 7, {}].map((r) => FP.isArmRecords(r));
+  out.isArmJson = FP.isArmRecords(JSON.parse(JSON.stringify(recs)));
+  out.skeletons = {};
+  for (const n of ['armskel.nif', 'armskelx.nif', 'armskelw.nif', 'armskelcam.nif', 'armfp.nif', 'armfp.esm']) {
+    const r = await FP.skeletonReport(file(n));
+    out.skeletons[n] = r.ok ? { boneCount: r.boneCount, names: r.names, required: canonHash(FP.checkRequiredBones(r)) } : { ok: false, stage: r.stage };
+  }
+  out.previews = {};
+  for (const n of ['armhand.nif', 'armcuff.nif', 'part.nif', 'bowmesh.nif', 'armfpidle.kf', 'armfp.esm', 'skinned.nif']) {
+    const r = await FP.parseMeshForPreview(file(n));
+    out.previews[n] = r.ok ? canonHash({ ...r, shapes: r.shapes.map((s) => ({ ...s, positions: fnv(s.positions), indices: fnv(s.indices) })) }) : { ok: false, stage: r.stage };
+  }
+  out.clips = {};
+  const skel = buildSkeleton(parseNif(file('armfp.nif')));
+  for (const n of ['armfpidle.kf', 'armfpweapon.kf', 'armfpmove.kf', 'armidle.kf', 'armfp.esm']) {
+    for (const group of ['Idle', 'idle', 'WeaponOneHand', 'BowAndArrow', 'Nope']) {
+      for (const sk of [null, skel]) {
+        const r = await FP.clipReport({ kfBytes: file(n), skeleton: sk, group });
+        out.clips[`${n}|${group}|${sk ? 1 : 0}`] = r.ok
+          ? canonHash({
+            header: r.header,
+            rawKeys: r.rawKeys,
+            keys: r.keys,
+            groups: r.groups,
+            group: r.group,
+            clip: r.clip.ok ? { ...r.clip, ok: undefined } : { error: r.clip.reason },
+            loopStopFinite: r.loopStopFinite,
+            legacy: r.legacy,
+            tracks: r.tracks.slice().sort((a, b) => (a.bone < b.bone ? -1 : a.bone > b.bone ? 1 : 0)),
+            binding: r.binding ? { ...r.binding, unmatchedTracks: r.binding.unmatchedTracks.slice().sort() } : null,
+            accumRoot: r.accumRoot,
+          })
+          : { ok: false };
+      }
+    }
+  }
+  out.empty = (await FP.clipReport({ kfBytes: new Uint8Array(0) })).ok;
+  return out;
+}
+
+export default async function () {
+  const esm = syntheticEsm();
+  const rr = FP.extractArmRecords(esm);
+  const armfp = file('armfp.esm');
+  const armparts = file('armparts.esm');
+  return {
+    esm: hex(esm),
+    badEsm: hex(badEsm()),
+    spec: { times: TIMES, clockTimes: CLOCK_TIMES, asmCases: ASM_CASES, races: RACES, bodyHas: BODY_HAS, rowOpts: ROW_OPTS, garments: GARMENTS, types: TYPES, groupSets: GROUP_SETS, bases: BASES, kfSets: KF_SETS, hasSets: HAS_SETS },
+    weaponsTable: WEAPONS_TABLE,
+    records: records(esm),
+    armfpRecords: records(armfp),
+    armpartsRecords: records(armparts),
+    bad: { clothes: err(() => FP.clothingRecords(badEsm())), armors: err(() => FP.armorRecords(badEsm())), extract: err(() => FP.extractArmRecords(badEsm())) },
+    tables: tables(),
+    picks: picks(rr),
+    sources: sources(),
+    body: { synthetic: bodyLaw(rr.parts), armfp: bodyLaw(FP.bodyParts(armfp)), armparts: bodyLaw(FP.bodyParts(armparts)) },
+    assemblies: await assemblies(),
+    creatures: await creatures(),
+    bows: Object.fromEntries(Object.entries(bowBytes).map(([k, b]) => [k, hex(b)])),
+    partClocks: partClocks(),
+    items: itemMap(rr),
+    inspector: await inspector(),
+  };
 }

@@ -4,13 +4,17 @@
 //! pose (poseSkeleton, the first-person neck's RotateController, then each piece placed in graph space).
 use crate::affine::{mat33_mul, Affine, Mat3};
 use crate::anim::Track;
-use crate::character::{attachment_transform, bind_part, BindOpts, BoundEffect};
+use crate::character::{attachment_transform, bind_creature_model, bind_part, BindOpts, BoundEffect, OnNode};
 use crate::fp_records::{map_set, BodyPart};
 use crate::fp_tables::{shape_matches_bone, FP_NECK_BONE};
 use crate::jsmath::hypot3;
-use crate::mesh::{Batch, Material};
-use crate::nif::{parse_nif, Ref};
+use crate::jsmath::v8math;
+use crate::mesh::{flatten_nif, Batch, FlattenOpts, Material};
+use crate::nif::{parse_nif, Nif, Ref};
 use crate::npc::part_bones;
+use crate::partclock::{
+    batch_moves, clock_for, node_affine_at, node_clock_at, part_clock_of, pose_part_batch, PartClock,
+};
 use crate::place::{hang_affine, place_at_bone, place_normals_at_bone, Hang};
 use crate::skin::{
     build_skeleton, inject_skeleton_nodes, pose_skeleton, skeleton_space_matrices, skin_batch, Pose, Skeleton,
@@ -20,6 +24,7 @@ use crate::skintransfer::{fit_lift, lift_batch, source_skin, transfer_skin, Skin
 use serde::Serialize;
 use serde_json::Value;
 use std::collections::HashMap;
+use std::sync::Arc;
 
 /// The four parts allowed to fall back to a third-person mesh in first person (rule 3).
 pub const ARM_PARTS: [&str; 4] = ["hand", "wrist", "forearm", "upperarm"];
@@ -501,7 +506,7 @@ fn transpose33(m: &Mat3) -> Mat3 {
 /// The rotation of a rotation-times-uniform-scale 3x3: the scale divided out (f32), unchanged at unit scale.
 pub fn rotation_of(m: &Mat3) -> Mat3 {
     let s = hypot3(m[0] as f64, m[3] as f64, m[6] as f64);
-    if !(s > 1e-8) || (s - 1.0).abs() < 1e-6 {
+    if s.is_nan() || s <= 1e-8 || (s - 1.0).abs() < 1e-6 {
         return *m;
     }
     m.map(|v| (v as f64 / s) as f32)
@@ -509,7 +514,7 @@ pub fn rotation_of(m: &Mat3) -> Mat3 {
 
 /// A turn about -X by `rad` (the neck controller's axis).
 pub fn rot_neg_x(rad: f64) -> Mat3 {
-    let (c, s) = (rad.cos() as f32, rad.sin() as f32);
+    let (c, s) = (v8math::cos(rad) as f32, v8math::sin(rad) as f32);
     [1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c]
 }
 
@@ -576,7 +581,7 @@ fn invert33(m: &Mat3) -> Option<[f64; 9]> {
     let big_b = -(d * i - f * g);
     let big_c = d * h - e * g;
     let det = a * big_a + b * big_b + c * big_c;
-    if !(det.abs() > 1e-12) {
+    if det.is_nan() || det.abs() <= 1e-12 {
         return None;
     }
     let k = 1.0 / det;
@@ -663,6 +668,38 @@ pub struct Piece {
     pub indices: Vec<u16>,
     pub normals: Option<Vec<f32>>,
     pub bbox: Option<Bounds>,
+    /// A weapon slot's rigid piece: its file and batch, so its own controllers can move it on the weapon clock.
+    pub clip: Option<PartClip>,
+    /// A piece hung under a node of another file (the arrow under the bow's ArrowBone), so that node can move it.
+    pub pre_clip: Option<PreClip>,
+    /// The clock value the piece was last posed at by its own controllers.
+    pub clock_at: Option<f64>,
+    /// Bumped each time the piece's source moves, so a GPU stream knows to re-stream it.
+    pub source_gen: u32,
+}
+
+#[derive(Clone, Debug)]
+pub struct PartClip {
+    pub nif: Arc<Nif>,
+    pub clock: Arc<PartClock>,
+    pub batch: Batch,
+}
+
+/// The file and node a piece hangs under, and the piece's own vertices before that node's chain.
+#[derive(Clone, Debug)]
+pub struct PreClip {
+    pub nif: Arc<Nif>,
+    pub clock: Arc<PartClock>,
+    pub node: String,
+    pub local: Vec<f32>,
+    pub local_normals: Option<Vec<f32>>,
+}
+
+/// What a part names for its pre-clip: the parsed file and the node it hangs under.
+#[derive(Clone, Debug)]
+pub struct PreClipSpec {
+    pub nif: Arc<Nif>,
+    pub node: String,
 }
 
 /// A rigid part's particle system, placed as its rigid shapes are.
@@ -705,6 +742,7 @@ pub struct FpPart {
     pub inherit_offset_from: Option<String>,
     pub skin_from: Option<Vec<SkinSource>>,
     pub fit_to: Option<String>,
+    pub pre_clip: Option<PreClipSpec>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -729,6 +767,8 @@ pub struct FpAssembly {
     pub mats: Option<HashMap<Ref, Affine>>,
     pub time: f64,
     pub cpu_skinned: bool,
+    /// A creature model's "Tri Bip" shapes left out.
+    pub dropped: Vec<String>,
 }
 
 fn posed_normals(batch: &Batch) -> Option<Vec<f32>> {
@@ -760,6 +800,10 @@ fn skinned_piece(slot: &str, bone: Option<String>, batch: Batch, colors: bool) -
         bone_offset: None,
         bbox: None,
         batch: Some(batch),
+        clip: None,
+        pre_clip: None,
+        clock_at: None,
+        source_gen: 0,
     }
 }
 
@@ -781,6 +825,8 @@ pub fn bind_parts_into(asm: &mut FpAssembly, parts: &[FpPart]) {
                 continue;
             }
         };
+        let nif = Arc::new(nif);
+        let mut clock: Option<Arc<PartClock>> = None;
         let mut took_nameless = false;
         let pieces_before = asm.pieces.len();
         let mut shape_census: Option<Vec<String>> = None;
@@ -879,6 +925,18 @@ pub fn bind_parts_into(asm: &mut FpAssembly, parts: &[FpPart]) {
                     bound.bone_offset
                 };
                 for batch in &bound.attached {
+                    let clip = WEAPON_CLOCK_SLOTS.contains(&part.slot.as_str()).then(|| PartClip {
+                        nif: nif.clone(),
+                        clock: clock.get_or_insert_with(|| Arc::new(part_clock_of(&nif))).clone(),
+                        batch: batch.clone(),
+                    });
+                    let pre_clip = part.pre_clip.as_ref().map(|c| PreClip {
+                        nif: c.nif.clone(),
+                        clock: Arc::new(part_clock_of(&c.nif)),
+                        node: c.node.clone(),
+                        local: batch.positions.clone(),
+                        local_normals: batch.normals.clone(),
+                    });
                     let normals = posed_normals(batch);
                     let source_normals = match (&normals, &batch.normals) {
                         (Some(_), Some(n)) => Some(apply_pre_normals(n, part.pre_transform.as_ref())),
@@ -904,6 +962,10 @@ pub fn bind_parts_into(asm: &mut FpAssembly, parts: &[FpPart]) {
                         indices: batch.indices.clone(),
                         normals,
                         bbox: None,
+                        clip,
+                        pre_clip,
+                        clock_at: None,
+                        source_gen: 0,
                     });
                 }
                 for desc in &bound.effects {
@@ -1150,6 +1212,298 @@ pub fn pose_assembly(asm: &mut FpAssembly, o: &PoseOpts) {
     asm.pose = Some(pose);
     asm.mats = Some(mats);
     asm.time = o.time;
+}
+
+/// The slots whose own controllers run on the weapon clock: the weapon, and the arrow instanced under it.
+pub const WEAPON_CLOCK_SLOTS: [&str; 2] = ["weapon", "arrow"];
+
+/// applyPre into the piece's own buffer.
+fn write_pre(positions: &[f32], pre: &Affine, out: &mut [f32]) {
+    let a = pre.a.map(|v| v as f64);
+    let mut v = 0;
+    while v + 2 < positions.len() && v + 2 < out.len() {
+        let (x, y, z) = (positions[v] as f64, positions[v + 1] as f64, positions[v + 2] as f64);
+        out[v] = (a[0] * x + a[1] * y + a[2] * z + pre.t[0]) as f32;
+        out[v + 1] = (a[3] * x + a[4] * y + a[5] * z + pre.t[1]) as f32;
+        out[v + 2] = (a[6] * x + a[7] * y + a[8] * z + pre.t[2]) as f32;
+        v += 3;
+    }
+}
+
+fn write_pre_normals(normals: &[f32], pre: &Affine, out: &mut [f32]) {
+    let a = pre.a.map(|v| v as f64);
+    let mut v = 0;
+    while v + 2 < normals.len() && v + 2 < out.len() {
+        let (x, y, z) = (normals[v] as f64, normals[v + 1] as f64, normals[v + 2] as f64);
+        let nx = a[0] * x + a[1] * y + a[2] * z;
+        let ny = a[3] * x + a[4] * y + a[5] * z;
+        let nz = a[6] * x + a[7] * y + a[8] * z;
+        let h = hypot3(nx, ny, nz);
+        let len = if h == 0.0 || h.is_nan() { 1.0 } else { h };
+        out[v] = (nx / len) as f32;
+        out[v + 1] = (ny / len) as f32;
+        out[v + 2] = (nz / len) as f32;
+        v += 3;
+    }
+}
+
+/// Before a pose, every rigid piece of `slots` whose file's controllers move it is re-posed at `value`, and a piece
+/// hung under another file's node takes that node where the clock has it. A piece whose clock reads the time it was
+/// last posed at stands. Answers how many pieces moved.
+pub fn pose_part_clocks(asm: &mut FpAssembly, value: f64, frame_time: f64, slots: &[&str]) -> usize {
+    let mut moved = 0;
+    for p in &mut asm.pieces {
+        if p.kind != PieceKind::Rigid || !slots.contains(&p.slot.as_str()) {
+            continue;
+        }
+        if let Some(pc) = p.pre_clip.take() {
+            let t = node_clock_at(&pc.nif, &pc.clock, &pc.node, value, frame_time);
+            if let Some(t) = t.filter(|t| p.clock_at != Some(*t)) {
+                let pre =
+                    node_affine_at(&pc.nif, &pc.clock, &pc.node, t, t).expect("a node with a clock has an affine");
+                if let Some(src) = p.source.as_mut() {
+                    write_pre(&pc.local, &pre, src);
+                }
+                if let (Some(sn), Some(ln)) = (p.source_normals.as_mut(), pc.local_normals.as_ref()) {
+                    write_pre_normals(ln, &pre, sn);
+                }
+                p.clock_at = Some(t);
+                p.source_gen += 1;
+                moved += 1;
+            }
+            p.pre_clip = Some(pc);
+        } else if let Some(c) = p.clip.as_ref().filter(|c| batch_moves(&c.clock, &c.batch)) {
+            let t = clock_for(c.batch.anim_flags, value, frame_time);
+            if p.clock_at == Some(t) {
+                continue;
+            }
+            let mut src = p.source.take().unwrap_or_default();
+            pose_part_batch(&c.nif, &c.clock, &c.batch, t, &mut src, p.source_normals.as_deref_mut(), t);
+            p.source = Some(src);
+            p.clock_at = Some(t);
+            p.source_gen += 1;
+            moved += 1;
+        }
+    }
+    moved
+}
+
+/// A creature: its model is its skeleton and its body at once, bound by bind_creature_model (skinned shapes by
+/// their bones, each rigid shape on its own node through the inverse of that node's rest), then posed at rest.
+pub fn assemble_creature(model_bytes: &[u8]) -> Result<FpAssembly, String> {
+    let nif = parse_nif(model_bytes)?;
+    let skeleton = build_skeleton(&nif);
+    let bound = bind_creature_model(&skeleton, &nif)?;
+    let mut asm = FpAssembly { skeleton, cpu_skinned: true, dropped: bound.dropped, ..Default::default() };
+    if !bound.missing_bones.is_empty() {
+        let names: Vec<String> = bound.missing_bones.iter().map(|b| format!("\"{b}\"")).collect();
+        asm.notes.push(format!(
+            "creature: its skin names no node {} - those influences are skipped (rule 40)",
+            names.join(", ")
+        ));
+    }
+    for batch in bound.skinned {
+        asm.pieces.push(skinned_piece("creature", None, batch, true));
+    }
+    for OnNode { item: batch, attach_ref, pre } in bound.rigid {
+        let normals = posed_normals(&batch);
+        let source_normals = match (&normals, &batch.normals) {
+            (Some(_), Some(n)) => Some(apply_pre_normals(n, pre.as_ref())),
+            _ => None,
+        };
+        asm.pieces.push(Piece {
+            slot: "creature".into(),
+            bone: None,
+            kind: PieceKind::Rigid,
+            mirrored: false,
+            tag: None,
+            hang: None,
+            batch: None,
+            source: Some(apply_pre(&batch.positions, pre.as_ref())),
+            source_normals,
+            attach_ref: Some(attach_ref),
+            bone_offset: None,
+            uvs: batch.uvs.clone(),
+            colors: batch.colors.clone(),
+            material: Some(batch.material.clone()),
+            shape: (!batch.name.is_empty()).then(|| batch.name.clone()),
+            positions: vec![0.0; batch.positions.len()],
+            indices: batch.indices.clone(),
+            normals,
+            bbox: None,
+            clip: None,
+            pre_clip: None,
+            clock_at: None,
+            source_gen: 0,
+        });
+    }
+    for OnNode { item: desc, attach_ref, pre } in bound.effects {
+        asm.effects.push(EffectPiece {
+            slot: "creature".into(),
+            bone: None,
+            mirrored: false,
+            tag: None,
+            hang: None,
+            attach_ref: Some(attach_ref),
+            bone_offset: None,
+            pre,
+            desc,
+        });
+    }
+    asm.ok = !asm.pieces.is_empty();
+    if asm.ok {
+        pose_assembly(&mut asm, &PoseOpts::default());
+    } else {
+        asm.error = Some("the creature model has no shape to draw".into());
+    }
+    Ok(asm)
+}
+
+/// The draw mapper's bounds over a whole clip: the assembly posed at each time and the bounds unioned.
+pub fn clip_union_bounds(
+    asm: &mut FpAssembly,
+    pose_at: &mut dyn FnMut(&mut FpAssembly, f64),
+    times: &[f64],
+) -> Option<Bounds> {
+    let mut acc: Option<Bounds> = None;
+    for &t in times {
+        pose_at(asm, t);
+        let Some(b) = asm.bounds else { continue };
+        acc = Some(match acc {
+            None => b,
+            Some(a) => Bounds {
+                min_x: js_min(a.min_x, b.min_x),
+                min_y: js_min(a.min_y, b.min_y),
+                min_z: js_min(a.min_z, b.min_z),
+                max_x: js_max(a.max_x, b.max_x),
+                max_y: js_max(a.max_y, b.max_y),
+                max_z: js_max(a.max_z, b.max_z),
+            },
+        });
+    }
+    acc
+}
+
+/// Math.min and Math.max: NaN wins.
+fn js_min(a: f64, b: f64) -> f64 {
+    if a.is_nan() || b.is_nan() {
+        f64::NAN
+    } else {
+        a.min(b)
+    }
+}
+fn js_max(a: f64, b: f64) -> f64 {
+    if a.is_nan() || b.is_nan() {
+        f64::NAN
+    } else {
+        a.max(b)
+    }
+}
+
+/// A uniform-scale front view (x across, z up and flipped for a canvas) fitted into a w x h box.
+pub fn front_view_mapper(b: &Bounds, w: f64, h: f64, pad: f64) -> impl Fn(f64, f64, f64) -> [f64; 2] {
+    let span_x = js_max(b.max_x - b.min_x, 1e-6);
+    let span_z = js_max(b.max_z - b.min_z, 1e-6);
+    let scale = js_min((w - pad * 2.0) / span_x, (h - pad * 2.0) / span_z);
+    let cx = (b.min_x + b.max_x) / 2.0;
+    let cz = (b.min_z + b.max_z) / 2.0;
+    move |x, _y, z| [w / 2.0 + (x - cx) * scale, h / 2.0 - (z - cz) * scale]
+}
+
+/// What a skeleton file carries: its node count and names, asked with the binder's own lower-cased lookup.
+#[derive(Clone, Debug)]
+pub struct SkeletonReport {
+    pub bone_count: usize,
+    pub names: Vec<String>,
+    pub skeleton: Skeleton,
+}
+impl SkeletonReport {
+    pub fn has(&self, name: &str) -> bool {
+        self.skeleton.by_name.contains_key(&name.to_lowercase())
+    }
+}
+
+pub fn skeleton_report(bytes: &[u8]) -> Result<SkeletonReport, String> {
+    let skeleton = build_skeleton(&parse_nif(bytes)?);
+    let names = skeleton.nodes.iter().map(|n| n.name.clone()).filter(|n| !n.is_empty()).collect();
+    Ok(SkeletonReport { bone_count: skeleton.nodes.len(), names, skeleton })
+}
+
+/// The bones a first-person arm needs (rule 5), plus the two weapon bones and the three blend-mask roots.
+pub const FP_REQUIRED_BONES: [(&str, &str); 13] = [
+    ("Left Hand", "hand, left side"),
+    ("Right Hand", "hand, right side"),
+    ("Left Wrist", "wrist, left side"),
+    ("Right Wrist", "wrist, right side"),
+    ("Left Forearm", "forearm, left side"),
+    ("Right Forearm", "forearm, right side"),
+    ("Left Upper Arm", "upper arm, left side"),
+    ("Right Upper Arm", "upper arm, right side"),
+    ("Weapon Bone", "every weapon type except the bow"),
+    ("Weapon Bone Left", "the BOW, and only the bow (rule 8)"),
+    ("Bip01 Spine1", "blend mask: Torso (rule 9)"),
+    ("Bip01 L Clavicle", "blend mask: LeftArm"),
+    ("Bip01 R Clavicle", "blend mask: RightArm"),
+];
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct RequiredBone {
+    pub name: &'static str,
+    pub why: &'static str,
+    pub present: bool,
+}
+
+/// Which required bones this skeleton carries; nothing for a skeleton that would not read.
+pub fn check_required_bones(report: Option<&SkeletonReport>) -> Vec<RequiredBone> {
+    let Some(r) = report else { return vec![] };
+    FP_REQUIRED_BONES.iter().map(|&(name, why)| RequiredBone { name, why, present: r.has(name) }).collect()
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct PreviewShape {
+    pub positions: Vec<f32>,
+    pub indices: Vec<u16>,
+    pub skinned: bool,
+    pub vertices: usize,
+    pub triangles: usize,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct MeshPreview {
+    pub shapes: Vec<PreviewShape>,
+    pub vertices: usize,
+    pub triangles: usize,
+    #[serde(rename = "skinnedShapes")]
+    pub skinned_shapes: usize,
+    pub bounds: Option<Bounds>,
+}
+
+/// A mesh read for a preview, or the stage that refused it ("parse", "flatten", "geometry") and why.
+pub fn parse_mesh_for_preview(bytes: &[u8]) -> Result<MeshPreview, (&'static str, String)> {
+    let nif = parse_nif(bytes).map_err(|e| ("parse", e))?;
+    let (batches, _) = flatten_nif(&nif, &FlattenOpts::default()).map_err(|e| ("flatten", e))?;
+    let shapes: Vec<PreviewShape> = batches
+        .into_iter()
+        .map(|b| PreviewShape {
+            vertices: b.positions.len() / 3,
+            triangles: b.indices.len() / 3,
+            skinned: b.skinned && b.skin.is_some(),
+            positions: b.positions,
+            indices: b.indices,
+        })
+        .filter(|s| s.vertices > 0 && s.triangles > 0)
+        .collect();
+    if shapes.is_empty() {
+        return Err(("geometry", "parsed, but it carries no drawable geometry".into()));
+    }
+    let bounds = mesh_bounds(&shapes.iter().map(|s| s.positions.as_slice()).collect::<Vec<_>>());
+    Ok(MeshPreview {
+        vertices: shapes.iter().map(|s| s.vertices).sum(),
+        triangles: shapes.iter().map(|s| s.triangles).sum(),
+        skinned_shapes: shapes.iter().filter(|s| s.skinned).count(),
+        bounds,
+        shapes,
+    })
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]

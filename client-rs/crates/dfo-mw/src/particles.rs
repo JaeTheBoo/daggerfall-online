@@ -9,7 +9,7 @@
 use crate::affine::{
     affine_apply, affine_mul, affine_of, compose, mat33_apply, Affine, World, AFFINE_IDENTITY, WORLD_IDENTITY,
 };
-use crate::jsmath::hypot3;
+use crate::jsmath::{hypot3, v8math};
 use crate::keys::sample_key_group;
 use crate::mesh::{flatten_nif, resolve_material, vertex_color_mode, EffectBundle, FlattenOpts, Material};
 use crate::nif::{Body, Key, KeyGroup, KeyValue, Nif, Ref};
@@ -341,8 +341,7 @@ pub fn particle_system_of(nif: &Nif, bundle: &EffectBundle) -> Option<ParticleDe
             Body::ParticleSystem(c) => Some((nif.get(r)?.kind.clone(), c)),
             _ => None,
         })
-        .filter(|(_, c)| c.ctl.flags & CONTROLLER_FLAG_ACTIVE != 0)
-        .last();
+        .rfind(|(_, c)| c.ctl.flags & CONTROLLER_FLAG_ACTIVE != 0);
     let (ctrl_kind, ctrl) = ctrl?;
     let data = nif.get(shape.data);
     // The particle colour is the vertex colour: resolved as though the geometry had vertex colours.
@@ -514,8 +513,8 @@ pub fn interp_color_key(group: &KeyGroup, time: f64) -> [f64; 4] {
 
 /// `(Quat(vdir, Y) * Quat(hdir, Z)) * (0, 0, 1)`: +Z turned about Y by the vertical angle, then about Z.
 pub fn shoot_direction(hdir: f64, vdir: f64) -> [f64; 3] {
-    let (x1, y1, z1) = (vdir.sin(), 0.0, vdir.cos());
-    let (ch, sh) = (hdir.cos(), hdir.sin());
+    let (x1, y1, z1) = (v8math::sin(vdir), 0.0, v8math::cos(vdir));
+    let (ch, sh) = (v8math::cos(hdir), v8math::sin(hdir));
     [x1 * ch - y1 * sh, x1 * sh + y1 * ch, z1]
 }
 
@@ -805,7 +804,7 @@ impl<'a> ParticleSystem<'a> {
                     if decay != 0.0 {
                         let dist =
                             (dir[0] * (q[0] - pos[0]) + dir[1] * (q[1] - pos[1]) + dir[2] * (q[2] - pos[2])).abs();
-                        dec = (-decay * dist).exp();
+                        dec = v8math::exp(-decay * dist);
                     }
                     let k = *force as f64 * dt * dec * GRAVITY_MAGIC;
                     let w = turn(dir);
@@ -813,7 +812,7 @@ impl<'a> ParticleSystem<'a> {
                 } else {
                     let diff = [pos[0] - q[0], pos[1] - q[1], pos[2] - q[2]];
                     let len = hypot3(diff[0], diff[1], diff[2]);
-                    let dec = if decay != 0.0 { (-decay * len).exp() } else { 1.0 };
+                    let dec = if decay != 0.0 { v8math::exp(-decay * len) } else { 1.0 };
                     let n = if len > 0.0 { [diff[0] / len, diff[1] / len, diff[2] / len] } else { [0.0; 3] };
                     let k = *force as f64 * dt * dec * GRAVITY_MAGIC;
                     let w = turn(n);

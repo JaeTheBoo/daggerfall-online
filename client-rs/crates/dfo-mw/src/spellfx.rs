@@ -2,6 +2,7 @@
 //! Daggerfall effect is drawn as the Morrowind effect nearest it, and the magic effects' records (MGEF) name the
 //! casting, bolt, hit and area meshes, the particle texture and the bolt's light. A look only: what a spell does is
 //! Daggerfall's, unchanged. Not carried, as in the JS: VFX_Multiple (a bolt of several effects is the first one's).
+use crate::jsmath::v8math;
 use serde::Serialize;
 use std::collections::HashMap;
 
@@ -381,9 +382,9 @@ pub fn bolt_attitude(dir: [f64; 3]) -> [f32; 9] {
     let l = crate::jsmath::hypot3(dir[0], dir[1], dir[2]);
     let l = if l == 0.0 || l.is_nan() { 1.0 } else { l };
     let d = [dir[0] / l, dir[1] / l, dir[2] / l];
-    let yaw = d[0].atan2(d[1]);
-    let pitch = -(crate::particles::js_max(-1.0, crate::particles::js_min(1.0, d[2]))).asin();
-    let (cy, sy, cp, sp) = (yaw.cos(), yaw.sin(), pitch.cos(), pitch.sin());
+    let yaw = v8math::atan2(d[0], d[1]);
+    let pitch = -v8math::asin(crate::particles::js_max(-1.0, crate::particles::js_min(1.0, d[2])));
+    let (cy, sy, cp, sp) = (v8math::cos(yaw), v8math::sin(yaw), v8math::cos(pitch), v8math::sin(pitch));
     let rz = [cy, sy, 0.0, -sy, cy, 0.0, 0.0, 0.0, 1.0];
     let rx = [1.0, 0.0, 0.0, 0.0, cp, sp, 0.0, -sp, cp];
     let mut o = [0.0f32; 9];
@@ -399,6 +400,6 @@ pub fn bolt_attitude(dir: [f64; 3]) -> [f32; 9] {
 pub const BOLT_SPIN_PER_S: f64 = std::f64::consts::PI * 2.0;
 pub fn bolt_spin(seconds: f64) -> [f32; 9] {
     let a = -seconds * BOLT_SPIN_PER_S;
-    let (c, s) = (a.cos(), a.sin());
+    let (c, s) = (v8math::cos(a), v8math::sin(a));
     [c, 0.0, s, 0.0, 1.0, 0.0, -s, 0.0, c].map(|v| v as f32)
 }

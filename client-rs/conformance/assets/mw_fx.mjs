@@ -526,6 +526,22 @@ function unitRuns() {
   return canonHash({ ct, shots, collide, colours, affs, bill, uv, flips, vis });
 }
 
+/** Math.sin, cos, exp, atan2 and asin over the ranges the effects feed them, and their edges. */
+function mathRuns() {
+  const rolls = mulberry32(7);
+  const xs = [0, -0, 1, -1, 0.5, Math.PI / 4, Math.PI / 2, Math.PI, 3 * Math.PI / 4, 1e-9, 1e-300, 709, -745, 800, -800, Infinity, -Infinity, NaN];
+  for (const scale of [1, 4, 30, 1000, 1e6]) for (let i = 0; i < 400; i++) xs.push((rolls() - 0.5) * 2 * scale);
+  const unit = xs.filter((x) => !(Math.abs(x) > 1));
+  for (let i = 0; i < 400; i++) unit.push((rolls() - 0.5) * 2);
+  return canonHash({
+    sin: xs.map(Math.sin),
+    cos: xs.map(Math.cos),
+    exp: xs.map(Math.exp),
+    asin: unit.map(Math.asin),
+    atan2: xs.map((y, i) => Math.atan2(y, xs[(i * 7 + 3) % xs.length])),
+  });
+}
+
 function spellRuns() {
   const grid = [];
   for (let type = 0; type < 48; type++)
@@ -622,6 +638,7 @@ export default function () {
       BASES: BASES.map((b) => [...b]),
     },
     units: unitRuns(),
+    maths: mathRuns(),
     spells: spellRuns(),
   };
 }

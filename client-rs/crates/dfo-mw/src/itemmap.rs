@@ -736,7 +736,8 @@ pub fn own_outfit_for(id: &str) -> Option<Outfit> {
     let pair = |parts: &[&str]| -> Vec<String> {
         parts.iter().flat_map(|p| [format!("right {p}"), format!("left {p}")]).collect()
     };
-    let rows: [(i32, &[&str], &[&str], &[&str]); 11] = [
+    type Row<'a> = (i32, &'a [&'a str], &'a [&'a str], &'a [&'a str]);
+    let rows: [Row; 11] = [
         (381, &["groin"], &[], &[]),
         (382, &["groin"], &[], &[]),
         (383, &["groin"], &[], &[]),
@@ -929,6 +930,7 @@ fn bones_of(row: &ArmoPart) -> Vec<String> {
 }
 
 /// One record's part references, claimed at one priority (never-traps: each miss is a note).
+#[allow(clippy::too_many_arguments)]
 fn compose_refs(
     rec_id: &str,
     parts: &[PartRef],
@@ -1111,7 +1113,7 @@ pub fn compose_worn_armor(a: &ComposeArgs) -> WornComposition {
                     notes.push(format!("outfit {}: a second outfit - the first ({first}) is the one drawn", o.id));
                     continue;
                 }
-                let prio = (1 << 1) + 0;
+                let prio = 1 << 1;
                 let add = WornAdd {
                     slot: format!("outfit ({})", o.id),
                     part_name: Some("outfit".into()),
@@ -1486,10 +1488,13 @@ fn rgb(c: [u8; 3]) -> Option<[f64; 3]> {
     Some(c.map(|v| v as f64))
 }
 
+/// The report's weapon pick: the records, a Morrowind weapon type and a material name.
+pub type PickWeapon<'a> = &'a dyn Fn(&[Weapon], i32, &str) -> Option<Weapon>;
+
 /// What the report reads beside the armour: the weapon records and the pick, the clothes, a colour sampler.
 pub struct ReportArgs<'a> {
     pub weapons: Option<&'a [Weapon]>,
-    pub pick_weapon: Option<&'a dyn Fn(&[Weapon], i32, &str) -> Option<Weapon>>,
+    pub pick_weapon: Option<PickWeapon<'a>>,
     pub clothes: Option<&'a [Clothing]>,
     pub armor_colour: Option<ColourOf<'a, Armor>>,
     pub weapon_colour: Option<ColourOf<'a, Weapon>>,
@@ -1591,6 +1596,164 @@ pub fn mw_item_report(armors: &[Armor], o: &ReportArgs) -> Vec<ReportRow> {
     }
     rows
 }
+
+/// Daggerfall's weapon templates (src/characters/weapons.js WEAPONS), in the table's order.
+pub const WEAPONS: [(&str, i32); 19] = [
+    ("Dagger", 113),
+    ("Tanto", 114),
+    ("Staff", 115),
+    ("Shortsword", 116),
+    ("Wakazashi", 117),
+    ("Broadsword", 118),
+    ("Saber", 119),
+    ("Longsword", 120),
+    ("Katana", 121),
+    ("Claymore", 122),
+    ("Dai_Katana", 123),
+    ("Mace", 124),
+    ("Flail", 125),
+    ("Warhammer", 126),
+    ("Battle_Axe", 127),
+    ("War_Axe", 128),
+    ("Short_Bow", 129),
+    ("Long_Bow", 130),
+    ("Arrow", 131),
+];
+/// Daggerfall's weapon materials (src/characters/weapons.js WEAPON_MATERIALS), in the table's order.
+pub const WEAPON_MATERIALS: [(&str, i32); 11] = [
+    ("None", -1),
+    ("Iron", 0),
+    ("Steel", 1),
+    ("Silver", 2),
+    ("Elven", 3),
+    ("Dwarven", 4),
+    ("Mithril", 5),
+    ("Adamantium", 6),
+    ("Ebony", 7),
+    ("Orcish", 8),
+    ("Daedric", 9),
+];
+/// The port's own weapons that carry their own mesh (src/characters/ownModels/ownWeaponModels.js OWN_MW_MODELS).
+pub const OWN_MW_MODELS: [(i32, &str, &str); 2] =
+    [(560, "Dwarven Thunderlock", "thunderlock.nif"), (562, "Dwarven Pistolet", "pistolet.nif")];
+/// The cloak's paintings, one mesh each (ownClothingModels.js CLOAK_PAINTINGS).
+pub const CLOAK_PAINTINGS: [&str; 8] = ["blue", "grey", "red", "dark_brown", "purple", "light_brown", "white", "green"];
+/// The weapon rows kept as sprites rather than mapped, each with its reason.
+pub const DECLARED_SPRITE_WEAPONS: [(&str, &str); 1] =
+    [("Arrow", "ammunition - drawn by the bow\u{2019}s own attachArrow, never in the hand")];
+
+/// One combination of the coverage census: mapped, a sprite (with its reason), the port's own model, or UNMAPPED.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct CoverageRow {
+    pub kind: &'static str,
+    pub item: String,
+    pub material: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub via: Option<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reason: Option<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub own: Option<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub index: Option<i32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub model: Option<String>,
+}
+
+fn cov(kind: &'static str, item: String, material: &str, via: Option<&'static str>) -> CoverageRow {
+    CoverageRow { kind, item, material: material.into(), via, reason: None, own: None, index: None, model: None }
+}
+
+/// Every weapon template x material, armour template x material, mod template x material and wearable garment
+/// answers mapped, sprite or own; anything else is UNMAPPED, so a census pin fails on it.
+pub fn item_map_coverage() -> Vec<CoverageRow> {
+    let mut out = vec![];
+    for (index, name, model) in OWN_MW_MODELS {
+        out.push(CoverageRow {
+            index: Some(index),
+            model: Some(model.into()),
+            ..cov("own", name.into(), "n/a", Some("ownWeaponModels"))
+        });
+    }
+    let materials = || WEAPON_MATERIALS.iter().filter(|(_, m)| *m != -1);
+    for (w_name, _) in WEAPONS {
+        for (m_name, _) in materials() {
+            if let Some((_, reason)) = DECLARED_SPRITE_WEAPONS.iter().find(|(n, _)| *n == w_name) {
+                out.push(CoverageRow { reason: Some(reason), ..cov("sprite", w_name.into(), m_name, None) });
+            } else if df_to_mw_weapon_has(w_name) {
+                out.push(cov("mapped", w_name.into(), m_name, Some("weapon")));
+            } else {
+                out.push(cov("UNMAPPED", w_name.into(), m_name, None));
+            }
+        }
+    }
+    let own_row = |item: String, m_name: &str, via: &'static str, tmpl: i32, own: &OwnArmor| CoverageRow {
+        own: Some("ownArmorModels"),
+        index: Some(tmpl),
+        model: Some(own_models_of(own).join(" + ")),
+        ..cov("own", item, m_name, Some(via))
+    };
+    for (a_name, tmpl) in ARMOR_ENUM {
+        for (m_name, m) in ARMOR_MATERIAL.iter().filter(|(_, m)| *m != -1) {
+            if let Some(own) = own_armor_model_for(tmpl, *m) {
+                out.push(own_row(a_name.into(), m_name, "armor", tmpl, &own));
+                continue;
+            }
+            let has_row = armor_row_of(tmpl).is_some();
+            let has_mat = armor_chain(m_name).is_some();
+            if has_row && has_mat {
+                out.push(cov("mapped", a_name.into(), m_name, Some("armor")));
+            } else {
+                out.push(cov("UNMAPPED", a_name.into(), m_name, None));
+            }
+        }
+    }
+    for index in crate::fp_tables::MOD_WEAPON_TEMPLATES {
+        for (m_name, _) in materials() {
+            let kind = if crate::fp_tables::mod_weapon_to_mw(index).is_some() { "mapped" } else { "UNMAPPED" };
+            out.push(cov(kind, format!("template {index}"), m_name, Some("mod weapon")));
+        }
+    }
+    for index in MOD_ARMOR_TEMPLATES {
+        for (m_name, m) in ARMOR_MATERIAL.iter().filter(|(_, m)| *m != -1) {
+            if let Some(own) = own_armor_model_for(index, *m) {
+                out.push(own_row(format!("template {index}"), m_name, "mod armor", index, &own));
+                continue;
+            }
+            let ok = armor_row_of(index).is_some() && armor_chain(m_name).is_some();
+            out.push(cov(
+                if ok { "mapped" } else { "UNMAPPED" },
+                format!("template {index}"),
+                m_name,
+                Some("mod armor"),
+            ));
+        }
+    }
+    for (idx, name) in CLOTHING_NAME {
+        let item = format!("{name} ({idx})");
+        if CLOAK_NAMES.contains(&name) {
+            let model = CLOAK_PAINTINGS.iter().map(|p| format!("cloak_{p}.nif")).collect::<Vec<_>>().join(" + ");
+            out.push(CoverageRow {
+                own: Some("ownClothingModels"),
+                index: Some(idx),
+                model: Some(model),
+                ..cov("own", item, "any dye", Some("clothing"))
+            });
+        } else if clothing_row(name).is_some() {
+            out.push(cov("mapped", item, "any dye", Some("clothing")));
+        } else {
+            out.push(cov("UNMAPPED", item, "any dye", None));
+        }
+    }
+    out
+}
+
+fn df_to_mw_weapon_has(name: &str) -> bool {
+    DF_TO_MW_WEAPON.iter().any(|(n, _)| *n == name)
+}
+
+/// A mod's armour templates (MOD_ARMOR_ROWS' keys), each against the classic row of its shape.
+pub const MOD_ARMOR_TEMPLATES: [i32; 12] = [515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526];
 
 #[cfg(test)]
 mod tests {

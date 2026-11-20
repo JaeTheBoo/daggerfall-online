@@ -12,6 +12,7 @@
 use crate::affine::{Affine, Mat3};
 use crate::gpuskin::{attach_of, Affine64, Assembly, Piece, PieceKind};
 use crate::jsmath::hypot3;
+use crate::jsmath::v8math;
 use crate::nif::Ref;
 use crate::place::{place_at_bone, place_normals_at_bone};
 use crate::skin::{quat_to_mat33, skeleton_space_matrices, skin_batch, Local, Pose, Skeleton, GRAPH_ROOT};
@@ -246,7 +247,7 @@ fn inv3(m: &[f64; 9]) -> [f64; 9] {
 
 fn axis_rotation(axis: char, deg: f64) -> [f64; 9] {
     let a = (deg * std::f64::consts::PI) / 180.0;
-    let (c, s) = (a.cos(), a.sin());
+    let (c, s) = (v8math::cos(a), v8math::sin(a));
     match axis {
         'x' => [1.0, 0.0, 0.0, 0.0, c, -s, 0.0, s, c],
         'y' => [c, 0.0, s, 0.0, 1.0, 0.0, -s, 0.0, c],
@@ -745,7 +746,7 @@ pub struct GearRow {
 /// Every point of `set` turned about the bone's translation `t` by `deg` about the rig's x; `visit` false stops.
 fn each_turned(set: &[Vec<f32>], t: &[f64; 3], deg: f64, visit: &mut dyn FnMut(f64, f64, f64) -> bool) -> bool {
     let a = (deg * std::f64::consts::PI) / 180.0;
-    let (c, s) = (a.cos(), a.sin());
+    let (c, s) = (v8math::cos(a), v8math::sin(a));
     for q in set {
         for v in (0..q.len() / 3).map(|v| v * 3) {
             let dy = q[v + 1] as f64 - t[1];
@@ -757,6 +758,9 @@ fn each_turned(set: &[Vec<f32>], t: &[f64; 3], deg: f64, visit: &mut dyn FnMut(f
     }
     true
 }
+
+/// A gear group's move: (rotation, move, how, by, deg).
+type GearMove = (Option<[f64; 9]>, [f64; 3], &'static str, f64, f64);
 
 /// Fit 2: stowed gear against the cloak, at rest, a bone's pieces as one. None when the body wears no cloak.
 pub fn fit_stowed_gear(asm: &mut Assembly, o: &GearOpts) -> Option<Vec<GearRow>> {
@@ -806,8 +810,7 @@ pub fn fit_stowed_gear(asm: &mut Assembly, o: &GearOpts) -> Option<Vec<GearRow>>
         let bone = asm.pieces[pieces[0]].bone.clone();
         let t = at.t;
         let mut reached = false;
-        // (rotation, move, how, by, deg)
-        let mut mv: Option<(Option<[f64; 9]>, [f64; 3], &'static str, f64, f64)> = None;
+        let mut mv: Option<GearMove> = None;
         if slung {
             // Over the cloak: back until the whole of it is behind the sheet's back, turned first within the limit to
             // lie along the cloak's fall; the least move back, a tie to the smaller turn (0, 1, -1, 2, -2 ...).
@@ -876,7 +879,7 @@ pub fn fit_stowed_gear(asm: &mut Assembly, o: &GearOpts) -> Option<Vec<GearRow>>
                     Some(s) => {
                         reached = true;
                         // A NaN compares false and goes on, as `y < s + clearance` does in the JS.
-                        !(y < s + clearance)
+                        y.partial_cmp(&(s + clearance)) != Some(std::cmp::Ordering::Less)
                     }
                 })
             };
@@ -1143,7 +1146,7 @@ fn rotation_of(wx: f64, wy: f64, wz: f64) -> [f64; 9] {
     if t < 1e-12 {
         return [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0];
     }
-    let (x, y, z, c, s) = (wx / t, wy / t, wz / t, t.cos(), t.sin());
+    let (x, y, z, c, s) = (wx / t, wy / t, wz / t, v8math::cos(t), v8math::sin(t));
     let v = 1.0 - c;
     [
         c + x * x * v,

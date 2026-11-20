@@ -633,6 +633,27 @@ pub fn extract_arm_records(bytes: &[u8], gmst: &[&str]) -> Result<ArmRecords, St
     Ok(out)
 }
 
+/// Is this a record set this build reads: its version, every list present, a GMST object? A stored set of another
+/// version, or a torn one, is re-extracted.
+pub fn is_arm_records(r: &Value) -> bool {
+    let Some(o) = r.as_object() else { return false };
+    o.get("version").and_then(Value::as_f64) == Some(ARM_RECORDS_VERSION as f64)
+        && ["parts", "races", "armors", "clothes", "weapons", "lights", "magicEffects", "statics", "creatures"]
+            .iter()
+            .all(|k| o.get(*k).is_some_and(Value::is_array))
+        && o.get("gmst").is_some_and(|g| g.is_object() || g.is_array())
+}
+
+/// The first-person skeletons the reference asks for, by actor; the last is only the name an old rig hardcoded.
+pub const FP_SKELETONS: [(&str, &str); 6] = [
+    ("meshes/xbase_anim.1st.nif", "male, non-beast"),
+    ("meshes/base_anim_female.1st.nif", "female"),
+    ("meshes/base_animkna.1st.nif", "beast (Khajiit, Argonian)"),
+    ("meshes/wolf/skin.1st.nif", "werewolf"),
+    ("meshes/xbase_anim.1st.kf", "first-person animation source"),
+    ("meshes/base_anim.1st.nif", "THE NAME THE REVERTED RIG HARDCODED"),
+];
+
 /// A Morrowind BSA's directory (bsafile.cpp): offsets are made absolute, names normalised to slash and lower case.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct BsaIndex {
