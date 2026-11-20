@@ -668,6 +668,8 @@ version = "0.1.0"
 dependencies = [
  "dfo-intent",
  "dfo-items",
+ "dfo-loot",
+ "dfo-realm",
  "dfo-travel",
  "dfo-wire",
  "futures-util",
@@ -677,6 +679,7 @@ dependencies = [
  "serde_json",
  "tokio",
  "tokio-tungstenite",
+ "unicode-segmentation",
  "url",
 ]
 

@@ -15,6 +15,7 @@ pub mod backoff;
 pub mod gate;
 pub mod gs;
 pub mod gs_hosts;
+pub mod hud_events;
 pub mod identity;
 pub mod intent;
 pub mod js;
