@@ -15,6 +15,7 @@ pub mod cfa;
 pub mod cifrci;
 pub mod class;
 pub mod cstr;
+pub mod derived_texture;
 pub mod faction;
 pub mod flats;
 pub mod flc;
