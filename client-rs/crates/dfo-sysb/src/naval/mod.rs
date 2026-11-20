@@ -3,6 +3,7 @@
 pub mod cache_gold;
 pub mod captain_tree;
 pub mod crew_trade;
+pub mod ether_crossing;
 pub mod hold_lots;
 pub mod naval_raiders;
 pub mod naval_ram;
