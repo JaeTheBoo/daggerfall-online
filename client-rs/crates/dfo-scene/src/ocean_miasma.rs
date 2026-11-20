@@ -99,7 +99,7 @@ impl Miasma {
 
     /// Age and move every puff by `dt` seconds, drop the spent, then emit the frame's share.
     pub fn step(&mut self, dt: f64, roll: &mut dyn FnMut() -> f64) {
-        if !(dt > 0.0) {
+        if dt.is_nan() || dt <= 0.0 {
             return;
         }
         self.particles.retain_mut(|q| {
