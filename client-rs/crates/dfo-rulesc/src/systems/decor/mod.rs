@@ -2,3 +2,5 @@
 //! catalogue store and the stranded things).
 
 pub mod rooms;
+// decorPack.js: the owner's own things' doors, their pure part
+pub mod pack;
