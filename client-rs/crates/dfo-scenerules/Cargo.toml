@@ -11,7 +11,14 @@ dfo-motor = { path = "../dfo-motor" }
 dfo-items = { path = "../dfo-items" }
 # format_message: the ICU subset `t` speaks (English), for every window line
 dfo-actors = { path = "../dfo-actors" }
+# the raid feed (raidingParties.js, raidKinds.js), the renown curve, the guild law and the dialog hotkeys
+dfo-events = { path = "../dfo-events" }
+dfo-netrest = { path = "../dfo-netrest" }
+dfo-society = { path = "../dfo-society" }
+dfo-sysa = { path = "../dfo-sysa" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]
+# the hotkeys' words, in the automap tips' test
+dfo-sysa = { path = "../dfo-sysa" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
