@@ -105,24 +105,26 @@ impl Ground {
     ) -> Result<Ground, String> {
         let town_pixel =
             longitude_latitude_to_map_pixel(loc.map_table_data.longitude as i32, loc.map_table_data.latitude as i32);
-        Ground::stamped(arena2, town_pixel, loc, blocks, own, town)
+        Ground::stamped(arena2, town_pixel, loc, blocks, own, false, town)
     }
 
     /// As `new`, on world pixel `town_pixel`: `loc` gives only the town's blocks and its type (a place past the Bay
-    /// is a row the world host makes up, as the JS stamps it).
+    /// is a row the world host makes up, as the JS stamps it). A capital's slice (`capital`) flattens its whole grid,
+    /// as terrainTiles.js setLocationTiles gives a capital the pixel's rect and not its stamped tiles' bounds.
     pub fn stamped(
         arena2: &Path,
         town_pixel: (i32, i32),
         loc: &Location,
         blocks: &BlocksFile,
         own: Option<&OwnBake>,
+        capital: bool,
         town: &mut Loaded,
     ) -> Result<Ground, String> {
         let mut tiles = vec![0u8; 128 * 128];
         // The port's own blocks stamp their ground as BSA blocks do, so the land under an own town's ground meshes
         // wears the same tiles. A grid that stamps nothing at all is flattened whole.
         let stamped = set_location_tiles_with(loc, blocks, own.map(|o| &o.blocks), &mut tiles);
-        let rect = stamped.unwrap_or_else(|| grid_rect(loc));
+        let rect = stamped.filter(|_| !capital).unwrap_or_else(|| grid_rect(loc));
         let mut g = Ground::open(arena2, town_pixel)?;
         g.clear_rect = Some(rect);
         g.stamp = Some((tiles, rect));

@@ -49,8 +49,8 @@ pub fn set_location_tiles(loc: &Location, blocks: &BlocksFile, tilemap: &mut [u8
 }
 
 /// [`set_location_tiles`] with the port's own blocks (`own`, by grid name) served before BLOCKS.BSA's, as the JS
-/// world-data door serves them: an own block's ground is stamped and flattened as a BSA block's is. Only BSA ground
-/// is dried of puddles (blocksFile.js getBlock dries what it reads).
+/// world-data door serves them: an own block's ground is stamped and flattened as a BSA block's is. Both are dried of
+/// puddles, as dfo-scene's block layout dries the ground meshes the stamp lies under.
 pub fn set_location_tiles_with(
     loc: &Location,
     blocks: &BlocksFile,
@@ -66,19 +66,18 @@ pub fn set_location_tiles_with(
             let Some(raw) = e.block_names.get((by * width + bx) as usize) else { continue };
             let name = blocks.check_name(raw);
             // a walled city's wall carrier (TESW*.RMB) is open ground the JS never stamps
-            if name.to_ascii_uppercase().starts_with("TESW") {
+            if [raw, &name].iter().any(|n| n.to_ascii_uppercase().starts_with("TESW")) {
                 continue;
             }
-            let ground = match own.and_then(|o| o.get(raw)) {
+            let mut ground = match own.and_then(|o| o.get(raw)) {
                 Some(rmb) => rmb.fld_header.ground_data.ground_tiles.clone(),
                 None => {
                     let Some(index) = blocks.block_index(&name) else { continue };
                     let Some(rmb) = blocks.block(index).ok().and_then(|b| b.rmb_block) else { continue };
-                    let mut ground = rmb.fld_header.ground_data.ground_tiles;
-                    dry_puddles(&mut ground);
-                    ground
+                    rmb.fld_header.ground_data.ground_tiles
                 }
             };
+            dry_puddles(&mut ground);
             for ty in 0..RMB_TILES_PER_BLOCK {
                 for tx in 0..RMB_TILES_PER_BLOCK {
                     let tile = &ground[tx as usize][(RMB_TILES_PER_BLOCK - 1 - ty) as usize];

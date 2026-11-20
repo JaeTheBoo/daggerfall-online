@@ -260,7 +260,11 @@ fn load_bay(arena2: &Path, loc: &Location, place: &Place, ground: bool) -> Resul
     town.sky_base = Some(loc.climate.sky_base);
     town.town = Some(TownMap::of(&blocks, &grid, Some(&own)));
     if ground {
-        match Ground::new(arena2, loc, &blocks, Some(&own), &mut town) {
+        // The stamp reads the grid as the town was laid (a walled city's ring already swapped, as wallBayCity does
+        // before setLocationTiles), not MAPS.BSA's row.
+        let mut laid = loc.clone();
+        laid.exterior.exterior_data.block_names = grid.block_names.clone();
+        match Ground::new(arena2, &laid, &blocks, Some(&own), &mut town) {
             Ok(g) => stand_on(&mut town, g),
             Err(e) => eprintln!("dfo-app: {} stands alone, with no ground ({e})", loc.name),
         }
@@ -286,12 +290,12 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
     let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
     let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
     let past = if in_bay(px, py) { None } else { town_past_the_bay(arena2, &blocks, px, py)? };
-    if let Some((built, loc, map, own)) = past {
+    if let Some((built, loc, map, own, capital)) = past {
         let mut town = Loaded::from_built(built, Kind::Exterior);
         town.sky_base = Some(loc.climate.sky_base);
         town.town = Some(map);
         if ground {
-            match Ground::stamped(arena2, (px, py), &loc, &blocks, Some(&own), &mut town) {
+            match Ground::stamped(arena2, (px, py), &loc, &blocks, Some(&own), capital, &mut town) {
                 Ok(g) => stand_on(&mut town, g),
                 Err(e) => eprintln!("dfo-app: the town at ({px}, {py}) stands alone, with no ground ({e})"),
             }
@@ -321,16 +325,14 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
 }
 
 /// The world's roll past the Bay and the templates its places clone, read once (seconds); None without the bake.
+/// A town past the Bay laid: its build, its made-up row, its map, its own blocks and whether it is a capital's slice.
+type PastTheBay = (Built, Location, TownMap, OwnBake, bool);
+
 static PAST_THE_BAY: OnceLock<Option<(PlacesBake, Templates)>> = OnceLock::new();
 /// The town the world host stands on pixel (px, py) past the Bay, laid out, and a row standing for it as the JS makes
 /// one up (its blocks, climate and type), for its ground's stamp. None where no town stands or with no places bake.
-/// `own` is the grid's own blocks, for the stamp.
-fn town_past_the_bay(
-    arena2: &Path,
-    blocks: &BlocksFile,
-    px: i32,
-    py: i32,
-) -> Result<Option<(Built, Location, TownMap, OwnBake)>, String> {
+/// Also answers the grid's own blocks and whether it is a capital's slice, for the stamp.
+fn town_past_the_bay(arena2: &Path, blocks: &BlocksFile, px: i32, py: i32) -> Result<Option<PastTheBay>, String> {
     let [m, c, p] = maps_bytes(arena2)?;
     let maps = MapsFile::new(&m, &c, &p).map_err(|e| e.0)?;
     let rolled = PAST_THE_BAY.get_or_init(|| match PlacesBake::load_default() {
@@ -362,7 +364,8 @@ fn town_past_the_bay(
         Stand::Country { kind, .. } => kind,
         _ => 0,
     };
-    Ok(Some((built, loc, map, own)))
+    let capital = matches!(stand, Stand::Capital { .. });
+    Ok(Some((built, loc, map, own, capital)))
 }
 
 /// Put `town` on ground `g` about its entry; when that ground will not build, the town stands alone.

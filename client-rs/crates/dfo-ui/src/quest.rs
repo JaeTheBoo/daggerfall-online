@@ -192,6 +192,8 @@ mod tests {
             let m = native_metrics(w, h);
             assert!((m.oy + tracker_top(w, h) * m.s - TRACKER_TOP_PX).abs() < 1e-9, "{w}x{h}");
         }
+        // a letterbox taller than 92 px keeps the card at the panel's own top
+        assert_eq!(tracker_top(1280.0, 1024.0), TRACKER_RECT[1]);
     }
 
     #[test]
