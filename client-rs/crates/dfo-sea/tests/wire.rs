@@ -112,6 +112,7 @@ fn tables_match_the_js() {
 #[test]
 fn records_match_the_js() {
     let w = load("wire.json");
+    assert!(w["records"].as_array().unwrap().iter().filter(|c| !c["out"].is_null()).count() > 20);
     for (i, c) in w["records"].as_array().unwrap().iter().enumerate() {
         let rec = naval_wire_record(&naval_view(&c["view"]), |p| p);
         assert_same(&rec.unwrap_or(Value::Null), &c["out"], &format!("record {i}"));
@@ -134,6 +135,7 @@ fn reads_match_the_js() {
 #[test]
 fn hits_match_the_js() {
     let w = load("wire.json");
+    assert!(w["hits"].as_array().unwrap().iter().filter(|c| !c["read"].is_null()).count() > 10);
     for (i, c) in w["hits"].as_array().unwrap().iter().enumerate() {
         let x = &c["blow"];
         let blow = Blow {
@@ -162,6 +164,7 @@ fn hits_match_the_js() {
 #[test]
 fn claims_match_the_js() {
     let w = load("wire.json");
+    assert!(w["claims"].as_array().unwrap().len() > 50);
     for c in w["claims"].as_array().unwrap() {
         let a = c["c"].as_array().unwrap();
         let got = claim_beats(dec(&a[0]), a[1].as_str().unwrap(), dec(&a[2]), a[3].as_str().unwrap());

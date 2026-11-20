@@ -88,7 +88,7 @@ pub fn ball_men(men: f64, roll: f64, tough: f64) -> f64 {
 
 /// One ball's hurt: `(hull, sail, crew)` (`shotDamage`).
 ///
-/// CLIENT-DECIDES (`src/systems/naval/navalDamage.js:123`): the striker's client rolls it and sends it in the `hit`
+/// The client decides (`shotDamage`): the striker's client rolls it and sends it in the `hit`
 /// frame. To own it the game server would fly the balls (this crate's ballistics) against hulls it stands.
 pub fn shot_damage(gun: &Gun, zone: &str, braced: bool, roll: f64, tough: f64, weight: f64) -> (f64, f64, f64) {
     let k = (if braced { BRACE_TAKEN } else { 1.0 }) * if weight.is_finite() && weight > 0.0 { weight } else { 1.0 };

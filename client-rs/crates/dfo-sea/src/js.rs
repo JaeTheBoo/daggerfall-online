@@ -8,10 +8,12 @@ pub fn round(x: f64) -> f64 {
         return x;
     }
     let f = x.floor();
-    if x - f >= 0.5 {
-        f + 1.0
+    let r = if x - f >= 0.5 { f + 1.0 } else { f };
+    // V8 keeps the sign of a value rounded to zero from below
+    if r == 0.0 && x < 0.0 {
+        -0.0
     } else {
-        f
+        r
     }
 }
 
@@ -99,6 +101,7 @@ mod tests {
     fn js_numbers() {
         assert_eq!(round(2.5), 3.0);
         assert_eq!(round(-2.5), -2.0);
+        assert!(round(-0.4).is_sign_negative());
         assert_eq!(round(0.49999999999999994), 0.0);
         assert_eq!(to_int32(4294967297.0), 1);
         assert_eq!(to_int32(-1.5), -1);

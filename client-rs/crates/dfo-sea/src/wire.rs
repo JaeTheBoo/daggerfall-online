@@ -1,9 +1,9 @@
 //! The sea's word between the players of a cell (`src/systems/naval/navalWire.js`): the `nv` key of a player's foes
 //! frame, and the directed `hit` frame's `nv`.
 //!
-//! CLIENT-DECIDES: the ships in `s` are stood by one client of the group (`src/scenes/naval/navalHost.js`), which
+//! The client decides here today: the ships in `s` are stood by one client of the group (`navalHost.js`), which
 //! sails them, fights them and lands every blow on them; [`claim_beats`] is how two clients settle who stands one.
-//! The relay reads nothing inside a foes frame. This port keeps the wire as it is today; see the crate's report.
+//! The relay reads nothing inside a foes frame. This port keeps the wire as it is today.
 
 use std::collections::BTreeMap;
 
@@ -42,7 +42,7 @@ const U32: f64 = 4294967295.0;
 /// Of two players saying the same ship, whether the first holds her (`navalHost.js` `claimBeats`): the greater
 /// handover count, on a tie the lower id as a string.
 ///
-/// CLIENT-DECIDES (`src/scenes/naval/navalHost.js:503`): any page may say `gen` 255 and take every ship near it. To own
+/// The client decides (`navalHost.js` claimBeats): any page may say `gen` 255 and take every ship near it. To own
 /// it the relay or game server would keep each ship's stander and count, and refuse a handover that is not due.
 pub fn claim_beats(gen: f64, id: &str, other_gen: f64, other_id: &str) -> bool {
     gen > other_gen || (gen == other_gen && crate::js::js_str_lt(id, other_id))
@@ -50,7 +50,7 @@ pub fn claim_beats(gen: f64, id: &str, other_gen: f64, other_id: &str) -> bool {
 
 /// A ship the owner stands, as the view hands it to [`naval_wire_record`]. A number the JS would read as `undefined`
 /// is NaN here; `Option` marks the fields the JS reads with `??` or by `Number.isInteger`.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone)]
 pub struct ShipView {
     pub n: f64,
     pub class_id: String,
@@ -77,7 +77,7 @@ pub struct ShipView {
 }
 
 /// A volley of the last moments.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone)]
 pub struct VolleyView {
     pub id: f64,
     pub shooter: f64,
@@ -94,7 +94,7 @@ pub struct VolleyView {
 }
 
 /// A fire barrel dropped.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone)]
 pub struct BarrelView {
     pub id: f64,
     pub pos: Vec<f64>,
@@ -102,7 +102,7 @@ pub struct BarrelView {
 }
 
 /// A cask (or the wreckage) afloat in the owner's sea.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone)]
 pub struct CaskView {
     pub id: f64,
     pub pos: Option<Vec<f64>>,
@@ -112,7 +112,7 @@ pub struct CaskView {
 }
 
 /// The owner's own boat at sea.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone)]
 pub struct MeView {
     pub hull: f64,
     pub crippled: bool,
@@ -854,7 +854,7 @@ pub struct Blow {
 
 /// The directed `hit` frame's body (`navalHitData`): `{ to, nv }`.
 ///
-/// CLIENT-DECIDES (`src/systems/naval/navalWire.js:603`): the striker's client works out the hurt, and the stander's
+/// The client decides (`navalHitData`): the striker's client works out the hurt, and the stander's
 /// client lands it (`validNavalHit` caps it at one broadside's worth). The game server would need the ships and the
 /// guns to roll these.
 pub fn naval_hit_data(to: &str, blow: &Blow) -> Value {
@@ -965,7 +965,7 @@ pub struct PeerFeet {
 /// Whether this client rolls for the group it stands in (`campEncounters.js` amGroupRollOwner): greedy by id, the
 /// lowest rolls and each next id rolls unless a roller already chosen stands within `radius` of it.
 ///
-/// CLIENT-DECIDES (`src/scenes/naval/navalHost.js:2225` launchesTraffic, `:1980`, `:2235` the harbour's ships): the
+/// The client decides (`navalHost.js` launchesTraffic and the harbour's ships): the
 /// sea's ships are launched and stood by the client this elects. To own it the game server would launch the ships of a
 /// sea its players share and say them, as it does the land's foes.
 pub fn am_group_roll_owner(my_id: Option<&str>, my_feet: Option<[f64; 3]>, peers: &[PeerFeet], radius: f64) -> bool {

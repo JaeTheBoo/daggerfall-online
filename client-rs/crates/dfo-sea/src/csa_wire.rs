@@ -25,7 +25,7 @@ pub const CSA_WIRE_SPEED_MAX: f64 = 2.0 * 1024.0 * 1024.0;
 pub const CSA_WIRE_TURN_MAX: f64 = 36000.0;
 
 /// A boat as the owner's view hands it to [`csa_wire_record`]: scene units, the turn in degrees a real second.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone)]
 pub struct CsaBoatView {
     pub hull: f64,
     pub variant: f64,

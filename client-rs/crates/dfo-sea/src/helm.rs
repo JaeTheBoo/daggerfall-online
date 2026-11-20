@@ -2,7 +2,7 @@
 //! `moveShip`, `drift`), and how a peer's boat is led between her words (`src/scenes/comeSailAway/comeSailAwayPeers.js`
 //! `glideToward`, `wayOver`). Bit for bit with the JS.
 //!
-//! CLIENT-DECIDES (`src/systems/naval/navalAI.js:1391` `helm`, `:1471` `moveShip`): the sea's ships are sailed by
+//! The client decides (`navalAI.js` `helm`, `moveShip`): the sea's ships are sailed by
 //! the client that stands them (see `wire::claim_beats`). To own it the game server would run the captains and say
 //! each ship's pose; the readers would then lead her as they lead a peer's boat.
 

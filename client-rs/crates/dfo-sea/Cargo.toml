@@ -7,9 +7,6 @@ description = "The sea's client rules: the naval and Come Sail Away wires, the b
 
 [dependencies]
 serde.workspace = true
-serde_json.workspace = true
-dfo-motor = { path = "../dfo-motor" }
-
-[dev-dependencies]
-# The fixtures carry floats that must parse to the exact double V8 printed.
+# A peer's word must parse to the exact double V8 printed, as JSON.parse does.
 serde_json = { workspace = true, features = ["float_roundtrip"] }
+dfo-motor = { path = "../dfo-motor" }

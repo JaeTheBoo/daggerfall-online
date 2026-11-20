@@ -381,8 +381,10 @@ pub fn body_at(b: &Body, t: f64) -> Vec<Point> {
 }
 
 /// Is segment `i` (points i to i+1) above the sea?
+/// A segment `pts` does not hold is not.
 pub fn seg_exposed(pts: &[Point], i: usize) -> bool {
-    dfo_motor::jsmath::max(pts[i].y + pts[i].r, pts[i + 1].y + pts[i + 1].r) > EXPOSED_M
+    let (Some(a), Some(c)) = (pts.get(i), pts.get(i + 1)) else { return false };
+    dfo_motor::jsmath::max(a.y + a.r, c.y + c.r) > EXPOSED_M
 }
 
 /// Is any of it above the sea?
@@ -428,8 +430,14 @@ pub fn nearest_exposed(pts: &[Point], x: f64, z: f64) -> Option<(f64, usize)> {
 }
 
 /// Segment `i`'s box, the shots' target (`segmentBox`), in a frame where the site's (x, z) is `to_frame(x, z)`.
-pub fn segment_box(pts: &[Point], i: usize, sea_y: f64, to_frame: impl Fn(f64, f64) -> [f64; 2]) -> OrientedBox {
-    let (a, c) = (pts[i], pts[i + 1]);
+/// `None` for a segment `pts` does not hold.
+pub fn segment_box(
+    pts: &[Point],
+    i: usize,
+    sea_y: f64,
+    to_frame: impl Fn(f64, f64) -> [f64; 2],
+) -> Option<OrientedBox> {
+    let (a, c) = (*pts.get(i)?, *pts.get(i + 1)?);
     let [ax, az] = to_frame(a.x, a.z);
     let [cx, cz] = to_frame(c.x, c.z);
     let (dx, dy, dz) = (cx - ax, c.y - a.y, cz - az);
@@ -441,11 +449,11 @@ pub fn segment_box(pts: &[Point], i: usize, sea_y: f64, to_frame: impl Fn(f64, f
     let ya = if yl > 1e-6 { [y0[0] / yl, y0[1] / yl, y0[2] / yl] } else { [1.0, 0.0, 0.0] };
     let xa = [ya[1] * za[2] - ya[2] * za[1], ya[2] * za[0] - ya[0] * za[2], ya[0] * za[1] - ya[1] * za[0]];
     let r = dfo_motor::jsmath::max(a.r, c.r);
-    OrientedBox {
+    Some(OrientedBox {
         c: [(ax + cx) / 2.0, sea_y + (a.y + c.y) / 2.0, (az + cz) / 2.0],
         ax: xa,
         ay: ya,
         az: za,
         h: [r, r, len / 2.0 + r * 0.25],
-    }
+    })
 }

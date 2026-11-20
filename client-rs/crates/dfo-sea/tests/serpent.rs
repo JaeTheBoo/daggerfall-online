@@ -78,7 +78,7 @@ fn the_body_matches_the_js() {
                 }
             }
             let seg = dec(&c["seg"]) as usize;
-            let bx = segment_box(&pts, seg, dec(&c["seaY"]), |a, z| [a * 2.0 - 5.0, z + 7.0]);
+            let bx = segment_box(&pts, seg, dec(&c["seaY"]), |a, z| [a * 2.0 - 5.0, z + 7.0]).unwrap();
             for (key, r) in [("c", bx.c), ("ax", bx.ax), ("ay", bx.ay), ("az", bx.az), ("h", bx.h)] {
                 bits3(r, &c["box"][key], &format!("{what} box.{key}"));
             }
@@ -102,4 +102,12 @@ fn the_timeline_keeps_one_track() {
     assert_eq!(legs, vec![a, c]);
     // the same word again changes nothing
     assert!(!on_timeline(&mut legs, c, |l| l.at, same_leg));
+}
+
+#[test]
+fn a_short_body_never_panics() {
+    let pts = vec![Point::default(); 3];
+    assert!(!any_exposed(&pts));
+    assert_eq!(nearest_exposed(&pts, 0.0, 0.0), None);
+    assert!(segment_box(&pts, 5, 0.0, |x, z| [x, z]).is_none());
 }

@@ -23,6 +23,7 @@ fn boat(v: &Value) -> CsaBoatView {
 #[test]
 fn records_match_the_js() {
     let c = load("csa.json");
+    assert!(c["records"].as_array().unwrap().iter().filter(|x| !x["out"].is_null()).count() > 20);
     for (i, x) in c["records"].as_array().unwrap().iter().enumerate() {
         let view: Vec<CsaBoatView> = x["view"].as_array().unwrap().iter().map(boat).collect();
         let rec = csa_wire_record(&view, |p| p).unwrap_or(Value::Null);
