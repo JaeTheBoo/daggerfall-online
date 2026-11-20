@@ -45,6 +45,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for dy in -1..=1 {
         for dx in -1..=1 {
             let (x, y) = (px + dx, py + dy);
+            // BAY-OWN: CLIMATE.PAK is the Bay's own 1000 x 500
             let archive = if in_bay(x, y) {
                 world_climate_settings(maps.climate_index(x, y)).ground_archive
             } else {
@@ -56,7 +57,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 centre_top = grid.positions.chunks(3).map(|p| p[1]).fold(0.0, f32::max);
             }
             let mut mesh = pixel_mesh(&grid, &t.tilemap_bytes, archive);
-            // map Y runs south: the pixel north of this one is at -z
+            // map Y runs south: the pixel north of this one (dy = -1) is at +z
             mesh.model[12] = dx as f32 * TERRAIN_SIZE as f32;
             mesh.model[14] = -dy as f32 * TERRAIN_SIZE as f32;
             scene.meshes.push(mesh);
@@ -89,7 +90,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (w, h) = (1280u32, 720u32);
     let mut cam = Camera::new(w as f32 / h as f32);
     let half = TERRAIN_SIZE as f32 / 2.0;
-    // over the pixel's north edge, looking south (+z) across it and down a little
+    // over the pixel's south edge, looking north (+z) across it and down a little
     cam.eye = [half, centre_top + 120.0, -40.0];
     cam.yaw = 0.0;
     cam.pitch = -0.32;

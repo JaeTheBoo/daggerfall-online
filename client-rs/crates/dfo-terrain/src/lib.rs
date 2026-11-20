@@ -43,13 +43,9 @@ pub fn in_world_grid(px: i32, py: i32) -> bool {
     px.abs() < WORLD_PIXEL_SPAN && py.abs() < WORLD_PIXEL_SPAN
 }
 
-/// worldPixelKey: one key for every pixel of the world's grid (not MapsFile's Bay-only `y * 1000 + x`).
-pub fn world_pixel_key(px: i32, py: i32) -> u32 {
-    ((py + WORLD_PIXEL_SPAN) * 2 * WORLD_PIXEL_SPAN + (px + WORLD_PIXEL_SPAN)) as u32
-}
-
 /// tamrielFrame.js inBay.
 pub fn in_bay(px: i32, py: i32) -> bool {
+    // BAY-OWN: the Bay's own rectangle
     (0..1000).contains(&px) && (0..500).contains(&py)
 }
 
@@ -85,10 +81,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn keys_are_distinct_past_the_bay() {
-        assert_ne!(world_pixel_key(-1, 0), world_pixel_key(999, -1));
-        assert_ne!(world_pixel_key(1000, 0), world_pixel_key(0, 1));
-        assert_eq!(world_pixel_key(-8191, -8191), 16384 + 1);
+    fn grid_and_bay_bounds() {
         assert!(!in_world_grid(8192, 0) && in_world_grid(-8191, 1200));
         assert!(in_bay(999, 499) && !in_bay(1000, 0) && !in_bay(0, -1));
     }

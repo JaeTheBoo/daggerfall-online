@@ -86,8 +86,9 @@ mod tests {
     #[test]
     fn one_quad_a_tile_one_draw_a_record() {
         let g = WORLD_MAP_TILE_DIM + 1;
+        // each vertex's x is its grid index, so a quad's corners name the grid vertices they copied
         let grid = Grid {
-            positions: vec![0.0; g * g * 3],
+            positions: (0..g * g).flat_map(|i| [i as f32, 0.0, 0.0]).collect(),
             normals: vec![0.0; g * g * 3],
         };
         let mut bytes = vec![2 << 2; WORLD_MAP_TILE_DIM * WORLD_MAP_TILE_DIM];
@@ -105,5 +106,13 @@ mod tests {
             vec![(0, 6), (2, (bytes.len() as u32 - 2) * 6), (49, 6)]
         );
         assert!(m.draws.iter().all(|d| d.texture.archive == 302));
+        // record 49's one tile (x 5, z 0) is drawn last: corners 5, 6, 5 + 129, 6 + 129, turned by transform 3
+        let n = m.positions.len() / 3;
+        let xs: Vec<f32> = (n - 4..n).map(|v| m.positions[v * 3]).collect();
+        assert_eq!(xs, [5.0, 6.0, 134.0, 135.0]);
+        assert_eq!(
+            &m.uvs[(n - 4) * 2..],
+            &[1.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+        );
     }
 }
