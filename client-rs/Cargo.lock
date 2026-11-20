@@ -500,6 +500,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-video"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "png",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-wire"
 version = "0.1.0"
 dependencies = [
