@@ -123,8 +123,7 @@ impl Panel for Potion {
             self.0.picker_art = img(PICKER_IMG, up);
         }
         let v = c.feed.potion.as_ref().map(|(v, _)| v.clone()).unwrap_or_default();
-        // shortcut: the recipe picker's small face is FONT0003 too (PCtx carries one face); pass FONT0002 when it does.
-        self.0.draw(q, c.w, c.h, (c.font, c.font), &v, c.boxes);
+        self.0.draw(q, c.w, c.h, (c.font, c.small), &v, c.boxes);
     }
     fn sounds(&mut self) -> Vec<Cue> {
         std::mem::take(&mut self.2)

@@ -453,26 +453,25 @@ pub fn enchant_rule(
         dfo_magic::enchant::Enchant::NoGold { .. } => return poor(),
         other => return ActAnswer { ok: false, text: other.text().into() },
     };
-    entity.deduct_gold(gold_cost);
     let count = entity.items[at].num("stackCount").unwrap_or(1.0);
-    if count > 1.0 {
-        // JS splitStack never refuses one off a stack it holds: a None is the plain split, as apply_transfer's
+    let split_off = count > 1.0;
+    if split_off {
+        // the part is splitStack's fresh mint (its own uid, the template's value and condition); a host that mints
+        // none refuses the act before any gold is spent, never enchanting a copy of the stack
         let len = entity.items.len();
-        let part = split(&mut entity.items, at, 1.0).unwrap_or_else(|| {
-            let item = &mut entity.items[at];
-            item.set_num("stackCount", count - 1.0);
-            let mut part = item.clone();
-            part.set_num("stackCount", 1.0);
-            part
-        });
+        let Some(part) = split(&mut entity.items, at, 1.0) else { return refused() };
         // a host that pushed the part itself (as splitStack does) is not pushed twice
         if entity.items.len() == len {
             entity.items.push(part);
         }
+    }
+    entity.deduct_gold(gold_cost);
+    if split_off {
         at = entity.items.len() - 1;
     }
     let mut piece = entity.items[at].clone();
     let laid: Vec<Value> = powers.iter().chain(&sides).map(Settings::to_value).collect();
+    // a record's pack has no equip table (equipOf makes an empty one there): no slot holds the piece
     let owner = dfo_rulese::systems::enchanting::Owner { items: &mut entity.items, at: Some(at), worn: &[] };
     let now = a.get("m").and_then(Value::as_f64).unwrap_or(0.0);
     let Ok(done) = dfo_rulese::systems::enchanting::apply_enchantments(

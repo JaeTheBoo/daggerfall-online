@@ -30,7 +30,7 @@ pub fn make(id: PanelId, f: &Feed, _p: &Player) -> Option<Box<dyn Panel>> {
         }
         PanelId::AskBox => {
             let b = f.ask_box.as_ref()?;
-            Box::new(Asked(YesNoBox::new(b.rows.clone(), b.ok_only)))
+            Box::new(Asked(YesNoBox::new(b.rows.clone(), b.ok_only), b.ok_only))
         }
         PanelId::Wait => {
             let (busy, seconds) = f.wait.clone()?;
@@ -79,7 +79,8 @@ impl Panel for Transport {
     }
 }
 
-struct Asked(YesNoBox);
+/// The box and whether it is OK-only (its press is `OK`, never another asker's `Yes`).
+struct Asked(YesNoBox, bool);
 
 impl Panel for Asked {
     fn id(&self) -> PanelId {
@@ -92,6 +93,7 @@ impl Panel for Asked {
             _ => None,
         };
         let word = match r {
+            Some(Reply::Yes) if self.1 => "OK",
             Some(Reply::Yes) => "Yes",
             Some(Reply::No | Reply::Cancel) => "No",
             Some(Reply::Submit(_)) | None => return Out::None,

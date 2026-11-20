@@ -839,7 +839,8 @@ impl Client {
     fn screens_up(&mut self) {
         self.twins();
         let open = self.covered();
-        if open && !self.screen_up {
+        // A window pushed over another took the top as well (the stack's clearActions).
+        if std::mem::take(&mut self.panels.clear_actions) || (open && !self.screen_up) {
             self.input.release_all();
         }
         self.screen_up = open;

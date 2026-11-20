@@ -375,7 +375,7 @@ fn find(dir: &Path, name: &str) -> Option<PathBuf> {
         .map(|e| e.path())
 }
 
-fn icon_rgba(
+pub(crate) fn icon_rgba(
     arena2: &Path,
     palette: &DfPalette,
     (archive, record, dye): crate::itemart::IconKey,
