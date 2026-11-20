@@ -18,7 +18,7 @@ use std::collections::HashMap;
 
 use dfo_events::dragon::body::{plan_at, Leg};
 use dfo_events::dragon::brain::{DRAGON_FAN_R, DRAGON_MODE_GROUND, DRAGON_STATE_SEND_MS};
-use dfo_events::dragon::law::{Omen, DRAGON_CLIMB_MS, DRAGON_REMAINS_MS};
+use dfo_events::dragon::law::{dragon_watches_about, Omen, DRAGON_CLIMB_MS, DRAGON_REMAINS_MS};
 use dfo_events::dragon::link::{DragonLink, MySite};
 use dfo_events::siege::link::{fold_siege, siege_state_empty, SiegeNpc, SiegeState};
 use dfo_hosts::foes::dragon::{dragon_sky_at, sky_watch_at, Blow, DragonShown, SkyWatch};
@@ -262,6 +262,9 @@ impl SectionBook {
     /// DRAGON_HEARD_MS) is forgotten here as the host forgets it. The row's `hurt_at` is the room's word on its hurt;
     /// the host's own blows' moment (dragonHost.js:212) is the app's to take the later of.
     pub fn dragon(&mut self, t: f64, site: Option<MySite>, far: f64) -> Option<DragonRow> {
+        // dragonHost.js ask(t): the omens of any watch but this one and the last let go
+        let about = dragon_watches_about(t);
+        self.omens.retain(|w, _| about.contains(&f64::from_bits(*w)));
         self.site = None;
         let d = self.dragon_watch(t)?;
         let site = site.filter(|s| s.w == d.w)?;
@@ -368,5 +371,20 @@ mod tests {
         assert!(b.camps(60.0)[0].lit, "the word's fire is taken");
         b.owner_gone("b");
         assert_eq!(b.camp_records().len(), 1);
+    }
+
+    #[test]
+    fn an_omen_of_a_watch_long_past_is_let_go() {
+        let mut b = SectionBook::default();
+        let t = 1.0e12;
+        let w = dfo_events::dragon::law::dragon_watch_at(t);
+        for x in [w - 5.0, w - 1.0, w] {
+            b.heard("onDragon", &[json!({"k": "omen", "w": x, "s": null}), json!("cell")], t);
+        }
+        assert_eq!(b.omens.len(), 3);
+        b.dragon(t, None, f64::INFINITY);
+        let mut kept: Vec<f64> = b.omens.keys().map(|k| f64::from_bits(*k)).collect();
+        kept.sort_by(f64::total_cmp);
+        assert_eq!(kept, [w - 1.0, w], "dragonHost.js ask: this watch and the last");
     }
 }
