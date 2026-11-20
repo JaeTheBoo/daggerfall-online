@@ -20,6 +20,7 @@ members = [
     "crates/dfo-render",
     "crates/dfo-scene",
     "crates/dfo-sea",
+    "crates/dfo-seats",
     "crates/dfo-sheet",
     "crates/dfo-society",
     "crates/dfo-tail",
