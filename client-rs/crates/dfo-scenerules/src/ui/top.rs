@@ -16,6 +16,7 @@ pub mod gambit_table_hud;
 pub mod hit_numbers;
 pub mod home_transfer_window;
 pub mod iliac_table_hud;
+pub mod item_maker_window;
 pub mod lode_map_mark;
 pub mod name_cone;
 pub mod node_marks;
