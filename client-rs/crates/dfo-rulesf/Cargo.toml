@@ -16,6 +16,8 @@ dfo-arena = { path = "../dfo-arena" }
 dfo-assets = { path = "../dfo-assets" }
 # the DFRandom stream and NameHelper.FullName over the game's banks (dfrandom, painting::full_name)
 dfo-items = { path = "../dfo-items" }
+# the quest machine and the questlines layer (questlines::law sym_name, questlines::acts)
+dfo-quest = { path = "../dfo-quest" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]
