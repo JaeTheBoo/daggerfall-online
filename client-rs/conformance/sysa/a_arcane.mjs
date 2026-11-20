@@ -40,7 +40,7 @@ const caster = (id) => {
     health: pick([max, int(1, max), 0]),
     maxMagicka: int(20, 200),
     ...opt(0.3, { _mentor: { powerScale: pick([0.5, 0.75]) } }),
-    ...opt(0.4, { activeEffects: [{ kind: pick(['shield', 'shield', 'invisibility', 'x']), shieldRemaining: int(0, 20), ...opt(0.2, { ended: true }) }] }),
+    ...opt(id === 'battlemage' ? 0.9 : 0.4, { activeEffects: [{ kind: id === 'battlemage' ? 'shield' : pick(['shield', 'shield', 'invisibility', 'x']), shieldRemaining: int(0, 20), ...opt(0.2, { ended: true }) }] }),
   };
 };
 const foeEntity = () => ({
@@ -57,7 +57,7 @@ const spellOf = (id, own) => ({
   path: own ? id : pick(IDS),
   index: own ? PATH_BY_ID[own ? id : 'battlemage'].spell.index : pick([PATH_BY_ID[pick(IDS)].spell.index, 5]),
   rangeType: pick([0, 0, 2]),
-  element: pick([0, 1, 2, 3, 4, 7]),
+  element: pick([0, 1, 2, 3, 4, 7, -1, 1.5]),
   effects: Array.from({ length: int(0, 3) }, () => ({ type: R() < 0.6 ? pick([8, 33, 39]) : pick([-1, 3, 6, 9, 13, 21, 24, 30]), subType: 0 })),
 });
 
@@ -122,7 +122,7 @@ for (let run = 0; run < 150; run++) {
     } else {
       const self = op === 'self';
       const sp = spellOf(id, R() < 0.8);
-      const r = { ...opt(0.8, { damage: int(0, 40) }), ...opt(0.2, { paralyzed: 1 }), ...opt(0.2, { pacify: true }), ...opt(0.1, { chanceFailed: true }) };
+      const r = { ...opt(0.8, { damage: int(0, id === 'riftwalker' ? 400 : 40) }), ...opt(0.2, { paralyzed: 1 }), ...opt(0.2, { pacify: true }), ...opt(0.1, { chanceFailed: true }) };
       const took = pick([null, int(0, 30)]);
       // a cast is known by its object: one cast now and then lands twice (a chain's second hit), counted once
       const cast = lastCast && R() < 0.2 ? lastCast : R() < 0.7 ? { key: k, cost: int(0, 60) } : null;

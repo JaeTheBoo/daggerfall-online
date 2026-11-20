@@ -508,8 +508,10 @@ impl ArcanePowers {
         let Some((tkey, target)) = target_foe else { return };
         let k = mentor_power_scale(caster);
         let foe = l.foe.unwrap_or(0);
-        let element =
-            ELEMENT_NAMES.get(num(spell, "element").map_or(usize::MAX, |e| e as usize)).copied().unwrap_or("magic");
+        let element = ELEMENT_NAMES
+            .get(num(spell, "element").filter(|e| *e >= 0.0 && e.fract() == 0.0).map_or(usize::MAX, |e| e as usize))
+            .copied()
+            .unwrap_or("magic");
         let arc = |acts: &mut dyn ArcaneActs, f: &(u64, Value), amount: f64| {
             acts.hurt(f.0, (amount * w.element_share(&f.1, element)).floor());
         };
