@@ -96,7 +96,8 @@ pub const CLAIM_KINDS: [&str; 5] = ["gate", "raid", "serpent", "eg", "star"];
 /// the day's bar are the haul card's own and stay with the JS's richer card); a strike the cap refused shows none.
 pub fn claim_pickups(data: &Value) -> Vec<Pickup> {
     let silver = |n: i64| Pickup { name: "silver".into(), rarity: None, count: n as u32, gold: false };
-    let safe = |v: Option<&Value>| v.and_then(Value::as_f64).filter(|n| n.fract() == 0.0 && n.abs() <= 9007199254740991.0);
+    let safe =
+        |v: Option<&Value>| v.and_then(Value::as_f64).filter(|n| n.fract() == 0.0 && n.abs() <= 9007199254740991.0);
     let mut out = Vec::new();
     // silverHaul: Math.trunc(Number(marks.struck) || 0)
     if let Some(n) = data.get("marks").filter(|m| m.is_object()).map(|m| js_trunc(m.get("struck"))) {
@@ -228,7 +229,9 @@ pub fn banner_entry(ladder: &Ladder, item: &Item, count: f64, tier: &str, key: S
     if name.is_empty() {
         name = item.str("name").filter(|s| !s.is_empty()).unwrap_or("Item").to_string();
     }
-    let cap = |s: &str| s.chars().next().map(|c| c.to_uppercase().collect::<String>() + &s[c.len_utf8()..]).unwrap_or_default();
+    let cap = |s: &str| {
+        s.chars().next().map(|c| c.to_uppercase().collect::<String>() + &s[c.len_utf8()..]).unwrap_or_default()
+    };
     let kicker = if is_card(item) { format!("{} Card", rec.label) } else { ladder.tier_label(item) };
     let sub = if is_card(item) {
         card.map_or("Card".to_string(), |c| format!("{} card", cap(&c.kind)))
@@ -265,7 +268,13 @@ impl AcquireWatch {
     /// creation and the frame it ends); `done` is the character's `chargenDone`.
     // shortcut: a card record is known by its (list, slot), not by the object as the JS's Set knows it; a pack
     // re-sorted in the same frame a stack comes back could miscount that card; keep records' ids when packs carry them.
-    pub fn observe(&mut self, ladder: &Ladder, lists: &mut [&mut Vec<Item>], new_pack: bool, done: bool) -> Option<Event> {
+    pub fn observe(
+        &mut self,
+        ladder: &Ladder,
+        lists: &mut [&mut Vec<Item>],
+        new_pack: bool,
+        done: bool,
+    ) -> Option<Event> {
         let prime = new_pack || !done || !self.primed;
         self.primed = done && !new_pack;
         let mut arrivals: Vec<LootArrival> = Vec::new();
@@ -311,7 +320,8 @@ impl AcquireWatch {
         if !prime {
             for (id, (li, si), _) in &face {
                 let total = now_totals.get(id).copied().unwrap_or(0.0);
-                let rose = total - self.totals.get(id).copied().unwrap_or(0.0) - moved_in.get(id).copied().unwrap_or(0.0);
+                let rose =
+                    total - self.totals.get(id).copied().unwrap_or(0.0) - moved_in.get(id).copied().unwrap_or(0.0);
                 if rose <= 0.0 {
                     continue;
                 }

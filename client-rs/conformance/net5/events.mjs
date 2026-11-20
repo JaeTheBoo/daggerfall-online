@@ -66,9 +66,11 @@ export default async function (dir) {
   const watch = aw.createAcquireWatch();
   const entity = { chargenDone: true, items: pack, wagonItems: [], bagItems: [] };
   const step = (what) => {
+    // the frame's input: the lists as the watch finds them, the marks of the frames before on them
+    const lists = JSON.parse(JSON.stringify([entity.items, entity.wagonItems, entity.bagItems]));
     const arrivals = watch.observe(entity).map((a) => bannerEntry(a)).filter(Boolean)
       .map((b) => ({ card: b.card, tier: b.tier, name: b.name, kicker: b.kicker, sub: b.sub, count: b.count }));
-    frames.push({ what, lists: JSON.parse(JSON.stringify([entity.items, entity.wagonItems, entity.bagItems])), arrivals });
+    frames.push({ what, lists, arrivals });
   };
   step('load');
   pack.push({ ...rare });

@@ -87,15 +87,15 @@
   {
    "item": {
     "group": "Currency",
-    "templateIndex": 0,
+    "templateIndex": 276,
     "stackCount": 40
    },
    "count": 40,
    "card": {
-    "name": "Ruby",
+    "name": "Gold",
     "rarity": null,
     "count": 40,
-    "gold": false
+    "gold": true
    }
   },
   {
@@ -270,15 +270,13 @@
       "group": "Weapons",
       "templateIndex": 116,
       "material": 0,
-      "rarity": "magic",
-      "acquired": true
+      "rarity": "magic"
      },
      {
       "group": "UselessItems2",
       "templateIndex": 581,
       "card": "wereboar",
-      "stackCount": 1,
-      "acquired": true
+      "stackCount": 1
      }
     ],
     [],
@@ -308,8 +306,7 @@
       "group": "Weapons",
       "templateIndex": 116,
       "material": 2,
-      "rarity": "rare",
-      "acquired": true
+      "rarity": "rare"
      }
     ],
     [],
@@ -397,8 +394,7 @@
       "material": 4,
       "rarity": "legendary",
       "exalted": true,
-      "stackCount": 2,
-      "acquired": true
+      "stackCount": 2
      }
     ],
     [
@@ -406,8 +402,7 @@
       "group": "UselessItems2",
       "templateIndex": 581,
       "card": "dragonling",
-      "stackCount": 1,
-      "acquired": true
+      "stackCount": 1
      }
     ],
     []

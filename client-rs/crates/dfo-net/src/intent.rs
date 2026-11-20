@@ -5,9 +5,9 @@
 
 use crate::gs::MotorReport;
 use crate::gs_hosts::vitals::Vitals;
+use crate::hud_events::{self, AcquireWatch};
 use crate::relay;
 use crate::sky::Sky;
-use crate::hud_events::{self, AcquireWatch};
 use crate::ui::{self, UiBooks, UiRoute};
 use dfo_intent::{Event, Intent, Mobile, MoveKeys, Place, Player, UiAsk, WorldSource, WorldView};
 use dfo_items::Item;
