@@ -14,6 +14,8 @@ dfo-actors = { path = "../dfo-actors" }
 # the duelling record's words (duelRecordText), Renown's text (renownText)
 dfo-arena = { path = "../dfo-arena" }
 dfo-netrest = { path = "../dfo-netrest" }
+# the deep's election (campEncounters.js amGroupRollOwner) is dfo-sea's
+dfo-sea = { path = "../dfo-sea" }
 # the dialog hotkeys
 dfo-sysa = { path = "../dfo-sysa" }
 # the market's search words (searchWords, wordsIn), the notices' search reads them too

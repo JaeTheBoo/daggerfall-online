@@ -854,6 +854,7 @@ dependencies = [
  "dfo-netrest",
  "dfo-powers",
  "dfo-realm",
+ "dfo-sea",
  "dfo-society",
  "dfo-sysa",
  "dfo-sysb",

@@ -8,6 +8,8 @@ import { starWordOf, starWordKey, STAR_RESAY_MS } from '../../../src/systems/sta
 import { starMasterOf } from '../../../src/systems/starfall/starCoven.js';
 import { STAR_COVENS, STAR_PROVINCE_COVENS } from '../../../src/systems/starfall/starfallCovens.js';
 import { STAR_AT_TEXT } from '../../../src/systems/starfall/starWords.js';
+import { starfallStands } from '../../../src/scenes/starfall/starfallHost.js';
+import { starClockPhase, starHeldKey, starHeldLine, STAR_HUD_M } from '../../../src/systems/starfall/starfallClient.js';
 import { sceneCases } from './cases.mjs';
 
 const c = sceneCases();
@@ -145,5 +147,81 @@ const make = (names, ctx) =>
     c.add('ledgerSaid', [L, was, 3, null, false], [...said]);
   }
   for (const her of [false, true]) c.add('circleBroken', [her], STAR_AT_TEXT.circleBroken(her));
+}
+// a method of the host's returned object, as a function
+const methodSrc = (name) => {
+  const i = src.indexOf(`    ${name}(`);
+  let d = 0;
+  for (let j = src.indexOf('{', src.indexOf(')', i)); j < src.length; j++) {
+    if (src[j] === '{') d++;
+    else if (src[j] === '}' && --d === 0) return `function ${src.slice(i, j + 1).trim()}`;
+  }
+  throw new Error(name);
+};
+// eslint-disable-next-line no-new-func
+const makeM = (name, ctx) => new Function('ctx', `with (ctx) { ${methodSrc(name)}; return ${name}; }`)(ctx);
+
+// THE FESTIVAL STANDS, AND THE NIGHT'S PHASES
+for (const t of [0, Date.UTC(2026, 9, 19, 23, 59), Date.UTC(2026, 9, 20), Date.UTC(2026, 9, 31, 12), Date.UTC(2026, 10, 7, 23, 59), Date.UTC(2026, 10, 8), Date.UTC(2026, 10, 8, 0, 16), Date.UTC(2026, 10, 8, 0, 20), Date.UTC(2026, 10, 9), NaN])
+  c.add('starfallStands', [t], starfallStands(t));
+{
+  const t0 = Date.UTC(2026, 9, 25, 20);
+  const n0 = LAW.starNightAt(t0);
+  const sites = [];
+  for (let n = n0 - 1; n < n0 + 2; n++) for (const k of [0, 1, 2, 5]) sites.push([n, k, 400 + k, 300 - n % 7]);
+  sites.push([n0, 2, 4321, 3999]);
+  for (const dt of [0, 600000, 1800000, 2700000, 3600000, 5400000, 7200000, 9000000]) {
+    const t = t0 + dt;
+    const out = [];
+    for (const [n, k, px, py] of sites) {
+      const phase = starClockPhase(n, k, t);
+      if (phase === 'none' || phase === 'gone') continue;
+      out.push([starHeldKey(n, k, px, py), phase]);
+    }
+    c.add('starPhases', [sites, t], out);
+  }
+}
+// THE NEAREST STAR
+{
+  const ctx = { feet: () => ctx.f, f: null, stars: new Map(), dist2: (a, x, z) => Math.hypot(a[0] - x, a[2] - z), STAR_HUD_M };
+  const nearest = makeM('nearest', ctx);
+  const rows = [[true, 'fallen', [0, 0, 10]], [true, 'after', [0, 0, 5]], [false, 'fallen', [0, 0, 1]], [true, 'omen', [0, 0, 2]], [true, 'fallen', [4000, 0, -2500]], [true, 'fallen', [0, 0, 7]], [true, 'fallen', [0, 0, -5]]];
+  rows.forEach(([known, phase, heart], i) => ctx.stars.set(i, { known, phase, heart, i }));
+  for (const f of [null, [0, 0, 0], [0, 0, 4], [3990, 9, -2490], [0, 0, 500], [0, 0, -394.9], [0, 0, 405]]) {
+    ctx.f = f;
+    c.add('nearestStar', [rows, f], nearest()?.i ?? null);
+  }
+}
+// THE STAR WORDS: receipts, holds (first said, a province's only to its own lane), ledgers (credited, the moves)
+{
+  const out = [];
+  const sites = [{ n: 7, k: 1, px: 10, py: 20, near: 'Wayrest', lane: 0 }, { n: 7, k: 2, px: 4321, py: 3999, near: 'Mournhold', lane: 3 }, { n: 7, k: 3, px: 4321, py: 3999, near: 'Mournhold', lane: 3 }];
+  let lane = 0;
+  const ctx = {
+    rewards: { receipt: (r) => out.push(['receipt', r]) },
+    held: new Map(), ledgers: new Map(), stars: new Map(), starHeldKey,
+    creditedSaid: (key, n, hm) => out.push(['credited', key, n, hm ?? null]),
+    nightSites: () => sites, now: () => 0, starHeldLine, laneOfSite: (s) => s?.lane ?? 0, myLane: () => lane,
+    say: (line) => out.push(['say', line]),
+    ledgerSaid: (_S, w, was) => out.push(['moves', was]),
+  };
+  const onStar = makeM('onStar', ctx);
+  ctx.stars.set('7.1@10,20', { said: new Set() });
+  ctx.stars.set('7.3@4321,3999', { said: new Set() });
+  const ops = [];
+  const word = (w, myLane = 0) => { lane = myLane; out.length = 0; onStar(w); ops.push([['word', w, myLane], [...out]]); };
+  word(null);
+  word({ k: 'rc', r: 'v1.abc.' });
+  word({ k: 'hds', l: [[7, 1, 10, 20, 500], [7, 9, 1, 1, 600]] });
+  word({ k: 'hd', n: 7, s: 1, px: 10, py: 20, top: ['Ann', 'Bo'], c: 4, at: 900 });
+  word({ k: 'hd', n: 7, s: 1, px: 10, py: 20, top: ['Ann'], c: 5, at: 950 });
+  word({ k: 'hd', n: 7, s: 2, px: 4321, py: 3999, top: ['Cy'], c: 2, at: 990 });
+  word({ k: 'hd', n: 7, s: 3, px: 4321, py: 3999, top: [], c: 0, at: 991 });
+  word({ k: 'hd', n: 7, s: 3, px: 4321, py: 3999, top: ['Di'], c: 1, at: 992 }, 3);
+  word({ k: 'st', n: 7, s: 1, px: 10, py: 20, p: 2, w: 1, lt: 90, hm: 3 });
+  word({ k: 'st', n: 7, s: 1, px: 10, py: 20, p: 2, w: 2, lt: 80 });
+  word({ k: 'st', n: 7, s: 2, px: 4321, py: 3999, p: 4, w: 4, lt: 20, hm: 0 });
+  ops.push([['held'], [...ctx.held].map(([k, v]) => [k, v.top, v.c, v.at ?? null])]);
+  c.add('starWords', [ops, sites], null);
 }
 console.log(`scenerules scenes_starfallHost: ${c.write('scenes_starfallHost.json')} cases`);
