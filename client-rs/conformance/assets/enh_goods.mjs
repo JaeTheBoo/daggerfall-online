@@ -1,5 +1,5 @@
 // The goods screens' pure words and tables, run through the JS that owns them: src/ui/enhanced/enhancedInventory.js,
-// enhancedCharSheet.js, enhancedTrade.js, enhancedShop.js and enhancedMerchantPanel.js. The crate dfo-ui-enhanced's
+// enhancedCharSheet.js, enhancedTrade.js, enhancedShop.js, enhancedMerchantPanel.js and enhancedArt.js. The crate dfo-ui-enhanced's
 // tests/goods.rs matches these. Inputs are fixed cases; no ARENA2 is read.
 import { register } from 'node:module';
 import { existsSync } from 'node:fs';
@@ -22,6 +22,8 @@ export default async function () {
   const trade = await import('../../../src/ui/enhanced/enhancedTrade.js');
   const shop = await import('../../../src/ui/enhanced/enhancedShop.js');
   const merchant = await import('../../../src/ui/enhanced/enhancedMerchantPanel.js');
+  const art = await import('../../../src/ui/enhanced/enhancedArt.js');
+  const icons = await import('../../../src/ui/spell/spellIcons.js');
   const names = ['Ruby Ring', 'Iron Dagger'];
   const counts = [0, 1, 2, 7, 1000];
   const flow = (o) => ({ stage: 'in', account: { handle: 'aldric' }, shop: { on: true, wares: [] }, ...o });
@@ -113,5 +115,10 @@ export default async function () {
       ].map(([c, t]) => [c, t, shop.carouselTurns(c, t)]),
     },
     merchantIcons: Object.entries(merchant.MERCHANT_ICONS),
+    art: {
+      iconCount: icons.SPELL_ICON_COUNT,
+      rowCount: icons.SPELL_ICON_ROW_COUNT,
+      names: [null, {}].map((it) => art.itemName(it)),
+    },
   };
 }

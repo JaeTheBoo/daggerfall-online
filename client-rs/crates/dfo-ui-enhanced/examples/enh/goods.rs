@@ -125,6 +125,7 @@ fn pack(art: &ShotArt) -> InventoryData {
         gold_entry: None,
         bag_door: false,
         asking: None,
+        scroll: [0.0; 2],
     }
 }
 
@@ -291,6 +292,7 @@ fn counter(grid: bool) -> TradeData {
         junk: 2,
         action: ("Buy".into(), true),
         boxed: None,
+        scroll: [0.0; 2],
     }
 }
 
@@ -370,6 +372,9 @@ pub fn shots(v: &View, art: &ShotArt) -> Vec<Shot> {
     d2.remote = Some(body_loot(art));
     d2.picked = Some((102, Side::Local, card(art)));
     out.push(("goods-pack-loot".into(), world(inventory::sheet(v, &d2).map(|_| ()))));
+    d2.picked = None;
+    d2.scroll = inventory::scroll_max(v, &d2);
+    out.push(("goods-pack-loot-scrolled".into(), world(inventory::sheet(v, &d2).map(|_| ()))));
     let mut d3 = pack(art);
     d3.open = false;
     d3.remote = Some(body_loot(art));
@@ -406,7 +411,12 @@ pub fn shots(v: &View, art: &ShotArt) -> Vec<Shot> {
         },
     ));
     out.push(("goods-trade-grid".into(), world(trade::sheet(v, &t).map(|_| ()))));
+    t.scroll = trade::scroll_max(v, &t);
+    out.push(("goods-trade-grid-scrolled".into(), world(trade::sheet(v, &t).map(|_| ()))));
     out.push(("goods-shop".into(), world(shop::sheet(v, &shop_data()).map(|_| ()))));
+    let mut sd = shop_data();
+    sd.scroll = shop::scroll_max(v, &sd);
+    out.push(("goods-shop-scrolled".into(), world(shop::sheet(v, &sd).map(|_| ()))));
     let md = MerchantData {
         title: "The Iron Anvil".into(),
         buttons: ["Repair item", "Talk", "Sell", "Exit"]

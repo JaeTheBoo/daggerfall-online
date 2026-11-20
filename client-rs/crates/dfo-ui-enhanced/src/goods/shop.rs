@@ -11,7 +11,7 @@
 //!
 //! Departures: a ware's stage (its aura, its effect, its mount, a title on its flame) is a picture the app hands in
 //! (`art`), or the ware's name on the stage; the Folios' section is the pass's own screen and is not drawn here; the
-//! scrolled part is cut to whole blocks at its edges (`scroll` moves it; the app keeps the offset).
+//! scrolled part is clipped to its view (`scroll` moves it; the app keeps the offset, clamped by `scroll_max`).
 
 use dfo_ui::TexId;
 
@@ -493,6 +493,11 @@ fn ware(s: &mut Sheet<ShopRequest>, v: &View, r: Rect, w: &WarePanel) {
 
 /// The shop, built.
 pub fn sheet(v: &View, d: &ShopData) -> Sheet<ShopRequest> {
+    finish(v, lay(v, d).0)
+}
+
+/// The shop laid out, with how far its scrolled part runs past its view.
+fn lay(v: &View, d: &ShopData) -> (Sheet<ShopRequest>, f64) {
     let mut s = Sheet::new();
     let k = v.kit();
     s.hit(v.screen(), ShopRequest::Outside);
@@ -570,10 +575,12 @@ pub fn sheet(v: &View, d: &ShopData) -> Sheet<ShopRequest> {
     let tr = Rect::new(foot.x, fy + 5.0 + lh, v.measure.width(Face::Small, terms), lh);
     s.text(tr.x, tr.y, terms, Face::Small, k.tinted(c("#f3cf86")), Align::Left);
     s.hit(tr, ShopRequest::Terms);
-    // the scrolled part: blocks laid top to bottom, each drawn only while whole in view
+    // the scrolled part: blocks laid top to bottom, cut to its view
     let view = Rect::new(body.x, y, body.w, foot.y - 8.0 - y);
-    let mut by = view.y - d.scroll.max(0.0);
-    let shows = |r: Rect| r.y >= view.y - 0.5 && r.bottom() <= view.bottom() + 0.5;
+    let top = view.y - d.scroll.max(0.0);
+    let mut by = top;
+    let shows = |r: Rect| r.bottom() > view.y && r.y < view.bottom();
+    s.clip(view);
     if !d.carousel.is_empty() {
         let at = d.slide.min(d.carousel.len() - 1);
         let ctrl = Rect::new(view.x, by, view.w, 36.0);
@@ -692,22 +699,15 @@ pub fn sheet(v: &View, d: &ShopData) -> Sheet<ShopRequest> {
             ware(&mut s, v, r, p);
         }
     }
-    finish(v, s)
+    let rows = if two { d.panels.len().div_ceil(2) } else { d.panels.len() };
+    let end = by + rows as f64 * (ph + 12.0);
+    s.unclip();
+    (s, (end - top - view.h).max(0.0))
 }
 
 /// How far the scrolled part runs (for the app's scroll clamp): its content's height less its view's.
 pub fn scroll_max(v: &View, d: &ShopData) -> f64 {
-    let lh = v.measure.line_h(Face::Small);
-    let mut h = 0.0;
-    if !d.carousel.is_empty() {
-        h += 42.0 + 280.0 + 12.0;
-    }
-    h += 52.0 + 40.0 * (d.sections.len() as f64 / 6.0).floor();
-    if let Some(dh) = &d.deals {
-        h += 14.0 + v.measure.line_h(Face::Body) + 2.0 * lh + 32.0 + dh.deeds.len().div_ceil(2) as f64 * (lh + 18.0);
-    }
-    h += d.panels.len() as f64 * 272.0;
-    (h - (v.h * 0.92 - 200.0)).max(0.0)
+    lay(v, d).1
 }
 
 /// Back closes the shop; the arrows turn the carousel.
@@ -791,6 +791,23 @@ pub(crate) mod tests {
         assert_eq!(day_text(1_763_000_000_000.0), "Nov 13");
         assert!(carousel_turns(Carousel { n: 2, since: 0.0, ..Default::default() }, 8000.0));
         assert!(!carousel_turns(Carousel { n: 2, since: 1.0, ..Default::default() }, 8000.0));
+    }
+
+    #[test]
+    fn the_wares_scroll_into_view() {
+        let m = MonoMeasure { glyph: 7.0 };
+        let v = View::new(960.0, 600.0, Dress::new(Skin::EnhancedPlus, None), &m);
+        let mut d = sample();
+        let far = scroll_max(&v, &d);
+        assert!(far > 0.0);
+        let buy = |s: &Sheet<ShopRequest>| {
+            s.hits().iter().any(|(_, q)| matches!(q, ShopRequest::Press { id, .. } if id == "aura:dominion"))
+        };
+        assert!(!buy(&sheet(&v, &d)));
+        d.scroll = far;
+        let s = sheet(&v, &d);
+        assert!(hits_inside(&s, v.screen()) && boxes_inside(&s, v.screen()));
+        assert!(buy(&s));
     }
 
     #[test]

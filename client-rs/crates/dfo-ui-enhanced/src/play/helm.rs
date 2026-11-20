@@ -5,8 +5,7 @@
 //! the pad's d-pad at the helm (`helmPadGesture`) and the prompt bar's rows (`helmPadPrompts`).
 //!
 //! Departures, each named:
-//! - The trim buttons' arrows are drawn as "<" and ">" (the FNT faces have no triangles), and "x" for the time dial's
-//!   "×".
+//! - The trim buttons' arrows are drawn as "<" and ">": the FNT faces have no triangles.
 //! - A hold button's press and release are the app's pointer: the sheet's hit is the press (`Hold`), the release the
 //!   app sends when the pointer lets go.
 
@@ -446,7 +445,7 @@ pub fn buttons(d: &HelmData) -> Vec<Button> {
 
 /// A label the FNT faces can draw.
 fn drawn(label: &str) -> String {
-    label.replace('\u{25c0}', "<").replace('\u{25b6}', ">").replace('\u{d7}', "x").replace(['\u{2212}', '\u{b7}'], "-")
+    label.replace('\u{25c0}', "<").replace('\u{25b6}', ">")
 }
 
 pub fn sheet(v: &View, d: &HelmData) -> Sheet<HelmRequest> {

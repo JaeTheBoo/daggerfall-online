@@ -251,12 +251,15 @@ pub fn sheet(v: &View, d: &TimersData) -> Sheet<TimersRequest> {
         s.para(v, list, TIMERS_EMPTY, Face::Small, k.dim());
         return s;
     }
-    let mut ly = list.y - d.scroll.max(0.0);
-    let shown = d.groups.iter().filter(|g| show == "all" || g.id == show);
-    let visible = |top: f64, h: f64| top >= list.y - 0.5 && top + h <= list.bottom() + 0.5;
+    let hh = v.measure.line_h(Face::Small);
+    let shown: Vec<&TimerGroup> = d.groups.iter().filter(|g| show == "all" || g.id == show).collect();
+    let content = content_height(v, &shown);
+    let scroll = d.scroll.clamp(0.0, (content - list.h).max(0.0));
+    let mut ly = list.y - scroll;
+    let visible = |top: f64, h: f64| top + h > list.y && top < list.bottom();
+    s.clip(list);
     for g in shown {
         ly += 16.0;
-        let hh = v.measure.line_h(Face::Small);
         if visible(ly, hh) {
             s.text(list.x, ly, upper(timer_group_title(&g.id)), Face::Small, ink(v, "#c08a3e"), Align::Left);
             if g.live > 0 {
@@ -273,7 +276,20 @@ pub fn sheet(v: &View, d: &TimersData) -> Sheet<TimersRequest> {
             ly += rh;
         }
     }
+    s.unclip();
+    // the thumb says there is more: its share of the track is the share shown
+    if content > list.h {
+        let th = (list.h * list.h / content).max(16.0);
+        let ty = list.y + (list.h - th) * scroll / (content - list.h);
+        s.fill(Rect::new(list.right() - 3.0, ty, 3.0, th), c("rgba(192,138,62,0.6)"));
+    }
     s
+}
+
+/// The list's whole height, for the scroll's clamp (the app clamps its wheel by it too).
+pub fn content_height(v: &View, groups: &[&TimerGroup]) -> f64 {
+    let hh = v.measure.line_h(Face::Small);
+    groups.iter().map(|g| 16.0 + hh + 6.0 + g.rows.iter().map(|r| row_height(v, r)).sum::<f64>()).sum()
 }
 
 fn row_height(v: &View, r: &TimerRow) -> f64 {
@@ -329,6 +345,7 @@ fn draw_row(v: &View, s: &mut Sheet<TimersRequest>, t: &TimerRow, r: Rect) {
 mod tests {
     use super::*;
     use crate::play::paint::testing::{assert_inside, view};
+    use crate::sheet::Item;
     use crate::skin::Skin;
 
     pub fn sample() -> TimersData {
@@ -388,5 +405,26 @@ mod tests {
             mark_sheet(&v, Rect::new(700.0, 12.0, 120.0, 44.0), false).hit_at(680.0, 30.0),
             Some(TimersRequest::Open)
         );
+    }
+
+    #[test]
+    fn a_long_list_scrolls_clipped_and_clamped() {
+        let v = view(960.0, 600.0, Skin::EnhancedPlus);
+        let mut d = sample();
+        let row = d.groups[1].rows[0].clone();
+        d.groups[1].rows = (0..12).map(|i| TimerRow { id: format!("e{i}"), ..row.clone() }).collect();
+        let s = sheet(&v, &d);
+        assert!(s.items.iter().any(|i| matches!(i, Item::Clip { r: Some(_) })));
+        let doors = |s: &Sheet<TimersRequest>| {
+            s.hits().into_iter().filter(|(_, q)| matches!(q, TimersRequest::Door(_))).count()
+        };
+        let first = doors(&s);
+        assert!(first < 12, "the fold hides some rows");
+        // past the end the scroll clamps: the last rows stand, their doors land
+        d.scroll = 1e6;
+        let end = sheet(&v, &d);
+        let (r, q) = end.hits().into_iter().rev().find(|(_, q)| matches!(q, TimersRequest::Door(_))).unwrap();
+        assert_eq!(end.hit_at(r.x + r.w / 2.0, r.y + r.h / 2.0), Some(q));
+        assert_inside(&v, &end);
     }
 }

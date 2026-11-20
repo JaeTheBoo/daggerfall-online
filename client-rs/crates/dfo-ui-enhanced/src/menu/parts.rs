@@ -225,34 +225,17 @@ pub fn stage_veil<R: Clone>(s: &mut Sheet<R>, v: &View) {
     s.fill(v.screen(), c("rgba(8,10,15,0.6)"));
 }
 
-/// What of `from` lies in `area`'s height (`overflow: auto` for content taller than its pane): surfaces and hits are
-/// cut at its edges, lines of words not wholly inside are dropped.
-pub fn clip_sheet<R: Clone>(v: &View, from: Sheet<R>, area: Rect) -> Sheet<R> {
-    let (top, foot) = (area.y, area.bottom());
-    let cut = |r: Rect| {
-        let y = r.y.max(top);
-        let b = r.bottom().min(foot);
-        (b > y).then(|| Rect::new(r.x, y, r.w, b - y))
-    };
-    let mut out = Sheet::new();
-    for item in from.items {
-        let kept = match item {
-            Item::Box { r, role, look } => cut(r).map(|r| Item::Box { r, role, look }),
-            Item::Fill { r, color } => cut(r).map(|r| Item::Fill { r, color }),
-            Item::Meter { r, frac, color } => cut(r).map(|r| Item::Meter { r, frac, color }),
-            Item::Image { r, tex, uv, tint } => {
-                (r.y >= top && r.bottom() <= foot).then_some(Item::Image { r, tex, uv, tint })
-            }
-            Item::Backdrop { r } => Some(Item::Backdrop { r }),
-            Item::Clip { r } => Some(Item::Clip { r }),
-            Item::Hit { r, req } => cut(r).map(|r| Item::Hit { r, req }),
-            Item::Text { x, y, text, face, ink, align } => {
-                (y >= top && y + v.measure.line_h(face) <= foot).then_some(Item::Text { x, y, text, face, ink, align })
-            }
-        };
-        out.items.extend(kept);
-    }
-    out
+/// The lowest edge anything on `s` reaches: the height of content laid out from a known top (`height: auto`).
+pub fn sheet_foot<R>(v: &View, s: &Sheet<R>) -> f64 {
+    s.items
+        .iter()
+        .map(|i| match i {
+            Item::Box { r, .. } | Item::Fill { r, .. } | Item::Meter { r, .. } | Item::Image { r, .. } => r.bottom(),
+            Item::Hit { r, .. } => r.bottom(),
+            Item::Text { y, face, .. } => y + v.measure.line_h(*face),
+            Item::Backdrop { .. } | Item::Clip { .. } => f64::MIN,
+        })
+        .fold(f64::MIN, f64::max)
 }
 
 #[cfg(test)]
@@ -271,20 +254,6 @@ mod tests {
         let mut f = Flow::new(Rect::new(0.0, 0.0, 100.0, 50.0), 20.0);
         assert!(f.take(20.0, 0.0).is_none());
         assert!(f.take(20.0, 0.0).is_some());
-    }
-
-    #[test]
-    fn a_clipped_sheet_keeps_only_its_band() {
-        let m = MonoMeasure { glyph: 6.0 };
-        let v = View::new(400.0, 300.0, Dress::new(Skin::EnhancedPlus, None), &m);
-        let mut s: Sheet<u8> = Sheet::new();
-        s.hit(Rect::new(0.0, 0.0, 50.0, 200.0), 1);
-        s.text(0.0, 150.0, "gone", Face::Body, v.kit().body(), Align::Left);
-        s.text(0.0, 20.0, "kept", Face::Body, v.kit().body(), Align::Left);
-        let s = clip_sheet(&v, s, Rect::new(0.0, 10.0, 400.0, 90.0));
-        assert_eq!(s.words(), vec!["kept"]);
-        assert_eq!(s.hits()[0].0, Rect::new(0.0, 10.0, 50.0, 90.0));
-        assert_eq!(s.hit_at(5.0, 150.0), None);
     }
 
     #[test]

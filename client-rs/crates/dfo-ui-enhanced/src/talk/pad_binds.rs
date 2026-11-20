@@ -2,12 +2,12 @@
 //! bind law (a taken button is swapped, a `keep` row never left bare), the legend, and the window as a sheet.
 //!
 //! The store is the app's: here a row's button is its code, read off it in `PLUS_BIND_ROWS` order. Departures: the
-//! pad glyphs are not drawn (the button's name stands alone); the card does not scroll, it starts at `first_row`
-//! and drops what does not fit under the bottom edge; the press marks are ASCII (x < > -), which the FNT faces have.
+//! pad glyphs are not drawn (the button's name stands alone); the card's rows are a scroll window at `scroll`
+//! (the app's, from the wheel: `Scroll`).
 
 use crate::kit::{Look, Rect, Role};
 use crate::sheet::{Align, Face, Sheet, View};
-use crate::talk::common::{ink_of, modal};
+use crate::talk::common::{ink_of, modal, scroll_window};
 use crate::talk::pad::{dpad_choice_word, DpadSlot, CROSSBAR_HOLD, DPAD_CODES, STICK_SENS_MAX, STICK_SENS_MIN};
 
 /// A rebindable row: `sec` the secondary-dict action, `ui` the joystick-UI one; a `keep` row cannot be unbound.
@@ -175,7 +175,8 @@ pub struct BindsData {
     pub note_warn: bool,
     pub dpad: [DpadSlot; 4],
     pub sens: (f64, f64),
-    pub first_row: usize,
+    /// The card's scroll, in pixels.
+    pub scroll: f64,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -193,6 +194,8 @@ pub enum BindsRequest {
     Stick(bool, f64),
     Reset,
     Close,
+    /// The wheel over the card, which scrolls up to this many pixels.
+    Scroll(f64),
 }
 
 /// The keyboard while the window is up: Escape disarms an armed row, else closes.
@@ -228,24 +231,22 @@ pub fn sheet(v: &View, d: &BindsData) -> Sheet<BindsRequest> {
     );
     y += ls + 8.0;
     let (foot, _) = Rect::new(body.x, body.bottom() - 34.0, body.w, 34.0).cut_top(34.0);
-    let limit = foot.y - 8.0;
     let head = |s: &mut Sheet<BindsRequest>, y: &mut f64, t: &str| {
         s.text(body.x, *y, t.to_uppercase(), Face::Small, ink_of(v, "#c08a3e"), Align::Left);
         *y += ls + 6.0;
     };
-    let fits = |y: f64, h: f64| y + h <= limit;
-    // 1. buttons
-    head(&mut s, &mut y, "Buttons");
     let cols = if v.w <= 560.0 { 1 } else { 2 };
     let col_w = (body.w - 10.0 * (cols - 1) as f64) / cols as f64;
     let rows = bind_rows();
-    for (n, i) in (d.first_row..rows.len()).enumerate() {
-        let r = rows[i];
-        let ry = y + (n / cols) as f64 * (ROW_H + 4.0);
-        if !fits(ry, ROW_H) {
-            break;
-        }
-        let rx = body.x + (n % cols) as f64 * (col_w + 10.0);
+    let grid_h = rows.len().div_ceil(cols) as f64 * (ROW_H + 4.0) + 4.0;
+    let content_h = 3.0 * (ls + 6.0) + grid_h + ls + 4.0 + 4.0 * (ROW_H + 4.0) + 4.0 + 2.0 * (lb + ls + 8.0);
+    let win = Rect::new(body.x, y, body.w, foot.y - 8.0 - y);
+    y -= scroll_window(&mut s, win, content_h, d.scroll, BindsRequest::Scroll);
+    // 1. buttons
+    head(&mut s, &mut y, "Buttons");
+    for (i, r) in rows.iter().enumerate() {
+        let ry = y + (i / cols) as f64 * (ROW_H + 4.0);
+        let rx = body.x + (i % cols) as f64 * (col_w + 10.0);
         let line = Rect::new(rx, ry, col_w, ROW_H);
         let x_w = if r.keep { 0.0 } else { 36.0 };
         let (x_box, rest) = line.cut_right(x_w);
@@ -265,13 +266,12 @@ pub fn sheet(v: &View, d: &BindsData) -> Sheet<BindsRequest> {
         if !r.keep {
             let xb = x_box.inset(2.0);
             let bound = d.names.get(i).is_some_and(|c| c.is_some());
-            s.button(v, xb, "x", Role::Button, Look::disabled(!bound), BindsRequest::Unbind(i));
+            s.button(v, xb, "\u{2715}", Role::Button, Look::disabled(!bound), BindsRequest::Unbind(i));
         }
     }
-    let shown = (rows.len() - d.first_row).div_ceil(cols);
-    y += shown as f64 * (ROW_H + 4.0) + 4.0;
+    y += grid_h;
     // 2. d-pad
-    if fits(y, ls + 6.0 + ls + 4.0) {
+    {
         head(&mut s, &mut y, "D-pad (with the crossbar on)");
         let (lab_w, pick_w) = (70.0, (body.w - 70.0 - 16.0) / 2.0);
         s.text(body.x + lab_w + 8.0 + pick_w / 2.0, y, "TAP", Face::Small, ink_of(v, "#a89f88"), Align::Centre);
@@ -279,17 +279,14 @@ pub fn sheet(v: &View, d: &BindsData) -> Sheet<BindsRequest> {
         y += ls + 4.0;
         let words = ["Up", "Down", "Left", "Right"];
         for (i, slot) in d.dpad.iter().enumerate() {
-            if !fits(y, ROW_H) {
-                break;
-            }
             s.text(body.x, y + (ROW_H - ls) / 2.0, words[i], Face::Small, v.kit().body(), Align::Left);
             for (j, now) in [slot.tap, slot.hold].into_iter().enumerate() {
                 let px = body.x + lab_w + 8.0 + j as f64 * (pick_w + 8.0);
                 let p = Rect::new(px, y, pick_w, ROW_H);
                 let (prev, rest) = p.cut_left(30.0);
                 let (next, mid) = rest.cut_right(30.0);
-                s.button(v, prev, "<", Role::Button, Look::REST, BindsRequest::Dpad(i, j == 1, -1));
-                s.button(v, next, ">", Role::Button, Look::REST, BindsRequest::Dpad(i, j == 1, 1));
+                s.button(v, prev, "\u{2039}", Role::Button, Look::REST, BindsRequest::Dpad(i, j == 1, -1));
+                s.button(v, next, "\u{203a}", Role::Button, Look::REST, BindsRequest::Dpad(i, j == 1, 1));
                 s.text(
                     mid.x + mid.w / 2.0,
                     mid.y + (ROW_H - ls) / 2.0,
@@ -304,16 +301,13 @@ pub fn sheet(v: &View, d: &BindsData) -> Sheet<BindsRequest> {
         y += 4.0;
     }
     // 3. sticks
-    if fits(y, ls + 6.0 + 40.0) {
+    {
         head(&mut s, &mut y, "Sticks");
         let sticks = [
             ("Left stick", "Movement lean and menu cursor speed", d.sens.0, false),
             ("Right stick", "Look speed and menu scrolling", d.sens.1, true),
         ];
         for (label, hint, val, right) in sticks {
-            if !fits(y, lb + ls) {
-                break;
-            }
             let line = Rect::new(body.x, y, body.w, lb + ls);
             let (ctl, lab) = line.cut_right(30.0 + 6.0 + 64.0 + 6.0 + 30.0);
             s.text(lab.x, lab.y, label, Face::Small, v.kit().body(), Align::Left);
@@ -322,7 +316,7 @@ pub fn sheet(v: &View, d: &BindsData) -> Sheet<BindsRequest> {
             s.button(
                 v,
                 Rect::new(ctl.x, by, 30.0, 28.0),
-                "-",
+                "\u{2212}",
                 Role::Button,
                 Look::disabled(val <= STICK_SENS_MIN),
                 BindsRequest::Stick(right, -0.25),
@@ -346,6 +340,7 @@ pub fn sheet(v: &View, d: &BindsData) -> Sheet<BindsRequest> {
             y += lb + ls + 8.0;
         }
     }
+    s.unclip();
     // foot
     let reset_w = v.measure.width(Face::Body, "Reset to Plus defaults") + 24.0;
     let close_w = v.measure.width(Face::Body, "Close") + 32.0;
@@ -411,7 +406,7 @@ mod tests {
             note_warn: false,
             dpad: PLUS_DPAD_DEFAULTS,
             sens: (0.25, 1.0),
-            first_row: 0,
+            scroll: 0.0,
         };
         for v in views() {
             let s = sheet(&v, &d);
@@ -420,6 +415,10 @@ mod tests {
             assert!(hits.contains(&BindsRequest::Close) && hits.contains(&BindsRequest::Arm(3)));
             assert!(!hits.contains(&BindsRequest::Unbind(4)), "an unbound row's clear is off");
             assert!(!hits.contains(&BindsRequest::Unbind(0)), "a keep row has no clear");
+            assert!(hits.iter().any(|r| matches!(r, BindsRequest::Scroll(m) if *m > 0.0)), "the card scrolls");
+            let deep = sheet(&v, &BindsData { scroll: 1e6, ..d.clone() });
+            let deep: Vec<BindsRequest> = deep.hits().into_iter().map(|h| h.1).collect();
+            assert!(deep.contains(&BindsRequest::Stick(true, 0.25)), "scrolled down, the sticks are in reach");
         }
     }
 }

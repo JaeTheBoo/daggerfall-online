@@ -496,8 +496,25 @@ pub fn hits_inside<R: Clone>(s: &Sheet<R>, bounds: Rect) -> bool {
 #[cfg(test)]
 pub fn boxes_inside<R: Clone>(s: &Sheet<R>, bounds: Rect) -> bool {
     use crate::sheet::Item;
+    let mut clip: Option<Rect> = None;
     s.items.iter().all(|i| match i {
+        Item::Clip { r } => {
+            clip = *r;
+            true
+        }
         Item::Box { r, .. } | Item::Hit { r, .. } => {
+            // under a clip only the part left standing must fit
+            let r = match clip {
+                Some(c) => {
+                    let (x0, y0) = (r.x.max(c.x), r.y.max(c.y));
+                    let (x1, y1) = (r.right().min(c.right()), r.bottom().min(c.bottom()));
+                    if x1 <= x0 || y1 <= y0 {
+                        return true;
+                    }
+                    Rect::new(x0, y0, x1 - x0, y1 - y0)
+                }
+                None => *r,
+            };
             let ok = r.x >= bounds.x - 0.5
                 && r.y >= bounds.y - 0.5
                 && r.right() <= bounds.right() + 0.5

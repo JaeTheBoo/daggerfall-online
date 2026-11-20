@@ -35,6 +35,7 @@ export default async function () {
   const pad = await import('../../../src/ui/plus/plusPad.js');
   const binds = await import('../../../src/ui/plus/plusPadBinds.js');
   const cursor = await import('../../../src/ui/plus/plusCursor.js');
+  const custom = await import('../../../src/systems/customClass.js');
 
   const choiceCases = ['Y - yes', '  a1 - take the road', 'abcdef - too long a key', 'no key here', '', '3 -  three'];
   const boxes = [
@@ -111,6 +112,8 @@ export default async function () {
         const career = Object.fromEntries(stats.STAT_KEYS_ORDER.map((k, i) => [k, c[i]]));
         return [c, chargen.leadingAttributes(career, 3).map((n) => labelOf[n])];
       }),
+      repGroups: custom.REP_GROUPS,
+      repMax: custom.REP_MAX,
       untangle: plates.map((p) => [p, chargen.untangleLabels(p, { width: 100, height: 60 }).map((q) => [q.x, q.y])]),
     },
     book: {

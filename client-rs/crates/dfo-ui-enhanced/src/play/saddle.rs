@@ -574,14 +574,13 @@ pub fn sheet(v: &View, d: &SaddleData) -> Sheet<SaddleRequest> {
         .into_iter()
         .filter(|t| !t.is_empty())
         .collect::<Vec<_>>()
-        .join(" - ");
+        .join(" \u{b7} ");
     let said = match show {
         Show::Note => saddle_note(s),
         Show::Hello => saddle_hello(&d.key_of(SADDLE_PANEL_ACTION)),
         _ => String::new(),
     };
     let hint = if said.is_empty() { saddle_hint(s, &keys) } else { said };
-    let hint = hint.replace('\u{b7}', "-");
     let hint_warn = show == Show::Note
         || s.horse.as_ref().is_some_and(|h| h.winded || h.hunger_key == "starving")
         || failing_slows(s.wagon.as_ref());

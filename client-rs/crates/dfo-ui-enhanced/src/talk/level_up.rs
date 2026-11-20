@@ -10,7 +10,7 @@
 
 use crate::kit::Rect;
 use crate::sheet::{Align, Face, Sheet, View};
-use crate::talk::common::{diamond, ink_of, stroke, GOLD, QUIET};
+use crate::talk::common::{diamond, ink_of, scroll_window, stroke, GOLD, QUIET};
 use crate::tones::{c, tokens};
 
 /// `STAT_KEYS_ORDER`, DFCareer's attribute order.
@@ -162,6 +162,8 @@ pub struct LevelUpFrame {
     pub waiting_text: Option<String>,
     /// Drawn in the Growth tab: no Ascend on a view.
     pub embed: bool,
+    /// The blurb's scroll, in pixels (the app's, from the wheel: `ScrollBlurb`).
+    pub blurb_scroll: f64,
 }
 
 /// What the screen asks: `askOne`, `askDone` or `askView`.
@@ -205,6 +207,8 @@ pub enum LevelUpRequest {
     Ascend,
     /// Escape or Tab: leave if the level may stay owed, else confirm.
     Back,
+    /// The wheel over the blurb, which scrolls up to this many pixels.
+    ScrollBlurb(f64),
 }
 
 /// A right press on a star takes a point back from it.
@@ -463,7 +467,7 @@ pub fn sheet(v: &View, f: &LevelUpFrame) -> Sheet<LevelUpRequest> {
     };
     pick(&mut s, x, "<", true, LevelUpRequest::Step(-1));
     x += 58.0;
-    pick(&mut s, x, "-", row.can_lower && held, LevelUpRequest::Lower(f.focus));
+    pick(&mut s, x, "\u{2212}", row.can_lower && held, LevelUpRequest::Lower(f.focus));
     x += 58.0;
     let nr = Rect::new(x, cy, name_w, 48.0);
     s.text(nr.x + nr.w / 2.0, nr.y, row.label.to_uppercase(), Face::Body, gold, Align::Centre);
@@ -485,10 +489,13 @@ pub fn sheet(v: &View, f: &LevelUpFrame) -> Sheet<LevelUpRequest> {
     cy += lh_s;
     let bw = (v.w - 40.0).min(62.0 * v.measure.width(Face::Body, "n"));
     let lines = v.measure.wrap(Face::Body, &row.blurb, bw);
-    for l in lines.iter().take(blurb_lines as usize) {
+    let well = Rect::new(((v.w - bw) / 2.0).floor(), cy, bw, blurb_lines * lh_b);
+    cy -= scroll_window(&mut s, well, lines.len() as f64 * lh_b, f.blurb_scroll, LevelUpRequest::ScrollBlurb);
+    for l in &lines {
         s.text(v.w / 2.0, cy, l.clone(), Face::Body, ink_of(v, "#c5bda2"), Align::Centre);
         cy += lh_b;
     }
+    s.unclip();
 
     // ── the stage: the figure in what is left, keeping its aspect
     let stage = Rect::new(20.0, y + 6.0, v.w - 40.0, (choice.y - y - 12.0).max(0.0));

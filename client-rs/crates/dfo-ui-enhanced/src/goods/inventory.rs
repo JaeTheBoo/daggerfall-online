@@ -13,7 +13,9 @@
 //! 110:184; drags are the app's (a press here answers a pick; the app starts a drag when the pointer moves with it
 //! down, and drops on `drop_target`); the hover card, the right-click menu, the Info box, the store filter's
 //! menus and the set strip are not drawn (the card beside the pick carries the same words and acts); the phone's
-//! Body switch is not drawn (the map always stands); a long list does not scroll yet (rows past the dock are cut).
+//! Body switch is not drawn (the map always stands). Stacked, the dock's nine pages stand five a row, not three, so a
+//! short window keeps a row of tiles. The region (stacked) and the tile list scroll by `scroll`; the app keeps the
+//! offsets, clamped by `scroll_max`. The loot window's rows are cut at its foot.
 
 use dfo_ui::TexId;
 
@@ -537,6 +539,8 @@ pub struct InventoryData {
     /// The bag's door on the footer (a plain pack with no side window).
     pub bag_door: bool,
     pub asking: Option<Asking>,
+    /// How far the character region (stacked only) and the dock's tile list are scrolled.
+    pub scroll: [f64; 2],
 }
 
 /// Every press, as a request.
@@ -598,6 +602,8 @@ pub enum DropTarget {
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct PackLayout {
     pub win: Option<Rect>,
+    /// The character region's view: the map and the shelf are cut to it.
+    pub region: Rect,
     pub loot: Option<Rect>,
     pub map: Rect,
     pub shelf: Rect,
@@ -640,16 +646,23 @@ pub fn layout(v: &View, d: &InventoryData) -> PackLayout {
     }
     if let Some(win) = out.win {
         let body = Rect::new(win.x + 2.0, win.y + 54.0, win.w - 4.0, win.h - 54.0 - 42.0);
-        let (main, dock) = if side_dock(v, win) {
+        let side = side_dock(v, win);
+        let (main, dock) = if side {
             let dw = 380.0_f64.min((body.w * 0.4).max(300.0));
             let (d, m) = body.cut_right(dw);
             (m, d)
         } else {
-            let (d, m) = body.cut_bottom((body.h * 0.45).floor());
+            // stacked: the region keeps its content's height and scrolls inside what is left; the dock never takes
+            // less than 45% of the pack
+            let dh = (body.h * 0.45).max(body.h - REGION_H).floor();
+            let (d, m) = body.cut_bottom(dh);
             (m, d)
         };
         out.dock = dock;
+        out.region = main;
         let inner = Rect::new(main.x + 22.0, main.y + 12.0, main.w - 44.0, main.h - 28.0);
+        let inner =
+            if side { inner } else { Rect::new(inner.x, inner.y - d.scroll[0].max(0.0), inner.w, REGION_H - 28.0) };
         let shelf_h = 58.0_f64.min(inner.h * 0.22);
         let (shelf, map) = inner.cut_bottom(shelf_h + 10.0);
         out.map = map;
@@ -657,6 +670,9 @@ pub fn layout(v: &View, d: &InventoryData) -> PackLayout {
     }
     out
 }
+
+/// The stacked region's own height: five 44px rows 8px apart, the shelf under them, the column's padding.
+const REGION_H: f64 = 5.0 * 44.0 + 4.0 * 8.0 + 10.0 + 58.0 + 28.0;
 
 /// Whether the dock stands beside the character region (`min-width: 1000px`). Departure: from an 840px window, not
 /// a 1000px screen - stacked, the worn map's five rows had no room at 960 x 600 and the JS scrolls them instead.
@@ -670,10 +686,10 @@ pub fn drop_target(v: &View, d: &InventoryData, x: f64, y: f64) -> Option<DropTa
     if l.loot.is_some_and(|r| r.contains(x, y)) {
         return Some(DropTarget::Remote);
     }
-    if l.shelf.contains(x, y) {
+    if l.region.contains(x, y) && l.shelf.contains(x, y) {
         return Some(DropTarget::Shelf);
     }
-    if l.map.contains(x, y) {
+    if l.region.contains(x, y) && l.map.contains(x, y) {
         for (fam, r) in family_boxes(l.map) {
             if r.contains(x, y) {
                 return Some(DropTarget::Family(fam));
@@ -728,38 +744,58 @@ fn worn_cell(
     if let Some(t) = filled.and_then(|l| l.rarity) {
         rim(s, r, t.color());
     }
-    let ts = if half { 28.0_f64.min(r.h - 8.0) } else { 40.0_f64.min(r.h - 8.0) };
-    let t = Rect::new(r.x + 8.0, r.y + (r.h - ts) / 2.0, ts, ts);
-    match filled {
-        Some(line) => {
-            let l = ItemLine { rarity: None, ..line.clone() };
-            tile(s, v, t, &l, Look::REST);
-        }
-        None => s.label(v, t, "\u{25c7}", Face::Body, k.dim()),
-    }
-    let tx = t.right() + 8.0;
-    let room = (r.right() - tx - 6.0).max(0.0);
     let sl = v.measure.line_h(Face::Small);
-    match filled {
-        Some(line) if !half => {
-            let y = r.y + (r.h - sl - v.measure.line_h(Face::Small)) / 2.0;
-            s.text(tx, y, fit(v, Face::Small, &label.to_uppercase(), room), Face::Small, k.dim(), Align::Left);
-            let ink = line.rarity.map_or(k.ink(Role::Tile, look), |t| k.tinted(t.color()));
-            s.text(tx, y + sl, fit(v, Face::Small, &line.name, room), Face::Small, ink, Align::Left);
+    // a half too narrow for a row (the pair under 346px) is a little stack: the picture over its name on up to two
+    // lines, the slot word only while empty
+    let stacked = half && r.w * 2.0 + 6.0 < 346.0;
+    if stacked {
+        let words = match filled {
+            Some(line) => line.name.as_str(),
+            None => label,
+        };
+        let mut lines = v.measure.wrap(Face::Small, words, r.w - 8.0);
+        if lines.len() > 2 {
+            let rest = lines[1..].join(" ");
+            lines = vec![lines[0].clone(), fit(v, Face::Small, &rest, r.w - 8.0)];
         }
-        Some(line) => {
-            let ink = line.rarity.map_or(k.ink(Role::Tile, look), |t| k.tinted(t.color()));
-            s.text(tx, r.y + (r.h - sl) / 2.0, fit(v, Face::Small, &line.name, room), Face::Small, ink, Align::Left);
+        let text_h = lines.len() as f64 * sl;
+        let ts = 28.0_f64.min(r.h - 11.0 - text_h).max(0.0);
+        let top = r.y + (r.h - ts - 3.0 - text_h) / 2.0;
+        let t = Rect::new(r.x + (r.w - ts) / 2.0, top, ts, ts);
+        let ink = match filled {
+            Some(line) => {
+                tile(s, v, t, &ItemLine { rarity: None, ..line.clone() }, Look::REST);
+                line.rarity.map_or(k.ink(Role::Tile, look), |t| k.tinted(t.color()))
+            }
+            None => {
+                s.label(v, t, "\u{25c7}", Face::Body, k.dim());
+                k.dim()
+            }
+        };
+        for (i, l) in lines.into_iter().enumerate() {
+            let text = if filled.is_some() { l } else { l.to_uppercase() };
+            s.text(r.x + r.w / 2.0, t.bottom() + 3.0 + i as f64 * sl, text, Face::Small, ink, Align::Centre);
         }
-        None => {
-            s.text(
-                tx,
-                r.y + (r.h - sl) / 2.0,
-                fit(v, Face::Small, &label.to_uppercase(), room),
-                Face::Small,
-                k.dim(),
-                Align::Left,
-            );
+    } else {
+        let ts = if half { 34.0_f64.min(r.h - 8.0) } else { 40.0_f64.min(r.h - 8.0) };
+        let t = Rect::new(r.x + 8.0, r.y + (r.h - ts) / 2.0, ts, ts);
+        match filled {
+            Some(line) => tile(s, v, t, &ItemLine { rarity: None, ..line.clone() }, Look::REST),
+            None => s.label(v, t, "\u{25c7}", Face::Body, k.dim()),
+        }
+        let tx = t.right() + 8.0;
+        let room = (r.right() - tx - 6.0).max(0.0);
+        match filled {
+            Some(line) => {
+                let y = r.y + (r.h - 2.0 * sl) / 2.0;
+                s.text(tx, y, fit(v, Face::Small, &label.to_uppercase(), room), Face::Small, k.dim(), Align::Left);
+                let ink = line.rarity.map_or(k.ink(Role::Tile, look), |t| k.tinted(t.color()));
+                s.text(tx, y + sl, fit(v, Face::Small, &line.name, room), Face::Small, ink, Align::Left);
+            }
+            None => {
+                let word = fit(v, Face::Small, &label.to_uppercase(), room);
+                s.text(tx, r.y + (r.h - sl) / 2.0, word, Face::Small, k.dim(), Align::Left);
+            }
         }
     }
     if let Some(p) = p {
@@ -767,7 +803,12 @@ fn worn_cell(
             s.text(r.right() - 5.0, r.y + 4.0, p.held.to_string(), Face::Small, k.brass(), Align::Right);
         }
         if let Some(a) = &p.armour {
-            s.text(r.right() - 5.0, r.bottom() - sl - 3.0, a.clone(), Face::Small, k.dim(), Align::Right);
+            // a stacked half's name runs along its foot, so its armour stands in the top corner
+            if stacked {
+                s.text(r.x + 5.0, r.y + 4.0, a.clone(), Face::Small, k.dim(), Align::Left);
+            } else {
+                s.text(r.right() - 5.0, r.bottom() - sl - 3.0, a.clone(), Face::Small, k.dim(), Align::Right);
+            }
         }
         if p.hood {
             s.text(r.x + 4.0, r.bottom() - sl - 2.0, "Hood", Face::Small, k.brass(), Align::Left);
@@ -779,6 +820,12 @@ fn worn_cell(
 }
 
 fn character(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, l: &PackLayout) {
+    s.clip(l.region);
+    region(s, v, d, l);
+    s.unclip();
+}
+
+fn region(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, l: &PackLayout) {
     let k = v.kit();
     let picked = d.picked.as_ref().map(|p| p.0);
     let (_, doll, _) = map_grid(l.map);
@@ -892,19 +939,62 @@ fn character(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, l: &P
     }
 }
 
-fn dock(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, r: Rect) {
+/// The dock's tab columns: three by three beside the region (`.packtabs`); stacked, five a row, so a short window
+/// keeps a row of tiles under them.
+fn tab_cols(side: bool) -> usize {
+    if side {
+        3
+    } else {
+        5
+    }
+}
+
+/// The dock's parts: the tab strip, the foot under the list, and the tile grid's view.
+fn dock_parts(d: &InventoryData, r: Rect, side: bool) -> (Rect, Rect, Rect) {
+    let rows = d.tabs.len().div_ceil(tab_cols(side)).max(1);
+    let (strip, rest) = r.cut_top(rows as f64 * 36.0 + 2.0);
+    let store = d.remote.as_ref().is_some_and(|r| r.kind.is_store());
+    let foot_h = if d.salvage.is_some() {
+        2.0 * (ACT_H - 8.0) + 18.0
+    } else if store {
+        ACT_H + 10.0
+    } else {
+        0.0
+    };
+    let (foot, list) = rest.cut_bottom(foot_h);
+    (strip, foot, Rect::new(list.x + 10.0, list.y + 8.0, list.w - 20.0, list.h - 16.0))
+}
+
+/// The tile grid's slot and how many stand a row.
+fn grid_shape(v: &View, grid: Rect) -> (f64, usize) {
+    let slot = if v.w <= 640.0 { 56.0 } else { 64.0 };
+    (slot, (((grid.w + 6.0) / (slot + 6.0)).floor() as usize).max(1))
+}
+
+/// How far the character region (stacked) and the dock's tile list run past their views, for the app's scroll clamp.
+pub fn scroll_max(v: &View, d: &InventoryData) -> [f64; 2] {
+    let l = layout(v, d);
+    let Some(win) = l.win else { return [0.0; 2] };
+    let side = side_dock(v, win);
+    let region = if side { 0.0 } else { (REGION_H - l.region.h).max(0.0) };
+    let (_, _, grid) = dock_parts(d, l.dock, side);
+    let (slot, per) = grid_shape(v, grid);
+    let list = (d.page.len().div_ceil(per) as f64 * (slot + 6.0) - 6.0 - grid.h).max(0.0);
+    [region, list]
+}
+
+fn dock(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, r: Rect, side: bool) {
     let k = v.kit();
     s.fill(r, c("rgba(0,0,0,0.25)"));
-    // nine pages, three by three (`.packtabs`), 36px each
-    let rows = d.tabs.len().div_ceil(3).max(1);
+    let per_row = tab_cols(side);
+    let (strip, foot, grid) = dock_parts(d, r, side);
     let tab_h = 36.0;
-    let (strip, rest) = r.cut_top(rows as f64 * tab_h + 2.0);
     s.fill(Rect::new(strip.x, strip.bottom() - 2.0, strip.w, 2.0), c("rgba(125,116,96,0.3)"));
     let inner = strip.inset(0.0);
-    let cols = Rect::new(inner.x + 8.0, inner.y, inner.w - 16.0, inner.h - 2.0).columns(3, 6.0);
+    let cols = Rect::new(inner.x + 8.0, inner.y, inner.w - 16.0, inner.h - 2.0).columns(per_row, 6.0);
     for (i, (label, n)) in d.tabs.iter().enumerate() {
-        let col = cols[i % 3];
-        let tr = Rect::new(col.x, col.y + (i / 3) as f64 * tab_h, col.w, tab_h);
+        let col = cols[i % per_row];
+        let tr = Rect::new(col.x, col.y + (i / per_row) as f64 * tab_h, col.w, tab_h);
         let on = i == d.tab;
         let look = Look { on, ..v.look_at(tr) };
         s.boxed(tr, Role::Tab, look);
@@ -925,14 +1015,6 @@ fn dock(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, r: Rect) {
     }
     // the foot under the list: Stash all, or the batch salvage foot
     let store = d.remote.as_ref().is_some_and(|r| r.kind.is_store());
-    let foot_h = if d.salvage.is_some() {
-        2.0 * (ACT_H - 8.0) + 18.0
-    } else if store {
-        ACT_H + 10.0
-    } else {
-        0.0
-    };
-    let (foot, list) = rest.cut_bottom(foot_h);
     if let Some(sv) = &d.salvage {
         salvage_foot(s, v, sv, foot);
     } else if store {
@@ -940,20 +1022,19 @@ fn dock(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, r: Rect) {
         let r = Rect::new(foot.x + (foot.w - w) / 2.0, foot.y + 6.0, w, ACT_H - 8.0);
         small_button(s, v, r, "Stash all", Role::Button, Look::REST, InventoryRequest::StashAll);
     }
-    // the tile grid: 64px slots, 6px gaps, 8px 10px padding
-    let grid = Rect::new(list.x + 10.0, list.y + 8.0, list.w - 20.0, list.h - 16.0);
+    // the tile grid: 64px slots, 6px gaps, 8px 10px padding, scrolled inside its view
     if d.page.is_empty() {
         s.para(v, Rect::new(grid.x + 6.0, grid.y + 4.0, grid.w - 12.0, 40.0), PACK_EMPTY, Face::Small, k.dim());
         return;
     }
-    let slot = if v.w <= 640.0 { 56.0 } else { 64.0 };
-    let per = (((grid.w + 6.0) / (slot + 6.0)).floor() as usize).max(1);
+    let (slot, per) = grid_shape(v, grid);
     let picked = d.picked.as_ref().filter(|p| p.1 == Side::Local).map(|p| p.0);
+    let top = grid.y - d.scroll[1].max(0.0);
+    s.clip(Rect::new(grid.x - 4.0, grid.y - 4.0, grid.w + 8.0, grid.h + 8.0));
     for (i, line) in d.page.iter().enumerate() {
-        let r =
-            Rect::new(grid.x + (i % per) as f64 * (slot + 6.0), grid.y + (i / per) as f64 * (slot + 6.0), slot, slot);
-        if r.bottom() > grid.bottom() {
-            break;
+        let r = Rect::new(grid.x + (i % per) as f64 * (slot + 6.0), top + (i / per) as f64 * (slot + 6.0), slot, slot);
+        if r.bottom() < grid.y - 4.0 || r.y > grid.bottom() + 4.0 {
+            continue;
         }
         let chosen = d.salvage.as_ref().is_some_and(|sv| sv.chosen.contains(&line.id));
         let refused = d.salvage.as_ref().is_some_and(|sv| sv.refused.contains(&line.id));
@@ -970,6 +1051,7 @@ fn dock(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, r: Rect) {
         }
         s.hit(r, InventoryRequest::Pick { id: line.id, side: Side::Local });
     }
+    s.unclip();
 }
 
 fn salvage_foot(s: &mut Sheet<InventoryRequest>, v: &View, sv: &Salvage, foot: Rect) {
@@ -1276,7 +1358,7 @@ fn loot_window(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, r: 
 fn card(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, frame: Rect, anchor: Rect) {
     let Some((id, _, cd)) = &d.picked else { return };
     let k = v.kit();
-    let w = 360.0_f64.min(frame.w - 20.0);
+    let w = 320.0_f64.min(frame.w - 20.0);
     let inner = w - 36.0;
     let lh = v.measure.line_h(Face::Small);
     let bl = v.measure.line_h(Face::Body);
@@ -1423,7 +1505,7 @@ pub fn sheet(v: &View, d: &InventoryData) -> Sheet<InventoryRequest> {
         } else {
             s.fill(Rect::new(l.dock.x, l.dock.y - 2.0, l.dock.w, 2.0), c("rgba(125,116,96,0.35)"));
         }
-        dock(&mut s, v, d, l.dock);
+        dock(&mut s, v, d, l.dock, side_dock(v, win));
         let bar = footer(&mut s, v, d, win);
         if let Some(text) = &d.gold_entry {
             if d.gold_button {
@@ -1571,6 +1653,7 @@ pub(crate) mod tests {
             gold_entry: None,
             bag_door: false,
             asking: None,
+            scroll: [0.0; 2],
         }
     }
 
@@ -1589,6 +1672,27 @@ pub(crate) mod tests {
             filter: None,
             none_match: false,
         }
+    }
+
+    #[test]
+    fn the_stacked_pack_scrolls_its_region_and_its_list() {
+        let m = MonoMeasure { glyph: 7.0 };
+        let v = View::new(960.0, 600.0, Dress::new(Skin::EnhancedPlus, None), &m);
+        let mut d = sample();
+        d.remote = Some(loot(3));
+        d.page = (0..40).map(|i| line(100 + i, &format!("Item {i}"))).collect();
+        let far = scroll_max(&v, &d);
+        assert!(far[0] > 0.0 && far[1] > 0.0, "{far:?}");
+        let last = InventoryRequest::Pick { id: 139, side: Side::Local };
+        assert!(!sheet(&v, &d).hits().iter().any(|(_, q)| *q == last));
+        d.scroll = far;
+        let s = sheet(&v, &d);
+        assert!(hits_inside(&s, v.screen()) && boxes_inside(&s, v.screen()));
+        let (r, _) = s.hits().into_iter().find(|(_, q)| *q == last).expect("the last tile shows");
+        assert_eq!(s.hit_at(r.x + 2.0, r.y + 2.0), Some(last));
+        // the region scrolled to its foot: the head's panel is cut away, the shelf stands
+        assert!(!s.hits().iter().any(|(_, q)| *q == InventoryRequest::Worn("head")));
+        assert!(s.hits().iter().any(|(_, q)| *q == InventoryRequest::Pick { id: 4, side: Side::Local }));
     }
 
     #[test]

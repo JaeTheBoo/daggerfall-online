@@ -325,8 +325,7 @@ pub fn sheet(v: &View, d: &HotbarData) -> Sheet<HotbarRequest> {
     if let Some((text, bad, fade)) = &d.caption {
         caption(v, &mut s, d, bounds, text, *bad, *fade);
     }
-    let hint_shown = (dropping || d.mode == Mode::Editing || d.arranging) && v.w > 760.0;
-    if hint_shown {
+    if hint_shown(v, d) {
         let text = hint_text(d);
         let max = if d.shape == Shape::Diamond { bounds.w + 80.0 } else { (v.w - 32.0).min(bounds.w.max(560.0)) };
         let lines = v.measure.wrap(Face::Small, &text, max);
@@ -369,13 +368,18 @@ fn union(a: Rect, b: Rect) -> Rect {
 }
 
 /// Each shown slot's box.
+/// The hint stands under the bar (`.hb-hint`, in the bar's own column): while dropping, editing or arranging.
+fn hint_shown(v: &View, d: &HotbarData) -> bool {
+    (d.mode != Mode::Play || d.arranging) && v.w > 760.0
+}
+
 pub fn layout(v: &View, d: &HotbarData) -> Vec<(usize, Rect)> {
     let dropping = d.mode == Mode::Dropping;
     // the drop layer stands 10px over the foot (58px under Plus, clear of the pad's prompt bar)
     let foot = if dropping { v.h - if plus(v) { 58.0 } else { 10.0 } } else { d.foot };
     match d.shape {
         Shape::Row | Shape::Gems => {
-            let (cell, gap) = if d.shape == Shape::Gems {
+            let (cell, gap): (f64, f64) = if d.shape == Shape::Gems {
                 if v.w <= 480.0 {
                     (38.0, 1.0)
                 } else if v.w <= 760.0 {
@@ -391,9 +395,15 @@ pub fn layout(v: &View, d: &HotbarData) -> Vec<(usize, Rect)> {
                 (50.0, 5.0)
             };
             let n = HOTBAR_SIZE.min(d.slots.len());
+            // in play the HUD's corner block owns its column: the row steps its cells down to clear it
+            let room = match (dropping, d.diamond) {
+                (false, Some(dr)) => v.w - 2.0 * (dr.right() + 8.0),
+                _ => v.w,
+            };
+            let cell = cell.min(((room - (n as f64 - 1.0) * gap) / n as f64).floor()).max(32.0);
             let total = n as f64 * cell + (n.saturating_sub(1)) as f64 * gap;
             let x0 = ((v.w - total) / 2.0).floor();
-            let hint = if dropping && v.w > 760.0 { 7.0 + 2.0 * v.measure.line_h(Face::Small) } else { 0.0 };
+            let hint = if hint_shown(v, d) { 7.0 + 2.0 * v.measure.line_h(Face::Small) } else { 0.0 };
             let y = foot - hint - cell;
             (0..n).map(|i| (i, Rect::new(x0 + i as f64 * (cell + gap), y, cell, cell))).collect()
         }
@@ -775,5 +785,22 @@ mod tests {
         assert_eq!(key(&play, Some(3), false), Some(HotbarRequest::Press(3)));
         assert_eq!(key(&play, Some(4), false), None);
         assert_eq!(key(&play, Some(0), true), None);
+    }
+
+    #[test]
+    fn the_row_clears_the_corner_block_and_its_hint() {
+        let v = view(960.0, 600.0, Skin::EnhancedPlus);
+        let dr = Rect::new(54.0, 330.0, 172.0, 172.0);
+        for shape in [Shape::Row, Shape::Gems] {
+            let d = HotbarData { foot: 500.0, diamond: Some(dr), ..sample(shape, Mode::Editing) };
+            let cells = layout(&v, &d);
+            assert!(
+                cells.iter().all(|(_, r)| r.x >= dr.right() + 8.0 && r.right() <= v.w - dr.right() - 8.0),
+                "{shape:?}"
+            );
+            // the hint's two lines stand between the row and the foot
+            let lh = v.measure.line_h(Face::Small);
+            assert!(cells.iter().all(|(_, r)| r.bottom() + 7.0 + 2.0 * lh <= d.foot + 0.5), "{shape:?}");
+        }
     }
 }

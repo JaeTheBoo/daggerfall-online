@@ -3,6 +3,7 @@
 
 pub mod book;
 pub mod chargen;
+pub mod chargen_custom;
 pub mod chronicle;
 pub mod common;
 pub mod cursor;

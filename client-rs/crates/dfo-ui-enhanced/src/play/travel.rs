@@ -6,7 +6,6 @@
 //! Departures, each named:
 //! - The junction map's picture is the app's (`travelPathsOverlay.js` drawMapSection into a texture); the sheet frames
 //!   it and draws it.
-//! - Times sign "x" for the JS's "×": the FNT faces have no multiplication sign.
 
 use dfo_ui::TexId;
 
@@ -108,12 +107,12 @@ pub enum TravelRequest {
     Pace(usize, i8),
 }
 
-/// The rate's socket's words: "x5 / x100" while held, "x40" else.
+/// The rate's socket's words: "×5 / ×100" while held, "×40" else.
 pub fn accel_text(d: &TravelData) -> String {
     let accel = if d.accel == 0 { 1 } else { d.accel };
     match d.held.filter(|h| *h < accel) {
-        Some(h) => format!("x{h} / x{accel}"),
-        None => format!("x{accel}"),
+        Some(h) => format!("\u{d7}{h} / \u{d7}{accel}"),
+        None => format!("\u{d7}{accel}"),
     }
 }
 
@@ -225,7 +224,7 @@ pub fn sheet(v: &View, d: &TravelData) -> Sheet<TravelRequest> {
                     Look::disabled(!dial.down),
                     TravelRequest::Pace(i, -1),
                 );
-                s.label(v, num, &format!("x{}", dial.value), Face::Small, super::paint::gold(v));
+                s.label(v, num, &format!("\u{d7}{}", dial.value), Face::Small, super::paint::gold(v));
                 s.button(
                     v,
                     b.centre(22.0, 22.0),
@@ -308,7 +307,7 @@ mod tests {
         assert_eq!(eta_text(125.0), "2h 05m");
         assert_eq!(distance_text(Some((10.0, 10.0)), Some((11.0, 10.0))), "1 pixel out");
         assert_eq!(held_text(5, 100, "foes"), "Held to \u{d7}5 of \u{d7}100 with enemies near");
-        assert_eq!(accel_text(&sample()), "x5 / x40");
+        assert_eq!(accel_text(&sample()), "\u{d7}5 / \u{d7}40");
         for skin in [Skin::Enhanced, Skin::EnhancedPlus] {
             for (w, h) in [(960.0, 600.0), (640.0, 480.0)] {
                 let v = view(w, h, skin);

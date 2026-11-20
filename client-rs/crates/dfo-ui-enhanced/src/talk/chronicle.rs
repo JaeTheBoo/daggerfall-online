@@ -333,7 +333,7 @@ pub fn sheet(v: &View, d: &ChronicleData) -> Sheet<ChronicleRequest> {
             }
             if d.section == "notes" && d.draft.is_some() {
                 let r = Rect::new(ax - 28.0, hy, 28.0, 28.0);
-                s.button(v, r, "x", Role::Button, Look::REST, ChronicleRequest::Remove(e.index));
+                s.button(v, r, "\u{00d7}", Role::Button, Look::REST, ChronicleRequest::Remove(e.index));
                 ax = r.x - 6.0;
             }
             let fold = Rect::new(card.x + 16.0, hy, (ax - card.x - 22.0).max(0.0), 28.0);

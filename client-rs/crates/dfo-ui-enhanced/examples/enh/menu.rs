@@ -419,7 +419,7 @@ pub fn shots(v: &View, art: &super::ShotArt) -> Vec<Shot> {
     ovh.scroll = 0.0;
     add("menu-overhauls", erase(sheet(v, &ovh)));
     let mut ovh2 = ovh.clone();
-    ovh2.scroll = 520.0;
+    ovh2.scroll = 380.0;
     add("menu-overhauls-colours", erase(sheet(v, &ovh2)));
     let mut ctl = data(Mode::Boot, Section::Settings);
     ctl.settings.category = 6;
@@ -428,6 +428,9 @@ pub fn shots(v: &View, art: &super::ShotArt) -> Vec<Shot> {
 
     let pause = data(Mode::Pause, Section::Home);
     add("menu-pause-system", over(erase(sheet(v, &pause))));
+    let mut scrolled = pause.clone();
+    scrolled.settings.scroll = 260.0;
+    add("menu-pause-settings-scrolled", over(erase(sheet(v, &scrolled))));
     add("menu-pause-overhauls", over(erase(sheet(v, &MenuData { sys: Section::Overhauls, ..pause.clone() }))));
     add(
         "menu-pause-stats",

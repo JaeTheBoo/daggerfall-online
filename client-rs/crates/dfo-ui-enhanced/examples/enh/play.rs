@@ -45,6 +45,24 @@ pub fn shots(v: &View, art: &ShotArt) -> Vec<Shot> {
     let mut timers_s = timers::sheet(v, &timers_d);
     timers_s.extend(timers::mark_sheet(v, profile, true));
     timers_d.showing = "world".into();
+    // a long list scrolled part way: the clip and the thumb
+    let mut long = timers_sample();
+    let row = long.groups[1].rows[0].clone();
+    long.groups[1].rows = (0..10).map(|i| TimerRow { id: format!("e{i}"), ..row.clone() }).collect();
+    long.scroll = 140.0;
+    // a freed mouse over the first status tile: its hover card
+    let tip_d = {
+        let mut d = HudData { ending: true, ..hud_sample() };
+        d.status[0].endable = Some(1);
+        d
+    };
+    let tile =
+        hud::sheet(v, &tip_d).hits().into_iter().find(|(_, q)| *q == hud::HudRequest::EndSpell(1)).map(|(r, _)| r);
+    let mut tip_v = *v;
+    if let Some(r) = tile {
+        tip_v.pointer.x = r.x + r.w / 2.0;
+        tip_v.pointer.y = r.y + r.h / 2.0;
+    }
     vec![
         ("play-hud".into(), over(v, art, hud::sheet(v, &hud_d))),
         ("play-hotbar".into(), with_hud(hotbar::sheet(v, &bar(Shape::Row, Mode::Play)))),
@@ -66,6 +84,8 @@ pub fn shots(v: &View, art: &ShotArt) -> Vec<Shot> {
         ("play-hudtext".into(), over(v, art, hud_text::sheet(v, &hud_text_sample()))),
         ("play-timers".into(), over(v, art, timers_s)),
         ("play-timers-world".into(), over(v, art, timers::sheet(v, &timers_d))),
+        ("play-timers-scroll".into(), over(v, art, timers::sheet(v, &long))),
+        ("play-hud-tip".into(), over(v, art, hud::sheet(&tip_v, &tip_d))),
         ("play-travel".into(), over(v, art, travel::sheet(v, &travel_sample()))),
         ("play-helm".into(), over(v, art, helm::sheet(v, &helm_sample()))),
         ("play-saddle".into(), over2(v, art, hud::sheet(v, &hud_d), saddle::sheet(v, &saddle_sample(v)))),

@@ -1544,6 +1544,15 @@ fn settings(
 ) {
     let k = v.kit();
     let compact = compact || area.w < 760.0;
+    let controls_shown = d.controls.is_some() && d.query.trim().is_empty();
+    // narrow, the chips, the toolbar and the rows scroll as one column: a short pane has room for little else
+    let one_column = compact && !controls_shown;
+    let col = if one_column {
+        s.clip(area);
+        Rect::new(area.x, area.y - d.scroll.max(0.0), area.w, 1.0e6)
+    } else {
+        area
+    };
     let (rail, rest) = if compact {
         // the tabs as chips, wrapping
         let list: Vec<Act<MenuRequest>> = d
@@ -1555,8 +1564,8 @@ fn settings(
                 Act::new(title.clone(), if on { MenuRequest::CategoryCard } else { MenuRequest::Category(i) }).on(on)
             })
             .collect();
-        let h = wrapped_acts_h(v, &list, area.w - 32.0);
-        let (top, rest) = area.cut_top(h + 26.0);
+        let h = wrapped_acts_h(v, &list, col.w - 32.0);
+        let (top, rest) = col.cut_top(h + 26.0);
         let top = Rect::new(top.x + 16.0, top.y + 16.0, top.w - 32.0, h);
         let mut x = top.x;
         let mut y = top.y;
@@ -1606,7 +1615,10 @@ fn settings(
         Some(cd) if d.query.trim().is_empty() => {
             s.extend(enhanced_controls::sheet(v, list_r, cd).map(MenuRequest::Controls));
         }
-        _ => settings_list(s, v, list_r, d),
+        _ => settings_list(s, v, list_r, d, if one_column { 0.0 } else { d.scroll }),
+    }
+    if one_column {
+        s.unclip();
     }
     let help = |s: &mut Sheet<MenuRequest>, r: Rect| {
         s.boxed(r, Role::Panel, Look::REST);
@@ -1654,7 +1666,7 @@ fn settings(
 }
 
 /// The toolbar and the rows.
-fn settings_list(s: &mut Sheet<MenuRequest>, v: &View, area: Rect, d: &SettingsData) {
+fn settings_list(s: &mut Sheet<MenuRequest>, v: &View, area: Rect, d: &SettingsData, scroll: f64) {
     let k = v.kit();
     s.fill(area, alpha(c(tokens::SLATE), 0.6));
     let inner = area.inset(12.0);
@@ -1699,7 +1711,7 @@ fn settings_list(s: &mut Sheet<MenuRequest>, v: &View, area: Rect, d: &SettingsD
         area.bottom() - (search.bottom() + 8.0 + th + 10.0),
     );
     s.fill(Rect::new(area.x, rows_r.y - 1.0, area.w, 1.0), c(tokens::IRON));
-    let mut f = Flow::new(rows_r, d.scroll);
+    let mut f = Flow::new(rows_r, scroll);
     let (lb, ls) = (v.measure.line_h(Face::Body), v.measure.line_h(Face::Small));
     let many = d.sections.len() > 1 || !d.query.trim().is_empty();
     let mut drew = false;
@@ -1874,7 +1886,7 @@ fn overhauls(s: &mut Sheet<MenuRequest>, v: &View, area: Rect, d: &MenuData) {
     };
     // the cards scroll as one column taller than the pane, cut at its edges
     let mut y = area.y - d.scroll.max(0.0);
-    let mut all = Sheet::new();
+    s.clip(area);
     type DrawCard<'a> = &'a dyn Fn(&mut Sheet<MenuRequest>, Rect) -> f64;
     let cards: [DrawCard; 3] =
         [&|s, r| look_panel(s, v, r, &o.texture), &|s, r| look_panel(s, v, r, &o.sound), &|s, r| ui_panel(s, v, r, d)];
@@ -1883,11 +1895,11 @@ fn overhauls(s: &mut Sheet<MenuRequest>, v: &View, area: Rect, d: &MenuData) {
     for chunk in cards.chunks(cols) {
         let h = chunk.iter().map(|draw| draw(&mut Sheet::new(), Rect::new(0.0, 0.0, col_w, 0.0))).fold(0.0, f64::max);
         for (draw, cell) in chunk.iter().zip(Rect::new(area.x, y, area.w, h).columns(cols, 16.0)) {
-            draw(&mut all, cell);
+            draw(s, cell);
         }
         y += h + 16.0;
     }
-    s.extend(parts::clip_sheet(v, all, area));
+    s.unclip();
 }
 
 /// The frame of a look card, its title and picture, its arrows, name, author and dots. Answers the y under them.

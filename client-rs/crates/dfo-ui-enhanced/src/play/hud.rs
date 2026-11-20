@@ -12,7 +12,6 @@
 //! - Glyph pictures (status tiles, the temperature glyph, a cell's item art) are the app's: the state names them and
 //!   the sheet leaves their box; a cell with no picture shows its initials, as the JS's fallback does.
 //! - The ghost-cell grayscale filter is drawn as the initials in the dim ink.
-//! - The foe's traits are joined by " - ", not a middle dot: the FNT faces have no middle dot.
 
 use crate::kit::Rect;
 use crate::sheet::{Align, Face, Sheet, View};
@@ -43,6 +42,21 @@ pub const QUICK_WORN_PCT: f64 = 40.0;
 pub const VITALS_REST_S: f64 = 4.0;
 /// A spell tile's hover, where it can be ended.
 pub const END_SPELL_HINT: &str = "Right-click to end this spell";
+/// The "+N" tile's card line (`statusTip`).
+pub const MORE_TIP: &str =
+    "Not every effect fits on the screen. Make room or open your character sheet to see them all.";
+
+/// The card's kind word over its title (`TIP_KIND_WORDS`).
+pub fn tip_kind_word(kind: TileKind) -> &'static str {
+    match kind {
+        TileKind::Buff => "Buff",
+        TileKind::Debuff => "Debuff",
+        TileKind::Set => "Set power",
+        TileKind::Warn | TileKind::Danger => "Need",
+        TileKind::More => "More effects",
+        TileKind::Plain => "",
+    }
+}
 
 /// A tile's side, its picture's box, the gap between rows and between columns (`STAT_METRICS`).
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -277,6 +291,8 @@ pub struct StatusTile {
     pub set_colour: Option<Rgba>,
     /// The bundle a right-click ends, while it is the player's to end.
     pub endable: Option<u32>,
+    /// The hover card's lines (`statusTip`, the app's words for this tile's entity).
+    pub tip: Vec<String>,
 }
 
 /// The temperature plate.
@@ -510,7 +526,14 @@ fn foe(v: &View, s: &mut Sheet<HudRequest>, f: &Foe, y: f64, k: f64, clock: f64)
     s.text(v.w / 2.0, y, upper(&f.name), Face::Small, name_ink, Align::Centre);
     y += v.measure.line_h(Face::Small) + 4.0 * k;
     if !f.traits.is_empty() {
-        s.text(v.w / 2.0, y - 3.0 * k, upper(&f.traits.join(" - ")), Face::Small, ink(v, "#a9c8ff"), Align::Centre);
+        s.text(
+            v.w / 2.0,
+            y - 3.0 * k,
+            upper(&f.traits.join(" \u{b7} ")),
+            Face::Small,
+            ink(v, "#a9c8ff"),
+            Align::Centre,
+        );
         y += v.measure.line_h(Face::Small) + 1.0 * k;
     }
     let pct = f.health / if f.max_health > 0.0 { f.max_health } else { 1.0 } * 100.0;
@@ -1116,6 +1139,58 @@ fn status(v: &View, s: &mut Sheet<HudRequest>, d: &HudData, cap: Rect, diamond: 
             }
         }
     }
+    // the hover card, while the mouse is freed (`bindStatTips`): what a tight band leaves unnamed
+    if d.ending {
+        let hovered = tiles.iter().enumerate().find(|(i, _)| {
+            let (col, row) = (i / rows, i % rows);
+            let r = Rect::new(x0 + col as f64 * (col_w + m.col_gap * k), y0 + row as f64 * (t + m.gap * k), t, t);
+            v.look_at(r).hover
+        });
+        if let Some((i, tile)) = hovered {
+            let (col, row) = (i / rows, i % rows);
+            let at = Rect::new(x0 + col as f64 * (col_w + m.col_gap * k), y0 + row as f64 * (t + m.gap * k), t, t);
+            status_tip(v, s, tile, at);
+        }
+    }
+}
+
+/// One tile's hover card (`.inv-tip.hud-tip`): min(260px, 80vw), right of the tile, kept on the screen.
+fn status_tip(v: &View, s: &mut Sheet<HudRequest>, tile: &StatusTile, at: Rect) {
+    let w = 260.0f64.min(v.w * 0.8);
+    let pad = 10.0;
+    let inner = w - 2.0 * pad;
+    let mut lines: Vec<&str> = tile.tip.iter().map(String::as_str).collect();
+    if tile.kind == TileKind::More {
+        lines = vec![MORE_TIP];
+    }
+    if tile.endable.is_some() {
+        lines.push(END_SPELL_HINT);
+    }
+    let meta = tip_kind_word(tile.kind);
+    let (sh, bh) = (v.measure.line_h(Face::Small), v.measure.line_h(Face::Body));
+    let wrapped: Vec<Vec<String>> = lines.iter().map(|l| v.measure.wrap(Face::Small, l, inner)).collect();
+    let h = 2.0 * pad
+        + bh
+        + if meta.is_empty() { 0.0 } else { sh }
+        + wrapped.iter().map(|l| l.len() as f64 * sh + 4.0).sum::<f64>();
+    let x = (at.right() + 8.0).min(v.w - w - 4.0).max(4.0);
+    let y = at.y.min(v.h - h - 4.0).max(4.0);
+    let card = Rect::new(x, y, w, h);
+    s.boxed(card, crate::kit::Role::Panel, crate::kit::Look::REST);
+    let mut ty = y + pad;
+    if !meta.is_empty() {
+        s.text(x + pad, ty, upper(meta), Face::Small, ink(v, "#a89f88"), Align::Left);
+        ty += sh;
+    }
+    s.text(x + pad, ty, fit(v, Face::Body, &tile.name, inner), Face::Body, ink(v, "#efe8d6"), Align::Left);
+    ty += bh;
+    for l in wrapped {
+        ty += 4.0;
+        for line in l {
+            s.text(x + pad, ty, line, Face::Small, ink(v, "#efe8d6"), Align::Left);
+            ty += sh;
+        }
+    }
 }
 
 /// The reticle at the screen's centre: the cross, or the mode's word in its place.
@@ -1251,5 +1326,22 @@ mod tests {
         {
             assert!(w.contains(&want), "{want} in {w:?}");
         }
+    }
+
+    #[test]
+    fn a_freed_mouse_over_a_tile_shows_its_card() {
+        let mut v = view(960.0, 600.0, Skin::EnhancedPlus);
+        let mut d = HudData { ending: true, ..sample() };
+        d.status[0].endable = Some(7);
+        d.status[0].tip = vec!["It wards you.".into()];
+        let (r, _) = sheet(&v, &d).hits().into_iter().find(|(_, q)| *q == HudRequest::EndSpell(7)).unwrap();
+        v.pointer.x = r.x + r.w / 2.0;
+        v.pointer.y = r.y + r.h / 2.0;
+        let s = sheet(&v, &d);
+        let name = d.status[0].name.as_str();
+        for want in [name, "It wards you.", END_SPELL_HINT] {
+            assert!(s.words().contains(&want), "{want}");
+        }
+        assert_inside(&v, &s);
     }
 }

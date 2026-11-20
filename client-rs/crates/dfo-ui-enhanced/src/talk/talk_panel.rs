@@ -6,16 +6,16 @@
 //! (the player-says line, Note, Ask). The panel owns no conversation law: every press goes out as a request named
 //! after the classic window's own button (`model.press(name)`), and the panel is read again from the model.
 //!
-//! Departures: the DOM lists scroll themselves; here the log shows the newest entries that fit, less `log_back`
-//! entries, and the topic list starts at `list_first` (both the app's, from the wheel). The topic mark (`◆`) and the
-//! group arrow (`›`) are drawn as a brass diamond and `>` (the FNT faces have neither glyph). A tap outside the panel
+//! Departures: the log shows the newest entries that fit, less `log_back` entries; the topic list is a scroll window
+//! at `topics_scroll` (both the app's, from the wheel: `ScrollTopics`). The topic mark (`◆`) is a brass diamond and
+//! the group arrow a `>` (the FNT faces have neither glyph). A tap outside the panel
 //! is Goodbye (`OutsideTap`), as the JS's closeOnOutsideTap.
 
 use dfo_ui::TexId;
 
 use crate::kit::{Look, Rect, Role};
 use crate::sheet::{Align, Face, Sheet, View};
-use crate::talk::common::{diamond, ink_of, GOLD, QUESTION, QUIET};
+use crate::talk::common::{diamond, ink_of, scroll_window, GOLD, QUESTION, QUIET};
 use crate::tones::c;
 
 /// `TONE_LABELS`, in TalkToneToIndex order.
@@ -180,6 +180,8 @@ pub enum TalkRequest {
     Inside,
     /// Any other routed key: the classic window's `input(code)`.
     Input(String),
+    /// The wheel over the topic list, which scrolls up to this many pixels.
+    ScrollTopics(f64),
 }
 
 /// What the panel keeps that the model does not.
@@ -189,8 +191,8 @@ pub struct TalkUi {
     pub portrait: Option<TexId>,
     /// How many of the newest entries are scrolled past.
     pub log_back: usize,
-    /// The first topic row shown.
-    pub list_first: usize,
+    /// The topic list's scroll, in pixels.
+    pub topics_scroll: f64,
 }
 
 /// `talkKey`: Enter asks, up/down move the topic selection, left/right step the tone; anything else is the
@@ -384,10 +386,10 @@ fn fit(v: &View, face: Face, text: &str, w: f64) -> String {
         return text.to_string();
     }
     let mut out: String = text.to_string();
-    while !out.is_empty() && v.measure.width(face, &format!("{out}...")) > w {
+    while !out.is_empty() && v.measure.width(face, &format!("{out}\u{2026}")) > w {
         out.pop();
     }
-    format!("{out}...")
+    format!("{out}\u{2026}")
 }
 
 fn draw_log(v: &View, s: &mut Sheet<TalkRequest>, r: Rect, p: &TalkPanel, ui: &TalkUi) {
@@ -446,30 +448,36 @@ fn draw_topics(v: &View, s: &mut Sheet<TalkRequest>, r: Rect, p: &TalkPanel, ui:
         word_press(v, s, *cell, cat.label, Face::Small, cat.on, cat.enabled, QUIET, TalkRequest::Press(cat.button));
     }
     s.fill(Rect::new(cats.x, cats.bottom() - 2.0, cats.w, 2.0), c("rgba(125,116,96,0.35)"));
-    let mut y = list.y + 6.0;
-    if p.back {
-        let b = Rect::new(list.x, y, list.w, 32.0);
-        let ink = ink_of(v, if b.contains(v.pointer.x, v.pointer.y) { "#d8cfae" } else { QUIET });
-        let ty = (b.y + (32.0 - v.measure.line_h(Face::Small)) / 2.0).floor();
-        s.text(b.x + 14.0, ty, "< CATEGORIES", Face::Small, ink, Align::Left);
-        s.hit(b, TalkRequest::Press("categoryLocation"));
-        y += 32.0;
-    }
     let hint = match p.mode.as_str() {
         "none" => Some("Choose Tell me about, or Where is."),
         "work" => Some("Ask about work."),
         _ if p.topics.is_empty() => Some("Nothing to ask here."),
         _ => None,
     };
+    let hint_h = hint.map_or(0.0, |h| {
+        v.measure.wrap(Face::Body, h, list.w - 28.0).len() as f64 * v.measure.line_h(Face::Body) + 28.0
+    });
+    let content_h = 12.0 + if p.back { 32.0 } else { 0.0 } + hint_h + p.topics.len() as f64 * 36.0;
+    let off = scroll_window(s, list, content_h, ui.topics_scroll, TalkRequest::ScrollTopics);
+    let mut y = list.y + 6.0 - off;
+    if p.back {
+        let b = Rect::new(list.x, y, list.w, 32.0);
+        let ink = ink_of(v, if b.contains(v.pointer.x, v.pointer.y) { "#d8cfae" } else { QUIET });
+        let ty = (b.y + (32.0 - v.measure.line_h(Face::Small)) / 2.0).floor();
+        s.text(b.x + 14.0, ty, "\u{2039} CATEGORIES", Face::Small, ink, Align::Left);
+        s.hit(b, TalkRequest::Press("categoryLocation"));
+        y += 32.0;
+    }
     if let Some(h) = hint {
         y += s.para(v, Rect::new(list.x + 14.0, y + 14.0, list.w - 28.0, 0.0), h, Face::Body, ink_of(v, QUIET)) + 28.0;
     }
-    for t in p.topics.iter().skip(ui.list_first) {
+    for t in &p.topics {
         let row = Rect::new(list.x, y, list.w, 36.0);
-        if row.bottom() > list.bottom() {
-            break;
+        y += 36.0;
+        if row.bottom() < list.y || row.y > list.bottom() {
+            continue;
         }
-        let over = row.contains(v.pointer.x, v.pointer.y);
+        let over = row.contains(v.pointer.x, v.pointer.y) && list.contains(v.pointer.x, v.pointer.y);
         let lit = t.selected || over;
         if lit {
             diamond(s, row.x + 18.0, row.y + 18.0, 8.0, c(GOLD));
@@ -483,8 +491,8 @@ fn draw_topics(v: &View, s: &mut Sheet<TalkRequest>, r: Rect, p: &TalkPanel, ui:
         }
         let req = if t.selected { TalkRequest::UseTopic(t.i) } else { TalkRequest::SelectTopic(t.i) };
         s.hit(row, req);
-        y += 36.0;
     }
+    s.unclip();
 }
 
 #[cfg(test)]
@@ -568,5 +576,22 @@ mod tests {
         assert_eq!(talk_key("ArrowDown", &p), Some(TalkRequest::SelectTopic(1)));
         assert_eq!(talk_key("ArrowLeft", &p), Some(TalkRequest::Press("tonePolite")));
         assert_eq!(talk_key("KeyG", &p), Some(TalkRequest::Input("KeyG".into())));
+    }
+
+    #[test]
+    fn topics_scroll() {
+        let mut p = talk_panel_model(&Fake { mode: "buildings", option: "whereIs", selected: 0 });
+        let row = p.topics[1].clone();
+        p.topics = (0..30).map(|i| Topic { i, label: format!("Place {i}"), selected: false, ..row.clone() }).collect();
+        for v in views() {
+            let s = sheet(&v, &p, &TalkUi::default());
+            assert!(inside(&v, &s));
+            let max =
+                s.hits().iter().find_map(|(_, r)| if let TalkRequest::ScrollTopics(m) = r { Some(*m) } else { None });
+            assert!(max.is_some_and(|m| m > 0.0), "thirty topics overflow");
+            let at_end = sheet(&v, &p, &TalkUi { topics_scroll: 1e6, ..TalkUi::default() });
+            assert!(at_end.hits().iter().any(|(_, r)| *r == TalkRequest::SelectTopic(29)), "scrolled to the end");
+            assert!(!at_end.hits().iter().any(|(_, r)| *r == TalkRequest::SelectTopic(0)));
+        }
     }
 }

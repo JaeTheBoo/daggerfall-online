@@ -3,7 +3,8 @@
 use std::collections::BTreeSet;
 
 use dfo_ui_enhanced::talk::{
-    book, chargen, chronicle, cursor, death, dialog, level_up, leveling_choice, pad, pad_binds, port, ports, talk_panel,
+    book, chargen, chargen_custom, chronicle, cursor, death, dialog, level_up, leveling_choice, pad, pad_binds, port,
+    ports, talk_panel,
 };
 use serde_json::{json, Value};
 
@@ -131,6 +132,9 @@ fn death_and_chargen_match() {
     assert_eq!(g["rail"], json!(rail));
     assert_eq!(g["ways"], json!(chargen::CLASS_WAYS));
     assert_eq!(g["fileExt"], chargen::CLASS_FILE_EXT);
+    let groups: Vec<&str> = chargen_custom::REP_GROUPS.iter().map(|g| g.0).collect();
+    assert_eq!(g["repGroups"], json!(groups));
+    assert_eq!(g["repMax"], chargen_custom::REP_MAX);
     for c in g["fileNames"].as_array().unwrap() {
         assert_eq!(chargen::class_file_name(c[0].as_str().unwrap_or("")), c[1].as_str().unwrap(), "{}", c[0]);
     }

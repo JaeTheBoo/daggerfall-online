@@ -365,9 +365,170 @@ fn more(v: &View, art: &super::ShotArt) -> Vec<Shot> {
             note_warn: false,
             dpad: pad::PLUS_DPAD_DEFAULTS,
             sens: (1.0, 1.25),
-            first_row: 0,
+            scroll: 0.0,
         };
         push("binds", over_world(v, art, sheet(v, &d)));
+        push("binds-scrolled", over_world(v, art, sheet(v, &BindsData { scroll: 1e6, ..d })));
+    }
+    {
+        use rest::*;
+        let cards = [
+            ("rest-confirm", RestCard::Confirm { text: "Resting here is a crime. Rest anyway?".into() }),
+            (
+                "rest-refused",
+                RestCard::Refused { lines: vec!["You have not rented a room here.".into()], loiter_offer: true },
+            ),
+            ("rest-hoursrefused", RestCard::HoursRefused { lines: vec!["You cannot rest that long.".into()] }),
+            ("rest-channel", RestCard::Channel { title: "Resting by the fire".into(), frac: 0.4, meditate: false }),
+            ("rest-campwait", RestCard::CampWait { title: "Waiting for Aldo".into() }),
+            ("rest-ended", RestCard::Ended { lines: vec!["You wake up.".into()] }),
+        ];
+        for (name, card) in cards {
+            push(name, over_world(v, art, sheet(v, &card)));
+        }
+    }
+    {
+        use chargen::*;
+        use chargen_custom::*;
+        let data = |pane| ChargenData { state: "customClass".into(), biography_off: false, race_confirm: false, pane };
+        let dagger = Dagger { points: 8, at: 0.42, band: (0.18, 0.86), zero: 0.3, in_range: true, multiplier: 1.3 };
+        let b = Builder {
+            name: "Spellblade".into(),
+            skills: ["Destruction", "Long Blade", "Alteration", "Restoration", "Dodging", "Mysticism"]
+                .iter()
+                .map(|n| Some(n.to_string()))
+                .chain((0..6).map(|i| (i < 3).then(|| format!("Minor skill {i}"))))
+                .collect(),
+            stats: ["Strength", "Intelligence", "Willpower", "Agility", "Endurance", "Personality", "Speed", "Luck"]
+                .iter()
+                .enumerate()
+                .map(|(i, n)| (n.to_string(), 45 + i as i32))
+                .collect(),
+            stat_cursor: 1,
+            stat_pool: 3,
+            help: ("Intelligence".into(), "Raises your spell points.".into()),
+            hp: 12,
+            advantages: 1,
+            disadvantages: 0,
+            rep_note: rep_note(&[("Merchants".into(), 2), ("Underworld".into(), -2)]),
+            dagger: dagger.clone(),
+            io: None,
+            scroll: 0.0,
+        };
+        push("chargen-custom", over_world(v, art, sheet(v, &data(ChargenPane::CustomBuilder(b.clone())))));
+        let io = ClassIo { export: false, note: Some("Loaded.".into()), paste: String::new() };
+        let bottom = Builder { io: Some(io), scroll: 1e6, ..b };
+        push("chargen-custom-io", over_world(v, art, sheet(v, &data(ChargenPane::CustomBuilder(bottom)))));
+        let picker = ChargenPane::CustomPicker {
+            title: picker_title(false, None, false),
+            rows: ["Alchemy", "Alteration", "Archery", "Axe", "Backstabbing", "Blunt Weapon", "Centaurian", "Climbing"]
+                .iter()
+                .map(|s| s.to_string())
+                .collect(),
+            cursor: 2,
+            scroll: 0.0,
+        };
+        push("chargen-custom-picker", over_world(v, art, sheet(v, &data(picker))));
+        let adv = ChargenPane::CustomAdv {
+            advantage: true,
+            picks: vec![("Expertise".into(), Some("Long Blade".into())), ("Athleticism".into(), None)],
+            dagger,
+            scroll: 0.0,
+        };
+        push("chargen-custom-adv", over_world(v, art, sheet(v, &data(adv))));
+        let rep = ChargenPane::CustomRep {
+            points: 2,
+            groups: REP_GROUPS.iter().enumerate().map(|(i, g)| (g.1.to_string(), if i == 0 { 2 } else { 0 })).collect(),
+        };
+        push("chargen-custom-rep", over_world(v, art, sheet(v, &data(rep))));
+        let bx = ChargenPane::CustomBox { lines: vec!["Your class must have a name.".into()] };
+        push("chargen-custom-box", over_world(v, art, sheet(v, &data(bx))));
+    }
+    {
+        use ports::*;
+        let ware = |n: &str, c| Ware { name: n.into(), icon: Some(art.swatch), count: c };
+        let pot = PotionState {
+            gold: "340".into(),
+            recipe: None,
+            ingredients: ["Troll blood", "Ichor", "Wormwood", "Pearl", "Elixir vitae"]
+                .iter()
+                .map(|n| ware(n, 2))
+                .collect(),
+            cauldron: vec![ware("Ichor", 1)],
+        };
+        push("port-potion", over_world(v, art, port::sheet(v, &potion_maker(&pot))));
+        let item = ItemMakerState {
+            gold: "1200".into(),
+            gold_cost: "450".into(),
+            points: "300 / 900".into(),
+            tab: 0,
+            items: vec![ware("Dwarven mace", 1), ware("Steel cuirass", 1)],
+            on: Some(0),
+            selected: Some(ware("Dwarven mace", 1)),
+            item_name: String::new(),
+            keeps_name: false,
+            powers: vec![EnchantRow {
+                name: "Cast when used".into(),
+                secondary: "Fireball".into(),
+                ..Default::default()
+            }],
+            side_effects: vec![EnchantRow { name: "Extra weight".into(), forced: true, ..Default::default() }],
+        };
+        push("port-itemmaker", over_world(v, art, port::sheet(v, &item_maker(&item))));
+        let mut sm = SpellMakerState {
+            gold: "800".into(),
+            gold_cost: "120".into(),
+            sp_cost: "25".into(),
+            max_sp: "90".into(),
+            slots: [Some("Damage Health".into()), None, None],
+            full: false,
+            name: "Ember".into(),
+            targets: ["Caster only", "By touch", "Single target at range", "Area around caster", "Area at range"]
+                .iter()
+                .enumerate()
+                .map(|(i, t)| (t.to_string(), i != 0))
+                .collect(),
+            range_type: 2,
+            elements: ["Fire based", "Cold based", "Poison based", "Shock based", "Magic based"]
+                .iter()
+                .map(|t| (t.to_string(), true))
+                .collect(),
+            element: 0,
+            icon: Some(art.swatch),
+            icon_index: 4,
+            editor: None,
+            picker: None,
+        };
+        push("port-spellmaker", over_world(v, art, port::sheet(v, &spell_maker(&sm))));
+        sm.editor = Some(SpellEditor {
+            effect: Some("Damage Health".into()),
+            description: vec!["Damages the health of the target.".into()],
+            fields: EDITOR_ROWS
+                .iter()
+                .flat_map(|(_, f)| f.iter())
+                .map(|(k, _)| (k.to_string(), 2, !k.starts_with("chance")))
+                .collect(),
+            cost: "25".into(),
+        });
+        push("port-spelleditor", over_world(v, art, port::sheet(v, &spell_maker(&sm))));
+        sm.editor = None;
+        sm.picker = Some(vec![Some(art.swatch); 40]);
+        push("port-iconpicker", over_world(v, art, port::sheet(v, &spell_maker(&sm))));
+        let shop = SpellShopState {
+            gold: 300,
+            shop_name: Some("The Mages Guild of Daggerfall".into()),
+            shelf: vec![("Fireball".into(), 420), ("Light".into(), 40), ("Heal".into(), 160)],
+            selected: Some(0),
+            spell: Some(ShopSpell {
+                name: "Fireball".into(),
+                icon: Some(art.swatch),
+                cast_cost: 30,
+                target: Some("Area at range".into()),
+                element: Some("Fire".into()),
+                effects: vec![("Damage Health".into(), "5-15 \u{00b7} at range".into())],
+            }),
+        };
+        push("port-spellshop", over_world(v, art, port::sheet(v, &spell_shop(&shop))));
     }
     out
 }

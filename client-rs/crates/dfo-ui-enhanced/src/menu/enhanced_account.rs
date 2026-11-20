@@ -9,7 +9,7 @@
 //! fields are drawn as the kit's inputs and typed into by the app (a press answers `Focus`).
 
 use crate::kit::{Look, Rect, Role};
-use crate::menu::parts::{acts, px_window, stage_veil, stats, Act, Flow, ACT_H};
+use crate::menu::parts::{self, acts, stage_veil, stats, Act, Flow, ACT_H};
 use crate::sheet::{Align, Face, Sheet, View};
 use crate::tones::{c, tokens};
 
@@ -545,9 +545,32 @@ fn signed_in(s: &mut Sheet<AccountRequest>, v: &View, f: &mut Flow, d: &AccountD
 pub fn sheet(v: &View, d: &AccountData) -> Sheet<AccountRequest> {
     let mut s = Sheet::new();
     stage_veil(&mut s, v);
-    let win = px_window(v.screen(), 520.0, (v.h * 0.86).min(680.0));
+    // `.px-acctstage` / `.px-acctwin`: below the logo, as tall as its card up to a cap, on a solid ground
+    let short = v.h <= 560.0;
+    let top = if short { 10.0 } else { (v.h * 0.33).clamp(270.0, 400.0) };
+    let cap = if short {
+        v.h - 20.0
+    } else if d.stage == Stage::In && d.account.is_some() {
+        720.0_f64.min(v.h - top - 84.0)
+    } else {
+        580.0_f64.min(v.h * 0.58)
+    };
+    let w = 500.0_f64.min(v.w * 0.92);
+    let (pad_x, pad_top, pad_foot) = (26.0, 22.0, 24.0);
+    let inner_w = w - 2.0 * pad_x;
+    let foot =
+        parts::sheet_foot(v, &card(v, Rect::new(0.0, 0.0, inner_w, 1.0e6), &AccountData { scroll: 0.0, ..d.clone() }));
+    let h = (foot.max(0.0) + pad_top + pad_foot).min(cap.max(120.0));
+    // departure: where the card does not fit under the logo, the window rises over it rather than lose its Close
+    let top = top.min(v.h - 24.0 - h).max(10.0);
+    let h = h.min(v.h - top - 10.0);
+    let win = Rect::new(((v.w - w) / 2.0).floor(), top, w, h);
+    s.fill(win, c("#0a0c11"));
     s.boxed(win, Role::Window, Look::REST);
-    s.extend(card(v, win.inset(24.0), d));
+    let body = Rect::new(win.x + pad_x, win.y + pad_top, inner_w, h - pad_top - pad_foot);
+    s.clip(body);
+    s.extend(card(v, body, d));
+    s.unclip();
     s
 }
 

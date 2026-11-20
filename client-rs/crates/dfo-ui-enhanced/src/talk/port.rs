@@ -4,14 +4,15 @@
 //!
 //! Every press is an act the spec names (`PortRequest::Act`); the app runs it on the live classic window, as the
 //! JS's act functions click the classic button's own centre. Departures: the JS's acts are closures indexed per
-//! frame; here they are names. Lists and grids start at their `first` row instead of scrolling. The hold-to-repeat
-//! on a spinner is the app's clock (`hold_repeat_delay`). A `canvas` block is the app's picture (`TexId`).
+//! frame; here they are names. Lists and grids start at their `first` row; the window's body is one scroll window
+//! (`sheet_at`). The hold-to-repeat on a spinner is the app's clock (`hold_repeat_delay`). A `canvas` block is the
+//! app's picture (`TexId`).
 
 use dfo_ui::TexId;
 
 use crate::kit::{Look, Rect, Role};
 use crate::sheet::{Align, Face, Sheet, View};
-use crate::talk::common::{diamond, ink_of, key_cap, key_cap_w, GOLD};
+use crate::talk::common::{diamond, ink_of, key_cap, key_cap_w, scroll_window, GOLD};
 use crate::tones::c;
 
 /// `PORT_WATCHDOG_MS`.
@@ -89,6 +90,8 @@ pub struct PortItem {
     pub on: bool,
     pub disabled: bool,
     pub muted: bool,
+    /// What a press does, said at the row's end (`hint`).
+    pub hint: String,
 }
 
 /// One block of a view (`blockNode`'s types).
@@ -181,6 +184,8 @@ pub struct PortView {
 pub enum PortRequest {
     /// Run the spec's act of this name on the classic window.
     Act(String),
+    /// The wheel over the window's body, which scrolls up to this many pixels.
+    Scroll(f64),
 }
 
 const BTN_H: f64 = 40.0;
@@ -475,6 +480,19 @@ pub fn draw_block(v: &View, s: &mut Sheet<PortRequest>, b: &Block, r: Rect) {
                 if let Some(val) = &it.value {
                     s.text(rr.right() - 10.0, ty.floor(), val.clone(), Face::Body, ink, Align::Right);
                 }
+                if !it.hint.is_empty() {
+                    let room = rr.w - 36.0 - v.measure.width(Face::Body, &it.label);
+                    let under = it.value.is_some() || v.measure.width(Face::Small, &it.hint.to_uppercase()) > room;
+                    let hy = if under { ty + lb + 2.0 } else { rr.y + (38.0 - ls) / 2.0 };
+                    s.text(
+                        rr.right() - 10.0,
+                        hy.floor(),
+                        it.hint.to_uppercase(),
+                        Face::Small,
+                        ink_of(v, "#8f8670"),
+                        Align::Right,
+                    );
+                }
                 if let (Some(a), true) = (&it.act, live) {
                     s.hit(rr, PortRequest::Act(a.clone()));
                 }
@@ -514,8 +532,12 @@ pub fn draw_block(v: &View, s: &mut Sheet<PortRequest>, b: &Block, r: Rect) {
             let ink = ink_of(v, if *disabled { "rgba(168,159,136,0.4)" } else { "#a89f88" });
             s.text(r.x, r.y + (34.0 - ls) / 2.0, label.clone(), Face::Small, ink, Align::Left);
             let x = r.right() - 36.0 - 6.0 - 52.0 - 6.0 - 36.0;
-            let dn =
-                PortButton { label: "-".into(), act: Some(down.clone()), disabled: *disabled, ..PortButton::default() };
+            let dn = PortButton {
+                label: "\u{2212}".into(),
+                act: Some(down.clone()),
+                disabled: *disabled,
+                ..PortButton::default()
+            };
             let upb =
                 PortButton { label: "+".into(), act: Some(up.clone()), disabled: *disabled, ..PortButton::default() };
             button(v, s, Rect::new(x, r.y + 1.0, 36.0, 32.0), &dn, false);
@@ -616,6 +638,11 @@ pub fn port_width(v: &View, size: PortSize) -> f64 {
 
 /// The ported window over the paused world.
 pub fn sheet(v: &View, view: &PortView) -> Sheet<PortRequest> {
+    sheet_at(v, view, 0.0)
+}
+
+/// The window with its body scrolled `scroll` pixels (the app's, from the wheel: `Scroll`).
+pub fn sheet_at(v: &View, view: &PortView, scroll: f64) -> Sheet<PortRequest> {
     let mut s = Sheet::new();
     let (lb, ls) = (v.measure.line_h(Face::Body), v.measure.line_h(Face::Small));
     let w = port_width(v, view.size);
@@ -648,16 +675,15 @@ pub fn sheet(v: &View, view: &PortView) -> Sheet<PortRequest> {
             button(v, &mut s, Rect::new(x, y, bw, BTN_H), b, false);
         }
     }
-    let mut y = body.y + 16.0;
+    let mut y = body.y + 16.0 - scroll_window(&mut s, body, body_h, scroll, PortRequest::Scroll);
     for b in &view.blocks {
         let bh = block_h(v, b, inner);
-        if y + bh > body.bottom() {
-            // the rest would scroll in the DOM; here it is cut where the window ends
-            break;
+        if y < body.bottom() && y + bh > body.y {
+            draw_block(v, &mut s, b, Rect::new(body.x + 20.0, y, inner, bh));
         }
-        draw_block(v, &mut s, b, Rect::new(body.x + 20.0, y, inner, bh));
         y += bh + 14.0;
     }
+    s.unclip();
     s
 }
 

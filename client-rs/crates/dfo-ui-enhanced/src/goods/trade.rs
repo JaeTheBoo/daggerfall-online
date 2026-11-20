@@ -9,7 +9,8 @@
 //! strip's bits).
 //!
 //! Departures: a double-click is the app's to time (`DOUBLE_CLICK_MS`); a press answers `Row`. The hover card is not
-//! drawn (the detail strip carries the same words). A long list is cut at its column's foot rather than scrolled.
+//! drawn (the detail strip carries the same words). Each list is clipped to its column and scrolled by `scroll` (the app
+//! keeps the offsets, clamped by `scroll_max`).
 
 use super::common::{ask, finish, fit, item_row, tile, window, ItemLine, Key, ACT_H};
 use crate::kit::{Look, Rect, Role};
@@ -164,6 +165,8 @@ pub struct TradeData {
     pub action: (String, bool),
     /// A box: its lines and whether it asks Yes/No.
     pub boxed: Option<(Vec<String>, bool)>,
+    /// How far the pack's list and the counter's list are scrolled.
+    pub scroll: [f64; 2],
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -207,23 +210,14 @@ fn column(
     side: Side,
     picked: Option<u64>,
     empty: &str,
+    scroll: f64,
 ) -> f64 {
     let k = v.kit();
     s.text(r.x + 2.0, r.y, title.to_uppercase(), Face::Body, k.body(), Align::Left);
     let y0 = r.y + v.measure.line_h(Face::Body);
     s.text(r.x + 2.0, y0, trade_count_text(rows.len()), Face::Small, k.dim(), Align::Left);
-    y0 + v.measure.line_h(Face::Small) + 8.0 - r.y
-        + list(
-            s,
-            v,
-            Rect::new(r.x, y0 + v.measure.line_h(Face::Small) + 8.0, r.w, 0.0),
-            r.bottom(),
-            rows,
-            grid,
-            side,
-            picked,
-            empty,
-        )
+    let at = Rect::new(r.x, y0 + v.measure.line_h(Face::Small) + 8.0, r.w, 0.0);
+    list(s, v, at, r.bottom(), rows, grid, side, picked, empty, scroll)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -237,21 +231,27 @@ fn list(
     side: Side,
     picked: Option<u64>,
     empty: &str,
+    scroll: f64,
 ) -> f64 {
     let k = v.kit();
     if rows.is_empty() {
         s.text(at.x + 6.0, at.y + 6.0, empty, Face::Small, k.dim(), Align::Left);
-        return 30.0;
+        return 0.0;
     }
+    // answers how far the list runs past its view
+    let view = Rect::new(at.x, at.y, at.w, bottom - at.y);
+    let seen = |r: Rect| r.bottom() > view.y && r.y < view.bottom();
+    let top = at.y - scroll.max(0.0);
+    s.clip(view);
     if grid {
         // `[data-view="grid"]`: 112px cells, the tile over the name and the price
         let per = ((at.w / 112.0).floor() as usize).max(1);
         let cw = at.w / per as f64;
         let ch = 56.0 + 8.0 + 2.0 * v.measure.line_h(Face::Small) + 6.0;
         for (i, row) in rows.iter().enumerate() {
-            let r = Rect::new(at.x + (i % per) as f64 * cw, at.y + (i / per) as f64 * ch, cw - 4.0, ch - 4.0);
-            if r.bottom() > bottom {
-                break;
+            let r = Rect::new(at.x + (i % per) as f64 * cw, top + (i / per) as f64 * ch, cw - 4.0, ch - 4.0);
+            if !seen(r) {
+                continue;
             }
             let on = Some(row.line.id) == picked;
             let look = Look { on, ..v.look_at(r) };
@@ -281,13 +281,14 @@ fn list(
             }
             s.hit(r, TradeRequest::Row { id: row.line.id, side });
         }
-        return (rows.len().div_ceil(per) as f64 * ch).min(bottom - at.y);
+        s.unclip();
+        return (rows.len().div_ceil(per) as f64 * ch - view.h).max(0.0);
     }
     let rh = 48.0;
     for (i, row) in rows.iter().enumerate() {
-        let r = Rect::new(at.x, at.y + i as f64 * (rh + 2.0), at.w, rh);
-        if r.bottom() > bottom {
-            break;
+        let r = Rect::new(at.x, top + i as f64 * (rh + 2.0), at.w, rh);
+        if !seen(r) {
+            continue;
         }
         let right = match (&row.repair, row.price) {
             (Some((t, _)), _) => Some(t.clone()),
@@ -308,11 +309,21 @@ fn list(
             s.fill(r, c("rgba(10,12,17,0.5)"));
         }
     }
-    (rows.len() as f64 * (rh + 2.0)).min(bottom - at.y)
+    s.unclip();
+    (rows.len() as f64 * (rh + 2.0) - view.h).max(0.0)
 }
 
 /// The counter, built.
 pub fn sheet(v: &View, d: &TradeData) -> Sheet<TradeRequest> {
+    finish(v, lay(v, d).0)
+}
+
+/// How far each list (the pack's, the counter's) runs past its view, for the app's scroll clamp.
+pub fn scroll_max(v: &View, d: &TradeData) -> [f64; 2] {
+    lay(v, d).1
+}
+
+fn lay(v: &View, d: &TradeData) -> (Sheet<TradeRequest>, [f64; 2]) {
     let mut s = Sheet::new();
     let k = v.kit();
     s.hit(v.screen(), TradeRequest::Outside);
@@ -450,8 +461,11 @@ pub fn sheet(v: &View, d: &TradeData) -> Sheet<TradeRequest> {
         s.hit(r, TradeRequest::Tab(i));
     }
     ly += 70.0;
-    list(&mut s, v, Rect::new(lc.x, ly, lc.w, 0.0), lc.bottom(), &d.local, d.grid, Side::Local, picked_l, PACK_EMPTY);
-    column(&mut s, v, cols[1], remote_heading(d.mode), &d.remote, d.grid, Side::Remote, picked_r, STAGED_EMPTY);
+    let at = Rect::new(lc.x, ly, lc.w, 0.0);
+    let far_l = list(&mut s, v, at, lc.bottom(), &d.local, d.grid, Side::Local, picked_l, PACK_EMPTY, d.scroll[0]);
+    let heading = remote_heading(d.mode);
+    let far_r =
+        column(&mut s, v, cols[1], heading, &d.remote, d.grid, Side::Remote, picked_r, STAGED_EMPTY, d.scroll[1]);
     if let Some((lines, yes_no)) = &d.boxed {
         s.hit(win, TradeRequest::No);
         if *yes_no {
@@ -460,7 +474,7 @@ pub fn sheet(v: &View, d: &TradeData) -> Sheet<TradeRequest> {
             ask(&mut s, v, win, lines, ("OK", TradeRequest::No), None);
         }
     }
-    finish(v, s)
+    (s, [far_l, far_r])
 }
 
 /// The counter's keys (`onKey`): Y / N / Back / Enter on a box; Back closes; Enter runs the mode's press (or, from
@@ -512,6 +526,7 @@ pub(crate) mod tests {
             junk: 2,
             action: ("Buy".into(), true),
             boxed: None,
+            scroll: [0.0; 2],
         }
     }
 
@@ -545,6 +560,29 @@ pub(crate) mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn a_long_grid_scrolls_inside_its_column() {
+        let m = MonoMeasure { glyph: 7.0 };
+        let v = View::new(960.0, 600.0, Dress::new(Skin::EnhancedPlus, None), &m);
+        let mut d = sample();
+        d.grid = true;
+        let row = |id: u64| TradeRow {
+            line: ItemLine { id, name: format!("Ware {id}"), ..Default::default() },
+            ..Default::default()
+        };
+        d.remote = (10..22).map(row).collect();
+        let far = scroll_max(&v, &d)[1];
+        assert!(far > 0.0);
+        let last = TradeRequest::Row { id: 21, side: Side::Remote };
+        assert!(!sheet(&v, &d).hits().iter().any(|(_, q)| *q == last));
+        d.scroll[1] = far;
+        let s = sheet(&v, &d);
+        assert!(hits_inside(&s, v.screen()) && boxes_inside(&s, v.screen()));
+        let (r, _) = s.hits().into_iter().find(|(_, q)| *q == last).expect("the last ware shows");
+        assert_eq!(s.hit_at(r.x + 3.0, r.y + 3.0), Some(last));
+        assert!(!s.hits().iter().any(|(_, q)| *q == TradeRequest::Row { id: 10, side: Side::Remote }));
     }
 
     #[test]

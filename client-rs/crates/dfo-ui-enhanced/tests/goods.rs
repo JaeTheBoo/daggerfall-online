@@ -1,6 +1,7 @@
 //! The goods screens' words and tables against the JS (conformance/assets/enh_goods.mjs): the pack's slot map, titles,
 //! salvage and batch words; the sheet's skill groups; the counter's words; the shop's states, clocks and words; the
-//! merchant's icons. Skips without the fixture.
+//! merchant's icons; the art's name and icon sheet. Skips without the fixture.
+use dfo_ui_enhanced::goods::art;
 use dfo_ui_enhanced::goods::char_sheet::SKILL_GROUPS;
 use dfo_ui_enhanced::goods::common::{plural, WEAR_WORN_PCT};
 use dfo_ui_enhanced::goods::inventory::{self as inv, RemoteKind};
@@ -202,5 +203,16 @@ fn the_shop_matches() {
             hidden: j["hidden"] == true,
         };
         assert_eq!(shop::carousel_turns(car, c[1].as_f64().unwrap()), c[2] == true);
+    }
+}
+
+#[test]
+fn the_art_matches() {
+    let Some(f) = fixture() else { return };
+    let a = &f["art"];
+    assert_eq!(a["iconCount"], art::SPELL_ICON_COUNT);
+    assert_eq!(a["rowCount"], art::SPELL_ICON_ROW_COUNT);
+    for n in a["names"].as_array().unwrap() {
+        assert_eq!(s(n), art::item_name(None));
     }
 }

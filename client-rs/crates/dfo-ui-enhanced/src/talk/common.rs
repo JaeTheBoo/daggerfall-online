@@ -125,12 +125,33 @@ pub fn wrap_centred(widths: &[f64], max_w: f64, gap: f64, row_h: f64, cx: f64, y
 #[cfg(test)]
 pub fn inside<R: Clone>(v: &View, s: &Sheet<R>) -> bool {
     use crate::sheet::Item;
+    let ok = |r: &Rect| r.x >= -0.5 && r.y >= -0.5 && r.right() <= v.w + 0.5 && r.bottom() <= v.h + 0.5;
+    // under a clip only the clip itself must lie in the view
+    let mut clip: Option<Rect> = None;
     s.items.iter().all(|i| match i {
-        Item::Box { r, .. } | Item::Hit { r, .. } => {
-            r.x >= -0.5 && r.y >= -0.5 && r.right() <= v.w + 0.5 && r.bottom() <= v.h + 0.5
+        Item::Clip { r } => {
+            clip = *r;
+            r.as_ref().is_none_or(ok)
         }
+        Item::Box { r, .. } | Item::Hit { r, .. } => clip.is_some() || ok(r),
         _ => true,
     })
+}
+
+/// A scroll window over `r` for content `content_h` tall: the wheel's hit (`req(max)`, under the rows drawn after
+/// it), a thumb when the content overflows, and the clip. Answers the offset to draw the content at (`scroll`
+/// held to 0..max); the caller draws, then `unclip`s. The app scrolls by `(scroll + dy).clamp(0, max)` on a wheel
+/// over a hit whose request is the scroll one (find it with `Sheet::hits`, not `hit_at`).
+pub fn scroll_window<R: Clone>(s: &mut Sheet<R>, r: Rect, content_h: f64, scroll: f64, req: impl Fn(f64) -> R) -> f64 {
+    let max = (content_h - r.h).max(0.0);
+    let at = scroll.clamp(0.0, max);
+    s.hit(r, req(max));
+    if max > 0.0 {
+        let th = (r.h * r.h / content_h).max(16.0);
+        s.fill(Rect::new(r.right() - 3.0, r.y + (r.h - th) * at / max, 3.0, th), c("rgba(176,141,74,0.55)"));
+    }
+    s.clip(r);
+    at
 }
 
 /// A straight stroke from `(x0, y0)` to `(x1, y1)`, `w` pixels thick, as square steps (the sheet has no line).

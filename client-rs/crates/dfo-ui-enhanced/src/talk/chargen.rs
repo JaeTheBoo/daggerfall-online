@@ -7,14 +7,14 @@
 //!
 //! Departures: the province map is the app's picture (`MapPane::map`) with the named plates over it (untangled as
 //! the JS lays them); a province is picked by its plate, not its outline. The sky is the kit's backdrop, not
-//! `pixelGround.js`. Lists start at their `first` row instead of scrolling. NOT DONE here: the custom-class
-//! builder's own panes (skill picker, advantages, reputations, the export and import card, the difficulty dagger)
-//! - the app shows them as `Card` or `List` panes until they are drawn.
+//! `pixelGround.js`. Lists start at their `first` row instead of scrolling. The custom-class builder's panes are
+//! `chargen_custom`'s.
 
 use dfo_ui::TexId;
 
 use crate::kit::{Look, Rect, Role};
 use crate::sheet::{Align, Face, Sheet, View};
+use crate::talk::chargen_custom;
 use crate::talk::common::{diamond, ink_of};
 use crate::tones::{c, tokens};
 
@@ -207,8 +207,38 @@ pub enum ChargenRequest {
     FaceStep(i32),
     Restart,
     ConfirmSummary,
-    /// A custom-class pane's own press, by the flow's `applyHit` key (the builder is the app's to word).
-    Custom(String, i32),
+    /// The builder's presses, by the flow's `applyHit` keys: `customSkill` (a slot), `customStatCursor`,
+    /// `customStatCursor` then `customStatStep`, `customHp`, `customAdvantage`, `customDisadvantage`, `customRep`,
+    /// `customExit` (Create), `customHelp`.
+    CustomSkill(usize),
+    CustomStat(usize),
+    CustomStatStep(usize, i32),
+    /// A step of the hit points.
+    CustomHp(i32),
+    CustomAdvantage,
+    CustomDisadvantage,
+    CustomRep,
+    CustomExit,
+    CustomHelp,
+    /// The view's own export (true) or import (false) card toggled.
+    ClassIo(bool),
+    IoCopy,
+    IoSave,
+    IoLoad,
+    IoPaste,
+    IoOpen,
+    /// `flow.usePickRow(i)`: the skill, special or help picker.
+    PickRow(usize),
+    /// `customBox`: Go on.
+    CustomBox,
+    AdvRemove(usize),
+    AdvAdd,
+    AdvExit,
+    /// `repStep`: a group key and a direction.
+    RepStep(&'static str, i32),
+    RepExit,
+    /// The wheel over a scrolling pane, which scrolls up to this many pixels.
+    ScrollPane(f64),
 }
 
 /// A big choice (`.bigbtn`): its words and the press.
@@ -334,6 +364,30 @@ pub enum ChargenPane {
     Pending {
         label: String,
     },
+    CustomBuilder(crate::talk::chargen_custom::Builder),
+    /// The builder's picker: its heading (`picker_title`), rows, cursor, scroll.
+    CustomPicker {
+        title: String,
+        rows: Vec<String>,
+        cursor: usize,
+        scroll: f64,
+    },
+    /// A refusal or help topic over the builder.
+    CustomBox {
+        lines: Vec<String>,
+    },
+    /// The special advantages (true) or disadvantages: (primary, secondary) shown names.
+    CustomAdv {
+        advantage: bool,
+        picks: Vec<(String, Option<String>)>,
+        dagger: crate::talk::chargen_custom::Dagger,
+        scroll: f64,
+    },
+    /// The reputation window: points to distribute and the five groups (shown name, value) in `REP_GROUPS` order.
+    CustomRep {
+        points: i32,
+        groups: Vec<(String, i32)>,
+    },
 }
 
 /// The sex stage.
@@ -453,7 +507,14 @@ fn bar_presses(d: &ChargenData) -> BarPresses {
 }
 
 /// A `.step` pair after a value (`stepper`).
-fn stepper(v: &View, s: &mut Sheet<ChargenRequest>, r: Rect, value: i32, less: ChargenRequest, more: ChargenRequest) {
+pub(crate) fn stepper(
+    v: &View,
+    s: &mut Sheet<ChargenRequest>,
+    r: Rect,
+    value: i32,
+    less: ChargenRequest,
+    more: ChargenRequest,
+) {
     let minus = Rect::new(r.right() - 74.0, r.y + (r.h - 34.0) / 2.0, 34.0, 34.0);
     let plus = minus.shift(40.0, 0.0);
     s.text(
@@ -464,12 +525,12 @@ fn stepper(v: &View, s: &mut Sheet<ChargenRequest>, r: Rect, value: i32, less: C
         ink_of(v, tokens::BRASS),
         Align::Right,
     );
-    s.button(v, minus, "-", Role::Button, Look::REST, less);
+    s.button(v, minus, "\u{2212}", Role::Button, Look::REST, less);
     s.button(v, plus, "+", Role::Button, Look::REST, more);
 }
 
 /// One list row (`.row`): the name, its line, and a brass mark when chosen.
-fn row(v: &View, s: &mut Sheet<ChargenRequest>, r: Rect, row: &Row, on: bool, req: ChargenRequest) {
+pub(crate) fn row(v: &View, s: &mut Sheet<ChargenRequest>, r: Rect, row: &Row, on: bool, req: ChargenRequest) {
     s.boxed(r, Role::ListRow, Look { on, ..v.look_at(r) });
     let lb = v.measure.line_h(Face::Body);
     let has_sub = !row.sub.is_empty();
@@ -600,7 +661,13 @@ fn split(r: Rect) -> (Rect, Rect) {
     (list, Rect::new(detail.x + 1.0, detail.y, detail.w - 1.0, detail.h))
 }
 
-fn acts_row(v: &View, s: &mut Sheet<ChargenRequest>, x: f64, y: f64, acts: &[(String, bool, ChargenRequest)]) -> f64 {
+pub(crate) fn acts_row(
+    v: &View,
+    s: &mut Sheet<ChargenRequest>,
+    x: f64,
+    y: f64,
+    acts: &[(String, bool, ChargenRequest)],
+) -> f64 {
     let mut x = x;
     for (label, primary, req) in acts {
         let w = (v.measure.width(Face::Body, &label.to_uppercase()) + 32.0).max(96.0);
@@ -992,6 +1059,15 @@ fn draw_pane(v: &View, s: &mut Sheet<ChargenRequest>, r: Rect, pane: &ChargenPan
             );
         }
         ChargenPane::Map(m) => draw_map(v, s, r, m),
+        ChargenPane::CustomBuilder(b) => chargen_custom::draw_builder(v, s, r, b),
+        ChargenPane::CustomPicker { title, rows, cursor, scroll } => {
+            chargen_custom::draw_picker(v, s, r, title, rows, *cursor, *scroll)
+        }
+        ChargenPane::CustomBox { lines } => chargen_custom::draw_box(v, s, r, lines),
+        ChargenPane::CustomAdv { advantage, picks, dagger, scroll } => {
+            chargen_custom::draw_adv(v, s, r, *advantage, picks, dagger, *scroll)
+        }
+        ChargenPane::CustomRep { points, groups } => chargen_custom::draw_rep(v, s, r, *points, groups),
         ChargenPane::Pending { label } => {
             let (h, p) = pending_words(label);
             let card = Rect::new(r.x + 30.0, r.y + 30.0, r.w - 60.0, 30.0 + lt + 10.0 + 2.0 * lb + 30.0);

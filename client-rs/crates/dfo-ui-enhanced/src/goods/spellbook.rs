@@ -203,7 +203,7 @@ pub fn sheet(v: &View, d: &BookData) -> Sheet<BookRequest> {
         y += 34.0;
     }
     y += divider(&mut s, v, x, y, w, "Effects");
-    // the presses, the icon grid and the rename field stand under the effects; the effects give way to them
+    // the presses, the icon grid and the rename field stand under the effects; a long list gives way to them
     let grid_h = if d.choosing_icon {
         16.0 + ((d.icons.len().max(1) as f64 / ((w - 16.0) / 50.0).floor().max(1.0)).ceil() * 50.0).min(200.0)
     } else {
@@ -244,9 +244,9 @@ pub fn sheet(v: &View, d: &BookData) -> Sheet<BookRequest> {
         }
         y += 8.0;
     }
-    // the presses (`.sb-acts`)
+    // the presses (`.sb-acts`) follow the effects, as the JS's flow lays them
     let mut ax = x;
-    let mut ay = foot + 10.0;
+    let mut ay = y.min(foot) + 10.0;
     let mut presses: Vec<(String, Role, bool, BookRequest)> =
         vec![("Ready".into(), Role::Primary, false, BookRequest::Ready)];
     if d.hotbar {
