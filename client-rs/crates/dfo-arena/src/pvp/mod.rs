@@ -1,8 +1,8 @@
 //! The wild zone's PvP side and its network, ported from the JS in `src/`: the flag and its host (`flag`), the villain
 //! meter and the watch's hunt (`villain`), the flag's limits (`rules`), the PvP kit and set (`kit`, `set`), the relay's
 //! vitals ledgers and the `vit` report's declarations (`vitals`), my blows and the body's pick on the `wild` frame
-//! (`fight`), the referee's kin law (`referee`), the fall receipts (`receipt`), the remains' fit (`remains`) and the
-//! HUD's lock (`hud`).
+//! (`fight`), the referee's kin law (`referee`), the fall receipts (`receipt`), the remains' fit (`remains`), the
+//! room's remains on my side (`remains_book`) and the HUD's lock (`hud`).
 //!
 //! CLIENT-DECIDES, kept so both clients match:
 //! - `fight::WildFight::blow`: a blow's damage `d` is the striker's own roll (src/net/wild/wildFight.js `blow`).
@@ -21,6 +21,7 @@ pub mod kit;
 pub mod receipt;
 pub mod referee;
 pub mod remains;
+pub mod remains_book;
 pub mod rules;
 pub mod set;
 pub mod text;

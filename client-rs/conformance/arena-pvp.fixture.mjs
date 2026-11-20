@@ -17,7 +17,8 @@ import { createWildFight } from '../../src/net/wild/wildFight.js';
 import * as ref from '../../src/net/wild/wildRef.js';
 import * as rec from '../../src/net/wild/wildReceipt.js';
 import * as law from '../../src/net/wild/wildLaw.js';
-import { remainsMine } from '../../src/net/wild/wildRemains.js';
+import { remainsMine, createWildRemains } from '../../src/net/wild/wildRemains.js';
+import { claimedCarryKg } from '../../src/systems/inventory.js';
 import { wildSelf } from '../../src/net/wild/wildSelf.js';
 import * as hud from '../../src/ui/pvpHud.js';
 import { villainyLine } from '../../src/ui/pvpVillainBar.js';
@@ -697,6 +698,160 @@ for (let run = 0; run < 3; run++) {
     ops.push({ ...op, res: { out: op.out ?? null, said: [...said], flags: [...flags], look } });
   }
   add('flagRun', { level: level0, ops: ops.map(({ res, out, ...o }) => o) }, ops.map((o) => o.res));
+}
+
+// ── wildRemains: the room's remains on my side, over a fake pool and pack that log every call ─────────────────────
+{
+  const RECS = [
+    { name: 'Dagger', templateIndex: 9999, weightInKg: 1.5 },
+    { name: 'Arrow', templateIndex: 9999, weightInKg: 0.1, stack: true, stackCount: 20 },
+    { name: 'Gold Pieces', group: 'Currency', templateIndex: 276, stackCount: 300 },
+    { name: 'Gold Pieces', group: 'Currency', templateIndex: 276, stackCount: 0 },
+    { name: 'Potion', templateIndex: 9999, weightInKg: 0.5, stack: true, stackCount: 3 },
+    { name: 'Bad', bad: true },
+    { name: 'Helm', templateIndex: 9999, weightInKg: 2, stackCount: 1 },
+    null,
+  ];
+  const desc = (it) => ({ n: it?.name ?? null, c: it?.stackCount ?? null, g: it?.group ?? null });
+  for (let run = 0; run < 6; run++) {
+    let now = 5000,
+      me = pick([null, 'k1']),
+      sendOk = true,
+      purse = 100;
+    const me0 = me;
+    const deny = new Set();
+    const log = [];
+    const pack = [];
+    const mkPool = (name) => ({
+      name,
+      piles: [],
+      seedPile(items, feet, icon, a, b, o) {
+        const pile = { items: [...items], feet, icon, o, dead: false };
+        this.piles.push(pile);
+        log.push(['seed', name, items.map(desc), feet, icon, o]);
+        return pile;
+      },
+      removePile(p) {
+        const i = this.piles.indexOf(p);
+        if (i >= 0) this.piles.splice(i, 1);
+        log.push(['remove', name, i]);
+      },
+    });
+    const pools = { A: mkPool('A'), B: mkPool('B') };
+    let cur = null;
+    const intoPack = (it) => {
+      const m = it.stack ? pack.find((x) => x !== it && x.name === it.name && x.stack) : null;
+      if (m) m.stackCount = (m.stackCount ?? 1) + (it.stackCount ?? 1);
+      else pack.push(it);
+    };
+    const book = createWildRemains({
+      send: (d, room) => {
+        log.push(['send', structuredClone(d), room ?? null]);
+        return sendOk;
+      },
+      pool: () => null,
+      toScene: (p) => [p[0] + 10, p[1], p[2] - 5],
+      mine: (rec) => rec.os === 'meAcct',
+      pack: () => pack,
+      mint: (list) => list.map((r) => (r && typeof r === 'object' && !r.bad ? { ...r } : null)),
+      addItem: (list, item) => {
+        log.push(['add', desc(item)]);
+        intoPack(item);
+      },
+      stacksWith: (a, b) => a.name === b.name && !!a.stack,
+      unequip: (it) => log.push(['unequip', desc(it)]),
+      unpurse: (n) => {
+        const t = Math.min(n, purse);
+        purse -= t;
+        log.push(['unpurse', n, t]);
+        return t;
+      },
+      canTake: (rec) => !deny.has(rec.r),
+      say: (l) => log.push(['say', l]),
+      now: () => now,
+      nameOf: (it) => it.name ?? 'it',
+      me: () => me,
+      collect: (cr, at) => log.push(['collect', cr, at.r, at.i, structuredClone(at.rec ?? null)]),
+    });
+    const RIDS = ['r1', 'r2', 'r3'];
+    const ROOMS = ['world:1,1', 'world:1,2'];
+    const ops = [];
+    for (let k = 0; k < 120; k++) {
+      log.length = 0;
+      const x = R();
+      let op;
+      if (x < 0.05) op = { op: 'time', v: pick([0, 100, 5000, 60_000, 700_000]) }, (now += op.v);
+      else if (x < 0.08) op = { op: 'sendOk', v: (sendOk = R() < 0.7) };
+      else if (x < 0.1) op = { op: 'me', v: (me = pick([null, 'k1', 'k2'])) };
+      else if (x < 0.12) {
+        const r = pick(RIDS);
+        if (deny.has(r)) deny.delete(r);
+        else deny.add(r);
+        op = { op: 'deny', r };
+      } else if (x < 0.17) {
+        op = { op: 'rooms', v: R() < 0.1 ? [] : Array.from({ length: int(1, 2) }, () => pick([...ROOMS, null])) };
+        book.setRooms(op.v);
+      } else if (x < 0.2) {
+        op = { op: 'pool', v: pick(['A', 'B', null]) };
+        cur = op.v && pools[op.v];
+        book.setPool(cur);
+      } else if (x < 0.42) {
+        const n = int(0, 5);
+        const w = {
+          k: 'ri', r: pick(RIDS), p: [int(0, 9), 1.5, int(0, 9)], nm: pick(['Ann', '', 'Bo']), os: pick([null, 'meAcct', 'x']),
+          oid: pick([null, 'p1']), ttl: pick([600_000, 1000, 120_000]), off: pick([0, 0, 2, 16, 94]),
+          items: Array.from({ length: n }, () => structuredClone(pick(RECS))), end: pick([0, 1]),
+          ...(R() < 0.5 ? { wk: pick(['k1', 'k2', '']), wi: pick([0, 1, 2, -1, 1.5]) } : {}),
+        };
+        op = { op: 'word', w, from: R() < 0.5 ? undefined : pick([...ROOMS, null]) };
+        if (op.from === undefined) book.onWord(w);
+        else book.onWord(w, op.from);
+      } else if (x < 0.62) {
+        const kind = pick(['rm', 'rm', 'gone', 'got', 'no', 'cr', 'cr']);
+        const w = { k: kind, r: pick(RIDS), i: pick([0, 1, 2, 3, -1]) };
+        if (kind === 'rm') w.n = pick([1, 5, 20, 300]);
+        if (kind === 'got') w.it = structuredClone(pick(RECS));
+        if (kind === 'cr') w.cr = pick(['g1.a.b', 'g1.c.d']);
+        op = { op: 'word', w, from: R() < 0.7 ? undefined : pick(ROOMS) };
+        if (op.from === undefined) book.onWord(w);
+        else book.onWord(w, op.from);
+      } else if (x < 0.82) {
+        const piles = cur?.piles ?? [];
+        const pi = piles.length ? int(0, piles.length - 1) : -1;
+        const pile = piles[pi];
+        const j = pile && pile.items.length ? int(0, pile.items.length - 1) : -1;
+        const it = pile?.items[j];
+        const kind = pick(['all', 'part', 'kill']);
+        op = { op: 'win', kind, pi, j, k: 0 };
+        if (!it) op.kind = 'none';
+        else if (kind === 'kill') pile.dead = true;
+        else if (kind === 'part' && (it.stackCount ?? 1) > 1) {
+          op.k = int(1, (it.stackCount ?? 1) - 1);
+          it.stackCount -= op.k;
+          intoPack({ ...it, stackCount: op.k });
+        } else {
+          op.kind = 'all';
+          pile.items.splice(j, 1);
+          if (it.group === 'Currency') purse += it.stackCount ?? 1;
+          else intoPack(it);
+        }
+      } else if (x < 0.98) op = { op: 'tick' }, book.tick();
+      else op = { op: 'clear' }, book.clear();
+      const look = {
+        pack: pack.map(desc),
+        purse,
+        piles: Object.values(pools).map((p) =>
+          p.piles.map((pl) => ({ items: pl.items.map(desc), feet: pl.feet, label: pl.label ?? null, wild: pl.wild ?? null, dead: pl.dead })),
+        ),
+        list: book.list(),
+        has: [...RIDS, 'r4'].map((r) => book.has(r)),
+        hasMine: book.hasMine(),
+        kg: claimedCarryKg({ items: pack }),
+      };
+      ops.push({ op, res: structuredClone({ log, look }) });
+    }
+    add('remainsRun', { me0, ops: ops.map((o) => o.op) }, ops.map((o) => o.res));
+  }
 }
 
 mkdirSync(out, { recursive: true });

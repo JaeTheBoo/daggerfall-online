@@ -2,6 +2,7 @@
 //! fixture wrote as `{ $f: hex }` is compared bit for bit.
 use std::collections::BTreeMap;
 
+use dfo_arena::pvp::remains_book::{ItemId, PileId, PileTag, PoolId, RemainsHost, RemainsRec, WildRemains};
 use dfo_arena::pvp::{fight, flag, hud, kit, receipt, referee, remains, rules, set, text::Text, villain, vitals};
 use serde_json::{json, Map, Value};
 
@@ -717,6 +718,7 @@ fn pvp_matches_the_js() {
             }
             "villainyLine" => villain::villainy_line(f(arg(0))).into(),
             "flagRun" => flag_run(a),
+            "remainsRun" => remains_run(a),
             other => panic!("no replay for {other}"),
         };
         if got != c["out"] {
@@ -743,4 +745,307 @@ fn mirror_v(m: &villain::VillainMirror) -> Value {
         "skillOverrides": m.skill_overrides.iter().map(|(k, v)| (k.to_string(), enc(*v))).collect::<Map<_, _>>(),
         "stats": m.stats.iter().map(|(k, v)| (k.clone(), enc(*v))).collect::<Map<_, _>>(),
     })
+}
+
+/// The fixture's fake pool and pack, logging every call the book makes.
+struct FakePile {
+    id: PileId,
+    items: Vec<ItemId>,
+    feet: [f64; 3],
+    tag: Option<PileTag>,
+    dead: bool,
+}
+struct FakeHost {
+    now: f64,
+    me: Option<String>,
+    send_ok: bool,
+    purse: f64,
+    deny: Vec<String>,
+    items: Vec<Value>,
+    pack: Vec<ItemId>,
+    pools: [Vec<FakePile>; 2],
+    next_pile: PileId,
+    log: Vec<Value>,
+}
+
+impl FakeHost {
+    fn new_item(&mut self, v: Value) -> ItemId {
+        self.items.push(v);
+        (self.items.len() - 1) as ItemId
+    }
+    fn desc(&self, it: ItemId) -> Value {
+        let v = &self.items[it as usize];
+        json!({ "n": v.get("name").cloned().unwrap_or(Value::Null), "c": v.get("stackCount").cloned().unwrap_or(Value::Null),
+            "g": v.get("group").cloned().unwrap_or(Value::Null) })
+    }
+    fn pile(&mut self, id: PileId) -> &mut FakePile {
+        self.pools.iter_mut().flatten().find(|p| p.id == id).expect("a pile")
+    }
+    fn stack(&self, it: ItemId) -> bool {
+        self.items[it as usize].get("stack").and_then(Value::as_bool).unwrap_or(false)
+    }
+    fn name(&self, it: ItemId) -> Value {
+        self.items[it as usize].get("name").cloned().unwrap_or(Value::Null)
+    }
+    /// The window's (and addItem's) drop into the pack: onto a stack of its kind, else on its own.
+    fn drop_in_pack(&mut self, it: ItemId) {
+        let m = if self.stack(it) {
+            self.pack.iter().copied().find(|&x| x != it && self.name(x) == self.name(it) && self.stack(x))
+        } else {
+            None
+        };
+        match m {
+            Some(m) => {
+                let add = self.count(it).unwrap_or(1.0);
+                let n = self.count(m).unwrap_or(1.0) + add;
+                self.set_count(m, n);
+            }
+            None => self.pack.push(it),
+        }
+    }
+}
+
+impl RemainsHost for FakeHost {
+    fn now(&mut self) -> f64 {
+        self.now
+    }
+    fn send(&mut self, frame: &Value, room: Option<&str>) -> bool {
+        self.log.push(json!(["send", frame, room]));
+        self.send_ok
+    }
+    fn to_scene(&mut self, p: &Value) -> [f64; 3] {
+        [f(&p[0]) + 10.0, f(&p[1]), f(&p[2]) - 5.0]
+    }
+    fn mine(&mut self, rec: &RemainsRec) -> bool {
+        rec.os == json!("meAcct")
+    }
+    fn can_take(&mut self, rec: &RemainsRec) -> bool {
+        !self.deny.contains(&rec.r)
+    }
+    fn me(&mut self) -> Option<String> {
+        self.me.clone()
+    }
+    fn mint(&mut self, rec: &Value) -> Option<ItemId> {
+        let ok = rec.is_object() && !rec.get("bad").is_some_and(|b| b.as_bool() == Some(true));
+        ok.then(|| self.new_item(rec.clone()))
+    }
+    fn is_gold(&mut self, rec: &Value) -> bool {
+        rec.get("group") == Some(&json!("Currency")) && rec.get("templateIndex").and_then(Value::as_f64) == Some(276.0)
+    }
+    fn gold_stack(&mut self, n: f64) -> ItemId {
+        self.new_item(
+            json!({ "group": "Currency", "templateIndex": 276, "name": "Gold Pieces", "value": 1, "stackCount": n }),
+        )
+    }
+    fn count(&mut self, item: ItemId) -> Option<f64> {
+        self.items[item as usize].get("stackCount").filter(|v| !v.is_null()).map(f)
+    }
+    fn set_count(&mut self, item: ItemId, n: f64) {
+        self.items[item as usize]["stackCount"] = json!(n);
+    }
+    fn is_currency(&mut self, item: ItemId) -> bool {
+        self.items[item as usize].get("group") == Some(&json!("Currency"))
+    }
+    fn piece_kg(&mut self, item: ItemId, n: f64) -> f64 {
+        let v = self.items[item as usize].clone();
+        self.record_kg(&v, n)
+    }
+    fn record_kg(&mut self, rec: &Value, n: f64) -> f64 {
+        let w = if self.is_gold(rec) { 0.0025 } else { rec.get("weightInKg").and_then(Value::as_f64).unwrap_or(0.0) };
+        n.max(0.0) * w
+    }
+    fn seed_pile(&mut self, pool: PoolId, items: &[ItemId], feet: [f64; 3], tag: &PileTag) -> PileId {
+        let name = if pool == 1 { "A" } else { "B" };
+        let d: Vec<Value> = items.iter().map(|&i| self.desc(i)).collect();
+        self.log.push(
+            json!(["seed", name, d, feet, { "archive": 216, "record": 0 }, { "unsaved": true, "owner": "wild" }]),
+        );
+        self.next_pile += 1;
+        let id = self.next_pile;
+        self.pools[(pool - 1) as usize].push(FakePile {
+            id,
+            items: items.to_vec(),
+            feet,
+            tag: Some(tag.clone()),
+            dead: false,
+        });
+        id
+    }
+    fn remove_pile(&mut self, pool: PoolId, pile: PileId) {
+        let piles = &mut self.pools[(pool - 1) as usize];
+        let i = piles.iter().position(|p| p.id == pile);
+        if let Some(i) = i {
+            piles.remove(i);
+        }
+        let name = if pool == 1 { "A" } else { "B" };
+        self.log.push(json!(["remove", name, i.map_or(-1, |i| i as i64)]));
+    }
+    fn pile_dead(&mut self, pile: PileId) -> bool {
+        self.pile(pile).dead
+    }
+    fn pile_items(&mut self, pile: PileId) -> Vec<ItemId> {
+        self.pile(pile).items.clone()
+    }
+    fn pile_push(&mut self, pile: PileId, item: ItemId) {
+        self.pile(pile).items.push(item);
+    }
+    fn pile_remove(&mut self, pile: PileId, item: ItemId) {
+        self.pile(pile).items.retain(|&x| x != item);
+    }
+    fn pack(&mut self) -> Vec<ItemId> {
+        self.pack.clone()
+    }
+    fn pack_remove(&mut self, item: ItemId) {
+        self.pack.retain(|&x| x != item);
+    }
+    fn stacks_with(&mut self, held: ItemId, item: ItemId) -> bool {
+        self.name(held) == self.name(item) && self.stack(held)
+    }
+    fn unequip(&mut self, item: ItemId) {
+        let d = self.desc(item);
+        self.log.push(json!(["unequip", d]));
+    }
+    fn unpurse(&mut self, n: f64) -> f64 {
+        let t = n.min(self.purse);
+        self.purse -= t;
+        self.log.push(json!(["unpurse", n, t]));
+        t
+    }
+    fn add_item(&mut self, item: ItemId) {
+        let d = self.desc(item);
+        self.log.push(json!(["add", d]));
+        self.drop_in_pack(item);
+    }
+    fn say(&mut self, line: String) {
+        self.log.push(json!(["say", line]));
+    }
+    fn name_of(&mut self, item: ItemId) -> String {
+        self.name(item).as_str().unwrap_or("it").to_owned()
+    }
+    fn collect(&mut self, cr: &Value, r: &str, i: &Value, rec: Option<Value>) {
+        self.log.push(json!(["collect", cr, r, i, rec]));
+    }
+}
+
+fn remains_run(a: &Value) -> Value {
+    let mut h = FakeHost {
+        now: 5000.0,
+        me: a["me0"].as_str().map(str::to_owned),
+        send_ok: true,
+        purse: 100.0,
+        deny: Vec::new(),
+        items: Vec::new(),
+        pack: Vec::new(),
+        pools: [Vec::new(), Vec::new()],
+        next_pile: 0,
+        log: Vec::new(),
+    };
+    let mut book = WildRemains::new();
+    let mut cur: Option<usize> = None;
+    let mut out = Vec::new();
+    for op in a["ops"].as_array().unwrap() {
+        h.log.clear();
+        match op["op"].as_str().unwrap() {
+            "time" => h.now += f(&op["v"]),
+            "sendOk" => h.send_ok = b(&op["v"]),
+            "me" => h.me = op["v"].as_str().map(str::to_owned),
+            "deny" => {
+                let r = op["r"].as_str().unwrap().to_owned();
+                match h.deny.iter().position(|x| *x == r) {
+                    Some(i) => {
+                        h.deny.remove(i);
+                    }
+                    None => h.deny.push(r),
+                }
+            }
+            "rooms" => {
+                let keys: Vec<Option<&str>> = op["v"].as_array().unwrap().iter().map(Value::as_str).collect();
+                book.set_rooms(&mut h, &keys);
+            }
+            "pool" => {
+                cur = match op["v"].as_str() {
+                    Some("A") => Some(0),
+                    Some("B") => Some(1),
+                    _ => None,
+                };
+                book.set_pool(&mut h, cur.map(|c| c as PoolId + 1));
+            }
+            "word" => {
+                let w = dec(&op["w"]);
+                let from = op.get("from").map(Value::as_str);
+                book.on_word(&mut h, &w, from);
+            }
+            "win" => {
+                let (pi, j) = (op["pi"].as_i64().unwrap(), op["j"].as_i64().unwrap());
+                let kind = op["kind"].as_str().unwrap();
+                if kind != "none" {
+                    let pile = &mut h.pools[cur.unwrap()][pi as usize];
+                    let it = pile.items[j as usize];
+                    match kind {
+                        "kill" => pile.dead = true,
+                        "part" => {
+                            let k = f(&op["k"]);
+                            let c = h.count(it).unwrap_or(1.0);
+                            h.set_count(it, c - k);
+                            let mut copy = h.items[it as usize].clone();
+                            copy["stackCount"] = json!(k);
+                            let id = h.new_item(copy);
+                            h.drop_in_pack(id);
+                        }
+                        _ => {
+                            pile.items.remove(j as usize);
+                            if h.is_currency(it) {
+                                h.purse += h.count(it).unwrap_or(1.0);
+                            } else {
+                                h.drop_in_pack(it);
+                            }
+                        }
+                    }
+                }
+            }
+            "tick" => book.tick(&mut h),
+            "clear" => book.clear(&mut h),
+            o => panic!("remains op {o}"),
+        }
+        let piles: Vec<Value> = h
+            .pools
+            .iter()
+            .map(|p| {
+                Value::Array(
+                    p.iter()
+                        .map(|pl| {
+                            let tag = pl.tag.as_ref().unwrap();
+                            json!({
+                                "items": pl.items.iter().map(|&i| h.desc(i)).collect::<Vec<_>>(),
+                                "feet": pl.feet,
+                                "label": tag.label,
+                                "wild": { "r": tag.r, "name": tag.name, "mine": tag.mine },
+                                "dead": pl.dead,
+                            })
+                        })
+                        .collect(),
+                )
+            })
+            .collect();
+        let list: Vec<Value> = book
+            .list()
+            .iter()
+            .map(|m| json!({ "r": m.r, "p": m.p, "nm": m.nm, "mine": m.mine, "until": m.until }))
+            .collect();
+        let has: Vec<bool> = ["r1", "r2", "r3", "r4"].iter().map(|r| book.has(r)).collect();
+        let kg = book.claimed_kg(true).filter(|k| k.is_finite() && *k > 0.0).unwrap_or(0.0);
+        out.push(norm(json!({
+            "log": h.log,
+            "look": {
+                "pack": h.pack.iter().map(|&i| h.desc(i)).collect::<Vec<_>>(),
+                "purse": h.purse,
+                "piles": piles,
+                "list": list,
+                "has": has,
+                "hasMine": book.has_mine(),
+                "kg": kg,
+            },
+        })));
+    }
+    Value::Array(out)
 }
