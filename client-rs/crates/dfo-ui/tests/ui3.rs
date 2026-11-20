@@ -193,3 +193,31 @@ fn shop_and_trade_rects_match_the_js() {
     let want: Vec<_> = s["trade"]["tabs"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
     assert_eq!(tabs, want);
 }
+
+#[test]
+fn settings_map_matches_the_js() {
+    use dfo_ui::settingsmap::CATEGORIES;
+    let Some(fx) = fixture() else { return };
+    let want = fx["settingsMap"].as_array().unwrap();
+    assert_eq!(CATEGORIES.len(), want.len());
+    for (t, w) in CATEGORIES.iter().zip(want) {
+        assert_eq!((t.id, t.title), (w[0].as_str().unwrap(), w[1].as_str().unwrap()));
+        let secs = w[2].as_array().unwrap();
+        assert_eq!(t.sections.len(), secs.len(), "{}", t.id);
+        for (s, ws) in t.sections.iter().zip(secs) {
+            assert_eq!((s.id, s.title), (ws[0].as_str().unwrap(), ws[1].as_str().unwrap()));
+            let items: Vec<&str> = ws[2].as_array().unwrap().iter().map(|v| v.as_str().unwrap()).collect();
+            assert_eq!(s.items, items.as_slice(), "{}/{}", t.id, s.id);
+        }
+    }
+}
+
+#[test]
+fn quest_time_words_match_the_js() {
+    use dfo_ui::quest::{remain_words, time_left_words};
+    let Some(fx) = fixture() else { return };
+    for c in fx["questWords"].as_array().unwrap() {
+        assert_eq!(remain_words(f(&c[0])), c[1].as_str().unwrap(), "{c}");
+        assert_eq!(time_left_words(f(&c[0])), c[2].as_str().unwrap(), "{c}");
+    }
+}

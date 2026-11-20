@@ -221,6 +221,7 @@ impl TradeWindow {
         TradeIntent::None
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn draw(
         &mut self,
         out: &mut Quads,

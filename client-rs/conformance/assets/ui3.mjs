@@ -131,6 +131,17 @@ async function shops() {
   };
 }
 
+async function settingsMap() {
+  const sm = await import('../../../src/ui/settings/settingsMap.js');
+  return sm.CATEGORIES.map((t) => [t.id, t.title, t.sections.map((s) => [s.id, s.title, s.items])]);
+}
+
+async function questWords() {
+  const rail = await import('../../../src/ui/quest/questRail.js');
+  const secs = [0, 30, 59, 60, 61, 3599, 3600, 3660, 7200, 7320, 86399, 86400, 90000, 172800, 176400, 1e6];
+  return secs.map((s) => [s, rail.remainWords(s), rail.timeLeftWords(s)]);
+}
+
 export default async function () {
   return {
     doll: await dollCases(),
@@ -138,5 +149,7 @@ export default async function () {
     exteriorCam: await exteriorCam(),
     controls: await controls(),
     shops: await shops(),
+    settingsMap: await settingsMap(),
+    questWords: await questWords(),
   };
 }

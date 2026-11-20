@@ -6,6 +6,9 @@
 //! The classic screens ([`menu`], [`charsheet`], [`inventory`], [`talk`], with [`msgbox`]) read their state through
 //! traits and answer presses as intents for the caller. The map and book screens ([`automap`], [`travelmap`] with
 //! [`finder`], [`journal`], [`spellbook`], [`book`]) do the same, and [`paperdoll`] composites the inventory's doll.
+//! [`automapcam`] moves the automap's cameras and draws its player marker. The shop and setup screens ([`controls`],
+//! [`shops`], [`trade`], with [`servicebox`]) keep the classic art; the DOM screens ([`settings`], [`guild`],
+//! [`vendor`], [`levelup`]) are drawn with the [`page`] kit, and [`quest`] draws the tracker card and the notices.
 //! [`gpu::UiRenderer`] then draws the list with wgpu over whatever the 3D renderer left in the target. It displays
 //! what it is handed and decides nothing.
 
@@ -16,22 +19,29 @@ pub mod charsheet;
 pub mod controls;
 pub mod finder;
 pub mod gpu;
+pub mod guild;
 pub mod hit;
 pub mod hud;
 pub mod image;
 pub mod inventory;
 pub mod journal;
+pub mod levelup;
 pub mod menu;
 pub mod msgbox;
 pub mod native;
+pub mod page;
 pub mod paperdoll;
+pub mod quest;
 pub mod servicebox;
+pub mod settings;
+pub mod settingsmap;
 pub mod shops;
 pub mod spellbook;
 pub mod talk;
 pub mod text;
 pub mod trade;
 pub mod travelmap;
+pub mod vendor;
 
 /// A texture the [`gpu::UiRenderer`] holds, by upload order. `None` on a [`Quad`] is a solid colour.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

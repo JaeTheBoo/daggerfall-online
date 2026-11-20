@@ -267,7 +267,7 @@ pub fn stamp_image(tris: &[[(f64, f64); 3]], size: u32, rad: f64) -> Stamp {
         (min_x, max_x, min_z, max_z) = (min_x.min(x), max_x.max(x), min_z.min(z), max_z.max(z));
     }
     let span = (max_x - min_x).max(max_z - min_z);
-    if tris.is_empty() || !(span > 0.0) {
+    if tris.is_empty() || span.is_nan() || span <= 0.0 {
         return Stamp { image: UiImage { width: w as u32, height: w as u32, rgba }, units: 0.0 };
     }
     let k = (w as f64 - 2.0) / span;
