@@ -86,7 +86,7 @@
  {
   "item": "port:graphicsBackend",
   "key": "port:graphicsBackend",
-  "label": "GraphicsBackend",
+  "label": "Graphics backend",
   "help": "",
   "kind": "open",
   "default": ""
@@ -94,7 +94,7 @@
  {
   "item": "port:showFps",
   "key": "port:showFps",
-  "label": "ShowFps",
+  "label": "Show fps",
   "help": "",
   "kind": "open",
   "default": ""
@@ -1090,7 +1090,7 @@
  {
   "item": "port:questRepair",
   "key": "port:questRepair",
-  "label": "QuestRepair",
+  "label": "Quest repair",
   "help": "",
   "kind": "open",
   "default": ""
@@ -1430,7 +1430,7 @@
  {
   "item": "card:peerSprites",
   "key": "card:peerSprites",
-  "label": "PeerSprites",
+  "label": "Peer sprites",
   "help": "",
   "kind": "open",
   "default": ""
@@ -2021,7 +2021,7 @@
  {
   "item": "port:shopHidden",
   "key": "port:shopHidden",
-  "label": "ShopHidden",
+  "label": "Shop hidden",
   "help": "",
   "kind": "open",
   "default": ""
@@ -2029,7 +2029,7 @@
  {
   "item": "port:hudScale",
   "key": "port:hudScale",
-  "label": "HudScale",
+  "label": "Hud scale",
   "help": "",
   "kind": "open",
   "default": ""
@@ -2037,7 +2037,7 @@
  {
   "item": "port:hudLock",
   "key": "port:hudLock",
-  "label": "HudLock",
+  "label": "Hud lock",
   "help": "",
   "kind": "open",
   "default": ""
@@ -2045,7 +2045,7 @@
  {
   "item": "port:hudBars",
   "key": "port:hudBars",
-  "label": "HudBars",
+  "label": "Hud bars",
   "help": "",
   "kind": "open",
   "default": ""
@@ -2053,7 +2053,7 @@
  {
   "item": "port:hudReset",
   "key": "port:hudReset",
-  "label": "HudReset",
+  "label": "Hud reset",
   "help": "",
   "kind": "open",
   "default": ""
@@ -2069,7 +2069,7 @@
  {
   "item": "port:foeBarStyle",
   "key": "port:foeBarStyle",
-  "label": "FoeBarStyle",
+  "label": "Foe bar style",
   "help": "",
   "kind": "open",
   "default": ""
@@ -2277,7 +2277,7 @@
  {
   "item": "port:mapScale",
   "key": "port:mapScale",
-  "label": "MapScale",
+  "label": "Map scale",
   "help": "",
   "kind": "open",
   "default": ""
@@ -2497,7 +2497,7 @@
  {
   "item": "port:standingAll",
   "key": "port:standingAll",
-  "label": "StandingAll",
+  "label": "Standing all",
   "help": "",
   "kind": "open",
   "default": ""
@@ -2544,7 +2544,7 @@
  {
   "item": "port:skipStartVideo",
   "key": "port:skipStartVideo",
-  "label": "SkipStartVideo",
+  "label": "Skip start video",
   "help": "",
   "kind": "open",
   "default": ""
@@ -2552,7 +2552,7 @@
  {
   "item": "port:autoUpdates",
   "key": "port:autoUpdates",
-  "label": "AutoUpdates",
+  "label": "Auto updates",
   "help": "",
   "kind": "open",
   "default": ""
@@ -2625,7 +2625,7 @@
  {
   "item": "port:monsterVolume",
   "key": "port:monsterVolume",
-  "label": "MonsterVolume",
+  "label": "Monster volume",
   "help": "",
   "kind": "open",
   "default": ""
@@ -2633,7 +2633,7 @@
  {
   "item": "port:companionVolume",
   "key": "port:companionVolume",
-  "label": "CompanionVolume",
+  "label": "Companion volume",
   "help": "",
   "kind": "open",
   "default": ""
@@ -2641,7 +2641,7 @@
  {
   "item": "port:horseVolume",
   "key": "port:horseVolume",
-  "label": "HorseVolume",
+  "label": "Horse volume",
   "help": "",
   "kind": "open",
   "default": ""
@@ -2649,7 +2649,7 @@
  {
   "item": "port:animalVolume",
   "key": "port:animalVolume",
-  "label": "AnimalVolume",
+  "label": "Animal volume",
   "help": "",
   "kind": "open",
   "default": ""
@@ -2673,7 +2673,7 @@
  {
   "item": "port:midiOut",
   "key": "port:midiOut",
-  "label": "MidiOut",
+  "label": "Midi out",
   "help": "",
   "kind": "open",
   "default": ""
@@ -2714,7 +2714,7 @@
  {
   "item": "card:nightSounds",
   "key": "card:nightSounds",
-  "label": "NightSounds",
+  "label": "Night sounds",
   "help": "",
   "kind": "open",
   "default": ""
@@ -2843,7 +2843,7 @@
  {
   "item": "port:padCursorAssist",
   "key": "port:padCursorAssist",
-  "label": "PadCursorAssist",
+  "label": "Pad cursor assist",
   "help": "",
   "kind": "open",
   "default": ""
@@ -2919,7 +2919,7 @@
  {
   "item": "port:touchLookSensitivity",
   "key": "port:touchLookSensitivity",
-  "label": "TouchLookSensitivity",
+  "label": "Touch look sensitivity",
   "help": "",
   "kind": "open",
   "default": ""
@@ -2927,7 +2927,7 @@
  {
   "item": "port:touchAnalogStick",
   "key": "port:touchAnalogStick",
-  "label": "TouchAnalogStick",
+  "label": "Touch analog stick",
   "help": "",
   "kind": "open",
   "default": ""
@@ -2935,7 +2935,7 @@
  {
   "item": "port:touchStickAnchor",
   "key": "port:touchStickAnchor",
-  "label": "TouchStickAnchor",
+  "label": "Touch stick anchor",
   "help": "",
   "kind": "open",
   "default": ""
@@ -2943,7 +2943,7 @@
  {
   "item": "port:touchGyroLook",
   "key": "port:touchGyroLook",
-  "label": "TouchGyroLook",
+  "label": "Touch gyro look",
   "help": "",
   "kind": "open",
   "default": ""
@@ -2951,7 +2951,7 @@
  {
   "item": "port:touchGyroSensitivity",
   "key": "port:touchGyroSensitivity",
-  "label": "TouchGyroSensitivity",
+  "label": "Touch gyro sensitivity",
   "help": "",
   "kind": "open",
   "default": ""
@@ -2959,7 +2959,7 @@
  {
   "item": "port:touchHaptics",
   "key": "port:touchHaptics",
-  "label": "TouchHaptics",
+  "label": "Touch haptics",
   "help": "",
   "kind": "open",
   "default": ""
@@ -2967,7 +2967,7 @@
  {
   "item": "port:touchButton1",
   "key": "port:touchButton1",
-  "label": "TouchButton1",
+  "label": "Touch button1",
   "help": "",
   "kind": "open",
   "default": ""
@@ -2975,7 +2975,7 @@
  {
   "item": "port:touchButton2",
   "key": "port:touchButton2",
-  "label": "TouchButton2",
+  "label": "Touch button2",
   "help": "",
   "kind": "open",
   "default": ""
@@ -2983,7 +2983,7 @@
  {
   "item": "port:touchButton3",
   "key": "port:touchButton3",
-  "label": "TouchButton3",
+  "label": "Touch button3",
   "help": "",
   "kind": "open",
   "default": ""
@@ -2991,7 +2991,7 @@
  {
   "item": "port:touchFullscreen",
   "key": "port:touchFullscreen",
-  "label": "TouchFullscreen",
+  "label": "Touch fullscreen",
   "help": "",
   "kind": "open",
   "default": ""
@@ -3038,7 +3038,7 @@
  {
   "item": "port:techniqueMotion",
   "key": "port:techniqueMotion",
-  "label": "TechniqueMotion",
+  "label": "Technique motion",
   "help": "",
   "kind": "open",
   "default": ""
@@ -3046,7 +3046,7 @@
  {
   "item": "port:peerSpellShake",
   "key": "port:peerSpellShake",
-  "label": "PeerSpellShake",
+  "label": "Peer spell shake",
   "help": "",
   "kind": "open",
   "default": ""
@@ -3054,7 +3054,7 @@
  {
   "item": "port:reducedMotion",
   "key": "port:reducedMotion",
-  "label": "ReducedMotion",
+  "label": "Reduced motion",
   "help": "",
   "kind": "open",
   "default": ""
@@ -3150,7 +3150,7 @@
  {
   "item": "port:dangerPalette",
   "key": "port:dangerPalette",
-  "label": "DangerPalette",
+  "label": "Danger palette",
   "help": "",
   "kind": "open",
   "default": ""
@@ -3158,7 +3158,7 @@
  {
   "item": "port:telegraphFill",
   "key": "port:telegraphFill",
-  "label": "TelegraphFill",
+  "label": "Telegraph fill",
   "help": "",
   "kind": "open",
   "default": ""

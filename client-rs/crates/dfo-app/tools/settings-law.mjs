@@ -30,7 +30,13 @@ function setting(key, label, help) {
   return row;
 }
 
-const title = (id) => id.replace(/[-_]/g, ' ').replace(/^./, (c) => c.toUpperCase());
+// shortcut: a port row's label is its id in words, not enhancedMenu.js's own copy; read that copy when rows open here.
+const title = (id) =>
+  id
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/[-_]/g, ' ')
+    .toLowerCase()
+    .replace(/^./, (c) => c.toUpperCase());
 const items = [];
 for (const tab of CATEGORIES) {
   for (const section of tab.sections) {
