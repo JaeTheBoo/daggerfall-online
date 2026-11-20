@@ -599,9 +599,16 @@ pub(crate) mod tests {
                 let s = sheet(&v, &d);
                 assert!(hits_inside(&s, v.screen()));
                 assert!(boxes_inside(&s, v.screen()));
-                for req in
-                    [TradeRequest::Action, TradeRequest::Tab(3), TradeRequest::Row { id: 10, side: Side::Remote }]
-                {
+                // the stacked lists scroll as one: the counter's ware shows once scrolled to the end
+                let mut end = d.clone();
+                end.scroll = scroll_max(&v, &d);
+                let far = sheet(&v, &end);
+                assert!(hits_inside(&far, v.screen()) && boxes_inside(&far, v.screen()));
+                for (s, req) in [
+                    (&s, TradeRequest::Action),
+                    (&s, TradeRequest::Tab(3)),
+                    (&far, TradeRequest::Row { id: 10, side: Side::Remote }),
+                ] {
                     let (r, _) = s.hits().into_iter().find(|(_, q)| *q == req).unwrap_or_else(|| panic!("{req:?}"));
                     assert_eq!(s.hit_at(r.x + 3.0, r.y + 3.0), Some(req));
                 }
@@ -620,16 +627,20 @@ pub(crate) mod tests {
             ..Default::default()
         };
         d.remote = (10..22).map(row).collect();
-        let far = scroll_max(&v, &d)[1];
+        // at 960 the two lists stack and share the pack's scroll
+        let col = if v.w <= STACK_W { 0 } else { 1 };
+        let far = scroll_max(&v, &d)[col];
         assert!(far > 0.0);
         let last = TradeRequest::Row { id: 21, side: Side::Remote };
         assert!(!sheet(&v, &d).hits().iter().any(|(_, q)| *q == last));
-        d.scroll[1] = far;
+        d.scroll[col] = far;
         let s = sheet(&v, &d);
         assert!(hits_inside(&s, v.screen()) && boxes_inside(&s, v.screen()));
         let (r, _) = s.hits().into_iter().find(|(_, q)| *q == last).expect("the last ware shows");
         assert_eq!(s.hit_at(r.x + 3.0, r.y + 3.0), Some(last));
-        assert!(!s.hits().iter().any(|(_, q)| *q == TradeRequest::Row { id: 10, side: Side::Remote }));
+        // two columns: the first ware has scrolled out (stacked, the twelve fit under the pack's two)
+        let first = s.hits().iter().any(|(_, q)| *q == TradeRequest::Row { id: 10, side: Side::Remote });
+        assert_eq!(first, col == 0);
     }
 
     #[test]

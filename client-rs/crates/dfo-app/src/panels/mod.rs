@@ -131,6 +131,7 @@ panel_ids! {
     Stats = "stats",
     Sky = "sky",
     PvpMenu = "pvpmenu",
+    Coven = "coven",
     Overhauls = "overhauls",
     Enhanced = "enh",
 }

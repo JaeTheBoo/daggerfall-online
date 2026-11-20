@@ -19,6 +19,7 @@ use dfo_ui_desk::social::{SocialMenu, SocialRequest};
 use dfo_ui_desk::spyglass::{tube_image, SpyglassView};
 use dfo_ui_desk::stats::{StatsCard, StatsHits};
 use dfo_ui_desk::wyrd::{WyrdRequest, WyrdWindow};
+use dfo_ui_panes::cards::coven::{CovenRequest, CovenWindow, COVEN_IMG};
 use dfo_ui_world::gate::Hud;
 use dfo_ui_world::kit::upload_image;
 
@@ -61,6 +62,7 @@ pub fn make(id: PanelId, f: &Feed, _p: &Player) -> Option<Box<dyn Panel>> {
             Box::new(Stats(card, None))
         }
         PanelId::Sky if f.sky.is_some() => Box::new(Sky(None)),
+        PanelId::Coven if f.coven => Box::new(Coven(CovenWindow::default(), false)),
         PanelId::PvpMenu if f.pvp_kit.is_some() => {
             let mut m = PvpSpellMenu::default();
             m.open_menu();
@@ -522,5 +524,35 @@ impl Panel for Pvp {
         // the panel's own drop bar while it is open: the app's hot bar has no PvP set to draw it
         // shortcut: the bar's ten slots are drawn empty (no PvP set in the feed); upgrade when the hot bar has one.
         draw_drop_bar(q, c.font, c.w, c.h, &[], &icon);
+    }
+}
+
+/// The witches' coven popup (uib-panesc): its presses go out as `coven` asks; the summoning's and the quest's answer
+/// boxes are the host's.
+struct Coven(CovenWindow, bool);
+
+impl Panel for Coven {
+    fn id(&self) -> PanelId {
+        PanelId::Coven
+    }
+    fn input(&mut self, ev: PEv, _c: &PCtx) -> Out {
+        // shortcut: no modifier state reaches a panel's key, so a shortcut bound with Shift/Ctrl does not fire.
+        let r = match ev {
+            PEv::Key { code, .. } => self.0.key_down(code, 0),
+            PEv::Down { v: Some((x, y)), right: false, .. } => self.0.click(x, y),
+            _ => None,
+        };
+        match r {
+            Some(CovenRequest::Exit) => Out::Close,
+            Some(r) => Out::Send(dfo_intent::Intent::Ui(r.ask())),
+            None => Out::None,
+        }
+    }
+    fn draw(&mut self, q: &mut Quads, c: &PCtx, up: &mut dyn FnMut(&UiImage) -> TexId) {
+        if !self.1 {
+            self.1 = true;
+            self.0.art = arena2_palette().and_then(|pal| load_img_art(&arena2_read, &pal, COVEN_IMG, up).ok());
+        }
+        self.0.draw(q, c.w, c.h, c.font);
     }
 }

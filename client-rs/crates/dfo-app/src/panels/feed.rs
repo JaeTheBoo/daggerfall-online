@@ -185,6 +185,8 @@ pub struct Feed {
     pub stats_card: Option<StatsView>,
     pub sky: S<dyn SkyState>,
     pub pvp_kit: Option<PvpMenuView>,
+    /// A witch's door is open: the coven's popup shows.
+    pub coven: bool,
 }
 
 /// The wild zone map: the mask, its ink, the places named on it, the legend's switches and its words.

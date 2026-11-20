@@ -549,6 +549,7 @@ dependencies = [
 name = "dfo-app"
 version = "0.1.0"
 dependencies = [
+ "dfo-arena",
  "dfo-assets",
  "dfo-audio",
  "dfo-hosts",
@@ -562,6 +563,7 @@ dependencies = [
  "dfo-ui",
  "dfo-ui-desk",
  "dfo-ui-enhanced",
+ "dfo-ui-panes",
  "dfo-ui-social",
  "dfo-ui-systems",
  "dfo-ui-world",

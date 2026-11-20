@@ -21,6 +21,9 @@ dfo-ui-systems = { path = "../dfo-ui-systems" }
 dfo-ui-world = { path = "../dfo-ui-world" }
 dfo-ui-enhanced = { path = "../dfo-ui-enhanced" }
 dfo-ui-desk = { path = "../dfo-ui-desk" }
+# kit_slot_of: the PvP menu's made slots, from the sample and the account's kit rows
+dfo-arena = { path = "../dfo-arena" }
+dfo-ui-panes = { path = "../dfo-ui-panes" }
 # the item picture law (inventoryItemImage and its dye)
 dfo-items = { path = "../dfo-items" }
 winit = "0.30"

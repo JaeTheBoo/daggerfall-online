@@ -2,6 +2,7 @@
 //! shows each window filled through the app's real path.
 
 pub mod collections;
+pub mod desk;
 pub mod enh;
 mod feed;
 pub mod gate;
