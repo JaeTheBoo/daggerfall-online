@@ -152,6 +152,37 @@ pub enum Event {
     Notice(String),
     /// The player opened a classic book: its file in ARENA2's BOOKS folder (`BOK00000.TXT`). The window reads it.
     Book(String),
+    /// The herald's news card under the quest tracker (a quest taken, done or failed), one line a row.
+    Herald(Vec<String>),
+    /// A level or skill notice (a level reached, a skill raised), one line a row.
+    LevelNotice(Vec<String>),
+}
+
+/// A worn piece as the paper doll draws it: its item template's picture fields and the item's own. The server
+/// resolves the template (and a look's drawn piece); the window only picks the record from these.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Look {
+    /// 0 men's clothing, 1 women's clothing, 2 armour, 3 weapons, 4 jewellery; anything else wears no layer.
+    pub group: u8,
+    pub template: i32,
+    /// The template's playerTextureArchive, playerTextureRecord, variants and drawOrderOrEffect.
+    pub archive: i32,
+    pub record: i32,
+    pub variants: i32,
+    pub draw_order: i32,
+    /// The native material (0x0000 leather, 0x0100 chain, 0x0200.. plate) for armour, 0..9 for weapons.
+    pub material: i32,
+    pub variant: i32,
+    /// A clothing piece's dye; None for the default blue.
+    pub dye: Option<u8>,
+    /// The EquipSlot it is worn in.
+    pub slot: i32,
+    /// An Either-hand weapon (worn right it takes the next record).
+    pub either_hand: bool,
+    /// An artifact's own record.
+    pub artifact_record: Option<i32>,
+    /// Hand wraps: worn on the fists, no layer of their own.
+    pub hand_wraps: bool,
 }
 
 /// One thing in the player's pack, as the inventory shows it.
@@ -167,8 +198,11 @@ pub struct Item {
     pub stack: u32,
     /// The whole stack's weight, kg.
     pub weight: f32,
-    /// The accessory slot (0..12) it is worn in; None in the pack.
+    /// The EquipSlot it is worn in (0..12 the accessory buttons; a body piece its [`Look::slot`]); None in the pack.
     pub worn: Option<u8>,
+    /// How the paper doll draws it while worn; None for a piece with no layer (a ring, a potion).
+    #[serde(default)]
+    pub look: Option<Look>,
 }
 
 /// One skill row of the character sheet.
@@ -188,6 +222,14 @@ pub struct Spell {
     pub cost: i32,
     /// Up to three effects, each as (group, subgroup) labels.
     pub effects: Vec<(String, String)>,
+    /// The spell's icon on ICON00I0, its target (0 caster .. 4 area at range) and its element (0 fire .. 4 magic),
+    /// as the book's icons show them.
+    #[serde(default)]
+    pub icon: u16,
+    #[serde(default)]
+    pub target: u8,
+    #[serde(default)]
+    pub element: u8,
 }
 
 /// An open conversation: the NPC's lines and the player's keyed answers (none: a message any key closes).
@@ -218,6 +260,260 @@ pub struct Player {
     pub spells: Vec<Spell>,
     /// The conversation the server has open, if any.
     pub talk: Option<Talk>,
+    /// The body the paper doll wears: a female body set, and the face (0..9) on the race's FACE CIF.
+    #[serde(default)]
+    pub female: bool,
+    #[serde(default)]
+    pub face: u8,
+    /// The shopkeeper or guild hall popup the server has open.
+    #[serde(default)]
+    pub shop: Option<Shop>,
+    /// The trade window the server has open: buying, selling, repairing or identifying.
+    #[serde(default)]
+    pub trade: Option<Trade>,
+    /// The player's own guild, as its window shows it; None for a player in no guild.
+    #[serde(default)]
+    pub guild: Option<Guild>,
+    /// The notice board's traders page, while the player stands at a board.
+    #[serde(default)]
+    pub vendor: Option<Vendor>,
+    /// The level-up rollout, while one is open.
+    #[serde(default)]
+    pub level_up: Option<LevelUp>,
+    /// The quest the HUD's tracker card shows.
+    #[serde(default)]
+    pub tracker: Option<Tracker>,
+    /// A question the server asks (a hall's offer, the level-30 PvP question); answered by [`Intent::Answer`].
+    #[serde(default)]
+    pub prompt: Option<Prompt>,
+}
+
+/// A question from the server: its rows, and Yes/No answers or a single press.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Prompt {
+    pub id: u32,
+    pub rows: Vec<String>,
+    pub yes_no: bool,
+}
+
+/// Which shop popup is open.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub enum ShopKind {
+    /// A shopkeeper (GNRC01I0): Talk, the shop's service (its label: Sell, Buy, Identify ...) and Exit.
+    Merchant { service: String },
+    /// A smith (REPR01I0): Repair, Talk, Sell and Exit.
+    Repair,
+    /// A guild hall (GILD00I0, GILD01I0 for a member): Join, Talk, the hall's service and its extra rows.
+    Hall { member: bool, service: String, key: Option<char>, reforge: bool, lift: bool, heal_curse: bool },
+}
+
+/// A shop popup and the extra rows under its panel.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Shop {
+    pub kind: ShopKind,
+    pub portal: Option<String>,
+    pub wardrobe: Option<String>,
+}
+
+/// The trade window's mode.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum TradeKind {
+    #[default]
+    Buy,
+    Sell,
+    SellMagic,
+    Repair,
+    Identify,
+}
+
+/// An open trade. The server prices it: `cost` is the staged basket's price, `offer` the words the confirm box
+/// asks with.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Trade {
+    pub mode: TradeKind,
+    /// The right-hand list: the shop's wares when buying, otherwise the staged basket.
+    pub remote: Vec<Item>,
+    /// A repair row's label (its time and price) by its index in `remote`.
+    pub repair: Vec<String>,
+    pub cost: i64,
+    pub offer: Vec<String>,
+}
+
+/// A ware of the guild shop.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct GuildWare {
+    pub key: String,
+    pub name: String,
+    pub for_hall: bool,
+    pub state: String,
+    pub price: String,
+    pub held: bool,
+    /// Why the player may not buy it.
+    pub why: Option<String>,
+}
+
+/// The player's guild as its window shows it. Every word and right is the guild service's.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Guild {
+    pub name: String,
+    /// The shop, or why it could not be read.
+    pub shop_error: Option<String>,
+    pub shop_open: bool,
+    pub marks: i64,
+    pub guild_marks: i64,
+    pub wares: Vec<GuildWare>,
+    pub rank_names: Vec<String>,
+    pub rank_counts: Vec<usize>,
+    pub master: bool,
+    /// Each power: its key, its words, and whether each rank holds it.
+    pub powers: Vec<(String, String, Vec<bool>)>,
+    pub can_add_rank: bool,
+    pub can_remove_rank: bool,
+    pub requests: Vec<String>,
+    pub can_answer: bool,
+    pub logo_state: String,
+    pub logo_send: bool,
+    pub logo_withdraw: bool,
+    pub logo_take_down: bool,
+    /// The line under the window: the last act's answer.
+    pub foot: String,
+}
+
+/// One piece on a trader, or one sold: its name, its price and its time (server seconds: when it lapses, or when
+/// it sold).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct VendorPiece {
+    pub name: String,
+    pub price: i64,
+    pub at: f64,
+}
+
+/// One of the player's traders.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Trader {
+    pub town: String,
+    pub pieces: Vec<VendorPiece>,
+}
+
+/// The notice board's traders page: the player's traders, what sold, and the search.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Vendor {
+    /// The server's clock, seconds, for the pieces' times.
+    pub now: f64,
+    pub traders: Vec<Trader>,
+    pub error: Option<String>,
+    pub sold: Vec<VendorPiece>,
+    pub takings: i64,
+    pub query: String,
+    pub region: String,
+    /// The search's hits (name, where, price) and whether each is the waypoint.
+    pub hits: Vec<(VendorPiece, String, bool)>,
+    pub waypoint: Option<String>,
+}
+
+/// One attribute row of the level-up rollout.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct LevelRow {
+    pub label: String,
+    pub value: i32,
+    pub live: i32,
+    pub delta: i32,
+    pub can_raise: bool,
+    pub can_lower: bool,
+    pub capped: bool,
+}
+
+/// The level-up rollout: the server's character rules fill it, and answer each raise and lower.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct LevelUp {
+    pub crown: String,
+    pub rows: Vec<LevelRow>,
+    pub pool: i32,
+    pub all_maxed: bool,
+    pub vitals: Vec<(String, String)>,
+    pub ribbon: Vec<String>,
+}
+
+/// The quest the tracker card shows, worded by the quest lens.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Tracker {
+    pub title: String,
+    pub main: bool,
+    pub pinned: bool,
+    pub opening: String,
+    pub place: String,
+    pub note: String,
+    pub time: String,
+    pub urgent: bool,
+}
+
+/// A shop popup's press.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ShopAsk {
+    Talk,
+    Service,
+    Repair,
+    Sell,
+    Portal,
+    Wardrobe,
+    Join,
+    Reforge,
+    Lift,
+    HealCurse,
+    Exit,
+}
+
+/// A trade window's press. `Pick` names an item of the pack (`remote` false) or of the right-hand list.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum TradeAsk {
+    Pick {
+        item: u64,
+        remote: bool,
+    },
+    /// Yes on the confirm box: buy, sell, repair or identify the basket.
+    Confirm,
+    Clear,
+    Steal,
+    Close,
+}
+
+/// A guild window's request.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub enum GuildAsk {
+    Buy(String),
+    ReadShop,
+    RenameRank { rank: usize, name: String },
+    AddRank,
+    RemoveRank,
+    TogglePower { power: String, rank: usize },
+    Answer { index: usize, accept: bool },
+    PickLogo,
+    WithdrawLogo,
+    TakeDownLogo,
+}
+
+/// The traders page's request. `TakeBack` names a piece by its trader's and its own index.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub enum VendorAsk {
+    TakeBack {
+        trader: usize,
+        piece: usize,
+    },
+    Collect,
+    Search(String),
+    /// The previous (-1) or next (1) region to search.
+    Region(i32),
+    Waypoint(usize),
+    ClearWaypoint,
+    Close,
+}
+
+/// The rollout's request: a point on or off an attribute row, or done.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LevelAsk {
+    Raise(usize),
+    Lower(usize),
+    Ascend,
 }
 
 /// The movement keys held during a tick.
@@ -233,7 +529,7 @@ pub struct MoveKeys {
 }
 
 /// One request from the player, named after the JS's input actions (src/systems/inputActions.js).
-#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Intent {
     /// The keys held this tick (MoveForwards, MoveBackwards, MoveLeft, MoveRight, FloatUp, FloatDown, Run).
     Move(MoveKeys),
@@ -286,6 +582,16 @@ pub enum Intent {
     TalkPick(u8),
     /// The open talk was closed.
     Goodbye,
+    Shop(ShopAsk),
+    Trade(TradeAsk),
+    Guild(GuildAsk),
+    Vendor(VendorAsk),
+    LevelUp(LevelAsk),
+    /// The answer to [`Player::prompt`] `id`: Yes (or the press of a single-button prompt) or No.
+    Answer {
+        id: u32,
+        yes: bool,
+    },
 }
 
 /// What the window draws from. Never blocks.
@@ -349,6 +655,11 @@ mod tests {
             Intent::Travel { px: -300, py: 120 },
             Intent::ReadySpell { spell: 2 },
             Intent::TalkPick(1),
+            Intent::Trade(TradeAsk::Pick { item: 3, remote: true }),
+            Intent::Guild(GuildAsk::RenameRank { rank: 2, name: "Warden".into() }),
+            Intent::Vendor(VendorAsk::Search("silver".into())),
+            Intent::LevelUp(LevelAsk::Raise(4)),
+            Intent::Answer { id: 9, yes: false },
         ];
         let back: Vec<Intent> = serde_json::from_str(&serde_json::to_string(&intents).unwrap()).unwrap();
         assert_eq!(back, intents);
@@ -356,8 +667,18 @@ mod tests {
             name: "Mara".into(),
             stats: [(50, 55); 8],
             items: vec![Item { id: 4, name: "Dagger".into(), worn: Some(2), ..Item::default() }],
-            spells: vec![Spell { name: "Heal".into(), cost: 9, effects: vec![("Heal".into(), "Health".into())] }],
+            spells: vec![Spell {
+                name: "Heal".into(),
+                cost: 9,
+                effects: vec![("Heal".into(), "Health".into())],
+                icon: 3,
+                ..Spell::default()
+            }],
             talk: Some(Talk { lines: vec!["Well met.".into()], options: vec!["Rumors".into()] }),
+            shop: Some(Shop { kind: ShopKind::Merchant { service: "Sell".into() }, portal: None, wardrobe: None }),
+            trade: Some(Trade { mode: TradeKind::Repair, cost: 40, ..Trade::default() }),
+            level_up: Some(LevelUp { pool: 3, ..LevelUp::default() }),
+            prompt: Some(Prompt { id: 9, rows: vec!["Join?".into()], yes_no: true }),
             ..Player::default()
         };
         let back: Player = serde_json::from_str(&serde_json::to_string(&player).unwrap()).unwrap();

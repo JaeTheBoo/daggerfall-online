@@ -1,15 +1,18 @@
-//! The HUD over the frame (dfo-ui): the vitals, the compass and the crosshair from the world's HUD values, and the
-//! message stack from its notices.
+//! The HUD over the frame (dfo-ui): the vitals, the compass and the crosshair from the world's HUD values, the
+//! message stack from its notices, the quest tracker card from the quest lens's frame, the herald's news under the
+//! card and the level and skill notices in the bottom column.
 
 use std::path::Path;
 
 use dfo_assets::fnt::FntFile;
 use dfo_assets::palette::DfPalette;
-use dfo_intent::Hud;
+use dfo_intent::{Hud, Tracker};
 use dfo_render::{wgpu, Gpu};
 use dfo_scene::build::read_arena2;
 use dfo_ui::gpu::UiRenderer;
 use dfo_ui::hud::{draw_hud, HudArt, HudState, HudText};
+use dfo_ui::native::native_metrics;
+use dfo_ui::quest::{draw_quest_tracker, Notices, TrackerFrame};
 use dfo_ui::text::{build_font_atlas, Font};
 use dfo_ui::Quads;
 
@@ -48,6 +51,31 @@ pub struct HudLayer {
     font: Font,
     pub text: HudText,
     pub values: HudValues,
+    pub tracker: Option<TrackerFrame>,
+    pub herald: Notices,
+    pub level: Notices,
+    /// The next notice's id: each news is its own notice.
+    next: u64,
+}
+
+/// The herald's band sits this far (virtual pixels) under the tracker card.
+// shortcut: a guessed gap, not measured against the JS's card; measure enhancedHud's layout to match it.
+const HERALD_GAP: f64 = 4.0;
+/// The level notices' column ends here (virtual pixels), above the quickslots, and grows upward.
+const LEVEL_BOTTOM: f64 = 150.0;
+
+/// The quest lens's words as the tracker card takes them.
+pub fn tracker_frame(t: &Tracker) -> TrackerFrame {
+    TrackerFrame {
+        title: t.title.clone(),
+        main: t.main,
+        pinned: t.pinned,
+        opening: t.opening.clone(),
+        where_: t.place.clone(),
+        note: t.note.clone(),
+        time: t.time.clone(),
+        urgent: t.urgent,
+    }
 }
 
 impl HudLayer {
@@ -59,7 +87,30 @@ impl HudLayer {
         let fnt = FntFile::load(&read_arena2(arena2, "FONT0003.FNT")?).map_err(|e| e.0)?;
         let (w, h, atlas) = build_font_atlas(&fnt);
         let font = Font { tex: ui.upload(gpu, w, h, &atlas), fnt };
-        Ok(HudLayer { ui, art, font, text: HudText::default(), values: HudValues::default() })
+        Ok(HudLayer {
+            ui,
+            art,
+            font,
+            text: HudText::default(),
+            values: HudValues::default(),
+            tracker: None,
+            herald: Notices::herald(),
+            level: Notices::level(),
+            next: 0,
+        })
+    }
+
+    /// News for the herald (`level` false) or the level column.
+    pub fn notice(&mut self, level: bool, lines: Vec<String>) {
+        self.next += 1;
+        let to = if level { &mut self.level } else { &mut self.herald };
+        to.push(self.next, lines);
+    }
+
+    /// `dt` seconds of a showing HUD: the notices' clocks.
+    pub fn tick(&mut self, dt: f64) {
+        self.herald.tick(dt);
+        self.level.tick(dt);
     }
 
     /// Draw over what the 3D pass left in `target`.
@@ -68,6 +119,11 @@ impl HudLayer {
         let mut quads = Quads::new();
         draw_hud(&mut quads, &self.art, &self.values, w, h);
         self.text.draw(&mut quads, w, h, &self.font);
+        let bottom = draw_quest_tracker(&mut quads, self.tracker.as_ref(), w, h, &self.font).unwrap_or(2.0);
+        let m = native_metrics(w, h);
+        self.herald.draw(&mut quads, m, &self.font, bottom + HERALD_GAP);
+        let tall: f64 = self.level.rows.iter().map(|r| r.lines.len() as f64 * 9.0 + 5.0).sum();
+        self.level.draw(&mut quads, m, &self.font, LEVEL_BOTTOM - tall);
         self.ui.draw(gpu, target, width, height, &quads, None);
     }
 }

@@ -13,10 +13,14 @@
 //! `--frames N` frames of 1/60 s (default 0) and exits, for headless checks. Build with `--features audio` for sound.
 //! The window plays the start splash first (any key or click skips it), then the title and the start menu;
 //! `--no-intro` leaves all three out. `--screen <name>` with `--snapshot` draws that screen over the place (title,
-//! menu, pause, inventory, charsheet, travelmap, automap, journal, notebook, spellbook, book, talk).
+//! menu, pause, inventory, charsheet, travelmap, automap, journal, notebook, spellbook, book, talk, controls,
+//! settings, merchant, repair, hall, trade, guild, vendor, levelup, prompt); a screen the world opens is staged by the
+//! offline viewer first.
 
 mod audio;
+mod bindings;
 mod client;
+mod doll;
 mod exterior;
 mod hud;
 mod input;
@@ -28,6 +32,7 @@ mod rate;
 mod screenart;
 mod screens;
 mod sprites;
+mod store;
 mod world;
 
 use std::sync::Arc;
@@ -156,8 +161,12 @@ fn source(args: &Args) -> OfflineViewer {
 fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::error::Error>> {
     let gpu = Gpu::headless()?;
     let format = dfo_render::OFFSCREEN_FORMAT;
+    let mut viewer = source(args);
+    if let Some(s) = args.screen {
+        viewer.stage(s);
+    }
     let mut client =
-        Client::new(&gpu, format, Box::new(source(args)), dfo_assets::arena2_path(), args.ground, w as f32 / h as f32);
+        Client::new(&gpu, format, Box::new(viewer), dfo_assets::arena2_path(), args.ground, w as f32 / h as f32);
     client.frame(&gpu, 0.0)?;
     for _ in 0..args.frames {
         client.frame(&gpu, 1.0 / 60.0)?;
@@ -195,6 +204,8 @@ fn show(gpu: &Gpu, client: &mut Client, screen: Screen) -> Result<(), String> {
             client.input.push(i);
             client.frame(gpu, client::TICK)?;
         }
+        // What the world opens (staged by the viewer) opened at the first frame.
+        None if client.screens.shown() == Some(screen) => {}
         None => {
             client.screens.open(screen, &Ctx::of(&*client.source));
         }
@@ -399,7 +410,8 @@ impl ApplicationHandler for App {
                 if state == ElementState::Pressed {
                     s.client.click(s.cursor.0, s.cursor.1, button == MouseButton::Right);
                 } else {
-                    s.client.input.button(Button::Mouse(button), false);
+                    s.client.release(s.cursor.0, s.cursor.1, button == MouseButton::Right);
+                    s.client.button(Button::Mouse(button), false);
                 }
             }
             WindowEvent::MouseInput { state, button, .. } => {
@@ -409,7 +421,7 @@ impl ApplicationHandler for App {
                         s.grab(true);
                     }
                 } else {
-                    s.client.input.button(Button::Mouse(button), state == ElementState::Pressed);
+                    s.client.button(Button::Mouse(button), state == ElementState::Pressed);
                 }
             }
             WindowEvent::Focused(false) => s.grab(false),
