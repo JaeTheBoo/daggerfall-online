@@ -10,6 +10,9 @@ dfo-motor = { path = "../dfo-motor" }
 dfo-items = { path = "../dfo-items" }
 dfo-events = { path = "../dfo-events" }
 dfo-magic = { path = "../dfo-magic" }
+dfo-sheet = { path = "../dfo-sheet" }
+dfo-combat = { path = "../dfo-combat" }
+dfo-travel = { path = "../dfo-travel" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
