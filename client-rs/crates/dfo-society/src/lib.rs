@@ -17,6 +17,9 @@
 #![allow(clippy::neg_cmp_op_on_partial_ord, clippy::manual_range_contains)]
 
 pub mod automap;
+pub mod automap_floors;
+pub mod automap_pick;
+pub mod automap_store;
 pub mod faction_standing;
 pub mod guild_arms;
 pub mod guild_book;
@@ -63,8 +66,17 @@ pub mod lw_trouble;
 pub mod lw_wagons;
 pub mod lw_watched_origin;
 pub mod lw_ways;
+pub mod party_arrival;
+pub mod party_fdlibm;
+pub mod party_js;
 pub mod party_map;
+pub mod party_ping;
+pub mod party_ping_caption;
+pub mod party_rest_law;
 pub mod party_scale;
+pub mod party_travel;
+pub mod party_travel_law;
+pub mod party_walk;
 pub mod regard;
 pub mod root_collation;
 pub mod social;
