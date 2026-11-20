@@ -212,7 +212,11 @@ pub fn temperature_readout(
     let felt = felt.filter(|f| f.is_finite())?;
     let empty = json!({});
     let raw = survival.filter(|v| v.is_object()).unwrap_or(&empty);
-    let tier = rules.copied().unwrap_or(if raw.get("boons").is_some_and(Value::is_array) { BOONS_RULES } else { CASUAL_RULES });
+    let tier = rules.copied().unwrap_or(if raw.get("boons").is_some_and(Value::is_array) {
+        BOONS_RULES
+    } else {
+        CASUAL_RULES
+    });
     let word = temperature_word(felt);
     let label = word_of("temp", word);
     let warmed = match env {
@@ -301,7 +305,13 @@ pub fn boon_line(id: &str) -> Option<String> {
 }
 
 /// The status box's lines (`survivalStatusLines`).
-pub fn survival_status_lines(survival: &Value, now: f64, vampire: bool, endurance: f64, rules: Option<&SurvivalRules>) -> Vec<String> {
+pub fn survival_status_lines(
+    survival: &Value,
+    now: f64,
+    vampire: bool,
+    endurance: f64,
+    rules: Option<&SurvivalRules>,
+) -> Vec<String> {
     let s = survival_of(survival, now);
     let kept = tier_of(&s, rules).boons;
     let boons: Vec<String> = if kept { s.boons.clone().unwrap_or_default() } else { Vec::new() };

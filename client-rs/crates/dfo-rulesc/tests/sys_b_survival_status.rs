@@ -44,12 +44,15 @@ fn survival_status() {
         "temperatureReadout" => {
             let env = a[3].as_bool().map(|_| fire());
             let felt = if a[1].is_null() { None } else { Some(f(&a[1])) };
-            s::temperature_readout(Some(&a[0]), felt, rules(&a[2]).as_ref(), env.as_ref()).map_or(Value::Null, |mut r| {
-                for k in ["felt", "at"] {
-                    r[k] = num(r[k].as_f64().unwrap_or(f64::NAN));
-                }
-                r
-            })
+            s::temperature_readout(Some(&a[0]), felt, rules(&a[2]).as_ref(), env.as_ref()).map_or(
+                Value::Null,
+                |mut r| {
+                    for k in ["felt", "at"] {
+                        r[k] = num(r[k].as_f64().unwrap_or(f64::NAN));
+                    }
+                    r
+                },
+            )
         }
         "boonEffect" => json!(s::boon_effect(a[0].as_str().unwrap())),
         "boonLine" => json!(s::boon_line(a[0].as_str().unwrap())),

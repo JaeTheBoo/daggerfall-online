@@ -235,7 +235,11 @@ pub fn port_book_title(id: i64) -> Option<&'static str> {
 fn text_bytes(out: &mut Vec<u8>, s: &str) {
     for ch in s.chars() {
         let c = ch as u32;
-        out.push(if (u32::from(rsc::FIRST_CHARACTER)..=u32::from(rsc::LAST_CHARACTER)).contains(&c) { c as u8 } else { 63 });
+        out.push(if (u32::from(rsc::FIRST_CHARACTER)..=u32::from(rsc::LAST_CHARACTER)).contains(&c) {
+            c as u8
+        } else {
+            63
+        });
     }
 }
 

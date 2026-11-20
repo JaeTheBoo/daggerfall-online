@@ -169,7 +169,8 @@ pub fn ladder_standing(data: &Value) -> Option<String> {
     if games == 0.0 {
         return Some(t("No rated games yet", &[]));
     }
-    let mut rows: Vec<&Value> = data.get("rows").and_then(Value::as_array).map(|r| r.iter().collect()).unwrap_or_default();
+    let mut rows: Vec<&Value> =
+        data.get("rows").and_then(Value::as_array).map(|r| r.iter().collect()).unwrap_or_default();
     rows.push(data.get("pinned").unwrap_or(&Value::Null));
     let mine = rows.into_iter().find(|r| truthy(r.get("you")));
     let rating = num_or0(me.get("rating"));
@@ -303,7 +304,10 @@ pub fn season_book_model(src: &Value, festival: Option<(f64, f64)>, festival_ope
         rows.push((
             "chapters",
             t("Guild chapters", &[]),
-            t("Every chapter draws an event when the Season opens. In a Schism or a Succession, members back a side.", &[]),
+            t(
+                "Every chapter draws an event when the Season opens. In a Schism or a Succession, members back a side.",
+                &[],
+            ),
         ));
         let lead = if seat.trial {
             t("Season 0 is the beta. When it ends, the seats' war is wiped and no one is crowned. Silver, the Stores and your professions stay.", &[])
