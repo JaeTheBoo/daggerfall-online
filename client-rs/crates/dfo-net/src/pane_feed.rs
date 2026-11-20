@@ -19,9 +19,10 @@ use dfo_ui_panes::cards::home_transfer::Offer;
 use dfo_ui_panes::classic::bank::BankView;
 use serde_json::Value;
 
+use crate::account::jsops::js_string;
 use crate::account_routes as ar;
+use crate::account_routes::Ask;
 use crate::js::{number, truthy};
-use crate::ui::UiRoute;
 
 /// worldTick.js `ownTimeLeftShort(until)` with the character's own clock at `own` (minutes): the time left in its
 /// biggest whole unit, `now` when it has come, None for a moment that is not a number.
@@ -43,18 +44,21 @@ pub fn own_time_left_short(until: f64, own: f64) -> Option<String> {
     })
 }
 
-/// scenes/worldModes.js openBank `dueDateText(minutes, { short: true })`: empty with nothing owed, else the time left
-/// on the character's clock (`own`, None while no shared clock stands: then the classic date, as offline).
+/// scenes/worldModes.js openBank `dueDateText(minutes, { short: true })` over the record's raw `loanDueDate`: empty
+/// with nothing owed, else the time left on the character's clock (`own`, None while no shared clock stands), else
+/// the classic date, as offline. A moment that is no JS number (a string) has no time left: its date is said.
 // `!(x > 0)` keeps the JS's NaN reading: NaN owes nothing
 #[allow(clippy::neg_cmp_op_on_partial_ord)]
-pub fn due_short(minutes: f64, own: Option<f64>) -> String {
-    if !(minutes > 0.0) {
+pub fn due_short(minutes: Option<&Value>, own: Option<f64>) -> String {
+    let m = number(minutes);
+    if !(m > 0.0) {
         return String::new();
     }
-    match own.and_then(|o| own_time_left_short(minutes, o)) {
+    let left = own.filter(|_| minutes.is_some_and(Value::is_number)).and_then(|o| own_time_left_short(m, o));
+    match left {
         Some(left) if left == "now" => left,
         Some(left) => format!("in {left} of your time"),
-        None => date_string(&date_from_classic_minutes(minutes)),
+        None => date_string(&date_from_classic_minutes(m)),
     }
 }
 
@@ -67,19 +71,23 @@ pub fn bank_view(entity: &Value, region: i64, online: bool, own: Option<f64>) ->
     let at = |r: i64| validate_region(accounts.len(), r).then(|| &accounts[r as usize]);
     let gold = at(gold_region(accounts.len(), region, online))?;
     let here = at(region)?;
-    let field = |a: &Value, f: &str| number(a.get(f));
+    // the labels print the record's fields raw (`String(accounts[r].accountGold)`), as the wagon's `stackCount ?? 0`
+    let text = |v: Option<&Value>| js_string(&v.cloned());
     let wagon = entity
         .get("wagonItems")
         .and_then(Value::as_array)
         .and_then(|w| w.iter().find(|i| i.get("group").and_then(Value::as_str) == Some("Currency")))
-        .map_or(0.0, |i| i.get("stackCount").and_then(Value::as_f64).unwrap_or(0.0));
+        .and_then(|i| i.get("stackCount"))
+        .filter(|c| !c.is_null())
+        .cloned()
+        .unwrap_or(Value::from(0));
     let purse = dfo_js::num_str(dfo_rulesd::systems::act_place::total_gold_amount(entity));
     Some(BankView {
-        account: dfo_js::num_str(field(gold, "accountGold")),
-        inventory: if wagon > 0.0 { format!("{purse} (+{})", dfo_js::num_str(wagon)) } else { purse },
-        loan_due: dfo_js::num_str(field(here, "loanTotal")),
-        loan_by: due_short(field(here, "loanDueDate"), own),
-        has_loan: field(here, "loanTotal") > 0.0,
+        account: text(gold.get("accountGold")),
+        inventory: if number(Some(&wagon)) > 0.0 { format!("{purse} (+{})", text(Some(&wagon))) } else { purse },
+        loan_due: text(here.get("loanTotal")),
+        loan_by: due_short(here.get("loanDueDate"), own),
+        has_loan: number(here.get("loanTotal")) > 0.0,
     })
 }
 
@@ -123,7 +131,7 @@ pub fn ranks_view(v: &Value, busy: bool) -> RanksView {
 }
 
 /// guildLaw.js `guildMay(rank, power, table)` over the view's raw table: its row, else the law's row, else none.
-fn guild_may(rank: Option<&Value>, power: &str, table: Option<&Value>) -> bool {
+pub(crate) fn guild_may(rank: Option<&Value>, power: &str, table: Option<&Value>) -> bool {
     let Some(rank) = rank.and_then(Value::as_f64) else { return false };
     let has = |r: &[i64]| r.iter().any(|&x| x as f64 == rank);
     match table.filter(|t| !t.is_null()) {
@@ -148,8 +156,8 @@ pub fn transport_owned(items: &[Value], ship: bool) -> Owned {
     }
 }
 
-/// A house's own door (the town's homes answer for one building): the offer this account has out (`giving`) and the
-/// offer made to it, to answer. Maps to the drawing track's `home_door` field; `map_id` and `building` are the door's.
+/// A house's own door (the town's homes answer for one building): the offer this account has out (`giving`, its id
+/// as text: the window only asks whether one is out) and the offer made to it, to answer. Maps to the drawing track's `home_door` field; `map_id` and `building` are the door's.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct HomeDoorRow {
     pub map_id: i64,
@@ -158,10 +166,11 @@ pub struct HomeDoorRow {
     pub offer: Option<Offer>,
 }
 
-/// homeTransferWindow.js's reading of a home (`home.giving`, `home.offer`): an offer with no id is none, its price
-/// whole and never under 0.
+/// homeTransferWindow.js's reading of a home (`home.giving`, `home.offer`): an offer out is any truthy `giving`, an
+/// offer with no id is none, its price whole and never under 0. The ids a press sends are the record's own
+/// ([`crate::intent::NetWorld::home_door`] keeps it for the routes).
 pub fn home_door(map_id: i64, building: i64, home: &Value) -> HomeDoorRow {
-    let giving = home.get("giving").and_then(Value::as_str).filter(|g| !g.is_empty()).map(str::to_string);
+    let giving = home.get("giving").filter(|g| truthy(g)).map(|g| js_string(&Some(g.clone())));
     let offer = home.get("offer").filter(|o| o.get("id").is_some_and(truthy)).map(|o| {
         let price = number(o.get("price"));
         Offer {
@@ -191,15 +200,16 @@ pub fn staff_box(m: &StaffMessage) -> AskBox {
 }
 
 /// net/staffMessages.js on the net thread: the hub's nudge in (`onStaffMessage`), the account service asked, the
-/// boxes shown one at a time, the OK said back. The asks go out as account routes ([`StaffBox::take_routes`]); the
-/// Staff tab's copies as chat lines ([`StaffBox::take_copies`]).
+/// boxes shown one at a time, the OK said back. Its requests go out at once, as `call` sends them
+/// ([`StaffBox::take_asks`], answered through [`StaffBox::heard_answer`]); the Staff tab's copies as chat lines
+/// ([`StaffBox::take_copies`]).
 #[derive(Debug, Default)]
 pub struct StaffBox {
     book: StaffMessages,
     up: Option<StaffMessage>,
     /// When the pacing wait ends (local clock, ms).
     wait_until: Option<f64>,
-    routes: Vec<UiRoute>,
+    asks: Vec<Ask>,
     copies: Vec<Value>,
 }
 
@@ -207,13 +217,11 @@ impl StaffBox {
     fn run(&mut self, outs: Vec<MsgOut>, now: f64) {
         for o in outs {
             match o {
-                MsgOut::Ask => self.routes.extend(ar::create_staff_messages_ask().ok().map(UiRoute::Account)),
+                MsgOut::Ask => self.asks.extend(ar::create_staff_messages_ask().ok()),
                 MsgOut::Wait(ms) => self.wait_until = Some(now + ms),
                 MsgOut::Copy(line) => self.copies.push(line),
                 MsgOut::Show(m) => self.up = Some(m),
-                MsgOut::SayOk(id) => {
-                    self.routes.extend(ar::create_staff_messages_ok(&Value::String(id)).ok().map(UiRoute::Account))
-                }
+                MsgOut::SayOk(id) => self.asks.extend(ar::create_staff_messages_ok(&Value::String(id)).ok()),
             }
         }
     }
@@ -258,9 +266,24 @@ impl StaffBox {
         self.up.as_ref().map(staff_box)
     }
 
-    /// The account requests owed, oldest first.
-    pub fn take_routes(&mut self) -> Vec<UiRoute> {
-        std::mem::take(&mut self.routes)
+    /// The service's answer to one of [`StaffBox::take_asks`]' requests (`call`'s `{ ok, data }`, never a throw): the
+    /// ask's answer read, the OK's taken. Whether it was one of the box's.
+    pub fn heard_answer(&mut self, ask: &Ask, answer: &Value, session: bool, now: f64) -> bool {
+        let ask_path = ar::create_staff_messages_ask().map(|a| a.path).unwrap_or_default();
+        let ok_path = ar::create_staff_messages_ok(&Value::Null).map(|a| a.path).unwrap_or_default();
+        if ask.path == ask_path {
+            self.answered(answer, session, now);
+        } else if ask.path == ok_path {
+            self.ok_said(session, now);
+        } else {
+            return false;
+        }
+        true
+    }
+
+    /// The account requests owed, oldest first: sent at once, each answer handed to [`StaffBox::heard_answer`].
+    pub fn take_asks(&mut self) -> Vec<Ask> {
+        std::mem::take(&mut self.asks)
     }
 
     /// The Staff tab's copies owed (`{ text, at, system }`).
@@ -278,7 +301,7 @@ mod tests {
     fn a_staff_message_is_asked_shown_and_okd() {
         let mut b = StaffBox::default();
         b.heard(&json!("m1"), true, 0.0);
-        assert!(matches!(b.take_routes().as_slice(), [UiRoute::Account(a)] if a.path == "/v1/safety/staff-messages"));
+        assert!(matches!(b.take_asks().as_slice(), [a] if a.path == "/v1/safety/staff-messages"));
         b.answered(
             &json!({"ok": true, "data": {"messages": [{"id": "m1", "from": "Asynian", "text": "Hi"}]}}),
             true,
@@ -291,13 +314,52 @@ mod tests {
         );
         assert!(b.ok(true, 2.0));
         assert!(b.ask_box().is_none());
-        assert!(matches!(b.take_routes().as_slice(), [UiRoute::Account(a)] if a.path == "/v1/safety/staff-message-ok"));
+        assert!(matches!(b.take_asks().as_slice(), [a] if a.path == "/v1/safety/staff-message-ok"));
         assert!(!b.ok(true, 3.0), "no box up");
         // a nudge inside the pacing gap waits, then asks
         b.heard(&json!("m2"), true, 4.0);
-        assert!(b.take_routes().is_empty());
+        assert!(b.take_asks().is_empty());
         b.tick(true, 5000.0);
-        assert_eq!(b.take_routes().len(), 1);
+        assert_eq!(b.take_asks().len(), 1);
+    }
+
+    #[test]
+    fn the_answers_reach_the_box_by_their_request() {
+        let mut b = StaffBox::default();
+        b.heard(&json!("m1"), true, 0.0);
+        let ask = b.take_asks().remove(0);
+        let more = json!({"ok": true, "data": {"more": true, "messages": [{"id": "m1", "from": "A", "text": "Hi"}]}});
+        assert!(b.heard_answer(&ask, &more, true, 10_000.0));
+        assert!(b.ask_box().is_some());
+        assert!(b.ok(true, 10_001.0));
+        let ok = b.take_asks().remove(0);
+        // the last box OK'd and its OK in: the ones past the answer's bound asked
+        assert!(b.heard_answer(&ok, &json!({"ok": true}), true, 20_000.0));
+        assert!(matches!(b.take_asks().as_slice(), [a] if a.path == "/v1/safety/staff-messages"));
+        let other = ar::create_staff_messages_ask().map(|mut a| {
+            a.path = "/v1/mail/send".into();
+            a
+        });
+        assert!(!b.heard_answer(&other.unwrap(), &json!({"ok": true}), true, 0.0));
+    }
+
+    #[test]
+    fn the_bank_prints_the_record_raw() {
+        let entity = |a: Value, wagon: Value| {
+            let mut accounts = vec![json!({}); 62];
+            accounts[5] = a;
+            json!({"goldPieces": 120, "bankAccounts": accounts, "wagonItems": [{"group": "Currency", "stackCount": wagon}]})
+        };
+        let v = bank_view(&entity(json!({"loanTotal": 3}), json!("5")), 5, false, Some(0.0)).unwrap();
+        assert_eq!(v.account, "undefined");
+        assert_eq!(v.inventory, "120 (+5)");
+        assert_eq!(v.loan_due, "3");
+        // a due date that is no number has no time left: the classic date
+        let date = due_short(Some(&json!("600100")), Some(600_000.0));
+        assert!(!date.is_empty() && !date.starts_with("in "), "{date}");
+        assert_eq!(date, due_short(Some(&json!(600_100)), None));
+        assert_eq!(due_short(Some(&json!(600_100)), Some(600_000.0)), "in 1 hour of your time");
+        assert_eq!(due_short(None, Some(0.0)), "");
     }
 
     #[test]
@@ -307,6 +369,8 @@ mod tests {
         assert_eq!(d.offer, Some(Offer { id: "o1".into(), price: 12, keep_decor: true, keep_items: false }));
         assert_eq!(home_door(7, 3, &json!({"offer": {"id": "", "price": 5}})).offer, None);
         assert_eq!(home_door(7, 3, &json!({"offer": {"id": "o", "price": -5}})).offer.map(|o| o.price), Some(0));
+        assert_eq!(home_door(7, 3, &json!({"giving": 7})).giving.as_deref(), Some("7"), "any truthy giving is out");
+        assert_eq!(home_door(7, 3, &json!({"giving": 0})).giving, None);
     }
 
     #[test]

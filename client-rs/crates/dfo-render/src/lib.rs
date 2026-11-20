@@ -4,6 +4,7 @@
 //! It draws what it is handed ([`SceneData`], textures by [`TexKey`]) from where the camera is; it decides nothing.
 
 pub mod banner;
+pub mod bolts;
 pub mod camera;
 pub mod deep_waters;
 pub mod dynamic_skies;
@@ -11,6 +12,7 @@ pub mod dynamic_skies;
 pub mod elite;
 pub mod fp_weapon;
 pub mod fx;
+pub mod gate_telegraph;
 pub mod gpu;
 pub mod grass_art;
 pub mod kill_fx;
@@ -28,6 +30,7 @@ mod sky_pass_test;
 pub mod starfall;
 pub mod textures;
 pub mod water;
+pub mod windfall_pass;
 
 pub use banner::Banner;
 pub use camera::Camera;
@@ -35,8 +38,8 @@ pub use fx::{spell_flat, FxFrame, SpellFlat};
 pub use gpu::{Gpu, GpuError, OFFSCREEN_FORMAT};
 pub use renderer::{Fog, Lighting, NoPasses, PointLight, Renderer, Stage, WorldPasses};
 pub use scene::{
-    BillboardBatch, BlendedBatch, ConcealMode, FlatBlend, MeshData, MeshDraw, PuddleMask, SceneData, ScenePasses,
-    WaterFrame, WaterSheet, IDENTITY,
+    BillboardBatch, BlendedBatch, ConcealMode, FlatBlend, FlatFx, MeshData, MeshDraw, PuddleMask, SceneData,
+    ScenePasses, WaterFrame, WaterSheet, IDENTITY,
 };
 pub use sky::{NetRandom, SkyPanorama};
 pub use textures::TexKey;

@@ -43,6 +43,7 @@ pub mod ports;
 pub mod quays;
 pub mod serpent;
 pub mod sound;
+pub mod spawn;
 pub mod tally;
 
 pub type V3 = [f64; 3];

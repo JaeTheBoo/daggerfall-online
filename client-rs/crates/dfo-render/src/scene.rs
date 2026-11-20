@@ -77,6 +77,17 @@ pub enum FlatBlend {
     Conceal { mode: ConcealMode, opacity: f32, seconds: f32, phase: f32 },
 }
 
+/// A foe's tells on its flat batch (systems/hitFlash.js, the batch's uHitFlash, uEliteGlow, uEliteTime, uGlint):
+/// the struck red 0..1, an elite's glow pulse (0 none; negative a corpse's phase), the embers' clock in seconds, and
+/// a wind-up's glint (rgb, strength; strength 0 none).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct FlatFx {
+    pub hit_flash: f32,
+    pub elite_glow: f32,
+    pub elite_time: f32,
+    pub glint: [f32; 4],
+}
+
 /// The conceal modes (systems/concealDraw.js), with the shader's numbers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ConcealMode {

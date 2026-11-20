@@ -317,7 +317,7 @@ fn an_enchanted_stack_splits_one_off_to_the_pack_end() {
 }
 
 #[test]
-fn a_stack_is_split_once_whatever_the_host_split_answers() {
+fn a_stack_is_split_once_and_only_into_a_minted_part() {
     use dfo_rulesd::systems::card::card_pack_acts::ActPlace;
     use dfo_rulesd::systems::item::item_acts::enchant_rule;
     let gen = Gen::new(ItemRules::default());
@@ -333,7 +333,7 @@ fn a_stack_is_split_once_whatever_the_host_split_answers() {
         shards: &mint,
     };
     let a = json!({ "r": "f".repeat(64), "u": "r", "e": [["FeatherWeight", -1, 0]] });
-    // a host that answers None (the plain split), and one that pushes the part itself as splitStack does
+    // a host that mints no part (None), and one that pushes the part itself as splitStack does
     for pushes in [false, true] {
         let ring = json!({ "group": "Jewellery", "templateIndex": 133, "uid": "r", "stackCount": 3 });
         let mut p =
@@ -350,6 +350,15 @@ fn a_stack_is_split_once_whatever_the_host_split_answers() {
             Some(part)
         };
         let out = enchant_rule(&forge, &mut p, &a, &ActPlace::Unseated, &mut split);
+        if !pushes {
+            // no fresh piece minted: refused before any gold is spent, the stack untouched
+            assert!(!out.ok);
+            assert_eq!(p.gold_pieces, 90000.0);
+            assert_eq!(p.items.len(), 2);
+            assert_eq!(p.items[0].num("stackCount"), Some(3.0));
+            assert!(p.items.iter().all(|i| i.get("enchantments").is_none()));
+            continue;
+        }
         assert!(out.ok, "{}", out.text);
         assert_eq!(p.items.len(), 3, "pushes {pushes}");
         assert_eq!(p.items[0].num("stackCount"), Some(2.0), "pushes {pushes}");

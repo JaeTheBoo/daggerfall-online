@@ -214,6 +214,19 @@ impl ChatLog {
         self.tabs.iter_mut().find(|t| t.tab.id == id)
     }
 
+    /// `addTab(row)`: a tab its host adds after the bar's own rows (the Staff tab), once. `hidden`: off the bar until
+    /// set shown; `peek_all`: every line it keeps peeks. Whether it was added.
+    pub fn add_tab(&mut self, id: &str, label: &str, hint: &str, hidden: bool, peek_all: bool) -> bool {
+        if self.tab_mut(id).is_some() {
+            return false;
+        }
+        let tab =
+            ChatTab { id: id.into(), label: label.into(), hint: hint.into(), shown: !hidden, ..ChatTab::default() };
+        self.tabs.push(Tab { tab, lines: Vec::new(), peek_all });
+        self.version += 1;
+        true
+    }
+
     /// `_line`: the record, or None for nothing to say.
     fn line(&mut self, s: &Said, tab: &str) -> Option<Kept> {
         let rolled = match &s.roll {

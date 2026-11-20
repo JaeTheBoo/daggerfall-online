@@ -4,7 +4,7 @@ mod common;
 
 use common::{check, f};
 use dfo_items::{Item, ItemRules};
-use dfo_rulese::systems::enchanting::{apply_enchantments, classic_enchantment_type, Owner};
+use dfo_rulese::systems::enchanting::{apply_enchantments, classic_enchantment_type, held_slots, Owner};
 use serde_json::{json, Value};
 
 fn items(v: &Value) -> Vec<Item> {
@@ -37,13 +37,17 @@ fn enchanting_matches_the_js() {
             }
         }
         "held" => {
-            // the piece in the pack at `at` and in the slots marked "P"; the host writes it back at the answered index
+            // the piece in the pack at `at` and in the slots marked "P" (the table holds it by its pack index; a
+            // record in a slot, even one equal to the piece, is another piece); the host writes it back at the answered
+            // index
             let before = &a[0];
             let mut item = Item::from_value(&before["item"]).unwrap();
             let mut pack = items(&before["items"]);
             let slots = before["slots"].as_array().unwrap();
-            let worn: Vec<usize> =
-                slots.iter().filter(|s| s[1] == json!("P")).map(|s| s[0].as_u64().unwrap() as usize).collect();
+            let at = before["at"].as_u64().unwrap() as usize;
+            let table: Vec<(usize, Option<usize>)> =
+                slots.iter().map(|s| (s[0].as_u64().unwrap() as usize, (s[1] == json!("P")).then_some(at))).collect();
+            let worn = held_slots(&table, at);
             let owner = Owner { items: &mut pack, at: before["at"].as_u64().map(|i| i as usize), worn: &worn };
             let laid = apply_enchantments(&rules, &mut item, a[1].as_array().unwrap(), Some(owner), 0.0, true).unwrap();
             if let Some(i) = laid.at {

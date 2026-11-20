@@ -115,6 +115,13 @@ pub fn unequip_item(worn: &[usize], item: &mut Item) -> Vec<usize> {
     worn.to_vec()
 }
 
+/// unequipItem's search (`slots[i] === item`) over a host's equip table that holds pack pieces by their index: each
+/// slot and the pack index of the piece in it (None: a piece that is not the pack's, such as a record copy). The
+/// slots that hold the piece at pack index `at` itself, for [`Owner::worn`]; a piece equal to it elsewhere is not it.
+pub fn held_slots(table: &[(usize, Option<usize>)], at: usize) -> Vec<usize> {
+    table.iter().filter(|(_, held)| *held == Some(at)).map(|(slot, _)| *slot).collect()
+}
+
 /// The owner a made piece is laid on (SetEnchantments' second parameter): its pack, where the pack holds the piece
 /// (`at`), and the slots of its equip table that hold the piece itself (`worn`). The JS finds those by identity, not
 /// by the piece's `equipSlot` mark; a record copy has no identity, so the host, which holds the table, names them.
