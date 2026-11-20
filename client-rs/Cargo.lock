@@ -654,6 +654,7 @@ name = "dfo-netrest"
 version = "0.1.0"
 dependencies = [
  "dfo-events",
+ "dfo-items",
  "dfo-motor",
  "serde",
  "serde_json",

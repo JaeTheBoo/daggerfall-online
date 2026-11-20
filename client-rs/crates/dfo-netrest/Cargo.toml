@@ -9,6 +9,8 @@ description = "The rest of src/net the client shows and predicts: Elite Gate roo
 dfo-motor = { path = "../dfo-motor" }
 # the Elite Breach's frag and floor law the rooms and the ascent stand on, and the JS number rules (js.rs)
 dfo-events = { path = "../dfo-events" }
+# NameHelper's FullName and DFRandom, which a person's name is drawn after (names/region.rs)
+dfo-items = { path = "../dfo-items" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
