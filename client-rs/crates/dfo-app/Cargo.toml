@@ -20,6 +20,7 @@ dfo-ui-social = { path = "../dfo-ui-social" }
 dfo-ui-systems = { path = "../dfo-ui-systems" }
 dfo-ui-world = { path = "../dfo-ui-world" }
 dfo-ui-enhanced = { path = "../dfo-ui-enhanced" }
+dfo-ui-desk = { path = "../dfo-ui-desk" }
 # the item picture law (inventoryItemImage and its dye)
 dfo-items = { path = "../dfo-items" }
 winit = "0.30"
@@ -30,6 +31,10 @@ serde.workspace = true
 serde_json.workspace = true
 # The platform gamepad backend (feature `gamepad`); on Linux it needs libudev (libudev-dev to build).
 gilrs = { version = "0.11", optional = true }
+
+[dev-dependencies]
+# the Travel Options settings bag the junction host reads, as the mod's own law builds it
+dfo-travel = { path = "../dfo-travel" }
 
 [features]
 # Sound on the default output device (dfo-audio's cpal output); without it the engine is fed but silent.

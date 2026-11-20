@@ -7,5 +7,6 @@ pub mod merchant_panel;
 pub mod player_trade;
 pub mod shop;
 pub mod spellbook;
+pub mod store_filter;
 pub mod tavern;
 pub mod trade;

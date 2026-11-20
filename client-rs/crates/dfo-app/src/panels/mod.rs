@@ -9,6 +9,7 @@
 //! draw over the world every frame no window covers it ([`hud`]). Gamepads and touch feed the same requests
 //! ([`pads`]).
 
+pub mod desk;
 pub mod enh;
 pub mod feed;
 pub mod grimoire;
@@ -118,6 +119,18 @@ panel_ids! {
     PoiReview = "poireview",
     PoiHistory = "poihistory",
     PoiUv = "poiuv",
+    Bank = "bank",
+    IconPicker = "iconpicker",
+    ItemMaker = "itemmaker",
+    PeerMenu = "peermenu",
+    Spyglass = "spyglass",
+    Lockpick = "lockpick",
+    Wyrd = "wyrd",
+    Shipyard = "shipyard",
+    Profile = "profile",
+    Stats = "stats",
+    Sky = "sky",
+    PvpMenu = "pvpmenu",
     Overhauls = "overhauls",
     Enhanced = "enh",
 }
@@ -547,6 +560,7 @@ impl Panels {
         social::make(id, &self.feed, player)
             .or_else(|| systems::make(id, &self.feed, player))
             .or_else(|| worldui::make(id, &self.feed, player))
+            .or_else(|| desk::make(id, &self.feed, player))
     }
 
     pub fn close(&mut self) {

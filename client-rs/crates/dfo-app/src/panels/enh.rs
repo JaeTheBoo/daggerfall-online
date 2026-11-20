@@ -26,6 +26,9 @@ use dfo_ui_enhanced::goods::inventory::{
 };
 use dfo_ui_enhanced::goods::merchant_panel::{self, MerchantButton, MerchantData, MerchantRequest};
 use dfo_ui_enhanced::goods::spellbook::{self, BookData, BookRequest, EffectRow, SpellRow};
+use dfo_ui_enhanced::goods::store_filter::{
+    filter_store, store_menus, FilterRow, StoreFilter, MATERIAL_ORDER, STORE_FILTERS,
+};
 use dfo_ui_enhanced::goods::trade::{self, TradeData, TradeRequest, TradeRow};
 use dfo_ui_enhanced::kit::{frame_rgba, Kit, KitArt, FRAME_N};
 use dfo_ui_enhanced::menu::enhanced_menu::{
@@ -263,12 +266,20 @@ enum Hit {
 enum Kind {
     Shot(String),
     Menu(Box<MenuData>),
-    Pack { tab: usize, picked: Option<u64>, scroll: [f64; 2] },
+    Pack { tab: usize, picked: Option<u64>, scroll: [f64; 2], sift: Sift },
     Sheet(SheetView),
     Book { picked: usize },
     Talk(TalkUi),
     Trade { tab: usize, picked: Option<(u64, bool)>, scroll: [f64; 2] },
     Shop,
+}
+
+/// The loot window's filter (storeFilter.js): its choices, the menu open and whether the search has the caret.
+#[derive(Default)]
+struct Sift {
+    f: StoreFilter,
+    open: Option<usize>,
+    typing: bool,
 }
 
 /// One enhanced screen up.
@@ -301,7 +312,7 @@ impl EnhPanel {
     pub fn twin(s: Screen) -> Option<EnhPanel> {
         let kind = match s {
             Screen::Pause => return Some(EnhPanel::menu(PanelId::Enhanced, Mode::Pause, Section::Home)),
-            Screen::Inventory => Kind::Pack { tab: 0, picked: None, scroll: [0.0; 2] },
+            Screen::Inventory => Kind::Pack { tab: 0, picked: None, scroll: [0.0; 2], sift: Sift::default() },
             Screen::Sheet => Kind::Sheet(SheetView::default()),
             Screen::Spellbook => Kind::Book { picked: 0 },
             Screen::Talk => Kind::Talk(TalkUi::default()),
@@ -353,8 +364,8 @@ impl EnhPanel {
         match &self.kind {
             Kind::Shot(name) => samples::shot(name, v, &art.shots).unwrap_or_default().map(Hit::Ask),
             Kind::Menu(d) => enhanced_menu::sheet(v, d).map(Hit::Menu),
-            Kind::Pack { tab, picked, scroll } => {
-                inventory::sheet(v, &InventoryData { doll: c.doll, ..pack(p, *tab, *picked, *scroll, &icon) })
+            Kind::Pack { tab, picked, scroll, sift } => {
+                inventory::sheet(v, &InventoryData { doll: c.doll, ..pack(p, *tab, *picked, *scroll, sift, &icon) })
                     .map(Hit::Pack)
             }
             Kind::Sheet(at) => char_sheet::sheet(v, &sheet_model(p, &c.vitals), *at).map(Hit::Sheet),
@@ -373,6 +384,19 @@ impl EnhPanel {
     /// A press carried out: the window's own, or the world's.
     fn act(&mut self, hit: Hit, c: &PCtx) -> Out {
         let p = c.player;
+        if let (Kind::Pack { sift, .. }, Hit::Pack(r)) = (&mut self.kind, &hit) {
+            let filter = matches!(
+                r,
+                InventoryRequest::FilterFocus | InventoryRequest::FilterMenu(_) | InventoryRequest::FilterPick(..)
+            );
+            if !filter && (sift.typing || sift.open.is_some()) {
+                // a press anywhere else takes the caret and shuts a menu; on the window's ground it does nothing more
+                (sift.typing, sift.open) = (false, None);
+                if *r == InventoryRequest::Away {
+                    return Out::None;
+                }
+            }
+        }
         match (&mut self.kind, hit) {
             (_, Hit::Ask(Intent::Ui(a))) if matches!(a.verb.as_str(), "Close" | "Outside" | "Exit") => Out::Close,
             (_, Hit::Ask(Intent::Ui(mut a))) => {
@@ -382,6 +406,28 @@ impl EnhPanel {
             (_, Hit::Ask(i)) => Out::Send(i),
             (Kind::Menu(d), Hit::Menu(r)) => {
                 menu_act(d, r, c.dress.skin, c.store).unwrap_or_else(|r| Out::Send(self.ask(&r)))
+            }
+            (Kind::Pack { sift, .. }, Hit::Pack(InventoryRequest::FilterFocus)) => {
+                (sift.typing, sift.open) = (true, None);
+                Out::None
+            }
+            (Kind::Pack { sift, .. }, Hit::Pack(InventoryRequest::FilterMenu(m))) => {
+                (sift.typing, sift.open) = (false, Some(m).filter(|m| sift.open != Some(*m)));
+                Out::None
+            }
+            (Kind::Pack { sift, .. }, Hit::Pack(InventoryRequest::FilterPick(m, j))) => {
+                let rows = loot_rows(p);
+                let menus = store_menus(&rows, &sift.f, true);
+                if let Some(o) = menus.get(m).and_then(|menu| menu.options.get(j)) {
+                    let id = o.id.clone();
+                    match m {
+                        0 => sift.f.cat = id,
+                        1 => sift.f.rarity = id,
+                        _ => sift.f.material = id,
+                    }
+                }
+                sift.open = None;
+                Out::None
             }
             (Kind::Pack { tab, picked, .. }, Hit::Pack(r)) => match r {
                 InventoryRequest::Close | InventoryRequest::Outside => Out::Close,
@@ -513,9 +559,9 @@ impl EnhPanel {
                     d.scroll = old;
                 }
             }
-            Kind::Pack { tab, picked, scroll } => {
+            Kind::Pack { tab, picked, scroll, sift } => {
                 let icon = |_: &Item| None;
-                let max = inventory::scroll_max(v, &pack(c.player, *tab, *picked, *scroll, &icon));
+                let max = inventory::scroll_max(v, &pack(c.player, *tab, *picked, *scroll, sift, &icon));
                 scroll[1] = (scroll[1] + dy).clamp(0.0, max[1]);
             }
             Kind::Trade { tab, picked, scroll } => {
@@ -770,6 +816,16 @@ impl Panel for EnhPanel {
     }
 
     fn input(&mut self, ev: PEv, c: &PCtx) -> Out {
+        if let (Kind::Pack { sift, .. }, PEv::Key { code, ch, .. }) = (&mut self.kind, ev) {
+            if sift.typing {
+                type_filter(sift, code, ch);
+                return Out::None;
+            }
+            if sift.open.is_some() && code == "Escape" {
+                sift.open = None;
+                return Out::None;
+            }
+        }
         match ev {
             PEv::Key { code: "Escape", .. } => self.back(c),
             PEv::Key { own: true, .. } => self.back(c),
@@ -879,6 +935,45 @@ fn primary_act(i: &Item) -> Intent {
     }
 }
 
+/// A key while the loot filter's search has the caret (`search.oninput`/`onkeydown`): a letter is typed (at most 40),
+/// Backspace takes one back, Back clears the field and then leaves it, Enter leaves it.
+fn type_filter(sift: &mut Sift, code: &str, ch: Option<char>) {
+    match code {
+        "Backspace" => {
+            sift.f.query.pop();
+        }
+        "Escape" if !sift.f.query.is_empty() => sift.f.query.clear(),
+        "Escape" | "Enter" | "NumpadEnter" | "Tab" => sift.typing = false,
+        _ => {
+            if let Some(ch) = ch.filter(|c| !c.is_control()) {
+                if sift.f.query.chars().count() < 40 {
+                    sift.f.query.push(ch);
+                }
+            }
+        }
+    }
+}
+
+/// What the loot filter reads of the world's pile: each piece's page, tier and metal.
+// shortcut: every piece is common and none is a material (Item carries neither); upgrade when the feed sends them.
+fn loot_rows(p: &Player) -> Vec<FilterRow> {
+    let items = p.loot.as_ref().map_or(&[][..], |l| &l.items[..]);
+    items
+        .iter()
+        .map(|i| {
+            let (material, _, _) = crate::itemart::facts(i, false);
+            let armed = i.look.as_ref().is_some_and(|l| l.group == 2 || l.group == 3);
+            FilterRow {
+                page: STORE_FILTERS[2 + page_of(i)].0,
+                material_item: false,
+                rarity: "common",
+                metal: material.filter(|m| armed && MATERIAL_ORDER.contains(&m.as_str())).unwrap_or_default(),
+                name: i.name.clone(),
+            }
+        })
+        .collect()
+}
+
 /// The pack from the world's items: the page's pieces, the worn map's panels and the shelf by each piece's slot, the
 /// picked piece's card with the acts the classic pack offers.
 fn pack(
@@ -886,6 +981,7 @@ fn pack(
     tab: usize,
     picked: Option<u64>,
     scroll: [f64; 2],
+    sift: &Sift,
     icon: &dyn Fn(&Item) -> Option<(Art, dfo_ui::itemicon::Cut)>,
 ) -> InventoryData {
     let label = |slot: u8| SLOT_MAP.iter().find(|m| m.0 == slot as i32).map(|m| m.3);
@@ -919,10 +1015,12 @@ fn pack(
         }
     }
     // a loot window the world opened: its pile beside the pack, taken from with the pack's own requests
+    let rows = loot_rows(p);
+    let shown = filter_store(&rows, &sift.f);
     let remote = p.loot.as_ref().map(|l| RemoteSide {
         kind: RemoteKind::Container,
         title: l.title.clone(),
-        items: l.items.iter().map(|i| line(i, icon)).collect(),
+        items: shown.iter().map(|&n| line(&l.items[n], icon)).collect(),
         weight: l.items.iter().map(|i| i.weight as f64).sum(),
         capacity: None,
         pile: Vec::new(),
@@ -930,9 +1028,11 @@ fn pack(
         bag: None,
         sort: false,
         vault: false,
-        // shortcut: the filter box is drawn but takes no typing yet; upgrade when the pack's text entry reaches it.
-        filter: Some(String::new()),
-        none_match: false,
+        filter: Some(sift.f.query.clone()),
+        none_match: shown.is_empty() && !l.items.is_empty(),
+        menus: store_menus(&rows, &sift.f, true),
+        menu_open: sift.open,
+        typing: sift.typing,
     });
     let card = picked.and_then(|id| p.items.iter().find(|i| i.id == id)).map(|i| {
         let acts: &[(&str, ItemAct)] = if i.worn.is_some() {
@@ -1194,7 +1294,7 @@ mod tests {
     #[test]
     fn the_pack_is_the_players_and_its_acts_are_the_classic_intents() {
         let p = crate::offline::sample_player();
-        let d = pack(&p, 0, Some(2), [0.0; 2], &|_| None);
+        let d = pack(&p, 0, Some(2), [0.0; 2], &Sift::default(), &|_| None);
         assert!(d.page.iter().any(|l| l.name == "Dagger"), "the carried dagger is on the first page");
         assert!(d.page.iter().all(|l| l.name != "Longsword"), "a worn piece is on the body, not the page");
         assert!(d.panels.iter().any(|(k, w)| *k == "rhand" && w.top.as_ref().unwrap().name == "Longsword"));
@@ -1206,7 +1306,7 @@ mod tests {
         assert!(d.remote.is_none() && d.open);
         let mut p = p;
         p.loot = Some(crate::offline::sample_loot());
-        let d = pack(&p, 0, None, [0.0; 2], &|_| None);
+        let d = pack(&p, 0, None, [0.0; 2], &Sift::default(), &|_| None);
         assert!(!d.open, "a loot window stands alone, as the JS opens it");
         assert_eq!(d.remote.as_ref().map(|r| r.items.len()), p.loot.as_ref().map(|l| l.items.len()));
         let (feed, icons) = (super::super::Feed::default(), Icons::new());

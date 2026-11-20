@@ -189,14 +189,15 @@ pub enum TradeRequest {
 fn small(s: &mut Sheet<TradeRequest>, v: &View, r: Rect, word: &str, role: Role, base: Look, req: TradeRequest) {
     let look = Look { on: base.on, disabled: base.disabled, ..if base.disabled { Look::REST } else { v.look_at(r) } };
     s.boxed(r, role, look);
-    s.label(v, r, word, Face::Small, v.kit().ink(role, look));
+    // the kit's `.act` sets its word in capitals
+    s.label(v, r, &word.to_uppercase(), Face::Small, v.kit().ink(role, look));
     if !base.disabled {
         s.hit(r, req);
     }
 }
 
 fn sw(v: &View, word: &str) -> f64 {
-    (v.measure.width(Face::Small, word) + 24.0).ceil()
+    (v.measure.width(Face::Small, &word.to_uppercase()) + 24.0).ceil()
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -312,6 +313,9 @@ fn list(
     s.unclip();
     (rows.len() as f64 * (rh + 2.0) - view.h).max(0.0)
 }
+
+/// The width at and under which the two lists stack (enhancedStyle.js `@media (max-width: 1100px)`).
+const STACK_W: f64 = 1100.0;
 
 /// The counter, built.
 pub fn sheet(v: &View, d: &TradeData) -> Sheet<TradeRequest> {
@@ -443,29 +447,72 @@ fn lay(v: &View, d: &TradeData) -> (Sheet<TradeRequest>, [f64; 2]) {
     }
     // the two columns
     let lists = Rect::new(lists.x, lists.y, lists.w, lists.h - 10.0);
-    let cols = lists.columns(2, 26.0);
     let picked_l = d.selected.as_ref().filter(|x| x.1 == Side::Local).map(|x| x.0);
     let picked_r = d.selected.as_ref().filter(|x| x.1 == Side::Remote).map(|x| x.0);
-    // the pack: its head, its pages two by two, its rows
-    let lc = cols[0];
-    s.text(lc.x + 2.0, lc.y, TRADE_OWN_HEAD.to_uppercase(), Face::Body, k.body(), Align::Left);
-    let mut ly = lc.y + v.measure.line_h(Face::Body);
-    s.text(lc.x + 2.0, ly, trade_count_text(d.local.len()), Face::Small, k.dim(), Align::Left);
-    ly += sl + 6.0;
-    let tabs = Rect::new(lc.x, ly, lc.w, 64.0).columns(2, 4.0);
-    for (i, label) in TAB_LABEL.iter().enumerate() {
-        let r = Rect::new(tabs[i % 2].x, ly + (i / 2) as f64 * 32.0, tabs[i % 2].w, 30.0);
-        let look = Look { on: i == d.tab, ..v.look_at(r) };
-        s.boxed(r, Role::Tab, look);
-        s.label(v, r, &fit(v, Face::Small, &label.to_uppercase(), r.w - 8.0), Face::Small, k.ink(Role::Tab, look));
-        s.hit(r, TradeRequest::Tab(i));
-    }
-    ly += 70.0;
-    let at = Rect::new(lc.x, ly, lc.w, 0.0);
-    let far_l = list(&mut s, v, at, lc.bottom(), &d.local, d.grid, Side::Local, picked_l, PACK_EMPTY, d.scroll[0]);
     let heading = remote_heading(d.mode);
-    let far_r =
-        column(&mut s, v, cols[1], heading, &d.remote, d.grid, Side::Remote, picked_r, STAGED_EMPTY, d.scroll[1]);
+    let tabs_of = |s: &mut Sheet<TradeRequest>, lc: Rect, ly: f64| {
+        let tabs = Rect::new(lc.x, ly, lc.w, 64.0).columns(2, 4.0);
+        for (i, label) in TAB_LABEL.iter().enumerate() {
+            let r = Rect::new(tabs[i % 2].x, ly + (i / 2) as f64 * 32.0, tabs[i % 2].w, 30.0);
+            let look = Look { on: i == d.tab, ..v.look_at(r) };
+            s.boxed(r, Role::Tab, look);
+            s.label(v, r, &fit(v, Face::Small, &label.to_uppercase(), r.w - 8.0), Face::Small, k.ink(Role::Tab, look));
+            s.hit(r, TradeRequest::Tab(i));
+        }
+    };
+    let bl = v.measure.line_h(Face::Body);
+    let (far_l, far_r) = if v.w <= STACK_W {
+        // `.packlists` under 1100px: one column, the pack over the counter, scrolled as one (`d.scroll[0]`)
+        let rows_h = |rows: &[TradeRow]| match (rows.is_empty(), d.grid) {
+            (true, _) => 24.0,
+            (false, true) => {
+                let per = ((lists.w / 112.0).floor() as usize).max(1);
+                rows.len().div_ceil(per) as f64 * (56.0 + 8.0 + 2.0 * sl + 6.0)
+            }
+            (false, false) => rows.len() as f64 * 50.0 - 2.0,
+        };
+        let local_rows_at = bl + sl + 6.0 + 70.0;
+        let local_h = local_rows_at + rows_h(&d.local) + 18.0;
+        let remote_rows_at = bl + sl + 8.0;
+        let total = local_h + remote_rows_at + rows_h(&d.remote) + 18.0;
+        let scroll = d.scroll[0].clamp(0.0, (total - lists.h).max(0.0));
+        let top = lists.y - scroll;
+        // a list's rows from `y`, clipped to the view however far they are scrolled
+        let rows_at = |s: &mut Sheet<TradeRequest>, y: f64, rows: &[TradeRow], side, picked, empty: &str| {
+            let at = Rect::new(lists.x, y.max(lists.y), lists.w, 0.0);
+            if at.y < lists.bottom() {
+                list(s, v, at, lists.bottom(), rows, d.grid, side, picked, empty, at.y - y);
+            }
+        };
+        s.clip(lists);
+        s.text(lists.x + 2.0, top, TRADE_OWN_HEAD.to_uppercase(), Face::Body, k.body(), Align::Left);
+        s.text(lists.x + 2.0, top + bl, trade_count_text(d.local.len()), Face::Small, k.dim(), Align::Left);
+        tabs_of(&mut s, lists, top + bl + sl + 6.0);
+        rows_at(&mut s, top + local_rows_at, &d.local, Side::Local, picked_l, PACK_EMPTY);
+        let ry = top + local_h;
+        s.clip(lists);
+        s.text(lists.x + 2.0, ry, heading.to_uppercase(), Face::Body, k.body(), Align::Left);
+        s.text(lists.x + 2.0, ry + bl, trade_count_text(d.remote.len()), Face::Small, k.dim(), Align::Left);
+        s.unclip();
+        rows_at(&mut s, ry + remote_rows_at, &d.remote, Side::Remote, picked_r, STAGED_EMPTY);
+        let far = (total - lists.h).max(0.0);
+        (far, far)
+    } else {
+        let cols = lists.columns(2, 26.0);
+        // the pack: its head, its pages two by two, its rows
+        let lc = cols[0];
+        s.text(lc.x + 2.0, lc.y, TRADE_OWN_HEAD.to_uppercase(), Face::Body, k.body(), Align::Left);
+        let mut ly = lc.y + bl;
+        s.text(lc.x + 2.0, ly, trade_count_text(d.local.len()), Face::Small, k.dim(), Align::Left);
+        ly += sl + 6.0;
+        tabs_of(&mut s, lc, ly);
+        ly += 70.0;
+        let at = Rect::new(lc.x, ly, lc.w, 0.0);
+        let far_l = list(&mut s, v, at, lc.bottom(), &d.local, d.grid, Side::Local, picked_l, PACK_EMPTY, d.scroll[0]);
+        let far_r =
+            column(&mut s, v, cols[1], heading, &d.remote, d.grid, Side::Remote, picked_r, STAGED_EMPTY, d.scroll[1]);
+        (far_l, far_r)
+    };
     if let Some((lines, yes_no)) = &d.boxed {
         s.hit(win, TradeRequest::No);
         if *yes_no {
