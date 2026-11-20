@@ -150,6 +150,11 @@ impl PortalGates {
         });
         true
     }
+    /// `clear()`: a teardown - every portal gone (the ids' count and the last frame's moment kept).
+    pub fn clear(&mut self) {
+        self.gates.clear();
+        self.last_feet = None;
+    }
     /// `forgetSteps()`: the host's change of place.
     pub fn forget_steps(&mut self) {
         for g in &mut self.gates {

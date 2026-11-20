@@ -3,6 +3,7 @@
 pub mod landform_sites_host;
 pub mod poi_host;
 pub mod port_host;
+pub mod portal_counter;
 pub mod portal_gates;
 pub mod roll_notice_host;
 pub mod seat_festival;

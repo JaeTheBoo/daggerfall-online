@@ -4,6 +4,7 @@
 //! The fight's outcomes are the room's (dfo-events `elite`).
 
 pub mod eg_arch;
+pub mod eg_call;
 
 use dfo_events::elite::law::{eg_lord, EG_CHAMPIONS};
 use dfo_events::elite::link::eg_run_of_member;
