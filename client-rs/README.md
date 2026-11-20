@@ -30,3 +30,8 @@ The server decides, the client displays: this client sends intents and shows the
 - `crates/dfo-app`: the desktop window. `--block NAME.RDB|NAME.RMB` or `--town Region/Location` shows that block or
   town from ARENA2 instead of the demo; `--pose x,y,z,yaw,pitch` moves the camera's start; `--snapshot out.png`
   renders one frame and exits.
+- `crates/dfo-scene`: a block or town from ARENA2 as renderer scene data (`dfo-app --block S0000999.RDB`,
+  `--town Daggerfall/Arkbridge`).
+- `crates/dfo-terrain`: exterior ground meshes per map pixel. `crates/dfo-mobiles`: monster and NPC sprite picks.
+- `crates/dfo-ui`: the 2D layer: classic fonts, text layout, HUD. `crates/dfo-audio`: sound effects, the FM music
+  synth and the mixer (`device` feature for real output; needs libasound2-dev on Linux).
