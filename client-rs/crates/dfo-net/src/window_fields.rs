@@ -61,6 +61,12 @@ pub fn fill_item(it: &mut Item, js: &Value) {
         (max > 0.0 && !is_survival_item(js)).then(|| (num(js, "currentCondition").unwrap_or(0.0) as i32, max as i32));
 }
 
+/// Fills an item's loot tier and Materials Bag answer ([`loot_facts`]) from its JS record.
+pub fn fill_loot_facts(it: &mut Item, js: &Value, bag: &dfo_sysa::materials_bag::MaterialsBag) {
+    let f = loot_facts(js, bag);
+    (it.rarity, it.material_item) = (f.rarity, f.material_item);
+}
+
 /// What the loot filter reads of a piece that the net Item does not carry: its tier and whether the Materials Bag
 /// takes it.
 #[derive(Clone, Debug, PartialEq, Eq)]

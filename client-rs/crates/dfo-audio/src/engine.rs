@@ -30,6 +30,9 @@ pub struct SoundBank {
     /// The attached pack's loose WAVs (index to mono samples and their rate), and the indices switched off.
     replacements: HashMap<usize, (Arc<[f32]>, f64)>,
     silenced: HashSet<usize>,
+    /// Clips the port made or loaded under a key (a made bed, a loose WAV), appended after the records, with their rate.
+    keys: HashMap<String, usize>,
+    rates: HashMap<usize, f64>,
 }
 
 impl SoundBank {
@@ -42,7 +45,39 @@ impl SoundBank {
             ids: (0..snd.count()).map(|i| snd.record_id(i)).collect(),
             replacements: HashMap::new(),
             silenced: HashSet::new(),
+            keys: HashMap::new(),
+            rates: HashMap::new(),
         }
+    }
+    /// A bank with no DAGGER.SND records, for keyed clips only (no ARENA2).
+    pub fn empty() -> Self {
+        Self {
+            clips: Vec::new(),
+            ids: Vec::new(),
+            replacements: HashMap::new(),
+            silenced: HashSet::new(),
+            keys: HashMap::new(),
+            rates: HashMap::new(),
+        }
+    }
+    /// A keyed clip (mono `samples` at `rate`): a key already there is replaced in place. Answers its index.
+    pub fn register(&mut self, key: &str, samples: impl Into<Arc<[f32]>>, rate: f64) -> usize {
+        let index = match self.keys.get(key) {
+            Some(&i) => i,
+            None => {
+                self.clips.push(Arc::from(Vec::new()));
+                self.ids.push(None);
+                self.keys.insert(key.to_string(), self.clips.len() - 1);
+                self.clips.len() - 1
+            }
+        };
+        self.clips[index] = samples.into();
+        self.rates.insert(index, rate);
+        index
+    }
+    /// A keyed clip's index.
+    pub fn index_for_key(&self, key: &str) -> Option<usize> {
+        self.keys.get(key).copied()
     }
     /// `setSoundReplacements`: the attached pack, as (file name, bytes); a new pack replaces the last. Answers how many
     /// clips its names cover. A file that will not decode leaves the classic clip playing.
@@ -84,7 +119,8 @@ impl SoundBank {
         if let Some((c, rate)) = self.replacements.get(&index) {
             return Some((Arc::clone(c), *rate));
         }
-        Some((Arc::clone(self.clip(index)?), SAMPLE_RATE as f64))
+        let rate = self.rates.get(&index).copied().unwrap_or(SAMPLE_RATE as f64);
+        Some((Arc::clone(self.clip(index)?), rate))
     }
     /// `soundIndexForId`: a record id to its index (the first record carrying it).
     pub fn index_for_id(&self, id: u32) -> Option<usize> {
@@ -136,6 +172,8 @@ struct Voice {
     looped: Option<LoopId>,
     /// (from, to): a fade to nothing over these times, then the voice ends.
     fade: Option<(f64, f64)>,
+    /// The group or voice key a shot was played under (`fadeFar`'s name, `play3dVoice`'s key).
+    tag: Option<Arc<str>>,
 }
 
 /// A clip scheduled on the engine's clock (`schedule_clip`), with its read position in clip samples.
@@ -310,6 +348,20 @@ impl AudioEngine {
         }
     }
 
+    /// The newest voice (a shot or loop just started) is kept under `tag` for [`AudioEngine::fade_tag`].
+    pub fn tag_last(&mut self, tag: &str) {
+        if let Some(v) = self.voices.last_mut() {
+            v.tag = Some(Arc::from(tag));
+        }
+    }
+    /// Every voice kept under `tag` fades to nothing over `seconds` (`fadeFar`, a voice hushed).
+    pub fn fade_tag(&mut self, tag: &str, seconds: f64) {
+        let now = self.now;
+        for v in self.voices.iter_mut().filter(|v| v.tag.as_deref() == Some(tag) && v.fade.is_none()) {
+            v.fade = Some((now, now + seconds.max(1e-3)));
+        }
+    }
+
     fn loop_mut(&mut self, id: LoopId) -> Option<&mut Voice> {
         self.voices.iter_mut().find(|v| v.looped == Some(id))
     }
@@ -360,6 +412,7 @@ impl AudioEngine {
             until: self.now + seconds / pitch + VOICE_FADE_S,
             looped: None,
             fade: None,
+            tag: None,
         });
         seconds
     }
@@ -472,12 +525,30 @@ mod tests {
     fn bank() -> SoundBank {
         let tone: Arc<[f32]> =
             (0..2205).map(|i| (i as f32 * 3000.0 * std::f32::consts::TAU / 11025.0).sin() * 0.5).collect();
-        SoundBank {
-            clips: vec![Arc::clone(&tone); 120],
-            ids: (0..120).map(Some).collect(),
-            replacements: HashMap::new(),
-            silenced: HashSet::new(),
-        }
+        SoundBank { clips: vec![Arc::clone(&tone); 120], ids: (0..120).map(Some).collect(), ..SoundBank::empty() }
+    }
+
+    #[test]
+    fn a_keyed_clip_plays_at_its_own_rate_and_is_replaced_in_place() {
+        let mut b = bank();
+        let i = b.register("made:hum", vec![0.5; 100], 22_050.0);
+        assert_eq!(i, 120, "after the records");
+        assert_eq!(b.register("made:hum", vec![0.5; 50], 44_100.0), i);
+        assert_eq!(b.index_for_key("made:hum"), Some(i));
+        let (clip, rate) = b.voice_clip(i).unwrap();
+        assert_eq!((clip.len(), rate), (50, 44_100.0));
+        assert_eq!(b.voice_clip(0).unwrap().1, SAMPLE_RATE as f64, "a record keeps the SND rate");
+    }
+
+    #[test]
+    fn a_tagged_shot_fades_on_its_tag() {
+        let mut e = engine();
+        e.play_3d(0, [0.0, 0.0, -1.0], 1.0, Play3d::default()).unwrap();
+        e.tag_last("far:thunder");
+        e.fade_tag("other", 0.1);
+        assert!(e.voices[0].fade.is_none());
+        e.fade_tag("far:thunder", 0.1);
+        assert!(e.voices[0].fade.is_some());
     }
 
     fn engine() -> AudioEngine {

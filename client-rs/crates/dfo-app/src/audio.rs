@@ -10,12 +10,15 @@ use dfo_audio::engine::{AudioEngine, Play3d, SoundBank};
 use dfo_audio::music::MusicService;
 use dfo_scene::build::read_arena2;
 
+use crate::sound::{CueBus, Mixer};
+
 /// The engine's rate when no device names one.
 const HEADLESS_RATE: f64 = 44_100.0;
 
 fn engine(rate: f64, snd: Option<&[u8]>, midi: Option<Vec<u8>>) -> AudioEngine {
-    let bank = snd.and_then(|b| SndFile::new(b).ok()).map(|f| SoundBank::from_snd(&f));
-    AudioEngine::new(rate, bank, MusicService::new(rate, midi))
+    // An empty bank without DAGGER.SND still takes the port's keyed clips.
+    let bank = snd.and_then(|b| SndFile::new(b).ok()).map_or_else(SoundBank::empty, |f| SoundBank::from_snd(&f));
+    AudioEngine::new(rate, Some(bank), MusicService::new(rate, midi))
 }
 
 pub struct Audio {
@@ -23,6 +26,9 @@ pub struct Audio {
     #[cfg(feature = "audio")]
     _output: Option<dfo_audio::device::Output>,
     song: Option<String>,
+    /// What every host asked for this frame; played at the end of [`Audio::frame`].
+    pub bus: CueBus,
+    mixer: Mixer,
 }
 
 impl Audio {
@@ -34,7 +40,15 @@ impl Audio {
         {
             let (s, m) = (snd.clone(), midi.clone());
             match dfo_audio::device::open(move |rate| engine(rate, s.as_deref(), m)) {
-                Ok(out) => return Audio { engine: Arc::clone(&out.engine), _output: Some(out), song: None },
+                Ok(out) => {
+                    return Audio {
+                        engine: Arc::clone(&out.engine),
+                        _output: Some(out),
+                        song: None,
+                        bus: CueBus::default(),
+                        mixer: Mixer::default(),
+                    }
+                }
                 Err(e) => eprintln!("dfo-app: no sound ({e})"),
             }
         }
@@ -43,6 +57,8 @@ impl Audio {
             #[cfg(feature = "audio")]
             _output: None,
             song: None,
+            bus: CueBus::default(),
+            mixer: Mixer::default(),
         }
     }
 
@@ -59,7 +75,8 @@ impl Audio {
         }
     }
 
-    /// One frame: the ear where the camera is, the song the world wants, then the sounds since the last frame.
+    /// One frame: the ear where the camera is, the song the world wants, the sounds since the last frame, then the
+    /// bus's cues.
     pub fn frame(&mut self, eye: [f32; 3], forward: [f32; 3], song: Option<&str>, sounds: &[(u32, Option<[f32; 3]>)]) {
         let Ok(mut e) = self.engine.lock() else { return };
         e.set_listener(eye.map(|v| v as f64), forward.map(|v| v as f64));
@@ -78,6 +95,7 @@ impl Audio {
                 None => e.play_one_shot_id(id, 1.0),
             };
         }
+        self.mixer.play(&mut self.bus, &mut e);
     }
 }
 
@@ -93,6 +111,14 @@ mod tests {
         assert_eq!(a.song.as_deref(), Some("DUNGEON.HMI"));
         a.frame([0.0; 3], [0.0, 0.0, 1.0], None, &[]);
         assert_eq!(a.song, None);
+    }
+
+    #[test]
+    fn the_frame_plays_and_empties_the_bus() {
+        let mut a = Audio::open(None);
+        a.bus.post_all([crate::sound::click()]);
+        a.frame([0.0; 3], [0.0, 0.0, 1.0], None, &[]);
+        assert!(a.bus.drain().is_empty());
     }
 
     #[test]

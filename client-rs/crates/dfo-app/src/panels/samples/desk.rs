@@ -85,6 +85,90 @@ pub fn fill(f: &mut Feed) {
     ];
     f.pvp_kit = Some(PvpMenuView { made, lock_ms: 0.0, armed: None });
     f.coven = true;
+    // The panesb mounts' own rows (dfo-ui-panes examples/panes/classic2.rs).
+    use dfo_ui_panes::classic::{bank::BankView, potion::PotionView};
+    f.bank_ledger = Some(BankView {
+        account: "1250".into(),
+        inventory: "300 (+40)".into(),
+        loan_due: "200".into(),
+        loan_by: "3 Rain's Hand".into(),
+        has_loan: true,
+    });
+    let cell = |stack| ItemCell { stack, ..ItemCell::default() };
+    let potion = PotionView {
+        ingredients: [3, 1, 12, 2, 1, 5, 1].map(cell).to_vec(),
+        cauldron: vec![cell(1); 3],
+        name: "Potion of Healing".into(),
+        gold: 850,
+    };
+    f.potion = Some((potion, ["Potion of Healing", "Potion of Stamina", "Orc Strength"].map(String::from).to_vec()));
+    f.teleport = Some("Daggerfall".into());
+    cards(f);
+}
+
+/// The panesc mounts' own rows (dfo-ui-panes examples/panes/plus2.rs).
+fn cards(f: &mut Feed) {
+    use dfo_ui_panes::cards::guild_ranks::RanksView;
+    use dfo_ui_panes::cards::skin::{SkinSet, SkinSets, SkinWorn};
+    use dfo_ui_panes::cards::tutorials::{Page, TutorialsView};
+    let held = |r: &[usize]| r.to_vec();
+    let powers = [
+        ("invite", held(&[1])),
+        ("remove", held(&[1])),
+        ("promote", held(&[1])),
+        ("deposit", held(&[1, 2, 3])),
+        ("withdraw", held(&[])),
+        ("vaultGrant", held(&[])),
+        ("shop", held(&[])),
+        ("logo", held(&[])),
+        ("hallEntry", held(&[1])),
+        ("decorate", held(&[1])),
+        ("notes", held(&[1])),
+    ];
+    f.ranks = Some(RanksView {
+        id: "g0123456789".into(),
+        names: ["Guildmaster", "Officer", "Member", "Recruit"].map(String::from).to_vec(),
+        counts: vec![1, 0, 0, 1],
+        powers: powers.into_iter().map(|(p, r)| (p.to_string(), r)).collect(),
+        master: true,
+        busy: false,
+    });
+    // The sets' pictures are the vendored mods' PNGs, which the app does not load yet: the card draws them blank.
+    let set = |index: usize, name: &str| SkinSet { index, name: name.into(), art: None };
+    let riders = ["Light Fighter (female)", "Medium Fighter (male)", "Medium Fighter (female)", "Heavy Fighter (male)"];
+    let sets = SkinSets {
+        foot: vec![set(0, "Light Fighter (female)")],
+        horse: riders.iter().enumerate().map(|(i, n)| set(i, n)).collect(),
+        layered: vec![set(1, "Female"), set(2, "Male")],
+    };
+    f.skin_card = Some((sets, SkinWorn { on: true, layered: 3, ..SkinWorn::default() }));
+    let rows = [
+        ("welcome", "basics", "Welcome to DFO"),
+        ("movement", "basics", "Moving Around"),
+        ("interacting", "basics", "Using Things"),
+        ("hud", "basics", "The Bars and the Compass"),
+        ("combat", "combat", "Fighting"),
+        ("spellbook", "combat", "Casting Spells"),
+    ];
+    let mut pages: Vec<Page> = rows
+        .iter()
+        .map(|(id, g, t)| Page { id: id.to_string(), group: g.to_string(), title: t.to_string(), ..Page::default() })
+        .collect();
+    pages[0].trigger = "Part of the welcome tour.".into();
+    pages[0].body = vec!["Your story begins with the Emperor's sealed orders, your commission.".into()];
+    f.tutorials = Some(TutorialsView {
+        pages,
+        groups: vec![("basics".into(), "Getting Started".into()), ("combat".into(), "Combat & Magic".into())],
+        seen: Default::default(),
+        popups_on: true,
+    });
+    f.home_door = Some(crate::panels::cards::HomeDoor { map_id: 7, building: 42, giving: None, answer: None });
+    f.transport = Some(dfo_ui_cards::transport::Owned { horse: true, cart: false, ship: true, dragon: false });
+    f.ask_box = Some(crate::panels::uicards::AskBox {
+        rows: vec!["A message from the staff:".into(), "The server restarts in ten minutes.".into()],
+        ok_only: true,
+    });
+    f.wait = Some(("Resting".into(), 8.0));
 }
 
 /// The item maker's JS mount: an empty pack and 1500 gold.

@@ -246,6 +246,12 @@ pub struct Item {
     /// A ware's price as the trader states it (the server prices; the window only shows it).
     #[serde(default)]
     pub price: Option<i64>,
+    /// lootRarity.js `rarityOf`'s tier id ("common" .. "gilded"); empty when the world has not said.
+    #[serde(default)]
+    pub rarity: String,
+    /// materialsBag.js `isMaterialItem`: the Materials Bag takes this piece.
+    #[serde(default)]
+    pub material_item: bool,
 }
 
 /// One skill row of the character sheet.

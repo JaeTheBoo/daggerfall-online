@@ -391,7 +391,8 @@ enum Window {
     Book(BookReader),
     Talk(TalkWindow),
     Choice(ChoiceWindow),
-    Controls(Box<ControlsWindow>, Staged),
+    /// The Controls window, its staged bindings, and its mouse or joystick popup when one is up.
+    Controls(Box<ControlsWindow>, Staged, Option<crate::panels::controls_pop::Pop>),
     Settings(SettingsWindow),
     Merchant(MerchantServiceWindow),
     Repair(MerchantRepairWindow),
@@ -466,6 +467,8 @@ pub struct Screens {
     pub settings_changed: bool,
     /// UI sounds to play (DAGGER.SND ids).
     pub sounds: Vec<u32>,
+    /// The popups' sounds, for the client's cue bus.
+    pub cues: crate::sound::CueBus,
     /// A settings row asked for the Overhauls pane (a DFO window the host opens).
     pub overhauls: bool,
     /// The start menu's Exit: the window closes.
@@ -825,6 +828,7 @@ impl Screens {
             bindings: Bindings::open(config),
             settings_changed: false,
             sounds: Vec::new(),
+            cues: crate::sound::CueBus::default(),
             overhauls: false,
             quit: false,
             intents: Vec::new(),
@@ -866,6 +870,14 @@ impl Screens {
         }
         self.close();
         Some(s)
+    }
+
+    /// The Controls window's mouse (or, `joy`, joystick) popup put up, as its ADVANCED or JOYSTICK press does.
+    pub fn controls_pop(&mut self, joy: bool) {
+        use crate::panels::controls_pop::Pop;
+        if let Some((_, Window::Controls(_, _, p))) = &mut self.open {
+            *p = Some(if joy { Pop::joy(&self.store) } else { Pop::mouse(&self.store) });
+        }
     }
 
     /// Open `screen` over whatever is up; false when it cannot show (no ARENA2, no state for it in the world, a book
@@ -913,7 +925,7 @@ impl Screens {
             },
             Screen::Controls => {
                 let (base, mlook) = art.controls;
-                Window::Controls(Box::new(ControlsWindow::new(base, mlook)), Staged::new(&self.bindings))
+                Window::Controls(Box::new(ControlsWindow::new(base, mlook)), Staged::new(&self.bindings), None)
             }
             Screen::Settings => Window::Settings(SettingsWindow::default()),
             Screen::Merchant | Screen::Repair | Screen::Hall => {
@@ -1426,7 +1438,30 @@ impl Screens {
                     ChoiceIntent::None => Act::None,
                 }
             }
-            Window::Controls(cw, staged) => {
+            Window::Controls(_, staged, slot @ Some(_)) => {
+                let pop = slot.as_mut().expect("a popup is up");
+                let mods = dfo_ui_panes::shortcuts::keyboard_modifiers(self.ctrl, self.shift, self.alt);
+                let out = match ev {
+                    // shortcut: the screens' key event carries no typed character, so the threshold field takes none.
+                    Ev::Key { code, .. } => pop.key(staged, &mut self.store, code, None, mods),
+                    Ev::Click { at: Some((x, y)), right } => pop.click(staged, &mut self.store, x, y, right),
+                    Ev::Release { .. } => {
+                        pop.release();
+                        Default::default()
+                    }
+                    Ev::Wheel(dy) => {
+                        pop.wheel(dy.signum() as i32);
+                        Default::default()
+                    }
+                    _ => Default::default(),
+                };
+                self.cues.post_all(out.sounds);
+                if out.done {
+                    *slot = None;
+                }
+                Act::None
+            }
+            Window::Controls(cw, staged, slot) => {
                 let mouse = |right: bool| if right { "Mouse1" } else { "Mouse0" };
                 let a = match ev {
                     Ev::Key { code, repeat, .. } => cw.key_down(staged, code, repeat),
@@ -1474,11 +1509,14 @@ impl Screens {
                         self.bindings.save();
                         Act::Open(Screen::Pause)
                     }
-                    ControlsIntent::Joystick => {
-                        Act::Ask(Ask::Note, vec!["This client has no joystick controls yet.".into()], BoxKind::Click)
-                    }
-                    ControlsIntent::Advanced => {
-                        Act::Ask(Ask::Note, vec!["This client has no advanced controls yet.".into()], BoxKind::Click)
+                    ControlsIntent::Joystick | ControlsIntent::Advanced => {
+                        let pop = if a == ControlsIntent::Joystick {
+                            crate::panels::controls_pop::Pop::joy(&self.store)
+                        } else {
+                            crate::panels::controls_pop::Pop::mouse(&self.store)
+                        };
+                        *slot = Some(pop);
+                        Act::None
                     }
                     ControlsIntent::Click | ControlsIntent::None => Act::None,
                 }
@@ -1772,8 +1810,11 @@ impl Screens {
             Window::Book(r) => r.draw(&mut q, art.book, &|n| art.book_font(n), fw, fh, m),
             Window::Talk(t) => t.draw(&mut q, font, fw, fh, m.s),
             Window::Choice(c) => c.draw(&mut q, font, fw, fh, m.s, Some(&art.boxes)),
-            Window::Controls(c, staged) => {
+            Window::Controls(c, staged, pop) => {
                 c.draw(&mut q, staged, fw, fh, font, Some(&art.boxes));
+                if let Some(pop) = pop {
+                    pop.draw(&mut q, staged, fw, fh, font, &art.boxes);
+                }
             }
             Window::Settings(s) => s.draw(&mut q, &self.store, fw, fh, font),
             Window::Merchant(s) => {

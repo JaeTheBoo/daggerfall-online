@@ -9,6 +9,8 @@
 //! draw over the world every frame no window covers it ([`hud`]). Gamepads and touch feed the same requests
 //! ([`pads`]).
 
+pub mod cards;
+pub mod controls_pop;
 pub mod desk;
 pub mod enh;
 pub mod feed;
@@ -16,9 +18,11 @@ pub mod grimoire;
 pub mod heldmap;
 pub mod hud;
 pub mod pads;
+pub mod panes;
 pub mod samples;
 pub mod social;
 pub mod systems;
+pub mod uicards;
 pub mod worldui;
 
 use dfo_intent::{Intent, Player, UiAsk};
@@ -132,6 +136,16 @@ panel_ids! {
     Sky = "sky",
     PvpMenu = "pvpmenu",
     Coven = "coven",
+    BankLedger = "bankledger",
+    Potion = "potion",
+    Teleport = "teleport",
+    GuildRanks = "guildranks",
+    SkinCard = "skincard",
+    Tutorials = "tutorials",
+    HomeTransfer = "hometransfer",
+    Transport = "transport",
+    AskBox = "askbox",
+    Wait = "wait",
     Overhauls = "overhauls",
     Enhanced = "enh",
 }
@@ -148,6 +162,8 @@ pub struct PCtx<'a> {
     /// Seconds since the client started.
     pub now: f64,
     pub shift: bool,
+    /// A Control key is down (a shortcut bound with Ctrl).
+    pub ctrl: bool,
     pub skin: Skin,
     /// The skin and Plus colour drawn now.
     pub dress: dfo_ui_enhanced::skin::Dress,
@@ -164,6 +180,11 @@ pub struct PCtx<'a> {
 }
 
 impl<'a> PCtx<'a> {
+    /// The held modifiers as the classic shortcuts read them (`keyboardModifiers`, virtual bits).
+    pub fn mods(&self) -> u32 {
+        dfo_ui_panes::shortcuts::keyboard_modifiers(self.ctrl, self.shift, false)
+    }
+
     /// A context with no art, for tests.
     #[cfg(test)]
     pub fn bare(
@@ -188,6 +209,7 @@ impl<'a> PCtx<'a> {
             h: 600.0,
             now: 0.0,
             shift: false,
+            ctrl: false,
             skin: dress.skin,
             dress,
             enh: None,
@@ -301,6 +323,10 @@ pub trait Panel {
     }
     /// The controls' rects, window pixels: the pad's focus steps and its cursor's pull.
     fn targets(&self) -> Vec<[f64; 4]> {
+        Vec::new()
+    }
+    /// The sounds the window's last input or frame asked for (a press's ButtonClick), taken by the host.
+    fn sounds(&mut self) -> Vec<dfo_audio::cues::Cue> {
         Vec::new()
     }
 }
@@ -428,6 +454,7 @@ macro_rules! ctx {
             h: $s.size.1,
             now: $s.clock,
             shift: $s.shift,
+            ctrl: $s.ctrl,
             skin: $skin,
             dress: dfo_ui_enhanced::skin::Dress::new($skin, Some(&$s.theme)),
             enh: $s.enh.as_ref(),
@@ -459,8 +486,11 @@ pub struct Panels {
     /// The window's size at the last draw, pixels.
     pub size: (f64, f64),
     clock: f64,
-    /// A Shift key is down (the typed character's case).
+    /// A Shift key is down (the typed character's case), and a Control key.
     pub shift: bool,
+    pub ctrl: bool,
+    /// The windows' sounds, for the client's cue bus.
+    pub cues: crate::sound::CueBus,
     /// The enhanced screens' art, loaded at the first draw.
     enh: Option<enh::EnhArt>,
     /// The stored Plus colour (`UI/PlusTheme`), the world's vitals and the heading (0..1), set by the host each frame.
@@ -501,6 +531,8 @@ impl Panels {
             size: (1.0, 1.0),
             clock: 0.0,
             shift: false,
+            ctrl: false,
+            cues: crate::sound::CueBus::default(),
             enh: None,
             theme: String::new(),
             vitals: dfo_intent::Hud::default(),
@@ -562,6 +594,9 @@ impl Panels {
             .or_else(|| systems::make(id, &self.feed, player))
             .or_else(|| worldui::make(id, &self.feed, player))
             .or_else(|| desk::make(id, &self.feed, player))
+            .or_else(|| panes::make(id, &self.feed, player))
+            .or_else(|| cards::make(id, &self.feed, player))
+            .or_else(|| uicards::make(id, &self.feed, player))
     }
 
     pub fn close(&mut self) {
@@ -648,6 +683,9 @@ impl Panels {
             if code.starts_with("Shift") {
                 self.shift = matches!(ev, PEv::Key { .. });
             }
+            if code.starts_with("Control") {
+                self.ctrl = matches!(ev, PEv::Key { .. });
+            }
         }
         if self.open.is_none() {
             return false;
@@ -687,6 +725,7 @@ impl Panels {
             let c = ctx!(self, player, art.font(), &art.boxes, skin, &art.icons, art.doll, store);
             let mut p = self.open.take().expect("a window is up");
             let out = p.input(ev, &c);
+            self.cues.post_all(p.sounds());
             self.open = Some(p);
             out
         };
@@ -788,6 +827,7 @@ impl Panels {
                 let c = ctx!(self, player, art.font(), &art.boxes, skin, &art.icons, art.doll, store);
                 let mut p = self.open.take().expect("a window is up");
                 let out = p.frame(dt, &c);
+                self.cues.post_all(p.sounds());
                 self.open = Some(p);
                 out
             };
