@@ -97,7 +97,7 @@ fn base_of(c: char) -> (char, bool) {
 /// digits before letters, accents and case ignored first; then unaccented before accented; then lower case before
 /// upper.
 // shortcut: Latin letters only, no contractions or expansions (æ, ß); upgrade if names in other scripts appear
-fn name_order(a: &str, b: &str) -> Ordering {
+pub(crate) fn name_order(a: &str, b: &str) -> Ordering {
     // the root order of ASCII spaces, punctuation and symbols (CLDR root, non-ignorable)
     const MARKS: &str = " _-,;:!?.'\"()[]{}@*/\\&#%`^+<=>|~$";
     let key = |c: char| match MARKS.find(c) {

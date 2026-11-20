@@ -115,7 +115,39 @@ list.push({ key: 'late', mobileType: 128, riteRole: 'faithful', site });
 at(to - 10); frame();
 at(to + 10); frame();
 standsSite = false; frame();
-c.add('riteScenario', [ops], null);
+c.add('riteScenario', [ops, day, px, py], null);
+// another day: the rite broken before anyone stood them - the Summoner is never stood, and a failed one is retried
+{
+  const d2 = 21, w2 = riteWindow(d2), [mx, mz] = riteLocalOf(d2);
+  const ops2 = [], o2 = [], q2 = [];
+  let t2 = w2.from + 500;
+  const h2 = createRiteHost({
+    now: () => t2,
+    omen: () => ({ site: { day: d2, px: 5, py: 6, near: 'Wayrest' } }),
+    pixelTranslation: () => [0, 0, 0],
+    groundAt: () => 0,
+    feet: () => [mx, 0, mz],
+    online: () => true,
+    foes: { list: () => [], spawn: (career) => { o2.push(['spawn', career]); return new Promise((res) => q2.push(res)); }, campId: () => 1, reclaim() {}, remove() {}, drop: () => o2.push(['drop']) },
+    sprang: () => o2.push(['sprang']),
+    unsprang: () => o2.push(['unsprang']),
+    send: (w) => (o2.push(['send', w]), true),
+    say: (t) => o2.push(['say', t]),
+  });
+  const w = { d: d2, px: 5, py: 6, by: ['Ann'], n: 1 };
+  h2.onBroken(w);
+  ops2.push([['onBroken', w], null]);
+  const fr = () => { o2.length = 0; h2.frame(); ops2.push([['frame', [], [mx, 0, mz], false, 0, true], [...o2]]); };
+  fr();
+  o2.length = 0;
+  for (const r of q2.splice(0)) r(null);
+  await new Promise((r) => setTimeout(r, 0));
+  ops2.push([['land', ops2.at(-1)[1].filter((x) => x[0] === 'spawn').map(() => false)], [...o2]]);
+  t2 += 6000;
+  ops2.push([['now', t2], null]);
+  fr();
+  c.add('riteScenario', [ops2, d2, 5, 6], null);
+}
 // the broken line alone
 for (const [by, n] of [[[], 0], [['A'], 1], [['A', 'B'], 2], [['A', 'B', 'C', 'D'], 4], [['A'], 2], [['A'], 1.5], [['A', 'B'], 7], [['A', '', 'B'], 3]])
   c.add('brokenLine', ['Wayrest', by, n], RITE_TEXT.broken({ near: 'Wayrest', by, n }));

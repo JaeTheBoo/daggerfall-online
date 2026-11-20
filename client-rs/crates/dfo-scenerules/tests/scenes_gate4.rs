@@ -63,6 +63,11 @@ impl Court {
             Burst::Roll => panic!("no receipt reads in this scenario"),
             Burst::Wait => {}
         }
+        let tithe = s["tithe"].as_f64();
+        if self.l.tithe_due(tithe, self.watching) {
+            self.l.tithe_take(tithe.unwrap());
+            out.push(json!(["take"]));
+        }
         if self.l.heal_due(self.now) {
             self.send_owed(out);
         }
