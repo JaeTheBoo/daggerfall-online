@@ -1,0 +1,19 @@
+[package]
+name = "dfo-rulesc"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The client rules still left outside the scenes, the UI, the world and the drawing: the src/net laws, and the src/systems, characters, combat, player, ai and formats files no other crate ports."
+
+[dependencies]
+# V8's ieee754 math (sin, cos, hypot, atan2, fround) so numbers match the JS bit for bit
+dfo-motor = { path = "../dfo-motor" }
+# the JS value rules (truthiness, Number to string, rounding, UTF-16 lengths)
+dfo-items = { path = "../dfo-items" }
+# the world pixel key and bound (TAMRIEL-WIDE)
+dfo-intent = { path = "../dfo-intent" }
+serde.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

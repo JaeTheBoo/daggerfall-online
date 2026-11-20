@@ -805,6 +805,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-rulesc"
+version = "0.1.0"
+dependencies = [
+ "dfo-intent",
+ "dfo-items",
+ "dfo-motor",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-scene"
 version = "0.1.0"
 dependencies = [

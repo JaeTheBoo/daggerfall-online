@@ -308,3 +308,9 @@ arrivals at a place, gates' clearings and spew, the Sky-Ketch's states, the sea 
 delve sites, the Abyss's rule parts and the rest. `conformance/wrules.fixture.mjs` runs each `conformance/wrules/<part>.mjs`
 against the real JS and writes `fixtures/wrules/<part>.json`; `cargo test -p dfo-worldrules` holds every case to it.
 `crates/dfo-worldrules/README.md` lists what was ported, skipped and left to the client (CLIENT-DECIDES).
+## The rules left over (`dfo-rulesc`)
+`crates/dfo-rulesc` holds the client rules no other crate ported: the src/net laws (the realm's books and owners, the
+overworld, chain, patron and master laws, the Elite Gates' heralds and tallies) and the remaining src/systems,
+characters, combat, player, ai and formats rules. `conformance/rulesc.fixture.mjs` runs each `conformance/rulesc/<part>.mjs`
+against the real JS and writes `fixtures/rulesc/<part>.json`; `cargo test -p dfo-rulesc` holds every case to it.
+`crates/dfo-rulesc/README.md` lists what was ported, skipped and left to the client (CLIENT-DECIDES).
