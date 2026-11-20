@@ -693,7 +693,7 @@ impl IliacPanel {
             border(p.out, [tx, y + 3.0, 8.0, 8.0], 1.0, rgb(0x5a5446, 1.0));
             tx += 12.0;
         }
-        tx += 2.0 + text_shadow(p.out, font, &format!("{reached}/{}", m.turns), tx + 2.0, y + 1.0, 11.0, WORD);
+        text_shadow(p.out, font, &format!("{reached}/{}", m.turns), tx + 2.0, y + 1.0, 11.0, WORD);
         if !m.spectator {
             let left = (m.magicka - m.spend).max(0);
             // right-aligned, as the bar's space-between puts it

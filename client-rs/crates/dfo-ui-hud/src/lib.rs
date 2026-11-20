@@ -4,6 +4,8 @@
 //! answers a press as a request enum for the app to send on. Nothing here decides an outcome, a price or a chance.
 
 pub mod escort;
+pub mod fps;
 pub mod iliac;
 pub mod kit;
 pub mod layout;
+pub mod tips;
