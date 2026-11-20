@@ -10,6 +10,7 @@ pub mod bio;
 pub mod blocks;
 pub mod book;
 pub mod bsa;
+pub mod bss;
 pub mod cfa;
 pub mod cifrci;
 pub mod class;
