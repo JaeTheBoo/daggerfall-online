@@ -27,3 +27,12 @@ ruler draws that use it; the caller owns the stream.
 Every field of a save is read the way the JS reads it (`jsval.rs`): `null`, booleans, odd numbers and old negative
 words. `characters-odd.json` checks such saves against the JS; `characters-odd-types.json` (strings, arrays and
 objects in number fields) checks that every rule runs on them.
+
+## dfo-society
+
+`crates/dfo-society`: the living world's people as the client shows them, matched to the JS by
+`conformance/society.fixture.mjs` (fixtures written by `run-all.mjs`, kept out of git). It holds a player guild's law
+and shop, the classic guilds' rank law, the party's weight in a fight, the Shared Cartography sender, the hub's
+`social` picture (friends, requests, party, invites), talk's tone, knowledge and compass rules, the talk macros' walk
+over TEXT.RSC tokens (read through its `TextRecords` trait), the living world's seeds, a character's regards, and the
+automap's model. The servers decide joins, ranks and seats; the client checks a button and sends the intent.
