@@ -16,6 +16,9 @@ dfo-ui = { path = "../dfo-ui" }
 dfo-audio = { path = "../dfo-audio" }
 dfo-video = { path = "../dfo-video" }
 dfo-hosts = { path = "../dfo-hosts" }
+dfo-ui-social = { path = "../dfo-ui-social" }
+dfo-ui-systems = { path = "../dfo-ui-systems" }
+dfo-ui-world = { path = "../dfo-ui-world" }
 winit = "0.30"
 png = "0.18"
 serde.workspace = true

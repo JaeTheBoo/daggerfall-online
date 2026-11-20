@@ -21,6 +21,8 @@ pub const DEFAULTS: &[(&str, &str)] = &[
     ("KeyD", "MoveRight"),
     ("ArrowLeft", "TurnLeft"),
     ("ArrowRight", "TurnRight"),
+    // The professions key (DEFAULT_SHARES shares it with the helm's Less sail, which this client has no helm for yet).
+    ("ArrowDown", "Professions"),
     ("PageUp", "FloatUp"),
     ("PageDown", "FloatDown"),
     ("Space", "Jump"),
@@ -133,9 +135,13 @@ impl Bindings {
 
     /// The actions on `b` in either dict.
     pub fn actions(&self, b: Button) -> Vec<&str> {
-        let code = code_of(b);
+        self.code_actions(&code_of(b))
+    }
+
+    /// The actions on a binding code in either dict (the pad's and touch's synthetic keys name codes, not keys).
+    pub fn code_actions(&self, code: &str) -> Vec<&str> {
         let mut out: Vec<&str> = Vec::new();
-        for a in self.dicts.iter().flat_map(|d| d.holders(&code)) {
+        for a in self.dicts.iter().flat_map(|d| d.holders(code)) {
             if !out.contains(&a) {
                 out.push(a);
             }

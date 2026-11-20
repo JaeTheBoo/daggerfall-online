@@ -324,7 +324,7 @@ fn worldly(s: Screen) -> bool {
 }
 
 /// The character a key types into a box's field (`e.key` for the keys a name or a search takes).
-fn typed(code: &str, shift: bool) -> Option<char> {
+pub fn typed(code: &str, shift: bool) -> Option<char> {
     let c = match code {
         "Space" => ' ',
         "Minus" => '-',

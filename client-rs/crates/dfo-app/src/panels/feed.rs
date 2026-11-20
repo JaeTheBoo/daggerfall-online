@@ -1,0 +1,169 @@
+//! What the DFO windows read: one state per window and the HUD layers' models, None until the world has said.
+//!
+//! Each state is the window crate's own trait, so the net thread fills a field with its book (the JS's ChatLog,
+//! noticeBook, marketBook ...) and the offline viewer with its samples ([`super::samples`]). The window types live in
+//! the window crates, which dfo-intent cannot name (dfo-ui-world reads dfo-intent), so the feed sits here beside the
+//! [`dfo_intent::WorldSource`] rather than in its [`dfo_intent::WorldView`]. Every field's offline default is None or
+//! empty: the window does not open, the layer does not draw.
+
+use dfo_ui_social::account::AccountState;
+use dfo_ui_social::broker::BrokerState;
+use dfo_ui_social::chargen::ChargenView;
+use dfo_ui_social::chat::ChatState;
+use dfo_ui_social::companions::CompanionState;
+use dfo_ui_social::credits::CreditsState;
+use dfo_ui_social::family::FamilyState;
+use dfo_ui_social::holdings::HoldingsState;
+use dfo_ui_social::market::MarketState;
+use dfo_ui_social::names::NamePoint;
+use dfo_ui_social::notices::NoticeState;
+use dfo_ui_social::party::PartyHudState;
+use dfo_ui_social::save::SaveState;
+use dfo_ui_social::seat::SeatState;
+use dfo_ui_social::social::{MailState, SocialState};
+use dfo_ui_systems::bounty::{BountyState, PaydayNotice};
+use dfo_ui_systems::collections::CollectionsState;
+use dfo_ui_systems::decor::DecorState;
+use dfo_ui_systems::growth::GrowthState;
+use dfo_ui_systems::ketch::{KetchView, WardenFight};
+use dfo_ui_systems::legacy::{ModelOption, Succession};
+use dfo_ui_systems::professions::reticle::ActView;
+use dfo_ui_systems::professions::ProfState;
+use dfo_ui_systems::questlines::QlJournalState;
+use dfo_ui_systems::reforge::ReforgeState;
+use dfo_ui_systems::rest::RestState;
+use dfo_ui_systems::revenant::{Fate, RevenantsState, VoiceEvent};
+use dfo_ui_systems::starfall::{StarMaster, StarTracker};
+use dfo_ui_systems::superdungeon::{RemnantFight, SdMark, TitleCard as SdTitleCard};
+use dfo_ui_systems::wardrobe::WardrobeState;
+use dfo_ui_world::elitegates::{BoardState, EgHud, Fall, PanelModel, Recap, SpireHud, StartState};
+use dfo_ui_world::etherchart::EtherChartState;
+use dfo_ui_world::firmament::FirmamentState;
+use dfo_ui_world::fleet::FleetState;
+use dfo_ui_world::gate::{BossBar as GateBar, GroundIn, MarksCard, TitleCard as GateTitle};
+use dfo_ui_world::heldmap::HeldMapState;
+use dfo_ui_world::ink::InkModel;
+use dfo_ui_world::inkplan::{Floor, Plan};
+use dfo_ui_world::naval::hud::NavalHudState;
+use dfo_ui_world::naval::plunder::PlunderState;
+use dfo_ui_world::naval::yard::YardState;
+use dfo_ui_world::poi::editor::PoiEditorState;
+use dfo_ui_world::poi::library::LibraryState;
+use dfo_ui_world::poi::review::{HistoryState, ReviewState};
+use dfo_ui_world::poi::uv::UvState;
+use dfo_ui_world::town::sheet::TownState;
+use dfo_ui_world::travel::pace::PaceState;
+use dfo_ui_world::travel::popup::PopupState;
+use dfo_ui_world::travel::view::ViewFrame;
+use dfo_ui_world::wild::marks::AlertPoint;
+use dfo_ui_world::wild::zone::{Legend, WildMask, ZoneInk, ZonePlace, ZoneWords};
+
+/// One window's state.
+pub type S<T> = Option<Box<T>>;
+
+/// The dungeon sheet's plan, its floors, the floor the player is on and the player (plan x, y, yaw).
+pub type DungeonSheet = (Plan, Vec<Floor>, i32, Option<(f64, f64, f64)>);
+
+#[derive(Default)]
+pub struct Feed {
+    // dfo-ui-social
+    pub chat: S<dyn ChatState>,
+    pub social: S<dyn SocialState>,
+    pub mail: S<dyn MailState>,
+    pub party: S<dyn PartyHudState>,
+    pub companions: S<dyn CompanionState>,
+    pub notice: S<dyn NoticeState>,
+    pub market: S<dyn MarketState>,
+    pub seat: S<dyn SeatState>,
+    pub broker: S<dyn BrokerState>,
+    pub stable: S<dyn HoldingsState>,
+    pub family: S<dyn FamilyState>,
+    pub account: S<dyn AccountState>,
+    pub save: S<dyn SaveState>,
+    pub credits: S<dyn CreditsState>,
+    /// The character creation's step as the chargen session words it.
+    pub chargen: Option<ChargenView>,
+    /// The peers' name points this frame: projected heads, culled for walls and range (`namePoints`).
+    pub names: Vec<NamePoint>,
+    // dfo-ui-systems
+    pub professions: S<dyn ProfState>,
+    /// The gather act under the crosshair (the reticle), each frame.
+    pub act: Option<ActView>,
+    /// Toasts (text, keep) and a banner for the professions' HUD, taken once.
+    pub prof_toasts: Vec<(String, bool)>,
+    pub prof_banner: Option<String>,
+    pub collections: S<dyn CollectionsState>,
+    pub wardrobe: S<dyn WardrobeState>,
+    pub reforge: S<dyn ReforgeState>,
+    pub decor: S<dyn DecorState>,
+    pub rest: S<dyn RestState>,
+    pub bounty: S<dyn BountyState>,
+    pub payday: Option<PaydayNotice>,
+    pub questlines: S<dyn QlJournalState>,
+    pub revenants: S<dyn RevenantsState>,
+    /// The revenants' voice cards, taken once.
+    pub voices: Vec<VoiceEvent>,
+    pub fate: Option<Fate>,
+    pub growth: S<dyn GrowthState>,
+    /// The founding choice's options (chargen's `legacyModelScreen`) and whether the account is online.
+    pub legacy: Option<(Vec<ModelOption>, bool)>,
+    pub succession: Option<Succession>,
+    pub ketch: Option<(KetchView, bool)>,
+    pub warden: Option<(WardenFight, f64)>,
+    pub star_tracker: Option<StarTracker>,
+    pub star_master: Option<StarMaster>,
+    pub remnant: Option<RemnantFight>,
+    pub sd_title: Option<SdTitleCard>,
+    /// The Super dungeon's marks card: the stone, its aspect and the trials.
+    pub sd_marks: Option<(String, SdMark, Vec<SdMark>)>,
+    // dfo-ui-world
+    pub held: S<dyn HeldMapState>,
+    /// The world sheet's ink (`InkModel` from MAPS, CLIMATE, POLITIC and WOODS) and the regions' names by index.
+    pub ink: Option<InkModel>,
+    pub region_names: Vec<String>,
+    pub town: S<dyn TownState>,
+    /// The town the player stands in (the app sets it from the place it loaded).
+    pub town_map: Option<crate::places::TownMap>,
+    /// The dungeon sheet: the revealed plan, the floors, the floor the player is on and the player (plan x, y, yaw).
+    pub plan: Option<DungeonSheet>,
+    pub popup: S<dyn PopupState>,
+    pub pace: S<dyn PaceState>,
+    pub travel_view: Option<ViewFrame>,
+    pub chart: S<dyn EtherChartState>,
+    pub wild: Option<WildFeed>,
+    pub wild_marks: Vec<AlertPoint>,
+    pub naval: S<dyn NavalHudState>,
+    pub plunder: S<dyn PlunderState>,
+    pub yard: S<dyn YardState>,
+    pub fleet: S<dyn FleetState>,
+    pub gate_bar: Option<GateBar>,
+    pub gate_ground: Option<GroundIn>,
+    pub gate_title: Option<GateTitle>,
+    pub gate_marks: Option<MarksCard>,
+    /// The gate banner's words within GATE_BANNER_M of a gate (brass when the gate is the Elite's).
+    pub gate_banner: Option<(String, bool)>,
+    /// The veil's label and its fade.
+    pub veil: Option<(String, f64)>,
+    pub eg_board: S<dyn BoardState>,
+    pub eg_start: S<dyn StartState>,
+    pub eg_panel: Option<PanelModel>,
+    pub eg_recap: Option<Recap>,
+    pub eg_hud: Option<EgHud>,
+    pub spire: Option<SpireHud>,
+    pub eg_fall: Option<Fall>,
+    pub firmament: S<dyn FirmamentState>,
+    pub poi: S<dyn PoiEditorState>,
+    pub library: S<dyn LibraryState>,
+    pub review: S<dyn ReviewState>,
+    pub history: S<dyn HistoryState>,
+    pub uv: S<dyn UvState>,
+}
+
+/// The wild zone map: the mask, its ink, the places named on it, the legend's switches and its words.
+pub struct WildFeed {
+    pub mask: WildMask,
+    pub ink: ZoneInk,
+    pub places: Vec<ZonePlace>,
+    pub legend: Legend,
+    pub words: Box<dyn ZoneWords>,
+}

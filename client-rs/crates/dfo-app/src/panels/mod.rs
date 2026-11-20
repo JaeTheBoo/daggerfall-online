@@ -1,0 +1,693 @@
+//! The DFO windows beyond the classic ones: dfo-ui-social's, dfo-ui-systems' and dfo-ui-world's, opened as the JS
+//! opens them. A key opens its window (Enter the chat, F the social panel, the Professions key, the map keys while the
+//! held map is worn), the world opens a door's window ([`dfo_intent::Player::door`]), and the pages of the Enhanced
+//! pause menu open through [`Panels::open`] (the skin hook). While one is up it takes every key and press, as the
+//! classic screens do; each press goes to the world as an [`Intent`] (mostly [`Intent::Ui`]) and decides nothing.
+//!
+//! The windows read their rows from the [`Feed`]: one state per window, None until the world has said. The HUD's
+//! layers (the party cards, the names, the pickup feed, the loot banners, the professions' toasts and the boss bars)
+//! draw over the world every frame no window covers it ([`hud`]). Gamepads and touch feed the same requests
+//! ([`pads`]).
+
+pub mod feed;
+pub mod heldmap;
+pub mod hud;
+pub mod pads;
+pub mod samples;
+pub mod social;
+pub mod systems;
+pub mod worldui;
+
+use dfo_intent::{Intent, Player, UiAsk};
+use dfo_ui::image::UiImage;
+use dfo_ui::msgbox::BoxRow;
+use dfo_ui::native::{native_metrics, point_to_native};
+use dfo_ui::servicebox::{BoxAnswer, BoxKind, ServiceBox, ServiceBoxes};
+use dfo_ui::text::Font;
+use dfo_ui::{Quads, TexId};
+
+pub use feed::Feed;
+
+use crate::screens::Screen;
+use crate::store::Store;
+
+/// The UI skin (systems/uiSkin.js): the classic windows, or the Enhanced ones. Enhanced Plus is the Enhanced skin's
+/// one dress in the JS; the setting keeps both names for the dfo-ui-enhanced crate. Store key `GUI/Skin`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Skin {
+    /// Departure: the JS starts on the Enhanced skin; this client starts classic until dfo-ui-enhanced lands.
+    #[default]
+    Classic,
+    Enhanced,
+    EnhancedPlus,
+}
+
+impl Skin {
+    pub fn of(store: &Store) -> Skin {
+        match store.get("GUI/Skin", "classic") {
+            "enhanced" => Skin::Enhanced,
+            "enhancedPlus" => Skin::EnhancedPlus,
+            _ => Skin::Classic,
+        }
+    }
+
+    pub fn enhanced(self) -> bool {
+        self != Skin::Classic
+    }
+}
+
+/// Where the Enhanced skins plug in: their own window for one of these (the Enhanced pause menu's pages, its dress
+/// over a window), asked each time a window opens. None keeps this module's own.
+pub trait SkinHook {
+    fn panel(&mut self, skin: Skin, id: PanelId) -> Option<Box<dyn Panel>>;
+}
+
+macro_rules! panel_ids {
+    ($($id:ident = $name:literal,)*) => {
+        /// A DFO window, by the name `--screen` takes.
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+        pub enum PanelId { $($id,)* }
+
+        impl PanelId {
+            pub const NAMES: &'static [(&'static str, PanelId)] = &[$(($name, PanelId::$id),)*];
+
+            pub fn from_name(name: &str) -> Option<PanelId> {
+                PanelId::NAMES.iter().find(|(n, _)| *n == name).map(|(_, p)| *p)
+            }
+
+            pub fn name(self) -> &'static str {
+                match self { $(PanelId::$id => $name,)* }
+            }
+        }
+    };
+}
+
+panel_ids! {
+    Chat = "chat",
+    Social = "social",
+    Companions = "companions",
+    Notice = "notice",
+    Market = "market",
+    Seat = "seat",
+    Broker = "broker",
+    Stable = "stable",
+    Family = "family",
+    Account = "account",
+    Save = "save",
+    Credits = "credits",
+    Chargen = "chargen",
+    Professions = "professions",
+    Collections = "collections",
+    Wardrobe = "wardrobe",
+    Reforge = "reforge",
+    Lift = "lift",
+    Decor = "decor",
+    Rest = "rest",
+    Bounty = "bounty",
+    Payday = "payday",
+    Questlines = "questlines",
+    Revenants = "revenants",
+    Fate = "fate",
+    Growth = "growth",
+    Legacy = "legacy",
+    Succession = "succession",
+    HeldMap = "heldmap",
+    HeldTown = "heldtown",
+    HeldDungeon = "helddungeon",
+    TravelPopup = "travelpopup",
+    Journey = "journey",
+    EtherChart = "etherchart",
+    WildZone = "wildzone",
+    Plunder = "plunder",
+    Yard = "yard",
+    Fleet = "fleet",
+    EgBoard = "egboard",
+    EgStart = "egstart",
+    EgPanel = "egpanel",
+    EgRecap = "egrecap",
+    Firmament = "firmament",
+    PoiEditor = "poieditor",
+    PoiLibrary = "poilibrary",
+    PoiReview = "poireview",
+    PoiHistory = "poihistory",
+    PoiUv = "poiuv",
+}
+
+/// What a window reads while it answers or draws.
+pub struct PCtx<'a> {
+    pub feed: &'a Feed,
+    pub player: &'a Player,
+    pub font: &'a Font,
+    pub boxes: &'a dfo_ui::msgbox::MsgBoxArt,
+    /// The window's size, pixels.
+    pub w: f64,
+    pub h: f64,
+    /// Seconds since the client started.
+    pub now: f64,
+    pub shift: bool,
+    pub skin: Skin,
+}
+
+/// One input as a window takes it: `v` the native 320x200 point (None off the frame), `x`, `y` the window's pixels.
+#[derive(Clone, Copy, Debug)]
+pub enum PEv<'a> {
+    /// A key's down edge (`code` the JS's `e.code`); `ch` the character it types; `own` the key that opened it.
+    Key {
+        code: &'a str,
+        ch: Option<char>,
+        own: bool,
+    },
+    KeyUp(&'a str),
+    Down {
+        v: Option<(f64, f64)>,
+        x: f64,
+        y: f64,
+        right: bool,
+    },
+    Move {
+        v: Option<(f64, f64)>,
+        x: f64,
+        y: f64,
+    },
+    Up {
+        v: Option<(f64, f64)>,
+        x: f64,
+        y: f64,
+        right: bool,
+    },
+    /// The wheel, pixels (positive: down the page), at the pointer.
+    Wheel {
+        dy: f64,
+        x: f64,
+        y: f64,
+    },
+    /// The pointer left the window (a drag ends).
+    Lost,
+}
+
+impl PEv<'_> {
+    /// The wheel's notch, as the page kits take it.
+    fn dir(dy: f64) -> i32 {
+        dy.signum() as i32
+    }
+}
+
+/// What a window's answer asks of the host.
+#[derive(Debug, PartialEq)]
+pub enum Out {
+    None,
+    Close,
+    Send(Intent),
+    SendClose(Intent),
+    /// Another of these windows in its place.
+    Open(PanelId),
+    /// A classic screen in its place (the social panel's Guild tab: the guild window).
+    Classic(Screen),
+    /// Ask for a line of text; the answer comes back to [`Panel::answered`] with `tag`.
+    Field {
+        tag: &'static str,
+        label: String,
+        value: String,
+    },
+    /// Ask Yes or No; Yes comes back to [`Panel::answered`] with `tag`.
+    Confirm {
+        tag: &'static str,
+        rows: Vec<String>,
+    },
+}
+
+/// One DFO window up.
+pub trait Panel {
+    fn id(&self) -> PanelId;
+    fn input(&mut self, ev: PEv, c: &PCtx) -> Out;
+    fn frame(&mut self, _dt: f64, _c: &PCtx) -> Out {
+        Out::None
+    }
+    fn draw(&mut self, q: &mut Quads, c: &PCtx, up: &mut dyn FnMut(&UiImage) -> TexId);
+    fn answered(&mut self, _tag: &'static str, _text: String, _c: &PCtx) -> Out {
+        Out::None
+    }
+}
+
+/// An ARENA2 file by name, any case.
+pub fn arena2_read(name: &str) -> Option<Vec<u8>> {
+    dfo_assets::arena2_path().and_then(|a| crate::screenart::read_arena2(&a, name).ok())
+}
+
+/// ART_PAL.COL, the windows' palette.
+pub fn arena2_palette() -> Option<dfo_assets::palette::DfPalette> {
+    dfo_assets::palette::DfPalette::from_file(&arena2_read("ART_PAL.COL")?, "ART_PAL.COL").ok()
+}
+
+/// A PNG as RGBA.
+pub fn decode_png(path: &std::path::Path) -> Result<UiImage, String> {
+    let file = std::fs::File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let mut dec = png::Decoder::new(std::io::BufReader::new(file));
+    dec.set_transformations(png::Transformations::EXPAND | png::Transformations::ALPHA);
+    let mut r = dec.read_info().map_err(|e| e.to_string())?;
+    let mut buf = vec![0; r.output_buffer_size().ok_or("png size")?];
+    let info = r.next_frame(&mut buf).map_err(|e| e.to_string())?;
+    let rgba = match info.color_type {
+        png::ColorType::Rgba => buf[..info.buffer_size()].to_vec(),
+        png::ColorType::Rgb => {
+            buf[..info.buffer_size()].chunks_exact(3).flat_map(|p| [p[0], p[1], p[2], 255]).collect()
+        }
+        t => return Err(format!("{}: colour type {t:?}", path.display())),
+    };
+    Ok(UiImage { width: info.width, height: info.height, rgba })
+}
+
+/// `screen`'s request `verb` with its arguments.
+pub fn ask(screen: PanelId, verb: &str, args: Vec<String>) -> Intent {
+    Intent::Ui(UiAsk { screen: screen.name().into(), verb: verb.into(), args })
+}
+
+/// A window crate's request as an [`Intent::Ui`]: its variant is the verb, its fields (as the crate prints them,
+/// named ones as `name=value`, strings unquoted) the arguments.
+pub fn req<R: std::fmt::Debug>(screen: PanelId, r: &R) -> Intent {
+    let text = format!("{r:?}");
+    let (verb, rest) = text.split_at(text.find([' ', '(', '{']).unwrap_or(text.len()));
+    let inner = rest.trim().trim_start_matches(['(', '{']).trim_end_matches([')', '}']).trim();
+    ask(screen, verb, split_top(inner).into_iter().map(|a| unquote(&a)).collect())
+}
+
+/// `a, b(c, d), "e, f"` at its top level: `a`, `b(c, d)`, `"e, f"`.
+fn split_top(s: &str) -> Vec<String> {
+    let (mut out, mut cur, mut depth, mut quoted, mut esc) = (Vec::new(), String::new(), 0i32, false, false);
+    for c in s.chars() {
+        match c {
+            _ if esc => esc = false,
+            '\\' if quoted => esc = true,
+            '"' => quoted = !quoted,
+            '(' | '[' | '{' if !quoted => depth += 1,
+            ')' | ']' | '}' if !quoted => depth -= 1,
+            ',' if !quoted && depth == 0 => {
+                out.push(std::mem::take(&mut cur).trim().to_string());
+                continue;
+            }
+            _ => {}
+        }
+        cur.push(c);
+    }
+    if !cur.trim().is_empty() {
+        out.push(cur.trim().to_string());
+    }
+    out
+}
+
+/// `name: "x"` as `name=x`; `"x"` as `x`.
+fn unquote(a: &str) -> String {
+    let (name, v) = match a.split_once(": ") {
+        Some((n, v)) if n.chars().all(|c| c.is_alphanumeric() || c == '_') => (Some(n), v),
+        _ => (None, a),
+    };
+    let v = v.strip_prefix('"').and_then(|v| v.strip_suffix('"')).map_or(v.to_string(), |v| v.replace("\\\"", "\""));
+    name.map_or(v.clone(), |n| format!("{n}={v}"))
+}
+
+/// A [`PCtx`] over the host's own fields (a macro, so the host's other fields stay free to borrow).
+macro_rules! ctx {
+    ($s:ident, $player:expr, $font:expr, $boxes:expr, $skin:expr) => {
+        PCtx {
+            feed: &$s.feed,
+            player: $player,
+            font: $font,
+            boxes: $boxes,
+            w: $s.size.0,
+            h: $s.size.1,
+            now: $s.clock,
+            shift: $s.shift,
+            skin: $skin,
+        }
+    };
+}
+
+/// The DFO windows: the one up, the feed they read, the HUD's layers and the pads.
+pub struct Panels {
+    open: Option<Box<dyn Panel>>,
+    pub feed: Feed,
+    pub hook: Option<Box<dyn SkinHook>>,
+    /// What the windows asked of the world, for the next tick.
+    pub intents: Vec<Intent>,
+    /// A classic screen a window asked for.
+    pub classic: Option<Screen>,
+    pub layers: hud::Layers,
+    pub pads: pads::Pads,
+    /// The world's door last opened, and the one the player closed until the world ends it.
+    door_seen: Option<String>,
+    dismissed: Option<String>,
+    boxes: ServiceBoxes,
+    asks: Vec<(u32, &'static str)>,
+    next_box: u32,
+    /// The window's size at the last draw, pixels.
+    pub size: (f64, f64),
+    clock: f64,
+    /// A Shift key is down (the typed character's case).
+    pub shift: bool,
+}
+
+impl Default for Panels {
+    fn default() -> Self {
+        Panels::new(Feed::default())
+    }
+}
+
+impl Panels {
+    pub fn new(feed: Feed) -> Panels {
+        Panels {
+            open: None,
+            feed,
+            hook: None,
+            intents: Vec::new(),
+            classic: None,
+            layers: hud::Layers::default(),
+            pads: pads::Pads::default(),
+            door_seen: None,
+            dismissed: None,
+            boxes: ServiceBoxes::default(),
+            asks: Vec::new(),
+            next_box: 0,
+            size: (1.0, 1.0),
+            clock: 0.0,
+            shift: false,
+        }
+    }
+
+    pub fn is_open(&self) -> bool {
+        self.open.is_some()
+    }
+
+    pub fn shown(&self) -> Option<PanelId> {
+        self.open.as_ref().map(|p| p.id())
+    }
+
+    /// Open `id` over nothing else; false when the feed has no state for it. The skin hook's own window wins.
+    pub fn open(&mut self, id: PanelId, skin: Skin, player: &Player) -> bool {
+        let made = self.hook.as_mut().and_then(|h| h.panel(skin, id)).or_else(|| self.make(id, player));
+        let Some(p) = made else { return false };
+        if id == PanelId::Chat {
+            self.layers.chat.open = true;
+        }
+        self.open = Some(p);
+        true
+    }
+
+    fn make(&self, id: PanelId, player: &Player) -> Option<Box<dyn Panel>> {
+        social::make(id, &self.feed, player)
+            .or_else(|| systems::make(id, &self.feed, player))
+            .or_else(|| worldui::make(id, &self.feed, player))
+    }
+
+    pub fn close(&mut self) {
+        if let Some(p) = self.open.take() {
+            if p.id() == PanelId::Chat {
+                self.layers.chat.open = false;
+            }
+            // A door's window closed here tells the world, and stays shut until the world opens another.
+            if self.door_seen.as_deref() == Some(p.id().name()) {
+                self.dismissed = self.door_seen.clone();
+                self.intents.push(ask(p.id(), "Close", Vec::new()));
+            }
+        }
+        self.boxes = ServiceBoxes::default();
+        self.asks.clear();
+    }
+
+    /// The window a key opens while nothing is up: the chat on ActivateCursor, the social panel on SocialInteract
+    /// (F with no player in sight), the professions on their key, the held map on the map keys while it is worn (and
+    /// the ether chart on them at sea past the Veil).
+    pub fn opener(actions: &[&str], skin: Skin, store: &Store, past_veil: bool, inside: bool) -> Option<PanelId> {
+        let has = |a: &str| actions.contains(&a);
+        // mapSkin.js heldMapChosen: the Enhanced skin and the Features row's `heldMap` switch, on by default.
+        let held = skin.enhanced() && store.get("UI/HeldMap", "True") == "True";
+        if (has("TravelMap") || has("AutoMap")) && past_veil {
+            return Some(PanelId::EtherChart);
+        }
+        if has("TravelMap") && held {
+            return Some(PanelId::HeldMap);
+        }
+        if has("AutoMap") && held {
+            return Some(if inside { PanelId::HeldDungeon } else { PanelId::HeldTown });
+        }
+        [("ActivateCursor", PanelId::Chat), ("SocialInteract", PanelId::Social), ("Professions", PanelId::Professions)]
+            .into_iter()
+            .find(|(a, _)| has(a))
+            .map(|(_, p)| p)
+    }
+
+    /// The world's door opens its window when nothing is up and the player did not just close it; a door the world
+    /// shuts closes its window.
+    pub fn watch(&mut self, player: &Player, skin: Skin, free: bool) {
+        let door = player.door.clone();
+        if self.dismissed.is_some() && self.dismissed != door {
+            self.dismissed = None;
+        }
+        let shown = self.shown().map(PanelId::name);
+        match door.as_deref().and_then(PanelId::from_name) {
+            Some(id) if free && shown.is_none() && self.dismissed != door => {
+                if self.open(id, skin, player) {
+                    self.door_seen = door;
+                }
+            }
+            None if self.door_seen.is_some() => {
+                if shown == self.door_seen.as_deref() {
+                    self.open = None;
+                }
+                self.door_seen = None;
+            }
+            _ => {}
+        }
+    }
+
+    /// One input for the window up; true when it took it.
+    pub fn input(&mut self, ev: PEv, player: &Player, art: &crate::screenart::ScreenArt, skin: Skin) -> bool {
+        if let PEv::Key { code, .. } | PEv::KeyUp(code) = ev {
+            if code.starts_with("Shift") {
+                self.shift = matches!(ev, PEv::Key { .. });
+            }
+        }
+        if self.open.is_none() {
+            return false;
+        }
+        if !self.boxes.done() {
+            let a = match ev {
+                PEv::Key { code, ch, .. } => self.boxes.key_down(code, ch),
+                PEv::Down { v: Some((x, y)), .. } => self.boxes.click(x, y),
+                _ => None,
+            };
+            if let Some(a) = a {
+                self.boxes.advance(Vec::new());
+                let at = self.asks.iter().position(|(id, _)| *id == a.id);
+                let text = match a.answer {
+                    BoxAnswer::Input(t) => Some(t),
+                    BoxAnswer::Yes => Some(String::new()),
+                    _ => None,
+                };
+                if let (Some(at), Some(text)) = (at, text) {
+                    let (_, tag) = self.asks.remove(at);
+                    let out = {
+                        let c = ctx!(self, player, art.font(), &art.boxes, skin);
+                        let mut p = self.open.take().expect("a window is up");
+                        let out = p.answered(tag, text, &c);
+                        self.open = Some(p);
+                        out
+                    };
+                    self.carry(out, player, skin);
+                }
+            }
+            return true;
+        }
+        let out = if self.shown() == Some(PanelId::Chat) {
+            let c = ctx!(self, player, art.font(), &art.boxes, skin);
+            social::chat_input(&mut self.layers.chat, ev, &c)
+        } else {
+            let c = ctx!(self, player, art.font(), &art.boxes, skin);
+            let mut p = self.open.take().expect("a window is up");
+            let out = p.input(ev, &c);
+            self.open = Some(p);
+            out
+        };
+        self.carry(out, player, skin);
+        true
+    }
+
+    /// A window's answer carried out.
+    fn carry(&mut self, out: Out, player: &Player, skin: Skin) {
+        match out {
+            Out::None => {}
+            Out::Close => self.close(),
+            Out::Send(i) => self.intents.push(i),
+            Out::SendClose(i) => {
+                self.intents.push(i);
+                self.close();
+            }
+            Out::Open(id) => {
+                let door = self.door_seen.take();
+                self.open = None;
+                if !self.open(id, skin, player) {
+                    self.close();
+                }
+                self.door_seen = door;
+            }
+            Out::Classic(s) => {
+                self.open = None;
+                self.classic = Some(s);
+            }
+            Out::Field { tag, label, value } => self.ask(tag, label, value),
+            Out::Confirm { tag, rows } => {
+                self.next_box += 1;
+                let rows = rows.into_iter().map(BoxRow::centred).collect();
+                self.boxes.push_behind(ServiceBox { id: self.next_box, rows, kind: BoxKind::YesNo, own_escape: false });
+                self.asks.push((self.next_box, tag));
+            }
+        }
+    }
+
+    fn ask(&mut self, tag: &'static str, label: String, value: String) {
+        self.next_box += 1;
+        let kind = BoxKind::Field { label: label.clone(), numeric: false, max: 200, value };
+        let rows = vec![BoxRow::centred(label)];
+        self.boxes.push_behind(ServiceBox { id: self.next_box, rows, kind, own_escape: false });
+        self.asks.push((self.next_box, tag));
+    }
+
+    /// Once a frame: the windows' clocks.
+    pub fn frame(&mut self, dt: f64, player: &Player, art: Option<&crate::screenart::ScreenArt>, skin: Skin) {
+        self.clock += dt;
+        let Some(art) = art else { return };
+        if self.open.is_some() {
+            let out = {
+                let c = ctx!(self, player, art.font(), &art.boxes, skin);
+                let mut p = self.open.take().expect("a window is up");
+                let out = p.frame(dt, &c);
+                self.open = Some(p);
+                out
+            };
+            self.carry(out, player, skin);
+        }
+    }
+
+    /// The native point of window pixels `(x, y)` at the last draw's size.
+    pub fn native(&self, x: f64, y: f64) -> Option<(f64, f64)> {
+        point_to_native(native_metrics(self.size.0, self.size.1), x, y)
+    }
+
+    /// Draw over `target` (`w` x `h`): the HUD's layers when `hud` (no window covers the HUD), then the window up and
+    /// its boxes.
+    #[allow(clippy::too_many_arguments)]
+    pub fn draw(
+        &mut self,
+        gpu: &dfo_render::Gpu,
+        target: &dfo_render::wgpu::TextureView,
+        (w, h): (u32, u32),
+        player: &Player,
+        art: &mut crate::screenart::ScreenArt,
+        skin: Skin,
+        hud: bool,
+    ) {
+        self.size = (w as f64, h as f64);
+        let mut q = Quads::new();
+        let crate::screenart::ScreenArt { ui, fonts, boxes, .. } = art;
+        let font = &fonts[3];
+        let mut up = |img: &UiImage| ui.upload(gpu, img.width, img.height, &img.rgba);
+        let mut open = self.open.take();
+        {
+            let c = ctx!(self, player, font, boxes, skin);
+            // The open chat is the layers' own panel: the HUD stays under it, as the JS chat leaves the world up.
+            if hud && open.as_ref().is_none_or(|p| p.id() == PanelId::Chat) {
+                self.layers.draw(&mut q, &c, &mut up);
+            }
+            if let Some(p) = open.as_mut() {
+                p.draw(&mut q, &c, &mut up);
+            }
+        }
+        self.open = open;
+        if self.open.is_some() {
+            self.boxes.draw(&mut q, native_metrics(self.size.0, self.size.1), font, Some(boxes));
+        }
+        if !q.is_empty() {
+            ui.draw(gpu, target, w, h, &q, None);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_request_is_its_verb_and_fields() {
+        #[derive(Debug)]
+        #[allow(dead_code)]
+        enum R {
+            Close,
+            Take(String),
+            Buy { row: usize, units: u32 },
+            Send { tab: String, text: String },
+        }
+        let a = |r: R| match req(PanelId::Market, &r) {
+            Intent::Ui(a) => (a.verb, a.args),
+            _ => unreachable!(),
+        };
+        assert_eq!(a(R::Close), ("Close".into(), vec![]));
+        assert_eq!(a(R::Take("w-1".into())), ("Take".into(), vec!["w-1".to_string()]));
+        assert_eq!(a(R::Buy { row: 2, units: 5 }), ("Buy".into(), vec!["row=2".to_string(), "units=5".to_string()]));
+        let said = a(R::Send { tab: "say".into(), text: "hi, \"you\"".into() });
+        assert_eq!(said.1, ["tab=say", "text=hi, \"you\""]);
+    }
+
+    #[test]
+    fn every_window_has_its_own_name() {
+        for (n, id) in PanelId::NAMES {
+            assert_eq!(PanelId::from_name(n), Some(*id));
+            assert_eq!(id.name(), *n);
+            assert!(Screen::from_name(n).is_none(), "{n} is a classic screen's name too");
+        }
+    }
+
+    #[test]
+    fn the_keys_open_the_windows_the_js_opens() {
+        let mut store = Store::open(None);
+        let o = |a: &str, skin, store: &Store, veil, inside| Panels::opener(&[a], skin, store, veil, inside);
+        assert_eq!(o("ActivateCursor", Skin::Classic, &store, false, false), Some(PanelId::Chat));
+        assert_eq!(o("SocialInteract", Skin::Classic, &store, false, false), Some(PanelId::Social));
+        assert_eq!(o("Professions", Skin::Classic, &store, false, false), Some(PanelId::Professions));
+        // The held map is worn only under the Enhanced skins, while its switch is on.
+        assert_eq!(o("TravelMap", Skin::Classic, &store, false, false), None);
+        assert_eq!(o("TravelMap", Skin::Enhanced, &store, false, false), Some(PanelId::HeldMap));
+        assert_eq!(o("AutoMap", Skin::EnhancedPlus, &store, false, true), Some(PanelId::HeldDungeon));
+        assert_eq!(o("AutoMap", Skin::Enhanced, &store, false, false), Some(PanelId::HeldTown));
+        store.set("UI/HeldMap", "False".into());
+        assert_eq!(o("TravelMap", Skin::Enhanced, &store, false, false), None);
+        // Past the Veil the map keys open the ether chart, whatever the skin.
+        assert_eq!(o("AutoMap", Skin::Classic, &store, true, false), Some(PanelId::EtherChart));
+    }
+
+    #[test]
+    fn a_door_opens_its_window_until_the_player_closes_it() {
+        let feed = Feed { social: Some(Box::new(samples::social_a::Hub)), ..Feed::default() };
+        let mut p = Panels::new(feed);
+        let mut player = Player { door: Some("social".into()), ..Player::default() };
+        // A classic screen up: the door waits.
+        p.watch(&player, Skin::Classic, false);
+        assert_eq!(p.shown(), None);
+        p.watch(&player, Skin::Classic, true);
+        assert_eq!(p.shown(), Some(PanelId::Social));
+        // Closed by the player: the world is told, and the same door does not open it again.
+        p.close();
+        assert!(matches!(p.intents.as_slice(), [Intent::Ui(a)] if a.screen == "social" && a.verb == "Close"));
+        p.watch(&player, Skin::Classic, true);
+        assert_eq!(p.shown(), None);
+        // The world ends the door, then opens it again: the window opens again.
+        player.door = None;
+        p.watch(&player, Skin::Classic, true);
+        player.door = Some("social".into());
+        p.watch(&player, Skin::Classic, true);
+        assert_eq!(p.shown(), Some(PanelId::Social));
+        // A window with no state does not open.
+        player.door = Some("market".into());
+        let mut q = Panels::default();
+        q.watch(&player, Skin::Classic, true);
+        assert_eq!(q.shown(), None);
+    }
+}

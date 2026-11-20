@@ -21,6 +21,7 @@ use crate::audio::Audio;
 use crate::hud::HudLayer;
 use crate::input::Input;
 use crate::outdoor::{sea_y, sky_pick, Outdoor};
+use crate::panels::{PEv, Panels, Skin};
 use crate::places::{self, Kind, Loaded};
 use crate::rate::{Rate, HUD_STATUS_HZ, LIGHTS_HZ, MOBILES_HZ};
 use crate::screenart::ScreenArt;
@@ -45,6 +46,10 @@ pub struct Client {
     pub input: Input,
     /// The classic screens over the world: while one is up it takes the keys and clicks.
     pub screens: Screens,
+    /// The DFO windows and the HUD's layers over the world, and the pad and touch layers.
+    pub panels: Panels,
+    /// The pointer's last window point (the wheel turns what is under it).
+    pointer_at: (f64, f64),
     /// A screen was up at the last look.
     screen_up: bool,
     /// The place drawn now; `Some(None)` is the demo scene.
@@ -103,7 +108,9 @@ impl Client {
             arena2,
             input: Input::new(0.0, 0.0),
             screens: Screens::new(art, crate::store::config_dir().as_deref()),
+            panels: Panels::default(),
             screen_up: false,
+            pointer_at: (0.0, 0.0),
             shown: None,
             loaded: None,
             scene: SceneData::default(),
@@ -157,6 +164,7 @@ impl Client {
         // A new place starts above water: the last place's swim state must not tint it.
         self.outdoor.leave_water();
         self.screens.set_town(loaded.town.clone());
+        self.panels.feed.town_map = loaded.town.clone();
         self.scene = std::mem::take(&mut loaded.scene);
         self.renderer.load_scene(gpu, &self.scene)?;
         // load_scene keeps the last place's water: the new place's goes up in its stead.
@@ -268,9 +276,12 @@ impl Client {
     pub fn frame(&mut self, gpu: &Gpu, dt: f64) -> Result<(), String> {
         let dt = if dt.is_finite() { dt.clamp(0.0, MAX_DT) } else { 0.0 };
         self.clock_ms += dt * 1000.0;
-        for i in self.screens.intents.drain(..) {
+        for i in self.screens.intents.drain(..).chain(self.panels.intents.drain(..)) {
             self.input.push(i);
         }
+        let overlay = self.screens.is_open() || self.panels.is_open();
+        let asks = self.panels.pads.tick(dt, &self.screens.bindings, overlay, self.panel_size());
+        self.pad_requests(asks);
         if std::mem::take(&mut self.screens.settings_changed) {
             use dfo_ui::menu::PauseState;
             let s = &self.screens.store;
@@ -294,6 +305,7 @@ impl Client {
         self.place_camera();
         self.screens.watch(&Ctx::of(&*self.source));
         self.screens.frame(dt, &Ctx::of(&*self.source));
+        self.panels_frame(dt);
         if let Some(h) = &mut self.hud {
             h.tracker = self.source.player().and_then(|p| p.tracker.as_ref()).map(crate::hud::tracker_frame);
             if !self.screens.is_open() {
@@ -325,6 +337,10 @@ impl Client {
                         eprintln!("dfo-app: the book {name} did not open ({e})");
                     }
                 }
+                Event::Pickup(list) => self.panels.layers.pickup(&list, self.clock_ms),
+                Event::Loot(list) => self.panels.layers.loot(&list),
+                Event::Honour { aura, key } => self.panels.layers.honour(aura, &key),
+                Event::Said { id, text } => self.panels.layers.said(&id, &text, self.clock_ms),
             }
         }
 
@@ -399,12 +415,179 @@ impl Client {
         }
         let ctx = Ctx::of(&*self.source);
         self.screens.draw(gpu, target, (width, height), &ctx, &self.scene);
+        // The DFO windows and the HUD's layers stand over the world and its HUD; a classic window covers them.
+        if !self.screens.is_open() {
+            let skin = Skin::of(&self.screens.store);
+            if let Some(art) = self.screens.art.as_mut() {
+                self.panels.draw(gpu, target, (width, height), ctx.player, art, skin, true);
+            }
+        }
+    }
+
+    /// Once a frame: the world's door, the window's clock, the HUD layers' feed, and a classic screen a window asked
+    /// for.
+    fn panels_frame(&mut self, dt: f64) {
+        let skin = Skin::of(&self.screens.store);
+        let player = Ctx::of(&*self.source).player;
+        let free = !self.screens.is_open();
+        self.panels.watch(player, skin, free);
+        self.panels.frame(dt, player, self.screens.art.as_ref(), skin);
+        let covered = !free || self.panels.is_open();
+        self.panels.layers.frame(dt, &mut self.panels.feed, covered);
+        // shortcut: the loot banners' fanfare and chime are synthesised in the JS; no DAGGER.SND id stands in yet.
+        self.panels.layers.sounds.clear();
+        if let Some(s) = self.panels.classic.take() {
+            self.screens.open(s, &Ctx::of(&*self.source));
+        }
+    }
+
+    fn panel_size(&self) -> (u32, u32) {
+        (self.panels.size.0 as u32, self.panels.size.1 as u32)
+    }
+
+    /// Where the player stands for the map keys: at sea past the Veil, and inside a dungeon.
+    fn spot(&self) -> (bool, bool) {
+        let place = self.source.view().place.as_ref();
+        let veil = place.and_then(Place::pixel).is_some_and(|(x, y)| dfo_terrain::ether::in_ether(x, y));
+        (veil, matches!(place, Some(Place::Dungeon { .. })))
+    }
+
+    /// The DFO window a set of actions opens while nothing is up.
+    fn panel_opener(&self, actions: &[&str]) -> Option<crate::panels::PanelId> {
+        let (veil, inside) = self.spot();
+        Panels::opener(actions, Skin::of(&self.screens.store), &self.screens.store, veil, inside)
+    }
+
+    /// A key for the DFO windows while no classic screen is up: the window up takes it, or it opens one. A window
+    /// that does not open (the world has not said its state) leaves the key to the classic screens.
+    fn panel_key(&mut self, code: winit::keyboard::KeyCode, down: bool, repeat: bool) -> bool {
+        if self.screens.is_open() {
+            return false;
+        }
+        let name = format!("{code:?}");
+        let opens = self.panel_opener(&self.screens.bindings.actions(crate::input::Button::Key(code)));
+        let skin = Skin::of(&self.screens.store);
+        let player = Ctx::of(&*self.source).player;
+        if !self.panels.is_open() {
+            return down && !repeat && opens.is_some_and(|id| self.panels.open(id, skin, player));
+        }
+        let Some(art) = self.screens.art.as_ref() else { return true };
+        let ev = if down {
+            let ch = crate::screens::typed(&name, self.panels.shift);
+            PEv::Key { code: &name, ch, own: !repeat && opens.is_some() && opens == self.panels.shown() }
+        } else {
+            PEv::KeyUp(&name)
+        };
+        self.panels.input(ev, player, art, skin);
+        true
+    }
+
+    /// A pointer event for the DFO window up (none while a classic screen is up); true when it took it.
+    fn panel_pointer(&mut self, ev: impl FnOnce(Option<(f64, f64)>) -> PEv<'static>, x: f64, y: f64) -> bool {
+        if self.screens.is_open() || !self.panels.is_open() {
+            return false;
+        }
+        let Some(art) = self.screens.art.as_ref() else { return false };
+        let skin = Skin::of(&self.screens.store);
+        let ev = ev(self.panels.native(x, y));
+        self.panels.input(ev, Ctx::of(&*self.source).player, art, skin)
+    }
+
+    /// The pointer left the window: a drag in a window ends.
+    pub fn pointer_lost(&mut self) {
+        let (x, y) = self.pointer_at;
+        self.panel_pointer(|_| PEv::Lost, x, y);
+    }
+
+    /// A DFO window or a classic screen is up (the mouse is free while one is).
+    pub fn covered(&self) -> bool {
+        self.screens.is_open() || self.panels.is_open()
+    }
+
+    /// The offline samples in every window's feed (the viewer's stand-in for the world's books).
+    pub fn sample_feed(&mut self, gpu: &Gpu) {
+        let Some(art) = self.screens.art.as_mut() else { return };
+        let ui = &mut art.ui;
+        let town_map = self.panels.feed.town_map.take();
+        self.panels.feed = crate::panels::samples::feed(&mut |i| ui.upload(gpu, i.width, i.height, &i.rgba));
+        // The town the player stands in is the place's own, not a sample.
+        self.panels.feed.town_map = town_map;
+    }
+
+    /// The pad's and touch's requests, answered the way the keyboard's and mouse's are.
+    fn pad_requests(&mut self, asks: Vec<dfo_ui_systems::input::InputRequest>) {
+        use dfo_ui_systems::input::{InputRequest as R, PointerPhase};
+        for r in asks {
+            match r {
+                R::KeyDown(code) => self.pad_key(&code, true),
+                R::KeyUp(code) => self.pad_key(&code, false),
+                R::PadAction(action) => self.pad_action(&action),
+                R::Look { dx, dy } => self.input.mouse(dx, dy),
+                R::Pointer { phase, x, y, button, .. } => match phase {
+                    PointerPhase::Down => {
+                        self.click(x, y, button == 2);
+                    }
+                    PointerPhase::Up => self.release(x, y, button == 2),
+                    _ => self.pointer(x, y),
+                },
+                R::Scroll { step, .. } => self.wheel(step as f64),
+                R::Tap { .. } | R::Attack { .. } => self.input.push(dfo_intent::Intent::Attack),
+                // shortcut: the crossbar, haptics, the pad cursor's draw and focus steps have no host here yet; wire
+                // them with the Enhanced Plus controller layer.
+                _ => {}
+            }
+        }
+    }
+
+    /// A pad's synthetic key on a binding code: it opens a window as its key would, else it holds its actions.
+    fn pad_key(&mut self, code: &str, down: bool) {
+        if down && !self.screens.is_open() && !self.panels.is_open() {
+            let actions = self.screens.bindings.code_actions(code);
+            let panel = self.panel_opener(&actions);
+            let screen = crate::screens::OPENERS.iter().find(|(a, _)| actions.contains(a)).map(|(_, s)| *s);
+            let skin = Skin::of(&self.screens.store);
+            if panel.is_some_and(|id| self.panels.open(id, skin, Ctx::of(&*self.source).player)) {
+                return;
+            }
+            if let Some(s) = screen {
+                self.screens.open(s, &Ctx::of(&*self.source));
+                self.screens_up();
+                return;
+            }
+        }
+        self.input.code(&self.screens.bindings, code, down);
+    }
+
+    /// An action the pad presses by its own door (a share, or an action on no key).
+    fn pad_action(&mut self, action: &str) {
+        let skin = Skin::of(&self.screens.store);
+        let player = Ctx::of(&*self.source).player;
+        if self.screens.is_open() || self.panels.is_open() {
+            return;
+        }
+        if let Some(id) = self.panel_opener(&[action]) {
+            self.panels.open(id, skin, player);
+        } else if let Some(i) = crate::input::action_of(action).and_then(|a| match a {
+            crate::input::Action::Press(i) => Some(i),
+            _ => None,
+        }) {
+            self.input.push(i);
+        }
+    }
+
+    /// A finger on a touch screen: `phase` 0 start, 1 move, 2 end, 3 cancel, at window pixels.
+    pub fn touch(&mut self, phase: u8, id: u64, x: f64, y: f64) {
+        let paused = self.screens.is_open() || self.panels.is_open();
+        let size = self.panel_size();
+        let asks =
+            self.panels.pads.touch(&self.screens.bindings, phase, id as i64, (x, y), self.clock_ms, paused, size);
+        self.pad_requests(asks);
     }
 
     /// A key went down or up: a screen's if one is up or the key opens one, else the game's. True when a screen took
     /// it.
     pub fn key(&mut self, code: winit::keyboard::KeyCode, down: bool, repeat: bool) -> bool {
-        let taken = self.screens.key(code, down, repeat, &Ctx::of(&*self.source));
+        let taken = self.panel_key(code, down, repeat) || self.screens.key(code, down, repeat, &Ctx::of(&*self.source));
         // A release always reaches the game, so a key held as a screen opened is not left down.
         if !repeat && (!taken || !down) {
             self.input.button(&self.screens.bindings, crate::input::Button::Key(code), down);
@@ -424,6 +607,9 @@ impl Client {
 
     /// A press at window pixels, for the screen that is up. True when a screen took it.
     pub fn click(&mut self, x: f64, y: f64, right: bool) -> bool {
+        if self.panel_pointer(|v| PEv::Down { v, x, y, right }, x, y) {
+            return true;
+        }
         self.screens.click(x, y, right, &Ctx::of(&*self.source))
     }
 
@@ -434,16 +620,28 @@ impl Client {
 
     /// A press let go, for the screen that is up.
     pub fn release(&mut self, x: f64, y: f64, right: bool) {
+        if self.panel_pointer(|v| PEv::Up { v, x, y, right }, x, y) {
+            return;
+        }
         self.screens.release(x, y, right, &Ctx::of(&*self.source));
     }
 
     /// The pointer moved, for the screen that is up.
     pub fn pointer(&mut self, x: f64, y: f64) {
+        self.pointer_at = (x, y);
+        if self.panel_pointer(|v| PEv::Move { v, x, y }, x, y) {
+            return;
+        }
         self.screens.pointer(x, y, &Ctx::of(&*self.source));
     }
 
     /// The wheel turned (positive: down), for the screen that is up.
     pub fn wheel(&mut self, dy: f64) {
+        let (x, y) = self.pointer_at;
+        // The page kits scroll by pixels; a notch is the browser's 40.
+        if self.panel_pointer(|_| PEv::Wheel { dy: dy * 40.0, x, y }, x, y) {
+            return;
+        }
         self.screens.wheel(dy, &Ctx::of(&*self.source));
     }
 }
@@ -802,5 +1000,24 @@ mod tests {
         assert!((c.cam.eye[2] - 1.5).abs() < 1e-5, "half way between the last two ticks: {}", c.cam.eye[2]);
         c.frame(&gpu, TICK * 0.75).unwrap();
         assert!((c.cam.eye[2] - 2.25).abs() < 1e-5, "a quarter of the way to the next tick: {}", c.cam.eye[2]);
+    }
+
+    #[test]
+    fn the_dfo_windows_open_on_their_keys_over_the_game() {
+        use crate::panels::{samples, PanelId};
+        use winit::keyboard::KeyCode as K;
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let Some((gpu, mut c, ticks)) = client_at(Some(a), None, None) else { return };
+        c.frame(&gpu, 0.0).unwrap();
+        c.panels.feed.social = Some(Box::new(samples::social_a::Hub));
+        // F with no player in sight: the social panel, not the guild window; the game does not see the press.
+        assert!(c.key(K::KeyF, true, false));
+        assert_eq!((c.panels.shown(), c.screens.shown()), (Some(PanelId::Social), None));
+        assert!(c.covered());
+        // While it is up the window takes the keys: W does not walk.
+        c.key(K::KeyW, true, false);
+        c.frame(&gpu, TICK).unwrap();
+        assert!(!ticks.lock().unwrap().iter().any(|t| held_forward(t)), "no walk");
+        c.key(K::KeyW, false, false);
     }
 }

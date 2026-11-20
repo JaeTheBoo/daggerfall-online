@@ -1,0 +1,191 @@
+//! The HUD's DFO layers, drawn over the world each frame no window covers it: the chat's peek and the letters'
+//! toast, the party cards, the names over the peers, the pickup feed, the loot banners, the professions' toasts and
+//! reticle, the revenants' voice cards, the Super dungeon's, the starfall's and the ketch's cards and bars, the
+//! travel view's marks, the wild marks, the helm's readout, the gate's bars and cards and the Elite Breach's HUD.
+
+use dfo_intent::{LootArrival, Pickup};
+use dfo_ui::image::UiImage;
+use dfo_ui::native::native_metrics;
+use dfo_ui::{Quads, TexId};
+use dfo_ui_social::chat::ChatPanel;
+use dfo_ui_social::loot_banner::{honour_entry, BannerEntry, BannerSound, LootBanners};
+use dfo_ui_social::names::{HeardLine, NameLayer};
+use dfo_ui_social::party::draw_party;
+use dfo_ui_social::pickup::{FeedBand, PickupEntry, PickupFeed, Rarity};
+use dfo_ui_social::social::SocialPanel;
+use dfo_ui_systems::professions::hud::ProfHud;
+use dfo_ui_systems::professions::reticle::draw_reticle;
+use dfo_ui_systems::revenant::RevenantCards;
+use dfo_ui_systems::{ketch, starfall, superdungeon as sd};
+use dfo_ui_world::elitegates as eg;
+use dfo_ui_world::gate;
+use dfo_ui_world::naval::hud as naval;
+use dfo_ui_world::travel::view::TravelViewHud;
+use dfo_ui_world::wild::marks::draw_wild_marks;
+
+use super::PCtx;
+
+#[derive(Default)]
+pub struct Layers {
+    /// The chat panel: open it takes the input (the Chat window), shut its peek draws here.
+    pub chat: ChatPanel,
+    /// The social panel's toast (a new letter) while the panel is shut.
+    toast: SocialPanel,
+    pub names: NameLayer,
+    pub pickups: PickupFeed,
+    pub banners: LootBanners,
+    pub prof: ProfHud,
+    pub voices: RevenantCards,
+    travel: TravelViewHud,
+    spire: eg::SpireHudView,
+    /// The last frame's step, ms, for the banners' clock.
+    dt_ms: f64,
+    /// The banners' landing sounds this frame.
+    pub sounds: Vec<BannerSound>,
+}
+
+impl Layers {
+    /// The world's pickups: the feed's cards.
+    pub fn pickup(&mut self, list: &[Pickup], now_ms: f64) {
+        let entry = |p: &Pickup| {
+            if p.gold {
+                PickupEntry::gold(p.count)
+            } else {
+                PickupEntry::item(&p.name, p.rarity.as_deref().and_then(Rarity::from_key), p.count)
+            }
+        };
+        self.pickups.push(list.iter().map(entry).collect(), now_ms);
+    }
+
+    /// New pieces for the loot banner; a rarity it does not know is no banner.
+    pub fn loot(&mut self, list: &[LootArrival]) {
+        let entry = |a: &LootArrival| {
+            let tier = Rarity::from_key(&a.tier)?;
+            Some(BannerEntry::item(&a.key, tier, &a.name, &a.kicker, &a.sub, a.count))
+        };
+        self.banners.queue.push(list.iter().filter_map(entry).collect());
+    }
+
+    /// An honour won: its banner.
+    pub fn honour(&mut self, aura: bool, key: &str) {
+        self.banners.queue.push(honour_entry(aura, key).into_iter().collect());
+    }
+
+    /// A line said near the player: a bubble over the speaker.
+    pub fn said(&mut self, id: &str, text: &str, now_ms: f64) {
+        self.names.hear(&HeardLine { id: id.into(), text: text.into(), at: now_ms, ..HeardLine::default() });
+    }
+
+    /// Once a frame: the clocks, and what the feed hands over once (toasts, a banner, voice cards).
+    pub fn frame(&mut self, dt: f64, feed: &mut super::Feed, covered: bool) {
+        self.dt_ms = dt * 1000.0;
+        for (text, keep) in feed.prof_toasts.drain(..) {
+            self.prof.toast(&text, keep);
+        }
+        if let Some(b) = feed.prof_banner.take() {
+            self.prof.banner(&b);
+        }
+        for v in feed.voices.drain(..) {
+            self.voices.show(v, false);
+        }
+        self.prof.frame(dt);
+        self.voices.tick(self.dt_ms, covered);
+        if let Some(s) = feed.chat.as_deref() {
+            self.chat.follow(s);
+        }
+    }
+
+    pub fn draw(&mut self, q: &mut Quads, c: &PCtx, up: &mut dyn FnMut(&UiImage) -> TexId) {
+        let (w, h, font, f) = (c.w, c.h, c.font, c.feed);
+        let s = native_metrics(w, h).s;
+        let now_ms = c.now * 1000.0;
+        if let Some(p) = f.party.as_deref() {
+            draw_party(q, p, font, w, false);
+        }
+        let color = |id: &str| f.social.as_deref().and_then(|_| f.chat.as_deref()?.name_color(id));
+        self.names.draw(q, font, &f.names, now_ms, s, &color);
+        // The feed stands between the crosshair's plaque and the HUD's foot.
+        // shortcut: the band's edges are fixed shares of the window; the JS reads its crosshair plaque and HUD block.
+        let band = FeedBand { centre_x: w / 2.0, base: h * 0.58, upper: h * 0.5 + 12.0 * s, lower: h - 40.0 * s };
+        self.pickups.draw(q, font, band, now_ms, s);
+        let held = |_: &BannerEntry| true;
+        if let Some(sound) = self.banners.frame(q, font, self.dt_ms, w, h, s, None, &held) {
+            self.sounds.push(sound);
+        }
+        if let Some(chat) = f.chat.as_deref() {
+            self.chat.draw(q, chat, font, w, h);
+        }
+        if let (Some(social), Some(mail)) = (f.social.as_deref(), f.mail.as_deref()) {
+            if mail.unread() > 0 {
+                self.toast.draw_toast(q, social, w, h, font);
+            }
+        }
+        self.prof.draw(q, w, h, s, font);
+        if let Some(a) = &f.act {
+            draw_reticle(q, a, w / 2.0, h / 2.0, s, h, font, None);
+        }
+        self.voices.draw(q, w, h, font);
+        let mut top = 0.0;
+        if let Some((v, carrying)) = &f.ketch {
+            let r = ketch::draw_ketch_hud(q, &ketch::ketch_hud_model(v, *carrying), w, h, font);
+            top = r[1] + r[3];
+        }
+        if let Some(t) = &f.star_tracker {
+            starfall::draw_star_tracker(q, t, top, w, h, font);
+        }
+        let bar = f
+            .warden
+            .as_ref()
+            .and_then(|(ws, end)| ketch::warden_bar_model(ws, now_ms, *end))
+            .or_else(|| f.star_master.as_ref().map(|b| starfall::star_bar_model(b, now_ms)))
+            .or_else(|| f.remnant.as_ref().and_then(|r| sd::remnant_bar_model(r, now_ms)));
+        if let Some(b) = bar {
+            sd::draw_boss_bar(q, &b, w, h, font);
+        }
+        if let Some(card) = &f.sd_title {
+            sd::draw_title_card(q, card, w, h, font);
+        }
+        if let Some((stone, aspect, trials)) = &f.sd_marks {
+            sd::draw_marks_card(q, stone, aspect, trials, w, h, font);
+        }
+        if let Some(view) = &f.travel_view {
+            self.travel.draw(q, view, w, h, native_metrics(w, h), font);
+        }
+        draw_wild_marks(q, font, &f.wild_marks, false, s);
+        if let Some(n) = f.naval.as_deref() {
+            if let Some(m) = n.model() {
+                let text = naval::naval_hud_text(&m, &naval::Keys::default(), false);
+                naval::draw_naval_hud(q, font, &text, naval::HudView { w, h, scale: s });
+            }
+        }
+        let gh = gate::Hud::new(w, h);
+        if let Some((text, brass)) = &f.gate_banner {
+            gate::draw_gate_banner(q, font, gh, text, *brass);
+        }
+        if let Some(b) = &f.gate_bar {
+            gate::draw_boss_bar(q, font, gh, b);
+        }
+        if let Some(v) = f.gate_ground.as_ref().and_then(gate::ground_view_model) {
+            gate::draw_ground_view(q, font, gh, &v);
+        }
+        if let Some(t) = &f.gate_title {
+            gate::draw_title_card(q, font, gh, t);
+        }
+        if let Some(m) = &f.gate_marks {
+            gate::draw_marks_card(q, font, gh, m);
+        }
+        if let Some((label, k)) = &f.veil {
+            gate::draw_veil_label(q, font, gh, label, *k);
+        }
+        if let Some(m) = &f.eg_hud {
+            eg::draw_eg_hud(q, font, gh, m);
+        }
+        if let Some(m) = &f.spire {
+            self.spire.draw(q, font, gh, m);
+        }
+        if let Some(m) = f.eg_fall.as_ref().and_then(|fall| eg::eg_fall_model(fall, now_ms, false)) {
+            eg::draw_eg_fall(q, font, gh, &m);
+        }
+        let _ = up;
+    }
+}
