@@ -6,6 +6,7 @@ pub mod aurum_cache;
 pub mod boat;
 pub mod cache_proof;
 pub mod canon;
+pub mod cell_tree;
 pub mod chat;
 pub mod crew_sign;
 pub mod foe_bounds;
