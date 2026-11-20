@@ -128,6 +128,10 @@ fn cases(name: &str) -> Vec<Value> {
         .unwrap_or_else(|e| panic!("{p}: {e} (run node conformance/arena-arena.fixture.mjs)"));
     serde_json::from_str::<Vec<Value>>(&t).expect("fixture json")
 }
+/// The calls whose fixture holds a case the JS throws on (a board with no rows) where the port answers instead,
+/// and the most such cases one file may hold.
+const JS_THROWS: [&str; 1] = ["boardsPageOnline"];
+const JS_THROWS_MAX: usize = 1;
 fn run(name: &str, mut call: impl FnMut(&str, &[Value]) -> Option<Value>) {
     let list = cases(name);
     let mut bad = Vec::new();
@@ -140,6 +144,7 @@ fn run(name: &str, mut call: impl FnMut(&str, &[Value]) -> Option<Value>) {
         n += 1;
         // the JS throws on this input; the port answers without panicking, which is all there is to compare
         if c["out"].get("$throw").is_some() && rs.get("$throw").is_none() {
+            assert!(JS_THROWS.contains(&fname), "{name}: the JS throws on a {fname} case no one has looked at");
             thrown += 1;
             continue;
         }
@@ -154,7 +159,7 @@ fn run(name: &str, mut call: impl FnMut(&str, &[Value]) -> Option<Value>) {
         bad.iter().take(6).cloned().collect::<Vec<_>>().join("\n")
     );
     assert!(n > 0, "{name}: no cases");
-    assert!(thrown * 20 <= n, "{name}: {thrown} of {n} cases are JS throws");
+    assert!(thrown <= JS_THROWS_MAX, "{name}: {thrown} of {n} cases are JS throws");
 }
 
 /// The fixture's stub of Daggerfall's name generator: its seed, bank and gender.

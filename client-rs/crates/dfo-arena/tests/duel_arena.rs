@@ -295,15 +295,18 @@ fn link() {
         assert_eq!(json!([fx(at[0]), fx(at[1])]), x["at"], "{x}");
         assert_eq!(walk_done(&walk, now, off), x["done"], "{x}");
     }
-    let mut checked = 0;
+    let (mut checked, mut passed) = (0, 0);
     for x in f["verdicts"].as_array().unwrap() {
         let w = if x[0].is_null() { None } else { valid_arena_out(&denorm(&x[0])) };
+        assert_eq!(w.is_some(), x[2] == json!(true), "the validator parts from the JS on {x}");
         if w.is_none() && !x[0].is_null() {
-            continue; // a partial word the validator never lets through
+            continue; // a partial word the validator never lets through: its verdict has no typed form
         }
         assert_eq!(opt(verdict_of_word(w.as_ref())), norm(x[1].clone()), "{x}");
         checked += 1;
+        passed += usize::from(x[2] == json!(true) || x[0].is_null());
     }
+    assert_eq!(checked, passed);
     assert!(checked >= 5, "{checked}");
 }
 

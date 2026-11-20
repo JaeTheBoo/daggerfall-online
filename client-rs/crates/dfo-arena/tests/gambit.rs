@@ -77,13 +77,16 @@ fn canon(v: &Value) -> String {
         }
         Value::String(s) => serde_json::to_string(s).unwrap(),
         Value::Array(a) => format!("[{}]", a.iter().map(canon).collect::<Vec<_>>().join(",")),
-        Value::Object(o) => format!(
-            "{{{}}}",
-            o.iter()
-                .map(|(k, v)| format!("{}:{}", serde_json::to_string(k).unwrap(), canon(v)))
-                .collect::<Vec<_>>()
-                .join(",")
-        ),
+        Value::Object(o) => {
+            // The fixture sorts keys as JS's sort() does (UTF-16 units); serde_json may keep insertion order.
+            let mut keys: Vec<&String> = o.keys().collect();
+            keys.sort_by(|x, y| x.encode_utf16().cmp(y.encode_utf16()));
+            let body: Vec<String> = keys
+                .iter()
+                .map(|k| format!("{}:{}", serde_json::to_string(k).unwrap(), canon(&o[k.as_str()])))
+                .collect();
+            format!("{{{}}}", body.join(","))
+        }
     }
 }
 fn digest(v: &Value) -> String {

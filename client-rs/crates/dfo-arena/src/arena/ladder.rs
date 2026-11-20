@@ -488,7 +488,9 @@ pub fn ladder_after(l: &ArenaLadder, won: bool, how: &str, purse: f64) -> Ladder
         r.wins += 1;
         r.streak += 1;
         r.best = r.best.max(r.streak);
-        r.purses += 0f64.max(js::round(purse)) as i64;
+        // The JS adds floats: a NaN purse makes the total NaN, which the next restore reads as 0.
+        let add = js::round(purse);
+        r.purses = if add.is_nan() { 0 } else { r.purses.saturating_add(add.max(0.0) as i64) };
         if next.champion {
             s.champs[next.tier as usize] = true;
             out.title = Some(text::TITLES[next.tier as usize].into());

@@ -845,7 +845,7 @@ function receiptCases(V, bodies) {
     { k: 'ev', e: [] },
     { k: 'hp', h: [] },
     null,
-  ].map((w) => [enc(w), K.verdictOfWord(w)]);
+  ].map((w) => [enc(w), K.verdictOfWord(w), L.validArenaOut(w) != null]);
   write('link', { halls, mirrors, threw, walks, verdicts });
 }
 

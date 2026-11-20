@@ -2,7 +2,7 @@
 //! table (`RemoteGambitTable`) and one dealt game as the host's half of the client plays it (`RemoteGambitSession`).
 //! The relay rolls and decides; this keeps what it said, checks a press by the law first and plays nothing.
 
-use super::js::{get, num, seat, string, truthy};
+use super::js::{get, int, num, seat, string, truthy};
 use super::law::{gambit_refusal, GambitState};
 use super::session::GAMBIT_RESULT_MS;
 use super::table::{flip_gambit_event, flip_gambit_state, unflip_command, GAMBIT_REMOTE_GAP_MS};
@@ -278,7 +278,8 @@ impl RemoteGambitSession {
                     }
                     let winner = match get(e, "winner") {
                         Some(Value::Null) | None => None,
-                        w => num(w).map(|w| if self.side == 1 { 1 - w as i64 } else { w as i64 }),
+                        // A winner that is not a whole side reads as none, where the JS would keep the fraction.
+                        w => int(w).map(|w| if self.side == 1 { 1 - w as i64 } else { w as i64 }),
                     };
                     let how = string(get(e, "how")).unwrap_or("").to_owned();
                     let by = over_by(&how);

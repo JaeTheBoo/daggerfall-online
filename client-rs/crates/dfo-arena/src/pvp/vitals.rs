@@ -3,7 +3,7 @@
 //! referees (net/siege, net/wild) ask these of a fighter; the client builds its `vit` report from `DECLARE`.
 //!
 //! CLIENT-DECIDES: a report from an unflagged or unheard fighter sets both ledgers to the game's own word
-//! (`vitals_report`, pvpVitals.js:235), and the declarations (`use`) are the game's word that it drank or cast.
+//! (`vitals_report`, pvpVitals.js `vitalsReport`), and the declarations (`use`) are the game's word that it drank or cast.
 
 use std::collections::BTreeMap;
 
@@ -427,7 +427,7 @@ impl Default for VitReportOpts {
 pub fn vitals_report(f: &mut VitalFighter, report: &VitReport, now: f64, o: &VitReportOpts) {
     let (_, v) = touch(f, now);
     if !o.flagged || !v.heard {
-        // CLIENT-DECIDES: the game's own magicka and fatigue anchor the relay's ledgers (pvpVitals.js:235)
+        // CLIENT-DECIDES: the game's own magicka and fatigue anchor the relay's ledgers (pvpVitals.js `vitalsReport`)
         v.mp = if report.mp.is_finite() { share(report.mp) } else { VITAL_WHOLE };
         v.fp = if report.fp.is_finite() { share(report.fp) } else { VITAL_WHOLE };
         v.heard = true;

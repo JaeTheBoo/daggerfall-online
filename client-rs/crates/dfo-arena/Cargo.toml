@@ -7,5 +7,7 @@ description = "Client rules for the arena, duels, the wild zone, tavern cards an
 
 [dependencies]
 serde.workspace = true
-serde_json.workspace = true
+# float_roundtrip: numbers parsed as JS parses them; preserve_order: an object keeps its keys in the JS order. The
+# workspace turns both on through other crates, so this crate is built and tested with them alone too.
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 dfo-motor = { path = "../dfo-motor" }
