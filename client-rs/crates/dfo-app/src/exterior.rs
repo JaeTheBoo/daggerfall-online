@@ -1,14 +1,18 @@
 //! A town on the world's ground: dfo-terrain's streaming grid about the camera (scenes/world.js's near ring), each
 //! pixel's ground and nature flats, and the town flattened into its own pixel as DFU places a location. A pixel with
-//! water has its ground carved into the water's bed and a water sheet over it (dfo-terrain's bed.rs).
+//! water has its ground carved into the water's bed and a water sheet over it (dfo-terrain's bed.rs). Each neighbour in
+//! the ring stands its own town as well (pixelBuild.js builds every streamed pixel's place), built off the frame's
+//! thread one at a time, nearest first, and dropped as its pixel leaves the ring.
 //!
 //! The scene's origin is the town pixel's corner and stays there: the source's pose is in that frame, so the stream's
 //! floating origin is not applied.
 // shortcut: no floating origin, so far from the town f32 loses precision; recentre when the seam carries a world
 // position instead of a scene one.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
+use std::sync::mpsc::{channel, Receiver, Sender, TryRecvError};
+use std::sync::Arc;
 
 use dfo_assets::baseimage::{get_color32, get_color32_default};
 use dfo_assets::blocks::BlocksFile;
@@ -21,14 +25,14 @@ use dfo_scene::build::read_arena2;
 use dfo_scene::own::OwnBake;
 use dfo_terrain::bed::{body_color, pixel_bed, water_sheet};
 use dfo_terrain::continent::{Continent, GroundWoods};
-use dfo_terrain::location::{set_location_tiles_with, tile_origin, LocationRect};
+use dfo_terrain::location::{calc_avg_max_height, set_location_tiles_with, tile_origin, LocationRect};
 use dfo_terrain::nature::layout_nature;
-use dfo_terrain::sampler::{HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE};
+use dfo_terrain::sampler::{generate_samples, HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE};
 use dfo_terrain::stream::{Frame, StreamState, TERRAIN_DISTANCE};
 use dfo_terrain::water::puddle_masks;
 use dfo_terrain::{build_grid, build_location_pixel, build_pixel, pixel_mesh, HeightSource, TERRAIN_SIZE};
 
-use crate::places::Loaded;
+use crate::places::{town_on, Loaded};
 use crate::world::TextureData;
 
 /// Metres an RMB ground tile (a pixel is 128 of them).
@@ -36,11 +40,40 @@ const TILE: f64 = TERRAIN_SIZE / 128.0;
 /// The town's own ground tiles sit this far over the flattened terrain, so they win the depth test.
 const TOWN_LIFT: f32 = 0.05;
 
-/// One pixel built: its ground mesh (placed), its nature flats (archive, record, base) and its water sheet.
+/// One pixel built: its ground mesh (placed), its nature flats (archive, record, base), its water sheet and its ground
+/// archive.
 struct Pixel {
     mesh: MeshData,
     flats: Vec<(u16, u32, [f32; 3])>,
     water: Option<WaterSheet>,
+    archive: u16,
+}
+
+/// A ring neighbour asked of the town builder: its pixel, the scene origin's pixel and its ground archive's water.
+struct Job {
+    pixel: (i32, i32),
+    origin: (i32, i32),
+    water: Option<WaterLook>,
+}
+
+/// A ring neighbour's town built: its scene and textures, placed, and its pixel's ground flattened under it.
+struct RingTown {
+    scene: SceneData,
+    textures: Vec<TextureData>,
+    ground: Pixel,
+}
+
+/// A town's stamp on its pixel: the stamped tiles, the rect flattened and the level it is flattened to (None: the
+/// pixel's own mean).
+type Stamp = (Vec<u8>, LocationRect, Option<f64>);
+
+/// A job's answer: its pixel and its town (None where no town stands).
+type Done = ((i32, i32), Result<Option<RingTown>, String>);
+
+/// The town builder's thread, one job at a time: jobs in, towns out.
+struct Builder {
+    jobs: Sender<Job>,
+    done: Receiver<Done>,
 }
 
 /// A ground archive's water: its body colour (record 0's average) and its puddle masks.
@@ -52,14 +85,14 @@ type ArchiveRead = (Vec<[f32; 2]>, Vec<TextureData>, Option<WaterLook>);
 /// The ground about the camera, rebuilt when the camera crosses into another map pixel.
 pub struct Ground {
     arena2: PathBuf,
-    woods: Vec<u8>,
-    maps: [Vec<u8>; 3],
+    woods: Arc<Vec<u8>>,
+    maps: Arc<[Vec<u8>; 3]>,
     palette: DfPalette,
-    continent: Continent,
+    continent: Arc<Continent>,
     /// The pixel whose corner is the scene's origin: the town's.
     town_pixel: (i32, i32),
-    /// The town pixel's stamped tiles and the location's rect; None for a pixel with no town on it.
-    stamp: Option<(Vec<u8>, LocationRect)>,
+    /// The town pixel's stamp; None for a pixel with no town on it.
+    stamp: Option<Stamp>,
     /// No nature stands in this rect of the town pixel's tiles (layout_nature keeps a rect that meets the pixel's
     /// edge, as a capital slice's does, out of its own clearing).
     clear_rect: Option<LocationRect>,
@@ -74,6 +107,15 @@ pub struct Ground {
     archives: HashMap<u16, Option<Vec<[f32; 2]>>>,
     /// Each ground archive's water, read with its textures.
     waters: HashMap<u16, WaterLook>,
+    /// The ring neighbours' towns landed, each on its own pixel's ground.
+    towns: HashMap<(i32, i32), SceneData>,
+    /// The neighbours sent to the builder (in flight, landed, or with no town), not asked again while in the ring.
+    asked: HashSet<(i32, i32)>,
+    /// The neighbours still to ask, nearest first.
+    queue: Vec<(i32, i32)>,
+    /// The neighbour the builder is on: one at a time, as world.js's pump builds one pixel at a time.
+    in_flight: Option<(i32, i32)>,
+    builder: Option<Builder>,
 }
 
 /// Whether pixel-local point (x, z) metres lies in `rect`'s tiles.
@@ -92,6 +134,134 @@ fn grid_rect(loc: &Location) -> LocationRect {
     LocationRect { x_min: ox - c, x_max: ox + w - 1 + c, y_min: oy - c, y_max: oy + h - 1 + c }
 }
 
+/// Stamp location `loc`'s tiles into world pixel `pixel` and move `town` (laid at its own origin) onto the rect
+/// flattened there, in the pixel's frame; the stamped tiles and the rect. A capital's slice (`capital`, its centre
+/// pixel) flattens its whole grid, as terrainTiles.js setLocationTiles gives a capital the pixel's rect and not its
+/// stamped tiles' bounds, to its centre's level so the slices meet level (terrainGen.js flattenAt).
+// shortcut: a shore capital's sea level and Solitude's relief (flattenAt's sea and relief) take the centre's mean too;
+// port capitalSea.js and capitalRelief.js with the capitals' water.
+fn stamp_town(
+    ground: &GroundWoods,
+    (x, y): (i32, i32),
+    loc: &Location,
+    blocks: &BlocksFile,
+    own: Option<&OwnBake>,
+    capital: Option<(i32, i32)>,
+    town: &mut Loaded,
+) -> Result<Stamp, String> {
+    let mut tiles = vec![0u8; 128 * 128];
+    // The port's own blocks stamp their ground as BSA blocks do, so the land under an own town's ground meshes
+    // wears the same tiles. A grid that stamps nothing at all is flattened whole.
+    let stamped = set_location_tiles_with(loc, blocks, own.map(|o| &o.blocks), &mut tiles);
+    let rect = stamped.filter(|_| capital.is_none()).unwrap_or_else(|| grid_rect(loc));
+    let level = capital.map(|(cx, cy)| calc_avg_max_height(&generate_samples(ground, cx, cy)).0);
+    let samples = build_location_pixel(ground, x, y, tiles.clone(), &rect, level)?.samples;
+    // The rect is flattened to one level: the sample at its middle is the town's ground.
+    let mid = |lo: i32, hi: i32| ((lo + hi) / 2).clamp(0, HEIGHTMAP_DIMENSION as i32 - 1) as usize;
+    let h = samples[mid(rect.x_min, rect.x_max) * HEIGHTMAP_DIMENSION + mid(rect.y_min, rect.y_max)] as f64
+        * MAX_TERRAIN_HEIGHT
+        * STREAMING_TERRAIN_SCALE;
+    let (ox, oy) = tile_origin(loc);
+    town.shift([(ox as f64 * TILE) as f32, h as f32 + TOWN_LIFT, (oy as f64 * TILE) as f32]);
+    Ok((tiles, rect, level))
+}
+
+/// Where pixel (x, y)'s corner stands in the frame of pixel `origin`'s corner (x east, z north).
+fn corner((x, y): (i32, i32), origin: (i32, i32)) -> [f32; 2] {
+    [((x - origin.0) as f64 * TERRAIN_SIZE) as f32, ((origin.1 - y) as f64 * TERRAIN_SIZE) as f32]
+}
+
+/// Pixel (x, y)'s ground in the frame of pixel `origin`'s corner: its mesh (its water's bed carved in), its nature
+/// flats and its water sheet (`water`, its ground archive's look, already read). `stamp` flattens a town's rect and
+/// keeps nature off it.
+fn pixel_ground(
+    ground: &GroundWoods,
+    maps: &MapsFile,
+    (x, y): (i32, i32),
+    origin: (i32, i32),
+    stamp: Option<&Stamp>,
+    water: Option<&WaterLook>,
+) -> Result<Pixel, String> {
+    let climate = world_climate_settings(ground.climate(maps, x, y));
+    let (archive, nature) = (climate.ground_archive as u16, climate.nature_archive as u16);
+    let rect = stamp.map(|s| s.1);
+    let t = match stamp {
+        Some((tiles, rect, level)) => build_location_pixel(ground, x, y, tiles.clone(), rect, *level)?,
+        None => build_pixel(ground, x, y)?,
+    };
+    // Water carves its bed into the ground drawn; the sheet lies over the ground as it stood.
+    let grid = build_grid(ground, x, y, &t.samples, 1);
+    let bed = pixel_bed(ground, x, y, &grid, &t.tilemap_bytes, 1);
+    let mut mesh = pixel_mesh(bed.as_ref().map_or(&grid, |b| &b.ground), &t.tilemap_bytes, archive);
+    let o = corner((x, y), origin);
+    mesh.model[12] = o[0];
+    mesh.model[14] = o[1];
+    let flats = layout_nature(&t.samples, &t.tilemap, x, y, ground.height(x, y), climate.climate_type, rect.as_ref())
+        .into_iter()
+        .filter(|f| !in_tiles(rect, f.x, f.z))
+        .map(|f| (nature, f.record, [f.x as f32 + o[0], f.y as f32, f.z as f32 + o[1]]))
+        .collect();
+    let water = water.and_then(|(body, puddles)| {
+        water_sheet(&grid, bed.as_ref(), &t.tilemap_bytes, 1, mesh.model, *body, puddles.clone())
+    });
+    Ok(Pixel { mesh, flats, water, archive })
+}
+
+impl Builder {
+    /// The town builder's thread, holding its own share of the ground's data; None (and why) when it will not start.
+    fn spawn(
+        arena2: &Path,
+        woods: &Arc<Vec<u8>>,
+        maps: &Arc<[Vec<u8>; 3]>,
+        continent: &Arc<Continent>,
+    ) -> Option<Self> {
+        let (jobs, inbox) = channel::<Job>();
+        let (outbox, done) = channel::<Done>();
+        let (arena2, woods, maps, continent) = (arena2.to_path_buf(), woods.clone(), maps.clone(), continent.clone());
+        let run = move || {
+            let bytes = read_arena2(&arena2, "BLOCKS.BSA");
+            let blocks = bytes.as_ref().map_err(Clone::clone).and_then(|b| BlocksFile::new(b).map_err(|e| e.0));
+            for job in inbox {
+                let town = (blocks.as_ref().map_err(Clone::clone))
+                    .and_then(|b| ring_town(&arena2, b, &woods, &maps, &continent, &job));
+                if outbox.send((job.pixel, town)).is_err() {
+                    return;
+                }
+            }
+        };
+        match std::thread::Builder::new().name("dfo-ring-towns".into()).spawn(run) {
+            Ok(_) => Some(Builder { jobs, done }),
+            Err(e) => {
+                eprintln!("dfo-app: no town builder ({e}): the ring stays bare ground");
+                None
+            }
+        }
+    }
+}
+
+/// A ring neighbour's town on its ground, in the scene origin's frame (the builder's job); None where no town stands.
+fn ring_town(
+    arena2: &Path,
+    blocks: &BlocksFile,
+    woods: &[u8],
+    maps: &[Vec<u8>; 3],
+    continent: &Continent,
+    job: &Job,
+) -> Result<Option<RingTown>, String> {
+    let Some((mut town, loc, own, capital)) = town_on(arena2, blocks, job.pixel.0, job.pixel.1)? else {
+        return Ok(None);
+    };
+    let woods = WoodsFile::new(woods).map_err(|e| e.0)?;
+    let [m, c, p] = maps;
+    let maps = MapsFile::new(m, c, p).map_err(|e| e.0)?;
+    let ground = GroundWoods { bay: &woods, continent };
+    let stamp = stamp_town(&ground, job.pixel, &loc, blocks, Some(&own), capital, &mut town)?;
+    let px = pixel_ground(&ground, &maps, job.pixel, job.origin, Some(&stamp), job.water.as_ref())?;
+    let o = corner(job.pixel, job.origin);
+    town.shift([o[0], 0.0, o[1]]);
+    Ok(Some(RingTown { scene: town.scene, textures: town.textures, ground: px }))
+}
+
 impl Ground {
     /// Location `loc`'s town `town` (dfo-scene's, at its own origin) on its pixel's ground: the town, its entry and
     /// lights are moved onto the flattened rect, and its scene is kept here (`follow` hands it back with the ground).
@@ -105,37 +275,27 @@ impl Ground {
     ) -> Result<Ground, String> {
         let town_pixel =
             longitude_latitude_to_map_pixel(loc.map_table_data.longitude as i32, loc.map_table_data.latitude as i32);
-        Ground::stamped(arena2, town_pixel, loc, blocks, own, false, town)
+        Ground::stamped(arena2, town_pixel, loc, blocks, own, None, town)
     }
 
     /// As `new`, on world pixel `town_pixel`: `loc` gives only the town's blocks and its type (a place past the Bay
-    /// is a row the world host makes up, as the JS stamps it). A capital's slice (`capital`) flattens its whole grid,
-    /// as terrainTiles.js setLocationTiles gives a capital the pixel's rect and not its stamped tiles' bounds.
+    /// is a row the world host makes up, as the JS stamps it). A capital's slice (`capital`, its centre pixel) is
+    /// stamped as `stamp_town` stamps one.
     pub fn stamped(
         arena2: &Path,
         town_pixel: (i32, i32),
         loc: &Location,
         blocks: &BlocksFile,
         own: Option<&OwnBake>,
-        capital: bool,
+        capital: Option<(i32, i32)>,
         town: &mut Loaded,
     ) -> Result<Ground, String> {
-        let mut tiles = vec![0u8; 128 * 128];
-        // The port's own blocks stamp their ground as BSA blocks do, so the land under an own town's ground meshes
-        // wears the same tiles. A grid that stamps nothing at all is flattened whole.
-        let stamped = set_location_tiles_with(loc, blocks, own.map(|o| &o.blocks), &mut tiles);
-        let rect = stamped.filter(|_| !capital).unwrap_or_else(|| grid_rect(loc));
         let mut g = Ground::open(arena2, town_pixel)?;
-        g.clear_rect = Some(rect);
-        g.stamp = Some((tiles, rect));
-        // The rect is flattened to one level: the sample at its middle is the town's ground.
-        let samples = g.town_samples()?;
-        let mid = |lo: i32, hi: i32| ((lo + hi) / 2).clamp(0, HEIGHTMAP_DIMENSION as i32 - 1) as usize;
-        let h = samples[mid(rect.x_min, rect.x_max) * HEIGHTMAP_DIMENSION + mid(rect.y_min, rect.y_max)] as f64
-            * MAX_TERRAIN_HEIGHT
-            * STREAMING_TERRAIN_SCALE;
-        let (ox, oy) = tile_origin(loc);
-        town.shift([(ox as f64 * TILE) as f32, h as f32 + TOWN_LIFT, (oy as f64 * TILE) as f32]);
+        let woods = WoodsFile::new(&g.woods).map_err(|e| e.0)?;
+        let ground = GroundWoods { bay: &woods, continent: &g.continent };
+        let stamp = stamp_town(&ground, town_pixel, loc, blocks, own, capital, town)?;
+        g.clear_rect = Some(stamp.1);
+        g.stamp = Some(stamp);
         g.town = std::mem::take(&mut town.scene);
         Ok(g)
     }
@@ -148,14 +308,14 @@ impl Ground {
             Frame { x0: continent.x0 as f64, y0: continent.y0 as f64, w: continent.w as f64, h: continent.h as f64 };
         Ok(Ground {
             arena2: arena2.to_path_buf(),
-            woods: read_arena2(arena2, "WOODS.WLD")?,
-            maps: [
+            woods: Arc::new(read_arena2(arena2, "WOODS.WLD")?),
+            maps: Arc::new([
                 read_arena2(arena2, "MAPS.BSA")?,
                 read_arena2(arena2, "CLIMATE.PAK")?,
                 read_arena2(arena2, "POLITIC.PAK")?,
-            ],
+            ]),
             palette: DfPalette::from_file(&read_arena2(arena2, "ART_PAL.COL")?, "ART_PAL.COL").map_err(|e| e.0)?,
-            continent,
+            continent: Arc::new(continent),
             town_pixel: pixel,
             stamp: None,
             clear_rect: None,
@@ -165,6 +325,11 @@ impl Ground {
             pixels: HashMap::new(),
             archives: HashMap::new(),
             waters: HashMap::new(),
+            towns: HashMap::new(),
+            asked: HashSet::new(),
+            queue: Vec::new(),
+            in_flight: None,
+            builder: None,
         })
     }
 
@@ -176,7 +341,7 @@ impl Ground {
     /// The world climate (groundClimateIndex) of the origin's pixel.
     pub fn climate(&self) -> Result<i32, String> {
         let woods = WoodsFile::new(&self.woods).map_err(|e| e.0)?;
-        let [m, c, p] = &self.maps;
+        let [m, c, p] = &*self.maps;
         let maps = MapsFile::new(m, c, p).map_err(|e| e.0)?;
         let (x, y) = self.town_pixel;
         Ok(GroundWoods { bay: &woods, continent: &self.continent }.climate(&maps, x, y))
@@ -192,12 +357,13 @@ impl Ground {
     }
 
     /// The town pixel's flattened samples.
+    #[cfg(test)]
     fn town_samples(&self) -> Result<Vec<f32>, String> {
         let woods = WoodsFile::new(&self.woods).map_err(|e| e.0)?;
         let ground = GroundWoods { bay: &woods, continent: &self.continent };
         let (x, y) = self.town_pixel;
-        let (tiles, rect) = self.stamp.as_ref().ok_or("no town on the pixel")?;
-        Ok(build_location_pixel(&ground, x, y, tiles.clone(), rect)?.samples)
+        let (tiles, rect, level) = self.stamp.as_ref().ok_or("no town on the pixel")?;
+        Ok(build_location_pixel(&ground, x, y, tiles.clone(), rect, *level)?.samples)
     }
 
     /// The map pixel under scene position `eye`.
@@ -207,27 +373,98 @@ impl Ground {
         (tx + (eye[0] as f64 / TERRAIN_SIZE).floor() as i32, ty - (eye[2] as f64 / TERRAIN_SIZE).floor() as i32)
     }
 
-    /// When `eye` stands in another pixel than the last call's: the scene about it and the textures not yet sent.
+    /// When `eye` stands in another pixel than the last call's, or a neighbour's town has landed since: the scene about
+    /// it and the textures not yet sent.
     pub fn follow(&mut self, eye: [f32; 3]) -> Result<Option<(SceneData, Vec<TextureData>)>, String> {
         let at = self.pixel_at(eye);
         if self.centre == Some(at) {
-            return Ok(None);
+            return Ok(self.land(false).map(|textures| (self.scene(), textures)));
         }
         // A centre that will not build is tried again only from another pixel, not at every tick.
         self.centre = Some(at);
-        self.around(at).map(Some)
+        let out = self.around(at)?;
+        self.ask();
+        Ok(Some(out))
     }
 
-    /// The town and the near ring of pixels about `centre`.
+    /// Wait for every neighbour's town still owed to land (a still picture's ground); the scene and the textures not
+    /// yet sent, or None when none landed.
+    pub fn settle(&mut self) -> Option<(SceneData, Vec<TextureData>)> {
+        self.land(true).map(|textures| (self.scene(), textures))
+    }
+
+    /// The towns the builder has finished, each put on its pixel unless the pixel left the ring while it was built,
+    /// and the next neighbour asked; with `wait`, until none is owed. The landed towns' textures, or None.
+    fn land(&mut self, wait: bool) -> Option<Vec<TextureData>> {
+        let mut landed: Option<Vec<TextureData>> = None;
+        loop {
+            self.ask();
+            let Some(b) = self.builder.as_ref().filter(|_| self.in_flight.is_some()) else { break };
+            let got = if wait { b.done.recv().map_err(|_| TryRecvError::Disconnected) } else { b.done.try_recv() };
+            let (p, r) = match got {
+                Ok(d) => d,
+                Err(TryRecvError::Empty) => break,
+                Err(TryRecvError::Disconnected) => {
+                    eprintln!("dfo-app: the ring's town builder stopped; it starts again at the next ask");
+                    // The town it was on is asked again of the next builder.
+                    if let Some(p) = self.in_flight.take() {
+                        self.asked.remove(&p);
+                        self.queue.insert(0, p);
+                    }
+                    self.builder = None;
+                    break;
+                }
+            };
+            self.in_flight = None;
+            match r {
+                Ok(Some(t)) if self.pixels.contains_key(&p) => {
+                    self.pixels.insert(p, t.ground);
+                    self.towns.insert(p, t.scene);
+                    landed.get_or_insert_with(Vec::new).extend(t.textures);
+                }
+                Ok(_) => {}
+                // shortcut: a town that will not build is not asked again (world.js retries on BUILD_RETRY_MS); its
+                // pixel stays bare ground until it leaves the ring and comes back.
+                Err(e) => eprintln!("dfo-app: the town at {p:?} did not build ({e})"),
+            }
+        }
+        landed
+    }
+
+    /// Send the next neighbour to the builder when it is idle (started at the first ask).
+    fn ask(&mut self) {
+        if self.in_flight.is_some() || self.queue.is_empty() {
+            return;
+        }
+        if self.builder.is_none() {
+            self.builder = Builder::spawn(&self.arena2, &self.woods, &self.maps, &self.continent);
+        }
+        let Some(b) = &self.builder else { return };
+        let p = self.queue.remove(0);
+        let water = self.pixels.get(&p).and_then(|px| self.waters.get(&px.archive)).cloned();
+        if b.jobs.send(Job { pixel: p, origin: self.town_pixel, water }).is_ok() {
+            self.asked.insert(p);
+            self.in_flight = Some(p);
+        } else {
+            // The builder is gone: asked again of a new one at the next ask.
+            self.queue.insert(0, p);
+            self.builder = None;
+        }
+    }
+
+    /// The town and the near ring of pixels about `centre`; the neighbours' towns not yet asked are queued nearest
+    /// first (StreamState's load order), and those that left the ring are dropped, built or still queued.
     // shortcut: only the near ring (stride 1) is built, as pixel_mesh takes stride-1 grids; the far ring's LOD
-    // meshes come with dfo-terrain's. All of it is built on the frame's thread at a crossing (a hitch).
+    // meshes and towns come with dfo-terrain's. The bare ground is built on the frame's thread at a crossing (a hitch).
     fn around(&mut self, centre: (i32, i32)) -> Result<(SceneData, Vec<TextureData>), String> {
         let wanted: Vec<(i32, i32)> = (self.stream.init(centre.0, centre.1).into_iter())
             .filter(|&(x, y)| self.stream.stride_for(x, y) == 1)
             .collect();
         self.pixels.retain(|p, _| wanted.contains(p));
+        self.towns.retain(|p, _| wanted.contains(p));
+        self.asked.retain(|p| wanted.contains(p));
         let woods = WoodsFile::new(&self.woods).map_err(|e| e.0)?;
-        let [m, c, p] = &self.maps;
+        let [m, c, p] = &*self.maps;
         let maps = MapsFile::new(m, c, p).map_err(|e| e.0)?;
         let ground = GroundWoods { bay: &woods, continent: &self.continent };
         let mut textures = Vec::new();
@@ -237,37 +474,7 @@ impl Ground {
             }
             let climate = world_climate_settings(ground.climate(&maps, x, y));
             let (archive, nature) = (climate.ground_archive as u16, climate.nature_archive as u16);
-            let stamp = self.stamp.as_ref().filter(|_| (x, y) == self.town_pixel);
-            let rect = stamp.map(|s| s.1);
-            let built = match stamp {
-                Some((tiles, rect)) => build_location_pixel(&ground, x, y, tiles.clone(), rect),
-                None => build_pixel(&ground, x, y),
-            };
-            // One pixel that will not build leaves a hole, not the last ring.
-            let t = match built {
-                Ok(t) => t,
-                Err(e) => {
-                    eprintln!("dfo-app: pixel ({x}, {y}) did not build ({e})");
-                    continue;
-                }
-            };
-            // Water carves its bed into the ground drawn; the sheet lies over the ground as it stood.
-            let grid = build_grid(&ground, x, y, &t.samples, 1);
-            let bed = pixel_bed(&ground, x, y, &grid, &t.tilemap_bytes, 1);
-            let mut mesh = pixel_mesh(bed.as_ref().map_or(&grid, |b| &b.ground), &t.tilemap_bytes, archive);
-            let o = [
-                ((x - self.town_pixel.0) as f64 * TERRAIN_SIZE) as f32,
-                ((self.town_pixel.1 - y) as f64 * TERRAIN_SIZE) as f32,
-            ];
-            mesh.model[12] = o[0];
-            mesh.model[14] = o[1];
-            let flats =
-                layout_nature(&t.samples, &t.tilemap, x, y, ground.height(x, y), climate.climate_type, rect.as_ref())
-                    .into_iter()
-                    .filter(|f| !in_tiles(self.clear_rect.filter(|_| (x, y) == self.town_pixel), f.x, f.z))
-                    .map(|f| (nature, f.record, [f.x as f32 + o[0], f.y as f32, f.z as f32 + o[1]]))
-                    .collect();
-            // Its textures first: a pixel is held only once its ground's went up. An archive that will not load
+            // Its textures first: a pixel is built only once its ground's went up. An archive that will not load
             // leaves a hole (its ground) or no flats (its nature), as a pixel that will not build does.
             let mut ground_up = true;
             for (a, flat) in [(archive, false), (nature, true)] {
@@ -292,11 +499,19 @@ impl Ground {
             if !ground_up {
                 continue;
             }
-            let water = self.waters.get(&archive).and_then(|(body, puddles)| {
-                water_sheet(&grid, bed.as_ref(), &t.tilemap_bytes, 1, mesh.model, *body, puddles.clone())
-            });
-            self.pixels.insert((x, y), Pixel { mesh, flats, water });
+            let stamp = self.stamp.as_ref().filter(|_| (x, y) == self.town_pixel);
+            // One pixel that will not build leaves a hole, not the last ring.
+            match pixel_ground(&ground, &maps, (x, y), self.town_pixel, stamp, self.waters.get(&archive)) {
+                Ok(px) => {
+                    self.pixels.insert((x, y), px);
+                }
+                Err(e) => eprintln!("dfo-app: pixel ({x}, {y}) did not build ({e})"),
+            }
         }
+        // A neighbour that left the ring while it waited is never built; one with no ground is not asked.
+        self.queue = (wanted.iter().copied())
+            .filter(|p| *p != self.town_pixel && self.pixels.contains_key(p) && !self.asked.contains(p))
+            .collect();
         Ok((self.scene(), textures))
     }
 
@@ -305,9 +520,13 @@ impl Ground {
         self.pixels.values().filter_map(|p| p.water.clone()).collect()
     }
 
-    /// The town and the pixels held, the flats batched by texture.
+    /// The town, the neighbours' towns and the pixels held, the nature flats batched by texture.
     fn scene(&self) -> SceneData {
         let mut scene = self.town.clone();
+        for t in self.towns.values() {
+            scene.meshes.extend(t.meshes.iter().cloned());
+            scene.billboards.extend(t.billboards.iter().cloned());
+        }
         let mut batches: HashMap<(u16, u32), Vec<[f32; 3]>> = HashMap::new();
         for p in self.pixels.values() {
             scene.meshes.push(p.mesh.clone());
@@ -406,13 +625,16 @@ mod tests {
     #[test]
     fn a_step_east_moves_the_ring_and_past_the_bay_builds_too() {
         let Some((mut g, _, _)) = arkbridge() else { return };
+        g.settle();
         assert!(g.follow([400.0, 0.0, 400.0]).unwrap().is_none(), "the same pixel: nothing new");
         let east = [400.0 + TERRAIN_SIZE as f32, 0.0, 400.0];
         let (scene, _) = g.follow(east).unwrap().expect("a crossing rebuilds");
         let (tx, ty) = g.town_pixel;
         assert_eq!(g.stream.current, (tx + 1, ty));
         assert!(g.pixels.contains_key(&(tx + 3, ty)) && !g.pixels.contains_key(&(tx - 2, ty)));
-        assert_eq!(scene.meshes.len(), g.town.meshes.len() + 25);
+        assert!(g.towns.keys().chain(&g.asked).chain(&g.queue).all(|&(x, _)| x > tx - 2), "the west column let go");
+        let ring: usize = g.towns.values().map(|t| t.meshes.len()).sum();
+        assert_eq!(scene.meshes.len(), g.town.meshes.len() + ring + 25);
         // TAMRIEL-WIDE: west of the Bay's edge the continent's ground streams in.
         g.around((-5, 250)).unwrap();
         assert_eq!(g.pixels.len(), 25);
@@ -434,7 +656,7 @@ mod tests {
     fn a_town_whose_ground_will_not_build_stands_alone() {
         let Some((mut g, mut town)) = arkbridge_ground() else { return };
         let blocks = g.town.meshes.len();
-        g.woods.clear();
+        g.woods = Arc::new(Vec::new());
         crate::places::stand_on(&mut town, g);
         assert!(town.ground.is_none());
         assert_eq!(town.scene.meshes.len(), blocks, "its own blocks, not an empty scene");
@@ -465,5 +687,112 @@ mod tests {
         let (scene, tex) = g.follow([400.0, 0.0, 400.0]).unwrap().unwrap();
         assert_eq!(scene.meshes.len(), 25, "the near ring and no town");
         assert!(!tex.is_empty());
+    }
+
+    /// Whether the continent's and the places' bakes are there (and why not).
+    fn bakes() -> bool {
+        let ok = dfo_terrain::continent::default_path().exists() && dfo_scene::places::default_path().exists();
+        if !ok {
+            eprintln!("skipped: no continent or places bake (node conformance/run-all.mjs)");
+        }
+        ok
+    }
+
+    /// A town on its ground at world pixel `at`, its first follow made and its neighbours' towns landed.
+    fn settled(a: &Path, (px, py): (i32, i32)) -> (Ground, SceneData) {
+        let place = dfo_intent::Place::Exterior { px, py, region: String::new(), location: String::new() };
+        let mut g = crate::places::load(a, &place, true).unwrap().ground.expect("a town on its ground");
+        let (scene, _) = g.settle().expect("its neighbours' towns land");
+        (g, scene)
+    }
+
+    #[test]
+    fn a_neighbours_town_stands_on_its_own_pixel_and_leaves_with_it() {
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        if !bakes() {
+            return;
+        }
+        let [m, c, p] = [read_arena2(&a, "MAPS.BSA"), read_arena2(&a, "CLIMATE.PAK"), read_arena2(&a, "POLITIC.PAK")]
+            .map(Result::unwrap);
+        let maps = MapsFile::new(&m, &c, &p).unwrap();
+        let r = maps.region_index("Daggerfall").unwrap();
+        let reg = maps.region(r).unwrap();
+        let pixel = |t: &dfo_assets::maps::MapTableEntry| {
+            longitude_latitude_to_map_pixel(t.longitude as i32, t.latitude as i32)
+        };
+        let near = |a: (i32, i32), b: (i32, i32)| a != b && (a.0 - b.0).abs().max((a.1 - b.1).abs()) <= 2;
+        // A Bay place with another in its ring (past the Bay: the Imperial City's test below).
+        let pixels: Vec<_> = reg.map_table.iter().map(pixel).collect();
+        let at = *pixels.iter().find(|&&p| pixels.iter().any(|&q| near(p, q))).expect("two places in one ring");
+        let (mut g, scene) = settled(&a, at);
+        assert!(!g.towns.is_empty(), "{at:?}: a neighbour stands a town");
+        assert!(g.queue.is_empty() && g.in_flight.is_none(), "{at:?}: none still owed");
+        let ring: usize = g.towns.values().map(|t| t.meshes.len()).sum();
+        assert_eq!(scene.meshes.len(), g.town.meshes.len() + ring + 25, "{at:?}");
+        for (&p, t) in &g.towns {
+            assert!(p != g.town_pixel && g.pixels.contains_key(&p), "{p:?} is a neighbour on its ground");
+            // Its blocks stand inside its own pixel's square, over the ground flattened there.
+            let [x0, z0] = corner(p, g.town_pixel);
+            let size = TERRAIN_SIZE as f32;
+            for m in &t.meshes {
+                let (x, z) = (m.model[12], m.model[14]);
+                assert!(x >= x0 - 1.0 && x <= x0 + size + 1.0 && z >= z0 - 1.0 && z <= z0 + size + 1.0, "{p:?}");
+            }
+        }
+        // Far away: every town let go with its pixel, and none of them landed again.
+        let away = (at.0 + 40, at.1);
+        g.around(away).unwrap();
+        assert!(g.towns.is_empty() && g.asked.is_empty());
+        assert!(g.queue.iter().all(|&(x, _)| (x - away.0).abs() <= 2));
+    }
+
+    #[test]
+    fn a_landmark_cut_across_slices_is_whole_when_its_neighbours_stream() {
+        use dfo_scene::makers::imperial::{model, part_model, slice_rect, whole, IMPERIAL_PART_SLOT};
+        use dfo_scene::makers::meshkit::{landmark, model_part};
+        use dfo_scene::places::{PlacesBake, CAPITALS};
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        if !bakes() {
+            return;
+        }
+        let bake = PlacesBake::load_default().unwrap();
+        let (k, ..) = bake.capital_on(2069, 658).expect("the Imperial City's centre slice");
+        let pin = bake.capitals[k].clone().unwrap();
+        let d = CAPITALS[k].dims;
+        let slice = |(px, py): (i32, i32)| (py - pin.py + d.my) * d.w + (px - pin.px + d.mx);
+        let (g, scene) = settled(&a, (pin.px, pin.py));
+        assert_eq!(g.towns.len(), 24, "every neighbour is a slice of the city");
+        // The ring's square in the city's frame: its slices' squares together.
+        let rects: Vec<_> = g.pixels.keys().map(|&p| slice_rect(slice(p))).collect();
+        let ring = [0, 1, 2, 3].map(|i| {
+            let v = rects.iter().map(|r| r[i]);
+            if i < 2 {
+                v.fold(f64::MAX, f64::min)
+            } else {
+                v.fold(f64::MIN, f64::max)
+            }
+        });
+        let mut cut = 0;
+        for id in [model::WHITE_GOLD_TOWER, model::IMPERIAL_PALACE, model::PALACE_GARDENS, model::DISTRICT_WALLS] {
+            let slot = (id - model::WHITE_GOLD_TOWER) * IMPERIAL_PART_SLOT;
+            let parts: Vec<_> = (g.pixels.keys())
+                .filter_map(|&p| part_model(920000 + slot + slice(p) as u32).map(|m| (p, m)))
+                .filter(|(_, m)| !m.indices.is_empty())
+                .collect();
+            let tris: usize = parts.iter().map(|(_, m)| m.indices.len()).sum();
+            let want = model_part(&landmark(&whole(id).unwrap()), ring).indices.len();
+            assert_eq!(tris, want, "{id}: its parts in the ring make it whole there");
+            // Each part stands in the scene, its own slice's or a neighbour's, and all at one level.
+            let mut levels = Vec::new();
+            for (p, part) in &parts {
+                let m = (scene.meshes.iter())
+                    .find(|m| m.positions == part.positions)
+                    .unwrap_or_else(|| panic!("{id}: the part of {p:?} stands"));
+                levels.push(m.model[13]);
+            }
+            assert!(levels.iter().all(|y| (y - levels[0]).abs() < 1e-3), "{id}: the slices meet level: {levels:?}");
+            cut += (parts.len() > 1) as usize;
+        }
+        assert!(cut > 0, "a landmark cut across slices");
     }
 }

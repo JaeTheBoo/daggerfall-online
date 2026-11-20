@@ -169,7 +169,7 @@ fn matches_the_js_world() {
         assert_eq!(set_location_tiles_with(&own_loc, &blocks, Some(&own), &mut own_stamp), Some(rect), "{at}: own");
         assert_eq!(own_stamp, stamp, "{at}: own stamp");
         assert_eq!(set_location_tiles_with(&loc, &blocks, Some(&bare), &mut own_stamp), None, "{at}: own first");
-        let t = build_location_pixel(&ground, px, py, stamp, &rect).unwrap();
+        let t = build_location_pixel(&ground, px, py, stamp, &rect, None).unwrap();
         assert_eq!(fnv_f32(&t.samples), want["samples"], "{at}: samples");
         assert_eq!(fnv(&t.tilemap), want["tilemap"], "{at}: tilemap");
         assert_eq!(fnv(&t.tilemap_bytes), want["tilemapBytes"], "{at}: tilemap bytes");

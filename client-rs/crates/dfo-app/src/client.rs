@@ -217,15 +217,26 @@ impl Client {
         r
     }
 
-    /// An exterior on the world's ground: the pixels about the eye, rebuilt when it crosses into another. One that will
-    /// not build is reported and the ground shown stays.
+    /// An exterior on the world's ground: the pixels about the eye, rebuilt when it crosses into another, and the
+    /// neighbours' towns as they land. One that will not build is reported and the ground shown stays.
     fn follow_ground(&mut self, gpu: &Gpu) {
+        self.ground_step(gpu, false);
+    }
+
+    /// Wait for the neighbours' towns still building and put them up (a snapshot's still picture).
+    pub fn settle_ground(&mut self, gpu: &Gpu) {
+        self.ground_step(gpu, true);
+    }
+
+    fn ground_step(&mut self, gpu: &Gpu, settle: bool) {
         let eye = self.source.view().pose.eye;
         let Some(g) = self.loaded.as_mut().and_then(|l| l.ground.as_mut()) else { return };
-        match g.follow(eye) {
+        match if settle { Ok(g.settle()) } else { g.follow(eye) } {
             Ok(Some((scene, textures))) => {
                 let water = g.water();
-                upload(&mut self.renderer, gpu, textures);
+                // A neighbour's town brings pictures already up (a capital's slices share them): sent once.
+                let fresh = textures.into_iter().filter(|t| !self.renderer.has_texture(t.key)).collect();
+                upload(&mut self.renderer, gpu, fresh);
                 if let Err(e) = self.renderer.load_scene(gpu, &scene) {
                     eprintln!("dfo-app: the ground about {eye:?} did not go up ({e})");
                     return;
