@@ -1,6 +1,8 @@
 //! `townEconLaw.js`: a town's Prosperity, what it does to its counters' prices, the players' share, the registry
 //! report and the card's own lines. The card's seat lines are the seats' (`seatTipOf`), so `townTipOf` and
 //! `townPanelLinesOf` are left to the seat port; every line they add of their own is here.
+//!
+//! Full paths of the JS this module ports: `src/net/townEconLaw.js`.
 
 use std::f64::consts::PI;
 

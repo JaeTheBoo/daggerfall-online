@@ -6,6 +6,8 @@
 //! The JS keeps both on module state (made once a trace and fit; reset, added to and cleared by the roads host);
 //! here they are [`TracePieces`] and [`ExactPieces`], which the host owns. Also here: `labelLand`, `landLabelOf` and
 //! `landRingDry` (world/tamrielLandPieces.js), the region's runs the exact law reads; no other crate has them.
+//!
+//! Full paths of the JS this module ports: `src/systems/travel/landPieces.js`.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 

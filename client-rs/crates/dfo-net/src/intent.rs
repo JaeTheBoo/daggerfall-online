@@ -60,6 +60,27 @@ pub struct NetWorld {
     pub staff: crate::pane_feed::StaffBox,
     /// A signed-in account session stands (`storedSession`): the staff box asks the service only then.
     pub signed_in: bool,
+    /// The foes other clients own, as their frames tell them ([`crate::foe_feed`]).
+    pub foes: crate::foe_feed::FoeBook,
+    /// The Gate's fight as its words left it ([`crate::gate_feed`]): the floor with the app's marks is
+    /// `gate.floor(relay_now, mark_at)`.
+    pub gate: crate::gate_feed::GateBook,
+    /// The siege's fighters, the Dwarven Dragon's fight and the camps ([`crate::section_feed`]). The game layer sets
+    /// `sections.me` (this page's id) and asks `sections.dragon(relay_now, site, far)` with the dragon's site.
+    pub sections: crate::section_feed::SectionBook,
+    /// A party mate's revealed automap rows for the dungeon the player stands in (`onAmap` through automap.js
+    /// mergePartyAutomap), for the live dungeon's record.
+    amap: std::collections::BTreeSet<String>,
+    /// The room this page joined (`online.room`) and the halos' rooms it holds across the seam (`inRoom`)
+    /// ([`NetWorld::set_room`]).
+    room: Option<String>,
+    halos: Vec<String>,
+    /// The dungeon the player stands in: its place key, which an act names (dungeonContext.js `_locationKey`), and its
+    /// automap record's key (automap.js `liveDungeonAutomapKey`) ([`NetWorld::set_dungeon`]).
+    dungeon_key: Option<String>,
+    automap_key: Option<String>,
+    /// The orders a safety answer carried (`data.order`: a mute's, a ban's), for every room to carry.
+    orders: Vec<String>,
 }
 
 fn axis(plus: bool, minus: bool) -> f64 {
@@ -219,11 +240,28 @@ impl NetWorld {
         }
     }
 
-    /// The request a DFO window's press makes (`ui::route`), read against the rows the window was shown.
-    pub fn route_ui(&mut self, ask: &UiAsk) -> UiRoute {
-        // the staff box's one button is its OK, which the OK-only box answers as Yes (staffMessageBox.js: only that
-        // button closes it); a No, or any other word, is another box's
-        if ask.screen == "askbox" && ask.verb == "Yes" && self.staff.ok(self.signed_in, self.wall) {
+    /// The request a DFO window's press makes (`ui::route`), read against the rows the window was shown. `links`: the
+    /// relay rooms this page holds now, whose peers a line menu's TP reads (chatSafetyHost.js `allLinks`).
+    pub fn route_ui(&mut self, ask: &UiAsk, links: &[&relay::RelaySession]) -> UiRoute {
+        if ask.screen == "chatSafety" {
+            let a = ui::args::Args::new(&ask.args);
+            return match crate::chat_safety::route(&ask.verb, &a, &self.chat, self.signed_in, links) {
+                Ok(r) => r,
+                // `sayActive`: the host's own word on the front tab, and nothing leaves
+                Err(text) => {
+                    let said = Said { text, system: true, ..Said::default() };
+                    let front = dfo_ui_social::chat::ChatState::active(&self.chat);
+                    self.chat.push(&front, &said, false);
+                    UiRoute::Window
+                }
+            };
+        }
+        // the staff box's one button is its OK (staffMessageBox.js: only that button closes it): the OK-only box says
+        // `OK`, an older one `Yes`; a No, or any other word, is another box's
+        if ask.screen == "askbox"
+            && matches!(ask.verb.as_str(), "OK" | "Yes")
+            && self.staff.ok(self.signed_in, self.wall)
+        {
             self.staff_copies();
             return UiRoute::Local("staffMessages.js onOk: the OK said through NetWorld::take_account_asks");
         }
@@ -239,9 +277,142 @@ impl NetWorld {
     /// The service's answer (`call`'s `{ ok, data }`) to one of [`NetWorld::take_account_asks`]' requests: the staff
     /// box reads its messages or takes its OK, and the Staff tab gets its copies. Whether the request was one of those.
     pub fn heard_account(&mut self, ask: &ui::Ask, answer: &serde_json::Value) -> bool {
+        let ok = answer.get("ok") == Some(&serde_json::Value::Bool(true));
+        let data = answer.get("data").unwrap_or(&serde_json::Value::Null);
+        match ask.route {
+            // chatSafetyHost.js adoptList: the block list as the service holds it now
+            "safetyBlock" | "safetyUnblock" | "safetyBlocks" if ok => {
+                crate::chat_safety::adopt_blocks(&mut self.chat, data);
+                return true;
+            }
+            // `carry(order)`: a report's automatic mute, a mute's, a ban's, said in every room
+            "safetyReport" | "muteAccount" | "modBan" if ok => {
+                if let Some(o) = data.get("order").and_then(|o| o.as_str()).filter(|o| !o.is_empty()) {
+                    self.orders.push(o.to_string());
+                }
+                return true;
+            }
+            _ => {}
+        }
         let heard = self.staff.heard_answer(ask, answer, self.signed_in, self.wall);
         self.staff_copies();
         heard
+    }
+
+    /// A token's issued identity (world.js `adoptIssued`, `who` as [`crate::identity::issued_identity`] reads it):
+    /// the line menus' staff rows follow the glyphs the service issued, every one held (one worn off is paint alone),
+    /// and none for an identity that names none.
+    pub fn adopt_issued(&mut self, who: &serde_json::Value) {
+        let glyphs = who.get("glyphs").and_then(|g| g.as_array());
+        self.chat.safety.glyphs = glyphs.into_iter().flatten().filter_map(|g| g.as_str()).map(str::to_string).collect();
+    }
+
+    /// chatSafetyHost.js `carry`, for each order the service's answers carried since the last call: sent to every
+    /// room this page holds (`links`) as its kind's order (safetyLaw.js orderKindOf), a staff cut first letting the
+    /// minter's held token go (`forget`: [`crate::account_io::Minter::forget`]). How many rooms took each order, in
+    /// order (an order of no kind is taken by none).
+    pub fn carry_orders(&mut self, links: &mut [&mut relay::RelaySession], forget: &dyn Fn(), now: f64) -> Vec<usize> {
+        let mut out = Vec::new();
+        for order in std::mem::take(&mut self.orders) {
+            let Some(kind) = crate::chat_safety::order_kind_of(&order) else {
+                out.push(0);
+                continue;
+            };
+            if kind == "staffcut" {
+                forget();
+            }
+            let t = if kind == "mute" { "mute" } else { "ban" };
+            out.push(links.iter_mut().map(|l| l.send_mod_order(t, &order, now)).filter(|sent| *sent).count());
+        }
+        out
+    }
+
+    /// The rows party mates revealed in dungeon `key` (automap.js mergePartyAutomap's input): the live dungeon's
+    /// record takes those its model holds. None for a dungeon the player does not stand in.
+    pub fn party_reveals(&self, key: &str) -> Vec<String> {
+        if self.automap_key.as_deref() != Some(key) {
+            return Vec::new();
+        }
+        self.amap.iter().cloned().collect()
+    }
+
+    /// The room this page joined (`online.room`, None outside one) and the halos' rooms it holds across the seam.
+    /// A room changed, but for a step across a cell's seam, lets the other clients' foes go (world.js: exteriorFoes
+    /// clearPuppets on `online.room !== _foesRoom`).
+    pub fn set_room(&mut self, room: Option<String>, halos: Vec<String>) {
+        if room != self.room {
+            let cell = |r: &Option<String>| r.as_deref().is_some_and(crate::rooms::is_cell_room);
+            if !(cell(&room) && cell(&self.room)) {
+                self.foes.clear();
+            }
+            self.room = room;
+        }
+        self.halos = halos;
+    }
+
+    /// world.js's pruneOwners: the open world's peers now (`ownerIds`, every client in the cell room) - an owner
+    /// gone takes its foes with it.
+    pub fn prune_owners(&mut self, alive: &[&str]) {
+        self.foes.prune(alive);
+    }
+
+    /// The dungeon the player stands in (None outside one): its place key (`_locationKey`, which an act's `k` must
+    /// name) and its automap key (`liveDungeonAutomapKey`). Another dungeon lets the party's rows for the last go.
+    pub fn set_dungeon(&mut self, place_key: Option<String>, automap_key: Option<String>) {
+        if automap_key != self.automap_key {
+            self.amap.clear();
+        }
+        self.dungeon_key = place_key;
+        self.automap_key = automap_key;
+    }
+
+    /// exteriorFoes.js applyFoes' room test: a frame keyed (`k`) to a room other than mine and the halos' is not the
+    /// world.
+    fn foes_here(&self, data: &serde_json::Value) -> bool {
+        match data.get("k") {
+            None | Some(serde_json::Value::Null) => true,
+            Some(k) => k.as_str().is_some_and(|k| self.room.as_deref() == Some(k) || self.halos.iter().any(|h| h == k)),
+        }
+    }
+
+    /// The place words other handlers hear too (world.js online.onFoes, online.onAct): a foes frame's foes and camps
+    /// past the room test, and an act's camps when it names the dungeon I stand in (dungeonContext.js applyActions).
+    fn heard_place(&mut self, on: &str, args: &[serde_json::Value]) {
+        let data = args.get(1).unwrap_or(&serde_json::Value::Null);
+        let relay = self.sky.relay_now(self.wall);
+        match on {
+            "onFoes" if self.foes_here(data) => {
+                self.foes.heard(on, args, self.wall / 1000.0);
+                self.sections.heard(on, args, relay);
+            }
+            "onOwnFoes" => {
+                self.foes.heard(on, args, self.wall / 1000.0);
+            }
+            "onAct"
+                if self.dungeon_key.is_some()
+                    && data.get("k").and_then(|k| k.as_str()) == self.dungeon_key.as_deref() =>
+            {
+                self.sections.heard(on, args, relay);
+            }
+            _ => {}
+        }
+    }
+
+    /// The world frame's relay rows now (`now_ms` the wall clock): the scene's words, and the foes' tells on the
+    /// puppets' clock (the wall's seconds), numbered for the open world while the player stands outside.
+    pub fn scene_rows_at(&mut self, now_ms: f64) -> crate::scene_feed::SceneRows {
+        let in_cell = matches!(self.view.place, Some(Place::Exterior { .. }));
+        let relay = self.sky.relay_now(now_ms);
+        crate::scene_feed::SceneRows {
+            scene: self.scene.clone(),
+            // shortcut: no reduced-motion setting reaches the net side; the glint is drawn at full
+            foes: self.foes.tells(now_ms / 1000.0, in_cell, false),
+            // each marked fighter where its word laid it; the app's own sight of them is `gate.floor`'s `mark_at`
+            gate: self.gate.floor(relay, &|_| None),
+            siege: self.sections.siege().to_vec(),
+            // worldMinutes online: the shared clock through the relay's offset
+            camps: self.sections.camps(dfo_travel::clock::shared_classic_minutes(relay)),
+        }
     }
 
     /// The staff messages' copies on the Staff tab (`log.push(STAFF_TAB, ...)`), and the tab kept on the bar once one
@@ -335,6 +506,9 @@ impl NetWorld {
     /// What the relay said: a chat line becomes a notice for the HUD and, said by somebody else, a bubble over them;
     /// its clock sets the sky's.
     pub fn heard_relay(&mut self, ev: &relay::Event) {
+        if let relay::Event::Feature { on, args } = ev {
+            self.heard_place(on, args);
+        }
         match ev {
             relay::Event::Chat(line) => {
                 let name = line.get("name").and_then(|v| v.as_str()).unwrap_or("");
@@ -361,6 +535,28 @@ impl NetWorld {
                 self.staff_copies();
             }
             relay::Event::Feature { on, args } if self.scene.heard(on, args, self.wall) => {}
+            // world.js: the court room's word (online.onGate) and the hub's (the SOCIAL_ROOM link's), no other room's
+            relay::Event::Feature { on: "onGate", args } => {
+                let room = args.get(1).and_then(|r| r.as_str());
+                if room.is_some_and(|r| r == dfo_wire::relay::limits::SOCIAL_ROOM || self.room.as_deref() == Some(r)) {
+                    self.gate.heard("onGate", args, self.sky.relay_now(self.wall));
+                }
+            }
+            relay::Event::Feature { on: on @ ("onDragon" | "onSiege"), args } => {
+                self.sections.heard(on, args, self.sky.relay_now(self.wall));
+            }
+            // world.js link.onAmap: a party mate's rows, merged only into the dungeon I stand in (mergePartyAutomap)
+            relay::Event::Feature { on: "onAmap", args } => {
+                let acct = args.first().and_then(|a| a.as_str()).unwrap_or("");
+                let key = args.get(2).and_then(|k| k.as_str());
+                if let (true, true, Some(rows)) = (
+                    self.social.picture.in_my_party(acct),
+                    key.is_some() && key == self.automap_key.as_deref(),
+                    args.get(3).and_then(|r| r.as_array()),
+                ) {
+                    self.amap.extend(rows.iter().filter_map(|r| r.as_str()).map(str::to_string));
+                }
+            }
             relay::Event::Feature { on, args } => {
                 if self.social.heard(on, args, self.wall) {
                     // the hub's notes and refusals are system lines on the social room's tab, a party's on its own
@@ -372,6 +568,7 @@ impl NetWorld {
                 }
             }
             relay::Event::Relay(v) => self.social.lead_ok = relay_supports_party_lead(v),
+            relay::Event::World(shared) => self.sections.room_memory(shared),
             relay::Event::Clock(offset) => {
                 self.sky.heard_clock(*offset);
                 self.social.picture.set_clock_offset(*offset);
@@ -413,6 +610,10 @@ impl WorldSource for NetWorld {
 
     fn drain_events(&mut self) -> Vec<Event> {
         std::mem::take(&mut self.events)
+    }
+
+    fn scene_rows(&mut self, now_ms: f64) -> Option<Box<dyn std::any::Any>> {
+        Some(Box::new(self.scene_rows_at(now_ms)))
     }
 }
 
@@ -498,14 +699,14 @@ mod tests {
         assert_eq!(w.chat.kept("staff").len(), 1, "the Staff tab's copy");
         // another box's No, or a word no box has, leaves it up and says nothing
         assert_ne!(
-            w.route_ui(&press("askbox", "No")),
+            w.route_ui(&press("askbox", "No"), &[]),
             UiRoute::Local("staffMessages.js onOk: the OK said through NetWorld::take_account_asks")
         );
-        w.route_ui(&press("askbox", "Close"));
+        w.route_ui(&press("askbox", "Close"), &[]);
         assert!(w.ask_box().is_some());
         assert!(w.take_account_asks().is_empty());
         // its own OK clears it and says so
-        assert!(matches!(w.route_ui(&press("askbox", "Yes")), UiRoute::Local(_)));
+        assert!(matches!(w.route_ui(&press("askbox", "OK"), &[]), UiRoute::Local(_)));
         assert!(w.ask_box().is_none());
         assert!(matches!(w.take_account_asks().as_slice(), [a] if a.path == "/v1/safety/staff-message-ok"));
     }
@@ -517,7 +718,7 @@ mod tests {
         let v = json!({"rank": 0, "ranks": ["A", "B", "C", "D", "E", "F"]});
         assert_eq!(w.guild_ranks(&v, false).names.len(), 6);
         let ask = UiAsk { screen: "guild".into(), verb: "setPowers".into(), args: vec!["withdraw=1,5".into()] };
-        let UiRoute::Account(a) = w.route_ui(&ask) else { panic!("a save") };
+        let UiRoute::Account(a) = w.route_ui(&ask, &[]) else { panic!("a save") };
         assert_eq!(a.body.unwrap()["powers"]["withdraw"], json!([1, 5]), "six ranks");
         w.home_door(7, 3, &json!({"giving": 9}));
         let ask = UiAsk {
@@ -525,7 +726,7 @@ mod tests {
             verb: "cancel".into(),
             args: vec!["7".into(), "3".into(), "9".into()],
         };
-        let UiRoute::Account(a) = w.route_ui(&ask) else { panic!("a withdraw") };
+        let UiRoute::Account(a) = w.route_ui(&ask, &[]) else { panic!("a withdraw") };
         assert_eq!(a.body.unwrap()["id"], json!(9));
     }
 }

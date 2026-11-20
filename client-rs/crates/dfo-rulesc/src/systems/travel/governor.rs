@@ -1,6 +1,8 @@
 //! travel/travelGovernor.js: the Overworld's load governor - the clock's rate is held down while the ground in the
 //! view is still being built and climbs back when it is clean; with owed pixels the rate is capped so the traveller
 //! always has a lead of real seconds before the nearest one. Also the view's reach over flat ground.
+//!
+//! Full paths of the JS this module ports: `src/systems/travel/travelGovernor.js`.
 
 use crate::js::jsmath::{hypot2, tan};
 use crate::js::{max, min};

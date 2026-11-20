@@ -1,5 +1,8 @@
 //! The books' fixed words and clocks the page shows: `motherlodeBook.js`, `playClock.js`, `noticeBook.js`,
 //! `writBook.js`, `townEconBook.js`, `npcHallBook.js`. Each book's loop over the account client is the host's.
+//!
+//! Full paths of the JS this module ports: `src/net/motherlodeBook.js`, `src/net/noticeBook.js`,
+//! `src/net/npcHallBook.js`, `src/net/townEconBook.js`, `src/net/writBook.js`.
 
 use crate::js::num_str;
 

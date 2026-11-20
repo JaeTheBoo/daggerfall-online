@@ -6,6 +6,8 @@
 //! The JS hands back the save's own arrays (and fresh arrays for a lone piece or a revenant's kit), so a caller can
 //! change pieces in place. [`possessed_item_list_paths`] says where each list lives in the save as a JSON pointer, or
 //! the pointers of the pieces of a list the JS builds fresh; [`possessed_item_lists`] copies them out.
+//!
+//! Full paths of the JS this module ports: `src/systems/item/possessedItems.js`.
 
 use std::collections::HashSet;
 

@@ -16,6 +16,7 @@ use crate::places::{Kind, Loaded};
 pub mod boats;
 pub mod deep;
 pub mod frame;
+pub mod online;
 pub mod scenes;
 pub mod sections;
 pub mod telegraph;

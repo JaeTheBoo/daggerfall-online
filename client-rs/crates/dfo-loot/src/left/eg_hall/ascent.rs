@@ -4,6 +4,8 @@
 //! sanity (`egAscentSane`) and its crossings, read off a hall's spec in metres.
 //!
 //! Integer centimetres throughout, as the JS: no transcendental.
+//!
+//! Full paths of the JS this module ports: `src/net/eliteGates/egAscent.js`.
 
 use std::collections::{HashMap, HashSet};
 

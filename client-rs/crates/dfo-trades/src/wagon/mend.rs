@@ -1,5 +1,7 @@
 //! The Wagon Yard's mend for its price (src/systems/wagon/wagonMendAct.js, yardMend.js): the realm act's judge over the
 //! server's copy of the character, and the page's choice between paying at once and asking the home.
+//!
+//! Full paths of the JS this module ports: `src/systems/wagon/yardMend.js`.
 
 use dfo_travel::wagon::{is_wagon_item, mend_price};
 use serde_json::Value;

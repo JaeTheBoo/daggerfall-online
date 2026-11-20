@@ -1,5 +1,7 @@
 //! chapterSheet.js: the Chapters' sheet as the page last read it. The JS asks its door itself; here `refresh` says
 //! when to ask, and the host hands the answer to `answer` (or `failed`).
+//!
+//! Full paths of the JS this module ports: `src/net/chapterSheet.js`.
 
 use dfo_events::board::chapter::{chapter_season_of, hall_hidden, ChapterSeason};
 use serde_json::{json, Map, Value};

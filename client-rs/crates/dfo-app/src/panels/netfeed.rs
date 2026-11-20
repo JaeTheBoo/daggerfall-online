@@ -6,6 +6,7 @@
 use dfo_net::account_io::Account;
 use dfo_net::intent::NetWorld;
 use dfo_net::pane_feed::{bank_view, transport_owned, HomeDoorRow};
+use dfo_net::relay::RelaySession;
 use serde_json::Value;
 
 use super::cards::HomeDoor;
@@ -45,11 +46,20 @@ pub fn fill(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
 }
 
 /// Once a frame: the net world's account asks (the staff messages' reads and OKs) sent through the account service,
-/// each answer handed back, so the staff box and the Staff chat tab move.
-pub async fn pump_account(world: &mut NetWorld, account: &Account, secret: Option<&str>) {
+/// each answer handed back, so the staff box and the Staff chat tab move. The orders an answer carried go to every
+/// room the page holds (`links`); a staff cut first lets the minter's token go (`forget`, the minter's `forget`).
+pub async fn pump_account(
+    world: &mut NetWorld,
+    account: &Account,
+    secret: Option<&str>,
+    links: &mut [&mut RelaySession],
+    forget: &dyn Fn(),
+    now: f64,
+) {
     for ask in world.take_account_asks() {
         let answer = account.call(secret, &ask.path, ask.body.as_ref(), false).await;
         world.heard_account(&ask, &answer);
+        world.carry_orders(links, forget, now);
     }
 }
 

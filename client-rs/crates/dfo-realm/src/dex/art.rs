@@ -1,6 +1,8 @@
 //! Which pictures the fifty draw (`src/systems/enemyExpansion/dexArt.js` data, `dexSprites.js` rules): each archive's
 //! records and frames, its emission maps and its xml scales - what picks a foe's billboard and its size. The bytes
 //! (the PNG fetch, the derived rebuild from ARENA2) are the render track's: an entry only names its source.
+//!
+//! Full paths of the JS this module ports: `src/systems/enemyExpansion/dexSprites.js`.
 
 use serde_json::Value;
 use std::sync::OnceLock;

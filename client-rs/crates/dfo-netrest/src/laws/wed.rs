@@ -1,5 +1,7 @@
 //! `wedSession.js`: a proposal's bounds and why it came to nothing, in words. The manager that sends the wed frames
 //! and calls the account service's half of the wedding is the host's session glue, not ported here.
+//!
+//! Full paths of the JS this module ports: `src/net/wedSession.js`.
 
 /// `wedSession.js` WED_ASK_TTL_MS.
 pub const WED_ASK_TTL_MS: f64 = 60_000.0;

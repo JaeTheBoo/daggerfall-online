@@ -34,6 +34,8 @@ dfo-combat = { path = "../dfo-combat" }
 dfo-society = { path = "../dfo-society" }
 # the Starfall's clock and site keys, the Elite circle's hall, the tamed dragon (scene_feed.rs, pane_feed.rs)
 dfo-events = { path = "../dfo-events" }
+# the puppets' wind-up glint: the brain state foeGlint reads, the blows' shapes and colours (foe_feed.rs)
+dfo-actors = { path = "../dfo-actors" }
 # the types the world frame and the new panes draw from (scene_feed.rs, pane_feed.rs): the star in the sky, the Rocket's
 # event word, the bank's and the Ranks page's views, the transport window's rows
 dfo-hosts = { path = "../dfo-hosts" }

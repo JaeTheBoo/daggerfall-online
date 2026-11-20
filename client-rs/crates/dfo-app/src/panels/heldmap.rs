@@ -40,7 +40,10 @@ fn quest_marks(canvas: &mut Canvas, view: dfo_ui_world::ink::View, f: &Feed) {
     use dfo_ui_world::ink::pen;
     const LIFT: f64 = 17.0;
     const GOLD: [f64; 4] = [0xc9 as f64 / 255.0, 0x96 as f64 / 255.0, 0x2c as f64 / 255.0, 1.0];
-    let pixel_of = |find: &dfo_ui_marks::quest::Find| f.find_pixels.iter().find(|(k, _)| k == find).map(|(_, p)| *p);
+    // world.js questPixel: the Find's own pixel where the rules set one, else the maps' place by name
+    let pixel_of = |find: &dfo_ui_marks::quest::Find| {
+        find.world_pixel.or_else(|| f.find_pixels.iter().find(|(k, _)| k == find).map(|(_, p)| *p))
+    };
     for m in dfo_ui_marks::quest::quest_map_marks(&f.quests, f.tracked_quest.as_deref(), &pixel_of) {
         let (x, y) = to_paper(view, m.px as f64 + 0.5, m.py as f64 + 0.5);
         let (cy, r) = (y - LIFT, 6.0);

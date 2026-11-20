@@ -1,4 +1,6 @@
 //! A running quest and its tasks (`src/systems/quest/quest.js`, `task.js`).
+//!
+//! Full paths of the JS this module ports (in part): `src/systems/quest/questRepute.js`.
 
 use std::collections::HashSet;
 

@@ -2,6 +2,9 @@
 //! festivalFoes.js`) and its item rows (`festivalRows.js`). The account service holds every Soul Cake an account has;
 //! the pack's cakes are the count's face ([`cake`]). The page's half of the economy is [`client`], its words [`words`],
 //! and the page's rest after a refusal, shared with the Battle Pass, [`rest`].
+//!
+//! Full paths of the JS this module ports: `src/systems/festival/festivalFoes.js`,
+//! `src/systems/festival/festivalRows.js`.
 
 pub mod cake;
 pub mod client;

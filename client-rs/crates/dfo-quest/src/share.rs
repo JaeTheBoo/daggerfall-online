@@ -4,6 +4,9 @@
 //! and builds its own copy from it, or, for a copy it already keeps in step with the party, merges it into that copy.
 //! Each copy pays its own rewards: what an envelope can make this client pay is held to what turned complete in it
 //! since the copy last saw it. The relay frame (`{t:'quest', ...}`) is built here as JSON: `dfo-wire` does not model it.
+//!
+//! Full paths of the JS this module ports: `src/systems/quest/onlineRepute.js`, `src/systems/quest/questShare.js`,
+//! `src/systems/quest/shareActions.js`.
 
 use serde_json::{json, Map, Value};
 

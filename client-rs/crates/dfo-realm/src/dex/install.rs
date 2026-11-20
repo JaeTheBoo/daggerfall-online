@@ -2,6 +2,9 @@
 //! dexClassicRow). The install's registrations on other modules (rows, sprites, doors) are the game's seams, not
 //! ported: the client asks this read directly. The game's own tables (ENEMY_BASICS, ENCOUNTER_TABLES) come in through
 //! [`GameTables`].
+//!
+//! Full paths of the JS this module ports (in part): `src/systems/enemyExpansion/dexTableText.js`,
+//! `src/systems/enemyExpansion/mudexTableText.js`.
 
 use super::enums::is_classic_enemy_id;
 use super::tables::*;

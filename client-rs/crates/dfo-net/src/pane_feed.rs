@@ -91,6 +91,21 @@ pub fn bank_view(entity: &Value, region: i64, online: bool, own: Option<f64>) ->
     })
 }
 
+/// `Guild.arms` off the guild window's account view `v` (GuildBook's `guild`): its `heraldry` made whole and legal
+/// (net/heraldryLaw.js heraldryOf), None for a guild with no arms or arms the law refuses.
+pub fn guild_arms(v: &Value) -> Option<dfo_intent::GuildArms> {
+    let h = dfo_society::guild_arms::heraldry_of(v.get("heraldry"))?;
+    let s = |k: &str| h.get(k).and_then(Value::as_str).map(str::to_string);
+    Some(dfo_intent::GuildArms {
+        field: s("field")?,
+        border: s("border")?,
+        device: s("device")?,
+        division: s("division"),
+        field2: s("field2"),
+        charge: s("charge"),
+    })
+}
+
 /// guildRanksPage.js over the guild's view `v` (the account's guild answer: `ranks`, `members`, `powers`, the reader's
 /// `rank`): its rank names (its own, else the defaults), how many members stand at each, the ranks beside the
 /// guildmaster that hold each editable power, and whether the reader may edit (`guildMay(rank, 'renameRanks')`).

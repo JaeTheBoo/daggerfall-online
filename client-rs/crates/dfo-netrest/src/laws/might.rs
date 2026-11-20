@@ -1,5 +1,7 @@
 //! `mightLaw.js`: a kit's might on the wire. `mightOk` and `mightX` are dfo-events' (`elite::pay`); this adds the
 //! two the mint and the judge use.
+//!
+//! Full paths of the JS this module ports: `src/net/mightLaw.js`.
 
 use serde_json::Value;
 

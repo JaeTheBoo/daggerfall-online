@@ -736,6 +736,11 @@ pub trait WorldSource {
     fn player(&self) -> Option<&Player> {
         None
     }
+    /// The world frame's online rows at `now_ms` (the wall clock) for a source that hears the relay, in that source's
+    /// own rows type for the app to downcast (dfo-net's `scene_feed::SceneRows`); None for a source that hears none.
+    fn scene_rows(&mut self, _now_ms: f64) -> Option<Box<dyn std::any::Any>> {
+        None
+    }
 }
 
 #[cfg(test)]

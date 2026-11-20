@@ -403,9 +403,10 @@ fn maker_row(e: &Settings) -> dfo_magic::enchant::Row {
 
 /// `enchantRule(entity, a)`: the Item Maker's enchant as its window works it, at the act's `place`: the piece found
 /// (by uid, or the first unquested stack of key `a.k`), the picks taken again, the price and the piece's room judged
-/// (with the enchanter's share `a.d` off), the gold spent, one of a stack split off (`split` is inventory.js
-/// splitStack; the part lands at the pack's end), the rows laid on at the clock `a.m` and the name `a.nm` given (a
-/// Gilded piece keeps its own).
+/// (with the enchanter's share `a.d` off), the gold spent, then one of a stack split off (`split` is inventory.js
+/// splitStack; the part lands at the pack's end; None enchants the whole stack, as `?? held` does), the rows laid on
+/// at the clock `a.m` and the name `a.nm` given (a Gilded piece keeps its own). The piece is held by identity: a
+/// letter of credit the payment spends whole is enchanted apart from the pack, which keeps no enchanted piece.
 pub fn enchant_rule(
     forge: &Forge,
     entity: &mut Payer,
@@ -425,7 +426,7 @@ pub fn enchant_rule(
                 && !js::truthy(it.get("questItem"))
         }),
     };
-    let Some(mut at) = held else { return unheld() };
+    let Some(at) = held else { return unheld() };
     let values: Vec<Value> = entity.items.iter().map(Item::to_value).collect();
     let souls = dfo_sysa::mysticism::enumerate_filled_traps(&values);
     let item = &values[at];
@@ -453,26 +454,37 @@ pub fn enchant_rule(
         dfo_magic::enchant::Enchant::NoGold { .. } => return poor(),
         other => return ActAnswer { ok: false, text: other.text().into() },
     };
-    let count = entity.items[at].num("stackCount").unwrap_or(1.0);
-    let split_off = count > 1.0;
-    if split_off {
-        // the part is splitStack's fresh mint (its own uid, the template's value and condition); a host that mints
-        // none refuses the act before any gold is spent, never enchanting a copy of the stack
+    // The JS holds the piece itself: the gold is spent (a letter of credit, the piece among them, may leave the pack or
+    // shrink), then one of a stack is split off. The piece is tagged before paying and found by its tag after; a piece
+    // the payment took is enchanted apart from the pack, as the JS enchants the object it no longer holds.
+    const HELD: &str = "\u{0}enchant_held";
+    let split_off = entity.items[at].num("stackCount").unwrap_or(1.0) > 1.0;
+    let detached = entity.items[at].clone();
+    entity.items[at].set(HELD, Value::Bool(true));
+    entity.deduct_gold(gold_cost);
+    let mut at = entity.items.iter().position(|it| it.get(HELD).is_some());
+    for it in &mut entity.items {
+        it.0.remove(HELD);
+    }
+    if let (true, Some(i)) = (split_off, at) {
+        // splitStack(items, held, 1) ?? held: the part lands at the pack's end; a host that mints none leaves the
+        // stack itself to be enchanted, as the JS does
         let len = entity.items.len();
-        let Some(part) = split(&mut entity.items, at, 1.0) else { return refused() };
-        // a host that pushed the part itself (as splitStack does) is not pushed twice
-        if entity.items.len() == len {
-            entity.items.push(part);
+        if let Some(part) = split(&mut entity.items, i, 1.0) {
+            // a host that pushed the part itself (as splitStack does) is not pushed twice
+            if entity.items.len() == len {
+                entity.items.push(part);
+            }
+            at = Some(entity.items.len() - 1);
         }
     }
-    entity.deduct_gold(gold_cost);
-    if split_off {
-        at = entity.items.len() - 1;
-    }
-    let mut piece = entity.items[at].clone();
+    let mut piece = match at {
+        Some(i) => entity.items[i].clone(),
+        None => detached,
+    };
     let laid: Vec<Value> = powers.iter().chain(&sides).map(Settings::to_value).collect();
     // a record's pack has no equip table (equipOf makes an empty one there): no slot holds the piece
-    let owner = dfo_rulese::systems::enchanting::Owner { items: &mut entity.items, at: Some(at), worn: &[] };
+    let owner = dfo_rulese::systems::enchanting::Owner { items: &mut entity.items, at, worn: &[] };
     let now = a.get("m").and_then(Value::as_f64).unwrap_or(0.0);
     let Ok(done) = dfo_rulese::systems::enchanting::apply_enchantments(
         rules,

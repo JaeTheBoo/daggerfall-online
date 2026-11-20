@@ -1,6 +1,8 @@
 //! `renownTracker.js`: which kills pay this player's Renown (a blow of theirs within half a minute of the death), what
 //! the page does with a report's answer, and whether the next report goes at the minute's pace. The account service
 //! credits every report against its own bounds; the report loop over the account client is the host's.
+//!
+//! Full paths of the JS this module ports: `src/net/renownTracker.js`.
 
 use std::collections::HashMap;
 

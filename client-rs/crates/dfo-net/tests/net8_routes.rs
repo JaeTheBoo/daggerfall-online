@@ -40,7 +40,7 @@ fn the_guild_ranks_saves_are_the_pages_requests() {
         let mut w = NetWorld::new();
         w.books.social.character = fx["character"].as_str().map(str::to_string);
         w.guild_ranks(&c["view"], c["busy"] == true);
-        let got = request(&w.route_ui(&press("guild", &c["verb"], &c["args"])));
+        let got = request(&w.route_ui(&press("guild", &c["verb"], &c["args"]), &[]));
         assert_eq!(got, c["request"], "{}", c["name"]);
     }
 }
@@ -54,7 +54,7 @@ fn the_house_transfers_are_the_windows_requests() {
         if !c["home"].is_null() {
             w.home_door(7, 3, &c["home"]);
         }
-        let got = request(&w.route_ui(&press("homeTransfer", &c["verb"], &c["args"])));
+        let got = request(&w.route_ui(&press("homeTransfer", &c["verb"], &c["args"]), &[]));
         assert_eq!(got, c["request"], "{}", c["name"]);
     }
 }
@@ -93,7 +93,7 @@ fn the_staff_messages_ask_and_ok_as_the_js_does() {
             "heard" => w.heard_relay(&dfo_net::relay::Event::Feature { on: "onStaffMessage", args: vec![json!("m1")] }),
             "ok" => {
                 let ok = UiAsk { screen: "askbox".into(), verb: "Yes".into(), args: vec![] };
-                assert!(matches!(w.route_ui(&ok), UiRoute::Local(_)), "a box is up to OK");
+                assert!(matches!(w.route_ui(&ok, &[]), UiRoute::Local(_)), "a box is up to OK");
             }
             o => panic!("step {o}"),
         }

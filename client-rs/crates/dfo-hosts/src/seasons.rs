@@ -3,6 +3,8 @@
 //! season manages, each archive's file prefix, the record set a prefix's files make, the size a seasonal record draws
 //! at, and the helper's install state over the host's seams. The textures themselves come from the player's own copy
 //! of the mod (seasonsIliacBayAssets.js); the host loads them and hands them over as `SeasonTex`.
+//!
+//! Full paths of the JS this module ports: `src/systems/seasonsIliacBayAssets.js`.
 
 use std::collections::{HashMap, HashSet};
 

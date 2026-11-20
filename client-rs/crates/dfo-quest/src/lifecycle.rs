@@ -1,6 +1,8 @@
 //! The machine's lifecycle the JS client runs (`machine.js`, `mainSpine.js`): the save envelope and its load, owed
 //! starts and the main spine, a quest set aside and reclaimed, a quest restarted, a failed main story step taken up
 //! again.
+//!
+//! Full paths of the JS this module ports: `src/systems/quest/mainSpine.js`.
 
 use serde_json::{json, Value};
 

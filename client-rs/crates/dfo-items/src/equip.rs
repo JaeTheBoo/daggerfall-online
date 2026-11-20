@@ -1,5 +1,7 @@
 //! Equipping (`src/systems/equip.js`, `src/characters/equipTable.js`, `equipRules.js`): which hand or slot a piece
 //! goes to, what it pushes out, the armour it adds per body part, and a class's forbidden gear.
+//!
+//! Full paths of the JS this module ports: `src/characters/equipRules.js`.
 
 use crate::armor::{is_shield_template, part, shield_parts, shield_value, NUMBER_BODY_PARTS};
 use crate::item::Item;

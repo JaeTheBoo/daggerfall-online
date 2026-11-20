@@ -1,5 +1,7 @@
 //! `motherlodeLaw.js`: the day's three Motherlodes - where (picked from confirmed ground), when, what ore - and a
 //! strike's yield and its Watch receipt's window. A pure roll every reader makes alike.
+//!
+//! Full paths of the JS this module ports: `src/net/motherlodeLaw.js`.
 
 use dfo_events::gate::law::gate_hash;
 

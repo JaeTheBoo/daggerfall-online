@@ -4,6 +4,8 @@
 //!
 //! CLIENT-DECIDES: the client writes it all into its own save: a counter's gone wares and coin (relations.js:395
 //! `setWares`), crimes reported (:420 `report`) and the escort's pay (:447 `setEscort`).
+//!
+//! Full paths of the JS this module ports: `src/systems/livingWorld/regardClock.js`.
 
 use crate::jstext::js_len;
 use crate::regard::{regard_day_of, regard_standing, Entries, Regard, Relations, EASE_PER_DAY};

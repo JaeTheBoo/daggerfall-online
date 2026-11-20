@@ -4,6 +4,8 @@
 //!
 //! The world's geography and the name banks come in through [`CensusWorld`]; the provinces' peoples
 //! (characters/provinceFolk.js) and the walkers' picture tables (characters/mobile/mobilePerson.js) are ported here.
+//!
+//! Full paths of the JS this module ports: `src/characters/areaNameBank.js`.
 
 use crate::lw_seed::{lw_seed, pick_of, pick_weighted, roll_int, SeededRng};
 use crate::town_js::{pow, u32_of};

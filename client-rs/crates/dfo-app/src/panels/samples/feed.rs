@@ -122,7 +122,12 @@ fn quests(rows: &[dfo_ui_world::heldmap::FindEntry]) -> Quests {
     let (mut views, mut pixels) = (Vec::new(), Vec::new());
     for (i, (r, title)) in [(home, "The Lost Amulet"), (near.unwrap_or(home), "A Debt Unpaid")].into_iter().enumerate()
     {
-        let find = Find { region_index: 0, region_name: r.region_name.clone(), location_name: r.name.clone() };
+        let find = Find {
+            region_index: 0,
+            region_name: r.region_name.clone(),
+            location_name: r.name.clone(),
+            world_pixel: None,
+        };
         pixels.push((find.clone(), (r.pixel.0 as i64, r.pixel.1 as i64)));
         let target = Target { location_name: Some(r.name.clone()), find: Some(find), ..Target::default() };
         views.push(QuestView { id: Some(format!("q{i}")), title: title.into(), target, ..QuestView::default() });

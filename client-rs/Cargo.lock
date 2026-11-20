@@ -561,8 +561,11 @@ dependencies = [
  "dfo-items",
  "dfo-mobiles",
  "dfo-net",
+ "dfo-netrest",
  "dfo-realm",
  "dfo-render",
+ "dfo-rulesc",
+ "dfo-rulesf",
  "dfo-scene",
  "dfo-society",
  "dfo-sysb",
@@ -574,6 +577,7 @@ dependencies = [
  "dfo-ui-enhanced",
  "dfo-ui-frame",
  "dfo-ui-hud",
+ "dfo-ui-intro",
  "dfo-ui-marks",
  "dfo-ui-panes",
  "dfo-ui-social",
@@ -779,6 +783,7 @@ dependencies = [
 name = "dfo-net"
 version = "0.1.0"
 dependencies = [
+ "dfo-actors",
  "dfo-combat",
  "dfo-economy",
  "dfo-events",
@@ -971,6 +976,34 @@ dependencies = [
  "dfo-travel",
  "dfo-ui-marks",
  "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesf"
+version = "0.1.0"
+dependencies = [
+ "dfo-actors",
+ "dfo-arena",
+ "dfo-assets",
+ "dfo-events",
+ "dfo-items",
+ "dfo-js",
+ "dfo-magic",
+ "dfo-motor",
+ "dfo-powers",
+ "dfo-quest",
+ "dfo-realm",
+ "dfo-rulesc",
+ "dfo-sheet",
+ "dfo-society",
+ "dfo-sysa",
+ "dfo-tail",
+ "dfo-trades",
+ "dfo-travel",
+ "dfo-wire",
+ "regex",
+ "serde_json",
+ "sha2",
 ]
 
 [[package]]
@@ -1269,8 +1302,10 @@ dependencies = [
  "dfo-assets",
  "dfo-js",
  "dfo-render",
+ "dfo-scene",
  "dfo-ui",
  "dfo-ui-enhanced",
+ "dfo-ui-frame",
  "dfo-ui-systems",
  "naga",
  "png",

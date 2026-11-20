@@ -1,6 +1,22 @@
 //! The objective sheets (`qlSheets.js`), the families they are filed by (`qlFamilies.js`) and the flagship quests'
 //! branches as text patches (`qlPatches.js`). The data is the JS's own files, read in at build time with
 //! `include_str!` from `src/systems/questlines/{sheets,patches}` and parsed once on first use.
+//!
+//! Full paths of the JS this module ports: `src/systems/questlines/patches/commoners.json`,
+//! `src/systems/questlines/patches/darkBrotherhood.json`, `src/systems/questlines/patches/fightersGuild.json`,
+//! `src/systems/questlines/patches/holyOrders.json`, `src/systems/questlines/patches/knightlyOrders.json`,
+//! `src/systems/questlines/patches/magesGuild.json`, `src/systems/questlines/patches/merchants.json`,
+//! `src/systems/questlines/patches/nobility.json`, `src/systems/questlines/patches/thievesGuild.json`,
+//! `src/systems/questlines/patches/vampires.json`, `src/systems/questlines/patches/witches.json`,
+//! `src/systems/questlines/qlPatches.js`, `src/systems/questlines/qlSheets.js`,
+//! `src/systems/questlines/sheets/commoners.json`, `src/systems/questlines/sheets/daedra.json`,
+//! `src/systems/questlines/sheets/darkBrotherhood.json`, `src/systems/questlines/sheets/fightersGuild.json`,
+//! `src/systems/questlines/sheets/holyOrders.json`, `src/systems/questlines/sheets/knightlyOrders.json`,
+//! `src/systems/questlines/sheets/magesGuild.json`, `src/systems/questlines/sheets/mainQuest.json`,
+//! `src/systems/questlines/sheets/merchants.json`, `src/systems/questlines/sheets/mods.json`,
+//! `src/systems/questlines/sheets/nobility.json`, `src/systems/questlines/sheets/questlines.json`,
+//! `src/systems/questlines/sheets/thievesGuild.json`, `src/systems/questlines/sheets/vampires.json`,
+//! `src/systems/questlines/sheets/witches.json`.
 
 use std::collections::HashMap;
 use std::sync::OnceLock;

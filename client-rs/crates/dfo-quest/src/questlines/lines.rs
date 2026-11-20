@@ -1,6 +1,8 @@
 //! The questlines (`qlLines.js`) and what the account service pays each (`net/questlineClaims.js`): data, read by
 //! id. A line's words are the window's; this keeps each line's and step's English title, which the host translates
 //! by its key (`ql.line.<id>`, `ql.step.<QUEST>`).
+//!
+//! Full paths of the JS this module ports: `src/systems/questlines/qlLines.js`.
 
 /// What a step's deed needs (`LineNeed`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]

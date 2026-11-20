@@ -2,6 +2,8 @@
 //! words, the spoils' gold and Starfall Glass), `src/systems/starfall/starglass.js` and `starglassRow.js` (the glass's
 //! row, card and test), and `src/systems/starfall/starSounds.js` (the cues and when a cue reaches a listener). The
 //! Magic-or-better piece and the Starspun piece are the loot ladder's, which this crate does not hold.
+//!
+//! Full paths of the JS this module ports: `src/systems/starfall/starglassRow.js`.
 
 use serde_json::Value;
 

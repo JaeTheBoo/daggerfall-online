@@ -5,6 +5,8 @@
 //! The character is dfo-sheet's `Character` (live stats, effects, fatigue, health); the pack and the worn items are
 //! dfo-items' `Item` records. The client decides here what the server should own: the damage, the drains, the drink,
 //! the rations eaten, the rust and the rot are all written by this law.
+//!
+//! Full paths of the JS this module ports: `src/systems/survival/needs.js`.
 
 // `!(a > b)` is the JS's own test: it is true for NaN, which `a <= b` is not.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]

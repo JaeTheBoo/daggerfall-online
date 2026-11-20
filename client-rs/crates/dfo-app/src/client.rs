@@ -86,6 +86,13 @@ pub struct Client {
     prev_eye: [f32; 3],
     /// Real time, ms, for the rates.
     clock_ms: f64,
+    /// The host's served doors, walk mode and play clock (host/).
+    pub doors: crate::host::doors::Doors,
+    walk: crate::host::walk::WalkMode,
+    play_clock: crate::host::clock::PlayClock,
+    /// The screenshot gallery, and a PrintScreen asked since the last frame drawn.
+    pub shots: crate::host::shots::Shots,
+    pub shot_asked: bool,
     /// Time the mobiles' clocks are owed since their last rebuild.
     sprite_dt: f64,
     hud_rate: Rate,
@@ -148,6 +155,11 @@ impl Client {
             acc: 0.0,
             prev_eye: [0.0; 3],
             clock_ms: 0.0,
+            doors: Default::default(),
+            walk: Default::default(),
+            play_clock: crate::host::clock::PlayClock::new(),
+            shots: crate::host::shots::Shots::open(crate::store::config_dir().map(|d| d.join("shots"))),
+            shot_asked: false,
             sprite_dt: 0.0,
             hud_rate: Rate::new(HUD_STATUS_HZ),
             mobiles_rate: Rate::new(MOBILES_HZ),
@@ -349,6 +361,8 @@ impl Client {
     pub fn frame(&mut self, gpu: &Gpu, dt: f64) -> Result<(), String> {
         let dt = if dt.is_finite() { dt.clamp(0.0, MAX_DT) } else { 0.0 };
         self.clock_ms += dt * 1000.0;
+        let knocks = [self.play_clock.frame(self.clock_ms, true), self.doors.frame(self.clock_ms)];
+        knocks.into_iter().flatten().for_each(|i| self.input.push(i));
         for i in self.screens.intents.drain(..).chain(self.panels.intents.drain(..)) {
             self.input.push(i);
         }
@@ -378,6 +392,7 @@ impl Client {
             self.update_sky(gpu);
         }
         self.place_camera();
+        self.online_rows();
         self.junction_step(false);
         self.world.step_tells(self.clock_ms);
         let outside = self.loaded.as_ref().is_some_and(|l| l.ground.is_some());
@@ -712,6 +727,27 @@ impl Client {
         self.screens.is_open() || self.panels.is_open() || self.panels.arrange.prefs.arranging()
     }
 
+    /// The place's name as a screenshot keeps it: its location, or "" before the world says.
+    pub fn place_name(&self) -> String {
+        match &self.source.view().place {
+            Some(Place::Exterior { location, .. } | Place::Dungeon { location, .. }) => location.clone(),
+            _ => String::new(),
+        }
+    }
+
+    /// The relay's world rows this frame (a source that hears the relay answers them) laid on the world's scene.
+    fn online_rows(&mut self) {
+        let wall_ms =
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
+        let rows = self.source.scene_rows(wall_ms).and_then(|b| b.downcast::<dfo_net::scene_feed::SceneRows>().ok());
+        if let Some(rows) = rows {
+            // shortcut: no Place names an Elite Gate hall yet, so a dungeon stands for one; the scene's own word
+            // (`elite()`) holds the circle only while its hall is live.
+            let hall = matches!(self.source.view().place, Some(Place::Dungeon { .. }));
+            crate::world::online::lay_rows(&mut self.world.scene, *rows, hall);
+        }
+    }
+
     /// The offline samples in every window's feed (the viewer's stand-in for the world's books).
     pub fn sample_feed(&mut self, gpu: &Gpu) {
         let Some(art) = self.screens.art.as_mut() else { return };
@@ -857,7 +893,15 @@ impl Client {
         let taken = self.panel_key(code, down, repeat) || self.screens.key(code, down, repeat, &Ctx::of(&*self.source));
         // A release always reaches the game, so a key held as a screen opened is not left down.
         if !repeat && (!taken || !down) {
-            self.input.button(&self.screens.bindings, crate::input::Button::Key(code), down);
+            let b = crate::input::Button::Key(code);
+            if down {
+                let actions = self.screens.bindings.actions(b);
+                self.shot_asked |= actions.contains(&"PrintScreen");
+                if let Some(i) = self.walk.press(&actions) {
+                    self.input.push(i);
+                }
+            }
+            self.input.button(&self.screens.bindings, b, down);
         }
         self.screens_up();
         taken

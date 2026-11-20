@@ -32,3 +32,4 @@ pub mod scores;
 pub mod sd_air;
 pub mod songs;
 pub mod synth;
+pub mod theme;

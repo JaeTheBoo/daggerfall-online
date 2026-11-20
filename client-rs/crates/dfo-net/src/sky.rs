@@ -114,6 +114,11 @@ impl Default for Sky {
 }
 
 impl Sky {
+    /// The relay's clock at wall instant `wall_ms` (`relayNow()`), ms.
+    pub fn relay_now(&self, wall_ms: f64) -> f64 {
+        wall_ms + self.offset_ms
+    }
+
     /// The relay's clock minus the wall clock (`online.onClock`).
     pub fn heard_clock(&mut self, offset_ms: f64) {
         if !offset_ms.is_finite() {

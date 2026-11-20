@@ -46,6 +46,12 @@ dfo-travel = { path = "../dfo-travel" }
 dfo-realm = { path = "../dfo-realm" }
 # eliteGlow: an elite foe's pulse
 dfo-events = { path = "../dfo-events" }
+# the host doors and the rules side's hosts: the doors' checks, the laws they wrap
+dfo-rulesc = { path = "../dfo-rulesc" }
+dfo-rulesf = { path = "../dfo-rulesf" }
+dfo-netrest = { path = "../dfo-netrest" }
+# the front door: the intro film, its gate and its overlay
+dfo-ui-intro = { path = "../dfo-ui-intro" }
 winit = "0.30"
 png = "0.18"
 # grimoire-wood.jpg and grimoire-desk.jpg, the Grimoire dress's served pictures.

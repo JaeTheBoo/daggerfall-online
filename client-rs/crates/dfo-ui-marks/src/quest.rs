@@ -311,6 +311,8 @@ pub struct Find {
     pub region_index: i64,
     pub region_name: String,
     pub location_name: String,
+    /// The Find's own world pixel where the quest rules set one (a place past the Bay the maps' names cannot find).
+    pub world_pixel: Option<(i64, i64)>,
 }
 
 /// `WHERE_TEXT`.
@@ -624,7 +626,7 @@ mod tests {
 
     #[test]
     fn marks_gather_by_pixel_and_put_the_followed_first() {
-        let find = Find { region_index: 0, region_name: "R".into(), location_name: "Town".into() };
+        let find = Find { region_index: 0, region_name: "R".into(), location_name: "Town".into(), world_pixel: None };
         let view = |id: &str, title: &str| QuestView {
             id: Some(id.into()),
             title: title.into(),

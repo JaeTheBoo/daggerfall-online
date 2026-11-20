@@ -4,6 +4,8 @@
 //! The parse here is the script's half. The world's half - which NPC a Person is, which town a Place is, what item an
 //! Item is - is bound by the host (the server's answer online) through the public fields; with none bound the quest
 //! runs as the JS engine's headless run does.
+//!
+//! Full paths of the JS this module ports: `src/systems/quest/questResource.js`.
 
 use regex::Captures;
 
