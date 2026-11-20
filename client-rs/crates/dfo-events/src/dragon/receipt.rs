@@ -12,17 +12,9 @@ pub const DRAGON_RECEIPT_TTL_S: f64 = 7.0 * 24.0 * 3600.0;
 pub const DRAGON_RECEIPT_MAX: usize = 512;
 pub const DRAGON_EARNED: [&str; 2] = ["dealt", "stood"];
 pub const DRAGON_RECEIPT_LV_MAX: f64 = 999.0;
-/// `bossBody.js BODY_MEASURE_MAX`.
-pub const BODY_MEASURE_MAX: f64 = 999_999.0;
+pub use crate::gate::receipt::BODY_MEASURE_MAX;
 
-/// `bossBody.js bodyMeasureValid`: six whole numbers, each 0..BODY_MEASURE_MAX, the fifth 0 or 1.
-pub fn body_measure_valid(m: &Value) -> bool {
-    let Some(m) = m.as_array().filter(|m| m.len() == 6) else { return false };
-    let ok = m
-        .iter()
-        .all(|n| n.as_f64().is_some_and(|x| crate::js::is_safe_integer(x) && (0.0..=BODY_MEASURE_MAX).contains(&x)));
-    ok && m[4].as_f64().is_some_and(|x| x <= 1.0)
-}
+pub use crate::gate::receipt::body_measure_valid;
 
 /// `dragonReceiptValid`: everything a dragon receipt's claims must be.
 pub fn dragon_receipt_valid(c: &Value) -> bool {

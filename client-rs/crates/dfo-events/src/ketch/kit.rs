@@ -32,34 +32,7 @@ pub fn fill(en: &str, args: &[(&str, String)]) -> String {
     out
 }
 
-/// `bytesFromB64url`: the bytes of a base64url string (no padding), or None for any other string.
-pub fn b64url_decode(s: &str) -> Option<Vec<u8>> {
-    let val = |c: u8| -> Option<u32> {
-        Some(match c {
-            b'A'..=b'Z' => c - b'A',
-            b'a'..=b'z' => c - b'a' + 26,
-            b'0'..=b'9' => c - b'0' + 52,
-            b'-' => 62,
-            b'_' => 63,
-            _ => return None,
-        } as u32)
-    };
-    if s.is_empty() || s.len() % 4 == 1 {
-        return None;
-    }
-    let mut out = Vec::with_capacity(s.len() * 3 / 4);
-    let (mut acc, mut bits) = (0u32, 0u32);
-    for &c in s.as_bytes() {
-        acc = (acc << 6) | val(c)?;
-        bits += 6;
-        if bits >= 8 {
-            bits -= 8;
-            out.push((acc >> bits) as u8);
-            acc &= (1 << bits) - 1;
-        }
-    }
-    Some(out)
-}
+pub use crate::gate::receipt::b64url_decode;
 
 /// `ID_RE`: `/^[A-Za-z0-9_-]{4,40}$/`.
 pub fn id_ok(s: &str) -> bool {
@@ -77,13 +50,7 @@ pub fn safe_int(v: Option<&Value>) -> Option<f64> {
     crate::js::is_safe_integer(x).then_some(x)
 }
 
-/// `bodyMeasureValid`: six whole numbers in 0..=999,999, the fifth at most 1.
-pub fn body_measure_valid(m: &Value) -> bool {
-    let Some(a) = m.as_array() else { return false };
-    a.len() == 6
-        && a.iter().all(|n| safe_int(Some(n)).is_some_and(|x| (0.0..=999_999.0).contains(&x)))
-        && a[4].as_f64().is_some_and(|x| x <= 1.0)
-}
+pub use crate::gate::receipt::body_measure_valid;
 
 /// What every event's `read*Receipt` does before its own claims check: a string of at most `max` characters in three
 /// dot-parts, the first `ver`, the second base64url JSON of an object. Answers the claims and whether it is signed.

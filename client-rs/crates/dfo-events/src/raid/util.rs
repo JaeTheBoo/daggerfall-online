@@ -108,39 +108,7 @@ pub fn utf16_cut(s: &str, max: usize) -> String {
     String::from_utf16_lossy(&units)
 }
 
-/// `identityToken.js bytesFromB64url`: base64url text to bytes, null for anything `atob` refuses.
-pub fn b64url_decode(s: &str) -> Option<Vec<u8>> {
-    if s.is_empty() || !s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_') {
-        return None;
-    }
-    if s.len() % 4 == 1 {
-        return None;
-    }
-    let val = |b: u8| -> u32 {
-        match b {
-            b'A'..=b'Z' => u32::from(b - b'A'),
-            b'a'..=b'z' => u32::from(b - b'a') + 26,
-            b'0'..=b'9' => u32::from(b - b'0') + 52,
-            b'-' => 62,
-            _ => 63,
-        }
-    };
-    let mut out = Vec::with_capacity(s.len() * 3 / 4);
-    for chunk in s.as_bytes().chunks(4) {
-        let mut n = 0u32;
-        for (i, &b) in chunk.iter().enumerate() {
-            n |= val(b) << (18 - 6 * i);
-        }
-        out.push((n >> 16) as u8);
-        if chunk.len() > 2 {
-            out.push((n >> 8) as u8);
-        }
-        if chunk.len() > 3 {
-            out.push(n as u8);
-        }
-    }
-    Some(out)
-}
+pub use crate::gate::receipt::b64url_decode;
 
 /// A signed receipt's three parts read as every reader reads them (`raidReceipt.js readRaidReceipt`'s steps): the
 /// version, the body base64url-decoded, UTF-8 read lossily, `JSON.parse`d. Answers the claims and whether it is signed.

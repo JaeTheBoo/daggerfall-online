@@ -38,23 +38,7 @@ fn clamp01(v: f64) -> f64 {
     }
 }
 
-/// systems/eventTimers.js `timerText`: "1d 04h", "1:02:03", "4:05".
-pub fn timer_text(ms: f64) -> String {
-    let ms = if ms.is_nan() { 0.0 } else { ms };
-    let s = 0f64.js_max((ms / 1000.0).ceil());
-    let two = |n: f64| format!("{:0>2}", crate::js::num_str(n));
-    let d = (s / 86400.0).floor();
-    let h = ((s % 86400.0) / 3600.0).floor();
-    let m = ((s % 3600.0) / 60.0).floor();
-    let sec = s % 60.0;
-    if d > 0.0 {
-        format!("{}d {}h", crate::js::num_str(d), two(h))
-    } else if h > 0.0 {
-        format!("{}:{}:{}", crate::js::num_str(h), two(m), two(sec))
-    } else {
-        format!("{}:{}", crate::js::num_str(m), two(sec))
-    }
-}
+pub use crate::board::timers::timer_text;
 
 /// The column's light at `now`, 0..1.
 pub fn sd_omen_light(rec: Option<&SdRecord>, now: f64) -> f64 {
