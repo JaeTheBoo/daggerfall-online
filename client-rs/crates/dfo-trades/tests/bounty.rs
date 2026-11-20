@@ -514,7 +514,7 @@ fn drain(book: &mut HuntBook, mut sent: VecDeque<HuntAsk>, calls: &[Value], now:
         let mut want = c.clone();
         let resp = want.as_object_mut().unwrap().remove("resp").unwrap();
         assert!(same(&ask_json(&a), &want), "{name}: call {k}: js {want} rust {}", ask_json(&a));
-        if let Some(next) = book.answer(&resp, now) {
+        if let Some(next) = book.answer(&a, &resp, now) {
             sent.push_back(next);
         }
         k += 1;
@@ -919,7 +919,7 @@ fn serve(m: &mut HuntersMark, w: &MarkWorld, clears: &mut i64) {
     let mut sent: VecDeque<HuntAsk> = m.take_asks().into();
     let Some(book) = m.book.as_mut() else { return };
     while let Some(a) = sent.pop_front() {
-        let r = match a {
+        let r = match &a {
             HuntAsk::State { .. } => {
                 json!({ "ok": true, "data": { "clears": *clears, "marks": 0, "markDone": false, "regions": { "2": 7 } } })
             }
@@ -928,7 +928,7 @@ fn serve(m: &mut HuntersMark, w: &MarkWorld, clears: &mut i64) {
                 json!({ "ok": true, "data": { "clears": *clears, "marks": 1, "markDone": true, "regions": { "2": 8 } } })
             }
         };
-        if let Some(n) = book.answer(&r, w.wall) {
+        if let Some(n) = book.answer(&a, &r, w.wall) {
             sent.push_back(n);
         }
     }
@@ -1054,4 +1054,21 @@ fn named_mark() {
 fn clear_shapes() {
     let c = hl::hunt_clear_of(&json!("junk"), 0.0);
     assert_eq!(c, HuntClear::Refused { why: "id" });
+}
+
+/// A state and a clear out together, the state answered first: the clear's report stays kept until its own answer.
+#[test]
+fn hunt_book_answers_out_of_order() {
+    let now = 1_795_176_000_000.0;
+    let mut book = HuntBook::new(None, Some("acct1".into()), Some("char1".into()));
+    let clear = book.report("1173.1.1.0.5", Some(3), now).unwrap().pop().unwrap();
+    let state = book.refresh().unwrap();
+    assert!(matches!(clear, HuntAsk::Clear { .. }) && matches!(state, HuntAsk::State { .. }));
+    let data = json!({ "ok": true, "data": { "clears": 0, "marks": 0, "markDone": false, "regions": {} } });
+    book.answer(&state, &data, now);
+    assert_eq!(book.kept(now), vec!["1173.1.1.0.5".to_string()]);
+    let done = json!({ "ok": true, "data": { "clears": 1, "marks": 0, "markDone": false, "regions": { "3": 1 } } });
+    book.answer(&clear, &done, now);
+    assert!(book.kept(now).is_empty());
+    assert!(book.answer(&clear, &done, now).is_none(), "an ask answered twice is ignored");
 }

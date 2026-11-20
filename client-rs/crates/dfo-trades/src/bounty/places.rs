@@ -64,7 +64,7 @@ pub fn dungeon_pack_anchor(places: &[[f64; 3]], feet: [f64; 3], random: f64) -> 
     if band.is_empty() {
         return Some(*places.iter().fold(first, |a, b| if dist(b) > dist(a) { b } else { a }));
     }
-    Some(*band[(random * band.len() as f64).floor() as usize])
+    band.get((random * band.len() as f64).floor() as usize).map(|p| **p)
 }
 
 /// `bountyDungeonPixel(modes, travelPixel)`: in a dungeon, its own map-table pixel (`longitude`, `latitude`), else the

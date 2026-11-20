@@ -299,8 +299,7 @@ pub fn to_number(v: &Value) -> f64 {
         Value::Null => 0.0,
         Value::Bool(b) => f64::from(u8::from(*b)),
         Value::Number(n) => n.as_f64().unwrap_or(f64::NAN),
-        Value::String(s) if s.trim().is_empty() => 0.0,
-        Value::String(s) => s.trim().parse().unwrap_or(f64::NAN),
+        Value::String(s) => crate::bounty::js::number_of_str(s),
         _ => f64::NAN,
     }
 }

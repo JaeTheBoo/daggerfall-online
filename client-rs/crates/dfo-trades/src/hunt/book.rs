@@ -287,9 +287,11 @@ impl HuntBook {
         self.pending.iter()
     }
 
-    /// The service's answer (`{ ok, data, error }`) to the oldest ask out; the next ask it leads to, if any.
-    pub fn answer(&mut self, r: &Value, now: f64) -> Option<HuntAsk> {
-        let ask = self.pending.pop_front()?;
+    /// The service's answer (`{ ok, data, error }`) to `ask`, one of the asks out; the next ask it leads to, if any.
+    /// Each answer names its ask: a state and a clear may be out together and answered in either order.
+    pub fn answer(&mut self, ask: &HuntAsk, r: &Value, now: f64) -> Option<HuntAsk> {
+        let at = self.pending.iter().position(|p| p == ask)?;
+        let ask = self.pending.remove(at)?;
         let ok = r.get("ok") == Some(&Value::Bool(true));
         let error = r.get("error").and_then(Value::as_str);
         match ask {

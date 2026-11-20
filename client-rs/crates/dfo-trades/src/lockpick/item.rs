@@ -57,8 +57,7 @@ pub(crate) fn number(v: Option<&Value>) -> f64 {
         Some(Value::Null) => 0.0,
         Some(Value::Bool(b)) => f64::from(u8::from(*b)),
         Some(Value::Number(n)) => n.as_f64().unwrap_or(f64::NAN),
-        Some(Value::String(s)) if s.trim().is_empty() => 0.0,
-        Some(Value::String(s)) => s.trim().parse().unwrap_or(f64::NAN),
+        Some(Value::String(s)) => crate::bounty::js::number_of_str(s),
         Some(_) => f64::NAN,
     }
 }
