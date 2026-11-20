@@ -11,12 +11,16 @@
 //!
 //! The servers decide journeys, fees and gold: the client shows these numbers and sends intents.
 
+pub mod autopilot;
 pub mod clock;
 pub mod foraging;
 pub mod held;
 pub mod journey;
 pub mod js;
+pub mod options;
 pub mod rest;
+pub mod route;
+pub mod steer;
 pub mod survival;
 pub mod travel;
 pub mod wagon;
