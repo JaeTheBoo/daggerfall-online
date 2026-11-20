@@ -702,6 +702,8 @@ fn state(m: &PlayerMotor, c: &Collider, afloat: bool) -> (Vec<f64>, u32, u8, Opt
         Some(HeightAction::Stand) => 2,
         Some(HeightAction::Sink) => 3,
         Some(HeightAction::Unsink) => 4,
+        // the fixture throws on an action it does not code, so these never match a recorded frame
+        Some(_) => 99,
     };
     (f, b, h, m.ground_key.map(|k| c.key(k).to_string()))
 }

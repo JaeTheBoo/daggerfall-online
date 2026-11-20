@@ -16,4 +16,6 @@ pub mod exterior;
 mod fdlibm;
 pub mod jsmath;
 pub mod motor;
+pub mod movers;
+pub mod ride;
 pub mod terrain;
