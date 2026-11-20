@@ -800,6 +800,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-ui-enhanced"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-render",
+ "dfo-ui",
+ "png",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-ui-social"
 version = "0.1.0"
 dependencies = [

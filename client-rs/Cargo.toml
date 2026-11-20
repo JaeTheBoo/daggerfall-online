@@ -29,6 +29,7 @@ members = [
     "crates/dfo-trades",
     "crates/dfo-travel",
     "crates/dfo-ui",
+    "crates/dfo-ui-enhanced",
     "crates/dfo-ui-social",
     "crates/dfo-ui-systems",
     "crates/dfo-ui-world",
