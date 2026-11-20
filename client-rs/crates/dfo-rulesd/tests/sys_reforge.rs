@@ -7,6 +7,8 @@ use common::{f, num};
 use dfo_items::{Item, ItemRules};
 use dfo_loot::generate::Gen;
 use dfo_loot::rarity::Ladder;
+use dfo_loot::spoils::gate::welkynd_shards;
+use dfo_loot::spoils::Mint;
 use dfo_rulesc::systems::item::marks::Binds;
 use dfo_rulesc::systems::potions::Potions;
 use dfo_rulesd::systems::enchant_catalogue::*;
@@ -52,13 +54,7 @@ fn reforge_matches_the_js() {
     let rules = &gen.rules;
     let ladder = Ladder::new(rules);
     let potions = Potions::default();
-    let all = common::cases("sys_reforge.json");
-    let shard = item(&all.iter().find(|c| c[0] == "shardMint").unwrap()[2]);
-    let mint = move |n: f64| {
-        let mut s = shard.clone();
-        s.set_num("stackCount", n.trunc().max(1.0));
-        s
-    };
+    let mint = |n: f64| welkynd_shards(Mint { gen: &gen, ladder: &ladder }, n);
     let forge = Forge {
         gen: &gen,
         potions: &potions,
@@ -67,7 +63,7 @@ fn reforge_matches_the_js() {
         shards: &mint,
     };
     common::check("sys_reforge.json", 400, |name, a| match name {
-        "shardMint" => all.iter().find(|c| c[0] == "shardMint").unwrap()[2].clone(),
+        "shardMint" => mint(1.0).to_value(),
         "prices" => {
             let it = item(&a[0]);
             json!({
@@ -212,18 +208,14 @@ fn enchant_catalogue_matches_the_js() {
 
 #[test]
 fn craft_rules_match_the_js() {
+    use dfo_rulesd::systems::act_place::{act_place_of, Seat};
     use dfo_rulesd::systems::card::card_pack_acts::ActPlace;
     use dfo_rulesd::systems::item::item_acts::craft_rule;
     let gen = Gen::new(ItemRules::default());
     let rules = &gen.rules;
     let ladder = Ladder::new(rules);
     let potions = Potions::default();
-    let shard = item(&common::cases("sys_reforge.json").iter().find(|c| c[0] == "shardMint").unwrap()[2]);
-    let mint = move |n: f64| {
-        let mut s = shard.clone();
-        s.set_num("stackCount", n.trunc().max(1.0));
-        s
-    };
+    let mint = |n: f64| welkynd_shards(Mint { gen: &gen, ladder: &ladder }, n);
     let forge = Forge {
         gen: &gen,
         potions: &potions,
@@ -233,7 +225,18 @@ fn craft_rules_match_the_js() {
     };
     common::check("sys_item_acts.json", 150, |_, a| {
         let mut p = payer(&a[1]);
-        let out = craft_rule(&forge, a[0].as_str().unwrap(), &mut p, &a[2], &ActPlace::Unseated).unwrap();
+        // the fixture's place reader: an interior, the street, and nothing else
+        let reader = |at: &str| match at {
+            "inn" => Some(json!({ "kind": "interior", "regionIndex": 17 })),
+            "yard" => Some(json!({ "kind": "exterior", "regionIndex": 17 })),
+            _ => None,
+        };
+        let place = match act_place_of(&a[2], Some(&reader)) {
+            Seat::Unseated => ActPlace::Unseated,
+            Seat::Unknown => ActPlace::Unknown,
+            Seat::At(p) => ActPlace::At { kind: p["kind"].as_str().unwrap_or_default().into(), building: None },
+        };
+        let out = craft_rule(&forge, a[0].as_str().unwrap(), &mut p, &a[2], &place).unwrap();
         json!({ "out": { "ok": out.ok, "text": out.text }, "payer": payer_value(&p) })
     });
 }

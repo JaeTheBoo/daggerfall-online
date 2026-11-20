@@ -173,6 +173,8 @@ console.log(`sys_reforge: ${c.write('sys_reforge.json')} cases, ${d.write('sys_e
 
 // ---- the crafts' rules (itemActs.js CRAFT_RULES) -------------------------------------------------------------------
 const { CRAFT_RULES } = await import(`${src}systems/item/itemActs.js`);
+const { setActPlaces } = await import(`${src}systems/actPlace.js`);
+setActPlaces((at) => ({ inn: { kind: 'interior', regionIndex: 17 }, yard: { kind: 'exterior', regionIndex: 17 } })[at] ?? null);
 const e = rulesdCases();
 const hex = () => Array.from({ length: 64 }, () => '0123456789abcdef'[Math.floor(r() * 16)]).join('');
 const LEG = R.LEGENDARIES.map((x) => x.id);
@@ -243,6 +245,8 @@ for (let n = 0; n < 240; n++) {
     a.cx = { legendary: Object.fromEntries(LEG.slice(0, 12).filter(() => r() < 0.6).map((id) => [id, 1])) };
   }
   Object.assign(a, extra);
+  // the seat the act names: an interior, the street, a seat no reader places (the gate a placed craft is refused at)
+  if (r() < 0.2) a.at = pick(['inn', 'yard', 'nowhere']);
   if (k === 'salvage') a.u = Array.from({ length: 1 + Math.floor(r() * 3) }, () => p.items[pick(pieces(p))].uid ?? 'u98');
   const before = clone(p);
   const out = CRAFT_RULES[k](p, a);

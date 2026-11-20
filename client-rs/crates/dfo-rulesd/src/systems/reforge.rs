@@ -578,12 +578,15 @@ impl Forge<'_> {
             .and_then(Value::as_array)
             .and_then(|l| l.iter().find(|e| e.get(0).and_then(Value::as_f64) == Some(i)))
             .cloned();
+        // the stone minted before anything moves: where the JS mint throws, the act fails and nothing is paid
+        let rules = self.ladder.rules;
+        let mut probe = payer.items[piece].clone();
+        let gem = self.ladder.unset_gem(&mut probe, at).ok_or("empty")?;
+        let mut stone = dfo_economy::gems::mint_gem(rules, &gem).ok_or("empty")?;
         let item = &mut payer.items[piece];
-        let gem = self.ladder.unset_gem(item, at).ok_or("empty")?;
+        *item = probe;
         unbought(item, i);
         payer.deduct_gold(price);
-        let rules = self.ladder.rules;
-        let mut stone = dfo_economy::gems::mint_gem(rules, &gem).unwrap_or_default();
         if let Some(b) = bought {
             stone.set(PATRON_COUNTER_MARK, Value::Bool(true));
             if let Some(p) = b.get(1).filter(|p| !p.is_null()) {
