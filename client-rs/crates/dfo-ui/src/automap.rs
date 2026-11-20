@@ -707,10 +707,43 @@ pub fn draw_window(
     hover_text: &str,
     font: &Font,
 ) {
+    draw_window_marked(out, art, m, fill, view, micro, map_yaw_deg, hover_text, font, None);
+}
+
+/// The player marker over a top view: the plan's camera, the player's place in its frame, the player's yaw
+/// (radians) and the marker's art.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Marked {
+    pub view: PlanView,
+    pub at: (f64, f64),
+    pub yaw: f64,
+    pub art: crate::automapcam::MarkerArt,
+}
+
+/// [`draw_window`] with the player marker: the circle and the stamp under the view, the arrow over it, as the town
+/// map's `_drawMap` orders them.
+#[allow(clippy::too_many_arguments)]
+pub fn draw_window_marked(
+    out: &mut Quads,
+    art: &AutomapArt,
+    m: Metrics,
+    fill: Option<[f64; 4]>,
+    view: Option<TexId>,
+    micro: Option<TexId>,
+    map_yaw_deg: f64,
+    hover_text: &str,
+    font: &Font,
+    marker: Option<Marked>,
+) {
+    use crate::automapcam::{draw_marker_arrow, draw_marker_under};
     draw_img(out, art.background, m, 0.0, 0.0);
     let p = Chrome::Panel.rect();
+    let panel = [m.ox + p.x * m.s, m.oy + p.y * m.s, p.w * m.s, p.h * m.s];
     if let Some(c) = fill {
         draw_rect(out, m, p.x, p.y, p.w, p.h, c);
+    }
+    if let Some(k) = marker {
+        draw_marker_under(out, panel, &k.view, k.at, k.yaw, k.art);
     }
     if let Some(tex) = view {
         let q = Quad {
@@ -723,6 +756,9 @@ pub fn draw_window(
             color: WHITE,
         };
         out.push(q);
+    }
+    if let Some(k) = marker {
+        draw_marker_arrow(out, panel, &k.view, k.at, k.art);
     }
     if let Some(tex) = micro {
         let r = MICRO_MAP;

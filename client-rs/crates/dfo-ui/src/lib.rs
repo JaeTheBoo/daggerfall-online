@@ -10,6 +10,7 @@
 //! what it is handed and decides nothing.
 
 pub mod automap;
+pub mod automapcam;
 pub mod book;
 pub mod charsheet;
 pub mod finder;
