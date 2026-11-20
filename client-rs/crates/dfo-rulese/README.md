@@ -60,9 +60,9 @@ Not ported:
 - egRuinColumns / egHall.js egCircleLights: the circle's light list (where each lamp stands and its colour, held
   to the renderer's budget) is drawing data, not a rule; it is the drawing thread's. egRuinColumns itself is in
   dfo-scene::elite::ruin::plan.
-- gambitTableHud.js gambitHudModel and gambitTableWords.js: not done. The model is about 475 lines over the words
-  file's 87 exports; it needs its own pass. Its helpers (unitCardId, tierStep, gridOrder, rangeCells, stakePicks,
-  infoBox, the board keys) are in dfo-scenerules::ui::top::gambit_table_hud.
+- gambitTableHud.js gambitHudModel and gambitTableWords.js: now in dfo-scenerules (`ui::top::gambit_hud_model`,
+  `ui::top::gambit_table_words`, part `ui_gambit_model`). Their helpers (unitCardId, tierStep, gridOrder, rangeCells,
+  stakePicks, infoBox, the board keys) are in dfo-scenerules::ui::top::gambit_table_hud.
 - roomLoot.js's claim state (mergeRoomWord, judgeRoomClaim, composeRoomView, listMovesSince, the legacy diff),
   the hands (liftPiece, givePiece) and the spent record: the room host's, outside the rolls this module ports.
 

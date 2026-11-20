@@ -989,6 +989,7 @@ dependencies = [
  "dfo-travel",
  "dfo-wire",
  "dfo-worldrules",
+ "serde",
  "serde_json",
 ]
 
