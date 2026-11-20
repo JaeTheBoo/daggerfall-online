@@ -4,13 +4,16 @@
 pub mod bands;
 pub mod dungeons;
 pub mod far_places;
+pub mod free_pull;
 pub mod governor;
+pub mod journey_bits;
 pub mod lairs;
 pub mod land_pieces;
 pub mod map_state;
 pub mod path_mode;
 pub mod paths;
 pub mod ports;
+pub mod region_chase;
 pub mod sea_mark;
 pub mod town_walk;
 pub mod view_filters;
