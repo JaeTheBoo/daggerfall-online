@@ -50,16 +50,20 @@ pub fn is_wall_block(name: &str) -> bool {
 
 /// townWalls.js townWallBlockName: the block that carries a walled town's wall.
 pub fn town_wall_block_name(map_id: u32) -> String {
-    let mut v = map_id & 0xfffff;
-    let mut digits = Vec::new();
+    format!("TESW{}.RMB", radix36((map_id & 0xfffff) as usize).to_ascii_uppercase())
+}
+
+/// `v.toString(36)`: lower-case base 36.
+pub fn radix36(mut v: usize) -> String {
+    let mut d = Vec::new();
     loop {
-        digits.push(std::char::from_digit(v % 36, 36).unwrap().to_ascii_uppercase());
+        d.push(std::char::from_digit((v % 36) as u32, 36).unwrap());
         v /= 36;
         if v == 0 {
             break;
         }
     }
-    format!("TESW{}.RMB", digits.iter().rev().collect::<String>())
+    d.iter().rev().collect()
 }
 
 /// townShape.js hash01.
@@ -356,6 +360,36 @@ pub fn outline_names(
         .map(|(i, n)| match (keep.get(i), walled && i == 0) {
             (Some(1), _) => n.clone(),
             (_, true) => town_wall_block_name(map_id),
+            _ => TOWN_OUTLINE_BLOCK.to_string(),
+        })
+        .collect()
+}
+
+/// wallBayCity: a Bay city ringed by Daggerfall's own wall blocks (WALLAA00-11) and nothing else has its ring cells laid
+/// open, its south-west corner its wall's carrier; any other grid as it is.
+pub fn wall_bay_city(names: &[String], w: usize, h: usize, map_id: u32) -> Vec<String> {
+    let classic_wall = |n: &str| {
+        let u = n.to_ascii_uppercase();
+        u.len() == 12
+            && u.starts_with("WALLAA")
+            && u.ends_with(".RMB")
+            && u[6..8].bytes().all(|b| b.is_ascii_digit())
+            && u[6..8].parse::<u8>().is_ok_and(|v| v <= 11)
+    };
+    let border = |i: usize| i.is_multiple_of(w) || i / w == 0 || i % w == w - 1 || i / w == h - 1;
+    let ringed = w >= 3
+        && h >= 3
+        && names.len() == w * h
+        && names.iter().enumerate().all(|(i, n)| if border(i) { classic_wall(n) } else { !is_wall_block(n) });
+    if !ringed {
+        return names.to_vec();
+    }
+    names
+        .iter()
+        .enumerate()
+        .map(|(i, n)| match (border(i), i) {
+            (false, _) => n.clone(),
+            (true, 0) => town_wall_block_name(map_id),
             _ => TOWN_OUTLINE_BLOCK.to_string(),
         })
         .collect()

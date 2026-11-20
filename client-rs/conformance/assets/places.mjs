@@ -28,7 +28,7 @@ import { countryTemplates, countryCounts, bayLand, countryRates, countryStandsAt
 import { arenaPixels } from '../../../src/world/arenaPlaces.js';
 import { arenaTemplates, arenaTemplateOf, synthesizeArenaLocation } from '../../../src/world/arenaLocations.js';
 import { CAPITALS, capitalCentrePixel, capitalOnPixel, capitalSpanPixels, capitalBase, cityBlockNames, synthesizeCapitalLocation, imperialOutskirts } from '../../../src/world/tamrielCapitals.js';
-import { outlineTownLocation } from '../../../src/world/townOutline.js';
+import { outlineTownLocation, wallBayCity } from '../../../src/world/townOutline.js';
 import { townClimateAt } from '../../../src/world/urban/townLook.js';
 import { layoutLocation } from '../../../src/world/locationLayout.js';
 import { fnv, readArena2 } from './_util.mjs';
@@ -143,6 +143,11 @@ export default async function (arena2) {
       return loc && { kind: 'capital', px, py, k: at.k, s: at.s, ...laid(loc) };
     };
     for (const c of baked.capitals) if (c) samples.push(capitalAt(c.px, c.py));
+    // and a shore capital's sea slice: its plan's last eight rows
+    for (const k of [3, 5]) {
+      const c = baked.capitals[k], sea = c?.slices.find(([x, y]) => x !== c.px || y !== c.py);
+      if (sea) samples.push(capitalAt(sea[0], sea[1]));
+    }
     const ic = baked.capitals[0];
     if (ic) samples.push(capitalAt(ic.px - 3, ic.py + 2));
     // Arena places: the first of each kind not on a capital, and one in the Imperial City's outskirts.
@@ -185,6 +190,7 @@ export default async function (arena2) {
     // A Bay town by its pixel: the MAPS.BSA row on it, as the Bay's index stands it.
     for (const [region, name] of [['Daggerfall', 'Arkbridge'], ['Wayrest', 'Wayrest']]) {
       const loc = maps.getLocationByName(region, name);
+      wallBayCity(loc, maps, blocks); // the world-data door's edit of a Bay city ringed by Daggerfall's walls
       const p = longitudeLatitudeToMapPixel(loc.mapTableData.longitude, loc.mapTableData.latitude);
       samples.push({ kind: 'bay', px: p.x, py: p.y, name, ...laid(loc) });
     }

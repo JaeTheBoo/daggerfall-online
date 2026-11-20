@@ -6,7 +6,7 @@ use std::path::PathBuf;
 
 use dfo_assets::blocks::BlocksFile;
 use dfo_assets::maps::MapsFile;
-use dfo_scene::build::{all_locations, bay_row_at, load_place, read_arena2, RMB_SIDE};
+use dfo_scene::build::{all_locations, bay_row_at, bay_town_grid, load_place, read_arena2, RMB_SIDE};
 use dfo_scene::places::{place_at, PlacesBake, Stand, Templates, TownGrid};
 use serde_json::Value;
 
@@ -81,13 +81,7 @@ fn the_places_past_the_bay_match_the_js() {
             let (r, l) = bay_row_at(&maps, px, py).unwrap();
             let loc = maps.location(r, l).unwrap();
             assert_eq!(s["name"].as_str().unwrap(), loc.name, "{what}");
-            let ed = &loc.exterior.exterior_data;
-            TownGrid {
-                width: ed.width as usize,
-                height: ed.height as usize,
-                block_names: ed.block_names.clone(),
-                climate: loc.climate,
-            }
+            bay_town_grid(&loc)
         } else {
             let (stand, grid) = place_at(&bake, &templates, &blocks, px, py).unwrap_or_else(|| panic!("{what}"));
             match (s["kind"].as_str().unwrap(), &stand) {

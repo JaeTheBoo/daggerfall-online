@@ -39,6 +39,7 @@ use crate::dungeon::{self, DungeonLayout, DungeonSite, DungeonSize};
 use crate::interior::{self, InteriorModel, INTERIOR_AMBIENT, INTERIOR_AMBIENT_ONLY};
 use crate::mat::Mat4;
 use crate::mesh::{model_doors, model_mesh, ModelDoor, ModelMesh};
+use crate::outline::wall_bay_city;
 use crate::places::{place_at, PlacesBake, Templates, TownGrid};
 use crate::rdb::{layout_rdb_block, Flat, Light, Placed};
 use crate::rmb::{layout_rmb_block, GroundTile, RmbLayout, GROUND_OFFSET, GROUND_TILE_DIM};
@@ -391,6 +392,7 @@ fn town_eye(width: u8, height: u8) -> [f32; 3] {
     ]
 }
 
+/// A Bay town by region and location name: its exterior on its grid, in its own climate.
 pub fn load_town(arena2: &Path, region: &str, location: &str) -> Result<Built, String> {
     let (maps_b, climate_b, politic_b) =
         (read_arena2(arena2, "MAPS.BSA")?, read_arena2(arena2, "CLIMATE.PAK")?, read_arena2(arena2, "POLITIC.PAK")?);
@@ -406,17 +408,20 @@ pub fn load_town_row(arena2: &Path, region: usize, location: usize) -> Result<Bu
     let (maps_b, climate_b, politic_b) =
         (read_arena2(arena2, "MAPS.BSA")?, read_arena2(arena2, "CLIMATE.PAK")?, read_arena2(arena2, "POLITIC.PAK")?);
     let maps = MapsFile::new(&maps_b, &climate_b, &politic_b).map_err(|e| e.0)?;
-    let loc = maps.location(region, location).map_err(|e| e.0)?;
+    lay_grid(arena2, &bay_town_grid(&maps.location(region, location).map_err(|e| e.0)?))
+}
+
+/// A Bay town's grid as the world-data door serves it: a city ringed by Daggerfall's walls walled on its outline
+/// (townOutline.js wallBayCity).
+pub fn bay_town_grid(loc: &dfo_assets::maps::Location) -> TownGrid {
     let ext = &loc.exterior.exterior_data;
-    lay_grid(
-        arena2,
-        &TownGrid {
-            width: ext.width as usize,
-            height: ext.height as usize,
-            block_names: ext.block_names.clone(),
-            climate: loc.climate,
-        },
-    )
+    let (w, h) = (ext.width as usize, ext.height as usize);
+    TownGrid {
+        width: w,
+        height: h,
+        block_names: wall_bay_city(&ext.block_names, w, h, loc.map_table_data.map_id as u32),
+        climate: loc.climate,
+    }
 }
 
 /// A Bay town by its world pixel: the first MAPS.BSA row (regions, then locations, in order) whose map pixel it is.
@@ -428,13 +433,14 @@ pub fn load_town_at(arena2: &Path, px: i32, py: i32) -> Result<Built, String> {
     load_town_row(arena2, r, l)
 }
 
-/// The first MAPS.BSA row on a Bay pixel (its map table's longitude and latitude), or None.
+/// The MAPS.BSA row on a Bay pixel (its map table's longitude and latitude), or None: the last in region and location
+/// order, as the world host's location index keeps the last row it sets on a pixel.
 pub fn bay_row_at(maps: &MapsFile, px: i32, py: i32) -> Option<(usize, usize)> {
-    (0..maps.region_count()).find_map(|r| {
+    (0..maps.region_count()).rev().find_map(|r| {
         let reg = maps.region(r).ok()?;
         reg.map_table
             .iter()
-            .position(|e| {
+            .rposition(|e| {
                 dfo_assets::maps::longitude_latitude_to_map_pixel(e.longitude as i32, e.latitude as i32) == (px, py)
             })
             .map(|l| (r, l))

@@ -1,18 +1,11 @@
-//! The places past the Bay, by world pixel, in the world host's own order (scenes/tamrielPlacesHost.js and
-//! spawnStandHost.js `_locationToBuild`): a capital's slice (world/tamrielCapitals.js), an Arena place
-//! (world/arenaPlaces.js, arenaLocations.js), then the countryside's roll (world/tamrielCountry.js). Each is its
-//! template's grid of blocks, cloned onto its pixel, outlined (`crate::outline`), in its pixel's climate and its
-//! province's town look (world/urban/townLook.js townClimateAt); a capital's grid is its plan's.
+//! The places past the Bay by world pixel, in `_locationToBuild`'s order (scenes/tamrielPlacesHost.js): a capital's
+//! slice, an Arena place, the countryside's. Each is its template's grid (a capital's its plan's), cloned onto its pixel,
+//! outlined (`crate::outline`), in its pixel's climate and its province's town look.
 //!
-//! **Departure:** what stands where rides the trace of Tamriel (its provinces' land, the lore's points, the fit), the
-//! Ghostfence and the continent's plateau, none of which this client ports (as `dfo_terrain::continent` does not). The
-//! world's roll comes from a bake, [`PlacesBake`]: conformance/assets/places.mjs writes it with the JS, in a cache outside
-//! the repo ([`default_path`]). From the roll's answer on it is ported: the template a place takes, its clone, its
-//! outline, a capital's plan and the city blocks its cells take.
-//!
-//! Not drawn, each the port's own block and not in BLOCKS.BSA: the open cell, a walled town's wall, a capital's own
-//! blocks, gardens, lakes and approaches, and every cell of the Imperial City (its fabric, and Daggerfall's arena block
-//! in its Arena District). The Imperial City's plan is not ported: its slice is an empty grid of them.
+//! **Departure:** the world's roll (what stands where) needs the Tamriel trace, the Ghostfence and the continent's
+//! plateau, which this client does not port: it is a bake, [`PlacesBake`], written by conformance/assets/places.mjs.
+//! Not drawn: the port's own blocks (the open cell, walls, a capital's landmarks, gardens and lakes) and every cell of
+//! the Imperial City, whose plan is not ported.
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::PathBuf;
@@ -22,7 +15,8 @@ use dfo_assets::maps::{world_climate_settings, ClimateSettings, Location};
 use serde::Deserialize;
 
 use crate::dungeon::{hash32, is_main_story_dungeon};
-use crate::outline::{outline_names, TOWN_OUTLINE_BLOCK};
+use crate::outline::{outline_names, radix36, TOWN_OUTLINE_BLOCK};
+use crate::rmb::dry_puddles;
 
 /// The bake's file: $DFO_PLACES, else $XDG_CACHE_HOME/dfo/places.json, else ~/.cache/dfo/places.json.
 pub fn default_path() -> PathBuf {
@@ -140,7 +134,7 @@ impl PlacesBake {
         self.arena_at.get(&(px, py)).map(|&i| &self.arena[i])
     }
 
-    /// TS5 imperialOutskirts: a pixel of the Imperial City's outskirts (its own pixels aside) - a town there laid round.
+    /// imperialOutskirts: a pixel of the Imperial City's outskirts (its own pixels aside) - a town there laid round.
     pub fn imperial_outskirts(&self, px: i32, py: i32) -> bool {
         let Some(Some(c)) = self.capitals.first() else { return false };
         let d = (px - c.px).abs().max((py - c.py).abs());
@@ -471,8 +465,7 @@ const WET_TILES: usize = 8;
 
 /// A capital's own block of a kind at its plan's (cx, r) (capitalCellName): `TES<kind><tag><row><column>.RMB`.
 fn capital_cell_name(kind: char, tag: &str, cx: usize, r: usize) -> String {
-    let b36 = |v: usize| std::char::from_digit(v as u32, 36).unwrap();
-    format!("TES{kind}{tag}{}{}.RMB", b36(r), b36(cx))
+    format!("TES{kind}{tag}{}{}.RMB", radix36(r), radix36(cx))
 }
 
 /// dryKinds: an inland capital's wet kinds kept to their blocks whose ground holds fewer than WET_TILES water tiles (the
@@ -483,7 +476,9 @@ fn dry_kinds(names: &BTreeMap<String, Vec<String>>, blocks: &BlocksFile) -> BTre
         let Some(list) = names.get(kind).filter(|l| !l.is_empty()) else { continue };
         let wet = |name: &String| {
             let Ok(b) = blocks.block_by_name(name) else { return false };
-            let tiles = b.rmb_block.map(|r| r.fld_header.ground_data.ground_tiles).unwrap_or_default();
+            // getBlockByName serves a block with its puddles dried (puddleDry.js)
+            let mut tiles = b.rmb_block.map(|r| r.fld_header.ground_data.ground_tiles).unwrap_or_default();
+            dry_puddles(&mut tiles);
             tiles.iter().flatten().filter(|t| t.texture_record == 0).count() >= WET_TILES
         };
         let dry: Vec<String> = list.iter().filter(|n| !wet(n)).cloned().collect();
@@ -551,19 +546,6 @@ pub fn capital_grid(
         }
     }
     Some(TownGrid { width: rows[0].len(), height: rows.len(), block_names: out, climate })
-}
-
-fn radix36(v: usize) -> String {
-    let mut v = v;
-    let mut d = Vec::new();
-    loop {
-        d.push(std::char::from_digit((v % 36) as u32, 36).unwrap());
-        v /= 36;
-        if v == 0 {
-            break;
-        }
-    }
-    d.iter().rev().collect()
 }
 
 #[cfg(test)]
