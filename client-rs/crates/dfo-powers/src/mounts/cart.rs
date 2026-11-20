@@ -157,7 +157,7 @@ impl TrailingPoseCache {
 
 /// `x.toFixed(1)`: a tie goes away from zero, where Rust's formatting goes to even.
 pub fn to_fixed1(x: f64) -> String {
-    if !x.is_finite() {
+    if !x.is_finite() || x.abs() >= 1e21 {
         return crate::js::num_str(x);
     }
     let a = x.abs();

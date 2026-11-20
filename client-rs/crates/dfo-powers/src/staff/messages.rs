@@ -124,7 +124,7 @@ impl StaffMessages {
     /// The service's answer to `Ask` (`{ ok, data: { messages, more } }`).
     pub fn asked(&mut self, answer: &Value, session: bool, now: f64) -> Vec<MsgOut> {
         let mut out = Vec::new();
-        let ok = answer.get("ok").is_some_and(super::teleport::truthy);
+        let ok = answer.get("ok").is_some_and(crate::js::truthy);
         self.more = ok && answer.pointer("/data/more") == Some(&Value::Bool(true));
         let list = if ok { answer.pointer("/data/messages").and_then(Value::as_array) } else { None };
         for m in list.into_iter().flatten() {

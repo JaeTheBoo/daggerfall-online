@@ -147,16 +147,16 @@ impl StaffChat {
     pub fn read_done(&mut self, answer: Option<&Value>, me: &str, now: f64) -> Vec<ChatOut> {
         let mut out = Vec::new();
         let data = answer
-            .filter(|r| r.get("ok").is_some_and(super::teleport::truthy))
+            .filter(|r| r.get("ok").is_some_and(crate::js::truthy))
             .and_then(|r| r.get("data"))
-            .filter(|d| super::teleport::truthy(d));
+            .filter(|d| crate::js::truthy(d));
         if let Some(d) = data {
             self.open = d.get("open") == Some(&Value::Bool(true));
             // the service's answer both ways, unless the relay spoke while it was read: its word is the newer
             if self.read_word == self.heard {
                 let f = d
                     .get("frozen")
-                    .filter(|f| super::teleport::truthy(f))
+                    .filter(|f| crate::js::truthy(f))
                     .filter(|f| f.get("until").and_then(Value::as_f64).is_some_and(is_safe_integer));
                 self.reason = f.and_then(|f| f.get("reason")).and_then(Value::as_str).map(str::to_string);
                 self.until = f.and_then(|f| f.get("until")).and_then(Value::as_f64).unwrap_or(0.0);
@@ -176,7 +176,7 @@ impl StaffChat {
                 self.last = id;
                 let at = l.get("at").and_then(Value::as_f64).unwrap_or(f64::NAN) * 1000.0;
                 let at = if at.is_finite() { json!(at) } else { Value::Null };
-                let staff = l.get("staff").is_some_and(super::teleport::truthy);
+                let staff = l.get("staff").is_some_and(crate::js::truthy);
                 out.push(ChatOut::Push(if staff {
                     json!({ "id": "staff", "name": STAFF_NAME, "text": text, "at": at })
                 } else {
@@ -227,7 +227,7 @@ impl StaffChat {
 
     /// The send's answer; `refusal` the host's words for a refusal word (accountClient.js `accountRefusalText`).
     pub fn said(&mut self, answer: Option<&Value>, refusal: impl Fn(&str) -> String, now: f64) -> Vec<ChatOut> {
-        let ok = answer.and_then(|r| r.get("ok")).is_some_and(super::teleport::truthy);
+        let ok = answer.and_then(|r| r.get("ok")).is_some_and(crate::js::truthy);
         if !ok {
             let word = answer.and_then(|r| r.get("error")).and_then(Value::as_str).unwrap_or("server");
             return vec![Self::system(refusal(word))];

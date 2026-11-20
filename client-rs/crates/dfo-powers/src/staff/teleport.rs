@@ -11,7 +11,7 @@ use serde_json::{json, Map, Value};
 
 use super::re;
 use super::rooms::{instance_of, instance_word, private_interior_of};
-use crate::js::{is_safe_integer, js_string, js_stringify, to_uint32};
+use crate::js::{is_safe_integer, js_string, js_stringify, to_uint32, truthy};
 
 /// `STAFF_TP_RELAY_MIN`: the first relay that carries a staff teleport.
 pub const STAFF_TP_RELAY_MIN: f64 = 159.0;
@@ -228,17 +228,6 @@ pub fn staff_destination_key(d: &Value) -> String {
             )
         }
         _ => site,
-    }
-}
-
-/// JS truthiness of a JSON value.
-pub(crate) fn truthy(v: &Value) -> bool {
-    match v {
-        Value::Null => false,
-        Value::Bool(b) => *b,
-        Value::Number(n) => n.as_f64().is_some_and(|x| x != 0.0 && !x.is_nan()),
-        Value::String(s) => !s.is_empty(),
-        _ => true,
     }
 }
 

@@ -129,14 +129,14 @@ impl StaffMap {
 
     fn keep(&mut self, f: &Value, age_s: f64, now: f64) {
         let id = f.get("id");
-        if f.get("p").is_some_and(super::teleport::truthy) {
+        if f.get("p").is_some_and(crate::js::truthy) {
             let key = id.map(crate::js::js_string).unwrap_or_else(|| "undefined".into());
             let at = now - age_s * 1000.0;
             match self.book.iter_mut().find(|(k, _, _)| *k == key) {
                 Some(row) => (row.1, row.2) = (f.clone(), at),
                 None => self.book.push((key, f.clone(), at)),
             }
-        } else if let Some(id) = id.filter(|i| super::teleport::truthy(i)) {
+        } else if let Some(id) = id.filter(|i| crate::js::truthy(i)) {
             let key = crate::js::js_string(id);
             self.book.retain(|(k, _, _)| *k != key);
         }
@@ -147,7 +147,10 @@ impl StaffMap {
     pub fn welcome(&mut self, list: &[Value], now: f64) {
         self.book.clear();
         for f in list.iter().take(TRAV_WELCOME_MAX) {
-            let ag = f.get("ag").filter(|a| !a.is_null()).map_or(0.0, |a| a.as_f64().unwrap_or(f64::NAN));
+            let ag = f
+                .get("ag")
+                .filter(|a| !a.is_null())
+                .map_or(0.0, |a| a.as_f64().unwrap_or_else(|| a.as_str().map_or(f64::NAN, crate::js::number)));
             self.keep(f, ag, now);
         }
         self.dirty = true;

@@ -13,7 +13,7 @@ use super::report_law::{
     report_context_of, report_head, report_inbox_head, report_whole, report_words_of, ReportContext, ReportHead,
     ReportInboxHead, ReportWhole, REPORT_INBOX_MAX,
 };
-use super::teleport::truthy;
+use crate::js::truthy;
 use crate::js::{is_safe_integer, js_stringify};
 
 /// `mintReportRid(rand)`: a send's own id from 15 random bytes - the notice board's shape.

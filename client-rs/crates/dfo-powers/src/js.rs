@@ -41,14 +41,16 @@ pub fn is_safe_integer(x: f64) -> bool {
     is_integer(x) && x.abs() <= 9_007_199_254_740_991.0
 }
 
-/// `String(n)` for the numbers the rules print: whole numbers without a point, others in Rust's shortest form (the
-/// same digits as JavaScript's below 1e21).
+/// `String(n)`: whole numbers without a point, others in Rust's shortest digits (the same as JavaScript's), with
+/// JavaScript's exponent form at 1e21 and up or below 1e-6.
 pub fn num_str(x: f64) -> String {
     if x.is_nan() {
         "NaN".into()
     } else if x.is_infinite() {
         if x > 0.0 { "Infinity" } else { "-Infinity" }.into()
-    } else if x.trunc() == x && x.abs() < 1e21 {
+    } else if x != 0.0 && (x.abs() >= 1e21 || x.abs() < 1e-6) {
+        format!("{x:e}").replace("e", if x.abs() >= 1.0 { "e+" } else { "e" })
+    } else if x.trunc() == x {
         format!("{}", x as i128)
     } else {
         format!("{x}")
@@ -103,6 +105,18 @@ pub fn number(s: &str) -> f64 {
     t.parse().unwrap_or(f64::NAN)
 }
 
+/// JS truthiness of a JSON value (`if (v)`).
+pub fn truthy(v: &serde_json::Value) -> bool {
+    use serde_json::Value;
+    match v {
+        Value::Null => false,
+        Value::Bool(b) => *b,
+        Value::Number(n) => n.as_f64().is_some_and(|x| x != 0.0),
+        Value::String(s) => !s.is_empty(),
+        _ => true,
+    }
+}
+
 /// `String(v)` for a JSON value: a template literal's `${v}`.
 pub fn js_string(v: &serde_json::Value) -> String {
     use serde_json::Value;
@@ -153,6 +167,9 @@ mod tests {
         assert_eq!(round(-2.5), -2.0);
         assert_eq!(to_int32(4_294_967_297.0), 1);
         assert_eq!(num_str(-0.0), "0");
+        assert_eq!(num_str(1e21), "1e+21");
+        assert_eq!(num_str(-1.5e-7), "-1.5e-7");
+        assert_eq!(num_str(0.000001), "0.000001");
         assert!(clamp(f64::NAN, 0.0, 1.0).is_nan());
         assert_eq!(trim(" a\u{feff}"), "a");
         assert_eq!(js_len("a😀"), 3);

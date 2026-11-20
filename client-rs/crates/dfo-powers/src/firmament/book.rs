@@ -11,7 +11,7 @@ use serde_json::{Map, Value};
 
 use super::law::{pack_tree, points_left, unpack_tree, Left, FIRM_RESPEC_GOLD};
 use super::Tree;
-use crate::js::is_safe_integer;
+use crate::js::{is_safe_integer, truthy};
 
 /// Where this device keeps a change whose answer did not come: `{ [account|character]: { rid, tree } }`
 /// (`FIRM_KEPT_KEY`).
@@ -221,27 +221,10 @@ fn js_number(v: &Value) -> f64 {
         Value::Null => 0.0,
         Value::Bool(b) => f64::from(u8::from(*b)),
         Value::Number(n) => n.as_f64().unwrap_or(f64::NAN),
-        Value::String(s) => {
-            let t = crate::js::trim(s);
-            if t.is_empty() {
-                0.0
-            } else {
-                t.parse().unwrap_or(f64::NAN)
-            }
-        }
+        Value::String(s) => crate::js::number(s),
         Value::Array(a) if a.is_empty() => 0.0,
         Value::Array(a) if a.len() == 1 && !a[0].is_array() && !a[0].is_object() => js_number(&a[0]),
         _ => f64::NAN,
-    }
-}
-
-fn truthy(v: Option<&Value>) -> bool {
-    match v {
-        None | Some(Value::Null) => false,
-        Some(Value::Bool(b)) => *b,
-        Some(Value::Number(n)) => n.as_f64().is_some_and(|x| x != 0.0),
-        Some(Value::String(s)) => !s.is_empty(),
-        Some(_) => true,
     }
 }
 
@@ -329,7 +312,7 @@ impl FirmamentBook {
     fn kept(&self) -> Option<(String, Value)> {
         let all = self.kept_all();
         let left = all.get(&self.slot())?;
-        let rid = left.get("rid").filter(|r| truthy(Some(r)))?;
+        let rid = left.get("rid").filter(|r| truthy(r))?;
         Some((text(rid), left.get("tree").cloned().unwrap_or(Value::Null)))
     }
 
@@ -425,7 +408,7 @@ impl FirmamentBook {
                 o => o.clone(),
             };
         }
-        if truthy(data.get("refund")) {
+        if data.get("refund").is_some_and(truthy) {
             let r = &data["refund"];
             let or10 = |v: Option<&Value>| {
                 let n = v.map_or(f64::NAN, js_number);
@@ -491,7 +474,7 @@ impl FirmamentBook {
     fn read_step(&mut self, job: ReadJob, r: &Value) -> Result<(ReadJob, BookAsk), bool> {
         match job {
             ReadJob::KeptSet { who, tree } => {
-                let ok = truthy(r.get("ok"));
+                let ok = r.get("ok").is_some_and(truthy);
                 let err = error_of(r);
                 if ok || !unheard(err.as_deref()) {
                     self.keep(None);
@@ -504,7 +487,7 @@ impl FirmamentBook {
                 Ok((ReadJob::State { refused }, BookAsk::State { character: who }))
             }
             ReadJob::State { refused } => {
-                let ok = truthy(r.get("ok"));
+                let ok = r.get("ok").is_some_and(truthy);
                 let data = r.get("data").cloned().unwrap_or(Value::Null);
                 if ok {
                     let keys = unpack_tree(data.get("tree").and_then(Value::as_str).unwrap_or("")).keys;
@@ -668,7 +651,7 @@ impl FirmamentBook {
             },
             Job::Commit { error: None, read: None } => {
                 self.state.sending = None;
-                if truthy(r.get("ok")) {
+                if r.get("ok").is_some_and(truthy) {
                     self.keep(None);
                     let data = r.get("data").cloned().unwrap_or(Value::Null);
                     self.apply(&data);
@@ -709,7 +692,7 @@ impl FirmamentBook {
             Job::Respec { read: None } => {
                 self.state.sending = None;
                 self.respecking = false;
-                if truthy(r.get("ok")) {
+                if r.get("ok").is_some_and(truthy) {
                     self.keep(None);
                     let data = r.get("data").cloned().unwrap_or(Value::Null);
                     if data.get("tree").is_some() {
