@@ -1,7 +1,8 @@
 // Roads and the Bay's repairs as the JS builds them: Basic Roads' network (roadsProducer.js loadModRoads, waterOffPaths)
 // painted into a pixel's tiles by terrainGen.js generatePixelTerrain (roadPainter.js paintRoads, smoothRoadHeights,
 // roadDry.js dryRoadHeights), with and without a town's DFU rect, on the Bay and just past it; and the world host's two
-// repairs (terrainHelper.js dilateCoastalClimate, smoothLocationNeighbourhood). Fixtures hold FNV-1a hashes only.
+// repairs (terrainHelper.js dilateCoastalClimate, smoothLocationNeighbourhood); and the puddle records' water masks the
+// water pass cuts its sheet by (puddleMask.js markPuddleWater). Fixtures hold FNV-1a hashes only.
 import { readFileSync } from 'node:fs';
 import { WoodsFile } from '../../../src/formats/woodsFile.js';
 import { MapsFile, getWorldClimateSettings, longitudeLatitudeToMapPixel } from '../../../src/formats/mapsFile.js';
@@ -17,6 +18,8 @@ import { setLocationTiles } from '../../../src/world/terrain/terrainTiles.js';
 import { waterOffPaths, MOD_ROADS } from '../../../src/world/roadsProducer.js';
 import { dilateCoastalClimate, smoothLocationNeighbourhood } from '../../../src/world/terrain/terrainHelper.js';
 import { buildMapDict } from '../../../src/systems/map/mapDirectory.js';
+import { TextureFile } from '../../../src/formats/textureFile.js';
+import { markPuddleWater, PUDDLE_RECORDS } from '../../../src/world/puddleMask.js';
 import { fnv, readArena2 } from './_util.mjs';
 
 const W = 1000, H = 500;
@@ -118,7 +121,20 @@ export default async function (arena2) {
     const smoothed = smoothLocationNeighbourhood(buildMapDict(maps), woods);
     const repairs = { changed, climate: fnv(dilated.buffer), smoothed, heights: fnv(woods.heightMapBuffer) };
 
-    return { net: { roads: fnv(net.roads), tracks: fnv(net.tracks), rivers: fnv(net.rivers), streams: fnv(net.streams) }, pixels, towns, repairs };
+    // each puddle record's mask in four climates' ground sets, as exterior.js hands the classic layers to markPuddleWater
+    const puddles = [];
+    for (const archive of [2, 102, 302, 402]) {
+      const name = `TEXTURE.${String(archive).padStart(3, '0')}`;
+      const tex = new TextureFile();
+      if (!tex.load(bytes(name), name, pal)) throw new Error(`${name} did not load`);
+      const classic = [];
+      for (let r = 0; r < tex.recordCount; r++) classic.push(tex.getColor32(tex.getDFBitmap(r, 0), 0));
+      const marked = markPuddleWater(classic);
+      const alpha = (l) => Uint8Array.from({ length: l.width * l.height }, (_, i) => l.colors[i * 4 + 3]);
+      puddles.push({ archive, records: PUDDLE_RECORDS.map((r) => ({ record: r, size: marked[r].width, alpha: fnv(alpha(marked[r])) })) });
+    }
+
+    return { puddles, net: { roads: fnv(net.roads), tracks: fnv(net.tracks), rivers: fnv(net.rivers), streams: fnv(net.streams) }, pixels, towns, repairs };
   } finally {
     setTamrielTrace(null);
     setTamrielFit(null);

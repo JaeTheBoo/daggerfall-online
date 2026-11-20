@@ -4,7 +4,10 @@
 use std::path::PathBuf;
 
 use dfo_assets::blocks::BlocksFile;
+use dfo_assets::baseimage::get_color32;
 use dfo_assets::maps::MapsFile;
+use dfo_assets::palette::DfPalette;
+use dfo_assets::texture::TextureFile;
 use dfo_assets::woods::WoodsFile;
 use dfo_terrain::bay::{
     dilate_coastal_climate, location_pixels, smooth_location_neighbourhood, SMOOTH_GRADIENT_THRESHOLD,
@@ -12,6 +15,7 @@ use dfo_terrain::bay::{
 use dfo_terrain::continent::{Continent, GroundWoods};
 use dfo_terrain::location::set_location_tiles;
 use dfo_terrain::roads::{default_dir, RoadNet};
+use dfo_terrain::water::puddle_masks;
 use dfo_terrain::{build_pixel_with, RoadJob};
 use serde_json::Value;
 
@@ -121,4 +125,22 @@ fn matches_the_js_roads() {
     let n = smooth_location_neighbourhood(&location_pixels(&maps), &mut heights, SMOOTH_GRADIENT_THRESHOLD);
     assert_eq!(n as u64, rep["smoothed"].as_u64().unwrap(), "locations smoothed");
     assert_eq!(fnv(&heights), rep["heights"], "smoothed heights");
+
+    let pal = DfPalette::from_file(&read_arena2(&arena2, "ART_PAL.COL"), "ART_PAL.COL").unwrap();
+    for want in fx["puddles"].as_array().unwrap() {
+        let name = format!("TEXTURE.{:03}", want["archive"].as_u64().unwrap());
+        let bytes = read_arena2(&arena2, &name);
+        let tex = TextureFile::load(&bytes, &name, Some(pal.clone())).unwrap();
+        let layers: Vec<_> = (0..tex.record_count())
+            .map(|r| get_color32(&tex.bitmap(r, 0).unwrap().unwrap(), &pal, Some(0), 0, None, 255).unwrap())
+            .collect();
+        let masks = puddle_masks(&layers).unwrap();
+        let recs = want["records"].as_array().unwrap();
+        assert_eq!(masks.len(), recs.len(), "{name}: puddle records");
+        for (m, w) in masks.iter().zip(recs) {
+            assert_eq!(m.record as u64, w["record"].as_u64().unwrap());
+            assert_eq!(m.size as u64, w["size"].as_u64().unwrap(), "{name} record {}: size", m.record);
+            assert_eq!(fnv(&m.alpha), w["alpha"], "{name} record {}: mask", m.record);
+        }
+    }
 }
