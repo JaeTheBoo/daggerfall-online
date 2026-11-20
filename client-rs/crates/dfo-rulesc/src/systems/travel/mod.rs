@@ -2,6 +2,8 @@
 //! ports share: `wind.js seededRng` (mulberry32) and `Math.round` with its -0.
 
 pub mod bands;
+pub mod dungeons;
+pub mod far_places;
 pub mod land_pieces;
 pub mod paths;
 pub mod town_walk;
