@@ -12,4 +12,6 @@ pub mod carrack;
 pub mod figurehead;
 pub mod figurehead_art;
 pub mod galleon;
+pub mod galleon_art;
+pub mod large_boat_art;
 pub mod rig;
