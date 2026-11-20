@@ -724,14 +724,18 @@ dependencies = [
 name = "dfo-net"
 version = "0.1.0"
 dependencies = [
+ "dfo-economy",
  "dfo-intent",
  "dfo-items",
  "dfo-loot",
  "dfo-realm",
+ "dfo-seats",
+ "dfo-society",
  "dfo-travel",
  "dfo-ui-social",
  "dfo-wire",
  "futures-util",
+ "getrandom 0.3.4",
  "indexmap",
  "regex",
  "reqwest",

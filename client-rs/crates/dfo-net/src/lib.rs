@@ -16,6 +16,7 @@ pub mod chat_log;
 pub mod gate;
 pub mod gs;
 pub mod gs_hosts;
+pub mod haul_cards;
 pub mod hud_events;
 pub mod identity;
 pub mod intent;
