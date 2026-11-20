@@ -11,13 +11,21 @@
 //!
 //! The servers decide journeys, fees and gold: the client shows these numbers and sends intents.
 
+pub mod air;
 pub mod clock;
 pub mod foraging;
 pub mod held;
 pub mod js;
+pub mod ow_forecast;
 pub mod rest;
+pub mod snowpack;
 pub mod survival;
 pub mod travel;
+pub mod v8math;
 pub mod wagon;
 pub mod weather;
+pub mod weather_field;
+pub mod weather_front;
+pub mod weather_map;
+pub mod weather_sim;
 pub mod world;
