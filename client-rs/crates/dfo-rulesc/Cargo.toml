@@ -18,6 +18,8 @@ dfo-society = { path = "../dfo-society" }
 dfo-seats = { path = "../dfo-seats" }
 # the spell maker's rules (spellNameOk, iconOk, the made indices, the effect setting keys)
 dfo-magic = { path = "../dfo-magic" }
+# dismantleStones (sigil/sigilBroker.js): the Embers a bound ware dismantles into, which a destroy offers instead
+dfo-tail = { path = "../dfo-tail" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
