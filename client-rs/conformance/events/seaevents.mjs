@@ -199,4 +199,186 @@ const json = (v) => JSON.parse(JSON.stringify(v, (_k, x) => (x === undefined ? n
   }
 }
 
+// ─────────────────────────────── STARFALL ───────────────────────────────
+{
+  const L = await import('../../../src/net/starfall/starfallLaw.js');
+  const N = await import('../../../src/systems/starfall/starfallNight.js');
+  const W = await import('../../../src/systems/starfall/starWords.js');
+  const CV = await import('../../../src/systems/starfall/starCoven.js');
+  const CO = await import('../../../src/systems/starfall/starfallCovens.js');
+  const CL = await import('../../../src/systems/starfall/starfallClient.js');
+  const SI = await import('../../../src/systems/starfall/starfallSites.js');
+  const SP = await import('../../../src/systems/starfall/starSpoils.js');
+  const SS = await import('../../../src/systems/starfall/starSounds.js');
+  const SG = await import('../../../src/systems/starfall/starglass.js');
+  const SR = await import('../../../src/net/starfall/starReceipt.js');
+  const SC = await import('../../../src/net/starfall/starClaims.js');
+  const FR = await import('../../../src/net/frontLaw.js');
+  const { seededRng } = await import('../../../src/systems/wind/wind.js');
+
+  const t0 = Date.UTC(2026, 9, 18), t1 = Date.UTC(2026, 10, 10);
+  const instants = [t0, Date.UTC(2026, 9, 20) - 1, Date.UTC(2026, 9, 20), Date.UTC(2026, 10, 8) - 1, Date.UTC(2026, 10, 8), NaN, 0];
+  for (let i = 0; i < 30; i++) instants.push(Math.floor(t0 + rnd() * (t1 - t0)));
+  for (const t of instants) add('sf.runs', [t], L.starfallRuns(t)), add('sf.nightAt', [t], L.starNightAt(t));
+  for (let d = 0; d < 40; d++) add('sf.frontLanes', [d * 7 + 1000], [...FR.frontLanes(d * 7 + 1000)]);
+  for (const d of [0, 1, 2, 3, 4, 5, -1, 2.5, NaN]) add('sf.frontLanes', [d], [...FR.frontLanes(d)]);
+  const nights = [];
+  for (let i = 0; i < 25; i++) nights.push(L.starNightAt(Math.floor(t0 + rnd() * (t1 - t0))));
+  nights.push(1, 0, -3, 1.5, L.starNightAt(Date.UTC(2026, 9, 31, 12)));
+  for (const n of nights) for (const k of [0, 1, 2, 3, 5, 26, 27, 29, 30, -1, 1.5]) {
+    add('sf.ok', [n, k], L.starOk(n, k));
+    add('sf.times', [n, k], L.starTimes(n, k));
+    add('sf.inWindow', [n, k], L.starInWindow(n, k));
+    add('sf.lostAt', [n, k], L.starLostAt(n, k));
+    add('sf.spot', [n, k], L.starSpotLocal(n, k));
+    add('sf.bearing', [n, k], L.starStreakBearing(n, k));
+    add('sf.roll', [n, k, 7], L.starRoll(n, k, 7));
+    add('sf.heart', [n, k], N.heartStar(n, k));
+  }
+  for (const n of nights) add('sf.nightDay', [n], N.nightDayOfYear(n));
+  for (const k of [0, 1, 2, 3, 8, 26, -1]) add('sf.lane', [k], [L.starLaneOf(k), L.starIndexOf(k), L.starOfLane(L.starLaneOf(k), 1)]);
+  for (const [wz, nd] of [[10, 2], [0, 0], [-5, 3], [7, 2.9], [24, 1], [NaN, 1]]) add('sf.clearFloor', [wz, nd], L.starClearFloorMs(wz, nd));
+  for (const n of [0, 1, 2, 3, 5, 8, 20, -1, NaN]) for (const h of [false, true]) add('sf.circleSize', [n, h], L.starCircleSize(n, h));
+  for (const n of [499000, 7]) for (const k of [0, 2, 26]) for (const w of [0, 1, 4, -2, 3.7]) for (const px of [10, -4000])
+    add('sf.killTag', [n, k, px, 200, w], L.starKillTag({ n, k, px, py: 200 }, w));
+  for (const tag of ['st.499000.2.10.200.4', 'st.1234567.2.10.200.4', 'st.1.2.3.4', 'st.1.2.3.4.5.6', 'st.1.2.-3.4.5', 'xx', 'st.1.2.3.4.5'])
+    add('sf.ofKillTag', [tag], ((m) => (m ? [m.n, m.k, m.px, m.py, m.w] : null))(L.starOfKillTag(tag)));
+
+  for (const [top, c] of [[[], 0], [[], 1], [[], 5], [['Ann'], 1], [['Ann', 'Bo'], 2], [['Ann', 'Bo', 'Cy'], 3], [['Ann'], 2], [['Ann', 'Bo'], 9], [['', 3, 'Di'], 1], [null, 2], [['Ann'], 2.7]])
+    add('sf.heldBy', [top, c], W.heldBy(top, c)), add('sf.regionHeld', ['Wayrest', top, c], W.STAR_REGION_TEXT.held('Wayrest', top, c)),
+      add('sf.cardHeldBy', [top, c], W.STAR_CARD_TEXT.heldBy(top, c));
+  add('sf.regionOmen', ['Wayrest', 'The Dust Witches', false], W.STAR_REGION_TEXT.omen('Wayrest', 'The Dust Witches'));
+  add('sf.regionOmen', ['Wayrest', 'The Dust Witches', true], W.STAR_REGION_TEXT.omenHeart('Wayrest', 'The Dust Witches'));
+  add('sf.regionFell', ['Sentinel'], W.STAR_REGION_TEXT.fell('Sentinel'));
+  for (const w of [0, 1, 2, 3, 4, 5, 2.5]) add('sf.atWave', [w], W.STAR_AT_TEXT.wave(w));
+  add('sf.atWords', [], [W.STAR_AT_TEXT.breath(), W.STAR_AT_TEXT.low(), W.STAR_AT_TEXT.held(), W.STAR_AT_TEXT.heldHeart(), W.STAR_AT_TEXT.lost(), W.STAR_AT_TEXT.dawn(),
+    W.STAR_AT_TEXT.circleBroken(true), W.STAR_AT_TEXT.circleBroken(false)]);
+  const C = W.STAR_CARD_TEXT;
+  add('sf.cardWords', [], [C.name(true), C.name(false), C.near('X'), C.wave(2, 4), C.waits(), C.gathers(), C.breath(), C.held(), C.lost(), C.light(), C.left('1:02'),
+    C.falls('9 pm'), C.falling(), C.master(true), C.master(false), C.warded(), C.felled(), C.legend(), C.takes(), C.comes(true), C.comes(false), C.rite('The Fen Witches')]);
+  for (const n of [0, 1, 2, 11]) for (const her of [true, false]) add('sf.cardCircle', [n, her], C.circle(n, her));
+  for (const n of [0, 1, 2, 1234]) add('sf.cardDefenders', [n], C.defenders(n));
+
+  for (const c of [128, 131, 29, 31, 6]) add('sf.female', [c], CV.covenFemale(c));
+  for (const n of nights.slice(0, 6)) for (const k of [0, 2, 26]) for (const w of [1, 2, 3, 4, 0, 6]) for (const band of [1, 2, 3, 0, 7])
+    add('sf.waveFoes', [n, k, w, 6, band], CV.starWaveFoes(n, k, w, 6, band));
+  for (const n of nights.slice(0, 4)) for (const call of [0, 1]) for (const band of [1, 2, 3]) add('sf.circleFoes', [n, 2, call, 5, band], CV.starCircleFoes(n, 2, call, 5, band));
+  const masterJson = (m) => ({ id: m.id, career: m.career, female: m.female, name: m.name(), call: m.call(), circle: m.circle() });
+  for (const band of [0, 1, 2, 3, 4]) for (const k of [0, 1, 2, 3, 5, 26, -1]) for (const lane of [null, 0, 3, 8])
+    add('sf.masterOf', [band, k, lane], masterJson(CV.starMasterOf(band, k, lane == null ? null : CO.starCovenOf(5, lane))));
+
+  const covenJson = (c) => (c ? c.id : null);
+  for (let n = 0; n < 60; n++) for (const lane of [0, 1, 4, 8, 9]) add('sf.covenOf', [n * 37 + 490000, lane], covenJson(CO.starCovenOf(n * 37 + 490000, lane)));
+  for (const n of [0, 1, 12, 13, -1, -14]) add('sf.covenOf', [n, 0], covenJson(CO.starCovenOf(n, 0)));
+  for (const c of [...CO.STAR_COVENS, ...CO.STAR_PROVINCE_COVENS]) add('sf.coven', [c.id], {
+    region: c.region, location: c.location, place: c.place, factionId: c.factionId, witches: c.witches, member: c.member(), theatre: c.theatre ?? null,
+    covenLocation: c.location ? CO.covenLocation(c) : '', faction: CO.covenFactionName(c), covenWitches: CO.covenWitches(c), leader: c.leader ? c.leader() : null,
+  });
+  for (const lane of [0, 1, 5, 9]) add('sf.covensOfLane', [lane], CO.covensOfLane(lane).map((c) => c.id));
+
+  for (const n of nights.slice(0, 8)) for (const k of [0, 1, 2]) {
+    const T = L.starTimes(n, k);
+    for (const t of [T.omenAt - 1, T.omenAt, T.streakAt, T.fallAt, T.endAt - 1, T.endAt, T.goneAt, NaN]) add('sf.clockPhase', [n, k, t], CL.starClockPhase(n, k, t));
+    for (const w of [1, 4]) add('sf.standPlaces', [n, k, w, 7], CL.starStandPlaces(n, k, w, 7));
+  }
+  add('sf.standPlaces', [5, 1, 2, 2.5], CL.starStandPlaces(5, 1, 2, 2.5));
+  for (const c of [0, 1, 3, 6, 2.5]) add('sf.circlePlaces', [c], CL.starCirclePlaces(c));
+  const mines = [{ struck: true, own: false, kw: 2, kn: 7, wc: 1, hb: 40, mf: false }, { struck: false, own: true, kw: 0, kn: 9, wc: 9, hb: 99999, mf: true },
+    { struck: 1, own: 0, kw: 9, kn: 200, wc: -3, hb: -1, mf: 0 }, { kw: 2.7, kn: 3.2 }];
+  for (const m of mines) for (const lv of [0, 1, 30, 61, 12.9]) {
+    const w = CL.starWordOf({ n: 499000, k: 26, px: -4000, py: 300 }, m, lv);
+    add('sf.wordOf', [m, lv], [w, CL.starWordKey(w)]);
+  }
+  for (const ms of [0, 999, 1000, 1001, 61000, -5, 3600000, NaN]) add('sf.clockText', [ms], CL.clockText(ms));
+  const leds = [null, { p: 0 }, { p: 1 }, { p: 2, w: 3 }, { p: 3 }, { p: 4, b: 2 }, { p: 5 }, { p: 6 }, { p: 2, w: 1, lt: 20 }, { p: 4, lt: 60, b: 3 }, { p: 9 }];
+  for (const l of leds) add('sf.phaseLine', [l, 'The Coven Mother'], CL.starPhaseLine(l, 'The Coven Mother'));
+  const night = nights[3];
+  const heartNight = L.starNightAt(Date.UTC(2026, 9, 31, 12));
+  const site = (n, k, lane, px, py, near) => ({ n, k, px, py, near, coven: CO.starCovenOf(n, lane) });
+  const siteList = [site(night, 0, 0, 100, 200, 'Wayrest'), site(night, 1, 0, 120, 210, 'Betony'), site(night, 2, 0, 140, 230, 'Sentinel'),
+    site(night, 24, 8, -3000, 900, 'Gideon'), site(heartNight, 2, 0, 50, 60, 'Daggerfall')];
+  const siteArg = (s) => ({ n: s.n, k: s.k, px: s.px, py: s.py, near: s.near, coven: s.coven.id });
+  for (const s of siteList) {
+    const T = L.starTimes(s.n, s.k);
+    for (const t of [T.fallAt - 1000, T.endAt - 61000, T.endAt + 5]) for (const l of leds.slice(0, 9)) for (const held of [false, true])
+      add('sf.tracker', [siteArg(s), l, t, 'Master', held], CL.starTrackerModel(s, l, t, 'Master', held));
+  }
+  const heldMap = new Map([[CL.starHeldKey(night, 1, 120, 210), { top: ['Ann', 'Bo'], c: 4 }]]);
+  const ledMap = new Map([[CL.starHeldKey(night, 0, 100, 200), { p: 4, b: 3 }], [CL.starHeldKey(night, 2, 140, 230), { p: 6 }], [CL.starHeldKey(night, 24, -3000, 900), { p: 4, b: 1 }]]);
+  const T0 = L.starTimes(night, 0);
+  const marksAt = [T0.omenAt - 5, T0.omenAt + 5, T0.streakAt + 1, T0.fallAt + 100, T0.fallAt + 460_000, T0.endAt + 30_000, T0.endAt + 600_000, T0.fallAt - 700_000];
+  for (const t of marksAt) {
+    add('sf.mapMarks', [siteList.map(siteArg), t], CL.starMapMarks(siteList, t, { held: heldMap, led: ledMap, localTime: (ms) => `at ${ms}` }));
+    add('sf.timerRows', [siteList.map(siteArg), t], CL.starTimerRows(siteList, t, (key) => key === CL.starHeldKey(night, 1, 120, 210)));
+  }
+  add('sf.heldLine', [siteArg(siteList[0]), ['Ann'], 3], CL.starHeldLine(siteList[0], ['Ann'], 3));
+  add('sf.heldLine', [null, ['Ann'], 3], CL.starHeldLine(null, ['Ann'], 3));
+
+  // Sites over synthetic scans: a Bay scan with every coven's region, a theatre scan of world keys.
+  const bay = { byRegion: new Map(), towns: [], townAt: new Map() };
+  for (const r of [0, 1, 11, 16, 17, 33, 34, 38, 41, 42, 46, 55]) {
+    const ids = new Set();
+    const many = r === 42 ? 3 : 60;
+    for (let i = 0; i < many; i++) ids.add(Math.floor(rnd() * 500) * 1000 + Math.floor(rnd() * 1000));
+    const list = [...ids].sort((a, b) => a - b);
+    bay.byRegion.set(r, list);
+    for (const id of list) {
+      const t = Math.floor(rnd() * 6);
+      if (!bay.towns[r * 10 + t]) bay.towns[r * 10 + t] = { name: rnd() < 0.15 ? '' : `Town${r}.${t}`, px: id % 1000, py: Math.floor(id / 1000), region: r };
+      bay.townAt.set(id, r * 10 + t);
+    }
+  }
+  for (let i = 0; i < bay.towns.length; i++) bay.towns[i] ??= { name: `Pad${i}`, px: 0, py: 0, region: 0 };
+  const bayScan = { byRegion: bay.byRegion, towns: bay.towns, townAt: { length: 0 } };
+  bayScan.townAt = new Proxy({}, { get: (_o, k) => (bay.townAt.has(Number(k)) ? bay.townAt.get(Number(k)) : -1) });
+  const scanArg = { byRegion: [...bay.byRegion], towns: bay.towns, townAt: [...bay.townAt] };
+  const siteJson = (list) => JSON.parse(JSON.stringify(list.map((s) => ({ ...s, coven: s.coven.id }))));
+  const gateOf = (day) => (day % 3 === 0 ? { px: 500, py: 250 } : null);
+  // One case a scan: the scan once, every night's answer.
+  const firstOf = (n) => { const l = bay.byRegion.get(CO.starCovenOf(n).region); return l ? { px: l[0] % 1000, py: Math.floor(l[0] / 1000) } : null; };
+  const ns = Array.from({ length: 26 }, (_, i) => 490000 + i * 5);
+  add('sf.findSites', [ns, scanArg], ns.map((n) => [siteJson(SI.findStarSites(n, bayScan)),
+    siteJson(SI.findStarSites(n, bayScan, { gateSiteOf: (d) => (d % 3 === 0 ? firstOf(n) : null) }))]));
+  const { worldPixelKey } = await import('../../../src/world/worldWide/worldGrid.js');
+  const area = () => { const s = new Set(); for (let i = 0; i < 40; i++) s.add(worldPixelKey(-3000 + Math.floor(rnd() * 400), 600 + Math.floor(rnd() * 400))); return [...s]; };
+  const byArea = new Map([[3, area()], [9, area()]]);
+  const ttowns = [{ name: 'Gideon', px: -2900, py: 700, area: 3 }, { name: '', px: -2800, py: 800, area: 3 }, { name: 'Stormhold', px: -2700, py: 900 }];
+  const townOf = new Map();
+  for (const l of byArea.values()) for (const k of l) if (rnd() < 0.8) townOf.set(k, Math.floor(rnd() * 3));
+  const tScan = { theatre: 8, byArea, towns: ttowns, townOf };
+  const tArg = { byArea: [...byArea.values()], towns: ttowns, townOf: [...townOf] };
+  const tn = Array.from({ length: 12 }, (_, i) => 490000 + i * 11);
+  add('sf.findTheatreSites', [tn, tArg], tn.map((n) => [8, 3, 0, 9].map((lane) => siteJson(SI.findTheatreStarSites(n, lane, tScan)))));
+  add('sf.findTheatreSites', [[5], { byArea: [], towns: [], townOf: [] }], [[8, 3, 0, 9].map((lane) => siteJson(SI.findTheatreStarSites(5, lane, { byArea: new Map(), towns: [], townOf: new Map() })))]);
+  add('sf.siteKey', [-3000, 20, 499000, 26], SI.starSiteKey({ px: -3000, py: 20, n: 499000, k: 26 }));
+
+  for (const [seed, lv] of [[0, 1], [1, 10], [4294967295, 30], [99, NaN], [7, -3], [123, 59]]) for (const n of [night, heartNight]) for (const k of [0, 2]) {
+    const r = seededRng(seed >>> 0);
+    const twice = N.heartStar(n, k) ? 2 : 1;
+    const gold = Math.round(SP.STAR_SPOILS_GOLD_PER_LEVEL * Math.max(1, Math.floor(Number(lv) || 1)) * (0.8 + 0.4 * r())) * twice;
+    const glass = (1 + Math.min(SP.STARGLASS_MAX - 1, Math.floor(r() * SP.STARGLASS_MAX))) * twice;
+    add('sf.goldGlass', [seed, lv, n, k], [gold, glass]);
+  }
+  add('sf.spoilsDay', ['499000', '26'], SP.starSpoilsDay('499000', '26'));
+  add('sf.spoilsText', [], [SP.STAR_SPOILS_TEXT.granted(), SP.STAR_SPOILS_TEXT.recovered(), SP.STAR_SPOILS_TEXT.kept('Ann'), SP.STAR_SPOILS_TEXT.kept(''), SP.STAR_SPOILS_TEXT.kept(null)]);
+  add('sf.sounds', [], json(SS.STAR_SOUNDS));
+  for (const d of [0, 343, 1000, -5, NaN, Infinity]) add('sf.heardAfter', [d], SS.starHeardAfterMs(d));
+  add('sf.glassText', [], SG.STARGLASS_TEXT.glass());
+  for (const it of [{ templateIndex: 576, group: 'UselessItems2' }, { templateIndex: 576, group: 'Gems' }, { templateIndex: 575, group: 'UselessItems2' }, null])
+    add('sf.isGlass', [it], SG.isStarglass(it));
+  for (const n of [1, 3, 0, -2, 2.7, NaN]) add('sf.glassCount', [n], SG.starglass(n).stackCount);
+
+  const sgood = { sf: [499000, 26], s: 'abcd_ef', c: 9, l: 12, i: 1000, e: 2000 };
+  const srs = [`j1.${b64(sgood)}.sig`, `j1.${b64(sgood)}.`, `j1.${b64({ ...sgood, x: 1 })}.s`, `j1.${b64({ ...sgood, sf: [499000, 30] })}.s`, `j1.${b64({ ...sgood, sf: [0, 1] })}.s`,
+    `j1.${b64({ ...sgood, sf: [499000] })}.s`, `j1.${b64({ ...sgood, l: 61 })}.s`, `j1.${b64({ ...sgood, e: 1000 })}.s`, `j1.${b64({ ...sgood, s: 'a b c d' })}.s`, `y1.${b64(sgood)}.s`,
+    `j1.${b64({ ...sgood, sf: [1.5, 2] })}.s`, 'j1..s', 'x'.repeat(401)];
+  for (const r of srs) add('sf.readReceipt', [r], SR.readStarReceipt(r));
+  const sans = [{ ok: true, data: { why: 'guest' } }, { ok: true, data: {} }, { ok: false, error: 'renown-character' }, { ok: false, error: 'receipt', why: 'clock' },
+    { ok: false, error: 'receipt', why: 'expired' }, { ok: false, error: 'not-yours' }, null];
+  for (const a of sans) add('sf.claimVerdict', [a], SC.starClaimVerdict(a));
+  for (const r of [{ held: 3 }, { held: 0 }, { held: -1 }, null]) add('sf.recordText', [r], SC.starRecordText(r));
+  for (const [n, xp] of [[3, 0], [4, 25], [1, -1]]) add('sf.claimRecorded', [n, xp], SC.STAR_CLAIM_TEXT.recorded(n, xp));
+  add('sf.claimWords', [], [SC.STAR_CLAIM_TEXT.guest(), SC.STAR_CLAIM_TEXT.dayFull()]);
+}
+
 console.log(`seaevents: ${write('seaevents.json')} cases`);

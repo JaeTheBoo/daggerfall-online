@@ -4,6 +4,7 @@
 
 use super::constructs::{Blow, Wave, BLOW};
 use super::deck::KT_BRIDGE;
+use crate::js::JsMath;
 
 pub const KW_TTK_S: f64 = 600.0;
 pub const KW_SHARE_X: f64 = 1.0;
@@ -46,7 +47,7 @@ pub const KW_FORK_ID0: f64 = 200.0;
 
 /// How many forks rise for `n` living: three and one for each two, seven at most.
 pub fn fork_count_for(n: f64) -> f64 {
-    KW_FORKS[0].max(KW_FORKS[1].min(KW_FORKS[0] + (n.max(0.0) / 2.0).floor()))
+    KW_FORKS[0].js_max(KW_FORKS[1].js_min(KW_FORKS[0] + (n.js_max(0.0) / 2.0).floor()))
 }
 
 /// `KW_BLOW_BY_A`: the Warden's blows by the wire's `a`.

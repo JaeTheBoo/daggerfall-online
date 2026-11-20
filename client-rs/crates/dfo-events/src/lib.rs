@@ -8,25 +8,25 @@ pub mod js;
 
 /// The event board, ground, notices, timers, the kill law and chapter events.
 pub mod board;
-/// Oblivion gates.
-pub mod gate;
-/// Elite Gates and their foes.
-pub mod elite;
-/// Super Dungeons.
-pub mod super_dungeon;
-/// Sieges.
-pub mod siege;
-/// Raids: kinds, spoils, raiding parties, sea raiders.
-pub mod raid;
-/// The world-boss dragon and the staff dragon.
-pub mod dragon;
-/// Staff events and their spoils.
-pub mod staff;
-/// The Sky-Ketch.
-pub mod ketch;
-/// Starfall.
-pub mod starfall;
 /// Delves.
 pub mod delve;
+/// The world-boss dragon and the staff dragon.
+pub mod dragon;
+/// Elite Gates and their foes.
+pub mod elite;
+/// Oblivion gates.
+pub mod gate;
+/// The Sky-Ketch.
+pub mod ketch;
+/// Raids: kinds, spoils, raiding parties, sea raiders.
+pub mod raid;
 /// The sea serpent.
 pub mod serpent;
+/// Sieges.
+pub mod siege;
+/// Staff events and their spoils.
+pub mod staff;
+/// Starfall.
+pub mod starfall;
+/// Super Dungeons.
+pub mod super_dungeon;
