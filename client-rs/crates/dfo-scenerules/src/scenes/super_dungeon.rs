@@ -3,6 +3,7 @@
 //! telegraphed blow. The fight itself is the server's (dfo-events `super_dungeon`).
 
 pub mod sd_arena_read;
+pub mod sd_host;
 pub mod sd_remnant;
 
 use dfo_events::gate::law::countdown_text;
