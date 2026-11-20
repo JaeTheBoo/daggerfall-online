@@ -3,6 +3,7 @@
 //! The JS stays the source of truth. `conformance/sea.fixture.mjs` runs the JS rules and writes fixtures; the tests in
 //! this crate must land on the same words and the same numbers, bit for bit.
 //!
+//! - [`acts`]: the sea's acts as the page asks them (the judge answers).
 //! - [`wire`]: the `nv` word of the ships a client stands, the `hit` frame, and who stands a ship ([`wire::claim_beats`]).
 //! - [`csa_wire`]: Come Sail Away's `sa` word, the boats a player owns.
 //! - [`ballistics`], [`gunnery`]: a volley's balls, flown from its word.
@@ -13,6 +14,7 @@
 // The port keeps the JS's own shape: `!(a > b)` is true for a NaN where `a <= b` is not, and a clamp written out reads
 // as the JS's `clamp`, so a reader can hold the two side by side.
 #![allow(clippy::neg_cmp_op_on_partial_ord, clippy::manual_range_contains, clippy::manual_clamp)]
+pub mod acts;
 pub mod ballistics;
 pub mod csa_wire;
 pub mod damage;

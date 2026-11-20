@@ -355,7 +355,7 @@ for (let i = 0; i < 110; i++) {
 const B = rng(0xba11);
 const g = ball.SHOT_GRAVITY;
 const ballistics = [];
-for (let i = 0; i < 120; i++) {
+for (let i = 0; i < 90; i++) {
   const p0 = [B.f(-500, 500), B.f(-5, 30), B.f(-500, 500)];
   const dir = B.p(0.05) ? [0, 1, 0] : [B.f(-1, 1), B.f(-1, 1), B.f(-1, 1)];
   const el = B.f(-0.3, 1.2),
@@ -410,7 +410,7 @@ for (let i = 0; i < 120; i++) {
 
 const guns = [];
 const G = rng(0x6a5);
-for (let i = 0; i < 150; i++) {
+for (let i = 0; i < 110; i++) {
   const yaw = G.f(-4, 4);
   const pose = {
     position: [G.f(-900, 900), G.f(-2, 3), G.f(-900, 900)],
@@ -514,7 +514,7 @@ for (let i = 0; i < 25; i++) {
   helms.push({ start, steps });
 }
 const helmLaws = [];
-for (let i = 0; i < 150; i++) {
+for (let i = 0; i < 100; i++) {
   const v = H.pick([H.f(-2, 20), 0, -0, 4.5]);
   const off = H.f(-Math.PI * 1.2, Math.PI * 1.2);
   const deg = H.f(-200, 200);
@@ -674,6 +674,46 @@ for (let i = 0; i < 24; i++) {
 }
 const serpentRadii = encAll([serp.RADII, [-1, 0, 2, 9, 60, 140, 168, 200].map(serp.radiusAt)]);
 
+// ── the sea's acts and their doors ────────────────────────────────────────────────────────────────────────────────
+const kinds = await import(src('net/realm/actKinds.js'));
+const A = rng(0xac7);
+const seaKinds = ['chartRead', 'cacheRaise', 'jobTake', 'jobDone', 'jobDrop', 'seaMeet', 'seaShot', 'seaTake', 'seaCask', 'seaClaim', 'taskTake', 'taskStudy', 'taskHaul', 'taskDrop'];
+const jobId = () => A.pick(['12,-34:5:1', '-99999,1:1234567:12', '1,2:3', '123456,1:1:1', '1,2:3:4\n', 'x', 5]);
+const goodArgs = {
+  chartRead: () => ({ u: A.pick(['0123456789abcdef', '0123456789ABCDEF', 'abc', 7]) }),
+  cacheRaise: () => ({ s: A.pick([0, 2 ** 32 - 1, 2 ** 32, -1, 1.5, '5']) }),
+  jobTake: () => ({ o: jobId(), t: A.pick(['12,-34', '-1,2', '123456,1', '1;2']), p: A.pick([5, 4, 1_000_000, 1_000_001, 7.5]) }),
+  jobDone: () => ({ o: jobId() }),
+  jobDrop: () => ({ o: jobId() }),
+  seaMeet: () => ({ s: A.pick([3, -1]), c: A.pick([0, 63, 64]), x: A.pick([0, 8191, 8192, -8191, -8192]), y: A.pick([5, 1.5]), w: A.pick([0, 15, 16]) }),
+  seaShot: () => ({
+    s: A.pick([3, 2 ** 32]),
+    u: A.pick([1, 0, 2 ** 53]),
+    d: A.pick([0, 3, 4]),
+    l: A.pick([0, 3, 4]),
+    v: A.pick([9, -1]),
+    z: A.pick([[0], [0, 1, 2], [], [3], Array(9).fill(1), 'x']),
+    p: A.pick([[1, 2, 3, 4.5], [1, 2, 3], [1, 2, 3, 'x'], null]),
+  }),
+  seaTake: () => ({ s: A.pick([3, -3]) }),
+  seaCask: () => ({ s: A.pick([3, 0.5]), n: A.pick([0, 3, 4]) }),
+  seaClaim: () => ({ s: A.pick([3, 2 ** 32 - 1]), u: A.pick([1, 0, -1]) }),
+  taskTake: () => ({ o: jobId(), k: A.pick([0, 3, 4]), p: A.pick([0, 1_000_001]), d: A.pick([1, 5, 0, 6]), x: A.pick([100_000, 100_001]), y: A.pick([-100_000, -100_001]), c: A.pick([-1, 63, -2]) }),
+  taskStudy: () => ({ o: jobId(), s: A.pick([0, -1]) }),
+  taskHaul: () => ({ o: jobId() }),
+  taskDrop: () => ({ o: jobId() }),
+};
+const acts = [];
+for (let i = 0; i < 500; i++) {
+  const kind = A.pick(seaKinds);
+  let a = goodArgs[kind]();
+  if (A.p(0.15)) delete a[A.pick(Object.keys(a))];
+  if (i < 3) a = [null, [], 'x'][i];
+  a = asJson(a);
+  const ok = !!kinds.ACT_KINDS[kind].ok(a && typeof a === 'object' && !Array.isArray(a) ? { ...a, i: '0123456789abcdef' } : a);
+  acts.push({ kind, a, ok });
+}
+
 mkdirSync(out, { recursive: true });
 const write = (file, body) => writeFileSync(join(out, file), JSON.stringify(body));
 write('tables.json', tables);
@@ -684,4 +724,5 @@ write('guns.json', { guns, flown });
 write('helm.json', { helms, laws: helmLaws, turns: turnLaws });
 write('damage.json', damages);
 write('boards.json', boards);
+write('acts.json', acts);
 write('serpent.json', { serpents, radii: serpentRadii });

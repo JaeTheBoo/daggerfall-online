@@ -26,3 +26,5 @@ The motor and camera fixtures commit their inputs and one FNV-1a 64 digest of th
 the state itself. The soak commands above still work. With `MOTOR_FIXTURE_FULL=1` the fixture scripts also write the
 full expected states to the git-ignored `conformance/fixtures/motor-full/` and `camera-full/` (a soak's to
 `<dir>/full.json`), and the tests then name the first field that differs.
+- `crates/dfo-sea`: the sea's rules - the naval and Come Sail Away wires, a volley's balls, the helm, the sea serpent's
+  body, the sea's acts and boards, matched to the JS (`conformance/sea.fixture.mjs`).
