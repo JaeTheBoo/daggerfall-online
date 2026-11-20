@@ -3,7 +3,7 @@
 // thousand records, and a painting's draws off DFRandom over made-up PAINT.DAT records and TEXT.RSC variant counts.
 // Every name here is the JS's own data; nothing comes from ARENA2, and nothing from lootLevelGate.js. English only:
 // the default locale reads no table, so every localized lookup answers its English fallback.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -26,6 +26,16 @@ const { ARMOR_MATERIAL } = await import(`${src}systems/armorMaterials.js`);
 const { makerMark, MAKER_MAX } = await import(`${src}net/recipeLaw.js`);
 
 boot.rriOn();
+// which recipes' names the text core keys (potions.js POTION_NAME_TEXT): a row for each, asked once
+const tmProbe = await import(`${src}systems/textManager.js`);
+const recipesAll = potions.potionRecipeKeys().map((k) => potions.potionRecipeByKey(k));
+tmProbe.patchLocaleTable('x-probe', 'Internal_Strings', recipesAll.map((r) => [r.name, '\u0000']));
+tmProbe.setLocale('x-probe');
+const keyed = new Set(recipesAll.filter((r) => r.displayName === '\u0000').map((r) => r.name));
+tmProbe.setLocale('en');
+tmProbe.clearLocaleTables('x-probe');
+const { default: nameGen } = await import(`${src}characters/nameGen.json`, { with: { type: 'json' } });
+const nameBanks = ['Breton', 'Redguard', 'Nord', 'DarkElf', 'HighElf', 'WoodElf', 'Khajiit', 'Imperial', 'Monster1', 'Monster2', 'Monster3'];
 const out = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'itemnames');
 mkdirSync(out, { recursive: true });
 
@@ -58,8 +68,12 @@ const data = {
   enemies: ENEMY_NAMES,
   cards: ILIAC_CARDS.map((c) => [c.id, c.name]),
   wagons: Object.fromEntries(Object.entries(WAGON_KINDS).map(([k, w]) => [k, w.name])),
-  potions: potions.potionRecipeKeys().map((k) => [k, potions.potionRecipeByKey(k).displayName]),
+  potions: potions.potionRecipeKeys().map((k) => {
+    const r = potions.potionRecipeByKey(k);
+    return [k, r.name, r.displayName, keyed.has(r.name)];
+  }),
   makerMax: MAKER_MAX,
+  nameGen: nameBanks.map((b) => nameGen[b].sets.map((set) => set.parts)),
 };
 writeFileSync(join(out, 'names.json'), JSON.stringify(data));
 
@@ -101,6 +115,8 @@ for (let i = 0; i < 1500; i++) {
   const n = 1 + Math.floor(rnd() * 5);
   texts.push(Array.from({ length: n }, () => twist(pick(words))).join(pick([' ', ', ', '  ', '-', ''])));
 }
+// the last private-use chars, which the Rust side escapes in the law's strings, as a maker's own
+texts.push('\u{10FFFF}'.repeat(17), ' a' + '\u{10FBFF}\u{10FFFF}'.repeat(9));
 const filter = texts.map((t) => {
   const flat = nf.normaliseName(t);
   if ([...t].map((ch) => nf.normaliseName(ch)).join('') !== flat) throw new Error(`normaliseName is not per code point on ${JSON.stringify(t)}`);
@@ -197,29 +213,117 @@ const variant = (id) => {
   const n = count(id);
   return n ? String(dfRandPick(n)) : null;
 };
-const paintings = [];
-const seeds = [...Array.from({ length: 200 }, (_, i) => i), 70, 65535, 0x5eed, 1234567];
-for (let k = 0; k < 400; k++) seeds.push(Math.floor(rnd() * 65536));
-for (const message of seeds) {
+const paint = (message) => {
   const item = { group: 'Paintings', templateIndex: 0, message };
   const pinfo = info.initPaintingInfo(item, record, (id) => (count(id) ? [{ text: variant(id) }] : null));
-  // the artist's name (nameHelper.js fullName) draws on after the macros; the seed it starts from is kept instead
+  // the seed after the last variant read: the macros' sex and name bank are its next draws but one
   let named = 0;
   const m = info.paintingMacros(pinfo, (id) => {
     const v = variant(id);
     named = dfr.getSeed();
     return v;
   });
+  const after = dfr.getSeed();
   dfr.setSeed(named);
   dfr.rand();
   const gender = dfr.rand() & 1;
   const bank = dfr.rand() & 7;
   const num = (v) => (v === '' ? null : Number(v));
-  paintings.push({
+  return {
     message,
     info: [pinfo.filename, pinfo.fileIdx, pinfo.sub, pinfo.adj, pinfo.pp1, pinfo.pp2, pinfo.rows ? Number(pinfo.rows[0].text) : null],
-    macros: [num(m.sub), num(m.adj), num(m.pp1), num(m.pp2), gender, bank],
-    after: dfr.getSeed(),
-  });
-}
+    macros: [num(m.sub), num(m.adj), num(m.pp1), num(m.pp2), gender, bank, m.artist],
+    after,
+  };
+};
+const seeds = [...Array.from({ length: 200 }, (_, i) => i), 70, 65535, 0x5eed, 1234567];
+for (let k = 0; k < 400; k++) seeds.push(Math.floor(rnd() * 65536));
+const paintings = seeds.map(paint);
 writeFileSync(join(out, 'cases.json'), JSON.stringify({ filter, naming, paintings }));
+
+// ---- the other locales ----------------------------------------------------------------------------------------------
+// Each locale in locales/ with its own Port_Strings.csv (no item name reads it: the file is loaded as the game loads it,
+// and its parse is checked), and with made-up rows of the tables a translation pack carries (Internal_Strings,
+// Internal_Items, Internal_MagicItems), each locale's own words, under the locale or its parent ('pt' for 'pt-BR') so the
+// chain is walked. Every fourth locale has no pack rows. MAGIC.DEF's names are made up too.
+const tm = await import(`${src}systems/textManager.js`);
+const nh = await import(`${src}characters/nameHelper.js`);
+const loot = await import(`${src}systems/loot/loot.js`);
+const { keyOf } = await import(`${src}net/realm/claimBook.js`);
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'locales');
+const MAGIC = [
+  { name: 'Ring of Fire', type: 0, index: 3 },
+  { name: 'Oghma Infinium', type: 1, index: 7 },
+  { name: 'Wyrmbane', type: 0, index: 9 },
+];
+const recipeNames = potions.potionRecipeKeys().map((k) => potions.potionRecipeByKey(k).name);
+const packRows = (code, n) => {
+  const strings = [
+    ['iron', `${code}-iron`],
+    ['steel', `${code}-steel`],
+    ['dwarven', `${code} dwarven`],
+    ['leather', `${code}-leather`],
+    ['longArmorNameFormatString', n % 2 ? '{1} ({0})' : '{0:000} {1} {2}'],
+    ['longWeaponNameFormatString', '{1}, {0}'],
+    ['ingredientFormatString', '{1} {0}'],
+    ['northern', `${code}-N`],
+    ['potionOf', `${code}: %po %po`],
+    ['unknownPowers', `${code}-??`],
+    [recipeNames[n % recipeNames.length], `${code}-recipe`],
+    ['enemyNames', Array.from({ length: 30 }, (_, i) => (i === 5 ? '' : `${code}-e${i}`)).join(n % 2 ? '\r\n' : '\n') + '\n\n'],
+    ['nordSurnameImmutableSuffix', `-${code}`],
+  ];
+  const tpl = [120, 102, 107, 274, 83, 277, 113, 581, 93].map((i) => [String(i), `${code}-T${i}`]);
+  return {
+    Internal_Strings: strings.filter((_, i) => (i + n) % 5 !== 0),
+    Internal_Items: tpl.filter((_, i) => (i + n) % 3 !== 0),
+    Internal_MagicItems: [['3', `${code}-ring`], ['7', `${code}-oghma`]],
+  };
+};
+const extra = [
+  { group: 'UselessItems2', templateIndex: 99999, name: 'Ring of Fire', enchantments: [{ type: 1, param: 2 }], isIdentified: true },
+  { group: 'Weapons', templateIndex: 120, name: 'Oghma Infinium', artifact: true, enchantments: [{ type: 1, param: 2 }], isIdentified: true },
+  { group: 'Weapons', templateIndex: 120, name: 'Wyrmbane', artifact: true },
+  { group: 'Weapons', templateIndex: 120, name: 'Wyrmbane' },
+  { group: 'Weapons', templateIndex: 120, name: 'Longsword', material: 4 },
+  { group: 'Armor', templateIndex: 102, name: 'Cuirass', material: 0x201 },
+  { group: 'Armor', templateIndex: 102, name: 'Cuirass', material: 0x204, heirloom: { house: 'Hlaalu' } },
+  { group: 'UselessItems1', templateIndex: 83, potionRecipeKey: potions.potionRecipeKeys()[0] },
+  { group: 'UselessItems1', templateIndex: 83, potionRecipeKey: 1 },
+  ...[5, '5', true, 7, 140, 29, 30, -0, []].map((s) => ({ group: 'MiscItems', templateIndex: 274, trappedSoulType: s })),
+  { group: 'PlantIngredients1', templateIndex: 11 },
+];
+const asked = [...extra, ...items.slice(0, 160)];
+const locales = [];
+const codes = readdirSync(root).filter((c) => c !== 'en' && existsSync(join(root, c, 'Port_Strings.csv'))).sort();
+codes.forEach((code, n) => {
+  const csv = readFileSync(join(root, code, 'Port_Strings.csv'), 'utf8');
+  const rows = tm.loadStringTableCsv(csv);
+  tm.patchLocaleTable(code, 'Port_Strings', rows);
+  const home = code.includes('-') ? code.split('-')[0] : code;
+  const pack = n % 4 === 3 ? {} : packRows(code, n);
+  for (const [table, r] of Object.entries(pack)) tm.patchLocaleTable(home, table, r);
+  tm.setLocale(code);
+  nh.resetNameBanks();
+  loot.setMagicItemTemplates(MAGIC);
+  locales.push({
+    code,
+    home,
+    pack,
+    port: keyOf('csv', JSON.stringify(rows)),
+    names: asked.map((it, i) => {
+      settings.setValue('GUI', 'HelmAndShieldMaterialDisplay', String(i % 4));
+      const opts = { differentiatePlantIngredients: i % 5 !== 0 };
+      const p = info.itemNameParts(it, opts);
+      return [JSON.stringify(it), i % 4, i % 5 !== 0, shown(info.shownItemName(it)), info.resolveItemName(it), info.itemLongName(it, opts), p.name, p.material, info.itemSaysMaterial(it)];
+    }),
+    paintings: [...paintings.filter((p) => p.macros[5] === 2).slice(0, 8).map((p) => p.message), ...seeds.slice(0, 16)].map(paint),
+  });
+  tm.setLocale('en');
+  tm.clearLocaleTables(code);
+  tm.clearLocaleTables(home);
+});
+loot.setMagicItemTemplates(null);
+nh.resetNameBanks();
+settings.setValue('GUI', 'HelmAndShieldMaterialDisplay', '0');
+writeFileSync(join(out, 'locales.json'), JSON.stringify({ magic: MAGIC, locales }));

@@ -59,7 +59,7 @@ fn spent(v: &Value) -> bool {
 /// `printOf(it)`: a print of a piece's power, every field but the free ones, keys in JS sort order.
 pub fn print_of(it: &Item) -> String {
     let mut keys: Vec<&String> = it.0.keys().collect();
-    keys.sort_by(|a, b| a.encode_utf16().cmp(b.encode_utf16()));
+    keys.sort_by_key(|a| crate::js::units(a));
     let mut core = Map::new();
     for k in keys {
         // `core[k] = v` never makes an own `__proto__` key, so the JS print leaves it out

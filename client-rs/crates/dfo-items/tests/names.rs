@@ -3,11 +3,12 @@
 
 use std::path::PathBuf;
 
+use dfo_items::locale::{load_string_table_csv, MagicItemTemplate};
 use dfo_items::namefilter::{
     check_name, collapse_runs, entry_verdict, mask_text, normalise_name, text_caught, NameVerdict,
     NAMES_JSON,
 };
-use dfo_items::naming::{armor_should_show_material, maker_mark, shown_item_name, NameOpts};
+use dfo_items::naming::{armor_should_show_material, maker_mark, NameOpts};
 use dfo_items::painting::{painting_info, painting_macros, PaintSource};
 use dfo_items::{Item, ItemRules};
 use serde_json::{json, Value};
@@ -84,7 +85,7 @@ fn every_item_is_named_as_the_js() {
         };
         let parts = rules.item_name_parts(&item, opts);
         let got = [
-            ("shown", json!(shown_item_name(&item))),
+            ("shown", json!(rules.shown_item_name(&item))),
             ("resolve", json!(rules.resolve_item_name(&item))),
             ("long", json!(rules.item_long_name(&item, opts))),
             ("parts", json!([parts.name, parts.material])),
@@ -142,13 +143,111 @@ fn a_painting_draws_as_the_js() {
         )
         .expect("an object");
         let (info, mut rng) = painting_info(&item, &Made).expect("a painting");
-        let m = painting_macros(&mut rng, &info, &Made);
+        let m = painting_macros(&mut rng, &info, &Made, "sen");
         let got = json!({
             "message": p["message"],
             "info": [info.filename, info.file_idx, info.sub, info.adj, info.pp1, info.pp2, info.rows],
-            "macros": [m.sub, m.adj, m.pp1, m.pp2, m.gender, m.bank],
+            "macros": [m.sub, m.adj, m.pp1, m.pp2, m.gender, m.bank, m.artist],
             "after": rng.seed(),
         });
         assert_eq!(&got, p, "painting {}", p["message"]);
     }
+}
+
+fn painted(p: &Value, nord_suffix: &str) -> Value {
+    let item = Item::from_value(
+        &json!({ "group": "Paintings", "templateIndex": 0, "message": p["message"] }),
+    )
+    .expect("an object");
+    let (info, mut rng) = painting_info(&item, &Made).expect("a painting");
+    let m = painting_macros(&mut rng, &info, &Made, nord_suffix);
+    json!({
+        "message": p["message"],
+        "info": [info.filename, info.file_idx, info.sub, info.adj, info.pp1, info.pp2, info.rows],
+        "macros": [m.sub, m.adj, m.pp1, m.pp2, m.gender, m.bank, m.artist],
+        "after": rng.seed(),
+    })
+}
+
+#[test]
+fn every_locale_names_as_the_js() {
+    let cases = fixture("locales.json");
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../locales");
+    let magic: Vec<MagicItemTemplate> = cases["magic"]
+        .as_array()
+        .expect("magic")
+        .iter()
+        .map(|m| MagicItemTemplate {
+            name: m["name"].as_str().expect("name").into(),
+            kind: m["type"].as_f64().expect("type"),
+            index: m["index"].as_f64().expect("index"),
+        })
+        .collect();
+    let mut bad = Vec::new();
+    for l in cases["locales"].as_array().expect("locales") {
+        let code = l["code"].as_str().expect("code");
+        let mut rules = ItemRules::default();
+        rules.text.locale = code.into();
+        rules.text.magic_items = magic.clone();
+        let csv = std::fs::read_to_string(root.join(code).join("Port_Strings.csv"))
+            .expect("Port_Strings.csv");
+        let rows = load_string_table_csv(&csv).expect("rows");
+        let port = dfo_items::js::key_of("csv", &dfo_items::js::stringify(&json!(rows)));
+        if json!(port) != l["port"] {
+            bad.push(format!(
+                "{code}: Port_Strings.csv parses to {port}, the JS to {}",
+                l["port"]
+            ));
+        }
+        rules.text.patch(code, "Port_Strings", rows);
+        let home = l["home"].as_str().expect("home");
+        for (table, rows) in l["pack"].as_object().expect("pack") {
+            let rows = rows.as_array().expect("rows").iter().map(|r| {
+                (
+                    r[0].as_str().expect("key").to_string(),
+                    r[1].as_str().expect("value").to_string(),
+                )
+            });
+            rules.text.patch(home, table, rows);
+        }
+        for n in l["names"].as_array().expect("names") {
+            let wire = n[0].as_str().expect("item");
+            let item = Item::from_value(&serde_json::from_str(wire).expect("item JSON"))
+                .expect("an object");
+            let opts = NameOpts {
+                helm_shield_material: n[1].as_i64().expect("setting"),
+                plant_regions: n[2].as_bool().expect("plants"),
+            };
+            let parts = rules.item_name_parts(&item, opts);
+            let got = json!([
+                n[0],
+                n[1],
+                n[2],
+                rules.shown_item_name(&item),
+                rules.resolve_item_name(&item),
+                rules.item_long_name(&item, opts),
+                parts.name,
+                parts.material,
+                rules.item_says_material(&item, opts),
+            ]);
+            if &got != n {
+                bad.push(format!("{code}: got {got}\n  want {n}"));
+            }
+        }
+        let suffix = rules
+            .text
+            .localized_text("nordSurnameImmutableSuffix", "sen");
+        for p in l["paintings"].as_array().expect("paintings") {
+            let got = painted(p, &suffix);
+            if &got != p {
+                bad.push(format!("{code} painting: got {got}\n  want {p}"));
+            }
+        }
+    }
+    assert!(
+        bad.is_empty(),
+        "{} differ:\n{}",
+        bad.len(),
+        bad[..bad.len().min(20)].join("\n")
+    );
 }

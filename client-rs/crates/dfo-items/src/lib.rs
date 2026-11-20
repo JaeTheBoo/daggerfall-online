@@ -21,6 +21,7 @@ pub mod item;
 pub mod js;
 pub mod law;
 pub mod lawdata;
+pub mod locale;
 pub mod loot;
 pub mod marks;
 pub mod namefilter;
@@ -45,6 +46,8 @@ pub struct ItemRules {
     pub book: TemplateBook,
     /// Roleplay & Realism: Items' switches, read live; the patches to the classic rows are laid at construction.
     pub rri: Rri,
+    /// The player's language and its tables, and MAGIC.DEF's names: what the item names are read through.
+    pub text: locale::LocaleText,
 }
 
 impl ItemRules {
@@ -53,6 +56,7 @@ impl ItemRules {
         ItemRules {
             book: TemplateBook::embedded(rri.enabled),
             rri,
+            text: locale::LocaleText::default(),
         }
     }
 }

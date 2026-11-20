@@ -2,10 +2,11 @@
 //! resolveItemName, itemNameParts, itemLongName, itemSaysMaterial, armorShouldShowMaterial), and a maker's mark
 //! (`src/net/recipeLaw.js` makerName, makerMark).
 //!
-//! The default locale only: English reads no table, so every localized lookup the JS makes (an item's template name,
-//! a MAGIC.DEF name, a soul's name, a book's title, the format strings) answers its English fallback, and none of
-//! them needs ARENA2. The names the JS keeps as its own data (book titles, the bestiary's names, the Iliac cards, the
-//! wagons, the potion recipes) come from `data/names.json`.
+//! Every lookup the JS makes in the player's language goes through `ItemRules::text` (`locale.rs`): an item's template
+//! name, a MAGIC.DEF name, a soul's name, a metal, a potion's name and the format strings. English reads no table, so
+//! each answers its English fallback. A translation's -LOC book titles are not read: a book reads its English title.
+//! The names the JS keeps as its own data (book titles, the bestiary's names, the Iliac cards, the wagons, the potion
+//! recipes) come from `data/names.json`.
 
 use serde_json::Value;
 
@@ -14,6 +15,7 @@ use crate::info::material_name;
 use crate::inventory::item_is_identified;
 use crate::item::Item;
 use crate::js;
+use crate::locale::format_text;
 use crate::namefilter::{mask_text, text_caught, NameData};
 use crate::weapons::HAND_WRAPS_TEMPLATE;
 use crate::ItemRules;
@@ -79,7 +81,8 @@ pub fn armor_should_show_material(item: &Item, setting: i64) -> bool {
     }
 }
 
-/// `makerName(name)`: a maker's name as a record signs it - no control characters, trimmed, at most the bound in
+/// `makerName(name)`: a maker's name as a record signs it - no control characters (a wire string holds no lone surrogate
+/// for the JS to drop: serde_json refuses one), trimmed, at most the bound in
 /// UTF-16 units (a pair the cut would split dropped whole).
 pub fn maker_name(name: &Value) -> Option<String> {
     let name = name.as_str()?;
@@ -103,14 +106,6 @@ pub fn maker_name(name: &Value) -> Option<String> {
 /// `makerMark(name)`: the maker's name, unless the name filter catches a word in it.
 pub fn maker_mark(name: &Value) -> Option<String> {
     maker_name(name).filter(|n| text_caught(n).is_none())
-}
-
-/// `shownItemName(item)`: the item's own name with a player's words starred; `None` where it has none.
-pub fn shown_item_name(item: &Item) -> Option<String> {
-    match item.get("name") {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(mask_text(&js::value_to_string(v))),
-    }
 }
 
 /// `wagonItemName(item)`: a marked wagon's kind's name.
@@ -157,40 +152,15 @@ fn iliac_card_name(item: &Item) -> Option<String> {
     )
 }
 
-/// The soul trap's suffix: " (Rat)" for a trapped soul the bestiary names.
-fn soul_trap_suffix(item: &Item) -> String {
-    if !item.is("MiscItems", SOUL_TRAP_TEMPLATE) {
-        return String::new();
-    }
-    let Some(id) = item
-        .num("trappedSoulType")
-        .filter(|x| x.fract() == 0.0)
-        .map(|x| x as i64)
-    else {
-        return String::new();
-    };
+/// `enemyDisplayName(soul)`: the bestiary's name of a classic enemy id (a number), else none.
+fn enemy_display_name(soul: &Value) -> Option<String> {
+    let id = soul.as_f64().filter(|x| x.fract() == 0.0)? as i64;
     let at = match id {
         0..=42 => id,
         128..=146 => 43 + id - 128,
-        _ => return String::new(),
+        _ => return None,
     };
-    usize::try_from(at)
-        .ok()
-        .and_then(|i| NameData::get().enemies.get(i).cloned().flatten())
-        .filter(|n| !n.is_empty())
-        .map(|n| format!(" ({n})"))
-        .unwrap_or_default()
-}
-
-/// `potionMacroName(item)` of a potion: "Potion of" its recipe's name, or of Unknown Powers.
-fn potion_name(item: &Item) -> String {
-    let key = item.num("potionRecipeKey");
-    let name = NameData::get()
-        .potions
-        .iter()
-        .find(|(k, _)| Some(*k) == key)
-        .map_or("Unknown Powers", |(_, n)| n.as_str());
-    format!("Potion of {name}")
+    NameData::get().enemies.get(at as usize).cloned().flatten()
 }
 
 /// `withholdsMaterialPrefix(item)`: the name takes no metal in front.
@@ -214,12 +184,81 @@ fn says_withheld_material(item: &Item) -> bool {
 }
 
 impl ItemRules {
-    /// `templateText(templateByIndex(item.templateIndex))`: the template's name, '' for none.
+    /// `templateText(templateByIndex(item.templateIndex))`: the template's name as shown, '' for none.
     fn template_text(&self, item: &Item) -> String {
         self.book
             .of(item.template_index())
-            .and_then(|t| t.name.clone())
+            .map(|t| {
+                self.text
+                    .item_name(t.index as f64, t.name.as_deref().unwrap_or(""))
+            })
             .unwrap_or_default()
+    }
+
+    /// `shownItemName(item)`: the item's own name with a player's words starred, read in the player's language by the
+    /// template or MAGIC.DEF record it is still the name of; `None` where it has none.
+    pub fn shown_item_name(&self, item: &Item) -> Option<String> {
+        let raw = item.get("name").filter(|v| !v.is_null())?;
+        let name = mask_text(&js::value_to_string(raw));
+        if let Some(t) = self.book.of(item.template_index()) {
+            if t.name.as_deref() == Some(name.as_str()) {
+                return Some(self.text.item_name(t.index as f64, &name));
+            }
+        }
+        let artifact = item.truthy("artifact");
+        let magic = self
+            .text
+            .magic_items
+            .iter()
+            .find(|m| m.name == name && (m.kind != 0.0) == artifact);
+        Some(match magic {
+            Some(m) => self.text.magic_item_name(m.index, &name),
+            None => name,
+        })
+    }
+
+    /// `materialText(item)`: the metal's name in the player's language, '' for none.
+    fn material_text(&self, item: &Item) -> String {
+        match material_name(item) {
+            "" => String::new(),
+            m => self.text.localized_text(&m.to_lowercase(), m),
+        }
+    }
+
+    /// The soul trap's suffix: " (Rat)" for a trapped soul named in the player's language.
+    fn soul_trap_suffix(&self, item: &Item) -> String {
+        if !item.is("MiscItems", SOUL_TRAP_TEMPLATE) {
+            return String::new();
+        }
+        let Some(soul) = item.get("trappedSoulType").filter(|v| !v.is_null()) else {
+            return String::new();
+        };
+        self.text
+            .enemy_name(soul, enemy_display_name(soul))
+            .filter(|n| !n.is_empty())
+            .map(|n| format!(" ({n})"))
+            .unwrap_or_default()
+    }
+
+    /// A plant's name with its region: `ingredientFormatString` over the name and the region's word.
+    fn plant_name(&self, base: &str, key: &str, en: &str) -> String {
+        let pattern = self
+            .text
+            .localized_text("ingredientFormatString", "{0} {1}");
+        format_text(&pattern, &[base, &self.text.localized_text(key, en)])
+    }
+
+    /// `potionMacroName(item)` of a potion: "Potion of" its recipe's name, or of Unknown Powers.
+    fn potion_name(&self, item: &Item) -> String {
+        let key = item.num("potionRecipeKey");
+        let name = match NameData::get().potions.iter().find(|p| Some(p.0) == key) {
+            Some((_, key, en, true)) => self.text.localized_text(key, en),
+            Some((_, _, en, false)) => en.clone(),
+            None => self.text.localized_text("unknownPowers", "Unknown Powers"),
+        };
+        self.text
+            .localized_text("potionOf", "Potion of %po")
+            .replace("%po", &name)
     }
 
     /// `gearMaterialText(item)`: the metal a weapon or a piece of armour says, '' where it is withheld.
@@ -230,7 +269,7 @@ impl ItemRules {
             || (item.in_group("Armor")
                 && armor_should_show_material(item, opts.helm_shield_material));
         if says {
-            material_name(item).to_string()
+            self.material_text(item)
         } else {
             String::new()
         }
@@ -246,7 +285,9 @@ impl ItemRules {
         if !item_is_identified(item) {
             return template_name;
         }
-        let short = shown_item_name(item).unwrap_or_else(|| template_name.clone());
+        let short = self
+            .shown_item_name(item)
+            .unwrap_or_else(|| template_name.clone());
         if item.truthy("artifact") {
             return short;
         }
@@ -278,10 +319,16 @@ impl ItemRules {
         }
         if opts.plant_regions && js::lt(item.get("templateIndex"), Some(&Value::from(18))) {
             if item.in_group("PlantIngredients1") {
-                return parts(format!("{base} (northern)"), String::new());
+                return parts(
+                    self.plant_name(&base, "northern", "(northern)"),
+                    String::new(),
+                );
             }
             if item.in_group("PlantIngredients2") {
-                return parts(format!("{base} (southern)"), String::new());
+                return parts(
+                    self.plant_name(&base, "southern", "(southern)"),
+                    String::new(),
+                );
             }
         }
         let material = self.gear_material_text(item, opts);
@@ -306,9 +353,9 @@ impl ItemRules {
             } else {
                 ""
             };
-            return parts(format!("{potent}{}", potion_name(item)), material);
+            return parts(format!("{potent}{}", self.potion_name(item)), material);
         }
-        parts(format!("{base}{}", soul_trap_suffix(item)), material)
+        parts(format!("{base}{}", self.soul_trap_suffix(item)), material)
     }
 
     /// `itemNameParts(item, opts)`: the long name in its two parts, a Project Legacy heirloom's house on the whole.
@@ -347,7 +394,15 @@ impl ItemRules {
         if material.is_empty() || withholds_material_prefix(item) || names_its_metal {
             return name;
         }
-        format!("{material} {name}")
+        let key = if item.in_group("Armor") {
+            "longArmorNameFormatString"
+        } else {
+            "longWeaponNameFormatString"
+        };
+        format_text(
+            &self.text.localized_text(key, "{0} {1}"),
+            &[&material, &name],
+        )
     }
 
     /// `itemSaysMaterial(item)`: whether the pack says the piece's metal anywhere, so a filter by metal finds it.

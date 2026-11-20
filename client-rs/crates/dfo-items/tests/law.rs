@@ -98,7 +98,7 @@ fn every_item_is_judged_as_the_js() {
                     .unwrap_or_default();
                 let mine = js::stringify(&list[0].to_value());
                 let want = on["keptFirst"][kept_seen].as_str().unwrap_or("");
-                if mine != want {
+                if mine != js::law_form(want) {
                     bad.push(format!("kept #{i}:\n  got  {mine}\n  want {want}"));
                 }
                 kept_seen += 1;

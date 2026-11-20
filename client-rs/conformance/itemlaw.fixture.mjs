@@ -366,6 +366,27 @@ for (const base of honest) {
   it.affixes.splice(0, 0, { id, value: lr.AFFIX_RANGES[id][base.rarity][0] });
   items.push(it);
 }
+// a string cut through a surrogate pair: a declared field past its bound, an undeclared one past the wire's, a nested one
+for (const pad of [126, 127, 128]) {
+  const long = 'x'.repeat(pad) + '\u{1F600}\u{1F600}';
+  const base = honest[pad % honest.length];
+  items.push({ ...clone(base), name: long }, { ...clone(base), note: long }, { ...clone(base), extra: { deep: [long] } });
+}
+// the last private-use chars (the Rust side's stand-ins and their escape) as the wire's own: in names, keys and decks
+const top = ['\u{10FFFF}', '\u{10FC00}', '\u{10FBFF}', '\u{10FBFF}\u{10FFFF}', '\u{10FFFF}\u{10FBFF}'];
+for (const [i, t] of top.entries()) {
+  const base = honest[(i * 7) % honest.length];
+  const binder = SPECIALS().find((s) => s.decks);
+  const run = t.repeat(Math.ceil(21 / t.length));
+  items.push(
+    { ...clone(base), name: run },
+    { ...clone(base), name: 'x'.repeat(124) + t.repeat(4) },
+    { ...clone(base), note: 'x'.repeat(125) + t.repeat(4) + 'y' },
+    { ...clone(base), extra: { [t + 'k']: t, ['k'.repeat(126) + t]: 1, deep: ['x'.repeat(127) + t + t] } },
+    { ...binder, decks: [{ name: run, cards: binder.decks[0].cards }] },
+    { ...binder, decks: [{ name: t.repeat(10), cards: [t.repeat(10)] }] },
+  );
+}
 const wire = items.map((it) => JSON.stringify(it));
 
 // ---- the answers --------------------------------------------------------------------------------------------------

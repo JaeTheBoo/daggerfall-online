@@ -138,6 +138,11 @@ impl ItemRules {
     /// `itemFindings(v, opts)`: the law's findings on one record, sorted, empty for one an honest client could have
     /// minted. `receiver` (the wire's door) skips the marks only a receiver writes.
     pub fn item_findings(&self, v: &Value, receiver: bool) -> Vec<&'static str> {
+        self.findings(&js::law_value(v), receiver)
+    }
+
+    /// `item_findings` on a value already in law form.
+    fn findings(&self, v: &Value, receiver: bool) -> Vec<&'static str> {
         let Some(item) = Item::from_value(v) else {
             return vec!["shape"];
         };
@@ -903,8 +908,8 @@ impl ItemRules {
                 return REFUSED.to_vec();
             }
             let mut want = soul_forced(p).unwrap_or_default();
-            want.sort_by(|a, b| a.encode_utf16().cmp(b.encode_utf16()));
-            got.sort_by(|a, b| a.encode_utf16().cmp(b.encode_utf16()));
+            want.sort_by_key(|a| js::units(a));
+            got.sort_by_key(|a| js::units(a));
             if want.join("|") != got.join("|") {
                 return REFUSED.to_vec();
             }
@@ -1066,6 +1071,7 @@ impl ItemRules {
     /// `wireLootItem(v)`: one record off the wire, clamped to a copy - or `None` when its shape is not one this port
     /// mints (a template it has not, a field not its kind, a mark that disagrees with its item, a stack out of bounds).
     /// Its value is floored at what the port mints it at, and the receiver's own marks are taken off.
+    /// Its strings are in law form (`js::law_form`): write it out with `js::stringify`, not serde.
     pub fn wire_loot_item(&self, v: &Value, arena: &dyn ArenaData) -> Option<Item> {
         let d = LawData::get();
         let Value::Object(m) = v else { return None };
@@ -1116,7 +1122,7 @@ impl ItemRules {
 
     /// `lawRefuses(it)`: the law's word on a clamped record, read as the receiver reads it.
     pub fn law_refuses(&self, item: &Item) -> bool {
-        !self.item_findings(&item.to_value(), true).is_empty()
+        !self.findings(&item.to_value(), true).is_empty()
     }
 
     /// `lawPriced(it)`: a price never past the law's ceiling (nor under the wire's floor), but where the value is no price.
@@ -1207,15 +1213,19 @@ fn dragon_well_formed(item: &Item) -> bool {
 }
 
 /// `clampLootValue(v, depth)`: a bounded copy - strings cut, numbers finite, lists and plain objects of bounded size
-/// and depth; `None` where the value is not one (`undefined`). An object's field that is not one is dropped.
+/// and depth; `None` where the value is not one (`undefined`). An object's field that is not one is dropped. The copy's
+/// strings are in law form (`js::law_form`).
 pub fn clamp_loot_value(v: &Value, depth: usize) -> Option<Value> {
+    clamp(&js::law_value(v), depth)
+}
+
+fn clamp(v: &Value, depth: usize) -> Option<Value> {
     let c = &LawData::get().consts;
     match v {
         Value::Null | Value::Bool(_) => Some(v.clone()),
         Value::Number(n) => n.as_f64().filter(|x| x.is_finite()).map(|_| v.clone()),
         Value::String(s) => Some(if js::utf16_len(s) > c.str_max {
-            let units: Vec<u16> = s.encode_utf16().take(c.str_max).collect();
-            Value::String(String::from_utf16_lossy(&units))
+            Value::String(js::slice_units(s, c.str_max))
         } else {
             v.clone()
         }),
@@ -1225,7 +1235,7 @@ pub fn clamp_loot_value(v: &Value, depth: usize) -> Option<Value> {
                 return None;
             }
             a.iter()
-                .map(|e| clamp_loot_value(e, depth + 1))
+                .map(|e| clamp(e, depth + 1))
                 .collect::<Option<Vec<_>>>()
                 .map(Value::Array)
         }
@@ -1238,7 +1248,7 @@ pub fn clamp_loot_value(v: &Value, depth: usize) -> Option<Value> {
                 if k.is_empty() || js::utf16_len(k) > c.str_max || k == "__proto__" {
                     return None;
                 }
-                if let Some(x) = clamp_loot_value(&m[k], depth + 1) {
+                if let Some(x) = clamp(&m[k], depth + 1) {
                     out.insert(k.clone(), x);
                 }
             }

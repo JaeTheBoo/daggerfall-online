@@ -219,7 +219,7 @@ pub fn to_number(v: Option<&Value>) -> f64 {
 /// The abstract relational comparison `a < b`: `None` where either side reads as `NaN`.
 fn less(a: Option<&Value>, b: Option<&Value>) -> Option<bool> {
     match (prim(a), prim(b)) {
-        (Prim::Str(x), Prim::Str(y)) => Some(x.encode_utf16().lt(y.encode_utf16())),
+        (Prim::Str(x), Prim::Str(y)) => Some(units(&x) < units(&y)),
         (x, y) => {
             let n = |p: Prim| match p {
                 Prim::Num(x) => x,
@@ -271,9 +271,100 @@ pub fn is_hex16(v: Option<&Value>) -> bool {
     s.len() == 16 && s.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
 }
 
-/// A JS string's `length`: its UTF-16 code units.
+/// Where a lone high surrogate stands in a Rust string: U+10FC00 plus its distance from U+D800. A JS string cut by code
+/// units (`slice`) keeps the half of a pair it splits; a Rust `String` cannot hold that half, so it holds this char
+/// instead. The wire's own chars from U+10FBFF up (`ESC` and the stand-ins' range) are written after `ESC` once
+/// `law_form` has read them, so a stand-in and a real char never meet: the law's strings are in this form, and every
+/// read of one as JS code units (`units`, `utf16_len`, `stringify`, `key_of`) gives the half or the real pair back.
+const LONE_HIGH: u32 = 0x10_fc00;
+const ESC: char = '\u{10fbff}';
+
+fn reserved(c: char) -> bool {
+    c >= ESC
+}
+
+/// A wire string as the law holds it: each char from U+10FBFF up written after `ESC`.
+pub fn law_form(s: &str) -> std::borrow::Cow<'_, str> {
+    if !s.chars().any(reserved) {
+        return s.into();
+    }
+    let mut out = String::with_capacity(s.len() * 2);
+    for c in s.chars() {
+        if reserved(c) {
+            out.push(ESC);
+        }
+        out.push(c);
+    }
+    out.into()
+}
+
+/// A wire value as the law holds it: every string and key in `law_form`.
+pub fn law_value(v: &Value) -> Value {
+    match v {
+        Value::String(s) => Value::String(law_form(s).into_owned()),
+        Value::Array(a) => Value::Array(a.iter().map(law_value).collect()),
+        Value::Object(m) => Value::Object(
+            m.iter()
+                .map(|(k, x)| (law_form(k).into_owned(), law_value(x)))
+                .collect(),
+        ),
+        _ => v.clone(),
+    }
+}
+
+/// A law-form string's JS code units: UTF-16, an escaped char its pair, a bare stand-in its lone high surrogate.
+pub fn units(s: &str) -> Vec<u16> {
+    let mut out = Vec::with_capacity(s.len());
+    let mut chars = s.chars().peekable();
+    while let Some(c) = chars.next() {
+        let c = match chars.peek() {
+            Some(&r) if c == ESC && reserved(r) => {
+                chars.next();
+                r
+            }
+            _ if c as u32 >= LONE_HIGH => {
+                out.push(0xd800 + (c as u32 - LONE_HIGH) as u16);
+                continue;
+            }
+            _ => c,
+        };
+        out.extend_from_slice(c.encode_utf16(&mut [0; 2]));
+    }
+    out
+}
+
+/// JS code units as a law-form string: a lone high surrogate becomes its stand-in. A lone low surrogate cannot come
+/// from cutting a well-formed string, and reads as U+FFFD.
+pub fn from_units(u: &[u16]) -> String {
+    let mut out = String::with_capacity(u.len());
+    for r in char::decode_utf16(u.iter().copied()) {
+        match r {
+            Ok(c) => {
+                if reserved(c) {
+                    out.push(ESC);
+                }
+                out.push(c);
+            }
+            Err(e) => out.push(match e.unpaired_surrogate() {
+                h @ 0xd800..=0xdbff => {
+                    char::from_u32(LONE_HIGH + u32::from(h - 0xd800)).unwrap_or('\u{fffd}')
+                }
+                _ => '\u{fffd}',
+            }),
+        }
+    }
+    out
+}
+
+/// `s.slice(0, n)`: the first `n` code units, a split pair's half kept.
+pub fn slice_units(s: &str, n: usize) -> String {
+    let u = units(s);
+    from_units(&u[..n.min(u.len())])
+}
+
+/// A law-form string's JS `length`: its UTF-16 code units.
 pub fn utf16_len(s: &str) -> usize {
-    s.encode_utf16().count()
+    units(s).len()
 }
 
 /// `String(v)` for a JSON value.
@@ -300,17 +391,23 @@ pub fn value_to_string(v: &Value) -> String {
 
 fn quote(s: &str, out: &mut String) {
     out.push('"');
-    for c in s.chars() {
-        match c {
-            '"' => out.push_str("\\\""),
-            '\\' => out.push_str("\\\\"),
-            '\u{8}' => out.push_str("\\b"),
-            '\u{c}' => out.push_str("\\f"),
-            '\n' => out.push_str("\\n"),
-            '\r' => out.push_str("\\r"),
-            '\t' => out.push_str("\\t"),
-            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
-            c => out.push(c),
+    for r in char::decode_utf16(units(s)) {
+        match r {
+            Ok('"') => out.push_str("\\\""),
+            Ok('\\') => out.push_str("\\\\"),
+            Ok('\u{8}') => out.push_str("\\b"),
+            Ok('\u{c}') => out.push_str("\\f"),
+            Ok('\n') => out.push_str("\\n"),
+            Ok('\r') => out.push_str("\\r"),
+            Ok('\t') => out.push_str("\\t"),
+            Ok(c) if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            Ok(c) => {
+                if reserved(c) {
+                    out.push(ESC);
+                }
+                out.push(c);
+            }
+            Err(e) => out.push_str(&format!("\\u{:04x}", e.unpaired_surrogate())),
         }
     }
     out.push('"');
@@ -377,7 +474,7 @@ fn write(v: &Value, out: &mut String) {
     }
 }
 
-/// `JSON.stringify(v)`.
+/// `JSON.stringify(v)`, in law form (a value off the wire reads back through `law_value`).
 pub fn stringify(v: &Value) -> String {
     let mut out = String::new();
     write(v, &mut out);
@@ -410,7 +507,7 @@ pub fn key_of(kind: &str, key: &str) -> String {
     let text = format!("{kind}\n{key}");
     let mut a: i32 = 0xdeadbeef_u32 as i32;
     let mut b: i32 = 0x41c6ce57;
-    for ch in text.encode_utf16() {
+    for ch in units(&text) {
         a = (a ^ ch as i32).wrapping_mul(2654435761_u32 as i32);
         b = (b ^ ch as i32).wrapping_mul(1597334677);
     }

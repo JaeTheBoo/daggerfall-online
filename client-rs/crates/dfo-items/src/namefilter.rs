@@ -35,8 +35,11 @@ pub(crate) struct NameData {
     pub enemies: Vec<Option<String>>,
     pub cards: Vec<(String, String)>,
     pub wagons: HashMap<String, String>,
-    pub potions: Vec<(f64, String)>,
+    /// Each recipe: its key, its name (the text key), its English name, whether the text core keys it.
+    pub potions: Vec<(f64, String, String, bool)>,
     pub maker_max: usize,
+    /// NameHelper's banks (`nameGen.json`), Breton to Monster3: each bank's sets, each set's parts.
+    pub name_gen: Vec<Vec<Vec<String>>>,
 }
 
 impl NameData {

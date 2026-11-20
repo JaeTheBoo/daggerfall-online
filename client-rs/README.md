@@ -46,3 +46,5 @@ held to the JS on every case too.
   painting's PAINT.DAT records and TEXT.RSC variant counts come through `painting::PaintSource`.
 
 After the JS changes a table, copy the fixture's file over the crate's `data/` copy: a test fails until they match.
+- Item names in other languages: `dfo_items::locale::LocaleText` holds a locale's string tables (loaded from DFU-format
+  CSV) and MAGIC.DEF's names. `fixtures/itemnames/locales.json` holds the JS's names for every locale in `locales/`.

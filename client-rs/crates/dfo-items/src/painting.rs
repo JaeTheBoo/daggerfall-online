@@ -9,6 +9,7 @@ use serde_json::Value;
 use crate::dfrandom::DfRandom;
 use crate::item::Item;
 use crate::js;
+use crate::namefilter::NameData;
 
 /// `PAINTING_RECORD_COUNT`: the first draw is taken modulo this.
 pub const PAINTING_RECORD_COUNT: u32 = 180;
@@ -106,7 +107,76 @@ pub fn painting_info(item: &Item, src: &dyn PaintSource) -> Option<(PaintingInfo
     ))
 }
 
-/// The painting macros' draws: each part's variant, then the artist's sex (0 or 1) and name bank (0 to 7).
+/// `draw(parts)`: one part, `rand() % count`; nothing (and no draw) for an empty set.
+fn draw(rng: &mut DfRandom, parts: &[String]) -> String {
+    if parts.is_empty() {
+        return String::new();
+    }
+    parts[rng.rand() as usize % parts.len()].clone()
+}
+
+/// NameHelper's bank types (`BANK_TYPES`).
+pub mod bank {
+    pub const BRETON: usize = 0;
+    pub const REDGUARD: usize = 1;
+    pub const NORD: usize = 2;
+    pub const IMPERIAL: usize = 7;
+}
+
+/// `fullName(type, gender)` (`src/characters/nameHelper.js`, DFU's NameHelper.FullName) off the DFRandom stream, over
+/// the game's own banks: the first name, then a surname where the bank has one. `nord_suffix` is the Nord surname's
+/// ending in the player's language (`nordSurnameImmutableSuffix`, "sen"). A translation pack's NameGen.txt is not read.
+pub fn full_name(rng: &mut DfRandom, kind: usize, female: bool, nord_suffix: &str) -> String {
+    let banks = &NameData::get().name_gen;
+    let Some(b) = banks.get(kind) else {
+        return String::new();
+    };
+    let set = |i: usize| b.get(i).map_or(&[][..], Vec::as_slice);
+    let first = match kind {
+        bank::REDGUARD => {
+            let d_set = if female { set(4) } else { set(3) };
+            let mut out = draw(rng, set(0));
+            out += &draw(rng, set(1));
+            out += &draw(rng, set(2));
+            if female || rng.rand() % 100 < 75 {
+                out += &draw(rng, d_set);
+            }
+            out
+        }
+        0..=bank::IMPERIAL => {
+            let (a, c) = if female {
+                (set(2), set(3))
+            } else {
+                (set(0), set(1))
+            };
+            let mut out = draw(rng, a);
+            out += &draw(rng, c);
+            out
+        }
+        _ => String::new(),
+    };
+    let last = match kind {
+        bank::NORD => {
+            let mut out = draw(rng, set(0));
+            out += &draw(rng, set(1));
+            out + nord_suffix
+        }
+        bank::REDGUARD => String::new(),
+        0..=bank::IMPERIAL => {
+            let mut out = draw(rng, set(4));
+            out += &draw(rng, set(5));
+            out
+        }
+        _ => String::new(),
+    };
+    if last.is_empty() {
+        first
+    } else {
+        format!("{first} {last}")
+    }
+}
+
+/// The painting macros' draws: each part's variant, then the artist's sex (0 or 1), name bank (0 to 7) and name.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PaintingMacros {
     pub sub: Option<usize>,
@@ -115,15 +185,16 @@ pub struct PaintingMacros {
     pub pp2: Option<usize>,
     pub gender: i64,
     pub bank: i64,
+    pub artist: String,
 }
 
 /// `paintingMacros(info, readVariant)`: classic burns a value before each read ("Classic uses every other value"),
-/// and once more before the artist. The generator is left where the artist's name (`nameHelper.js` fullName of the bank
-/// and sex) starts drawing; that name generator is not ported here.
+/// and once more before the artist, whose name (`full_name`) draws on from the same stream.
 pub fn painting_macros(
     rng: &mut DfRandom,
     info: &PaintingInfo,
     src: &dyn PaintSource,
+    nord_suffix: &str,
 ) -> PaintingMacros {
     let mut part = |id: Option<i64>| {
         rng.rand();
@@ -138,6 +209,7 @@ pub fn painting_macros(
     rng.rand();
     let gender = rng.rand() & 1;
     let bank = rng.rand() & 7;
+    let artist = full_name(rng, bank as usize, gender == 1, nord_suffix);
     PaintingMacros {
         sub,
         adj,
@@ -145,5 +217,6 @@ pub fn painting_macros(
         pp2,
         gender,
         bank,
+        artist,
     }
 }
