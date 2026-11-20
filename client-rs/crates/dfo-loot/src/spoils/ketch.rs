@@ -80,7 +80,7 @@ pub fn ketch_spoils_list(m: Mint, seed: f64, level: f64) -> Vec<Entry> {
         let tier = g.str("rarity").unwrap_or("gilded").to_string();
         out.push(Entry::item(g, &tier).at(look.flat()));
     }
-    out.push(Entry::item(create_pellets(m, s.pellets), "common").at(look.flat()));
+    out.push(Entry::item(create_pellets(m.gen, s.pellets), "common").at(look.flat()));
     out.push(Entry::gold(s.gold).at(look.flat()));
     out
 }

@@ -112,14 +112,14 @@ fn gate_and_kit_match_the_js() {
             "bossCard" => rolled(&seed(), |r| opt_item(kit::boss_card_roll(m, a[1].as_str().unwrap_or(""), r))),
             "rollGem" => {
                 let s = gem_source(&a[1]);
-                rolled(&seed(), |r| opt_item(kit::roll_gem(m, s.tier, s.boss, r)))
+                rolled(&seed(), |r| opt_item(kit::roll_gem(&gen, s.tier, s.boss, r)))
             }
             "gemFind" => {
                 let s = gem_source(&a[1]);
-                rolled(&seed(), |r| items(&kit::roll_gem_find(m, &s, r)))
+                rolled(&seed(), |r| items(&kit::roll_gem_find(&gen, ladder.on, &s, r)))
             }
             "bossGems" => rolled(&seed(), |r| items(&kit::boss_gems(m, a[1].as_str().unwrap_or(""), r))),
-            "pellets" => kit::create_pellets(m, if a[0].is_null() { 20.0 } else { f(&a[0]) }).to_value(),
+            "pellets" => kit::create_pellets(&gen, if a[0].is_null() { 20.0 } else { f(&a[0]) }).to_value(),
             "starglass" => kit::starglass(m, f(&a[0])).to_value(),
             "welkynd" => gate::welkynd_shards(m, f(&a[0])).to_value(),
             "portalStones" => gate::portal_stones(m, f(&a[0])).to_value(),

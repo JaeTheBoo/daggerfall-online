@@ -249,9 +249,9 @@ fn gun(m: Mint, template: i64, material: f64, condition: Option<f64>) -> Item {
 }
 
 /// `createPellets(n)`: one stack of at least one.
-pub fn create_pellets(m: Mint, count: f64) -> Item {
+pub fn create_pellets(gen: &Gen, count: f64) -> Item {
     let count = 1f64.max(f64::from(js::to_int32(count)));
-    m.minted(&item_of(&[
+    let mut it = gen.set_item_fields(&item_of(&[
         ("group", "Weapons".into()),
         ("templateIndex", n(PELLET_TEMPLATE as f64)),
         ("material", n(0.0)),
@@ -259,7 +259,9 @@ pub fn create_pellets(m: Mint, count: f64) -> Item {
         ("variant", n(0.0)),
         ("message", n(0.0)),
         ("stackCount", n(count)),
-    ]))
+    ]));
+    gen.rules.mint_condition(&mut it);
+    it
 }
 
 /// `Math.max(1, Math.trunc(Number(n) || 1))`: a stack's count.
@@ -375,14 +377,16 @@ pub const GEM_GRADE_BANDS: [(i32, [f64; 5]); 5] = [
 pub const GEM_BOSS_TIERS: i32 = 4;
 
 /// `mintGem(id)`: a gem on its row; none for no gem.
-pub fn mint_gem(m: Mint, id: &str) -> Option<Item> {
+pub fn mint_gem(gen: &Gen, id: &str) -> Option<Item> {
     let t = gem_template_of(id)?;
-    Some(m.minted(&item_of(&[("group", "Gems".into()), ("templateIndex", n(t as f64))])))
+    let mut it = gen.set_item_fields(&item_of(&[("group", "Gems".into()), ("templateIndex", n(t as f64))]));
+    gen.rules.mint_condition(&mut it);
+    Some(it)
 }
 
-/// `gemFindChance(source)`: per mille; nothing with the ladder off.
-pub fn gem_find_chance(m: Mint, s: &GemSource) -> f64 {
-    if !m.ladder.on {
+/// `gemFindChance(source)`: per mille; nothing with the ladder off (`on`).
+pub fn gem_find_chance(on: bool, s: &GemSource) -> f64 {
+    if !on {
         return 0.0;
     }
     let mult = if s.boss { source_mult("boss") } else { source_mult(&s.kind) };
@@ -402,7 +406,7 @@ pub fn gem_grade_band(tier: f64, boss: bool) -> [f64; 5] {
 }
 
 /// `rollGem(source, rolls)`: the grade by the band's weights, then the kind; two draws.
-pub fn roll_gem(m: Mint, tier: f64, boss: bool, rolls: &mut dyn FnMut() -> f64) -> Option<Item> {
+pub fn roll_gem(gen: &Gen, tier: f64, boss: bool, rolls: &mut dyn FnMut() -> f64) -> Option<Item> {
     let weights = gem_grade_band(tier, boss);
     let total: f64 = weights.iter().sum();
     let mut r = rolls() * total;
@@ -412,16 +416,24 @@ pub fn roll_gem(m: Mint, tier: f64, boss: bool, rolls: &mut dyn FnMut() -> f64) 
         g += 1;
     }
     let k = js::min(GEM_IDS.len() as f64 - 1.0, (rolls() * GEM_IDS.len() as f64).floor()) as usize;
-    mint_gem(m, &gem_id(GEM_IDS[k], GEM_GRADES[g]))
+    mint_gem(gen, &gem_id(GEM_IDS[k], GEM_GRADES[g]))
 }
 
 /// `rollGemFind(source, rolls)`: one draw for the chance, two more when it lands.
-pub fn roll_gem_find(m: Mint, s: &GemSource, rolls: &mut dyn FnMut() -> f64) -> Vec<Item> {
-    let chance = gem_find_chance(m, s);
+pub fn roll_gem_find(gen: &Gen, on: bool, s: &GemSource, rolls: &mut dyn FnMut() -> f64) -> Vec<Item> {
+    let chance = gem_find_chance(on, s);
     if !(chance > 0.0) || !(rolls() * 1000.0 < chance) {
         return Vec::new();
     }
-    roll_gem(m, s.tier, s.boss, rolls).into_iter().collect()
+    roll_gem(gen, s.tier, s.boss, rolls).into_iter().collect()
+}
+
+/// `registerGemFind(rollGemFind)`: the world's gem find as the ladder's door calls it, for a ladder at `on`.
+pub fn gem_find(gen: &Gen, on: bool) -> crate::rarity::GemFind<'_> {
+    Box::new(move |s: &crate::rarity::Source, luck: f64, rolls: &mut dyn FnMut() -> f64| {
+        let g = GemSource { kind: s.kind.clone(), tier: s.tier, boss: s.boss, luck };
+        roll_gem_find(gen, on, &g, rolls)
+    })
 }
 
 /// `BOSS_GEMS[boss]`: how many gems a boss's spoils carry.
@@ -440,5 +452,5 @@ pub fn boss_gems(m: Mint, boss: &str, rolls: &mut dyn FnMut() -> f64) -> Vec<Ite
     if !m.ladder.on {
         return Vec::new();
     }
-    (0..boss_gem_count(boss)).filter_map(|_| roll_gem(m, BOSS_GEM_TIER, true, rolls)).collect()
+    (0..boss_gem_count(boss)).filter_map(|_| roll_gem(m.gen, BOSS_GEM_TIER, true, rolls)).collect()
 }
