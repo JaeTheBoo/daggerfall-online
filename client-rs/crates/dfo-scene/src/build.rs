@@ -37,11 +37,12 @@ use dfo_render::{BillboardBatch, MeshData, MeshDraw, SceneData, TexKey};
 use crate::climate::{self, Season};
 use crate::dungeon::{self, DungeonLayout, DungeonSite, DungeonSize};
 use crate::interior::{self, InteriorModel, INTERIOR_AMBIENT, INTERIOR_AMBIENT_ONLY};
+use crate::makers;
 use crate::mat::Mat4;
 use crate::mesh::{model_doors, model_mesh, ModelDoor, ModelMesh};
 use crate::outline::wall_bay_city;
 use crate::own::OwnBake;
-use crate::places::{place_at, PlacesBake, Templates, TownGrid};
+use crate::places::{arena_place_id, place_at, PlacesBake, Stand, Templates, TownGrid};
 use crate::rdb::{layout_rdb_block, Flat, Light, Placed};
 use crate::rmb::{layout_rmb_block, GroundTile, RmbLayout, GROUND_OFFSET, GROUND_TILE_DIM};
 use crate::GLOBAL_SCALE;
@@ -490,27 +491,28 @@ pub fn load_place(arena2: &Path, bake: &PlacesBake, px: i32, py: i32) -> Result<
     let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
     let templates = Templates::new(&all_locations(&maps));
     match place_at(bake, &templates, &blocks, px, py) {
-        // the port's own blocks from the JS's bake (`crate::own`); without it they stand nothing
-        Some((_, grid)) => {
-            let own = OwnBake::load_default()
-                .map_err(|e| {
-                    if crate::own::default_path().exists() {
-                        eprintln!("own blocks not laid: {e}")
-                    }
-                })
-                .ok();
-            lay_grid_with(arena2, &blocks, &grid, own.as_ref()).map(Some)
+        // the port's own blocks, models and pictures, made natively (`crate::own::own_for`)
+        Some((stand, grid)) => {
+            let mut own = crate::own::own_for(&grid.block_names);
+            if let (Stand::Arena { .. }, Some(p)) = (&stand, bake.arena_on(px, py)) {
+                if let Some(t) = templates.arena_template(p) {
+                    let names = &t.exterior.exterior_data.block_names;
+                    makers::townwall::add_town_wall(arena2, &blocks, &grid, names, arena_place_id(p), &mut own)?;
+                }
+            }
+            lay_grid_with(arena2, &blocks, &grid, Some(&own)).map(Some)
         }
         None => Ok(None),
     }
 }
 
-/// A town's grid laid out (locationLayout.js layoutLocation): each cell's block as BLOCKS.BSA serves it (a name that
-/// resolves nowhere, the port's own blocks among them, stands nothing), in the grid's climate.
+/// A town's grid laid out (locationLayout.js layoutLocation): each cell's block as the port's own makers or
+/// BLOCKS.BSA serve it (a name that resolves nowhere stands nothing), in the grid's climate. A walled town's wall
+/// needs its place: `load_place` lays it.
 pub fn lay_grid(arena2: &Path, grid: &TownGrid) -> Result<Built, String> {
     let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
     let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
-    lay_grid_with(arena2, &blocks, grid, None)
+    lay_grid_with(arena2, &blocks, grid, Some(&crate::own::own_for(&grid.block_names)))
 }
 
 /// `lay_grid` with the port's own blocks (`own`) laid where the grid names them.

@@ -23,6 +23,7 @@ pub mod climate;
 pub mod doors;
 pub mod dungeon;
 pub mod interior;
+pub mod makers;
 pub mod mat;
 pub mod mesh;
 pub mod outline;
