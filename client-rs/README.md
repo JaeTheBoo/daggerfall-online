@@ -75,3 +75,6 @@ step: every frame, socket, minter call, result and state must match the JS's.
 - `crates/dfo-ui`: the 2D layer: classic fonts, text layout, HUD. `crates/dfo-audio`: sound effects, the FM music
   synth and the mixer (`device` feature for real output; needs libasound2-dev on Linux).
 - `crates/dfo-intent`: the seam between the window and the world: `WorldSource`, `Intent` and the plain world types.
+- `crates/dfo-intent`: the seam the network crates fill: `WorldSource`, `Intent` (requests only), `Place` keyed by
+  world pixel (TAMRIEL-WIDE). `dfo-app` flags: `--place`, `--dungeon` (`Region/Location` in the Bay or `px,py`),
+  `--block`, `--town`, `--snapshot <png>`, `--no-intro`.

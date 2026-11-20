@@ -64,11 +64,7 @@ impl SkyPanorama {
         let east = sky.color32(0, target)?;
         let west = sky.color32(1, target)?;
         let (w, h) = (SKY_FRAME_WIDTH, SKY_FRAME_HEIGHT);
-        let halves = if mirror {
-            [&west, &east]
-        } else {
-            [&east, &west]
-        };
+        let halves = if mirror { [&west, &east] } else { [&east, &west] };
         let mut rgba = vec![0u8; w * 2 * h * 4];
         for (half, src) in halves.iter().enumerate() {
             for y in 0..h {
@@ -100,13 +96,7 @@ impl SkyPanorama {
         for y in 0..h {
             for x in 0..w * 2 {
                 let col = x % w;
-                let s = (y * w
-                    + if col == w - 1 {
-                        w.saturating_sub(2)
-                    } else {
-                        col
-                    })
-                    * 4;
+                let s = (y * w + if col == w - 1 { w.saturating_sub(2) } else { col }) * 4;
                 let d = (y * w * 2 + x) * 4;
                 out[d..d + 3].copy_from_slice(&rgba[s..s + 3]);
                 out[d + 3] = 255;
@@ -124,11 +114,7 @@ impl SkyPanorama {
 }
 
 fn rgb01(c: &[u8]) -> [f32; 3] {
-    [
-        c[0] as f32 / 255.0,
-        c[1] as f32 / 255.0,
-        c[2] as f32 / 255.0,
-    ]
+    [c[0] as f32 / 255.0, c[1] as f32 / 255.0, c[2] as f32 / 255.0]
 }
 
 /// DFU's WeatherStyle as the sky reads it (world/weather.js skyOffsetForWeather): Normal 0, Rain1 4, Rain2 5,
@@ -217,24 +203,12 @@ impl NetRandom {
                 }
             }
         }
-        NetRandom {
-            seed: a,
-            inext: 0,
-            inextp: 21,
-        }
+        NetRandom { seed: a, inext: 0, inextp: 21 }
     }
 
     fn sample(&mut self) -> i32 {
-        self.inext = if self.inext + 1 >= 56 {
-            1
-        } else {
-            self.inext + 1
-        };
-        self.inextp = if self.inextp + 1 >= 56 {
-            1
-        } else {
-            self.inextp + 1
-        };
+        self.inext = if self.inext + 1 >= 56 { 1 } else { self.inext + 1 };
+        self.inextp = if self.inextp + 1 >= 56 { 1 } else { self.inextp + 1 };
         let mut r = self.seed[self.inext].wrapping_sub(self.seed[self.inextp]);
         if r == MBIG {
             r -= 1;
@@ -264,11 +238,7 @@ mod tests {
     #[test]
     fn frames_and_indices() {
         assert_eq!(sky_frame_for_time(5 * 60 + 59, 0), None);
-        assert_eq!(
-            sky_frame_for_time(23 * 60, 4),
-            Some(0),
-            "a rainy night draws day frame 0"
-        );
+        assert_eq!(sky_frame_for_time(23 * 60, 4), Some(0), "a rainy night draws day frame 0");
         assert_eq!(sky_frame_for_time(6 * 60, 0), Some(0));
         assert_eq!(sky_frame_for_time(12 * 60, 0), Some(32), "31.5 rounds up");
         assert_eq!(sky_frame_for_time(17 * 60 + 59, 0), Some(63));

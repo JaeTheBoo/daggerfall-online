@@ -34,7 +34,7 @@ pub struct Client {
     pub renderer: Renderer,
     pub hud: Option<HudLayer>,
     sprites: Sprites,
-    audio: Audio,
+    pub audio: Audio,
     pub input: Input,
     /// The place drawn now; `Some(None)` is the demo scene.
     shown: Option<Option<Place>>,
@@ -103,18 +103,17 @@ impl Client {
     }
 
     /// Load the source's place when it is not the one drawn. The first place must load; a later one that will not
-    /// is reported and the scene shown stays.
+    /// is reported and the demo shows in its stead (never the last place, whose ground and lights would follow on).
     fn arrive(&mut self, gpu: &Gpu) -> Result<(), String> {
         let want = self.source.view().place.clone();
         if self.shown.as_ref() == Some(&want) {
             return Ok(());
         }
-        let mut loaded = match self.load(&want) {
-            Ok(l) => l,
+        let (mut loaded, demo) = match self.load(&want) {
+            Ok(l) => (l, want.is_none()),
             Err(e) if self.shown.is_some() => {
-                eprintln!("dfo-app: {want:?} did not load ({e}); the last place stays");
-                self.shown = Some(want);
-                return Ok(());
+                eprintln!("dfo-app: {want:?} did not load ({e}); the demo shows");
+                (world::demo(), true)
             }
             Err(e) => return Err(e),
         };
@@ -125,7 +124,8 @@ impl Client {
         self.renderer.load_scene(gpu, &self.scene)?;
         self.mobiles_fresh = true;
         self.opaque_drawn = false;
-        if let Some(p) = &want {
+        // A place shown as the demo was not loaded: the source is not told it was.
+        if let Some(p) = want.as_ref().filter(|_| !demo) {
             self.source.arrived(p, loaded.entry);
         }
         let Pose { eye, yaw, pitch } = self.source.view().pose;
@@ -133,8 +133,7 @@ impl Client {
         self.input.pitch = pitch;
         self.prev_eye = eye;
         self.acc = 0.0;
-        self.lighting =
-            if want.is_none() { world::demo_lighting() } else { loaded.lighting(eye, yaw, self.source.view().torch) };
+        self.lighting = if demo { world::demo_lighting() } else { loaded.lighting(eye, yaw, self.source.view().torch) };
         self.loaded = Some(loaded);
         self.shown = Some(want);
         self.update_sky(gpu);
@@ -303,15 +302,16 @@ mod tests {
     struct Recorder {
         view: WorldView,
         ticks: Arc<Mutex<Vec<Vec<Intent>>>>,
+        /// The place it names on the third tick.
+        then: Option<Place>,
     }
 
     impl WorldSource for Recorder {
         fn tick(&mut self, _dt: f64, intents: &[Intent]) {
             self.ticks.lock().unwrap().push(intents.to_vec());
             self.view.pose.eye[2] += 1.0;
-            // On the third tick it names a place this client cannot load (it has no ARENA2).
             if self.ticks.lock().unwrap().len() == 3 {
-                self.view.place = Some(Place::Block { name: "NOPE.RDB".into() });
+                self.view.place = self.then.clone();
             }
         }
         fn view(&self) -> &WorldView {
@@ -321,22 +321,64 @@ mod tests {
 
     type Ticks = Arc<Mutex<Vec<Vec<Intent>>>>;
 
-    fn client() -> Option<(Gpu, Client, Ticks)> {
+    /// A client over a [`Recorder`] that starts at `start` and names `then` on its third tick.
+    fn client_at(arena2: Option<PathBuf>, start: Option<Place>, then: Option<Place>) -> Option<(Gpu, Client, Ticks)> {
         let gpu = Gpu::headless().map_err(|e| eprintln!("skipped: no GPU ({e:?})")).ok()?;
         let ticks = Arc::new(Mutex::new(Vec::new()));
-        let source = Recorder { view: WorldView::default(), ticks: Arc::clone(&ticks) };
-        let c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(source), None, false, 1.0);
+        let view = WorldView { place: start, ..WorldView::default() };
+        let source = Recorder { view, ticks: Arc::clone(&ticks), then };
+        let c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(source), arena2, false, 1.0);
         Some((gpu, c, ticks))
     }
 
+    /// The demo, then a place this client cannot load (it has no ARENA2).
+    fn client() -> Option<(Gpu, Client, Ticks)> {
+        client_at(None, None, Some(Place::Block { name: "NOPE.RDB".into() }))
+    }
+
     #[test]
-    fn a_place_that_will_not_load_keeps_the_scene_shown() {
+    fn a_place_that_will_not_load_is_asked_once() {
         let Some((gpu, mut c, ticks)) = client() else { return };
         for _ in 0..10 {
             c.frame(&gpu, TICK).expect("the loop carries on");
         }
         assert_eq!(ticks.lock().unwrap().len(), 10, "the world still ticks");
         assert_eq!(c.shown, Some(Some(Place::Block { name: "NOPE.RDB".into() })), "asked once, not every frame");
+    }
+
+    #[test]
+    fn a_place_that_will_not_load_shows_the_demo_not_the_last_place() {
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let start = Place::Block { name: "N0000008.RDB".into() };
+        let nope = Some(Place::Block { name: "NOPE.RDB".into() });
+        let Some((gpu, mut c, _)) = client_at(Some(a), Some(start), nope) else { return };
+        c.frame(&gpu, 0.0).unwrap();
+        assert_eq!(c.loaded.as_ref().unwrap().kind, Kind::Dungeon, "the block shows first");
+        for _ in 0..3 {
+            c.frame(&gpu, TICK).unwrap();
+        }
+        let demo = world::demo();
+        let l = c.loaded.as_ref().unwrap();
+        assert_eq!((l.kind, l.lights.len()), (demo.kind, demo.lights.len()), "the demo, not the dungeon's lights");
+        assert_eq!(c.scene.meshes.len(), demo.scene.meshes.len());
+        assert_eq!(c.lighting, world::demo_lighting());
+    }
+
+    #[test]
+    fn a_lair_past_the_bay_loads_through_the_client() {
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        if !dfo_terrain::continent::default_path().exists() {
+            eprintln!("skipped: no continent bake (node conformance/run-all.mjs)");
+            return;
+        }
+        let (px, py) = dfo_scene::dungeon::lair_site(dfo_scene::dungeon::lair_cell_of(-300, 250).unwrap());
+        assert!(!dfo_terrain::in_bay(px, py));
+        let lair = Place::Dungeon { px, py, kind: 7, region: "Skyrim".into(), location: "a lair".into() };
+        let Some((gpu, mut c, _)) = client_at(Some(a), Some(lair.clone()), Some(lair.clone())) else { return };
+        c.frame(&gpu, 0.0).expect("the first place loads");
+        assert_eq!(c.shown, Some(Some(lair)));
+        let l = c.loaded.as_ref().unwrap();
+        assert!(l.kind == Kind::Dungeon && !c.scene.meshes.is_empty() && l.inside().is_some());
     }
 
     #[test]
@@ -354,7 +396,7 @@ mod tests {
 
     #[test]
     fn a_stall_is_capped_and_the_camera_glides_between_ticks() {
-        let Some((gpu, mut c, ticks)) = client() else { return };
+        let Some((gpu, mut c, ticks)) = client_at(None, None, None) else { return };
         c.frame(&gpu, 5.0).unwrap();
         assert_eq!(ticks.lock().unwrap().len(), 2, "a 5 s stall counts as 0.1 s");
         // The camera runs a tick behind the world, so it can glide: at a tick it shows the one before.

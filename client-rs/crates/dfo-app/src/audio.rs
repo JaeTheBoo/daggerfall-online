@@ -46,6 +46,19 @@ impl Audio {
         }
     }
 
+    /// Without a sound device nobody renders the engine: render `dt` seconds of it into nothing, so its clock (the
+    /// pace a video plays at) moves on.
+    pub fn advance(&mut self, dt: f64) {
+        #[cfg(feature = "audio")]
+        if self._output.is_some() {
+            return;
+        }
+        let frames = (dt * HEADLESS_RATE).round() as usize;
+        if let (Ok(mut e), true) = (self.engine.lock(), frames > 0) {
+            e.render(&mut vec![0.0; frames * 2]);
+        }
+    }
+
     /// One frame: the ear where the camera is, the song the world wants, then the sounds since the last frame.
     pub fn frame(&mut self, eye: [f32; 3], forward: [f32; 3], song: Option<&str>, sounds: &[(u32, Option<[f32; 3]>)]) {
         let Ok(mut e) = self.engine.lock() else { return };
@@ -80,5 +93,12 @@ mod tests {
         assert_eq!(a.song.as_deref(), Some("DUNGEON.HMI"));
         a.frame([0.0; 3], [0.0, 0.0, 1.0], None, &[]);
         assert_eq!(a.song, None);
+    }
+
+    #[test]
+    fn with_no_device_the_clock_moves_by_advance() {
+        let mut a = Audio::open(None);
+        a.advance(0.5);
+        assert!((a.engine.lock().unwrap().now() - 0.5).abs() < 1e-6);
     }
 }

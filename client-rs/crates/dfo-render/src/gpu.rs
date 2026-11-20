@@ -28,17 +28,11 @@ impl Gpu {
     }
 
     /// A device that can present to `surface`, made from the same `instance`.
-    pub fn for_surface(
-        instance: wgpu::Instance,
-        surface: &wgpu::Surface<'_>,
-    ) -> Result<Gpu, GpuError> {
+    pub fn for_surface(instance: wgpu::Instance, surface: &wgpu::Surface<'_>) -> Result<Gpu, GpuError> {
         Self::open(instance, Some(surface))
     }
 
-    fn open(
-        instance: wgpu::Instance,
-        surface: Option<&wgpu::Surface<'_>>,
-    ) -> Result<Gpu, GpuError> {
+    fn open(instance: wgpu::Instance, surface: Option<&wgpu::Surface<'_>>) -> Result<Gpu, GpuError> {
         pollster::block_on(async {
             let adapter = instance
                 .request_adapter(&wgpu::RequestAdapterOptions {
@@ -50,18 +44,10 @@ impl Gpu {
                 .await
                 .map_err(|e| GpuError(format!("no GPU adapter: {e}")))?;
             let (device, queue) = adapter
-                .request_device(&wgpu::DeviceDescriptor {
-                    label: Some("dfo-render"),
-                    ..Default::default()
-                })
+                .request_device(&wgpu::DeviceDescriptor { label: Some("dfo-render"), ..Default::default() })
                 .await
                 .map_err(|e| GpuError(format!("no GPU device: {e}")))?;
-            Ok(Gpu {
-                instance,
-                adapter,
-                device,
-                queue,
-            })
+            Ok(Gpu { instance, adapter, device, queue })
         })
     }
 }

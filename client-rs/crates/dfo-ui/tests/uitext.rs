@@ -38,7 +38,8 @@ fn check_quads(want: &Value, got: &Quads, ctx: &str) {
     assert_eq!(want.len(), got.len(), "{ctx}: quad count");
     for (i, (w, q)) in want.iter().zip(got).enumerate() {
         let w = w.as_array().unwrap();
-        let ours = [q.x, q.y, q.w, q.h, q.uv[0], q.uv[1], q.uv[2], q.uv[3], q.color[0], q.color[1], q.color[2], q.color[3]];
+        let ours =
+            [q.x, q.y, q.w, q.h, q.uv[0], q.uv[1], q.uv[2], q.uv[3], q.color[0], q.color[1], q.color[2], q.color[3]];
         for (k, o) in ours.iter().enumerate() {
             assert!(same(f(&w[k + 1]), *o), "{ctx}: quad {i} field {k}: JS {} Rust {o}", w[k + 1]);
         }

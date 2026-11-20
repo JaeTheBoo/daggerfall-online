@@ -6,7 +6,9 @@ use std::path::PathBuf;
 /// Write the fixtures with `node conformance/run-all.mjs`.
 pub fn fixture(part: &str) -> Option<(PathBuf, serde_json::Value)> {
     let arena2 = dfo_assets::arena2_path()?;
-    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance/fixtures/assets").join(format!("{part}.json"));
+    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../conformance/fixtures/assets")
+        .join(format!("{part}.json"));
     let text = std::fs::read_to_string(&p).ok()?;
     Some((arena2, serde_json::from_str(&text).expect("fixture is JSON")))
 }

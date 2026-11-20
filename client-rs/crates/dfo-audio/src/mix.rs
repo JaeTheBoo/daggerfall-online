@@ -45,22 +45,13 @@ pub struct Rolloff {
 
 impl Rolloff {
     /// `loop3d`'s default: linear, max 5 m, or a torch's burning is heard almost everywhere.
-    pub const LOOP: Self = Self {
-        ref_distance: 1.0,
-        max_distance: 5.0,
-        model: DistanceModel::Linear,
-        rolloff_factor: 1.0,
-    };
+    pub const LOOP: Self =
+        Self { ref_distance: 1.0, max_distance: 5.0, model: DistanceModel::Linear, rolloff_factor: 1.0 };
 }
 
 impl Default for Rolloff {
     fn default() -> Self {
-        Self {
-            ref_distance: 1.0,
-            max_distance: 500.0,
-            model: DistanceModel::Inverse,
-            rolloff_factor: 1.0,
-        }
+        Self { ref_distance: 1.0, max_distance: 500.0, model: DistanceModel::Inverse, rolloff_factor: 1.0 }
     }
 }
 
@@ -95,12 +86,7 @@ pub struct VoiceLevel {
 /// Under `max` it plays. At it, a flat shot (the player's own) always plays and steals the quietest positional voice
 /// (the quietest flat one when all are flat); a positional shot plays only as loud as the quietest positional voice
 /// or louder, and steals it. The oldest wins a tie.
-pub fn voice_room(
-    live: &[VoiceLevel],
-    level: f64,
-    max: usize,
-    flat: bool,
-) -> (bool, Option<usize>) {
+pub fn voice_room(live: &[VoiceLevel], level: f64, max: usize, flat: bool) -> (bool, Option<usize>) {
     if live.len() < max {
         return (true, None);
     }
@@ -138,9 +124,7 @@ pub fn limit_amplitude(s: f64) -> f64 {
 
 /// `limiterCurve`: the ceiling sampled over the WaveShaper's [-1, 1], whose input is the signal over LIMIT_RANGE.
 pub fn limiter_curve(n: usize) -> Vec<f32> {
-    (0..n)
-        .map(|i| limit_amplitude(LIMIT_RANGE * ((2 * i) as f64 / (n - 1) as f64 - 1.0)) as f32)
-        .collect()
+    (0..n).map(|i| limit_amplitude(LIMIT_RANGE * ((2 * i) as f64 / (n - 1) as f64 - 1.0)) as f32).collect()
 }
 
 /// `limiterTrim`: the gain that takes a compressor's make-up gain back out (the Web Audio spec's make-up).
@@ -173,11 +157,7 @@ fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
     a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
 fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
-    [
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0],
-    ]
+    [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 }
 fn norm(a: [f64; 3]) -> Option<[f64; 3]> {
     let l = dot(a, a).sqrt();
@@ -221,14 +201,7 @@ pub fn azimuth_elevation(ear: [f64; 3], forward: [f64; 3], pos: [f64; 3]) -> (f6
         if dot(projected, fwd) < 0.0 {
             az = 360.0 - az;
         }
-        Some((
-            if (0.0..=270.0).contains(&az) {
-                90.0 - az
-            } else {
-                450.0 - az
-            },
-            el,
-        ))
+        Some((if (0.0..=270.0).contains(&az) { 90.0 - az } else { 450.0 - az }, el))
     })()
     .unwrap_or((0.0, 0.0))
 }

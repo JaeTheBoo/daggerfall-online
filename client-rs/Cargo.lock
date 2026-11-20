@@ -499,6 +499,7 @@ dependencies = [
  "dfo-scene",
  "dfo-terrain",
  "dfo-ui",
+ "dfo-video",
  "png",
  "winit",
 ]
@@ -520,6 +521,16 @@ dependencies = [
  "realfft",
  "serde_json",
  "symphonia",
+]
+
+[[package]]
+name = "dfo-hosts"
+version = "0.1.0"
+dependencies = [
+ "dfo-intent",
+ "dfo-mobiles",
+ "dfo-render",
+ "serde_json",
 ]
 
 [[package]]

@@ -14,11 +14,7 @@ pub struct TexKey {
 
 impl TexKey {
     pub const fn new(archive: u16, record: u16, frame: u16) -> Self {
-        TexKey {
-            archive,
-            record,
-            frame,
-        }
+        TexKey { archive, record, frame }
     }
 }
 
@@ -52,24 +48,12 @@ pub(crate) fn upload_mipped(
     upload_levels(device, queue, &mip_chain(w, h, rgba))
 }
 
-fn upload_levels(
-    device: &wgpu::Device,
-    queue: &wgpu::Queue,
-    levels: &[(u32, u32, Vec<u8>)],
-) -> wgpu::TextureView {
+fn upload_levels(device: &wgpu::Device, queue: &wgpu::Queue, levels: &[(u32, u32, Vec<u8>)]) -> wgpu::TextureView {
     let (w, h, rgba) = &levels[0];
-    assert_eq!(
-        rgba.len(),
-        (w * h * 4) as usize,
-        "RGBA8 is width * height * 4 bytes"
-    );
+    assert_eq!(rgba.len(), (w * h * 4) as usize, "RGBA8 is width * height * 4 bytes");
     let tex = device.create_texture(&wgpu::TextureDescriptor {
         label: None,
-        size: wgpu::Extent3d {
-            width: *w,
-            height: *h,
-            depth_or_array_layers: 1,
-        },
+        size: wgpu::Extent3d { width: *w, height: *h, depth_or_array_layers: 1 },
         mip_level_count: levels.len() as u32,
         sample_count: 1,
         dimension: wgpu::TextureDimension::D2,
@@ -86,16 +70,8 @@ fn upload_levels(
                 aspect: wgpu::TextureAspect::All,
             },
             data,
-            wgpu::TexelCopyBufferLayout {
-                offset: 0,
-                bytes_per_row: Some(lw * 4),
-                rows_per_image: Some(*lh),
-            },
-            wgpu::Extent3d {
-                width: *lw,
-                height: *lh,
-                depth_or_array_layers: 1,
-            },
+            wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(lw * 4), rows_per_image: Some(*lh) },
+            wgpu::Extent3d { width: *lw, height: *lh, depth_or_array_layers: 1 },
         );
     }
     tex.create_view(&Default::default())
@@ -163,13 +139,7 @@ impl TextureStore {
         let black = upload_rgba(device, queue, 1, 1, &[0, 0, 0, 255]);
         let white_view = upload_rgba(device, queue, 1, 1, &[255; 4]);
         let white = bind(device, &layout, &sampler, &white_view, &black);
-        TextureStore {
-            layout,
-            sampler,
-            black,
-            white,
-            entries: HashMap::new(),
-        }
+        TextureStore { layout, sampler, black, white, entries: HashMap::new() }
     }
 
     pub(crate) fn insert(
@@ -184,13 +154,7 @@ impl TextureStore {
         // The emission map carries the same chain: the shader subtracts one from the other at one level.
         let tex = upload_mipped(&gpu.device, &gpu.queue, w, h, rgba);
         let em = emission.map(|e| upload_mipped(&gpu.device, &gpu.queue, w, h, e));
-        let bg = bind(
-            &gpu.device,
-            &self.layout,
-            &self.sampler,
-            &tex,
-            em.as_ref().unwrap_or(&self.black),
-        );
+        let bg = bind(&gpu.device, &self.layout, &self.sampler, &tex, em.as_ref().unwrap_or(&self.black));
         self.entries.insert(key, bg);
     }
 
@@ -220,18 +184,9 @@ fn bind(
         label: None,
         layout,
         entries: &[
-            wgpu::BindGroupEntry {
-                binding: 0,
-                resource: wgpu::BindingResource::TextureView(tex),
-            },
-            wgpu::BindGroupEntry {
-                binding: 1,
-                resource: wgpu::BindingResource::TextureView(emission),
-            },
-            wgpu::BindGroupEntry {
-                binding: 2,
-                resource: wgpu::BindingResource::Sampler(sampler),
-            },
+            wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(tex) },
+            wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::TextureView(emission) },
+            wgpu::BindGroupEntry { binding: 2, resource: wgpu::BindingResource::Sampler(sampler) },
         ],
     })
 }

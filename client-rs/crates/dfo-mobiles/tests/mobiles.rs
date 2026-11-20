@@ -11,13 +11,9 @@ use std::path::PathBuf;
 
 fn fixture() -> Option<(PathBuf, Value)> {
     let arena2 = dfo_assets::arena2_path()?;
-    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../conformance/fixtures/assets/mobiles.json");
+    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance/fixtures/assets/mobiles.json");
     let text = std::fs::read_to_string(p).ok()?;
-    Some((
-        arena2,
-        serde_json::from_str(&text).expect("fixture is JSON"),
-    ))
+    Some((arena2, serde_json::from_str(&text).expect("fixture is JSON")))
 }
 
 fn read_texture(arena2: &std::path::Path, archive: u16) -> RecordSizes {
@@ -33,11 +29,7 @@ fn read_texture(arena2: &std::path::Path, archive: u16) -> RecordSizes {
 
 fn f3(v: &Value) -> [f64; 3] {
     let a = v.as_array().unwrap();
-    [
-        a[0].as_f64().unwrap(),
-        a[1].as_f64().unwrap(),
-        a[2].as_f64().unwrap(),
-    ]
+    [a[0].as_f64().unwrap(), a[1].as_f64().unwrap(), a[2].as_f64().unwrap()]
 }
 
 /// mobiles.mjs's `cam`: five metres out, 7 degrees past each 45.
@@ -61,11 +53,7 @@ fn the_table_matches_the_js_rows() {
     for (race, by) in fx["personTextures"].as_object().unwrap() {
         for (gi, g) in ["male", "female"].iter().enumerate() {
             for (v, a) in by[g].as_array().unwrap().iter().enumerate() {
-                assert_eq!(
-                    dfo_mobiles::person_archive(race, gi == 1, v) as u64,
-                    a.as_u64().unwrap(),
-                    "{race} {g} {v}"
-                );
+                assert_eq!(dfo_mobiles::person_archive(race, gi == 1, v) as u64, a.as_u64().unwrap(), "{race} {g} {v}");
             }
         }
     }
@@ -85,11 +73,7 @@ fn every_pick_matches_the_js() {
         let recs = recs.as_array().unwrap();
         assert_eq!(got.0.len(), recs.len(), "archive {archive}");
         for (r, (g, w)) in got.0.iter().zip(recs).enumerate() {
-            assert_eq!(
-                g.frames as i64,
-                w["frames"].as_i64().unwrap(),
-                "{archive}#{r} frames"
-            );
+            assert_eq!(g.frames as i64, w["frames"].as_i64().unwrap(), "{archive}#{r} frames");
             assert_eq!(g.w, w["w"].as_f64().unwrap(), "{archive}#{r} w");
             assert_eq!(g.h, w["h"].as_f64().unwrap(), "{archive}#{r} h");
         }
@@ -124,10 +108,7 @@ fn every_pick_matches_the_js() {
         if div > 0.0 {
             unit.frame_speed_divisor = div;
         }
-        let held = Intent {
-            moving: anim == "move",
-            ..Default::default()
-        };
+        let held = Intent { moving: anim == "move", ..Default::default() };
         let mut open = held;
         open.attack_roll = m["roll100"].as_i64().unwrap() as i32;
         match anim {
@@ -143,25 +124,11 @@ fn every_pick_matches_the_js() {
         for (i, w) in want.iter().enumerate() {
             let (d, intent, c) = match i {
                 0 => (0.0, open, cam(feet, k)),
-                _ => (
-                    dt,
-                    held,
-                    cam(feet, if i - 1 < steps / 2 { k } else { k + 3 }),
-                ),
+                _ => (dt, held, cam(feet, if i - 1 < steps / 2 { k } else { k + 3 })),
             };
             let p = unit.update(d, intent, yaw, feet, c);
-            let got = (
-                p.record as i64,
-                p.frame as i64,
-                p.flip as i64,
-                unit.state().name(),
-            );
-            let exp = (
-                w[0].as_i64().unwrap(),
-                w[1].as_i64().unwrap(),
-                w[2].as_i64().unwrap(),
-                w[3].as_str().unwrap(),
-            );
+            let got = (p.record as i64, p.frame as i64, p.flip as i64, unit.state().name());
+            let exp = (w[0].as_i64().unwrap(), w[1].as_i64().unwrap(), w[2].as_i64().unwrap(), w[3].as_str().unwrap());
             assert_eq!(got, exp, "mobile {id} {} {anim} k{k} step {i}", m["gender"]);
             picks += 1;
         }
@@ -169,55 +136,13 @@ fn every_pick_matches_the_js() {
 
     let mix_dt = fx["mixDt"].as_f64().unwrap();
     let mix: HashMap<usize, Intent> = [
-        (
-            0,
-            Intent {
-                striking: true,
-                ..Default::default()
-            },
-        ),
-        (
-            3,
-            Intent {
-                hurting: true,
-                ..Default::default()
-            },
-        ),
-        (
-            12,
-            Intent {
-                hurting: true,
-                ..Default::default()
-            },
-        ),
-        (
-            14,
-            Intent {
-                striking: true,
-                ..Default::default()
-            },
-        ),
-        (
-            20,
-            Intent {
-                casting: true,
-                ..Default::default()
-            },
-        ),
-        (
-            22,
-            Intent {
-                hurting: true,
-                ..Default::default()
-            },
-        ),
-        (
-            45,
-            Intent {
-                ranged_striking: true,
-                ..Default::default()
-            },
-        ),
+        (0, Intent { striking: true, ..Default::default() }),
+        (3, Intent { hurting: true, ..Default::default() }),
+        (12, Intent { hurting: true, ..Default::default() }),
+        (14, Intent { striking: true, ..Default::default() }),
+        (20, Intent { casting: true, ..Default::default() }),
+        (22, Intent { hurting: true, ..Default::default() }),
+        (45, Intent { ranged_striking: true, ..Default::default() }),
     ]
     .into();
     for m in fx["mixes"].as_array().unwrap() {
@@ -235,43 +160,18 @@ fn every_pick_matches_the_js() {
             intent.attack_roll = roll;
             let c = cam(feet, if i < steps / 2 { k } else { k + 5 });
             let p = unit.update(if i == 0 { 0.0 } else { mix_dt }, intent, yaw, feet, c);
-            let f = dfo_mobiles::SpriteFrame::mobile(
-                archive,
-                p,
-                &s,
-                unit.basics.behaviour,
-                [0.0, 10.0, 0.0],
-            );
-            let got = (
-                p.record as i64,
-                p.frame as i64,
-                p.flip as i64,
-                unit.state().name(),
-            );
-            let exp = (
-                w[0].as_i64().unwrap(),
-                w[1].as_i64().unwrap(),
-                w[2].as_i64().unwrap(),
-                w[3].as_str().unwrap(),
-            );
+            let f = dfo_mobiles::SpriteFrame::mobile(archive, p, &s, unit.basics.behaviour, [0.0, 10.0, 0.0]);
+            let got = (p.record as i64, p.frame as i64, p.flip as i64, unit.state().name());
+            let exp = (w[0].as_i64().unwrap(), w[1].as_i64().unwrap(), w[2].as_i64().unwrap(), w[3].as_str().unwrap());
             let ctx = format!("mix {id} {} k{k} step {i}", m["gender"]);
             assert_eq!(got, exp, "{ctx}");
             let size = [w[4].as_f64().unwrap(), w[5].as_f64().unwrap()];
-            assert_eq!(
-                (f.size, f.base[1]),
-                (size, w[6].as_f64().unwrap()),
-                "{ctx} size/base"
-            );
+            assert_eq!((f.size, f.base[1]), (size, w[6].as_f64().unwrap()), "{ctx} size/base");
             picks += 1;
         }
     }
 
-    const DIR_YAW: [f64; 4] = [
-        0.0,
-        std::f64::consts::PI,
-        std::f64::consts::FRAC_PI_2,
-        -std::f64::consts::FRAC_PI_2,
-    ];
+    const DIR_YAW: [f64; 4] = [0.0, std::f64::consts::PI, std::f64::consts::FRAC_PI_2, -std::f64::consts::FRAC_PI_2];
     for p in fx["people"].as_array().unwrap() {
         let archive = p["archive"].as_u64().unwrap() as u16;
         let toggle = p["idle"] == "toggle";
@@ -284,16 +184,8 @@ fn every_pick_matches_the_js() {
             let now_idle = if toggle { i % 10 < 4 } else { idle };
             let got = person.update(if i == 0 { 0.0 } else { dt * 3.0 }, now_idle, face, feet, c);
             let got = (got.record as i64, got.frame as i64, got.flip as i64);
-            let exp = (
-                w[0].as_i64().unwrap(),
-                w[1].as_i64().unwrap(),
-                w[2].as_i64().unwrap(),
-            );
-            assert_eq!(
-                got, exp,
-                "person {archive} idle {} k{k} step {i}",
-                p["idle"]
-            );
+            let exp = (w[0].as_i64().unwrap(), w[1].as_i64().unwrap(), w[2].as_i64().unwrap());
+            assert_eq!(got, exp, "person {archive} idle {} k{k} step {i}", p["idle"]);
             picks += 1;
         }
     }

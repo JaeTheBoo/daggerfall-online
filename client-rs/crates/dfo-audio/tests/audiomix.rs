@@ -28,10 +28,7 @@ fn f(v: &Value) -> f64 {
     v.as_f64().unwrap()
 }
 fn close(a: f64, b: f64, what: &str) {
-    assert!(
-        (a - b).abs() <= 1e-12 * b.abs().max(1.0),
-        "{what}: {a} != {b}"
-    );
+    assert!((a - b).abs() <= 1e-12 * b.abs().max(1.0), "{what}: {a} != {b}");
 }
 
 macro_rules! fixture_or_skip {
@@ -63,34 +60,17 @@ fn positional_gain_voice_cap_and_ceiling_match() {
             .as_array()
             .unwrap()
             .iter()
-            .map(|v| VoiceLevel {
-                level: f(&v["level"]),
-                flat: v["flat"].as_bool().unwrap(),
-            })
+            .map(|v| VoiceLevel { level: f(&v["level"]), flat: v["flat"].as_bool().unwrap() })
             .collect();
-        let (play, steal) = voice_room(
-            &live,
-            f(&c["level"]),
-            REAL_VOICES,
-            c["flat"].as_bool().unwrap(),
-        );
+        let (play, steal) = voice_room(&live, f(&c["level"]), REAL_VOICES, c["flat"].as_bool().unwrap());
         assert_eq!(play, c["play"].as_bool().unwrap(), "{c}");
-        assert_eq!(
-            steal.map_or(-1, |s| s as i64),
-            c["steal"].as_i64().unwrap(),
-            "{c}"
-        );
+        assert_eq!(steal.map_or(-1, |s| s as i64), c["steal"].as_i64().unwrap(), "{c}");
     }
     let lim = &fx["limiter"];
     for c in lim["amps"].as_array().unwrap() {
         close(limit_amplitude(f(&c["s"])), f(&c["a"]), "limitAmplitude");
     }
-    let curve: Vec<f32> = lim["curve"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|v| f(v) as f32)
-        .collect();
+    let curve: Vec<f32> = lim["curve"].as_array().unwrap().iter().map(|v| f(v) as f32).collect();
     assert_eq!(limiter_curve(17), curve);
     close(limiter_trim(), f(&lim["trim"]), "limiterTrim");
 }
@@ -103,34 +83,16 @@ fn the_fm_bank_matches() {
         .as_array()
         .unwrap()
         .iter()
-        .zip(
-            s["fm"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .zip(s["drums"].as_array().unwrap()),
-        )
+        .zip(s["fm"].as_array().unwrap().iter().zip(s["drums"].as_array().unwrap()))
         .enumerate()
     {
         let n = i as i64 - 1;
         close(note_to_hz(n as f64), f(hz), "noteToHz");
         let got = fm_spec(n);
-        let want = [
-            got.car,
-            got.modr,
-            got.index,
-            got.idx_decay,
-            got.attack,
-            got.decay,
-            got.sustain,
-            got.release,
-            got.gain,
-        ];
-        for (k, g) in [
-            "car", "mod", "index", "idxDecay", "attack", "decay", "sustain", "release", "gain",
-        ]
-        .iter()
-        .zip(want)
+        let want =
+            [got.car, got.modr, got.index, got.idx_decay, got.attack, got.decay, got.sustain, got.release, got.gain];
+        for (k, g) in
+            ["car", "mod", "index", "idxDecay", "attack", "decay", "sustain", "release", "gain"].iter().zip(want)
         {
             assert_eq!(g, f(&fm[k]), "fmSpec({n}).{k}");
         }
@@ -138,18 +100,8 @@ fn the_fm_bank_matches() {
         assert_eq!(got.family, fm["family"].as_str().unwrap());
         let d = percussion_spec(n);
         assert_eq!(d.note as i64, drum["note"].as_i64().unwrap(), "drum {n}");
-        assert_eq!(
-            d.kind == DrumKind::Noise,
-            drum["kind"] == "noise",
-            "drum {n}"
-        );
-        for (g, k) in [
-            (d.hz, "hz"),
-            (d.attack, "attack"),
-            (d.decay, "decay"),
-            (d.gain, "gain"),
-            (d.drop, "drop"),
-        ] {
+        assert_eq!(d.kind == DrumKind::Noise, drum["kind"] == "noise", "drum {n}");
+        for (g, k) in [(d.hz, "hz"), (d.attack, "attack"), (d.decay, "decay"), (d.gain, "gain"), (d.drop, "drop")] {
             assert_eq!(g, f(&drum[k]), "drum {n} {k}");
         }
         assert_eq!(d.key as i64, drum["key"].as_i64().unwrap());
@@ -174,46 +126,20 @@ fn event(v: &Value) -> HmiEvent {
             velocity: u("velocity") as u8,
             duration: u("duration") as u32,
         },
-        "noteOff" => HmiEventKind::NoteOff {
-            note: u("note") as u8,
-            velocity: u("velocity") as u8,
-        },
-        "programChange" => HmiEventKind::ProgramChange {
-            program: u("program") as u8,
-        },
-        "pitchBend" => HmiEventKind::PitchBend {
-            value: u("value") as u16,
-        },
-        "controller" => HmiEventKind::Controller {
-            controller: u("controller") as u8,
-            value: u("value") as u8,
-        },
-        "hmi" => HmiEventKind::Hmi {
-            subtype: u("subtype") as u8,
-            data: vec![],
-        },
+        "noteOff" => HmiEventKind::NoteOff { note: u("note") as u8, velocity: u("velocity") as u8 },
+        "programChange" => HmiEventKind::ProgramChange { program: u("program") as u8 },
+        "pitchBend" => HmiEventKind::PitchBend { value: u("value") as u16 },
+        "controller" => HmiEventKind::Controller { controller: u("controller") as u8, value: u("value") as u8 },
+        "hmi" => HmiEventKind::Hmi { subtype: u("subtype") as u8, data: vec![] },
         t => panic!("no case for {t}"),
     };
-    HmiEvent {
-        tick: u("tick"),
-        channel: v["channel"].as_u64().map(|c| c as u8),
-        track: 0,
-        kind,
-    }
+    HmiEvent { tick: u("tick"), channel: v["channel"].as_u64().map(|c| c as u8), track: 0, kind }
 }
 
 fn sustain_json(m: &std::collections::BTreeMap<u8, Vec<(u64, u64)>>) -> Value {
     Value::Object(
         m.iter()
-            .map(|(ch, spans)| {
-                (
-                    ch.to_string(),
-                    spans
-                        .iter()
-                        .map(|(a, b)| serde_json::json!([a, b]))
-                        .collect(),
-                )
-            })
+            .map(|(ch, spans)| (ch.to_string(), spans.iter().map(|(a, b)| serde_json::json!([a, b])).collect()))
             .collect(),
     )
 }
@@ -230,19 +156,13 @@ fn the_song_players_scheduling_maths_matches() {
         let first = if got.is_empty() {
             -1
         } else {
-            (got.as_ptr() as usize - events.as_ptr() as usize) as i64
-                / std::mem::size_of::<HmiEvent>() as i64
+            (got.as_ptr() as usize - events.as_ptr() as usize) as i64 / std::mem::size_of::<HmiEvent>() as i64
         };
         assert_eq!(first, w["first"].as_i64().unwrap());
         apply_channel_events(&mut state, got);
         for (c, ch) in state.iter().enumerate() {
             let want = &w["state"][c.to_string()];
-            assert_eq!(
-                ch.program as u64,
-                want["program"].as_u64().unwrap(),
-                "window {} ch {c}",
-                w["from"]
-            );
+            assert_eq!(ch.program as u64, want["program"].as_u64().unwrap(), "window {} ch {c}", w["from"]);
             close(ch.volume, f(&want["volume"]), "volume");
             close(ch.pan, f(&want["pan"]), "pan");
             close(ch.bend, f(&want["bend"]), "bend");
@@ -253,11 +173,9 @@ fn the_song_players_scheduling_maths_matches() {
     let held: Vec<u64> = events
         .iter()
         .filter_map(|e| match e.kind {
-            HmiEventKind::NoteOn { duration, .. } => Some(sustained_duration(
-                e.tick,
-                duration as u64,
-                sustain.get(&e.channel.unwrap()).map(Vec::as_slice),
-            )),
+            HmiEventKind::NoteOn { duration, .. } => {
+                Some(sustained_duration(e.tick, duration as u64, sustain.get(&e.channel.unwrap()).map(Vec::as_slice)))
+            }
             _ => None,
         })
         .collect();
@@ -279,11 +197,7 @@ fn every_songs_pedal_map_matches() {
         std::fs::read_dir(dfo_assets::arena2_path().unwrap())
             .unwrap()
             .filter_map(|e| e.ok())
-            .find(|e| {
-                e.file_name()
-                    .to_string_lossy()
-                    .eq_ignore_ascii_case("MIDI.BSA")
-            })
+            .find(|e| e.file_name().to_string_lossy().eq_ignore_ascii_case("MIDI.BSA"))
             .unwrap()
             .path(),
     )
@@ -294,11 +208,7 @@ fn every_songs_pedal_map_matches() {
     for i in 0..bsa.count() {
         let song = bsa.song(i).unwrap().unwrap();
         let name = bsa.song_name(i).unwrap();
-        assert_eq!(
-            sustain_json(&sustain_intervals(&song.events, song.duration_ticks)),
-            want[name],
-            "{name}"
-        );
+        assert_eq!(sustain_json(&sustain_intervals(&song.events, song.duration_ticks)), want[name], "{name}");
     }
 }
 
@@ -330,11 +240,7 @@ fn i(v: &Value) -> i64 {
     v.as_i64().unwrap()
 }
 fn names(v: &Value) -> Vec<&str> {
-    v.as_array()
-        .unwrap()
-        .iter()
-        .map(|s| s.as_str().unwrap())
-        .collect()
+    v.as_array().unwrap().iter().map(|s| s.as_str().unwrap()).collect()
 }
 
 #[test]
@@ -355,11 +261,7 @@ fn playlists_places_and_song_choice_match() {
     for p in c["picks"].as_array().unwrap() {
         let list = names(&p["list"]);
         // the tables are 'static: find the list by its contents (every case lists one of them)
-        let songs = all_playlists()
-            .into_iter()
-            .map(Playlist::songs)
-            .find(|s| *s == list.as_slice())
-            .unwrap();
+        let songs = all_playlists().into_iter().map(Playlist::songs).find(|s| *s == list.as_slice()).unwrap();
         let pick = match (&p["dungeonKey"], b(&p["tavern"])) {
             (Value::Number(k), _) => Pick::Dungeon(k.as_u64().unwrap() as u32),
             (_, true) => Pick::Tavern,
@@ -370,11 +272,7 @@ fn playlists_places_and_song_choice_match() {
         assert_eq!(index as i64, i(&p["pick"]["index"]), "{p}");
     }
     for k in c["keys"].as_array().unwrap() {
-        assert_eq!(
-            dungeon_key(i(&k["unknown2"]), i(&k["region"])) as i64,
-            i(&k["key"]),
-            "{k}"
-        );
+        assert_eq!(dungeon_key(i(&k["unknown2"]), i(&k["region"])) as i64, i(&k["key"]), "{k}");
     }
     for e in c["environments"].as_array().unwrap() {
         let place = Place {
@@ -386,11 +284,7 @@ fn playlists_places_and_song_choice_match() {
             building_type: i(&e["buildingType"]),
             faction_id: i(&e["factionId"]),
         };
-        assert_eq!(
-            music_environment(&place).map(env_name),
-            e["environment"].as_str(),
-            "{e}"
-        );
+        assert_eq!(music_environment(&place).map(env_name), e["environment"].as_str(), "{e}");
     }
     for (fid, t) in c["temples"].as_array().unwrap().iter().enumerate() {
         let got = temple_alignment(fid as i64).map(|a| match a {
@@ -402,8 +296,7 @@ fn playlists_places_and_song_choice_match() {
     }
     for e in c["buildings"].as_array().unwrap() {
         let fid = i(&e["factionId"]);
-        let got = environment_for_building(i(&e["buildingType"]), fid, temple_alignment(fid))
-            .map(env_name);
+        let got = environment_for_building(i(&e["buildingType"]), fid, temple_alignment(fid)).map(env_name);
         assert_eq!(got, e["environment"].as_str(), "{e}");
     }
 }
@@ -502,11 +395,7 @@ fn dagger_snd_decodes_to_the_js_samples() {
     let path = std::fs::read_dir(dfo_assets::arena2_path().unwrap())
         .unwrap()
         .filter_map(|e| e.ok())
-        .find(|e| {
-            e.file_name()
-                .to_string_lossy()
-                .eq_ignore_ascii_case("DAGGER.SND")
-        })
+        .find(|e| e.file_name().to_string_lossy().eq_ignore_ascii_case("DAGGER.SND"))
         .unwrap()
         .path();
     let bytes = std::fs::read(path).unwrap();

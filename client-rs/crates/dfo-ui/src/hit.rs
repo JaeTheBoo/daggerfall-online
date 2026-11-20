@@ -35,7 +35,10 @@ mod tests {
     fn hits_through_the_scale_and_letterbox() {
         // 1000x600: scale 3, the panel 960 wide centred (ox 20), 600 tall (oy 0)
         let m = native_metrics(1000.0, 600.0);
-        let b = [Button { id: 1, x: 10.0, y: 10.0, w: 20.0, h: 10.0 }, Button { id: 2, x: 25.0, y: 15.0, w: 10.0, h: 10.0 }];
+        let b = [
+            Button { id: 1, x: 10.0, y: 10.0, w: 20.0, h: 10.0 },
+            Button { id: 2, x: 25.0, y: 15.0, w: 10.0, h: 10.0 },
+        ];
         assert_eq!(hit(&b, m, 20.0 + 30.0, 30.0), Some(1)); // virtual (10, 10): the top-left edge is in
         assert_eq!(hit(&b, m, 20.0 + 89.9, 44.0), Some(1)); // just inside the right edge
         assert_eq!(hit(&b, m, 20.0 + 30.0, 59.9), Some(1)); // just inside the bottom edge

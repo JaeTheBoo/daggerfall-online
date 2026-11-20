@@ -154,7 +154,13 @@ pub struct Label {
 
 impl Default for Label {
     fn default() -> Self {
-        Label { color: DEFAULT_TEXT_COLOR, shadow: DEFAULT_SHADOW_COLOR, center_in: None, scale: 1.0, shadow_offset: 1.0 }
+        Label {
+            color: DEFAULT_TEXT_COLOR,
+            shadow: DEFAULT_SHADOW_COLOR,
+            center_in: None,
+            scale: 1.0,
+            shadow_offset: 1.0,
+        }
     }
 }
 
