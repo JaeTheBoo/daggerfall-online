@@ -4,6 +4,7 @@ members = ["crates/dfo-wire", "crates/dfo-motor", "crates/dfo-assets", "crates/d
 members = ["crates/dfo-wire", "crates/dfo-motor", "crates/dfo-sheet"]
 members = ["crates/dfo-wire", "crates/dfo-motor", "crates/dfo-items"]
 members = ["crates/dfo-wire", "crates/dfo-motor", "crates/dfo-sheet", "crates/dfo-combat"]
+members = ["crates/dfo-wire", "crates/dfo-motor", "crates/dfo-sheet", "crates/dfo-magic"]
 
 [workspace.package]
 edition = "2021"

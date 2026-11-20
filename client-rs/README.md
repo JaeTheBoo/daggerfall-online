@@ -127,3 +127,13 @@ first-person weapon's view state, spell hands, techniques, two hands, reach and 
 timing, combat feel, the terms a blow carries, and the hit and damage chains the JS client still rolls), each held to the
 JS bit for bit by a `conformance/combat_*.fixture.mjs`. Its fixtures are seeded, written by `node conformance/run-all.mjs`
 and stay out of git. `crates/dfo-combat/README.md` lists the modules and the CLIENT-DECIDES places.
+## dfo-magic
+`crates/dfo-magic`: the magic rules the client shows and predicts - spell costs (both of DFU's formulas), the spell
+maker's limits and Buy ladder, a shop's and the maker's prices, a school's potency, the cast rate and the casting
+hands' frames, the ready gate, alchemy (DFU's twenty potions, a brew's spend, count and Potent chance) and the item
+maker's ladder. `conformance/magic.fixture.mjs` runs the JS over generated inputs; its fixtures stay out of git.
+The maker's effect list and the potion tables are the JS's own data, kept in `crates/dfo-magic/data/` and checked
+against the fixture. SPELLS.STD and MAGIC.DEF are read by dfo-assets and handed in through `record::SpellFiles`.
+The enchantment catalogue's costs, the item templates' points, the jeweller's recipes and the arcane paths are
+embedded the same way (`enchanting-data.json`, `paths-data.json`); the port's registered templates are the caller's
+(`enchant::Templates`).
