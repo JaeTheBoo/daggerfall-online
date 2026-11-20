@@ -29,6 +29,12 @@ Outcomes the JS client decides today. The ports keep today's behaviour; the serv
 | ui/homeTransferWindow.js:162 | send check | refuses an accept the wallet cannot pay | the service referees; this saves a round trip |
 | scenes/starfall/starfallHost.js:217 | `StarBlows::set` | blows seen on a star, kept in local storage and sent as `hb` | count landed blows from the game server |
 | scenes/starfall/starfallHost.js:938 | (owner, not ported) | the owner stands waves, master and circle and judges `wc` | stand the foes and judge their falls |
+| ui/potionMakerWindow.js:305, :315 | `mix_step`, `Pot` | offline, mints the mixed potion and spends the pot | the brew act (`mixAsk`, hooks.brew) judged and minted by the service |
+| ui/item/itemMakerWindow.js:541, :552 | item maker rules | offline, takes the gold and lays the enchantments | the realm's enchant judged, priced and laid by the server |
+| ui/bankWindow.js:362, :382 | `bank_commit` | offline, runs the bank transaction on the local accounts | through a home the server judges first; it must also own the balances |
+| ui/spell/spellMakerWindow.js:822 | `SpellSheet::make_args` | none online (the realm's `spellMake` act makes it); offline the book act runs locally | judge the made rows, price and gold |
+| ui/charSheetDoor.js:114 | `level_up_rollout` | opens the level-up a character says it owes | check each level rise against the XP it earned |
+| ui/gambitTableHud.js:166 | `stake_picks` | refuses a stake over the purse or the night | the relay referees online stakes; offline the session settles them |
 
 Not ported, also client-decided: naval/crewDeal.js:20 `crewDealOf`, naval/navalSeaSet.js:35 `legendTidemail`,
 naval/cacheHaul.js:17 `cacheHauled`, deepWater/deepWatersEncounters.js:532 `trySpawnTreasureGuards`,
