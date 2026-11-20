@@ -21,6 +21,7 @@ pub mod faction;
 pub mod gs_sheet;
 pub mod js;
 pub mod jspow;
+pub mod jsval;
 pub mod level;
 pub mod master;
 pub mod mentor;

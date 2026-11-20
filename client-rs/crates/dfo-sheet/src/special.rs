@@ -122,9 +122,10 @@ pub const SPELL_POINT_MULTIPLIERS: [(i64, f64); 6] = [
     (20, 0.5),
 ];
 
-/// `spellPointMultiplier(bitfield)`: the class's spell points per point of Intelligence.
-pub fn spell_point_multiplier(bitfield: i64) -> f64 {
-    let key = (bitfield & 0x1c00) >> 8;
+/// `spellPointMultiplier(bitfield)`: the class's spell points per point of Intelligence (the field read as int32,
+/// as the JS bit operators read it).
+pub fn spell_point_multiplier(bitfield: f64) -> f64 {
+    let key = i64::from((crate::js::to_int32(bitfield) & 0x1c00) >> 8);
     SPELL_POINT_MULTIPLIERS
         .iter()
         .find(|(k, _)| *k == key)

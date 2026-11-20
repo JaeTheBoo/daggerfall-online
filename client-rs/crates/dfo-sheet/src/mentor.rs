@@ -18,8 +18,8 @@ pub fn expected_skill_at(level: f64) -> f64 {
 pub fn effective_level(e: &Character) -> f64 {
     e.mentor
         .as_ref()
-        .and_then(|m| m.world_level)
-        .or(e.level)
+        .and_then(|m| m.world_level.opt())
+        .or(e.level.opt())
         .unwrap_or(1.0)
 }
 
@@ -27,8 +27,8 @@ pub fn effective_level(e: &Character) -> f64 {
 pub fn casting_level(e: &Character) -> f64 {
     e.mentor
         .as_ref()
-        .and_then(|m| m.level)
-        .or(e.level)
+        .and_then(|m| m.level.opt())
+        .or(e.level.opt())
         .unwrap_or(1.0)
 }
 
@@ -39,31 +39,37 @@ pub fn loot_gate_level(e: &Character) -> f64 {
 
 /// `mentorPowerScale(entity)`.
 pub fn mentor_power_scale(e: &Character) -> f64 {
-    e.mentor.as_ref().and_then(|m| m.power_scale).unwrap_or(1.0)
+    e.mentor
+        .as_ref()
+        .and_then(|m| m.power_scale.opt())
+        .unwrap_or(1.0)
 }
 
 /// `mentorGearScale(entity)`.
 pub fn mentor_gear_scale(e: &Character) -> f64 {
-    e.mentor.as_ref().and_then(|m| m.gear_scale).unwrap_or(1.0)
+    e.mentor
+        .as_ref()
+        .and_then(|m| m.gear_scale.opt())
+        .unwrap_or(1.0)
 }
 
 /// `mentorDamageTakenMult(entity)`.
 pub fn mentor_damage_taken_mult(e: &Character) -> f64 {
     e.mentor
         .as_ref()
-        .and_then(|m| m.damage_taken_mult)
+        .and_then(|m| m.damage_taken_mult.opt())
         .unwrap_or(1.0)
 }
 
 /// `mentorArmorValue(entity, raw)`: the armour term the to-hit roll reads (100 = unarmoured).
 pub fn mentor_armor_value(e: &Character, raw: f64) -> f64 {
-    let k = e.mentor.as_ref().and_then(|m| m.gear_scale);
-    match k {
-        Some(k) if k != 0.0 && !k.is_nan() && k < 1.0 && raw < 100.0 => {
-            js::round(100.0 - (100.0 - raw) * k)
-        }
-        _ => raw,
+    let Some(k) = e.mentor.as_ref().map(|m| &m.gear_scale) else {
+        return raw;
+    };
+    if !k.truthy() || k.num() >= 1.0 || !(raw < 100.0) {
+        return raw;
     }
+    js::round(100.0 - (100.0 - raw) * k.num())
 }
 
 /// `mentorScaled(entity, n)`: `n` at the mentor's power scale.
@@ -82,8 +88,8 @@ pub fn mentored_skill(e: &Character, raw: f64) -> f64 {
     if !(raw > MENTOR_SKILL_BASELINE) {
         return raw;
     }
-    let factor = m.skill_factor.unwrap_or(f64::NAN);
-    let ceiling = m.skill_ceiling.unwrap_or(f64::NAN);
+    let factor = m.skill_factor.num();
+    let ceiling = m.skill_ceiling.num();
     let scaled = MENTOR_SKILL_BASELINE + (raw - MENTOR_SKILL_BASELINE) * factor;
     js::max(
         js::min(raw, MENTOR_SKILL_BASELINE),
@@ -93,13 +99,8 @@ pub fn mentored_skill(e: &Character, raw: f64) -> f64 {
 
 /// `mentoredStat(entity, stat, raw)`: a permanent attribute as the mentored character holds it.
 pub fn mentored_stat(e: &Character, stat: Stat, raw: f64) -> f64 {
-    let cut = e
-        .mentor
-        .as_ref()
-        .and_then(|m| m.stat_cut.as_ref())
-        .and_then(|c| c.get(stat));
-    match cut {
-        Some(c) if c != 0.0 && !c.is_nan() => raw - c,
+    match e.mentor.as_ref().and_then(|m| m.stat_cut.as_ref()) {
+        Some(c) if c.raw(stat).truthy() => raw - c.arith(stat),
         _ => raw,
     }
 }

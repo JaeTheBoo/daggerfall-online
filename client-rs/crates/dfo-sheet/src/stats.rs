@@ -88,7 +88,7 @@ pub fn live_stat_skipping(e: &Character, stat: Stat, skip_kind: Option<&str>) ->
         if a.stat.as_deref() != Some(stat.key()) {
             continue;
         }
-        let magnitude = a.magnitude.unwrap_or(f64::NAN);
+        let magnitude = a.magnitude.num();
         match a.kind.as_deref() {
             Some("fortifyAttribute") => m += magnitude,
             Some("drainAttribute") | Some("transferAttribute") => m -= magnitude,
@@ -140,9 +140,12 @@ pub fn increase_drain_magnitude(permanent: Option<f64>, magnitude: f64, amount: 
     }
 }
 
-/// Whether any recorded attribute reads 0 live (`killIfAnyLiveStatZero`'s test, without its timer): DFU kills
-/// the host then. An attribute never recorded is not one at zero.
+/// `killIfAnyLiveStatZero`'s test once its timer has run: a living host (health above 0) with any recorded
+/// attribute at 0 live, which DFU kills. An attribute never recorded is not one at zero.
 pub fn any_live_stat_zero(e: &Character) -> bool {
+    if e.health.or(0.0) <= 0.0 {
+        return false;
+    }
     Stat::ALL
         .iter()
         .any(|&s| e.stats.as_ref().and_then(|m| m.get(s)).is_some() && live_stat(e, s) == 0.0)

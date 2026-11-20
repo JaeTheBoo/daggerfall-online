@@ -1,8 +1,10 @@
 //! The skills model (src/systems/skills.js): the 35 skills, what each reads in a formula and on a screen, the
 //! level-up skill sum, the jump multiplier and the "raised since the sheet was closed" marks.
 
-use crate::character::{Character, Skills};
-use crate::master::master_capped_skill;
+use crate::character::{Bank, Character, Skills};
+use crate::js;
+use crate::jsval::JsNum;
+use crate::master::{master_capped_skill, master_capped_skill_key};
 use crate::mentor::mentored_skill;
 use crate::softcap::effective_skill;
 
@@ -162,6 +164,7 @@ pub const WEAPON_SKILL: [(&str, usize); 18] = [
 /// `SKILLS_RECENTLY_RAISED_WORDS`.
 pub const SKILLS_RECENTLY_RAISED_WORDS: usize = 2;
 
+/// `o && o[skillId] != null ? o[skillId]`: a pin over either skills shape.
 fn pinned(e: &Character, skill: usize) -> Option<f64> {
     e.skill_overrides.as_ref().and_then(|o| o.get(skill))
 }
@@ -172,7 +175,7 @@ pub fn permanent_skill_value(e: &Character, skill: usize) -> f64 {
         return v;
     }
     match &e.skills {
-        Some(Skills::Flat(v)) => *v,
+        Some(Skills::Flat(JsNum::Num(v))) => *v,
         _ => e.skill_or0(skill),
     }
 }
@@ -224,6 +227,14 @@ pub fn real_skill_value(e: &Character, skill: usize) -> f64 {
 
 /// `skillValueText(entity, id)`: "85 (150)" while mentoring lowers it, "150" otherwise.
 pub fn skill_value_text(e: &Character, skill: usize) -> String {
+    // a pin is printed as the save holds it (`String(true)` is "true")
+    if let Some(o) = e
+        .skill_overrides
+        .as_ref()
+        .filter(|o| o.get(skill).is_some())
+    {
+        return o.raw(skill).to_js_string();
+    }
     let shown = display_skill_value(e, skill);
     let real = real_skill_value(e, skill);
     // `!==`: NaN is never equal to itself, here as in the JS
@@ -234,69 +245,86 @@ pub fn skill_value_text(e: &Character, skill: usize) -> String {
     }
 }
 
-/// `String(n)` for the numbers a sheet prints.
+/// `String(n)`.
 pub fn js_number(n: f64) -> String {
-    if n.is_nan() {
-        "NaN".into()
-    } else if n.is_infinite() {
-        if n > 0.0 { "Infinity" } else { "-Infinity" }.into()
-    } else if n == n.trunc() && n.abs() < 1e21 {
-        format!("{}", n as i64)
-    } else {
-        // the shortest form that reads back the same, as JS prints it (between 1e-7 and 1e21)
-        format!("{n}")
-    }
+    crate::js::number_to_string(n)
 }
 
-fn raised_words(e: &mut Character) -> &mut Vec<u32> {
-    let w = e.skills_recently_raised.get_or_insert_with(Vec::new);
-    if w.len() < SKILLS_RECENTLY_RAISED_WORDS {
-        *w = vec![0; SKILLS_RECENTLY_RAISED_WORDS];
+/// `raisedWords(entity)`: mints two zero words for a missing or short list. `None` for a number, string or
+/// boolean, which the JS keeps and cannot write to.
+fn raised_words(e: &mut Character) -> Option<&mut Vec<JsNum>> {
+    let mint = match &e.skills_recently_raised {
+        Bank::None => true,
+        Bank::List(w) => w.len() < SKILLS_RECENTLY_RAISED_WORDS,
+        _ => false,
+    };
+    if mint {
+        e.skills_recently_raised = Bank::List(vec![JsNum::Num(0.0); SKILLS_RECENTLY_RAISED_WORDS]);
     }
-    w
+    e.skills_recently_raised.entries_mut()
+}
+
+/// A word as the bit operators read it (ToInt32: an old save's negative int32 and a fresh uint32 alike).
+fn word(w: &[JsNum], i: usize) -> u32 {
+    w.get(i).map_or(0, |v| js::to_int32(v.num()) as u32)
 }
 
 /// `getSkillRecentlyIncreased(entity, id)`: the skill went up since the sheet was last closed. Mints the words
 /// as the JS does when the character has none.
 pub fn get_skill_recently_increased(e: &mut Character, skill: usize) -> bool {
-    let w = raised_words(e);
-    w.get(skill / 32)
-        .is_some_and(|word| word & (1u32 << (skill % 32)) != 0)
+    raised_words(e).is_some_and(|w| word(w, skill / 32) & (1u32 << (skill % 32)) != 0)
 }
 
-/// `setSkillRecentlyIncreased(entity, id)`.
-pub fn set_skill_recently_increased(e: &mut Character, skill: usize) {
+/// `setSkillRecentlyIncreased(entity, id)`. `None` where the JS throws (the words are a primitive).
+pub fn set_skill_recently_increased(e: &mut Character, skill: usize) -> Option<()> {
+    let w = raised_words(e)?;
     // an id past the minted words is not a skill; growing to it could ask for gigabytes
     if skill >= SKILLS_RECENTLY_RAISED_WORDS * 32 {
-        return;
+        return Some(());
     }
-    let w = raised_words(e);
-    if w.len() <= skill / 32 {
-        w.resize(skill / 32 + 1, 0);
+    let i = skill / 32;
+    if w.len() <= i {
+        w.resize(i + 1, JsNum::Undefined);
     }
-    w[skill / 32] |= 1u32 << (skill % 32);
+    w[i] = JsNum::Num(f64::from(word(w, i) | (1u32 << (skill % 32))));
+    Some(())
 }
 
-/// `resetSkillsRecentlyRaised(entity)`.
-pub fn reset_skills_recently_raised(e: &mut Character) {
-    raised_words(e).fill(0);
+/// `resetSkillsRecentlyRaised(entity)`. `None` where the JS throws: a primitive, or an object (it has no `fill`).
+pub fn reset_skills_recently_raised(e: &mut Character) -> Option<()> {
+    raised_words(e)?;
+    let Bank::List(w) = &mut e.skills_recently_raised else {
+        return None;
+    };
+    w.fill(JsNum::Num(0.0));
+    Some(())
 }
 
 /// `levelUpSkillSum(entity)`: primaries + majors - the lowest major + the highest minor, each at its effective
 /// value. `None` where the JS throws (no class, or no skill list).
 pub fn level_up_skill_sum(e: &Character) -> Option<f64> {
     let c = e.career.as_ref()?;
+    let (p, m, n) = (
+        c.primary_skills.as_ref()?,
+        c.major_skills.as_ref(),
+        c.minor_skills.as_ref(),
+    );
     // `entity.skills[id]` throws only where `skills` is null or undefined; a flat number reads undefined
-    e.skills.as_ref()?;
-    let v =
-        |skill: usize| effective_skill(master_capped_skill(e, e.skill_or_nan(skill), Some(skill)));
+    let v = |id: &JsNum| -> Option<f64> {
+        e.skills.as_ref()?;
+        Some(effective_skill(master_capped_skill_key(
+            e,
+            e.skill_at(id).num(),
+            Some(id),
+        )))
+    };
     let mut sum = 0.0;
-    for &s in &c.primary_skills {
-        sum += v(s);
+    for s in p {
+        sum += v(s)?;
     }
     let mut lowest_major = f64::INFINITY;
-    for &s in &c.major_skills {
-        let x = v(s);
+    for s in m? {
+        let x = v(s)?;
         sum += x;
         if x < lowest_major {
             lowest_major = x;
@@ -304,8 +332,8 @@ pub fn level_up_skill_sum(e: &Character) -> Option<f64> {
     }
     sum -= lowest_major;
     let mut highest_minor = f64::NEG_INFINITY;
-    for &s in &c.minor_skills {
-        let x = v(s);
+    for s in n? {
+        let x = v(s)?;
         if x > highest_minor {
             highest_minor = x;
         }
@@ -331,11 +359,11 @@ pub fn jump_speed_multiplier(e: &Character) -> f64 {
     if is_enhanced_jumping(e) {
         m += JUMP_SPELL_MULTIPLIER;
     }
-    let bits = e
-        .career
-        .as_ref()
-        .and_then(|c| c.ability_flags_and_spell_points_bitfield)
-        .unwrap_or(0);
+    let bits = e.career.as_ref().map_or(0, |c| {
+        i64::from(js::to_int32(
+            c.ability_flags_and_spell_points_bitfield.or(0.0),
+        ))
+    });
     let athleticism = crate::special::SPECIAL_ABILITY_BITS.athleticism;
     if bits & athleticism == athleticism {
         m += ATHLETICISM_MULTIPLIER;

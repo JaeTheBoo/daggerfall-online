@@ -60,10 +60,24 @@ pub fn sheet_slice_of(items: &[Value], effects: &[Value]) -> SheetSlice {
 }
 
 /// The length `JSON.stringify` gives `v`, in UTF-16 units.
-// shortcut: serde_json prints a float exponent as `1e21` where JS prints `1e+21`, so such a number counts one
-// short; the bound is 32 KiB of effects, where that cannot matter.
+/// `JSON.stringify(v).length`: numbers as JS prints them; strings escape as serde_json escapes them, the same
+/// set JSON.stringify escapes.
 fn json_len(v: &Value) -> usize {
-    serde_json::to_string(v).map_or(usize::MAX, |s| s.encode_utf16().count())
+    match v {
+        Value::Number(n) => js::number_to_string(n.as_f64().unwrap_or(f64::NAN)).len(),
+        Value::Array(a) => 2 + a.len().saturating_sub(1) + a.iter().map(json_len).sum::<usize>(),
+        Value::Object(o) => {
+            2 + o.len().saturating_sub(1)
+                + o.iter()
+                    .map(|(k, x)| str_len(k) + 1 + json_len(x))
+                    .sum::<usize>()
+        }
+        _ => serde_json::to_string(v).map_or(usize::MAX, |s| s.encode_utf16().count()),
+    }
+}
+
+fn str_len(s: &str) -> usize {
+    serde_json::to_string(s).map_or(usize::MAX, |s| s.encode_utf16().count())
 }
 
 /// `sheetFrameOk(m)`: a sheet frame within its bounds.

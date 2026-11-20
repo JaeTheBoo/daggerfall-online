@@ -2,6 +2,7 @@
 //! with the switch as it stands.
 
 use crate::character::Character;
+use crate::jsval::JsNum;
 
 /// A career skill group.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -45,26 +46,37 @@ pub fn master_skills_active(e: &Character) -> bool {
 
 /// `careerGroupOf(entity, id)`: the skill's career group, `None` for a miscellaneous skill.
 pub fn career_group_of(e: &Character, id: usize) -> Option<CareerGroup> {
+    career_group_of_key(e, &JsNum::Num(id as f64))
+}
+
+/// `careerGroupOf(entity, id)` for an id as a save holds it (`includes` is strict).
+pub fn career_group_of_key(e: &Character, id: &JsNum) -> Option<CareerGroup> {
     let c = e.career.as_ref()?;
-    if c.primary_skills.contains(&id) {
+    let has = |l: &Option<Vec<JsNum>>| l.as_deref().unwrap_or(&[]).iter().any(|v| v.strict_eq(id));
+    if has(&c.primary_skills) {
         Some(CareerGroup::Primary)
-    } else if c.major_skills.contains(&id) {
+    } else if has(&c.major_skills) {
         Some(CareerGroup::Major)
-    } else if c.minor_skills.contains(&id) {
+    } else if has(&c.minor_skills) {
         Some(CareerGroup::Minor)
     } else {
         None
     }
 }
 
-/// `masteredSkills(entity)`.
-pub fn mastered_skills(e: &Character) -> &[i64] {
+/// `masteredSkills(entity)`: the list, empty where the save holds none.
+pub fn mastered_skills(e: &Character) -> &[JsNum] {
     e.mastered_skills.as_deref().unwrap_or(&[])
 }
 
 /// `isMasteredSkill(entity, id)`.
 pub fn is_mastered_skill(e: &Character, id: usize) -> bool {
-    mastered_skills(e).contains(&(id as i64))
+    is_mastered_key(e, &JsNum::Num(id as f64))
+}
+
+/// `isMasteredSkill(entity, id)` for an id as a save holds it.
+pub fn is_mastered_key(e: &Character, id: &JsNum) -> bool {
+    mastered_skills(e).iter().any(|v| v.strict_eq(id))
 }
 
 /// A group's slots: `{ used, max, left }`.
@@ -83,7 +95,7 @@ pub fn mastery_slots(e: &Character, group: CareerGroup) -> MasterySlots {
     let max = group.slots();
     let used = mastered_skills(e)
         .iter()
-        .filter(|&&id| usize::try_from(id).is_ok_and(|id| career_group_of(e, id) == Some(group)))
+        .filter(|id| career_group_of_key(e, id) == Some(group))
         .count();
     MasterySlots {
         used,
@@ -110,6 +122,11 @@ pub fn masterable_count(e: &Character, ids: &[usize]) -> usize {
 /// `skillCanPassCap(entity, id)`: Master Skills in force and the skill mastered.
 pub fn skill_can_pass_cap(e: &Character, id: usize) -> bool {
     master_skills_active(e) && is_mastered_skill(e, id)
+}
+
+/// `skillCanPassCap(entity, id)` for an id as a save holds it.
+pub fn skill_can_pass_cap_key(e: &Character, id: &JsNum) -> bool {
+    master_skills_active(e) && is_mastered_key(e, id)
 }
 
 /// Why a skill cannot be mastered now (`masteryRefusal`).
@@ -167,10 +184,15 @@ pub fn mastery_refusal(e: &Character, id: usize) -> Option<MasteryRefusal> {
 /// `masterCappedSkill(entity, raw, id)`: a player's permanent skill above 100 reads 100 unless Master Skills is in
 /// force and (with an id) the skill mastered. Foes are never capped.
 pub fn master_capped_skill(e: &Character, raw: f64, id: Option<usize>) -> f64 {
+    master_capped_skill_key(e, raw, id.map(|i| JsNum::Num(i as f64)).as_ref())
+}
+
+/// `masterCappedSkill(entity, raw, id)` for an id as a save holds it.
+pub fn master_capped_skill_key(e: &Character, raw: f64, id: Option<&JsNum>) -> f64 {
     if !e.is_player || !(raw > 100.0) {
         return raw;
     }
-    if master_skills_active(e) && id.is_none_or(|id| is_mastered_skill(e, id)) {
+    if master_skills_active(e) && id.is_none_or(|id| id.nullish() || is_mastered_key(e, id)) {
         return raw;
     }
     100.0

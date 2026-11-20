@@ -45,10 +45,13 @@ fn clamped(v: f64, most: f64) -> f64 {
     js::max(0.0, js::min(most, js::round(v)))
 }
 
-/// `gsSheetOf(entity)`: the claim a client sends for its own player.
-pub fn gs_sheet_of(e: &Character, hand: Option<HandWeapon>) -> GsSheet {
+/// `gsSheetOf(entity)`: the claim a client sends for its own player. `None` where the JS read throws (it sends null).
+pub fn gs_sheet_of(e: &Character, hand: Option<HandWeapon>) -> Option<GsSheet> {
+    if !e.effects_readable() {
+        return None;
+    }
     let own = hand.and_then(|h| h.skill).unwrap_or(id::HAND_TO_HAND);
-    GsSheet {
+    Some(GsSheet {
         sk: [own, id::HAND_TO_HAND, id::CRITICAL_STRIKE, id::DODGING]
             .iter()
             .map(|&s| clamped(skill_value(e, s), SKILL_HARD_CAP))
@@ -58,7 +61,7 @@ pub fn gs_sheet_of(e: &Character, hand: Option<HandWeapon>) -> GsSheet {
             .map(|&s| clamped(live_stat(e, s), MAX_STAT_VALUE))
             .collect(),
         w: hand.map(|h| (h.template, clamped(h.material, GS_SHEET_MATERIAL_MAX))),
-    }
+    })
 }
 
 fn whole(v: &Value, most: f64) -> bool {

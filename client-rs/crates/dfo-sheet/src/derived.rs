@@ -25,9 +25,8 @@ pub fn max_encumbrance(strength: f64) -> f64 {
 pub fn entity_weight_mult(e: &Character) -> f64 {
     e.enchant_mods
         .as_ref()
-        .and_then(|x| x.weight_allowance_mult)
-        .unwrap_or(0.0)
-        + e.mods.as_ref().and_then(|x| x.weight_mult).unwrap_or(0.0)
+        .map_or(0.0, |x| x.weight_allowance_mult.or(0.0))
+        + e.mods.as_ref().map_or(0.0, |x| x.weight_mult.or(0.0))
 }
 
 /// `entityMaxEncumbrance(entity)`: the live carry limit, the weight allowance's share truncated.
@@ -68,13 +67,13 @@ pub fn healing_rate_modifier(endurance: f64) -> f64 {
 
 /// `rollMaxHealthLevel1(career)`: 25 + the class's health a level.
 pub fn roll_max_health_level1(career: &Career) -> f64 {
-    25.0 + career.hit_points_per_level.unwrap_or(f64::NAN)
+    25.0 + career.hit_points_per_level.num()
 }
 
 /// `hitPointsPerLevelUp(career, endurance, rolls)`: a level's health roll, at least 1. `roll` is the next value
 /// of the dice (0..1).
 pub fn hit_points_per_level_up(career: &Career, endurance: f64, roll: f64) -> f64 {
-    let h = career.hit_points_per_level.unwrap_or(f64::NAN);
+    let h = career.hit_points_per_level.num();
     let min_roll = (h / 2.0).trunc();
     let mut add = min_roll + (roll * (h + 1.0 - min_roll)).floor();
     add += hit_points_modifier(endurance);
@@ -87,11 +86,7 @@ pub fn hit_points_per_level_up(career: &Career, endurance: f64, roll: f64) -> f6
 
 /// The class's spell point multiplier, `x1.00` (0x1000) for a class with no field.
 pub fn career_spell_point_multiplier(career: &Career) -> f64 {
-    spell_point_multiplier(
-        career
-            .ability_flags_and_spell_points_bitfield
-            .unwrap_or(0x1000),
-    )
+    spell_point_multiplier(career.ability_flags_and_spell_points_bitfield.or(4096.0))
 }
 
 /// The seven derived stats the bonus-stats screen and the sheet show, read off live attributes.
@@ -119,7 +114,11 @@ pub struct DerivedStats {
 /// `fixedStrengthDamageModifier` module is on (the game's settings say).
 pub fn derived_stats(e: &Character, pcaao_fixed_strength: bool) -> DerivedStats {
     let ls = |s| live_stat(e, s);
-    let mult = e.career.as_ref().map_or(1.0, career_spell_point_multiplier);
+    // `spellPointMultiplier(e.career?.abilityFlagsAndSpellPointsBitfield ?? 0x1000)`
+    let mult = e.career.as_ref().map_or(
+        spell_point_multiplier(4096.0),
+        career_spell_point_multiplier,
+    );
     DerivedStats {
         damage_modifier: if pcaao_fixed_strength {
             pcaao_damage_modifier(ls(Stat::Strength))

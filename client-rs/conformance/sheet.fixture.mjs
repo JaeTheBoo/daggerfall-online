@@ -5,7 +5,9 @@ import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-import { liveStat, maxFatigue, clampFatigue, maxBreath, fillVitalSigns, increaseDrainMagnitude, STAT_KEYS_ORDER } from '../../src/systems/statMods.js';
+import { liveStat, maxFatigue, clampFatigue, maxBreath, fillVitalSigns, increaseDrainMagnitude, killIfAnyLiveStatZero, STAT_KEYS_ORDER } from '../../src/systems/statMods.js';
+import { pcaaoDamageModifier } from '../../src/combat/pcaao.js';
+import { maxRoundsRemaining } from '../../src/ui/hud/hudActiveSpells.js';
 import * as skills from '../../src/systems/skills.js';
 import * as softcap from '../../src/systems/skillSoftcap.js';
 import * as master from '../../src/systems/masterSkills.js';
@@ -16,9 +18,10 @@ import * as even from '../../src/systems/levelEven.js';
 import { atLevelCap, releaseCapLatch } from '../../src/systems/levelCap.js';
 import * as act from '../../src/systems/levelUpAct.js';
 import * as spread from '../../src/systems/statSpread.js';
+import { statUp, statDown } from '../../src/systems/statSpread.js';
 import * as formulas from '../../src/combat/formulas.js';
 import { spellPointMultiplier, hitPointsPerLevelUp, defineLiveMaxHealth, defineLiveMaxMagicka, rollMaxHealthLevel1 } from '../../src/systems/chargen.js';
-import { setRenownLayer, setOnlineLayerExtra, keepFraction } from '../../src/systems/renownLayer.js';
+import { setRenownLayer, setOnlineLayerExtra, keepFraction, refreshOnlineLayer } from '../../src/systems/renownLayer.js';
 import { seededRolls } from '../../src/systems/seededRolls.js';
 import * as fx from '../../src/systems/effects.js';
 import { RACE_TEMPLATES } from '../../src/systems/races.js';
@@ -234,212 +237,250 @@ function genCharacter(career) {
   if (chance(0.05)) e.staffPilot = true;
   if (chance(0.3)) e.readyToLevelUp = chance(0.5);
   if (chance(0.2)) e.pendingLevel = int(1, 50);
+  if (chance(0.15)) e.oghmaLevelUp = true;
   e.items = [...Array(int(0, 8))].map(genItem);
-  if (chance(0.5)) e.layer = { level: pick([null, 1, int(2, 60)]), extra: chance(0.5) ? { hp: int(0, 50), mp: int(0, 50), end: int(-5, 10) } : null };
+  if (chance(0.5)) e.layer = { level: pick([null, 1, int(2, 60)]), extra: chance(0.5) ? { hp: int(0, 50), mp: int(0, 50), end: int(-5, 10) } : null, keep: chance(0.5) };
   return JSON.parse(JSON.stringify(e)); // as a save carries it: no undefined fields
 }
+
+/** `f()`, or 'throw' where the JS throws (a save the JS cannot read there; the Rust answer is not compared). */
+const T = (f) => {
+  try {
+    return f();
+  } catch {
+    return 'throw';
+  }
+};
+/** A JS value as `n(x ?? null)` writes it. */
+const nv = (x) => n(x ?? null);
+/** The two raised words read by index, as the rules read them (an object or a primitive alike). */
+const words = (c) => [0, 1].map((i) => nv(c.skillsRecentlyRaised?.[i]));
+/** `Number(x)`: a rule the port answers as a number (a raw value a rule passes through reads as JS reads it). */
+const nn = (x) => n(Number(x));
+const nns = (list) => list.map(nn);
 
 /** Every derived number for one character. */
 function derive(e) {
   const o = {};
-  o.liveStat = STAT_KEYS_ORDER.map((k) => n(liveStat(clone(e), k)));
-  o.maxFatigue = n(maxFatigue(e));
-  o.clampFatigue = [-5, 0, 3000, 99999].map((v) => n(clampFatigue(e, v)));
-  o.maxBreath = n(maxBreath(e));
-  o.permanentSkill = [...Array(35).keys()].map((i) => n(skills.permanentSkillValue(e, i)));
-  o.skillValue = [...Array(35).keys()].map((i) => n(skills.skillValue(e, i)));
-  o.skillMod = [...Array(35).keys()].map((i) => n(skills.skillModOf(e, i)));
-  o.displaySkill = [...Array(35).keys()].map((i) => n(skills.displaySkillValue(e, i)));
-  o.realSkill = [...Array(35).keys()].map((i) => n(skills.realSkillValue(e, i)));
-  o.skillText = [...Array(35).keys()].map((i) => skills.skillValueText(e, i));
-  o.jump = n(skills.jumpSpeedMultiplier(e));
-  try {
-    o.levelUpSkillSum = n(skills.levelUpSkillSum(e));
-  } catch {
-    o.levelUpSkillSum = 'throw';
-  }
-  {
+  const ids = [...Array(35).keys()];
+  o.liveStat = T(() => STAT_KEYS_ORDER.map((k) => nn(liveStat(clone(e), k))));
+  o.liveSkip = T(() => ['survival', 'racialOverride', 'disease', 'fortifyAttribute'].map((kind) => STAT_KEYS_ORDER.map((k) => nn(liveStat(e, k, kind)))));
+  o.anyZero = T(() => killIfAnyLiveStatZero(clone(e), null, 1));
+  o.maxFatigue = T(() => nn(maxFatigue(e)));
+  o.clampFatigue = T(() => [-5, 0, 3000, 99999].map((v) => nn(clampFatigue(e, v))));
+  o.maxBreath = T(() => nn(maxBreath(e)));
+  o.permanentSkill = T(() => ids.map((i) => nn(skills.permanentSkillValue(e, i))));
+  o.skillValue = T(() => ids.map((i) => nn(skills.skillValue(e, i))));
+  o.skillMod = T(() => ids.map((i) => nn(skills.skillModOf(e, i))));
+  o.displaySkill = T(() => ids.map((i) => nn(skills.displaySkillValue(e, i))));
+  o.realSkill = T(() => ids.map((i) => nn(skills.realSkillValue(e, i))));
+  o.skillText = T(() => ids.map((i) => skills.skillValueText(e, i)));
+  o.jump = T(() => nn(skills.jumpSpeedMultiplier(e)));
+  o.levelUpSkillSum = T(() => nn(skills.levelUpSkillSum(e)));
+  o.recent = T(() => {
     const c = clone(e);
-    o.recent = [...Array(35).keys()].map((i) => skills.getSkillRecentlyIncreased(c, i));
+    const got = ids.map((i) => skills.getSkillRecentlyIncreased(c, i));
     skills.setSkillRecentlyIncreased(c, 31);
     skills.setSkillRecentlyIncreased(c, 34);
-    o.recentAfterSet = [...c.skillsRecentlyRaised];
-  }
+    const afterSet = words(c);
+    skills.resetSkillsRecentlyRaised(c);
+    return { got, afterSet, afterReset: words(c), readAfterReset: skills.getSkillRecentlyIncreased(c, 31) };
+  });
   // the derived stats on live attributes
   const ls = (k) => liveStat(e, k);
-  o.formulas = ns([
-    formulas.damageModifier(ls('strength')),
-    formulas.maxEncumbrance(ls('strength')),
-    formulas.entityMaxEncumbrance(e),
-    formulas.magicResist(ls('willpower')),
-    formulas.toHitModifier(ls('agility')),
-    formulas.hitPointsModifier(ls('endurance')),
-    formulas.healingRateModifier(ls('endurance')),
-    formulas.spellPointsFor(ls('intelligence'), spellPointMultiplier(e.career?.abilityFlagsAndSpellPointsBitfield ?? 0x1000)),
-  ]);
-  {
+  o.formulas = T(() =>
+    nns([
+      formulas.damageModifier(ls('strength')),
+      formulas.maxEncumbrance(ls('strength')),
+      formulas.entityMaxEncumbrance(e),
+      formulas.magicResist(ls('willpower')),
+      formulas.toHitModifier(ls('agility')),
+      formulas.hitPointsModifier(ls('endurance')),
+      formulas.healingRateModifier(ls('endurance')),
+      formulas.spellPointsFor(ls('intelligence'), spellPointMultiplier(e.career?.abilityFlagsAndSpellPointsBitfield ?? 0x1000)),
+      pcaaoDamageModifier(ls('strength')),
+    ]),
+  );
+  o.vitals = T(() => {
     const c = clone(e);
     defineLiveMaxHealth(c);
     defineLiveMaxMagicka(c);
-    o.maxHealth = n(c.maxHealth);
-    o.maxMagicka = n(c.maxMagicka);
-    o.rawMaxHealth = n(c.rawMaxHealth);
-    const f = clone(e);
-    defineLiveMaxHealth(f);
-    defineLiveMaxMagicka(f);
-    fillVitalSigns(f);
-    o.filled = ns([f.health, f.fatigue, f.magicka]);
+    const v = { maxHealth: nn(c.maxHealth), maxMagicka: nn(c.maxMagicka), rawMaxHealth: nn(c.rawMaxHealth) };
+    v.filled = T(() => {
+      const f = clone(e);
+      defineLiveMaxHealth(f);
+      defineLiveMaxMagicka(f);
+      fillVitalSigns(f);
+      return nns([f.health, f.fatigue, f.magicka]);
+    });
     if (e.layer) {
-      setOnlineLayerExtra(c, e.layer.extra);
-      const b = setRenownLayer(c, e.layer.level);
-      o.layer = { hp: n(b.hp), mp: n(b.mp), renownHp: n(c.renownHp), renownMp: n(c.renownMp), evenHp: n(c.evenHp), health: n(c.health), magicka: n(c.magicka), maxHealth: n(c.maxHealth), maxMagicka: n(c.maxMagicka) };
+      v.layer = T(() => {
+        setOnlineLayerExtra(c, e.layer.extra);
+        const b = setRenownLayer(c, e.layer.level);
+        const l = { hp: n(b.hp), mp: n(b.mp), renownHp: nv(c.renownHp), renownMp: nv(c.renownMp), evenHp: nv(c.evenHp), health: nv(c.health), magicka: nv(c.magicka), maxHealth: n(c.maxHealth), maxMagicka: n(c.maxMagicka) };
+        // a level-up moved the stored maximum: the layer read again, current health kept or not
+        const r = clone(e);
+        defineLiveMaxHealth(r);
+        defineLiveMaxMagicka(r);
+        setOnlineLayerExtra(r, e.layer.extra);
+        setRenownLayer(r, e.layer.level);
+        r.maxHealth = Number(r.rawMaxHealth) + 7;
+        refreshOnlineLayer(r, { keepHealth: e.layer.keep });
+        l.refresh = [nv(r.health), n(r.maxHealth), nv(r.renownHp), nv(r.evenHp)];
+        return l;
+      });
     }
     if (e.career && e.career.hitPointsPerLevel != null) {
-      const p = act.levelHealthPreview(c, [0, 0, 0, 0, 3, 0, 0, 0]);
-      o.preview = [p.level, p.maxHealth, p.gain].map(n);
+      v.preview = T(() => {
+        const p = act.levelHealthPreview(c, [0, 0, 0, 0, 3, 0, 0, 0]);
+        return [p.level, p.maxHealth, p.gain].map(nn);
+      });
     }
-  }
-  o.mentor = ns([
-    mentor.effectiveLevel(e),
-    mentor.castingLevel(e),
-    mentor.mentorPowerScale(e),
-    mentor.mentorGearScale(e),
-    mentor.mentorDamageTakenMult(e),
-    mentor.mentorArmorValue(e, 40),
-    mentor.mentorArmorValue(e, 100),
-    mentor.mentorScaled(e, 37),
-  ]);
-  o.mentoredSkill = [0, 25, 30, 31, 55, 100, 150, 200].map((v) => n(mentor.mentoredSkill(e, v)));
+    return v;
+  });
+  o.mentor = T(() =>
+    ns([
+      mentor.effectiveLevel(e),
+      mentor.castingLevel(e),
+      mentor.mentorPowerScale(e),
+      mentor.mentorGearScale(e),
+      mentor.mentorDamageTakenMult(e),
+      mentor.mentorArmorValue(e, 40),
+      mentor.mentorArmorValue(e, 100),
+      mentor.mentorScaled(e, 37),
+    ].map(Number)),
+  );
+  o.mentoredSkill = T(() => [0, 25, 30, 31, 55, 100, 150, 200].map((v) => nn(mentor.mentoredSkill(e, v))));
   o.master = {
-    active: master.masterSkillsActive(e),
-    group: [...Array(35).keys()].map((i) => master.careerGroupOf(e, i)),
-    slots: ['primary', 'major', 'minor'].map((g) => {
-      const s = master.masterySlots(e, g);
-      return [s.used, s.max, s.left];
-    }),
-    masterable: master.masterableCount(e, [19, 20, 22, 28, 29, 30, 31, 32, 33, 34]),
-    canPass: [...Array(35).keys()].map((i) => master.skillCanPassCap(e, i)),
-    refusal: [...Array(35).keys()].map((i) => master.masteryRefusal(e, i)),
-    capped: [...Array(35).keys()].map((i) => n(master.masterCappedSkill(e, Array.isArray(e.skills) ? (e.skills[i] ?? 0) : 150, i))),
-    cappedAny: n(master.masterCappedSkill(e, 150)),
+    active: T(() => master.masterSkillsActive(e)),
+    group: T(() => ids.map((i) => master.careerGroupOf(e, i))),
+    slots: T(() =>
+      ['primary', 'major', 'minor'].map((g) => {
+        const s = master.masterySlots(e, g);
+        return [s.used, s.max, s.left];
+      }),
+    ),
+    masterable: T(() => master.masterableCount(e, [19, 20, 22, 28, 29, 30, 31, 32, 33, 34])),
+    canPass: T(() => ids.map((i) => master.skillCanPassCap(e, i))),
+    refusal: T(() => ids.map((i) => master.masteryRefusal(e, i))),
+    capped: T(() => ids.map((i) => n(Number(master.masterCappedSkill(e, Array.isArray(e.skills) ? (e.skills[i] ?? 0) : 150, i))))),
+    cappedAny: T(() => nn(master.masterCappedSkill(e, 150))),
   };
   // advancement
   if (e.career && Array.isArray(e.skills)) {
-    o.priceLevel = n(adv.raisePriceLevel(e));
-    o.progress = [...Array(35).keys()].map((i) => {
-      try {
+    o.priceLevel = T(() => n(Number(adv.raisePriceLevel(e))));
+    o.progress = ids.map((i) =>
+      T(() => {
         const p = adv.skillAdvanceProgress(e, i, { now: 4000 });
-        return [n(p.have), n(p.need), p.ready, p.held, n(p.wait)];
-      } catch {
-        return 'throw';
-      }
-    });
-    o.wait = [null, 0, 4000, 5361].map((t) => n(adv.skillCheckWait(e, t)));
-    try {
-      o.ready = adv.skillsReadyToImprove(e);
-      o.readyCount = [null, 4000, 9000].map((t) => adv.countReadyToImprove(e, { now: t }));
-    } catch {
-      o.ready = 'throw';
-    }
-    o.alreadyMastered = adv.alreadyMasteredASkill(e);
-    o.earned = n(adv.earnedLevel(e));
-    {
+        return [nn(p.have), nn(p.need), p.ready, p.held, nn(p.wait)];
+      }),
+    );
+    o.wait = T(() => [null, 0, 4000, 5361].map((t) => nn(adv.skillCheckWait(e, t))));
+    o.ready = T(() => adv.skillsReadyToImprove(e));
+    o.readyCount = T(() => [null, 4000, 9000].map((t) => adv.countReadyToImprove(e, { now: t })));
+    o.alreadyMastered = T(() => adv.alreadyMasteredASkill(e));
+    o.earned = T(() => nn(adv.earnedLevel(e)));
+    o.check = T(() => {
       const c = clone(e);
       const up = adv.checkForLevelUp(c);
-      o.check = [up, c.readyToLevelUp ?? null, n(c.pendingLevel ?? null)];
-    }
+      return [up, nv(c.readyToLevelUp), nv(c.pendingLevel)];
+    });
     {
       const c = clone(e);
       let leveled = false;
-      const at = e.lastSkillCheckTime + int(0, 720);
-      try {
+      const at = Number(e.lastSkillCheckTime) + int(0, 720);
+      o.raise = T(() => {
         const raised = adv.raiseSkills(c, at, undefined, () => {
           leveled = true;
         });
-        o.raise = {
+        return {
           raised,
           leveled,
-          skills: ns(c.skills),
-          skillUses: ns(c.skillUses),
-          skillProgress: c.skillProgress ? ns(c.skillProgress) : null,
-          recent: c.skillsRecentlyRaised ? [...c.skillsRecentlyRaised] : null,
-          current: n(c.currentLevelUpSkillSum ?? null),
-          ready: c.readyToLevelUp ?? null,
-          pending: n(c.pendingLevel ?? null),
-          last: n(c.lastSkillCheckTime),
-          at,
+          skills: c.skills.map(nv),
+          skillUses: Array.isArray(c.skillUses) ? c.skillUses.map(nv) : null,
+          skillProgress: c.skillProgress == null ? null : [...Array(35).keys()].map((i) => nv(c.skillProgress[i])),
+          recent: words(c),
+          current: nv(c.currentLevelUpSkillSum),
+          ready: nv(c.readyToLevelUp),
+          pending: nv(c.pendingLevel),
+          last: nv(c.lastSkillCheckTime),
         };
-      } catch {
-        o.raise = 'throw';
-      }
+      });
+      if (o.raise !== 'throw') o.raise.at = at;
     }
   }
   o.level = {
-    atCap: atLevelCap(e),
-    evenFloor: n(even.evenHpFloor(e, e.stats?.endurance ?? NaN)),
-    evenOf: n(even.evenHpOf(e, e.stats?.endurance ?? NaN)),
-    held: n(climb.heldSum(e) ?? null),
-    sumsFinite: climb.sumsFinite(e),
-    birthOk: climb.birthSkillOk(e),
-    birthOkLegacy: climb.birthSkillOk(e, { legacy: true }),
+    atCap: T(() => atLevelCap(e)),
+    evenFloor: T(() => nn(even.evenHpFloor(e, e.stats?.endurance ?? NaN))),
+    evenOf: T(() => nn(even.evenHpOf(e, e.stats?.endurance ?? NaN))),
+    held: T(() => nv(climb.heldSum(e))),
+    sumsFinite: T(() => climb.sumsFinite(e)),
+    birthOk: T(() => climb.birthSkillOk(e)),
+    birthOkLegacy: T(() => climb.birthSkillOk(e, { legacy: true })),
+    released: T(() => releaseCapLatch(clone(e))),
   };
   if (e.career && Array.isArray(e.skills)) {
-    try {
+    o.level.rawPoints = T(() => {
       const p = climb.onlineLevelRawPoints(e);
-      o.level.rawPoints = [n(p.now), n(p.max)];
-    } catch {
-      o.level.rawPoints = 'throw';
-    }
-    o.level.owed = act.levelOwed(e);
-    o.level.refusal = [null, { to: (e.level ?? 1) + 1, s: [5, 0, 0, 0, 0, 0, 0, 0] }, { to: (e.level ?? 1) + 1, s: [1, 1, 1, 1, 1, 0, 0, 0] }, { to: 3, s: [0, 0, 0, 0, 0, 0, 0, 0] }].map((a) => act.levelUpRefusal(e, a));
-    o.level.healthGain = e.career.hitPointsPerLevel != null ? n(act.levelHealthGain(e)) : null;
-    {
+      return [nn(p.now), nn(p.max)];
+    });
+    o.level.owed = T(() => act.levelOwed(e));
+    const next = Number(e.level ?? 1) + 1;
+    o.level.next = n(next);
+    o.level.refusal = T(() => [null, { to: next, s: [5, 0, 0, 0, 0, 0, 0, 0] }, { to: next, s: [1, 1, 1, 1, 1, 0, 0, 0] }, { to: 3, s: [0, 0, 0, 0, 0, 0, 0, 0] }].map((a) => act.levelUpRefusal(e, a)));
+    o.level.healthGain = e.career.hitPointsPerLevel != null ? T(() => nn(act.levelHealthGain(e))) : null;
+    const actOf = (c) => ({ level: nv(c.level), maxHealth: n(Number(c.maxHealth)), health: nv(c.health), stats: STAT_KEYS_ORDER.map((k) => nv(c.stats?.[k])), ready: nv(c.readyToLevelUp), pending: nv(c.pendingLevel), current: nv(c.currentLevelUpSkillSum), oghma: !!c.oghmaLevelUp });
+    o.level.act = T(() => {
       const c = clone(e);
       defineLiveMaxHealth(c);
       defineLiveMaxMagicka(c);
-      const a = { to: (c.level ?? 1) + 1, s: spread.lowestSpread(c.stats, 5) };
-      try {
-        const r = act.levelUpAct(c, a);
-        o.level.act = { ok: r.ok, text: r.text, level: n(c.level ?? null), maxHealth: n(c.maxHealth), health: n(c.health), stats: STAT_KEYS_ORDER.map((k) => n(c.stats?.[k] ?? null)), ready: c.readyToLevelUp ?? null, pending: n(c.pendingLevel ?? null), current: n(c.currentLevelUpSkillSum ?? null), spread: a.s };
-      } catch {
-        o.level.act = 'throw';
-      }
-    }
-  }
-  {
-    const c = clone(e);
-    o.level.released = releaseCapLatch(c);
+      const a = { to: Number(c.level ?? 1) + 1, s: spread.lowestSpread(c.stats, 5) };
+      const r = act.levelUpAct(c, a);
+      return { ok: r.ok, text: r.text, spread: a.s, ...actOf(c) };
+    });
+    // applyLevelUp on its own, the book's latch as the save holds it
+    o.level.apply = T(() => {
+      const c = clone(e);
+      defineLiveMaxHealth(c);
+      defineLiveMaxMagicka(c);
+      const s = [1, 0, 0, 0, 2, 0, 0, 1];
+      const took = adv.applyLevelUp(c, (stats) => spread.addSpread(stats, s), seededRolls(`apply:${e.characterId}`));
+      return { took, ...actOf(c) };
+    });
   }
   o.spread = {
-    allMax: spread.allStatsMax(e.stats),
-    lowest: [0, 1, 5, 30].map((p) => spread.lowestSpread(e.stats, p)),
-    refusal: [[1, 1, 1, 1, 1, 0, 0, 0], [5, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [6, 0, 0, 0, 0, 0, 0, 0], [1, -1, 0, 0, 0, 0, 0, 5], [1, 1], null, [0.5, 0, 0, 0, 0, 0, 0, 4.5], [30, 0, 0, 0, 0, 0, 0, 0]].map((s) => spread.spreadRefusal(e.stats, s, 5)),
+    allMax: T(() => spread.allStatsMax(e.stats)),
+    lowest: T(() => [0, 1, 5, 30].map((p) => spread.lowestSpread(e.stats, p))),
+    refusal: T(() => [[1, 1, 1, 1, 1, 0, 0, 0], [5, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [6, 0, 0, 0, 0, 0, 0, 0], [1, -1, 0, 0, 0, 0, 0, 5], [1, 1], null, [0.5, 0, 0, 0, 0, 0, 0, 4.5], [30, 0, 0, 0, 0, 0, 0, 0]].map((s) => spread.spreadRefusal(e.stats, s, 5))),
+    of: T(() => spread.spreadOf(e.stats, e._mods?.stats).map(nn)),
   };
   // effects as shown
   o.fx = {
-    has: KINDS.map((k) => fx.hasActiveEffect(e, k)),
-    invisible: fx.isInvisible(e),
-    blending: fx.isBlending(e),
-    shade: fx.isAShade(e),
-    concealed: fx.isMagicallyConcealed(e),
-    bits: fx.concealBits(e),
-    paralyzed: fx.entityIsParalyzed(e),
-    immune: fx.isImmuneToParalysis(e),
-    waterWalking: fx.isEntityWaterWalking(e),
-    enhancedJumping: skills.isEnhancedJumping(e),
+    has: T(() => KINDS.map((k) => fx.hasActiveEffect(e, k))),
+    invisible: T(() => fx.isInvisible(e)),
+    blending: T(() => fx.isBlending(e)),
+    shade: T(() => fx.isAShade(e)),
+    concealed: T(() => fx.isMagicallyConcealed(e)),
+    bits: T(() => fx.concealBits(e)),
+    paralyzed: T(() => fx.entityIsParalyzed(e)),
+    immune: T(() => fx.isImmuneToParalysis(e)),
+    waterWalking: T(() => fx.isEntityWaterWalking(e)),
+    enhancedJumping: T(() => skills.isEnhancedJumping(e)),
+    buffs: T(() => (Array.isArray(e.activeEffects) ? e.activeEffects : []).map((a) => fx.buffKind(a))),
+    rounds: T(() => nn(maxRoundsRemaining({ entries: e.activeEffects }))),
+    // activeSpellIcons' `expiring`
+    expiring: T(() => maxRoundsRemaining({ entries: e.activeEffects }) < 2),
   };
-  {
-    const s = slice.sheetSliceOf(e);
-    o.slice = s;
-  }
-  {
+  o.slice = T(() => slice.sheetSliceOf(e));
+  if (Array.isArray(e.skills) && e.skills.length === 35) {
     const c = clone(e);
-    if (Array.isArray(c.skills) && c.skills.length === 35) {
-      const tpl = pick([null, 0, 3, 7, 12, 17, 120, 999]);
+    const tpl = pick([null, 0, 3, 7, 12, 17, 120, 999]);
+    const material = pick([0, 3, 9, 12, -2, 4.6]);
+    o.gs = T(() => {
       c.equip = { slots: [] };
-      if (tpl != null) c.equip.slots[EQUIP_SLOTS.RightHand] = { group: 'Weapons', templateIndex: tpl, material: pick([0, 3, 9, 12, -2, 4.6]) };
-      o.gs = { hand: tpl == null ? null : [tpl, c.equip.slots[EQUIP_SLOTS.RightHand].material, weaponSkillUsed(tpl) ?? null], sheet: gsSheetOf(c) };
-    }
+      if (tpl != null) c.equip.slots[EQUIP_SLOTS.RightHand] = { group: 'Weapons', templateIndex: tpl, material };
+      return { hand: tpl == null ? null : [tpl, material, weaponSkillUsed(tpl) ?? null], sheet: gsSheetOf(c) };
+    });
   }
   return o;
 }
@@ -448,6 +489,68 @@ function cases(careers, count) {
   const list = [];
   for (let i = 0; i < count; i++) {
     const e = genCharacter(clone(careers[i % careers.length]));
+    list.push({ entity: e, out: derive(e) });
+  }
+  return list;
+}
+
+// SAVES AS ODD AS A SAVE CAN BE: a JS value of another kind where the rules read a number (null, a boolean, -1,
+// 2.5, an int32 word written negative), and a container of another shape (an object for a list, a primitive for
+// an object). The JS reads every one of them its own way; the port must read them the same.
+const ODD_NUMBERS = [null, undefined, true, false, 0, -1, 2.5, 1e21, 1e-7, -2147483648, 4294967295, 1e300, -0.5, 99, 100, 200];
+// strings, arrays and objects where a number was meant: `+` concatenates them in the JS (see the report)
+const ODD_TYPES = ['7', 'x', '', ' 12 ', '0x1f', [], [3], [1, 2], {}, { a: 1 }];
+const SCALARS = ['level', 'reflexes', 'lastSkillCheckTime', 'startingLevelUpSkillSum', 'currentLevelUpSkillSum', 'maxHealth', 'maxHealthLimiter', 'renownHp', 'spireHp', 'maxMagicka', 'maxMagickaModifier', 'renownMp', 'health', 'magicka', 'fatigue', 'pendingLevel', 'readyToLevelUp', 'characterId', 'isPlayer', '_online', 'masterSkills', '_pupil', 'chargenDone', 'staffBoss', 'staffPilot', 'oghmaLevelUp', 'levelingSystem'];
+const CAREER_SCALARS = ['advancementMultiplier', 'abilityFlagsAndSpellPointsBitfield', 'hitPointsPerLevel'];
+const EFFECT_SCALARS = ['magnitude', 'type', 'subType', 'roundsRemaining', 'ended', 'served', 'kind', 'stat', 'state'];
+const CONTAINERS = {
+  career: [null, 0, true, 'x', [], {}],
+  skills: [null, true, 5, {}, Object.fromEntries([...Array(35).keys()].map((i) => [i, int(0, 120)]))],
+  stats: [null, [], 5, true],
+  activeEffects: [null, {}, [null], [5], true],
+  _mentor: [true, 0, [], {}],
+  _mods: [true, [], 0],
+  _enchantMods: [true, []],
+  skillUses: [null, {}, 5],
+  skillProgress: [null, {}, 5],
+  masteredSkills: [5, {}, null, 'x'],
+  skillsRecentlyRaised: [null, 7, {}, [], [-2147483648, -1], [-1, 4294967295, 7], [2.5, '3']],
+  skillOverrides: [[...Array(35).keys()].map((i) => (i % 3 ? null : i * 2)), 5],
+};
+function oddCharacter(career, values) {
+  const e = genCharacter(career);
+  const odd = () => pick(values);
+  const set = (o, k, v) => {
+    if (v === undefined) delete o[k];
+    else o[k] = v;
+  };
+  for (let n = int(1, 6); n > 0; n--) set(e, pick(SCALARS), odd());
+  if (e.career && typeof e.career === 'object') {
+    e.career = { ...e.career };
+    if (chance(0.5)) set(e.career, pick(CAREER_SCALARS), odd());
+    for (const g of ['primarySkills', 'majorSkills', 'minorSkills'])
+      if (chance(0.1)) {
+        e.career[g] = [...e.career[g]];
+        e.career[g][int(0, e.career[g].length - 1)] = pick([2.5, -1, 35, null, ...(values === ODD_TYPES ? ['3', [4]] : [3])]);
+      }
+  }
+  for (const a of Array.isArray(e.activeEffects) ? e.activeEffects : []) if (chance(0.3)) set(a, pick(EFFECT_SCALARS), odd());
+  if (e.stats && chance(0.4)) set(e.stats, pick(STAT_KEYS_ORDER), odd());
+  if (Array.isArray(e.skills) && chance(0.4)) e.skills[int(0, e.skills.length - 1)] = odd() ?? null;
+  if (Array.isArray(e.skillUses) && chance(0.3)) e.skillUses[int(0, 34)] = odd() ?? null;
+  if (Array.isArray(e.skillProgress) && chance(0.3)) e.skillProgress[int(0, 34)] = odd() ?? null;
+  if (e._mentor && chance(0.4)) set(e._mentor, pick(['skillFactor', 'skillCeiling', 'worldLevel', 'level', 'powerScale', 'gearScale', 'damageTakenMult']), odd());
+  if (e._mods && chance(0.4)) set(e._mods, pick(['weightMult', 'magicka']), odd());
+  if (chance(0.35)) {
+    const k = pick(Object.keys(CONTAINERS));
+    set(e, k, pick(CONTAINERS[k]));
+  }
+  return JSON.parse(JSON.stringify(e));
+}
+function oddCases(careers, count, values) {
+  const list = [];
+  for (let i = 0; i < count; i++) {
+    const e = oddCharacter(clone(careers[i % careers.length]), values);
     list.push({ entity: e, out: derive(e) });
   }
   return list;
@@ -469,6 +572,8 @@ function drainCases() {
 
 const synthetic = [...Array(24)].map(syntheticCareer);
 writeFileSync(join(out, 'characters.json'), JSON.stringify(cases(synthetic, 260)));
+writeFileSync(join(out, 'characters-odd.json'), JSON.stringify(oddCases(synthetic, 400, ODD_NUMBERS)));
+writeFileSync(join(out, 'characters-odd-types.json'), JSON.stringify(oddCases(synthetic, 300, ODD_TYPES)));
 const real = arena2Careers();
 if (real.length) writeFileSync(join(out, 'characters-arena2.json'), JSON.stringify(cases(real, 180)));
 
@@ -553,6 +658,68 @@ for (const seed of [0, 1, -1, 12345, 2 ** 31, 0xdeadbeef, -987654321]) {
   setNewRulerData(dict, 7);
   tables.dfRandom.push([seed, raw, ranges, dict.get(7).rulerPowerBonus, dict.get(7).rulerNameSeed, dfr.getSeed()]);
 }
+// how JS prints and reads numbers: String(x), the text table's {x, number} (Intl, en) and Number(string)
+tables.numberText = [];
+{
+  const xs = () =>
+    pick([
+      R(),
+      -R(),
+      R() * 1e-7,
+      R() * 1e21,
+      R() * 1e22,
+      int(0, 1e6),
+      -int(0, 1e9),
+      int(0, 999) / 1000,
+      int(0, 99999) / 10000 + int(0, 9) * 0.0005,
+      (int(0, 200) - 100) + 0.0005,
+      // binary fractions on big numbers: two shortest digit strings tie, and JS takes the even one
+      int(1, 2 ** 20) * 2 ** int(20, 40) + int(1, 15) / 16,
+      int(1, 2 ** 20) * 2 ** int(30, 45) + int(1, 3) / 4,
+      10 ** int(-330, 310),
+      -(10 ** int(-20, 25)),
+      2 ** int(-1074, 1023),
+      1e21,
+      1e-7,
+      9.999999999999999e20,
+      0.000001,
+      0,
+      -0,
+      0.1 + 0.2,
+      123456789.98765,
+      999.9995,
+      0.0005,
+      0.0015,
+      Number.MAX_VALUE,
+      Number.MIN_VALUE,
+      Number.MAX_SAFE_INTEGER,
+      Infinity,
+      -Infinity,
+      NaN,
+    ]);
+  const fmt = new Intl.NumberFormat('en');
+  for (let i = 0; i < 20000; i++) {
+    const x = xs();
+    tables.numberText.push([n(x), String(x), Number.isFinite(x) ? fmt.format(x) : null]);
+  }
+}
+tables.stringNumber = ['', ' ', '12', ' 12 ', '\t\n7\u00a0', '+5', '-5', '0x1F', '0X1f', '-0x1F', '0o17', '0b101', '0b2', '1e3', '1E-3', '1e', 'e3', '.5', '5.', '.', '+.5e1', 'Infinity', '-Infinity', '+Infinity', 'infinity', 'inf', 'NaN', '1_000', '1,000', '00012', '0.1e-400', '1e400', '9007199254740993', '0x' + 'f'.repeat(40), '12px', '\u2028 3 \ufeff'].map((t) => [t, n(Number(t))]);
+tables.statUpDown = [];
+for (const w of [0, 1, 50, 99, 100, 101, 2.5])
+  for (const p of [0, 1, 5, -1])
+    for (const r of [0, 1, 50, 100]) {
+      const up = statUp(w, p);
+      const down = statDown(w, r, p);
+      tables.statUpDown.push([w, p, r, n(up.working), n(up.pool), n(down.working), n(down.pool)]);
+    }
+tables.buffOdd = [];
+for (const type of [13, '13', 13.5, null, true, 27, '27'])
+  for (const subType of [0, 1, 255, 256, -1, 4294967041, 1.9, null, '1', true]) tables.buffOdd.push([type, subType, fx.buffKind({ type, subType })]);
+tables.rounds = [];
+for (let i = 0; i < 60; i++) {
+  const entries = [...Array(int(0, 5))].map(() => ({ roundsRemaining: pick([int(0, 9), 1.5, -3, null, undefined, true, false, 0]) }));
+  tables.rounds.push([JSON.parse(JSON.stringify(entries)), n(maxRoundsRemaining({ entries }))]);
+}
 writeFileSync(join(out, 'tables.json'), JSON.stringify(tables));
 
 // the sheet frame's checks, on frames good and bad
@@ -626,11 +793,19 @@ writeFileSync(join(out, 'claims.json'), JSON.stringify(claims));
   const ops = [];
   for (let i = 0; i < 300; i++) {
     const op = [pick(['change', 'changeProp', 'set', 'power', 'flag']), chance(0.95) ? pick(ids) : 7, int(-40, 40)];
-    if (op[0] === 'change') rep.changeReputation(store, op[1], op[2]);
-    else if (op[0] === 'changeProp') rep.changeReputation(store, op[1], op[2], true);
-    else if (op[0] === 'set') rep.setReputation(store, op[1], op[2] * 4);
-    else if (op[0] === 'power') rep.changePower(store, op[1], op[2] * 3);
-    else rep.setFlag(store, op[1], Math.abs(op[2]) & 7);
+    const before = new Map([...dict].map(([k, f]) => [k, { ...f }]));
+    try {
+      if (op[0] === 'change') rep.changeReputation(store, op[1], op[2]);
+      else if (op[0] === 'changeProp') rep.changeReputation(store, op[1], op[2], true);
+      else if (op[0] === 'set') rep.setReputation(store, op[1], op[2] * 4);
+      else if (op[0] === 'power') rep.changePower(store, op[1], op[2] * 3);
+      else rep.setFlag(store, op[1], Math.abs(op[2]) & 7);
+    } catch {
+      // a generic faction that re-enters itself recurses until the stack runs out: the op is undone and marked
+      for (const [k, f] of before) Object.assign(dict.get(k), f);
+      ops.push([...op, 'throw']);
+      continue;
+    }
     ops.push([...op, ids.map((id) => rep.getReputation(store, id)), ids.map((id) => dict.get(id).power), ids.map((id) => dict.get(id).flags), rep.getFlag(store, op[1], 2)]);
   }
   writeFileSync(join(out, 'factions.json'), JSON.stringify({ start, ops }));

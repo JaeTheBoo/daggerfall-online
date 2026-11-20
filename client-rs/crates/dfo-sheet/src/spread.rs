@@ -50,13 +50,18 @@ pub fn lowest_spread(stats: Option<&PerStat>, pool: f64) -> [f64; 8] {
     let now = Stat::ALL.map(|s| of(stats, s));
     let mut s = [0.0; 8];
     let mut p = pool;
-    // each pass fills one point of room below 100; past that room the JS would spin on. Room beyond what eight
-    // attributes from 0 can hold only comes from bad data, which gets no points rather than a hang.
-    let room: f64 = now.iter().map(|&v| js::max(0.0, MAX_STAT_VALUE - v)).sum();
-    if !(room <= 8.0 * MAX_STAT_VALUE) {
+    // each pass fills one point of room below 100, so a pool past the room spends only the room. Past a million
+    // points (bad data on both sides) the JS would run for ages; the port gives no points instead.
+    let room: f64 = now
+        .iter()
+        .map(|&v| js::max(0.0, (MAX_STAT_VALUE - v).ceil()))
+        .sum();
+    if room.is_finite() {
+        p = js::min(p, room);
+    }
+    if !(p <= 1e6) {
         return s;
     }
-    p = js::min(p, room);
     while p > 0.0 {
         let mut low: Option<usize> = None;
         for i in 0..8 {
@@ -94,7 +99,10 @@ impl SpreadRefusal {
             SpreadRefusal::Shape => "Those points do not add up.".into(),
             SpreadRefusal::Max => "No attribute can go past 100.".into(),
             SpreadRefusal::Pool(p) => {
-                format!("You have {} points to spend.", crate::skills::js_number(*p))
+                format!(
+                    "You have {} points to spend.",
+                    crate::jsval::JsNum::Num(*p).number_arg()
+                )
             }
             SpreadRefusal::Unspent => "Spend all your points first.".into(),
         }
@@ -145,5 +153,7 @@ mod tests {
         assert_eq!(lowest_spread(Some(&low), f64::INFINITY), [0.0; 8]);
         let s = lowest_spread(None, f64::INFINITY);
         assert_eq!(s, [MAX_STAT_VALUE; 8]);
+        low.set(Stat::Strength, -2147483648.0);
+        assert_eq!(lowest_spread(Some(&low), 30.0)[0], 30.0);
     }
 }

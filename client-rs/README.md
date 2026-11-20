@@ -24,3 +24,6 @@ slice), matched to the JS bit for bit over generated characters by `conformance/
 written by `node conformance/run-all.mjs` and stay out of git.
 It also holds classic Daggerfall's random stream (`dfrandom.rs`, from `src/formats/dfRandom.js`) and the faction
 ruler draws that use it; the caller owns the stream.
+Every field of a save is read the way the JS reads it (`jsval.rs`): `null`, booleans, odd numbers and old negative
+words. `characters-odd.json` checks such saves against the JS; `characters-odd-types.json` (strings, arrays and
+objects in number fields) checks that every rule runs on them.

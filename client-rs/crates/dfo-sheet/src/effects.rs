@@ -4,6 +4,7 @@
 
 use crate::character::Character;
 use crate::js;
+use crate::jsval::JsNum;
 
 /// `BUFF_KINDS`: a classic `type,subType` to the entry kind it lists.
 pub const BUFF_KINDS: [((i64, i64), &str); 19] = [
@@ -45,14 +46,18 @@ pub const CURE_KINDS: [&str; 3] = ["disease", "poison", "paralyze"];
 pub const WATER_WALKING_SILENT_KIND: &str = "waterWalkingSilent";
 
 /// `classicSub(e)`: the classic sub-type, the low byte.
-pub fn classic_sub(sub_type: i64) -> i64 {
-    sub_type & 0xff
+pub fn classic_sub(sub_type: &JsNum) -> i32 {
+    js::to_int32(sub_type.num()) & 0xff
 }
 
 /// `buffKind(e)`: the listed kind of a classic effect, `None` for one that lists none.
-pub fn buff_kind(effect_type: i64, sub_type: i64) -> Option<&'static str> {
-    let key = (effect_type, classic_sub(sub_type));
-    BUFF_KINDS.iter().find(|(k, _)| *k == key).map(|(_, v)| *v)
+pub fn buff_kind(effect_type: &JsNum, sub_type: &JsNum) -> Option<&'static str> {
+    // the JS keys its table by the string `${type},${sub}`
+    let key = format!("{},{}", effect_type.to_js_string(), classic_sub(sub_type));
+    BUFF_KINDS
+        .iter()
+        .find(|((t, s), _)| format!("{t},{s}") == key)
+        .map(|(_, v)| *v)
 }
 
 /// `hasActiveEffect(entity, kind)`: a live (not ended) entry of the kind.
@@ -112,11 +117,11 @@ pub fn is_entity_water_walking(e: &Character) -> bool {
 }
 
 /// `maxRoundsRemaining(bundle)`: the most rounds any of a bundle's effects has left (`None` reads 0).
-pub fn max_rounds_remaining(rounds: &[Option<f64>]) -> f64 {
-    rounds.iter().fold(0.0, |m, r| js::max(m, r.unwrap_or(0.0)))
+pub fn max_rounds_remaining(rounds: &[JsNum]) -> f64 {
+    rounds.iter().fold(0.0, |m, r| js::max(m, r.or(0.0)))
 }
 
 /// The HUD's spell icon blinks while its bundle has under 2 rounds left (`activeSpellIcons`' `expiring`).
-pub fn bundle_expiring(rounds: &[Option<f64>]) -> bool {
+pub fn bundle_expiring(rounds: &[JsNum]) -> bool {
     max_rounds_remaining(rounds) < 2.0
 }
