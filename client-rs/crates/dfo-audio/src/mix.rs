@@ -186,35 +186,51 @@ fn norm(a: [f64; 3]) -> Option<[f64; 3]> {
 
 /// The stereo gains (left, right) of a source at `pos` heard by an ear at `ear` facing `forward`, all in scene
 /// coordinates: the Web Audio spec's PannerNode azimuth and its equal-power panning, after `audio_frame`.
-/// The JS panner is HRTF; a desktop mix has no HRTF kernels, so this keeps the side (a source on the right plays on
-/// the right) and folds a source behind onto the front, as equal-power does.
+/// It keeps the side (a source on the right plays on the right) and folds a source behind onto the front; the engine
+/// places its sources with [`crate::head::Head`], the stand-in for the JS's HRTF panner.
 pub fn panner_gains(ear: [f64; 3], forward: [f64; 3], pos: [f64; 3]) -> (f64, f64) {
-    let (ear, fwd, pos) = (audio_frame(ear), audio_frame(forward), audio_frame(pos));
-    let up = [0.0, 1.0, 0.0];
-    let azimuth = (|| {
-        let to = norm(sub(pos, ear))?;
-        let fwd = norm(fwd)?;
-        let right = norm(cross(fwd, up))?;
-        let up = cross(right, fwd);
-        let projected = norm(sub(to, up.map(|c| c * dot(to, up))))?;
-        let mut az = dot(projected, right).clamp(-1.0, 1.0).acos().to_degrees();
-        if dot(projected, fwd) < 0.0 {
-            az = 360.0 - az;
-        }
-        Some(if (0.0..=270.0).contains(&az) {
-            90.0 - az
-        } else {
-            450.0 - az
-        })
-    })()
-    .unwrap_or(0.0);
-    let mut az = azimuth.clamp(-180.0, 180.0);
+    let mut az = azimuth_elevation(ear, forward, pos).0.clamp(-180.0, 180.0);
     if az < -90.0 {
         az = -180.0 - az;
     } else if az > 90.0 {
         az = 180.0 - az;
     }
     equal_power(az / 90.0)
+}
+
+/// The Web Audio spec's PannerNode azimuth and elevation (degrees) of a source at `pos` heard by an ear at `ear`
+/// facing `forward` with up +y, all in scene coordinates (turned by `audio_frame` here). Azimuth 0 is ahead, +90 the
+/// right hand, ±180 behind; elevation +90 is overhead. A source at the ear is ahead, (0, 0).
+pub fn azimuth_elevation(ear: [f64; 3], forward: [f64; 3], pos: [f64; 3]) -> (f64, f64) {
+    let (ear, fwd, pos) = (audio_frame(ear), audio_frame(forward), audio_frame(pos));
+    (|| {
+        let to = norm(sub(pos, ear))?;
+        let fwd = norm(fwd)?;
+        let right = norm(cross(fwd, [0.0, 1.0, 0.0]))?;
+        let up = cross(right, fwd);
+        let mut el = 90.0 - dot(to, up).clamp(-1.0, 1.0).acos().to_degrees();
+        if el > 90.0 {
+            el = 180.0 - el;
+        } else if el < -90.0 {
+            el = -180.0 - el;
+        }
+        let Some(projected) = norm(sub(to, up.map(|c| c * dot(to, up)))) else {
+            return Some((0.0, el));
+        };
+        let mut az = dot(projected, right).clamp(-1.0, 1.0).acos().to_degrees();
+        if dot(projected, fwd) < 0.0 {
+            az = 360.0 - az;
+        }
+        Some((
+            if (0.0..=270.0).contains(&az) {
+                90.0 - az
+            } else {
+                450.0 - az
+            },
+            el,
+        ))
+    })()
+    .unwrap_or((0.0, 0.0))
 }
 
 #[cfg(test)]
