@@ -22,4 +22,6 @@ dfo-magic = { path = "../dfo-magic" }
 dfo-wire = { path = "../dfo-wire" }
 
 [dev-dependencies]
+# The wagon test reads model 41214 as the scene builds it (meshReader.js dfMeshToModel).
+dfo-scene = { path = "../dfo-scene" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
