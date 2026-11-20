@@ -16,4 +16,5 @@ pub mod keys;
 pub mod mesh;
 pub mod nif;
 pub mod npc;
+pub mod place;
 pub mod skin;

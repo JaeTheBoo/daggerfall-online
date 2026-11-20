@@ -18,21 +18,10 @@ use serde_json::{json, Value};
 use std::collections::{BTreeMap, HashMap};
 use std::path::PathBuf;
 
+mod common;
+use common::{assert_same, fixtures_dir, skip};
+
 const TIMES: [f64; 9] = [-0.5, 0.0, 0.1, 0.25, 0.5, 0.75, 1.0, 1.7, 3.0];
-
-fn root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
-}
-
-fn fixture() -> Option<Value> {
-    let p = root().join("conformance/fixtures/assets/mw.json");
-    let text = std::fs::read_to_string(&p).ok()?;
-    Some(serde_json::from_str(&text).expect("fixture is JSON"))
-}
-
-fn fixtures_dir() -> PathBuf {
-    root().join("../test/fixtures/mw")
-}
 
 fn opt_f32(v: &Option<Vec<f32>>) -> Value {
     v.as_ref().map_or(Value::Null, |v| json!(fnv_f32(v)))
@@ -185,46 +174,6 @@ fn file_entry(name: &str, bytes: &[u8]) -> Option<Value> {
     } else {
         None
     }
-}
-
-/// Compares like the JS's JSON: numbers by value (1 and 1.0 are one number), recursing into objects and arrays. Two
-/// refusals match whatever their text (a JS TypeError has no Rust twin); a refusal on one side only fails.
-fn assert_same(got: &Value, want: &Value, at: &str) {
-    let refusal = |v: &Value| v.as_object().is_some_and(|o| o.len() == 1 && o.contains_key("error"));
-    if refusal(got) || refusal(want) {
-        assert!(refusal(got) && refusal(want), "{at}: got {got}, want {want}");
-        return;
-    }
-    match (got, want) {
-        (Value::Number(a), Value::Number(b)) => {
-            assert_eq!(a.as_f64(), b.as_f64(), "{at}")
-        }
-        (Value::Object(a), Value::Object(b)) => {
-            let mut ka: Vec<_> = a.keys().collect();
-            let mut kb: Vec<_> = b.keys().collect();
-            ka.sort();
-            kb.sort();
-            assert_eq!(ka, kb, "{at}: keys");
-            for k in kb {
-                assert_same(&a[k], &b[k], &format!("{at}.{k}"));
-            }
-        }
-        (Value::Array(a), Value::Array(b)) => {
-            assert_eq!(a.len(), b.len(), "{at}: length");
-            for (i, (x, y)) in a.iter().zip(b).enumerate() {
-                assert_same(x, y, &format!("{at}[{i}]"));
-            }
-        }
-        _ => assert_eq!(got, want, "{at}"),
-    }
-}
-
-fn skip() -> Option<Value> {
-    let fx = fixture();
-    if fx.is_none() {
-        eprintln!("skipped: no fixture (node conformance/run-all.mjs)");
-    }
-    fx
 }
 
 #[test]
