@@ -22,6 +22,7 @@ pub mod build;
 pub mod climate;
 pub mod doors;
 pub mod dungeon;
+pub mod elite;
 pub mod interior;
 pub mod makers;
 pub mod mat;
