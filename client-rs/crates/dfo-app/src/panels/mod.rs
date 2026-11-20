@@ -9,6 +9,7 @@
 //! draw over the world every frame no window covers it ([`hud`]). Gamepads and touch feed the same requests
 //! ([`pads`]).
 
+pub mod controls_pop;
 pub mod desk;
 pub mod enh;
 pub mod feed;
@@ -16,6 +17,7 @@ pub mod grimoire;
 pub mod heldmap;
 pub mod hud;
 pub mod pads;
+pub mod panes;
 pub mod samples;
 pub mod social;
 pub mod systems;
@@ -132,6 +134,9 @@ panel_ids! {
     Sky = "sky",
     PvpMenu = "pvpmenu",
     Coven = "coven",
+    BankLedger = "bankledger",
+    Potion = "potion",
+    Teleport = "teleport",
     Overhauls = "overhauls",
     Enhanced = "enh",
 }
@@ -580,6 +585,7 @@ impl Panels {
             .or_else(|| systems::make(id, &self.feed, player))
             .or_else(|| worldui::make(id, &self.feed, player))
             .or_else(|| desk::make(id, &self.feed, player))
+            .or_else(|| panes::make(id, &self.feed, player))
     }
 
     pub fn close(&mut self) {

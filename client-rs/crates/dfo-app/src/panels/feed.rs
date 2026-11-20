@@ -187,6 +187,13 @@ pub struct Feed {
     pub pvp_kit: Option<PvpMenuView>,
     /// A witch's door is open: the coven's popup shows.
     pub coven: bool,
+    // dfo-ui-panes (the classic doors)
+    /// The bank's ledger: the account, the purse and the loan as the window prints them.
+    pub bank_ledger: Option<dfo_ui_panes::classic::bank::BankView>,
+    /// The potion maker: the pack's ingredients and the cauldron, and the recipes the player knows.
+    pub potion: Option<(dfo_ui_panes::classic::potion::PotionView, Vec<String>)>,
+    /// The teleport popup's destination.
+    pub teleport: Option<String>,
 }
 
 /// The wild zone map: the mask, its ink, the places named on it, the legend's switches and its words.

@@ -85,6 +85,24 @@ pub fn fill(f: &mut Feed) {
     ];
     f.pvp_kit = Some(PvpMenuView { made, lock_ms: 0.0, armed: None });
     f.coven = true;
+    // The panesb mounts' own rows (dfo-ui-panes examples/panes/classic2.rs).
+    use dfo_ui_panes::classic::{bank::BankView, potion::PotionView};
+    f.bank_ledger = Some(BankView {
+        account: "1250".into(),
+        inventory: "300 (+40)".into(),
+        loan_due: "200".into(),
+        loan_by: "3 Rain's Hand".into(),
+        has_loan: true,
+    });
+    let cell = |stack| ItemCell { stack, ..ItemCell::default() };
+    let potion = PotionView {
+        ingredients: [3, 1, 12, 2, 1, 5, 1].map(cell).to_vec(),
+        cauldron: vec![cell(1); 3],
+        name: "Potion of Healing".into(),
+        gold: 850,
+    };
+    f.potion = Some((potion, ["Potion of Healing", "Potion of Stamina", "Orc Strength"].map(String::from).to_vec()));
+    f.teleport = Some("Daggerfall".into());
 }
 
 /// The item maker's JS mount: an empty pack and 1500 gold.
