@@ -9,6 +9,7 @@
 #![allow(clippy::neg_cmp_op_on_partial_ord, clippy::manual_clamp, clippy::too_many_arguments)]
 
 pub mod fair;
+pub mod frag;
 pub mod rim;
 pub mod route;
 pub mod route_proof;
