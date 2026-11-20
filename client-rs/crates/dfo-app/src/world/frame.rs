@@ -67,6 +67,10 @@ pub struct WorldScene {
     /// A ground strike this many metres east, held at its first peak (lightning.js's `?bolttest` door); 0 is none.
     pub bolt_test: f64,
     pub foes: Vec<FoeTells>,
+    /// The day's wind Windfall's leaves ride (WindMod's model is not ported: the scene names it).
+    pub wind: Option<super::wind::WindDay>,
+    /// The Gate's court floors and the telegraphs on them.
+    pub gate: Option<super::telegraph::GateFloor>,
 }
 
 /// The place's ground at a scene point (x, z), for what stands on it: the drawn height and normal, and the grass's
@@ -120,6 +124,10 @@ pub struct WorldFrame {
     watches: std::collections::HashMap<u64, HitWatch>,
     /// Each foe's tells on its flat batch this frame (systems/hitFlash.js): the client writes them to its batch.
     pub foe_fx: std::collections::HashMap<u64, FlatFx>,
+    wind: Option<super::wind::Wind>,
+    last_ms: Option<f64>,
+    telegraph: Option<dfo_render::gate_telegraph::TelegraphPass>,
+    telegraphs: usize,
 }
 
 impl WorldFrame {
@@ -142,6 +150,10 @@ impl WorldFrame {
             grass_on: false,
             watches: Default::default(),
             foe_fx: Default::default(),
+            wind: None,
+            last_ms: None,
+            telegraph: None,
+            telegraphs: 0,
         }
     }
 
@@ -308,7 +320,19 @@ impl WorldFrame {
         lighting.points.extend(nearest_lights(&lights, cam.eye, room, 0.0));
         self.lighting = lighting;
         self.grass_on = land.is_some_and(|g| self.grow_grass(gpu, g, cam, now_ms, size.1));
-        self.stars_drawn + self.rocket_drawn + self.elite_on as usize + self.grass_on as usize + self.bolts_drawn
+        let dt = self.last_ms.map_or(0.0, |t| ((now_ms - t) / 1000.0).clamp(0.0, 0.25));
+        self.last_ms = Some(now_ms);
+        if let Some(day) = &self.scene.wind {
+            let w = self.wind.get_or_insert_with(|| super::wind::Wind::new(gpu, self.format, frame_layout));
+            w.step(gpu, day, land.is_some(), weather, cam, &self.lighting, dt);
+        }
+        let wind = self.wind.as_ref().map_or(0, |w| w.drawn);
+        self.telegraphs = match &self.scene.gate {
+            Some(g) => super::telegraph::set(&mut self.telegraph, gpu, self.format, frame_layout, g, size.1 as f32),
+            None => 0,
+        };
+        let hosts = self.stars_drawn + self.rocket_drawn + self.elite_on as usize + self.grass_on as usize;
+        hosts + self.bolts_drawn + wind + self.telegraphs
     }
 
     /// world.js frameGrass: the field filled round the eye a few cells a frame, rooted on `land`'s grass tiles, then
@@ -373,13 +397,21 @@ impl WorldFrame {
 impl WorldPasses for WorldFrame {
     fn draw(&self, stage: Stage, pass: &mut wgpu::RenderPass<'_>) {
         match stage {
-            Stage::Opaque if self.grass_on => {
-                if let Some(g) = &self.grass {
+            Stage::Opaque => {
+                if let Some(g) = self.grass.as_ref().filter(|_| self.grass_on) {
                     g.pass.draw(pass);
+                }
+                // world.js draws Windfall's leaves right after the grass.
+                if let Some(w) = &self.wind {
+                    w.draw(pass);
                 }
             }
             Stage::Sky if self.elite_on => self.elite.draw_sky(pass),
             Stage::Water => {
+                // the gate's telegraphs lie on its floors, under the hosts' blended shows
+                if let Some(t) = self.telegraph.as_ref().filter(|_| self.telegraphs > 0) {
+                    t.draw(pass);
+                }
                 if self.elite_on {
                     self.elite.draw_under(pass);
                 }

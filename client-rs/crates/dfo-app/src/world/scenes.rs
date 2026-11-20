@@ -19,6 +19,8 @@ use dfo_scene::sd::realm_art::realm_art;
 use serde_json::{json, Value};
 
 use super::frame::{EliteCircle, FoeTells, Rocket, WorldScene};
+use super::telegraph::GateFloor;
+use super::wind::WindDay;
 use crate::places::{Kind, Loaded};
 
 /// The names `--scene` takes.
@@ -65,21 +67,34 @@ pub fn place(name: &str) -> Option<(Option<Place>, bool)> {
 pub fn stage(name: &str, eye: [f64; 3], now_ms: f64) -> WorldScene {
     let mut s = WorldScene::default();
     match name {
-        "town" => s.stars.push(StarInSky {
-            phase: SkyPhase::Fallen,
-            heart: [eye[0], eye[1] - EYE_HEIGHT, eye[2] + 18.0],
-            omen_at: now_ms - 30_000.0,
-            streak_at: now_ms - 20_000.0,
-            fall_at: now_ms - 4000.0,
-            bearing: 0.0,
-            known: true,
-            fade: 1.0,
-            held: false,
-        }),
+        "town" => {
+            s.stars.push(StarInSky {
+                phase: SkyPhase::Fallen,
+                heart: [eye[0], eye[1] - EYE_HEIGHT, eye[2] + 18.0],
+                omen_at: now_ms - 30_000.0,
+                streak_at: now_ms - 20_000.0,
+                fall_at: now_ms - 4000.0,
+                bearing: 0.0,
+                known: true,
+                fade: 1.0,
+                held: false,
+            });
+            s.gate = Some(sample_gate([eye[0], eye[1] - EYE_HEIGHT, eye[2] + 8.0]));
+        }
         "wilds" => {
             // the show's first frenzy, 80 s into its cycle
             s.rocket = Some(Rocket { at_ms: now_ms - 80_000.0, anchor: [eye[0], eye[2]] });
             s.bolt_test = 120.0;
+            // a windy autumn day in the temperate woods: Windfall's leaves blow east
+            let day = WindDay {
+                climate: 227,
+                season: 0,
+                nature_archive: 302,
+                windy_day: true,
+                gust: 0.8,
+                direction: [1.0, 0.0],
+            };
+            s.wind = Some(day);
         }
         "sea" => {
             s.bolt_test = 200.0;
@@ -96,6 +111,38 @@ pub fn stage(name: &str, eye: [f64; 3], now_ms: f64) -> WorldScene {
         _ => {}
     }
     s
+}
+
+/// One court of the Gate about `centre`, a fire blow's disc wound up on it, three metres across its middle.
+fn sample_gate(centre: [f64; 3]) -> GateFloor {
+    use dfo_hosts::events::gate_telegraph::{pool, TelegraphShape};
+    let disc = TelegraphShape {
+        kind: dfo_render::gate_telegraph::kind::DISC,
+        origin: [0.0, 0.0],
+        yaw: 0.0,
+        r: 3.0,
+        half_arc: 0.0,
+        body: 1.0,
+        end: [0.0, 0.0],
+        half_w: 0.0,
+        r0: 0.0,
+        r1: 0.0,
+        points: vec![],
+        n: 0.0,
+        t: 0.7,
+        flash: 0.0,
+        alpha: 1.0,
+        color: [1.0, 0.4, 0.1],
+        edge: [1.0, 0.85, 0.5],
+        run_s: 0.0,
+        pool: pool::BLOW,
+        court: 0,
+        style: 1,
+        since: 1.0,
+        span: 1.0,
+        after: -1.0,
+    };
+    GateFloor { centre, courts: vec![[0.0, 0.0]], r: 12.0, shapes: vec![disc] }
 }
 
 /// A blow lands on every staged foe with a health (the relay's next health row): its hit flash starts.
