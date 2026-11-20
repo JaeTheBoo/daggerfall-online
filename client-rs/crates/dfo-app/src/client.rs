@@ -444,7 +444,7 @@ impl Client {
         if !self.screens.is_open() {
             let skin = self.skin();
             if let Some(art) = self.screens.art.as_mut() {
-                self.panels.draw(gpu, target, (width, height), ctx.player, art, skin, true);
+                self.panels.draw(gpu, target, (width, height), ctx.player, art, skin, true, &self.screens.store);
             }
         }
     }
@@ -456,13 +456,14 @@ impl Client {
         let player = Ctx::of(&*self.source).player;
         let free = !self.screens.is_open();
         self.panels.watch(player, skin, free);
-        self.panels.frame(dt, player, self.screens.art.as_ref(), skin);
+        self.panels.frame(dt, player, self.screens.art.as_ref(), skin, &self.screens.store);
         let covered = !free || self.panels.is_open();
         self.panels.layers.frame(dt, &mut self.panels.feed, covered);
         let store = &mut self.screens.store;
         for (key, value) in self.panels.prefs.drain(..) {
             store.set(key, value);
             store.save();
+            self.screens.settings_changed = true;
         }
         self.panels.theme = store.get("UI/PlusTheme", "").to_string();
         self.panels.vitals = self.source.view().hud;
@@ -531,6 +532,16 @@ impl Client {
         (veil, matches!(place, Some(Place::Dungeon { .. })))
     }
 
+    /// The held map that stands for classic map screen `s` under the Enhanced skins (its key's window), if any.
+    pub fn held_map(&self, s: Screen) -> Option<crate::panels::PanelId> {
+        let action = match s {
+            Screen::Automap => "AutoMap",
+            Screen::Travel => "TravelMap",
+            _ => return None,
+        };
+        self.panel_opener(&[action]).filter(|_| self.skin().is_enhanced())
+    }
+
     /// The DFO window a set of actions opens while nothing is up.
     fn panel_opener(&self, actions: &[&str]) -> Option<crate::panels::PanelId> {
         let (veil, inside) = self.spot();
@@ -556,15 +567,24 @@ impl Client {
         let Some(art) = self.screens.art.as_ref() else { return true };
         let ev = if down {
             let ch = crate::screens::typed(&name, self.panels.shift);
-            // A twin closes on any classic screen key that has a twin, as the classic screen closes on its own.
-            let twin_key = self.panels.shown() == Some(crate::panels::PanelId::Enhanced)
-                && crate::screens::opener(&self.screens.bindings, code).is_some_and(crate::panels::enh::twin_of);
-            let own = !repeat && ((opens.is_some() && opens == self.panels.shown()) || twin_key);
+            // A twin closes on its own screen's key; another sheet's key opens that sheet in its place. Escape is
+            // the window's own back, and a talk, trade or shop keeps its sheet until the world ends it.
+            let twin = self.panels.twin();
+            let key_twin = crate::screens::opener(&self.screens.bindings, code)
+                .filter(|s| crate::panels::enh::twin_of(*s) && *s != Screen::Pause);
+            if let Some(next) = swap_twin(twin, key_twin).filter(|_| !repeat) {
+                if let Some(t) = EnhPanel::twin(next) {
+                    self.panels.mount(Box::new(t));
+                }
+                return true;
+            }
+            let own = !repeat
+                && ((opens.is_some() && opens == self.panels.shown()) || (key_twin.is_some() && key_twin == twin));
             PEv::Key { code: &name, ch, own }
         } else {
             PEv::KeyUp(&name)
         };
-        self.panels.input(ev, player, art, skin);
+        self.panels.input(ev, player, art, skin, &self.screens.store);
         true
     }
 
@@ -580,7 +600,7 @@ impl Client {
         let Some(art) = self.screens.art.as_ref() else { return false };
         let skin = self.skin();
         let ev = ev(self.panels.native(x, y));
-        self.panels.input(ev, Ctx::of(&*self.source).player, art, skin)
+        self.panels.input(ev, Ctx::of(&*self.source).player, art, skin, &self.screens.store)
     }
 
     /// The pointer left the window: a drag in a window ends.
@@ -635,9 +655,18 @@ impl Client {
                         self.pad_requests(out);
                     }
                 }
+                // inventoryQuickAct: X over a pack row is its primary act; elsewhere it is the row's own press.
                 R::QuickAct { x, y } => {
-                    self.click(x, y, true);
-                    self.release(x, y, true);
+                    let skin = self.skin();
+                    let taken = !self.screens.is_open()
+                        && self.screens.art.as_ref().is_some_and(|art| {
+                            let p = Ctx::of(&*self.source).player;
+                            self.panels.quick_act((x, y), p, art, skin, &self.screens.store)
+                        });
+                    if !taken {
+                        self.click(x, y, true);
+                        self.release(x, y, true);
+                    }
                 }
                 // A crossbar slot is the hotbar's: the world reads its slot (set * 8 + position).
                 R::Crossbar(n) => self.input.push(crate::panels::ask_named("hotbar", "Crossbar", vec![n.to_string()])),
@@ -657,7 +686,7 @@ impl Client {
                         let ev = PEv::Key { code: &code, ch: Some(ch), own: false };
                         if let Some(art) = self.screens.art.as_ref() {
                             let skin = self.skin();
-                            self.panels.input(ev, Ctx::of(&*self.source).player, art, skin);
+                            self.panels.input(ev, Ctx::of(&*self.source).player, art, skin, &self.screens.store);
                         }
                     }
                 }
@@ -786,6 +815,16 @@ fn upload(renderer: &mut Renderer, gpu: &Gpu, textures: Vec<TextureData>) {
         renderer.add_texture(gpu, t.key, t.width, t.height, &t.rgba, t.window.as_deref());
         // Unmarked, a window mask would glow white; marked, it wears the window style.
         renderer.set_window_texture(t.key, t.window.is_some());
+    }
+}
+
+/// The sheet a twin's key swaps to: a key-opened sheet (the menu, the pack, the character sheet, the spellbook) gives
+/// way to another such sheet's key.
+fn swap_twin(up: Option<Screen>, key: Option<Screen>) -> Option<Screen> {
+    let sheet = |s: Screen| matches!(s, Screen::Pause | Screen::Inventory | Screen::Sheet | Screen::Spellbook);
+    match (up, key) {
+        (Some(u), Some(k)) if u != k && sheet(u) && sheet(k) => Some(k),
+        _ => None,
     }
 }
 
@@ -998,6 +1037,8 @@ mod tests {
         c.key(K::F6, true, false);
         assert!(!c.covered(), "the pack's own key closes the twin");
         c.key(K::F6, true, false);
+        c.key(K::F5, true, false);
+        assert_eq!(c.panels.twin(), Some(Screen::Sheet), "the sheet's key opens the sheet in the pack's place");
         c.key(K::Escape, true, false);
         assert!(!c.covered(), "Escape closes the twin");
         // A talk the world opens is the enhanced talk until the world ends it; it does not open twice.

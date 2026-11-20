@@ -19,7 +19,7 @@
 
 use dfo_ui::TexId;
 
-use super::common::{ask, finish, fit, item_row, plural, rim, tile, ItemLine, Key, ACT_H, QUEST_WORD};
+use super::common::{ask, finish, fit, fit_shape, item_row, plural, rim, tile, ItemLine, Key, ACT_H, QUEST_WORD};
 use crate::kit::{Look, Rect, Role};
 use crate::sheet::{Align, Face, Sheet, View};
 use crate::tones::c;
@@ -1396,7 +1396,7 @@ fn card(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, frame: Rec
     s.hit(r, InventoryRequest::Pick { id: *id, side: d.picked.as_ref().expect("picked").1 });
     let mut cy = r.y + 14.0;
     if let Some(tex) = cd.big {
-        s.image(Rect::new(r.x + (w - 56.0) / 2.0, cy, 56.0, 56.0), tex);
+        s.image(fit_shape(Rect::new(r.x + (w - 56.0) / 2.0, cy, 56.0, 56.0), cd.line.icon_size), tex);
         cy += big;
     }
     let ink = cd.line.rarity.map_or(k.body(), |t| k.tinted(t.color()));

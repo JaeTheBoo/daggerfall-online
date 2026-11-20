@@ -113,8 +113,8 @@ impl HudLayer {
         self.level.tick(dt);
     }
 
-    /// Draw over what the 3D pass left in `target`; `bars` the classic vitals and compass (the Enhanced skins draw
-    /// their own).
+    /// Draw over what the 3D pass left in `target`; `bars` the classic vitals, compass and quest card (the Enhanced
+    /// skins draw their own).
     pub fn draw(&self, gpu: &Gpu, target: &wgpu::TextureView, width: u32, height: u32, bars: bool) {
         let (w, h) = (width as f64, height as f64);
         let mut quads = Quads::new();
@@ -123,7 +123,9 @@ impl HudLayer {
         }
         self.text.draw(&mut quads, w, h, &self.font);
         let top = tracker_top(w, h);
-        let bottom = draw_quest_tracker_at(&mut quads, self.tracker.as_ref(), w, h, &self.font, top).unwrap_or(2.0);
+        // The Enhanced skins draw their own quest card (questTracker.js); this is the classic HUD's.
+        let tracker = self.tracker.as_ref().filter(|_| bars);
+        let bottom = draw_quest_tracker_at(&mut quads, tracker, w, h, &self.font, top).unwrap_or(2.0);
         let m = native_metrics(w, h);
         self.herald.draw(&mut quads, m, &self.font, bottom + HERALD_GAP);
         let tall: f64 = self.level.rows.iter().map(|r| r.lines.len() as f64 * 9.0 + 5.0).sum();

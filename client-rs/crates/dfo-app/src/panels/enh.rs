@@ -14,6 +14,8 @@ use std::collections::HashMap;
 use dfo_intent::{Intent, Item, Player, ShopAsk, ShopKind, TradeAsk, TradeKind};
 use dfo_ui::hud::Art;
 use dfo_ui::image::UiImage;
+use dfo_ui::settings::SettingsState;
+use dfo_ui::settingsmap::CATEGORIES;
 use dfo_ui::text::Font;
 use dfo_ui::{Quads, TexId};
 use dfo_ui_enhanced::goods::char_sheet::{self, SheetModel, SheetRequest, SheetView, SkillGroup, SkillRow};
@@ -25,7 +27,10 @@ use dfo_ui_enhanced::goods::merchant_panel::{self, MerchantButton, MerchantData,
 use dfo_ui_enhanced::goods::spellbook::{self, BookData, BookRequest, EffectRow, SpellRow};
 use dfo_ui_enhanced::goods::trade::{self, TradeData, TradeRequest, TradeRow, TAB_LABEL};
 use dfo_ui_enhanced::kit::{frame_rgba, Kit, KitArt, FRAME_N};
-use dfo_ui_enhanced::menu::enhanced_menu::{self, MenuData, MenuKey, MenuRequest, Mode, PauseTab, Section};
+use dfo_ui_enhanced::menu::enhanced_menu::{
+    self, Confirm, Detail, Kind as RowKind, MenuData, MenuKey, MenuRequest, Mode, PauseTab, RowValue, Section,
+    SettingRow, SettingsData, SettingsSection, OPT_FILTERS,
+};
 use dfo_ui_enhanced::play::hud::{self as ehud, HudData, Vital};
 use dfo_ui_enhanced::sheet::{Fonts, Pointer, Sheet, View};
 use dfo_ui_enhanced::skin::{Dress, Skin};
@@ -35,6 +40,7 @@ use dfo_ui_enhanced::talk::talk_panel::{self, TalkLine, TalkRequest, TalkState, 
 use super::samples::enh::{self as samples, ShotArt, SAMPLE_ICONS};
 use super::{req, Out, PCtx, PEv, Panel, PanelId, SkinHook};
 use crate::screens::Screen;
+use crate::store::{format_value, law, step_value, LawItem, Store};
 
 /// What the enhanced screens draw with, loaded once from the classic screens' art.
 pub struct EnhArt {
@@ -95,6 +101,61 @@ impl EnhArt {
         };
         ehud::sheet(&v, &d).draw(&self.kit(dress), &self.fonts, q);
     }
+
+    /// The Enhanced HUD's quest card (questTracker.js, `.qtrack`).
+    pub fn draw_tracker(&self, q: &mut Quads, dress: Dress, (w, h): (f64, f64), t: &dfo_intent::Tracker) {
+        let v = View::new(w, h, dress, &self.fonts);
+        tracker_sheet(&v, t).draw(&self.kit(dress), &self.fonts, q);
+    }
+}
+
+/// `.qtrack`: a 260 px card 8 px off the right edge and 92 px down, its words right-aligned on a plate that fades in
+/// from the left, a brass rule on its right: the title (gold for a main quest, a diamond when tracked), the opening,
+/// where it points, its note and the time left.
+fn tracker_sheet(v: &View, t: &dfo_intent::Tracker) -> Sheet<()> {
+    use dfo_ui_enhanced::sheet::{Align, Face};
+    use dfo_ui_enhanced::tones::c;
+    let k = v.kit();
+    let (card_w, right, top) = (260.0f64.min(v.w - 16.0), v.w - 8.0, 92.0);
+    let text_w = card_w - 18.0 - 10.0 - 3.0;
+    let x = right - 3.0 - 10.0;
+    let title_ink = k.tinted(c(if t.main { "#e8c170" } else { "#e9e4d9" }));
+    let mut lines: Vec<(String, Face, dfo_ui_enhanced::kit::Ink)> = Vec::new();
+    let title = if t.pinned { format!("\u{25c6} {}", t.title) } else { t.title.clone() };
+    lines.extend(v.measure.wrap(Face::Body, &title, text_w).into_iter().map(|l| (l, Face::Body, title_ink)));
+    let rows = [
+        (t.opening.clone(), "#cdc3a7"),
+        ((!t.place.is_empty()).then(|| format!("\u{25c8} {}", t.place)).unwrap_or_default(), "#d6b36b"),
+        (t.note.clone(), "#b0a993"),
+        (t.time.clone(), if t.urgent { "rgb(243,239,44)" } else { "#c5bda2" }),
+    ];
+    for (text, ink) in rows.iter().filter(|(text, _)| !text.is_empty()) {
+        let ink = k.tinted(c(ink));
+        lines.extend(v.measure.wrap(Face::Small, text, text_w).into_iter().map(|l| (l, Face::Small, ink)));
+    }
+    let mut s = Sheet::new();
+    if t.title.is_empty() {
+        return s;
+    }
+    let card_h = 5.0 + lines.iter().map(|(_, f, _)| v.measure.line_h(*f) + 2.0).sum::<f64>() + 6.0;
+    let left = right - card_w;
+    // The plate's gradient: clear at the left edge, 0.82 from a third in.
+    let fade = card_w * 0.32;
+    for i in 0..8 {
+        let a = 0.82 * (i as f64 + 0.5) / 8.0;
+        s.fill(
+            dfo_ui_enhanced::kit::Rect::new(left + fade * i as f64 / 8.0, top, fade / 8.0, card_h),
+            [0.04, 0.05, 0.07, a],
+        );
+    }
+    s.fill(dfo_ui_enhanced::kit::Rect::new(left + fade, top, card_w - fade - 3.0, card_h), [0.04, 0.05, 0.07, 0.82]);
+    s.fill(dfo_ui_enhanced::kit::Rect::new(right - 3.0, top, 3.0, card_h), c("rgba(192,138,62,0.75)"));
+    let mut y = top + 5.0;
+    for (text, face, ink) in lines {
+        s.text(x, y, text, face, ink, Align::Right);
+        y += v.measure.line_h(face) + 2.0;
+    }
+    s
 }
 
 /// The few item pictures the samples hand out (the offline character's), and ICON00I0's spell squares.
@@ -261,7 +322,7 @@ impl EnhPanel {
 
     fn build(&self, v: &View, c: &PCtx, art: &EnhArt) -> Sheet<Hit> {
         let p = c.player;
-        let icon = |i: &Item| c.icons.get(&i.icon).copied().flatten().map(|a: Art| a.tex);
+        let icon = |i: &Item| c.icons.get(&i.icon).copied().flatten();
         match &self.kind {
             Kind::Shot(name) => samples::shot(name, v, &art.shots).unwrap_or_default().map(Hit::Ask),
             Kind::Menu(d) => enhanced_menu::sheet(v, d).map(Hit::Menu),
@@ -292,7 +353,9 @@ impl EnhPanel {
                 Out::Send(Intent::Ui(a))
             }
             (_, Hit::Ask(i)) => Out::Send(i),
-            (Kind::Menu(d), Hit::Menu(r)) => menu_act(d, r, c.dress.skin).unwrap_or_else(|r| Out::Send(self.ask(&r))),
+            (Kind::Menu(d), Hit::Menu(r)) => {
+                menu_act(d, r, c.dress.skin, c.store).unwrap_or_else(|r| Out::Send(self.ask(&r)))
+            }
             (Kind::Pack { tab, picked, .. }, Hit::Pack(r)) => match r {
                 InventoryRequest::Close | InventoryRequest::Outside => Out::Close,
                 InventoryRequest::Tab(t) => {
@@ -408,8 +471,21 @@ impl EnhPanel {
     }
 
     fn wheel(&mut self, dy: f64, v: &View, c: &PCtx) {
+        // The talk's topic list publishes its own end with its scroll hit.
+        let topics_max = self.last.hits().into_iter().find_map(|(_, h)| match h {
+            Hit::Talk(TalkRequest::ScrollTopics(m)) => Some(m),
+            _ => None,
+        });
         match &mut self.kind {
-            Kind::Menu(d) => d.scroll = (d.scroll + dy).max(0.0),
+            Kind::Menu(d) => {
+                // The menu's panes keep no length: a turn down stands only while it brings a new line into view.
+                let old = d.scroll;
+                let before = enhanced_menu::sheet(v, d);
+                d.scroll = (old + dy).max(0.0);
+                if dy > 0.0 && !shows_more(&before.words(), &enhanced_menu::sheet(v, d).words()) {
+                    d.scroll = old;
+                }
+            }
             Kind::Pack { tab, picked, scroll } => {
                 let icon = |_: &Item| None;
                 let max = inventory::scroll_max(v, &pack(c.player, *tab, *picked, *scroll, &icon));
@@ -421,23 +497,25 @@ impl EnhPanel {
                 scroll[0] = (scroll[0] + dy).clamp(0.0, max[0]);
                 scroll[1] = (scroll[1] + dy).clamp(0.0, max[1]);
             }
-            Kind::Talk(ui) => ui.topics_scroll = (ui.topics_scroll + dy).max(0.0),
+            Kind::Talk(ui) => ui.topics_scroll = (ui.topics_scroll + dy).clamp(0.0, topics_max.unwrap_or(0.0)),
             _ => {}
         }
     }
 }
 
-/// The menu's own presses (its pages, its tabs, the UI card's browse), the skin and colour choices as prefs, and
-/// Resume as the window's close; Err hands a press on to the world.
-fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin) -> Result<Out, MenuRequest> {
+fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Result<Out, MenuRequest> {
+    let s = &mut d.settings;
     match r {
         MenuRequest::Go(s) => d.section = s,
         MenuRequest::Level(l) => d.home_level = l,
         MenuRequest::PauseTab(t) => d.pause_tab = t,
         MenuRequest::Sys(s) => d.sys = s,
-        MenuRequest::Category(i) => d.settings.category = i,
+        MenuRequest::Category(i) => {
+            (s.category, s.scroll, d.scroll) = (i, 0.0, 0.0);
+            pick_row(s, None);
+        }
         MenuRequest::ConfirmNo => d.confirm = None,
-        MenuRequest::CloseSheet => d.settings.sheet_open = false,
+        MenuRequest::CloseSheet => s.sheet_open = false,
         MenuRequest::Inside => {}
         MenuRequest::Resume | MenuRequest::Outside => return Ok(Out::Close),
         MenuRequest::Browse { panel, delta } if panel == "ui" => {
@@ -450,20 +528,38 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin) -> Result<Out, MenuReq
             return Ok(Out::Pref("UI/Skin", s.token().into()));
         }
         MenuRequest::SetPlusTheme(id) => return Ok(Out::Pref("UI/PlusTheme", id.into())),
-        // The settings rows are the player's own store, never the world's: the classic settings screen edits it.
-        // shortcut: the enhanced rows are not bound to the store, so a press opens the classic screen; upgrade when
-        // MenuData's settings are filled from and written to `Store`.
+        // The settings rows are the player's own store, never the world's.
+        MenuRequest::Pick(key) => pick_row(s, Some(&key)),
+        MenuRequest::Filter(id) => {
+            s.filter = OPT_FILTERS.iter().position(|f| f.0 == id).unwrap_or(0);
+            pick_row(s, None);
+        }
+        MenuRequest::SetSegment { key, at } => return Ok(segment_pref(&key, at, store).map_or(Out::None, pref)),
+        MenuRequest::Step { key, delta } => {
+            let next = law(&key).and_then(|l| Some((l.key.as_str(), step_value(l, store.raw(l), delta, false)?)));
+            return Ok(next.map_or(Out::None, pref));
+        }
+        MenuRequest::ResetAll | MenuRequest::RestoreTab => {
+            let tab = (r == MenuRequest::RestoreTab).then(|| s.category);
+            let (title, body, yes) = match tab {
+                Some(_) => (RESTORE_TAB, "Every option on this tab goes back to its default.", "Restore"),
+                None => (RESET_ALL, "Every option goes back to its default.", "Reset"),
+            };
+            d.confirm = Some(Confirm { title: title.into(), body: body.into(), yes: yes.into() });
+        }
+        MenuRequest::ConfirmYes
+            if d.confirm.as_ref().is_some_and(|c| [RESET_ALL, RESTORE_TAB].contains(&&*c.title)) =>
+        {
+            let tab = (d.confirm.take().is_some_and(|c| c.title == RESTORE_TAB)).then_some(s.category);
+            return Ok(Out::Prefs(defaults(tab)));
+        }
+        // shortcut: search typing, All off with its Restore, a row's own door (an open row) and the bindings are the
+        // classic settings screen's; upgrade when the menu takes typed text and the Features tiles' classic segments.
         MenuRequest::CategoryCard
-        | MenuRequest::Filter(_)
         | MenuRequest::Search
-        | MenuRequest::Pick(_)
-        | MenuRequest::SetSegment { .. }
-        | MenuRequest::Step { .. }
         | MenuRequest::RowAct(_)
         | MenuRequest::AllOff
         | MenuRequest::Restore
-        | MenuRequest::ResetAll
-        | MenuRequest::RestoreTab
         | MenuRequest::Controls(_)
         | MenuRequest::UseLook { .. }
         | MenuRequest::PlusCursor(_)
@@ -474,6 +570,134 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin) -> Result<Out, MenuReq
     Ok(Out::None)
 }
 
+/// `after` shows a line `before` did not (counting repeats).
+fn shows_more(before: &[&str], after: &[&str]) -> bool {
+    let mut left = before.to_vec();
+    after.iter().any(|w| match left.iter().position(|b| b == w) {
+        Some(i) => {
+            left.swap_remove(i);
+            false
+        }
+        None => true,
+    })
+}
+
+const RESET_ALL: &str = "Reset Everything";
+const RESTORE_TAB: &str = "Restore Tab Defaults";
+
+fn pref((key, value): (&'static str, String)) -> Out {
+    Out::Pref(key, value)
+}
+
+/// Mark the picked row (its help fills the side pane), or none.
+fn pick_row(s: &mut SettingsData, key: Option<&str>) {
+    for r in s.sections.iter_mut().flat_map(|s| s.rows.iter_mut()) {
+        r.picked = Some(r.key.as_str()) == key;
+    }
+}
+
+/// Every row of one tab (or of all) back to its default.
+fn defaults(tab: Option<usize>) -> Vec<(&'static str, String)> {
+    let tabs = CATEGORIES.iter().enumerate().filter(|(n, _)| tab.is_none_or(|t| t == *n));
+    let items = tabs.flat_map(|(_, t)| t.sections.iter().flat_map(|s| s.items.iter()));
+    items.filter_map(|i| law(i)).filter(|l| l.kind != "open").map(|l| (l.key.as_str(), l.default.clone())).collect()
+}
+
+/// The words a row's bar reads, and which it stands at; None for a row with no bar.
+fn segments(l: &LawItem, raw: &str) -> Option<(Vec<String>, usize)> {
+    let labels: Vec<String> = match l.kind.as_str() {
+        "switch" => vec!["Off".into(), "On".into()],
+        "enum" if l.words.is_empty() => l.values.clone(),
+        "enum" => l.words.clone(),
+        _ => return None,
+    };
+    let now = format_value(l, raw);
+    let at = labels.iter().position(|w| *w == now).unwrap_or(0);
+    Some((labels, at))
+}
+
+/// The stored value a press on segment `at` of row `item` sets (settingsLaw.js's encode), when it moves.
+fn segment_pref(item: &str, at: usize, store: &Store) -> Option<(&'static str, String)> {
+    let l = law(item)?;
+    let raw = store.raw(l);
+    let (labels, now) = segments(l, raw)?;
+    if at == now || at >= labels.len() {
+        return None;
+    }
+    let value = match l.kind.as_str() {
+        "switch" => step_value(l, raw, 1, false)?,
+        _ if l.encode == "index" => at.to_string(),
+        _ => l.values.get(at)?.clone(),
+    };
+    Some((l.key.as_str(), value))
+}
+
+/// One settings row from the law and the store: its kind tags by its source, its control by the law's kind.
+fn setting_row(item: &str, store: &Store) -> Option<SettingRow> {
+    let l = law(item)?;
+    let raw = store.raw(l);
+    let kinds = match item.split_once(':').map(|p| p.0) {
+        Some("feat" | "port") => vec![RowKind::Enhanced],
+        Some("mod") => vec![RowKind::Mod],
+        None if item.contains('/') => vec![RowKind::Classic],
+        _ => Vec::new(),
+    };
+    let (value, locked) = match (segments(l, raw), l.kind.as_str()) {
+        (Some((labels, at)), _) => (RowValue::Bar { labels, at }, false),
+        (None, "number") => (RowValue::Step(format_value(l, raw)), false),
+        (None, "colour" | "text") => (RowValue::Value(format_value(l, raw)), false),
+        (None, "open") => (RowValue::Action("Open".into()), false),
+        _ => (RowValue::Value(if l.readout.is_empty() { "not here".into() } else { l.readout.clone() }), true),
+    };
+    let name = store.label(item);
+    Some(SettingRow { key: item.into(), name, note: None, kinds, value, locked, picked: false })
+}
+
+/// The Settings screen from the player's store (settingsMap.js's tabs, settingsLaw.js's words), keeping the tab, the
+/// filter and the picked row.
+fn bind_settings(s: &mut SettingsData, store: &Store) {
+    let picked = s.sections.iter().flat_map(|s| &s.rows).find(|r| r.picked).map(|r| r.key.clone());
+    let changed = |i: &str| law(i).is_some_and(|l| l.kind != "open" && store.raw(l) != l.default);
+    let filter = OPT_FILTERS.get(s.filter).map_or("all", |f| f.0);
+    let shown = |r: &SettingRow| match filter {
+        "all" => true,
+        "changed" => changed(&r.key),
+        "enhanced" => r.kinds.contains(&RowKind::Enhanced),
+        "mod" => r.kinds.contains(&RowKind::Mod),
+        _ => r.kinds.contains(&RowKind::Classic),
+    };
+    s.categories = CATEGORIES
+        .iter()
+        .map(|t| (t.id.into(), t.title.into(), t.sections.iter().map(|s| s.items.len() as u32).sum()))
+        .collect();
+    s.category = s.category.min(CATEGORIES.len() - 1);
+    let tab = &CATEGORIES[s.category];
+    s.sections = tab
+        .sections
+        .iter()
+        .map(|sec| SettingsSection {
+            title: sec.title.into(),
+            rows: sec.items.iter().filter_map(|i| setting_row(i, store)).filter(|r| shown(r)).collect(),
+        })
+        .filter(|sec| !sec.rows.is_empty())
+        .collect();
+    let all = CATEGORIES.iter().flat_map(|t| t.sections.iter().flat_map(|s| s.items.iter()));
+    s.changed = all.filter(|i| changed(i)).count() as u32;
+    pick_row(s, picked.as_deref());
+    s.detail = match picked.as_deref().filter(|k| law(k).is_some()) {
+        Some(k) => Detail::Help { title: store.label(k), lines: vec![store.help(k)] },
+        None => {
+            let items = || tab.sections.iter().flat_map(|s| s.items.iter());
+            let options = items().count() as u32;
+            Detail::Category {
+                title: tab.title.into(),
+                options,
+                changed: items().filter(|i| changed(i)).count() as u32,
+            }
+        }
+    };
+}
+
 impl Panel for EnhPanel {
     fn id(&self) -> PanelId {
         self.id
@@ -481,6 +705,26 @@ impl Panel for EnhPanel {
 
     fn world_screen(&self) -> Option<Screen> {
         self.twin_screen()
+    }
+
+    fn quick_act(&mut self, x: f64, y: f64, c: &PCtx) -> Option<Out> {
+        let Kind::Pack { picked, .. } = &mut self.kind else { return None };
+        let Some(Hit::Pack(InventoryRequest::Pick { id, .. })) = self.last.hit_at(x, y) else { return None };
+        let item = c.player.items.iter().find(|i| i.id == id)?;
+        *picked = None;
+        Some(Out::Send(primary_act(item)))
+    }
+
+    fn twin(&self) -> Option<Screen> {
+        match self.kind {
+            _ if self.id != PanelId::Enhanced => None,
+            Kind::Menu(_) => Some(Screen::Pause),
+            Kind::Pack { .. } => Some(Screen::Inventory),
+            Kind::Sheet(_) => Some(Screen::Sheet),
+            Kind::Book { .. } => Some(Screen::Spellbook),
+            Kind::Shot(_) => None,
+            _ => self.twin_screen(),
+        }
     }
 
     fn targets(&self) -> Vec<[f64; 4]> {
@@ -519,6 +763,9 @@ impl Panel for EnhPanel {
 
     fn draw(&mut self, q: &mut Quads, c: &PCtx, _up: &mut dyn FnMut(&UiImage) -> TexId) {
         let Some(art) = c.enh else { return };
+        if let Kind::Menu(d) = &mut self.kind {
+            bind_settings(&mut d.settings, c.store);
+        }
         let v = View { pointer: self.pointer, ..View::new(c.w, c.h, c.dress, &art.fonts) };
         self.last = self.build(&v, c, art);
         self.last.draw(&art.kit(c.dress), &art.fonts, q);
@@ -526,14 +773,30 @@ impl Panel for EnhPanel {
 }
 
 /// The pack's four pages, as the trade's (`TAB_LABEL`), by [`Item::tab`].
-fn line(i: &Item, icon: &dyn Fn(&Item) -> Option<TexId>) -> ItemLine {
+fn line(i: &Item, icon: &dyn Fn(&Item) -> Option<Art>) -> ItemLine {
     ItemLine {
         id: i.id,
         name: i.name.clone(),
-        icon: icon(i),
+        icon: icon(i).map(|a| a.tex),
+        icon_size: icon(i).map(|a| (a.w, a.h)),
         stack: (i.stack > 1).then_some(i.stack),
         weight: i.weight as f64,
         ..ItemLine::default()
+    }
+}
+
+/// A piece the body can wear: one the paper doll draws, or one on the Weapons & Armor or Magic Items page.
+// shortcut: Item carries no equip slot for a carried piece; upgrade when the world sends one (localPrimaryAct reads it).
+fn wearable(i: &Item) -> bool {
+    i.look.is_some() || i.tab <= 1
+}
+
+/// `localPrimaryAct` as the pad's X takes it: a worn piece comes off, a wearable one goes on, anything else is used.
+fn primary_act(i: &Item) -> Intent {
+    match (i.worn.is_some(), wearable(i)) {
+        (true, _) => Intent::Unequip { item: i.id },
+        (false, true) => Intent::Equip { item: i.id },
+        _ => Intent::UseItem { item: i.id },
     }
 }
 
@@ -544,7 +807,7 @@ fn pack(
     tab: usize,
     picked: Option<u64>,
     scroll: [f64; 2],
-    icon: &dyn Fn(&Item) -> Option<TexId>,
+    icon: &dyn Fn(&Item) -> Option<Art>,
 ) -> InventoryData {
     let label = |slot: u8| SLOT_MAP.iter().find(|m| m.0 == slot as i32).map(|m| m.3);
     let mut panels: Vec<(&'static str, WornPanel)> = Vec::new();
@@ -570,8 +833,10 @@ fn pack(
     let card = picked.and_then(|id| p.items.iter().find(|i| i.id == id)).map(|i| {
         let acts: &[(&str, ItemAct)] = if i.worn.is_some() {
             &[("Take off", ItemAct::TakeOff), ("Use", ItemAct::Use)]
-        } else {
+        } else if wearable(i) {
             &[("Wear", ItemAct::Wear), ("Use", ItemAct::Use), ("Drop", ItemAct::Drop)]
+        } else {
+            &[("Use", ItemAct::Use), ("Drop", ItemAct::Drop)]
         };
         let acts = acts
             .iter()
@@ -579,7 +844,11 @@ fn pack(
             .map(|(n, (l, a))| CardAct { label: l.to_string(), act: *a, primary: n == 0, on: false, disabled: false })
             .collect();
         let stats = vec![("Weight".into(), format!("{:.2} kg", i.weight))];
-        (i.id, Side::Local, ItemCard { line: line(i, icon), big: icon(i), stats, acts, ..ItemCard::default() })
+        (
+            i.id,
+            Side::Local,
+            ItemCard { line: line(i, icon), big: icon(i).map(|a| a.tex), stats, acts, ..ItemCard::default() },
+        )
     });
     InventoryData {
         owner: Some(p.name.clone()),
@@ -739,7 +1008,7 @@ fn counter(
     tab: usize,
     picked: Option<(u64, bool)>,
     scroll: [f64; 2],
-    icon: &dyn Fn(&Item) -> Option<TexId>,
+    icon: &dyn Fn(&Item) -> Option<Art>,
 ) -> TradeData {
     let t = p.trade.clone().unwrap_or_default();
     let row = |i: &Item| TradeRow { line: line(i, icon), price: None, repair: None };
@@ -841,17 +1110,21 @@ mod tests {
     fn the_overhauls_pane_stores_the_skin_and_the_colour() {
         let mut d = samples::menu::data(Mode::Pause, Section::Home);
         assert_eq!(
-            menu_act(&mut d, MenuRequest::SetSkin(Skin::Classic), Skin::EnhancedPlus),
+            menu_act(&mut d, MenuRequest::SetSkin(Skin::Classic), Skin::EnhancedPlus, &Store::default()),
             Ok(Out::Pref("UI/Skin", "classic".into()))
         );
         assert_eq!(
-            menu_act(&mut d, MenuRequest::SetPlusTheme("ember"), Skin::EnhancedPlus),
+            menu_act(&mut d, MenuRequest::SetPlusTheme("ember"), Skin::EnhancedPlus, &Store::default()),
             Ok(Out::Pref("UI/PlusTheme", "ember".into()))
         );
-        menu_act(&mut d, MenuRequest::Browse { panel: "ui".into(), delta: 1 }, Skin::EnhancedPlus).unwrap();
+        menu_act(&mut d, MenuRequest::Browse { panel: "ui".into(), delta: 1 }, Skin::EnhancedPlus, &Store::default())
+            .unwrap();
         assert_eq!(d.overhauls.ui_at, Some(0), "browsing past the last look wraps");
-        assert_eq!(menu_act(&mut d, MenuRequest::Resume, Skin::Enhanced), Ok(Out::Close));
-        assert!(menu_act(&mut d, MenuRequest::OpenShop, Skin::Enhanced).is_err(), "the world's press goes on");
+        assert_eq!(menu_act(&mut d, MenuRequest::Resume, Skin::Enhanced, &Store::default()), Ok(Out::Close));
+        assert!(
+            menu_act(&mut d, MenuRequest::OpenShop, Skin::Enhanced, &Store::default()).is_err(),
+            "the world's press goes on"
+        );
     }
 
     #[test]

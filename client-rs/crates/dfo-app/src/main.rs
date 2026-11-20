@@ -204,7 +204,9 @@ fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::e
         client.frame(&gpu, 1.0 / 60.0)?;
     }
     client.settle_ground(&gpu);
-    if let Some(screen) = args.screen {
+    // Under the Enhanced skins the map keys' screens are the held map (heldMapWorn), not the classic windows.
+    let held = args.screen.and_then(|s| client.held_map(s));
+    if let Some(screen) = args.screen.filter(|_| held.is_none()) {
         show(&gpu, &mut client, screen)?;
         // Under the Enhanced skins the screen hands over to its twin, as it does in play.
         client.twins();
@@ -212,10 +214,11 @@ fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::e
     if let Some(name) = &args.enh_shot {
         client.panels.mount(Box::new(panels::enh::EnhPanel::shot(name)));
     }
-    if args.panel.is_some() || args.hud_layers || args.enh_shot.is_some() {
+    let panel = args.panel.or(held);
+    if panel.is_some() || args.hud_layers || args.enh_shot.is_some() {
         client.sample_feed(&gpu);
         let player = Ctx::of(&*client.source).player.clone();
-        if let Some(id) = args.panel {
+        if let Some(id) = panel {
             let skin = client.skin();
             if !client.panels.open(id, skin, &player) {
                 return Err(format!("the {} window did not open (its sample needs ARENA2)", id.name()).into());
