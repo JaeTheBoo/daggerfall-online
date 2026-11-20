@@ -17,9 +17,21 @@
 #![allow(clippy::neg_cmp_op_on_partial_ord, clippy::manual_range_contains)]
 
 pub mod automap;
+pub mod faction_standing;
+pub mod guild_arms;
+pub mod guild_book;
+pub mod guild_hall_reveal;
 pub mod guild_law;
+pub mod guild_powers;
 pub mod guild_rank;
+pub mod guild_service_actions;
+pub mod guild_service_flow;
+pub mod guild_services;
 pub mod guild_shop;
+pub mod guild_stock;
+pub mod guild_vault;
+pub mod guild_words;
+pub mod guilds;
 pub mod jstext;
 pub mod lw_beyond_ways;
 pub mod lw_census;
@@ -45,6 +57,7 @@ pub mod lw_ways;
 pub mod party_map;
 pub mod party_scale;
 pub mod regard;
+pub mod root_collation;
 pub mod social;
 pub mod talk;
 pub mod talk_buildings;
