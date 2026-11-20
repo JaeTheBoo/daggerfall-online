@@ -9,6 +9,7 @@
 //! draw over the world every frame no window covers it ([`hud`]). Gamepads and touch feed the same requests
 //! ([`pads`]).
 
+pub mod enh;
 pub mod feed;
 pub mod heldmap;
 pub mod hud;
@@ -116,6 +117,8 @@ panel_ids! {
     PoiReview = "poireview",
     PoiHistory = "poihistory",
     PoiUv = "poiuv",
+    Overhauls = "overhauls",
+    Enhanced = "enh",
 }
 
 /// What a window reads while it answers or draws.
@@ -131,6 +134,50 @@ pub struct PCtx<'a> {
     pub now: f64,
     pub shift: bool,
     pub skin: Skin,
+    /// The skin and Plus colour drawn now.
+    pub dress: dfo_ui_enhanced::skin::Dress,
+    /// The enhanced screens' faces and kit, once the first draw has loaded them.
+    pub enh: Option<&'a enh::EnhArt>,
+    /// Item pictures by TEXTURE key, loaded for the player's pieces before each draw.
+    pub icons: &'a enh::Icons,
+    /// The world's vitals (the character sheet's bars).
+    pub vitals: dfo_intent::Hud,
+    /// The player's composed paper doll (the pack's figure).
+    pub doll: Option<TexId>,
+}
+
+impl<'a> PCtx<'a> {
+    /// A context with no art, for tests.
+    #[cfg(test)]
+    pub fn bare(
+        feed: &'a Feed,
+        player: &'a Player,
+        icons: &'a enh::Icons,
+        dress: dfo_ui_enhanced::skin::Dress,
+    ) -> Self {
+        static FONT: std::sync::LazyLock<Font> = std::sync::LazyLock::new(|| Font {
+            fnt: dfo_assets::fnt::FntFile { fixed_width: 8, fixed_height: 8, glyphs: Vec::new() },
+            tex: TexId(0),
+        });
+        static BOXES: std::sync::LazyLock<dfo_ui::msgbox::MsgBoxArt> =
+            std::sync::LazyLock::new(|| dfo_ui::msgbox::MsgBoxArt { slices: Vec::new(), buttons: Vec::new() });
+        PCtx {
+            feed,
+            player,
+            font: &FONT,
+            boxes: &BOXES,
+            w: 960.0,
+            h: 600.0,
+            now: 0.0,
+            shift: false,
+            skin: dress.skin,
+            dress,
+            enh: None,
+            icons,
+            vitals: dfo_intent::Hud::default(),
+            doll: None,
+        }
+    }
 }
 
 /// One input as a window takes it: `v` the native 320x200 point (None off the frame), `x`, `y` the window's pixels.
@@ -199,6 +246,8 @@ pub enum Out {
         tag: &'static str,
         rows: Vec<String>,
     },
+    /// Store a player's choice (`UI/Skin`, `UI/PlusTheme`): it is in force from the next frame.
+    Pref(&'static str, String),
 }
 
 /// One DFO window up.
@@ -211,6 +260,14 @@ pub trait Panel {
     fn draw(&mut self, q: &mut Quads, c: &PCtx, up: &mut dyn FnMut(&UiImage) -> TexId);
     fn answered(&mut self, _tag: &'static str, _text: String, _c: &PCtx) -> Out {
         Out::None
+    }
+    /// The classic world screen this window stands for (an Enhanced twin), which closes it when the world ends it.
+    fn world_screen(&self) -> Option<Screen> {
+        None
+    }
+    /// The controls' rects, window pixels: the pad's focus steps and its cursor's pull.
+    fn targets(&self) -> Vec<[f64; 4]> {
+        Vec::new()
     }
 }
 
@@ -226,8 +283,13 @@ pub fn arena2_palette() -> Option<dfo_assets::palette::DfPalette> {
 
 /// A PNG as RGBA.
 pub fn decode_png(path: &std::path::Path) -> Result<UiImage, String> {
-    let file = std::fs::File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
-    let mut dec = png::Decoder::new(std::io::BufReader::new(file));
+    let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    decode_png_bytes(&bytes).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+/// PNG bytes as RGBA.
+pub fn decode_png_bytes(bytes: &[u8]) -> Result<UiImage, String> {
+    let mut dec = png::Decoder::new(std::io::Cursor::new(bytes));
     dec.set_transformations(png::Transformations::EXPAND | png::Transformations::ALPHA);
     let mut r = dec.read_info().map_err(|e| e.to_string())?;
     let mut buf = vec![0; r.output_buffer_size().ok_or("png size")?];
@@ -237,7 +299,7 @@ pub fn decode_png(path: &std::path::Path) -> Result<UiImage, String> {
         png::ColorType::Rgb => {
             buf[..info.buffer_size()].chunks_exact(3).flat_map(|p| [p[0], p[1], p[2], 255]).collect()
         }
-        t => return Err(format!("{}: colour type {t:?}", path.display())),
+        t => return Err(format!("colour type {t:?}")),
     };
     Ok(UiImage { width: info.width, height: info.height, rgba })
 }
@@ -299,7 +361,7 @@ fn unquote(a: &str) -> String {
 
 /// A [`PCtx`] over the host's own fields (a macro, so the host's other fields stay free to borrow).
 macro_rules! ctx {
-    ($s:ident, $player:expr, $font:expr, $boxes:expr, $skin:expr) => {
+    ($s:ident, $player:expr, $font:expr, $boxes:expr, $skin:expr, $icons:expr, $doll:expr) => {
         PCtx {
             feed: &$s.feed,
             player: $player,
@@ -310,6 +372,11 @@ macro_rules! ctx {
             now: $s.clock,
             shift: $s.shift,
             skin: $skin,
+            dress: dfo_ui_enhanced::skin::Dress::new($skin, Some(&$s.theme)),
+            enh: $s.enh.as_ref(),
+            icons: $icons,
+            vitals: $s.vitals,
+            doll: $doll,
         }
     };
 }
@@ -336,6 +403,16 @@ pub struct Panels {
     clock: f64,
     /// A Shift key is down (the typed character's case).
     pub shift: bool,
+    /// The enhanced screens' art, loaded at the first draw.
+    enh: Option<enh::EnhArt>,
+    /// The stored Plus colour (`UI/PlusTheme`), the world's vitals and the heading (0..1), set by the host each frame.
+    pub theme: String,
+    pub vitals: dfo_intent::Hud,
+    pub heading: f64,
+    /// The choices a window stored ([`Out::Pref`]), for the host's store.
+    pub prefs: Vec<(&'static str, String)>,
+    /// The pad's cursor, window pixels, while the pad shows it.
+    pub pad_cursor: Option<(f64, f64)>,
 }
 
 impl Default for Panels {
@@ -349,7 +426,7 @@ impl Panels {
         Panels {
             open: None,
             feed,
-            hook: None,
+            hook: Some(Box::new(enh::EnhHook)),
             intents: Vec::new(),
             classic: None,
             layers: hud::Layers::default(),
@@ -362,6 +439,12 @@ impl Panels {
             size: (1.0, 1.0),
             clock: 0.0,
             shift: false,
+            enh: None,
+            theme: String::new(),
+            vitals: dfo_intent::Hud::default(),
+            heading: 0.0,
+            prefs: Vec::new(),
+            pad_cursor: None,
         }
     }
 
@@ -371,6 +454,27 @@ impl Panels {
 
     pub fn shown(&self) -> Option<PanelId> {
         self.open.as_ref().map(|p| p.id())
+    }
+
+    /// The classic world screen the window up stands for, if it is an Enhanced twin.
+    pub fn twin_world(&self) -> Option<Screen> {
+        self.open.as_ref().and_then(|p| p.world_screen())
+    }
+
+    /// The controls of the window up (the pad's focus and pull).
+    pub fn targets(&self) -> Vec<[f64; 4]> {
+        self.open.as_ref().map(|p| p.targets()).unwrap_or_default()
+    }
+
+    /// Put `p` up over nothing else (an Enhanced twin, a sample screen).
+    pub fn mount(&mut self, p: Box<dyn Panel>) {
+        self.drop_open();
+        self.open = Some(p);
+    }
+
+    /// Take the window up away with no word to the world (its world screen ended).
+    pub fn drop_quiet(&mut self) {
+        self.drop_open();
     }
 
     /// Open `id` over nothing else; false when the feed has no state for it. The skin hook's own window wins.
@@ -488,7 +592,7 @@ impl Panels {
                 if let (Some(at), Some(text)) = (at, text) {
                     let (_, tag) = self.asks.remove(at);
                     let out = {
-                        let c = ctx!(self, player, art.font(), &art.boxes, skin);
+                        let c = ctx!(self, player, art.font(), &art.boxes, skin, &art.icons, art.doll);
                         let mut p = self.open.take().expect("a window is up");
                         let out = p.answered(tag, text, &c);
                         self.open = Some(p);
@@ -500,10 +604,10 @@ impl Panels {
             return true;
         }
         let out = if self.shown() == Some(PanelId::Chat) {
-            let c = ctx!(self, player, art.font(), &art.boxes, skin);
+            let c = ctx!(self, player, art.font(), &art.boxes, skin, &art.icons, art.doll);
             social::chat_input(&mut self.layers.chat, ev, &c)
         } else {
-            let c = ctx!(self, player, art.font(), &art.boxes, skin);
+            let c = ctx!(self, player, art.font(), &art.boxes, skin, &art.icons, art.doll);
             let mut p = self.open.take().expect("a window is up");
             let out = p.input(ev, &c);
             self.open = Some(p);
@@ -536,6 +640,7 @@ impl Panels {
                 self.classic = Some(s);
             }
             Out::Field { tag, label, value } => self.ask(tag, label, value),
+            Out::Pref(key, value) => self.prefs.push((key, value)),
             Out::Confirm { tag, rows } => {
                 self.next_box += 1;
                 let rows = rows.into_iter().map(BoxRow::centred).collect();
@@ -559,7 +664,7 @@ impl Panels {
         let Some(art) = art else { return };
         if self.open.is_some() {
             let out = {
-                let c = ctx!(self, player, art.font(), &art.boxes, skin);
+                let c = ctx!(self, player, art.font(), &art.boxes, skin, &art.icons, art.doll);
                 let mut p = self.open.take().expect("a window is up");
                 let out = p.frame(dt, &c);
                 self.open = Some(p);
@@ -589,18 +694,36 @@ impl Panels {
     ) {
         self.size = (w as f64, h as f64);
         let mut q = Quads::new();
-        let crate::screenart::ScreenArt { ui, fonts, boxes, .. } = art;
+        let icons = player.items.iter().chain(player.trade.iter().flat_map(|t| &t.remote)).map(|i| i.icon);
+        art.load_icons(gpu, icons);
+        if self.open.is_some() {
+            // Composed once per look (the pack's figure).
+            art.update_doll(gpu, player);
+        }
+        if self.enh.is_none() {
+            let (items, spells) = enh::sample_art(art, gpu);
+            let ui = &mut art.ui;
+            self.enh =
+                Some(enh::EnhArt::load(&art.fonts, &mut |i| ui.upload(gpu, i.width, i.height, &i.rgba), items, spells));
+        }
+        let crate::screenart::ScreenArt { ui, fonts, boxes, icons, doll, .. } = art;
         let font = &fonts[3];
         let mut up = |img: &UiImage| ui.upload(gpu, img.width, img.height, &img.rgba);
         let mut open = self.open.take();
         {
-            let c = ctx!(self, player, font, boxes, skin);
+            let c = ctx!(self, player, font, boxes, skin, icons, *doll);
             // The open chat is the layers' own panel: the HUD stays under it, as the JS chat leaves the world up.
             if hud && open.as_ref().is_none_or(|p| p.id() == PanelId::Chat) {
+                if let Some(e) = c.enh.filter(|_| skin.is_enhanced()) {
+                    e.draw_hud(&mut q, c.dress, self.size, &self.vitals, self.heading);
+                }
                 self.layers.draw(&mut q, &c, &mut up);
             }
             if let Some(p) = open.as_mut() {
                 p.draw(&mut q, &c, &mut up);
+            }
+            if let (Some(e), Some(at)) = (c.enh, self.pad_cursor) {
+                e.draw_cursor(&mut q, c.dress, at, false);
             }
         }
         self.open = open;

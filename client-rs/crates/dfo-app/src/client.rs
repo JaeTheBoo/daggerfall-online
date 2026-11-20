@@ -21,11 +21,12 @@ use crate::audio::Audio;
 use crate::hud::HudLayer;
 use crate::input::Input;
 use crate::outdoor::{sea_y, sky_pick, Outdoor};
-use crate::panels::{PEv, Panels, Skin};
+use crate::panels::enh::EnhPanel;
+use crate::panels::{PEv, PanelId, Panels, Skin};
 use crate::places::{self, Kind, Loaded};
 use crate::rate::{Rate, HUD_STATUS_HZ, LIGHTS_HZ, MOBILES_HZ};
 use crate::screenart::ScreenArt;
-use crate::screens::{Ctx, Screens};
+use crate::screens::{Ctx, Screen, Screens};
 use crate::sprites::Sprites;
 use crate::world::{self, TextureData};
 
@@ -411,9 +412,12 @@ impl Client {
     pub fn draw(&mut self, gpu: &Gpu, target: &wgpu::TextureView, width: u32, height: u32) {
         self.cam.aspect = width as f32 / height.max(1) as f32;
         self.renderer.render(gpu, target, width, height, &self.cam, &self.lighting);
-        // The classic windows hide the HUD while they are up.
+        // The classic windows hide the HUD while they are up; under the Enhanced skins its bars are the enhanced HUD's.
+        let bars = !self.skin().is_enhanced();
         match &self.hud {
-            Some(h) if !self.screens.is_open() => h.draw(gpu, target, width, height),
+            Some(h) if !self.screens.is_open() && self.panels.shown().is_none_or(|p| p == PanelId::Chat) => {
+                h.draw(gpu, target, width, height, bars)
+            }
             _ => {}
         }
         let ctx = Ctx::of(&*self.source);
@@ -437,10 +441,44 @@ impl Client {
         self.panels.frame(dt, player, self.screens.art.as_ref(), skin);
         let covered = !free || self.panels.is_open();
         self.panels.layers.frame(dt, &mut self.panels.feed, covered);
+        let store = &mut self.screens.store;
+        for (key, value) in self.panels.prefs.drain(..) {
+            store.set(key, value);
+            store.save();
+        }
+        self.panels.theme = store.get("UI/PlusTheme", "").to_string();
+        self.panels.vitals = self.source.view().hud;
+        self.panels.heading = (self.cam.yaw as f64 / std::f64::consts::TAU).rem_euclid(1.0);
         // shortcut: the loot banners' fanfare and chime are synthesised in the JS; no DAGGER.SND id stands in yet.
         self.panels.layers.sounds.clear();
         if let Some(s) = self.panels.classic.take() {
             self.screens.open(s, &Ctx::of(&*self.source));
+        }
+    }
+
+    /// Under the Enhanced skins a classic screen with a twin hands over to it (the JS mounts the enhanced window in its
+    /// stead); a twin goes when the world ends what it stands for. The Overhauls row opens its pane.
+    pub fn twins(&mut self) {
+        let skin = self.skin();
+        let player = Ctx::of(&*self.source).player;
+        let ended = match self.panels.twin_world() {
+            Some(Screen::Talk) => player.talk.is_none(),
+            Some(Screen::Trade) => player.trade.is_none(),
+            Some(_) => player.shop.is_none(),
+            None => false,
+        };
+        if ended {
+            self.panels.drop_quiet();
+        }
+        if std::mem::take(&mut self.screens.overhauls) {
+            self.panels.open(crate::panels::PanelId::Overhauls, skin, player);
+        }
+        if !skin.is_enhanced() || self.panels.is_open() {
+            return;
+        }
+        if let Some(twin) = self.screens.shown().filter(|s| crate::panels::enh::twin_of(*s)).and_then(EnhPanel::twin) {
+            self.screens.hand_over();
+            self.panels.mount(Box::new(twin));
         }
     }
 
@@ -614,6 +652,7 @@ impl Client {
 
     /// A screen that opened (by a key, a talk or a book) lets go of every held game key, so the player stops.
     fn screens_up(&mut self) {
+        self.twins();
         let open = self.covered();
         if open && !self.screen_up {
             self.input.release_all();
@@ -626,7 +665,9 @@ impl Client {
         if self.panel_pointer(|v| PEv::Down { v, x, y, right }, x, y) {
             return true;
         }
-        self.screens.click(x, y, right, &Ctx::of(&*self.source))
+        let taken = self.screens.click(x, y, right, &Ctx::of(&*self.source));
+        self.screens_up();
+        taken
     }
 
     /// A mouse button for the game: its bound action.
@@ -710,7 +751,9 @@ mod tests {
         let ticks = Arc::new(Mutex::new(Vec::new()));
         let view = WorldView { place: start, ..WorldView::default() };
         let source = Recorder { view, ticks: Arc::clone(&ticks), then, player: Some(crate::offline::sample_player()) };
-        let c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(source), arena2, false, 1.0);
+        let mut c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(source), arena2, false, 1.0);
+        // These tests drive the classic screens; the Enhanced twins have their own.
+        c.skin_override = Some("classic".into());
         Some((gpu, c, ticks))
     }
 
@@ -845,6 +888,7 @@ mod tests {
         let Some(gpu) = Gpu::headless().ok() else { return };
         let source = crate::offline::OfflineViewer::new(None, None);
         let mut c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(source), Some(a), false, 1.0);
+        c.skin_override = Some("classic".into());
         c.frame(&gpu, 0.0).unwrap();
         c.key(winit::keyboard::KeyCode::KeyE, true, false);
         c.frame(&gpu, TICK).unwrap();
@@ -861,6 +905,35 @@ mod tests {
     }
 
     #[test]
+    fn under_the_enhanced_skins_the_screens_are_their_twins() {
+        use crate::panels::PanelId;
+        use winit::keyboard::KeyCode as K;
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let Some(gpu) = Gpu::headless().ok() else { return };
+        let source = crate::offline::OfflineViewer::new(None, None);
+        let mut c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(source), Some(a), false, 1.0);
+        c.skin_override = Some("enhanced".into());
+        c.frame(&gpu, 0.0).unwrap();
+        // The Inventory key opens the classic pack, which hands over to the enhanced one.
+        c.key(K::F6, true, false);
+        assert_eq!((c.screens.shown(), c.panels.shown()), (None, Some(PanelId::Enhanced)));
+        c.key(K::Escape, true, false);
+        assert!(!c.covered(), "Escape closes the twin");
+        // A talk the world opens is the enhanced talk until the world ends it; it does not open twice.
+        c.key(K::KeyE, true, false);
+        c.frame(&gpu, TICK).unwrap();
+        c.frame(&gpu, TICK).unwrap();
+        assert_eq!((c.screens.shown(), c.panels.twin_world()), (None, Some(Screen::Talk)));
+        c.key(K::Escape, true, false);
+        c.frame(&gpu, TICK).unwrap();
+        assert!(c.source.player().unwrap().talk.is_none() && !c.covered(), "Escape says goodbye");
+        // The classic skin keeps the classic pack.
+        c.skin_override = Some("classic".into());
+        c.key(K::F6, true, false);
+        assert_eq!((c.screens.shown(), c.panels.shown()), (Some(Screen::Inventory), None));
+    }
+
+    #[test]
     fn the_worlds_screens_open_as_it_says_and_send_their_requests() {
         use crate::screens::Screen;
         use dfo_intent::{GuildAsk, LevelAsk, ShopAsk, TradeAsk};
@@ -869,6 +942,7 @@ mod tests {
         let Some(gpu) = Gpu::headless().ok() else { return };
         let source = crate::offline::OfflineViewer::new(None, None);
         let mut c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(source), Some(a), false, 1.0);
+        c.skin_override = Some("classic".into());
         let (w, h) = (960, 600);
         let target = dfo_ui::gpu::offscreen_target(&gpu, w, h);
         let view = target.create_view(&Default::default());
@@ -935,6 +1009,7 @@ mod tests {
         let Some(gpu) = Gpu::headless().ok() else { return };
         let source = crate::offline::OfflineViewer::new(None, None);
         let mut c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(source), Some(a), false, 1.0);
+        c.skin_override = Some("classic".into());
         let (w, h) = (960, 600);
         let target = dfo_ui::gpu::offscreen_target(&gpu, w, h);
         let view = target.create_view(&Default::default());
@@ -970,6 +1045,7 @@ mod tests {
         let Some(gpu) = Gpu::headless().ok() else { return };
         let source = crate::offline::OfflineViewer::new(None, None);
         let mut c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(source), Some(a), false, 1.0);
+        c.skin_override = Some("classic".into());
         c.frame(&gpu, 0.0).unwrap();
         let z0 = c.source.view().pose.eye[2];
         // W held, then E: the talk opens from the world's view, not from a key, and the walk stops.

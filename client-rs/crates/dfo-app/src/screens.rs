@@ -465,6 +465,8 @@ pub struct Screens {
     pub settings_changed: bool,
     /// UI sounds to play (DAGGER.SND ids).
     pub sounds: Vec<u32>,
+    /// A settings row asked for the Overhauls pane (a DFO window the host opens).
+    pub overhauls: bool,
     /// The start menu's Exit: the window closes.
     pub quit: bool,
     /// What the screens asked of the world, for the next tick.
@@ -810,6 +812,7 @@ impl Screens {
             bindings: Bindings::open(config),
             settings_changed: false,
             sounds: Vec::new(),
+            overhauls: false,
             quit: false,
             intents: Vec::new(),
             talk_seen: None,
@@ -835,6 +838,17 @@ impl Screens {
 
     pub fn shown(&self) -> Option<Screen> {
         self.open.as_ref().map(|(s, _)| *s)
+    }
+
+    /// The screen up goes to its Enhanced twin: it closes with no word to the world, and a world screen is held as
+    /// dismissed, so the world does not open it again while the twin stands for it.
+    pub fn hand_over(&mut self) -> Option<Screen> {
+        let s = self.shown()?;
+        if worldly(s) {
+            self.dismissed = Some(s);
+        }
+        self.close();
+        Some(s)
     }
 
     /// Open `screen` over whatever is up; false when it cannot show (no ARENA2, no state for it in the world, a book
@@ -1457,6 +1471,11 @@ impl Screens {
                         }
                         _ => Act::None,
                     },
+                    // The Overhauls row opens the Overhauls pane (the skin and its colours), a DFO window.
+                    SettingsIntent::Open("link:overhauls") => {
+                        self.overhauls = true;
+                        Act::Close
+                    }
                     // shortcut: the presets, cards, links and the port's own pages are not in this client yet.
                     SettingsIntent::Open(item) => {
                         let rows = vec![format!("{} is not in this client yet.", self.store.label(item))];

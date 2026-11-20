@@ -11,12 +11,8 @@ use dfo_ui::TexId;
 use dfo_ui_social::chargen::{ChargenView, PickView, StatsView, Step};
 use dfo_ui_social::names::{NamePoint, PvpBar};
 use dfo_ui_systems::bounty::PaydayNotice;
-use dfo_ui_systems::ketch::{KetchView, KtStage, WardenTrack};
 use dfo_ui_systems::legacy::{legacy_model_options, Heir, Succession};
-use dfo_ui_systems::professions::reticle::{ActKind, ActView};
 use dfo_ui_systems::revenant::{Fate, FateOption};
-use dfo_ui_systems::starfall::StarTracker;
-use dfo_ui_systems::superdungeon::{sd_ending_epithet, TitleCard};
 use dfo_ui_world::elitegates as eg;
 use dfo_ui_world::heldmap::FindEntry;
 use dfo_ui_world::ink::{boundary_segments, build_ink_model, link_segments, mark_kind, InkMark, InkSource};
@@ -29,7 +25,9 @@ use super::{collections, gate, held, naval, places, professions, progress, restg
 use crate::panels::arena2_read;
 use crate::panels::feed::{DungeonSheet, Feed, WildFeed};
 
-/// Every sample. `up` sends a picture to the GPU (the party's faces, the wardrobe's figure).
+/// Every sample. `up` sends a picture to the GPU (the party's faces, the wardrobe's figure). Of the HUD's layers only
+/// a plausible few stand, as a world turns them on: the party, the names over the peers and the chat's peek. A world
+/// turns the others on (a ketch run, a starfall, a Super dungeon) in their own feed fields.
 pub fn feed(up: &mut dyn FnMut(&UiImage) -> TexId) -> Feed {
     let figure = collections::figure();
     let fig = Art { tex: up(&figure), w: 24.0, h: 48.0 };
@@ -52,7 +50,6 @@ pub fn feed(up: &mut dyn FnMut(&UiImage) -> TexId) -> Feed {
         chargen: Some(chargen()),
         names: names(),
         professions: Some(Box::new(professions::Book)),
-        act: Some(ActView { kind: ActKind::Chop, need: 4, points: 2, ring: 1.6, band: 0.15, ..ActView::default() }),
         collections: Some(Box::new(collections::Coll)),
         wardrobe: Some(Box::new(collections::Wardrobe(fig))),
         reforge: Some(Box::new(collections::Forge)),
@@ -66,23 +63,6 @@ pub fn feed(up: &mut dyn FnMut(&UiImage) -> TexId) -> Feed {
         growth: Some(Box::new(progress::Grow)),
         legacy: Some((legacy_model_options(true, 0.2), true)),
         succession: Some(succession()),
-        ketch: Some((ketch(), true)),
-        star_tracker: Some(StarTracker {
-            title: "Fallen Star".into(),
-            near: "Near Wayrest".into(),
-            coven: "Wave 2 of 3".into(),
-            phase: "The coven gathers".into(),
-            light: 0.6,
-            left: "12:30 left".into(),
-            ..Default::default()
-        }),
-        sd_title: Some(TitleCard {
-            kicker: "The Abyss Dungeon".into(),
-            main: "The Shattered Hour".into(),
-            sub: sd_ending_epithet("Sentinel"),
-            alpha: 1.0,
-            color: None,
-        }),
         town: Some(Box::new(places::Town { buildings: places::town_buildings() })),
         plan: Some(plan()),
         popup: Some(Box::new(places::Trip)),
@@ -235,18 +215,6 @@ fn succession() -> Succession {
             ..Default::default()
         }],
         end: Some(("End the line".into(), "Click again to end the line".into())),
-        ..Default::default()
-    }
-}
-
-fn ketch() -> KetchView {
-    KetchView {
-        stage: KtStage::Bridge,
-        stage_name: "The Bridge".into(),
-        warden: Some(WardenTrack { ph: 3, forks: Some(2), ..Default::default() }),
-        crew: 5,
-        left_ms: 200_000.0,
-        when: "3:20".into(),
         ..Default::default()
     }
 }
