@@ -3,4 +3,5 @@
 //! the JS (conformance/assets/props.mjs).
 
 pub mod models;
+pub mod plaque;
 pub mod waves;

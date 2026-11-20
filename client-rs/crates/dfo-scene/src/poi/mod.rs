@@ -4,6 +4,7 @@
 //! library entry's picture drawn in software ([`thumb`]). The editor's windows are dfo-ui-world's `poi`.
 
 pub mod edit;
+pub mod editor_eye;
 pub mod gizmo;
 pub mod sparse;
 pub mod thumb;

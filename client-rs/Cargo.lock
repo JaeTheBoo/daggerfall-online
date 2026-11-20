@@ -653,14 +653,17 @@ dependencies = [
 name = "dfo-hosts"
 version = "0.1.0"
 dependencies = [
+ "dfo-actors",
  "dfo-audio",
  "dfo-events",
  "dfo-intent",
  "dfo-mobiles",
+ "dfo-motor",
  "dfo-mw",
  "dfo-render",
  "dfo-scene",
  "dfo-sea",
+ "dfo-tail",
  "dfo-terrain",
  "naga",
  "serde_json",
@@ -1110,6 +1113,40 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-ui-cards"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-netrest",
+ "dfo-render",
+ "dfo-scene",
+ "dfo-ui",
+ "dfo-ui-enhanced",
+ "dfo-ui-systems",
+ "dfo-ui-world",
+ "png",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-ui-desk"
+version = "0.1.0"
+dependencies = [
+ "dfo-actors",
+ "dfo-arena",
+ "dfo-assets",
+ "dfo-render",
+ "dfo-society",
+ "dfo-trades",
+ "dfo-ui",
+ "dfo-ui-cards",
+ "dfo-ui-social",
+ "dfo-ui-world",
+ "png",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-ui-enhanced"
 version = "0.1.0"
 dependencies = [
@@ -1117,6 +1154,35 @@ dependencies = [
  "dfo-assets",
  "dfo-render",
  "dfo-ui",
+ "png",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-ui-hud"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-render",
+ "dfo-ui",
+ "dfo-ui-enhanced",
+ "dfo-ui-social",
+ "dfo-ui-world",
+ "png",
+ "serde_json",
+ "tiny-skia",
+]
+
+[[package]]
+name = "dfo-ui-intro"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-render",
+ "dfo-ui",
+ "dfo-ui-enhanced",
+ "dfo-ui-systems",
+ "naga",
  "png",
  "serde_json",
 ]
@@ -1152,6 +1218,7 @@ dependencies = [
  "dfo-assets",
  "dfo-intent",
  "dfo-render",
+ "dfo-society",
  "dfo-ui",
  "png",
  "serde_json",

@@ -21,8 +21,16 @@ dfo-audio = { path = "../dfo-audio" }
 # the Morrowind spell effects' placements (spellfx.rs), which the magic effects stand by.
 # the sea's laws (battery muzzles, oriented boxes, quaternions), which the aim camera and the helm's loads read.
 dfo-sea = { path = "../dfo-sea" }
-# the delve ledger's raw JSON (Value), which the delve pieces read.
-serde_json = { workspace = true }
+# The Sky-Ketch's, the gate's and the Hour's meshes and look numbers (ketch, gate, sd hosts).
+# The events' deck plans, courts and clocks the hosts read (ketch, gate, sd hosts).
+# decorLaw.js (dfo-tail::decor): which base keys a room may keep out.
+dfo-tail = { path = "../dfo-tail" }
+# V8's hypot (jsmath), so a distance sorts and compares as the JS's does.
+dfo-motor = { path = "../dfo-motor" }
+# The delve ledger's raw JSON, and the link's bodies and the room's words as the relay sends them.
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+# A place of interest's matrices and lights (poiRuntime.js), placed by the land host.
+dfo-actors = { path = "../dfo-actors" }
 
 [dev-dependencies]
 serde_json = { workspace = true, features = ["float_roundtrip"] }

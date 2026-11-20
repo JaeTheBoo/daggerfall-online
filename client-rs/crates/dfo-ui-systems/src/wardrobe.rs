@@ -59,6 +59,30 @@ pub fn wardrobe_refusal(why: &str) -> &'static str {
     }
 }
 
+/// wardrobeCounter.js WARDROBE_ROW: the shop popup's row that opens the Wardrobe.
+pub const WARDROBE_ROW: &str = "Wardrobe";
+
+/// shopStock.js isShop: the nine shop kinds (BUILDING_TYPES: Alchemist, Armorer, Bookseller, ClothingStore,
+/// FurnitureStore, GemStore, GeneralStore, PawnShop, WeaponSmith).
+pub fn is_shop(building_type: i64) -> bool {
+    matches!(building_type, 0 | 2 | 5 | 6 | 7 | 8 | 9 | 12 | 13)
+}
+
+/// appearances.js isWardrobeShop: a Clothing Store, an Armorer or a Weaponsmith.
+pub fn is_wardrobe_shop(building_type: i64) -> bool {
+    matches!(building_type, 6 | 2 | 13)
+}
+
+/// shopRows.js `of`: the extra rows a shop popup carries in a building of `building_type` (dfo-intent's `Shop.portal`
+/// and `Shop.wardrobe`): the Portal Stone's at every shop (`portal_row` its label, priced by the server), the
+/// Wardrobe's at the three. Elsewhere, neither.
+pub fn shop_rows(building_type: i64, portal_row: &str) -> (Option<String>, Option<String>) {
+    (
+        is_shop(building_type).then(|| portal_row.to_string()),
+        is_wardrobe_shop(building_type).then(|| WARDROBE_ROW.to_string()),
+    )
+}
+
 /// A worn piece that can take a look (`wardrobePieces`).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct WardrobePiece {

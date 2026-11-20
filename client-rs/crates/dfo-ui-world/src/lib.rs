@@ -7,7 +7,10 @@
 //! every press goes out as a request enum. Ink maps paint on a CPU [`canvas::Canvas`] first, as the JS paints on a
 //! 2D canvas.
 
+pub mod automapsheet;
+pub mod automaptext;
 pub mod canvas;
+pub mod caravan;
 pub mod elitegates;
 pub mod etherchart;
 pub mod extautomap;

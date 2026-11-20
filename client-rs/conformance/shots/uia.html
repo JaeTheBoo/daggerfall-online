@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- dataSource fetches `./arena2/*` relative to the document: the base makes that /arena2/*, which vite serves. -->
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI Conformance</title>
+<style>html,body{margin:0;background:#000;overflow:hidden;width:960px;height:600px}</style>
+</head>
+<body>
+<script type="module">
+// Mounts one JS window or HUD piece alone, with fake deps, for uia-js.mjs to shoot. No world boot.
+// ?shot=<name>: imports ./uia/<name>.js, which exports `async mount(params)` and draws into document.body.
+window.__uia = { ready: false, error: null };
+const q = new URLSearchParams(location.search);
+try {
+  const mod = await import(`/client-rs/conformance/shots/uia/${q.get('shot')}.js`);
+  await mod.mount(Object.fromEntries(q));
+  window.__uia.ready = true;
+} catch (e) {
+  window.__uia.error = String(e?.stack ?? e);
+}
+</script>
+</body>
+</html>
