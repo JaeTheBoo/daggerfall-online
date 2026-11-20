@@ -25,9 +25,13 @@ fn spell_effects_match_js() {
         "port" => json!(se::port_effect_description(a[0].as_str().unwrap())),
         "settings" => {
             let e = Some(&a[0]).filter(|v| !v.is_null());
-            let s: Map<String, Value> =
-                se::SETTING_NAMES.iter().zip(se::classic_effect_settings(e)).map(|(k, v)| ((*k).into(), json!(v))).collect();
-            let m: Map<String, Value> = se::effect_macro_source(e).into_iter().map(|(k, v)| (k.into(), json!(v))).collect();
+            let s: Map<String, Value> = se::SETTING_NAMES
+                .iter()
+                .zip(se::classic_effect_settings(e))
+                .map(|(k, v)| ((*k).into(), json!(v)))
+                .collect();
+            let m: Map<String, Value> =
+                se::effect_macro_source(e).into_iter().map(|(k, v)| (k.into(), json!(v))).collect();
             json!([s, m])
         }
         _ => panic!("{name}"),

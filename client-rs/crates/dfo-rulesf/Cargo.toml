@@ -12,6 +12,10 @@ dfo-js = { path = "../dfo-js" }
 dfo-magic = { path = "../dfo-magic" }
 # localeCompare as ICU's root collation orders plain names (arena::js::locale_cmp)
 dfo-arena = { path = "../dfo-arena" }
+# the regions' names (maps::REGION_NAMES)
+dfo-assets = { path = "../dfo-assets" }
+# the DFRandom stream and NameHelper.FullName over the game's banks (dfrandom, painting::full_name)
+dfo-items = { path = "../dfo-items" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]
