@@ -13,6 +13,9 @@ pub fn shots(ctx: &mut Ctx) -> R {
     joystick(ctx)?;
     bank(ctx)?;
     potion(ctx)?;
+    teleport(ctx)?;
+    loadclassic(ctx)?;
+    howmany(ctx)?;
     Ok(())
 }
 
@@ -216,4 +219,47 @@ fn potion(ctx: &mut Ctx) -> R {
         ctx.save(&name, &q)?;
     }
     Ok(())
+}
+
+fn teleport(ctx: &mut Ctx) -> R {
+    use dfo_ui_panes::classic::teleport::*;
+    for layer in ["main", "bare"] {
+        let name = format!("teleport-{layer}");
+        if !ctx.wants(&name) {
+            continue;
+        }
+        let art = (layer == "main").then(|| ctx.img(TELEPORT_IMG));
+        let w = TeleportPopUp { art, name: "Daggerfall".into() };
+        let mut q = Quads::new();
+        w.draw(&mut q, W as f64, H as f64, &ctx.f3);
+        ctx.save(&name, &q)?;
+    }
+    Ok(())
+}
+
+fn loadclassic(ctx: &mut Ctx) -> R {
+    use dfo_ui_panes::classic::loadclassic::*;
+    if !ctx.wants("loadclassic") {
+        return Ok(());
+    }
+    let slot = |n: &str| Some(SaveSlot { picture: None, name: n.into() });
+    let slots = vec![slot("Before the Mages Guild"), None, slot("Wayrest"), None, slot("Privateer's Hold"), None];
+    let mut w = LoadClassicWindow::new(Some(ctx.img(LOAD_CLASSIC_IMG)), slots);
+    w.selected = Some(2);
+    let mut q = Quads::new();
+    w.draw(&mut q, W as f64, H as f64, Some(&ctx.f3));
+    ctx.save("loadclassic", &q)
+}
+
+fn howmany(ctx: &mut Ctx) -> R {
+    use dfo_ui_enhanced::sheet::Sheet;
+    if !ctx.wants("howmany") {
+        return Ok(());
+    }
+    let mut q = Quads::new();
+    let v = ctx.view();
+    let mut s: Sheet<()> = Sheet::new();
+    dfo_ui_panes::classic::howmany::draw(&mut s, &v, (40.0, 40.0), 12, "3", false, ());
+    s.draw(&ctx.kit, &ctx.fonts, &mut q);
+    ctx.save("howmany", &q)
 }
