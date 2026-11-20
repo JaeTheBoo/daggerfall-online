@@ -930,7 +930,7 @@ mod tests {
 
     #[test]
     fn a_word_wider_than_the_line_breaks_by_letters_and_a_no_break_space_holds() {
-        let ctx = Ctx::new(); // 10px: 5 a letter
+        let ctx = Ctx::with_measure(crate::gambit_draw::canvas::half_em); // 10px: 5 a letter
         assert_eq!(wrap_card_text(&ctx, "ab cd\nabcdefg", &|_| 20.0), vec!["ab", "cd", "abcd", "efg"]);
         assert_eq!(wrap_card_text(&ctx, "a\u{a0}b c", &|_| 15.0), vec!["a\u{a0}b", "c"]);
         assert_eq!(wrap_card_text(&ctx, "", &|_| 15.0), vec![""]);

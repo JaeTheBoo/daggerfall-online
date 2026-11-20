@@ -15,7 +15,7 @@ use dfo_scene::cards::iliac_table_draw::{
     IliacTableDraw,
 };
 use dfo_scene::cards::table_draw::paint_atlas;
-use dfo_scene::gambit_draw::canvas::Ctx;
+use dfo_scene::gambit_draw::canvas::{half_em, Ctx};
 use dfo_scene::gambit_draw::{gambit_atlas_keys, gambit_cell_picture, paint_gambit_cell};
 use serde_json::{json, Value};
 
@@ -72,8 +72,9 @@ fn same(what: &str, got: &Value, want: &Value) {
     assert!(eq(got, want), "{what}: {}", first_diff(String::new(), got, want).unwrap_or_default());
 }
 
+/// A context measuring as the fixture's recorder does (half an em to a letter).
 fn calls(paint: impl FnOnce(&mut Ctx)) -> Value {
-    let mut c = Ctx::new();
+    let mut c = Ctx::with_measure(half_em);
     paint(&mut c);
     c.to_json()
 }
@@ -150,7 +151,7 @@ fn the_iliac_faces_paint_as_the_js() {
         same(k, &calls(|x| assert!(paint_emblem(x, k, 10.0, 20.0, 30.0, "#123456"))), &row[1]);
     }
     for row in fx["wrap"].as_array().unwrap() {
-        let mut c = Ctx::new();
+        let mut c = Ctx::with_measure(half_em);
         c.font(row[0].as_str().unwrap());
         let w = f(&row[2]);
         let got = wrap_card_text(&c, row[1].as_str().unwrap(), &|_| w);
@@ -263,13 +264,13 @@ fn the_faces_raster() {
             emblem: "daedric",
         };
         let shots = [
-            ("v1_king", king),
-            ("v1_back", back),
-            ("v1_unit", unit),
-            ("v1_atlas", dfo_scene::cards::table_draw::atlas_picture()),
-            ("v1_iliac_atlas", dfo_scene::cards::iliac_table_draw::iliac_atlas_picture()),
+            ("v2_king", king),
+            ("v2_back", back),
+            ("v2_unit", unit),
+            ("v2_atlas", dfo_scene::cards::table_draw::atlas_picture()),
+            ("v2_iliac_atlas", dfo_scene::cards::iliac_table_draw::iliac_atlas_picture()),
             (
-                "v1_prince",
+                "v2_prince",
                 picture(260, 371, |c| paint_iliac_card(c, &card, 260.0, 371.0, ("Deal 3 damage.", "Fear."), false)),
             ),
         ];

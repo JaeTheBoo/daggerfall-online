@@ -18,6 +18,8 @@ dfo-realm = { path = "../dfo-realm" }
 dfo-loot = { path = "../dfo-loot" }
 # the gambit draw's recorded canvas, replayed into RGBA
 tiny-skia = { version = "0.11", default-features = false, features = ["std", "simd"] }
+# the card faces' words, drawn in the vendored Liberation Serif (fonts/)
+ab_glyph = "0.2"
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip"] }
 # fdlibm's pow, tan, asin and atan2 (musl's port), the functions V8's Math calls for them

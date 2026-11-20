@@ -1027,6 +1027,7 @@ dependencies = [
 name = "dfo-scene"
 version = "0.1.0"
 dependencies = [
+ "ab_glyph",
  "dfo-arena",
  "dfo-assets",
  "dfo-js",

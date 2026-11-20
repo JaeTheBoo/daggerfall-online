@@ -64,8 +64,8 @@ pub fn font_px(font: &str) -> f64 {
     head.rsplit(' ').next().and_then(|t| t.parse().ok()).unwrap_or(10.0)
 }
 
-/// The default measure: half an em to a letter (a JS string's length, UTF-16 units). shortcut: no font is read, so
-/// fitted words are fitted to this estimate; hand [`Ctx::with_measure`] a real font's measure once one is bundled.
+/// Half an em to a letter (a JS string's length, UTF-16 units): the deterministic measure the conformance fixtures
+/// give the JS recorder, for a test's [`Ctx::with_measure`].
 pub fn half_em(font: &str, text: &str) -> f64 {
     0.5 * font_px(font) * text.encode_utf16().count() as f64
 }
@@ -87,7 +87,7 @@ impl PartialEq for Ctx {
 
 impl Default for Ctx {
     fn default() -> Ctx {
-        Ctx { ops: Vec::new(), font: "10px sans-serif".to_string(), measure: half_em }
+        Ctx { ops: Vec::new(), font: "10px sans-serif".to_string(), measure: super::text::measure }
     }
 }
 
@@ -185,8 +185,8 @@ impl Ctx {
         Value::Array(self.ops.iter().map(Op::to_json).collect())
     }
 
-    /// The calls replayed on a clear `w` x `h` canvas: straight RGBA, top row first (getImageData's order).
-    /// shortcut: fillText is not drawn (no font is bundled); the words are in the calls for a host that draws text.
+    /// The calls replayed on a clear `w` x `h` canvas: straight RGBA, top row first (getImageData's order). Words are
+    /// drawn in the vendored Liberation Serif (super::text).
     pub fn raster(&self, w: u32, h: u32) -> Vec<u8> {
         let Some(mut pix) = Pixmap::new(w.max(1), h.max(1)) else { return Vec::new() };
         replay(&self.ops, &mut pix);
@@ -238,6 +238,9 @@ struct State {
     join: LineJoin,
     tf: Transform,
     clip: Option<Mask>,
+    font: String,
+    align: String,
+    baseline: String,
 }
 
 /// The path being traced, in device pixels (each point through the transform of its moment).
@@ -360,6 +363,9 @@ fn replay(ops: &[Op], pix: &mut Pixmap) {
         join: LineJoin::Miter,
         tf: Transform::identity(),
         clip: None,
+        font: "10px sans-serif".to_string(),
+        align: "start".to_string(),
+        baseline: "alphabetic".to_string(),
     };
     let mut stack: Vec<State> = Vec::new();
     let mut path = Trace::default();
@@ -389,6 +395,9 @@ fn replay(ops: &[Op], pix: &mut Pixmap) {
                     _ => LineJoin::Miter,
                 }
             }
+            Op::SetStr("font", v) => s.font = v.clone(),
+            Op::SetStr("textAlign", v) => s.align = v.clone(),
+            Op::SetStr("textBaseline", v) => s.baseline = v.clone(),
             Op::SetStr(..) => {}
             Op::SetNum("lineWidth", v) => s.width = *v,
             Op::SetNum("globalAlpha", v) => s.alpha = *v,
@@ -397,6 +406,13 @@ fn replay(ops: &[Op], pix: &mut Pixmap) {
             Op::CallStr("fill", rule, _) => {
                 let r = if rule == "evenodd" { FillRule::EvenOdd } else { FillRule::Winding };
                 fill_path(pix, &path, &s, r);
+            }
+            Op::CallStr("fillText", text, a) if a.len() >= 2 => {
+                if let Some(p) =
+                    super::text::text_path(&s.font, text, a[0], a[1], &s.align, &s.baseline, a.get(2).copied())
+                {
+                    pix.fill_path(&p, &paint_of(s.fill, &s), FillRule::Winding, s.tf, s.clip.as_ref());
+                }
             }
             Op::CallStr(..) => {}
             Op::CallFlag("arc", a, ccw) => trace_arc(&mut path, &s.tf, a[0], a[1], a[2], a[2], 0.0, a[3], a[4], *ccw),

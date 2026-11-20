@@ -12,6 +12,7 @@ pub mod frame;
 pub mod models;
 pub mod paint;
 pub mod poses;
+pub mod text;
 
 use dfo_arena::gambit::law::kg_roster;
 use std::sync::OnceLock;
