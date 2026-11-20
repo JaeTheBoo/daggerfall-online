@@ -23,6 +23,13 @@ register('data:text/javascript,' + encodeURIComponent(HOOK));
 
 const wire = await import(src('systems/naval/navalWire.js'));
 const csa = await import(src('systems/comeSailAway/comeSailAwayWire.js'));
+const fleet = await import(src('systems/fleet.js'));
+const shipFlag = await import(src('systems/naval/shipFlag.js'));
+const livery = await import(src('systems/naval/shipLivery.js'));
+const fittings = await import(src('systems/naval/deckFittings.js'));
+const figurehead = await import(src('systems/naval/figurehead.js'));
+const heraldry = await import(src('net/heraldryLaw.js'));
+const sailCloth = await import(src('systems/naval/sailCloth.js'));
 const ball = await import(src('systems/naval/navalBallistics.js'));
 const gunnery = await import(src('systems/naval/navalGunnery.js'));
 const ships = await import(src('systems/naval/navalShips.js'));
@@ -335,14 +342,72 @@ function csaBoat() {
     uid: C.p(0.4) ? C.pick([C.i(1, 99999), 0, -4, 1.5]) : undefined,
   };
 }
+// a boat's marks: their own stream, so the boats' draws stay as they were
+const M = rng(0x3a75);
+const COLOURS = heraldry.HERALDRY_COLOURS.map((c) => c.key);
+const NAMES = ['Sea Wolf', '  The   Gull ', 'x'.repeat(30), 'Ébène', 'Bad\tName', '', '   ', 'Lady 🐚 Luck', 'Piss Pot', 'Sh1t Boat',
+  'Northern Star', 'Admiral Ass', 'Ma ry', '~!@#', 'Bastard Bay', 'Wave Runner'];
+const someColour = () => (M.p(0.9) ? M.pick(COLOURS) : M.pick(['pink', 3, null, '']));
+function someFlag() {
+  if (M.p(0.1)) return M.pick([null, 3, 'flag', [], { field: 'azure', guild: 'yes' }]);
+  const f = { field: someColour() };
+  if (M.p(0.7)) f.shape = M.p(0.9) ? M.pick(shipFlag.FLAG_SHAPES) : 'kite';
+  if (M.p(0.6)) f.division = M.p(0.9) ? M.pick(heraldry.HERALDRY_DIVISIONS) : 'wavy';
+  if (M.p(0.6)) f.field2 = someColour();
+  if (M.p(0.6)) f.border = someColour();
+  if (M.p(0.7)) f.device = M.p(0.9) ? M.pick(heraldry.HERALDRY_DEVICES) : 'unicorn';
+  if (M.p(0.5)) f.charge = someColour();
+  if (M.p(0.3)) f.guild = M.pick([true, false, null, 1]);
+  return f;
+}
+const somePaint = () => (M.p(0.85) ? M.i(0, 14) : M.pick([15, -1, 2.5, '3', null]));
+function someLivery() {
+  if (M.p(0.1)) return M.pick([null, 0, 7, [], 'red']);
+  const l = {};
+  for (const p of ['strake', 'accent', 'sail', 'stain']) if (M.p(0.6)) l[p] = somePaint();
+  if (M.p(0.4)) {
+    const c = {};
+    if (M.p(0.8)) c.pattern = M.p(0.9) ? M.pick(sailCloth.SAIL_PATTERNS) : 'spots';
+    if (M.p(0.7)) c.second = M.p(0.9) ? M.i(0, 14) : M.pick([15, -2, 1.5]);
+    if (M.p(0.5)) c.arms = M.pick([true, false, 1]);
+    l.cloth = M.p(0.9) ? c : M.pick([null, 4, []]);
+  }
+  return l;
+}
+function someFittings() {
+  if (M.p(0.1)) return M.pick([null, 4, {}, [null, 3]]);
+  return Array.from({ length: M.p(0.1) ? 30 : M.i(0, 6) }, () => ({
+    m: M.p(0.9) ? M.pick(fittings.DECK_FITTINGS)[0] : M.pick([1, '41815', 41814]),
+    x: M.p(0.95) ? M.f(-45, 45) : M.pick(['3', null]),
+    z: M.f(-45, 45),
+    ...(M.p(0.8) ? { yaw: M.pick([M.i(-40, 40), 2.5, '3', 1e20]) } : {}),
+  }));
+}
+function marked(boat) {
+  if (M.p(0.6)) boat.name = M.p(0.9) ? M.pick(NAMES) : M.pick([5, null]);
+  if (M.p(0.5)) boat.flag = someFlag();
+  if (M.p(0.5)) boat.livery = someLivery();
+  if (M.p(0.4)) boat.fittings = someFittings();
+  if (M.p(0.4)) boat.plaque = M.pick([true, true, 1, false]);
+  if (M.p(0.4)) boat.figurehead = M.p(0.85) ? M.i(0, 8) : M.pick([9, -1, 1.5, '2', null]);
+  return boat;
+}
 const csaRecords = [];
-for (let i = 0; i < 90; i++) {
-  const view = asJson(Array.from({ length: C.i(0, 10) }, csaBoat));
+for (let i = 0; i < 60; i++) {
+  const view = asJson(Array.from({ length: C.i(0, 10) }, csaBoat).map(marked));
   csaRecords.push({ view, out: csa.csaWireRecord(view) });
 }
 const csaReads = [];
 for (let i = 0; i < 110; i++) {
-  let raw = csa.csaWireRecord(asJson(Array.from({ length: C.i(1, 9) }, csaBoat))) ?? { b: [] };
+  let raw = csa.csaWireRecord(asJson(Array.from({ length: C.i(1, 9) }, csaBoat).map(marked))) ?? { b: [] };
+  // a mark's list cut short, or holding what no door takes
+  if (M.p(0.1)) raw = { ...raw, [M.pick(['n', 'f', 'l', 'd', 'p', 'h'])]: M.pick([[], [1], 'x', null]) };
+  if (M.p(0.15) && raw.b.length) {
+    const k = M.pick(['n', 'f', 'l', 'd', 'p', 'h']);
+    const bad = { n: ['Sh1t Boat', 'a'.repeat(100), 4, 'Gull'], f: [[0, 0, 0, -1, -1, 5, -1], [9, 0, 0, -1, -1, -1, -1], [0, 1, 1, 1, -1, -1, -1], 2],
+      l: [0x10000 | 3, 0xff0000 | 1, 1 << 24, -3, 16], d: [[0, 10, 10, 3, 1], [99, 0, 0, 0], [-1, 0, 0, 0], [0, 1.5, 0, 0]], p: [1, 2, true], h: [9, 3, -1, 1.5] }[k];
+    raw = { ...raw, [k]: raw.b.map(() => M.pick(bad)) };
+  }
   if (C.p(0.15)) raw = { ...raw, cabin: C.pick([1, 1, 0, null, true]) };
   if (C.p(0.1)) raw = { ...raw, u: (raw.b ?? []).map(() => C.pick([0, 7, 7, 9])) };
   const m = C.i(0, 2);
@@ -724,7 +789,28 @@ mkdirSync(out, { recursive: true });
 const write = (file, body) => writeFileSync(join(out, file), JSON.stringify(body));
 write('tables.json', tables);
 write('wire.json', { records, reads, hits, claims, rolls, hysteresis: [host.SHARE_HYSTERESIS, host.HARBOUR_STAND] });
-write('csa.json', { records: csaRecords, reads: csaReads });
+// the marks' doors on their own
+const marks = [];
+for (let i = 0; i < 160; i++) {
+  const flag = someFlag(), liv = someLivery(), fit = someFittings();
+  const hull = M.pick([undefined, 0, 1, 2, 3, 4]);
+  const name = M.p(0.8) ? M.pick(NAMES) : M.pick(['A'.repeat(24) + ' B', ' a  b ']);
+  const flagCode = M.p(0.3) ? Array.from({ length: M.p(0.9) ? 7 : 6 }, () => M.pick([-1, 0, 1, 3, 15, 39, 40, 63, 64, 2.5])) : shipFlag.flagCode(flag);
+  const livCode = M.p(0.3) ? M.pick([M.i(0, (1 << 24) - 1), M.i(1, 0xffff), -1, 1 << 24, 1.5]) : livery.liveryCode(liv);
+  const fitCode = M.p(0.3) ? Array.from({ length: M.pick([4, 8, 5]) }, () => M.pick([0, 1, 22, 23, -1, 400, -400, 3, 1.5])) : fittings.fittingsCode(fit);
+  const fig = M.pick([0, 3, 8, 9, -1, 1.5, '2', null, undefined]);
+  marks.push(asJson({
+    flag, flagOut: shipFlag.shipFlagOf(flag), flagCode: shipFlag.flagCode(flag),
+    code: flagCode, flagOfCode: shipFlag.flagOfCode(flagCode),
+    livery: liv, hull, liveryOut: livery.liveryOf(liv, hull), liveryCode: livery.liveryCode(liv),
+    lcode: livCode, liveryOfCode: livery.liveryOfCode(livCode),
+    fittings: fit, fittingsOut: fittings.fittingsOf(fit), fittingsCode: fittings.fittingsCode(fit),
+    fcode: fitCode, fittingsOfCode: fittings.fittingsOfCode(fitCode),
+    fig, figOut: figurehead.figureheadOfCode(fig),
+    name, nameOut: fleet.shipNameVerdict(name),
+  }));
+}
+write('csa.json', { records: csaRecords, reads: csaReads, marks });
 write('ballistics.json', ballistics);
 // the look's reach and bearing on their own, across the pitches and heights the camera gives
 const looks = [];

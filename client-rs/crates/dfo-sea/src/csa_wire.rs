@@ -1,17 +1,17 @@
 //! Come Sail Away's word (`src/systems/comeSailAway/comeSailAwayWire.js`): `sa` on a player's foes frame, the boats
 //! they own as the others see them, and the way of one under way (CSA-K) that a reader leads her along.
 //!
-//! Ported: the boats (`b`), their way (`m`), their numbers (`u`) and the cabin flag. Not yet ported: the name (`n`),
-//! flag (`f`), paint (`l`), fittings (`d`), name board (`p`) and figurehead (`h`) keys, each read through its own
-//! door in the JS (fleet.js, shipFlag.js, shipLivery.js, deckFittings.js, figurehead.js). A word that carries them
-//! reads here as one that does not; none of them is a reason to drop the word.
+//! Each key: the boats (`b`), their way (`m`), their numbers (`u`), the cabin flag, and the marks each boat shows (her
+//! name `n`, flag `f`, paint `l`, fittings `d`, name board `p` and figurehead `h`), read through their doors in
+//! [`crate::marks`]. A mark the door refuses is none, never a reason to drop the word.
 
 use std::collections::HashSet;
 
 use serde::Serialize;
 use serde_json::{Map, Value};
 
-use crate::js::{int_in, num, round, safe_int, to_int32};
+use crate::js::{int_in, js_len, num, round, safe_int, to_int32};
+use crate::marks::*;
 use crate::tables::{in_bounds, HULL_NAMES, HULL_VARIANT_COUNTS, POSE_ABOARD_SLOTS};
 
 /// The boats one word carries.
@@ -37,6 +37,15 @@ pub struct CsaBoatView {
     pub velocity: Option<Vec<f64>>,
     pub turn: f64,
     pub uid: f64,
+    /// Her name, as the ledger keeps it (only a string is a name).
+    pub name: Option<String>,
+    /// Her flag, paint, fittings and carving as her record holds them, each taken through its door.
+    pub flag: Option<Value>,
+    pub livery: Option<Value>,
+    pub fittings: Option<Value>,
+    pub figurehead: Option<Value>,
+    /// Her name board shown.
+    pub plaque: bool,
 }
 
 fn r2(v: f64) -> f64 {
@@ -53,6 +62,7 @@ fn finite3(p: &Option<Vec<f64>>) -> Option<[f64; 3]> {
 /// The owner's word (`csaWireRecord`): `None` when no boat stands.
 pub fn csa_wire_record<F: Fn([f64; 3]) -> [f64; 3]>(view: &[CsaBoatView], to_wire: F) -> Option<Value> {
     let (mut b, mut m, mut u) = (vec![], vec![], vec![]);
+    let (mut n, mut f, mut l, mut d, mut pl, mut h) = (vec![], vec![], vec![], vec![], vec![], vec![]);
     let mut under_way = false;
     for v in view {
         if b.len() >= CSA_WIRE_BOATS_MAX {
@@ -101,6 +111,14 @@ pub fn csa_wire_record<F: Fn([f64; 3]) -> [f64; 3]>(view: &[CsaBoatView], to_wir
         m.push(Value::Array(way.iter().map(|&x| num(x)).collect()));
         let uid = if int_in(v.uid, 1.0, 9007199254740991.0) { v.uid } else { 0.0 };
         u.push(uid);
+        let name = v.name.as_deref().and_then(ship_name_verdict).unwrap_or_default();
+        let flag = flag_code(v.flag.as_ref().unwrap_or(&Value::Null));
+        f.push(flag);
+        l.push(Value::from(livery_code(v.livery.as_ref().unwrap_or(&Value::Null))));
+        d.push(Value::Array(fittings_code(v.fittings.as_ref().unwrap_or(&Value::Null))));
+        pl.push(Value::from(i64::from(v.plaque && !name.is_empty())));
+        h.push(Value::from(figurehead_of_code(v.figurehead.as_ref())));
+        n.push(Value::from(name));
     }
     if b.is_empty() {
         return None;
@@ -112,6 +130,19 @@ pub fn csa_wire_record<F: Fn([f64; 3]) -> [f64; 3]>(view: &[CsaBoatView], to_wir
     }
     if u.iter().any(|&x| x != 0.0) {
         out.insert("u".into(), Value::Array(u.iter().map(|&x| num(x)).collect()));
+    }
+    // each mark rides the word only while some boat shows one
+    for (k, list, shows) in [
+        ("n", n, (|v: &Value| v.as_str().is_some_and(|s| !s.is_empty())) as fn(&Value) -> bool),
+        ("f", f, |v| v.is_array()),
+        ("l", l, |v| v.as_i64().is_some_and(|x| x != 0)),
+        ("d", d, |v| v.as_array().is_some_and(|a| !a.is_empty())),
+        ("p", pl, |v| v.as_i64() == Some(1)),
+        ("h", h, |v| v.as_i64().is_some_and(|x| x != 0)),
+    ] {
+        if list.iter().any(shows) {
+            out.insert(k.into(), Value::Array(list));
+        }
     }
     Some(Value::Object(out))
 }
@@ -134,6 +165,36 @@ pub struct CsaBoat {
     pub turn: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub uid: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub flag: Option<Flag>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub livery: Option<Livery>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub fittings: Vec<Fitting>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub plaque: bool,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub figurehead: i64,
+}
+
+fn is_zero(v: &i64) -> bool {
+    *v == 0
+}
+
+/// A mark's list when it says one for each boat.
+fn each<'a>(raw: &'a Map<String, Value>, k: &str, count: usize) -> Option<&'a Vec<Value>> {
+    raw.get(k).and_then(Value::as_array).filter(|a| a.len() == count)
+}
+
+/// The name `n` gives the boat at `i` through the ledger's law, or `None` (`shipNameOf`).
+fn ship_name_of(raw: &Map<String, Value>, count: usize, i: usize) -> Option<String> {
+    let s = each(raw, "n", count)?.get(i)?.as_str()?;
+    if js_len(s) > SHIP_NAME_MAX * 4 {
+        return None;
+    }
+    ship_name_verdict(s).filter(|n| !n.is_empty())
 }
 
 /// A peer's word, read whole (`validCsaRecord`).
@@ -213,6 +274,10 @@ pub fn valid_csa_record(raw: &Value) -> Option<CsaRecord> {
             return None;
         }
         let way = ways.get(i);
+        let count = b.len();
+        let name = ship_name_of(raw, count, i);
+        let mark = |k: &str| each(raw, k, count).and_then(|a| a.get(i));
+        let plaque = name.is_some() && mark("p").and_then(Value::as_f64) == Some(1.0);
         boats.push(CsaBoat {
             hull: w[0] as i64,
             variant: w[1] as i64,
@@ -224,6 +289,12 @@ pub fn valid_csa_record(raw: &Value) -> Option<CsaRecord> {
             velocity: way.map(|w| [w[0], 0.0, w[1]]),
             turn: way.map(|w| w[2]),
             uid: uids.get(i).copied().filter(|&n| n != 0),
+            name,
+            flag: mark("f").and_then(flag_of_code),
+            livery: mark("l").and_then(livery_of_code),
+            fittings: mark("d").map_or(vec![], fittings_of_code),
+            plaque,
+            figurehead: mark("h").map_or(0, |v| figurehead_of_code(Some(v))),
         });
     }
     if cabin.is_some() && !cabin_one {
