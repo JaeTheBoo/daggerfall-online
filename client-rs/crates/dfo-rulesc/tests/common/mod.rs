@@ -56,11 +56,8 @@ pub fn num(x: f64) -> Value {
 /// tags its NaN, infinities and -0 with `num`: serde's null for them matches nothing but a null.
 pub fn same(a: &Value, b: &Value) -> bool {
     let n = |v: &Value| v.as_f64().or_else(|| tagged(v));
-    match (n(a), n(b)) {
-        (Some(x), Some(y)) => {
-            return x == y && x.is_sign_negative() == y.is_sign_negative() || (x.is_nan() && y.is_nan())
-        }
-        _ => {}
+    if let (Some(x), Some(y)) = (n(a), n(b)) {
+        return x == y && x.is_sign_negative() == y.is_sign_negative() || (x.is_nan() && y.is_nan());
     }
     match (a, b) {
         (Value::Array(x), Value::Array(y)) => x.len() == y.len() && x.iter().zip(y).all(|(p, q)| same(p, q)),
