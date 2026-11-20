@@ -12,6 +12,7 @@ pub fn shots(ctx: &mut Ctx) -> R {
     mouse(ctx)?;
     joystick(ctx)?;
     bank(ctx)?;
+    potion(ctx)?;
     Ok(())
 }
 
@@ -166,6 +167,52 @@ fn bank(ctx: &mut Ctx) -> R {
         }
         let mut q = Quads::new();
         w.draw(&mut q, W as f64, H as f64, &ctx.f3, &v, &boxes);
+        ctx.save(&name, &q)?;
+    }
+    Ok(())
+}
+
+fn potion(ctx: &mut Ctx) -> R {
+    use dfo_ui::inventory::ItemCell;
+    use dfo_ui_panes::classic::potion::*;
+    const RECIPES: [&str; 13] = [
+        "Potion of Healing",
+        "Potion of Stamina",
+        "Orc Strength",
+        "Water Walking",
+        "Free Action",
+        "Resist Fire",
+        "Cure Disease",
+        "Cure Poison",
+        "Shadow Form",
+        "Purification",
+        "Invisibility",
+        "Levitation",
+        "Slow Falling",
+    ];
+    for layer in ["main", "box", "picker"] {
+        let name = format!("potion-{layer}");
+        if !ctx.wants(&name) {
+            continue;
+        }
+        let boxes = box_art(ctx);
+        let small = ctx.font("FONT0002.FNT");
+        let picker = Some(ctx.img(dfo_ui_panes::listpicker::PICKER_IMG));
+        let mut w = PotionMakerWindow::new(Some(ctx.img(POTION_IMG)), picker);
+        let cell = |stack| ItemCell { stack, ..ItemCell::default() };
+        let v = PotionView {
+            ingredients: [3, 1, 12, 2, 1, 5, 1].map(cell).to_vec(),
+            cauldron: vec![cell(1); 3],
+            name: "Potion of Healing".into(),
+            gold: 850,
+        };
+        match layer {
+            "box" => w.show_box(&[POTION_MIXED]),
+            "picker" => w.open_recipes(RECIPES.map(String::from).to_vec()),
+            _ => {}
+        }
+        let mut q = Quads::new();
+        w.draw(&mut q, W as f64, H as f64, (&ctx.f3, &small), &v, &boxes);
         ctx.save(&name, &q)?;
     }
     Ok(())

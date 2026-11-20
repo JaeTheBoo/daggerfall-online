@@ -4,4 +4,5 @@ pub mod bank;
 pub mod joystick;
 pub mod mouse;
 pub mod popup;
+pub mod potion;
 pub mod slider;
