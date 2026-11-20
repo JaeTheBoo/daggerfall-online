@@ -83,7 +83,7 @@ impl DfPalette {
 
     /// Multiplies every channel in place, truncated to a byte as the C# cast does.
     pub fn multiply(&mut self, scale: u32) {
-        self.triples().flatten().for_each(|v| *v = (*v as u32 * scale) as u8);
+        self.triples().flatten().for_each(|v| *v = (*v as u32).wrapping_mul(scale) as u8);
     }
 
     /// AutoMap colours: the colour index is the BuildingTypes value + 1.

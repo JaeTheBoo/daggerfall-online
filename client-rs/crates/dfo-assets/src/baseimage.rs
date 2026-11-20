@@ -157,18 +157,19 @@ pub fn read_rle_data(src: &[u8], mut src_pos: i64, length: i64, dst: &mut [u8], 
 
 /// Indexed bitmap to RGBA with `palette` (the full GetColor32 overload, verbatim): rows flipped bottom-up, `border`
 /// empty pixels around, `alpha_index` cut out, `emission_index` forced opaque, `custom_alpha` everywhere else. The JS
-/// defaults are `None, 0, None, 255`. A pixel past the end of `data` is black, as `undefined` reads in the JS.
+/// defaults are `None, 0, None, 255`. A pixel past the end of `data` is black, as `undefined` reads in the JS. Fails
+/// where the JS throws: a negative image size.
 pub fn get_color32(
     bitmap: &DfBitmap,
     palette: &DfPalette,
     alpha_index: Option<u8>,
-    border: i32,
+    border: u32,
     emission_index: Option<u8>,
     custom_alpha: u8,
-) -> Rgba {
+) -> Result<Rgba> {
     let (sw, sh) = (bitmap.width as i64, bitmap.height as i64);
     let (dw, dh) = (sw + border as i64 * 2, sh + border as i64 * 2);
-    let mut colors = vec![0u8; (dw * dh * 4).max(0) as usize];
+    let mut colors = alloc(dw * dh * 4)?;
     let pal = palette.buffer();
     let head = palette.header_length();
     for y in 0..sh {
@@ -187,19 +188,19 @@ pub fn get_color32(
             colors[d..d + 4].copy_from_slice(&[rgb[0], rgb[1], rgb[2], a]);
         }
     }
-    Rgba { width: dw as i32, height: dh as i32, colors }
+    Ok(Rgba { width: dw as i32, height: dh as i32, colors })
 }
 
 /// [`get_color32`] with the JS defaults.
-pub fn get_color32_default(bitmap: &DfBitmap, palette: &DfPalette) -> Rgba {
+pub fn get_color32_default(bitmap: &DfBitmap, palette: &DfPalette) -> Result<Rgba> {
     get_color32(bitmap, palette, None, 0, None, 255)
 }
 
 /// Window emission mask (GetWindowColors32): opaque white where the bitmap holds `emission_index` (the JS default is
-/// 0xff), transparent black elsewhere; rows flipped as in [`get_color32`].
-pub fn get_window_colors32(bitmap: &DfBitmap, emission_index: u8) -> Rgba {
+/// 0xff), transparent black elsewhere; rows flipped as in [`get_color32`]. Fails on a negative size, as the JS throws.
+pub fn get_window_colors32(bitmap: &DfBitmap, emission_index: u8) -> Result<Rgba> {
     let (w, h) = (bitmap.width as i64, bitmap.height as i64);
-    let mut colors = vec![0u8; (w * h * 4).max(0) as usize];
+    let mut colors = alloc(w * h * 4)?;
     for y in 0..h {
         for x in 0..w {
             if bitmap.data.get((y * w + x) as usize) == Some(&emission_index) {
@@ -208,7 +209,7 @@ pub fn get_window_colors32(bitmap: &DfBitmap, emission_index: u8) -> Rgba {
             }
         }
     }
-    Rgba { width: w as i32, height: h as i32, colors }
+    Ok(Rgba { width: w as i32, height: h as i32, colors })
 }
 
 /// The spectral remap (TextureReader.cs): index 14 (the eyes) becomes 247, any other non-zero index `96 - index`.
@@ -253,8 +254,12 @@ mod tests {
         let mut pal = DfPalette::new();
         pal.set(1, 10, 20, 30);
         let b = DfBitmap { width: 1, height: 2, data: vec![0, 1] };
-        let c = get_color32(&b, &pal, Some(0), 0, None, 255);
+        let c = get_color32(&b, &pal, Some(0), 0, None, 255).unwrap();
         assert_eq!(c.colors, [10, 20, 30, 255, 255, 0, 0, 0]);
+        // a CIF raw record can be -1 wide with data: the JS throws on the RGBA's negative length
+        let neg = DfBitmap { width: -1, height: 5, data: vec![0; 10] };
+        assert!(get_color32_default(&neg, &pal).is_err());
+        assert!(get_window_colors32(&neg, 0xff).is_err());
         assert_eq!(subarray(&[1, 2, 3], -2, 10), &[2, 3]);
     }
 }
