@@ -5,6 +5,7 @@
 
 pub mod arch3d;
 pub mod arch3d_patch;
+pub mod atlas_served;
 pub mod baseimage;
 pub mod bc7;
 pub mod bio;
