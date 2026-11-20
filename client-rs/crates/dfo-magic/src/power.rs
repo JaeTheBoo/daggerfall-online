@@ -4,8 +4,12 @@
 //!
 //! These multiply what a cast lands. The game server decides a cast that hurts; the client shows the figures.
 
-use dfo_sheet::character::Character;
+use crate::record::SpellRecord;
+use dfo_sheet::character::{Character, Skills};
+use dfo_sheet::jsval::JsNum;
 use dfo_sheet::{master, mentor, softcap};
+use serde::Deserialize;
+use std::sync::OnceLock;
 
 /// Each effective point of a school past 100 is this much more.
 pub const SCHOOL_POTENCY_PER_POINT: f64 = 0.01;
@@ -76,4 +80,57 @@ pub fn spell_pierce(own_at: bool, mod_points: &[f64]) -> f64 {
         return 0.0;
     }
     mod_points.iter().filter(|v| v.is_finite() && **v > 0.0).fold(0.0, |a, v| a + v)
+}
+
+/// An arcane path: its id, its two schools and its signature spell's index (arcanePaths.js PATHS).
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+pub struct Path(pub String, pub [usize; 2], pub f64);
+
+/// The paths, in PATHS order (data/paths-data.json, written by conformance/magic.fixture.mjs).
+pub fn paths() -> &'static [Path] {
+    static P: OnceLock<Vec<Path>> = OnceLock::new();
+    P.get_or_init(|| serde_json::from_str(include_str!("../data/paths-data.json")).unwrap_or_default())
+}
+
+fn path_by_id(id: Option<&str>) -> Option<&'static Path> {
+    id.and_then(|id| paths().iter().find(|p| p.0 == id))
+}
+
+/// `pathHeld`: the path in force for this caster - their own powers, a path chosen (`arcane_path`), Master Skills on
+/// and both its schools mastered.
+pub fn path_held(e: &Character, who: Who, arcane_path: Option<&str>) -> Option<&'static Path> {
+    let p = path_by_id(arcane_path).filter(|_| own_powers(who))?;
+    (master::master_skills_active(e) && p.1.iter().all(|s| master::is_mastered_skill(e, *s))).then_some(p)
+}
+
+/// `pathCastSchool`: the school an effect of this spell is cast in. In the caster's own signature spell of the path
+/// in force, an effect outside the pair is cast in the stronger of the two (the first on a tie); else `school`.
+pub fn path_cast_school(
+    e: &Character,
+    who: Who,
+    arcane_path: Option<&str>,
+    spell: &SpellRecord,
+    school: usize,
+) -> usize {
+    let signature = path_by_id(spell.path.as_deref()).is_some_and(|p| spell.index_raw.is_none() && spell.index == p.2);
+    let Some(p) = path_held(e, who, arcane_path).filter(|p| signature && Some(p.0.as_str()) == spell.path.as_deref())
+    else {
+        return school;
+    };
+    if p.1.contains(&school) {
+        return school;
+    }
+    let v = |id: usize| match &e.skills {
+        Some(Skills::List(l)) => match l.get(id) {
+            Some(JsNum::Num(x)) if x.is_finite() => *x,
+            _ => 0.0,
+        },
+        _ => 0.0,
+    };
+    let [a, b] = p.1;
+    if v(b) > v(a) {
+        b
+    } else {
+        a
+    }
 }

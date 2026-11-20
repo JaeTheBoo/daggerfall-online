@@ -77,14 +77,48 @@ fn shr(x: f64, n: u32) -> f64 {
     f64::from(js::to_int32(x) >> n)
 }
 
-/// `calculateTradePrice(cost, quality, skills, false, { online })`: what a shop of this quality asks this haggler.
-/// shortcut: the buying arm only, the one a spell shop uses; port the selling arm when a sale is shown.
-pub fn trade_buy_price(cost: f64, shop_quality: f64, h: Haggler, online: bool) -> f64 {
-    let (mut m, mut p) = (h.mercantile, h.personality);
+/// The haggler's numbers as the trade reads them: clamped to the haggle's own range online.
+fn haggle(h: Haggler, online: bool) -> (f64, f64) {
     if online {
-        m = js::min(js::max(m, 0.0), ONLINE_HAGGLE_MAX);
-        p = js::min(js::max(p, 0.0), ONLINE_HAGGLE_MAX);
+        let clamp = |x: f64| js::min(js::max(x, 0.0), ONLINE_HAGGLE_MAX);
+        (clamp(h.mercantile), clamp(h.personality))
+    } else {
+        (h.mercantile, h.personality)
     }
+}
+
+/// The best haggler a counter can meet.
+const BEST: Haggler = Haggler { mercantile: ONLINE_HAGGLE_MAX, personality: ONLINE_HAGGLE_MAX };
+/// Online, a sale pays at most this share of the least the shop asks (shopStock.js ONLINE_SALE_SHARE).
+pub const ONLINE_SALE_SHARE: f64 = 0.5;
+/// How strongly a seller's own skills move an online sale under that share (ONLINE_SALE_SKILL_WEIGHT).
+pub const ONLINE_SALE_SKILL_WEIGHT: f64 = 0.5;
+
+/// `calculateTradePrice(cost, quality, skills, true, { online })`: what a shop of this quality pays this seller.
+/// Online the sale is held under half the least the shop asks, sloped by the seller's offer against the best's.
+pub fn trade_sell_price(cost: f64, shop_quality: f64, h: Haggler, online: bool) -> f64 {
+    let (m, p) = haggle(h, online);
+    let merchant = 5.0 * (shop_quality - 10.0) + 50.0;
+    let lead = (shl(100.0 - merchant, 8) / 200.0).trunc() + 128.0;
+    let dm = shr(lead * ((shl(m, 8) / 200.0).trunc() + 128.0), 8);
+    let dp = shr(lead * ((shl(p, 8) / 200.0).trunc() + 128.0), 8);
+    let sale = ((shr(179.0 * dm, 8) + shr(51.0 * dp, 8)) * cost / 256.0).floor();
+    if !online {
+        return sale;
+    }
+    let half = (trade_buy_price(cost, shop_quality, BEST, false) * ONLINE_SALE_SHARE).floor();
+    let top = trade_sell_price(cost, shop_quality, BEST, false);
+    if top.is_nan() || top <= 0.0 {
+        return js::min(sale, half);
+    }
+    let w = ONLINE_SALE_SKILL_WEIGHT;
+    let slope = (half * (1.0 - w + (w * js::min(sale, top)) / top)).floor();
+    js::max(slope, js::min(js::min(sale, half), 1.0))
+}
+
+/// `calculateTradePrice(cost, quality, skills, false, { online })`: what a shop of this quality asks this haggler.
+pub fn trade_buy_price(cost: f64, shop_quality: f64, h: Haggler, online: bool) -> f64 {
+    let (m, p) = haggle(h, online);
     let merchant = 5.0 * (shop_quality - 10.0) + 50.0;
     let lead = (shl(merchant, 8) / 200.0).trunc() + 128.0;
     let dm = shr(lead * ((shl(100.0 - m, 8) / 200.0).trunc() + 128.0), 8);

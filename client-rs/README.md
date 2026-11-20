@@ -36,3 +36,6 @@ hands' frames, the ready gate, alchemy (DFU's twenty potions, a brew's spend, co
 maker's ladder. `conformance/magic.fixture.mjs` runs the JS over generated inputs; its fixtures stay out of git.
 The maker's effect list and the potion tables are the JS's own data, kept in `crates/dfo-magic/data/` and checked
 against the fixture. SPELLS.STD and MAGIC.DEF are read by dfo-assets and handed in through `record::SpellFiles`.
+The enchantment catalogue's costs, the item templates' points, the jeweller's recipes and the arcane paths are
+embedded the same way (`enchanting-data.json`, `paths-data.json`); the port's registered templates are the caller's
+(`enchant::Templates`).

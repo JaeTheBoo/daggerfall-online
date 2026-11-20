@@ -146,6 +146,9 @@ fn record_json(r: &SpellRecord) -> Value {
     // the JS writes -0 as "-0" and NaN as "NaN"; the records here hold only whole numbers
     if let Some(o) = v.as_object_mut() {
         o.remove("custom");
+        if let Some(raw) = &r.index_raw {
+            o.insert("index".into(), raw.clone());
+        }
     }
     v
 }
@@ -627,9 +630,126 @@ fn records_match_the_js() {
         assert!(json_same(&json!(got), &m["out"]), "merge {m}\n got {}", json!(got));
         let by =
             record::standard_spells(&Files(m["records"].as_array().unwrap().iter().map(spell_of).collect()), &assets);
-        let want: Vec<f64> = m["byIndex"].as_array().unwrap().iter().map(n).collect();
-        assert_eq!(by.iter().map(|r| r.index).collect::<Vec<_>>(), want, "byIndex {m}");
+        let keys: Vec<Value> = by.iter().map(|r| record_json(r)["index"].clone()).collect();
+        assert!(json_same(&json!(keys), &m["byIndex"]), "byIndex {m}\n got {}", json!(keys));
     }
     let one = record::spell_record_from_json(&json!({"spellName": "Solo", "index": 5}), None);
     assert!(json_same(&record_json(&one), &f["one"]), "one: {}", record_json(&one));
+}
+
+fn opt_num(got: Option<f64>, want: &Value) -> bool {
+    match got {
+        None => want.is_null(),
+        Some(g) => !want.is_null() && same(g, n(want)),
+    }
+}
+
+#[test]
+fn item_maker_tables_match_the_js() {
+    for (name, text) in [
+        ("enchanting-data.json", include_str!("../data/enchanting-data.json")),
+        ("paths-data.json", include_str!("../data/paths-data.json")),
+    ] {
+        let embedded: Value = serde_json::from_str(text).unwrap();
+        assert_eq!(embedded, load(name), "data/{name} is stale: copy the fixture's");
+    }
+    let f = load("enchant2.json");
+    for c in f["costs"].as_array().unwrap() {
+        let key = c["k"].as_str().unwrap();
+        let param = (c["given"] == json!(true)).then_some(&c["p"]);
+        let cost = enchant::enchantment_cost(key, param);
+        assert!(opt_num(cost, &c["cost"]), "cost {c}: got {cost:?}");
+        // enchantmentSettings' param: the one given, else the row's default
+        let p = cost.map(|_| param.map_or_else(|| json!(enchant::default_param(key)), Value::clone));
+        assert!(json_same(&p.unwrap_or(Value::Null), &c["settings"]), "settings {c}");
+    }
+    let mut templates = enchant::Templates { rri_armor: true, ..Default::default() };
+    for c in f["customs"].as_array().unwrap() {
+        templates.customs.insert(c[0].as_i64().unwrap(), c[1].as_f64());
+    }
+    for p in f["pieces"].as_array().unwrap() {
+        let item = &p["item"];
+        assert_eq!(json!(enchant::crafted_jewel_recipe(item).map(|r| r.id)), p["jewel"], "jewel {p}");
+        assert!(opt_num(enchant::crafted_jewel_points(item, &templates), &p["jewelPoints"]), "jewelPoints {p}");
+        eq_num(&format!("power {p}"), enchant::item_enchantment_power_of(item, &templates), &p["power"]);
+        let rows = item["enchantments"].as_array().map_or(&[][..], Vec::as_slice);
+        for (e, want) in rows.iter().zip(p["rowCost"].as_array().unwrap()) {
+            assert!(opt_num(enchant::enchantment_row_cost(e), want), "rowCost {e} {p}");
+        }
+        for (on, k) in [(false, "off"), (true, "on")] {
+            let w = &p[k];
+            assert_eq!(enchant::rare_keeps(item, on), w["rare"] == json!(true), "rare {k} {p}");
+            assert_eq!(enchant::gilded_keeps(item, on), w["gilded"] == json!(true), "gilded {k} {p}");
+            assert!(opt_num(enchant::kept_cost(item, on), &w["kept"]), "kept {k} {p}");
+            let powers = [enchant::Row { enchant_cost: Some(100.0), ..Default::default() }];
+            let got = enchant::enchant_decision(
+                Some(enchant::MakerItem::of(item, &templates, on)),
+                &powers,
+                &[],
+                1e9,
+                0.0,
+                None,
+            );
+            let want = &w["decision"];
+            let ok = match got {
+                enchant::Enchant::Refused => want["kind"] == "refused",
+                enchant::Enchant::OverLimit { cost, power } => {
+                    want["kind"] == "overLimit" && same(cost, n(&want["cost"])) && same(power, n(&want["power"]))
+                }
+                enchant::Enchant::Enchant { gold_cost, cost, power } => {
+                    want["kind"] == "enchant"
+                        && same(gold_cost, n(&want["goldCost"]))
+                        && same(cost, n(&want["cost"]))
+                        && same(power, n(&want["power"]))
+                }
+                _ => false,
+            };
+            assert!(ok, "decision {k} {p}\n got {got:?}");
+        }
+    }
+    let rri = enchant::Templates {
+        overrides: (0..2000).map(|i| (i, Some(1000.0))).collect(),
+        rri_armor: true,
+        ..Default::default()
+    };
+    for r in f["rriPowers"].as_array().unwrap() {
+        eq_num(&format!("rri {r}"), enchant::item_enchantment_power_of(&r["item"], &rri), &r["power"]);
+    }
+    for j in f["jewelPcts"].as_array().unwrap() {
+        let r = enchant::jewel_by_id(j[0].as_str().unwrap()).unwrap();
+        for (k, hand) in [None, Some(1.0), Some(2.0)].into_iter().enumerate() {
+            eq_num(&format!("pct {j}"), enchant::jewel_points_pct(r, hand), &j[1][k]);
+            eq_num(&format!("points {j}"), enchant::jewel_points(r, 1800.0, hand), &j[2][k]);
+        }
+    }
+}
+
+#[test]
+fn signature_school_matches_the_js() {
+    let f = load("enchant2.json");
+    for c in f["casts"].as_array().unwrap() {
+        let ev = &c["e"];
+        let e: Character = serde_json::from_value(ev.clone()).unwrap();
+        let who = power::Who {
+            is_player: ev["isPlayer"] == json!(true),
+            peer: ev["peer"] == json!(true),
+            served_player: false,
+        };
+        let path = ev["arcanePath"].as_str();
+        let spell = SpellRecord::from_value(&c["spell"]);
+        let school = c["school"].as_u64().unwrap() as usize;
+        assert_eq!(json!(power::path_held(&e, who, path).map(|p| &p.0)), c["held"], "held {c}");
+        assert_eq!(json!(power::path_cast_school(&e, who, path, &spell, school)), c["got"], "school {c}");
+    }
+}
+
+#[test]
+fn shop_sales_match_the_js() {
+    let f = load("enchant2.json");
+    assert_eq!(f["consts"], json!({"share": prices::ONLINE_SALE_SHARE, "weight": prices::ONLINE_SALE_SKILL_WEIGHT}));
+    for s in f["sales"].as_array().unwrap() {
+        let h = prices::Haggler { mercantile: n(&s["sk"]["mercantile"]), personality: n(&s["sk"]["personality"]) };
+        let got = prices::trade_sell_price(n(&s["c"]), n(&s["q"]), h, s["online"] == json!(true));
+        eq_num(&format!("sale {s}"), got, &s["got"]);
+    }
 }

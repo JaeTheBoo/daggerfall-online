@@ -111,6 +111,12 @@ pub struct SpellRecord {
     pub name: String,
     pub icon: f64,
     pub index: f64,
+    /// A mod's index that is no number (a string, null, an object), kept raw as the JS keeps it; `index` is then NaN.
+    #[serde(skip)]
+    pub index_raw: Option<Value>,
+    /// The arcane path a signature spell carries (arcanePaths.js isSignatureSpell).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub path: Option<String>,
     /// A spell the maker made.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub custom: bool,
@@ -136,9 +142,21 @@ impl SpellRecord {
             name: v.get("name").and_then(Value::as_str).unwrap_or_default().to_string(),
             icon: num(v.get("icon")),
             index: num(v.get("index")),
+            index_raw: None,
+            path: v.get("path").and_then(Value::as_str).map(str::to_string),
             custom: v.get("custom").and_then(Value::as_bool).unwrap_or(false),
             minimum_casting_cost: v.get("minimumCastingCost").is_some_and(truthy),
             pvp_kit_cost: v.get("pvpKitCost").and_then(Value::as_f64),
+        }
+    }
+
+    /// `index === other` (JS strict equality), or SameValueZero (a `Map` key, NaN equal to NaN) when `svz`. An object
+    /// or array index equals nothing: each mod item's is its own.
+    fn index_matches(&self, index: f64, raw: Option<&Value>, svz: bool) -> bool {
+        match (&self.index_raw, raw) {
+            (None, None) => self.index == index || (svz && self.index.is_nan() && index.is_nan()),
+            (Some(a), Some(b)) => !(a.is_object() || a.is_array()) && a == b,
+            _ => false,
         }
     }
 
@@ -196,27 +214,13 @@ pub fn num(v: Option<&Value>) -> f64 {
     }
 }
 
-fn truthy(v: &Value) -> bool {
+pub(crate) fn truthy(v: &Value) -> bool {
     match v {
         Value::Null => false,
         Value::Bool(b) => *b,
         Value::Number(n) => n.as_f64().is_some_and(|x| x != 0.0 && !x.is_nan()),
         Value::String(s) => !s.is_empty(),
         _ => true,
-    }
-}
-
-/// `String(v)` for the values a mod's JSON can hold.
-fn js_string(v: &Value) -> String {
-    match v {
-        Value::String(s) => s.clone(),
-        Value::Number(n) => dfo_sheet::js::number_to_string(n.as_f64().unwrap_or(f64::NAN)),
-        Value::Bool(b) => b.to_string(),
-        Value::Null => "null".to_string(),
-        Value::Array(a) => {
-            a.iter().map(|x| if x.is_null() { String::new() } else { js_string(x) }).collect::<Vec<_>>().join(",")
-        }
-        Value::Object(_) => "[object Object]".to_string(),
     }
 }
 
@@ -238,11 +242,14 @@ fn effect_of(item: &Value) -> SpellEffect {
     e
 }
 
+/// A live JSON number as the JS reads it: a number, else NaN (no fixture spellings).
+pub fn live_num(v: Option<&Value>) -> f64 {
+    v.and_then(Value::as_f64).unwrap_or(f64::NAN)
+}
+
 /// A record field a mod sets: a number, else NaN.
-/// shortcut: the JS keeps a non-number value raw (a string index still matches its twin); records here hold
-/// numbers, so such an item is added as new. Hold raw values if a mod ever ships a string index.
 fn field(item: &Value, key: &str) -> Option<f64> {
-    item.get(key).map(|v| num(Some(v)))
+    item.get(key).map(|v| live_num(Some(v)))
 }
 
 /// `spellRecordFromJson(item, base)`: one mod item laid onto a copy of `base`, or onto SpellRecordData's defaults.
@@ -258,7 +265,7 @@ pub fn spell_record_from_json(item: &Value, base: Option<&SpellRecord>) -> Spell
         ..SpellRecord::default()
     });
     if let Some(v) = item.get("spellName") {
-        r.name = js_string(v);
+        r.name = dfo_sheet::jsval::value_to_js_string(v);
     }
     if let Some(v) = field(item, "element") {
         r.element = v;
@@ -269,8 +276,9 @@ pub fn spell_record_from_json(item: &Value, base: Option<&SpellRecord>) -> Spell
     if let Some(v) = field(item, "cost") {
         r.cost = v;
     }
-    if let Some(v) = field(item, "index") {
-        r.index = v;
+    if let Some(v) = item.get("index") {
+        r.index = live_num(Some(v));
+        r.index_raw = if v.is_number() { None } else { Some(v.clone()) };
     }
     if let Some(v) = field(item, "icon") {
         r.icon = v;
@@ -289,8 +297,12 @@ pub fn merge_spell_records(records: &mut Vec<SpellRecord>, assets: &[Vec<Value>]
             if !(item.is_object() || item.is_array()) {
                 continue;
             }
-            let index = item.get("index").and_then(Value::as_f64);
-            match records.iter().position(|r| Some(r.index) == index) {
+            let Some(index) = item.get("index") else {
+                records.push(spell_record_from_json(item, None));
+                continue;
+            };
+            let raw = (!index.is_number()).then_some(index);
+            match records.iter().position(|r| r.index_matches(live_num(Some(index)), raw, false)) {
                 Some(at) => records[at] = spell_record_from_json(item, Some(&records[at])),
                 None => records.push(spell_record_from_json(item, None)),
             }
@@ -302,7 +314,7 @@ pub fn merge_spell_records(records: &mut Vec<SpellRecord>, assets: &[Vec<Value>]
 pub fn spells_by_index(records: &[SpellRecord]) -> Vec<&SpellRecord> {
     let mut out: Vec<&SpellRecord> = Vec::new();
     for r in records {
-        if !out.iter().any(|o| o.index == r.index) {
+        if !out.iter().any(|o| o.index_matches(r.index, r.index_raw.as_ref(), true)) {
             out.push(r);
         }
     }

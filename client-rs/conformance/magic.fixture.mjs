@@ -460,7 +460,7 @@ const someSkills = () => Array.from({ length: 35 }, () => (R() < 0.05 ? int(150,
     const assets = Array.from({ length: int(0, 2) }, () =>
       Array.from({ length: int(0, 4) }, () => {
         if (R() < 0.1) return pick([null, 3, 'x']);
-        const it = { index: pick([...records.map((r) => r.index), int(900, 999)]) };
+        const it = { index: pick([...records.map((r) => r.index), int(900, 999), 'x', 'x', null, true, {}]) };
         if (R() < 0.5) it.spellName = pick(['Ash', 7]);
         if (R() < 0.5) it.element = int(0, 4);
         if (R() < 0.3) it.rangeType = int(0, 4);
@@ -479,4 +479,144 @@ const someSkills = () => Array.from({ length: 35 }, () => (R() < 0.05 ? int(150,
   _resetSpellRecordsAssets();
   const one = spellRecordFromJson({ spellName: 'Solo', index: 5 });
   write('records.json', { merges, one });
+}
+
+// ─── the item maker's tables, the kept rows and the signature spells ─
+{
+  const { ENCHANTMENT_COSTS, enchantmentCost, enchantmentSettings } = await import('../../src/systems/enchantmentCatalogue.js');
+  const { ENCHANTMENT_TYPES } = await import('../../src/formats/magicDef.js');
+  const { RARE_FLAVOURS } = await import('../../src/systems/loot/lootRarity.js');
+  const { setPref } = await import('../../src/systems/uiPrefs.js');
+  const { default: TEMPLATES } = await import('../../src/characters/itemTemplates.json', { with: { type: 'json' } });
+  const recipeLaw = await import('../../src/net/recipeLaw.js');
+  const paths = await import('../../src/systems/arcanePaths.js');
+  const { calculateTradePrice: trade } = await import('../../src/systems/shopStock.js');
+  const shop = await import('../../src/systems/shopStock.js');
+  const rri = await import('../../src/systems/roleplayRealismItems/rriItems.js');
+  const { templateByIndex } = await import('../../src/systems/item/itemTemplates.js');
+
+  const jewels = recipeLaw.JEWELCRAFTING_RECIPES.map((r) => [r.id, r.templateIndex, r.metal, r.gem]);
+  const gems = [...new Set(recipeLaw.JEWELCRAFTING_RECIPES.map((r) => r.gem).filter(Boolean))];
+  write('enchanting-data.json', {
+    costs: Object.fromEntries(
+      Object.entries(ENCHANTMENT_COSTS).map(([k, r]) => [
+        k,
+        r.costs ? { costs: r.costs } : r.spells ? { spells: r.spells.map(([id, c]) => [id, c]) } : r.domain !== undefined ? { cost: r.cost, domain: r.domain } : { cost: r.cost },
+      ]),
+    ),
+    types: ENCHANTMENT_TYPES,
+    rareFlavours: Object.fromEntries(Object.entries(RARE_FLAVOURS).map(([g, l]) => [g, l.map((f) => [f.type, f.param])])),
+    templatePoints: TEMPLATES.map((t) => [t.index, t.enchantmentPoints]),
+    jewels,
+    metals: recipeLaw.JEWEL_METALS.map((m) => [m.key, m.points]),
+    gemPct: Object.fromEntries(gems.map((g) => [g, recipeLaw.gemPointsPct(g)])),
+    gemcutterPoints: recipeLaw.GEMCUTTER_POINTS,
+    rriArmor: Array.from({ length: 2000 }, (_, i) => i).filter((i) => rri.customItemClass(i)?.enchantmentPower),
+  });
+  write('paths-data.json', paths.PATHS.map((p) => [p.id, [...p.schools], p.spell.index]));
+
+  const typeKeys = Object.keys(ENCHANTMENT_COSTS);
+  const costs = [];
+  for (const k of [...typeKeys, 'Nope'])
+    for (const p of [undefined, -1, 0, 1, 2, 5, 10, 34, 35, 42, 43, 1.5, 'x', 4, 7, 37, 50, 53, 9999])
+      costs.push({ k, p: p === undefined ? null : p, given: p !== undefined, cost: enchantmentCost(k, p), settings: enchantmentSettings(k, p)?.param ?? null });
+
+  // pieces for the item maker
+  const T = ENCHANTMENT_TYPES;
+  const classic = Object.values(T).filter((v) => v >= 0);
+  const row = () => {
+    const e = { type: R() < 0.15 ? pick(typeKeys) : pick(classic), param: pick([-1, 0, 1, 2, 7, 16, 53, 4, 100, undefined]) };
+    if (R() < 0.5) e.enchantCost = pick([0, 300, undefined]);
+    if (R() < 0.15) e.parentEnchantment = pick(['SoulBound:3', 0, 2]);
+    return e;
+  };
+  const pieces = [];
+  for (let i = 0; i < 500; i++) {
+    const group = pick(['Weapons', 'Armor', 'Jewellery', 'Jewellery', 'Clothing']);
+    const jewel = R() < 0.5 ? pick(recipeLaw.JEWELCRAFTING_RECIPES) : null;
+    const item = {
+      group,
+      templateIndex: jewel && R() < 0.8 ? jewel.templateIndex : pick([0, 113, 135, 140, 130, 287, 288, 600, 513, 520, 524]),
+      material: pick([0, 1, 7, 9, 0x200, 0x209, undefined]),
+      rarity: pick([undefined, 'rare', 'rare', 'gilded', 'legendary', 'magic', 'aetheric']),
+    };
+    if (jewel && R() < 0.8) {
+      item.recipe = R() < 0.95 ? jewel.id : 'nope';
+      item.provenance = R() < 0.9 ? '0123456789abcdef' : 'xyz';
+      item.enchantmentPoints = pick([0, 500, 1800, 2400, 99999, -1, 2.5]);
+      if (R() < 0.4) item.hand = pick([1, 2, 3]);
+    }
+    if (R() < 0.7) item.enchantments = Array.from({ length: int(0, 4) }, row);
+    if (item.rarity === 'rare' && R() < 0.6) {
+      const fl = pick(RARE_FLAVOURS[group] ?? RARE_FLAVOURS.Jewellery);
+      item.enchantments = [{ type: fl.type, param: fl.param }, ...(R() < 0.3 ? [row()] : [])];
+    }
+    if (R() < 0.2) item.cursed = item.enchantments?.[1] ? { type: item.enchantments[1].type, param: item.enchantments[1].param } : { type: 21, param: 0 };
+    item.isIdentified = R() < 0.85;
+    if (R() < 0.05) item.magic = true;
+    if (R() < 0.05) item.artifact = true;
+    const out = {};
+    for (const on of [false, true]) {
+      setPref('lootRarity', on);
+      const kept = ench.keptEnchantments(item);
+      out[on ? 'on' : 'off'] = {
+        rare: ench.rareKeeps(item),
+        gilded: ench.gildedKeeps(item),
+        kept: kept === null ? null : ench.enchantmentListCost(kept),
+        decision: (({ text, ...d }) => d)(ench.enchantDecision(item, [{ enchantCost: 100 }], [], { gold: 1e9 })),
+      };
+    }
+    pieces.push({
+      item,
+      jewel: ench.craftedJewelRecipe(item)?.id ?? null,
+      jewelPoints: ench.craftedJewelPoints(item),
+      power: ench.itemEnchantmentPower(item),
+      rowCost: (item.enchantments ?? []).map((e) => ench.enchantmentRowCost(e)),
+      ...out,
+    });
+  }
+  setPref('lootRarity', false);
+  // an RRI armour class's own rule, read through a lookup that gives every template 1000 points
+  const rriPowers = [];
+  for (let i = 0; i < 120; i++) {
+    const item = { group: pick(['Armor', 'Weapons', 'Clothing']), templateIndex: pick([514, 515, 520, 526, 527, 0]), material: pick([undefined, 0, 512, 513, 519, 521, 9]) };
+    rriPowers.push({ item, power: ench.itemEnchantmentPower(item, () => ({ enchantmentPoints: 1000 })) });
+  }
+  const jewelPcts = recipeLaw.JEWELCRAFTING_RECIPES.filter(() => R() < 0.3).map((r) => [r.id, [null, 1, 2].map((h) => recipeLaw.jewelPointsPct(r, h)), [null, 1, 2].map((h) => recipeLaw.jewelPoints(r, 1800, h))]);
+
+  // the school a signature spell is cast in
+  const casts = [];
+  const MAGIC = [22, 23, 24, 25, 26, 27];
+  for (let i = 0; i < 500; i++) {
+    const p = pick(paths.PATHS);
+    const e = {
+      isPlayer: R() < 0.9,
+      peer: R() < 0.05,
+      skills: someSkills(),
+      arcanePath: R() < 0.8 ? p.id : pick([undefined, 'nope', pick(paths.PATHS).id]),
+      masteredSkills: R() < 0.85 ? [...p.schools] : [p.schools[0]],
+      level: int(1, 40),
+      _online: R() < 0.6,
+      masterSkills: R() < 0.5,
+    };
+    if (R() < 0.1) e.skills = { 22: 50 };
+    const spell = { path: R() < 0.9 ? p.id : pick([undefined, 'nope', pick(paths.PATHS).id]), index: R() < 0.9 ? p.spell.index : pick([3, -46101, p.spell.index - 1]) };
+    const school = pick(MAGIC);
+    casts.push({ e, spell, school, got: paths.pathCastSchool(e, spell, school), held: paths.pathHeld(e)?.id ?? null });
+  }
+
+  // the selling arm
+  const sales = [];
+  for (let i = 0; i < 800; i++) {
+    const c = pick([0, 1, 2, 7, int(0, 80000)]);
+    const q = int(1, 20);
+    const sk = { mercantile: int(-20, 250), personality: int(-20, 250) };
+    const online = R() < 0.5;
+    sales.push({ c, q, sk, online, got: n(trade(c, q, sk, true, { online })) });
+  }
+  // the port's own templates this process registered (the game registers them as their modules load)
+  const customs = Array.from({ length: 2000 }, (_, i) => i)
+    .filter((i) => i >= TEMPLATES.length && templateByIndex(i))
+    .map((i) => [i, templateByIndex(i).enchantmentPoints ?? null]);
+  write('enchant2.json', { customs, costs, pieces, rriPowers, jewelPcts, casts, sales, consts: { share: shop.ONLINE_SALE_SHARE, weight: shop.ONLINE_SALE_SKILL_WEIGHT } });
 }
