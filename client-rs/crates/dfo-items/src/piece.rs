@@ -62,7 +62,9 @@ pub fn print_of(it: &Item) -> String {
     keys.sort_by(|a, b| a.encode_utf16().cmp(b.encode_utf16()));
     let mut core = Map::new();
     for k in keys {
-        if FREE_FIELDS.contains(&k.as_str())
+        // `core[k] = v` never makes an own `__proto__` key, so the JS print leaves it out
+        if k == "__proto__"
+            || FREE_FIELDS.contains(&k.as_str())
             || (k.starts_with("time") && k != "timeForItemToDisappear")
         {
             continue;

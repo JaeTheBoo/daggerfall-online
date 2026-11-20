@@ -49,6 +49,14 @@ impl Item {
         self.num_or(k, f64::NAN)
     }
 
+    /// A field as JS arithmetic reads it: absent is `NaN`, `null` is 0.
+    pub fn arith(&self, k: &str) -> f64 {
+        match self.0.get(k) {
+            Some(Value::Null) => 0.0,
+            v => v.and_then(Value::as_f64).unwrap_or(f64::NAN),
+        }
+    }
+
     /// A field that is a string.
     pub fn str(&self, k: &str) -> Option<&str> {
         self.0.get(k).and_then(Value::as_str)

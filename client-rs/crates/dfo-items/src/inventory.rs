@@ -326,7 +326,8 @@ impl ItemRules {
         } else {
             self.effective_unit_weight_kg(item)
         };
-        0f64.max(n) * unit
+        // Math.max(0, n): a NaN count stays NaN
+        (if n.is_nan() { n } else { 0f64.max(n) }) * unit
     }
 }
 

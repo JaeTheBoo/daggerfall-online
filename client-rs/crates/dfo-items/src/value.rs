@@ -25,9 +25,9 @@ pub fn condition_percentage(item: &Item) -> f64 {
     }
 }
 
-/// `conditionShare(item)`: current over max (NaN where either is absent).
+/// `conditionShare(item)`: current over max (NaN where either is absent, a `null` read as 0).
 pub fn condition_share(item: &Item) -> f64 {
-    item.num_or_nan("currentCondition") / item.num_or_nan("maxCondition")
+    item.arith("currentCondition") / item.arith("maxCondition")
 }
 
 /// `mendOrder(a, b)` as the JS comparator's number: worn pieces first, then the lowest share of condition.

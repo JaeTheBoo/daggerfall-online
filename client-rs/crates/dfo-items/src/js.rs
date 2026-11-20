@@ -118,8 +118,8 @@ pub fn to_fixed(x: f64, f: usize) -> String {
     let tail = &exact[exact.len() - 40..];
     let tie = tail.starts_with('5') && tail[1..].bytes().all(|b| b == b'0');
     let s = if tie {
-        let scale = 10f64.powi(f as i32);
-        format!("{:.*}", f, ((x.abs() * scale).trunc() + 1.0) / scale)
+        let cut = &exact[..exact.len() - 40];
+        bump_last_digit(cut.trim_end_matches('.'))
     } else {
         format!("{:.*}", f, x.abs())
     };
@@ -128,6 +128,28 @@ pub fn to_fixed(x: f64, f: usize) -> String {
     } else {
         s
     }
+}
+
+/// A decimal string plus one in its last digit, carrying ("0.99" gives "1.00").
+fn bump_last_digit(s: &str) -> String {
+    let mut b: Vec<u8> = s.bytes().collect();
+    let mut i = b.len();
+    loop {
+        if i == 0 {
+            b.insert(0, b'1');
+            break;
+        }
+        i -= 1;
+        match b[i] {
+            b'.' => continue,
+            b'9' => b[i] = b'0',
+            d => {
+                b[i] = d + 1;
+                break;
+            }
+        }
+    }
+    String::from_utf8(b).unwrap_or_default()
 }
 
 /// `String(v)` for a JSON value.
@@ -289,6 +311,10 @@ mod tests {
         assert_eq!(to_fixed(0.125, 2), "0.13");
         assert_eq!(to_fixed(-0.125, 2), "-0.13");
         assert_eq!(to_fixed(1.005, 2), "1.00");
+        assert_eq!(to_fixed(9.875, 2), "9.88");
+        assert_eq!(to_fixed(99.875, 2), "99.88");
+        assert_eq!(to_fixed(0.5, 0), "1");
+        assert_eq!(to_fixed(2f64.powi(50) + 0.25, 1), "1125899906842624.3");
         assert_eq!(round(-2.5), -2.0);
         assert_eq!(round(0.49999999999999994), 0.0);
         assert_eq!(to_int32(4_294_967_297.0), 1);

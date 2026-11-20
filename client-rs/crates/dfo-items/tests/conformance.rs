@@ -294,6 +294,85 @@ fn every_item_answers_as_the_js() {
                 &n(r.carried_weight(slice, gold)),
             );
         }
+        for p in cfg["packs"].as_array().expect("packs") {
+            let from = p["from"].as_u64().expect("from") as usize;
+            let slice = &items[from..from + 12];
+            let mut added: Vec<Item> = slice[..6].to_vec();
+            let front = p["front"].as_bool().expect("front");
+            r.add_item(&mut added, slice[6].clone(), front);
+            r.add_item(&mut added, slice[0].clone(), front);
+            let mut marked = slice[1].clone();
+            marked.set("counterPaid", json!(7));
+            marked.set("counterValue", json!(3));
+            marked.set("counterBought", json!(true));
+            r.add_item(&mut added, marked, front);
+            let added: Vec<Value> = added.iter().map(Item::to_value).collect();
+            m.check(
+                format!("{name} pack {from} added"),
+                &p["added"],
+                &json!(added),
+            );
+            let g = &slice[from % 12];
+            let (group, ti) = (
+                g.group().unwrap_or(""),
+                g.template_index().unwrap_or(f64::NAN),
+            );
+            let opts = [
+                inventory::GetItem::default(),
+                inventory::GetItem {
+                    allow_enchanted: false,
+                    allow_quest: false,
+                    priority_to_conjured: false,
+                },
+                inventory::GetItem {
+                    priority_to_conjured: true,
+                    ..Default::default()
+                },
+            ];
+            for (o, want) in opts.iter().zip(p["gets"].as_array().expect("gets")) {
+                let got = if ti.fract() == 0.0 {
+                    inventory::get_item(slice, group, ti as i64, *o)
+                } else {
+                    None
+                };
+                m.check(
+                    format!("{name} pack {from} get {o:?}"),
+                    want,
+                    &json!(got.map_or(-1, |i| i as i64)),
+                );
+            }
+            let arrows: Vec<Item> = p["arrows"]
+                .as_array()
+                .expect("arrows")
+                .iter()
+                .filter_map(Item::from_value)
+                .collect();
+            let conj = inventory::GetItem {
+                allow_enchanted: true,
+                allow_quest: false,
+                priority_to_conjured: true,
+            };
+            let got = inventory::get_item(&arrows, "Weapons", 131, conj).map_or(-1, |i| i as i64);
+            m.check(
+                format!("{name} pack {from} conjured"),
+                &p["conjured"],
+                &json!(got),
+            );
+            let ammo =
+                [129, 560].map(|t| n(inventory::ammo_count_for(&arrows, &Item::new("Weapons", t))));
+            m.check(format!("{name} pack {from} ammo"), &p["ammo"], &json!(ammo));
+            let empty = vec![None; slot::COUNT];
+            let full = full_table();
+            for (k, it) in slice.iter().enumerate() {
+                let lv =
+                    |t: &[Option<Item>]| r.wear_leavers(t, it, r.equip_slot(t, it, false), false);
+                m.check(
+                    format!("{name} pack {from} leavers {k}"),
+                    &p["leavers"][k],
+                    &json!([lv(&empty), lv(&full)]),
+                );
+            }
+        }
         let t = &cfg["tables"];
         for i in 0..=2100 {
             let ti = Some(i as f64);
@@ -476,6 +555,27 @@ fn tables_answer_as_the_js() {
         &t["freeFields"],
         &json!(piece::FREE_FIELDS),
     );
+    let parts: Vec<i32> = (-1..=7).map(dfo_items::equip::slot_for_body_part).collect();
+    m.check(
+        "slotForBodyPart".into(),
+        &t["slotForBodyPart"],
+        &json!(parts),
+    );
+    for (a, ti) in [102.0, 104.0, 103.0, 108.0, 107.0].iter().enumerate() {
+        for (b, fam) in [Some(0), Some(1), Some(2), Some(3), None]
+            .iter()
+            .enumerate()
+        {
+            for (c, req) in [0.0, 2.0, 5.0].iter().enumerate() {
+                let got = n(armor::armor_variant(*ti, *fam, *req));
+                m.check(
+                    format!("armorVariant {ti} {fam:?} {req}"),
+                    &t["armorVariant"][a][b][c],
+                    &got,
+                );
+            }
+        }
+    }
     let archives = [(true, 0), (true, 2), (false, 3), (false, 1)]
         .map(|(male, mo)| armor::armor_archive(male, mo));
     m.check("armorArchive".into(), &t["armorArchive"], &json!(archives));

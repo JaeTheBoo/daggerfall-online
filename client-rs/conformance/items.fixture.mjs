@@ -118,6 +118,7 @@ function makeItem(templateIndex, group) {
   if (maybe(0.03)) it.qlNamed = true;
   if (maybe(0.03)) it.heirloom = { house: 'Ashwood', born: 3 };
   if (maybe(0.03)) it.dyeColor = int(0, 30);
+  if (maybe(0.06)) it.counterPaid = int(0, 100);
   return it;
 }
 
@@ -136,6 +137,9 @@ items.push(
   { group: 'Weapons', templateIndex: 131, timeForItemToDisappear: 50, stackCount: 20 },
   { group: 'UselessItems2', templateIndex: 249, stackCount: 3 },
   { group: 'Books', templateIndex: 277, message: 12, foundCondition: 3, currentCondition: 40, maxCondition: 80, selfMended: 10 },
+  { group: 'Weapons', templateIndex: 120, currentCondition: null, maxCondition: 100, material: null, equipSlot: null },
+  { group: 'Armor', templateIndex: 102, currentCondition: 5, maxCondition: null, material: 0x203, stackCount: null, value: null },
+  { group: 'Books', templateIndex: 277, timeForItemToDisappear: null, questItem: null, card: null, potent: null, weightInKg: null },
 );
 
 // ---- the rules each item is asked ---------------------------------------------------------------------------------
@@ -248,6 +252,38 @@ function pairs(list) {
   }
   return res;
 }
+// The pack's own moves over slices of the items: a stack joined, a piece taken for a use, the rounds counted, the
+// hands a piece clears.
+function packs(list) {
+  const res = [];
+  for (let k = 0; k + 12 <= list.length; k += 37) {
+    const slice = list.slice(k, k + 12).map(copy);
+    const added = slice.slice(0, 6);
+    const front = k % 2 === 0;
+    const into = (it) => inv.addItem(added, it, front ? 'front' : 'back');
+    into(copy(slice[6]));
+    into(copy(slice[0]));
+    into({ ...copy(slice[1]), counterPaid: 7, counterValue: 3, counterBought: true });
+    const g = slice[k % 12];
+    const gets = [{}, { allowEnchantedItem: false, allowQuestItem: false }, { priorityToConjured: true }].map((o) => {
+      const hit = inv.getItem(slice, g.group, g.templateIndex, o);
+      return hit ? slice.indexOf(hit) : -1;
+    });
+    const arrows = slice.map((it, i) => ({ ...it, group: i % 3 ? 'Weapons' : it.group, templateIndex: i % 2 ? 131 : 561 }));
+    const conj = inv.getItem(arrows, 'Weapons', 131, { priorityToConjured: true, allowQuestItem: false });
+    res.push({
+      from: k,
+      front,
+      added,
+      gets,
+      conjured: conj ? arrows.indexOf(conj) : -1,
+      arrows,
+      ammo: [inv.ammoCountFor(arrows, { templateIndex: 129 }), inv.ammoCountFor(arrows, { templateIndex: 560 })],
+      leavers: slice.map((it) => [equip.wearLeavers({ equip: equipTable.createEquipTable() }, copy(it)), equip.wearLeavers({ equip: fullTable() }, copy(it))]),
+    });
+  }
+  return res;
+}
 function lists(list) {
   const res = [];
   for (let k = 0; k + 10 <= list.length; k += 37) {
@@ -283,6 +319,7 @@ function run(name, keys = null) {
     cases: columns(items.map((it) => (keys ? only(answers(it), keys) : answers(it)))),
     pairs: keys ? columns(pairs(items).map((p) => ({ stacksWith: p.stacksWith }))) : columns(pairs(items)),
     lists: lists(items),
+    packs: keys ? [] : packs(items),
     tables: tables(),
   };
 }
@@ -323,6 +360,8 @@ writeFileSync(
     groupByClass: loot.ITEM_GROUP_NAME_BY_CLASS,
     freeFields: [...piece.PIECE_FREE_FIELDS],
     goldIntMax: law.GOLD_INT_MAX,
+    slotForBodyPart: [-1, 0, 1, 2, 3, 4, 5, 6, 7].map((p) => equip.slotForBodyPart(p)),
+    armorVariant: [102, 104, 103, 108, 107].map((t) => [0, 1, 2, 3, null].map((f) => [0, 2, 5].map((r) => armor.armorVariant(t, f, r)))),
     armorArchive: [['male', 0], ['male', 2], ['female', 3], ['female', 1]].map(([g, m]) => armor.armorArchive(g, m)),
   }),
 );
