@@ -2,6 +2,9 @@
 //! which way a vault chest faces, the plan word a delve's planner sends, a phase's length and the site view the HUD
 //! reads off the room's word. The delves' laws are dfo-events `delve`.
 
+pub mod delve_host;
+pub mod delve_vault_served;
+
 use dfo_events::delve::law::{
     gather_ms, hold_gates, litany_count, litany_show_ms, seal_window_ms, DelveSite, Spot, DELVE_KIND_NAMES,
     HOLD_BREATH_MS, HOLD_CAPTAIN_MAX_MS, HOLD_WAVE_MAX_MS, SEAL_SINK_MS, SPRING_MAX_MS, VIGIL_LIGHT, WEIGHTS,
@@ -90,8 +93,11 @@ const FLAME_CARRIED: f64 = 1.0;
 const WEIGHT_CARRIED: f64 = 1.0;
 
 /// delveOnline.js `delveView`: the HUD's view of site `site` from the room's word `st` (`prev` the last view), or None
-/// while the site is idle. JSON with the JS's keys.
-pub fn delve_view(site: &DelveSite, st: &Value, prev: Option<&Value>) -> Option<Value> {
+/// while the site is idle. JSON with the JS's keys but `inAt`, which comes back beside it as a number (-Infinity,
+/// never in, has no JSON form); `prev_in_at` is the last view's (`prev?.inAt`).
+/// Where the JS throws (a `wt` that is neither nullish nor an array, or a `wt` row that is not iterable), this
+/// reads no weights, or a row of nulls, instead of failing.
+pub fn delve_view(site: &DelveSite, st: &Value, prev: Option<&Value>, prev_in_at: Option<f64>) -> Option<(Value, f64)> {
     let p = st.get("p").and_then(Value::as_f64);
     if !truthy(Some(st)) || p == Some(0.0) {
         return None;
@@ -156,8 +162,7 @@ pub fn delve_view(site: &DelveSite, st: &Value, prev: Option<&Value>) -> Option<
         .map(Value::Array)
         .or_else(|| prev.and_then(|v| v.get("order")).filter(|v| !v.is_null()).cloned())
         .unwrap_or_else(|| json!([]));
-    // -Infinity (never in) has no JSON number: serde writes it null, and reads null back as never
-    let in_at = prev.and_then(|v| v.get("inAt")).filter(|v| !v.is_null()).cloned().unwrap_or(Value::Null);
+    let in_at = prev_in_at.unwrap_or(f64::NEG_INFINITY);
     let mut v = json!({
         "kind": kind, "s": site.i, "tier": site.tier, "p": get("p"), "w": get("w"), "wz": get("wz"),
         "sw": if kind == "seals" { seal_window_ms(k) } else { 0.0 },
@@ -171,7 +176,6 @@ pub fn delve_view(site: &DelveSite, st: &Value, prev: Option<&Value>) -> Option<
         "hs": if hd.is_some_and(|h| is_safe_integer(h) && h >= 0.0) { 0 } else { -1 },
         "order": order,
         "shows": shows_prev + if p == Some(5.0) && prev_p != Some(5.0) { 1.0 } else { 0.0 },
-        "inAt": in_at,
         "fo": if truthy(st.get("fo")) { if truthy(me.get("fm")) { VIEW_ME } else { VIEW_PEER } } else { "" },
         "earned": [], "a": {},
     });
@@ -181,5 +185,5 @@ pub fn delve_view(site: &DelveSite, st: &Value, prev: Option<&Value>) -> Option<
             v.as_object_mut().map(|o| o.remove(out));
         }
     }
-    Some(v)
+    Some((v, in_at))
 }

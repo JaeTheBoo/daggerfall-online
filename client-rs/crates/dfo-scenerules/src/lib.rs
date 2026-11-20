@@ -8,3 +8,4 @@
 pub mod js;
 pub mod scenes;
 pub mod ui;
+pub mod world;

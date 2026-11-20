@@ -22,7 +22,7 @@ const boats = [
   { GameObject: { position: [1, 2, 3], activeSelf: false }, inside: true, MapPixel: { X: 2999, Y: 0 } },
 ];
 for (const b of boats) c.add('boatMarkAt', [b], boatMarkAt(b, world, PIX, [0, 0]));
-for (const feet of [null, [100, 0, 200], [0, 0, 0], [8192, 0, -16384]])
+for (const feet of [null, [100, 0, 200], [0, 0, 0], [8192, 0, -16384], [NaN, 0, NaN]])
   for (const cur of [null, 0, 2]) {
     const got = boatCompassPoints(boats, cur == null ? null : boats[cur], feet, world, PIX);
     c.add('boatCompassPoints', [cur, feet], got && got.map((p) => [p[0], p[1]]));
@@ -34,11 +34,12 @@ const raids = [
   { px: 5, py: 6, locationName: 'Wayrest', regionIndex: 2, locationIndex: 1, startDay: 1, startMinute: 0, endMinute: 2000, type: 2, killed: 12, attackAmount: 8, cleansed: true },
   { px: 5.5, py: 6, startMinute: 0, endMinute: 2000 },
   { px: 7, py: 8, locationName: 'Sentinel', regionIndex: 5, locationIndex: 2, startDay: 4, startMinute: 0, endMinute: 1501, type: 1, killed: '3', attackAmount: 9 },
+  { key: 42, px: 9, py: 9, locationName: 'Numbered', regionIndex: 1, startMinute: 0, endMinute: 3000, type: 1, killed: 2, attackAmount: 6 },
   null,
 ];
 const regionName = (i) => (i === 17 ? 'Daggerfall' : i === 60 ? 'Skyrim' : '');
 const localTime = (m) => (m === 900 ? '3:00 PM' : null);
-const relay = (k) => (k === 's.ev1' ? { n: 3, tg: 4 } : k.startsWith('5:') ? { n: 1.5, tg: 0 } : null);
+const relay = (k) => (k === 's.ev1' ? { n: 3, tg: 4 } : String(k).startsWith('5:') ? { n: 1.5, tg: 0 } : k === 42 ? { n: 5, tg: 7 } : null);
 for (const now of [-5, 0, 100, 500, 899, 900, 1500, 2999])
   for (const opts of [0, 1]) {
     const o = opts ? { regionName, localTime, relay } : {};

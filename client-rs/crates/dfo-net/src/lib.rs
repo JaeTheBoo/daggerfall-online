@@ -31,5 +31,6 @@ pub mod social_book;
 pub mod step_say;
 pub mod ui;
 pub mod wave;
+pub mod window_fields;
 pub mod wire_io;
 pub mod world_publish;

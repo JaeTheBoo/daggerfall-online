@@ -337,3 +337,15 @@ sends. Drawing, layout and input wiring stay with the drawing thread's crates. M
 each `conformance/scenerules/<part>.mjs` against the real JS and writes `fixtures/scenerules/<part>.json` (no ARENA2
 data); `cargo test -p dfo-scenerules` holds every case to it. The triage of every file is
 `/mnt/project-files/rust-client/scenes-ui-triage.md`.
+## The rules dfo-rulesc did not reach (`dfo-rulesd`)
+`crates/dfo-rulesd` holds the rule files dfo-rulesc's triage left and the JS dfo-rulesc waited on: the recipes'
+table with the temper, master and product laws, skillUseGain with ownUses and applyOwn, the quest book and questKept,
+the patrons' law, itemTransfer, the card packs' acts, the bounty quarry, the weapon rig's wiring, the quest offer and
+list files, and the naval, camp, smith and service files. `conformance/rulesd.fixture.mjs` runs each
+`conformance/rulesd/<part>.mjs` against the real JS; `cargo test -p dfo-rulesd` holds every case to it.
+`crates/dfo-rulesd/README.md` lists what was ported, skipped, not reached and left to the client (CLIENT-DECIDES).
+
+## The rules still waiting after the scenes rounds (`dfo-rulese`)
+`crates/dfo-rulese` holds the enchant chain (enchanting.js applyEnchantments), the scene rules the scenes rounds left
+and the rule files no crate cited. `conformance/rulese.fixture.mjs` runs each `conformance/rulese/<part>.mjs` against
+the real JS; `cargo test -p dfo-rulese` holds every case to it. `crates/dfo-rulese/README.md` lists CLIENT-DECIDES.

@@ -10,12 +10,12 @@ pub const FLETCH_TEMPLATES: [i64; 3] = [8, 14, 1604];
 pub use dfo_items::inventory::ARROW_TEMPLATE;
 
 /// `fletchYield(item)`: whole arrows a piece makes; 0 for anything else and for a template the data does not carry.
-/// The Arrow's weight is the classic one, never a mod's patch: `book` is read unpatched for it where the JS reads
-/// ITEM_TEMPLATES (the same row while Roleplay & Realism: Items is off).
+/// The wood's weight is `templateByIndex`'s (patched first); the Arrow's is its classic row, never a mod's patch: the
+/// JS reads ITEM_TEMPLATES for it, and Roleplay & Realism: Items' 0.1 kg would make two and a half times the arrows.
 pub fn fletch_yield(book: &TemplateBook, template_index: Option<f64>) -> f64 {
     let Some(t) = template_index.filter(|t| FLETCH_TEMPLATES.iter().any(|f| *f as f64 == *t)) else { return 0.0 };
     let wood = book.by_index(t).map_or(0.0, |r| r.base_weight);
-    let arrow = book.by_index(ARROW_TEMPLATE as f64).map_or(0.0, |r| r.base_weight);
+    let arrow = book.rows().find(|r| r.index == ARROW_TEMPLATE).map_or(0.0, |r| r.base_weight);
     if wood > 0.0 && arrow > 0.0 {
         (wood / arrow + 1e-9).floor()
     } else {

@@ -9,11 +9,15 @@ description = "The rules inside src/scenes and src/ui that no other crate ports:
 # JS value semantics (truthiness, Number to string, Math.round, ToInt32) and the V8 math port
 dfo-motor = { path = "../dfo-motor" }
 dfo-items = { path = "../dfo-items" }
+# the level cap (levelCap.js LEVEL_CAP) the sheet door lets a latched level go at
+dfo-sheet = { path = "../dfo-sheet" }
 # format_message: the ICU subset `t` speaks (English), for every window line
 dfo-actors = { path = "../dfo-actors" }
 # the duelling record's words (duelRecordText), Renown's text (renownText)
 dfo-arena = { path = "../dfo-arena" }
 dfo-netrest = { path = "../dfo-netrest" }
+# the deep's election (campEncounters.js amGroupRollOwner) is dfo-sea's
+dfo-sea = { path = "../dfo-sea" }
 # the dialog hotkeys
 dfo-sysa = { path = "../dfo-sysa" }
 # the market's search words (searchWords, wordsIn), the notices' search reads them too
@@ -21,17 +25,24 @@ dfo-economy = { path = "../dfo-economy" }
 # the potion clock (pvpPotions.js) and the survival boons (needs.js), for the status tips
 dfo-combat = { path = "../dfo-combat" }
 dfo-travel = { path = "../dfo-travel" }
+# the professions' law (names, the crafter's limit) and the Firmament's XP percent, for the craft lines
+dfo-trades = { path = "../dfo-trades" }
+dfo-powers = { path = "../dfo-powers" }
 # the Iliac Hand catalog (cardById, cardRules) and its hand limits
 dfo-realm = { path = "../dfo-realm" }
 # the pack pages' item tests: enchanted (dfo-items), rarity (dfo-loot), the wallet (dfo-sysb), the spellbook (dfo-magic)
 dfo-loot = { path = "../dfo-loot" }
 dfo-sysb = { path = "../dfo-sysb" }
+# the wire's name law (sanitizeName), for an arch word read
+dfo-wire = { path = "../dfo-wire" }
 dfo-magic = { path = "../dfo-magic" }
 # the Hour's and the gate's laws (shared seats, owners, countdowns, the arena, the blows); the raid feed (raidingParties.js, raidKinds.js)
 dfo-events = { path = "../dfo-events" }
 # dfo-loot (above) also gives an Elite Gates body's walk and height (egBodies.js)
 # the living world's seeds and road lines (systems/livingWorld)
 dfo-society = { path = "../dfo-society" }
+# the sworn revenants' stars and arts (revenantStars.js, revenantArts.js), for the stars' words
+dfo-tail = { path = "../dfo-tail" }
 # the Hour's course (its checkpoints, the void)
 dfo-worldrules = { path = "../dfo-worldrules" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

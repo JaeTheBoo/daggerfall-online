@@ -9,6 +9,7 @@
 //! - [`rest`], [`foraging`], [`weather`], [`wagon`]: rest's rates, the forager's baskets, the weather table, wagons
 //!   and horses.
 //! - [`route`], [`autopilot`], [`steer`], [`options`]: the travel map's route planner, autopilot and steering.
+//! - [`paths`], [`follow`]: the path compass and the follow key's journey along roads, tracks and a town's ring.
 //! - [`journey`]: the journey's minutes and fare as the client shows them.
 //! - [`needs`], [`felt`]: the survival minute, felt temperature and the wardrobe.
 //! - [`rest_session`], [`rest_items`], [`camp`], [`hearth`], [`tavern`], [`forage_loot`]: the rest loop, camps,
@@ -23,6 +24,7 @@ pub mod autopilot;
 pub mod camp;
 pub mod clock;
 pub mod felt;
+pub mod follow;
 pub mod forage_loot;
 pub mod foraging;
 pub mod hearth;
@@ -32,6 +34,7 @@ pub mod js;
 pub mod needs;
 pub mod options;
 pub mod ow_forecast;
+pub mod paths;
 pub mod rest;
 pub mod rest_items;
 pub mod rest_session;

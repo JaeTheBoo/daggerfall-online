@@ -688,6 +688,33 @@ pub fn load_interior(arena2: &Path, name: &str, record: usize) -> Result<Built, 
     Ok(b.finish_lit(Place::Dungeon, eye, yaw, lights, [ambient; 3]))
 }
 
+/// Made models (a made hall's arrays, each draw under its own TEXTURE archive and record) standing as they are, lit
+/// by `ambient` and `lights`: the scene and the pictures they draw, the eye at `eye` facing `yaw`.
+pub fn load_models(
+    arena2: &Path,
+    models: Vec<ModelMesh>,
+    eye: [f32; 3],
+    yaw: f32,
+    lights: Vec<Light>,
+    ambient: [f32; 3],
+) -> Result<Built, String> {
+    let mut b = Builder::new(arena2)?;
+    for m in models {
+        let draws = m
+            .draws
+            .iter()
+            .map(|d| {
+                let texture = TexKey::new(d.archive as u16, d.record as u16, 0);
+                b.wanted.entry(texture).or_insert(false);
+                MeshDraw { first_index: d.start_index, index_count: d.index_count, texture }
+            })
+            .collect();
+        let (positions, normals, uvs, indices) = (m.positions, m.normals, m.uvs, m.indices);
+        b.meshes.push(MeshData { positions, normals, uvs, indices, draws, model: dfo_render::IDENTITY });
+    }
+    Ok(b.finish_lit(Place::Dungeon, eye, yaw, lights, ambient))
+}
+
 /// What the interior layout reads of a model: its lowest y and its doors; `None` where ARCH3D has no such model.
 fn interior_model(b: &mut Builder, id: u32) -> Option<InteriorModel> {
     let mesh = b.model(id).ok()??;

@@ -4,7 +4,7 @@
 use dfo_actors::poi::text::format_number;
 use serde_json::{json, Value};
 
-use crate::js::{t, to_int32};
+use crate::js::{t, to_int32, to_number, truthy};
 
 /// `WALLED_SAID`: the most materials said by name.
 pub const WALLED_SAID: usize = 8;
@@ -12,10 +12,11 @@ pub const WALLED_SAID: usize = 8;
 /// `walledUnits(s, currency)`: a material's units a listing in `currency` may not take (the other currency's bought
 /// units and the loose ones, `net/bagLaw.js LOOSE_ORIGIN`).
 pub fn walled_units(s: &Value, currency: &str) -> f64 {
-    if s.is_null() {
+    if !truthy(Some(s)) {
         return 0.0;
     }
-    let i = |k: &str| to_int32(s.get(k).and_then(Value::as_f64).unwrap_or(0.0));
+    // `x | 0`: ToNumber (a string read as JS reads it), then ToInt32
+    let i = |k: &str| to_int32(to_number(s.get(k)));
     let other = if currency == "gold" { i("bought") } else { i("gold") };
     f64::from(other) + f64::from(i("loose"))
 }

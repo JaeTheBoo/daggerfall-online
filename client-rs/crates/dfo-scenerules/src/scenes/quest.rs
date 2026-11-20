@@ -184,6 +184,9 @@ impl KeptKillLedger {
     }
 
     /// `credit`: true the first time my copy counts owner `owner`'s foe `i` of quest `q`'s Foe `s`; false after.
+    ///
+    /// CLIENT-DECIDES (questFoeHost.js:487): this client grants itself the kill's credit on a kept copy. The server
+    /// needs to count the kill for the owner's quest itself.
     pub fn credit(&mut self, owner: &str, q: &str, s: &str, i: &str, now: f64) -> bool {
         let mem = self.memory_ms;
         self.counted.retain(|(_, at)| !(now - at >= mem));

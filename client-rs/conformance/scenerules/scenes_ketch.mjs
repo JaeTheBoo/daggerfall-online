@@ -5,7 +5,7 @@ import { sceneCases } from './cases.mjs';
 
 const c = sceneCases();
 const cl = { lo: [[3, 1.5, 0, -2], [7, -4, 1, 9]] };
-for (const pre of ['kt:cr:', 'kt:bc:', 'kt:sk:', 'kt:rs:', 'kt:lo:', 'kt:zz:', 'xx:']) for (const n of ['0', '1', '3', '6', '7', '', ' 2', '1.5', 'x', '-1'])
+for (const pre of ['kt:cr:', 'kt:bc:', 'kt:sk:', 'kt:rs:', 'kt:lo:', 'kt:zz:', 'xx:']) for (const n of ['0', '1', '3', '6', '7', '', ' 2', '1.5', 'x', '-1', '0x1', '\uFEFF1', '\u00851', '1e0', '-0'])
   for (const w of [null, cl]) c.add('ketchPressSpot', [pre + n, w], ketchPressSpot(pre + n, w));
 c.add('ketchPressSpot', ['kt:cr', null], ketchPressSpot('kt:cr', null));
 // no arena places stand in this process: past the Bay a station answers none

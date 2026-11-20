@@ -2,6 +2,10 @@
 //! the collapse's and the fade's warnings, the hall's named snap, the cast-back's checkpoint and the way out of a
 //! telegraphed blow. The fight itself is the server's (dfo-events `super_dungeon`).
 
+pub mod sd_arena_read;
+pub mod sd_host;
+pub mod sd_remnant;
+
 use dfo_events::gate::law::countdown_text;
 use dfo_events::super_dungeon::law::{is_sd_pub_owner, SD_COLLAPSE_MS, SD_PUB_SEATS};
 use dfo_worldrules::sd::steps::{Checkpoint, SD_CHECKPOINTS, SD_VOID_Y};
@@ -281,5 +285,19 @@ pub fn hand_sweep_of(
         a0: arc * jsmath::max(0.0, (t0 - at) / active),
         a1: arc * jsmath::min(1.0, (t1 - at) / active),
         over,
+    }
+}
+
+/// sdCopy.js `SD_COPY_KEY`: where the device keeps the copy I last went into.
+pub const SD_COPY_KEY: &str = "sd.myCopy";
+
+/// sdCopy.js `sdCopyKeyOf`: one kept copy a lane; the Bay's lane (0) keeps the key it always had.
+pub fn sd_copy_key_of(s: f64) -> String {
+    let lane = dfo_events::super_dungeon::law::sd_lane_of(s);
+    // JS `lane ? .. : ..`: 0 and NaN keep the plain key
+    if lane == 0.0 || lane.is_nan() {
+        SD_COPY_KEY.to_string()
+    } else {
+        format!("{SD_COPY_KEY}.{}", crate::js::number_to_string(lane))
     }
 }

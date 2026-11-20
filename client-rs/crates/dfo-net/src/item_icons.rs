@@ -45,12 +45,16 @@ pub fn look_icon(l: &Look, who: Identity) -> Option<(u16, u16)> {
     inventory_item_image(&item, &r.book, &r.rri, who)?.address()
 }
 
-/// Every pack item's and the trade's other side's picture filled for the player's body.
+/// Every pack item's, the trade's other side's and an open container's picture filled for the player's body, each
+/// in its own dye.
 pub fn fill_icons(p: &mut Player) {
     let who = identity(p);
     let items = p.items.iter_mut().chain(p.trade.iter_mut().flat_map(|t| t.remote.iter_mut()));
+    let items = items.chain(p.loot.iter_mut().flat_map(|l| l.items.iter_mut()));
     for it in items {
-        if let Some(icon) = it.look.as_ref().and_then(|l| look_icon(l, who)) {
+        // the item's own dye is the one inventoryItemImage reads (`item.dye`); a look's is its copy
+        let look = it.look.as_ref().map(|l| Look { dye: it.dye.or(l.dye), ..l.clone() });
+        if let Some(icon) = look.and_then(|l| look_icon(&l, who)) {
             it.icon = icon;
         }
     }
@@ -71,6 +75,12 @@ mod tests {
         fill_icons(&mut p);
         assert_eq!(p.items[0].icon, (234, 12));
         assert_eq!(p.items[1].icon, (216, 4), "no look keeps the world's picture");
+        // the item's own dye draws as the look's would
+        let shirt = Look { group: 0, template: 154, ..Look::default() };
+        let dyed = look_icon(&Look { dye: Some(10), ..shirt.clone() }, identity(&p));
+        p.items = vec![Item { look: Some(shirt), dye: Some(10), ..Item::default() }];
+        fill_icons(&mut p);
+        assert_eq!(Some(p.items[0].icon), dyed);
         assert_eq!(identity(&Player { race: "Dark Elf".into(), female: true, ..Player::default() }).morphology, 1);
         assert_eq!(identity(&Player { race: "Nobody".into(), ..Player::default() }).morphology, 2);
     }

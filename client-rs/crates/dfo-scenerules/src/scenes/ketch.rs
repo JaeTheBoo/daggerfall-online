@@ -5,10 +5,12 @@ use dfo_events::ketch::deck::{KT_BRIDGE_CRADLES, KT_CRADLES, KT_RESONATORS, KT_S
 use dfo_events::ketch::law::ketch_station_ok;
 use serde_json::Value;
 
+use crate::js::string_to_number;
+
 /// ketchClient.js `ketchPressSpot`: the deck spot (x, z) a press key names - a cradle, a bridge cradle, a socket, a
 /// resonator, or a loose thing in the deck word `cl` (`lo` rows `[n, x, y, z]`) - or None.
 pub fn ketch_press_spot(key: &str, cl: Option<&Value>) -> Option<[f64; 2]> {
-    let n = key.split(':').nth(2).map_or(f64::NAN, js_number);
+    let n = key.split(':').nth(2).map_or(f64::NAN, string_to_number);
     let at = |list: &[[f64; 2]]| (n >= 0.0 && n.fract() == 0.0).then(|| list.get(n as usize).copied()).flatten();
     if key.starts_with("kt:cr:") {
         return at(&KT_CRADLES);
@@ -29,16 +31,6 @@ pub fn ketch_press_spot(key: &str, cl: Option<&Value>) -> Option<[f64; 2]> {
         return Some([g(1), g(3)]);
     }
     None
-}
-
-/// `Number(s)` for a key's part: blank reads 0, anything not a number NaN.
-fn js_number(s: &str) -> f64 {
-    let t = s.trim();
-    if t.is_empty() {
-        0.0
-    } else {
-        t.parse().unwrap_or(f64::NAN)
-    }
 }
 
 /// `KT_STATION_REACH_PX` (ketchStations.js): how near, map pixels, a station's pixel counts as at it.
