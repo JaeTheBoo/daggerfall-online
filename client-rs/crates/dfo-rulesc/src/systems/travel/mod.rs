@@ -2,6 +2,7 @@
 //! ports share: `wind.js seededRng` (mulberry32) and `Math.round` with its -0.
 
 pub mod bands;
+pub mod land_pieces;
 pub mod town_walk;
 
 /// `seededRng(seed)` (systems/wind/wind.js): mulberry32, a draw in [0, 1) a call.
