@@ -128,6 +128,9 @@ pub struct WorldFrame {
     last_ms: Option<f64>,
     telegraph: Option<dfo_render::gate_telegraph::TelegraphPass>,
     telegraphs: usize,
+    deep: Option<super::deep::Deep>,
+    /// The sea's top where the place has one (the client's water sheets): Deep Waters reads it.
+    pub sea: Option<f32>,
 }
 
 impl WorldFrame {
@@ -154,6 +157,8 @@ impl WorldFrame {
             last_ms: None,
             telegraph: None,
             telegraphs: 0,
+            deep: None,
+            sea: None,
         }
     }
 
@@ -331,6 +336,11 @@ impl WorldFrame {
             Some(g) => super::telegraph::set(&mut self.telegraph, gpu, self.format, frame_layout, g, size.1 as f32),
             None => 0,
         };
+        // Deep Waters outdoors (deepWatersHost.js: the exterior hosts build it, not the interiors or dungeons).
+        if land.is_some() {
+            let deep = self.deep.get_or_insert_with(|| super::deep::Deep::new(gpu, self.format));
+            deep.step(gpu, cam, &self.lighting, self.sea, now_ms);
+        }
         let hosts = self.stars_drawn + self.rocket_drawn + self.elite_on as usize + self.grass_on as usize;
         hosts + self.bolts_drawn + wind + self.telegraphs
     }
@@ -406,7 +416,15 @@ impl WorldPasses for WorldFrame {
                     w.draw(pass);
                 }
             }
-            Stage::Sky if self.elite_on => self.elite.draw_sky(pass),
+            Stage::Sky => {
+                if self.elite_on {
+                    self.elite.draw_sky(pass);
+                }
+                // its own group 0: last in the stage
+                if let Some(d) = &self.deep {
+                    d.draw_sky(pass);
+                }
+            }
             Stage::Water => {
                 // the gate's telegraphs lie on its floors, under the hosts' blended shows
                 if let Some(t) = self.telegraph.as_ref().filter(|_| self.telegraphs > 0) {
@@ -437,6 +455,9 @@ impl WorldPasses for WorldFrame {
                     if let Some(p) = &self.bolts {
                         p.draw(pass);
                     }
+                }
+                if let Some(d) = &self.deep {
+                    d.draw_last(pass);
                 }
             }
             _ => {}
