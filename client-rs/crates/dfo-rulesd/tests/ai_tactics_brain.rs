@@ -318,7 +318,6 @@ fn fight(file: &str, base: u64, brain: &mut TacticsBrain, dice: &Rc<RefCell<VecD
             let paralyzed = fs["paralyzed"].as_array().is_some_and(|p| p.iter().any(|v| f(v) == fi as f64));
             let mut cx = Cx { collider: &col, host };
             ai.update(&mut cx, brain, 1.0 / 60.0, player, Some(&mut senses), paralyzed, false);
-            drop(senses);
             assert!(
                 host.rolls.is_empty(),
                 "{}",

@@ -157,7 +157,7 @@ pub fn would_be_spawned_in_classic(dist: f64, y_diff: f64, already: bool, distan
     if !inside {
         return xz <= CLASSIC_SPAWN_DESPAWN_EXTERIOR;
     }
-    let row = (distance_type >= 0.0 && distance_type < 7.0).then_some(distance_type as usize);
+    let row = (0.0..7.0).contains(&distance_type).then_some(distance_type as usize);
     // A fractional row reads `arr[1.5]`, undefined, which compares false everywhere below.
     let band = |arr: &[f64; 7]| match row {
         None => 0.0,
@@ -508,8 +508,11 @@ pub struct Senses<'a> {
     pub player_height: Option<f64>,
     pub player_unseen: bool,
     /// The classic target machine (`senses.targeting(ai, playerFeet, dt)`).
-    pub targeting: Option<&'a mut dyn FnMut(&mut EnemyAi, [f64; 3], f64)>,
+    pub targeting: Option<&'a mut Targeting<'a>>,
 }
+
+/// The host's target machine, as `Senses::targeting` holds it.
+pub type Targeting<'a> = dyn FnMut(&mut EnemyAi, [f64; 3], f64) + 'a;
 
 impl Senses<'_> {
     fn roll(&mut self, host: &mut dyn MotorHost) -> f64 {
@@ -1982,7 +1985,7 @@ impl EnemyAi {
                 self.in_sight = false;
                 self.detected = false;
             }
-            Some(tf) => self.senses(tf, senses.as_deref_mut(), cx),
+            Some(tf) => self.senses(tf, senses, cx),
         }
         self.handle_no_action(foe_target);
         if self.detected {

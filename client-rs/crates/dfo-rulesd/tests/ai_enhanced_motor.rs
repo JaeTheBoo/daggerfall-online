@@ -174,7 +174,6 @@ fn replay(spec_case: &Value, frames: &Value) {
         let mut ncx = NavCx { nav: nav_on.then(|| baked.view()), world: &mut world, goal: Some(&goal_fn) };
         let mut cx = Cx { collider: &col, host: &mut host };
         e.update(&mut cx, &mut brain, &mut ncx, 1.0 / 60.0, player, Some(&mut senses), false, false);
-        drop(senses);
         brain.tick(1.0 / 60.0);
         assert!(host.rolls.is_empty(), "{}", at("the JS drew more motor rolls"));
         assert!(srolls.is_empty(), "{}", at("the JS drew more senses rolls"));

@@ -326,8 +326,8 @@ impl TacticsBrain {
     /// `offsetTactics(offset)`.
     pub fn offset(&mut self, o: [f64; 3]) {
         if let Some(me) = self.me.as_mut() {
-            for k in 0..3 {
-                me.feet[k] += o[k];
+            for (f, d) in me.feet.iter_mut().zip(o) {
+                *f += d;
             }
         }
         self.blows.offset(o);
@@ -733,8 +733,7 @@ impl TacticsBrain {
             let has_ent = cx.host.vitals().is_some();
             let v = cx.host.vitals().cloned();
             let tf = if Some(ck) == s.chain_key { self.target_feet(ai, v.as_ref(), ck) } else { None };
-            if has_ent && tf.is_some() && ai.can_act && !skipped {
-                let tf = tf.unwrap();
+            if let Some(tf) = tf.filter(|_| has_ent && ai.can_act && !skipped) {
                 let (shape, n) = (s.chain_shape.clone(), s.chain_n);
                 self.begin_windup(ai, cx, &shape, tf[0] - ai.feet[0], tf[2] - ai.feet[2], now, n, None);
             } else {
@@ -863,13 +862,9 @@ impl TacticsBrain {
         let v = cx.host.vitals().cloned();
         let tf = if ai.tac.as_ref().unwrap().state == "engage" { self.target_feet(ai, v.as_ref(), key) } else { None };
         let blow_ready = ai.tac.as_ref().unwrap().blow_ready;
-        if ai.tac.as_ref().unwrap().state == "engage"
-            && holds(self, ai.id)
-            && tf.is_some()
-            && ai.can_act
-            && now >= blow_ready
-        {
-            let tf = tf.unwrap();
+        let engage = ai.tac.as_ref().unwrap().state == "engage";
+        let go = engage && holds(self, ai.id) && tf.is_some() && ai.can_act && now >= blow_ready;
+        if let Some(tf) = tf.filter(|_| go) {
             let (tdx, tdz) = (tf[0] - ai.feet[0], tf[2] - ai.feet[2]);
             let near = dist <= reach + 0.5;
             let sig = v.as_ref().and_then(|e| e.sig_blow.clone());

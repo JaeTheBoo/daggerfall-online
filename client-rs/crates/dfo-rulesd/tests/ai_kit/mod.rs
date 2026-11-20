@@ -295,7 +295,6 @@ pub fn replay(spec: &Value, frames: &Value, brain_on: bool) {
             let mut cx = Cx { collider: &col, host: &mut host };
             ai.update(&mut cx, &mut brain, f(&fr["dt"]), player, senses.as_mut(), paralyzed, paused);
         }
-        drop(senses);
         brain.tick(f(&fr["dt"]));
         assert!(
             host.rolls.is_empty(),
