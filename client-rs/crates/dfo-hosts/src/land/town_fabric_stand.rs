@@ -2,13 +2,21 @@
 //! key of the ground a plan was made on, and the plans and model ids kept while a town is near (the
 //! TOWN_FABRIC_KEEP most recently built). The model is dfo-scene's `makers::town_fabric` from the plan.
 //!
-//! The planner (src/world/urban/townFabric.js `fabricGrid`/`planSteps`), the wall's gates (src/world/townWalls.js)
-//! and the capitals' gates and anchors (src/world/tamrielCapitals.js) are not ported yet: the host hands the town's
-//! kind with its gates in ([`FabricTown`]) and the plan as a closure ([`TownFabrics::fabric_for`]).
+//! The plan itself is dfo-scene's `makers::town_plan` (townFabric.js `fabricGrid`/`planSteps`): [`plan_fabric`] reads
+//! a town's blocks ([`fabric_block_of`]), its ground, its painted roads and its wall's cells, and plans it from its
+//! ends ([`fabric_ends`]; a capital's from [`capital_fabric_town`], a walled town's gates from [`wall_gates`]). The
+//! host keeps the session's walls (townWalls.js townWallOf / townWallWaits), the town's style and a capital's block
+//! lift, and registers the model.
 
+use dfo_assets::blocks::RmbBlock;
 use dfo_scene::makers::town_fabric::{
     fabric_faces, face, FabricPlan, FABRIC_LAND_Y, FABRIC_PAVE_Y, FABRIC_ROAD_Y, NAV_CELL,
 };
+use dfo_scene::makers::town_plan::{
+    fabric_grid, is_port_cell, plan_town, FabricBlock, FabricRecord, PlanOpts, TownPlan,
+};
+use dfo_scene::makers::townwall::{town_wall_cells_grown, TownWall, GATE};
+use dfo_scene::rmb::misc_model_matrix;
 use std::rc::Rc;
 
 /// The fabric's model ids: past every other custom model's.
@@ -110,6 +118,101 @@ pub fn fabric_ends(t: &FabricTown, w: f64, h: f64) -> FabricEnds {
         }
         _ => FabricEnds { mains: false, ends: Vec::new(), centre: mid },
     }
+}
+
+/// src/world/tamrielCapitals.js CAPITALS, as the fabric reads them: each capital's anchor block, its plan's rows (none
+/// for the Imperial City, which wears no fabric) and the sides its gates face, in CAPITALS order.
+pub const CAPITAL_FABRIC: [([f64; 2], usize, &[char]); 7] = [
+    ([100.0, 100.0], 0, &['W']),
+    ([2.0, 3.0], 8, &['S']),
+    ([4.0, 4.0], 8, &['N', 'E', 'S', 'W']),
+    ([4.0, 2.0], 16, &['N', 'E', 'W']),
+    ([4.0, 4.0], 8, &['N', 'E', 'S', 'W']),
+    ([4.0, 3.0], 16, &['N', 'E', 'W']),
+    ([4.0, 3.0], 8, &['N', 'S']),
+];
+
+/// A capital as the fabric reads it (its `dfLocation.capital.k`); none past CAPITALS.
+pub fn capital_fabric_town(k: u32) -> Option<FabricTown> {
+    let (anchor, plan_rows, gates) = CAPITAL_FABRIC.get(k as usize)?;
+    Some(FabricTown::Capital { k, anchor: *anchor, plan_rows: *plan_rows, gates: gates.to_vec() })
+}
+
+/// src/world/townWalls.js GATE_OPENING.along: a gate's opening's middle along its piece, from the piece's centre.
+pub const GATE_OPENING_ALONG: f64 = -3.185;
+
+/// `townWallGatesOf`: a city's wall's gates - each gate's opening's middle (gateOpening) and its outward normal.
+pub fn wall_gates(wall: &TownWall) -> Vec<WallGate> {
+    wall.pieces
+        .iter()
+        .filter(|p| p.model == GATE)
+        .map(|p| {
+            let s = GATE_OPENING_ALONG * p.stretch;
+            WallGate { at: [p.at[0] + s * p.out[1], p.at[1] - s * p.out[0]], out: p.out }
+        })
+        .collect()
+}
+
+/// `fabricBlockOf(b)`: a laid block as the fabric reads it - its town map, its ground's records and its misc models'
+/// and flats' places (with a foot plate where FOOT_FACED names one); none for a port cell or a block with no RMB.
+pub fn fabric_block_of(name: &str, rmb: Option<&RmbBlock>) -> Option<FabricBlock> {
+    let rmb = rmb.filter(|_| !is_port_cell(name))?;
+    let fh = &rmb.fld_header;
+    let gt = &fh.ground_data.ground_tiles;
+    let ground = (0..256).map(|i| gt.get(i / 16).and_then(|c| c.get(i % 16)).map_or(1, |t| t.texture_record)).collect();
+    let at = |x: i32, z: i32| (x as f64 * 0.025, (z as f64 + 4096.0) * 0.025);
+    let mut records: Vec<FabricRecord> = rmb
+        .misc3d_object_records
+        .iter()
+        .map(|r| {
+            let (x, z) = at(r.x_pos, r.z_pos);
+            let m = misc_model_matrix(r).map(f64::from);
+            let id = r.model_id_num as u32;
+            FabricRecord { x, z, id: Some(id), plate: foot_plate(id, &m) }
+        })
+        .collect();
+    records.extend(rmb.misc_flat_object_records.iter().map(|r| {
+        let (x, z) = at(r.x_pos, r.z_pos);
+        FabricRecord { x, z, id: None, plate: None }
+    }));
+    Some(FabricBlock { automap: fh.auto_map_data.clone(), ground, records })
+}
+
+/// `townFabricFor`'s plan: the town (`w` x `h` blocks, `block_at` each block's [`fabric_block_of`]) planned on its
+/// ground (`ground`, the terrain job's 128 x 128 town tiles, none its whole grid) and its painted roads (`paths`), clear
+/// of its wall (`wall`, townWallOf's), from its ends, its dice its map id.
+#[allow(clippy::too_many_arguments)] // townFabricFor's own asks, one each
+pub fn plan_fabric<'b>(
+    t: &FabricTown,
+    w: i64,
+    h: i64,
+    block_at: impl Fn(i64, i64) -> Option<&'b FabricBlock>,
+    ground: Option<&[u8]>,
+    paths: Option<&[u8]>,
+    tile_pos: [i64; 2],
+    wall: Option<&TownWall>,
+    map_id: u32,
+) -> TownPlan {
+    let under =
+        wall.map(|wl| town_wall_cells_grown(wl, w as usize, h as usize, NAV_CELL * std::f64::consts::FRAC_1_SQRT_2));
+    let ww = w * FABRIC_CELLS as i64;
+    let on_ground = |x: i64, z: i64| {
+        ground.is_none_or(|g| on_town_tile(g, tile_pos, x, z))
+            && !under.as_ref().is_some_and(|u| u[(z * ww + x) as usize] != 0)
+    };
+    let on_road = |x: i64, z: i64| paths.is_some_and(|p| on_town_tile(p, tile_pos, x, z));
+    let grid = fabric_grid(
+        w,
+        h,
+        block_at,
+        (ground.is_some() || under.is_some()).then_some(&on_ground as &dyn Fn(i64, i64) -> bool),
+        paths.is_some().then_some(&on_road as &dyn Fn(i64, i64) -> bool),
+    );
+    let ends = fabric_ends(t, grid.ww as f64, grid.hh as f64);
+    plan_town(
+        &grid,
+        &PlanOpts { ends: ends.ends, centre: Some(ends.centre), seed: map_id, mains: ends.mains, out_walls: true },
+    )
 }
 
 /// `footPlate(r)`: a misc model's foot plate where its block stands it - the box round its rectangle's corners in

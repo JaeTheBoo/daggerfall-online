@@ -44,6 +44,11 @@ pub struct RmbLayout {
     pub flats: Vec<Flat>,
 }
 
+/// miscModelMatrix: a misc model's matrix where its block stands it.
+pub fn misc_model_matrix(obj: &RmbBlock3dObjectRecord) -> Mat4 {
+    object_matrix(obj, PROPS_OFFSET_Y, RMB_DIMENSION as f64)
+}
+
 fn object_matrix(obj: &RmbBlock3dObjectRecord, y_offset: f64, z_offset: f64) -> Mat4 {
     trs(
         [
