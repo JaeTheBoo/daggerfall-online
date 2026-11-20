@@ -6,7 +6,7 @@ import { GuildBook } from '/src/net/guild/guildBook.js';
 import { setArmsDoor, _resetArmsBook } from '/src/net/guild/guildArmsBook.js';
 import { createSocialPanel } from '/src/ui/socialPanel.js';
 import { SocialState } from '/src/net/social.js';
-import { injectEnhancedStyle } from '/src/ui/enhanced/enhancedStyle.js';
+import { injectEnhancedStyle, injectEnhancedFonts } from '/src/ui/enhanced/enhancedStyle.js';
 
 const powers = Object.fromEntries(Object.entries(guildPowersOf(null, 4)).map(([p, r]) => [p, [...r]]));
 const guild = {
@@ -21,7 +21,8 @@ const guild = {
 };
 
 export async function mount(params) {
-  injectEnhancedStyle(document); // the Plus kit the game lays at boot
+  injectEnhancedStyle(document); // the Plus kit and its faces, as the game lays them at boot
+  injectEnhancedFonts(document);
   document.body.style.background = '#000';
   const door = {
     mine: async () => ({ ok: true, data: { guild } }),
