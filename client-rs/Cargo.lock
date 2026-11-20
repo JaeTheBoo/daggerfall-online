@@ -558,6 +558,7 @@ dependencies = [
  "dfo-intent",
  "dfo-items",
  "dfo-mobiles",
+ "dfo-net",
  "dfo-render",
  "dfo-scene",
  "dfo-sysb",
