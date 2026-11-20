@@ -321,3 +321,10 @@ overworld, chain, patron and master laws, the Elite Gates' heralds and tallies) 
 characters, combat, player, ai and formats rules. `conformance/rulesc.fixture.mjs` runs each `conformance/rulesc/<part>.mjs`
 against the real JS and writes `fixtures/rulesc/<part>.json`; `cargo test -p dfo-rulesc` holds every case to it.
 `crates/dfo-rulesc/README.md` lists what was ported, skipped and left to the client (CLIENT-DECIDES).
+## The rules dfo-rulesc did not reach (`dfo-rulesd`)
+`crates/dfo-rulesd` holds the rule files dfo-rulesc's triage left and the JS dfo-rulesc waited on: the recipes'
+table with the temper, master and product laws, skillUseGain with ownUses and applyOwn, the quest book and questKept,
+the patrons' law, itemTransfer, the card packs' acts, the bounty quarry, the weapon rig's wiring, the quest offer and
+list files, and the naval, camp, smith and service files. `conformance/rulesd.fixture.mjs` runs each
+`conformance/rulesd/<part>.mjs` against the real JS; `cargo test -p dfo-rulesd` holds every case to it.
+`crates/dfo-rulesd/README.md` lists what was ported, skipped, not reached and left to the client (CLIENT-DECIDES).
