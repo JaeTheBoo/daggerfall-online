@@ -12,6 +12,7 @@ use dfo_hosts::events::eg_look_draw::{EgLookDraw, Lamp, LookGpu};
 use dfo_hosts::events::rocket::{placed_mounds, rocket_look, rocket_show};
 use dfo_hosts::events::starfall::{sky_of, star_flash, star_glow, SkyPhase, StarInSky};
 use dfo_hosts::lightning::{StormFrame, StormLights, StormPlayer};
+use dfo_render::lab_grass::{AtFn, FieldOptions, GrassAsk, GrassField, GrassFog, GrassFrame, LabGrassPass};
 use dfo_render::lights::nearest_lights;
 use dfo_render::renderer::MAX_POINT_LIGHTS;
 use dfo_render::rocket::RocketPass;
@@ -52,6 +53,36 @@ pub struct WorldScene {
     pub bolt_test: f64,
 }
 
+/// The place's ground at a scene point (x, z), for what stands on it: the drawn height and normal, and the grass's
+/// keep and root colour (world.js frameGrass).
+pub trait GroundQuery {
+    fn height(&self, x: f64, z: f64) -> Option<f64>;
+    fn normal(&self, x: f64, z: f64) -> Option<[f64; 3]>;
+    fn grass(&self, x: f64, z: f64) -> Option<f64>;
+    fn colour(&self, x: f64, z: f64) -> Option<[f64; 3]>;
+}
+
+impl GroundQuery for crate::exterior::Ground {
+    fn height(&self, x: f64, z: f64) -> Option<f64> {
+        self.height_at(x, z)
+    }
+    fn normal(&self, x: f64, z: f64) -> Option<[f64; 3]> {
+        self.normal_at(x, z)
+    }
+    fn grass(&self, x: f64, z: f64) -> Option<f64> {
+        self.grass_at(x, z)
+    }
+    fn colour(&self, x: f64, z: f64) -> Option<[f64; 3]> {
+        self.grass_colour(x, z)
+    }
+}
+
+/// The lab's grass: its pass and the field that fills it.
+struct Grass {
+    pass: LabGrassPass,
+    field: GrassField,
+}
+
 /// The hosts' passes and the frame's lights.
 pub struct WorldFrame {
     format: wgpu::TextureFormat,
@@ -66,6 +97,8 @@ pub struct WorldFrame {
     elite: EgLookDraw,
     elite_on: bool,
     storm: StormLights,
+    grass: Option<Grass>,
+    grass_on: bool,
 }
 
 impl WorldFrame {
@@ -82,11 +115,19 @@ impl WorldFrame {
             elite: EgLookDraw::new(false),
             elite_on: false,
             storm: StormLights::default(),
+            grass: None,
+            grass_on: false,
         }
     }
 
+    /// A new place: the grass field grown on the last one's ground is dropped.
+    pub fn new_place(&mut self) {
+        self.grass = None;
+    }
+
     /// Step the hosts for this frame: `base` the place's lighting, `now_ms` the clock, `weather` the world's word,
-    /// `size` the world image in pixels. Answers how many host things will draw.
+    /// `size` the world image in pixels, `land` the place's ground (None indoors or on a place with none). Answers
+    /// how many host things will draw.
     #[allow(clippy::too_many_arguments)]
     pub fn frame(
         &mut self,
@@ -97,11 +138,12 @@ impl WorldFrame {
         now_ms: f64,
         weather: &str,
         size: (u32, u32),
+        land: Option<&dyn GroundQuery>,
     ) -> usize {
         let eye = cam.eye.map(|v| v as f64);
         let feet = [eye[0], eye[1] - EYE_HEIGHT, eye[2]];
-        // shortcut: no ground height query on the place yet, so a ring and a mound stand at the feet's height.
-        let ground = |_: f64, _: f64| None;
+        // The ring and the mounds stand on the drawn ground; with none (a hall, a dungeon) at the feet's height.
+        let ground = |x: f64, z: f64| land.and_then(|g| g.height(x, z));
         let mut lighting = base.clone();
         let mut lights: Vec<PointLight> = Vec::new();
         let point = |at: [f64; 3], range: f64, color: [f32; 3]| PointLight {
@@ -204,14 +246,77 @@ impl WorldFrame {
         let room = MAX_POINT_LIGHTS.saturating_sub(lighting.points.len());
         lighting.points.extend(nearest_lights(&lights, cam.eye, room, 0.0));
         self.lighting = lighting;
-        self.stars_drawn + self.rocket_drawn + self.elite_on as usize
+        self.grass_on = land.is_some_and(|g| self.grow_grass(gpu, g, cam, now_ms, size.1));
+        self.stars_drawn + self.rocket_drawn + self.elite_on as usize + self.grass_on as usize
+    }
+
+    /// world.js frameGrass: the field filled round the eye a few cells a frame, rooted on `land`'s grass tiles, then
+    /// the frame's view and light (this frame's, the hosts' lights joined). Answers whether a blade draws.
+    fn grow_grass(&mut self, gpu: &Gpu, land: &dyn GroundQuery, cam: &Camera, now_ms: f64, height: u32) -> bool {
+        let format = self.format;
+        let g = self.grass.get_or_insert_with(|| {
+            let mut pass = LabGrassPass::new(&gpu.device, &gpu.queue, format);
+            let start = std::time::Instant::now();
+            let clock = Box::new(move || start.elapsed().as_secs_f64() * 1000.0);
+            let field = GrassField::new(&mut pass, FieldOptions::default(), clock);
+            Grass { pass, field }
+        });
+        let mut keep = |x: f64, z: f64| land.grass(x, z);
+        let mut colour = |x: f64, z: f64| land.colour(x, z);
+        let mut slope = |x: f64, z: f64| land.normal(x, z);
+        let mut ask = GrassAsk {
+            keep: &mut keep,
+            ground: Some(&mut colour as AtFn),
+            slope: Some(&mut slope as AtFn),
+            height: FieldOptions::default().height,
+        };
+        g.field.update(cam.eye[0] as f64, cam.eye[2] as f64, &mut ask, &mut g.pass);
+        let l = &self.lighting;
+        let fog = match l.fog {
+            Fog::Off => None,
+            Fog::Linear { start, end } => Some((1, 0.0, [start, end])),
+            Fog::Exp { density } => Some((2, density, [0.0; 2])),
+            Fog::Exp2 { density } => Some((3, density, [0.0; 2])),
+        };
+        let frame = GrassFrame {
+            vp: dfo_render::camera::multiply(&cam.proj(), &cam.view()),
+            eye: cam.eye,
+            time: (now_ms / 1000.0) as f32,
+            sun_dir: l.light_dir,
+            sun_col: l.sun_color,
+            sun_scale: l.sun_scale,
+            amb: l.ambient,
+            moon_dir: l.moon_dir,
+            moon_col: l.moon_color,
+            moon_scale: l.moon_scale,
+            fog: fog.map(|(mode, density, range)| GrassFog {
+                mode,
+                density,
+                range,
+                color: l.fog_color,
+                cam_pos: cam.eye,
+            }),
+            indirect: (l.indirect_range > 0.0).then(|| {
+                let p = l.indirect_pos;
+                ([p[0], p[1], p[2], l.indirect_range], l.indirect_color)
+            }),
+            points: l.points.iter().map(|p| ([p.pos[0], p.pos[1], p.pos[2], p.range], p.color)).collect(),
+            target_height: height as f32,
+            ..GrassFrame::default()
+        };
+        g.pass.set(&gpu.device, &gpu.queue, &frame);
+        g.pass.drawn.blades > 0
     }
 }
 
 impl WorldPasses for WorldFrame {
     fn draw(&self, stage: Stage, pass: &mut wgpu::RenderPass<'_>) {
         match stage {
-            Stage::Opaque => {}
+            Stage::Opaque if self.grass_on => {
+                if let Some(g) = &self.grass {
+                    g.pass.draw(pass);
+                }
+            }
             Stage::Sky if self.elite_on => self.elite.draw_sky(pass),
             Stage::Water => {
                 if self.elite_on {
@@ -250,7 +355,7 @@ mod tests {
         let base =
             Lighting { points: vec![PointLight { pos: [0.0; 3], range: 5.0, color: [1.0; 3] }], ..Lighting::default() };
         let cam = Camera::new(1.0);
-        assert_eq!(w.frame(&gpu, r.frame_layout(), &base, &cam, 0.0, "", (64, 64)), 0);
+        assert_eq!(w.frame(&gpu, r.frame_layout(), &base, &cam, 0.0, "", (64, 64), None), 0);
         assert_eq!(w.lighting, base);
     }
 
@@ -272,7 +377,7 @@ mod tests {
         });
         let mut cam = Camera::new(1.0);
         cam.eye = [0.0, EYE_HEIGHT as f32, 0.0];
-        let n = w.frame(&gpu, r.frame_layout(), &Lighting::default(), &cam, 2500.0, "", (64, 64));
+        let n = w.frame(&gpu, r.frame_layout(), &Lighting::default(), &cam, 2500.0, "", (64, 64), None);
         assert!(n > 0, "the beacon, the flash and the ring draw");
         assert_eq!(w.lighting.points.len(), 2, "the landing's flash and the stone's glow");
     }
@@ -284,10 +389,10 @@ mod tests {
         let mut w = WorldFrame::new(dfo_render::OFFSCREEN_FORMAT);
         w.scene.rocket = Some(Rocket { at_ms: 0.0, anchor: [0.0, 0.0] });
         let cam = Camera::new(1.0);
-        assert!(w.frame(&gpu, r.frame_layout(), &Lighting::default(), &cam, 30_000.0, "", (64, 64)) > 0);
+        assert!(w.frame(&gpu, r.frame_layout(), &Lighting::default(), &cam, 30_000.0, "", (64, 64), None) > 0);
         w.scene.rocket = None;
         w.scene.elite = Some(crate::world::scenes::sample_circle());
-        w.frame(&gpu, r.frame_layout(), &Lighting::default(), &cam, 1000.0, "", (64, 64));
+        w.frame(&gpu, r.frame_layout(), &Lighting::default(), &cam, 1000.0, "", (64, 64), None);
         assert!(matches!(w.lighting.fog, Fog::Exp { .. }), "the Spire's fog");
     }
 }

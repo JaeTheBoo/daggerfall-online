@@ -202,6 +202,7 @@ impl Client {
         self.prev_eye = eye;
         self.acc = 0.0;
         self.lighting = if demo { world::demo_lighting() } else { loaded.lighting(eye, yaw, self.source.view().torch) };
+        self.world.new_place();
         self.loaded = Some(loaded);
         self.shown = Some(want);
         self.update_sky(gpu);
@@ -443,7 +444,9 @@ impl Client {
         // The scene hosts step as the frame is drawn: they read the camera and the world image's size.
         let weather = self.source.view().weather.clone();
         let layout = self.renderer.frame_layout();
-        self.world.frame(gpu, layout, &self.lighting, &self.cam, self.clock_ms, &weather, (width, height));
+        let land =
+            self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g as &dyn crate::world::frame::GroundQuery);
+        self.world.frame(gpu, layout, &self.lighting, &self.cam, self.clock_ms, &weather, (width, height), land);
         self.renderer.render_with(gpu, target, width, height, &self.cam, &self.world.lighting, &self.world);
         // The classic windows hide the HUD while they are up; under the Enhanced skins its bars are the enhanced HUD's.
         let bars = !self.skin().is_enhanced();
