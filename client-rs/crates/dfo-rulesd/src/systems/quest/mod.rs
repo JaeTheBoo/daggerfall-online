@@ -5,6 +5,7 @@ pub mod no_asks_again;
 pub mod offer_flow;
 pub mod qae;
 pub mod quest_lists;
+pub mod quest_repair;
 pub mod resource_behaviour;
 pub mod scene_mount;
 pub mod stamps;
