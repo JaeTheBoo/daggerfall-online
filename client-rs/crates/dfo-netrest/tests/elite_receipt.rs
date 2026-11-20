@@ -1,19 +1,10 @@
 //! THE BREACH'S RECEIPT held to the JS: every case of `conformance/fixtures/netrest/elite_receipt.json`.
 
 mod common;
-use common::{check, f, num, tagged};
+use common::{check, f, num, untag};
 
 use dfo_netrest::elite::receipt::{self as r, CallSite};
 use serde_json::{json, Value};
-
-/// The claims as the JS held them: a tagged -0 back to a number.
-fn untag(v: &Value) -> Value {
-    match v {
-        Value::Array(a) => a.iter().map(untag).collect(),
-        Value::Object(o) => Value::Object(o.iter().map(|(k, v)| (k.clone(), untag(v))).collect()),
-        _ => tagged(v).map_or_else(|| v.clone(), |x| json!(x)),
-    }
-}
 
 #[test]
 fn receipt_matches_js() {

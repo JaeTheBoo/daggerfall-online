@@ -92,3 +92,13 @@ pub fn check(file: &str, min_cases: usize, mut run: impl FnMut(&str, &[Value]) -
     assert!(failed.is_empty(), "{file}: {count} cases differ:\n{}", failed.join("\n"));
     assert!(all.len() >= min_cases, "{file} shrank: {} cases", all.len());
 }
+
+/// A fixture argument as the JS held it: every tagged number back to a number (-0 kept; NaN and the infinities become
+/// null, as serde cannot hold them).
+pub fn untag(v: &Value) -> Value {
+    match v {
+        Value::Array(a) => a.iter().map(untag).collect(),
+        Value::Object(o) => Value::Object(o.iter().map(|(k, v)| (k.clone(), untag(v))).collect()),
+        _ => tagged(v).map_or_else(|| v.clone(), |x| serde_json::json!(x)),
+    }
+}
