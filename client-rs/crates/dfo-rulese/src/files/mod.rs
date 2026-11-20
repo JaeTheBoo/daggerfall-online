@@ -14,3 +14,7 @@ pub mod card_pack_ask;
 pub mod craft_ask;
 // net/wild/wildInsureBook.js (the book's reads, refusal, act and spend)
 pub mod wild_insure_book;
+// net/royalSession.js (the words, the pass's wait, the contender's frames and ring)
+pub mod royal_session;
+// net/sailingCabinLink.js (the cabin lane's decisions)
+pub mod sailing_cabin_link;

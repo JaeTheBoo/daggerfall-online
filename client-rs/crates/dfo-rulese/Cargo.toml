@@ -10,6 +10,12 @@ description = "The rules still waiting after the scenes rounds: the enchant chai
 dfo-items = { path = "../dfo-items" }
 # zone insurance's numbers and words (wildInsureLaw.js, wildZone.js WILD_TEXT)
 dfo-arena = { path = "../dfo-arena" }
+# the siege pass's wait and the Royal ring (siegeSession.js, siegeRef.js)
+dfo-events = { path = "../dfo-events" }
+# the Royal Tourney's room words folded (royalLink.js)
+dfo-netrest = { path = "../dfo-netrest" }
+# the exterior cell's relay room (online.js roomKeyFor's world room)
+dfo-travel = { path = "../dfo-travel" }
 # Math.round as JS rounds
 dfo-js = { path = "../dfo-js" }
 # V8's Math (min, max, floor, ceil) so numbers match the JS bit for bit
