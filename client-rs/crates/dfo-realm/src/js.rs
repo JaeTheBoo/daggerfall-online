@@ -127,10 +127,10 @@ pub fn imul(a: f64, b: f64) -> i32 {
     to_int32(a).wrapping_mul(to_int32(b))
 }
 
-/// A JS number as JSON: an integer when it is a safe one (JSON.stringify writes -0 as 0), else a float; NaN and the
-/// infinities as `null`, as JSON.stringify writes them.
+/// A JS number as JSON: an integer when it is a safe one, else a float (-0 stays a float -0, so a reader can tell it;
+/// JSON.stringify would write 0); NaN and the infinities as `null`, as JSON.stringify writes them.
 pub fn num(x: f64) -> Value {
-    if is_safe_integer(x) {
+    if is_safe_integer(x) && !(x == 0.0 && x.is_sign_negative()) {
         Value::from(x as i64)
     } else {
         serde_json::Number::from_f64(x).map_or(Value::Null, Value::Number)

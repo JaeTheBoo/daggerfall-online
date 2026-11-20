@@ -30,7 +30,7 @@ pub fn new_skills_recently_raised() -> [u32; 2] {
 /// reference DFU does not save either). A non-object copies to `{}`.
 pub fn copy_effect_entry(a: &Value) -> Value {
     let mut c = a.as_object().cloned().unwrap_or_default();
-    c.remove("caster");
+    c.shift_remove("caster");
     Value::Object(c)
 }
 
@@ -93,7 +93,7 @@ fn put(f: &mut Map<String, Value>, k: &str, v: Option<&Value>) {
             f.insert(k.into(), v.clone());
         }
         None => {
-            f.remove(k);
+            f.shift_remove(k);
         }
     }
 }

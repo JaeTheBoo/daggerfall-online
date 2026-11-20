@@ -79,11 +79,39 @@ pub fn on(x: Option<f64>) -> Value {
 pub fn same(a: &Value, b: &Value) -> bool {
     match (a, b) {
         (Value::Number(x), Value::Number(y)) => x.as_f64().map(f64::to_bits) == y.as_f64().map(f64::to_bits),
+        // a Rust -0 against the fixture's spelling of it
+        (Value::Number(x), Value::String(s)) | (Value::String(s), Value::Number(x)) => {
+            s == "-0" && x.as_f64().is_some_and(|v| v == 0.0 && v.is_sign_negative())
+        }
         (Value::Array(x), Value::Array(y)) => x.len() == y.len() && x.iter().zip(y).all(|(p, q)| same(p, q)),
         (Value::Object(x), Value::Object(y)) => {
             x.len() == y.len() && x.iter().all(|(k, v)| y.get(k).is_some_and(|w| same(v, w)))
         }
         _ => a == b,
+    }
+}
+
+/// The path and both sides of the first place `a` and `b` differ, for a short failure message.
+fn first_diff(a: &Value, b: &Value, at: String) -> String {
+    match (a, b) {
+        (Value::Array(x), Value::Array(y)) if x.len() == y.len() => x
+            .iter()
+            .zip(y)
+            .enumerate()
+            .find(|(_, (p, q))| !same(p, q))
+            .map_or(at.clone(), |(i, (p, q))| first_diff(p, q, format!("{at}[{i}]"))),
+        (Value::Object(x), Value::Object(y)) => {
+            let keys = |m: &serde_json::Map<String, Value>| m.keys().cloned().collect::<Vec<_>>();
+            if let Some(k) = x.keys().find(|k| y.get(*k).is_none_or(|w| !same(&x[*k], w))) {
+                match y.get(k) {
+                    Some(w) => first_diff(&x[k], w, format!("{at}.{k}")),
+                    None => format!("{at}.{k} only in got; got keys {:?} want keys {:?}", keys(x), keys(y)),
+                }
+            } else {
+                format!("{at}: want keys {:?} got keys {:?}", keys(y), keys(x))
+            }
+        }
+        _ => format!("{at}: got {a} want {b}"),
     }
 }
 
@@ -106,7 +134,14 @@ pub fn run(part: &str, mut port: impl FnMut(&str, &[Value]) -> Option<Result<Val
                     _ => false,
                 };
                 if !ok && bad.len() < 12 {
-                    bad.push(format!("#{i} {}({:?})\n  got  {:?}\n  want {:?}", c.func, c.args, got, c.out));
+                    let at = match (&got, &c.out) {
+                        (Ok(g), Ok(w)) => first_diff(g, w, String::new()),
+                        _ => String::new(),
+                    };
+                    bad.push(format!(
+                        "#{i} {}({:?})\n  first diff {at}\n  got  {:?}\n  want {:?}",
+                        c.func, c.args, got, c.out
+                    ));
                 }
             }
         }
