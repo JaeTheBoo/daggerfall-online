@@ -4,8 +4,25 @@
 //! (`world/gate/gateModel.js` `faces`), the realm's pack and island (`sdRealm.js` `packRealmFaces`, `realmIsland`), the
 //! paint box (`sdPixelKit.js`) and the look (`sdLook.js`).
 
+pub mod brass_sky;
+pub mod hall;
+pub mod hall_art;
+pub mod hang_art;
+pub mod island;
 pub mod look;
+pub mod orrery;
+pub mod pillar;
 pub mod pixel_kit;
+pub mod realm_art;
+pub mod remnant;
+pub mod remnant_art;
+pub mod rift;
+pub mod rift_art;
+pub mod sky_art;
+pub mod steps;
+pub mod steps_art;
+pub mod steps_law;
+pub mod works;
 
 use std::collections::BTreeMap;
 
