@@ -6,6 +6,7 @@
 pub mod banner;
 pub mod bolts;
 pub mod camera;
+pub mod character_mesh;
 pub mod deep_waters;
 pub mod dynamic_skies;
 /// The Elite Spire's look: its sky, mist, motes, halos, lines and lights (src/render/eliteGates).

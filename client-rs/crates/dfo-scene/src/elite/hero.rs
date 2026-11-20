@@ -2,6 +2,13 @@
 //! and egHeroFragCollider. Each fragment's mesh half is a JSON bake in the repo (`src/assets/egfrags/*.mesh.json`,
 //! made from the repo's own FBX sources, not game data): its drawn buffers, its sub-meshes by dress record and its
 //! collider proxy. The registry's check against the law half (src/net/eliteGates/egHeroFrags.js) is the rules thread's.
+//!
+//! The bakes it reads: src/assets/egfrags/egRefFrag.mesh.json, src/assets/egfrags/egheroCaverns.mesh.json,
+//! src/assets/egfrags/egheroClanPit.mesh.json, src/assets/egfrags/egheroColonnade.mesh.json,
+//! src/assets/egfrags/egheroDeepCaverns.mesh.json, src/assets/egfrags/egheroEclipse.mesh.json,
+//! src/assets/egfrags/egheroForgeGut.mesh.json, src/assets/egfrags/egheroGloam.mesh.json,
+//! src/assets/egfrags/egheroMistStair.mesh.json, src/assets/egfrags/egheroOssuary.mesh.json,
+//! src/assets/egfrags/egheroStacks.mesh.json.
 
 use std::path::Path;
 

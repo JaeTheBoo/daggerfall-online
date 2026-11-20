@@ -31,6 +31,7 @@ pub mod caravan;
 pub mod card_table;
 pub mod cards;
 pub mod castles;
+pub mod city_gate;
 pub mod climate;
 pub mod df_look;
 pub mod doors;

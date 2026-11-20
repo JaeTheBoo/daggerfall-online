@@ -39,6 +39,7 @@ pub mod mod_ground;
 pub mod nature;
 pub mod ocean_holes;
 pub mod pathdata;
+pub mod pixel_fade;
 pub mod puddle_marks;
 pub mod ripples;
 pub mod roadband;
