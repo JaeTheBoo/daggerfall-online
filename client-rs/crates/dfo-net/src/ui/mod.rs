@@ -20,8 +20,11 @@ use serde_json::Value;
 /// Where a press goes.
 #[derive(Clone, Debug, PartialEq)]
 pub enum UiRoute {
-    /// A frame for the relay (`OnlineSession.send`, [`crate::relay::RelaySession::send_frame`]).
+    /// A whole frame for the relay (`OnlineSession.send`, [`crate::relay::RelaySession::send_frame`]).
     Relay(Value),
+    /// One of the relay session's own sends, by its Rust name (`send_social`, `send_guild_order` ...), with the one
+    /// argument the JS passes it (the act, the order): the session shapes and gates it as `online.js` does.
+    RelaySend { send: &'static str, arg: Value },
     /// A chat line through the relay's chat path (`OnlineSession.sendChat`, [`crate::relay::RelaySession::send_chat`]).
     Chat { text: String, ch: Option<String>, me: bool },
     /// A frame for the game server ([`crate::gs::GsSession::send_frame`]).
