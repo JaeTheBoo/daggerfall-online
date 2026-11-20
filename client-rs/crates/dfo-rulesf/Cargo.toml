@@ -8,7 +8,7 @@ description = "The rules-side JS files no crate named by full path: what the cli
 [dependencies]
 # JS number, string and sort semantics
 dfo-js = { path = "../dfo-js" }
-# the arcane paths (PATHS, pathHeld), the sheet (Character, Master Skills)
+# the arcane paths (PATHS, pathHeld), the sheet (Character, Master Skills, the skill soft cap)
 dfo-magic = { path = "../dfo-magic" }
 dfo-sheet = { path = "../dfo-sheet" }
 # V8's Math (min, max, hypot) so numbers match the JS bit for bit
@@ -18,6 +18,16 @@ dfo-events = { path = "../dfo-events" }
 # isShopShelfModel (shopStock.js)
 dfo-tail = { path = "../dfo-tail" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+# a foe's flat skill (enemyEntity.js skillsLevel)
+dfo-actors = { path = "../dfo-actors" }
+# the wire's look rows and the game server's place codes
+dfo-wire = { path = "../dfo-wire" }
+# the private room key's reader (privateInterior.js privateInteriorOf)
+dfo-powers = { path = "../dfo-powers" }
+# a fallen's taken pieces as the page reads them back (wildDropLaw.js wildTookOf)
+dfo-arena = { path = "../dfo-arena" }
+# the private rooms' hashed names (privateInterior.js digest)
+sha2 = "0.10"
 
 [dev-dependencies]
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

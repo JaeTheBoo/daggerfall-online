@@ -962,13 +962,18 @@ dependencies = [
 name = "dfo-rulesf"
 version = "0.1.0"
 dependencies = [
+ "dfo-actors",
+ "dfo-arena",
  "dfo-events",
  "dfo-js",
  "dfo-magic",
  "dfo-motor",
+ "dfo-powers",
  "dfo-sheet",
  "dfo-tail",
+ "dfo-wire",
  "serde_json",
+ "sha2",
 ]
 
 [[package]]
