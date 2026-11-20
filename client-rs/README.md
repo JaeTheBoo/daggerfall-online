@@ -253,3 +253,11 @@ servers referee every outcome; the async JS factories become state machines that
 `conformance/powers.fixture.mjs` runs each `conformance/powers/<part>.mjs` against the real JS and writes
 `fixtures/powers/<part>.json`; `cargo test -p dfo-powers` holds every case to it. `src/js.rs` holds the JS number and
 string rules the modules share.
+## Systems N to W and the sea (`dfo-sysb`)
+`crates/dfo-sysb` holds the client rules of `src/systems/naval/*` (`naval`) and of `src/systems` files N to W (`nr`,
+`sw`, `swb`): what the client shows and predicts, and the intents it sends. The servers referee every outcome; where
+the client still decides one (a roll, gold, an award), the module says so and keeps today's behaviour. Module state
+becomes plain structs, and object identity becomes the host's ids. `src/js.rs` is the one shared-helpers file (JS
+number rules, `mulberry32`, `jsmath`). `conformance/sysb.fixture.mjs` runs each `conformance/sysb/<part>.mjs` against
+the real JS and writes `fixtures/sysb/<part>.json` (no ARENA2 data); `cargo test -p dfo-sysb` holds every case to it.
+`data/*.json` are tables the fixture parts write from the JS (the signature spells, the stock classes).
