@@ -32,6 +32,8 @@ use dfo_ui::native::{native_metrics, point_to_native};
 use dfo_ui::servicebox::{BoxAnswer, BoxKind, ServiceBox, ServiceBoxes};
 use dfo_ui::text::Font;
 use dfo_ui::{Quads, TexId};
+use dfo_ui_frame::motion::unfold_at;
+use dfo_ui_frame::stack::{StackEvent, WinFlags, WindowStack};
 
 pub use feed::Feed;
 
@@ -155,6 +157,8 @@ pub struct PCtx<'a> {
     pub feed: &'a Feed,
     pub player: &'a Player,
     pub font: &'a Font,
+    /// FONT0002, the classic pickers' small face.
+    pub small: &'a Font,
     pub boxes: &'a dfo_ui::msgbox::MsgBoxArt,
     /// The window's size, pixels.
     pub w: f64,
@@ -204,6 +208,7 @@ impl<'a> PCtx<'a> {
             feed,
             player,
             font: &FONT,
+            small: &FONT,
             boxes: &BOXES,
             w: 960.0,
             h: 600.0,
@@ -444,11 +449,12 @@ fn unquote(a: &str) -> String {
 
 /// A [`PCtx`] over the host's own fields (a macro, so the host's other fields stay free to borrow).
 macro_rules! ctx {
-    ($s:ident, $player:expr, $font:expr, $boxes:expr, $skin:expr, $icons:expr, $doll:expr, $store:expr) => {
+    ($s:ident, $player:expr, $fonts:expr, $boxes:expr, $skin:expr, $icons:expr, $doll:expr, $store:expr) => {
         PCtx {
             feed: &$s.feed,
             player: $player,
-            font: $font,
+            font: &$fonts[3],
+            small: &$fonts[2],
             boxes: $boxes,
             w: $s.size.0,
             h: $s.size.1,
@@ -468,7 +474,13 @@ macro_rules! ctx {
 
 /// The DFO windows: the one up, the feed they read, the HUD's layers and the pads.
 pub struct Panels {
+    /// The window up (the stack's top) and the ones it covers, bottom first (windowStack.js order).
     open: Option<Box<dyn Panel>>,
+    under: Vec<Box<dyn Panel>>,
+    stack: WindowStack<PanelId>,
+    /// The clock when the window up was pushed (its unfold), and a push took the top (the host lets go of keys).
+    top_since: f64,
+    pub clear_actions: bool,
     pub feed: Feed,
     pub hook: Option<Box<dyn SkinHook>>,
     /// What the windows asked of the world, for the next tick.
@@ -517,6 +529,10 @@ impl Panels {
     pub fn new(feed: Feed) -> Panels {
         Panels {
             open: None,
+            under: Vec::new(),
+            stack: WindowStack::new(None),
+            top_since: 0.0,
+            clear_actions: false,
             feed,
             hook: Some(Box::new(enh::EnhHook)),
             intents: Vec::new(),
@@ -569,8 +585,36 @@ impl Panels {
 
     /// Put `p` up over nothing else (an Enhanced twin, a sample screen).
     pub fn mount(&mut self, p: Box<dyn Panel>) {
-        self.drop_open();
+        self.drop_all();
+        self.push(p);
+    }
+
+    /// `pushWindow`: `p` over the window up, which stays painted under it (the JS windows are DOM) and gets no input.
+    fn push(&mut self, p: Box<dyn Panel>) {
+        self.boxes = ServiceBoxes::default();
+        self.asks.clear();
+        if let Some(o) = self.open.take() {
+            self.under.push(o);
+        }
+        self.stack.push(p.id(), WinFlags { previous_window: true, ..WinFlags::default() });
         self.open = Some(p);
+        self.stack_events();
+    }
+
+    /// The stack's hooks: a pushed top unfolds from now; a push that took the top lets go of the held keys.
+    fn stack_events(&mut self) {
+        for e in self.stack.take_events() {
+            match e {
+                StackEvent::Push(w) if self.stack.top_window() == Some(w) => self.top_since = self.clock,
+                StackEvent::ClearActions => self.clear_actions = true,
+                _ => {}
+            }
+        }
+    }
+
+    /// Every window goes (a classic screen or a twin takes over).
+    fn drop_all(&mut self) {
+        while self.drop_open().is_some() {}
     }
 
     /// Take the window up away with no word to the world (its world screen ended).
@@ -585,7 +629,7 @@ impl Panels {
         if id == PanelId::Chat {
             self.layers.chat.open = true;
         }
-        self.open = Some(p);
+        self.push(p);
         true
     }
 
@@ -613,7 +657,8 @@ impl Panels {
         }
     }
 
-    /// The window up goes, with its boxes and the chat's open flag, so nothing of it answers the next one.
+    /// The window up goes, with its boxes and the chat's open flag, so nothing of it answers the next one; the
+    /// window it covered is the top again.
     fn drop_open(&mut self) -> Option<PanelId> {
         let id = self.open.take().map(|p| p.id());
         if id == Some(PanelId::Chat) {
@@ -621,6 +666,11 @@ impl Panels {
         }
         self.boxes = ServiceBoxes::default();
         self.asks.clear();
+        if id.is_some() {
+            self.open = self.under.pop();
+            self.stack.pop();
+            self.stack_events();
+        }
         id
     }
 
@@ -707,7 +757,7 @@ impl Panels {
                 if let (Some(at), Some(text)) = (at, text) {
                     let (_, tag) = self.asks.remove(at);
                     let out = {
-                        let c = ctx!(self, player, art.font(), &art.boxes, skin, &art.icons, art.doll, store);
+                        let c = ctx!(self, player, &art.fonts, &art.boxes, skin, &art.icons, art.doll, store);
                         let mut p = self.open.take().expect("a window is up");
                         let out = p.answered(tag, text, &c);
                         self.open = Some(p);
@@ -719,10 +769,10 @@ impl Panels {
             return true;
         }
         let out = if self.shown() == Some(PanelId::Chat) {
-            let c = ctx!(self, player, art.font(), &art.boxes, skin, &art.icons, art.doll, store);
+            let c = ctx!(self, player, &art.fonts, &art.boxes, skin, &art.icons, art.doll, store);
             social::chat_input(&mut self.layers.chat, ev, &c)
         } else {
-            let c = ctx!(self, player, art.font(), &art.boxes, skin, &art.icons, art.doll, store);
+            let c = ctx!(self, player, &art.fonts, &art.boxes, skin, &art.icons, art.doll, store);
             let mut p = self.open.take().expect("a window is up");
             let out = p.input(ev, &c);
             self.cues.post_all(p.sounds());
@@ -744,7 +794,7 @@ impl Panels {
     ) -> bool {
         let Some(mut p) = self.open.take() else { return false };
         let out = {
-            let c = ctx!(self, player, art.font(), &art.boxes, skin, &art.icons, art.doll, store);
+            let c = ctx!(self, player, &art.fonts, &art.boxes, skin, &art.icons, art.doll, store);
             p.quick_act(x, y, &c)
         };
         self.open = Some(p);
@@ -762,7 +812,7 @@ impl Panels {
     ) -> bool {
         let Some(mut p) = self.open.take() else { return false };
         let out = {
-            let c = ctx!(self, player, art.font(), &art.boxes, skin, &art.icons, art.doll, store);
+            let c = ctx!(self, player, &art.fonts, &art.boxes, skin, &art.icons, art.doll, store);
             p.cycle_tab(dir, &c)
         };
         self.open = Some(p);
@@ -779,16 +829,21 @@ impl Panels {
                 self.intents.push(i);
                 self.close();
             }
+            // A window under the top is gone back to (its page's back link); another is pushed over the top.
+            Out::Open(id) if self.under.iter().any(|p| p.id() == id) => {
+                while self.shown() != Some(id) {
+                    self.drop_open();
+                }
+            }
             Out::Open(id) => {
                 let door = self.door_seen.take();
-                self.drop_open();
                 if !self.open(id, skin, player) {
                     self.close();
                 }
                 self.door_seen = door;
             }
             Out::Classic(s) => {
-                self.drop_open();
+                self.drop_all();
                 self.classic = Some(s);
             }
             Out::Field { tag, label, value } => self.ask(tag, label, value),
@@ -805,9 +860,9 @@ impl Panels {
 
     fn ask(&mut self, tag: &'static str, label: String, value: String) {
         self.next_box += 1;
-        let kind = BoxKind::Field { label: label.clone(), numeric: false, max: 200, value };
-        let rows = vec![BoxRow::centred(label)];
-        self.boxes.push_behind(ServiceBox { id: self.next_box, rows, kind, own_escape: false });
+        // The field's own row carries the label (DFU's input box: prompt and text on one line).
+        let kind = BoxKind::Field { label, numeric: false, max: 200, value };
+        self.boxes.push_behind(ServiceBox { id: self.next_box, rows: Vec::new(), kind, own_escape: false });
         self.asks.push((self.next_box, tag));
     }
 
@@ -824,7 +879,7 @@ impl Panels {
         let Some(art) = art else { return };
         if self.open.is_some() {
             let out = {
-                let c = ctx!(self, player, art.font(), &art.boxes, skin, &art.icons, art.doll, store);
+                let c = ctx!(self, player, &art.fonts, &art.boxes, skin, &art.icons, art.doll, store);
                 let mut p = self.open.take().expect("a window is up");
                 let out = p.frame(dt, &c);
                 self.cues.post_all(p.sounds());
@@ -897,7 +952,7 @@ impl Panels {
         let mut up = |img: &UiImage| ui.upload(gpu, img.width, img.height, &img.rgba);
         let mut open = self.open.take();
         {
-            let c = ctx!(self, player, font, boxes, skin, icons, *doll, store);
+            let c = ctx!(self, player, fonts, boxes, skin, icons, *doll, store);
             // The open chat is the layers' own panel: the HUD stays under it, as the JS chat leaves the world up.
             if hud && open.as_ref().is_none_or(|p| p.id() == PanelId::Chat) {
                 if let Some(e) = c.enh.filter(|_| skin.is_enhanced()) {
@@ -909,8 +964,19 @@ impl Panels {
                 }
                 self.layers.draw(&mut q, &c, &mut up);
             }
-            if let Some(p) = open.as_mut() {
+            let mut under = std::mem::take(&mut self.under);
+            for p in under.iter_mut() {
                 p.draw(&mut q, &c, &mut up);
+            }
+            self.under = under;
+            if let Some(p) = open.as_mut() {
+                let from = q.len();
+                p.draw(&mut q, &c, &mut up);
+                // shortcut: the unfold only; the fold's afterimage of a closed window is not drawn. Upgrade when a
+                // closed window keeps drawing for MOTION_OUT_MS.
+                if let Some(m) = unfold_at((self.clock - self.top_since) * 1000.0, false) {
+                    unfold(&mut q, from, m);
+                }
             }
             if let (Some(e), Some(at)) = (c.enh, self.pad_cursor) {
                 e.draw_cursor(&mut q, c.dress, at, false);
@@ -924,6 +990,23 @@ impl Panels {
             ui.draw(gpu, target, w, h, &q, None);
         }
     }
+}
+
+/// The window drawn from `from` on, cut to its unfold's band and brightened (windowMotion.js `wm-unfold`).
+fn unfold(q: &mut Quads, from: usize, m: dfo_ui_frame::motion::MotionFrame) {
+    let drawn = q.split_off(from);
+    let (mut x0, mut y0, mut x1, mut y1) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
+    for d in &drawn {
+        (x0, y0, x1, y1) = (x0.min(d.x), y0.min(d.y), x1.max(d.x + d.w), y1.max(d.y + d.h));
+    }
+    let clip = m.clip([x0, y0, x1 - x0, y1 - y0]);
+    q.extend(drawn.into_iter().filter_map(|d| dfo_ui::clip_quad(d, clip)).map(|mut d| {
+        for c in &mut d.color[..3] {
+            *c *= m.brightness;
+        }
+        d.color[3] *= m.opacity;
+        d
+    }));
 }
 
 #[cfg(test)]
@@ -978,6 +1061,44 @@ mod tests {
         assert_eq!(o("TravelMap", Skin::Enhanced, &store, false, false), None);
         // Past the Veil the map keys open the ether chart, whatever the skin.
         assert_eq!(o("AutoMap", Skin::Classic, &store, true, false), Some(PanelId::EtherChart));
+    }
+
+    #[test]
+    fn windows_stack_and_the_top_closes_first() {
+        struct Bare(PanelId);
+        impl Panel for Bare {
+            fn id(&self) -> PanelId {
+                self.0
+            }
+            fn input(&mut self, _: PEv, _: &PCtx) -> Out {
+                Out::Close
+            }
+            fn draw(&mut self, _: &mut Quads, _: &PCtx, _: &mut dyn FnMut(&UiImage) -> TexId) {}
+        }
+        struct Any;
+        impl SkinHook for Any {
+            fn panel(&mut self, _: Skin, id: PanelId) -> Option<Box<dyn Panel>> {
+                Some(Box::new(Bare(id)))
+            }
+        }
+        let mut p = Panels { hook: Some(Box::new(Any)), ..Panels::default() };
+        let player = Player::default();
+        assert!(p.open(PanelId::Notice, Skin::Classic, &player));
+        p.clear_actions = false;
+        p.clock = 2.0;
+        // A window a window opens goes over it; the push takes the top and unfolds from now.
+        p.carry(Out::Open(PanelId::Market), &player, Skin::Classic);
+        assert_eq!((p.shown(), p.under.len(), p.clear_actions, p.top_since), (Some(PanelId::Market), 1, true, 2.0));
+        p.carry(Out::Open(PanelId::Seat), &player, Skin::Classic);
+        // A back link to a window under it pops back to that window.
+        p.carry(Out::Open(PanelId::Notice), &player, Skin::Classic);
+        assert_eq!((p.shown(), p.under.len()), (Some(PanelId::Notice), 0));
+        // Escape (the window's Close) closes the top only; the window under it is up again.
+        p.carry(Out::Open(PanelId::Market), &player, Skin::Classic);
+        p.carry(Out::Close, &player, Skin::Classic);
+        assert_eq!((p.shown(), p.stack.top_window()), (Some(PanelId::Notice), Some(PanelId::Notice)));
+        p.carry(Out::Close, &player, Skin::Classic);
+        assert!(!p.is_open() && p.stack.window_count() == 0);
     }
 
     #[test]

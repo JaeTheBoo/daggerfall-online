@@ -31,8 +31,12 @@ pub struct HomeDoor {
 
 pub fn make(id: PanelId, f: &Feed, _p: &Player) -> Option<Box<dyn Panel>> {
     Some(match id {
-        PanelId::GuildRanks if f.ranks.is_some() => Box::new(Ranks(GuildRanksPage::default(), Sheet::new())),
-        PanelId::SkinCard if f.skin_card.is_some() => Box::new(Skins(SkinCard::default(), Sheet::new())),
+        PanelId::GuildRanks if f.ranks.is_some() => {
+            Box::new(Ranks(GuildRanksPage::default(), Sheet::new(), Scroll::default()))
+        }
+        PanelId::SkinCard if f.skin_card.is_some() => {
+            Box::new(Skins(SkinCard::default(), Sheet::new(), Scroll::default(), None))
+        }
         PanelId::Tutorials if f.tutorials.is_some() => Box::new(Tutorials(TutorialsPane::default(), Sheet::new())),
         PanelId::HomeTransfer => {
             let d = f.home_door.as_ref()?;
@@ -53,8 +57,25 @@ fn frame(w: f64, h: f64) -> (Rect, Rect) {
     (r, Rect::new(r.x + 18.0, r.y + 14.0, r.w - 36.0, r.h - 28.0))
 }
 
-/// The card drawn into its window: `body` builds the sheet's content in the body rect.
-fn paint<R: Clone>(q: &mut Quads, c: &PCtx, last: &mut Sheet<R>, body: impl FnOnce(&mut Sheet<R>, &View, Rect)) {
+/// How far a card is scrolled down and how far it can go (what its content overflows), pixels.
+#[derive(Default)]
+struct Scroll(f64, f64);
+
+impl Scroll {
+    fn wheel(&mut self, dy: f64) {
+        self.0 = (self.0 + dy).clamp(0.0, self.1);
+    }
+}
+
+/// The card drawn into its window, scrolled: `body` builds the sheet's content in the body rect and answers the
+/// content's foot.
+fn paint<R: Clone>(
+    q: &mut Quads,
+    c: &PCtx,
+    last: &mut Sheet<R>,
+    scroll: &mut Scroll,
+    body: impl FnOnce(&mut Sheet<R>, &View, Rect) -> f64,
+) {
     let Some(art) = c.enh else { return };
     let fonts = art.fonts(c.dress);
     let v = View::new(c.w, c.h, c.dress, fonts);
@@ -63,10 +84,10 @@ fn paint<R: Clone>(q: &mut Quads, c: &PCtx, last: &mut Sheet<R>, body: impl FnOn
     // The JS windows stand on an opaque ground; the kit's window role alone lets the world through.
     s.fill(win, [0.055, 0.06, 0.075, 1.0]);
     s.boxed(win, Role::Window, Look::REST);
-    // shortcut: a card taller than the window is cut at its foot (no scroll yet); add a scroll when a card needs it.
     s.clip(inner);
-    body(&mut s, &v, inner);
+    let foot = body(&mut s, &v, Rect { y: inner.y - scroll.0, ..inner });
     s.unclip();
+    scroll.1 = (foot + scroll.0 - inner.y - inner.h).max(0.0);
     art.paint(q, c.dress, &s);
     *last = s;
 }
@@ -75,7 +96,7 @@ fn send(a: dfo_intent::UiAsk) -> Out {
     Out::Send(Intent::Ui(a))
 }
 
-struct Ranks(GuildRanksPage, Sheet<guild_ranks::Hit>);
+struct Ranks(GuildRanksPage, Sheet<guild_ranks::Hit>, Scroll);
 
 /// A rank name the guild law takes: every rank named.
 fn names_ok(n: &[String]) -> bool {
@@ -101,19 +122,64 @@ impl Panel for Ranks {
                 let Some(hit) = self.1.hit_at(x, y) else { return Out::None };
                 self.0.press(hit, v, names_ok(self.0.draft_names(v))).map_or(Out::None, |r| send(r.ask()))
             }
+            PEv::Wheel { dy, .. } => {
+                self.2.wheel(dy);
+                Out::None
+            }
             _ => Out::None,
         }
     }
     fn draw(&mut self, q: &mut Quads, c: &PCtx, _up: &mut dyn FnMut(&UiImage) -> TexId) {
         let Some(v) = c.feed.ranks.as_ref() else { return };
         let page = &mut self.0;
-        paint(q, c, &mut self.1, |s, view, r| {
-            page.draw(&mut Flow::new(s, view, r.x, r.w, r.y), v, &names_ok);
+        paint(q, c, &mut self.1, &mut self.2, |s, view, r| {
+            let mut f = Flow::new(s, view, r.x, r.w, r.y);
+            page.draw(&mut f, v, &names_ok);
+            f.y
         });
     }
 }
 
-struct Skins(SkinCard, Sheet<skin::Hit>);
+/// The card, its last sheet, its scroll, and the offer with its pictures once the first draw loaded them.
+struct Skins(SkinCard, Sheet<skin::Hit>, Scroll, Option<skin::SkinSets>);
+
+/// The vendored mods' folder, beside client-rs.
+// shortcut: read from the source tree at run time; a packaged client ships the pictures beside the binary.
+fn vendor_dir() -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../vendor")
+}
+
+/// skinCard.js `skinSets`' pictures: each set's idle front frame from the Eye of the Beholder bundle (eotbSpriteUrl),
+/// and each layered body in plain leather (layeredPreviewUrl). A set whose picture does not load stays blank.
+fn with_pictures(mut sets: skin::SkinSets, up: &mut dyn FnMut(&UiImage) -> TexId) -> skin::SkinSets {
+    use dfo_fpview::eotb::sprite::{sprite_for, Look};
+    let dir = vendor_dir();
+    let mut load = |path: std::path::PathBuf| {
+        let pic = super::decode_png(&path).map_err(|e| eprintln!("dfo-app: no skin picture ({e})")).ok()?;
+        Some(dfo_ui::hud::Art { tex: up(&pic), w: pic.width as f64, h: pic.height as f64 })
+    };
+    let eotb = |table: &str, look: Look| {
+        let s = sprite_for(table, 0, 0, &look, false)?;
+        Some(dir.join(format!("eye-of-the-beholder/Textures/{}/{}.png", s.archive, s.key)))
+    };
+    for set in &mut sets.foot {
+        let look = Look { on_foot: set.index as i32, ..Look::default() };
+        set.art = eotb("Idle", look).and_then(&mut load);
+    }
+    for set in &mut sets.horse {
+        let look = Look { on_horse: set.index as i32, ..Look::default() };
+        set.art = eotb("IdleHorse", look).and_then(&mut load);
+    }
+    for set in &mut sets.layered {
+        let body = match set.index {
+            1 => "female",
+            2 => "male",
+            _ => continue,
+        };
+        set.art = load(dir.join(format!("layered-armor/{body}/leather_leather_leather/15-0.png")));
+    }
+    sets
+}
 
 impl Panel for Skins {
     fn id(&self) -> PanelId {
@@ -127,14 +193,19 @@ impl Panel for Skins {
                 let Some(hit) = self.1.hit_at(x, y) else { return Out::None };
                 self.0.press(hit, worn).map_or(Out::None, |r| send(r.ask()))
             }
+            PEv::Wheel { dy, .. } => {
+                self.2.wheel(dy);
+                Out::None
+            }
             _ => Out::None,
         }
     }
-    fn draw(&mut self, q: &mut Quads, c: &PCtx, _up: &mut dyn FnMut(&UiImage) -> TexId) {
+    fn draw(&mut self, q: &mut Quads, c: &PCtx, up: &mut dyn FnMut(&UiImage) -> TexId) {
         let Some((sets, worn)) = c.feed.skin_card.as_ref() else { return };
+        let sets = self.3.get_or_insert_with(|| with_pictures(sets.clone(), up));
         let card = &mut self.0;
-        paint(q, c, &mut self.1, |s, view, r| {
-            card.draw(&mut Flow::new(s, view, r.x, r.w, r.y), sets, worn);
+        paint(q, c, &mut self.1, &mut self.2, |s, view, r| {
+            card.draw(&mut Flow::new(s, view, r.x, r.w, r.y), sets, worn).bottom()
         });
     }
 }
@@ -170,7 +241,11 @@ impl Panel for Tutorials {
     fn draw(&mut self, q: &mut Quads, c: &PCtx, _up: &mut dyn FnMut(&UiImage) -> TexId) {
         let Some(v) = c.feed.tutorials.as_ref() else { return };
         let pane = &mut self.0;
-        paint(q, c, &mut self.1, |s, view, r| pane.draw(s, view, r, v));
+        // The tutorials book scrolls its own list.
+        paint(q, c, &mut self.1, &mut Scroll::default(), |s, view, r| {
+            pane.draw(s, view, r, v);
+            r.y + r.h
+        });
     }
 }
 

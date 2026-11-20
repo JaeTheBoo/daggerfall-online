@@ -22,8 +22,8 @@ use dfo_ui_world::wild::zone::{Anchor, Legend, ZoneInk, ZonePlace};
 
 use super::social_d;
 use super::{collections, gate, held, naval, places, professions, progress, restgrim, social_a, social_b, social_c};
-use crate::panels::arena2_read;
 use crate::panels::feed::{DungeonSheet, Feed, WildFeed};
+use crate::panels::{arena2_palette, arena2_read};
 
 /// Every sample. `up` sends a picture to the GPU (the party's faces, the wardrobe's figure). Of the HUD's layers only
 /// a plausible few stand, as a world turns them on: the party, the names over the peers and the chat's peek. A world
@@ -93,6 +93,14 @@ pub fn feed(up: &mut dyn FnMut(&UiImage) -> TexId) -> Feed {
         ..Feed::default()
     };
     super::desk::fill(&mut f);
+    // The potion maker's tiles: the first ingredients of TEXTURE.205 (the ingredients' archive), as the pack's are.
+    if let (Some(a2), Some(pal), Some((v, _))) = (dfo_assets::arena2_path(), arena2_palette(), f.potion.as_mut()) {
+        let cells = v.ingredients.iter_mut().chain(v.cauldron.iter_mut());
+        for (record, cell) in cells.enumerate() {
+            let pic = crate::screenart::icon_rgba(&a2, &pal, (205, record as u16 % 7, None));
+            cell.icon = pic.ok().map(|p| Art { tex: up(&p), w: p.width as f64, h: p.height as f64 });
+        }
+    }
     if let Some((bay, regions)) = bay {
         f.ink = Some(bay.model.clone());
         f.region_names = regions;

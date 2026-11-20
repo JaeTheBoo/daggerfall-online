@@ -49,6 +49,9 @@ pub const DEFAULTS: &[(&str, &str)] = &[
     ("KeyN", "NoteBook"),
     ("KeyM", "AutoMap"),
     ("KeyV", "TravelMap"),
+    ("F8", "PrintScreen"),
+    ("F9", "QuickSave"),
+    ("F11", "QuickLoad"),
     ("KeyF", "SocialInteract"),
     ("Digit1", "QuickUse1"),
     ("Digit2", "QuickUse2"),
@@ -61,6 +64,7 @@ pub const DEFAULTS: &[(&str, &str)] = &[
     ("Digit8", "Hotbar8"),
     ("Digit9", "Hotbar9"),
     ("Digit0", "Hotbar10"),
+    ("F3", "AutoRun"),
 ];
 
 /// A button's binding code: winit names its keys by the W3C codes, the JS's `e.code`; the mouse's are `Mouse<n>`.

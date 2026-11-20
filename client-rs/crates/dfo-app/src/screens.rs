@@ -1442,8 +1442,7 @@ impl Screens {
                 let pop = slot.as_mut().expect("a popup is up");
                 let mods = dfo_ui_panes::shortcuts::keyboard_modifiers(self.ctrl, self.shift, self.alt);
                 let out = match ev {
-                    // shortcut: the screens' key event carries no typed character, so the threshold field takes none.
-                    Ev::Key { code, .. } => pop.key(staged, &mut self.store, code, None, mods),
+                    Ev::Key { code, .. } => pop.key(staged, &mut self.store, code, typed(code, self.shift), mods),
                     Ev::Click { at: Some((x, y)), right } => pop.click(staged, &mut self.store, x, y, right),
                     Ev::Release { .. } => {
                         pop.release();
