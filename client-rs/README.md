@@ -290,3 +290,11 @@ dfo-ui-systems and dfo-ui-world windows are routed; the dfo-ui-social windows ar
 speech bubbles, pickup cards, claim silver, honour popups and loot banners; `chat_log` is the chat's book and the
 chat window's state. `conformance/net5.fixture.mjs` runs each part in `conformance/net5/` against the real JS;
 `crates/dfo-net/tests/net5_*.rs` and `crates/dfo-netrest/tests/net5_*.rs` replay them.
+## Systems N to W and the sea (`dfo-sysb`)
+`crates/dfo-sysb` holds the client rules of `src/systems/naval/*` (`naval`) and of `src/systems` files N to W (`nr`,
+`sw`, `swb`): what the client shows and predicts, and the intents it sends. The servers referee every outcome; where
+the client still decides one (a roll, gold, an award), the module says so and keeps today's behaviour. Module state
+becomes plain structs, and object identity becomes the host's ids. `src/js.rs` is the one shared-helpers file (JS
+number rules, `mulberry32`, `jsmath`). `conformance/sysb.fixture.mjs` runs each `conformance/sysb/<part>.mjs` against
+the real JS and writes `fixtures/sysb/<part>.json` (no ARENA2 data); `cargo test -p dfo-sysb` holds every case to it.
+`data/*.json` are tables the fixture parts write from the JS (the signature spells, the stock classes).
