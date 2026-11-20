@@ -8,6 +8,7 @@
 
 pub mod clock;
 pub mod floor;
+pub mod foes;
 pub mod frag;
 pub mod law;
 pub mod lords;
@@ -16,5 +17,6 @@ pub mod rng;
 pub mod run;
 pub mod shape;
 pub mod span;
+pub mod spire;
 pub mod text;
 pub mod vestige;

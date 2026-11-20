@@ -3,10 +3,10 @@
 mod common;
 use common::{check, f, num};
 
-use dfo_events::elite::{clock, floor, frag, law, lords, pay, run, shape, span, text, vestige};
+use dfo_events::elite::{clock, floor, foes, frag, law, lords, pay, run, shape, span, spire, text, vestige};
 use serde_json::{json, Map, Value};
 
-const MIN_CASES: usize = 2700;
+const MIN_CASES: usize = 3200;
 
 fn s(v: &Value) -> &str {
     v.as_str().unwrap_or("")
@@ -1059,6 +1059,8 @@ fn run_case(name: &str, a: &[Value]) -> Value {
             json!(run::eg_strata_second(&st, s(&a[1]), f(&a[2])))
         }
         "run.rcId" => json!(run::eg_rc_id(s(&a[0]["b"]), s(&a[0]["q"]), a[0].get("w").map_or(f64::NAN, f))),
+        n if n.starts_with("foes.") => foes_case(n, a),
+        n if n.starts_with("spire.") => spire_case(n, a),
         _ => panic!("no case {name}"),
     }
 }
@@ -1070,4 +1072,315 @@ fn view_floors(sp: &floor::HallFloors) -> floor::HallFloors {
 #[test]
 fn elite_matches_js() {
     check("elite.json", MIN_CASES, run_case);
+}
+
+const FOES: &str = r#"[{"level":5,"maxHealth":100},{"level":2,"maxHealth":100},{"level":9,"maxHealth":0,"damageScale":2},{"level":9,"mobileType":146,"maxHealth":50},
+{"level":9,"team":"PlayerAlly","maxHealth":50},{"level":9,"maxHealth":33,"healthMult":2,"damageScale":-1},{"level":9,"maxHealth":40,"eliteFoe":true},
+{"level":4,"maxHealth":77,"armorValues":[5,50,100],"armor":3,"minMetalToHit":4}]"#;
+
+fn foe(i: &Value) -> foes::Foe {
+    let all: Value = serde_json::from_str(FOES).unwrap();
+    let v = &all[i.as_u64().unwrap() as usize];
+    let o = |k: &str| v.get(k).map(f);
+    foes::Foe {
+        level: o("level").unwrap_or(f64::NAN),
+        mobile_type: o("mobileType").unwrap_or(f64::NAN),
+        team: v["team"].as_str().unwrap_or("").into(),
+        mobile_team: String::new(),
+        max_health: o("maxHealth").unwrap_or(f64::NAN),
+        health: o("health").unwrap_or(f64::NAN),
+        health_mult: o("healthMult"),
+        damage_scale: o("damageScale"),
+        elite_foe: v["eliteFoe"] == true,
+        armor_values: v.get("armorValues").map(nums),
+        armor: o("armor"),
+        min_metal_to_hit: o("minMetalToHit"),
+        ..foes::Foe::default()
+    }
+}
+
+fn foe_v(e: &foes::Foe, raw: &Value) -> Value {
+    let all: Value = serde_json::from_str(FOES).unwrap();
+    let base = &all[raw.as_u64().unwrap() as usize];
+    let mut m = Map::new();
+    let mut put = |k: &str, v: Value| {
+        m.insert(k.into(), v);
+    };
+    put("level", nv(e.level));
+    if base.get("mobileType").is_some() {
+        put("mobileType", nv(e.mobile_type));
+    }
+    if !e.team.is_empty() {
+        put("team", json!(e.team));
+    }
+    put("maxHealth", nv(e.max_health));
+    if !e.health.is_nan() {
+        put("health", nv(e.health));
+    }
+    if let Some(x) = e.health_mult {
+        put("healthMult", nv(x));
+    }
+    if let Some(x) = e.damage_scale {
+        put("damageScale", nv(x));
+    }
+    if e.elite_foe {
+        put("eliteFoe", json!(true));
+    }
+    if let Some(n) = &e.raid_leader {
+        put("raidLeader", json!(n));
+    }
+    if e.colossus {
+        put("colossus", json!(true));
+    }
+    if let Some(sz) = e.staff_boss {
+        put("staffBoss", nv(sz));
+    }
+    if e.event_foe {
+        put("eventFoe", json!(true));
+    }
+    if let Some(x) = e.min_metal_to_hit {
+        put("minMetalToHit", nv(x));
+    }
+    if let Some(x) = &e.armor_values {
+        put("armorValues", nvs(x));
+    }
+    if let Some(x) = e.armor {
+        put("armor", nv(x));
+    }
+    Value::Object(m)
+}
+
+fn foes_case(name: &str, a: &[Value]) -> Value {
+    match name {
+        "foes.promote" => {
+            let o = &a[1];
+            let b = |k: &str, d: bool| o.get(k).and_then(Value::as_bool).unwrap_or(d);
+            let base = foe(&a[0]);
+            let mut e = base.clone();
+            let ok = foes::promote_elite_foe(
+                &mut e,
+                b("own", true),
+                b("eliteDungeon", false),
+                b("superDungeon", false),
+                b("checkLevel", true),
+            );
+            json!([
+                ok,
+                foe_v(&e, &a[0]),
+                foes::elite_size(&e),
+                foes::elite_eligible(&base, true),
+                foes::elite_eligible(&base, false)
+            ])
+        }
+        "foes.leader" => {
+            let own = a[1].as_bool().unwrap();
+            let base = foe(&a[0]);
+            let (mut r, mut c) = (base.clone(), base.clone());
+            foes::promote_raid_leader(&mut r, own, "Vex");
+            foes::promote_colossus(&mut c, own, "Big");
+            let size = |s: Option<(f64, f64)>| opt_v(s, |(w, h)| json!({"w": w, "h": h}));
+            json!([
+                foe_v(&r, &a[0]),
+                foe_v(&c, &a[0]),
+                foes::elite_size(&r),
+                foes::elite_size(&c),
+                size(foes::elite_corpse_size(Some((2.0, 3.0)), &c)),
+                size(foes::elite_corpse_size(Some((2.0, 3.0)), &base))
+            ])
+        }
+        "foes.staff" => {
+            let o = &a[2];
+            let mut e = foe(&a[0]);
+            let n = |k: &str, d: f64| o.get(k).map_or(d, f);
+            foes::promote_staff_boss(
+                &mut e,
+                a[1].as_bool().unwrap(),
+                n("sizePct", 200.0),
+                n("healthX", foes::STAFF_BOSS_HEALTH_MULT),
+                n("hp", 0.0),
+            );
+            json!([foe_v(&e, &a[0]), foes::elite_size(&e)])
+        }
+        "foes.hash" => {
+            let parts: Vec<&str> = a[0].as_array().unwrap().iter().map(s).collect();
+            json!(foes::elite_hash(&parts))
+        }
+        "foes.rng" => {
+            let mut r = foes::elite_rng(a[0].as_u64().unwrap() as u32);
+            json!([r(), r(), r(), r()])
+        }
+        "foes.pick" => {
+            let o = &a[1];
+            let levels = nums(&a[3]);
+            let df: Vec<foes::DungeonFoe> = a[2]
+                .as_array()
+                .unwrap()
+                .iter()
+                .zip(levels)
+                .map(|(e, l)| foes::DungeonFoe {
+                    allied: e["allied"] == true,
+                    passive: e["reaction"] == "passive",
+                    champion: e.get("champion").is_some_and(|c| !c.is_null()),
+                    kind_level: l,
+                })
+                .collect();
+            let mut p = foes::pick_dungeon_elites(
+                &df,
+                s(&a[0]),
+                o.get("elite").and_then(Value::as_bool).unwrap_or(true),
+                o.get("count").map(f),
+            );
+            let n = p.len();
+            p.sort_by_key(|q| q.i);
+            json!([n, p.iter().map(|q| json!([q.i, q.seed])).collect::<Vec<_>>()])
+        }
+        "foes.overworld" => {
+            json!(foes::roll_overworld_elite(f(&a[0]), foes::elite_renown_open(a[1] == true, f(&a[2]))))
+        }
+        "foes.renown" => json!(foes::elite_renown_open(a[0] == true, f(&a[1]))),
+        "foes.glow" => {
+            let (el, sb, t, ph) = (a[0] == true, a[1] == true, f(&a[2]), f(&a[3]));
+            let g = foes::elite_glow(el, sb, t, ph);
+            let mut b = foes::BatchGlow::default();
+            foes::set_batch_elite_glow(&mut b, g, t * 99.0);
+            let mut c = foes::BatchGlow::default();
+            foes::mark_elite_corpse_batch(&mut c, ph / 3.0, sb);
+            json!([g, {"glow": b.glow, "pad": b.pad, "time": b.time}, {"glow": c.glow, "pad": c.pad}])
+        }
+        "foes.staffHit" => {
+            let (d, m, n) = (f(&a[0]), f(&a[1]), f(&a[2]));
+            json!([
+                foes::staff_boss_hit(d, m, n),
+                foes::staff_boss_taken(d, m, n, false),
+                foes::staff_boss_taken(d, m, n, true)
+            ])
+        }
+        "foes.consts" => {
+            use foes::*;
+            json!([
+                ELITE_FOE_HEALTH_MULT,
+                ELITE_FOE_DAMAGE_MULT,
+                ELITE_FOE_SIZE,
+                ELITE_FOE_OVERWORLD_CHANCE,
+                ELITE_FOE_PREFIX,
+                ELITE_FOE_MIN_LEVEL,
+                ELITE_FOE_MIN_RENOWN,
+                ELITE_FOE_PAD,
+                ELITE_CORPSE_GLOW,
+                ELITE_CORPSE_PAD,
+                RAID_LEADER_SIZE,
+                COLOSSUS_HEALTH,
+                STAFF_BOSS_GLOW,
+                STAFF_BOSS_SPELL_TAKEN,
+                STAFF_BOSS_FIGHTERS_MAX,
+                STAFF_BOSS_MIN_METAL,
+                STAFF_BOSS_ARMOR
+            ])
+        }
+        "foes.allowed" => {
+            json!([foes::elites_allowed(true, false, false), foes::elites_allowed(false, true, false), true, false])
+        }
+        _ => panic!("no case {name}"),
+    }
+}
+
+fn key_items(pi: &Value) -> Vec<spire::KeyItem> {
+    let k = |t: f64, g: &str, n: Option<f64>| spire::KeyItem { template_index: t, group: g.into(), stack_count: n };
+    let packs = [
+        vec![],
+        vec![k(575.0, "UselessItems2", Some(3.0))],
+        vec![k(575.0, "UselessItems2", None)],
+        vec![k(575.0, "UselessItems2", Some(2.0)), k(1.0, "x", None), k(575.0, "UselessItems2", Some(1.0))],
+        vec![k(575.0, "Other", Some(4.0)), k(9.0, "UselessItems2", None)],
+    ];
+    packs[pi.as_u64().unwrap() as usize].clone()
+}
+
+fn spire_case(name: &str, a: &[Value]) -> Value {
+    match name {
+        "spire.spoilsOf" => opt_v(spire::eg_spoils_of(s(&a[0])), |(b, w)| json!({"b": b, "w": w})),
+        "spire.gold" => num(spire::eg_spoils_gold(f(&a[0]), f(&a[1]))),
+        "spire.seedOf" => json!(spire::eg_spoils_seed_of(a[0].as_f64(), a[1].as_f64())),
+        "spire.reliquary" => {
+            let (seed, i, w) = (f(&a[0]), f(&a[1]), f(&a[2]));
+            json!([spire::eg_reliquary_seed(seed, i), spire::eg_reliquary_panoply(seed, w, i)])
+        }
+        "spire.grant" => {
+            let (c, d) = (&a[0], &a[1]);
+            let g = spire::eg_reliquary_grant(
+                c["q"].as_str(),
+                c["c"].as_f64(),
+                c["b"].as_str(),
+                d["seed"].as_f64(),
+                &nums(&d["rl"]),
+            );
+            opt_v(g, |g| json!({"day": g.day, "text": g.text, "n": g.rl.len()}))
+        }
+        "spire.text" => {
+            let r = spire::WEIR_KEY_LAW_ROW;
+            json!([
+                spire::SPOILS_SPILLED,
+                spire::SPOILS_GATHERED,
+                spire::spoils_granted("A"),
+                spire::spoils_gold_only("A"),
+                spire::spoils_opened(1.0),
+                spire::spoils_opened(3.0),
+                spire::SPOILS_GUEST,
+                spire::SPOILS_RECOVERED,
+                spire::eg_spoils_day("ab", "5"),
+                {"store": spire::EG_SPOILS_KEYS.0, "day": spire::EG_SPOILS_KEYS.1},
+                spire::EG_EMBERS_MAX,
+                spire::EG_RELIQUARY_PANOPLY_X,
+                spire::EG_ORRERY_SALT,
+                spire::EG_STONE_REACH_M,
+                spire::WEIR_KEY_TEMPLATE,
+                {"index": r.index, "baseWeight": r.base_weight, "hitPoints": r.hit_points, "basePrice": r.base_price, "rarity": r.rarity, "bound": r.bound,
+                    "stackable": r.stackable, "packOnly": r.pack_only},
+                spire::EG_FIND_FOUND,
+                {"duckDb": spire::EG_MIX_DUCK_DB, "duckMs": spire::EG_MIX_DUCK_MS, "addGapMs": spire::EG_MIX_ADD_GAP_MS, "barksPerKind": spire::EG_MIX_BARKS_PER_KIND,
+                    "peerDb": spire::EG_MIX_PEER_DB, "watchfirePitch": spire::EG_MIX_WATCHFIRE_PITCH},
+                spire::EG_CRITICAL,
+                spire::SPIRE_END_MS,
+                spire::SPIRE_COUNT_WARN_MS,
+                spire::SPIRE_WAKE_MS,
+                spire::EG_SCORE_BAND_MOTIFS.iter().map(|m| m.iter().map(|(n, b)| json!([n, b])).collect::<Vec<_>>()).collect::<Vec<_>>(),
+                spire::EG_LONG_STEP_S
+            ])
+        }
+        "spire.orrery" => {
+            opt_v(spire::spire_orrery_slot(f(&a[0]), a[1].as_str(), f(&a[2]), f(&a[3])), |(sl, lo, hi)| {
+                json!([sl, lo, hi])
+            })
+        }
+        "spire.stone" => json!([spire::spire_stone_name(f(&a[0])), spire::spire_stone_words(f(&a[0]), f(&a[1]))]),
+        "spire.holderBlow" => num(spire::eg_holder_blow(&pairs(&a[0]), f(&a[1]), f(&a[2]), f(&a[3]), a[4] == true)),
+        "spire.holder" => {
+            let mut h = spire::SpireHolder::new(pairs(&a[0]), "ab", 3.0, a[1] == true);
+            let (w, r, c) = (h.crumble_wait(), h.weave_ready(), h.rallying_cry());
+            let news: Vec<Value> = h.take_news().iter().map(|(k, _)| json!({"k": k})).collect();
+            json!([num(w), r, c, news])
+        }
+        "spire.keysHeld" => num(spire::weir_keys_held(&key_items(&a[0]))),
+        "spire.restack" => {
+            let mut items = key_items(&a[0]);
+            let ch = spire::restack_weir_keys(&mut items, f(&a[1]), 0.0);
+            json!([ch, items.iter().map(|i| json!([i.template_index, i.group, i.stack_count])).collect::<Vec<_>>()])
+        }
+        "spire.fold" => {
+            let mut lists = vec![
+                key_items(&a[0]),
+                vec![spire::KeyItem { template_index: 575.0, group: "UselessItems2".into(), stack_count: Some(7.0) }],
+            ];
+            let n = spire::fold_stray_weir_keys(&mut lists);
+            json!([n, lists.iter().map(Vec::len).collect::<Vec<_>>()])
+        }
+        "spire.findAsks" => json!(spire::eg_find_asks(a[0] == true, a[1].as_str(), a[2] == true)),
+        "spire.tier" => {
+            let l = &a[0];
+            json!(spire::dungeon_tier(l["hasDungeon"] == true, l["superTier"] == true, l["elite"] == true))
+        }
+        "spire.db" => num(spire::eg_db_gain(f(&a[0]))),
+        "spire.sting" => json!(spire::eg_sting_wanted(s(&a[0]), f(&a[1]), f(&a[2]))),
+        _ => panic!("no case {name}"),
+    }
 }

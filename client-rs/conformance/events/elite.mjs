@@ -19,6 +19,18 @@ import * as RU from '../../../src/net/eliteGates/egRun.js';
 import * as BR from '../../../src/net/eliteGates/egBrain.js';
 import * as DU from '../../../src/net/eliteGates/egDurable.js';
 import * as AN from '../../../src/net/eliteGates/egAnnals.js';
+import * as EF from '../../../src/systems/eliteFoes.js';
+import * as SPL from '../../../src/systems/eliteGates/egSpoils.js';
+import * as SO from '../../../src/systems/eliteGates/spireOrrery.js';
+import * as SV from '../../../src/systems/eliteGates/spireVestiges.js';
+import * as WK from '../../../src/systems/eliteGates/weirKey.js';
+import * as WR from '../../../src/systems/eliteGates/weirKeyRow.js';
+import * as FD from '../../../src/systems/eliteGates/egFind.js';
+import * as MX from '../../../src/systems/eliteGates/egMix.js';
+import * as SCO from '../../../src/systems/eliteGates/egScore.js';
+import { ENEMY_BASICS, isClassEnemyId } from '../../../src/characters/enemy/enemyBasics.js';
+import { dungeonTier } from '../../../src/systems/dungeon/dungeonTier.js';
+import { egOrreryTurns } from '../../../src/net/eliteGates/egBrain.js';
 
 const { add, write } = eventCases();
 const plain = (v) => JSON.parse(JSON.stringify(v ?? null));
@@ -287,5 +299,104 @@ for (const tw of ['bargain', 'vault', null]) for (const dc of [[], [[0, 1], [4, 
 for (const st of [[], ['oldmasters'], ['twincourt'], ['twincourt', 'oldmasters']]) for (const k of ['spellmaster', 'hound', 'dusk', 'colossus', 'nope']) for (const c of [0, 1, 2, 3, 5, -1, NaN])
   add('run.strata', [st, k, c], BR.egStrataSecond(st, k, c));
 for (const c of [{ b: 'ab', q: 'w', w: 5 }, { b: 'ab', q: 'x' }, { b: 'cd', q: 'v', w: 2.5 }]) add('run.rcId', [c], DU.egRcId(c));
+
+// ── eliteFoes ──
+const foeKeys = ['level', 'mobileType', 'team', 'mobileTeam', 'maxHealth', 'health', 'healthMult', 'damageScale', 'eliteFoe', 'raidLeader', 'colossus', 'staffBoss',
+  'eventFoe', 'minMetalToHit', 'armorValues', 'armor'];
+const foeOut = (e) => Object.fromEntries(foeKeys.filter((k) => e[k] !== undefined).map((k) => [k, k === 'raidLeader' ? e[k].name : k === 'staffBoss' ? e[k].size : e[k]]));
+const foes = [{ level: 5, maxHealth: 100 }, { level: 2, maxHealth: 100 }, { level: 9, maxHealth: 0, damageScale: 2 }, { level: 9, mobileType: 146, maxHealth: 50 },
+  { level: 9, team: 'PlayerAlly', maxHealth: 50 }, { level: 9, maxHealth: 33, healthMult: 2, damageScale: -1 }, { level: 9, maxHealth: 40, eliteFoe: true },
+  { level: 4, maxHealth: 77, armorValues: [5, 50, 100], armor: 3, minMetalToHit: 4 }];
+for (const [i, base] of foes.entries()) {
+  for (const o of [{}, { own: false }, { eliteDungeon: true }, { superDungeon: true, checkLevel: false }, { own: false, superDungeon: true }]) {
+    const e = { ...base };
+    add('foes.promote', [i, o], [EF.promoteEliteFoe(e, o), foeOut(e), EF.eliteSize(e), EF.eliteEligible(base), EF.eliteEligible(base, { checkLevel: false })]);
+  }
+  for (const own of [true, false]) {
+    const r = { ...base }; EF.promoteRaidLeader(r, { own, name: 'Vex', loot: false });
+    const c = { ...base }; EF.promoteColossus(c, { own, name: 'Big', loot: false });
+    add('foes.leader', [i, own], [foeOut(r), foeOut(c), EF.eliteSize(r), EF.eliteSize(c), EF.eliteCorpseSize({ w: 2, h: 3 }, c), EF.eliteCorpseSize({ w: 2, h: 3 }, base)]);
+    for (const o of [{}, { sizePct: 120 }, { sizePct: 400, healthX: 50 }, { hp: 5000 }, { hp: 5e7, healthX: 3 }, { healthX: 0.5 }, { healthX: 500 }]) {
+      const b = { ...base }; EF.promoteStaffBoss(b, { own, loot: false, ...o });
+      add('foes.staff', [i, own, o], [foeOut(b), EF.eliteSize(b)]);
+    }
+  }
+}
+for (const parts of [[], ['a'], ['elite-dungeon', 'k1'], ['elite-trait', 'room:3', 7], ['ü', '日本']]) add('foes.hash', [parts.map(String)], EF.eliteHash(...parts));
+for (const seed of [0, 1, 99, 4294967295]) { const r = EF.eliteRng(seed); add('foes.rng', [seed], [r(), r(), r(), r()]); }
+const dfoes = [{}, { allied: true }, { reaction: 'passive' }, { champion: 0 }, {}, {}, {}, {}, {}, {}, {}, { mobileType: 1 }];
+for (const key of ['d1', 'd2', 'abc', 'xyz:9', 'r']) for (const o of [{}, { elite: false }, { count: 2 }, { count: 99 }, { count: -1 }, { elite: false, count: 1.5 }]) {
+  const es = dfoes.map((e, i) => ({ ...e, mobileType: i === 11 ? 128 : i }));
+  const levels = es.map((e) => (isClassEnemyId(e.mobileType) ? 5 : ENEMY_BASICS[e.mobileType]?.level ?? 0));
+  const picked = EF.pickDungeonElites(es, key, { ...o, classLevel: 5 });
+  add('foes.pick', [key, o, dfoes, levels], [picked, es.map((e, i) => (e.eliteFoe ? [i, e.eliteSeed] : null)).filter(Boolean)]);
+}
+for (const [d, on, ren] of [[0.01, false, 0], [0.01, true, 4], [0.01, true, 5], [0.06, false, 0]]) add('foes.overworld', [d, on, ren], EF.rollOverworldElite(() => d) && EF.eliteRenownOpen({ online: on, renown: ren }));
+for (const [on, ren] of [[false, 0], [true, 4], [true, 5], [true, 5.5], [true, NaN]]) add('foes.renown', [on, ren], EF.eliteRenownOpen({ online: on, renown: ren }));
+for (const t of [0, 1.3, 100.7]) for (const ph of [0, 2]) for (const [el, sb] of [[true, false], [true, true], [false, false]]) {
+  const e = { eliteFoe: el, ...(sb ? { staffBoss: { size: 2 } } : {}) };
+  const b = {}; EF.setBatchEliteGlow(b, EF.eliteGlow(e, t, ph), t * 99);
+  const c = {}; EF.markEliteCorpseBatch(c, ph / 3, sb);
+  add('foes.glow', [el, sb, t, ph], [EF.eliteGlow(e, t, ph), { glow: b.eliteGlow ?? 0, pad: b.elitePad, time: b.eliteTime ?? null }, { glow: c.eliteGlow, pad: c.elitePad }]);
+}
+for (const [d, m, n] of [[50, 10000, 1], [500, 10000, 1], [500, 10000, 3], [0, 100, 1], [-5, 100, 1], [500, 0, 0], [99, 1e6, 200]])
+  add('foes.staffHit', [d, m, n], [EF.staffBossHit(d, m, n), EF.staffBossTaken(d, m, n), EF.staffBossTaken(d, m, n, true)]);
+add('foes.consts', [], [EF.ELITE_FOE_HEALTH_MULT, EF.ELITE_FOE_DAMAGE_MULT, EF.ELITE_FOE_SIZE, EF.ELITE_FOE_OVERWORLD_CHANCE, EF.ELITE_FOE_PREFIX, EF.ELITE_FOE_MIN_LEVEL,
+  EF.ELITE_FOE_MIN_RENOWN, EF.ELITE_FOE_PAD, EF.ELITE_CORPSE_GLOW, EF.ELITE_CORPSE_PAD, EF.RAID_LEADER_SIZE, EF.COLOSSUS_HEALTH, EF.STAFF_BOSS_GLOW, EF.STAFF_BOSS_SPELL_TAKEN,
+  EF.STAFF_BOSS_FIGHTERS_MAX, EF.STAFF_BOSS_MIN_METAL, EF.STAFF_BOSS_ARMOR]);
+add('foes.allowed', [], [EF.elitesAllowed({ onlinePage: true }), EF.elitesAllowed({ inRoom: true }), EF.isEliteFoe({ eliteFoe: 1 }), EF.isStaffBoss({})]);
+
+// ── the Spire's systems ──
+for (const day of ['eg:0123456789abcdef:5', 'eg:0123456789abcdef:123456', 'eg:0123456789ABCDEF:5', 'eg:0123456789abcdef:', 'x', 'eg:0123456789abcdef:00042', 'eg:0123456789abcdef:rl'])
+  add('spire.spoilsOf', [day], SPL.egSpoilsOf(day));
+for (const lv of [1, 0, 10, 60, NaN]) for (const w of [1, 5, 21, 40, 0, -3]) add('spire.gold', [lv, w], SPL.egSpoilsGold(lv, w));
+for (const [c, d] of [[{ c: 5 }, {}], [{ c: 5 }, { seed: 9 }], [{ c: 5 }, { seed: -1 }], [{}, null], [{ c: -3 }, { seed: 2.5 }]])
+  add('spire.seedOf', [c.c ?? null, d?.seed ?? null], SPL.egSpoilsSeedOf(c, d));
+for (const seed of [0, 7, 4294967295]) for (const i of [0, 1, 5, 65535]) for (const w of [1, 5, 9])
+  add('spire.reliquary', [seed, i, w], [SPL.egReliquarySeed(seed, i), SPL.egReliquaryPanoply(seed, w, i)]);
+for (const [c, d] of [[{ q: 'x', c: 5, b: 'ab' }, { rl: [1, 2, 2.5, 0, 3] }], [{ q: 'x', c: 5, b: 'ab' }, { rl: [] }], [{ q: 'w', c: 5, b: 'ab' }, { rl: [1] }],
+  [{ q: 'x', c: 5.5, b: 'ab' }, { rl: [1] }], [{ q: 'x', c: 5, b: 'ab' }, { rl: [4], seed: 11 }], [{ q: 'x', c: 5, b: 'ab' }, { rl: Array.from({ length: 70 }, (_, i) => i + 1) }]]) {
+  const g = SPL.egReliquaryGrant(c, d, 10);
+  add('spire.grant', [c, d], g ? { day: g.day, text: g.text, n: g.n } : null);
+}
+add('spire.text', [], [SPL.EG_SPOILS_TEXT.spilled, SPL.EG_SPOILS_TEXT.gathered, SPL.EG_SPOILS_TEXT.granted('A'), SPL.EG_SPOILS_TEXT.goldOnly('A'), SPL.EG_SPOILS_TEXT.opened(1),
+  SPL.EG_SPOILS_TEXT.opened(3), SPL.EG_SPOILS_TEXT.guest, SPL.EG_SPOILS_TEXT.recovered, SPL.egSpoilsDay('ab', 5), SPL.EG_SPOILS_KEYS, SPL.EG_EMBERS_MAX, SPL.EG_RELIQUARY_PANOPLY_X,
+  SO.EG_ORRERY_SALT, SO.EG_STONE_REACH_M, WR.WEIR_KEY_TEMPLATE, WR.WEIR_KEY_LAW_ROW, FD.EG_FIND_TEXT.found, MX.EG_MIX, MX.EG_CRITICAL, SCO.SPIRE_END_MS, SCO.SPIRE_COUNT_WARN_MS,
+  SCO.SPIRE_WAKE_MS, SCO.EG_SCORE_BAND_MOTIFS, SV.EG_LONG_STEP_S]);
+for (const seed of [1, 99, 4294967295]) for (const sp of [{ kind: 'athenaeum', h: 3, c: 1 }, { kind: 'athenaeum', h: 13, c: 3 }, { kind: 'athenaeum', h: 88, c: 18 }, { kind: 'yard', h: 3, c: 1 }, { kind: 'athenaeum', h: 2.5, c: 1 }]) {
+  const o = SO.spireOrreryOf(seed, sp);
+  add('spire.orrery', [seed, sp.kind, sp.h, sp.c], o ? [o.s, egOrreryTurns(sp.c).turnsMin, egOrreryTurns(sp.c).turnsMax] : null);
+}
+for (const j of [0, 4, 5, 6, -1]) for (const h of [0, 3, 12, 13, -1]) add('spire.stone', [j, h], [SO.spireStoneName(j), SO.spireStoneWords(j, h)]);
+for (const vs of vss) for (const [d, r, st, low] of [[10, 0, 0, false], [10, 0, 3, true], [10, 2, 9, false], [10, 1, 1, true]])
+  add('spire.holderBlow', [vs, d, r, st, low], SV.egHolderBlow(vs, d, r, { stacks: st, low }));
+{
+  const ent = { maxHealth: 100 };
+  for (const [i, vs] of vss.entries()) for (const ls of [false, true]) {
+    SV._resetSpireVestigesForTests();
+    SV.spireHolderStep(ent, { vs, b: 'ab', h: 3, ls });
+    add('spire.holder', [vs, ls], [SV.spireCrumbleWait(), SV.spireWeaveReady(), SV.spireRallyingCry(), SV.spireVestigeNews()]);
+  }
+  SV._resetSpireVestigesForTests();
+}
+const kit = (t, g, n) => ({ templateIndex: t, group: g, ...(n === undefined ? {} : { stackCount: n }) });
+const packs = [[], [kit(575, 'UselessItems2', 3)], [kit(575, 'UselessItems2')], [kit(575, 'UselessItems2', 2), kit(1, 'x'), kit(575, 'UselessItems2', 1)], [kit(575, 'Other', 4), kit(9, 'UselessItems2')]];
+for (const [pi, pack] of packs.entries()) {
+  add('spire.keysHeld', [pi], WK.weirKeysHeld(pack));
+  for (const n of [0, 1, 3, 5, -1, 2.5]) {
+    const items = pack.map((x) => ({ ...x }));
+    const changed = WK.restackWeirKeys(items, n);
+    add('spire.restack', [pi, n], [changed, items.map((x) => [x.templateIndex, x.group, x.stackCount ?? null])]);
+  }
+  const lists = [pack.map((x) => ({ ...x })), [kit(575, 'UselessItems2', 7)]];
+  add('spire.fold', [pi], [WK.foldStrayWeirKeys(lists), lists.map((l) => l.length)]);
+}
+for (const [el, tier, on] of [[true, 'elite', true], [true, 'nope', true], [false, 'regular', true], [true, 'super', false], [true, null, true]])
+  add('spire.findAsks', [el, tier, on], FD.egFindAsks({ eliteFoe: el }, tier, on));
+for (const loc of [null, { hasDungeon: false }, { hasDungeon: true }, { hasDungeon: true, elite: true }, { hasDungeon: true, superTier: true, elite: true }])
+  add('spire.tier', [loc], dungeonTier(loc));
+for (const db of [0, -6, 6, -4, 20]) add('spire.db', [db], MX.egDbGain(db));
+for (const [k, now, last] of [['lord', 0, 0], ['check', 0, 0], ['add', 1000, 0], ['add', 1500, 0], ['add', 5, -Infinity], ['wave', 9e9, 0]])
+  add('spire.sting', [k, now, last], MX.egStingWanted(k, now, last));
 
 console.log('elite cases:', write('elite.json'));
