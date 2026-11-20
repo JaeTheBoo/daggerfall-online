@@ -48,7 +48,8 @@ const { colliderOfPlace } = await import('../../game-server/src/places.js');
 const { PlayerMotor } = await import('../../src/player/motor.js');
 const { createGsShadowHost, unmodelled } = await import('../../src/scenes/gsShadowHost.js');
 const { WebSocket } = await import('ws');
-const { stepWords } = await import('../../src/net/stepSay.js');
+const { stepWords, bodyPlaced } = await import('../../src/net/stepSay.js');
+const { onBodyPlaced } = await import('../../src/player/motor.js');
 
 const ROOM = 'dungeon:m123';
 const BASE = 'https://accounts.replay.invalid';
@@ -249,6 +250,8 @@ const boHeard = [];
 bo.onChat = (line) => boHeard.push(line.text);
 
 const motor = new PlayerMotor(floorOf(ROOM), STATS);
+// each time the game places the body (the motor's one hook, stepSay.js's) is a record: dfo-net's StepSay is told it
+onBodyPlaced(() => { bodyPlaced(); lines.push({ wire: 'page', at: clock, op: 'placed' }); });
 motor.spawn(0, 0, 0);
 const gsRand = recordedRand(11);
 let gsHost = null;

@@ -10,12 +10,15 @@
 
 use dfo_intent::{Event as ViewEvent, Intent, MoveKeys, WorldSource};
 use dfo_net::account::{AccountClient, Answer, Asked};
+use dfo_net::acts::ActBooks;
 use dfo_net::gs::{GsEffect, GsEvent, GsSession, HelloParts, MotorReport, PumpContext, RoomFrame};
 use dfo_net::gs_hosts::vitals::VitalsHost;
 use dfo_net::gs_hosts::wear::{WearHost, WearNow};
 use dfo_net::intent::NetWorld;
 use dfo_net::relay::{Effect, Event, MinterHooks, RelayConfig, RelaySession};
+use dfo_net::ui::UiRoute;
 use dfo_net::wave::ReconnectWave;
+use dfo_net::world_publish::WorldPublish;
 use dfo_replay::{bearer_of, fixtures_dir, load, num, str_of};
 use serde_json::{json, Value};
 use std::collections::VecDeque;
@@ -167,6 +170,8 @@ fn the_recorded_session_replays_through_dfo_net() {
     let mut notices: Vec<String> = Vec::new();
     let mut signed_in: Option<Value> = None;
     let mut seen = std::collections::BTreeMap::<&str, usize>::new();
+    let mut publisher = WorldPublish::default();
+    let mut shop_looked = false;
 
     for (i, rec) in records.iter().enumerate() {
         let wire = str_of(rec, "wire");
@@ -183,10 +188,31 @@ fn the_recorded_session_replays_through_dfo_net() {
         let ctx = format!("record {i} ({wire}) {}", rec.get("step").or(rec.get("name")).unwrap_or(&Value::Null));
         match wire {
             "meta" => {}
+            // the game placed the body (the motor's onBodyPlaced): the relay session's step words count it
+            "page" => {
+                assert_eq!(str_of(rec, "op"), "placed", "{ctx}");
+                relay.step_say.body_placed(wall0 + at);
+            }
             "account" => {
                 let req = &rec["req"];
                 let body: Option<Value> = req["body"].as_str().map(|b| serde_json::from_str(b).unwrap());
                 let path = str_of(req, "url").strip_prefix(&base).expect("the service's address").to_string();
+                // the Vendor page's region read is the request dfo-net's acts build for it
+                if path == "/v1/market/vendors" {
+                    let b = body.as_ref().expect("a body");
+                    let mut books = ActBooks {
+                        character: b["character"].as_str().map(str::to_string),
+                        region_here: b["region"].as_i64(),
+                        ..ActBooks::default()
+                    };
+                    let UiRoute::Account(ask) = books.vendor_draw() else { panic!("{ctx}: the page reads its region") };
+                    assert_eq!(
+                        (ask.method, ask.path.as_str(), ask.body.as_ref()),
+                        ("POST", path.as_str(), Some(b)),
+                        "{ctx}"
+                    );
+                    shop_looked = true;
+                }
                 let secret = bearer_of(&req["headers"]);
                 let Asked::Go(sent, call) = account.ask(
                     &base,
@@ -241,17 +267,11 @@ fn the_recorded_session_replays_through_dfo_net() {
                         relay.tick(at);
                         Value::Null
                     }
-                    "pose" => {
-                        // dfo-net's send_pose lays no step words (stepSay.js `jp`, `tv`): the page lays them, as the
-                        // JS's sendPose does, between the pose and its stamp
-                        let mut pose = step["pose"].clone();
-                        if let (Some(p), Some(w)) = (pose.as_object_mut(), step["words"].as_object()) {
-                            p.extend(w.clone());
-                        }
-                        json!(relay.send_pose(pose, at))
-                    }
+                    // the step words (stepSay.js `jp`, `tv`) are the session's own: the page told it each placement
+                    "pose" => json!(relay.send_pose(step["pose"].clone(), at)),
                     "chat" => json!(relay.send_chat(str_of(step, "text"), step["ch"].as_str(), false, at)),
-                    "world" => json!(relay.send_world(&step["data"], false, at)),
+                    // a pickup changed the place's memory: the room's host publishes it (world.js worldPublish)
+                    "world" => json!(publisher.publish(&mut relay, Some(&step["data"]), at, false)),
                     "sopen" => {
                         relay.on_open(sock, at);
                         Value::Null
@@ -316,24 +336,30 @@ fn the_recorded_session_replays_through_dfo_net() {
                 hooks.set(&Value::Null);
             }
             "gs-made" => {
-                gs = Some(GsSession::new(str_of(rec, "url"), false, gs_rand.take().expect("one seat")));
+                let mut g = GsSession::new(str_of(rec, "url"), false, gs_rand.take().expect("one seat"));
+                g.set_minter(Box::new(hooks.clone()));
+                gs = Some(g);
             }
             "gs" => {
                 let g = gs.as_mut().unwrap_or_else(|| panic!("{ctx}: a seat before the JS made one"));
                 let step = &rec["step"];
                 hooks.set(&rec["hooks"]);
                 let c = &rec["ctx"];
-                let pump = PumpContext {
-                    room: c["room"].as_str().map(str::to_string),
-                    id: c["id"].as_str().map(str::to_string),
-                    pass: c["pass"]
-                        .as_object()
-                        .map(|p| (p["room"].as_str().unwrap().to_string(), p["pass"].as_str().unwrap().to_string())),
-                    frame: Some(RoomFrame { at: Some([0.0; 3]), turn: None }),
-                    sheathed: false,
-                    pass_askable: true,
-                    wall_s: c["wallS"].as_f64().unwrap(),
-                };
+                // the relay's part of the pump read off the session, as the JS's gsSession reads it
+                let pump = PumpContext::from_relay(
+                    &relay,
+                    Some(RoomFrame { at: Some([0.0; 3]), turn: None }),
+                    false,
+                    (wall0 + at) / 1000.0,
+                );
+                let recorded_pass = c["pass"]
+                    .as_object()
+                    .map(|p| (p["room"].as_str().unwrap().to_string(), p["pass"].as_str().unwrap().to_string()));
+                assert_eq!(
+                    (pump.room.as_deref(), pump.id.as_deref(), &pump.pass, pump.wall_s),
+                    (c["room"].as_str(), c["id"].as_str(), &recorded_pass, c["wallS"].as_f64().unwrap()),
+                    "{ctx}: the pump's relay part"
+                );
                 let sock = step["sock"].as_u64().unwrap_or(0);
                 match str_of(step, "op") {
                     "update" => {
@@ -411,9 +437,8 @@ fn the_recorded_session_replays_through_dfo_net() {
                                     let (tok, why) = mint_answer(&rec["out"], minted);
                                     minted += 1;
                                     out.push(json!({"op": "mint", "room": "gs", "tok": tok, "why": why}));
-                                    // the JS reads the minter's hold only for a mint that failed
-                                    let cool = if tok.is_none() { hooks.next("cool").as_f64().unwrap() } else { 0.0 };
-                                    g.on_minted(&room, tok, pump.id.clone(), pump.pass.clone(), cool, at);
+                                    // the seat reads the minter's hold itself, only for a mint that failed
+                                    g.on_minted_by(&room, tok, &pump, at);
                                 }
                             }
                         }
@@ -462,4 +487,5 @@ fn the_recorded_session_replays_through_dfo_net() {
     for (w, min) in [("account", 4), ("relay", 50), ("gs", 50), ("checkpoint", 5)] {
         assert!(seen.get(w).copied().unwrap_or(0) >= min, "the recording holds {min}+ {w} records: {seen:?}");
     }
+    assert!(shop_looked, "the shop look went through dfo-net's acts");
 }

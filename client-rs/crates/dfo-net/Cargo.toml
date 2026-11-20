@@ -10,6 +10,8 @@ dfo-wire = { path = "../dfo-wire" }
 dfo-intent = { path = "../dfo-intent" }
 dfo-travel = { path = "../dfo-travel" }
 dfo-items = { path = "../dfo-items" }
+# a race's morphology (races.js raceByKey) for the items' pictures
+dfo-sheet = { path = "../dfo-sheet" }
 # the item rarity ladder the pickup cards and the loot banners word a piece with (hud_events.rs)
 dfo-loot = { path = "../dfo-loot" }
 # the Iliac cards a banner names (hud_events.rs)

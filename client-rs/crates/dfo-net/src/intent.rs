@@ -172,10 +172,12 @@ impl NetWorld {
         self.chat.push(tab, &Said::of_relay(line), false);
     }
 
-    /// The player's sheet as the game holds it; the open door stays on it.
+    /// The player's sheet as the game holds it; the open door stays on it, and each item's picture is drawn for
+    /// the player's body ([`crate::item_icons::fill_icons`]).
     pub fn set_player(&mut self, player: Option<Player>) {
         self.player = player.map(|mut p| {
             p.door = self.door.clone();
+            crate::item_icons::fill_icons(&mut p);
             p
         });
     }

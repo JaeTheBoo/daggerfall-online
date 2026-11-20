@@ -732,6 +732,7 @@ dependencies = [
  "dfo-loot",
  "dfo-realm",
  "dfo-seats",
+ "dfo-sheet",
  "dfo-society",
  "dfo-travel",
  "dfo-ui-social",
