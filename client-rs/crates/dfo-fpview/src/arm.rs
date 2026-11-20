@@ -104,10 +104,13 @@ pub const BLOW_RATE_MAX: f64 = 12.0;
 pub const BLOW_RATE_MIN: f64 = 0.1;
 pub const BLOW_LEFT_MIN: f64 = 1.0 / 60.0;
 
-/// blowRate: a section's rate, its file span over the seconds left to it, held to the bounds; no span plays at 1.
 pub fn blow_rate(span: f64, left: f64) -> f64 {
     if !(span > 0.0) {
         return 1.0;
+    }
+    // Math.max and Math.min keep a NaN `left`, where f64's drop it.
+    if left.is_nan() {
+        return f64::NAN;
     }
     BLOW_RATE_MAX.min(BLOW_RATE_MIN.max(span / left.max(BLOW_LEFT_MIN)))
 }

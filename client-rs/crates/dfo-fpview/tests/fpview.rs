@@ -50,7 +50,18 @@ fn ctx_of(v: &Value) -> Option<SwingCtx> {
     if v.is_null() {
         return None;
     }
-    Some(SwingCtx { weapon_type: i(&v["weaponType"]), ..Default::default() })
+    let w = &v["w"];
+    Some(SwingCtx {
+        weapon_type: i(&v["weaponType"]),
+        wield: w.is_object().then(|| mc::Wield {
+            weight: f(&w["weight"]),
+            strength: f(&w["strength"]),
+            two_handed: b(&w["twoHanded"]),
+            short_blade: b(&w["shortBlade"]),
+        }),
+        pace_pct: v.get("pace").map_or(0.0, f),
+        override_tick: v.get("o").and_then(Value::as_f64),
+    })
 }
 
 fn state(v: &Value) -> WeaponState {
@@ -188,6 +199,16 @@ fn the_swing_and_bow_laws_match() {
     }
     for r in l["canChange"].as_array().unwrap() {
         assert_eq!(mc::can_change_state(b(&r[0]), state(&r[1]), state(&r[2])), b(&r[3]), "{r}");
+    }
+    // The reader's weapon, a pace modifier and a mod's override, as the JS registers them.
+    let lc = &x["lawsCtx"];
+    for r in lc["melee"].as_array().unwrap() {
+        let c = ctx_of(&r[1]);
+        assert!(same(mc::melee_anim_time(f(&r[0]), c.as_ref()), &r[2]), "{r}");
+    }
+    for r in lc["bowReload"].as_array().unwrap() {
+        let c = ctx_of(&r[1]);
+        assert!(same(mc::bow_reload_seconds(f(&r[0]), c.as_ref()), &r[2]), "{r}");
     }
     let c = &l["consts"];
     let ints = |v: &Value| v.as_array().unwrap().iter().map(|n| n.as_i64().unwrap()).collect::<Vec<_>>();

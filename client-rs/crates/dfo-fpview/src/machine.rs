@@ -147,6 +147,7 @@ fn law_frame(speed: f64, ctx: &SwingCtx, short_blade_counts: bool) -> f64 {
 }
 
 /// getMeleeWeaponAnimTime: seconds a frame. A known wielder swings on the port's law, anyone else on DFU's line.
+/// A mod's override rides only on a known wielder's `SwingCtx`; the JS also asks it without one.
 pub fn melee_anim_time(live_speed: f64, ctx: Option<&SwingCtx>) -> f64 {
     match ctx {
         Some(c) => match c.override_tick {
@@ -316,7 +317,7 @@ impl Machine {
     /// machineCut: a technique cuts the swing in flight and waives the cooldown. Answers the machine as it was, or
     /// None when there was nothing to cut (a gun's shot and reload stand).
     pub fn cut(&mut self) -> Option<Machine> {
-        if self.state == WeaponState::Idle && self.now >= self.cooldown_until {
+        if self.state == WeaponState::Idle && !(self.now < self.cooldown_until) {
             return None;
         }
         if self.ranged && !self.is_bow {

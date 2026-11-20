@@ -3,7 +3,7 @@
 //! and frameToColor32's metal dye over a WEAPON*.CIF frame. The classic tables and the placement are dfo-render's
 //! `fp_weapon`; this module names the port's extra types around them.
 use dfo_assets::palette::DfPalette;
-use dfo_render::fp_weapon::{weapon_anims, Align, WeaponAnim, WeaponType};
+use dfo_render::fp_weapon::{cif_frame_rgba, weapon_anims, Align, WeaponAnim, WeaponType};
 use dfo_ui::paperdoll::{apply_dye_to_index, DyeTarget, DYE_UNCHANGED, MATERIAL_DYES};
 
 /// WEAPON_TYPES: DFU's WeaponTypes, then the port's two guns past its end.
@@ -196,24 +196,14 @@ pub fn weapon_dye(material: i32) -> Option<u8> {
     Some(usize::try_from(material).ok().and_then(|m| MATERIAL_DYES.get(m).copied()).unwrap_or(DYE_UNCHANGED))
 }
 
-/// frameToColor32 with its dye: a CIF frame (indexed, rows top-down) as RGBA8 rows bottom-up, the texture store's
-/// layout, with the metal dye over the 0x70-0x7F band. Index 0 is transparent.
 pub fn frame_rgba(width: usize, height: usize, indices: &[u8], palette: &DfPalette, dye: Option<u8>) -> Vec<u8> {
-    let mut out = vec![0u8; width * height * 4];
-    for row in 0..height {
-        let dst = height - 1 - row;
-        for col in 0..width {
-            let idx = indices[row * width + col];
-            if idx == 0 {
-                continue;
-            }
-            let idx = dye.map_or(idx, |d| apply_dye_to_index(idx, d, DyeTarget::WeaponsAndArmor));
-            let c = palette.get(idx);
-            let o = (dst * width + col) * 4;
-            out[o..o + 4].copy_from_slice(&[c[0], c[1], c[2], 255]);
-        }
-    }
-    out
+    let Some(d) = dye else { return cif_frame_rgba(width, height, indices, palette) };
+    // No metal table holds index 0, so a dyed pixel never turns transparent.
+    let dyed: Vec<u8> = indices
+        .iter()
+        .map(|&i| if i == 0 { 0 } else { apply_dye_to_index(i, d, DyeTarget::WeaponsAndArmor) })
+        .collect();
+    cif_frame_rgba(width, height, &dyed, palette)
 }
 
 #[cfg(test)]

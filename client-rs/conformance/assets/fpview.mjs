@@ -11,8 +11,14 @@ const SPEEDS = [-20, 0, 1, 30, 50, 63, 77, 100, 114, 130];
 // The machine first, before any module that registers a swing reader or a pace modifier (combat/swingLaw.js is
 // reached through fpArm.js and weaponRig.js): the traces read the law with nothing registered.
 const ws = await import('../../../src/characters/weaponStates.js');
+// A part that ran before this one in the same process may have registered a reader or an override: clear both, and
+// refuse to trace over a pace modifier (they are named, and cannot be listed to remove).
+ws.registerSwingReader(null);
+ws.registerMeleeWeaponAnimTime(null);
+if (ws.swingPacePct({ entity: true }) !== 0) throw new Error('fpview: a swing pace modifier is registered');
 const machines = traceMachines(ws);
 const lawRows = laws();
+const ctxRows = lawsWithCtx();
 
 const fw = await import('../../../src/combat/fpsWeapon.js');
 const motion = await import('../../../src/combat/weapon/weaponWidgetMotion.js');
@@ -177,6 +183,34 @@ function laws() {
       ATTACK_THRESHOLD: ws.ATTACK_THRESHOLD,
     },
   };
+}
+
+/** The law's inputs from outside: the swing reader's weapon, a pace modifier and a mod's override, each read off
+ *  the row's ctx (`w`, `pace`, `o`), then unregistered again. */
+function lawsWithCtx() {
+  ws.registerSwingReader((ctx) => ctx.w ?? null);
+  ws.registerSwingPaceMod('fpview', (ctx) => ctx.pace ?? 0);
+  ws.registerMeleeWeaponAnimTime((speed, ctx) => ctx?.o ?? null);
+  const ctxs = [];
+  for (const weaponType of [0, 4, 10, 14, 15])
+    for (const w of [
+      null,
+      { weight: 7.5, strength: 40, twoHanded: true, shortBlade: false },
+      { weight: 1.2, strength: 90, twoHanded: false, shortBlade: true },
+      { weight: 30, strength: 0, twoHanded: false, shortBlade: false },
+    ])
+      for (const pace of [0, -10, 20, 80])
+        for (const o of [null, 0.13, 0.05, -1]) ctxs.push({ entity: true, weaponType, w, pace, o });
+  const rows = { melee: [], bowReload: [] };
+  for (const s of [0, 50, 100])
+    for (const c of ctxs) {
+      rows.melee.push([s, c, ws.getMeleeWeaponAnimTime(s, c)]);
+      rows.bowReload.push([s, c, ws.bowReloadSeconds(s, c)]);
+    }
+  ws.registerSwingReader(null);
+  ws.registerSwingPaceMod('fpview', null);
+  ws.registerMeleeWeaponAnimTime(null);
+  return rows;
 }
 
 function tables() {
@@ -375,7 +409,7 @@ function armTables() {
     for (const sh of [false, true]) for (const sp of [false, true]) animType.push([t, sh, sp, arm.animWeaponType(t, sh, sp)]);
   const blowRate = [];
   for (const span of [-1, 0, 0.2, 0.5, 1.3, 4])
-    for (const left of [-1, 0, 0.001, 0.0167, 0.1, 0.5, 2, 100]) blowRate.push([span, left, arm.blowRate(span, left)]);
+    for (const left of [-1, 0, 0.001, 0.0167, 0.1, 0.5, 2, 100, NaN]) blowRate.push([span, left, arm.blowRate(span, left)]);
   const idle = [];
   for (const sneaking of [false, true])
     for (const inJump of [false, true])
@@ -434,5 +468,6 @@ function armTables() {
 }
 
 export default function (arena2) {
-  return { machines, laws: lawRows, tables: tables(), dyes: dyes(arena2), widget: widgetMotion(), arm: armTables() };
+  return { machines, laws: lawRows,
+    lawsCtx: ctxRows, tables: tables(), dyes: dyes(arena2), widget: widgetMotion(), arm: armTables() };
 }

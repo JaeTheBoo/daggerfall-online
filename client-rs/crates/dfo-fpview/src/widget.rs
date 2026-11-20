@@ -133,8 +133,9 @@ pub fn offset_step(o: &OffsetIn, dt: f64, offset_speed_live: f64) -> OffsetOut {
     OffsetOut { offset_current: move_towards2(current, target, dt * offset_speed_live), offset_target: target }
 }
 
-/// The motor's frame as the Bob and Inertia modules read it. None fields read as the JS's missing ones.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
+/// The motor's frame as the Bob and Inertia modules read it. None fields read as the JS's missing ones; the
+/// default is grounded, as a JS frame without `grounded` is.
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MotorFrame {
     pub grounded: bool,
     pub crouching: bool,
@@ -143,6 +144,20 @@ pub struct MotorFrame {
     pub speed_ratio: Option<f64>,
     pub base_speed: Option<f64>,
     pub local_vel: Option<[f64; 3]>,
+}
+
+impl Default for MotorFrame {
+    fn default() -> Self {
+        MotorFrame {
+            grounded: true,
+            crouching: false,
+            riding: false,
+            standing: false,
+            speed_ratio: None,
+            base_speed: None,
+            local_vel: None,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -286,8 +301,10 @@ pub fn widget_transform_rect(base: [f64; 4], o: &RectOpts) -> [f64; 4] {
         x = snap(x, o.step_interval);
         y = snap(y, o.step_interval);
     }
-    // clamp: Math.max(lo, Math.min(hi, v)), lo winning when the two cross.
-    y = (o.screen_height - h - o.weapon_offset_height).max(o.screen_height.min(y));
+    // clamp: Math.max(lo, Math.min(hi, v)), lo winning when the two cross; a NaN y stays NaN as in the JS.
+    if !y.is_nan() {
+        y = (o.screen_height - h - o.weapon_offset_height).max(o.screen_height.min(y));
+    }
     [x, y, w, h]
 }
 
