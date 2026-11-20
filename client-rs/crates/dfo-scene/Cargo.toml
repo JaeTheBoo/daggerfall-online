@@ -1,0 +1,13 @@
+[package]
+name = "dfo-scene"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "ARENA2 blocks laid out as the JS client lays them out (src/world), handed to dfo-render as SceneData."
+
+[dependencies]
+dfo-assets = { path = "../dfo-assets" }
+dfo-render = { path = "../dfo-render" }
+
+[dev-dependencies]
+serde_json.workspace = true

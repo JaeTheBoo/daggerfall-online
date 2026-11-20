@@ -25,4 +25,8 @@ The server decides, the client displays: this client sends intents and shows the
   tests skip without ARENA2.
 - `crates/dfo-render`: the wgpu renderer. Tests render offscreen; in a container without a GPU install lavapipe
   (`apt-get install mesa-vulkan-drivers`).
-- `crates/dfo-app`: the desktop window.
+- `crates/dfo-scene`: ARENA2 blocks laid out as `src/world` lays them out (RDB dungeon blocks, RMB town blocks, whole
+  towns), handed to dfo-render as `SceneData`. `conformance/assets/scene.mjs` records the JS layout; its tests match it.
+- `crates/dfo-app`: the desktop window. `--block NAME.RDB|NAME.RMB` or `--town Region/Location` shows that block or
+  town from ARENA2 instead of the demo; `--pose x,y,z,yaw,pitch` moves the camera's start; `--snapshot out.png`
+  renders one frame and exits.
