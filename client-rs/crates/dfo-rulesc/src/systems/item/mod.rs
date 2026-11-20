@@ -2,5 +2,6 @@
 
 pub mod discard;
 pub mod item_ids;
+pub mod known_only;
 pub mod marks;
 pub mod possessed_items;

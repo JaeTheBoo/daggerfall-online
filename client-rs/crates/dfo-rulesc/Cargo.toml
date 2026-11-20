@@ -20,6 +20,8 @@ dfo-seats = { path = "../dfo-seats" }
 dfo-magic = { path = "../dfo-magic" }
 # dismantleStones (sigil/sigilBroker.js): the Embers a bound ware dismantles into, which a destroy offers instead
 dfo-tail = { path = "../dfo-tail" }
+# savedItemLists (save/save.js): every item list a save holds, as pointers
+dfo-realm = { path = "../dfo-realm" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
