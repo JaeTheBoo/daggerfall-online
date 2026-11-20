@@ -14,6 +14,7 @@ pub mod alchemy_items;
 pub mod ambient_text;
 pub mod appearances;
 pub mod belt_lantern;
+pub mod biography;
 pub mod blow_effects;
 pub mod blow_taken;
 pub mod boat_cabin_ownership;
