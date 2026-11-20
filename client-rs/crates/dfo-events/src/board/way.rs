@@ -6,8 +6,7 @@ use serde::Serialize;
 
 use crate::js::{grouped, num_str, round};
 
-/// A map pixel's side in metres (`net/gate/gateLaw.js` PIXEL_M).
-pub const PIXEL_M: f64 = 819.2;
+pub use crate::gate::law::PIXEL_M;
 
 /// The eight ways, clockwise from north.
 const DIRS: [&str; 8] = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];

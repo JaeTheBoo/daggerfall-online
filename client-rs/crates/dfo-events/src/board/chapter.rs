@@ -3,6 +3,7 @@
 
 use serde_json::Value;
 
+use crate::gate::law::gate_hash;
 use crate::js::is_safe_integer;
 
 /// `CHAPTER_CANDIDATE_SALT`: the candidates' own salt.
@@ -116,19 +117,6 @@ pub fn chapter_season_of(c: &Value) -> ChapterSeason {
 pub trait ResidentNames {
     /// The full name drawn on `seed` from `region`'s name bank, of the gender given.
     fn resident_name(&self, seed: u32, region: f64, female: bool) -> String;
-}
-
-/// `gateHash(...ns)` (`net/gate/gateLaw.js`): FNV-style mixing of each number's `>>> 0`.
-fn gate_hash(ns: &[f64]) -> u32 {
-    let mut h: u32 = 0x811c_9dc5;
-    for &n in ns {
-        h ^= crate::js::to_uint32(n);
-        h = h.wrapping_mul(0x0100_0193);
-        h ^= h >> 15;
-        h = h.wrapping_mul(0x2c1b_3c6d);
-        h ^= h >> 12;
-    }
-    h
 }
 
 /// `chapterCandidateName(season, faction, region, index)`: a Schism's side or a Succession's candidate, by name.
