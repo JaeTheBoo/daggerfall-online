@@ -10,5 +10,5 @@ serde.workspace = true
 # A peer's word must parse to the exact double V8 printed, as JSON.parse does.
 serde_json = { workspace = true, features = ["float_roundtrip"] }
 dfo-motor = { path = "../dfo-motor" }
-# the name filter a ship's name goes through
+# the name filter a ship's name goes through, and the trade goods' item templates
 dfo-items = { path = "../dfo-items" }
