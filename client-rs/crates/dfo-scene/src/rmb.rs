@@ -87,6 +87,36 @@ pub fn layout_rmb_block(rmb: &RmbBlock, nature_archive: u16) -> RmbLayout {
     RmbLayout { models, ground: ground_tilemap(&tiles), flats: block_flats(rmb, nature_archive) }
 }
 
+/// The block's building doors (exterior.js's `buildingDoors`, block-local): every door face of each subrecord's
+/// exterior models, each naming its subrecord, whose interior it opens (`crate::interior`). `doors_of` answers a
+/// model's door faces.
+pub fn building_doors(
+    rmb: &RmbBlock,
+    block_index: usize,
+    mut doors_of: impl FnMut(u32) -> Vec<crate::mesh::ModelDoor>,
+) -> Vec<crate::doors::StaticDoor> {
+    let mut out = Vec::new();
+    for (record_index, sub) in rmb.sub_records.iter().enumerate() {
+        let sub_matrix = trs(
+            [sub.x_pos as f64 * GLOBAL_SCALE, 0.0, (RMB_DIMENSION - sub.z_pos) as f64 * GLOBAL_SCALE],
+            0.0,
+            -(sub.y_rotation as f64) / ROTATION_DIVISOR,
+            0.0,
+            [1.0; 3],
+        );
+        for obj in &sub.exterior.block3d_object_records {
+            let matrix = multiply(&sub_matrix, &object_matrix(obj, 0.0, 0.0));
+            out.extend(crate::doors::static_doors(
+                &doors_of(obj.model_id_num as u32),
+                block_index,
+                record_index,
+                &matrix,
+            ));
+        }
+    }
+    out
+}
+
 /// buildGroundTilemap: `tiles[x][15 - y]`, a random marker reset to grass (record 2).
 pub fn ground_tilemap(tiles: &[Vec<RmbGroundTile>]) -> Vec<[GroundTile; GROUND_TILE_DIM]> {
     let grass = GroundTile { record: 2, rotated: false, flipped: false };

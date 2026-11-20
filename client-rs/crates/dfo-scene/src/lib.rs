@@ -2,6 +2,10 @@
 //!
 //! Ported from (each module names its JS):
 //! - `rdb`: `src/world/rdbLayout.js` and `src/world/dungeon/dungeonLights.js` (an RDB dungeon block);
+//! - `dungeon`: `src/world/dungeon/dungeonLayout.js`, `src/world/smallerDungeons.js`, `src/world/tamrielDungeons.js`
+//!   (a whole dungeon, past the Bay too);
+//! - `interior`: `src/world/interior/interiorLayout.js` and `interiorLights.js` (a building's interior);
+//! - `doors`: `src/world/staticDoors.js` (door faces as display data);
 //! - `rmb`: `src/world/rmbLayout.js`, `src/world/rmbFlats.js`, `src/world/puddleDry.js` (an RMB town block);
 //! - `mesh`: `src/world/meshReader.js` (an ARCH3D model's arrays);
 //! - `climate`: `src/world/climateSwaps.js` and `src/world/dungeon/dungeonTextures.js` (which archive draws);
@@ -13,12 +17,15 @@
 
 pub mod build;
 pub mod climate;
+pub mod doors;
+pub mod dungeon;
+pub mod interior;
 pub mod mat;
 pub mod mesh;
 pub mod rdb;
 pub mod rmb;
 
-pub use build::{load_block, load_town, Built, Place, SceneTexture};
+pub use build::{load_block, load_dungeon, load_interior, load_town, Built, Place, SceneTexture};
 
 /// DFU's MeshReader.GlobalScale (meshReader.js GLOBAL_SCALE): native units to metres.
 pub const GLOBAL_SCALE: f64 = 0.025;
