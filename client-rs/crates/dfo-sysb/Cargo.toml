@@ -19,6 +19,12 @@ dfo-economy = { path = "../dfo-economy" }
 dfo-trades = { path = "../dfo-trades" }
 # the wires' limits (the travellers' clocks, the world pixel bound)
 dfo-wire = { path = "../dfo-wire" }
+# the Table reader (Utility/Table.cs) for a pack's text databases
+dfo-quest = { path = "../dfo-quest" }
+# the spell maker's record builder and the arcane paths (the signature spells)
+dfo-magic = { path = "../dfo-magic" }
+# the blow ceiling (powerCeiling.js blowRoom)
+dfo-loot = { path = "../dfo-loot" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
