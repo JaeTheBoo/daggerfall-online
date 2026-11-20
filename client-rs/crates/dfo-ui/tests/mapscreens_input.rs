@@ -186,3 +186,14 @@ fn book_turns_pages_and_stops_at_the_ends() {
     assert!(turns >= 1);
     assert_eq!(r.click(EXIT[0] + 1.0, EXIT[1] + 1.0), BookIntent::Close);
 }
+
+#[test]
+fn automap_middle_press_on_a_hold_button_does_not_latch_the_left() {
+    use dfo_ui::automap::{AutomapChrome, Phase, Side, Table};
+    let mut c = AutomapChrome::new(Table::Dungeon);
+    // Forward sits at (105, 171, 21, 19)
+    c.pointer(Phase::Down, 110.0, 175.0, Side::Middle);
+    c.pointer(Phase::Up, 110.0, 175.0, Side::Middle);
+    assert!(c.pointer(Phase::Down, 110.0, 175.0, Side::Left).sound, "the left button still holds Forward");
+    assert_eq!(c.tick(0.016).0, vec!["ActionMoveForward"]);
+}

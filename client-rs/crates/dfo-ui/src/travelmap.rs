@@ -400,6 +400,7 @@ impl TravelMap {
     /// GetPlayerRegion: the raw politic read at the player's Bay pixel.
     pub fn player_region(s: &dyn TravelMapState) -> i32 {
         let Some((x, y)) = s.player_pixel() else { return -1 };
+        // BAY-OWN: the classic map's politic read; a player past the Bay has no Bay pixel.
         let r = s.politic(x, y) - 128;
         if (0..REGION_NAMES.len() as i32).contains(&r) {
             r
@@ -473,6 +474,7 @@ impl TravelMap {
             return;
         }
         let scale = region_map_scale(self.selected_region);
+        // BAY-OWN: the pointer becomes a pixel on MAPS.BSA's Bay grid (the page art is the Bay's).
         let c = self.coordinates();
         let (mut x, mut y) = ((c.0 as f64 / scale).trunc() as i32, (c.1 as f64 / scale).trunc() as i32);
         if self.selected_region == BETONY_INDEX {
@@ -732,6 +734,7 @@ impl TravelMap {
         let mut matching = Vec::new();
         let mut cut: Option<f64> = None;
         for m in d.find_best_matches(name, MAX_MATCHING_RESULTS) {
+            // BAY-OWN: region_places hands Bay pixels; the find runs on the classic page only.
             let Some((_, px)) = places.iter().find(|(n, _)| *n == m.text) else { continue };
             let Some(p) = s.place_at(px.0, px.1).filter(|p| p.discovered) else { continue };
             match cut {
@@ -760,7 +763,8 @@ impl TravelMap {
         }
     }
 
-    /// The flash clock; the end of a find's flash raises the travel confirmation.
+    /// The flash clock; the end of a find's flash raises the travel confirmation. The JS freezes it while the find
+    /// field or the list picker is open: the caller does not call `tick` while one of its windows is up.
     pub fn tick(&mut self, dt: f64) {
         if self.top.is_some() || !self.identifying {
             return;

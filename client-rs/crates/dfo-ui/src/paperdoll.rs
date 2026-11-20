@@ -220,7 +220,7 @@ pub fn slot_at(doll: &Doll, px: i32, py: i32) -> Option<u32> {
         if x < 0 || y < 0 || x >= l.bmp.width || y >= l.bmp.height {
             return None;
         }
-        let idx = l.bmp.data[(y * l.bmp.width + x) as usize];
+        let idx = *l.bmp.data.get((y * l.bmp.width + x) as usize)?;
         (idx != 0 && idx != 0xff).then_some(l.slot).flatten()
     })
 }

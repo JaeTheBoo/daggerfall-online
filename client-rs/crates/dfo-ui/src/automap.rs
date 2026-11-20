@@ -327,6 +327,10 @@ impl AutomapChrome {
                     self.pressed = Some((side, name));
                     return out;
                 }
+                // The JS throws here (no middle held set); refusing keeps the left guard from latching for good.
+                if side == Side::Middle {
+                    return out;
+                }
                 let guard = if side == Side::Right { name.right_guard() } else { Side::Left };
                 if *self.already_in.get(guard) {
                     return out;

@@ -341,6 +341,8 @@ impl QuestJournal {
 
     fn enter_note(&mut self, index: i32) -> JournalIntent {
         if self.mode != JournalMode::Notebook {
+            // a gap click on another page must not arm a move
+            self.selected = None;
             return JournalIntent::None;
         }
         let at = -index + self.current as i32;
@@ -361,6 +363,11 @@ impl QuestJournal {
         self.selected = Some(sel);
         if self.mode == JournalMode::ActiveQuests {
             return JournalIntent::QuestClicked(sel as usize);
+        }
+        // getEntry has no list behind the messages page: nothing to move or remove
+        if self.mode == JournalMode::Messages {
+            self.selected = None;
+            return JournalIntent::None;
         }
         let Some(src) = move_src else {
             if sel < 0 {

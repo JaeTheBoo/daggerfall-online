@@ -188,6 +188,9 @@ impl DaggerfallDistance {
 
     /// `findBestMatches(needle, ntop)`: best first.
     pub fn find_best_matches(&self, needle: &str, ntop: usize) -> Vec<Match> {
+        if ntop == 0 {
+            return Vec::new();
+        }
         let n = canonize(needle);
         let mut kept = Queue::default();
         let mut worse = f64::INFINITY;
