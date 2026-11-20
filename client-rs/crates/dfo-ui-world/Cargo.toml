@@ -9,6 +9,8 @@ description = "DFO Online's world screens beyond classic Daggerfall: the held ma
 dfo-assets = { path = "../dfo-assets" }
 dfo-ui = { path = "../dfo-ui" }
 dfo-intent = { path = "../dfo-intent" }
+# the dungeon sheet's frame: storeys, sheets, stairs and the floor plan (automap_floors)
+dfo-society = { path = "../dfo-society" }
 
 [dev-dependencies]
 dfo-render = { path = "../dfo-render" }

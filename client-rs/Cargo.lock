@@ -930,12 +930,57 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-ui-cards"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-render",
+ "dfo-ui",
+ "dfo-ui-world",
+ "png",
+]
+
+[[package]]
+name = "dfo-ui-desk"
+version = "0.1.0"
+dependencies = [
+ "dfo-actors",
+ "dfo-assets",
+ "dfo-render",
+ "dfo-ui",
+ "dfo-ui-world",
+ "png",
+]
+
+[[package]]
 name = "dfo-ui-enhanced"
 version = "0.1.0"
 dependencies = [
  "dfo-assets",
  "dfo-render",
  "dfo-ui",
+ "png",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-ui-hud"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-render",
+ "dfo-ui",
+ "png",
+]
+
+[[package]]
+name = "dfo-ui-intro"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-render",
+ "dfo-ui",
+ "dfo-ui-systems",
  "png",
  "serde_json",
 ]
@@ -970,6 +1015,7 @@ dependencies = [
  "dfo-assets",
  "dfo-intent",
  "dfo-render",
+ "dfo-society",
  "dfo-ui",
  "png",
  "serde_json",
