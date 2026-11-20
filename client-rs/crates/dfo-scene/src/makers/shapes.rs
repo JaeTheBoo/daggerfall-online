@@ -429,6 +429,23 @@ pub fn dark_door(mb: &mut MeshBuilder, tex: Tex, x: f64, z: f64, w: f64, h: f64,
     mb.quad(tex, pt(-w / 2.0, 0.0), pt(w / 2.0, 0.0), pt(w / 2.0, h), pt(-w / 2.0, h), [nx, 0.0, nz]);
 }
 
+/// capitalShapes.js entranceDoor: a castle's way into its halls, a face `w` x `h` at (x, z) from `y` on the plane facing
+/// `n` ([nx, nz]), a hair proud: a dungeon entrance as the model door's doors carry one.
+#[allow(clippy::too_many_arguments)]
+pub fn entrance_door(x: f64, z: f64, w: f64, h: f64, n: [f64; 2], y: f64) -> crate::mesh::ModelDoor {
+    let [nx, nz] = n;
+    let (tx, tz, e) = (-nz, nx, 0.05);
+    let pt = |s: f64, yy: f64| [x + nx * e + tx * s, y + yy, z + nz * e + tz * s];
+    crate::mesh::ModelDoor {
+        index: 0,
+        door_type: crate::mesh::DoorType::DungeonEntrance,
+        vert0: pt(-w / 2.0, 0.0),
+        vert1: pt(w / 2.0, 0.0),
+        vert2: pt(w / 2.0, h),
+        normal: [nx, 0.0, nz],
+    }
+}
+
 /// A hash in [0, 1) of integers (jitter).
 pub fn jitter(k: &[i32]) -> f64 {
     let mut h: u32 = 0x9e3779b9;

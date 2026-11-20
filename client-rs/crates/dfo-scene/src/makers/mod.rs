@@ -19,6 +19,7 @@ pub mod perlin;
 pub mod sewers;
 pub mod shapes;
 pub mod solitude;
+pub mod torval;
 pub mod townwall;
 pub mod trees;
 pub(crate) mod trig;
@@ -28,7 +29,10 @@ use meshkit::{landmark, Model};
 /// A capital landmark's model as the model door serves it (installCapitals: northward, at vanilla's texel density),
 /// or None where no native maker answers the id yet.
 pub fn capital_model(id: u32) -> Option<Model> {
-    let mb = mournhold::build(id).or_else(|| solitude::build(id)).or_else(|| imperial::whole(id))?;
+    let mb = mournhold::build(id)
+        .or_else(|| solitude::build(id))
+        .or_else(|| torval::build(id))
+        .or_else(|| imperial::whole(id))?;
     Some(landmark(&mb))
 }
 
