@@ -47,6 +47,7 @@ worldDataPatch is a world-data format over BLOCKS.BSA (worldDataJson is not port
 Skipped, already in a crate: equipRules (dfo-items equip), pvpDeclare and pvpPotions (dfo-combat damage::pvp),
 moveScanner (dfo-motor), dwarvenDragonId (dfo-actors enemy::dragon).
 
+- `systems::decor::pack` (decor/decorPack.js decorPackTake and decorPackGive, which dfo-rulesc waited on).
 - `systems::card::card_pack_acts` (cardPackActs.js: a pack bought at a tavern's seat and opened off a list; the purse
   is the host's closure, the haggle the host's skills).
 
@@ -56,8 +57,6 @@ Not reached:
   (tacticsStep, tacticsNow, breakWindup). About 4,100 lines of one stateful class over the collider; dfo-motor's
   `Collider` and dfo-actors' `nav::mesh` and `ai::tactics` types are ready for it. The brief for the port is
   `/home/user/wt/reports/brief-rulesd-motor.md`. The free disk fell under the 8 GB line before it could start.
-- decorPack.js decorPackTake and decorPackGive (dfo-rulesc waits on them): they can now be built on
-  `systems::item::item_transfer::apply_transfer`.
 - itemActs: its CRAFT_RULES are the judge's rules over reforge.js (hone, reforge, imbue, gems,
   salvage) and enchantmentCatalogue (primaryPickerList, primaryPick, pickEnchantment), which no crate ports. The
   Rust client sends the act and lays the answer through dfo-rulesc craft_book.
