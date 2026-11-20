@@ -10,6 +10,7 @@ pub mod port_host;
 pub mod roll_notice_host;
 pub mod room_base_roll;
 pub mod seat_festival;
+pub mod spoils_pool;
 pub mod staff_view_host;
 pub mod travel_view;
 pub mod travel_view_marks;
