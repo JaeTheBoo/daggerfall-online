@@ -7,6 +7,7 @@ import { realmIsland, packRealmFaces } from '../../../src/world/superDungeon/sdR
 import { SD_STONE_POS } from '../../../src/net/superDungeon/sdBrain.js';
 import * as K from '../../../src/world/superDungeon/sdPixelKit.js';
 import { SD_RAMP } from '../../../src/world/superDungeon/sdLook.js';
+import { SD_COURSE, gustAt } from '../../../src/world/superDungeon/sdSteps.js';
 import { model, picture, f64s } from './_mesh.mjs';
 
 /** The paint box's every tool on one 48 x 40 picture (sd_base.rs paint_sampler, call for call). */
@@ -53,5 +54,12 @@ export default async function () {
     wide: f64s(Array.from({ length: 200 }, (_, k) => wide(k * 2.1, k * 0.3))),
     bayer: f64s(Array.from({ length: 64 }, (_, k) => K.bayer(k % 8, (k >> 3) - 3))),
     paint: paintSampler(),
+    course: {
+      kinds: SD_COURSE.steps.map((s) => s.kind),
+      steps: f64s(SD_COURSE.steps.flatMap((s) => [s.i, s.span, s.x, s.y, s.z, s.w, s.d, s.amp, s.period, s.phase, s.beat])),
+      checkpoints: f64s(SD_COURSE.checkpoints.flatMap((c) => [c.x, c.y, c.z, c.r])),
+      end: SD_COURSE.end,
+    },
+    gusts: Array.from({ length: 40 }, (_, k) => { const g = gustAt(k * 0.37 - 3); return [g.push, g.warn]; }),
   };
 }

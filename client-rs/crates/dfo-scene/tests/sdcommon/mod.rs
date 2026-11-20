@@ -58,9 +58,21 @@ pub fn fixture(name: &str) -> Option<Value> {
     }
 }
 
-/// Asserts each key of `want` matches `got`, naming the first that differs.
+/// JSON equality with numbers compared as f64 (the JS writes 3 where Rust writes 3.0).
+pub fn eq(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Number(x), Value::Number(y)) => x.as_f64() == y.as_f64(),
+        (Value::Array(x), Value::Array(y)) => x.len() == y.len() && x.iter().zip(y).all(|(p, q)| eq(p, q)),
+        (Value::Object(x), Value::Object(y)) => {
+            x.len() == y.len() && x.iter().all(|(k, v)| y.get(k).is_some_and(|w| eq(v, w)))
+        }
+        _ => a == b,
+    }
+}
+
+/// Asserts `got` matches `want` (numbers as f64), printing both.
 pub fn same(label: &str, got: &Value, want: &Value) {
-    if got != want {
+    if !eq(got, want) {
         panic!("{label}: got {got}\nwant {want}");
     }
 }

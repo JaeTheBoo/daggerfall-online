@@ -5,6 +5,7 @@ mod sdcommon;
 
 use dfo_scene::sd::look::SD_RAMP;
 use dfo_scene::sd::pixel_kit as k;
+use dfo_scene::sd::steps_law::{gust_at, sd_course, Kind};
 use dfo_scene::sd::{realm_island, stone_pos, Faces, IslandOpts, Uv};
 use sdcommon::{f64s, fixture, model, picture, same};
 use serde_json::json;
@@ -67,4 +68,34 @@ fn hour_shared_drawing_matches_js() {
     let v: Vec<f64> = (0..64).map(|i| k::bayer((i % 8) as f64, ((i >> 3) - 3) as f64)).collect();
     same("bayer", &json!(f64s(&v)), &want["bayer"]);
     same("paint", &paint_sampler(), &want["paint"]);
+
+    let c = sd_course();
+    let kinds: Vec<&str> = c
+        .steps
+        .iter()
+        .map(|s| match s.kind {
+            Kind::Drift => "drift",
+            Kind::Beat => "beat",
+            Kind::Riser => "riser",
+            Kind::Crumble => "crumble",
+        })
+        .collect();
+    let steps: Vec<f64> = c
+        .steps
+        .iter()
+        .flat_map(|s| [s.i as f64, s.span as f64, s.x, s.y, s.z, s.w, s.d, s.amp, s.period, s.phase, s.beat])
+        .collect();
+    let cps: Vec<f64> = c.checkpoints.iter().flat_map(|q| [q.x, q.y, q.z, q.r]).collect();
+    same(
+        "course",
+        &json!({ "kinds": kinds, "steps": f64s(&steps), "checkpoints": f64s(&cps), "end": c.end }),
+        &want["course"],
+    );
+    let gusts: Vec<serde_json::Value> = (0..40)
+        .map(|k| {
+            let (p, w) = gust_at(k as f64 * 0.37 - 3.0);
+            json!([p, w])
+        })
+        .collect();
+    same("gusts", &json!(gusts), &want["gusts"]);
 }
