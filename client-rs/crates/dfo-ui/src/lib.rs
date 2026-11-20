@@ -13,6 +13,7 @@ pub mod automap;
 pub mod automapcam;
 pub mod book;
 pub mod charsheet;
+pub mod controls;
 pub mod finder;
 pub mod gpu;
 pub mod hit;
@@ -24,9 +25,12 @@ pub mod menu;
 pub mod msgbox;
 pub mod native;
 pub mod paperdoll;
+pub mod servicebox;
+pub mod shops;
 pub mod spellbook;
 pub mod talk;
 pub mod text;
+pub mod trade;
 pub mod travelmap;
 
 /// A texture the [`gpu::UiRenderer`] holds, by upload order. `None` on a [`Quad`] is a solid colour.

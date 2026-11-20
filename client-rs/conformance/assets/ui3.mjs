@@ -105,6 +105,38 @@ async function exteriorCam() {
   return { zooms, steps, marker, screen };
 }
 
+async function controls() {
+  const cw = await import('../../../src/ui/controlsWindow.js');
+  const { HIDDEN_ACTIONS } = await import('../../../src/systems/inputActions.js');
+  return {
+    buttons: cw.gridButtons().filter((b) => !HIDDEN_ACTIONS.includes(b.action)).map((b) => [b.action, b.x, b.y]),
+    btn: cw.KEY_BTN,
+    tabs: cw.TAB_RECTS,
+    mlook: cw.MLOOK_ALT_RECT,
+  };
+}
+
+async function shops() {
+  const ms = await import('../../../src/ui/merchant/merchantServiceWindow.js');
+  const mr = await import('../../../src/ui/merchant/merchantRepairWindow.js');
+  const gs = await import('../../../src/ui/guildServiceWindow.js');
+  const tr = await import('../../../src/ui/native/nativeTrade.js');
+  const modes = await import('../../../src/systems/tradeModes.js');
+  return {
+    merchant: { x: ms.MERCHANT_PANEL_X, y: ms.MERCHANT_PANEL_Y, w: ms.MERCHANT_PANEL_W, h: ms.MERCHANT_PANEL_H, rects: ms.MERCHANT_RECTS },
+    repair: { x: mr.REPAIR_PANEL_X, y: mr.REPAIR_PANEL_Y, w: mr.REPAIR_PANEL_W, h: mr.REPAIR_PANEL_H, rects: mr.REPAIR_RECTS },
+    guild: { x: gs.PANEL_X, y: gs.PANEL_Y, w: gs.PANEL_W, h: gs.PANEL_H, rects: gs.GUILD_RECTS, reforge: gs.REFORGE_RECT, rowBg: gs.REFORGE_ROW_BG },
+    shopRows: [42, 51].flatMap((h) => [0, 1, 2].map((i) => [h, i, ms.shopRowRect(h, i)])),
+    trade: { rects: tr.TRADE_RECTS, art: modes.MODE_ACTION_ART, tabs: ['Buy', 'Sell', 'Repair', 'Identify'].map(tr.initialTradeTab) },
+  };
+}
+
 export default async function () {
-  return { doll: await dollCases(), spellIcons: await spellIcons(), exteriorCam: await exteriorCam() };
+  return {
+    doll: await dollCases(),
+    spellIcons: await spellIcons(),
+    exteriorCam: await exteriorCam(),
+    controls: await controls(),
+    shops: await shops(),
+  };
 }

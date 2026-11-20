@@ -122,3 +122,74 @@ fn exterior_camera_matches_the_js() {
         assert!(close(sx, f(&p[2])) && close(sy, f(&p[3])), "{p} {sx} {sy}");
     }
 }
+
+#[test]
+fn controls_layout_matches_the_js() {
+    use dfo_ui::controls::*;
+    let Some(fx) = fixture() else { return };
+    let c = &fx["controls"];
+    let got: Vec<(String, f64, f64)> = grid_buttons().iter().map(|b| (b.action.to_string(), b.x, b.y)).collect();
+    let want: Vec<(String, f64, f64)> = c["buttons"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|b| (b[0].as_str().unwrap().to_string(), f(&b[1]), f(&b[2])))
+        .collect();
+    assert_eq!(got, want);
+    assert_eq!((f(&c["btn"]["w"]), f(&c["btn"]["h"]), f(&c["btn"]["stride"])), (KEY_BTN_W, KEY_BTN_H, KEY_BTN_STRIDE));
+    let r = |v: &Value| [f(&v[0]), f(&v[1]), f(&v[2]), f(&v[3])];
+    let t = &c["tabs"];
+    assert_eq!(r(&t["joystick"]), TAB_JOYSTICK);
+    assert_eq!(r(&t["advanced"]), TAB_ADVANCED);
+    assert_eq!(r(&t["defaults"]), TAB_DEFAULTS);
+    assert_eq!(r(&t["continue"]), TAB_CONTINUE);
+    assert_eq!(r(&t["whichDict"]), TAB_WHICH_DICT);
+    assert_eq!(r(&c["mlook"]), MLOOK_ALT_RECT);
+}
+
+#[test]
+fn shop_and_trade_rects_match_the_js() {
+    use dfo_ui::shops::*;
+    use dfo_ui::trade::{self, TradeMode};
+    let Some(fx) = fixture() else { return };
+    let s = &fx["shops"];
+    let r = |v: &Value| [f(&v[0]), f(&v[1]), f(&v[2]), f(&v[3])];
+    let panel = |p: &Value| [f(&p["x"]), f(&p["y"]), f(&p["w"]), f(&p["h"])];
+    assert_eq!(panel(&s["merchant"]), MERCHANT_PANEL);
+    let mr = &s["merchant"]["rects"];
+    assert_eq!([r(&mr["talk"]), r(&mr["service"]), r(&mr["exit"])], [MERCHANT_TALK, MERCHANT_SERVICE, MERCHANT_EXIT]);
+    assert_eq!(panel(&s["repair"]), TALL_PANEL);
+    let rr = &s["repair"]["rects"];
+    assert_eq!(
+        [r(&rr["repair"]), r(&rr["talk"]), r(&rr["sell"]), r(&rr["exit"])],
+        [REPAIR_REPAIR, REPAIR_TALK, REPAIR_SELL, REPAIR_EXIT]
+    );
+    assert_eq!(panel(&s["guild"]), TALL_PANEL);
+    let gr = &s["guild"]["rects"];
+    assert_eq!(
+        [r(&gr["join"]), r(&gr["talk"]), r(&gr["service"]), r(&gr["exit"])],
+        [GUILD_JOIN, GUILD_TALK, GUILD_SERVICE, GUILD_EXIT]
+    );
+    assert_eq!(r(&s["guild"]["reforge"]), REFORGE_RECT);
+    assert_eq!(r(&s["guild"]["rowBg"]), ROW_BG);
+    for row in s["shopRows"].as_array().unwrap() {
+        assert_eq!(shop_row_rect(f(&row[0]), i(&row[1]) as usize), r(&row[2]));
+    }
+    let t = &s["trade"]["rects"];
+    assert_eq!(r(&t["costPanel"]), trade::COST_PANEL);
+    assert_eq!(r(&t["actionPanel"]), trade::ACTION_PANEL);
+    assert_eq!(r(&t["exit"]), trade::EXIT);
+    assert_eq!(r(&t["modeAction"]), trade::MODE_ACTION);
+    assert_eq!(r(&t["clear"]), trade::CLEAR);
+    assert_eq!(r(&t["steal"]), trade::STEAL);
+    let art = &s["trade"]["art"];
+    for (k, m) in [("Buy", TradeMode::Buy), ("SellMagic", TradeMode::SellMagic), ("Repair", TradeMode::Repair)] {
+        assert_eq!(art[k].as_str().unwrap(), m.action_art());
+    }
+    assert_eq!(art["Identify"].as_str().unwrap(), TradeMode::Identify.action_art());
+    let tabs: Vec<_> = [TradeMode::Buy, TradeMode::Sell, TradeMode::Repair, TradeMode::Identify]
+        .map(|m| format!("{:?}", trade::initial_tab(m)).to_lowercase())
+        .to_vec();
+    let want: Vec<_> = s["trade"]["tabs"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
+    assert_eq!(tabs, want);
+}
