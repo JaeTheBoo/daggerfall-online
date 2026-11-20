@@ -26,4 +26,5 @@ pub mod spell;
 pub mod survival;
 pub mod town;
 pub mod travel;
+pub mod wear_law;
 pub mod weather;
