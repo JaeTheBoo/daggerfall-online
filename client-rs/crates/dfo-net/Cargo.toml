@@ -12,6 +12,8 @@ dfo-wire = { path = "../dfo-wire" }
 dfo-intent = { path = "../dfo-intent" }
 dfo-travel = { path = "../dfo-travel" }
 dfo-items = { path = "../dfo-items" }
+# the Materials Bag's table (materialsBag.js isMaterialItem) the loot filter reads
+dfo-sysa = { path = "../dfo-sysa" }
 # a race's morphology (races.js raceByKey) for the items' pictures
 dfo-sheet = { path = "../dfo-sheet" }
 # the item rarity ladder the pickup cards and the loot banners word a piece with (hud_events.rs)

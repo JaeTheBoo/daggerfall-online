@@ -154,6 +154,7 @@ fn b_small() {
         "HAND_WRAPS_TEMPLATES" => hand_wraps::hand_wraps_templates(),
         "FLETCH_TEMPLATES" => json!(fletching::FLETCH_TEMPLATES),
         "fletchYield" => num(fletching::fletch_yield(&book, a[0].as_f64())),
+        "fletchYieldRri" => num(fletching::fletch_yield(&TemplateBook::embedded(true), a[0].as_f64())),
         other => panic!("unknown case {other}"),
     });
 }

@@ -8,6 +8,7 @@ import { ADV_WORDS, unplacedStars, askBookWhenDue, advanceReach, _resetAdvanceFo
 import { FIRM_NODES } from '../../../src/net/firmament/firmamentTree.js';
 import {
   createFaceDetailsPerson, createFaceDetailsFoe, resolveFaceImage, layoutEscortFaces, escortStartY,
+  addEscortFace, dropEscortFace, clearEscortFaces, getEscortFacesSaveData,
 } from '../../../src/ui/hud/hudEscortFaces.js';
 import { sceneCases } from './cases.mjs';
 
@@ -64,8 +65,10 @@ for (const [t, max] of [['[A] [B]', 4], ['[A][A] [1] [D] [E] [F]', 4], ['[A][A] 
 for (const n of [0, 1, 2, 17]) c.add('skillLine', [n], ADV_WORDS.skillLine(n));
 for (const [s, k] of [[1, 0], [0, 1], [3, 2], [1, 1], [0, 0]]) c.add('starsLine', [s, k], ADV_WORDS.starsLine(s, k));
 const someKeys = [...FIRM_NODES.keys()].slice(0, 40).filter((_, i) => i % 7 === 0);
-for (const st of [null, { open: false }, { open: true }, { open: true, stars: 5, craft: 2, tree: { keys: someKeys } }, { open: true, stars: '7', craft: 'x', sending: { keys: someKeys.slice(0, 2) }, tree: { keys: someKeys } }, { open: true, stars: 1, craft: 0, tree: { keys: someKeys } }, { open: true, stars: 3.7, craft: 1.2, sending: { keys: null }, tree: { keys: [] } }])
-  c.add('unplacedStars', [st], unplacedStars(st));
+for (const st of [null, { open: false }, { open: true }, { open: true, stars: 5, craft: 2, tree: { keys: someKeys } }, { open: true, stars: '7', craft: 'x', sending: { keys: someKeys.slice(0, 2) }, tree: { keys: someKeys } }, { open: true, stars: 1, craft: 0, tree: { keys: someKeys } }, { open: true, stars: 3.7, craft: 1.2, sending: { keys: null }, tree: { keys: [] } },
+  // keys that are not a list: firmCostOf's walk throws (no line drawn), a string's letters cost nothing
+  { open: true, stars: 4, tree: { keys: 5 } }, { open: true, stars: 4, sending: { keys: { a: 1 } } }, { open: true, stars: 4, tree: { keys: true } }, { open: true, stars: 4, tree: { keys: 'ab' } }])
+  c.add('unplacedStars', [st], (() => { try { return unplacedStars(st); } catch { return null; } })());
 _resetAdvanceForTests();
 const book = (state) => ({ read: () => Promise.resolve(), state });
 const steps = [[{ open: null }, 3, 0], [{ open: null }, 3, 100], [{ open: true }, 3, 20000], [{ open: true }, 4, 20000], [{ open: true }, 5, 30000], [{ open: true }, 6, 36000], [{ open: true, sending: true }, 9, 90000], [{ open: true }, null, 99000], [{ open: true }, 7, 99000]];
@@ -85,9 +88,24 @@ const people = [
   { parentQuest: { uid: 8 }, symbol: null, race: 4, gender: 0, faceIndex: 2, factionData: { id: 40 }, isIndividualNPC: true },
   { parentQuest: { uid: 8 }, symbol: { original: '_x_' }, gender: 1, isIndividualNPC: true },
   { parentQuest: { uid: 9 }, symbol: { original: '_y_' }, race: 1, gender: 0, faceIndex: 1, factionData: { id: 41 }, isIndividualNPC: true },
+  // a child's gender as a string adds as a string; a faction id as a string is the lookup's own key
+  { parentQuest: { uid: 9 }, symbol: { original: '_k2_' }, race: 1, gender: '1', faceIndex: 1, factionData: { id: 514 } },
+  { parentQuest: { uid: 9 }, symbol: { original: '_z_' }, race: 1, gender: 0, faceIndex: 1, factionData: { id: '40' }, isIndividualNPC: true },
 ];
 const factions = { 40: { face: 33 }, 0: { face: 200 }, 41: { name: 'no face' } };
 for (const p of people) for (const r of rolls) c.add('facePerson', [p, factions, r], createFaceDetailsPerson(p, { getFactionData: (id) => factions[id] ?? null, roll: () => r }));
+// a foe with no quest uid nor gender keeps them undefined (left out), and a drop compares undefined to undefined
+c.add('faceFoe', [{ parentQuest: {}, symbol: { original: '_rat_' } }, 0.5], createFaceDetailsFoe({ parentQuest: {}, symbol: { original: '_rat_' } }, () => 0.5));
+{
+  const foe = { isFoe: true, parentQuest: {}, symbol: { original: '_wolf_' } };
+  const person = { parentQuest: {}, race: 1, gender: 0, faceIndex: 1 };
+  const kept = { parentQuest: { uid: 5 }, symbol: { original: '_k_' }, race: 1, gender: 0, faceIndex: 1 };
+  clearEscortFaces();
+  for (const r of [foe, kept]) addEscortFace(r, () => 0.25);
+  dropEscortFace(person);
+  c.add('faceDrop', [[foe, kept], person, 0.25], getEscortFacesSaveData());
+  clearEscortFaces();
+}
 for (const r of rolls) c.add('faceFoe', [{ parentQuest: { uid: 3 }, symbol: { original: '_rat_' }, gender: 1 }, r], createFaceDetailsFoe({ parentQuest: { uid: 3 }, symbol: { original: '_rat_' }, gender: 1 }, () => r));
 for (const f of [
   { factionFaceIndex: 0, faceIndex: 2 }, { factionFaceIndex: 60 }, { factionFaceIndex: 61 }, { factionFaceIndex: 502 }, { factionFaceIndex: 503, isChild: true, faceIndex: 3 },

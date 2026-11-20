@@ -184,7 +184,8 @@ fn set(entity: &mut Value, k: &str, v: Value) {
 
 /// `summonRule(entity, a)` (`summon { t, d, q }`): the summoner `t`'s prince `d`, the quests the page can make `q`
 /// (1 the prince's, 2 Sheogorath's). Paid, counted and kept unless the summoner cannot be paid or the prince has no
-/// quest to give. A prince index past the table is refused (the JS throws).
+/// quest to give. The day's prince is checked first (strictly, as `a.d !== expect`); a prince index past the table is
+/// refused where the JS throws.
 pub fn summon_rule(entity: &mut Value, a: &Value, seat: &Seat, w: &ServiceWorld) -> ActAnswer {
     if *seat == Seat::Unknown {
         return no(REFUSED);
@@ -200,30 +201,46 @@ pub fn summon_rule(entity: &mut Value, a: &Value, seat: &Seat, w: &ServiceWorld)
         };
         coven_draw(entity.get("characterId"), day, st)
     });
-    let d = a.get("d").and_then(Value::as_f64);
+    let d = a.get("d");
     let expect = match (way, &coven) {
-        ("hircine", _) => Some(HIRCINE_INDEX as f64),
-        (_, Some(c)) => c.index,
-        _ => d,
+        ("hircine", _) => Some(json!(HIRCINE_INDEX)),
+        (_, Some(c)) => c.index.map(js_num),
+        _ => d.cloned(),
     };
-    let prince = d.filter(|x| x.fract() == 0.0 && *x >= 0.0 && (*x as usize) < DAEDRA.len()).map(|x| x as usize);
-    let Some(di) = prince else { return no(REFUSED) };
-    if d != expect {
+    // `DAEDRA[a.d]`: the prince the property key names (a string "3" too); none past the table, where the JS throws
+    let prince = d.and_then(|v| {
+        let key = js::template_string(Some(v));
+        key.parse::<usize>().ok().filter(|i| i.to_string() == key && *i < DAEDRA.len())
+    });
+    if !js::strict_eq(d, expect.as_ref()) {
+        let Some(di) = prince else { return no(REFUSED) };
         return no(summon_not_today_text(DAEDRA[di].name));
     }
+    // past the table the JS reads `DAEDRA[a.d]` as undefined: it throws unless the purse is short or Sheogorath comes
+    // instead (and the offer does not read the missing prince's quest); he stands in until then
+    let stand_in = prince.is_none();
+    let di = prince.unwrap_or(SHEOGORATH_INDEX);
     let book = reward_book_of(entity.get("rewardBook"));
-    let q = js::to_number(a.get("q"));
-    let q = if q.is_finite() { q.trunc() as i64 } else { 0 };
+    let q = dfo_js::to_int32(js::to_number(a.get("q")));
     let weather = place.and(w.weather).unwrap_or("sunny");
     let rep = |fid: f64| faction_standing(entity, fid).0;
     let summoned = |fid: f64| {
         let flags = faction_standing(entity, fid).1;
-        let flags = if flags.is_finite() { flags.trunc() as i64 } else { 0 };
         let met = DAEDRA.iter().position(|p| p.faction_id == fid).map_or(-1, |i| i as i64);
-        (flags & SUMMONED_FLAG as i64) > 0 || book["k"].get(format!("s{met}")).is_some()
+        (dfo_js::to_int32(flags) & SUMMONED_FLAG as i32) > 0 || book["k"].get(format!("s{met}")).is_some()
     };
+    let threw = std::cell::Cell::new(false);
     let offer = |quest: &str| {
-        (q & 1 == 1 && quest == DAEDRA[di].quest) || (q & 2 == 2 && quest == DAEDRA[SHEOGORATH_INDEX].quest)
+        if q & 1 == 1 {
+            if stand_in {
+                threw.set(true);
+                return false;
+            }
+            if quest == DAEDRA[di].quest {
+                return true;
+            }
+        }
+        q & 2 == 2 && quest == DAEDRA[SHEOGORATH_INDEX].quest
     };
     let ask = SummonAsk {
         daedra: &DAEDRA[di],
@@ -238,6 +255,13 @@ pub fn summon_rule(entity: &mut Value, a: &Value, seat: &Seat, w: &ServiceWorld)
     };
     let mut rolls = seeded_rolls(&format!("summon:{}", seed_of(a)));
     let r = attempt_summoning(&ask, &mut rolls);
+    if stand_in && !matches!(r, Summoning::Poor { .. }) {
+        let mut first = seeded_rolls(&format!("summon:{}", seed_of(a)));
+        let sheo = if ask.storming { 15.0 } else { 5.0 };
+        if (first() * 100.0).floor() + 1.0 > sheo || threw.get() {
+            return no(REFUSED);
+        }
+    }
     let (kind, cost, called) = match r {
         Summoning::Poor { .. } => return no(SUMMON_POOR_TEXT),
         Summoning::NoQuest { daedra, .. } => return no(no_quest_text(daedra.name)),
@@ -321,7 +345,7 @@ pub fn rent_room_rule(entity: &mut Value, a: &Value, seat: &Seat, w: &ServiceWor
             v => js::template_string(v),
         };
         let m = js::to_number(a.get("m"));
-        let m = if m.is_finite() { (m.trunc() as i64).rem_euclid(1 << 32) as f64 } else { 0.0 };
+        let m = f64::from(dfo_js::to_uint32(m));
         let b = a.get("b").and_then(Value::as_f64);
         if !tavern_seat(&room).is_some_and(|(sm, sk)| sm == m && Some(sk) == b) {
             return no(REFUSED);

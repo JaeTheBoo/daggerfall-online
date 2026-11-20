@@ -14,7 +14,8 @@
 use std::collections::{BTreeMap, HashSet};
 
 use dfo_events::gate::rite::{
-    rite_faithful_of, rite_roster_fell, Faithful, RITE_CAREERS, RITE_FAITHFUL_MAX, RITE_WORD_MS,
+    rite_faithful_of, rite_local_of, rite_roster_fell, rite_stands, rite_window, Faithful, RITE_CAREERS,
+    RITE_FAITHFUL_MAX, RITE_WORD_MS,
 };
 use dfo_sysb::nr::rite_chest::RiteDay;
 use dfo_wire::relay::limits::GATE_TOP_MAX;
@@ -360,5 +361,113 @@ impl RiteCircle {
             return true;
         }
         false
+    }
+}
+
+/// What the rite's frame asks of the host, in its order.
+#[derive(Clone, Debug, PartialEq)]
+pub enum RiteDo {
+    /// The circle's own foes dropped.
+    Drop,
+    /// The sprang flag cleared (the circle gone).
+    Unsprang,
+    /// A peer's stand forgotten.
+    Forget,
+    /// The faithful sprang this frame.
+    Sprang,
+    /// One of the day's faithful stood: its roster index and career.
+    Spawn { index: usize, career: f64 },
+    /// A line said (a broken rite's).
+    Say(String),
+    /// A line said near the circle (the faithful passing).
+    Near(&'static str),
+    /// The rite's word to its cell.
+    Send(Value),
+}
+
+/// One frame's reads: whether a rite may stand here at all (`on`), the circle's foes as the host sees them, my feet
+/// (`[x, y, z]`, None for none), and a peer's stand (sprang, and how long ago it held).
+pub struct RiteFrame<'a> {
+    pub on: bool,
+    pub foes: &'a [RiteFoe],
+    pub feet: Option<[f64; 3]>,
+    pub peer_sprang: bool,
+    pub peer_held_ago: f64,
+}
+
+/// The rite as the host keeps it: the circle while it stands, the days' memory, the hub's words, the day and the
+/// circle's pixel, and the town the lines name.
+pub struct RiteHost {
+    pub c: Option<RiteCircle>,
+    pub mem: RiteDay,
+    pub words: RiteWords,
+    pub day: f64,
+    pub px: f64,
+    pub py: f64,
+    pub near: String,
+}
+
+impl RiteHost {
+    /// The host's frame (riteHost.js `update`) at time `t`: the circle made or dropped, the foes tended, the faithful
+    /// stood, the broken line said once, the pass at the window's end, and the word sent within reach.
+    pub fn frame(&mut self, t: f64, f: &RiteFrame) -> Vec<RiteDo> {
+        let mut out = Vec::new();
+        let (day, px, py) = (self.day, self.px, self.py);
+        if !f.on || !rite_stands(day, t, None) {
+            if self.c.take().is_some() {
+                out.push(RiteDo::Drop);
+                out.push(RiteDo::Unsprang);
+            }
+            return out;
+        }
+        let c = self.c.get_or_insert_with(|| RiteCircle::new(day, px, py));
+        let [lx, lz] = rite_local_of(day);
+        let d = f.feet.map_or(f64::INFINITY, |p| dfo_motor::jsmath::hypot2(p[0] - lx, p[2] - lz));
+        let (from, to) = rite_window(day);
+        let holds = t >= from && t < to;
+        let broken = self.words.broken(&c.key).cloned();
+        let cleared = self.words.cleared(&c.key);
+        let mem = self.mem.memory(day);
+        if d <= 200.0 {
+            c.tend(f.foes, holds, mem);
+        }
+        if c.own_live > 0 && cleared {
+            out.push(RiteDo::Drop);
+            c.own_live = 0;
+        }
+        if holds && d <= RITE_SPRING_M {
+            if let StandCall::Stand { todo, forget_peer } =
+                c.maybe_stand(t, f.peer_sprang, f.peer_held_ago, cleared, mem, broken.is_some())
+            {
+                if forget_peer {
+                    out.push(RiteDo::Forget);
+                }
+                if !todo.is_empty() {
+                    out.push(RiteDo::Sprang);
+                }
+                let roster = rite_faithful_of(day);
+                for index in todo {
+                    out.push(RiteDo::Spawn { index, career: roster[index].career });
+                }
+            }
+        }
+        if let Some(b) = broken.as_ref().filter(|_| holds && mem.said_broken == 0.0) {
+            mem.said_broken = 1.0;
+            out.push(RiteDo::Say(rite_broken_line(&self.near, &b.by, b.n)));
+        }
+        if !holds && t >= to && !c.passed {
+            let standing = f.foes.iter().filter(|v| v.own_site && !v.dead).count() as u32;
+            out.push(RiteDo::Drop);
+            if c.pass(standing, d, mem) {
+                out.push(RiteDo::Near(RITE_PASS));
+            }
+        }
+        if holds && d <= 55.0 {
+            c.word(t, mem, broken.is_some(), |w| {
+                out.push(RiteDo::Send(w));
+                true
+            });
+        }
+        out
     }
 }

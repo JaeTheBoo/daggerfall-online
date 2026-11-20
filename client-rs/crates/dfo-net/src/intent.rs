@@ -194,9 +194,9 @@ impl NetWorld {
     }
 
     /// The world's bounty marks and the revenant lairs heard of, as the JS hands the maps them
-    /// ([`crate::window_fields::map_marks`]): the travel map's circles.
+    /// ([`crate::window_fields::map_marks`]) over the Bay's own sheet: the travel map's circles.
     pub fn set_map_marks(&mut self, bounties: &[serde_json::Value], revenants: &[serde_json::Value]) {
-        self.marks = crate::window_fields::map_marks(bounties, revenants);
+        self.marks = crate::window_fields::map_marks(bounties, revenants, crate::window_fields::BAY_SHEET);
         if let Some(p) = self.player.as_mut() {
             p.map_marks = self.marks.clone();
         }

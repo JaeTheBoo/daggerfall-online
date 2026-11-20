@@ -36,16 +36,37 @@ pub struct Rollout {
     pub fanfare: bool,
 }
 
-/// `levelUpScreenFor(entity, virtue)` without the screens: None with nothing owed or while the PvP-30 ask waits.
-/// `fanfare_owed` is the level notice's word for the pending level; `fanfared` the level key this door last sounded
-/// for the entity (kept by the host per entity), updated when the fanfare sounds.
+/// levelCap.js `releaseCapLatch(entity)`: a level latched before the cap (`LEVEL_CAP`, `level ?? 1`) is let go at it,
+/// an Oghma level kept. Answers whether one was.
+pub fn release_cap_latch(e: &mut Value) -> bool {
+    let level = match e.get("level") {
+        None | Some(Value::Null) => 1.0,
+        v => crate::js::to_number(v),
+    };
+    // a NaN level is under the cap, as the JS's `level >= LEVEL_CAP` reads it
+    let capped = level >= dfo_sheet::level::LEVEL_CAP;
+    if !truthy(e.get("readyToLevelUp")) || truthy(e.get("oghmaLevelUp")) || !capped {
+        return false;
+    }
+    let Some(o) = e.as_object_mut() else { return false };
+    o.insert("readyToLevelUp".into(), Value::Bool(false));
+    o.insert("pendingLevel".into(), Value::Null);
+    o.insert("pendingBonusPool".into(), Value::Null);
+    true
+}
+
+/// `levelUpScreenFor(entity, virtue)` without the screens: the cap's latch let go first ([`release_cap_latch`]), then
+/// None with nothing owed or while the PvP-30 ask waits. `fanfare_owed` is the level notice's word for the pending
+/// level; `fanfared` the level key this door last sounded for the entity (kept by the host per entity), updated when
+/// the fanfare sounds.
 pub fn level_up_rollout(
-    e: &Value,
+    e: &mut Value,
     virtue: bool,
     pvp30_said: bool,
     fanfare_owed: bool,
     fanfared: &mut Option<String>,
 ) -> Option<Rollout> {
+    release_cap_latch(e);
     if !truthy(e.get("readyToLevelUp")) || pvp30_asks(e, pvp30_said) {
         return None;
     }
@@ -88,27 +109,49 @@ mod tests {
 
     #[test]
     fn rollout_owes_once_per_level() {
-        let e = json!({ "readyToLevelUp": true, "pendingLevel": 5, "level": 4 });
+        let mut e = json!({ "readyToLevelUp": true, "pendingLevel": 5, "level": 4 });
         let mut kept = None;
-        assert_eq!(level_up_rollout(&e, false, false, true, &mut kept), Some(Rollout { virtue: false, fanfare: true }));
-        assert_eq!(kept.as_deref(), Some("5:4"));
-        assert_eq!(level_up_rollout(&e, true, false, true, &mut kept), Some(Rollout { virtue: true, fanfare: false }));
-        let oghma = json!({ "readyToLevelUp": true, "oghmaLevelUp": true });
-        assert_eq!(level_up_rollout(&oghma, false, false, true, &mut kept).map(|r| r.fanfare), Some(true));
-        assert_eq!(kept.as_deref(), Some("oghma:0"));
-        assert_eq!(level_up_rollout(&json!({}), false, false, true, &mut kept), None);
         assert_eq!(
-            level_up_rollout(&e, false, false, false, &mut None),
+            level_up_rollout(&mut e, false, false, true, &mut kept),
+            Some(Rollout { virtue: false, fanfare: true })
+        );
+        assert_eq!(kept.as_deref(), Some("5:4"));
+        assert_eq!(
+            level_up_rollout(&mut e, true, false, true, &mut kept),
+            Some(Rollout { virtue: true, fanfare: false })
+        );
+        let mut oghma = json!({ "readyToLevelUp": true, "oghmaLevelUp": true });
+        assert_eq!(level_up_rollout(&mut oghma, false, false, true, &mut kept).map(|r| r.fanfare), Some(true));
+        assert_eq!(kept.as_deref(), Some("oghma:0"));
+        assert_eq!(level_up_rollout(&mut json!({}), false, false, true, &mut kept), None);
+        assert_eq!(
+            level_up_rollout(&mut e, false, false, false, &mut None),
             Some(Rollout { virtue: false, fanfare: false })
         );
     }
 
     #[test]
+    fn a_level_latched_past_the_cap_opens_nothing() {
+        // levelCap.js releaseCapLatch: at LEVEL_CAP 45 with no Oghma level the latch is let go before the rollout
+        let mut e = json!({ "readyToLevelUp": true, "level": 45, "pendingLevel": 46, "pendingBonusPool": 3 });
+        let mut kept = None;
+        assert_eq!(level_up_rollout(&mut e, false, false, true, &mut kept), None);
+        assert_eq!(e, json!({ "readyToLevelUp": false, "level": 45, "pendingLevel": null, "pendingBonusPool": null }));
+        assert_eq!(kept, None);
+        // an Oghma level at the cap is still owed, and below the cap nothing is let go
+        let mut oghma = json!({ "readyToLevelUp": true, "level": 45, "oghmaLevelUp": true });
+        assert!(level_up_rollout(&mut oghma, false, false, true, &mut None).is_some());
+        let mut under = json!({ "readyToLevelUp": true, "level": "44", "pendingLevel": 45 });
+        assert!(level_up_rollout(&mut under, false, false, true, &mut None).is_some());
+        assert_eq!(under["readyToLevelUp"], json!(true));
+    }
+
+    #[test]
     fn pvp30_holds_the_rollout() {
-        let e = json!({ "_online": true, "readyToLevelUp": true, "level": 29, "pendingLevel": 30 });
+        let mut e = json!({ "_online": true, "readyToLevelUp": true, "level": 29, "pendingLevel": 30 });
         assert!(pvp30_asks(&e, false));
-        assert_eq!(level_up_rollout(&e, false, false, true, &mut None), None);
-        assert!(level_up_rollout(&e, false, true, true, &mut None).is_some());
+        assert_eq!(level_up_rollout(&mut e, false, false, true, &mut None), None);
+        assert!(level_up_rollout(&mut e, false, true, true, &mut None).is_some());
         assert!(!pvp30_asks(&json!({ "_online": true, "readyToLevelUp": true, "level": 28 }), false));
         assert!(!pvp30_asks(&json!({ "_online": 1, "readyToLevelUp": true, "level": 29 }), false));
         assert!(virtue_default(&json!({ "levelingSystem": "virtue" })));
