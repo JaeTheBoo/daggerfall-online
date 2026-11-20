@@ -1,0 +1,16 @@
+[package]
+name = "dfo-sysb"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The remaining game systems' client rules, list b: the sea's trades and crews, portals, stock, standing, theft, tutorials and the other src/systems files no other crate ports."
+
+[dependencies]
+dfo-motor = { path = "../dfo-motor" }
+# JS value semantics (truthiness, Number to string, rounding, UTF-16 lengths): the shared helpers in js.rs build on it
+dfo-items = { path = "../dfo-items" }
+serde.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
