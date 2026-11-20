@@ -20,7 +20,9 @@ fn stub_climate(px: i32, py: i32) -> i32 {
     223 + ((px * 7 + py * 3) & 15) % 10
 }
 
-struct Land(HashMap<(i32, i32), (Option<i32>, Option<(String, i32)>, f64)>);
+/// A pixel's land as the JS read it: its row's climate, its zone and Red Mountain's lift.
+type LandAt = (Option<i32>, Option<(String, i32)>, f64);
+struct Land(HashMap<(i32, i32), LandAt>);
 impl CapLand for Land {
     fn row_climate(&self, px: i32, py: i32) -> Option<i32> {
         self.0.get(&(px, py)).and_then(|l| l.0)
