@@ -21,12 +21,13 @@ members = [
     "crates/dfo-sea",
     "crates/dfo-sheet",
     "crates/dfo-society",
+    "crates/dfo-tail",
     "crates/dfo-terrain",
+    "crates/dfo-trades",
     "crates/dfo-travel",
     "crates/dfo-ui",
     "crates/dfo-video",
     "crates/dfo-wire",
-    "crates/dfo-trades",
 ]
 
 [workspace.package]

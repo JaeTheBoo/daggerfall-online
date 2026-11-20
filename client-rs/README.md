@@ -205,3 +205,7 @@ timers; the crate shows their answers and builds the client's intents. `conforma
 holds every case to it. What the host alone knows (a kill's word, the boards' door, the ketch's station, province
 names in the player's language) comes in through `board::timers::TimerHost`; candidate names through
 `board::chapter::ResidentNames`.
+- `crates/dfo-tail`: the long tail's client rules - revenants, Project Legacy, sigils and the Sigil Broker, housing
+  decor, the yards and the song names quests use - held to the JS by `conformance/tail.fixture.mjs` (one part per
+  `conformance/tail/<part>.mjs`, each in its own Node process; `fixtures/tail/` is git-ignored and regenerated).
+  `crates/dfo-tail/notes/<part>.md` names what each part ported, skipped and leaves to the client (CLIENT-DECIDES).
