@@ -27,3 +27,8 @@ ruler draws that use it; the caller owns the stream.
 Every field of a save is read the way the JS reads it (`jsval.rs`): `null`, booleans, odd numbers and old negative
 words. `characters-odd.json` checks such saves against the JS; `characters-odd-types.json` (strings, arrays and
 objects in number fields) checks that every rule runs on them.
+
+Motor and math: `conformance/math.fixture.mjs` draws V8 Math results; `conformance/motor.fixture.mjs` drives the JS
+PlayerMotor the way the game server's shadow does and records its state every frame. `crates/dfo-motor` must match both
+bit for bit. For a long random soak: `MOTOR_SOAK=/tmp/soak MOTOR_SOAK_N=400 node conformance/motor.fixture.mjs`, then
+`MOTOR_FIXTURES=/tmp/soak cargo test -p dfo-motor --test motor`.
