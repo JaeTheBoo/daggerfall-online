@@ -7,6 +7,9 @@
 
 use dfo_ui::{Quad, Quads, TexId};
 
+/// Rolls a drop's tint from the shared roll.
+pub type CellRoll<'a> = &'a mut dyn FnMut(&mut dyn FnMut() -> f64) -> [f64; 4];
+
 pub const SCREEN_SPATTER_MIN: f64 = 0.1;
 pub const SCREEN_DROPS_MAX: usize = 5;
 pub const SCREEN_DROPS_AT: f64 = 0.5;
@@ -56,12 +59,7 @@ pub struct BloodScreen {
 
 impl BloodScreen {
     /// `spatter`: answers the drops thrown. `cell` picks a spatter cell (bloodArt.js `pickCell`) with the same roll.
-    pub fn spatter(
-        &mut self,
-        share: f64,
-        rng: &mut dyn FnMut() -> f64,
-        cell: Option<&mut dyn FnMut(&mut dyn FnMut() -> f64) -> [f64; 4]>,
-    ) -> usize {
+    pub fn spatter(&mut self, share: f64, rng: &mut dyn FnMut() -> f64, cell: Option<CellRoll>) -> usize {
         let n = screen_drops(share);
         let mut cell = cell;
         for _ in 0..n {

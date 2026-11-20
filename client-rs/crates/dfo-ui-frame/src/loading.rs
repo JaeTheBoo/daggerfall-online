@@ -19,11 +19,11 @@ pub const LOADING_FADE_MS: f64 = 240.0;
 pub const HOLD_MAX_MS: f64 = 180_000.0;
 pub const BOOT_HOLD_MAX_MS: f64 = 600_000.0;
 /// `GALLERY_MAX` (shotGallery.js), named in the first tip.
-pub const GALLERY_MAX: usize = 12;
+pub const GALLERY_MAX: usize = 120;
 
 /// `LOADING_TIPS`: no tip names a key (keys are the player's to rebind).
 pub const LOADING_TIPS: [&str; 4] = [
-    "Up to 12 of your screenshots are kept under Screenshots in the menu, and can appear on this screen while the world loads.",
+    "Up to 120 of your screenshots are kept under Screenshots in the menu, and can appear on this screen while the world loads.",
     "Banks keep your gold, write letters of credit for the road and lend to those in good standing.",
     "Members of the Mages Guild can make spells of their own at the guild\u{2019}s spellmaker.",
     "Ask anyone in town where a place is, and they may mark it on your map.",
@@ -304,6 +304,7 @@ fn fill(out: &mut Quads, x: f64, y: f64, w: f64, h: f64, color: [f64; 4]) {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn shadowed(out: &mut Quads, face: &WebFace, text: &str, x: f64, y: f64, d: f64, color: [f64; 4], a: f64) {
     face.draw(out, text, x + d, y + d, [0.0, 0.0, 0.0, 0.85 * a]);
     face.draw(out, text, x, y, [color[0], color[1], color[2], color[3] * a]);
