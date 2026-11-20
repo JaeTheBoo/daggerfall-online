@@ -11,4 +11,5 @@ pub mod item;
 pub mod ayleid_stones;
 pub mod camp_encounters;
 pub mod town;
+pub mod wild;
 pub mod naval;

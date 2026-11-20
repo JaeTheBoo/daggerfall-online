@@ -2,4 +2,5 @@
 
 pub mod deck;
 pub mod director;
+pub mod harbour_book;
 pub mod shot_kinds;
