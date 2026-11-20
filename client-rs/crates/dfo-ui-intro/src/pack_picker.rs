@@ -272,6 +272,40 @@ const SUB: &str = "#c9bba1";
 const WHY: &str = "#e3a57c";
 const COUNT: &str = "#b9ab93";
 const FOLD: &str = "#cdbd9f";
+/// The page's own text field and select: a light ground, a gold edge, dark words.
+const FIELD: &str = "#b3afa6";
+const FIELD_EDGE: &str = "#9c8358";
+const FIELD_INK: &str = "#000000";
+const HINT: &str = "#757575";
+
+fn field(sheet: &mut Sheet<PackPress>, r: Rect) {
+    fill(sheet, r, c(FIELD_EDGE));
+    fill(sheet, r.inset(1.0), c(FIELD));
+}
+
+/// The fold's triangle, 9 wide: down when open, right when shut.
+fn fold_mark(sheet: &mut Sheet<PackPress>, x: f64, y: f64, open: bool, ink: Rgba) {
+    for k in 0..5 {
+        let k = k as f64;
+        if open {
+            fill(sheet, Rect::new(x + k, y + k, 9.0 - 2.0 * k, 1.0), ink);
+        } else {
+            fill(sheet, Rect::new(x + 2.0 + k, y - 1.0 + k, 1.0, 9.0 - 2.0 * k), ink);
+        }
+    }
+}
+
+/// The chosen tile's tick, 9 x 6, two pixels thick.
+fn check_mark(sheet: &mut Sheet<PackPress>, x: f64, y: f64, ink: Rgba) {
+    for k in 0..3 {
+        let k = k as f64;
+        fill(sheet, Rect::new(x + k, y + 2.0 + k, 1.0, 2.0), ink);
+    }
+    for k in 0..6 {
+        let k = k as f64;
+        fill(sheet, Rect::new(x + 3.0 + k, y + 4.0 - k * 0.8, 1.0, 2.0), ink);
+    }
+}
 
 /// Tiles a row in a grid `w` wide (`repeat(auto-fill, minmax(190px, 1fr))`).
 pub fn across(w: f64) -> usize {
@@ -350,7 +384,7 @@ impl<I> PackPicker<'_, I> {
             fill(sheet, Rect::new(ins.x, ins.bottom() - 2.0, ins.w, 2.0), w);
             fill(sheet, Rect::new(ins.x, ins.y + 2.0, 2.0, ins.h - 4.0), w);
             fill(sheet, Rect::new(ins.right() - 2.0, ins.y + 2.0, 2.0, ins.h - 4.0), w);
-            sheet.text(r.right() - 6.0, r.y + 3.0, "x", Face::Small, v.kit().tinted(w), Align::Right);
+            check_mark(sheet, r.right() - 16.0, r.y + 5.0, w);
         }
         let pic = Rect::new(r.x + 1.0 + 4.0, r.y + (r.h - PIC) / 2.0, PIC, PIC);
         // the folded are pictured only once unfolded
@@ -359,6 +393,12 @@ impl<I> PackPicker<'_, I> {
             Some(t) => sheet.image(pic, t),
             None => {
                 fill(sheet, pic, [5.0 / 255.0, 6.0 / 255.0, 8.0 / 255.0, 0.5 * dim]);
+                // the empty frame's own edge
+                let e = [0.75, 0.54, 0.24, 0.18 * dim];
+                fill(sheet, Rect::new(pic.x, pic.y, pic.w, 1.0), e);
+                fill(sheet, Rect::new(pic.x, pic.bottom() - 1.0, pic.w, 1.0), e);
+                fill(sheet, Rect::new(pic.x, pic.y + 1.0, 1.0, pic.h - 2.0), e);
+                fill(sheet, Rect::new(pic.right() - 1.0, pic.y + 1.0, 1.0, pic.h - 2.0), e);
             }
         }
         let tx = pic.right() + 8.0;
@@ -401,14 +441,16 @@ impl<I> PackPicker<'_, I> {
             let bar_h = 32.0;
             let cw = v.measure.width(Face::Small, &count);
             let (count_r, rest) = Rect::new(r.x, y, r.w, bar_h).cut_right(cw + BAR_GAP);
-            let menu_w: Vec<f64> = self.menus.iter().map(|(_, t)| v.measure.width(Face::Small, t) + 28.0).collect();
+            // the page's select draws at least 110 wide with its arrow
+            let menu_w: Vec<f64> =
+                self.menus.iter().map(|(_, t)| (v.measure.width(Face::Small, t) + 28.0).max(110.0)).collect();
             let find_w = (rest.w - menu_w.iter().map(|w| w + BAR_GAP).sum::<f64>()).max(160.0);
             let find = Rect::new(rest.x, y, find_w, bar_h);
-            sheet.boxed(find, Role::Input, v.look_at(find));
+            field(&mut sheet, find);
             let (word, ink) = if self.sift.query.is_empty() {
-                (self.words.find.as_str(), kit.dim())
+                (self.words.find.as_str(), kit.tinted(c(HINT)))
             } else {
-                (self.sift.query.as_str(), kit.body())
+                (self.sift.query.as_str(), kit.tinted(c(FIELD_INK)))
             };
             let ty = (find.y + (bar_h - v.measure.line_h(Face::Small)) / 2.0 + 2.0).floor();
             sheet.text(find.x + 8.0, ty, word, Face::Small, ink, Align::Left);
@@ -416,9 +458,9 @@ impl<I> PackPicker<'_, I> {
             let mut mx = find.right() + BAR_GAP;
             for ((key, t), w) in self.menus.iter().zip(menu_w) {
                 let m = Rect::new(mx, y, w, bar_h);
-                sheet.boxed(m, Role::Input, v.look_at(m));
-                sheet.text(m.x + 8.0, ty, t.clone(), Face::Small, kit.body(), Align::Left);
-                sheet.text(m.right() - 8.0, ty, "v", Face::Small, kit.dim(), Align::Right);
+                field(&mut sheet, m);
+                sheet.text(m.x + 8.0, ty, t.clone(), Face::Small, kit.tinted(c(FIELD_INK)), Align::Left);
+                sheet.text(m.right() - 8.0, ty, "v", Face::Small, kit.tinted(c(FIELD_INK)), Align::Right);
                 sheet.hit(m, PackPress::Menu(*key));
                 mx += w + BAR_GAP;
             }
@@ -459,10 +501,10 @@ impl<I> PackPicker<'_, I> {
         if !refused.is_empty() {
             let off = self.off_shown();
             let said = refused_text(&self.words.refused_what, off.len());
-            let mark = if self.sift.refused_open { "- " } else { "+ " };
             let lh = v.measure.line_h(Face::Small);
             let s = Rect::new(r.x, y, v.measure.width(Face::Small, &said) + 16.0, lh.max(16.0));
-            sheet.text(s.x, s.y, format!("{mark}{said}"), Face::Small, kit.tinted(c(FOLD)), Align::Left);
+            fold_mark(&mut sheet, s.x, s.y, self.sift.refused_open, c(FOLD));
+            sheet.text(s.x + 13.0, s.y, said, Face::Small, kit.tinted(c(FOLD)), Align::Left);
             sheet.hit(s, PackPress::Refused);
             y += s.h;
             if self.sift.refused_open {

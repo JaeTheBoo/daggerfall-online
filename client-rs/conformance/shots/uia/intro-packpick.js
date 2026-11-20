@@ -1,15 +1,17 @@
-// The pack picker in the Plus dress: five pieces that may go (one Rare, one Magic, the third chosen) and one that may
+// The pack picker in the Plus dress (its sheet and fonts, as the game injects them): five pieces that may go (one Rare, one Magic, the third chosen) and one that may
 // not, the fold open. No pictures (the frames stand empty), the sift fresh. Drawn at (10,10), 600 wide, as the Rust
 // example draws it.
 import { PLUS_CSS } from '/src/ui/enhanced/enhancedPlusStyle.js';
 import { packPickerNode, freshPackSift } from '/src/ui/packPicker.js';
 import { setPref } from '/src/systems/uiPrefs.js';
+import { injectEnhancedFonts } from '/src/ui/enhanced/enhancedStyle.js';
 
 export async function mount() {
   setPref('lootRarity', true);
   const style = document.createElement('style');
   style.textContent = PLUS_CSS;
   document.head.append(style);
+  injectEnhancedFonts(document);
   const item = (name, rarity, magic = false) => ({ name, rarity, magic, itemGroup: 2, templateIndex: 0 });
   const entries = [
     { item: item('Iron Longsword', 'rare'), name: 'Iron Longsword', sub: 'Rare' },

@@ -20,8 +20,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // the sky alone, at dawn over the city, in the ascent and over the map
     let sky = IntroSky::new(&shots.gpu, dfo_render::OFFSCREEN_FORMAT);
-    let land = Land { centre: [0.0, 0.0], span: [3.0e6, 2.0e6] };
-    for t in [4.0, 30.0, 47.0] {
+    // the continent the JS build hands the film (`tamrielCentre()`, `tamrielSpan()`)
+    let land = Land { centre: [-76800.0, 0.0], span: [4177920.0, 2488320.0] };
+    for t in [4.0, 6.0, 30.0, 44.0, 47.0] {
         let cam = intro_camera_at(land, t, w / h, false);
         let target = offscreen_target(&shots.gpu, common::W, common::H);
         sky.draw(&shots.gpu, &target.create_view(&Default::default()), &sky_uniforms(&cam, t, w, h, false));

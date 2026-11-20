@@ -7,6 +7,7 @@
 pub mod character_slots;
 pub mod front;
 pub mod intro_cue;
+pub mod intro_film;
 pub mod intro_landscape;
 pub mod intro_map;
 pub mod intro_screen;

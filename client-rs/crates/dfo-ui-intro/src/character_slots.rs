@@ -6,7 +6,7 @@
 //! decides what a kit holds. Not drawn here: the stage itself (`characterStage.js`, the body and its plate rendered in
 //! 3D), the mount's horse (`mountPreview.js`) and the title flames on the words; the stage stands as an empty frame.
 
-use dfo_ui_enhanced::kit::{Look, Rect, Role};
+use dfo_ui_enhanced::kit::Rect;
 use dfo_ui_enhanced::sheet::{Align, Face, Sheet, View};
 use dfo_ui_enhanced::tones::c;
 
@@ -102,6 +102,51 @@ pub trait SlotsLaw {
     fn choices(&self, slot: &str) -> Vec<String>;
     /// The look of a key tried on in a slot, and how one not held is had.
     fn look(&self, slot: &str, key: &str, held: bool) -> String;
+    /// The paint a worn thing's word wears, left to right (its badge's gradient stops, `badgeClass`); None: plain.
+    fn paint(&self, _kind: WornKind, _slot: &str, _key: &str) -> Option<Vec<[f64; 4]>> {
+        None
+    }
+}
+
+/// `word` in its badge's paint from `x`, one glyph at a time across its width, at `fade` strength.
+fn painted<P: Clone>(sheet: &mut Sheet<P>, v: &View, x: f64, y: f64, word: &str, stops: &[[f64; 4]], fade: f64) {
+    let total = v.measure.width(Face::Body, word).max(1.0);
+    let mut gx = x;
+    for ch in word.chars() {
+        let g = ch.to_string();
+        let gw = v.measure.width(Face::Body, &g);
+        let ink = faded(paint_at(stops, (gx + gw / 2.0 - x) / total), fade);
+        sheet.text(gx, y, g, Face::Body, v.kit().tinted(ink), Align::Left);
+        gx += gw;
+    }
+}
+
+/// A word's ink at `opacity`, darkened toward the card's black: the text pass draws glyphs whole.
+fn faded(ink: [f64; 4], opacity: f64) -> [f64; 4] {
+    [ink[0] * opacity, ink[1] * opacity, ink[2] * opacity, ink[3]]
+}
+
+/// A 1px or 2px edge drawn dashed, 3px on and 3px off, as a browser dashes a hairline.
+fn dashed<P: Clone>(sheet: &mut Sheet<P>, e: Rect, ink: [f64; 4]) {
+    let along = e.w >= e.h;
+    let len = if along { e.w } else { e.h };
+    let mut k = 0.0;
+    while k < len {
+        let d = 3.0_f64.min(len - k);
+        let r = if along { Rect::new(e.x + k, e.y, d, e.h) } else { Rect::new(e.x, e.y + k, e.w, d) };
+        sheet.fill(r, ink);
+        k += 6.0;
+    }
+}
+
+/// A gradient's colour at `t` (0..1) over evenly spaced stops.
+fn paint_at(stops: &[[f64; 4]], t: f64) -> [f64; 4] {
+    let n = stops.len().max(1) - 1;
+    let f = t.clamp(0.0, 1.0) * n as f64;
+    let i = (f.floor() as usize).min(n.saturating_sub(1));
+    let k = f - i as f64;
+    let (a, b) = (stops[i], stops[(i + 1).min(n)]);
+    std::array::from_fn(|j| a[j] + (b[j] - a[j]) * k)
 }
 
 /// A slot's name in the player's words (`characterSlotName`).
@@ -452,8 +497,15 @@ pub fn slots_sheet(
         let name = character_slot_name(s.id, law).to_uppercase();
         sheet.text(x, t.y + 8.0, name, Face::Small, kit.tinted(c(DIM)), al);
         let word = cut_to(v, Face::Body, &worn.word.clone().unwrap_or_else(|| "None".into()), t.w - 20.0);
-        let ink = if worn.key.is_some() { c(BONE) } else { c(DIM) };
-        sheet.text(x, t.y + 8.0 + small + 2.0, word, Face::Body, kit.tinted(ink), al);
+        let wy = t.y + 8.0 + small + 2.0;
+        let paint = worn.key.as_deref().and_then(|k| law.paint(worn.kind, s.id, k)).filter(|p| !p.is_empty());
+        if let Some(stops) = paint {
+            let left = if right { x - v.measure.width(Face::Body, &word) } else { x };
+            painted(sheet, v, left, wy, &word, &stops, 1.0);
+        } else {
+            let ink = if worn.key.is_some() { c(BONE) } else { c(DIM) };
+            sheet.text(x, wy, word, Face::Body, kit.tinted(ink), al);
+        }
         sheet.hit(t, SlotsPress::Slot(s.id));
     };
     for (side, x) in [(Side::Left, r.x), (Side::Right, stage.right() + 10.0)] {
@@ -479,22 +531,55 @@ pub fn slots_sheet(
     sheet.text(r.x, y, pick, Face::Small, kit.tinted(c(BRASS)), Align::Left);
     y += small + 6.0;
     let mut x = r.x;
-    let bh = body + 8.0;
+    // the wardrobe's own button (`.acttitle`): 6px over a 13px line, 12px aside, a hairline in its own colour
+    let bh = 28.0_f64.max(body + 14.0);
+    let kind = slot_worn(w, st.picked, law).kind;
     for ch in picker_choices(w, st.picked, law) {
-        let bw = v.measure.width(Face::Body, &ch.word) + 20.0;
+        let bw = v.measure.width(Face::Body, &ch.word) + 26.0;
         if x + bw > r.right() && x > r.x {
             x = r.x;
             y += bh + 6.0;
         }
         let b = Rect::new(x, y, bw, bh);
-        let look = Look { on: ch.worn, disabled: false, ..v.look_at(b) };
-        sheet.boxed(b, Role::Tile, look);
-        let ink = if ch.locked || ch.on.key.is_none() { kit.tinted(c(DIM)) } else { kit.ink(Role::Button, look) };
-        sheet.label(v, b, &ch.word, Face::Body, ink);
+        let stops = ch.on.key.as_deref().and_then(|k| law.paint(kind, st.picked, k)).filter(|p| !p.is_empty());
+        // unworn dims to two thirds behind a hairline; worn is whole behind a doubled edge; one not held is dashed
+        let fade = if ch.worn {
+            1.0
+        } else if ch.locked {
+            0.4
+        } else {
+            0.62
+        };
+        let mut edge = stops.as_ref().map(|p| paint_at(p, 0.5)).unwrap_or_else(|| c(DIM));
+        edge[3] *= fade;
+        if ch.worn {
+            sheet.fill(b, [1.0, 1.0, 1.0, 0.08]);
+        }
+        let thick = if ch.worn { 2.0 } else { 1.0 };
+        for e in [
+            Rect::new(b.x, b.y, b.w, thick),
+            Rect::new(b.x, b.bottom() - thick, b.w, thick),
+            Rect::new(b.x, b.y + thick, thick, b.h - 2.0 * thick),
+            Rect::new(b.right() - thick, b.y + thick, thick, b.h - 2.0 * thick),
+        ] {
+            if ch.locked {
+                dashed(&mut sheet, e, edge);
+            } else {
+                sheet.fill(e, edge);
+            }
+        }
+        let ty = (b.y + (bh - body) / 2.0).floor();
+        match &stops {
+            Some(p) => painted(&mut sheet, v, b.x + 13.0, ty, &ch.word, p, fade),
+            None => {
+                let ink = faded(c(DIM), fade);
+                sheet.text(b.x + 13.0, ty, ch.word.clone(), Face::Body, kit.tinted(ink), Align::Left);
+            }
+        }
         sheet.hit(b, SlotsPress::Choice { on: ch.on.clone(), locked: ch.locked });
-        x += bw + 6.0;
+        x += bw + 10.0;
     }
-    y += bh + 4.0;
+    y += bh + 10.0;
     sheet.para(v, Rect::new(r.x, y, r.w, 0.0), &st.look_text(w, law), Face::Small, kit.tinted(c(DIM)));
     (sheet, stage)
 }
@@ -624,5 +709,15 @@ mod tests {
         assert_eq!(slots, CHARACTER_SLOTS.len());
         let choices = sheet.hits().iter().filter(|(_, p)| matches!(p, SlotsPress::Choice { .. })).count();
         assert_eq!(choices, 3);
+    }
+
+    #[test]
+    fn paint_runs_its_stops_left_to_right() {
+        let stops = [[0.0, 0.0, 0.0, 1.0], [1.0, 0.5, 0.0, 1.0], [1.0, 1.0, 1.0, 1.0]];
+        assert_eq!(paint_at(&stops, 0.0), stops[0]);
+        assert_eq!(paint_at(&stops, 0.5), stops[1]);
+        assert_eq!(paint_at(&stops, 1.0), stops[2]);
+        assert_eq!(paint_at(&stops, 0.25), [0.5, 0.25, 0.0, 1.0]);
+        assert_eq!(paint_at(&stops[..1], 0.7), stops[0]);
     }
 }
