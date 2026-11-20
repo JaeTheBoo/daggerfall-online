@@ -10,7 +10,8 @@ use crate::kit::{disc, fill, rgb, text, text_w};
 /// The action that opens it (systems/inputActions.js).
 pub const MODE_WHEEL_ACTION: &str = "ModeWheel";
 /// The four spokes, clockwise from the top: mode and label.
-pub const MODE_WHEEL_SPOKES: [(&str, &str); 4] = [("dialogue", "Talk"), ("grab", "Grab"), ("steal", "Steal"), ("info", "Info")];
+pub const MODE_WHEEL_SPOKES: [(&str, &str); 4] =
+    [("dialogue", "Talk"), ("grab", "Grab"), ("steal", "Steal"), ("info", "Info")];
 /// How far (px of raw mouse movement) the flick must travel before a spoke is chosen.
 pub const MODE_WHEEL_DEAD_ZONE: f64 = 18.0;
 /// The most the pointer may wander.
@@ -58,7 +59,12 @@ impl ModeWheel {
         if self.open || repeat {
             return false;
         }
-        *self = ModeWheel { open: true, code: Some(code.into()), swallow_up: std::mem::take(&mut self.swallow_up), ..ModeWheel::default() };
+        *self = ModeWheel {
+            open: true,
+            code: Some(code.into()),
+            swallow_up: std::mem::take(&mut self.swallow_up),
+            ..ModeWheel::default()
+        };
         true
     }
 

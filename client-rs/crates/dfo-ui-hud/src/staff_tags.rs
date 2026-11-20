@@ -80,12 +80,15 @@ enum Hit {
     Close,
 }
 
+/// The open menu: its title, its rows, where it stands and the path to the level shown.
+type OpenMenu = (String, Vec<MenuRow>, (f64, f64), Vec<usize>);
+
 /// The tags' state: which crowds are pinned open or hovered, the open menu.
 #[derive(Debug, Clone, Default)]
 pub struct StaffTags {
     pinned: Vec<String>,
     hover: Option<String>,
-    menu: Option<(String, Vec<MenuRow>, (f64, f64), Vec<usize>)>,
+    menu: Option<OpenMenu>,
     at: (f64, f64),
     hits: Vec<([f64; 4], Hit)>,
 }
@@ -108,10 +111,12 @@ impl StaffTags {
 
     /// The pointer moved: a crowd under it opens its list.
     pub fn hover(&mut self, px: f64, py: f64) {
-        self.hover = self.hits.iter().rev().find(|(r, h)| in_rect(*r, px, py) && matches!(h, Hit::Crowd(_))).and_then(|(_, h)| match h {
-            Hit::Crowd(k) => Some(k.clone()),
-            _ => None,
-        });
+        self.hover = self.hits.iter().rev().find(|(r, h)| in_rect(*r, px, py) && matches!(h, Hit::Crowd(_))).and_then(
+            |(_, h)| match h {
+                Hit::Crowd(k) => Some(k.clone()),
+                _ => None,
+            },
+        );
     }
 
     /// A press at `(px, py)`.
@@ -152,7 +157,15 @@ impl StaffTags {
     }
 
     /// `render` and `strokes`: the frame's tags, `more` past the cap, and the lines (`(x0, y0, x1, y1, kind)`, window px).
-    pub fn draw(&mut self, out: &mut Quads, font: &Font, groups: &[Group], more: usize, lines: &[(f64, f64, f64, f64, StaffLine)], view: (f64, f64)) {
+    pub fn draw(
+        &mut self,
+        out: &mut Quads,
+        font: &Font,
+        groups: &[Group],
+        more: usize,
+        lines: &[(f64, f64, f64, f64, StaffLine)],
+        view: (f64, f64),
+    ) {
         let mut hits = Vec::new();
         for kind in [StaffLine::Monster, StaffLine::Review] {
             for &(x0, y0, x1, y1, k) in lines {
@@ -176,14 +189,24 @@ impl StaffTags {
                 continue;
             }
             if let [m] = g.members.as_slice() {
-                let w = text_w(font, &m.name, SIZE).max(if m.line.is_empty() { 0.0 } else { text_w(font, &m.line, SIZE) }) + 12.0;
+                let w =
+                    text_w(font, &m.name, SIZE).max(if m.line.is_empty() { 0.0 } else { text_w(font, &m.line, SIZE) })
+                        + 12.0;
                 let h = if m.line.is_empty() { ROW_H } else { ROW_H * 2.0 } + 4.0;
                 let r = [(g.x - w / 2.0).round(), (g.y - h).round(), w, h];
                 plate(out, r);
                 let cx = r[0] + w / 2.0;
                 text(out, font, &m.name, cx - text_w(font, &m.name, SIZE) / 2.0, r[1] + 3.0, SIZE, NAME);
                 if !m.line.is_empty() {
-                    text(out, font, &m.line, cx - text_w(font, &m.line, SIZE) / 2.0, r[1] + 3.0 + ROW_H, SIZE, ink_of(&m.level));
+                    text(
+                        out,
+                        font,
+                        &m.line,
+                        cx - text_w(font, &m.line, SIZE) / 2.0,
+                        r[1] + 3.0 + ROW_H,
+                        SIZE,
+                        ink_of(&m.level),
+                    );
                 }
                 hits.push((r, Hit::Pick(m.id.clone())));
                 continue;
@@ -197,7 +220,11 @@ impl StaffTags {
                 }
             }
             w += 12.0;
-            let rows: f64 = if open { g.members.iter().map(|m| if m.line.is_empty() { 1.0 } else { 2.0 }).sum::<f64>() } else { 0.0 };
+            let rows: f64 = if open {
+                g.members.iter().map(|m| if m.line.is_empty() { 1.0 } else { 2.0 }).sum::<f64>()
+            } else {
+                0.0
+            };
             let list_h = (rows * ROW_H).min(180.0);
             let h = ROW_H + 4.0 + if open { list_h + 2.0 } else { 0.0 };
             let r = [(g.x - w / 2.0).round(), (g.y - h).round(), w, h];
@@ -228,7 +255,9 @@ impl StaffTags {
         }
         if let Some((title, rows, (mx, my), path)) = &self.menu {
             let level = path.iter().fold(rows, |l, &k| &l[k].menu);
-            let w = level.iter().map(|r| text_w(font, &r.label, SIZE)).fold(text_w(font, title, SIZE), f64::max).max(150.0) + 16.0;
+            let w =
+                level.iter().map(|r| text_w(font, &r.label, SIZE)).fold(text_w(font, title, SIZE), f64::max).max(150.0)
+                    + 16.0;
             let h = 8.0 + ROW_H + 4.0 + (level.len() + 1) as f64 * ROW_H;
             let r = [mx.round(), my.round(), w, h];
             fill(out, r, [16.0 / 255.0, 19.0 / 255.0, 23.0 / 255.0, 0.94]);
@@ -255,7 +284,14 @@ mod tests {
     #[test]
     fn a_menu_opens_its_level_and_runs_a_leaf() {
         let mut t = StaffTags::default();
-        t.open_menu("Ysolda", vec![MenuRow { label: "Watch".into(), menu: vec![] }, MenuRow { label: "Mute".into(), menu: vec![MenuRow { label: "1 hour".into(), menu: vec![] }] }], Some((10.0, 10.0)));
+        t.open_menu(
+            "Ysolda",
+            vec![
+                MenuRow { label: "Watch".into(), menu: vec![] },
+                MenuRow { label: "Mute".into(), menu: vec![MenuRow { label: "1 hour".into(), menu: vec![] }] },
+            ],
+            Some((10.0, 10.0)),
+        );
         t.hits = vec![([0.0, 0.0, 10.0, 10.0], Hit::Row(1))];
         assert_eq!(t.press(5.0, 5.0), None);
         t.hits = vec![([0.0, 0.0, 10.0, 10.0], Hit::Row(0))];

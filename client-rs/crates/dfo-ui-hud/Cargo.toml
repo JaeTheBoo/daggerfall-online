@@ -8,6 +8,10 @@ description = "DFO Online's HUD pieces beyond classic Daggerfall (the HUD layout
 [dependencies]
 dfo-assets = { path = "../dfo-assets" }
 dfo-ui = { path = "../dfo-ui" }
+# the gate boss bar the dragon's bar rides
+dfo-ui-world = { path = "../dfo-ui-world" }
+# the combat feel readout reads dfo-combat's snapshot, a JSON value
+serde_json.workspace = true
 # The HD pad glyphs are vector drawings, painted with tiny-skia.
 tiny-skia = { version = "0.11", default-features = false, features = ["std", "simd"] }
 

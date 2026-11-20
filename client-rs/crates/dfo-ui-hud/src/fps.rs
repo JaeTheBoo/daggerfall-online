@@ -276,7 +276,13 @@ mod tests {
         assert_eq!(pace_line(false, 0.0), "");
         assert_eq!(pace_line(true, 60.0), "\nvsync off  cap 60");
         assert_eq!(draws_line(10.4, 3.0, 0.2, 7.0), "\ndraws 10  binds 3  shadow 7");
-        let i = FrameInfo { world: Some((800, 450)), canvas: Some((1600, 900)), dpr: 2.0, scale: 0.5, ..FrameInfo::default() };
+        let i = FrameInfo {
+            world: Some((800, 450)),
+            canvas: Some((1600, 900)),
+            dpr: 2.0,
+            scale: 0.5,
+            ..FrameInfo::default()
+        };
         assert_eq!(size_line(&i).unwrap(), "world 800x450  canvas 1600x900  dpr 2  scale 50%");
     }
 }

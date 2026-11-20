@@ -7,8 +7,8 @@
 //! reader if it is missed.
 
 use tiny_skia::{
-    Color, FillRule, GradientStop, LineCap, LineJoin, LinearGradient, Paint, PathBuilder, Pixmap, Point, RadialGradient, Shader, SpreadMode, Stroke,
-    Transform,
+    Color, FillRule, GradientStop, LineCap, LineJoin, LinearGradient, Paint, PathBuilder, Pixmap, Point,
+    RadialGradient, Shader, SpreadMode, Stroke, Transform,
 };
 
 /// The family whose face buttons to draw.
@@ -156,17 +156,24 @@ impl Pen {
         Shader::SolidColor(c)
     }
     fn stone_radial() -> Shader<'static> {
-        RadialGradient::new(Point::from_xy(16.0, 15.4 - 13.4 + 0.35 * 26.8), Point::from_xy(16.0, 2.0 + 0.35 * 26.8), 0.7 * 26.8, vec![
-            GradientStop::new(0.0, hex(0x3a352c, 1.0)),
-            GradientStop::new(1.0, hex(0x0f0e0b, 1.0)),
-        ], SpreadMode::Pad, Transform::identity())
+        RadialGradient::new(
+            Point::from_xy(16.0, 15.4 - 13.4 + 0.35 * 26.8),
+            Point::from_xy(16.0, 2.0 + 0.35 * 26.8),
+            0.7 * 26.8,
+            vec![GradientStop::new(0.0, hex(0x3a352c, 1.0)), GradientStop::new(1.0, hex(0x0f0e0b, 1.0))],
+            SpreadMode::Pad,
+            Transform::identity(),
+        )
         .unwrap_or(Shader::SolidColor(hex(0x24201a, 1.0)))
     }
     fn stone_linear(y0: f32, y1: f32) -> Shader<'static> {
-        LinearGradient::new(Point::from_xy(0.0, y0), Point::from_xy(0.0, y1), vec![
-            GradientStop::new(0.0, hex(0x3a352c, 1.0)),
-            GradientStop::new(1.0, hex(0x12100d, 1.0)),
-        ], SpreadMode::Pad, Transform::identity())
+        LinearGradient::new(
+            Point::from_xy(0.0, y0),
+            Point::from_xy(0.0, y1),
+            vec![GradientStop::new(0.0, hex(0x3a352c, 1.0)), GradientStop::new(1.0, hex(0x12100d, 1.0))],
+            SpreadMode::Pad,
+            Transform::identity(),
+        )
         .unwrap_or(Shader::SolidColor(hex(0x24201a, 1.0)))
     }
     fn circle(cx: f32, cy: f32, r: f32) -> Option<tiny_skia::Path> {
@@ -304,7 +311,9 @@ impl Pen {
             if let Some(c) = Self::circle(16.0, 15.4, 7.2) {
                 self.fill_path(&c, Self::solid(hex(RIM, 0.35)));
             }
-        } else if let Some(p) = Self::path("M16 3.6 l-2 2.4 h4 z M16 27.2 l-2 -2.4 h4 z M4.2 15.4 l2.4 -2 v4 z M27.8 15.4 l-2.4 -2 v4 z") {
+        } else if let Some(p) =
+            Self::path("M16 3.6 l-2 2.4 h4 z M16 27.2 l-2 -2.4 h4 z M4.2 15.4 l2.4 -2 v4 z M27.8 15.4 l-2.4 -2 v4 z")
+        {
             self.fill_path(&p, Self::solid(hex(BONE, 0.8)));
         }
         let h = if label.chars().count() > 1 { 7.0 } else { 8.0 };
@@ -398,28 +407,106 @@ pub fn hd_glyph_rgba(family: PadFamily, code: &str, size: u32) -> Option<Vec<u8>
         "StickL" => pen.stick("L", false),
         _ => pen.stick("R", false),
     }
-    Some(pen.pix.pixels().iter().flat_map(|p| {
-        let c = p.demultiply();
-        [c.red(), c.green(), c.blue(), c.alpha()]
-    }).collect())
+    Some(
+        pen.pix
+            .pixels()
+            .iter()
+            .flat_map(|p| {
+                let c = p.demultiply();
+                [c.red(), c.green(), c.blue(), c.alpha()]
+            })
+            .collect(),
+    )
 }
 
 /// `hdGlyphName`: a short name for a code, for titles.
 pub fn hd_glyph_name(family: PadFamily, code: &str) -> String {
     let ps = family == PadFamily::Ps;
     match code {
-        "JoystickButton0" => if ps { "Cross" } else { "A" },
-        "JoystickButton1" => if ps { "Circle" } else { "B" },
-        "JoystickButton2" => if ps { "Square" } else { "X" },
-        "JoystickButton3" => if ps { "Triangle" } else { "Y" },
-        "JoystickButton4" => if ps { "L1" } else { "LB" },
-        "JoystickButton5" => if ps { "R1" } else { "RB" },
-        "JoystickButton6" => if ps { "Create" } else { "View" },
-        "JoystickButton7" => if ps { "Options" } else { "Menu" },
-        "JoystickButton8" => if ps { "L3" } else { "Left stick click" },
-        "JoystickButton9" => if ps { "R3" } else { "Right stick click" },
-        "JoystickAxis9Button0" => if ps { "L2" } else { "LT" },
-        "JoystickAxis10Button0" => if ps { "R2" } else { "RT" },
+        "JoystickButton0" => {
+            if ps {
+                "Cross"
+            } else {
+                "A"
+            }
+        }
+        "JoystickButton1" => {
+            if ps {
+                "Circle"
+            } else {
+                "B"
+            }
+        }
+        "JoystickButton2" => {
+            if ps {
+                "Square"
+            } else {
+                "X"
+            }
+        }
+        "JoystickButton3" => {
+            if ps {
+                "Triangle"
+            } else {
+                "Y"
+            }
+        }
+        "JoystickButton4" => {
+            if ps {
+                "L1"
+            } else {
+                "LB"
+            }
+        }
+        "JoystickButton5" => {
+            if ps {
+                "R1"
+            } else {
+                "RB"
+            }
+        }
+        "JoystickButton6" => {
+            if ps {
+                "Create"
+            } else {
+                "View"
+            }
+        }
+        "JoystickButton7" => {
+            if ps {
+                "Options"
+            } else {
+                "Menu"
+            }
+        }
+        "JoystickButton8" => {
+            if ps {
+                "L3"
+            } else {
+                "Left stick click"
+            }
+        }
+        "JoystickButton9" => {
+            if ps {
+                "R3"
+            } else {
+                "Right stick click"
+            }
+        }
+        "JoystickAxis9Button0" => {
+            if ps {
+                "L2"
+            } else {
+                "LT"
+            }
+        }
+        "JoystickAxis10Button0" => {
+            if ps {
+                "R2"
+            } else {
+                "RT"
+            }
+        }
         "JoystickAxis7Button0" => "D-pad up",
         "JoystickAxis7Button1" => "D-pad down",
         "JoystickAxis6Button1" => "D-pad left",

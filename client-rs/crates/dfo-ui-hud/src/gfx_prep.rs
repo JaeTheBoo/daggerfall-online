@@ -104,7 +104,11 @@ mod tests {
         assert_eq!((s.phase, s.full_at), (GfxPhase::Filling, Some(200.0)));
         s = gfx_step(s, 10, 10, 1700.0, true);
         assert_eq!(s.phase, GfxPhase::Ready);
-        assert_eq!(gfx_step(GfxState::default(), 0, 0, 5.0, true).phase, GfxPhase::Ready, "a warm cache is ready at once");
+        assert_eq!(
+            gfx_step(GfxState::default(), 0, 0, 5.0, true).phase,
+            GfxPhase::Ready,
+            "a warm cache is ready at once"
+        );
         let f = GfxState { phase: GfxPhase::Filling, since: 0.0, ..GfxState::default() };
         assert_eq!(gfx_step(f, 1, 9, GFX_GIVE_UP_MS, true).phase, GfxPhase::Gone);
     }

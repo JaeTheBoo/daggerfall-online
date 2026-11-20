@@ -70,7 +70,9 @@ impl PixelDial {
         }
         match key {
             "Escape" => return Some(DialOut::Close),
-            "Enter" | " " => return Some(self.selected.and_then(|d| self.index_of(d)).map_or(DialOut::Close, DialOut::Open)),
+            "Enter" | " " => {
+                return Some(self.selected.and_then(|d| self.index_of(d)).map_or(DialOut::Close, DialOut::Open))
+            }
             _ => {}
         }
         if quick_dial {

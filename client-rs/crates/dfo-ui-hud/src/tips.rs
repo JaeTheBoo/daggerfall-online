@@ -42,7 +42,8 @@ const LINE: f64 = 13.0;
 
 fn tip_layout(font: &Font, tip: &HudTip, w: f64) -> (f64, Vec<Vec<String>>, Vec<String>) {
     let inner = w - 2.0 * PAD_X;
-    let lines: Vec<Vec<String>> = tip.lines.iter().filter(|l| !l.is_empty()).map(|l| wrap(font, l, LINE, inner)).collect();
+    let lines: Vec<Vec<String>> =
+        tip.lines.iter().filter(|l| !l.is_empty()).map(|l| wrap(font, l, LINE, inner)).collect();
     let foot = tip.foot.as_deref().map_or(Vec::new(), |f| wrap(font, f, META, inner));
     let mut h = 14.0 + TITLE + 6.0;
     if !tip.meta.is_empty() {
@@ -235,7 +236,8 @@ pub struct DiseaseCols {
 
 /// `diseaseLines`.
 pub fn disease_lines(d: &DiseaseCols) -> Vec<String> {
-    const STATS: [&str; 8] = ["strength", "intelligence", "willpower", "agility", "endurance", "personality", "speed", "luck"];
+    const STATS: [&str; 8] =
+        ["strength", "intelligence", "willpower", "agility", "endurance", "personality", "speed", "luck"];
     const POOLS: [&str; 3] = ["health", "fatigue", "magicka"];
     let mut all: Vec<String> = STATS.iter().zip(d.stats).filter(|x| x.1).map(|x| stat_word(x.0)).collect();
     all.extend(POOLS.iter().zip(d.pools).filter(|x| x.1).map(|x| x.0.to_string()));
@@ -245,7 +247,11 @@ pub fn disease_lines(d: &DiseaseCols) -> Vec<String> {
         n => format!("{} and {}", all[..n - 1].join(", "), all[n - 1]),
     };
     vec![
-        if list.is_empty() { "It wears you down each day.".into() } else { format!("Each day it wears down your {list}.") },
+        if list.is_empty() {
+            "It wears you down each day.".into()
+        } else {
+            format!("Each day it wears down your {list}.")
+        },
         "A temple healer, a potion or a Cure Disease spell cures it.".into(),
     ]
 }
@@ -261,7 +267,9 @@ pub fn need_line(k: &str) -> Option<String> {
         "sleep" => "You need sleep. Rest in a bed or by a fire.".into(),
         "wet" => "Your clothes are wet. A fire or dry weather dries them, and wet clothes let the cold in.".into(),
         "temp" => "How hot or cold you feel. Clothing, shelter and a fire change it.".into(),
-        "stiff" => format!("A rough night left you stiff: Speed and Agility are {STIFF_PENALTY} lower until it wears off."),
+        "stiff" => {
+            format!("A rough night left you stiff: Speed and Agility are {STIFF_PENALTY} lower until it wears off.")
+        }
         "drunk" => "Lowers Agility, Intelligence, Willpower and Speed, and makes you a little friendlier.".into(),
         _ => return None,
     })
@@ -371,7 +379,10 @@ pub fn made_rules_lines(w: &dyn TipWorld, level: &str) -> Vec<String> {
         out.push("No map.".into());
     }
     if is("mark", "refused") {
-        out.push(if is("recall", "refused") { "Mark and Recall do not work here." } else { "Mark does not work here." }.into());
+        out.push(
+            if is("recall", "refused") { "Mark and Recall do not work here." } else { "Mark does not work here." }
+                .into(),
+        );
     }
     if is("portalStone", "refused") {
         out.push("No Portal Stone.".into());
@@ -429,7 +440,8 @@ pub fn status_tip(tile: &Tile, entries: &[Entry], w: &dyn TipWorld) -> HudTip {
     let meta = tip_kind_word(&tile.kind).to_string();
     let mut lines: Vec<String> = Vec::new();
     let title = tile.name.clone();
-    let tip = |title: String, meta: String, lines: Vec<String>, foot: Option<String>| HudTip { title, meta, lines, foot };
+    let tip =
+        |title: String, meta: String, lines: Vec<String>, foot: Option<String>| HudTip { title, meta, lines, foot };
     let key = tile.key.as_str();
     if key == "more" {
         return tip(
@@ -441,7 +453,12 @@ pub fn status_tip(tile: &Tile, entries: &[Entry], w: &dyn TipWorld) -> HudTip {
     }
     if key == "wild" {
         let (chip, chip_tip, rule) = w.zone_words();
-        return tip(chip, "Zone".into(), vec![tile.name.clone(), chip_tip, rule], tile.foot.as_ref().map(|f| format!("Ring {f}")));
+        return tip(
+            chip,
+            "Zone".into(),
+            vec![tile.name.clone(), chip_tip, rule],
+            tile.foot.as_ref().map(|f| format!("Ring {f}")),
+        );
     }
     if key == "mentor" {
         let (m, l) = w.mentor_card();
@@ -464,7 +481,10 @@ pub fn status_tip(tile: &Tile, entries: &[Entry], w: &dyn TipWorld) -> HudTip {
         return tip(
             title,
             meta,
-            vec!["Poison is in your blood and works on you over time.".into(), "A Cure Poison spell or potion stops it.".into()],
+            vec![
+                "Poison is in your blood and works on you over time.".into(),
+                "A Cure Poison spell or potion stops it.".into(),
+            ],
             None,
         );
     }
@@ -544,7 +564,13 @@ mod tests {
             }
         }
         fn disease(&self, _: i64) -> Option<(String, DiseaseCols)> {
-            Some(("Witches' Pox".into(), DiseaseCols { stats: [true, false, false, true, false, false, false, false], pools: [true, false, false] }))
+            Some((
+                "Witches' Pox".into(),
+                DiseaseCols {
+                    stats: [true, false, false, true, false, false, false, false],
+                    pools: [true, false, false],
+                },
+            ))
         }
         fn regen_held(&self) -> bool {
             false
@@ -560,8 +586,20 @@ mod tests {
     #[test]
     fn words_as_the_js_says_them() {
         assert_eq!(kind_said("waterWalkingSilent").as_deref(), Some("Water walking silent."));
-        let e = Entry { kind: "fortifyAttribute".into(), bundle: Some(4), stat: Some("luck".into()), magnitude: Some(10.0), ..Entry::default() };
-        let dup = Entry { kind: "fortifyAttribute".into(), bundle: Some(4), stat: Some("luck".into()), magnitude: Some(10.0), ..Entry::default() };
+        let e = Entry {
+            kind: "fortifyAttribute".into(),
+            bundle: Some(4),
+            stat: Some("luck".into()),
+            magnitude: Some(10.0),
+            ..Entry::default()
+        };
+        let dup = Entry {
+            kind: "fortifyAttribute".into(),
+            bundle: Some(4),
+            stat: Some("luck".into()),
+            magnitude: Some(10.0),
+            ..Entry::default()
+        };
         assert_eq!(spell_tip_lines(&[e, dup], Some(4), false), ["Raises Luck by 10."]);
         assert_eq!(boon_lines("fed"), ["+5 Strength, +5 Endurance."]);
     }
@@ -574,7 +612,10 @@ mod tests {
         let lines = made_rules_lines(&W, "hour");
         assert_eq!(lines[0], "Regeneration heals at half strength, and not at all for 5 seconds after you are hurt.");
         assert_eq!(lines[1], "Mark and Recall do not work here.");
-        assert_eq!(lines[2], "A death is final for this Abyss Dungeon - unless a party member raises you within 60 seconds.");
+        assert_eq!(
+            lines[2],
+            "A death is final for this Abyss Dungeon - unless a party member raises you within 60 seconds."
+        );
     }
 
     #[test]
