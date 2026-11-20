@@ -20,6 +20,7 @@
 
 pub mod arena;
 pub mod build;
+pub mod cards;
 pub mod climate;
 pub mod doors;
 pub mod dungeon;
