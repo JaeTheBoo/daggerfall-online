@@ -2,3 +2,4 @@
 
 pub mod deck;
 pub mod director;
+pub mod shot_kinds;
