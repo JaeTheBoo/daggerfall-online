@@ -15,6 +15,8 @@ fn alinor_matches_the_js() {
         same(&format!("models.{id}"), &got, &fx["models"][id.to_string()]);
     }
     let stair: Vec<f64> = [-10.0, 0.0, 40.0, 55.0, 70.0, 97.0, 120.0].map(alinor::stair_y).to_vec();
+    // a NaN stays a NaN, as Math.max/min keep it (its bits are the CPU's, so it is not hashed)
+    assert!(alinor::stair_y(f64::NAN).is_nan());
     let (east, west) = alinor::river_gaps();
     let flat = |v: Vec<[f64; 4]>| v.concat();
     let got = json!({

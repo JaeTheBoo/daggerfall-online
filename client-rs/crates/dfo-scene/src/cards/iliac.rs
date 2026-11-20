@@ -36,7 +36,7 @@ impl IliacPlaces {
         let toward = |f: V3| {
             let (dx, dz) = (f[0] - centre[0], f[2] - centre[2]);
             let n = hypot(&[dx, dz]);
-            let n = if n == 0.0 { 1.0 } else { n };
+            let n = if n == 0.0 || n.is_nan() { 1.0 } else { n };
             [dx / n, dz / n]
         };
         let (d0, d1raw) = (toward(seat0), toward(seat1));
@@ -46,7 +46,7 @@ impl IliacPlaces {
             dirs: [d0, [-d0[0], -d0[1]]],
             from: [d0, d1raw],
             across: [-d0[1], d0[0]],
-            reach: 0.25f64.max(half_short.unwrap_or(0.4) - CARD_L * 0.4),
+            reach: half_short.map_or(0.4, |h| if h.is_nan() { h } else { 0.25f64.max(h - CARD_L * 0.4) }),
             yaw: atan2(-me[0], -me[1]),
             viewer,
         }

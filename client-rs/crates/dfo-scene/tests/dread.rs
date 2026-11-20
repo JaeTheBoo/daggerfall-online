@@ -64,7 +64,14 @@ fn dread_matches_the_js() {
         "strikes": strikes,
         "storm": storm(Ring::default(), None),
         "stormRing": storm(ring, Some([500.0, 0.0, 500.0])),
-        "glow": f64s(&[dread_cloud_glow(&[0.4, 1.6]), dread_cloud_glow(&[])]),
+        "thunder": f64s(&[0.0, 3999.0, 4000.0, 24999.0, 25000.0, -5.0].iter().flat_map(|&d| match thunder_of(d) {
+            Some((delay, volume, clip)) => vec![delay, volume, clip as f64],
+            None => vec![-1.0],
+        }).collect::<Vec<_>>()),
+        "glow": f64s(&[dread_cloud_glow(&[(true, 0.4), (false, 3.0), (true, 1.6)]), dread_cloud_glow(&[])]),
     });
+    // thunderOf(NaN): the roll's clip with no delay or volume (NaN bits are the CPU's, so it is not hashed)
+    let (delay, volume, clip) = thunder_of(f64::NAN).unwrap();
+    assert!(delay.is_nan() && volume.is_nan() && clip == CLIP_ROLL);
     same("dread", &got, &fx);
 }

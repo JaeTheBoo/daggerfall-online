@@ -66,6 +66,9 @@ const ABUT_FOOT: f64 = -0.03;
 /// alinorStairY: the grand stair's height at z, straight from its foot to the top terrace's edge.
 pub fn stair_y(z: f64) -> f64 {
     let top = TERRACES[TERRACES.len() - 1];
+    if z.is_nan() {
+        return z; // Math.max/min keep a NaN
+    }
     0f64.max(top[1].min((top[1] * (STAIR_FOOT - z)) / (STAIR_FOOT - top[0] / 2.0)))
 }
 
@@ -96,7 +99,15 @@ pub fn palace() -> MeshBuilder {
     let top = y0;
     let (foot, head) = ([0.0, 0.0, STAIR_FOOT], [0.0, top, last[0] / 2.0]);
     let (a, b, c, d) = ([-w, foot[1], foot[2]], [w, foot[1], foot[2]], [w, head[1], head[2]], [-w, head[1], head[2]]);
-    mb.quad_uv(MARBLE, a, b, c, d, outward(a, b, c, [0.0, -10.0, 0.0]), [[0.0, 0.0], [2.0, 0.0], [2.0, -8.0], [0.0, -8.0]]);
+    mb.quad_uv(
+        MARBLE,
+        a,
+        b,
+        c,
+        d,
+        outward(a, b, c, [0.0, -10.0, 0.0]),
+        [[0.0, 0.0], [2.0, 0.0], [2.0, -8.0], [0.0, -8.0]],
+    );
     for sx in [1.0, -1.0] {
         let x = sx * (w + 0.3);
         let (lo, hi) = ([x, 0.0, foot[2]], [x, top + 1.0, head[2]]);
@@ -105,9 +116,7 @@ pub fn palace() -> MeshBuilder {
     }
     translated(&mut mb, 0.0, top, 0.0, |mb| {
         hall(mb, DRESSED, 0.0, 0.0, KEEP, KEEP, -3.0, KEEP_H, 0.2);
-        translated(mb, 0.0, KEEP_H - 1.2, 0.0, |mb| {
-            mb.box_(GOLD, [0.0, 0.6, 0.0], [KEEP + 0.6, 1.2, KEEP + 0.6], 0.5)
-        });
+        translated(mb, 0.0, KEEP_H - 1.2, 0.0, |mb| mb.box_(GOLD, [0.0, 0.6, 0.0], [KEEP + 0.6, 1.2, KEEP + 0.6], 0.5));
         let [ww, wd, wh] = WING;
         for s in [1.0, -1.0] {
             hall(mb, DRESSED, s * (k + ww / 2.0), 0.0, ww, wd, -3.0, wh, 0.2);
@@ -161,7 +170,14 @@ fn span(mb: &mut MeshBuilder, x: f64, za: f64, zb: f64, y: &dyn Fn(f64) -> f64, 
             let (xo, xi) = (x + s * hw, x + s * (hw - 0.6));
             mb.quad(MARBLE, [xo, b0, z0], [xo, b1, z1], [xo, y1 + ph, z1], [xo, y0 + ph, z0], [s, 0.0, 0.0]);
             mb.quad(MARBLE, [xi, y0, z0], [xi, y1, z1], [xi, y1 + ph, z1], [xi, y0 + ph, z0], [-s, 0.0, 0.0]);
-            mb.quad(MARBLE, [xi, y0 + ph, z0], [xi, y1 + ph, z1], [xo, y1 + ph, z1], [xo, y0 + ph, z0], [0.0, 1.0, 0.0]);
+            mb.quad(
+                MARBLE,
+                [xi, y0 + ph, z0],
+                [xi, y1 + ph, z1],
+                [xo, y1 + ph, z1],
+                [xo, y0 + ph, z0],
+                [0.0, 1.0, 0.0],
+            );
         }
     }
 }
@@ -182,7 +198,14 @@ pub fn bridges() -> MeshBuilder {
             span(&mut mb, x, zs, ze, &|z| ABUT_FOOT + ((0.3 - ABUT_FOOT) * (z - zs)) / (ze - zs), 1, None, -2.0);
             // Math.sign: zs never equals ze.
             let out = [0.0, 0.0, (zs - ze).signum()];
-            mb.quad(BRIDGE, [x - hw, -2.0, zs], [x + hw, -2.0, zs], [x + hw, ABUT_FOOT, zs], [x - hw, ABUT_FOOT, zs], out);
+            mb.quad(
+                BRIDGE,
+                [x - hw, -2.0, zs],
+                [x + hw, -2.0, zs],
+                [x + hw, ABUT_FOOT, zs],
+                [x - hw, ABUT_FOOT, zs],
+                out,
+            );
             for s in [1.0, -1.0] {
                 mb.quad(
                     MARBLE,
@@ -194,9 +217,14 @@ pub fn bridges() -> MeshBuilder {
                 );
             }
             let under = 0.3 - 1.2;
-            mb.quad(BRIDGE, [x - hw, -2.0, ze], [x + hw, -2.0, ze], [x + hw, under, ze], [x - hw, under, ze], [
-                0.0, 0.0, -out[2],
-            ]);
+            mb.quad(
+                BRIDGE,
+                [x - hw, -2.0, ze],
+                [x + hw, -2.0, ze],
+                [x + hw, under, ze],
+                [x - hw, under, ze],
+                [0.0, 0.0, -out[2]],
+            );
         }
     }
     mb

@@ -4,6 +4,7 @@ import './_worldpins.mjs';
 import { f64s } from './_mesh.mjs';
 
 const D = await import('../../../src/world/dreadSky.js');
+const { thunderOf } = await import('../../../src/systems/distantStorms.js');
 
 const COLOURS = [[0, 0, 0], [1, 1, 1], [0.2, 0.5, 0.9], [0.9, 0.3, 0.1], [0.4, 0.4, 0.4], [0.05, 0.1, 0.02]];
 const WEIGHTS = [0, 0.25, 0.5, 1, 1.5, -1, NaN];
@@ -44,6 +45,7 @@ export default async function () {
     strikes,
     storm: storm(undefined, null),
     stormRing: storm({ salt: 7, near: 50, split: 200, far: 600 }, [500, 0, 500]),
-    glow: f64s([D.dreadCloudGlow([{ color: D.DREAD_BOLT_COLOR, bright: 0.4 }, { color: D.DREAD_BOLT_COLOR, bright: 1.6 }]), D.dreadCloudGlow([])]),
+    thunder: f64s([0, 3999, 4000, 24999, 25000, -5].flatMap((d) => { const t = thunderOf(d); return t ? [t.delay, t.volume, t.clip] : [-1]; })),
+    glow: f64s([D.dreadCloudGlow([{ color: D.DREAD_BOLT_COLOR, bright: 0.4 }, { color: [1, 1, 1], bright: 3 }, { color: D.DREAD_BOLT_COLOR, bright: 1.6 }]), D.dreadCloudGlow([])]),
   };
 }

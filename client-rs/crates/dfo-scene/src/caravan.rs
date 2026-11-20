@@ -139,9 +139,12 @@ pub fn caravan_room_model(records: Option<[u32; 5]>) -> ModelMesh {
     let (x, f, e, zr, zf) = (r.half_x, r.floor_y, r.eaves_y, r.rear_z, r.front_z);
     let (mut floor, mut side, mut ceiling, mut rear, mut front) =
         (Group::default(), Group::default(), Group::default(), Group::default(), Group::default());
-    floor.poly(&[[-x, f, zr], [x, f, zr], [x, f, zf], [-x, f, zf]], [0.0, 1.0, 0.0], &|_, p| {
-        planar_uv(p, [0.0, 1.0, 0.0], TILE_ROOM_FLOOR)
-    }, None);
+    floor.poly(
+        &[[-x, f, zr], [x, f, zr], [x, f, zf], [-x, f, zf]],
+        [0.0, 1.0, 0.0],
+        &|_, p| planar_uv(p, [0.0, 1.0, 0.0], TILE_ROOM_FLOOR),
+        None,
+    );
     let (right, left) = (side_uv([1.0, 0.0, 0.0]), side_uv([-1.0, 0.0, 0.0]));
     side.poly(&[[x, f, zr], [x, f, zf], [x, e, zf], [x, e, zr]], [-1.0, 0.0, 0.0], &|_, p| right(p), None);
     side.poly(&[[-x, f, zr], [-x, f, zf], [-x, e, zf], [-x, e, zr]], [1.0, 0.0, 0.0], &|_, p| left(p), None);
@@ -180,7 +183,12 @@ pub fn caravan_room_model(records: Option<[u32; 5]>) -> ModelMesh {
         out.normals.extend(g.n.iter().map(|&v| v as f32));
         out.uvs.extend(g.uv.iter().map(|&v| v as f32));
         out.indices.extend(g.i.iter().map(|i| base + i));
-        out.draws.push(SubMeshDraw { archive: WAGON_ARCHIVE, record, start_index: start, index_count: g.i.len() as u32 });
+        out.draws.push(SubMeshDraw {
+            archive: WAGON_ARCHIVE,
+            record,
+            start_index: start,
+            index_count: g.i.len() as u32,
+        });
     }
     out
 }

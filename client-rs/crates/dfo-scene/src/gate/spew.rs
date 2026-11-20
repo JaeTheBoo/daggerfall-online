@@ -2,6 +2,9 @@
 //! falling and bouncing with the thrown torch's own physics (droppedTorches.js stepProjectile) until it rests. The
 //! server says what drops; this only draws the throw.
 
+// `!(a > b)` as the JS's: a NaN reads as the comparison's false.
+#![allow(clippy::neg_cmp_op_on_partial_ord)]
+
 use crate::makers::js::{cos, sin};
 use crate::mesh::js_hypot as hypot;
 
@@ -143,7 +146,8 @@ pub fn step_spew(p: &mut Piece, ray: &dyn Fn(V3, V3, f64) -> Hit) -> Flight {
 /// flySpew: `dt` seconds of the fixed clock; Bounce if it bounced, Rest if it came to rest, else Fly.
 pub fn fly_spew(p: &mut Piece, dt: f64, ray: &dyn Fn(V3, V3, f64) -> Hit) -> Flight {
     let mut what = Flight::Fly;
-    p.acc += 0f64.max(dt);
+    // Math.max(0, NaN) is NaN: the clock stops, as the JS's does
+    p.acc += if dt.is_nan() { dt } else { 0f64.max(dt) };
     while p.acc >= PROJECTILE_FIXED_DT && !p.rest {
         p.acc -= PROJECTILE_FIXED_DT;
         match step_spew(p, ray) {

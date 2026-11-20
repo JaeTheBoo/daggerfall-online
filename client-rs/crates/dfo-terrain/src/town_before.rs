@@ -36,7 +36,8 @@ pub fn town_ground_mask_before(shape: &[u8], ground: &[f32], h_dim: usize) -> Ve
 /// past its margin kept, every sample faded out in the pixel's last four. Answers the height, or None on no dry ground.
 pub fn blend_shaped_before(samples: &mut [f32], shape: &[u8], ground: &[f32], h_dim: usize) -> Option<f32> {
     let mask = town_ground_mask_before(shape, ground, h_dim);
-    let on = |x: i64, y: i64| x >= 0 && y >= 0 && x < D as i64 && y < D as i64 && mask[(x + y * D as i64) as usize] == 1;
+    let on =
+        |x: i64, y: i64| x >= 0 && y >= 0 && x < D as i64 && y < D as i64 && mask[(x + y * D as i64) as usize] == 1;
     let mut inside = vec![0u8; h_dim * h_dim];
     for y in 0..h_dim {
         for x in 0..h_dim {

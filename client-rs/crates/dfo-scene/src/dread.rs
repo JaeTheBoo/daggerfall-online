@@ -2,6 +2,9 @@
 //! includes, generated from the same stops), its weight's fade on this client, and the red storm's strikes, read off
 //! the shared clock so every client sees the same seconds. The server says when the dread is on; this only draws it.
 
+// `!(a > b)` as the JS's: a NaN reads as the comparison's false.
+#![allow(clippy::neg_cmp_op_on_partial_ord)]
+
 use crate::makers::js::{cos, hypot, sin, PI};
 
 /// The live event this draws (net/wire.js LIVE_EVENTS).
@@ -161,6 +164,10 @@ pub fn seeded_rng(seed: u32) -> impl FnMut() -> f64 {
 
 /// distantStorms.js thunderOf: (delay seconds, volume, clip), or None past hearing.
 pub fn thunder_of(distance: f64) -> Option<(f64, f64, u32)> {
+    // Math.max(0, NaN) is NaN in the JS: no hearing distance, the roll's clip
+    if distance.is_nan() {
+        return Some((f64::NAN, f64::NAN, CLIP_ROLL));
+    }
     let d = 0f64.max(distance);
     if d >= THUNDER_AUDIBLE_M {
         return None;
@@ -216,11 +223,8 @@ pub fn dread_strikes(from_ms: f64, to_ms: f64, w: f64, ring: Ring) -> Vec<Strike
             continue;
         }
         let near = r() < ring.near_share;
-        let distance = if near {
-            ring.near + (ring.split - ring.near) * r()
-        } else {
-            ring.split + (ring.far - ring.split) * r()
-        };
+        let distance =
+            if near { ring.near + (ring.split - ring.near) * r() } else { ring.split + (ring.far - ring.split) * r() };
         let bearing = r() * 2.0 * PI;
         let ground = r() < DREAD_CG_SHARE;
         out.push(Strike { at_ms, seed, bearing, distance, ground, strength: 0.8 + 0.2 * r() });
@@ -262,7 +266,13 @@ impl DreadStorm {
     }
     /// The strikes fired since the last tick round `centre` (else the eye), and the thunder due now. The first tick
     /// fires nothing; a clock that went back starts again from now.
-    pub fn tick(&mut self, shared_ms: f64, eye: [f64; 3], weight: f64, centre: Option<[f64; 3]>) -> (Vec<Bolt>, Vec<Sound>) {
+    pub fn tick(
+        &mut self,
+        shared_ms: f64,
+        eye: [f64; 3],
+        weight: f64,
+        centre: Option<[f64; 3]>,
+    ) -> (Vec<Bolt>, Vec<Sound>) {
         let (mut strikes, mut sounds) = (Vec::new(), Vec::new());
         if self.last_ms.is_some_and(|l| shared_ms < l) {
             self.last_ms = None;
@@ -297,8 +307,9 @@ impl DreadStorm {
     }
 }
 
-/// dreadCloudGlow: the deck's glow from the burning dread strikes (each bolt's brightness).
-pub fn dread_cloud_glow(dread_bolt_brights: &[f64]) -> f64 {
-    let best = dread_bolt_brights.iter().fold(0f64, |b, &v| if v > b { v } else { b });
+/// dreadCloudGlow: the deck's glow from the burning bolts, each (is it the dread's, its brightness); a storm's own
+/// bolts light nothing.
+pub fn dread_cloud_glow(bolts: &[(bool, f64)]) -> f64 {
+    let best = bolts.iter().filter(|b| b.0).fold(0f64, |m, &(_, v)| if v > m { v } else { m });
     DREAD_CLOUD_GLOW * 1f64.min(best)
 }
