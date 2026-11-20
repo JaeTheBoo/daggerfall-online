@@ -45,12 +45,10 @@ fn extras_match_js() {
                 a[0].as_array().unwrap().iter().map(|b| Aabb { min: v3(&b[0]), max: v3(&b[1]) }).collect();
             json!(static_buildings_has_hit(&boxes, v3(&a[1])))
         }
-        "castleSeated" => {
-            castle_seated(f(&a[0]) as u32, f(&a[1]) as u32).map_or(Value::Null, |(id, mag, snd, look)| {
-                let (arch, rec) = look.unwrap_or((183, 1));
-                json!([id, id, mag, snd, [arch, rec]])
-            })
-        }
+        "castleSeated" => castle_seated(f(&a[0]) as u32, f(&a[1]) as u32).map_or(Value::Null, |s| {
+            let (arch, rec) = s.flat.unwrap_or((183, 1));
+            json!([s.faction, s.faction, s.magnitude, s.sound_index, [arch, rec]])
+        }),
         "pastBayPlaces" => {
             let mut pb = PastBayPlaces::new();
             let out: Vec<Value> = a[0]
