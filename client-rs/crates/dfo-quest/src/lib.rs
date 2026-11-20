@@ -1,0 +1,380 @@
+//! The quest engine the client runs: the port of `src/systems/quest` (DFU's QuestMachine, with DFO's changes).
+//!
+//! A quest is a script (`vendor/dfu-quests/Quests/*.txt`): a QRC section of messages and a QBN section of resources
+//! (clocks, items, people, foes, places) and tasks, each task a list of actions. [`Machine`] reads scripts
+//! ([`parser`]), runs them one tick at a time and ends them. Everything the engine needs from the game - the player,
+//! the map, the pack, the screen - it asks through [`World`]; the default answers are the headless ones, the answers
+//! the JS engine gets with no world bound. Its dice come through [`Dice`], each draw named by the part that asks.
+//!
+//! The server decides what a quest gives and takes online (`src/net/realm/questBook.js`); the client runs the script
+//! and shows its steps. The points where this engine still decides a reward or a spawn on its own are listed in the
+//! crate's report as CLIENT-DECIDES.
+
+pub mod action;
+pub mod machine;
+pub mod message;
+pub mod parser;
+pub mod quest;
+pub(crate) mod regexes;
+pub mod resource;
+pub mod table;
+pub mod text;
+
+pub use machine::Machine;
+pub use message::{Formatting, Message, Token};
+pub use quest::{Quest, Task, TaskType};
+pub use table::QuestTables;
+pub use text::{QResult, QuestError, Symbol};
+
+/// The engine's dice: a uniform draw in [0, 1). `site` names the part that asks (`message.getTextTokens`,
+/// `place._range`, `actions.update`, `clock.fromRange`, `item._createGold`, `place.setResource`), as the JS
+/// fixture tags its draws.
+pub trait Dice {
+    /// One draw.
+    fn draw(&mut self, site: &str) -> f64;
+}
+
+/// The player's standing in a guild, for the gold reward (`getGuild`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Guild {
+    /// The player's rank, 0 and up.
+    pub rank: i32,
+    /// The guild's power.
+    pub power: i32,
+    /// The player is not a member.
+    pub is_non_member: bool,
+    /// The Fighters Guild, whose reward grows with rank.
+    pub fighters_guild: bool,
+}
+
+/// How a skill lesson (`train pc`) went.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Lesson {
+    /// No player to teach.
+    NoPlayer,
+    /// The home gave the lesson.
+    ThroughHome,
+    /// The lesson is the client's to give: the engine draws its size and hands it to [`World::tally_skill`].
+    Local,
+}
+
+/// The game around the quests. Every method has the headless answer as its default, so a host binds what it has.
+/// `uid` is the asking quest's; `symbol` a resource's inner name.
+#[allow(unused_variables)]
+pub trait World {
+    // ---- time ----
+    /// The character's clock in game seconds (`nowSeconds`): countdowns and spawn timers run on it.
+    fn now_seconds(&self) -> f64 {
+        0.0
+    }
+    /// The sky's clock (`skySeconds`): the hour and season a trigger reads.
+    fn sky_seconds(&self) -> f64 {
+        self.now_seconds()
+    }
+    /// The event clock (`worldSeconds`): the journal's dates.
+    fn world_seconds(&self) -> f64 {
+        self.now_seconds()
+    }
+    /// The game seconds of a trip to a quest Place (`place` is its symbol) or, with `None`, to the quest's farthest
+    /// site; `home` asks for the way back to the questor as well. `None`: not known yet.
+    fn quest_travel_seconds(&mut self, uid: u64, place: Option<&str>, home: bool) -> Option<i64> {
+        None
+    }
+    /// Raises time by a lesson's hours.
+    fn raise_time(&mut self, seconds: i64) {}
+
+    // ---- the player ----
+    /// The player's level.
+    fn player_level(&self) -> i32 {
+        0
+    }
+    /// The player's standing in a guild, `None` where the faction is no guild.
+    fn guild(&self, faction_id: i32) -> Option<Guild> {
+        None
+    }
+    /// The region's price adjustment.
+    fn region_price_adjustment(&self) -> i32 {
+        0
+    }
+    /// A skill's live value (`SKILLS` order), `None` without a player.
+    fn skill(&self, skill: i32) -> Option<i32> {
+        None
+    }
+    /// A stat's live value by name (`strength` ...), `None` without a player.
+    fn stat(&self, name: &str) -> Option<i32> {
+        None
+    }
+    /// The faction's reputation.
+    fn reputation(&self, faction_id: i32) -> i32 {
+        0
+    }
+    /// The faction's record as the world knows it (`getFactionData`): its reputation, `None` where there is none.
+    fn faction_reputation(&self, faction_id: i32) -> Option<i32> {
+        None
+    }
+    /// Gold pieces in the pack.
+    fn gold_pieces(&self) -> i64 {
+        0
+    }
+    /// Gold in the pack and the bank.
+    fn total_gold(&self) -> i64 {
+        0
+    }
+    /// The player's lesson in a skill.
+    fn train_skill(&mut self, skill: i32) -> Lesson {
+        Lesson::NoPlayer
+    }
+    /// A local lesson's tally: `base` (10 to 20) before the skill's advancement multiplier.
+    fn tally_skill(&mut self, skill: i32, base: i32) {}
+
+    // ---- where the player is ----
+    /// The player stands at the quest's Place `symbol` (`isPlayerHere`).
+    fn player_at_place(&self, uid: u64, symbol: &str) -> bool {
+        false
+    }
+    /// Inside a building of a Quests-Places building type (`isPlayerAtBuildingType`).
+    fn player_at_building_type(&self, p2: i64, p3: i64) -> bool {
+        false
+    }
+    /// Inside a dungeon of a Quests-Places dungeon type (`isPlayerAtDungeonType`).
+    fn player_at_dungeon_type(&self, p2: i64) -> bool {
+        false
+    }
+    /// Inside a location's rectangle.
+    fn player_in_location_rect(&self) -> bool {
+        false
+    }
+    /// The current location's type, once it is loaded.
+    fn current_location_type(&self) -> Option<i32> {
+        None
+    }
+    /// In a town (a reward waits for one).
+    fn is_player_in_town(&self) -> bool {
+        false
+    }
+    /// The weather's key (`sunny` ...).
+    fn current_weather(&self) -> Option<String> {
+        None
+    }
+    /// The climate index (223 ...).
+    fn current_climate(&self) -> Option<i32> {
+        None
+    }
+    /// The last NPC the player clicked, as its faction id and an identity the host compares.
+    fn last_npc_clicked(&self) -> Option<(i32, u64)> {
+        None
+    }
+    /// The quest persons of a faction now placed in the world (`activeFactionPersons`).
+    fn active_faction_persons(&self, faction_id: i32) -> usize {
+        0
+    }
+
+    // ---- the screen ----
+    /// A script asked for message `id` (`showMessagePopup`); `variant` is the variant drawn, `None` where the quest
+    /// has no such message.
+    fn message_shown(
+        &mut self,
+        uid: u64,
+        id: i32,
+        immediate: bool,
+        once: bool,
+        variant: Option<usize>,
+    ) {
+    }
+    /// Shows a popup: one box of a message's tokens, macros unexpanded.
+    fn show_popup(&mut self, uid: u64, tokens: &[Token]) {}
+    /// Shows a yes/no prompt; `false`: no box was shown, the prompt is spent at once. The answer comes back through
+    /// [`Machine::answer_prompt`] with the same `task` and `index`.
+    fn show_prompt(&mut self, uid: u64, message_id: i32, task: &str, index: usize) -> bool {
+        false
+    }
+    /// Shows a prompt of several buttons; `false`: no box was shown. The button comes back as a prompt's answer.
+    fn show_prompt_multi(
+        &mut self,
+        uid: u64,
+        message_id: i32,
+        buttons: &[i32],
+        task: &str,
+        index: usize,
+    ) -> bool {
+        false
+    }
+    /// A line on the HUD.
+    fn add_hud_text(&mut self, text: &str) {}
+    /// The world keeps journal notes (`journal note` draws its message's variant only then).
+    fn takes_notes(&self) -> bool {
+        false
+    }
+    /// A message's tokens as a journal note.
+    fn add_note_tokens(&mut self, tokens: &[Token]) {}
+    /// Plays a video (`ANIM0013.VID`).
+    fn play_video(&mut self, name: &str) {}
+    /// Plays a sound; `true` when it played.
+    fn play_sound(&mut self, sound_id: i32) -> bool {
+        false
+    }
+    /// Plays a song (`02.HMI`).
+    fn play_song(&mut self, record: &str) {}
+    /// A face on the HUD's escort row.
+    fn add_face(&mut self, uid: u64, symbol: &str) {}
+    /// A face off the escort row.
+    fn drop_face(&mut self, uid: u64, symbol: &str) {}
+
+    // ---- talk ----
+    /// A talk topic linked (`dialog link`): `kind` 1 place, 2 person, 3 thing.
+    fn dialog_link(&mut self, uid: u64, a: &str, kind_a: i32, b: Option<(&str, i32)>) {}
+    /// A talk topic added (`add dialog`).
+    fn add_dialog(&mut self, uid: u64, symbol: &str, kind: i32) {}
+    /// A talk topic a popup's words named (`_symbol_`); the JS engine passes its kind by name.
+    fn reveal_dialog(&mut self, uid: u64, symbol: &str, kind: i32) {
+        self.add_dialog(uid, symbol, kind);
+    }
+    /// A rumour from the quest (`rumor mill`): its message, `None` where the quest has none.
+    fn add_quest_rumor(&mut self, uid: u64, message_id: Option<i32>) {}
+    /// The quest's ending rumour.
+    fn add_progress_rumor(&mut self, uid: u64, message_id: i32) {}
+    /// The questor's word after the quest.
+    fn add_questor_post_message(&mut self, uid: u64, message_id: i32) {}
+    /// The ending rumours go.
+    fn remove_progress_rumors(&mut self, uid: u64) {}
+    /// The questor's word goes.
+    fn remove_questor_post_message(&mut self, uid: u64) {}
+    /// The quest's rumours go.
+    fn remove_quest_rumors(&mut self, uid: u64) {}
+    /// The quest's talk topics go.
+    fn remove_quest_info_topics(&mut self, uid: u64) {}
+    /// The finished quest's journal pages.
+    fn add_finished_quest(&mut self, uid: u64, message_ids: &[i32]) {}
+    /// A Place's building leaves the map when the quest ends.
+    fn undiscover_building(&mut self, building_key: i64, name: Option<&str>) {}
+    /// A Place's location shows on the map (`reveal`); `read_map` adds the journal's "studied a map" note.
+    fn discover_location(&mut self, uid: u64, symbol: &str, read_map: bool) {}
+
+    // ---- rewards and the pack ----
+    /// Reputation changes (`propagate` to allied factions).
+    fn change_reputation(&mut self, faction_id: i32, amount: i32, propagate: bool) {}
+    /// Legal reputation changes.
+    fn change_legal_rep(&mut self, amount: i32) {}
+    /// Gold to the player.
+    fn add_gold(&mut self, amount: i32) {}
+    /// Gold from the pack and the bank.
+    fn deduct_gold(&mut self, amount: i32) {}
+    /// Gold pieces from the pack.
+    fn deduct_gold_pieces(&mut self, amount: i32) {}
+    /// A quest item into the pack (`front`: at the top).
+    fn give_item_to_player(&mut self, uid: u64, symbol: &str, front: bool) {}
+    /// A quest item out of the pack.
+    fn remove_item_from_player(&mut self, uid: u64, symbol: &str) {}
+    /// The pack holds the quest item.
+    fn player_has_item(&self, uid: u64, symbol: &str) -> bool {
+        false
+    }
+    /// The player carries the quest item (`toting`).
+    fn carries_quest_item(&self, uid: u64, symbol: &str) -> bool {
+        false
+    }
+    /// The quest lets go of an item: it is the player's now.
+    fn release_quest_item(&mut self, uid: u64, symbol: &str) {}
+    /// Held copies of the item stay when the quest ends.
+    fn make_held_items_permanent(&mut self, uid: u64, symbol: &str) {}
+    /// The reward window offers the item.
+    fn offer_reward(&mut self, uid: u64, symbol: &str) {}
+    /// A reward was paid (`None`: nothing).
+    fn quest_reward(&mut self, uid: u64, symbol: Option<&str>) {}
+
+    // ---- the body and the law ----
+    /// A disease (Quests-Diseases id).
+    fn make_pc_diseased(&mut self, disease: i32) {}
+    /// A disease cured.
+    fn cure_disease(&mut self, disease: i32) {}
+    /// Vampirism cured.
+    fn end_vampirism(&mut self) {}
+    /// Lycanthropy cured.
+    fn end_lycanthropy(&mut self) {}
+    /// The player's crime.
+    fn set_player_crime(&mut self, crime: i32) {}
+    /// Guards come.
+    fn spawn_city_guards(&mut self, immediate: bool) {}
+    /// Enemies turn hostile.
+    fn make_enemies_hostile(&mut self) {}
+    /// Enemies go.
+    fn clear_enemies(&mut self) {}
+
+    // ---- foes and the world's layout ----
+    /// The world can make foes (`createFoeGameObjects`); without one `create foe` waits.
+    fn spawns_foes(&self) -> bool {
+        false
+    }
+    /// The world keeps this foe off for now (`foeKeptOff`).
+    fn foe_kept_off(&self, uid: u64, symbol: &str) -> bool {
+        false
+    }
+    /// Makes `count` instances of a foe, waiting to be placed; `false` if it could not.
+    fn create_foes(&mut self, uid: u64, symbol: &str, count: i32) -> bool {
+        false
+    }
+    /// Places the `index`th made instance near the player; `false`: not yet.
+    fn try_place_foe(&mut self, uid: u64, symbol: &str, index: usize) -> bool {
+        false
+    }
+    /// An encounter began.
+    fn raise_encounter(&mut self) {}
+    /// Sets the foe's instances' infighting; answers how many there were.
+    fn set_foe_infighting(&mut self, uid: u64, symbol: &str, attackable: bool) -> usize {
+        0
+    }
+    /// Sets the foe's instances' team (`MOBILE_TEAMS` index); answers how many there were.
+    fn set_foe_team(&mut self, uid: u64, symbol: &str, team: i32) -> usize {
+        0
+    }
+    /// The player is respawning (a teleport waits).
+    fn is_respawning(&self) -> bool {
+        false
+    }
+    /// Moves the player to the Place's site; `false` if it could not.
+    fn respawn_player_at_site(&mut self, uid: u64, symbol: &str) -> bool {
+        false
+    }
+    /// Puts the respawned player at the Place's spawn marker.
+    fn set_player_at_marker(&mut self, uid: u64, symbol: &str, marker: usize) {}
+    /// A world variant (`worldupdate`): `kind`, region, location index, location name, block, record, variant.
+    #[allow(clippy::too_many_arguments)]
+    fn world_update(
+        &mut self,
+        kind: &str,
+        region: i32,
+        location: i32,
+        name: &str,
+        block: &str,
+        record: i32,
+        variant: &str,
+    ) {
+    }
+    /// The classic spell's effects, `None` where the world has no spell book.
+    fn classic_spell_effects(&self, spell_id: i32) -> Option<serde_json::Value> {
+        None
+    }
+    /// The readied spell has every effect of the classic spell (`spellHasMatchForClassicEffect`).
+    fn ready_spell_matches(&self, ready: &ReadySpell, effects: &serde_json::Value) -> bool {
+        false
+    }
+
+    // ---- other quests ----
+    /// A quest's script by name (`getQuestSourceLines`), for `start quest` and `run quest`.
+    fn quest_source(&mut self, name: &str) -> Option<Vec<String>> {
+        None
+    }
+}
+
+/// A spell the player readied, for `cast X spell do` and `cast X effect do`.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct ReadySpell {
+    /// Its effects' DFU keys (`Levitate` ...).
+    pub effect_keys: Vec<String>,
+}
+
+/// The world with nothing bound.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Headless;
+
+impl World for Headless {}

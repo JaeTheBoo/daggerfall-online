@@ -16,3 +16,6 @@ The server decides, the client displays: this client sends intents and shows the
     cd client-rs
     node conformance/run-all.mjs   # writes conformance/fixtures from the JS
     cargo test
+
+- `crates/dfo-quest`: the quest engine (QBN/QRC scripts, tasks, actions, clocks, journal), matched to the JS on
+  every vendored quest.
