@@ -1,0 +1,15 @@
+[package]
+name = "dfo-ui-social"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The DFO Online screens past classic Daggerfall: chat, social, party, market, seats, holdings, account and character creation. Drawing and input only; state comes in through traits, presses go out as requests."
+
+[dependencies]
+dfo-ui = { path = "../dfo-ui" }
+dfo-assets = { path = "../dfo-assets" }
+
+[dev-dependencies]
+dfo-render = { path = "../dfo-render" }
+serde_json.workspace = true
+png = "0.18"

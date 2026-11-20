@@ -785,6 +785,41 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-ui-social"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-render",
+ "dfo-ui",
+ "png",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-ui-systems"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-render",
+ "dfo-ui",
+ "png",
+ "serde_json",
+ "tiny-skia",
+]
+
+[[package]]
+name = "dfo-ui-world"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-intent",
+ "dfo-render",
+ "dfo-ui",
+ "png",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-video"
 version = "0.1.0"
 dependencies = [
