@@ -127,7 +127,10 @@ pub enum DoorWord {
 impl DoorWord {
     /// Whether this word shows a panel speaks on this page (`panel()`): a `/tp` follows on only then.
     pub fn marks_panel(&self) -> bool {
-        matches!(self, DoorWord::Hello | DoorWord::Follow(_) | DoorWord::Map(_) | DoorWord::Pilot(_) | DoorWord::Pull(_))
+        matches!(
+            self,
+            DoorWord::Hello | DoorWord::Follow(_) | DoorWord::Map(_) | DoorWord::Pilot(_) | DoorWord::Pull(_)
+        )
     }
 }
 
@@ -151,7 +154,12 @@ pub fn door_word(m: &Value, relink: bool, pilot: bool, pull: bool) -> Option<Doo
         "regions?" => DoorWord::Regions,
         "places?" => DoorWord::Places(m.get("region").cloned().unwrap_or(Value::Null)),
         "here?" => DoorWord::Here,
-        "pilot" if pilot && m.get("on").is_some_and(Value::is_boolean) && m.get("boss").is_none() && m.get("why").is_none() => {
+        "pilot"
+            if pilot
+                && m.get("on").is_some_and(Value::is_boolean)
+                && m.get("boss").is_none()
+                && m.get("why").is_none() =>
+        {
             DoorWord::Pilot(m.clone())
         }
         "pull" if pull => DoorWord::Pull(m.get("sub").and_then(Value::as_str).filter(|s| id_ok(s))?.to_string()),
@@ -242,7 +250,8 @@ impl FollowHook {
             self.close();
             self.target = Some(sub.into());
             let r = hint.and_then(|h| h.get("room")).and_then(Value::as_str);
-            if let Some(r) = r.filter(|r| (1..=ROOM_HINT_MAX).contains(&js_len(r)) && !is_social_room(r) && !is_chat_room(r))
+            if let Some(r) =
+                r.filter(|r| (1..=ROOM_HINT_MAX).contains(&js_len(r)) && !is_social_room(r) && !is_chat_room(r))
             {
                 self.room = Some(r.into());
                 let ly = hint.and_then(|h| h.get("ly")).and_then(Value::as_f64);

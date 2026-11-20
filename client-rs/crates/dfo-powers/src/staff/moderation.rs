@@ -25,8 +25,13 @@ pub fn mute_range_text() -> String {
 /// A moderation line, parsed (`parseModCommand`'s answer).
 #[derive(Clone, Debug, PartialEq)]
 pub enum ModCommand {
-    Mute { name: String, minutes: f64 },
-    Unmute { name: String },
+    Mute {
+        name: String,
+        minutes: f64,
+    },
+    Unmute {
+        name: String,
+    },
     /// A command typed wrong: said, not sent as chat.
     Error(String),
 }

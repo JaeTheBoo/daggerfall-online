@@ -130,9 +130,9 @@ impl BossPilot {
     }
     /// `pilotFoe(f)`: is this foe the boss the pilot steers - its own, standing, of the pilot's event?
     pub fn is_pilot_foe(&self, f: &PilotFoe) -> bool {
-        self.p.as_ref().is_some_and(|p| {
-            !f.puppet && !f.dead && f.raid_key.as_deref() == Some(p.key.as_str()) && f.staff_boss
-        })
+        self.p
+            .as_ref()
+            .is_some_and(|p| !f.puppet && !f.dead && f.raid_key.as_deref() == Some(p.key.as_str()) && f.staff_boss)
     }
     /// `pilotSteer(f, feet, peers, now)`: the boss's frame - the pilot's feet and facing; a fresh click aims it.
     /// Answers what its machines hold this frame, or `None` when it is not the pilot's boss.

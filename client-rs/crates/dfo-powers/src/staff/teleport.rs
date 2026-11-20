@@ -11,7 +11,7 @@ use serde_json::{json, Map, Value};
 
 use super::re;
 use super::rooms::{instance_of, instance_word, private_interior_of};
-use crate::js::{is_safe_integer, js_stringify, js_string, to_uint32};
+use crate::js::{is_safe_integer, js_string, js_stringify, to_uint32};
 
 /// `STAFF_TP_RELAY_MIN`: the first relay that carries a staff teleport.
 pub const STAFF_TP_RELAY_MIN: f64 = 159.0;
@@ -70,8 +70,7 @@ fn world_pixel(v: Option<&Value>) -> bool {
 
 static DUNGEON: LazyLock<Regex> = LazyLock::new(|| re(r"^dungeon:m([1-9][0-9]{0,9})(\.[ms])?(\.c[1-9][0-9]{0,2})?"));
 static INTERIOR: LazyLock<Regex> = LazyLock::new(|| re(r"^interior:m[1-9]"));
-static LAYOUT_PART: LazyLock<Regex> =
-    LazyLock::new(|| re(r"^beautiful-(?:cities|villages)@[0-9]+\.[0-9]+\.[0-9]+$"));
+static LAYOUT_PART: LazyLock<Regex> = LazyLock::new(|| re(r"^beautiful-(?:cities|villages)@[0-9]+\.[0-9]+\.[0-9]+$"));
 
 /// `notePlace(p)`: where a where note puts staff - a destination the TP host loads, or `None` for a note this build
 /// cannot place. Outside with the note's feet it is exact; otherwise `pos` is null and staff stand at the entrance.
@@ -195,7 +194,12 @@ pub fn staff_destination_key(d: &Value) -> String {
         Some("interior") => {
             let cabin = d.get("sailingCabin").filter(|c| truthy(c));
             let ident = match cabin {
-                Some(c) => json!([undef(c.get("uid")), undef(c.get("hull")), undef(c.get("origin")), undef(d.get("cabinOwner"))]),
+                Some(c) => json!([
+                    undef(c.get("uid")),
+                    undef(c.get("hull")),
+                    undef(c.get("origin")),
+                    undef(d.get("cabinOwner"))
+                ]),
                 None => json!([undef(d.get("door")), staff_layout(d.get("layout"))]),
             };
             format!("{site}:{}:{}:{}", js_stringify(&ident), opt("privateRoom"), opt("ins"))
@@ -295,7 +299,13 @@ impl StaffTeleportClient {
         Self { can_land, ..Self::default() }
     }
 
-    fn request(&mut self, mut frame: Map<String, Value>, ms: f64, now: f64, send: impl FnOnce(&Value) -> bool) -> Result<String, String> {
+    fn request(
+        &mut self,
+        mut frame: Map<String, Value>,
+        ms: f64,
+        now: f64,
+        send: impl FnOnce(&Value) -> bool,
+    ) -> Result<String, String> {
         self.serial += 1;
         let nonce = format!("tp-{}", self.serial);
         if self.pending.is_some() {
@@ -311,7 +321,12 @@ impl StaffTeleportClient {
     }
 
     /// `ask(target)`: `{ name }`, `{ id }` or `{ id, cap: 1 }`. Answers the ask's nonce, or the line refusing it now.
-    pub fn ask(&mut self, target: &Map<String, Value>, now: f64, send: impl FnOnce(&Value) -> bool) -> Result<String, String> {
+    pub fn ask(
+        &mut self,
+        target: &Map<String, Value>,
+        now: f64,
+        send: impl FnOnce(&Value) -> bool,
+    ) -> Result<String, String> {
         let mut frame = Map::new();
         frame.insert("k".into(), json!("ask"));
         frame.extend(target.clone());
@@ -319,7 +334,13 @@ impl StaffTeleportClient {
     }
 
     /// `pull(target, dest)`: bring a player (`{ id }`, `{ acct }` or `{ name }`) to `dest`.
-    pub fn pull(&mut self, target: &Map<String, Value>, dest: &Value, now: f64, send: impl FnOnce(&Value) -> bool) -> Result<String, String> {
+    pub fn pull(
+        &mut self,
+        target: &Map<String, Value>,
+        dest: &Value,
+        now: f64,
+        send: impl FnOnce(&Value) -> bool,
+    ) -> Result<String, String> {
         let mut frame = Map::new();
         frame.insert("k".into(), json!("pull"));
         frame.extend(target.clone());

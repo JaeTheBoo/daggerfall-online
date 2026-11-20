@@ -5,7 +5,7 @@
 //! A send is one report however often it is asked: its `rid` is minted once for the cleaned words and kept until the
 //! service answers. The desk is one account's: another session clears it.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 
 use serde_json::{json, Value};
 
@@ -114,7 +114,8 @@ pub struct ReportDesk {
     pub inbox_more: (bool, bool),
     pub inbox_error: Option<String>,
     pub counts: Counts,
-    pub opened: BTreeMap<String, ReportWhole>,
+    /// The reports opened this sitting, in the order they were opened.
+    pub opened: Vec<(String, ReportWhole)>,
     /// How the last send ended, for whichever pane stands when it answers.
     pub last_send: Option<Value>,
     pub closing: BTreeSet<String>,
@@ -139,7 +140,7 @@ impl Default for ReportDesk {
             inbox_more: (false, false),
             inbox_error: None,
             counts: Counts::default(),
-            opened: BTreeMap::new(),
+            opened: Vec::new(),
             last_send: None,
             closing: BTreeSet::new(),
             secret: None,
@@ -331,28 +332,33 @@ impl ReportDesk {
         Ok(self.call(json!({}), secret, 0))
     }
 
-    /// My list's answer. Answers the next look to make (a coalesced one), or `None` when the look is over.
-    pub fn mine_done(&mut self, call: &DeskCall, r: &Value, secret: Option<&str>) -> Option<DeskCall> {
-        if !self.stale(call, secret) {
-            if !r.get("ok").is_some_and(truthy) {
-                let e = error_of(r);
-                self.refused(&e);
-                self.mine_error = Some(e);
-            } else {
-                let list = r.pointer("/data/reports").and_then(Value::as_array);
-                self.mine = Some(list.into_iter().flatten().filter_map(report_head).collect());
-                self.mine_error = None;
-            }
+    /// My list's answer. Answers the look's end and the next look to make (a coalesced one), or `None` when the
+    /// look is over.
+    pub fn mine_done(&mut self, call: &DeskCall, r: &Value, secret: Option<&str>) -> (Value, Option<DeskCall>) {
+        let out = if self.stale(call, secret) {
+            fail("signed-out")
+        } else if !r.get("ok").is_some_and(truthy) {
+            let e = error_of(r);
+            self.refused(&e);
+            self.mine_error = Some(e.clone());
             self.version += 1;
-        }
+            fail(&e)
+        } else {
+            let list = r.pointer("/data/reports").and_then(Value::as_array);
+            self.mine = Some(list.into_iter().flatten().filter_map(report_head).collect());
+            self.mine_error = None;
+            self.version += 1;
+            json!({ "ok": true })
+        };
         if self.mine_again {
             self.mine_again = false;
-            if let Ok(next) = self.mine_call(secret) {
-                return Some(next);
+            match self.mine_call(secret) {
+                Ok(next) => return (out, Some(next)),
+                Err(e) => return (e, None),
             }
         }
         self.mine_look = false;
-        None
+        (out, None)
     }
 
     /// `loadInbox(which, { more })`: a reader's list, its first page or the next. `which` is `open` unless `closed`.
@@ -388,8 +394,13 @@ impl ReportDesk {
             self.version += 1;
             return (fail(&e), None);
         }
-        let list: Vec<ReportInboxHead> =
-            r.pointer("/data/reports").and_then(Value::as_array).into_iter().flatten().filter_map(report_inbox_head).collect();
+        let list: Vec<ReportInboxHead> = r
+            .pointer("/data/reports")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(report_inbox_head)
+            .collect();
         let slot = if closed { &mut self.inbox.closed } else { &mut self.inbox.open };
         if call.more {
             let mut held = slot.take().unwrap_or_default();
@@ -416,7 +427,7 @@ impl ReportDesk {
 
     /// `open(id)`: a reader's report from this sitting's copy, or the call that fetches it (marking it read).
     pub fn open(&mut self, id: &str, secret: Option<&str>) -> Result<DeskCall, Value> {
-        if let Some(kept) = self.opened.get(id) {
+        if let Some((_, kept)) = self.opened.iter().find(|(k, _)| k == id) {
             return Err(json!({ "ok": true, "report": kept }));
         }
         let Some(secret) = self.io(secret) else { return Err(fail("signed-out")) };
@@ -437,7 +448,8 @@ impl ReportDesk {
         let Some(whole) = r.pointer("/data/report").and_then(report_whole).filter(|w| w.head.head.id == id) else {
             return (fail("server"), None);
         };
-        self.opened.insert(id.into(), whole.clone());
+        self.opened.retain(|(k, _)| k != id);
+        self.opened.push((id.into(), whole.clone()));
         let mut taken = None;
         if let Some(head) = self.inbox.open.as_mut().and_then(|l| l.iter_mut().find(|p| p.head.id == id)) {
             if !head.head.read {
@@ -476,7 +488,7 @@ impl ReportDesk {
             self.close_over(&id);
             return fail(&e);
         }
-        if let Some(kept) = self.opened.get_mut(&id) {
+        if let Some((_, kept)) = self.opened.iter_mut().find(|(k, _)| *k == id) {
             kept.head.head.state = state.clone();
         }
         self.version += 1;

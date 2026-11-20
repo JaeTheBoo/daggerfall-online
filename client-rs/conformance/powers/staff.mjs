@@ -85,7 +85,7 @@ for (const r of items)
       slots[EQUIP_SLOTS.RightHand] = right;
       slots[EQUIP_SLOTS.LeftHand] = left;
       let changed = 0;
-      const line = glow.runGlowCommand({ equipTable: slots }, { word }, () => changed++);
+      const line = glow.runGlowCommand({ equip: { slots } }, { word }, () => changed++);
       add('runGlowCommand', [r, l, word], { line, changed: changed > 0, right: right?.[GLOW_SET_FIELD] ?? null, left: left?.[GLOW_SET_FIELD] ?? null });
     }
 

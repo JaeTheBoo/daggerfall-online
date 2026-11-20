@@ -104,7 +104,8 @@ pub fn private_interior_of(key: &str) -> Option<PrivateRoom> {
 /// wire.js `CHAT_WORLD_ROOM`: the hub's room, the World channel.
 pub const CHAT_WORLD_ROOM: &str = "chat:world";
 const CHAT_LANG_PREFIX: &str = "chat:lang.";
-const CHAT_LANG_CODES: [&str; 15] = ["en", "de", "fr", "es", "pt", "it", "nl", "pl", "ru", "fi", "sv", "tr", "ja", "zh", "ko"];
+const CHAT_LANG_CODES: [&str; 15] =
+    ["en", "de", "fr", "es", "pt", "it", "nl", "pl", "ru", "fi", "sv", "tr", "ja", "zh", "ko"];
 /// hubShards.js `HUB_SHARDS`, wire.js `REGION_SPLIT` and `REGION_SHARDS`, and the regions' count.
 const HUB_SHARDS: u32 = 16;
 const REGION_SPLIT: u32 = 62;

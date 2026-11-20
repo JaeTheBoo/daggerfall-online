@@ -80,7 +80,10 @@ pub enum StaffCommand {
     /// `/tp <place>`: the typed name, at most 64 UTF-16 units.
     TpPlace(String),
     /// `/tp <x> <y>`: a travel-map pixel.
-    TpPixel { px: f64, py: f64 },
+    TpPixel {
+        px: f64,
+        py: f64,
+    },
     /// `/tp @<player>`.
     TpPlayer(String),
     /// `/tpa <player>`: bring that player here.
@@ -95,7 +98,10 @@ pub enum StaffCommand {
     /// `/relay` alone: the settings listed.
     RelayList,
     /// `/relay <k> <v>`; `None` hands the setting back to the Worker's var (`-`).
-    Relay { k: &'static str, v: Option<String> },
+    Relay {
+        k: &'static str,
+        v: Option<String>,
+    },
     /// A line in a shape its command refuses, in words.
     Error(String),
 }

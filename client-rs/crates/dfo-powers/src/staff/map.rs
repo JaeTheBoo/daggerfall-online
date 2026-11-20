@@ -166,7 +166,10 @@ impl StaffMap {
 
     /// `answer()`: the panel's map now; marks past `TRAV_STALE_MS` are dropped. `link_status` the link's own word.
     pub fn answer(&mut self, now: f64, link_status: Option<&str>) -> MapAnswer {
-        self.book.retain(|(_, _, at)| !(now - at > TRAV_STALE_MS));
+        self.book.retain(|(_, _, at)| {
+            // NaN ages stay, as in the JS `!(age > stale)`.
+            (now - at).partial_cmp(&TRAV_STALE_MS) != Some(std::cmp::Ordering::Greater)
+        });
         let list = self
             .book
             .iter()
