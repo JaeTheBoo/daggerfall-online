@@ -9,6 +9,7 @@
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
 pub mod blood;
+pub mod cast;
 pub mod damage;
 pub mod feel;
 pub mod gun;

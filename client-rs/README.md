@@ -32,3 +32,11 @@ Motor and math: `conformance/math.fixture.mjs` draws V8 Math results; `conforman
 PlayerMotor the way the game server's shadow does and records its state every frame. `crates/dfo-motor` must match both
 bit for bit. For a long random soak: `MOTOR_SOAK=/tmp/soak MOTOR_SOAK_N=400 node conformance/motor.fixture.mjs`, then
 `MOTOR_FIXTURES=/tmp/soak cargo test -p dfo-motor --test motor`.
+
+## dfo-combat
+
+`crates/dfo-combat`: the combat rules the client shows and predicts (the weapon machine and the swing's clock, the
+first-person weapon's view state, spell hands, techniques, two hands, reach and target picking, guns and shafts, blood
+timing, combat feel, the terms a blow carries, and the hit and damage chains the JS client still rolls), each held to the
+JS bit for bit by a `conformance/combat_*.fixture.mjs`. Its fixtures are seeded, written by `node conformance/run-all.mjs`
+and stay out of git. `crates/dfo-combat/README.md` lists the modules and the CLIENT-DECIDES places.

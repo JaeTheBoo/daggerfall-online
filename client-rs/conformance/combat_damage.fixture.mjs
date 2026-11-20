@@ -201,6 +201,8 @@ function blowCases(n, core) {
 }
 
 // ---- the stock core -------------------------------------------------------------------------------------------------
+// run-all.mjs runs every fixture in one process: the overhaul as it was on arrival is put back at the end
+const pcaaoWasOn = F.formulaOverride('calculateAttackDamage') != null;
 P.uninstallPcaao();
 const stock = blowCases(160, 'stock');
 
@@ -363,3 +365,7 @@ write('pcaao.json', pcaao);
 write('ladder.json', ladder);
 write('scalar.json', scalar);
 write('pvp.json', pvp);
+
+// leave the process as it came: the next fixture in run-all.mjs reads the same formulas
+if (pcaaoWasOn) P.installPcaao();
+F.registerAttackResolutionListener('fixture', null);
