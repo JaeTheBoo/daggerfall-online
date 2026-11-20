@@ -1,10 +1,10 @@
 //! Windfall's look on the enhanced lane (scenes/windfallHost.js, render/windfallSway.js, the pure picks of
 //! systems/windfallEffects.js): the eight numbers the flats lean by, the land's anchor that keeps every flat's sway
 //! phase across a floating-origin shift, and which leaves blow. The wind itself (strength, gusts, heading) is
-//! systems/windfall.js's model; the host hands its frame in as [`WindFrame`].
+//! [`windfall_model`](crate::windfall_model)'s (systems/windfall.js); the host hands its frame in as [`WindFrame`].
 //!
-//! shortcut: the gust model (systems/windfall.js), the particle emitters and the wind audio are not ported; port
-//! them with the particle pass that draws the leaves.
+//! shortcut: the particle emitters and the wind audio (systems/windfallEffects.js) are not ported; port them with
+//! the particle pass that draws the leaves.
 
 use crate::weather::Weather;
 

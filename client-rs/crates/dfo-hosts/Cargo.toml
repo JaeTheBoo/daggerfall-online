@@ -11,6 +11,7 @@ dfo-render = { path = "../dfo-render" }
 dfo-mobiles = { path = "../dfo-mobiles" }
 # perlin_noise (world/perlin.js): the camera shake's noise.
 dfo-terrain = { path = "../dfo-terrain" }
+dfo-mw = { path = "../dfo-mw" }
 
 [dev-dependencies]
 serde_json = { workspace = true, features = ["float_roundtrip"] }

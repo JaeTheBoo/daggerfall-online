@@ -650,6 +650,7 @@ version = "0.1.0"
 dependencies = [
  "dfo-intent",
  "dfo-mobiles",
+ "dfo-mw",
  "dfo-render",
  "dfo-terrain",
  "naga",
