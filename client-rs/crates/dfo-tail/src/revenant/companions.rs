@@ -115,10 +115,13 @@ pub fn retinue(g: &Registry) -> Vec<usize> {
         None | Some(Value::Null) if k == "swornAt" => 0.0,
         v => to_number(v),
     };
-    l.sort_by(|&a, &b| {
+    dfo_js::sort_by(&mut l, |&a, &b| {
         let d = key(b, "rank") - key(a, "rank");
-        let d = if d != 0.0 && !d.is_nan() { d } else { key(a, "swornAt") - key(b, "swornAt") };
-        d.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal)
+        if d != 0.0 && !d.is_nan() {
+            d
+        } else {
+            key(a, "swornAt") - key(b, "swornAt")
+        }
     });
     l
 }

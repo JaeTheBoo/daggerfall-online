@@ -1251,11 +1251,7 @@ impl Builder {
                 self.nodes[i].cluster.as_deref() == Some(cluster.as_str()) && self.nodes[i].kind != Kind::Keystone
             })
             .collect();
-        pool.sort_by(|&a, &b| {
-            let da = dist(p_of(&self.nodes[a]), centre);
-            let db = dist(p_of(&self.nodes[b]), centre);
-            da.partial_cmp(&db).unwrap_or(std::cmp::Ordering::Equal)
-        });
+        dfo_js::sort_by(&mut pool, |&a, &b| dist(p_of(&self.nodes[a]), centre) - dist(p_of(&self.nodes[b]), centre));
         for i in pool {
             let m = &self.nodes[i];
             let f = jsmath::atan2(m.x - centre.x, -(m.y - centre.y));

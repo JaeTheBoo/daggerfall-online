@@ -6,6 +6,8 @@ publish.workspace = true
 description = "Client rules for the Firmament's stars, werewolf and vampire forms, mounts, and the in-game staff tools."
 
 [dependencies]
+# Array.prototype.sort as V8 runs it, for the comparators the JS sorts with
+dfo-js = { path = "../dfo-js" }
 dfo-motor = { path = "../dfo-motor" }
 # staff tools: the wire's name and text laws, the region names, the root collation a place list sorts by
 dfo-wire = { path = "../dfo-wire" }

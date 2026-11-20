@@ -6,6 +6,8 @@ publish.workspace = true
 description = "Client rules for the arena, duels, the wild zone, tavern cards and King's Gambit, ported from src/."
 
 [dependencies]
+# Array.prototype.sort as V8 runs it, for the comparators the JS sorts with
+dfo-js = { path = "../dfo-js" }
 serde.workspace = true
 # float_roundtrip: numbers parsed as JS parses them; preserve_order: an object keeps its keys in the JS order. The
 # workspace turns both on through other crates, so this crate is built and tested with them alone too.

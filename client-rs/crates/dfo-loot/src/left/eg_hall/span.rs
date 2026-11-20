@@ -681,7 +681,7 @@ pub fn road_cross(steps: &[SStep], one: bool, v: f64, road: f64, from: f64) -> C
         let last = &pairs[pairs.len() - 1];
         times.push((launch_z(last) - z0) / EG_SPAN_RUN_MPS + waited);
     }
-    times.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut times, |a, b| a - b);
     Cross { fast: times[0], median: times[CROSS_SAMPLES >> 1], n: pairs.len() }
 }
 
@@ -865,7 +865,7 @@ pub fn route_cross(legs: &[Solved], v: f64) -> Cross {
     let mut times: Vec<f64> = (0..CROSS_SAMPLES)
         .map(|k| route_cross_at(legs, (k as f64 * EG_SOLVE_HORIZON_S) / CROSS_SAMPLES as f64, b))
         .collect();
-    times.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut times, |a, b| a - b);
     Cross { fast: times[0], median: times[CROSS_SAMPLES >> 1], n }
 }
 

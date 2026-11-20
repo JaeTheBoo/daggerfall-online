@@ -6,6 +6,8 @@ publish.workspace = true
 description = "The magic rules the client shows: spell costs, the spell maker, prices, casting timing, alchemy and enchanting."
 
 [dependencies]
+# Array.prototype.sort as V8 runs it, for the comparators the JS sorts with
+dfo-js = { path = "../dfo-js" }
 dfo-sheet = { path = "../dfo-sheet" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip"] }

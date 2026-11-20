@@ -39,11 +39,6 @@ pub fn mend_order(a: &Item, b: &Item) -> f64 {
     }
 }
 
-/// `mendOrder` for a sort: a NaN compares equal, as `Array.prototype.sort` keeps such a pair's order.
-pub fn mend_ordering(a: &Item, b: &Item) -> Ordering {
-    mend_order(a, b).partial_cmp(&0.0).unwrap_or(Ordering::Equal)
-}
-
 /// `MEND_SALE_SHARE`: the part of a player's own mending a found piece's sale counts.
 pub const MEND_SALE_SHARE: f64 = 1.0 / 3.0;
 

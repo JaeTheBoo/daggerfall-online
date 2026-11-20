@@ -237,7 +237,7 @@ pub fn raid_lane_groups(places: &[WorldPlace], lane: f64, street: &dyn Fn(&World
             None => by_area.push((p.area, vec![p])),
         }
     }
-    by_area.sort_by(|a, b| a.0.total_cmp(&b.0));
+    dfo_js::sort_by(&mut by_area, |a, b| a.0 - b.0);
     by_area
         .into_iter()
         .map(|(area, mut ps)| {

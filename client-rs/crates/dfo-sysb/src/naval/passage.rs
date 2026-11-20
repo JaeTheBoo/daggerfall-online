@@ -94,11 +94,13 @@ pub fn passage_destinations(
         }
         out.push(Destination { port: i, fare: passage_fare(here, to), bearing: passage_wind(here, to), pixels });
     }
-    out.sort_by(|a, b| {
-        a.pixels
-            .partial_cmp(&b.pixels)
-            .unwrap_or(std::cmp::Ordering::Equal)
-            .then_with(|| locale_cmp(&ports[a.port].name, &ports[b.port].name))
+    dfo_js::sort_by(&mut out, |a, b| {
+        let d = a.pixels - b.pixels;
+        if d != 0.0 && !d.is_nan() {
+            d
+        } else {
+            f64::from(locale_cmp(&ports[a.port].name, &ports[b.port].name) as i8)
+        }
     });
     out
 }

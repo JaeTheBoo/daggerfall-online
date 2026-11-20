@@ -1189,7 +1189,7 @@ pub trait Deck {
 /// `navalDeck.js` `mainLevel`: the median of her deck's cells, 0 for none.
 pub fn main_level(c: &DeckCells) -> f64 {
     let mut ys: Vec<f64> = c.y.iter().copied().filter(|v| !v.is_nan()).collect();
-    ys.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut ys, |a, b| a - b);
     ys.get(ys.len() >> 1).copied().unwrap_or(0.0)
 }
 /// `deckExtentZ`: her deck's fore-and-aft extent `[aft, fore]` at `level` (NaN: every cell), None for no deck.

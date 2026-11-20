@@ -90,8 +90,7 @@ pub fn triangles_to_colliders(positions: &[f64], indices: &[u32], cs: f64, max_s
     }
     let mut out = Vec::new();
     for (key, mut list) in keys.into_iter().zip(lists) {
-        // stable, as V8's sort; y0 is never NaN here (a NaN corner made the normal NaN)
-        list.sort_by(|p, q| p.y0.partial_cmp(&q.y0).unwrap_or(std::cmp::Ordering::Equal));
+        dfo_js::sort_by(&mut list, |p, q| p.y0 - q.y0);
         let mut merged: Vec<Range> = Vec::new();
         for r in list {
             match merged.last_mut() {

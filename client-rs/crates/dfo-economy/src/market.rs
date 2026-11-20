@@ -561,7 +561,7 @@ pub struct PriceRow {
 /// units'. `None` with no sale.
 pub fn median_of(rows: &[PriceRow]) -> Option<f64> {
     let mut sorted: Vec<&PriceRow> = rows.iter().filter(|r| r.units > 0.0 && r.price > 0.0).collect();
-    sorted.sort_by(|a, b| a.price.partial_cmp(&b.price).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut sorted, |a, b| a.price - b.price);
     let n: f64 = sorted.iter().map(|r| r.units).sum();
     if n == 0.0 {
         return None;
@@ -619,10 +619,13 @@ pub fn market_catalogue(mut materials: Vec<Value>) -> Vec<Value> {
         let f = m.get("family").and_then(Value::as_str).unwrap_or("");
         MARKET_FAMILIES.iter().position(|(k, _)| *k == f).map_or(-1.0, |i| i as f64)
     };
-    materials.sort_by(|a, b| {
+    dfo_js::sort_by(&mut materials, |a, b| {
         let d = family(a) - family(b);
-        let d = if d != 0.0 { d } else { number_of(a.get("tier")) - number_of(b.get("tier")) };
-        d.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal)
+        if d != 0.0 {
+            d
+        } else {
+            number_of(a.get("tier")) - number_of(b.get("tier"))
+        }
     });
     materials
 }

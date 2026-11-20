@@ -181,12 +181,12 @@ pub fn bounty_quarry(level: f64, wild: Option<&[(f64, f64)]>) -> Vec<i64> {
     };
     let best = land.iter().map(|&(_, lv)| off(lv)).fold(f64::INFINITY, f64::min);
     let mut near: Vec<(i64, f64)> = land.into_iter().filter(|&(_, lv)| off(lv) == best).collect();
-    near.sort_by(|a, b| {
+    dfo_js::sort_by(&mut near, |a, b| {
         let d = a.1 - b.1;
         if d != 0.0 && !d.is_nan() {
-            d.partial_cmp(&0.0).unwrap()
+            d
         } else {
-            a.0.cmp(&b.0)
+            (a.0 - b.0) as f64
         }
     });
     near.into_iter().map(|(id, _)| id).collect()
@@ -768,14 +768,14 @@ fn board_order(boards: &[BoardBox]) -> Vec<(&Vec<f64>, usize)> {
     let mut o: Vec<(&Vec<f64>, usize)> =
         boards.iter().enumerate().filter_map(|(i, b)| b.as_ref().map(|b| (b, i))).collect();
     let at = |b: &Vec<f64>, k: usize| b.get(k).copied().unwrap_or(f64::NAN);
-    o.sort_by(|(a, _), (b, _)| {
+    dfo_js::sort_by(&mut o, |(a, _), (b, _)| {
         for k in [0, 2, 1] {
             let d = at(a, k) - at(b, k);
             if d != 0.0 && !d.is_nan() {
-                return d.partial_cmp(&0.0).unwrap();
+                return d;
             }
         }
-        std::cmp::Ordering::Equal
+        0.0
     });
     o
 }

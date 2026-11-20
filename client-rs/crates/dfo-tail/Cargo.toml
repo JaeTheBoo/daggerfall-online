@@ -6,6 +6,8 @@ publish.workspace = true
 description = "The long tail's client rules: revenants, Project Legacy, sigils, decor and the yards."
 
 [dependencies]
+# Array.prototype.sort as V8 runs it, for the comparators the JS sorts with
+dfo-js = { path = "../dfo-js" }
 # float_roundtrip: numbers parsed as JS parses them; preserve_order: an object keeps its keys in the JS order.
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 # V8's f64 math (sin, cos, pow, hypot ...) where the JS computes with it

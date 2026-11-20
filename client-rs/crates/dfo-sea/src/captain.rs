@@ -1935,7 +1935,7 @@ impl Captain {
                 }
             }
         }
-        ways.sort_by(|x, y| (x.1 - y.1).partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal));
+        dfo_js::sort_by(&mut ways, |x, y| x.1 - y.1);
         ways.into_iter()
             .map(|w| w.0)
             .find(|p| is_water(p[0], p[2]) && self.leg_clear(*p, goal, is_water) && self.leg_clear(pos, *p, is_water))

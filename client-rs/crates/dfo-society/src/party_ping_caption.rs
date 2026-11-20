@@ -129,8 +129,7 @@ pub fn ping_subject(
             found.push(Subject { name, elite: c.elite, dist: c.dist });
         }
     }
-    // a stable sort by distance, as Array.prototype.sort is
-    found.sort_by(|a, b| a.dist.partial_cmp(&b.dist).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut found, |a, b| a.dist - b.dist);
     found.into_iter().next()
 }
 

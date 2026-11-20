@@ -6,6 +6,8 @@ publish.workspace = true
 description = "The combat rules the client shows and predicts: swing timing, reach, techniques, two hands, guns, combat feel, the swing terms a blow carries."
 
 [dependencies]
+# Array.prototype.sort as V8 runs it, for the comparators the JS sorts with
+dfo-js = { path = "../dfo-js" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip"] }
 dfo-motor = { path = "../dfo-motor" }

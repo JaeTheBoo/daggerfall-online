@@ -160,7 +160,7 @@ pub struct SenseFind {
 }
 
 fn sort_cap(out: &mut Vec<SenseFind>, max: usize) {
-    out.sort_by(|a, b| a.d.partial_cmp(&b.d).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(out, |a, b| a.d - b.d);
     out.truncate(max);
 }
 
@@ -274,7 +274,7 @@ pub fn sense_secrets(
 /// `senseRound(finds, secrets, max)`: one list, a key once, nearest first.
 pub fn sense_round(finds: &[SenseFind], secrets: &[SenseFind], max: usize) -> Vec<SenseFind> {
     let mut all: Vec<SenseFind> = finds.iter().chain(secrets).cloned().collect();
-    all.sort_by(|a, b| a.d.partial_cmp(&b.d).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut all, |a, b| a.d - b.d);
     let mut out: Vec<SenseFind> = Vec::new();
     for f in all {
         if out.iter().any(|o| o.key == f.key) {

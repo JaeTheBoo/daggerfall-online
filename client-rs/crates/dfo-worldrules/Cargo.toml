@@ -6,6 +6,8 @@ publish.workspace = true
 description = "The src/world rules the drawing crates handed back: spawned dungeons, entrances, gates, the sea floor's spawns, interiors, the Abyss's parts and the other rule-only world files."
 
 [dependencies]
+# Array.prototype.sort as V8 runs it, for the comparators the JS sorts with
+dfo-js = { path = "../dfo-js" }
 # V8's ieee754 math (sin, cos, hypot, atan2, fround) so numbers match the JS bit for bit
 dfo-motor = { path = "../dfo-motor" }
 # the world pixel key (TAMRIEL-WIDE)

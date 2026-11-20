@@ -6,6 +6,8 @@ publish.workspace = true
 description = "The living world's people as the client shows them: guild law and ranks, parties and friends, talk's tone and compass, regards, and the automap's model."
 
 [dependencies]
+# Array.prototype.sort as V8 runs it, for the comparators the JS sorts with
+dfo-js = { path = "../dfo-js" }
 dfo-sheet = { path = "../dfo-sheet" }
 serde.workspace = true
 # float_roundtrip and preserve_order: numbers and key order as JS reads them; the workspace turns both on anyway.

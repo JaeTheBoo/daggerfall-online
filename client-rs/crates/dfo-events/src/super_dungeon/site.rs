@@ -119,7 +119,10 @@ pub fn sd_cities(
         }
         rows.push((loc, claim));
     }
-    rows.sort_by(|a, b| claim_order(&a.1, &b.1).then_with(|| a.0.region.total_cmp(&b.0.region)));
+    dfo_js::sort_by(&mut rows, |a, b| match claim_order(&a.1, &b.1) {
+        std::cmp::Ordering::Equal => a.0.region - b.0.region,
+        o => f64::from(o as i8),
+    });
     if r < 0.0 {
         rows.truncate(SD_GREAT_CITIES);
     }
@@ -140,7 +143,7 @@ pub fn sd_theatre_cities<'a>(places: &'a [SdPlace], theatre: f64, r: f64, provin
         }
         rows.push((p, claim));
     }
-    rows.sort_by(|a, b| claim_order(&a.1, &b.1));
+    dfo_js::sort_by(&mut rows, |a, b| f64::from(claim_order(&a.1, &b.1) as i8));
     if r < 0.0 {
         rows.truncate(SD_GREAT_CITIES);
     }
@@ -186,7 +189,7 @@ fn by_town(lists: impl Iterator<Item = (f64, f64)>) -> HashMap<i64, Vec<f64>> {
         m.entry(t as i64).or_default().push(p);
     }
     for l in m.values_mut() {
-        l.sort_by(f64::total_cmp);
+        dfo_js::sort_by(l, |a, b| a - b);
     }
     m
 }

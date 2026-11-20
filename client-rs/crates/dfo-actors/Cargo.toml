@@ -6,6 +6,8 @@ publish.workspace = true
 description = "Foe AI and navigation, points of interest, the player's own rules, character and enemy tables, and the combat rules left over: ported from src/ and held to the JS by conformance/actors.fixture.mjs."
 
 [dependencies]
+# Array.prototype.sort as V8 runs it, for the comparators the JS sorts with
+dfo-js = { path = "../dfo-js" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 dfo-motor = { path = "../dfo-motor" }

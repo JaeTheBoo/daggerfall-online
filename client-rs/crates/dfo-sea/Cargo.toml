@@ -6,6 +6,8 @@ publish.workspace = true
 description = "The sea's client rules: the naval and Come Sail Away wires, the ballistics, the helm and the sea boards."
 
 [dependencies]
+# Array.prototype.sort as V8 runs it, for the comparators the JS sorts with
+dfo-js = { path = "../dfo-js" }
 serde.workspace = true
 # A peer's word must parse to the exact double V8 printed, as JSON.parse does.
 serde_json = { workspace = true, features = ["float_roundtrip"] }

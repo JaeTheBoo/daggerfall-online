@@ -208,7 +208,7 @@ impl<'a> WildGiantField<'a> {
             }
             if self.height_at.is_some() && near.len() >= 8 {
                 let mut hs: Vec<f64> = near.iter().map(|p| self.low(*p)).collect();
-                hs.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+                dfo_js::sort_by(&mut hs, |a, b| a - b);
                 let cut = hs[m::floor((hs.len() - 1) as f64 * WILD_GIANT_LOW_SHARE) as usize];
                 near.retain(|p| self.low(*p) <= cut);
             }

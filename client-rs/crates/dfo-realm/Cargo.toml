@@ -6,6 +6,8 @@ publish.workspace = true
 description = "Client rules for dungeons, Enemy Expansion foes, starts, saves, settings, the realm's homes, Iliac Hand, regions and grammar, ported from src/."
 
 [dependencies]
+# Array.prototype.sort as V8 runs it, for the comparators the JS sorts with
+dfo-js = { path = "../dfo-js" }
 serde.workspace = true
 # float_roundtrip: numbers parsed as JS parses them; preserve_order: an object keeps its keys in the JS order.
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

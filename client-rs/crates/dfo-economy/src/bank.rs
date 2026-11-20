@@ -485,8 +485,13 @@ pub fn call_in_empire_debt(
     let mut out = CallIn { called: 0.0, paid: 0.0, owed: 0.0, unpaid: vec![] };
     let mut loans: Vec<usize> = (0..accounts.len()).filter(|&i| accounts[i].loan_total > 0.0).collect();
     // `y - x || x - y` over positive totals: the largest first, a tie by region
-    loans.sort_by(|&x, &y| {
-        accounts[y].loan_total.partial_cmp(&accounts[x].loan_total).unwrap_or(std::cmp::Ordering::Equal).then(x.cmp(&y))
+    dfo_js::sort_by(&mut loans, |&x, &y| {
+        let d = accounts[y].loan_total - accounts[x].loan_total;
+        if d != 0.0 && !d.is_nan() {
+            d
+        } else {
+            x as f64 - y as f64
+        }
     });
     let kept = calculate_bank_loan_repayment(cap);
     for (n, &r) in loans.iter().enumerate() {

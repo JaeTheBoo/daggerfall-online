@@ -33,12 +33,12 @@ pub fn reachable_end_of(
         .map(|i| (i, from.map_or(0.0, |(fx, fz)| hypot2(marks[i].0 - fx, marks[i].1 - fz))))
         .collect();
     // The JS comparator `b.d - a.d || a.i - b.i`: a NaN or zero difference falls to the list's order.
-    list.sort_by(|a, b| {
+    dfo_js::sort_by(&mut list, |a, b| {
         let c = b.1 - a.1;
         if c != 0.0 && !c.is_nan() {
-            c.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal)
+            c
         } else {
-            a.0.cmp(&b.0)
+            a.0 as f64 - b.0 as f64
         }
     });
     list.into_iter().map(|(i, _)| i).find(|&i| reaches(i))

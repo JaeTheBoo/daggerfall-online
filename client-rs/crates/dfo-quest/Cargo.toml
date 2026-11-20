@@ -6,6 +6,8 @@ publish.workspace = true
 description = "The quest engine the client runs (src/systems/quest): the script reader, tasks, actions, clocks and the journal."
 
 [dependencies]
+# Array.prototype.sort as V8 runs it, for the comparators the JS sorts with
+dfo-js = { path = "../dfo-js" }
 regex = "1"
 serde.workspace = true
 serde_json.workspace = true
