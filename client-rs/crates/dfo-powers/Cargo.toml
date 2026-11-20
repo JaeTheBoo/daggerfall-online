@@ -9,6 +9,9 @@ description = "Client rules for the Firmament's stars, werewolf and vampire form
 dfo-motor = { path = "../dfo-motor" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+dfo-sheet = { path = "../dfo-sheet" }
+dfo-society = { path = "../dfo-society" }
+dfo-travel = { path = "../dfo-travel" }
 
 [dev-dependencies]
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
