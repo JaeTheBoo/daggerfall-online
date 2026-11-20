@@ -74,6 +74,41 @@ pub fn fit(face: &WebFace, text: &str, w: f64) -> String {
     format!("{}...", s.trim_end())
 }
 
+/// `text` broken at spaces into lines no wider than `w` in `face` (a word wider than `w` stands alone).
+pub fn wrap(face: &WebFace, text: &str, w: f64) -> Vec<String> {
+    let mut lines = Vec::new();
+    let mut cur = String::new();
+    for word in text.split_whitespace() {
+        let next = if cur.is_empty() { word.to_string() } else { format!("{cur} {word}") };
+        if face.width(&next) <= w || cur.is_empty() {
+            cur = next;
+        } else {
+            lines.push(std::mem::replace(&mut cur, word.to_string()));
+        }
+    }
+    if !cur.is_empty() {
+        lines.push(cur);
+    }
+    lines
+}
+
+/// A whole number with the en-US thousands commas (`toLocaleString('en-US')`).
+pub fn thousands(n: i64) -> String {
+    let s = n.unsigned_abs().to_string();
+    let mut out = String::new();
+    for (i, ch) in s.chars().enumerate() {
+        if i > 0 && (s.len() - i).is_multiple_of(3) {
+            out.push(',');
+        }
+        out.push(ch);
+    }
+    if n < 0 {
+        format!("-{out}")
+    } else {
+        out
+    }
+}
+
 /// `#rrggbb` (or `#rgb`) with alpha.
 pub fn hex(css: &str, a: f64) -> Rgba {
     let mut c = dfo_ui_enhanced::tones::c(css);
@@ -95,5 +130,9 @@ mod tests {
         assert_eq!(q.len(), 10);
         bordered(&mut q, [0.0, 0.0, 10.0, 10.0], [0.0; 4], [1.0; 4], 2.0);
         assert_eq!(q.len(), 14, "a clear background draws nothing, the four sides do");
+        assert_eq!(
+            (thousands(1234567), thousands(-999), thousands(1000)),
+            ("1,234,567".into(), "-999".into(), "1,000".into())
+        );
     }
 }

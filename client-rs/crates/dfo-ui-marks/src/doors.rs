@@ -260,6 +260,9 @@ pub struct FateOption {
     pub disabled: bool,
 }
 
+/// A fate box option as drawn: its key code, label and option id.
+pub type FateKey = (String, String, Option<String>);
+
 /// `classicFateWindow`: the box's lines and its options (`(key code, label, option id)`; Escape leaves it).
 pub fn classic_fate_box(
     name: &str,
@@ -267,7 +270,7 @@ pub fn classic_fate_box(
     plea: &str,
     speech: bool,
     options: &[FateOption],
-) -> (Vec<String>, Vec<(String, String, Option<String>)>) {
+) -> (Vec<String>, Vec<FateKey>) {
     let plea = if speech { format!("\"{plea}\"") } else { plea.to_string() };
     let raw: Vec<String> = [name.to_string(), sub.to_string(), String::new(), plea, String::new()]
         .into_iter()

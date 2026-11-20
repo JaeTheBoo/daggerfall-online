@@ -160,8 +160,7 @@ pub fn entry_opening(lines: &[String], max: usize) -> String {
         _ => max - 1,
     };
     let mut kept = trim_edge(&first[..take].iter().collect::<String>());
-    loop {
-        let Some(sp) = kept.rfind(char::is_whitespace) else { break };
+    while let Some(sp) = kept.rfind(char::is_whitespace) {
         let last = &kept[sp..].trim_start();
         if SMALL_WORDS.iter().any(|w| w.eq_ignore_ascii_case(last)) {
             kept = trim_edge(&kept[..sp]);
@@ -455,12 +454,13 @@ pub fn quest_map_marks(
     tracked_id: Option<&str>,
     pixel_of: &dyn Fn(&Find) -> Option<(i64, i64)>,
 ) -> Vec<QuestMark> {
+    type Held = (String, Option<f64>, bool, Option<String>, String);
     struct At {
         px: i64,
         py: i64,
         town: String,
         place: String,
-        quests: Vec<(String, Option<f64>, bool, Option<String>, String)>,
+        quests: Vec<Held>,
         tracked: bool,
     }
     let mut by: Vec<At> = Vec::new();

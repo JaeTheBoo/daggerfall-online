@@ -483,7 +483,7 @@ pub fn render_ink(meshes: &[RowMesh], frame: &InkFrame) -> UiImage {
                     let (ox, oy) = (x - sa[0], y - sa[1]);
                     let z = sa[2] + gz.0 * ox + gz.1 * oy;
                     let cell = &mut buf[py * wpx + px];
-                    if !(z < cell.depth as f64) || !(0.0..=1.0).contains(&z) {
+                    if z >= cell.depth as f64 || !(0.0..=1.0).contains(&z) {
                         continue;
                     }
                     frag.w = [0, 1, 2].map(|i| a[i] + g[i].0 * ox + g[i].1 * oy);
@@ -667,7 +667,7 @@ mod tests {
             storeys: vec![],
             focus_y: 0.0,
         };
-        let img = render_ink(&[mesh.clone()], &frame);
+        let img = render_ink(std::slice::from_ref(&mesh), &frame);
         let px = |x: usize, y: usize| &img.rgba[(y * 64 + x) * 4..(y * 64 + x) * 4 + 4];
         assert_eq!(px(2, 2)[3], 0, "off the floor is clear");
         assert!(px(30, 30)[3] > 0, "the floor has a tone");
