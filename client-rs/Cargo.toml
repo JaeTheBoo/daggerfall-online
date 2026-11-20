@@ -13,6 +13,7 @@ members = [
     "crates/dfo-scene",
     "crates/dfo-terrain",
     "crates/dfo-ui",
+    "crates/dfo-ui-enhanced",
     "crates/dfo-ui-social",
     "crates/dfo-ui-systems",
     "crates/dfo-ui-world",
