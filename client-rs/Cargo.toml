@@ -10,3 +10,7 @@ publish = false
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+# dfo-motor: its conformance tests draw tens of millions of math inputs; optimised, they take seconds.
+[profile.dev.package.dfo-motor]
+opt-level = 2
