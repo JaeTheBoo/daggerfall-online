@@ -459,7 +459,8 @@ impl ApplicationHandler for App {
             WindowEvent::MouseWheel { delta, .. } => {
                 let dy = match delta {
                     MouseScrollDelta::LineDelta(_, y) => -y as f64,
-                    MouseScrollDelta::PixelDelta(p) => -p.y,
+                    // A notch is the browser's 40 pixels.
+                    MouseScrollDelta::PixelDelta(p) => -p.y / 40.0,
                 };
                 s.client.wheel(dy);
             }

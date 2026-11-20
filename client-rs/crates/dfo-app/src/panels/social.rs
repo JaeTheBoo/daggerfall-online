@@ -77,7 +77,7 @@ pub fn chat_input(chat: &mut ChatPanel, ev: PEv, c: &PCtx) -> Out {
             let r = chat.key_down(s, code);
             // The field takes what the key types (winit's text reaches it as a Text event as well).
             if let (ChatRequest::None, Some(ch), true) = (&r, ch, chat.open) {
-                if code.starts_with("Key") || code.starts_with("Digit") || code == "Space" {
+                if !ch.is_control() {
                     chat.type_text(&ch.to_string());
                 }
             }

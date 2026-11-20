@@ -22,17 +22,22 @@ use dfo_ui_world::town::SheetView;
 use super::{req, Feed, Out, PCtx, PEv, Panel, PanelId};
 
 pub fn make(id: PanelId, f: &Feed, _p: &Player) -> Option<Box<dyn Panel>> {
-    let ok = match id {
-        PanelId::HeldMap => f.held.is_some() && f.ink.is_some(),
-        PanelId::HeldTown => f.town.is_some() && f.town_map.is_some(),
-        PanelId::HeldDungeon => f.plan.is_some(),
-        _ => false,
-    };
+    let ok = has_state(id, f);
     let plain = match (id, f.plan.as_ref()) {
         (PanelId::HeldDungeon, Some((plan, _, _, me))) => NoWorld(plan_frame(plan), *me),
         _ => NoWorld([0.0, 0.0, 1.0, 1.0], None),
     };
     ok.then(|| Box::new(Held { id, win: None, art: None, tried: false, sheet: None, plain }) as Box<dyn Panel>)
+}
+
+/// The feed holds what the sheet draws from (it can go while the sheet is up: the sheet then draws nothing).
+fn has_state(id: PanelId, f: &Feed) -> bool {
+    match id {
+        PanelId::HeldMap => f.held.is_some() && f.ink.is_some(),
+        PanelId::HeldTown => f.town.is_some() && f.town_map.is_some(),
+        PanelId::HeldDungeon => f.plan.is_some(),
+        _ => false,
+    }
 }
 
 /// held-map.png cut as the JS cuts it: the hands' sprite, the thumbs over the paper, the paper's own rect.
@@ -191,6 +196,9 @@ impl Panel for Held {
         let s = state(self.id, c.feed, &plain);
         let win = self.win.get_or_insert_with(|| HeldMap::new(c.w, c.h, MapScale::Auto));
         let Some(art) = self.art.as_ref() else { return };
+        if !has_state(self.id, c.feed) {
+            return;
+        }
         let p = win.stage().paper();
         let (pw, ph) = (p.w.round().max(1.0) as u32, p.h.round().max(1.0) as u32);
         let mut canvas = Canvas::from_image(&crop_scaled(&art.raw, art.paper_src, pw, ph));
@@ -198,7 +206,7 @@ impl Panel for Held {
         let at = dfo_ui::native::Metrics { s: 1.0, ox: p.x, oy: p.y };
         let context = match self.id {
             PanelId::HeldMap => {
-                let model = c.feed.ink.as_ref().expect("the world sheet opens with its ink");
+                let model = c.feed.ink.as_ref().expect("checked by has_state");
                 paint_ink_static(&mut canvas, model, win.view, InkOpts { keep_ground: true, ..InkOpts::default() });
                 if let Some((x, y, yaw)) = s.player() {
                     let (px, py) = to_paper(win.view, x, y);
@@ -221,9 +229,9 @@ impl Panel for Held {
                 MapContext::Wilderness
             }
             PanelId::HeldTown => {
-                let town = c.feed.town.as_deref().expect("the town sheet opens with its town");
+                let town = c.feed.town.as_deref().expect("checked by has_state");
                 let (sheet, view) = self.sheet.get_or_insert_with(|| {
-                    let t = c.feed.town_map.as_ref().expect("the town sheet opens with its town map");
+                    let t = c.feed.town_map.as_ref().expect("checked by has_state");
                     let blocks = (0..t.width * t.height)
                         .filter(|i| !t.cells[*i].is_empty())
                         .map(|i| TownBlock {
@@ -245,7 +253,7 @@ impl Panel for Held {
                 MapContext::Town
             }
             _ => {
-                let (plan, floors, live, me) = c.feed.plan.as_ref().expect("the dungeon sheet opens with its plan");
+                let (plan, floors, live, me) = c.feed.plan.as_ref().expect("checked by has_state");
                 paint_plan(&mut canvas, plan, win.view, *me, false);
                 let marks = FloorMarks { you: Some(*live), reserve_top: 30.0, ..FloorMarks::default() };
                 let fs = floor_strip_layout(floors, *live, pw as f64, Some(&font_measure(c.font)), &marks);

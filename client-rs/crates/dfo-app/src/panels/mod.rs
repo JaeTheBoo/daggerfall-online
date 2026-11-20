@@ -252,7 +252,14 @@ pub fn ask(screen: PanelId, verb: &str, args: Vec<String>) -> Intent {
 pub fn req<R: std::fmt::Debug>(screen: PanelId, r: &R) -> Intent {
     let text = format!("{r:?}");
     let (verb, rest) = text.split_at(text.find([' ', '(', '{']).unwrap_or(text.len()));
-    let inner = rest.trim().trim_start_matches(['(', '{']).trim_end_matches([')', '}']).trim();
+    // One outer pair only: a last field such as `Some(3)` keeps its own parenthesis.
+    let rest = rest.trim();
+    let inner = rest
+        .strip_prefix('(')
+        .and_then(|r| r.strip_suffix(')'))
+        .or_else(|| rest.strip_prefix('{').and_then(|r| r.strip_suffix('}')))
+        .unwrap_or(rest)
+        .trim();
     ask(screen, verb, split_top(inner).into_iter().map(|a| unquote(&a)).collect())
 }
 
@@ -384,18 +391,28 @@ impl Panels {
     }
 
     pub fn close(&mut self) {
-        if let Some(p) = self.open.take() {
-            if p.id() == PanelId::Chat {
-                self.layers.chat.open = false;
-            }
-            // A door's window closed here tells the world, and stays shut until the world opens another.
-            if self.door_seen.as_deref() == Some(p.id().name()) {
+        if let Some(id) = self.drop_open() {
+            // A door's window closed here tells the world (unless its own last request just did), and stays shut
+            // until the world opens another.
+            if self.door_seen.as_deref() == Some(id.name()) {
                 self.dismissed = self.door_seen.clone();
-                self.intents.push(ask(p.id(), "Close", Vec::new()));
+                let told = matches!(self.intents.last(), Some(Intent::Ui(a)) if a.screen == id.name());
+                if !told {
+                    self.intents.push(ask(id, "Close", Vec::new()));
+                }
             }
+        }
+    }
+
+    /// The window up goes, with its boxes and the chat's open flag, so nothing of it answers the next one.
+    fn drop_open(&mut self) -> Option<PanelId> {
+        let id = self.open.take().map(|p| p.id());
+        if id == Some(PanelId::Chat) {
+            self.layers.chat.open = false;
         }
         self.boxes = ServiceBoxes::default();
         self.asks.clear();
+        id
     }
 
     /// The window a key opens while nothing is up: the chat on ActivateCursor, the social panel on SocialInteract
@@ -436,7 +453,7 @@ impl Panels {
             }
             None if self.door_seen.is_some() => {
                 if shown == self.door_seen.as_deref() {
-                    self.open = None;
+                    self.drop_open();
                 }
                 self.door_seen = None;
             }
@@ -508,14 +525,14 @@ impl Panels {
             }
             Out::Open(id) => {
                 let door = self.door_seen.take();
-                self.open = None;
+                self.drop_open();
                 if !self.open(id, skin, player) {
                     self.close();
                 }
                 self.door_seen = door;
             }
             Out::Classic(s) => {
-                self.open = None;
+                self.drop_open();
                 self.classic = Some(s);
             }
             Out::Field { tag, label, value } => self.ask(tag, label, value),
@@ -607,6 +624,7 @@ mod tests {
         enum R {
             Close,
             Take(String),
+            Sell(String, Option<u32>),
             Buy { row: usize, units: u32 },
             Send { tab: String, text: String },
         }
@@ -616,6 +634,7 @@ mod tests {
         };
         assert_eq!(a(R::Close), ("Close".into(), vec![]));
         assert_eq!(a(R::Take("w-1".into())), ("Take".into(), vec!["w-1".to_string()]));
+        assert_eq!(a(R::Sell("fish".into(), Some(3))).1, ["fish", "Some(3)"]);
         assert_eq!(a(R::Buy { row: 2, units: 5 }), ("Buy".into(), vec!["row=2".to_string(), "units=5".to_string()]));
         let said = a(R::Send { tab: "say".into(), text: "hi, \"you\"".into() });
         assert_eq!(said.1, ["tab=say", "text=hi, \"you\""]);

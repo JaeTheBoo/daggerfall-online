@@ -469,10 +469,13 @@ impl Client {
     /// A key for the DFO windows while no classic screen is up: the window up takes it, or it opens one. A window
     /// that does not open (the world has not said its state) leaves the key to the classic screens.
     fn panel_key(&mut self, code: winit::keyboard::KeyCode, down: bool, repeat: bool) -> bool {
+        let name = format!("{code:?}");
+        if name.starts_with("Shift") {
+            self.panels.shift = down;
+        }
         if self.screens.is_open() {
             return false;
         }
-        let name = format!("{code:?}");
         let opens = self.panel_opener(&self.screens.bindings.actions(crate::input::Button::Key(code)));
         let skin = self.skin();
         let player = Ctx::of(&*self.source).player;
@@ -539,7 +542,9 @@ impl Client {
                     _ => self.pointer(x, y),
                 },
                 R::Scroll { step, .. } => self.wheel(step as f64),
-                R::Tap { .. } | R::Attack { .. } => self.input.push(dfo_intent::Intent::Attack),
+                // A tap activates what the ray meets; a swing's first stroke attacks (a held swing's repeats do not).
+                R::Tap { .. } => self.input.push(dfo_intent::Intent::Activate),
+                R::Attack { repeat: false, .. } => self.input.push(dfo_intent::Intent::Attack),
                 // shortcut: the crossbar, haptics, the pad cursor's draw and focus steps have no host here yet; wire
                 // them with the Enhanced Plus controller layer.
                 _ => {}
@@ -563,7 +568,10 @@ impl Client {
                 return;
             }
         }
-        self.input.code(&self.screens.bindings, code, down);
+        // While a window is up the pad's presses are its (through the pointer), never the game's; releases go on.
+        if !(down && self.covered()) {
+            self.input.code(&self.screens.bindings, code, down);
+        }
     }
 
     /// An action the pad presses by its own door (a share, or an action on no key).
@@ -606,7 +614,7 @@ impl Client {
 
     /// A screen that opened (by a key, a talk or a book) lets go of every held game key, so the player stops.
     fn screens_up(&mut self) {
-        let open = self.screens.is_open();
+        let open = self.covered();
         if open && !self.screen_up {
             self.input.release_all();
         }
@@ -1027,5 +1035,18 @@ mod tests {
         c.frame(&gpu, TICK).unwrap();
         assert!(!ticks.lock().unwrap().iter().any(|t| held_forward(t)), "no walk");
         c.key(K::KeyW, false, false);
+    }
+
+    #[test]
+    fn a_pads_keys_walk_and_open_as_the_keyboards_do() {
+        use dfo_ui_systems::input::InputRequest as R;
+        let Some((gpu, mut c, ticks)) = client() else { return };
+        c.pad_requests(vec![R::KeyDown("KeyW".into())]);
+        c.frame(&gpu, TICK).unwrap();
+        assert!(held_forward(ticks.lock().unwrap().last().unwrap()), "the pad's W walks");
+        c.pad_requests(vec![R::KeyUp("KeyW".into()), R::Attack { dx: 0.0, dy: 1.0, held: true, repeat: true }]);
+        c.frame(&gpu, TICK).unwrap();
+        let t = ticks.lock().unwrap().last().unwrap().clone();
+        assert!(!held_forward(&t) && !t.contains(&Intent::Attack), "let go; a held swing's repeat is no new attack");
     }
 }
