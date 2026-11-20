@@ -5,9 +5,13 @@
 //! [`Feed::junction`](crate::panels::Feed): while the map is up, the pixel and the heading it was drawn for; the HUD
 //! layer redraws the buffer only when either moves.
 
+use std::collections::HashMap;
+use std::path::Path;
 use std::rc::Rc;
 use std::sync::Arc;
 
+use dfo_assets::maps::{longitude_latitude_to_map_pixel, MapsFile};
+use dfo_scene::places::{arena_place_id, country_ordinal, country_place_id, PlacesBake};
 use dfo_terrain::arena_roads::ArenaLayer;
 use dfo_terrain::pathdata::{PathType, Paths};
 use dfo_terrain::roads::RoadNet;
@@ -209,16 +213,16 @@ impl JunctionHost {
     }
 }
 
-/// Basic Roads' net from the repo's copy, the dots coloured by the bag's `locationColors`; None (said) when it will
-/// not load.
-// shortcut: the places a pixel holds are not read (no dots but the player's) and past the Bay no Arena layer is
-// joined; hand `places` world.js's locationAt and `past` the layer once the world holds them.
-pub fn load_roads(bag: &Value) -> Option<Rc<NetRoads>> {
+/// Basic Roads' net from the repo's copy, the dots coloured by the bag's `locationColors` and placed by
+/// [`pixel_places`] (none without the game's files); None (said) when it will not load.
+// shortcut: past the Bay no Arena layer is joined; hand `past` the layer once the world holds it.
+pub fn load_roads(bag: &Value, arena2: Option<&Path>) -> Option<Rc<NetRoads>> {
+    let places = arena2.map(pixel_places).unwrap_or_default();
     match RoadNet::load(&dfo_terrain::roads::default_dir()) {
         Ok(net) => Some(Rc::new(NetRoads {
             net: Arc::new(net),
             past: None,
-            places: Box::new(|_, _| None),
+            places: Box::new(move |x, y| places.get(&(x, y)).copied()),
             colors: NetRoads::colors_of(bag),
             filters: Filters::default(),
         })),
@@ -227,6 +231,50 @@ pub fn load_roads(bag: &Value) -> Option<Rc<NetRoads>> {
             None
         }
     }
+}
+
+/// mapPlacesHost.js junctionPlaceAt by world pixel: on the Bay the MAPS.BSA row on the pixel (the last, as the
+/// location index keeps it), past it the stood Arena places and the countryside's (the places bake).
+// shortcut: a Bay place is discovered by its row's own flag (no discovery book offline), and a capital's slices
+// show no dot (capitalLane's ids are not ported); read both when the app holds the player's discoveries.
+pub fn pixel_places(arena2: &Path) -> HashMap<(i64, i64), DotPlace> {
+    let mut out = HashMap::new();
+    let maps = crate::places::maps_bytes(arena2).and_then(|[m, c, p]| {
+        let maps = MapsFile::new(&m, &c, &p).map_err(|e| e.0)?;
+        for r in 0..maps.region_count() {
+            let Ok(reg) = maps.region(r) else { continue };
+            for e in &reg.map_table {
+                let (x, y) = longitude_latitude_to_map_pixel(e.longitude as i32, e.latitude as i32);
+                let dot =
+                    DotPlace { discovered: e.discovered, location_type: e.location_type, map_id: e.map_id as i64 };
+                out.insert((x as i64, y as i64), dot);
+            }
+        }
+        Ok(())
+    });
+    if let Err(e) = maps {
+        eprintln!("dfo-app: the Bay's places did not load ({e}); the junction map shows no dots there");
+    }
+    match PlacesBake::load_default() {
+        Ok(bake) => {
+            for p in &bake.arena {
+                let location_type = match p.kind.as_str() {
+                    "city-state" => 0,
+                    "town" => 1,
+                    _ => 2,
+                };
+                let dot = DotPlace { discovered: true, location_type, map_id: arena_place_id(p) as i64 };
+                out.entry((p.bx as i64, p.by as i64)).or_insert(dot);
+            }
+            for (&(x, y), c) in &bake.country {
+                let Some(n) = country_ordinal(x, y) else { continue };
+                let dot = DotPlace { discovered: true, location_type: c.kind, map_id: country_place_id(n) as i64 };
+                out.entry((x as i64, y as i64)).or_insert(dot);
+            }
+        }
+        Err(e) => eprintln!("dfo-app: {e}; the junction map shows no dots past the Bay"),
+    }
+    out
 }
 
 /// The road net shared between the journey's reads and the feed's (the HUD redraws from it).
@@ -343,5 +391,18 @@ mod tests {
         assert_eq!(net.color_of(0), None, "no colour for a city in this bag");
         let hidden = NetRoads { filters: Filters { dungeons: true, ..Filters::default() }, ..net };
         assert_eq!(hidden.color_of(4), None);
+    }
+
+    #[test]
+    fn the_bays_places_are_dots_on_their_pixels() {
+        let Some(arena2) = dfo_assets::arena2_path() else { return };
+        let places = pixel_places(&arena2);
+        let city = places.values().filter(|d| d.location_type == 0).count();
+        assert!(city > 100, "the Bay's cities: {city}");
+        // TAMRIEL-WIDE: with the places bake, the stood places past the Bay are dots too
+        if PlacesBake::load_default().is_ok() {
+            let past = places.keys().filter(|&&(x, y)| !dfo_terrain::in_bay(x as i32, y as i32)).count();
+            assert!(past > 0, "places past the Bay");
+        }
     }
 }

@@ -12,7 +12,7 @@
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Receiver, Sender, TryRecvError};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use dfo_assets::baseimage::{get_color32, get_color32_default};
 use dfo_assets::blocks::BlocksFile;
@@ -28,13 +28,17 @@ use dfo_terrain::bed::{body_color, pixel_bed, water_sheet};
 use dfo_terrain::continent::{Continent, GroundWoods};
 use dfo_terrain::location::{calc_avg_max_height, set_location_tiles_with, tile_origin, LocationRect};
 use dfo_terrain::nature::{layout_nature, walk_ground_at};
+use dfo_terrain::roads::RoadNet;
 use dfo_terrain::sampler::{
     generate_samples, HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT, SCALED_OCEAN_ELEVATION, STREAMING_TERRAIN_SCALE,
 };
 use dfo_terrain::snow::ground::surface_normal_at;
 use dfo_terrain::stream::{Frame, StreamState, TERRAIN_DISTANCE};
 use dfo_terrain::water::{puddle_masks, water_mask_table};
-use dfo_terrain::{build_grid, build_location_pixel, build_pixel, pixel_mesh, HeightSource, TERRAIN_SIZE};
+use dfo_terrain::{
+    build_grid, build_location_pixel, build_pixel, build_pixel_with, pixel_mesh, HeightSource, PixelLocation, RoadJob,
+    TERRAIN_SIZE,
+};
 
 use crate::places::{town_on, Loaded};
 use crate::world::TextureData;
@@ -184,6 +188,17 @@ fn corner((x, y): (i32, i32), origin: (i32, i32)) -> [f32; 2] {
     [((x - origin.0) as f64 * TERRAIN_SIZE) as f32, ((origin.1 - y) as f64 * TERRAIN_SIZE) as f32]
 }
 
+/// Basic Roads' net, read once for every pixel built; None (said once) when it will not load.
+fn road_net() -> Option<&'static RoadNet> {
+    static NET: OnceLock<Option<RoadNet>> = OnceLock::new();
+    NET.get_or_init(|| {
+        RoadNet::load(&dfo_terrain::roads::default_dir())
+            .map_err(|e| eprintln!("dfo-app: Basic Roads' net did not load ({e}); no roads are painted"))
+            .ok()
+    })
+    .as_ref()
+}
+
 /// Pixel (x, y)'s ground in the frame of pixel `origin`'s corner: its mesh (its water's bed carved in), its nature
 /// flats and its water sheet (`water`, its ground archive's look, already read). `stamp` flattens a town's rect and
 /// keeps nature off it.
@@ -198,10 +213,11 @@ fn pixel_ground(
     let climate = world_climate_settings(ground.climate(maps, x, y));
     let (archive, nature) = (climate.ground_archive as u16, climate.nature_archive as u16);
     let rect = stamp.map(|s| s.1);
-    let t = match stamp {
-        Some((tiles, rect, level)) => build_location_pixel(ground, x, y, tiles.clone(), rect, *level)?,
-        None => build_pixel(ground, x, y)?,
-    };
+    let location =
+        stamp.map(|(tiles, rect, level)| PixelLocation { stamp: tiles.clone(), rect, shape: None, level: *level });
+    // Basic Roads (on by default) paints its roads over the tiles: SmoothRoads on, RiversAndStreams off.
+    let roads = road_net().map(|net| RoadJob { net, water: false, smooth: true });
+    let t = build_pixel_with(ground, x, y, location, roads)?;
     // Water carves its bed into the ground drawn; the sheet lies over the ground as it stood.
     let grid = build_grid(ground, x, y, &t.samples, 1);
     let bed = pixel_bed(ground, x, y, &grid, &t.tilemap_bytes, 1);

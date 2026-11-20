@@ -117,6 +117,7 @@ impl Client {
         let art = arena2
             .as_deref()
             .and_then(|a| ScreenArt::load(gpu, format, a).map_err(|e| eprintln!("dfo-app: no screens ({e})")).ok());
+        let roads = crate::junction::load_roads(&crate::junction::default_bag(), arena2.as_deref());
         Client {
             source,
             ground,
@@ -154,7 +155,7 @@ impl Client {
             world: world::frame::WorldFrame::new(format),
             staged: None,
             junction: crate::junction::JunctionHost::new(&crate::junction::default_bag()),
-            roads: crate::junction::load_roads(&crate::junction::default_bag()),
+            roads,
             fx_batches: Vec::new(),
         }
     }
