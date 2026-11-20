@@ -58,7 +58,9 @@ impl Shots {
         let target = offscreen_target(&self.gpu, W, H);
         let view = target.create_view(&Default::default());
         self.ui.draw(&self.gpu, &view, W, H, quads, Some(dfo_render::wgpu::Color::BLACK));
-        let rgba = read_rgba(&self.gpu, &target);
+        // an opaque window, as the swapchain shows it
+        let mut rgba = read_rgba(&self.gpu, &target);
+        rgba.chunks_mut(4).for_each(|p| p[3] = 255);
         let mut enc = png::Encoder::new(std::io::BufWriter::new(std::fs::File::create(&path)?), W, H);
         enc.set_color(png::ColorType::Rgba);
         enc.set_depth(png::BitDepth::Eight);

@@ -14,7 +14,7 @@ export async function canvasWindow(make) {
   canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true });
   const renderer = new Renderer(canvas);
   const font = makeFont(renderer, new FntFile().load(await getBytes('FONT0003.FNT')), 'FONT0003');
-  const win = await make();
+  const win = await make(renderer);
   const ID = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
   let frames = 0;
   await new Promise((done) => {
