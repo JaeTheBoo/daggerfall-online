@@ -109,22 +109,7 @@ pub const RUBBLE_RECORDS: [(f64, f64); 17] = [
 /// The TEXTURE files the rubble reads, in first-seen order.
 pub const RUBBLE_ARCHIVES: [f64; 4] = [105.0, 400.0, 380.0, 96.0];
 
-/// A whole number as JS writes it in a template string (`-0` as "0", huge ones in exponent form).
-fn js_int_str(v: f64) -> String {
-    if v.is_nan() {
-        "NaN".into()
-    } else if v.is_infinite() {
-        (if v > 0.0 { "Infinity" } else { "-Infinity" }).into()
-    } else if v.abs() < 1e21 {
-        format!("{:.0}", if v == 0.0 { 0.0 } else { v })
-    } else {
-        let s = format!("{v:e}");
-        match s.split_once('e') {
-            Some((m, e)) if !e.starts_with('-') => format!("{m}e+{e}"),
-            _ => s,
-        }
-    }
-}
+use dfo_js::num_str as js_int_str;
 
 /// DeepWaterWorld.WorldCellKey: the cell's two floored coordinates as one key, "x,z".
 pub fn world_cell_key(x: f64, z: f64, cell_size: f64) -> String {

@@ -2,50 +2,13 @@
 
 use serde_json::Value;
 
-/// `x | 0`: ToInt32.
-pub fn to_int32(x: f64) -> i32 {
-    if !x.is_finite() {
-        return 0;
-    }
-    let t = x.trunc();
-    let m = t.rem_euclid(4_294_967_296.0);
-    (m as u64 as u32) as i32
-}
+pub use dfo_js::to_int32;
 
-/// `x >>> 0`: ToUint32.
-pub fn to_uint32(x: f64) -> u32 {
-    to_int32(x) as u32
-}
+pub use dfo_js::to_uint32;
 
-/// `Math.round(x)`: floor(x + 0.5), keeping -0 for -0.5 <= x <= -0.
-pub fn round(x: f64) -> f64 {
-    if !x.is_finite() || x == 0.0 {
-        return x;
-    }
-    if (-0.5..0.0).contains(&x) {
-        return -0.0;
-    }
-    let f = x.floor();
-    if x - f >= 0.5 {
-        f + 1.0
-    } else {
-        f
-    }
-}
+pub use dfo_js::round;
 
-/// `String(n)` for a number: integers plainly, NaN and the infinities by name.
-pub fn num_str(n: f64) -> String {
-    if n.is_nan() {
-        "NaN".into()
-    } else if n.is_infinite() {
-        if n > 0.0 { "Infinity" } else { "-Infinity" }.into()
-    } else if n == n.trunc() && n.abs() < 1e21 {
-        format!("{}", n as i128)
-    } else {
-        // shortcut: Rust's shortest round-trip form, which differs from V8's for exponents; every caller passes integers.
-        format!("{n}")
-    }
-}
+pub use dfo_js::num_str;
 
 /// `Number(n).toLocaleString('en-US')` for an integer: grouped by commas.
 pub fn en_us(n: f64) -> String {

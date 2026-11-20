@@ -71,10 +71,7 @@ fn st(v: Option<&Value>) -> Option<&str> {
     v?.as_str()
 }
 
-/// `Math.round`: halves round up, toward positive infinity.
-fn round(x: f64) -> f64 {
-    (x + 0.5).floor()
-}
+use dfo_js::round;
 
 /// The value copied (`undefined` reads null).
 fn cv(v: Option<&Value>) -> Value {
@@ -86,22 +83,7 @@ fn bit(v: Option<&Value>) -> Value {
     num(if is(v, 1.0) { 1.0 } else { 0.0 })
 }
 
-/// JavaScript's `Number.prototype.toString()` for a finite number.
-fn js_num(f: f64) -> String {
-    if f == 0.0 {
-        return "0".into();
-    }
-    if f.fract() == 0.0 && f.abs() < 1e21 {
-        return format!("{f:.0}");
-    }
-    if f.abs() >= 1e21 || f.abs() < 1e-6 {
-        let s = format!("{f:e}");
-        if let Some((m, e)) = s.split_once('e') {
-            return if e.starts_with('-') { format!("{m}e{e}") } else { format!("{m}e+{e}") };
-        }
-    }
-    format!("{f}")
-}
+use dfo_js::num_str as js_num;
 
 /// `String(v)`.
 fn js_str(v: &Value) -> String {
@@ -126,18 +108,7 @@ fn coerce(v: Option<&Value>) -> String {
     }
 }
 
-/// The whitespace `String.prototype.trim` strips.
-fn js_ws(c: char) -> bool {
-    matches!(
-        c,
-        '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'
-            ..='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}'
-    )
-}
-
-fn js_trim(s: &str) -> &str {
-    s.trim_matches(js_ws)
-}
+use dfo_js::trim as js_trim;
 
 /// `s.slice(0, n)` in UTF-16 units (a cut surrogate pair reads as U+FFFD).
 fn js_slice(s: &str, n: usize) -> String {

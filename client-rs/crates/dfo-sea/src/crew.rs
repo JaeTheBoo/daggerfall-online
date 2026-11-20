@@ -2788,27 +2788,7 @@ fn str_number(s: &str) -> f64 {
     }
     t.parse::<f64>().unwrap_or(f64::NAN)
 }
-/// A number as JS writes it into a string.
-pub fn js_str(x: f64) -> String {
-    if x.is_nan() {
-        return "NaN".into();
-    }
-    if x.is_infinite() {
-        return if x > 0.0 { "Infinity".into() } else { "-Infinity".into() };
-    }
-    if x == 0.0 {
-        return "0".into();
-    }
-    let a = x.abs();
-    if (1e-6..1e21).contains(&a) {
-        return format!("{x}");
-    }
-    let e = format!("{x:e}");
-    match e.split_once('e') {
-        Some((m, p)) if !p.starts_with('-') => format!("{m}e+{p}"),
-        _ => e,
-    }
-}
+pub use dfo_js::num_str as js_str;
 
 #[cfg(test)]
 mod tests {

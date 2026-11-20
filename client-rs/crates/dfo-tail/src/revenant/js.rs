@@ -153,22 +153,7 @@ pub fn js_string(v: Option<&Value>) -> String {
     }
 }
 
-/// `String(x)` for a number as V8 prints it (integers plainly; others through Rust's shortest round trip, which agrees
-/// for the values these rules print).
-pub fn num_string(x: f64) -> String {
-    if x.is_nan() {
-        "NaN".into()
-    } else if x.is_infinite() {
-        if x > 0.0 { "Infinity" } else { "-Infinity" }.into()
-    } else if x == 0.0 {
-        "0".into()
-    } else if x.trunc() == x && x.abs() < 1e21 {
-        format!("{x:.0}")
-    } else {
-        let s = format!("{x}");
-        s
-    }
-}
+pub use dfo_js::num_str as num_string;
 
 /// `pick(list, rolls)`: `list[min(len - 1, floor(rolls() * len))]`.
 pub fn pick<'a, T>(list: &'a [T], rolls: &mut dyn FnMut() -> f64) -> &'a T {

@@ -64,15 +64,9 @@ impl<'de> serde::Deserialize<'de> for Symbol {
     }
 }
 
-/// The JS `\s` class: the whitespace `String.prototype.trim` and `/\s+/` know.
-pub fn is_js_space(c: char) -> bool {
-    c.is_whitespace() || c == '\u{feff}'
-}
+pub use dfo_js::is_space as is_js_space;
 
-/// `String.prototype.trim`.
-pub fn js_trim(s: &str) -> &str {
-    s.trim_matches(is_js_space)
-}
+pub use dfo_js::trim as js_trim;
 
 /// `String.prototype.trimEnd`.
 pub fn js_trim_end(s: &str) -> &str {

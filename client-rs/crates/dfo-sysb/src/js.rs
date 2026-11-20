@@ -5,10 +5,7 @@
 pub use dfo_items::js::*;
 pub use dfo_motor::jsmath;
 
-/// `Math.imul(a, b)`: the low 32 bits of the product, as a signed integer.
-pub fn imul(a: f64, b: f64) -> i32 {
-    to_int32(a).wrapping_mul(to_int32(b))
-}
+pub use dfo_js::imul;
 
 /// `mulberry32(seed)` (combat/blood/bloodArt.js): the seeded generator the JS rolls its lots with. Each call
 /// answers a number in [0, 1).

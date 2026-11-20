@@ -59,7 +59,7 @@ pub fn found_sale_percentage(item: &Item) -> f64 {
         return condition_percentage(item);
     }
     let mended = if item.is_integer("selfMended") { item.num_or("selfMended", 0.0) } else { 0.0 };
-    let own = mended.min(current - found);
+    let own = dfo_js::min(mended, current - found);
     let mut probe = Item::default();
     probe.set_num("currentCondition", found + (own * MEND_SALE_SHARE).trunc());
     if let Some(v) = item.get("maxCondition") {

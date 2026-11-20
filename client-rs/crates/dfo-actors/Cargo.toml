@@ -6,6 +6,8 @@ publish.workspace = true
 description = "Foe AI and navigation, points of interest, the player's own rules, character and enemy tables, and the combat rules left over: ported from src/ and held to the JS by conformance/actors.fixture.mjs."
 
 [dependencies]
+# the shared JS semantics: number printing, Math.round, trim, UTF-16 order, the JS sort, ToInt32
+dfo-js = { path = "../dfo-js" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 dfo-motor = { path = "../dfo-motor" }

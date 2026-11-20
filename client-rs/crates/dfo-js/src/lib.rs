@@ -21,12 +21,8 @@ pub fn num_str(x: f64) -> String {
         return if x > 0.0 { "Infinity" } else { "-Infinity" }.into();
     }
     let sign = if x < 0.0 { "-" } else { "" };
-    // Rust's `{:e}` writes the shortest round-trip digits, as ECMAScript's Number::toString picks them
-    let e = format!("{:e}", x.abs());
-    let (mant, exp) = e.split_once('e').unwrap_or((&e, "0"));
-    let digits: String = mant.chars().filter(char::is_ascii_digit).collect();
+    let (digits, n) = shortest(x.abs());
     let k = digits.len() as i64;
-    let n = exp.parse::<i64>().unwrap_or(0) + 1;
     let body = if k <= n && n <= 21 {
         format!("{digits}{}", "0".repeat((n - k) as usize))
     } else if 0 < n && n <= 21 {
@@ -42,6 +38,44 @@ pub fn num_str(x: f64) -> String {
         }
     };
     format!("{sign}{body}")
+}
+
+/// The shortest digits that read back as `x` (finite, not negative) and the place of the point after the first
+/// digit (the JS spec's `n`). Rust's `{:e}` finds them; where two such digit strings lie equally near `x`, Rust
+/// takes the larger and JS the even one (Number::toString, step 5), so the tie is settled here.
+fn shortest(x: f64) -> (String, i64) {
+    let split = |e: &str| -> (String, i64) {
+        let (m, exp) = e.split_once('e').unwrap_or((e, "0"));
+        (m.chars().filter(|c| *c != '.').collect(), exp.parse::<i64>().unwrap_or(0) + 1)
+    };
+    let (digits, point) = split(&format!("{x:e}"));
+    let k = digits.len();
+    if digits.ends_with(['1', '3', '5', '7', '9']) {
+        // the exact value: an f64 has at most 767 significant digits
+        let (exact, at) = split(&format!("{x:.800e}"));
+        let tail = exact.get(k..).unwrap_or("");
+        let tie = at == point && tail.starts_with('5') && tail[1..].bytes().all(|c| c == b'0');
+        if tie {
+            let low = &exact[..k];
+            let mut even = if low == digits.as_str() {
+                // Rust kept the low one, so the even one is a unit up. A last 9 would carry into a shorter string,
+                // which `{:e}` would have found: keep Rust's there.
+                let mut b = low.as_bytes().to_vec();
+                if b[k - 1] == b'9' {
+                    return (digits, point);
+                }
+                b[k - 1] += 1;
+                String::from_utf8(b).unwrap_or_default()
+            } else {
+                low.to_string()
+            };
+            if format!("{even}e{}", point - k as i64).parse::<f64>() != Ok(x) {
+                even = digits;
+            }
+            return (even, point);
+        }
+    }
+    (digits, point)
 }
 
 /// `Math.round(x)`: the nearest integer, a half toward +Infinity, and -0 for -0.5 ..= -0 (`Math.round(-0.4)` is -0).

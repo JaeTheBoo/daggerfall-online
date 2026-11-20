@@ -1,43 +1,7 @@
 //! What the side modules share beyond `crate::peer::util`'s value rules: JavaScript's `String(number)` in full, a
 //! string as `JSON.stringify` writes it, base64url as the identity token reads it, and UTF-16 key order.
 
-use std::cmp::Ordering;
-
-/// `String(x)` for every number, as ECMAScript's Number::toString writes it (shortest digits; the exponent form
-/// below 1e-6 and from 1e21).
-pub fn js_num_str(x: f64) -> String {
-    if x.is_nan() {
-        return "NaN".into();
-    }
-    if x == 0.0 {
-        return "0".into();
-    }
-    if x.is_infinite() {
-        return if x > 0.0 { "Infinity" } else { "-Infinity" }.into();
-    }
-    let sign = if x < 0.0 { "-" } else { "" };
-    // Rust's `{:e}` is the shortest round-trip digits, as JS's are
-    let e = format!("{:e}", x.abs());
-    let (mant, exp) = e.split_once('e').unwrap_or((&e, "0"));
-    let digits: String = mant.chars().filter(char::is_ascii_digit).collect();
-    let k = digits.len() as i64;
-    let n = exp.parse::<i64>().unwrap_or(0) + 1;
-    let body = if k <= n && n <= 21 {
-        format!("{digits}{}", "0".repeat((n - k) as usize))
-    } else if 0 < n && n <= 21 {
-        format!("{}.{}", &digits[..n as usize], &digits[n as usize..])
-    } else if -6 < n && n <= 0 {
-        format!("0.{}{digits}", "0".repeat((-n) as usize))
-    } else {
-        let es = if n > 0 { format!("+{}", n - 1) } else { format!("{}", n - 1) };
-        if k == 1 {
-            format!("{digits}e{es}")
-        } else {
-            format!("{}.{}e{es}", &digits[..1], &digits[1..])
-        }
-    };
-    format!("{sign}{body}")
-}
+pub use dfo_js::num_str as js_num_str;
 
 /// `JSON.stringify(s)` for a string: quotes, `\"`, `\\`, the short escapes and `\u00XX` for the other controls.
 pub fn json_quote(s: &str) -> String {
@@ -60,10 +24,7 @@ pub fn json_quote(s: &str) -> String {
     out
 }
 
-/// Two strings in JS's default sort order: by UTF-16 code units.
-pub fn utf16_cmp(a: &str, b: &str) -> Ordering {
-    a.encode_utf16().cmp(b.encode_utf16())
-}
+pub use dfo_js::utf16_cmp;
 
 const B64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 

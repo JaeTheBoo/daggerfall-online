@@ -70,10 +70,7 @@ fn decode(bytes: &[u8]) -> String {
     s.strip_prefix('\u{feff}').unwrap_or(&s).to_string()
 }
 
-/// JS's `\s`.
-fn js_space(c: char) -> bool {
-    c.is_whitespace() || c == '\u{feff}'
-}
+use dfo_js::is_space as js_space;
 
 /// `saveTransfer.js shotToFile`: a jpeg/png data URL to the image's own bytes, anything else kept as text.
 pub fn shot_to_file(shot: Option<&str>) -> Option<Entry> {

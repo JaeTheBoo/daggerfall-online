@@ -61,19 +61,7 @@ pub fn enemy_entity_group(career_index: f64) -> f64 {
     ENEMY_GROUP_BY_CAREER.iter().find(|(c, _)| *c as f64 == career_index).map_or(ENEMY_GROUP_NONE, |(_, g)| *g)
 }
 
-/// JS `Math.round`: half toward positive infinity, keeping `-0`.
-pub fn js_round(x: f64) -> f64 {
-    if !x.is_finite() {
-        return x;
-    }
-    let f = x.floor();
-    let r = if x - f >= 0.5 { f + 1.0 } else { f };
-    if r == 0.0 && (x < 0.0 || (x == 0.0 && x.is_sign_negative())) {
-        -0.0
-    } else {
-        r
-    }
-}
+pub use dfo_js::round as js_round;
 
 /// What friendly fire reads of a pool's foe (`friendlyFire.js`).
 #[derive(Clone, Debug, Default, PartialEq)]

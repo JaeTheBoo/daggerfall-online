@@ -347,14 +347,7 @@ fn now_date(w: &dyn World) -> Date {
     date_from_seconds(CLASSIC_EPOCH_IN_SECONDS + w.sky_seconds())
 }
 
-/// A number as JS prints it (an integral one without a fraction).
-fn js_num(v: f64) -> String {
-    if v.fract() == 0.0 && v.abs() < 1e21 {
-        format!("{}", v as i64)
-    } else {
-        format!("{v}")
-    }
-}
+use dfo_js::num_str as js_num;
 
 // ---- the tables the handlers speak ----
 

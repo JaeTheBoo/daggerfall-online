@@ -256,9 +256,7 @@ fn opt_s(v: &Option<String>) -> Option<Value> {
     v.as_deref().map(st)
 }
 
-fn js_space(c: char) -> bool {
-    dfo_wire::gs::js::js_space(c)
-}
+use dfo_js::is_space as js_space;
 
 /// A string field as the window printed it, Debug's escapes (`\n`, `\t`, `\\`, `\u{..}`) undone.
 fn text(a: &Args, name: &str, i: usize) -> Option<String> {

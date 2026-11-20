@@ -203,27 +203,7 @@ pub fn bake_is_degenerate(tris: usize, polys: usize) -> bool {
         && (polys < DEGENERATE_MIN_POLYS || (polys as f64) < tris as f64 * DEGENERATE_POLY_SHARE)
 }
 
-/// JS `String(number)`.
-pub fn js_num_str(v: f64) -> String {
-    if v.is_nan() {
-        return "NaN".into();
-    }
-    if v.is_infinite() {
-        return if v > 0.0 { "Infinity".into() } else { "-Infinity".into() };
-    }
-    if v == 0.0 {
-        return "0".into();
-    }
-    let a = v.abs();
-    if (1e-6..1e21).contains(&a) {
-        return format!("{v}");
-    }
-    let s = format!("{v:e}");
-    match s.split_once('e') {
-        Some((m, e)) if !e.starts_with('-') => format!("{m}e+{e}"),
-        _ => s,
-    }
-}
+pub use dfo_js::num_str as js_num_str;
 
 /// JS `x.toFixed(2)`: the exact value rounded half up at the second place.
 pub fn js_to_fixed2(v: f64) -> String {

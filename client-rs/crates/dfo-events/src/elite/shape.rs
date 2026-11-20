@@ -36,15 +36,7 @@ pub(crate) fn wrap(a: f64) -> f64 {
     x - pi
 }
 
-/// `Math.round` with its sign: a value from -0.5 up to 0 rounds to -0, as the JS writes it on the wire.
-pub(crate) fn round(x: f64) -> f64 {
-    let r = crate::js::round(x);
-    if r == 0.0 && x.is_sign_negative() {
-        -0.0
-    } else {
-        r
-    }
-}
+pub(crate) use dfo_js::round;
 
 /// A number rounded to centimetres.
 pub(crate) fn r2(v: f64) -> f64 {

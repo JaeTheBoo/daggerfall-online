@@ -36,70 +36,18 @@ pub fn nullish_or<'a>(v: Option<&'a Value>, d: &'a Value) -> &'a Value {
     }
 }
 
-/// `Math.round`: the nearest integer, a half rounded up (toward +Infinity).
-pub fn round(x: f64) -> f64 {
-    let f = x.floor();
-    if x - f >= 0.5 {
-        f + 1.0
-    } else {
-        f
-    }
-}
+pub use dfo_js::round;
 
-/// `ToInt32`: what `|`, `&`, `>>` and `<<` read a number as.
-pub fn to_int32(x: f64) -> i32 {
-    if !x.is_finite() {
-        return 0;
-    }
-    let m = x.trunc().rem_euclid(4_294_967_296.0);
-    m as u32 as i32
-}
+pub use dfo_js::to_int32;
 
-/// `ToUint32`, what `>>>` reads.
-pub fn to_uint32(x: f64) -> u32 {
-    to_int32(x) as u32
-}
+pub use dfo_js::to_uint32;
 
 /// A number as a whole array index, if it is one (`-0` reads as `0`, as a property key does).
 pub fn index_of(x: f64) -> Option<i64> {
     (x.is_finite() && x.fract() == 0.0 && x.abs() < 9_007_199_254_740_992.0).then_some(x as i64)
 }
 
-/// The shortest digits that read back as `x` (positive, finite, non-zero) and the power of ten of the first.
-fn digits(x: f64) -> (String, i32) {
-    let s = format!("{:e}", x);
-    let (mant, exp) = s.split_once('e').unwrap_or((s.as_str(), "0"));
-    (mant.replace('.', ""), exp.parse().unwrap_or(0))
-}
-
-/// `Number.prototype.toString()` / `String(x)`.
-pub fn number_to_string(x: f64) -> String {
-    if x.is_nan() {
-        return "NaN".into();
-    }
-    if x == 0.0 {
-        return "0".into();
-    }
-    if x.is_infinite() {
-        return if x > 0.0 { "Infinity" } else { "-Infinity" }.into();
-    }
-    let sign = if x < 0.0 { "-" } else { "" };
-    let (d, e) = digits(x.abs());
-    let k = d.len() as i32;
-    let n = e + 1;
-    let body = if k <= n && n <= 21 {
-        format!("{d}{}", "0".repeat((n - k) as usize))
-    } else if 0 < n && n <= 21 {
-        format!("{}.{}", &d[..n as usize], &d[n as usize..])
-    } else if -6 < n && n <= 0 {
-        format!("0.{}{d}", "0".repeat((-n) as usize))
-    } else {
-        let exp = n - 1;
-        let mant = if k == 1 { d.clone() } else { format!("{}.{}", &d[..1], &d[1..]) };
-        format!("{mant}e{}{}", if exp >= 0 { "+" } else { "-" }, exp.abs())
-    };
-    format!("{sign}{body}")
-}
+pub use dfo_js::num_str as number_to_string;
 
 /// `Number.prototype.toFixed(f)`: an exact half rounds away from zero, where Rust's formatter rounds it to even.
 pub fn to_fixed(x: f64, f: usize) -> String {
@@ -240,22 +188,7 @@ pub fn ge(a: Option<&Value>, b: Option<&Value>) -> bool {
     less(a, b) == Some(false)
 }
 
-/// `Math.max(a, b)`: `NaN` if either is.
-pub fn max(a: f64, b: f64) -> f64 {
-    if a.is_nan() || b.is_nan() {
-        f64::NAN
-    } else {
-        a.max(b)
-    }
-}
-/// `Math.min(a, b)`: `NaN` if either is.
-pub fn min(a: f64, b: f64) -> f64 {
-    if a.is_nan() || b.is_nan() {
-        f64::NAN
-    } else {
-        a.min(b)
-    }
-}
+pub use dfo_js::{max, min};
 
 /// `/^[0-9a-f]{16}$/.test(v)`: the value as a string, sixteen lower hex digits.
 pub fn is_hex16(v: Option<&Value>) -> bool {
@@ -490,19 +423,9 @@ pub fn key_of(kind: &str, key: &str) -> String {
     base36(4_294_967_296 * (2_097_151 & b as i64) as u64 + ua(a) as u64)
 }
 
-/// Whether a char is one `String.prototype.trim` strips: JS WhiteSpace and LineTerminator.
-pub fn is_js_space(c: char) -> bool {
-    matches!(
-        c,
-        '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'
-            ..='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}'
-    )
-}
+pub use dfo_js::is_space as is_js_space;
 
-/// `s.trim()`.
-pub fn trim(s: &str) -> &str {
-    s.trim_matches(is_js_space)
-}
+pub use dfo_js::trim;
 
 #[cfg(test)]
 mod tests {

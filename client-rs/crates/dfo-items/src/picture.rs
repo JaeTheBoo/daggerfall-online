@@ -99,14 +99,7 @@ fn col(x: Option<f64>) -> f64 {
     x.unwrap_or(f64::NAN)
 }
 
-/// `Math.min`: NaN wins.
-fn js_min(a: f64, b: f64) -> f64 {
-    if a.is_nan() || b.is_nan() {
-        f64::NAN
-    } else {
-        a.min(b)
-    }
-}
+use dfo_js::min as js_min;
 
 /// `weaponDyeColor(material)` (characters/weapons.js).
 pub fn weapon_dye_color(material: f64) -> f64 {

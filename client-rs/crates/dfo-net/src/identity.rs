@@ -165,9 +165,7 @@ pub fn forget_session(store: &dyn Storage, account: Option<&Account>) -> bool {
     store.remove(SESSION_KEY)
 }
 
-fn utf16_len(s: &str) -> usize {
-    s.encode_utf16().count()
-}
+use dfo_js::utf16_len;
 
 /// `String(x)` of a value inside an array `join`: null and undefined are empty.
 fn join_part(v: &Value) -> String {

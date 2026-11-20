@@ -31,6 +31,9 @@ const nums = [
   2 ** 31, 2 ** 31 - 1, -(2 ** 31), 2 ** 32, 2 ** 32 + 1, 4294967296.5, -4294967297, 2 ** 53, 2 ** 53 + 2, 4503599627370497,
   -4503599627370497, 0.1, 0.2, 0.1 + 0.2, 100, 1e300, -1e-300, 0.000001234, 12345.678e10, 1.25, -1.25,
 ];
+// halfway cases: two shortest digit strings lie equally near (V8 takes the even one, Rust's `{:e}` the larger)
+nums.push(8943942785263.0625, 81228434767872.625, 1069646572683264.25, 15699967737856.3125, 114706362662912.625);
+for (let i = 0; i < 200; i++) nums.push(Math.floor(rng() * 2 ** (40 + (i % 12))) + Math.floor(rng() * 16) / 16);
 for (let i = 0; i < 300; i++) {
   // a random double from random bits, and a random "game-sized" number
   const hi = Math.floor(rng() * 2 ** 32) >>> 0;
