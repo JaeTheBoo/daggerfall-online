@@ -303,5 +303,8 @@ writeFileSync(join(OUT, 'relay.json'), JSON.stringify({ wall: WALL, scenarios },
 await import('./net.gs.mjs');
 await import('./net.account.mjs');
 await import('./net.rooms.mjs');
+await import('./net.relay2.mjs');
+await import('./net.account2.mjs');
+await import('./net.gshosts.mjs');
 
 console.info = realInfo; console.warn = realWarn; console.error = realError; Date.now = realNow;

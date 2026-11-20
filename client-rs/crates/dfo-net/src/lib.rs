@@ -10,11 +10,15 @@
 
 pub mod account;
 pub mod account_io;
+pub mod account_routes;
 pub mod backoff;
 pub mod gate;
 pub mod gs;
+pub mod gs_hosts;
+pub mod identity;
 pub mod js;
 pub mod relay;
 pub mod rooms;
+pub mod smooth;
 pub mod wave;
 pub mod wire_io;
