@@ -19,6 +19,7 @@ use dfo_scene::rdb::Light;
 use serde_json::{json, Value};
 
 use super::frame::{EliteCircle, FoeTells, Rocket, WorldScene};
+use super::sections;
 use super::telegraph::GateFloor;
 use super::wind::WindDay;
 use crate::places::{Kind, Loaded};
@@ -81,6 +82,7 @@ pub fn stage(name: &str, eye: [f64; 3], now_ms: f64) -> WorldScene {
                 held: false,
             });
             s.gate = Some(sample_gate([eye[0], eye[1] - EYE_HEIGHT, eye[2] + 8.0]));
+            sections::stage_town(&mut s.sections, eye);
         }
         "wilds" => {
             // the show's first frenzy, 80 s into its cycle
@@ -96,6 +98,7 @@ pub fn stage(name: &str, eye: [f64; 3], now_ms: f64) -> WorldScene {
                 direction: [1.0, 0.0],
             };
             s.wind = Some(day);
+            sections::stage_wilds(&mut s.sections, eye);
         }
         "sea" => {
             s.bolt_test = 200.0;
@@ -107,6 +110,7 @@ pub fn stage(name: &str, eye: [f64; 3], now_ms: f64) -> WorldScene {
                 FoeTells { elite: true, ..foe(2) },
                 FoeTells { glint: Some([1.0, 0.4, 0.1, 0.8]), ..foe(3) },
             ];
+            sections::stage_sea(&mut s.sections, eye);
         }
         "elite" => s.elite = Some(sample_circle()),
         _ => {}

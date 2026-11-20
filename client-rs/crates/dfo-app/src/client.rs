@@ -423,14 +423,21 @@ impl Client {
         self.sprite_dt += dt;
         let now = self.clock_ms;
         let mobiles = &self.source.view().mobiles;
-        if mobiles.is_empty() && !self.mobiles_drawn {
+        if mobiles.is_empty() && !self.mobiles_drawn && !self.world.scene.sections.has_flats() {
             // Nothing to draw: the clocks owe nothing, so a mobile that comes later starts from its first frame.
             self.sprite_dt = 0.0;
         } else if self.mobiles_rate.due(now, self.mobiles_fresh) {
             let mut up = Vec::new();
             let tells = &self.world.scene.foes;
             let shows = |id: u64| tells.iter().any(|f| f.id == id);
-            let drawn = self.sprites.update(mobiles, self.sprite_dt, self.cam.eye, &mut up, &shows);
+            let mut drawn = self.sprites.update(mobiles, self.sprite_dt, self.cam.eye, &mut up, &shows);
+            // The world's sections' pictures (the siege, the dragon, the fires) ride after the mobiles' batches.
+            if let Some(a) = self.arena2.as_deref() {
+                let land = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+                let ground = |x: f64, z: f64| land.and_then(|g| g.height_at(x, z));
+                let (w, eye) = (&mut self.world, self.cam.eye.map(|v| v as f64));
+                drawn.opaque.extend(w.sections.flats(a, &w.scene.sections, eye, now, self.sprite_dt, &ground, &mut up));
+            }
             upload(&mut self.renderer, gpu, up);
             self.mobiles_drawn = !drawn.opaque.is_empty() || !drawn.spectral.is_empty();
             if self.opaque_drawn || !drawn.opaque.is_empty() {
