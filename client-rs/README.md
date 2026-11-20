@@ -47,3 +47,7 @@ The server decides, the client displays: this client sends intents and shows the
   inventory, charsheet, travelmap, automap, journal, notebook, spellbook, book or talk over the place). In the window
   the classic screens open on the JS's default keys (Escape pause, F5 sheet, F6 inventory, Backspace spellbook, L and
   N journal, M automap, V travel map); a screen takes the input while it is up and sends its requests as intents.
+  `--place px,py` past the Bay stands the town the world host rolls there (a capital's slice, an Arena place, a
+  countryside town) on its pixel's ground, off the places bake (`~/.cache/dfo/places.json`, or `DFO_PLACES`; `node
+  conformance/run-all.mjs` writes it). Without the bake such a pixel is its bare ground. `cargo run -p dfo-scene
+  --example snap -- place PX,PY OUT.png` shots the town alone, with no ground.

@@ -78,6 +78,12 @@ impl Ground {
     pub fn new(arena2: &Path, loc: &Location, town: &mut Loaded) -> Result<Ground, String> {
         let town_pixel =
             longitude_latitude_to_map_pixel(loc.map_table_data.longitude as i32, loc.map_table_data.latitude as i32);
+        Ground::stamped(arena2, town_pixel, loc, town)
+    }
+
+    /// As `new`, on world pixel `town_pixel`: `loc` gives only the town's blocks and its type (a place past the Bay
+    /// is a row the world host makes up, as the JS stamps it).
+    pub fn stamped(arena2: &Path, town_pixel: (i32, i32), loc: &Location, town: &mut Loaded) -> Result<Ground, String> {
         let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
         let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
         let mut tiles = vec![0u8; 128 * 128];
@@ -279,12 +285,7 @@ impl Ground {
 
 /// Every record of TEXTURE.`archive`: a ground archive's as they are, with its water's look; a flat archive's with
 /// index 0 cut out and each record's billboard size.
-fn archive_textures(
-    arena2: &Path,
-    palette: &DfPalette,
-    archive: u16,
-    flat: bool,
-) -> Result<ArchiveRead, String> {
+fn archive_textures(arena2: &Path, palette: &DfPalette, archive: u16, flat: bool) -> Result<ArchiveRead, String> {
     let name = tex_name(archive as u32);
     let bytes = read_arena2(arena2, &name)?;
     let tex = TextureFile::load(&bytes, &name, Some(palette.clone())).map_err(|e| e.0)?;
