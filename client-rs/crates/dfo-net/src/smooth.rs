@@ -94,7 +94,7 @@ pub fn cadence_of(samples: &[f64]) -> f64 {
         return DEFAULT_CADENCE;
     }
     let mut s = samples.to_vec();
-    s.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut s, |a, b| a - b);
     let mid = s.len() >> 1;
     if s.len() % 2 == 1 {
         s[mid]

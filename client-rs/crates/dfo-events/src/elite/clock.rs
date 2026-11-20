@@ -92,7 +92,7 @@ impl EgClock {
 
 fn median(a: &[f64]) -> f64 {
     let mut s = a.to_vec();
-    s.sort_by(|x, y| x.partial_cmp(y).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut s, |x, y| x - y);
     let n = s.len();
     if n % 2 == 1 {
         s[n >> 1]

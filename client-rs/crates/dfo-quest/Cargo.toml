@@ -6,6 +6,8 @@ publish.workspace = true
 description = "The quest engine the client runs (src/systems/quest): the script reader, tasks, actions, clocks and the journal."
 
 [dependencies]
+# the shared JS semantics: number printing, Math.round, trim, UTF-16 order, the JS sort, ToInt32
+dfo-js = { path = "../dfo-js" }
 regex = "1"
 serde.workspace = true
 serde_json.workspace = true

@@ -2,6 +2,7 @@
 //! `src/formats/bioFile.js` and `src/formats/biogFile.js` (DFU's BioFile.cs and BiogFile.cs).
 
 use crate::cstr::latin1;
+pub(crate) use dfo_js::{is_space as is_js_space, trim as js_trim};
 use serde::Serialize;
 
 pub const BIOG_QUESTION_COUNT: usize = 12;
@@ -12,16 +13,6 @@ pub const DEFAULT_BACKSTORIES_START: i32 = 4116;
 /// BIO.DAT: the latin1 text split on NUL, every piece kept (a trailing NUL gives a last empty string).
 pub fn read_bio(bytes: &[u8]) -> Vec<String> {
     latin1(bytes).split('\0').map(str::to_string).collect()
-}
-
-/// JavaScript's `String.prototype.trim` set: it differs from Rust's `trim` on U+0085 (kept) and U+FEFF (trimmed).
-pub(crate) fn is_js_space(c: char) -> bool {
-    matches!(c, '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'..='\u{200a}')
-        || matches!(c, '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}')
-}
-
-pub(crate) fn js_trim(s: &str) -> &str {
-    s.trim_matches(is_js_space)
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

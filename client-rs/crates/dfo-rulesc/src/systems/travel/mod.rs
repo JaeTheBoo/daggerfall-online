@@ -30,12 +30,4 @@ pub fn seeded_rng(seed: u32) -> impl FnMut() -> f64 {
     }
 }
 
-/// `Math.round`: halves up, and -0 for a number in [-0.5, -0].
-pub fn js_round(x: f64) -> f64 {
-    let r = crate::js::round(x);
-    if r == 0.0 && (x < 0.0 || x.is_sign_negative()) {
-        -0.0
-    } else {
-        r
-    }
-}
+pub use dfo_js::round as js_round;

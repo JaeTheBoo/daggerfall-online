@@ -3,6 +3,8 @@
 //! rolled by its own contact's travel. Where the wagon and its horse stand is the motion's (the runtime and the
 //! server); this module turns a pose it is handed into what the eye sees.
 
+use dfo_js::round as js_round;
+
 /// The horse art (the mod's 45 pictures) on the texture map: `hcc` archive, `h<view>` a standing view,
 /// `w<view>#<frame>` a walk frame.
 pub const HORSE_ARCHIVE: &str = "hcc";
@@ -59,11 +61,6 @@ pub fn quat_rotate(q: [f64; 4], v: V3) -> V3 {
 pub fn yawed(v: V3, deg: f64) -> V3 {
     let (s, c) = (deg * std::f64::consts::PI / 180.0).sin_cos();
     [v[0] * c + v[2] * s, v[1], -v[0] * s + v[2] * c]
-}
-
-/// JS Math.round: halves go up.
-fn js_round(x: f64) -> f64 {
-    (x + 0.5).floor()
 }
 
 /// calculateHorseOrientation: 0 with the camera straight ahead of the horse, 4 behind; the cross's sign picks the side.

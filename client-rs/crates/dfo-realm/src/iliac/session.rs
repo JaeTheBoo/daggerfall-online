@@ -315,16 +315,19 @@ pub fn forfeits_after(book: &Value, key: &str, day: f64, name: &str) -> Value {
     };
     next.insert(key.to_string(), json!({ "day": crate::js::num(day), "paid": dedup }));
     let mut keys: Vec<String> = js_keys(&next).into_iter().cloned().collect();
-    keys.sort_by(|a, b| {
-        let d = day_or_0(next.get(b)) - day_or_0(next.get(a));
-        let d = if d != 0.0 && !d.is_nan() { d } else { f64::from(u8::from(b == key)) - f64::from(u8::from(a == key)) };
-        if d < 0.0 {
-            std::cmp::Ordering::Less
-        } else if d > 0.0 {
-            std::cmp::Ordering::Greater
-        } else {
-            std::cmp::Ordering::Equal
-        }
+    dfo_js::sort_by(&mut keys, |a, b| {
+        ({
+            let d = day_or_0(next.get(b)) - day_or_0(next.get(a));
+            let d =
+                if d != 0.0 && !d.is_nan() { d } else { f64::from(u8::from(b == key)) - f64::from(u8::from(a == key)) };
+            if d < 0.0 {
+                std::cmp::Ordering::Less
+            } else if d > 0.0 {
+                std::cmp::Ordering::Greater
+            } else {
+                std::cmp::Ordering::Equal
+            }
+        }) as i8 as f64
     });
     Value::Object(keys.into_iter().take(FORFEITS_BOOK_MAX).map(|k| (k.clone(), next[&k].clone())).collect())
 }

@@ -345,9 +345,6 @@ fn sv(r: &Map<String, Value>, k: &str) -> f64 {
 fn ss<'a>(r: &'a Map<String, Value>, k: &str) -> &'a str {
     r.get(k).and_then(Value::as_str).unwrap_or("")
 }
-fn cmpf(a: f64, b: f64) -> std::cmp::Ordering {
-    a.partial_cmp(&b).unwrap_or(std::cmp::Ordering::Equal)
-}
 
 fn team_lines(team: Option<&str>, st: &Standings, laurel: Option<&str>) -> Vec<String> {
     let mut out = Vec::new();
@@ -406,11 +403,17 @@ pub fn team_page(ladder: &ArenaLadder, league: &ArenaLeague, gm: f64, name: &str
                     "you": true,
                 })));
             }
-            rows.sort_by(|x, y| {
-                cmpf(sv(y, "points"), sv(x, "points"))
-                    .then(cmpf(sv(y, "tier"), sv(x, "tier")))
-                    .then(cmpf(sv(x, "losses"), sv(y, "losses")))
-                    .then(js::locale_cmp(ss(x, "name"), ss(y, "name")))
+            // the JS's `||` chain: the first term that is neither 0 nor NaN
+            dfo_js::sort_by(&mut rows, |x, y| {
+                [
+                    sv(y, "points") - sv(x, "points"),
+                    sv(y, "tier") - sv(x, "tier"),
+                    sv(x, "losses") - sv(y, "losses"),
+                    f64::from(js::locale_cmp(ss(x, "name"), ss(y, "name")) as i8),
+                ]
+                .into_iter()
+                .find(|d| *d != 0.0 && !d.is_nan())
+                .unwrap_or(0.0)
             });
             let n = rows.len();
             merge(
@@ -1142,7 +1145,7 @@ pub fn hall_plaques(
     for c in roster_grand_champions(league, gm, draw) {
         out.push((c.season as f64, json!({ "name": format!("{} of {}", c.name, c.home), "banner": c.banner, "season": w::season_short(c.season) })));
     }
-    out.sort_by(|a, b| cmpf(b.0, a.0));
+    dfo_js::sort_by(&mut out, |a, b| b.0 - a.0);
     out.into_iter().take(cap).map(|x| x.1).collect()
 }
 

@@ -151,9 +151,8 @@ pub fn notice_board_index(boards: &[Option<Vec<f64>>], bounty: &HashSet<usize>, 
     let mut order: Vec<(&Vec<f64>, usize)> =
         boards.iter().enumerate().filter_map(|(i, b)| b.as_ref().map(|b| (b, i))).collect();
     let key = |v: f64| if v.is_nan() { 0.0 } else { v };
-    order.sort_by(|(a, _), (b, _)| {
-        let c = [0usize, 2, 1].iter().map(|&k| key(at(a, k) - at(b, k))).find(|&d| d != 0.0).unwrap_or(0.0);
-        c.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal)
+    dfo_js::sort_by(&mut order, |(a, _), (b, _)| {
+        [0usize, 2, 1].iter().map(|&k| key(at(a, k) - at(b, k))).find(|&d| d != 0.0).unwrap_or(0.0)
     });
     let (mut best, mut near) = (-1i64, f64::INFINITY);
     for (bx, i) in order {

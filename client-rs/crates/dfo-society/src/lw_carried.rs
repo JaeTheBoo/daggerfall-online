@@ -162,13 +162,15 @@ pub fn carried_news(
             }
         }
     }
-    best.sort_by(|a, b| {
-        let d = b.2 - a.2;
-        if d != 0.0 && !d.is_nan() {
-            order(d)
-        } else {
-            text_order(&a.0, &b.0)
-        }
+    dfo_js::sort_by(&mut best, |a, b| {
+        ({
+            let d = b.2 - a.2;
+            if d != 0.0 && !d.is_nan() {
+                order(d)
+            } else {
+                text_order(&a.0, &b.0)
+            }
+        }) as i8 as f64
     });
     best.into_iter().map(|(_, v, _)| v).collect()
 }
@@ -197,7 +199,7 @@ pub fn repute_of(items: &[Value]) -> (f64, Vec<Value>) {
             deeds.push(it.clone());
         }
     }
-    deeds.sort_by(|a, b| order(num(b.get("t")) - num(a.get("t"))));
+    dfo_js::sort_by(&mut deeds, |a, b| (order(num(b.get("t")) - num(a.get("t")))) as i8 as f64);
     (max(REPUTE_MIN, min(REPUTE_MAX, sum)), deeds)
 }
 

@@ -41,41 +41,13 @@ pub(crate) fn truthy(v: Option<&Value>) -> bool {
     }
 }
 
-/// A string's `length`: its UTF-16 code units.
-pub(crate) fn utf16_len(s: &str) -> usize {
-    s.encode_utf16().count()
-}
+pub(crate) use dfo_js::utf16_len;
 
-/// `ToInt32(x)`.
-pub(crate) fn to_int32(x: f64) -> i32 {
-    to_uint32(x) as i32
-}
+pub(crate) use dfo_js::to_int32;
 
-/// `ToUint32(x)` (`x >>> 0`).
-pub(crate) fn to_uint32(x: f64) -> u32 {
-    if !x.is_finite() {
-        return 0;
-    }
-    let t = x.trunc();
-    let m = t.rem_euclid(4_294_967_296.0);
-    m as u32
-}
+pub(crate) use dfo_js::to_uint32;
 
-/// `Math.round(x)`: the nearest integer, a half up, with V8's signed zero (-0.5 <= x < 0 rounds to -0).
-pub(crate) fn round(x: f64) -> f64 {
-    if !x.is_finite() || x.fract() == 0.0 {
-        return x;
-    }
-    if (-0.5..0.0).contains(&x) {
-        return -0.0;
-    }
-    let f = x.floor();
-    if x - f >= 0.5 {
-        f + 1.0
-    } else {
-        f
-    }
-}
+pub(crate) use dfo_js::round;
 
 /// A whole number as JavaScript prints it (below 1e21 every digit; past it the shortest form, as `String(x)`).
 pub(crate) fn int_string(x: f64) -> String {
@@ -88,14 +60,7 @@ pub(crate) fn int_string(x: f64) -> String {
     exp_string(x)
 }
 
-/// A number past 1e21 as `String(x)` writes it: `1.5e+21`.
-fn exp_string(x: f64) -> String {
-    let s = format!("{x:e}");
-    match s.split_once('e') {
-        Some((m, e)) if !e.starts_with('-') => format!("{m}e+{e}"),
-        _ => s,
-    }
-}
+use dfo_js::num_str as exp_string;
 
 /// `x.toFixed(digits)`: the integer `n` nearest `x * 10^digits`, a tie to the larger, written with the point; past
 /// 1e21 the shortest form. Exact: the decimal expansion is read in full, never a rounded product.
@@ -198,14 +163,7 @@ pub(crate) fn radix36_fraction(x: f64) -> String {
     out
 }
 
-/// JavaScript's white space and line terminators (what `parseInt` skips and `\s` matches).
-pub(crate) fn js_space(c: char) -> bool {
-    matches!(
-        c,
-        '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'
-            ..='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}'
-    )
-}
+pub(crate) use dfo_js::is_space as js_space;
 
 /// `parseInt(s, 16)`: leading space skipped, a sign, an optional `0x`, then the hex digits up to the first that is
 /// not one. NaN when there are none.

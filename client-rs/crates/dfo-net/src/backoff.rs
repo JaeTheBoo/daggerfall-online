@@ -8,10 +8,7 @@ pub fn jittered(ms: f64, rand: f64) -> f64 {
     js_round(ms * (0.5 + rand)).max(0.0)
 }
 
-/// `Math.round`: halves go up.
-pub fn js_round(x: f64) -> f64 {
-    (x + 0.5).floor()
-}
+pub use dfo_js::round as js_round;
 
 #[cfg(test)]
 mod tests {

@@ -10,6 +10,7 @@ use crate::sampler::{
     perlin_noise, HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT, SCALED_OCEAN_ELEVATION, STREAMING_TERRAIN_SCALE,
 };
 use crate::tiles::WORLD_MAP_TILE_DIM;
+pub(crate) use dfo_js::round as js_round;
 
 pub(crate) fn f32r(x: f64) -> f64 {
     x as f32 as f64
@@ -38,15 +39,6 @@ fn smooth_step(from: f64, to: f64, t: f64) -> f64 {
     let t = clamp01(t);
     let t = -2.0 * t * t * t + 3.0 * t * t;
     to * t + from * (1.0 - t)
-}
-/// `Math.round`: halves toward +infinity.
-pub(crate) fn js_round(v: f64) -> f64 {
-    let f = v.floor();
-    if v - f >= 0.5 {
-        f + 1.0
-    } else {
-        f
-    }
 }
 /// mathf.js roundToInt (Mathf.RoundToInt): a half to even.
 pub(crate) fn round_to_int(v: f64) -> f64 {

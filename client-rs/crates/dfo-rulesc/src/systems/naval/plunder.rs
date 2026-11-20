@@ -4,7 +4,7 @@
 //! A ship class stays the host's JSON (`faction`, `cargo`, `legend`, `flagship`, `fisher`, `hullHp`, `hull`). Left
 //! out: navalShips.js's modded hull builds (`MOD_BUILDS`); a hull's gun is read from the stock builds.
 
-use crate::js::{jsmath, round, to_int32, to_number, truthy};
+use crate::js::{jsmath, round, to_int32, to_number, truthy, value_to_string};
 use dfo_arena::wild::halls::mulberry32;
 use dfo_sea::boat::HULL_PRICES;
 use dfo_sea::gunnery::hull_build;
@@ -51,9 +51,9 @@ pub fn strongboxes_of(cls: &Value) -> usize {
     }
 }
 
-/// A prize deed's worth (`prizeDeedValue`); None for no such hull.
-pub fn prize_deed_value(hull: usize) -> Option<f64> {
-    HULL_PRICES.get(hull).map(|p| round(p * PRIZE_DEED_SHARE))
+/// A prize deed's worth (`prizeDeedValue`); NaN for no such hull (`undefined * share`).
+pub fn prize_deed_value(hull: usize) -> f64 {
+    HULL_PRICES.get(hull).map_or(f64::NAN, |p| round(p * PRIZE_DEED_SHARE))
 }
 
 /// The rarity tier of a hold's lot (`holdTier`).
@@ -89,9 +89,11 @@ pub fn is_salvage(lot: &str) -> bool {
 pub fn salvage_of(cls: Option<&Value>) -> (f64, f64) {
     let Some(cls) = cls.filter(|c| truthy(Some(c))) else { return (0.0, 0.0) };
     let stores = jsmath::max(1.0, round(to_number(cls.get("hullHp")) * SALVAGE_SHARE / STORE_POINTS));
-    let hull = to_number(cls.get("hull"));
-    // An unknown hull (not a whole number) reads the Rowboat's, as hullBuild does.
-    let gun = hull_build(if hull.fract() == 0.0 { hull as i64 } else { 0 }).gun.is_some();
+    // HULL_BUILDS[hull] reads the hull as a property key: only a canonical index string ("2", not "02" or "true")
+    // finds a build; anything else is the Rowboat's
+    let key = cls.get("hull").map_or_else(|| "undefined".to_string(), value_to_string);
+    let hull = key.parse::<u32>().ok().filter(|n| n.to_string() == key).map_or(0, i64::from);
+    let gun = hull_build(hull).gun.is_some();
     (stores, if gun { SALVAGE_BARRELS } else { 0.0 })
 }
 
@@ -228,5 +230,20 @@ pub fn choice_offer(choice: &str, mine: &Mine, g: &Guns, notoriety: f64, lawful:
             offer(n > 0.0, detail)
         }
         _ => offer(false, String::new()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_hull_is_a_property_key() {
+        let barrels = |hull: Value| salvage_of(Some(&json!({ "hullHp": 100, "hull": hull }))).1;
+        let galleon = barrels(json!(2));
+        assert!(galleon > 0.0);
+        assert_eq!(barrels(json!("2")), galleon);
+        assert_eq!(barrels(json!("02")), 0.0);
+        assert_eq!(barrels(json!(true)), 0.0);
     }
 }

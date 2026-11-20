@@ -79,7 +79,7 @@ impl Registry {
             None | Some(Value::Null) => 0.0,
             v => to_number(v),
         };
-        fallen.sort_by(|&a, &b| js_cmp(at(&self.list[b]) - at(&self.list[a])));
+        dfo_js::sort_by(&mut fallen, |&a, &b| at(&self.list[b]) - at(&self.list[a]));
         for i in fallen.into_iter().skip(REVENANT_FALLEN_MAX) {
             self.bury(i);
         }
@@ -116,10 +116,14 @@ impl Registry {
             })
             .collect();
         let key = |r: &Value, k: &str| to_number(r.get(k));
-        drop.sort_by(|&x, &y| {
+        dfo_js::sort_by(&mut drop, |&x, &y| {
             let (a, b) = (&self.list[x], &self.list[y]);
             let d = key(a, "rank") - key(b, "rank");
-            js_cmp(if d != 0.0 && !d.is_nan() { d } else { key(a, "born") - key(b, "born") })
+            if d != 0.0 && !d.is_nan() {
+                d
+            } else {
+                key(a, "born") - key(b, "born")
+            }
         });
         if let Some(&i) = drop.first() {
             self.bury(i);
@@ -292,11 +296,6 @@ impl Registry {
     }
 }
 
-/// A sort comparator's number read as the order V8's sort takes it (NaN as equal).
-fn js_cmp(d: f64) -> std::cmp::Ordering {
-    d.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal)
-}
-
 /// `dueFrom(now, rolls, r)`: when it comes back, sooner for one bent on vengeance. One draw.
 pub fn due_from(now: f64, rolls: &mut dyn FnMut() -> f64, r: Option<&Value>) -> f64 {
     let [lo, hi] = if r.is_some() && ambition_of(str_of(get(r, "personality"))) == "vengeance" {
@@ -421,7 +420,7 @@ pub fn pick_taken(
 ) -> Option<Option<usize>> {
     let list = items.and_then(Value::as_array).map(Vec::as_slice).unwrap_or(&[]);
     let mut pack: Vec<usize> = (0..list.len()).filter(|&i| Some(&list[i]) != weapon && may_take(&list[i])).collect();
-    pack.sort_by(|&a, &b| js_cmp(value_of(&list[b]) - value_of(&list[a])));
+    dfo_js::sort_by(&mut pack, |&a, &b| value_of(&list[b]) - value_of(&list[a]));
     pack.truncate(5);
     let mut pool: Vec<Option<usize>> = weapon.filter(|w| may_take(w)).map(|_| None).into_iter().collect();
     pool.extend(pack.into_iter().map(Some));

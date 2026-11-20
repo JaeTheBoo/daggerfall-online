@@ -6,6 +6,8 @@ publish.workspace = true
 description = "Client rules of the remaining game systems (src/systems, list a): what the client shows and the intents it sends."
 
 [dependencies]
+# the shared JS semantics: number printing, Math.round, trim, UTF-16 order, the JS sort, ToInt32
+dfo-js = { path = "../dfo-js" }
 dfo-motor = { path = "../dfo-motor" }
 # rules already ported that these systems read: alchemy's recipes, chapters, guilds, homes, decor, wagons
 dfo-magic = { path = "../dfo-magic" }

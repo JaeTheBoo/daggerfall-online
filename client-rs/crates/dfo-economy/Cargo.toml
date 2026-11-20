@@ -6,6 +6,8 @@ publish.workspace = true
 description = "The economy's client rules: the market and auctions, player trade, vendors, banks, gems, crafting writs and mail."
 
 [dependencies]
+# the shared JS semantics: number printing, Math.round, trim, UTF-16 order, the JS sort, ToInt32
+dfo-js = { path = "../dfo-js" }
 # the item record and its worth (dfo_items::Item, value), and the JS number helpers (dfo_items::js)
 dfo-items = { path = "../dfo-items" }
 # the V8 math (hypot, floor, ceil) the JS rules compute with

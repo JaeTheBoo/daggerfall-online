@@ -467,11 +467,13 @@ pub fn town_places(nav: &Nav, doors: &[Door], buildings: &[PlaceBuilding], o: Pl
         factions.set(b.key, b.faction_id.unwrap_or(0.0));
     }
     let mut ordered: Vec<Door> = doors.iter().filter(|d| d.x.is_finite() && d.z.is_finite()).copied().collect();
-    ordered.sort_by(|a, b| {
-        let k = a.key - b.key;
-        let k = if k != 0.0 && !k.is_nan() { k } else { a.x - b.x };
-        let k = if k != 0.0 && !k.is_nan() { k } else { a.z - b.z };
-        order(k)
+    dfo_js::sort_by(&mut ordered, |a, b| {
+        ({
+            let k = a.key - b.key;
+            let k = if k != 0.0 && !k.is_nan() { k } else { a.x - b.x };
+            let k = if k != 0.0 && !k.is_nan() { k } else { a.z - b.z };
+            order(k)
+        }) as i8 as f64
     });
     let own_streets;
     let streets = match o.streets {
@@ -535,7 +537,7 @@ pub fn town_places(nav: &Nav, doors: &[Door], buildings: &[PlaceBuilding], o: Pl
     };
     let (mut social, mut market, mut dock) = (Vec::new(), Vec::new(), Vec::new());
     let mut keys: Vec<f64> = door_spots.iter().map(|(k, _)| *k).collect();
-    keys.sort_by(|a, b| order(a - b));
+    dfo_js::sort_by(&mut keys, |a, b| (order(a - b)) as i8 as f64);
     for key in keys {
         let t = types.get(key);
         let social_type =
@@ -617,7 +619,9 @@ pub fn town_places(nav: &Nav, doors: &[Door], buildings: &[PlaceBuilding], o: Pl
                 }
             }
         }
-        near.sort_by(|a, b| b.2.cmp(&a.2).then(order(a.3 - b.3)).then(a.1.cmp(&b.1)).then(a.0.cmp(&b.0)));
+        dfo_js::sort_by(&mut near, |a, b| {
+            (b.2.cmp(&a.2).then(order(a.3 - b.3)).then(a.1.cmp(&b.1)).then(a.0.cmp(&b.0))) as i8 as f64
+        });
         for (cx, cy, _, _) in near {
             if squares.len() >= SQUARE_POINTS {
                 break;

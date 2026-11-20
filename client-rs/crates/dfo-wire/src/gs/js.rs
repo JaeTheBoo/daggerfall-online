@@ -148,15 +148,7 @@ pub fn has_control(s: &str) -> bool {
     s.chars().any(|c| (c as u32) < 0x20 || c as u32 == 0x7f)
 }
 
-/// The characters JS `String.prototype.trim` and `\s` take as whitespace (WhiteSpace and LineTerminator). Rust's
-/// `char::is_whitespace` differs: it takes U+0085 and leaves U+FEFF.
-pub fn js_space(c: char) -> bool {
-    matches!(
-        c,
-        '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'
-            ..='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}'
-    )
-}
+pub use dfo_js::is_space as js_space;
 
 /// `Math.hypot(a, b, c)` as V8 computes it: scaled by the largest, summed with Kahan's compensation. Chained
 /// `f64::hypot` rounds differently, which moves a verdict at an aim's length bound.
@@ -176,45 +168,7 @@ pub fn js_hypot(parts: &[f64]) -> f64 {
     sum.sqrt() * max
 }
 
-/// `String(n)` for a finite number: the shortest digits that read back as `n`, written as Number::toString writes them
-/// (plain from 1e-7 up to 1e21, exponent form outside).
-pub fn js_number(n: f64) -> String {
-    if n == 0.0 {
-        return "0".into();
-    }
-    if !n.is_finite() {
-        return if n.is_nan() {
-            "NaN"
-        } else if n > 0.0 {
-            "Infinity"
-        } else {
-            "-Infinity"
-        }
-        .into();
-    }
-    let sci = format!("{:e}", n.abs());
-    let (mantissa, exp) = sci.split_once('e').unwrap_or((&sci, "0"));
-    let digits: String = mantissa.chars().filter(char::is_ascii_digit).collect();
-    let k = digits.len() as i64;
-    let point = exp.parse::<i64>().unwrap_or(0) + 1;
-    let body = if k <= point && point <= 21 {
-        format!("{digits}{}", "0".repeat((point - k) as usize))
-    } else if 0 < point && point <= 21 {
-        format!("{}.{}", &digits[..point as usize], &digits[point as usize..])
-    } else if -6 < point && point <= 0 {
-        format!("0.{}{digits}", "0".repeat((-point) as usize))
-    } else {
-        let e = point - 1;
-        let sign = if e < 0 { '-' } else { '+' };
-        let tail = if k > 1 { format!(".{}", &digits[1..]) } else { String::new() };
-        format!("{}{tail}e{sign}{}", &digits[..1], e.abs())
-    };
-    if n < 0.0 {
-        format!("-{body}")
-    } else {
-        body
-    }
-}
+pub use dfo_js::num_str as js_number;
 
 /// JS `ToNumber` on a parsed JSON value, as `x >= 0` applies it. NaN where JS gets NaN.
 pub fn to_number(v: Option<&Value>) -> f64 {

@@ -3,33 +3,11 @@
 
 pub use dfo_motor::jsmath;
 
-/// `Math.round`: halves go up (toward +infinity); a negative input that rounds to zero gives -0, as in the JS.
-pub fn round(x: f64) -> f64 {
-    let f = x.floor();
-    let r = if x - f >= 0.5 { f + 1.0 } else { f };
-    if r == 0.0 && x.is_sign_negative() {
-        -0.0
-    } else {
-        r
-    }
-}
+pub use dfo_js::round;
 
-/// ECMAScript ToInt32: what `x | 0` reads.
-pub fn to_int32(x: f64) -> i32 {
-    if !x.is_finite() {
-        return 0;
-    }
-    let m = x.trunc().rem_euclid(4_294_967_296.0);
-    (if m >= 2_147_483_648.0 { m - 4_294_967_296.0 } else { m }) as i32
-}
+pub use dfo_js::to_int32;
 
-/// ECMAScript ToUint32: what `x >>> 0` reads.
-pub fn to_uint32(x: f64) -> u32 {
-    if !x.is_finite() {
-        return 0;
-    }
-    x.trunc().rem_euclid(4_294_967_296.0) as u32
-}
+pub use dfo_js::to_uint32;
 
 /// `Number.isInteger`.
 pub fn is_integer(x: f64) -> bool {
@@ -41,31 +19,14 @@ pub fn is_safe_integer(x: f64) -> bool {
     is_integer(x) && x.abs() <= 9_007_199_254_740_991.0
 }
 
-/// `String(n)`: whole numbers without a point, others in Rust's shortest digits (the same as JavaScript's), with
-/// JavaScript's exponent form at 1e21 and up or below 1e-6.
-pub fn num_str(x: f64) -> String {
-    if x.is_nan() {
-        "NaN".into()
-    } else if x.is_infinite() {
-        if x > 0.0 { "Infinity" } else { "-Infinity" }.into()
-    } else if x != 0.0 && (x.abs() >= 1e21 || x.abs() < 1e-6) {
-        format!("{x:e}").replace("e", if x.abs() >= 1.0 { "e+" } else { "e" })
-    } else if x.trunc() == x {
-        format!("{}", x as i128)
-    } else {
-        format!("{x}")
-    }
-}
+pub use dfo_js::num_str;
 
 /// `Math.max(lo, Math.min(hi, x))` with JavaScript's NaN rule: a NaN anywhere gives NaN.
 pub fn clamp(x: f64, lo: f64, hi: f64) -> f64 {
     jsmath::max(lo, jsmath::min(hi, x))
 }
 
-/// JavaScript's `String.prototype.trim` whitespace (Rust's `trim` also takes U+0085, which JS keeps).
-pub fn trim(s: &str) -> &str {
-    s.trim_matches(|c: char| c != '\u{85}' && c.is_whitespace() || c == '\u{feff}')
-}
+pub use dfo_js::trim;
 
 /// A string's length in UTF-16 units, as `s.length` counts it.
 pub fn js_len(s: &str) -> usize {

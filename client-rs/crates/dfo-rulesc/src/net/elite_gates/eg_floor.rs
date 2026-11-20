@@ -56,9 +56,11 @@ fn emptied(list: &[Value], px: f64, pz: f64, now: f64, on_floor: OnFloor, burns:
     if blows.is_empty() {
         return false;
     }
-    blows.sort_by(|a, b| {
-        let (x, y) = (n(a.get("at")).unwrap_or(0.0), n(b.get("at")).unwrap_or(0.0));
-        x.partial_cmp(&y).unwrap_or(std::cmp::Ordering::Equal)
+    dfo_js::sort_by(&mut blows, |a, b| {
+        ({
+            let (x, y) = (n(a.get("at")).unwrap_or(0.0), n(b.get("at")).unwrap_or(0.0));
+            x.partial_cmp(&y).unwrap_or(std::cmp::Ordering::Equal)
+        }) as i8 as f64
     });
     let c = EG_UNION_CELL;
     let r = (EG_UNION_R / c).ceil() as i64;

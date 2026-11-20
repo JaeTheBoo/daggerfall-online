@@ -157,7 +157,7 @@ pub fn hall_plaque_plan(at: V3, ray: impl Fn(V3, V3, f64) -> f64, max: usize) ->
         let back = d - PLAQUE_OFF_M;
         spots.push((s, [x0 + way[0] * back, y, z0 + way[1] * back]));
     }
-    spots.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
+    dfo_js::sort_by(&mut spots, |a, b| a.0 - b.0);
     Some(PlaquePlan {
         floor,
         wall: way,

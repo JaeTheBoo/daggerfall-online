@@ -540,6 +540,7 @@ dependencies = [
 name = "dfo-actors"
 version = "0.1.0"
 dependencies = [
+ "dfo-js",
  "dfo-motor",
  "serde",
  "serde_json",
@@ -576,6 +577,7 @@ dependencies = [
 name = "dfo-arena"
 version = "0.1.0"
 dependencies = [
+ "dfo-js",
  "dfo-motor",
  "serde",
  "serde_json",
@@ -585,6 +587,7 @@ dependencies = [
 name = "dfo-assets"
 version = "0.1.0"
 dependencies = [
+ "dfo-js",
  "serde",
  "serde_json",
 ]
@@ -604,6 +607,7 @@ dependencies = [
 name = "dfo-combat"
 version = "0.1.0"
 dependencies = [
+ "dfo-js",
  "dfo-motor",
  "dfo-sheet",
  "serde",
@@ -615,6 +619,7 @@ name = "dfo-economy"
 version = "0.1.0"
 dependencies = [
  "dfo-items",
+ "dfo-js",
  "dfo-motor",
  "serde",
  "serde_json",
@@ -625,6 +630,7 @@ name = "dfo-events"
 version = "0.1.0"
 dependencies = [
  "dfo-items",
+ "dfo-js",
  "dfo-motor",
  "serde",
  "serde_json",
@@ -652,6 +658,7 @@ dependencies = [
  "dfo-audio",
  "dfo-events",
  "dfo-intent",
+ "dfo-js",
  "dfo-mobiles",
  "dfo-motor",
  "dfo-mw",
@@ -677,8 +684,17 @@ dependencies = [
 name = "dfo-items"
 version = "0.1.0"
 dependencies = [
+ "dfo-js",
  "dfo-wire",
  "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-js"
+version = "0.1.0"
+dependencies = [
+ "dfo-motor",
  "serde_json",
 ]
 
@@ -689,6 +705,7 @@ dependencies = [
  "dfo-combat",
  "dfo-events",
  "dfo-items",
+ "dfo-js",
  "dfo-magic",
  "dfo-motor",
  "dfo-sheet",
@@ -701,6 +718,7 @@ dependencies = [
 name = "dfo-magic"
 version = "0.1.0"
 dependencies = [
+ "dfo-js",
  "dfo-sheet",
  "serde",
  "serde_json",
@@ -711,6 +729,7 @@ name = "dfo-mobiles"
 version = "0.1.0"
 dependencies = [
  "dfo-assets",
+ "dfo-js",
  "dfo-mw",
  "dfo-render",
  "png",
@@ -730,6 +749,7 @@ dependencies = [
 name = "dfo-mw"
 version = "0.1.0"
 dependencies = [
+ "dfo-js",
  "dfo-render",
  "png",
  "serde",
@@ -743,6 +763,7 @@ dependencies = [
  "dfo-economy",
  "dfo-intent",
  "dfo-items",
+ "dfo-js",
  "dfo-loot",
  "dfo-realm",
  "dfo-seats",
@@ -769,6 +790,7 @@ version = "0.1.0"
 dependencies = [
  "dfo-events",
  "dfo-items",
+ "dfo-js",
  "dfo-motor",
  "ed25519-dalek",
  "serde",
@@ -781,6 +803,7 @@ version = "0.1.0"
 dependencies = [
  "dfo-assets",
  "dfo-intent",
+ "dfo-js",
  "dfo-motor",
  "dfo-sheet",
  "dfo-society",
@@ -795,6 +818,7 @@ dependencies = [
 name = "dfo-quest"
 version = "0.1.0"
 dependencies = [
+ "dfo-js",
  "regex",
  "serde",
  "serde_json",
@@ -806,6 +830,7 @@ version = "0.1.0"
 dependencies = [
  "dfo-assets",
  "dfo-items",
+ "dfo-js",
  "dfo-motor",
  "dfo-sheet",
  "dfo-travel",
@@ -844,6 +869,7 @@ dependencies = [
  "dfo-events",
  "dfo-intent",
  "dfo-items",
+ "dfo-js",
  "dfo-loot",
  "dfo-magic",
  "dfo-motor",
@@ -866,6 +892,7 @@ name = "dfo-scene"
 version = "0.1.0"
 dependencies = [
  "dfo-assets",
+ "dfo-js",
  "dfo-render",
  "libm",
  "png",
@@ -901,6 +928,7 @@ name = "dfo-sea"
 version = "0.1.0"
 dependencies = [
  "dfo-items",
+ "dfo-js",
  "dfo-motor",
  "libm",
  "serde",
@@ -913,6 +941,7 @@ version = "0.1.0"
 dependencies = [
  "dfo-assets",
  "dfo-items",
+ "dfo-js",
  "dfo-motor",
  "dfo-wire",
  "regex",
@@ -923,6 +952,7 @@ dependencies = [
 name = "dfo-sheet"
 version = "0.1.0"
 dependencies = [
+ "dfo-js",
  "serde",
  "serde_json",
 ]
@@ -931,6 +961,7 @@ dependencies = [
 name = "dfo-society"
 version = "0.1.0"
 dependencies = [
+ "dfo-js",
  "dfo-sheet",
  "serde",
  "serde_json",
@@ -945,6 +976,7 @@ dependencies = [
  "dfo-economy",
  "dfo-events",
  "dfo-items",
+ "dfo-js",
  "dfo-loot",
  "dfo-magic",
  "dfo-motor",
@@ -969,6 +1001,7 @@ dependencies = [
  "dfo-economy",
  "dfo-events",
  "dfo-items",
+ "dfo-js",
  "dfo-loot",
  "dfo-magic",
  "dfo-motor",
@@ -990,6 +1023,7 @@ name = "dfo-tail"
 version = "0.1.0"
 dependencies = [
  "dfo-items",
+ "dfo-js",
  "dfo-motor",
  "dfo-sea",
  "serde_json",
@@ -1000,6 +1034,7 @@ name = "dfo-terrain"
 version = "0.1.0"
 dependencies = [
  "dfo-assets",
+ "dfo-js",
  "dfo-mw",
  "dfo-render",
  "libm",
@@ -1015,6 +1050,7 @@ dependencies = [
  "dfo-arena",
  "dfo-assets",
  "dfo-items",
+ "dfo-js",
  "dfo-magic",
  "dfo-motor",
  "dfo-quest",
@@ -1031,6 +1067,7 @@ name = "dfo-travel"
 version = "0.1.0"
 dependencies = [
  "dfo-items",
+ "dfo-js",
  "dfo-motor",
  "dfo-sheet",
  "libm",
@@ -1044,6 +1081,7 @@ version = "0.1.0"
 dependencies = [
  "bytemuck",
  "dfo-assets",
+ "dfo-js",
  "dfo-render",
  "png",
  "serde_json",
@@ -1054,6 +1092,7 @@ name = "dfo-ui-cards"
 version = "0.1.0"
 dependencies = [
  "dfo-assets",
+ "dfo-js",
  "dfo-netrest",
  "dfo-render",
  "dfo-scene",
@@ -1089,6 +1128,7 @@ version = "0.1.0"
 dependencies = [
  "ab_glyph",
  "dfo-assets",
+ "dfo-js",
  "dfo-render",
  "dfo-ui",
  "png",
@@ -1129,6 +1169,7 @@ name = "dfo-ui-intro"
 version = "0.1.0"
 dependencies = [
  "dfo-assets",
+ "dfo-js",
  "dfo-render",
  "dfo-ui",
  "dfo-ui-enhanced",
@@ -1172,6 +1213,7 @@ name = "dfo-ui-social"
 version = "0.1.0"
 dependencies = [
  "dfo-assets",
+ "dfo-js",
  "dfo-render",
  "dfo-society",
  "dfo-ui",
@@ -1184,6 +1226,7 @@ name = "dfo-ui-systems"
 version = "0.1.0"
 dependencies = [
  "dfo-assets",
+ "dfo-js",
  "dfo-render",
  "dfo-ui",
  "png",
@@ -1197,6 +1240,7 @@ version = "0.1.0"
 dependencies = [
  "dfo-assets",
  "dfo-intent",
+ "dfo-js",
  "dfo-render",
  "dfo-society",
  "dfo-ui",
@@ -1217,6 +1261,7 @@ dependencies = [
 name = "dfo-wire"
 version = "0.1.0"
 dependencies = [
+ "dfo-js",
  "regex",
  "serde",
  "serde_json",
@@ -1229,6 +1274,7 @@ version = "0.1.0"
 dependencies = [
  "dfo-events",
  "dfo-intent",
+ "dfo-js",
  "dfo-motor",
  "serde",
  "serde_json",

@@ -168,7 +168,7 @@ pub fn eg_climb_pitches(c: &Value) -> Vec<f64> {
             }
         }
     }
-    rests.sort_by(|a, b| a.total_cmp(b));
+    dfo_js::sort_by(&mut rests, |a, b| a - b);
     let mut ys = vec![y0];
     ys.extend(rests);
     ys.push(y1);

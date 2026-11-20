@@ -103,7 +103,7 @@ fn nn(v: Option<&Value>) -> Value {
 
 fn sorted_ids(v: Option<&Value>) -> Vec<f64> {
     let mut a: Vec<f64> = jsv::arr(v).iter().map(|x| jsv::n(Some(x))).collect();
-    a.sort_by(|x, y| (x - y).partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut a, |x, y| x - y);
     a
 }
 

@@ -171,16 +171,6 @@ struct Level {
     y: f64,
 }
 
-/// Ascending; a NaN (never in real data) sorts first so the order stays total and Rust's sort cannot panic.
-pub(crate) fn by_y(a: f64, b: f64) -> std::cmp::Ordering {
-    match (a.is_nan(), b.is_nan()) {
-        (true, true) => std::cmp::Ordering::Equal,
-        (true, false) => std::cmp::Ordering::Less,
-        (false, true) => std::cmp::Ordering::Greater,
-        _ => a.partial_cmp(&b).unwrap_or(std::cmp::Ordering::Equal),
-    }
-}
-
 fn min_of(v: impl Iterator<Item = f64>) -> f64 {
     v.fold(f64::INFINITY, js::min)
 }
@@ -198,7 +188,7 @@ pub fn derive_floors(tris: &[FloorTri], min_gap: f64, min_area: f64) -> Vec<Floo
     }
     let voters: Vec<&FloorTri> = tris.iter().filter(|t| t.flat != Some(false)).collect();
     let mut sorted: Vec<&FloorTri> = if voters.is_empty() { tris.iter().collect() } else { voters };
-    sorted.sort_by(|a, b| by_y(a.y, b.y));
+    dfo_js::sort_by(&mut sorted, |a, b| a.y - b.y);
     let mut levels: Vec<Level> = Vec::new();
     for t in sorted {
         match levels.last_mut() {
@@ -223,7 +213,7 @@ pub fn derive_floors(tris: &[FloorTri], min_gap: f64, min_area: f64) -> Vec<Floo
     let mut storeys: Vec<(f64, f64, f64)> = Vec::new();
     for run in &runs {
         let mut big: Vec<&Level> = run.iter().filter(|v| v.area >= min_area).collect();
-        big.sort_by(|a, b| by_y(b.area, a.area));
+        dfo_js::sort_by(&mut big, |a, b| b.area - a.area);
         let mut anchors: Vec<&Level> = Vec::new();
         for l in big {
             if anchors.iter().all(|a| (a.y - l.y).abs() >= min_gap) {
@@ -236,7 +226,7 @@ pub fn derive_floors(tris: &[FloorTri], min_gap: f64, min_area: f64) -> Vec<Floo
             storeys.push((if area > 0.0 { sum / area } else { run[0].lo }, run[0].lo, run[run.len() - 1].hi));
             continue;
         }
-        anchors.sort_by(|a, b| by_y(a.y, b.y));
+        dfo_js::sort_by(&mut anchors, |a, b| a.y - b.y);
         let mut mine: Vec<Vec<&Level>> = vec![Vec::new(); anchors.len()];
         for l in run {
             let mut best = 0;

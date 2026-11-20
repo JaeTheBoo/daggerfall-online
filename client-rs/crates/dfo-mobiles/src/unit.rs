@@ -5,6 +5,7 @@
 
 use crate::basics::{Basics, Behaviour};
 use crate::size::RecordSizes;
+use dfo_js::round as js_round;
 
 pub const MOVE_ANIM_SPEED: f64 = 6.0;
 /// A flyer's move and idle clock.
@@ -193,16 +194,6 @@ pub fn state_anims(
         State::Idle if !basics.has_idle.unwrap_or(false) => &MOVE_ANIMS,
         State::Idle => &IDLE_ANIMS,
     })
-}
-
-/// JS Math.round: halves round up, toward +infinity.
-fn js_round(x: f64) -> f64 {
-    let r = x.floor();
-    if x - r >= 0.5 {
-        r + 1.0
-    } else {
-        r
-    }
 }
 
 /// UpdateOrientation: the signed angle between the mobile-to-camera direction and the facing, orientation =

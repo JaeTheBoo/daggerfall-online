@@ -93,19 +93,7 @@ pub fn strict_eq(a: Option<&Value>, b: Option<&Value>) -> bool {
     }
 }
 
-/// V8's `Math.round`: up from the ceiling's half, keeping -0 and NaN.
-pub fn round(x: f64) -> f64 {
-    if !x.is_finite() || x == 0.0 {
-        return x;
-    }
-    let c = x.ceil();
-    let r = if c - 0.5 > x { c - 1.0 } else { c };
-    if r == 0.0 && x < 0.0 {
-        -0.0
-    } else {
-        r
-    }
-}
+pub use dfo_js::round;
 
 /// A JS number as JSON: an integer when it is one (JSON.stringify writes -0 as 0), else a float; NaN and the
 /// infinities as `null`, as JSON.stringify writes them.

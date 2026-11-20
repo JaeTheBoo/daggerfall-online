@@ -72,7 +72,7 @@ pub fn dragon_site_of(
     if ground.is_empty() {
         return SiteAnswer::NoGround;
     }
-    ground.sort_by(|a, b| a.0.total_cmp(&b.0));
+    dfo_js::sort_by(&mut ground, |a, b| a.0 - b.0);
     let (k, near) = ground[(dragon_site_pick(o) as usize) % ground.len()].clone();
     let (px, py) = world_pixel_of_key(k);
     let (sx, sz) = pixel_centre_native(px, py);

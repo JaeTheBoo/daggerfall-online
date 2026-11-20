@@ -6,6 +6,7 @@
 use dfo_assets::arch3d::Mesh;
 
 use crate::GLOBAL_SCALE;
+pub(crate) use dfo_js::jsmath::hypot as js_hypot;
 
 /// One submesh's index range and texture (before any climate or dungeon remap).
 #[derive(Clone, Debug, PartialEq)]
@@ -24,24 +25,6 @@ pub struct ModelMesh {
     pub uvs: Vec<f32>,
     pub indices: Vec<u32>,
     pub draws: Vec<SubMeshDraw>,
-}
-
-/// V8's `Math.hypot`: scale by the largest term, a compensated sum of squares, then the root. Matched so a normal
-/// rounds to the same f32 as in the JS.
-pub(crate) fn js_hypot(v: &[f64]) -> f64 {
-    let max = v.iter().fold(0f64, |m, x| m.max(x.abs()));
-    if max == 0.0 {
-        return 0.0;
-    }
-    let (mut sum, mut compensation) = (0f64, 0f64);
-    for x in v {
-        let n = x.abs() / max;
-        let summand = n * n - compensation;
-        let preliminary = sum + summand;
-        compensation = (preliminary - sum) - summand;
-        sum = preliminary;
-    }
-    sum.sqrt() * max
 }
 
 /// dfMeshToModel. `texture_size` answers a submesh texture's width and height (the JS's `getTextureSize`).

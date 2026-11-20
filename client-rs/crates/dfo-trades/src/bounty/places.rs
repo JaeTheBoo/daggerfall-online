@@ -26,17 +26,11 @@ pub fn pick_farm(farms: &[(f64, f64)], px: f64, py: f64, key: &str) -> Option<us
     }
     let mut near: Vec<(f64, usize)> =
         farms.iter().enumerate().map(|(i, f)| (jsmath::hypot2(f.0 - px, f.1 - py), i)).collect();
-    let by = |d: f64| d.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal);
-    near.sort_by(|a, b| {
-        let d = a.0 - b.0;
-        if d != 0.0 && !d.is_nan() {
-            return by(d);
-        }
-        let d = farms[a.1].0 - farms[b.1].0;
-        if d != 0.0 && !d.is_nan() {
-            return by(d);
-        }
-        by(farms[a.1].1 - farms[b.1].1)
+    dfo_js::sort_by(&mut near, |a, b| {
+        [a.0 - b.0, farms[a.1].0 - farms[b.1].0, farms[a.1].1 - farms[b.1].1]
+            .into_iter()
+            .find(|d| *d != 0.0 && !d.is_nan())
+            .unwrap_or(0.0)
     });
     near.truncate(FARM_PICK_NEAREST);
     let k = bounty_hash(&[f64::from(farm_key_hash(key)), f64::from(0xfa7)]) as usize % near.len();

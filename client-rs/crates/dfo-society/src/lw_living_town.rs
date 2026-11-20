@@ -842,7 +842,7 @@ pub fn town_chapters(places: &Places, buildings: &[LwBuilding], temples: bool) -
             out.push(f);
         }
     }
-    out.sort_by(|a, b| crate::town_js::order(a - b));
+    dfo_js::sort_by(&mut out, |a, b| (crate::town_js::order(a - b)) as i8 as f64);
     out
 }
 
@@ -1550,7 +1550,7 @@ impl LivingTown {
                 }
             }
         }
-        parties.sort_by(|a, b| crate::town_js::order(a.0 - b.0));
+        dfo_js::sort_by(&mut parties, |a, b| (crate::town_js::order(a.0 - b.0)) as i8 as f64);
         for (in_t, party) in &parties {
             let Some(w) = gate_word(&key, day, *in_t, rate) else { continue };
             if gate.held.iter().any(|(r, _)| *r == w.round) || !gate.keeps(*in_t, w.halt) {
@@ -1648,7 +1648,7 @@ impl LivingTown {
                 .map(|(k, _)| *k)
                 .filter(|k| self.places.types.get(*k).is_some_and(is_home))
                 .collect();
-            h.sort_by(|a, b| crate::town_js::order(a - b));
+            dfo_js::sort_by(&mut h, |a, b| (crate::town_js::order(a - b)) as i8 as f64);
             self.homes = Some(h);
         }
         let homes = self.homes.as_deref().unwrap_or_default();
@@ -1888,13 +1888,15 @@ pub fn keep_units(wanted: &[(Res, f64)], unit_of: &dyn Fn(&Resident) -> Option<U
             None => units.push((key, vec![res.clone()], d)),
         }
     }
-    units.sort_by(|a, b| {
-        let d = a.2 - b.2;
-        if d != 0.0 && !d.is_nan() {
-            crate::town_js::order(d)
-        } else {
-            crate::town_js::text_order(&a.1[0].id, &b.1[0].id)
-        }
+    dfo_js::sort_by(&mut units, |a, b| {
+        ({
+            let d = a.2 - b.2;
+            if d != 0.0 && !d.is_nan() {
+                crate::town_js::order(d)
+            } else {
+                crate::town_js::text_order(&a.1[0].id, &b.1[0].id)
+            }
+        }) as i8 as f64
     });
     let mut keep: Vec<Res> = Vec::new();
     for (_, res, _) in units {

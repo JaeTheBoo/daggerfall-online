@@ -74,10 +74,7 @@ impl UpdateNotice {
     }
 }
 
-/// `String.prototype.trim`: white space and line terminators.
-fn js_trim(s: &str) -> &str {
-    s.trim_matches(|c: char| crate::js::js_space(c))
-}
+use dfo_js::trim as js_trim;
 
 /// `updateNotice.js` `buildTagOf(html)`: the commit a built page was stamped with (`<meta name="build-tag">`), or None.
 pub fn build_tag_of(html: &str) -> Option<String> {
@@ -113,6 +110,4 @@ fn content_of(tag: &str, tl: &str) -> Option<String> {
     None
 }
 
-fn is_js_space(c: char) -> bool {
-    crate::js::js_space(c)
-}
+use dfo_js::is_space as is_js_space;

@@ -12,6 +12,8 @@ const proj = {
   none: () => null,
 };
 const blow = { kind: 'lunge', origin: [10.123, 2.5, -40.987], yaw: -0.00012, land: 12.4, guard: 'iron', feint: true, sig: true, n: 300, ahead: 6.789 };
+// the record rides the wire: as JSON.stringify sends it (a NaN yaw is null there)
+const wire = (o) => JSON.parse(JSON.stringify(o));
 const samples = [
   { state: 'windup', blow, until: 0 },
   { state: 'engage', blow: null, landed: { at: 11.8, blow: { ...blow, kind: 'aimed', guard: 'poise', feint: false, sig: false, n: -3, ahead: undefined } } },
@@ -29,11 +31,11 @@ for (const s of samples)
       } catch {
         continue;
       }
-      add('blowWire', [m, now, pk], out);
+      add('blowWire', [m, now, pk], wire(out));
       add('blowWireKey', [out], P.blowWireKey(out));
     }
-add('blowWire', [{ state: 'windup', blow, puppet: true }, 12, 'same'], P.blowWire({ _tac: { state: 'windup', blow, puppet: true } }, 12));
-add('blowWire', [null, 12, 'same'], P.blowWire({}, 12));
+add('blowWire', [{ state: 'windup', blow, puppet: true }, 12, 'same'], wire(P.blowWire({ _tac: { state: 'windup', blow, puppet: true } }, 12)));
+add('blowWire', [null, 12, 'same'], wire(P.blowWire({}, 12)));
 for (const r of [{}, { wk: 9, wn: 0, wy: -0, wo: [1, null, 2.5], wp: 0, ws: 2 }, { wk: 0, wo: [] }])
   add('blowWireKey', [r], P.blowWireKey(r));
 console.log(`ai_puppet_blows: ${write('ai_puppet_blows.json')} cases`);

@@ -61,10 +61,7 @@ pub fn in_room(frame: Option<&RoomAt>, p: [f64; 3]) -> Option<[f64; 3]> {
     }
 }
 
-/// `Math.round`: halves go up.
-pub fn js_round(x: f64) -> f64 {
-    (x + 0.5).floor()
-}
+pub use dfo_js::round as js_round;
 
 /// `Math.round(v * 100) / 100`.
 pub fn centimetres(v: f64) -> f64 {

@@ -2,6 +2,8 @@
 //! the same CSS strings the JS writes (`hsl(26 60% 21%)`), so a test can hold them to the JS; [`css_rgba`] reads any
 //! of them back as RGBA for drawing.
 
+use dfo_js::round;
+
 pub const GRIMOIRE_DRESS: &str = "grimoire";
 
 /// A pref's choices: `(token, label)`, the first the default.
@@ -82,11 +84,6 @@ pub fn snap_size(px: f64) -> u32 {
     } else {
         48
     }
-}
-
-/// JS `Math.round`.
-fn round(v: f64) -> f64 {
-    (v + 0.5).floor()
 }
 
 fn hex2(s: &str) -> Option<f64> {

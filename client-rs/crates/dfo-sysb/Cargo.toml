@@ -6,6 +6,8 @@ publish.workspace = true
 description = "The remaining game systems' client rules, list b: the sea's trades and crews, portals, stock, standing, theft, tutorials and the other src/systems files no other crate ports."
 
 [dependencies]
+# the shared JS semantics: number printing, Math.round, trim, UTF-16 order, the JS sort, ToInt32
+dfo-js = { path = "../dfo-js" }
 dfo-motor = { path = "../dfo-motor" }
 # JS value semantics (truthiness, Number to string, rounding, UTF-16 lengths): the shared helpers in js.rs build on it
 dfo-items = { path = "../dfo-items" }

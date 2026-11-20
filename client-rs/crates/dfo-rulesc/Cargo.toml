@@ -6,6 +6,8 @@ publish.workspace = true
 description = "The client rules still left outside the scenes, the UI, the world and the drawing: the src/net laws, and the src/systems, characters, combat, player, ai and formats files no other crate ports."
 
 [dependencies]
+# the shared JS semantics: number printing, Math.round, trim, UTF-16 order, the JS sort, ToInt32
+dfo-js = { path = "../dfo-js" }
 # V8's ieee754 math (sin, cos, hypot, atan2, fround) so numbers match the JS bit for bit
 dfo-motor = { path = "../dfo-motor" }
 # the JS value rules (truthiness, Number to string, rounding, UTF-16 lengths)

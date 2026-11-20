@@ -9,6 +9,7 @@
 
 use std::collections::BTreeMap;
 
+use dfo_js::round as js_round;
 use dfo_ui::image::UiImage;
 
 /// The pack's pictures are drawn at 3 of their pixels to one of the game's.
@@ -155,10 +156,6 @@ pub struct Grid {
     pub gs: i64,
     pub cover: i64,
     pub fit: i64,
-}
-
-fn js_round(v: f64) -> f64 {
-    (v + 0.5).floor()
 }
 
 /// `grimoireGrid(w, h, dpr)`.

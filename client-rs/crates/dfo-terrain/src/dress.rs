@@ -8,16 +8,6 @@
 
 use crate::surface::hypot;
 
-/// `Math.round`: the nearest integer, a half toward +infinity.
-fn js_round(v: f64) -> f64 {
-    let f = v.floor();
-    if v - f >= 0.5 {
-        f + 1.0
-    } else {
-        f
-    }
-}
-
 /// The classes, in prototype order: DFU's four tile bases and the town's paving.
 pub const DRESS_CLASSES: [&str; 5] = ["water", "dirt", "grass", "stone", "paving"];
 /// Each class's solid record in a ground set.
@@ -40,6 +30,7 @@ pub mod dials {
     pub const ALBEDO: f64 = 0.7;
     pub const VIVID: f64 = 1.25;
 }
+use dfo_js::round as js_round;
 use dials::*;
 
 /// The paving's records and the only classes their texels are of.

@@ -345,7 +345,9 @@ pub fn spot_incidents(
     let spot_seed = f(text_seed(spot_key));
     // in the clock's order, then the ids', whatever order they were read in
     let mut stays: Vec<&SpotStay> = given.iter().collect();
-    stays.sort_by(|x, y| order(x.t0 - y.t0).then_with(|| by_id(x, y)).then_with(|| order(x.t1 - y.t1)));
+    dfo_js::sort_by(&mut stays, |x, y| {
+        (order(x.t0 - y.t0).then_with(|| by_id(x, y)).then_with(|| order(x.t1 - y.t1))) as i8 as f64
+    });
     let layer = Layer {
         spot_key,
         gather: STIR_GATHER_S * per_s,
@@ -709,10 +711,11 @@ pub fn spot_incidents(
     // one at the spot a round, and one at a time for each of its people: the gate's first, halted for it, then the
     // first in time; the newer kinds only in a round none of the first five took
     let not_gate = |p: &Incident| u8::from(p.kind != "gate");
-    laid.sort_by(|p, q| {
-        not_gate(p).cmp(&not_gate(q)).then_with(|| order(p.t0 - q.t0)).then_with(|| p.seed.cmp(&q.seed))
+    dfo_js::sort_by(&mut laid, |p, q| {
+        ({ not_gate(p).cmp(&not_gate(q)).then_with(|| order(p.t0 - q.t0)).then_with(|| p.seed.cmp(&q.seed)) }) as i8
+            as f64
     });
-    antics.sort_by(|p, q| order(p.t0 - q.t0).then_with(|| p.seed.cmp(&q.seed)));
+    dfo_js::sort_by(&mut antics, |p, q| (order(p.t0 - q.t0).then_with(|| p.seed.cmp(&q.seed))) as i8 as f64);
     let mut out: Vec<Incident> = Vec::new();
     for inc in laid {
         if !out.iter().any(|o| o.round == inc.round) {
@@ -730,7 +733,7 @@ pub fn spot_incidents(
             out.push(inc);
         }
     }
-    out.sort_by(|p, q| order(p.t0 - q.t0).then_with(|| p.seed.cmp(&q.seed)));
+    dfo_js::sort_by(&mut out, |p, q| (order(p.t0 - q.t0).then_with(|| p.seed.cmp(&q.seed))) as i8 as f64);
     out
 }
 

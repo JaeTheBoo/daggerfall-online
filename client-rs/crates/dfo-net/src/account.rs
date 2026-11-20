@@ -183,9 +183,7 @@ pub fn name_why_text(who: &Value) -> Option<String> {
     Some(format!("Your character's name cannot be shown online: {reason}. Others see you as {name}."))
 }
 
-fn js_space(c: char) -> bool {
-    c.is_whitespace() || c == '\u{feff}'
-}
+use dfo_js::is_space as js_space;
 
 /// `D1_BOOKMARK_RE`.
 fn mark_ok(m: &str) -> bool {

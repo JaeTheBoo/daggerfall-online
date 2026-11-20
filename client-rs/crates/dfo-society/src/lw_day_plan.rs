@@ -208,7 +208,9 @@ fn one_beat(
     let cx = near.iter().fold(0.0, |a, i| a + sp(*i).x) / len;
     let cz = near.iter().fold(0.0, |a, i| a + sp(*i).z) / len;
     let bearing = |i: SpotId| atan2(sp(i).x - cx, sp(i).z - cz);
-    near.sort_by(|a, b| order(bearing(*a) - bearing(*b)).then_with(|| text_order(&sp(*a).key, &sp(*b).key)));
+    dfo_js::sort_by(&mut near, |a, b| {
+        (order(bearing(*a) - bearing(*b)).then_with(|| text_order(&sp(*a).key, &sp(*b).key))) as i8 as f64
+    });
     near
 }
 
@@ -1423,7 +1425,7 @@ pub fn schedule(places: &Places, intents: &[Intent], s: &Schedule) -> Vec<Entry>
         c.cursor = w.t1;
     }
     let mut windows: Vec<Away> = s.away.iter().copied().filter(|w| w.t1 > s.d0 && w.t0 < s.d1).collect();
-    windows.sort_by(|a, b| order(a.t0 - b.t0));
+    dfo_js::sort_by(&mut windows, |a, b| (order(a.t0 - b.t0)) as i8 as f64);
     let mut wi = 0;
     while wi < windows.len() && windows[wi].t0 <= s.d0 {
         c.run_away(&windows[wi]);

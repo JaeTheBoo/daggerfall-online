@@ -7,6 +7,8 @@ description = "ARENA2 blocks laid out as the JS client lays them out (src/world)
 
 [dependencies]
 dfo-assets = { path = "../dfo-assets" }
+# JS Math.round, trim, ToInt32, Math.hypot, hash32 and the JS sort, as the rules crates share them.
+dfo-js = { path = "../dfo-js" }
 dfo-render = { path = "../dfo-render" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip"] }

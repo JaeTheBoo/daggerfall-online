@@ -47,7 +47,7 @@ pub fn scaled_gold(before: i64, o: Option<&Outcome>) -> i64 {
 }
 
 fn js_round(x: f64) -> i64 {
-    (x + 0.5).floor() as i64
+    dfo_js::round(x) as i64
 }
 
 /// `rewardTier`: the quest's tier stepped by the pay, 1 to 4.

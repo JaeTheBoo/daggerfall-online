@@ -77,7 +77,7 @@ pub fn loft_piece(faces: &mut Vec<Face>, rows: &[Row], o: Loft) {
     let (a0, span) = o.arc.map_or((0.0, std::f64::consts::PI * 2.0), |a| (a[0], a[1] - a[0]));
     let (cap_top, cap_bottom) = if o.arc.is_some() { (false, false) } else { (o.cap_top, o.cap_bottom) };
     let mut r = rows.to_vec();
-    r.sort_by(|a, b| (a.y - b.y).partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut r, |a, b| a.y - b.y);
     let (cx, seg, g) = (o.cx, o.seg, o.group);
     let cap = |faces: &mut Vec<Face>, row: &Row, up: f64| {
         let c = [cx, row.y, row.cz];

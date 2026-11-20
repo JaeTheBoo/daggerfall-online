@@ -8,6 +8,7 @@ use std::collections::HashMap;
 
 use super::bantha::bantha_area_has;
 use crate::surface::hypot;
+pub(crate) use dfo_js::to_int32;
 
 /// How far (pixels) from the edge the field is exact.
 pub const JUNGLE_FIELD_REACH: i32 = 6;
@@ -28,14 +29,6 @@ pub const JUNGLE_WANDER_MAX: f64 = 190.0;
 pub(crate) fn smoothstep(a: f64, b: f64, v: f64) -> f64 {
     let t = 1f64.min(0f64.max((v - a) / (b - a)));
     t * t * (3.0 - 2.0 * t)
-}
-
-/// ECMAScript ToInt32, what `Math.imul` makes of a number.
-pub(crate) fn to_int32(v: f64) -> i32 {
-    if !v.is_finite() {
-        return 0;
-    }
-    v.trunc().rem_euclid(4294967296.0) as u32 as i32
 }
 
 /// ecotone.js ecoHash: the lattice hash, the top 24 bits as [0, 1).

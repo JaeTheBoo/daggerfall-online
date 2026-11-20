@@ -55,10 +55,7 @@ pub fn chars_of(s: &str) -> usize {
     s.chars().count()
 }
 
-/// JS `trimEnd`.
-fn trim_end(s: &str) -> &str {
-    s.trim_end_matches(|c: char| c != '\u{85}' && c.is_whitespace() || c == '\u{feff}')
-}
+use dfo_js::trim_end;
 
 /// `cleanBody`: line by line through the house's text law, each line's trailing space and the blank lines at
 /// either end gone.

@@ -47,7 +47,12 @@ pub fn discovery_key_of(map_id: f64) -> f64 {
 
 /// `townBookId`: the discovery book a town keeps its buildings under; a made place's carries its map id.
 pub fn town_book_id(region_index: f64, name: &str, map_id: f64) -> String {
-    let book = format!("{}:{name}", number_to_string(region_index));
+    book_id(&number_to_string(region_index), name, map_id)
+}
+
+/// `townBookId` with the region as `${regionIndex}` writes it (a location's region may be any value).
+fn book_id(region: &str, name: &str, map_id: f64) -> String {
+    let book = format!("{region}:{name}");
     let id = if map_id.is_nan() { 0.0 } else { map_id };
     if discovery_key_of(id) < f64::from(BAY_PIXEL_IDS) {
         book
@@ -59,14 +64,14 @@ pub fn town_book_id(region_index: f64, name: &str, map_id: f64) -> String {
 /// `townBookOf`: a location's book (its region, name and map table's id).
 pub fn town_book_of(loc: Option<&Value>) -> String {
     let get = |k: &str| loc.and_then(|l| l.get(k)).filter(|v| !v.is_null());
-    let region = get("regionIndex").map_or(-1.0, |v| crate::js::to_number(Some(v)));
+    let region = get("regionIndex").map_or_else(|| "-1".to_string(), crate::js::value_to_string);
     let name = get("name").map_or(String::new(), crate::js::value_to_string);
     let map_id = loc
         .and_then(|l| l.get("mapTableData")?.get("mapId"))
         .filter(|v| !v.is_null())
         .map_or(0.0, |v| crate::js::to_number(Some(v)));
     let map_id = if map_id.is_nan() { 0.0 } else { map_id };
-    town_book_id(region, &name, map_id)
+    book_id(&region, &name, map_id)
 }
 
 /// `isHallMapId` (net/wire.js): an Elite hall's map id, in the world lane 0xf.
@@ -509,4 +514,17 @@ fn restamp_quest_name(rec: &mut Record, quests: Option<&dyn QuestNames>) -> bool
     rec.insert("displayName".into(), json!(renamed));
     rec.insert("isOverrideName".into(), json!(differs));
     true
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn a_book_writes_the_region_as_given() {
+        assert_eq!(town_book_of(Some(&json!({ "regionIndex": "05", "name": "Daggerfall" }))), "05:Daggerfall");
+        assert_eq!(town_book_of(Some(&json!({ "regionIndex": 17, "name": "Wayrest" }))), "17:Wayrest");
+        assert_eq!(town_book_of(None), "-1:");
+    }
 }
