@@ -133,7 +133,8 @@ impl Client {
         self.input.pitch = pitch;
         self.prev_eye = eye;
         self.acc = 0.0;
-        self.lighting = if want.is_none() { world::demo_lighting() } else { loaded.lighting(eye) };
+        self.lighting =
+            if want.is_none() { world::demo_lighting() } else { loaded.lighting(eye, yaw, self.source.view().torch) };
         self.loaded = Some(loaded);
         self.shown = Some(want);
         self.update_sky(gpu);
@@ -259,8 +260,9 @@ impl Client {
             self.mobiles_fresh = false;
         }
         if let Some(l) = self.loaded.as_ref().filter(|l| l.kind != Kind::Exterior) {
-            if self.lights_rate.due(now, false) {
-                self.lighting = l.lighting(self.cam.eye);
+            // A lit torch moves with the player each frame, as dungeon.js lights it.
+            if self.lights_rate.due(now, self.source.view().torch > 0.0) {
+                self.lighting = l.lighting(self.cam.eye, self.cam.yaw, self.source.view().torch);
             }
         }
         if let Some(h) = &mut self.hud {

@@ -35,3 +35,4 @@ The server decides, the client displays: this client sends intents and shows the
 - `crates/dfo-terrain`: exterior ground meshes per map pixel. `crates/dfo-mobiles`: monster and NPC sprite picks.
 - `crates/dfo-ui`: the 2D layer: classic fonts, text layout, HUD. `crates/dfo-audio`: sound effects, the FM music
   synth and the mixer (`device` feature for real output; needs libasound2-dev on Linux).
+- `crates/dfo-intent`: the seam between the window and the world: `WorldSource`, `Intent` and the plain world types.

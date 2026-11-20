@@ -84,6 +84,9 @@ pub struct WorldView {
     pub music: Option<String>,
     /// The world's clock: the minute of the day, 0..1440 (the sky follows it).
     pub minute: u16,
+    /// The range, metres, of the light in the player's hand (a lit torch's or lantern's), 0 for none.
+    #[serde(default)]
+    pub torch: f32,
 }
 
 /// Something that happened once, for the window to play or show.
@@ -170,6 +173,7 @@ mod tests {
             hud: Hud { health: (5.0, 10.0), ..Hud::default() },
             music: Some("DUNGEON.HMI".into()),
             minute: 720,
+            torch: 14.0,
         };
         let back: WorldView = serde_json::from_str(&serde_json::to_string(&view).unwrap()).unwrap();
         assert_eq!(back, view);

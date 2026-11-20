@@ -11,6 +11,12 @@ pub const SPEED: f32 = 6.0;
 const EYE_HEIGHT: f32 = 1.7;
 /// One sample mobile's cycle (s): walking half of it, then standing, then a blow.
 const CYCLE: f64 = 4.0;
+/// A lit torch in hand: the Torch item template's (247) capacityOrTarget, the range playerTorch.js gives it.
+const TORCH_RANGE: f32 = 14.0;
+/// The sample mobiles' row: metres ahead of the entry, between homes, and each one's circle.
+const AHEAD: f32 = 6.0;
+const APART: f32 = 3.0;
+const CIRCLE: f32 = 0.8;
 
 pub struct OfflineViewer {
     view: WorldView,
@@ -32,6 +38,7 @@ impl OfflineViewer {
                 // Noon, and sample values so the bars show.
                 minute: 12 * 60,
                 hud: Hud { health: (80.0, 100.0), fatigue: (60.0, 100.0), magicka: (45.0, 60.0) },
+                torch: TORCH_RANGE,
                 ..WorldView::default()
             },
             start,
@@ -66,7 +73,7 @@ impl OfflineViewer {
             let into = t % CYCLE;
             let walked = (t / CYCLE).floor() * 2.0 + into.min(2.0);
             let a = walked as f32;
-            m.feet = [home[0] + 0.8 * a.cos(), home[1], home[2] + 0.8 * a.sin()];
+            m.feet = [home[0] + CIRCLE * a.cos(), home[1], home[2] + CIRCLE * a.sin()];
             m.yaw = (-a.sin()).atan2(a.cos());
             m.anim = match into {
                 x if x < 2.0 => MobileAnim::Move,
@@ -120,8 +127,8 @@ impl WorldSource for OfflineViewer {
         let n = kinds.len() as f32;
         self.homes = (0..kinds.len())
             .map(|i| {
-                let side = (i as f32 - (n - 1.0) / 2.0) * 1.6;
-                [at.eye[0] + sy * 4.0 + cy * side, at.eye[1] - EYE_HEIGHT, at.eye[2] + cy * 4.0 - sy * side]
+                let side = (i as f32 - (n - 1.0) / 2.0) * APART;
+                [at.eye[0] + sy * AHEAD + cy * side, at.eye[1] - EYE_HEIGHT, at.eye[2] + cy * AHEAD - sy * side]
             })
             .collect();
         self.view.mobiles = kinds
@@ -169,6 +176,11 @@ mod tests {
         assert!(mobiles.len() >= 3);
         assert!(mobiles.iter().all(|m| m.feet[1] == 0.0 && m.feet[2] > 20.0), "{mobiles:?}");
         assert!(mobiles.iter().all(|m| !matches!(m.kind, MobileKind::Person { .. })), "no walkers in a dungeon");
+        // Neighbours' circles keep a sprite's width (about 1.4 m) between them, so none overlap.
+        for w in v.homes.windows(2) {
+            let d = ((w[0][0] - w[1][0]).powi(2) + (w[0][2] - w[1][2]).powi(2)).sqrt();
+            assert!(d - 2.0 * CIRCLE > 1.39, "homes {d} m apart");
+        }
         assert!(matches!(v.drain_events()[..], [Event::Notice(_)]));
         assert!(v.drain_events().is_empty());
         assert_eq!(v.view().music.as_deref(), Some("DUNGEON.HMI"));
