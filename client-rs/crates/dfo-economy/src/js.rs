@@ -57,7 +57,8 @@ pub fn locale_en(n: f64) -> String {
     if n.is_infinite() {
         return if n > 0.0 { "∞" } else { "-∞" }.into();
     }
-    let neg = n < 0.0 && round3(n.abs()) != 0.0;
+    // V8 keeps the sign of -0 and of a negative that rounds to it: "-0"
+    let neg = n.is_sign_negative();
     let fixed = to_fixed(n.abs(), 3);
     let (whole, frac) = fixed.split_once('.').unwrap_or((&fixed, ""));
     let frac = frac.trim_end_matches('0');
@@ -77,10 +78,6 @@ pub fn locale_en(n: f64) -> String {
     } else {
         out
     }
-}
-
-fn round3(x: f64) -> f64 {
-    (x * 1000.0).round()
 }
 
 /// JS `String(x)` for a number.
