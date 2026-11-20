@@ -808,10 +808,13 @@ dependencies = [
 name = "dfo-rulesc"
 version = "0.1.0"
 dependencies = [
+ "dfo-arena",
  "dfo-assets",
  "dfo-intent",
  "dfo-items",
  "dfo-motor",
+ "dfo-seats",
+ "dfo-tail",
  "dfo-worldrules",
  "serde",
  "serde_json",

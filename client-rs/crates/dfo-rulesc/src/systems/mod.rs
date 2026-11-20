@@ -19,3 +19,4 @@ pub mod standing_pieces;
 pub mod tamriel_fauna;
 pub mod town;
 pub mod unload_guard;
+pub mod season_book;

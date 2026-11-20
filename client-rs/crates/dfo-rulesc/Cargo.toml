@@ -16,6 +16,12 @@ dfo-intent = { path = "../dfo-intent" }
 dfo-worldrules = { path = "../dfo-worldrules" }
 # the province regions past the Bay (maps.rs)
 dfo-assets = { path = "../dfo-assets" }
+# the English message formatter (textManager.js t: arguments and plurals)
+dfo-tail = { path = "../dfo-tail" }
+# the Arena's season clock (arenaLaw.js)
+dfo-arena = { path = "../dfo-arena" }
+# the Seats' week and Season clock (townSeatLaw.js)
+dfo-seats = { path = "../dfo-seats" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
