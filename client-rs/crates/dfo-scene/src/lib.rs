@@ -47,6 +47,7 @@ pub mod ships;
 pub mod sign_solid;
 pub mod skyrim;
 pub mod wagons;
+pub mod windmill;
 pub mod wod;
 
 pub use build::{
