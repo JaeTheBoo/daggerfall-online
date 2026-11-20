@@ -30,6 +30,8 @@ pub mod castle_seats;
 pub mod past_bay;
 // world/gate/gateArena.js and world/ketch/ketchShip.js: the made places' records and the court's rules
 pub mod made;
+// world/merchantYards/merchantYardSites.js (all but YARD_FOOT, which dfo-scene holds)
+pub mod yards;
 
 // world/gate/gateClearance.js, world/gate/gateSpew.js
 pub mod gate;
