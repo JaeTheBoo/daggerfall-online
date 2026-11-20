@@ -890,7 +890,8 @@ impl Client {
 
 fn upload(renderer: &mut Renderer, gpu: &Gpu, textures: Vec<TextureData>) {
     for t in textures {
-        renderer.add_texture(gpu, t.key, t.width, t.height, &t.rgba, t.window.as_deref());
+        let emission = t.window.as_deref().or(t.glow.as_deref());
+        renderer.add_texture(gpu, t.key, t.width, t.height, &t.rgba, emission);
         // Unmarked, a window mask would glow white; marked, it wears the window style.
         renderer.set_window_texture(t.key, t.window.is_some());
     }

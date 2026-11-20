@@ -271,6 +271,7 @@ impl WorldFrame {
         if let Some(e) = &self.scene.elite {
             let g = LookGpu { gpu, format: self.format, frame_layout };
             self.elite.set_circle(&g, e.seed, e.c, e.geo, e.specs.clone(), &|_, _| 1, e.lamps.clone());
+            // The lamps here are the halos' only: they light the hall as the place's own lights (load_models).
             let band = self.elite.state().band as i32;
             let atmos = eg_atmos_of(band);
             let fog = atmos.fog_color.map(|v| v as f32);
@@ -285,7 +286,6 @@ impl WorldFrame {
             on |= self.elite.prep_air(&g, eye, s, Some(fog), true, false, &[], cam.proj()[5], w, h);
             on |= self.elite.prep_over(&g, s, None, w, h, &[]);
             self.elite_on = on || self.elite.state().sky;
-            lights.extend(e.lamps.iter().map(|l| point(l.at, 8.0, l.color.map(|c| c as f32))));
         }
 
         // The storm overhead (lightning.js createStormLights): its flash lights the frame.

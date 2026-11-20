@@ -2,9 +2,9 @@
 // camera, alpha-cut at 0.5. Kept: the quad's placement and uv, the attenuation-only point lights, the indirect light,
 // the emission law, the fog, and the blended phase's spectral and concealed looks (cut at 0.1, the texel's alpha).
 // Kept too: a foe's tells (systems/hitFlash.js): the struck red, an elite's warmth, rim and embers, a wind-up's glint.
-// Not ported yet: the wind sway, the felled tree's tip, the lamp facing, the elite pad (the rim and embers draw only
-// inside the sprite's own frame), the low-poly trees, dissolve, vein cracks, the batch tint and dye, the cloud shadow,
-// the window light and the Deep Waters fog (see SHADERS.md).
+// Kept too: the elite pad (the quad widened past the sprite for the rim and embers).
+// Not ported yet: the wind sway, the felled tree's tip, the lamp facing, the low-poly trees, dissolve, vein cracks,
+// the batch tint and dye, the cloud shadow, the window light and the Deep Waters fog (see SHADERS.md).
 struct Batch {
   size: vec4<f32>,      // uSize (xy); uOrigin is zero: every base is baked in world space
   spectral: vec4<f32>,  // x = uSpectral (0 or 1)
@@ -109,7 +109,18 @@ fn vs_main(@location(0) a_center: vec3<f32>, @location(1) a_corner: vec2<f32>) -
   // A flat's own scale rides on its corner: |x| twice over (1 for every flat today).
   let fs = abs(a_corner.x) * 2.0;
   let ac = vec2<f32>(select(0.5, -0.5, a_corner.x < 0.0), a_corner.y);
-  let cu = ac;   // no elite pad: the plain quad
+  // An elite's quad reaches past its sprite on every side (room for the rim and the embers), its uv past 0..1, which
+  // the fragment reads as empty (eliteFoes.js ELITE_FOE_PAD / ELITE_CORPSE_PAD, hitFlash.js TELL_GLINT_PAD).
+  var ep = vec4<f32>(0.0);
+  if (batch.fx.y > 0.0) { ep = vec4<f32>(0.08, 0.03, 0.08, 0.24); }
+  else if (batch.fx.y < 0.0) { ep = vec4<f32>(0.08, 0.03, 0.08, 0.03); }
+  else if (batch.glint.a > 0.0) { ep = vec4<f32>(0.001); }
+  // A small sprite still gets 2 texels round it and 20 above for the embers (a corpse's top needs none).
+  if (ep.x > 0.0) {
+    let ts = vec2<f32>(textureDimensions(t_tex, 0));
+    ep = max(ep, vec4<f32>(2.0, 2.0, 2.0, select(2.0, 20.0, ep.w > 0.1)) / vec4<f32>(ts, ts));
+  }
+  let cu = vec2<f32>(mix(-0.5 - ep.x, 0.5 + ep.z, ac.x + 0.5), mix(-0.5 - ep.y, 0.5 + ep.w, ac.y + 0.5));
   let cn = vec2<f32>(cu.x * fs, (cu.y + 0.5) * fs - 0.5);
   let world = a_center
     + frame.bb_right.xyz * (cn.x * batch.size.x)

@@ -18,8 +18,8 @@ Left out of the ported programs, for later work:
 
 - world (VS + FS): the cloud shadow, the dissolve, the real windows and window light, the third light, the
   automap modes and slice, the mesh alpha, the Deep Waters fog.
-- flats (BB_VS + BB_FS): the wind sway, the felled tree's tip, the lamp facing, the elite pad and glow, the
-  low-poly trees, the hit flash, the glint, the dissolve, the vein cracks, the batch tint and dye, the cloud shadow,
+- flats (BB_VS + BB_FS): the wind sway, the felled tree's tip, the lamp facing, the
+  low-poly trees, the dissolve, the vein cracks, the batch tint and dye, the cloud shadow,
   the window light, the Deep Waters fog.
 - sky (SKY_VS + SKY_FS): the dread and brass grades and the jungle haze. The classic sky draws no sun or moon of
   its own (the day frames have the sun painted in).

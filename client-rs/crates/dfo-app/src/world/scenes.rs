@@ -7,21 +7,22 @@ use dfo_hosts::events::eg_look_draw::{eg_to_dungeon, Lamp};
 use dfo_hosts::events::starfall::{SkyPhase, StarInSky};
 use dfo_intent::{Place, Pose};
 use dfo_render::TexKey;
-use dfo_scene::build::SceneTexture;
 use dfo_scene::build::{load_models, EYE_HEIGHT};
 use dfo_scene::elite::atmos::eg_atmos_of;
 use dfo_scene::elite::band_archive;
+use dfo_scene::elite::band_art::eg_band_art;
 use dfo_scene::elite::floors::{eg_floor_models, FloorSpec};
 use dfo_scene::elite::ground::HallSpec;
 use dfo_scene::elite::ruin::hall::{build_ruin_part, HallIn};
 use dfo_scene::elite::ruin::spec::Spec;
-use dfo_scene::sd::realm_art::realm_art;
+use dfo_scene::rdb::Light;
 use serde_json::{json, Value};
 
 use super::frame::{EliteCircle, FoeTells, Rocket, WorldScene};
 use super::telegraph::GateFloor;
 use super::wind::WindDay;
 use crate::places::{Kind, Loaded};
+use crate::world::TextureData;
 
 /// The names `--scene` takes.
 pub const NAMES: [&str; 5] = ["town", "dungeon", "sea", "elite", "wilds"];
@@ -175,7 +176,8 @@ fn sample_hall() -> Value {
 /// The circle `--scene elite` stands in.
 pub fn sample_circle() -> EliteCircle {
     let hall = sample_hall();
-    let lamp = |x: f64, z: f64| Lamp { at: eg_to_dungeon(&hall, x, 3.0, z), color: [1.0, 0.7, 0.4] };
+    // EG_LAMP (egHall.js): a lamp 2.6 m over the floor in its warm colour
+    let lamp = |x: f64, z: f64| Lamp { at: eg_to_dungeon(&hall, x, 2.6, z), color: [1.0, 0.78, 0.42] };
     let lamps = vec![lamp(-10.0, 4.0), lamp(10.0, 4.0)];
     EliteCircle { seed: 7, c: 1.0, geo: 0, specs: vec![hall], lamps }
 }
@@ -202,18 +204,22 @@ pub fn elite_hall(arena2: &Path) -> Result<Loaded, String> {
         models.extend(eg_floor_models(&ground, &floors, 0));
     }
     let atmos = eg_atmos_of(0);
-    let mut built = load_models(arena2, models, elite_entry().eye, 0.0, vec![], atmos.tri_equator.map(|v| v as f32))?;
-    // shortcut: the band's dress wears the realm's own pictures, not egBandArt's recoloured ones (not ported yet);
-    // records only the band art draws (the kit's 60..81) stay missing until egBandArt is ported.
+    // The circle's lamps are the hall's own lights (egHall.js egLightsWith), EG_LAMP's range.
+    let lights =
+        (circle.lamps.iter()).map(|l| Light { pos: l.at, range: 14.0, color: l.color.map(|c| c as f32) }).collect();
+    let built = load_models(arena2, models, elite_entry().eye, 0.0, lights, atmos.tri_equator.map(|v| v as f32))?;
+    let mut loaded = Loaded::from_built(built, Kind::Dungeon);
+    // The band's dress (egBandArt.js) under its own archive, each picture with its own light.
     let archive = band_archive(0) as u16;
-    for (rec, art) in realm_art() {
+    for (rec, art) in eg_band_art(0) {
         let key = TexKey::new(archive, rec as u16, 0);
-        if !built.textures.iter().any(|t| t.key == key) {
-            let (width, height) = (art.albedo.width as u32, art.albedo.height as u32);
-            built.textures.push(SceneTexture { key, width, height, rgba: art.albedo.colors });
-        }
+        loaded.textures.retain(|t| t.key != key);
+        let (width, height) = (art.albedo.width as u32, art.albedo.height as u32);
+        let mut t = TextureData::plain(key, width, height, art.albedo.colors);
+        t.glow = Some(art.emission.colors);
+        loaded.textures.push(t);
     }
-    Ok(Loaded::from_built(built, Kind::Dungeon))
+    Ok(loaded)
 }
 
 #[cfg(test)]
