@@ -1,6 +1,7 @@
 // The revenant fixture's later parts: stars, sheet, gear, the unquiet, the trophy, errands, records and their cards.
 import { src } from './enc.mjs';
 import { opened } from './revenant.hook.mjs';
+import { stateCases } from './revenant.state.mjs';
 
 export async function more({ add, pick, R, recs, ids, KINDS, weapons, dungeons, fields }) {
   const S = await import(src('systems/revenant/revenantStars.js'));
@@ -338,4 +339,5 @@ export async function more({ add, pick, R, recs, ids, KINDS, weapons, dungeons, 
     [0, 0, [[0, 0, 'Self', 1], [1, 1, '', 1]], []],
     [50, 50, [[30, 30, 'Ring', 4], [70, 30, 'Ring2', 5], [30, 70, 'Ring3', 6]], [[30, 30]]],
   ]);
+  await stateCases({ add, pick, recs, cards, full, sworn, errands, rarities: [true, false] });
 }

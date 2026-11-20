@@ -506,6 +506,94 @@ fn more(fx: &Value, name: &str, a: &A, rolls: &mut dyn FnMut() -> f64) -> Option
             let region = |x: f64, y: f64| at(x, y).map_or(json!(-1), |d| d[3].clone());
             o(lair::nearest_lair_door(a.f(0), a.f(1), &name, &open, &region))
         }
+        "revenant_trophy" => {
+            let mut mint = |ti: f64, lv: i32, rolls: &mut dyn FnMut() -> f64| {
+                let mut rm = || ((rolls() * 10.0).floor() as i64) % (i64::from(lv) + 1);
+                let material = rm().max(rm());
+                let value = (rolls() * 100.0).floor();
+                (value != 0.0).then(
+                    || json!({ "group": "Weapons", "templateIndex": n(ti), "material": material, "value": n(value) }),
+                )
+            };
+            let mut rarity = |item: &mut Value, tier: &str, rolls: &mut dyn FnMut() -> f64| {
+                item["rarity"] = json!(tier);
+                item["roll"] = json!(rolls());
+            };
+            o(trophy::revenant_trophy(rules, a.v(0), a.v(1), a.i(2), rolls, &mut mint, &mut rarity))
+        }
+        "errand_haul" => {
+            let mut gear = |level: i32, tier: &str, rolls: &mut dyn FnMut() -> f64| {
+                (rolls() >= 0.1).then(|| json!({ "templateIndex": 113 + level % 18, "tier": tier, "v": rolls() }))
+            };
+            errands::errand_haul(rules, a.v(0), a.v(1), a.i(2), a.b(3), a.of(4), &mut gear).to_value()
+        }
+        "errand_haul_words" => {
+            let h = a.v(0)?;
+            let haul = errands::Haul {
+                won: h["won"] == json!(true),
+                gold: h["gold"].as_f64().unwrap_or(0.0),
+                key: None,
+                units: h["units"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .map(|u| (u[0].as_str().unwrap_or("").to_string(), u[1].as_f64().unwrap_or(0.0)))
+                    .collect(),
+                items: h["items"].as_array().cloned().unwrap_or_default(),
+            };
+            let label = |k: &str, x: f64| format!("{k} x{}", dfo_tail::revenant::js::num_string(x));
+            json!(errands::errand_haul_words(&haul, &label))
+        }
+        "live_source" => {
+            let e = a.v(0)?;
+            let rev = e.get("revenant").filter(|r| !r.is_null());
+            let name = rev.and_then(|r| r["name"].as_str()).unwrap_or(ss(1));
+            let rank = rev.and_then(|r| r["rank"].as_f64()).unwrap_or(0.0);
+            let mt = e.get("mobileType");
+            let pers =
+                personality::personality_for(e["_voiceId"].as_str(), mt.and_then(Value::as_f64).unwrap_or(0.0) as i32);
+            let champ = e.get("champion").and_then(Value::as_str);
+            events::live_source(name, rank, mt, ss(2), champ, e["eliteFoe"] == json!(true), pers)
+        }
+        "revenant_flee_event" => events::revenant_flee_event(a.v(0)?, a.s(1), ss(2), rolls, a.v(3)),
+        "revenant_cornered_event" => events::revenant_cornered_event(a.v(0)?, ss(2), rolls, a.v(3)),
+        "revenant_escape_tail" => json!(events::revenant_escape_tail(a.v(0)?, a.s(1), a.f(2))),
+        "revenant_escape_event" => events::revenant_escape_event(a.v(0)?, a.s(1), rolls, None, a.s(2), a.f(3)),
+        "revenant_unbroken_event" => events::revenant_unbroken_event(a.v(0)?, a.s(1), rolls, None, a.s(2), a.f(3)),
+        "revenant_desert_event" => {
+            events::revenant_desert_event(a.v(0)?, &a.strs(1), a.f(2) as usize, a.s(3), rolls, None)
+        }
+        "save_data" => {
+            let list = a.v(0).and_then(Value::as_array).cloned().unwrap_or_default();
+            record::save_data(&list, a.of(1), a.f(2))
+        }
+        "restore_save_data" => {
+            let (list, day) = record::restore_save_data(a.v(0), &sif);
+            json!([list, o(day.map(n))])
+        }
+        "killer_of" => {
+            let list = a.v(0).and_then(Value::as_array).cloned().unwrap_or_default();
+            o(record::killer_of(&list, a.f(1), &sif))
+        }
+        "hunt_entries" | "map_marks" => {
+            let list = a.v(0).and_then(Value::as_array).cloned().unwrap_or_default();
+            let here = a.v(1);
+            let px = here.and_then(|h| h["px"].as_f64());
+            let py = here.and_then(|h| h["py"].as_f64());
+            let shown = list.iter().filter(|r| {
+                let t = |k: &str| r.get(k) == Some(&json!(true));
+                !t("gone")
+                    && !t("defeated")
+                    && !t("sworn")
+                    && dfo_tail::revenant::js::truthy(r.get("lair"))
+                    && t("lairKnown")
+            });
+            if name == "map_marks" {
+                json!(shown.map(events::map_mark).collect::<Vec<_>>())
+            } else {
+                json!(shown.map(|r| events::hunt_entry(r, px, py, a.f(2), "hunt:")).collect::<Vec<_>>())
+            }
+        }
         "took_home_line" => json!(events::took_home_line(a.v(0), &taken(a.v(1)?))),
         _ => return None,
     })

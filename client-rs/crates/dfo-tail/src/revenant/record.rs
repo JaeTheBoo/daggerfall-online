@@ -477,7 +477,8 @@ pub fn save_data(list: &[Value], last_day: Option<f64>, now: f64) -> Value {
             let due = js::to_number(get(Some(r), "dueAt"));
             o["out"] = json!(false);
             o["outAt"] = json!(0);
-            o["dueAt"] = if out { num(due.max(now + REVENANT_LOST_MINUTES)) } else { r["dueAt"].clone() };
+            o["dueAt"] =
+                if out { num(dfo_motor::jsmath::max(due, now + REVENANT_LOST_MINUTES)) } else { r["dueAt"].clone() };
             o
         })
         .collect();
