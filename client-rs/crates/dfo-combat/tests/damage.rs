@@ -18,12 +18,19 @@ fn load(name: &str) -> Value {
     serde_json::from_str(&s).expect("fixture json")
 }
 
-/// A JSON number, `null` read as NaN (JSON's NaN).
+/// A number as the fixture wrote it (NaN, the infinities and -0 as strings); a missing one reads as NaN.
 fn n(v: &Value) -> f64 {
-    v.as_f64().unwrap_or(f64::NAN)
+    opt(v).unwrap_or(f64::NAN)
 }
 fn opt(v: &Value) -> Option<f64> {
-    v.as_f64()
+    match v.as_str() {
+        Some("NaN") => Some(f64::NAN),
+        Some("Infinity") => Some(f64::INFINITY),
+        Some("-Infinity") => Some(f64::NEG_INFINITY),
+        Some("-0") => Some(-0.0),
+        Some(_) => None,
+        None => v.as_f64(),
+    }
 }
 fn b(v: &Value) -> bool {
     v.as_bool().expect("bool")
@@ -35,13 +42,8 @@ fn same(what: &str, got: f64, want: f64) {
     let eq = got.to_bits() == want.to_bits() || (got.is_nan() && want.is_nan());
     assert!(eq, "{what}: got {got:?} want {want:?}");
 }
-/// A JSON number: `-0` is written `0` by JSON.stringify, so a zero compares by value.
 fn same_json(what: &str, got: f64, want: &Value) {
-    let w = n(want);
-    if w == 0.0 && got == 0.0 {
-        return;
-    }
-    same(what, got, w);
+    same(what, got, n(want));
 }
 
 fn piece(v: &Value) -> Option<ArmorPiece> {

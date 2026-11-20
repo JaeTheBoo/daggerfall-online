@@ -2,6 +2,7 @@
 //! globals; here they are one `BowBloom` the caller owns.
 
 use dfo_motor::jsmath;
+use dfo_sheet::js::round as js_round;
 use std::f64::consts::PI;
 
 /// `BOW_BLOOM`: degrees a shot adds, the widest the circle grows, degrees a second it shrinks.
@@ -64,15 +65,6 @@ pub fn bow_fast_damage(fast: f64, pull: f64, dmg: f64) -> f64 {
         jsmath::max(1.0, js_round((dmg * pull * (100.0 - BOW_FAST_CUT * k)) / 100.0))
     } else {
         dmg
-    }
-}
-
-fn js_round(x: f64) -> f64 {
-    let f = x.floor();
-    if x - f >= 0.5 {
-        f + 1.0
-    } else {
-        f
     }
 }
 

@@ -173,6 +173,10 @@ pub fn percentile_of(sorted: &[f64], share: f64) -> Option<f64> {
     }
     let n = sorted.len() as f64;
     let i = jsmath::min(n - 1.0, jsmath::max(0.0, (share * n).ceil() - 1.0));
+    // a NaN share indexes nothing in the JS (undefined)
+    if i.is_nan() {
+        return None;
+    }
     Some(sorted[i as usize])
 }
 
@@ -192,8 +196,8 @@ pub struct Spread {
 /// spreadOf.
 pub fn spread_of(values: &[f64]) -> Spread {
     let mut sorted = values.to_vec();
-    // Float64Array's sort: numeric, -0 before +0 (values are finite here)
-    sorted.sort_by(|a, b| a.total_cmp(b));
+    // Float64Array's sort: numeric, -0 before +0, every NaN last
+    sorted.sort_by(|a, b| a.is_nan().cmp(&b.is_nan()).then(a.total_cmp(b)));
     let round = |v: Option<f64>| v.map(|v| js_round(v * 100.0) / 100.0);
     Spread {
         n: sorted.len(),

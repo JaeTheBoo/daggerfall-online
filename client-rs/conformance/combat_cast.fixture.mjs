@@ -25,8 +25,6 @@ function rng(seed) {
 const r = rng(3);
 const pick = (xs) => xs[Math.floor(r() * xs.length)];
 
-// the rate: only the case's own modifiers
-for (const name of ['pvp-armour-cast', 'lootPowers', 'firmament', 'arcanePowers']) registerCastSpeedMod(name, null);
 const rates = [];
 for (const speed of [-10, 0, 25, 50, 50.5, 75, 100, 130, NaN]) {
   for (const mods of [[], [10], [25, -5], [200], [-300], [NaN, 4]]) {

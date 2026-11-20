@@ -40,9 +40,6 @@ function useLaw(law) {
   setModSetting('roleplay-realism-items', 'weaponBalance', law === 'itemsBalance');
   setModSetting('roleplay-realism', 'weaponSpeed', law === 'realismSpeed');
 }
-// the pace: only the case's own modifiers
-WS.registerSwingPaceMod('weaponMastery', null);
-WS.registerSwingPaceMod('martialPowers', null);
 let pace = [];
 const usePace = (p) => {
   for (let i = 0; i < 8; i++) WS.registerSwingPaceMod(`fx${i}`, null);

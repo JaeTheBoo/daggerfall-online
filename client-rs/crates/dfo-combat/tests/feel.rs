@@ -148,3 +148,10 @@ fn spreads() {
         }
     }
 }
+
+#[test]
+fn nan_reads_as_the_js_does() {
+    // Math.ceil(NaN) indexes nothing; Float64Array sorts every NaN last, whatever its sign
+    assert_eq!(percentile_of(&[1.0, 2.0], f64::NAN), None);
+    assert_eq!(spread_of(&[-f64::NAN, 1.0]).p50, Some(1.0));
+}

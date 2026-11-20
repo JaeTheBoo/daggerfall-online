@@ -1,6 +1,7 @@
 //! The guns' sprite geometry: the contact sheet's cells and their shared box (`src/combat/gun/gunSheet.js`), the strips
 //! (`pistolStrip.js`, `thunderlockStrip.js`) and the classic weapon rect (`gunPlacement.js` placeSprite). Pixel work
 //! (the background key, the content box, the alpha cut) needs the image and stays with the render thread.
+use dfo_sheet::js::round as js_round;
 
 /// A rectangle: left, top, width, height.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -39,16 +40,6 @@ pub fn cell_rect(i: f64, sheet_w: f64, sheet_h: f64, grid: SheetGrid) -> Rect {
     let col = i % grid.cols;
     let row = (i / grid.cols).floor();
     Rect { x: col * cw + gut, y: row * ch, w: cw - gut, h: ch }
-}
-
-/// `Math.round`: halves toward +Infinity.
-fn js_round(x: f64) -> f64 {
-    let f = x.floor();
-    if x - f >= 0.5 {
-        f + 1.0
-    } else {
-        f
-    }
 }
 
 /// `unionBox`: the one box every given box fits in, or None when none is given.

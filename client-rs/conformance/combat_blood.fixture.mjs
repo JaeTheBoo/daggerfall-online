@@ -5,7 +5,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { setPref } from '../../src/systems/uiPrefs.js';
+import { getPref, setPref } from '../../src/systems/uiPrefs.js';
 import * as S from '../../src/combat/blood/bloodSwitch.js';
 import * as D from '../../src/combat/blood/bloodDecals.js';
 import * as B from '../../src/combat/blood/bloodBleed.js';
@@ -46,6 +46,8 @@ const pick = (xs) => xs[Math.floor(R() * xs.length)];
 const num = () => (R() < 0.3 ? pick(NUMS) : (R() - 0.2) * 400);
 
 // ---- bloodSwitch.js ----------------------------------------------------------------------------------------------
+// run-all shares one process: hand the prefs back as they were found
+const gore0 = getPref(S.BLOOD_GORE_PREF), blood0 = getPref(S.BLOOD_PREF);
 for (const p of ['light', 'normal', 'heavy', 'abattoir', 'bogus', null, 7]) {
   setPref(S.BLOOD_GORE_PREF, p);
   put('gore', [typeof p === 'string' ? p : null], { gore: S.bloodGore(), capacity: S.bloodCapacity(), density: S.bloodDensity() });
@@ -54,6 +56,8 @@ for (const off of [false, true]) for (const param of [null, 'off', 'on']) {
   setPref(S.BLOOD_PREF, off ? false : true);
   put('marksOn', [off, param], S.bloodMarksOn(param == null ? '' : `?blood=${param}`));
 }
+setPref(S.BLOOD_GORE_PREF, gore0);
+setPref(S.BLOOD_PREF, blood0);
 
 // ---- bloodDecals.js ----------------------------------------------------------------------------------------------
 for (let i = 0; i < 400; i++) {

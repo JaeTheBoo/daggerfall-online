@@ -359,7 +359,8 @@ const pvp = {
   }),
 };
 
-const write = (name, v) => writeFileSync(join(out, name), JSON.stringify(v));
+const exact = (_k, v) => (typeof v === 'number' && (!Number.isFinite(v) || Object.is(v, -0)) ? (Object.is(v, -0) ? '-0' : String(v)) : v);
+const write = (name, v) => writeFileSync(join(out, name), JSON.stringify(v, exact));
 write('stock.json', stock);
 write('pcaao.json', pcaao);
 write('ladder.json', ladder);
