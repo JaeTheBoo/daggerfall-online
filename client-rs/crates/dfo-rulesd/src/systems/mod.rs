@@ -10,4 +10,5 @@ pub mod item;
 // the other src/systems folders and files
 pub mod ayleid_stones;
 pub mod camp_encounters;
+pub mod town;
 pub mod naval;
