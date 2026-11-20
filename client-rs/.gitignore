@@ -29,3 +29,4 @@ conformance/fixtures/actors/
 conformance/fixtures/sysa/*.arena2.json
 conformance/fixtures/rulesd/*.arena2.json
 conformance/fixtures/rulese/*.arena2.json
+conformance/fixtures/portb-*/

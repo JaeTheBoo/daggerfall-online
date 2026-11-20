@@ -23,6 +23,11 @@ dfo-audio = { path = "../dfo-audio" }
 # the Morrowind spell effects' placements (spellfx.rs), which the magic effects stand by.
 # the sea's laws (battery muzzles, oriented boxes, quaternions), which the aim camera and the helm's loads read.
 dfo-sea = { path = "../dfo-sea" }
+# seaLanes.js, passage.js, shipLife.js, seaTasks.js (dfo-sysb::naval): the naval wiring files read their laws.
+dfo-sysb = { path = "../dfo-sysb" }
+# standingHorses.js and horseCoats.js: a stand flat's horse.
+dfo-worldrules = { path = "../dfo-worldrules" }
+dfo-trades = { path = "../dfo-trades" }
 # The Sky-Ketch's, the gate's and the Hour's meshes and look numbers (ketch, gate, sd hosts).
 # The events' deck plans, courts and clocks the hosts read (ketch, gate, sd hosts).
 # decorLaw.js (dfo-tail::decor): which base keys a room may keep out.

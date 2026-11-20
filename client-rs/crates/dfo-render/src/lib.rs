@@ -7,14 +7,18 @@ pub mod banner;
 pub mod bolts;
 pub mod camera;
 pub mod character_mesh;
+pub mod character_sprite;
+pub mod classic_shadow_lane;
 pub mod deep_waters;
 pub mod dynamic_skies;
+pub mod ecotone;
 /// The Elite Spire's look: its sky, mist, motes, halos, lines and lights (src/render/eliteGates).
 pub mod elite;
 pub mod fp_weapon;
 pub mod fx;
 pub mod gate_telegraph;
 pub mod gpu;
+pub mod graht_oak_art;
 pub mod grass_art;
 pub mod kill_fx;
 pub mod lab_grass;
@@ -31,7 +35,9 @@ pub mod sky;
 mod sky_pass_test;
 pub mod starfall;
 pub mod textures;
+pub mod vfx_gpu;
 pub mod water;
+pub mod wet;
 pub mod windfall_pass;
 
 pub use banner::Banner;

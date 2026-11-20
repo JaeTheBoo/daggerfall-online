@@ -11,3 +11,7 @@ dfo-js = { path = "../dfo-js" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 dfo-motor = { path = "../dfo-motor" }
+# Mathf.GammaToLinearSpace on V8's pow, for a .glb's linear colours
+dfo-travel = { path = "../dfo-travel" }
+# a library entry's copy id (src/poi/poiTransfer.js copyIdOf), as WebCrypto's SHA-256
+sha2 = "0.10"

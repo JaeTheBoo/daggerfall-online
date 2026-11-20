@@ -22,6 +22,10 @@
 //! - `build`: the scene hosts' placement and texture rules (`src/scenes/dungeonContext.js`, `src/scenes/exterior.js`,
 //!   `src/scenes/dataPipeline.js`, `src/world/locationLayout.js`).
 //!
+//! - `gambit_draw`: `src/render/gambitTableDraw.js` (King's Gambit's pieces on the cloth, as data the seam takes);
+//! - `guild_furniture`: `src/world/guildFurniture.js` (the guild hall's pieces);
+//! - `curated`: `src/world/dungeon/curatedRecords.js` (the curated delve blocks' shipped records).
+//!
 //! The client displays: nothing here decides a game outcome.
 
 pub mod arena;
@@ -33,6 +37,7 @@ pub mod cards;
 pub mod castles;
 pub mod city_gate;
 pub mod climate;
+pub mod curated;
 pub mod df_look;
 pub mod doors;
 pub mod dread;
@@ -44,9 +49,11 @@ pub mod fabric_interior;
 pub mod festival;
 pub mod fissure;
 pub mod gambit;
+pub mod gambit_draw;
 pub mod gate;
 pub mod ghostfence;
 pub mod ground_align;
+pub mod guild_furniture;
 pub mod impostor;
 pub mod interior;
 pub mod interior_glass;

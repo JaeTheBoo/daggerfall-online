@@ -18,6 +18,7 @@ pub mod fp_records;
 pub mod fp_rig;
 pub mod fp_tables;
 pub mod gpuskin;
+pub mod horse_model;
 pub mod itemmap;
 pub mod jsmath;
 pub mod keys;

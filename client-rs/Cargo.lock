@@ -548,8 +548,10 @@ version = "0.1.0"
 dependencies = [
  "dfo-js",
  "dfo-motor",
+ "dfo-travel",
  "serde",
  "serde_json",
+ "sha2",
 ]
 
 [[package]]
@@ -695,8 +697,11 @@ dependencies = [
  "dfo-scene",
  "dfo-sea",
  "dfo-society",
+ "dfo-sysb",
  "dfo-tail",
  "dfo-terrain",
+ "dfo-trades",
+ "dfo-worldrules",
  "naga",
  "serde_json",
 ]
@@ -887,6 +892,7 @@ dependencies = [
  "bytemuck",
  "dfo-assets",
  "dfo-js",
+ "naga",
  "png",
  "pollster",
  "serde_json",
@@ -1018,6 +1024,7 @@ dependencies = [
 name = "dfo-scene"
 version = "0.1.0"
 dependencies = [
+ "dfo-arena",
  "dfo-assets",
  "dfo-js",
  "dfo-render",
@@ -1025,6 +1032,7 @@ dependencies = [
  "png",
  "serde",
  "serde_json",
+ "tiny-skia",
 ]
 
 [[package]]
