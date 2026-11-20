@@ -1,7 +1,9 @@
-//! `cargo run -p dfo-terrain --example snapshot -- <px,py> <out.png> [yaw]`: one map pixel's ground and its eight
-//! neighbours, drawn offscreen with dfo-render: each pixel's climate's ground records, its nature flats as billboards
-//! and, on the Bay, a location flattened into its pixel with its stamped tiles. Needs ARENA2 and the continent's bake
-//! (`node conformance/run-all.mjs` writes it).
+//! `cargo run -p dfo-terrain --example snapshot -- <px,py> <out.png> [yaw] [height]`: one map pixel's ground and its
+//! neighbours three pixels out, drawn offscreen with dfo-render: each pixel's climate's ground records, Basic Roads'
+//! roads, the near ring's nature flats as billboards and, on the Bay, a location flattened to its own outline with its
+//! stamped tiles; past the near ring the far ring's stride-4 grid, textured. The Bay's data is repaired first as the
+//! world host does (coastal climates, steep locations); the Eltheric Ocean's ground stands in its own box. `height` lifts the camera (metres over the centre's top).
+//! Needs ARENA2 and the continent's bake (`node conformance/run-all.mjs` writes it).
 
 use dfo_assets::baseimage::{get_color32, get_color32_default};
 use dfo_assets::blocks::BlocksFile;
@@ -10,10 +12,15 @@ use dfo_assets::palette::DfPalette;
 use dfo_assets::texture::{tex_name, TextureFile};
 use dfo_assets::woods::WoodsFile;
 use dfo_render::{BillboardBatch, Camera, Fog, Gpu, Lighting, Renderer, SceneData, TexKey};
+use dfo_terrain::bay::{dilate_coastal_climate, location_pixels, smooth_location_neighbourhood};
 use dfo_terrain::continent::{Continent, GroundWoods};
-use dfo_terrain::location::set_location_tiles;
-use dfo_terrain::nature::layout_nature;
-use dfo_terrain::{build_grid, build_location_pixel, build_pixel, in_bay, pixel_mesh, HeightSource, TERRAIN_SIZE};
+use dfo_terrain::ether::{ether_climate, EtherWoods};
+use dfo_terrain::nature::layout_nature_in;
+use dfo_terrain::roads::{default_dir, RoadNet};
+use dfo_terrain::town::set_town_tiles;
+use dfo_terrain::{
+    build_grid, build_pixel_with, in_bay, pixel_mesh, HeightSource, PixelLocation, RoadJob, TERRAIN_SIZE,
+};
 
 fn read(arena2: &std::path::Path, name: &str) -> Result<Vec<u8>, String> {
     let hit = std::fs::read_dir(arena2)
@@ -41,15 +48,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Err("usage: snapshot <px,py> <out.png> [yaw]".into());
     };
     let yaw: f32 = args.get(3).map(|s| s.parse()).transpose()?.unwrap_or(0.0);
+    let lift: f32 = args.get(4).map(|s| s.parse()).transpose()?.unwrap_or(120.0);
     let (px, py) = pixel.split_once(',').ok_or("pixel is px,py")?;
     let (px, py): (i32, i32) = (px.trim().parse()?, py.trim().parse()?);
     let arena2 = dfo_assets::arena2_path().ok_or("no ARENA2 (set ARENA2_PATH)")?;
     let woods_bytes = read(&arena2, "WOODS.WLD")?;
-    let woods = WoodsFile::new(&woods_bytes)?;
+    let mut woods = WoodsFile::new(&woods_bytes)?;
     let continent = Continent::load_default()?;
-    let ground = GroundWoods { bay: &woods, continent: &continent };
     let maps_bytes = read(&arena2, "MAPS.BSA")?;
-    let maps = MapsFile::new(&maps_bytes, &read(&arena2, "CLIMATE.PAK")?, &read(&arena2, "POLITIC.PAK")?)?;
+    let mut maps = MapsFile::new(&maps_bytes, &read(&arena2, "CLIMATE.PAK")?, &read(&arena2, "POLITIC.PAK")?)?;
+    dilate_coastal_climate(&mut maps.climate_pak.buffer, 2);
+    smooth_location_neighbourhood(&location_pixels(&maps), &mut woods.height_map, 20);
+    let land = GroundWoods { bay: &woods, continent: &continent };
+    let ground = EtherWoods { under: &land };
+    let net = RoadNet::load(&default_dir())?;
+    let roads = Some(RoadJob { net: &net, water: true, smooth: true });
     let blocks_bytes = read(&arena2, "BLOCKS.BSA")?;
     let blocks = BlocksFile::new(&blocks_bytes)?;
     let palette = DfPalette::from_file(&read(&arena2, "ART_PAL.COL")?, "ART_PAL.COL")?;
@@ -61,28 +74,29 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut flats_at: Vec<(u16, u32, [f32; 3])> = Vec::new();
     let mut centre_top = 0.0f32;
     let mut towns = Vec::new();
-    for dy in -1..=1 {
-        for dx in -1..=1 {
+    for dy in -3..=3i32 {
+        for dx in -3..=3i32 {
+            let near = dx.abs() <= 1 && dy.abs() <= 1;
             let (x, y) = (px + dx, py + dy);
-            let climate = world_climate_settings(ground.climate(&maps, x, y));
+            let climate = world_climate_settings(ether_climate(x, y, || land.climate(&maps, x, y)));
             let (archive, nature) = (climate.ground_archive as u16, climate.nature_archive as u16);
             let town = if in_bay(x, y) { location_at(&maps, x, y) } else { None };
             let mut rect = None;
             let t = match town.and_then(|(r, l)| maps.location(r, l).ok()) {
                 Some(loc) => {
                     let mut stamp = vec![0u8; 128 * 128];
-                    match set_location_tiles(&loc, &blocks, &mut stamp) {
-                        Some(r) => {
+                    match set_town_tiles(&loc, &blocks, &mut stamp) {
+                        Some((r, shape)) => {
                             towns.push(loc.name.clone());
                             rect = Some(r);
-                            build_location_pixel(&ground, x, y, stamp, &r)?
+                            build_pixel_with(&ground, x, y, Some(PixelLocation { stamp, rect: &r, shape }), roads)?
                         }
-                        None => build_pixel(&ground, x, y)?,
+                        None => build_pixel_with(&ground, x, y, None, roads)?,
                     }
                 }
-                None => build_pixel(&ground, x, y)?,
+                None => build_pixel_with(&ground, x, y, None, roads)?,
             };
-            let grid = build_grid(&ground, x, y, &t.samples, 1);
+            let grid = build_grid(&ground, x, y, &t.samples, if near { 1 } else { 4 });
             if (dx, dy) == (0, 0) {
                 centre_top = grid.positions.chunks(3).map(|p| p[1]).fold(0.0, f32::max);
             }
@@ -92,9 +106,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             mesh.model[12] = ox;
             mesh.model[14] = oz;
             scene.meshes.push(mesh);
-            for f in
-                layout_nature(&t.samples, &t.tilemap, x, y, ground.height(x, y), climate.climate_type, rect.as_ref())
-            {
+            let flats = if near {
+                let shape = t.town.as_ref().map(|s| s.shape.as_slice());
+                let ct = climate.climate_type;
+                layout_nature_in(&t.samples, &t.tilemap, x, y, ground.height(x, y), ct, rect.as_ref(), shape)
+            } else {
+                Vec::new()
+            };
+            for f in flats {
                 flats_at.push((nature, f.record, [f.x as f32 + ox, f.y as f32, f.z as f32 + oz]));
             }
             if !grounds.contains(&archive) {
@@ -145,17 +164,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let half = TERRAIN_SIZE as f32 / 2.0;
     // over the pixel's south edge, looking north (+z) across it and down a little; `yaw` turns about the centre
     let (s, c) = yaw.sin_cos();
-    cam.eye = [half - 460.0 * s, centre_top + 120.0, half - 460.0 * c];
+    cam.eye = [half - 460.0 * s, centre_top + lift, half - 460.0 * c];
     cam.yaw = yaw;
     cam.pitch = -0.32;
-    cam.far = 4000.0;
+    cam.far = 9000.0;
     let d = [0.35f32, 0.8, 0.5];
     let l = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt();
     let light = Lighting {
         light_dir: d.map(|v| v / l),
         sun_scale: 0.75,
         ambient: [0.4; 3],
-        fog: Fog::Exp2 { density: 0.0006 },
+        fog: Fog::Exp2 { density: 0.00025 },
         fog_color: [0.72, 0.78, 0.86],
         ..Lighting::default()
     };

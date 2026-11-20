@@ -93,7 +93,7 @@ pub fn build_grid(
 }
 
 /// The skirt's walk: south row, north row, west column, east column (corners twice).
-fn edge_vertex(edge: usize, i: i32, g: i32) -> i32 {
+pub(crate) fn edge_vertex(edge: usize, i: i32, g: i32) -> i32 {
     match edge {
         0 => i,
         1 => (g - 1) * g + i,

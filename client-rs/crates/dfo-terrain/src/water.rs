@@ -75,6 +75,99 @@ pub fn water_tiles(tilemap_bytes: &[u8]) -> WaterTiles {
     WaterTiles { corners, any }
 }
 
+/// puddleMask.js PUDDLE_RECORDS: the records whose water is the art's own shape (record 9 and the shallow water), so
+/// the water pass cuts its sheet by each one's mask.
+pub const PUDDLE_RECORDS: [u8; 7] = [8, 9, 23, 33, 34, 35, 36];
+/// How far (Euclidean RGB) from one of the water tile's colours a texel may sit and still be water.
+pub const WATER_COLOUR_TOLERANCE: i32 = 24;
+/// A painted patch under this many texels is the other side's grain.
+pub const MIN_PATCH_TEXELS: usize = 32;
+
+/// cleanMask: water patches (4-connected) under `min_area` turn dry, then dry patches under it turn wet unless they
+/// touch the tile's edge (the neighbour's ground reaching in).
+pub fn clean_mask(wet: &mut [u8], w: usize, h: usize, min_area: usize) {
+    let n = w * h;
+    let (mut seen, mut stack, mut patch) = (vec![false; n], Vec::with_capacity(n), Vec::with_capacity(n));
+    for want in [1u8, 0] {
+        seen.fill(false);
+        for start in 0..n {
+            if seen[start] || wet[start] != want {
+                continue;
+            }
+            patch.clear();
+            stack.push(start);
+            seen[start] = true;
+            let mut edge = false;
+            while let Some(i) = stack.pop() {
+                let (x, y) = (i % w, i / w);
+                patch.push(i);
+                edge |= x == 0 || y == 0 || x == w - 1 || y == h - 1;
+                let mut visit = |j: usize| {
+                    if !seen[j] && wet[j] == want {
+                        seen[j] = true;
+                        stack.push(j);
+                    }
+                };
+                if x > 0 {
+                    visit(i - 1);
+                }
+                if x < w - 1 {
+                    visit(i + 1);
+                }
+                if y > 0 {
+                    visit(i - w);
+                }
+                if y < h - 1 {
+                    visit(i + w);
+                }
+            }
+            if patch.len() < min_area && (want == 1 || !edge) {
+                for &k in &patch {
+                    wet[k] = 1 - want;
+                }
+            }
+        }
+    }
+}
+
+/// markPuddleWater for the water pass: each puddle record's water mask (255 where the art paints one of the water
+/// tile's colours, within WATER_COLOUR_TOLERANCE, cleaned into shapes). `layers` are the ground archive's records as
+/// GetColor32 gives them (rows bottom-up); a record missing or not square is left out. None without record 0.
+pub fn puddle_masks(layers: &[dfo_assets::baseimage::Rgba]) -> Option<Vec<dfo_render::PuddleMask>> {
+    let water0 = layers.first()?;
+    let mut water: Vec<[i32; 3]> = Vec::new();
+    for c in water0.colors.chunks_exact(4) {
+        let k = [c[0] as i32, c[1] as i32, c[2] as i32];
+        if !water.contains(&k) {
+            water.push(k);
+        }
+    }
+    let t2 = WATER_COLOUR_TOLERANCE * WATER_COLOUR_TOLERANCE;
+    let mut verdict = std::collections::HashMap::new();
+    let mut out = Vec::new();
+    for rec in PUDDLE_RECORDS {
+        let Some(layer) = layers.get(rec as usize) else { continue };
+        if layer.width != layer.height || layer.width <= 0 {
+            continue;
+        }
+        let size = layer.width as usize;
+        let mut wet: Vec<u8> = layer
+            .colors
+            .chunks_exact(4)
+            .take(size * size)
+            .map(|c| {
+                let k = [c[0] as i32, c[1] as i32, c[2] as i32];
+                *verdict.entry(k).or_insert_with(|| {
+                    water.iter().any(|w| (k[0] - w[0]).pow(2) + (k[1] - w[1]).pow(2) + (k[2] - w[2]).pow(2) <= t2)
+                }) as u8
+            })
+            .collect();
+        clean_mask(&mut wet, size, size, MIN_PATCH_TEXELS);
+        out.push(dfo_render::PuddleMask { record: rec, size: size as u32, alpha: wet.iter().map(|&v| v * 255).collect() });
+    }
+    Some(out)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -106,5 +199,25 @@ mod tests {
         let w = water_tiles(&[0, 4, 9 << 2]);
         assert_eq!((w.corners, w.any), (vec![0xf, 0, 0xf], true));
         assert!(!water_tiles(&[4, 8]).any);
+    }
+
+    #[test]
+    fn specks_go_and_holes_fill_but_the_edge_stays() {
+        let (w, h) = (16, 16);
+        let mut wet = vec![0u8; w * h];
+        wet[3 * w + 3] = 1; // a speck of water: dry
+        for y in 6..14 {
+            for x in 6..14 {
+                wet[y * w + x] = 1; // a pool of 64
+            }
+        }
+        wet[9 * w + 9] = 0; // a fleck of mud inside it: wet
+        for row in wet.chunks_mut(w) {
+            row[0] = 1; // a strip of water at the edge, 16: dry
+        }
+        clean_mask(&mut wet, w, h, MIN_PATCH_TEXELS);
+        assert_eq!(wet[3 * w + 3], 0);
+        assert_eq!(wet[9 * w + 9], 1);
+        assert_eq!(wet.iter().filter(|&&v| v == 1).count(), 64);
     }
 }
