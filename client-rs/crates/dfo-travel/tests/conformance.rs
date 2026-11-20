@@ -381,6 +381,8 @@ fn run(name: &str, a: &[Value], recs: &[Survival]) -> Value {
         "tempStage" => json!(sv::temp_stage(f(&a[0]))),
         "rotWeight" => json!(sv::rot_weight(f(&a[0]))),
         "survivalRecords" => to(recs),
+        "dishFoodRows" => a.first().cloned().unwrap_or(Value::Null),
+        "survivalOf" => to(sv::survival_of(&a[0], f(&a[1]))),
         "hungerMinutes" | "awakeHours" | "heartyMealLeft" | "wakingHeld" | "heartyMeal" | "landWakingDebt"
         | "survivalBoons" | "survivalStatMods" | "paySleep" | "pauseSurvival" | "alignSurvival" | "savedNotes" => {
             let mut s = recs[a[0].as_u64().unwrap() as usize].clone();
@@ -683,6 +685,20 @@ fn travel_rules_match_the_js() {
     let all = cases();
     let recs: Vec<Survival> =
         all.iter().find(|c| c[0] == "survivalRecords").map(|c| serde_json::from_value(c[2].clone()).unwrap()).unwrap();
+    // The profession dishes the JS registers as food on import.
+    let dishes = all.iter().find(|c| c[0] == "dishFoodRows").map(|c| c[2].clone()).unwrap();
+    sv::register_foods(dishes.as_object().unwrap().iter().map(|(t, r)| {
+        let food = sv::Food {
+            name: r["name"].as_str().unwrap().into(),
+            satiety: f(&r["satiety"]),
+            keeps: r["keeps"].as_f64(),
+            raw: b(&r["raw"]),
+            thirst: f(&r["thirst"]),
+            stale: r.get("stale").and_then(Value::as_str).map(Into::into),
+            cooks: r.get("cooks").and_then(Value::as_i64),
+        };
+        (t.parse().unwrap(), food)
+    }));
     let mut failed = Vec::new();
     for c in &all {
         let (name, args, want) = (c[0].as_str().unwrap(), c[1].as_array().unwrap(), &c[2]);

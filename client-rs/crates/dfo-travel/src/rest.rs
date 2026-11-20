@@ -118,11 +118,11 @@ pub fn stiffen(s: &mut Survival, now: f64, kind: RestKind, rules: &SurvivalRules
     if hours.is_nan() || hours <= 0.0 {
         return false;
     }
-    s.stiff_until = s.stiff_until.max(now + hours * 60.0);
+    s.stiff_until = Some(s.stiff_until.unwrap_or(0.0).max(now + hours * 60.0));
     true
 }
 pub fn is_stiff(s: &Survival, now: f64) -> bool {
-    s.stiff_until.is_finite() && now < s.stiff_until
+    s.stiff_until.is_some_and(|t| t.is_finite() && now < t)
 }
 
 // ---- a night's rest (src/systems/rest/restAct.js) ----

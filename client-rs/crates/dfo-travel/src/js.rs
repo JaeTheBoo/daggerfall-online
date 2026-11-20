@@ -60,8 +60,9 @@ pub fn zeros(x: f64, width: usize) -> String {
 
 /// A whole number of gold with English grouping (`1,234,567`), as `Intl.NumberFormat('en')` writes it.
 pub fn grouped(x: f64) -> String {
-    let s = num_str(x.abs());
-    let (int, frac) = s.split_once('.').map_or((s.as_str(), ""), |(a, b)| (a, b));
+    // At most three decimals, the shortest digits rounded half up (as V8's Intl does), trailing zeros dropped.
+    let s = round_decimals(&num_str(x.abs()), 3);
+    let (int, frac) = s.split_once('.').map_or((s.as_str(), ""), |(i, f)| (i, f.trim_end_matches('0')));
     let mut out = String::new();
     for (i, c) in int.chars().enumerate() {
         if i > 0 && (int.len() - i) % 3 == 0 {
@@ -71,9 +72,37 @@ pub fn grouped(x: f64) -> String {
     }
     if !frac.is_empty() {
         out.push('.');
-        out.push_str(&frac[..frac.len().min(3)]);
+        out.push_str(frac);
     }
     format!("{}{out}", if x < 0.0 { "-" } else { "" })
+}
+
+/// A plain decimal string (no exponent) rounded half up to `places` decimals.
+fn round_decimals(s: &str, places: usize) -> String {
+    let Some((int, frac)) = s.split_once('.') else { return s.to_string() };
+    if frac.len() <= places || s.contains('e') {
+        return s.to_string();
+    }
+    let mut digits: Vec<u8> = int.bytes().chain(frac.bytes().take(places)).map(|b| b - b'0').collect();
+    if frac.as_bytes()[places] >= b'5' {
+        let mut i = digits.len();
+        loop {
+            if i == 0 {
+                digits.insert(0, 1);
+                break;
+            }
+            i -= 1;
+            if digits[i] == 9 {
+                digits[i] = 0;
+            } else {
+                digits[i] += 1;
+                break;
+            }
+        }
+    }
+    let text: String = digits.iter().map(|d| char::from(b'0' + d)).collect();
+    let cut = text.len() - places;
+    format!("{}.{}", &text[..cut], &text[cut..])
 }
 
 #[cfg(test)]
@@ -90,5 +119,9 @@ mod tests {
         assert_eq!(zeros(4.0, 2), "04");
         assert_eq!(grouped(1_234_567.0), "1,234,567");
         assert_eq!(grouped(999.0), "999");
+        assert_eq!(grouped(1.9999), "2");
+        assert_eq!(grouped(1234.5), "1,234.5");
+        assert_eq!(grouped(1.2345), "1.235");
+        assert_eq!(grouped(999.9999), "1,000");
     }
 }

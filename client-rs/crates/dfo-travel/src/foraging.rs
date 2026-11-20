@@ -3,10 +3,10 @@
 
 use crate::travel::climate;
 
-/// The index `roll01` (0..1) picks in a list of `len`.
-pub fn pick_one_of(len: usize, roll01: f64) -> usize {
-    let i = (roll01 * len as f64).floor();
-    (len.saturating_sub(1) as f64).min(i).max(0.0) as usize
+/// The index `roll01` (0..1) picks in a list of `len`; none for a roll below 0 or not a number (the JS reads nothing).
+pub fn pick_one_of(len: usize, roll01: f64) -> Option<usize> {
+    let i = (len.saturating_sub(1) as f64).min((roll01 * len as f64).floor());
+    (i >= 0.0 && len > 0).then_some(i as usize)
 }
 /// Two attributes' average, rounded toward zero.
 pub fn attribute_average(a: f64, b: f64) -> f64 {

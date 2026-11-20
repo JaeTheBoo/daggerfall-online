@@ -23,6 +23,7 @@ import { ACT_KINDS } from '../../src/net/realm/actKinds.js';
 import * as needs from '../../src/systems/survival/needs.js';
 import { SURVIVAL_RULES } from '../../src/systems/survival/difficulty.js';
 import * as food from '../../src/systems/survival/food.js';
+import { DISH_FOOD_ROWS } from '../../src/systems/professions/profTemplates.js'; // registers the dishes as food
 import * as temp from '../../src/systems/survival/temperature.js';
 import * as rest from '../../src/systems/rest/rest.js';
 import * as restAct from '../../src/systems/rest/restAct.js';
@@ -131,6 +132,7 @@ for (const h of helds) {
   }
   add('heldWaits', [h], held.heldWaits(h));
 }
+for (const h of helds) add('loiterHeldOpen', [h, 'nan'], held.loiterHeldOpen(h, NaN));
 for (const m of [{ h: 1 }, { h: 12, q: 3 }, { h: 0 }, { h: 13 }, { h: 2.5 }, { h: 3, q: 1.5 }, null]) add('loiterFrameOk', [m], held.loiterFrameOk(m));
 
 // ---- the world's pixels and places, past the Bay too ----
@@ -284,7 +286,7 @@ for (const a of [{ to: [1, 2], o: [3, 4], sp: 0, inn: 0, ship: 0, w: 0 }, { to: 
     const asked = i === undefined ? a : { ...a, i };
     add('journeyAskOk', [asked], ACT_KINDS.journey.ok(asked));
   }
-for (const g of [0, 1, 999, 1000, 1234567, -5]) add('journeyPaidText', [g], journeyPaidText(g));
+for (const g of [0, 1, 999, 1000, 1234567, -5, 1.9999, 1234.5, 0.0005, 1.2345]) add('journeyPaidText', [g], journeyPaidText(g));
 add('journeyBackText', [], journeyBackText());
 
 // ---- survival: the needs, the food, the waterskin, the weather's warmth ----
@@ -340,12 +342,21 @@ for (const [ri, s] of recs.entries())
     }
   }
 for (const [ri, s] of recs.entries()) add('savedNotes', [ri], needs.savedNotes(s));
+// A record as an older or damaged save holds it: survivalOf repairs it on load, and keeps what other laws wrote.
+for (const raw of [null, 7, { thirst: 3 }, { ...needs.newSurvival(5), lastAte: null, borrowed: { strength: 2 } }, { ...needs.newSurvival(5), notes: undefined, warmed: 4 }, { ...needs.newSurvival(5), stiffUntil: undefined }]) {
+  const e = { survival: clone(raw) };
+  add('survivalOf', [raw ?? null, 100], clone(needs.survivalOf(e, 100)));
+}
 add('survivalRecords', [], recs);
 
 const foods = [];
 for (const t of [530, 531, 532, 533, 534, 535, 536, 537, 538, 539, 999])
   for (const st of [undefined, 0, 1, 2, 3, 4, 7, -1]) foods.push({ templateIndex: t, ...(st === undefined ? {} : { foodStage: st }), name: 'Thing', value: 9 });
 foods.push({ templateIndex: 532, group: 'Weapons', name: 'Not food' });
+add('dishFoodRows', [DISH_FOOD_ROWS], DISH_FOOD_ROWS);
+for (const t of Object.keys(DISH_FOOD_ROWS).slice(0, 6).map(Number))
+  for (const st of [0, 1, 3]) foods.push({ templateIndex: t, foodStage: st, name: 'Dish', value: 9 });
+foods.push({ templateIndex: 532, foodStage: 1.5, name: 'Odd' });
 for (const it of foods) {
   add('isFood', [it], food.isFood(it));
   add('foodStage', [it], food.foodStage(it));

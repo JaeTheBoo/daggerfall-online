@@ -194,13 +194,16 @@ pub fn loiter_frame_ok(m: &Value) -> bool {
 }
 /// May the character loiter `hours` now?
 pub fn loiter_held_open(held: &Held, hours: f64) -> bool {
-    held.lo
-        .is_none_or(|lo| (held.seconds - lo) as f64 >= ((hours * HELD_LOITER_SECONDS_PER_HOUR).floor() - 1.0).max(0.0))
+    held.lo.is_none_or(|lo| {
+        // Math.max(0, NaN) is NaN in the JS, which keeps the gate shut.
+        let wait = (hours * HELD_LOITER_SECONDS_PER_HOUR).floor() - 1.0;
+        !wait.is_nan() && (held.seconds - lo) as f64 >= wait.max(0.0)
+    })
 }
 /// The clock after loitering `hours` (whole hours).
 pub fn held_loitered(held: &Held, hours: f64) -> Held {
-    let n = whole_or_zero(hours) * 60;
-    Held { minutes: held.minutes + n, lo: Some(held.seconds), ..held.clone() }
+    let n = whole_or_zero(hours).saturating_mul(60);
+    Held { minutes: held.minutes.saturating_add(n), lo: Some(held.seconds), ..held.clone() }
 }
 
 fn whole_or_zero(x: f64) -> i64 {
@@ -216,9 +219,9 @@ fn whole_or_zero(x: f64) -> i64 {
 pub fn held_journeyed(held: &Held, minutes: f64) -> Held {
     let n = whole_or_zero(minutes);
     Held {
-        minutes: held.minutes + n,
-        raise: held.raise.map(|m| m + n),
-        train: held.train.map(|m| m + n),
+        minutes: held.minutes.saturating_add(n),
+        raise: held.raise.map(|m| m.saturating_add(n)),
+        train: held.train.map(|m| m.saturating_add(n)),
         ..held.clone()
     }
 }
@@ -305,5 +308,18 @@ pub fn held_waits(held: &Held) -> HeldWaits {
         night: held.night.map_or(0, |n| (HELD_NIGHT_SECONDS - (held.seconds - n)).max(0)),
         raise: held.raise.map_or(0, |r| minutes_wait(HELD_RAISE_MINUTES + 1 - (held.minutes - r))),
         train: held.train.map_or(0, |t| minutes_wait(HELD_TRAIN_MINUTES - (held.minutes - t))),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn huge_journeys_do_not_overflow() {
+        let h = Held { minutes: 5, raise: Some(1), ..Held::default() };
+        assert_eq!(held_journeyed(&h, 1e19).minutes, i64::MAX);
+        assert_eq!(held_loitered(&h, f64::INFINITY).minutes, i64::MAX);
+        assert!(!loiter_held_open(&Held { seconds: 100, lo: Some(0), ..Held::default() }, f64::NAN));
     }
 }

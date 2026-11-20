@@ -105,7 +105,11 @@ pub fn day_rolls(now_minutes: f64, salt: f64) -> SeededRng {
 
 /// Each zone's weather for a season, drawn in the zones' order.
 pub fn roll_zone_weathers(season: Option<Season>, mut roll: impl FnMut() -> f64) -> [usize; 6] {
-    ZONE_CLIMATES.map(|c| roll_weather(c, season, roll()))
+    // A climate or season with no row draws nothing, as the JS's table.
+    ZONE_CLIMATES.map(|c| match (weather_table_for(c), season) {
+        (Some(_), Some(_)) => roll_weather(c, season, roll()),
+        _ => SUNNY,
+    })
 }
 
 /// The day's zone weathers under the shared clock (`season`: the sky's season at `now_minutes`).

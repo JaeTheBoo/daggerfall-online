@@ -5,6 +5,7 @@
 //! diseases, which the sheet and item crates own.
 
 use std::collections::BTreeMap;
+use std::sync::RwLock;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -165,7 +166,9 @@ pub struct Survival {
     pub drunk: f64,
     pub rot_minutes: f64,
     pub rot_days: f64,
-    pub stiff_until: f64,
+    /// The rough night's stiff morning ends; a record from before it lacks it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stiff_until: Option<f64>,
     pub notes: BTreeMap<String, Note>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub meal_until: Option<f64>,
@@ -182,11 +185,51 @@ pub struct Survival {
     /// The felt temperature at the last paid minute.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub felt: Option<f64>,
+    /// Fields other laws keep on the record (the stamina loan, the warmth), carried through untouched.
+    #[serde(flatten)]
+    pub other: serde_json::Map<String, Value>,
+}
+
+/// The numbers a record must hold, which a load repairs from a fresh record when any is not a number.
+const RECORD_NUMBERS: [&str; 11] = [
+    "lastAte",
+    "thirst",
+    "wet",
+    "sleepDebt",
+    "awakeSince",
+    "exposure",
+    "fed",
+    "drunk",
+    "rotMinutes",
+    "rotDays",
+    "stiffUntil",
+];
+
+/// A saved record read at `now` (needs.js `survivalOf`): anything not a record is a fresh one; a record with a number
+/// gone bad has every bad number put back as a fresh record holds it.
+pub fn survival_of(v: &Value, now: f64) -> Survival {
+    let Some(o) = v.as_object() else { return new_survival(now) };
+    let mut o = o.clone();
+    let fresh = serde_json::to_value(new_survival(now)).unwrap_or_default();
+    let good =
+        |o: &serde_json::Map<String, Value>, k: &str| o.get(k).and_then(Value::as_f64).is_some_and(f64::is_finite);
+    // stiffUntil is not in the JS's check, only in its repair: a record lacking it alone keeps lacking it.
+    if !RECORD_NUMBERS[..10].iter().all(|k| good(&o, k)) {
+        for k in RECORD_NUMBERS {
+            if !good(&o, k) {
+                o.insert(k.into(), fresh[k].clone());
+            }
+        }
+    }
+    if !o.get("notes").is_some_and(Value::is_object) {
+        o.insert("notes".into(), Value::Object(Default::default()));
+    }
+    serde_json::from_value(Value::Object(o)).unwrap_or_else(|_| new_survival(now))
 }
 
 /// A fresh record at `now`.
 pub fn new_survival(now: f64) -> Survival {
-    Survival { last_ate: now - 10.0, awake_since: now, ..Survival::default() }
+    Survival { last_ate: now - 10.0, awake_since: now, stiff_until: Some(0.0), ..Survival::default() }
 }
 
 pub fn hunger_minutes(s: &Survival, now: f64) -> f64 {
@@ -382,7 +425,7 @@ pub fn survival_stat_mods(
             "exhausted" => sub(&mut mods, &ALL_STATS, 10.0),
             _ => {}
         }
-        if s.stiff_until.is_finite() && now < s.stiff_until {
+        if s.stiff_until.is_some_and(|t| t.is_finite() && now < t) {
             sub(&mut mods, &["speed", "agility"], STIFF_PENALTY);
         }
     }
@@ -583,9 +626,9 @@ pub mod template {
 pub const SURVIVAL_GROUP: &str = "UselessItems2";
 
 /// A food's nature.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Food {
-    pub name: &'static str,
+    pub name: String,
     /// Minutes of hunger a fresh one meets.
     pub satiety: f64,
     /// The roll it keeps under each day; `None` never rots.
@@ -594,14 +637,39 @@ pub struct Food {
     /// Thirst it relieves.
     pub thirst: f64,
     /// Its first stage's word.
-    pub stale: Option<&'static str>,
+    pub stale: Option<String>,
     /// What it cooks into.
     pub cooks: Option<i64>,
 }
 
+/// Foods other systems add (a profession's dishes), by template; the survival table's own come first.
+static MORE_FOOD: RwLock<BTreeMap<i64, Food>> = RwLock::new(BTreeMap::new());
+
+/// Adds foods by template (food.js `registerFoods`); a template the survival table has keeps its own.
+pub fn register_foods(rows: impl IntoIterator<Item = (i64, Food)>) {
+    let mut more = MORE_FOOD.write().unwrap_or_else(|e| e.into_inner());
+    for (t, row) in rows {
+        if base_food(t).is_none() {
+            more.insert(t, row);
+        }
+    }
+}
+
 /// A template's food, if it is one.
 pub fn food_of_template(t: i64) -> Option<Food> {
-    let f = |name, satiety, keeps, raw, thirst, stale, cooks| Food { name, satiety, keeps, raw, thirst, stale, cooks };
+    base_food(t).or_else(|| MORE_FOOD.read().unwrap_or_else(|e| e.into_inner()).get(&t).cloned())
+}
+
+fn base_food(t: i64) -> Option<Food> {
+    let f = |name: &str, satiety, keeps, raw, thirst, stale: Option<&str>, cooks| Food {
+        name: name.into(),
+        satiety,
+        keeps,
+        raw,
+        thirst,
+        stale: stale.map(Into::into),
+        cooks,
+    };
     Some(match t {
         template::RATIONS => f("Rations", 240.0, None, false, 0.0, None, None),
         template::APPLE => f("Apple", 60.0, Some(90.0), false, 10.0, Some("Soft"), None),
@@ -645,9 +713,16 @@ pub fn food_name(item: &CarriedItem) -> String {
     let Some(f) = food_of(item) else { return item.name.clone().unwrap_or_default() };
     let s = food_stage(item);
     if s == 0.0 {
-        return f.name.into();
+        return f.name;
     }
-    let word = if s == 1.0 { f.stale.unwrap_or("Stale") } else { STAGE_WORDS.get(s as usize).copied().unwrap_or("") };
+    // A stage that is not whole reads no word, as the JS's `undefined`.
+    let word = if s == 1.0 {
+        f.stale.as_deref().unwrap_or("Stale")
+    } else if s.trunc() == s {
+        STAGE_WORDS[s as usize]
+    } else {
+        "undefined"
+    };
     format!("{word} {}", f.name)
 }
 /// The minutes of hunger an item meets: less the more it rotted.
