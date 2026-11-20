@@ -200,4 +200,50 @@ export async function stateCases({ add, pick, recs, cards, full, sworn, errands,
     const ev = X.takeRevenantNotice({ name: 'Ross', health: 5 }, { now, rolls: Math.random });
     return [ev?.kind ?? null, ev?.id ?? null, X._state.list];
   }, [[loyal, 1440 * 2, true], [loyal.map((r) => ({ ...r, notice: null })), 1440 * 2, false], [loyal.map((r) => ({ ...r, notice: null, learned: ['nightStalker'] })), 9000, false]]);
+
+  // A foe's deeds: a revenant born, ranked, wounded, scarred, taught and housed, on a stubbed copy of revenant.js.
+  Object.assign(S, {
+    takeFeud: (e) => e._ledger ?? null, playerDoor: () => ({ lairHere: () => S.here ?? null }), computeEntityMods: () => {}, bodyStood: () => {},
+    foeSeed: (rec) => rec.seed ?? 7, bodyRaceOf: (rec) => rec.race ?? 'Nord',
+  });
+  const Y = await opened('revenant.js', ['_state', '_newWounds', '_lastSlew'],
+    ['ensureMirror', 'persist', 'revenantStale', 'revenantOn', 'revenantHeld', 'nowMinutes', 'mendRevenantLairs', 'appStorage', 'registerModSaveData',
+      'takeFeud', 'playerDoor', 'computeEntityMods', 'bodyStood', 'foeSeed', 'bodyRaceOf']);
+  const here = { px: 1205, py: 640, dungeons: [{ px: 1210, py: 645, name: 'Far Den', region: 61 }, { px: 1100, py: 600, name: 'Old Hole', region: 60 }] };
+  const ledgers = [null, { dmg: { blade: 30, fire: 5 }, last: 'blade', staggers: 2 }, { dmg: { axe: 10 }, last: 'axe', night: true }, { dmg: { arrow: 9, silver: 1 }, silver: 5, last: 'arrow' }];
+  const foe = (i) => ({ unquiet: true, eliteFoe: i % 2 === 0, champion: i % 3 ? null : 'savage', level: 3 + i, mobileType: [7, 128, 9, 24][i % 4], _voiceId: `fv${i % 5}`, career: i % 4 ? null : { found: ['fire'] } });
+  const deeds = ['slew', 'fled', 'slew', 'felled', 'routed', 'fled', 'slew', 'fled'];
+  add('deed_run', (list, steps, withHere) => {
+    Y._state.list = list;
+    Y._newWounds.clear();
+    Y.forgetLastSlew();
+    S.held = false;
+    S.here = withHere ? here : null;
+    const real = Date.now;
+    Date.now = () => 5000;
+    const out = [];
+    try {
+      for (const [e, deedName, o] of steps) {
+        const r = Y.revenantDeed({ name: 'Ross Bold' }, e, deedName, { ...o, rolls: Math.random });
+        out.push([r?.id ?? null, e.revenant ?? null]);
+      }
+    } finally {
+      Date.now = real;
+    }
+    return [out, Y._state.list, [...Y._newWounds.entries()], Y._lastSlew];
+  }, Array.from({ length: 8 }, (_, k) => {
+    const steps = [];
+    let stamp = null;
+    for (let j = 0; j < 7; j++) {
+      const e = foe((k + j) % 5);
+      if (j > 0 && stamp && j % 3) e.revenant = stamp;
+      e._ledger = ledgers[(k + j) % 4];
+      e._stale = k === 7 && j === 2;
+      const o = { mobileType: j === 6 && k === 1 ? 'x' : e.mobileType, gender: ['male', 'female'][j % 2], rec: j % 3 === 0 ? { seed: 11 + j, race: 'Breton', questMarker: k === 6 && j === 3 } : null,
+        archive: j % 4 === 0 ? 400 : null, now: 1000 + 1440 * j, ally: j % 2 ? 'Ann' : null, unbroken: j % 2 === 1, slip: k % 3 === 0 };
+      steps.push([e, deeds[(k + j) % deeds.length], o]);
+      stamp = { id: `fv${(k + j) % 5}` };
+    }
+    return [k % 2 ? base.slice(0, 1).map((r) => ({ ...r, sworn: false, defeated: false })) : [], steps, k % 2 === 0];
+  }));
 }

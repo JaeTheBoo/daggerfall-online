@@ -772,3 +772,252 @@ impl Registry {
         Some((i, n))
     }
 }
+
+/// What `revenantDeed` reads beside the record: the page's switches, the deed's details and the body's.
+pub struct DeedIn<'a> {
+    /// `revenantOn()`, `revenantHeld()`, `revenantStale(entity)`.
+    pub on: bool,
+    pub held: bool,
+    pub stale: bool,
+    /// The deed: `slew`, `fled`, `felled`, `routed` ...
+    pub deed: &'a str,
+    pub mobile_type: Option<&'a Value>,
+    pub gender: &'a str,
+    /// The foe's record (`rec`): its quest flags, and its body's seed and race where it has one.
+    pub rec: Option<&'a Value>,
+    /// `foeSeed(rec)` and `bodyRaceOf(rec)` where there is a `rec`.
+    pub body: Option<(Value, Value)>,
+    pub archive: Option<&'a Value>,
+    pub now: f64,
+    /// `Date.now()`: when a killer went out, and the last kill.
+    pub wall: f64,
+    pub player_name: &'a str,
+    pub ally: Option<&'a Value>,
+    pub unbroken: bool,
+    pub slip: bool,
+    /// `takeFeud(entity)`: the fight's ledger (none for `felled`).
+    pub ledger: Option<&'a Value>,
+    /// The foe's own minted id (`entity._voiceId`), a new record's id: `voiceIdOf` reads it once a stamp with no
+    /// record is cleared.
+    pub voice_id: &'a str,
+    /// `playerDoor().lairHere()`.
+    pub here: Option<&'a super::feud::LairHere<'a>>,
+}
+
+impl Registry {
+    /// `revenantDeed(player, entity, deedName, opts)`: a foe's deed against the player - it is born a revenant, or
+    /// its record grows (ranks, epithet, scars, lessons, wounds, its lair) - and the entity wears its new stamp
+    /// (`revenant`, keeping its phase two and blows). Returns the record's index. The JS's mirror, its entity mods and
+    /// its bodies are the caller's.
+    pub fn deed_of(&mut self, entity: &mut Value, d: &DeedIn, rolls: &mut dyn FnMut() -> f64) -> Option<usize> {
+        use super::feud::{
+            draw_signature, feud_scars, lair_after, lesson_of, new_feud_fields, same_lair, strings, with_lesson,
+            with_scars, SIG_RANK,
+        };
+        use super::unquiet::{deed_ranks, may_ascend, nearest_lair, with_wound, wound_of, BLOOD_DEEDS, HUNT_MINUTES};
+        let int = |v: Option<&Value>| js::fin(v).filter(|x| x.trunc() == *x);
+        const DAY: f64 = super::errands::MINUTES_PER_DAY;
+        if d.stale {
+            return None;
+        }
+        let ledger = if d.deed == "felled" { None } else { d.ledger };
+        if !candidate(Some(entity), d.rec, d.on, d.held, self.hunting().len()) {
+            return None;
+        }
+        let mt = int(d.mobile_type)?;
+        let stamp_id = str_of(get(get(Some(entity), "revenant"), "id")).filter(|s| !s.is_empty()).map(str::to_string);
+        let mut at = stamp_id.as_deref().and_then(|id| self.index_of(id));
+        if let Some(i) = at {
+            if flag(&self.list[i], "defeated") || flag(&self.list[i], "sworn") {
+                return None;
+            }
+        }
+        if at.is_none() && stamp_id.is_some() {
+            entity["revenant"] = Value::Null;
+        }
+        if at.is_none() && (!is_unquiet(Some(entity)) || self.hunting().len() >= REVENANT_MAX) {
+            return None;
+        }
+        let ally = ally_name(d.ally);
+        let born = at.is_none();
+        let mut rank_up = false;
+        let i = match at.take() {
+            Some(i) => {
+                let r = &mut self.list[i];
+                if BLOOD_DEEDS.contains(&d.deed) {
+                    r["blood"] = json!(i32_of(r.get("blood")).wrapping_add(1));
+                }
+                if d.deed == "fled" && d.unbroken {
+                    r["tears"] = json!(i32_of(r.get("tears")).wrapping_add(1));
+                }
+                rank_up = deed_ranks(d.deed, i32_of(r.get("blood")), d.unbroken, i32_of(r.get("tears")));
+                i
+            }
+            None => {
+                let id = d.voice_id;
+                let female = d.gender == "female";
+                let given = revenant_given_name(id, mt as i64, d.gender == "female");
+                let epithet =
+                    revenant_epithet(d.deed, 1, Some(d.player_name), rolls, None, ally.as_deref().unwrap_or(""));
+                let champion = entity.get("champion").and_then(Value::as_str).filter(|c| !c.is_empty());
+                let (person, race) = d
+                    .body
+                    .clone()
+                    .unwrap_or_else(|| (js::num(revenant_person(Some(&json!({ "id": id })))), Value::Null));
+                let mut f: Vec<(&str, Value)> = vec![
+                    ("id", json!(id)),
+                    ("rev", json!(0)),
+                    ("mobileType", js::num(mt)),
+                    ("gender", json!(if female { "female" } else { "male" })),
+                    ("given", json!(given)),
+                    ("epithet", json!(epithet)),
+                    ("name", json!("")),
+                    ("rank", json!(1)),
+                    ("kills", json!(0)),
+                    ("escapes", json!(0)),
+                    ("returns", json!(0)),
+                    ("trait", champion.map_or(Value::Null, |c| json!(c))),
+                    ("elite", json!(truthy(entity.get("eliteFoe")))),
+                    ("born", js::num(d.now)),
+                    ("dueAt", json!(0)),
+                    ("out", json!(false)),
+                    ("outAt", json!(0)),
+                    ("defeated", json!(false)),
+                    ("defeatedAt", Value::Null),
+                    ("notice", Value::Null),
+                    ("history", json!([])),
+                    ("archive", int(d.archive).map_or(Value::Null, js::num)),
+                    ("personality", json!(super::personality::personality_for(Some(id), mt as i32))),
+                    ("fate", Value::Null),
+                    ("sworn", json!(false)),
+                    ("swornAt", Value::Null),
+                    ("companion", Value::Null),
+                    ("person", person),
+                    ("race", race),
+                ];
+                f.extend(new_feud_fields(id, mt as i64, 1, entity.get("career").filter(|c| !c.is_null())));
+                for (k, v) in [
+                    ("wounds", json!([])),
+                    ("blood", json!(0)),
+                    ("tears", json!(0)),
+                    ("dread", json!(false)),
+                    ("trail", json!(0)),
+                    ("omen", json!(0)),
+                    ("woundDay", json!(-1)),
+                ] {
+                    f.retain(|(x, _)| *x != k);
+                    f.push((k, v));
+                }
+                self.list.push(js::obj(f));
+                self.list.len() - 1
+            }
+        };
+        let dread = flag(&self.list[i], "dread");
+        let den = if d.deed == "fled" && !dread {
+            d.here.and_then(|h| nearest_lair(h.px.as_ref(), h.py.as_ref(), h.dungeons.as_ref()))
+        } else {
+            None
+        };
+        let lair = den.clone().or_else(|| lair_after(Some(&self.list[i]), d.here));
+        if !same_lair(lair.as_ref(), self.list[i].get("lair")) {
+            self.list[i]["lair"] = lair.unwrap_or(Value::Null);
+            self.list[i]["lairKnown"] = json!(false);
+        }
+        let mut ascended = false;
+        if !born && rank_up {
+            let r = &mut self.list[i];
+            r["blood"] = json!(0);
+            r["tears"] = json!(0);
+            let rank = to_number(r.get("rank"));
+            if rank < f64::from(REVENANT_MAX_RANK) {
+                let rank = rank + 1.0;
+                r["rank"] = js::num(rank);
+                let cur = r.get("epithet").and_then(Value::as_str).map(str::to_string);
+                r["epithet"] = json!(revenant_epithet(
+                    d.deed,
+                    rank as i32,
+                    Some(d.player_name),
+                    rolls,
+                    cur.as_deref(),
+                    ally.as_deref().unwrap_or("")
+                ));
+                if rank >= f64::from(SIG_RANK) && !truthy(r.get("sig")) {
+                    let id = js::js_string(r.get("id"));
+                    r["sig"] = json!(draw_signature(&id, to_number(r.get("mobileType")) as i64));
+                }
+            } else {
+                let dreads = self.living().iter().filter(|x| flag(x, "dread")).count() as i32;
+                if d.deed == "fled" && !d.slip && may_ascend(Some(&self.list[i]), REVENANT_MAX_RANK, dreads) {
+                    let r = &mut self.list[i];
+                    r["dread"] = json!(true);
+                    r["lairKnown"] = json!(true);
+                    r["wrath"] = json!(0);
+                    r["epithet"] = json!("the Dread");
+                    ascended = true;
+                }
+            }
+        }
+        let r = &mut self.list[i];
+        let (given, epithet) = (js::js_string(r.get("given")), js::js_string(r.get("epithet")));
+        r["name"] = json!(join_name(&given, &epithet));
+        let id = js::js_string(r.get("id"));
+        if d.deed == "slew" {
+            r["kills"] = js::num(to_number(r.get("kills")) + 1.0);
+            r["notice"] = json!("slew");
+            self.last_slew = Some((id.clone(), d.wall));
+        } else if d.deed == "fled" {
+            r["escapes"] = js::num(to_number(r.get("escapes")) + 1.0);
+            r["notice"] = Value::Null;
+        }
+        let due = due_from(d.now, rolls, Some(&self.list[i]));
+        self.list[i]["dueAt"] = js::num(due);
+        let extra = if d.deed == "felled" && ally.is_some() {
+            Some(json!({ "ally": ally }))
+        } else if d.deed == "fled" && d.unbroken {
+            Some(json!({ "unbroken": true }))
+        } else {
+            None
+        };
+        self.deed(i, d.deed, d.now, extra);
+        if ascended {
+            self.deed(i, "ascended", d.now, None);
+        }
+        if d.deed == "fled" {
+            self.new_wounds.retain(|(k, _)| *k != id);
+            if let Some(w) = wound_of(str_of(get(ledger, "last"))) {
+                let r = &mut self.list[i];
+                r["wounds"] = with_wound(r.get("wounds"), Some(w));
+                r["woundDay"] = js::num((d.now / DAY).floor());
+                self.new_wounds.push((id.clone(), w.to_string()));
+            }
+        }
+        let r = &mut self.list[i];
+        if den.is_some() && !flag(r, "dread") {
+            r["trail"] = js::num(d.now + HUNT_MINUTES);
+            r["lairKnown"] = json!(true);
+        }
+        let kinds = feud_scars(ledger, Some(d.deed));
+        r["scars"] = with_scars(r.get("scars"), &kinds, d.now);
+        r["fights"] = json!(i32_of(r.get("fights")).wrapping_add(1));
+        let learned = strings(r.get("learned"));
+        if let Some(a) = lesson_of(&kinds, &learned, r.get("mobileType"), entity.get("career").filter(|c| !c.is_null()))
+        {
+            r["learned"] = js::str_list(&with_lesson(&learned, a, i32_of(r.get("rank"))));
+        }
+        let old = entity.get("revenant").cloned();
+        let mut stamp = revenant_stamp(r);
+        for k in ["p2", "blows"] {
+            if let Some(v) = get(old.as_ref(), k).filter(|v| truthy(Some(v))) {
+                stamp[k] = v.clone();
+            }
+        }
+        entity["revenant"] = stamp;
+        let out = d.deed == "slew" || d.deed == "felled";
+        r["out"] = json!(out);
+        r["outAt"] = if out { js::num(d.wall) } else { json!(0) };
+        self.touch(i);
+        let keep = self.list[i].clone();
+        self.prune();
+        self.position_of(&keep)
+    }
+}

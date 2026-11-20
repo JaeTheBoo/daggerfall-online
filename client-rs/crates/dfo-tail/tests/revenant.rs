@@ -727,6 +727,55 @@ fn more(fx: &Value, name: &str, a: &A, rolls: &mut dyn FnMut() -> f64) -> Option
                 }
             }
         }
+        "deed_run" => {
+            let mut g = registry::Registry { list: a.v(0)?.as_array()?.clone(), ..Default::default() };
+            let here = a.b(2).then(|| feud::LairHere {
+                px: Some(json!(1205)),
+                py: Some(json!(640)),
+                dungeons: Some(json!([{ "px": 1210, "py": 645, "name": "Far Den", "region": 61 }, { "px": 1100, "py": 600, "name": "Old Hole", "region": 60 }])),
+                underground: None,
+                enterable: None,
+            });
+            let mut out = Vec::new();
+            for step in a.v(1)?.as_array()? {
+                let mut e = step[0].clone();
+                let o2 = &step[2];
+                let v = |k: &str| o2.get(k).filter(|x| !x.is_null());
+                let voice = e["_voiceId"].as_str().unwrap_or("").to_string();
+                let ledger = e.get("_ledger").filter(|x| !x.is_null()).cloned();
+                let rec = v("rec").cloned();
+                let d = registry::DeedIn {
+                    on: true,
+                    held: false,
+                    stale: e["_stale"] == json!(true),
+                    deed: step[1].as_str().unwrap_or(""),
+                    mobile_type: v("mobileType"),
+                    gender: o2["gender"].as_str().unwrap_or("male"),
+                    rec: rec.as_ref(),
+                    body: rec.as_ref().map(|r| {
+                        (r.get("seed").cloned().unwrap_or(json!(7)), r.get("race").cloned().unwrap_or(json!("Nord")))
+                    }),
+                    archive: v("archive"),
+                    now: o2["now"].as_f64().unwrap_or(0.0),
+                    wall: 5000.0,
+                    player_name: "Ross Bold",
+                    ally: v("ally"),
+                    unbroken: o2["unbroken"] == json!(true),
+                    slip: o2["slip"] == json!(true),
+                    ledger: ledger.as_ref(),
+                    voice_id: &voice,
+                    here: here.as_ref(),
+                };
+                let i = g.deed_of(&mut e, &d, rolls);
+                out.push(json!([
+                    o(i.map(|i| g.list[i]["id"].clone())),
+                    e.get("revenant").cloned().unwrap_or(Value::Null)
+                ]));
+            }
+            let wounds: Vec<Value> = g.new_wounds.iter().map(|(k, w)| json!([k, w])).collect();
+            let slew = g.last_slew.as_ref().map(|(id, at)| json!({ "id": id, "at": n(*at) }));
+            json!([out, g.list, wounds, o(slew)])
+        }
         "took_home_line" => json!(events::took_home_line(a.v(0), &taken(a.v(1)?))),
         _ => return None,
     })
