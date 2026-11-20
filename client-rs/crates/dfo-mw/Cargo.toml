@@ -14,3 +14,5 @@ serde_json.workspace = true
 # The render_nif example draws a fixture NIF offscreen.
 dfo-render = { path = "../dfo-render" }
 png = "0.18"
+# Exact float parsing: the fixtures hold JS doubles that must read back bit for bit.
+serde_json = { workspace = true, features = ["float_roundtrip"] }

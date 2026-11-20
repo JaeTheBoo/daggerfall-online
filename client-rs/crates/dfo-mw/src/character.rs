@@ -1,9 +1,11 @@
 //! Character assembly, ported from src/formats/morrowind/mwCharacter.js: a base skeleton wearing parts, joined by
 //! bone NAME. A part's skin is rebound onto the base skeleton's nodes; rigid parts get an attach bone.
 use crate::affine::{Affine, AFFINE_IDENTITY};
-use crate::mesh::{flatten_nif, Batch, EffectBundle, FlattenOpts};
+use crate::mesh::{flatten_nif, Batch, FlattenOpts};
 use crate::nif::{Nif, Record, Ref};
-use crate::skin::{Skeleton, GRAPH_ROOT};
+use crate::particles::{affine_inverse, particle_system_of, ParticleDesc};
+use crate::skin::{pose_skeleton, skeleton_space_matrices, Skeleton, GRAPH_ROOT};
+use serde::Serialize;
 use std::collections::HashMap;
 
 /// A named node (case-insensitive exact), depth-first pre-order, first match: the node and its parents root first.
@@ -63,8 +65,17 @@ pub struct BoundPart {
     pub bone_offset: Option<[f32; 3]>,
     /// Bone names the skeleton lacks: their influences are skipped, the part still draws (rule 40).
     pub missing_bones: Vec<String>,
-    /// The part's particle systems, whole, for the particle builder.
-    pub effects: Vec<EffectBundle>,
+    /// The part's particle systems, off the same walk.
+    pub effects: Vec<BoundEffect>,
+}
+
+/// A part's particle system and the node it hangs under.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct BoundEffect {
+    #[serde(flatten)]
+    pub desc: ParticleDesc,
+    #[serde(rename = "parentRef")]
+    pub parent_ref: Ref,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -84,7 +95,11 @@ pub fn first_root(sk: &Skeleton) -> Ref {
 pub fn bind_part(sk: &Skeleton, part: &Nif, o: &BindOpts) -> Result<BoundPart, String> {
     let fo =
         FlattenOpts { include_hidden: false, under_node: o.under_node.clone(), exclude_node: o.exclude_node.clone() };
-    let (batches, effects) = flatten_nif(part, &fo)?;
+    let (batches, sink) = flatten_nif(part, &fo)?;
+    let effects = sink
+        .iter()
+        .filter_map(|b| particle_system_of(part, b).map(|desc| BoundEffect { desc, parent_ref: b.parent_ref }))
+        .collect();
     let mut skinned = vec![];
     let mut attached = vec![];
     let mut missing: Vec<String> = vec![];
@@ -126,6 +141,64 @@ pub fn bind_part(sk: &Skeleton, part: &Nif, o: &BindOpts) -> Result<BoundPart, S
 /// A creature model's "Tri Bip" debug shapes, which the reference strips.
 pub fn is_tri_bip(name: &str) -> bool {
     name.to_lowercase().starts_with("tri bip")
+}
+
+/// A piece riding a node: its bone and the inverse of that bone's rest (None when the bone has no matrix).
+#[derive(Clone, Debug, PartialEq)]
+pub struct OnNode<T> {
+    pub item: T,
+    pub attach_ref: Ref,
+    pub pre: Option<Affine>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct CreatureModel {
+    pub skinned: Vec<Batch>,
+    pub rigid: Vec<OnNode<Batch>>,
+    pub effects: Vec<OnNode<BoundEffect>>,
+    pub missing_bones: Vec<String>,
+    /// The "Tri Bip" debug shapes left out.
+    pub dropped: Vec<String>,
+}
+
+/// A creature's model bound to its own skeleton. The model is the object root: skinned shapes ride their bones,
+/// and each rigid shape and particle system rides the node it hangs under, pre-transformed by the inverse of that
+/// node's rest so it stands as flattened at rest. One attach bone would weld every rigid piece to the root.
+pub fn bind_creature_model(sk: &Skeleton, nif: &Nif) -> Result<CreatureModel, String> {
+    let bound = bind_part(sk, nif, &BindOpts::default())?;
+    let rest = skeleton_space_matrices(sk, &pose_skeleton(sk, &HashMap::new(), 0.0, None), GRAPH_ROOT);
+    let root = first_root(sk);
+    let on_node = |parent_ref: Ref| {
+        let r = if sk.index.contains_key(&parent_ref) { parent_ref } else { root };
+        (r, rest.get(&r).map(affine_inverse))
+    };
+    let mut dropped = vec![];
+    let mut keep = |b: &Batch| {
+        if !is_tri_bip(&b.name) {
+            return true;
+        }
+        dropped.push(b.name.clone());
+        false
+    };
+    let skinned: Vec<Batch> = bound.skinned.into_iter().filter(|b| keep(b)).collect();
+    let rigid: Vec<OnNode<Batch>> = bound
+        .attached
+        .into_iter()
+        .filter(|b| keep(b))
+        .map(|b| {
+            let (attach_ref, pre) = on_node(b.parent_ref);
+            OnNode { item: b, attach_ref, pre }
+        })
+        .collect();
+    let effects = bound
+        .effects
+        .into_iter()
+        .map(|e| {
+            let (attach_ref, pre) = on_node(e.parent_ref);
+            OnNode { item: e, attach_ref, pre }
+        })
+        .collect();
+    Ok(CreatureModel { skinned, rigid, effects, missing_bones: bound.missing_bones, dropped })
 }
 
 /// Where an attached part sits this frame: the attach bone's skeleton-space affine.
