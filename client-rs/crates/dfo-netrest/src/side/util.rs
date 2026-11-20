@@ -106,19 +106,7 @@ pub fn text_decode(bytes: &[u8]) -> String {
     s.strip_prefix('\u{feff}').unwrap_or(&s).to_string()
 }
 
-/// JS's `\s` (and what `trim` drops): the WhiteSpace and LineTerminator code points.
-pub fn js_space(c: char) -> bool {
-    matches!(
-        c,
-        '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'
-            ..='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}'
-    )
-}
-
-/// JS's `String.prototype.trim`.
-pub fn js_trim(s: &str) -> &str {
-    s.trim_matches(js_space)
-}
+pub use crate::js::{js_space, js_trim};
 
 /// A JS string's `length`: its UTF-16 code units.
 pub fn js_len(s: &str) -> usize {

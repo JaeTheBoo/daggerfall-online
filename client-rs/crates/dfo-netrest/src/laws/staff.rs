@@ -92,8 +92,7 @@ pub fn region_of(r: &Value) -> Option<f64> {
 pub fn invite_of(v: &Value) -> Option<&str> {
     v.as_str().filter(|s| {
         super::util::js_len(s) <= 200
-            && s.strip_prefix("https://")
-                .is_some_and(|r| !r.is_empty() && !r.chars().any(|c| c.is_whitespace() || c == '\u{feff}'))
+            && s.strip_prefix("https://").is_some_and(|r| !r.is_empty() && !r.chars().any(crate::js::js_space))
     })
 }
 

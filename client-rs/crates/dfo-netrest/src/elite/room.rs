@@ -1390,6 +1390,13 @@ fn truthy(x: f64) -> bool {
 /// through its walls). None for no such archetype or no numbers.
 pub fn eg_room_build(kind: &str, p: &[f64], used: &[usize], band: f64, kit: &str) -> Option<Room> {
     let last = *p.last()?;
+    // Numbers this large run the JS's loops out of memory; a tower of no whole flight throws in the JS.
+    if p.iter().any(|x| x.abs() > 1e7) {
+        return None;
+    }
+    if kind == "tower" && !(4.0 * p_at(p, 1) >= 1.0 && (4.0 * p_at(p, 1)).fract() == 0.0) {
+        return None;
+    }
     let mirror = if truthy(last) { -1.0 } else { 1.0 };
     let mut k = K::new(mirror);
     match kind {

@@ -298,7 +298,7 @@ fn custom_w(culture: &str, i: usize, c: &Ctx) -> f64 {
         ("redguard", 0) => bay(0.35, 0.05),
         ("redguard", 1) => home("Hammerfell", 0.4, 0.25),
         ("redguard", 2) => {
-            if c.home.is_some() && !c.home_is("Hammerfell") {
+            if c.home.as_deref().is_some_and(|h| !h.is_empty()) && !c.home_is("Hammerfell") {
                 0.45
             } else {
                 0.25
@@ -661,14 +661,14 @@ pub fn region_name(
         x -= w[i];
         i += 1;
     }
-    let name = make(own, i, &mut c).trim().to_string();
+    let name = crate::js::js_trim(&make(own, i, &mut c)).to_string();
     if !name.is_empty() {
         return Some(name);
     }
     if !classic.is_empty() {
         return Some(classic.to_string());
     }
-    Some(make(own, w.len() - 1, &mut c).trim().to_string())
+    Some(crate::js::js_trim(&make(own, w.len() - 1, &mut c)).to_string())
 }
 
 /// `personName(bank, gender, { race, region, home })` on the caller's DFRandom stream: DFU's FullName drawn, then the

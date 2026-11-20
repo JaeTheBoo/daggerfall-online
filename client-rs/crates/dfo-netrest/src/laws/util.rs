@@ -66,16 +66,7 @@ pub fn number(v: Option<&Value>) -> f64 {
         Some(Value::Null) => 0.0,
         Some(Value::Bool(b)) => f64::from(u8::from(*b)),
         Some(Value::Number(n)) => n.as_f64().unwrap_or(f64::NAN),
-        Some(Value::String(s)) if s.trim().is_empty() => 0.0,
-        Some(Value::String(s)) => {
-            let t = s.trim();
-            match t {
-                "Infinity" | "+Infinity" => f64::INFINITY,
-                "-Infinity" => f64::NEG_INFINITY,
-                _ if t.contains("inf") || t.contains("nan") || t.contains("NaN") => f64::NAN,
-                _ => t.parse().unwrap_or(f64::NAN),
-            }
-        }
+        Some(Value::String(s)) => crate::js::str_number(s),
         Some(Value::Array(a)) if a.is_empty() => 0.0,
         Some(Value::Array(a)) if a.len() == 1 => number(a.first()),
         Some(_) => f64::NAN,

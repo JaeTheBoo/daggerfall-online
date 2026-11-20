@@ -76,7 +76,7 @@ impl UpdateNotice {
 
 /// `String.prototype.trim`: white space and line terminators.
 fn js_trim(s: &str) -> &str {
-    s.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}')
+    s.trim_matches(|c: char| crate::js::js_space(c))
 }
 
 /// `updateNotice.js` `buildTagOf(html)`: the commit a built page was stamped with (`<meta name="build-tag">`), or None.
@@ -114,5 +114,5 @@ fn content_of(tag: &str, tl: &str) -> Option<String> {
 }
 
 fn is_js_space(c: char) -> bool {
-    c.is_whitespace() || c == '\u{feff}'
+    crate::js::js_space(c)
 }

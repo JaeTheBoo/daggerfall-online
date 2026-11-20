@@ -210,7 +210,12 @@ pub fn eg_rooms_of(spec: &Value) -> Vec<HallRoom<'_>> {
     for q in list(spec.get("heroes")) {
         let Some(room) = q.get("room").filter(|r| truthy(Some(r))) else { continue };
         let p: Vec<f64> = list(room.get("p")).iter().map(|v| num(Some(v))).collect();
-        let u: Vec<usize> = list(room.get("u")).iter().filter_map(Value::as_u64).map(|v| v as usize).collect();
+        // a socket that is no whole index throws in the JS: the room is left out
+        let Some(u) =
+            list(room.get("u")).iter().map(|v| v.as_u64().map(|v| v as usize)).collect::<Option<Vec<usize>>>()
+        else {
+            continue;
+        };
         let kind = room.get("k").and_then(Value::as_str).unwrap_or("");
         let kit = q.get("kit").and_then(Value::as_str).unwrap_or("");
         let Some(r) = eg_room_build(kind, &p, &u, band, kit)

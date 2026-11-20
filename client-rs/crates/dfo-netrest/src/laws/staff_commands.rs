@@ -52,7 +52,7 @@ pub enum StaffCommand {
 }
 
 fn js_space(c: char) -> bool {
-    c.is_whitespace() || c == '\u{feff}'
+    crate::js::js_space(c)
 }
 
 /// `.replace(/\s+/g, ' ').trim()`.

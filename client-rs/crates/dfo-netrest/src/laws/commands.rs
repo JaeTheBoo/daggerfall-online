@@ -30,7 +30,7 @@ pub enum BookCommand {
 }
 
 fn js_space(c: char) -> bool {
-    c.is_whitespace() || c == '\u{feff}'
+    crate::js::js_space(c)
 }
 
 /// `^\/<word>(?:\s+([\s\S]*))?$` (case-insensitive) on the trimmed line: the words after it, or None.

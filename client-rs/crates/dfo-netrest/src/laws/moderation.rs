@@ -36,7 +36,7 @@ pub enum ModCommand {
 }
 
 fn js_space(c: char) -> bool {
-    c.is_whitespace() || c == '\u{feff}'
+    crate::js::js_space(c)
 }
 fn line_break(c: char) -> bool {
     matches!(c, '\n' | '\r' | '\u{2028}' | '\u{2029}')

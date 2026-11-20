@@ -943,7 +943,7 @@ pub struct Featured {
 pub fn shop_featured_of(raw: Option<&str>) -> Vec<Featured> {
     let mut out = Vec::new();
     for line in raw.unwrap_or("").split([';', '\n']) {
-        let mut parts = line.split_whitespace();
+        let mut parts = line.split(crate::js::js_space).filter(|p| !p.is_empty());
         let (id, from, to, mark) = (parts.next(), parts.next(), parts.next(), parts.next());
         let rest = parts.next().is_some();
         let Some(w) = shop_ware_by_id(id) else { continue };
