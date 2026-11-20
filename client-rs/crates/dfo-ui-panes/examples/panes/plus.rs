@@ -54,6 +54,18 @@ pub fn shots(ctx: &mut Ctx) -> R {
         }
         ctx.save("figurehead", &q)?;
     }
+    if ctx.wants("conduct") {
+        use dfo_ui_panes::conduct::*;
+        let mut card = ConductCard::default();
+        card.show();
+        let v = ctx.view();
+        let mut q = Quads::new();
+        let mut page = dfo_ui_enhanced::sheet::Sheet::<()>::new();
+        page.fill(v.screen(), dfo_ui_enhanced::tones::c("#0e1013"));
+        page.draw(&ctx.kit, &ctx.fonts, &mut q);
+        card.sheet(&v, &ConductWords::default()).draw(&ctx.kit, &ctx.fonts, &mut q);
+        ctx.save("conduct", &q)?;
+    }
     if ctx.wants("deckplan") {
         deckplan(ctx)?;
     }

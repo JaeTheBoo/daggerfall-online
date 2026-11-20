@@ -6,6 +6,7 @@ pub mod arena;
 pub mod captain;
 pub mod cards;
 pub mod classic;
+pub mod conduct;
 pub mod deckplan;
 pub mod flow;
 pub mod gambit;
