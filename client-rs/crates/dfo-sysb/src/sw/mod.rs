@@ -2,12 +2,15 @@
 
 pub mod sailing_cabin;
 pub mod served;
+pub mod served_spell;
 pub mod sheet_pace;
 pub mod shot_tally;
+pub mod silver_finds;
 pub mod skill_swap_kept;
 pub mod skill_uses;
 pub mod soul_traps;
 pub mod spec_reset;
 pub mod start_dungeon;
+pub mod stitch_act;
 pub mod stock_origin;
 pub mod stock_theft;
