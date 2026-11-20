@@ -14,6 +14,8 @@ dfo-items = { path = "../dfo-items" }
 dfo-intent = { path = "../dfo-intent" }
 # the held clock (heldClock.js) and the shared classic clock (wire.js sharedClassicMinutes)
 dfo-travel = { path = "../dfo-travel" }
+# the professions' works, materials and names (professionLaw.js) the chain, master and temper laws read
+dfo-trades = { path = "../dfo-trades" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 

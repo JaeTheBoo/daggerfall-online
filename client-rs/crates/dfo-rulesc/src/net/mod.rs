@@ -3,5 +3,7 @@
 
 pub mod realm;
 pub mod v;
+// chainLaw.js
+pub mod chain_law;
 // bossBody.js
 pub mod boss_body;
