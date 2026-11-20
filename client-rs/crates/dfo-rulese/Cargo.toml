@@ -29,6 +29,8 @@ dfo-trades = { path = "../dfo-trades" }
 dfo-assets = { path = "../dfo-assets" }
 # the ore card's facts (map_marks OreFacts), whose lines it lays out
 dfo-ui-marks = { path = "../dfo-ui-marks" }
+# the English message formatter (textManager.js t) the scene words share
+dfo-scenerules = { path = "../dfo-scenerules" }
 
 [dev-dependencies]
 dfo-ui-marks = { path = "../dfo-ui-marks" }

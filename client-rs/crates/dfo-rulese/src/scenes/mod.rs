@@ -6,3 +6,4 @@ pub mod work;
 pub mod gate_arsenal;
 pub mod ore_tip;
 pub mod pack_sort;
+pub mod pass_text;

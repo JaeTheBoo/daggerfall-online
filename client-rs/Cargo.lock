@@ -929,6 +929,7 @@ dependencies = [
  "dfo-motor",
  "dfo-netrest",
  "dfo-rulesc",
+ "dfo-scenerules",
  "dfo-sysa",
  "dfo-trades",
  "dfo-travel",
