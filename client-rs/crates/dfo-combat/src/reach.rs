@@ -210,8 +210,7 @@ pub struct Toggle {
 }
 
 /// `BOW_SWITCH_DIVISOR` (WeaponManager.cs:45).
-// same constant as swing::BOW_SWITCH_DIVISOR (weaponStates.js); the parent may point this at it
-pub const BOW_SWITCH_DIVISOR: f64 = 1.7;
+pub use crate::swing::BOW_SWITCH_DIVISOR;
 
 impl Hands {
     /// `updateHands`: the hands' items; a shield in the left hand forces the right hand. A change moves an empty
@@ -280,31 +279,9 @@ impl Hands {
 }
 
 /// `MAX_GESTURE_SECONDS`: the gesture trail's window.
-// same constant as swing::MAX_GESTURE_SECONDS (weaponStates.js); the parent may point this at it
-pub const MAX_GESTURE_SECONDS: f64 = 1.0;
+pub use crate::swing::MAX_GESTURE_SECONDS;
 
-/// `gestureDirection`: a drag's angle (degrees, screen-up positive) in 15-degree sections.
-// same law as swing::gesture_direction (weaponStates.js); the parent may point this at it
-fn gesture_direction(angle_deg: f64) -> &'static str {
-    let mut a = angle_deg % 360.0;
-    if a < 0.0 {
-        a += 360.0;
-    }
-    let s = (a / 15.0).ceil();
-    if s <= 1.0 || s == 24.0 || s == 0.0 {
-        "Right"
-    } else if s <= 11.0 {
-        "Up"
-    } else if s <= 13.0 {
-        "Left"
-    } else if s <= 17.0 {
-        "DownLeft"
-    } else if s <= 19.0 {
-        "Down"
-    } else {
-        "DownRight"
-    }
-}
+use crate::swing::gesture_direction;
 
 /// `DIRECTION_TO_STRIKE` (`characters/anims.js`): a mouse direction's strike.
 pub fn direction_to_strike(direction: &str) -> Option<&'static str> {
@@ -320,8 +297,7 @@ pub fn direction_to_strike(direction: &str) -> Option<&'static str> {
 }
 
 /// `CLICK_ATTACK_DIRECTIONS` (WeaponManager.cs:343).
-// same table as swing::CLICK_ATTACK_DIRECTIONS (weaponStates.js); the parent may point this at it
-pub const CLICK_ATTACK_DIRECTIONS: [&str; 6] = ["UpRight", "Left", "Right", "DownLeft", "Down", "DownRight"];
+pub use crate::swing::CLICK_ATTACK_DIRECTIONS;
 
 /// `_rollClickStrike`: a click's strike for one roll in [0, 1).
 pub fn roll_click_strike(roll: f64) -> &'static str {

@@ -271,7 +271,7 @@ impl Pair {
     }
 
     /// `strikeHandOf` in Dual mode (`handsLaw.js`): the hand to strike and whether it is a flurry's.
-    // same law as hands::strike_hand_of (handsLaw.js); the parent may point this at it
+    // hands::strike_hand_of in Dual mode, on this pair's own Hand type
     fn flurry_hand(&self) -> (Hand, bool) {
         let since = self.since_last();
         match self.last {

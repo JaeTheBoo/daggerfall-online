@@ -266,19 +266,7 @@ pub fn off_hand_to_hit(agility: f64) -> f64 {
     jsmath::max(DUAL_OFF_TO_HIT_MIN, jsmath::min(DUAL_OFF_TO_HIT_MAX, t))
 }
 
-// same law as swing::swing_heft (weaponStates.js); the parent may point this at it
-fn swing_heft(weight_kg: f64, strength: f64) -> f64 {
-    const FREE_KG: f64 = 2.5;
-    const PER_KG: f64 = 0.045;
-    const MAX: f64 = 0.35;
-    let w = jsmath::max(0.0, if weight_kg.is_finite() { weight_kg } else { 0.0 });
-    let s = jsmath::max(0.0, jsmath::min(100.0, if strength.is_finite() { strength } else { 50.0 }));
-    let load = (w * (150.0 - s)) / 100.0;
-    1.0 + jsmath::min(MAX, jsmath::max(0.0, (load - FREE_KG) * PER_KG))
-}
-
-// same constant as swing::SWING_FRAME_MAX (weaponStates.js); the parent may point this at it
-const SWING_FRAME_MAX: f64 = 0.4;
+use crate::swing::{swing_heft, SWING_FRAME_MAX};
 
 /// JS `x || 0`: NaN reads 0.
 fn or_zero(x: f64) -> f64 {
