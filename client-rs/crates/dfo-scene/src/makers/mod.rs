@@ -5,11 +5,15 @@
 // The JS's own literals and comparisons, kept to the digit: 6.283 is not TAU, and `x >= w + 1` reads as the JS's.
 #![allow(clippy::approx_constant, clippy::int_plus_one)]
 
+pub mod imperial;
 pub mod js;
 pub mod meshkit;
 pub mod mournhold;
 pub mod paint;
+pub mod perlin;
 pub mod shapes;
+pub mod solitude;
+pub mod townwall;
 pub mod trees;
 
 use meshkit::{landmark, Model};
@@ -17,6 +21,16 @@ use meshkit::{landmark, Model};
 /// A capital landmark's model as the model door serves it (installCapitals: northward, at vanilla's texel density),
 /// or None where no native maker answers the id yet.
 pub fn capital_model(id: u32) -> Option<Model> {
-    let mb = mournhold::build(id)?;
+    let mb = mournhold::build(id).or_else(|| solitude::build(id)).or_else(|| imperial::whole(id))?;
     Some(landmark(&mb))
+}
+
+/// Any own model a native maker answers: a capital landmark whole, or an Imperial City landmark's part.
+pub fn own_model(id: u32) -> Option<Model> {
+    capital_model(id).or_else(|| imperial::part_model(id))
+}
+
+/// Any own block a native maker answers by its name alone, or None.
+pub fn own_block(_name: &str) -> Option<dfo_assets::blocks::RmbBlock> {
+    None
 }

@@ -55,7 +55,7 @@ fn capital_models_match_the_bake() {
     let mut ids: Vec<_> = bake.models.keys().copied().collect();
     ids.sort();
     for id in ids {
-        let Some(m) = dfo_scene::makers::capital_model(id) else { continue };
+        let Some(m) = dfo_scene::makers::own_model(id) else { continue };
         let (got, want) = (m.into_mesh(), &bake.models[&id]);
         done += 1;
         for (what, d) in [
@@ -75,6 +75,46 @@ fn capital_models_match_the_bake() {
         }
     }
     eprintln!("makers: {done} native models checked");
-    assert!(done >= 6, "only {done} models are native");
+    assert!(done >= 10, "only {done} models are native");
+    assert!(bad.is_empty(), "{bad:#?}");
+}
+
+fn fnv(bytes: &[u8]) -> String {
+    let mut h: u32 = 0x811c9dc5;
+    for &b in bytes {
+        h = (h ^ b as u32).wrapping_mul(0x01000193);
+    }
+    format!("{h:08x}")
+}
+
+/// Every picture the JS paints (placesown.mjs `painted`: capitalArt and urbanPictures whole, baked or not).
+#[test]
+fn every_painted_picture_matches_the_js() {
+    let p =
+        std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance/fixtures/assets/placesown.json");
+    let Some(fx) = std::fs::read_to_string(p).ok().and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+    else {
+        eprintln!("makers: no fixture, skipped");
+        return;
+    };
+    let Some(want) = fx["painted"].as_object() else {
+        eprintln!("makers: fixture without painted pictures, skipped");
+        return;
+    };
+    let (cap, urban) = (capital_art(), urban_pictures());
+    let mut got = std::collections::BTreeMap::new();
+    for (archive, set) in [(CAPITAL_ARCHIVE, &cap), (URBAN_ARCHIVE, &urban)] {
+        for (record, pic) in set {
+            got.insert(format!("{archive}_{record}"), (pic.width, pic.height, fnv(&pic.bottom_up())));
+        }
+    }
+    let mut bad = Vec::new();
+    for (key, w) in want {
+        let w = (w[0].as_u64().unwrap() as u32, w[1].as_u64().unwrap() as u32, w[2].as_str().unwrap().to_string());
+        if got.get(key) != Some(&w) {
+            bad.push(format!("{key}: {:?} vs {w:?}", got.get(key)));
+        }
+    }
+    assert_eq!(got.len(), want.len(), "the painters paint {} pictures, the JS {}", got.len(), want.len());
     assert!(bad.is_empty(), "{bad:#?}");
 }

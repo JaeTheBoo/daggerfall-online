@@ -1,9 +1,11 @@
 //! The port's own blocks past the Bay: the capitals' landmark blocks, the Imperial City's cells, a walled town's wall
 //! carrier (TESW*) and the open cell (TESAOPEN), none of them in BLOCKS.BSA. Their models are procedural meshes and
-//! their pictures are painted, which this crate does not port: `conformance/assets/placesown.mjs` bakes the JS's own
-//! answer (the block records the world-data door serves, the custom models' arrays, the painted texels) to
-//! `own.json` + `own.bin` beside the places bake. This module reads that bake back: each block into an `RmbBlock`
-//! (laid by `rmb::layout_rmb_block` like any block), each model into a `ModelMesh`, each picture into a texture.
+//! their pictures are painted: `crate::makers` makes them natively, and [`own_for`] gathers a grid's share.
+//! `conformance/assets/placesown.mjs` bakes the JS's own answer (the block records the world-data door serves, the
+//! custom models' arrays, the painted texels) to `own.json` + `own.bin` beside the places bake: the conformance
+//! reference the makers are held to, and the fallback for a block no native maker answers yet. [`OwnBake`] reads it
+//! back: each block into an `RmbBlock` (laid by `rmb::layout_rmb_block` like any block), each model into a
+//! `ModelMesh`, each picture into a texture.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -264,4 +266,50 @@ pub fn rmb_from_json(b: &Value) -> RmbBlock {
         misc3d_object_records: list(b, "misc3dObjectRecords").map(object3d).collect(),
         misc_flat_object_records: list(b, "miscFlatObjectRecords").map(flat).collect(),
     }
+}
+
+/// THE OWN BLOCKS OF A GRID (`names`, its block names), made natively (`crate::makers`): each block a native maker
+/// answers, every own model those blocks stand and every painted picture. A block no maker answers yet is taken from
+/// `fallback` (the bake) with the models it names; None where neither has it (nothing stands there).
+pub fn own_for(names: &[String], fallback: Option<&OwnBake>) -> OwnBake {
+    use crate::makers;
+    let mut own = OwnBake::default();
+    for name in names {
+        if own.blocks.contains_key(name) {
+            continue;
+        }
+        if let Some(b) = makers::own_block(name).or_else(|| fallback.and_then(|f| f.blocks.get(name).cloned())) {
+            own.blocks.insert(name.clone(), b);
+        }
+    }
+    let ids: HashSet<u32> = own
+        .blocks
+        .values()
+        .flat_map(|b| {
+            let subs = b.sub_records.iter().flat_map(|s| s.exterior.block3d_object_records.iter());
+            subs.chain(b.misc3d_object_records.iter()).map(|o| o.model_id_num as u32).collect::<Vec<_>>()
+        })
+        .collect();
+    for id in ids {
+        if let Some(m) = makers::own_model(id) {
+            own.models.insert(id, m.into_mesh());
+            own.climate_free.insert(id);
+        } else if let Some(m) = fallback.and_then(|f| f.models.get(&id)) {
+            own.models.insert(id, m.clone());
+            if fallback.is_some_and(|f| f.climate_free.contains(&id)) {
+                own.climate_free.insert(id);
+            }
+        }
+    }
+    let pictures = [
+        (makers::paint::CAPITAL_ARCHIVE, makers::paint::capital_art()),
+        (makers::paint::URBAN_ARCHIVE, makers::paint::urban_pictures()),
+    ];
+    for (archive, set) in pictures {
+        for (record, p) in set {
+            let key = TexKey::new(archive as u16, record as u16, 0);
+            own.textures.insert(key, SceneTexture { key, width: p.width, height: p.height, rgba: p.bottom_up() });
+        }
+    }
+    own
 }

@@ -490,16 +490,18 @@ pub fn load_place(arena2: &Path, bake: &PlacesBake, px: i32, py: i32) -> Result<
     let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
     let templates = Templates::new(&all_locations(&maps));
     match place_at(bake, &templates, &blocks, px, py) {
-        // the port's own blocks from the JS's bake (`crate::own`); without it they stand nothing
+        // the port's own blocks, models and pictures made natively (`crate::own::own_for`); a block no native maker
+        // answers yet from the JS's bake, where one is on disk
         Some((_, grid)) => {
-            let own = OwnBake::load_default()
+            let bake = OwnBake::load_default()
                 .map_err(|e| {
                     if crate::own::default_path().exists() {
-                        eprintln!("own blocks not laid: {e}")
+                        eprintln!("own bake not read: {e}")
                     }
                 })
                 .ok();
-            lay_grid_with(arena2, &blocks, &grid, own.as_ref()).map(Some)
+            let own = crate::own::own_for(&grid.block_names, bake.as_ref());
+            lay_grid_with(arena2, &blocks, &grid, Some(&own)).map(Some)
         }
         None => Ok(None),
     }
