@@ -770,6 +770,7 @@ name = "dfo-sysa"
 version = "0.1.0"
 dependencies = [
  "dfo-events",
+ "dfo-items",
  "dfo-magic",
  "dfo-motor",
  "dfo-seats",

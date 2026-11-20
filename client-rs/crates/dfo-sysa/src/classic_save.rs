@@ -118,8 +118,8 @@ pub fn classic_global_vars(globals: &[Value]) -> Result<Vec<(usize, bool)>, &'st
         .iter()
         .enumerate()
         .map(|(i, g)| match g.as_f64() {
-            Some(x) if x == 0.0 => Ok((i, false)),
-            Some(x) if x == 1.0 => Ok((i, true)),
+            Some(0.0) => Ok((i, false)),
+            Some(1.0) => Ok((i, true)),
             _ => Err("ImportClassicGlobalVars() Ecnountered an unexpected global variable value."),
         })
         .collect()
