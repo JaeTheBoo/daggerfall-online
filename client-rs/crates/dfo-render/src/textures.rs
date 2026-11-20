@@ -198,6 +198,11 @@ impl TextureStore {
         self.entries.contains_key(&key)
     }
 
+    /// Plain white: a screen fill's texture.
+    pub(crate) fn white(&self) -> &wgpu::BindGroup {
+        &self.white
+    }
+
     /// The key's bind group, or plain white when the caller never uploaded it (a missing texture shows lit white).
     pub(crate) fn get(&self, key: TexKey) -> &wgpu::BindGroup {
         self.entries.get(&key).unwrap_or(&self.white)

@@ -11,7 +11,10 @@ Every world texture carries a mip chain (made on the CPU as GL's generateMipmap 
 NEAREST_MIPMAP_NEAREST, as renderer.js uploads TEXTURE.nnn art. The dungeon's light model (`lights.rs`) and the
 classic sky's panorama picks (`sky.rs`) are data for these programs, not programs of their own.
 
-Left out of the four ported programs, for later work:
+The frame's effects (`fx.rs`) add three: `precip.wgsl`, `kill_fx.wgsl` (built twice, its blended and its added
+layer) and `screen.wgsl`. The spell missiles and their impacts are classic flats and draw with `billboard.wgsl`.
+
+Left out of the ported programs, for later work:
 
 - world (VS + FS): the cloud shadow, the dissolve, the real windows and window light, the third light, the
   automap modes and slice, the mesh alpha, the Deep Waters fog.
@@ -23,6 +26,11 @@ Left out of the four ported programs, for later work:
 - water (WATER_SURFACE_VS + waterSurfaceFs, the classic lane's arm): the frame copy and refraction, the ripple
   field, the aurora, the cloud and sun shadows, the coast's wander, the snow over puddles, the far ring's sea haze,
   the jungle haze, the Deep Waters fog. The classic flat water (WATER_VS + WATER_FS) is not ported.
+- precip (PRECIP_VS + PRECIP_FS): nothing of the classic lane. One departure: a drop under a pixel across is drawn a
+  pixel across at its coverage's alpha, as the JS's multisampled canvas shows it. The enhanced lane (LAB_WX, PIXEL_SNOW)
+  is not ported.
+- kill fx (KILL_FX_VS + KILL_FX_FS): the travel focus and the jungle haze in the fog.
+- screen (screenQuad): the rotation and the soft-alpha arm; the weapon's glow outline (GLOW_SPRITE) is its own row.
 
 | File | Program (JS constants or builder) | Draws | Ported |
 |---|---|---|---|
@@ -103,7 +111,7 @@ Left out of the four ported programs, for later work:
 | src/render/gate/gateVeil.js | GATE_VEIL_VS + GATE_VEIL_FS (GATE_VEIL_PROGRAMS) | Oblivion gate step-through veil | no |
 | src/render/heatHaze.js | VS + FS (HEAT_HAZE_PROGRAMS) | heat haze distortion ring | no |
 | src/render/ketch/ktGaugePass.js | KT_GAUGE_VS + KT_GAUGE_FS (KT_GAUGE_PROGRAMS) | Sky Ketch ship instruments, instanced | no |
-| src/render/killFx.js | KILL_FX_VS + KILL_FX_FS (KILL_FX_PROGRAMS) | kill effect bursts: particles, rings, sigils, rifts | no |
+| src/render/killFx.js | KILL_FX_VS + KILL_FX_FS (KILL_FX_PROGRAMS) | kill effect bursts: particles, rings, sigils, rifts | **yes**: `kill_fx.wgsl` (both layers; no focus, no jungle haze) |
 | src/render/labGrass.js | labGrassPrograms(stages): LAB_GRASS_HEAD + GAME_GRASS_VS/FS edits | grass blades | no |
 | src/render/lightningBolts.js | BOLT_VS + BOLT_FS (BOLT_PROGRAMS) | lightning bolt channels | no |
 | src/render/navalRender.js | VS + NAVAL_FS (NAVAL_PROGRAMS) | sea fight smoke, flashes, spray, shots, aim | no |
@@ -121,7 +129,7 @@ Left out of the four ported programs, for later work:
 | src/render/oceanHolesRender.js | MIASMA_VS + MIASMA_FS | ocean hole pit miasma | no |
 | src/render/partyPingDraw.js | VS + FS | party ping dotted floor route | no |
 | src/render/poiGizmoPass.js | POI_LINES_VS + POI_LINES_FS | POI editor gizmo handles, selection box, cursor | no |
-| src/render/precipitation.js | PRECIP_VS + PRECIP_FS (precipPrograms) | rain streaks and snow particle volume | no |
+| src/render/precipitation.js | PRECIP_VS + PRECIP_FS (precipPrograms) | rain streaks and snow particle volume | **yes**: `precip.wgsl` (the classic lane; see above) |
 | src/render/precipitation.js | LAB_WX_VS + LAB_WX_FS | enhanced-lane weather particles | no |
 | src/render/precipitation.js | PIXEL_SNOW_VS + PIXEL_SNOW_FS | enhanced-lane pixel snow | no |
 | src/render/puddleProxyGlsl.js | PUDDLE_PASS_FS (FS only, paired in airPass.js) | puddle reflection proxy pass | no |
@@ -143,7 +151,7 @@ Left out of the four ported programs, for later work:
 | src/render/renderer.js | CHAR_VS (VS only, for shadow pass) | character bodies into shadow maps | no |
 | src/render/renderer.js | PARTICLE_VS + PARTICLE_FS | particles: Morrowind flames, emissive | no |
 | src/render/renderer.js | charQuad vs + fs (_ensureCharQuadProgram) | character sprite quad | no |
-| src/render/renderer.js | screenQuad vs + fs (_ensureScreenQuadProgram) | 2D screen quad blit for UI | no |
+| src/render/renderer.js | screenQuad vs + fs (_ensureScreenQuadProgram) | 2D screen quad blit for UI | **yes**: `screen.wgsl` (the first-person sprites and the screen's tints; no rotation, no soft-alpha arm) |
 | src/render/renderer.js | screenQuadRun vs + fs (_ensureScreenQuadRunProgram) | instanced screen quads for UI runs | no |
 | src/render/renderer.js | overlay vs + fs (_ensureOverlayProgram) | full-screen overlay quad | no |
 | src/render/renderer.js | VIEW_PANE_VS + VIEW_PANE_FS (_rwPaneProgram) | real windows pane depth | no |
