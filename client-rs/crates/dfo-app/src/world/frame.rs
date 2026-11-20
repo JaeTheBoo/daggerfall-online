@@ -1,8 +1,8 @@
 //! The world frame hook: once a frame, after the place's own frame (client.rs), the scene hosts that stand beside the
 //! renderer's passes are stepped and their passes drawn at their place in the world frame. The order is the JS
 //! hosts' (src/scenes/world.js and exterior.js): the opaque world, the sky (the Spire's own sky over it), the water,
-//! then the Spire's mist, the Starfall and the Rocket over the water, the flats, the Spire's air with them, and last
-//! the Spire's lines and lights. The lights the hosts throw (the star's glow and flash, the storm's flash) join the
+//! then the Spire's mist, the flats, the Spire's air with them, the Starfall and the Rocket after every flat, and
+//! last the Spire's lines and lights. The lights the hosts throw (the star's glow and flash, the storm's flash) join the
 //! place's own each frame.
 //!
 //! What stands here past [`dfo_intent::WorldView`] is a [`WorldScene`]: the relay's event rows once the feed carries
@@ -433,6 +433,13 @@ impl WorldPasses for WorldFrame {
                 if self.elite_on {
                     self.elite.draw_under(pass);
                 }
+            }
+            Stage::Flats => {
+                if self.elite_on {
+                    self.elite.draw_air(pass);
+                }
+                // world.js draws the Starfall's sky and the Rocket after every flat (the trees, the folk, the grass),
+                // so a flat drawn later never cuts a beacon that stands in front of it.
                 if self.stars_drawn > 0 {
                     if let Some(p) = &self.starfall {
                         p.draw(pass);
@@ -444,7 +451,6 @@ impl WorldPasses for WorldFrame {
                     }
                 }
             }
-            Stage::Flats if self.elite_on => self.elite.draw_air(pass),
             Stage::Last => {
                 if self.elite_on {
                     self.elite.draw_over(pass);
@@ -460,7 +466,6 @@ impl WorldPasses for WorldFrame {
                     d.draw_last(pass);
                 }
             }
-            _ => {}
         }
     }
 }
