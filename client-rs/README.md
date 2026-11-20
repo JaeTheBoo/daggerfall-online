@@ -27,3 +27,12 @@ ruler draws that use it; the caller owns the stream.
 Every field of a save is read the way the JS reads it (`jsval.rs`): `null`, booleans, odd numbers and old negative
 words. `characters-odd.json` checks such saves against the JS; `characters-odd-types.json` (strings, arrays and
 objects in number fields) checks that every rule runs on them.
+
+## dfo-magic
+
+`crates/dfo-magic`: the magic rules the client shows and predicts - spell costs (both of DFU's formulas), the spell
+maker's limits and Buy ladder, a shop's and the maker's prices, a school's potency, the cast rate and the casting
+hands' frames, the ready gate, alchemy (DFU's twenty potions, a brew's spend, count and Potent chance) and the item
+maker's ladder. `conformance/magic.fixture.mjs` runs the JS over generated inputs; its fixtures stay out of git.
+The maker's effect list and the potion tables are the JS's own data, kept in `crates/dfo-magic/data/` and checked
+against the fixture. SPELLS.STD and MAGIC.DEF are read by dfo-assets and handed in through `record::SpellFiles`.
