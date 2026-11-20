@@ -11,6 +11,11 @@ import { isMaterialItem } from '../../../src/systems/materialsBag.js';
 import { itemSaysMaterial } from '../../../src/systems/item/itemInfo.js';
 import * as WS from '../../../src/ui/workSift.js';
 import * as WT from '../../../src/ui/workTab.js';
+import * as NM from '../../../src/ui/nodeMarks.js';
+import * as LM from '../../../src/ui/lodeMapMark.js';
+import * as SW from '../../../src/ui/storesWalled.js';
+import * as SS from '../../../src/ui/screenshot.js';
+import * as PB from '../../../src/ui/profileBadge.js';
 import { sceneCases } from './cases.mjs';
 
 const c = sceneCases();
@@ -174,5 +179,29 @@ for (const name of ['', 'the Bay', 'Daggerfall', 'Mournoth', 'twin Ss']) for (co
 for (const d of [-5, 0, 1, 3599, 3600, 7200, 86399, 86400, 86400 * 2 + 5, 86400 * 1500]) c.add('writLeftText', [1000 + d, 1000], WT.writLeftText(1000 + d, 1000));
 c.add('writLeftText', [NaN, -10], WT.writLeftText(NaN, -10));
 c.add('writLeftText', [100, NaN], WT.writLeftText(100, NaN));
+
+// nodeMarks.js, lodeMapMark.js, storesWalled.js, screenshot.js, profileBadge.js
+for (const [d, r] of [[0, 100], [50, 100], [150, 100], [-5, 100], [5, 0], [5, -1], [NaN, 10], [3, NaN]]) c.add('nodeMarkAlpha', [d, r], NM.nodeMarkAlpha(d, r));
+const nm = [{ at: [10, 2, 20], profession: 'mining', d: 30, reach: 60 }, { at: [-5, 0, 7.5], profession: 'herbalism', d: 90, reach: 60 }];
+const copy = (p) => p && p.map((x) => ({ xz: [...x.xz], mark: x.mark, a: x.a }));
+for (const [marks, animals] of [[[], []], [nm, null], [null, [[1, 2], [3, 4]]], [nm, [[9, 9]]]]) {
+  const pts = copy(NM.nodeCompassPoints(marks, animals));
+  c.add('nodeCompassPoints', [marks ?? [], animals ?? []], pts);
+  for (const [fires, feet] of [[[], [0, 0, 0]], [[[10, 0, 10], [500, 0, 0], [0, 3, 119.9]], [0, 0, 0]], [[[1, 1, 1]], null], [[[300, 0, 0]], [200, 5, 30]]])
+    c.add('withFireMarks', [pts, fires, feet], copy(NM.withFireMarks(NM.nodeCompassPoints(marks, animals), fires, feet)));
+}
+const ore = (m) => `Ore${m}`;
+const clk = (s) => `at ${s}`;
+const lodes = [{ x: 207, y: 213, material: 3, opensAt: 500 }, { x: 3200, y: 2800, material: 1 }, { x: 1.5, y: 2 }, null, { x: 40, y: 50, material: 2, opensAt: 50 }];
+for (const now of [100, 600]) for (const withClock of [false, true]) c.add('lodeMapMarks', [lodes, now, withClock], LM.lodeMapMarks(lodes, now, { oreName: ore, clock: withClock ? clk : null }));
+const stores = new Map([['iron', { material: 'iron', bought: 3, gold: 2, loose: 1 }], ['wool', { material: 'wool', gold: 1500 }], ['oak', { material: 'oak', bought: 0, gold: 0 }]]);
+for (let i = 0; i < 9; i++) stores.set(`m${i}`, { material: `m${i}`, loose: i + 1, bought: 2.7 });
+const small = new Map([...stores].slice(0, 3));
+for (const st of [stores, small, new Map()]) for (const whose of ['gold', 'silver', 'guild'])
+  c.add('walledText', [[...st.values()], whose], SW.walledText(st, whose, (k) => k.toUpperCase()));
+for (const s of [null, {}, { bought: 4, gold: 2.9, loose: -1 }]) for (const cur of ['gold', 'marks']) c.add('walledUnits', [s, cur], SW.walledUnits(s, cur));
+for (const k of ['full', null, 'ok', 'id-3']) for (const dl of [false, true]) c.add('keptLine', [k, dl], SS.keptLine(k, dl));
+for (const d of [new Date(2026, 0, 5, 7, 8, 9), new Date(2026, 10, 20, 23, 59, 0)]) c.add('screenshotName', [d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()], SS.screenshotName(d));
+for (const s of [null, {}, { name: 'Ysolde', level: 12 }, { name: '', level: 3.5 }, { name: 'Bo', level: '4' }, { level: NaN }]) c.add('characterLine', [s], PB.characterLine(s));
 
 console.log(`scenerules ui_top_iz: ${c.write('ui_top_iz.json')} cases`);

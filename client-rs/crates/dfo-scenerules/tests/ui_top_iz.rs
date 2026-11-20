@@ -8,6 +8,34 @@ use dfo_scenerules::ui::top::pack_pages as pp;
 use dfo_scenerules::ui::top::store_filter as sf;
 use dfo_scenerules::ui::top::work_sift as ws;
 use dfo_scenerules::ui::top::work_tab as wt;
+use dfo_scenerules::ui::top::{
+    lode_map_mark as lm, node_marks as nm, profile_badge as pb, screenshot as ss, stores_walled as sw,
+};
+
+fn points_json(p: Option<Vec<nm::CompassPoint>>) -> Value {
+    p.map_or(Value::Null, |p| {
+        json!(p
+            .iter()
+            .map(|x| json!({ "xz": [num(x.xz[0]), num(x.xz[1])], "mark": x.mark, "a": num(x.a) }))
+            .collect::<Vec<_>>())
+    })
+}
+
+fn points_of(v: &Value) -> Option<Vec<nm::CompassPoint>> {
+    v.as_array().map(|a| {
+        a.iter()
+            .map(|x| nm::CompassPoint {
+                xz: [f(&x["xz"][0]), f(&x["xz"][1])],
+                mark: x["mark"].as_str().unwrap().into(),
+                a: f(&x["a"]),
+            })
+            .collect()
+    })
+}
+
+fn xyz(v: &Value) -> [f64; 3] {
+    [f(&v[0]), f(&v[1]), f(&v[2])]
+}
 
 fn entries(v: &Value) -> Vec<ws::WorkEntry> {
     v.as_array()
@@ -163,6 +191,46 @@ fn ui_top_iz_matches_js() {
             json!(wt::seat_writ_place(a[0].as_str().unwrap(), a[1].as_bool().unwrap(), a[2].as_bool().unwrap()))
         }
         "writLeftText" => json!(wt::writ_left_text(f(&a[0]), f(&a[1]))),
+        "nodeMarkAlpha" => num(nm::node_mark_alpha(f(&a[0]), f(&a[1]))),
+        "nodeCompassPoints" => {
+            let marks: Vec<nm::NodeMark> = a[0]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|m| nm::NodeMark {
+                    at: xyz(&m["at"]),
+                    profession: m["profession"].as_str().unwrap().into(),
+                    d: f(&m["d"]),
+                    reach: f(&m["reach"]),
+                })
+                .collect();
+            let animals: Vec<[f64; 2]> = a[1].as_array().unwrap().iter().map(|v| [f(&v[0]), f(&v[1])]).collect();
+            points_json(nm::node_compass_points(&marks, &animals))
+        }
+        "withFireMarks" => {
+            let fires: Vec<[f64; 3]> = a[1].as_array().unwrap().iter().map(xyz).collect();
+            let feet = (!a[2].is_null()).then(|| xyz(&a[2]));
+            points_json(nm::with_fire_marks(points_of(&a[0]), &fires, feet, nm::FIRE_MARK_REACH))
+        }
+        "lodeMapMarks" => {
+            let ore = |m: &Value| format!("Ore{}", dfo_scenerules::js::template_string(Some(m).filter(|v| !v.is_null())));
+            let clk = |s: f64| format!("at {}", dfo_scenerules::js::number_to_string(s));
+            let clock: Option<&dyn Fn(f64) -> String> = if a[2].as_bool().unwrap() { Some(&clk) } else { None };
+            let rings = lm::lode_map_marks(a[0].as_array().unwrap(), f(&a[1]), &ore, clock);
+            json!(rings.iter().map(|r| json!({ "cx": num(r.cx), "cy": num(r.cy), "r": num(r.r), "label": r.label })).collect::<Vec<_>>())
+        }
+        "walledText" => json!(sw::walled_text(a[0].as_array().unwrap(), a[1].as_str().unwrap(), &|k: &str| k.to_uppercase())),
+        "walledUnits" => num(sw::walled_units(&a[0], a[1].as_str().unwrap())),
+        "keptLine" => json!(ss::kept_line(a[0].as_str(), a[1].as_bool().unwrap())),
+        "screenshotName" => json!(ss::screenshot_name(
+            f(&a[0]) as i64,
+            f(&a[1]) as u32,
+            f(&a[2]) as u32,
+            f(&a[3]) as u32,
+            f(&a[4]) as u32,
+            f(&a[5]) as u32
+        )),
+        "characterLine" => json!(pb::character_line(&a[0])),
         _ => panic!("unknown case {name}"),
     }
     });
