@@ -29,10 +29,13 @@ pub const WARM_QUEUE_MAX: usize = 960;
 
 /// peerRiders.js `rideTable`: standing, walking or galloping, by the pose's `mv` (strictly 1 or 2).
 pub fn ride_table(mv: Option<&Value>) -> &'static str {
-    match mv.and_then(Value::as_f64) {
-        Some(m) if m == 2.0 => "GallopHorse",
-        Some(m) if m == 1.0 => "MoveHorse",
-        _ => "IdleHorse",
+    let m = mv.and_then(Value::as_f64);
+    if m == Some(2.0) {
+        "GallopHorse"
+    } else if m == Some(1.0) {
+        "MoveHorse"
+    } else {
+        "IdleHorse"
     }
 }
 
