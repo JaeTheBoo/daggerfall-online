@@ -472,6 +472,7 @@ pub fn load_site(arena2: &Path, site: &DungeonSite, size: DungeonSize) -> Result
     let plan = dungeon::plan_dungeon(site, size, false);
     let laid = dungeon::layout_dungeon(&blocks, site, &plan.blocks, |id| b.doors(id))?;
     let (eye, lights) = dungeon_scene(&mut b, &laid, site.climate_base)?;
+    // StartDungeonInterior faces north (yaw 0): the player did not come through a door.
     Ok(b.finish(Place::Dungeon, eye, 0.0, lights))
 }
 
@@ -526,11 +527,12 @@ pub fn load_interior(arena2: &Path, name: &str, record: usize) -> Result<Built, 
     let lights = interior::interior_lights(&laid.flats, |r| b.textures.billboard_size(210, r));
     let ambient = if lights.is_empty() { INTERIOR_AMBIENT_ONLY } else { INTERIOR_AMBIENT };
     // interiorLanding from the room's own enter marker (no street door to come from), facing into the room. The
-    // landing point is the capsule's, about a door's middle: the camera stands there.
-    let (eye, yaw) = laid
-        .enter_marker()
-        .and_then(|m| laid.landing(m))
-        .map_or(([0.0, EYE_HEIGHT as f32, 0.0], 0.0), |(p, n)| (p.map(|v| v as f32), n[0].atan2(n[2]) as f32));
+    // landing point is the capsule's middle; the motor drops the feet to the floor, so the eye is the capsule's half
+    // height (0.9 m) under it plus the eye height.
+    let (eye, yaw) =
+        laid.landing(laid.enter_marker().unwrap_or_default()).map_or(([0.0, EYE_HEIGHT as f32, 0.0], 0.0), |(p, n)| {
+            ([p[0] as f32, (p[1] - 0.9 + EYE_HEIGHT) as f32, p[2] as f32], n[0].atan2(n[2]) as f32)
+        });
     Ok(b.finish_lit(Place::Dungeon, eye, yaw, lights, [ambient; 3]))
 }
 

@@ -202,7 +202,7 @@ pub fn online_size(site: &DungeonSite, whole: bool) -> DungeonSize {
 }
 
 /// dungeonLocationFor at `size`: the list laid anew where it is longer than the size's threshold (DFRandom seeded on
-/// the map id, MEDIUM-DISTINCT's no-repeat), then, unless `whole`, a game-made dungeon's curated block in its slot.
+/// the map id, no interior block laid twice), then, unless `whole`, a game-made dungeon's curated block in its slot.
 pub fn plan_dungeon(site: &DungeonSite, size: DungeonSize, whole: bool) -> DungeonPlan {
     let rows: &[(i32, i32, bool)] = match size {
         DungeonSize::Small => &SMALL_ROWS,
@@ -210,7 +210,9 @@ pub fn plan_dungeon(site: &DungeonSite, size: DungeonSize, whole: bool) -> Dunge
         DungeonSize::Full => &[],
     };
     let threshold = if size == DungeonSize::Small { 5 } else { 8 };
-    let (mut blocks, built) = if size != DungeonSize::Full && site.blocks.len() > threshold {
+    // The JS throws when a pool is empty; the client keeps the dungeon whole rather than fail to show it.
+    let pools_full = [true, false].iter().all(|&border| site.blocks.iter().any(|b| is_border(&b.name) == border));
+    let (mut blocks, built) = if size != DungeonSize::Full && site.blocks.len() > threshold && pools_full {
         let mut r = DfRandom(site.map_id);
         let mut laid: Vec<BlockRef> = rows
             .iter()
@@ -527,8 +529,8 @@ pub fn layout_dungeon(
         let origin = [b.x as f64 * RDB_SIDE, b.z as f64 * RDB_SIDE];
         if b.starting {
             let moved = |m: [f64; 3]| [m[0] + origin[0], m[1], m[2] + origin[1]];
-            out.start_marker = layout.start_marker.map(moved);
-            out.enter_marker = layout.enter_marker.map(moved);
+            out.start_marker = layout.start_marker.map(moved).or(out.start_marker);
+            out.enter_marker = layout.enter_marker.map(moved).or(out.enter_marker);
         }
         out.blocks.push(LaidBlock { name: b.name.clone(), block_index: index, origin, starting: b.starting, layout });
     }
@@ -604,5 +606,10 @@ mod tests {
         let mut short = site.clone();
         short.blocks.truncate(8);
         assert_eq!(plan_dungeon(&short, DungeonSize::Medium, false).size, DungeonSize::Full);
+        // No border block to draw from: kept whole, never a panic.
+        let mut inner = site.clone();
+        inner.blocks.retain(|b| !is_border(&b.name));
+        inner.blocks.extend((0..4).map(|i| b(&format!("N{i}X.RDB"), false)));
+        assert_eq!(plan_dungeon(&inner, DungeonSize::Small, false).size, DungeonSize::Full);
     }
 }

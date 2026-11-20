@@ -129,6 +129,9 @@ pub fn model_doors(mesh: &Mesh) -> Vec<ModelDoor> {
     for sm in &mesh.sub_meshes {
         let Some(door_type) = sub_mesh_door_type(sm.texture_archive, sm.texture_record) else { continue };
         for (index, plane) in sm.planes.iter().enumerate() {
+            if plane.points.len() < 3 {
+                continue; // no face to read a door from (the JS would throw)
+            }
             let v = |i: usize| {
                 let p = &plane.points[i];
                 [p.x as f64 * GLOBAL_SCALE, -(p.y as f64) * GLOBAL_SCALE, p.z as f64 * GLOBAL_SCALE]
