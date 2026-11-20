@@ -132,5 +132,5 @@ pub fn reforge_essence(tier: Option<&str>, count: &Value) -> Option<f64> {
         _ => return None,
     };
     let c = count.as_f64().filter(|c| c.trunc() == *c && c.abs() <= 9007199254740991.0)?;
-    (c >= 0.0 && c <= dfo_loot::rarity::mint::REFORGES_MAX).then(|| base * 2f64.powf(c))
+    (0.0..=dfo_loot::rarity::mint::REFORGES_MAX).contains(&c).then(|| base * 2f64.powf(c))
 }

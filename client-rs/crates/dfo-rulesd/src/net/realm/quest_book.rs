@@ -81,7 +81,7 @@ fn regard_ok(v: Option<&Value>) -> bool {
 fn legal_ok(v: Option<&Value>) -> bool {
     safe_int(v).is_some_and(|x| x != 0.0 && x.abs() <= QUEST_LEGAL_MOST)
 }
-fn kept<'a>(v: Option<&'a Value>, ok: impl Fn(&[Value]) -> bool, most: usize) -> Vec<Value> {
+fn kept(v: Option<&Value>, ok: impl Fn(&[Value]) -> bool, most: usize) -> Vec<Value> {
     list(v)
         .iter()
         .filter(|e| e.as_array().is_some_and(|a| ok(a)))
