@@ -21,6 +21,7 @@ pub mod perlin;
 pub mod sewers;
 pub mod shapes;
 pub mod solitude;
+pub mod town_pictures;
 pub mod townwall;
 pub mod trees;
 
