@@ -32,6 +32,17 @@ dfo-scenerules = { path = "../dfo-scenerules" }
 dfo-combat = { path = "../dfo-combat" }
 # the hub's social picture (net/social.js SocialState), which the social book words (social_book.rs)
 dfo-society = { path = "../dfo-society" }
+# the Starfall's clock and site keys, the Elite circle's hall, the tamed dragon (scene_feed.rs, pane_feed.rs)
+dfo-events = { path = "../dfo-events" }
+# the types the world frame and the new panes draw from (scene_feed.rs, pane_feed.rs): the star in the sky, the Rocket's
+# event word, the bank's and the Ranks page's views, the transport window's rows
+dfo-hosts = { path = "../dfo-hosts" }
+dfo-scene = { path = "../dfo-scene" }
+dfo-ui-panes = { path = "../dfo-ui-panes" }
+dfo-ui-cards = { path = "../dfo-ui-cards" }
+# the staff message box's book (net/staffMessages.js) and the purse with its letters (court.js totalGoldAmount)
+dfo-powers = { path = "../dfo-powers" }
+dfo-rulesd = { path = "../dfo-rulesd" }
 # a fresh request id, as crypto.getRandomValues (ui/rids.rs)
 getrandom = "0.3"
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
