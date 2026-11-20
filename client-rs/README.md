@@ -260,3 +260,9 @@ string rules the modules share.
   `conformance/realm/<part>.mjs` in its own Node process and writes `fixtures/realm/<part>.json` (git-ignored);
   `cargo test -p dfo-realm` holds every case to it. `crates/dfo-realm/src/js.rs` holds the JS value rules the crate
   reads loose JSON by.
+
+## The rest of the net rules (`dfo-netrest`)
+`crates/dfo-netrest` holds the client rules of the src/net files no other crate ports: the peers' rules (`peer`), the
+small client laws and books (`laws`, `side`), the Elite Breach's route, room, receipt and hall clamp (`elite`), and the
+regional name generator (`names`). `conformance/netrest.fixture.mjs` runs each `conformance/netrest/<part>.mjs`
+against the real JS and writes `fixtures/netrest/<part>.json`; `cargo test -p dfo-netrest` holds the Rust to them.

@@ -18,8 +18,10 @@ members = [
     "crates/dfo-motor",
     "crates/dfo-mw",
     "crates/dfo-net",
+    "crates/dfo-netrest",
     "crates/dfo-powers",
     "crates/dfo-quest",
+    "crates/dfo-realm",
     "crates/dfo-render",
     "crates/dfo-scene",
     "crates/dfo-sea",
@@ -37,7 +39,6 @@ members = [
     "crates/dfo-ui-world",
     "crates/dfo-video",
     "crates/dfo-wire",
-    "crates/dfo-realm",
 ]
 
 [workspace.package]
