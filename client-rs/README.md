@@ -209,3 +209,10 @@ names in the player's language) comes in through `board::timers::TimerHost`; can
   decor, the yards and the song names quests use - held to the JS by `conformance/tail.fixture.mjs` (one part per
   `conformance/tail/<part>.mjs`, each in its own Node process; `fixtures/tail/` is git-ignored and regenerated).
   `crates/dfo-tail/notes/<part>.md` names what each part ported, skipped and leaves to the client (CLIENT-DECIDES).
+- `crates/dfo-realm`: the realm's client rules - the eight starts and their lairs, the first visit's pin, saves and
+  their slots, export and import, DFU settings and the mods' switches, the online lane, homes' doors, home mutes,
+  checkpoints and the sync, the Iliac Hand, regions and their clock, the dungeon's sense, Enemy Expansion, Roleplay &
+  Realism, Vanilla Enhanced and the French grammar. `conformance/realm.fixture.mjs` runs each
+  `conformance/realm/<part>.mjs` in its own Node process and writes `fixtures/realm/<part>.json` (git-ignored);
+  `cargo test -p dfo-realm` holds every case to it. `crates/dfo-realm/src/js.rs` holds the JS value rules the crate
+  reads loose JSON by.
