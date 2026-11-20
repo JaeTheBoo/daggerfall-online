@@ -133,6 +133,24 @@ impl Input {
         }
     }
 
+    /// A pad's or touch's synthetic key on a binding code: its actions, held while down. The pad pairs its downs and
+    /// ups, so no down set is kept for these.
+    pub fn code(&mut self, binds: &Bindings, code: &str, down: bool) {
+        for action in binds.code_actions(code).into_iter().filter_map(action_of) {
+            match action {
+                Action::Hold(h) if down => {
+                    self.held.insert(h);
+                }
+                Action::Hold(h) => {
+                    self.held.remove(&h);
+                }
+                Action::Press(i) if down => self.presses.push(i),
+                Action::CenterView if down => self.pitch = 0.0,
+                _ => {}
+            }
+        }
+    }
+
     /// The mouse moved while captured: mat4.js's handedness law, yaw += dx turns right; the mouse up looks up.
     pub fn mouse(&mut self, dx: f64, dy: f64) {
         self.turn(dx as f32 * TURN, -dy as f32 * TURN);

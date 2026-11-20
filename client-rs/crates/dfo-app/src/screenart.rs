@@ -14,7 +14,7 @@ use dfo_assets::palette::DfPalette;
 use dfo_assets::texture::{tex_name, TextureFile};
 use dfo_intent::{Look, Player};
 use dfo_render::{wgpu, Gpu, SceneData};
-use dfo_scene::build::read_arena2;
+pub use dfo_scene::build::read_arena2;
 use dfo_ui::automap::{
     build_exterior_layout, rasterize_plan, view_layout, AutomapArt, LayoutBlock, PlanTri, PlanView, ViewMode,
     CLASSIC_COLOURS,
@@ -269,8 +269,8 @@ impl ScreenArt {
 
     /// The automap's source: the place's floors and roofs from above (`scene` about the eye's height), read when the
     /// automap opens; its picture is made at the camera's first view.
-    pub fn make_plan(&mut self, scene: &SceneData, eye_y: f32, town: Option<&TownMap>) {
-        self.layout = town.map(town_layout);
+    pub fn make_plan(&mut self, scene: &SceneData, eye_y: f32, town: Option<&TownMap>, mode: ViewMode) {
+        self.layout = town.map(|t| town_layout(t, mode));
         self.plan_tris = if self.layout.is_some() { Vec::new() } else { plan_tris(scene, eye_y) };
         self.plan_view = None;
     }
@@ -350,12 +350,12 @@ fn icon_rgba(arena2: &Path, palette: &DfPalette, (archive, record): (u16, u16)) 
     Ok(bitmap_rgba(&bmp, palette, Some(0)))
 }
 
-/// The town map's picture in its first view mode (Original), DFU's quarter colours.
-fn town_layout(t: &TownMap) -> UiImage {
+/// The town map's picture in view `mode`, DFU's quarter colours.
+fn town_layout(t: &TownMap, mode: ViewMode) -> UiImage {
     let cells = t.cells.iter().enumerate();
     let blocks: Vec<LayoutBlock> =
         cells.map(|(i, c)| LayoutBlock { x: i % t.width.max(1), y: i / t.width.max(1), auto_map: c }).collect();
-    build_exterior_layout(t.width, t.height, &blocks, ViewMode::Original, CLASSIC_COLOURS)
+    build_exterior_layout(t.width, t.height, &blocks, mode, CLASSIC_COLOURS)
 }
 
 /// The scene's floors and roofs seen from above: each triangle that is not a wall, placed by its mesh's model
@@ -509,7 +509,7 @@ mod town_map {
             h as u32,
         );
         let view = PlanView { centre: (0.0, 0.0), scale: 1.0, yaw_deg: 0.0, slice_y: f64::INFINITY };
-        let map = view_layout(&town_layout(&t), view, w as u32, h as u32);
+        let map = view_layout(&town_layout(&t, ViewMode::Original), view, w as u32, h as u32);
         let (mut both, mut any) = (0, 0);
         for i in 0..(w * h) as usize {
             let (p, q) = (plan.rgba[i * 4 + 3] > 0, map.rgba[i * 4 + 3] > 0);

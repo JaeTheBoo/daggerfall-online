@@ -156,6 +156,35 @@ pub enum Event {
     Herald(Vec<String>),
     /// A level or skill notice (a level reached, a skill raised), one line a row.
     LevelNotice(Vec<String>),
+    /// Things the player picked up (a loot pile's take, a gathering haul): the pickup feed's cards.
+    Pickup(Vec<Pickup>),
+    /// A new piece the player holds, for the loot banner (hud.js drawLootBanners' arrivals).
+    Loot(Vec<LootArrival>),
+    /// An honour won (`announceHonour`): an aura when `aura`, else a title, by its key.
+    Honour { aura: bool, key: String },
+    /// A line said aloud near the player (a chat line on a spoken tab): the name layer's bubble over the speaker.
+    Said { id: String, text: String },
+}
+
+/// One card of the pickup feed: an item's name, rarity key (`common`..`legendary`) and count, or gold.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Pickup {
+    pub name: String,
+    pub rarity: Option<String>,
+    pub count: u32,
+    pub gold: bool,
+}
+
+/// One loot banner's arrival: the item's key, rarity key, long name, kicker (the tier label), sub line (the
+/// template's name) and count.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct LootArrival {
+    pub key: String,
+    pub tier: String,
+    pub name: String,
+    pub kicker: String,
+    pub sub: String,
+    pub count: u32,
 }
 
 /// A worn piece as the paper doll draws it: its item template's picture fields and the item's own. The server
@@ -286,6 +315,21 @@ pub struct Player {
     /// A question the server asks (a hall's offer, the level-30 PvP question); answered by [`Intent::Answer`].
     #[serde(default)]
     pub prompt: Option<Prompt>,
+    /// The DFO window the world has opened at a door the player used (a notice board, the broker, a bounty board, the
+    /// wardrobe counter, a yard...), by the name `--screen` takes (`notice`, `broker`, `bounty` ...). The window's
+    /// rows are the screens' feed; this only says it is open. None offline.
+    #[serde(default)]
+    pub door: Option<String>,
+}
+
+/// A request from one of the DFO windows beyond the classic ones: the window (its `--screen` name), the verb (the
+/// press's request, as the window's crate names it) and the press's arguments (ids, rows, keys, counts the player
+/// chose). Never a price or an outcome: the server looks those up.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct UiAsk {
+    pub screen: String,
+    pub verb: String,
+    pub args: Vec<String>,
 }
 
 /// A question from the server: its rows, and Yes/No answers or a single press.
@@ -592,6 +636,8 @@ pub enum Intent {
         id: u32,
         yes: bool,
     },
+    /// A DFO window's request ([`UiAsk`]).
+    Ui(UiAsk),
 }
 
 /// What the window draws from. Never blocks.

@@ -16,7 +16,9 @@
 //! `--screen <name>` with `--snapshot` draws that screen over the place (title,
 //! menu, pause, inventory, charsheet, travelmap, automap, journal, notebook, spellbook, book, talk, controls,
 //! settings, merchant, repair, hall, trade, guild, vendor, levelup, prompt); a screen the world opens is staged by the
-//! offline viewer first.
+//! offline viewer first. The DFO windows take their own names (`panels::PanelId::NAMES`: chat, social, notice,
+//! market, professions, heldmap, firmament, poieditor ...) and open over the offline samples; `hud` draws the HUD's
+//! layers over the samples with no window up. `--skin classic|enhanced-plain|enhanced` picks the skin for the run.
 
 mod audio;
 mod bindings;
@@ -28,6 +30,7 @@ mod input;
 mod intro;
 mod offline;
 mod outdoor;
+mod panels;
 mod places;
 mod rate;
 mod screenart;
@@ -42,7 +45,7 @@ use std::time::Instant;
 use dfo_intent::{Intent, Place, Pose};
 use dfo_render::{wgpu, Gpu};
 use winit::application::ApplicationHandler;
-use winit::event::{DeviceEvent, ElementState, KeyEvent, MouseButton, MouseScrollDelta, WindowEvent};
+use winit::event::{DeviceEvent, ElementState, KeyEvent, MouseButton, MouseScrollDelta, TouchPhase, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, EventLoop};
 use winit::keyboard::{KeyCode, PhysicalKey};
 use winit::window::{CursorGrabMode, Window, WindowId};
@@ -67,6 +70,12 @@ struct Args {
     no_mobiles: bool,
     /// The screen `--snapshot` draws over the place.
     screen: Option<Screen>,
+    /// The DFO window `--snapshot` draws over the place.
+    panel: Option<panels::PanelId>,
+    /// `--screen hud`: the HUD's layers over the samples.
+    hud_layers: bool,
+    /// `--skin classic|enhanced-plain|enhanced`: the skin for this run.
+    skin: Option<String>,
 }
 
 /// The pixel of a place the command line names by `Region/Location`: off the world's grid, so it is found by its
@@ -136,9 +145,19 @@ fn parse(args: &[String]) -> Result<Args, String> {
     out.no_intro = args.iter().any(|a| a == "--no-intro");
     out.no_mobiles = args.iter().any(|a| a == "--no-mobiles");
     if let Some(v) = value("--screen")? {
-        let names: Vec<&str> = Screen::NAMES.iter().map(|(n, _)| *n).collect();
-        let screen = Screen::from_name(v).ok_or_else(|| format!("--screen takes one of {}", names.join(", ")))?;
-        out.screen = Some(screen);
+        out.screen = Screen::from_name(v);
+        out.panel = panels::PanelId::from_name(v);
+        out.hud_layers = v == "hud";
+        if out.screen.is_none() && out.panel.is_none() && !out.hud_layers {
+            let mut names: Vec<&str> = Screen::NAMES.iter().map(|(n, _)| *n).collect();
+            names.extend(panels::PanelId::NAMES.iter().map(|(n, _)| *n));
+            names.push("hud");
+            return Err(format!("--screen takes one of {}", names.join(", ")));
+        }
+    }
+    out.skin = value("--skin")?.map(str::to_owned);
+    if let Some(t) = out.skin.as_deref().filter(|t| panels::Skin::parse(t).is_none()) {
+        return Err(format!("--skin takes classic, enhanced-plain or enhanced, not {t}"));
     }
     out.frames = value("--frames")?.map(|v| v.parse().map_err(|e| format!("--frames: {e}"))).transpose()?.unwrap_or(0);
     Ok(out)
@@ -176,12 +195,30 @@ fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::e
     }
     let mut client =
         Client::new(&gpu, format, Box::new(viewer), dfo_assets::arena2_path(), args.ground, w as f32 / h as f32);
+    client.skin_override = args.skin.clone();
     client.frame(&gpu, 0.0)?;
     for _ in 0..args.frames {
         client.frame(&gpu, 1.0 / 60.0)?;
     }
     if let Some(screen) = args.screen {
         show(&gpu, &mut client, screen)?;
+    }
+    if args.panel.is_some() || args.hud_layers {
+        client.sample_feed(&gpu);
+        let player = Ctx::of(&*client.source).player.clone();
+        if let Some(id) = args.panel {
+            let skin = client.skin();
+            if !client.panels.open(id, skin, &player) {
+                return Err(format!("the {} window did not open (its sample needs ARENA2)", id.name()).into());
+            }
+        }
+        // A draw lays the window out (the firmament fits itself, the held map is made), then a second of frames
+        // lets it settle (the held map is raised into view) before the shot.
+        let target = dfo_ui::gpu::offscreen_target(&gpu, w, h);
+        client.draw(&gpu, &target.create_view(&Default::default()), w, h);
+        for _ in 0..60 {
+            client.frame(&gpu, 1.0 / 60.0)?;
+        }
     }
     let target = dfo_ui::gpu::offscreen_target(&gpu, w, h);
     client.draw(&gpu, &target.create_view(&Default::default()), w, h);
@@ -289,6 +326,8 @@ impl App {
             _ => None,
         };
         // Behind the splash the first place loads at its first frame after it, not before it shows.
+        client.sample_feed(&gpu);
+        client.skin_override = self.args.skin.clone();
         if intro.is_none() {
             client.frame(&gpu, 0.0)?;
         } else {
@@ -395,7 +434,7 @@ impl ApplicationHandler for App {
                 _ => {}
             }
         }
-        let was_open = s.client.screens.is_open();
+        let was_open = s.client.covered();
         match event {
             WindowEvent::CloseRequested => el.exit(),
             WindowEvent::Resized(size) if size.width > 0 && size.height > 0 => {
@@ -407,10 +446,21 @@ impl ApplicationHandler for App {
                 s.cursor = (position.x, position.y);
                 s.client.pointer(position.x, position.y);
             }
+            WindowEvent::CursorLeft { .. } => s.client.pointer_lost(),
+            WindowEvent::Touch(t) => {
+                let phase = match t.phase {
+                    TouchPhase::Started => 0,
+                    TouchPhase::Moved => 1,
+                    TouchPhase::Ended => 2,
+                    TouchPhase::Cancelled => 3,
+                };
+                s.client.touch(phase, t.id, t.location.x, t.location.y);
+            }
             WindowEvent::MouseWheel { delta, .. } => {
                 let dy = match delta {
                     MouseScrollDelta::LineDelta(_, y) => -y as f64,
-                    MouseScrollDelta::PixelDelta(p) => -p.y,
+                    // A notch is the browser's 40 pixels.
+                    MouseScrollDelta::PixelDelta(p) => -p.y / 40.0,
                 };
                 s.client.wheel(dy);
             }
@@ -458,7 +508,7 @@ impl ApplicationHandler for App {
             _ => {}
         }
         // A screen frees the mouse while it is up; closing it captures the mouse again, as the JS relocks it.
-        let open = s.client.screens.is_open();
+        let open = s.client.covered();
         if open && s.grabbed {
             s.grab(false);
         } else if was_open && !open && s.window.has_focus() {

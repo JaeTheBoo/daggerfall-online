@@ -5,10 +5,12 @@
 //! **Departure:** the JS stamps and flattens a town to its outline (world/townShape.js), and a capital to
 //! its plan. Neither is ported: every location here takes DFU's whole-rect stamp and blend (TerrainHelper.cs).
 
+use std::collections::HashMap;
+
 use dfo_assets::blocks::BlocksFile;
 use dfo_assets::maps::Location;
 
-use dfo_assets::blocks::RmbGroundTile;
+use dfo_assets::blocks::{RmbBlock, RmbGroundTile};
 
 use crate::sampler::HEIGHTMAP_DIMENSION;
 use crate::tiles::{convert_tile, WORLD_MAP_TILE_DIM};
@@ -43,22 +45,39 @@ pub fn tile_origin(loc: &Location) -> (i32, i32) {
 /// SetLocationTiles: stamps the blocks' ground (a zero tile as 0xFF, so assignTiles keeps it) into `tilemap`
 /// (`x + y * 128`) and answers the stamped tiles' rect with the location type's clearance; None when no tile stamps.
 pub fn set_location_tiles(loc: &Location, blocks: &BlocksFile, tilemap: &mut [u8]) -> Option<LocationRect> {
+    set_location_tiles_with(loc, blocks, None, tilemap)
+}
+
+/// [`set_location_tiles`] with the port's own blocks (`own`, by grid name) served before BLOCKS.BSA's, as the JS
+/// world-data door serves them: an own block's ground is stamped and flattened as a BSA block's is. Both are dried of
+/// puddles, as dfo-scene's block layout dries the ground meshes the stamp lies under.
+pub fn set_location_tiles_with(
+    loc: &Location,
+    blocks: &BlocksFile,
+    own: Option<&HashMap<String, RmbBlock>>,
+    tilemap: &mut [u8],
+) -> Option<LocationRect> {
     let (ox, oy) = tile_origin(loc);
     let e = &loc.exterior.exterior_data;
     let (width, height) = (e.width as i32, e.height as i32);
     let (mut x_min, mut y_min, mut x_max, mut y_max) = (i32::MAX, i32::MAX, 0, 0);
     for by in 0..height {
         for bx in 0..width {
-            let Some(name) = e.block_names.get((by * width + bx) as usize) else { continue };
-            let name = blocks.check_name(name);
+            let Some(raw) = e.block_names.get((by * width + bx) as usize) else { continue };
+            let name = blocks.check_name(raw);
             // a walled city's wall carrier (TESW*.RMB) is open ground the JS never stamps
-            if name.to_ascii_uppercase().starts_with("TESW") {
+            if [raw, &name].iter().any(|n| n.to_ascii_uppercase().starts_with("TESW")) {
                 continue;
             }
-            let Some(index) = blocks.block_index(&name) else { continue };
-            let Some(mut rmb) = blocks.block(index).ok().and_then(|b| b.rmb_block) else { continue };
-            dry_puddles(&mut rmb.fld_header.ground_data.ground_tiles);
-            let ground = &rmb.fld_header.ground_data.ground_tiles;
+            let mut ground = match own.and_then(|o| o.get(raw)) {
+                Some(rmb) => rmb.fld_header.ground_data.ground_tiles.clone(),
+                None => {
+                    let Some(index) = blocks.block_index(&name) else { continue };
+                    let Some(rmb) = blocks.block(index).ok().and_then(|b| b.rmb_block) else { continue };
+                    rmb.fld_header.ground_data.ground_tiles
+                }
+            };
+            dry_puddles(&mut ground);
             for ty in 0..RMB_TILES_PER_BLOCK {
                 for tx in 0..RMB_TILES_PER_BLOCK {
                     let tile = &ground[tx as usize][(RMB_TILES_PER_BLOCK - 1 - ty) as usize];

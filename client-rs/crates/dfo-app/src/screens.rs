@@ -20,7 +20,7 @@ use dfo_intent::{
     TradeKind, Vendor, VendorAsk, WorldSource,
 };
 use dfo_render::{wgpu, Gpu, SceneData};
-use dfo_ui::automap::{draw_window_marked, AutomapChrome, Chrome, Drag, Marked, Phase, Side, Table};
+use dfo_ui::automap::{draw_window_marked, AutomapChrome, Chrome, Drag, Marked, Phase, Side, Table, ViewMode};
 use dfo_ui::automapcam::{marker_rad, DungeonCam, ExteriorCam, MapAct};
 use dfo_ui::book::{layout_book_lines, BookIntent, BookReader};
 use dfo_ui::charsheet::{CharSheet, CharSheetState, Rollout, SheetIntent, SkillRow};
@@ -324,7 +324,7 @@ fn worldly(s: Screen) -> bool {
 }
 
 /// The character a key types into a box's field (`e.key` for the keys a name or a search takes).
-fn typed(code: &str, shift: bool) -> Option<char> {
+pub fn typed(code: &str, shift: bool) -> Option<char> {
     let c = match code {
         "Space" => ' ',
         "Minus" => '-',
@@ -478,6 +478,8 @@ pub struct Screens {
     clock: f64,
     /// The automap's top view is made at its next draw.
     plan_due: bool,
+    /// The town map's view mode: it outlives a close, as the JS window's module-scope mode does.
+    map_mode: ViewMode,
     /// The town the player stands in, for the town map.
     town: Option<TownMap>,
     /// The questions and fields over the window up, and what each answer is for.
@@ -815,6 +817,7 @@ impl Screens {
             size: (1.0, 1.0),
             clock: 0.0,
             plan_due: false,
+            map_mode: ViewMode::Original,
             town: None,
             boxes: ServiceBoxes::default(),
             asks: Vec::new(),
@@ -1141,7 +1144,10 @@ impl Screens {
             Some((_, Window::Travel(t))) => t.tick(dt),
             Some((_, Window::Automap(v))) => {
                 let (verbs, _) = v.chrome.tick(dt);
-                let exit = verbs.into_iter().any(|verb| run_map_verb(v, verb, dt, ctx) == MapAct::Exit);
+                let mut exit = false;
+                for verb in verbs {
+                    exit |= map_act(run_map_verb(v, verb, dt, ctx), &mut self.map_mode, &mut self.plan_due);
+                }
                 if exit {
                     self.close();
                 }
@@ -1275,7 +1281,7 @@ impl Screens {
                 };
                 // Every verb runs, so no short-circuiting `any`.
                 for verb in out.verbs {
-                    exit |= run_map_verb(v, verb, 0.0, ctx) == MapAct::Exit;
+                    exit |= map_act(run_map_verb(v, verb, 0.0, ctx), &mut self.map_mode, &mut self.plan_due);
                 }
                 if exit {
                     Act::Close
@@ -1627,7 +1633,7 @@ impl Screens {
                 art.update_doll(gpu, ctx.player);
             }
             Window::Automap(v) if self.plan_due => {
-                art.make_plan(scene, eye[1], self.town.as_ref().filter(|_| v.frame.is_some()));
+                art.make_plan(scene, eye[1], self.town.as_ref().filter(|_| v.frame.is_some()), self.map_mode);
                 self.plan_due = false;
             }
             _ => {}
@@ -1776,6 +1782,15 @@ fn run_map_verb(v: &mut MapView, verb: &str, dt: f64, ctx: &Ctx) -> MapAct {
     }
 }
 
+/// A map verb's ask beyond the camera: the next view mode remakes the plan; answers whether the map closes.
+fn map_act(act: MapAct, mode: &mut ViewMode, plan_due: &mut bool) -> bool {
+    if act == MapAct::NextViewMode {
+        *mode = mode.next();
+        *plan_due = true;
+    }
+    act == MapAct::Exit
+}
+
 const RDB_SPAN: f64 = dfo_ui::automap::RDB_SIDE * 8.0;
 
 #[cfg(test)]
@@ -1794,6 +1809,19 @@ mod tests {
 
     fn ctx(p: &Player) -> Ctx<'_> {
         Ctx { player: p, hud: Hud::default(), place: None, eye: [0.0; 3], yaw: 0.0 }
+    }
+
+    #[test]
+    fn the_view_mode_verb_cycles_and_remakes_the_plan() {
+        let (mut mode, mut due) = (ViewMode::Original, false);
+        let mut seen = Vec::new();
+        for _ in 0..3 {
+            assert!(!map_act(MapAct::NextViewMode, &mut mode, &mut due));
+            seen.push(mode);
+        }
+        assert_eq!(seen, [ViewMode::Extra, ViewMode::All, ViewMode::Original]);
+        assert!(due);
+        assert!(map_act(MapAct::Exit, &mut mode, &mut due));
     }
 
     #[test]
