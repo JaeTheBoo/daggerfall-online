@@ -9,7 +9,9 @@
 
 pub mod anims;
 pub mod basics;
+pub mod dragon_shiny;
 pub mod melee;
+pub mod nude_flats;
 pub mod person;
 pub mod rig;
 pub mod size;

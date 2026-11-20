@@ -27,6 +27,7 @@ pub mod paint;
 pub mod pak;
 pub mod palette;
 pub mod rumor;
+pub mod save_image;
 pub mod sky;
 pub mod snd;
 pub mod spells;
