@@ -12,6 +12,12 @@ import { inputOf, IN_DT_MAX } from '../../src/net/gsWire.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
+// FNV-1a 64 over a file's UTF-8 bytes (the JSON is ASCII), as tests/motor.rs checks it.
+const fnv64 = (s) => {
+  let h = 0xcbf29ce484222325n;
+  for (let i = 0; i < s.length; i++) h = ((h ^ BigInt(s.charCodeAt(i))) * 0x100000001b3n) & 0xffffffffffffffffn;
+  return h.toString(16).padStart(16, '0');
+};
 const ARENA2 = process.env.ARENA2_PATH ?? '/home/claude/dfdata/arena2';
 
 const buf = new DataView(new ArrayBuffer(8));
@@ -318,10 +324,29 @@ if (soak) {
     traces.push({ name: `soak_${k}`, scene, start, frames: script(segs, 1000 + k) });
   }
 }
+// Traces over ARENA2 geometry go to fixtures/motor-arena2/ (git-ignored: game data stays out of git). The committed
+// fixtures/motor/arena2.json names them with sizes and hashes, so the test knows what a fresh run must hold.
+const REAL = new Set(['dungeon', 'interior']);
+const write = (out, keys, list) => {
+  mkdirSync(out, { recursive: true });
+  const sc = JSON.stringify(Object.fromEntries(keys.map((k) => [k, scenes[k].buckets.map((b) => ({ key: b.key, tris: b64(b.tris) }))])));
+  const tr = JSON.stringify({ fields: F64, bools: BOOLS, traces: list });
+  writeFileSync(join(out, 'scenes.json'), sc);
+  writeFileSync(join(out, 'traces.json'), tr);
+  return { 'scenes.json': [sc.length, fnv64(sc)], 'traces.json': [tr.length, fnv64(tr)] };
+};
 const results = traces.map((t) => run(t, scenes[t.scene]));
-const out = soak ?? join(here, 'fixtures', 'motor');
-mkdirSync(out, { recursive: true });
-writeFileSync(join(out, 'scenes.json'), JSON.stringify(Object.fromEntries(Object.entries(scenes).map(([k, s]) => [k, s.buckets.map((b) => ({ key: b.key, tris: b64(b.tris) }))]))));
-writeFileSync(join(out, 'traces.json'), JSON.stringify({ fields: F64, bools: BOOLS, steps: stepsRun, traces: results }));
 const frames = results.reduce((n, t) => n + t.frames.length, 0);
+if (soak) {
+  write(soak, Object.keys(scenes), results);
+} else {
+  const realKeys = Object.keys(scenes).filter((k) => REAL.has(k));
+  write(join(here, 'fixtures', 'motor'), Object.keys(scenes).filter((k) => !REAL.has(k)), results.filter((t) => !REAL.has(t.scene)));
+  if (realKeys.length) {
+    const real = results.filter((t) => REAL.has(t.scene));
+    const files = write(join(here, 'fixtures', 'motor-arena2'), realKeys, real);
+    const manifest = { scenes: realKeys, traces: real.map((t) => [t.name, t.frames.length]), files };
+    writeFileSync(join(here, 'fixtures', 'motor', 'arena2.json'), JSON.stringify(manifest, null, 1) + '\n');
+  }
+}
 console.log(`motor fixture: ${results.length} traces, ${frames} frames, ${stepsRun} physics steps`);

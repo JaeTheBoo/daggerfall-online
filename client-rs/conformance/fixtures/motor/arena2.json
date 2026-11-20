@@ -1,0 +1,42 @@
+{
+ "scenes": [
+  "dungeon",
+  "interior"
+ ],
+ "traces": [
+  [
+   "dungeon_0",
+   310
+  ],
+  [
+   "dungeon_1",
+   310
+  ],
+  [
+   "dungeon_2",
+   310
+  ],
+  [
+   "interior_0",
+   310
+  ],
+  [
+   "interior_1",
+   310
+  ],
+  [
+   "interior_2",
+   310
+  ]
+ ],
+ "files": {
+  "scenes.json": [
+   256474,
+   "e14ed1421f31cb1c"
+  ],
+  "traces.json": [
+   560785,
+   "20bb325292c45d78"
+  ]
+ }
+}

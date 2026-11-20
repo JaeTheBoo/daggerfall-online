@@ -124,18 +124,8 @@ fn same(a: f64, b: f64) -> bool {
     a.to_bits() == b.to_bits() || (a.is_nan() && b.is_nan())
 }
 
-#[test]
-fn motor_matches_js_bit_for_bit() {
-    // MOTOR_FIXTURES names a soak run's folder (motor.fixture.mjs MOTOR_SOAK) in place of the committed one
-    let dir = std::env::var("MOTOR_FIXTURES")
-        .map(|d| format!("{d}/"))
-        .unwrap_or_else(|_| {
-            concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../conformance/fixtures/motor/"
-            )
-            .to_string()
-        });
+/// Replays one fixture folder; returns (traces, frames, the traces that part from the JS).
+fn replay(dir: &str) -> (usize, usize, Vec<String>) {
     let read = |f: &str| -> Value {
         serde_json::from_str(
             &std::fs::read_to_string(format!("{dir}{f}"))
@@ -273,6 +263,58 @@ fn motor_matches_js_bit_for_bit() {
             }
         }
     }
+    (traces, frames, bad)
+}
+
+/// FNV-1a 64 over a file's bytes, as motor.fixture.mjs writes it in arena2.json.
+fn fnv64(bytes: &[u8]) -> String {
+    let h = bytes.iter().fold(0xcbf2_9ce4_8422_2325u64, |h, &b| {
+        (h ^ b as u64).wrapping_mul(0x0100_0000_01b3)
+    });
+    format!("{h:016x}")
+}
+
+#[test]
+fn motor_matches_js_bit_for_bit() {
+    // MOTOR_FIXTURES names a soak run's folder (motor.fixture.mjs MOTOR_SOAK) in place of the committed one
+    if let Ok(d) = std::env::var("MOTOR_FIXTURES") {
+        let (traces, frames, bad) = replay(&format!("{d}/"));
+        println!("motor soak: {traces} traces, {frames} frames");
+        assert!(
+            bad.is_empty(),
+            "{} traces part from the JS:\n{}",
+            bad.len(),
+            bad.join("\n")
+        );
+        return;
+    }
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../conformance/fixtures/");
+    let (mut traces, mut frames, mut bad) = replay(&format!("{root}motor/"));
+    // The ARENA2 traces are regenerated from the game data, never committed; arena2.json says what a run must hold.
+    let manifest: Value = serde_json::from_str(
+        &std::fs::read_to_string(format!("{root}motor/arena2.json")).expect("arena2.json"),
+    )
+    .unwrap();
+    let real = format!("{root}motor-arena2/");
+    if std::path::Path::new(&real).exists() {
+        for (f, want) in manifest["files"].as_object().unwrap() {
+            let bytes = std::fs::read(format!("{real}{f}")).unwrap();
+            assert_eq!(
+                (bytes.len() as u64, fnv64(&bytes)),
+                (
+                    want[0].as_u64().unwrap(),
+                    want[1].as_str().unwrap().to_string()
+                ),
+                "{f} differs from arena2.json: rerun node conformance/run-all.mjs"
+            );
+        }
+        let (t, n, b) = replay(&real);
+        assert_eq!(t, manifest["traces"].as_array().unwrap().len());
+        (traces, frames) = (traces + t, frames + n);
+        bad.extend(b);
+    } else {
+        println!("motor conformance: no {real}; ARENA2 traces skipped (set ARENA2_PATH, run node conformance/run-all.mjs)");
+    }
     println!("motor conformance: {traces} traces, {frames} frames");
     assert!(
         bad.is_empty(),
@@ -281,7 +323,7 @@ fn motor_matches_js_bit_for_bit() {
         bad.join("\n")
     );
     assert!(
-        traces >= 20 && frames >= 5000,
+        traces >= 15 && frames >= 5000,
         "too few traces: {traces} traces, {frames} frames"
     );
 }
