@@ -125,7 +125,7 @@ fn tracker_sheet(v: &View, t: &dfo_intent::Tracker) -> Sheet<()> {
     lines.extend(v.measure.wrap(Face::Body, &title, text_w).into_iter().map(|l| (l, Face::Body, title_ink)));
     let rows = [
         (t.opening.clone(), "#cdc3a7"),
-        ((!t.place.is_empty()).then(|| format!("\u{25c8} {}", t.place)).unwrap_or_default(), "#d6b36b"),
+        (if t.place.is_empty() { String::new() } else { format!("\u{25c8} {}", t.place) }, "#d6b36b"),
         (t.note.clone(), "#b0a993"),
         (t.time.clone(), if t.urgent { "rgb(243,239,44)" } else { "#c5bda2" }),
     ];
@@ -322,7 +322,7 @@ impl EnhPanel {
 
     fn build(&self, v: &View, c: &PCtx, art: &EnhArt) -> Sheet<Hit> {
         let p = c.player;
-        let icon = |i: &Item| c.icons.get(&i.icon).copied().flatten();
+        let icon = |i: &Item| c.icons.get(&i.icon).copied().flatten().map(|a: Art| a.tex);
         match &self.kind {
             Kind::Shot(name) => samples::shot(name, v, &art.shots).unwrap_or_default().map(Hit::Ask),
             Kind::Menu(d) => enhanced_menu::sheet(v, d).map(Hit::Menu),
@@ -540,7 +540,7 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
             return Ok(next.map_or(Out::None, pref));
         }
         MenuRequest::ResetAll | MenuRequest::RestoreTab => {
-            let tab = (r == MenuRequest::RestoreTab).then(|| s.category);
+            let tab = (r == MenuRequest::RestoreTab).then_some(s.category);
             let (title, body, yes) = match tab {
                 Some(_) => (RESTORE_TAB, "Every option on this tab goes back to its default.", "Restore"),
                 None => (RESET_ALL, "Every option goes back to its default.", "Reset"),
@@ -715,6 +715,17 @@ impl Panel for EnhPanel {
         Some(Out::Send(primary_act(item)))
     }
 
+    // plusPad's cycleTab: the first visible strip with two or more tabs turns from its lit tab, wrapping.
+    fn cycle_tab(&mut self, dir: i32, c: &PCtx) -> Option<Out> {
+        let hits: Vec<Hit> = self.last.hits().into_iter().map(|(_, h)| h).collect();
+        let strips: [Vec<(&Hit, bool)>; 2] =
+            [0, 1].map(|s| hits.iter().filter_map(|h| tab_of(&self.kind, s, h).map(|on| (h, on))).collect());
+        let tabs = strips.iter().find(|t| t.len() > 1)?;
+        let at = tabs.iter().position(|(_, on)| *on).unwrap_or(0) as i32;
+        let next = tabs[(at + dir).rem_euclid(tabs.len() as i32) as usize].0.clone();
+        Some(self.act(next, c))
+    }
+
     fn twin(&self) -> Option<Screen> {
         match self.kind {
             _ if self.id != PanelId::Enhanced => None,
@@ -773,12 +784,11 @@ impl Panel for EnhPanel {
 }
 
 /// The pack's four pages, as the trade's (`TAB_LABEL`), by [`Item::tab`].
-fn line(i: &Item, icon: &dyn Fn(&Item) -> Option<Art>) -> ItemLine {
+fn line(i: &Item, icon: &dyn Fn(&Item) -> Option<TexId>) -> ItemLine {
     ItemLine {
         id: i.id,
         name: i.name.clone(),
-        icon: icon(i).map(|a| a.tex),
-        icon_size: icon(i).map(|a| (a.w, a.h)),
+        icon: icon(i),
         stack: (i.stack > 1).then_some(i.stack),
         weight: i.weight as f64,
         ..ItemLine::default()
@@ -792,6 +802,19 @@ fn wearable(i: &Item) -> bool {
 }
 
 /// `localPrimaryAct` as the pad's X takes it: a worn piece comes off, a wearable one goes on, anything else is used.
+/// Whether a hit is a tab of strip `strip` (0: the window's own tabs, 1: the settings rail), and whether it is lit.
+fn tab_of(kind: &Kind, strip: u8, h: &Hit) -> Option<bool> {
+    match (kind, strip, h) {
+        (Kind::Pack { tab, .. }, 0, Hit::Pack(InventoryRequest::Tab(t))) => Some(t == tab),
+        (Kind::Trade { tab, .. }, 0, Hit::Trade(TradeRequest::Tab(t))) => Some(t == tab),
+        (Kind::Sheet(at), 0, Hit::Sheet(SheetRequest::Section(s))) => Some(*s == at.section),
+        (Kind::Menu(d), 0, Hit::Menu(MenuRequest::PauseTab(t))) => Some(*t == d.pause_tab),
+        (Kind::Menu(_), 1, Hit::Menu(MenuRequest::CategoryCard)) => Some(true),
+        (Kind::Menu(_), 1, Hit::Menu(MenuRequest::Category(_))) => Some(false),
+        _ => None,
+    }
+}
+
 fn primary_act(i: &Item) -> Intent {
     match (i.worn.is_some(), wearable(i)) {
         (true, _) => Intent::Unequip { item: i.id },
@@ -807,7 +830,7 @@ fn pack(
     tab: usize,
     picked: Option<u64>,
     scroll: [f64; 2],
-    icon: &dyn Fn(&Item) -> Option<Art>,
+    icon: &dyn Fn(&Item) -> Option<TexId>,
 ) -> InventoryData {
     let label = |slot: u8| SLOT_MAP.iter().find(|m| m.0 == slot as i32).map(|m| m.3);
     let mut panels: Vec<(&'static str, WornPanel)> = Vec::new();
@@ -844,11 +867,7 @@ fn pack(
             .map(|(n, (l, a))| CardAct { label: l.to_string(), act: *a, primary: n == 0, on: false, disabled: false })
             .collect();
         let stats = vec![("Weight".into(), format!("{:.2} kg", i.weight))];
-        (
-            i.id,
-            Side::Local,
-            ItemCard { line: line(i, icon), big: icon(i).map(|a| a.tex), stats, acts, ..ItemCard::default() },
-        )
+        (i.id, Side::Local, ItemCard { line: line(i, icon), big: icon(i), stats, acts, ..ItemCard::default() })
     });
     InventoryData {
         owner: Some(p.name.clone()),
@@ -1008,7 +1027,7 @@ fn counter(
     tab: usize,
     picked: Option<(u64, bool)>,
     scroll: [f64; 2],
-    icon: &dyn Fn(&Item) -> Option<Art>,
+    icon: &dyn Fn(&Item) -> Option<TexId>,
 ) -> TradeData {
     let t = p.trade.clone().unwrap_or_default();
     let row = |i: &Item| TradeRow { line: line(i, icon), price: None, repair: None };
@@ -1104,6 +1123,25 @@ mod tests {
         assert_eq!(e.act(Hit::Pack(InventoryRequest::Tab(2)), &c), Out::None, "a tab is the window's own");
         assert!(matches!(e.kind, Kind::Pack { tab: 2, .. }));
         assert_eq!(e.act(Hit::Pack(InventoryRequest::Close), &c), Out::Close);
+    }
+
+    #[test]
+    fn the_shoulders_turn_the_lit_tab_and_wrap() {
+        let p = crate::offline::sample_player();
+        let (feed, icons) = (super::super::Feed::default(), Icons::new());
+        let c = ctx(&feed, &p, &icons);
+        let mut e = EnhPanel::twin(Screen::Inventory).unwrap();
+        assert_eq!(e.cycle_tab(1, &c), None, "no strip drawn, no turn");
+        for t in 0..4 {
+            e.last.hit(
+                dfo_ui_enhanced::kit::Rect::new(t as f64 * 10.0, 0.0, 10.0, 10.0),
+                Hit::Pack(InventoryRequest::Tab(t)),
+            );
+        }
+        e.cycle_tab(-1, &c);
+        assert!(matches!(e.kind, Kind::Pack { tab: 3, .. }), "left of the first tab is the last");
+        e.cycle_tab(1, &c);
+        assert!(matches!(e.kind, Kind::Pack { tab: 0, .. }));
     }
 
     #[test]

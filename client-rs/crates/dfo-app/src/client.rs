@@ -56,6 +56,8 @@ pub struct Client {
     pub panels: Panels,
     /// `--skin`: the skin for this run, over the stored one.
     pub skin_override: Option<String>,
+    /// `--dress`: the Plus dress for this run (`grimoire` or `none`), over the stored `plusDress`.
+    pub dress_override: Option<String>,
     /// The pointer's last window point (the wheel turns what is under it).
     pointer_at: (f64, f64),
     /// A screen was up at the last look.
@@ -118,6 +120,7 @@ impl Client {
             screens: Screens::new(art, crate::store::config_dir().as_deref()),
             panels: Panels::default(),
             skin_override: None,
+            dress_override: None,
             screen_up: false,
             pointer_at: (0.0, 0.0),
             shown: None,
@@ -466,6 +469,7 @@ impl Client {
             self.screens.settings_changed = true;
         }
         self.panels.theme = store.get("UI/PlusTheme", "").to_string();
+        self.panels.grimoire = crate::panels::grimoire::worn(skin, self.dress_override.as_deref(), store);
         self.panels.vitals = self.source.view().hud;
         self.panels.heading = (self.cam.yaw as f64 / std::f64::consts::TAU).rem_euclid(1.0);
         // lootBanner.js `sound`: the top tiers' fanfare while the port's own sounds are on (enhancedSoundsOn), else
@@ -690,8 +694,15 @@ impl Client {
                         }
                     }
                 }
-                // shortcut: a window's tab strip does not turn by the pad (CycleTab), nor does the look filter follow
-                // ControllerLook; the touch-only holds are the touch layer's own.
+                // LB/RB turn the DFO window's tab strip; a classic screen's own tabs stay the mouse's.
+                R::CycleTab(dir) => {
+                    if let (false, Some(art)) = (self.screens.is_open(), self.screens.art.as_ref()) {
+                        let (skin, p) = (self.skin(), Ctx::of(&*self.source).player);
+                        self.panels.cycle_tab(dir, p, art, skin, &self.screens.store);
+                    }
+                }
+                // shortcut: the app's look has no smoothing filter, so ControllerLook's 0.5 floor holds nothing; upgrade
+                // when lookFilter is ported. The touch-only holds are the touch layer's own.
                 _ => {}
             }
         }

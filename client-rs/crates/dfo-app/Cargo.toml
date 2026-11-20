@@ -22,6 +22,8 @@ dfo-ui-world = { path = "../dfo-ui-world" }
 dfo-ui-enhanced = { path = "../dfo-ui-enhanced" }
 winit = "0.30"
 png = "0.18"
+# grimoire-wood.jpg and grimoire-desk.jpg, the Grimoire dress's served pictures.
+jpeg-decoder = { version = "0.3", default-features = false }
 serde.workspace = true
 serde_json.workspace = true
 # The platform gamepad backend (feature `gamepad`); on Linux it needs libudev (libudev-dev to build).

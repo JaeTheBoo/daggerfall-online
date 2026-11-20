@@ -11,6 +11,7 @@
 
 pub mod enh;
 pub mod feed;
+pub mod grimoire;
 pub mod heldmap;
 pub mod hud;
 pub mod pads;
@@ -280,6 +281,10 @@ pub trait Panel {
     fn quick_act(&mut self, _x: f64, _y: f64, _c: &PCtx) -> Option<Out> {
         None
     }
+    /// The pad's shoulder turn: the window's visible tab strip one tab on (`dir` -1 or +1). None when it has none.
+    fn cycle_tab(&mut self, _dir: i32, _c: &PCtx) -> Option<Out> {
+        None
+    }
     /// The controls' rects, window pixels: the pad's focus steps and its cursor's pull.
     fn targets(&self) -> Vec<[f64; 4]> {
         Vec::new()
@@ -317,6 +322,19 @@ pub fn decode_png_bytes(bytes: &[u8]) -> Result<UiImage, String> {
         t => return Err(format!("colour type {t:?}")),
     };
     Ok(UiImage { width: info.width, height: info.height, rgba })
+}
+
+/// JPEG bytes as RGBA.
+pub fn decode_jpeg_bytes(bytes: &[u8]) -> Result<UiImage, String> {
+    let mut dec = jpeg_decoder::Decoder::new(std::io::Cursor::new(bytes));
+    let px = dec.decode().map_err(|e| e.to_string())?;
+    let info = dec.info().ok_or("jpeg info")?;
+    let rgba = match info.pixel_format {
+        jpeg_decoder::PixelFormat::RGB24 => px.chunks_exact(3).flat_map(|p| [p[0], p[1], p[2], 255]).collect(),
+        jpeg_decoder::PixelFormat::L8 => px.iter().flat_map(|&g| [g, g, g, 255]).collect(),
+        f => return Err(format!("pixel format {f:?}")),
+    };
+    Ok(UiImage { width: info.width as u32, height: info.height as u32, rgba })
 }
 
 /// `screen`'s request `verb` with its arguments.
@@ -439,6 +457,10 @@ pub struct Panels {
     pub prefs: Vec<(&'static str, String)>,
     /// The pad's cursor, window pixels, while the pad shows it.
     pub pad_cursor: Option<(f64, f64)>,
+    /// The Grimoire dress is worn (set by the host each frame), and its desk once cut (None: not yet; Some(None):
+    /// the pack would not load).
+    pub grimoire: bool,
+    grim_desk: Option<Option<(TexId, f64, f64)>>,
 }
 
 impl Default for Panels {
@@ -471,6 +493,8 @@ impl Panels {
             heading: 0.0,
             prefs: Vec::new(),
             pad_cursor: None,
+            grimoire: false,
+            grim_desk: None,
         }
     }
 
@@ -673,6 +697,24 @@ impl Panels {
         out.map(|o| self.carry(o, player, skin)).is_some()
     }
 
+    /// The pad's tab turn on the window up; false when it has no tab strip.
+    pub fn cycle_tab(
+        &mut self,
+        dir: i32,
+        player: &Player,
+        art: &crate::screenart::ScreenArt,
+        skin: Skin,
+        store: &Store,
+    ) -> bool {
+        let Some(mut p) = self.open.take() else { return false };
+        let out = {
+            let c = ctx!(self, player, art.font(), &art.boxes, skin, &art.icons, art.doll, store);
+            p.cycle_tab(dir, &c)
+        };
+        self.open = Some(p);
+        out.map(|o| self.carry(o, player, skin)).is_some()
+    }
+
     /// A window's answer carried out.
     fn carry(&mut self, out: Out, player: &Player, skin: Skin) {
         match out {
@@ -781,6 +823,20 @@ impl Panels {
             let ui = &mut art.ui;
             self.enh =
                 Some(enh::EnhArt::load(&art.fonts, &mut |i| ui.upload(gpu, i.width, i.height, &i.rgba), items, spells));
+        }
+        let dressed = self.grimoire && self.open.as_ref().is_some_and(|p| p.id() == PanelId::Enhanced);
+        if dressed && self.grim_desk.is_none() {
+            let desk = grimoire::pieces().map_err(|e| eprintln!("dfo-app: no grimoire dress ({e})")).ok();
+            let desk = desk.and_then(|mut p| p.remove("desk"));
+            self.grim_desk =
+                Some(desk.map(|d| (art.ui.upload(gpu, d.width, d.height, &d.rgba), d.width as f64, d.height as f64)));
+        }
+        if let Some((tex, dw, dh)) = self.grim_desk.flatten().filter(|_| dressed) {
+            // The desk covers the window, cut to its shape.
+            let k = (self.size.0 / dw).max(self.size.1 / dh);
+            let (cw, ch) = (dw * k, dh * k);
+            let (x, y) = ((self.size.0 - cw) / 2.0, (self.size.1 - ch) / 2.0);
+            q.push(dfo_ui::Quad { tex: Some(tex), x, y, w: cw, h: ch, uv: dfo_ui::FULL_UV, color: dfo_ui::WHITE });
         }
         let crate::screenart::ScreenArt { ui, fonts, boxes, icons, doll, .. } = art;
         let font = &fonts[3];

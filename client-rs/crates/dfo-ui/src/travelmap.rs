@@ -204,6 +204,53 @@ pub trait TravelMapState {
     fn region_name(&self, region: i32) -> String {
         REGION_NAMES.get(region as usize).copied().unwrap_or("").to_string()
     }
+    /// The circles the region page draws under its dots (bountyMapMark.js): the held bounties', the lairs'.
+    fn marks(&self) -> Vec<MapMark> {
+        Vec::new()
+    }
+}
+
+/// A circle on the region page, in Bay map pixels: its centre, radius and texel colour.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MapMark {
+    pub cx: f64,
+    pub cy: f64,
+    pub r: f64,
+    pub rgb: [u8; 3],
+}
+
+/// `BOUNTY_DOT_RGB`: a hunt's circle, near-black (never the party's green).
+pub const BOUNTY_DOT_RGB: [u8; 3] = [12, 12, 12];
+/// `REVENANT_DOT_RGB`: a lair heard of, blood red.
+pub const REVENANT_DOT_RGB: [u8; 3] = [122, 10, 10];
+/// `BOUNTY_RING_R`: the target pixel with a ring of its neighbours as the band.
+pub const BOUNTY_RING_R: f64 = 1.5;
+/// `BOUNTY_MARKS_MAX`.
+pub const BOUNTY_MARKS_MAX: usize = 8;
+/// `GATE_RING_BAND`, map pixels.
+const RING_BAND: f64 = 1.0;
+
+/// `bountyRingTexels`: a circle's band (`gateRingTexels`) and its target pixel, page pixels from `origin`.
+pub fn ring_texels(m: &MapMark, origin: (i32, i32), w: usize, h: usize) -> Vec<(usize, usize)> {
+    let (ox, oy) = origin;
+    let x0 = ox.max((m.cx - m.r - 1.0).floor() as i32);
+    let x1 = (ox + w as i32 - 1).min((m.cx + m.r + 1.0).ceil() as i32);
+    let y0 = oy.max((m.cy - m.r - 1.0).floor() as i32);
+    let y1 = (oy + h as i32 - 1).min((m.cy + m.r + 1.0).ceil() as i32);
+    let mut out = Vec::new();
+    for y in y0..=y1 {
+        for x in x0..=x1 {
+            let d = (x as f64 + 0.5 - m.cx).hypot(y as f64 + 0.5 - m.cy);
+            if d <= m.r && d >= m.r - RING_BAND {
+                out.push(((x - ox) as usize, (y - oy) as usize));
+            }
+        }
+    }
+    let (tx, ty) = (m.cx.floor() as i32 - ox, m.cy.floor() as i32 - oy);
+    if tx >= 0 && ty >= 0 && (tx as usize) < w && (ty as usize) < h {
+        out.push((tx as usize, ty as usize));
+    }
+    out
 }
 
 /// CanFindPlace: a quest place the classic map can show. A site past the Bay is never on these pages (the held map
@@ -242,6 +289,18 @@ pub fn region_dots(
             let o = ((h - 1 - offset / w) * w + offset % w) * 4;
             let c = colors[i];
             dots[o..o + 4].copy_from_slice(&[c[0], c[1], c[2], 255]);
+            outline[o..o + 4].copy_from_slice(&[0, 0, 0, 128]);
+        }
+    }
+    // The marks' circles, on the open province's pixels alone (`_drawPartyMarks`'s plot).
+    for m in s.marks().iter().take(BOUNTY_MARKS_MAX) {
+        for (x, y) in ring_texels(m, origin, w, h) {
+            let offset = ((((h - y - 1) * w + x) as f64) * scale) as usize;
+            if offset >= w * h || s.politic(origin.0 + x as i32, origin.1 + y as i32) - 128 != region {
+                continue;
+            }
+            let o = ((h - 1 - offset / w) * w + offset % w) * 4;
+            dots[o..o + 4].copy_from_slice(&[m.rgb[0], m.rgb[1], m.rgb[2], 255]);
             outline[o..o + 4].copy_from_slice(&[0, 0, 0, 128]);
         }
     }

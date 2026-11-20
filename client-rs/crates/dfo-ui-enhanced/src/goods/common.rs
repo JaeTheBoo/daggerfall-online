@@ -95,8 +95,6 @@ pub struct ItemLine {
     pub name: String,
     pub rarity: Option<Rarity>,
     pub icon: Option<TexId>,
-    /// The picture's own size, pixels: it is fitted with its shape kept (`.tile img`'s max-width and max-height).
-    pub icon_size: Option<(f64, f64)>,
     /// More than one in the stack.
     pub stack: Option<u32>,
     /// `wearPct`: the share of condition left, 0..100, or none for a piece that shows no bar.
@@ -366,17 +364,6 @@ pub fn stat_row<R: Clone>(s: &mut Sheet<R>, v: &View, x: f64, y: f64, w: f64, ke
     6.0 + lh + 6.0 + 6.0
 }
 
-/// `r` shrunk about its centre to a picture of `size` with its shape kept; `r` itself when the size is unknown.
-pub fn fit_shape(r: Rect, size: Option<(f64, f64)>) -> Rect {
-    match size {
-        Some((w, h)) if w > 0.0 && h > 0.0 => {
-            let k = (r.w / w).min(r.h / h);
-            r.centre(w * k, h * k)
-        }
-        _ => r,
-    }
-}
-
 /// An item's tile in `r`: its tier's frame (the Plus sheet's `ITEM_FRAME_CSS`), the picture or the initials, the
 /// wear bar along its foot and the stack count at its bottom right.
 pub fn tile<R: Clone>(s: &mut Sheet<R>, v: &View, r: Rect, line: &ItemLine, look: Look) {
@@ -387,7 +374,7 @@ pub fn tile<R: Clone>(s: &mut Sheet<R>, v: &View, r: Rect, line: &ItemLine, look
     let k = v.kit();
     let room = r.inset(4.0);
     match line.icon {
-        Some(tex) => s.image(fit_shape(room, line.icon_size), tex),
+        Some(tex) => s.image(room, tex),
         None => s.label(v, room, &initials(&line.name), Face::Body, k.ink(Role::Tile, look)),
     }
     if let Some(p) = line.wear {
@@ -564,9 +551,6 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(l.sub(), "Used · lit · quest item");
-        // A wide dagger keeps its shape in a square tile.
-        let r = fit_shape(Rect::new(0.0, 0.0, 60.0, 60.0), Some((56.0, 17.0)));
-        assert!((r.w - 60.0).abs() < 1e-9 && (r.h - 60.0 * 17.0 / 56.0).abs() < 1e-9 && r.y > 0.0, "{r:?}");
         assert_eq!(ItemLine { name: "Arrow".into(), stack: Some(24), ..Default::default() }.name_stack(), "Arrow ×24");
     }
 }
