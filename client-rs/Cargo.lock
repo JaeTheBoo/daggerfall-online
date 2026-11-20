@@ -1033,6 +1033,7 @@ dependencies = [
  "dfo-js",
  "dfo-loot",
  "dfo-motor",
+ "dfo-quest",
  "dfo-rulesc",
  "dfo-rulesd",
  "dfo-sea",
