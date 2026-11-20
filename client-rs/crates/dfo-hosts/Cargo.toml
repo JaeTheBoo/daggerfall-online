@@ -9,6 +9,8 @@ description = "The scene hosts' display duties (src/scenes): what the street, th
 dfo-intent = { path = "../dfo-intent" }
 dfo-render = { path = "../dfo-render" }
 dfo-mobiles = { path = "../dfo-mobiles" }
+# perlin_noise (world/perlin.js): the camera shake's noise.
+dfo-terrain = { path = "../dfo-terrain" }
 
 [dev-dependencies]
 serde_json = { workspace = true, features = ["float_roundtrip"] }

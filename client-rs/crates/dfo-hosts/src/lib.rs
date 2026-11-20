@@ -14,11 +14,14 @@
 //! - [`ambient`]: which creatures stand round the player and their instance layout.
 //! - [`ambient_motion`]: the creatures' flight, perching, flocks, runners, butterflies and fireflies.
 //! - [`windfall`]: the leaves' sway and picks.
+//! - [`windfall_effects`]: Windfall's wind sounds and leaf and snow flows (systems/windfallEffects.js).
+//! - [`ambience_view`]: Better Ambience's camera shake and dungeon fog (systems/betterAmbience.js).
 //! - [`snowfall`]: when snow falls and lies, and the box it builds over.
 //! - [`npc_marks`]: the marks over people who offer a service or a quest.
 //! - [`cart`]: the horse's flat and the wheels' roll.
 //! - [`auras`]: the cosmetic auras' and armory pieces' picks.
 
+pub mod ambience_view;
 pub mod ambient;
 pub mod ambient_motion;
 pub mod auras;
@@ -34,3 +37,4 @@ pub mod snowfall;
 pub mod street;
 pub mod weather;
 pub mod windfall;
+pub mod windfall_effects;

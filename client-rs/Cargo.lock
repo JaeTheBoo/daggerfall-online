@@ -649,6 +649,7 @@ dependencies = [
  "dfo-intent",
  "dfo-mobiles",
  "dfo-render",
+ "dfo-terrain",
  "serde_json",
 ]
 
