@@ -13,3 +13,4 @@ pub mod shortcuts;
 pub mod shots;
 pub mod spellmaker;
 pub mod tavern;
+pub mod waypoint;

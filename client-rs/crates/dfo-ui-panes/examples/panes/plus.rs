@@ -25,6 +25,24 @@ pub fn shots(ctx: &mut Ctx) -> R {
     if ctx.wants("shots") {
         shots_pane(ctx)?;
     }
+    if ctx.wants("waypoint") {
+        use dfo_ui_panes::waypoint::*;
+        let m = WaypointMenu::open(
+            300.0,
+            150.0,
+            Opened::Add { mx: 100.0, my: 100.0, offered: "Waypoint 1".into() },
+            [true, true, false],
+            false,
+            true,
+        );
+        let v = ctx.view();
+        let mut q = Quads::new();
+        let mut page = dfo_ui_enhanced::sheet::Sheet::<()>::new();
+        page.fill(v.screen(), dfo_ui_enhanced::tones::c("#0e1013"));
+        page.draw(&ctx.kit, &ctx.fonts, &mut q);
+        m.sheet(&v).draw(&ctx.kit, &ctx.fonts, &mut q);
+        ctx.save("waypoint", &q)?;
+    }
     if ctx.wants("deckplan") {
         deckplan(ctx)?;
     }
