@@ -1,0 +1,18 @@
+//! The mobile sprite pick, ported from src/characters/mobile (mobileUnit.js, mobilePerson.js) and the size and foot
+//! laws the scenes apply (world/rmbFlats.js scaledBillboardSize, characters/enemy/enemyAnchor.js spriteOriginY).
+//!
+//! The server decides where a mobile stands and what it does; this crate turns that state into a frame: a texture key
+//! (archive, record, frame), a size, a mirror flag and the quad's base, which dfo-render's billboard pass draws.
+//!
+//! Left out, because they decide game outcomes or belong to mods: the damage and arrow latches on the -1 frame, the
+//! held swings of telegraphed blows, the gender roll, the Seducer's transform trigger, the XML and elite size scales.
+
+pub mod basics;
+pub mod person;
+pub mod size;
+pub mod unit;
+
+pub use basics::{basics, Basics, Behaviour};
+pub use person::{person_archive, PersonSprite, GUARD_TEXTURE};
+pub use size::{RecordSizes, SpriteFrame};
+pub use unit::{mobile_orientation, Intent, MobileUnit, Pick, State};
