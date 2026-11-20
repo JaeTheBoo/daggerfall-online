@@ -255,8 +255,8 @@ mod tests {
 
     #[test]
     fn the_hand_over_asks_a_name_then_a_price_then_offers_a_choice() {
-        let mut f = Feed::default();
-        f.home_door = Some(HomeDoor { map_id: 7, building: 42, giving: None, answer: None });
+        let home_door = Some(HomeDoor { map_id: 7, building: 42, giving: None, answer: None });
+        let f = Feed { home_door, ..Feed::default() };
         let p = Player::default();
         let icons = super::super::enh::Icons::default();
         let c = PCtx::bare(&f, &p, &icons, dfo_ui_enhanced::skin::Dress::new(super::super::Skin::Classic, None));

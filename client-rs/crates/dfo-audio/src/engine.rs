@@ -525,11 +525,7 @@ mod tests {
     fn bank() -> SoundBank {
         let tone: Arc<[f32]> =
             (0..2205).map(|i| (i as f32 * 3000.0 * std::f32::consts::TAU / 11025.0).sin() * 0.5).collect();
-        SoundBank {
-            clips: vec![Arc::clone(&tone); 120],
-            ids: (0..120).map(Some).collect(),
-            ..SoundBank::empty()
-        }
+        SoundBank { clips: vec![Arc::clone(&tone); 120], ids: (0..120).map(Some).collect(), ..SoundBank::empty() }
     }
 
     #[test]

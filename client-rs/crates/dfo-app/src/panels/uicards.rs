@@ -132,9 +132,11 @@ mod tests {
 
     #[test]
     fn a_box_answers_once_and_a_wait_ends_on_its_clock() {
-        let mut f = Feed::default();
-        f.ask_box = Some(AskBox { rows: vec!["Leave?".into()], ok_only: false });
-        f.wait = Some(("Resting".into(), 1.0));
+        let f = Feed {
+            ask_box: Some(AskBox { rows: vec!["Leave?".into()], ok_only: false }),
+            wait: Some(("Resting".into(), 1.0)),
+            ..Feed::default()
+        };
         let p = Player::default();
         let icons = super::super::enh::Icons::default();
         let c = PCtx::bare(&f, &p, &icons, dfo_ui_enhanced::skin::Dress::new(super::super::Skin::Classic, None));

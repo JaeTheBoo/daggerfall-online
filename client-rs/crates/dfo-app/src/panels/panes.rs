@@ -164,16 +164,15 @@ mod tests {
 
     #[test]
     fn the_ledger_click_sounds_and_asks_the_world() {
-        let mut f = Feed::default();
-        f.bank_ledger = Some(BankView { account: "100".into(), ..BankView::default() });
+        let f =
+            Feed { bank_ledger: Some(BankView { account: "100".into(), ..BankView::default() }), ..Feed::default() };
         let p = Player::default();
         let mut w = make(PanelId::BankLedger, &f, &p).expect("the ledger opens");
         let icons = super::super::enh::Icons::default();
         let c = PCtx::bare(&f, &p, &icons, dfo_ui_enhanced::skin::Dress::new(super::super::Skin::Classic, None));
         assert_eq!(w.input(PEv::Key { code: "Escape", ch: None, own: false }, &c), Out::Close);
         assert!(make(PanelId::Teleport, &f, &p).is_none(), "no destination, no popup");
-        let mut f2 = Feed::default();
-        f2.teleport = Some("Daggerfall".into());
+        let f2 = Feed { teleport: Some("Daggerfall".into()), ..Feed::default() };
         let mut t = make(PanelId::Teleport, &f2, &p).expect("the popup opens");
         assert_eq!(t.input(PEv::Key { code: "Escape", ch: None, own: false }, &c), Out::Close);
     }
