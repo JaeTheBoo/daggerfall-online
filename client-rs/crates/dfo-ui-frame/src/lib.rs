@@ -15,6 +15,7 @@ pub mod foe_target;
 pub mod glyph_face;
 pub mod hud_bits;
 pub mod intro_build;
+pub mod intro_tamriel;
 pub mod loading;
 pub mod looks;
 pub mod mid_text;
