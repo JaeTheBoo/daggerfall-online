@@ -7,6 +7,7 @@ pub mod action_text;
 pub mod bar_loss;
 pub mod bow_bloom;
 pub mod combat_feel;
+pub mod dial_classic_art;
 pub mod dragon_bar;
 pub mod escort;
 pub mod fps;
