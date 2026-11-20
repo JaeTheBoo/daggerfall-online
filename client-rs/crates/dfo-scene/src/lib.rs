@@ -24,6 +24,7 @@ pub mod cards;
 pub mod climate;
 pub mod doors;
 pub mod dungeon;
+pub mod dungeon_dress;
 pub mod elite;
 pub mod fabric_interior;
 pub mod interior;
@@ -38,6 +39,7 @@ pub mod rdb;
 pub mod rmb;
 pub mod sd;
 pub mod ships;
+pub mod starfall;
 
 pub use build::{
     load_block, load_dungeon, load_interior, load_place, load_town, load_town_at, Built, Place, SceneTexture,

@@ -5,6 +5,7 @@
 //! paint box (`sdPixelKit.js`) and the look (`sdLook.js`).
 
 pub mod brass_sky;
+pub mod dungeon;
 pub mod hall;
 pub mod hall_art;
 pub mod hang_art;

@@ -540,6 +540,7 @@ name = "dfo-terrain"
 version = "0.1.0"
 dependencies = [
  "dfo-assets",
+ "dfo-mw",
  "dfo-render",
  "libm",
  "png",
