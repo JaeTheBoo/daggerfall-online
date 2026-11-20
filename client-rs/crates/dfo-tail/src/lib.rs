@@ -9,7 +9,7 @@
 //! - `song`: the song names quests use (`src/systems/song/songFiles.js`). What plays and how it sounds is `dfo-audio`'s.
 //!
 //! The servers referee rewards, placements and ownership: this crate holds what the client shows and the intents it
-//! sends. `CLIENT-DECIDES.md` lists every outcome the JS client still decides.
+//! sends. Each part's `notes/<part>.md` lists, under CLIENT-DECIDES, every outcome the JS client still decides there.
 
 pub mod decor;
 pub mod legacy;

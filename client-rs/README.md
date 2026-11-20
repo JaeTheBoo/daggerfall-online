@@ -175,3 +175,7 @@ embedded the same way (`enchanting-data.json`, `paths-data.json`); the port's re
   The port's own blocks (the Imperial City, the capitals' landmarks, the town walls) come from a second bake,
   `~/.cache/dfo/own.json` and `own.bin` (or `DFO_OWN` for the index; the `.bin` sits beside it), which the same run
   writes. dfo-app reads it once. Without it those cells stand nothing.
+- `crates/dfo-tail`: the long tail's client rules - revenants, Project Legacy, sigils and the Sigil Broker, housing
+  decor, the yards and the song names quests use - held to the JS by `conformance/tail.fixture.mjs` (one part per
+  `conformance/tail/<part>.mjs`, each in its own Node process; `fixtures/tail/` is git-ignored and regenerated).
+  `crates/dfo-tail/notes/<part>.md` names what each part ported, skipped and leaves to the client (CLIENT-DECIDES).
