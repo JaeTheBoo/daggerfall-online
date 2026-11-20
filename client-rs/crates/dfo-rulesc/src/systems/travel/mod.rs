@@ -3,6 +3,7 @@
 
 pub mod bands;
 pub mod land_pieces;
+pub mod paths;
 pub mod town_walk;
 pub mod view_filters;
 
