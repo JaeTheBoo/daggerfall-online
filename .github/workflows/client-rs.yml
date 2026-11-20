@@ -22,6 +22,7 @@ jobs:
       CARGO_INCREMENTAL: 0
       CARGO_TERM_COLOR: always
       ARENA2_PATH: /home/runner/dfdata/arena2
+      DFO_REQUIRE_GPU: 1
     steps:
       - uses: actions/checkout@v4
         with:
@@ -51,7 +52,11 @@ jobs:
         if: steps.arena2.outputs.cache-hit != 'true'
         run: sh tools/fetch-data.sh /home/runner/dfdata && rm -f /home/runner/dfdata/gamefiles.zip
       - name: Rust toolchain
-        run: rustup toolchain install stable --profile minimal -c rustfmt,clippy && rustup default stable
+        # client-rs/rust-toolchain.toml pins the version, so rustfmt formats as it does locally
+        working-directory: client-rs
+        run: rustup show active-toolchain || rustup toolchain install
+      - name: Software Vulkan for the render tests
+        run: sudo apt-get update -q && sudo apt-get install -y -q mesa-vulkan-drivers
       - name: Cached Rust build
         uses: actions/cache@v4
         with:
