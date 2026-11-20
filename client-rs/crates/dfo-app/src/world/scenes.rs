@@ -5,6 +5,7 @@ use std::path::Path;
 
 use dfo_hosts::events::eg_look_draw::{eg_to_dungeon, Lamp};
 use dfo_hosts::events::starfall::{SkyPhase, StarInSky};
+use dfo_hosts::windfall_model::DebugMode;
 use dfo_intent::{Place, Pose};
 use dfo_render::TexKey;
 use dfo_scene::build::SceneTexture;
@@ -16,6 +17,7 @@ use dfo_scene::elite::ground::HallSpec;
 use dfo_scene::elite::ruin::hall::{build_ruin_part, HallIn};
 use dfo_scene::elite::ruin::spec::Spec;
 use dfo_scene::sd::realm_art::realm_art;
+use dfo_travel::clock::{date_to_classic_minutes, GameDate};
 use serde_json::{json, Value};
 
 use super::frame::{EliteCircle, FoeTells, Rocket, WorldScene};
@@ -85,16 +87,17 @@ pub fn stage(name: &str, eye: [f64; 3], now_ms: f64) -> WorldScene {
             // the show's first frenzy, 80 s into its cycle
             s.rocket = Some(Rocket { at_ms: now_ms - 80_000.0, anchor: [eye[0], eye[2]] });
             s.bolt_test = 120.0;
-            // a windy autumn day in the temperate woods: Windfall's leaves blow east
-            let day = WindDay {
+            // an autumn day in the temperate woods, the mod's test mode set windy (`windfall windy`) and a gust asked
+            // (`windfall gust`): the leaves blow
+            let fall = GameDate { year: 405.0, month: 9.0, day: 12.0, hour: 14.0, minute: 0.0, second: 0.0 };
+            s.wind = Some(WindDay {
                 climate: 227,
-                season: 0,
                 nature_archive: 302,
-                windy_day: true,
-                gust: 0.8,
-                direction: [1.0, 0.0],
-            };
-            s.wind = Some(day);
+                map_pixel: WILDS_PIXEL,
+                minutes: date_to_classic_minutes(&fall),
+                mode: DebugMode::Windy,
+                gust_test: true,
+            });
         }
         "sea" => {
             s.bolt_test = 200.0;
