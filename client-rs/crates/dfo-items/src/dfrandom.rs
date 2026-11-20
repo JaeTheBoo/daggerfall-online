@@ -59,23 +59,15 @@ impl DfRandom {
 
 /// A classic book file's price: DFRandom seeded with the file's first four bytes (little-endian), 300 to 800.
 pub fn book_file_price(first_four_bytes: u32) -> i64 {
-    DfRandom::new(first_four_bytes)
-        .range_inclusive(300, 800)
-        .unwrap_or(300)
+    DfRandom::new(first_four_bytes).range_inclusive(300, 800).unwrap_or(300)
 }
 
 /// A BOOK file's price as `BookFile.load` reads it: the header's own, or the classic law's for a file named `BOK...`
 /// (any case); `None` for a file too short to open (the header and its page offsets).
 pub fn book_price_of_file(name: &str, bytes: &[u8]) -> Option<i64> {
     const HEADER: usize = 236;
-    let u32_at = |at: usize| {
-        bytes
-            .get(at..at + 4)
-            .map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
-    };
-    let pages = bytes
-        .get(234..236)
-        .map(|b| u16::from_le_bytes([b[0], b[1]]) as usize)?;
+    let u32_at = |at: usize| bytes.get(at..at + 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]));
+    let pages = bytes.get(234..236).map(|b| u16::from_le_bytes([b[0], b[1]]) as usize)?;
     if bytes.len() < HEADER + 4 * pages {
         return None;
     }

@@ -70,10 +70,7 @@ pub fn is_safe_integer(x: f64) -> bool {
 fn shortest(x: f64) -> (String, i64) {
     let split = |e: &str| -> (String, i64) {
         let (m, exp) = e.split_once('e').unwrap_or((e, "0"));
-        (
-            m.chars().filter(|c| *c != '.').collect(),
-            exp.parse::<i64>().unwrap_or(0) + 1,
-        )
+        (m.chars().filter(|c| *c != '.').collect(), exp.parse::<i64>().unwrap_or(0) + 1)
     };
     let (digits, point) = split(&format!("{x:e}"));
     let k = digits.len();
@@ -123,20 +120,12 @@ pub fn number_to_string(n: f64) -> String {
     let body = if k <= point && point <= 21 {
         format!("{digits}{}", "0".repeat((point - k) as usize))
     } else if 0 < point && point <= 21 {
-        format!(
-            "{}.{}",
-            &digits[..point as usize],
-            &digits[point as usize..]
-        )
+        format!("{}.{}", &digits[..point as usize], &digits[point as usize..])
     } else if -6 < point && point <= 0 {
         format!("0.{}{digits}", "0".repeat((-point) as usize))
     } else {
         let e = point - 1;
-        let e = if e < 0 {
-            format!("-{}", -e)
-        } else {
-            format!("+{e}")
-        };
+        let e = if e < 0 { format!("-{}", -e) } else { format!("+{e}") };
         if k == 1 {
             format!("{digits}e{e}")
         } else {
@@ -200,11 +189,7 @@ pub fn intl_number(n: f64) -> String {
             0
         }
     };
-    let whole: String = if point <= 0 {
-        "0".into()
-    } else {
-        (0..point).map(|i| char::from(b'0' + at(i))).collect()
-    };
+    let whole: String = if point <= 0 { "0".into() } else { (0..point).map(|i| char::from(b'0' + at(i))).collect() };
     let frac: String = (point..digits.len() as i64)
         .map(|i| char::from(b'0' + at(i)))
         .collect::<String>()
@@ -251,14 +236,7 @@ pub fn string_to_number(s: &str) -> f64 {
     if t.is_empty() {
         return 0.0;
     }
-    for (prefix, radix) in [
-        ("0x", 16),
-        ("0X", 16),
-        ("0o", 8),
-        ("0O", 8),
-        ("0b", 2),
-        ("0B", 2),
-    ] {
+    for (prefix, radix) in [("0x", 16), ("0X", 16), ("0o", 8), ("0O", 8), ("0b", 2), ("0B", 2)] {
         if let Some(d) = t.strip_prefix(prefix) {
             if d.is_empty() || !d.chars().all(|c| c.is_digit(radix)) {
                 return f64::NAN;
@@ -266,9 +244,7 @@ pub fn string_to_number(s: &str) -> f64 {
             // exact up to 128 bits, then each digit folds in with a rounding
             return match u128::from_str_radix(d, radix) {
                 Ok(v) => v as f64,
-                Err(_) => d.chars().fold(0.0, |a, c| {
-                    a * f64::from(radix) + f64::from(c.to_digit(radix).unwrap_or(0))
-                }),
+                Err(_) => d.chars().fold(0.0, |a, c| a * f64::from(radix) + f64::from(c.to_digit(radix).unwrap_or(0))),
             };
         }
     }

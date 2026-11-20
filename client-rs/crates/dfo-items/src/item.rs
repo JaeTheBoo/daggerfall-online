@@ -79,8 +79,7 @@ impl Item {
 
     /// Whether a number field holds a whole number (`Number.isInteger`).
     pub fn is_integer(&self, k: &str) -> bool {
-        self.num(k)
-            .is_some_and(|x| x.is_finite() && x.fract() == 0.0)
+        self.num(k).is_some_and(|x| x.is_finite() && x.fract() == 0.0)
     }
 
     /// The item's group name.

@@ -5,10 +5,7 @@ use dfo_wire::relay::parse_client;
 use serde_json::{json, Value};
 
 fn main() {
-    let path = format!(
-        "{}/../../conformance/fixtures/relay/c2r.json",
-        env!("CARGO_MANIFEST_DIR")
-    );
+    let path = format!("{}/../../conformance/fixtures/relay/c2r.json", env!("CARGO_MANIFEST_DIR"));
     let Ok(text) = std::fs::read_to_string(&path) else {
         eprintln!("{path}: run `node conformance/run-all.mjs` first");
         std::process::exit(1);
@@ -33,10 +30,7 @@ fn main() {
             _ => continue,
         };
         match parse_client(&t, has_hello) {
-            Ok(f) => println!(
-                "{}",
-                json!({ "name": e["name"], "has_hello": has_hello, "text": f.to_text() })
-            ),
+            Ok(f) => println!("{}", json!({ "name": e["name"], "has_hello": has_hello, "text": f.to_text() })),
             Err(r) => println!("{}", json!({ "name": e["name"], "refused": r.0 })),
         }
     }

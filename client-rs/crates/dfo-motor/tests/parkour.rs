@@ -4,9 +4,7 @@ use dfo_motor::collider::Collider;
 use dfo_motor::parkour::{self as p, Grip, Ledge, Move, Opts};
 use serde_json::{json, Map, Value};
 
-const IDENTITY: [f64; 16] = [
-    1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0,
-];
+const IDENTITY: [f64; 16] = [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0];
 
 fn from_hex(v: &Value) -> f64 {
     f64::from_bits(u64::from_str_radix(v.as_str().expect("hex string"), 16).expect("hex"))
@@ -39,10 +37,7 @@ pub fn collider_of(buckets: &Value) -> Collider {
     let mut c = Collider::new();
     for b in buckets.as_array().unwrap() {
         let raw = base64(b["tris"].as_str().unwrap());
-        let tris: Vec<f64> = raw
-            .chunks(8)
-            .map(|w| f64::from_le_bytes(w.try_into().unwrap()))
-            .collect();
+        let tris: Vec<f64> = raw.chunks(8).map(|w| f64::from_le_bytes(w.try_into().unwrap())).collect();
         let indices: Vec<usize> = (0..tris.len() / 3).collect();
         c.add_mesh(b["key"].as_str().unwrap(), &tris, &indices, &IDENTITY, None);
     }
@@ -50,9 +45,7 @@ pub fn collider_of(buckets: &Value) -> Collider {
 }
 
 fn fnv64(s: &str) -> String {
-    let h = s.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| {
-        (h ^ b as u64).wrapping_mul(0x0100_0000_01b3)
-    });
+    let h = s.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ b as u64).wrapping_mul(0x0100_0000_01b3));
     format!("{h:016x}")
 }
 
@@ -63,10 +56,8 @@ fn canon(v: &Value) -> String {
         Value::Object(o) => {
             let mut keys: Vec<&String> = o.keys().collect();
             keys.sort();
-            let body: Vec<String> = keys
-                .iter()
-                .map(|k| format!("{}:{}", Value::String((*k).clone()), canon(&o[*k])))
-                .collect();
+            let body: Vec<String> =
+                keys.iter().map(|k| format!("{}:{}", Value::String((*k).clone()), canon(&o[*k]))).collect();
             format!("{{{}}}", body.join(","))
         }
         _ => v.to_string(),
@@ -82,18 +73,12 @@ fn first_diff(a: &Value, b: &Value, path: &str) -> Option<String> {
             keys.dedup();
             keys.into_iter().find_map(|k| {
                 let n = Value::Null;
-                first_diff(
-                    x.get(k).unwrap_or(&n),
-                    y.get(k).unwrap_or(&n),
-                    &format!("{path}.{k}"),
-                )
+                first_diff(x.get(k).unwrap_or(&n), y.get(k).unwrap_or(&n), &format!("{path}.{k}"))
             })
         }
-        (Value::Array(x), Value::Array(y)) if x.len() == y.len() => x
-            .iter()
-            .zip(y)
-            .enumerate()
-            .find_map(|(i, (p, q))| first_diff(p, q, &format!("{path}[{i}]"))),
+        (Value::Array(x), Value::Array(y)) if x.len() == y.len() => {
+            x.iter().zip(y).enumerate().find_map(|(i, (p, q))| first_diff(p, q, &format!("{path}[{i}]")))
+        }
         _ if a == b => None,
         _ => Some(format!("{path}: got {a} want {b}")),
     }
@@ -148,38 +133,21 @@ fn move_out(c: &Collider, m: Option<&Move>) -> Value {
     })
 }
 fn move_ride(c: &Collider, m: &Move) -> Value {
-    let pts: Vec<Value> = [0.0, 0.1, 0.37, 0.5, 0.8, 1.0, 1.3]
-        .iter()
-        .map(|&t| v3(p::move_point(&m.path, t)))
-        .collect();
+    let pts: Vec<Value> = [0.0, 0.1, 0.37, 0.5, 0.8, 1.0, 1.3].iter().map(|&t| v3(p::move_point(&m.path, t))).collect();
     let mut copy = m.clone();
     p::offset_move(&mut copy, [0.25, -1.5, 3.75]);
     let mut c2 = m.clone();
     let (co, si) = (dfo_motor::jsmath::cos(0.3), dfo_motor::jsmath::sin(0.3));
     p::carry_move(
         &mut c2,
-        &p::Pose {
-            t: [1.0, 0.5, -2.0],
-            r: None,
-        },
-        &p::Pose {
-            t: [1.2, 0.4, -2.3],
-            r: Some([co, 0.0, -si, 0.0, 1.0, 0.0, si, 0.0, co]),
-        },
+        &p::Pose { t: [1.0, 0.5, -2.0], r: None },
+        &p::Pose { t: [1.2, 0.4, -2.3], r: Some([co, 0.0, -si, 0.0, 1.0, 0.0, si, 0.0, co]) },
     );
     json!({ "pts": pts, "offset": move_out(c, Some(&copy)), "carried": move_out(c, Some(&c2)) })
 }
 
 fn opts(low: f64, high: f64, height: f64, footing: bool) -> Opts {
-    Opts {
-        low,
-        high,
-        radius: 0.35,
-        stand: 1.8,
-        crouch: 0.9,
-        height,
-        footing,
-    }
+    Opts { low, high, radius: 0.35, stand: 1.8, crouch: 0.9, height, footing }
 }
 
 /// parkour.fixture.mjs `chain`, call for call.
@@ -200,30 +168,18 @@ fn chain(c: &Collider, feet: [f64; 3], dir: [f64; 3], o: &Opts, skill: f64, jump
         put("over2", over_out(c, over2));
         put(
             "overHang",
-            opt(
-                oh,
-                |oh| json!({ "up": v3(oh.up), "over": v3(oh.over), "grip": grip_out(c, Some(&oh.grip)) }),
-            ),
+            opt(oh, |oh| json!({ "up": v3(oh.up), "over": v3(oh.over), "grip": grip_out(c, Some(&oh.grip)) })),
         );
         if let Some(m) = p::plan_mantle(feet, l, skill) {
             put("mantle", move_out(c, Some(&m)));
             put("mantleRide", move_ride(c, &m));
         }
         if let Some(ov) = &over {
-            put(
-                "clamber",
-                move_out(c, Some(&p::plan_clamber(feet, l, ov, skill))),
-            );
+            put("clamber", move_out(c, Some(&p::plan_clamber(feet, l, ov, skill))));
         }
         if let Some(v) = &vault {
-            put(
-                "vaultMove",
-                move_out(c, Some(&p::plan_vault(feet, l, v, jumping, 2.75))),
-            );
-            put(
-                "vaultSlow",
-                move_out(c, Some(&p::plan_vault(feet, l, v, jumping, 0.0))),
-            );
+            put("vaultMove", move_out(c, Some(&p::plan_vault(feet, l, v, jumping, 2.75))));
+            put("vaultSlow", move_out(c, Some(&p::plan_vault(feet, l, v, jumping, 0.0))));
         }
         if let Some(oh) = &oh {
             let m = p::plan_over_hang(feet, l, oh, skill);
@@ -232,38 +188,19 @@ fn chain(c: &Collider, feet: [f64; 3], dir: [f64; 3], o: &Opts, skill: f64, jump
         }
         let g = p::sense_grip(c, l.face, l.normal, l.lip_y, o, true, true);
         put("grip", grip_out(c, g.as_ref()));
-        put(
-            "gripPlain",
-            grip_out(
-                c,
-                p::sense_grip(c, l.face, l.normal, l.lip_y, o, false, false).as_ref(),
-            ),
-        );
+        put("gripPlain", grip_out(c, p::sense_grip(c, l.face, l.normal, l.lip_y, o, false, false).as_ref()));
         if let Some(g) = &g {
             put("catchClear", Value::Bool(p::catch_clear(c, feet, g, 1.8)));
             let m = p::plan_catch(feet, g);
             put("catch", move_out(c, Some(&m)));
             put("catchRide", move_ride(c, &m));
             put("moveClear", Value::Bool(p::move_clear(c, &m, 0.9)));
-            put(
-                "eaveLedge",
-                ledge_out(c, &Ok(p::sense_eave_ledge(c, g.feet, g, o))),
-            );
+            put("eaveLedge", ledge_out(c, &Ok(p::sense_eave_ledge(c, g.feet, g, o))));
             put("hang", hang_chain(c, g, skill, jumping));
         }
     }
-    put(
-        "eaveAhead",
-        grip_out(c, p::sense_eave_ahead(c, feet, dir, o).as_ref()),
-    );
-    let run = p::sense_wall_run(
-        c,
-        feet,
-        dir,
-        p::wall_run_height(skill, jumping),
-        o.high + p::PARKOUR_AIR_REACH,
-        o,
-    );
+    put("eaveAhead", grip_out(c, p::sense_eave_ahead(c, feet, dir, o).as_ref()));
+    let run = p::sense_wall_run(c, feet, dir, p::wall_run_height(skill, jumping), o.high + p::PARKOUR_AIR_REACH, o);
     put(
         "wallRun",
         opt(run.as_ref(), |r| {
@@ -274,33 +211,20 @@ fn chain(c: &Collider, feet: [f64; 3], dir: [f64; 3], o: &Opts, skill: f64, jump
     if let Some(r) = &run {
         put("wallRunMove", move_out(c, Some(&p::plan_wall_run(feet, r))));
     }
-    put(
-        "drop",
-        Value::Bool(p::sense_drop(c, feet, dir, 0.35, p::PARKOUR_RUNLEAP_EDGE)),
-    );
+    put("drop", Value::Bool(p::sense_drop(c, feet, dir, 0.35, p::PARKOUR_RUNLEAP_EDGE)));
     let contact = |reach: f64| {
         opt(
             p::wall_contact(c, feet, dir, o.height, 0.35, reach),
             |w| json!({ "dist": h(w.dist), "normal": v3(w.normal), "key": key(c, w.key) }),
         )
     };
-    put(
-        "contact",
-        json!([contact(p::PARKOUR_CONTACT), contact(p::PARKOUR_WALL_REACH)]),
-    );
+    put("contact", json!([contact(p::PARKOUR_CONTACT), contact(p::PARKOUR_WALL_REACH)]));
     let e = p::sense_edge(c, feet, dir, o);
     put("edge", grip_out(c, e.as_ref()));
     if let Some(g) = &e {
         put("lower", move_out(c, Some(&p::plan_lower(feet, g, skill))));
     }
-    put(
-        "fits",
-        json!([
-            p::capsule_fits(c, feet, 1.8),
-            p::capsule_fits(c, feet, 0.9),
-            p::bands_clear(c, feet, 1.8)
-        ]),
-    );
+    put("fits", json!([p::capsule_fits(c, feet, 1.8), p::capsule_fits(c, feet, 0.9), p::bands_clear(c, feet, 1.8)]));
     Value::Object(out)
 }
 
@@ -316,33 +240,18 @@ fn hang_chain(c: &Collider, g: &Grip, skill: f64, jumping: f64) -> Value {
             let at = [face[0] - n[2] * d, 0.0, face[2] + n[0] * d];
             json!([
                 grip_out(c, p::sense_grip(c, at, n, g.lip_y, &o, true, true).as_ref()),
-                grip_out(
-                    c,
-                    p::sense_grip(c, at, n, g.lip_y, &o, false, true).as_ref()
-                )
+                grip_out(c, p::sense_grip(c, at, n, g.lip_y, &o, false, true).as_ref())
             ])
         })
         .collect();
-    let mid = [
-        g.feet[0] + n[0] * 0.3,
-        g.feet[1] + 0.05,
-        g.feet[2] + n[2] * 0.3,
-    ];
+    let mid = [g.feet[0] + n[0] * 0.3, g.feet[1] + 0.05, g.feet[2] + n[2] * 0.3];
     let corner = p::plan_corner(g.feet, mid, g, skill, 117.0);
-    let held = p::Held {
-        face: [face[0], g.lip_y, face[2]],
-        normal: n,
-        lip_y: g.lip_y,
-        feet: g.feet,
-    };
+    let held = p::Held { face: [face[0], g.lip_y, face[2]], normal: n, lip_y: g.lip_y, feet: g.feet };
     let leap = |way: p::LeapWay, reach: f64, side: f64| {
-        opt(
-            p::sense_leap_hold(c, g.feet, &held, way, reach, &o, side),
-            |lh| {
-                json!({ "grip": grip_out(c, Some(&lh.grip)), "up": v3(lh.up), "split": h(lh.split),
+        opt(p::sense_leap_hold(c, g.feet, &held, way, reach, &o, side), |lh| {
+            json!({ "grip": grip_out(c, Some(&lh.grip)), "up": v3(lh.up), "split": h(lh.split),
                     "move": move_out(c, Some(&p::plan_leap(g.feet, &lh, jumping))) })
-            },
-        )
+        })
     };
     let wall_above = p::wall_contact(
         c,
@@ -387,16 +296,8 @@ fn laws(s: f64, t: f64) -> (Vec<f64>, Vec<f64>) {
         p::wall_run_height(s, t * 100.0),
     ];
     let skill = vec![
-        p::parkour_skill(&p::ParkourInputs {
-            climbing: s,
-            khajiit: t > 0.5,
-            enhanced: t > 0.9,
-            ..Default::default()
-        }),
-        p::jumping_skill(&p::ParkourInputs {
-            jumping: s,
-            ..Default::default()
-        }),
+        p::parkour_skill(&p::ParkourInputs { climbing: s, khajiit: t > 0.5, enhanced: t > 0.9, ..Default::default() }),
+        p::jumping_skill(&p::ParkourInputs { jumping: s, ..Default::default() }),
     ];
     (out, skill)
 }
@@ -409,8 +310,7 @@ fn fixtures() -> String {
 fn parkour_laws_match_js() {
     let root = fixtures();
     let fx: Value =
-        serde_json::from_str(&std::fs::read_to_string(format!("{root}parkour/pure.json")).unwrap())
-            .unwrap();
+        serde_json::from_str(&std::fs::read_to_string(format!("{root}parkour/pure.json")).unwrap()).unwrap();
     let k = &fx["consts"];
     for (name, got) in [
         ("facingDot", p::facing_dot()),
@@ -430,13 +330,7 @@ fn parkour_laws_match_js() {
         for (i, (g, w)) in out
             .iter()
             .chain(&skill)
-            .zip(
-                l["out"]
-                    .as_array()
-                    .unwrap()
-                    .iter()
-                    .chain(l["skill"].as_array().unwrap()),
-            )
+            .zip(l["out"].as_array().unwrap().iter().chain(l["skill"].as_array().unwrap()))
             .enumerate()
         {
             let w = from_hex(w);
@@ -453,14 +347,11 @@ fn parkour_laws_match_js() {
 #[test]
 fn parkour_sensors_match_js_bit_for_bit() {
     let root = fixtures();
-    let scenes: Value = serde_json::from_str(
-        &std::fs::read_to_string(format!("{root}parkour/scenes.json")).unwrap(),
-    )
-    .unwrap();
+    let scenes: Value =
+        serde_json::from_str(&std::fs::read_to_string(format!("{root}parkour/scenes.json")).unwrap()).unwrap();
     let c = collider_of(&scenes["course"]);
     let fx: Value =
-        serde_json::from_str(&std::fs::read_to_string(format!("{root}parkour/pure.json")).unwrap())
-            .unwrap();
+        serde_json::from_str(&std::fs::read_to_string(format!("{root}parkour/pure.json")).unwrap()).unwrap();
     // the whole answers, when a run of the fixture left them (git-ignored): a mismatch is shown where it parts
     let full: Option<Value> = std::fs::read_to_string(format!("{root}parkour-full/pure.json"))
         .ok()
@@ -476,9 +367,7 @@ fn parkour_sensors_match_js_bit_for_bit() {
             let at = full
                 .as_ref()
                 .and_then(|f| first_diff(&got, &f[i], ""))
-                .unwrap_or_else(|| {
-                    "rerun node conformance/parkour.fixture.mjs to see where".into()
-                });
+                .unwrap_or_else(|| "rerun node conformance/parkour.fixture.mjs to see where".into());
             bad.push(format!("probe {i}: {at}"));
         }
     }
@@ -645,9 +534,7 @@ fn lane_state(m: &PlayerMotor, c: &Collider) -> (Vec<f64>, u64, Vec<String>) {
         name(w.and_then(|w| w.key)),
         name(m.ground_key),
         name(mv.and_then(|m| m.key)),
-        mv.and_then(|m| m.next.as_ref())
-            .map_or("", |n| n.kind.name())
-            .to_string(),
+        mv.and_then(|m| m.next.as_ref()).map_or("", |n| n.kind.name()).to_string(),
     ];
     (f, b, s)
 }
@@ -671,12 +558,7 @@ fn run_trace(
     let i = &t["inputs"];
     let on = Rc::new(RefCell::new(true));
     let calls = Rc::new(RefCell::new(String::new()));
-    let mut m = PlayerMotor::new(Stats {
-        speed: 50.0,
-        running: 30.0,
-        swimming: 30.0,
-        jump: None,
-    });
+    let mut m = PlayerMotor::new(Stats { speed: 50.0, running: 30.0, swimming: 30.0, jump: None });
     m.parkour = Some(Box::new(Deps {
         on: on.clone(),
         calls: calls.clone(),
@@ -689,12 +571,7 @@ fn run_trace(
             load: from_hex(&i["load"]),
         },
     }));
-    let start: Vec<f64> = t["start"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(from_hex)
-        .collect();
+    let start: Vec<f64> = t["start"].as_array().unwrap().iter().map(from_hex).collect();
     m.place([start[0], start[1], start[2]]);
     let mut row: Vec<Value> = vec![Value::Null; 6];
     let frames = t["frames"].as_array().unwrap();
@@ -704,11 +581,7 @@ fn run_trace(
         }
         *on.borrow_mut() = row[5].as_u64() == Some(1);
         calls.borrow_mut().clear();
-        let input = Input::of(
-            from_hex(&row[2]),
-            from_hex(&row[3]),
-            row[4].as_u64().unwrap() as u32,
-        );
+        let input = Input::of(from_hex(&row[2]), from_hex(&row[3]), row[4].as_u64().unwrap() as u32);
         m.update(c, from_hex(&row[0]), &input, from_hex(&row[1]), 0.0);
         if let Some(bad) = check(k, &lane_state(&m, c), &calls.borrow()) {
             return (k + 1, Some(bad));
@@ -760,21 +633,15 @@ fn trace_diff(c: &Collider, t: &Value, fields: &[String], bools: &[String]) -> O
 #[test]
 fn parkour_motor_matches_js_bit_for_bit() {
     let root = fixtures();
-    let read = |f: &str| -> Value {
-        serde_json::from_str(&std::fs::read_to_string(format!("{root}{f}")).unwrap()).unwrap()
-    };
+    let read =
+        |f: &str| -> Value { serde_json::from_str(&std::fs::read_to_string(format!("{root}{f}")).unwrap()).unwrap() };
     let c = collider_of(&read("parkour/scenes.json")["course"]);
     let fx = read("parkour/traces.json");
     let full: Option<Value> = std::fs::read_to_string(format!("{root}parkour-full/traces.json"))
         .ok()
         .and_then(|s| serde_json::from_str(&s).ok());
     let names = |k: &str| -> Vec<String> {
-        fx[k]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|v| v.as_str().unwrap().to_string())
-            .collect()
+        fx[k].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect()
     };
     let (fields, bools) = (names("fields"), names("bools"));
     let (mut traces, mut frames, mut bad) = (0, 0, Vec::new());
@@ -799,21 +666,11 @@ fn parkour_motor_matches_js_bit_for_bit() {
             let detail = full
                 .as_ref()
                 .and_then(|f| trace_diff(&c, &f["traces"][ti], &fields, &bools))
-                .unwrap_or_else(|| {
-                    "rerun node conformance/parkour.fixture.mjs to see where".into()
-                });
+                .unwrap_or_else(|| "rerun node conformance/parkour.fixture.mjs to see where".into());
             bad.push(format!("{name} {at}: {detail}"));
         }
     }
     println!("parkour motor conformance: {traces} traces, {frames} frames");
-    assert!(
-        bad.is_empty(),
-        "{} traces part from the JS:\n{}",
-        bad.len(),
-        bad.join("\n")
-    );
-    assert!(
-        traces >= 20 && frames >= 7000,
-        "too few: {traces} traces, {frames} frames"
-    );
+    assert!(bad.is_empty(), "{} traces part from the JS:\n{}", bad.len(), bad.join("\n"));
+    assert!(traces >= 20 && frames >= 7000, "too few: {traces} traces, {frames} frames");
 }

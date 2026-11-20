@@ -19,21 +19,13 @@ pub fn enchantment_cost(key: &str, param: Option<&Value>) -> Option<f64> {
     let int = |p: f64| p.is_finite() && p.fract() == 0.0;
     if let Some(costs) = &row.costs {
         let p = p.filter(|&p| int(p) && p >= 0.0)?;
-        return costs
-            .get(p as usize)
-            .copied()
-            .filter(|_| p < costs.len() as f64);
+        return costs.get(p as usize).copied().filter(|_| p < costs.len() as f64);
     }
     if let Some(spells) = &row.spells {
-        return spells
-            .iter()
-            .find(|(id, _)| Some(*id) == p)
-            .map(|(_, c)| *c);
+        return spells.iter().find(|(id, _)| Some(*id) == p).map(|(_, c)| *c);
     }
     if let Some(domain) = row.domain {
-        return p
-            .filter(|&p| int(p) && p >= 0.0 && p < domain)
-            .and(row.cost);
+        return p.filter(|&p| int(p) && p >= 0.0 && p < domain).and(row.cost);
     }
     (p == Some(-1.0)).then_some(row.cost).flatten()
 }
@@ -42,20 +34,14 @@ pub fn enchantment_cost(key: &str, param: Option<&Value>) -> Option<f64> {
 fn default_param(key: &str) -> f64 {
     match LawData::get().enchant_costs.get(key) {
         Some(r) if r.costs.is_some() || r.domain.is_some() => 0.0,
-        Some(r) => r
-            .spells
-            .as_ref()
-            .and_then(|s| s.first())
-            .map_or(-1.0, |(id, _)| *id),
+        Some(r) => r.spells.as_ref().and_then(|s| s.first()).map_or(-1.0, |(id, _)| *id),
         None => f64::NAN,
     }
 }
 
 /// `forcedEnchantments('SoulBound', soul)`: a bound soul's forced rows the catalogue costs, as `key:param`.
 pub fn soul_forced(soul: f64) -> Option<Vec<String>> {
-    let set = LawData::get()
-        .soul_forced
-        .get(&js::number_to_string(soul))?;
+    let set = LawData::get().soul_forced.get(&js::number_to_string(soul))?;
     Some(
         set.iter()
             .filter(|c| enchantment_cost(&c.kind, Some(&js::number(c.param))).is_some())
@@ -100,18 +86,10 @@ impl ItemRules {
     fn crafted_jewel_points(&self, item: &Item) -> Option<f64> {
         let r = crafted_jewel_recipe(item)?;
         let ep = item.num("enchantmentPoints")?;
-        if !(ep.is_finite()
-            && ep.fract() == 0.0
-            && ep.abs() <= 9_007_199_254_740_991.0
-            && ep >= 0.0)
-        {
+        if !(ep.is_finite() && ep.fract() == 0.0 && ep.abs() <= 9_007_199_254_740_991.0 && ep >= 0.0) {
             return None;
         }
-        let tpl = self
-            .book
-            .by_index(r.template_index)
-            .and_then(|t| t.enchantment_points)
-            .unwrap_or(0.0);
+        let tpl = self.book.by_index(r.template_index).and_then(|t| t.enchantment_points).unwrap_or(0.0);
         let d = LawData::get();
         let hand = item.get("hand").and_then(Value::as_f64);
         let pct = if hand == Some(d.jewel_hands[0]) {
@@ -129,10 +107,7 @@ impl ItemRules {
     /// make's share - a Roleplay & Realism armour class's by its own make while its module is on.
     pub fn item_enchantment_power(&self, item: &Item) -> f64 {
         let d = LawData::get();
-        let t = item
-            .get("templateIndex")
-            .and_then(Value::as_f64)
-            .filter(|t| t.fract() == 0.0);
+        let t = item.get("templateIndex").and_then(Value::as_f64).filter(|t| t.fract() == 0.0);
         let base = self
             .crafted_jewel_points(item)
             .or_else(|| self.book.law(t).and_then(|r| r.enchantment_points))

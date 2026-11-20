@@ -30,14 +30,8 @@ pub const BUFF_KINDS: [((i64, i64), &str); 19] = [
 ];
 
 /// `CONCEALMENT_KINDS`.
-pub const CONCEALMENT_KINDS: [&str; 6] = [
-    "invisNormal",
-    "invisTrue",
-    "chameleonNormal",
-    "chameleonTrue",
-    "shadeNormal",
-    "shadeTrue",
-];
+pub const CONCEALMENT_KINDS: [&str; 6] =
+    ["invisNormal", "invisTrue", "chameleonNormal", "chameleonTrue", "shadeNormal", "shadeTrue"];
 
 /// `CURE_KINDS`: what a Cure effect's sub-type cures.
 pub const CURE_KINDS: [&str; 3] = ["disease", "poison", "paralyze"];
@@ -54,10 +48,7 @@ pub fn classic_sub(sub_type: &JsNum) -> i32 {
 pub fn buff_kind(effect_type: &JsNum, sub_type: &JsNum) -> Option<&'static str> {
     // the JS keys its table by the string `${type},${sub}`
     let key = format!("{},{}", effect_type.to_js_string(), classic_sub(sub_type));
-    BUFF_KINDS
-        .iter()
-        .find(|((t, s), _)| format!("{t},{s}") == key)
-        .map(|(_, v)| *v)
+    BUFF_KINDS.iter().find(|((t, s), _)| format!("{t},{s}") == key).map(|(_, v)| *v)
 }
 
 /// `hasActiveEffect(entity, kind)`: a live (not ended) entry of the kind.
@@ -101,9 +92,7 @@ pub fn is_immune_to_paralysis(e: &Character) -> bool {
 /// `servedHolds(entity, kind)`: a game server holds the character under an effect of `kind`; its word stands over
 /// the page's own wards.
 pub fn served_holds(e: &Character, kind: &str) -> bool {
-    e.effects()
-        .iter()
-        .any(|a| a.served && a.is(kind) && !a.ended)
+    e.effects().iter().any(|a| a.served && a.is(kind) && !a.ended)
 }
 
 /// `entityIsParalyzed(entity)`.

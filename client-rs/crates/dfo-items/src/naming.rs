@@ -47,10 +47,7 @@ pub struct NameOpts {
 
 impl Default for NameOpts {
     fn default() -> Self {
-        NameOpts {
-            helm_shield_material: 0,
-            plant_regions: true,
-        }
+        NameOpts { helm_shield_material: 0, plant_regions: true }
     }
 }
 
@@ -66,8 +63,7 @@ pub fn armor_should_show_material(item: &Item, setting: i64) -> bool {
     if item.truthy("artifact") {
         return false;
     }
-    let helm_or_shield =
-        is_shield_template(item.template_index()) || item.is_template(HELM_TEMPLATE);
+    let helm_or_shield = is_shield_template(item.template_index()) || item.is_template(HELM_TEMPLATE);
     if !helm_or_shield {
         return true;
     }
@@ -86,10 +82,7 @@ pub fn armor_should_show_material(item: &Item, setting: i64) -> bool {
 /// UTF-16 units (a pair the cut would split dropped whole).
 pub fn maker_name(name: &Value) -> Option<String> {
     let name = name.as_str()?;
-    let clean: String = name
-        .chars()
-        .filter(|c| !matches!(*c as u32, 0..=0x1f | 0x7f))
-        .collect();
+    let clean: String = name.chars().filter(|c| !matches!(*c as u32, 0..=0x1f | 0x7f)).collect();
     let max = NameData::get().maker_max;
     let mut units = 0;
     let cut: String = js::trim(&clean)
@@ -129,12 +122,7 @@ fn book_title(message: Option<&Value>) -> Option<String> {
         .iter()
         .find(|(k, _)| *k == key)
         .map(|(_, t)| t.clone())
-        .or_else(|| {
-            d.port_books
-                .iter()
-                .find(|(k, _)| *k == id)
-                .and_then(|(_, t)| t.clone())
-        })
+        .or_else(|| d.port_books.iter().find(|(k, _)| *k == id).and_then(|(_, t)| t.clone()))
 }
 
 /// `iliacCardName(item)` of a card (`isIliacCard`): "Card: Rat", or "Card" for one the catalogue lacks.
@@ -167,19 +155,13 @@ fn enemy_display_name(soul: &Value) -> Option<String> {
 fn withholds_material_prefix(item: &Item) -> bool {
     item.is_true("qlNamed")
         || !item_is_identified(item)
-        || ["artifact", "legendary", "aetheric", "gilded"]
-            .iter()
-            .any(|k| item.truthy(k))
+        || ["artifact", "legendary", "aetheric", "gilded"].iter().any(|k| item.truthy(k))
 }
 
 /// `saysWithheldMaterial(item)`: a bare name still says its metal on the sub-line.
 fn says_withheld_material(item: &Item) -> bool {
-    let rare_or_better = item
-        .str("rarity")
-        .is_some_and(|r| RARE_OR_BETTER.contains(&r))
-        || ["legendary", "aetheric", "gilded"]
-            .iter()
-            .any(|k| item.truthy(k));
+    let rare_or_better = item.str("rarity").is_some_and(|r| RARE_OR_BETTER.contains(&r))
+        || ["legendary", "aetheric", "gilded"].iter().any(|k| item.truthy(k));
     !item.truthy("artifact") && (item_is_identified(item) || rare_or_better)
 }
 
@@ -188,10 +170,7 @@ impl ItemRules {
     fn template_text(&self, item: &Item) -> String {
         self.book
             .of(item.template_index())
-            .map(|t| {
-                self.text
-                    .item_name(t.index as f64, t.name.as_deref().unwrap_or(""))
-            })
+            .map(|t| self.text.item_name(t.index as f64, t.name.as_deref().unwrap_or("")))
             .unwrap_or_default()
     }
 
@@ -206,11 +185,7 @@ impl ItemRules {
             }
         }
         let artifact = item.truthy("artifact");
-        let magic = self
-            .text
-            .magic_items
-            .iter()
-            .find(|m| m.name == name && (m.kind != 0.0) == artifact);
+        let magic = self.text.magic_items.iter().find(|m| m.name == name && (m.kind != 0.0) == artifact);
         Some(match magic {
             Some(m) => self.text.magic_item_name(m.index, &name),
             None => name,
@@ -242,9 +217,7 @@ impl ItemRules {
 
     /// A plant's name with its region: `ingredientFormatString` over the name and the region's word.
     fn plant_name(&self, base: &str, key: &str, en: &str) -> String {
-        let pattern = self
-            .text
-            .localized_text("ingredientFormatString", "{0} {1}");
+        let pattern = self.text.localized_text("ingredientFormatString", "{0} {1}");
         format_text(&pattern, &[base, &self.text.localized_text(key, en)])
     }
 
@@ -256,18 +229,13 @@ impl ItemRules {
             Some((_, _, en, false)) => en.clone(),
             None => self.text.localized_text("unknownPowers", "Unknown Powers"),
         };
-        self.text
-            .localized_text("potionOf", "Potion of %po")
-            .replace("%po", &name)
+        self.text.localized_text("potionOf", "Potion of %po").replace("%po", &name)
     }
 
     /// `gearMaterialText(item)`: the metal a weapon or a piece of armour says, '' where it is withheld.
     fn gear_material_text(&self, item: &Item, opts: NameOpts) -> String {
-        let says = (item.in_group("Weapons")
-            && !self.is_ammunition(item)
-            && !item.is_template(HAND_WRAPS_TEMPLATE))
-            || (item.in_group("Armor")
-                && armor_should_show_material(item, opts.helm_shield_material));
+        let says = (item.in_group("Weapons") && !self.is_ammunition(item) && !item.is_template(HAND_WRAPS_TEMPLATE))
+            || (item.in_group("Armor") && armor_should_show_material(item, opts.helm_shield_material));
         if says {
             self.material_text(item)
         } else {
@@ -285,9 +253,7 @@ impl ItemRules {
         if !item_is_identified(item) {
             return template_name;
         }
-        let short = self
-            .shown_item_name(item)
-            .unwrap_or_else(|| template_name.clone());
+        let short = self.shown_item_name(item).unwrap_or_else(|| template_name.clone());
         if item.truthy("artifact") {
             return short;
         }
@@ -310,49 +276,30 @@ impl ItemRules {
         let base = self.resolve_item_name(item);
         let parts = |name: String, material: String| NameParts { name, material };
         if withholds_material_prefix(item) {
-            let material = if says_withheld_material(item) {
-                self.gear_material_text(item, opts)
-            } else {
-                String::new()
-            };
+            let material =
+                if says_withheld_material(item) { self.gear_material_text(item, opts) } else { String::new() };
             return parts(base, material);
         }
         if opts.plant_regions && js::lt(item.get("templateIndex"), Some(&Value::from(18))) {
             if item.in_group("PlantIngredients1") {
-                return parts(
-                    self.plant_name(&base, "northern", "(northern)"),
-                    String::new(),
-                );
+                return parts(self.plant_name(&base, "northern", "(northern)"), String::new());
             }
             if item.in_group("PlantIngredients2") {
-                return parts(
-                    self.plant_name(&base, "southern", "(southern)"),
-                    String::new(),
-                );
+                return parts(self.plant_name(&base, "southern", "(southern)"), String::new());
             }
         }
         let material = self.gear_material_text(item, opts);
-        let marked =
-            item.get("quality").and_then(Value::as_f64) == Some(4.0) || item.is_true("marked");
-        let provenance_ok =
-            item.str("provenance").is_some() && js::is_hex16(item.get("provenance"));
-        let maker = item.str("maker").filter(|m| {
-            marked && provenance_ok && maker_mark(&Value::from(*m)).as_deref() == Some(*m)
-        });
+        let marked = item.get("quality").and_then(Value::as_f64) == Some(4.0) || item.is_true("marked");
+        let provenance_ok = item.str("provenance").is_some() && js::is_hex16(item.get("provenance"));
+        let maker = item
+            .str("maker")
+            .filter(|m| marked && provenance_ok && maker_mark(&Value::from(*m)).as_deref() == Some(*m));
         if let Some(maker) = maker {
-            let metal = if material.is_empty() {
-                String::new()
-            } else {
-                format!("{material} ")
-            };
+            let metal = if material.is_empty() { String::new() } else { format!("{material} ") };
             return parts(format!("{maker}'s {metal}{base}"), String::new());
         }
         if item.is("UselessItems1", GLASS_BOTTLE_TEMPLATE) {
-            let potent = if item.is_integer("potent") && item.num_or("potent", 0.0) > 0.0 {
-                "Potent "
-            } else {
-                ""
-            };
+            let potent = if item.is_integer("potent") && item.num_or("potent", 0.0) > 0.0 { "Potent " } else { "" };
             return parts(format!("{potent}{}", self.potion_name(item)), material);
         }
         parts(format!("{base}{}", self.soul_trap_suffix(item)), material)
@@ -361,19 +308,13 @@ impl ItemRules {
     /// `itemNameParts(item, opts)`: the long name in its two parts, a Project Legacy heirloom's house on the whole.
     pub fn item_name_parts(&self, item: &Item, opts: NameOpts) -> NameParts {
         let parts = self.name_parts_of(item, opts);
-        let house = item
-            .get("heirloom")
-            .and_then(|h| h.get("house"))
-            .and_then(Value::as_str);
+        let house = item.get("heirloom").and_then(|h| h.get("house")).and_then(Value::as_str);
         let Some(house) = house.filter(|h| !h.is_empty() && item_is_identified(item)) else {
             return parts;
         };
         let bare = withholds_material_prefix(item);
-        let whole = if !parts.material.is_empty() && !bare {
-            format!("{} {}", parts.material, parts.name)
-        } else {
-            parts.name
-        };
+        let whole =
+            if !parts.material.is_empty() && !bare { format!("{} {}", parts.material, parts.name) } else { parts.name };
         NameParts {
             name: if house.starts_with("of ") {
                 format!("{whole} of the house {house}")
@@ -387,22 +328,13 @@ impl ItemRules {
     /// `itemLongName(item, opts)`: the name every item list's tooltip shows, its metal in front where it says one.
     pub fn item_long_name(&self, item: &Item, opts: NameOpts) -> String {
         let NameParts { name, material } = self.item_name_parts(item, opts);
-        let names_its_metal = self
-            .template_text(item)
-            .to_lowercase()
-            .starts_with(&format!("{} ", material.to_lowercase()));
+        let names_its_metal =
+            self.template_text(item).to_lowercase().starts_with(&format!("{} ", material.to_lowercase()));
         if material.is_empty() || withholds_material_prefix(item) || names_its_metal {
             return name;
         }
-        let key = if item.in_group("Armor") {
-            "longArmorNameFormatString"
-        } else {
-            "longWeaponNameFormatString"
-        };
-        format_text(
-            &self.text.localized_text(key, "{0} {1}"),
-            &[&material, &name],
-        )
+        let key = if item.in_group("Armor") { "longArmorNameFormatString" } else { "longWeaponNameFormatString" };
+        format_text(&self.text.localized_text(key, "{0} {1}"), &[&material, &name])
     }
 
     /// `itemSaysMaterial(item)`: whether the pack says the piece's metal anywhere, so a filter by metal finds it.

@@ -10,12 +10,7 @@ fn from_hex(h: &str) -> f64 {
 struct Rng(u32, u32, u32, u32);
 impl Rng {
     fn new(seed: u32) -> Self {
-        Rng(
-            123456789 ^ seed,
-            362436069,
-            521288629,
-            88675123 ^ seed.wrapping_mul(0x9e3779b9),
-        )
+        Rng(123456789 ^ seed, 362436069, 521288629, 88675123 ^ seed.wrapping_mul(0x9e3779b9))
     }
     fn next(&mut self) -> u32 {
         let t = self.0 ^ (self.0 << 11);
@@ -58,11 +53,7 @@ fn gen(name: &str, n: &mut Rng) -> f64 {
 fn digest(values: &[f64]) -> String {
     let (mut h1, mut h2) = (0x811c9dc5u32, 0x01000193u32);
     for &v in values {
-        let b = if v.is_nan() {
-            0x7ff8000000000000
-        } else {
-            v.to_bits()
-        };
+        let b = if v.is_nan() { 0x7ff8000000000000 } else { v.to_bits() };
         for w in [(b >> 32) as u32, b as u32] {
             h1 = (h1 ^ w).wrapping_mul(0x01000193);
             h2 = (h2 ^ w).wrapping_mul(0x5bd1e995);
@@ -96,14 +87,9 @@ fn same(a: f64, b: f64) -> bool {
 
 #[test]
 fn math_matches_v8() {
-    let path = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../conformance/fixtures/math/math.json"
-    );
-    let fx: Value = serde_json::from_str(
-        &std::fs::read_to_string(path).expect("run node conformance/run-all.mjs"),
-    )
-    .unwrap();
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../conformance/fixtures/math/math.json");
+    let fx: Value =
+        serde_json::from_str(&std::fs::read_to_string(path).expect("run node conformance/run-all.mjs")).unwrap();
     let block = fx["block"].as_u64().unwrap() as usize;
     let blocks = fx["blocks"].as_u64().unwrap() as usize;
     let mut bad = Vec::new();
@@ -130,12 +116,7 @@ fn math_matches_v8() {
             }
         }
         for row in fx["edges"][name].as_array().unwrap() {
-            let r: Vec<f64> = row
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(|h| from_hex(h.as_str().unwrap()))
-                .collect();
+            let r: Vec<f64> = row.as_array().unwrap().iter().map(|h| from_hex(h.as_str().unwrap())).collect();
             let got = f(&r[..arity]);
             if !same(got, r[arity]) {
                 bad.push(format!(
@@ -148,10 +129,5 @@ fn math_matches_v8() {
         }
     }
     assert!(draws > 1_000_000);
-    assert!(
-        bad.is_empty(),
-        "{} mismatches:\n{}",
-        bad.len(),
-        bad.join("\n")
-    );
+    assert!(bad.is_empty(), "{} mismatches:\n{}", bad.len(), bad.join("\n"));
 }

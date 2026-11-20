@@ -26,17 +26,13 @@ use serde_json::{json, Value};
 use std::path::PathBuf;
 
 fn fixture(name: &str) -> Option<Value> {
-    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../conformance/fixtures/sheet")
-        .join(name);
+    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance/fixtures/sheet").join(name);
     let text = std::fs::read_to_string(&p).ok()?;
     Some(serde_json::from_str(&text).expect("fixture JSON"))
 }
 
 fn must(name: &str) -> Value {
-    fixture(name).unwrap_or_else(|| {
-        panic!("{name} missing: run `node conformance/run-all.mjs` in client-rs first")
-    })
+    fixture(name).unwrap_or_else(|| panic!("{name} missing: run `node conformance/run-all.mjs` in client-rs first"))
 }
 
 /// A number as the fixture writes it: NaN, the infinities and -0 as strings, null as NaN. `None` for any other
@@ -58,11 +54,7 @@ fn try_num(v: &Value) -> Option<f64> {
 
 /// The two raised words read by index, as the fixture prints them.
 fn words(c: &Character) -> Value {
-    Value::Array(
-        (0..2)
-            .map(|i| jv(&c.skills_recently_raised.at(i)))
-            .collect(),
-    )
+    Value::Array((0..2).map(|i| jv(&c.skills_recently_raised.at(i))).collect())
 }
 
 /// A number the fixture wrote as an input.
@@ -94,11 +86,7 @@ struct Check {
 
 impl Check {
     fn new() -> Check {
-        Check {
-            fails: Vec::new(),
-            count: 0,
-            skipped: 0,
-        }
+        Check { fails: Vec::new(), count: 0, skipped: 0 }
     }
     /// A section the JS threw on: skipped (the port's answer there is not the JS's to judge).
     fn thrown(&mut self, want: &Value) -> bool {
@@ -111,8 +99,7 @@ impl Check {
     fn throws(&mut self, what: &str, port_threw: bool) {
         self.count += 1;
         if !port_threw {
-            self.fails
-                .push(format!("{what}: the JS threw, the port did not"));
+            self.fails.push(format!("{what}: the JS threw, the port did not"));
         }
     }
     fn fail(&mut self, what: &str, why: &str) {
@@ -134,8 +121,7 @@ impl Check {
         }
         let w = want.as_array().unwrap_or_else(|| panic!("{what}: {want}"));
         if w.len() != got.len() {
-            self.fails
-                .push(format!("{what}: length {} vs JS {}", got.len(), w.len()));
+            self.fails.push(format!("{what}: length {} vs JS {}", got.len(), w.len()));
             return;
         }
         for (i, (g, w)) in got.iter().zip(w).enumerate() {
@@ -156,17 +142,9 @@ impl Check {
         assert!(self.count > 0, "{what}: nothing checked");
         if !self.fails.is_empty() {
             let shown: Vec<_> = self.fails.iter().take(40).cloned().collect();
-            panic!(
-                "{what}: {} of {} differ:\n{}",
-                self.fails.len(),
-                self.count,
-                shown.join("\n")
-            );
+            panic!("{what}: {} of {} differ:\n{}", self.fails.len(), self.count, shown.join("\n"));
         }
-        eprintln!(
-            "{what}: {} values match ({} sections the JS threw on, skipped)",
-            self.count, self.skipped
-        );
+        eprintln!("{what}: {} values match ({} sections the JS threw on, skipped)", self.count, self.skipped);
     }
 }
 
@@ -174,13 +152,9 @@ impl Check {
 fn json_same(a: &Value, b: &Value) -> bool {
     match (a, b) {
         (Value::Number(x), Value::Number(y)) => same(x.as_f64().unwrap(), y.as_f64().unwrap()),
-        (Value::Array(x), Value::Array(y)) => {
-            x.len() == y.len() && x.iter().zip(y).all(|(p, q)| json_same(p, q))
-        }
+        (Value::Array(x), Value::Array(y)) => x.len() == y.len() && x.iter().zip(y).all(|(p, q)| json_same(p, q)),
         (Value::Object(x), Value::Object(y)) => {
-            x.len() == y.len()
-                && x.iter()
-                    .all(|(k, v)| y.get(k).is_some_and(|w| json_same(v, w)))
+            x.len() == y.len() && x.iter().all(|(k, v)| y.get(k).is_some_and(|w| json_same(v, w)))
         }
         _ => a == b,
     }
@@ -190,11 +164,7 @@ fn layer_extra(v: &Value) -> Option<LayerExtra> {
     if v.is_null() {
         return None;
     }
-    Some(LayerExtra {
-        hp: num(&v["hp"]),
-        mp: num(&v["mp"]),
-        end: num(&v["end"]),
-    })
+    Some(LayerExtra { hp: num(&v["hp"]), mp: num(&v["mp"]), end: num(&v["end"]) })
 }
 
 fn apply_layer(c: &mut Character, layer: &Value) {
@@ -206,10 +176,7 @@ fn ask(v: &Value) -> Option<LevelUpAsk> {
     if v.is_null() {
         return None;
     }
-    Some(LevelUpAsk {
-        to: v["to"].as_f64(),
-        s: v["s"].as_array().map(|a| a.iter().map(num).collect()),
-    })
+    Some(LevelUpAsk { to: v["to"].as_f64(), s: v["s"].as_array().map(|a| a.iter().map(num).collect()) })
 }
 
 /// `o[k]`, or the `"throw"` marker itself where a section above it threw in the JS.
@@ -243,8 +210,7 @@ fn characters(file: &str, ck: &mut Check) {
     };
     for (n, case) in cases.as_array().unwrap().iter().enumerate() {
         let raw = &case["entity"];
-        let e: Character =
-            serde_json::from_value(raw.clone()).unwrap_or_else(|err| panic!("case {n}: {err}"));
+        let e: Character = serde_json::from_value(raw.clone()).unwrap_or_else(|err| panic!("case {n}: {err}"));
         let o = &case["out"];
         let w = |k: &str| format!("{file}#{n}.{k}");
         let ids: Vec<usize> = (0..SKILL_COUNT).collect();
@@ -253,58 +219,21 @@ fn characters(file: &str, ck: &mut Check) {
         ck.nums(&w("liveStat"), &live, sub(o, "liveStat"));
         let skips: Vec<Value> = ["survival", "racialOverride", "disease", "fortifyAttribute"]
             .iter()
-            .map(|k| {
-                Value::Array(
-                    Stat::ALL
-                        .iter()
-                        .map(|&s| opt(Some(live_stat_skipping(&e, s, Some(k)))))
-                        .collect(),
-                )
-            })
+            .map(|k| Value::Array(Stat::ALL.iter().map(|&s| opt(Some(live_stat_skipping(&e, s, Some(k))))).collect()))
             .collect();
         ck.eq(&w("liveSkip"), Value::Array(skips), sub(o, "liveSkip"));
-        ck.eq(
-            &w("anyZero"),
-            json!(any_live_stat_zero(&e)),
-            sub(o, "anyZero"),
-        );
+        ck.eq(&w("anyZero"), json!(any_live_stat_zero(&e)), sub(o, "anyZero"));
         ck.num(&w("maxFatigue"), max_fatigue(&e), sub(o, "maxFatigue"));
-        let cf: Vec<f64> = [-5.0, 0.0, 3000.0, 99999.0]
-            .iter()
-            .map(|&v| clamp_fatigue(&e, v))
-            .collect();
+        let cf: Vec<f64> = [-5.0, 0.0, 3000.0, 99999.0].iter().map(|&v| clamp_fatigue(&e, v)).collect();
         ck.nums(&w("clampFatigue"), &cf, sub(o, "clampFatigue"));
         ck.num(&w("maxBreath"), max_breath(&e), sub(o, "maxBreath"));
         let per = |f: &dyn Fn(usize) -> f64| ids.iter().map(|&i| f(i)).collect::<Vec<_>>();
-        ck.nums(
-            &w("permanentSkill"),
-            &per(&|i| permanent_skill_value(&e, i)),
-            sub(o, "permanentSkill"),
-        );
-        ck.nums(
-            &w("skillValue"),
-            &per(&|i| skill_value(&e, i)),
-            sub(o, "skillValue"),
-        );
-        ck.nums(
-            &w("skillMod"),
-            &per(&|i| skill_mod_of(&e, i)),
-            sub(o, "skillMod"),
-        );
-        ck.nums(
-            &w("displaySkill"),
-            &per(&|i| display_skill_value(&e, i)),
-            sub(o, "displaySkill"),
-        );
-        ck.nums(
-            &w("realSkill"),
-            &per(&|i| real_skill_value(&e, i)),
-            sub(o, "realSkill"),
-        );
-        let texts: Vec<Value> = ids
-            .iter()
-            .map(|&i| json!(skill_value_text(&e, i)))
-            .collect();
+        ck.nums(&w("permanentSkill"), &per(&|i| permanent_skill_value(&e, i)), sub(o, "permanentSkill"));
+        ck.nums(&w("skillValue"), &per(&|i| skill_value(&e, i)), sub(o, "skillValue"));
+        ck.nums(&w("skillMod"), &per(&|i| skill_mod_of(&e, i)), sub(o, "skillMod"));
+        ck.nums(&w("displaySkill"), &per(&|i| display_skill_value(&e, i)), sub(o, "displaySkill"));
+        ck.nums(&w("realSkill"), &per(&|i| real_skill_value(&e, i)), sub(o, "realSkill"));
+        let texts: Vec<Value> = ids.iter().map(|&i| json!(skill_value_text(&e, i))).collect();
         ck.eq(&w("skillText"), Value::Array(texts), sub(o, "skillText"));
         ck.num(&w("jump"), jump_speed_multiplier(&e), sub(o, "jump"));
         let lus = level_up_skill_sum(&e).map_or(json!("throw"), |v| opt(Some(v)));
@@ -312,13 +241,9 @@ fn characters(file: &str, ck: &mut Check) {
         {
             let r = sub(o, "recent");
             let mut c = e.clone();
-            let got: Vec<Value> = ids
-                .iter()
-                .map(|&i| json!(get_skill_recently_increased(&mut c, i)))
-                .collect();
+            let got: Vec<Value> = ids.iter().map(|&i| json!(get_skill_recently_increased(&mut c, i))).collect();
             ck.eq(&w("recent.got"), Value::Array(got), sub(r, "got"));
-            let set = set_skill_recently_increased(&mut c, 31)
-                .and_then(|()| set_skill_recently_increased(&mut c, 34));
+            let set = set_skill_recently_increased(&mut c, 31).and_then(|()| set_skill_recently_increased(&mut c, 34));
             let after_set = words(&c);
             let reset = set.and_then(|()| reset_skills_recently_raised(&mut c));
             if r == "throw" {
@@ -354,18 +279,10 @@ fn characters(file: &str, ck: &mut Check) {
             let v = sub(o, "vitals");
             ck.num(&w("maxHealth"), max_health(&e), sub(v, "maxHealth"));
             ck.num(&w("maxMagicka"), max_magicka(&e), sub(v, "maxMagicka"));
-            ck.num(
-                &w("rawMaxHealth"),
-                raw_max_health(&e),
-                sub(v, "rawMaxHealth"),
-            );
+            ck.num(&w("rawMaxHealth"), raw_max_health(&e), sub(v, "rawMaxHealth"));
             let mut f = e.clone();
             fill_vital_signs(&mut f);
-            ck.nums(
-                &w("filled"),
-                &[f.health.num(), f.fatigue.num(), f.magicka.num()],
-                sub(v, "filled"),
-            );
+            ck.nums(&w("filled"), &[f.health.num(), f.fatigue.num(), f.magicka.num()], sub(v, "filled"));
             let mut c = e.clone();
             if !raw["layer"].is_null() {
                 let l = sub(v, "layer");
@@ -385,21 +302,12 @@ fn characters(file: &str, ck: &mut Check) {
                 refresh_online_layer(&mut r, raw["layer"]["keep"] == true);
                 ck.eq(
                     &w("layer.refresh"),
-                    json!([
-                        jv(&r.health),
-                        opt(Some(max_health(&r))),
-                        jv(&r.renown_hp),
-                        jv(&r.even_hp)
-                    ]),
+                    json!([jv(&r.health), opt(Some(max_health(&r))), jv(&r.renown_hp), jv(&r.even_hp)]),
                     sub(l, "refresh"),
                 );
             }
-            if e.career
-                .as_ref()
-                .is_some_and(|c| !c.falsy && !c.hit_points_per_level.nullish())
-            {
-                let (lv, mh, gain) =
-                    level_health_preview(&c, Some(&[0.0, 0.0, 0.0, 0.0, 3.0, 0.0, 0.0, 0.0]));
+            if e.career.as_ref().is_some_and(|c| !c.falsy && !c.hit_points_per_level.nullish()) {
+                let (lv, mh, gain) = level_health_preview(&c, Some(&[0.0, 0.0, 0.0, 0.0, 3.0, 0.0, 0.0, 0.0]));
                 ck.nums(&w("preview"), &[lv, mh, gain], sub(v, "preview"));
             }
         }
@@ -417,22 +325,13 @@ fn characters(file: &str, ck: &mut Check) {
             ],
             sub(o, "mentor"),
         );
-        let ms: Vec<f64> = [0.0, 25.0, 30.0, 31.0, 55.0, 100.0, 150.0, 200.0]
-            .iter()
-            .map(|&v| mentored_skill(&e, v))
-            .collect();
+        let ms: Vec<f64> =
+            [0.0, 25.0, 30.0, 31.0, 55.0, 100.0, 150.0, 200.0].iter().map(|&v| mentored_skill(&e, v)).collect();
         ck.nums(&w("mentoredSkill"), &ms, sub(o, "mentoredSkill"));
         {
             let m = sub(o, "master");
-            ck.eq(
-                &w("master.active"),
-                json!(master_skills_active(&e)),
-                sub(m, "active"),
-            );
-            let groups: Vec<Value> = ids
-                .iter()
-                .map(|&i| json!(career_group_of(&e, i).map(|g| g.as_str())))
-                .collect();
+            ck.eq(&w("master.active"), json!(master_skills_active(&e)), sub(m, "active"));
+            let groups: Vec<Value> = ids.iter().map(|&i| json!(career_group_of(&e, i).map(|g| g.as_str()))).collect();
             ck.eq(&w("master.group"), Value::Array(groups), sub(m, "group"));
             let slots: Vec<Value> = CareerGroup::ALL
                 .iter()
@@ -444,50 +343,25 @@ fn characters(file: &str, ck: &mut Check) {
             ck.eq(&w("master.slots"), Value::Array(slots), sub(m, "slots"));
             ck.eq(
                 &w("master.masterable"),
-                json!(masterable_count(
-                    &e,
-                    &[19, 20, 22, 28, 29, 30, 31, 32, 33, 34]
-                )),
+                json!(masterable_count(&e, &[19, 20, 22, 28, 29, 30, 31, 32, 33, 34])),
                 sub(m, "masterable"),
             );
-            let pass: Vec<Value> = ids
-                .iter()
-                .map(|&i| json!(skill_can_pass_cap(&e, i)))
-                .collect();
+            let pass: Vec<Value> = ids.iter().map(|&i| json!(skill_can_pass_cap(&e, i))).collect();
             ck.eq(&w("master.canPass"), Value::Array(pass), sub(m, "canPass"));
-            let refusal: Vec<Value> = ids
-                .iter()
-                .map(|&i| json!(mastery_refusal(&e, i).map(|r| r.text())))
-                .collect();
-            ck.eq(
-                &w("master.refusal"),
-                Value::Array(refusal),
-                sub(m, "refusal"),
-            );
+            let refusal: Vec<Value> = ids.iter().map(|&i| json!(mastery_refusal(&e, i).map(|r| r.text()))).collect();
+            ck.eq(&w("master.refusal"), Value::Array(refusal), sub(m, "refusal"));
             let capped: Vec<f64> = ids
                 .iter()
                 .map(|&i| {
-                    let raw = if e.skill_list().is_some() {
-                        e.skill_or0(i)
-                    } else {
-                        150.0
-                    };
+                    let raw = if e.skill_list().is_some() { e.skill_or0(i) } else { 150.0 };
                     master_capped_skill(&e, raw, Some(i))
                 })
                 .collect();
             ck.nums(&w("master.capped"), &capped, sub(m, "capped"));
-            ck.num(
-                &w("master.cappedAny"),
-                master_capped_skill(&e, 150.0, None),
-                sub(m, "cappedAny"),
-            );
+            ck.num(&w("master.cappedAny"), master_capped_skill(&e, 150.0, None), sub(m, "cappedAny"));
         }
         if e.has_career() && e.skill_list().is_some() {
-            ck.num(
-                &w("priceLevel"),
-                raise_price_level(&e),
-                sub(o, "priceLevel"),
-            );
+            ck.num(&w("priceLevel"), raise_price_level(&e), sub(o, "priceLevel"));
             for &i in &ids {
                 let got = match skill_advance_progress(&e, i, Some(4000.0)) {
                     None => json!("throw"),
@@ -501,22 +375,14 @@ fn characters(file: &str, ck: &mut Check) {
                 };
                 ck.eq(&w(&format!("progress[{i}]")), got, &o["progress"][i]);
             }
-            let waits: Vec<f64> = [None, Some(0.0), Some(4000.0), Some(5361.0)]
-                .iter()
-                .map(|&t| skill_check_wait(&e, t))
-                .collect();
+            let waits: Vec<f64> =
+                [None, Some(0.0), Some(4000.0), Some(5361.0)].iter().map(|&t| skill_check_wait(&e, t)).collect();
             ck.nums(&w("wait"), &waits, sub(o, "wait"));
             let ready = skills_ready_to_improve(&e).map_or(json!("throw"), |r| json!(r));
             ck.eq(&w("ready"), ready, sub(o, "ready"));
-            let counts: Vec<Value> = [None, Some(4000.0), Some(9000.0)]
-                .iter()
-                .map(|&t| json!(count_ready_to_improve(&e, t, 0.0)))
-                .collect();
-            let counts = if counts.iter().any(Value::is_null) {
-                json!("throw")
-            } else {
-                Value::Array(counts)
-            };
+            let counts: Vec<Value> =
+                [None, Some(4000.0), Some(9000.0)].iter().map(|&t| json!(count_ready_to_improve(&e, t, 0.0))).collect();
+            let counts = if counts.iter().any(Value::is_null) { json!("throw") } else { Value::Array(counts) };
             ck.eq(&w("readyCount"), counts, sub(o, "readyCount"));
             let am = already_mastered_a_skill(&e).map_or(json!("throw"), |b| json!(b));
             ck.eq(&w("alreadyMastered"), am, sub(o, "alreadyMastered"));
@@ -524,11 +390,7 @@ fn characters(file: &str, ck: &mut Check) {
             {
                 let mut c = e.clone();
                 let up = check_for_level_up(&mut c);
-                ck.eq(
-                    &w("check"),
-                    json!([up, jv(&c.ready_to_level_up), jv(&c.pending_level)]),
-                    sub(o, "check"),
-                );
+                ck.eq(&w("check"), json!([up, jv(&c.ready_to_level_up), jv(&c.pending_level)]), sub(o, "check"));
             }
             let r = sub(o, "raise");
             let mut c = e.clone();
@@ -540,17 +402,9 @@ fn characters(file: &str, ck: &mut Check) {
                     Some(out) => {
                         ck.eq(&w("raise.raised"), json!(out.raised), &r["raised"]);
                         ck.eq(&w("raise.leveled"), json!(out.level_up), &r["leveled"]);
-                        ck.eq(
-                            &w("raise.skills"),
-                            jvs(c.skill_list().map_or(&[], |l| l)),
-                            &r["skills"],
-                        );
+                        ck.eq(&w("raise.skills"), jvs(c.skill_list().map_or(&[], |l| l)), &r["skills"]);
                         let uses = c.skill_uses.as_deref().map_or(Value::Null, jvs);
-                        let uses = if raw["skillUses"].is_array() {
-                            uses
-                        } else {
-                            Value::Null
-                        };
+                        let uses = if raw["skillUses"].is_array() { uses } else { Value::Null };
                         ck.eq(&w("raise.skillUses"), uses, &r["skillUses"]);
                         let prog = if c.skill_progress == Bank::None {
                             Value::Null
@@ -560,11 +414,7 @@ fn characters(file: &str, ck: &mut Check) {
                         ck.eq(&w("raise.skillProgress"), prog, &r["skillProgress"]);
                         let recent = words(&c);
                         ck.eq(&w("raise.recent"), recent, &r["recent"]);
-                        ck.eq(
-                            &w("raise.current"),
-                            jv(&c.current_level_up_skill_sum),
-                            &r["current"],
-                        );
+                        ck.eq(&w("raise.current"), jv(&c.current_level_up_skill_sum), &r["current"]);
                         ck.eq(&w("raise.ready"), jv(&c.ready_to_level_up), &r["ready"]);
                         ck.eq(&w("raise.pending"), jv(&c.pending_level), &r["pending"]);
                         ck.eq(&w("raise.last"), jv(&c.last_skill_check_time), &r["last"]);
@@ -576,43 +426,15 @@ fn characters(file: &str, ck: &mut Check) {
             let l = sub(o, "level");
             ck.eq(&w("level.atCap"), json!(at_level_cap(&e)), sub(l, "atCap"));
             // `Number.isFinite` does not coerce: only a number is an endurance here.
-            let end = e
-                .stats
-                .as_ref()
-                .and_then(|s| s.raw(Stat::Endurance).number())
-                .unwrap_or(f64::NAN);
-            ck.num(
-                &w("level.evenFloor"),
-                even_hp_floor(e.career.as_ref(), &e.level, end),
-                sub(l, "evenFloor"),
-            );
-            ck.num(
-                &w("level.evenOf"),
-                even_hp_of(&e, e.max_health.number(), end),
-                sub(l, "evenOf"),
-            );
+            let end = e.stats.as_ref().and_then(|s| s.raw(Stat::Endurance).number()).unwrap_or(f64::NAN);
+            ck.num(&w("level.evenFloor"), even_hp_floor(e.career.as_ref(), &e.level, end), sub(l, "evenFloor"));
+            ck.num(&w("level.evenOf"), even_hp_of(&e, e.max_health.number(), end), sub(l, "evenOf"));
             ck.eq(&w("level.held"), jv(&held_sum(&e)), sub(l, "held"));
-            ck.eq(
-                &w("level.sumsFinite"),
-                json!(sums_finite(&e)),
-                sub(l, "sumsFinite"),
-            );
-            ck.eq(
-                &w("level.birthOk"),
-                json!(birth_skill_ok(&e, false)),
-                sub(l, "birthOk"),
-            );
-            ck.eq(
-                &w("level.birthOkLegacy"),
-                json!(birth_skill_ok(&e, true)),
-                sub(l, "birthOkLegacy"),
-            );
+            ck.eq(&w("level.sumsFinite"), json!(sums_finite(&e)), sub(l, "sumsFinite"));
+            ck.eq(&w("level.birthOk"), json!(birth_skill_ok(&e, false)), sub(l, "birthOk"));
+            ck.eq(&w("level.birthOkLegacy"), json!(birth_skill_ok(&e, true)), sub(l, "birthOkLegacy"));
             let mut c = e.clone();
-            ck.eq(
-                &w("level.released"),
-                json!(release_cap_latch(&mut c)),
-                sub(l, "released"),
-            );
+            ck.eq(&w("level.released"), json!(release_cap_latch(&mut c)), sub(l, "released"));
             if e.has_career() && e.skill_list().is_some() {
                 let (now, max) = online_level_raw_points(&e);
                 ck.nums(&w("level.rawPoints"), &[now, max], sub(l, "rawPoints"));
@@ -624,25 +446,11 @@ fn characters(file: &str, ck: &mut Check) {
                     json!({"to": next, "s": [1, 1, 1, 1, 1, 0, 0, 0]}),
                     json!({"to": 3, "s": [0, 0, 0, 0, 0, 0, 0, 0]}),
                 ];
-                let refusals: Vec<Value> = asks
-                    .iter()
-                    .map(|a| json!(level_up_refusal(&e, ask(a).as_ref()).map(|r| r.text())))
-                    .collect();
-                ck.eq(
-                    &w("level.refusal"),
-                    Value::Array(refusals),
-                    sub(l, "refusal"),
-                );
-                if !e
-                    .career
-                    .as_ref()
-                    .is_some_and(|c| c.hit_points_per_level.nullish())
-                {
-                    ck.num(
-                        &w("level.healthGain"),
-                        level_health_gain(&e),
-                        sub(l, "healthGain"),
-                    );
+                let refusals: Vec<Value> =
+                    asks.iter().map(|a| json!(level_up_refusal(&e, ask(a).as_ref()).map(|r| r.text()))).collect();
+                ck.eq(&w("level.refusal"), Value::Array(refusals), sub(l, "refusal"));
+                if !e.career.as_ref().is_some_and(|c| c.hit_points_per_level.nullish()) {
+                    ck.num(&w("level.healthGain"), level_health_gain(&e), sub(l, "healthGain"));
                 }
                 let act_of = |c: &Character| {
                     json!({
@@ -671,10 +479,8 @@ fn characters(file: &str, ck: &mut Check) {
                 }
                 {
                     let mut c = e.clone();
-                    let rolls =
-                        SeededRolls::new(&format!("apply:{}", e.character_id.to_js_string()));
-                    let took =
-                        apply_level_up(&mut c, &[1.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 1.0], rolls);
+                    let rolls = SeededRolls::new(&format!("apply:{}", e.character_id.to_js_string()));
+                    let took = apply_level_up(&mut c, &[1.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 1.0], rolls);
                     let mut got = act_of(&c);
                     got["took"] = json!(took);
                     ck.eq(&w("level.apply"), got, sub(l, "apply"));
@@ -684,15 +490,8 @@ fn characters(file: &str, ck: &mut Check) {
         {
             let s = sub(o, "spread");
             let stats = e.stats.as_ref();
-            ck.eq(
-                &w("spread.allMax"),
-                json!(all_stats_max(stats)),
-                sub(s, "allMax"),
-            );
-            let lows: Vec<Value> = [0.0, 1.0, 5.0, 30.0]
-                .iter()
-                .map(|&p| json!(lowest_spread(stats, p)))
-                .collect();
+            ck.eq(&w("spread.allMax"), json!(all_stats_max(stats)), sub(s, "allMax"));
+            let lows: Vec<Value> = [0.0, 1.0, 5.0, 30.0].iter().map(|&p| json!(lowest_spread(stats, p))).collect();
             ck.eq(&w("spread.lowest"), Value::Array(lows), sub(s, "lowest"));
             let asks: [Option<Vec<f64>>; 9] = [
                 Some(vec![1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0]),
@@ -705,15 +504,9 @@ fn characters(file: &str, ck: &mut Check) {
                 Some(vec![0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 4.5]),
                 Some(vec![30.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]),
             ];
-            let refusals: Vec<Value> = asks
-                .iter()
-                .map(|a| json!(spread_refusal(stats, a.as_deref(), 5.0).map(|r| r.text())))
-                .collect();
-            ck.eq(
-                &w("spread.refusal"),
-                Value::Array(refusals),
-                sub(s, "refusal"),
-            );
+            let refusals: Vec<Value> =
+                asks.iter().map(|a| json!(spread_refusal(stats, a.as_deref(), 5.0).map(|r| r.text()))).collect();
+            ck.eq(&w("spread.refusal"), Value::Array(refusals), sub(s, "refusal"));
             let working = e.mods.as_ref().and_then(|m| m.stats.as_ref());
             ck.nums(&w("spread.of"), &spread_of(stats, working), sub(s, "of"));
         }
@@ -735,10 +528,7 @@ fn characters(file: &str, ck: &mut Check) {
                 "levitate",
                 "slowfall",
             ];
-            let has: Vec<Value> = kinds
-                .iter()
-                .map(|k| json!(has_active_effect(&e, k)))
-                .collect();
+            let has: Vec<Value> = kinds.iter().map(|k| json!(has_active_effect(&e, k))).collect();
             ck.eq(&w("fx.has"), Value::Array(has), sub(f, "has"));
             for (k, got) in [
                 ("invisible", json!(is_invisible(&e))),
@@ -754,41 +544,18 @@ fn characters(file: &str, ck: &mut Check) {
                 ck.eq(&w(&format!("fx.{k}")), got, sub(f, k));
             }
             // the fixture maps only an array; a list the JS cannot walk is one unreadable entry here
-            let walked = if raw["activeEffects"].is_array() {
-                e.effects()
-            } else {
-                &[]
-            };
-            let buffs: Vec<Value> = walked
-                .iter()
-                .map(|a| json!(buff_kind(&a.effect_type, &a.sub_type)))
-                .collect();
+            let walked = if raw["activeEffects"].is_array() { e.effects() } else { &[] };
+            let buffs: Vec<Value> = walked.iter().map(|a| json!(buff_kind(&a.effect_type, &a.sub_type))).collect();
             ck.eq(&w("fx.buffs"), Value::Array(buffs), sub(f, "buffs"));
-            let rounds: Vec<JsNum> = e
-                .effects()
-                .iter()
-                .map(|a| a.rounds_remaining.clone())
-                .collect();
-            ck.num(
-                &w("fx.rounds"),
-                max_rounds_remaining(&rounds),
-                sub(f, "rounds"),
-            );
-            ck.eq(
-                &w("fx.expiring"),
-                json!(bundle_expiring(&rounds)),
-                sub(f, "expiring"),
-            );
+            let rounds: Vec<JsNum> = e.effects().iter().map(|a| a.rounds_remaining.clone()).collect();
+            ck.num(&w("fx.rounds"), max_rounds_remaining(&rounds), sub(f, "rounds"));
+            ck.eq(&w("fx.expiring"), json!(bundle_expiring(&rounds)), sub(f, "expiring"));
         }
         {
             let items = raw["items"].as_array().cloned().unwrap_or_default();
             let fx = raw["activeEffects"].as_array().cloned().unwrap_or_default();
             let s = sheet_slice_of(&items, &fx);
-            ck.eq(
-                &w("slice"),
-                json!({"worn": s.worn, "fx": s.fx}),
-                sub(o, "slice"),
-            );
+            ck.eq(&w("slice"), json!({"worn": s.worn, "fx": s.fx}), sub(o, "slice"));
         }
         if !o["gs"].is_null() {
             let g = sub(o, "gs");
@@ -831,11 +598,7 @@ fn odd_typed_saves_read_without_failing() {
     let mut ck = Check::new();
     characters("characters-odd-types.json", &mut ck);
     assert!(ck.count > 0, "odd typed saves: nothing checked");
-    eprintln!(
-        "odd typed saves: {} of {} values agree with the JS",
-        ck.count - ck.fails.len(),
-        ck.count
-    );
+    eprintln!("odd typed saves: {} of {} values agree with the JS", ck.count - ck.fails.len(), ck.count);
 }
 
 #[test]
@@ -852,159 +615,66 @@ fn tables_match_the_js() {
     let t = must("tables.json");
     let mut ck = Check::new();
     ck.eq("skillKeys", json!(SKILL_KEYS.as_slice()), &t["skillKeys"]);
-    ck.eq(
-        "statKeys",
-        json!(dfo_sheet::character::STAT_KEYS),
-        &t["statKeys"],
-    );
-    ck.eq(
-        "skillNames",
-        json!(SKILL_NAMES_EN.as_slice()),
-        &t["skillNames"],
-    );
+    ck.eq("statKeys", json!(dfo_sheet::character::STAT_KEYS), &t["statKeys"]);
+    ck.eq("skillNames", json!(SKILL_NAMES_EN.as_slice()), &t["skillNames"]);
     ck.eq("magicSkills", json!(MAGIC_SKILLS), &t["magicSkills"]);
-    let ws: serde_json::Map<String, Value> = WEAPON_SKILL
-        .iter()
-        .map(|(k, v)| (k.to_string(), json!(v)))
-        .collect();
+    let ws: serde_json::Map<String, Value> = WEAPON_SKILL.iter().map(|(k, v)| (k.to_string(), json!(v))).collect();
     ck.eq("weaponSkill", Value::Object(ws), &t["weaponSkill"]);
-    ck.nums(
-        "advancementMultiplier",
-        &SKILL_ADVANCEMENT_MULTIPLIER,
-        &t["advancementMultiplier"],
-    );
+    ck.nums("advancementMultiplier", &SKILL_ADVANCEMENT_MULTIPLIER, &t["advancementMultiplier"]);
     let range: Vec<f64> = (0..231).map(|v| v as f64 - 10.0).collect();
-    ck.nums(
-        "effectiveSkill",
-        &range
-            .iter()
-            .map(|&v| effective_skill(v))
-            .collect::<Vec<_>>(),
-        &t["effectiveSkill"],
-    );
-    ck.num(
-        "effectiveSkillMax",
-        effective_skill_max(),
-        &t["effectiveSkillMax"],
-    );
-    ck.nums(
-        "costMult",
-        &range
-            .iter()
-            .map(|&v| softcap_cost_multiplier(v))
-            .collect::<Vec<_>>(),
-        &t["costMult"],
-    );
-    let titles: Vec<Value> = range
-        .iter()
-        .map(|&v| json!(milestone_at(v).map(|m| m.title)))
-        .collect();
+    ck.nums("effectiveSkill", &range.iter().map(|&v| effective_skill(v)).collect::<Vec<_>>(), &t["effectiveSkill"]);
+    ck.num("effectiveSkillMax", effective_skill_max(), &t["effectiveSkillMax"]);
+    ck.nums("costMult", &range.iter().map(|&v| softcap_cost_multiplier(v)).collect::<Vec<_>>(), &t["costMult"]);
+    let titles: Vec<Value> = range.iter().map(|&v| json!(milestone_at(v).map(|m| m.title))).collect();
     ck.eq("milestoneAt", Value::Array(titles), &t["milestoneAt"]);
-    ck.nums(
-        "milestoneBonus",
-        &range
-            .iter()
-            .map(|&v| milestone_bonus(v))
-            .collect::<Vec<_>>(),
-        &t["milestoneBonus"],
-    );
-    let cl: Vec<f64> = [-5.0, 0.0, 50.0, 250.0, f64::NAN, f64::INFINITY]
-        .iter()
-        .map(|&v| clamp_skill(v))
-        .collect();
+    ck.nums("milestoneBonus", &range.iter().map(|&v| milestone_bonus(v)).collect::<Vec<_>>(), &t["milestoneBonus"]);
+    let cl: Vec<f64> = [-5.0, 0.0, 50.0, 250.0, f64::NAN, f64::INFINITY].iter().map(|&v| clamp_skill(v)).collect();
     ck.nums("clampSkill", &cl, &t["clampSkill"]);
-    let cs: Vec<f64> = [0.0, 99.0, 100.0, 101.0, 120.0, 140.0, 150.0, f64::NAN]
-        .iter()
-        .map(|&v| overcap_climb_speed(v))
-        .collect();
+    let cs: Vec<f64> =
+        [0.0, 99.0, 100.0, 101.0, 120.0, 140.0, 150.0, f64::NAN].iter().map(|&v| overcap_climb_speed(v)).collect();
     ck.nums("climbSpeed", &cs, &t["climbSpeed"]);
-    let cats: Vec<Value> = (0..SKILL_COUNT)
-        .map(|i| json!(skill_category(i).as_str()))
-        .collect();
+    let cats: Vec<Value> = (0..SKILL_COUNT).map(|i| json!(skill_category(i).as_str())).collect();
     ck.eq("category", Value::Array(cats), &t["category"]);
     for row in t["uses"].as_array().unwrap() {
         let r: Vec<f64> = row.as_array().unwrap().iter().map(num).collect();
-        ck.num(
-            &format!("uses {row}"),
-            skill_uses_for_advancement(r[0], r[1], r[2], r[3]),
-            &row[4],
-        );
-        ck.num(
-            &format!("softcapUses {row}"),
-            softcap_uses_for_advancement(r[0], r[1], r[2], r[3]),
-            &row[5],
-        );
+        ck.num(&format!("uses {row}"), skill_uses_for_advancement(r[0], r[1], r[2], r[3]), &row[4]);
+        ck.num(&format!("softcapUses {row}"), softcap_uses_for_advancement(r[0], r[1], r[2], r[3]), &row[5]);
     }
-    let pow: Vec<f64> = (0..126)
-        .map(|l| dfo_sheet::jspow::pow(1.04, l as f64 - 5.0))
-        .collect();
+    let pow: Vec<f64> = (0..126).map(|l| dfo_sheet::jspow::pow(1.04, l as f64 - 5.0)).collect();
     ck.nums("pow", &pow, &t["pow"]);
     for row in t["powRandom"].as_array().unwrap() {
-        ck.num(
-            &format!("pow {row}"),
-            dfo_sheet::jspow::pow(num(&row[0]), num(&row[1])),
-            &row[2],
-        );
+        ck.num(&format!("pow {row}"), dfo_sheet::jspow::pow(num(&row[0]), num(&row[1])), &row[2]);
     }
     for row in t["playerLevel"].as_array().unwrap() {
         let s = num(&row[0]);
         let c = num(&row[1]);
         ck.num("playerLevel", calculate_player_level(s, c), &row[2]);
-        ck.num(
-            "anchor",
-            level_up_skill_sum_anchor(c, num(&row[3])),
-            &row[4],
-        );
+        ck.num("anchor", level_up_skill_sum_anchor(c, num(&row[3])), &row[4]);
     }
     for row in t["onlineLevel"].as_array().unwrap() {
         let s = num(&row[0]);
         let c = num(&row[1]);
-        ck.num(
-            &format!("onlineLevelFor {row}"),
-            online_level_for(s, c),
-            &row[2],
-        );
+        ck.num(&format!("onlineLevelFor {row}"), online_level_for(s, c), &row[2]);
         if !row[3].is_null() {
-            ck.num(
-                &format!("fraction {row}"),
-                online_level_fraction(s, c),
-                &row[3],
-            );
+            ck.num(&format!("fraction {row}"), online_level_fraction(s, c), &row[3]);
             let (now, max) = online_level_points(s, c);
-            ck.nums(
-                &format!("points {row}"),
-                &[now, max],
-                &json!([row[4], row[5]]),
-            );
+            ck.nums(&format!("points {row}"), &[now, max], &json!([row[4], row[5]]));
         }
     }
-    let sm: Vec<f64> = (0..256)
-        .map(|h| spell_point_multiplier(f64::from(h * 256)))
-        .collect();
+    let sm: Vec<f64> = (0..256).map(|h| spell_point_multiplier(f64::from(h * 256))).collect();
     ck.nums("spellMult", &sm, &t["spellMult"]);
     let hp1: Vec<f64> = [0.0, 8.0, 30.0]
         .iter()
         .map(|&h| {
-            roll_max_health_level1(&dfo_sheet::Career {
-                hit_points_per_level: JsNum::Num(h),
-                ..Default::default()
-            })
+            roll_max_health_level1(&dfo_sheet::Career { hit_points_per_level: JsNum::Num(h), ..Default::default() })
         })
         .collect();
     ck.nums("hpLevel1", &hp1, &t["hpLevel1"]);
     for row in t["averageLevelHp"].as_array().unwrap() {
-        ck.num(
-            &format!("averageLevelHp {row}"),
-            average_level_hp(num(&row[0]), num(&row[1])),
-            &row[2],
-        );
+        ck.num(&format!("averageLevelHp {row}"), average_level_hp(num(&row[0]), num(&row[1])), &row[2]);
     }
     for row in t["keepFraction"].as_array().unwrap() {
-        ck.num(
-            &format!("keepFraction {row}"),
-            keep_fraction(num(&row[0]), num(&row[1]), num(&row[2])),
-            &row[3],
-        );
+        ck.num(&format!("keepFraction {row}"), keep_fraction(num(&row[0]), num(&row[1]), num(&row[2])), &row[3]);
     }
     for row in t["dfRandom"].as_array().unwrap() {
         let mut r = DfRandom::default();
@@ -1012,25 +682,14 @@ fn tables_match_the_js() {
         r.bump_seed(3547);
         let raw: Vec<f64> = (0..12).map(|_| f64::from(r.rand())).collect();
         ck.nums(&format!("dfRandom raw {row}"), &raw, &row[1]);
-        for (i, (a, b)) in [(0.0, 50.0), (5.0, 5.0), (-3.0, 9.0), (7.0, 6.0)]
-            .into_iter()
-            .enumerate()
-        {
+        for (i, (a, b)) in [(0.0, 50.0), (5.0, 5.0), (-3.0, 9.0), (7.0, 6.0)].into_iter().enumerate() {
             let got = [r.random_range_inclusive(a, b), r.random_range(a, b)];
             ck.nums(&format!("dfRandom range {i} {row}"), &got, &row[2][i]);
         }
         let d = new_ruler_draws(&mut r);
         ck.num(&format!("ruler power {row}"), d.power_bonus, &row[3]);
-        ck.num(
-            &format!("ruler name seed {row}"),
-            f64::from(d.name_seed),
-            &row[4],
-        );
-        ck.num(
-            &format!("dfRandom seed after {row}"),
-            f64::from(r.seed),
-            &row[5],
-        );
+        ck.num(&format!("ruler name seed {row}"), f64::from(d.name_seed), &row[4]);
+        ck.num(&format!("dfRandom seed after {row}"), f64::from(r.seed), &row[5]);
     }
     let races: Vec<Value> = RACE_TEMPLATES
         .iter()
@@ -1061,53 +720,27 @@ fn tables_match_the_js() {
             .as_array()
             .unwrap()
             .iter()
-            .map(|x| {
-                x.get("roundsRemaining")
-                    .map_or(JsNum::Undefined, JsNum::from_value)
-            })
+            .map(|x| x.get("roundsRemaining").map_or(JsNum::Undefined, JsNum::from_value))
             .collect();
-        ck.num(
-            &format!("maxRoundsRemaining {row}"),
-            max_rounds_remaining(&rounds),
-            &row[1],
-        );
+        ck.num(&format!("maxRoundsRemaining {row}"), max_rounds_remaining(&rounds), &row[1]);
     }
     for row in t["numberText"].as_array().unwrap() {
         let x = num(&row[0]);
-        ck.eq(
-            &format!("String({row})"),
-            json!(dfo_sheet::js::number_to_string(x)),
-            &row[1],
-        );
+        ck.eq(&format!("String({row})"), json!(dfo_sheet::js::number_to_string(x)), &row[1]);
         if x.is_finite() {
-            ck.eq(
-                &format!("Intl({row})"),
-                json!(dfo_sheet::js::intl_number(x)),
-                &row[2],
-            );
+            ck.eq(&format!("Intl({row})"), json!(dfo_sheet::js::intl_number(x)), &row[2]);
         }
     }
     for row in t["stringNumber"].as_array().unwrap() {
-        ck.num(
-            &format!("Number({row})"),
-            dfo_sheet::js::string_to_number(row[0].as_str().unwrap()),
-            &row[1],
-        );
+        ck.num(&format!("Number({row})"), dfo_sheet::js::string_to_number(row[0].as_str().unwrap()), &row[1]);
     }
     for row in t["statUpDown"].as_array().unwrap() {
         let r: Vec<f64> = row.as_array().unwrap().iter().map(num).collect();
         let (uw, up) = stat_up(r[0], r[1]);
         let (dw, dp) = stat_down(r[0], r[2], r[1]);
-        ck.nums(
-            &format!("statUp/Down {row}"),
-            &[uw, up, dw, dp],
-            &json!(row.as_array().unwrap()[3..]),
-        );
+        ck.nums(&format!("statUp/Down {row}"), &[uw, up, dw, dp], &json!(row.as_array().unwrap()[3..]));
     }
-    let ex: Vec<f64> = [0.0, 1.0, 5.0, 45.0]
-        .iter()
-        .map(|&l| expected_skill_at(l))
-        .collect();
+    let ex: Vec<f64> = [0.0, 1.0, 5.0, 45.0].iter().map(|&l| expected_skill_at(l)).collect();
     ck.nums("expectedSkillAt", &ex, &t["expectedSkillAt"]);
     ck.nums(
         "rolledStart",
@@ -1127,10 +760,7 @@ fn tables_match_the_js() {
         ck.nums(&format!("rolls {}", row[0]), &got, &row[1]);
     }
     for row in t["hpPerLevel"].as_array().unwrap() {
-        let career = dfo_sheet::Career {
-            hit_points_per_level: JsNum::Num(num(&row[2])),
-            ..Default::default()
-        };
+        let career = dfo_sheet::Career { hit_points_per_level: JsNum::Num(num(&row[2])), ..Default::default() };
         let mut stats = PerStat::default();
         stats.set(Stat::Endurance, num(&row[3]));
         let e = Character {
@@ -1140,17 +770,9 @@ fn tables_match_the_js() {
             stats: Some(stats),
             ..Default::default()
         };
-        ck.num(
-            &format!("levelHealthGain {row}"),
-            level_health_gain(&e),
-            &row[4],
-        );
+        ck.num(&format!("levelHealthGain {row}"), level_health_gain(&e), &row[4]);
         let roll = SeededRolls::new("x").next_roll();
-        ck.num(
-            &format!("hitPointsPerLevelUp {row}"),
-            hit_points_per_level_up(&career, num(&row[3]), roll),
-            &row[5],
-        );
+        ck.num(&format!("hitPointsPerLevelUp {row}"), hit_points_per_level_up(&career, num(&row[3]), roll), &row[5]);
     }
     ck.done("tables");
 }
@@ -1161,8 +783,7 @@ fn drains_match_the_js() {
     for c in must("drain.json").as_array().unwrap() {
         let stats: PerStat = serde_json::from_value(c["stats"].clone()).unwrap();
         let stat = Stat::from_key(c["stat"].as_str().unwrap()).unwrap();
-        let got =
-            increase_drain_magnitude(stats.get(stat), num(&c["magnitude"]), num(&c["amount"]));
+        let got = increase_drain_magnitude(stats.get(stat), num(&c["magnitude"]), num(&c["amount"]));
         ck.num("drain", got, &c["after"]);
     }
     ck.done("drain");
@@ -1174,16 +795,8 @@ fn sheet_frames_match_the_js() {
     for (n, f) in must("frames.json").as_array().unwrap().iter().enumerate() {
         let m = &f["frame"];
         ck.eq(&format!("#{n} ok"), json!(sheet_frame_ok(m)), &f["ok"]);
-        ck.eq(
-            &format!("#{n} pairsOk"),
-            json!(worn_pairs_ok(&m["worn"])),
-            &f["pairsOk"],
-        );
-        ck.eq(
-            &format!("#{n} listOk"),
-            json!(worn_list_ok(&m["worn"])),
-            &f["listOk"],
-        );
+        ck.eq(&format!("#{n} pairsOk"), json!(worn_pairs_ok(&m["worn"])), &f["pairsOk"]);
+        ck.eq(&format!("#{n} listOk"), json!(worn_list_ok(&m["worn"])), &f["listOk"]);
         if !f["applied"].is_null() {
             let worn: Vec<(String, f64)> = m["worn"]
                 .as_array()
@@ -1191,10 +804,7 @@ fn sheet_frames_match_the_js() {
                 .iter()
                 .map(|p| (p[0].as_str().unwrap().to_string(), num(&p[1])))
                 .collect();
-            let slice = SheetSlice {
-                worn,
-                fx: m["fx"].as_array().unwrap().clone(),
-            };
+            let slice = SheetSlice { worn, fx: m["fx"].as_array().unwrap().clone() };
             let mut save = f["save"].clone();
             let moved = sheet_applied(&mut save, &slice);
             ck.eq(&format!("#{n} moved"), json!(moved), &f["applied"]["moved"]);
@@ -1208,8 +818,7 @@ fn sheet_frames_match_the_js() {
 fn sheet_claims_match_the_js() {
     let mut ck = Check::new();
     for (n, c) in must("claims.json").as_array().unwrap().iter().enumerate() {
-        let got = read_gs_sheet(&c["raw"])
-            .map(|s| json!({"sk": s.sk, "st": s.st, "w": s.w.map(|(a, b)| [a, b])}));
+        let got = read_gs_sheet(&c["raw"]).map(|s| json!({"sk": s.sk, "st": s.st, "w": s.w.map(|(a, b)| [a, b])}));
         ck.eq(&format!("claim #{n}"), json!(got), &c["read"]);
     }
     ck.done("claims");
@@ -1257,12 +866,9 @@ fn character_records_match_the_js() {
     let mut ck = Check::new();
     for (n, r) in must("records.json").as_array().unwrap().iter().enumerate() {
         let hex = r["hex"].as_str().unwrap();
-        let bytes: Vec<u8> = (0..hex.len())
-            .step_by(2)
-            .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap())
-            .collect();
-        let got = parse_character_record(&bytes)
-            .map_or(json!("throw"), |d| serde_json::to_value(d).unwrap());
+        let bytes: Vec<u8> =
+            (0..hex.len()).step_by(2).map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap()).collect();
+        let got = parse_character_record(&bytes).map_or(json!("throw"), |d| serde_json::to_value(d).unwrap());
         ck.eq(&format!("record #{n}"), got, &r["parsed"]);
     }
     ck.done("records");

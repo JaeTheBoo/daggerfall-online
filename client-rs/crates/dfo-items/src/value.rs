@@ -5,9 +5,7 @@ use std::cmp::Ordering;
 
 use crate::armor::{is_plate, plate_metal, ARMOR_CHAIN};
 use crate::item::Item;
-use crate::weapons::{
-    ladder, w, CONDITION_MULTIPLIERS, PELLET_TEMPLATE, VALUE_MULTIPLIERS, WEAPON_CONDITION_POOL,
-};
+use crate::weapons::{ladder, w, CONDITION_MULTIPLIERS, PELLET_TEMPLATE, VALUE_MULTIPLIERS, WEAPON_CONDITION_POOL};
 use crate::ItemRules;
 
 /// `materialValue(basePrice, material)`: `basePrice * 3 * valueMultiplier`, an unknown material at 1.
@@ -43,9 +41,7 @@ pub fn mend_order(a: &Item, b: &Item) -> f64 {
 
 /// `mendOrder` for a sort: a NaN compares equal, as `Array.prototype.sort` keeps such a pair's order.
 pub fn mend_ordering(a: &Item, b: &Item) -> Ordering {
-    mend_order(a, b)
-        .partial_cmp(&0.0)
-        .unwrap_or(Ordering::Equal)
+    mend_order(a, b).partial_cmp(&0.0).unwrap_or(Ordering::Equal)
 }
 
 /// `MEND_SALE_SHARE`: the part of a player's own mending a found piece's sale counts.
@@ -62,11 +58,7 @@ pub fn found_sale_percentage(item: &Item) -> f64 {
     if found.partial_cmp(&current) != Some(Ordering::Less) {
         return condition_percentage(item);
     }
-    let mended = if item.is_integer("selfMended") {
-        item.num_or("selfMended", 0.0)
-    } else {
-        0.0
-    };
+    let mended = if item.is_integer("selfMended") { item.num_or("selfMended", 0.0) } else { 0.0 };
     let own = mended.min(current - found);
     let mut probe = Item::default();
     probe.set_num("currentCondition", found + (own * MEND_SALE_SHARE).trunc());
@@ -123,9 +115,7 @@ impl ItemRules {
         }
         let t = self.book.of(item.template_index());
         let mut max = match t {
-            Some(_) if item.in_group("Weapons") && !self.is_ammunition(item) => {
-                WEAPON_CONDITION_POOL
-            }
+            Some(_) if item.in_group("Weapons") && !self.is_ammunition(item) => WEAPON_CONDITION_POOL,
             Some(t) => t.hit_points,
             None => 0.0,
         };
@@ -148,10 +138,7 @@ impl ItemRules {
         if t.is_some_and(|t| t.custom == Some(true)) {
             return true;
         }
-        if item
-            .group()
-            .is_some_and(|g| WORLD_TEXTURE_GROUPS.contains(&g))
-        {
+        if item.group().is_some_and(|g| WORLD_TEXTURE_GROUPS.contains(&g)) {
             return true;
         }
         if t.is_some_and(|t| t.ingredient()) {

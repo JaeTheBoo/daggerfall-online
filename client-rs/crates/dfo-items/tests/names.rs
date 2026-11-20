@@ -5,8 +5,7 @@ use std::path::PathBuf;
 
 use dfo_items::locale::{load_string_table_csv, MagicItemTemplate};
 use dfo_items::namefilter::{
-    check_name, collapse_runs, entry_verdict, mask_text, normalise_name, text_caught, NameVerdict,
-    NAMES_JSON,
+    check_name, collapse_runs, entry_verdict, mask_text, normalise_name, text_caught, NameVerdict, NAMES_JSON,
 };
 use dfo_items::naming::{armor_should_show_material, maker_mark, NameOpts};
 use dfo_items::painting::{painting_info, painting_macros, PaintSource};
@@ -14,9 +13,7 @@ use dfo_items::{Item, ItemRules};
 use serde_json::{json, Value};
 
 fn fixture(path: &str) -> Value {
-    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../conformance/fixtures/itemnames")
-        .join(path);
+    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance/fixtures/itemnames").join(path);
     let text = std::fs::read_to_string(&p)
         .unwrap_or_else(|e| panic!("{}: {e} (run node conformance/run-all.mjs)", p.display()));
     serde_json::from_str(&text).expect("fixture JSON")
@@ -61,12 +58,7 @@ fn the_filter_reads_every_text_as_the_js() {
             }
         }
     }
-    assert!(
-        bad.is_empty(),
-        "{} differ:\n{}",
-        bad.len(),
-        bad[..bad.len().min(25)].join("\n")
-    );
+    assert!(bad.is_empty(), "{} differ:\n{}", bad.len(), bad[..bad.len().min(25)].join("\n"));
 }
 
 #[test]
@@ -76,13 +68,9 @@ fn every_item_is_named_as_the_js() {
     let mut bad = Vec::new();
     for c in cases["naming"].as_array().expect("naming") {
         let wire = c["item"].as_str().expect("item");
-        let item =
-            Item::from_value(&serde_json::from_str(wire).expect("item JSON")).expect("an object");
+        let item = Item::from_value(&serde_json::from_str(wire).expect("item JSON")).expect("an object");
         let setting = c["setting"].as_i64().expect("setting");
-        let opts = NameOpts {
-            helm_shield_material: setting,
-            plant_regions: c["plants"].as_bool().expect("plants"),
-        };
+        let opts = NameOpts { helm_shield_material: setting, plant_regions: c["plants"].as_bool().expect("plants") };
         let parts = rules.item_name_parts(&item, opts);
         let got = [
             ("shown", json!(rules.shown_item_name(&item))),
@@ -92,28 +80,16 @@ fn every_item_is_named_as_the_js() {
             ("says", json!(rules.item_says_material(&item, opts))),
             (
                 "show",
-                if item.in_group("Armor") {
-                    json!(armor_should_show_material(&item, setting))
-                } else {
-                    Value::Null
-                },
+                if item.in_group("Armor") { json!(armor_should_show_material(&item, setting)) } else { Value::Null },
             ),
         ];
         for (k, v) in got {
             if v != c[k] {
-                bad.push(format!(
-                    "{k}: got {v} want {}\n  {wire} setting {setting}",
-                    c[k]
-                ));
+                bad.push(format!("{k}: got {v} want {}\n  {wire} setting {setting}", c[k]));
             }
         }
     }
-    assert!(
-        bad.is_empty(),
-        "{} differ:\n{}",
-        bad.len(),
-        bad[..bad.len().min(25)].join("\n")
-    );
+    assert!(bad.is_empty(), "{} differ:\n{}", bad.len(), bad[..bad.len().min(25)].join("\n"));
 }
 
 /// The fixture's made-up PAINT.DAT and TEXT.RSC.
@@ -138,10 +114,8 @@ impl PaintSource for Made {
 fn a_painting_draws_as_the_js() {
     let cases = fixture("cases.json");
     for p in cases["paintings"].as_array().expect("paintings") {
-        let item = Item::from_value(
-            &json!({ "group": "Paintings", "templateIndex": 0, "message": p["message"] }),
-        )
-        .expect("an object");
+        let item = Item::from_value(&json!({ "group": "Paintings", "templateIndex": 0, "message": p["message"] }))
+            .expect("an object");
         let (info, mut rng) = painting_info(&item, &Made).expect("a painting");
         let m = painting_macros(&mut rng, &info, &Made, "sen");
         let got = json!({
@@ -155,10 +129,8 @@ fn a_painting_draws_as_the_js() {
 }
 
 fn painted(p: &Value, nord_suffix: &str) -> Value {
-    let item = Item::from_value(
-        &json!({ "group": "Paintings", "templateIndex": 0, "message": p["message"] }),
-    )
-    .expect("an object");
+    let item = Item::from_value(&json!({ "group": "Paintings", "templateIndex": 0, "message": p["message"] }))
+        .expect("an object");
     let (info, mut rng) = painting_info(&item, &Made).expect("a painting");
     let m = painting_macros(&mut rng, &info, &Made, nord_suffix);
     json!({
@@ -189,31 +161,25 @@ fn every_locale_names_as_the_js() {
         let mut rules = ItemRules::default();
         rules.text.locale = code.into();
         rules.text.magic_items = magic.clone();
-        let csv = std::fs::read_to_string(root.join(code).join("Port_Strings.csv"))
-            .expect("Port_Strings.csv");
+        let csv = std::fs::read_to_string(root.join(code).join("Port_Strings.csv")).expect("Port_Strings.csv");
         let rows = load_string_table_csv(&csv).expect("rows");
         let port = dfo_items::js::key_of("csv", &dfo_items::js::stringify(&json!(rows)));
         if json!(port) != l["port"] {
-            bad.push(format!(
-                "{code}: Port_Strings.csv parses to {port}, the JS to {}",
-                l["port"]
-            ));
+            bad.push(format!("{code}: Port_Strings.csv parses to {port}, the JS to {}", l["port"]));
         }
         rules.text.patch(code, "Port_Strings", rows);
         let home = l["home"].as_str().expect("home");
         for (table, rows) in l["pack"].as_object().expect("pack") {
-            let rows = rows.as_array().expect("rows").iter().map(|r| {
-                (
-                    r[0].as_str().expect("key").to_string(),
-                    r[1].as_str().expect("value").to_string(),
-                )
-            });
+            let rows = rows
+                .as_array()
+                .expect("rows")
+                .iter()
+                .map(|r| (r[0].as_str().expect("key").to_string(), r[1].as_str().expect("value").to_string()));
             rules.text.patch(home, table, rows);
         }
         for n in l["names"].as_array().expect("names") {
             let wire = n[0].as_str().expect("item");
-            let item = Item::from_value(&serde_json::from_str(wire).expect("item JSON"))
-                .expect("an object");
+            let item = Item::from_value(&serde_json::from_str(wire).expect("item JSON")).expect("an object");
             let opts = NameOpts {
                 helm_shield_material: n[1].as_i64().expect("setting"),
                 plant_regions: n[2].as_bool().expect("plants"),
@@ -234,9 +200,7 @@ fn every_locale_names_as_the_js() {
                 bad.push(format!("{code}: got {got}\n  want {n}"));
             }
         }
-        let suffix = rules
-            .text
-            .localized_text("nordSurnameImmutableSuffix", "sen");
+        let suffix = rules.text.localized_text("nordSurnameImmutableSuffix", "sen");
         for p in l["paintings"].as_array().expect("paintings") {
             let got = painted(p, &suffix);
             if &got != p {
@@ -244,10 +208,5 @@ fn every_locale_names_as_the_js() {
             }
         }
     }
-    assert!(
-        bad.is_empty(),
-        "{} differ:\n{}",
-        bad.len(),
-        bad[..bad.len().min(20)].join("\n")
-    );
+    assert!(bad.is_empty(), "{} differ:\n{}", bad.len(), bad[..bad.len().min(20)].join("\n"));
 }

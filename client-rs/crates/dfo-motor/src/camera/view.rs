@@ -24,9 +24,7 @@ pub struct InView {
 impl InView {
     /// makeInView(proj, view, multiply).
     pub fn new(proj: &[f32; 16], view: &[f32; 16]) -> Self {
-        InView {
-            pv: multiply(proj, view),
-        }
+        InView { pv: multiply(proj, view) }
     }
 
     /// A point is in view when it lies inside the clip square with positive w.

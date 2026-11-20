@@ -62,10 +62,7 @@ fn record_part(rng: &mut DfRandom, record: &[u8; 40], start: usize, end: usize) 
         return Some(i64::from(record[i - 1]));
     }
     let k = rng.range_inclusive(start as i64, i as i64 - 1)?;
-    usize::try_from(k)
-        .ok()
-        .and_then(|k| record.get(k))
-        .map(|b| i64::from(*b))
+    usize::try_from(k).ok().and_then(|k| record.get(k)).map(|b| i64::from(*b))
 }
 
 /// `initPaintingInfo(item, ...)`: a Paintings item's identity and the generator as the walk leaves it (the macros draw
@@ -86,25 +83,12 @@ pub fn painting_info(item: &Item, src: &dyn PaintSource) -> Option<(PaintingInfo
     if index == 70 && record[30] == 0xff {
         record[30..34].copy_from_slice(&[3, 6, 8, 10]);
     }
-    let mut part = |slot: usize| {
-        record_part(&mut rng, &record, slot * 10, slot * 10 + 9)
-            .map(|p| p + PAINTING_TEXT_BASE[slot])
-    };
+    let mut part =
+        |slot: usize| record_part(&mut rng, &record, slot * 10, slot * 10 + 9).map(|p| p + PAINTING_TEXT_BASE[slot]);
     let (sub, adj, pp1, pp2) = (part(0), part(1), part(2), part(3));
     let rows = variant_pick(&mut rng, src, Some(PAINTING_INFO_TEXT));
     let letter = char::from(b'A' + (index >> 3) as u8);
-    Some((
-        PaintingInfo {
-            filename: format!("{letter}PAINT.CIF"),
-            file_idx: index & 7,
-            sub,
-            adj,
-            pp1,
-            pp2,
-            rows,
-        },
-        rng,
-    ))
+    Some((PaintingInfo { filename: format!("{letter}PAINT.CIF"), file_idx: index & 7, sub, adj, pp1, pp2, rows }, rng))
 }
 
 /// `draw(parts)`: one part, `rand() % count`; nothing (and no draw) for an empty set.
@@ -144,11 +128,7 @@ pub fn full_name(rng: &mut DfRandom, kind: usize, female: bool, nord_suffix: &st
             out
         }
         0..=bank::IMPERIAL => {
-            let (a, c) = if female {
-                (set(2), set(3))
-            } else {
-                (set(0), set(1))
-            };
+            let (a, c) = if female { (set(2), set(3)) } else { (set(0), set(1)) };
             let mut out = draw(rng, a);
             out += &draw(rng, c);
             out
@@ -200,23 +180,10 @@ pub fn painting_macros(
         rng.rand();
         variant_pick(rng, src, id)
     };
-    let (sub, adj, pp1, pp2) = (
-        part(info.sub),
-        part(info.adj),
-        part(info.pp1),
-        part(info.pp2),
-    );
+    let (sub, adj, pp1, pp2) = (part(info.sub), part(info.adj), part(info.pp1), part(info.pp2));
     rng.rand();
     let gender = rng.rand() & 1;
     let bank = rng.rand() & 7;
     let artist = full_name(rng, bank as usize, gender == 1, nord_suffix);
-    PaintingMacros {
-        sub,
-        adj,
-        pp1,
-        pp2,
-        gender,
-        bank,
-        artist,
-    }
+    PaintingMacros { sub, adj, pp1, pp2, gender, bank, artist }
 }

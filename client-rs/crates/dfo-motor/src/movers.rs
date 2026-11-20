@@ -11,9 +11,7 @@ use crate::motor::{PlayerMotor, CAPSULE_HEIGHT, CAPSULE_RADIUS};
 pub type Mat4 = [f32; 16];
 
 /// The identity.
-pub const IDENTITY: Mat4 = [
-    1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0,
-];
+pub const IDENTITY: Mat4 = [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0];
 
 /// A matrix as the collider takes it.
 pub fn widen(m: &Mat4) -> [f64; 16] {
@@ -52,8 +50,8 @@ pub fn trs(tx: f64, ty: f64, tz: f64, rx_deg: f64, ry_deg: f64, rz_deg: f64) -> 
     let r21 = syn * szn + cy * sxn * cz;
     let r22 = cy * cx;
     [
-        r00 as f32, r10 as f32, r20 as f32, 0.0, r01 as f32, r11 as f32, r21 as f32, 0.0,
-        r02 as f32, r12 as f32, r22 as f32, 0.0, tx as f32, ty as f32, tz as f32, 1.0,
+        r00 as f32, r10 as f32, r20 as f32, 0.0, r01 as f32, r11 as f32, r21 as f32, 0.0, r02 as f32, r12 as f32,
+        r22 as f32, 0.0, tx as f32, ty as f32, tz as f32, 1.0,
     ]
 }
 
@@ -133,9 +131,7 @@ pub fn mover_presses(collider: &Collider, key: &str, body: &PlayerMotor) -> bool
     let Some(b) = collider.bucket_of(key) else {
         return false;
     };
-    collider
-        .capsule_contact(feet_of(body), body.height(), -MOVER_PRESS, Some(b))
-        .is_some()
+    collider.capsule_contact(feet_of(body), body.height(), -MOVER_PRESS, Some(b)).is_some()
 }
 
 /// carriedBy: how far the mover carries the point `p` going from pose `m0` to pose `m1`.
@@ -153,20 +149,12 @@ fn ground_is(collider: &Collider, body: &PlayerMotor, key: &str) -> bool {
 }
 
 /// moverSteps: how many meets the step from `m0` to `m1` (its bucket stood at `m1`) is taken in.
-pub fn mover_steps(
-    collider: &Collider,
-    key: &str,
-    m0: &Mat4,
-    m1: &Mat4,
-    body: &PlayerMotor,
-) -> usize {
+pub fn mover_steps(collider: &Collider, key: &str, m0: &Mat4, m1: &Mat4, body: &PlayerMotor) -> usize {
     let d = carried_by(m0, m1, centre_of(body));
     let travel = hypot3(d[0], d[1], d[2]);
-    let reaches = collider.bucket_of(key).is_some_and(|b| {
-        collider
-            .capsule_contact(feet_of(body), body.height(), travel, Some(b))
-            .is_some()
-    });
+    let reaches = collider
+        .bucket_of(key)
+        .is_some_and(|b| collider.capsule_contact(feet_of(body), body.height(), travel, Some(b)).is_some());
     if !ground_is(collider, body, key) && !reaches {
         return 0;
     }
@@ -240,18 +228,7 @@ impl Mover {
         body: Option<&mut PlayerMotor>,
     ) -> bool {
         let (t0, m0) = (self.t, self.matrix);
-        self.t = max(
-            0.0,
-            min(
-                1.0,
-                self.t
-                    + if duration > 0.0 {
-                        (dir * dt) / duration
-                    } else {
-                        dir
-                    },
-            ),
-        );
+        self.t = max(0.0, min(1.0, self.t + if duration > 0.0 { (dir * dt) / duration } else { dir }));
         self.apply_matrix();
         self.stand(collider, t0, m0, body);
         if dir > 0.0 {
@@ -263,13 +240,7 @@ impl Mover {
 
     /// actionSystem.js _standMover: the bucket stood at the new pose and the body met in MOVER_STEP pieces; a body
     /// the carry cannot clear holds the mover at the last pose that closed on nobody.
-    pub fn stand(
-        &mut self,
-        collider: &mut Collider,
-        t0: f64,
-        m0: Mat4,
-        body: Option<&mut PlayerMotor>,
-    ) {
+    pub fn stand(&mut self, collider: &mut Collider, t0: f64, m0: Mat4, body: Option<&mut PlayerMotor>) {
         let me = self.clone();
         let mut place = |c: &mut Collider, m: Option<&Mat4>| me.place(c, m);
         place(collider, Some(&self.matrix));
@@ -280,11 +251,7 @@ impl Mover {
         let n = mover_steps(collider, &self.key, &m0, &m1, body);
         let (mut t, mut m) = (t0, m0);
         for k in 1..=n {
-            self.t = if k == n {
-                t1
-            } else {
-                t0 + ((t1 - t0) * k as f64) / n as f64
-            };
+            self.t = if k == n { t1 } else { t0 + ((t1 - t0) * k as f64) / n as f64 };
             if k < n {
                 self.apply_matrix();
                 place(collider, Some(&self.matrix));
@@ -315,10 +282,7 @@ pub struct LateBody {
 impl LateBody {
     /// The motor's body as it stands.
     pub fn of(m: &PlayerMotor) -> Self {
-        LateBody {
-            pos: feet_of(m),
-            height: Some(m.height()),
-        }
+        LateBody { pos: feet_of(m), height: Some(m.height()) }
     }
 }
 
@@ -343,29 +307,15 @@ pub fn late_solid_closes(probe: &Collider, body: &LateBody) -> bool {
     let Some((mn, mx)) = probe.bounds() else {
         return false;
     };
-    if !box_meets_body(
-        &[mn[0], mn[1], mn[2], mx[0], mx[1], mx[2]],
-        body.pos,
-        height,
-    ) {
+    if !box_meets_body(&[mn[0], mn[1], mn[2], mx[0], mx[1], mx[2]], body.pos, height) {
         return false;
     }
-    probe
-        .capsule_contact(body.pos, height, -SKIN, None)
-        .is_some()
-        || held_in_solid(probe, body.pos, height)
+    probe.capsule_contact(body.pos, height, -SKIN, None).is_some() || held_in_solid(probe, body.pos, height)
 }
 
 /// frustum.js localAabb.
 fn local_aabb(p: &[f64]) -> [f64; 6] {
-    let mut b = [
-        f64::INFINITY,
-        f64::INFINITY,
-        f64::INFINITY,
-        f64::NEG_INFINITY,
-        f64::NEG_INFINITY,
-        f64::NEG_INFINITY,
-    ];
+    let mut b = [f64::INFINITY, f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY];
     for v in p.chunks(3) {
         let at = |k: usize| v.get(k).copied().unwrap_or(f64::NAN);
         let (x, y, z) = (at(0), at(1), at(2));
@@ -393,14 +343,7 @@ fn local_aabb(p: &[f64]) -> [f64; 6] {
 
 /// frustum.js transformedAabb.
 fn transformed_aabb(b: &[f64; 6], m: &[f64; 16]) -> [f64; 6] {
-    let mut o = [
-        f64::INFINITY,
-        f64::INFINITY,
-        f64::INFINITY,
-        f64::NEG_INFINITY,
-        f64::NEG_INFINITY,
-        f64::NEG_INFINITY,
-    ];
+    let mut o = [f64::INFINITY, f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY];
     for i in 0..8 {
         let x = if i & 1 != 0 { b[3] } else { b[0] };
         let y = if i & 2 != 0 { b[4] } else { b[1] };
@@ -434,35 +377,21 @@ struct LatePart {
 
 impl LatePart {
     fn closes(&mut self, body: &LateBody) -> bool {
-        let b = *self
-            .bx
-            .get_or_insert_with(|| transformed_aabb(&local_aabb(&self.positions), &self.matrix));
+        let b = *self.bx.get_or_insert_with(|| transformed_aabb(&local_aabb(&self.positions), &self.matrix));
         let b = b.map(|v| v + 0.0);
         if !box_meets_body(&b, body.pos, body.height.unwrap_or(CAPSULE_HEIGHT)) {
             return false;
         }
         let probe = self.probe.get_or_insert_with(|| {
             let mut c = Collider::new();
-            c.add_mesh(
-                "late",
-                &self.positions,
-                &self.indices,
-                &self.matrix,
-                self.sight.as_deref(),
-            );
+            c.add_mesh("late", &self.positions, &self.indices, &self.matrix, self.sight.as_deref());
             c
         });
         late_solid_closes(probe, body)
     }
 
     fn stand(&self, collider: &mut Collider, key: &str) {
-        collider.add_mesh(
-            key,
-            &self.positions,
-            &self.indices,
-            &self.matrix,
-            self.sight.as_deref(),
-        );
+        collider.add_mesh(key, &self.positions, &self.indices, &self.matrix, self.sight.as_deref());
     }
 }
 
@@ -655,12 +584,7 @@ pub struct CarryOut {
 
 /// carryStep.js carryStep: a carrier's readied weapon put up, said once; readied again after that, the piece let go.
 pub fn carry_step(st: CarryState, t: f64, send_drop: &mut dyn FnMut() -> bool) -> CarryOut {
-    let out = |forced, let_go_at, sheathe, say| CarryOut {
-        forced,
-        let_go_at,
-        sheathe,
-        say,
-    };
+    let out = |forced, let_go_at, sheathe, say| CarryOut { forced, let_go_at, sheathe, say };
     if !st.carrying {
         return out(false, None, false, None);
     }
@@ -675,16 +599,7 @@ pub fn carry_step(st: CarryState, t: f64, send_drop: &mut dyn FnMut() -> bool) -
         };
     }
     if st.sheathed != Some(true) {
-        return out(
-            true,
-            None,
-            true,
-            if st.forced {
-                None
-            } else {
-                Some(CarrySay::HandsFull)
-            },
-        );
+        return out(true, None, true, if st.forced { None } else { Some(CarrySay::HandsFull) });
     }
     out(true, None, false, None)
 }

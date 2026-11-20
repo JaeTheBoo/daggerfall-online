@@ -73,12 +73,7 @@ fn clamp_lerp(a: f64, b: f64, t: f64) -> f64 {
 
 /// climbing.js climbingChance: FormulaHelper.CalculateClimbingChance.
 pub fn climbing_chance(base: f64, i: &ClimbInputs) -> f64 {
-    let mut skill = i.climbing
-        + if i.khajiit {
-            KHAJIIT_CLIMBING_BONUS
-        } else {
-            0.0
-        };
+    let mut skill = i.climbing + if i.khajiit { KHAJIIT_CLIMBING_BONUS } else { 0.0 };
     if i.enhanced {
         skill *= 2.0;
     }
@@ -149,12 +144,7 @@ impl ClimbingState {
     }
 
     /// ClimbingSkillCheck: the tally first, then the roll; a failed roll is forgiven under water.
-    fn skill_check(
-        &mut self,
-        base: f64,
-        deps: &mut dyn ClimbDeps,
-        water_forgiven: &mut dyn FnMut() -> bool,
-    ) -> bool {
+    fn skill_check(&mut self, base: f64, deps: &mut dyn ClimbDeps, water_forgiven: &mut dyn FnMut() -> bool) -> bool {
         deps.tally();
         let i = deps.inputs();
         let chance = climbing_chance(base, &i);
@@ -190,13 +180,12 @@ impl ClimbingState {
         let input_abort = !c.forward;
         let last = *self.last_horizontal.get_or_insert(c.horizontal_pos);
         let horizontally_stationary =
-            hypot2(c.horizontal_pos[0] - last[0], c.horizontal_pos[1] - last[1])
-                < START_CLIMB_HORIZONTAL_TOLERANCE;
+            hypot2(c.horizontal_pos[0] - last[0], c.horizontal_pos[1] - last[1]) < START_CLIMB_HORIZONTAL_TOLERANCE;
         let slipped_to_ground = self.is_slipping && c.grounded;
         let non_orthogonal_start = !self.is_climbing && c.forward && !horizontally_stationary;
         let climbing_or_forward_or_grasping = self.is_climbing || c.forward || airborne_grasp_wall;
-        let too_close = ((self.is_climbing && (c.back || self.is_slipping)) || airborne_grasp_wall)
-            && too_close_to_ground();
+        let too_close =
+            ((self.is_climbing && (c.back || self.is_slipping)) || airborne_grasp_wall) && too_close_to_ground();
         self.was_climbing = self.is_climbing;
         if input_abort
             || !climbing_or_forward_or_grasping
@@ -212,8 +201,7 @@ impl ClimbingState {
             self.stop();
             self.last_horizontal = Some(c.horizontal_pos);
         } else {
-            if self.start_timer <= SYSTEM_TIMER_UPDATES_DIVISOR * START_CLIMB_SKILL_CHECK_FREQUENCY
-            {
+            if self.start_timer <= SYSTEM_TIMER_UPDATES_DIVISOR * START_CLIMB_SKILL_CHECK_FREQUENCY {
                 self.start_timer += dt;
             } else if !self.is_climbing {
                 if !airborne_grasp_wall {
@@ -239,11 +227,9 @@ impl ClimbingState {
                     if !c.any_move {
                         self.is_slipping = false;
                     } else if self.is_slipping {
-                        self.is_slipping =
-                            !self.skill_check(REGAIN_HOLD_MIN_CHANCE, deps, water_forgiven);
+                        self.is_slipping = !self.skill_check(REGAIN_HOLD_MIN_CHANCE, deps, water_forgiven);
                     } else {
-                        self.is_slipping =
-                            !self.skill_check(CONTINUE_CLIMB_MIN_CHANCE, deps, water_forgiven);
+                        self.is_slipping = !self.skill_check(CONTINUE_CLIMB_MIN_CHANCE, deps, water_forgiven);
                     }
                 }
             }
@@ -393,12 +379,7 @@ impl ClimbFrame<'_> {
 /// climbPose.js floorGapAt: how far the floor (the meshes' or the ground's) is under `feet`, or Infinity with none within
 /// a metre.
 pub fn floor_gap_at(collider: &Collider, feet: [f64; 3]) -> f64 {
-    let hit = collider.surface_hit(
-        [feet[0], feet[1] + 0.05, feet[2]],
-        [0.0, -1.0, 0.0],
-        1.05,
-        false,
-    );
+    let hit = collider.surface_hit([feet[0], feet[1] + 0.05, feet[2]], [0.0, -1.0, 0.0], 1.05, false);
     if hit.dist.is_finite() {
         max(0.0, hit.dist - 0.05)
     } else {
@@ -441,11 +422,7 @@ impl PlayerMotor {
         let dir = self.climb_wall_dir.unwrap_or([sin(yaw), 0.0, cos(yaw)]);
         let h = self.height();
         for y in [h * 0.4, h * 0.8, CAPSULE_RADIUS, climb_cap_low()] {
-            let o = [
-                self.pos[0] as f64,
-                self.pos[1] as f64 + y,
-                self.pos[2] as f64,
-            ];
+            let o = [self.pos[0] as f64, self.pos[1] as f64 + y, self.pos[2] as f64];
             let hit = collider.raycast_hit(o, dir, CLIMB_SIDE_REACH, false);
             if hit.dist.is_finite() {
                 if let Some(n) = collider.hit_normal(&hit, dir) {
@@ -455,33 +432,20 @@ impl PlayerMotor {
                         self.climb_wall_dir = Some([nx / l, 0.0, nz / l]);
                     }
                 }
-                return Probe {
-                    touching: true,
-                    wall_dir: Some(self.climb_wall_dir.unwrap_or(dir)),
-                };
+                return Probe { touching: true, wall_dir: Some(self.climb_wall_dir.unwrap_or(dir)) };
             }
         }
         if !is_climbing {
             self.climb_wall_dir = None;
         }
-        Probe {
-            touching: false,
-            wall_dir: None,
-        }
+        Probe { touching: false, wall_dir: None }
     }
 
     /// motor.js _groundNear: ground within height/2 + CLIMB_GROUND_NEAR under the capsule's centre.
     pub(crate) fn ground_near(&self, collider: &Collider) -> bool {
         let h = self.height();
-        let o = [
-            self.pos[0] as f64,
-            self.pos[1] as f64 + h / 2.0,
-            self.pos[2] as f64,
-        ];
-        collider
-            .surface_hit(o, [0.0, -1.0, 0.0], h / 2.0 + CLIMB_GROUND_NEAR, false)
-            .dist
-            .is_finite()
+        let o = [self.pos[0] as f64, self.pos[1] as f64 + h / 2.0, self.pos[2] as f64];
+        collider.surface_hit(o, [0.0, -1.0, 0.0], h / 2.0 + CLIMB_GROUND_NEAR, false).dist.is_finite()
     }
 
     /// motor.js _climbStep: the check and, while climbing, the classic climb's movement. True when the climb owned
@@ -501,10 +465,7 @@ impl PlayerMotor {
         let probe = if climb.is_climbing || forward || self.falling {
             self.climb_wall_probe(collider, yaw, climb.is_climbing)
         } else {
-            Probe {
-                touching: false,
-                wall_dir: None,
-            }
+            Probe { touching: false, wall_dir: None }
         };
         let check = ClimbCheck {
             forward,
@@ -520,13 +481,9 @@ impl PlayerMotor {
             horizontal_pos: [self.pos[0] as f64, self.pos[2] as f64],
         };
         let (water, feet_y) = (self.water_surface_y, self.pos[1] as f64);
-        let climbing = climb.step(
-            dt,
-            &check,
-            deps,
-            &mut || self.ground_near(collider),
-            &mut || water.is_some_and(|w| feet_y - 0.25 < w),
-        );
+        let climbing = climb.step(dt, &check, deps, &mut || self.ground_near(collider), &mut || {
+            water.is_some_and(|w| feet_y - 0.25 < w)
+        });
         let slipping = climb.is_slipping;
         self.climb = Some(climb);
         if !climbing {
@@ -569,11 +526,8 @@ impl PlayerMotor {
             }
         }
         self.standing = self.grounded;
-        self.moving_less_than_half_speed = if self.grounded {
-            true
-        } else {
-            self.half_speed_base() / 2.0 >= self.speed
-        };
+        self.moving_less_than_half_speed =
+            if self.grounded { true } else { self.half_speed_base() / 2.0 >= self.speed };
         true
     }
 
@@ -597,11 +551,7 @@ impl PlayerMotor {
             return Some(atan2(-n[0], -n[2]));
         }
         let Some(m) = m else {
-            let d = if self.climb.as_ref().is_some_and(|c| c.is_climbing) {
-                self.climb_wall_dir
-            } else {
-                None
-            };
+            let d = if self.climb.as_ref().is_some_and(|c| c.is_climbing) { self.climb_wall_dir } else { None };
             return d.map(|d| atan2(d[0], d[2]));
         };
         let (dx, dz) = (m.path.to[0] - m.path.from[0], m.path.to[2] - m.path.from[2]);
@@ -639,11 +589,7 @@ impl PlayerMotor {
             wall_normal: w.map(|w| w.normal),
             lip_y: w.and_then(|w| w.lip_y),
             flight_dir: self.pk.leap,
-            grip: if self.pk.grip.is_finite() {
-                self.pk.grip
-            } else {
-                1.0
-            },
+            grip: if self.pk.grip.is_finite() { self.pk.grip } else { 1.0 },
             vel_y: self.vel_y,
             classic: self.climb.as_ref().is_some_and(|c| c.is_climbing),
             pos: [self.pos[0] as f64, self.pos[1] as f64, self.pos[2] as f64],

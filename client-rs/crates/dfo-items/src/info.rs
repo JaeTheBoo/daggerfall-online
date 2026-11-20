@@ -4,55 +4,27 @@
 use crate::armor::{family_of_native, item_armor_value, ARMOR_CHAIN, ARMOR_CHAIN2, ARMOR_LEATHER};
 use crate::item::Item;
 use crate::js;
-use crate::weapons::{
-    weapon_material_modifier, weapon_max_damage, weapon_min_damage, HAND_WRAPS_TEMPLATE,
-};
+use crate::weapons::{weapon_material_modifier, weapon_max_damage, weapon_min_damage, HAND_WRAPS_TEMPLATE};
 use crate::{equip::Hands, ItemRules};
 
 /// `MATERIAL_NAMES`: the metals, Iron to Daedric.
-pub const MATERIAL_NAMES: [&str; 10] = [
-    "Iron",
-    "Steel",
-    "Silver",
-    "Elven",
-    "Dwarven",
-    "Mithril",
-    "Adamantium",
-    "Ebony",
-    "Orcish",
-    "Daedric",
-];
+pub const MATERIAL_NAMES: [&str; 10] =
+    ["Iron", "Steel", "Silver", "Elven", "Dwarven", "Mithril", "Adamantium", "Ebony", "Orcish", "Daedric"];
 /// `CONDITION_WORDS` (English) and the percentages each stands for at most (`CONDITION_THRESHOLDS`).
-pub const CONDITION_WORDS: [&str; 8] = [
-    "Broken",
-    "Useless",
-    "Battered",
-    "Worn",
-    "Used",
-    "Slightly Used",
-    "Almost New",
-    "New",
-];
+pub const CONDITION_WORDS: [&str; 8] =
+    ["Broken", "Useless", "Battered", "Worn", "Used", "Slightly Used", "Almost New", "New"];
 pub const CONDITION_THRESHOLDS: [f64; 8] = [1.0, 5.0, 15.0, 40.0, 60.0, 75.0, 91.0, 101.0];
 /// `ARMOR_TYPE_WORDS`, by material family.
 pub const ARMOR_TYPE_WORDS: [&str; 3] = ["Leather", "Chain", "Plate"];
 
 fn name_at(i: f64) -> &'static str {
-    js::index_of(i)
-        .and_then(|i| usize::try_from(i).ok())
-        .and_then(|i| MATERIAL_NAMES.get(i))
-        .copied()
-        .unwrap_or("")
+    js::index_of(i).and_then(|i| usize::try_from(i).ok()).and_then(|i| MATERIAL_NAMES.get(i)).copied().unwrap_or("")
 }
 
 /// `MATERIAL_NAMES[key]`: the key read as a property key, so "3" names Elven and "x" nothing.
 fn name_by_key(v: &serde_json::Value) -> &'static str {
     let key = js::value_to_string(v);
-    MATERIAL_NAMES
-        .iter()
-        .enumerate()
-        .find(|(i, _)| i.to_string() == key)
-        .map_or("", |(_, n)| *n)
+    MATERIAL_NAMES.iter().enumerate().find(|(i, _)| i.to_string() == key).map_or("", |(_, n)| *n)
 }
 
 /// `materialName(item)`: the metal's (or Leather's, or Chain's) name, empty where there is none.
@@ -109,10 +81,7 @@ impl ItemRules {
     pub fn weapon_damage_range(&self, item: &Item) -> (i64, i64) {
         let m = weapon_material_modifier(item.num_or("material", 0.0));
         let i = item.template_index();
-        (
-            weapon_min_damage(i, &self.rri) + m,
-            weapon_max_damage(i, &self.rri) + m,
-        )
+        (weapon_min_damage(i, &self.rri) + m, weapon_max_damage(i, &self.rri) + m)
     }
 
     /// `weaponDamageString(item)`: "min - max".
@@ -135,10 +104,8 @@ impl ItemRules {
 
     /// `itemDamageLine(item)`: a weapon's damage, none for ammunition and the hand wraps.
     pub fn item_damage_line(&self, item: &Item) -> Option<String> {
-        (item.in_group("Weapons")
-            && !self.is_ammunition(item)
-            && !item.is_template(HAND_WRAPS_TEMPLATE))
-        .then(|| self.weapon_damage_string(item))
+        (item.in_group("Weapons") && !self.is_ammunition(item) && !item.is_template(HAND_WRAPS_TEMPLATE))
+            .then(|| self.weapon_damage_string(item))
     }
 
     /// `itemHandsLine(item)`: "One-handed" or "Two-handed" for a weapon (`bow_left_hand` as in `item_hands`).

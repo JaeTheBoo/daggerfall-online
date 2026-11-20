@@ -151,11 +151,7 @@ pub const FIRST_MALE_ARCHIVE: i64 = 249;
 
 /// `armorArchive(gender, morphology)`.
 pub fn armor_archive(male: bool, morphology: i64) -> i64 {
-    (if male {
-        FIRST_MALE_ARCHIVE
-    } else {
-        FIRST_FEMALE_ARCHIVE
-    }) + morphology
+    (if male { FIRST_MALE_ARCHIVE } else { FIRST_FEMALE_ARCHIVE }) + morphology
 }
 
 /// `familyOfNative(m)`: 0 leather, 1 chain, 2 plate; `None` for no material.

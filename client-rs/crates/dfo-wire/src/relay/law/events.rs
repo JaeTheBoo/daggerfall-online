@@ -14,17 +14,12 @@ type Obj = Map<String, Value>;
 const GATE_KINDS: &[&str] = &["in", "hit", "spent", "site", "xhit", "ahit", "heal", "vt"];
 /// wire.js GATE_OUT_KINDS.
 const GATE_OUT_KINDS: &[&str] = &[
-    "st", "mv", "atk", "hp", "ph", "wrath", "fell", "rcpt", "no", "fed", "cx", "cxh", "cxb",
-    "stun", "ad", "amv", "aatk", "ah", "adie", "bd", "vgw", "sdh", "kn", "kr", "rj", "tithe",
-    "cpf", "cpw", "go", "cf",
+    "st", "mv", "atk", "hp", "ph", "wrath", "fell", "rcpt", "no", "fed", "cx", "cxh", "cxb", "stun", "ad", "amv",
+    "aatk", "ah", "adie", "bd", "vgw", "sdh", "kn", "kr", "rj", "tithe", "cpf", "cpw", "go", "cf",
 ];
 /// wire.js GATE_NO_WORDS.
-const GATE_NO_WORDS: &[&str] = &[
-    "the gate is closed",
-    "the gate is sealed",
-    "the gate is closing",
-    "the court is full",
-];
+const GATE_NO_WORDS: &[&str] =
+    &["the gate is closed", "the gate is sealed", "the gate is closing", "the court is full"];
 /// gate/gateCourts.js GATE_COURTS_MAX.
 const GATE_COURTS_MAX: f64 = 16.0;
 /// gate/gateMods.js GATE_FEEDS_MAX.
@@ -33,17 +28,8 @@ const GATE_FEEDS_MAX: usize = 5;
 const TITHE_RECEIPT_MAX: usize = 400;
 /// gate/gateMods.js GATE_ASPECTS' ids, GATE_TRIALS' ids, GATE_TRIALS_A_DAY.
 const GATE_ASPECTS: &[&str] = &["burning", "rime", "storm", "venom"];
-const GATE_TRIALS: &[&str] = &[
-    "colossal",
-    "unyielding",
-    "vengeful",
-    "scarring",
-    "grudge",
-    "soulhungry",
-    "favoured",
-    "echoing",
-    "legion",
-];
+const GATE_TRIALS: &[&str] =
+    &["colossal", "unyielding", "vengeful", "scarring", "grudge", "soulhungry", "favoured", "echoing", "legion"];
 const GATE_TRIALS_A_DAY: usize = 2;
 /// gate/gateMods.js GATE_PORTENTS' ids in order, GATE_PORTENTS_MAX, GATE_DIRE.
 const GATE_PORTENTS: &[&str] = &["vanguard", "sunder", "captive"];
@@ -54,9 +40,8 @@ const LANE_OPEN_MAX: f64 = 8.0;
 
 /// wire.js SIEGE_KINDS, SIEGE_OUT_KINDS, SIEGE_END_RESULTS.
 const SIEGE_KINDS: &[&str] = &["in", "blow", "cast", "ask", "yes"];
-const SIEGE_OUT_KINDS: &[&str] = &[
-    "st", "hp", "fell", "up", "back", "no", "f", "end", "ask", "bout", "bend", "lad", "won",
-];
+const SIEGE_OUT_KINDS: &[&str] =
+    &["st", "hp", "fell", "up", "back", "no", "f", "end", "ask", "bout", "bend", "lad", "won"];
 const SIEGE_END_RESULTS: &[&str] = &["attack", "defend", "tie", "forfeit", "absent"];
 /// siege/siegeRef.js SIEGE_WORK_IDS, SIEGE_WORK_TIER_MAX, SIEGE_RAMS_MAX, SIEGE_NPC_MAX, SIEGE_NPC_KINDS.length.
 const SIEGE_WORK_GATE: &str = "gh";
@@ -87,8 +72,8 @@ const OW_KINDS: &[&str] = &["sp", "dg", "gr"];
 /// wire.js SERPENT_KINDS, SERPENT_OUT_KINDS, SERPENT_NO_WORDS.
 const SERPENT_KINDS: &[&str] = &["in", "hit", "held", "esc", "wr", "site", "vt"];
 const SERPENT_OUT_KINDS: &[&str] = &[
-    "st", "sw", "dv", "atk", "hp", "ph", "coil", "ch", "cb", "cr", "cx", "mael", "fell", "gone",
-    "no", "rcpt", "bd", "at",
+    "st", "sw", "dv", "atk", "hp", "ph", "coil", "ch", "cb", "cr", "cx", "mael", "fell", "gone", "no", "rcpt", "bd",
+    "at",
 ];
 const SERPENT_NO_WORDS: &[&str] = &[
     "the serpent is gone",
@@ -100,9 +85,7 @@ const SERPENT_NO_WORDS: &[&str] = &[
 ];
 /// wire.js DRAGON_KINDS, DRAGON_OUT_KINDS, DRAGON_NO_WORDS.
 const DRAGON_KINDS: &[&str] = &["in", "hit", "ask", "vt"];
-const DRAGON_OUT_KINDS: &[&str] = &[
-    "st", "mv", "atk", "hp", "ph", "md", "fell", "gone", "no", "rcpt", "bd", "omen",
-];
+const DRAGON_OUT_KINDS: &[&str] = &["st", "mv", "atk", "hp", "ph", "md", "fell", "gone", "no", "rcpt", "bd", "omen"];
 const DRAGON_NO_WORDS: &[&str] = &["gone", "far", "full", "slain", "reload"];
 
 /// bossBlowLaw.js's bounds.
@@ -256,9 +239,7 @@ fn receipt_ok(t: &str, prefix: &str, a: (usize, usize), b: (usize, usize)) -> bo
 }
 /// A receipt on the wire: a string at most `max` long of the `^<p>\.[..]+\.[..]*$` shape.
 fn wire_receipt(v: Option<&Value>, prefix: &str, max: i64) -> bool {
-    st(v).is_some_and(|t| {
-        js_len(t) <= max as usize && receipt_ok(t, prefix, (1, usize::MAX), (0, usize::MAX))
-    })
+    st(v).is_some_and(|t| js_len(t) <= max as usize && receipt_ok(t, prefix, (1, usize::MAX), (0, usize::MAX)))
 }
 /// `^[a-z]{1,16}$` - a boss's id (wire.js GATE_BOSS_RE, SERPENT_BOSS_RE).
 fn boss_id_ok(v: Option<&Value>) -> bool {
@@ -266,9 +247,7 @@ fn boss_id_ok(v: Option<&Value>) -> bool {
 }
 /// `^[0-9a-f]{n}$`.
 fn hex_ok(t: &str, n: usize) -> bool {
-    t.len() == n
-        && t.bytes()
-            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    t.len() == n && t.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 /// `/^[A-Za-z]/`.
 fn starts_alpha(t: &str) -> bool {
@@ -285,29 +264,19 @@ fn raid_key_ok(v: Option<&Value>) -> bool {
     }
     let bay = match r.as_bytes() {
         [d] => d.is_ascii_digit(),
-        [a, b] => {
-            ((b'1'..=b'5').contains(a) && b.is_ascii_digit())
-                || (*a == b'6' && (*b == b'0' || *b == b'1'))
-        }
+        [a, b] => ((b'1'..=b'5').contains(a) && b.is_ascii_digit()) || (*a == b'6' && (*b == b'0' || *b == b'1')),
         _ => false,
     };
     if bay {
         return canon(n, 4);
     }
     let far = matches!(r.as_bytes(), [b'6', b'2'..=b'9'] | [b'7', b'0']);
-    far && n
-        .strip_prefix('-')
-        .is_some_and(|d| digits(d, 1, 8) && !d.starts_with('0'))
+    far && n.strip_prefix('-').is_some_and(|d| digits(d, 1, 8) && !d.starts_with('0'))
 }
 /// raid/raidLaw.js RAID_SIG_RE: `^\d{1,11}\.\d{1,2}\.\d\.-?\d{1,4}\.-?\d{1,4}$`.
 fn raid_sig_shape(t: &str) -> bool {
     let p: Vec<&str> = t.split('.').collect();
-    p.len() == 5
-        && digits(p[0], 1, 11)
-        && digits(p[1], 1, 2)
-        && digits(p[2], 1, 1)
-        && signed4(p[3])
-        && signed4(p[4])
+    p.len() == 5 && digits(p[0], 1, 11) && digits(p[1], 1, 2) && digits(p[2], 1, 1) && signed4(p[3]) && signed4(p[4])
 }
 /// wire.js raidSigOk.
 fn raid_sig_ok(v: Option<&Value>) -> bool {
@@ -319,10 +288,7 @@ fn raid_sha_ok(v: Option<&Value>) -> bool {
 }
 /// wire.js owWireId: OW_BAND_ID_RE or OW_RAIDER_ID_RE, `^[br]-?\d{1,4}\.-?\d{1,4}\.\d{1,9}$`.
 fn ow_wire_id(v: &Value) -> bool {
-    let Some(rest) = v
-        .as_str()
-        .and_then(|t| t.strip_prefix('b').or_else(|| t.strip_prefix('r')))
-    else {
+    let Some(rest) = v.as_str().and_then(|t| t.strip_prefix('b').or_else(|| t.strip_prefix('r'))) else {
         return false;
     };
     let p: Vec<&str> = rest.split('.').collect();
@@ -339,19 +305,14 @@ fn siege_npc_id(v: Option<&Value>) -> bool {
 /// at a time, trimmed and cut at GATE_PLACE_MAX.
 fn gate_place_wire(p: &str) -> String {
     let mut out = String::new();
-    for c in p
-        .chars()
-        .filter(|c| c.is_ascii_alphanumeric() || matches!(c, ' ' | '\'' | ',' | '-'))
-    {
+    for c in p.chars().filter(|c| c.is_ascii_alphanumeric() || matches!(c, ' ' | '\'' | ',' | '-')) {
         if !(c == ' ' && out.ends_with(' ')) {
             out.push(c);
         }
     }
     let t = out.trim_matches(' ');
     // every char left is ASCII, so a byte cut is a UTF-16 cut
-    t[..t.len().min(GATE_PLACE_MAX as usize)]
-        .trim_matches(' ')
-        .to_string()
+    t[..t.len().min(GATE_PLACE_MAX as usize)].trim_matches(' ').to_string()
 }
 /// A place a site word names: it starts with a letter and gatePlaceWire leaves it as it is.
 fn place_ok(v: Option<&Value>) -> bool {
@@ -386,10 +347,7 @@ fn gate_pixel_ok(d: Option<&Value>, px: Option<&Value>, py: Option<&Value>) -> b
 fn star_wire_ok(k: Option<&Value>, px: Option<&Value>, py: Option<&Value>) -> bool {
     integer(k).is_some_and(|k| {
         let lane = (k / STAR_STARS_MAX as f64).floor();
-        k >= 0.0
-            && k < (STAR_STARS_MAX * STAR_LANES_WIRE) as f64
-            && lane_open(lane)
-            && lane_pixel_ok(lane, px, py)
+        k >= 0.0 && k < (STAR_STARS_MAX * STAR_LANES_WIRE) as f64 && lane_open(lane) && lane_pixel_ok(lane, px, py)
     })
 }
 
@@ -420,11 +378,7 @@ fn read_boss_hand(m: &Value) -> Result<Option<Obj>, ()> {
         return Ok(None);
     }
     if !nullish(hb) {
-        return if is(hb, 1.0) && nullish(hw) && nullish(hu) {
-            Ok(Some(obj(vec![("hb", num(1.0))])))
-        } else {
-            Err(())
-        };
+        return if is(hb, 1.0) && nullish(hw) && nullish(hu) { Ok(Some(obj(vec![("hb", num(1.0))]))) } else { Err(()) };
     }
     let w = arr(hw).filter(|w| w.len() == 2).ok_or(())?;
     if !int_in(at(w, 0), 0.0, HAND_TEMPLATE_MAX) || !int_in(at(w, 1), 0.0, HAND_MATERIAL_MAX) {
@@ -454,13 +408,8 @@ fn read_boss_guns(m: &Value) -> Option<Obj> {
         })
     };
     ok(gn.iter().all(volley))?;
-    ok(gp
-        .iter()
-        .all(|x| finite(Some(x)).is_some_and(|x| x.abs() <= GUN_STAR_MAX)))?;
-    Some(obj(vec![
-        ("gn", Value::Array(gn.clone())),
-        ("gp", Value::Array(gp.clone())),
-    ]))
+    ok(gp.iter().all(|x| finite(Some(x)).is_some_and(|x| x.abs() <= GUN_STAR_MAX)))?;
+    Some(obj(vec![("gn", Value::Array(gn.clone())), ("gp", Value::Array(gp.clone()))]))
 }
 /// bossBlowLaw.js readTerms.
 fn read_terms(m: &Value, r: f64) -> Option<Obj> {
@@ -469,11 +418,7 @@ fn read_terms(m: &Value, r: f64) -> Option<Obj> {
     let spell = ["sp", "it", "rd"].iter().filter(|k| !nullish(f(k))).count();
     let gun = !nullish(f("gn")) || !nullish(f("gp"));
     if r == GUN {
-        return if swing || spell > 0 {
-            None
-        } else {
-            read_boss_guns(m)
-        };
+        return if swing || spell > 0 { None } else { read_boss_guns(m) };
     }
     if gun {
         return None;
@@ -505,8 +450,7 @@ fn read_terms(m: &Value, r: f64) -> Option<Obj> {
     }
     ok(nullish(f("sw")) || int_in(f("sw"), 0.0, BOSS_SWING_WAYS - 1.0))?;
     ok(nullish(f("oh")) || is(f("oh"), 1.0))?;
-    ok(nullish(f("tc"))
-        || st(f("tc")).is_some_and(|t| !t.is_empty() && js_len(t) <= TECHNIQUE_ID_MAX))?;
+    ok(nullish(f("tc")) || st(f("tc")).is_some_and(|t| !t.is_empty() && js_len(t) <= TECHNIQUE_ID_MAX))?;
     ok(nullish(f("tu")) || (!nullish(f("tc")) && int_in(f("tu"), 1.0, BOSS_PRESS_MAX)))?;
     let mut o = Obj::new();
     if !nullish(f("sw")) {
@@ -553,12 +497,10 @@ fn gate_in(m: &Value) -> Option<Obj> {
             return Some(o);
         }
         "spent" => {
-            return gate_number_ok(f("d"))
-                .then(|| obj(vec![("k", "spent".into()), ("d", cl(f("d")))]));
+            return gate_number_ok(f("d")).then(|| obj(vec![("k", "spent".into()), ("d", cl(f("d")))]));
         }
         "vt" => {
-            return int_in(f("v"), 0.0, BODY_WORD_MAX as f64)
-                .then(|| obj(vec![("k", "vt".into()), ("v", cl(f("v")))]));
+            return int_in(f("v"), 0.0, BODY_WORD_MAX as f64).then(|| obj(vec![("k", "vt".into()), ("v", cl(f("v")))]));
         }
         "heal" => {
             let h = arr(f("h")).filter(|h| (1..=GATE_HEAL_ROWS_MAX as usize).contains(&h.len()))?;
@@ -575,9 +517,7 @@ fn gate_in(m: &Value) -> Option<Obj> {
             return Some(obj(vec![("k", "heal".into()), ("h", Value::Array(rows))]));
         }
         "site" => {
-            ok(sint_ge(f("d"), 0.0)
-                && gate_pixel_ok(f("d"), f("px"), f("py"))
-                && place_ok(f("pl")))?;
+            ok(sint_ge(f("d"), 0.0) && gate_pixel_ok(f("d"), f("px"), f("py")) && place_ok(f("pl")))?;
             return Some(obj(vec![
                 ("k", "site".into()),
                 ("d", cl(f("d"))),
@@ -592,14 +532,7 @@ fn gate_in(m: &Value) -> Option<Obj> {
     ok(finite(f("d")).is_some_and(|d| d >= 0.0 && d <= GATE_DMG_WIRE_MAX as f64))?;
     ok(is(f("r"), 0.0) || is(f("r"), 1.0) || is(f("r"), 2.0))?;
     let named = read_boss_terms(m, num_of(f("r")))?;
-    let blow = |k: &str| {
-        obj(vec![
-            ("k", k.into()),
-            ("q", cl(f("q"))),
-            ("d", cl(f("d"))),
-            ("r", cl(f("r"))),
-        ])
-    };
+    let blow = |k: &str| obj(vec![("k", k.into()), ("q", cl(f("q"))), ("d", cl(f("d"))), ("r", cl(f("r")))]);
     match k {
         "xhit" => {
             ok(int_in(f("c"), 0.0, (GATE_CRYSTALS_MAX - 1) as f64))?;
@@ -647,9 +580,7 @@ fn le(a: Option<&Value>, b: Option<&Value>) -> bool {
     num_of(a) <= num_of(b)
 }
 fn copy_fields(m: &Value, keys: &[&str]) -> Obj {
-    keys.iter()
-        .map(|k| (k.to_string(), cl(get(m, k))))
-        .collect()
+    keys.iter().map(|k| (k.to_string(), cl(get(m, k)))).collect()
 }
 /// wire.js gateMove.
 fn gate_move(mv: &Value) -> Option<Obj> {
@@ -672,15 +603,10 @@ fn gate_atk(a: &Value) -> Option<Obj> {
     ok(a.is_object() && sint_ge(f("i"), 1.0) && int_in(f("a"), 0.0, GATE_ATK_ID_MAX as f64))?;
     ok(gate_ms(f("at")) && gate_xz(f("x")) && gate_xz(f("z")) && yaw8(f("yw")))?;
     let tg = arr(f("tg")).filter(|t| t.len() <= GATE_TARGETS_MAX as usize)?;
-    let pts = |p: &Value| {
-        p.as_array()
-            .is_some_and(|p| p.len() == 2 && gate_xz(at(p, 0)) && gate_xz(at(p, 1)))
-    };
+    let pts = |p: &Value| p.as_array().is_some_and(|p| p.len() == 2 && gate_xz(at(p, 0)) && gate_xz(at(p, 1)));
     ok(tg.iter().all(pts))?;
     if let Some(pk) = f("pk") {
-        let pk = pk
-            .as_array()
-            .filter(|pk| pk.len() == tg.len() && !pk.is_empty())?;
+        let pk = pk.as_array().filter(|pk| pk.len() == tg.len() && !pk.is_empty())?;
         ok(pk.iter().all(|x| id_ok(Some(x))))?;
     }
     let mut o = copy_fields(a, &["i", "a", "at", "x", "z", "yw"]);
@@ -688,9 +614,7 @@ fn gate_atk(a: &Value) -> Option<Obj> {
         &mut o,
         "tg",
         Value::Array(
-            tg.iter()
-                .map(|p| Value::Array(p.as_array().map(|p| p[..2].to_vec()).unwrap_or_default()))
-                .collect(),
+            tg.iter().map(|p| Value::Array(p.as_array().map(|p| p[..2].to_vec()).unwrap_or_default())).collect(),
         ),
     );
     if let Some(pk) = f("pk") {
@@ -709,16 +633,8 @@ fn gate_sd(sd: &Value) -> Option<Obj> {
     let g = |k: &str| get(fl, k);
     ok(gate_xz(g("x")) && gate_xz(g("z")) && yaw8(g("yw")) && sint_ge(g("sh"), 0.0))?;
     ok(int_in(g("ct"), 0.0, (GATE_FLOORS_MAX - 1) as f64) && ms_or_none(g("su")))?;
-    let mv = if nullish(g("mv")) {
-        Value::Null
-    } else {
-        Value::Object(gate_move(g("mv")?)?)
-    };
-    let atk = if nullish(g("atk")) {
-        Value::Null
-    } else {
-        Value::Object(gate_atk(g("atk")?)?)
-    };
+    let mv = if nullish(g("mv")) { Value::Null } else { Value::Object(gate_move(g("mv")?)?) };
+    let atk = if nullish(g("atk")) { Value::Null } else { Value::Object(gate_atk(g("atk")?)?) };
     let mut flo = copy_fields(fl, &["x", "z", "yw"]);
     put(&mut flo, "mv", mv);
     put(&mut flo, "atk", atk);
@@ -730,9 +646,7 @@ fn gate_sd(sd: &Value) -> Option<Obj> {
 /// wire.js gateCp.
 fn gate_cp(c: &Value) -> Option<Value> {
     let a = c.as_array().filter(|a| a.len() == 5)?;
-    ok(ms_or_none(at(a, 0))
-        && int_in(at(a, 1), 0.0, GATE_HOST_MAX as f64)
-        && ms_or_none(at(a, 2)))?;
+    ok(ms_or_none(at(a, 0)) && int_in(at(a, 1), 0.0, GATE_HOST_MAX as f64) && ms_or_none(at(a, 2)))?;
     ok(sint_ge(at(a, 3), 0.0) && ms_or_none(at(a, 4)))?;
     Some(c.clone())
 }
@@ -770,10 +684,7 @@ fn gate_cx(cx: &Value, with_hp: bool) -> Option<Obj> {
 fn gate_chart_row(r: &Value) -> Option<Obj> {
     let f = |k: &str| get(r, k);
     let d = f("d");
-    ok(r.is_object()
-        && st(f("n")).is_some()
-        && int_in(f("l"), 1.0, GATE_LV_WIRE_MAX as f64)
-        && gate_hp(d))?;
+    ok(r.is_object() && st(f("n")).is_some() && int_in(f("l"), 1.0, GATE_LV_WIRE_MAX as f64) && gate_hp(d))?;
     ok(gate_hp(f("x")) && le(f("x"), d) && int_in(f("h"), 0.0, GATE_CHART_COUNT_MAX as f64))?;
     ok(gate_hp(f("b")) && le(f("b"), d) && int_in(f("f"), 0.0, GATE_CHART_COUNT_MAX as f64))?;
     ok(f("a").is_none() || (gate_hp(f("a")) && le(f("a"), d)))?;
@@ -789,9 +700,7 @@ fn gate_chart_row(r: &Value) -> Option<Obj> {
 }
 /// wire.js gateChart.
 fn gate_chart(dm: &Value) -> Option<Value> {
-    let a = dm
-        .as_array()
-        .filter(|a| a.len() <= GATE_CHART_MAX as usize)?;
+    let a = dm.as_array().filter(|a| a.len() <= GATE_CHART_MAX as usize)?;
     let mut rows: Vec<Value> = Vec::new();
     let mut last = f64::INFINITY;
     for r in a {
@@ -837,19 +746,10 @@ fn gate_host_state(lg: Option<&Value>) -> Option<Value> {
 /// wire.js gateFell.
 fn gate_fell(x: &Value) -> Option<Obj> {
     let f = |k: &str| get(x, k);
-    ok(x.is_object()
-        && gate_ms(f("at"))
-        && sint(f("n")).is_some_and(|n| (0.0..=4096.0).contains(&n)))?;
-    let dm = if nullish(f("dm")) {
-        None
-    } else {
-        gate_chart(f("dm")?)
-    };
-    let mut o = obj(vec![
-        ("at", cl(f("at"))),
-        ("top", names(f("top"), GATE_TOP_MAX as usize, false)),
-        ("n", cl(f("n"))),
-    ]);
+    ok(x.is_object() && gate_ms(f("at")) && sint(f("n")).is_some_and(|n| (0.0..=4096.0).contains(&n)))?;
+    let dm = if nullish(f("dm")) { None } else { gate_chart(f("dm")?) };
+    let mut o =
+        obj(vec![("at", cl(f("at"))), ("top", names(f("top"), GATE_TOP_MAX as usize, false)), ("n", cl(f("n")))]);
     if let Some(dm) = dm {
         put(&mut o, "dm", dm);
     }
@@ -860,17 +760,9 @@ fn valid_gate_mods(md: Option<&Value>) -> Result<Value, ()> {
     if nullish(md) {
         return Ok(Value::Null);
     }
-    let a = arr(md)
-        .filter(|a| a.len() <= GATE_TRIALS_A_DAY + 1)
-        .ok_or(())?;
-    let known = |x: &Value| {
-        x.as_str()
-            .is_some_and(|s| GATE_ASPECTS.contains(&s) || GATE_TRIALS.contains(&s))
-    };
-    let aspects = a
-        .iter()
-        .filter(|x| x.as_str().is_some_and(|s| GATE_ASPECTS.contains(&s)))
-        .count();
+    let a = arr(md).filter(|a| a.len() <= GATE_TRIALS_A_DAY + 1).ok_or(())?;
+    let known = |x: &Value| x.as_str().is_some_and(|s| GATE_ASPECTS.contains(&s) || GATE_TRIALS.contains(&s));
+    let aspects = a.iter().filter(|x| x.as_str().is_some_and(|s| GATE_ASPECTS.contains(&s))).count();
     if !a.iter().all(known) || aspects > 1 {
         return Err(());
     }
@@ -881,29 +773,17 @@ fn valid_gate_portents(pt: Option<&Value>) -> Result<Option<Value>, ()> {
     if nullish(pt) {
         return Ok(None);
     }
-    let a = arr(pt)
-        .filter(|a| (1..=GATE_PORTENTS_MAX).contains(&a.len()))
-        .ok_or(())?;
-    let ids: Vec<&str> = a
-        .iter()
-        .filter_map(Value::as_str)
-        .filter(|s| GATE_PORTENTS.contains(s))
-        .collect();
+    let a = arr(pt).filter(|a| (1..=GATE_PORTENTS_MAX).contains(&a.len())).ok_or(())?;
+    let ids: Vec<&str> = a.iter().filter_map(Value::as_str).filter(|s| GATE_PORTENTS.contains(s)).collect();
     let unique = ids.iter().enumerate().all(|(i, s)| !ids[..i].contains(s));
     if ids.len() != a.len() || !unique {
         return Err(());
     }
-    let ordered: Vec<&str> = GATE_PORTENTS
-        .iter()
-        .copied()
-        .filter(|p| ids.contains(p))
-        .collect();
+    let ordered: Vec<&str> = GATE_PORTENTS.iter().copied().filter(|p| ids.contains(p)).collect();
     if ordered.len() == 2 && ordered[..] != GATE_DIRE[..] {
         return Err(());
     }
-    Ok(Some(Value::Array(
-        ordered.into_iter().map(Value::from).collect(),
-    )))
+    Ok(Some(Value::Array(ordered.into_iter().map(Value::from).collect())))
 }
 
 /// `validGateOut` (src/net/wire.js validGateOut): a room's gate frame, projected for the client.
@@ -935,24 +815,17 @@ fn gate_out(m: &Value) -> Option<Obj> {
             Some(with_b(merge(obj(vec![("k", "atk".into())]), a)))
         }
         "hp" => (gate_hp(f("h")) && gate_hp(f("m")) && le(f("h"), f("m"))).then(|| kv(&["h", "m"])),
-        "ph" => (int_in(f("n"), 2.0, 3.0) && gate_ms(f("until")) && b_ok)
-            .then(|| with_b(kv(&["n", "until"]))),
+        "ph" => (int_in(f("n"), 2.0, 3.0) && gate_ms(f("until")) && b_ok).then(|| with_b(kv(&["n", "until"]))),
         "sdh" => {
             let m_hp = num_of(f("m"));
-            (gate_halves(f("h"), gate_hp)
-                && gate_hp(f("m"))
-                && gate_halves(f("h"), |h| num_of(h) <= m_hp))
-            .then(|| kv(&["h", "m"]))
+            (gate_halves(f("h"), gate_hp) && gate_hp(f("m")) && gate_halves(f("h"), |h| num_of(h) <= m_hp))
+                .then(|| kv(&["h", "m"]))
         }
         "kn" => (gate_half(f("b")) && gate_ms(f("at"))).then(|| kv(&["b", "at"])),
-        "kr" => (gate_half(f("b")) && gate_hp(f("h")) && gate_ms(f("at")))
-            .then(|| kv(&["b", "h", "at"])),
+        "kr" => (gate_half(f("b")) && gate_hp(f("h")) && gate_ms(f("at"))).then(|| kv(&["b", "h", "at"])),
         "rj" | "cpf" | "wrath" => gate_ms(f("at")).then(|| kv(&["at"])),
         "tithe" => {
-            ok(
-                sint(f("c")).is_some_and(|c| (0.0..=4_294_967_295.0).contains(&c))
-                    && gate_ms(f("at")),
-            )?;
+            ok(sint(f("c")).is_some_and(|c| (0.0..=4_294_967_295.0).contains(&c)) && gate_ms(f("at")))?;
             let mut o = kv(&["c", "at"]);
             if st(f("r")).is_some_and(|r| !r.is_empty() && js_len(r) <= TITHE_RECEIPT_MAX) {
                 put(&mut o, "r", cl(f("r")));
@@ -973,8 +846,7 @@ fn gate_out(m: &Value) -> Option<Obj> {
             }
             Some(o)
         }
-        "go" => (sint_ge(f("d"), 0.0) && int_in(f("c"), 0.0, GATE_COURTS_MAX - 1.0))
-            .then(|| kv(&["d", "c"])),
+        "go" => (sint_ge(f("d"), 0.0) && int_in(f("c"), 0.0, GATE_COURTS_MAX - 1.0)).then(|| kv(&["d", "c"])),
         "cf" => {
             let fell = gate_fell(m)?;
             ok(sint_ge(f("d"), 0.0) && int_in(f("c"), 0.0, GATE_COURTS_MAX - 1.0))?;
@@ -987,14 +859,11 @@ fn gate_out(m: &Value) -> Option<Obj> {
             Some(o)
         }
         "rcpt" => wire_receipt(f("r"), "r1.", GATE_RECEIPT_MAX).then(|| kv(&["r"])),
-        "no" => st(f("m"))
-            .is_some_and(|w| GATE_NO_WORDS.contains(&w))
-            .then(|| kv(&["m"])),
+        "no" => st(f("m")).is_some_and(|w| GATE_NO_WORDS.contains(&w)).then(|| kv(&["m"])),
         "cx" => gate_cx(m, false).map(|cx| merge(obj(vec![("k", "cx".into())]), cx)),
         "cxh" => {
             let h = arr(f("h")).filter(|h| (1..=GATE_CRYSTALS_MAX as usize).contains(&h.len()));
-            (sint_ge(f("i"), 1.0) && h.is_some_and(|h| h.iter().all(|x| gate_hp(Some(x)))))
-                .then(|| kv(&["i", "h"]))
+            (sint_ge(f("i"), 1.0) && h.is_some_and(|h| h.iter().all(|x| gate_hp(Some(x))))).then(|| kv(&["i", "h"]))
         }
         "cxb" => {
             ok(sint_ge(f("i"), 1.0) && int_in(f("c"), 0.0, (GATE_CRYSTALS_MAX - 1) as f64))?;
@@ -1020,11 +889,7 @@ fn gate_out(m: &Value) -> Option<Obj> {
             ok(ns.iter().all(Value::is_string))?;
             ok(gate_hp(f("h")) && gate_hp(f("m")) && le(f("h"), f("m")) && gate_ms(f("at")))?;
             let mut o = kv(&["h", "m", "at"]);
-            put(
-                &mut o,
-                "ns",
-                Value::Array(ns.iter().map(sanitize).collect()),
-            );
+            put(&mut o, "ns", Value::Array(ns.iter().map(sanitize).collect()));
             Some(order(o, &["k", "ns"]))
         }
         "ad" => {
@@ -1033,9 +898,7 @@ fn gate_out(m: &Value) -> Option<Obj> {
                 |t| t.len() == 3 && host_id(at(t, 0)) && gate_xz(at(t, 1)) && gate_xz(at(t, 2)),
                 1,
             )?;
-            ok(int_in(f("w"), 0.0, (GATE_HOST_KINDS - 1) as f64)
-                && gate_hp(f("m"))
-                && num_of(f("m")) >= 1.0)?;
+            ok(int_in(f("w"), 0.0, (GATE_HOST_KINDS - 1) as f64) && gate_hp(f("m")) && num_of(f("m")) >= 1.0)?;
             ok(gate_ms(f("at")))?;
             let mut o = kv(&["w", "m", "at"]);
             put(&mut o, "a", a);
@@ -1053,11 +916,7 @@ fn gate_out(m: &Value) -> Option<Obj> {
         }
         "aatk" => {
             let each = |t: &[Value]| {
-                t.len() == 4
-                    && host_id(at(t, 0))
-                    && gate_ms(at(t, 1))
-                    && gate_xz(at(t, 2))
-                    && gate_xz(at(t, 3))
+                t.len() == 4 && host_id(at(t, 0)) && gate_ms(at(t, 1)) && gate_xz(at(t, 2)) && gate_xz(at(t, 3))
             };
             gate_host_list(f("a"), each, 1).map(|a| obj(vec![("k", "aatk".into()), ("a", a)]))
         }
@@ -1088,11 +947,7 @@ fn gate_state(m: &Value) -> Option<Obj> {
     let f = |key: &str| get(m, key);
     ok(sint_ge(f("d"), 0.0) && boss_id_ok(f("b")))?;
     ok(int_in(f("ph"), 1.0, 3.0) && gate_hp(f("h")) && gate_hp(f("m")) && le(f("h"), f("m")))?;
-    ok(gate_xz(f("x"))
-        && gate_xz(f("z"))
-        && yaw8(f("yw"))
-        && sint_ge(f("sh"), 0.0)
-        && gate_ms(f("wr")))?;
+    ok(gate_xz(f("x")) && gate_xz(f("z")) && yaw8(f("yw")) && sint_ge(f("sh"), 0.0) && gate_ms(f("wr")))?;
     ok(sint(f("n")).is_some_and(|n| (0.0..=4096.0).contains(&n)))?;
     let opt = |key: &str, read: &dyn Fn(&Value) -> Option<Obj>| -> Option<Value> {
         match f(key) {
@@ -1111,11 +966,7 @@ fn gate_state(m: &Value) -> Option<Obj> {
     ok(nullish(f("ct")) || int_in(f("ct"), 0.0, (GATE_FLOORS_MAX - 1) as f64))?;
     ok(nullish(f("su")) || ms_or_none(f("su")))?;
     ok(nullish(f("rk")) || ms_or_none(f("rk")))?;
-    let lg = if nullish(f("lg")) {
-        None
-    } else {
-        Some(gate_host_state(f("lg"))?)
-    };
+    let lg = if nullish(f("lg")) { None } else { Some(gate_host_state(f("lg"))?) };
     ok(nullish(f("op")) || ms_or_none(f("op")))?;
     let vg = if nullish(f("vg")) {
         None
@@ -1124,16 +975,8 @@ fn gate_state(m: &Value) -> Option<Obj> {
         ok(gate_vg(at(a, 0), at(a, 1)))?;
         Some(Value::Array(a.clone()))
     };
-    let sd = if nullish(f("sd")) {
-        None
-    } else {
-        Some(Value::Object(gate_sd(f("sd")?)?))
-    };
-    let cp = if nullish(f("cp")) {
-        None
-    } else {
-        Some(gate_cp(f("cp")?)?)
-    };
+    let sd = if nullish(f("sd")) { None } else { Some(Value::Object(gate_sd(f("sd")?)?)) };
+    let cp = if nullish(f("cp")) { None } else { Some(gate_cp(f("cp")?)?) };
     // `x ?? d`: the field where it is a value, the default where it is undefined or null
     let or = |key: &str, d: Value| if nullish(f(key)) { d } else { cl(f(key)) };
     let mut o = obj(vec![("k", "st".into())]);
@@ -1258,10 +1101,8 @@ fn siege_out(m: &Value) -> Option<Obj> {
         "hp" => (siege_body(f("id")) && siege_hp(f("h")) && siege_hp(f("m")) && le(f("h"), f("m")))
             .then(|| kv(&["id", "h", "m"])),
         // one of the relay's own felled by a fighter, or a fighter felled by one of them - never one by another
-        "fell" => {
-            (siege_body(f("id")) && siege_body(f("by")) && (id_ok(f("id")) || id_ok(f("by"))))
-                .then(|| kv(&["id", "by"]))
-        }
+        "fell" => (siege_body(f("id")) && siege_body(f("by")) && (id_ok(f("id")) || id_ok(f("by"))))
+            .then(|| kv(&["id", "by"])),
         "up" => {
             ok(id_ok(f("id")))?;
             let Some(p) = f("p") else {
@@ -1277,14 +1118,11 @@ fn siege_out(m: &Value) -> Option<Obj> {
             let p = super::core::valid_pose(f("p").unwrap_or(&Value::Null));
             truthy(&p).then(|| obj(vec![("k", "back".into()), ("p", p)]))
         }
-        "no" => st(f("m"))
-            .is_some_and(|t| (1..=120).contains(&js_len(t)))
-            .then(|| kv(&["m"])),
+        "no" => st(f("m")).is_some_and(|t| (1..=120).contains(&js_len(t))).then(|| kv(&["m"])),
         "f" => siege_field(m),
         "end" => {
             ok(st(f("r")).is_some_and(|r| SIEGE_END_RESULTS.contains(&r)) && flag(f("a")))?;
-            ok(f("rc").is_none()
-                || st(f("rc")).is_some_and(|t| receipt_ok(t, "s1.", (1, 380), (0, 128))))?;
+            ok(f("rc").is_none() || st(f("rc")).is_some_and(|t| receipt_ok(t, "s1.", (1, 380), (0, 128))))?;
             let mut o = kv(&["r", "a"]);
             if f("rc").is_some() {
                 put(&mut o, "rc", cl(f("rc")));
@@ -1294,9 +1132,7 @@ fn siege_out(m: &Value) -> Option<Obj> {
         "ask" => id_ok(f("id")).then(|| kv(&["id"])),
         "bout" => {
             ok(id_ok(f("a")) && id_ok(f("b")) && f("a") != f("b") && int_in(f("n"), 1.0, 1e9))?;
-            ok(sint(f("s")).is_some()
-                && sint(f("e")).is_some()
-                && num_of(f("e")) > num_of(f("s")))?;
+            ok(sint(f("s")).is_some() && sint(f("e")).is_some() && num_of(f("e")) > num_of(f("s")))?;
             Some(kv(&["a", "b", "n", "s", "e"]))
         }
         "bend" => {
@@ -1321,9 +1157,7 @@ fn siege_out(m: &Value) -> Option<Obj> {
             };
             l.iter().all(row).then(|| kv(&["l"]))
         }
-        "won" => st(f("rc"))
-            .is_some_and(|t| receipt_ok(t, "t1.", (1, 380), (0, 128)))
-            .then(|| kv(&["rc"])),
+        "won" => st(f("rc")).is_some_and(|t| receipt_ok(t, "t1.", (1, 380), (0, 128))).then(|| kv(&["rc"])),
         _ => None,
     }
 }
@@ -1333,19 +1167,10 @@ fn siege_field(m: &Value) -> Option<Obj> {
     let revolt = is(f("v"), 1.0);
     ok(f("v").is_none() || revolt)?;
     // a revolt's field has no banner; every other battle's three or four
-    let b = arr(f("b")).filter(|b| {
-        if revolt {
-            b.is_empty()
-        } else {
-            (3..=4).contains(&b.len())
-        }
-    })?;
+    let b = arr(f("b")).filter(|b| if revolt { b.is_empty() } else { (3..=4).contains(&b.len()) })?;
     let banner = |x: &Value| {
         x.as_array().is_some_and(|x| {
-            x.len() == 3
-                && siege_code(at(x, 0))
-                && int_in(at(x, 1), 0.0, 20.0)
-                && siege_code(at(x, 2))
+            x.len() == 3 && siege_code(at(x, 0)) && int_in(at(x, 1), 0.0, 20.0) && siege_code(at(x, 2))
         })
     };
     ok(b.iter().all(banner))?;
@@ -1354,20 +1179,15 @@ fn siege_field(m: &Value) -> Option<Obj> {
         && sint(f("e")).is_some()
         && num_of(f("e")) > num_of(f("s")))?;
     let n = arr(f("n")).filter(|n| n.len() == 3)?;
-    ok(n.iter()
-        .all(|v| int_in(Some(v), 0.0, SIEGE_ROOM_MAX as f64)))?;
+    ok(n.iter().all(|v| int_in(Some(v), 0.0, SIEGE_ROOM_MAX as f64)))?;
     let (gate_max, ram_max) = (SIEGE_GATE_VITALITY_MAX, SIEGE_RAM_VITALITY_MAX);
     if let Some(g) = f("g") {
         let g = g.as_array().filter(|g| g.len() == 2)?;
-        ok(int_in(at(g, 0), 0.0, gate_max)
-            && int_in(at(g, 1), 1.0, gate_max)
-            && le(at(g, 0), at(g, 1)))?;
+        ok(int_in(at(g, 0), 0.0, gate_max) && int_in(at(g, 1), 1.0, gate_max) && le(at(g, 0), at(g, 1)))?;
     }
     if let Some(r) = f("r") {
         let r = r.as_array().filter(|r| r.len() == 4)?;
-        ok(int_in(at(r, 0), 0.0, ram_max)
-            && int_in(at(r, 1), 0.0, ram_max)
-            && le(at(r, 0), at(r, 1)))?;
+        ok(int_in(at(r, 0), 0.0, ram_max) && int_in(at(r, 1), 0.0, ram_max) && le(at(r, 0), at(r, 1)))?;
         ok(int_in(at(r, 2), 0.0, 10.0) && int_in(at(r, 3), 0.0, SIEGE_RAMS_MAX))?;
     }
     ok(f("w").is_none() || int_in(f("w"), 1.0, SIEGE_WORK_TIER_MAX))?;
@@ -1377,9 +1197,7 @@ fn siege_field(m: &Value) -> Option<Obj> {
         let mut ids: Vec<&Value> = Vec::new();
         for r in np {
             let r = r.as_array().filter(|r| r.len() == 10)?;
-            ok(siege_npc_id(at(r, 0))
-                && !ids.contains(&&r[0])
-                && int_in(at(r, 1), 1.0, SIEGE_NPC_KINDS_LEN - 1.0))?;
+            ok(siege_npc_id(at(r, 0)) && !ids.contains(&&r[0]) && int_in(at(r, 1), 1.0, SIEGE_NPC_KINDS_LEN - 1.0))?;
             let xz = SIEGE_NPC_XZ_MAX as f64;
             ok(siege_hp(at(r, 2)) && int_in(at(r, 3), 1.0, 1000.0) && le(at(r, 2), at(r, 3)))?;
             ok((4..8).all(|i| int_in(at(r, i), -xz, xz)))?;
@@ -1428,9 +1246,7 @@ fn raid_in(m: &Value) -> Option<Obj> {
     let f = |key: &str| get(m, key);
     ok(raid_key_ok(f("key")) && sint_ge(f("st"), 0.0))?;
     ok(int_in(f("tg"), RAID_TARGET_MIN, RAID_TARGET_MAX) && int_in(f("ty"), 0.0, RAID_TYPES - 1.0))?;
-    ok(world_pixel_ok(f("px"))
-        && world_pixel_ok(f("py"))
-        && int_in(f("n"), 0.0, RAID_WORD_KILLS_MAX))?;
+    ok(world_pixel_ok(f("px")) && world_pixel_ok(f("py")) && int_in(f("n"), 0.0, RAID_WORD_KILLS_MAX))?;
     ok(f("s").is_none() || flag(f("s")))?;
     let mut o = obj(vec![("k", "w".into())]);
     o.extend(copy_fields(m, &["key", "st", "tg", "ty", "px", "py", "n"]));
@@ -1455,9 +1271,7 @@ fn raid_out(m: &Value) -> Option<Obj> {
             ok(raid_key_ok(f("key"))
                 && int_in(f("tg"), RAID_TARGET_MIN, RAID_TARGET_MAX)
                 && int_in(f("n"), 0.0, num_of(f("tg"))))?;
-            ok(sint_ge(f("st"), 0.0)
-                && (is(f("c"), 0.0) || raid_ms(f("c")))
-                && raid_sig_ok(f("g")))?;
+            ok(sint_ge(f("st"), 0.0) && (is(f("c"), 0.0) || raid_ms(f("c"))) && raid_sig_ok(f("g")))?;
             Some(kv(&["key", "n", "tg", "st", "c", "g"]))
         }
         "cl" => {
@@ -1474,18 +1288,10 @@ fn raid_out(m: &Value) -> Option<Obj> {
             let l = arr(f("l"))?;
             let good = |e: &&Value| {
                 e.as_array().is_some_and(|e| {
-                    e.len() == 3
-                        && raid_key_ok(at(e, 0))
-                        && raid_ms(at(e, 1))
-                        && raid_sig_ok(at(e, 2))
+                    e.len() == 3 && raid_key_ok(at(e, 0)) && raid_ms(at(e, 1)) && raid_sig_ok(at(e, 2))
                 })
             };
-            let kept: Vec<Value> = l
-                .iter()
-                .filter(good)
-                .take(RAID_CLEANS_MAX as usize)
-                .cloned()
-                .collect();
+            let kept: Vec<Value> = l.iter().filter(good).take(RAID_CLEANS_MAX as usize).cloned().collect();
             Some(obj(vec![("k", "cls".into()), ("l", Value::Array(kept))]))
         }
         "tw" => raid_sha_ok(f("h")).then(|| kv(&["h"])),
@@ -1500,24 +1306,12 @@ pub fn valid_rite_in(v: &Value) -> Value {
     let f = |key: &str| get(v, key);
     let c = f("c").unwrap_or(&Value::Null);
     let c_ok = f("c").is_none() || flag(Some(c));
-    let good = sint_ge(f("d"), 0.0)
-        && gate_pixel_ok(f("d"), f("px"), f("py"))
-        && flag(f("s"))
-        && flag(f("f"))
-        && c_ok;
+    let good = sint_ge(f("d"), 0.0) && gate_pixel_ok(f("d"), f("px"), f("py")) && flag(f("s")) && flag(f("f")) && c_ok;
     if !good {
         return Value::Null;
     }
     let mut o = copy_fields(v, &["d", "px", "py", "s", "f"]);
-    put(
-        &mut o,
-        "c",
-        if f("c").is_none() {
-            num(0.0)
-        } else {
-            c.clone()
-        },
-    );
+    put(&mut o, "c", if f("c").is_none() { num(0.0) } else { c.clone() });
     Value::Object(o)
 }
 
@@ -1528,28 +1322,15 @@ pub fn valid_rite_out(v: &Value) -> Value {
 fn rite_out(m: &Value) -> Option<Obj> {
     let k = kind(m, &["br", "cl"])?;
     let f = |key: &str| get(m, key);
-    ok(sint_ge(f("d"), 0.0)
-        && gate_pixel_ok(f("d"), f("px"), f("py"))
-        && sint(f("at")).is_some_and(|a| a > 0.0))?;
-    let mut o = merge(
-        obj(vec![("k", k.into())]),
-        copy_fields(m, &["d", "px", "py", "at"]),
-    );
+    ok(sint_ge(f("d"), 0.0) && gate_pixel_ok(f("d"), f("px"), f("py")) && sint(f("at")).is_some_and(|a| a > 0.0))?;
+    let mut o = merge(obj(vec![("k", k.into())]), copy_fields(m, &["d", "px", "py", "at"]));
     if k == "cl" {
         return Some(o);
     }
     // junk never hides a name
     let by = names(f("by"), RITE_BY_MAX as usize, true);
     let len = by.as_array().map_or(0, Vec::len) as f64;
-    put(
-        &mut o,
-        "n",
-        if int_in(f("n"), len, RITE_COUNT_MAX as f64) {
-            cl(f("n"))
-        } else {
-            num(len)
-        },
-    );
+    put(&mut o, "n", if int_in(f("n"), len, RITE_COUNT_MAX as f64) { cl(f("n")) } else { num(len) });
     put(&mut o, "by", by);
     Some(order(o, &["k", "d", "px", "py", "at", "by", "n"]))
 }
@@ -1577,12 +1358,7 @@ pub fn valid_star_in(v: &Value) -> Value {
         && int_in(f("wc"), 0.0, STAR_WAVES_MAX as f64)
         && int_in(f("hb"), 0.0, STAR_BLOWS_MAX as f64);
     if good {
-        Value::Object(copy_fields(
-            v,
-            &[
-                "n", "k", "px", "py", "lv", "s", "o", "kw", "kn", "wc", "hb", "mf",
-            ],
-        ))
+        Value::Object(copy_fields(v, &["n", "k", "px", "py", "lv", "s", "o", "kw", "kn", "wc", "hb", "mf"]))
     } else {
         Value::Null
     }
@@ -1609,12 +1385,7 @@ fn star_out(m: &Value) -> Option<Obj> {
                     && sint(at(e, 4)).is_some_and(|x| x > 0.0)
             })
         };
-        let kept: Vec<Value> = l
-            .iter()
-            .take(STAR_HELD_MAX as usize)
-            .filter(held)
-            .cloned()
-            .collect();
+        let kept: Vec<Value> = l.iter().take(STAR_HELD_MAX as usize).filter(held).cloned().collect();
         return Some(obj(vec![("k", "hds".into()), ("l", Value::Array(kept))]));
     }
     ok(night_ok(f("n")) && star_wire_ok(f("s"), f("px"), f("py")))?;
@@ -1623,15 +1394,7 @@ fn star_out(m: &Value) -> Option<Obj> {
         let top = names(f("top"), STAR_TOP_WIRE_MAX as usize, true);
         let len = top.as_array().map_or(0, Vec::len) as f64;
         let mut o = kv(&["n", "s", "px", "py", "at"]);
-        put(
-            &mut o,
-            "c",
-            if int_in(f("c"), len, STAR_COUNT_MAX as f64) {
-                cl(f("c"))
-            } else {
-                num(len)
-            },
-        );
+        put(&mut o, "c", if int_in(f("c"), len, STAR_COUNT_MAX as f64) { cl(f("c")) } else { num(len) });
         put(&mut o, "top", top);
         return Some(order(o, &["k", "n", "s", "px", "py", "at", "top", "c"]));
     }
@@ -1640,36 +1403,15 @@ fn star_out(m: &Value) -> Option<Obj> {
         && i("w", 0.0, STAR_WAVES_MAX)
         && i("wz", 0.0, STAR_WAVE_SIZE_MAX)
         && i("kn", 0.0, STAR_KILLS_MAX))?;
-    ok(sint_ge(f("wl"), -1.0)
-        && i("lt", 0.0, STAR_LIGHT_MAX)
-        && i("nd", 0.0, STAR_COUNT_MAX)
-        && i("b", 1.0, 3))?;
-    ok(flag(f("ow"))
-        && i("hc", 0.0, STAR_BLOWS_MAX)
-        && ms_ok(f("hd"))
-        && ms_ok(f("lo"))
-        && i("why", 0.0, 2))?;
+    ok(sint_ge(f("wl"), -1.0) && i("lt", 0.0, STAR_LIGHT_MAX) && i("nd", 0.0, STAR_COUNT_MAX) && i("b", 1.0, 3))?;
+    ok(flag(f("ow")) && i("hc", 0.0, STAR_BLOWS_MAX) && ms_ok(f("hd")) && ms_ok(f("lo")) && i("why", 0.0, 2))?;
     ok(f("hm").is_none() || i("hm", 0.0, STAR_BLOWS_MAX))?;
     // a wave past an older client's, said whole
     ok(f("wx").is_none()
         || (is(f("wz"), STAR_WAVE_SIZE_OLD_MAX as f64)
-            && i(
-                "wx",
-                (STAR_WAVE_SIZE_OLD_MAX + 1) as f64,
-                STAR_WAVE_SIZE_MAX,
-            )))?;
-    let mut o = kv(&[
-        "n", "s", "px", "py", "p", "w", "kn", "wl", "lt", "nd", "b", "ow", "hc", "hd", "lo", "why",
-    ]);
-    put(
-        &mut o,
-        "wz",
-        if nullish(f("wx")) {
-            cl(f("wz"))
-        } else {
-            cl(f("wx"))
-        },
-    );
+            && i("wx", (STAR_WAVE_SIZE_OLD_MAX + 1) as f64, STAR_WAVE_SIZE_MAX)))?;
+    let mut o = kv(&["n", "s", "px", "py", "p", "w", "kn", "wl", "lt", "nd", "b", "ow", "hc", "hd", "lo", "why"]);
+    put(&mut o, "wz", if nullish(f("wx")) { cl(f("wz")) } else { cl(f("wx")) });
     if f("hm").is_some() {
         put(&mut o, "hm", cl(f("hm")));
     }
@@ -1693,16 +1435,12 @@ fn ow_grave_out(r: &Value) -> Option<Value> {
     ok(finite(at(r, 3)).is_some_and(|x| x >= 0.0))?;
     ok(st(at(r, 4)).is_some_and(|a| (1..=OW_GRAVE_ACCT_MAX as usize).contains(&js_len(a))))?;
     ok(st(at(r, 5)).is_some_and(|n| js_len(n) <= NAME_MAX as usize))?;
-    Some(Value::Array(
-        g.into_iter().chain(r[3..].iter().cloned()).collect(),
-    ))
+    Some(Value::Array(g.into_iter().chain(r[3..].iter().cloned()).collect()))
 }
 /// wire.js owWireRow.
 fn ow_wire_row(r: &Value) -> Option<Value> {
     let a = r.as_array().filter(|a| a.len() == 3 || a.len() == 4)?;
-    ok(world_pixel_ok(at(a, 0))
-        && world_pixel_ok(at(a, 1))
-        && finite(at(a, 2)).is_some_and(|s| s >= 0.0))?;
+    ok(world_pixel_ok(at(a, 0)) && world_pixel_ok(at(a, 1)) && finite(at(a, 2)).is_some_and(|s| s >= 0.0))?;
     if a.len() == 3 || a[3].is_null() {
         return Some(Value::Array(a[..3].to_vec()));
     }
@@ -1727,16 +1465,11 @@ pub fn valid_ow_in(v: &Value) -> Value {
 fn ow_in(m: &Value) -> Option<Obj> {
     let k = kind(m, OW_KINDS)?;
     if k == "sp" {
-        let ids =
-            arr(get(m, "ids")).filter(|a| (1..=OW_WORD_IDS_MAX as usize).contains(&a.len()))?;
+        let ids = arr(get(m, "ids")).filter(|a| (1..=OW_WORD_IDS_MAX as usize).contains(&a.len()))?;
         ok(ids.iter().all(ow_wire_id))?;
-        return Some(obj(vec![
-            ("k", "sp".into()),
-            ("ids", Value::Array(once(ids.iter().cloned()))),
-        ]));
+        return Some(obj(vec![("k", "sp".into()), ("ids", Value::Array(once(ids.iter().cloned())))]));
     }
-    let rows =
-        arr(get(m, "rows")).filter(|a| (1..=OW_WORD_ROWS_MAX as usize).contains(&a.len()))?;
+    let rows = arr(get(m, "rows")).filter(|a| (1..=OW_WORD_ROWS_MAX as usize).contains(&a.len()))?;
     if k == "gr" {
         // each stone once: a Map keyed by the row's numbers keeps the first place and the last row
         let mut kept: Vec<(Vec<f64>, Value)> = Vec::new();
@@ -1748,13 +1481,7 @@ fn ow_in(m: &Value) -> Option<Obj> {
                 None => kept.push((key, Value::Array(g))),
             }
         }
-        return Some(obj(vec![
-            ("k", "gr".into()),
-            (
-                "rows",
-                Value::Array(kept.into_iter().map(|(_, g)| g).collect()),
-            ),
-        ]));
+        return Some(obj(vec![("k", "gr".into()), ("rows", Value::Array(kept.into_iter().map(|(_, g)| g).collect()))]));
     }
     let rows: Option<Vec<Value>> = rows.iter().map(ow_wire_row).collect();
     Some(obj(vec![("k", "dg".into()), ("rows", Value::Array(rows?))]))
@@ -1768,33 +1495,13 @@ fn ow_out(m: &Value) -> Option<Obj> {
     let k = kind(m, OW_KINDS)?;
     let (key, list): (&str, Vec<Value>) = if k == "sp" {
         let ids = arr(get(m, "ids"))?;
-        (
-            "ids",
-            once(
-                ids.iter()
-                    .take(OW_CELL_SPENT_MAX as usize)
-                    .filter(|v| ow_wire_id(v))
-                    .cloned(),
-            ),
-        )
+        ("ids", once(ids.iter().take(OW_CELL_SPENT_MAX as usize).filter(|v| ow_wire_id(v)).cloned()))
     } else {
         let rows = arr(get(m, "rows"))?;
         if k == "gr" {
-            (
-                "rows",
-                rows.iter()
-                    .take(OW_CELL_GRAVES_MAX as usize)
-                    .filter_map(ow_grave_out)
-                    .collect(),
-            )
+            ("rows", rows.iter().take(OW_CELL_GRAVES_MAX as usize).filter_map(ow_grave_out).collect())
         } else {
-            (
-                "rows",
-                rows.iter()
-                    .take(OW_CELL_ROWS_MAX as usize)
-                    .filter_map(ow_wire_row)
-                    .collect(),
-            )
+            ("rows", rows.iter().take(OW_CELL_ROWS_MAX as usize).filter_map(ow_wire_row).collect())
         }
     };
     ok(!list.is_empty())?;
@@ -1832,9 +1539,7 @@ fn serpent_in(m: &Value) -> Option<Obj> {
             ok(sint_ge(f("d"), 0.0)
                 && int_in(f("bv"), 0.0, 999.0)
                 && int_in(f("lv"), 1.0, SERPENT_LV_WIRE_MAX as f64))?;
-            ok(int_in(f("hl"), -1.0, SERPENT_HULL_MAX as f64)
-                && pose_bound(f("sx"))
-                && pose_bound(f("sz")))?;
+            ok(int_in(f("hl"), -1.0, SERPENT_HULL_MAX as f64) && pose_bound(f("sx")) && pose_bound(f("sz")))?;
             Some(kv(&["d", "bv", "lv", "hl", "sx", "sz"]))
         }
         // `r` 1 a hand's own weapons; `h` a hand's one blow, its kind with its terms, for the game server to roll
@@ -1866,10 +1571,7 @@ fn serpent_in(m: &Value) -> Option<Obj> {
         "wr" => flag(f("w")).then(|| kv(&["w"])),
         "vt" => int_in(f("v"), 0.0, BODY_WORD_MAX as f64).then(|| kv(&["v"])),
         "site" => {
-            ok(sint_ge(f("d"), 0.0)
-                && safe_pose_bound(f("sx"))
-                && safe_pose_bound(f("sz"))
-                && st(f("pl")).is_some())?;
+            ok(sint_ge(f("d"), 0.0) && safe_pose_bound(f("sx")) && safe_pose_bound(f("sz")) && st(f("pl")).is_some())?;
             ok(f("sl").is_none() || int_in(f("sl"), 1.0, 999.0))?;
             ok(place_ok(f("pl")))?;
             let mut o = kv(&["d", "sx", "sz", "pl"]);
@@ -1883,14 +1585,8 @@ fn serpent_in(m: &Value) -> Option<Obj> {
             if k == "esc" {
                 return Some(kv(&["i"]));
             }
-            (sp_xz(f("x")) && sp_xz(f("z"))).then(|| {
-                obj(vec![
-                    ("k", "held".into()),
-                    ("i", cl(f("i"))),
-                    ("x", cl(f("x"))),
-                    ("z", cl(f("z"))),
-                ])
-            })
+            (sp_xz(f("x")) && sp_xz(f("z")))
+                .then(|| obj(vec![("k", "held".into()), ("i", cl(f("i"))), ("x", cl(f("x"))), ("z", cl(f("z")))]))
         }
     }
 }
@@ -1898,17 +1594,11 @@ fn serpent_in(m: &Value) -> Option<Obj> {
 /// wire.js spLeg.
 fn sp_leg(l: &Value) -> Option<Obj> {
     let f = |k: &str| get(l, k);
-    ok(l.is_object()
-        && flag(f("k"))
-        && sp_ms(f("at"))
-        && sp_xz(f("x"))
-        && sp_xz(f("z"))
-        && yaw8(f("yw")))?;
+    ok(l.is_object() && flag(f("k")) && sp_ms(f("at")) && sp_xz(f("x")) && sp_xz(f("z")) && yaw8(f("yw")))?;
     ok(finite(f("v")).is_some_and(|v| v > 0.0 && v <= 100.0))?;
     let mut o = copy_fields(l, &["k", "at", "x", "z", "yw", "v"]);
     if is(f("k"), 1.0) {
-        ok(finite(f("r")).is_some_and(|r| r > 0.0 && r <= 1000.0)
-            && (is(f("sd"), 1.0) || is(f("sd"), -1.0)))?;
+        ok(finite(f("r")).is_some_and(|r| r > 0.0 && r <= 1000.0) && (is(f("sd"), 1.0) || is(f("sd"), -1.0)))?;
         o.extend(copy_fields(l, &["r", "sd"]));
     }
     if is(f("j"), 1.0) {
@@ -1924,16 +1614,10 @@ fn sp_mode(d: &Value) -> Option<Obj> {
 /// wire.js spAtk.
 fn sp_atk(a: &Value) -> Option<Obj> {
     let f = |k: &str| get(a, k);
-    ok(a.is_object()
-        && sint_ge(f("i"), 1.0)
-        && int_in(f("a"), 0.0, (SERPENT_ATTACKS - 1) as f64)
-        && sp_ms(f("at")))?;
+    ok(a.is_object() && sint_ge(f("i"), 1.0) && int_in(f("a"), 0.0, (SERPENT_ATTACKS - 1) as f64) && sp_ms(f("at")))?;
     ok(sp_xz(f("x")) && sp_xz(f("z")) && yaw8(f("yw")))?;
     let tg = arr(f("tg")).filter(|t| t.len() <= 2)?;
-    ok(tg.iter().all(|p| {
-        p.as_array()
-            .is_some_and(|p| p.len() == 2 && sp_xz(at(p, 0)) && sp_xz(at(p, 1)))
-    }))?;
+    ok(tg.iter().all(|p| p.as_array().is_some_and(|p| p.len() == 2 && sp_xz(at(p, 0)) && sp_xz(at(p, 1)))))?;
     ok(f("s").is_none() || id_ok(f("s")))?;
     let mut o = copy_fields(a, &["i", "a", "at", "x", "z", "yw", "tg"]);
     if f("s").is_some() {
@@ -1944,36 +1628,17 @@ fn sp_atk(a: &Value) -> Option<Obj> {
 /// wire.js spCoil.
 fn sp_coil(c: &Value) -> Option<Obj> {
     let f = |k: &str| get(c, k);
-    ok(c.is_object()
-        && sint_ge(f("i"), 1.0)
-        && (matches!(f("s"), Some(Value::Null)) || id_ok(f("s"))))?;
+    ok(c.is_object() && sint_ge(f("i"), 1.0) && (matches!(f("s"), Some(Value::Null)) || id_ok(f("s"))))?;
     ok(sp_xz(f("x")) && sp_xz(f("z")) && yaw8(f("th")))?;
-    ok(sp_ms(f("at"))
-        && sp_ms(f("until"))
-        && sp_hp(f("h"))
-        && sp_hp(f("m"))
-        && le(f("h"), f("m")))?;
+    ok(sp_ms(f("at")) && sp_ms(f("until")) && sp_hp(f("h")) && sp_hp(f("m")) && le(f("h"), f("m")))?;
     ok(f("off").is_none() || sp_ms(f("off")))?;
     ok(f("w").is_none() || sp_ms(f("w")))?;
     let mut o = copy_fields(c, &["i", "s", "x", "z", "th", "at", "until", "h", "m"]);
     if f("w").is_some() {
         put(&mut o, "w", cl(f("w")));
     }
-    put(
-        &mut o,
-        "off",
-        if f("off").is_some() {
-            cl(f("off"))
-        } else {
-            num(0.0)
-        },
-    );
-    Some(order(
-        o,
-        &[
-            "i", "s", "x", "z", "th", "at", "w", "until", "off", "h", "m",
-        ],
-    ))
+    put(&mut o, "off", if f("off").is_some() { cl(f("off")) } else { num(0.0) });
+    Some(order(o, &["i", "s", "x", "z", "th", "at", "w", "until", "off", "h", "m"]))
 }
 /// wire.js spChart.
 fn sp_chart(dm: &Value) -> Option<Value> {
@@ -1981,11 +1646,7 @@ fn sp_chart(dm: &Value) -> Option<Value> {
     let row = |r: &Value| -> Option<Value> {
         let f = |k: &str| get(r, k);
         ok(r.is_object() && st(f("n")).is_some() && int_in(f("h"), -1.0, SERPENT_HULL_MAX as f64))?;
-        ok(sp_hp(f("d"))
-            && sp_hp(f("c"))
-            && le(f("c"), f("d"))
-            && int_in(f("x"), 0.0, 1e6)
-            && sp_hp(f("b")))?;
+        ok(sp_hp(f("d")) && sp_hp(f("c")) && le(f("c"), f("d")) && int_in(f("x"), 0.0, 1e6) && sp_hp(f("b")))?;
         let mut o = obj(vec![("n", sanitize(f("n")?))]);
         o.extend(copy_fields(r, &["h", "d", "c", "x", "b"]));
         Some(Value::Object(o))
@@ -2001,11 +1662,7 @@ fn boss_fell(x: &Value, top_max: i64, chart: fn(&Value) -> Option<Value>) -> Opt
         Some(dm) => Some(chart(dm)?),
         None => None,
     };
-    let mut o = obj(vec![
-        ("at", cl(f("at"))),
-        ("top", names(f("top"), top_max as usize, false)),
-        ("n", cl(f("n"))),
-    ]);
+    let mut o = obj(vec![("at", cl(f("at"))), ("top", names(f("top"), top_max as usize, false)), ("n", cl(f("n")))]);
     if let Some(dm) = dm {
         put(&mut o, "dm", dm);
     }
@@ -2073,24 +1730,15 @@ fn serpent_out_of(m: &Value, k: &str) -> Option<Obj> {
             if f("d").is_some() {
                 put(&mut o, "d", cl(f("d")));
             }
-            if let Some(near) = f("near")
-                .filter(|n| n.is_string())
-                .map(sanitize)
-                .filter(truthy)
-            {
+            if let Some(near) = f("near").filter(|n| n.is_string()).map(sanitize).filter(truthy) {
                 put(&mut o, "near", near);
             }
             Some(o)
         }
         "gone" => sp_ms(f("at")).then(|| kv(&["at"])),
-        "no" => st(f("m"))
-            .is_some_and(|w| SERPENT_NO_WORDS.contains(&w))
-            .then(|| kv(&["m"])),
-        "at" => (sint_ge(f("d"), 0.0)
-            && sint(f("sx")).is_some()
-            && sint(f("sz")).is_some()
-            && place_ok(f("pl")))
-        .then(|| kv(&["d", "pl"])),
+        "no" => st(f("m")).is_some_and(|w| SERPENT_NO_WORDS.contains(&w)).then(|| kv(&["m"])),
+        "at" => (sint_ge(f("d"), 0.0) && sint(f("sx")).is_some() && sint(f("sz")).is_some() && place_ok(f("pl")))
+            .then(|| kv(&["d", "pl"])),
         "rcpt" => wire_receipt(f("r"), "l1.", SERPENT_RECEIPT_WIRE_MAX).then(|| kv(&["r"])),
         _ => None,
     }
@@ -2100,18 +1748,11 @@ fn serpent_state(m: &Value) -> Option<Obj> {
     let f = |key: &str| get(m, key);
     ok(sint_ge(f("d"), 0.0) && boss_id_ok(f("b")) && pose_bound(f("sx")) && pose_bound(f("sz")))?;
     ok(int_in(f("ph"), 1.0, 3.0) && sp_hp(f("h")) && sp_hp(f("m")) && le(f("h"), f("m")))?;
-    ok(sp_ms(f("sh"))
-        && sp_ms(f("su"))
-        && sp_ms(f("sa"))
-        && int_in(f("n"), 0.0, 100_000.0)
-        && sp_ms(f("op")))?;
+    ok(sp_ms(f("sh")) && sp_ms(f("su")) && sp_ms(f("sa")) && int_in(f("n"), 0.0, 100_000.0) && sp_ms(f("op")))?;
     let legs = arr(f("legs")).filter(|a| (1..=SERPENT_LEGS_MAX as usize).contains(&a.len()))?;
     let modes = arr(f("modes")).filter(|a| (1..=SERPENT_MODES_MAX as usize).contains(&a.len()))?;
     let legs: Option<Vec<Value>> = legs.iter().map(|l| sp_leg(l).map(Value::Object)).collect();
-    let modes: Option<Vec<Value>> = modes
-        .iter()
-        .map(|d| sp_mode(d).map(Value::Object))
-        .collect();
+    let modes: Option<Vec<Value>> = modes.iter().map(|d| sp_mode(d).map(Value::Object)).collect();
     let (legs, modes) = (legs?, modes?);
     let opt = |key: &str, read: fn(&Value) -> Option<Obj>| -> Option<Value> {
         match f(key) {
@@ -2121,8 +1762,7 @@ fn serpent_state(m: &Value) -> Option<Obj> {
     };
     let coil = opt("coil", sp_coil)?;
     let mael = opt("mael", |x| {
-        (sp_ms(get(x, "at")) && sp_xz(get(x, "x")) && sp_xz(get(x, "z")))
-            .then(|| copy_fields(x, &["at", "x", "z"]))
+        (sp_ms(get(x, "at")) && sp_xz(get(x, "x")) && sp_xz(get(x, "z"))).then(|| copy_fields(x, &["at", "x", "z"]))
     })?;
     let atk = opt("atk", sp_atk)?;
     let fell = opt("fell", sp_fell)?;
@@ -2139,15 +1779,7 @@ fn serpent_state(m: &Value) -> Option<Obj> {
     if is(f("bb"), 1.0) {
         put(&mut o, "bb", num(1.0));
     }
-    put(
-        &mut o,
-        "gone",
-        if nullish(f("gone")) {
-            Value::Null
-        } else {
-            cl(f("gone"))
-        },
-    );
+    put(&mut o, "gone", if nullish(f("gone")) { Value::Null } else { cl(f("gone")) });
     Some(o)
 }
 
@@ -2178,9 +1810,7 @@ fn dragon_in(m: &Value) -> Option<Obj> {
         "ask" => sint_ge(f("w"), 0.0).then(|| kv(&["w"])),
         "vt" => int_in(f("v"), 0.0, BODY_WORD_MAX as f64).then(|| kv(&["v"])),
         "in" => {
-            ok(sint_ge(f("w"), 0.0)
-                && int_in(f("bv"), 0.0, 999.0)
-                && int_in(f("lv"), 1.0, DRAGON_LV_WIRE_MAX as f64))?;
+            ok(sint_ge(f("w"), 0.0) && int_in(f("bv"), 0.0, 999.0) && int_in(f("lv"), 1.0, DRAGON_LV_WIRE_MAX as f64))?;
             ok(pose_bound(f("sx")) && pose_bound(f("sz")))?;
             Some(kv(&["w", "bv", "lv", "sx", "sz"]))
         }
@@ -2205,29 +1835,16 @@ fn eg_stamp_ok(s: &Value, bound: f64) -> bool {
     match kind {
         "d" => s.len() == 4 && b(1) && b(2) && n(3, 0.1, 80.0),
         "l" => s.len() == 6 && b(1) && b(2) && b(3) && b(4) && n(5, 0.1, 80.0),
-        "c" => {
-            s.len() == 6 && b(1) && b(2) && n(3, -4.0, 4.0) && n(4, 0.1, 80.0) && n(5, 1.0, 360.0)
-        }
+        "c" => s.len() == 6 && b(1) && b(2) && n(3, -4.0, 4.0) && n(4, 0.1, 80.0) && n(5, 1.0, 360.0),
         "r" => {
-            s.len() == 5
-                && b(1)
-                && b(2)
-                && n(3, 0.0, 80.0)
-                && n(4, 0.1, 120.0)
-                && num_of(s.get(3)) < num_of(s.get(4))
+            s.len() == 5 && b(1) && b(2) && n(3, 0.0, 80.0) && n(4, 0.1, 120.0) && num_of(s.get(3)) < num_of(s.get(4))
         }
         "a" => s.len() == 1,
         "h" => {
             s.len() >= 4
                 && (s.len() - 1) % 3 == 0
                 && s.len() <= 1 + 3 * 8
-                && (1..s.len()).all(|i| {
-                    if (i - 1) % 3 == 2 {
-                        n(i, 0.1, 40.0)
-                    } else {
-                        b(i)
-                    }
-                })
+                && (1..s.len()).all(|i| if (i - 1) % 3 == 2 { n(i, 0.1, 40.0) } else { b(i) })
         }
         _ => false,
     }
@@ -2237,15 +1854,10 @@ fn dg_leg(l: &Value) -> Option<Value> {
     let f = |k: &str| get(l, k);
     ok(l.is_object() && ms_ok(f("at")))?;
     if is(f("k"), 0.0) {
-        ok(ms_ok(f("ms"))
-            && num_of(f("ms")) <= 600_000.0
-            && ["x", "z", "tx", "tz"].iter().all(|k| dg_xz(f(k))))?;
+        ok(ms_ok(f("ms")) && num_of(f("ms")) <= 600_000.0 && ["x", "z", "tx", "tz"].iter().all(|k| dg_xz(f(k))))?;
         ok(dg_alt(f("a")) && dg_alt(f("ta")) && dg_yaw(f("yw")) && flag(f("e")))?;
         let mut o = obj(vec![("k", num(0.0))]);
-        o.extend(copy_fields(
-            l,
-            &["at", "ms", "x", "z", "a", "tx", "tz", "ta", "yw", "e"],
-        ));
+        o.extend(copy_fields(l, &["at", "ms", "x", "z", "a", "tx", "tz", "ta", "yw", "e"]));
         return Some(Value::Object(o));
     }
     ok(is(f("k"), 1.0)
@@ -2258,10 +1870,7 @@ fn dg_leg(l: &Value) -> Option<Value> {
         && dg_alt(f("ta"))
         && ms_ok(f("ams")))?;
     let mut o = obj(vec![("k", num(1.0))]);
-    o.extend(copy_fields(
-        l,
-        &["at", "cx", "cz", "r", "a0", "sd", "a", "ta", "ams"],
-    ));
+    o.extend(copy_fields(l, &["at", "cx", "cz", "r", "a0", "sd", "a", "ta", "ams"]));
     Some(Value::Object(o))
 }
 /// wire.js dgLegs.
@@ -2273,10 +1882,7 @@ fn dg_legs(legs: Option<&Value>) -> Option<Value> {
 /// wire.js dgBlow.
 fn dg_blow(b: &Value) -> Option<Obj> {
     let f = |k: &str| get(b, k);
-    ok(b.is_object()
-        && sint_ge(f("i"), 1.0)
-        && int_in(f("a"), 0.0, (DRAGON_BLOW_KINDS - 1) as f64)
-        && ms_ok(f("at")))?;
+    ok(b.is_object() && sint_ge(f("i"), 1.0) && int_in(f("a"), 0.0, (DRAGON_BLOW_KINDS - 1) as f64) && ms_ok(f("at")))?;
     ok(ms_ok(f("wu")) && num_of(f("wu")) <= 60_000.0)?;
     let s = arr(f("s")).filter(|s| (1..=10).contains(&s.len()))?;
     ok(s.iter().all(|x| eg_stamp_ok(x, DRAGON_XZ_BOUND as f64)))?;
@@ -2293,9 +1899,7 @@ fn dg_chart(dm: &Value) -> Option<Value> {
     let a = dm.as_array()?;
     let row = |r: &Value| -> Option<Value> {
         let f = |k: &str| get(r, k);
-        ok(r.is_object()
-            && st(f("n")).is_some()
-            && int_in(f("l"), 1.0, DRAGON_LV_WIRE_MAX as f64))?;
+        ok(r.is_object() && st(f("n")).is_some() && int_in(f("l"), 1.0, DRAGON_LV_WIRE_MAX as f64))?;
         ok(dg_hp(f("d")) && int_in(f("h"), 0.0, 1e6) && dg_hp(f("b")))?;
         let mut o = copy_fields(r, &["l"]);
         put(&mut o, "n", sanitize(f("n")?));
@@ -2319,9 +1923,7 @@ fn dragon_out(m: &Value) -> Option<Obj> {
     let kv = |pairs: &[&str]| merge(obj(vec![("k", k.into())]), copy_fields(m, pairs));
     match k {
         "no" => {
-            return st(f("m"))
-                .is_some_and(|w| DRAGON_NO_WORDS.contains(&w))
-                .then(|| kv(&["m"]));
+            return st(f("m")).is_some_and(|w| DRAGON_NO_WORDS.contains(&w)).then(|| kv(&["m"]));
         }
         "bd" => return Some(obj(vec![("k", "bd".into())])),
         "rcpt" => return wire_receipt(f("r"), "z1.", DRAGON_RECEIPT_WIRE_MAX).then(|| kv(&["r"])),
@@ -2347,24 +1949,13 @@ fn dragon_out_of(m: &Value, k: &str) -> Option<Obj> {
                 && dg_hp(f("h"))
                 && dg_hp(f("m"))
                 && le(f("h"), f("m")))?;
-            ok(int_in(f("md"), 0.0, 1.0)
-                && ms_ok(f("mu"))
-                && ms_ok(f("sh"))
-                && ms_ok(f("lv"))
-                && ms_ok(f("op")))?;
+            ok(int_in(f("md"), 0.0, 1.0) && ms_ok(f("mu")) && ms_ok(f("sh")) && ms_ok(f("lv")) && ms_ok(f("op")))?;
             ok(int_in(f("n"), 0.0, 100_000.0))?;
             let legs = dg_legs(f("legs"))?;
             let blows = arr(f("blows")).filter(|a| a.len() <= DRAGON_BLOWS_WIRE_MAX as usize)?;
-            let blows: Option<Vec<Value>> = blows
-                .iter()
-                .map(|b| dg_blow(b).map(Value::Object))
-                .collect();
+            let blows: Option<Vec<Value>> = blows.iter().map(|b| dg_blow(b).map(Value::Object)).collect();
             let blows = blows?;
-            let fell = if nullish(f("fell")) {
-                Value::Null
-            } else {
-                Value::Object(dg_fell(f("fell")?)?)
-            };
+            let fell = if nullish(f("fell")) { Value::Null } else { Value::Object(dg_fell(f("fell")?)?) };
             ok(nullish(f("gone")) || ms_ok(f("gone")))?;
             ok(f("ma").is_none() || ms_ok(f("ma")))?;
             let mut o = kv(&["b", "ph", "h", "m", "md", "mu", "sh", "n", "lv", "op"]);
@@ -2374,23 +1965,15 @@ fn dragon_out_of(m: &Value, k: &str) -> Option<Obj> {
             put(&mut o, "legs", legs);
             put(&mut o, "blows", Value::Array(blows));
             put(&mut o, "fell", fell);
-            put(
-                &mut o,
-                "gone",
-                if nullish(f("gone")) {
-                    Value::Null
-                } else {
-                    cl(f("gone"))
-                },
-            );
+            put(&mut o, "gone", if nullish(f("gone")) { Value::Null } else { cl(f("gone")) });
             if is(f("bb"), 1.0) {
                 put(&mut o, "bb", num(1.0));
             }
             Some(order(
                 o,
                 &[
-                    "k", "b", "ph", "h", "m", "md", "ma", "mu", "sh", "legs", "blows", "n", "lv",
-                    "op", "fell", "gone", "bb",
+                    "k", "b", "ph", "h", "m", "md", "ma", "mu", "sh", "legs", "blows", "n", "lv", "op", "fell", "gone",
+                    "bb",
                 ],
             ))
         }
@@ -2408,8 +1991,7 @@ fn dragon_out_of(m: &Value, k: &str) -> Option<Obj> {
             Some(o)
         }
         "ph" => (int_in(f("n"), 1.0, 3.0) && ms_ok(f("until"))).then(|| kv(&["n", "until"])),
-        "md" => (int_in(f("m"), 0.0, 1.0) && ms_ok(f("at")) && ms_ok(f("until")))
-            .then(|| kv(&["m", "at", "until"])),
+        "md" => (int_in(f("m"), 0.0, 1.0) && ms_ok(f("at")) && ms_ok(f("until"))).then(|| kv(&["m", "at", "until"])),
         "fell" => dg_fell(m).map(|fell| merge(obj(vec![("k", "fell".into())]), fell)),
         "gone" => ms_ok(f("at")).then(|| kv(&["at"])),
         _ => None,
@@ -2436,9 +2018,6 @@ mod tests {
         assert!(siege_npc_id(Some(&json!("n12"))));
         assert!(!siege_npc_id(Some(&json!("n13"))));
         assert!(!siege_npc_id(Some(&json!("n01"))));
-        assert_eq!(
-            gate_place_wire("  Daggerfall,  the  Bay! "),
-            "Daggerfall, the Bay"
-        );
+        assert_eq!(gate_place_wire("  Daggerfall,  the  Bay! "), "Daggerfall, the Bay");
     }
 }

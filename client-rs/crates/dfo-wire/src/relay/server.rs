@@ -326,15 +326,12 @@ pub enum RelayToClient {
 
 /// Is a law's answer a yes? (`null`, `false`, `0` and `''` are the JS's no.)
 fn yes(v: &Value) -> bool {
-    !matches!(v, Value::Null | Value::Bool(false))
-        && v.as_f64() != Some(0.0)
-        && v.as_str() != Some("")
+    !matches!(v, Value::Null | Value::Bool(false)) && v.as_f64() != Some(0.0) && v.as_str() != Some("")
 }
 
 /// The text `sanitizeChat` leaves of a field: is there any? A line with nothing left is dropped.
 fn says(v: Option<&Value>) -> bool {
-    v.and_then(Value::as_str)
-        .is_some_and(|t| !law::core::sanitize_chat_str(t).is_empty())
+    v.and_then(Value::as_str).is_some_and(|t| !law::core::sanitize_chat_str(t).is_empty())
 }
 
 /// What the client's reader asks of a kind's body before it hands it on, whatever room it stands in: the arm's own
@@ -404,9 +401,7 @@ fn body_ok(t: &str, m: &Body) -> bool {
         // restartSoon.js restartSecondsOk: told 5 to 900 seconds ahead
         "restart" => safe_int(m.get("s")).is_some_and(|s| (5..=900).contains(&s)),
         "pose" => id_ok && yes(&core::valid_pose(&field("p"))),
-        "chat" if m.get("ch").and_then(Value::as_str) == Some("staff") => {
-            safe_int(m.get("sl")).is_some_and(|n| n > 0)
-        }
+        "chat" if m.get("ch").and_then(Value::as_str) == Some("staff") => safe_int(m.get("sl")).is_some_and(|n| n > 0),
         "chat" => id_ok && says(m.get("text")),
         "red" | "dm" => says(m.get("text")),
         "roll" => {
@@ -424,9 +419,9 @@ fn body_ok(t: &str, m: &Body) -> bool {
         },
         "park" => {
             id_ok
-                && m.get("k").and_then(Value::as_str).is_some_and(|k| {
-                    k.len() == 24 && k.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
-                })
+                && m.get("k")
+                    .and_then(Value::as_str)
+                    .is_some_and(|k| k.len() == 24 && k.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')))
         }
         _ => true,
     }
@@ -458,34 +453,23 @@ pub fn parse_relay_value(v: Value) -> Result<RelayToClient, Ignored> {
         "poses" => m.get("l").is_some_and(Value::is_array),
         "fb" => m.get("f").is_some_and(Value::is_array),
         "muted" | "banned" | "frozen" => safe_int(m.get("until")).is_some_and(|n| n >= 0),
-        "law" => m
-            .get("order")
-            .and_then(Value::as_str)
-            .is_some_and(|s| (1..=1024).contains(&js_len(s))),
+        "law" => m.get("order").and_then(Value::as_str).is_some_and(|s| (1..=1024).contains(&js_len(s))),
         "slowed" => safe_int(m.get("ms")).is_some_and(|n| (1..=60_000).contains(&n)),
-        "lease" => m
-            .get("l")
-            .and_then(Value::as_str)
-            .is_some_and(|s| (1..=L::LEASE_WIRE_MAX as usize).contains(&js_len(s))),
-        "smsg" => m
-            .get("mi")
-            .and_then(Value::as_str)
-            .is_some_and(|s| js_len(s) <= 64),
-        "rf" => {
-            matches!(safe_int(m.get("on")), Some(0 | 1))
-                && m.get("on").is_some_and(Value::is_number)
+        "lease" => {
+            m.get("l").and_then(Value::as_str).is_some_and(|s| (1..=L::LEASE_WIRE_MAX as usize).contains(&js_len(s)))
         }
+        "smsg" => m.get("mi").and_then(Value::as_str).is_some_and(|s| js_len(s) <= 64),
+        "rf" => matches!(safe_int(m.get("on")), Some(0 | 1)) && m.get("on").is_some_and(Value::is_number),
         // the reader keeps a count no smaller than its own seat (0 or 1): a negative one never
         "n" => safe_int(m.get("n")).is_some_and(|n| n >= 0),
         "parks" => m.get("data").is_some_and(Value::is_array),
         "caravan" => matches!(m.get("data"), Some(Value::Null | Value::Object(_))),
-        "pose" | "chat" | "red" | "dm" | "roll" | "event" | "welcome" | "host" | "gp" | "trade"
-        | "cast" | "card" | "page" | "duel" | "dref" | "wed" | "wild" | "vit" | "wref"
-        | "arena" | "gate" | "siege" | "raid" | "sev" | "serpent" | "dragon" | "wdun" | "rite"
-        | "dv" | "maul" | "star" | "sd" | "kt" | "eg" | "watch" | "grant" | "ow" | "park"
-        | "parkYeet" | "renown" | "guild" | "holdem" | "iliac" | "gambit" | "restart" | "home"
-        | "yard" | "social" | "stp" | "fol" | "back" | "hub" | "found" | "ldo" | "cfg"
-        | "party" | "amap" | "quest" | "trav" | "error" => body_ok(t, &m),
+        "pose" | "chat" | "red" | "dm" | "roll" | "event" | "welcome" | "host" | "gp" | "trade" | "cast" | "card"
+        | "page" | "duel" | "dref" | "wed" | "wild" | "vit" | "wref" | "arena" | "gate" | "siege" | "raid" | "sev"
+        | "serpent" | "dragon" | "wdun" | "rite" | "dv" | "maul" | "star" | "sd" | "kt" | "eg" | "watch" | "grant"
+        | "ow" | "park" | "parkYeet" | "renown" | "guild" | "holdem" | "iliac" | "gambit" | "restart" | "home"
+        | "yard" | "social" | "stp" | "fol" | "back" | "hub" | "found" | "ldo" | "cfg" | "party" | "amap" | "quest"
+        | "trav" | "error" => body_ok(t, &m),
         _ => return drop("unknown kind"),
     };
     if !ok {
@@ -537,11 +521,7 @@ pub fn unbatch(frame: &RelayToClient) -> Vec<Value> {
                 }
                 match x.get("t").and_then(Value::as_str) {
                     Some("poses") => {
-                        let l = x
-                            .get("l")
-                            .and_then(Value::as_array)
-                            .map(Vec::as_slice)
-                            .unwrap_or(&[]);
+                        let l = x.get("l").and_then(Value::as_array).map(Vec::as_slice).unwrap_or(&[]);
                         left -= poses(l, left, &mut out).clamp(1, left);
                     }
                     Some("fb") => left -= 1,

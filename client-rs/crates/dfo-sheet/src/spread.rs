@@ -52,10 +52,7 @@ pub fn lowest_spread(stats: Option<&PerStat>, pool: f64) -> [f64; 8] {
     let mut p = pool;
     // each pass fills one point of room below 100, so a pool past the room spends only the room. Past a million
     // points (bad data on both sides) the JS would run for ages; the port gives no points instead.
-    let room: f64 = now
-        .iter()
-        .map(|&v| js::max(0.0, (MAX_STAT_VALUE - v).ceil()))
-        .sum();
+    let room: f64 = now.iter().map(|&v| js::max(0.0, (MAX_STAT_VALUE - v).ceil())).sum();
     if room.is_finite() {
         p = js::min(p, room);
     }
@@ -99,10 +96,7 @@ impl SpreadRefusal {
             SpreadRefusal::Shape => "Those points do not add up.".into(),
             SpreadRefusal::Max => "No attribute can go past 100.".into(),
             SpreadRefusal::Pool(p) => {
-                format!(
-                    "You have {} points to spend.",
-                    crate::jsval::JsNum::Num(*p).number_arg()
-                )
+                format!("You have {} points to spend.", crate::jsval::JsNum::Num(*p).number_arg())
             }
             SpreadRefusal::Unspent => "Spend all your points first.".into(),
         }
@@ -111,14 +105,8 @@ impl SpreadRefusal {
 
 /// `spreadRefusal(stats, s, pool)`: why `s` cannot be spread from `pool`, `None` when it can. `s` is `None` when
 /// the ask carried no list.
-pub fn spread_refusal(
-    stats: Option<&PerStat>,
-    s: Option<&[f64]>,
-    pool: f64,
-) -> Option<SpreadRefusal> {
-    let Some(s) =
-        s.filter(|s| s.len() == 8 && s.iter().all(|&n| js::is_safe_integer(n) && n >= 0.0))
-    else {
+pub fn spread_refusal(stats: Option<&PerStat>, s: Option<&[f64]>, pool: f64) -> Option<SpreadRefusal> {
+    let Some(s) = s.filter(|s| s.len() == 8 && s.iter().all(|&n| js::is_safe_integer(n) && n >= 0.0)) else {
         return Some(SpreadRefusal::Shape);
     };
     let mut sum = 0.0;

@@ -38,12 +38,7 @@ impl SeededRolls {
     /// The stream for `name`.
     pub fn new(name: &str) -> SeededRolls {
         let mut h = HashStream::new(name);
-        let mut r = SeededRolls {
-            a: h.next(),
-            b: h.next(),
-            c: h.next(),
-            d: h.next(),
-        };
+        let mut r = SeededRolls { a: h.next(), b: h.next(), c: h.next(), d: h.next() };
         for _ in 0..12 {
             r.next_roll();
         }

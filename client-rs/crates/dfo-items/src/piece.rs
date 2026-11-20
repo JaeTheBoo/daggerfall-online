@@ -119,11 +119,7 @@ pub fn stack_key_of(it: &Item) -> String {
 
 /// `stackPowerOf(it)`: the kind's key with a Potent share and a conjured stack's end.
 pub fn stack_power_of(it: &Item) -> String {
-    let parts = [
-        stack_key_of(it),
-        part(it.get("potent"), "0"),
-        part(it.get("timeForItemToDisappear"), "0"),
-    ];
+    let parts = [stack_key_of(it), part(it.get("potent"), "0"), part(it.get("timeForItemToDisappear"), "0")];
     js::key_of("s", &parts.join("|"))
 }
 
@@ -135,10 +131,7 @@ pub fn is_purse(it: &Item) -> bool {
 impl ItemRules {
     /// `stacks(it)`: whether a piece is of a stacking kind, worn or not.
     pub fn piece_stacks(&self, it: &Item) -> bool {
-        if it
-            .num("stackCount")
-            .is_some_and(|n| is_safe_integer(n) && n > 1.0)
-        {
+        if it.num("stackCount").is_some_and(|n| is_safe_integer(n) && n > 1.0) {
             return true;
         }
         let mut unworn = it.clone();

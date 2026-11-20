@@ -21,15 +21,8 @@ pub struct EffectBits {
 }
 
 /// `EFFECT_BITS`.
-pub const EFFECT_BITS: EffectBits = EffectBits {
-    to_paralysis: 1,
-    to_magic: 2,
-    to_poison: 4,
-    to_fire: 8,
-    to_frost: 16,
-    to_shock: 32,
-    to_disease: 64,
-};
+pub const EFFECT_BITS: EffectBits =
+    EffectBits { to_paralysis: 1, to_magic: 2, to_poison: 4, to_fire: 8, to_frost: 16, to_shock: 32, to_disease: 64 };
 
 /// `PROFICIENCY_BITS`: the weapon expertise and forbidden-weapon bits.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -49,14 +42,8 @@ pub struct ProficiencyBits {
 }
 
 /// `PROFICIENCY_BITS`.
-pub const PROFICIENCY_BITS: ProficiencyBits = ProficiencyBits {
-    short_blade: 1,
-    long_blade: 2,
-    hand_to_hand: 4,
-    axe: 8,
-    blunt_weapon: 16,
-    missile_weapon: 32,
-};
+pub const PROFICIENCY_BITS: ProficiencyBits =
+    ProficiencyBits { short_blade: 1, long_blade: 2, hand_to_hand: 4, axe: 8, blunt_weapon: 16, missile_weapon: 32 };
 
 /// `SPECIAL_ABILITY_BITS`: the low byte of `abilityFlagsAndSpellPointsBitfield`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -90,12 +77,7 @@ pub const ARMOR_BITS: [(&str, i64); 3] = [("leather", 1), ("chain", 2), ("plate"
 /// `ARMOR_BITS_SHIFT`.
 pub const ARMOR_BITS_SHIFT: u32 = 6;
 /// `SHIELD_BITS`.
-pub const SHIELD_BITS: [(&str, i64); 4] = [
-    ("buckler", 1),
-    ("roundShield", 2),
-    ("kiteShield", 4),
-    ("towerShield", 8),
-];
+pub const SHIELD_BITS: [(&str, i64); 4] = [("buckler", 1), ("roundShield", 2), ("kiteShield", 4), ("towerShield", 8)];
 /// `MATERIAL_BITS`: the forbidden materials field.
 pub const MATERIAL_BITS: [(&str, i64); 10] = [
     ("iron", 1),
@@ -113,21 +95,11 @@ pub const MATERIAL_BITS: [(&str, i64); 10] = [
 pub const DEFAULT_MAGERY_BITS: i64 = 20;
 
 /// `SPELL_POINT_MULTIPLIERS` (chargen.js), keyed by bits 10..12 of the ability field shifted down by 8.
-pub const SPELL_POINT_MULTIPLIERS: [(i64, f64); 6] = [
-    (0, 3.0),
-    (4, 2.0),
-    (8, 1.75),
-    (12, 1.5),
-    (16, 1.0),
-    (20, 0.5),
-];
+pub const SPELL_POINT_MULTIPLIERS: [(i64, f64); 6] = [(0, 3.0), (4, 2.0), (8, 1.75), (12, 1.5), (16, 1.0), (20, 0.5)];
 
 /// `spellPointMultiplier(bitfield)`: the class's spell points per point of Intelligence (the field read as int32,
 /// as the JS bit operators read it).
 pub fn spell_point_multiplier(bitfield: f64) -> f64 {
     let key = i64::from((crate::js::to_int32(bitfield) & 0x1c00) >> 8);
-    SPELL_POINT_MULTIPLIERS
-        .iter()
-        .find(|(k, _)| *k == key)
-        .map_or(1.0, |(_, m)| *m)
+    SPELL_POINT_MULTIPLIERS.iter().find(|(k, _)| *k == key).map_or(1.0, |(_, m)| *m)
 }

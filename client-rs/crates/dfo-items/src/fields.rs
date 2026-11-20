@@ -26,8 +26,7 @@ pub fn is_declared(name: &str) -> bool {
 
 /// `Number.isSafeInteger(v)`.
 fn safe_int(v: Option<&Value>) -> bool {
-    v.and_then(Value::as_f64)
-        .is_some_and(|x| x.is_finite() && x.fract() == 0.0 && x.abs() <= 9_007_199_254_740_991.0)
+    v.and_then(Value::as_f64).is_some_and(|x| x.is_finite() && x.fract() == 0.0 && x.abs() <= 9_007_199_254_740_991.0)
 }
 
 /// `validEnchantment(e)`: an object with a whole `type` and `param`.
@@ -41,15 +40,10 @@ fn element_ok(name: &str, v: &Value) -> bool {
     match name {
         "enchantments" | "customEnchantments" => valid_enchantment(v),
         "affixes" => valid_affix(Some(v)),
-        "sockets" => v
-            .as_str()
-            .is_some_and(|s| d.socket_values.iter().any(|x| x == s)),
+        "sockets" => v.as_str().is_some_and(|s| d.socket_values.iter().any(|x| x == s)),
         "decks" => {
             let Value::Object(m) = v else { return false };
-            let name_ok = m
-                .get("name")
-                .and_then(Value::as_str)
-                .is_some_and(|s| js::utf16_len(s) <= 40);
+            let name_ok = m.get("name").and_then(Value::as_str).is_some_and(|s| js::utf16_len(s) <= 40);
             let cards_ok = match m.get("cards") {
                 Some(Value::Array(c)) => {
                     c.len() <= 40
@@ -66,10 +60,8 @@ fn element_ok(name: &str, v: &Value) -> bool {
         }
         "socketBought" => match v {
             Value::Array(p) if p.len() == 2 => {
-                let first =
-                    safe_int(p.first()) && p[0].as_f64().is_some_and(|x| (0.0..8.0).contains(&x));
-                let second = p[1].is_null()
-                    || (safe_int(p.get(1)) && p[1].as_f64().is_some_and(|x| x >= 0.0));
+                let first = safe_int(p.first()) && p[0].as_f64().is_some_and(|x| (0.0..8.0).contains(&x));
+                let second = p[1].is_null() || (safe_int(p.get(1)) && p[1].as_f64().is_some_and(|x| x >= 0.0));
                 first && second
             }
             _ => false,
@@ -113,13 +105,9 @@ pub fn valid_item_field(name: &str, v: &Value) -> FieldCheck {
     }
     let ok = match d.kind.as_str() {
         "int" => {
-            is_int(Some(v))
-                && v.as_f64()
-                    .is_some_and(|x| d.min.is_none_or(|m| x >= m) && d.max.is_none_or(|m| x <= m))
+            is_int(Some(v)) && v.as_f64().is_some_and(|x| d.min.is_none_or(|m| x >= m) && d.max.is_none_or(|m| x <= m))
         }
-        "number" => v
-            .as_f64()
-            .is_some_and(|x| x.is_finite() && d.min.is_none_or(|m| x >= m)),
+        "number" => v.as_f64().is_some_and(|x| x.is_finite() && d.min.is_none_or(|m| x >= m)),
         "bool" => v.is_boolean(),
         "string" => {
             let Some(s) = v.as_str() else {
@@ -131,10 +119,7 @@ pub fn valid_item_field(name: &str, v: &Value) -> FieldCheck {
             }
             true
         }
-        "enum" => d
-            .values
-            .as_ref()
-            .is_some_and(|vals| vals.iter().any(|x| js::strict_eq(Some(x), Some(v)))),
+        "enum" => d.values.as_ref().is_some_and(|vals| vals.iter().any(|x| js::strict_eq(Some(x), Some(v)))),
         "array" => match v {
             Value::Array(a) => a.iter().all(|e| element_ok(name, e)),
             _ => false,

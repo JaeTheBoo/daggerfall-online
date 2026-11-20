@@ -5,12 +5,8 @@ use crate::armor::{is_shield_template, part, shield_parts, shield_value, NUMBER_
 use crate::item::Item;
 use crate::js;
 use crate::rri::ClassKind;
-use crate::weapons::{
-    w, weapon_skill_used, HAND_WRAPS_TEMPLATE, PISTOLET_TEMPLATE, THUNDERLOCK_TEMPLATE,
-};
-use crate::weapons::{
-    SKILL_ARCHERY, SKILL_AXE, SKILL_BLUNT, SKILL_HAND_TO_HAND, SKILL_LONG_BLADE, SKILL_SHORT_BLADE,
-};
+use crate::weapons::{w, weapon_skill_used, HAND_WRAPS_TEMPLATE, PISTOLET_TEMPLATE, THUNDERLOCK_TEMPLATE};
+use crate::weapons::{SKILL_ARCHERY, SKILL_AXE, SKILL_BLUNT, SKILL_HAND_TO_HAND, SKILL_LONG_BLADE, SKILL_SHORT_BLADE};
 use crate::ItemRules;
 
 /// `EQUIP_SLOTS`: the 27 slots of the equip table, `NONE` for no slot.
@@ -143,10 +139,8 @@ pub(crate) fn weapon_hands(template: i64) -> Option<Hands> {
 }
 
 /// `EQUIP_DELAY_TIMES`: the pause a weapon or armour piece costs to put on, by its place in its group.
-pub const EQUIP_DELAY_TIMES: [u32; 18] = [
-    500, 700, 1200, 900, 900, 1800, 1600, 1700, 1700, 3000, 3400, 2000, 2200, 2000, 2200, 2000,
-    4000, 5000,
-];
+pub const EQUIP_DELAY_TIMES: [u32; 18] =
+    [500, 700, 1200, 900, 900, 1800, 1600, 1700, 1700, 3000, 3400, 2000, 2200, 2000, 2200, 2000, 4000, 5000];
 
 /// `SLOT_BODY_PART`: an armour slot's body part.
 pub fn body_part_for_slot(s: i32) -> i32 {
@@ -164,9 +158,7 @@ pub fn body_part_for_slot(s: i32) -> i32 {
 
 /// `slotForBodyPart(part)`.
 pub fn slot_for_body_part(p: i32) -> i32 {
-    (0..slot::COUNT as i32)
-        .find(|&s| body_part_for_slot(s) == p && p >= 0)
-        .unwrap_or(slot::NONE)
+    (0..slot::COUNT as i32).find(|&s| body_part_for_slot(s) == p && p >= 0).unwrap_or(slot::NONE)
 }
 
 /// A class's gear limits (`DFCareer`): the bitfield of forbidden armours, shields and proficiencies, and the
@@ -203,20 +195,14 @@ impl ItemRules {
         if weapon {
             match i {
                 Some(w::SHORT_BOW) | Some(w::LONG_BOW) => {
-                    return if bow_left_hand {
-                        Hands::LeftOnly
-                    } else {
-                        Hands::Both
-                    }
+                    return if bow_left_hand { Hands::LeftOnly } else { Hands::Both }
                 }
                 Some(THUNDERLOCK_TEMPLATE) => return Hands::Both,
                 Some(PISTOLET_TEMPLATE) | Some(HAND_WRAPS_TEMPLATE) => return Hands::Either,
                 _ => {}
             }
         }
-        if let Some(ClassKind::Weapon { .. }) =
-            self.rri.class(item.template_index()).map(|c| c.kind)
-        {
+        if let Some(ClassKind::Weapon { .. }) = self.rri.class(item.template_index()).map(|c| c.kind) {
             return Hands::Either;
         }
         if let Some(h) = i.and_then(weapon_hands) {
@@ -249,21 +235,15 @@ impl ItemRules {
         let i = item.template_index().and_then(js::index_of);
         match group {
             "Gems" => first(slot::CRYSTAL0, slot::CRYSTAL1),
-            "Jewellery" | "Armor" | "MensClothing" | "WomensClothing" => {
-                match i.and_then(|i| slot_rule(group, i)) {
-                    Some(Rule::One(s)) => s,
-                    Some(Rule::Pair(a, b)) => first(a, b),
-                    None => slot::NONE,
-                }
-            }
+            "Jewellery" | "Armor" | "MensClothing" | "WomensClothing" => match i.and_then(|i| slot_rule(group, i)) {
+                Some(Rule::One(s)) => s,
+                Some(Rule::Pair(a, b)) => first(a, b),
+                None => slot::NONE,
+            },
             "Weapons" => {
                 let mine = self.item_hands(item, bow_left_hand);
-                let right = slots
-                    .get(slot::RIGHT_HAND as usize)
-                    .and_then(|x| x.as_ref());
-                if right.is_some_and(|r| self.item_hands(r, bow_left_hand) == Hands::Both)
-                    && mine != Hands::LeftOnly
-                {
+                let right = slots.get(slot::RIGHT_HAND as usize).and_then(|x| x.as_ref());
+                if right.is_some_and(|r| self.item_hands(r, bow_left_hand) == Hands::Both) && mine != Hands::LeftOnly {
                     return slot::RIGHT_HAND;
                 }
                 match mine {
@@ -294,13 +274,7 @@ impl ItemRules {
     }
 
     /// `wearLeavers(entity, item, slot)`: the slots emptied when a piece goes on at `at`.
-    pub fn wear_leavers(
-        &self,
-        slots: &[Option<Item>],
-        item: &Item,
-        at: i32,
-        bow_left_hand: bool,
-    ) -> Vec<i32> {
+    pub fn wear_leavers(&self, slots: &[Option<Item>], item: &Item, at: i32, bow_left_hand: bool) -> Vec<i32> {
         if at == slot::NONE {
             return Vec::new();
         }
@@ -309,9 +283,7 @@ impl ItemRules {
             out.extend([slot::LEFT_HAND, slot::RIGHT_HAND]);
         }
         if at == slot::LEFT_HAND {
-            let right = slots
-                .get(slot::RIGHT_HAND as usize)
-                .and_then(|x| x.as_ref());
+            let right = slots.get(slot::RIGHT_HAND as usize).and_then(|x| x.as_ref());
             if right.is_some_and(|r| self.item_hands(r, bow_left_hand) == Hands::Both) {
                 out.push(slot::RIGHT_HAND);
             }
@@ -341,11 +313,7 @@ impl ItemRules {
         if let Some(s) = self.rri.class(item.template_index()).and_then(|c| c.slot) {
             return Some(s);
         }
-        match item
-            .template_index()
-            .and_then(js::index_of)
-            .and_then(|i| slot_rule("Armor", i))
-        {
+        match item.template_index().and_then(js::index_of).and_then(|i| slot_rule("Armor", i)) {
             Some(Rule::One(s)) => Some(s),
             _ => None,
         }
@@ -367,12 +335,7 @@ impl ItemRules {
 
     /// `updateEquippedArmorValues(entity, item, equipping)`: the body parts' armour values (100 is bare; each
     /// point of armour takes 5 off) as a piece goes on or comes off.
-    pub fn update_armor_values(
-        &self,
-        values: &mut [f64; NUMBER_BODY_PARTS],
-        item: &Item,
-        equipping: bool,
-    ) {
+    pub fn update_armor_values(&self, values: &mut [f64; NUMBER_BODY_PARTS], item: &Item, equipping: bool) {
         let footwear: Option<&[i64]> = match item.group() {
             Some("MensClothing") => Some(&[147, 148, 149]),
             Some("WomensClothing") => Some(&[186, 187, 188]),
@@ -429,9 +392,7 @@ impl ItemRules {
             if shield && (shl1(ti - 109.0) & shields) != 0 {
                 return true;
             }
-            if !shield
-                && (shl1((js::to_int32(self.rri.native_material(item)) >> 8) as f64) & armors) != 0
-            {
+            if !shield && (shl1((js::to_int32(self.rri.native_material(item)) >> 8) as f64) & armors) != 0 {
                 return true;
             }
             return (js::to_int32(material) >> 8) == 2

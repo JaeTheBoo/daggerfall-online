@@ -45,9 +45,7 @@ pub(crate) struct NameData {
 impl NameData {
     pub(crate) fn get() -> &'static NameData {
         static DATA: OnceLock<NameData> = OnceLock::new();
-        DATA.get_or_init(|| {
-            serde_json::from_str(NAMES_JSON).unwrap_or_else(|e| panic!("data/names.json: {e}"))
-        })
+        DATA.get_or_init(|| serde_json::from_str(NAMES_JSON).unwrap_or_else(|e| panic!("data/names.json: {e}")))
     }
 }
 
@@ -81,11 +79,7 @@ const SPELLED_MAX: usize = 12;
 pub fn normalise_name(name: &str) -> String {
     let fold = &NameData::get().fold;
     name.chars()
-        .filter_map(|c| {
-            fold.binary_search_by_key(&(c as u32), |(cp, _)| *cp)
-                .ok()
-                .map(|i| fold[i].1.as_str())
-        })
+        .filter_map(|c| fold.binary_search_by_key(&(c as u32), |(cp, _)| *cp).ok().map(|i| fold[i].1.as_str()))
         .collect()
 }
 
@@ -144,10 +138,7 @@ fn anywhere_in(flat: &str) -> Option<(&'static str, &'static str)> {
         })
     };
     holds(flat)?;
-    let cleared = d
-        .innocent
-        .iter()
-        .fold(flat.to_string(), |s, w| s.replace(w.as_str(), " "));
+    let cleared = d.innocent.iter().fold(flat.to_string(), |s, w| s.replace(w.as_str(), " "));
     holds(&cleared)
 }
 
@@ -170,11 +161,7 @@ pub enum NameVerdict {
 }
 
 fn refused(kind: &str, word: &str, reason: String) -> NameVerdict {
-    NameVerdict::Refused(Refusal {
-        kind: kind.into(),
-        word: word.into(),
-        reason,
-    })
+    NameVerdict::Refused(Refusal { kind: kind.into(), word: word.into(), reason })
 }
 
 /// `checkName(name)`.
@@ -186,17 +173,9 @@ pub fn check_name(name: &str) -> NameVerdict {
     }
     let stretched = collapse_runs(&flat);
     if let Some((kind, word)) = anywhere_in(&flat) {
-        return refused(
-            kind,
-            word,
-            format!("That name reads as \"{word}\". Please pick another."),
-        );
+        return refused(kind, word, format!("That name reads as \"{word}\". Please pick another."));
     }
-    let lists = [
-        ("slur", &d.slurs),
-        ("crude", &d.crude),
-        ("impersonation", &d.impersonation),
-    ];
+    let lists = [("slur", &d.slurs), ("crude", &d.crude), ("impersonation", &d.impersonation)];
     for (kind, words) in lists {
         for word in words {
             if !stands_alone(&flat, word) && !stands_alone(&stretched, word) {
@@ -215,11 +194,7 @@ pub fn check_name(name: &str) -> NameVerdict {
 
 /// `entryVerdict(...candidates)`: the first name typed, checked; `Fallback` where none was.
 pub fn entry_verdict(candidates: &[&str]) -> NameVerdict {
-    match candidates
-        .iter()
-        .map(|c| js::trim(c))
-        .find(|c| !c.is_empty())
-    {
+    match candidates.iter().map(|c| js::trim(c)).find(|c| !c.is_empty()) {
         Some(name) => check_name(name),
         None => NameVerdict::Fallback,
     }
@@ -309,11 +284,7 @@ fn caught_words(text: &str) -> (Vec<char>, Vec<Caught>) {
         while to > from && EDGE_TAIL.contains(&cps[to - 1]) {
             to -= 1;
         }
-        let mut word = if from < to {
-            word_caught(&text_of(from, to))
-        } else {
-            None
-        };
+        let mut word = if from < to { word_caught(&text_of(from, to)) } else { None };
         if word.is_none() && (from != wf || to != wt) {
             (from, to) = (wf, wt);
             word = word_caught(&text_of(from, to));
@@ -329,12 +300,7 @@ fn caught_words(text: &str) -> (Vec<char>, Vec<Caught>) {
             cs.next().is_some_and(|c| cat(*c) == Some('L')) && cs.all(|c| cat(*c) == Some('M'))
         }
     };
-    let letters = |a: usize, b: usize| {
-        words[a..b]
-            .iter()
-            .map(|&(f, t)| text_of(f, t))
-            .collect::<String>()
-    };
+    let letters = |a: usize, b: usize| words[a..b].iter().map(|&(f, t)| text_of(f, t)).collect::<String>();
     let mut k = 0;
     while k < words.len() {
         if !single(k) {

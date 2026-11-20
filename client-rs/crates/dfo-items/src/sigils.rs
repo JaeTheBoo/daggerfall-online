@@ -71,9 +71,7 @@ pub struct SigilData {
 impl SigilData {
     pub fn get() -> &'static SigilData {
         static DATA: OnceLock<SigilData> = OnceLock::new();
-        DATA.get_or_init(|| {
-            serde_json::from_str(SIGILS_JSON).unwrap_or_else(|e| panic!("data/sigils.json: {e}"))
-        })
+        DATA.get_or_init(|| serde_json::from_str(SIGILS_JSON).unwrap_or_else(|e| panic!("data/sigils.json: {e}")))
     }
 }
 
@@ -85,27 +83,11 @@ const STAGE_MAX: usize = 4;
 /// `CATCH_UP_MULT`: how much faster a piece behind its set's reach drinks.
 pub const CATCH_UP_MULT: f64 = 3.0;
 /// `SET_PLACES`: the nine places a set is worn, in a card's order.
-pub const SET_PLACES: [&str; 9] = [
-    "head",
-    "right arm",
-    "left arm",
-    "chest",
-    "hands",
-    "legs",
-    "feet",
-    "shield",
-    "weapon",
-];
+pub const SET_PLACES: [&str; 9] =
+    ["head", "right arm", "left arm", "chest", "hands", "legs", "feet", "shield", "weapon"];
 /// `SET_BODY_SLOTS`: the body pieces' equip slots, in `SET_PLACES` order.
-const SET_BODY_SLOTS: [i32; 7] = [
-    slot::HEAD,
-    slot::RIGHT_ARM,
-    slot::LEFT_ARM,
-    slot::CHEST_ARMOR,
-    slot::GLOVES,
-    slot::LEGS_ARMOR,
-    slot::FEET,
-];
+const SET_BODY_SLOTS: [i32; 7] =
+    [slot::HEAD, slot::RIGHT_ARM, slot::LEFT_ARM, slot::CHEST_ARMOR, slot::GLOVES, slot::LEGS_ARMOR, slot::FEET];
 
 /// The session a sigil is read in: online or not, the Renown the page knows, a duel.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -118,8 +100,7 @@ pub struct SigilSession {
 impl SigilSession {
     /// `sigilRenown()`: the Renown, known online only, a safe integer from 1.
     pub fn renown(&self) -> Option<i64> {
-        self.renown
-            .filter(|r| self.online && (1..=9_007_199_254_740_991).contains(r))
+        self.renown.filter(|r| self.online && (1..=9_007_199_254_740_991).contains(r))
     }
 
     /// `setsSleep()`: why every set sleeps - offline, waiting for the Renown, a duel - or none.
@@ -138,14 +119,9 @@ impl SigilSession {
 
 /// `validPower(p)` on a valid sigil: a whole power inside the widest band.
 fn has_blow(s: Option<&Value>) -> bool {
-    let max = LawData::get()
-        .sigil_bands
-        .get("legendary")
-        .map_or(f64::NAN, |b| b[1]);
+    let max = LawData::get().sigil_bands.get("legendary").map_or(f64::NAN, |b| b[1]);
     valid_sigil(s)
-        && field(s, "power")
-            .and_then(Value::as_f64)
-            .is_some_and(|p| p.fract() == 0.0 && p >= 1.0 && p <= max)
+        && field(s, "power").and_then(Value::as_f64).is_some_and(|p| p.fract() == 0.0 && p >= 1.0 && p <= max)
 }
 
 /// `sigilSetId(s)`: the set a valid sigil names.
@@ -172,10 +148,7 @@ pub fn sigil_rank(s: Option<&Value>) -> usize {
 /// `renownSigilStage(renown)`: the stage a Renown opens, -1 for none.
 pub fn renown_sigil_stage(renown: Option<i64>) -> i64 {
     match renown {
-        Some(r) if r >= 1 => stages()
-            .iter()
-            .rposition(|st| r as f64 >= st.renown)
-            .map_or(0, |i| i as i64),
+        Some(r) if r >= 1 => stages().iter().rposition(|st| r as f64 >= st.renown).map_or(0, |i| i as i64),
         _ => -1,
     }
 }
@@ -241,11 +214,7 @@ pub fn sigil_lines(item: &Item, session: &SigilSession) -> Vec<String> {
     let blow = has_blow(s);
     let power = crate::js::number_to_string(num(s, "power"));
     let Some(renown) = session.renown() else {
-        let full = if blow {
-            format!(": +{power}% at Ascendant")
-        } else {
-            String::new()
-        };
+        let full = if blow { format!(": +{power}% at Ascendant") } else { String::new() };
         return vec![format!("Sigil (Dormant: works online only){full}")];
     };
     let st = sigil_stage_in(s, Some(renown)).max(0) as usize;
@@ -266,20 +235,11 @@ pub fn sigil_lines(item: &Item, session: &SigilSession) -> Vec<String> {
             crate::js::number_to_string(st_list[st + 1].renown)
         ));
     } else if let Some(next) = st_list.get(rank + 1) {
-        out.push(format!(
-            "{}: {} / {} to {}",
-            st_list[rank].name,
-            grouped(num(s, "xp")),
-            grouped(next.xp),
-            next.name
-        ));
+        out.push(format!("{}: {} / {} to {}", st_list[rank].name, grouped(num(s, "xp")), grouped(next.xp), next.name));
     }
     let party = num(s, "party");
     if party > 1.0 {
-        out.push(format!(
-            "Won in a fight of {}",
-            crate::js::number_to_string(party)
-        ));
+        out.push(format!("Won in a fight of {}", crate::js::number_to_string(party)));
     }
     out
 }
@@ -333,11 +293,7 @@ pub fn sigil_view(item: &Item, session: &SigilSession) -> Option<SigilView> {
         stage,
         dormant,
         held,
-        name: if dormant {
-            "Dormant"
-        } else {
-            st_list[stage as usize].name.as_str()
-        },
+        name: if dormant { "Dormant" } else { st_list[stage as usize].name.as_str() },
         pct: sigil_percent(s, renown),
         full: blow.then(|| num(s, "power")),
         xp,
@@ -347,9 +303,7 @@ pub fn sigil_view(item: &Item, session: &SigilSession) -> Option<SigilView> {
         frac: next.map_or(1.0, |n| ((xp - from) / (n.xp - from)).clamp(0.0, 1.0)),
         party: num(s, "party"),
         unlock: held.then(|| st_list[stage as usize + 1].renown),
-        stages: (0..st_list.len())
-            .map(|i| (i <= rank, !dormant && i as i64 <= stage))
-            .collect(),
+        stages: (0..st_list.len()).map(|i| (i <= rank, !dormant && i as i64 <= stage)).collect(),
         blow,
         set: sigil_set_id(s).map(str::to_string),
     })
@@ -360,12 +314,7 @@ pub fn sigil_progress_text(v: Option<&SigilView>) -> String {
     match v {
         None => String::new(),
         Some(SigilView { to: None, .. }) => "Fully grown".into(),
-        Some(v) => format!(
-            "{} / {} to {}",
-            grouped(v.xp),
-            grouped(v.to.unwrap_or(0.0)),
-            v.next.unwrap_or("")
-        ),
+        Some(v) => format!("{} / {} to {}", grouped(v.xp), grouped(v.to.unwrap_or(0.0)), v.next.unwrap_or("")),
     }
 }
 
@@ -387,11 +336,7 @@ fn renown_hold(rank: usize, session: &SigilSession) -> String {
 /// `sigilRiseLine(name, rank)`: what the page says when a sigil in my hand rises.
 pub fn sigil_rise_line(name: &str, rank: usize, session: &SigilSession) -> Option<String> {
     let stage = stages().get(rank)?;
-    Some(format!(
-        "The sigil on your {name} brightens: {}.{}",
-        stage.name,
-        renown_hold(rank, session)
-    ))
+    Some(format!("The sigil on your {name} brightens: {}.{}", stage.name, renown_hold(rank, session)))
 }
 
 /// `setById(id)`.
@@ -403,16 +348,8 @@ pub fn set_by_id(id: &str) -> Option<&'static SigilSet> {
 pub fn set_rise_line(id: &str, rank: usize, session: &SigilSession) -> Option<String> {
     let set = set_by_id(id)?;
     let stage = stages().get(rank)?;
-    let whose = if set.name.starts_with("The ") {
-        set.name.clone()
-    } else {
-        format!("Your {}", set.name)
-    };
-    Some(format!(
-        "{whose} brightens: {}.{}",
-        stage.name,
-        renown_hold(rank, session)
-    ))
+    let whose = if set.name.starts_with("The ") { set.name.clone() } else { format!("Your {}", set.name) };
+    Some(format!("{whose} brightens: {}.{}", stage.name, renown_hold(rank, session)))
 }
 
 /// `reachOfRanks(ranks)`: the stage the second-best piece stands at, -1 for fewer than two.
@@ -455,11 +392,7 @@ pub fn set_state(id: &str, pieces: &[&Item], renown: Option<i64>, awake: bool) -
     let set = set_by_id(id)?;
     let st_list = stages();
     let count = pieces.len();
-    let cap = if awake {
-        renown_sigil_stage(renown)
-    } else {
-        -1
-    };
+    let cap = if awake { renown_sigil_stage(renown) } else { -1 };
     let mut low: Option<usize> = None;
     let mut low_xp = f64::INFINITY;
     for (i, p) in pieces.iter().enumerate() {
@@ -470,14 +403,8 @@ pub fn set_state(id: &str, pieces: &[&Item], renown: Option<i64>, awake: bool) -
             low = Some(i);
         }
     }
-    let low_rank = low.map_or(STAGE_MAX as i64 + 1, |i| {
-        sigil_rank(pieces[i].get("sigil")) as i64
-    });
-    let stage = if cap < 0 || count == 0 {
-        -1
-    } else {
-        low_rank.min(cap)
-    };
+    let low_rank = low.map_or(STAGE_MAX as i64 + 1, |i| sigil_rank(pieces[i].get("sigil")) as i64);
+    let stage = if cap < 0 || count == 0 { -1 } else { low_rank.min(cap) };
     let (mut held_piece, mut held_renown) = (None, false);
     if stage >= 0 && stage < STAGE_MAX as i64 {
         held_piece = if low_rank <= cap { low } else { None };
@@ -491,11 +418,7 @@ pub fn set_state(id: &str, pieces: &[&Item], renown: Option<i64>, awake: bool) -
         held_piece,
         held_renown,
         renown_next: held_renown.then(|| st_list[stage as usize + 1].renown),
-        stage_name: if stage < 0 {
-            "Dormant"
-        } else {
-            st_list[stage as usize].name.as_str()
-        },
+        stage_name: if stage < 0 { "Dormant" } else { st_list[stage as usize].name.as_str() },
         tiers: set
             .tiers
             .iter()
@@ -510,12 +433,7 @@ pub fn set_state(id: &str, pieces: &[&Item], renown: Option<i64>, awake: bool) -
                     text: &w.text,
                     full: &t.stages[STAGE_MAX].text,
                     brief: &w.brief,
-                    recover: w
-                        .values
-                        .iter()
-                        .find(|(k, _)| k == "recover")
-                        .map(|(_, v)| *v)
-                        .filter(|v| v.is_finite()),
+                    recover: w.values.iter().find(|(k, _)| k == "recover").map(|(_, v)| *v).filter(|v| v.is_finite()),
                 }
             })
             .collect(),
@@ -573,10 +491,7 @@ impl ItemRules {
     }
 
     fn slot_item(slots: &[Option<Item>], s: i32) -> Option<&Item> {
-        usize::try_from(s)
-            .ok()
-            .and_then(|s| slots.get(s))
-            .and_then(Option::as_ref)
+        usize::try_from(s).ok().and_then(|s| slots.get(s)).and_then(Option::as_ref)
     }
 
     /// `wornSetPieces(entity)`: per set, the equip slots of its worn pieces - the body pieces and the shield, and one
@@ -592,22 +507,17 @@ impl ItemRules {
             }
         };
         for s in SET_BODY_SLOTS {
-            if let Some(it) =
-                Self::slot_item(slots, s).filter(|it| self.set_piece_kind(it) == Some("armor"))
-            {
+            if let Some(it) = Self::slot_item(slots, s).filter(|it| self.set_piece_kind(it) == Some("armor")) {
                 add(s, it);
             }
         }
-        if let Some(it) = Self::slot_item(slots, slot::LEFT_HAND)
-            .filter(|it| self.set_piece_kind(it) == Some("shield"))
+        if let Some(it) = Self::slot_item(slots, slot::LEFT_HAND).filter(|it| self.set_piece_kind(it) == Some("shield"))
         {
             add(slot::LEFT_HAND, it);
         }
         let mut weapon_of: Vec<&str> = Vec::new();
         for s in [slot::RIGHT_HAND, slot::LEFT_HAND] {
-            let Some(it) =
-                Self::slot_item(slots, s).filter(|it| self.set_piece_kind(it) == Some("weapon"))
-            else {
+            let Some(it) = Self::slot_item(slots, s).filter(|it| self.set_piece_kind(it) == Some("weapon")) else {
                 continue;
             };
             let Some(id) = self.set_id_of(it) else {
@@ -629,17 +539,12 @@ impl ItemRules {
     pub fn set_places_worn(&self, slots: &[Option<Item>], id: &str) -> [bool; 9] {
         let mut out = [false; 9];
         let is = |it: Option<&Item>, kind: &str| {
-            it.is_some_and(|it| {
-                self.set_piece_kind(it) == Some(kind) && self.set_id_of(it) == Some(id)
-            })
+            it.is_some_and(|it| self.set_piece_kind(it) == Some(kind) && self.set_id_of(it) == Some(id))
         };
         for (i, s) in SET_BODY_SLOTS.iter().enumerate() {
             out[i] = is(Self::slot_item(slots, *s), "armor");
         }
-        let (left, right) = (
-            Self::slot_item(slots, slot::LEFT_HAND),
-            Self::slot_item(slots, slot::RIGHT_HAND),
-        );
+        let (left, right) = (Self::slot_item(slots, slot::LEFT_HAND), Self::slot_item(slots, slot::RIGHT_HAND));
         out[7] = is(left, "shield");
         out[8] = is(right, "weapon") || is(left, "weapon");
         out
@@ -651,12 +556,7 @@ impl ItemRules {
             .worn_set_pieces(slots)
             .into_iter()
             .find(|(k, _)| k == id)
-            .map(|(_, v)| {
-                v.iter()
-                    .filter_map(|s| slots[*s].as_ref())
-                    .map(|p| sigil_rank(p.get("sigil")))
-                    .collect()
-            })
+            .map(|(_, v)| v.iter().filter_map(|s| slots[*s].as_ref()).map(|p| sigil_rank(p.get("sigil"))).collect())
             .unwrap_or_default();
         recorded.max(reach_of_ranks(&ranks))
     }
@@ -672,31 +572,16 @@ impl ItemRules {
     ) -> Option<SetCard> {
         let id = self.set_id_of(item)?;
         set_by_id(id)?;
-        let pieces = self
-            .worn_set_pieces(slots)
-            .into_iter()
-            .find(|(k, _)| k == id)
-            .map(|(_, v)| v)
-            .unwrap_or_default();
+        let pieces = self.worn_set_pieces(slots).into_iter().find(|(k, _)| k == id).map(|(_, v)| v).unwrap_or_default();
         let items: Vec<&Item> = pieces.iter().filter_map(|s| slots[*s].as_ref()).collect();
         let sleep = session.sleep();
         let state = set_state(id, &items, session.renown(), sleep.is_none())?;
         let held_slot = state.held_piece.map(|i| pieces[i]);
-        let reach = if held_slot.is_some() {
-            self.set_reach_of(slots, id, recorded)
-        } else {
-            -1
-        };
-        let catch_up = state
-            .held_piece
-            .filter(|i| (sigil_rank(items[*i].get("sigil")) as i64) < reach)
-            .and_then(|_| {
+        let reach = if held_slot.is_some() { self.set_reach_of(slots, id, recorded) } else { -1 };
+        let catch_up =
+            state.held_piece.filter(|i| (sigil_rank(items[*i].get("sigil")) as i64) < reach).and_then(|_| {
                 let st = stages().get(reach as usize)?;
-                Some(CatchUp {
-                    stage: reach as usize,
-                    name: st.name.as_str(),
-                    mult: CATCH_UP_MULT,
-                })
+                Some(CatchUp { stage: reach as usize, name: st.name.as_str(), mult: CATCH_UP_MULT })
             });
         Some(SetCard {
             places: self.set_places_worn(slots, id),
@@ -710,36 +595,18 @@ impl ItemRules {
     }
 
     /// `setLines(item, wearer)`: the set in words - its name and what is worn, then a line a tier.
-    pub fn set_lines(
-        &self,
-        item: &Item,
-        slots: &[Option<Item>],
-        session: &SigilSession,
-        recorded: i64,
-    ) -> Vec<String> {
+    pub fn set_lines(&self, item: &Item, slots: &[Option<Item>], session: &SigilSession, recorded: i64) -> Vec<String> {
         let Some(v) = self.set_card_view(item, slots, session, recorded) else {
             return Vec::new();
         };
         let st = &v.state;
-        let stage_name = if st.stage < 0 {
-            String::new()
-        } else {
-            format!(", {}", st.stage_name)
-        };
+        let stage_name = if st.stage < 0 { String::new() } else { format!(", {}", st.stage_name) };
         let why = set_sleep_text(v.sleep).map_or(String::new(), |w| format!(" ({w})"));
-        let catch_up = v.catch_up.as_ref().map_or(String::new(), |c| {
-            format!(", {}", catch_up_text(Some(c), None))
-        });
-        let mut out = vec![format!(
-            "{}: {} of {} worn{stage_name}{why}{catch_up}",
-            st.set.name,
-            st.count,
-            SET_PLACES.len()
-        )];
+        let catch_up = v.catch_up.as_ref().map_or(String::new(), |c| format!(", {}", catch_up_text(Some(c), None)));
+        let mut out =
+            vec![format!("{}: {} of {} worn{stage_name}{why}{catch_up}", st.set.name, st.count, SET_PLACES.len())];
         for t in &st.tiers {
-            let recover = t.recover.map_or(String::new(), |r| {
-                format!(", every {}s", crate::js::number_to_string(r))
-            });
+            let recover = t.recover.map_or(String::new(), |r| format!(", every {}s", crate::js::number_to_string(r)));
             let tail = if t.awake {
                 String::new()
             } else if st.count < t.at {
@@ -747,10 +614,7 @@ impl ItemRules {
             } else {
                 " (inactive)".into()
             };
-            out.push(format!(
-                "{} pieces - {}: {}{recover}{tail}",
-                t.at, t.name, t.brief
-            ));
+            out.push(format!("{} pieces - {}: {}{recover}{tail}", t.at, t.name, t.brief));
         }
         out
     }
@@ -758,11 +622,7 @@ impl ItemRules {
     /// `setSigilLines(item)`: a set's armour asleep in a duel says so; anything else, its sigil's lines.
     pub fn set_sigil_lines(&self, item: &Item, session: &SigilSession) -> Vec<String> {
         let lines = sigil_lines(item, session);
-        if !lines.is_empty()
-            && session.dueling
-            && self.set_id_of(item).is_some()
-            && !has_blow(item.get("sigil"))
-        {
+        if !lines.is_empty() && session.dueling && self.set_id_of(item).is_some() && !has_blow(item.get("sigil")) {
             return vec!["Sigil (inactive in a duel)".into()];
         }
         lines

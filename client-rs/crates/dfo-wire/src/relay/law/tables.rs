@@ -79,9 +79,7 @@ fn ascii_run(s: &str, lo: usize, hi: usize, ok: impl Fn(u8) -> bool) -> bool {
 
 /// `/^[0-9a-f]{16}$/`: a stake's game id, a bout's, a ticket's.
 fn hex16(s: &str) -> bool {
-    ascii_run(s, 16, 16, |b| {
-        b.is_ascii_digit() || (b'a'..=b'f').contains(&b)
-    })
+    ascii_run(s, 16, 16, |b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
 fn hex16_v(v: Option<&Value>) -> bool {
@@ -97,20 +95,8 @@ const HOLDEM_STAKE_MAX: usize = 1024;
 const HOLDEM_BBS: [f64; 3] = [2.0, 10.0, 50.0];
 const HOLDEM_OPS: [&str; 7] = ["sit", "stand", "act", "look", "void", "ack", "topup"];
 const ACTION_TYPES: [&str; 4] = ["fold", "check", "call", "raise"];
-const STATE_KEYS: [&str; 12] = [
-    "chairs",
-    "bb",
-    "sb",
-    "gold",
-    "handNo",
-    "button",
-    "seed",
-    "seats",
-    "handSeats",
-    "hand",
-    "clockAt",
-    "last",
-];
+const STATE_KEYS: [&str; 12] =
+    ["chairs", "bb", "sb", "gold", "handNo", "button", "seed", "seats", "handSeats", "hand", "clockAt", "last"];
 
 fn table_ok(m: &Value) -> bool {
     int_in(get(m, "table"), 0.0, HOLDEM_TABLES_MAX - 1.0)
@@ -118,8 +104,7 @@ fn table_ok(m: &Value) -> bool {
 
 /// identityToken.js `STAKE_ID_RE`: `/^[a-z0-9]{16,32}$/`.
 fn stake_id_ok(v: Option<&Value>) -> bool {
-    str_of(v)
-        .is_some_and(|s| ascii_run(s, 16, 32, |b| b.is_ascii_lowercase() || b.is_ascii_digit()))
+    str_of(v).is_some_and(|s| ascii_run(s, 16, 32, |b| b.is_ascii_lowercase() || b.is_ascii_digit()))
 }
 
 fn stake_word_ok(v: Option<&Value>) -> bool {
@@ -237,11 +222,7 @@ fn holdem_out(m: &Value) -> bool {
     let Some(events) = arr(get(m, "events")) else {
         return false;
     };
-    if events.len() > 32
-        || !events
-            .iter()
-            .all(|e| truthy(Some(e)) && str_of(get(e, "t")).is_some())
-    {
+    if events.len() > 32 || !events.iter().all(|e| truthy(Some(e)) && str_of(get(e, "t")).is_some()) {
         return false;
     }
     if let Some(d) = get(m, "delta") {
@@ -263,8 +244,7 @@ fn holdem_out(m: &Value) -> bool {
         }
         return match get(d, "seats") {
             None => true,
-            Some(s) => arr(Some(s))
-                .is_some_and(|s| s.len() <= HOLDEM_SEATS_MAX as usize && s.iter().all(seat_ok)),
+            Some(s) => arr(Some(s)).is_some_and(|s| s.len() <= HOLDEM_SEATS_MAX as usize && s.iter().all(seat_ok)),
         };
     }
     let st = get(m, "state");
@@ -272,9 +252,7 @@ fn holdem_out(m: &Value) -> bool {
         return false;
     }
     let Some(t) = st else { return false };
-    let Some(chairs) =
-        integer(get(t, "chairs")).filter(|c| (HOLDEM_SEATS_MIN..=HOLDEM_SEATS_MAX).contains(c))
-    else {
+    let Some(chairs) = integer(get(t, "chairs")).filter(|c| (HOLDEM_SEATS_MIN..=HOLDEM_SEATS_MAX).contains(c)) else {
         return false;
     };
     arr(get(t, "seats")).is_some_and(|s| s.len() as f64 == chairs && s.iter().all(seat_ok))
@@ -303,9 +281,7 @@ fn hand_shape_ok(t: &Value, chairs: f64) -> bool {
         return false;
     }
     let hand_seats = get(t, "handSeats");
-    if hand_seats.is_some()
-        && !arr(hand_seats).is_some_and(|h| h.len() as f64 <= chairs && h.iter().all(chair))
-    {
+    if hand_seats.is_some() && !arr(hand_seats).is_some_and(|h| h.len() as f64 <= chairs && h.iter().all(chair)) {
         return false;
     }
     let h = match get(t, "hand") {
@@ -490,16 +466,14 @@ pub fn valid_iliac_in(m: &Value) -> Value {
     let table = get(m, "table").cloned().unwrap_or(Value::Null);
     match op {
         "sit" => {
-            let Some(chairs) = integer(get(m, "chairs"))
-                .filter(|c| (HOLDEM_SEATS_MIN..=HOLDEM_SEATS_MAX).contains(c))
+            let Some(chairs) = integer(get(m, "chairs")).filter(|c| (HOLDEM_SEATS_MIN..=HOLDEM_SEATS_MAX).contains(c))
             else {
                 return Value::Null;
             };
             if !int_in(get(m, "chair"), 0.0, chairs - 1.0) {
                 return Value::Null;
             }
-            let Some(deck) = arr(get(m, "deck"))
-                .filter(|d| d.len() == ILIAC_DECK_SIZE && d.iter().all(card_id_ok))
+            let Some(deck) = arr(get(m, "deck")).filter(|d| d.len() == ILIAC_DECK_SIZE && d.iter().all(card_id_ok))
             else {
                 return Value::Null;
             };
@@ -515,18 +489,12 @@ pub fn valid_iliac_in(m: &Value) -> Value {
             out
         }
         "commit" => {
-            if !safe_nonneg(get(m, "gameNo"))
-                || !int_in(get(m, "turn"), 1.0, ILIAC_TURNS)
-                || !plays_ok(get(m, "plays"))
+            if !safe_nonneg(get(m, "gameNo")) || !int_in(get(m, "turn"), 1.0, ILIAC_TURNS) || !plays_ok(get(m, "plays"))
             {
                 return Value::Null;
             }
             let plays: Vec<Value> = arr(get(m, "plays"))
-                .map(|ps| {
-                    ps.iter()
-                        .map(|x| json!({ "card": get(x, "card"), "holding": get(x, "holding") }))
-                        .collect()
-                })
+                .map(|ps| ps.iter().map(|x| json!({ "card": get(x, "card"), "holding": get(x, "holding") })).collect())
                 .unwrap_or_default();
             json!({ "op": "commit", "table": table, "gameNo": get(m, "gameNo"), "turn": get(m, "turn"),
                 "plays": plays })
@@ -576,8 +544,7 @@ fn view_ok(v: Option<&Value>) -> bool {
     if !is_obj(v) {
         return false;
     }
-    let (Some(holdings), Some(players)) = (arr(get_o(v, "holdings")), arr(get_o(v, "players")))
-    else {
+    let (Some(holdings), Some(players)) = (arr(get_o(v, "holdings")), arr(get_o(v, "players"))) else {
         return false;
     };
     if holdings.len() != ILIAC_HOLDINGS || players.len() != 2 {
@@ -592,24 +559,18 @@ fn view_ok(v: Option<&Value>) -> bool {
             && integer(get(hd, "room")).is_some()
             && arr(get(hd, "sides")).is_some_and(|s| {
                 s.len() == 2
-                    && s.iter().all(|s| {
-                        arr(Some(s)).is_some_and(|s| s.len() <= 12 && s.iter().all(view_card_ok))
-                    })
+                    && s.iter().all(|s| arr(Some(s)).is_some_and(|s| s.len() <= 12 && s.iter().all(view_card_ok)))
             })
-            && arr(get(hd, "power"))
-                .is_some_and(|p| p.len() == 2 && p.iter().all(|x| finite(Some(x)).is_some()))
+            && arr(get(hd, "power")).is_some_and(|p| p.len() == 2 && p.iter().all(|x| finite(Some(x)).is_some()))
     };
     let player_ok = |pl: &Value| {
         is_obj(Some(pl))
             && integer(get(pl, "handCount")).is_some()
             && integer(get(pl, "deckCount")).is_some()
             && integer(get(pl, "magicka")).is_some()
-            && get(pl, "hand").is_none_or(|h| {
-                arr(Some(h))
-                    .is_some_and(|h| h.len() <= ILIAC_HAND_MAX && h.iter().all(view_card_ok))
-            })
-            && get(pl, "discard")
-                .is_none_or(|d| arr(Some(d)).is_some_and(|d| d.len() <= 2 * ILIAC_DECK_SIZE))
+            && get(pl, "hand")
+                .is_none_or(|h| arr(Some(h)).is_some_and(|h| h.len() <= ILIAC_HAND_MAX && h.iter().all(view_card_ok)))
+            && get(pl, "discard").is_none_or(|d| arr(Some(d)).is_some_and(|d| d.len() <= 2 * ILIAC_DECK_SIZE))
     };
     holdings.iter().all(holding_ok) && players.iter().all(player_ok)
 }
@@ -629,16 +590,13 @@ fn iliac_event_ok(e: &Value) -> bool {
     };
     match t {
         "sit" => {
-            seat_or(get(e, "seat"), false)
-                && integer(get(e, "chair")).is_some()
-                && str_of(get(e, "name")).is_some()
+            seat_or(get(e, "seat"), false) && integer(get(e, "chair")).is_some() && str_of(get(e, "name")).is_some()
         }
         "leave" => seat_or(get(e, "seat"), false) && name_or_none(get(e, "name")),
         "commit" | "gone" | "back" => seat_or(get(e, "seat"), false),
         "game" => {
             integer(get(e, "gameNo")).is_some()
-                && arr(get(e, "holdings"))
-                    .is_some_and(|h| h.len() == ILIAC_HOLDINGS && h.iter().all(card_id_ok))
+                && arr(get(e, "holdings")).is_some_and(|h| h.len() == ILIAC_HOLDINGS && h.iter().all(card_id_ok))
         }
         "end" => seat_or(get(e, "winner"), true) && str_of(get(e, "how")).is_some(),
         "turn" => integer(get(e, "turn")).is_some(),
@@ -688,9 +646,7 @@ fn iliac_out(m: &Value) -> bool {
     if !is_obj(Some(s)) {
         return false;
     }
-    let Some(chairs) =
-        integer(get(s, "chairs")).filter(|c| (HOLDEM_SEATS_MIN..=HOLDEM_SEATS_MAX).contains(c))
-    else {
+    let Some(chairs) = integer(get(s, "chairs")).filter(|c| (HOLDEM_SEATS_MIN..=HOLDEM_SEATS_MAX).contains(c)) else {
         return false;
     };
     let seat_ok = |x: &Value| {
@@ -722,9 +678,7 @@ fn iliac_out(m: &Value) -> bool {
 
 // ── KING'S GAMBIT (src/net/gambit/gambitTable.js) ────────────────────────────────────────────────────────────────
 
-const GAMBIT_OPS: [&str; 8] = [
-    "sit", "stand", "ready", "unready", "act", "forfeit", "look", "ack",
-];
+const GAMBIT_OPS: [&str; 8] = ["sit", "stand", "ready", "unready", "act", "forfeit", "look", "ack"];
 const GAMBIT_CROWN_COUNT: f64 = 4.0;
 const WORD_MAX: usize = 40;
 const GAMBIT_RECEIPT_MAX: usize = 640;
@@ -735,13 +689,7 @@ const KG_TILE_FLOOR: f64 = 0.0;
 const KG_TILES: [f64; 4] = [0.0, 1.0, 2.0, 3.0];
 const KG_COMMANDS: [&str; 4] = ["move", "attack", "potion", "end"];
 const KG_HAZARD_KINDS: [&str; 3] = ["fire", "spikes", "poison"];
-const LAYOUT_KEYS: [&str; 5] = [
-    "pillared-hall",
-    "guard-rooms",
-    "ruined-keep",
-    "moat-and-bridges",
-    "open-field",
-];
+const LAYOUT_KEYS: [&str; 5] = ["pillared-hall", "guard-rooms", "ruined-keep", "moat-and-bridges", "open-field"];
 const KG_MAX_UNITS: usize = 12;
 const KG_MAX_HAZARDS: usize = 14;
 const KG_ACTIONS_PER_TURN: f64 = 2.0;
@@ -750,9 +698,9 @@ const KG_KING_CLASSES: [f64; 2] = [145.0, 143.0];
 const GAMBIT_PIECES_MAX: usize = 2 * (KG_MAX_UNITS + 1);
 /// kingsGambit.js `rosterUnit`: the mobile types a recruitable unit is (the roster's ids).
 const KG_ROSTER_IDS: [f64; 46] = [
-    0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0,
-    17.0, 18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, 26.0, 27.0, 28.0, 29.0, 30.0, 31.0, 32.0,
-    33.0, 34.0, 35.0, 36.0, 37.0, 38.0, 40.0, 41.0, 42.0, 128.0, 131.0, 141.0, 142.0,
+    0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0,
+    21.0, 22.0, 23.0, 24.0, 25.0, 26.0, 27.0, 28.0, 29.0, 30.0, 31.0, 32.0, 33.0, 34.0, 35.0, 36.0, 37.0, 38.0, 40.0,
+    41.0, 42.0, 128.0, 131.0, 141.0, 142.0,
 ];
 /// gambitStakes.js `GAMBIT_ONLINE_STAKES`.
 const GAMBIT_ONLINE_STAKES: [f64; 5] = [10.0, 50.0, 200.0, 1000.0, 5000.0];
@@ -792,8 +740,7 @@ pub fn valid_gambit_in(m: &Value) -> Value {
     let table = get(m, "table").cloned().unwrap_or(Value::Null);
     match op {
         "sit" => {
-            let Some(chairs) = integer(get(m, "chairs"))
-                .filter(|c| (HOLDEM_SEATS_MIN..=HOLDEM_SEATS_MAX).contains(c))
+            let Some(chairs) = integer(get(m, "chairs")).filter(|c| (HOLDEM_SEATS_MIN..=HOLDEM_SEATS_MAX).contains(c))
             else {
                 return Value::Null;
             };
@@ -804,9 +751,9 @@ pub fn valid_gambit_in(m: &Value) -> Value {
                 "crown": get(m, "crown") })
         }
         "ready" => {
-            let Some(army) = arr(get(m, "army")).filter(|a| {
-                a.len() <= KG_MAX_UNITS && a.iter().all(|x| int_in(Some(x), 0.0, 10_000.0))
-            }) else {
+            let Some(army) = arr(get(m, "army"))
+                .filter(|a| a.len() <= KG_MAX_UNITS && a.iter().all(|x| int_in(Some(x), 0.0, 10_000.0)))
+            else {
                 return Value::Null;
             };
             let crown = get(m, "crown");
@@ -868,22 +815,14 @@ fn gambit_event_ok(e: &Value) -> bool {
         "game" => {
             safe_nonneg(get(e, "gameNo"))
                 && str_in(get(e, "layout"), &LAYOUT_KEYS)
-                && arr(get(e, "crowns"))
-                    .is_some_and(|c| c.len() == 2 && c.iter().all(|c| crown_ok(Some(c))))
+                && arr(get(e, "crowns")).is_some_and(|c| c.len() == 2 && c.iter().all(|c| crown_ok(Some(c))))
         }
-        "result" => {
-            seat_or(get(e, "winner"), true)
-                && str_of(get(e, "how")).is_some_and(|h| js_len(h) <= WORD_MAX)
-        }
+        "result" => seat_or(get(e, "winner"), true) && str_of(get(e, "how")).is_some_and(|h| js_len(h) <= WORD_MAX),
         "end" => side(),
-        "move" => {
-            side() && int("piece") && arr(get(e, "from")).is_some() && arr(get(e, "to")).is_some()
-        }
+        "move" => side() && int("piece") && arr(get(e, "from")).is_some() && arr(get(e, "to")).is_some(),
         "attack" => side() && int("piece") && int("target") && int("damage"),
         "potion" => side() && int("piece") && int("healed"),
-        "hazard" => {
-            side() && int("piece") && str_in(get(e, "kind"), &KG_HAZARD_KINDS) && int("damage")
-        }
+        "hazard" => side() && int("piece") && str_in(get(e, "kind"), &KG_HAZARD_KINDS) && int("damage"),
         _ => true,
     }
 }
@@ -896,9 +835,9 @@ fn valid_gambit_state(st: Option<&Value>) -> bool {
     if !str_in(get(st, "layout"), &LAYOUT_KEYS) {
         return false;
     }
-    let Some(tiles) = arr(get(st, "tiles")).filter(|t| {
-        t.len() == (KG_COLS * KG_ROWS) as usize && t.iter().all(|x| num_in(Some(x), &KG_TILES))
-    }) else {
+    let Some(tiles) = arr(get(st, "tiles"))
+        .filter(|t| t.len() == (KG_COLS * KG_ROWS) as usize && t.iter().all(|x| num_in(Some(x), &KG_TILES)))
+    else {
         return false;
     };
     let hazard_ok = |h: &Value| {
@@ -908,9 +847,7 @@ fn valid_gambit_state(st: Option<&Value>) -> bool {
             && str_in(get(h, "kind"), &KG_HAZARD_KINDS)
             && get(h, "active").is_some_and(Value::is_boolean)
     };
-    if !arr(get(st, "hazards"))
-        .is_some_and(|h| h.len() <= KG_MAX_HAZARDS && h.iter().all(hazard_ok))
-    {
+    if !arr(get(st, "hazards")).is_some_and(|h| h.len() <= KG_MAX_HAZARDS && h.iter().all(hazard_ok)) {
         return false;
     }
     let Some(pieces) = arr(get(st, "pieces")).filter(|p| p.len() <= GAMBIT_PIECES_MAX) else {
@@ -926,28 +863,17 @@ fn valid_gambit_state(st: Option<&Value>) -> bool {
         if ids.contains(&id) || !seat_or(get(p, "side"), false) {
             return false;
         }
-        let (Some(Value::Bool(king)), Some(Value::Bool(_))) = (get(p, "king"), get(p, "ranged"))
-        else {
+        let (Some(Value::Bool(king)), Some(Value::Bool(_))) = (get(p, "king"), get(p, "ranged")) else {
             return false;
         };
-        let unit_ok = if *king {
-            num_in(get(p, "unit"), &KG_KING_CLASSES)
-        } else {
-            num_in(get(p, "unit"), &KG_ROSTER_IDS)
-        };
-        if !unit_ok
-            || !int_in(get(p, "col"), 0.0, KG_COLS - 1.0)
-            || !int_in(get(p, "row"), 0.0, KG_ROWS - 1.0)
-        {
+        let unit_ok =
+            if *king { num_in(get(p, "unit"), &KG_KING_CLASSES) } else { num_in(get(p, "unit"), &KG_ROSTER_IDS) };
+        if !unit_ok || !int_in(get(p, "col"), 0.0, KG_COLS - 1.0) || !int_in(get(p, "row"), 0.0, KG_ROWS - 1.0) {
             return false;
         }
-        let cell = (integer(get(p, "row")).unwrap_or_default() * KG_COLS
-            + integer(get(p, "col")).unwrap_or_default()) as usize;
-        if !tiles
-            .get(cell)
-            .is_some_and(|t| is_num(Some(t), KG_TILE_FLOOR))
-            || cells.contains(&cell)
-        {
+        let cell = (integer(get(p, "row")).unwrap_or_default() * KG_COLS + integer(get(p, "col")).unwrap_or_default())
+            as usize;
+        if !tiles.get(cell).is_some_and(|t| is_num(Some(t), KG_TILE_FLOOR)) || cells.contains(&cell) {
             return false;
         }
         let max_hp = integer(get(p, "maxHp"));
@@ -968,16 +894,13 @@ fn valid_gambit_state(st: Option<&Value>) -> bool {
     {
         return false;
     }
-    if !arr(get(st, "potions"))
-        .is_some_and(|p| p.len() == 2 && p.iter().all(|n| int_in(Some(n), 0.0, KG_POTIONS_MAX)))
+    if !arr(get(st, "potions")).is_some_and(|p| p.len() == 2 && p.iter().all(|n| int_in(Some(n), 0.0, KG_POTIONS_MAX)))
     {
         return false;
     }
     let over = get(st, "over");
     over == Some(&Value::Null)
-        || (is_obj(over)
-            && seat_or(get_o(over, "winner"), false)
-            && seat_or(get_o(over, "fallen"), false))
+        || (is_obj(over) && seat_or(get_o(over, "winner"), false) && seat_or(get_o(over, "fallen"), false))
 }
 
 /// `gambitTable.js` `validGambitOut`: a relay's word from a King's Gambit table, true or false.
@@ -1001,9 +924,7 @@ fn gambit_out(m: &Value) -> bool {
     let Some(s) = get(m, "state").filter(|s| is_obj(Some(s))) else {
         return false;
     };
-    let Some(chairs) =
-        integer(get(s, "chairs")).filter(|c| (HOLDEM_SEATS_MIN..=HOLDEM_SEATS_MAX).contains(c))
-    else {
+    let Some(chairs) = integer(get(s, "chairs")).filter(|c| (HOLDEM_SEATS_MIN..=HOLDEM_SEATS_MAX).contains(c)) else {
         return false;
     };
     let seat_ok = |x: &Value| {
@@ -1038,26 +959,18 @@ fn gambit_out(m: &Value) -> bool {
         }
     }
     let game = get(s, "game");
-    game == Some(&Value::Null)
-        || (valid_gambit_state(game) && seats.iter().all(|x| truthy(Some(x))))
+    game == Some(&Value::Null) || (valid_gambit_state(game) && seats.iter().all(|x| truthy(Some(x))))
 }
 
 // ── THE ARENA (src/net/arena/arenaLaw.js) ────────────────────────────────────────────────────────────────────────
 
-const ARENA_IN_KINDS: [&str; 11] = [
-    "q", "x", "y", "n", "ls", "in", "hit", "yd", "ch", "out", "ps",
-];
-const ARENA_OUT_KINDS: [&str; 16] = [
-    "qd", "qx", "of", "go", "live", "st", "ev", "hp", "mv", "atk", "blow", "rc", "cr", "no", "sp",
-    "pss",
-];
-const ARENA_PS_ACTS: [&str; 8] = [
-    "open", "join", "pick", "go", "void", "kick", "close", "lock",
-];
+const ARENA_IN_KINDS: [&str; 11] = ["q", "x", "y", "n", "ls", "in", "hit", "yd", "ch", "out", "ps"];
+const ARENA_OUT_KINDS: [&str; 16] =
+    ["qd", "qx", "of", "go", "live", "st", "ev", "hp", "mv", "atk", "blow", "rc", "cr", "no", "sp", "pss"];
+const ARENA_PS_ACTS: [&str; 8] = ["open", "join", "pick", "go", "void", "kick", "close", "lock"];
 const ARENA_BANNERS: [&str; 2] = ["red", "blue"];
-const ARENA_ST_PHASES: [&str; 10] = [
-    "wait", "call", "walk", "count", "fight", "end", "verdict", "heal", "done", "void",
-];
+const ARENA_ST_PHASES: [&str; 10] =
+    ["wait", "call", "walk", "count", "fight", "end", "verdict", "heal", "done", "void"];
 const ARENA_HOW: [&str; 5] = ["yield", "fall", "ringout", "judges", "forfeit"];
 const ARENA_KINDS: [&str; 3] = ["pvp", "pve", "ex"];
 const ARENA_BLOW_SHAPES: [&str; 3] = ["lunge", "sweep", "slam"];
@@ -1143,9 +1056,7 @@ fn title_word(s: &str) -> bool {
 
 /// `nameOk`: a name of 1..40 units with no control characters.
 fn name_ok(v: Option<&Value>) -> bool {
-    str_of(v).is_some_and(|s| {
-        (1..=40).contains(&js_len(s)) && !s.chars().any(|c| c < '\u{20}' || c == '\u{7f}')
-    })
+    str_of(v).is_some_and(|s| (1..=40).contains(&js_len(s)) && !s.chars().any(|c| c < '\u{20}' || c == '\u{7f}'))
 }
 
 /// `arenaLaw.js` `validArenaIn`: a client's arena word, projected, or null.
@@ -1220,11 +1131,7 @@ fn arena_in(m: &Value, k: &str) -> Option<Value> {
             put(&mut out, "i", f("i"));
             put(&mut out, "d", Some(d));
             put(&mut out, "r", Some(r));
-            for (key, lo, hi) in [
-                ("w", -1.0, 9999.0),
-                ("m", 0.0, 15.0),
-                ("q", 0.0, 2_147_483_647.0),
-            ] {
+            for (key, lo, hi) in [("w", -1.0, 9999.0), ("m", 0.0, 15.0), ("q", 0.0, 2_147_483_647.0)] {
                 if f(key).is_some() {
                     put(&mut out, key, Some(a_int(f(key), lo, hi)?));
                 }
@@ -1364,8 +1271,7 @@ fn ev_ok(e: &Value) -> Option<Value> {
 
 /// `ARENA_PRIVATE_CODE_RE`: `/^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{6}$/`.
 fn private_code(v: Option<&Value>) -> bool {
-    str_of(v)
-        .is_some_and(|s| ascii_run(s, 6, 6, |b| b"ABCDEFGHJKMNPQRSTUVWXYZ23456789".contains(&b)))
+    str_of(v).is_some_and(|s| ascii_run(s, 6, 6, |b| b"ABCDEFGHJKMNPQRSTUVWXYZ23456789".contains(&b)))
 }
 
 /// `wire.js` `readArenaOut` (arenaLaw.js `validArenaOut`): a relay's arena word, projected, or null.
@@ -1386,9 +1292,7 @@ fn arena_out(m: &Value, k: &str) -> Option<Value> {
             a_int(f("band"), 0.0, MATCH_BAND_MAX)?;
             Some(json!({ "k": "qd", "n": c("n"), "band": c("band") }))
         }
-        "qx" | "no" => str_of(f("m"))
-            .is_some_and(|s| js_len(s) <= 80)
-            .then(|| json!({ "k": k, "m": c("m") })),
+        "qx" | "no" => str_of(f("m")).is_some_and(|s| js_len(s) <= 80).then(|| json!({ "k": k, "m": c("m") })),
         "of" | "go" => {
             if !hex16_v(f("o")) {
                 return None;
@@ -1410,23 +1314,15 @@ fn arena_out(m: &Value, k: &str) -> Option<Value> {
             let list = arr(f("l")).filter(|l| l.len() <= ARENA_LIVE_MAX)?;
             let mut l = Vec::new();
             for b in list {
-                if !truthy(Some(b))
-                    || !hex16_v(get(b, "o"))
-                    || !str_in(get(b, "kind"), &ARENA_KINDS)
-                {
+                if !truthy(Some(b)) || !hex16_v(get(b, "o")) || !str_in(get(b, "kind"), &ARENA_KINDS) {
                     return None;
                 }
                 let ex = is_str(get(b, "kind"), "ex");
                 if ex && a_int(get(b, "h"), 0.0, ARENA_HOUR_MAX).is_none() {
                     return None;
                 }
-                let ex_bill =
-                    |v: Option<&Value>| banner_claim(get_o(v, "b")).map(|bn| json!({ "b": bn }));
-                let a = if ex {
-                    ex_bill(get(b, "a"))
-                } else {
-                    bill_ok(get(b, "a"))
-                };
+                let ex_bill = |v: Option<&Value>| banner_claim(get_o(v, "b")).map(|bn| json!({ "b": bn }));
+                let a = if ex { ex_bill(get(b, "a")) } else { bill_ok(get(b, "a")) };
                 let bb = truthy(get(b, "b"));
                 let z = if ex {
                     ex_bill(get(b, "b"))
@@ -1478,10 +1374,7 @@ fn arena_out(m: &Value, k: &str) -> Option<Value> {
             if ex && a_int(f("h"), 0.0, ARENA_HOUR_MAX).is_none() {
                 return None;
             }
-            if !str_in(f("ph"), &ARENA_ST_PHASES)
-                || a_num(f("pa"), 1e15).is_none()
-                || a_num(f("lim"), 1e9).is_none()
-            {
+            if !str_in(f("ph"), &ARENA_ST_PHASES) || a_num(f("pa"), 1e15).is_none() || a_num(f("lim"), 1e9).is_none() {
                 return None;
             }
             let fs = arr(f("f")).filter(|x| x.len() <= 4)?;
@@ -1494,19 +1387,11 @@ fn arena_out(m: &Value, k: &str) -> Option<Value> {
             for key in ["o", "kind", "ph", "pa"] {
                 out.insert(key.into(), c(key));
             }
-            out.insert(
-                "fa".into(),
-                a_num(f("fa"), 1e15).cloned().unwrap_or(Value::Null),
-            );
+            out.insert("fa".into(), a_num(f("fa"), 1e15).cloned().unwrap_or(Value::Null));
             out.insert("lim".into(), c("lim"));
             out.insert("f".into(), Value::Array(fighters));
             out.insert("me".into(), c("me"));
-            out.insert(
-                "sp".into(),
-                a_int(f("sp"), 0.0, ARENA_SPECTATORS_MAX)
-                    .cloned()
-                    .unwrap_or(json!(0)),
-            );
+            out.insert("sp".into(), a_int(f("sp"), 0.0, ARENA_SPECTATORS_MAX).cloned().unwrap_or(json!(0)));
             if ex {
                 out.insert("h".into(), c("h"));
             }
@@ -1522,10 +1407,7 @@ fn arena_out(m: &Value, k: &str) -> Option<Value> {
             if let Some(r) = f("res").filter(|r| !r.is_null()) {
                 let side = get(r, "side");
                 let side_ok = side == Some(&Value::Null) || int_in(side, 0.0, 3.0);
-                if !is_obj(Some(r))
-                    || !side_ok
-                    || !str_of(get(r, "how")).is_some_and(|s| js_len(s) <= 12)
-                {
+                if !is_obj(Some(r)) || !side_ok || !str_of(get(r, "how")).is_some_and(|s| js_len(s) <= 12) {
                     return None;
                 }
                 out.insert("res".into(), json!({ "side": side, "how": get(r, "how") }));
@@ -1542,10 +1424,7 @@ fn arena_out(m: &Value, k: &str) -> Option<Value> {
             let mut h = Vec::new();
             for t in list {
                 let t = t.as_array().filter(|t| t.len() == 3)?;
-                if !fid(t.first())
-                    || !int_in(t.get(1), 0.0, 99_999.0)
-                    || !int_in(t.get(2), 1.0, 99_999.0)
-                {
+                if !fid(t.first()) || !int_in(t.get(1), 0.0, 99_999.0) || !int_in(t.get(2), 1.0, 99_999.0) {
                     return None;
                 }
                 h.push(Value::Array(t.clone()));
@@ -1553,12 +1432,8 @@ fn arena_out(m: &Value, k: &str) -> Option<Value> {
             Some(json!({ "k": "hp", "h": h }))
         }
         "mv" => {
-            let walk_ok = ["x", "z", "tx", "tz"]
-                .iter()
-                .all(|q| a_num(f(q), 1e5).is_some());
-            let v_ok = a_num(f("v"), 50.0)
-                .and_then(Value::as_f64)
-                .is_some_and(|v| v >= 0.0);
+            let walk_ok = ["x", "z", "tx", "tz"].iter().all(|q| a_num(f(q), 1e5).is_some());
+            let v_ok = a_num(f("v"), 50.0).and_then(Value::as_f64).is_some_and(|v| v >= 0.0);
             (ai_fid(f("i")) && walk_ok && v_ok && a_num(f("at"), 1e15).is_some()).then(|| {
                 json!({ "k": "mv", "i": c("i"), "x": c("x"), "z": c("z"), "tx": c("tx"), "tz": c("tz"),
                     "v": c("v"), "at": c("at") })
@@ -1581,26 +1456,17 @@ fn arena_out(m: &Value, k: &str) -> Option<Value> {
                 {
                     return None;
                 }
-                return Some(
-                    json!({ "k": "atk", "i": c("i"), "at": c("at"), "x": c("x"), "z": c("z"),
-                    "tg": c("tg"), "s": c("s"), "yw": c("yw"), "ox": c("ox"), "oz": c("oz") }),
-                );
+                return Some(json!({ "k": "atk", "i": c("i"), "at": c("at"), "x": c("x"), "z": c("z"),
+                    "tg": c("tg"), "s": c("s"), "yw": c("yw"), "ox": c("ox"), "oz": c("oz") }));
             }
-            Some(
-                json!({ "k": "atk", "i": c("i"), "at": c("at"), "x": c("x"), "z": c("z"), "tg": c("tg") }),
-            )
+            Some(json!({ "k": "atk", "i": c("i"), "at": c("at"), "x": c("x"), "z": c("z"), "tg": c("tg") }))
         }
         "blow" => (ai_fid(f("i")) && int_in(f("d"), 0.0, 9999.0) && str_in(f("to"), &["p0", "p1"]))
             .then(|| json!({ "k": "blow", "i": c("i"), "d": c("d"), "to": c("to") })),
-        "rc" => str_of(f("r"))
-            .is_some_and(|s| js_len(s) <= 640)
-            .then(|| json!({ "k": "rc", "r": c("r") })),
-        "cr" => ((is_num(f("c"), 1.0) || is_num(f("c"), -1.0))
-            && int_in(f("n"), 1.0, ARENA_SPECTATORS_MAX))
-        .then(|| json!({ "k": "cr", "c": c("c"), "n": c("n") })),
-        "sp" => {
-            int_in(f("n"), 0.0, ARENA_SPECTATORS_MAX).then(|| json!({ "k": "sp", "n": c("n") }))
-        }
+        "rc" => str_of(f("r")).is_some_and(|s| js_len(s) <= 640).then(|| json!({ "k": "rc", "r": c("r") })),
+        "cr" => ((is_num(f("c"), 1.0) || is_num(f("c"), -1.0)) && int_in(f("n"), 1.0, ARENA_SPECTATORS_MAX))
+            .then(|| json!({ "k": "cr", "c": c("c"), "n": c("n") })),
+        "sp" => int_in(f("n"), 0.0, ARENA_SPECTATORS_MAX).then(|| json!({ "k": "sp", "n": c("n") })),
         "pss" => arena_pss(m),
         _ => None,
     }
@@ -1655,8 +1521,6 @@ fn arena_pss(m: &Value) -> Option<Value> {
     if !is_num(f("lo"), 0.0) && !is_num(f("lo"), 1.0) {
         return None;
     }
-    Some(
-        json!({ "k": "pss", "c": c("c"), "hn": c("hn"), "hm": c("hm"), "h": c("h"), "me": c("me"),
-        "m": members, "r": c("r"), "b": c("b"), "o": c("o"), "ph": c("ph"), "f": fs, "hist": hist, "lo": c("lo") }),
-    )
+    Some(json!({ "k": "pss", "c": c("c"), "hn": c("hn"), "hm": c("hm"), "h": c("h"), "me": c("me"),
+        "m": members, "r": c("r"), "b": c("b"), "o": c("o"), "ph": c("ph"), "f": fs, "hist": hist, "lo": c("lo") }))
 }

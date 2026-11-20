@@ -19,19 +19,14 @@ pub type Nullable<T> = Option<Option<T>>;
 pub mod nullable {
     use serde::{Deserialize, Deserializer, Serialize, Serializer};
     /// A missing field is skipped by `skip_serializing_if`; null and a value are written.
-    pub fn serialize<S: Serializer, T: Serialize>(
-        v: &Option<Option<T>>,
-        s: S,
-    ) -> Result<S::Ok, S::Error> {
+    pub fn serialize<S: Serializer, T: Serialize>(v: &Option<Option<T>>, s: S) -> Result<S::Ok, S::Error> {
         match v {
             Some(Some(x)) => x.serialize(s),
             _ => s.serialize_none(),
         }
     }
     /// A field that is there is `Some`, null or not.
-    pub fn deserialize<'de, D: Deserializer<'de>, T: Deserialize<'de>>(
-        d: D,
-    ) -> Result<Option<Option<T>>, D::Error> {
+    pub fn deserialize<'de, D: Deserializer<'de>, T: Deserialize<'de>>(d: D) -> Result<Option<Option<T>>, D::Error> {
         Option::<T>::deserialize(d).map(Some)
     }
 }
@@ -444,17 +439,9 @@ pub fn read_up(frame: &Value) -> Result<(), Refused> {
 
 /// [`read_up`], a claim's room word's pieces judged by `items`.
 pub fn read_up_with(frame: &Value, items: &dyn super::room::ItemLaw) -> Result<(), Refused> {
-    let bad = |reason: &str| {
-        Err(Refused {
-            code: CLOSE_BAD_FRAME,
-            reason: reason.into(),
-        })
-    };
+    let bad = |reason: &str| Err(Refused { code: CLOSE_BAD_FRAME, reason: reason.into() });
     if !frame.is_object() && !frame.is_array() {
-        return Err(Refused {
-            code: CLOSE_BAD_HELLO,
-            reason: "not a frame".into(),
-        });
+        return Err(Refused { code: CLOSE_BAD_HELLO, reason: "not a frame".into() });
     }
     let t = get(frame, "t").and_then(Value::as_str).unwrap_or("");
     let ok = match t {
@@ -464,22 +451,13 @@ pub fn read_up_with(frame: &Value, items: &dyn super::room::ItemLaw) -> Result<(
             {
                 Ok(())
             } else {
-                Err(Refused {
-                    code: CLOSE_BAD_HELLO,
-                    reason: "hello first".into(),
-                })
+                Err(Refused { code: CLOSE_BAD_HELLO, reason: "hello first".into() })
             }
         }
         "in" => {
-            return if read::input_batch(frame) {
-                Ok(())
-            } else {
-                bad("bad input")
-            };
+            return if read::input_batch(frame) { Ok(()) } else { bad("bad input") };
         }
-        "act" => get(frame, "a")
-            .and_then(Value::as_array)
-            .is_some_and(|a| a.len() <= super::ACT_RECORDS_MAX),
+        "act" => get(frame, "a").and_then(Value::as_array).is_some_and(|a| a.len() <= super::ACT_RECORDS_MAX),
         "trip" => read::trip(frame),
         "pick" => read::pick(frame),
         "id" => read::who_id(get(frame, "id")),
@@ -529,11 +507,9 @@ pub fn act_record(r: &Value) -> bool {
         && among_str(g("state"), &ACTION_STATES)
         && unit(g("t"))
         && (nullish(g("lock"))
-            || (integer(g("lock"))
-                && num(g("lock")).is_some_and(|n| (0.0..=ACTION_LOCK_MAX).contains(&n))))
+            || (integer(g("lock")) && num(g("lock")).is_some_and(|n| (0.0..=ACTION_LOCK_MAX).contains(&n))))
         && (nullish(g("moveState"))
-            || (among_str(g("moveState"), &ACTION_STATES)
-                && (nullish(g("moveT")) || unit(g("moveT")))))
+            || (among_str(g("moveState"), &ACTION_STATES) && (nullish(g("moveT")) || unit(g("moveT")))))
 }
 
 /// One motor update as the server replays it: `dt` cut to IN_DT_MAX, `forward` and `strafe` held to [-1, 1].
@@ -561,36 +537,19 @@ pub fn read_input_batch(frame: &Value) -> Option<InputBatch> {
         return None;
     }
     let n = |v: &Value| v.as_f64().unwrap_or(0.0);
-    let list = |k: &str| {
-        get(frame, k)
-            .and_then(Value::as_array)
-            .cloned()
-            .unwrap_or_default()
-    };
+    let list = |k: &str| get(frame, k).and_then(Value::as_array).cloned().unwrap_or_default();
     let frames = list("f")
         .iter()
         .map(|e| {
-            let e: Vec<f64> = e
-                .as_array()
-                .map(|e| e.iter().map(n).collect())
-                .unwrap_or_default();
-            MotorFrame(
-                e[0].min(IN_DT_MAX),
-                e[1],
-                e[2],
-                e[3].clamp(-1.0, 1.0),
-                e[4].clamp(-1.0, 1.0),
-                e[5] as u32,
-            )
+            let e: Vec<f64> = e.as_array().map(|e| e.iter().map(n).collect()).unwrap_or_default();
+            MotorFrame(e[0].min(IN_DT_MAX), e[1], e[2], e[3].clamp(-1.0, 1.0), e[4].clamp(-1.0, 1.0), e[5] as u32)
         })
         .collect::<Vec<_>>();
     debug_assert!(frames.len() <= IN_FRAMES_MAX);
     let p = list("p");
     let opt = |k: &str| get(frame, k).and_then(Value::as_f64);
     let truthy = |k: &str| super::js::truthy(get(frame, k));
-    let turn = get(frame, "o")
-        .and_then(Value::as_array)
-        .map(|o| [n(&o[0]), n(&o[1]), n(&o[2]), n(&o[3])]);
+    let turn = get(frame, "o").and_then(Value::as_array).map(|o| [n(&o[0]), n(&o[1]), n(&o[2]), n(&o[3])]);
     let jumps = get(frame, "j")
         .filter(|j| super::js::truthy(Some(j)))
         .and_then(Value::as_array)

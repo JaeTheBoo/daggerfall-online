@@ -28,10 +28,7 @@ pub const RIDE_EYE_HEIGHT: f64 = 2.51;
 
 /// transport.js isRiding.
 pub fn is_riding(m: TransportMode) -> bool {
-    matches!(
-        m,
-        TransportMode::Horse | TransportMode::Cart | TransportMode::Dragon
-    )
+    matches!(m, TransportMode::Horse | TransportMode::Cart | TransportMode::Dragon)
 }
 
 /// transport.js isHorseRide: the horse or the cart.
@@ -49,12 +46,7 @@ pub fn ride_base_for(m: TransportMode) -> f64 {
 }
 
 /// transport.js toggleMount: mounted dismounts; on foot the horse, then the cart, then the dragon.
-pub fn toggle_mount(
-    m: TransportMode,
-    has_horse: bool,
-    has_cart: bool,
-    has_dragon: bool,
-) -> TransportMode {
+pub fn toggle_mount(m: TransportMode, has_horse: bool, has_cart: bool, has_dragon: bool) -> TransportMode {
     if is_riding(m) {
         TransportMode::Foot
     } else if has_horse {
@@ -97,11 +89,7 @@ impl RideGates {
     /// transport.js canRunUnlessRiding.
     pub fn can_run_unless_riding(&self, m: TransportMode) -> bool {
         let mods = self.can_run.as_ref().and_then(|f| f(m));
-        self.gallop
-            .as_ref()
-            .and_then(|f| f(m, mods))
-            .or(mods)
-            .unwrap_or(!is_riding(m))
+        self.gallop.as_ref().and_then(|f| f(m, mods)).or(mods).unwrap_or(!is_riding(m))
     }
 
     /// transport.js rideWalks.
@@ -129,10 +117,7 @@ pub struct Ride {
 impl Ride {
     /// A ride on foot at pace 1, nothing registered.
     pub fn new() -> Self {
-        Ride {
-            speed_scale: 1.0,
-            ..Default::default()
-        }
+        Ride { speed_scale: 1.0, ..Default::default() }
     }
 
     /// motor.js _rideScale.
@@ -212,10 +197,7 @@ pub fn cruise_hold(height_over: f64) -> f64 {
     if !height_over.is_finite() {
         return 0.0;
     }
-    max(
-        -1.0,
-        min(1.0, (DRAGON_CRUISE_M - height_over) / DRAGON_CRUISE_BAND_M),
-    )
+    max(-1.0, min(1.0, (DRAGON_CRUISE_M - height_over) / DRAGON_CRUISE_BAND_M))
 }
 
 /// What the flight says happened in a step.
@@ -264,11 +246,7 @@ impl DragonFlight {
     pub fn step(&mut self, dt: f64, s: FlightStep) -> Option<Heard> {
         self.winded = s.winded;
         if !s.mounted || s.outdoors == Some(false) {
-            return if self.land() {
-                Some(Heard::Landed)
-            } else {
-                None
-            };
+            return if self.land() { Some(Heard::Landed) } else { None };
         }
         if self.aloft {
             self.air += dt;
@@ -372,39 +350,17 @@ impl DragonRide {
 
     /// dragonRideStep: one motor update's ride step, before the motor moves. `feet_y` is the motor's feet height and
     /// `water` its water surface: the JS reads `Number(waterSurfaceY)`, so no water reads as a sea at 0.
-    pub fn step(
-        &mut self,
-        dt: f64,
-        mode: TransportMode,
-        grounded: bool,
-        feet_y: f64,
-        water: Option<f64>,
-        jump: bool,
-    ) {
+    pub fn step(&mut self, dt: f64, mode: TransportMode, grounded: bool, feet_y: f64, water: Option<f64>, jump: bool) {
         let mounted = mode == TransportMode::Dragon;
         self.mode = Some(mode);
         self.mounted = mounted;
         self.over = height_over(feet_y, water);
         let winded = self.winded;
-        if self.cruise == Cruise::Cruise
-            && mounted
-            && !winded
-            && !self.flight.aloft()
-            && self.flight.lift()
-        {
+        if self.cruise == Cruise::Cruise && mounted && !winded && !self.flight.aloft() && self.flight.lift() {
             self.heard.push(Heard::TookOff);
         }
         let was_aloft = self.flight.aloft();
-        let what = self.flight.step(
-            dt,
-            FlightStep {
-                mounted,
-                outdoors: None,
-                jump,
-                grounded,
-                winded,
-            },
-        );
+        let what = self.flight.step(dt, FlightStep { mounted, outdoors: None, jump, grounded, winded });
         if self.cruise == Cruise::Down && !self.flight.aloft() {
             self.cruise = Cruise::Off;
         }
@@ -414,11 +370,7 @@ impl DragonRide {
         if self.settling && (grounded || mounted) {
             self.settling = false;
         }
-        self.falling = if mounted && !grounded && !self.flight.aloft() {
-            self.falling + dt
-        } else {
-            0.0
-        };
+        self.falling = if mounted && !grounded && !self.flight.aloft() { self.falling + dt } else { 0.0 };
         if self.falling >= DRAGON_CATCH_S && self.flight.lift() {
             self.falling = 0.0;
             self.heard.push(Heard::TookOff);
@@ -489,14 +441,7 @@ impl DragonRide {
 /// dragonRide.js heightOver: no ground height (the collider's floor is -Infinity), so the sea's.
 fn height_over(feet_y: f64, water: Option<f64>) -> f64 {
     let sea = water.unwrap_or(0.0);
-    let under = max(
-        f64::NEG_INFINITY,
-        if sea.is_finite() {
-            sea
-        } else {
-            f64::NEG_INFINITY
-        },
-    );
+    let under = max(f64::NEG_INFINITY, if sea.is_finite() { sea } else { f64::NEG_INFINITY });
     if under.is_finite() {
         feet_y - under
     } else {
@@ -507,11 +452,7 @@ fn height_over(feet_y: f64, water: Option<f64>) -> f64 {
 /// mountRig.js setMode's numbers: the mode the motor is set to (a Dragon not held is Foot), or None where a ride
 /// is barred (`barred`: the PvP rules' refusal stands now).
 pub fn mount_mode(mode: TransportMode, has_dragon: bool, barred: bool) -> Option<TransportMode> {
-    let mode = if mode == TransportMode::Dragon && !has_dragon {
-        TransportMode::Foot
-    } else {
-        mode
-    };
+    let mode = if mode == TransportMode::Dragon && !has_dragon { TransportMode::Foot } else { mode };
     if is_riding(mode) && barred {
         None
     } else {
@@ -536,11 +477,7 @@ pub struct TerrainRing {
 
 impl Default for TerrainRing {
     fn default() -> Self {
-        TerrainRing {
-            angles: [0.0; TERRAIN_SAMPLES],
-            idx: 0,
-            angle: 0.0,
-        }
+        TerrainRing { angles: [0.0; TERRAIN_SAMPLES], idx: 0, angle: 0.0 }
     }
 }
 
@@ -592,9 +529,7 @@ pub const PITCH_FLOOR: f64 = (75.0 * std::f64::consts::PI) / 180.0;
 /// PITCH_FLOOR; None or a non-finite limit is PITCH_FLOOR.
 pub fn look_pitch_floor(limit_deg: Option<f64>) -> f64 {
     match limit_deg {
-        Some(d) if d.is_finite() => {
-            min((max(d, -90.0) * std::f64::consts::PI) / 180.0, PITCH_FLOOR)
-        }
+        Some(d) if d.is_finite() => min((max(d, -90.0) * std::f64::consts::PI) / 180.0, PITCH_FLOOR),
         _ => PITCH_FLOOR,
     }
 }

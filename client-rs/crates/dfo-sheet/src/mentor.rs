@@ -16,20 +16,12 @@ pub fn expected_skill_at(level: f64) -> f64 {
 
 /// `effectiveLevel(entity)`: the level the world builds around.
 pub fn effective_level(e: &Character) -> f64 {
-    e.mentor
-        .as_ref()
-        .and_then(|m| m.world_level.opt())
-        .or(e.level.opt())
-        .unwrap_or(1.0)
+    e.mentor.as_ref().and_then(|m| m.world_level.opt()).or(e.level.opt()).unwrap_or(1.0)
 }
 
 /// `castingLevel(entity)`: the level a spell is cast at.
 pub fn casting_level(e: &Character) -> f64 {
-    e.mentor
-        .as_ref()
-        .and_then(|m| m.level.opt())
-        .or(e.level.opt())
-        .unwrap_or(1.0)
+    e.mentor.as_ref().and_then(|m| m.level.opt()).or(e.level.opt()).unwrap_or(1.0)
 }
 
 /// `lootGateLevel(entity)`: always the real level.
@@ -39,26 +31,17 @@ pub fn loot_gate_level(e: &Character) -> f64 {
 
 /// `mentorPowerScale(entity)`.
 pub fn mentor_power_scale(e: &Character) -> f64 {
-    e.mentor
-        .as_ref()
-        .and_then(|m| m.power_scale.opt())
-        .unwrap_or(1.0)
+    e.mentor.as_ref().and_then(|m| m.power_scale.opt()).unwrap_or(1.0)
 }
 
 /// `mentorGearScale(entity)`.
 pub fn mentor_gear_scale(e: &Character) -> f64 {
-    e.mentor
-        .as_ref()
-        .and_then(|m| m.gear_scale.opt())
-        .unwrap_or(1.0)
+    e.mentor.as_ref().and_then(|m| m.gear_scale.opt()).unwrap_or(1.0)
 }
 
 /// `mentorDamageTakenMult(entity)`.
 pub fn mentor_damage_taken_mult(e: &Character) -> f64 {
-    e.mentor
-        .as_ref()
-        .and_then(|m| m.damage_taken_mult.opt())
-        .unwrap_or(1.0)
+    e.mentor.as_ref().and_then(|m| m.damage_taken_mult.opt()).unwrap_or(1.0)
 }
 
 /// `mentorArmorValue(entity, raw)`: the armour term the to-hit roll reads (100 = unarmoured).
@@ -91,10 +74,7 @@ pub fn mentored_skill(e: &Character, raw: f64) -> f64 {
     let factor = m.skill_factor.num();
     let ceiling = m.skill_ceiling.num();
     let scaled = MENTOR_SKILL_BASELINE + (raw - MENTOR_SKILL_BASELINE) * factor;
-    js::max(
-        js::min(raw, MENTOR_SKILL_BASELINE),
-        js::min(js::min(raw, ceiling), scaled.floor()),
-    )
+    js::max(js::min(raw, MENTOR_SKILL_BASELINE), js::min(js::min(raw, ceiling), scaled.floor()))
 }
 
 /// `mentoredStat(entity, stat, raw)`: a permanent attribute as the mentored character holds it.

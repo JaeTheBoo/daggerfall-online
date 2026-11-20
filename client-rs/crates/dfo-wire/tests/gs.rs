@@ -5,12 +5,9 @@ use serde_json::{json, Value};
 use std::collections::BTreeSet;
 
 fn fixture(name: &str) -> Value {
-    let path = format!(
-        "{}/../../conformance/fixtures/gs/{name}",
-        env!("CARGO_MANIFEST_DIR")
-    );
-    let text = std::fs::read_to_string(&path)
-        .unwrap_or_else(|e| panic!("{path}: {e} (run node conformance/run-all.mjs)"));
+    let path = format!("{}/../../conformance/fixtures/gs/{name}", env!("CARGO_MANIFEST_DIR"));
+    let text =
+        std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e} (run node conformance/run-all.mjs)"));
     serde_json::from_str(&text).unwrap_or_else(|e| panic!("{path}: {e}"))
 }
 
@@ -35,22 +32,14 @@ impl gs::room::ItemLaw for JsItemLaw {
 }
 
 fn cases() -> Vec<Value> {
-    fixture("cases.json")
-        .as_array()
-        .cloned()
-        .unwrap_or_default()
+    fixture("cases.json").as_array().cloned().unwrap_or_default()
 }
 
 #[test]
 fn every_verdict_is_the_js_verdict() {
     let mut wrong = Vec::new();
     let all = cases();
-    let law = JsItemLaw(
-        fixture("items.json")
-            .as_object()
-            .cloned()
-            .unwrap_or_default(),
-    );
+    let law = JsItemLaw(fixture("items.json").as_object().cloned().unwrap_or_default());
     for c in &all {
         let frame = &c["frame"];
         let got = match dir(c) {
@@ -61,19 +50,12 @@ fn every_verdict_is_the_js_verdict() {
             wrong.push(format!("{} {} js {} rust {got:?}", dir(c), frame, c["ok"]));
         }
         // a stand's grant, read or ignored; each record of an act or a state, taken or passed over
-        if frame["t"] == "stand"
-            && dir(c) == "up"
-            && gs::grant::stand_grant(frame) != (c["grant"] == true)
-        {
+        if frame["t"] == "stand" && dir(c) == "up" && gs::grant::stand_grant(frame) != (c["grant"] == true) {
             wrong.push(format!("grant {frame} js {}", c["grant"] == true));
         }
         if let Some(js) = c["records"].as_array() {
-            let rust: Vec<Value> = frame["a"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .map(|r| Value::Bool(up::act_record(r)))
-                .collect();
+            let rust: Vec<Value> =
+                frame["a"].as_array().into_iter().flatten().map(|r| Value::Bool(up::act_record(r))).collect();
             if &rust != js {
                 wrong.push(format!("records {frame} js {js:?} rust {rust:?}"));
             }
@@ -115,13 +97,7 @@ fn every_kind_has_a_sample_and_a_variant() {
         .as_array()
         .into_iter()
         .flatten()
-        .map(|k| {
-            format!(
-                "{}:{}",
-                k["dir"].as_str().unwrap_or(""),
-                k["t"].as_str().unwrap_or("")
-            )
-        })
+        .map(|k| format!("{}:{}", k["dir"].as_str().unwrap_or(""), k["t"].as_str().unwrap_or("")))
         .collect();
     let sampled: BTreeSet<String> = cases()
         .iter()
@@ -129,46 +105,23 @@ fn every_kind_has_a_sample_and_a_variant() {
         .map(|c| format!("{}:{}", dir(c), c["frame"]["t"].as_str().unwrap_or("")))
         .collect();
     assert_eq!(listed, sampled);
-    assert!(kinds["kinds"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .all(|k| k["game_reached"] == true));
+    assert!(kinds["kinds"].as_array().into_iter().flatten().all(|k| k["game_reached"] == true));
 }
 
 #[test]
 fn a_frame_encodes_with_its_kind_first() {
-    let renown = up::Up::Renown(up::Renown {
-        order: "o.s".into(),
-    })
-    .encode()
-    .unwrap_or_default();
+    let renown = up::Up::Renown(up::Renown { order: "o.s".into() }).encode().unwrap_or_default();
     assert!(renown.starts_with(gs::door::RENOWN_HEAD), "{renown}");
-    assert_eq!(
-        up::Up::Rt(up::Rt { n: 17 }).encode().unwrap_or_default(),
-        r#"{"t":"rt","n":17}"#
-    );
-    assert_eq!(
-        up::Up::Sneak(up::Sneak {}).encode().unwrap_or_default(),
-        r#"{"t":"sneak"}"#
-    );
+    assert_eq!(up::Up::Rt(up::Rt { n: 17 }).encode().unwrap_or_default(), r#"{"t":"rt","n":17}"#);
+    assert_eq!(up::Up::Sneak(up::Sneak {}).encode().unwrap_or_default(), r#"{"t":"sneak"}"#);
 }
 
 #[test]
 fn the_server_closes_as_seats_js_closes() {
     let refused = |v: Value| up::read_up(&v).err().map(|r| (r.code, r.reason));
-    assert_eq!(
-        refused(json!({"t": "hit", "i": -1})),
-        Some((4002, "bad hit".into()))
-    );
-    assert_eq!(
-        refused(json!({"t": "in", "f": []})),
-        Some((4002, "bad input".into()))
-    );
-    assert_eq!(
-        refused(json!({"t": "hello", "room": "x"})),
-        Some((4001, "hello first".into()))
-    );
+    assert_eq!(refused(json!({"t": "hit", "i": -1})), Some((4002, "bad hit".into())));
+    assert_eq!(refused(json!({"t": "in", "f": []})), Some((4002, "bad input".into())));
+    assert_eq!(refused(json!({"t": "hello", "room": "x"})), Some((4001, "hello first".into())));
     assert_eq!(refused(json!("text")), Some((4001, "not a frame".into())));
     assert_eq!(refused(json!({"t": "nobody"})), None);
 }
@@ -179,8 +132,7 @@ fn the_batch_the_server_replays_is_the_js_batch() {
     let list = batches.as_array().cloned().unwrap_or_default();
     assert!(!list.is_empty());
     for b in &list {
-        let read =
-            up::read_input_batch(&b["frame"]).map(|r| serde_json::to_value(r).unwrap_or_default());
+        let read = up::read_input_batch(&b["frame"]).map(|r| serde_json::to_value(r).unwrap_or_default());
         assert!(
             read.as_ref().is_some_and(|r| js_eq(r, &b["read"])),
             "{}\n rust {read:?}\n js {}",
@@ -195,25 +147,11 @@ fn the_constants_are_the_js_constants() {
     let c = fixture("constants.json");
     let n = |k: &str| c[k].as_f64().unwrap_or(f64::NAN);
     let strs = |k: &str| {
-        c[k].as_array()
-            .into_iter()
-            .flatten()
-            .map(|v| v.as_str().unwrap_or("").to_string())
-            .collect::<Vec<_>>()
+        c[k].as_array().into_iter().flatten().map(|v| v.as_str().unwrap_or("").to_string()).collect::<Vec<_>>()
     };
-    let nums = |k: &str| {
-        c[k].as_array()
-            .into_iter()
-            .flatten()
-            .map(|v| v.as_f64().unwrap_or(f64::NAN))
-            .collect::<Vec<_>>()
-    };
-    let vals = |k: &str, names: &[&str]| {
-        names
-            .iter()
-            .map(|n| c[k][n].as_f64().unwrap_or(f64::NAN))
-            .collect::<Vec<_>>()
-    };
+    let nums =
+        |k: &str| c[k].as_array().into_iter().flatten().map(|v| v.as_f64().unwrap_or(f64::NAN)).collect::<Vec<_>>();
+    let vals = |k: &str, names: &[&str]| names.iter().map(|n| c[k][n].as_f64().unwrap_or(f64::NAN)).collect::<Vec<_>>();
     use gs::*;
     let pairs: &[(&str, f64)] = &[
         ("IN_FRAMES_MAX", IN_FRAMES_MAX as f64),
@@ -327,10 +265,8 @@ fn the_constants_are_the_js_constants() {
     assert_eq!(strs("GS_REACHES"), laws::GS_REACHES);
     assert_eq!(strs("ACTION_STATES"), up::ACTION_STATES);
     let kinds: Vec<&str> = gs::grant::GRANT_KINDS.iter().map(|(k, _)| *k).collect();
-    let js_kinds: Vec<&str> = c["GRANT_KINDS"]
-        .as_object()
-        .map(|o| o.keys().map(String::as_str).collect())
-        .unwrap_or_default();
+    let js_kinds: Vec<&str> =
+        c["GRANT_KINDS"].as_object().map(|o| o.keys().map(String::as_str).collect()).unwrap_or_default();
     assert_eq!(js_kinds, kinds, "GRANT_KINDS in the JS order");
     for (k, max) in gs::grant::GRANT_KINDS {
         assert_eq!(c["GRANT_KINDS"][k].as_f64(), Some(max), "GRANT_KINDS {k}");
@@ -338,44 +274,17 @@ fn the_constants_are_the_js_constants() {
     assert_eq!(nums("PACE_STEPS"), other::PACE_STEPS);
     assert_eq!(nums("GS_VIT_ITEMS"), other::GS_VIT_ITEMS);
     assert_eq!(nums("DEED_TONES"), laws::DEED_TONES);
+    assert_eq!(vals("GS_LINGER", &["paralyze", "silenced", "continuousDamageFatigue"]), GS_LINGER);
+    assert_eq!(vals("GS_VIT_PLACES", &["heal", "drink", "recharge"]), other::GS_VIT_PLACES);
     assert_eq!(
-        vals(
-            "GS_LINGER",
-            &["paralyze", "silenced", "continuousDamageFatigue"]
-        ),
-        GS_LINGER
-    );
-    assert_eq!(
-        vals("GS_VIT_PLACES", &["heal", "drink", "recharge"]),
-        other::GS_VIT_PLACES
-    );
-    assert_eq!(
-        vals(
-            "GS_SPELL_WORD",
-            &[
-                "saved",
-                "resisted",
-                "absorbed",
-                "reflected",
-                "failed",
-                "held"
-            ]
-        ),
+        vals("GS_SPELL_WORD", &["saved", "resisted", "absorbed", "reflected", "failed", "held"]),
         GS_SPELL_WORD.map(f64::from)
     );
     assert_eq!(
         vals("GS_DOOR_STEP", &["shield", "evade", "save", "mercy"]),
-        [
-            door_step::SHIELD,
-            door_step::EVADE,
-            door_step::SAVE,
-            door_step::MERCY
-        ]
+        [door_step::SHIELD, door_step::EVADE, door_step::SAVE, door_step::MERCY]
     );
-    assert_eq!(
-        vals("DECLARE", &["hpPotion", "mpPotion", "otherPotion"]),
-        other::DECLARE_POTIONS
-    );
+    assert_eq!(vals("DECLARE", &["hpPotion", "mpPotion", "otherPotion"]), other::DECLARE_POTIONS);
     assert_eq!(c["GS_FOE_OWNER"], GS_FOE_OWNER);
     assert_eq!(c["GS_PASS_FIELD"], laws::GS_PASS_FIELD);
     assert_eq!(c["RENOWN_HEAD"], door::RENOWN_HEAD);
@@ -403,11 +312,7 @@ fn the_pure_functions_are_the_js_functions() {
     let each = |k: &str| v[k].as_array().cloned().unwrap_or_default();
     let u32_of = |x: &Value| x.as_f64().unwrap_or(0.0) as u32;
     for r in each("door_roll") {
-        assert_eq!(
-            pure::door_roll(u32_of(&r["seed"]), u32_of(&r["code"])),
-            r["roll"].as_f64().unwrap_or(-1.0),
-            "{r}"
-        );
+        assert_eq!(pure::door_roll(u32_of(&r["seed"]), u32_of(&r["code"])), r["roll"].as_f64().unwrap_or(-1.0), "{r}");
     }
     for r in each("roll_code") {
         assert_eq!(
@@ -417,11 +322,7 @@ fn the_pure_functions_are_the_js_functions() {
         );
     }
     for r in each("spell_key") {
-        assert_eq!(
-            f64::from(pure::spell_key(&r["spell"])),
-            r["key"].as_f64().unwrap_or(-1.0),
-            "{r}"
-        );
+        assert_eq!(f64::from(pure::spell_key(&r["spell"])), r["key"].as_f64().unwrap_or(-1.0), "{r}");
     }
     let truthy = |x: &Value| dfo_wire::gs::js::truthy(Some(x));
     for r in each("encode_frame") {
@@ -450,9 +351,7 @@ fn the_pure_functions_are_the_js_functions() {
     for r in each("pick_frame") {
         let snaps = r["snaps"].as_f64().unwrap_or(f64::NAN);
         let got = pure::pick_frame_of(r["key"].as_str().unwrap_or(""), snaps).map(up::Up::Pick);
-        let got = got
-            .map(|f| serde_json::to_value(f).unwrap_or_default())
-            .unwrap_or(Value::Null);
+        let got = got.map(|f| serde_json::to_value(f).unwrap_or_default()).unwrap_or(Value::Null);
         assert!(js_eq(&got, &r["frame"]), "{r} rust {got}");
     }
     for r in each("told_why") {
@@ -465,44 +364,23 @@ fn the_pure_functions_are_the_js_functions() {
         assert_eq!(got, r["why"].as_str(), "{r}");
     }
     for r in each("deed_mark") {
-        assert_eq!(
-            pure::deed_mark_of(r["s"].as_str().unwrap_or("")).as_deref(),
-            r["mark"].as_str(),
-            "{r}"
-        );
+        assert_eq!(pure::deed_mark_of(r["s"].as_str().unwrap_or("")).as_deref(), r["mark"].as_str(), "{r}");
     }
     for r in each("address") {
-        assert_eq!(
-            pure::address_of(r["v"].as_str().unwrap_or("")).as_deref(),
-            r["address"].as_str(),
-            "{r}"
-        );
+        assert_eq!(pure::address_of(r["v"].as_str().unwrap_or("")).as_deref(), r["address"].as_str(), "{r}");
     }
     for r in each("reach") {
-        assert_eq!(
-            Some(pure::reach_of(r["v"].as_str().unwrap_or(""))),
-            r["reach"].as_str(),
-            "{r}"
-        );
+        assert_eq!(Some(pure::reach_of(r["v"].as_str().unwrap_or(""))), r["reach"].as_str(), "{r}");
     }
     for r in each("read_stats") {
-        assert!(
-            js_eq(&json!(pure::read_stats(&r["stats"])), &r["read"]),
-            "{r}"
-        );
+        assert!(js_eq(&json!(pure::read_stats(&r["stats"])), &r["read"]), "{r}");
     }
     for r in each("read_sheet") {
-        let got = pure::read_sheet(&r["sheet"])
-            .map(|s| json!(s))
-            .unwrap_or(Value::Null);
+        let got = pure::read_sheet(&r["sheet"]).map(|s| json!(s)).unwrap_or(Value::Null);
         assert!(js_eq(&got, &r["read"]), "{r} rust {got}");
     }
     for r in each("pass_expiry") {
-        assert_eq!(
-            pure::pass_expiry(r["pass"].as_str().unwrap_or("")),
-            r["e"].as_f64(),
-            "{r}"
-        );
+        assert_eq!(pure::pass_expiry(r["pass"].as_str().unwrap_or("")), r["e"].as_f64(), "{r}");
     }
 }
 

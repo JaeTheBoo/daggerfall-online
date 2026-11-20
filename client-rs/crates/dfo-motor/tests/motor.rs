@@ -6,9 +6,7 @@ use dfo_motor::motor::{HeightAction, Input, PlayerMotor, Stats};
 use serde_json::Value;
 use std::collections::HashMap;
 
-const IDENTITY: [f64; 16] = [
-    1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0,
-];
+const IDENTITY: [f64; 16] = [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0];
 
 fn from_hex(v: &Value) -> f64 {
     f64::from_bits(u64::from_str_radix(v.as_str().expect("hex string"), 16).expect("hex"))
@@ -41,10 +39,7 @@ fn collider_of(buckets: &Value) -> Collider {
     let mut c = Collider::new();
     for b in buckets.as_array().unwrap() {
         let raw = base64(b["tris"].as_str().unwrap());
-        let tris: Vec<f64> = raw
-            .chunks(8)
-            .map(|w| f64::from_le_bytes(w.try_into().unwrap()))
-            .collect();
+        let tris: Vec<f64> = raw.chunks(8).map(|w| f64::from_le_bytes(w.try_into().unwrap())).collect();
         let indices: Vec<usize> = (0..tris.len() / 3).collect();
         c.add_mesh(b["key"].as_str().unwrap(), &tris, &indices, &IDENTITY, None);
     }
@@ -109,10 +104,7 @@ fn state(m: &PlayerMotor, c: &Collider) -> (Vec<f64>, u32, u8, Option<String>) {
         m.jf_was,
         m.water_surface_y.is_some(),
     ];
-    let b = flags
-        .iter()
-        .enumerate()
-        .fold(0u32, |s, (i, &v)| s | ((v as u32) << i));
+    let b = flags.iter().enumerate().fold(0u32, |s, (i, &v)| s | ((v as u32) << i));
     let h = match m.height_action {
         None => 0,
         Some(HeightAction::Crouch) => 1,
@@ -129,10 +121,7 @@ fn same(a: f64, b: f64) -> bool {
 /// FNV-1a 64 over a state, as motor.fixture.mjs stateDigest: each field's little-endian bits (NaN canonical), the
 /// bool mask, the height action, then 0 for no ground key or 1 and its bytes.
 fn digest(f: &[f64], b: u32, h: u8, g: &Option<String>) -> u64 {
-    let mut bytes: Vec<u8> = f
-        .iter()
-        .flat_map(|&x| if x.is_nan() { f64::NAN } else { x }.to_le_bytes())
-        .collect();
+    let mut bytes: Vec<u8> = f.iter().flat_map(|&x| if x.is_nan() { f64::NAN } else { x }.to_le_bytes()).collect();
     bytes.extend(b.to_le_bytes());
     bytes.push(h);
     match g {
@@ -142,9 +131,7 @@ fn digest(f: &[f64], b: u32, h: u8, g: &Option<String>) -> u64 {
             bytes.extend(k.as_bytes());
         }
     }
-    bytes.iter().fold(0xcbf2_9ce4_8422_2325u64, |h, &b| {
-        (h ^ b as u64).wrapping_mul(0x0100_0000_01b3)
-    })
+    bytes.iter().fold(0xcbf2_9ce4_8422_2325u64, |h, &b| (h ^ b as u64).wrapping_mul(0x0100_0000_01b3))
 }
 
 /// The JS's full states (MOTOR_FIXTURE_FULL=1) by trace name, when written.
@@ -155,34 +142,20 @@ fn full(path: &str) -> Option<Value> {
 /// Replays one fixture folder; returns (traces, frames, the traces that part from the JS).
 fn replay(dir: &str, full: &Option<Value>) -> (usize, usize, Vec<String>) {
     let read = |f: &str| -> Value {
-        serde_json::from_str(
-            &std::fs::read_to_string(format!("{dir}{f}"))
-                .expect("run node conformance/run-all.mjs"),
-        )
-        .unwrap()
+        serde_json::from_str(&std::fs::read_to_string(format!("{dir}{f}")).expect("run node conformance/run-all.mjs"))
+            .unwrap()
     };
     let scenes = read("scenes.json");
     let fx = read("traces.json");
-    let fields: Vec<String> = fx["fields"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|v| v.as_str().unwrap().to_string())
-        .collect();
-    let bools: Vec<String> = fx["bools"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|v| v.as_str().unwrap().to_string())
-        .collect();
+    let fields: Vec<String> =
+        fx["fields"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
+    let bools: Vec<String> = fx["bools"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
     let mut colliders: HashMap<String, Collider> = HashMap::new();
     let (mut traces, mut frames, mut bad) = (0usize, 0usize, Vec::new());
     for t in fx["traces"].as_array().unwrap() {
         let name = t["name"].as_str().unwrap();
         let scene = t["scene"].as_str().unwrap();
-        let c = colliders
-            .entry(scene.to_string())
-            .or_insert_with(|| collider_of(&scenes[scene]));
+        let c = colliders.entry(scene.to_string()).or_insert_with(|| collider_of(&scenes[scene]));
         let st = &t["stats"];
         let mut m = PlayerMotor::new(Stats {
             speed: st["speed"].as_f64().unwrap(),
@@ -190,12 +163,7 @@ fn replay(dir: &str, full: &Option<Value>) -> (usize, usize, Vec<String>) {
             swimming: st["swimming"].as_f64().unwrap_or(0.0),
             jump: st["jump"].as_f64(),
         });
-        let start: Vec<f64> = t["start"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(from_hex)
-            .collect();
+        let start: Vec<f64> = t["start"].as_array().unwrap().iter().map(from_hex).collect();
         m.place([start[0], start[1], start[2]]);
         if !t["acc"].is_null() {
             m.acc = from_hex(&t["acc"]);
@@ -209,12 +177,7 @@ fn replay(dir: &str, full: &Option<Value>) -> (usize, usize, Vec<String>) {
         assert_eq!(digests.len(), delta_rows.len(), "{name}: digests per frame");
         traces += 1;
         for (i, (delta, &want)) in delta_rows.iter().zip(&digests).enumerate() {
-            for op in t["ops"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .filter(|o| o[0].as_u64() == Some(i as u64))
-            {
+            for op in t["ops"].as_array().unwrap().iter().filter(|o| o[0].as_u64() == Some(i as u64)) {
                 let v: Vec<f64> = op[2].as_array().unwrap().iter().map(from_hex).collect();
                 match op[1].as_str().unwrap() {
                     "spawn" => m.spawn(v[0], v[1], v[2]),
@@ -225,24 +188,10 @@ fn replay(dir: &str, full: &Option<Value>) -> (usize, usize, Vec<String>) {
             for kv in delta.as_array().unwrap().chunks(2) {
                 row[kv[0].as_u64().unwrap() as usize] = kv[1].clone();
             }
-            let surf = if row[6].is_null() {
-                None
-            } else {
-                Some(from_hex(&row[6]))
-            };
+            let surf = if row[6].is_null() { None } else { Some(from_hex(&row[6])) };
             m.set_water(surf);
-            let input = Input::of(
-                from_hex(&row[3]),
-                from_hex(&row[4]),
-                row[5].as_u64().unwrap() as u32,
-            );
-            m.update(
-                c,
-                from_hex(&row[0]),
-                &input,
-                from_hex(&row[1]),
-                from_hex(&row[2]),
-            );
+            let input = Input::of(from_hex(&row[3]), from_hex(&row[4]), row[5].as_u64().unwrap() as u32);
+            m.update(c, from_hex(&row[0]), &input, from_hex(&row[1]), from_hex(&row[2]));
             frames += 1;
             let (got_f, got_b, got_h, got_g) = state(&m, c);
             let got = digest(&got_f, got_b, got_h, &got_g);
@@ -272,11 +221,7 @@ fn replay(dir: &str, full: &Option<Value>) -> (usize, usize, Vec<String>) {
             }
             for (k, name) in bools.iter().enumerate() {
                 if (got_b >> k) & 1 != (want_b >> k) & 1 {
-                    diffs.push(format!(
-                        "{name} got {} want {}",
-                        (got_b >> k) & 1,
-                        (want_b >> k) & 1
-                    ));
+                    diffs.push(format!("{name} got {} want {}", (got_b >> k) & 1, (want_b >> k) & 1));
                 }
             }
             if got_h != want_h {
@@ -286,9 +231,7 @@ fn replay(dir: &str, full: &Option<Value>) -> (usize, usize, Vec<String>) {
                 diffs.push(format!("groundKey got {got_g:?} want {want_g:?}"));
             }
             if diffs.is_empty() {
-                diffs.push(
-                    "digest only: the full states are stale, rerun MOTOR_FIXTURE_FULL=1".into(),
-                );
+                diffs.push("digest only: the full states are stale, rerun MOTOR_FIXTURE_FULL=1".into());
             }
             bad.push(format!("{name} frame {i}: {}", diffs.join("; ")));
             break;
@@ -299,9 +242,7 @@ fn replay(dir: &str, full: &Option<Value>) -> (usize, usize, Vec<String>) {
 
 /// FNV-1a 64 over a file's bytes, as motor.fixture.mjs writes it in arena2.json.
 fn fnv64(bytes: &[u8]) -> String {
-    let h = bytes.iter().fold(0xcbf2_9ce4_8422_2325u64, |h, &b| {
-        (h ^ b as u64).wrapping_mul(0x0100_0000_01b3)
-    });
+    let h = bytes.iter().fold(0xcbf2_9ce4_8422_2325u64, |h, &b| (h ^ b as u64).wrapping_mul(0x0100_0000_01b3));
     format!("{h:016x}")
 }
 
@@ -311,32 +252,23 @@ fn motor_matches_js_bit_for_bit() {
     if let Ok(d) = std::env::var("MOTOR_FIXTURES") {
         let (traces, frames, bad) = replay(&format!("{d}/"), &full(&format!("{d}/full.json")));
         println!("motor soak: {traces} traces, {frames} frames");
-        assert!(
-            bad.is_empty(),
-            "{} traces part from the JS:\n{}",
-            bad.len(),
-            bad.join("\n")
-        );
+        assert!(bad.is_empty(), "{} traces part from the JS:\n{}", bad.len(), bad.join("\n"));
         return;
     }
     let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../conformance/fixtures/");
     let full = full(&format!("{root}motor-full/full.json"));
     let (mut traces, mut frames, mut bad) = replay(&format!("{root}motor/"), &full);
     // The ARENA2 traces are regenerated from the game data, never committed; arena2.json says what a run must hold.
-    let manifest: Value = serde_json::from_str(
-        &std::fs::read_to_string(format!("{root}motor/arena2.json")).expect("arena2.json"),
-    )
-    .unwrap();
+    let manifest: Value =
+        serde_json::from_str(&std::fs::read_to_string(format!("{root}motor/arena2.json")).expect("arena2.json"))
+            .unwrap();
     let real = format!("{root}motor-arena2/");
     if std::path::Path::new(&real).exists() {
         for (f, want) in manifest["files"].as_object().unwrap() {
             let bytes = std::fs::read(format!("{real}{f}")).unwrap();
             assert_eq!(
                 (bytes.len() as u64, fnv64(&bytes)),
-                (
-                    want[0].as_u64().unwrap(),
-                    want[1].as_str().unwrap().to_string()
-                ),
+                (want[0].as_u64().unwrap(), want[1].as_str().unwrap().to_string()),
                 "{f} differs from arena2.json: rerun node conformance/run-all.mjs"
             );
         }
@@ -345,17 +277,11 @@ fn motor_matches_js_bit_for_bit() {
         (traces, frames) = (traces + t, frames + n);
         bad.extend(b);
     } else {
-        println!("motor conformance: no {real}; ARENA2 traces skipped (set ARENA2_PATH, run node conformance/run-all.mjs)");
+        println!(
+            "motor conformance: no {real}; ARENA2 traces skipped (set ARENA2_PATH, run node conformance/run-all.mjs)"
+        );
     }
     println!("motor conformance: {traces} traces, {frames} frames");
-    assert!(
-        bad.is_empty(),
-        "{} traces part from the JS:\n{}",
-        bad.len(),
-        bad.join("\n")
-    );
-    assert!(
-        traces >= 15 && frames >= 5000,
-        "too few traces: {traces} traces, {frames} frames"
-    );
+    assert!(bad.is_empty(), "{} traces part from the JS:\n{}", bad.len(), bad.join("\n"));
+    assert!(traces >= 15 && frames >= 5000, "too few traces: {traces} traces, {frames} frames");
 }
