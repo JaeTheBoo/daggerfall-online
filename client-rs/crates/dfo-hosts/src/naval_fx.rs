@@ -3,6 +3,9 @@
 //! hull's smolder and a sinking one's boil, each load's own picture, all held under a particle budget. Particles as
 //! numbers: [`NavalFx::draw_list`] is what the pass draws. The random source is the caller's, so a seed replays.
 
+// 6.28 is the JS's own spin range, not TAU: the random rotations must match it.
+#![allow(clippy::approx_constant)]
+
 use dfo_mw::jsmath::{hypot, js_round, v8math};
 
 /// navalEffects.js PARTICLE_BUDGET.
@@ -233,6 +236,7 @@ impl<R: FnMut() -> f64, W: Fn() -> V3> NavalFx<R, W> {
         self.smoke(pos, d, scale, js_round(5.0 + 3.0 * scale) as usize, true);
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn spray(&mut self, pos: V3, vel: V3, life: f64, size: (f64, f64), drag: f64, color: V3, alpha: f64) -> Part {
         let rot = self.r() * 6.28;
         let spin = self.j(1.0);
@@ -788,8 +792,8 @@ impl<R: FnMut() -> f64, W: Fn() -> V3> NavalFx<R, W> {
     /// A floating-origin shift.
     pub fn offset_all(&mut self, o: V3) {
         for p in &mut self.parts {
-            for i in 0..3 {
-                p.pos[i] += o[i];
+            for (v, d) in p.pos.iter_mut().zip(o) {
+                *v += d;
             }
         }
     }

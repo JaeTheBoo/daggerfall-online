@@ -28,7 +28,7 @@ fn script<R: FnMut() -> f64, W: Fn() -> [f64; 3]>(fx: &mut NavalFx<R, W>, i: usi
     let s = [None, Some(Shot::Grape), Some(Shot::Chain), Some(Shot::Heated)][i % 4];
     match i % 13 {
         0 => fx.shot_muzzle(p, d, 1.0 + (i % 2) as f64, s),
-        1 => fx.shot_splash(p, i % 2 == 0, s, [0.0, 1.0, 2.5, f64::NAN][i % 4]),
+        1 => fx.shot_splash(p, i.is_multiple_of(2), s, [0.0, 1.0, 2.5, f64::NAN][i % 4]),
         2 => fx.shot_hit(p, d, i % 2 == 1, [1.0, 3.0, 0.0][i % 3], s),
         3 => fx.shot_tear(p, d, s),
         4 => fx.burn(p, 0.05 + (i % 3) as f64 * 0.04),
