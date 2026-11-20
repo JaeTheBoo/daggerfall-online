@@ -1945,8 +1945,13 @@ impl PlayerMotor {
         mv.speed = hypot3(self.vel_y, self.air_vel_x, self.air_vel_z);
         let speed = mv.speed;
         mv.carrier = mv.key.and_then(|k| c.bucket_pose(k));
+        if self.client.sunk {
+            self.begin_unsink();
+            self.client.toggle_sink = false;
+        }
         self.pk.arm = None;
         self.pk.leap = None;
+        self.client.tech_flight = false;
         self.pk.off_edge = None;
         if mv.bill {
             self.pk.parkoured.push(mv.kind.name());

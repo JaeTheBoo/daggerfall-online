@@ -639,7 +639,11 @@ impl PlayerMotor {
             wall_normal: w.map(|w| w.normal),
             lip_y: w.and_then(|w| w.lip_y),
             flight_dir: self.pk.leap,
-            grip: self.pk.grip,
+            grip: if self.pk.grip.is_finite() {
+                self.pk.grip
+            } else {
+                1.0
+            },
             vel_y: self.vel_y,
             classic: self.climb.as_ref().is_some_and(|c| c.is_climbing),
             pos: [self.pos[0] as f64, self.pos[1] as f64, self.pos[2] as f64],
