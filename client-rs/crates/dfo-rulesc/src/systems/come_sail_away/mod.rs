@@ -5,3 +5,4 @@ pub mod actions;
 pub mod boat_menu;
 pub mod load_wind;
 pub mod pixel;
+pub mod map;
