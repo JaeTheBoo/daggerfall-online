@@ -75,7 +75,52 @@ const FLAGS: &[(&str, i64, bool)] = &[
     ("owGrave", L::OW_GRAVE_RELAY_MIN, true),
     ("owWorld", L::OW_WORLD_RELAY_MIN, true),
     ("look", L::LOOK_RELAY_MIN, true),
+    ("sev", 256, true),
+    ("caravan", L::CARAVAN_RELAY_MIN, false),
+    ("wdun", L::WDUN_RELAY_MIN, false),
+    ("wdunGiants", L::WDUN_GIANTS_RELAY_MIN, false),
+    ("wdunSea", L::WDUN_SEA_RELAY_MIN, false),
+    ("wdunWorld", L::WDUN_WORLD_RELAY_MIN, false),
+    ("gate", L::GATE_RELAY_MIN, false),
+    ("portents", L::GATE_PORTENTS_RELAY_MIN, false),
+    ("siege", L::SIEGE_BATTLE_RELAY_MIN, false),
+    ("royal", L::ROYAL_RELAY_MIN, false),
+    ("arena", L::ARENA_RELAY_MIN, false),
+    ("gateSpent", L::GATE_SPENT_RELAY_MIN, false),
+    ("gateSite", L::GATE_SITE_RELAY_MIN, false),
+    ("gateLanes", L::GATE_LANES_RELAY_MIN, false),
+    ("gateHeal", L::GATE_HEAL_RELAY_MIN, false),
+    ("delve", L::DELVE_RELAY_MIN, false),
+    ("kt", L::KT_RELAY_MIN, false),
+    ("ktTheatres", L::KT_THEATRES_RELAY_MIN, false),
+    ("egLand", L::EG_LAND_RELAY_MIN, false),
+    ("egPot", L::EG_POT_RELAY_MIN, false),
+    ("serpentSite", L::SERPENT_SITE_RELAY_MIN, false),
+    ("worldPixels", L::WORLD_WIDE_RELAY_MIN, false),
+    ("courtWatch", L::COURT_WATCH_RELAY_MIN, false),
+    ("event", L::EVENT_RELAY_MIN, false),
+    ("partyTravel", L::PARTY_TRAVEL_RELAY_MIN, false),
+    ("restOpt", L::REST_OPT_RELAY_MIN, false),
+    ("partyWalk", L::PARTY_WALK_RELAY_MIN, false),
+    ("partyLead", L::PARTY_LEAD_RELAY_MIN, false),
+    ("provinceRegions", L::PROVINCE_REGIONS_RELAY_MIN, false),
+    ("relayCfg", 192, false),
+    ("staffTeleport", 159, false),
+    ("staffPull", 281, false),
+    ("abyssWorld", 284, false),
+    ("follow", 247, false),
+    ("instance", 208, false),
+    ("guildInstance", 276, false),
 ];
+
+/// One carried yard order: kept until `until`, and due at `due` when a flush was put off for the hub's rate (the JS
+/// arms one timer; here the order holds its due time and the next `tick` at or past it sends).
+#[derive(Debug, Clone, PartialEq)]
+struct YardOrder {
+    order: String,
+    until: f64,
+    due: Option<f64>,
+}
 
 /// The yard push's link to the hub (net/yardPush.js, a module of one link in the JS; here the session's own).
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -85,9 +130,8 @@ pub struct Yard {
     pub healthy: bool,
     /// Welcomes heard.
     pub epoch: u64,
-    held: Vec<(String, f64)>,
+    held: Vec<YardOrder>,
     sent_at: Option<f64>,
-    flush_at: Option<f64>,
     in_bucket: Option<Bucket>,
 }
 
@@ -213,16 +257,21 @@ impl RelaySession {
         if order.is_empty() || dfo_wire::relay::js_len(order) > 1024 {
             return false;
         }
-        self.yard
-            .held
-            .push((order.to_string(), now + YARD_ORDER_KEEP_MS));
+        self.yard.held.push(YardOrder {
+            order: order.to_string(),
+            until: now + YARD_ORDER_KEEP_MS,
+            due: None,
+        });
         self.flush_yard(now) > 0
     }
 
-    // shortcut: the JS arms a timer for the next order; here the next tick at or past it sends, which is fine at a
-    // frame's tick rate and would need a timer effect if ticks ever stop.
     pub(super) fn flush_yard(&mut self, now: f64) -> usize {
-        self.yard.held.retain(|(_, until)| now < *until);
+        let due = self.yard_due();
+        self.yard.held.retain(|h| now < h.until);
+        if let (Some(at), Some(h)) = (due, self.yard.held.first_mut()) {
+            // an order that lapsed hands its due time to the next, as the JS timer outlives it
+            h.due.get_or_insert(at);
+        }
         if self.yard.held.is_empty() || !self.yard.linked || !self.yard.healthy {
             return 0;
         }
@@ -231,24 +280,39 @@ impl RelaySession {
             .sent_at
             .map_or(f64::NEG_INFINITY, |s| s + YARD_SEND_MS - now);
         if wait > 0.0 {
-            self.yard.flush_at.get_or_insert(now + wait);
+            self.arm_yard(now + wait);
             return 0;
         }
-        let frame = stringify(&json!({"t": "yard", "order": self.yard.held[0].0}));
+        let frame = stringify(&json!({"t": "yard", "order": self.yard.held[0].order}));
         if !self.yard_send(frame, now) {
             return 0;
         }
         self.yard.held.remove(0);
         self.yard.sent_at = Some(now);
         if !self.yard.held.is_empty() {
-            self.yard.flush_at.get_or_insert(now + YARD_SEND_MS);
+            self.arm_yard(now + YARD_SEND_MS);
         }
         1
     }
 
+    /// `armFlush`: one flush pending at a time, its due time held by the next order.
+    fn arm_yard(&mut self, at: f64) {
+        if self.yard_due().is_none() {
+            self.yard.held[0].due = Some(at);
+        }
+    }
+
+    /// When the next carried yard order is due. The driver must tick by then (a frame's tick, every 16-100 ms, is
+    /// well inside YARD_SEND_MS); an order is never lost to a late tick, only sent later.
+    pub fn yard_due(&self) -> Option<f64> {
+        self.yard.held.iter().find_map(|h| h.due)
+    }
+
     pub(super) fn tick_yard(&mut self, now: f64) {
-        if self.yard.flush_at.is_some_and(|at| now >= at) {
-            self.yard.flush_at = None;
+        if self.yard_due().is_some_and(|at| now >= at) {
+            for h in &mut self.yard.held {
+                h.due = None;
+            }
             self.flush_yard(now);
         }
     }
@@ -390,7 +454,7 @@ impl RelaySession {
         if !self.ok(game) {
             return false;
         }
-        let bucket = self.table_buckets.get(game).copied();
+        let bucket = self.buckets.get(game).copied();
         let g = token_gate(
             bucket,
             now,
@@ -406,7 +470,7 @@ impl RelaySession {
         if !self.send(&Value::Object(f), now) {
             return false;
         }
-        self.table_buckets.insert(game.to_string(), g.bucket);
+        self.buckets.insert(game.to_string(), g.bucket);
         true
     }
 

@@ -12,10 +12,12 @@
 //! (SD-HELLO), `sendPose` with POSE-HZ, the heartbeat, HIBERNATE and LONE-SLEEP (`net/loneSleep.js`), `sendDeath`,
 //! `sendChat`, `tick` (retries, the reconnect wave, pings and the stall clock, the fair `who` round, the seat's ask,
 //! the unconfirmed prune), `_receive`, the second wire's `poses` and `fb`, and the frames `welcome`, `host`, `gp`,
-//! `join`, `leave`, `pose`, `chat`, `n`, `law`, `banned`, `slowed`, `frozen`, `lease`, `yard` and `error`. Every other
-//! frame is handed on as [`Event::Frame`] for its own module. The halo rooms, a cell node's cover and the rehello's swap
-//! are in `relay/halo.rs`; the lease, the yard push, the look and the card tables' sends in `relay/feats.rs`; each
-//! peer's play-out in `crate::smooth`. The other features' sends (trade, duel, gate, ...) are not ported.
+//! `join`, `leave`, `pose`, `chat`, `n`, `law`, `banned`, `slowed`, `frozen`, `lease`, `yard` and `error`. The halo
+//! rooms, a cell node's cover and the rehello's swap are in `relay/halo.rs`; the lease, the yard push, the look and the
+//! card tables' sends in `relay/feats.rs`; the feature sends in `relay/sends.rs` and the hub's (with the held renown,
+//! guild and home orders) in `relay/hubsends.rs`; every feature frame in in `relay/frames.rs`, told as
+//! [`Event::Feature`]; the wire laws dfo-wire does not export, ported here, in `relay/laws.rs`; each peer's play-out in
+//! `crate::smooth`. A frame of a kind the JS does not know (it drops it) is handed on as [`Event::Frame`].
 
 use crate::gate::{token_gate, Bucket};
 use crate::js::{
@@ -24,6 +26,7 @@ use crate::js::{
 use crate::rooms::{self, relay_at_least};
 use crate::wave::ReconnectWave;
 use dfo_wire::relay::law::core::{js_string, sanitize_chat_str, sanitize_name, valid_pose};
+use dfo_wire::relay::law::peers as peers_law;
 use dfo_wire::relay::limits as L;
 use indexmap::{IndexMap, IndexSet};
 use serde_json::{json, Map, Value};
@@ -31,7 +34,11 @@ use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
 mod feats;
+mod frames;
 mod halo;
+mod hubsends;
+mod laws;
+mod sends;
 use crate::smooth;
 pub use feats::{Yard, LEASE_MS, YARD_SEND_MS};
 pub use halo::{covers_cell, is_coarse_node, node_of_cells, Halo, HaloStatus, Swap, HALO_WAIT_MS};
@@ -178,12 +185,16 @@ pub enum Event {
     Law { kind: String, value: Value },
     /// A staff thread's nudge (`onStaffNudge`).
     StaffNudge(i64),
-    /// A frame this port reads no further, for its own module: the room it came on, and the frame.
+    /// A frame of a kind no arm knows (the JS drops it): the room it came on, and the frame.
     Frame { room: String, frame: Value },
     /// My hub's lease, to hand on with [`RelaySession::send_lease`] (`onLease`).
     Lease(String),
     /// Yard cells that moved, from the hub (`onYardWords`).
     YardWords(Value),
+    /// A feature frame, held to the JS's checks and its wire law: the JS host hook's name (`onGate`, `onTrade`, ...)
+    /// and the arguments the JS calls it with. Three are module calls in the JS, not hooks: `hearMaulProof`,
+    /// `restartHeard` and `stepBack` take the frame's word to the game's own module.
+    Feature { on: &'static str, args: Vec<Value> },
 }
 
 /// The minter's side the session asks (`mintToken.coolMs`, `mintToken.holds`); what it tells the minter goes out as
@@ -194,6 +205,13 @@ pub trait MinterHooks: Send {
     /// Whether a token `room` would be handed is held now.
     fn holds(&mut self, room: &str) -> bool;
 }
+
+/// `ownerTm()`: the owner clock's stamp for a foes frame, if the game keeps one.
+pub type OwnerTm = Box<dyn FnMut() -> Option<f64> + Send>;
+/// `WILD_GHOST_MS`: a body fallen in the open zone is still answered through its room this long.
+pub const WILD_GHOST_MS: f64 = 150_000.0;
+/// `WILD_ZONE_KEEP_MS`: my word on the zone is said again this often while I stand in it.
+pub const WILD_ZONE_KEEP_MS: f64 = 15_000.0;
 
 /// `mayChat(line)`: whether a line may go out.
 pub type MayChat = Box<dyn FnMut(&str) -> bool + Send>;
@@ -228,6 +246,11 @@ struct Ear {
     posed: f64,
 }
 
+/// `mintSiegePass(room)`: a fresh pass for each hello into a battle's room, or none. The JS awaits the service for up
+/// to TOKEN_WAIT_MS; here the hook answers at once, so the driver keeps a pass minted ahead (the service's pass lives
+/// a minute) and hands over the newest.
+pub type SiegePass = Box<dyn FnMut(&str) -> Option<String> + Send>;
+
 /// A peer as this session keeps it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Peer {
@@ -253,6 +276,20 @@ pub struct Peer {
     pub unconfirmed: Option<IndexMap<String, f64>>,
     /// Its play-out: where it is drawn (`play.shown`) and how it gets there.
     pub play: Play,
+    /// Its renown level, as the relay stamped it (only ever rises in a room's word): null for none.
+    pub lv: Value,
+    /// Its guild tag, as the relay stamped it: null for none.
+    pub gt: Value,
+}
+
+/// What this session remembers of a peer it was introduced to (`_known`).
+#[derive(Debug, Clone, PartialEq)]
+struct Known {
+    name: Value,
+    look: Value,
+    sub: Option<String>,
+    lv: Value,
+    gt: Value,
 }
 
 /// The session's counters (`stats`).
@@ -377,7 +414,7 @@ pub struct RelaySession {
     seat_asked_at: f64,
     rooms: HashMap<String, IndexSet<String>>,
     fallen: IndexMap<String, (Option<f64>, f64)>,
-    known: IndexMap<String, (Value, Value, Option<String>)>,
+    known: IndexMap<String, Known>,
     who: IndexMap<String, f64>,
     ask_cursor: Option<String>,
     rejoin_for: Option<f64>,
@@ -410,8 +447,28 @@ pub struct RelaySession {
     yard: Yard,
     look_dirty: bool,
     lk_bucket: Option<Bucket>,
-    table_buckets: HashMap<String, Bucket>,
+    buckets: HashMap<String, Bucket>,
     may_chat: Option<MayChat>,
+    owner_tm: Option<OwnerTm>,
+    fallen_in: IndexMap<String, (String, f64)>,
+    sd_turn_q: f64,
+    serpent_site_said: Option<(Option<SockId>, Value)>,
+    gate_site_said: (Option<SockId>, Vec<Value>),
+    /// The grant law my cell's welcome said (`grantMode`): None before it, else off, measure or enforce.
+    pub grant_mode: Option<String>,
+    wild_zone: i64,
+    wild_streets: bool,
+    wild_zone_at: f64,
+    wild_flag: bool,
+    /// The held renown, guild and home orders, and the hub's lists.
+    pub orders: hubsends::Orders,
+    mint_siege_pass: Option<SiegePass>,
+    siege_pass: Option<String>,
+    /// What the feature frames keep: the grant senders, the live event, my guild tag.
+    pub heard: frames::Heard,
+    relay_v: Option<String>,
+    /// In no party (the host says): `sendParty` sends my where note, at its own pace.
+    pub solo: bool,
 }
 
 /// `poseHzFor(peers)`: a crowd is spoken to less often.
@@ -529,10 +586,6 @@ fn str_of(m: &Value, k: &str) -> Option<String> {
     m.get(k).and_then(Value::as_str).map(str::to_string)
 }
 
-fn obj(v: &Value) -> Option<&Map<String, Value>> {
-    v.as_object()
-}
-
 impl RelaySession {
     /// A session (`new OnlineSession(...)`). `rand` is `Math.random`'s shape, `wave` the page's one, `wall` the wall
     /// clock, `minter` the host's minter's hooks (when `config.mints`).
@@ -645,14 +698,35 @@ impl RelaySession {
             yard: Yard::default(),
             look_dirty: false,
             lk_bucket: None,
-            table_buckets: HashMap::new(),
+            buckets: HashMap::new(),
             may_chat: None,
+            owner_tm: None,
+            fallen_in: IndexMap::new(),
+            sd_turn_q: 0.0,
+            serpent_site_said: None,
+            gate_site_said: (None, Vec::new()),
+            grant_mode: Some("off".into()),
+            wild_zone: 0,
+            wild_streets: false,
+            wild_zone_at: f64::NEG_INFINITY,
+            wild_flag: false,
+            orders: hubsends::Orders::default(),
+            heard: frames::Heard::default(),
+            mint_siege_pass: None,
+            siege_pass: None,
+            relay_v: None,
+            solo: false,
         }
     }
 
     /// `mayChat`: the code of conduct's gate on every line out, whatever door it came by.
     pub fn set_may_chat(&mut self, f: MayChat) {
         self.may_chat = Some(f);
+    }
+
+    /// `mintSiegePass`: the pass a battle room's hello carries (see [`SiegePass`]).
+    pub fn set_siege_pass(&mut self, f: SiegePass) {
+        self.mint_siege_pass = Some(f);
     }
 
     /// What the driver must do, in order, since the last call.
@@ -834,6 +908,9 @@ impl RelaySession {
         self.dead = false;
         self.peers.clear();
         self.fallen.clear();
+        self.fallen_in.clear();
+        self.forget_hub_lists();
+        self.set_event(Value::Null, false);
         self.who.clear();
         self.status = Status::Closed;
         self.set_host(None, _now);
@@ -881,8 +958,10 @@ impl RelaySession {
         } else {
             String::new()
         };
+        self.cover = None;
         let sock = self.new_sock(&room, format!("{url}/room/{room}{q}"));
         self.ws = Some(sock);
+        self.oks.insert("own", false);
         self.status = Status::Connecting;
         self.token_retry = false;
     }
@@ -927,6 +1006,11 @@ impl RelaySession {
         let mine = self.room.clone().unwrap_or_default();
         if (rooms::is_social_room(&mine) || rooms::is_region_room(&mine)) && !self.hub_bus {
             f.insert("hs".into(), json!(1));
+        }
+        if rooms::is_battle_room(&mine) {
+            if let Some(sp) = &self.siege_pass {
+                f.insert("sp".into(), json!(sp));
+            }
         }
         if rooms::ground_room(room) {
             f.insert("gl".into(), json!(L::GROUND_LAW));
@@ -985,6 +1069,11 @@ impl RelaySession {
 
     /// The rest of `onopen`: a replacement promoted, the hello said (my room's resets its pacing; a halo's opens it).
     fn say_hello(&mut self, sock: SockId, room: &str, tok: Option<&str>, now: f64) {
+        if Some(room) == self.room.as_deref() && rooms::is_battle_room(room) {
+            if let Some(mint) = self.mint_siege_pass.as_mut() {
+                self.siege_pass = mint(room);
+            }
+        }
         if self.room_of(sock).is_none() && !self.promote(sock, room) {
             return;
         }
@@ -1006,9 +1095,24 @@ impl RelaySession {
             self.stats.sent += 1;
             return;
         }
-        for k in ["amap", "find", "trav"] {
+        for k in [
+            "amap",
+            "find",
+            "trav",
+            "staffTeleport",
+            "worldPixels",
+            "staffPull",
+            "abyssWorld",
+            "follow",
+            "instance",
+            "guildInstance",
+            "relayCfg",
+        ] {
             self.oks.insert(k, false);
         }
+        self.orders.last_party = None;
+        self.orders.last_party_at = f64::NEG_INFINITY;
+        self.grant_mode = None;
         self.status = Status::Open;
         self.error = None;
         self.last_sent = None;
@@ -1594,6 +1698,15 @@ impl RelaySession {
             self.ask_round(now);
         }
         self.ask_seat(now);
+        if self.orders.rn_order.is_some() {
+            self.flush_renown(now);
+        }
+        if !self.orders.gd_held.is_empty() {
+            self.flush_guild(now);
+        }
+        if !self.orders.hm_held.is_empty() {
+            self.flush_home(now);
+        }
         self.flush_look(now);
         self.flush_rehello(now);
         self.tick_yard(now);
@@ -1973,26 +2086,14 @@ impl RelaySession {
                     });
                 }
             }
-            "foes" => {
-                let rid = id.clone().unwrap_or_default();
-                let world = !self.room.as_deref().is_some_and(rooms::is_cell_room);
-                if primary
-                    && world
-                    && Some(&rid) == self.host.as_ref()
-                    && rid != self.id
-                    && m.get("data").and_then(obj).is_some()
-                {
-                    self.seat_heard_at = now;
+            _ => {
+                if !self.feature_frame(&kind, &m, room, primary, now) {
+                    self.events.push(Event::Frame {
+                        room: room.into(),
+                        frame: m,
+                    });
                 }
-                self.events.push(Event::Frame {
-                    room: room.into(),
-                    frame: m,
-                });
             }
-            _ => self.events.push(Event::Frame {
-                room: room.into(),
-                frame: m,
-            }),
         }
     }
 
@@ -2057,7 +2158,49 @@ impl RelaySession {
             self.emote_ok = relay_at_least(v.as_deref(), L::EMOTE_RELAY_MIN);
             self.lone_ok = relay_at_least(v.as_deref(), L::WORLD_WIDE_RELAY_MIN);
             self.guild_ok = relay_at_least(v.as_deref(), L::GUILD_RELAY_MIN);
+            if self.wild_zone == 1 && self.ok("wild") {
+                if let Some(ws) = ws {
+                    self.say_zone(ws, 1, false, false, now);
+                    self.wild_zone_at = now;
+                }
+            }
+            self.grant_mode = Some(
+                if relay_at_least(v.as_deref(), laws::GRANT_RELAY_MIN) && rooms::streams_foes(room)
+                {
+                    m.get("gm")
+                        .and_then(Value::as_str)
+                        .map_or("off", laws::grant_mode_of)
+                } else {
+                    "off"
+                }
+                .to_string(),
+            );
+            self.relay_v = v.clone();
+        }
+        if let Some(ws) = ws {
+            let o = &mut self.orders;
+            o.rn_sock.entry(ws).or_default().ok = relay_at_least(v.as_deref(), L::RENOWN_RELAY_MIN);
+            self.flush_renown(now);
+            let g = self
+                .orders
+                .gd_sock
+                .entry(ws)
+                .or_insert((false, f64::NEG_INFINITY));
+            g.0 = relay_at_least(v.as_deref(), L::GUILD_RELAY_MIN);
+            self.flush_guild(now);
+        }
+        if primary {
+            self.orders.hm_at = f64::NEG_INFINITY;
+            self.flush_home(now);
             if rooms::is_social_room(room) {
+                let ev = m
+                    .get("ev")
+                    .filter(|e| crate::smooth::truthy(Some(&peers_law::valid_live_event(e))));
+                let ev = ev.map_or(
+                    Value::Null,
+                    |e| json!({"kind": e.get("kind"), "at": e.get("at")}),
+                );
+                self.set_event(ev, false);
                 self.lease_door = m.get("ldo").and_then(Value::as_f64) == Some(1.0);
                 self.yard_link_welcomed(m, now);
             }
@@ -2312,6 +2455,11 @@ impl RelaySession {
             s.shift_remove(id);
         }
         self.peers.shift_remove(id);
+        self.fallen_in
+            .insert(id.to_string(), (room.to_string(), now));
+        if self.fallen_in.len() > 64 {
+            self.fallen_in.shift_remove_index(0);
+        }
     }
 
     fn member(&mut self, room: &str, id: &str, p: &Value, now: f64, told: bool) {
@@ -2354,7 +2502,15 @@ impl RelaySession {
                 if let Some(s) = sub_of(p) {
                     have.sub = Some(s);
                 }
-                let k = (have.name.clone(), have.look.clone(), have.sub.clone());
+                have.lv = peers_law::read_renown(p);
+                have.gt = peers_law::read_guild_tag(p);
+                let k = Known {
+                    name: have.name.clone(),
+                    look: have.look.clone(),
+                    sub: have.sub.clone(),
+                    lv: have.lv.clone(),
+                    gt: have.gt.clone(),
+                };
                 self.remember(id, k);
                 let pose = valid_pose(p.get("pose").unwrap_or(&Value::Null));
                 if !pose.is_null() {
@@ -2374,30 +2530,32 @@ impl RelaySession {
         } else {
             self.known.get(id).cloned()
         };
-        let (name, look, sub) = match &knew {
-            Some((n, l, s)) => (n.clone(), l.clone(), s.clone()),
-            None => (
-                sanitize_name(p.get("name").unwrap_or(&Value::Null)),
-                p.get("look").cloned().unwrap_or(Value::Null),
-                sub_of(p),
-            ),
-        };
+        let k = knew.clone().unwrap_or_else(|| Known {
+            name: sanitize_name(p.get("name").unwrap_or(&Value::Null)),
+            look: p.get("look").cloned().unwrap_or(Value::Null),
+            sub: sub_of(p),
+            lv: peers_law::read_renown(p),
+            gt: peers_law::read_guild_tag(p),
+        });
+        let name = k.name.clone();
         let pose = valid_pose(p.get("pose").unwrap_or(&Value::Null));
         let made = Peer {
             id: id.to_string(),
             name: name.clone(),
             play: Play::new(&pose, now),
             pose,
-            sub: sub.clone(),
-            look: look.clone(),
+            sub: k.sub.clone(),
+            look: k.look.clone(),
             told: told || knew.is_some(),
             recall: !told && knew.is_some(),
             seen_at: now,
             heard_in: None,
             unconfirmed: None,
+            lv: k.lv.clone(),
+            gt: k.gt.clone(),
         };
         if told {
-            self.remember(id, (name.clone(), look, sub));
+            self.remember(id, k);
         }
         self.peers.insert(id.to_string(), made);
         if !dead.is_null() && dd(&dead) {
@@ -2405,7 +2563,7 @@ impl RelaySession {
         }
     }
 
-    fn remember(&mut self, id: &str, k: (Value, Value, Option<String>)) {
+    fn remember(&mut self, id: &str, k: Known) {
         self.known.shift_remove(id);
         self.known.insert(id.to_string(), k);
         if self.known.len() > KNOWN_MAX {
@@ -2441,9 +2599,11 @@ impl RelaySession {
         let s = self.rooms.remove(room);
         if Some(room) == self.room.as_deref() {
             self.room_count = None;
+            self.forget_hub_lists();
         }
         self.in_chat.remove(room);
         self.in_law.remove(room);
+        self.forget_heard(room);
         if let Some(s) = s {
             for id in s {
                 if !self.held(&id) {

@@ -712,6 +712,28 @@ impl RelaySession {
         self.token_retry = h.token_retry;
         self.gs_pass = h.gs_pass;
         self.cover = h.cover;
+        if self.wild_zone == 1 {
+            let (old_ws, old_open, old_wild) = self
+                .halo
+                .last()
+                .map(|(_, o)| {
+                    (
+                        o.ws,
+                        o.status == HaloStatus::Open,
+                        o.oks.get("wild").copied().unwrap_or(false),
+                    )
+                })
+                .unwrap_or((None, false, false));
+            if let (Some(w), true, true) = (old_ws, old_open, old_wild) {
+                self.say_zone(w, 0, false, false, now);
+            }
+            if let Some(w) = self.ws.filter(|w| {
+                self.ok("wild") && self.status == Status::Open && self.welcomed.contains(w)
+            }) {
+                self.say_zone(w, 1, false, false, now);
+                self.wild_zone_at = now;
+            }
+        }
         self.room = Some(room.to_string());
         if pose.is_some() {
             self.pose = pose.clone();
@@ -858,6 +880,8 @@ impl RelaySession {
         self.halo_posed.retain(|s, _| keep(s));
         self.halo_pinged.retain(|s, _| keep(s));
         self.lease_hand.retain(|s, _| keep(s));
+        self.orders.rn_sock.retain(|s, _| keep(s));
+        self.orders.gd_sock.retain(|s, _| keep(s));
     }
 
     /// The reason a refused hello's token goes back (`_tokenUnread`).

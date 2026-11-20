@@ -11,7 +11,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const OUT = join(here, 'fixtures', 'net');
 mkdirSync(OUT, { recursive: true });
 
-const WALL = 1_790_000_000_000;
+// A day past the other net fixtures' clock: a step word an earlier module said (stepSay.js) has run out by then.
+const WALL = 1_790_086_400_000;
 Date.now = () => WALL;
 
 const online = await import('../../src/net/online.js');
