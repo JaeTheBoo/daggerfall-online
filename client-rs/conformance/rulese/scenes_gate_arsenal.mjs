@@ -41,7 +41,7 @@ for (let run = 0; run < 340; run++) {
   let atk = ATK();
   for (let k = 0; k < 14; k++) {
     if (rnd() < 0.35) atk = ATK();
-    const s = rnd() < 0.05 ? null : { atk: rnd() < 0.05 ? null : atk, phase: pick([1, 2, 3]), fell: rnd() < 0.05, wrath: rnd() < 0.05 ? 1 : null };
+    const s = rnd() < 0.05 ? null : { atk: rnd() < 0.05 ? null : atk, phase: pick([1, 2, 3]), fell: rnd() < 0.05, wrath: rnd() < 0.05 ? pick([1, false, 0]) : null };
     const mine = rnd() < 0.08 ? null : rnd() < 0.5 ? [r2(-6, 6), r2(-6, 6)] : [r2(-14, 14), r2(-14, 14)];
     const yaw = r2(-Math.PI, Math.PI), now = pick([8000, 9000, 9500, 9850, 9900, 9999, 10000, 10000, 10050, 10100, 10300, 10500, 11000, 13000]);
     log.length = 0;

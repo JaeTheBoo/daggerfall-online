@@ -45,6 +45,7 @@ dfo-society = { path = "../dfo-society" }
 dfo-tail = { path = "../dfo-tail" }
 # the Hour's course (its checkpoints, the void)
 dfo-worldrules = { path = "../dfo-worldrules" }
+serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]

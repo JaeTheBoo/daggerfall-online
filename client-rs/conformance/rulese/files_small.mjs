@@ -88,7 +88,7 @@ for (const v of [b, null, 0, {}, { ...b, archive: undefined }, { ...b, archive: 
   acts.setActHome({ act: (k, a, tracked) => { sent.push([k, a]); return tracked({ ok: false, why: 'nope' }, false); } }, {});
   setDeathHome({});
   setHomeClaims({}, 'on');
-  for (const quality of [0, 1, 7.4, 7.5, 20, 21, -3, NaN, '9', null]) {
+  for (const quality of [0, 1, 7.4, 7.5, 20, 21, -3, NaN, '9', null, -0.4, -0]) {
     sent.length = 0;
     const r = await buyPackAsked({ chargenDone: true, skills: [], gold: 0 }, { quality, skills: {} });
     add('buyPackAsked', [quality], { sent: sent.map(([k, { i: _i, ...a }]) => [k, a]), ok: r.ok });
@@ -99,5 +99,12 @@ for (const v of [b, null, 0, {}, { ...b, archive: undefined }, { ...b, archive: 
   const cardsOf = privateConst('systems/card/cardPackAsk.js', 'cardsOf');
   for (const pc of [null, {}, { n: [{ card: 'a' }, { card: 5 }, null, { x: 1 }], s: [['k', 2, 'i', { card: 'b' }], ['k', 0, 'i', { card: 'c' }], ['k', -1, 'i', { card: 'd' }], ['k', 1, 'i', null], ['k', 3, 'i', { card: 'e' }]] }])
     add('cardsOf', [pc], cardsOf(pc));
+  // odd counts: a string or a bool is one card (Array(x) of a non-number), a count no whole number or past 2**32-1 throws
+  for (const n of [2.5, '2', '0', true, 1e12, 2 ** 32, 4]) {
+    const pc = { s: [['k', n, 'i', { card: 'f' }]] };
+    let out;
+    try { out = cardsOf(pc); } catch { out = 'throw'; }
+    add('cardsOf', [pc], out);
+  }
 }
 console.log(`rulese files_small: ${write('files_small.json')} cases`);

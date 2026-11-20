@@ -315,3 +315,46 @@ fn an_enchanted_stack_splits_one_off_to_the_pack_end() {
     assert_eq!(p.items[2].num("stackCount"), Some(1.0));
     assert!(p.items[2].get("enchantments").is_some());
 }
+
+#[test]
+fn a_stack_is_split_once_whatever_the_host_split_answers() {
+    use dfo_rulesd::systems::card::card_pack_acts::ActPlace;
+    use dfo_rulesd::systems::item::item_acts::enchant_rule;
+    let gen = Gen::new(ItemRules::default());
+    let rules = &gen.rules;
+    let potions = Potions::default();
+    let ladder = Ladder::new(rules);
+    let mint = |n: f64| welkynd_shards(Mint { gen: &gen, ladder: &ladder }, n);
+    let forge = Forge {
+        gen: &gen,
+        potions: &potions,
+        ladder: &ladder,
+        binds: Binds { book: &rules.book, realm_locked: &[] },
+        shards: &mint,
+    };
+    let a = json!({ "r": "f".repeat(64), "u": "r", "e": [["FeatherWeight", -1, 0]] });
+    // a host that answers None (the plain split), and one that pushes the part itself as splitStack does
+    for pushes in [false, true] {
+        let ring = json!({ "group": "Jewellery", "templateIndex": 133, "uid": "r", "stackCount": 3 });
+        let mut p =
+            payer(&json!({ "items": [ring, { "group": "Weapons", "templateIndex": 113 }], "goldPieces": 90000 }));
+        let mut split = |l: &mut Vec<Item>, at: usize, n: f64| {
+            if !pushes {
+                return None;
+            }
+            let mut part = l[at].clone();
+            l[at].set_num("stackCount", 3.0 - n);
+            part.0.remove("uid");
+            part.set_num("stackCount", n);
+            l.push(part.clone());
+            Some(part)
+        };
+        let out = enchant_rule(&forge, &mut p, &a, &ActPlace::Unseated, &mut split);
+        assert!(out.ok, "{}", out.text);
+        assert_eq!(p.items.len(), 3, "pushes {pushes}");
+        assert_eq!(p.items[0].num("stackCount"), Some(2.0), "pushes {pushes}");
+        assert!(p.items[0].get("enchantments").is_none(), "pushes {pushes}");
+        assert_eq!(p.items[2].num("stackCount"), Some(1.0), "pushes {pushes}");
+        assert!(p.items[2].get("enchantments").is_some(), "pushes {pushes}");
+    }
+}
