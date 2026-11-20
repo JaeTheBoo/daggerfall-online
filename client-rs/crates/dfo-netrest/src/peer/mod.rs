@@ -9,4 +9,5 @@ pub mod gather;
 pub mod indoor;
 pub mod pace;
 pub mod range;
+pub mod riders;
 pub mod util;

@@ -6,7 +6,7 @@ use common::{check, f, num};
 
 use dfo_netrest::peer::fx::{MyFx, PeerFxPlay, PeerFxPlayer};
 use dfo_netrest::peer::util::finite;
-use dfo_netrest::peer::{bodies, fx, gather};
+use dfo_netrest::peer::{bodies, fx, gather, riders};
 use serde_json::{json, Value};
 
 const MIN_CASES: usize = 360;
@@ -200,6 +200,18 @@ fn peer_law() {
                 out.push(Value::Array(log));
             }
             Value::Array(out)
+        }
+        "riders.consts" => {
+            json!([riders::CLAW_TABLE, riders::RIDER_RETRY_MS, riders::RIDER_LOOKS_KEPT, riders::RIDER_LOOK_IDLE_MS,
+            riders::RIDER_PIXELS_KEPT, riders::PEER_SWING_SPEED,
+            {"blow": riders::WALK_GATHER_STROKE_BLOW, "throw": riders::WALK_GATHER_STROKE_THROW}, riders::WARM_QUEUE_MAX])
+        }
+        "riders.ride" => json!(riders::ride_table(Some(&untag(&args[0])))),
+        "riders.beast" => json!(riders::beast_table(Some(&args[0]))),
+        "riders.look" => riders::sprite_look_of(Some(&args[0])).unwrap_or(Value::Null),
+        "riders.hands" => {
+            let h = riders::walker_hands(Some(&args[0]));
+            json!({"sheathed": h.sheathed, "spellcasting": h.spellcasting, "usingBow": h.using_bow})
         }
         _ => panic!("unknown case {name}"),
     });

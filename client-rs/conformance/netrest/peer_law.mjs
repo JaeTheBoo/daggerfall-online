@@ -6,6 +6,7 @@ import * as GA from '../../../src/net/peer/peerGather.js';
 import * as BO from '../../../src/net/peer/peerBodies.js';
 import * as FX from '../../../src/net/peer/peerFx.js';
 import { fieldOfView } from '../../../src/ui/viewSettings.js';
+import * as RI from '../../../src/net/peer/peerRiders.js';
 import { effectWorn } from '../../../src/net/effectLaw.js';
 import { setPref } from '../../../src/systems/uiPrefs.js';
 import { setPlayerDoor } from '../../../src/systems/playerDoor.js';
@@ -165,5 +166,17 @@ for (let run = 0; run < 24; run++) {
   }
   add('fx.receiver', [ops.map((o) => o.slice(0, -1))], ops.map((o) => o[o.length - 1]));
 }
+
+// ── peerRiders ──
+add('riders.consts', [], [RI.CLAW_TABLE, RI.RIDER_RETRY_MS, RI.RIDER_LOOKS_KEPT, RI.RIDER_LOOK_IDLE_MS, RI.RIDER_PIXELS_KEPT, RI.PEER_SWING_SPEED,
+  RI.WALK_GATHER_STROKES, RI.WARM_QUEUE_MAX]);
+for (const mv of [0, 1, 2, '2', null, 3, -0]) add('riders.ride', [mv], RI.rideTable(mv));
+for (const p of [{}, { mv: 1 }, { mv: 1, wd: 1 }, { wd: 1 }, { mv: 1, cl: 1, wd: 0 }, { mv: 2, st: 1, wd: 2 }, { rd: 1 }, null])
+  add('riders.beast', [p], RI.beastTable(p));
+for (const s of [null, {}, { horse: 'bay:3' }, { horse: 0, key: 'LA:m:2:rec:abc' }, { key: 'LA:m:2:rec:abc!12' }, { key: 'LA:m:2:rec:abc!123' },
+  { key: 'LA:m:2:rec:abc!1:z' }, { key: 'LA:m:2' }, { key: 'XX:m:2:rec:abc' }, { key: 5 }, { key: 'LA:f:9:7:k!k' }, { horse: { dye: 1 } }])
+  add('riders.look', [s], RI.spriteLookOf(s));
+for (const p of [{}, { wd: 1 }, { wd: 2, sr: 1 }, { sr: 'x' }, { ga: 1 }, { ga: 3, wd: 2 }, { ga: 6 }, { ga: 12, wd: 1 }, { wd: '2' }])
+  add('riders.hands', [p], RI.walkerHands(p));
 
 console.log('peer_law:', write('peer_law.json'));
