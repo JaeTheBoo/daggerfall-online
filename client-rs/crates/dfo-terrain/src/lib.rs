@@ -15,6 +15,7 @@
 
 pub mod bay;
 pub mod continent;
+pub mod ether;
 pub mod location;
 pub mod mesh;
 pub mod nature;

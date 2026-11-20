@@ -227,32 +227,41 @@ impl GroundWoods<'_> {
     }
 }
 
-impl HeightSource for GroundWoods<'_> {
-    fn small_window(&self, x: i32, y: i32, dim: usize) -> Vec<u8> {
-        let mut dst = vec![0; dim * dim];
-        for j in 0..dim {
-            for i in 0..dim {
-                dst[i + j * dim] = self.height_map_value(x + i as i32, y + j as i32);
-            }
+/// WoodsFile.getHeightMapValuesRange1Dim over a composed per-pixel read.
+pub(crate) fn small_window_of(at: impl Fn(i32, i32) -> u8, x: i32, y: i32, dim: usize) -> Vec<u8> {
+    let mut dst = vec![0; dim * dim];
+    for j in 0..dim {
+        for i in 0..dim {
+            dst[i + j * dim] = at(x + i as i32, y + j as i32);
         }
-        dst
     }
+    dst
+}
 
-    fn large_window(&self, x: i32, y: i32, dim: usize) -> Vec<u8> {
-        // WoodsFile.getLargeHeightMapValuesRange over the composed per-pixel read
-        let side = dim * 3;
-        let mut dst = vec![0; side * side];
-        for j in 0..dim {
-            for i in 0..dim {
-                let src = self.large_map_data(x + i as i32, y - j as i32);
-                for iy in 1..4 {
-                    for ix in 1..4 {
-                        dst[(j * 3 + iy - 1) * side + (i * 3 + ix - 1)] = src[ix][4 - iy];
-                    }
+/// WoodsFile.getLargeHeightMapValuesRange over a composed per-pixel read (`[x][y]` as WoodsFile shapes it).
+pub(crate) fn large_window_of(at: impl Fn(i32, i32) -> [[u8; 5]; 5], x: i32, y: i32, dim: usize) -> Vec<u8> {
+    let side = dim * 3;
+    let mut dst = vec![0; side * side];
+    for j in 0..dim {
+        for i in 0..dim {
+            let src = at(x + i as i32, y - j as i32);
+            for iy in 1..4 {
+                for ix in 1..4 {
+                    dst[(j * 3 + iy - 1) * side + (i * 3 + ix - 1)] = src[ix][4 - iy];
                 }
             }
         }
-        dst
+    }
+    dst
+}
+
+impl HeightSource for GroundWoods<'_> {
+    fn small_window(&self, x: i32, y: i32, dim: usize) -> Vec<u8> {
+        small_window_of(|x, y| self.height_map_value(x, y), x, y, dim)
+    }
+
+    fn large_window(&self, x: i32, y: i32, dim: usize) -> Vec<u8> {
+        large_window_of(|x, y| self.large_map_data(x, y), x, y, dim)
     }
 
     fn height(&self, x: i32, y: i32) -> u8 {

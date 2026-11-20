@@ -13,6 +13,7 @@ use dfo_terrain::bay::{
     dilate_coastal_climate, location_pixels, smooth_location_neighbourhood, SMOOTH_GRADIENT_THRESHOLD,
 };
 use dfo_terrain::continent::{Continent, GroundWoods};
+use dfo_terrain::ether::{ether_climate, EtherWoods};
 use dfo_terrain::location::set_location_tiles;
 use dfo_terrain::nature::layout_nature_in;
 use dfo_terrain::roads::{default_dir, RoadNet};
@@ -158,6 +159,34 @@ fn matches_the_js_roads() {
         assert_eq!(flats.len() as u64, want["flats"].as_u64().unwrap(), "{at}: flats");
         let f: Vec<f64> = flats.iter().flat_map(|f| [f.record as f64, f.x, f.y, f.z]).collect();
         assert_eq!(fnv(&f.iter().flat_map(|v| v.to_le_bytes()).collect::<Vec<_>>()), want["flatsHash"], "{at}: flats");
+    }
+
+    let sea = EtherWoods { under: &ground };
+    let sea_climate = |x: i32, y: i32| ether_climate(x, y, || ground.climate(&maps, x, y));
+    for a in fx["ether"]["areas"].as_array().unwrap() {
+        let (x0, y0, n) = (as_i32(&a["x0"]), as_i32(&a["y0"]), as_i32(&a["n"]));
+        let (mut h, mut c, mut l) = (Vec::new(), Vec::new(), Vec::new());
+        for j in 0..n {
+            for i in 0..n {
+                h.push(sea.height_map_value(x0 + i, y0 + j));
+                c.push(sea_climate(x0 + i, y0 + j) as u8);
+                l.extend(sea.large_map_data(x0 + i, y0 + j).iter().flatten());
+            }
+        }
+        let at = format!("ether area ({x0}, {y0})");
+        assert_eq!(fnv(&h), a["heights"], "{at}: heights");
+        assert_eq!(fnv(&c), a["climates"], "{at}: climates");
+        assert_eq!(fnv(&l), a["large"], "{at}: large map");
+    }
+    for want in fx["ether"]["pixels"].as_array().unwrap() {
+        let (px, py) = (as_i32(&want["px"]), as_i32(&want["py"]));
+        let at = format!("ether {} ({px}, {py})", want["name"].as_str().unwrap());
+        assert_eq!(sea_climate(px, py), as_i32(&want["climate"]), "{at}: climate");
+        assert_eq!(sea.height(px, py) as i32, as_i32(&want["height"]), "{at}: height");
+        let t = build_pixel_with(&sea, px, py, None, None).unwrap();
+        assert_eq!(fnv_f32(&t.samples), want["samples"], "{at}: samples");
+        assert_eq!(fnv(&t.tilemap), want["tilemap"], "{at}: tilemap");
+        assert_eq!(fnv(&t.tilemap_bytes), want["tilemapBytes"], "{at}: tilemap bytes");
     }
 
     let rep = &fx["repairs"];

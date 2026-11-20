@@ -3,7 +3,7 @@
 // roadDry.js dryRoadHeights), with and without a town's DFU rect, on the Bay and just past it; towns on their own
 // outlines (TOWN-SHAPES: the stamp, the ground mask, the road ring, the blend and the nature round it); and the world host's two
 // repairs (terrainHelper.js dilateCoastalClimate, smoothLocationNeighbourhood); and the puddle records' water masks the
-// water pass cuts its sheet by (puddleMask.js markPuddleWater). Fixtures hold FNV-1a hashes only.
+// water pass cuts its sheet by (puddleMask.js markPuddleWater); and the Eltheric Ocean's ground (ethericSea.js etherWoods). Fixtures hold FNV-1a hashes only.
 import { readFileSync } from 'node:fs';
 import { WoodsFile } from '../../../src/formats/woodsFile.js';
 import { MapsFile, getWorldClimateSettings, longitudeLatitudeToMapPixel } from '../../../src/formats/mapsFile.js';
@@ -22,6 +22,7 @@ import { dilateCoastalClimate, smoothLocationNeighbourhood } from '../../../src/
 import { buildMapDict } from '../../../src/systems/map/mapDirectory.js';
 import { TextureFile } from '../../../src/formats/textureFile.js';
 import { markPuddleWater, PUDDLE_RECORDS } from '../../../src/world/puddleMask.js';
+import { etherWoods, etherClimateIndex, isleOfCell, veilhaven, ETHER_BOX, ETHER_MARGIN } from '../../../src/world/ethericSea.js';
 import { fnv, readArena2 } from './_util.mjs';
 
 const W = 1000, H = 500;
@@ -138,6 +139,29 @@ export default async function (arena2) {
       }
     }
 
+    // the Eltheric Ocean's ground composed over the continent's, as the world host composes it
+    const sea = etherWoods(ground), seaClimate = etherClimateIndex(climateAt);
+    const area = (x0, y0, n) => {
+      const h = new Uint8Array(n * n), c = new Uint8Array(n * n), l = new Uint8Array(n * n * 25);
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+        h[j * n + i] = sea.getHeightMapValue(x0 + i, y0 + j);
+        c[j * n + i] = seaClimate(x0 + i, y0 + j);
+        const m = sea.getLargeMapData(x0 + i, y0 + j);
+        for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) l[(j * n + i) * 25 + a * 5 + b] = m[a][b];
+      }
+      return { x0, y0, n, heights: fnv(h), climates: fnv(c), large: fnv(l) };
+    };
+    const etherAreas = [area(ETHER_BOX.x0 - ETHER_MARGIN - 8, ETHER_BOX.y0 + 2000, 160), area(7900, -5300, 160), area(3000, -3000, 120)];
+    let wild = null;
+    for (let cy = 5; cy < 400 && !wild; cy++) for (let cx = 5; cx < 400 && !wild; cx++) { const i = isleOfCell(cx, cy); if (i?.kind === 'wild' && i.peak > 25) wild = i; }
+    const haven = veilhaven();
+    const etherPixels = [];
+    for (const [name, px, py] of [['haven', haven.px, haven.py], ['wild isle', wild.px, wild.py], ['open sea', 4000, -5000], ['law margin', ETHER_BOX.x0 - 3, -4000]]) {
+      const climate = seaClimate(px, py);
+      const t = generatePixelTerrain({ woods: sea, px, py, tilemap: new Uint8Array(128 * 128), climateType: getWorldClimateSettings(climate).climateType });
+      etherPixels.push({ name, px, py, climate, height: sea.getHeightMapValue(px, py), samples: fnv(t.samples), tilemap: fnv(t.tilemap), tilemapBytes: fnv(t.tilemapBytes) });
+    }
+
     // the world host's repairs, on fresh readers
     const dilated = maps.climatePak;
     const changed = dilateCoastalClimate(maps, 2);
@@ -159,7 +183,7 @@ export default async function (arena2) {
       puddles.push({ archive, records: PUDDLE_RECORDS.map((r) => ({ record: r, size: marked[r].width, alpha: fnv(alpha(marked[r])) })) });
     }
 
-    return { shaped, puddles, net: { roads: fnv(net.roads), tracks: fnv(net.tracks), rivers: fnv(net.rivers), streams: fnv(net.streams) }, pixels, towns, repairs };
+    return { ether: { areas: etherAreas, pixels: etherPixels }, shaped, puddles, net: { roads: fnv(net.roads), tracks: fnv(net.tracks), rivers: fnv(net.rivers), streams: fnv(net.streams) }, pixels, towns, repairs };
   } finally {
     setTamrielTrace(null);
     setTamrielFit(null);
