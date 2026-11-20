@@ -31,6 +31,7 @@ pub mod chapter_act;
 pub mod chisel_act;
 pub mod chop_act;
 pub mod class_questions;
+pub mod classic_save;
 pub mod compass_words;
 pub mod concealment;
 pub mod condition_repair;
