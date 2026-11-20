@@ -1,0 +1,19 @@
+{
+ "toughMax": 2.4,
+ "mendMs": 120000,
+ "creditMs": 30000,
+ "wreckMs": 600000,
+ "boardMs": 180000,
+ "boardM": 40,
+ "reachM": 300,
+ "slackM": 30,
+ "hz": 10,
+ "rateX": 1.5,
+ "depthX": 20,
+ "capX": 14,
+ "sailCapX": 4,
+ "fireMs": 10000,
+ "helmMs": 20000,
+ "shipsMax": 200,
+ "wrecksMax": 64
+}

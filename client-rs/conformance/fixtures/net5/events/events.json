@@ -1,0 +1,478 @@
+{
+ "bubbles": [
+  {
+   "relay": {
+    "id": "p2",
+    "name": "Ada",
+    "text": "hail",
+    "mine": false
+   },
+   "said": "hail"
+  },
+  {
+   "relay": {
+    "id": "p1",
+    "name": "Me",
+    "text": "my own",
+    "mine": true
+   },
+   "said": null
+  },
+  {
+   "relay": {
+    "id": "p2",
+    "name": "Ada",
+    "text": "waves",
+    "mine": false,
+    "me": true
+   },
+   "said": null
+  },
+  {
+   "relay": {
+    "id": "p2",
+    "name": "Ada",
+    "text": "  ((brb))",
+    "mine": false
+   },
+   "said": null
+  },
+  {
+   "relay": {
+    "id": "p2",
+    "name": "Ada",
+    "text": "*draws her blade*",
+    "mine": false
+   },
+   "said": "*draws her blade*"
+  },
+  {
+   "relay": {
+    "id": "",
+    "name": "Nobody",
+    "text": "no id",
+    "mine": false
+   },
+   "said": null
+  },
+  {
+   "relay": {
+    "id": "p3",
+    "name": "Bran",
+    "text": "   ",
+    "mine": false
+   },
+   "said": null
+  },
+  {
+   "relay": {
+    "id": "p3",
+    "name": "Bran",
+    "text": "A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A 👨‍👩‍👧‍👦 and then some more words",
+    "mine": false
+   },
+   "said": "A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A A..."
+  },
+  {
+   "relay": {
+    "id": "p3",
+    "name": "Bran",
+    "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀 end",
+    "mine": false
+   },
+   "said": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..."
+  }
+ ],
+ "pickups": [
+  {
+   "item": {
+    "group": "Currency",
+    "templateIndex": 276,
+    "stackCount": 40
+   },
+   "count": 40,
+   "card": {
+    "name": "Gold",
+    "rarity": null,
+    "count": 40,
+    "gold": true
+   }
+  },
+  {
+   "item": {
+    "group": "Weapons",
+    "templateIndex": 116,
+    "material": 0,
+    "rarity": "magic"
+   },
+   "count": 1,
+   "card": {
+    "name": "Shortsword",
+    "rarity": "magic",
+    "count": 1,
+    "gold": false
+   }
+  },
+  {
+   "item": {
+    "group": "Weapons",
+    "templateIndex": 116,
+    "material": 2,
+    "rarity": "rare"
+   },
+   "count": 1,
+   "card": null
+  },
+  {
+   "item": {
+    "group": "Weapons",
+    "templateIndex": 116,
+    "material": 2,
+    "rarity": "rare",
+    "acquired": true
+   },
+   "count": 2,
+   "card": {
+    "name": "Shortsword",
+    "rarity": "rare",
+    "count": 2,
+    "gold": false
+   }
+  },
+  {
+   "item": {
+    "group": "UselessItems2",
+    "templateIndex": 1,
+    "name": "Old Boot"
+   },
+   "count": 3,
+   "card": {
+    "name": "Old Boot",
+    "rarity": null,
+    "count": 3,
+    "gold": false
+   }
+  },
+  {
+   "item": {
+    "group": "UselessItems2",
+    "templateIndex": 1,
+    "name": "Old Boot"
+   },
+   "count": 0,
+   "card": null
+  },
+  {
+   "item": {
+    "group": "Weapons",
+    "templateIndex": 116,
+    "material": 0,
+    "rarity": "magic"
+   },
+   "count": 2.7,
+   "card": {
+    "name": "Shortsword",
+    "rarity": "magic",
+    "count": 2,
+    "gold": false
+   }
+  }
+ ],
+ "claims": [
+  {
+   "data": {
+    "marks": {
+     "struck": 12,
+     "balance": 400
+    },
+    "deed": {
+     "struck": 5,
+     "guild": {
+      "name": "Hawks"
+     }
+    },
+    "contracts": [
+     {
+      "pay": 3,
+      "tax": 1,
+      "guild": {
+       "tag": "HK"
+      }
+     },
+     {
+      "pay": 0
+     }
+    ]
+   },
+   "cards": [
+    {
+     "count": 12
+    },
+    {
+     "count": 5
+    },
+    {
+     "count": 3
+    }
+   ]
+  },
+  {
+   "data": {
+    "marks": {
+     "struck": 0,
+     "why": "cap"
+    }
+   },
+   "cards": []
+  },
+  {
+   "data": {
+    "marks": {
+     "struck": "7"
+    },
+    "titleNew": true,
+    "auraNew": false
+   },
+   "cards": [
+    {
+     "count": 7
+    }
+   ]
+  },
+  {
+   "data": {
+    "titleNew": true,
+    "auraNew": true
+   },
+   "cards": []
+  },
+  {
+   "data": null,
+   "cards": []
+  }
+ ],
+ "honour": {
+  "sd": {
+   "title": "hourbreaker",
+   "aura": "turninghour"
+  },
+  "serpent": {
+   "title": "coilbreaker",
+   "aura": "maelstrom"
+  }
+ },
+ "frames": [
+  {
+   "what": "load",
+   "lists": [
+    [
+     {
+      "group": "Weapons",
+      "templateIndex": 116,
+      "material": 0,
+      "rarity": "magic"
+     },
+     {
+      "group": "UselessItems2",
+      "templateIndex": 581,
+      "card": "wereboar",
+      "stackCount": 1
+     }
+    ],
+    [],
+    []
+   ],
+   "arrivals": []
+  },
+  {
+   "what": "a rare found",
+   "lists": [
+    [
+     {
+      "group": "Weapons",
+      "templateIndex": 116,
+      "material": 0,
+      "rarity": "magic",
+      "acquired": true
+     },
+     {
+      "group": "UselessItems2",
+      "templateIndex": 581,
+      "card": "wereboar",
+      "stackCount": 1,
+      "acquired": true
+     },
+     {
+      "group": "Weapons",
+      "templateIndex": 116,
+      "material": 2,
+      "rarity": "rare"
+     }
+    ],
+    [],
+    []
+   ],
+   "arrivals": [
+    {
+     "card": null,
+     "tier": "rare",
+     "name": "Silver Shortsword",
+     "kicker": "Rare",
+     "sub": "Shortsword",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "what": "the card rose by two",
+   "lists": [
+    [
+     {
+      "group": "Weapons",
+      "templateIndex": 116,
+      "material": 0,
+      "rarity": "magic",
+      "acquired": true
+     },
+     {
+      "group": "UselessItems2",
+      "templateIndex": 581,
+      "card": "wereboar",
+      "stackCount": 3,
+      "acquired": true
+     },
+     {
+      "group": "Weapons",
+      "templateIndex": 116,
+      "material": 2,
+      "rarity": "rare",
+      "acquired": true
+     }
+    ],
+    [],
+    []
+   ],
+   "arrivals": [
+    {
+     "card": "wereboar",
+     "tier": "rare",
+     "name": "Wereboar",
+     "kicker": "Rare Card",
+     "sub": "Unit card",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "what": "a legendary and a new card in the wagon",
+   "lists": [
+    [
+     {
+      "group": "Weapons",
+      "templateIndex": 116,
+      "material": 0,
+      "rarity": "magic",
+      "acquired": true
+     },
+     {
+      "group": "UselessItems2",
+      "templateIndex": 581,
+      "card": "wereboar",
+      "stackCount": 3,
+      "acquired": true
+     },
+     {
+      "group": "Weapons",
+      "templateIndex": 116,
+      "material": 2,
+      "rarity": "rare",
+      "acquired": true
+     },
+     {
+      "group": "Weapons",
+      "templateIndex": 116,
+      "material": 4,
+      "rarity": "legendary",
+      "exalted": true,
+      "stackCount": 2
+     }
+    ],
+    [
+     {
+      "group": "UselessItems2",
+      "templateIndex": 581,
+      "card": "dragonling",
+      "stackCount": 1
+     }
+    ],
+    []
+   ],
+   "arrivals": [
+    {
+     "card": null,
+     "tier": "legendary",
+     "name": "Dwarven Shortsword",
+     "kicker": "Exalted Legendary",
+     "sub": "Shortsword",
+     "count": 2
+    },
+    {
+     "card": "dragonling",
+     "tier": "rare",
+     "name": "Dragonling",
+     "kicker": "Rare Card",
+     "sub": "Unit card",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "what": "nothing new",
+   "lists": [
+    [
+     {
+      "group": "Weapons",
+      "templateIndex": 116,
+      "material": 0,
+      "rarity": "magic",
+      "acquired": true
+     },
+     {
+      "group": "UselessItems2",
+      "templateIndex": 581,
+      "card": "wereboar",
+      "stackCount": 3,
+      "acquired": true
+     },
+     {
+      "group": "Weapons",
+      "templateIndex": 116,
+      "material": 2,
+      "rarity": "rare",
+      "acquired": true
+     },
+     {
+      "group": "Weapons",
+      "templateIndex": 116,
+      "material": 4,
+      "rarity": "legendary",
+      "exalted": true,
+      "stackCount": 2,
+      "acquired": true
+     }
+    ],
+    [
+     {
+      "group": "UselessItems2",
+      "templateIndex": 581,
+      "card": "dragonling",
+      "stackCount": 1,
+      "acquired": true
+     }
+    ],
+    []
+   ],
+   "arrivals": []
+  }
+ ]
+}

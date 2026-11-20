@@ -1,0 +1,87 @@
+# The Rust client (client-rs/): its rules must give the same answers as the JS in src/.
+# The conformance scripts run the real JS and rewrite the fixtures; a fixture that changes means the JS and the
+# committed answers differ, so the job fails on any diff. Then format, lints and the tests.
+# Some fixtures read the freeware ARENA2 data: it is fetched (and cached) for the job, never committed, and the
+# fixtures built from it are git-ignored.
+name: client-rs
+
+on:
+  pull_request:
+    paths: ['client-rs/**', 'src/**', '.github/workflows/client-rs.yml']
+
+concurrency:   # a newer push to the same PR makes the older run moot
+  group: client-rs-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: conformance, format, lints, tests
+    runs-on: ubuntu-latest
+    env:
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0   # the workspace's test binaries with debug info fill the runner's disk
+      CARGO_TERM_COLOR: always
+      ARENA2_PATH: /home/runner/dfdata/arena2
+      DFO_REQUIRE_GPU: 1
+    steps:
+      - name: Room for the Rust build
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Cached dependencies
+        id: deps
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-node22-${{ hashFiles('package-lock.json') }}
+      - name: Install dependencies
+        if: steps.deps.outputs.cache-hit != 'true'
+        run: npm ci
+      - name: FIRST-VISIT pins
+        run: node scripts/firstVisitPins.mjs
+      - name: Cached ARENA2
+        id: arena2
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/dfdata/arena2
+          key: arena2-v1
+      - name: Fetch ARENA2
+        if: steps.arena2.outputs.cache-hit != 'true'
+        run: sh tools/fetch-data.sh /home/runner/dfdata && rm -f /home/runner/dfdata/gamefiles.zip
+      - name: Rust toolchain
+        # client-rs/rust-toolchain.toml pins the version, so rustfmt formats as it does locally
+        working-directory: client-rs
+        run: rustup show active-toolchain || rustup toolchain install
+      - name: Software Vulkan for the render tests
+        run: sudo apt-get update -q && sudo apt-get install -y -q mesa-vulkan-drivers
+      - name: Cached Rust build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            client-rs/target
+          key: client-rs-${{ runner.os }}-${{ hashFiles('client-rs/Cargo.lock') }}
+          restore-keys: client-rs-${{ runner.os }}-
+      - name: Conformance fixtures match the JS
+        working-directory: client-rs
+        run: |
+          node conformance/run-all.mjs
+          git diff --exit-code -- conformance/fixtures
+      - name: Format
+        working-directory: client-rs
+        run: cargo fmt --all --check
+      - name: Lints
+        working-directory: client-rs
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Tests
+        working-directory: client-rs
+        run: cargo test --workspace --no-fail-fast

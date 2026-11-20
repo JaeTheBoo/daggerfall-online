@@ -95,6 +95,8 @@ pub struct ItemLine {
     pub name: String,
     pub rarity: Option<Rarity>,
     pub icon: Option<TexId>,
+    /// The picture's opaque part, which is drawn and which the fit law sizes; none fills the room with the whole.
+    pub icon_cut: Option<dfo_ui::itemicon::Cut>,
     /// More than one in the stack.
     pub stack: Option<u32>,
     /// `wearPct`: the share of condition left, 0..100, or none for a piece that shows no bar.
@@ -364,6 +366,25 @@ pub fn stat_row<R: Clone>(s: &mut Sheet<R>, v: &View, x: f64, y: f64, w: f64, ke
     6.0 + lh + 6.0 + 6.0
 }
 
+/// An item's picture in `room`, sized by the fit law for box `bx` (`fitIcon`) and centred; one of no known size fills
+/// the room.
+pub fn picture<R: Clone>(s: &mut Sheet<R>, room: Rect, tex: TexId, cut: Option<dfo_ui::itemicon::Cut>, bx: f64) {
+    let Some(cut) = cut else { return s.image(room, tex) };
+    let [x, y, w, h] = dfo_ui::itemicon::fit_rect([room.x, room.y, room.w, room.h], (cut.part[2], cut.part[3]), bx);
+    s.image_part(Rect::new(x, y, w, h), tex, cut.uv());
+}
+
+/// The fit law's box for a tile `r` (`SLOT_BOX`): the room inside its frame less two pixels a side; a grid slot
+/// (56px and up) frames its room 6px a side, as the pack's 64px slot round a 48px box.
+pub fn slot_box(r: Rect) -> f64 {
+    let side = r.w.min(r.h);
+    if side >= 56.0 {
+        side - 16.0
+    } else {
+        side - 12.0
+    }
+}
+
 /// An item's tile in `r`: its tier's frame (the Plus sheet's `ITEM_FRAME_CSS`), the picture or the initials, the
 /// wear bar along its foot and the stack count at its bottom right.
 pub fn tile<R: Clone>(s: &mut Sheet<R>, v: &View, r: Rect, line: &ItemLine, look: Look) {
@@ -374,7 +395,7 @@ pub fn tile<R: Clone>(s: &mut Sheet<R>, v: &View, r: Rect, line: &ItemLine, look
     let k = v.kit();
     let room = r.inset(4.0);
     match line.icon {
-        Some(tex) => s.image(room, tex),
+        Some(tex) => picture(s, room, tex, line.icon_cut, slot_box(r)),
         None => s.label(v, room, &initials(&line.name), Face::Body, k.ink(Role::Tile, look)),
     }
     if let Some(p) = line.wear {

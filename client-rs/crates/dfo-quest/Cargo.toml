@@ -1,0 +1,11 @@
+[package]
+name = "dfo-quest"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The quest engine the client runs (src/systems/quest): the script reader, tasks, actions, clocks and the journal."
+
+[dependencies]
+regex = "1"
+serde.workspace = true
+serde_json.workspace = true

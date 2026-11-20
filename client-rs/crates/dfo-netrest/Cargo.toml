@@ -1,0 +1,20 @@
+[package]
+name = "dfo-netrest"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The rest of src/net the client shows and predicts: Elite Gate rooms and ascent, peer bodies, sea, safety, the Iliac and wild books, heralds, the top-level net laws, and the region name generators."
+
+[dependencies]
+dfo-motor = { path = "../dfo-motor" }
+# the Elite Breach's frag and floor law the rooms and the ascent stand on, and the JS number rules (js.rs)
+dfo-events = { path = "../dfo-events" }
+# NameHelper's FullName and DFRandom, which a person's name is drawn after (names/region.rs)
+dfo-items = { path = "../dfo-items" }
+serde.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+# the hub's Ed25519 signature on an arch's call (elite/receipt.rs verify_eg_call)
+ed25519-dalek = { version = "2", default-features = false, features = ["std"] }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

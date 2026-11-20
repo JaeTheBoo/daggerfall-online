@@ -1,0 +1,17 @@
+[package]
+name = "dfo-tail"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The long tail's client rules: revenants, Project Legacy, sigils, decor and the yards."
+
+[dependencies]
+serde.workspace = true
+# float_roundtrip: numbers parsed as JS parses them; preserve_order: an object keeps its keys in the JS order.
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+# V8's f64 math (sin, cos, pow, hypot ...) where the JS computes with it
+dfo-motor = { path = "../dfo-motor" }
+# the JS number rules (Math.round, ToInt32, UTF-16 length, mulberry32) the sea's crate already holds
+dfo-sea = { path = "../dfo-sea" }
+# the item rules (templates, names, worth) where a piece, an heirloom or a trophy is an item
+dfo-items = { path = "../dfo-items" }

@@ -1,18 +1,38 @@
 [workspace]
 resolver = "2"
 members = [
+    "crates/dfo-actors",
     "crates/dfo-app",
+    "crates/dfo-arena",
     "crates/dfo-assets",
     "crates/dfo-audio",
+    "crates/dfo-combat",
+    "crates/dfo-economy",
+    "crates/dfo-events",
     "crates/dfo-fpview",
     "crates/dfo-hosts",
     "crates/dfo-intent",
+    "crates/dfo-items",
+    "crates/dfo-loot",
+    "crates/dfo-magic",
     "crates/dfo-mobiles",
     "crates/dfo-motor",
     "crates/dfo-mw",
+    "crates/dfo-net",
+    "crates/dfo-netrest",
+    "crates/dfo-powers",
+    "crates/dfo-quest",
+    "crates/dfo-realm",
     "crates/dfo-render",
     "crates/dfo-scene",
+    "crates/dfo-sea",
+    "crates/dfo-seats",
+    "crates/dfo-sheet",
+    "crates/dfo-society",
+    "crates/dfo-tail",
     "crates/dfo-terrain",
+    "crates/dfo-trades",
+    "crates/dfo-travel",
     "crates/dfo-ui",
     "crates/dfo-ui-enhanced",
     "crates/dfo-ui-social",
@@ -30,3 +50,7 @@ publish = false
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+# dfo-motor: its conformance tests draw tens of millions of math inputs; optimised, they take seconds.
+[profile.dev.package.dfo-motor]
+opt-level = 2

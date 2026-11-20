@@ -1,0 +1,12 @@
+[package]
+name = "dfo-society"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The living world's people as the client shows them: guild law and ranks, parties and friends, talk's tone and compass, regards, and the automap's model."
+
+[dependencies]
+dfo-sheet = { path = "../dfo-sheet" }
+serde.workspace = true
+# float_roundtrip and preserve_order: numbers and key order as JS reads them; the workspace turns both on anyway.
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
