@@ -322,14 +322,14 @@ pub fn sustained_duration(start: u64, duration: u64, intervals: Option<&[(u64, u
 /// An AudioParam's automation as the JS writes it: a start value, then ramps to values at times (linear or
 /// exponential), and set-value steps. The value at `t` follows the Web Audio spec.
 #[derive(Debug, Clone)]
-struct Param {
-    start: f64,
+pub(crate) struct Param {
+    pub(crate) start: f64,
     /// (time, value, kind): kind 0 set, 1 linear ramp, 2 exponential ramp.
-    events: Vec<(f64, f64, u8)>,
+    pub(crate) events: Vec<(f64, f64, u8)>,
 }
 
 impl Param {
-    fn value(&self, t: f64) -> f64 {
+    pub(crate) fn value(&self, t: f64) -> f64 {
         let (mut t0, mut v0) = (f64::NEG_INFINITY, self.start);
         for &(t1, v1, kind) in &self.events {
             if t < t1 {
@@ -689,7 +689,7 @@ impl SongPlayer {
 }
 
 /// `rampFader`'s shape: hold where the param stands now, then a linear ramp (or a step at once for 0 s).
-fn ramp(p: &mut Param, now: f64, level: f64, seconds: f64) {
+pub(crate) fn ramp(p: &mut Param, now: f64, level: f64, seconds: f64) {
     let at = p.value(now);
     let kind = if seconds > 0.0 { 1 } else { 0 };
     *p = Param {

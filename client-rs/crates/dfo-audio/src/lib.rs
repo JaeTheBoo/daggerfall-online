@@ -7,8 +7,12 @@
 
 #[cfg(feature = "device")]
 pub mod device;
+pub mod dynamics;
 pub mod engine;
+pub mod head;
 pub mod mix;
 pub mod music;
+pub mod packs;
+pub mod reverb;
 pub mod songs;
 pub mod synth;

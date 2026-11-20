@@ -13,6 +13,10 @@ device = ["dep:cpal"]
 [dependencies]
 dfo-assets = { path = "../dfo-assets" }
 cpal = { version = "0.18", optional = true }
+# The convolution reverb's FFTs.
+realfft = "3.5"
+# Loose WAVs over DAGGER.SND clips and music packs (ogg, mp3, m4a, flac, wav), decoded as the browser would.
+symphonia = { version = "0.6", default-features = false, features = ["ogg", "vorbis", "mp3", "isomp4", "aac", "flac", "wav", "pcm", "adpcm"] }
 
 [dev-dependencies]
 serde_json.workspace = true
