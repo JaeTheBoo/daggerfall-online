@@ -10,3 +10,5 @@ pub mod held_out;
 pub mod book_acts;
 // systems/card/cardPackAsk.js (the buy's ask, the cards laid)
 pub mod card_pack_ask;
+// systems/item/craftAsk.js (the presses' gate and acts, the salvage's parts)
+pub mod craft_ask;
