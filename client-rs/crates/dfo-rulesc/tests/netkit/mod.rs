@@ -28,3 +28,20 @@ pub fn b(args: &[Value], i: usize) -> bool {
 pub fn o(args: &[Value], i: usize) -> Value {
     a(args, i).cloned().unwrap_or(Value::Null)
 }
+
+/// The case's arguments with tagged numbers ("#num:-0", "#num:NaN") read back as numbers, at any depth. A NaN or an
+/// infinity has no JSON number: it stays tagged (a law reads it as the string it is not, which no case relies on).
+pub fn untag(args: &[Value]) -> Vec<Value> {
+    fn go(v: &Value) -> Value {
+        match v {
+            Value::String(_) => match super::common::tagged(v) {
+                Some(x) => serde_json::Number::from_f64(x).map_or(v.clone(), Value::Number),
+                None => v.clone(),
+            },
+            Value::Array(a) => Value::Array(a.iter().map(go).collect()),
+            Value::Object(m) => Value::Object(m.iter().map(|(k, x)| (k.clone(), go(x))).collect()),
+            _ => v.clone(),
+        }
+    }
+    args.iter().map(go).collect()
+}

@@ -9,7 +9,9 @@ use serde_json::{json, Value};
 
 #[test]
 fn realm_a() {
-    common::check("net_realm_a.json", 5000, |name, args| match name {
+    common::check("net_realm_a.json", 5000, |name, args| {
+        let args = &netkit::untag(args);
+        match name {
         "rewardBookOk" => json!(rb::reward_book_ok(a(args, 0))),
         "rewardBookEmpty" => json!(rb::reward_book_empty(a(args, 0))),
         "rewardBookOf" => rb::reward_book_of(a(args, 0)),
@@ -35,5 +37,6 @@ fn realm_a() {
         "theftListOk" => json!(tl::theft_list_ok(st(args, 0), st(args, 1))),
         "readTheftAnswer" => tl::read_theft_answer(a(args, 0)),
         _ => Value::String(format!("unported {name}")),
+        }
     });
 }
