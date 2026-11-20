@@ -4,6 +4,7 @@ mod common;
 use common::{check, f, num};
 use serde_json::{json, Value};
 
+use dfo_events::delve::{law as dl, words as dw};
 use dfo_events::ketch::{brain, claims, constructs, deck, law, link, receipt, spoils, warden, words};
 use dfo_events::starfall::{
     client as sc, coven as cv, law as sl, night as sn, receipt as sr, sites as ss, spoils as sp, words as sw,
@@ -338,12 +339,94 @@ fn starfall(name: &str, a: &[Value]) -> Option<Value> {
     })
 }
 
+fn delve_site(v: &Value) -> dl::DelveSite {
+    let vault = v["vault"].as_array().map(|a| [f(&a[0]), f(&a[1]), f(&a[2])]);
+    dl::DelveSite {
+        i: f(&v["i"]),
+        kind: s(&v["kind"]).into(),
+        x: f(&v["x"]),
+        y: f(&v["y"]),
+        z: f(&v["z"]),
+        r: f(&v["r"]),
+        tier: s(&v["tier"]).into(),
+        vault,
+    }
+}
+fn spots(list: &[dl::Spot]) -> Value {
+    Value::Array(list.iter().map(|p| nums(p)).collect())
+}
+fn nums_of(v: &Value) -> Vec<f64> {
+    v.as_array().map(|a| a.iter().map(f).collect()).unwrap_or_default()
+}
+
+fn delve(name: &str, a: &[Value]) -> Option<Value> {
+    let n = |i: usize| f(&a[i]);
+    Some(match name {
+        "dv.kind" => {
+            let k = dl::delve_kind(s(&a[0])).map(|(id, family)| json!({ "id": num(id), "family": family }));
+            json!([k, dl::is_wave_kind(s(&a[0]))])
+        }
+        "dv.kindById" => opt(dl::delve_kind_by_id(n(0))),
+        "dv.party" => {
+            nums(&[dl::delve_party(n(0)), dl::braziers_for(n(0)), dl::seal_count(n(0)), dl::hold_wave_size(2.0, n(0))])
+        }
+        "dv.holdWave" => num(dl::hold_wave_size(n(0), n(1))),
+        "dv.errand" => num(dl::delve_errand_ms(n(0))),
+        "dv.tier" => nums(&[dl::hold_captain_traits(s(&a[0])), dl::litany_count(s(&a[0]))]),
+        "dv.showMs" => num(dl::litany_show_ms(n(0))),
+        "dv.springCount" => num(dl::spring_count(n(0), n(1))),
+        "dv.hp" => {
+            let l = nums_of(&a[0]);
+            nums(&[dl::spring_hp(&l), dl::seal_hp(&l, 3.0), dl::seal_hp(&l, 0.0)])
+        }
+        "dv.sealRoute" => nums(&[dl::seal_route_m(n(0)), dl::seal_window_ms(n(0))]),
+        "dv.spots" => {
+            let (st, k) = (delve_site(&a[0]), n(1));
+            json!({
+                "litany": spots(&dl::litany_plates(&st)), "gates": spots(&dl::hold_gates(&st)),
+                "heart": nums(&dl::site_heart(&st)), "springs": spots(&dl::spring_spots(&st, k)),
+                "braziers": spots(&dl::brazier_spots(&st, k)), "axis": num(dl::vault_axis(&st)),
+                "weigh": spots(&dl::weigh_plates(&st)), "drift": spots(&dl::drift_spots(&st)),
+                "weights": spots(&dl::weight_spots(&st)), "seals": spots(&dl::seal_spots(&st, k)),
+                "plates": spots(&dl::delve_plates(&st)), "breaks": spots(&dl::break_spots(&st, k)),
+            })
+        }
+        "dv.inWard" => {
+            let st = delve_site(&a[0]);
+            json!([dl::in_ward(&st, n(1), n(2), n(3)), num(dl::plate_at(&dl::delve_plates(&st), n(1), n(2), n(3)))])
+        }
+        "dv.ledger" => dl::new_delve_ledger(&delve_site(&a[0]), s(&a[1]), n(2), n(3)),
+        "dv.litanyOrder" => nums(&dl::litany_order(n(0), n(1), n(2))),
+        "dv.planHash" => {
+            let sites: Vec<dl::DelveSite> =
+                a[0].as_array().map(|l| l.iter().map(delve_site).collect()).unwrap_or_default();
+            json!(dl::delve_plan_hash(&sites))
+        }
+        "dv.gatherMs" => num(dl::gather_ms(s(&a[0]))),
+        "dv.killTag" => json!(dl::delve_kill_tag(n(0), n(1), n(2), n(3))),
+        "dv.ofKillTag" => dl::delve_of_kill_tag(s(&a[0])).map_or(Value::Null, |m| nums(&m)),
+        "dv.consts" => nums(&[
+            dl::DELVE_PACE_MPS,
+            dl::DELVE_BURDEN,
+            dl::DELVE_PRESS_M,
+            dl::HOLD_CAPTAIN_MIN_MS,
+            dl::VIGIL_LIGHT,
+            dw::DELVE_VAULT_GOLD_PER_LEVEL,
+            dw::DELVE_SAY_S,
+            dw::DELVE_SAY_LONG_S,
+        ]),
+        "dv.near" => json!(dw::delve_near(s(&a[0]), n(1), s(&a[2]))),
+        "dv.line" => json!(dw::delve_line(s(&a[0]), s(&a[1]), n(2), n(3))),
+        _ => return None,
+    })
+}
+
 type Runner = fn(&str, &[Value]) -> Option<Value>;
-const RUNNERS: &[Runner] = &[ketch, starfall];
+const RUNNERS: &[Runner] = &[ketch, starfall, delve];
 
 #[test]
 fn seaevents() {
-    check("seaevents.json", 5800, |name, a| {
+    check("seaevents.json", 6200, |name, a| {
         RUNNERS.iter().find_map(|r| r(name, a)).unwrap_or_else(|| panic!("no case runner for {name}"))
     });
 }

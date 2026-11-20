@@ -381,4 +381,62 @@ const json = (v) => JSON.parse(JSON.stringify(v, (_k, x) => (x === undefined ? n
   add('sf.claimWords', [], [SC.STAR_CLAIM_TEXT.guest(), SC.STAR_CLAIM_TEXT.dayFull()]);
 }
 
+// ─────────────────────────────── DELVES ───────────────────────────────
+{
+  const D = await import('../../../src/net/delve/delveLaw.js');
+  const DW = await import('../../../src/systems/delve/delveWords.js');
+  const DV = await import('../../../src/systems/delve/delveVault.js');
+  for (const k of [...D.DELVE_KIND_NAMES, 'nope', 'toString']) add('dv.kind', [k], [D.delveKind(k), D.isWaveKind(k)]);
+  for (const id of [0, 1, 4, 7, 8]) add('dv.kindById', [id], D.delveKindById(id));
+  for (const n of [0, 1, 3, 4, 8, 9, -2, 2.6, NaN, Infinity]) add('dv.party', [n], [D.delveParty(n), D.braziersFor(n), D.sealCount(n), D.holdWaveSize(2, n)]);
+  for (const w of [0, 1, 2, 3, 9, -1]) add('dv.holdWave', [w, 3], D.holdWaveSize(w, 3));
+  for (const m of [0, 5, 12.5, -3, NaN]) add('dv.errand', [m], D.delveErrandMs(m));
+  for (const t of ['elite', 'regular', '']) add('dv.tier', [t], [D.holdCaptainTraits(t), D.litanyCount(t)]);
+  for (const k of [0, 3, 5]) add('dv.showMs', [k], D.litanyShowMs(k));
+  for (const seed of [0, 1, 0xdeadbeef, -7]) for (const i of [0, 1, 5]) add('dv.springCount', [seed, i], D.springCount(seed, i));
+  for (const lvs of [[], [1], [10, 20, 30], [0, 99, NaN]]) add('dv.hp', [lvs], [D.springHp(lvs), D.sealHp(lvs, 3), D.sealHp(lvs, 0)]);
+  for (const k of [2, 3, 4, 5, 6, 7]) add('dv.sealRoute', [k], [D.sealRouteM(k), D.sealWindowMs(k)]);
+  const kinds = D.DELVE_KIND_NAMES;
+  const sites = [];
+  for (let i = 0; i < 24; i++) {
+    const x = Math.round((rnd() - 0.5) * 4000) / 100, z = Math.round((rnd() - 0.5) * 4000) / 100, y = pick([0, -3.2, 6]);
+    const vault = pick([null, [x + 3, y, z], [x, y, z - 4], [x - 2, y, z + 1], [x, y, z]]);
+    sites.push({ i, kind: kinds[i % kinds.length], x, y, z, r: pick([4, 5, 6.5]), tier: pick(['regular', 'elite']), ...(vault ? { vault } : {}) });
+  }
+  for (const s of sites) {
+    const k = s.kind === 'seals' ? pick([3, 4, 5, 6, 9]) : pick([2, 3, 4, 7]);
+    add('dv.spots', [s, k], {
+      litany: D.litanyPlates(s), gates: D.holdGates(s), heart: D.siteHeart(s), springs: D.springSpots(s, k), braziers: D.brazierSpots(s, k),
+      axis: D.vaultAxis(s), weigh: D.weighPlates(s), drift: D.driftSpots(s), weights: D.weightSpots(s), seals: D.sealSpots(s, k),
+      plates: D.delvePlates(s), breaks: D.breakSpots(s, { k }),
+    });
+    for (let j = 0; j < 6; j++) {
+      const px = s.x + (rnd() - 0.5) * 2 * (s.r + 3), pz = s.z + (rnd() - 0.5) * 2 * (s.r + 3), py = s.y + pick([0, 2.9, 3.1]);
+      add('dv.inWard', [s, px, py, pz], [D.inWard(s, px, py, pz), D.plateAt(D.delvePlates(s), px, py, pz)]);
+    }
+    const plates = D.delvePlates(s);
+    if (plates.length) add('dv.inWard', [s, plates[1][0] + 0.3, plates[1][1], plates[1][2]], [D.inWard(s, plates[1][0] + 0.3, plates[1][1], plates[1][2]), D.plateAt(plates, plates[1][0] + 0.3, plates[1][1], plates[1][2])]);
+    for (const seed of [0, 12345, 0xffffffff]) add('dv.ledger', [s, 'acc1', seed, 5000], json(D.newDelveLedger(s, 'acc1', seed, 5000)));
+  }
+  for (const [seed, i, k] of [[1, 2, 4], [99, 0, 5], [0, 0, 0], [7, 3, 1]]) add('dv.litanyOrder', [seed, i, k], D.litanyOrder(seed, i, k));
+  add('dv.planHash', [sites], D.delvePlanHash(sites));
+  add('dv.planHash', [sites.slice(0, 3)], D.delvePlanHash(sites.slice(0, 3)));
+  add('dv.planHash', [[]], D.delvePlanHash([]));
+  for (const k of kinds) add('dv.gatherMs', [k], D.gatherMs(k));
+  for (const [h, i, w, ly] of [[123, 4, 2, 0], [4294967295, 9999, -1, 3.5], [0, 0, 999, 9]]) add('dv.killTag', [h, i, w, ly], D.delveKillTag(h, i, w, ly));
+  for (const tag of ['dv.123.4.2.0', 'dv.12345678901.1.1.1', 'dv.1.2.3.10', 'dv.1.2.3', 'st.1.2.3.4']) {
+    const m = D.delveOfKillTag(tag);
+    add('dv.ofKillTag', [tag], m ? [m.h, m.i, m.w, m.ly] : null);
+  }
+  add('dv.consts', [], [D.DELVE_PACE_MPS, D.DELVE_BURDEN, D.DELVE_PRESS_M, D.HOLD_CAPTAIN_MIN_MS, D.VIGIL_LIGHT, DV.DELVE_VAULT_GOLD_PER_LEVEL, DW.DELVE_SAY_S, DW.DELVE_SAY_LONG_S]);
+  const N = DW.DELVE_NEAR_TEXT;
+  for (const k of [3, 5]) add('dv.near', ['litany', k, ''], N.litany(k));
+  for (const look of ['tomb', 'pool', 'altar', '']) add('dv.near', ['springs', 3, look], N.springs(look, 3));
+  for (const kind of ['hold', 'vigil', 'brazier', 'weighing', 'seals']) add('dv.near', [kind, 0, ''], N[kind]());
+  const tables = { hold: DW.DELVE_HOLD_TEXT, litany: DW.DELVE_LITANY_TEXT, springs: DW.DELVE_SPRINGS_TEXT, vigil: DW.DELVE_VIGIL_TEXT, brazier: DW.DELVE_BRAZIER_TEXT,
+    weighing: DW.DELVE_WEIGHING_TEXT, seals: DW.DELVE_SEALS_TEXT, carry: DW.DELVE_CARRY_TEXT, piece: DW.DELVE_PIECE_TEXT, vault: DW.DELVE_VAULT_TEXT, room: DW.DELVE_ROOM_TEXT };
+  for (const [tn, T] of Object.entries(tables)) for (const [k, fn] of Object.entries(T))
+    add('dv.line', [tn, k, 4, 2], tn === 'hold' && k === 'wave' ? fn(2, 4) : fn(4));
+}
+
 console.log(`seaevents: ${write('seaevents.json')} cases`);
