@@ -19,13 +19,10 @@ fn root() -> PathBuf {
 }
 
 fn lines_of(name: &str) -> Option<Vec<String>> {
-    let path = [
-        format!("vendor/dfu-quests/Quests/{name}.txt"),
-        format!("src/systems/questlines/quests/{name}.txt"),
-    ]
-    .into_iter()
-    .map(|p| root().join(p))
-    .find(|p| p.exists())?;
+    let path = [format!("vendor/dfu-quests/Quests/{name}.txt"), format!("src/systems/questlines/quests/{name}.txt")]
+        .into_iter()
+        .map(|p| root().join(p))
+        .find(|p| p.exists())?;
     let bytes = std::fs::read(path).ok()?;
     let text = String::from_utf8_lossy(&bytes);
     let lines = text
@@ -61,11 +58,7 @@ impl Tape {
             };
             for _ in 0..n {
                 let v = next();
-                tape.0
-                    .borrow_mut()
-                    .entry(site.to_string())
-                    .or_default()
-                    .push_back(v);
+                tape.0.borrow_mut().entry(site.to_string()).or_default().push_back(v);
             }
         }
         tape
@@ -74,11 +67,7 @@ impl Tape {
 
 impl Dice for Tape {
     fn draw(&mut self, site: &str) -> f64 {
-        self.0
-            .borrow_mut()
-            .get_mut(site)
-            .and_then(VecDeque::pop_front)
-            .unwrap_or(0.0)
+        self.0.borrow_mut().get_mut(site).and_then(VecDeque::pop_front).unwrap_or(0.0)
     }
 }
 
@@ -105,14 +94,7 @@ impl World for Page {
     fn has_reward_door(&self) -> bool {
         true
     }
-    fn show_choice(
-        &mut self,
-        uid: u64,
-        _: Option<i32>,
-        _: &[i32],
-        task: &str,
-        index: usize,
-    ) -> bool {
+    fn show_choice(&mut self, uid: u64, _: Option<i32>, _: &[i32], task: &str, index: usize) -> bool {
         self.asks.push((uid, task.to_string(), index));
         true
     }
@@ -130,34 +112,22 @@ impl World for Page {
     }
     fn roll_reward_choice(&mut self, roll: &RewardRoll) -> Vec<Piece> {
         let r = &self.rolls[roll.seed.to_string()];
-        assert_eq!(
-            (r["level"].as_i64(), r["tier"].as_i64()),
-            (Some(roll.level), Some(roll.tier)),
-            "roll {roll:?}"
-        );
+        assert_eq!((r["level"].as_i64(), r["tier"].as_i64()), (Some(roll.level), Some(roll.tier)), "roll {roll:?}");
         serde_json::from_value(r["pieces"].clone()).unwrap_or_default()
     }
 }
 
 fn canonical(v: &Value) -> String {
     match v {
-        Value::Array(a) => format!(
-            "[{}]",
-            a.iter().map(canonical).collect::<Vec<_>>().join(",")
-        ),
+        Value::Array(a) => format!("[{}]", a.iter().map(canonical).collect::<Vec<_>>().join(",")),
         Value::Object(o) => {
             let mut keys: Vec<&String> = o.keys().collect();
             keys.sort();
-            let f: Vec<String> = keys
-                .into_iter()
-                .map(|k| format!("{}:{}", Value::String(k.clone()), canonical(&o[k])))
-                .collect();
+            let f: Vec<String> =
+                keys.into_iter().map(|k| format!("{}:{}", Value::String(k.clone()), canonical(&o[k]))).collect();
             format!("{{{}}}", f.join(","))
         }
-        Value::Number(n)
-            if n.as_f64()
-                .is_some_and(|f| f.fract() == 0.0 && f.abs() < 9e15) =>
-        {
+        Value::Number(n) if n.as_f64().is_some_and(|f| f.fract() == 0.0 && f.abs() < 9e15) => {
             format!("{}", n.as_f64().unwrap_or(0.0) as i64)
         }
         _ => v.to_string(),
@@ -168,11 +138,8 @@ fn digest(v: &Value) -> Value {
     if let Value::String(s) = v {
         return Value::String(s.clone());
     }
-    let h = canonical(v)
-        .bytes()
-        .fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
-            (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
-        });
+    let h =
+        canonical(v).bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3));
     Value::String(format!("fnv:{h:016x}"))
 }
 
@@ -197,10 +164,7 @@ fn bound_tasks(name: &str) -> Vec<String> {
     let mut out = Vec::new();
     if let Some(s) = sheet_for(name) {
         for o in &s.objectives {
-            for b in [o.open.as_ref(), Some(&o.done), o.fail.as_ref()]
-                .into_iter()
-                .flatten()
-            {
+            for b in [o.open.as_ref(), Some(&o.done), o.fail.as_ref()].into_iter().flatten() {
                 walk(b, &mut out);
             }
         }
@@ -219,47 +183,22 @@ fn questlines_layer_matches_the_js() {
         panic!("no fixture: run `node conformance/questline.fixture.mjs` in client-rs");
     };
     let fx: Value = serde_json::from_str(&text).unwrap_or_default();
-    let tables = QuestTables::from_dir(&root().join("vendor/dfu-quests/Tables"))
-        .unwrap_or_else(|e| panic!("{e:?}"));
+    let tables = QuestTables::from_dir(&root().join("vendor/dfu-quests/Tables")).unwrap_or_else(|e| panic!("{e:?}"));
     let tape = Tape::of(fx["seed"].as_u64().unwrap_or(0) as u32, &fx["draws"]);
     let t2 = tape.clone();
-    let mut m = Machine::new(
-        tables,
-        Box::new(move |_| Box::new(t2.clone()) as Box<dyn Dice>),
-    );
+    let mut m = Machine::new(tables, Box::new(move |_| Box::new(t2.clone()) as Box<dyn Dice>));
     m.questlines = Some(Layer::new());
-    let mut w = Page {
-        now: 1000.0,
-        said: Vec::new(),
-        asks: Vec::new(),
-        rolls: fx["rolls"].clone(),
-    };
-    let quests: Vec<String> = fx["quests"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(|v| v.as_str().map(str::to_string))
-        .collect();
-    let acts: Vec<String> = fx["acts"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(|v| v.as_str().map(str::to_string))
-        .collect();
+    let mut w = Page { now: 1000.0, said: Vec::new(), asks: Vec::new(), rolls: fx["rolls"].clone() };
+    let quests: Vec<String> =
+        fx["quests"].as_array().into_iter().flatten().filter_map(|v| v.as_str().map(str::to_string)).collect();
+    let acts: Vec<String> =
+        fx["acts"].as_array().into_iter().flatten().filter_map(|v| v.as_str().map(str::to_string)).collect();
     let mut got: Vec<Value> = Vec::new();
     let record = |label: &str, m: &Machine, w: &mut Page, news: Value| {
         let ql: Vec<Value> = m
             .quests()
             .iter()
-            .map(|q| {
-                json!([
-                    q.uid,
-                    q.name,
-                    q.ql.as_ref().map(|s| s.to_value()),
-                    q.complete,
-                    q.success
-                ])
-            })
+            .map(|q| json!([q.uid, q.name, q.ql.as_ref().map(|s| s.to_value()), q.complete, q.success]))
             .collect();
         let mut snap = m.questlines_snapshot().unwrap_or_default();
         let offers = snap.get("offers").cloned().unwrap_or_default();
@@ -281,17 +220,11 @@ fn questlines_layer_matches_the_js() {
     let take = m.questlines_take_line(fx["line"].as_str().unwrap_or(""), None, &mut w);
     got.push(json!({ "label": "take", "take": { "ok": take.is_ok(), "reason": take.err() } }));
     for r in 0..fx["rounds"].as_u64().unwrap_or(0) as usize {
-        let live: Vec<(u64, String)> = m
-            .quests()
-            .iter()
-            .filter(|q| !q.complete && !q.tombstoned)
-            .map(|q| (q.uid, q.name.clone()))
-            .collect();
+        let live: Vec<(u64, String)> =
+            m.quests().iter().filter(|q| !q.complete && !q.tombstoned).map(|q| (q.uid, q.name.clone())).collect();
         for (i, (uid, name)) in live.iter().enumerate() {
-            let tasks: Vec<String> = bound_tasks(name)
-                .into_iter()
-                .filter(|t| m.quest(*uid).is_some_and(|q| q.task(t).is_some()))
-                .collect();
+            let tasks: Vec<String> =
+                bound_tasks(name).into_iter().filter(|t| m.quest(*uid).is_some_and(|q| q.task(t).is_some())).collect();
             if !tasks.is_empty() && (r + i) % 2 == 0 {
                 m.set_task(*uid, &tasks[(r * 3 + i) % tasks.len()], &mut w);
             }
@@ -310,12 +243,7 @@ fn questlines_layer_matches_the_js() {
         w.now += 2000.0;
         got.push(record(&format!("round {r}"), &m, &mut w, json!(news)));
     }
-    let open: Vec<u64> = m
-        .quests()
-        .iter()
-        .filter(|q| !q.complete && !q.tombstoned)
-        .map(|q| q.uid)
-        .collect();
+    let open: Vec<u64> = m.quests().iter().filter(|q| !q.complete && !q.tombstoned).map(|q| q.uid).collect();
     for uid in open {
         m.tombstone_quest_ended(uid, true, &mut w);
     }

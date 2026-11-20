@@ -29,9 +29,7 @@ pub const QL_FAMILY_NAMES: [&str; 15] = [
 ];
 
 /// The pays an outcome may name (`PAY_NAMES`).
-pub const PAY_NAMES: [&str; 7] = [
-    "standard", "lesser", "greater", "double", "betrayal", "own", "none",
-];
+pub const PAY_NAMES: [&str; 7] = ["standard", "lesser", "greater", "double", "betrayal", "own", "none"];
 
 /// The first message id a branch's own words may take (`QL_MESSAGE_BASE`).
 pub const QL_MESSAGE_BASE: i32 = 1900;
@@ -240,12 +238,8 @@ struct Registry {
 fn registry() -> &'static Registry {
     static R: OnceLock<Registry> = OnceLock::new();
     R.get_or_init(|| {
-        let mut r = Registry {
-            sheets: Vec::new(),
-            by_name: HashMap::new(),
-            patches: HashMap::new(),
-            faults: Vec::new(),
-        };
+        let mut r =
+            Registry { sheets: Vec::new(), by_name: HashMap::new(), patches: HashMap::new(), faults: Vec::new() };
         for (i, text) in SHEET_FILES.iter().enumerate() {
             match serde_json::from_str::<FamilyFile>(text) {
                 Ok(f) if f.family == QL_FAMILY_NAMES[i] => {
@@ -270,16 +264,13 @@ fn registry() -> &'static Registry {
                     for (name, list) in f.patches.0 {
                         let key = name.to_uppercase();
                         if r.patches.contains_key(&key) {
-                            r.faults
-                                .push(format!("qlPatches: {name} is patched by two families"));
+                            r.faults.push(format!("qlPatches: {name} is patched by two families"));
                             continue;
                         }
                         r.patches.insert(key, list);
                     }
                 }
-                Ok(f) => r
-                    .faults
-                    .push(format!("qlPatches: {} is no family", f.family)),
+                Ok(f) => r.faults.push(format!("qlPatches: {} is no family", f.family)),
                 Err(e) => r.faults.push(format!("patches: {e}")),
             }
         }
@@ -290,9 +281,7 @@ fn registry() -> &'static Registry {
 /// The quest's sheet (`sheetFor`), `None` for DFU's journal alone.
 pub fn sheet_for(quest_name: &str) -> Option<&'static Sheet> {
     let r = registry();
-    r.by_name
-        .get(&quest_name.to_uppercase())
-        .and_then(|&i| r.sheets.get(i))
+    r.by_name.get(&quest_name.to_uppercase()).and_then(|&i| r.sheets.get(i))
 }
 
 /// Every sheet, families in order, each family's in its file's order.
@@ -307,10 +296,7 @@ pub fn data_faults() -> &'static [String] {
 
 /// The quest's branch patches (`QL_PATCHES`), `None` where it has none.
 pub fn patches_for(name: &str) -> Option<&'static [TextPatch]> {
-    registry()
-        .patches
-        .get(&name.to_uppercase())
-        .map(Vec::as_slice)
+    registry().patches.get(&name.to_uppercase()).map(Vec::as_slice)
 }
 
 /// Whether a quest's branch is patched in (`hasQuestlinePatch`).
@@ -319,12 +305,7 @@ pub fn has_questline_patch(name: &str) -> bool {
 }
 
 /// `applyTextPatches`: line ends made `\n`, then each patch's text found exactly its count of times and replaced.
-pub fn apply_text_patches(
-    label: &str,
-    name: &str,
-    patches: &[TextPatch],
-    text: &str,
-) -> Result<String, String> {
+pub fn apply_text_patches(label: &str, name: &str, patches: &[TextPatch], text: &str) -> Result<String, String> {
     let mut out = text.replace("\r\n", "\n").replace('\r', "\n");
     for p in patches {
         if p.old.is_empty() {
@@ -332,11 +313,7 @@ pub fn apply_text_patches(
         }
         let found = out.matches(p.old.as_str()).count();
         if found != p.count {
-            return Err(format!(
-                "{label}: {name} holds \"{}\" {found} times, not {}",
-                p.old.trim(),
-                p.count
-            ));
+            return Err(format!("{label}: {name} holds \"{}\" {found} times, not {}", p.old.trim(), p.count));
         }
         out = out.replace(p.old.as_str(), &p.new);
     }
@@ -371,24 +348,14 @@ mod tests {
     fn every_file_reads() {
         assert!(data_faults().is_empty(), "{:?}", data_faults());
         assert!(sheets().len() >= 300);
-        assert_eq!(
-            sheet_for("qlbd01").map(|s| s.family.as_str()),
-            Some("Questlines")
-        );
+        assert_eq!(sheet_for("qlbd01").map(|s| s.family.as_str()), Some("Questlines"));
         assert!(has_questline_patch("N0B40Y07"));
     }
 
     #[test]
     fn a_patch_that_misses_is_refused() {
-        let p = [TextPatch {
-            old: "a".into(),
-            new: "b".into(),
-            count: 2,
-        }];
+        let p = [TextPatch { old: "a".into(), new: "b".into(), count: 2 }];
         assert!(apply_text_patches("T", "X", &p, "a").is_err());
-        assert_eq!(
-            apply_text_patches("T", "X", &p, "a\r\na").as_deref(),
-            Ok("b\nb")
-        );
+        assert_eq!(apply_text_patches("T", "X", &p, "a\r\na").as_deref(), Ok("b\nb"));
     }
 }

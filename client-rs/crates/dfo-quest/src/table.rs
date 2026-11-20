@@ -30,20 +30,14 @@ impl Table {
     pub fn parse(source: &str) -> QResult<Table> {
         let mut table = Table::default();
         let mut have_schema = false;
-        let lines: Vec<&str> = source
-            .split("\r\n")
-            .flat_map(|l| l.split(['\r', '\n']))
-            .collect();
+        let lines: Vec<&str> = source.split("\r\n").flat_map(|l| l.split(['\r', '\n'])).collect();
         for (i, line) in lines.iter().enumerate() {
             let text = js_trim(line);
             if text.starts_with('-') || text.is_empty() {
                 continue;
             }
             let text = text.split("//").next().unwrap_or("");
-            if text
-                .get(..7)
-                .is_some_and(|h| h.eq_ignore_ascii_case("schema:"))
-            {
+            if text.get(..7).is_some_and(|h| h.eq_ignore_ascii_case("schema:")) {
                 table.load_schema(text)?;
                 have_schema = true;
                 continue;
@@ -81,11 +75,7 @@ impl Table {
             if self.by_name.insert(name.to_string(), i).is_some() {
                 return err(format!("Duplicate schema column: {name}"));
             }
-            self.columns.push(Column {
-                name: name.to_string(),
-                literal,
-                ..Column::default()
-            });
+            self.columns.push(Column { name: name.to_string(), literal, ..Column::default() });
         }
         match primary {
             Some(p) => self.primary = p,
@@ -100,9 +90,7 @@ impl Table {
         } else {
             let parts: Vec<String> = text.split(',').map(str::to_string).collect();
             if parts.len() != self.columns.len() {
-                return err(format!(
-                    "Row on line {line} does not match schema. \"{text}\""
-                ));
+                return err(format!("Row on line {line} does not match schema. \"{text}\""));
             }
             parts
         };
@@ -182,9 +170,7 @@ impl Table {
 
     /// Whether a row has this key.
     pub fn has_value(&self, key: &str) -> bool {
-        self.columns
-            .get(self.primary)
-            .is_some_and(|c| c.key_index.contains_key(key))
+        self.columns.get(self.primary).is_some_and(|c| c.key_index.contains_key(key))
     }
 
     /// The value in `column` of the row keyed `key`.
@@ -201,14 +187,10 @@ impl Table {
     /// `GetKeyForValue`: the key of the first row whose `column` holds `value`, `None` for no row.
     pub fn key_for_value(&self, column: &str, value: &str) -> QResult<Option<&str>> {
         let Some(&c) = self.by_name.get(column) else {
-            return err(format!(
-                "GetKeyForValue() columnName '{column}' does not exist."
-            ));
+            return err(format!("GetKeyForValue() columnName '{column}' does not exist."));
         };
         let row = self.columns[c].values.iter().position(|v| v == value);
-        Ok(row
-            .and_then(|i| self.columns.get(self.primary)?.values.get(i))
-            .map(String::as_str))
+        Ok(row.and_then(|i| self.columns.get(self.primary)?.values.get(i)).map(String::as_str))
     }
 
     /// `GetInt`: the value as an int, -1 where it is not one.
@@ -252,9 +234,7 @@ pub struct QuestTables {
 
 impl QuestTables {
     /// Reads the tables from `(file stem, text)` pairs, e.g. `("Quests-Places", text)`; unknown stems are ignored.
-    pub fn from_sources<'a>(
-        sources: impl IntoIterator<Item = (&'a str, &'a str)>,
-    ) -> QResult<QuestTables> {
+    pub fn from_sources<'a>(sources: impl IntoIterator<Item = (&'a str, &'a str)>) -> QResult<QuestTables> {
         let mut t = QuestTables::default();
         for (stem, text) in sources {
             let slot = match stem {
@@ -283,27 +263,15 @@ impl QuestTables {
             if path.extension().and_then(|e| e.to_str()) != Some("txt") {
                 continue;
             }
-            let stem = path
-                .file_stem()
-                .and_then(|s| s.to_str())
-                .unwrap_or("")
-                .to_string();
-            let text = std::fs::read_to_string(&path)
-                .map_err(|e| crate::text::QuestError(e.to_string()))?;
+            let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("").to_string();
+            let text = std::fs::read_to_string(&path).map_err(|e| crate::text::QuestError(e.to_string()))?;
             texts.push((stem, text));
         }
         QuestTables::from_sources(texts.iter().map(|(s, t)| (s.as_str(), t.as_str())))
     }
 
     fn need<'a>(table: &'a Option<Table>, name: &str) -> QResult<&'a Table> {
-        table.as_ref().map_or_else(
-            || {
-                err(format!(
-                    "quest tables not loaded: {name} (call loadQuestTables first)"
-                ))
-            },
-            Ok,
-        )
+        table.as_ref().map_or_else(|| err(format!("quest tables not loaded: {name} (call loadQuestTables first)")), Ok)
     }
 
     /// Quests-StaticMessages, or an error naming it.

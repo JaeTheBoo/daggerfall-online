@@ -79,16 +79,8 @@ pub fn get_macro(word: &str) -> Option<Macro> {
     ];
     GROUPS.iter().find_map(|&(g, kind, prefix)| {
         let token = c.name(g)?.as_str();
-        let end = if kind == CONTEXT {
-            token.len()
-        } else {
-            token.len() - 1
-        };
-        Some(Macro {
-            token: token.to_string(),
-            kind,
-            symbol: token.get(prefix..end).unwrap_or("").to_string(),
-        })
+        let end = if kind == CONTEXT { token.len() } else { token.len() - 1 };
+        Some(Macro { token: token.to_string(), kind, symbol: token.get(prefix..end).unwrap_or("").to_string() })
     })
 }
 
@@ -235,11 +227,7 @@ pub struct StatsMacroSource<F: FnMut(&str) -> i32> {
 impl<F: FnMut(&str) -> i32> StatsMacroSource<F> {
     /// A source over the entity's live stats.
     pub fn new(live: F) -> Self {
-        StatsMacroSource {
-            live,
-            last_stat: "strength",
-            last_value: 0,
-        }
+        StatsMacroSource { live, last_stat: "strength", last_value: 0 }
     }
 }
 
@@ -255,10 +243,7 @@ impl<F: FnMut(&str) -> i32> MacroSource for StatsMacroSource<F> {
             "spd" => "speed",
             "luck" => "luck",
             "attributeRating" => {
-                let i = STAT_RATING_THRESHOLDS
-                    .iter()
-                    .take_while(|&&t| self.last_value >= t)
-                    .count();
+                let i = STAT_RATING_THRESHOLDS.iter().take_while(|&&t| self.last_value >= t).count();
                 let words = STAT_RATINGS.iter().find(|(s, _)| *s == self.last_stat)?;
                 return Some(words.1.get(i).map(|w| w.to_string()));
             }
@@ -272,9 +257,7 @@ impl<F: FnMut(&str) -> i32> MacroSource for StatsMacroSource<F> {
 
 // ---- the calendar (gameDate.js) ----
 
-const DAY_NAMES: [&str; 7] = [
-    "Sundas", "Morndas", "Tirdas", "Middas", "Turdas", "Fredas", "Loredas",
-];
+const DAY_NAMES: [&str; 7] = ["Sundas", "Morndas", "Tirdas", "Middas", "Turdas", "Fredas", "Loredas"];
 const MONTH_NAMES: [&str; 12] = [
     "Morning Star",
     "Sun's Dawn",
@@ -324,13 +307,7 @@ fn date_from_seconds(time: f64) -> Date {
     let year = (dayno / 360.0).floor();
     dayno -= year * 360.0;
     let month = (dayno / 30.0).floor();
-    Date {
-        year,
-        month,
-        day: dayno - month * 30.0,
-        hour,
-        minute,
-    }
+    Date { year, month, day: dayno - month * 30.0, hour, minute }
 }
 
 fn pick<'a>(list: &[&'a str], i: f64) -> &'a str {
@@ -364,13 +341,7 @@ fn day_suffix(day: f64) -> &'static str {
 }
 /// `dateString`: "Loredas the 4th of Morning Star".
 fn date_string(d: Date) -> String {
-    format!(
-        "{} the {}{} of {}",
-        day_name(d),
-        js_num(d.day + 1.0),
-        day_suffix(d.day + 1.0),
-        month_name(d)
-    )
+    format!("{} the {}{} of {}", day_name(d), js_num(d.day + 1.0), day_suffix(d.day + 1.0), month_name(d))
 }
 fn now_date(w: &dyn World) -> Date {
     date_from_seconds(CLASSIC_EPOCH_IN_SECONDS + w.sky_seconds())
@@ -388,9 +359,8 @@ fn js_num(v: f64) -> String {
 // ---- the tables the handlers speak ----
 
 /// GetRandomDivine's names (FactionFile.FactionIDs, so "Zen").
-const DIVINES: [&str; 9] = [
-    "Arkay", "Zen", "Mara", "Ebonarm", "Akatosh", "Julianos", "Dibella", "Stendarr", "Kynareth",
-];
+const DIVINES: [&str; 9] =
+    ["Arkay", "Zen", "Mara", "Ebonarm", "Akatosh", "Julianos", "Dibella", "Stendarr", "Kynareth"];
 
 /// Temple.Divines by faction id ("Zenithar" here).
 fn divine_of(faction_id: i32) -> Option<&'static str> {
@@ -520,8 +490,8 @@ enum Mcp<'s> {
 
 /// The rows MacroHelper's table carries with no handler.
 pub const NULL_HANDLERS: [&str; 20] = [
-    "%1hn", "%2hn", "%3hn", "%cbl", "%dts", "%ef", "%hol", "%hrg", "%htwn", "%key2", "%mit", "%on",
-    "%pdg", "%plq", "%pnq", "%ptm", "%qot", "%vn", "%wpn", "%tcn",
+    "%1hn", "%2hn", "%3hn", "%cbl", "%dts", "%ef", "%hol", "%hrg", "%htwn", "%key2", "%mit", "%on", "%pdg", "%plq",
+    "%pnq", "%ptm", "%qot", "%vn", "%wpn", "%tcn",
 ];
 
 fn pl(w: &mut dyn World) -> Option<&mut dyn Places> {
@@ -591,10 +561,7 @@ fn resource_gender(kind: &ResourceKind) -> i32 {
 
 /// The Place a Person talks of: the one it stands at, else its home.
 fn dialog_place(q: &Quest, person: &crate::resource::Person) -> Option<String> {
-    let symbol = person
-        .assigned_place
-        .as_ref()
-        .or(person.home_place.as_ref())?;
+    let symbol = person.assigned_place.as_ref().or(person.home_place.as_ref())?;
     q.resource(&symbol.name)?.place()?;
     Some(symbol.name.clone())
 }
@@ -623,11 +590,7 @@ fn quest_source(method: &str, q: &mut Quest, w: &mut dyn World) -> QResult<Ans> 
         "pronoun3" => pronoun(q, "his", "her"),
         "pronoun4" => pronoun(q, "his", "hers"),
         "vampireNpcClan" => {
-            let Some(p) = q
-                .last_resource_referenced
-                .as_deref()
-                .and_then(|n| q.resource(n))
-                .and_then(|r| r.person())
+            let Some(p) = q.last_resource_referenced.as_deref().and_then(|n| q.resource(n)).and_then(|r| r.person())
             else {
                 return Ok(Ans::Null);
             };
@@ -646,20 +609,13 @@ fn quest_source(method: &str, q: &mut Quest, w: &mut dyn World) -> QResult<Ans> 
             Ans::Text(clan.unwrap_or(f.name))
         }
         "questDate" => {
-            let t = q
-                .log
-                .iter()
-                .find(|e| e.message == q.current_log_message_id)
-                .map_or(q.start_time, |e| e.time);
+            let t = q.log.iter().find(|e| e.message == q.current_log_message_id).map_or(q.start_time, |e| e.time);
             Ans::Text(date_string(date_from_seconds(w.sky_seconds_of_event(t))))
         }
         "oath" => {
             let mut race = -1;
             if let Some(first) = q.questors.first() {
-                race = q
-                    .resource(&first.symbol.name)
-                    .and_then(|r| r.person())
-                    .map_or(-1, |p| p.race);
+                race = q.resource(&first.symbol.name).and_then(|r| r.person()).map_or(-1, |p| p.race);
             } else if let Some(r) = w.last_npc_clicked_race() {
                 race = r;
             }
@@ -670,17 +626,10 @@ fn quest_source(method: &str, q: &mut Quest, w: &mut dyn World) -> QResult<Ans> 
             Ans::of(pl(w).and_then(|p| p.random_text(id)))
         }
         "homeRegion" => {
-            let p = q
-                .last_resource_referenced
-                .as_deref()
-                .and_then(|n| q.resource(n))
-                .and_then(|r| r.person());
+            let p = q.last_resource_referenced.as_deref().and_then(|n| q.resource(n)).and_then(|r| r.person());
             Ans::Text(match p {
                 Some(p) => match home_place(q, p) {
-                    Some(home) => home
-                        .site
-                        .as_ref()
-                        .map_or_else(String::new, |s| s.region_name.clone()),
+                    Some(home) => home.site.as_ref().map_or_else(String::new, |s| s.region_name.clone()),
                     None => "BLANK".to_string(),
                 },
                 None => String::new(),
@@ -689,11 +638,9 @@ fn quest_source(method: &str, q: &mut Quest, w: &mut dyn World) -> QResult<Ans> 
         "god" => {
             let inside = pl(w).map(|p| p.player_inside());
             let faction_id = match inside {
-                Some(Inside::Building {
-                    building_type,
-                    faction_id,
-                    ..
-                }) if building_type == TEMPLE => faction_id as i32,
+                Some(Inside::Building { building_type, faction_id, .. }) if building_type == TEMPLE => {
+                    faction_id as i32
+                }
                 _ => match pl(w) {
                     Some(p) => {
                         let r = p.current_region_index();
@@ -710,9 +657,7 @@ fn quest_source(method: &str, q: &mut Quest, w: &mut dyn World) -> QResult<Ans> 
             } else if let Some(d) = faction(w, faction_id).and_then(|f| divine_of(f.parent)) {
                 Ans::Text(d.to_string())
             } else {
-                return err(format!(
-                    "There is no Divine that matches the factionId: {faction_id}"
-                ));
+                return err(format!("There is no Divine that matches the factionId: {faction_id}"));
             }
         }
         "direction" => Ans::Text(direction(q, w)),
@@ -731,20 +676,14 @@ fn home_site<'q>(q: &'q Quest, p: &crate::resource::Person) -> Option<&'q crate:
 
 /// `%di`: the compass word to the Place last named, or to the place a quest Person is to be found at.
 fn direction(q: &Quest, w: &mut dyn World) -> String {
-    let mut place = q
-        .last_place_referenced
-        .as_deref()
-        .and_then(|n| q.resource(n))
-        .and_then(|r| r.place());
+    let mut place = q.last_place_referenced.as_deref().and_then(|n| q.resource(n)).and_then(|r| r.place());
     if place.is_none() {
         for r in &q.resources {
             let Some(p) = r.person().filter(|p| !p.is_questor) else {
                 continue;
             };
-            if let Some(at) = dialog_place(q, p)
-                .and_then(|n| q.resource(&n))
-                .and_then(|r| r.place())
-                .filter(|pl| pl.site.is_some())
+            if let Some(at) =
+                dialog_place(q, p).and_then(|n| q.resource(&n)).and_then(|r| r.place()).filter(|pl| pl.site.is_some())
             {
                 place = Some(at);
             }
@@ -763,9 +702,7 @@ fn direction(q: &Quest, w: &mut dyn World) -> String {
             let here = pl(w).and_then(|p| p.current_location()).map(|l| l.name);
             if site.is_some() && here.as_deref() == Some(location_name) {
                 let key = site.map_or(0, |s| s.building_key);
-                pl(w)
-                    .and_then(|p| p.building_compass_direction(key))
-                    .unwrap_or_else(|| RESOLVING_ERROR.to_string())
+                pl(w).and_then(|p| p.building_compass_direction(key)).unwrap_or_else(|| RESOLVING_ERROR.to_string())
             } else {
                 let compass = pl(w)
                     .and_then(|p| p.location_compass_direction(location_name))
@@ -857,9 +794,9 @@ fn source_method(token: &str) -> Option<&'static str> {
 /// `%q1` .. `%q12`, each with `a` and `b`: the biography source's.
 fn q_method(token: &str) -> Option<&'static str> {
     const Q: [&str; 36] = [
-        "q1", "q1a", "q1b", "q2", "q2a", "q2b", "q3", "q3a", "q3b", "q4", "q4a", "q4b", "q5",
-        "q5a", "q5b", "q6", "q6a", "q6b", "q7", "q7a", "q7b", "q8", "q8a", "q8b", "q9", "q9a",
-        "q9b", "q10", "q10a", "q10b", "q11", "q11a", "q11b", "q12", "q12a", "q12b",
+        "q1", "q1a", "q1b", "q2", "q2a", "q2b", "q3", "q3a", "q3b", "q4", "q4a", "q4b", "q5", "q5a", "q5b", "q6",
+        "q6a", "q6b", "q7", "q7a", "q7b", "q8", "q8a", "q8b", "q9", "q9a", "q9b", "q10", "q10a", "q10b", "q11", "q11a",
+        "q11b", "q12", "q12a", "q12b",
     ];
     let m = token.strip_prefix('%')?;
     Q.iter().find(|q| **q == m).copied()
@@ -867,13 +804,11 @@ fn q_method(token: &str) -> Option<&'static str> {
 
 /// The rows that read the player or the world, by token (the source rows are [`source_method`]'s).
 const WORLD_ROWS: [&str; 71] = [
-    "%pcn", "%pcf", "%pct", "%lev", "%ra", "%reg", "%crn", "%rn", "%rt", "%t", "%nrn", "%vam",
-    "%jok", "%cn", "%dat", "%pg3", "%spc", "%spt", "%enc", "%mad", "%thd", "%dam", "%hea", "%hmd",
-    "%ski", "%hour", "%min", "%tim", "%day", "%dayn", "%days", "%mon", "%monn", "%year", "%sea",
-    "%sign", "%pcl", "%pg", "%pg1", "%pg2", "%pg2self", "%pg4", "%ln", "%ltn", "%lp", "%ct",
-    "%cn2", "%cbd", "%nt", "%fa", "%fae", "%fe", "%fea", "%fnpc", "%fpa", "%fpc", "%fx1", "%fx2",
-    "%fl1", "%fl2", "%lt1", "%ol1", "%olf", "%", "%gii", "%map", "%1com", "%hnr", "%fcn", "%key",
-    "%loc",
+    "%pcn", "%pcf", "%pct", "%lev", "%ra", "%reg", "%crn", "%rn", "%rt", "%t", "%nrn", "%vam", "%jok", "%cn", "%dat",
+    "%pg3", "%spc", "%spt", "%enc", "%mad", "%thd", "%dam", "%hea", "%hmd", "%ski", "%hour", "%min", "%tim", "%day",
+    "%dayn", "%days", "%mon", "%monn", "%year", "%sea", "%sign", "%pcl", "%pg", "%pg1", "%pg2", "%pg2self", "%pg4",
+    "%ln", "%ltn", "%lp", "%ct", "%cn2", "%cbd", "%nt", "%fa", "%fae", "%fe", "%fea", "%fnpc", "%fpa", "%fpc", "%fx1",
+    "%fx2", "%fl1", "%fl2", "%lt1", "%ol1", "%olf", "%", "%gii", "%map", "%1com", "%hnr", "%fcn", "%key", "%loc",
 ];
 const COURT_ROWS: [&str; 4] = ["%cri", "%pen", "%gtp", "%dip"];
 
@@ -885,13 +820,12 @@ pub fn is_handled(token: &str) -> bool {
 /// Every token the table carries a handler for, in no particular order (the coverage a probe walks).
 pub fn handled_tokens() -> Vec<String> {
     const SOURCE_ROWS: [&str; 82] = [
-        "%G", "%G1", "%g", "%g1", "%G2", "%g2", "%G2self", "%g2self", "%G3", "%g3", "%G4", "%g4",
-        "%n", "%nam", "%bn", "%fn", "%fn2", "%mn", "%mn2", "%kno", "%fon", "%oth", "%god", "%di",
-        "%qdt", "%qdat", "%vcn", "%hrn", "%str", "%int", "%wil", "%agi", "%end", "%per", "%spd",
-        "%luc", "%ark", "%imp", "%ml", "%r1", "%r2", "%r3", "%r4", "%r5", "%gdd", "%dae", "%dng",
-        "%hpn", "%hpw", "%1am", "%1bm", "%2am", "%2bm", "%ach", "%adr", "%bch", "%bdr", "%clc",
-        "%cld", "%clm", "%mpw", "%it", "%wep", "%arm", "%bt", "%ba", "%mat", "%qua", "%kg", "%wdm",
-        "%mod", "%wth", "%hs", "%po", "%adj", "%an", "%pp1", "%pp2", "%sub", "%a", "%cpn", "%dwr",
+        "%G", "%G1", "%g", "%g1", "%G2", "%g2", "%G2self", "%g2self", "%G3", "%g3", "%G4", "%g4", "%n", "%nam", "%bn",
+        "%fn", "%fn2", "%mn", "%mn2", "%kno", "%fon", "%oth", "%god", "%di", "%qdt", "%qdat", "%vcn", "%hrn", "%str",
+        "%int", "%wil", "%agi", "%end", "%per", "%spd", "%luc", "%ark", "%imp", "%ml", "%r1", "%r2", "%r3", "%r4",
+        "%r5", "%gdd", "%dae", "%dng", "%hpn", "%hpw", "%1am", "%1bm", "%2am", "%2bm", "%ach", "%adr", "%bch", "%bdr",
+        "%clc", "%cld", "%clm", "%mpw", "%it", "%wep", "%arm", "%bt", "%ba", "%mat", "%qua", "%kg", "%wdm", "%mod",
+        "%wth", "%hs", "%po", "%adj", "%an", "%pp1", "%pp2", "%sub", "%a", "%cpn", "%dwr",
     ];
     let mut out: Vec<String> = SOURCE_ROWS
         .iter()
@@ -920,19 +854,12 @@ fn signed(n: i32) -> String {
 fn handle(token: &str, mcp: &mut Mcp, q: &mut Quest, w: &mut dyn World) -> Option<QResult<Ans>> {
     if let Some(method) = source_method(token) {
         let a = call(method, mcp, q, w);
-        return Some(if token.starts_with("%G") {
-            a.map(cap)
-        } else {
-            a
-        });
+        return Some(if token.starts_with("%G") { a.map(cap) } else { a });
     }
     let (id_region, id_faction1, id_faction2) = w.macro_ids();
     let a = match token {
         "%pcn" => Ans::of(w.player_name()),
-        "%pcf" => Ans::of(
-            w.player_name()
-                .map(|n| n.split(' ').next().unwrap_or("").to_string()),
-        ),
+        "%pcf" => Ans::of(w.player_name().map(|n| n.split(' ').next().unwrap_or("").to_string())),
         "%pcl" => Ans::of(w.player_name().map(|n| {
             let parts: Vec<&str> = n.split(' ').collect();
             parts.get(1).map_or(n.clone(), |s| s.to_string())
@@ -973,9 +900,7 @@ fn handle(token: &str, mcp: &mut Mcp, q: &mut Quest, w: &mut dyn World) -> Optio
             None => Ans::Null,
             Some(p) => {
                 let r = p.current_region_index();
-                let ruler = p
-                    .faction_by_type_and_region(PROVINCE, r)
-                    .map_or(0, |f| f.ruler);
+                let ruler = p.faction_by_type_and_region(PROVINCE, r).map_or(0, |f| f.ruler);
                 Ans::Text(ruler_title(ruler).to_string())
             }
         },
@@ -1012,53 +937,15 @@ fn handle(token: &str, mcp: &mut Mcp, q: &mut Quest, w: &mut dyn World) -> Optio
             },
         },
         "%dat" => Ans::Text(date_string(now_date(w))),
-        "%pg3" => Ans::Text(
-            if w.player_gender() == FEMALE {
-                "her"
-            } else {
-                "his"
-            }
-            .into(),
-        ),
-        "%pg" | "%pg1" => Ans::Text(
-            if w.player_gender() == FEMALE {
-                "she"
-            } else {
-                "he"
-            }
-            .into(),
-        ),
-        "%pg2" => Ans::Text(
-            if w.player_gender() == FEMALE {
-                "her"
-            } else {
-                "him"
-            }
-            .into(),
-        ),
-        "%pg2self" => Ans::Text(
-            if w.player_gender() == FEMALE {
-                "herself"
-            } else {
-                "himself"
-            }
-            .into(),
-        ),
-        "%pg4" => Ans::Text(
-            if w.player_gender() == FEMALE {
-                "hers"
-            } else {
-                "his"
-            }
-            .into(),
-        ),
+        "%pg3" => Ans::Text(if w.player_gender() == FEMALE { "her" } else { "his" }.into()),
+        "%pg" | "%pg1" => Ans::Text(if w.player_gender() == FEMALE { "she" } else { "he" }.into()),
+        "%pg2" => Ans::Text(if w.player_gender() == FEMALE { "her" } else { "him" }.into()),
+        "%pg2self" => Ans::Text(if w.player_gender() == FEMALE { "herself" } else { "himself" }.into()),
+        "%pg4" => Ans::Text(if w.player_gender() == FEMALE { "hers" } else { "his" }.into()),
         "%spc" => Ans::of(w.player_entity().and_then(|e| e.magicka).map(js_num)),
         "%spt" => Ans::of(w.player_entity().and_then(|e| e.max_magicka).map(js_num)),
         "%enc" => Ans::of(w.player_entity().map(|e| js_num(e.max_encumbrance))),
-        "%mad" => Ans::of(
-            w.player_entity()
-                .map(|e| js_num((f64::from(e.willpower) / 10.0).floor())),
-        ),
+        "%mad" => Ans::of(w.player_entity().map(|e| js_num((f64::from(e.willpower) / 10.0).floor()))),
         "%thd" => Ans::of(w.player_entity().map(|e| signed(e.to_hit_modifier))),
         "%dam" => Ans::of(w.player_entity().map(|e| signed(e.damage_modifier))),
         "%hea" => Ans::of(w.player_entity().map(|e| signed(e.hit_points_modifier))),
@@ -1066,10 +953,7 @@ fn handle(token: &str, mcp: &mut Mcp, q: &mut Quest, w: &mut dyn World) -> Optio
         "%ski" => match w.player_entity().and_then(|e| e.primary_skills) {
             None => Ans::Null,
             Some(skills) => Ans::Text(
-                skills
-                    .into_iter()
-                    .find(|(_, v)| *v == 100)
-                    .map_or_else(|| "BLANK".to_string(), |(name, _)| name),
+                skills.into_iter().find(|(_, v)| *v == 100).map_or_else(|| "BLANK".to_string(), |(name, _)| name),
             ),
         },
         "%hour" => Ans::Text(js_num(now_date(w).hour)),
@@ -1090,11 +974,7 @@ fn handle(token: &str, mcp: &mut Mcp, q: &mut Quest, w: &mut dyn World) -> Optio
         "%sea" => Ans::Text(season_name(now_date(w)).into()),
         "%sign" => Ans::Text(pick(&BIRTH_SIGN_NAMES, now_date(w).month).into()),
         "%ln" => Ans::of(w.random_surname()),
-        "%ltn" => Ans::of(
-            pl(w)
-                .and_then(|p| p.legal_rep_now())
-                .map(|r| legal_standing_word(r).to_string()),
-        ),
+        "%ltn" => Ans::of(pl(w).and_then(|p| p.legal_rep_now()).map(|r| legal_standing_word(r).to_string())),
         "%lp" => {
             let r = region_index(w);
             if let Some(name) = r.and_then(|r| pl(w).and_then(|p| p.province_name(r))) {
@@ -1126,10 +1006,7 @@ fn handle(token: &str, mcp: &mut Mcp, q: &mut Quest, w: &mut dyn World) -> Optio
         },
         "%cbd" => match pl(w) {
             None => Ans::Null,
-            Some(p) => Ans::Text(
-                p.world_text("currentBuildingName")
-                    .unwrap_or_else(|| "[invalid]".into()),
-            ),
+            Some(p) => Ans::Text(p.world_text("currentBuildingName").unwrap_or_else(|| "[invalid]".into())),
         },
         "%nt" => world_text(w, "randomTavernName"),
         "%fa" | "%fea" => world_text(w, "factionNPCAlly"),
@@ -1138,11 +1015,7 @@ fn handle(token: &str, mcp: &mut Mcp, q: &mut Quest, w: &mut dyn World) -> Optio
         "%fpa" => world_text(w, "factionName"),
         "%fpc" => world_text(w, "factionPC"),
         "%fx1" | "%fx2" => {
-            let id = if token == "%fx1" {
-                id_faction1
-            } else {
-                id_faction2
-            };
+            let id = if token == "%fx1" { id_faction1 } else { id_faction2 };
             if id == -1 {
                 Ans::Null
             } else {
@@ -1163,9 +1036,7 @@ fn handle(token: &str, mcp: &mut Mcp, q: &mut Quest, w: &mut dyn World) -> Optio
             let quest_asks = matches!(mcp, Mcp::Quest);
             match w.places() {
                 None => Ans::Null,
-                Some(p) if quest_asks => {
-                    Ans::of(p.old_leader_fate(Some(&mut || q.draw("questMacros.getMacroValue"))))
-                }
+                Some(p) if quest_asks => Ans::of(p.old_leader_fate(Some(&mut || q.draw("questMacros.getMacroValue")))),
                 Some(p) => Ans::of(p.old_leader_fate(None)),
             }
         }
@@ -1179,14 +1050,11 @@ fn handle(token: &str, mcp: &mut Mcp, q: &mut Quest, w: &mut dyn World) -> Optio
             None => Ans::Null,
             Some(p) => match p.world_text("talkKeySubjectType").as_deref() {
                 None => Ans::Null,
-                Some("Building" | "Person" | "Thing" | "Organization") => {
-                    Ans::of(p.world_text("talkKeySubject"))
-                }
+                Some("Building" | "Person" | "Thing" | "Organization") => Ans::of(p.world_text("talkKeySubject")),
                 Some("Work") => Ans::of(p.world_text("talkWorkString")),
-                Some("QuestTopic") => Ans::of(
-                    p.world_text("talkCurrentQuestionListItem")
-                        .or_else(|| p.world_text("talkKeySubject")),
-                ),
+                Some("QuestTopic") => {
+                    Ans::of(p.world_text("talkCurrentQuestionListItem").or_else(|| p.world_text("talkKeySubject")))
+                }
                 Some(_) => Ans::Text(String::new()),
             },
         },
@@ -1246,11 +1114,7 @@ fn joke(mcp: &mut Mcp, q: &mut Quest, w: &mut dyn World) -> QResult<Ans> {
             out.push_str(tok);
         } else if the.is_match(&joke[..m.start()]) {
             let lower = v.get(..4).map(str::to_ascii_lowercase);
-            out.push_str(if lower.as_deref() == Some("the ") {
-                &v[4..]
-            } else {
-                &v
-            });
+            out.push_str(if lower.as_deref() == Some("the ") { &v[4..] } else { &v });
         } else {
             out.push_str(&v);
         }
@@ -1293,13 +1157,7 @@ fn macro_value(
 /// `getContextValue`: one `%` token in the quest's context, the window's source (`external_mcp`) second.
 pub fn context_value(token: &str, q: &mut Quest, w: &mut dyn World) -> QResult<String> {
     let mut ext = q.external_mcp.take();
-    let v = macro_value(
-        token,
-        &mut Mcp::Quest,
-        q,
-        w,
-        ext.as_deref_mut().map(|s| s as &mut dyn MacroSource),
-    );
+    let v = macro_value(token, &mut Mcp::Quest, q, w, ext.as_deref_mut().map(|s| s as &mut dyn MacroSource));
     q.external_mcp = ext;
     v
 }
@@ -1322,12 +1180,7 @@ pub fn source_value(
 
 /// A resource's answer to a symbol macro (`expandMacro`), with what it latches on the quest. `None`: the resource does
 /// not expand it; `Some(None)`: it expands to nothing (the token goes).
-fn resource_macro(
-    q: &mut Quest,
-    name: &str,
-    kind: i32,
-    w: &mut dyn World,
-) -> QResult<Option<Option<String>>> {
+fn resource_macro(q: &mut Quest, name: &str, kind: i32, w: &mut dyn World) -> QResult<Option<Option<String>>> {
     let Some(ri) = q.resource_index(name) else {
         return Ok(None);
     };
@@ -1366,11 +1219,7 @@ fn resource_macro(
                 return Ok(None);
             }
             let countdown = w.places().is_some_and(|p| p.show_clocks_as_countdown());
-            let secs = if countdown {
-                c.remaining_seconds
-            } else {
-                c.starting_seconds
-            };
+            let secs = if countdown { c.remaining_seconds } else { c.starting_seconds };
             Some(Some(js_num((secs as f64 / 86_400.0).ceil())))
         }
         ResourceKind::Item(it) => {
@@ -1418,12 +1267,7 @@ fn reveal(q: &Quest, name: &str, w: &mut dyn World) {
 
 /// `expandQuestMessage`: expands each token's macros in place; `reveal` opens the talk topic of each `_symbol_`
 /// (popups and talk answers do).
-pub fn expand_quest_message(
-    q: &mut Quest,
-    tokens: &mut [Token],
-    reveal_links: bool,
-    w: &mut dyn World,
-) -> QResult<()> {
+pub fn expand_quest_message(q: &mut Quest, tokens: &mut [Token], reveal_links: bool, w: &mut dyn World) -> QResult<()> {
     for token in tokens.iter_mut() {
         if token.text.is_empty() {
             continue;
@@ -1453,11 +1297,7 @@ pub fn expand_quest_message(
 
 /// `expandLetterSignoff`: names a quest letter after the last non-empty line of its message; a location macro there
 /// reads `...`, and a `_symbol_` there always opens its talk topic.
-pub fn expand_letter_signoff(
-    q: &mut Quest,
-    tokens: &[Token],
-    w: &mut dyn World,
-) -> QResult<String> {
+pub fn expand_letter_signoff(q: &mut Quest, tokens: &[Token], w: &mut dyn World) -> QResult<String> {
     let mut signoff = String::new();
     let mut lines = 0;
     for token in tokens.iter().rev() {
@@ -1548,10 +1388,7 @@ mod tests {
     #[test]
     fn get_macro_takes_the_longest_prefix_and_keeps_punctuation() {
         let m = get_macro("(____home_),").unwrap();
-        assert_eq!(
-            (m.token.as_str(), m.kind, m.symbol.as_str()),
-            ("____home_", NAME4, "home")
-        );
+        assert_eq!((m.token.as_str(), m.kind, m.symbol.as_str()), ("____home_", NAME4, "home"));
         assert_eq!(get_macro("==guild_.").unwrap().kind, FACTION);
         assert_eq!(get_macro("=#bind_").unwrap().kind, BINDING);
         assert_eq!(get_macro("=thing_").unwrap().kind, DETAILS);
@@ -1567,15 +1404,9 @@ mod tests {
         let mut s = StatsMacroSource::new(|stat| if stat == "luck" { 95 } else { 42 });
         assert_eq!(s.call("attributeRating"), Some(Some("pathetic".into())));
         assert_eq!(s.call("luck"), Some(Some("95".into())));
-        assert_eq!(
-            s.call("attributeRating"),
-            Some(Some("divinely favored".into()))
-        );
+        assert_eq!(s.call("attributeRating"), Some(Some("divinely favored".into())));
         assert_eq!(s.call("str"), Some(Some("42".into())));
-        assert_eq!(
-            s.call("attributeRating"),
-            Some(Some("about average".into()))
-        );
+        assert_eq!(s.call("attributeRating"), Some(Some("about average".into())));
         assert_eq!(s.call("nope"), None);
     }
 

@@ -38,9 +38,7 @@ pub fn pay_profile_of(o: Option<&Outcome>) -> PayProfile {
 
 /// `goldFactor`, bounded.
 pub fn gold_factor(o: Option<&Outcome>) -> f64 {
-    pay_profile_of(o)
-        .gold
-        .clamp(OUTCOME_GOLD_MIN, OUTCOME_GOLD_MAX)
+    pay_profile_of(o).gold.clamp(OUTCOME_GOLD_MIN, OUTCOME_GOLD_MAX)
 }
 
 /// `scaleGold`'s count: the count after, at least one coin (JS `Math.round`).
@@ -146,15 +144,8 @@ mod tests {
 
     #[test]
     fn gold_owed_above_what_was_paid() {
-        let o = Outcome {
-            pay: Some("greater".into()),
-            ..Outcome::default()
-        };
-        let paid = PaidGold {
-            base: 100,
-            factor: 1.0,
-            shares: 1,
-        };
+        let o = Outcome { pay: Some("greater".into()), ..Outcome::default() };
+        let paid = PaidGold { base: 100, factor: 1.0, shares: 1 };
         assert_eq!(gold_still_owed(Some(&paid), Some(&o)), 25);
         assert_eq!(reward_tier(4, Some(&o)), 4);
         assert_eq!(scaled_gold(0, Some(&o)), 1);

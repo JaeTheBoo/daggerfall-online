@@ -7,8 +7,7 @@ use crate::regexes::{compile, match_first};
 use crate::resource::{parse_resource, DeclKind, ParseCtx};
 use crate::table::QuestTables;
 use crate::text::{
-    err, field_string_value, js_trim, parse_int, split_field, split_line, starts_with_ci, QResult,
-    Symbol,
+    err, field_string_value, js_trim, parse_int, split_field, split_line, starts_with_ci, QResult, Symbol,
 };
 use crate::{Dice, World};
 
@@ -33,15 +32,7 @@ pub fn parse(
     dice: Box<dyn Dice>,
     next_uid: &mut u64,
 ) -> QResult<Quest> {
-    parse_seated(
-        lines,
-        faction_id,
-        tables,
-        world,
-        dice,
-        next_uid,
-        Seat::default(),
-    )
+    parse_seated(lines, faction_id, tables, world, dice, next_uid, Seat::default())
 }
 
 /// [`parse`], its Places and Persons bound against `seat` as well.
@@ -131,22 +122,16 @@ fn parse_qrc(quest: &mut Quest, lines: &[&str], tables: &QuestTables) -> QResult
         };
         let id = if value.starts_with('[') && value.ends_with(']') {
             match table.int("id", &parts[0])? {
-                -1 => {
-                    return err("Could not parse text '-1' to an int. Expected message ID value.")
-                }
+                -1 => return err("Could not parse text '-1' to an int. Expected message ID value."),
                 id => id,
             }
         } else {
             let digits = value.strip_prefix('-').unwrap_or(value);
             if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
-                return err(format!(
-                    "Could not parse text '{value}' to an int. Expected message ID value."
-                ));
+                return err(format!("Could not parse text '{value}' to an int. Expected message ID value."));
             }
             // Number.parseInt: digits past an int are a number all the same; no message id is that long
-            value.parse::<i64>().map_or(i32::MAX, |n| {
-                n.clamp(i64::from(i32::MIN), i64::from(i32::MAX)) as i32
-            })
+            value.parse::<i64>().map_or(i32::MAX, |n| n.clamp(i64::from(i32::MIN), i64::from(i32::MAX)) as i32)
         };
         let mut body = Vec::new();
         while i + 1 < lines.len() {
@@ -176,16 +161,12 @@ fn peek_message_end(lines: &[&str], line: usize) -> bool {
 }
 
 fn is_global_reference(line: &str, tables: &QuestTables) -> QResult<bool> {
-    Ok(split_line(line)
-        .first()
-        .is_some_and(|w| tables.global_vars().is_ok_and(|t| t.has_value(w))))
+    Ok(split_line(line).first().is_some_and(|w| tables.global_vars().is_ok_and(|t| t.has_value(w))))
 }
 
 fn global_reference(line: &str, tables: &QuestTables) -> QResult<i32> {
     match split_line(line).first() {
-        Some(w) if tables.global_vars()?.has_value(w) => {
-            parse_int(Some(tables.global_vars()?.value("id", w)?))
-        }
+        Some(w) if tables.global_vars()?.has_value(w) => parse_int(Some(tables.global_vars()?.value("id", w)?)),
         _ => Ok(-1),
     }
 }
@@ -214,12 +195,7 @@ fn read_block(lines: &[&str], i: &mut usize) -> Vec<String> {
     out
 }
 
-fn parse_qbn(
-    quest: &mut Quest,
-    lines: &[&str],
-    ctx: &mut ParseCtx,
-    next_uid: &mut u64,
-) -> QResult<()> {
+fn parse_qbn(quest: &mut Quest, lines: &[&str], ctx: &mut ParseCtx, next_uid: &mut u64) -> QResult<()> {
     let mut found_headless = false;
     let mut i = 0;
     while i < lines.len() {
@@ -243,20 +219,13 @@ fn parse_qbn(
             quest.add_resource(resource)?;
         } else if starts_with_ci(line, "variable") {
             quest.add_task(read_task(&[line.to_string()], -1, ctx, next_uid)?);
-        } else if line.contains("task:")
-            || (starts_with_ci(line, "until") && line.contains("performed:"))
-        {
+        } else if line.contains("task:") || (starts_with_ci(line, "until") && line.contains("performed:")) {
             let block = read_block(lines, &mut i);
             quest.add_task(read_task(&block, -1, ctx, next_uid)?);
         } else if is_global_reference(line, ctx.tables)? {
-            let has_body =
-                i + 1 != lines.len() && !is_new_task_or_line_break(lines[i + 1], ctx.tables)?;
+            let has_body = i + 1 != lines.len() && !is_new_task_or_line_break(lines[i + 1], ctx.tables)?;
             let global = global_reference(line, ctx.tables)?;
-            let block = if has_body {
-                read_block(lines, &mut i)
-            } else {
-                vec![line.to_string()]
-            };
+            let block = if has_body { read_block(lines, &mut i) } else { vec![line.to_string()] };
             quest.add_task(read_task(&block, global, ctx, next_uid)?);
         } else if !found_headless {
             let block = read_block(lines, &mut i);
@@ -271,12 +240,7 @@ fn parse_qbn(
 }
 
 /// `new Task(quest, lines, globalVar)`: the header, then each line read into an action or kept pending.
-fn read_task(
-    lines: &[String],
-    global_var: i32,
-    ctx: &mut ParseCtx,
-    next_uid: &mut u64,
-) -> QResult<Task> {
+fn read_task(lines: &[String], global_var: i32, ctx: &mut ParseCtx, next_uid: &mut u64) -> QResult<Task> {
     let mut task = Task {
         symbol: Symbol::default(),
         target: None,
@@ -297,14 +261,9 @@ fn read_task(
         first = 1;
         task.kind = TaskType::GlobalVarLink;
         task.global_var_link = global_var;
-        match compile!(r"(?<globalVarName>[a-zA-Z0-9_.]+) (?<symbol>[a-zA-Z0-9_.]+)")
-            .captures(header)
-        {
+        match compile!(r"(?<globalVarName>[a-zA-Z0-9_.]+) (?<symbol>[a-zA-Z0-9_.]+)").captures(header) {
             Some(c) => {
-                task.global_var_name = c
-                    .name("globalVarName")
-                    .map_or("", |m| m.as_str())
-                    .to_string();
+                task.global_var_name = c.name("globalVarName").map_or("", |m| m.as_str()).to_string();
                 task.symbol = Symbol::new(c.name("symbol").map_or("", |m| m.as_str()));
             }
             None => named = false,

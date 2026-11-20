@@ -100,12 +100,7 @@ fn assign(symbol: &Value, marker: &mut Value) {
 
 /// `_carryAssignments`: what stood on the old site's markers carried onto `next`'s - the assignments move, never the
 /// markers. `None` for a building with no marker.
-fn carry_assignments(
-    sd: &Value,
-    next: &Value,
-    keep_selected: bool,
-    die: &mut dyn Dice,
-) -> Option<Value> {
+fn carry_assignments(sd: &Value, next: &Value, keep_selected: bool, die: &mut dyn Dice) -> Option<Value> {
     let mut range = |n: usize| -> usize {
         if n == 0 {
             0
@@ -152,43 +147,21 @@ fn carry_assignments(
             item
         };
         let i = range(pool.len());
-        *selected = spread(
-            &pool[i.min(pool.len().saturating_sub(1))],
-            &json!({ "targetResources": [] }),
-        );
+        *selected = spread(&pool[i.min(pool.len().saturating_sub(1))], &json!({ "targetResources": [] }));
     };
     let old_sel = sd.get("selectedMarker");
-    if let Some(targets) = old_sel
-        .and_then(|m| m.get("targetResources"))
-        .and_then(Value::as_array)
-    {
+    if let Some(targets) = old_sel.and_then(|m| m.get("targetResources")).and_then(Value::as_array) {
         let kind = old_sel.map_or(0, |m| int(m, "markerType"));
         select(kind, &mut selected, &spawn, &item);
         for s in targets {
             assign(s, &mut selected);
         }
     }
-    for (key, kind) in [
-        ("questSpawnMarkers", MARKER_SPAWN),
-        ("questItemMarkers", MARKER_ITEM),
-    ] {
-        let from: Vec<Value> = sd
-            .get(key)
-            .and_then(Value::as_array)
-            .cloned()
-            .unwrap_or_default();
+    for (key, kind) in [("questSpawnMarkers", MARKER_SPAWN), ("questItemMarkers", MARKER_ITEM)] {
+        let from: Vec<Value> = sd.get(key).and_then(Value::as_array).cloned().unwrap_or_default();
         for (i, m) in from.iter().enumerate() {
-            for s in m
-                .get("targetResources")
-                .and_then(Value::as_array)
-                .into_iter()
-                .flatten()
-            {
-                let to = if kind == MARKER_SPAWN {
-                    &mut spawn
-                } else {
-                    &mut item
-                };
+            for s in m.get("targetResources").and_then(Value::as_array).into_iter().flatten() {
+                let to = if kind == MARKER_SPAWN { &mut spawn } else { &mut item };
                 if let Some(t) = to.get_mut(i) {
                     assign(s, t);
                     continue;
@@ -251,13 +224,8 @@ impl PlaceCtx<'_> {
         if self.place.name.is_empty() || !table.has_value(&self.place.name) {
             return (self.place.p2, self.place.p3);
         }
-        let get = |c: &str| {
-            table
-                .value(c, &self.place.name)
-                .ok()
-                .and_then(|v| parse_int(Some(v)).ok())
-                .map_or(0, i64::from)
-        };
+        let get =
+            |c: &str| table.value(c, &self.place.name).ok().and_then(|v| parse_int(Some(v)).ok()).map_or(0, i64::from);
         (get("p2"), get("p3"))
     }
 
@@ -267,14 +235,7 @@ impl PlaceCtx<'_> {
         share: Option<&'s str>,
         origin: Option<crate::bind::Pixel>,
     ) -> Reseek<'s, 'b, 's> {
-        Reseek::new(
-            binder,
-            &mut self.place,
-            &self.symbol,
-            &self.others,
-            share,
-            origin,
-        )
+        Reseek::new(binder, &mut self.place, &self.symbol, &self.others, share, origin)
     }
 }
 
@@ -309,28 +270,11 @@ fn reseat_moved(
     if record_held_back(places, &held) || pc.place.scope == Scope::None {
         return unseat(sd, &held);
     }
-    let location = places.site_town(
-        int(sd, "regionIndex") as i32,
-        sd.get("locationName").and_then(Value::as_str)?,
-    )?;
+    let location = places.site_town(int(sd, "regionIndex") as i32, sd.get("locationName").and_then(Value::as_str)?)?;
     let (mut p2, mut p3) = pc.declared();
-    let (uid, symbol, person_home, local) = (
-        pc.uid,
-        pc.symbol.clone(),
-        pc.person_home,
-        pc.place.scope == Scope::Local,
-    );
-    let (tables, active, level, last_npc, quest_name) =
-        (pc.tables, pc.active, pc.level, pc.last_npc, pc.quest_name);
-    let mut binder = Binder {
-        places,
-        dice: die,
-        tables,
-        level,
-        active_sites: active,
-        last_npc,
-        quest_name,
-    };
+    let (uid, symbol, person_home, local) = (pc.uid, pc.symbol.clone(), pc.person_home, pc.place.scope == Scope::Local);
+    let (tables, active, level, last_npc, quest_name) = (pc.tables, pc.active, pc.level, pc.last_npc, pc.quest_name);
+    let mut binder = Binder { places, dice: die, tables, level, active_sites: active, last_npc, quest_name };
     let mut seek = pc.seek(&mut binder, share, None);
     let mut found = seek.search_town(&location, p2, p3).ok()?;
     if found.is_empty() && local && person_home && !(p2 == -1 && p3 == 1) {
@@ -342,18 +286,11 @@ fn reseat_moved(
         found = seek.near_town_sites(&location, p2, p3).ok()?;
         near = !found.is_empty();
     }
-    let held_name = held
-        .get("buildingName")
-        .and_then(Value::as_str)
-        .filter(|n| !n.is_empty());
+    let held_name = held.get("buildingName").and_then(Value::as_str).filter(|n| !n.is_empty());
     let chosen = if found.is_empty() {
         None
     } else {
-        let named = held_name.and_then(|n| {
-            found
-                .iter()
-                .position(|f| f.building_name.as_deref() == Some(n))
-        });
+        let named = held_name.and_then(|n| found.iter().position(|f| f.building_name.as_deref() == Some(n)));
         Some(named.unwrap_or_else(|| seek.range(found.len())))
     };
     let next = chosen.and_then(|i| {
@@ -384,12 +321,7 @@ fn seek_mods_took(seek: &mut Reseek, location: &crate::bind::Location, p2: i64, 
 }
 
 /// `_reseatStoryDungeon`: a remote dungeon the main story owns (or the open zone seals), drawn again in its region.
-fn reseat_story_dungeon(
-    pc: &mut PlaceCtx,
-    sd: &Value,
-    places: &mut dyn Places,
-    die: &mut dyn Dice,
-) -> Option<Value> {
+fn reseat_story_dungeon(pc: &mut PlaceCtx, sd: &Value, places: &mut dyn Places, die: &mut dyn Dice) -> Option<Value> {
     if !matches!(pc.place.scope, Scope::Remote | Scope::Local) || pc.place.p1 != 1 {
         return None;
     }
@@ -400,26 +332,12 @@ fn reseat_story_dungeon(
     }
     let origin = places
         .region(region)
-        .and_then(|r| {
-            r.rows
-                .into_iter()
-                .flatten()
-                .find(|row| row.map_id == map_id)
-        })
+        .and_then(|r| r.rows.into_iter().flatten().find(|row| row.map_id == map_id))
         .and_then(|row| row.pixel);
     let (p2, _) = pc.declared();
     let (uid, symbol) = (pc.uid, pc.symbol.clone());
-    let (tables, active, level, last_npc, quest_name) =
-        (pc.tables, pc.active, pc.level, pc.last_npc, pc.quest_name);
-    let mut binder = Binder {
-        places,
-        dice: die,
-        tables,
-        level,
-        active_sites: active,
-        last_npc,
-        quest_name,
-    };
+    let (tables, active, level, last_npc, quest_name) = (pc.tables, pc.active, pc.level, pc.last_npc, pc.quest_name);
+    let mut binder = Binder { places, dice: die, tables, level, active_sites: active, last_npc, quest_name };
     let mut seek = pc.seek(&mut binder, None, origin);
     let site = match seek.remote_dungeon(region, p2).ok()? {
         Some(s) => Some(s),
@@ -443,23 +361,11 @@ fn repick_homed(
     die: &mut dyn Dice,
     share: Option<&str>,
 ) -> Option<Value> {
-    let location = places.site_town(
-        int(sd, "regionIndex") as i32,
-        sd.get("locationName").and_then(Value::as_str)?,
-    )?;
+    let location = places.site_town(int(sd, "regionIndex") as i32, sd.get("locationName").and_then(Value::as_str)?)?;
     let (mut p2, mut p3) = pc.declared();
     let (uid, symbol, person_home) = (pc.uid, pc.symbol.clone(), pc.person_home);
-    let (tables, active, level, last_npc, quest_name) =
-        (pc.tables, pc.active, pc.level, pc.last_npc, pc.quest_name);
-    let mut binder = Binder {
-        places,
-        dice: die,
-        tables,
-        level,
-        active_sites: active,
-        last_npc,
-        quest_name,
-    };
+    let (tables, active, level, last_npc, quest_name) = (pc.tables, pc.active, pc.level, pc.last_npc, pc.quest_name);
+    let mut binder = Binder { places, dice: die, tables, level, active_sites: active, last_npc, quest_name };
     let mut seek = pc.seek(&mut binder, share, None);
     let mut found = seek.search_town(&location, p2, p3).ok()?;
     if found.is_empty() && person_home && !(p2 == -1 && p3 == 1) {
@@ -497,18 +403,12 @@ fn fit_site_to_build(sd: &Value, places: &mut dyn Places, die: &mut dyn Dice) ->
     let region = int(sd, "regionIndex") as i32;
     let name = sd.get("locationName").and_then(Value::as_str)?;
     let rows = places.region(region)?.rows.len();
-    let index = (0..rows)
-        .rev()
-        .find(|&i| places.map_name(region, i).as_deref() == Some(name))?;
+    let index = (0..rows).rev().find(|&i| places.map_name(region, i).as_deref() == Some(name))?;
     if !places.location(region, index)?.has_dungeon {
         return None;
     }
     let (spawn, item) = places.dungeon_markers(int(sd, "mapId"));
-    let mut fresh = Site {
-        spawn_markers: spawn,
-        item_markers: item,
-        ..Site::default()
-    };
+    let mut fresh = Site { spawn_markers: spawn, item_markers: item, ..Site::default() };
     fresh.site_type = SITE_DUNGEON as i32;
     let probe = fresh.save_value(&[], int(sd, "questUID").max(0) as u64, &Symbol::new(""));
     let at = |v: &Value, k: &str| -> String {
@@ -516,14 +416,7 @@ fn fit_site_to_build(sd: &Value, places: &mut dyn Places, die: &mut dyn Dice) ->
             .and_then(Value::as_array)
             .into_iter()
             .flatten()
-            .map(|m| {
-                format!(
-                    "{},{},{}",
-                    int(m, "dungeonX"),
-                    int(m, "dungeonZ"),
-                    int(m, "markerID")
-                )
-            })
+            .map(|m| format!("{},{},{}", int(m, "dungeonX"), int(m, "dungeonZ"), int(m, "markerID")))
             .collect::<Vec<_>>()
             .join(";")
     };
@@ -533,14 +426,8 @@ fn fit_site_to_build(sd: &Value, places: &mut dyn Places, die: &mut dyn Dice) ->
         return None;
     }
     let mut with = sd.clone();
-    with["questSpawnMarkers"] = probe
-        .get("questSpawnMarkers")
-        .cloned()
-        .unwrap_or(Value::Null);
-    with["questItemMarkers"] = probe
-        .get("questItemMarkers")
-        .cloned()
-        .unwrap_or(Value::Null);
+    with["questSpawnMarkers"] = probe.get("questSpawnMarkers").cloned().unwrap_or(Value::Null);
+    with["questItemMarkers"] = probe.get("questItemMarkers").cloned().unwrap_or(Value::Null);
     let next = carry_assignments(sd, &with, false, die)?;
     Some(spread(
         &next,
@@ -590,10 +477,7 @@ pub(crate) fn keep_own_site(
     let Some(places) = world.places() else {
         return false;
     };
-    let held = sd
-        .get("unseated")
-        .filter(|u| u.is_object())
-        .map_or_else(|| sd.clone(), |u| spread(&sd, u));
+    let held = sd.get("unseated").filter(|u| u.is_object()).map_or_else(|| sd.clone(), |u| spread(&sd, u));
     if int(&held, "buildingKey") <= 0 || record_stands(places, &held) {
         return false;
     }
@@ -640,8 +524,7 @@ impl Machine {
     fn shared_copy_of(&self, qi: usize) -> Option<String> {
         let q = self.quests.get(qi)?;
         let id = q.share_id.clone()?;
-        (self.shared_names.contains(&q.name) && self.shared_candidate_named(&q.name) == Some(q.uid))
-            .then_some(id)
+        (self.shared_names.contains(&q.name) && self.shared_candidate_named(&q.name) == Some(q.uid)).then_some(id)
     }
 
     /// One Place's move; answers whether its record changed.
@@ -649,12 +532,7 @@ impl Machine {
         let share = self.shared_copy_of(qi);
         let active = self.all_active_quest_sites();
         let level = world.player_level();
-        let Machine {
-            quests,
-            tables,
-            last_npc,
-            ..
-        } = self;
+        let Machine { quests, tables, last_npc, .. } = self;
         let Some(q) = quests.get_mut(qi) else {
             return false;
         };
@@ -665,10 +543,10 @@ impl Machine {
         let Some(place) = q.resources[ri].place().cloned() else {
             return false;
         };
-        let person_home = q.resources.iter().any(|r| {
-            r.person()
-                .is_some_and(|p| p.home_place.as_ref().is_some_and(|h| h.name == symbol.name))
-        });
+        let person_home = q
+            .resources
+            .iter()
+            .any(|r| r.person().is_some_and(|p| p.home_place.as_ref().is_some_and(|h| h.name == symbol.name)));
         let others: Vec<Resource> = q
             .resources
             .iter()
@@ -690,12 +568,8 @@ impl Machine {
             quest_name: &quest_name,
         };
         let tag = match mv {
-            Move::Moved => share
-                .as_ref()
-                .map(|id| format!("{id}|reseat|{}", symbol.name)),
-            Move::Homed => share
-                .as_ref()
-                .map(|id| format!("{id}|homed|{}|{}", symbol.name, int(&sd, "buildingKey"))),
+            Move::Moved => share.as_ref().map(|id| format!("{id}|reseat|{}", symbol.name)),
+            Move::Homed => share.as_ref().map(|id| format!("{id}|homed|{}|{}", symbol.name, int(&sd, "buildingKey"))),
             Move::Fit => None,
         };
         let mut own_dice = None;
@@ -729,10 +603,7 @@ impl Machine {
             });
             if revealed {
                 let region = next.get("regionName").and_then(Value::as_str).unwrap_or("");
-                let location = next
-                    .get("locationName")
-                    .and_then(Value::as_str)
-                    .unwrap_or("");
+                let location = next.get("locationName").and_then(Value::as_str).unwrap_or("");
                 world.discover_named_location(region, location);
             }
         }
@@ -761,23 +632,13 @@ impl Machine {
         let Some(places) = world.places() else {
             return 0;
         };
-        if int(&sd, "siteType") != SITE_BUILDING
-            || int(&sd, "buildingKey") <= 0
-            || !record_stands(places, &sd)
-        {
+        if int(&sd, "siteType") != SITE_BUILDING || int(&sd, "buildingKey") <= 0 || !record_stands(places, &sd) {
             return 0;
         }
-        let Some(name) = sd
-            .get("locationName")
-            .and_then(Value::as_str)
-            .map(str::to_string)
-        else {
+        let Some(name) = sd.get("locationName").and_then(Value::as_str).map(str::to_string) else {
             return 0;
         };
-        if places
-            .site_town(int(&sd, "regionIndex") as i32, &name)
-            .is_none()
-        {
+        if places.site_town(int(&sd, "regionIndex") as i32, &name).is_none() {
             return 0;
         }
         let n = places.curate_site_markers(&mut sd);
@@ -810,12 +671,9 @@ impl Machine {
             .get("locationName")
             .and_then(Value::as_str)
             .and_then(|n| places.site_town(int(&sd, "regionIndex") as i32, n));
-        let Some(b) = town.filter(|_| key > 0).and_then(|_| {
-            places
-                .town_buildings(map)
-                .into_iter()
-                .find(|b| b.key == key)
-        }) else {
+        let Some(b) =
+            town.filter(|_| key > 0).and_then(|_| places.town_buildings(map).into_iter().find(|b| b.key == key))
+        else {
             return false;
         };
         if (17..=20).contains(&b.building_type) {
@@ -847,29 +705,17 @@ impl Machine {
             return false;
         };
         let rec = json!({ "mapId": qd.map_id, "layout": qd.layout });
-        if !p.is_questor
-            || qd.building_key <= 0
-            || record_stands(places, &rec)
-            || record_held_back(places, &rec)
-        {
+        if !p.is_questor || qd.building_key <= 0 || record_stands(places, &rec) || record_held_back(places, &rec) {
             return false;
         }
-        let Some(hi) = p
-            .home_place
-            .as_ref()
-            .and_then(|h| q.resource_index(&h.name))
-        else {
+        let Some(hi) = p.home_place.as_ref().and_then(|h| q.resource_index(&h.name)) else {
             return false;
         };
         let Some(hall) = site_of(q, hi) else {
             return false;
         };
         let region = int(&hall, "regionIndex") as i32;
-        let Some(name) = hall
-            .get("locationName")
-            .and_then(Value::as_str)
-            .map(str::to_string)
-        else {
+        let Some(name) = hall.get("locationName").and_then(Value::as_str).map(str::to_string) else {
             return false;
         };
         if places.site_town(region, &name).is_none() {
@@ -889,40 +735,24 @@ impl Machine {
                 && n.map_id == qd.map_id
         };
         let guild = places.has_guild_service(qd.faction_id);
-        let halls: Vec<&crate::bind::QuestorBuilding> = buildings
-            .iter()
-            .filter(|b| !guild || places.of_quest_guild(q.faction_id, b.faction_id))
-            .collect();
+        let halls: Vec<&crate::bind::QuestorBuilding> =
+            buildings.iter().filter(|b| !guild || places.of_quest_guild(q.faction_id, b.faction_id)).collect();
         let hall_name = hall.get("buildingName").and_then(Value::as_str);
         let to = buildings
             .iter()
             .find(|b| b.building_key == qd.building_key && b.npcs.iter().any(ownself))
             .or_else(|| {
-                buildings.iter().find(|b| {
-                    b.is_named_building
-                        && Some(b.building_name.as_str()) == hall_name
-                        && !b.npcs.is_empty()
-                })
-            })
-            .or_else(|| {
-                halls
+                buildings
                     .iter()
-                    .copied()
-                    .find(|b| b.is_named_building && b.npcs.iter().any(same_look))
+                    .find(|b| b.is_named_building && Some(b.building_name.as_str()) == hall_name && !b.npcs.is_empty())
             })
+            .or_else(|| halls.iter().copied().find(|b| b.is_named_building && b.npcs.iter().any(same_look)))
             .or_else(|| {
                 guild
                     .then(|| {
-                        halls
-                            .iter()
-                            .copied()
-                            .find(|b| b.npcs.iter().any(same_look))
-                            .or_else(|| {
-                                halls
-                                    .iter()
-                                    .copied()
-                                    .find(|b| b.npcs.iter().any(|n| n.faction_id == qd.faction_id))
-                            })
+                        halls.iter().copied().find(|b| b.npcs.iter().any(same_look)).or_else(|| {
+                            halls.iter().copied().find(|b| b.npcs.iter().any(|n| n.faction_id == qd.faction_id))
+                        })
                     })
                     .flatten()
             });
@@ -939,9 +769,7 @@ impl Machine {
             return false;
         };
         npc.extra.remove("isChild");
-        npc.layout = places
-            .layout_stamp(qd.map_id)
-            .filter(|s| !s.is_empty() && s != "classic");
+        npc.layout = places.layout_stamp(qd.map_id).filter(|s| !s.is_empty() && s != "classic");
         let mut new_hall = None;
         if int(&hall, "siteType") == SITE_BUILDING {
             let mut site = without(&hall, "unseated");
@@ -969,9 +797,7 @@ impl Machine {
         let n = self.quests[qi].resources.len();
         if pass != Pass::Wild {
             for ri in 0..n {
-                if self.quests[qi].resources[ri].person().is_none()
-                    || !self.reseat_moved_questor(qi, ri, world)
-                {
+                if self.quests[qi].resources[ri].person().is_none() || !self.reseat_moved_questor(qi, ri, world) {
                     continue;
                 }
                 moved += 1;
@@ -980,9 +806,7 @@ impl Machine {
                     .person()
                     .and_then(|p| p.home_place.as_ref())
                     .and_then(|h| q.resource_index(&h.name));
-                if let Some(hi) =
-                    hall.filter(|&hi| q.resources[hi].place().is_some_and(|p| p.site.is_some()))
-                {
+                if let Some(hi) = hall.filter(|&hi| q.resources[hi].place().is_some_and(|p| p.site.is_some())) {
                     Self::follow_site(q, hi);
                 }
             }
@@ -998,11 +822,7 @@ impl Machine {
                         .places()
                         .ok()
                         .filter(|t| !place.name.is_empty() && t.has_value(&place.name))
-                        .and_then(|t| {
-                            t.value("p2", &place.name)
-                                .ok()
-                                .and_then(|v| parse_int(Some(v)).ok())
-                        })
+                        .and_then(|t| t.value("p2", &place.name).ok().and_then(|v| parse_int(Some(v)).ok()))
                         .map_or(place.p2, i64::from);
                     declared >= 0
                 };

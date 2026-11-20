@@ -16,9 +16,7 @@ pub(crate) use compile;
 
 /// A JS pattern as a `regex` one. The patterns are the crate's own literals, so a bad one is a bug the tests meet.
 pub(crate) fn build(pattern: &str) -> Regex {
-    let ascii = pattern
-        .replace(r"\w", "[0-9A-Za-z_]")
-        .replace(r"\d", "[0-9]");
+    let ascii = pattern.replace(r"\w", "[0-9A-Za-z_]").replace(r"\d", "[0-9]");
     Regex::new(&ascii).unwrap_or_else(|e| unreachable!("quest pattern {pattern}: {e}"))
 }
 
@@ -29,10 +27,7 @@ pub(crate) fn match_first<'h>(line: &'h str, patterns: &[&Regex]) -> Option<Capt
     for p in patterns {
         if let Some(c) = p.captures(line) {
             let at = c.get(0).map_or(usize::MAX, |m| m.start());
-            if best
-                .as_ref()
-                .is_none_or(|b| at < b.get(0).map_or(usize::MAX, |m| m.start()))
-            {
+            if best.as_ref().is_none_or(|b| at < b.get(0).map_or(usize::MAX, |m| m.start())) {
                 best = Some(c);
             }
         }

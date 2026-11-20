@@ -4,9 +4,7 @@
 
 use std::path::Path;
 
-use dfo_quest::bind::{
-    self, Faction, Inside, Location, NpcData, Places, Region, RegionRow, TownBuilding,
-};
+use dfo_quest::bind::{self, Faction, Inside, Location, NpcData, Places, Region, RegionRow, TownBuilding};
 use dfo_quest::machine::IndividualSetup;
 use dfo_quest::resource::Marker;
 use dfo_quest::{Dice, Machine, QuestTables, World};
@@ -59,24 +57,14 @@ impl Places for Skyrim {
         Some((1569.0, -430.0))
     }
     fn player_inside(&self) -> Inside {
-        Inside::Building {
-            key: HALL,
-            building_type: 11,
-            faction_id: 41,
-            name: "The Fighters Guild".into(),
-        }
+        Inside::Building { key: HALL, building_type: 11, faction_id: 41, name: "The Fighters Guild".into() }
     }
     fn nearby_quests(&self) -> bool {
         true
     }
     fn region(&self, r: i32) -> Option<Region> {
         let row = |map_id, location_type, dungeon_type, x, y| {
-            Some(RegionRow {
-                map_id,
-                location_type,
-                dungeon_type,
-                pixel: Some((x, y)),
-            })
+            Some(RegionRow { map_id, location_type, dungeon_type, pixel: Some((x, y)) })
         };
         (r == SKYRIM).then(|| Region {
             name: "Skyrim".into(),
@@ -116,20 +104,13 @@ impl Places for Skyrim {
             spawn,
             item,
         };
-        vec![
-            b(TAVERN, 15, 1, 1),
-            b(HOUSE, 17, 1, 0),
-            b(BARE_HOUSE, 17, 0, 0),
-        ]
+        vec![b(TAVERN, 15, 1, 1), b(HOUSE, 17, 1, 0), b(BARE_HOUSE, 17, 0, 0)]
     }
     fn building_markers(&self, _: i64, key: i64) -> (Vec<[f64; 3]>, Vec<[f64; 3]>) {
         (vec![[key as f64, 0.0, 1.0]], Vec::new())
     }
     fn dungeon_markers(&self, map_id: i64) -> (Vec<Marker>, Vec<Marker>) {
-        let m = Marker {
-            marker_id: map_id,
-            ..Marker::default()
-        };
+        let m = Marker { marker_id: map_id, ..Marker::default() };
         (vec![m], Vec::new())
     }
     fn dungeon_barred(&self, map_id: i64) -> bool {
@@ -148,12 +129,7 @@ impl Places for Skyrim {
         format!("N{seed}")
     }
     fn faction(&self, id: i32) -> Option<Faction> {
-        let f = |faction_type, name: &str| Faction {
-            id,
-            faction_type,
-            name: name.into(),
-            ..Faction::default()
-        };
+        let f = |faction_type, name: &str| Faction { id, faction_type, name: name.into(), ..Faction::default() };
         match id {
             41 => Some(f(2, "The Fighters Guild")),
             242 => Some(f(2, "Nobles")),
@@ -207,52 +183,26 @@ fn a_quest_binds_to_a_town_and_a_dungeon_past_the_bay() {
     machine.set_last_npc_clicked(Some(clicked()));
     let mut world = Bound(Skyrim);
     let lines: Vec<String> = SCRIPT.lines().map(str::to_string).collect();
-    let quest = machine
-        .parse(&lines, 41, &mut world, Box::new(Half))
-        .expect("parse");
+    let quest = machine.parse(&lines, 41, &mut world, Box::new(Half)).expect("parse");
 
     // the questor is the clicked NPC, its hall where the player stands
-    let giver = quest
-        .resource("giver")
-        .and_then(|r| r.person())
-        .expect("giver");
+    let giver = quest.resource("giver").and_then(|r| r.person()).expect("giver");
     assert!(giver.is_questor);
-    assert_eq!(
-        (giver.faction_id, giver.name_seed, giver.gender),
-        (Some(41), 77, 1)
-    );
+    assert_eq!((giver.faction_id, giver.name_seed, giver.gender), (Some(41), 77, 1));
     assert_eq!(giver.display_name, "N77");
-    let hall = quest
-        .resource("giver_home")
-        .and_then(|r| r.place())
-        .expect("hall");
+    let hall = quest.resource("giver_home").and_then(|r| r.place()).expect("hall");
     let hall_site = hall.site.as_ref().expect("hall site");
-    assert_eq!(
-        (hall_site.site_type, hall_site.building_key),
-        (bind::SITE_BUILDING, HALL)
-    );
+    assert_eq!((hall_site.site_type, hall_site.building_key), (bind::SITE_BUILDING, HALL));
     assert!(bind::is_player_here(hall_site, &Skyrim));
 
     // a noble's palace stands nowhere here: Person.cs's fallback, a house with a marker, named by its family
-    let friend = quest
-        .resource("friend")
-        .and_then(|r| r.person())
-        .expect("friend");
-    assert_eq!(
-        (friend.faction_id, friend.race, friend.gender),
-        (Some(242), 3, 1)
-    );
+    let friend = quest.resource("friend").and_then(|r| r.person()).expect("friend");
+    assert_eq!((friend.faction_id, friend.race, friend.gender), (Some(242), 3, 1));
     assert_eq!(friend.display_name, "N500");
-    let home = quest
-        .resource("friend_home")
-        .and_then(|r| r.place())
-        .expect("home");
+    let home = quest.resource("friend_home").and_then(|r| r.place()).expect("home");
     let home_site = home.site.as_ref().expect("home site");
     assert_eq!(home_site.building_key, HOUSE);
-    assert_eq!(
-        home_site.building_name.as_deref(),
-        Some("The Stormcloak Residence")
-    );
+    assert_eq!(home_site.building_name.as_deref(), Some("The Stormcloak Residence"));
 
     // the tavern, its marker read once it was chosen
     let inn = quest.resource("inn").and_then(|r| r.place()).expect("inn");
@@ -263,27 +213,13 @@ fn a_quest_binds_to_a_town_and_a_dungeon_past_the_bay() {
     assert_eq!(inn_site.world_pixel, Some((1569.0, -430.0)));
 
     // the remote dungeon: the main story's is never drawn, the site keeps its pixel past the Bay
-    let dung = quest
-        .resource("dung")
-        .and_then(|r| r.place())
-        .expect("dungeon");
+    let dung = quest.resource("dung").and_then(|r| r.place()).expect("dungeon");
     let dung_site = dung.site.as_ref().expect("dungeon site");
-    assert_eq!(
-        (dung_site.site_type, dung_site.map_id),
-        (bind::SITE_DUNGEON, DUNGEON)
-    );
+    assert_eq!((dung_site.site_type, dung_site.map_id), (bind::SITE_DUNGEON, DUNGEON));
     assert_eq!(dung_site.world_pixel, Some((1570.0, -431.0)));
+    assert_eq!(bind::place_macro(dung, 4, &Skyrim), Some(Some("Skyrim".to_string())));
     assert_eq!(
-        bind::place_macro(dung, 4, &Skyrim),
-        Some(Some("Skyrim".to_string()))
-    );
-    assert_eq!(
-        bind::person_macro(
-            &quest,
-            quest.resource("friend").expect("friend"),
-            3,
-            &Skyrim
-        ),
+        bind::person_macro(&quest, quest.resource("friend").expect("friend"), 3, &Skyrim),
         Some(Some("Solitude".to_string()))
     );
 
@@ -297,10 +233,7 @@ fn a_quest_binds_to_a_town_and_a_dungeon_past_the_bay() {
     assert_eq!(linked.len(), 1);
     assert_eq!((linked[0].0, linked[0].1.name.as_str()), (uid, "inn"));
     assert_eq!(machine.active_faction_persons(242).len(), 1);
-    assert_eq!(
-        machine.setup_individual_static_npc(242, false),
-        IndividualSetup::NotIndividual
-    );
+    assert_eq!(machine.setup_individual_static_npc(242, false), IndividualSetup::NotIndividual);
     assert_eq!(
         machine.setup_individual_static_npc(242, true),
         IndividualSetup::Home(Some((uid, "friend".to_string())))
@@ -308,10 +241,7 @@ fn a_quest_binds_to_a_town_and_a_dungeon_past_the_bay() {
     let (q, r) = machine.last_npc_clicked_questor_of().expect("the questor");
     assert_eq!((q, r.symbol.name.as_str()), (uid, "giver"));
     machine.set_last_npc_clicked(Some(clicked()));
-    let giver = machine
-        .quest(uid)
-        .and_then(|q| q.resource("giver"))
-        .expect("giver");
+    let giver = machine.quest(uid).and_then(|q| q.resource("giver")).expect("giver");
     assert!(giver.player_clicked);
 }
 
@@ -321,12 +251,7 @@ fn no_places_bound_leaves_the_quest_headless() {
     let tables = QuestTables::from_dir(&root.join("vendor/dfu-quests/Tables")).expect("tables");
     let mut machine = Machine::new(tables, Box::new(|_| Box::new(Half)));
     let lines: Vec<String> = SCRIPT.lines().map(str::to_string).collect();
-    let quest = machine
-        .parse(&lines, 0, &mut dfo_quest::Headless, Box::new(Half))
-        .expect("parse");
+    let quest = machine.parse(&lines, 0, &mut dfo_quest::Headless, Box::new(Half)).expect("parse");
     assert!(quest.resource("giver_home").is_none());
-    assert!(quest
-        .resource("inn")
-        .and_then(|r| r.place())
-        .is_some_and(|p| p.site.is_none()));
+    assert!(quest.resource("inn").and_then(|r| r.place()).is_some_and(|p| p.site.is_none()));
 }

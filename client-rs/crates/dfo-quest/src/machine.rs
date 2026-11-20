@@ -17,8 +17,8 @@ pub const SECONDS_PER_WEEK: f64 = 604_800.0;
 
 /// The main story's quests: an error in one never removes it.
 pub const PROTECTED_QUESTS: [&str; 12] = [
-    "S0000999", "S0000977", "_BRISIEN", "_STARTIB", "_STARTSK", "_STARTMW", "_STARTIC", "_STARTBM",
-    "_STARTEL", "_STARTVW", "_STARTSU", "_STARTHD",
+    "S0000999", "S0000977", "_BRISIEN", "_STARTIB", "_STARTSK", "_STARTMW", "_STARTIC", "_STARTBM", "_STARTEL",
+    "_STARTVW", "_STARTSU", "_STARTHD",
 ];
 
 /// Makes the dice of a quest the machine starts on its own (`start quest`, `run quest`), by the quest's name.
@@ -76,10 +76,7 @@ pub struct Machine {
 
 impl std::fmt::Debug for Machine {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Machine")
-            .field("quests", &self.quests)
-            .field("beat", &self.beat)
-            .finish_non_exhaustive()
+        f.debug_struct("Machine").field("quests", &self.quests).field("beat", &self.beat).finish_non_exhaustive()
     }
 }
 
@@ -130,11 +127,7 @@ impl Host for Others<'_> {
         let lines = world.quest_source(name)?;
         let dice = (self.new_dice)(name);
         let active = active_sites(self.before.iter().chain(self.after.iter()));
-        let seat = Seat {
-            active_sites: &active,
-            last_npc: self.last_npc,
-            headless: false,
-        };
+        let seat = Seat { active_sites: &active, last_npc: self.last_npc, headless: false };
         match parser::parse_seated(&lines, 0, self.tables, world, dice, self.next_uid, seat) {
             Ok(quest) => {
                 let uid = quest.uid;
@@ -160,29 +153,20 @@ impl Host for Others<'_> {
     fn tombstone(&mut self, uid: u64, world: &mut dyn World) {
         // The quest's own `run quest` children end with it, down every level (NoHost cannot reach them).
         let mut children = Vec::new();
-        if let Some(q) = self
-            .before
-            .iter_mut()
-            .chain(self.after.iter_mut())
-            .chain(self.to_invoke.iter_mut())
-            .find(|q| q.uid == uid)
+        if let Some(q) =
+            self.before.iter_mut().chain(self.after.iter_mut()).chain(self.to_invoke.iter_mut()).find(|q| q.uid == uid)
         {
-            children.extend(q.tasks.iter().flat_map(|t| &t.actions).filter_map(
-                |a| match &a.kind {
-                    Kind::RunQuest(r) if r.live => r.quest_uid,
-                    _ => None,
-                },
-            ));
+            children.extend(q.tasks.iter().flat_map(|t| &t.actions).filter_map(|a| match &a.kind {
+                Kind::RunQuest(r) if r.live => r.quest_uid,
+                _ => None,
+            }));
             if !q.tombstoned {
                 self.ended.push(uid);
             }
             tombstone(q, &mut NoHost, world);
         }
         for child in children {
-            if self
-                .quest_outcome(child)
-                .is_some_and(|(complete, _)| !complete)
-            {
+            if self.quest_outcome(child).is_some_and(|(complete, _)| !complete) {
                 self.tombstone(child, world);
             }
         }
@@ -192,18 +176,12 @@ impl Host for Others<'_> {
 /// `tombstoneQuest`: the quest's items, actions and site links go, then the quest itself.
 fn tombstone(q: &mut Quest, host: &mut dyn Host, world: &mut dyn World) {
     for r in &q.resources {
-        if r.item()
-            .is_some_and(|i| i.quest_linked && !i.made_permanent)
-        {
+        if r.item().is_some_and(|i| i.quest_linked && !i.made_permanent) {
             world.remove_item_from_player(q.uid, &r.symbol.name);
         }
     }
     let mut globals = Globals::default();
-    let mut ctx = Ctx {
-        world,
-        globals: &mut globals,
-        host,
-    };
+    let mut ctx = Ctx { world, globals: &mut globals, host };
     for t in &mut q.tasks {
         for a in &mut t.actions {
             a.dispose(&mut ctx);
@@ -251,20 +229,8 @@ impl Machine {
         dice: Box<dyn Dice>,
     ) -> QResult<Quest> {
         let active = active_sites(self.quests.iter());
-        let seat = Seat {
-            active_sites: &active,
-            last_npc: self.last_npc.as_ref(),
-            headless: false,
-        };
-        parser::parse_seated(
-            lines,
-            faction_id,
-            &self.tables,
-            world,
-            dice,
-            &mut self.next_uid,
-            seat,
-        )
+        let seat = Seat { active_sites: &active, last_npc: self.last_npc.as_ref(), headless: false };
+        parser::parse_seated(lines, faction_id, &self.tables, world, dice, &mut self.next_uid, seat)
     }
 
     /// Starts a parsed quest now (`startQuestImmediate`); a uid already running is refused.
@@ -306,11 +272,7 @@ impl Machine {
     fn adopt_linked_dungeon_size(&self, quest: &mut Quest) {
         let port = |s: i32| s == 3 || s == 4;
         for r in &quest.resources {
-            let Some(map_id) = r
-                .place()
-                .and_then(|p| p.site.as_ref())
-                .filter(|s| s.site_type == 2)
-                .map(|s| s.map_id)
+            let Some(map_id) = r.place().and_then(|p| p.site.as_ref()).filter(|s| s.site_type == 2).map(|s| s.map_id)
             else {
                 continue;
             };
@@ -320,10 +282,7 @@ impl Machine {
             let Some(held) = self.quest(other).map(|q| q.smaller_dungeons_state) else {
                 continue;
             };
-            if other == quest.uid
-                || !(1..=4).contains(&held)
-                || held == quest.smaller_dungeons_state
-            {
+            if other == quest.uid || !(1..=4).contains(&held) || held == quest.smaller_dungeons_state {
                 continue;
             }
             if port(held) || port(quest.smaller_dungeons_state) {
@@ -364,12 +323,7 @@ impl Machine {
     }
 
     /// Runs `f` on one quest with the rest of the machine as its host.
-    fn with_quest<R>(
-        &mut self,
-        index: usize,
-        world: &mut dyn World,
-        f: impl FnOnce(&mut Quest, &mut Ctx) -> R,
-    ) -> R {
+    fn with_quest<R>(&mut self, index: usize, world: &mut dyn World, f: impl FnOnce(&mut Quest, &mut Ctx) -> R) -> R {
         let mut ended = Vec::new();
         let (shared_copy, reward_shares) = self.share_standing(index, world);
         let Machine {
@@ -402,11 +356,7 @@ impl Machine {
             reward_shares,
             questlines: questlines.as_mut(),
         };
-        let mut ctx = Ctx {
-            world,
-            globals,
-            host: &mut others,
-        };
+        let mut ctx = Ctx { world, globals, host: &mut others };
         let result = f(&mut quest[0], &mut ctx);
         for uid in ended {
             self.note_ended(uid, world);
@@ -418,10 +368,7 @@ impl Machine {
     /// or failed ones removed. Answers the quests removed.
     pub fn tick(&mut self, world: &mut dyn World) -> Vec<Quest> {
         self.beat += 1;
-        if self
-            .beat
-            .is_multiple_of(crate::lifecycle::SPINE_CHECK_TICKS)
-        {
+        if self.beat.is_multiple_of(crate::lifecycle::SPINE_CHECK_TICKS) {
             self.keep_spine(world);
             self.keep_starts(world);
             for q in &mut self.quests {
@@ -458,10 +405,7 @@ impl Machine {
         for uid in tomb {
             self.tombstone_quest(uid, world);
         }
-        remove
-            .into_iter()
-            .filter_map(|uid| self.remove_quest(uid, world))
-            .collect()
+        remove.into_iter().filter_map(|uid| self.remove_quest(uid, world)).collect()
     }
 
     /// Ends a quest now (`tombstoneQuest`).
@@ -487,11 +431,7 @@ impl Machine {
             self.note_ended(uid, world);
         }
         self.with_quest(i, world, |q, ctx| tombstone(q, ctx.host, ctx.world));
-        let name = self
-            .quests
-            .get(i)
-            .map(|q| q.name.to_uppercase())
-            .unwrap_or_default();
+        let name = self.quests.get(i).map(|q| q.name.to_uppercase()).unwrap_or_default();
         if let (Some(layer), Some(q)) = (self.questlines.as_mut(), self.quests.get(i)) {
             layer.dropped(q, world);
         }
@@ -528,14 +468,7 @@ impl Machine {
     }
 
     /// A prompt's answer (see [`World::show_prompt`]): 1 yes, 0 no, or the button pressed.
-    pub fn answer_prompt(
-        &mut self,
-        uid: u64,
-        task: &str,
-        index: usize,
-        button: i32,
-        world: &mut dyn World,
-    ) {
+    pub fn answer_prompt(&mut self, uid: u64, task: &str, index: usize, button: i32, world: &mut dyn World) {
         if let Some(i) = self.quests.iter().position(|q| q.uid == uid) {
             self.with_quest(i, world, |q, ctx| q.answer_prompt(task, index, button, ctx));
         }
@@ -551,14 +484,7 @@ impl Machine {
 
     /// The questlines' `ask` answered (see [`World::show_choice`]): the index among the choices shown, `None` closed
     /// with no pick (asked again later).
-    pub fn answer_choice(
-        &mut self,
-        uid: u64,
-        task: &str,
-        index: usize,
-        pick: Option<usize>,
-        world: &mut dyn World,
-    ) {
+    pub fn answer_choice(&mut self, uid: u64, task: &str, index: usize, pick: Option<usize>, world: &mut dyn World) {
         if let Some(i) = self.quests.iter().position(|q| q.uid == uid) {
             self.with_quest(i, world, |q, ctx| q.answer_choice(task, index, pick, ctx));
         }
@@ -566,12 +492,7 @@ impl Machine {
 
     /// The player readied a spell (`Some`) or cast it (`None`): `cast ... do` conditions watch for it.
     pub fn ready_spell(&mut self, spell: Option<&ReadySpell>) {
-        for a in self
-            .quests
-            .iter_mut()
-            .flat_map(|q| q.tasks.iter_mut())
-            .flat_map(|t| t.actions.iter_mut())
-        {
+        for a in self.quests.iter_mut().flat_map(|q| q.tasks.iter_mut()).flat_map(|t| t.actions.iter_mut()) {
             a.ready_spell(spell);
         }
     }
@@ -586,10 +507,7 @@ pub(crate) fn push_once(list: &mut Vec<String>, name: &str) {
 
 /// `oweStart`: one start owed by name, once, to the bound. Answers whether it was added.
 pub(crate) fn owe_start(owed: &mut Vec<(String, i32)>, name: &str, faction_id: i32) -> bool {
-    if name.is_empty()
-        || owed.len() >= crate::lifecycle::STARTS_OWED_MAX
-        || owed.iter().any(|(n, _)| n == name)
-    {
+    if name.is_empty() || owed.len() >= crate::lifecycle::STARTS_OWED_MAX || owed.iter().any(|(n, _)| n == name) {
         return false;
     }
     owed.push((name.to_string(), faction_id));
@@ -613,10 +531,7 @@ fn active_sites<'q>(quests: impl Iterator<Item = &'q Quest>) -> Vec<SiteKey> {
 
 /// `isNPCDataEqual`: the four fields a click is matched on.
 fn same_npc(a: &NpcData, b: &NpcData) -> bool {
-    a.hash == b.hash
-        && a.map_id == b.map_id
-        && a.name_seed == b.name_seed
-        && a.building_key == b.building_key
+    a.hash == b.hash && a.map_id == b.map_id && a.name_seed == b.name_seed && a.building_key == b.building_key
 }
 
 /// What a layout builder does with an individual NPC it stands (`setupIndividualStaticNPC`).
@@ -703,23 +618,14 @@ impl Machine {
         self.quests.iter().filter(|q| !q.complete).find_map(|q| {
             q.resources
                 .iter()
-                .find(|r| {
-                    r.person()
-                        .is_some_and(|p| p.is_questor && same_npc(&p.questor_data, &clicked))
-                })
+                .find(|r| r.person().is_some_and(|p| p.is_questor && same_npc(&p.questor_data, &clicked)))
                 .map(|r| (q.uid, r))
         })
     }
 
     /// `getSiteLinks`: the quests' Places linked at a site, as (quest uid, Place). A building key or magic number of 0
     /// matches any.
-    pub fn site_links(
-        &self,
-        site_type: i32,
-        map_id: i64,
-        building_key: i64,
-        magic: i64,
-    ) -> Vec<(u64, &Symbol)> {
+    pub fn site_links(&self, site_type: i32, map_id: i64, building_key: i64, magic: i64) -> Vec<(u64, &Symbol)> {
         self.quests
             .iter()
             .flat_map(|q| q.site_links.iter().map(move |l| (q.uid, l)))
@@ -752,9 +658,7 @@ impl Machine {
         if residences_only && !(17..=22).contains(&building_type) {
             return false;
         }
-        self.all_active_quest_sites()
-            .iter()
-            .any(|s| s.building_key == building_key && s.map_id == map_id)
+        self.all_active_quest_sites().iter().any(|s| s.building_key == building_key && s.map_id == map_id)
     }
 
     /// `activeFactionPersons`: the Persons of a faction in the incomplete quests, as (quest uid, Person).
@@ -763,20 +667,13 @@ impl Machine {
             .iter()
             .filter(|q| !q.complete && q.shelved_at.is_none())
             .flat_map(|q| q.resources.iter().map(move |r| (q.uid, r)))
-            .filter(|(_, r)| {
-                r.person()
-                    .is_some_and(|p| p.faction_id.unwrap_or(0) == faction_id)
-            })
+            .filter(|(_, r)| r.person().is_some_and(|p| p.faction_id.unwrap_or(0) == faction_id))
             .collect()
     }
 
     /// `isIndividualQuestNPCAtSiteLink`: an individual of the faction is placed away from home at a linked site.
     /// `is_individual` is the world's answer for the faction (its record is an Individual).
-    pub fn is_individual_quest_npc_at_site_link(
-        &self,
-        faction_id: i32,
-        is_individual: bool,
-    ) -> bool {
+    pub fn is_individual_quest_npc_at_site_link(&self, faction_id: i32, is_individual: bool) -> bool {
         if !is_individual {
             return false;
         }
@@ -794,8 +691,7 @@ impl Machine {
                     let Some(p) = q.resource(&target.name).and_then(Resource::person) else {
                         continue;
                     };
-                    if p.is_individual && !p.individual_at_home && p.faction_id == Some(faction_id)
-                    {
+                    if p.is_individual && !p.individual_at_home && p.faction_id == Some(faction_id) {
                         return true;
                     }
                 }
@@ -805,11 +701,7 @@ impl Machine {
     }
 
     /// `setupIndividualStaticNPC`: what a layout builder does with an individual NPC of `faction_id` it stands.
-    pub fn setup_individual_static_npc(
-        &self,
-        faction_id: i32,
-        is_individual: bool,
-    ) -> IndividualSetup {
+    pub fn setup_individual_static_npc(&self, faction_id: i32, is_individual: bool) -> IndividualSetup {
         if !is_individual {
             return IndividualSetup::NotIndividual;
         }
@@ -817,9 +709,7 @@ impl Machine {
             return IndividualSetup::PlacedElsewhere;
         }
         IndividualSetup::Home(
-            self.active_faction_persons(faction_id)
-                .first()
-                .map(|(uid, r)| (*uid, r.symbol.name.clone())),
+            self.active_faction_persons(faction_id).first().map(|(uid, r)| (*uid, r.symbol.name.clone())),
         )
     }
 }

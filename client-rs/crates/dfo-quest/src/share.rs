@@ -24,23 +24,13 @@ pub const QUEST_SHARE_MAX_BYTES: usize = QUEST_FRAME_MAX - 512;
 pub const QUEST_NAME_MAX: usize = 80;
 pub use crate::questlines::state::QL_STAMP;
 /// The actions a copy runs again when they turned complete in a partner's envelope (`REPLAYABLE_ONE_TIME_ACTIONS`).
-pub const REPLAYABLE_ONE_TIME_ACTIONS: [&str; 5] = [
-    "TeleportPc",
-    "GivePc",
-    "TrainPc",
-    "GetItem",
-    "RevealLocation",
-];
+pub const REPLAYABLE_ONE_TIME_ACTIONS: [&str; 5] = ["TeleportPc", "GivePc", "TrainPc", "GetItem", "RevealLocation"];
 /// The two guild quests online waits on a standing for (`ONLINE_REPUTE_GATES`).
 pub const ONLINE_REPUTE_GATES: [(&str, i32); 2] = [("N0B10Y03", 10), ("N0B20Y02", 20)];
 
 /// The four guilds a guild quest's list row can name (`GUILDS`): name, guild group, faction.
-const GUILDS: [(&str, i32, i32); 4] = [
-    ("FightersGuild", 11, 41),
-    ("MagesGuild", 10, 40),
-    ("ThievesGuild", 4, 42),
-    ("DarkBrotherhood", 3, 108),
-];
+const GUILDS: [(&str, i32, i32); 4] =
+    [("FightersGuild", 11, 41), ("MagesGuild", 10, 40), ("ThievesGuild", 4, 42), ("DarkBrotherhood", 3, 108)];
 
 /// Which list holds a quest (`findQuestMeta`'s `scope`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -72,25 +62,18 @@ pub fn repute_gated(pool: Vec<String>, rep: i32, online: bool) -> Vec<String> {
     if !online {
         return pool;
     }
-    pool.into_iter()
-        .filter(|n| online_repute_gate(n).is_none_or(|need| rep >= need))
-        .collect()
+    pool.into_iter().filter(|n| online_repute_gate(n).is_none_or(|need| rep >= need)).collect()
 }
 
 /// The standing a gated quest waits on online, `None` for a quest with no gate.
 pub fn online_repute_gate(name: &str) -> Option<i32> {
-    ONLINE_REPUTE_GATES
-        .iter()
-        .find(|(n, _)| *n == name)
-        .map(|(_, r)| *r)
+    ONLINE_REPUTE_GATES.iter().find(|(n, _)| *n == name).map(|(_, r)| *r)
 }
 
 /// `isMainQuestName`: the main story's quests and the starts, never shared.
 pub fn is_main_quest_name(name: &str) -> bool {
     let up = name.to_uppercase();
-    name.starts_with("S0000")
-        || name == "_BRISIEN"
-        || crate::machine::PROTECTED_QUESTS[3..].contains(&up.as_str())
+    name.starts_with("S0000") || name == "_BRISIEN" || crate::machine::PROTECTED_QUESTS[3..].contains(&up.as_str())
 }
 
 // ---- JSON helpers: the JS's own reading of a value ----
@@ -102,10 +85,8 @@ fn canon(v: &Value) -> String {
         Value::Object(o) => {
             let mut keys: Vec<&String> = o.keys().collect();
             keys.sort();
-            let fields: Vec<String> = keys
-                .into_iter()
-                .map(|k| format!("{}:{}", Value::String(k.clone()), canon(&o[k])))
-                .collect();
+            let fields: Vec<String> =
+                keys.into_iter().map(|k| format!("{}:{}", Value::String(k.clone()), canon(&o[k]))).collect();
             format!("{{{}}}", fields.join(","))
         }
         Value::Number(n) => match n.as_f64() {
@@ -141,8 +122,7 @@ fn is_finite(v: Option<&Value>) -> bool {
     v.is_some_and(Value::is_number)
 }
 fn is_count(v: Option<&Value>) -> bool {
-    v.and_then(Value::as_f64)
-        .is_some_and(|f| f.fract() == 0.0 && (0.0..=9_007_199_254_740_991.0).contains(&f))
+    v.and_then(Value::as_f64).is_some_and(|f| f.fract() == 0.0 && (0.0..=9_007_199_254_740_991.0).contains(&f))
 }
 fn is_bool(v: Option<&Value>) -> bool {
     v.is_some_and(Value::is_boolean)
@@ -169,13 +149,10 @@ fn progress_law(kind: &str, key: &str) -> Option<Check> {
         ("PcAt" | "DroppedItemAtPlace", "textShown") => |v, _| is_bool(v),
         ("CreateFoe", "lastSpawnTime") => |v, _| is_finite(v),
         ("CreateFoe", "spawnCounter") => |v, _| is_count(v),
-        ("CreateFoe", "msgMessageID") => {
-            |v, own| js_eq(v, own) || v.and_then(Value::as_f64) == Some(-1.0)
+        ("CreateFoe", "msgMessageID") => |v, own| js_eq(v, own) || v.and_then(Value::as_f64) == Some(-1.0),
+        ("WhenPcEntersExits", "currentLocationType" | "previousLocationType") => {
+            |v, _| v.and_then(Value::as_f64).is_some_and(|f| f.fract() == 0.0 && (0.0..=65535.0).contains(&f))
         }
-        ("WhenPcEntersExits", "currentLocationType" | "previousLocationType") => |v, _| {
-            v.and_then(Value::as_f64)
-                .is_some_and(|f| f.fract() == 0.0 && (0.0..=65535.0).contains(&f))
-        },
         ("RunQuest", "questStarted") => |v, _| is_bool(v),
         ("RunQuest", "questUId") => |v, _| is_null(v) || is_count(v),
         _ => return None,
@@ -185,14 +162,8 @@ const PROGRESS_KEYS: [(&str, &[&str]); 6] = [
     ("PlaySound", &["lastTimePlayed"]),
     ("PcAt", &["textShown"]),
     ("DroppedItemAtPlace", &["textShown"]),
-    (
-        "CreateFoe",
-        &["lastSpawnTime", "spawnCounter", "msgMessageID"],
-    ),
-    (
-        "WhenPcEntersExits",
-        &["currentLocationType", "previousLocationType"],
-    ),
+    ("CreateFoe", &["lastSpawnTime", "spawnCounter", "msgMessageID"]),
+    ("WhenPcEntersExits", &["currentLocationType", "previousLocationType"]),
     ("RunQuest", &["questStarted", "questUId"]),
 ];
 
@@ -212,17 +183,11 @@ fn holder_law(kind: &str, key: &str) -> Option<Check> {
         _ => return None,
     })
 }
-const HOLDER_KEYS: [(&str, &[&str]); 3] = [
-    ("QlAct", &["from"]),
-    ("DailyFrom", &["guardAnchor", "guardAway"]),
-    ("CastSpellDo", &["classicEffects"]),
-];
+const HOLDER_KEYS: [(&str, &[&str]); 3] =
+    [("QlAct", &["from"]), ("DailyFrom", &["guardAnchor", "guardAway"]), ("CastSpellDo", &["classicEffects"])];
 
 fn keys_of<'a>(table: &[(&str, &'a [&'a str])], kind: &str) -> &'a [&'a str] {
-    table
-        .iter()
-        .find(|(k, _)| *k == kind)
-        .map_or(&[], |(_, v)| v)
+    table.iter().find(|(k, _)| *k == kind).map_or(&[], |(_, v)| v)
 }
 
 /// What a copy parsed by an earlier build writes otherwise: accepted, never taken (`legacy`).
@@ -246,14 +211,8 @@ pub fn shared_action_matches(own: &Value, incoming: &Value) -> bool {
     if !incoming.is_object()
         || incoming.get("type").and_then(Value::as_str) != Some(kind)
         || !is_bool(incoming.get("isComplete"))
-        || !js_eq(
-            incoming.get("isTriggerCondition"),
-            own.get("isTriggerCondition"),
-        )
-        || !js_eq(
-            incoming.get("isAlwaysOnTriggerCondition"),
-            own.get("isAlwaysOnTriggerCondition"),
-        )
+        || !js_eq(incoming.get("isTriggerCondition"), own.get("isTriggerCondition"))
+        || !js_eq(incoming.get("isAlwaysOnTriggerCondition"), own.get("isAlwaysOnTriggerCondition"))
     {
         return false;
     }
@@ -273,10 +232,7 @@ pub fn shared_action_matches(own: &Value, incoming: &Value) -> bool {
             continue;
         }
         if kind == "StartQuest" && key == "questName" && value.as_str() == Some("") {
-            let index = expected
-                .get("questIndex1")
-                .and_then(Value::as_i64)
-                .unwrap_or(0);
+            let index = expected.get("questIndex1").and_then(Value::as_i64).unwrap_or(0);
             if index > 0 && received.and_then(Value::as_str) == Some(&format!("S{index:07}")) {
                 continue;
             }
@@ -288,9 +244,7 @@ pub fn shared_action_matches(own: &Value, incoming: &Value) -> bool {
         {
             continue;
         }
-        let law = progress_law(kind, key)
-            .or_else(|| holder_law(kind, key))
-            .or_else(|| legacy_law(kind, key));
+        let law = progress_law(kind, key).or_else(|| holder_law(kind, key)).or_else(|| legacy_law(kind, key));
         if !law.is_some_and(|f| f(received, Some(value))) {
             return false;
         }
@@ -303,19 +257,13 @@ pub fn shared_action_matches(own: &Value, incoming: &Value) -> bool {
 pub fn take_local_actions(local: &Value, data: &Value, live: Option<&Value>) -> Value {
     let mut out = data.clone();
     let empty = Vec::new();
-    let tasks = data
-        .get("tasks")
-        .and_then(Value::as_array)
-        .unwrap_or(&empty);
+    let tasks = data.get("tasks").and_then(Value::as_array).unwrap_or(&empty);
     let new_tasks: Vec<Value> = tasks
         .iter()
         .enumerate()
         .map(|(i, task)| {
             let mut t = task.clone();
-            let actions = task
-                .get("actions")
-                .and_then(Value::as_array)
-                .unwrap_or(&empty);
+            let actions = task.get("actions").and_then(Value::as_array).unwrap_or(&empty);
             let new_actions: Vec<Value> = actions
                 .iter()
                 .enumerate()
@@ -345,14 +293,8 @@ pub fn take_local_actions(local: &Value, data: &Value, live: Option<&Value>) -> 
                         }
                     }
                     let mut a = own.as_object().cloned().unwrap_or_default();
-                    a.insert(
-                        "isComplete".into(),
-                        action.get("isComplete").cloned().unwrap_or(Value::Null),
-                    );
-                    a.insert(
-                        "actionSpecific".into(),
-                        specific.map_or(Value::Null, Value::Object),
-                    );
+                    a.insert("isComplete".into(), action.get("isComplete").cloned().unwrap_or(Value::Null));
+                    a.insert("actionSpecific".into(), specific.map_or(Value::Null, Value::Object));
                     Value::Object(a)
                 })
                 .collect();
@@ -375,10 +317,7 @@ fn minted_task_type(t: &str) -> bool {
 /// first thing that differs, or `None`.
 pub fn shape_mismatch(local: &Value, data: &Value) -> Option<&'static str> {
     let empty = Vec::new();
-    let ref_tasks = local
-        .get("tasks")
-        .and_then(Value::as_array)
-        .unwrap_or(&empty);
+    let ref_tasks = local.get("tasks").and_then(Value::as_array).unwrap_or(&empty);
     let Some(tasks) = data.get("tasks").and_then(Value::as_array) else {
         return Some("tasks");
     };
@@ -408,12 +347,7 @@ pub fn shape_mismatch(local: &Value, data: &Value) -> Option<&'static str> {
             {
                 return Some("task");
             }
-        } else if r
-            .get("symbol")
-            .and_then(|s| s.get("original"))
-            .and_then(Value::as_str)
-            != Some(original)
-        {
+        } else if r.get("symbol").and_then(|s| s.get("original")).and_then(Value::as_str) != Some(original) {
             return Some("task");
         }
         let name = inner_name(original);
@@ -428,31 +362,19 @@ pub fn shape_mismatch(local: &Value, data: &Value) -> Option<&'static str> {
         if acts.len() != ref_acts.len() {
             return Some("actions");
         }
-        if !ref_acts
-            .iter()
-            .zip(acts)
-            .all(|(o, a)| shared_action_matches(o, a))
-        {
+        if !ref_acts.iter().zip(acts).all(|(o, a)| shared_action_matches(o, a)) {
             return Some("action");
         }
     }
     let Some(res) = data.get("resources").and_then(Value::as_array) else {
         return Some("resources");
     };
-    let ref_res = local
-        .get("resources")
-        .and_then(Value::as_array)
-        .unwrap_or(&empty);
+    let ref_res = local.get("resources").and_then(Value::as_array).unwrap_or(&empty);
     let sym_of = |r: &Value| -> Option<String> {
-        r.get("symbol")
-            .and_then(|s| s.get("original"))
-            .and_then(Value::as_str)
-            .map(str::to_string)
+        r.get("symbol").and_then(|s| s.get("original")).and_then(Value::as_str).map(str::to_string)
     };
-    let want: Vec<(Option<String>, Option<&str>)> = ref_res
-        .iter()
-        .map(|r| (sym_of(r), r.get("type").and_then(Value::as_str)))
-        .collect();
+    let want: Vec<(Option<String>, Option<&str>)> =
+        ref_res.iter().map(|r| (sym_of(r), r.get("type").and_then(Value::as_str))).collect();
     let persons: Vec<String> = ref_res
         .iter()
         .filter(|r| r.get("type").and_then(Value::as_str) == Some("Person"))
@@ -475,18 +397,12 @@ pub fn shape_mismatch(local: &Value, data: &Value) -> Option<&'static str> {
             }
             continue;
         }
-        let home = sym
-            .strip_prefix('_')
-            .and_then(|s| s.strip_suffix("_home_"))
-            .filter(|s| !s.is_empty());
+        let home = sym.strip_prefix('_').and_then(|s| s.strip_suffix("_home_")).filter(|s| !s.is_empty());
         if !home.is_some_and(|h| rtype == Some("Place") && persons.iter().any(|p| p == h)) {
             return Some("resource");
         }
     }
-    if want
-        .iter()
-        .any(|(s, _)| !s.as_ref().is_some_and(|s| seen.contains(s)))
-    {
+    if want.iter().any(|(s, _)| !s.as_ref().is_some_and(|s| seen.contains(s))) {
         return Some("resources");
     }
     None
@@ -500,28 +416,15 @@ pub fn take_local_items(local: &Quest, data: &Value) -> Value {
             if r.get("type").and_then(Value::as_str) != Some("Item") {
                 continue;
             }
-            let Some(sym) = r
-                .get("symbol")
-                .and_then(|s| s.get("original"))
-                .and_then(Value::as_str)
-            else {
+            let Some(sym) = r.get("symbol").and_then(|s| s.get("original")).and_then(Value::as_str) else {
                 continue;
             };
             // the local Map is keyed by inner name, the lookup by the symbol as written
-            let Some(own) = local
-                .resources
-                .iter()
-                .rev()
-                .find(|x| x.symbol.original == sym)
-                .and_then(Resource::item)
+            let Some(own) = local.resources.iter().rev().find(|x| x.symbol.original == sym).and_then(Resource::item)
             else {
                 continue;
             };
-            let mut specific = r
-                .get("resourceSpecific")
-                .and_then(obj)
-                .cloned()
-                .unwrap_or_default();
+            let mut specific = r.get("resourceSpecific").and_then(obj).cloned().unwrap_or_default();
             specific.insert("artifact".into(), json!(own.artifact));
             specific.insert("item".into(), own.data.clone().unwrap_or(Value::Null));
             r["resourceSpecific"] = Value::Object(specific);
@@ -532,10 +435,7 @@ pub fn take_local_items(local: &Quest, data: &Value) -> Value {
 
 const MARKER_LISTS: [&str; 2] = ["questSpawnMarkers", "questItemMarkers"];
 
-fn map_place_markers(
-    data: &Value,
-    each: impl Fn(&Map<String, Value>, &Value, &Value) -> Value,
-) -> Value {
+fn map_place_markers(data: &Value, each: impl Fn(&Map<String, Value>, &Value, &Value) -> Value) -> Value {
     let mut out = data.clone();
     let Some(res) = out.get_mut("resources").and_then(Value::as_array_mut) else {
         return out;
@@ -545,30 +445,19 @@ fn map_place_markers(
             continue;
         }
         let symbol = r.get("symbol").cloned().unwrap_or(Value::Null);
-        let Some(sd) = r
-            .get("resourceSpecific")
-            .and_then(|x| x.get("siteDetails"))
-            .filter(|sd| sd.is_object())
-            .cloned()
+        let Some(sd) =
+            r.get("resourceSpecific").and_then(|x| x.get("siteDetails")).filter(|sd| sd.is_object()).cloned()
         else {
             continue;
         };
-        if !MARKER_LISTS
-            .iter()
-            .any(|k| sd.get(*k).is_some_and(Value::is_array))
-        {
+        if !MARKER_LISTS.iter().any(|k| sd.get(*k).is_some_and(Value::is_array)) {
             continue;
         }
         let mut new_sd = sd.clone();
         for k in MARKER_LISTS {
             if let Some(list) = sd.get(k).and_then(Value::as_array) {
                 new_sd[k] = Value::Array(
-                    list.iter()
-                        .map(|m| {
-                            m.as_object()
-                                .map_or_else(|| m.clone(), |m| each(m, &sd, &symbol))
-                        })
-                        .collect(),
+                    list.iter().map(|m| m.as_object().map_or_else(|| m.clone(), |m| each(m, &sd, &symbol))).collect(),
                 );
             }
         }
@@ -641,34 +530,22 @@ pub fn share_envelope_ending(data: &Value) -> bool {
         .filter_map(|t| t.get("actions").and_then(Value::as_array))
         .flatten()
         .any(|a| {
-            a.get("type").and_then(Value::as_str) == Some("EndQuest")
-                && a.get("isComplete") == Some(&Value::Bool(true))
+            a.get("type").and_then(Value::as_str) == Some("EndQuest") && a.get("isComplete") == Some(&Value::Bool(true))
         })
 }
 
 /// `shareSignature`: everything a partner's copy can take from this one - the journal's length, the end, every
 /// task's flag and action's completion, each Foe's kills and injury - compared for change.
 pub fn share_signature(q: &Quest) -> String {
-    let mut parts: Vec<String> = vec![
-        q.log.len().to_string(),
-        u8::from(q.complete).to_string(),
-        q.ticks_to_end.to_string(),
-    ];
+    let mut parts: Vec<String> =
+        vec![q.log.len().to_string(), u8::from(q.complete).to_string(), q.ticks_to_end.to_string()];
     for t in &q.tasks {
         parts.push(u8::from(t.triggered).to_string());
-        parts.extend(
-            t.actions
-                .iter()
-                .map(|a| u8::from(a.is_complete).to_string()),
-        );
+        parts.extend(t.actions.iter().map(|a| u8::from(a.is_complete).to_string()));
     }
     for r in &q.resources {
         if let Some(f) = r.foe() {
-            parts.push(format!(
-                "{}{}",
-                f.kill_count,
-                if f.injured { "i" } else { "" }
-            ));
+            parts.push(format!("{}{}", f.kill_count, if f.injured { "i" } else { "" }));
         }
     }
     parts.join(",")
@@ -686,18 +563,11 @@ pub struct Prepared {
 }
 
 /// `prepareShareData`: an envelope ready to send, or the refusal's reason.
-pub fn prepare_share_data(
-    data: Option<Value>,
-    world: &dyn World,
-) -> Result<Prepared, &'static str> {
+pub fn prepare_share_data(data: Option<Value>, world: &dyn World) -> Result<Prepared, &'static str> {
     let Some(mut data) = data else {
         return Err("gone");
     };
-    let name = data
-        .get("questName")
-        .and_then(Value::as_str)
-        .unwrap_or("")
-        .to_string();
+    let name = data.get("questName").and_then(Value::as_str).unwrap_or("").to_string();
     if is_main_quest_name(&name) {
         return Err("mainQuest");
     }
@@ -710,27 +580,15 @@ pub fn prepare_share_data(
     if text.encode_utf16().count() > QUEST_SHARE_MAX_BYTES {
         return Err("tooLarge");
     }
-    Ok(Prepared {
-        quest_name: name,
-        display_name: slim.get("displayName").cloned().unwrap_or(Value::Null),
-        data: slim,
-    })
+    Ok(Prepared { quest_name: name, display_name: slim.get("displayName").cloned().unwrap_or(Value::Null), data: slim })
 }
 
 /// `syncBaselineAfter`: the host's sync baseline after a receipt. `Some(None)` keeps `prev`; `Some("")` sends next.
-pub fn sync_baseline_after(
-    q: &Quest,
-    result: &ShareResult,
-    prev: Option<String>,
-) -> Option<String> {
+pub fn sync_baseline_after(q: &Quest, result: &ShareResult, prev: Option<String>) -> Option<String> {
     if result.held {
         return prev;
     }
-    Some(if q.kept_local > 0 || !result.resync {
-        String::new()
-    } else {
-        share_signature(q)
-    })
+    Some(if q.kept_local > 0 || !result.resync { String::new() } else { share_signature(q) })
 }
 
 /// The frame a share is sent in (`online.js shareQuest`): `{t:'quest', quest:{questName, displayName, data}}`.
@@ -781,9 +639,7 @@ pub fn valid_quest_frame(m: &Value) -> Option<QuestFrame> {
         return None;
     }
     let acct = m.get("acct").and_then(Value::as_str).filter(|a| {
-        (4..=40).contains(&a.len())
-            && a.bytes()
-                .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+        (4..=40).contains(&a.len()) && a.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
     })?;
     let name = match m.get("name") {
         None | Some(Value::Null) => None,
@@ -794,25 +650,13 @@ pub fn valid_quest_frame(m: &Value) -> Option<QuestFrame> {
         }
     };
     let q = m.get("quest").and_then(obj)?;
-    let quest_name = utf16_prefix(
-        q.get("questName").and_then(Value::as_str).unwrap_or(""),
-        QUEST_NAME_MAX,
-    );
-    let display_name = utf16_prefix(
-        q.get("displayName").and_then(Value::as_str).unwrap_or(""),
-        QUEST_NAME_MAX,
-    );
+    let quest_name = utf16_prefix(q.get("questName").and_then(Value::as_str).unwrap_or(""), QUEST_NAME_MAX);
+    let display_name = utf16_prefix(q.get("displayName").and_then(Value::as_str).unwrap_or(""), QUEST_NAME_MAX);
     let data = q.get("data").filter(|d| d.is_object())?;
     if quest_name.is_empty() {
         return None;
     }
-    Some(QuestFrame {
-        acct: acct.to_string(),
-        name,
-        quest_name,
-        display_name,
-        data: data.clone(),
-    })
+    Some(QuestFrame { acct: acct.to_string(), name, quest_name, display_name, data: data.clone() })
 }
 
 // ---- the stamps on a partner's envelope (questStamps.js) ----
@@ -824,10 +668,7 @@ pub fn quest_data_on_this_clock(data: &Value, now_seconds: f64, world_seconds: f
     }
     let now = now_seconds.floor();
     let mut copy = data.clone();
-    let from = copy
-        .get("ownSecondsAt")
-        .and_then(Value::as_f64)
-        .unwrap_or_else(|| world_seconds.floor());
+    let from = copy.get("ownSecondsAt").and_then(Value::as_f64).unwrap_or_else(|| world_seconds.floor());
     if from.is_finite() {
         shift_quest_stamps(&mut copy, now - from, true, false);
     }
@@ -864,10 +705,7 @@ pub struct ShareResult {
 
 impl ShareResult {
     fn refused(reason: &'static str) -> ShareResult {
-        ShareResult {
-            reason: Some(reason),
-            ..ShareResult::default()
-        }
+        ShareResult { reason: Some(reason), ..ShareResult::default() }
     }
     /// As the JS writes it (`{ok, reason, resync, ...}`), the copy by its uid.
     pub fn to_json(&self) -> Value {
@@ -879,11 +717,7 @@ impl ShareResult {
         if let Some(q) = self.quest {
             o.insert("quest".into(), json!(q));
         }
-        for (k, v) in [
-            ("resync", self.resync),
-            ("held", self.held),
-            ("quiet", self.quiet),
-        ] {
+        for (k, v) in [("resync", self.resync), ("held", self.held), ("quiet", self.quiet)] {
             if v {
                 o.insert(k.into(), json!(true));
             }
@@ -965,25 +799,17 @@ pub fn share_skew_text(theirs: Option<&str>, mine: &str) -> String {
     match theirs {
         None | Some("") => " Their game is out of date. They should reload the page.".into(),
         Some(t) if t == mine => String::new(),
-        Some(_) => {
-            " You are on different versions of the game. Both of you should reload the page.".into()
-        }
+        Some(_) => " You are on different versions of the game. Both of you should reload the page.".into(),
     }
 }
 
 /// `shareRefusalText`: the fragment a receiver reads after "... but you", naming the guild where the gate was one;
 /// `their_build` (`Some`: the envelope's `build`) adds a skew to a refusal that says the copies disagree.
-pub fn share_refusal_text(
-    r: &ShareResult,
-    their_build: Option<Option<&str>>,
-    mine: &str,
-) -> Option<String> {
+pub fn share_refusal_text(r: &ShareResult, their_build: Option<Option<&str>>, mine: &str) -> Option<String> {
     let reason = r.reason?;
     if reason == "guild" {
         if let Some(g) = r.guild.and_then(guild_name_text) {
-            return Some(format!(
-                "are not a member of {g}, which this quest requires."
-            ));
+            return Some(format!("are not a member of {g}, which this quest requires."));
         }
     }
     let base = receiver_refusal_text(reason).or_else(|| refusal_text(reason))?;
@@ -1036,11 +862,7 @@ pub fn say_share_refusal(
     if r.quiet {
         return false;
     }
-    let key = format!(
-        "{acct}|{quest_name}|{}|{}|{copy}",
-        r.reason.unwrap_or("undefined"),
-        r.guild.unwrap_or("")
-    );
+    let key = format!("{acct}|{quest_name}|{}|{}|{copy}", r.reason.unwrap_or("undefined"), r.guild.unwrap_or(""));
     let fresh = !said.contains(&key);
     if fresh {
         said.push(key);
@@ -1053,11 +875,7 @@ impl Foe {
     /// Answers whether it counted.
     pub fn credit_partner_kill(&mut self, owner: Option<&str>) -> bool {
         let key = owner.unwrap_or("");
-        if let Some(e) = self
-            .learned_kills
-            .iter_mut()
-            .find(|(k, n)| k == key && *n > 0)
-        {
+        if let Some(e) = self.learned_kills.iter_mut().find(|(k, n)| k == key && *n > 0) {
             e.1 -= 1;
             return false;
         }
@@ -1093,10 +911,7 @@ impl Machine {
         let Some(a) = account.filter(|a| !a.is_empty()) else {
             return;
         };
-        if let Some(q) = self
-            .shared_candidate_named(name)
-            .and_then(|u| self.quest_mut(u))
-        {
+        if let Some(q) = self.shared_candidate_named(name).and_then(|u| self.quest_mut(u)) {
             push_once(&mut q.holders_heard, a);
         }
     }
@@ -1178,11 +993,7 @@ impl Machine {
 
     /// `prepareQuestShare`: one quest's envelope ready to send, or the refusal. A copy new here, unchanged since it
     /// came, answers "held".
-    pub fn prepare_quest_share(
-        &mut self,
-        uid: u64,
-        world: &mut dyn World,
-    ) -> Result<Prepared, &'static str> {
+    pub fn prepare_quest_share(&mut self, uid: u64, world: &mut dyn World) -> Result<Prepared, &'static str> {
         let data = self.shareable_quest_data(uid, world);
         let mut prepared = prepare_share_data(data, world)?;
         if let Some(q) = self.quest_mut(uid) {
@@ -1208,21 +1019,8 @@ impl Machine {
     ) -> Option<Quest> {
         let lines = world.quest_source_for_share(name, questlines)?;
         let dice = (self.new_dice)(name);
-        let seat = parser::Seat {
-            active_sites: &[],
-            last_npc: self.last_npc.as_ref(),
-            headless: true,
-        };
-        parser::parse_seated(
-            &lines,
-            faction_id,
-            &self.tables,
-            world,
-            dice,
-            &mut self.next_uid,
-            seat,
-        )
-        .ok()
+        let seat = parser::Seat { active_sites: &[], last_npc: self.last_npc.as_ref(), headless: true };
+        parser::parse_seated(&lines, faction_id, &self.tables, world, dice, &mut self.next_uid, seat).ok()
     }
 
     fn can_receive(
@@ -1242,9 +1040,7 @@ impl Machine {
         if is_main_quest_name(name) {
             return Gate::Refuse(ShareResult::refused("mainQuest"));
         }
-        let candidate = self
-            .shared_candidate_named(name)
-            .and_then(|u| self.quest(u));
+        let candidate = self.shared_candidate_named(name).and_then(|u| self.quest(u));
         if candidate.is_some_and(|q| q.shelved_at.is_some()) {
             return Gate::Refuse(ShareResult::refused("shelved"));
         }
@@ -1269,10 +1065,7 @@ impl Machine {
                 if let Some((g, group, _)) = GUILDS.iter().find(|(_, gg, _)| *gg == m.group) {
                     let joined = ctx.memberships.iter().any(|(k, n)| k == group && n == g);
                     if !joined {
-                        return Gate::Refuse(ShareResult {
-                            guild: Some(g),
-                            ..ShareResult::refused("guild")
-                        });
+                        return Gate::Refuse(ShareResult { guild: Some(g), ..ShareResult::refused("guild") });
                     }
                 }
             }
@@ -1283,10 +1076,7 @@ impl Machine {
                 .and_then(|m| GUILDS.iter().find(|(_, gg, _)| *gg == m.group))
                 .map_or(faction_id, |(_, _, f)| *f);
             if world.is_online() && world.reputation(fid) < need {
-                return Gate::Refuse(ShareResult {
-                    need: Some(need),
-                    ..ShareResult::refused("repute")
-                });
+                return Gate::Refuse(ShareResult { need: Some(need), ..ShareResult::refused("repute") });
             }
         }
         Gate::Fresh(meta)
@@ -1304,27 +1094,14 @@ impl Machine {
     ) -> ShareResult {
         match self.can_receive(name, share_id, faction_id, ctx, world) {
             Gate::Refuse(r) => r,
-            Gate::Resync => ShareResult {
-                ok: true,
-                resync: true,
-                ..ShareResult::default()
-            },
-            Gate::Fresh(_) => ShareResult {
-                ok: true,
-                ..ShareResult::default()
-            },
+            Gate::Resync => ShareResult { ok: true, resync: true, ..ShareResult::default() },
+            Gate::Fresh(_) => ShareResult { ok: true, ..ShareResult::default() },
         }
     }
 
     /// `questShare.receiveSharedQuest`: the whole receipt - the gates, the envelope held to the receiver's own parse,
     /// then a fresh copy built or the copy kept in step brought up to date.
-    pub fn receive_share(
-        &mut self,
-        name: &str,
-        data: &Value,
-        ctx: &ReceiveCtx,
-        world: &mut dyn World,
-    ) -> ShareResult {
+    pub fn receive_share(&mut self, name: &str, data: &Value, ctx: &ReceiveCtx, world: &mut dyn World) -> ShareResult {
         let share_id = data.get("shareId").and_then(Value::as_str);
         let faction_id = data.get("factionId").and_then(Value::as_f64).unwrap_or(0.0) as i32;
         let gate = self.can_receive(name, share_id, faction_id, ctx, world);
@@ -1344,24 +1121,16 @@ impl Machine {
         if held && resync {
             self.note_share_holder(name, from);
             return match self.shared_candidate_named(name) {
-                Some(uid) => ShareResult {
-                    ok: true,
-                    quest: Some(uid),
-                    resync: true,
-                    held: true,
-                    ..ShareResult::default()
-                },
+                Some(uid) => {
+                    ShareResult { ok: true, quest: Some(uid), resync: true, held: true, ..ShareResult::default() }
+                }
                 None => ShareResult::refused("gone"),
             };
         }
         if !data.is_object() || data.get("questName").and_then(Value::as_str) != Some(name) {
             return ShareResult::refused("mismatch");
         }
-        let stamped = data
-            .get("ql")
-            .and_then(|q| q.get("stamp"))
-            .and_then(Value::as_f64)
-            == Some(QL_STAMP as f64);
+        let stamped = data.get("ql").and_then(|q| q.get("stamp")).and_then(Value::as_f64) == Some(QL_STAMP as f64);
         let Some(local) = self.parse_quest_shape(name, faction_id, Some(stamped), world) else {
             return ShareResult::refused("unknown");
         };
@@ -1370,27 +1139,17 @@ impl Machine {
             return ShareResult::refused("mismatch");
         }
         let live = if resync {
-            self.shared_candidate_named(name)
-                .and_then(|u| self.quest(u))
-                .map(|q| q.save_data(world))
+            self.shared_candidate_named(name).and_then(|u| self.quest(u)).map(|q| q.save_data(world))
         } else {
             None
         };
-        let safe = take_local_items(
-            &local,
-            &take_local_actions(&local_save, &full_share_markers(data), live.as_ref()),
-        );
+        let safe = take_local_items(&local, &take_local_actions(&local_save, &full_share_markers(data), live.as_ref()));
         let online = ctx.online.unwrap_or_else(|| world.is_online());
         if resync {
             if let Some(uid) = self.update_shared_quest(name, safe, from, world) {
                 self.relay(uid, online, world);
                 self.note_share_holder(name, from);
-                return ShareResult {
-                    ok: true,
-                    quest: Some(uid),
-                    resync: true,
-                    ..ShareResult::default()
-                };
+                return ShareResult { ok: true, quest: Some(uid), resync: true, ..ShareResult::default() };
             }
             let still = self
                 .shared_candidate_named(name)
@@ -1413,11 +1172,7 @@ impl Machine {
         if meta.is_some_and(|m| m.one_time) {
             world.mark_one_time_accepted(name);
         }
-        ShareResult {
-            ok: true,
-            quest: Some(uid),
-            ..ShareResult::default()
-        }
+        ShareResult { ok: true, quest: Some(uid), ..ShareResult::default() }
     }
 
     fn relay(&mut self, uid: u64, online: bool, world: &mut dyn World) {
@@ -1436,9 +1191,7 @@ impl Machine {
         for r in &mut q.resources {
             let symbol = r.symbol.clone();
             if let Some(d) = r.item_mut().and_then(|i| i.data.as_mut()) {
-                if d.get("questItem")
-                    .is_some_and(|x| x.as_bool() != Some(false) && !x.is_null())
-                {
+                if d.get("questItem").is_some_and(|x| x.as_bool() != Some(false) && !x.is_null()) {
                     link_item(d, uid, &symbol);
                 }
             }
@@ -1447,25 +1200,15 @@ impl Machine {
 
     /// Each action's completion, by its task and place (`_snapshotActionCompletion`).
     fn snapshot_completion(q: &Quest) -> Vec<Vec<bool>> {
-        q.tasks
-            .iter()
-            .map(|t| t.actions.iter().map(|a| a.is_complete).collect())
-            .collect()
+        q.tasks.iter().map(|t| t.actions.iter().map(|a| a.is_complete).collect()).collect()
     }
 
     /// `_rearmNewlyCompletedEffects`: a replayable action complete in the envelope, and not before here, runs here.
     fn rearm_newly_completed(q: &mut Quest, before: Option<&[Vec<bool>]>) {
         for (t, task) in q.tasks.iter_mut().enumerate() {
             for (a, action) in task.actions.iter_mut().enumerate() {
-                let was = before
-                    .and_then(|b| b.get(t))
-                    .and_then(|x| x.get(a))
-                    .copied()
-                    .unwrap_or(false);
-                if !was
-                    && action.is_complete
-                    && REPLAYABLE_ONE_TIME_ACTIONS.contains(&action.kind.type_name())
-                {
+                let was = before.and_then(|b| b.get(t)).and_then(|x| x.get(a)).copied().unwrap_or(false);
+                if !was && action.is_complete && REPLAYABLE_ONE_TIME_ACTIONS.contains(&action.kind.type_name()) {
                     action.is_complete = false;
                 }
             }
@@ -1479,17 +1222,12 @@ impl Machine {
         data["shelvedAt"] = Value::Null;
         data["shelvedSites"] = Value::Null;
         data["instanceEpoch"] = Value::Null;
-        data["ql"] = QlState::received(data.get("ql").unwrap_or(&Value::Null))
-            .map_or(Value::Null, |s| s.to_value());
+        data["ql"] = QlState::received(data.get("ql").unwrap_or(&Value::Null)).map_or(Value::Null, |s| s.to_value());
         // the bare quest takes a uid, and the copy the next
         self.next_uid += 2;
         let uid = self.next_uid;
         data["uid"] = json!(uid);
-        let name = data
-            .get("questName")
-            .and_then(Value::as_str)
-            .unwrap_or("")
-            .to_string();
+        let name = data.get("questName").and_then(Value::as_str).unwrap_or("").to_string();
         let mut q = match Quest::from_save(&data, (self.new_dice)(&name), world) {
             Ok(q) => q,
             Err(e) => {
@@ -1584,35 +1322,19 @@ impl Machine {
             .map(|t| (t.symbol.name.clone(), t.triggered, t.prev_triggered))
             .collect();
         let logs_before = live.log.clone();
-        let foes_before: Vec<(String, Foe)> = live
-            .resources
-            .iter()
-            .filter_map(|r| r.foe().map(|f| (r.symbol.name.clone(), f.clone())))
-            .collect();
+        let foes_before: Vec<(String, Foe)> =
+            live.resources.iter().filter_map(|r| r.foe().map(|f| (r.symbol.name.clone(), f.clone()))).collect();
         let items_before: Vec<(String, crate::resource::Item)> = live
             .resources
             .iter()
-            .filter_map(|r| {
-                r.item()
-                    .filter(|i| i.data.is_some())
-                    .map(|i| (r.symbol.name.clone(), i.clone()))
-            })
+            .filter_map(|r| r.item().filter(|i| i.data.is_some()).map(|i| (r.symbol.name.clone(), i.clone())))
             .collect();
-        let paid_before: Vec<(String, bool)> = live
-            .resources
-            .iter()
-            .filter_map(|r| r.item().map(|i| (r.symbol.name.clone(), i.gold_paid)))
-            .collect();
+        let paid_before: Vec<(String, bool)> =
+            live.resources.iter().filter_map(|r| r.item().map(|i| (r.symbol.name.clone(), i.gold_paid))).collect();
         let acts_before: Vec<(String, bool, bool)> = live
             .resources
             .iter()
-            .map(|r| {
-                (
-                    r.symbol.name.clone(),
-                    r.player_clicked,
-                    r.item().is_some() && r.hidden,
-                )
-            })
+            .map(|r| (r.symbol.name.clone(), r.player_clicked, r.item().is_some() && r.hidden))
             .filter(|(_, c, h)| *c || *h)
             .collect();
         let mut clocks_before = Vec::new();
@@ -1620,17 +1342,10 @@ impl Machine {
         for r in &live.resources {
             let Some(c) = r.clock() else { continue };
             if c.enabled && !c.finished {
-                clocks_before.push((
-                    r.symbol.name.clone(),
-                    c.remaining_seconds,
-                    c.last_sample,
-                    c.last_raised,
-                ));
+                clocks_before.push((r.symbol.name.clone(), c.remaining_seconds, c.last_sample, c.last_raised));
             }
             if c.finished {
-                let task = live
-                    .task(&r.symbol.name)
-                    .map(|t| (t.triggered, t.prev_triggered));
+                let task = live.task(&r.symbol.name).map(|t| (t.triggered, t.prev_triggered));
                 finished_before.push((r.symbol.name.clone(), task));
             }
         }
@@ -1684,11 +1399,8 @@ impl Machine {
             }
         }
         for ((t, a), last, tick, count) in &waves_before {
-            if let Some(Kind::CreateFoe(c)) = fresh
-                .tasks
-                .get_mut(*t)
-                .and_then(|x| x.actions.get_mut(*a))
-                .map(|x| &mut x.kind)
+            if let Some(Kind::CreateFoe(c)) =
+                fresh.tasks.get_mut(*t).and_then(|x| x.actions.get_mut(*a)).map(|x| &mut x.kind)
             {
                 if *last != 0 {
                     c.last_spawn_time = *last;
@@ -1704,10 +1416,7 @@ impl Machine {
             }
         }
         for r in &mut fresh.resources {
-            let paid = paid_before
-                .iter()
-                .find(|(n, _)| *n == r.symbol.name)
-                .is_some_and(|(_, p)| *p);
+            let paid = paid_before.iter().find(|(n, _)| *n == r.symbol.name).is_some_and(|(_, p)| *p);
             if let Some(i) = r.item_mut() {
                 i.gold_paid = paid;
             }
@@ -1733,9 +1442,7 @@ impl Machine {
             if brought > was.kill_count {
                 match f.learned_kills.iter_mut().find(|(k, _)| *k == from) {
                     Some(e) => e.1 += brought - was.kill_count,
-                    None => f
-                        .learned_kills
-                        .push((from.clone(), brought - was.kill_count)),
+                    None => f.learned_kills.push((from.clone(), brought - was.kill_count)),
                 }
             }
             if was.injured {
@@ -1751,8 +1458,7 @@ impl Machine {
                 f.item_queue.clone_from(&was.item_queue);
             }
         }
-        let was_complete =
-            |t: usize, a: usize| before.get(t).and_then(|x| x.get(a)).copied() == Some(true);
+        let was_complete = |t: usize, a: usize| before.get(t).and_then(|x| x.get(a)).copied() == Some(true);
         let mut cleared: Vec<String> = Vec::new();
         let mut unlogged: Vec<i32> = Vec::new();
         for (t, task) in fresh.tasks.iter_mut().enumerate() {
@@ -1761,12 +1467,8 @@ impl Machine {
                     action.is_complete = true;
                 } else if action.is_complete {
                     match &action.kind {
-                        Kind::ClearTask(c) => {
-                            cleared.extend(c.task_symbols.iter().map(|s| s.name.clone()))
-                        }
-                        Kind::UnsetTask(c) => {
-                            cleared.extend(c.task_symbols.iter().map(|s| s.name.clone()))
-                        }
+                        Kind::ClearTask(c) => cleared.extend(c.task_symbols.iter().map(|s| s.name.clone())),
+                        Kind::UnsetTask(c) => cleared.extend(c.task_symbols.iter().map(|s| s.name.clone())),
                         Kind::RemoveLogMessage(r) => unlogged.push(r.step_id),
                         _ => {}
                     }
@@ -1775,9 +1477,7 @@ impl Machine {
         }
         let mut kept = 0;
         for task in &mut fresh.tasks {
-            let Some((_, true, prev)) =
-                tasks_before.iter().find(|(n, _, _)| *n == task.symbol.name)
-            else {
+            let Some((_, true, prev)) = tasks_before.iter().find(|(n, _, _)| *n == task.symbol.name) else {
                 continue;
             };
             if task.triggered || task.dropped || cleared.contains(&task.symbol.name) {
@@ -1826,11 +1526,7 @@ impl Machine {
     /// its tombstone disposes anything.
     pub(crate) fn leave_finished_share(&mut self, uid: u64, world: &mut dyn World) {
         let Some(q) = self.quest(uid) else { return };
-        if q.complete
-            && !q.tombstoned
-            && !q.finished_by_sync
-            && self.has_shared_quest_named(&q.name)
-        {
+        if q.complete && !q.tombstoned && !q.finished_by_sync && self.has_shared_quest_named(&q.name) {
             if let Some(data) = self.shareable_quest_data(uid, world) {
                 self.finished_shares.push(data);
             }
@@ -1845,9 +1541,7 @@ pub fn shared_pick_roll(share_id: &str, task: &str, index: usize) -> f64 {
 
 /// `netRuntime.js stringHash`: Java's string hash over UTF-16 units.
 pub fn string_hash(s: &str) -> i32 {
-    s.encode_utf16().fold(0i32, |h, c| {
-        h.wrapping_shl(5).wrapping_sub(h).wrapping_add(i32::from(c))
-    })
+    s.encode_utf16().fold(0i32, |h, c| h.wrapping_shl(5).wrapping_sub(h).wrapping_add(i32::from(c)))
 }
 
 /// `wind.js seededFirst`: mulberry32's first draw of a seed.
@@ -1883,10 +1577,7 @@ mod tests {
                 {"questUID": 7, "placeSymbol": {"original": "_p_", "name": "p"}, "targetResources": null, "buildingKey": 0, "x": 1}],
                 "questItemMarkers": null}}}]});
         let slim = slim_share_markers(&data);
-        assert_eq!(
-            slim["resources"][0]["resourceSpecific"]["siteDetails"]["questSpawnMarkers"][0],
-            json!({"x": 1})
-        );
+        assert_eq!(slim["resources"][0]["resourceSpecific"]["siteDetails"]["questSpawnMarkers"][0], json!({"x": 1}));
         assert_eq!(canon(&full_share_markers(&slim)), canon(&data));
     }
 
@@ -1912,21 +1603,14 @@ mod tests {
 
     #[test]
     fn refusals_name_the_guild_and_the_skew() {
-        let g = ShareResult {
-            guild: Some("MagesGuild"),
-            ..ShareResult::refused("guild")
-        };
+        let g = ShareResult { guild: Some("MagesGuild"), ..ShareResult::refused("guild") };
         assert_eq!(
             share_refusal_text(&g, None, "b").as_deref(),
             Some("are not a member of the Mages Guild, which this quest requires.")
         );
         let m = ShareResult::refused("mismatch");
-        assert!(share_refusal_text(&m, Some(Some("a")), "b")
-            .unwrap()
-            .ends_with("Both of you should reload the page."));
-        assert!(share_refusal_text(&m, Some(None), "b")
-            .unwrap()
-            .ends_with("They should reload the page."));
+        assert!(share_refusal_text(&m, Some(Some("a")), "b").unwrap().ends_with("Both of you should reload the page."));
+        assert!(share_refusal_text(&m, Some(None), "b").unwrap().ends_with("They should reload the page."));
         assert_eq!(
             share_refusal_text(&m, Some(Some("b")), "b").as_deref(),
             Some("received a quest that did not match your own copy.")
@@ -1940,10 +1624,7 @@ mod tests {
     #[test]
     fn the_repute_gate_holds_two_quests_online() {
         let pool = vec!["N0B10Y03".to_string(), "N0B20Y02".into(), "X".into()];
-        assert_eq!(
-            repute_gated(pool.clone(), 10, true),
-            vec!["N0B10Y03".to_string(), "X".into()]
-        );
+        assert_eq!(repute_gated(pool.clone(), 10, true), vec!["N0B10Y03".to_string(), "X".into()]);
         assert_eq!(repute_gated(pool.clone(), 0, false), pool);
     }
 }

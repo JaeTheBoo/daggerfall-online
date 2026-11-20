@@ -1,0 +1,23 @@
+[package]
+name = "dfo-app"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The desktop shell: a winit window that shows the server's state and sends intents only."
+
+[dependencies]
+dfo-render = { path = "../dfo-render" }
+dfo-assets = { path = "../dfo-assets" }
+dfo-scene = { path = "../dfo-scene" }
+dfo-intent = { path = "../dfo-intent" }
+dfo-mobiles = { path = "../dfo-mobiles" }
+dfo-terrain = { path = "../dfo-terrain" }
+dfo-ui = { path = "../dfo-ui" }
+dfo-audio = { path = "../dfo-audio" }
+dfo-video = { path = "../dfo-video" }
+winit = "0.30"
+png = "0.18"
+
+[features]
+# Sound on the default output device (dfo-audio's cpal output); without it the engine is fed but silent.
+audio = ["dfo-audio/device"]

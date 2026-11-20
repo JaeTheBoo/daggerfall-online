@@ -37,12 +37,7 @@ pub const ACT_KINDS: [(&str, &str); 29] = [
 pub const ACT_WARDEN: &str = "warden-felled";
 
 /// The acts no find pays (`ACT_NOT_FOUND`).
-pub const ACT_NOT_FOUND: [&str; 4] = [
-    "elite-foe-slain",
-    "wyrd-met",
-    "ketch-boarded",
-    "ketch-cell-banked",
-];
+pub const ACT_NOT_FOUND: [&str; 4] = ["elite-foe-slain", "wyrd-met", "ketch-boarded", "ketch-cell-banked"];
 
 /// An act this file names.
 pub fn is_act(kind: &str) -> bool {

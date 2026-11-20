@@ -39,10 +39,7 @@ pub struct Symbol {
 impl Symbol {
     /// A symbol from its written text.
     pub fn new(original: &str) -> Self {
-        Symbol {
-            original: original.to_string(),
-            name: original.trim_matches('_').to_string(),
-        }
+        Symbol { original: original.to_string(), name: original.trim_matches('_').to_string() }
     }
 }
 
@@ -128,17 +125,14 @@ pub fn custom_parse_int(value: &str) -> QResult<i64> {
         if hex.is_empty() || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
             return err(format!("int.Parse failed on '{value}'"));
         }
-        return i64::from_str_radix(&hex, 16)
-            .map_err(|_| QuestError(format!("int.Parse failed on '{value}'")));
+        return i64::from_str_radix(&hex, 16).map_err(|_| QuestError(format!("int.Parse failed on '{value}'")));
     }
     parse_int(Some(value)).map(i64::from)
 }
 
 /// `startsWithCI`: the line's first characters, lower-cased, are `prefix` (already lower case).
 pub fn starts_with_ci(text: &str, prefix: &str) -> bool {
-    text.len() >= prefix.len()
-        && text.is_char_boundary(prefix.len())
-        && text[..prefix.len()].to_lowercase() == prefix
+    text.len() >= prefix.len() && text.is_char_boundary(prefix.len()) && text[..prefix.len()].to_lowercase() == prefix
 }
 
 #[cfg(test)]

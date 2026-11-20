@@ -46,10 +46,7 @@ impl Places for Town {
         62
     }
     fn region(&self, region: i32) -> Option<Region> {
-        (region == 62).then(|| Region {
-            name: "Far Region".into(),
-            rows: Vec::new(),
-        })
+        (region == 62).then(|| Region { name: "Far Region".into(), rows: Vec::new() })
     }
     fn location(&self, region: i32, index: usize) -> Option<Location> {
         (region == 62 && index == 0).then(far_town)
@@ -127,55 +124,36 @@ impl World for Host {
     }
 }
 
-const SCRIPT: &str = "Quest: RESEAT01\nQRC:\nQuestorOffer:  [1000]\n<ce>Offer.\n\nQBN:\nItem _note_ letter\nPlace _inn_ local tavern\n\
+const SCRIPT: &str =
+    "Quest: RESEAT01\nQRC:\nQuestorOffer:  [1000]\n<ce>Offer.\n\nQBN:\nItem _note_ letter\nPlace _inn_ local tavern\n\
 Clock _t_ 10.00:00\n\n--\tQuest start-up:\n\tstart timer _t_\n\tplace item _note_ at _inn_\n\n_t_ task:\n\tend quest\n";
 
 fn tables() -> QuestTables {
-    let root =
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../vendor/dfu-quests/Tables");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../vendor/dfu-quests/Tables");
     QuestTables::from_dir(&root).expect("quest tables")
 }
 
 fn host(taverns: Vec<i64>) -> Host {
-    Host {
-        town: Town {
-            layout: Some("a".into()),
-            held: false,
-            taverns,
-        },
-        dungeons: 2,
-        online: false,
-        took: Vec::new(),
-    }
+    Host { town: Town { layout: Some("a".into()), held: false, taverns }, dungeons: 2, online: false, took: Vec::new() }
 }
 
 fn bound(world: &mut Host) -> (Machine, u64) {
     let mut m = Machine::new(tables(), Box::new(|_| Box::new(Zero)));
     let lines: Vec<String> = SCRIPT.lines().map(str::to_string).collect();
-    let q = m
-        .parse(&lines, 0, world, Box::new(Zero))
-        .expect("it parses");
+    let q = m.parse(&lines, 0, world, Box::new(Zero)).expect("it parses");
     let uid = m.start(q, world).expect("it starts");
     (m, uid)
 }
 
 fn inn(m: &Machine, uid: u64) -> Site {
-    m.quest(uid)
-        .and_then(|q| q.resource("inn"))
-        .and_then(|r| r.place())
-        .and_then(|p| p.site.clone())
-        .expect("a site")
+    m.quest(uid).and_then(|q| q.resource("inn")).and_then(|r| r.place()).and_then(|p| p.site.clone()).expect("a site")
 }
 
 #[test]
 fn a_site_past_the_bay_follows_its_town_into_a_new_layout() {
     let mut world = host(vec![3]);
     let (mut m, uid) = bound(&mut world);
-    assert_eq!(
-        world.took,
-        vec![uid],
-        "Start tells the home it took the quest"
-    );
+    assert_eq!(world.took, vec![uid], "Start tells the home it took the quest");
     let was = inn(&m, uid);
     assert_eq!((was.building_key, was.layout.as_deref()), (3, Some("a")));
     // the town stands in another layout, its tavern under another key
@@ -186,21 +164,10 @@ fn a_site_past_the_bay_follows_its_town_into_a_new_layout() {
     let now = inn(&m, uid);
     assert_eq!((now.building_key, now.layout.as_deref()), (8, Some("b")));
     assert_eq!(now.region_index, 62);
-    assert_eq!(
-        now.world_pixel,
-        Some((1200.0, 40.0)),
-        "past the Bay the site keeps its own pixel"
-    );
-    let link = m
-        .quest(uid)
-        .and_then(|q| q.site_links.iter().find(|l| l.place.name == "inn"))
-        .and_then(|l| l.site);
+    assert_eq!(now.world_pixel, Some((1200.0, 40.0)), "past the Bay the site keeps its own pixel");
+    let link = m.quest(uid).and_then(|q| q.site_links.iter().find(|l| l.place.name == "inn")).and_then(|l| l.site);
     assert_eq!(link, Some((3, MAP, 8, 0)), "its site link follows");
-    assert_eq!(
-        m.reseat_moved_sites(&mut world),
-        0,
-        "a record that stands stays"
-    );
+    assert_eq!(m.reseat_moved_sites(&mut world), 0, "a record that stands stays");
 }
 
 #[test]
@@ -210,19 +177,11 @@ fn a_held_back_record_sleeps_and_wakes() {
     world.town.layout = Some("b".into());
     world.town.held = true;
     m.reseat_moved_sites(&mut world);
-    assert_eq!(
-        inn(&m, uid).building_key,
-        0,
-        "unseated while its pin is held back"
-    );
+    assert_eq!(inn(&m, uid).building_key, 0, "unseated while its pin is held back");
     world.town.held = false;
     world.town.layout = Some("a".into());
     m.reseat_moved_sites(&mut world);
-    assert_eq!(
-        inn(&m, uid).building_key,
-        3,
-        "seated again where its record stands"
-    );
+    assert_eq!(inn(&m, uid).building_key, 3, "seated again where its record stands");
 }
 
 #[test]
@@ -241,8 +200,7 @@ fn a_shared_copy_lands_where_the_share_says() {
         m.reseat_moved_sites(&mut world);
         picks.push(inn(&m, uid).building_key);
     }
-    let roll =
-        dfo_quest::share::seeded_first(dfo_quest::share::string_hash("share-7|reseat|inn|0"));
+    let roll = dfo_quest::share::seeded_first(dfo_quest::share::string_hash("share-7|reseat|inn|0"));
     assert_eq!(picks[0], picks[1]);
     assert_eq!(picks[0], 11 + (roll * 5.0).floor() as i64);
 }
@@ -252,9 +210,7 @@ fn start_adopts_a_linked_dungeon_size_offline_only() {
     let script = "Quest: DUNG0001\nQRC:\nQuestorOffer:  [1000]\n<ce>Offer.\n\nQBN:\nItem _n_ letter\nPlace _d_ remote dungeon\n\n--\tQuest start-up:\n\tplace item _n_ at _d_\n";
     let lines: Vec<String> = script.lines().map(str::to_string).collect();
     let start = |m: &mut Machine, world: &mut Bare| {
-        let mut q = m
-            .parse(&lines, 0, world, Box::new(Zero))
-            .expect("it parses");
+        let mut q = m.parse(&lines, 0, world, Box::new(Zero)).expect("it parses");
         let mut lists = std::mem::take(&mut q.marker_lists);
         let site = json!({ "siteType": 2, "mapId": 4242, "buildingKey": 0, "magicNumberIndex": 0,
             "questSpawnMarkers": [{ "targetResources": null }], "questItemMarkers": [{ "targetResources": null }], "selectedMarker": { "targetResources": null } });
@@ -266,10 +222,7 @@ fn start_adopts_a_linked_dungeon_size_offline_only() {
         m.quest(uid).map(|q| q.smaller_dungeons_state)
     };
     for (online, want) in [(false, Some(3)), (true, Some(1))] {
-        let mut world = Bare {
-            dungeons: 3,
-            online,
-        };
+        let mut world = Bare { dungeons: 3, online };
         let mut m = Machine::new(tables(), Box::new(|_| Box::new(Zero)));
         assert_eq!(start(&mut m, &mut world), Some(3));
         m.tick(&mut world); // the placing action links the dungeon
@@ -283,23 +236,12 @@ fn a_quest_waiting_on_an_npc_listens_to_its_faction_until_it_ends() {
     let script = "Quest: LISTEN01\nQRC:\nQuestorOffer:  [1000]\n<ce>Offer.\n\nQBN:\n\n--\tQuest start-up:\n\n\
 _wait_ task:\n\twhen Lady_Brisienna is available\n\tend quest\n";
     let lines: Vec<String> = script.lines().map(str::to_string).collect();
-    let mut world = Bare {
-        dungeons: 0,
-        online: false,
-    };
+    let mut world = Bare { dungeons: 0, online: false };
     let mut m = Machine::new(tables(), Box::new(|_| Box::new(Zero)));
-    let q = m
-        .parse(&lines, 0, &mut world, Box::new(Zero))
-        .expect("it parses");
+    let q = m.parse(&lines, 0, &mut world, Box::new(Zero)).expect("it parses");
     let uid = m.start(q, &mut world).expect("it starts");
     m.tick(&mut world);
-    assert!(
-        m.has_faction_listener(352),
-        "the wait listens to the NPC's faction"
-    );
+    assert!(m.has_faction_listener(352), "the wait listens to the NPC's faction");
     m.tombstone_quest_ended(uid, true, &mut world);
-    assert!(
-        !m.has_faction_listener(352),
-        "an ended quest stops listening"
-    );
+    assert!(!m.has_faction_listener(352), "an ended quest stops listening");
 }

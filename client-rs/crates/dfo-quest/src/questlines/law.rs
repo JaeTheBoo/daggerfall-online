@@ -68,46 +68,28 @@ pub fn holds(q: &Quest, b: &Value, p: &Probe) -> bool {
         return task_value(q, &t, p.globals);
     }
     if let Some(i) = name("item") {
-        return q.resource(&sym_name(&i)).is_some_and(|r| {
-            r.item().is_some() && p.world.carries_quest_item(q.uid, &r.symbol.name)
-        });
+        return q
+            .resource(&sym_name(&i))
+            .is_some_and(|r| r.item().is_some() && p.world.carries_quest_item(q.uid, &r.symbol.name));
     }
     if let Some(c) = name("clock") {
-        return q
-            .resource(&sym_name(&c))
-            .and_then(|r| r.clock())
-            .is_some_and(|c| c.enabled && !c.finished);
+        return q.resource(&sym_name(&c)).and_then(|r| r.clock()).is_some_and(|c| c.enabled && !c.finished);
     }
     if let Some(c) = name("clockDone") {
-        return q
-            .resource(&sym_name(&c))
-            .and_then(|r| r.clock())
-            .is_some_and(|c| c.finished);
+        return q.resource(&sym_name(&c)).and_then(|r| r.clock()).is_some_and(|c| c.finished);
     }
     if let Some(s) = o.get("step").filter(|v| !v.is_null()) {
         return q.log.iter().any(|e| Some(i64::from(e.step)) == s.as_i64());
     }
     if let Some(g) = o.get("global").filter(|v| !v.is_null()) {
-        return g
-            .as_i64()
-            .and_then(|id| p.globals.get(&(id as i32)).copied())
-            .unwrap_or(false);
+        return g.as_i64().and_then(|id| p.globals.get(&(id as i32)).copied()).unwrap_or(false);
     }
     if let Some(f) = name("foeDead") {
-        return q
-            .resource(&sym_name(&f))
-            .and_then(|r| r.foe())
-            .is_some_and(|f| f.kill_count >= f.spawn_count.max(1));
+        return q.resource(&sym_name(&f)).and_then(|r| r.foe()).is_some_and(|f| f.kill_count >= f.spawn_count.max(1));
     }
     if let Some(a) = name("act") {
         let n = safe_int(o.get("n")).unwrap_or(0).max(1);
-        return q
-            .ql
-            .as_ref()
-            .and_then(|s| s.acts.get(&a))
-            .copied()
-            .unwrap_or(0)
-            >= n;
+        return q.ql.as_ref().and_then(|s| s.acts.get(&a)).copied().unwrap_or(0) >= n;
     }
     if let Some(c) = o.get("choice").and_then(Value::as_object) {
         let (Some(branch), Some(is)) = (c.get("branch"), c.get("is")) else {
@@ -123,9 +105,7 @@ pub fn holds(q: &Quest, b: &Value, p: &Probe) -> bool {
 }
 
 fn truthy(v: &Value) -> bool {
-    !matches!(v, Value::Null | Value::Bool(false))
-        && v.as_f64() != Some(0.0)
-        && v.as_str() != Some("")
+    !matches!(v, Value::Null | Value::Bool(false)) && v.as_f64() != Some(0.0) && v.as_str() != Some("")
 }
 
 fn js_string(v: &Value) -> String {
@@ -174,9 +154,8 @@ pub fn read_objectives(q: &Quest, sheet: &Sheet, p: &Probe) -> Vec<ObjectiveRow>
         .iter()
         .map(|o| {
             let done = latched(st.map(|s| &s.done), o) || holds(q, &o.done, p);
-            let failed = !done
-                && (latched(st.map(|s| &s.failed), o)
-                    || o.fail.as_ref().is_some_and(|f| holds(q, f, p)));
+            let failed =
+                !done && (latched(st.map(|s| &s.failed), o) || o.fail.as_ref().is_some_and(|f| holds(q, f, p)));
             let open = done
                 || failed
                 || latched(st.map(|s| &s.opened), o)
@@ -213,16 +192,11 @@ pub fn fallback_outcome(success: bool, sheet: &Sheet) -> Option<&Outcome> {
         let id = sheet.success.as_deref().unwrap_or("done");
         return sheet.outcomes.iter().find(|o| o.id == id && !o.failure);
     }
-    sheet
-        .outcomes
-        .iter()
-        .find(|o| o.id == "failed")
-        .or_else(|| sheet.outcomes.iter().find(|o| o.failure))
+    sheet.outcomes.iter().find(|o| o.id == "failed").or_else(|| sheet.outcomes.iter().find(|o| o.failure))
 }
 
 fn is_catch_all(o: &Outcome) -> bool {
-    o.on.as_object()
-        .is_some_and(|m| m.len() == 1 && m.get("ended") == Some(&Value::Bool(true)))
+    o.on.as_object().is_some_and(|m| m.len() == 1 && m.get("ended") == Some(&Value::Bool(true)))
 }
 
 /// What moved at one look (`observe`'s answer).
@@ -241,21 +215,14 @@ pub struct Moved {
 impl Moved {
     /// Nothing moved.
     pub fn is_empty(&self) -> bool {
-        self.done.is_empty()
-            && self.failed.is_empty()
-            && self.chose.is_empty()
-            && self.outcome.is_none()
+        self.done.is_empty() && self.failed.is_empty() && self.chose.is_empty() && self.outcome.is_none()
     }
 }
 
 /// `observe`: the latch - objectives opened, done and failed, each branch's first choice, and (`settle`) the outcome
 /// written into the quest's state. An unstamped quest is never written.
 pub fn observe(q: &mut Quest, sheet: &Sheet, p: &Probe, settle: bool, ending: bool) -> Moved {
-    let p = Probe {
-        world: p.world,
-        globals: p.globals,
-        ending: p.ending || ending,
-    };
+    let p = Probe { world: p.world, globals: p.globals, ending: p.ending || ending };
     let mut moved = Moved::default();
     let Some(mut st) = q.ql.take() else {
         return moved;
@@ -281,10 +248,7 @@ pub fn observe(q: &mut Quest, sheet: &Sheet, p: &Probe, settle: bool, ending: bo
         .iter()
         .filter(|b| !q.ql.as_ref().is_some_and(|s| s.choices.contains_key(&b.id)))
         .filter_map(|b| {
-            let c = b
-                .choices
-                .iter()
-                .find(|c| task_value(q, &c.sets, p.globals))?;
+            let c = b.choices.iter().find(|c| task_value(q, &c.sets, p.globals))?;
             Some((b.id.clone(), c.id.clone()))
         })
         .collect();
@@ -381,12 +345,7 @@ pub fn level_tier(level: i64) -> i64 {
 
 /// `questTierOf`: the sheet's own tier, else the list row's minReq (a reputation from 10, a rank under it - a social
 /// row's is the level), else the level band.
-pub fn quest_tier_of(
-    min_req: Option<i64>,
-    level: i64,
-    social: bool,
-    sheet_tier: Option<i64>,
-) -> i64 {
+pub fn quest_tier_of(min_req: Option<i64>, level: i64, social: bool, sheet_tier: Option<i64>) -> i64 {
     if let Some(t) = sheet_tier.filter(|t| (1..=4).contains(t)) {
         return t;
     }

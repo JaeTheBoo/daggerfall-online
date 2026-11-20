@@ -54,10 +54,7 @@ pub struct Offer {
 pub fn trim_offers(list: &mut Vec<Offer>) -> Vec<Offer> {
     let mut dropped = Vec::new();
     while list.len() > OFFERS_MAX {
-        let i = list
-            .iter()
-            .position(|o| !o.pieces.iter().any(|p| p.named))
-            .unwrap_or(0);
+        let i = list.iter().position(|o| !o.pieces.iter().any(|p| p.named)).unwrap_or(0);
         dropped.push(list.remove(i));
     }
     dropped
@@ -184,19 +181,14 @@ impl LineProbe for RunProbe<'_> {
 }
 
 fn scripts_pay(q: &Quest) -> bool {
-    q.tasks
-        .iter()
-        .flat_map(|t| &t.actions)
-        .any(|a| match &a.kind {
-            Kind::QlPaid(_) | Kind::TrainPc(_) => true,
-            Kind::GivePc(g) => {
-                g.is_nothing
-                    || q.resource(&g.item_symbol.name)
-                        .and_then(|r| r.item())
-                        .is_none_or(|i| i.item_name != "letter")
-            }
-            _ => false,
-        })
+    q.tasks.iter().flat_map(|t| &t.actions).any(|a| match &a.kind {
+        Kind::QlPaid(_) | Kind::TrainPc(_) => true,
+        Kind::GivePc(g) => {
+            g.is_nothing
+                || q.resource(&g.item_symbol.name).and_then(|r| r.item()).is_none_or(|i| i.item_name != "letter")
+        }
+        _ => false,
+    })
 }
 
 fn courier_give(q: &Quest, a: &crate::action::Action) -> bool {
@@ -211,16 +203,12 @@ pub fn letter_on_its_way(q: &Quest) -> bool {
     }
     q.tasks.iter().any(|t| {
         let clock = q.resource(&t.symbol.name).and_then(|r| r.clock());
-        (t.triggered || clock.is_some_and(|c| c.enabled && !c.finished))
-            && t.actions.iter().any(|a| courier_give(q, a))
+        (t.triggered || clock.is_some_and(|c| c.enabled && !c.finished)) && t.actions.iter().any(|a| courier_give(q, a))
     })
 }
 
 fn has_courier(q: &Quest) -> bool {
-    q.tasks
-        .iter()
-        .flat_map(|t| &t.actions)
-        .any(|a| courier_give(q, a))
+    q.tasks.iter().flat_map(|t| &t.actions).any(|a| courier_give(q, a))
 }
 
 fn running(q: &Quest, name: &str) -> bool {
@@ -230,10 +218,7 @@ fn running(q: &Quest, name: &str) -> bool {
 impl Layer {
     /// A layer with nothing waiting.
     pub fn new() -> Layer {
-        Layer {
-            next_offer: 1,
-            ..Layer::default()
-        }
+        Layer { next_offer: 1, ..Layer::default() }
     }
 
     /// `stamp` (`deps.questlinesStamp`): a fresh state with the quest's tier while the switch is on, else `None`.
@@ -242,9 +227,7 @@ impl Layer {
             return None;
         }
         let meta = world.quest_meta(&q.name);
-        let init = meta
-            .as_ref()
-            .is_some_and(|m| m.scope == crate::share::MetaScope::Init);
+        let init = meta.as_ref().is_some_and(|m| m.scope == crate::share::MetaScope::Init);
         let sheet = sheet_for(&q.name);
         if sheet.is_some()
             && !["S0000977", "_BRISIEN"].contains(&q.name.as_str())
@@ -254,32 +237,17 @@ impl Layer {
             world.questlines_first_use();
         }
         let tier = law::quest_tier_of(
-            if init {
-                None
-            } else {
-                world.quest_min_req(&q.name)
-            },
+            if init { None } else { world.quest_min_req(&q.name) },
             i64::from(world.player_level().max(1)),
-            meta.as_ref()
-                .is_some_and(|m| m.scope == crate::share::MetaScope::Social),
+            meta.as_ref().is_some_and(|m| m.scope == crate::share::MetaScope::Social),
             sheet.and_then(|s| safe_int(s.tier.as_ref())),
         );
-        Some(QlState {
-            tier,
-            ..QlState::default()
-        })
+        Some(QlState { tier, ..QlState::default() })
     }
 
     /// `reward` (GivePc's moment): the gold reward scaled by the outcome the state holds now, the quest marked paid.
     /// `item` is the reward's Item symbol (`None`: `give pc nothing`, or gold already paid). A letter is no pay.
-    pub fn reward(
-        &mut self,
-        q: &mut Quest,
-        item: Option<&str>,
-        shares: i32,
-        world: &mut dyn World,
-        globals: &Globals,
-    ) {
+    pub fn reward(&mut self, q: &mut Quest, item: Option<&str>, shares: i32, world: &mut dyn World, globals: &Globals) {
         if q.ql.is_none() {
             return;
         }
@@ -290,20 +258,12 @@ impl Layer {
         }
         let sheet = sheet_for(&q.name);
         if let Some(sheet) = sheet {
-            let p = Probe {
-                world,
-                globals,
-                ending: false,
-            };
+            let p = Probe { world, globals, ending: false };
             law::observe(q, sheet, &p, false, false);
         }
         let paid = q.ql.as_ref().is_some_and(|s| s.paid);
         if let (Some(sheet), Some(sym), false) = (sheet, item, paid) {
-            let p = Probe {
-                world,
-                globals,
-                ending: false,
-            };
+            let p = Probe { world, globals, ending: false };
             let now = law::outcome_now(q, sheet, &p).or_else(|| law::fallback_outcome(true, sheet));
             if let Some(it) = q.resource_mut(sym).and_then(|r| r.item_mut()) {
                 let gold = it.data.as_ref().is_some_and(crate::save::is_gold_pieces);
@@ -325,11 +285,7 @@ impl Layer {
                     }
                     self.golds.insert(
                         q.uid,
-                        PaidGold {
-                            base: before,
-                            factor: rewards::gold_factor(now),
-                            shares: i64::from(shares.max(1)),
-                        },
+                        PaidGold { base: before, factor: rewards::gold_factor(now), shares: i64::from(shares.max(1)) },
                     );
                 }
             }
@@ -352,27 +308,14 @@ impl Layer {
             return None;
         }
         let sheet = sheet_for(&q.name)?;
-        law::observe(
-            q,
-            sheet,
-            &Probe {
-                world,
-                globals,
-                ending: true,
-            },
-            true,
-            true,
-        );
+        law::observe(q, sheet, &Probe { world, globals, ending: true }, true, true);
         if let Some(st) = q.ql.as_mut() {
             st.moved = true;
         }
         let outcome = law::outcome_of(q, sheet);
         self.ended(q, outcome, world);
         if outcome.map_or(q.success, |o| !o.failure) {
-            self.history.insert(
-                q.name.to_uppercase(),
-                outcome.map_or("done".into(), |o| o.id.clone()),
-            );
+            self.history.insert(q.name.to_uppercase(), outcome.map_or("done".into(), |o| o.id.clone()));
         }
         let paid_gold = self.golds.remove(&q.uid);
         let outcome = outcome?;
@@ -387,34 +330,22 @@ impl Layer {
         let owed = rewards::gold_still_owed(paid_gold.as_ref(), Some(outcome));
         if owed > 0 {
             world.add_gold(owed as i32);
-            world.add_hud_text(&format!(
-                "You receive {owed} more gold pieces for how it ended."
-            ));
+            world.add_hud_text(&format!("You receive {owed} more gold pieces for how it ended."));
         }
         let st = q.ql.as_ref()?;
-        if !rewards::pay_profile_of(Some(outcome)).gear
-            || outcome.failure
-            || !(st.paid || q.success)
-        {
+        if !rewards::pay_profile_of(Some(outcome)).gear || outcome.failure || !(st.paid || q.success) {
             return None;
         }
         let tier = rewards::reward_tier(st.tier, Some(outcome));
         let line = q.name.clone();
         let named = outcome.named.clone().filter(|_| {
             !self.history.contains_key(&format!("named:{line}"))
-                && !self
-                    .offers
-                    .iter()
-                    .any(|x| x.quest_name == line && x.pieces.iter().any(|p| p.named))
+                && !self.offers.iter().any(|x| x.quest_name == line && x.pieces.iter().any(|p| p.named))
         });
         let meta = Offer {
             id: 0,
             quest_name: q.name.clone(),
-            title: q
-                .display_name
-                .clone()
-                .filter(|t| !t.is_empty())
-                .unwrap_or_else(|| q.name.clone()),
+            title: q.display_name.clone().filter(|t| !t.is_empty()).unwrap_or_else(|| q.name.clone()),
             outcome: outcome.id.clone(),
             tier,
             pieces: Vec::new(),
@@ -446,10 +377,7 @@ impl Layer {
                 .and_then(Value::as_array)
                 .into_iter()
                 .flatten()
-                .filter(|p| {
-                    p.get("item").is_some_and(Value::is_object)
-                        && p.get("kind").is_some_and(Value::is_string)
-                })
+                .filter(|p| p.get("item").is_some_and(Value::is_object) && p.get("kind").is_some_and(Value::is_string))
                 .take(rewards::REWARD_CHOICES)
                 .map(|p| Piece {
                     item: p["item"].clone(),
@@ -465,12 +393,7 @@ impl Layer {
         self.offered(meta, pieces, world)
     }
 
-    fn offered(
-        &mut self,
-        mut meta: Offer,
-        pieces: Vec<Piece>,
-        world: &mut dyn World,
-    ) -> Option<Offer> {
+    fn offered(&mut self, mut meta: Offer, pieces: Vec<Piece>, world: &mut dyn World) -> Option<Offer> {
         if pieces.is_empty() {
             return None;
         }
@@ -504,8 +427,7 @@ impl Layer {
                 Some(v) => v.to_string(),
                 None => "undefined".into(),
             };
-            self.history
-                .insert(format!("named:{}", offer.quest_name), name);
+            self.history.insert(format!("named:{}", offer.quest_name), name);
         }
         Some(piece.item)
     }
@@ -569,17 +491,9 @@ impl Layer {
         if !world.ql_service() {
             return None;
         }
-        let paid = if phase == "open" {
-            lines::line_service_of(line).is_some()
-        } else {
-            lines::ql_step_claimed(line, step)
-        };
-        if !paid
-            || self
-                .pending
-                .iter()
-                .any(|c| c.line == line && c.step == step && c.phase == phase)
-        {
+        let paid =
+            if phase == "open" { lines::line_service_of(line).is_some() } else { lines::ql_step_claimed(line, step) };
+        if !paid || self.pending.iter().any(|c| c.line == line && c.step == step && c.phase == phase) {
             return None;
         }
         self.pending.push(Claim {
@@ -608,12 +522,7 @@ impl Layer {
 
     /// `ended`: a line's step ended - the line moves on, a failed later step waits a day, a failed first step goes
     /// back on offer.
-    pub fn ended(
-        &mut self,
-        q: &Quest,
-        outcome: Option<&super::sheets::Outcome>,
-        world: &dyn World,
-    ) {
+    pub fn ended(&mut self, q: &Quest, outcome: Option<&super::sheets::Outcome>, world: &dyn World) {
         let Some((l, i)) = lines::line_step_of(&q.name) else {
             return;
         };
@@ -633,7 +542,10 @@ impl Layer {
             return;
         }
         r.retry = false;
-        r.outcomes.insert(i.to_string(), json!({ "id": outcome.map_or("done", |o| o.id.as_str()), "text": Layer::outcome_line(q) }));
+        r.outcomes.insert(
+            i.to_string(),
+            json!({ "id": outcome.map_or("done", |o| o.id.as_str()), "text": Layer::outcome_line(q) }),
+        );
         r.step += 1;
         r.wait = now + STEP_GAP_S;
         if r.step >= l.steps.len() {
@@ -675,17 +587,9 @@ impl Layer {
     }
 
     /// The service's answer to a claim (`ask`'s second half).
-    pub fn answer_claim(
-        &mut self,
-        claim: &Claim,
-        a: &ClaimAnswer,
-        now_ms: f64,
-        world: &mut dyn World,
-    ) {
-        let Some(ci) = self
-            .pending
-            .iter()
-            .position(|c| c.line == claim.line && c.step == claim.step && c.phase == claim.phase)
+    pub fn answer_claim(&mut self, claim: &Claim, a: &ClaimAnswer, now_ms: f64, world: &mut dyn World) {
+        let Some(ci) =
+            self.pending.iter().position(|c| c.line == claim.line && c.step == claim.step && c.phase == claim.phase)
         else {
             return;
         };
@@ -693,23 +597,12 @@ impl Layer {
         if claim.generation != self.generation || !self.lines.contains_key(&claim.line) {
             return;
         }
-        let d = a.ok.then(|| {
-            if a.data.is_object() {
-                a.data.clone()
-            } else {
-                json!({})
-            }
-        });
-        let why = d
-            .as_ref()
-            .and_then(|d| d.get("why"))
-            .and_then(Value::as_str)
-            .map(str::to_string);
+        let d = a.ok.then(|| if a.data.is_object() { a.data.clone() } else { json!({}) });
+        let why = d.as_ref().and_then(|d| d.get("why")).and_then(Value::as_str).map(str::to_string);
         let answered = d.as_ref().is_some_and(|d| {
             why.as_deref() == Some("unpaid")
                 || if claim.phase == "open" {
-                    d.get("opened")
-                        .is_some_and(|v| !matches!(v, Value::Null | Value::Bool(false)))
+                    d.get("opened").is_some_and(|v| !matches!(v, Value::Null | Value::Bool(false)))
                 } else {
                     d.get("witnessed") == Some(&Value::Bool(true))
                 }
@@ -723,25 +616,17 @@ impl Layer {
             let said = if why.as_deref() == Some("unpaid") {
                 "refused:unpaid".to_string()
             } else if claim.phase == "open" {
-                rec.claims
-                    .get(&key)
-                    .cloned()
-                    .unwrap_or_else(|| "opened".into())
+                rec.claims.get(&key).cloned().unwrap_or_else(|| "opened".into())
             } else {
                 "witnessed".into()
             };
             rec.claims.insert(key, said);
             let d = d.unwrap_or_default();
-            let title = d.get("title").filter(|v| !v.is_null()).or_else(|| {
-                c.lost
-                    .then(|| d.get("titleHeld"))
-                    .flatten()
-                    .filter(|v| !v.is_null())
-            });
-            let truthy = |k: &str| {
-                d.get(k)
-                    .is_some_and(|v| !matches!(v, Value::Null | Value::Bool(false)))
-            };
+            let title = d
+                .get("title")
+                .filter(|v| !v.is_null())
+                .or_else(|| c.lost.then(|| d.get("titleHeld")).flatten().filter(|v| !v.is_null()));
+            let truthy = |k: &str| d.get(k).is_some_and(|v| !matches!(v, Value::Null | Value::Bool(false)));
             if title.is_some() || truthy("key") || truthy("keyHeld") {
                 world.questline_honour(&json!({
                     "line": claim.line, "title": title.cloned().unwrap_or(Value::Null), "key": truthy("key"),
@@ -758,28 +643,13 @@ impl Layer {
             if let Some(rec) = self.lines.get_mut(&claim.line) {
                 rec.claims.insert(
                     key,
-                    if why.as_deref() == Some("guest") {
-                        "refused:guest".into()
-                    } else {
-                        "unseen".into()
-                    },
+                    if why.as_deref() == Some("guest") { "refused:guest".into() } else { "unseen".into() },
                 );
             }
         }
-        c.refused = (!a.ok)
-            .then(|| {
-                a.error
-                    .clone()
-                    .filter(|e| e == "ql-closed" || e == "ql-body")
-            })
-            .flatten();
+        c.refused = (!a.ok).then(|| a.error.clone().filter(|e| e == "ql-closed" || e == "ql-body")).flatten();
         c.tries += 1;
-        c.next = now_ms
-            + if c.tries < CLAIM_TRIES {
-                CLAIM_RETRY_MS
-            } else {
-                CLAIM_SLOW_MS
-            };
+        c.next = now_ms + if c.tries < CLAIM_TRIES { CLAIM_RETRY_MS } else { CLAIM_SLOW_MS };
     }
 
     /// The runner's save (`snapshot`'s `lines`).
@@ -802,9 +672,7 @@ impl Layer {
 fn history_key_ok(k: &str) -> bool {
     let body = k.strip_prefix("named:").unwrap_or(k);
     (1..=12).contains(&body.len())
-        && body
-            .bytes()
-            .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'$' || b == b'_')
+        && body.bytes().all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'$' || b == b'_')
 }
 
 impl Machine {
@@ -827,17 +695,7 @@ impl Machine {
             let Some(sheet) = sheet_for(&q.name) else {
                 continue;
             };
-            let moved = law::observe(
-                q,
-                sheet,
-                &Probe {
-                    world,
-                    globals: &self.globals,
-                    ending: false,
-                },
-                false,
-                false,
-            );
+            let moved = law::observe(q, sheet, &Probe { world, globals: &self.globals, ending: false }, false, false);
             if !moved.is_empty() {
                 news.push(News { uid: q.uid, moved });
             }
@@ -852,19 +710,11 @@ impl Machine {
             .iter()
             .find(|q| running(q, name))
             .map(|q| (q.uid, q.shelved_at.is_some(), false))
-            .or_else(|| {
-                self.to_invoke
-                    .iter()
-                    .find(|q| q.name == name)
-                    .map(|q| (q.uid, q.shelved_at.is_some(), true))
-            })
+            .or_else(|| self.to_invoke.iter().find(|q| q.name == name).map(|q| (q.uid, q.shelved_at.is_some(), true)))
     }
 
     fn step_quest(&self, uid: u64) -> Option<&Quest> {
-        self.quests
-            .iter()
-            .chain(self.to_invoke.iter())
-            .find(|q| q.uid == uid)
+        self.quests.iter().chain(self.to_invoke.iter()).find(|q| q.uid == uid)
     }
 
     fn courier_may(&self, layer: &Layer, s: f64) -> bool {
@@ -872,9 +722,7 @@ impl Machine {
             if r.lettered > 0.0 && r.lettered > s - STEP_GAP_S {
                 return false;
             }
-            let step = (!r.done)
-                .then(|| lines::line_by_id(id).and_then(|l| l.steps.get(r.step)))
-                .flatten();
+            let step = (!r.done).then(|| lines::line_by_id(id).and_then(|l| l.steps.get(r.step))).flatten();
             let q = step
                 .and_then(|st| self.running_step(st.quest))
                 .and_then(|(u, _, inv)| self.step_quest(u).map(|q| (q, inv)));
@@ -910,10 +758,7 @@ impl Machine {
             if let Some((uid, shelved, _)) = run {
                 self.keep_season(layer, l, uid, shelved, world);
             }
-            let probe = RunProbe {
-                world,
-                lines: &layer.lines,
-            };
+            let probe = RunProbe { world, lines: &layer.lines };
             if l.opens.online && !probe.online() || l.opens.account && !probe.registered() {
                 continue;
             }
@@ -921,24 +766,9 @@ impl Machine {
         }
     }
 
-    fn keep_season(
-        &mut self,
-        layer: &mut Layer,
-        l: &Line,
-        uid: u64,
-        shelved: bool,
-        world: &mut dyn World,
-    ) {
+    fn keep_season(&mut self, layer: &mut Layer, l: &Line, uid: u64, shelved: bool, world: &mut dyn World) {
         let step = layer.lines.get(l.id).map_or(0, |r| r.step);
-        let unmet = !lines::unmet_needs(
-            l,
-            step,
-            &RunProbe {
-                world,
-                lines: &layer.lines,
-            },
-        )
-        .is_empty();
+        let unmet = !lines::unmet_needs(l, step, &RunProbe { world, lines: &layer.lines }).is_empty();
         if unmet {
             if !shelved && self.shelve_quest(uid, None, world).is_ok() {
                 if let Some(r) = layer.lines.get_mut(l.id) {
@@ -947,9 +777,7 @@ impl Machine {
             }
             return;
         }
-        if !layer.lines.get(l.id).is_some_and(|r| r.aside)
-            || (shelved && self.reclaim_quest(uid, world).is_err())
-        {
+        if !layer.lines.get(l.id).is_some_and(|r| r.aside) || (shelved && self.reclaim_quest(uid, world).is_err()) {
             return;
         }
         if let Some(r) = layer.lines.get_mut(l.id) {
@@ -969,16 +797,7 @@ impl Machine {
             }
             return;
         }
-        if !lines::unmet_needs(
-            l,
-            i,
-            &RunProbe {
-                world,
-                lines: &layer.lines,
-            },
-        )
-        .is_empty()
-        {
+        if !lines::unmet_needs(l, i, &RunProbe { world, lines: &layer.lines }).is_empty() {
             return;
         }
         if !self.courier_may(layer, world.now_seconds()) {
@@ -1022,9 +841,7 @@ impl Machine {
         if rec.done || rec.step != 0 || rec.aside {
             return None;
         }
-        self.running_step(l.steps.first()?.quest)
-            .filter(|r| r.1)
-            .map(|r| r.0)
+        self.running_step(l.steps.first()?.quest).filter(|r| r.1).map(|r| r.0)
     }
 
     /// `takeLine`: the player takes a line on offer; its first step's quest starts now (`read`: the one an offer was
@@ -1055,21 +872,12 @@ impl Machine {
         }
         let l = lines::line_by_id(id).ok_or("unknown")?;
         if let Some(uid) = self.first_shelved(layer, l) {
-            return self
-                .reclaim_quest(uid, world)
-                .map(|_| ())
-                .map_err(|_| "begun");
+            return self.reclaim_quest(uid, world).map(|_| ()).map_err(|_| "begun");
         }
         if layer.lines.contains_key(id) {
             return Err("begun");
         }
-        if !lines::line_opens(
-            l,
-            &RunProbe {
-                world,
-                lines: &layer.lines,
-            },
-        ) {
+        if !lines::line_opens(l, &RunProbe { world, lines: &layer.lines }) {
             return Err("closed");
         }
         let first = l.steps.first().map_or("", |s| s.quest);
@@ -1089,15 +897,7 @@ impl Machine {
             return Err("noplace");
         }
         let s = world.now_seconds().max(1.0);
-        layer.lines.insert(
-            id.into(),
-            LineRecord {
-                begun: s,
-                lettered: s,
-                taken: true,
-                ..LineRecord::default()
-            },
-        );
+        layer.lines.insert(id.into(), LineRecord { begun: s, lettered: s, taken: true, ..LineRecord::default() });
         layer.queue_claim(id, 0, "open", None, world);
         Ok(())
     }
@@ -1111,24 +911,12 @@ impl Machine {
             && if layer.lines.contains_key(id) {
                 self.first_shelved(layer, l).is_some()
             } else {
-                lines::line_opens(
-                    l,
-                    &RunProbe {
-                        world,
-                        lines: &layer.lines,
-                    },
-                )
+                lines::line_opens(l, &RunProbe { world, lines: &layer.lines })
             }
     }
 
     /// The service's answer to a claim [`Layer::due_claims`] handed out.
-    pub fn questlines_answer_claim(
-        &mut self,
-        claim: &Claim,
-        answer: &ClaimAnswer,
-        now_ms: f64,
-        world: &mut dyn World,
-    ) {
+    pub fn questlines_answer_claim(&mut self, claim: &Claim, answer: &ClaimAnswer, now_ms: f64, world: &mut dyn World) {
         if let Some(l) = self.questlines.as_mut() {
             l.answer_claim(claim, answer, now_ms, world);
         }
@@ -1165,9 +953,7 @@ impl Machine {
             .flatten()
             .filter(|o| {
                 safe_int(o.get("id")).is_some()
-                    && o.get("pieces")
-                        .and_then(Value::as_array)
-                        .is_some_and(|p| !p.is_empty())
+                    && o.get("pieces").and_then(Value::as_array).is_some_and(|p| !p.is_empty())
             })
             .filter_map(|o| serde_json::from_value(o.clone()).ok())
             .collect();
@@ -1176,30 +962,13 @@ impl Machine {
             .unwrap_or(1)
             .max(layer.offers.iter().map(|o| o.id + 1).max().unwrap_or(1))
             .max(1);
-        for (k, g) in data
-            .get("gold")
-            .and_then(Value::as_object)
-            .into_iter()
-            .flatten()
-        {
+        for (k, g) in data.get("gold").and_then(Value::as_object).into_iter().flatten() {
             let Ok(uid) = k.parse::<u64>() else { continue };
             let base = safe_int(g.get("base")).filter(|&b| b >= 0);
-            let factor = g
-                .get("factor")
-                .and_then(Value::as_f64)
-                .filter(|f| f.is_finite());
+            let factor = g.get("factor").and_then(Value::as_f64).filter(|f| f.is_finite());
             let shares = safe_int(g.get("shares")).filter(|&s| s >= 1);
-            if let (true, Some(base), Some(factor), Some(shares)) =
-                (self.quest(uid).is_some(), base, factor, shares)
-            {
-                layer.golds.insert(
-                    uid,
-                    PaidGold {
-                        base,
-                        factor,
-                        shares,
-                    },
-                );
+            if let (true, Some(base), Some(factor), Some(shares)) = (self.quest(uid).is_some(), base, factor, shares) {
+                layer.golds.insert(uid, PaidGold { base, factor, shares });
             }
         }
         layer.generation = self.questlines.as_ref().map_or(0, |l| l.generation) + 1;
@@ -1215,24 +984,13 @@ impl Machine {
             };
             let step0 = safe_int(r.get("step")).unwrap_or(0);
             let b = |k: &str| {
-                r.get(k).is_some_and(|v| {
-                    !matches!(v, Value::Null | Value::Bool(false)) && v.as_f64() != Some(0.0)
-                })
+                r.get(k).is_some_and(|v| !matches!(v, Value::Null | Value::Bool(false)) && v.as_f64() != Some(0.0))
             };
-            if !b("taken")
-                && !b("done")
-                && step0 == 0
-                && self.sent_undelivered(l.steps[0].quest, world)
-            {
+            if !b("taken") && !b("done") && step0 == 0 && self.sent_undelivered(l.steps[0].quest, world) {
                 continue;
             }
             let step = step0.clamp(0, l.steps.len() as i64) as usize;
-            let num = |k: &str| {
-                r.get(k)
-                    .and_then(Value::as_f64)
-                    .filter(|f| f.is_finite())
-                    .unwrap_or(0.0)
-            };
+            let num = |k: &str| r.get(k).and_then(Value::as_f64).filter(|f| f.is_finite()).unwrap_or(0.0);
             let rec = LineRecord {
                 step,
                 done: b("done") || step >= l.steps.len(),
@@ -1251,11 +1009,7 @@ impl Machine {
                 claims: r
                     .get("claims")
                     .and_then(Value::as_object)
-                    .map(|m| {
-                        m.iter()
-                            .filter_map(|(k, v)| Some((k.clone(), v.as_str()?.to_string())))
-                            .collect()
-                    })
+                    .map(|m| m.iter().filter_map(|(k, v)| Some((k.clone(), v.as_str()?.to_string()))).collect())
                     .unwrap_or_default(),
             };
             layer.lines.insert(id.clone(), rec.clone());
@@ -1283,19 +1037,13 @@ impl Machine {
 
     fn sent_undelivered(&mut self, name: &str, world: &mut dyn World) -> bool {
         let undelivered = |q: &Quest| !q.complete && !q.tombstoned && q.log.is_empty();
-        let gone: Vec<u64> = self
-            .quests
-            .iter()
-            .filter(|q| q.name == name && undelivered(q))
-            .map(|q| q.uid)
-            .collect();
+        let gone: Vec<u64> = self.quests.iter().filter(|q| q.name == name && undelivered(q)).map(|q| q.uid).collect();
         let mut found = !gone.is_empty();
         for uid in gone {
             self.remove_quest(uid, world);
         }
         let before = self.to_invoke.len();
-        self.to_invoke
-            .retain(|q| !(q.name == name && undelivered(q)));
+        self.to_invoke.retain(|q| !(q.name == name && undelivered(q)));
         found |= self.to_invoke.len() != before;
         found
     }

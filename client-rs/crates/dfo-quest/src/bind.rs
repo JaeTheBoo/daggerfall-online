@@ -11,9 +11,7 @@
 //! Not here: the load-time and party paths that choose a site again (`reseatMovedSite`, `repickHomedSite`,
 //! `reseatMovedQuestor`, `keepOwnSite`, `mendCuratedMarkers`, `nameSiteAgain`, `fitSiteToBuild`).
 
-use crate::resource::{
-    parse_resource, DeclKind, Marker, ParseCtx, Place, Resource, ResourceKind, Scope, Site,
-};
+use crate::resource::{parse_resource, DeclKind, Marker, ParseCtx, Place, Resource, ResourceKind, Scope, Site};
 use crate::text::{err, parse_int, QResult, Symbol};
 use crate::{Dice, Quest, QuestTables};
 
@@ -319,11 +317,8 @@ pub trait Places {
     /// The town a site names, as the world serves it now (`siteTown`: its region's name lookup), with an exterior.
     fn site_town(&self, region: i32, name: &str) -> Option<Location> {
         let rows = self.region(region)?.rows.len();
-        let index = (0..rows)
-            .rev()
-            .find(|&i| self.map_name(region, i).as_deref() == Some(name))?;
-        self.location(region, index)
-            .filter(|l| l.location_id.is_some())
+        let index = (0..rows).rev().find(|&i| self.map_name(region, i).as_deref() == Some(name))?;
+        self.location(region, index).filter(|l| l.location_id.is_some())
     }
     /// DFRandom's state (`getSeed`), which a shared re-seat's residence name sets and puts back.
     fn name_seed(&self) -> i32 {
@@ -337,12 +332,7 @@ pub trait Places {
         0
     }
     /// The town's people a questor may be seated among, by building (`questorCandidateBuildings`).
-    fn questor_candidate_buildings(
-        &mut self,
-        map_id: i64,
-        region: i32,
-        location: &str,
-    ) -> Vec<QuestorBuilding> {
+    fn questor_candidate_buildings(&mut self, map_id: i64, region: i32, location: &str) -> Vec<QuestorBuilding> {
         Vec::new()
     }
     /// The faction is a guild service's (`hasGuildService`): its questor is found by that service.
@@ -356,13 +346,7 @@ pub trait Places {
 
     // ---- names ----
     /// A building's name (`generateBuildingName`), never a residence's.
-    fn building_name(
-        &self,
-        map_id: i64,
-        name_seed: i64,
-        building_type: i64,
-        faction_id: i64,
-    ) -> String {
+    fn building_name(&self, map_id: i64, name_seed: i64, building_type: i64, faction_id: i64) -> String {
         String::new()
     }
     /// The name bank of a region.
@@ -560,12 +544,7 @@ fn is_house_kind(p2: i64) -> bool {
 }
 
 /// Whether a building of `building_type` and `faction_id` answers a search of `kind` (`buildingAdmits`).
-pub fn building_admits(
-    building_type: i64,
-    faction_id: i64,
-    kind: i64,
-    guild_hall_faction: i64,
-) -> bool {
+pub fn building_admits(building_type: i64, faction_id: i64, kind: i64, guild_hall_faction: i64) -> bool {
     let wildcard = match kind {
         BT_ALL_VALID => VALID_BUILDING_TYPES.contains(&building_type),
         BT_ANY_HOUSE => VALID_HOUSE_TYPES.contains(&building_type),
@@ -584,9 +563,7 @@ pub fn building_admits(
 }
 
 fn index_admits(index: &[SiteEntry], kind: i64, guild_hall_faction: i64) -> bool {
-    index
-        .iter()
-        .any(|s| building_admits(s.building_type, s.faction_id, kind, guild_hall_faction))
+    index.iter().any(|s| building_admits(s.building_type, s.faction_id, kind, guild_hall_faction))
 }
 
 /// The search kind `p2`/`p3` asks for (`_searchTownSites`'s wildcards).
@@ -601,8 +578,7 @@ fn search_kind(p2: i64, p3: i64) -> i64 {
 
 /// Whether a sites index can give a local search of `p2`/`p3`, its house fallback with it (`siteIndexGives`).
 pub fn site_index_gives(index: &[SiteEntry], p2: i64, p3: i64) -> bool {
-    index_admits(index, search_kind(p2, p3), p3)
-        || (is_house_kind(p2) && index_admits(index, BT_ANY_HOUSE, p3))
+    index_admits(index, search_kind(p2, p3), p3) || (is_house_kind(p2) && index_admits(index, BT_ANY_HOUSE, p3))
 }
 
 /// The travel distance between two pixels: the longest axis.
@@ -621,12 +597,7 @@ fn row_pixel(region: &Region, i: usize) -> Option<Pixel> {
 }
 
 /// `indicesWithin`: the indices within `reach` of `origin`, `None` when one cannot be measured.
-fn indices_within(
-    region: &Region,
-    indices: &[usize],
-    origin: Pixel,
-    reach: f64,
-) -> Option<Vec<usize>> {
+fn indices_within(region: &Region, indices: &[usize], origin: Pixel, reach: f64) -> Option<Vec<usize>> {
     let mut out = Vec::new();
     for &i in indices {
         let px = row_pixel(region, i)?;
@@ -645,20 +616,10 @@ fn nearby_indices(region: &Region, indices: Vec<usize>, origin: Pixel, reach: f6
     if within.len() >= REACH_MIN_CHOICES || within.len() == indices.len() {
         return within;
     }
-    let mut by: Vec<(usize, f64)> = indices
-        .iter()
-        .map(|&i| {
-            (
-                i,
-                row_pixel(region, i).map_or(f64::INFINITY, |p| distance(p, origin)),
-            )
-        })
-        .collect();
+    let mut by: Vec<(usize, f64)> =
+        indices.iter().map(|&i| (i, row_pixel(region, i).map_or(f64::INFINITY, |p| distance(p, origin)))).collect();
     by.sort_by(|a, b| a.1.total_cmp(&b.1).then(a.0.cmp(&b.0)));
-    by.into_iter()
-        .take(REACH_MIN_CHOICES)
-        .map(|p| p.0)
-        .collect()
+    by.into_iter().take(REACH_MIN_CHOICES).map(|p| p.0).collect()
 }
 
 fn row(region: &Region, i: usize) -> QResult<&RegionRow> {
@@ -709,13 +670,7 @@ fn site_at(location: &Location, site_type: i32) -> QResult<Site> {
 }
 
 fn markers_at(positions: Vec<[f64; 3]>) -> Vec<Marker> {
-    positions
-        .into_iter()
-        .map(|pos| Marker {
-            pos,
-            ..Marker::default()
-        })
-        .collect()
+    positions.into_iter().map(|pos| Marker { pos, ..Marker::default() }).collect()
 }
 
 /// A candidate building site: the site, and the building its markers come from once chosen.
@@ -775,10 +730,7 @@ impl PlaceBind<'_, '_, '_> {
         let c = found.swap_remove(i);
         let mut site = c.site;
         if c.markers != (0, 0) {
-            let (spawn, item) = self
-                .b
-                .places
-                .building_markers(site.map_id, site.building_key);
+            let (spawn, item) = self.b.places.building_markers(site.map_id, site.building_key);
             site.spawn_markers = markers_at(spawn);
             site.item_markers = markers_at(item);
         }
@@ -821,12 +773,7 @@ impl PlaceBind<'_, '_, '_> {
     }
 
     /// `_searchTownSites`: one town by `p2`/`p3`, and any house where a house kind finds none.
-    fn search_town(
-        &mut self,
-        location: &Location,
-        p2: i64,
-        p3: i64,
-    ) -> QResult<(Vec<Candidate>, bool)> {
+    fn search_town(&mut self, location: &Location, p2: i64, p3: i64) -> QResult<(Vec<Candidate>, bool)> {
         let found = self.collect_sites(location, search_kind(p2, p3), p3)?;
         if found.is_empty() && is_house_kind(p2) {
             return Ok((self.collect_sites(location, BT_ANY_HOUSE, p3)?, true));
@@ -835,12 +782,7 @@ impl PlaceBind<'_, '_, '_> {
     }
 
     /// `_citySites`: the capital's other slices, nearest first.
-    fn city_sites(
-        &mut self,
-        location: &Location,
-        p2: i64,
-        p3: i64,
-    ) -> QResult<Option<(Vec<Candidate>, bool)>> {
+    fn city_sites(&mut self, location: &Location, p2: i64, p3: i64) -> QResult<Option<(Vec<Candidate>, bool)>> {
         for slice in self.b.places.capital_slices_near(location.map_id, p2, p3) {
             let (found, fallback) = self.search_town(&slice, p2, p3)?;
             if !found.is_empty() {
@@ -851,12 +793,7 @@ impl PlaceBind<'_, '_, '_> {
     }
 
     /// `_nearTownSites`: the nearest town of any region that has the kind.
-    fn near_town_sites(
-        &mut self,
-        location: &Location,
-        p2: i64,
-        p3: i64,
-    ) -> QResult<Option<(Vec<Candidate>, bool)>> {
+    fn near_town_sites(&mut self, location: &Location, p2: i64, p3: i64) -> QResult<Option<(Vec<Candidate>, bool)>> {
         let Some(origin) = location.pixel else {
             return Ok(None);
         };
@@ -896,19 +833,13 @@ impl PlaceBind<'_, '_, '_> {
     }
 
     /// `_collectQuestSitesOfBuildingType`: the block walk, its exclusions, its markers and each site's name.
-    fn collect_sites(
-        &mut self,
-        location: &Location,
-        kind: i64,
-        guild_hall_faction: i64,
-    ) -> QResult<Vec<Candidate>> {
+    fn collect_sites(&mut self, location: &Location, kind: i64, guild_hall_faction: i64) -> QResult<Vec<Candidate>> {
         let mut found = Vec::new();
         for b in self.b.places.town_buildings(location.map_id) {
             if !building_admits(b.building_type, b.faction_id, kind, guild_hall_faction) {
                 continue;
             }
-            if self.b.places.house_owned(b.key) || self.b.places.player_home(location.map_id, b.key)
-            {
+            if self.b.places.house_owned(b.key) || self.b.places.player_home(location.map_id, b.key) {
                 continue;
             }
             if self.building_assigned(location.map_id, b.building_type, b.key) {
@@ -920,10 +851,7 @@ impl PlaceBind<'_, '_, '_> {
             let mut site = site_at(location, SITE_BUILDING)?;
             site.building_key = b.key;
             site.building_name = Some(self.building_name(location, &b));
-            found.push(Candidate {
-                site,
-                markers: (b.spawn, b.item),
-            });
+            found.push(Candidate { site, markers: (b.spawn, b.item) });
         }
         Ok(found)
     }
@@ -957,10 +885,7 @@ impl PlaceBind<'_, '_, '_> {
             let bank = self.b.places.name_bank(location.region);
             let was = self.share_names.map(|id| {
                 let was = self.b.places.name_seed();
-                let seed = crate::share::string_hash(&format!(
-                    "{id}|residence|{}|{}",
-                    location.map_id, b.key
-                ));
+                let seed = crate::share::string_hash(&format!("{id}|residence|{}|{}", location.map_id, b.key));
                 self.b.places.set_name_seed(seed);
                 was
             });
@@ -975,9 +900,7 @@ impl PlaceBind<'_, '_, '_> {
             }
             return THE_NAMED_RESIDENCE.replace("%s", &name);
         }
-        self.b
-            .places
-            .building_name(location.map_id, b.name_seed, b.building_type, b.faction_id)
+        self.b.places.building_name(location.map_id, b.name_seed, b.building_type, b.faction_id)
     }
 
     // ---- remote (Place.cs:755-990) ----
@@ -989,10 +912,7 @@ impl PlaceBind<'_, '_, '_> {
             1 => self.remote_dungeon_site(p2)?,
             2 => self.remote_exterior(p2)?,
             p1 => {
-                return err(format!(
-                    "An unknown P1 value of {p1} was encountered for Place {}",
-                    self.symbol.original
-                ))
+                return err(format!("An unknown P1 value of {p1} was encountered for Place {}", self.symbol.original))
             }
         };
         if !result && self.place.p1 == 1 {
@@ -1019,11 +939,7 @@ impl PlaceBind<'_, '_, '_> {
         if !self.b.places.nearby_quests() {
             return None;
         }
-        let origin = self
-            .b
-            .places
-            .player_pixel()
-            .or_else(|| self.b.places.current_location()?.pixel)?;
+        let origin = self.b.places.player_pixel().or_else(|| self.b.places.current_location()?.pixel)?;
         if !origin.0.is_finite() || !origin.1.is_finite() {
             return None;
         }
@@ -1147,18 +1063,10 @@ impl PlaceBind<'_, '_, '_> {
     /// nearest of another region.
     fn near_region_town(&mut self, required: i64) -> QResult<bool> {
         let r = self.b.places.current_region_index();
-        if !self
-            .b
-            .places
-            .mods_took_kind_from_region(r, required, self.place.p2, self.place.p3)
-        {
+        if !self.b.places.mods_took_kind_from_region(r, required, self.place.p2, self.place.p3) {
             return Ok(false);
         }
-        let origin = self
-            .b
-            .places
-            .player_pixel()
-            .or_else(|| self.b.places.current_location()?.pixel);
+        let origin = self.b.places.player_pixel().or_else(|| self.b.places.current_location()?.pixel);
         let Some(origin) = origin.filter(|o| o.0.is_finite() && o.1.is_finite()) else {
             return Ok(false);
         };
@@ -1187,9 +1095,7 @@ impl PlaceBind<'_, '_, '_> {
                 return Ok(true);
             }
         }
-        let others: Vec<i32> = (0..self.b.places.region_count())
-            .filter(|&x| x != r)
-            .collect();
+        let others: Vec<i32> = (0..self.b.places.region_count()).filter(|&x| x != r).collect();
         for (rr, i) in nearest(&*self.b.places, &others) {
             if self.try_town(rr, i, required)? {
                 return Ok(true);
@@ -1261,13 +1167,8 @@ impl PlaceBind<'_, '_, '_> {
     }
 
     fn dungeon_assigned(&self, map_id: i64) -> bool {
-        self.other_sites()
-            .any(|s| s.site_type == SITE_DUNGEON && s.map_id == map_id)
-            || self
-                .b
-                .active_sites
-                .iter()
-                .any(|s| s.site_type == SITE_DUNGEON && s.map_id == map_id)
+        self.other_sites().any(|s| s.site_type == SITE_DUNGEON && s.map_id == map_id)
+            || self.b.active_sites.iter().any(|s| s.site_type == SITE_DUNGEON && s.map_id == map_id)
     }
 
     /// `_selectRemoteLocationExteriorSite`: a location's exterior, no markers.
@@ -1312,19 +1213,10 @@ impl PlaceBind<'_, '_, '_> {
                 Some(l) => (l, if p1 == 50000 { SITE_DUNGEON } else { SITE_TOWN }),
                 None => match self.b.places.location_by_id(p1 - 1) {
                     Some(l) => {
-                        let t = if l.has_dungeon {
-                            SITE_DUNGEON
-                        } else {
-                            SITE_BUILDING
-                        };
+                        let t = if l.has_dungeon { SITE_DUNGEON } else { SITE_BUILDING };
                         (l, t)
                     }
-                    None => {
-                        return err(format!(
-                            "Could not find locationId from p1 using: '{p1}' or '{}'",
-                            p1 - 1
-                        ))
-                    }
+                    None => return err(format!("Could not find locationId from p1 using: '{p1}' or '{}'", p1 - 1)),
                 },
             },
         };
@@ -1336,10 +1228,7 @@ impl PlaceBind<'_, '_, '_> {
                     return err("Could not find spawn marker in MantellanCrux");
                 }
             } else if spawn.is_empty() && item.is_empty() {
-                return err(format!(
-                    "Could not find any quest markers in random dungeon {}",
-                    location.name
-                ));
+                return err(format!("Could not find any quest markers in random dungeon {}", location.name));
             }
             site.spawn_markers = spawn;
             site.item_markers = item;
@@ -1402,11 +1291,7 @@ pub fn configure_from_player_location(places: &dyn Places) -> Option<Site> {
 /// `isPlayerHere`: the player stands at the site.
 pub fn is_player_here(site: &Site, places: &dyn Places) -> bool {
     let inside = places.player_inside();
-    let here = || {
-        places
-            .current_location()
-            .is_some_and(|l| l.map_id == site.map_id)
-    };
+    let here = || places.current_location().is_some_and(|l| l.map_id == site.map_id);
     match site.site_type {
         SITE_BUILDING => match inside {
             Inside::Building { key, .. } => here() && key == site.building_key,
@@ -1430,9 +1315,7 @@ pub fn place_macro(place: &Place, macro_type: i32, places: &dyn Places) -> Optio
             let name = if site.region_index == 0 && site.region_name != "Alik'r Desert" {
                 site.region_name.clone()
             } else {
-                places
-                    .region_name(site.region_index)
-                    .unwrap_or_else(|| site.region_name.clone())
+                places.region_name(site.region_index).unwrap_or_else(|| site.region_name.clone())
             };
             Some(Some(name))
         }
@@ -1516,12 +1399,7 @@ fn individual_faction_id(tables: &QuestTables, name: &str) -> QResult<i32> {
 
 /// Binds a resource the parse just read: a Place to its site, a Person to its NPC (adding its home Place to the
 /// quest first). Nothing happens without a bound world.
-pub(crate) fn bind_resource(
-    quest: &mut Quest,
-    res: &mut Resource,
-    line: &str,
-    ctx: &mut ParseCtx,
-) -> QResult<()> {
+pub(crate) fn bind_resource(quest: &mut Quest, res: &mut Resource, line: &str, ctx: &mut ParseCtx) -> QResult<()> {
     if ctx.headless {
         return Ok(());
     }
@@ -1550,9 +1428,7 @@ pub(crate) fn bind_resource(
     };
     let symbol = res.symbol.clone();
     match &mut res.kind {
-        ResourceKind::Place(place) => {
-            bind_place(&mut b, place, &symbol, &quest.resources, line, true)
-        }
+        ResourceKind::Place(place) => bind_place(&mut b, place, &symbol, &quest.resources, line, true),
         _ => bind_person(&mut b, quest, res),
     }
 }
@@ -1561,9 +1437,7 @@ pub(crate) fn bind_resource(
 /// name of the region's bank. DFU's wall-clock seeds are the quest's dice (0..999).
 fn name_foe(foe: &mut crate::resource::Foe, places: &mut dyn Places, dice: &mut dyn Dice) {
     let range = |dice: &mut dyn Dice, n: f64| (dice.draw("foe._range") * n).floor() as i64;
-    foe.type_name = places
-        .enemy_name(foe.foe_type)
-        .unwrap_or_else(|| foe.foe_type.to_string());
+    foe.type_name = places.enemy_name(foe.foe_type).unwrap_or_else(|| foe.foe_type.to_string());
     if foe.foe_type & 128 == 0 {
         let seed = range(dice, 1000.0);
         let bank = 8 + (dice.draw("foe._setFoeName") * 2.0).floor() as i32;
@@ -1573,11 +1447,7 @@ fn name_foe(foe: &mut crate::resource::Foe, places: &mut dyn Places, dice: &mut 
     foe.humanoid_gender = i32::from(dice.draw("foe._setFoeName") >= 0.55);
     let seed = range(dice, 1000.0);
     let region = places.current_region_index();
-    let bank = if region > -1 {
-        places.name_bank(region)
-    } else {
-        0
-    };
+    let bank = if region > -1 { places.name_bank(region) } else { 0 };
     foe.display_name = places.person_name(bank, foe.humanoid_gender, seed);
 }
 
@@ -1589,16 +1459,7 @@ fn bind_place(
     line: &str,
     near_towns: bool,
 ) -> QResult<()> {
-    PlaceBind {
-        b,
-        place,
-        symbol,
-        others,
-        near_towns,
-        share_names: None,
-        origin: None,
-    }
-    .setup(line)
+    PlaceBind { b, place, symbol, others, near_towns, share_names: None, origin: None }.setup(line)
 }
 
 fn bind_person(b: &mut Binder, quest: &mut Quest, res: &mut Resource) -> QResult<()> {
@@ -1613,9 +1474,7 @@ fn bind_person(b: &mut Binder, quest: &mut Quest, res: &mut Resource) -> QResult
         if id != -1 {
             let f = faction_or_throw(&*b.places, id)?;
             if f.faction_type != FT_INDIVIDUAL && f.faction_type != FT_DAEDRA {
-                return err(format!(
-                    "Named NPC {name} with FactionID {id} is not an individual NPC or Daedra"
-                ));
+                return err(format!("Named NPC {name} with FactionID {id} is not an individual NPC or Daedra"));
             }
             p.is_individual = true;
             p.faction_table_key = name;
@@ -1629,11 +1488,7 @@ fn bind_person(b: &mut Binder, quest: &mut Quest, res: &mut Resource) -> QResult
         if name.eq_ignore_ascii_case("questor") {
             if let Some(clicked) = b.last_npc {
                 let mut data = clicked.clone();
-                data.layout = if data.building_key > 0 {
-                    b.places.layout_stamp(data.map_id)
-                } else {
-                    None
-                };
+                data.layout = if data.building_key > 0 { b.places.layout_stamp(data.map_id) } else { None };
                 p.faction = Some(faction_or_throw(&*b.places, clicked.faction_id)?);
                 p.name_seed = clicked.name_seed;
                 p.gender = clicked.gender;
@@ -1697,9 +1552,7 @@ fn bind_person(b: &mut Binder, quest: &mut Quest, res: &mut Resource) -> QResult
         if p.name_seed == -1 {
             p.name_seed = b.range("person._range", 1000) as i64;
         }
-        p.display_name = b
-            .places
-            .person_name(p.name_bank.unwrap_or(0), p.gender, p.name_seed);
+        p.display_name = b.places.person_name(p.name_bank.unwrap_or(0), p.gender, p.name_seed);
     }
     p.faction_id = Some(f.id);
     let home = assign_home_town(b, quest, &symbol, p)?;
@@ -1794,13 +1647,7 @@ fn assign_home_town(
         let Some(site) = configure_from_player_location(&*b.places) else {
             return err("AssignHomeTown() could not configure questor/individual home from current player location.");
         };
-        quest.add_resource(home_resource(
-            &home,
-            Scope::None,
-            String::new(),
-            (0, 0, 0),
-            Some(site),
-        ))?;
+        quest.add_resource(home_resource(&home, Scope::None, String::new(), (0, 0, 0), Some(site)))?;
         return Ok(Some(home));
     }
     if p.is_individual {
@@ -1809,51 +1656,28 @@ fn assign_home_town(
     let mut scope = p.scope_name.clone();
     if scope.is_empty() {
         let has_buildings = b.places.current_location().is_some_and(|l| l.buildings > 0);
-        scope = if has_buildings && b.coin("person._assignHomeTown") {
-            "local".into()
-        } else {
-            "remote".into()
-        };
+        scope = if has_buildings && b.coin("person._assignHomeTown") { "local".into() } else { "remote".into() };
     }
     let mut building = "house".to_string();
     if !p.faction_table_key.is_empty() {
         let key = &p.faction_table_key;
-        let (p1, p2, p3) = (
-            table_int(b.tables, "p1", key)?,
-            table_int(b.tables, "p2", key)?,
-            table_int(b.tables, "p3", key)?,
-        );
+        let (p1, p2, p3) =
+            (table_int(b.tables, "p1", key)?, table_int(b.tables, "p2", key)?, table_int(b.tables, "p3", key)?);
         if p1 == 0 && (0..=20).contains(&p2) && p3 == 0 {
-            building = b
-                .tables
-                .places()?
-                .key_for_value("p2", &p2.to_string())?
-                .unwrap_or("null")
-                .to_string();
+            building = b.tables.places()?.key_for_value("p2", &p2.to_string())?.unwrap_or("null").to_string();
         }
     }
     let first = format!("Place {} {scope} {building}", home.original);
     let place = match new_place(b, quest, &first, false) {
         Ok(r) => r,
-        Err(_) => new_place(
-            b,
-            quest,
-            &format!("Place {} {scope} house", home.original),
-            true,
-        )?,
+        Err(_) => new_place(b, quest, &format!("Place {} {scope} house", home.original), true)?,
     };
     let sym = place.symbol.clone();
     quest.add_resource(place)?;
     Ok(Some(sym))
 }
 
-fn home_resource(
-    symbol: &Symbol,
-    scope: Scope,
-    name: String,
-    p: (i64, i64, i64),
-    site: Option<Site>,
-) -> Resource {
+fn home_resource(symbol: &Symbol, scope: Scope, name: String, p: (i64, i64, i64), site: Option<Site>) -> Resource {
     Resource {
         symbol: symbol.clone(),
         info_message_id: -1,
@@ -1861,14 +1685,7 @@ fn home_resource(
         rumors_message_id: -1,
         hidden: false,
         player_clicked: false,
-        kind: ResourceKind::Place(Place {
-            scope,
-            name,
-            p1: p.0,
-            p2: p.1,
-            p3: p.2,
-            site,
-        }),
+        kind: ResourceKind::Place(Place { scope, name, p1: p.0, p2: p.1, p3: p.2, site }),
     }
 }
 
@@ -1895,18 +1712,9 @@ fn new_place(b: &mut Binder, quest: &Quest, line: &str, near_towns: bool) -> QRe
 
 /// A Person's macro (`expandMacro` 1-6): its name, its dialog place's building, town and region, its flat's caption
 /// and its faction. `None` where the JS answers `false`; `Some(None)` for a building name the site does not have.
-pub fn person_macro(
-    quest: &Quest,
-    res: &Resource,
-    macro_type: i32,
-    places: &dyn Places,
-) -> Option<Option<String>> {
+pub fn person_macro(quest: &Quest, res: &Resource, macro_type: i32, places: &dyn Places) -> Option<Option<String>> {
     let p = res.person()?;
-    let place = p
-        .assigned_place
-        .as_ref()
-        .or(p.home_place.as_ref())
-        .and_then(|s| quest.resource(&s.name)?.place());
+    let place = p.assigned_place.as_ref().or(p.home_place.as_ref()).and_then(|s| quest.resource(&s.name)?.place());
     let site = place.and_then(|pl| pl.site.as_ref());
     let blank = || "BLANK".to_string();
     let text = match macro_type {
@@ -1926,9 +1734,7 @@ pub fn person_macro(
             let f = p.faction.clone().unwrap_or_default();
             let flat = if p.gender == 0 { f.flat1 } else { f.flat2 };
             let (archive, record) = (flat >> 7, flat & 0x7f);
-            places
-                .flat_caption(archive, record)
-                .or_else(|| places.race_name(p.race))
+            places.flat_caption(archive, record).or_else(|| places.race_name(p.race))
         }
         6 => {
             if p.is_questor {
@@ -1961,35 +1767,15 @@ impl<'p, 'b, 'a> Reseek<'p, 'b, 'a> {
         share_names: Option<&'p str>,
         origin: Option<Pixel>,
     ) -> Self {
-        Reseek {
-            bind: PlaceBind {
-                b,
-                place,
-                symbol,
-                others,
-                near_towns: true,
-                share_names,
-                origin,
-            },
-        }
+        Reseek { bind: PlaceBind { b, place, symbol, others, near_towns: true, share_names, origin } }
     }
     /// `_searchTownSites`: the town's sites of the kind, and whether the house fallback ran.
-    pub(crate) fn search_town(
-        &mut self,
-        location: &Location,
-        p2: i64,
-        p3: i64,
-    ) -> QResult<Vec<Site>> {
+    pub(crate) fn search_town(&mut self, location: &Location, p2: i64, p3: i64) -> QResult<Vec<Site>> {
         let (found, _) = self.bind.search_town(location, p2, p3)?;
         Ok(found.into_iter().map(|c| c.site).collect())
     }
     /// `_nearTownSites`: the nearest town's.
-    pub(crate) fn near_town_sites(
-        &mut self,
-        location: &Location,
-        p2: i64,
-        p3: i64,
-    ) -> QResult<Vec<Site>> {
+    pub(crate) fn near_town_sites(&mut self, location: &Location, p2: i64, p3: i64) -> QResult<Vec<Site>> {
         Ok(self
             .bind
             .near_town_sites(location, p2, p3)?
@@ -1997,11 +1783,7 @@ impl<'p, 'b, 'a> Reseek<'p, 'b, 'a> {
             .unwrap_or_default())
     }
     /// `_remoteDungeonSite`.
-    pub(crate) fn remote_dungeon(
-        &mut self,
-        region: i32,
-        dungeon_type: i64,
-    ) -> QResult<Option<Site>> {
+    pub(crate) fn remote_dungeon(&mut self, region: i32, dungeon_type: i64) -> QResult<Option<Site>> {
         self.bind.remote_dungeon(region, dungeon_type)
     }
     /// `Random.Range(0, n)` on the re-seat's die.

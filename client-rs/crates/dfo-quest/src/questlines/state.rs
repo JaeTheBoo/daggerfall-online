@@ -101,15 +101,9 @@ impl QlState {
             choices: map("choices")
                 .into_iter()
                 .flatten()
-                .filter_map(|(k, v)| {
-                    Some((k.clone(), v.as_str().filter(|s| !s.is_empty())?.to_string()))
-                })
+                .filter_map(|(k, v)| Some((k.clone(), v.as_str().filter(|s| !s.is_empty())?.to_string())))
                 .collect(),
-            outcome: data
-                .get("outcome")
-                .and_then(Value::as_str)
-                .filter(|s| !s.is_empty())
-                .map(str::to_string),
+            outcome: data.get("outcome").and_then(Value::as_str).filter(|s| !s.is_empty()).map(str::to_string),
             paid: data.get("paid") == Some(&Value::Bool(true)),
             moved: data.get("moved") == Some(&Value::Bool(true)),
             acts: map("acts")
@@ -151,10 +145,7 @@ impl QlState {
         choices.extend(local.choices.clone());
         Some(QlState {
             opened: union(&local.opened, &inc.opened),
-            failed: union(&local.failed, &inc.failed)
-                .into_iter()
-                .filter(|x| !done.contains(x))
-                .collect(),
+            failed: union(&local.failed, &inc.failed).into_iter().filter(|x| !done.contains(x)).collect(),
             done,
             choices,
             outcome: local.outcome.clone().or(inc.outcome),
@@ -171,21 +162,10 @@ mod tests {
     #[test]
     fn read_refuses_another_stamp_and_cleans_fields() {
         assert!(QlState::read(&json!({"stamp": 2})).is_none());
-        let st = QlState::read(
-            &json!({"stamp": 1, "tier": 9, "done": ["a", "a", 3, ""], "acts": {"x": 0, "y": 2}}),
-        )
-        .unwrap_or_default();
-        assert_eq!(
-            (st.tier, st.done.clone(), st.acts.len()),
-            (4, vec!["a".to_string()], 1)
-        );
-        let merged = QlState::merge(
-            Some(&st),
-            &json!({"stamp": 1, "failed": ["a", "b"], "outcome": "x"}),
-        );
-        assert_eq!(
-            merged.map(|m| (m.failed, m.outcome)),
-            Some((vec!["b".into()], Some("x".into())))
-        );
+        let st = QlState::read(&json!({"stamp": 1, "tier": 9, "done": ["a", "a", 3, ""], "acts": {"x": 0, "y": 2}}))
+            .unwrap_or_default();
+        assert_eq!((st.tier, st.done.clone(), st.acts.len()), (4, vec!["a".to_string()], 1));
+        let merged = QlState::merge(Some(&st), &json!({"stamp": 1, "failed": ["a", "b"], "outcome": "x"}));
+        assert_eq!(merged.map(|m| (m.failed, m.outcome)), Some((vec!["b".into()], Some("x".into()))));
     }
 }

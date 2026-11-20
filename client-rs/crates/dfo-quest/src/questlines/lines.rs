@@ -64,27 +64,13 @@ pub struct Line {
 }
 
 const fn s(quest: &'static str, title: &'static str) -> Step {
-    Step {
-        quest,
-        title,
-        needs: &[],
-    }
+    Step { quest, title, needs: &[] }
 }
 const fn sn(quest: &'static str, title: &'static str, needs: &'static [Need]) -> Step {
-    Step {
-        quest,
-        title,
-        needs,
-    }
+    Step { quest, title, needs }
 }
 const fn o(level: Option<i64>, after: Option<&'static str>, online: bool, account: bool) -> Opens {
-    Opens {
-        level,
-        after,
-        online,
-        account,
-        event: None,
-    }
+    Opens { level, after, online, account, event: None }
 }
 
 /// The lines, in the window's order (`QL_LINES`).
@@ -111,11 +97,7 @@ pub const QL_LINES: [Line; 15] = [
         post: Some("magery"),
         title: "The Covens\u{2019} Hoard",
         opens: o(None, Some("burningDoors"), true, true),
-        steps: &[
-            s("QLCH01", "Gold-Lit"),
-            s("QLCH02", "The Lieutenant"),
-            s("QLCH03", "What the Key Opens"),
-        ],
+        steps: &[s("QLCH01", "Gold-Lit"), s("QLCH02", "The Lieutenant"), s("QLCH03", "What the Key Opens")],
     },
     Line {
         id: "weirRoad",
@@ -138,10 +120,7 @@ pub const QL_LINES: [Line; 15] = [
         post: Some("temple"),
         title: "The Hour That Was Not",
         opens: o(Some(12), None, true, true),
-        steps: &[
-            s("QLHR01", "Brass at Dusk"),
-            s("QLHR02", "The Orrery of Endings"),
-        ],
+        steps: &[s("QLHR01", "Brass at Dusk"), s("QLHR02", "The Orrery of Endings")],
     },
     Line {
         id: "skyKetch",
@@ -176,13 +155,7 @@ pub const QL_LINES: [Line; 15] = [
         tier: 3,
         post: None,
         title: "The Thirteenth of Frostfall",
-        opens: Opens {
-            level: Some(6),
-            after: None,
-            online: true,
-            account: true,
-            event: Some(Need::Starfall),
-        },
+        opens: Opens { level: Some(6), after: None, online: true, account: true, event: Some(Need::Starfall) },
         steps: &[
             sn("QLTF01", "Music in the Woods", &[Need::Starfall]),
             s("QLTF02", "The Coven on the Bluff"),
@@ -197,11 +170,7 @@ pub const QL_LINES: [Line; 15] = [
         post: Some("board"),
         title: "The Court Crafter",
         opens: o(Some(2), None, true, true),
-        steps: &[
-            s("QLIP01", "Of Rod and Root"),
-            s("QLIP02", "Ore and Timber"),
-            s("QLIP03", "Made by Hand"),
-        ],
+        steps: &[s("QLIP01", "Of Rod and Root"), s("QLIP02", "Ore and Timber"), s("QLIP03", "Made by Hand")],
     },
     Line {
         id: "introGear",
@@ -235,10 +204,7 @@ pub const QL_LINES: [Line; 15] = [
         post: Some("board"),
         title: "The Merchant\u{2019}s Road",
         opens: o(Some(3), None, false, false),
-        steps: &[
-            s("QLIR01", "A Wagon\u{2019}s Load"),
-            s("QLIR02", "The Long Haul"),
-        ],
+        steps: &[s("QLIR01", "A Wagon\u{2019}s Load"), s("QLIR02", "The Long Haul")],
     },
     Line {
         id: "introTables",
@@ -247,10 +213,7 @@ pub const QL_LINES: [Line; 15] = [
         post: Some("board"),
         title: "A Seat at the Table",
         opens: o(Some(2), None, false, false),
-        steps: &[
-            s("QLIT01", "A Hand of Cards"),
-            sn("QLIT02", "The King\u{2019}s Gambit", &[Need::KingsGambit]),
-        ],
+        steps: &[s("QLIT01", "A Hand of Cards"), sn("QLIT02", "The King\u{2019}s Gambit", &[Need::KingsGambit])],
     },
     Line {
         id: "introArena",
@@ -259,10 +222,7 @@ pub const QL_LINES: [Line; 15] = [
         post: Some("board"),
         title: "The Herald\u{2019}s Call",
         opens: o(Some(6), None, true, false),
-        steps: &[
-            s("QLIA01", "First Blood"),
-            s("QLIA02", "A Name in the Sand"),
-        ],
+        steps: &[s("QLIA01", "First Blood"), s("QLIA02", "A Name in the Sand")],
     },
     Line {
         id: "introBay",
@@ -271,10 +231,7 @@ pub const QL_LINES: [Line; 15] = [
         post: Some("board"),
         title: "The Bay\u{2019}s Troubles",
         opens: o(Some(6), None, true, false),
-        steps: &[
-            s("QLIW01", "Raiders at the Gate"),
-            sn("QLIW02", "The Kneeling Dead", &[Need::Renown]),
-        ],
+        steps: &[s("QLIW01", "Raiders at the Gate"), sn("QLIW02", "The Kneeling Dead", &[Need::Renown])],
     },
     Line {
         id: "introFirmament",
@@ -283,10 +240,7 @@ pub const QL_LINES: [Line; 15] = [
         post: Some("board"),
         title: "Written in the Stars",
         opens: o(Some(3), None, true, false),
-        steps: &[
-            s("QLIF01", "The First Star"),
-            s("QLIF02", "A Constellation of Your Own"),
-        ],
+        steps: &[s("QLIF01", "The First Star"), s("QLIF02", "A Constellation of Your Own")],
     },
 ];
 
@@ -298,9 +252,7 @@ pub fn line_by_id(id: &str) -> Option<&'static Line> {
 /// `lineStepOf`: the line and step a quest is.
 pub fn line_step_of(quest_name: &str) -> Option<(&'static Line, usize)> {
     let up = quest_name.to_uppercase();
-    QL_LINES
-        .iter()
-        .find_map(|l| l.steps.iter().position(|s| s.quest == up).map(|i| (l, i)))
+    QL_LINES.iter().find_map(|l| l.steps.iter().position(|s| s.quest == up).map(|i| (l, i)))
 }
 
 /// What the service pays a line (`QL_SERVICE_LINES`): its witnessed steps, its title and step, the key's step.
@@ -327,13 +279,7 @@ pub const QL_SERVICE_LINES: [ServiceLine; 7] = [
         title_at: 3,
         key_at: None,
     },
-    ServiceLine {
-        id: "covensHoard",
-        witness: &[],
-        title: "covenbane",
-        title_at: 2,
-        key_at: Some(2),
-    },
+    ServiceLine { id: "covensHoard", witness: &[], title: "covenbane", title_at: 2, key_at: Some(2) },
     ServiceLine {
         id: "weirRoad",
         witness: &[(0, "redoubt"), (1, "redoubts3"), (2, "valkynaz")],
@@ -341,20 +287,8 @@ pub const QL_SERVICE_LINES: [ServiceLine; 7] = [
         title_at: 2,
         key_at: None,
     },
-    ServiceLine {
-        id: "hourThatWasNot",
-        witness: &[(1, "hour")],
-        title: "hourwitness",
-        title_at: 1,
-        key_at: None,
-    },
-    ServiceLine {
-        id: "oldCoil",
-        witness: &[(2, "serpent")],
-        title: "satakalwitness",
-        title_at: 2,
-        key_at: None,
-    },
+    ServiceLine { id: "hourThatWasNot", witness: &[(1, "hour")], title: "hourwitness", title_at: 1, key_at: None },
+    ServiceLine { id: "oldCoil", witness: &[(2, "serpent")], title: "satakalwitness", title_at: 2, key_at: None },
     ServiceLine {
         id: "thirteenthFrostfall",
         witness: &[(0, "star"), (2, "stars3")],
@@ -362,13 +296,7 @@ pub const QL_SERVICE_LINES: [ServiceLine; 7] = [
         title_at: 2,
         key_at: None,
     },
-    ServiceLine {
-        id: "skyKetch",
-        witness: &[(2, "ketch")],
-        title: "skyfarer",
-        title_at: 2,
-        key_at: None,
-    },
+    ServiceLine { id: "skyKetch", witness: &[(2, "ketch")], title: "skyfarer", title_at: 2, key_at: None },
 ];
 
 /// `lineServiceOf`.
@@ -378,18 +306,13 @@ pub fn line_service_of(id: &str) -> Option<&'static ServiceLine> {
 
 /// `witnessOf`: a step's witness kind.
 pub fn witness_of(id: &str, step: usize) -> Option<&'static str> {
-    line_service_of(id)?
-        .witness
-        .iter()
-        .find(|w| w.0 == step)
-        .map(|w| w.1)
+    line_service_of(id)?.witness.iter().find(|w| w.0 == step).map(|w| w.1)
 }
 
 /// `qlStepClaimed`: the service pays something at this step (a witness, the title, the key).
 pub fn ql_step_claimed(id: &str, step: usize) -> bool {
-    line_service_of(id).is_some_and(|l| {
-        l.witness.iter().any(|w| w.0 == step) || l.title_at == step || l.key_at == Some(step)
-    })
+    line_service_of(id)
+        .is_some_and(|l| l.witness.iter().any(|w| w.0 == step) || l.title_at == step || l.key_at == Some(step))
 }
 
 /// What a line's gate asks (`LineProbe`).
@@ -408,10 +331,7 @@ pub trait LineProbe {
 
 /// `unmetNeeds`: the needs of step `index` that do not hold now.
 pub fn unmet_needs(l: &Line, index: usize, p: &dyn LineProbe) -> Vec<Need> {
-    l.steps
-        .get(index)
-        .map(|s| s.needs.iter().copied().filter(|&n| !p.need(n)).collect())
-        .unwrap_or_default()
+    l.steps.get(index).map(|s| s.needs.iter().copied().filter(|&n| !p.need(n)).collect()).unwrap_or_default()
 }
 
 /// `eventHolds`.
@@ -436,10 +356,7 @@ mod tests {
 
     #[test]
     fn steps_are_found_by_quest() {
-        assert_eq!(
-            line_step_of("qlch02").map(|(l, i)| (l.id, i)),
-            Some(("covensHoard", 1))
-        );
+        assert_eq!(line_step_of("qlch02").map(|(l, i)| (l.id, i)), Some(("covensHoard", 1)));
         assert!(ql_step_claimed("covensHoard", 2) && !ql_step_claimed("covensHoard", 0));
         assert_eq!(witness_of("weirRoad", 1), Some("redoubts3"));
     }

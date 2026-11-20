@@ -180,15 +180,7 @@ pub trait World {
     // ---- the screen ----
     /// A script asked for message `id` (`showMessagePopup`); `variant` is the variant drawn, `None` where the quest
     /// has no such message.
-    fn message_shown(
-        &mut self,
-        uid: u64,
-        id: i32,
-        immediate: bool,
-        once: bool,
-        variant: Option<usize>,
-    ) {
-    }
+    fn message_shown(&mut self, uid: u64, id: i32, immediate: bool, once: bool, variant: Option<usize>) {}
     /// Shows a popup: one box of a message's tokens, macros unexpanded.
     fn show_popup(&mut self, uid: u64, tokens: &[Token]) {}
     /// Shows a yes/no prompt; `false`: no box was shown, the prompt is spent at once. The answer comes back through
@@ -197,14 +189,7 @@ pub trait World {
         false
     }
     /// Shows a prompt of several buttons; `false`: no box was shown. The button comes back as a prompt's answer.
-    fn show_prompt_multi(
-        &mut self,
-        uid: u64,
-        message_id: i32,
-        buttons: &[i32],
-        task: &str,
-        index: usize,
-    ) -> bool {
+    fn show_prompt_multi(&mut self, uid: u64, message_id: i32, buttons: &[i32], task: &str, index: usize) -> bool {
         false
     }
     /// A line on the HUD.
@@ -420,13 +405,7 @@ pub trait World {
     }
     /// Makes the item a quest's `Item` line asks for (`item.js` `_createItem`), drawing on `dice` as the item system
     /// draws; `None` where the world makes no items (the item's macros then expand to nothing).
-    fn mint_item(
-        &mut self,
-        uid: u64,
-        symbol: &str,
-        mint: &ItemMint,
-        dice: &mut dyn Dice,
-    ) -> Option<MintedItem> {
+    fn mint_item(&mut self, uid: u64, symbol: &str, mint: &ItemMint, dice: &mut dyn Dice) -> Option<MintedItem> {
         None
     }
 
@@ -443,17 +422,9 @@ pub trait World {
         1
     }
     /// The item a restored save holds (`daggerfallUnityItem`), as the macros name it. The default reads its `name`.
-    fn restored_item(
-        &self,
-        uid: u64,
-        symbol: &str,
-        data: &serde_json::Value,
-    ) -> Option<MintedItem> {
+    fn restored_item(&self, uid: u64, symbol: &str, data: &serde_json::Value) -> Option<MintedItem> {
         Some(MintedItem {
-            name: data
-                .get("name")
-                .and_then(|n| n.as_str())
-                .map(str::to_string),
+            name: data.get("name").and_then(|n| n.as_str()).map(str::to_string),
             parchment: false,
             data: Some(data.clone()),
         })
@@ -536,10 +507,7 @@ pub trait World {
     /// The Tutorials' Questlines page (`noteFirstUse('questlines')`).
     fn questlines_first_use(&mut self) {}
     /// The item system's roll of a reward's pieces (`rollRewardChoice`).
-    fn roll_reward_choice(
-        &mut self,
-        roll: &questlines::rewards::RewardRoll,
-    ) -> Vec<questlines::rewards::Piece> {
+    fn roll_reward_choice(&mut self, roll: &questlines::rewards::RewardRoll) -> Vec<questlines::rewards::Piece> {
         Vec::new()
     }
     /// The character's home took the quest: its ending's gear is the home's (`questHomeHolds`).
@@ -576,14 +544,7 @@ pub trait World {
     }
     /// The questlines' `ask` (`showChoice`): the question's message and the choices' messages; the answer comes back
     /// through [`Machine::answer_choice`] with the same `task` and `index`. `false`: no box shown, asked again later.
-    fn show_choice(
-        &mut self,
-        uid: u64,
-        message_id: Option<i32>,
-        choices: &[i32],
-        task: &str,
-        index: usize,
-    ) -> bool {
+    fn show_choice(&mut self, uid: u64, message_id: Option<i32>, choices: &[i32], task: &str, index: usize) -> bool {
         false
     }
     /// A quest Foe stands in a scene now (`questFoeStands`), `None` where the world cannot say.
@@ -592,11 +553,7 @@ pub trait World {
     }
     /// A quest's script for a shared copy's shape check, read as the copy was (`questlines`: its questlines stamp;
     /// `None`: the switch as it stands).
-    fn quest_source_for_share(
-        &mut self,
-        name: &str,
-        questlines: Option<bool>,
-    ) -> Option<Vec<String>> {
+    fn quest_source_for_share(&mut self, name: &str, questlines: Option<bool>) -> Option<Vec<String>> {
         self.quest_source(name)
     }
     /// The questlines tier the holder's stamp reads for a received copy (`questlinesStamp`), `None` for the floor.
@@ -617,11 +574,10 @@ pub trait World {
     fn relay_shared_copy(&mut self, quest: &mut Quest, online: bool) {
         if online
             && quest.smaller_dungeons_state != 1
-            && !quest.resources.iter().any(|r| {
-                r.place()
-                    .and_then(|p| p.site.as_ref())
-                    .is_some_and(|s| s.site_type == 2)
-            })
+            && !quest
+                .resources
+                .iter()
+                .any(|r| r.place().and_then(|p| p.site.as_ref()).is_some_and(|s| s.site_type == 2))
         {
             quest.smaller_dungeons_state = 1;
         }

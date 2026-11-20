@@ -40,9 +40,7 @@ fn negated(op: &str) -> bool {
 }
 
 fn in_table(quest: &str, clock: &str) -> bool {
-    ONLINE_DEADLINES
-        .iter()
-        .any(|(q, names)| *q == quest && names.contains(&clock))
+    ONLINE_DEADLINES.iter().any(|(q, names)| *q == quest && names.contains(&clock))
 }
 
 /// A headless task's symbol is a number; it is the quest's start-up block.
@@ -67,9 +65,9 @@ fn task_set(t: &Task, globals: &Globals) -> bool {
 }
 
 fn starts_clock(t: &Task, name: &str) -> bool {
-    t.actions.iter().any(|a| {
-        matches!(&a.kind, Kind::StartStopTimer(s) if s.is_start_timer && s.target_symbol.name == name)
-    })
+    t.actions
+        .iter()
+        .any(|a| matches!(&a.kind, Kind::StartStopTimer(s) if s.is_start_timer && s.target_symbol.name == name))
 }
 
 #[derive(Default)]
@@ -95,9 +93,7 @@ fn reached(q: &Quest, name: &str, conditional: bool, alone: bool, live: Option<&
             match &a.kind {
                 Kind::ChangeReputeWith(c) if c.amount < 0 => out.lowers = true,
                 Kind::LegalRepute(c) if c.amount < 0 => out.lowers = true,
-                Kind::GivePc(g) if g.is_nothing || (g.text_id == 0 && !g.silently) => {
-                    out.settles = true
-                }
+                Kind::GivePc(g) if g.is_nothing || (g.text_id == 0 && !g.silently) => out.settles = true,
                 Kind::TrainPc(_) | Kind::StartQuest(_) => out.settles = true,
                 Kind::StartTask(s) => {
                     let next = &s.task_symbol.name;
@@ -119,17 +115,14 @@ fn reached(q: &Quest, name: &str, conditional: bool, alone: bool, live: Option<&
             }
             let reader = t.actions.iter().find_map(|a| {
                 let es = evaluations(a).filter(|_| a.is_trigger_condition())?;
-                es.iter()
-                    .any(|e| !negated(e.op) && Symbol::new(&e.task).name == n)
-                    .then_some(es)
+                es.iter().any(|e| !negated(e.op) && Symbol::new(&e.task).name == n).then_some(es)
             });
             let Some(es) = reader else {
                 continue;
             };
             if alone {
                 let is_set = |s: &str| {
-                    seen.iter().any(|x| x == s)
-                        || live.is_some_and(|g| q.task(s).is_some_and(|t| task_set(t, g)))
+                    seen.iter().any(|x| x == s) || live.is_some_and(|g| q.task(s).is_some_and(|t| task_set(t, g)))
                 };
                 if !eval_terms(es, is_set).unwrap_or(false) {
                     continue;
@@ -156,10 +149,8 @@ fn reads_as_deadline(q: &Quest, name: &str) -> bool {
     q.tasks.iter().any(|t| {
         t.actions.iter().any(|a| {
             a.is_trigger_condition()
-                && evaluations(a).is_some_and(|es| {
-                    es.iter()
-                        .any(|e| negated(e.op) && Symbol::new(&e.task).name == name)
-                })
+                && evaluations(a)
+                    .is_some_and(|es| es.iter().any(|e| negated(e.op) && Symbol::new(&e.task).name == name))
         }) && reached(q, &t.symbol.name, false, false, None).settles
     })
 }
@@ -177,37 +168,22 @@ fn starters_of<'q>(q: &'q Quest, name: &str) -> Vec<&'q str> {
 fn closes(q: &Quest, name: &str) -> bool {
     starters_of(q, name).into_iter().any(|tn| {
         reached(q, tn, false, false, None).settles
-            || (tn != name
-                && q.resource(tn).and_then(Resource::clock).is_some()
-                && reads_as_deadline(q, tn))
+            || (tn != name && q.resource(tn).and_then(Resource::clock).is_some() && reads_as_deadline(q, tn))
     })
 }
 
 /// A start-up closing: the start-up block starts it and settles nothing, and its end, as the quest stands now, only
 /// closes the quest quietly.
 fn closes_start_up(q: &Quest, name: &str, globals: &Globals) -> bool {
-    let start_up: Vec<&str> = q
-        .tasks
-        .iter()
-        .map(|t| t.symbol.name.as_str())
-        .filter(|n| is_start_up(n))
-        .collect();
-    if !start_up
-        .iter()
-        .any(|tn| q.task(tn).is_some_and(|t| starts_clock(t, name)))
-    {
+    let start_up: Vec<&str> = q.tasks.iter().map(|t| t.symbol.name.as_str()).filter(|n| is_start_up(n)).collect();
+    if !start_up.iter().any(|tn| q.task(tn).is_some_and(|t| starts_clock(t, name))) {
         return false;
     }
-    if start_up
-        .iter()
-        .any(|tn| reached(q, tn, false, false, None).settles)
-    {
+    if start_up.iter().any(|tn| reached(q, tn, false, false, None).settles) {
         return false;
     }
     let end = reached(q, name, true, true, Some(globals));
-    end.types.contains("EndQuest")
-        && !end.lowers
-        && end.types.iter().all(|t| QUIET_CLOSE.contains(t))
+    end.types.contains("EndQuest") && !end.lowers && end.types.iter().all(|t| QUIET_CLOSE.contains(t))
 }
 
 /// `clockIsDeadline`: the script's reading, the run-time half aside.

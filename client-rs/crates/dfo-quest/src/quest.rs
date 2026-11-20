@@ -122,12 +122,7 @@ pub(crate) trait Host {
         1
     }
     /// The questlines layer and the tables it reads (`hooks.questReward`, `hooks.questEnding`).
-    fn questlines(
-        &mut self,
-    ) -> Option<(
-        &mut crate::questlines::layer::Layer,
-        &crate::table::QuestTables,
-    )> {
+    fn questlines(&mut self) -> Option<(&mut crate::questlines::layer::Layer, &crate::table::QuestTables)> {
         None
     }
 }
@@ -254,10 +249,7 @@ pub struct Quest {
 
 impl std::fmt::Debug for Quest {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Quest")
-            .field("uid", &self.uid)
-            .field("name", &self.name)
-            .finish_non_exhaustive()
+        f.debug_struct("Quest").field("uid", &self.uid).field("name", &self.name).finish_non_exhaustive()
     }
 }
 
@@ -371,10 +363,7 @@ impl Quest {
 
     pub(crate) fn add_resource(&mut self, resource: Resource) -> QResult<()> {
         if self.resource(&resource.symbol.name).is_some() {
-            return err(format!(
-                "Duplicate QuestResource symbol name found: {}",
-                resource.symbol.original
-            ));
+            return err(format!("Duplicate QuestResource symbol name found: {}", resource.symbol.original));
         }
         self.resources.push(resource);
         Ok(())
@@ -467,11 +456,7 @@ impl Quest {
 
     /// Writes a journal step (a step already written keeps its place).
     pub(crate) fn add_log_step(&mut self, step: i32, message: i32, time: f64) {
-        let entry = LogEntry {
-            step,
-            message,
-            time,
-        };
+        let entry = LogEntry { step, message, time };
         match self.log.iter_mut().find(|e| e.step == step) {
             Some(e) => *e = entry,
             None => self.log.push(entry),
@@ -501,10 +486,7 @@ impl Quest {
         };
         person.is_questor = true;
         let name = person.display_name.clone();
-        self.questors.push(Questor {
-            symbol: symbol.clone(),
-            name,
-        });
+        self.questors.push(Questor { symbol: symbol.clone(), name });
         Ok(())
     }
 
@@ -517,16 +499,8 @@ impl Quest {
 
     /// A message variant's tokens, expanded as `getTextTokens` expands them (the talk topics its `_symbol_`s name
     /// open); empty where the quest has no such message.
-    pub(crate) fn expanded_tokens(
-        &mut self,
-        id: i32,
-        variant: usize,
-        world: &mut dyn World,
-    ) -> QResult<Vec<Token>> {
-        let mut tokens = self
-            .message(id)
-            .and_then(|m| m.variants.get(variant).cloned())
-            .unwrap_or_default();
+    pub(crate) fn expanded_tokens(&mut self, id: i32, variant: usize, world: &mut dyn World) -> QResult<Vec<Token>> {
+        let mut tokens = self.message(id).and_then(|m| m.variants.get(variant).cloned()).unwrap_or_default();
         // C# latches the id with no finally: an expansion that throws leaves it set
         self.current_log_message_id = id;
         crate::macros::expand_quest_message(self, &mut tokens, true, world)?;
@@ -631,10 +605,7 @@ impl Quest {
         if self.tasks[ti].kind == TaskType::PersistUntil {
             let target = self.tasks[ti].target.clone().unwrap_or_default();
             let Some(target) = self.task_index(&target.name) else {
-                return err(format!(
-                    "PersistUntil target task {} not found",
-                    target.name
-                ));
+                return err(format!("PersistUntil target task {} not found", target.name));
             };
             if self.trigger_value(target, ctx.globals) {
                 self.set_trigger(ti, false, ctx);
@@ -653,8 +624,7 @@ impl Quest {
             if actions[i].is_complete {
                 continue;
             }
-            let (trigger, always_on) =
-                (actions[i].is_trigger_condition(), actions[i].is_always_on());
+            let (trigger, always_on) = (actions[i].is_trigger_condition(), actions[i].is_always_on());
             if (trigger && !self.trigger_value(ti, ctx.globals)) || always_on {
                 let value = actions[i].check_trigger(self, ti, ctx)?;
                 self.pay_owed_rearms(actions, ctx);
@@ -726,9 +696,7 @@ impl Quest {
             .then(|| Symbol::new(&original[2..original.len() - 1]).name)
             .filter(|name| self.resource(name).and_then(Resource::place).is_some());
         let travel_to = trip_to.map(|name| world.quest_travel_seconds(uid, Some(&name), false));
-        let travel_armed = clock.travel_arm
-            && !clock.finished
-            && clock.remaining_seconds == clock.starting_seconds;
+        let travel_armed = clock.travel_arm && !clock.finished && clock.remaining_seconds == clock.starting_seconds;
         let home = travel_armed && crate::deadline::is_deadline(self, ri, globals);
         let now = whole(world.now_seconds());
         let Some(clock) = self.resources[ri].clock_mut() else {
@@ -744,10 +712,7 @@ impl Quest {
         }
         if travel_armed {
             // a deadline's trip counts the way back too
-            if let Some(t) = world
-                .quest_travel_seconds(uid, None, home)
-                .filter(|&t| t > clock.starting_seconds)
-            {
+            if let Some(t) = world.quest_travel_seconds(uid, None, home).filter(|&t| t > clock.starting_seconds) {
                 clock.starting_seconds = t;
                 clock.remaining_seconds = t;
                 clock.travel_pending = false;
@@ -787,20 +752,12 @@ impl Quest {
         if self.faction_id > 0 {
             world.change_reputation(
                 self.faction_id,
-                if self.success {
-                    QUEST_SUCCESS_REP
-                } else {
-                    QUEST_FAILURE_REP
-                },
+                if self.success { QUEST_SUCCESS_REP } else { QUEST_FAILURE_REP },
                 true,
             );
         }
         if let Some(log) = self.log_messages() {
-            let ids: Vec<i32> = log
-                .iter()
-                .map(|e| e.message)
-                .filter(|&id| self.message(id).is_some())
-                .collect();
+            let ids: Vec<i32> = log.iter().map(|e| e.message).filter(|&id| self.message(id).is_some()).collect();
             if !log.is_empty() {
                 world.add_finished_quest(self.uid, &ids);
             }
@@ -812,11 +769,7 @@ impl Quest {
         self.tombstoned = true;
         self.complete = true;
         self.tombstone_time = world.now_seconds();
-        let (rumor, questor) = if self.success {
-            (1007, 1008)
-        } else {
-            (1006, 1009)
-        };
+        let (rumor, questor) = if self.success { (1007, 1008) } else { (1006, 1009) };
         if self.message(rumor).is_some() {
             world.add_progress_rumor(self.uid, rumor);
         }
@@ -840,10 +793,7 @@ impl Quest {
     // ---- places and markers ----
 
     fn place_or_err(&self, name: &str, what: &str) -> QResult<usize> {
-        match self
-            .resource_index(name)
-            .filter(|&i| self.resources[i].place().is_some())
-        {
+        match self.resource_index(name).filter(|&i| self.resources[i].place().is_some()) {
             Some(i) => Ok(i),
             None => err(format!("{what} Place symbol {name}")),
         }
@@ -851,33 +801,21 @@ impl Quest {
 
     pub(crate) fn site_key(&self, pi: usize) -> Option<(i32, i64, i64, i64)> {
         let site = self.resources[pi].place()?.site.as_ref()?;
-        Some((
-            site.site_type,
-            site.map_id,
-            site.building_key,
-            site.magic_number_index,
-        ))
+        Some((site.site_type, site.map_id, site.building_key, site.magic_number_index))
     }
 
     /// `hasSiteLink`: this quest's link for this Place at its site.
     pub(crate) fn has_site_link(&self, place: &Symbol) -> QResult<bool> {
         let pi = self.place_or_err(&place.name, "HasSiteLink() could not find")?;
         let key = self.site_key(pi);
-        Ok(self
-            .site_links
-            .iter()
-            .any(|l| l.place.name == place.name && l.site == key))
+        Ok(self.site_links.iter().any(|l| l.place.name == place.name && l.site == key))
     }
 
     /// `createSiteLink`.
     pub(crate) fn create_site_link(&mut self, place: &Symbol) -> QResult<()> {
         let pi = self.place_or_err(&place.name, "Attempted to add SiteLink for invalid")?;
         let site = self.site_key(pi);
-        self.site_links.push(SiteLink {
-            place: place.clone(),
-            site,
-            seq: crate::save::next_link_seq(),
-        });
+        self.site_links.push(SiteLink { place: place.clone(), site, seq: crate::save::next_link_seq() });
         Ok(())
     }
 
@@ -904,9 +842,8 @@ impl Quest {
             let Some(list) = self.marker_lists.get_mut(handle) else {
                 continue;
             };
-            if let Some(i) = list
-                .iter()
-                .position(|s| *s == *symbol && resources.iter().any(|r| r.symbol.name == s.name))
+            if let Some(i) =
+                list.iter().position(|s| *s == *symbol && resources.iter().any(|r| r.symbol.name == s.name))
             {
                 list.remove(i);
             }
@@ -950,29 +887,17 @@ impl Quest {
             ));
         }
         let Some(ri) = self.resource_index(&target.name) else {
-            return err(format!(
-                "Could not locate quest resource with symbol {}",
-                target.name
-            ));
+            return err(format!("Could not locate quest resource with symbol {}", target.name));
         };
         let symbol = self.resources[ri].symbol.clone();
-        let spawn_kind = matches!(
-            self.resources[ri].kind,
-            ResourceKind::Person(_) | ResourceKind::Foe(_)
-        ) || preference == 1;
+        let spawn_kind =
+            matches!(self.resources[ri].kind, ResourceKind::Person(_) | ResourceKind::Foe(_)) || preference == 1;
         let item_kind = matches!(self.resources[ri].kind, ResourceKind::Item(_));
         self.cull_resource_target(&symbol);
         let Some(mut site) = self.resources[pi].place_mut().and_then(|p| p.site.take()) else {
             return Ok(());
         };
-        let result = self.site_marker(
-            &mut site,
-            &symbol,
-            spawn_kind,
-            item_kind,
-            marker_index,
-            preference,
-        );
+        let result = self.site_marker(&mut site, &symbol, spawn_kind, item_kind, marker_index, preference);
         if let Ok(true) = result {
             let mut selected = std::mem::take(&mut site.selected);
             self.pin(&mut selected, target);
@@ -1018,12 +943,7 @@ impl Quest {
             return Ok(false);
         }
         if preference == 2 {
-            let all: Vec<Marker> = site
-                .spawn_markers
-                .iter()
-                .chain(&site.item_markers)
-                .cloned()
-                .collect();
+            let all: Vec<Marker> = site.spawn_markers.iter().chain(&site.item_markers).cloned().collect();
             if all.is_empty() {
                 return Ok(false);
             }
@@ -1037,16 +957,12 @@ impl Quest {
                 list[i].clone()
             } else {
                 // an index past the list copies no marker (`{ ...undefined }`)
-                list.get(index as usize).cloned().unwrap_or_else(|| Marker {
-                    raw: Some(Box::default()),
-                    ..Marker::default()
-                })
+                list.get(index as usize)
+                    .cloned()
+                    .unwrap_or_else(|| Marker { raw: Some(Box::default()), ..Marker::default() })
             }
         };
-        let (has_spawn, has_item) = (
-            !site.spawn_markers.is_empty(),
-            !site.item_markers.is_empty(),
-        );
+        let (has_spawn, has_item) = (!site.spawn_markers.is_empty(), !site.item_markers.is_empty());
         if spawn_kind && has_spawn {
             site.selected = pick(&site.spawn_markers, marker_index, self);
         } else if !spawn_kind && item_kind && has_item {
@@ -1080,13 +996,7 @@ impl Quest {
     }
 
     /// The questlines' `ask` answered: `pick` the choice's index among those shown, `None` closed unanswered.
-    pub(crate) fn answer_choice(
-        &mut self,
-        task: &str,
-        index: usize,
-        pick: Option<usize>,
-        ctx: &mut Ctx,
-    ) {
+    pub(crate) fn answer_choice(&mut self, task: &str, index: usize, pick: Option<usize>, ctx: &mut Ctx) {
         let at = (task.to_string(), index);
         if self.asks_held.get(&at) == Some(&crate::action::ASK_UP) {
             self.asks_held.remove(&at);
@@ -1098,10 +1008,8 @@ impl Quest {
         let Some(ti) = self.task_index(task) else {
             return;
         };
-        let Some(crate::action::Action {
-            kind: crate::action::Kind::QlAsk(a),
-            is_complete: false,
-        }) = self.tasks[ti].actions.get(index)
+        let Some(crate::action::Action { kind: crate::action::Kind::QlAsk(a), is_complete: false }) =
+            self.tasks[ti].actions.get(index)
         else {
             return;
         };
@@ -1115,10 +1023,7 @@ impl Quest {
         let Some(chosen) = shown.get(pick).cloned() else {
             return;
         };
-        let any_set = a.choice_tasks.iter().any(|s| {
-            self.task_index(&s.name)
-                .is_some_and(|i| self.tasks[i].triggered)
-        });
+        let any_set = a.choice_tasks.iter().any(|s| self.task_index(&s.name).is_some_and(|i| self.tasks[i].triggered));
         if crate::questlines::law::is_ending(self) || self.tombstoned || any_set {
             return;
         }

@@ -16,15 +16,9 @@ fn root() -> PathBuf {
 }
 
 fn fixture(name: &str) -> Value {
-    let path = root()
-        .join("client-rs/conformance/fixtures/quest")
-        .join(name);
-    let text = std::fs::read_to_string(&path).unwrap_or_else(|e| {
-        panic!(
-            "{}: {e} (run `node conformance/run-all.mjs` in client-rs first)",
-            path.display()
-        )
-    });
+    let path = root().join("client-rs/conformance/fixtures/quest").join(name);
+    let text = std::fs::read_to_string(&path)
+        .unwrap_or_else(|e| panic!("{}: {e} (run `node conformance/run-all.mjs` in client-rs first)", path.display()));
     serde_json::from_str(&text).expect("fixture JSON")
 }
 
@@ -56,10 +50,7 @@ impl Dice for Tape {
     fn draw(&mut self, site: &str) -> f64 {
         let mut s = self.0.borrow_mut();
         s.used.push(site.to_string());
-        s.queues
-            .get_mut(site)
-            .and_then(VecDeque::pop_front)
-            .unwrap_or(0.0)
+        s.queues.get_mut(site).and_then(VecDeque::pop_front).unwrap_or(0.0)
     }
 }
 
@@ -74,14 +65,7 @@ impl World for Recorder {
     fn now_seconds(&self) -> f64 {
         self.now
     }
-    fn message_shown(
-        &mut self,
-        _: u64,
-        id: i32,
-        immediate: bool,
-        once: bool,
-        variant: Option<usize>,
-    ) {
+    fn message_shown(&mut self, _: u64, id: i32, immediate: bool, once: bool, variant: Option<usize>) {
         self.events.push(json!(["message", id, immediate, once]));
         if let Some(v) = variant {
             self.events.push(json!(["variant", id, v]));
@@ -165,8 +149,7 @@ impl World for Recorder {
         self.events.push(json!(["rumor", id]));
     }
     fn dialog_link(&mut self, _: u64, a: &str, ta: i32, b: Option<(&str, i32)>) {
-        self.events
-            .push(json!(["dialogLink", a, ta, b.map(|b| b.0), b.map(|b| b.1)]));
+        self.events.push(json!(["dialogLink", a, ta, b.map(|b| b.0), b.map(|b| b.1)]));
     }
     fn add_dialog(&mut self, _: u64, a: &str, t: i32) {
         self.events.push(json!(["addDialog", a, t]));
@@ -232,11 +215,7 @@ fn action_shape(a: &Action) -> Value {
     let data = a.save_data();
     json!([
         a.type_name(),
-        if data.as_object().is_some_and(|o| o.is_empty()) {
-            Value::Null
-        } else {
-            data
-        },
+        if data.as_object().is_some_and(|o| o.is_empty()) { Value::Null } else { data },
         a.is_trigger_condition(),
         a.is_always_on()
     ])
@@ -273,11 +252,7 @@ fn state_of(q: &Quest) -> String {
             } else {
                 "0"
             };
-            let acts: String = t
-                .actions
-                .iter()
-                .map(|a| if a.is_complete { '+' } else { '.' })
-                .collect();
+            let acts: String = t.actions.iter().map(|a| if a.is_complete { '+' } else { '.' }).collect();
             format!("{}={flag}{acts}", t.symbol.name)
         })
         .collect();
@@ -324,11 +299,7 @@ fn state_of(q: &Quest) -> String {
             format!("{}:{f}", r.symbol.name)
         })
         .collect();
-    let log: Vec<String> = q
-        .log
-        .iter()
-        .map(|e| format!("{}:{}@{}", e.step, e.message, e.time))
-        .collect();
+    let log: Vec<String> = q.log.iter().map(|e| format!("{}:{}@{}", e.step, e.message, e.time)).collect();
     let questors: Vec<&str> = q.questors.iter().map(|x| x.symbol.name.as_str()).collect();
     [
         format!(
@@ -352,17 +323,12 @@ fn digest(v: &Value) -> String {
     // Keys sorted by hand: a workspace crate turning on serde_json's preserve_order must not change the digest.
     fn canonical(v: &Value) -> String {
         match v {
-            Value::Array(a) => format!(
-                "[{}]",
-                a.iter().map(canonical).collect::<Vec<_>>().join(",")
-            ),
+            Value::Array(a) => format!("[{}]", a.iter().map(canonical).collect::<Vec<_>>().join(",")),
             Value::Object(o) => {
                 let mut keys: Vec<&String> = o.keys().collect();
                 keys.sort();
-                let fields: Vec<String> = keys
-                    .into_iter()
-                    .map(|k| format!("{}:{}", Value::String(k.clone()), canonical(&o[k])))
-                    .collect();
+                let fields: Vec<String> =
+                    keys.into_iter().map(|k| format!("{}:{}", Value::String(k.clone()), canonical(&o[k]))).collect();
                 format!("{{{}}}", fields.join(","))
             }
             _ => v.to_string(),
@@ -372,35 +338,28 @@ fn digest(v: &Value) -> String {
         Value::String(s) => s.clone(),
         _ => canonical(v),
     };
-    let h = text.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
-        (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
-    });
+    let h = text.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3));
     format!("fnv:{h:016x}")
 }
 
 /// The first place two JSON values differ. A JS side written as a digest is matched by the Rust side's digest.
 fn diff(path: &str, a: &Value, b: &Value) -> Option<String> {
     match (a, b) {
-        (_, Value::String(h)) if h.starts_with("fnv:") && a != b => (digest(a) != *h).then(|| {
-            format!("{path}: rust {a} js {h} (QUEST_FIXTURE_FULL=1 writes the JS side in full)")
-        }),
+        (_, Value::String(h)) if h.starts_with("fnv:") && a != b => (digest(a) != *h)
+            .then(|| format!("{path}: rust {a} js {h} (QUEST_FIXTURE_FULL=1 writes the JS side in full)")),
         (Value::Object(x), Value::Object(y)) => {
             for k in x.keys().chain(y.keys()) {
-                if let Some(d) = diff(
-                    &format!("{path}.{k}"),
-                    x.get(k).unwrap_or(&Value::Null),
-                    y.get(k).unwrap_or(&Value::Null),
-                ) {
+                if let Some(d) =
+                    diff(&format!("{path}.{k}"), x.get(k).unwrap_or(&Value::Null), y.get(k).unwrap_or(&Value::Null))
+                {
                     return Some(d);
                 }
             }
             None
         }
-        (Value::Array(x), Value::Array(y)) if x.len() == y.len() => x
-            .iter()
-            .zip(y)
-            .enumerate()
-            .find_map(|(i, (a, b))| diff(&format!("{path}[{i}]"), a, b)),
+        (Value::Array(x), Value::Array(y)) if x.len() == y.len() => {
+            x.iter().zip(y).enumerate().find_map(|(i, (a, b))| diff(&format!("{path}[{i}]"), a, b))
+        }
         _ if a == b => None,
         _ => Some(format!("{path}: rust {a} js {b}")),
     }
@@ -442,12 +401,7 @@ fn replay(
         }
     }
     let mut machine = Machine::new(tables.clone(), Box::new(|_| Box::new(Tape::default())));
-    let mut world = Recorder {
-        now: 0.0,
-        events: Vec::new(),
-        name: name.to_string(),
-        lines: lines.to_vec(),
-    };
+    let mut world = Recorder { now: 0.0, events: Vec::new(), name: name.to_string(), lines: lines.to_vec() };
     let parsed = machine.parse(lines, 0, &mut world, Box::new(tape.clone()));
     let mut quest = match (parsed, shape["failed"].as_bool() == Some(true)) {
         (Err(_), true) => return Ok(()),
@@ -482,38 +436,35 @@ fn replay(
             map_id += 1;
         }
     }
-    let uid = machine
-        .start(quest, &mut world)
-        .map_err(|e| e.to_string())?;
+    let uid = machine.start(quest, &mut world).map_err(|e| e.to_string())?;
     let ticks = run["ticks"].as_array().cloned().unwrap_or_default();
     let mut at = 0;
     let mut js_state = String::new();
     let mut gone: Option<Quest> = None;
-    let mut check =
-        |machine: &mut Machine, world: &mut Recorder, gone: &Option<Quest>| -> Result<(), String> {
-            let t = ticks.get(at).ok_or("more ticks than the JS ran")?;
-            if let Some(s) = t["state"].as_str() {
-                js_state = s.to_string();
-            }
-            let q = machine.quest(uid).or(gone.as_ref()).ok_or("quest gone")?;
-            let state = state_of(q);
-            let events = Value::Array(std::mem::take(&mut world.events));
-            let sites = std::mem::take(&mut tape.0.borrow_mut().used);
-            let label = format!("tick {at} (now {})", world.now);
-            at += 1;
-            let empty = Value::Array(Vec::new());
-            let js_events = t.get("events").unwrap_or(&empty);
-            if let Some(d) = diff(&format!("{label} events"), &events, js_events) {
-                return Err(d);
-            }
-            if sites != modelled(&t["draws"]) {
-                return Err(format!("{label} draws: rust {sites:?} js {:?}", t["draws"]));
-            }
-            if state != js_state && digest(&Value::String(state.clone())) != js_state {
-                return Err(format!("{label} state:\nrust {state}\njs   {js_state}"));
-            }
-            Ok(())
-        };
+    let mut check = |machine: &mut Machine, world: &mut Recorder, gone: &Option<Quest>| -> Result<(), String> {
+        let t = ticks.get(at).ok_or("more ticks than the JS ran")?;
+        if let Some(s) = t["state"].as_str() {
+            js_state = s.to_string();
+        }
+        let q = machine.quest(uid).or(gone.as_ref()).ok_or("quest gone")?;
+        let state = state_of(q);
+        let events = Value::Array(std::mem::take(&mut world.events));
+        let sites = std::mem::take(&mut tape.0.borrow_mut().used);
+        let label = format!("tick {at} (now {})", world.now);
+        at += 1;
+        let empty = Value::Array(Vec::new());
+        let js_events = t.get("events").unwrap_or(&empty);
+        if let Some(d) = diff(&format!("{label} events"), &events, js_events) {
+            return Err(d);
+        }
+        if sites != modelled(&t["draws"]) {
+            return Err(format!("{label} draws: rust {sites:?} js {:?}", t["draws"]));
+        }
+        if state != js_state && digest(&Value::String(state.clone())) != js_state {
+            return Err(format!("{label} state:\nrust {state}\njs   {js_state}"));
+        }
+        Ok(())
+    };
     check(&mut machine, &mut world, &gone)?;
     let tick = |machine: &mut Machine, world: &mut Recorder, gone: &mut Option<Quest>| {
         for q in machine.tick(world) {
@@ -533,26 +484,20 @@ fn replay(
     }
     let names: Vec<(String, &'static str)> = machine
         .quest(uid)
-        .map(|q| {
-            q.resources
-                .iter()
-                .map(|r| (r.symbol.name.clone(), kind(r)))
-                .collect()
-        })
+        .map(|q| q.resources.iter().map(|r| (r.symbol.name.clone(), kind(r))).collect())
         .unwrap_or_default();
-    let with =
-        |machine: &mut Machine, gone: &mut Option<Quest>, name: &str, f: &dyn Fn(&mut Resource)| {
-            let q = match machine.quest_mut(uid) {
+    let with = |machine: &mut Machine, gone: &mut Option<Quest>, name: &str, f: &dyn Fn(&mut Resource)| {
+        let q = match machine.quest_mut(uid) {
+            Some(q) => q,
+            None => match gone.as_mut() {
                 Some(q) => q,
-                None => match gone.as_mut() {
-                    Some(q) => q,
-                    None => return,
-                },
-            };
-            if let Some(r) = q.resource_mut(name) {
-                f(r);
-            }
+                None => return,
+            },
         };
+        if let Some(r) = q.resource_mut(name) {
+            f(r);
+        }
+    };
     for (name, k) in &names {
         if *k == "clock" || *k == "place" {
             continue;
@@ -592,11 +537,7 @@ fn replay(
         step!();
     }
     for i in 0..40 {
-        if machine
-            .quest(uid)
-            .or(gone.as_ref())
-            .is_none_or(|q| q.tombstoned)
-        {
+        if machine.quest(uid).or(gone.as_ref()).is_none_or(|q| q.tombstoned) {
             break;
         }
         world.now += if i < 10 { 3600.0 } else { 86400.0 };
@@ -610,17 +551,12 @@ fn replay(
 
 #[test]
 fn quests_match_the_js_engine() {
-    let tables =
-        QuestTables::from_dir(&root().join("vendor/dfu-quests/Tables")).expect("quest tables");
+    let tables = QuestTables::from_dir(&root().join("vendor/dfu-quests/Tables")).expect("quest tables");
     let probe = fixture("probe.json");
     let shapes = fixture("shapes.json");
     let runs = fixture("runs.json");
-    let runs: HashMap<&str, &Value> = runs
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(|r| Some((r["name"].as_str()?, r)))
-        .collect();
+    let runs: HashMap<&str, &Value> =
+        runs.as_array().into_iter().flatten().filter_map(|r| Some((r["name"].as_str()?, r))).collect();
     let mut failures = Vec::new();
     let shapes = shapes.as_array().expect("shapes");
     for shape in shapes {
@@ -637,10 +573,5 @@ fn quests_match_the_js_engine() {
     for f in failures.iter().take(8) {
         eprintln!("{f}\n");
     }
-    assert!(
-        failures.is_empty(),
-        "{} of {} quests differ from the JS engine",
-        failures.len(),
-        shapes.len()
-    );
+    assert!(failures.is_empty(), "{} of {} quests differ from the JS engine", failures.len(), shapes.len());
 }

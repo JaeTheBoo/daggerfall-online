@@ -46,28 +46,16 @@ impl Message {
         let mut variant = Vec::new();
         for raw in source {
             let (formatting, line) = if raw.starts_with(CENTER_TOKEN) {
-                (
-                    Formatting::Center,
-                    crate::text::js_trim(&raw.replace(CENTER_TOKEN, "")).to_string(),
-                )
+                (Formatting::Center, crate::text::js_trim(&raw.replace(CENTER_TOKEN, "")).to_string())
             } else {
-                (
-                    Formatting::Nothing,
-                    crate::text::js_trim_end(raw).to_string(),
-                )
+                (Formatting::Nothing, crate::text::js_trim_end(raw).to_string())
             };
             if line.contains(SPLIT_TOKEN) {
                 variants.push(std::mem::take(&mut variant));
                 continue;
             }
-            variant.push(Token {
-                formatting: Formatting::Text,
-                text: line,
-            });
-            variant.push(Token {
-                formatting,
-                text: String::new(),
-            });
+            variant.push(Token { formatting: Formatting::Text, text: line });
+            variant.push(Token { formatting, text: String::new() });
         }
         variants.push(variant);
         Message { id, variants }
@@ -109,8 +97,7 @@ impl Message {
 
     /// The variant a uniform draw in [0, 1) picks (`getTextTokens(-1, roll)`).
     pub fn variant_of(&self, u: f64) -> usize {
-        ((u * self.variants.len() as f64).floor() as usize)
-            .min(self.variants.len().saturating_sub(1))
+        ((u * self.variants.len() as f64).floor() as usize).min(self.variants.len().saturating_sub(1))
     }
 }
 
@@ -142,15 +129,9 @@ mod tests {
 
     #[test]
     fn variants_and_centering_round_trip() {
-        let src: Vec<String> = ["<ce>  Hello  ", "  left  ", "<--->", "two"]
-            .iter()
-            .map(|s| s.to_string())
-            .collect();
+        let src: Vec<String> = ["<ce>  Hello  ", "  left  ", "<--->", "two"].iter().map(|s| s.to_string()).collect();
         let m = Message::new(1011, &src);
         assert_eq!(m.variants.len(), 2);
-        assert_eq!(
-            m.source_lines(),
-            vec!["<ce>Hello", "  left", "<--->", "two"]
-        );
+        assert_eq!(m.source_lines(), vec!["<ce>Hello", "  left", "<--->", "two"]);
     }
 }

@@ -577,121 +577,81 @@ pub(crate) fn create(line: &str, ctx: &mut ParseCtx) -> QResult<Option<Action>> 
         ($re:literal, |$c:ident| $body:expr) => {
             if let Some($c) = compile!($re).captures(line) {
                 let kind: QResult<Option<Kind>> = $body;
-                return Ok(kind?.map(|kind| Action {
-                    kind,
-                    is_complete: false,
-                }));
+                return Ok(kind?.map(|kind| Action { kind, is_complete: false }));
             }
         };
     }
-    template!(
-        r"when pc (?<enters>enters) (?<exteriorType>\w+)|when pc (?<exits>exits) (?<exteriorType2>\w+)",
-        |c| {
-            let source = g(&c, &["exteriorType", "exteriorType2"])
-                .unwrap_or("")
-                .to_string();
-            let places = ctx.tables.places()?;
-            if places.int("p1", &source)? != 2 {
-                return err("WhenPcEntersExits: This trigger condition can only be used with exterior types of p1=2 in Quests-Places table.");
-            }
-            let index = places.int("p2", &source)?;
-            let was_in_rect = ctx.world.player_in_location_rect();
-            let current = if was_in_rect {
-                ctx.world.current_location_type()
+    template!(r"when pc (?<enters>enters) (?<exteriorType>\w+)|when pc (?<exits>exits) (?<exteriorType2>\w+)", |c| {
+        let source = g(&c, &["exteriorType", "exteriorType2"]).unwrap_or("").to_string();
+        let places = ctx.tables.places()?;
+        if places.int("p1", &source)? != 2 {
+            return err("WhenPcEntersExits: This trigger condition can only be used with exterior types of p1=2 in Quests-Places table.");
+        }
+        let index = places.int("p2", &source)?;
+        let was_in_rect = ctx.world.player_in_location_rect();
+        let current = if was_in_rect { ctx.world.current_location_type() } else { None };
+        Ok(Some(Kind::WhenPcEntersExits(WhenPcEntersExits {
+            on_enter: c.name("enters").is_some(),
+            source_exterior_type: source,
+            index_exterior_type: index,
+            current_location_type: current.unwrap_or(LOCATION_TYPE_NONE),
+            previous_location_type: LOCATION_TYPE_NONE,
+            was_in_rect,
+        })))
+    });
+    template!(r"when (?<individualNPCName>[a-zA-Z0-9_.-]+) is available", |c| {
+        let name = g(&c, &["individualNPCName"]).unwrap_or("").to_string();
+        let npc_faction_id = individual_faction_id(&name, ctx)?;
+        Ok(Some(Kind::WhenNpcIsAvailable(WhenNpcIsAvailable { npc_name: name, npc_faction_id, click_memory: None })))
+    });
+    template!(r"when repute with (?<individualNPCName>[a-zA-Z0-9_.-]+) is at least (?<minRepValue>\d+)", |c| {
+        let name = g(&c, &["individualNPCName"]).unwrap_or("").to_string();
+        let npc_faction_id = individual_faction_id(&name, ctx)?;
+        Ok(Some(Kind::WhenReputeWith(WhenReputeWith {
+            npc_name: name,
+            npc_faction_id,
+            min_rep_value: int(&c, &["minRepValue"])?,
+        })))
+    });
+    template!(r"when skill (?<skillName>\w+) is at least (?<minSkillValue>\d+)", |c| {
+        let skill = skill_index(g(&c, &["skillName"]).unwrap_or(""), "SkillLevel")?;
+        Ok(Some(Kind::WhenSkillLevel(WhenSkillLevel { skill, min_skill_value: int(&c, &["minSkillValue"])? })))
+    });
+    template!(r"when attribute (?<attributeName>\w+) is at least (?<minAttributeValue>\d+)", |c| {
+        let name = g(&c, &["attributeName"]).unwrap_or("");
+        let Some((_, key)) = STATS.iter().find(|(n, _)| *n == name) else {
+            return err(format!("WhenAttributeLevel: Attribute name {name} is not a known Daggerfall attribute"));
+        };
+        Ok(Some(Kind::WhenAttributeLevel(WhenAttributeLevel {
+            attribute: key.to_string(),
+            min_attribute_value: int(&c, &["minAttributeValue"])?,
+        })))
+    });
+    template!(r"when not (?<notName>[a-zA-Z0-9_.]+)|when (?<taskName>[a-zA-Z0-9_.]+)", |_c| {
+        let full = compile!(
+            r"when not (?<n1>[a-zA-Z0-9_.]+)|when (?<n2>[a-zA-Z0-9_.]+)|and not (?<n3>[a-zA-Z0-9_.]+)|and (?<n4>[a-zA-Z0-9_.]+)|or not (?<n5>[a-zA-Z0-9_.]+)|or (?<n6>[a-zA-Z0-9_.]+)"
+        );
+        let mut evaluations = Vec::new();
+        for m in full.captures_iter(line) {
+            let v = m.get(0).map_or("", |x| x.as_str());
+            let op = if v.contains("when not") {
+                "whenNot"
+            } else if v.contains("and not") {
+                "andNot"
+            } else if v.contains("or not") {
+                "orNot"
+            } else if v.contains("when") {
+                "when"
+            } else if v.contains("and") {
+                "and"
             } else {
-                None
+                "or"
             };
-            Ok(Some(Kind::WhenPcEntersExits(WhenPcEntersExits {
-                on_enter: c.name("enters").is_some(),
-                source_exterior_type: source,
-                index_exterior_type: index,
-                current_location_type: current.unwrap_or(LOCATION_TYPE_NONE),
-                previous_location_type: LOCATION_TYPE_NONE,
-                was_in_rect,
-            })))
+            evaluations
+                .push(Evaluation { op, task: g(&m, &["n1", "n2", "n3", "n4", "n5", "n6"]).unwrap_or("").to_string() });
         }
-    );
-    template!(
-        r"when (?<individualNPCName>[a-zA-Z0-9_.-]+) is available",
-        |c| {
-            let name = g(&c, &["individualNPCName"]).unwrap_or("").to_string();
-            let npc_faction_id = individual_faction_id(&name, ctx)?;
-            Ok(Some(Kind::WhenNpcIsAvailable(WhenNpcIsAvailable {
-                npc_name: name,
-                npc_faction_id,
-                click_memory: None,
-            })))
-        }
-    );
-    template!(
-        r"when repute with (?<individualNPCName>[a-zA-Z0-9_.-]+) is at least (?<minRepValue>\d+)",
-        |c| {
-            let name = g(&c, &["individualNPCName"]).unwrap_or("").to_string();
-            let npc_faction_id = individual_faction_id(&name, ctx)?;
-            Ok(Some(Kind::WhenReputeWith(WhenReputeWith {
-                npc_name: name,
-                npc_faction_id,
-                min_rep_value: int(&c, &["minRepValue"])?,
-            })))
-        }
-    );
-    template!(
-        r"when skill (?<skillName>\w+) is at least (?<minSkillValue>\d+)",
-        |c| {
-            let skill = skill_index(g(&c, &["skillName"]).unwrap_or(""), "SkillLevel")?;
-            Ok(Some(Kind::WhenSkillLevel(WhenSkillLevel {
-                skill,
-                min_skill_value: int(&c, &["minSkillValue"])?,
-            })))
-        }
-    );
-    template!(
-        r"when attribute (?<attributeName>\w+) is at least (?<minAttributeValue>\d+)",
-        |c| {
-            let name = g(&c, &["attributeName"]).unwrap_or("");
-            let Some((_, key)) = STATS.iter().find(|(n, _)| *n == name) else {
-                return err(format!(
-                    "WhenAttributeLevel: Attribute name {name} is not a known Daggerfall attribute"
-                ));
-            };
-            Ok(Some(Kind::WhenAttributeLevel(WhenAttributeLevel {
-                attribute: key.to_string(),
-                min_attribute_value: int(&c, &["minAttributeValue"])?,
-            })))
-        }
-    );
-    template!(
-        r"when not (?<notName>[a-zA-Z0-9_.]+)|when (?<taskName>[a-zA-Z0-9_.]+)",
-        |_c| {
-            let full = compile!(
-                r"when not (?<n1>[a-zA-Z0-9_.]+)|when (?<n2>[a-zA-Z0-9_.]+)|and not (?<n3>[a-zA-Z0-9_.]+)|and (?<n4>[a-zA-Z0-9_.]+)|or not (?<n5>[a-zA-Z0-9_.]+)|or (?<n6>[a-zA-Z0-9_.]+)"
-            );
-            let mut evaluations = Vec::new();
-            for m in full.captures_iter(line) {
-                let v = m.get(0).map_or("", |x| x.as_str());
-                let op = if v.contains("when not") {
-                    "whenNot"
-                } else if v.contains("and not") {
-                    "andNot"
-                } else if v.contains("or not") {
-                    "orNot"
-                } else if v.contains("when") {
-                    "when"
-                } else if v.contains("and") {
-                    "and"
-                } else {
-                    "or"
-                };
-                evaluations.push(Evaluation {
-                    op,
-                    task: g(&m, &["n1", "n2", "n3", "n4", "n5", "n6"])
-                        .unwrap_or("")
-                        .to_string(),
-                });
-            }
-            Ok((!evaluations.is_empty()).then_some(Kind::WhenTask(WhenTask { evaluations })))
-        }
-    );
+        Ok((!evaluations.is_empty()).then_some(Kind::WhenTask(WhenTask { evaluations })))
+    });
     template!(
         r"clicked (?<anNPC>[a-zA-Z0-9_.-]+) and at least (?<goldAmount>\d+) gold otherwise do (?<taskName>[a-zA-Z0-9_.]+)|clicked npc (?<anNPC2>[a-zA-Z0-9_.-]+) say (?<id>\d+)|clicked npc (?<anNPC3>[a-zA-Z0-9_.-]+) say (?<idName>\w+)|clicked npc (?<anNPC4>[a-zA-Z0-9_.-]+)",
         |c| {
@@ -713,19 +673,14 @@ pub(crate) fn create(line: &str, ctx: &mut ParseCtx) -> QResult<Option<Action>> 
         }
     );
     template!(r"level (?<minLevelValue>\d+) completed", |c| {
-        Ok(Some(Kind::LevelCompleted(LevelCompleted {
-            min_level_value: int(&c, &["minLevelValue"])?,
+        Ok(Some(Kind::LevelCompleted(LevelCompleted { min_level_value: int(&c, &["minLevelValue"])? })))
+    });
+    template!(r"injured (?<aFoe>[a-zA-Z0-9_.-]+) saying (?<textID>\d+)|injured (?<aFoe2>[a-zA-Z0-9_.-]+)", |c| {
+        Ok(Some(Kind::InjuredFoe(InjuredFoe {
+            foe_symbol: sym(&c, &["aFoe", "aFoe2"]),
+            text_id: int(&c, &["textID"])?,
         })))
     });
-    template!(
-        r"injured (?<aFoe>[a-zA-Z0-9_.-]+) saying (?<textID>\d+)|injured (?<aFoe2>[a-zA-Z0-9_.-]+)",
-        |c| {
-            Ok(Some(Kind::InjuredFoe(InjuredFoe {
-                foe_symbol: sym(&c, &["aFoe", "aFoe2"]),
-                text_id: int(&c, &["textID"])?,
-            })))
-        }
-    );
     template!(
         r"killed (?<kills>\d+) (?<aFoe>[a-zA-Z0-9_.-]+) (saying (?<sayingID>\d+))|killed (?<kills2>\d+) (?<aFoe2>[a-zA-Z0-9_.-]+)|killed (?<aFoe3>[a-zA-Z0-9_.-]+)",
         |c| {
@@ -739,29 +694,24 @@ pub(crate) fn create(line: &str, ctx: &mut ParseCtx) -> QResult<Option<Action>> 
     template!(
         r"toting (?<anItem>[a-zA-Z0-9_.]+) and (?<anNPC>[a-zA-Z0-9_.-]+) clicked saying (?<id>\d+)|toting (?<anItem2>[a-zA-Z0-9_.]+) and (?<anNPC2>[a-zA-Z0-9_.-]+) clicked saying (?<idName>\w+)|toting (?<anItem3>[a-zA-Z0-9_.]+) and (?<anNPC3>[a-zA-Z0-9_.-]+) clicked",
         |c| {
-            Ok(Some(Kind::TotingItemAndClickedNpc(
-                TotingItemAndClickedNpc {
-                    item_symbol: sym(&c, &["anItem", "anItem2", "anItem3"]),
-                    npc_symbol: sym(&c, &["anNPC", "anNPC2", "anNPC3"]),
-                    id: id_or_name(&c, &["id"], "idName", ctx)?,
-                },
-            )))
-        }
-    );
-    template!(
-        r"daily from (?<hours1>\d+):(?<minutes1>\d+) to (?<hours2>\d+):(?<minutes2>\d+)",
-        |c| {
-            let at = |h: &str, m: &str| -> QResult<i64> {
-                Ok(i64::from(int(&c, &[h])?) * 3600 + i64::from(int(&c, &[m])?) * 60)
-            };
-            Ok(Some(Kind::DailyFrom(DailyFrom {
-                min_daily_seconds: at("hours1", "minutes1")?,
-                max_daily_seconds: at("hours2", "minutes2")?,
-                guard_anchor: None,
-                guard_away: false,
+            Ok(Some(Kind::TotingItemAndClickedNpc(TotingItemAndClickedNpc {
+                item_symbol: sym(&c, &["anItem", "anItem2", "anItem3"]),
+                npc_symbol: sym(&c, &["anNPC", "anNPC2", "anNPC3"]),
+                id: id_or_name(&c, &["id"], "idName", ctx)?,
             })))
         }
     );
+    template!(r"daily from (?<hours1>\d+):(?<minutes1>\d+) to (?<hours2>\d+):(?<minutes2>\d+)", |c| {
+        let at = |h: &str, m: &str| -> QResult<i64> {
+            Ok(i64::from(int(&c, &[h])?) * 3600 + i64::from(int(&c, &[m])?) * 60)
+        };
+        Ok(Some(Kind::DailyFrom(DailyFrom {
+            min_daily_seconds: at("hours1", "minutes1")?,
+            max_daily_seconds: at("hours2", "minutes2")?,
+            guard_anchor: None,
+            guard_away: false,
+        })))
+    });
     template!(
         r"dropped (?<anItem>[a-zA-Z0-9_.-]+) at (?<aPlace>[a-zA-Z0-9_.-]+) saying (?<id>\d+)|dropped (?<anItem2>[a-zA-Z0-9_.-]+) at (?<aPlace2>[a-zA-Z0-9_.-]+)",
         |c| {
@@ -774,42 +724,27 @@ pub(crate) fn create(line: &str, ctx: &mut ParseCtx) -> QResult<Option<Action>> 
         }
     );
     template!(r"season (?<season>fall|summer|spring|winter)", |c| {
-        Ok(Some(Kind::Season(Season {
-            season: g(&c, &["season"]).unwrap_or("").to_string(),
-        })))
+        Ok(Some(Kind::Season(Season { season: g(&c, &["season"]).unwrap_or("").to_string() })))
     });
-    template!(
-        r"weather (?<weather>sunny|cloudy|overcast|fog|rain|thunder|snow)",
-        |c| {
-            Ok(Some(Kind::Weather(Weather {
-                weather: g(&c, &["weather"]).unwrap_or("").to_string(),
-            })))
-        }
-    );
+    template!(r"weather (?<weather>sunny|cloudy|overcast|fog|rain|thunder|snow)", |c| {
+        Ok(Some(Kind::Weather(Weather { weather: g(&c, &["weather"]).unwrap_or("").to_string() })))
+    });
     template!(
         r"climate (?<climate>desert2|desert|mountainwoods|mountain|rainforest|ocean|swamp|subtropical|hauntedwoodlands|woodlands)|climate (?<base>base) (?<climatebase>desert|mountain|temperate|swamp)",
         |c| {
-            let mut climate = Climate {
-                climate: -1,
-                climate_base: String::new(),
-            };
+            let mut climate = Climate { climate: -1, climate_base: String::new() };
             if c.name("base").is_some() {
                 climate.climate_base = g(&c, &["climatebase"]).unwrap_or("").to_string();
             } else {
                 let name = g(&c, &["climate"]).unwrap_or("");
-                climate.climate = QUEST_CLIMATES
-                    .iter()
-                    .find(|(n, _)| *n == name)
-                    .map_or(-1, |(_, v)| *v);
+                climate.climate = QUEST_CLIMATES.iter().find(|(n, _)| *n == name).map_or(-1, |(_, v)| *v);
             }
             Ok(Some(Kind::Climate(climate)))
         }
     );
-    template!(r"end quest saying (?<id>\d+)|end quest", |c| Ok(Some(
-        Kind::EndQuest(EndQuest {
-            text_id: int(&c, &["id"])?
-        })
-    )));
+    template!(r"end quest saying (?<id>\d+)|end quest", |c| Ok(Some(Kind::EndQuest(EndQuest {
+        text_id: int(&c, &["id"])?
+    }))));
     template!(
         r"prompt (?<id>\d+) yes (?<yesTaskName>[a-zA-Z0-9_.]+) no (?<noTaskName>[a-zA-Z0-9_.]+)|prompt (?<idName>\w+) yes (?<yesTaskName2>[a-zA-Z0-9_.]+) no (?<noTaskName2>[a-zA-Z0-9_.]+)",
         |c| {
@@ -820,11 +755,9 @@ pub(crate) fn create(line: &str, ctx: &mut ParseCtx) -> QResult<Option<Action>> 
             })))
         }
     );
-    template!(r"say (?<id>\d+)|say (?<idName>\w+)", |c| Ok(Some(
-        Kind::Say(Say {
-            id: id_or_name(&c, &["id"], "idName", ctx)?
-        })
-    )));
+    template!(r"say (?<id>\d+)|say (?<idName>\w+)", |c| Ok(Some(Kind::Say(Say {
+        id: id_or_name(&c, &["id"], "idName", ctx)?
+    }))));
     template!(
         r"play sound (?<sound>\w+) every (?<n1>\d+) minutes (?<count>\d+) times|play sound (?<sound2>\w+) (?<n1b>\d+) (?<n2>\d+)",
         |c| {
@@ -844,64 +777,36 @@ pub(crate) fn create(line: &str, ctx: &mut ParseCtx) -> QResult<Option<Action>> 
             Ok(made.ok())
         }
     );
-    template!(
-        r"start task (?<taskName>[a-zA-Z0-9_.]+)|setvar (?<setvarName>[a-zA-Z0-9_.]+)",
-        |c| {
-            Ok(Some(Kind::StartTask(StartTask {
-                task_symbol: sym(&c, &["taskName", "setvarName"]),
-            })))
-        }
-    );
+    template!(r"start task (?<taskName>[a-zA-Z0-9_.]+)|setvar (?<setvarName>[a-zA-Z0-9_.]+)", |c| {
+        Ok(Some(Kind::StartTask(StartTask { task_symbol: sym(&c, &["taskName", "setvarName"]) })))
+    });
     template!(r"clear [a-zA-Z0-9_.]+", |_c| {
-        let task_symbols = js_split_words(js_trim_end(line))
-            .into_iter()
-            .skip(1)
-            .map(Symbol::new)
-            .collect();
+        let task_symbols = js_split_words(js_trim_end(line)).into_iter().skip(1).map(Symbol::new).collect();
         Ok(Some(Kind::ClearTask(ClearTask { task_symbols })))
     });
     template!(r"log (?<id>\d+)( step)? (?<step>\d+)", |c| {
-        Ok(Some(Kind::LogMessage(LogMessage {
-            message_id: int(&c, &["id"])?,
-            step_id: int(&c, &["step"])?,
-        })))
+        Ok(Some(Kind::LogMessage(LogMessage { message_id: int(&c, &["id"])?, step_id: int(&c, &["step"])? })))
     });
     template!(r"pick one of [a-zA-Z0-9_.]+", |_c| {
         let words = js_split_words(js_trim(line));
-        let task_symbols: Vec<Symbol> = words
-            .iter()
-            .skip(3)
-            .filter(|s| !s.is_empty())
-            .map(|s| Symbol::new(s))
-            .collect();
-        Ok((words.len() >= 4 && !task_symbols.is_empty())
-            .then_some(Kind::PickOneOf(PickOneOf { task_symbols })))
+        let task_symbols: Vec<Symbol> =
+            words.iter().skip(3).filter(|s| !s.is_empty()).map(|s| Symbol::new(s)).collect();
+        Ok((words.len() >= 4 && !task_symbols.is_empty()).then_some(Kind::PickOneOf(PickOneOf { task_symbols })))
     });
-    template!(r"remove log step (?<step>\d+)", |c| Ok(Some(
-        Kind::RemoveLogMessage(RemoveLogMessage {
-            step_id: int(&c, &["step"])?
-        })
-    )));
+    template!(r"remove log step (?<step>\d+)", |c| Ok(Some(Kind::RemoveLogMessage(RemoveLogMessage {
+        step_id: int(&c, &["step"])?
+    }))));
     template!(r"play video (?<vidNum>\d+)", |c| {
         let num = g(&c, &["vidNum"]).unwrap_or("");
-        Ok((!num.is_empty() && num.len() <= 4).then(|| {
-            Kind::PlayVideo(PlayVideo {
-                video_name: format!("ANIM{num:0>4}.VID"),
-            })
-        }))
+        Ok((!num.is_empty() && num.len() <= 4)
+            .then(|| Kind::PlayVideo(PlayVideo { video_name: format!("ANIM{num:0>4}.VID") })))
     });
     template!(
         r"pc at (?<aPlace>[a-zA-Z0-9_.-]+) set (?<aTask>[a-zA-Z0-9_.]+) saying (?<id>\d+)|pc at (?<aPlace2>[a-zA-Z0-9_.-]+) set (?<aTask2>[a-zA-Z0-9_.]+)|pc at (?<aPlace3>[a-zA-Z0-9_.-]+) do (?<aTask3>[a-zA-Z0-9_.]+) saying (?<id2>\d+)|pc at (?<aPlace4>[a-zA-Z0-9_.-]+) do (?<aTask4>[a-zA-Z0-9_.]+)|pc at any (?<placeType>\w+) set (?<aTask5>[a-zA-Z0-9_.]+) saying (?<id3>\d+)|pc at any (?<placeType2>\w+) set (?<aTask6>[a-zA-Z0-9_.]+)|pc at any (?<placeType3>\w+) do (?<aTask7>[a-zA-Z0-9_.]+) saying (?<id4>\d+)|pc at any (?<placeType4>\w+) do (?<aTask8>[a-zA-Z0-9_.]+)",
         |c| {
             let mut pc = PcAt {
                 place_symbol: None,
-                task_symbol: sym(
-                    &c,
-                    &[
-                        "aTask", "aTask2", "aTask3", "aTask4", "aTask5", "aTask6", "aTask7",
-                        "aTask8",
-                    ],
-                ),
+                task_symbol: sym(&c, &["aTask", "aTask2", "aTask3", "aTask4", "aTask5", "aTask6", "aTask7", "aTask8"]),
                 text_id: int(&c, &["id", "id2", "id3", "id4"])?,
                 text_shown: false,
                 p1: None,
@@ -909,15 +814,11 @@ pub(crate) fn create(line: &str, ctx: &mut ParseCtx) -> QResult<Option<Action>> 
                 p3: None,
             };
             match g(&c, &["placeType", "placeType2", "placeType3", "placeType4"]) {
-                None => {
-                    pc.place_symbol = Some(sym(&c, &["aPlace", "aPlace2", "aPlace3", "aPlace4"]))
-                }
+                None => pc.place_symbol = Some(sym(&c, &["aPlace", "aPlace2", "aPlace3", "aPlace4"])),
                 Some(place_type) => {
                     let table = ctx.tables.places()?;
                     if !table.has_value(place_type) {
-                        return err(format!(
-                            "PcAt: Could not find place type name in data table: '{place_type}'"
-                        ));
+                        return err(format!("PcAt: Could not find place type name in data table: '{place_type}'"));
                     }
                     let p1 = custom_parse_int(table.value("p1", place_type)?)?;
                     if p1 != 0 && p1 != 1 {
@@ -931,16 +832,12 @@ pub(crate) fn create(line: &str, ctx: &mut ParseCtx) -> QResult<Option<Action>> 
             Ok(Some(Kind::PcAt(pc)))
         }
     );
-    template!(r"create npc at (?<aPlace>[a-zA-Z0-9_.-]+)", |c| Ok(Some(
-        Kind::CreateNpcAt(CreateNpcAt {
-            place_symbol: sym(&c, &["aPlace"])
-        })
-    )));
-    template!(r"create npc (?<anNPC>[a-zA-Z0-9_.-]+)", |c| Ok(Some(
-        Kind::CreateNpc(CreateNpc {
-            npc_symbol: sym(&c, &["anNPC"])
-        })
-    )));
+    template!(r"create npc at (?<aPlace>[a-zA-Z0-9_.-]+)", |c| Ok(Some(Kind::CreateNpcAt(CreateNpcAt {
+        place_symbol: sym(&c, &["aPlace"])
+    }))));
+    template!(r"create npc (?<anNPC>[a-zA-Z0-9_.-]+)", |c| Ok(Some(Kind::CreateNpc(CreateNpc {
+        npc_symbol: sym(&c, &["anNPC"])
+    }))));
     template!(
         r"place npc (?<anNPC>[a-zA-Z0-9_.-]+) at (?<aPlace>[a-zA-Z0-9_.-]+) marker (?<marker>\d+)|place npc (?<anNPC2>[a-zA-Z0-9_.-]+) at (?<aPlace2>[a-zA-Z0-9_.-]+)",
         |c| {
@@ -984,24 +881,15 @@ pub(crate) fn create(line: &str, ctx: &mut ParseCtx) -> QResult<Option<Action>> 
             })))
         }
     );
-    template!(
-        r"give item (?<anItem>[a-zA-Z0-9_.]+) to (?<aResource>[a-zA-Z0-9_.]+)",
-        |c| {
-            Ok(Some(Kind::GiveItem(GiveItem {
-                item_symbol: sym(&c, &["anItem"]),
-                target_symbol: sym(&c, &["aResource"]),
-            })))
-        }
-    );
-    template!(
-        r"(?<start>start) timer (?<symbol>[a-zA-Z0-9_.-]+)|stop timer (?<sym2>[a-zA-Z0-9_.-]+)",
-        |c| {
-            Ok(Some(Kind::StartStopTimer(StartStopTimer {
-                is_start_timer: c.name("start").is_some(),
-                target_symbol: sym(&c, &["symbol", "sym2"]),
-            })))
-        }
-    );
+    template!(r"give item (?<anItem>[a-zA-Z0-9_.]+) to (?<aResource>[a-zA-Z0-9_.]+)", |c| {
+        Ok(Some(Kind::GiveItem(GiveItem { item_symbol: sym(&c, &["anItem"]), target_symbol: sym(&c, &["aResource"]) })))
+    });
+    template!(r"(?<start>start) timer (?<symbol>[a-zA-Z0-9_.-]+)|stop timer (?<sym2>[a-zA-Z0-9_.-]+)", |c| {
+        Ok(Some(Kind::StartStopTimer(StartStopTimer {
+            is_start_timer: c.name("start").is_some(),
+            target_symbol: sym(&c, &["symbol", "sym2"]),
+        })))
+    });
     template!(
         r"create foe (?<symbol>[a-zA-Z0-9_.-]+) every (?<minutes>\d+) minutes (?<infinite>indefinitely) with (?<percent>\d+)% success|create foe (?<symbol2>[a-zA-Z0-9_.-]+) every (?<minutes2>\d+) minutes (?<count>\d+) times with (?<percent2>\d+)% success|(?<send>send) (?<symbol3>[a-zA-Z0-9_.-]+) every (?<minutes3>\d+) minutes (?<count2>\d+) times with (?<percent3>\d+)% success|(?<send2>send) (?<symbol4>[a-zA-Z0-9_.-]+) every (?<minutes4>\d+) minutes with (?<percent4>\d+)% success",
         |c| {
@@ -1047,18 +935,12 @@ pub(crate) fn create(line: &str, ctx: &mut ParseCtx) -> QResult<Option<Action>> 
             })))
         }
     );
-    template!(
-        r"hide npc (?<anNPC>[a-zA-Z0-9_.-]+)|hide (?<anNPC2>[a-zA-Z0-9_.-]+)",
-        |c| Ok(Some(Kind::HideNpc(HideNpc {
-            npc_symbol: sym(&c, &["anNPC", "anNPC2"])
-        })))
-    );
-    template!(
-        r"restore npc (?<anNPC>[a-zA-Z0-9_.-]+)|restore (?<anNPC2>[a-zA-Z0-9_.-]+)",
-        |c| Ok(Some(Kind::RestoreNpc(RestoreNpc {
-            npc_symbol: sym(&c, &["anNPC", "anNPC2"])
-        })))
-    );
+    template!(r"hide npc (?<anNPC>[a-zA-Z0-9_.-]+)|hide (?<anNPC2>[a-zA-Z0-9_.-]+)", |c| Ok(Some(Kind::HideNpc(
+        HideNpc { npc_symbol: sym(&c, &["anNPC", "anNPC2"]) }
+    ))));
+    template!(r"restore npc (?<anNPC>[a-zA-Z0-9_.-]+)|restore (?<anNPC2>[a-zA-Z0-9_.-]+)", |c| Ok(Some(
+        Kind::RestoreNpc(RestoreNpc { npc_symbol: sym(&c, &["anNPC", "anNPC2"]) })
+    )));
     template!(
         r"add (?<anNPC>[a-zA-Z0-9_.-]+) face saying (?<sayingID>\d+)|add (?<anNPC2>[a-zA-Z0-9_.-]+) face|add foe (?<aFoe>[a-zA-Z0-9_.-]+) face saying (?<sayingID2>\d+)|add foe (?<aFoe2>[a-zA-Z0-9_.-]+) face",
         |c| {
@@ -1069,35 +951,23 @@ pub(crate) fn create(line: &str, ctx: &mut ParseCtx) -> QResult<Option<Action>> 
             })))
         }
     );
-    template!(
-        r"drop (?<anNPC>[a-zA-Z0-9_.-]+) face|drop foe (?<aFoe>[a-zA-Z0-9_.-]+) face",
-        |c| {
-            Ok(Some(Kind::DropFace(DropFace {
-                person_symbol: sym(&c, &["anNPC"]),
-                foe_symbol: sym(&c, &["aFoe"]),
-            })))
-        }
-    );
-    template!(
-        r"get item (?<anItem>[a-zA-Z0-9_.]+) saying (?<id>\d+)|get item (?<anItem2>[a-zA-Z0-9_.]+)",
-        |c| {
-            Ok(Some(Kind::GetItem(GetItem {
-                item_symbol: sym(&c, &["anItem", "anItem2"]),
-                text_id: int(&c, &["id"])?,
-                the_reward: false,
-            })))
-        }
-    );
-    template!(
-        r"start quest (?<questIndex1>\d+) (?<questIndex2>\d+)|start quest (?<questName>\w+)",
-        |c| {
-            Ok(Some(Kind::StartQuest(StartQuest {
-                quest_index1: int(&c, &["questIndex1"])?,
-                quest_index2: int(&c, &["questIndex2"])?,
-                quest_name: g(&c, &["questName"]).unwrap_or("").to_string(),
-            })))
-        }
-    );
+    template!(r"drop (?<anNPC>[a-zA-Z0-9_.-]+) face|drop foe (?<aFoe>[a-zA-Z0-9_.-]+) face", |c| {
+        Ok(Some(Kind::DropFace(DropFace { person_symbol: sym(&c, &["anNPC"]), foe_symbol: sym(&c, &["aFoe"]) })))
+    });
+    template!(r"get item (?<anItem>[a-zA-Z0-9_.]+) saying (?<id>\d+)|get item (?<anItem2>[a-zA-Z0-9_.]+)", |c| {
+        Ok(Some(Kind::GetItem(GetItem {
+            item_symbol: sym(&c, &["anItem", "anItem2"]),
+            text_id: int(&c, &["id"])?,
+            the_reward: false,
+        })))
+    });
+    template!(r"start quest (?<questIndex1>\d+) (?<questIndex2>\d+)|start quest (?<questName>\w+)", |c| {
+        Ok(Some(Kind::StartQuest(StartQuest {
+            quest_index1: int(&c, &["questIndex1"])?,
+            quest_index2: int(&c, &["questIndex2"])?,
+            quest_name: g(&c, &["questName"]).unwrap_or("").to_string(),
+        })))
+    });
     template!(
         r"run quest (?<questName>\w+) then (?<successTask>[a-zA-Z0-9_.]+) or (?<failureTask>[a-zA-Z0-9_.]+)",
         |c| {
@@ -1112,23 +982,16 @@ pub(crate) fn create(line: &str, ctx: &mut ParseCtx) -> QResult<Option<Action>> 
         }
     );
     template!(r"unset [a-zA-Z0-9_.]+", |_c| {
-        let task_symbols = js_split_words(js_trim_end(line))
-            .into_iter()
-            .skip(1)
-            .map(Symbol::new)
-            .collect();
+        let task_symbols = js_split_words(js_trim_end(line)).into_iter().skip(1).map(Symbol::new).collect();
         Ok(Some(Kind::UnsetTask(UnsetTask { task_symbols })))
     });
-    template!(
-        r"change repute with (?<target>[a-zA-Z0-9_.-]+) by (?<sign>[+-])(?<amount>\d+)",
-        |c| {
-            let sign = if g(&c, &["sign"]) == Some("-") { -1 } else { 1 };
-            Ok(Some(Kind::ChangeReputeWith(ChangeReputeWith {
-                target: sym(&c, &["target"]),
-                amount: sign * int(&c, &["amount"])?,
-            })))
-        }
-    );
+    template!(r"change repute with (?<target>[a-zA-Z0-9_.-]+) by (?<sign>[+-])(?<amount>\d+)", |c| {
+        let sign = if g(&c, &["sign"]) == Some("-") { -1 } else { 1 };
+        Ok(Some(Kind::ChangeReputeWith(ChangeReputeWith {
+            target: sym(&c, &["target"]),
+            amount: sign * int(&c, &["amount"])?,
+        })))
+    });
     template!(
         r"repute with (?<npcSymbol>[a-zA-Z0-9_.-]+) exceeds (?<minReputation>\d+) do (?<taskSymbol>[a-zA-Z0-9_.]+)",
         |c| {
@@ -1139,44 +1002,30 @@ pub(crate) fn create(line: &str, ctx: &mut ParseCtx) -> QResult<Option<Action>> 
             })))
         }
     );
-    template!(
-        r"reveal (?<aPlace>[a-zA-Z0-9_.-]+) (?<readMap>readmap)|reveal (?<aPlace2>[a-zA-Z0-9_.-]+)",
-        |c| {
-            Ok(Some(Kind::RevealLocation(RevealLocation {
-                place_symbol: sym(&c, &["aPlace", "aPlace2"]),
-                read_map: c.name("readMap").is_some(),
-            })))
-        }
-    );
-    template!(r"restrain foe (?<aFoe>[a-zA-Z0-9_.-]+)", |c| Ok(Some(
-        Kind::RestrainFoe(RestrainFoe {
-            foe_symbol: sym(&c, &["aFoe"])
-        })
-    )));
-    template!(r"make (?<target>[a-zA-Z0-9_.-]+) permanent", |c| Ok(Some(
-        Kind::MakePermanent(MakePermanent {
-            target: sym(&c, &["target"])
-        })
-    )));
-    template!(
-        r"have (?<targetItem>[a-zA-Z0-9_.-]+) set (?<targetTask>[a-zA-Z0-9_.-]+)",
-        |c| {
-            Ok(Some(Kind::HaveItem(HaveItem {
-                target_item: sym(&c, &["targetItem"]),
-                target_task: sym(&c, &["targetTask"]),
-            })))
-        }
-    );
-    template!(r"add (?<target>[a-zA-Z0-9_.-]+) as questor", |c| Ok(Some(
-        Kind::AddAsQuestor(AddAsQuestor {
-            target: sym(&c, &["target"])
-        })
-    )));
-    template!(r"drop (?<target>[a-zA-Z0-9_.-]+) as questor", |c| Ok(Some(
-        Kind::DropAsQuestor(DropAsQuestor {
-            target: sym(&c, &["target"])
-        })
-    )));
+    template!(r"reveal (?<aPlace>[a-zA-Z0-9_.-]+) (?<readMap>readmap)|reveal (?<aPlace2>[a-zA-Z0-9_.-]+)", |c| {
+        Ok(Some(Kind::RevealLocation(RevealLocation {
+            place_symbol: sym(&c, &["aPlace", "aPlace2"]),
+            read_map: c.name("readMap").is_some(),
+        })))
+    });
+    template!(r"restrain foe (?<aFoe>[a-zA-Z0-9_.-]+)", |c| Ok(Some(Kind::RestrainFoe(RestrainFoe {
+        foe_symbol: sym(&c, &["aFoe"])
+    }))));
+    template!(r"make (?<target>[a-zA-Z0-9_.-]+) permanent", |c| Ok(Some(Kind::MakePermanent(MakePermanent {
+        target: sym(&c, &["target"])
+    }))));
+    template!(r"have (?<targetItem>[a-zA-Z0-9_.-]+) set (?<targetTask>[a-zA-Z0-9_.-]+)", |c| {
+        Ok(Some(Kind::HaveItem(HaveItem {
+            target_item: sym(&c, &["targetItem"]),
+            target_task: sym(&c, &["targetTask"]),
+        })))
+    });
+    template!(r"add (?<target>[a-zA-Z0-9_.-]+) as questor", |c| Ok(Some(Kind::AddAsQuestor(AddAsQuestor {
+        target: sym(&c, &["target"])
+    }))));
+    template!(r"drop (?<target>[a-zA-Z0-9_.-]+) as questor", |c| Ok(Some(Kind::DropAsQuestor(DropAsQuestor {
+        target: sym(&c, &["target"])
+    }))));
     template!(
         r"(?<anItem>[a-zA-Z0-9_.-]+) used do (?<aTask>[a-zA-Z0-9_.-]+)|(?<anItem2>[a-zA-Z0-9_.-]+) used saying (?<textID>\d+) do (?<aTask2>[a-zA-Z0-9_.-]+)",
         |c| {
@@ -1226,80 +1075,52 @@ pub(crate) fn create(line: &str, ctx: &mut ParseCtx) -> QResult<Option<Action>> 
             })))
         }
     );
-    template!(r"rumor mill (?<id>\d+)", |c| Ok(Some(Kind::RumorMill(
-        RumorMill {
-            id: int(&c, &["id"])?
+    template!(r"rumor mill (?<id>\d+)", |c| Ok(Some(Kind::RumorMill(RumorMill { id: int(&c, &["id"])? }))));
+    template!(r"make pc ill with (?<aDisease>[a-zA-Z0-9_.']+)(?: saying (?<id>\d+))?", |c| {
+        let name = g(&c, &["aDisease"]).unwrap_or("");
+        let disease_type = disease_id(name, "make pc ill with <aDisease>", ctx)?;
+        Ok(Some(Kind::MakePcDiseased(MakePcDiseased { disease_type, text_id: int(&c, &["id"])? })))
+    });
+    template!(r"cure vampirism|cure lycanthropy|cure (?<aDisease>[a-zA-Z0-9_.']+)", |c| {
+        let matched = c.get(0).map_or("", |m| m.as_str()).to_lowercase();
+        let mut cure = CurePcDisease { disease_type: -1, is_cure_vampirism: false, is_cure_lycanthropy: false };
+        match matched.as_str() {
+            "cure vampirism" => cure.is_cure_vampirism = true,
+            "cure lycanthropy" => cure.is_cure_lycanthropy = true,
+            _ => cure.disease_type = disease_id(g(&c, &["aDisease"]).unwrap_or(""), "cure <aDisease>", ctx)?,
         }
-    ))));
-    template!(
-        r"make pc ill with (?<aDisease>[a-zA-Z0-9_.']+)(?: saying (?<id>\d+))?",
-        |c| {
-            let name = g(&c, &["aDisease"]).unwrap_or("");
-            let disease_type = disease_id(name, "make pc ill with <aDisease>", ctx)?;
-            Ok(Some(Kind::MakePcDiseased(MakePcDiseased {
-                disease_type,
-                text_id: int(&c, &["id"])?,
-            })))
+        Ok(Some(Kind::CurePcDisease(cure)))
+    });
+    template!(r"cast (?<aSpell>[a-zA-Z0-9'_.-]+) spell do (?<aTask>[a-zA-Z0-9_.-]+)", |c| {
+        let name = g(&c, &["aSpell"]).unwrap_or("");
+        let table = ctx.tables.spells()?;
+        let mut spell_id = -1;
+        let mut classic_effects = None;
+        if table.has_value(name) {
+            spell_id = parse_int(Some(table.value("id", name)?))?;
+            classic_effects = ctx.world.classic_spell_effects(spell_id);
         }
-    );
-    template!(
-        r"cure vampirism|cure lycanthropy|cure (?<aDisease>[a-zA-Z0-9_.']+)",
-        |c| {
-            let matched = c.get(0).map_or("", |m| m.as_str()).to_lowercase();
-            let mut cure = CurePcDisease {
-                disease_type: -1,
-                is_cure_vampirism: false,
-                is_cure_lycanthropy: false,
-            };
-            match matched.as_str() {
-                "cure vampirism" => cure.is_cure_vampirism = true,
-                "cure lycanthropy" => cure.is_cure_lycanthropy = true,
-                _ => {
-                    cure.disease_type =
-                        disease_id(g(&c, &["aDisease"]).unwrap_or(""), "cure <aDisease>", ctx)?
-                }
-            }
-            Ok(Some(Kind::CurePcDisease(cure)))
-        }
-    );
-    template!(
-        r"cast (?<aSpell>[a-zA-Z0-9'_.-]+) spell do (?<aTask>[a-zA-Z0-9_.-]+)",
-        |c| {
-            let name = g(&c, &["aSpell"]).unwrap_or("");
-            let table = ctx.tables.spells()?;
-            let mut spell_id = -1;
-            let mut classic_effects = None;
-            if table.has_value(name) {
-                spell_id = parse_int(Some(table.value("id", name)?))?;
-                classic_effects = ctx.world.classic_spell_effects(spell_id);
-            }
-            Ok(Some(Kind::CastSpellDo(CastSpellDo {
-                spell_id,
-                classic_effects,
-                task_symbol: sym(&c, &["aTask"]),
-                last_ready_spell: None,
-                events_bound: true,
-            })))
-        }
-    );
-    template!(
-        r"cast (?<effectKey>[a-zA-Z0-9_.-]+) effect do (?<aTask>[a-zA-Z0-9_.-]+)",
-        |c| {
-            Ok(Some(Kind::CastEffectDo(CastEffectDo {
-                effect_key: g(&c, &["effectKey"]).unwrap_or("").to_string(),
-                task_symbol: sym(&c, &["aTask"]),
-                last_ready_spell: None,
-                events_bound: true,
-            })))
-        }
-    );
+        Ok(Some(Kind::CastSpellDo(CastSpellDo {
+            spell_id,
+            classic_effects,
+            task_symbol: sym(&c, &["aTask"]),
+            last_ready_spell: None,
+            events_bound: true,
+        })))
+    });
+    template!(r"cast (?<effectKey>[a-zA-Z0-9_.-]+) effect do (?<aTask>[a-zA-Z0-9_.-]+)", |c| {
+        Ok(Some(Kind::CastEffectDo(CastEffectDo {
+            effect_key: g(&c, &["effectKey"]).unwrap_or("").to_string(),
+            task_symbol: sym(&c, &["aTask"]),
+            last_ready_spell: None,
+            events_bound: true,
+        })))
+    });
     template!(
         r"cast (?<aSpell>[a-zA-Z0-9'_.-]+) spell on (?<aFoe>[a-zA-Z0-9_.-]+)|cast (?<aCustomSpell>[a-zA-Z0-9_.-]+) custom spell on (?<aFoe2>[a-zA-Z0-9_.-]+)",
         |c| {
-            let mut spell = QueuedSpell {
-                classic_id: 0,
-                custom_key: g(&c, &["aCustomSpell"]).unwrap_or("").to_string(),
-            };
+            let mut spell =
+                QueuedSpell { classic_id: 0, custom_key: g(&c, &["aCustomSpell"]).unwrap_or("").to_string() };
             if spell.custom_key.is_empty() {
                 let table = ctx.tables.spells()?;
                 let name = g(&c, &["aSpell"]).unwrap_or("");
@@ -1307,41 +1128,26 @@ pub(crate) fn create(line: &str, ctx: &mut ParseCtx) -> QResult<Option<Action>> 
                     spell.classic_id = parse_int(Some(table.value("id", name)?))?;
                 }
             }
-            Ok(Some(Kind::CastSpellOnFoe(CastSpellOnFoe {
-                spell,
-                foe_symbol: sym(&c, &["aFoe", "aFoe2"]),
-            })))
+            Ok(Some(Kind::CastSpellOnFoe(CastSpellOnFoe { spell, foe_symbol: sym(&c, &["aFoe", "aFoe2"]) })))
         }
     );
-    template!(r"remove foe (?<aFoe>[a-zA-Z0-9_.-]+)", |c| Ok(Some(
-        Kind::RemoveFoe(RemoveFoe {
-            foe_symbol: sym(&c, &["aFoe"])
-        })
+    template!(r"remove foe (?<aFoe>[a-zA-Z0-9_.-]+)", |c| Ok(Some(Kind::RemoveFoe(RemoveFoe {
+        foe_symbol: sym(&c, &["aFoe"])
+    }))));
+    template!(r"legal repute (?<amount>[+-]?\d+)", |c| Ok(Some(Kind::LegalRepute(LegalRepute {
+        amount: int(&c, &["amount"])?
+    }))));
+    template!(r"mute npc (?<anNPC>[a-zA-Z0-9_.-]+)", |c| Ok(Some(Kind::MuteNpc(MuteNpc {
+        npc_symbol: sym(&c, &["anNPC"])
+    }))));
+    template!(r"destroy npc (?<anNPC>[a-zA-Z0-9_.-]+)|destroy (?<anNPC2>[a-zA-Z0-9_.-]+)", |c| Ok(Some(
+        Kind::DestroyNpc(DestroyNpc { npc_symbol: sym(&c, &["anNPC", "anNPC2"]) })
     )));
-    template!(r"legal repute (?<amount>[+-]?\d+)", |c| Ok(Some(
-        Kind::LegalRepute(LegalRepute {
-            amount: int(&c, &["amount"])?
-        })
-    )));
-    template!(r"mute npc (?<anNPC>[a-zA-Z0-9_.-]+)", |c| Ok(Some(
-        Kind::MuteNpc(MuteNpc {
-            npc_symbol: sym(&c, &["anNPC"])
-        })
-    )));
-    template!(
-        r"destroy npc (?<anNPC>[a-zA-Z0-9_.-]+)|destroy (?<anNPC2>[a-zA-Z0-9_.-]+)",
-        |c| Ok(Some(Kind::DestroyNpc(DestroyNpc {
-            npc_symbol: sym(&c, &["anNPC", "anNPC2"])
-        })))
-    );
     template!(
         r"worldupdate (?<type1>location) at (?<locationIndex1>\d+) in region (?<regionIndex1>\d+) variant (?<variant1>[a-zA-Z0-9_.-]+)|worldupdate (?<type2>locationnew) named (?<locationName2>.+) in region (?<regionIndex2>\d+) variant (?<variant2>[a-zA-Z0-9_.-]+)|worldupdate (?<type3>block) (?<blockName3>[a-zA-Z0-9_.-]+) at (?<locationIndex3>\d+) in region (?<regionIndex3>\d+) variant (?<variant3>[a-zA-Z0-9_.-]+)|worldupdate (?<type4>blockAll) (?<blockName4>[a-zA-Z0-9_.-]+) variant (?<variant4>[a-zA-Z0-9_.-]+)|worldupdate (?<type5>building) (?<blockName5>[a-zA-Z0-9_.-]+) (?<recordIndex5>\d+) at (?<locationIndex5>\d+) in region (?<regionIndex5>\d+) variant (?<variant5>[a-zA-Z0-9_.-]+)|worldupdate (?<type6>buildingAll) (?<blockName6>[a-zA-Z0-9_.-]+) (?<recordIndex6>\d+) variant (?<variant6>[a-zA-Z0-9_.-]+)",
         |c| {
-            let pick = |stem: &str| {
-                (1..=6).find_map(|i| c.name(&format!("{stem}{i}")).map(|m| m.as_str()))
-            };
-            let num =
-                |stem: &str| -> QResult<i32> { pick(stem).map_or(Ok(0), |v| parse_int(Some(v))) };
+            let pick = |stem: &str| (1..=6).find_map(|i| c.name(&format!("{stem}{i}")).map(|m| m.as_str()));
+            let num = |stem: &str| -> QResult<i32> { pick(stem).map_or(Ok(0), |v| parse_int(Some(v))) };
             Ok(Some(Kind::WorldUpdate(WorldUpdate {
                 kind: pick("type").unwrap_or("").to_string(),
                 region_index: num("regionIndex")?,
@@ -1353,11 +1159,9 @@ pub(crate) fn create(line: &str, ctx: &mut ParseCtx) -> QResult<Option<Action>> 
             })))
         }
     );
-    template!(r"enemies (?<op>makehostile|clear)", |c| Ok(Some(
-        Kind::Enemies(Enemies {
-            clear: g(&c, &["op"]) == Some("clear")
-        })
-    )));
+    template!(r"enemies (?<op>makehostile|clear)", |c| Ok(Some(Kind::Enemies(Enemies {
+        clear: g(&c, &["op"]) == Some("clear")
+    }))));
     template!(
         r"clicked foe (?<aFoe>[a-zA-Z0-9_.-]+) and at least (?<goldAmount>\d+) gold otherwise do (?<taskName>[a-zA-Z0-9_.]+)|clicked foe (?<aFoe2>[a-zA-Z0-9_.-]+) say (?<id>\d+)|clicked foe (?<aFoe3>[a-zA-Z0-9_.-]+) say (?<idName>\w+)|clicked foe (?<aFoe4>[a-zA-Z0-9_.-]+)",
         |c| {
@@ -1369,11 +1173,9 @@ pub(crate) fn create(line: &str, ctx: &mut ParseCtx) -> QResult<Option<Action>> 
             })))
         }
     );
-    template!(r"kill foe (?<aFoe>[a-zA-Z0-9_.-]+)", |c| Ok(Some(
-        Kind::KillFoe(KillFoe {
-            foe_symbol: sym(&c, &["aFoe"])
-        })
-    )));
+    template!(r"kill foe (?<aFoe>[a-zA-Z0-9_.-]+)", |c| Ok(Some(Kind::KillFoe(KillFoe {
+        foe_symbol: sym(&c, &["aFoe"])
+    }))));
     template!(
         r"pay (?<amount>\d+) (?<type>money|gold) do (?<paidTaskName>[a-zA-Z0-9_.]+) otherwise do (?<notTaskName>[a-zA-Z0-9_.]+)",
         |c| {
@@ -1385,30 +1187,19 @@ pub(crate) fn create(line: &str, ctx: &mut ParseCtx) -> QResult<Option<Action>> 
             })))
         }
     );
-    template!(r"journal note (?<id>\d+)", |c| Ok(Some(Kind::JournalNote(
-        JournalNote {
-            id: int(&c, &["id"])?
-        }
-    ))));
-    template!(
-        r"change foe (?<anNPC>[a-zA-Z0-9_.-]+) infighting (?<isAttackableByAI>[a-zA-Z]+)",
-        |c| {
-            let text = g(&c, &["isAttackableByAI"]).unwrap_or("");
-            let is_attackable_by_ai = match js_trim(text).to_lowercase().as_str() {
-                "true" => true,
-                "false" => false,
-                _ => {
-                    return err(format!(
-                        "ChangeFoeInfighting: '{text}' was not recognized as a valid Boolean"
-                    ))
-                }
-            };
-            Ok(Some(Kind::ChangeFoeInfighting(ChangeFoeInfighting {
-                npc_symbol: sym(&c, &["anNPC"]),
-                is_attackable_by_ai,
-            })))
-        }
-    );
+    template!(r"journal note (?<id>\d+)", |c| Ok(Some(Kind::JournalNote(JournalNote { id: int(&c, &["id"])? }))));
+    template!(r"change foe (?<anNPC>[a-zA-Z0-9_.-]+) infighting (?<isAttackableByAI>[a-zA-Z]+)", |c| {
+        let text = g(&c, &["isAttackableByAI"]).unwrap_or("");
+        let is_attackable_by_ai = match js_trim(text).to_lowercase().as_str() {
+            "true" => true,
+            "false" => false,
+            _ => return err(format!("ChangeFoeInfighting: '{text}' was not recognized as a valid Boolean")),
+        };
+        Ok(Some(Kind::ChangeFoeInfighting(ChangeFoeInfighting {
+            npc_symbol: sym(&c, &["anNPC"]),
+            is_attackable_by_ai,
+        })))
+    });
     template!(
         r"change foe (?<anNPC>[a-zA-Z0-9_.-]+) team (?<teamNumber>\d+)|change foe (?<anNPC2>[a-zA-Z0-9_.-]+) team (?<teamName>\w+)",
         |c| {
@@ -1420,56 +1211,39 @@ pub(crate) fn create(line: &str, ctx: &mut ParseCtx) -> QResult<Option<Action>> 
                         Some(i) => i as i32,
                         None => {
                             return err(format!(
-                            "ChangeFoeTeam: Team {name} is not a known team from MobileTeams enum."
-                        ))
+                                "ChangeFoeTeam: Team {name} is not a known team from MobileTeams enum."
+                            ))
                         }
                     }
                 }
             };
-            Ok(Some(Kind::ChangeFoeTeam(ChangeFoeTeam {
-                npc_symbol: sym(&c, &["anNPC", "anNPC2"]),
-                team_number,
-            })))
+            Ok(Some(Kind::ChangeFoeTeam(ChangeFoeTeam { npc_symbol: sym(&c, &["anNPC", "anNPC2"]), team_number })))
         }
     );
     template!(r"play song (?<song>[a-zA-Z0-9_-]+)", |c| {
         let song = g(&c, &["song"]).unwrap_or("");
         if !SONG_FILES.contains(&song) {
-            return err(format!(
-                "PlaySong: Song file {song} is not a known song from MIDI.BSA"
-            ));
+            return err(format!("PlaySong: Song file {song} is not a known song from MIDI.BSA"));
         }
-        Ok(Some(Kind::PlaySong(PlaySong {
-            song_file: song.to_string(),
-        })))
+        Ok(Some(Kind::PlaySong(PlaySong { song_file: song.to_string() })))
     });
     template!(r"setplayercrime (?<crime>[a-zA-Z_]+)", |c| {
         let crime = g(&c, &["crime"]).unwrap_or("");
         match CRIMES.iter().position(|n| *n == crime) {
-            Some(i) => Ok(Some(Kind::SetPlayerCrime(SetPlayerCrime {
-                player_crime: i as i32,
-            }))),
-            None => err(format!(
-                "SetPlayerCrime: Crime {crime} is not a known crime from PlayerEntity.Crimes enum."
-            )),
+            Some(i) => Ok(Some(Kind::SetPlayerCrime(SetPlayerCrime { player_crime: i as i32 }))),
+            None => err(format!("SetPlayerCrime: Crime {crime} is not a known crime from PlayerEntity.Crimes enum.")),
         }
     });
     // the reader sets `immediate` whatever the line says, as the JS reader does
-    template!(r"spawncityguards (immediate)?", |_c| Ok(Some(
-        Kind::SpawnCityGuards(SpawnCityGuards {
-            immediate_spawn: true
-        })
-    )));
-    template!(r"unrestrain foe (?<aFoe>[a-zA-Z0-9_.-]+)", |c| Ok(Some(
-        Kind::UnrestrainFoe(UnrestrainFoe {
-            foe_symbol: sym(&c, &["aFoe"])
-        })
-    )));
-    template!(r"train pc (?<skillName>\w+)", |c| Ok(Some(Kind::TrainPc(
-        TrainPc {
-            skill: skill_index(g(&c, &["skillName"]).unwrap_or(""), "TrainPc")?
-        }
-    ))));
+    template!(r"spawncityguards (immediate)?", |_c| Ok(Some(Kind::SpawnCityGuards(SpawnCityGuards {
+        immediate_spawn: true
+    }))));
+    template!(r"unrestrain foe (?<aFoe>[a-zA-Z0-9_.-]+)", |c| Ok(Some(Kind::UnrestrainFoe(UnrestrainFoe {
+        foe_symbol: sym(&c, &["aFoe"])
+    }))));
+    template!(r"train pc (?<skillName>\w+)", |c| Ok(Some(Kind::TrainPc(TrainPc {
+        skill: skill_index(g(&c, &["skillName"]).unwrap_or(""), "TrainPc")?
+    }))));
     template!(
         r"promptmulti (?<id>\d+) (?<opt1>[0-9]+)(:[a-zA-Z0-9]+)? (?<opt1TaskName>[a-zA-Z0-9_.]+) (?<opt2>[0-9]+)(:[a-zA-Z0-9]+)? (?<opt2TaskName>[a-zA-Z0-9_.]+) (?<opt3>[0-9]+)(:[a-zA-Z0-9]+)? (?<opt3TaskName>[a-zA-Z0-9_.]+) (?<opt4>[0-9]+)(:[a-zA-Z0-9]+)? (?<opt4TaskName>[a-zA-Z0-9_.]+)|promptmulti (?<id2>\d+) (?<opt1b>[0-9]+)(:[a-zA-Z0-9]+)? (?<opt1TaskName2>[a-zA-Z0-9_.]+) (?<opt2b>[0-9]+)(:[a-zA-Z0-9]+)? (?<opt2TaskName2>[a-zA-Z0-9_.]+) (?<opt3b>[0-9]+)(:[a-zA-Z0-9]+)? (?<opt3TaskName2>[a-zA-Z0-9_.]+)|promptmulti (?<id3>\d+) (?<opt1c>[0-9]+)(:[a-zA-Z0-9]+)? (?<opt1TaskName3>[a-zA-Z0-9_.]+) (?<opt2c>[0-9]+)(:[a-zA-Z0-9]+)? (?<opt2TaskName3>[a-zA-Z0-9_.]+)",
         |c| {
@@ -1496,44 +1270,25 @@ pub(crate) fn create(line: &str, ctx: &mut ParseCtx) -> QResult<Option<Action>> 
         }
     );
     // the questlines' six, after DFU's (a first-match scan; no DFU pattern claims these lines)
-    template!(
-        r"^\s*ask (?<id>\d+) choices (?<rest>(?:\d+ [a-zA-Z0-9_.]+\s*){2,4})$",
-        |c| {
-            let words = js_split_words(g(&c, &["rest"]).unwrap_or("").trim());
-            if !words.len().is_multiple_of(2) {
-                return Ok(None);
-            }
-            let mut a = QlAsk {
-                id: int(&c, &["id"])?,
-                choice_ids: Vec::new(),
-                choice_tasks: Vec::new(),
-            };
-            for w in words.chunks(2) {
-                a.choice_ids.push(w[0].parse().unwrap_or(0));
-                a.choice_tasks.push(Symbol::new(w[1]));
-            }
-            Ok(Some(Kind::QlAsk(a)))
+    template!(r"^\s*ask (?<id>\d+) choices (?<rest>(?:\d+ [a-zA-Z0-9_.]+\s*){2,4})$", |c| {
+        let words = js_split_words(g(&c, &["rest"]).unwrap_or("").trim());
+        if !words.len().is_multiple_of(2) {
+            return Ok(None);
         }
-    );
-    template!(r"^\s*outcome (?<name>[a-zA-Z0-9_.]+)\s*$", |c| {
-        Ok(Some(Kind::QlOutcome(QlOutcome {
-            outcome_symbol: sym(&c, &["name"]),
-        })))
+        let mut a = QlAsk { id: int(&c, &["id"])?, choice_ids: Vec::new(), choice_tasks: Vec::new() };
+        for w in words.chunks(2) {
+            a.choice_ids.push(w[0].parse().unwrap_or(0));
+            a.choice_tasks.push(Symbol::new(w[1]));
+        }
+        Ok(Some(Kind::QlAsk(a)))
     });
-    template!(
-        r"^\s*ql act (?<kind>[a-z][a-z0-9-]{0,39}) (?<n>\d+)\s*$",
-        |c| {
-            let count = g(&c, &["n"])
-                .and_then(|n| n.parse::<f64>().ok())
-                .unwrap_or(1.0)
-                .max(1.0) as i64;
-            Ok(Some(Kind::QlAct(QlAct {
-                kind: g(&c, &["kind"]).unwrap_or("").into(),
-                count,
-                from: None,
-            })))
-        }
-    );
+    template!(r"^\s*outcome (?<name>[a-zA-Z0-9_.]+)\s*$", |c| {
+        Ok(Some(Kind::QlOutcome(QlOutcome { outcome_symbol: sym(&c, &["name"]) })))
+    });
+    template!(r"^\s*ql act (?<kind>[a-z][a-z0-9-]{0,39}) (?<n>\d+)\s*$", |c| {
+        let count = g(&c, &["n"]).and_then(|n| n.parse::<f64>().ok()).unwrap_or(1.0).max(1.0) as i64;
+        Ok(Some(Kind::QlAct(QlAct { kind: g(&c, &["kind"]).unwrap_or("").into(), count, from: None })))
+    });
     template!(r"^\s*ql paid\s*$", |_c| Ok(Some(Kind::QlPaid(QlPaid {}))));
     template!(
         r"^\s*ql name (?<sym>_[a-zA-Z0-9_.]+_) (?<given>[A-Za-z][A-Za-z'_-]{0,47})(?: (?<gender>female|male))?\s*$",
@@ -1546,16 +1301,8 @@ pub(crate) fn create(line: &str, ctx: &mut ParseCtx) -> QResult<Option<Action>> 
         }
     );
     template!(r"^\s*ql gone((?: _[a-zA-Z0-9_.]+_){1,4})\s*$", |c| {
-        let foes = c
-            .get(1)
-            .map_or("", |m| m.as_str())
-            .split_whitespace()
-            .map(Symbol::new)
-            .collect();
-        Ok(Some(Kind::QlGone(QlGone {
-            foe_symbols: foes,
-            seen: false,
-        })))
+        let foes = c.get(1).map_or("", |m| m.as_str()).split_whitespace().map(Symbol::new).collect();
+        Ok(Some(Kind::QlGone(QlGone { foe_symbols: foes, seen: false })))
     });
     Ok(None)
 }
@@ -1571,16 +1318,16 @@ fn marker_of(c: &Captures, name: &str) -> QResult<i32> {
 fn skill_index(name: &str, who: &str) -> QResult<i32> {
     match SKILLS.iter().position(|s| *s == name) {
         Some(i) => Ok(i as i32),
-        None => err(format!(
-            "{who}: Skill name {name} is not a known Daggerfall skill"
-        )),
+        None => err(format!("{who}: Skill name {name} is not a known Daggerfall skill")),
     }
 }
 
 fn disease_id(name: &str, who: &str, ctx: &ParseCtx) -> QResult<i32> {
     let table = ctx.tables.diseases()?;
     if !table.has_value(name) {
-        return err(format!("{who} could not find disease matching '{name}'. See 'Quests-Diseases' table for valid disease names."));
+        return err(format!(
+            "{who} could not find disease matching '{name}'. See 'Quests-Diseases' table for valid disease names."
+        ));
     }
     parse_int(Some(table.value("id", name)?))
 }
@@ -1700,11 +1447,7 @@ impl Action {
     /// The task a prompt's answer sets.
     pub(crate) fn prompt_choice(&self, button: i32) -> Option<Symbol> {
         match &self.kind {
-            Kind::Prompt(p) => Some(if button != 0 {
-                p.yes_task_symbol.clone()
-            } else {
-                p.no_task_symbol.clone()
-            }),
+            Kind::Prompt(p) => Some(if button != 0 { p.yes_task_symbol.clone() } else { p.no_task_symbol.clone() }),
             Kind::PromptMulti(p) => [
                 (p.opt1_button, &p.opt1_task),
                 (p.opt2_button, &p.opt2_task),
@@ -1763,11 +1506,7 @@ impl Action {
         if let Kind::RunQuest(a) = &mut self.kind {
             // a child held (`_quest`) and still running ends with its parent; the uid stays, as a save writes it
             if let Some(uid) = a.quest_uid.filter(|_| std::mem::take(&mut a.live)) {
-                if ctx
-                    .host
-                    .quest_outcome(uid)
-                    .is_some_and(|(complete, _)| !complete)
-                {
+                if ctx.host.quest_outcome(uid).is_some_and(|(complete, _)| !complete) {
                     ctx.host.tombstone(uid, ctx.world);
                 }
             }
@@ -1775,39 +1514,20 @@ impl Action {
     }
 
     /// `checkTrigger`: whether the condition holds this tick. `ti` and `i` are the task and the action's place.
-    pub(crate) fn check_trigger(
-        &mut self,
-        q: &mut Quest,
-        ti: usize,
-        ctx: &mut Ctx,
-    ) -> QResult<bool> {
+    pub(crate) fn check_trigger(&mut self, q: &mut Quest, ti: usize, ctx: &mut Ctx) -> QResult<bool> {
         let uid = q.uid;
         let foe_click = self.kind.type_name() == "ClickedFoe";
         Ok(match &mut self.kind {
             Kind::WhenTask(a) => check_evaluations(&a.evaluations, q, ctx)?,
-            Kind::ClickedNpc(ClickedNpc {
-                npc_symbol,
-                id,
-                gold_amount,
-                task_symbol,
-            })
-            | Kind::ClickedFoe(ClickedFoe {
-                npc_symbol,
-                id,
-                gold_amount,
-                task_symbol,
-            }) => {
+            Kind::ClickedNpc(ClickedNpc { npc_symbol, id, gold_amount, task_symbol })
+            | Kind::ClickedFoe(ClickedFoe { npc_symbol, id, gold_amount, task_symbol }) => {
                 if q.trigger_value(ti, ctx.globals) {
                     return Ok(true);
                 }
                 let Some(r) = q.resource(&npc_symbol.name) else {
                     return Ok(false);
                 };
-                let right_kind = if foe_click {
-                    r.foe().is_some()
-                } else {
-                    r.person().is_some()
-                };
+                let right_kind = if foe_click { r.foe().is_some() } else { r.person().is_some() };
                 if !right_kind || !r.player_clicked {
                     return Ok(false);
                 }
@@ -1829,20 +1549,15 @@ impl Action {
                 if q.trigger_value(ti, ctx.globals) {
                     return Ok(true);
                 }
-                let clicked = q
-                    .resource(&a.item_symbol.name)
-                    .filter(|r| r.item().is_some())
-                    .is_some_and(|r| r.player_clicked);
+                let clicked =
+                    q.resource(&a.item_symbol.name).filter(|r| r.item().is_some()).is_some_and(|r| r.player_clicked);
                 if clicked && a.id != 0 {
                     q.show_message_popup(a.id, false, false, ctx.world)?;
                 }
                 clicked
             }
             Kind::KilledFoe(a) => {
-                let kills = q
-                    .resource(&a.foe_symbol.name)
-                    .and_then(Resource::foe)
-                    .map(|f| f.kill_count);
+                let kills = q.resource(&a.foe_symbol.name).and_then(Resource::foe).map(|f| f.kill_count);
                 let done = kills.is_some_and(|k| k >= a.kills_required);
                 if done && a.saying_id != 0 {
                     q.show_message_popup(a.saying_id, false, false, ctx.world)?;
@@ -1850,10 +1565,7 @@ impl Action {
                 done
             }
             Kind::InjuredFoe(a) => {
-                let hurt = q
-                    .resource(&a.foe_symbol.name)
-                    .and_then(Resource::foe)
-                    .is_some_and(|f| f.injured);
+                let hurt = q.resource(&a.foe_symbol.name).and_then(Resource::foe).is_some_and(|f| f.injured);
                 if hurt && a.text_id != 0 {
                     q.show_message_popup(a.text_id, false, false, ctx.world)?;
                 }
@@ -1869,14 +1581,8 @@ impl Action {
                 if q.trigger_value(ti, ctx.globals) {
                     return Ok(true);
                 }
-                let clicked = q
-                    .resource(&a.npc_symbol.name)
-                    .and_then(|r| r.person().map(|_| r.player_clicked));
-                if q.resource(&a.item_symbol.name)
-                    .and_then(Resource::item)
-                    .is_none()
-                    || clicked != Some(true)
-                {
+                let clicked = q.resource(&a.npc_symbol.name).and_then(|r| r.person().map(|_| r.player_clicked));
+                if q.resource(&a.item_symbol.name).and_then(Resource::item).is_none() || clicked != Some(true) {
                     return Ok(false);
                 }
                 if !ctx.world.carries_quest_item(uid, &a.item_symbol.name) {
@@ -1923,21 +1629,17 @@ impl Action {
                     a.was_in_rect = in_rect;
                     a.previous_location_type = a.current_location_type;
                     a.current_location_type = if in_rect {
-                        ctx.world
-                            .current_location_type()
-                            .unwrap_or(LOCATION_TYPE_NONE)
+                        ctx.world.current_location_type().unwrap_or(LOCATION_TYPE_NONE)
                     } else {
                         LOCATION_TYPE_NONE
                     };
                 }
                 let entered = a.on_enter
                     && a.current_location_type != LOCATION_TYPE_NONE
-                    && (a.index_exterior_type == -1
-                        || a.index_exterior_type == a.current_location_type);
+                    && (a.index_exterior_type == -1 || a.index_exterior_type == a.current_location_type);
                 let exited = !a.on_enter
                     && a.previous_location_type != LOCATION_TYPE_NONE
-                    && (a.index_exterior_type == -1
-                        || a.index_exterior_type == a.previous_location_type);
+                    && (a.index_exterior_type == -1 || a.index_exterior_type == a.previous_location_type);
                 entered || exited
             }
             Kind::WhenNpcIsAvailable(a) => {
@@ -1958,18 +1660,11 @@ impl Action {
                 }
                 available
             }
-            Kind::WhenReputeWith(a) => ctx
-                .world
-                .faction_reputation(a.npc_faction_id)
-                .is_some_and(|rep| rep >= a.min_rep_value),
-            Kind::WhenSkillLevel(a) => ctx
-                .world
-                .skill(a.skill)
-                .is_some_and(|v| v >= a.min_skill_value),
-            Kind::WhenAttributeLevel(a) => ctx
-                .world
-                .stat(&a.attribute)
-                .is_some_and(|v| v >= a.min_attribute_value),
+            Kind::WhenReputeWith(a) => {
+                ctx.world.faction_reputation(a.npc_faction_id).is_some_and(|rep| rep >= a.min_rep_value)
+            }
+            Kind::WhenSkillLevel(a) => ctx.world.skill(a.skill).is_some_and(|v| v >= a.min_skill_value),
+            Kind::WhenAttributeLevel(a) => ctx.world.stat(&a.attribute).is_some_and(|v| v >= a.min_attribute_value),
             Kind::QlAct(a) => match q.ql.as_ref() {
                 None => false,
                 Some(st) => {
@@ -1979,11 +1674,8 @@ impl Action {
                 }
             },
             Kind::QlGone(a) => {
-                let foes: Vec<&crate::resource::Resource> = a
-                    .foe_symbols
-                    .iter()
-                    .filter_map(|s| q.resource(&s.name).filter(|r| r.foe().is_some()))
-                    .collect();
+                let foes: Vec<&crate::resource::Resource> =
+                    a.foe_symbols.iter().filter_map(|s| q.resource(&s.name).filter(|r| r.foe().is_some())).collect();
                 if foes.is_empty() {
                     return Ok(false);
                 }
@@ -1999,9 +1691,7 @@ impl Action {
                     a.seen = true;
                     return Ok(false);
                 }
-                let killed = foes[0]
-                    .foe()
-                    .is_some_and(|f| f.kill_count >= f.spawn_count.max(1));
+                let killed = foes[0].foe().is_some_and(|f| f.kill_count >= f.spawn_count.max(1));
                 if !a.seen || killed {
                     return Ok(false);
                 }
@@ -2013,13 +1703,7 @@ impl Action {
     }
 
     /// `update`: the action's work while its task is set. An error ends the quest (the machine's catch).
-    pub(crate) fn update(
-        &mut self,
-        q: &mut Quest,
-        ti: usize,
-        i: usize,
-        ctx: &mut Ctx,
-    ) -> QResult<()> {
+    pub(crate) fn update(&mut self, q: &mut Quest, ti: usize, i: usize, ctx: &mut Ctx) -> QResult<()> {
         let uid = q.uid;
         let kind_name = self.kind.type_name();
         let done = match &mut self.kind {
@@ -2057,9 +1741,7 @@ impl Action {
                 true
             }
             Kind::StartStopTimer(a) => {
-                let Some(ri) = q
-                    .resource_index(&a.target_symbol.name)
-                    .filter(|&r| q.resources[r].clock().is_some())
+                let Some(ri) = q.resource_index(&a.target_symbol.name).filter(|&r| q.resources[r].clock().is_some())
                 else {
                     return Ok(());
                 };
@@ -2110,9 +1792,7 @@ impl Action {
                 let now = ctx.world.now_seconds().floor() as i64;
                 if a.last_time_played + i64::from(a.interval) <= now {
                     a.times_played += 1;
-                    if (a.count == 0 || a.times_played <= a.count)
-                        && ctx.world.play_sound(a.sound_id)
-                    {
+                    if (a.count == 0 || a.times_played <= a.count) && ctx.world.play_sound(a.sound_id) {
                         a.last_time_played = now;
                     }
                 }
@@ -2129,10 +1809,7 @@ impl Action {
             }
             Kind::HideNpc(HideNpc { npc_symbol }) | Kind::RestoreNpc(RestoreNpc { npc_symbol }) => {
                 let hide = kind_name == "HideNpc";
-                let Some(r) = q
-                    .resource_mut(&npc_symbol.name)
-                    .filter(|r| r.person().is_some())
-                else {
+                let Some(r) = q.resource_mut(&npc_symbol.name).filter(|r| r.person().is_some()) else {
                     return Ok(());
                 };
                 r.hidden = hide;
@@ -2165,10 +1842,7 @@ impl Action {
                 true
             }
             Kind::RemoveFoe(a) => {
-                let Some(r) = q
-                    .resource_mut(&a.foe_symbol.name)
-                    .filter(|r| r.foe().is_some())
-                else {
+                let Some(r) = q.resource_mut(&a.foe_symbol.name).filter(|r| r.foe().is_some()) else {
                     self.is_complete = true;
                     return missing("Foe", &a.foe_symbol);
                 };
@@ -2227,22 +1901,11 @@ impl Action {
                 true
             }
             Kind::DialogLink(a) => {
-                dialog_link(
-                    q,
-                    a.place_symbol.as_ref(),
-                    a.npc_symbol.as_ref(),
-                    a.item_symbol.as_ref(),
-                    ctx,
-                );
+                dialog_link(q, a.place_symbol.as_ref(), a.npc_symbol.as_ref(), a.item_symbol.as_ref(), ctx);
                 true
             }
             Kind::AddDialog(a) => {
-                let found = topics(
-                    q,
-                    a.place_symbol.as_ref(),
-                    a.npc_symbol.as_ref(),
-                    a.item_symbol.as_ref(),
-                );
+                let found = topics(q, a.place_symbol.as_ref(), a.npc_symbol.as_ref(), a.item_symbol.as_ref());
                 for (name, kind) in found.into_iter().flatten() {
                     ctx.world.add_dialog(uid, &name, kind);
                 }
@@ -2282,13 +1945,10 @@ impl Action {
                         // read after the reward: a stamped quest's outcome scales it
                         let gold = item(q, &a.item_symbol).and_then(|i| i.gold).unwrap_or(0);
                         ctx.world.add_gold(gold);
-                        ctx.world.add_hud_text(
-                            &YOU_RECEIVE_GOLD_PIECES.replace("%s", &gold.to_string()),
-                        );
+                        ctx.world.add_hud_text(&YOU_RECEIVE_GOLD_PIECES.replace("%s", &gold.to_string()));
                     }
                 } else {
-                    ctx.world
-                        .give_item_to_player(uid, &a.item_symbol.name, true);
+                    ctx.world.give_item_to_player(uid, &a.item_symbol.name, true);
                 }
                 if a.text_id != 0 {
                     q.show_message_popup(a.text_id, false, false, ctx.world)?;
@@ -2322,10 +1982,7 @@ impl Action {
                 }
                 let Some(target) = q.resource_mut(&a.target_symbol.name) else {
                     self.is_complete = true;
-                    return err(format!(
-                        "Could not find target resource symbol {}",
-                        a.target_symbol.name
-                    ));
+                    return err(format!("Could not find target resource symbol {}", a.target_symbol.name));
                 };
                 let Some(f) = target.foe_mut() else {
                     // shortcut: a Person's copy waits for the scene's behaviour, which the host stands; headless it never comes
@@ -2376,12 +2033,7 @@ impl Action {
                     self.is_complete = true;
                     return missing("Item", &a.item_symbol);
                 }
-                q.assign_quest_resource(
-                    &a.place_symbol,
-                    &a.item_symbol,
-                    a.marker,
-                    a.marker_preference,
-                )?;
+                q.assign_quest_resource(&a.place_symbol, &a.item_symbol, a.marker, a.marker_preference)?;
                 true
             }
             Kind::PlaceFoe(a) => {
@@ -2402,9 +2054,7 @@ impl Action {
                         ctx.world.player_at_place(uid, &place.name)
                     }
                     None if a.p1 == Some(1) => ctx.world.player_at_dungeon_type(a.p2.unwrap_or(0)),
-                    None => ctx
-                        .world
-                        .player_at_building_type(a.p2.unwrap_or(0), a.p3.unwrap_or(0)),
+                    None => ctx.world.player_at_building_type(a.p2.unwrap_or(0), a.p3.unwrap_or(0)),
                 };
                 if here {
                     if a.text_id != 0 && !a.text_shown {
@@ -2421,8 +2071,7 @@ impl Action {
                 if !is_place(q, &a.place_symbol) {
                     return Ok(());
                 }
-                ctx.world
-                    .discover_location(uid, &a.place_symbol.name, a.read_map);
+                ctx.world.discover_location(uid, &a.place_symbol.name, a.read_map);
                 true
             }
             Kind::TeleportPc(a) => {
@@ -2430,8 +2079,7 @@ impl Action {
                     return Ok(());
                 }
                 if let Some(marker) = a.resume_marker.take() {
-                    ctx.world
-                        .set_player_at_marker(uid, &a.target_place.name, marker);
+                    ctx.world.set_player_at_marker(uid, &a.target_place.name, marker);
                     self.is_complete = true;
                     return Ok(());
                 }
@@ -2444,18 +2092,14 @@ impl Action {
                 if !ctx.world.respawn_player_at_site(uid, &a.target_place.name) {
                     return Ok(());
                 }
-                let at = usize::try_from(a.target_marker)
-                    .ok()
-                    .filter(|&m| m < spawns)
-                    .unwrap_or(0);
+                let at = usize::try_from(a.target_marker).ok().filter(|&m| m < spawns).unwrap_or(0);
                 a.resume_marker = Some(at);
                 false
             }
             Kind::ChangeReputeWith(a) => {
                 if let Some(p) = person(q, &a.target) {
                     // ChangeReputeWith also tells the character's home online (questHome.js questRegardTold): the host's
-                    ctx.world
-                        .change_reputation(p.faction_id.unwrap_or(0), a.amount, true);
+                    ctx.world.change_reputation(p.faction_id.unwrap_or(0), a.amount, true);
                 }
                 true
             }
@@ -2482,10 +2126,7 @@ impl Action {
             Kind::CastSpellOnFoe(a) => {
                 let Some(f) = foe(q, &a.foe_symbol) else {
                     self.is_complete = true;
-                    return err(format!(
-                        "CastSpellOnFoe could not find Foe with symbol name {}",
-                        a.foe_symbol.name
-                    ));
+                    return err(format!("CastSpellOnFoe could not find Foe with symbol name {}", a.foe_symbol.name));
                 };
                 f.spell_queue.push(a.spell.clone());
                 true
@@ -2516,8 +2157,7 @@ impl Action {
                 let ready = a.last_ready_spell.take();
                 match (&a.classic_effects, ready) {
                     (Some(effects), Some(ready))
-                        if a.spell_id != -1
-                            && effects.as_array().is_some_and(|e| !e.is_empty()) =>
+                        if a.spell_id != -1 && effects.as_array().is_some_and(|e| !e.is_empty()) =>
                     {
                         if !ctx.world.ready_spell_matches(&ready, effects) {
                             return Ok(());
@@ -2544,11 +2184,7 @@ impl Action {
             }
             Kind::PayMoney(a) => {
                 if a.amount > 0 {
-                    let held = if a.gold_only {
-                        ctx.world.gold_pieces()
-                    } else {
-                        ctx.world.total_gold()
-                    };
+                    let held = if a.gold_only { ctx.world.gold_pieces() } else { ctx.world.total_gold() };
                     if held >= i64::from(a.amount) {
                         if a.gold_only {
                             ctx.world.deduct_gold_pieces(a.amount);
@@ -2599,14 +2235,7 @@ impl Action {
                         true
                     }
                     Some((true, success)) => {
-                        q.start_task(
-                            if success {
-                                &a.success_symbol
-                            } else {
-                                &a.failure_symbol
-                            },
-                            ctx,
-                        );
+                        q.start_task(if success { &a.success_symbol } else { &a.failure_symbol }, ctx);
                         a.live = false;
                         true
                     }
@@ -2632,17 +2261,13 @@ impl Action {
                 if foe(q, &a.npc_symbol).is_none() {
                     return Ok(());
                 }
-                ctx.world
-                    .set_foe_infighting(uid, &a.npc_symbol.name, a.is_attackable_by_ai)
-                    > 0
+                ctx.world.set_foe_infighting(uid, &a.npc_symbol.name, a.is_attackable_by_ai) > 0
             }
             Kind::ChangeFoeTeam(a) => {
                 if foe(q, &a.npc_symbol).is_none() {
                     return Ok(());
                 }
-                ctx.world
-                    .set_foe_team(uid, &a.npc_symbol.name, a.team_number)
-                    > 0
+                ctx.world.set_foe_team(uid, &a.npc_symbol.name, a.team_number) > 0
             }
             Kind::WorldUpdate(a) => {
                 if a.variant == "-" {
@@ -2666,10 +2291,7 @@ impl Action {
             Kind::QlOutcome(a) => {
                 let name = a.outcome_symbol.name.clone();
                 let sheet = crate::questlines::sheets::sheet_for(&q.name);
-                if let Some(st) =
-                    q.ql.as_mut()
-                        .filter(|s| s.outcome.is_none() && !name.is_empty())
-                {
+                if let Some(st) = q.ql.as_mut().filter(|s| s.outcome.is_none() && !name.is_empty()) {
                     if sheet.is_none_or(|s| s.outcomes.iter().any(|o| o.id == name)) {
                         st.outcome = Some(name);
                     }
@@ -2713,28 +2335,18 @@ impl Action {
 
 /// `WhenTask._checkEvals`: DFU's left-to-right reading of `and` and `or`.
 fn check_evaluations(evaluations: &[Evaluation], q: &mut Quest, ctx: &mut Ctx) -> QResult<bool> {
-    eval_terms(evaluations, |name| {
-        q.task_index(name)
-            .is_some_and(|t| q.trigger_value(t, ctx.globals))
-    })
+    eval_terms(evaluations, |name| q.task_index(name).is_some_and(|t| q.trigger_value(t, ctx.globals)))
 }
 
 /// `WhenTask._checkEvals` over any reading of which tasks are set (the deadline reading asks a what-if).
-pub(crate) fn eval_terms(
-    evaluations: &[Evaluation],
-    mut is_set: impl FnMut(&str) -> bool,
-) -> QResult<bool> {
+pub(crate) fn eval_terms(evaluations: &[Evaluation], mut is_set: impl FnMut(&str) -> bool) -> QResult<bool> {
     if evaluations.is_empty() {
         return err("WhenTask condition has no evaluations.");
     }
     let (mut left, n) = (false, evaluations.len());
     for (i, e) in evaluations.iter().enumerate() {
         let set = is_set(&Symbol::new(&e.task).name);
-        let mut right = if matches!(e.op, "when" | "and" | "or") {
-            set
-        } else {
-            !set
-        };
+        let mut right = if matches!(e.op, "when" | "and" | "or") { set } else { !set };
         match e.op {
             "when" | "whenNot" => {
                 if n == 1 && !right {
@@ -2774,14 +2386,7 @@ pub(crate) fn eval_terms(
 
 /// `Prompt.update`: shows the box and holds the prompt until it is answered; with no box shown, or no message, the
 /// prompt is spent and no task is set.
-fn prompt(
-    q: &mut Quest,
-    ti: usize,
-    i: usize,
-    id: i32,
-    buttons: Option<&[i32]>,
-    ctx: &mut Ctx,
-) -> bool {
+fn prompt(q: &mut Quest, ti: usize, i: usize, id: i32, buttons: Option<&[i32]>, ctx: &mut Ctx) -> bool {
     let at = (q.tasks[ti].symbol.name.clone(), i);
     if q.prompts_up.contains(&at) {
         return false;
@@ -2823,12 +2428,7 @@ fn ql_ask(a: &QlAsk, q: &mut Quest, ti: usize, i: usize, ctx: &mut Ctx) {
     if awaits_sharer {
         return;
     }
-    let choices: Vec<i32> = a
-        .choice_ids
-        .iter()
-        .copied()
-        .filter(|&id| q.message(id).is_some())
-        .collect();
+    let choices: Vec<i32> = a.choice_ids.iter().copied().filter(|&id| q.message(id).is_some()).collect();
     if choices.is_empty() {
         return;
     }
@@ -2842,13 +2442,9 @@ fn ql_ask(a: &QlAsk, q: &mut Quest, ti: usize, i: usize, ctx: &mut Ctx) {
 /// The face an `add face` / `drop face` names: the Person's, else the Foe's.
 fn face_of(q: &Quest, person: &Symbol, foe: &Symbol) -> Option<String> {
     if !person.name.is_empty() {
-        q.resource(&person.name)
-            .filter(|r| r.person().is_some())
-            .map(|r| r.symbol.name.clone())
+        q.resource(&person.name).filter(|r| r.person().is_some()).map(|r| r.symbol.name.clone())
     } else if !foe.name.is_empty() {
-        q.resource(&foe.name)
-            .filter(|r| r.foe().is_some())
-            .map(|r| r.symbol.name.clone())
+        q.resource(&foe.name).filter(|r| r.foe().is_some()).map(|r| r.symbol.name.clone())
     } else {
         None
     }
@@ -2857,16 +2453,9 @@ fn face_of(q: &Quest, person: &Symbol, foe: &Symbol) -> Option<String> {
 type Topic = Option<(String, i32)>;
 
 /// The place, person and thing a talk action names, with their topic kinds (1, 2, 3).
-fn topics(
-    q: &Quest,
-    place: Option<&Symbol>,
-    npc: Option<&Symbol>,
-    item: Option<&Symbol>,
-) -> [Topic; 3] {
+fn topics(q: &Quest, place: Option<&Symbol>, npc: Option<&Symbol>, item: Option<&Symbol>) -> [Topic; 3] {
     let find = |s: Option<&Symbol>, ok: fn(&Resource) -> bool, kind: i32| {
-        s.and_then(|s| q.resource(&s.name))
-            .filter(|r| ok(r))
-            .map(|r| (r.symbol.name.clone(), kind))
+        s.and_then(|s| q.resource(&s.name)).filter(|r| ok(r)).map(|r| (r.symbol.name.clone(), kind))
     };
     [
         find(place, |r| r.place().is_some(), 1),
@@ -2876,13 +2465,7 @@ fn topics(
 }
 
 /// `DialogLink.update`: each topic, then each pair both ways under their names (a place's name is empty, DFU's).
-fn dialog_link(
-    q: &Quest,
-    place: Option<&Symbol>,
-    npc: Option<&Symbol>,
-    item: Option<&Symbol>,
-    ctx: &mut Ctx,
-) {
+fn dialog_link(q: &Quest, place: Option<&Symbol>, npc: Option<&Symbol>, item: Option<&Symbol>, ctx: &mut Ctx) {
     let uid = q.uid;
     let [p, n, i] = topics(q, place, npc, item);
     let person_name = n
@@ -2900,11 +2483,7 @@ fn dialog_link(
     for (name, kind) in [&p, &n, &i].into_iter().flatten() {
         ctx.world.dialog_link(uid, name, *kind, None);
     }
-    let named = [
-        p.map(|_| (String::new(), 1)),
-        n.map(|_| (person_name, 2)),
-        i.map(|_| (item_name, 3)),
-    ];
+    let named = [p.map(|_| (String::new(), 1)), n.map(|_| (person_name, 2)), i.map(|_| (item_name, 3))];
     for (x, y) in [(0, 1), (0, 2), (1, 2)] {
         if let (Some(a), Some(b)) = (&named[x], &named[y]) {
             ctx.world.dialog_link(uid, &a.0, a.1, Some((&b.0, b.1)));
@@ -2978,24 +2557,16 @@ fn give_pc(a: &mut GivePc, q: &mut Quest, ctx: &mut Ctx) -> QResult<bool> {
 /// piece, and the HUD says so.
 fn share_quest_gold(q: &mut Quest, symbol: &str, ctx: &mut Ctx) -> bool {
     let shares = ctx.host.reward_shares();
-    let Some(d) = q
-        .resource_mut(symbol)
-        .and_then(Resource::item_mut)
-        .and_then(|i| i.data.as_mut())
-    else {
+    let Some(d) = q.resource_mut(symbol).and_then(Resource::item_mut).and_then(|i| i.data.as_mut()) else {
         return false;
     };
     if shares <= 1 || !crate::save::is_gold_pieces(d) {
         return false;
     }
-    let count = d
-        .get("stackCount")
-        .and_then(serde_json::Value::as_f64)
-        .unwrap_or(0.0);
+    let count = d.get("stackCount").and_then(serde_json::Value::as_f64).unwrap_or(0.0);
     let share = ((count / f64::from(shares)).floor() as i64).max(1);
     d["stackCount"] = serde_json::json!(share);
-    ctx.world
-        .add_hud_text(&format!("Your share of the party's reward: {share} gold."));
+    ctx.world.add_hud_text(&format!("Your share of the party's reward: {share} gold."));
     true
 }
 
@@ -3043,24 +2614,18 @@ fn create_foe(a: &mut CreateFoe, complete: &mut bool, q: &mut Quest, ctx: &mut C
         if (q.draw("actions._range") * 100.0).floor() as i32 >= a.spawn_chance {
             return Ok(());
         }
-        let Some((hidden, count)) = q
-            .resource(&a.foe_symbol.name)
-            .and_then(|r| r.foe().map(|f| (r.hidden, f.spawn_count)))
+        let Some((hidden, count)) =
+            q.resource(&a.foe_symbol.name).and_then(|r| r.foe().map(|f| (r.hidden, f.spawn_count)))
         else {
             *complete = true;
-            return err(format!(
-                "create foe could not find Foe with symbol name {}",
-                a.foe_symbol.name
-            ));
+            return err(format!("create foe could not find Foe with symbol name {}", a.foe_symbol.name));
         };
         if hidden || ctx.world.foe_kept_off(uid, &a.foe_symbol.name) {
             return Ok(());
         }
         if !ctx.world.create_foes(uid, &a.foe_symbol.name, count) {
             *complete = true;
-            return err(format!(
-                "create foe attempted to create {count} GameObjects and failed."
-            ));
+            return err(format!("create foe attempted to create {count} GameObjects and failed."));
         }
         a.spawn_in_progress = true;
         a.pending_foes = usize::try_from(count).unwrap_or(0);
@@ -3070,10 +2635,7 @@ fn create_foe(a: &mut CreateFoe, complete: &mut bool, q: &mut Quest, ctx: &mut C
         if a.is_send_action && !ctx.world.player_in_location_rect() {
             return Ok(());
         }
-        if ctx
-            .world
-            .try_place_foe(uid, &a.foe_symbol.name, a.pending_spawned)
-        {
+        if ctx.world.try_place_foe(uid, &a.foe_symbol.name, a.pending_spawned) {
             if a.msg_message_id != -1 {
                 q.show_message_popup(a.msg_message_id, false, true, ctx.world)?;
                 a.msg_message_id = -1;
@@ -3091,10 +2653,7 @@ mod tests {
 
     #[test]
     fn dates_and_seasons() {
-        assert_eq!(
-            hour_minute_month(86400.0 * 31.0 + 3600.0 * 7.0 + 60.0),
-            (7, 1, 1)
-        );
+        assert_eq!(hour_minute_month(86400.0 * 31.0 + 3600.0 * 7.0 + 60.0), (7, 1, 1));
         assert_eq!(season_of(0), "winter");
         assert_eq!(season_of(9), "fall");
     }

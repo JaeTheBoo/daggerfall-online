@@ -13,9 +13,7 @@ use crate::action::{Action, Kind};
 use crate::bind::{faction_race_from_race, Faction, NpcData};
 use crate::message::Message;
 use crate::quest::{Questor, SiteLink, Task, TaskType};
-use crate::resource::{
-    Clock, Foe, Item, Marker, Person, Place, QueuedSpell, Resource, ResourceKind, Scope, Site,
-};
+use crate::resource::{Clock, Foe, Item, Marker, Person, Place, QueuedSpell, Resource, ResourceKind, Scope, Site};
 use crate::text::{err, QResult, Symbol};
 use crate::{Dice, Quest, World};
 
@@ -55,9 +53,7 @@ pub fn sym_full(s: &Symbol) -> Value {
 /// `symbolFromSaveData`: `None` for null.
 pub fn sym_from(v: &Value) -> Option<Symbol> {
     let o = v.as_object()?;
-    Some(Symbol::new(
-        o.get("original").and_then(Value::as_str).unwrap_or(""),
-    ))
+    Some(Symbol::new(o.get("original").and_then(Value::as_str).unwrap_or("")))
 }
 
 fn b(v: &Value, k: &str) -> bool {
@@ -76,16 +72,10 @@ fn f(v: &Value, k: &str) -> f64 {
     v.get(k).and_then(Value::as_f64).unwrap_or(0.0)
 }
 fn arr<'a>(v: &'a Value, k: &str) -> &'a [Value] {
-    v.get(k)
-        .and_then(Value::as_array)
-        .map_or(&[], Vec::as_slice)
+    v.get(k).and_then(Value::as_array).map_or(&[], Vec::as_slice)
 }
 fn strings(v: &Value) -> Option<Vec<String>> {
-    v.as_array().map(|a| {
-        a.iter()
-            .filter_map(|x| x.as_str().map(str::to_string))
-            .collect()
-    })
+    v.as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_string)).collect())
 }
 
 /// `isGoldPieces`.
@@ -117,9 +107,7 @@ pub fn make_item_permanent(item: &mut Value) {
     let Some(o) = item.as_object_mut() else {
         return;
     };
-    if o.get("questItem")
-        .is_some_and(|q| q.as_bool() != Some(false) && !q.is_null())
-    {
+    if o.get("questItem").is_some_and(|q| q.as_bool() != Some(false) && !q.is_null()) {
         o.insert("questUID".into(), json!(0));
         o.insert("questSymbol".into(), Value::Null);
         o.insert("questItem".into(), json!(false));
@@ -152,10 +140,7 @@ fn marker_value(m: &Marker, lists: &[Vec<Symbol>], owner: Option<&MarkerOwner>) 
             o.insert("questUID".into(), json!(w.uid));
             o.insert("placeSymbol".into(), sym_full(w.place));
             o.insert("markerType".into(), json!(w.marker_type));
-            o.insert(
-                "flatPosition".into(),
-                json!({ "x": num(m.pos[0]), "y": num(m.pos[1]), "z": num(m.pos[2]) }),
-            );
+            o.insert("flatPosition".into(), json!({ "x": num(m.pos[0]), "y": num(m.pos[1]), "z": num(m.pos[2]) }));
             o.insert("dungeonX".into(), json!(m.dungeon_x));
             o.insert("dungeonZ".into(), json!(m.dungeon_z));
             o.insert("buildingKey".into(), json!(0));
@@ -174,9 +159,7 @@ fn marker_from(v: &Value, lists: &mut Vec<Vec<Symbol>>) -> Marker {
         lists.push(a.iter().filter_map(sym_from).collect());
         lists.len() - 1
     });
-    let pos = v
-        .get("flatPosition")
-        .map_or([0.0; 3], |p| [f(p, "x"), f(p, "y"), f(p, "z")]);
+    let pos = v.get("flatPosition").map_or([0.0; 3], |p| [f(p, "x"), f(p, "y"), f(p, "z")]);
     Marker {
         targets,
         pos,
@@ -220,33 +203,21 @@ impl Site {
         if let Some(l) = &self.layout {
             o.entry("layout").or_insert_with(|| json!(l));
         }
-        for (key, list, marker_type) in [
-            ("questSpawnMarkers", &self.spawn_markers, 11),
-            ("questItemMarkers", &self.item_markers, 18),
-        ] {
+        for (key, list, marker_type) in
+            [("questSpawnMarkers", &self.spawn_markers, 11), ("questItemMarkers", &self.item_markers, 18)]
+        {
             if !has(&o, key) && list.is_empty() {
                 continue;
             }
-            let owner = model.then_some(MarkerOwner {
-                uid,
-                place,
-                marker_type,
-            });
+            let owner = model.then_some(MarkerOwner { uid, place, marker_type });
             let v = if list.is_empty() && o.get(key).is_none_or(Value::is_null) {
                 Value::Null
             } else {
-                Value::Array(
-                    list.iter()
-                        .map(|m| marker_value(m, lists, owner.as_ref()))
-                        .collect(),
-                )
+                Value::Array(list.iter().map(|m| marker_value(m, lists, owner.as_ref())).collect())
             };
             o.insert(key.into(), v);
         }
-        o.insert(
-            "selectedMarker".into(),
-            marker_value(&self.selected, lists, None),
-        );
+        o.insert("selectedMarker".into(), marker_value(&self.selected, lists, None));
         Value::Object(o)
     }
 
@@ -258,19 +229,13 @@ impl Site {
         };
         let spawn_markers = markers("questSpawnMarkers", lists);
         let item_markers = markers("questItemMarkers", lists);
-        let selected = v
-            .get("selectedMarker")
-            .map(|m| marker_from(m, lists))
-            .unwrap_or_default();
+        let selected = v.get("selectedMarker").map(|m| marker_from(m, lists)).unwrap_or_default();
         Some(Site {
             site_type: i32_of(v, "siteType"),
             map_id: i(v, "mapId"),
             building_key: i(v, "buildingKey"),
             magic_number_index: i(v, "magicNumberIndex"),
-            building_name: v
-                .get("buildingName")
-                .and_then(Value::as_str)
-                .map(str::to_string),
+            building_name: v.get("buildingName").and_then(Value::as_str).map(str::to_string),
             spawn_markers,
             item_markers,
             selected,
@@ -278,10 +243,7 @@ impl Site {
             region_index: i32_of(v, "regionIndex"),
             region_name: s(v, "regionName"),
             location_name: s(v, "locationName"),
-            world_pixel: v
-                .get("worldPixel")
-                .filter(|p| p.is_object())
-                .map(|p| (f(p, "x"), f(p, "y"))),
+            world_pixel: v.get("worldPixel").filter(|p| p.is_object()).map(|p| (f(p, "x"), f(p, "y"))),
             near_site: b(v, "nearSite"),
             layout: v.get("layout").and_then(Value::as_str).map(str::to_string),
             reached: b(v, "reached"),
@@ -349,15 +311,7 @@ fn npc_value(n: &NpcData) -> Value {
 
 fn npc_from(v: &Value) -> NpcData {
     let mut extra = v.as_object().cloned().unwrap_or_default();
-    for k in [
-        "hash",
-        "mapID",
-        "nameSeed",
-        "buildingKey",
-        "factionID",
-        "gender",
-        "layout",
-    ] {
+    for k in ["hash", "mapID", "nameSeed", "buildingKey", "factionID", "gender", "layout"] {
         extra.remove(k);
     }
     NpcData {
@@ -427,10 +381,7 @@ impl Resource {
             ResourceKind::Foe(fo) => {
                 let mut items: Vec<Value> = fo.item_queue_saved.clone();
                 items.extend(fo.item_queue.iter().map(|s| {
-                    q.resource(&s.name)
-                        .and_then(Resource::item)
-                        .and_then(|it| it.data.clone())
-                        .unwrap_or(Value::Null)
+                    q.resource(&s.name).and_then(Resource::item).and_then(|it| it.data.clone()).unwrap_or(Value::Null)
                 }));
                 json!({
                     "spawnCount": fo.spawn_count,
@@ -465,12 +416,7 @@ impl Resource {
     }
 
     /// `restoreResourceSaveData` on a bare resource of the saved type.
-    fn from_save(
-        v: &Value,
-        uid: u64,
-        lists: &mut Vec<Vec<Symbol>>,
-        world: &mut dyn World,
-    ) -> QResult<Resource> {
+    fn from_save(v: &Value, uid: u64, lists: &mut Vec<Vec<Symbol>>, world: &mut dyn World) -> QResult<Resource> {
         let symbol = v.get("symbol").and_then(sym_from).unwrap_or_default();
         let d = v.get("resourceSpecific").unwrap_or(&Value::Null);
         let kind = match v.get("type").and_then(Value::as_str).unwrap_or("") {
@@ -507,15 +453,9 @@ fn clock_from(d: &Value, world: &dyn World) -> Clock {
         enabled: b(d, "clockEnabled"),
         finished: b(d, "clockFinished"),
         travel_pending: false,
-        declared_at_once: d
-            .get("declaredAtOnce")
-            .and_then(Value::as_bool)
-            .unwrap_or(starting == 0 && !travel_armed),
+        declared_at_once: d.get("declaredAtOnce").and_then(Value::as_bool).unwrap_or(starting == 0 && !travel_armed),
         started_after_success: d.get("startedAfterSuccess") == Some(&json!(true)),
-        travel_arm: d
-            .get("travelArm")
-            .and_then(Value::as_bool)
-            .unwrap_or((flag & 16) == 16),
+        travel_arm: d.get("travelArm").and_then(Value::as_bool).unwrap_or((flag & 16) == 16),
         last_sample: d
             .get("lastWorldTimeSample")
             .and_then(Value::as_f64)
@@ -546,10 +486,7 @@ fn item_from(d: &Value, uid: u64, symbol: &Symbol, world: &dyn World) -> Item {
         player_dropped: b(d, "playerDropped"),
         allow_drop: b(d, "allowDrop"),
         gold_paid: d.get("goldPaid") == Some(&json!(true)),
-        minted: data
-            .as_ref()
-            .filter(|_| gold.is_none())
-            .and_then(|x| world.restored_item(uid, &symbol.name, x)),
+        minted: data.as_ref().filter(|_| gold.is_none()).and_then(|x| world.restored_item(uid, &symbol.name, x)),
         data,
     }
 }
@@ -580,10 +517,7 @@ fn person_from(d: &Value, world: &mut dyn World) -> QResult<Person> {
         assigned_place: d.get("lastAssignedPlaceSymbol").and_then(sym_from),
         home_place: d.get("homePlaceSymbol").and_then(sym_from),
         assigned_to_home: b(d, "assignedToHome"),
-        faction: Some(record.unwrap_or(Faction {
-            id: 0,
-            ..Faction::default()
-        })),
+        faction: Some(record.unwrap_or(Faction { id: 0, ..Faction::default() })),
         faction_table_key: s(d, "factionTableKey"),
         race,
         faction_race: faction_race_from_race(race),
@@ -624,10 +558,7 @@ fn place_from(d: &Value, lists: &mut Vec<Vec<Symbol>>) -> Place {
         p1: i(d, "p1"),
         p2: i(d, "p2"),
         p3: i(d, "p3"),
-        site: d
-            .get("siteDetails")
-            .filter(|x| !x.is_null())
-            .and_then(|x| Site::from_save(x, lists)),
+        site: d.get("siteDetails").filter(|x| !x.is_null()).and_then(|x| Site::from_save(x, lists)),
     }
 }
 
@@ -668,10 +599,7 @@ impl Action {
             _ => Value::Object(Map::new()),
         };
         let kind = Kind::from_save(name, &data)?;
-        Ok(Action {
-            kind,
-            is_complete: b(v, "isComplete"),
-        })
+        Ok(Action { kind, is_complete: b(v, "isComplete") })
     }
 }
 
@@ -694,10 +622,7 @@ impl Task {
 
     /// `restoreSaveData`: the flag is set with no global link and no rearm, the actions last.
     fn from_save(v: &Value) -> QResult<Task> {
-        let actions = arr(v, "actions")
-            .iter()
-            .map(Action::from_save)
-            .collect::<QResult<Vec<_>>>()?;
+        let actions = arr(v, "actions").iter().map(Action::from_save).collect::<QResult<Vec<_>>>()?;
         Ok(Task {
             symbol: v.get("symbol").and_then(sym_from).unwrap_or_default(),
             target: v.get("targetSymbol").and_then(sym_from),
@@ -706,10 +631,7 @@ impl Task {
             kind: task_type_of(&s(v, "type")),
             dropped: b(v, "dropped"),
             global_var_name: s(v, "globalVarName"),
-            global_var_link: v
-                .get("globalVarLink")
-                .and_then(Value::as_i64)
-                .map_or(-1, |x| x as i32),
+            global_var_link: v.get("globalVarLink").and_then(Value::as_i64).map_or(-1, |x| x as i32),
             has_trigger_conditions: b(v, "hasTriggerConditions"),
             actions,
             pending_lines: Vec::new(),
@@ -760,38 +682,19 @@ impl Quest {
             return err("A quest save has no uid");
         };
         let mut q = Quest::new(uid, dice);
-        q.share_id = data
-            .get("shareId")
-            .and_then(Value::as_str)
-            .filter(|x| !x.is_empty())
-            .map(str::to_string);
-        q.instance_epoch = data
-            .get("instanceEpoch")
-            .filter(|x| is_instance_epoch(x))
-            .cloned()
-            .unwrap_or(Value::Null);
-        q.shelved_at = data
-            .get("shelvedAt")
-            .and_then(Value::as_i64)
-            .filter(|&x| x != 0);
+        q.share_id = data.get("shareId").and_then(Value::as_str).filter(|x| !x.is_empty()).map(str::to_string);
+        q.instance_epoch = data.get("instanceEpoch").filter(|x| is_instance_epoch(x)).cloned().unwrap_or(Value::Null);
+        q.shelved_at = data.get("shelvedAt").and_then(Value::as_i64).filter(|&x| x != 0);
         if q.shelved_at.is_some() {
             q.shelved_sites = data.get("shelvedSites").and_then(strings);
             q.shelved_items = data.get("shelvedItems").and_then(strings);
         }
-        q.ql = data
-            .get("ql")
-            .and_then(crate::questlines::state::QlState::read);
-        q.quest_roll = data
-            .get("questRoll")
-            .and_then(Value::as_i64)
-            .filter(|&x| x >= 0);
+        q.ql = data.get("ql").and_then(crate::questlines::state::QlState::read);
+        q.quest_roll = data.get("questRoll").and_then(Value::as_i64).filter(|&x| x >= 0);
         q.complete = b(data, "questComplete");
         q.success = b(data, "questSuccess");
         q.name = s(data, "questName");
-        q.display_name = data
-            .get("displayName")
-            .and_then(Value::as_str)
-            .map(str::to_string);
+        q.display_name = data.get("displayName").and_then(Value::as_str).map(str::to_string);
         q.faction_id = i32_of(data, "factionId");
         q.start_time = f(data, "questStartTime");
         q.tombstoned = b(data, "questTombstoned");
@@ -817,11 +720,7 @@ impl Quest {
         for x in arr(data, "questors") {
             let symbol = x.get("symbol").and_then(sym_from).unwrap_or_default();
             let name = s(x, "displayName");
-            match q
-                .questors
-                .iter_mut()
-                .find(|e| e.symbol.name == s(x, "name"))
-            {
+            match q.questors.iter_mut().find(|e| e.symbol.name == s(x, "name")) {
                 Some(e) => *e = Questor { symbol, name },
                 None => q.questors.push(Questor { symbol, name }),
             }
@@ -881,36 +780,19 @@ impl SiteLink {
     pub(crate) fn from_save(v: &Value) -> Option<(u64, SiteLink)> {
         let uid = v.get("questUID").and_then(Value::as_u64)?;
         let place = v.get("placeSymbol").and_then(sym_from)?;
-        let site = v.get("siteType").and_then(Value::as_i64).map(|t| {
-            (
-                t as i32,
-                i(v, "mapId"),
-                i(v, "buildingKey"),
-                i(v, "magicNumberIndex"),
-            )
-        });
-        Some((
-            uid,
-            SiteLink {
-                place,
-                site,
-                seq: next_link_seq(),
-            },
-        ))
+        let site = v
+            .get("siteType")
+            .and_then(Value::as_i64)
+            .map(|t| (t as i32, i(v, "mapId"), i(v, "buildingKey"), i(v, "magicNumberIndex")));
+        Some((uid, SiteLink { place, site, seq: next_link_seq() }))
     }
 }
 
 // ---- moving a quest's stamps (questStamps.js) ----
 
 /// `QUEST_OWN_SECOND_KEYS`: the stamps on the character's clock.
-pub const QUEST_OWN_SECOND_KEYS: [&str; 6] = [
-    "lastWorldTimeSample",
-    "lastTimePlayed",
-    "lastSpawnTime",
-    "guardAnchor",
-    "questTombstoneTime",
-    "shelvedAt",
-];
+pub const QUEST_OWN_SECOND_KEYS: [&str; 6] =
+    ["lastWorldTimeSample", "lastTimePlayed", "lastSpawnTime", "guardAnchor", "questTombstoneTime", "shelvedAt"];
 
 /// `shiftQuestStamps(node, delta, { own, world })` with `own` true or false: every stamp a quest tree holds moved by
 /// `delta` seconds (zero, each one's "never", stays).
@@ -924,9 +806,7 @@ pub fn shift_quest_stamps(node: &mut Value, delta: f64, own: bool, world: bool) 
         }
     };
     match node {
-        Value::Array(a) => a
-            .iter_mut()
-            .for_each(|v| shift_quest_stamps(v, delta, own, world)),
+        Value::Array(a) => a.iter_mut().for_each(|v| shift_quest_stamps(v, delta, own, world)),
         Value::Object(o) => {
             for (k, v) in o.iter_mut() {
                 if QUEST_OWN_SECOND_KEYS.contains(&k.as_str()) {
@@ -966,13 +846,9 @@ mod tests {
 
     #[test]
     fn stamps_move_but_zero_stays() {
-        let mut v =
-            json!({ "lastSpawnTime": 10, "x": { "lastTimePlayed": 0, "questStartTime": 5 } });
+        let mut v = json!({ "lastSpawnTime": 10, "x": { "lastTimePlayed": 0, "questStartTime": 5 } });
         shift_quest_stamps(&mut v, 7.0, true, false);
-        assert_eq!(
-            v,
-            json!({ "lastSpawnTime": 17, "x": { "lastTimePlayed": 0, "questStartTime": 5 } })
-        );
+        assert_eq!(v, json!({ "lastSpawnTime": 17, "x": { "lastTimePlayed": 0, "questStartTime": 5 } }));
     }
 
     #[test]

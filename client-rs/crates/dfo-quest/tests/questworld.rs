@@ -11,14 +11,11 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use dfo_quest::bind::{
-    self, Faction, FixedBuilding, Inside, Location, NpcData, Places, Region, RegionRow, SiteEntry,
-    TownBuilding,
+    self, Faction, FixedBuilding, Inside, Location, NpcData, Places, Region, RegionRow, SiteEntry, TownBuilding,
 };
 use dfo_quest::message::{Formatting, Token};
 use dfo_quest::resource::{Marker, Resource, ResourceKind};
-use dfo_quest::{
-    macros, Dice, ItemMint, Machine, MintedItem, PlayerEntity, Quest, QuestTables, World,
-};
+use dfo_quest::{macros, Dice, ItemMint, Machine, MintedItem, PlayerEntity, Quest, QuestTables, World};
 use serde_json::{json, Value};
 
 fn root() -> PathBuf {
@@ -26,9 +23,7 @@ fn root() -> PathBuf {
 }
 
 fn fixture(name: &str) -> Option<Value> {
-    let path = root()
-        .join("client-rs/conformance/fixtures/questworld")
-        .join(name);
+    let path = root().join("client-rs/conformance/fixtures/questworld").join(name);
     let text = std::fs::read_to_string(path).ok()?;
     Some(serde_json::from_str(&text).expect("fixture JSON"))
 }
@@ -69,17 +64,12 @@ impl Dice for Tape {
     fn draw(&mut self, site: &str) -> f64 {
         let mut s = self.0.borrow_mut();
         s.used.push(site.to_string());
-        s.queues
-            .get_mut(site)
-            .and_then(VecDeque::pop_front)
-            .unwrap_or(0.0)
+        s.queues.get_mut(site).and_then(VecDeque::pop_front).unwrap_or(0.0)
     }
 }
 
 fn i(v: &Value) -> i64 {
-    v.as_i64()
-        .or_else(|| v.as_f64().map(|f| f as i64))
-        .unwrap_or(0)
+    v.as_i64().or_else(|| v.as_f64().map(|f| f as i64)).unwrap_or(0)
 }
 fn s(v: &Value) -> String {
     v.as_str().unwrap_or("").to_string()
@@ -107,10 +97,7 @@ fn location(v: &Value) -> Option<Location> {
         world_pixel: px(&v["worldPixel"]),
         has_dungeon: v["hasDungeon"].as_bool().unwrap_or(false),
         buildings: i(&v["buildings"]) as usize,
-        directory: v["directory"]
-            .as_array()
-            .map(|a| a.iter().map(i).collect())
-            .unwrap_or_default(),
+        directory: v["directory"].as_array().map(|a| a.iter().map(i).collect()).unwrap_or_default(),
     })
 }
 
@@ -131,13 +118,7 @@ struct Queues {
 
 impl Queues {
     fn from(world: &Value) -> Queues {
-        let q = |k: &str| -> VecDeque<Value> {
-            world["queues"][k]
-                .as_array()
-                .cloned()
-                .unwrap_or_default()
-                .into()
-        };
+        let q = |k: &str| -> VecDeque<Value> { world["queues"][k].as_array().cloned().unwrap_or_default().into() };
         let strings = |k: &str| q(k).iter().map(s).collect();
         Queues {
             surnames: strings("surname"),
@@ -210,10 +191,7 @@ fn faction(v: &Value) -> Option<Faction> {
         race: i(&v["race"]) as i32,
         flat1: i(&v["flat1"]) as i32,
         flat2: i(&v["flat2"]) as i32,
-        children: v["children"]
-            .as_array()
-            .map(|a| a.iter().map(|c| i(c) as i32).collect())
-            .unwrap_or_default(),
+        children: v["children"].as_array().map(|a| a.iter().map(|c| i(c) as i32).collect()).unwrap_or_default(),
         ruler: i(&v["ruler"]) as i32,
         ruler_name_seed: i(&v["rulerNameSeed"]),
     })
@@ -222,11 +200,7 @@ fn faction(v: &Value) -> Option<Faction> {
 impl World for TapeWorld<'_> {
     fn quest_travel_seconds(&mut self, _uid: u64, place: Option<&str>, home: bool) -> Option<i64> {
         let got = self.queues.travel.pop_front().unwrap_or(Value::Null);
-        assert_eq!(
-            (&got[0], &got[1]),
-            (&json!(place), &json!(home)),
-            "a clock's trip"
-        );
+        assert_eq!((&got[0], &got[1]), (&json!(place), &json!(home)), "a clock's trip");
         got[2].as_f64().map(|t| t as i64)
     }
     fn player_level(&self) -> i32 {
@@ -242,9 +216,7 @@ impl World for TapeWorld<'_> {
         i(&self.player()["gold"])
     }
     fn current_location_type(&self) -> Option<i32> {
-        self.scenario["facts"]["currentLocationType"]
-            .as_i64()
-            .map(|t| t as i32)
+        self.scenario["facts"]["currentLocationType"].as_i64().map(|t| t as i32)
     }
     fn player_name(&self) -> Option<String> {
         self.player()["name"].as_str().map(str::to_string)
@@ -266,9 +238,7 @@ impl World for TapeWorld<'_> {
             damage_modifier: i(&e["damage"]) as i32,
             hit_points_modifier: i(&e["hitPoints"]) as i32,
             healing_rate_modifier: i(&e["healingRate"]) as i32,
-            primary_skills: e["primary"]
-                .as_array()
-                .map(|a| a.iter().map(|p| (s(&p[0]), i(&p[1]) as i32)).collect()),
+            primary_skills: e["primary"].as_array().map(|a| a.iter().map(|p| (s(&p[0]), i(&p[1]) as i32)).collect()),
         })
     }
     fn engine_roll(&mut self) -> f64 {
@@ -281,13 +251,7 @@ impl World for TapeWorld<'_> {
     fn random_surname(&mut self) -> Option<String> {
         self.queues.surname2.pop_front()
     }
-    fn mint_item(
-        &mut self,
-        _uid: u64,
-        _symbol: &str,
-        _mint: &ItemMint,
-        dice: &mut dyn Dice,
-    ) -> Option<MintedItem> {
+    fn mint_item(&mut self, _uid: u64, _symbol: &str, _mint: &ItemMint, dice: &mut dyn Dice) -> Option<MintedItem> {
         let m = self.queues.mints.pop_front()?;
         for site in m["sites"].as_array().into_iter().flatten() {
             dice.draw(&s(site));
@@ -354,8 +318,7 @@ impl Places for TapeWorld<'_> {
                         map_id: i(&a[0]),
                         location_type: i(&a[1]) as i32,
                         dungeon_type: i(&a[2]) as i32,
-                        pixel: (a.len() >= 5)
-                            .then(|| (a[3].as_f64().unwrap_or(0.0), a[4].as_f64().unwrap_or(0.0))),
+                        pixel: (a.len() >= 5).then(|| (a[3].as_f64().unwrap_or(0.0), a[4].as_f64().unwrap_or(0.0))),
                     })
                 })
                 .collect(),
@@ -368,10 +331,7 @@ impl Places for TapeWorld<'_> {
         location(self.get(&format!("locid:{id}"))?)
     }
     fn town_buildings(&self, map_id: i64) -> Vec<TownBuilding> {
-        let Some(list) = self
-            .get(&format!("town:{map_id}"))
-            .and_then(Value::as_array)
-        else {
+        let Some(list) = self.get(&format!("town:{map_id}")).and_then(Value::as_array) else {
             return Vec::new();
         };
         list.iter()
@@ -389,25 +349,13 @@ impl Places for TapeWorld<'_> {
         let Some(v) = self.get(&format!("bmark:{map_id}:{key}")) else {
             return (Vec::new(), Vec::new());
         };
-        let list = |k: usize| {
-            v[k].as_array()
-                .map(|a| a.iter().map(pos).collect())
-                .unwrap_or_default()
-        };
+        let list = |k: usize| v[k].as_array().map(|a| a.iter().map(pos).collect()).unwrap_or_default();
         (list(0), list(1))
     }
     fn fixed_building(&self, map_id: i64, location_id: i64) -> Option<FixedBuilding> {
         let v = self.get(&format!("fixedb:{map_id}:{location_id}"))?;
-        let list = |k: &str| {
-            v[k].as_array()
-                .map(|a| a.iter().map(pos).collect())
-                .unwrap_or_default()
-        };
-        Some(FixedBuilding {
-            key: i(&v["key"]),
-            spawn: list("spawn"),
-            item: list("item"),
-        })
+        let list = |k: &str| v[k].as_array().map(|a| a.iter().map(pos).collect()).unwrap_or_default();
+        Some(FixedBuilding { key: i(&v["key"]), spawn: list("spawn"), item: list("item") })
     }
     fn dungeon_markers(&self, map_id: i64) -> (Vec<Marker>, Vec<Marker>) {
         let Some(v) = self.get(&format!("dungeon:{map_id}")) else {
@@ -436,15 +384,7 @@ impl Places for TapeWorld<'_> {
     }
     fn slice_sites(&self, r: i32, index: usize) -> Option<Vec<SiteEntry>> {
         let v = self.get(&format!("slice:{r}:{index}"))?.as_array()?;
-        Some(
-            v.iter()
-                .map(|e| SiteEntry {
-                    building_type: i(&e[0]),
-                    faction_id: i(&e[1]),
-                    key: i(&e[2]),
-                })
-                .collect(),
-        )
+        Some(v.iter().map(|e| SiteEntry { building_type: i(&e[0]), faction_id: i(&e[1]), key: i(&e[2]) }).collect())
     }
     fn capital_slices_near(&self, map_id: i64, p2: i64, p3: i64) -> Vec<Location> {
         self.get(&format!("slices:{map_id}:{p2}:{p3}"))
@@ -453,14 +393,10 @@ impl Places for TapeWorld<'_> {
             .unwrap_or_default()
     }
     fn mods_took_kind(&self, map_id: i64, p2: i64, p3: i64) -> bool {
-        self.get(&format!("modsTook:{map_id}:{p2}:{p3}"))
-            .and_then(Value::as_bool)
-            .unwrap_or(false)
+        self.get(&format!("modsTook:{map_id}:{p2}:{p3}")).and_then(Value::as_bool).unwrap_or(false)
     }
     fn mods_took_kind_from_region(&self, r: i32, required: i64, p2: i64, p3: i64) -> bool {
-        self.get(&format!("modsTookRegion:{r}:{required}:{p2}:{p3}"))
-            .and_then(Value::as_bool)
-            .unwrap_or(false)
+        self.get(&format!("modsTookRegion:{r}:{required}:{p2}:{p3}")).and_then(Value::as_bool).unwrap_or(false)
     }
     fn house_owned(&self, key: i64) -> bool {
         self.tape.contains_key(&format!("owned:{key}"))
@@ -469,13 +405,10 @@ impl Places for TapeWorld<'_> {
         self.tape.contains_key(&format!("home:{map_id}:{key}"))
     }
     fn building_name(&self, map_id: i64, seed: i64, t: i64, f: i64) -> String {
-        self.get(&format!("bname:{map_id}:{seed}:{t}:{f}"))
-            .map(s)
-            .unwrap_or_default()
+        self.get(&format!("bname:{map_id}:{seed}:{t}:{f}")).map(s).unwrap_or_default()
     }
     fn name_bank(&self, region: i32) -> i32 {
-        self.get(&format!("bank:{region}"))
-            .map_or(0, |v| i(v) as i32)
+        self.get(&format!("bank:{region}")).map_or(0, |v| i(v) as i32)
     }
     fn residence_surname(&mut self, _bank: i32) -> String {
         self.queues.surnames.pop_front().unwrap_or_default()
@@ -484,14 +417,10 @@ impl Places for TapeWorld<'_> {
         self.queues.first_names.pop_front().unwrap_or_default()
     }
     fn person_name(&mut self, bank: i32, gender: i32, seed: i64) -> String {
-        self.get(&format!("pname:{bank}:{gender}:{seed}"))
-            .map(s)
-            .unwrap_or_default()
+        self.get(&format!("pname:{bank}:{gender}:{seed}")).map(s).unwrap_or_default()
     }
     fn flat_caption(&self, archive: i32, record: i32) -> Option<String> {
-        self.get(&format!("flat:{archive}:{record}"))?
-            .as_str()
-            .map(str::to_string)
+        self.get(&format!("flat:{archive}:{record}"))?.as_str().map(str::to_string)
     }
     fn faction(&self, id: i32) -> Option<Faction> {
         faction(self.get(&format!("faction:{id}"))?)
@@ -521,14 +450,10 @@ impl Places for TapeWorld<'_> {
         self.fact("currentRegionRace")
     }
     fn region_index(&self, name: &str) -> Option<i32> {
-        self.get(&format!("rindex:{name}"))?
-            .as_i64()
-            .map(|r| r as i32)
+        self.get(&format!("rindex:{name}"))?.as_i64().map(|r| r as i32)
     }
     fn province_name(&self, region: i32) -> Option<String> {
-        (region == self.current_region_index())
-            .then(|| self.fact_text("province"))
-            .flatten()
+        (region == self.current_region_index()).then(|| self.fact_text("province")).flatten()
     }
     fn faction_by_type_and_region(&self, t: i32, region: i32) -> Option<Faction> {
         faction(self.get(&format!("ftr:{t}:{region}"))?)
@@ -555,14 +480,10 @@ impl Places for TapeWorld<'_> {
         self.fact_text(&format!("bcompass:{key}"))
     }
     fn show_clocks_as_countdown(&self) -> bool {
-        self.scenario["facts"]["showClocksAsCountdown"]
-            .as_bool()
-            .unwrap_or(false)
+        self.scenario["facts"]["showClocksAsCountdown"].as_bool().unwrap_or(false)
     }
     fn legal_rep_now(&self) -> Option<i32> {
-        self.scenario["facts"]["legalRepNow"]
-            .as_i64()
-            .map(|r| r as i32)
+        self.scenario["facts"]["legalRepNow"].as_i64().map(|r| r as i32)
     }
     fn map_name(&self, region: i32, index: usize) -> Option<String> {
         self.fact_text(&format!("mapname:{region}:{index}"))
@@ -608,26 +529,17 @@ fn expand_all(quest: &mut Quest, tw: &mut TapeWorld, probe: &[String]) -> Value 
             Err(e) => json!({ "error": e.0 }),
         }
     };
-    let messages: Vec<(i32, Vec<Vec<Token>>)> = quest
-        .messages
-        .iter()
-        .map(|m| (m.id, m.variants.clone()))
-        .collect();
+    let messages: Vec<(i32, Vec<Vec<Token>>)> = quest.messages.iter().map(|m| (m.id, m.variants.clone())).collect();
     for (id, variants) in messages {
         for (v, tokens) in variants.into_iter().enumerate() {
             texts.push(json!([id, v, expand(quest, tw, id, tokens)]));
         }
     }
-    let text = |t: String| Token {
-        formatting: Formatting::Nothing,
-        text: t,
-    };
+    let text = |t: String| Token { formatting: Formatting::Nothing, text: t };
     let mut tokens: Vec<Token> = probe.iter().cloned().map(text).collect();
     for r in &quest.resources {
         let n = &r.symbol.name;
-        tokens.push(text(format!(
-            "_{n}_ __{n}_ ___{n}_ ____{n}_ ={n}_ =={n}_ =#{n}_"
-        )));
+        tokens.push(text(format!("_{n}_ __{n}_ ___{n}_ ____{n}_ ={n}_ =={n}_ =#{n}_")));
     }
     texts.push(json!(["probe", 0, expand(quest, tw, -1, tokens)]));
     json!({ "texts": texts, "reveals": std::mem::take(&mut tw.reveals) })
@@ -650,16 +562,7 @@ fn pixel(p: Option<(f64, f64)>) -> Value {
 fn markers(list: &[Marker]) -> Value {
     Value::Array(
         list.iter()
-            .map(|m| {
-                json!([
-                    micro(m.pos[0]),
-                    micro(m.pos[1]),
-                    micro(m.pos[2]),
-                    m.dungeon_x,
-                    m.dungeon_z,
-                    m.marker_id
-                ])
-            })
+            .map(|m| json!([micro(m.pos[0]), micro(m.pos[1]), micro(m.pos[2]), m.dungeon_x, m.dungeon_z, m.marker_id]))
             .collect(),
     )
 }
@@ -682,21 +585,14 @@ fn bound(quest: &Quest, r: &Resource, places: &dyn Places) -> Option<Value> {
                     "nearSite": sd.near_site, "layout": sd.layout, "spawn": markers(&sd.spawn_markers), "item": markers(&sd.item_markers),
                 })
             });
-            let macros: Vec<Value> = (1..=4)
-                .map(|k| opt_text(bind::place_macro(p, k, places)))
-                .collect();
-            let here = p
-                .site
-                .as_ref()
-                .is_some_and(|sd| bind::is_player_here(sd, places));
+            let macros: Vec<Value> = (1..=4).map(|k| opt_text(bind::place_macro(p, k, places))).collect();
+            let here = p.site.as_ref().is_some_and(|sd| bind::is_player_here(sd, places));
             Some(
                 json!({"kind": "place", "symbol": r.symbol.name, "p2": p.p2, "site": site, "macros": macros, "here": here}),
             )
         }
         ResourceKind::Person(p) => {
-            let macros: Vec<Value> = (1..=6)
-                .map(|k| opt_text(bind::person_macro(quest, r, k, places)))
-                .collect();
+            let macros: Vec<Value> = (1..=6).map(|k| opt_text(bind::person_macro(quest, r, k, places))).collect();
             Some(json!({
                 "kind": "person", "symbol": r.symbol.name, "factionId": p.faction.as_ref().map(|f| f.id), "tableKey": p.faction_table_key,
                 "race": p.race, "factionRace": p.faction_race, "bank": p.name_bank, "gender": p.gender, "face": p.face_index,
@@ -711,17 +607,12 @@ fn bound(quest: &Quest, r: &Resource, places: &dyn Places) -> Option<Value> {
 fn digest(v: &Value) -> String {
     fn canonical(v: &Value) -> String {
         match v {
-            Value::Array(a) => format!(
-                "[{}]",
-                a.iter().map(canonical).collect::<Vec<_>>().join(",")
-            ),
+            Value::Array(a) => format!("[{}]", a.iter().map(canonical).collect::<Vec<_>>().join(",")),
             Value::Object(o) => {
                 let mut keys: Vec<&String> = o.keys().collect();
                 keys.sort();
-                let fields: Vec<String> = keys
-                    .into_iter()
-                    .map(|k| format!("{}:{}", Value::String(k.clone()), canonical(&o[k])))
-                    .collect();
+                let fields: Vec<String> =
+                    keys.into_iter().map(|k| format!("{}:{}", Value::String(k.clone()), canonical(&o[k]))).collect();
                 format!("{{{}}}", fields.join(","))
             }
             _ => v.to_string(),
@@ -730,11 +621,8 @@ fn digest(v: &Value) -> String {
     if std::env::var("QUEST_FIXTURE_FULL").as_deref() == Ok("1") {
         return canonical(v);
     }
-    let h = canonical(v)
-        .bytes()
-        .fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
-            (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
-        });
+    let h =
+        canonical(v).bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3));
     format!("fnv:{h:016x}")
 }
 
@@ -757,8 +645,7 @@ fn bound_quests_match_the_js_over_the_real_world() {
         eprintln!("questworld: no fixture (run `node conformance/run-all.mjs` with ARENA2_PATH set) - skipped");
         return;
     };
-    let tables =
-        QuestTables::from_dir(&root().join("vendor/dfu-quests/Tables")).expect("quest tables");
+    let tables = QuestTables::from_dir(&root().join("vendor/dfu-quests/Tables")).expect("quest tables");
     let tape = world["tape"].as_object().expect("tape");
     let barred: HashSet<i64> = tape
         .iter()
@@ -775,10 +662,7 @@ fn bound_quests_match_the_js_over_the_real_world() {
         let mut prev: Option<Quest> = None;
         let clicked = npc(&scenario["npc"]);
         let faction_id = i(&scenario["factionId"]) as i32;
-        let probe: Vec<String> = scenario["probe"]
-            .as_array()
-            .map(|a| a.iter().map(s).collect())
-            .unwrap_or_default();
+        let probe: Vec<String> = scenario["probe"].as_array().map(|a| a.iter().map(s).collect()).unwrap_or_default();
         for q in scenario["quests"].as_array().expect("quests") {
             let name = s(&q["name"]);
             let mut js_sites = Vec::new();
@@ -791,12 +675,7 @@ fn bound_quests_match_the_js_over_the_real_world() {
             let dice = Tape::default();
             for site in &js_sites {
                 let v = stream();
-                dice.0
-                    .borrow_mut()
-                    .queues
-                    .entry(site.clone())
-                    .or_default()
-                    .push_back(v);
+                dice.0.borrow_mut().queues.entry(site.clone()).or_default().push_back(v);
             }
             let mut machine = Machine::new(tables.clone(), Box::new(|_| Box::new(Tape::default())));
             if let Some(p) = prev.take() {
@@ -811,12 +690,7 @@ fn bound_quests_match_the_js_over_the_real_world() {
                 misses: RefCell::new(Vec::new()),
                 reveals: Vec::new(),
             };
-            let mut parsed = machine.parse(
-                &vendor_lines(&name),
-                faction_id,
-                &mut tw,
-                Box::new(dice.clone()),
-            );
+            let mut parsed = machine.parse(&vendor_lines(&name), faction_id, &mut tw, Box::new(dice.clone()));
             let label = format!("{} {name}", s(&scenario["name"]));
             if let Ok(quest) = &mut parsed {
                 if json!(quest.uid) != q["uid"] {
@@ -831,11 +705,7 @@ fn bound_quests_match_the_js_over_the_real_world() {
             }
             let (want, got) = (js_sites.clone(), dice.0.borrow().used.clone());
             if want != got {
-                let at = want
-                    .iter()
-                    .zip(&got)
-                    .position(|(a, b)| a != b)
-                    .unwrap_or(want.len().min(got.len()));
+                let at = want.iter().zip(&got).position(|(a, b)| a != b).unwrap_or(want.len().min(got.len()));
                 failures.push(format!(
                     "{label}: draws differ at {at} of {}/{}: js {:?} rust {:?} misses {:?}",
                     want.len(),
@@ -846,34 +716,17 @@ fn bound_quests_match_the_js_over_the_real_world() {
                 ));
             }
             match (&parsed, q["error"].as_str()) {
-                (Err(e), Some(js)) if e.0 != js => {
-                    failures.push(format!("{label}: error {:?} vs js {js:?}", e.0))
-                }
-                (Err(e), None) => {
-                    failures.push(format!("{label}: rust failed ({}) where js parsed", e.0))
-                }
-                (Ok(_), Some(js)) => {
-                    failures.push(format!("{label}: rust parsed where js failed ({js})"))
-                }
+                (Err(e), Some(js)) if e.0 != js => failures.push(format!("{label}: error {:?} vs js {js:?}", e.0)),
+                (Err(e), None) => failures.push(format!("{label}: rust failed ({}) where js parsed", e.0)),
+                (Ok(_), Some(js)) => failures.push(format!("{label}: rust parsed where js failed ({js})")),
                 _ => {}
             }
             if let Ok(quest) = &parsed {
-                let order: Vec<&str> = quest
-                    .resources
-                    .iter()
-                    .map(|r| r.symbol.name.as_str())
-                    .collect();
+                let order: Vec<&str> = quest.resources.iter().map(|r| r.symbol.name.as_str()).collect();
                 if json!(order) != q["order"] {
-                    failures.push(format!(
-                        "{label}: resource order {order:?} vs {}",
-                        q["order"]
-                    ));
+                    failures.push(format!("{label}: resource order {order:?} vs {}", q["order"]));
                 }
-                let got: Vec<Value> = quest
-                    .resources
-                    .iter()
-                    .filter_map(|r| bound(quest, r, &tw))
-                    .collect();
+                let got: Vec<Value> = quest.resources.iter().filter_map(|r| bound(quest, r, &tw)).collect();
                 for (k, g) in got.iter().enumerate() {
                     let d = digest(g);
                     let w = &q["bound"][k];
@@ -904,11 +757,6 @@ fn bound_quests_match_the_js_over_the_real_world() {
         failures.is_empty(),
         "{} failures:\n{}",
         failures.len(),
-        failures
-            .iter()
-            .take(40)
-            .cloned()
-            .collect::<Vec<_>>()
-            .join("\n")
+        failures.iter().take(40).cloned().collect::<Vec<_>>().join("\n")
     );
 }

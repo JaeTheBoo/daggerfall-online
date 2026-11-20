@@ -16,16 +16,9 @@ fn root() -> PathBuf {
 }
 
 fn fixture(dir: &str, name: &str) -> Value {
-    let path = root()
-        .join("client-rs/conformance/fixtures")
-        .join(dir)
-        .join(name);
-    let text = std::fs::read_to_string(&path).unwrap_or_else(|e| {
-        panic!(
-            "{}: {e} (run `node conformance/run-all.mjs` in client-rs first)",
-            path.display()
-        )
-    });
+    let path = root().join("client-rs/conformance/fixtures").join(dir).join(name);
+    let text = std::fs::read_to_string(&path)
+        .unwrap_or_else(|e| panic!("{}: {e} (run `node conformance/run-all.mjs` in client-rs first)", path.display()));
     serde_json::from_str(&text).expect("fixture JSON")
 }
 
@@ -69,11 +62,7 @@ impl Tape {
             };
             for _ in 0..n {
                 let v = next();
-                tape.0
-                    .borrow_mut()
-                    .entry(site.to_string())
-                    .or_default()
-                    .push_back(v);
+                tape.0.borrow_mut().entry(site.to_string()).or_default().push_back(v);
             }
         }
         tape
@@ -83,11 +72,7 @@ impl Tape {
 impl Dice for Tape {
     fn draw(&mut self, site: &str) -> f64 {
         debug_assert!(!UNMODELLED.contains(&site));
-        self.0
-            .borrow_mut()
-            .get_mut(site)
-            .and_then(VecDeque::pop_front)
-            .unwrap_or(0.0)
+        self.0.borrow_mut().get_mut(site).and_then(VecDeque::pop_front).unwrap_or(0.0)
     }
 }
 
@@ -114,28 +99,19 @@ impl World for Host {
     ) -> Option<dfo_quest::MintedItem> {
         let name = dfo_quest::Symbol::new(symbol).name;
         let data = self.items.get(&name)?.clone();
-        Some(dfo_quest::MintedItem {
-            name: None,
-            parchment: false,
-            data: Some(data),
-        })
+        Some(dfo_quest::MintedItem { name: None, parchment: false, data: Some(data) })
     }
 }
 
 /// Keys sorted, numbers as JSON.stringify writes them: the harness's canonical JSON.
 fn canonical(v: &Value) -> String {
     match v {
-        Value::Array(a) => format!(
-            "[{}]",
-            a.iter().map(canonical).collect::<Vec<_>>().join(",")
-        ),
+        Value::Array(a) => format!("[{}]", a.iter().map(canonical).collect::<Vec<_>>().join(",")),
         Value::Object(o) => {
             let mut keys: Vec<&String> = o.keys().collect();
             keys.sort();
-            let fields: Vec<String> = keys
-                .into_iter()
-                .map(|k| format!("{}:{}", Value::String(k.clone()), canonical(&o[k])))
-                .collect();
+            let fields: Vec<String> =
+                keys.into_iter().map(|k| format!("{}:{}", Value::String(k.clone()), canonical(&o[k]))).collect();
             format!("{{{}}}", fields.join(","))
         }
         Value::Number(n) => match n.as_f64() {
@@ -151,9 +127,7 @@ fn digest(v: &Value) -> String {
         Value::String(s) => s.clone(),
         _ => canonical(v),
     };
-    let h = text.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
-        (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
-    });
+    let h = text.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3));
     format!("fnv:{h:016x}")
 }
 
@@ -165,18 +139,12 @@ fn diff(path: &str, a: &Value, b: &Value) -> Option<String> {
             keys.sort();
             keys.dedup();
             keys.into_iter().find_map(|k| {
-                diff(
-                    &format!("{path}.{k}"),
-                    x.get(k).unwrap_or(&Value::Null),
-                    y.get(k).unwrap_or(&Value::Null),
-                )
+                diff(&format!("{path}.{k}"), x.get(k).unwrap_or(&Value::Null), y.get(k).unwrap_or(&Value::Null))
             })
         }
-        (Value::Array(x), Value::Array(y)) if x.len() == y.len() => x
-            .iter()
-            .zip(y)
-            .enumerate()
-            .find_map(|(i, (p, q))| diff(&format!("{path}[{i}]"), p, q)),
+        (Value::Array(x), Value::Array(y)) if x.len() == y.len() => {
+            x.iter().zip(y).enumerate().find_map(|(i, (p, q))| diff(&format!("{path}[{i}]"), p, q))
+        }
         _ if canonical(a) == canonical(b) => None,
         _ => Some(format!("{path}: rust {a} js {b}")),
     }
@@ -195,11 +163,7 @@ fn state_of(q: &Quest) -> String {
             } else {
                 "0"
             };
-            let acts: String = t
-                .actions
-                .iter()
-                .map(|a| if a.is_complete { '+' } else { '.' })
-                .collect();
+            let acts: String = t.actions.iter().map(|a| if a.is_complete { '+' } else { '.' }).collect();
             format!("{}={flag}{acts}", t.symbol.name)
         })
         .collect();
@@ -244,11 +208,7 @@ fn state_of(q: &Quest) -> String {
             format!("{}:{f}", r.symbol.name)
         })
         .collect();
-    let log: Vec<String> = q
-        .log
-        .iter()
-        .map(|e| format!("{}:{}@{}", e.step, e.message, e.time))
-        .collect();
+    let log: Vec<String> = q.log.iter().map(|e| format!("{}:{}@{}", e.step, e.message, e.time)).collect();
     let questors: Vec<&str> = q.questors.iter().map(|x| x.symbol.name.as_str()).collect();
     [
         format!(
@@ -299,12 +259,7 @@ impl Run {
     }
     fn names(&self) -> Vec<(String, &'static str)> {
         self.quest()
-            .map(|q| {
-                q.resources
-                    .iter()
-                    .map(|r| (r.symbol.name.clone(), r.kind_name()))
-                    .collect()
-            })
+            .map(|q| q.resources.iter().map(|r| (r.symbol.name.clone(), r.kind_name())).collect())
             .unwrap_or_default()
     }
     /// The script from the clicks on (the fixture's `useAndRun`), `each` after every tick.
@@ -360,37 +315,19 @@ fn check_save(label: &str, machine: &Machine, world: &Host, want: &Value) -> Res
     if ok {
         return Ok(ours);
     }
-    let detail = if want.is_string() {
-        String::new()
-    } else {
-        diff("", &ours, want).unwrap_or_default()
-    };
-    Err(format!(
-        "{label} save differs {detail}\nrust {}",
-        canonical(&ours)
-    ))
+    let detail = if want.is_string() { String::new() } else { diff("", &ours, want).unwrap_or_default() };
+    Err(format!("{label} save differs {detail}\nrust {}", canonical(&ours)))
 }
 
-fn replay(
-    tables: &QuestTables,
-    run: &Value,
-    lines: &[String],
-    items: &Value,
-) -> Result<(), String> {
+fn replay(tables: &QuestTables, run: &Value, lines: &[String], items: &Value) -> Result<(), String> {
     let name = run["name"].as_str().unwrap_or("");
     let seed = run["seed"].as_u64().unwrap_or(0) as u32;
     let tape = Tape::of(seed, &run["draws"]);
     let dice = tape.clone();
-    let mut world = Host {
-        now: 0.0,
-        name: name.to_string(),
-        lines: lines.to_vec(),
-        items: items.clone(),
-    };
+    let mut world = Host { now: 0.0, name: name.to_string(), lines: lines.to_vec(), items: items.clone() };
     let mut machine = Machine::new(tables.clone(), Box::new(move |_| Box::new(dice.clone())));
-    let mut quest = machine
-        .parse(lines, 0, &mut world, Box::new(tape.clone()))
-        .map_err(|e| format!("parse failed: {e}"))?;
+    let mut quest =
+        machine.parse(lines, 0, &mut world, Box::new(tape.clone())).map_err(|e| format!("parse failed: {e}"))?;
     let mut map_id = 1;
     let mut lists = std::mem::take(&mut quest.marker_lists);
     for r in &mut quest.resources {
@@ -406,16 +343,10 @@ fn replay(
         }
     }
     quest.marker_lists = lists;
-    let uid = machine
-        .start(quest, &mut world)
-        .map_err(|e| e.to_string())?;
+    let uid = machine.start(quest, &mut world).map_err(|e| e.to_string())?;
     let saves = &run["saves"];
     check_save("start", &machine, &world, &saves["start"])?;
-    let mut a = Run {
-        machine,
-        uid,
-        gone: None,
-    };
+    let mut a = Run { machine, uid, gone: None };
     check_deadlines("start", &a, &run["deadlines"]["start"])?;
     for _ in 0..4 {
         a.tick(&mut world);
@@ -438,26 +369,17 @@ fn replay(
     // The save after the clicks, on a fresh machine: written back the same, then run on in step with the JS.
     let b = &run["restored"];
     let tape_b = Tape::of(seed + 100_000, &b["draws"]);
-    let mut world = Host {
-        now: restore_at,
-        ..world
-    };
+    let mut world = Host { now: restore_at, ..world };
     let mut machine = Machine::new(tables.clone(), Box::new(move |_| Box::new(tape_b.clone())));
     machine.restore(&clicked, &mut world);
     check_save("restored", &machine, &world, &b["resaved"])?;
-    let mut r = Run {
-        machine,
-        uid,
-        gone: None,
-    };
+    let mut r = Run { machine, uid, gone: None };
     if r.quest().is_some() {
         let states = b["states"].as_array().cloned().unwrap_or_default();
         let mut at = 0;
         let mut js = String::new();
         let mut each = |run: &Run| -> Result<(), String> {
-            let want = states
-                .get(at)
-                .ok_or("more ticks than the JS ran after the restore")?;
+            let want = states.get(at).ok_or("more ticks than the JS ran after the restore")?;
             if let Some(d) = want.as_str() {
                 js = d.to_string();
             }
@@ -471,10 +393,7 @@ fn replay(
         each(&r)?;
         r.use_and_run(&mut world, &mut each)?;
         if at != states.len() {
-            return Err(format!(
-                "restored run took {at} ticks, the JS {}",
-                states.len()
-            ));
+            return Err(format!("restored run took {at} ticks, the JS {}", states.len()));
         }
     }
     check_save("restored end", &r.machine, &world, &b["end"])?;
@@ -532,12 +451,7 @@ fn saves_match_the_js_engine_and_restore_in_step() {
     for f in failures.iter().take(6) {
         eprintln!("{}\n", &f[..f.len().min(4000)]);
     }
-    assert!(
-        failures.is_empty(),
-        "{} of {} quest saves differ from the JS engine",
-        failures.len(),
-        runs.len()
-    );
+    assert!(failures.is_empty(), "{} of {} quest saves differ from the JS engine", failures.len(), runs.len());
 }
 
 #[test]
@@ -553,17 +467,9 @@ fn a_js_save_restores_and_writes_back_the_same() {
         };
         let mut machine = Machine::new(tables.clone(), Box::new(|_| Box::new(Tape::default())));
         machine.restore(save, &mut world);
-        assert_eq!(
-            machine.quests().len(),
-            save["quests"].as_array().map_or(0, Vec::len),
-            "{name}"
-        );
+        assert_eq!(machine.quests().len(), save["quests"].as_array().map_or(0, Vec::len), "{name}");
         let again = machine.save_data(&world);
-        assert!(
-            canonical(&again) == canonical(save),
-            "{name}: {}",
-            diff("", &again, save).unwrap_or_default()
-        );
+        assert!(canonical(&again) == canonical(save), "{name}: {}", diff("", &again, save).unwrap_or_default());
     }
 }
 
@@ -582,18 +488,15 @@ impl World for Scenario {
         self.now
     }
     fn quest_source(&mut self, name: &str) -> Option<Vec<String>> {
-        let key =
-            if (name == "CHILD01" || name == "S0000999") && !self.fixed.iter().any(|f| f == name) {
-                format!("{name}_BAD")
-            } else {
-                name.to_string()
-            };
+        let key = if (name == "CHILD01" || name == "S0000999") && !self.fixed.iter().any(|f| f == name) {
+            format!("{name}_BAD")
+        } else {
+            name.to_string()
+        };
         if let Some(text) = self.scripts[&key].as_str() {
             return Some(text.split('\n').map(str::to_string).collect());
         }
-        let story = name.len() == 8
-            && name.starts_with("S00000")
-            && name[6..].bytes().all(|b| b.is_ascii_digit());
+        let story = name.len() == 8 && name.starts_with("S00000") && name[6..].bytes().all(|b| b.is_ascii_digit());
         story.then(|| vendor_lines(name))
     }
     fn carries_quest_item(&self, _: u64, symbol: &str) -> bool {
@@ -608,11 +511,7 @@ impl World for Scenario {
     ) -> Option<dfo_quest::MintedItem> {
         let key = format!("{uid}:{}", dfo_quest::Symbol::new(symbol).name);
         let data = self.items.get(&key)?.clone();
-        Some(dfo_quest::MintedItem {
-            name: None,
-            parchment: false,
-            data: Some(data),
-        })
+        Some(dfo_quest::MintedItem { name: None, parchment: false, data: Some(data) })
     }
 }
 
@@ -634,8 +533,7 @@ fn the_machine_lifecycle_runs_in_step_with_the_js() {
     let tape = Tape::of(424_242, &fx["draws"]);
     let maker = || {
         let t = tape.clone();
-        Box::new(move |_: &str| Box::new(t.clone()) as Box<dyn Dice>)
-            as dfo_quest::machine::DiceMaker
+        Box::new(move |_: &str| Box::new(t.clone()) as Box<dyn Dice>) as dfo_quest::machine::DiceMaker
     };
     let mut world = Scenario {
         now: 0.0,
@@ -651,11 +549,7 @@ fn the_machine_lifecycle_runs_in_step_with_the_js() {
         let want = &trace[at];
         let ours = machine.save_data(world);
         assert_eq!(want[0].as_str(), Some(label), "step {at}");
-        assert_eq!(
-            canonical(&result),
-            canonical(&want[1]),
-            "step {at} ({label}) result"
-        );
+        assert_eq!(canonical(&result), canonical(&want[1]), "step {at} ({label}) result");
         assert_eq!(
             digest(&ours),
             want[2].as_str().unwrap_or(""),
@@ -699,22 +593,10 @@ fn the_machine_lifecycle_runs_in_step_with_the_js() {
                 Value::Null
             }
             "owe" => json!(machine.start_quest_owed(name, &mut world)),
-            "shelve" => reason(
-                machine
-                    .shelve_quest(uid, None, &mut world)
-                    .map(|()| json!("ok")),
-            ),
+            "shelve" => reason(machine.shelve_quest(uid, None, &mut world).map(|()| json!("ok"))),
             "reclaim" => reason(machine.reclaim_quest(uid, &mut world).map(|n| json!(n))),
-            "restart" => reason(
-                machine
-                    .restart_quest(uid, None, &mut world)
-                    .map(|u| json!(u)),
-            ),
-            "storyAgain" => reason(
-                machine
-                    .start_story_again(name, &mut world)
-                    .map(|u| json!(u)),
-            ),
+            "restart" => reason(machine.restart_quest(uid, None, &mut world).map(|u| json!(u))),
+            "storyAgain" => reason(machine.start_story_again(name, &mut world).map(|u| json!(u))),
             "storyAgainList" => json!(machine.story_again_quests(&mut world)),
             "saveRestore" | "legacyRestore" => {
                 let mut data = machine.save_data(&world);
@@ -766,9 +648,7 @@ fn travel_clock_length(end: &str) -> i64 {
     let lines: Vec<String> = script.lines().map(str::to_string).collect();
     let mut machine = Machine::new(tables(), Box::new(|_| Box::new(Zero)));
     let mut world = Trips;
-    let quest = machine
-        .parse(&lines, 0, &mut world, Box::new(Zero))
-        .expect("the script parses");
+    let quest = machine.parse(&lines, 0, &mut world, Box::new(Zero)).expect("the script parses");
     let uid = machine.start(quest, &mut world).expect("it starts");
     machine.tick(&mut world);
     let q = machine.quest(uid).expect("still running");

@@ -519,9 +519,8 @@ fn parse_clock(line: &str, ctx: &mut ParseCtx) -> QResult<Option<(Symbol, Clock)
             clock.max_range = parse_int(Some(v))?;
         }
     }
-    let mut from_range = |min: i64, max: i64| {
-        min + (ctx.dice.draw("clock.fromRange") * (max + 1 - min) as f64).floor() as i64
-    };
+    let mut from_range =
+        |min: i64, max: i64| min + (ctx.dice.draw("clock.fromRange") * (max + 1 - min) as f64).floor() as i64;
     clock.declared_at_once = (count == 1 && t0 == 0) || (count == 2 && t0 == 0 && t1 <= 0);
     let mut seconds = match count {
         0 => from_range(time_seconds(0, 0, 1), time_seconds(7, 0, 0)),
@@ -547,31 +546,18 @@ fn parse_clock(line: &str, ctx: &mut ParseCtx) -> QResult<Option<(Symbol, Clock)
 
 fn parse_item(line: &str, ctx: &mut ParseCtx) -> QResult<Option<(Symbol, Item)>> {
     let decls = [
-        compile!(
-            r"(Item|item) (?<s1>[a-zA-Z0-9_.-]+) item class (?<itemClass>\d+) subclass (?<itemSubClass>\d+)"
-        ),
-        compile!(
-            r"(Item|item) (?<s2>[a-zA-Z0-9_.-]+) item class (?<c2>\d+) template (?<itemTemplate>\d+)"
-        ),
-        compile!(
-            r"(Item|item) (?<s3>[a-zA-Z0-9_.-]+) (?<artifact>artifact) (?<n3>[a-zA-Z0-9_.-]+)"
-        ),
+        compile!(r"(Item|item) (?<s1>[a-zA-Z0-9_.-]+) item class (?<itemClass>\d+) subclass (?<itemSubClass>\d+)"),
+        compile!(r"(Item|item) (?<s2>[a-zA-Z0-9_.-]+) item class (?<c2>\d+) template (?<itemTemplate>\d+)"),
+        compile!(r"(Item|item) (?<s3>[a-zA-Z0-9_.-]+) (?<artifact>artifact) (?<n3>[a-zA-Z0-9_.-]+)"),
         compile!(r"(Item|item) (?<s4>[a-zA-Z0-9_.-]+) (?<n4>[a-zA-Z0-9_.-]+) key (?<itemKey>\d+)"),
         compile!(r"(Item|item) (?<s5>[a-zA-Z0-9_.-]+) (?<n5>[a-zA-Z0-9_.-]+)"),
     ];
     let Some(c) = match_first(line, &decls) else {
         return Ok(None);
     };
-    let sym = ["s1", "s2", "s3", "s4", "s5"]
-        .iter()
-        .find_map(|n| g(&c, n))
-        .unwrap_or("");
+    let sym = ["s1", "s2", "s3", "s4", "s5"].iter().find_map(|n| g(&c, n)).unwrap_or("");
     let mut item = Item {
-        item_name: ["n3", "n4", "n5"]
-            .iter()
-            .find_map(|n| g(&c, n))
-            .unwrap_or("")
-            .to_string(),
+        item_name: ["n3", "n4", "n5"].iter().find_map(|n| g(&c, n)).unwrap_or("").to_string(),
         item_class: -1,
         item_sub_class: -1,
         item_template: -1,
@@ -615,10 +601,7 @@ fn parse_item(line: &str, ctx: &mut ParseCtx) -> QResult<Option<(Symbol, Item)>>
     } else if !item.item_name.is_empty() && !item.is_gold {
         let table = ctx.tables.items()?;
         if !table.has_value(&item.item_name) {
-            return err(format!(
-                "Could not find Item name {} in items table",
-                item.item_name
-            ));
+            return err(format!("Could not find Item name {} in items table", item.item_name));
         }
         mint.item_class = parse_int(Some(table.value("p1", &item.item_name)?))?;
         mint.item_sub_class = parse_int(Some(table.value("p2", &item.item_name)?))?;
@@ -683,13 +666,7 @@ fn parse_person(line: &str) -> QResult<Option<(Symbol, Person)>> {
     let Some(m) = decl.captures(line) else {
         return Ok(None);
     };
-    let mut p = Person {
-        face_index: -1,
-        race: -1,
-        faction_race: -1,
-        name_seed: -1,
-        ..Person::default()
-    };
+    let mut p = Person { face_index: -1, race: -1, faction_race: -1, name_seed: -1, ..Person::default() };
     let opts = compile!(
         r"named (?<individualNPCName>[a-zA-Z0-9'_.-]+)|face (?<faceIndex>\d+)|(factionType|factiontype) (?<factionType>[a-zA-Z0-9'_.-]+)|faction (?<factionAlliance>[a-zA-Z0-9'_.-]+)|group (?<careerAlliance>[a-zA-Z0-9'_.-]+)|(?<gender>female|male)|(?<locationScope>local|remote)|(?<atHome>atHome|athome)"
     );
@@ -722,9 +699,7 @@ fn parse_person(line: &str) -> QResult<Option<(Symbol, Person)>> {
         && p.faction_type_name.is_empty()
         && p.faction_name.is_empty()
     {
-        return err(format!(
-            "Person resource could not identify NPC from line {line}"
-        ));
+        return err(format!("Person resource could not identify NPC from line {line}"));
     }
     Ok(Some((Symbol::new(g(&m, "symbol").unwrap_or("")), p)))
 }
@@ -745,45 +720,32 @@ fn parse_foe(line: &str, tables: &QuestTables) -> QResult<Option<(Symbol, Foe)>>
     };
     let table = tables.foes()?;
     if !table.has_value(&foe_name) {
-        return err(format!(
-            "Foes data table does not contain an entry for {foe_name}"
-        ));
+        return err(format!("Foes data table does not contain an entry for {foe_name}"));
     }
     let foe_type = parse_int(Some(table.value("id", &foe_name)?))?;
-    Ok(Some((
-        symbol,
-        Foe {
-            foe_name,
-            foe_type,
-            spawn_count: count.clamp(1, 8),
-            ..Foe::default()
-        },
-    )))
+    Ok(Some((symbol, Foe { foe_name, foe_type, spawn_count: count.clamp(1, 8), ..Foe::default() })))
 }
 
 fn parse_place(line: &str, ctx: &mut ParseCtx) -> QResult<Option<(Symbol, Place)>> {
     let decls = [
-        compile!(
-            r"(Place|place) (?<symbol>[a-zA-Z0-9_.-]+) (?<siteType>local|remote|permanent) (?<siteName>\w+)"
-        ),
-        compile!(
-            r"(Place|place) (?<sym2>[a-zA-Z0-9_.-]+) (?<siteType2>randompermanent) (?<siteList>[a-zA-Z0-9_.,]+)"
-        ),
+        compile!(r"(Place|place) (?<symbol>[a-zA-Z0-9_.-]+) (?<siteType>local|remote|permanent) (?<siteName>\w+)"),
+        compile!(r"(Place|place) (?<sym2>[a-zA-Z0-9_.-]+) (?<siteType2>randompermanent) (?<siteList>[a-zA-Z0-9_.,]+)"),
     ];
     let Some(c) = match_first(line, &decls) else {
         return Ok(None);
     };
     let symbol = Symbol::new(g(&c, "symbol").or(g(&c, "sym2")).unwrap_or(""));
-    let site_type = g(&c, "siteType")
-        .or(g(&c, "siteType2"))
-        .unwrap_or("")
-        .to_ascii_lowercase();
+    let site_type = g(&c, "siteType").or(g(&c, "siteType2")).unwrap_or("").to_ascii_lowercase();
     let (scope, random_list) = match site_type.as_str() {
         "local" => (Scope::Local, false),
         "remote" => (Scope::Remote, false),
         "permanent" => (Scope::Fixed, false),
         "randompermanent" => (Scope::Fixed, true),
-        _ => return err(format!("Place found no site type match found for source: '{line}'. Must be local|remote|permanent.")),
+        _ => {
+            return err(format!(
+                "Place found no site type match found for source: '{line}'. Must be local|remote|permanent."
+            ))
+        }
     };
     let mut name = g(&c, "siteName").unwrap_or("").to_string();
     if name.is_empty() && !random_list {
@@ -801,22 +763,11 @@ fn parse_place(line: &str, ctx: &mut ParseCtx) -> QResult<Option<(Symbol, Place)
     let p1 = custom_parse_int(table.value("p1", &name)?)?;
     let p2 = custom_parse_int(table.value("p2", &name)?)?;
     let p3 = custom_parse_int(table.value("p3", &name)?)?;
-    let valid =
-        matches!(scope, Scope::Local | Scope::Remote) || (scope == Scope::Fixed && p1 > 0x300);
+    let valid = matches!(scope, Scope::Local | Scope::Remote) || (scope == Scope::Fixed && p1 > 0x300);
     if !valid {
         return err(format!("Invalid placeType in line: {line}"));
     }
-    Ok(Some((
-        symbol,
-        Place {
-            scope,
-            name,
-            p1,
-            p2,
-            p3,
-            site: None,
-        },
-    )))
+    Ok(Some((symbol, Place { scope, name, p1, p2, p3, site: None })))
 }
 
 /// Which resource a QBN line declares, by its raw leading word (Parser.cs dispatches on the raw line).

@@ -66,16 +66,13 @@ _c_ task:
 
 #[test]
 fn a_shown_prompt_waits_for_its_answer_and_a_clock_runs_out() {
-    let tables = QuestTables::from_dir(
-        &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../vendor/dfu-quests/Tables"),
-    )
-    .expect("tables");
+    let tables =
+        QuestTables::from_dir(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../vendor/dfu-quests/Tables"))
+            .expect("tables");
     let mut machine = Machine::new(tables, Box::new(|_| Box::new(Half)));
     let mut world = Bound::default();
     let lines: Vec<String> = SCRIPT.lines().map(str::to_string).collect();
-    let quest = machine
-        .parse(&lines, 0, &mut world, Box::new(Half))
-        .expect("parse");
+    let quest = machine.parse(&lines, 0, &mut world, Box::new(Half)).expect("parse");
     let uid = machine.start(quest, &mut world).expect("start");
     machine.tick(&mut world);
     assert_eq!(world.prompts, [("2".to_string(), 0)]);
@@ -89,10 +86,7 @@ fn a_shown_prompt_waits_for_its_answer_and_a_clock_runs_out() {
     assert_eq!(world.offers, ["gold"]);
     world.now = 600.0;
     machine.tick(&mut world);
-    assert!(machine
-        .quest(uid)
-        .and_then(|q| q.task("c"))
-        .is_some_and(|t| t.triggered));
+    assert!(machine.quest(uid).and_then(|q| q.task("c")).is_some_and(|t| t.triggered));
     assert!(world.gold.is_empty(), "gold paid once is not paid again");
 }
 
@@ -125,15 +119,12 @@ impl World for Nest {
 
 #[test]
 fn ending_a_quest_ends_the_quests_it_runs_down_every_level() {
-    let tables = QuestTables::from_dir(
-        &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../vendor/dfu-quests/Tables"),
-    )
-    .expect("tables");
+    let tables =
+        QuestTables::from_dir(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../vendor/dfu-quests/Tables"))
+            .expect("tables");
     let mut machine = Machine::new(tables, Box::new(|_| Box::new(Half)));
     let mut world = Nest;
-    let quest = machine
-        .parse(&parent("QA", "QB"), 0, &mut world, Box::new(Half))
-        .expect("parse");
+    let quest = machine.parse(&parent("QA", "QB"), 0, &mut world, Box::new(Half)).expect("parse");
     let a = machine.start(quest, &mut world).expect("start");
     for _ in 0..4 {
         machine.tick(&mut world);

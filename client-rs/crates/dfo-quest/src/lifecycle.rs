@@ -31,15 +31,11 @@ pub const STARTS_WAIT_MAX_TICKS: u64 = 5 * 60 * 10;
 pub fn is_main_story_quest(name: &str) -> bool {
     compile!(r"^(?i)S\d{7}$").is_match(name)
         && !compile!(r"^(?i)S0000[15]\d\d$").is_match(name)
-        && !crate::machine::PROTECTED_QUESTS
-            .iter()
-            .any(|p| p.eq_ignore_ascii_case(name))
+        && !crate::machine::PROTECTED_QUESTS.iter().any(|p| p.eq_ignore_ascii_case(name))
 }
 
 fn is_protected(name: &str) -> bool {
-    crate::machine::PROTECTED_QUESTS
-        .iter()
-        .any(|p| p.eq_ignore_ascii_case(name))
+    crate::machine::PROTECTED_QUESTS.iter().any(|p| p.eq_ignore_ascii_case(name))
 }
 
 /// `questPaidOut`: the quest has paid what a restart cannot take back - a lesson, or an item handed over that is the
@@ -60,11 +56,7 @@ pub fn quest_paid_out(q: &Quest) -> bool {
         };
         let df = it.data.as_ref();
         if !df.is_some_and(is_gold_pieces)
-            && (it.made_permanent
-                || df.is_some_and(|d| {
-                    !d.get("questItem")
-                        .is_some_and(|x| x.as_bool() == Some(true))
-                }))
+            && (it.made_permanent || df.is_some_and(|d| !d.get("questItem").is_some_and(|x| x.as_bool() == Some(true))))
         {
             return true;
         }
@@ -81,10 +73,7 @@ pub fn holds_questor_door(q: &Quest) -> bool {
 }
 
 fn end_quest_ran(q: &Quest) -> bool {
-    q.tasks
-        .iter()
-        .flat_map(|t| &t.actions)
-        .any(|a| matches!(a.kind, Kind::EndQuest(_)) && a.is_complete)
+    q.tasks.iter().flat_map(|t| &t.actions).any(|a| matches!(a.kind, Kind::EndQuest(_)) && a.is_complete)
 }
 
 /// `storySuccessors`: the quests a script's `start quest` lines start, upper case.
@@ -116,15 +105,12 @@ pub struct StoryShape {
 
 /// `storyShape(lines)`.
 pub fn story_shape(lines: &[String], tables: &QuestTables) -> StoryShape {
-    let start = lines
-        .iter()
-        .position(|l| compile!(r"^(?i)\s*QBN:").is_match(l));
+    let start = lines.iter().position(|l| compile!(r"^(?i)\s*QBN:").is_match(l));
     let qbn: &[String] = start.map_or(&[], |i| lines.get(i + 1..).unwrap_or(&[]));
     let table = tables.global_vars().ok();
     let (mut sets, mut replays, mut links) = (Vec::new(), Vec::new(), Vec::new());
     for (i, line) in qbn.iter().enumerate() {
-        let Some(c) = compile!(r"^([A-Za-z][A-Za-z0-9_]*) (_[A-Za-z0-9_.]+_)\s*$").captures(line)
-        else {
+        let Some(c) = compile!(r"^([A-Za-z][A-Za-z0-9_]*) (_[A-Za-z0-9_.]+_)\s*$").captures(line) else {
             continue;
         };
         let (Some(name), Some(symbol)) = (c.get(1), c.get(2)) else {
@@ -133,11 +119,7 @@ pub fn story_shape(lines: &[String], tables: &QuestTables) -> StoryShape {
         let Some(table) = table.filter(|t| t.has_value(name.as_str())) else {
             continue;
         };
-        let Some(id) = table
-            .value("id", name.as_str())
-            .ok()
-            .and_then(crate::text::int_try_parse)
-        else {
+        let Some(id) = table.value("id", name.as_str()).ok().and_then(crate::text::int_try_parse) else {
             continue;
         };
         let body: Vec<&str> = qbn[i + 1..]
@@ -146,9 +128,7 @@ pub fn story_shape(lines: &[String], tables: &QuestTables) -> StoryShape {
             .map(|l| crate::text::js_trim(l))
             .collect();
         links.push((id, symbol.as_str().to_string()));
-        let trigger = compile!(
-            r"^(?i)(when|toting|clicked|have|pc at|repute with|killed|injured|daily from|level)\b"
-        );
+        let trigger = compile!(r"^(?i)(when|toting|clicked|have|pc at|repute with|killed|injured|daily from|level)\b");
         if body.first().is_some_and(|b| trigger.is_match(b)) && !sets.contains(&id) {
             sets.push(id);
         }
@@ -162,10 +142,7 @@ pub fn story_shape(lines: &[String], tables: &QuestTables) -> StoryShape {
     let started: Vec<&str> = qbn
         .iter()
         .filter_map(|l| {
-            compile!(r"^(?i)\s*(?:start task|setvar) (\S+)\s*$")
-                .captures(l)
-                .and_then(|c| c.get(1))
-                .map(|m| m.as_str())
+            compile!(r"^(?i)\s*(?:start task|setvar) (\S+)\s*$").captures(l).and_then(|c| c.get(1)).map(|m| m.as_str())
         })
         .collect();
     for (id, symbol) in links {
@@ -173,14 +150,7 @@ pub fn story_shape(lines: &[String], tables: &QuestTables) -> StoryShape {
             sets.push(id);
         }
     }
-    StoryShape {
-        next: story_successors(qbn)
-            .into_iter()
-            .filter(|n| is_main_story_quest(n))
-            .collect(),
-        sets,
-        replays,
-    }
+    StoryShape { next: story_successors(qbn).into_iter().filter(|n| is_main_story_quest(n)).collect(), sets, replays }
 }
 
 /// `revealNearSites`: each Place taken in a town other than the one asked (`nearSite`) is put on the travel map.
@@ -197,10 +167,7 @@ pub fn reveal_near_sites(q: &Quest, world: &mut dyn World) -> usize {
 pub fn spine_record(saved: Option<&Value>, names: &[String]) -> Spine {
     let has = |n: &str| names.iter().any(|x| x.eq_ignore_ascii_case(n));
     let flag = |k: &str| saved.and_then(|s| s.get(k)) == Some(&json!(true));
-    Spine {
-        opened: flag("opened") || has(SPINE_OPENER) || has(SPINE_CURSE),
-        ran: flag("ran") || has(SPINE),
-    }
+    Spine { opened: flag("opened") || has(SPINE_OPENER) || has(SPINE_CURSE), ran: flag("ran") || has(SPINE) }
 }
 
 fn opener_started_spine(q: &Quest) -> bool {
@@ -223,11 +190,7 @@ pub fn owed_starts(v: Option<&Value>) -> Vec<(String, i32)> {
         if !compile!(r"^[\w$]{1,32}$").is_match(name) || out.iter().any(|(n, _)| n == name) {
             continue;
         }
-        let faction = o
-            .get("factionId")
-            .and_then(Value::as_i64)
-            .filter(|f| f.abs() < (1 << 53))
-            .unwrap_or(0) as i32;
+        let faction = o.get("factionId").and_then(Value::as_i64).filter(|f| f.abs() < (1 << 53)).unwrap_or(0) as i32;
         out.push((name.to_string(), faction));
     }
     out
@@ -247,18 +210,10 @@ impl Machine {
         if self.spine.ran || !self.story_started.is_empty() {
             return false;
         }
-        if self
-            .to_invoke
-            .iter()
-            .any(|q| q.name.eq_ignore_ascii_case(SPINE))
-        {
+        if self.to_invoke.iter().any(|q| q.name.eq_ignore_ascii_case(SPINE)) {
             return false;
         }
-        if let Some(q) = self
-            .quests
-            .iter()
-            .find(|q| q.name.eq_ignore_ascii_case(SPINE_OPENER))
-        {
+        if let Some(q) = self.quests.iter().find(|q| q.name.eq_ignore_ascii_case(SPINE_OPENER)) {
             return opener_started_spine(q);
         }
         self.spine.opened
@@ -295,13 +250,8 @@ impl Machine {
 
     /// `_runsNamed`: a quest of this name runs or waits to start.
     pub fn runs_named(&self, name: &str) -> bool {
-        self.to_invoke
-            .iter()
-            .any(|q| q.name.eq_ignore_ascii_case(name))
-            || self
-                .quests
-                .iter()
-                .any(|q| !q.tombstoned && q.name.eq_ignore_ascii_case(name))
+        self.to_invoke.iter().any(|q| q.name.eq_ignore_ascii_case(name))
+            || self.quests.iter().any(|q| !q.tombstoned && q.name.eq_ignore_ascii_case(name))
     }
 
     /// `oweStart`.
@@ -310,12 +260,7 @@ impl Machine {
     }
 
     /// `scheduleQuestByName`: parsed now, started on the next tick; `None` with no script or no parse.
-    pub fn schedule_by_name(
-        &mut self,
-        name: &str,
-        faction_id: i32,
-        world: &mut dyn World,
-    ) -> Option<u64> {
+    pub fn schedule_by_name(&mut self, name: &str, faction_id: i32, world: &mut dyn World) -> Option<u64> {
         let lines = world.quest_source(name)?;
         let dice = (self.new_dice)(name);
         let quest = self.parse(&lines, faction_id, world, dice).ok()?;
@@ -342,12 +287,7 @@ impl Machine {
     }
 
     /// `startQuestByName`: parsed and started at once.
-    pub fn start_by_name(
-        &mut self,
-        name: &str,
-        faction_id: i32,
-        world: &mut dyn World,
-    ) -> Option<u64> {
+    pub fn start_by_name(&mut self, name: &str, faction_id: i32, world: &mut dyn World) -> Option<u64> {
         let lines = world.quest_source(name)?;
         let dice = (self.new_dice)(name);
         let quest = self.parse(&lines, faction_id, world, dice).ok()?;
@@ -355,12 +295,7 @@ impl Machine {
     }
 
     /// `startByNameOwed`: started at once, owed where it will not parse here.
-    pub fn start_by_name_owed(
-        &mut self,
-        name: &str,
-        faction_id: i32,
-        world: &mut dyn World,
-    ) -> Option<u64> {
+    pub fn start_by_name_owed(&mut self, name: &str, faction_id: i32, world: &mut dyn World) -> Option<u64> {
         let lines = world.quest_source(name)?;
         let parsed = {
             let dice = (self.new_dice)(name);
@@ -404,8 +339,7 @@ impl Machine {
                 }
                 None => {
                     let wait = STARTS_WAIT_MAX_TICKS.min(SPINE_CHECK_TICKS << n.min(16));
-                    self.starts_tried
-                        .insert(name.clone(), (n + 1, self.beat + wait));
+                    self.starts_tried.insert(name.clone(), (n + 1, self.beat + wait));
                     still.push((name, faction));
                 }
             }
@@ -429,11 +363,8 @@ impl Machine {
     /// `getSaveData`: the site links, every quest, the globals, the story's and the spine's record, the scheduled
     /// quests, the owed starts and the share memory.
     pub fn save_data(&self, world: &dyn World) -> Value {
-        let mut links: Vec<(u64, &SiteLink)> = self
-            .quests
-            .iter()
-            .flat_map(|q| q.site_links.iter().map(move |l| (q.uid, l)))
-            .collect();
+        let mut links: Vec<(u64, &SiteLink)> =
+            self.quests.iter().flat_map(|q| q.site_links.iter().map(move |l| (q.uid, l))).collect();
         links.sort_by_key(|(_, l)| l.seq);
         let mut v = json!({
             "siteLinks": links.iter().map(|(uid, l)| l.save_value(*uid)).collect::<Vec<_>>(),
@@ -443,24 +374,16 @@ impl Machine {
             "storyEnded": self.story_ended,
         });
         if !self.to_invoke.is_empty() {
-            v["toInvoke"] =
-                Value::Array(self.to_invoke.iter().map(|q| q.save_data(world)).collect());
+            v["toInvoke"] = Value::Array(self.to_invoke.iter().map(|q| q.save_data(world)).collect());
         }
         let names: Vec<String> = self.quests.iter().map(|q| q.name.clone()).collect();
-        let spine = spine_record(
-            Some(&json!({ "opened": self.spine.opened, "ran": self.spine.ran })),
-            &names,
-        );
+        let spine = spine_record(Some(&json!({ "opened": self.spine.opened, "ran": self.spine.ran })), &names);
         if spine.opened || spine.ran {
             v["spine"] = json!({ "opened": spine.opened, "ran": spine.ran });
         }
         if !self.starts_owed.is_empty() {
-            v["startsOwed"] = Value::Array(
-                self.starts_owed
-                    .iter()
-                    .map(|(n, f)| json!({ "name": n, "factionId": f }))
-                    .collect(),
-            );
+            v["startsOwed"] =
+                Value::Array(self.starts_owed.iter().map(|(n, f)| json!({ "name": n, "factionId": f })).collect());
         }
         if let Some(m) = self.share_memory() {
             v["shareMemory"] = m;
@@ -475,11 +398,8 @@ impl Machine {
             .filter(|q| !q.holders_heard.is_empty())
             .map(|q| json!([q.uid, q.holders_heard]))
             .collect();
-        let sharers: Vec<Value> = self
-            .quests
-            .iter()
-            .filter_map(|q| q.sent_by.as_ref().map(|s| json!([q.uid, s])))
-            .collect();
+        let sharers: Vec<Value> =
+            self.quests.iter().filter_map(|q| q.sent_by.as_ref().map(|s| json!([q.uid, s]))).collect();
         let any_id = self.quests.iter().any(|q| q.share_id.is_some());
         if self.shared_names.is_empty()
             && self.finished_share_ids.is_empty()
@@ -518,11 +438,7 @@ impl Machine {
     /// the first set aside.
     pub fn shared_candidate_named(&self, name: &str) -> Option<u64> {
         let mut away = None;
-        for q in self
-            .quests
-            .iter()
-            .filter(|q| q.name == name && !q.tombstoned)
-        {
+        for q in self.quests.iter().filter(|q| q.name == name && !q.tombstoned) {
             if q.shelved_at.is_none() {
                 return Some(q.uid);
             }
@@ -532,8 +448,7 @@ impl Machine {
     }
 
     fn is_shelved(&self, uid: Option<u64>) -> bool {
-        uid.and_then(|u| self.quest(u))
-            .is_some_and(|q| q.shelved_at.is_some())
+        uid.and_then(|u| self.quest(u)).is_some_and(|q| q.shelved_at.is_some())
     }
 
     /// `restoreSaveData`: each quest restored on its own (one that will not restore is skipped and logged, the load
@@ -557,18 +472,9 @@ impl Machine {
             }
             self.globals = globals;
         }
-        let quests: &[Value] = data
-            .get("quests")
-            .and_then(Value::as_array)
-            .map_or(&[], Vec::as_slice);
-        let names: Vec<String> = quests
-            .iter()
-            .filter_map(|q| {
-                q.get("questName")
-                    .and_then(Value::as_str)
-                    .map(str::to_string)
-            })
-            .collect();
+        let quests: &[Value] = data.get("quests").and_then(Value::as_array).map_or(&[], Vec::as_slice);
+        let names: Vec<String> =
+            quests.iter().filter_map(|q| q.get("questName").and_then(Value::as_str).map(str::to_string)).collect();
         self.spine = spine_record(data.get("spine"), &names);
         for qd in quests {
             match self.restore_one(qd, world) {
@@ -577,11 +483,7 @@ impl Machine {
                         q.ticks_to_end = 2;
                     }
                     if self.quests.iter().any(|x| x.uid == q.uid) {
-                        self.fault_load(
-                            qd,
-                            "An item with the same key has already been added.",
-                            world,
-                        );
+                        self.fault_load(qd, "An item with the same key has already been added.", world);
                     } else {
                         self.quests.push(q);
                     }
@@ -589,17 +491,10 @@ impl Machine {
                 Err(e) => self.fault_load(qd, &e.0, world),
             }
         }
-        for qd in data
-            .get("toInvoke")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-        {
+        for qd in data.get("toInvoke").and_then(Value::as_array).into_iter().flatten() {
             if let Ok(q) = self.restore_one(qd, world) {
                 let uid = q.uid;
-                if !self.quests.iter().any(|x| x.uid == uid)
-                    && !self.to_invoke.iter().any(|x| x.uid == uid)
-                {
+                if !self.quests.iter().any(|x| x.uid == uid) && !self.to_invoke.iter().any(|x| x.uid == uid) {
                     self.to_invoke.push(q);
                 }
             }
@@ -615,11 +510,7 @@ impl Machine {
     }
 
     fn restore_one(&mut self, qd: &Value, world: &mut dyn World) -> QResult<Quest> {
-        let name = qd
-            .get("questName")
-            .and_then(Value::as_str)
-            .unwrap_or("")
-            .to_string();
+        let name = qd.get("questName").and_then(Value::as_str).unwrap_or("").to_string();
         // the bare quest a restore builds takes a uid of the count before the save's own is set (`new Quest`)
         self.next_uid += 1;
         let q = Quest::from_save(qd, (self.new_dice)(&name), world)?;
@@ -630,11 +521,8 @@ impl Machine {
     fn fault_load(&mut self, qd: &Value, why: &str, world: &mut dyn World) {
         let dn = qd.get("displayName").and_then(Value::as_str).unwrap_or("");
         let name = qd.get("questName").and_then(Value::as_str).unwrap_or("");
-        world.add_hud_text(&format!(
-            "Failed to load quest '{dn} [{name}]'. This is expected if quest mod removed."
-        ));
-        self.faults
-            .push((name.to_string(), crate::text::QuestError(why.to_string())));
+        world.add_hud_text(&format!("Failed to load quest '{dn} [{name}]'. This is expected if quest mod removed."));
+        self.faults.push((name.to_string(), crate::text::QuestError(why.to_string())));
     }
 
     fn restore_share_memory(&mut self, memory: Option<&Value>) {
@@ -674,17 +562,11 @@ impl Machine {
                 push_once(&mut self.shared_names, &n);
             }
         }
-        for e in m
-            .get("holders")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-        {
+        for e in m.get("holders").and_then(Value::as_array).into_iter().flatten() {
             let uid = e.get(0).and_then(Value::as_u64);
-            if let (Some(q), Some(accts)) = (
-                uid.and_then(|u| self.quests.iter_mut().find(|q| q.uid == u)),
-                e.get(1).and_then(Value::as_array),
-            ) {
+            if let (Some(q), Some(accts)) =
+                (uid.and_then(|u| self.quests.iter_mut().find(|q| q.uid == u)), e.get(1).and_then(Value::as_array))
+            {
                 q.holders_heard = Vec::new();
                 for a in accts {
                     let a = a.as_str().map_or_else(|| a.to_string(), str::to_string);
@@ -692,17 +574,11 @@ impl Machine {
                 }
             }
         }
-        for e in m
-            .get("sharers")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-        {
+        for e in m.get("sharers").and_then(Value::as_array).into_iter().flatten() {
             let uid = e.get(0).and_then(Value::as_u64);
-            if let (Some(q), Some(a)) = (
-                uid.and_then(|u| self.quests.iter_mut().find(|q| q.uid == u)),
-                e.get(1).filter(|a| !a.is_null()),
-            ) {
+            if let (Some(q), Some(a)) =
+                (uid.and_then(|u| self.quests.iter_mut().find(|q| q.uid == u)), e.get(1).filter(|a| !a.is_null()))
+            {
                 q.sent_by = Some(a.as_str().map_or_else(|| a.to_string(), str::to_string));
             }
         }
@@ -710,24 +586,12 @@ impl Machine {
 
     fn restore_story(&mut self, data: &Value) {
         for (key, list) in [("storyStarted", 0), ("storyEnded", 1)] {
-            for n in data
-                .get(key)
-                .and_then(Value::as_array)
-                .into_iter()
-                .flatten()
-            {
+            for n in data.get(key).and_then(Value::as_array).into_iter().flatten() {
                 let Some(n) = n.as_str().filter(|n| is_main_story_quest(n)) else {
                     continue;
                 };
                 let n = n.to_uppercase();
-                push_once(
-                    if list == 0 {
-                        &mut self.story_started
-                    } else {
-                        &mut self.story_ended
-                    },
-                    &n,
-                );
+                push_once(if list == 0 { &mut self.story_started } else { &mut self.story_ended }, &n);
             }
         }
         self.story_legacy = !data.get("storyStarted").is_some_and(Value::is_array);
@@ -773,12 +637,7 @@ impl Machine {
 
     /// `shelveQuest`: ABANDON, the quest set aside and kept whole - it stops running, its site links are set aside by
     /// Place, a wave in flight is let go.
-    pub fn shelve_quest(
-        &mut self,
-        uid: u64,
-        refuse: Option<&RefuseFn>,
-        world: &mut dyn World,
-    ) -> Result<(), Refusal> {
+    pub fn shelve_quest(&mut self, uid: u64, refuse: Option<&RefuseFn>, world: &mut dyn World) -> Result<(), Refusal> {
         if let Some(why) = self.shelve_refusal(uid, refuse) {
             return Err(why);
         }
@@ -820,11 +679,7 @@ impl Machine {
     /// `reclaimQuest`: the quest set aside, back as it was - its own stamps moved on by the time it was away, its site
     /// links standing again, an item thrown away meanwhile handed back. Answers how many items were handed back.
     pub fn reclaim_quest(&mut self, uid: u64, world: &mut dyn World) -> Result<usize, Refusal> {
-        let Some(i) = self
-            .quests
-            .iter()
-            .position(|q| q.uid == uid && !q.tombstoned)
-        else {
+        let Some(i) = self.quests.iter().position(|q| q.uid == uid && !q.tombstoned) else {
             return Err("gone".into());
         };
         let Some(shelved_at) = self.quests[i].shelved_at else {
@@ -853,25 +708,16 @@ impl Machine {
         q.holders_heard = old.holders_heard;
         q.sent_by = old.sent_by;
         for name in &sites {
-            let has_site = q
-                .resource(name)
-                .and_then(Resource::place)
-                .is_some_and(|p| p.site.is_some());
+            let has_site = q.resource(name).and_then(Resource::place).is_some_and(|p| p.site.is_some());
             if has_site && !q.site_links.iter().any(|l| l.place.name == *name) {
-                let symbol = q
-                    .resource(name)
-                    .map(|r| r.symbol.clone())
-                    .unwrap_or_default();
+                let symbol = q.resource(name).map(|r| r.symbol.clone()).unwrap_or_default();
                 let _ = q.create_site_link(&symbol);
             }
         }
         world.relink_quest_topics(uid);
         let mut returned = 0;
         for name in &carried {
-            let held = q
-                .resource(name)
-                .and_then(Resource::item)
-                .is_some_and(|it| it.data.is_some());
+            let held = q.resource(name).and_then(Resource::item).is_some_and(|it| it.data.is_some());
             if !held || world.keeps_quest_item(uid, name) {
                 continue;
             }
@@ -896,21 +742,16 @@ impl Machine {
         if quest_paid_out(q) {
             return Some("paid".into());
         }
-        if q.tasks
-            .iter()
-            .flat_map(|t| &t.actions)
-            .any(|a| a.is_complete && matches!(a.kind, Kind::StartQuest(_)))
-        {
+        if q.tasks.iter().flat_map(|t| &t.actions).any(|a| a.is_complete && matches!(a.kind, Kind::StartQuest(_))) {
             return Some("started".into());
         }
-        for parent in self
-            .quests
-            .iter()
-            .filter(|p| p.uid != uid && !p.complete && !p.tombstoned)
-        {
-            if parent.tasks.iter().flat_map(|t| &t.actions).any(|a| {
-                !a.is_complete && matches!(&a.kind, Kind::RunQuest(r) if r.quest_uid == Some(uid))
-            }) {
+        for parent in self.quests.iter().filter(|p| p.uid != uid && !p.complete && !p.tombstoned) {
+            if parent
+                .tasks
+                .iter()
+                .flat_map(|t| &t.actions)
+                .any(|a| !a.is_complete && matches!(&a.kind, Kind::RunQuest(r) if r.quest_uid == Some(uid)))
+            {
                 return Some("child".into());
             }
         }
@@ -948,20 +789,15 @@ impl Machine {
             return Err("unparsed".into());
         };
         if let Some(old) = old_ql {
-            fresh.ql = Some(self.questlines_stamp(&fresh, world).unwrap_or(
-                crate::questlines::state::QlState {
-                    tier: old.tier,
-                    ..Default::default()
-                },
-            ));
+            fresh.ql = Some(
+                self.questlines_stamp(&fresh, world)
+                    .unwrap_or(crate::questlines::state::QlState { tier: old.tier, ..Default::default() }),
+            );
         }
         if let Some(old) = self.quest(uid) {
             for r in &old.resources {
                 if r.item().is_some_and(|i| i.gold_paid) {
-                    if let Some(it) = fresh
-                        .resource_mut(&r.symbol.name)
-                        .and_then(Resource::item_mut)
-                    {
+                    if let Some(it) = fresh.resource_mut(&r.symbol.name).and_then(Resource::item_mut) {
                         it.gold_paid = true;
                     }
                 }
@@ -971,9 +807,7 @@ impl Machine {
             self.shared_names.retain(|n| *n != name);
         }
         self.remove_quest(uid, world);
-        let new_uid = self
-            .start(fresh, world)
-            .map_err(|_| Refusal::from("failed"))?;
+        let new_uid = self.start(fresh, world).map_err(|_| Refusal::from("failed"))?;
         world.force_topic_lists_update();
         Ok(new_uid)
     }
@@ -981,13 +815,8 @@ impl Machine {
     // ---- the main story taken up again ----
 
     fn live_named(&self, n: &str) -> bool {
-        self.quests
-            .iter()
-            .any(|q| !q.tombstoned && q.name.eq_ignore_ascii_case(n))
-            || self
-                .to_invoke
-                .iter()
-                .any(|q| q.name.eq_ignore_ascii_case(n))
+        self.quests.iter().any(|q| !q.tombstoned && q.name.eq_ignore_ascii_case(n))
+            || self.to_invoke.iter().any(|q| q.name.eq_ignore_ascii_case(n))
     }
 
     /// `storyAgainRefusal`: why a failed step of the main story may not be started again, or `None`.
@@ -1012,11 +841,7 @@ impl Machine {
         let Some(own) = shape_of(&name, world) else {
             return Some("unparsed".into());
         };
-        fn needs(
-            n: &str,
-            seen: &mut Vec<String>,
-            shape_of: &mut dyn FnMut(&str) -> Option<StoryShape>,
-        ) -> bool {
+        fn needs(n: &str, seen: &mut Vec<String>, shape_of: &mut dyn FnMut(&str) -> Option<StoryShape>) -> bool {
             let Some(sh) = shape_of(n) else { return false };
             if seen.iter().any(|s| s == n) {
                 return false;
@@ -1042,8 +867,7 @@ impl Machine {
                 return true;
             }
             let next = shape_of(n).map(|s| s.next).unwrap_or_default();
-            next.iter()
-                .any(|x| needs(x, &mut Vec::new(), shape_of) && began(m, x, seen, shape_of))
+            next.iter().any(|x| needs(x, &mut Vec::new(), shape_of) && began(m, x, seen, shape_of))
         }
         let next: Vec<String> = own
             .next
@@ -1056,8 +880,7 @@ impl Machine {
         let carried = if next.is_empty() {
             own.sets.iter().any(set)
         } else {
-            next.iter()
-                .any(|n| began(self, n, &mut Vec::new(), &mut lookup))
+            next.iter().any(|n| began(self, n, &mut Vec::new(), &mut lookup))
         };
         if carried || own.replays.iter().any(set) {
             return Some("carried".into());
@@ -1067,11 +890,7 @@ impl Machine {
 
     /// `storyAgainQuests`: the ended steps that may be started again, oldest first.
     pub fn story_again_quests(&self, world: &mut dyn World) -> Vec<String> {
-        self.story_ended
-            .iter()
-            .filter(|n| self.story_again_refusal(n, world).is_none())
-            .cloned()
-            .collect()
+        self.story_ended.iter().filter(|n| self.story_again_refusal(n, world).is_none()).cloned().collect()
     }
 
     /// `startStoryAgain`: the failed step started again, running now. Answers its uid.
@@ -1079,9 +898,7 @@ impl Machine {
         if let Some(why) = self.story_again_refusal(name, world) {
             return Err(why);
         }
-        let uid = self
-            .start_by_name(&name.to_uppercase(), 0, world)
-            .ok_or_else(|| Refusal::from("unparsed"))?;
+        let uid = self.start_by_name(&name.to_uppercase(), 0, world).ok_or_else(|| Refusal::from("unparsed"))?;
         world.force_topic_lists_update();
         Ok(uid)
     }
@@ -1098,11 +915,7 @@ impl Machine {
                 continue;
             }
             push_once(&mut self.story_started, &n);
-            if !self
-                .quests
-                .iter()
-                .any(|q| q.name.eq_ignore_ascii_case(&n) && !q.tombstoned)
-            {
+            if !self.quests.iter().any(|q| q.name.eq_ignore_ascii_case(&n) && !q.tombstoned) {
                 push_once(&mut self.story_ended, &n);
             }
         }
@@ -1117,11 +930,7 @@ impl Machine {
         }
         let mut n = 0;
         for q in self.quests.iter_mut().filter(|q| !q.complete) {
-            for site in q
-                .resources
-                .iter_mut()
-                .filter_map(|r| r.place_mut()?.site.as_mut())
-            {
+            for site in q.resources.iter_mut().filter_map(|r| r.place_mut()?.site.as_mut()) {
                 if site.site_type == crate::bind::SITE_BUILDING
                     && site.map_id == map_id
                     && site.building_key == building_key
