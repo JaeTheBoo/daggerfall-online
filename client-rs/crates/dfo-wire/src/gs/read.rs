@@ -2,9 +2,8 @@
 //! null (false). The names are the JS's without `readGs`. `in` is the one whose output the Rust side keeps
 //! ([`super::up::read_input_batch`]): the server replays it.
 //!
-//! Two laws stay the JS's: a claim's room word past its `k` and `bq` (roomLoot.js validRoomWord, the item law under
-//! it) and a loot or kit frame's pieces (loot.js validLootList, wire.js validLookItem), which the client filters and
-//! never refuses a frame over. See `conformance/gs.fixture.mjs` FOREIGN.
+//! The item law stays the JS's: a claim's room word asks an [`super::room::ItemLaw`] of each piece, and a loot or kit
+//! frame's pieces (loot.js validLootList, wire.js validLookItem) are the client's to filter, never a frame refused.
 
 use super::js::*;
 use super::other::*;
@@ -734,27 +733,20 @@ pub(crate) fn loot_key(v: V) -> bool {
     ["loot", "corpse", "enc"].contains(&kind)
         && (n == "0" || (digits(n, 1, 5) && !n.starts_with('0')))
 }
-/// roomLoot.js `validRoomId`: `/^[A-Za-z0-9_.:-]{3,80}$/`.
-fn room_id(v: V) -> bool {
-    string(v).is_some_and(|s| {
-        run_of(s, 3, 80, |c| {
-            c.is_ascii_alphanumeric() || "_.:-".contains(c)
-        })
-    })
-}
+use super::room::room_id;
 /// `GS_SIGNATURE`: `/^[0-9a-z]{1,16}$/`.
 fn signature(v: V) -> bool {
     string(v).is_some_and(|s| run_of(s, 1, 16, |c| c.is_ascii_digit() || c.is_ascii_lowercase()))
 }
-pub(crate) fn claim(f: &Value) -> bool {
+pub(crate) fn claim(f: &Value, law: &dyn super::room::ItemLaw) -> bool {
     let Some(rec) = get(f, "w").filter(|w| object_like(Some(w))) else {
         return false;
     };
-    if !string(get(rec, "k")).is_some_and(|_| loot_key(get(rec, "k"))) {
+    if !string(get(rec, "k")).is_some_and(|_| loot_key(get(rec, "k")))
+        || !super::room::room_word(rec, law)
+    {
         return false;
     }
-    // shortcut: the rest of the word is roomLoot.js validRoomWord's (the item law under it), not ported; port it
-    // with the loot crate in phase 4
     let Some(bq) = get(rec, "bq") else {
         return true;
     };

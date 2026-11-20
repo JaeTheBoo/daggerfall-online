@@ -9,13 +9,16 @@
 //! - [`down`]: what the server sends ([`down::Down`]), and [`down::read_down`], the client's verdict.
 //! - [`pure`]: the pure functions both ends compute (a door's roll, a spell's key, a motor frame, a pick's frame).
 //! - [`js`]: JavaScript's tests on a value, which the readers are written in.
+//! - [`room`]: a claim's room word, its pieces held to an item law; [`grant`]: a stand's grant.
 //!
 //! The limits below carry the JS names; `tests/gs.rs` holds each to `conformance/fixtures/gs/constants.json`.
 
 pub mod down;
+pub mod grant;
 pub mod js;
 pub mod pure;
 mod read;
+pub mod room;
 pub mod up;
 
 /// The most frames one input batch carries; a batch goes up every 50 ms (gsWire.js `IN_FRAMES_MAX`).

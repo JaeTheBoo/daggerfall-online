@@ -1,0 +1,7 @@
+{
+ "{\"group\":\"Weapons\",\"name\":\"Broadsword\",\"templateIndex\":118,\"material\":8,\"flags\":0,\"value\":9216,\"minDamage\":2,\"maxDamage\":14,\"maxCondition\":11200,\"currentCondition\":11200}": "item",
+ "{\"group\":\"MensClothing\",\"templateIndex\":166,\"dye\":9,\"variant\":0,\"name\":\"Short Shirt\",\"value\":5,\"maxCondition\":100,\"currentCondition\":100}": "item",
+ "{}": "none",
+ "{\"group\":\"Weapons\",\"name\":\"Broadsword\",\"templateIndex\":118,\"material\":99,\"flags\":0,\"value\":9216,\"minDamage\":2,\"maxDamage\":14,\"maxCondition\":11200,\"currentCondition\":11200}": "refused",
+ "{\"group\":\"MensClothing\",\"templateIndex\":166,\"dye\":9,\"variant\":0,\"name\":\"Short Shirt\",\"value\":1000000000000,\"maxCondition\":100,\"currentCondition\":100}": "item"
+}

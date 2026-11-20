@@ -21,7 +21,7 @@
    "dir": "up",
    "sent": "src/scenes/gsShadowHost.js:208",
    "read": "game-server/src/seats.js:274",
-   "reader": "a list of at most ACT_RECORDS_MAX door and platform records",
+   "reader": "a list of at most ACT_RECORDS_MAX door and platform records, each read by actionSystem.js validActionRecord (case `records`)",
    "game_reached": true
   },
   {
@@ -125,7 +125,7 @@
    "dir": "up",
    "sent": "src/scenes/gsLedHost.js:218",
    "read": "game-server/src/seats.js:342",
-   "reader": "readGsStand; `gr`/`gi` read by standGrant.js readStandGrant, a bad grant is ignored",
+   "reader": "readGsStand; `gr`/`gi` read by standGrant.js readStandGrant (case `grant`), a bad grant is ignored",
    "game_reached": true
   },
   {
@@ -189,7 +189,7 @@
    "dir": "up",
    "sent": "src/scenes/gsBodyHost.js:109",
    "read": "game-server/src/seats.js:391",
-   "reader": "readGsClaim; `w` beyond `k` and `bq` is roomLoot.js validRoomWord",
+   "reader": "readGsClaim with roomLoot.js validRoomWord; each piece judged by the item law (items.json)",
    "game_reached": true
   },
   {
@@ -301,7 +301,7 @@
    "dir": "down",
    "sent": "game-server/src/shadow.js:219",
    "read": "src/scenes/gsShadowHost.js:331",
-   "reader": "door records, applied by the level's ActionSystem",
+   "reader": "door records, each read by actionSystem.js validActionRecord (case `records`)",
    "game_reached": true
   },
   {

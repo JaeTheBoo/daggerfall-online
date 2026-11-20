@@ -14,6 +14,26 @@ fn fixture(name: &str) -> Value {
     serde_json::from_str(&text).unwrap_or_else(|e| panic!("{path}: {e}"))
 }
 
+/// A case's direction: `down`, or `up` where the fixture leaves it out.
+fn dir(c: &Value) -> &str {
+    c["dir"].as_str().unwrap_or("up")
+}
+
+/// The JS item law's verdicts on the pieces the claims carry (`items.json`), by each piece's JSON text.
+struct JsItemLaw(serde_json::Map<String, Value>);
+
+impl gs::room::ItemLaw for JsItemLaw {
+    fn judge(&self, record: &Value) -> gs::room::ItemVerdict {
+        let text = serde_json::to_string(record).unwrap_or_default();
+        match self.0.get(&text).and_then(Value::as_str) {
+            Some("item") => gs::room::ItemVerdict::Item,
+            Some("refused") => gs::room::ItemVerdict::Refused,
+            Some("none") => gs::room::ItemVerdict::NotAnItem,
+            _ => panic!("items.json holds no verdict on {text}"),
+        }
+    }
+}
+
 fn cases() -> Vec<Value> {
     fixture("cases.json")
         .as_array()
@@ -25,17 +45,38 @@ fn cases() -> Vec<Value> {
 fn every_verdict_is_the_js_verdict() {
     let mut wrong = Vec::new();
     let all = cases();
+    let law = JsItemLaw(
+        fixture("items.json")
+            .as_object()
+            .cloned()
+            .unwrap_or_default(),
+    );
     for c in &all {
         let frame = &c["frame"];
-        let got = match c["dir"].as_str() {
-            Some("up") => Some(up::read_up(frame).is_ok()),
+        let got = match dir(c) {
+            "up" => Some(up::read_up_with(frame, &law).is_ok()),
             _ => down::read_down(frame),
         };
         if got != c["ok"].as_bool() {
-            wrong.push(format!(
-                "{} {} js {} rust {got:?}",
-                c["dir"], frame, c["ok"]
-            ));
+            wrong.push(format!("{} {} js {} rust {got:?}", dir(c), frame, c["ok"]));
+        }
+        // a stand's grant, read or ignored; each record of an act or a state, taken or passed over
+        if frame["t"] == "stand"
+            && dir(c) == "up"
+            && gs::grant::stand_grant(frame) != (c["grant"] == true)
+        {
+            wrong.push(format!("grant {frame} js {}", c["grant"] == true));
+        }
+        if let Some(js) = c["records"].as_array() {
+            let rust: Vec<Value> = frame["a"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|r| Value::Bool(up::act_record(r)))
+                .collect();
+            if &rust != js {
+                wrong.push(format!("records {frame} js {js:?} rust {rust:?}"));
+            }
         }
     }
     assert!(all.len() > 1000, "too few cases: {}", all.len());
@@ -53,7 +94,7 @@ fn every_sample_round_trips_through_its_type() {
     let mut wrong = Vec::new();
     for c in cases().iter().filter(|c| c["sample"] == true) {
         let frame = &c["frame"];
-        let back = if c["dir"] == "up" {
+        let back = if dir(c) == "up" {
             up::Up::from_value(frame).and_then(|f| serde_json::to_value(&f))
         } else {
             down::Down::from_value(frame).and_then(|f| serde_json::to_value(&f))
@@ -85,13 +126,7 @@ fn every_kind_has_a_sample_and_a_variant() {
     let sampled: BTreeSet<String> = cases()
         .iter()
         .filter(|c| c["sample"] == true)
-        .map(|c| {
-            format!(
-                "{}:{}",
-                c["dir"].as_str().unwrap_or(""),
-                c["frame"]["t"].as_str().unwrap_or("")
-            )
-        })
+        .map(|c| format!("{}:{}", dir(c), c["frame"]["t"].as_str().unwrap_or("")))
         .collect();
     assert_eq!(listed, sampled);
     assert!(kinds["kinds"]
@@ -268,6 +303,15 @@ fn the_constants_are_the_js_constants() {
         ("FRAME_BYTES_MAX", door::FRAME_BYTES_MAX as f64),
         ("HELLO_DEADLINE_MS", f64::from(door::HELLO_DEADLINE_MS)),
         ("RENOWN_FRAME_MAX", door::RENOWN_FRAME_MAX as f64),
+        ("ROOM_LEVEL_MAX", gs::room::ROOM_LEVEL_MAX),
+        ("ROOM_BASE_MAX", gs::room::ROOM_BASE_MAX),
+        ("ROOM_ANSWERS_KEPT", gs::room::ROOM_ANSWERS_KEPT as f64),
+        ("GRANT_CHAMPION_TRAITS", gs::grant::GRANT_CHAMPION_TRAITS),
+        ("WORLD_PIXEL_BOUND", gs::grant::WORLD_PIXEL_BOUND),
+        ("CHARACTER_LEVEL_MIN", gs::grant::CHARACTER_LEVEL_MIN),
+        ("CHARACTER_LEVEL_MAX", gs::grant::CHARACTER_LEVEL_MAX),
+        ("RENOWN_MAX", gs::grant::RENOWN_MAX),
+        ("ACTION_LOCK_MAX", up::ACTION_LOCK_MAX),
     ];
     for (k, v) in pairs {
         assert_eq!(n(k), *v, "{k}");
@@ -281,6 +325,16 @@ fn the_constants_are_the_js_constants() {
     assert_eq!(strs("GS_RIDERS"), GS_RIDERS);
     assert_eq!(strs("GS_WEAR_WHY"), laws::GS_WEAR_WHY);
     assert_eq!(strs("GS_REACHES"), laws::GS_REACHES);
+    assert_eq!(strs("ACTION_STATES"), up::ACTION_STATES);
+    let kinds: Vec<&str> = gs::grant::GRANT_KINDS.iter().map(|(k, _)| *k).collect();
+    let js_kinds: Vec<&str> = c["GRANT_KINDS"]
+        .as_object()
+        .map(|o| o.keys().map(String::as_str).collect())
+        .unwrap_or_default();
+    assert_eq!(js_kinds, kinds, "GRANT_KINDS in the JS order");
+    for (k, max) in gs::grant::GRANT_KINDS {
+        assert_eq!(c["GRANT_KINDS"][k].as_f64(), Some(max), "GRANT_KINDS {k}");
+    }
     assert_eq!(nums("PACE_STEPS"), other::PACE_STEPS);
     assert_eq!(nums("GS_VIT_ITEMS"), other::GS_VIT_ITEMS);
     assert_eq!(nums("DEED_TONES"), laws::DEED_TONES);

@@ -207,5 +207,38 @@
  "FRAME_BYTES_MAX": 16384,
  "HELLO_DEADLINE_MS": 5000,
  "RENOWN_HEAD": "{\"t\":\"renown\",",
- "RENOWN_FRAME_MAX": 1100
+ "RENOWN_FRAME_MAX": 1100,
+ "ROOM_LEVEL_MAX": 100,
+ "ROOM_BASE_MAX": 255,
+ "ROOM_ANSWERS_KEPT": 32,
+ "GRANT_KINDS": {
+  "enc": 4,
+  "camp": 8,
+  "band": 24,
+  "bounty": 8,
+  "loose": 12,
+  "site": 9,
+  "managed": 8,
+  "giant": 10,
+  "rev": 4,
+  "quest": 1,
+  "ally": 4,
+  "watch": 10,
+  "kept": 24,
+  "encr": 4,
+  "star": 24,
+  "delve": 12
+ },
+ "GRANT_CHAMPION_TRAITS": 5,
+ "WORLD_PIXEL_BOUND": 8192,
+ "CHARACTER_LEVEL_MIN": 1,
+ "CHARACTER_LEVEL_MAX": 1000,
+ "RENOWN_MAX": 50,
+ "ACTION_STATES": [
+  "start",
+  "forward",
+  "end",
+  "reverse"
+ ],
+ "ACTION_LOCK_MAX": 255
 }

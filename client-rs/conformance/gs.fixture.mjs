@@ -21,8 +21,15 @@ import { createGsRenownUp } from '../../src/net/gsRenownUp.js';
 import { whoIdOf, FOE_SEQ_MAX, FOE_LEVEL_MAX, FOE_TYPE_MAX, HIT_POISON_MIN, HIT_POISON_MAX, DUEL_TEMPLATE_MAX, MAX_LOOK_ITEMS } from '../../src/net/wire.js';
 import { DECLARE, DECLARES_PER_REPORT } from '../../src/net/wild/pvpVitals.js';
 import { NUMBER_BODY_PARTS } from '../../src/systems/armorMaterials.js';
-import { ROOM_CLAIMS_MAX } from '../../src/systems/roomLoot.js';
-import { LOOT_LIST_MAX, LOOT_STACK_MAX } from '../../src/systems/loot/loot.js';
+import { ROOM_CLAIMS_MAX, ROOM_LEVEL_MAX, ROOM_BASE_MAX, ROOM_ANSWERS_KEPT } from '../../src/systems/roomLoot.js';
+import { LOOT_LIST_MAX, LOOT_STACK_MAX, validLootList, createRandomWeapon, createRandomClothing } from '../../src/systems/loot/loot.js';
+import '../../src/systems/item/itemLaw.js';   // the item law registers itself with the wire, as the game's boot does
+import { mintCondition, setItemFields } from '../../src/systems/item/itemTemplates.js';
+import { readStandGrant } from '../../src/net/standGrant.js';
+import { GRANT_KINDS, GRANT_CHAMPION_TRAITS } from '../../src/net/grantLaw.js';
+import { WORLD_PIXEL_BOUND } from '../../src/net/wire.js';
+import { CHARACTER_LEVEL_MIN, CHARACTER_LEVEL_MAX, RENOWN_MAX } from '../../src/net/identityToken.js';
+import { validActionRecord, ACTION_STATES, ACTION_LOCK_MAX } from '../../src/world/actionSystem.js';
 import { CREATE_ITEM_ROWS } from '../../src/systems/createItemRows.js';
 import { PACE_STEPS } from '../../src/systems/travel/travelPace.js';
 import { JOURNEY_FOE_PACE } from '../../src/systems/travel/travelThreat.js';
@@ -52,7 +59,7 @@ mkdirSync(out, { recursive: true });
 const UP = [
   ['hello', 'src/scenes/gsShadowHost.js:267', 'game-server/src/gameServer.js:217', 'tok and room strings (gameServer.js); stats readStats, sheet readGsSheet'],
   ['in', 'src/scenes/gsShadowHost.js:411', 'game-server/src/seats.js:432', 'readInputBatch'],
-  ['act', 'src/scenes/gsShadowHost.js:208', 'game-server/src/seats.js:274', 'a list of at most ACT_RECORDS_MAX door and platform records'],
+  ['act', 'src/scenes/gsShadowHost.js:208', 'game-server/src/seats.js:274', 'a list of at most ACT_RECORDS_MAX door and platform records, each read by actionSystem.js validActionRecord (case `records`)'],
   ['id', 'src/scenes/gsShadowHost.js:379', 'game-server/src/seats.js:283', 'whoIdOf'],
   ['staff', 'src/scenes/gsShadowHost.js:192', 'game-server/src/seats.js:398', 'readGsStaff'],
   ['pick', 'src/net/gsWire.js:1163', 'game-server/src/seats.js:278', 'readGsPick (built by pickFrameOf)'],
@@ -65,7 +72,7 @@ const UP = [
   ['reflect', 'src/scenes/gsMagicHost.js:214', 'game-server/src/seats.js:324', 'readGsReflect'],
   ['shot', 'src/scenes/gsShots.js:68', 'game-server/src/seats.js:330', 'readGsShot (built by gsShotOf)'],
   ['rest', 'src/scenes/gsFoesHost.js:172', 'game-server/src/seats.js:336', 'readGsRest (roomEncounters.js readRestAsk)'],
-  ['stand', 'src/scenes/gsLedHost.js:218', 'game-server/src/seats.js:342', 'readGsStand; `gr`/`gi` read by standGrant.js readStandGrant, a bad grant is ignored'],
+  ['stand', 'src/scenes/gsLedHost.js:218', 'game-server/src/seats.js:342', 'readGsStand; `gr`/`gi` read by standGrant.js readStandGrant (case `grant`), a bad grant is ignored'],
   ['led', 'src/scenes/gsLedHost.js:518', 'game-server/src/seats.js:351', 'readGsLed (also gsToldHost.js:71)'],
   ['gone', 'src/scenes/gsLedHost.js:491', 'game-server/src/seats.js:357', 'readGsGone'],
   ['fate', 'src/scenes/gsLedHost.js:187', 'game-server/src/seats.js:363', 'readGsFate'],
@@ -73,7 +80,7 @@ const UP = [
   ['swing', 'src/scenes/gsMaulHost.js:50', 'game-server/src/seats.js:375', 'readGsSwing'],
   ['sneak', 'src/scenes/gsFoesHost.js:126', 'game-server/src/seats.js:381', 'no fields'],
   ['deed', 'src/systems/deedDoor.js:67', 'game-server/src/seats.js:386', 'gsDeedLaw.js readGsDeed (bs: gsBashLaw.js readGsBash)'],
-  ['claim', 'src/scenes/gsBodyHost.js:109', 'game-server/src/seats.js:391', 'readGsClaim; `w` beyond `k` and `bq` is roomLoot.js validRoomWord'],
+  ['claim', 'src/scenes/gsBodyHost.js:109', 'game-server/src/seats.js:391', 'readGsClaim with roomLoot.js validRoomWord; each piece judged by the item law (items.json)'],
   ['pull', 'src/scenes/gsStaffPull.js:16', 'game-server/src/seats.js:404', 'readGsPull'],
   ['mark', 'src/scenes/gsMarkTell.js:24', 'game-server/src/seats.js:411', 'no fields'],
   ['vit', 'src/scenes/gsVitalsHost.js:143', 'game-server/src/seats.js:412', 'readGsVit'],
@@ -89,7 +96,7 @@ const DOWN = [
   ['id', 'game-server/src/seats.js:215', 'src/scenes/gsShadowHost.js:326', 'read field by field'],
   ['flag', 'game-server/src/seats.js:109', 'src/scenes/gsShadowHost.js:323', 'logged only'],
   ['fix', 'game-server/src/shadow.js:262', 'src/scenes/gsShadowHost.js:330', 'readFix'],
-  ['state', 'game-server/src/shadow.js:219', 'src/scenes/gsShadowHost.js:331', 'door records, applied by the level\'s ActionSystem'],
+  ['state', 'game-server/src/shadow.js:219', 'src/scenes/gsShadowHost.js:331', 'door records, each read by actionSystem.js validActionRecord (case `records`)'],
   ['foes', 'game-server/src/rooms.js:134', 'src/scenes/gsShadowHost.js:299', '`data` is the relay wire\'s foes frame (src/net/wire.js), modelled by the relay crate'],
   ['stood', 'game-server/src/foes.js:829', 'src/scenes/gsShadowHost.js:304', 'gsLedHost.js stood'],
   ['loot', 'game-server/src/loot.js:107', 'src/scenes/gsShadowHost.js:305', 'readGsLoot; pieces are loot.js validLootList\'s'],
@@ -188,6 +195,9 @@ const constants = {
   GS_SHEET_SKILLS, GS_SHEET_MATERIAL_MAX, GS_ADDRESS_MAX, GS_REACHES, GS_PASS_FIELD, GS_PASS_MAX, GS_PASS_TTL_S, GS_PASS_RENEW_S, GS_PASS_ASK_MS,
   // the game server's door
   FRAME_BYTES_MAX, HELLO_DEADLINE_MS, RENOWN_HEAD, RENOWN_FRAME_MAX,
+  // a claim's room word, a stand's grant, an act's records
+  ROOM_LEVEL_MAX, ROOM_BASE_MAX, ROOM_ANSWERS_KEPT, GRANT_KINDS: Object.fromEntries(Object.entries(GRANT_KINDS).map(([k, v]) => [k, v.max])),
+  GRANT_CHAMPION_TRAITS, WORLD_PIXEL_BOUND, CHARACTER_LEVEL_MIN, CHARACTER_LEVEL_MAX, RENOWN_MAX, ACTION_STATES, ACTION_LOCK_MAX,
 };
 
 // ---------------------------------------------------------------- the readers, as the two ends dispatch them
@@ -252,6 +262,15 @@ const DOWN_READERS = {
 const ID = 'peerA1b2';
 const UID = '0123456789abcdef';
 const UID2 = 'fedcba9876543210';
+/** Samples whose mutants another sample's already cover: kept whole, to hold the fixture's size. */
+const SAMPLE_ONLY = new WeakSet();
+const sampleOnly = (frame) => { SAMPLE_ONLY.add(frame); return frame; };
+// Pieces as the game mints them (loot.js GenerateRandomLoot's own mint), from a seeded stream: what a room word carries.
+const rolls = ((seed) => () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; })(7);
+const SWORD = mintCondition(setItemFields(createRandomWeapon(20, rolls)));
+const SHIRT = mintCondition(setItemFields(createRandomClothing('male', rolls)));
+// A spawn grant as the relay signs it (grantLaw.js validGrant): three members, the first an elite, the second a champion.
+const GRANT = { g: 4, o: ID, q: 'cell:12:34', a: '', k: 'band', p: [-4100, 260], m: 2, l: 12, r: 0, n: 3, s: 99, e: 1, c: [-1, 2, -1], h: -1, x: 1758400000000, sg: 'A'.repeat(86) };
 const sword = { templateIndex: 120, material: 3, uid: UID };
 const swing = { machine: { state: 'StrikeDownLeft' }, techniqueBlow: null, offStrike: true };
 const technique = { machine: { state: 'StrikeUp' }, techniqueBlow: { id: 'whirlwind', use: {} } };
@@ -268,6 +287,7 @@ const upSamples = [
   { t: 'in', f: [W.encodeFrame(1 / 60, { forward: 1, run: true }, 1.5, -0.2), W.encodeFrame(0.3, { strafe: -1, jump: true, crouch: true }, 0, 0)], j: [1], p: [10.5, -2, 300.25], w: null, free: false, anchor: false },
   { t: 'in', f: [], j: [], p: [0, 0, 0], w: 1.5, free: true, anchor: true, a: 0.25, h: 1, n: 7, o: [1, 0, 0, 1] },
   { t: 'act', a: [{ key: 'act:1:2', state: 1 }] },
+  { t: 'act', a: [{ key: 'act:1:2', state: 'forward', t: 0.5 }, { key: 'act:1:3', state: 'end', t: 1, lock: 3, moveState: 'reverse', moveT: 0.25 }, { key: '', state: 'start', t: 0 }] },
   { t: 'id', id: ID, pass: 'body.sig' },
   { t: 'id', id: ID },
   { t: 'staff', k: 'heal' },
@@ -311,7 +331,9 @@ const upSamples = [
   { t: 'stand', n: 5, m: 30, p: [1, 2, 3], y: 0, g: 0, ld: 1, bt: 6, lv: 12 },
   { t: 'stand', n: 6, m: 30, p: [1, 2, 3], ld: 1, cy: 1 },
   { t: 'stand', n: 7, m: 30, p: [1, 2, 3], y: 0, g: 0, pc: 1, ld: 1, al: 1, lv: 8, q: 1 },
-  { t: 'stand', n: 8, m: 30, p: [1, 2, 3], y: 0, g: 0, ld: 1, z: 1, rv: { id: 'rev2', rk: 5, dr: 1 }, gr: { opaque: true }, gi: 0 },
+  { t: 'stand', n: 8, m: 30, p: [1, 2, 3], y: 0, g: 0, ld: 1, z: 1, rv: { id: 'rev2', rk: 5, dr: 1 } },
+  { t: 'stand', n: 10, m: 30, p: [1, 2, 3], z: 1, gr: GRANT, gi: 0 },
+  sampleOnly({ t: 'stand', n: 11, m: 30, p: [1, 2, 3], cp: 2, gr: { ...GRANT, k: 'delve', h: 1, l: 0, r: 7 }, gi: 1 }),
   { t: 'stand', n: 9, m: 30, p: [1, 2, 3], y: 0, g: 0, ld: 1, rv: { id: 'rev3', rk: 2, ad: 1, nm: 1 } },
   { t: 'led', f: [[1, 1, 2, 3, 0.5], [2, -1, 0, 4, 0]] },
   { t: 'gone', i: 3 },
@@ -333,6 +355,9 @@ const upSamples = [
   { t: 'deed', k: 'id', u: [UID, UID2], c: 9 },
   { t: 'claim', w: { k: 'loot:12', g: 1, lv: 3, tm: 0, h: 'abc', bq: [{ id: `${ID}:s1:1`, n: 1, tm: 0, bp: 2, bh: 'abc' }] } },
   { t: 'claim', w: { k: 'corpse:3', g: 2, lv: 3, n: 2, tm: 0, h: 'abc', q: [{ id: `${ID}:s1:2`, n: 1, tm: 0, p: 0 }] } },
+  { t: 'claim', w: { k: 'enc:7', g: 3, lv: 9, tm: 5, h: 'a1', b: [SWORD, SHIRT], x: [1], c: [[0, 2]], s: [SHIRT], si: [`${ID}:s2:1`],
+    q: [{ id: `${ID}:s2:2`, n: 1, sp: `${ID}:s2:1` }], a: [{ id: `${ID}:s2:3`, it: SWORD, tm: 2 }], y: [[`${ID}:s1:2`, 1]] } },
+  sampleOnly({ t: 'claim', w: { k: 'loot:0', g: 0, lv: 1, s: [SWORD, { ...SWORD, material: 99 }], a: [{ id: `${ID}:s2:4`, it: { ...SHIRT, value: 1e12 } }] } }),
   gsPullFrame({ id: ID }),
   gsPullFrame({ acct: 'acct-1' }),
   gsPullFrame({ name: 'Sir Someone' }),
@@ -348,7 +373,13 @@ const upSamples = [
   { t: 'rt', n: 17 },
 ];
 
-const upCaseOf = (frame) => ({ t: frame.t, ok: object(frame) && !!(UP_READERS[frame.t] ?? (() => true))(frame) });
+/** The records of an `act` or a `state` the reader takes (actionSystem.js validActionRecord): one verdict each. */
+const recordsOf = (frame) => (Array.isArray(frame?.a) ? { records: frame.a.map((r) => !!validActionRecord(r)) } : {});
+const upCaseOf = (frame) => ({
+  t: frame.t, ok: object(frame) && !!(UP_READERS[frame.t] ?? (() => true))(frame),
+  ...(frame?.t === 'stand' && readStandGrant(frame) ? { grant: true } : {}),
+  ...(frame?.t === 'act' ? recordsOf(frame) : {}),
+});
 
 const downSamples = [
   { t: 'welcome', room: 'dungeon:12:345', id: ID, hz: 20, tick: 123, built: true, stats: { speed: 50, running: 30, swimming: 30 }, rt: 1, led: 1, enforce: true, foes: true, loot: 'dungeon:12:345', lb: 1, vt: 1 },
@@ -359,6 +390,7 @@ const downSamples = [
   { t: 'flag', why: 'ahead', metres: 2.5, shortS: 0.1, at: [1, 2, 3] },
   { t: 'fix', n: 3, p: [1.5, 0, -2], why: 'ahead' },
   { t: 'state', a: [{ key: 'act:1:2', state: 0 }] },
+  { t: 'state', a: [{ key: 'act:1:2', state: 'start', t: 0, moveState: 'end' }] },
   { t: 'foes', data: { o: W.GS_FOE_OWNER, s: 1, f: [] } },
   { t: 'stood', n: 1, i: 12 },
   { t: 'stood', n: 2, no: 1 },
@@ -403,18 +435,15 @@ const downSamples = [
 
 const downCaseOf = (frame) => {
   const reader = DOWN_READERS[frame.t];
-  return { t: frame.t, ok: reader ? !!(object(frame) && reader(frame)) : null };
+  return { t: frame.t, ok: reader ? !!(object(frame) && reader(frame)) : null, ...(frame?.t === 'state' ? recordsOf(frame) : {}) };
 };
 
 // ---------------------------------------------------------------- mutants
 
 /** Values a field is set to, the commonest ways a frame goes wrong at a bound. */
 const ODD = [null, 'x', -1, 0, 1, 1.5, 1e12, true, [], {}, 2 ** 32];
-/** The fields a mutant leaves alone: another law's (a claim's room word is roomLoot.js validRoomWord's, a stand's grant the relay's). */
-const FOREIGN = { claim: ['w.g', 'w.lv', 'w.n', 'w.tm', 'w.h', 'w.q', 'w.b', 'w.x', 'w.c', 'w.s', 'w.si', 'w.a', 'w.y'], stand: ['gr', 'gi'] };
 const clone = (v) => JSON.parse(JSON.stringify(v));
 function* mutants(frame) {
-  const skip = new Set(FOREIGN[frame.t] ?? []);
   const fields = (obj, path) => Object.keys(obj).filter((k) => !(path === '' && k === 't')).map((k) => (path ? `${path}.${k}` : k));
   const at = (obj, path) => path.split('.').reduce((o, k) => o?.[k], obj);
   const set = (obj, path, value) => {
@@ -427,7 +456,6 @@ function* mutants(frame) {
   const paths = [];
   const walk = (obj, path, depth) => {
     for (const p of fields(obj, path)) {
-      if (skip.has(p)) continue;
       paths.push(p);
       const v = at(frame, p);
       if (depth < 2 && v && typeof v === 'object') walk(v, p, depth + 1);
@@ -445,11 +473,12 @@ function* mutants(frame) {
     }
     if (typeof v === 'number') for (const d of [-1, 1]) yield set(clone(frame), p, v + d);
     // a string at its bounds: longer by digits (a key's number), and many times as long (a name's limit)
-    if (typeof v === 'string') for (const s of [`${v}000000`, v.repeat(20), v.toUpperCase()]) yield set(clone(frame), p, s);
+    // the string twenty times, or a long one to some 130 characters: past every bound a reader holds a string to
+  if (typeof v === 'string') for (const s of [`${v}000000`, v.repeat(Math.max(2, Math.min(20, Math.ceil(130 / (v.length || 1))))), v.toUpperCase()]) yield set(clone(frame), p, s);
   }
   // fields the frame leaves out, set to 1: an extra mark is the commonest way an ask goes wrong
   for (const extra of ['xs', 'sh', 'sp', 'rf', 'me', 'ab', 'z', 'al', 'cp', 'bt', 'rl', 'sb', 'hp', 'lv', 'sd', 'q', 'k', 'it', 'on', 'a', 'o', 'fo', 'at', 'bh', 'bk', 'sl', 'd', 'c', 'cm', 'cf', 'r', 'rn'])
-    if (!(extra in frame) && !skip.has(extra)) yield { ...clone(frame), [extra]: 1 };
+    if (!(extra in frame)) yield { ...clone(frame), [extra]: 1 };
 }
 
 const cases = [];
@@ -462,21 +491,71 @@ const push = (dir, raw, sample, judge) => {
   seen.add(key);
   const verdict = judge(frame);
   if (sample && verdict.ok === false) throw new Error(`a sample the JS refuses: ${key}`);
-  cases.push({ dir, sample, frame, ok: verdict.ok });
+  const { t: _t, ok, ...more } = verdict;
+  // `dir` is written only for a frame down, `sample` and `grant` only where true, to hold the fixture's size
+  cases.push({ ...(dir === 'down' ? { dir } : {}), ...(sample ? { sample } : {}), frame, ok, ...more });
 };
 for (const frame of upSamples) {
   push('up', frame, true, upCaseOf);
-  if (['sneak', 'mark', 'renown', 'rt'].includes(frame.t)) continue;
+  if (['sneak', 'mark', 'renown', 'rt'].includes(frame.t) || SAMPLE_ONLY.has(frame)) continue;
   for (const m of mutants(frame)) push('up', m, false, upCaseOf);
 }
+// Each bound the room word, the grant and an act's records hold, met on both sides: a mutant moves a field by one,
+// never a list's element or a string to its bound.
+const word = upSamples.find((f) => f.t === 'claim' && f.w.b).w;
+const granted = upSamples.find((f) => f.t === 'stand' && f.gr);
+const both = (lo, hi, at) => [at(lo), at(hi)];
+const edges = [
+  { x: [1, 1] }, ...both(ROOM_BASE_MAX - 1, ROOM_BASE_MAX, (i) => ({ x: [i] })), ...both(ROOM_BASE_MAX - 1, ROOM_BASE_MAX, (i) => ({ c: [[i, 1]] })),
+  ...both(LOOT_STACK_MAX, LOOT_STACK_MAX + 1, (n) => ({ c: [[0, n]] })), ...both(1, 0, (n) => ({ c: [[0, n]] })),
+  ...both(ROOM_BASE_MAX - 1, ROOM_BASE_MAX, (p) => ({ q: [{ id: 'abc', n: 1, p }] })), { q: [{ id: 'abc', n: 1, p: 0, sp: 'abc' }] }, { q: [{ id: 'abc', n: 1 }] },
+  ...both(ROOM_LEVEL_MAX, ROOM_LEVEL_MAX + 1, (lv) => ({ lv })), ...both(8, 9, (n) => ({ n })), { n: null }, { tm: null }, { g: -1 }, { g: 2 ** 53 },
+  ...both('a'.repeat(16), 'a'.repeat(17), (h) => ({ h })), { h: 'A' },
+  ...both(ROOM_ANSWERS_KEPT, ROOM_ANSWERS_KEPT + 1, (n) => ({ y: Array.from({ length: n }, (_, i) => [`abc${i}`, 0]) })),
+  ...both(ROOM_CLAIMS_MAX, ROOM_CLAIMS_MAX + 1, (n) => ({ q: Array.from({ length: n }, (_, i) => ({ id: `abc${i}`, n: 1, p: 0 })) })),
+  ...both(80, 81, (n) => ({ si: ['a'.repeat(n)] })), ...both(3, 2, (n) => ({ si: ['a'.repeat(n)] })), { s: [SHIRT, SHIRT], si: ['abc', 'abc'] },
+  { s: [SHIRT, SHIRT] }, { s: [SHIRT, SHIRT], si: ['abc'] }, { s: [{ ...SWORD, material: 99 }] }, { b: [{ ...SWORD, material: 99 }] },
+  { a: [{ id: 'abc', it: { ...SWORD, material: 99 } }] }, { a: [{ id: 'abc' }] }, { a: [{ id: 'abc', it: SWORD, tm: null }] },
+  ...both(LOOT_LIST_MAX, LOOT_LIST_MAX + 1, (n) => ({ b: Array.from({ length: n }, () => SHIRT) })),
+].map((w) => ({ t: 'claim', w: { ...word, ...w } }));
+const gr = granted.gr;
+for (const g of [
+  ...both(GRANT_CHAMPION_TRAITS - 1, GRANT_CHAMPION_TRAITS, (c) => ({ c: [-1, c, -1] })), { c: [-2, 2, -1] }, { c: [-1, 2] },
+  ...both(24, 25, (n) => ({ n, e: 0, c: Array(n).fill(-1), h: -1 })), ...both(2 ** 3 - 1, 2 ** 3, (e) => ({ e, c: [-1, -1, -1] })),
+  ...both(2, 3, (h) => ({ h })), { h: -2 }, ...both(0x7fffffff, 0x80000000, (g) => ({ g })), ...both(0xffffffff, 2 ** 32, (s) => ({ s })),
+  ...both(CHARACTER_LEVEL_MAX, CHARACTER_LEVEL_MAX + 1, (l) => ({ l })), ...both(RENOWN_MAX, RENOWN_MAX + 1, (r) => ({ r })),
+  ...both(WORLD_PIXEL_BOUND - 1, WORLD_PIXEL_BOUND, (x) => ({ p: [x, -x] })), { p: [1.5, 0] },
+  ...both('a'.repeat(40), 'a'.repeat(41), (o) => ({ o })), ...both('abcd', 'abc', (a) => ({ a })), { a: 'ab$d' },
+  ...both('a'.repeat(80), 'a'.repeat(81), (q) => ({ q })), { q: 'a/b' }, { q: 'a,b+c' },
+  ...both('A'.repeat(86), 'A'.repeat(85), (sg) => ({ sg })), { sg: `${'A'.repeat(85)}=` }, { k: 'toString' }, { k: 'encr', n: 5, e: 0, c: [-1, -1, -1, -1, -1] }, { m: -1 }, { x: 0 },
+]) edges.push({ ...granted, gr: { ...gr, ...g } });
+edges.push({ ...granted, gi: -1 }, { ...granted, gi: 1.5 }, { ...granted, gi: undefined });
+const record = { key: 'act:1:2', state: 'end', t: 1, lock: 0, moveState: 'start', moveT: 0 };
+edges.push({ t: 'act', a: [
+  record, { ...record, key: 'k'.repeat(128) }, { ...record, key: 'k'.repeat(129) }, { ...record, key: 'ü'.repeat(128) }, { ...record, lock: -1 }, { ...record, lock: ACTION_LOCK_MAX },
+  { ...record, lock: ACTION_LOCK_MAX + 1 }, { ...record, lock: 1.5 }, { ...record, lock: null }, { ...record, t: 1.0001 }, { ...record, t: -0.0001 }, { ...record, t: '1' },
+  { ...record, moveT: 1.5 }, { ...record, moveT: null }, { ...record, moveState: 'up' }, { ...record, state: 'START' }, [], null, 'x',
+] });
+for (const frame of edges) push('up', frame, false, upCaseOf);
 for (const frame of downSamples) {
   push('down', frame, true, downCaseOf);
   if (!DOWN_READERS[frame.t]) continue;
   for (const m of mutants(frame)) push('down', m, false, downCaseOf);
 }
 
+// The item law's verdict on every piece a claim's room word carries (loot.js validLootList([piece])), by the piece's
+// JSON text: the Rust reader asks it of the pieces, the law itself staying the JS's.
+const items = {};
+const lawOn = (it) => { if (it && typeof it === 'object' && !Array.isArray(it)) { const one = validLootList([it]); items[JSON.stringify(it)] = !one ? 'none' : one.length ? 'item' : 'refused'; } };
+for (const c of cases) {
+  const w = c.dir !== 'down' && c.frame.t === 'claim' ? c.frame.w : null;
+  if (!w || typeof w !== 'object') continue;
+  for (const k of ['b', 's']) if (Array.isArray(w[k])) w[k].forEach(lawOn);
+  if (Array.isArray(w.a)) for (const p of w.a) lawOn(p?.it);
+}
+
 // The batch the server replays: the reader's own output, for the Rust reader to match field for field.
-const batches = cases.filter((c) => c.dir === 'up' && c.frame.t === 'in' && c.ok).map((c) => ({ frame: c.frame, read: W.readInputBatch(c.frame) }));
+const batches = cases.filter((c) => c.dir !== 'down' && c.frame.t === 'in' && c.ok).map((c) => ({ frame: c.frame, read: W.readInputBatch(c.frame) }));
 
 // ---------------------------------------------------------------- the client's own pure functions
 
@@ -502,6 +581,7 @@ const writeLines = (name, list) => writeFileSync(join(out, name), `[\n${list.map
 write('kinds.json', kinds);
 write('constants.json', constants);
 writeLines('cases.json', cases);
+write('items.json', items);
 writeLines('batches.json', batches);
 write('vectors.json', vectors);
 console.log(`gs: ${kinds.kinds.length} kinds, ${cases.length} cases (${cases.filter((c) => c.sample).length} samples, ${cases.filter((c) => c.ok === false).length} refused)`);

@@ -6,7 +6,7 @@
 //! or none. The server's readers, not serde, decide what a frame is: a frame serde would take may still be refused.
 
 use super::door::{CLOSE_BAD_FRAME, CLOSE_BAD_HELLO};
-use super::js::{get, normalize};
+use super::js::{among_str, get, integer, js_len, normalize, nullish, num, string};
 use super::read;
 use super::{IN_DT_MAX, IN_FRAMES_MAX};
 use serde::{Deserialize, Serialize};
@@ -436,8 +436,14 @@ pub struct Refused {
 /// is read as the first frame of a socket is; a kind the server does not know is ignored, as it is.
 ///
 /// What is left to the server's state (a token's signature, a pass's seal, a renown order's, the build tag against
-/// the server's own, the records an `act` carries, a claim's room word past `k` and `bq`) is not judged here.
+/// the server's own, whether an `act` record's door is near) is not judged here. A claim's pieces are taken as items
+/// ([`super::room::TrustItems`]); [`read_up_with`] holds them to an item law.
 pub fn read_up(frame: &Value) -> Result<(), Refused> {
+    read_up_with(frame, &super::room::TrustItems)
+}
+
+/// [`read_up`], a claim's room word's pieces judged by `items`.
+pub fn read_up_with(frame: &Value, items: &dyn super::room::ItemLaw) -> Result<(), Refused> {
     let bad = |reason: &str| {
         Err(Refused {
             code: CLOSE_BAD_FRAME,
@@ -493,7 +499,7 @@ pub fn read_up(frame: &Value) -> Result<(), Refused> {
         "named" => read::named(frame),
         "swing" => read::swing(frame),
         "deed" => read::deed(frame),
-        "claim" => read::claim(frame),
+        "claim" => read::claim(frame, items),
         "staff" => read::staff(frame),
         "pull" => read::pull(frame),
         "vit" => read::vit(frame),
@@ -506,6 +512,28 @@ pub fn read_up(frame: &Value) -> Result<(), Refused> {
     } else {
         bad(&format!("bad {t}"))
     }
+}
+
+/// actionSystem.js `ACTION_STATES`: a door's or a platform's states.
+pub const ACTION_STATES: [&str; 4] = ["start", "forward", "end", "reverse"];
+/// actionSystem.js `ACTION_LOCK_MAX`.
+pub const ACTION_LOCK_MAX: f64 = 255.0;
+
+/// actionSystem.js `validActionRecord`: whether one record of an `act` (or a `state`) is a door's or a platform's
+/// state the server reads. A record of no shape is passed over, never a refused frame.
+pub fn act_record(r: &Value) -> bool {
+    let g = |k: &str| get(r, k);
+    let unit = |v: Option<&Value>| num(v).is_some_and(|n| (0.0..=1.0).contains(&n));
+    r.is_object()
+        && string(g("key")).is_some_and(|k| !k.is_empty() && js_len(k) <= 128)
+        && among_str(g("state"), &ACTION_STATES)
+        && unit(g("t"))
+        && (nullish(g("lock"))
+            || (integer(g("lock"))
+                && num(g("lock")).is_some_and(|n| (0.0..=ACTION_LOCK_MAX).contains(&n))))
+        && (nullish(g("moveState"))
+            || (among_str(g("moveState"), &ACTION_STATES)
+                && (nullish(g("moveT")) || unit(g("moveT")))))
 }
 
 /// One motor update as the server replays it: `dt` cut to IN_DT_MAX, `forward` and `strafe` held to [-1, 1].
