@@ -106,7 +106,7 @@ impl HudArt {
         let mut one = |name: &str| -> Result<Art, String> {
             let bytes = read(name).ok_or_else(|| format!("{name} is missing"))?;
             let img = ImgFile::load(&bytes, name, Some(palette.clone())).map_err(|e| format!("{name}: {e}"))?;
-            let pic = img_rgba(&img).ok_or_else(|| format!("{name} has no picture"))?;
+            let pic = img_rgba(&img).filter(|p| p.width > 0 && p.height > 0).ok_or_else(|| format!("{name} has no picture"))?;
             let tex = ui.upload(gpu, pic.width, pic.height, &pic.rgba);
             Ok(Art { tex, w: pic.width as f64, h: pic.height as f64 })
         };
@@ -195,7 +195,8 @@ impl HudText {
     /// `HudText.add`: a blank row is not queued, and the same row said again at the back of the queue is not queued
     /// twice (alone, it only keeps its dwell). The grammar processor is the caller's (English is unchanged by it).
     pub fn add(&mut self, text: &str, delay: f64) {
-        if text.trim().is_empty() {
+        // JS String.trim also strips U+FEFF, which Rust's trim keeps
+        if text.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}').is_empty() {
             return;
         }
         let repeat = self.lines.last().is_some_and(|b| b == text);

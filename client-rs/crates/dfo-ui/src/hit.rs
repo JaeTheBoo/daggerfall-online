@@ -19,11 +19,11 @@ impl<T> Button<T> {
     }
 }
 
-/// The button under window pixel `(px, py)`: the LAST that contains it, as the one drawn on top wins. `None` outside
-/// the panel or over no button.
+/// The button under window pixel `(px, py)`: the FIRST that contains it, as the JS windows loop their buttons
+/// (messageBox.js, controlsWindow.js). `None` outside the panel or over no button.
 pub fn hit<T: Copy>(buttons: &[Button<T>], m: Metrics, px: f64, py: f64) -> Option<T> {
     let (x, y) = point_to_native(m, px, py)?;
-    buttons.iter().rev().find(|b| b.contains(x, y)).map(|b| b.id)
+    buttons.iter().find(|b| b.contains(x, y)).map(|b| b.id)
 }
 
 #[cfg(test)]
@@ -41,7 +41,8 @@ mod tests {
         assert_eq!(hit(&b, m, 20.0 + 30.0, 59.9), Some(1)); // just inside the bottom edge
         assert_eq!(hit(&b, m, 20.0 + 30.0, 60.0), None); // virtual y 20: the bottom edge is out
         assert_eq!(hit(&b, m, 20.0 + 90.0, 30.0), None); // virtual x 30: the right edge is out
-        assert_eq!(hit(&b, m, 20.0 + 80.0, 50.0), Some(2)); // the overlap: the later button wins
+        assert_eq!(hit(&b, m, 20.0 + 80.0, 50.0), Some(1)); // the overlap: the first button wins
+        assert_eq!(hit(&b, m, 20.0 + 96.0, 66.0), Some(2)); // virtual (32, 22): the second button alone
         assert_eq!(hit(&b, m, 10.0, 30.0), None); // in the letterbox
     }
 }

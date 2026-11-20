@@ -26,6 +26,16 @@ export const SAMPLES = [
   'The quick brown fox jumps over the lazy dog 0123456789',
 ];
 export const WRAP_WIDTHS = [1, 20, 60, 120, 320];
+/** After the clock steps: [label, action] pairs the Rust test replays in the same order. */
+export const POPUP_TAIL = [
+  ['alone', (t) => t.add('Alone', 0.5)],
+  ['alone again, longer', (t) => t.add('Alone', 3)],
+  ['tick 3.5', (t) => t.tick(3.5)],
+  ['added mid-slide', (t) => t.add('Second', 2.5)],
+  ['blank', (t) => t.add('  \t')],
+  ['tick 0.6', (t) => t.tick(0.6)],
+  ['tick 2', (t) => t.tick(2)],
+];
 export const CANVASES = [[320, 200], [640, 400], [800, 600], [1280, 720], [1920, 1080], [300, 150], [961, 541]];
 
 /** A renderer that records each quad: [tex, x, y, w, h, u0, v0, u1, v1, r, g, b, a]. */
@@ -61,7 +71,7 @@ function perFont(fnt) {
   const step = (what) => {
     const r = recorder();
     t.draw(r, { width: 960, height: 600 }, font);
-    hudText.push({ what, timer: t.timer, rows: t.lines.map((l) => l.text), quads: r.quads });
+    hudText.push({ what, timer: t.timer, next: t.nextPopDelay, rows: t.lines.map((l) => l.text), quads: r.quads });
   };
   for (let i = 0; i < 9; i++) t.add(`Message number ${i}`);
   t.add('Message number 8');
@@ -69,6 +79,11 @@ function perFont(fnt) {
   for (const dt of [0.5, 0.6, 0.3, 0.7, 1.4, 0.05, 2.5, 4]) {
     t.tick(dt);
     step(`tick ${dt}`);
+  }
+  // one row said twice keeps its dwell; a row said mid-slide raises the next pop's delay; a blank row is not queued
+  for (const [what, act] of POPUP_TAIL) {
+    act(t);
+    step(what);
   }
   return { fixedWidth: fnt.fixedWidth, fixedHeight: fnt.fixedHeight, draws, wraps, shadows, hudText };
 }

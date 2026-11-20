@@ -98,13 +98,25 @@ fn text_layout_matches_the_js() {
         }
         t.say("Message number 8");
         let steps = want["hudText"].as_array().unwrap();
+        assert_eq!(steps.len(), 16, "{name}: popup steps");
         let dts = [0.5, 0.6, 0.3, 0.7, 1.4, 0.05, 2.5, 4.0];
         for (k, step) in steps.iter().enumerate() {
-            if k > 0 {
-                t.tick(dts[k - 1]);
+            // the clock steps, then uitext.mjs's POPUP_TAIL in its order
+            match k {
+                0 => {}
+                1..=8 => t.tick(dts[k - 1]),
+                9 => t.add("Alone", 0.5),
+                10 => t.add("Alone", 3.0),
+                11 => t.tick(3.5),
+                12 => t.add("Second", 2.5),
+                13 => t.add("  \t", 1.0),
+                14 => t.tick(0.6),
+                15 => t.tick(2.0),
+                _ => panic!("a popup step the test does not replay: {}", step["what"]),
             }
             let ctx = format!("{name} popup {}", step["what"]);
             assert!(same(t.timer, f(&step["timer"])), "{ctx}: timer {} vs {}", t.timer, step["timer"]);
+            assert!(same(t.next_pop_delay, f(&step["next"])), "{ctx}: next pop delay");
             let rows: Vec<&str> = step["rows"].as_array().unwrap().iter().map(|l| l.as_str().unwrap()).collect();
             assert_eq!(t.lines, rows, "{ctx}");
             let mut q = Quads::new();

@@ -7,8 +7,8 @@
 //! `FixedWidth - 1` with no spacing, DFU's own asymmetry.
 //!
 //! Departures: the SDF arm (a UI pack's or a locale's TrueType face) is not ported, so every font draws its classic
-//! glyphs; `wrap_text` breaks at spaces only (the JS also breaks CJK runs between characters, which the classic
-//! glyphs fold to '?' anyway).
+//! glyphs; `wrap_text` breaks at spaces only (the JS also breaks CJK runs between characters, so a long CJK run
+//! wraps there and stays one word here).
 
 use dfo_assets::fnt::{FntFile, FNT_ASCII_START, FNT_GLYPH_COUNT, FNT_GLYPH_DIM, FNT_GLYPH_SPACING};
 

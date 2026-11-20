@@ -31,13 +31,14 @@ fn rgb(p: [u8; 4]) -> [u8; 3] {
 fn quads_draw_with_the_classic_art_law() {
     let Some(g) = gpu() else { return };
     let mut ui = UiRenderer::new(&g, dfo_render::OFFSCREEN_FORMAT);
-    // 2x1 texture: left texel transparent (cut out), right texel opaque red
-    let tex = ui.upload(&g, 2, 1, &[0, 255, 0, 0, 255, 0, 0, 255]);
+    // 2x2 texture, top row first: transparent (cut out), opaque red; bottom row: opaque grey 200, opaque grey 200
+    #[rustfmt::skip]
+    let tex = ui.upload(&g, 2, 2, &[0, 255, 0, 0, 255, 0, 0, 255, 200, 200, 200, 255, 200, 200, 200, 255]);
     let target = offscreen_target(&g, W, H);
     let view = target.create_view(&Default::default());
     let blue = wgpu::Color { r: 0.0, g: 0.0, b: 1.0, a: 1.0 };
     let quads = vec![
-        // textured over x 0..8: the left half is cut out (blue shows), the right half is red tinted by green 0.5
+        // textured over 0..8 square: top-left texel cut out (blue shows), top-right red, bottom row tinted grey
         Quad { tex: Some(tex), x: 0.0, y: 0.0, w: 8.0, h: 8.0, uv: FULL_UV, color: [1.0, 0.5, 1.0, 0.2] },
         // a solid white quad at half alpha over x 16..24: blends with the blue
         Quad { tex: None, x: 16.0, y: 0.0, w: 8.0, h: 8.0, uv: FULL_UV, color: [1.0, 1.0, 1.0, 0.5] },
@@ -48,7 +49,10 @@ fn quads_draw_with_the_classic_art_law() {
     let img = read_rgba(&g, &target);
     assert_eq!(rgb(px(&img, 1, 1)), [0, 0, 255], "cut-out texel");
     // the textured quad is opaque whatever the tint's alpha
-    assert_eq!(rgb(px(&img, 6, 1)), [255, 0, 0], "red texel: green tint has nothing to scale");
+    assert_eq!(rgb(px(&img, 6, 1)), [255, 0, 0], "red texel");
+    // the bottom row is the texture's second row (v down), tinted by (1, 0.5, 1)
+    let grey = px(&img, 2, 6);
+    assert!(grey[0] == 200 && grey[1].abs_diff(100) <= 1 && grey[2] == 200, "tinted grey: {grey:?}");
     let half = px(&img, 20, 4);
     assert!(half[0].abs_diff(128) <= 1 && half[1].abs_diff(128) <= 1 && half[2] == 255, "half white over blue: {half:?}");
     assert_eq!(rgb(px(&img, 28, 12)), [255, 255, 255], "bottom-right");
