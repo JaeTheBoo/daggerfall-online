@@ -64,3 +64,23 @@ fn quads_draw_with_the_classic_art_law() {
     ui.draw(&g, &view, W, H, &vec![], None);
     assert_eq!(rgb(px(&read_rgba(&g, &target), 28, 12)), [255, 255, 255], "Load keeps the frame");
 }
+
+#[test]
+fn the_soft_arm_blends_a_texel_under_half_alpha() {
+    let Some(g) = gpu() else { return };
+    let mut ui = UiRenderer::new(&g, dfo_render::OFFSCREEN_FORMAT);
+    // one white texel at alpha 64: the classic law cuts it, the soft arm blends it over the blue
+    let tex = ui.upload(&g, 1, 1, &[255, 255, 255, 64]);
+    let target = offscreen_target(&g, W, H);
+    let view = target.create_view(&Default::default());
+    let blue = wgpu::Color { r: 0.0, g: 0.0, b: 1.0, a: 1.0 };
+    let quads = vec![
+        Quad { tex: Some(tex), x: 0.0, y: 0.0, w: 8.0, h: 8.0, uv: FULL_UV, color: WHITE },
+        Quad { tex: Some(tex), x: 8.0, y: 0.0, w: 8.0, h: 8.0, uv: FULL_UV, color: WHITE }.soft(),
+    ];
+    ui.draw(&g, &view, W, H, &quads, Some(blue));
+    let img = read_rgba(&g, &target);
+    assert_eq!(rgb(px(&img, 2, 2)), [0, 0, 255], "classic: cut out");
+    let soft = px(&img, 12, 2);
+    assert!(soft[0].abs_diff(64) <= 2 && soft[2] == 255, "soft: a quarter white over blue: {soft:?}");
+}

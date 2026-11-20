@@ -150,8 +150,13 @@ impl UiRenderer {
             let at = |x: f64, y: f64, u: f32, v: f32| Vertex {
                 pos: [(x / w * 2.0 - 1.0) as f32, (1.0 - y / h * 2.0) as f32],
                 uv: [u, v],
-                color: q.color.map(|c| c as f32),
-                textured: if q.tex.is_some() { 1.0 } else { 0.0 },
+                color: q.color.map(|c| c.abs() as f32),
+                // a negative tint alpha marks the soft arm (Quad::soft)
+                textured: match (q.tex.is_some(), q.color[3] < 0.0) {
+                    (false, _) => 0.0,
+                    (true, false) => 1.0,
+                    (true, true) => 2.0,
+                },
             };
             let (x0, y0, x1, y1) = (q.x, q.y, q.x + q.w, q.y + q.h);
             let (a, b, c, d) = (at(x0, y0, u0, v0), at(x1, y0, u1, v0), at(x1, y1, u1, v1), at(x0, y1, u0, v1));
