@@ -2,6 +2,9 @@
 //! the collapse's and the fade's warnings, the hall's named snap, the cast-back's checkpoint and the way out of a
 //! telegraphed blow. The fight itself is the server's (dfo-events `super_dungeon`).
 
+pub mod sd_arena_read;
+pub mod sd_remnant;
+
 use dfo_events::gate::law::countdown_text;
 use dfo_events::super_dungeon::law::{is_sd_pub_owner, SD_COLLAPSE_MS, SD_PUB_SEATS};
 use dfo_worldrules::sd::steps::{Checkpoint, SD_CHECKPOINTS, SD_VOID_Y};
