@@ -62,15 +62,15 @@ jobs:
         run: rustup show active-toolchain || rustup toolchain install
       - name: Software Vulkan for the render tests
         run: sudo apt-get update -q && sudo apt-get install -y -q mesa-vulkan-drivers
-      - name: Cached Rust build
+      - name: Cached Rust crates
+        # target/ is not cached: restore-keys let it grow with every crate, and restoring it filled the runner's disk
         uses: actions/cache@v4
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            client-rs/target
-          key: client-rs-${{ runner.os }}-${{ hashFiles('client-rs/Cargo.lock') }}
-          restore-keys: client-rs-${{ runner.os }}-
+          key: client-rs-deps-${{ runner.os }}-${{ hashFiles('client-rs/Cargo.lock') }}
+          restore-keys: client-rs-deps-${{ runner.os }}-
       - name: Conformance fixtures match the JS
         working-directory: client-rs
         run: |
