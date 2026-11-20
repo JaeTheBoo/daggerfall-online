@@ -42,3 +42,9 @@ pub mod practice_pace;
 pub mod piece_book_shape;
 // realmSaveCodec.js (the part with no stream)
 pub mod save_codec;
+// leapLaw.js (the page's half)
+pub mod leap_law;
+// ownSeats.js (the page's half)
+pub mod own_seats;
+// proofBook.js (the page's half)
+pub mod proof_book;

@@ -18,3 +18,5 @@ pub mod raise_word;
 pub mod sea;
 // stepSay.js, with stepLaw.js's page half
 pub mod step_say;
+// boardLaw.js (the page's half)
+pub mod board_law;
