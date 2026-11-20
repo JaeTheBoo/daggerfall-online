@@ -16,4 +16,6 @@ pub mod shortcuts;
 pub mod shots;
 pub mod spellmaker;
 pub mod tavern;
+pub mod technique;
+pub mod walled;
 pub mod waypoint;
