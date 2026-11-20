@@ -15,6 +15,14 @@ dfo-motor = { path = "../dfo-motor" }
 dfo-actors = { path = "../dfo-actors" }
 # the skill soft cap (skillSoftcap.js effectiveSkill)
 dfo-sheet = { path = "../dfo-sheet" }
+# the wire's look rows and the game server's place codes
+dfo-wire = { path = "../dfo-wire" }
+# the private room key's reader (privateInterior.js privateInteriorOf)
+dfo-powers = { path = "../dfo-powers" }
+# a fallen's taken pieces as the page reads them back (wildDropLaw.js wildTookOf)
+dfo-arena = { path = "../dfo-arena" }
+# the private rooms' hashed names (privateInterior.js digest)
+sha2 = "0.10"
 
 [dev-dependencies]
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
