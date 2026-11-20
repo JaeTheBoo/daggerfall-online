@@ -80,7 +80,16 @@ pub fn draw_quest_tracker(
     draw_quest_tracker_at(out, frame, width, height, font, TRACKER_RECT[1])
 }
 
-/// [`draw_quest_tracker`] with its top at `y` (virtual pixels): under the popup rows, so it never covers them.
+/// The card's top in window pixels (the `.qtrack` style's `top: 92px`): fixed, whatever the popup rows show.
+pub const TRACKER_TOP_PX: f64 = 92.0;
+
+/// [`TRACKER_TOP_PX`] in virtual pixels for a `width` x `height` window, never above [`TRACKER_RECT`]'s top.
+pub fn tracker_top(width: f64, height: f64) -> f64 {
+    let m = native_metrics(width, height);
+    ((TRACKER_TOP_PX - m.oy) / m.s).max(TRACKER_RECT[1])
+}
+
+/// [`draw_quest_tracker`] with its top at `y` (virtual pixels).
 pub fn draw_quest_tracker_at(
     out: &mut Quads,
     frame: Option<&TrackerFrame>,
@@ -176,6 +185,14 @@ impl Notices {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_card_top_is_92_window_pixels() {
+        for (w, h) in [(1280.0, 720.0), (1920.0, 1080.0), (640.0, 400.0)] {
+            let m = native_metrics(w, h);
+            assert!((m.oy + tracker_top(w, h) * m.s - TRACKER_TOP_PX).abs() < 1e-9, "{w}x{h}");
+        }
+    }
 
     #[test]
     fn notices_time_out_and_cap() {

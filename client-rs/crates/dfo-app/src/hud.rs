@@ -12,7 +12,7 @@ use dfo_scene::build::read_arena2;
 use dfo_ui::gpu::UiRenderer;
 use dfo_ui::hud::{draw_hud, HudArt, HudState, HudText};
 use dfo_ui::native::native_metrics;
-use dfo_ui::quest::{draw_quest_tracker_at, Notices, TrackerFrame, TRACKER_RECT};
+use dfo_ui::quest::{draw_quest_tracker_at, tracker_top, Notices, TrackerFrame};
 use dfo_ui::text::{build_font_atlas, Font};
 use dfo_ui::Quads;
 
@@ -119,8 +119,7 @@ impl HudLayer {
         let mut quads = Quads::new();
         draw_hud(&mut quads, &self.art, &self.values, w, h);
         self.text.draw(&mut quads, w, h, &self.font);
-        // The card stands under the popup rows (the JS's card sits below them, at the compass's clearance).
-        let top = self.text.bottom(&self.font).map_or(TRACKER_RECT[1], |b| b.max(TRACKER_RECT[1]));
+        let top = tracker_top(w, h);
         let bottom = draw_quest_tracker_at(&mut quads, self.tracker.as_ref(), w, h, &self.font, top).unwrap_or(2.0);
         let m = native_metrics(w, h);
         self.herald.draw(&mut quads, m, &self.font, bottom + HERALD_GAP);

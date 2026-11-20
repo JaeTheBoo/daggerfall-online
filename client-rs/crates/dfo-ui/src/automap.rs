@@ -548,6 +548,17 @@ pub enum ViewMode {
     All,
 }
 
+impl ViewMode {
+    /// ActionSwitchToNextExteriorAutomapViewMode: Original, Extra, All, then Original again.
+    pub fn next(self) -> ViewMode {
+        match self {
+            ViewMode::Original => ViewMode::Extra,
+            ViewMode::Extra => ViewMode::All,
+            ViewMode::All => ViewMode::Original,
+        }
+    }
+}
+
 /// DFU's four default quarter colours (CLASSIC_ARGB), as RGBA.
 pub const CLASSIC_COLOURS: [[u8; 4]; 4] = [
     [0xc3, 0x7d, 0x45, 0xff], // temple

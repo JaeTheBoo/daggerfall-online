@@ -7,7 +7,7 @@ use dfo_assets::blocks::BlocksFile;
 use dfo_assets::maps::{world_climate_settings, MapsFile};
 use dfo_assets::woods::WoodsFile;
 use dfo_terrain::continent::{Continent, GroundWoods};
-use dfo_terrain::location::set_location_tiles;
+use dfo_terrain::location::{dry_puddles, set_location_tiles, set_location_tiles_with};
 use dfo_terrain::nature::{layout_nature, NatureFlat};
 use dfo_terrain::stream::{Frame, StreamState};
 use dfo_terrain::water::{water_mask_table, water_tiles};
@@ -151,6 +151,19 @@ fn matches_the_js_world() {
             (as_i32(&r["xMin"]), as_i32(&r["xMax"]), as_i32(&r["yMin"]), as_i32(&r["yMax"])),
             "{at}: rect"
         );
+        // The same blocks served as the port's own, under names BLOCKS.BSA does not hold, stamp the same.
+        let mut own_loc = loc.clone();
+        let mut own = std::collections::HashMap::new();
+        for (i, name) in own_loc.exterior.exterior_data.block_names.iter_mut().enumerate() {
+            let Some(index) = blocks.block_index(&blocks.check_name(name)) else { continue };
+            let Some(mut rmb) = blocks.block(index).unwrap().rmb_block else { continue };
+            dry_puddles(&mut rmb.fld_header.ground_data.ground_tiles);
+            *name = format!("OWN{i}.RMB");
+            own.insert(name.clone(), rmb);
+        }
+        let mut own_stamp = vec![0u8; 128 * 128];
+        assert_eq!(set_location_tiles_with(&own_loc, &blocks, Some(&own), &mut own_stamp), Some(rect), "{at}: own");
+        assert_eq!(own_stamp, stamp, "{at}: own stamp");
         let t = build_location_pixel(&ground, px, py, stamp, &rect).unwrap();
         assert_eq!(fnv_f32(&t.samples), want["samples"], "{at}: samples");
         assert_eq!(fnv(&t.tilemap), want["tilemap"], "{at}: tilemap");
