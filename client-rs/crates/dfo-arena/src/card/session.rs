@@ -177,6 +177,7 @@ pub fn regulars_for(
         .collect()
 }
 
+// CLIENT-DECIDES: the regulars' purses after an evening, kept in the save.
 /// `src/systems/card/cardTableSession.js` `regularsAfter`: the book after an evening at `key` on `day`.
 pub fn regulars_after(
     book: &RegularsBook,
@@ -336,6 +337,7 @@ pub struct ViewTableSeat {
 }
 
 /// `src/systems/card/cardTableSession.js` `CardTableSession`: the evening.
+// CLIENT-DECIDES: the shuffle, the patrons' play and every pot of an offline evening (the gold won off the regulars).
 pub struct CardTableSession<R: FnMut() -> u32> {
     pub seats: Vec<TableSeat>,
     pub stakes: Stakes,
@@ -579,6 +581,7 @@ impl<R: FnMut() -> u32> CardTableSession<R> {
         std::mem::take(&mut self.events)
     }
 
+    // CLIENT-DECIDES: the chips the player stands up with, which the host turns back into gold.
     /// `leave`: the player stands up - his hand folded out of turn - and takes these chips away.
     pub fn leave(&mut self, now: f64) -> i64 {
         let p = self.player_seat();

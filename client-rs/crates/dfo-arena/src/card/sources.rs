@@ -28,6 +28,7 @@ pub const PACK_SLOT_TIERS: [(&str, f64); 2] = [("common", 720.0), ("magic", 280.
 pub const PACK_TOP_TIERS: [(&str, f64); 4] =
     [("rare", 850.0), ("legendary", 130.0), ("aetheric", 15.0), ("artifact", 5.0)];
 
+// CLIENT-DECIDES: whether a slain foe drops its card (loot).
 /// `src/systems/card/cardSources.js` `foeCardRoll`: a foe's card at its death - ONE draw, the card's id when it lands.
 /// `entity` is the body's loose record (`mobileType`, the titles' flags).
 pub fn foe_card_roll(entity: &Value, rolls: &mut impl FnMut() -> f64) -> Option<&'static str> {
@@ -71,6 +72,7 @@ pub fn guild_name_of_faction(faction_id: i64, faction_parents: Option<&BTreeMap<
     ORDERS.iter().find(|o| o.1 == faction_id).map(|o| format!("Order:{}", o.0))
 }
 
+// CLIENT-DECIDES: whether a guild quest pays a card, and which (reward).
 /// `src/systems/card/cardSources.js` `guildCardRoll`: a guild quest's card - ONE draw for whether it pays, the best of
 /// its guild's cards the quester's `rank` reaches.
 pub fn guild_card_roll(
@@ -120,6 +122,7 @@ fn tier_of(table: &[(&'static str, f64)], r: f64) -> &'static str {
     table.last().map_or("common", |t| t.0)
 }
 
+// CLIENT-DECIDES: an opened pack's five cards where no realm home judges the opening (loot).
 /// `src/systems/card/cardSources.js` `rollPackCards`: a pack opened - five ids, two draws a card, the last rare or better.
 pub fn roll_pack_cards(rolls: &mut impl FnMut() -> f64) -> Vec<&'static str> {
     (0..CARD_PACK_SIZE)
