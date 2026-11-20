@@ -1,7 +1,8 @@
 # The Rust client (client-rs/): its rules must give the same answers as the JS in src/.
 # The conformance scripts run the real JS and rewrite the fixtures; a fixture that changes means the JS and the
 # committed answers differ, so the job fails on any diff. Then format, lints and the tests.
-# No game data here: fixtures built from ARENA2 are git-ignored and their tests skip.
+# Some fixtures read the freeware ARENA2 data: it is fetched (and cached) for the job, never committed, and the
+# fixtures built from it are git-ignored.
 name: client-rs
 
 on:
@@ -20,6 +21,7 @@ jobs:
     env:
       CARGO_INCREMENTAL: 0
       CARGO_TERM_COLOR: always
+      ARENA2_PATH: /home/runner/dfdata/arena2
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,6 +41,15 @@ jobs:
         run: npm ci
       - name: FIRST-VISIT pins
         run: node scripts/firstVisitPins.mjs
+      - name: Cached ARENA2
+        id: arena2
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/dfdata/arena2
+          key: arena2-v1
+      - name: Fetch ARENA2
+        if: steps.arena2.outputs.cache-hit != 'true'
+        run: sh tools/fetch-data.sh /home/runner/dfdata && rm -f /home/runner/dfdata/gamefiles.zip
       - name: Rust toolchain
         run: rustup toolchain install stable --profile minimal -c rustfmt,clippy && rustup default stable
       - name: Cached Rust build
