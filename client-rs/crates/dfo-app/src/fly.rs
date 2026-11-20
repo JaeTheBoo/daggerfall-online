@@ -5,8 +5,8 @@ use winit::keyboard::KeyCode;
 
 pub struct Fly {
     pub cam: Camera,
-    forward: f32,
-    right: f32,
+    /// W, S, D, A held.
+    held: [bool; 4],
     fast: bool,
 }
 
@@ -19,19 +19,17 @@ impl Fly {
     pub fn new(cam: Camera) -> Self {
         Fly {
             cam,
-            forward: 0.0,
-            right: 0.0,
+            held: [false; 4],
             fast: false,
         }
     }
 
     pub fn key(&mut self, code: KeyCode, down: bool) {
-        let v = if down { 1.0 } else { 0.0 };
         match code {
-            KeyCode::KeyW => self.forward = v,
-            KeyCode::KeyS => self.forward = -v,
-            KeyCode::KeyD => self.right = v,
-            KeyCode::KeyA => self.right = -v,
+            KeyCode::KeyW => self.held[0] = down,
+            KeyCode::KeyS => self.held[1] = down,
+            KeyCode::KeyD => self.held[2] = down,
+            KeyCode::KeyA => self.held[3] = down,
             KeyCode::ShiftLeft | KeyCode::ShiftRight => self.fast = down,
             _ => {}
         }
@@ -47,8 +45,13 @@ impl Fly {
         let s = dt * SPEED * if self.fast { 4.0 } else { 1.0 };
         let f = self.cam.forward();
         let r = self.cam.billboard_right();
+        let axis = |plus: bool, minus: bool| plus as i32 as f32 - minus as i32 as f32;
+        let (fw, rt) = (
+            axis(self.held[0], self.held[1]),
+            axis(self.held[2], self.held[3]),
+        );
         for i in 0..3 {
-            self.cam.eye[i] += (f[i] * self.forward + r[i] * self.right) * s;
+            self.cam.eye[i] += (f[i] * fw + r[i] * rt) * s;
         }
     }
 }
@@ -63,6 +66,11 @@ mod tests {
         fly.key(KeyCode::KeyW, true);
         fly.step(1.0);
         assert!((fly.cam.eye[2] - SPEED).abs() < 1e-5);
+        // Tapping S while W is held stops it only while S is down.
+        fly.key(KeyCode::KeyS, true);
+        fly.key(KeyCode::KeyS, false);
+        fly.step(1.0);
+        assert!((fly.cam.eye[2] - 2.0 * SPEED).abs() < 1e-5);
         fly.key(KeyCode::KeyW, false);
         fly.key(KeyCode::KeyD, true);
         fly.step(1.0);

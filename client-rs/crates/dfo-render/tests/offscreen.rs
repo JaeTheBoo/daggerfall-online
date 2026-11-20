@@ -1,5 +1,6 @@
 //! Offscreen frames on whatever adapter wgpu finds (lavapipe in a container: `apt-get install mesa-vulkan-drivers`),
-//! checked pixel by pixel. Without any adapter they skip, as the data tests skip without ARENA2.
+//! checked pixel by pixel. Without any adapter they skip, as the data tests skip without ARENA2, unless
+//! `DFO_REQUIRE_GPU` is set.
 
 use dfo_render::*;
 
@@ -9,6 +10,8 @@ const H: u32 = 64;
 fn gpu() -> Option<Gpu> {
     match Gpu::headless() {
         Ok(g) => Some(g),
+        // DFO_REQUIRE_GPU=1 (CI with lavapipe) makes a missing adapter a failure, not a skip.
+        Err(e) if std::env::var_os("DFO_REQUIRE_GPU").is_some() => panic!("{e}"),
         Err(e) => {
             eprintln!("skip: {e}");
             None
@@ -65,6 +68,12 @@ fn empty_frame_is_the_fallback_sky() {
         near(px(&img, W / 2, H / 2 - 1), [196, 205, 224], 2),
         "{:?}",
         px(&img, W / 2, H / 2 - 1)
+    );
+    // Partway up the strip: the sky pass's own colour, neither the clear nor the fill.
+    let mid = px(&img, W / 2, H / 2 - 20);
+    assert!(
+        !near(mid, [196, 205, 224], 8) && !near(mid, [86, 116, 170], 8),
+        "{mid:?}"
     );
     // Looking straight up, past the strip: the fill colour (86, 116, 170).
     let up = Camera {
@@ -344,4 +353,29 @@ fn a_bad_mesh_is_refused() {
         model: IDENTITY,
     };
     assert!(m.check().is_err());
+}
+
+#[test]
+fn readback_strips_the_row_padding() {
+    // 50 px is 200 bytes a row, padded to 256 in the copy.
+    let Some(g) = gpu() else { return };
+    let mut r = Renderer::new(&g, OFFSCREEN_FORMAT);
+    solid(RED, [255, 0, 0, 255], &mut r, &g);
+    r.load_scene(
+        &g,
+        &SceneData {
+            meshes: vec![wall(1.0, 0.0, 5.0, 0.8, RED)],
+            billboards: vec![],
+        },
+    )
+    .unwrap();
+    let (w, h) = (50u32, 50u32);
+    let img = r.render_to_rgba(&g, w, h, &Camera::new(1.0), &Lighting::default());
+    assert_eq!(img.len(), (w * h * 4) as usize);
+    let at = |x: u32, y: u32| {
+        let i = ((y * w + x) * 4) as usize;
+        [img[i], img[i + 1], img[i + 2], img[i + 3]]
+    };
+    assert!(near(at(37, 25), [255, 0, 0], 1), "right: {:?}", at(37, 25));
+    assert!(!near(at(12, 25), [255, 0, 0], 40), "left: {:?}", at(12, 25));
 }

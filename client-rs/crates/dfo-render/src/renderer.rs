@@ -402,7 +402,11 @@ impl Renderer {
     }
 
     /// The seam: replace everything drawn with `scene`. Textures stay; upload them with `add_texture`.
+    /// A bad mesh refuses the whole scene and keeps the last one on screen.
     pub fn load_scene(&mut self, gpu: &Gpu, scene: &SceneData) -> Result<(), String> {
+        for m in &scene.meshes {
+            m.check()?;
+        }
         self.meshes.clear();
         self.batches.clear();
         for m in &scene.meshes {
