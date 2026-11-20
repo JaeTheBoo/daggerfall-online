@@ -54,7 +54,10 @@ pub fn boat_compass_points(
         .filter(|(i, b)| Some(*i) != current && crate::js::truthy(Some(b)))
         .filter_map(|(_, b)| boat_mark_at(b, translate, terrain_size))
         // a NaN distance is kept: the JS skips a boat only when it is under 12 m
-        .filter(|p| !(crate::js::jsmath::hypot2(p[0] - feet[0], p[1] - feet[2]) < BOAT_MARK_NEAR_M))
+        .filter(|p| {
+            let d = crate::js::jsmath::hypot2(p[0] - feet[0], p[1] - feet[2]);
+            d.is_nan() || d >= BOAT_MARK_NEAR_M
+        })
         .collect();
     (!pts.is_empty()).then_some(pts)
 }
