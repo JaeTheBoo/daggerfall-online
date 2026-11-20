@@ -137,7 +137,7 @@ pub fn large_of_byte(b: f64) -> f64 {
 }
 
 /// JS's `Math.round` for the values here (finite, never negative), stored into a Uint8Array (mod 256).
-fn round_u8(v: f64) -> u8 {
+pub(crate) fn round_u8(v: f64) -> u8 {
     ((v + 0.5).floor() as i64).rem_euclid(256) as u8
 }
 

@@ -10,10 +10,13 @@
 pub mod bench;
 pub mod carrack;
 pub mod carrack_art;
+pub mod carrack_rig;
 pub mod figurehead;
 pub mod figurehead_art;
 pub mod galleon;
 pub mod galleon_art;
 pub mod large_boat_art;
+pub mod large_boat_model;
+pub mod large_boat_rig;
 pub mod rig;
 pub mod ship_livery_art;

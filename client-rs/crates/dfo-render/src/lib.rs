@@ -3,6 +3,7 @@
 //!
 //! It draws what it is handed ([`SceneData`], textures by [`TexKey`]) from where the camera is; it decides nothing.
 
+pub mod aura_pixel;
 pub mod banner;
 pub mod bolts;
 pub mod camera;
@@ -22,6 +23,7 @@ pub mod graht_oak_art;
 pub mod grass_art;
 pub mod kill_fx;
 pub mod lab_grass;
+pub mod light_id;
 pub mod lights;
 pub mod meadow_art;
 pub mod movers;
@@ -39,6 +41,7 @@ pub mod vfx_gpu;
 pub mod water;
 pub mod wet;
 pub mod windfall_pass;
+pub mod window_apertures;
 
 pub use banner::Banner;
 pub use camera::Camera;

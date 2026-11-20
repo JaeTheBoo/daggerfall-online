@@ -125,14 +125,16 @@ impl Kernel {
         self.lhm[r + c * 9] as f64
     }
 
-    fn base(&self, x: f64, y: f64) -> f64 {
+    /// kernelTerms' `base`: the small heightmap's cubic term at (x, y), unscaled.
+    pub fn base(&self, x: f64, y: f64) -> f64 {
         let span = (HEIGHTMAP_DIMENSION - 1) as f64;
         let (fx, fy) = (x / span, y / span);
         let row = |c| cubic(self.shm(0, c), self.shm(1, c), self.shm(2, c), self.shm(3, c), fx);
         cubic(row(3), row(2), row(1), row(0), fy)
     }
 
-    fn noise(&self, x: f64, y: f64) -> f64 {
+    /// kernelTerms' `noise`: the large heightmap's cubic term at (x, y), unscaled.
+    pub fn noise(&self, x: f64, y: f64) -> f64 {
         let div = (HEIGHTMAP_DIMENSION - 1) as f64 / 3.0;
         let (ix, iy) = ((x / div).floor(), (y / div).floor());
         let fx = (x - ix * div) / div;

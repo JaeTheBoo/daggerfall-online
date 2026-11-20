@@ -5,6 +5,7 @@
 
 pub mod arch3d;
 pub mod arch3d_patch;
+pub mod atlas_served;
 pub mod baseimage;
 pub mod bc7;
 pub mod bio;
@@ -27,6 +28,7 @@ pub mod gfx;
 pub mod hmi;
 pub mod img;
 mod le;
+pub mod lz4;
 pub mod maps;
 pub mod pack_ahead;
 pub mod paint;
@@ -40,6 +42,7 @@ pub mod snd;
 pub mod spells;
 pub mod text_rsc;
 pub mod texture;
+pub mod unity_bundle;
 pub mod vid;
 pub mod woods;
 
