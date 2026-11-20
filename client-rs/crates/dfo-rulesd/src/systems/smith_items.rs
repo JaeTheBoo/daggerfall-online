@@ -2,10 +2,8 @@
 //! kit used (a quarter of the piece's condition, a field kit's 15%, never past its ceiling), the kit's answer, the
 //! field kit's loot roll, and what a craft says it made.
 //!
-//! Left out, waiting on JS no crate ports yet: the mint (`mintPiece`, `garmentItem`, `jewelItem`, `asMinted`,
-//! `pieceOfRecipe`), the temper and the Reforge (`temperItem`, `reforgeItem`) - they read `recipeLaw.js` RECIPES,
-//! `temperLaw.js`, `productRecord.js` and `masterLaw.js`. A found piece's mark (`foundMark.js` creditOwnMend) and the
-//! mend's told line are the host's (`credit`); an item's long name is dfo-items' (`name`).
+//! The mint, the temper and the Reforge with Essence are `systems::smith_mint`'s. A found piece's mark (`foundMark.js`
+//! creditOwnMend) and the mend's told line are the host's (`credit`); an item's long name is dfo-items' (`name`).
 
 use std::cmp::Ordering;
 
@@ -28,7 +26,8 @@ pub const KIT_CEILING_HIGH: f64 = 0.9;
 pub const KIT_HIGH_QUALITY: f64 = 3.0;
 pub const MASTERWORK: f64 = 4.0;
 pub const QUALITY_NAMES: [&str; 5] = ["Crude", "Standard", "Fine", "Superior", "Masterwork"];
-const METALS: [&str; 10] =
+/// DFU's metal names by material: a kit's word.
+pub const METALS: [&str; 10] =
     ["Iron", "Steel", "Silver", "Elven", "Dwarven", "Mithril", "Adamantium", "Ebony", "Orcish", "Daedric"];
 pub const FIELD_KIT_PILE_CHANCE: f64 = 6.0;
 pub const FIELD_KIT_ENEMY_CHANCE: f64 = 3.0;

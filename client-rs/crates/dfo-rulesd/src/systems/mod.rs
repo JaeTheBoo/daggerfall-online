@@ -23,3 +23,8 @@ pub mod thunderlock;
 pub mod topic_tree;
 pub mod town;
 pub mod wild;
+// reforge.js, enchantmentCatalogue.js's pickers, itemActs.js CRAFT_RULES
+pub mod enchant_catalogue;
+pub mod reforge;
+// smithItems.js mint and temper
+pub mod smith_mint;
