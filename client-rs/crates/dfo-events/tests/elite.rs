@@ -3,7 +3,7 @@
 mod common;
 use common::{check, f, num};
 
-use dfo_events::elite::{clock, floor, foes, frag, law, lords, pay, run, shape, span, spire, text, vestige};
+use dfo_events::elite::{clock, floor, foes, frag, law, link, lords, pay, run, shape, span, spire, text, vestige};
 use serde_json::{json, Map, Value};
 
 const MIN_CASES: usize = 3200;
@@ -867,6 +867,15 @@ fn run_case(name: &str, a: &[Value]) -> Value {
             ])
         }
         "clock.session" => clock_session(&nums(&a[0])),
+        "link.consts" => json!([link::EG_FALLS_KEPT, link::EG_SAYS_KEPT, link::EG_GONE_KEPT]),
+        "link.read" => {
+            let (s, sub, now) = (&a[0], a[1].as_str().unwrap(), f(&a[2]));
+            let (here, n) = link::eg_gather_of(s);
+            json!({
+                "held": link::eg_live_held(s), "count": link::eg_count_at(s, now), "member": link::eg_member_of(s, sub),
+                "run": link::eg_run_of_member(s, sub), "living": link::eg_living_count(s), "gather": {"here": here, "n": n},
+            })
+        }
         "frag.tables" => frag_tables(),
         "frag.parts" => {
             let hz = frag::Hazard::from_json(&a[0]);

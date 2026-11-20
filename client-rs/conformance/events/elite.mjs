@@ -18,6 +18,7 @@ import * as BO from '../../../src/net/eliteGates/egBodies.js';
 import * as RU from '../../../src/net/eliteGates/egRun.js';
 import * as BR from '../../../src/net/eliteGates/egBrain.js';
 import * as DU from '../../../src/net/eliteGates/egDurable.js';
+import * as LK from '../../../src/net/eliteGates/egLink.js';
 import * as AN from '../../../src/net/eliteGates/egAnnals.js';
 import * as EF from '../../../src/systems/eliteFoes.js';
 import * as SPL from '../../../src/systems/eliteGates/egSpoils.js';
@@ -398,5 +399,26 @@ for (const loc of [null, { hasDungeon: false }, { hasDungeon: true }, { hasDunge
 for (const db of [0, -6, 6, -4, 20]) add('spire.db', [db], MX.egDbGain(db));
 for (const [k, now, last] of [['lord', 0, 0], ['check', 0, 0], ['add', 1000, 0], ['add', 1500, 0], ['add', 5, -Infinity], ['wave', 9e9, 0]])
   add('spire.sting', [k, now, last], MX.egStingWanted(k, now, last));
+
+// ── egLink: the state's readers ──
+add('link.consts', [], [LK.EG_FALLS_KEPT, LK.EG_SAYS_KEPT, LK.EG_GONE_KEPT]);
+{
+  const bit = () => (rnd() < 0.6 ? 1 : 0);
+  const subs = ['a', 'b', 'c', 'd'];
+  for (let i = 0; i < 40; i++) {
+    const co = subs.slice(0, ri(0, 4)).map((sub, k) => {
+      const row = [sub, 'Name' + k, k + 1, bit(), 1 - bit(), bit(), bit(), bit(), ri(0, 3), bit(), bit()];
+      return rnd() < 0.2 ? row.slice(0, 8) : row;
+    });
+    const ms = co.filter(() => rnd() < 0.7).map((c) => [c[0], ri(0, 5), ri(0, 99), ri(0, 9), ri(0, 3), ['x'], [ri(0, 4)], ri(-1, 2), rnd() < 0.5 ? [1, 2] : 0]);
+    const s = { ...LK.EG_STATE_EMPTY, b: rnd() < 0.8 ? { id: 'r' + i } : null, co, ms, end: rnd() < 0.2 ? { why: 'x' } : null,
+      ca: [0, -5, 1000, 5000, NaN][ri(0, 4)], cl: [0, 60000, 120000, 3000][ri(0, 3)], wk: ri(0, 2) };
+    const sub = subs[ri(0, 4)] ?? 'z';
+    const now = [0, 1000, 4000, 9e9, NaN][ri(0, 4)];
+    const [gh, gn] = [LK.egGatherOf(s).here, LK.egGatherOf(s).n];
+    add('link.read', [s, sub, now], ({ held: LK.egLiveHeld(s), count: LK.egCountAt(s, now), member: LK.egMemberOf(s, sub),
+      run: LK.egRunOfMember(s, sub), living: LK.egLivingCount(s), gather: { here: gh, n: gn } }));
+  }
+}
 
 console.log('elite cases:', write('elite.json'));

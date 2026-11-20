@@ -11,6 +11,7 @@ pub mod floor;
 pub mod foes;
 pub mod frag;
 pub mod law;
+pub mod link;
 pub mod lords;
 pub mod pay;
 pub mod rng;
