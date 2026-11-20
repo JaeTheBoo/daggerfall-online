@@ -40,14 +40,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     shots.save(&format!("uia-rs-intro-leveling-{v}"), &q)?;
 
     let mut q = Quads::new();
-    let mut s = VirtueLevelUp::new(VirtueSheet {
-        level: 5,
-        stats: [50; 8],
-        bar: 0,
-        roll_up: 7,
-        purse: 12,
-        max_updatable: 3,
-    });
+    let mut s =
+        VirtueLevelUp::new(VirtueSheet { level: 5, stats: [50; 8], bar: 0, roll_up: 7, purse: 12, max_updatable: 3 });
     for a in ["plus", "plus", "down", "down", "confirm"] {
         s.input(&Rules, a);
     }

@@ -4,11 +4,14 @@
 //! Each screen draws with dfo-ui's kit, reads its state through a small struct or trait and answers a press as a
 //! request enum. Nothing here decides an outcome.
 
+pub mod front;
 pub mod intro_cue;
 pub mod intro_map;
 pub mod leveling;
 pub mod menu_pad;
+pub mod pack_pages;
 pub mod tamriel_tiles;
 pub mod tamriel_trace;
 pub mod title_flame;
+pub mod tutorial;
 pub mod virtue;
