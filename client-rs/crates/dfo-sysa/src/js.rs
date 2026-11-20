@@ -180,3 +180,76 @@ mod tests {
         assert!(number("1.").eq(&1.0));
     }
 }
+
+// Part b helpers
+
+/// mulberry32, the seeded draw the JS keeps in several homes (`bloodArt.js` `mulberry32`): numbers in [0, 1).
+pub fn mulberry32(seed: u32) -> impl FnMut() -> f64 {
+    let mut a = seed;
+    move || {
+        a = a.wrapping_add(0x6d2b_79f5);
+        let mut t = a;
+        t = (t ^ (t >> 15)).wrapping_mul(t | 1);
+        t ^= t.wrapping_add((t ^ (t >> 7)).wrapping_mul(t | 61));
+        f64::from(t ^ (t >> 14)) / 4_294_967_296.0
+    }
+}
+
+/// `blockHash.js` `hash32`: FNV-1a over 32-bit words, each step mixed.
+pub fn hash32(ns: &[u32]) -> u32 {
+    let mut h: u32 = 0x811c_9dc5;
+    for &n in ns {
+        h ^= n;
+        h = h.wrapping_mul(0x0100_0193);
+        h ^= h >> 15;
+        h = h.wrapping_mul(0x2c1b_3c6d);
+        h ^= h >> 12;
+    }
+    h
+}
+
+/// `n.toLocaleString('en-US')` for a finite number: thousands grouped, at most three decimals (halves away from zero).
+pub fn locale_en(n: f64) -> String {
+    if !n.is_finite() {
+        return num_str(n);
+    }
+    let scaled = (n.abs() * 1000.0).round() / 1000.0;
+    let whole = scaled.trunc();
+    let frac = format!("{:.3}", scaled - whole);
+    let frac = frac.trim_start_matches('0').trim_end_matches('0').trim_end_matches('.');
+    let digits = format!("{}", whole as u128);
+    let mut out = String::new();
+    for (i, c) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i) % 3 == 0 {
+            out.push(',');
+        }
+        out.push(c);
+    }
+    let sign = if n < 0.0 && (whole > 0.0 || !frac.is_empty()) { "-" } else { "" };
+    format!("{sign}{out}{frac}")
+}
+
+/// `Math.imul(a, b)`.
+pub fn imul(a: i32, b: i32) -> i32 {
+    a.wrapping_mul(b)
+}
+
+/// `Math.pow` and `**` as V8 answers them (fdlibm's e_pow, dfo-motor's port).
+pub fn pow(x: f64, y: f64) -> f64 {
+    dfo_motor::camera::pow(x, y)
+}
+
+#[cfg(test)]
+mod part_b_tests {
+    use super::*;
+
+    #[test]
+    fn part_b_helpers() {
+        assert_eq!(locale_en(12000.0), "12,000");
+        assert_eq!(locale_en(-1234567.5), "-1,234,567.5");
+        assert_eq!(locale_en(0.0), "0");
+        let mut r = mulberry32(1);
+        assert!((0.0..1.0).contains(&r()));
+        assert_eq!(hash32(&[]), 0x811c_9dc5);
+    }
+}

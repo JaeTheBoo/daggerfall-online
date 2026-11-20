@@ -11,6 +11,25 @@ pub mod js;
 
 // Part b: createItem.js .. heroThreat.js
 
+pub mod create_item_ask;
+pub mod cupboard_theft;
+pub mod door_roll;
+pub mod effect_broker;
+pub mod enhanced_sounds;
+pub mod facet_act;
+pub mod fletching;
+pub mod foe_reach;
+pub mod foe_title;
+pub mod gift_proofs;
+pub mod graphemes;
+pub mod gravestone_lore;
+pub mod gs_words;
+pub mod hand_wraps;
+pub mod harm_mark;
+pub mod heat_act;
+pub mod held_field_setters;
+pub mod held_waits;
+pub mod hero_threat;
 // --------------------------------------------------------------------------------------------------------------
 // --------------------------------------------------------------------------------------------------------------
 

@@ -769,9 +769,13 @@ dependencies = [
 name = "dfo-sysa"
 version = "0.1.0"
 dependencies = [
+ "dfo-items",
+ "dfo-loot",
  "dfo-motor",
+ "dfo-sea",
  "serde",
  "serde_json",
+ "unicode-segmentation",
 ]
 
 [[package]]

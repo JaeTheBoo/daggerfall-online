@@ -7,6 +7,12 @@ description = "Client rules of the remaining game systems (src/systems, list a):
 
 [dependencies]
 dfo-motor = { path = "../dfo-motor" }
+# part b: the item rules and their mints, the loot ladder, the crews
+dfo-items = { path = "../dfo-items" }
+dfo-loot = { path = "../dfo-loot" }
+dfo-sea = { path = "../dfo-sea" }
+# part b: graphemes.js reads grapheme clusters (UAX 29), as Intl.Segmenter does
+unicode-segmentation = "1"
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
