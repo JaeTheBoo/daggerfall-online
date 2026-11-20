@@ -769,8 +769,18 @@ dependencies = [
 name = "dfo-sysb"
 version = "0.1.0"
 dependencies = [
+ "dfo-arena",
+ "dfo-combat",
+ "dfo-events",
  "dfo-items",
+ "dfo-loot",
+ "dfo-magic",
  "dfo-motor",
+ "dfo-net",
+ "dfo-sheet",
+ "dfo-tail",
+ "dfo-travel",
+ "dfo-wire",
  "serde",
  "serde_json",
 ]
