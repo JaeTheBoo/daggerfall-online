@@ -138,26 +138,8 @@ impl ItemLine {
 /// `questWord()`.
 pub const QUEST_WORD: &str = "quest item";
 
-/// The JS's words in the FNT faces' ASCII: a middle dot, a times sign, a dash, a tick and the guillemets have no
-/// glyph there (they would draw as "?"), so each is drawn as its nearest ASCII.
-pub fn ascii(text: &str) -> String {
-    text.chars()
-        .map(|ch| match ch {
-            '\u{b7}' => '-',
-            '\u{d7}' => 'x',
-            '\u{2013}' | '\u{2014}' => '-',
-            '\u{2713}' => 'v',
-            '\u{2039}' => '<',
-            '\u{203a}' => '>',
-            '\u{2019}' | '\u{2018}' => '\'',
-            '\u{25c6}' | '\u{25c7}' | '\u{25c8}' => '*',
-            c => c,
-        })
-        .collect()
-}
-
 /// A built goods screen made drawable: a word that is only a diamond (`\u{25c6}` filled, `\u{25c7}` open) becomes a
-/// drawn diamond the size of its face, and every other word is folded to ASCII (`ascii`).
+/// drawn diamond the size of its face; the faces fold any other mark they lack when they draw.
 pub fn finish<R: Clone>(v: &View, s: Sheet<R>) -> Sheet<R> {
     use crate::sheet::Item;
     let mut out = Sheet::new();
@@ -172,9 +154,7 @@ pub fn finish<R: Clone>(v: &View, s: Sheet<R>) -> Sheet<R> {
                 };
                 diamond(&mut out, cx, y + v.measure.line_h(face) / 2.0 - 1.0, size, ink.color, text == "\u{25c6}");
             }
-            Item::Text { x, y, text, face, ink, align } => {
-                out.items.push(Item::Text { x, y, text: ascii(&text), face, ink, align })
-            }
+            Item::Text { x, y, text, face, ink, align } => out.items.push(Item::Text { x, y, text, face, ink, align }),
             other => out.items.push(other),
         }
     }

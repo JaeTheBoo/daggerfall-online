@@ -642,8 +642,10 @@ dependencies = [
  "dfo-assets",
  "dfo-mw",
  "dfo-render",
+ "dfo-scene",
  "dfo-ui",
  "png",
+ "serde",
  "serde_json",
 ]
 
@@ -653,7 +655,10 @@ version = "0.1.0"
 dependencies = [
  "dfo-intent",
  "dfo-mobiles",
+ "dfo-mw",
  "dfo-render",
+ "dfo-terrain",
+ "naga",
  "serde_json",
 ]
 
@@ -714,6 +719,7 @@ name = "dfo-mobiles"
 version = "0.1.0"
 dependencies = [
  "dfo-assets",
+ "dfo-mw",
  "dfo-render",
  "png",
  "serde",
@@ -843,6 +849,32 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-rulesc"
+version = "0.1.0"
+dependencies = [
+ "dfo-arena",
+ "dfo-assets",
+ "dfo-events",
+ "dfo-intent",
+ "dfo-items",
+ "dfo-loot",
+ "dfo-magic",
+ "dfo-motor",
+ "dfo-quest",
+ "dfo-realm",
+ "dfo-sea",
+ "dfo-seats",
+ "dfo-sheet",
+ "dfo-society",
+ "dfo-tail",
+ "dfo-trades",
+ "dfo-travel",
+ "dfo-worldrules",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-scene"
 version = "0.1.0"
 dependencies = [
@@ -851,6 +883,29 @@ dependencies = [
  "libm",
  "png",
  "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-scenerules"
+version = "0.1.0"
+dependencies = [
+ "dfo-actors",
+ "dfo-arena",
+ "dfo-combat",
+ "dfo-economy",
+ "dfo-events",
+ "dfo-items",
+ "dfo-loot",
+ "dfo-magic",
+ "dfo-motor",
+ "dfo-netrest",
+ "dfo-realm",
+ "dfo-society",
+ "dfo-sysa",
+ "dfo-sysb",
+ "dfo-travel",
+ "dfo-worldrules",
  "serde_json",
 ]
 
@@ -968,6 +1023,7 @@ dependencies = [
  "dfo-mw",
  "dfo-render",
  "libm",
+ "miniz_oxide 0.8.9",
  "png",
  "serde_json",
 ]
@@ -1019,6 +1075,7 @@ dependencies = [
 name = "dfo-ui-enhanced"
 version = "0.1.0"
 dependencies = [
+ "ab_glyph",
  "dfo-assets",
  "dfo-render",
  "dfo-ui",

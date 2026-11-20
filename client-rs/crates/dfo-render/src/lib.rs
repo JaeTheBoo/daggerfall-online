@@ -5,6 +5,7 @@
 
 pub mod banner;
 pub mod camera;
+pub mod dynamic_skies;
 pub mod fp_weapon;
 pub mod fx;
 pub mod gpu;

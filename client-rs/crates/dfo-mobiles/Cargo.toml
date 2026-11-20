@@ -7,6 +7,8 @@ description = "The mobile sprite pick: which TEXTURE record and frame a monster,
 
 [dependencies]
 dfo-assets = { path = "../dfo-assets" }
+# jsmath: V8's Math.sin, cos, exp, atan2 and hypot, for the body motion's bit-for-bit match with the JS.
+dfo-mw = { path = "../dfo-mw" }
 serde.workspace = true
 # float_roundtrip: the conformance fixture's sizes are exact JS doubles; the default parse can be one ulp off.
 serde_json = { workspace = true, features = ["float_roundtrip"] }

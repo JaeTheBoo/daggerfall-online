@@ -32,7 +32,7 @@ use dfo_ui::journal::{JournalIntent, JournalMode, JournalState, JournalToken, Qu
 use dfo_ui::levelup::{AttrRow, LevelUpIntent, LevelUpState, LevelUpWindow};
 use dfo_ui::menu::{PauseIntent, PauseState, PauseWindow, StartAction, StartWindow, TitleScreen};
 use dfo_ui::msgbox::BoxRow;
-use dfo_ui::native::{draw_backdrop, draw_img_crop, native_metrics, point_to_native, BLACK};
+use dfo_ui::native::{draw_backdrop, native_metrics, point_to_native, BLACK};
 use dfo_ui::paperdoll::slot_at;
 use dfo_ui::servicebox::{Answered, BoxAnswer, BoxKind, ServiceBox, ServiceBoxes};
 use dfo_ui::settings::{SettingsIntent, SettingsState, SettingsWindow, Widget};
@@ -780,17 +780,17 @@ impl InventoryState for Shows<'_> {
         self.art.doll
     }
     fn armor_labels(&self) -> Option<[i32; 7]> {
-        None
+        self.ctx.player.armour
     }
     fn accessory(&self, slot: usize) -> Option<Art> {
         worn_at(self.ctx.player, slot).and_then(|i| self.icon(i))
     }
     fn local_target(&self) -> (Option<Art>, String) {
-        let (carried, most) = self.ctx.player.encumbrance;
-        (self.art.container, format!("{carried}/{most}"))
+        (self.art.container, target_weight_text(carried_kg(self.ctx.player), self.ctx.player.encumbrance.1))
     }
+    /// The ground pile's picture, unlabelled: what a pack with nothing else open drops on (`CONTAINER_IMAGES.Ground`).
     fn remote_target(&self) -> (Option<Art>, String) {
-        (None, String::new())
+        (self.art.ground, String::new())
     }
     fn info_rows(&self) -> Option<Vec<String>> {
         let item = self.info.and_then(|id| self.ctx.player.items.iter().find(|i| i.id == id));
@@ -1786,19 +1786,8 @@ impl Screens {
                 h.draw(&mut q, &shows, fw, fh, font, Some(&art.boxes));
             }
             Window::Trade(t) => {
+                // TradeWindow draws no doll: its pane is the base picture's stone
                 t.draw(&mut q, &art.trade, &shows, fw, fh, font, Some(&art.boxes));
-                // The doll stands where the inventory's does, under the cost strip (TradeWindow draws no doll).
-                if let Some(tex) = art.doll {
-                    let (x, y, cut) = (DOLL_AT.0, DOLL_AT.1, dfo_ui::trade::COST_PANEL[3]);
-                    let doll = Art { tex, w: DOLL_W, h: DOLL_H };
-                    draw_img_crop(
-                        &mut q,
-                        doll,
-                        m,
-                        [0.0, cut, DOLL_W, DOLL_H - cut],
-                        [x, y + cut, DOLL_W, DOLL_H - cut],
-                    );
-                }
             }
             Window::Guild(g) => g.draw(&mut q, &shows, fw, fh, font),
             Window::Vendor(v) => v.draw(&mut q, &shows, fw, fh, font),
@@ -1810,10 +1799,20 @@ impl Screens {
     }
 }
 
-/// The inventory's doll place and size (native pixels), which the trade window shares.
-const DOLL_AT: (f64, f64) = (49.0, 13.0);
-const DOLL_W: f64 = 110.0;
-const DOLL_H: f64 = 184.0;
+/// What the player carries, kg: every item and the gold (a piece weighs 0.0025 kg, `carriedWeight`).
+pub fn carried_kg(p: &Player) -> f64 {
+    p.items.iter().map(|i| i.weight as f64).sum::<f64>() + p.gold.max(0) as f64 * 0.0025
+}
+
+/// `targetIconWeightText`: the weight to two places (whole when whole) over the most.
+fn target_weight_text(kg: f64, most: i32) -> String {
+    let kg = (kg * 100.0).round() / 100.0;
+    if kg.fract() == 0.0 {
+        format!("{kg:.0} / {most}")
+    } else {
+        format!("{kg:.2} / {most}")
+    }
+}
 
 /// The worn piece the doll's slot `slot` shows.
 fn worn_on_doll(p: &Player, slot: u32) -> Option<&Item> {

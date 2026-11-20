@@ -232,6 +232,20 @@ pub struct Item {
     /// How the paper doll draws it while worn; None for a piece with no layer (a ring, a potion).
     #[serde(default)]
     pub look: Option<Look>,
+    /// The item's own dye (`item.dye`, a DyeColors value), drawn on its icon when it has no look to carry it.
+    #[serde(default)]
+    pub dye: Option<u8>,
+    /// The enhanced pack's page (packPages.js `pageOf`, an index into PACK_PAGES: weapons .. misc); None: the
+    /// window derives it from `tab` and the look.
+    #[serde(default)]
+    pub page: Option<u8>,
+    /// `(currentCondition, maxCondition)`, for the condition word and the wear bar; None for a piece that shows
+    /// neither.
+    #[serde(default)]
+    pub condition: Option<(i32, i32)>,
+    /// A ware's price as the trader states it (the server prices; the window only shows it).
+    #[serde(default)]
+    pub price: Option<i64>,
 }
 
 /// One skill row of the character sheet.
@@ -323,6 +337,22 @@ pub struct Player {
     /// The circles the travel map draws: each held bounty's and each revenant lair heard of (bountyMapMark.js).
     #[serde(default)]
     pub map_marks: Vec<MapMark>,
+    /// The paper doll's seven armour numbers (head, right arm, left arm, chest, hands, legs, feet), as the classic
+    /// window labels them, and the overall figure the Enhanced doll's plate shows; None where the world sends none.
+    #[serde(default)]
+    pub armour: Option<[i32; 7]>,
+    #[serde(default)]
+    pub armour_figure: Option<f32>,
+    /// A container the player opened (a body, a chest, a pile): its loot window.
+    #[serde(default)]
+    pub loot: Option<Loot>,
+}
+
+/// An open container's side of the pack: its window title and what it holds.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Loot {
+    pub title: String,
+    pub items: Vec<Item>,
 }
 
 /// A circle on the travel map at a world pixel (`cx`, `cy`, its centre; `r` its radius in map pixels).
@@ -402,6 +432,9 @@ pub struct Trade {
     pub repair: Vec<String>,
     pub cost: i64,
     pub offer: Vec<String>,
+    /// The trader's own name for the window's title (`shopName`); None says "Shop".
+    #[serde(default)]
+    pub title: Option<String>,
 }
 
 /// A ware of the guild shop.

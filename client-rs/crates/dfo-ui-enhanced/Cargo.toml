@@ -7,6 +7,7 @@ description = "The Enhanced and Enhanced Plus skins: the stone-and-brass kit and
 
 [dependencies]
 dfo-ui = { path = "../dfo-ui" }
+ab_glyph = "0.2"
 
 [dev-dependencies]
 dfo-assets = { path = "../dfo-assets" }

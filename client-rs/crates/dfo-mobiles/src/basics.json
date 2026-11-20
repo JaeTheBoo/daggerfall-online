@@ -451,7 +451,8 @@
    0,
    0,
    0
-  ]
+  ],
+  "noShadow": true
  },
  "19": {
   "maleTexture": 274,
@@ -610,7 +611,8 @@
    0,
    0,
    0
-  ]
+  ],
+  "noShadow": true
  },
  "24": {
   "maleTexture": 279,
@@ -688,7 +690,8 @@
    1,
    3,
    3
-  ]
+  ],
+  "noShadow": true
  },
  "26": {
   "maleTexture": 281,
@@ -720,7 +723,8 @@
    1,
    3,
    3
-  ]
+  ],
+  "noShadow": true
  },
  "27": {
   "maleTexture": 282,
@@ -796,7 +800,8 @@
    1,
    5,
    5
-  ]
+  ],
+  "noShadow": true
  },
  "29": {
   "maleTexture": 284,
@@ -868,7 +873,8 @@
    1,
    5,
    5
-  ]
+  ],
+  "noShadow": true
  },
  "31": {
   "maleTexture": 286,
@@ -1016,7 +1022,8 @@
    2,
    3,
    4
-  ]
+  ],
+  "noShadow": true
  },
  "36": {
   "maleTexture": 291,
