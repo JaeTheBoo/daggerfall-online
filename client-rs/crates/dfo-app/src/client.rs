@@ -489,7 +489,13 @@ impl Client {
         if std::mem::take(&mut self.screens.overhauls) {
             self.panels.open(crate::panels::PanelId::Overhauls, skin, player);
         }
-        if !skin.is_enhanced() || self.panels.is_open() {
+        if !skin.is_enhanced() {
+            return;
+        }
+        // A classic screen the world opened while a twin was up (a talk over a shop) replaces that twin; the twin's
+        // world screen, if it still stands, comes back through `watch` when this one ends.
+        let busy = self.panels.shown().is_some_and(|id| id != crate::panels::PanelId::Enhanced);
+        if busy {
             return;
         }
         if let Some(twin) = self.screens.shown().filter(|s| crate::panels::enh::twin_of(*s)).and_then(EnhPanel::twin) {
@@ -539,7 +545,11 @@ impl Client {
         let Some(art) = self.screens.art.as_ref() else { return true };
         let ev = if down {
             let ch = crate::screens::typed(&name, self.panels.shift);
-            PEv::Key { code: &name, ch, own: !repeat && opens.is_some() && opens == self.panels.shown() }
+            // A twin closes on any classic screen key that has a twin, as the classic screen closes on its own.
+            let twin_key = self.panels.shown() == Some(crate::panels::PanelId::Enhanced)
+                && crate::screens::opener(&self.screens.bindings, code).is_some_and(crate::panels::enh::twin_of);
+            let own = !repeat && ((opens.is_some() && opens == self.panels.shown()) || twin_key);
+            PEv::Key { code: &name, ch, own }
         } else {
             PEv::KeyUp(&name)
         };
@@ -622,9 +632,17 @@ impl Client {
                 R::Crossbar(n) => self.input.push(crate::panels::ask_named("hotbar", "Crossbar", vec![n.to_string()])),
                 R::CrossbarSet(set) => self.panels.pads.crossbar_set = set,
                 R::Haptic(ms) => self.panels.pads.haptic(ms),
+                // shortcut: typed text reaches the DFO windows only; a classic screen's field gets none. Upgrade when
+                // Screens take typed characters.
                 R::Text(t) => {
                     for ch in t.chars() {
-                        let code = format!("Key{}", ch.to_ascii_uppercase());
+                        // The W3C code of the key that types `ch`; the window reads `ch` itself.
+                        let code = match ch {
+                            ' ' => "Space".to_string(),
+                            '0'..='9' => format!("Digit{ch}"),
+                            c if c.is_ascii_alphabetic() => format!("Key{}", c.to_ascii_uppercase()),
+                            _ => String::new(),
+                        };
                         let ev = PEv::Key { code: &code, ch: Some(ch), own: false };
                         if let Some(art) = self.screens.art.as_ref() {
                             let skin = self.skin();
@@ -966,6 +984,9 @@ mod tests {
         // The Inventory key opens the classic pack, which hands over to the enhanced one.
         c.key(K::F6, true, false);
         assert_eq!((c.screens.shown(), c.panels.shown()), (None, Some(PanelId::Enhanced)));
+        c.key(K::F6, true, false);
+        assert!(!c.covered(), "the pack's own key closes the twin");
+        c.key(K::F6, true, false);
         c.key(K::Escape, true, false);
         assert!(!c.covered(), "Escape closes the twin");
         // A talk the world opens is the enhanced talk until the world ends it; it does not open twice.

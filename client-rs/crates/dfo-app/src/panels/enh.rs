@@ -450,6 +450,25 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin) -> Result<Out, MenuReq
             return Ok(Out::Pref("UI/Skin", s.token().into()));
         }
         MenuRequest::SetPlusTheme(id) => return Ok(Out::Pref("UI/PlusTheme", id.into())),
+        // The settings rows are the player's own store, never the world's: the classic settings screen edits it.
+        // shortcut: the enhanced rows are not bound to the store, so a press opens the classic screen; upgrade when
+        // MenuData's settings are filled from and written to `Store`.
+        MenuRequest::CategoryCard
+        | MenuRequest::Filter(_)
+        | MenuRequest::Search
+        | MenuRequest::Pick(_)
+        | MenuRequest::SetSegment { .. }
+        | MenuRequest::Step { .. }
+        | MenuRequest::RowAct(_)
+        | MenuRequest::AllOff
+        | MenuRequest::Restore
+        | MenuRequest::ResetAll
+        | MenuRequest::RestoreTab
+        | MenuRequest::Controls(_)
+        | MenuRequest::UseLook { .. }
+        | MenuRequest::PlusCursor(_)
+        | MenuRequest::ItemHover(_)
+        | MenuRequest::Crossbar(_) => return Ok(Out::Classic(Screen::Settings)),
         r => return Err(r),
     }
     Ok(Out::None)
