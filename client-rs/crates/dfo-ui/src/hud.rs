@@ -142,20 +142,8 @@ pub fn draw_hud(out: &mut Quads, art: &HudArt, state: &dyn HudState, width: f64,
         x += HUD_BAR_STRIDE * s;
     }
 
-    let (box_, strip) = (art.compass_box, art.compass);
-    let (bw, bh) = (box_.w * s, box_.h * s);
-    let (bx, by) = (width - bw, height - bh);
-    let scroll = compass_scroll(state.heading01());
-    out.push(Quad {
-        tex: Some(strip.tex),
-        x: bx + COMPASS_BOX_OUTLINE * s,
-        y: by + COMPASS_BOX_OUTLINE * s,
-        w: bw - COMPASS_BOX_OUTLINE * 2.0 * s,
-        h: strip.h * s,
-        uv: [scroll / strip.w, 0.0, (scroll + COMPASS_BOX_INTERIOR) / strip.w, 1.0],
-        color: crate::WHITE,
-    });
-    out.push(Quad { tex: Some(box_.tex), x: bx, y: by, w: bw, h: bh, uv: crate::FULL_UV, color: crate::WHITE });
+    let (bw, bh) = (art.compass_box.w * s, art.compass_box.h * s);
+    draw_compass_strip(out, art.compass, art.compass_box, width - bw, height - bh, s, state.heading01());
 
     if !state.cursor_active() && state.crosshair_enabled() {
         let (cx, cy) = (width / 2.0, height / 2.0);
@@ -163,6 +151,22 @@ pub fn draw_hud(out: &mut Quads, art: &HudArt, state: &dyn HudState, width: f64,
         out.push(solid(cx - arm, cy - th / 2.0, arm * 2.0, th, CROSSHAIR_COLOR));
         out.push(solid(cx - th / 2.0, cy - arm, th, arm * 2.0, CROSSHAIR_COLOR));
     }
+}
+
+/// `drawCompassStrip`: the strip scrolled to `heading01` inside its box, the box's top-left at window `(x, y)`.
+pub fn draw_compass_strip(out: &mut Quads, strip: Art, box_: Art, x: f64, y: f64, s: f64, heading01: f64) {
+    let (bw, bh) = (box_.w * s, box_.h * s);
+    let scroll = compass_scroll(heading01);
+    out.push(Quad {
+        tex: Some(strip.tex),
+        x: x + COMPASS_BOX_OUTLINE * s,
+        y: y + COMPASS_BOX_OUTLINE * s,
+        w: bw - COMPASS_BOX_OUTLINE * 2.0 * s,
+        h: strip.h * s,
+        uv: [scroll / strip.w, 0.0, (scroll + COMPASS_BOX_INTERIOR) / strip.w, 1.0],
+        color: crate::WHITE,
+    });
+    out.push(Quad { tex: Some(box_.tex), x, y, w: bw, h: bh, uv: crate::FULL_UV, color: crate::WHITE });
 }
 
 pub const HUD_TEXT_POP_DELAY: f64 = 1.0;

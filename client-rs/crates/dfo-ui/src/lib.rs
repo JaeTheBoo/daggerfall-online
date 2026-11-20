@@ -4,21 +4,29 @@
 //! `renderer.drawScreenQuad`: [`text`] lays out classic bitmap-font strings, [`native`] maps DFU's 320x200 screen onto
 //! the window, [`hud`] builds the classic HUD from a [`hud::HudState`], and [`hit`] tests clicks against buttons.
 //! The classic screens ([`menu`], [`charsheet`], [`inventory`], [`talk`], with [`msgbox`]) read their state through
-//! traits and answer presses as intents for the caller.
+//! traits and answer presses as intents for the caller. The map and book screens ([`automap`], [`travelmap`] with
+//! [`finder`], [`journal`], [`spellbook`], [`book`]) do the same, and [`paperdoll`] composites the inventory's doll.
 //! [`gpu::UiRenderer`] then draws the list with wgpu over whatever the 3D renderer left in the target. It displays
 //! what it is handed and decides nothing.
 
+pub mod automap;
+pub mod book;
 pub mod charsheet;
+pub mod finder;
 pub mod gpu;
 pub mod hit;
 pub mod hud;
 pub mod image;
 pub mod inventory;
+pub mod journal;
 pub mod menu;
 pub mod msgbox;
 pub mod native;
+pub mod paperdoll;
+pub mod spellbook;
 pub mod talk;
 pub mod text;
+pub mod travelmap;
 
 /// A texture the [`gpu::UiRenderer`] holds, by upload order. `None` on a [`Quad`] is a solid colour.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -44,3 +52,17 @@ pub type Quads = Vec<Quad>;
 
 pub const WHITE: [f64; 4] = [1.0, 1.0, 1.0, 1.0];
 pub const FULL_UV: [f64; 4] = [0.0, 0.0, 1.0, 1.0];
+
+/// A quad cut to the window rect `clip` (`[x, y, w, h]`), its UVs cut with it; `None` when nothing is left. The
+/// stand-in for the JS renderer's `setScreenScissor` over a scrolled panel.
+pub fn clip_quad(q: Quad, clip: [f64; 4]) -> Option<Quad> {
+    let (x0, y0) = (q.x.max(clip[0]), q.y.max(clip[1]));
+    let (x1, y1) = ((q.x + q.w).min(clip[0] + clip[2]), (q.y + q.h).min(clip[1] + clip[3]));
+    if x1 <= x0 || y1 <= y0 {
+        return None;
+    }
+    let [u0, v0, u1, v1] = q.uv;
+    let u = |x: f64| u0 + (u1 - u0) * (x - q.x) / q.w;
+    let v = |y: f64| v0 + (v1 - v0) * (y - q.y) / q.h;
+    Some(Quad { x: x0, y: y0, w: x1 - x0, h: y1 - y0, uv: [u(x0), v(y0), u(x1), v(y1)], ..q })
+}
