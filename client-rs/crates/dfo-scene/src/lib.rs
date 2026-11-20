@@ -30,6 +30,7 @@ pub mod caravan;
 pub mod cards;
 pub mod climate;
 pub mod doors;
+pub mod dread;
 pub mod dungeon;
 pub mod dungeon_dress;
 pub mod elite;
