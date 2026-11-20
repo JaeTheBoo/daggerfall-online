@@ -116,7 +116,14 @@ impl Storage for FileStorage {
         let path = self.file(key);
         let seq = TEMP_SEQ.fetch_add(1, Ordering::Relaxed);
         let tmp = self.dir.join(format!(".tmp-{}-{seq}", std::process::id()));
-        let wrote = std::fs::write(&tmp, value).is_ok() && std::fs::rename(&tmp, &path).is_ok();
+        // synced before the rename: a crash after it must not leave an empty session file
+        let durable = || -> std::io::Result<()> {
+            use std::io::Write;
+            let mut f = std::fs::File::create(&tmp)?;
+            f.write_all(value.as_bytes())?;
+            f.sync_all()
+        };
+        let wrote = durable().is_ok() && std::fs::rename(&tmp, &path).is_ok();
         if !wrote {
             let _ = std::fs::remove_file(&tmp);
         }

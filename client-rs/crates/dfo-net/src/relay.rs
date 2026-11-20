@@ -1125,6 +1125,10 @@ impl RelaySession {
 
     /// A text frame came in on `sock`.
     pub fn on_message(&mut self, sock: SockId, data: &str, now: f64) {
+        // a frame from a socket already closed and pruned keeps no record
+        if !self.ear.contains_key(&sock) && self.room_of(sock).is_none() {
+            return;
+        }
         let e = self.ear_of(sock);
         e.heard = now;
         e.asked = None;

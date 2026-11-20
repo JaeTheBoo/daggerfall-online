@@ -1178,10 +1178,11 @@ impl RelaySession {
         };
         let units: Vec<u16> = text.encode_utf16().collect();
         let chunk = 12 * 1024;
-        let n = units.len().div_ceil(chunk);
+        let cuts = utf16_cuts(&units, chunk);
+        let n = cuts.len() - 1;
         let mut pieces = Vec::new();
         for i in 0..n {
-            let c = String::from_utf16_lossy(&units[i * chunk..((i + 1) * chunk).min(units.len())]);
+            let c = String::from_utf16_lossy(&units[cuts[i]..cuts[i + 1]]);
             let d = events::valid_raid_towns_in(&json!({"h": h, "n": n, "i": i, "c": c}));
             if d.is_null() {
                 return false;
@@ -1360,5 +1361,32 @@ impl RelaySession {
         self.ok("gp")
             && (rooms::is_world_room(&room) || rooms::is_cell_room(&room))
             && self.send(&json!({"t": "gp"}), now)
+    }
+}
+
+/// Where `units` is cut into pieces of at most `chunk`: never between a surrogate pair, which would turn into two
+/// replacement marks once each piece is a string of its own.
+fn utf16_cuts(units: &[u16], chunk: usize) -> Vec<usize> {
+    let mut cuts = vec![0usize];
+    while let Some(&at) = cuts.last().filter(|&&at| at < units.len()) {
+        let mut end = (at + chunk.max(2)).min(units.len());
+        if end < units.len() && (0xD800..0xDC00).contains(&units[end - 1]) {
+            end -= 1;
+        }
+        cuts.push(end);
+    }
+    cuts
+}
+
+#[cfg(test)]
+mod cut_tests {
+    use super::utf16_cuts;
+
+    #[test]
+    fn a_pair_is_never_cut() {
+        let u: Vec<u16> = "ab\u{1F600}cd".encode_utf16().collect();
+        assert_eq!(utf16_cuts(&u, 3), vec![0, 2, 5, 6]);
+        assert_eq!(utf16_cuts(&u, 2), vec![0, 2, 4, 6]);
+        assert_eq!(utf16_cuts(&[], 4), vec![0]);
     }
 }

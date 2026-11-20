@@ -63,7 +63,12 @@ pub enum Landing {
 pub fn landing(harm: &Value) -> Option<Landing> {
     let u = |k: &str| harm.get(k).and_then(Value::as_u64).map(|n| n as u32);
     let sl = u("sl").unwrap_or(0);
-    if let Some(sp) = u("sp") {
+    // a spell named but not one of the book's (a negative or broken index) lands nothing, as the JS's lookup fails
+    if harm.get("sp").is_some_and(|v| !v.is_null()) {
+        let sp = harm
+            .get("sp")
+            .and_then(Value::as_u64)
+            .and_then(|n| u32::try_from(n).ok())?;
         if harm.get("sv").is_some_and(|s| !s.is_null()) {
             return Some(Landing::Served { sp, sl });
         }
