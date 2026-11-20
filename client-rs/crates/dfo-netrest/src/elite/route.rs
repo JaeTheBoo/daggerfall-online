@@ -47,7 +47,7 @@ fn fin(v: Option<&Value>) -> Option<f64> {
 
 /// A link's road as the JS compares it (`l.road ?? 0`): None for a value that is no number.
 #[derive(Debug, Clone, Copy)]
-struct Road(Option<f64>);
+pub(crate) struct Road(pub(crate) Option<f64>);
 
 impl Road {
     fn of(v: Option<&Value>) -> Road {
@@ -71,8 +71,9 @@ pub struct Link {
     pub b: usize,
     /// Its kind (`walk` where none is said).
     pub kind: String,
-    road: Road,
-    len: Option<f64>,
+    pub(crate) road: Road,
+    /// Its own walked length where it says a finite one.
+    pub len: Option<f64>,
 }
 
 /// A route the readers can read: nodes `[x, y, z]`, links, the main node path.
@@ -90,7 +91,8 @@ impl Route {
     /// `readable(R)`: the route a spec carries, None where the JS would not read it.
     pub fn read(r: &Value) -> Option<Route> {
         let o = r.as_object()?;
-        let (nodes, links, main) = (o.get("nodes")?.as_array()?, o.get("links")?.as_array()?, o.get("main")?.as_array()?);
+        let (nodes, links, main) =
+            (o.get("nodes")?.as_array()?, o.get("links")?.as_array()?, o.get("main")?.as_array()?);
         if nodes.len() < 2 || links.is_empty() || main.len() < 2 {
             return None;
         }
@@ -145,7 +147,13 @@ impl Route {
     }
 
     /// `cheapest(R, src, dst, use, cost)`: the cheapest way over the links `use` allows (a Drop a to b only).
-    fn cheapest(&self, src: usize, dst: usize, use_: impl Fn(&Link) -> bool, cost: impl Fn(&Link) -> f64) -> Option<Path> {
+    fn cheapest(
+        &self,
+        src: usize,
+        dst: usize,
+        use_: impl Fn(&Link) -> bool,
+        cost: impl Fn(&Link) -> f64,
+    ) -> Option<Path> {
         let n = self.nodes.len();
         let mut d = vec![f64::INFINITY; n];
         let mut via = vec![usize::MAX; n];
@@ -371,7 +379,8 @@ impl Compiled {
     /// `compiled(spec)`: law 9's route (`spec.route`) where readable, else the course's line.
     pub fn of(spec: &Value) -> Compiled {
         let obj = spec.is_object();
-        let fork = spec.get("fork").filter(|f| f.is_object()).map(|f| [num(f.get("z")), num(f.get("lowX")), num(f.get("x"))]);
+        let fork =
+            spec.get("fork").filter(|f| f.is_object()).map(|f| [num(f.get("z")), num(f.get("lowX")), num(f.get("x"))]);
         let (x0, spec_len) = (num(spec.get("x0")), num(spec.get("len")));
         let mut c = match spec.get("route").filter(|r| r.is_object()).and_then(Route::read) {
             Some(r) => Compiled::compile(r, false),
@@ -503,13 +512,25 @@ impl Compiled {
             if plan {
                 let (g, ux, uz) = (self.gp[i], self.pux[i], self.puz[i]);
                 s = (x - ax) * ux + (z - az) * uz;
-                let sc = if s < 0.0 { 0.0 } else if s > g { g } else { s };
+                let sc = if s < 0.0 {
+                    0.0
+                } else if s > g {
+                    g
+                } else {
+                    s
+                };
                 let (ex, ez) = (x - (ax + ux * sc), z - (az + uz * sc));
                 d2 = ex * ex + ez * ez;
             } else {
                 let (g, ay, ux, uy, uz) = (self.g[i], self.ay[i], self.ux[i], self.uy[i], self.uz[i]);
                 s = (x - ax) * ux + (yy - ay) * uy + (z - az) * uz;
-                let sc = if s < 0.0 { 0.0 } else if s > g { g } else { s };
+                let sc = if s < 0.0 {
+                    0.0
+                } else if s > g {
+                    g
+                } else {
+                    s
+                };
                 let (ex, ez) = (x - (ax + ux * sc), z - (az + uz * sc));
                 let mut ey = yy - (ay + uy * sc);
                 if ey < 0.0 {
@@ -556,11 +577,26 @@ impl Compiled {
         let q = self.nearest(x, y, z);
         let along = self.along_of(q, 0.0);
         let Some(i) = q.i else {
-            return RouteNear { i: -1, road: 0, kind: String::new(), x: f64::NAN, y: f64::NAN, z: f64::NAN, d: f64::NAN, along: f64::NAN };
+            return RouteNear {
+                i: -1,
+                road: 0,
+                kind: String::new(),
+                x: f64::NAN,
+                y: f64::NAN,
+                z: f64::NAN,
+                d: f64::NAN,
+                along: f64::NAN,
+            };
         };
         let l = &self.route.links[i];
         let g = if q.plan { self.gp[i] } else { self.g[i] };
-        let sc = if q.s < 0.0 { 0.0 } else if q.s > g { g } else { q.s };
+        let sc = if q.s < 0.0 {
+            0.0
+        } else if q.s > g {
+            g
+        } else {
+            q.s
+        };
         let t = if g > 0.0 { sc / g } else { 0.0 };
         let (a, b) = (self.route.nodes[l.a], self.route.nodes[l.b]);
         RouteNear {
