@@ -14,6 +14,8 @@ dfo-items = { path = "../dfo-items" }
 dfo-intent = { path = "../dfo-intent" }
 # Unity's Random.Range(float) and insideUnitCircle, as the passive fish already port them
 dfo-worldrules = { path = "../dfo-worldrules" }
+# the province regions past the Bay (maps.rs)
+dfo-assets = { path = "../dfo-assets" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 

@@ -14,3 +14,4 @@ pub mod revenant;
 pub mod shell_updates;
 pub mod standing_pieces;
 pub mod unload_guard;
+pub mod discovery;
