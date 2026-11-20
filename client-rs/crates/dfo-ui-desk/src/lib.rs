@@ -5,6 +5,7 @@
 
 pub mod itemmaker;
 pub mod shipyard;
+pub mod sky;
 
 /// A font of 4-pixel glyphs for the tests: a word of n letters is 5n - 1 wide.
 #[cfg(test)]
