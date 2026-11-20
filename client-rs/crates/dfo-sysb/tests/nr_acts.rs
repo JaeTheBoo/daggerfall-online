@@ -110,7 +110,6 @@ fn course(a: &[Value]) -> Value {
             sinks.alert = Some(&mut al);
         }
         poi::update_poison_entry(&mut e, f(m), &mut sinks, &mut r);
-        drop(sinks);
         out.push(json!({ "m": m, "entry": entry(Some(&e)), "calls": calls.borrow().clone() }));
     }
     Value::Array(out)
