@@ -29,6 +29,7 @@ pub mod location;
 pub mod massif;
 pub mod mesh;
 pub mod nature;
+pub mod roadedge;
 pub mod roads;
 pub mod sampler;
 pub mod seafloor;
