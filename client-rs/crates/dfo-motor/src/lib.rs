@@ -13,3 +13,4 @@ pub mod collider;
 mod fdlibm;
 pub mod jsmath;
 pub mod motor;
+pub mod parkour;

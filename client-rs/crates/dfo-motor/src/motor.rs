@@ -5,6 +5,9 @@
 use crate::collider::Collider;
 use crate::jsmath::{cos, hypot2, min, sin};
 
+#[path = "motor_parkour.rs"]
+pub mod lane;
+
 pub const CLASSIC_TO_UNITY_RATIO: f64 = 39.5;
 pub const DF_WALK_BASE: f64 = 150.0;
 pub const DF_CROUCH_BASE: f64 = 50.0;
@@ -202,6 +205,10 @@ pub struct PlayerMotor {
     pub ground_key: Option<usize>,
     /// PlayerMoveScanner.stepHitDistance.
     pub step_hit_distance: f64,
+    /// The enhanced climb's deps (scenes/shared.js parkourDeps); None, and the lane casts not one ray.
+    pub parkour: Option<Box<dyn lane::ParkourDeps>>,
+    /// The enhanced climb's state.
+    pub pk: lane::Lane,
 }
 
 impl PlayerMotor {
@@ -263,6 +270,8 @@ impl PlayerMotor {
             travel_prev: [0.0; 3],
             ground_key: None,
             step_hit_distance: 0.0,
+            parkour: None,
+            pk: lane::Lane::default(),
         }
     }
 
@@ -320,6 +329,7 @@ impl PlayerMotor {
         self.height_reset();
         self.jumped = false;
         self.landed_fall_distance = 0.0;
+        self.pk_spawn();
     }
 
     fn eye_level(&self) -> f64 {
@@ -363,7 +373,9 @@ impl PlayerMotor {
     }
 
     fn height_action_step(&mut self, collider: &Collider, dt: f64, input: &Input) {
-        if input.crouch && (!self.swimming || self.grounded) {
+        if self.pk_height_arm(input) {
+        } else if input.crouch && (!self.swimming || self.grounded) {
+            self.pk.crouch_restore = false;
             self.height_action = Some(if self.crouching {
                 HeightAction::Stand
             } else {
@@ -371,6 +383,7 @@ impl PlayerMotor {
             });
             self.height_timer_max = HEIGHT_TIMER_FAST;
             self.forced_swim_crouch = false;
+        } else if self.pk_restore_arm(collider) {
         } else if self.swimming && !self.forced_swim_crouch && !self.grounded {
             if !self.crouching {
                 self.height_action = Some(HeightAction::Crouch);
@@ -534,6 +547,7 @@ impl PlayerMotor {
     /// motor.js update: one frame of `dt` seconds, stepped in FIXED_DT steps; `yaw` and `pitch` in radians.
     pub fn update(&mut self, collider: &Collider, dt: f64, input: &Input, yaw: f64, pitch: f64) {
         self.jumped = false;
+        self.pk.parkoured.clear();
         self.landed_fall_distance = 0.0;
         let frame_dt = min(dt, MAX_FRAME_DT) * 1.0;
         self.capture_input_actions(input);
@@ -579,6 +593,9 @@ impl PlayerMotor {
             self.ground_key = None;
             self.falling = false;
             self.fall_start = self.pos[1] as f64;
+            return;
+        }
+        if self.parkour_step(collider, dt, input, yaw) {
             return;
         }
         let s = sin(yaw);
