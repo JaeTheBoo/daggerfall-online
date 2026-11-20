@@ -95,11 +95,7 @@ pub fn number_to_string(x: f64) -> String {
         format!("0.{}{d}", "0".repeat((-n) as usize))
     } else {
         let exp = n - 1;
-        let mant = if k == 1 {
-            d.clone()
-        } else {
-            format!("{}.{}", &d[..1], &d[1..])
-        };
+        let mant = if k == 1 { d.clone() } else { format!("{}.{}", &d[..1], &d[1..]) };
         format!("{mant}e{}{}", if exp >= 0 { "+" } else { "-" }, exp.abs())
     };
     format!("{sign}{body}")
@@ -168,8 +164,7 @@ pub fn string_to_number(s: &str) -> f64 {
         if d.is_empty() || !d.chars().all(|c| c.is_digit(r)) {
             return f64::NAN;
         }
-        d.chars()
-            .fold(0.0, |n, c| n * r as f64 + c.to_digit(r).unwrap_or(0) as f64)
+        d.chars().fold(0.0, |n, c| n * r as f64 + c.to_digit(r).unwrap_or(0) as f64)
     };
     let lower = t.to_ascii_lowercase();
     for (p, r) in [("0x", 16), ("0o", 8), ("0b", 2)] {
@@ -182,10 +177,7 @@ pub fn string_to_number(s: &str) -> f64 {
         "-Infinity" => return f64::NEG_INFINITY,
         _ => {}
     }
-    if !t
-        .bytes()
-        .all(|b| b.is_ascii_digit() || matches!(b, b'.' | b'e' | b'E' | b'+' | b'-'))
-    {
+    if !t.bytes().all(|b| b.is_ascii_digit() || matches!(b, b'.' | b'e' | b'E' | b'+' | b'-')) {
         return f64::NAN;
     }
     t.parse().unwrap_or(f64::NAN)
@@ -303,11 +295,7 @@ pub fn law_value(v: &Value) -> Value {
     match v {
         Value::String(s) => Value::String(law_form(s).into_owned()),
         Value::Array(a) => Value::Array(a.iter().map(law_value).collect()),
-        Value::Object(m) => Value::Object(
-            m.iter()
-                .map(|(k, x)| (law_form(k).into_owned(), law_value(x)))
-                .collect(),
-        ),
+        Value::Object(m) => Value::Object(m.iter().map(|(k, x)| (law_form(k).into_owned(), law_value(x))).collect()),
         _ => v.clone(),
     }
 }
@@ -346,9 +334,7 @@ pub fn from_units(u: &[u16]) -> String {
                 out.push(c);
             }
             Err(e) => out.push(match e.unpaired_surrogate() {
-                h @ 0xd800..=0xdbff => {
-                    char::from_u32(LONE_HIGH + u32::from(h - 0xd800)).unwrap_or('\u{fffd}')
-                }
+                h @ 0xd800..=0xdbff => char::from_u32(LONE_HIGH + u32::from(h - 0xd800)).unwrap_or('\u{fffd}'),
                 _ => '\u{fffd}',
             }),
         }
@@ -374,17 +360,9 @@ pub fn value_to_string(v: &Value) -> String {
         Value::Bool(b) => b.to_string(),
         Value::Number(n) => number_to_string(n.as_f64().unwrap_or(f64::NAN)),
         Value::String(s) => s.clone(),
-        Value::Array(a) => a
-            .iter()
-            .map(|e| {
-                if e.is_null() {
-                    String::new()
-                } else {
-                    value_to_string(e)
-                }
-            })
-            .collect::<Vec<_>>()
-            .join(","),
+        Value::Array(a) => {
+            a.iter().map(|e| if e.is_null() { String::new() } else { value_to_string(e) }).collect::<Vec<_>>().join(",")
+        }
         Value::Object(_) => "[object Object]".into(),
     }
 }
@@ -426,10 +404,7 @@ fn array_index(k: &str) -> Option<u32> {
 
 /// The keys of an object in the order a JS object holds them: array indices ascending, then the rest as written.
 pub fn js_key_order(m: &Map<String, Value>) -> Vec<&String> {
-    let mut idx: Vec<(&String, u32)> = m
-        .keys()
-        .filter_map(|k| array_index(k).map(|i| (k, i)))
-        .collect();
+    let mut idx: Vec<(&String, u32)> = m.keys().filter_map(|k| array_index(k).map(|i| (k, i))).collect();
     idx.sort_by_key(|&(_, i)| i);
     let mut keys: Vec<&String> = idx.into_iter().map(|(k, _)| k).collect();
     keys.extend(m.keys().filter(|k| array_index(k).is_none()));
@@ -442,11 +417,7 @@ fn write(v: &Value, out: &mut String) {
         Value::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
         Value::Number(n) => {
             let x = n.as_f64().unwrap_or(f64::NAN);
-            out.push_str(&if x.is_finite() {
-                number_to_string(x)
-            } else {
-                "null".into()
-            });
+            out.push_str(&if x.is_finite() { number_to_string(x) } else { "null".into() });
         }
         Value::String(s) => quote(s, out),
         Value::Array(a) => {
@@ -524,13 +495,7 @@ pub fn is_js_space(c: char) -> bool {
     matches!(
         c,
         '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'
-            ..='\u{200a}'
-                | '\u{2028}'
-                | '\u{2029}'
-                | '\u{202f}'
-                | '\u{205f}'
-                | '\u{3000}'
-                | '\u{feff}'
+            ..='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}'
     )
 }
 

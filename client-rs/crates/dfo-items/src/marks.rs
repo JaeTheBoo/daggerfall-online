@@ -31,11 +31,7 @@ impl ItemRules {
     /// `setPieceKind(item)`: a shield, a piece of armour, a weapon that is no ammunition, or nothing a set takes.
     pub fn set_piece_kind(&self, item: &Item) -> Option<&'static str> {
         if item.in_group("Armor") {
-            return Some(if is_shield_template(item.template_index()) {
-                "shield"
-            } else {
-                "armor"
-            });
+            return Some(if is_shield_template(item.template_index()) { "shield" } else { "armor" });
         }
         (item.in_group("Weapons") && !self.is_ammunition(item)).then_some("weapon")
     }
@@ -56,9 +52,8 @@ impl ItemRules {
             if field(s, "power").is_some() && kind != Some("weapon") {
                 return false;
             }
-            let aetheric_set = field(s, "set")
-                .and_then(Value::as_str)
-                .is_some_and(|id| d.aetheric_sets.iter().any(|x| x == id));
+            let aetheric_set =
+                field(s, "set").and_then(Value::as_str).is_some_and(|id| d.aetheric_sets.iter().any(|x| x == id));
             if aetheric_set && item.str("rarity") != Some("aetheric") {
                 return false;
             }
@@ -91,16 +86,11 @@ impl ItemRules {
             for (a, w) in have.iter().zip(&want) {
                 let (a, w) = (Some(a), Some(*w));
                 if !js::strict_eq(field(a, "id"), field(w, "id"))
-                    || !js::strict_eq(
-                        Some(or_null(field(a, "param"))),
-                        Some(or_null(field(w, "param"))),
-                    )
+                    || !js::strict_eq(Some(or_null(field(a, "param"))), Some(or_null(field(w, "param"))))
                 {
                     return false;
                 }
-                if r.set.as_deref() != Some(d.regalia_set.as_str())
-                    && !js::le(field(a, "value"), field(w, "value"))
-                {
+                if r.set.as_deref() != Some(d.regalia_set.as_str()) && !js::le(field(a, "value"), field(w, "value")) {
                     return false;
                 }
             }
@@ -126,8 +116,7 @@ fn gilded_record_of(item: &Item) -> Option<&'static Record> {
     let d = LawData::get();
     let r = d.gilded_by_id(item.get("gilded"));
     let era = d.gilded_eras.iter().find(|e| {
-        r.is_some_and(|r| r.id == e.id)
-            && item.get("templateIndex").and_then(Value::as_f64) == Some(e.template_index)
+        r.is_some_and(|r| r.id == e.id) && item.get("templateIndex").and_then(Value::as_f64) == Some(e.template_index)
     });
     era.or(r)
 }
@@ -151,10 +140,7 @@ pub fn valid_gilded_marks(item: &Item) -> bool {
     for (a, w) in have.iter().zip(&r.affixes) {
         let (a, w) = (Some(a), Some(w));
         if !js::strict_eq(field(a, "id"), field(w, "id"))
-            || !js::strict_eq(
-                Some(or_null(field(a, "param"))),
-                Some(or_null(field(w, "param"))),
-            )
+            || !js::strict_eq(Some(or_null(field(a, "param"))), Some(or_null(field(w, "param"))))
             || !js::strict_eq(field(a, "value"), field(w, "value"))
         {
             return false;
@@ -192,12 +178,9 @@ pub fn valid_sigil(s: Option<&Value>) -> bool {
         return false;
     }
     let in_range = |v: Option<&Value>, lo: f64, hi: f64| {
-        v.and_then(Value::as_f64)
-            .is_some_and(|x| x.is_finite() && x.fract() == 0.0 && x >= lo && x <= hi)
+        v.and_then(Value::as_f64).is_some_and(|x| x.is_finite() && x.fract() == 0.0 && x >= lo && x <= hi)
     };
-    if !in_range(field(s, "party"), 1.0, d.consts.party_max)
-        || !in_range(field(s, "xp"), 0.0, d.sigil_xp_max)
-    {
+    if !in_range(field(s, "party"), 1.0, d.consts.party_max) || !in_range(field(s, "xp"), 0.0, d.sigil_xp_max) {
         return false;
     }
     let (power, set) = (field(s, "power"), field(s, "set"));
@@ -208,10 +191,7 @@ pub fn valid_sigil(s: Option<&Value>) -> bool {
     if power.is_some() && !in_range(power, 1.0, top) {
         return false;
     }
-    !(set.is_some()
-        && !set
-            .and_then(Value::as_str)
-            .is_some_and(|id| d.sigil_set_ids.iter().any(|x| x == id)))
+    !(set.is_some() && !set.and_then(Value::as_str).is_some_and(|id| d.sigil_set_ids.iter().any(|x| x == id)))
 }
 
 /// `sigilFloor(tier, party)`: the least power a won weapon's sigil of a tier carries, more in a bigger fight.
@@ -231,19 +211,10 @@ pub fn valid_appearance_field(a: Option<&Value>) -> bool {
     if !m.keys().all(|k| k == "t" || k == "m" || k == "v") {
         return false;
     }
-    let whole = |k: &str| {
-        m.get(k)
-            .and_then(Value::as_f64)
-            .filter(|x| x.is_finite() && x.fract() == 0.0)
-    };
+    let whole = |k: &str| m.get(k).and_then(Value::as_f64).filter(|x| x.is_finite() && x.fract() == 0.0);
     match (whole("t"), whole("m"), whole("v")) {
         (Some(t), Some(mm), Some(v)) => {
-            let code = format!(
-                "{}.{}.{}",
-                js::number_to_string(t),
-                js::number_to_string(mm),
-                js::number_to_string(v)
-            );
+            let code = format!("{}.{}.{}", js::number_to_string(t), js::number_to_string(mm), js::number_to_string(v));
             LawData::get().looks.contains(&code)
         }
         _ => false,

@@ -187,8 +187,8 @@ impl ClimbFeel {
         if let Some((mv, t)) = mv {
             match mv.kind {
                 MoveKind::Mantle => {
-                    pitch_t = MANTLE_LOOK_UP_DEG * DEG * bump(t, 0.0, 0.5)
-                        - MANTLE_CREST_DEG * DEG * bump(t, 0.35, 1.0);
+                    pitch_t =
+                        MANTLE_LOOK_UP_DEG * DEG * bump(t, 0.0, 0.5) - MANTLE_CREST_DEG * DEG * bump(t, 0.35, 1.0);
                 }
                 MoveKind::Vault => {
                     pitch_t = -VAULT_DIP_DEG * DEG * bump(t, 0.15, 0.95);
@@ -199,8 +199,7 @@ impl ClimbFeel {
                 }
                 MoveKind::Leap => {
                     roll_t = LEAP_ROLL_DEG * DEG * mv.side * bump(t, 0.0, 1.0);
-                    pitch_t =
-                        (if mv.rise > 0.3 { LEAP_UP_DEG } else { 0.0 }) * DEG * bump(t, 0.0, 0.8);
+                    pitch_t = (if mv.rise > 0.3 { LEAP_UP_DEG } else { 0.0 }) * DEG * bump(t, 0.0, 0.8);
                 }
                 MoveKind::Wallrun => {
                     pitch_t = WALLRUN_UP_DEG * DEG * bump(t, 0.0, 1.2);

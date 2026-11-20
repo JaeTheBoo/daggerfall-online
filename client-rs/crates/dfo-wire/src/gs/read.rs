@@ -15,15 +15,7 @@ type V<'a> = Option<&'a Value>;
 fn coords(v: V, n: usize, most: f64, inclusive: bool) -> bool {
     array(v).is_some_and(|a| {
         a.len() == n
-            && a.iter().all(|c| {
-                num(Some(c)).is_some_and(|x| {
-                    if inclusive {
-                        x.abs() <= most
-                    } else {
-                        x.abs() < most
-                    }
-                })
-            })
+            && a.iter().all(|c| num(Some(c)).is_some_and(|x| if inclusive { x.abs() <= most } else { x.abs() < most }))
     })
 }
 /// `[x, y, z]` with every coordinate finite and inside COORD_MAX.
@@ -55,22 +47,14 @@ fn swing_number(v: V) -> bool {
 fn served_foe_of(i: V, xs: V) -> bool {
     (nullish(xs) || is(xs, 1.0))
         && count(i)
-        && if is(xs, 1.0) {
-            in_range(i, 1.0, FOE_SEQ_MAX)
-        } else {
-            below(i, GS_FOES_MAX)
-        }
+        && if is(xs, 1.0) { in_range(i, 1.0, FOE_SEQ_MAX) } else { below(i, GS_FOES_MAX) }
 }
 fn served_foe(f: &Value) -> bool {
     served_foe_of(get(f, "i"), get(f, "xs"))
 }
 /// wire.js `whoIdOf({ id })`: `/^[A-Za-z0-9_-]{4,40}$/`.
 pub(crate) fn who_id(v: V) -> bool {
-    string(v).is_some_and(|s| {
-        run_of(s, 4, 40, |c| {
-            c.is_ascii_alphanumeric() || c == '_' || c == '-'
-        })
-    })
+    string(v).is_some_and(|s| run_of(s, 4, 40, |c| c.is_ascii_alphanumeric() || c == '_' || c == '-'))
 }
 fn item_id(v: V) -> bool {
     string(v).is_some_and(hex16)
@@ -100,10 +84,7 @@ pub(crate) fn input_batch(f: &Value) -> bool {
         return false;
     }
     for entry in frames {
-        let Some(e) = entry
-            .as_array()
-            .filter(|e| e.len() == 6 && e.iter().all(|x| x.is_number()))
-        else {
+        let Some(e) = entry.as_array().filter(|e| e.len() == 6 && e.iter().all(|x| x.is_number())) else {
             return false;
         };
         let dt = e[0].as_f64().unwrap_or(-1.0);
@@ -118,9 +99,7 @@ pub(crate) fn input_batch(f: &Value) -> bool {
     }
     let j = get(f, "j");
     if !nullish(j)
-        && !array(j).is_some_and(|j| {
-            j.len() <= frames.len() && j.iter().all(|i| below(Some(i), frames.len() as f64))
-        })
+        && !array(j).is_some_and(|j| j.len() <= frames.len() && j.iter().all(|i| below(Some(i), frames.len() as f64)))
     {
         return false;
     }
@@ -161,9 +140,7 @@ fn swing_terms(f: &Value) -> bool {
     if bad_flag(oh) {
         return false;
     }
-    if !nullish(tc)
-        && !string(tc).is_some_and(|s| !s.is_empty() && js_len(s) <= SHOT_TECHNIQUE_ID_MAX)
-    {
+    if !nullish(tc) && !string(tc).is_some_and(|s| !s.is_empty() && js_len(s) <= SHOT_TECHNIQUE_ID_MAX) {
         return false;
     }
     nullish(tu) || (!nullish(tc) && in_range(tu, 1.0, GS_PRESS_MAX))
@@ -178,8 +155,7 @@ pub(crate) fn pick_door(k: &str) -> bool {
 }
 /// `GS_PICK_BOX`: `/^\d{1,6}:\d{1,10}$/`.
 pub(crate) fn pick_box(k: &str) -> bool {
-    k.split_once(':')
-        .is_some_and(|(a, b)| digits(a, 1, 6) && digits(b, 1, 10))
+    k.split_once(':').is_some_and(|(a, b)| digits(a, 1, 6) && digits(b, 1, 10))
 }
 pub(crate) fn pick(f: &Value) -> bool {
     let Some(k) = string(get(f, "k")) else {
@@ -223,9 +199,7 @@ fn event_tag(v: V) -> bool {
     string(v).is_some_and(|s| {
         let mut c = s.chars();
         c.next().is_some_and(|c| c.is_ascii_alphanumeric())
-            && run_of(c.as_str(), 0, 39, |c| {
-                c.is_ascii_alphanumeric() || ":._-".contains(c)
-            })
+            && run_of(c.as_str(), 0, 39, |c| c.is_ascii_alphanumeric() || ":._-".contains(c))
     })
 }
 fn mark(v: V) -> bool {
@@ -234,10 +208,7 @@ fn mark(v: V) -> bool {
 
 pub(crate) fn stand(f: &Value) -> bool {
     let g = |k| get(f, k);
-    if !in_range(g("n"), 1.0, GS_STAND_NUMBER_MAX)
-        || !in_range(g("m"), 0.0, GS_STAND_SPECIES_MAX)
-        || !point3(g("p"))
-    {
+    if !in_range(g("n"), 1.0, GS_STAND_NUMBER_MAX) || !in_range(g("m"), 0.0, GS_STAND_SPECIES_MAX) || !point3(g("p")) {
         return false;
     }
     if !nullish(g("y")) && !finite(g("y")) {
@@ -265,11 +236,7 @@ pub(crate) fn stand(f: &Value) -> bool {
     if [g("cp"), bt].iter().any(|v| !nullish(*v) && !mark(*v)) {
         return false;
     }
-    if if elite {
-        !nullish(g("cp"))
-    } else {
-        !nullish(bt)
-    } {
+    if if elite { !nullish(g("cp")) } else { !nullish(bt) } {
         return false;
     }
     let rl = g("rl");
@@ -281,10 +248,7 @@ pub(crate) fn stand(f: &Value) -> bool {
     }
     let (sb, hp) = (g("sb"), g("hp"));
     if (!nullish(sb) || !nullish(hp))
-        && !(is(sb, 1.0)
-            && nullish(g("z"))
-            && nullish(g("cp"))
-            && in_range(hp, 1.0, GS_STAND_BOSS_HP_MAX))
+        && !(is(sb, 1.0) && nullish(g("z")) && nullish(g("cp")) && in_range(hp, 1.0, GS_STAND_BOSS_HP_MAX))
     {
         return false;
     }
@@ -300,8 +264,7 @@ pub(crate) fn stand(f: &Value) -> bool {
     }
     let lv = g("lv");
     if !nullish(lv)
-        && !(in_range(lv, 1.0, FOE_LEVEL_MAX)
-            && ["z", "cp", "rl", "sb", "rv"].iter().all(|k| nullish(g(k))))
+        && !(in_range(lv, 1.0, FOE_LEVEL_MAX) && ["z", "cp", "rl", "sb", "rv"].iter().all(|k| nullish(g(k))))
     {
         return false;
     }
@@ -313,9 +276,7 @@ fn stand_ally(f: &Value) -> bool {
     let g = |k| get(f, k);
     if !is(g("al"), 1.0)
         || !is(g("ld"), 1.0)
-        || ["z", "bt", "cp", "rl", "hm", "sb", "hp", "wl", "cy"]
-            .iter()
-            .any(|k| !nullish(g(k)))
+        || ["z", "bt", "cp", "rl", "hm", "sb", "hp", "wl", "cy"].iter().any(|k| !nullish(g(k)))
     {
         return false;
     }
@@ -343,24 +304,17 @@ fn revenant(f: &Value) -> Option<bool> {
         return Some(false);
     }
     let g = |k| get(r, k);
-    let id_ok = string(g("id"))
-        .is_some_and(|s| !s.is_empty() && js_len(s) <= GS_REV_ID_MAX && !has_control(s));
+    let id_ok = string(g("id")).is_some_and(|s| !s.is_empty() && js_len(s) <= GS_REV_ID_MAX && !has_control(s));
     if !id_ok || !in_range(g("rk"), 1.0, GS_REV_RANK_MAX) {
         return Some(false);
     }
     let rk = num(g("rk")).unwrap_or(0.0);
     let ok = (nullish(g("wr")) || in_range(g("wr"), 1.0, GS_REV_WRATH_MAX))
         && (nullish(g("wd")) || mask_of(g("wd"), GS_REV_WOUNDS_MASK, GS_REV_KEPT_MAX))
-        && (nullish(g("ad"))
-            || mask_of(
-                g("ad"),
-                GS_REV_LESSONS_MASK,
-                (rk as u32).min(GS_REV_KEPT_MAX),
-            ))
+        && (nullish(g("ad")) || mask_of(g("ad"), GS_REV_LESSONS_MASK, (rk as u32).min(GS_REV_KEPT_MAX)))
         && (nullish(g("wq")) || in_range(g("wq"), 0.0, GS_REV_WEAK_MAX))
         && (nullish(g("dr")) || (is(g("dr"), 1.0) && rk == GS_REV_RANK_MAX))
-        && (nullish(g("nm"))
-            || (is(g("nm"), 1.0) && nullish(g("wr")) && nullish(g("wd")) && nullish(g("dr"))));
+        && (nullish(g("nm")) || (is(g("nm"), 1.0) && nullish(g("wr")) && nullish(g("wd")) && nullish(g("dr"))));
     Some(ok)
 }
 fn revenant_named(f: &Value) -> bool {
@@ -384,9 +338,7 @@ pub(crate) fn led(f: &Value) -> bool {
                 r.as_array().is_some_and(|r| {
                     r.len() == 5
                         && encounter_number(Some(&r[0]))
-                        && r[1..]
-                            .iter()
-                            .all(|c| num(Some(c)).is_some_and(|x| x.abs() < COORD_MAX))
+                        && r[1..].iter().all(|c| num(Some(c)).is_some_and(|x| x.abs() < COORD_MAX))
                 })
             })
     })
@@ -399,16 +351,12 @@ pub(crate) fn staff(f: &Value) -> bool {
     }
 }
 pub(crate) fn pull(f: &Value) -> bool {
-    let named: Vec<&str> = ["id", "a", "nm"]
-        .into_iter()
-        .filter(|k| !nullish(get(f, k)))
-        .collect();
+    let named: Vec<&str> = ["id", "a", "nm"].into_iter().filter(|k| !nullish(get(f, k))).collect();
     if named.len() != 1 {
         return false;
     }
-    string(get(f, named[0])).is_some_and(|v| {
-        !v.trim_matches(js_space).is_empty() && js_len(v) <= GS_PULL_NAME_MAX && !has_control(v)
-    })
+    string(get(f, named[0]))
+        .is_some_and(|v| !v.trim_matches(js_space).is_empty() && js_len(v) <= GS_PULL_NAME_MAX && !has_control(v))
 }
 pub(crate) fn gone(f: &Value) -> bool {
     encounter_number(get(f, "i"))
@@ -416,10 +364,7 @@ pub(crate) fn gone(f: &Value) -> bool {
 pub(crate) fn swing(f: &Value) -> bool {
     let (i, at, fo, sh) = (get(f, "i"), get(f, "at"), get(f, "fo"), get(f, "sh"));
     if !nullish(fo) {
-        return encounter_number(i)
-            && nullish(at)
-            && served_foe_of(fo, get(f, "xs"))
-            && !bad_flag(sh);
+        return encounter_number(i) && nullish(at) && served_foe_of(fo, get(f, "xs")) && !bad_flag(sh);
     }
     if !nullish(at) {
         return encounter_number(i) && encounter_number(at) && num(at) != num(i) && !bad_flag(sh);
@@ -452,9 +397,7 @@ pub(crate) fn foe_cast(f: &Value) -> bool {
         Some(_) => return false,
     };
     if on.len() > GS_FOE_CAST_ON_MAX
-        || !on
-            .iter()
-            .all(|x| encounter_number(Some(x)) && num(Some(x)) != num(i))
+        || !on.iter().all(|x| encounter_number(Some(x)) && num(Some(x)) != num(i))
         || !unique(on)
     {
         return false;
@@ -486,8 +429,7 @@ fn carried(part: V) -> bool {
                     r.as_array().is_some_and(|r| {
                         r.len() == SPELL_EFFECT_KEYS.len()
                             && r.iter().all(|n| {
-                                integer(Some(n))
-                                    && num(Some(n)).is_some_and(|n| n.abs() <= CARRIED_NUMBER_MAX)
+                                integer(Some(n)) && num(Some(n)).is_some_and(|n| n.abs() <= CARRIED_NUMBER_MAX)
                             })
                     })
                 })
@@ -554,20 +496,14 @@ pub(crate) fn cast(f: &Value) -> bool {
         || array(on).is_some_and(|on| {
             !on.is_empty()
                 && on.len() <= GS_CAST_ON_MAX
-                && on
-                    .iter()
-                    .all(|i| in_range(Some(i), 0.0, GS_LOOT_NUMBER_MAX))
+                && on.iter().all(|i| in_range(Some(i), 0.0, GS_LOOT_NUMBER_MAX))
                 && unique(on)
         });
     reached && !(!nullish(on) && (!nullish(g("a")) || !nullish(g("o")) || it))
 }
 /// `readItemReached`: read as a book's cast at place 0, with the piece named in the place's stead.
 fn item_reached(f: &Value) -> bool {
-    if !used(get(f, "it"))
-        || !nullish(get(f, "k"))
-        || !nullish(get(f, "s"))
-        || !nullish(get(f, "m"))
-    {
+    if !used(get(f, "it")) || !nullish(get(f, "k")) || !nullish(get(f, "s")) || !nullish(get(f, "m")) {
         return false;
     }
     let mut book = f.clone();
@@ -580,10 +516,7 @@ fn item_reached(f: &Value) -> bool {
 pub(crate) fn gift(f: &Value) -> bool {
     in_range(get(f, "n"), 0.0, GS_CAST_N_MAX)
         && array(get(f, "as")).is_some_and(|m| {
-            !m.is_empty()
-                && m.len() <= GS_GIFT_MATES_MAX
-                && m.iter().all(|id| who_id(Some(id)))
-                && unique(m)
+            !m.is_empty() && m.len() <= GS_GIFT_MATES_MAX && m.iter().all(|id| who_id(Some(id))) && unique(m)
         })
 }
 pub(crate) fn reflect(f: &Value) -> bool {
@@ -598,8 +531,7 @@ fn shot_technique(part: V) -> Option<(bool, bool)> {
         return None;
     }
     if nullish(g("c")) && nullish(g("v")) {
-        return (nullish(g("n")) && nullish(g("r")) && nullish(g("m")) && nullish(g("k")))
-            .then_some((false, false));
+        return (nullish(g("n")) && nullish(g("r")) && nullish(g("m")) && nullish(g("k"))).then_some((false, false));
     }
     if !in_range(g("n"), 1.0, GS_SHOT_SHAFTS_MAX) {
         return None;
@@ -609,16 +541,12 @@ fn shot_technique(part: V) -> Option<(bool, bool)> {
         return None;
     }
     if nullish(g("c")) {
-        let ok = nullish(g("r"))
-            && in_range(g("v"), 1.0, GS_SHOT_ID_MAX)
-            && count(g("k"))
-            && num(g("k")).unwrap_or(0.0) < n;
+        let ok =
+            nullish(g("r")) && in_range(g("v"), 1.0, GS_SHOT_ID_MAX) && count(g("k")) && num(g("k")).unwrap_or(0.0) < n;
         return ok.then_some((false, true));
     }
-    let ok = nullish(g("v"))
-        && nullish(g("k"))
-        && point3(g("c"))
-        && num(g("r")).is_some_and(|r| (0.0..=1.0).contains(&r));
+    let ok =
+        nullish(g("v")) && nullish(g("k")) && point3(g("c")) && num(g("r")).is_some_and(|r| (0.0..=1.0).contains(&r));
     ok.then_some((true, false))
 }
 pub(crate) fn shot(f: &Value) -> bool {
@@ -665,11 +593,7 @@ pub(crate) fn rest(f: &Value) -> bool {
 
 /// gsDeedLaw.js `MARK`: `/^[\w:.,|-]{1,96}$/`.
 fn deed_mark(v: V) -> bool {
-    string(v).is_some_and(|s| {
-        run_of(s, 1, laws::DEED_MARK_MAX, |c| {
-            word_char(c) || ":.,|-".contains(c)
-        })
-    })
+    string(v).is_some_and(|s| run_of(s, 1, laws::DEED_MARK_MAX, |c| word_char(c) || ":.,|-".contains(c)))
 }
 /// `(v === undefined ? 0 : v)` is a count.
 fn count_or_absent(v: V) -> bool {
@@ -681,10 +605,7 @@ pub(crate) fn deed(f: &Value) -> bool {
         Some("ci") => return below(g("x"), CREATE_ITEM_ROWS_LEN),
         Some("id") => {
             return array(g("u")).is_some_and(|u| {
-                !u.is_empty()
-                    && u.len() <= laws::DEED_IDENTIFY_MOST
-                    && unique(u)
-                    && u.iter().all(|x| item_id(Some(x)))
+                !u.is_empty() && u.len() <= laws::DEED_IDENTIFY_MOST && unique(u) && u.iter().all(|x| item_id(Some(x)))
             })
         }
         Some("bs") => return bash(f),
@@ -704,11 +625,7 @@ pub(crate) fn deed(f: &Value) -> bool {
         "tg" => count(g("i")) && xs_ok(g("xs")),
         "pp" if g("i").is_some() => count(g("i")) && xs_ok(g("xs")),
         "pp" => m.is_some(),
-        "dr" => {
-            m.is_some()
-                && count_or_absent(g("sn"))
-                && num(g("sn")).unwrap_or(0.0) <= laws::DEED_SNAPS_MAX
-        }
+        "dr" => m.is_some() && count_or_absent(g("sn")) && num(g("sn")).unwrap_or(0.0) <= laws::DEED_SNAPS_MAX,
         _ => count(g("c")) && among(g("o"), &laws::DEED_TONES) && (k == "pl" || m.is_some()),
     }
 }
@@ -730,8 +647,7 @@ pub(crate) fn loot_key(v: V) -> bool {
     let Some((kind, n)) = s.split_once(':') else {
         return false;
     };
-    ["loot", "corpse", "enc"].contains(&kind)
-        && (n == "0" || (digits(n, 1, 5) && !n.starts_with('0')))
+    ["loot", "corpse", "enc"].contains(&kind) && (n == "0" || (digits(n, 1, 5) && !n.starts_with('0')))
 }
 use super::room::room_id;
 /// `GS_SIGNATURE`: `/^[0-9a-z]{1,16}$/`.
@@ -742,9 +658,7 @@ pub(crate) fn claim(f: &Value, law: &dyn super::room::ItemLaw) -> bool {
     let Some(rec) = get(f, "w").filter(|w| object_like(Some(w))) else {
         return false;
     };
-    if !string(get(rec, "k")).is_some_and(|_| loot_key(get(rec, "k")))
-        || !super::room::room_word(rec, law)
-    {
+    if !string(get(rec, "k")).is_some_and(|_| loot_key(get(rec, "k"))) || !super::room::room_word(rec, law) {
         return false;
     }
     let Some(bq) = get(rec, "bq") else {
@@ -779,8 +693,7 @@ fn door_claim(c: &Value) -> bool {
         return is(n, 0.0);
     }
     if code == door_step::EVADE || code == door_step::SAVE {
-        return integer(n)
-            && num(n).is_some_and(|n| n >= 1.0 && n <= GS_GUARD_REGISTRIES.len() as f64);
+        return integer(n) && num(n).is_some_and(|n| n >= 1.0 && n <= GS_GUARD_REGISTRIES.len() as f64);
     }
     num(n).is_some_and(|n| n > 0.0 && n < GS_VIT_MOST)
 }
@@ -805,20 +718,13 @@ pub(crate) fn vit(f: &Value) -> bool {
         return false;
     }
     let recipe = |k: &Value| {
-        integer(Some(k))
-            && num(Some(k))
-                .is_some_and(|k| k != 0.0 && (-2_147_483_648.0..=2_147_483_647.0).contains(&k))
+        integer(Some(k)) && num(Some(k)).is_some_and(|k| k != 0.0 && (-2_147_483_648.0..=2_147_483_647.0).contains(&k))
     };
-    list_of(g("u"), DECLARES_PER_REPORT, |k| {
-        among(Some(k), &DECLARE_POTIONS)
-    }) && list_of(g("p"), DECLARES_PER_REPORT, recipe)
+    list_of(g("u"), DECLARES_PER_REPORT, |k| among(Some(k), &DECLARE_POTIONS))
+        && list_of(g("p"), DECLARES_PER_REPORT, recipe)
         && list_of(g("g"), GS_VIT_CLAIMS_MAX, door_claim)
-        && list_of(g("it"), DECLARES_PER_REPORT, |k| {
-            among(Some(k), &GS_VIT_ITEMS)
-        })
-        && list_of(g("pl"), DECLARES_PER_REPORT, |k| {
-            among(Some(k), &GS_VIT_PLACES)
-        })
+        && list_of(g("it"), DECLARES_PER_REPORT, |k| among(Some(k), &GS_VIT_ITEMS))
+        && list_of(g("pl"), DECLARES_PER_REPORT, |k| among(Some(k), &GS_VIT_PLACES))
         && !bad_flag(g("x"))
 }
 
@@ -827,9 +733,8 @@ fn worn_list(v: V) -> bool {
     array(v).is_some_and(|worn| {
         worn.len() <= SHEET_WORN_MAX
             && worn.iter().all(|w| {
-                w.as_array().is_some_and(|w| {
-                    w.len() == 2 && item_id(Some(&w[0])) && in_range(Some(&w[1]), 0.0, SLOT_MAX)
-                })
+                w.as_array()
+                    .is_some_and(|w| w.len() == 2 && item_id(Some(&w[0])) && in_range(Some(&w[1]), 0.0, SLOT_MAX))
             })
             && unique(&worn.iter().map(|w| w[0].clone()).collect::<Vec<_>>())
             && unique(&worn.iter().map(|w| w[1].clone()).collect::<Vec<_>>())
@@ -846,9 +751,8 @@ pub(crate) fn wear(f: &Value) -> bool {
         Some(Value::Array(a)) => a,
         Some(_) => return false,
     };
-    let slots_ok = keep.len() as f64 <= SLOT_MAX + 1.0
-        && keep.iter().all(|s| in_range(Some(s), 0.0, SLOT_MAX))
-        && unique(keep);
+    let slots_ok =
+        keep.len() as f64 <= SLOT_MAX + 1.0 && keep.iter().all(|s| in_range(Some(s), 0.0, SLOT_MAX)) && unique(keep);
     let worn = array(get(f, "worn")).map_or(&empty, |w| w);
     slots_ok && !worn.iter().any(|w| keep.iter().any(|k| same(k, &w[1])))
 }
@@ -863,11 +767,7 @@ pub(crate) fn files_differ(f: &Value) -> bool {
 /// gsTripLaw.js `readGsTrip`.
 pub(crate) fn trip(f: &Value) -> bool {
     let pace = get(f, "f").unwrap_or(&Value::Null);
-    let pace_ok = if get(f, "f").is_none() {
-        true
-    } else {
-        among(Some(pace), &PACE_STEPS)
-    };
+    let pace_ok = if get(f, "f").is_none() { true } else { among(Some(pace), &PACE_STEPS) };
     if !pace_ok {
         return false;
     }
@@ -876,8 +776,7 @@ pub(crate) fn trip(f: &Value) -> bool {
         w => array(w).is_some_and(|w| {
             !w.is_empty()
                 && w.len() <= laws::TRIP_POINTS_MAX
-                && w.iter()
-                    .all(|p| coords(Some(p), 2, laws::TRIP_POINT_MAX_M, true))
+                && w.iter().all(|p| coords(Some(p), 2, laws::TRIP_POINT_MAX_M, true))
         }),
     }
 }
@@ -927,9 +826,7 @@ fn linger_list(v: V) -> bool {
         l.len() <= GS_LINGER.len()
             && l.iter().all(|r| {
                 r.as_array().is_some_and(|r| {
-                    r.len() == 2
-                        && among(Some(&r[0]), &GS_LINGER)
-                        && in_range(Some(&r[1]), 1.0, GS_FX_ROUNDS_MAX)
+                    r.len() == 2 && among(Some(&r[0]), &GS_LINGER) && in_range(Some(&r[1]), 1.0, GS_FX_ROUNDS_MAX)
                 })
             })
             && unique(&l.iter().map(|r| r[0].clone()).collect::<Vec<_>>())
@@ -939,8 +836,7 @@ fn pool_taken(v: V) -> bool {
     nullish(v) || num(v).is_some_and(|n| n > 0.0 && n <= GS_FX_POOL_MAX)
 }
 fn word(f: &Value) -> bool {
-    (nullish(get(f, "w")) || below(get(f, "w"), VIT_WORD_MAX))
-        && (nullish(get(f, "ev")) || uint32(get(f, "ev")))
+    (nullish(get(f, "w")) || below(get(f, "w"), VIT_WORD_MAX)) && (nullish(get(f, "ev")) || uint32(get(f, "ev")))
 }
 fn harm_spell(f: &Value) -> bool {
     let g = |k| get(f, k);
@@ -972,23 +868,17 @@ fn harm_said(f: &Value) -> bool {
         return false;
     }
     let sv = sv.unwrap_or(&Value::Null);
-    below(get(sv, "o"), 64.0)
-        && pool_taken(get(sv, "m"))
-        && pool_taken(get(sv, "f"))
-        && linger_list(get(sv, "fx"))
+    below(get(sv, "o"), 64.0) && pool_taken(get(sv, "m")) && pool_taken(get(sv, "f")) && linger_list(get(sv, "fx"))
 }
 pub(crate) fn harm(f: &Value) -> bool {
     let g = |k| get(f, k);
     if !served_foe(f) || !num(g("dmg")).is_some_and(|d| d >= 0.0) {
         return false;
     }
-    if !list_of(g("mh"), GS_HARM_HITS_MAX, |h| {
-        num(Some(h)).is_some_and(|h| h > 0.0)
-    }) {
+    if !list_of(g("mh"), GS_HARM_HITS_MAX, |h| num(Some(h)).is_some_and(|h| h > 0.0)) {
         return false;
     }
-    let poison = integer(g("pt"))
-        && num(g("pt")).is_some_and(|p| (HIT_POISON_MIN..=HIT_POISON_MAX).contains(&p));
+    let poison = integer(g("pt")) && num(g("pt")).is_some_and(|p| (HIT_POISON_MIN..=HIT_POISON_MAX).contains(&p));
     if !nullish(g("pt")) && !poison {
         return false;
     }
@@ -1038,19 +928,14 @@ pub(crate) fn gain(f: &Value) -> bool {
 }
 pub(crate) fn spell(f: &Value) -> bool {
     let n = get(f, "n");
-    !nullish(n)
-        && cast_number(n)
-        && amount(get(f, "c"))
-        && (nullish(get(f, "m")) || amount(get(f, "m")))
+    !nullish(n) && cast_number(n) && amount(get(f, "c")) && (nullish(get(f, "m")) || amount(get(f, "m")))
 }
 pub(crate) fn files(f: &Value) -> bool {
     array(get(f, "gf")).is_some_and(|l| {
         l.len() <= GS_MARKED_FILES.len()
             && l.iter().all(|p| {
                 p.as_array().is_some_and(|p| {
-                    p.len() == 2
-                        && among_str(Some(&p[0]), &GS_MARKED_FILES)
-                        && string(Some(&p[1])).is_some_and(hex16)
+                    p.len() == 2 && among_str(Some(&p[0]), &GS_MARKED_FILES) && string(Some(&p[1])).is_some_and(hex16)
                 })
             })
     })
@@ -1065,9 +950,7 @@ pub(crate) fn worn(f: &Value) -> bool {
     if is(get(f, "ok"), 1.0) {
         return true;
     }
-    is(get(f, "ok"), 0.0)
-        && below(get(f, "why"), laws::GS_WEAR_WHY.len() as f64)
-        && worn_list(get(f, "worn"))
+    is(get(f, "ok"), 0.0) && below(get(f, "why"), laws::GS_WEAR_WHY.len() as f64) && worn_list(get(f, "worn"))
 }
 pub(crate) fn kit(f: &Value) -> bool {
     array(get(f, "k")).is_some_and(|l| {
@@ -1077,8 +960,7 @@ pub(crate) fn kit(f: &Value) -> bool {
                 e.as_array().is_some_and(|e| {
                     e.len() == 2
                         && who_id(Some(&e[0]))
-                        && (e[1].is_null()
-                            || e[1].as_array().is_some_and(|r| r.len() <= MAX_LOOK_ITEMS))
+                        && (e[1].is_null() || e[1].as_array().is_some_and(|r| r.len() <= MAX_LOOK_ITEMS))
                 })
             })
     })

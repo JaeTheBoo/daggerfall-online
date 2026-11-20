@@ -18,15 +18,8 @@ pub enum Sound {
 }
 
 impl Sound {
-    pub const ALL: [Sound; 7] = [
-        Sound::Grab,
-        Sound::Catch,
-        Sound::Step,
-        Sound::Scrape,
-        Sound::Pull,
-        Sound::Whoosh,
-        Sound::Crumble,
-    ];
+    pub const ALL: [Sound; 7] =
+        [Sound::Grab, Sound::Catch, Sound::Step, Sound::Scrape, Sound::Pull, Sound::Whoosh, Sound::Crumble];
     /// The sound's clips, as indices into [`CLIP_KEYS`].
     pub fn clips(self) -> &'static [usize] {
         match self {
@@ -111,12 +104,7 @@ pub trait SoundHost {
 pub type Cue = (f64, Sound, f64, f64, f64);
 
 /// climbSounds.js climbClip: one of `sound`'s clips, never `prev` while it has another, and the pitch moved.
-pub fn climb_clip(
-    sound: Sound,
-    prev: Option<usize>,
-    rand: &mut dyn FnMut() -> f64,
-    pitch: f64,
-) -> (usize, f64) {
+pub fn climb_clip(sound: Sound, prev: Option<usize>, rand: &mut dyn FnMut() -> f64, pitch: f64) -> (usize, f64) {
     let keys = sound.clips();
     let n = keys.len() as f64;
     let mut i = (floor(rand() * n) % n) as usize;
@@ -185,13 +173,7 @@ pub fn move_cues(e: &ClimbEvent, from: Option<HoldMode>) -> Vec<Cue> {
             cues.push((0.7, Sound::Step, SHIMMY * 1.15, SHIMMY_PITCH, 0.0));
         }
         Some(MoveKind::Leap) => {
-            cues.push((
-                0.0,
-                Sound::Step,
-                STEP,
-                0.75,
-                if rise > 0.3 { 0.6 } else { 0.4 },
-            ));
+            cues.push((0.0, Sound::Step, STEP, 0.75, if rise > 0.3 { 0.6 } else { 0.4 }));
             cues.push((0.02, Sound::Whoosh, WHOOSH, 1.0, 0.0));
             cues.push((1.0, Sound::Grab, GRAB * 1.2, 1.0, 0.0));
         }
@@ -303,11 +285,7 @@ impl ClimbSounds {
                     if self.cues.is_some() && live.is_none() {
                         self.flush(host, 1.0, Some(m.grip));
                     } else {
-                        let k = if e.mode == Some(HoldMode::Hang) {
-                            0.85
-                        } else {
-                            0.75
-                        };
+                        let k = if e.mode == Some(HoldMode::Hang) { 0.85 } else { 0.75 };
                         self.play(host, Sound::Grab, GRAB * k, 1.0);
                     }
                 }
@@ -337,19 +315,13 @@ impl ClimbSounds {
                 dz = p[2] - prev[2];
             }
         }
-        self.prev = if m.on_wall || live.is_some() {
-            Some(p)
-        } else {
-            None
-        };
+        self.prev = if m.on_wall || live.is_some() { Some(p) } else { None };
         if hypot3(dx, dy, dz) > 1.0 {
             (dx, dy, dz) = (0.0, 0.0, 0.0);
         }
         if m.on_wall && live.is_none() {
             if m.hanging {
-                let along = m
-                    .wall_normal
-                    .map_or(0.0, |n| (-n[2] * dx + n[0] * dz).abs());
+                let along = m.wall_normal.map_or(0.0, |n| (-n[2] * dx + n[0] * dz).abs());
                 if along > 1e-5 {
                     let was = self.shimmy_phase;
                     self.shimmy_phase += along / SHIMMY_SPAN;
@@ -406,11 +378,7 @@ impl ClimbSounds {
             Some(slot) => slot.1 = key,
             None => self.last.push((sound, key)),
         }
-        host.play(Play::Clip {
-            key,
-            vol: min(1.0, vol),
-            pitch,
-        });
+        host.play(Play::Clip { key, vol: min(1.0, vol), pitch });
     }
 
     fn strain(&mut self, host: &mut dyn SoundHost, chance: f64, grip: Option<f64>) {
@@ -429,11 +397,7 @@ impl ClimbSounds {
             return;
         }
         self.last_strain = self.t;
-        host.play(Play::Voice {
-            clip: voice.clip,
-            vol: STRAIN,
-            pitch: 1.0 + voice.pitch_lift.unwrap_or(0.0),
-        });
+        host.play(Play::Voice { clip: voice.clip, vol: STRAIN, pitch: 1.0 + voice.pitch_lift.unwrap_or(0.0) });
     }
 
     fn between(&mut self, host: &mut dyn SoundHost, a: f64, b: f64) -> f64 {

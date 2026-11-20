@@ -8,8 +8,8 @@
 
 use crate::jsmath::{atan2, cos, exp, max, min, sin};
 use crate::motor::{
-    HeightAction, PlayerMotor, CAPSULE_RADIUS, CROUCH_EYE_HEIGHT, EYE_HEIGHT, FIXED_DT,
-    HEIGHT_TIMER_FAST, ODOMETER_MAX_SPEED, STEP_OFFSET,
+    HeightAction, PlayerMotor, CAPSULE_RADIUS, CROUCH_EYE_HEIGHT, EYE_HEIGHT, FIXED_DT, HEIGHT_TIMER_FAST,
+    ODOMETER_MAX_SPEED, STEP_OFFSET,
 };
 
 /// The eye's height when mounted.
@@ -17,8 +17,7 @@ pub const RIDE_EYE_HEIGHT: f64 = 2.51;
 pub const SWIM_HEIGHT: f64 = 0.30;
 pub const SWIM_HORSE_DISPLACEMENT: f64 = 0.30;
 pub const SWIM_EYE_HEIGHT: f64 = CAPSULE_RADIUS + SWIM_HEIGHT / 2.0;
-pub const SWIM_RIDE_EYE_HEIGHT: f64 =
-    CAPSULE_RADIUS + (SWIM_HEIGHT + SWIM_HORSE_DISPLACEMENT) / 2.0;
+pub const SWIM_RIDE_EYE_HEIGHT: f64 = CAPSULE_RADIUS + (SWIM_HEIGHT + SWIM_HORSE_DISPLACEMENT) / 2.0;
 /// The eye's low-pass time constant over a step.
 pub const STEP_SMOOTH_TAU: f64 = 0.06;
 /// The body's turn to the climb's facing and back.
@@ -111,9 +110,7 @@ pub fn eye_level(b: &EyeBody) -> f64 {
         Some(EyeAction::Dismount) => RIDE_EYE_HEIGHT + (EYE_HEIGHT - RIDE_EYE_HEIGHT) * t,
         _ if b.riding => RIDE_EYE_HEIGHT,
         Some(EyeAction::Crouch) => EYE_HEIGHT + (CROUCH_EYE_HEIGHT - EYE_HEIGHT) * t,
-        Some(EyeAction::Stand) if !b.crouching => {
-            CROUCH_EYE_HEIGHT + (EYE_HEIGHT - CROUCH_EYE_HEIGHT) * t
-        }
+        Some(EyeAction::Stand) if !b.crouching => CROUCH_EYE_HEIGHT + (EYE_HEIGHT - CROUCH_EYE_HEIGHT) * t,
         _ if b.crouching => CROUCH_EYE_HEIGHT,
         _ => EYE_HEIGHT + b.standing_height_adjustment / 2.0,
     }
@@ -130,10 +127,7 @@ pub fn down_eye(b: &EyeBody) -> f64 {
 
 /// _snapSpan2: the squared span past which the feet were placed, not stepped.
 pub fn snap_span2(span_step: Option<f64>) -> f64 {
-    let s = max(
-        SNAP_SPAN,
-        ODOMETER_MAX_SPEED * span_step.unwrap_or(FIXED_DT),
-    );
+    let s = max(SNAP_SPAN, ODOMETER_MAX_SPEED * span_step.unwrap_or(FIXED_DT));
     s * s
 }
 
@@ -142,10 +136,7 @@ fn span(b: &EyeBody) -> ([f64; 3], bool) {
     let p = b.pos.map(|v| v as f64);
     let q = b.prev_pos.map(|v| v as f64);
     let (dx, dy, dz) = (p[0] - q[0], p[1] - q[1], p[2] - q[2]);
-    (
-        [dx, dy, dz],
-        dx * dx + dy * dy + dz * dz > snap_span2(b.span_step),
-    )
+    ([dx, dy, dz], dx * dx + dy * dy + dz * dz > snap_span2(b.span_step))
 }
 
 /// The render eye's state.
@@ -185,11 +176,7 @@ impl EyeView {
     /// motor.js `eye`: the simulation's eye, bobbed.
     pub fn eye(&self, b: &EyeBody) -> [f64; 3] {
         let o = &self.bob_offset;
-        [
-            b.pos[0] as f64 + o[0],
-            b.pos[1] as f64 + eye_level(b) + o[1],
-            b.pos[2] as f64 + o[2],
-        ]
+        [b.pos[0] as f64 + o[0], b.pos[1] as f64 + eye_level(b) + o[1], b.pos[2] as f64 + o[2]]
     }
 
     /// eyeAt: the render eye at `alpha` across the last step (pass `b.alpha` for the frame's own). A placement
@@ -207,11 +194,7 @@ impl EyeView {
             Some(y) if alpha == b.alpha => y,
             _ => q[1] + dy * a,
         };
-        [
-            q[0] + dx * a + o[0],
-            feet_y + eye_level(b) + o[1] - down_eye(b),
-            q[2] + dz * a + o[2],
-        ]
+        [q[0] + dx * a + o[0], feet_y + eye_level(b) + o[1] - down_eye(b), q[2] + dz * a + o[2]]
     }
 
     /// feetAt: eyeAt's positional half, without the eye level or the bob.
@@ -274,9 +257,7 @@ impl EyeView {
         let k = 1.0 - exp(-max(0.0, dt) / BODY_TURN_TAU);
         let wrap = |a: f64| atan2(sin(a), cos(a));
         if let Some(face) = face {
-            let from = self
-                .body_yaw
-                .unwrap_or_else(|| view_yaw + self.body_yaw_off.unwrap_or(0.0));
+            let from = self.body_yaw.unwrap_or_else(|| view_yaw + self.body_yaw_off.unwrap_or(0.0));
             self.body_yaw = Some(from + wrap(face - from) * k);
             self.body_yaw_off = None;
             return;
@@ -291,12 +272,10 @@ impl EyeView {
 
     /// bodyYawFor: the yaw the body is drawn at for a view at `view_yaw`.
     pub fn body_yaw_for(&self, view_yaw: f64) -> f64 {
-        self.draw_yaw
-            .or(self.body_yaw)
-            .unwrap_or(match self.body_yaw_off {
-                None => view_yaw,
-                Some(off) => view_yaw + off,
-            })
+        self.draw_yaw.or(self.body_yaw).unwrap_or(match self.body_yaw_off {
+            None => view_yaw,
+            Some(off) => view_yaw + off,
+        })
     }
 }
 

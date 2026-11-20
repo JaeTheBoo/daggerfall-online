@@ -143,10 +143,7 @@ impl HeadBobber {
         self.nod = [0.0, 0.0];
         let mut bob_timer = if f.enabled { Some(self.timer) } else { None };
         if !f.enabled || f.health < 1.0 || f.paused || f.climbing || !f.grounded {
-            return BobOut {
-                offset: self.offset,
-                bob_timer,
-            };
+            return BobOut { offset: self.offset, bob_timer };
         }
         self.style = bobbing_style(f.swimming, f.running, f.crouching, f.riding);
         let [bob_x, bob_y, nod_x, nod_y] = self.style.params();
@@ -195,10 +192,7 @@ impl HeadBobber {
         self.nod = [rot_x, rot_y];
         cam.pitch -= rot_x * DEG;
         cam.yaw += rot_y * DEG;
-        BobOut {
-            offset: self.offset,
-            bob_timer,
-        }
+        BobOut { offset: self.offset, bob_timer }
     }
 
     /// ApplySimpleBouncing: the landing's dip and rise, on the y alone.

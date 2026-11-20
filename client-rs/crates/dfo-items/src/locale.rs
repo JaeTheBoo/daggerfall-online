@@ -35,16 +35,9 @@ pub struct LocaleText {
 impl LocaleText {
     /// `localeChain()`: the tag, each shorter tag, then English.
     pub fn chain(&self) -> Vec<String> {
-        let code = if self.locale.is_empty() {
-            "en"
-        } else {
-            &self.locale
-        };
+        let code = if self.locale.is_empty() { "en" } else { &self.locale };
         let parts: Vec<&str> = code.split('-').collect();
-        let mut out: Vec<String> = (1..=parts.len())
-            .rev()
-            .map(|n| parts[..n].join("-"))
-            .collect();
+        let mut out: Vec<String> = (1..=parts.len()).rev().map(|n| parts[..n].join("-")).collect();
         if !out.iter().any(|t| t == "en") {
             out.push("en".into());
         }
@@ -52,18 +45,8 @@ impl LocaleText {
     }
 
     /// `patchLocaleTable(locale, name, rows)`: each row overwrites the table's entry or is added.
-    pub fn patch(
-        &mut self,
-        locale: &str,
-        table: &str,
-        rows: impl IntoIterator<Item = (String, String)>,
-    ) {
-        let t = self
-            .tables
-            .entry(locale.to_string())
-            .or_default()
-            .entry(table.to_string())
-            .or_default();
+    pub fn patch(&mut self, locale: &str, table: &str, rows: impl IntoIterator<Item = (String, String)>) {
+        let t = self.tables.entry(locale.to_string()).or_default().entry(table.to_string()).or_default();
         t.extend(rows);
     }
 
@@ -77,46 +60,29 @@ impl LocaleText {
 
     /// `readTable(name, key)`: the first locale on the chain whose table holds the key.
     pub fn read_table(&self, table: &str, key: &str) -> Option<&str> {
-        self.chain().iter().find_map(|loc| {
-            self.tables
-                .get(loc)?
-                .get(table)?
-                .get(key)
-                .map(String::as_str)
-        })
+        self.chain().iter().find_map(|loc| self.tables.get(loc)?.get(table)?.get(key).map(String::as_str))
     }
 
     /// `localizedText(key, en)`: Internal_Strings' word, else the English.
     pub fn localized_text(&self, key: &str, en: &str) -> String {
-        self.read_table(INTERNAL_STRINGS, key)
-            .unwrap_or(en)
-            .to_string()
+        self.read_table(INTERNAL_STRINGS, key).unwrap_or(en).to_string()
     }
 
     /// `getLocalizedItemName(index, fallback)`.
     pub fn item_name(&self, index: f64, fallback: &str) -> String {
-        self.read_table(INTERNAL_ITEMS, &js::number_to_string(index))
-            .unwrap_or(fallback)
-            .to_string()
+        self.read_table(INTERNAL_ITEMS, &js::number_to_string(index)).unwrap_or(fallback).to_string()
     }
 
     /// `getLocalizedMagicItemName(index, fallback)`.
     pub fn magic_item_name(&self, index: f64, fallback: &str) -> String {
-        self.read_table(INTERNAL_MAGIC_ITEMS, &js::number_to_string(index))
-            .unwrap_or(fallback)
-            .to_string()
+        self.read_table(INTERNAL_MAGIC_ITEMS, &js::number_to_string(index)).unwrap_or(fallback).to_string()
     }
 
     /// `getLocalizedTextList(key, Internal, false)`: the entry's lines, trailing line breaks dropped.
     pub fn text_list(&self, key: &str) -> Option<Vec<String>> {
         let v = self.read_table(INTERNAL_STRINGS, key)?;
         let v = v.trim_end_matches(['\n', '\r']);
-        Some(
-            v.replace("\r\n", "\n")
-                .split(['\n', '\r'])
-                .map(str::to_string)
-                .collect(),
-        )
+        Some(v.replace("\r\n", "\n").split(['\n', '\r']).map(str::to_string).collect())
     }
 
     /// `getLocalizedEnemyName(enemyId, fallback)`: a classic enemy's row of the `enemyNames` list, else the fallback.
@@ -131,9 +97,7 @@ impl LocaleText {
             id @ 128..=146 => 43 + id - 128,
             _ => return fallback,
         };
-        self.text_list("enemyNames")
-            .and_then(|l| l.get(at as usize).cloned())
-            .or(fallback)
+        self.text_list("enemyNames").and_then(|l| l.get(at as usize).cloned()).or(fallback)
     }
 }
 
@@ -168,18 +132,13 @@ pub fn parse_string_table_csv(text: &str) -> Vec<(String, String)> {
     };
     let trim = |s: &str| s.trim_matches(['\r', '\n']).to_string();
     let unquote = |s: &str| match s.strip_prefix('"') {
-        Some(inner) => inner
-            .get(..inner.len().saturating_sub(1))
-            .unwrap_or("")
-            .replace("\"\"", "\""),
+        Some(inner) => inner.get(..inner.len().saturating_sub(1)).unwrap_or("").replace("\"\"", "\""),
         None => s.to_string(),
     };
     // the regex at each place from `from`: a line break then a row, or the text's own start then a row
     let next = |from: usize| {
         (from..=b.len()).find_map(|i| {
-            let after_break = (b.get(i) == Some(&b'\n'))
-                .then(|| row_at(i + 1).map(|r| (i + 1, r)))
-                .flatten();
+            let after_break = (b.get(i) == Some(&b'\n')).then(|| row_at(i + 1).map(|r| (i + 1, r))).flatten();
             after_break.or_else(|| (i == 0).then(|| row_at(0).map(|r| (0, r))).flatten())
         })
     };
@@ -189,10 +148,7 @@ pub fn parse_string_table_csv(text: &str) -> Vec<(String, String)> {
         rows.push((trim(&text[at..k]), trim(&unquote(&text[v..e]))));
         pos = e;
     }
-    if rows
-        .first()
-        .is_some_and(|(k, v)| k == "Key" && v == "Value")
-    {
+    if rows.first().is_some_and(|(k, v)| k == "Key" && v == "Value") {
         rows.remove(0);
     }
     rows
@@ -214,10 +170,7 @@ pub fn format_text(pattern: &str, args: &[&str]) -> String {
         let tail = &rest[open + 1..];
         let digits = tail.bytes().take_while(u8::is_ascii_digit).count();
         let after = &tail[digits..];
-        let zeros = after
-            .strip_prefix(':')
-            .map(|z| z.bytes().take_while(|c| *c == b'0').count())
-            .filter(|n| *n > 0);
+        let zeros = after.strip_prefix(':').map(|z| z.bytes().take_while(|c| *c == b'0').count()).filter(|n| *n > 0);
         let close = match zeros {
             Some(z) => 1 + z,
             None => 0,
@@ -229,10 +182,7 @@ pub fn format_text(pattern: &str, args: &[&str]) -> String {
         }
         let whole = &rest[open..open + 1 + digits + close + 1];
         rest = &tail[digits + close + 1..];
-        let arg = tail[..digits]
-            .parse::<usize>()
-            .ok()
-            .and_then(|i| args.get(i));
+        let arg = tail[..digits].parse::<usize>().ok().and_then(|i| args.get(i));
         let Some(v) = arg else {
             out.push_str(whole);
             continue;
@@ -242,10 +192,7 @@ pub fn format_text(pattern: &str, args: &[&str]) -> String {
             Some(z) if n.is_finite() => {
                 let body = js::number_to_string(js::round(n).abs());
                 let sign = if n < 0.0 { "-" } else { "" };
-                out.push_str(&format!(
-                    "{sign}{}{body}",
-                    "0".repeat(z.saturating_sub(js::utf16_len(&body)))
-                ));
+                out.push_str(&format!("{sign}{}{body}", "0".repeat(z.saturating_sub(js::utf16_len(&body)))));
             }
             _ => out.push_str(v),
         }

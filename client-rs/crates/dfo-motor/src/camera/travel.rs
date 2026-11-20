@@ -117,11 +117,7 @@ pub struct EyeFor {
 pub fn eye_for(focus: [f64; 3], yaw: f64, tilt: f64, height: f64) -> EyeFor {
     let back = height / tan(tilt);
     EyeFor {
-        eye: [
-            focus[0] - sin(yaw) * back,
-            focus[1] + height,
-            focus[2] - cos(yaw) * back,
-        ],
+        eye: [focus[0] - sin(yaw) * back, focus[1] + height, focus[2] - cos(yaw) * back],
         fwd: forward_of(yaw, -tilt),
         back,
     }
@@ -152,11 +148,7 @@ fn clearing(focus: [f64; 3], yaw: f64, tilt: f64, height: f64, height_at: Height
             }
         };
         let mut lift = 0.0;
-        let n = clear_steps(hypot3(
-            eye[0] - focus[0],
-            eye[1] - focus[1],
-            eye[2] - focus[2],
-        ));
+        let n = clear_steps(hypot3(eye[0] - focus[0], eye[1] - focus[1], eye[2] - focus[2]));
         let mut k = 0.0;
         while k <= n {
             let s = 0.5 + k / (2.0 * n);
@@ -187,13 +179,7 @@ pub struct ClearView {
 }
 
 /// The view that clears: lifted at the player's tilt, else steepened step by step up to TV_TILT_MAX.
-pub fn clear_view(
-    focus: [f64; 3],
-    yaw: f64,
-    tilt: f64,
-    height: f64,
-    mut height_at: HeightAt,
-) -> ClearView {
+pub fn clear_view(focus: [f64; 3], yaw: f64, tilt: f64, height: f64, mut height_at: HeightAt) -> ClearView {
     let mut t = tilt;
     loop {
         let (h, clear) = match height_at {
@@ -276,11 +262,7 @@ pub fn zoom_target(target: f64, notches: f64, ceiling: f64) -> f64 {
 
 /// Turn the camera: the heading by `d_yaw`, the tilt by `d_tilt` (positive steeper), clamped.
 pub fn turn_camera(c: &TravelCamera, d_yaw: f64, d_tilt: f64) -> TravelCamera {
-    TravelCamera {
-        yaw: c.yaw + d_yaw,
-        tilt: clamp(c.tilt + d_tilt, TV_TILT_MIN, TV_TILT_MAX),
-        ..*c
-    }
+    TravelCamera { yaw: c.yaw + d_yaw, tilt: clamp(c.tilt + d_tilt, TV_TILT_MIN, TV_TILT_MAX), ..*c }
 }
 
 /// A drag of (dx, dy) pixels.
@@ -300,30 +282,12 @@ pub struct TravelStep {
 
 /// One frame: the focus eased onto the feet (a jump of the feet taken whole), the height eased toward its target
 /// under the ceiling, and the view cleared of the ground.
-pub fn step_camera(
-    c: &TravelCamera,
-    feet: [f64; 3],
-    dt: f64,
-    ceiling: f64,
-    height_at: HeightAt,
-) -> TravelStep {
-    let (dx, dy, dz) = (
-        feet[0] - c.focus[0],
-        feet[1] - c.focus[1],
-        feet[2] - c.focus[2],
-    );
+pub fn step_camera(c: &TravelCamera, feet: [f64; 3], dt: f64, ceiling: f64, height_at: HeightAt) -> TravelStep {
+    let (dx, dy, dz) = (feet[0] - c.focus[0], feet[1] - c.focus[1], feet[2] - c.focus[2]);
     let pf = c.feet.unwrap_or(c.focus);
     let jump = hypot3(feet[0] - pf[0], feet[1] - pf[1], feet[2] - pf[2]) > TV_FOCUS_SNAP;
-    let k = if jump {
-        1.0
-    } else {
-        ease_share(dt, TV_FOCUS_RATE)
-    };
-    let mut focus = [
-        c.focus[0] + dx * k,
-        c.focus[1] + dy * k,
-        c.focus[2] + dz * k,
-    ];
+    let k = if jump { 1.0 } else { ease_share(dt, TV_FOCUS_RATE) };
+    let mut focus = [c.focus[0] + dx * k, c.focus[1] + dy * k, c.focus[2] + dz * k];
     let lag = hypot3(feet[0] - focus[0], feet[1] - focus[1], feet[2] - focus[2]);
     if lag > TV_FOCUS_SNAP {
         let s = 1.0 - TV_FOCUS_SNAP / lag;
@@ -334,29 +298,12 @@ pub fn step_camera(
     let [lo, hi] = height_band(ceiling);
     let height_target = c.height_target;
     let want = clamp(height_target, lo, hi);
-    let mut height = if jump {
-        want
-    } else {
-        c.height + (want - c.height) * ease_share(dt, TV_HEIGHT_RATE)
-    };
+    let mut height = if jump { want } else { c.height + (want - c.height) * ease_share(dt, TV_HEIGHT_RATE) };
     height = clamp(height, lo, hi);
     let v = clear_view(focus, c.yaw, c.tilt, height, height_at);
-    let next = TravelCamera {
-        focus,
-        yaw: c.yaw,
-        tilt: c.tilt,
-        height,
-        height_target,
-        feet: Some(feet),
-    };
+    let next = TravelCamera { focus, yaw: c.yaw, tilt: c.tilt, height, height_target, feet: Some(feet) };
     let e = eye_for(focus, c.yaw, v.tilt, v.height);
-    TravelStep {
-        camera: next,
-        eye: e.eye,
-        fwd: e.fwd,
-        shown_height: v.height,
-        shown_tilt: v.tilt,
-    }
+    TravelStep { camera: next, eye: e.eye, fwd: e.fwd, shown_height: v.height, shown_tilt: v.tilt }
 }
 
 /// An eye and a look direction.
@@ -373,19 +320,10 @@ pub fn blend_view(from: &View, to: &View, t: f64) -> View {
     let eye = [0, 1, 2].map(|i| from.eye[i] + (to.eye[i] - from.eye[i]) * s);
     let a = angles_of(from.fwd);
     let b = angles_of(to.fwd);
-    View {
-        eye,
-        fwd: forward_of(
-            a.yaw + angle_delta(a.yaw, b.yaw) * s,
-            a.pitch + (b.pitch - a.pitch) * s,
-        ),
-    }
+    View { eye, fwd: forward_of(a.yaw + angle_delta(a.yaw, b.yaw) * s, a.pitch + (b.pitch - a.pitch) * s) }
 }
 
 /// The yaw and pitch of a look direction.
 pub fn angles_of(fwd: [f64; 3]) -> Look {
-    Look {
-        yaw: atan2(fwd[0], fwd[2]),
-        pitch: asin(clamp(fwd[1], -1.0, 1.0)),
-    }
+    Look { yaw: atan2(fwd[0], fwd[2]), pitch: asin(clamp(fwd[1], -1.0, 1.0)) }
 }

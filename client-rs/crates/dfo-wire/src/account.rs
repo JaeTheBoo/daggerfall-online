@@ -269,13 +269,9 @@ pub fn refusal_of(status: u16, body: &Value) -> Refusal {
         card: string(get("card")),
         position: safe_int(get("position")),
         wait: safe_int(get("wait")),
-        keeps: get("keeps").and_then(Value::as_array).map(|a| {
-            a.iter()
-                .filter_map(Value::as_str)
-                .take(KEEPS_MAX)
-                .map(str::to_owned)
-                .collect()
-        }),
+        keeps: get("keeps")
+            .and_then(Value::as_array)
+            .map(|a| a.iter().filter_map(Value::as_str).take(KEEPS_MAX).map(str::to_owned).collect()),
         cakes: safe_int(get("cakes")),
         bowls: safe_int(get("bowls")),
         rs: string(get("rs")),
@@ -329,11 +325,7 @@ pub struct SessionAnswer {
 #[serde(deny_unknown_fields)]
 pub struct RegisterRequest {
     /// The character the session's door reads its seat and its grave by (index.js `doorReads`), when one is named.
-    #[serde(
-        default,
-        deserialize_with = "present",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     pub character: Option<Value>,
     /// The handle; see [`handle_shape_ok`].
     pub handle: String,
@@ -416,11 +408,7 @@ pub struct RecoverAnswer {
 #[serde(deny_unknown_fields)]
 pub struct LogoutRequest {
     /// The character the session's door reads its seat and its grave by (index.js `doorReads`), when one is named.
-    #[serde(
-        default,
-        deserialize_with = "present",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     pub character: Option<Value>,
     /// Every device, not only this one.
     pub all: bool,
@@ -440,11 +428,7 @@ pub struct LogoutAnswer {
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct PasswordRequest {
     /// The character the session's door reads its seat and its grave by (index.js `doorReads`), when one is named.
-    #[serde(
-        default,
-        deserialize_with = "present",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     pub character: Option<Value>,
     /// The current password, asked even inside a live session.
     pub old_password: String,
@@ -464,11 +448,7 @@ pub struct OkAnswer {
 #[serde(deny_unknown_fields)]
 pub struct EmailRequest {
     /// The character the session's door reads its seat and its grave by (index.js `doorReads`), when one is named.
-    #[serde(
-        default,
-        deserialize_with = "present",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     pub character: Option<Value>,
     /// The address, or null.
     pub email: Option<String>,
@@ -494,32 +474,16 @@ pub struct AccountRead {
     /// The signed-in devices.
     pub devices: Vec<Device>,
     /// The Patreon link.
-    #[serde(
-        default,
-        deserialize_with = "present",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     pub patreon: Option<Value>,
     /// The storefront.
-    #[serde(
-        default,
-        deserialize_with = "present",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     pub shop: Option<Value>,
     /// The battle pass.
-    #[serde(
-        default,
-        deserialize_with = "present",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     pub pass: Option<Value>,
     /// The Aurum card.
-    #[serde(
-        default,
-        deserialize_with = "present",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     pub aurum: Option<Value>,
 }
 
@@ -550,67 +514,31 @@ pub struct Account {
     /// Recovery codes still open, null for a guest.
     pub recovery_left: Option<i64>,
     /// The duelling record, and each game's tallies, as the route adds them.
-    #[serde(
-        default,
-        deserialize_with = "present",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     pub duels: Option<Value>,
     /// The gates closed.
-    #[serde(
-        default,
-        deserialize_with = "present",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     pub gates: Option<Value>,
     /// The raids defended.
-    #[serde(
-        default,
-        deserialize_with = "present",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     pub raids: Option<Value>,
     /// The serpents slain.
-    #[serde(
-        default,
-        deserialize_with = "present",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     pub serpents: Option<Value>,
     /// The dragons slain and tamed.
-    #[serde(
-        default,
-        deserialize_with = "present",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     pub dragons: Option<Value>,
     /// The super dungeons broken.
-    #[serde(
-        default,
-        deserialize_with = "present",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     pub sds: Option<Value>,
     /// The stars held.
-    #[serde(
-        default,
-        deserialize_with = "present",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     pub stars: Option<Value>,
     /// The voyages sailed.
-    #[serde(
-        default,
-        deserialize_with = "present",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     pub ketch: Option<Value>,
     /// The Renown tracks.
-    #[serde(
-        default,
-        deserialize_with = "present",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     pub renown: Option<Value>,
     /// The Marks held.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -739,11 +667,7 @@ pub struct RealmCharacter {
 #[serde(deny_unknown_fields)]
 pub struct RealmCreateRequest {
     /// The character the session's door reads its seat and its grave by (index.js `doorReads`), when one is named.
-    #[serde(
-        default,
-        deserialize_with = "present",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     pub character: Option<Value>,
     /// The character's name.
     pub name: String,
@@ -770,11 +694,7 @@ pub struct RealmLease {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bytes: Option<i64>,
     /// Where it came from (a join's), or null.
-    #[serde(
-        default,
-        deserialize_with = "present",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     pub origin: Option<Value>,
     /// The service opens a gzip-packed save.
     pub gzip: bool,
@@ -785,11 +705,7 @@ pub struct RealmLease {
 #[serde(deny_unknown_fields)]
 pub struct RealmIdRequest {
     /// The character the session's door reads its seat and its grave by (index.js `doorReads`), when one is named.
-    #[serde(
-        default,
-        deserialize_with = "present",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     pub character: Option<Value>,
     /// The character (or line) id.
     pub id: String,
@@ -800,11 +716,7 @@ pub struct RealmIdRequest {
 #[serde(deny_unknown_fields)]
 pub struct RealmLeaveRequest {
     /// The character the session's door reads its seat and its grave by (index.js `doorReads`), when one is named.
-    #[serde(
-        default,
-        deserialize_with = "present",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     pub character: Option<Value>,
     /// The character's id.
     pub id: String,
@@ -855,11 +767,7 @@ pub struct RealmUnions {
 #[serde(deny_unknown_fields)]
 pub struct DoorRead {
     /// The character the session's door reads its seat and its grave by (index.js `doorReads`), when one is named.
-    #[serde(
-        default,
-        deserialize_with = "present",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     pub character: Option<Value>,
 }
 
@@ -963,11 +871,7 @@ pub struct LetterHead {
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct SendLetterRequest {
     /// The character the session's door reads its seat and its grave by (index.js `doorReads`), when one is named.
-    #[serde(
-        default,
-        deserialize_with = "present",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     pub character: Option<Value>,
     /// The reader's handle (or the name a friend's account is read by).
     pub to: String,
@@ -996,11 +900,7 @@ pub struct SendLetterAnswer {
 #[serde(deny_unknown_fields)]
 pub struct LetterIdRequest {
     /// The character the session's door reads its seat and its grave by (index.js `doorReads`), when one is named.
-    #[serde(
-        default,
-        deserialize_with = "present",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     pub character: Option<Value>,
     /// The letter's id.
     pub id: String,

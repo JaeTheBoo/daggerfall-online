@@ -13,9 +13,7 @@ use serde_json::Value;
 use std::cell::Cell;
 use std::rc::Rc;
 
-const IDENTITY: [f64; 16] = [
-    1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0,
-];
+const IDENTITY: [f64; 16] = [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0];
 const DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../conformance/fixtures/");
 
 fn from_hex(v: &Value) -> f64 {
@@ -75,13 +73,7 @@ fn deck_tris() -> Vec<f64> {
 }
 fn ground_tris() -> Vec<f64> {
     let mut t = Vec::new();
-    quad(
-        &mut t,
-        [-60.0, -3.0, -60.0],
-        [-60.0, -3.0, 60.0],
-        [60.0, -3.0, 60.0],
-        [60.0, -3.0, -60.0],
-    );
+    quad(&mut t, [-60.0, -3.0, -60.0], [-60.0, -3.0, 60.0], [60.0, -3.0, 60.0], [60.0, -3.0, -60.0]);
     t
 }
 
@@ -104,11 +96,7 @@ fn pose_at(tt: f64, base: [f64; 3]) -> DeckPose {
     let (c, s) = (cos(a), sin(a));
     DeckPose {
         a,
-        t: [
-            base[0] + VX * tt,
-            base[1] + DECK_Y + BOB * sin(tt * 2.0),
-            base[2] + VZ * tt,
-        ],
+        t: [base[0] + VX * tt, base[1] + DECK_Y + BOB * sin(tt * 2.0), base[2] + VZ * tt],
         r: [c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c],
     }
 }
@@ -210,16 +198,8 @@ fn state_of(m: &mut PlayerMotor, c: &Collider) -> State {
     };
     // what the climb's readers see, taken first: the frame borrows the motor
     let cf = m.climb_frame(c);
-    let (on_wall, hanging, wall_normal, lip_y, flight, grip, track, feet) = (
-        cf.on_wall,
-        cf.hanging,
-        cf.wall_normal,
-        cf.lip_y,
-        cf.flight_dir,
-        cf.grip,
-        cf.track,
-        cf.feet,
-    );
+    let (on_wall, hanging, wall_normal, lip_y, flight, grip, track, feet) =
+        (cf.on_wall, cf.hanging, cf.wall_normal, cf.lip_y, cf.flight_dir, cf.grip, cf.track, cf.feet);
     let cm = cf.mv.cloned();
     let events = cf.events.to_vec();
     let mut s = State::default();
@@ -248,22 +228,17 @@ fn state_of(m: &mut PlayerMotor, c: &Collider) -> State {
     s.put(
         "mvKind",
         mv.map_or(NAN, |m| {
-            [
-                "mantle", "vault", "catch", "corner", "lower", "leap", "wallrun", "reach",
-            ]
-            .iter()
-            .position(|&n| n == m.kind.name())
-            .unwrap() as f64
+            ["mantle", "vault", "catch", "corner", "lower", "leap", "wallrun", "reach"]
+                .iter()
+                .position(|&n| n == m.kind.name())
+                .unwrap() as f64
         }),
     );
     s.put("mvT", mv.map_or(NAN, |m| m.t));
     s.put3("mvFrom", mv.map(|m| m.path.from));
     s.put3("mvUp", mv.map(|m| m.path.up));
     s.put3("mvTo", mv.map(|m| m.path.to));
-    s.put(
-        "mvHangLip",
-        mv.and_then(|m| m.hang).map_or(NAN, |h| h.lip_y),
-    );
+    s.put("mvHangLip", mv.and_then(|m| m.hang).map_or(NAN, |h| h.lip_y));
     s.put3("mvHangN", mv.and_then(|m| m.hang).map(|h| h.normal));
     s.put("mvKey", mv.map_or(NAN, |m| key_of(m.key)));
     s.pose("mvCarrier", mv.and_then(|m| m.carrier));
@@ -295,11 +270,7 @@ fn state_of(m: &mut PlayerMotor, c: &Collider) -> State {
         };
         s.put(&format!("{p}type"), ty);
         s.put(&format!("{p}kind"), e.kind.map_or(NAN, kind_index));
-        s.put(
-            &format!("{p}mode"),
-            e.mode
-                .map_or(NAN, |m| if m == HoldMode::Hang { 0.0 } else { 1.0 }),
-        );
+        s.put(&format!("{p}mode"), e.mode.map_or(NAN, |m| if m == HoldMode::Hang { 0.0 } else { 1.0 }));
         for (k, x) in [
             ("dur", e.dur),
             ("rise", e.rise),
@@ -328,15 +299,10 @@ fn full() -> Option<Value> {
 /// The first field that differs from the JS's full state, for the report.
 fn first_diff(full: &Option<Value>, name: &str, frame: usize, st: &State) -> String {
     let Some(t) = full.as_ref().map(|f| &f[name]) else {
-        return "(run MOTOR_FIXTURE_FULL=1 node conformance/carry.fixture.mjs for the fields)"
-            .into();
+        return "(run MOTOR_FIXTURE_FULL=1 node conformance/carry.fixture.mjs for the fields)".into();
     };
     let row = &t["frames"][frame];
-    let names = if row["names"].is_array() {
-        &row["names"]
-    } else {
-        &t["names"]
-    };
+    let names = if row["names"].is_array() { &row["names"] } else { &t["names"] };
     let want = row["v"].as_array().unwrap();
     for (i, (w, &g)) in want.iter().zip(&st.v).enumerate() {
         let w = from_hex(w);
@@ -345,12 +311,7 @@ fn first_diff(full: &Option<Value>, name: &str, frame: usize, st: &State) -> Str
         }
     }
     if want.len() != st.v.len() {
-        return format!(
-            "{} numbers (JS {}): {:?}",
-            st.v.len(),
-            want.len(),
-            st.names.get(want.len())
-        );
+        return format!("{} numbers (JS {}): {:?}", st.v.len(), want.len(), st.names.get(want.len()));
     }
     "hash only".into()
 }
@@ -358,8 +319,7 @@ fn first_diff(full: &Option<Value>, name: &str, frame: usize, st: &State) -> Str
 #[test]
 fn carry_on_posed_deck_matches_js_bit_for_bit() {
     let fx: Value = serde_json::from_str(
-        &std::fs::read_to_string(format!("{DIR}carry/carry.json"))
-            .expect("run node conformance/run-all.mjs"),
+        &std::fs::read_to_string(format!("{DIR}carry/carry.json")).expect("run node conformance/run-all.mjs"),
     )
     .unwrap();
     let full = full();
@@ -372,16 +332,7 @@ fn carry_on_posed_deck_matches_js_bit_for_bit() {
         let g = ground_tris();
         let gi: Vec<usize> = (0..g.len() / 3).collect();
         let gr = ground.clone();
-        c.add_mesh_posed(
-            "ground",
-            &g,
-            &gi,
-            &IDENTITY,
-            None,
-            Some(Box::new(move || gr.get())),
-            None,
-            false,
-        );
+        c.add_mesh_posed("ground", &g, &gi, &IDENTITY, None, Some(Box::new(move || gr.get())), None, false);
         let d = deck_tris();
         let di: Vec<usize> = (0..d.len() / 3).collect();
         let (pt, pr) = (pose.clone(), pose.clone());
@@ -395,12 +346,7 @@ fn carry_on_posed_deck_matches_js_bit_for_bit() {
             Some(Box::new(move || Some(pr.get().r))),
             true,
         );
-        let mut m = PlayerMotor::new(Stats {
-            speed: 50.0,
-            running: 30.0,
-            swimming: 30.0,
-            jump: None,
-        });
+        let mut m = PlayerMotor::new(Stats { speed: 50.0, running: 30.0, swimming: 30.0, jump: None });
         let mut climb = None;
         if let Some(ci) = t["climb"].as_object() {
             m = m.with_climbing();
@@ -424,12 +370,7 @@ fn carry_on_posed_deck_matches_js_bit_for_bit() {
                 load: 0.0,
             })));
         }
-        let start: Vec<f64> = t["start"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(from_hex)
-            .collect();
+        let start: Vec<f64> = t["start"].as_array().unwrap().iter().map(from_hex).collect();
         m.place([start[0], start[1], start[2]]);
         let offset_at = t["offsetAt"].as_u64().unwrap() as usize;
         let hashes = t["hashes"].as_str().unwrap();
@@ -463,11 +404,7 @@ fn carry_on_posed_deck_matches_js_bit_for_bit() {
                 c.poses_moved();
                 m.offset_origin(OFFSET);
             }
-            let input = Input::of(
-                from_hex(&row[2]),
-                from_hex(&row[3]),
-                row[4].as_u64().unwrap() as u32,
-            );
+            let input = Input::of(from_hex(&row[2]), from_hex(&row[3]), row[4].as_u64().unwrap() as u32);
             let yaw = from_hex(&row[1]) + pose.get().a;
             match climb.as_mut() {
                 Some(cd) => m.update_with(&c, dt, &input, yaw, 0.0, Some(cd)),
@@ -476,20 +413,12 @@ fn carry_on_posed_deck_matches_js_bit_for_bit() {
             frames += 1;
             let st = state_of(&mut m, &c);
             if hash_of(&st.v) != hashes[k * 8..k * 8 + 8] {
-                bad.push(format!(
-                    "{name} frame {k}: {}",
-                    first_diff(&full, name, k, &st)
-                ));
+                bad.push(format!("{name} frame {k}: {}", first_diff(&full, name, k, &st)));
                 break;
             }
         }
     }
-    assert!(
-        bad.is_empty(),
-        "{} traces differ:\n{}",
-        bad.len(),
-        bad.join("\n")
-    );
+    assert!(bad.is_empty(), "{} traces differ:\n{}", bad.len(), bad.join("\n"));
     assert!(frames > 1500, "only {frames} frames");
     println!("carry: {frames} frames, 0 mismatches");
 }

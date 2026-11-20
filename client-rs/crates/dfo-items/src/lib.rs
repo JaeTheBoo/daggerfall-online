@@ -53,11 +53,7 @@ pub struct ItemRules {
 impl ItemRules {
     /// The rules as the client boots: the embedded book, the mod's patches laid where it is on.
     pub fn new(rri: Rri) -> Self {
-        ItemRules {
-            book: TemplateBook::embedded(rri.enabled),
-            rri,
-            text: locale::LocaleText::default(),
-        }
+        ItemRules { book: TemplateBook::embedded(rri.enabled), rri, text: locale::LocaleText::default() }
     }
 }
 

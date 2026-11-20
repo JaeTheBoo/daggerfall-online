@@ -24,9 +24,7 @@ use dfo_motor::motor::{Input, PlayerMotor, Stats, HEIGHT_TIMER_FAST};
 use serde_json::Value;
 use std::collections::HashMap;
 
-const IDENTITY: [f64; 16] = [
-    1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0,
-];
+const IDENTITY: [f64; 16] = [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0];
 
 fn base64(s: &str) -> Vec<u8> {
     let val = |c: u8| match c {
@@ -52,10 +50,7 @@ fn base64(s: &str) -> Vec<u8> {
 }
 
 fn doubles(s: &str) -> Vec<f64> {
-    base64(s)
-        .chunks(8)
-        .map(|w| f64::from_le_bytes(w.try_into().unwrap()))
-        .collect()
+    base64(s).chunks(8).map(|w| f64::from_le_bytes(w.try_into().unwrap())).collect()
 }
 
 fn same(a: f64, b: f64) -> bool {
@@ -66,9 +61,7 @@ fn same(a: f64, b: f64) -> bool {
 fn digest(v: &[f64]) -> u64 {
     v.iter()
         .flat_map(|&x| if x.is_nan() { f64::NAN } else { x }.to_le_bytes())
-        .fold(0xcbf2_9ce4_8422_2325u64, |h, b| {
-            (h ^ b as u64).wrapping_mul(0x0100_0000_01b3)
-        })
+        .fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ b as u64).wrapping_mul(0x0100_0000_01b3))
 }
 
 /// A row's expected outputs: their digest, and the outputs themselves when the full fixture is there.
@@ -111,9 +104,7 @@ impl Tally {
                 digest(got)
             ),
         };
-        self.bad.push(format!(
-            "{name}[{i}] in {ins:?}\n  js   {js}\n  rust {got:?}"
-        ));
+        self.bad.push(format!("{name}[{i}] in {ins:?}\n  js   {js}\n  rust {got:?}"));
     }
 }
 
@@ -143,9 +134,7 @@ fn v3(s: &[f64]) -> [f64; 3] {
 /// The fixture's four terrains under the travel view (HEIGHTS there).
 fn height_at(v: usize) -> Option<fn(f64, f64) -> f64> {
     match v {
-        1 => Some(|x, z| {
-            120.0 * sin(x * 0.004) + 90.0 * cos(z * 0.0031) + 40.0 * sin((x + z) * 0.02)
-        }),
+        1 => Some(|x, z| 120.0 * sin(x * 0.004) + 90.0 * cos(z * 0.0031) + 40.0 * sin((x + z) * 0.02)),
         2 => Some(|x, z| 1.4 * hypot2(x, z) - 10.0),
         3 => Some(|x, z| {
             if x < -50.0 {
@@ -174,13 +163,7 @@ fn clear_height(focus: [f64; 3], yaw: f64, tilt: f64, h: f64, v: usize) -> f64 {
     }
 }
 
-fn step_camera(
-    c: &TravelCamera,
-    feet: [f64; 3],
-    dt: f64,
-    ceiling: f64,
-    v: usize,
-) -> tv::TravelStep {
+fn step_camera(c: &TravelCamera, feet: [f64; 3], dt: f64, ceiling: f64, v: usize) -> tv::TravelStep {
     match height_at(v) {
         Some(mut f) => tv::step_camera(c, feet, dt, ceiling, Some(&mut f)),
         None => tv::step_camera(c, feet, dt, ceiling, None),
@@ -196,30 +179,17 @@ fn pure(name: &str, x: &[f64], mul: &[(Vec<f64>, Want)]) -> Option<Vec<f64>> {
     Some(match name {
         "asin" => vec![asin(x[0])],
         "pow" => vec![pow(x[0], x[1]), pow(x[0], x[1])],
-        "multiply" => multiply(&mat(&x[..16]), &mat(&x[16..]))
-            .map(f64::from)
-            .to_vec(),
+        "multiply" => multiply(&mat(&x[..16]), &mat(&x[16..])).map(f64::from).to_vec(),
         "in_view" => {
             let m = &mul[x[0] as usize].0;
-            vec![b(
-                InView::new(&mat(&m[..16]), &mat(&m[16..])).contains(v3(&x[1..]))
-            )]
+            vec![b(InView::new(&mat(&m[..16]), &mat(&m[16..])).contains(v3(&x[1..])))]
         }
         "recoil_timer_start" => vec![recoil::recoil_timer_start(x[0])],
-        "recoil_scalar" => vec![recoil::recoil_rotation_scalar(
-            x[0] as i32,
-            x[1],
-            x[2],
-            x[3],
-        )],
+        "recoil_scalar" => vec![recoil::recoil_rotation_scalar(x[0] as i32, x[1], x[2], x[3])],
         "frame_rate_scaled_fraction" => vec![look::frame_rate_scaled_fraction(x[0], x[1])],
         "frame_smoothing" => vec![look::frame_smoothing(x[0], x[1])],
         "pitch_floor" => vec![look::pitch_floor(opt_in(x[0], x[1]))],
-        "swing_suppresses_look" => vec![b(look::swing_suppresses_look(
-            x[0] != 0.0,
-            x[1] != 0.0,
-            x[2] as i32,
-        ))],
+        "swing_suppresses_look" => vec![b(look::swing_suppresses_look(x[0] != 0.0, x[1] != 0.0, x[2] as i32))],
         "tv_own_grow" => vec![tv::tv_own_grow(x[0])],
         "clear_steps" => vec![tv::clear_steps(x[0])],
         "angle_delta" => vec![tv::angle_delta(x[0], x[1])],
@@ -235,11 +205,7 @@ fn pure(name: &str, x: &[f64], mul: &[(Vec<f64>, Want)]) -> Option<Vec<f64>> {
         }
         "clear_view" => {
             let v = clear_view(v3(x), x[3], x[4], x[5], x[6] as usize);
-            vec![
-                v.height,
-                v.tilt,
-                clear_height(v3(x), x[3], x[4], x[5], x[6] as usize),
-            ]
+            vec![v.height, v.tilt, clear_height(v3(x), x[3], x[4], x[5], x[6] as usize)]
         }
         "leaned_up" => tv::leaned_up(x[0], x[1], x[2]).to_vec(),
         "turn_heading" => vec![tv::turn_heading(x[0], x[1], x[2])],
@@ -247,22 +213,13 @@ fn pure(name: &str, x: &[f64], mul: &[(Vec<f64>, Want)]) -> Option<Vec<f64>> {
         "axes_toward" => tv::axes_toward(x[0], x[1], x[2], x[3]).to_vec(),
         "zoom_target" => vec![tv::zoom_target(x[0], x[1], x[2])],
         "orbit_by" => {
-            let c = TravelCamera {
-                tilt: x[1],
-                ..tv::initial_camera([0.0; 3], x[0])
-            };
+            let c = TravelCamera { tilt: x[1], ..tv::initial_camera([0.0; 3], x[0]) };
             let c = tv::orbit_by(&c, x[2], x[3]);
             vec![c.yaw, c.tilt]
         }
         "blend_view" => {
-            let from = View {
-                eye: v3(x),
-                fwd: v3(&x[3..]),
-            };
-            let to = View {
-                eye: v3(&x[6..]),
-                fwd: v3(&x[9..]),
-            };
+            let from = View { eye: v3(x), fwd: v3(&x[3..]) };
+            let to = View { eye: v3(&x[6..]), fwd: v3(&x[9..]) };
             let v = tv::blend_view(&from, &to, x[12]);
             [v.eye, v.fwd].concat()
         }
@@ -306,10 +263,7 @@ fn runs<S>(
 }
 
 fn bob_row(hb: &mut HeadBobber, x: &[f64]) -> Vec<f64> {
-    let mut cam = Look {
-        yaw: x[1],
-        pitch: x[2],
-    };
+    let mut cam = Look { yaw: x[1], pitch: x[2] };
     let fl = x[5];
     let f = BobFrame {
         enabled: bit(fl, 0),
@@ -348,19 +302,11 @@ fn bob_row(hb: &mut HeadBobber, x: &[f64]) -> Vec<f64> {
 }
 
 fn recoil_row(rc: &mut CameraRecoiler, x: &[f64]) -> Vec<f64> {
-    let mut cam = Look {
-        yaw: x[1],
-        pitch: x[2],
-    };
+    let mut cam = Look { yaw: x[1], pitch: x[2] };
     if x[8] != 0.0 {
         rc.reset();
     }
-    let f = RecoilFrame {
-        health_lost: x[3],
-        health_lost_percent: x[4],
-        paused: x[5] != 0.0,
-        setting: x[6] as i32,
-    };
+    let f = RecoilFrame { health_lost: x[3], health_lost_percent: x[4], paused: x[5] != 0.0, setting: x[6] as i32 };
     let roll = x[7];
     let ret = rc.update(x[0], &mut cam, &f, &mut || roll);
     vec![
@@ -379,10 +325,7 @@ fn recoil_row(rc: &mut CameraRecoiler, x: &[f64]) -> Vec<f64> {
 
 fn look_row(s: &mut (LookFilter, FrameLook), x: &[f64]) -> Vec<f64> {
     let (f, frame) = s;
-    let mut cam = Look {
-        yaw: x[0],
-        pitch: x[1],
-    };
+    let mut cam = Look { yaw: x[0], pitch: x[1] };
     let fl = x[8];
     if bit(fl, 0) {
         f.add(x[2], x[3], frame);
@@ -396,33 +339,17 @@ fn look_row(s: &mut (LookFilter, FrameLook), x: &[f64]) -> Vec<f64> {
     if bit(fl, 3) {
         f.center_pitch(Some(&cam));
     }
-    let set = LookSettings {
-        smoothing: x[7],
-        controller: bit(fl, 4),
-        floor_provider: opt_in(x[9], x[10]),
-    };
+    let set = LookSettings { smoothing: x[7], controller: bit(fl, 4), floor_provider: opt_in(x[9], x[10]) };
     f.tick(x[6], &mut cam, &set);
     let [fy, fp] = frame.take();
-    vec![
-        cam.yaw,
-        cam.pitch,
-        f.residual_yaw,
-        f.residual_pitch,
-        f.turn_yaw,
-        fy,
-        fp,
-    ]
+    vec![cam.yaw, cam.pitch, f.residual_yaw, f.residual_pitch, f.turn_yaw, fy, fp]
 }
 
 fn lock_row(s: &mut (LockOn<u8>, LookFilter, FrameLook), x: &[f64]) -> Vec<f64> {
     let (lo, filter, frame) = s;
     let foe = |k: usize| {
         let o = 1 + 7 * k;
-        Foe {
-            dead: x[o] != 0.0,
-            feet: (x[o + 1] != 0.0).then(|| v3(&x[o + 2..])),
-            height: opt_in(x[o + 5], x[o + 6]),
-        }
+        Foe { dead: x[o] != 0.0, feet: (x[o + 1] != 0.0).then(|| v3(&x[o + 2..])), height: opt_in(x[o + 5], x[o + 6]) }
     };
     let foes = [foe(0), foe(1)];
     match x[0] as u8 {
@@ -439,17 +366,11 @@ fn lock_row(s: &mut (LockOn<u8>, LookFilter, FrameLook), x: &[f64]) -> Vec<f64> 
         _ => {}
     }
     let eye = v3(&x[15..]);
-    let mut cam = Look {
-        yaw: x[18],
-        pitch: x[19],
-    };
+    let mut cam = Look { yaw: x[18], pitch: x[19] };
     let (dt, smoothing) = (x[20], x[21]);
     let target = lo.target().copied().unwrap_or(1);
     let chest = lo.tick(dt, &cam, eye, filter, frame, &foes[target as usize - 1]);
-    let set = LookSettings {
-        smoothing,
-        ..LookSettings::default()
-    };
+    let set = LookSettings { smoothing, ..LookSettings::default() };
     filter.tick(dt, &mut cam, &set);
     let [fy, fp] = frame.take();
     let c = chest.unwrap_or([0.0; 3]);
@@ -496,15 +417,7 @@ fn travel_row(s: &mut Option<TravelCamera>, x: &[f64]) -> Vec<f64> {
     *s = Some(st.camera);
     let c = st.camera;
     let feet = c.feet.unwrap_or([f64::NAN; 3]);
-    let mut out = vec![
-        c.focus[0],
-        c.focus[1],
-        c.focus[2],
-        c.yaw,
-        c.tilt,
-        c.height,
-        c.height_target,
-    ];
+    let mut out = vec![c.focus[0], c.focus[1], c.focus[2], c.yaw, c.tilt, c.height, c.height_target];
     out.extend(st.eye);
     out.extend(st.fwd);
     out.extend([st.shown_height, st.shown_tilt]);
@@ -535,18 +448,10 @@ fn eye_row(v: &mut EyeView, x: &[f64]) -> Vec<f64> {
         alpha: x[6],
         span_step: opt_in(x[7], x[8]),
         // the JS records -1 for no action
-        height_action: if action >= 0.0 {
-            ACTIONS[action as usize]
-        } else {
-            None
-        },
+        height_action: if action >= 0.0 { ACTIONS[action as usize] } else { None },
         height_timer: x[10],
         // the constructor leaves it undefined, read as HEIGHT_TIMER_FAST
-        height_timer_max: if x[11].is_nan() {
-            HEIGHT_TIMER_FAST
-        } else {
-            x[11]
-        },
+        height_timer_max: if x[11].is_nan() { HEIGHT_TIMER_FAST } else { x[11] },
         cam_from: x[12],
         cam_to: x[13],
         sunk: bit(fl, 0),
@@ -584,21 +489,16 @@ fn eye_row(v: &mut EyeView, x: &[f64]) -> Vec<f64> {
 }
 
 fn replay(dir: &str, full_path: &str) -> (usize, Tally) {
-    let text = std::fs::read_to_string(format!("{dir}camera.json"))
-        .expect("run node client-rs/conformance/run-all.mjs");
+    let text =
+        std::fs::read_to_string(format!("{dir}camera.json")).expect("run node client-rs/conformance/run-all.mjs");
     let json: Value = serde_json::from_str(&text).unwrap();
     // the JS's outputs (MOTOR_FIXTURE_FULL=1), table name to base64 doubles, when written
-    let full: Option<Value> = std::fs::read_to_string(full_path)
-        .ok()
-        .and_then(|s| serde_json::from_str(&s).ok());
+    let full: Option<Value> = std::fs::read_to_string(full_path).ok().and_then(|s| serde_json::from_str(&s).ok());
     let mut tables: HashMap<String, Table> = HashMap::new();
     let mut order = Vec::new();
     for t in json["tables"].as_array().unwrap() {
         let name = t["name"].as_str().unwrap().to_string();
-        let (n_in, n_out) = (
-            t["nIn"].as_u64().unwrap() as usize,
-            t["nOut"].as_u64().unwrap() as usize,
-        );
+        let (n_in, n_out) = (t["nIn"].as_u64().unwrap() as usize, t["nOut"].as_u64().unwrap() as usize);
         let n_rows = t["rows"].as_u64().unwrap() as usize;
         let data = doubles(t["data"].as_str().unwrap());
         assert_eq!(data.len(), n_in * n_rows);
@@ -607,19 +507,13 @@ fn replay(dir: &str, full_path: &str) -> (usize, Tally) {
             .map(|w| u64::from_le_bytes(w.try_into().unwrap()))
             .collect();
         assert_eq!(digests.len(), n_rows);
-        let outs = full
-            .as_ref()
-            .and_then(|f| f[&name].as_str())
-            .map(doubles)
-            .filter(|o| o.len() == n_out * n_rows);
+        let outs = full.as_ref().and_then(|f| f[&name].as_str()).map(doubles).filter(|o| o.len() == n_out * n_rows);
         let rows = data
             .chunks(n_in)
             .zip(digests)
             .enumerate()
             .map(|(i, (x, digest))| {
-                let full = outs
-                    .as_ref()
-                    .map(|o| o[i * n_out..(i + 1) * n_out].to_vec());
+                let full = outs.as_ref().map(|o| o[i * n_out..(i + 1) * n_out].to_vec());
                 (x.to_vec(), Want { digest, full })
             })
             .collect();
@@ -643,72 +537,37 @@ fn replay(dir: &str, full_path: &str) -> (usize, Tally) {
         }
         stateful += 1;
         match n {
-            "bob" => runs(t, n, 60, &mut tally, HeadBobber::default, |s, _, x| {
-                bob_row(s, x)
-            }),
-            "recoil" => runs(t, n, 60, &mut tally, CameraRecoiler::default, |s, _, x| {
-                recoil_row(s, x)
-            }),
-            "look" => runs(t, n, 60, &mut tally, Default::default, |s, _, x| {
-                look_row(s, x)
-            }),
-            "lock_on" => runs(t, n, 40, &mut tally, Default::default, |s, _, x| {
-                lock_row(s, x)
-            }),
+            "bob" => runs(t, n, 60, &mut tally, HeadBobber::default, |s, _, x| bob_row(s, x)),
+            "recoil" => runs(t, n, 60, &mut tally, CameraRecoiler::default, |s, _, x| recoil_row(s, x)),
+            "look" => runs(t, n, 60, &mut tally, Default::default, |s, _, x| look_row(s, x)),
+            "lock_on" => runs(t, n, 40, &mut tally, Default::default, |s, _, x| lock_row(s, x)),
             "step_camera" => runs(t, n, 40, &mut tally, || None, |s, _, x| travel_row(s, x)),
-            "eye" => runs(t, n, 30, &mut tally, EyeView::default, |s, _, x| {
-                eye_row(s, x)
+            "eye" => runs(t, n, 30, &mut tally, EyeView::default, |s, _, x| eye_row(s, x)),
+            "walk_mode" => runs(t, n, usize::MAX, &mut tally, WalkMode::default, |w, _, x| {
+                const ACTS: [&[&str]; 5] = [&[], &["WalkMode"], &["Run"], &["Jump"], &["Run", "WalkMode"]];
+                w.set(x[3] != 0.0);
+                w.on_key(x[0] != 0.0, x[1] != 0.0, ACTS[x[2] as usize]);
+                vec![b(w.on)]
             }),
-            "walk_mode" => runs(
-                t,
-                n,
-                usize::MAX,
-                &mut tally,
-                WalkMode::default,
-                |w, _, x| {
-                    const ACTS: [&[&str]; 5] = [
-                        &[],
-                        &["WalkMode"],
-                        &["Run"],
-                        &["Jump"],
-                        &["Run", "WalkMode"],
-                    ];
-                    w.set(x[3] != 0.0);
-                    w.on_key(x[0] != 0.0, x[1] != 0.0, ACTS[x[2] as usize]);
-                    vec![b(w.on)]
-                },
-            ),
-            "interaction_mode" => runs(
-                t,
-                n,
-                usize::MAX,
-                &mut tally,
-                InteractionMode::default,
-                |s, _, x| {
-                    let m = MODES[x[1] as usize];
-                    match x[0] as u8 {
-                        0 => s.set(m),
-                        1 => s.ask(m),
-                        _ => {}
-                    }
-                    let idx = |m| MODES.iter().position(|&k| k == m).unwrap() as f64;
-                    let mut out = vec![1.0, idx(s.mode)];
-                    out.extend(MODES.map(|k| s.asks(k) as f64));
-                    out.push(idx(next_mode(s.mode)));
-                    out
-                },
-            ),
+            "interaction_mode" => runs(t, n, usize::MAX, &mut tally, InteractionMode::default, |s, _, x| {
+                let m = MODES[x[1] as usize];
+                match x[0] as u8 {
+                    0 => s.set(m),
+                    1 => s.ask(m),
+                    _ => {}
+                }
+                let idx = |m| MODES.iter().position(|&k| k == m).unwrap() as f64;
+                let mut out = vec![1.0, idx(s.mode)];
+                out.extend(MODES.map(|k| s.asks(k) as f64));
+                out.push(idx(next_mode(s.mode)));
+                out
+            }),
             "motor_eye" => {
                 let tris = doubles(json["stairs"].as_str().unwrap());
                 let indices: Vec<usize> = (0..tris.len() / 3).collect();
                 let mut c = Collider::new();
                 c.add_mesh("dungeon", &tris, &indices, &IDENTITY, None);
-                let mut m = PlayerMotor::new(Stats {
-                    speed: 50.0,
-                    running: 30.0,
-                    swimming: 30.0,
-                    jump: None,
-                });
+                let mut m = PlayerMotor::new(Stats { speed: 50.0, running: 30.0, swimming: 30.0, jump: None });
                 m.pos = [0.0, 0.0, -2.0];
                 m.prev_pos = m.pos;
                 for (i, (x, want)) in t.rows.iter().enumerate() {
@@ -731,31 +590,13 @@ fn replay(dir: &str, full_path: &str) -> (usize, Tally) {
 fn camera_matches_js_bit_for_bit() {
     let dir = std::env::var("CAMERA_FIXTURES")
         .map(|d| format!("{d}/"))
-        .unwrap_or_else(|_| {
-            concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../conformance/fixtures/camera/"
-            )
-            .into()
-        });
+        .unwrap_or_else(|_| concat!(env!("CARGO_MANIFEST_DIR"), "/../../conformance/fixtures/camera/").into());
     let full = match std::env::var("CAMERA_FIXTURES") {
         Ok(_) => format!("{dir}full.json"),
-        Err(_) => concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../conformance/fixtures/camera-full/camera.json"
-        )
-        .into(),
+        Err(_) => concat!(env!("CARGO_MANIFEST_DIR"), "/../../conformance/fixtures/camera-full/camera.json").into(),
     };
     let (stateful, tally) = replay(&dir, &full);
-    eprintln!(
-        "camera: {} rows, {stateful} stateful tables, {} part from the JS",
-        tally.rows, tally.bad_count
-    );
+    eprintln!("camera: {} rows, {stateful} stateful tables, {} part from the JS", tally.rows, tally.bad_count);
     assert!(tally.rows > 2000, "too few rows: {}", tally.rows);
-    assert!(
-        tally.bad.is_empty(),
-        "{} rows part from the JS:\n{}",
-        tally.bad_count,
-        tally.bad.join("\n")
-    );
+    assert!(tally.bad.is_empty(), "{} rows part from the JS:\n{}", tally.bad_count, tally.bad.join("\n"));
 }

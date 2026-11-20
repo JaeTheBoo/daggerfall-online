@@ -6,8 +6,7 @@
 use crate::collider::Collider;
 use crate::jsmath::{cos, hypot2, min, sin};
 use crate::ride::{
-    is_riding, ride_base_for, ride_run_speed, ride_speed, Ride, TransportMode,
-    HORSE_JUMP_MULTIPLIER, RIDE_EYE_HEIGHT,
+    is_riding, ride_base_for, ride_run_speed, ride_speed, Ride, TransportMode, HORSE_JUMP_MULTIPLIER, RIDE_EYE_HEIGHT,
 };
 
 #[path = "motor_parkour.rs"]
@@ -57,13 +56,7 @@ pub fn walk_speed(live: f64) -> f64 {
 
 /// motor.js runSpeed, on foot.
 pub fn run_speed(live: f64, running: f64, crouching: bool) -> f64 {
-    let base = (live
-        + if crouching {
-            DF_CROUCH_BASE
-        } else {
-            DF_WALK_BASE
-        })
-        / CLASSIC_TO_UNITY_RATIO;
+    let base = (live + if crouching { DF_CROUCH_BASE } else { DF_WALK_BASE }) / CLASSIC_TO_UNITY_RATIO;
     base * (1.35 + running / 200.0)
 }
 
@@ -348,16 +341,8 @@ impl PlayerMotor {
             return;
         }
         let riding = self.riding();
-        self.height_action = Some(if riding {
-            HeightAction::Mount
-        } else {
-            HeightAction::Dismount
-        });
-        self.height_timer_max = if riding {
-            HEIGHT_TIMER_MEDIUM
-        } else {
-            HEIGHT_TIMER_FAST
-        };
+        self.height_action = Some(if riding { HeightAction::Mount } else { HeightAction::Dismount });
+        self.height_timer_max = if riding { HEIGHT_TIMER_MEDIUM } else { HEIGHT_TIMER_FAST };
         self.height_timer = 0.0;
         if riding {
             self.crouching = false;
@@ -434,8 +419,7 @@ impl PlayerMotor {
     /// The water at the body, as shadow.js `_water` sets it before each update: the surface (or none), and the swim.
     pub fn set_water(&mut self, surface: Option<f64>) {
         self.water_surface_y = surface;
-        let swim =
-            surface.is_some_and(|s| self.pos[1] as f64 + self.height() / 2.0 + SWIM_DEPTH < s);
+        let swim = surface.is_some_and(|s| self.pos[1] as f64 + self.height() / 2.0 + SWIM_DEPTH < s);
         self.set_swimming(swim);
         self.is_player_swimming = swim;
     }
@@ -444,11 +428,7 @@ impl PlayerMotor {
     pub fn height(&self) -> f64 {
         if self.client.sunk {
             return crate::exterior::SWIM_HEIGHT
-                + if self.riding() {
-                    crate::camera::eye::SWIM_HORSE_DISPLACEMENT
-                } else {
-                    0.0
-                };
+                + if self.riding() { crate::camera::eye::SWIM_HORSE_DISPLACEMENT } else { 0.0 };
         }
         if self.riding() {
             return RIDE_HEIGHT;
@@ -498,9 +478,7 @@ impl PlayerMotor {
             Some(HeightAction::Dismount) => RIDE_EYE_HEIGHT + (EYE_HEIGHT - RIDE_EYE_HEIGHT) * t,
             _ if self.riding() => RIDE_EYE_HEIGHT,
             Some(HeightAction::Crouch) => EYE_HEIGHT + (CROUCH_EYE_HEIGHT - EYE_HEIGHT) * t,
-            Some(HeightAction::Stand) if !self.crouching => {
-                CROUCH_EYE_HEIGHT + (EYE_HEIGHT - CROUCH_EYE_HEIGHT) * t
-            }
+            Some(HeightAction::Stand) if !self.crouching => CROUCH_EYE_HEIGHT + (EYE_HEIGHT - CROUCH_EYE_HEIGHT) * t,
             _ if self.crouching => CROUCH_EYE_HEIGHT,
             _ => EYE_HEIGHT + self.standing_height_adjustment / 2.0,
         }
@@ -508,11 +486,7 @@ impl PlayerMotor {
 
     /// The eye (motor.js `eye`, the head bob at rest).
     pub fn eye(&self) -> [f64; 3] {
-        [
-            self.pos[0] as f64 + 0.0,
-            self.pos[1] as f64 + self.eye_level() + 0.0,
-            self.pos[2] as f64 + 0.0,
-        ]
+        [self.pos[0] as f64 + 0.0, self.pos[1] as f64 + self.eye_level() + 0.0, self.pos[2] as f64 + 0.0]
     }
 
     fn height_reset(&mut self) {
@@ -543,11 +517,7 @@ impl PlayerMotor {
             // the stance
         } else if input.crouch && (!self.swimming || self.grounded) {
             self.pk.crouch_restore = false;
-            self.height_action = Some(if self.crouching {
-                HeightAction::Stand
-            } else {
-                HeightAction::Crouch
-            });
+            self.height_action = Some(if self.crouching { HeightAction::Stand } else { HeightAction::Crouch });
             self.height_timer_max = HEIGHT_TIMER_FAST;
             self.forced_swim_crouch = false;
         } else if self.pk_restore_arm(collider) {
@@ -585,11 +555,7 @@ impl PlayerMotor {
             }
         } else if !collider
             .sphere_cast(
-                [
-                    self.pos[0] as f64,
-                    self.pos[1] as f64 + self.height() / 2.0,
-                    self.pos[2] as f64,
-                ],
+                [self.pos[0] as f64, self.pos[1] as f64 + self.height() / 2.0, self.pos[2] as f64],
                 CAPSULE_RADIUS,
                 [0.0, 1.0, 0.0],
                 CROUCH_TO_STAND_DIST,
@@ -619,11 +585,7 @@ impl PlayerMotor {
         }
         !collider
             .raycast(
-                [
-                    self.pos[0] as f64,
-                    self.pos[1] as f64 + height - CAPSULE_RADIUS,
-                    self.pos[2] as f64,
-                ],
+                [self.pos[0] as f64, self.pos[1] as f64 + height - CAPSULE_RADIUS, self.pos[2] as f64],
                 [0.0, 1.0, 0.0],
                 rise,
                 false,
@@ -682,28 +644,18 @@ impl PlayerMotor {
         let dir = [s, 0.0, c];
         let centre_y = self.pos[1] as f64 + self.height() / 2.0;
         let head = collider.raycast_hit(
-            [
-                self.pos[0] as f64,
-                centre_y + CAPSULE_HEIGHT / 2.0 + HEAD_DIP_TOP_MARGIN,
-                self.pos[2] as f64,
-            ],
+            [self.pos[0] as f64, centre_y + CAPSULE_HEIGHT / 2.0 + HEAD_DIP_TOP_MARGIN, self.pos[2] as f64],
             dir,
             HEAD_DIP_RAY_DISTANCE,
             false,
         );
-        let eye_hit = collider
-            .raycast(self.eye(), dir, HEAD_DIP_RAY_DISTANCE, false)
-            .is_finite();
+        let eye_hit = collider.raycast(self.eye(), dir, HEAD_DIP_RAY_DISTANCE, false).is_finite();
         let head_hit = head.dist.is_finite();
         let static_key = head.bucket.is_some_and(|b| {
             let k = collider.key(b);
             !k.starts_with("act:") && !k.starts_with("door:")
         });
-        self.standing_height_adjustment = if head_hit && !eye_hit && static_key {
-            HEAD_DIP_CLEARANCE
-        } else {
-            0.0
-        };
+        self.standing_height_adjustment = if head_hit && !eye_hit && static_key { HEAD_DIP_CLEARANCE } else { 0.0 };
     }
 
     pub(crate) fn move_pos(
@@ -739,14 +691,7 @@ impl PlayerMotor {
     ) {
         if let Some(d) = self.ride.dragon.as_mut() {
             let (mode, feet_y) = (self.ride.mode, self.pos[1] as f64);
-            d.step(
-                dt,
-                mode,
-                self.grounded,
-                feet_y,
-                self.water_surface_y,
-                input.jump,
-            );
+            d.step(dt, mode, self.grounded, feet_y, self.water_surface_y, input.jump);
         }
         self.jumped = false;
         self.pk.parkoured.clear();
@@ -805,11 +750,7 @@ impl PlayerMotor {
         pitch: f64,
         deps: Option<&mut dyn crate::climb::ClimbDeps>,
     ) {
-        self.grounded_time = if self.grounded {
-            self.grounded_time + dt
-        } else {
-            0.0
-        };
+        self.grounded_time = if self.grounded { self.grounded_time + dt } else { 0.0 };
         if self.cancel_movement {
             self.cancel_movement = false;
             self.air_vel_x = 0.0;
@@ -833,11 +774,7 @@ impl PlayerMotor {
         }
         let s = sin(yaw);
         let c = cos(yaw);
-        let factor = if nonzero(input.forward) && nonzero(input.strafe) {
-            DIAGONAL_FACTOR
-        } else {
-            1.0
-        };
+        let factor = if nonzero(input.forward) && nonzero(input.strafe) { DIAGONAL_FACTOR } else { 1.0 };
 
         if self.swimming || self.levitating() {
             self.vel_y = 0.0;
@@ -854,11 +791,7 @@ impl PlayerMotor {
             if self.swimming && !lev {
                 my = 0.0;
             }
-            if self.swimming
-                && self.over_encumbered()
-                && !self.climbing()
-                && !self.client.water_walking
-            {
+            if self.swimming && self.over_encumbered() && !self.climbing() && !self.client.water_walking {
                 my -= 1.0;
             } else if input.up {
                 my += 1.0;
@@ -886,22 +819,13 @@ impl PlayerMotor {
             } else {
                 speed = crate::client::LEVITATE_MOVE_SPEED * self.fly_mult();
             }
-            self.moving_less_than_half_speed = if self.grounded {
-                true
-            } else {
-                self.half_speed_base() / 2.0 >= self.speed
-            };
+            self.moving_less_than_half_speed =
+                if self.grounded { true } else { self.half_speed_base() / 2.0 >= self.speed };
             self.standing = self.grounded;
             if self.client.paralyzed || !self.client.levitate_motor_enabled {
                 return;
             }
-            let r = self.move_pos(
-                collider,
-                mx * speed * dt,
-                my * speed * dt,
-                mz * speed * dt,
-                false,
-            );
+            let r = self.move_pos(collider, mx * speed * dt, my * speed * dt, mz * speed * dt, false);
             self.ground_key = if r.grounded { r.ground_key } else { None };
             self.grounded = r.grounded;
             return;
@@ -922,8 +846,7 @@ impl PlayerMotor {
         }
 
         if self.grounded {
-            self.is_running =
-                self.run_mode && self.ride.gates.can_run_unless_riding(self.ride.mode);
+            self.is_running = self.run_mode && self.ride.gates.can_run_unless_riding(self.ride.mode);
             self.is_sneaking = !self.is_running && (self.sneak_mode || self.crouching);
         }
         if self.is_running {
@@ -932,19 +855,12 @@ impl PlayerMotor {
         let mut speed;
         // GetBaseSpeed tests the crouch before the ride
         let ride_base = (!self.crouching && self.riding()).then(|| ride_base_for(self.ride.mode));
-        self.ride.walking = ride_base.is_some()
-            && !self.is_running
-            && self.ride.gates.ride_walks(self.ride.mode, self.run_mode);
+        self.ride.walking =
+            ride_base.is_some() && !self.is_running && self.ride.gates.ride_walks(self.ride.mode, self.run_mode);
         if self.is_running {
             speed = match ride_base {
-                Some(b) => {
-                    ride_run_speed(self.stats.speed, self.stats.running, b) * self.ride.scale()
-                }
-                None => self.run_pace(run_speed(
-                    self.stats.speed,
-                    self.stats.running,
-                    self.crouching,
-                )),
+                Some(b) => ride_run_speed(self.stats.speed, self.stats.running, b) * self.ride.scale(),
+                None => self.run_pace(run_speed(self.stats.speed, self.stats.running, self.crouching)),
             };
         } else {
             speed = if ride_base.is_some() {
@@ -969,16 +885,8 @@ impl PlayerMotor {
         }
         self.speed = speed;
         self.track_half_speed(input, speed);
-        self.move_forward = if falsy(input.forward) {
-            0.0
-        } else {
-            input.forward
-        };
-        self.move_strafe = if falsy(input.strafe) {
-            0.0
-        } else {
-            input.strafe
-        };
+        self.move_forward = if falsy(input.forward) { 0.0 } else { input.forward };
+        self.move_strafe = if falsy(input.strafe) { 0.0 } else { input.strafe };
         self.move_yaw = yaw;
 
         let (mut vx, mut vz);
@@ -1024,12 +932,7 @@ impl PlayerMotor {
             let boost = if self.ride.mode == TransportMode::Horse {
                 HORSE_JUMP_MULTIPLIER
             } else {
-                self.jump_boost_now(
-                    self.stats
-                        .jump
-                        .filter(|j| *j != 0.0 && !j.is_nan())
-                        .unwrap_or(1.0),
-                )
+                self.jump_boost_now(self.stats.jump.filter(|j| *j != 0.0 && !j.is_nan()).unwrap_or(1.0))
             };
             self.vel_y = JUMP_SPEED * boost;
             if self.crouching {
@@ -1050,11 +953,7 @@ impl PlayerMotor {
 
         self.find_step(
             collider,
-            [
-                self.pos[0] as f64,
-                self.pos[1] as f64 + self.height() / 2.0,
-                self.pos[2] as f64,
-            ],
+            [self.pos[0] as f64, self.pos[1] as f64 + self.height() / 2.0, self.pos[2] as f64],
             vx,
             vz,
         );
@@ -1066,8 +965,7 @@ impl PlayerMotor {
         }
         if !self.climbing() {
             let min_range = self.height() / 2.0 - 0.15;
-            self.anti_bump_in_range =
-                self.step_hit_distance > min_range && self.step_hit_distance < min_range + 1.10;
+            self.anti_bump_in_range = self.step_hit_distance > min_range && self.step_hit_distance < min_range + 1.10;
         }
         let dy = self.vel_y * dt;
         let start = self.pos.map(|v| v as f64);
@@ -1087,18 +985,12 @@ impl PlayerMotor {
     fn find_step(&mut self, collider: &Collider, position: [f64; 3], hx: f64, hz: f64) {
         let max_range = self.height() / 2.0 + STEP_PROBE_RANGE;
         let len = hypot2(hx, hz);
-        let s = if len > 0.0 {
-            STEP_PROBE_DISPLACEMENT / len
-        } else {
-            0.0
-        };
+        let s = if len > 0.0 { STEP_PROBE_DISPLACEMENT / len } else { 0.0 };
         let origin = [position[0] + hx * s, position[1], position[2] + hz * s];
         let d = if self.jumping {
             f64::INFINITY
         } else {
-            collider
-                .sphere_cast(origin, STEP_PROBE_RADIUS, [0.0, -1.0, 0.0], max_range)
-                .dist
+            collider.sphere_cast(origin, STEP_PROBE_RADIUS, [0.0, -1.0, 0.0], max_range).dist
         };
         self.step_hit_distance = if d.is_finite() { d } else { 0.0 };
     }

@@ -70,14 +70,7 @@ pub const POWERS_UNKNOWN_TEXT: &str = "Powers unknown.";
 pub const ARTIFACT_POWERS_TEXT_BASE: i64 = 8700;
 
 const ENEMY_GROUPS: &[&str] = &["undead", "Daedra", "humanoids", "animals"];
-const REP_GROUPS: &[&str] = &[
-    "Commoners",
-    "Merchants",
-    "Scholars",
-    "Nobility",
-    "Underworld",
-    "All",
-];
+const REP_GROUPS: &[&str] = &["Commoners", "Merchants", "Scholars", "Nobility", "Underworld", "All"];
 
 /// `PARAM_LISTS`: the words a power's param picks, for the powers that take one from a list.
 fn param_list(t: i64) -> Option<&'static [&'static str]> {
@@ -172,11 +165,7 @@ fn at<'a>(list: &[&'a str], param: Option<&Value>) -> &'a str {
 
 fn cast_spell_name(names: &dyn PowerNames, param: Option<&Value>) -> String {
     let p = param.cloned().unwrap_or(Value::Null);
-    if let Some(n) = p
-        .as_f64()
-        .and_then(|id| names.spell(id))
-        .filter(|n| !n.is_empty())
-    {
+    if let Some(n) = p.as_f64().and_then(|id| names.spell(id)).filter(|n| !n.is_empty()) {
         return n;
     }
     ["CastWhenUsed", "CastWhenHeld", "CastWhenStrikes"]
@@ -193,18 +182,13 @@ pub fn magic_powers_lines(item: &Item, identified: bool, names: &dyn PowerNames)
         if js::to_int32(bits) & 1 == 0 {
             return Vec::new();
         }
-        let record = ARTIFACT_POWERS_TEXT_BASE
-            + (js::to_int32(item.num_or_nan("artifactIndexBitfield")) >> 1) as i64;
+        let record = ARTIFACT_POWERS_TEXT_BASE + (js::to_int32(item.num_or_nan("artifactIndexBitfield")) >> 1) as i64;
         return names
             .artifact_lines(record)
             .iter()
             .map(|r| match r {
                 Value::String(s) => s.clone(),
-                Value::Object(m) => m
-                    .get("text")
-                    .and_then(Value::as_str)
-                    .unwrap_or_default()
-                    .to_string(),
+                Value::Object(m) => m.get("text").and_then(Value::as_str).unwrap_or_default().to_string(),
                 _ => String::new(),
             })
             .filter(|t| !t.is_empty())
@@ -215,10 +199,7 @@ pub fn magic_powers_lines(item: &Item, identified: bool, names: &dyn PowerNames)
     }
     let mut out = Vec::new();
     let empty = Vec::new();
-    let list = item
-        .get("enchantments")
-        .and_then(Value::as_array)
-        .unwrap_or(&empty);
+    let list = item.get("enchantments").and_then(Value::as_array).unwrap_or(&empty);
     for e in list {
         let Some(e) = e.as_object().filter(|_| js::truthy(Some(e))) else {
             break;
@@ -232,32 +213,17 @@ pub fn magic_powers_lines(item: &Item, identified: bool, names: &dyn PowerNames)
             break;
         }
         let ti = js::index_of(t);
-        let word = ti
-            .and_then(|i| usize::try_from(i).ok())
-            .and_then(|i| ITEM_POWERS.get(i))
-            .copied()
-            .unwrap_or("");
+        let word = ti.and_then(|i| usize::try_from(i).ok()).and_then(|i| ITEM_POWERS.get(i)).copied().unwrap_or("");
         let first = format!("{word} ");
         let param = e.get("param");
         let plist = ti.and_then(param_list);
-        let line = if ti == Some(kind::SOUL_BOUND) && !js::strict_eq(param, Some(&Value::from(-1)))
-        {
-            let released = if item.truthy("soulBoundReleased") {
-                " (released)"
-            } else {
-                ""
-            };
-            format!(
-                "{first}{}{released}",
-                names.param("SoulBound", param.unwrap_or(&Value::Null))
-            )
+        let line = if ti == Some(kind::SOUL_BOUND) && !js::strict_eq(param, Some(&Value::from(-1))) {
+            let released = if item.truthy("soulBoundReleased") { " (released)" } else { "" };
+            format!("{first}{}{released}", names.param("SoulBound", param.unwrap_or(&Value::Null)))
         } else if let Some(l) = plist {
             format!("{first}{}", at(l, param))
         } else if ti == Some(kind::ENHANCES_SKILL) {
-            format!(
-                "{first}{}",
-                param.and_then(|p| names.skill(p)).unwrap_or_default()
-            )
+            format!("{first}{}", param.and_then(|p| names.skill(p)).unwrap_or_default())
         } else if t <= kind::CAST_WHEN_STRIKES as f64 {
             let n = cast_spell_name(names, param);
             format!("{first}{}", if n.is_empty() { "ERROR".into() } else { n })

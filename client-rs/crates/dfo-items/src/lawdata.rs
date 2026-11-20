@@ -252,9 +252,7 @@ impl LawData {
     /// The embedded tables, read once.
     pub fn get() -> &'static LawData {
         static DATA: OnceLock<LawData> = OnceLock::new();
-        DATA.get_or_init(|| {
-            serde_json::from_str(LAW_JSON).unwrap_or_else(|e| panic!("data/law.json: {e}"))
-        })
+        DATA.get_or_init(|| serde_json::from_str(LAW_JSON).unwrap_or_else(|e| panic!("data/law.json: {e}")))
     }
 
     /// An enchantment type's number by its catalogue key (ENCHANTMENT_TYPES).
@@ -265,10 +263,7 @@ impl LawData {
     /// TYPE_KEY: the catalogue key of a row's type, read as a property key.
     pub fn type_key(&self, v: Option<&Value>) -> Option<&str> {
         let k = crate::js::template_string(v);
-        self.types
-            .iter()
-            .find(|(_, n)| crate::js::number_to_string(**n) == k)
-            .map(|(name, _)| name.as_str())
+        self.types.iter().find(|(_, n)| crate::js::number_to_string(**n) == k).map(|(name, _)| name.as_str())
     }
 
     /// `legendaryById(id)`.

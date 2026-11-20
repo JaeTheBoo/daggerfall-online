@@ -15,8 +15,7 @@ use crate::js;
 use crate::lawdata::LawData;
 use crate::marks::{sigil_floor, valid_gilded_marks, valid_sigil};
 use crate::rarity::{
-    affixes_worth, field, includes, is_cursed, is_gem_line, is_int, list, or_null, rarity_of,
-    valid_affix, valid_curse,
+    affixes_worth, field, includes, is_cursed, is_gem_line, is_int, list, or_null, rarity_of, valid_affix, valid_curse,
 };
 use crate::ItemRules;
 
@@ -44,9 +43,8 @@ fn has(item: &Item, k: &str) -> bool {
 const N: fn(f64) -> Value = js::number;
 
 /// The armour makes a piece may carry: leather, the two chains, the ten plates.
-const ARMOR_MATERIALS: [f64; 13] = [
-    0.0, 256.0, 259.0, 512.0, 513.0, 514.0, 515.0, 516.0, 517.0, 518.0, 519.0, 520.0, 521.0,
-];
+const ARMOR_MATERIALS: [f64; 13] =
+    [0.0, 256.0, 259.0, 512.0, 513.0, 514.0, 515.0, 516.0, 517.0, 518.0, 519.0, 520.0, 521.0];
 /// The poisons a foe's blade carries.
 const LAW_POISON: (f64, f64) = (128.0, 135.0);
 /// The people a foe may be (Mage to the City Watch's knight).
@@ -59,17 +57,8 @@ const SKELETON_KEY: (f64, f64) = (432.0, 20.0);
 /// An artifact's index: `(i << 1) | 1`, i in 0..22.
 const ARTIFACT_BITFIELD_MAX: f64 = 45.0;
 /// The marks only a rolled tier carries.
-const TIER_MARKS: [&str; 9] = [
-    "legendary",
-    "exalted",
-    "reforged",
-    "reforges",
-    "honed",
-    "imprint",
-    "socket",
-    "sockets",
-    "cursed",
-];
+const TIER_MARKS: [&str; 9] =
+    ["legendary", "exalted", "reforged", "reforges", "honed", "imprint", "socket", "sockets", "cursed"];
 
 /// A row the item maker laid: it carries the catalogue's `enchantCost`.
 fn is_maker_row(e: &Value) -> bool {
@@ -78,9 +67,7 @@ fn is_maker_row(e: &Value) -> bool {
 
 /// The item's first enchantment row no maker laid.
 fn first_own_row(item: &Item) -> Option<&Value> {
-    list(item.get("enchantments"))
-        .iter()
-        .find(|e| !is_maker_row(e))
+    list(item.get("enchantments")).iter().find(|e| !is_maker_row(e))
 }
 
 /// `Math.ceil`.
@@ -168,17 +155,11 @@ impl ItemRules {
         if has(&item, "material") {
             let m = item.get("material");
             if item.in_group("Weapons")
-                && !(is_int(m)
-                    && m.and_then(Value::as_f64)
-                        .is_some_and(|m| (0.0..=9.0).contains(&m)))
+                && !(is_int(m) && m.and_then(Value::as_f64).is_some_and(|m| (0.0..=9.0).contains(&m)))
             {
                 out.push("material");
             }
-            if item.in_group("Armor")
-                && !m
-                    .and_then(Value::as_f64)
-                    .is_some_and(|m| ARMOR_MATERIALS.contains(&m))
-            {
+            if item.in_group("Armor") && !m.and_then(Value::as_f64).is_some_and(|m| ARMOR_MATERIALS.contains(&m)) {
                 out.push("material");
             }
         }
@@ -190,66 +171,44 @@ impl ItemRules {
         }
         let one = Value::from(1);
         if has(&item, "stackCount") && js::gt(item.get("stackCount"), Some(&one)) {
-            let max = if item.in_group("Currency") && t == Some(c.gold) {
-                c.gold_int_max
-            } else {
-                c.stack_max
-            };
+            let max = if item.in_group("Currency") && t == Some(c.gold) { c.gold_int_max } else { c.stack_max };
             if js::gt(item.get("stackCount"), Some(&N(max))) || !self.law_stacks(&item) {
                 out.push("stack");
             }
         }
         if let Some(v) = item.get("value") {
-            if !v
-                .as_f64()
-                .is_some_and(|x| (0.0..=9_007_199_254_740_991.0).contains(&x))
-            {
+            if !v.as_f64().is_some_and(|x| (0.0..=9_007_199_254_740_991.0).contains(&x)) {
                 out.push("value");
             }
         }
         let classic = has(&item, "typeDependentData");
-        if has(&item, "flags") && item.get("flags").and_then(Value::as_f64) != Some(0.0) && !classic
-        {
+        if has(&item, "flags") && item.get("flags").and_then(Value::as_f64) != Some(0.0) && !classic {
             out.push("flags");
         }
         if t == Some(c.letter) {
             if let Some(v) = item.num("value") {
-                if v > if classic {
-                    c.classic_value_max
-                } else {
-                    c.gold_int_max
-                } {
+                if v > if classic { c.classic_value_max } else { c.gold_int_max } {
                     out.push("value");
                 }
             }
         }
         if has(&item, "timeForItemToDisappear")
             && js::gt(item.get("timeForItemToDisappear"), Some(&Value::from(0)))
-            && !d.summoned.contains(&format!(
-                "{}:{}",
-                js::template_string(item.get("group")),
-                js::template_string(ti)
-            ))
+            && !d.summoned.contains(&format!("{}:{}", js::template_string(item.get("group")), js::template_string(ti)))
         {
             out.push("summoned");
         }
-        if has(&item, "poisonType") && item.get("poisonType").and_then(Value::as_f64) != Some(-1.0)
-        {
+        if has(&item, "poisonType") && item.get("poisonType").and_then(Value::as_f64) != Some(-1.0) {
             let p = item.get("poisonType");
-            let lawful = item.in_group("Weapons")
-                && js::ge(p, Some(&N(LAW_POISON.0)))
-                && js::le(p, Some(&N(LAW_POISON.1)));
+            let lawful =
+                item.in_group("Weapons") && js::ge(p, Some(&N(LAW_POISON.0))) && js::le(p, Some(&N(LAW_POISON.1)));
             if !lawful {
                 out.push("poison");
             }
         }
-        if has(&item, "trappedSoulType")
-            && item.get("trappedSoulType").and_then(Value::as_f64) != Some(-1.0)
-        {
+        if has(&item, "trappedSoulType") && item.get("trappedSoulType").and_then(Value::as_f64) != Some(-1.0) {
             let b = item.get("artifactIndexBitfield");
-            let star = item.is_true("artifact")
-                && is_int(b)
-                && (js::to_int32(js::to_number(b)) >> 1) == AZURAS_STAR;
+            let star = item.is_true("artifact") && is_int(b) && (js::to_int32(js::to_number(b)) >> 1) == AZURAS_STAR;
             let holder = t == Some(SOUL_TRAP_TEMPLATE) || star;
             if !(holder && soul_lawful(item.get("trappedSoulType"))) {
                 out.push("soul");
@@ -289,10 +248,7 @@ impl ItemRules {
             out.push("crafted");
         }
         if has(&item, "potent")
-            && !(t == Some(c.glass_bottle)
-                && item
-                    .num("potent")
-                    .is_some_and(|p| d.potent_shares.contains(&p)))
+            && !(t == Some(c.glass_bottle) && item.num("potent").is_some_and(|p| d.potent_shares.contains(&p)))
         {
             out.push("crafted");
         }
@@ -316,9 +272,7 @@ impl ItemRules {
                 out.push("card");
             }
         }
-        if (has(&item, "wagonKind") || has(&item, "wagonLook") || has(&item, "wagonEntry"))
-            && t != Some(c.small_cart)
-        {
+        if (has(&item, "wagonKind") || has(&item, "wagonLook") || has(&item, "wagonEntry")) && t != Some(c.small_cart) {
             out.push("wagon");
         }
         if has(&item, "wagonKind") && item.str("wagonKind") != Some("cart") {
@@ -332,11 +286,7 @@ impl ItemRules {
             }
         }
         let horse = t == Some(c.horse);
-        if ["horseCoat", "horsePattern", "horseLegs", "horseSeed"]
-            .iter()
-            .any(|k| has(&item, k))
-            && !horse
-        {
+        if ["horseCoat", "horsePattern", "horseLegs", "horseSeed"].iter().any(|k| has(&item, k)) && !horse {
             out.push("horse");
         }
         let dragon = t == Some(c.dragon_mount);
@@ -350,10 +300,7 @@ impl ItemRules {
             out.push("dragon");
         }
         if has(&item, "stonesPaid")
-            && !(item.is_true("bound")
-                && item
-                    .num("stonesPaid")
-                    .is_some_and(|s| d.broker_stones.contains(&s)))
+            && !(item.is_true("bound") && item.num("stonesPaid").is_some_and(|s| d.broker_stones.contains(&s)))
         {
             out.push("bound");
         }
@@ -363,11 +310,7 @@ impl ItemRules {
         if !receiver && has(&item, "equipSlot") && js::gt(item.get("stackCount"), Some(&one)) {
             out.push("stack");
         }
-        let mut set: Vec<&'static str> = out
-            .into_iter()
-            .collect::<HashSet<_>>()
-            .into_iter()
-            .collect();
+        let mut set: Vec<&'static str> = out.into_iter().collect::<HashSet<_>>().into_iter().collect();
         set.sort_unstable();
         set
     }
@@ -383,11 +326,7 @@ impl ItemRules {
             return self.aetheric_findings(item);
         }
         if tier_s == Some("gilded") || has(item, "gilded") {
-            return if valid_gilded_marks(item) {
-                vec![]
-            } else {
-                vec!["gilded"]
-            };
+            return if valid_gilded_marks(item) { vec![] } else { vec!["gilded"] };
         }
         if has(item, "aetheric") {
             return vec!["aetheric"];
@@ -402,24 +341,15 @@ impl ItemRules {
             return vec!["rarity"];
         };
         let tier_group = item.group().is_some_and(|g| {
-            matches!(g, "Weapons" | "Armor" | "Jewellery")
-                || d.clothing_groups.iter().any(|c| c == g)
+            matches!(g, "Weapons" | "Armor" | "Jewellery") || d.clothing_groups.iter().any(|c| c == g)
         });
-        if !tier_group
-            || item.is_true("artifact")
-            || item.is_true("magic")
-            || item.is_true("questItem")
-        {
+        if !tier_group || item.is_true("artifact") || item.is_true("magic") || item.is_true("questItem") {
             return vec!["rarity"];
         }
         if item.in_group("Weapons") && self.is_ammunition(item) && tier != "magic" {
             return vec!["rarity"];
         }
-        let own: Vec<(usize, &Value)> = lines
-            .iter()
-            .enumerate()
-            .filter(|(_, a)| !is_gem_line(a))
-            .collect();
+        let own: Vec<(usize, &Value)> = lines.iter().enumerate().filter(|(_, a)| !is_gem_line(a)).collect();
         let gems = lines.iter().filter(|a| is_gem_line(a)).count();
         if gems > 0 && !lines.last().is_some_and(is_gem_line) {
             out.push("affixes");
@@ -427,10 +357,7 @@ impl ItemRules {
         for (_, a) in &own {
             let a = Some(*a);
             let kind = d.kind(field(a, "id"));
-            let group_ok = kind.is_some_and(|k| {
-                item.group()
-                    .is_some_and(|g| k.groups.iter().any(|x| x == g))
-            });
+            let group_ok = kind.is_some_and(|k| item.group().is_some_and(|g| k.groups.iter().any(|x| x == g)));
             if !valid_affix(a) || !group_ok {
                 out.push("affixes");
                 continue;
@@ -446,11 +373,7 @@ impl ItemRules {
             .map(|(i, a)| {
                 let id = field(Some(a), "id");
                 if d.kind(id).is_some_and(|k| k.params.is_some()) {
-                    SetKey::Str(format!(
-                        "{}:{}",
-                        js::template_string(id),
-                        js::template_string(field(Some(a), "param"))
-                    ))
+                    SetKey::Str(format!("{}:{}", js::template_string(id), js::template_string(field(Some(a), "param"))))
                 } else {
                     set_key(id, *i)
                 }
@@ -462,15 +385,10 @@ impl ItemRules {
         let is_tech = |a: &Value| d.kind(field(Some(a), "id")).is_some_and(|k| k.technique);
         let is_proc = |a: &Value| d.kind(field(Some(a), "id")).is_some_and(|k| k.proc);
         let techs: Vec<(usize, &Value)> = own.iter().copied().filter(|(_, a)| is_tech(a)).collect();
-        if techs.len() > 1 || (techs.len() == 1 && own.last().map(|(i, _)| *i) != Some(techs[0].0))
-        {
+        if techs.len() > 1 || (techs.len() == 1 && own.last().map(|(i, _)| *i) != Some(techs[0].0)) {
             out.push("affixes");
         }
-        let body: Vec<&Value> = own
-            .iter()
-            .filter(|(_, a)| !is_tech(a))
-            .map(|(_, a)| *a)
-            .collect();
+        let body: Vec<&Value> = own.iter().filter(|(_, a)| !is_tech(a)).map(|(_, a)| *a).collect();
         if !valid_curse(item) {
             out.push("curse");
         }
@@ -480,9 +398,7 @@ impl ItemRules {
         if !self.valid_imprint(item) {
             out.push("imprint");
         }
-        if (has(item, "socket") || has(item, "sockets"))
-            && (has(item, "provenance") || item.is_true("bound"))
-        {
+        if (has(item, "socket") || has(item, "sockets")) && (has(item, "provenance") || item.is_true("bound")) {
             out.push("socket");
         }
         let procs = body.iter().filter(|a| is_proc(a)).count();
@@ -509,10 +425,8 @@ impl ItemRules {
                 out.push("reforged");
             }
             if tier == "rare" {
-                let flavours = item
-                    .group()
-                    .and_then(|g| d.rare_flavours.get(g))
-                    .or_else(|| d.rare_flavours.get("Jewellery"));
+                let flavours =
+                    item.group().and_then(|g| d.rare_flavours.get(g)).or_else(|| d.rare_flavours.get("Jewellery"));
                 let first = first_own_row(item);
                 let fits = js::truthy(first)
                     && flavours.is_some_and(|fl| {
@@ -558,12 +472,8 @@ impl ItemRules {
         for (a, w) in body.iter().zip(sig) {
             let (a, w) = (Some(*a), Some(w));
             if !js::strict_eq(field(a, "id"), field(w, "id"))
-                || !js::strict_eq(
-                    Some(or_null(field(a, "param"))),
-                    Some(or_null(field(w, "param"))),
-                )
-                || !(js::ge(field(a, "value"), Some(&one()))
-                    && js::le(field(a, "value"), field(w, "value")))
+                || !js::strict_eq(Some(or_null(field(a, "param"))), Some(or_null(field(w, "param"))))
+                || !(js::ge(field(a, "value"), Some(&one())) && js::le(field(a, "value"), field(w, "value")))
             {
                 out.push("legendary");
             }
@@ -577,17 +487,12 @@ impl ItemRules {
             let band = d.band(field(a, "id"), "legendary");
             let on_record = sig.iter().any(|w| {
                 js::strict_eq(field(Some(w), "id"), field(a, "id"))
-                    && js::strict_eq(
-                        Some(or_null(field(Some(w), "param"))),
-                        Some(or_null(field(a, "param"))),
-                    )
+                    && js::strict_eq(Some(or_null(field(Some(w), "param"))), Some(or_null(field(a, "param"))))
             });
             let v = field(a, "value");
             let off = match band {
                 None => true,
-                Some([b0, b1]) => {
-                    js::lt(v, Some(&N(ceil((b0 + b1) / 2.0)))) || js::gt(v, Some(&N(b1)))
-                }
+                Some([b0, b1]) => js::lt(v, Some(&N(ceil((b0 + b1) / 2.0)))) || js::gt(v, Some(&N(b1))),
             };
             if off || on_record {
                 out.push("affixes");
@@ -602,8 +507,7 @@ impl ItemRules {
             out.push("curse");
         }
         if has(item, "reforged")
-            && !(item.is_true("exalted")
-                && item.get("reforged").and_then(Value::as_f64) == Some(sig.len() as f64))
+            && !(item.is_true("exalted") && item.get("reforged").and_then(Value::as_f64) == Some(sig.len() as f64))
         {
             out.push("reforged");
         }
@@ -620,10 +524,7 @@ impl ItemRules {
             (Some(x), Some(w)) => x.as_f64() == Some(w),
             _ => false,
         };
-        if !js::truthy(first)
-            || !same("type", want.map(|w| w.kind))
-            || !same("param", want.map(|w| w.param))
-        {
+        if !js::truthy(first) || !same("type", want.map(|w| w.kind)) || !same("param", want.map(|w| w.param)) {
             out.push("enchantments");
         }
         out
@@ -651,21 +552,15 @@ impl ItemRules {
             out.push("legendary");
         }
         for a in body {
-            let ok = d
-                .band(field(Some(a), "id"), "legendary")
-                .is_some_and(|[b0, b1]| {
-                    let v = field(Some(a), "value");
-                    js::ge(v, Some(&N(b0))) && js::le(v, Some(&N(b1)))
-                });
+            let ok = d.band(field(Some(a), "id"), "legendary").is_some_and(|[b0, b1]| {
+                let v = field(Some(a), "value");
+                js::ge(v, Some(&N(b0))) && js::le(v, Some(&N(b1)))
+            });
             if !ok {
                 out.push("affixes");
             }
         }
-        if item.is_true("exalted")
-            || is_cursed(item)
-            || ["reforged", "reforges", "honed"]
-                .iter()
-                .any(|k| has(item, k))
+        if item.is_true("exalted") || is_cursed(item) || ["reforged", "reforges", "honed"].iter().any(|k| has(item, k))
         {
             out.push("legendary");
         }
@@ -684,9 +579,7 @@ impl ItemRules {
             return vec!["aetheric"];
         }
         let rows = list(item.get("enchantments"));
-        let era = item
-            .str("aetheric")
-            .is_some_and(|id| d.maker_era_aetheric.contains(id));
+        let era = item.str("aetheric").is_some_and(|id| d.maker_era_aetheric.contains(id));
         let kept = era && rows.iter().all(is_maker_row);
         if TIER_MARKS.iter().any(|k| has(item, k)) || (!rows.is_empty() && !kept) {
             return vec!["aetheric"];
@@ -777,17 +670,13 @@ impl ItemRules {
         }
         let maker: Vec<&Value> = rows.iter().filter(|e| is_maker_row(e)).collect();
         let found: Vec<&Value> = rows.iter().filter(|e| !is_maker_row(e)).collect();
-        let classic = rows.len() == 10
-            && rows
-                .iter()
-                .any(|e| field(Some(e), "type").and_then(Value::as_f64) == Some(none));
+        let classic =
+            rows.len() == 10 && rows.iter().any(|e| field(Some(e), "type").and_then(Value::as_f64) == Some(none));
         if item.is_true("artifact") {
             out.extend(self.artifact_findings(item, &found));
         } else if item.is_true("magic") {
-            let live: Vec<&&Value> = found
-                .iter()
-                .filter(|e| field(Some(e), "type").and_then(Value::as_f64) != Some(none))
-                .collect();
+            let live: Vec<&&Value> =
+                found.iter().filter(|e| field(Some(e), "type").and_then(Value::as_f64) != Some(none)).collect();
             let ok = live.len() == 1
                 && field(Some(live[0]), "type")
                     .and_then(Value::as_f64)
@@ -797,8 +686,7 @@ impl ItemRules {
             }
         } else if !classic {
             let tier = item.str("rarity");
-            let expected = usize::from(matches!(tier, Some("rare" | "legendary")))
-                + usize::from(is_cursed(item));
+            let expected = usize::from(matches!(tier, Some("rare" | "legendary"))) + usize::from(is_cursed(item));
             if found.len() > expected {
                 out.push("enchantments");
             }
@@ -815,9 +703,7 @@ impl ItemRules {
         let none = d.t("None");
         let b = item.get("artifactIndexBitfield");
         let rec = if is_int(b) && js::to_int32(js::to_number(b)) & 1 == 1 {
-            usize::try_from(js::to_int32(js::to_number(b)) >> 1)
-                .ok()
-                .and_then(|i| d.artifacts.get(i))
+            usize::try_from(js::to_int32(js::to_number(b)) >> 1).ok().and_then(|i| d.artifacts.get(i))
         } else {
             None
         };
@@ -852,18 +738,13 @@ impl ItemRules {
         const REFUSED: &[&str] = &["enchantments"];
         let d = LawData::get();
         let group_ok = item.group().is_some_and(|g| {
-            matches!(g, "Weapons" | "Armor" | "Gems" | "Jewellery")
-                || d.clothing_groups.iter().any(|c| c == g)
+            matches!(g, "Weapons" | "Armor" | "Gems" | "Jewellery") || d.clothing_groups.iter().any(|c| c == g)
         });
-        if !group_ok || (item.in_group("Weapons") && item.template_index() == Some(d.consts.arrow))
-        {
+        if !group_ok || (item.in_group("Weapons") && item.template_index() == Some(d.consts.arrow)) {
             return REFUSED.to_vec();
         }
         if item.str("rarity") == Some("aetheric")
-            && !item
-                .get("aetheric")
-                .and_then(Value::as_str)
-                .is_some_and(|id| d.maker_era_aetheric.contains(id))
+            && !item.get("aetheric").and_then(Value::as_str).is_some_and(|id| d.maker_era_aetheric.contains(id))
         {
             return REFUSED.to_vec();
         }
@@ -901,10 +782,7 @@ impl ItemRules {
                 return REFUSED.to_vec();
             };
             let p = js::string_to_number(p);
-            if !chosen
-                .iter()
-                .any(|c| c.key == "SoulBound" && c.param.and_then(Value::as_f64) == Some(p))
-            {
+            if !chosen.iter().any(|c| c.key == "SoulBound" && c.param.and_then(Value::as_f64) == Some(p)) {
                 return REFUSED.to_vec();
             }
             let mut want = soul_forced(p).unwrap_or_default();
@@ -938,11 +816,7 @@ impl ItemRules {
                 if ex.pairs.iter().any(|o| chosen.iter().any(|x| x.key == o)) {
                     return REFUSED.to_vec();
                 }
-                if ex.same_param.iter().any(|o| {
-                    chosen
-                        .iter()
-                        .any(|x| x.key == o && js::strict_eq(x.param, c.param))
-                }) {
+                if ex.same_param.iter().any(|o| chosen.iter().any(|x| x.key == o && js::strict_eq(x.param, c.param))) {
                     return REFUSED.to_vec();
                 }
             }
@@ -971,17 +845,12 @@ impl ItemRules {
         if item.template_index() != Some(d.consts.small_cart) {
             return 0.0;
         }
-        item.str("wagonKind")
-            .and_then(|k| d.wagons.get(k))
-            .map_or(0.0, |w| w.value)
+        item.str("wagonKind").and_then(|k| d.wagons.get(k)).map_or(0.0, |w| w.value)
     }
 
     /// The lines' worth of the valid ones (`affixesWorth(affixes.filter(validAffix), item)`).
     fn valid_lines_worth(&self, item: &Item) -> f64 {
-        let lines: Vec<&Value> = list(item.get("affixes"))
-            .iter()
-            .filter(|a| valid_affix(Some(a)))
-            .collect();
+        let lines: Vec<&Value> = list(item.get("affixes")).iter().filter(|a| valid_affix(Some(a))).collect();
         affixes_worth(&lines, item)
     }
 
@@ -997,28 +866,10 @@ impl ItemRules {
         }
         let base = js::max(self.item_base_value(&item), self.wagon_price_of(&item)) * 4.0;
         let lines = self.valid_lines_worth(&item);
-        let legacy = if item.is_true("magic") || item.is_true("artifact") {
-            d.consts.worth_margin * 10.0
-        } else {
-            0.0
-        };
-        let aetheric = if d.aetheric_by_id(item.get("aetheric")).is_some() {
-            d.aetheric_worth
-        } else {
-            0.0
-        };
-        let gilded = if has(&item, "gilded") {
-            d.gilded_worth
-        } else {
-            0.0
-        };
-        base + lines
-            + d.rare_enchant_worth
-            + d.exalted_worth
-            + aetheric
-            + gilded
-            + d.consts.worth_margin
-            + legacy
+        let legacy = if item.is_true("magic") || item.is_true("artifact") { d.consts.worth_margin * 10.0 } else { 0.0 };
+        let aetheric = if d.aetheric_by_id(item.get("aetheric")).is_some() { d.aetheric_worth } else { 0.0 };
+        let gilded = if has(&item, "gilded") { d.gilded_worth } else { 0.0 };
+        base + lines + d.rare_enchant_worth + d.exalted_worth + aetheric + gilded + d.consts.worth_margin + legacy
     }
 
     /// `itemWorth(item)`: its price, never past its ceiling and never under its base and lines, times its stack.
@@ -1029,14 +880,8 @@ impl ItemRules {
         if !is_int(item.get("templateIndex")) || self.book.law(item.template_index()).is_none() {
             return 0.0;
         }
-        let value = item
-            .num("value")
-            .filter(|x| x.is_finite() && *x > 0.0)
-            .unwrap_or(0.0);
-        let stack = item
-            .num("stackCount")
-            .filter(|x| x.is_finite() && x.fract() == 0.0 && *x > 1.0)
-            .unwrap_or(1.0);
+        let value = item.num("value").filter(|x| x.is_finite() && *x > 0.0).unwrap_or(0.0);
+        let stack = item.num("stackCount").filter(|x| x.is_finite() && x.fract() == 0.0 && *x > 1.0).unwrap_or(1.0);
         let floor = self.item_base_value(&item) + self.valid_lines_worth(&item);
         js::max(js::min(value, self.worth_ceiling(v)), floor) * stack
     }
@@ -1047,22 +892,12 @@ impl ItemRules {
         let d = LawData::get();
         let t = item.template_index();
         if item.in_group("Books") && t == Some(d.consts.book) {
-            return book_file_price(item.get("message"), arena).unwrap_or_else(|| {
-                self.book
-                    .by_index(d.consts.book)
-                    .map_or(0.0, |r| r.base_price)
-            });
+            return book_file_price(item.get("message"), arena)
+                .unwrap_or_else(|| self.book.by_index(d.consts.book).map_or(0.0, |r| r.base_price));
         }
-        if item.in_group("MiscItems")
-            && t == Some(d.consts.potion_recipe)
-            && item.has("potionRecipeKey")
-        {
+        if item.in_group("MiscItems") && t == Some(d.consts.potion_recipe) && item.has("potionRecipeKey") {
             let key = item.get("potionRecipeKey").and_then(Value::as_f64);
-            let price = d
-                .potion_prices
-                .iter()
-                .find(|(k, _)| Some(*k) == key)
-                .and_then(|(_, p)| *p);
+            let price = d.potion_prices.iter().find(|(k, _)| Some(*k) == key).and_then(|(_, p)| *p);
             return price.unwrap_or_else(|| self.item_base_value(item));
         }
         self.item_base_value(item)
@@ -1107,9 +942,8 @@ impl ItemRules {
         let floor = self.wire_floor(&out, arena);
         out.set_num("value", js::max(value, floor));
         if let Some(n) = out.get("stackCount") {
-            let ok = n.as_f64().is_some_and(|n| {
-                n.is_finite() && n.fract() == 0.0 && n >= 1.0 && n <= d.consts.stack_max
-            });
+            let ok =
+                n.as_f64().is_some_and(|n| n.is_finite() && n.fract() == 0.0 && n >= 1.0 && n <= d.consts.stack_max);
             if !ok {
                 return None;
             }
@@ -1131,10 +965,7 @@ impl ItemRules {
         let t = item.template_index();
         let identity = t.is_some_and(|t| d.value_is_identity.contains(&t) || d.boats.contains(&t));
         if !identity {
-            let ceiling = js::max(
-                self.worth_ceiling(&item.to_value()),
-                self.wire_floor(&item, arena),
-            );
+            let ceiling = js::max(self.worth_ceiling(&item.to_value()), self.wire_floor(&item, arena));
             let value = match item.get("value") {
                 Some(Value::Number(n)) => n.as_f64().unwrap_or(f64::NAN),
                 _ => f64::NAN,
@@ -1182,9 +1013,7 @@ fn book_file_price(id: Option<&Value>, arena: &dyn ArenaData) -> Option<f64> {
     }
     let key = if id == 10000.0 { 5.0 } else { id };
     let (name, bytes) = arena.book_file(key)?;
-    book_price_of_file(name, bytes)
-        .filter(|p| *p > 0)
-        .map(|p| p as f64)
+    book_price_of_file(name, bytes).filter(|p| *p > 0).map(|p| p as f64)
 }
 
 /// `soulLawful(v)`: a monster's soul, a person's, or one of the mod's fifty.
@@ -1202,11 +1031,7 @@ fn soul_lawful(v: Option<&Value>) -> bool {
 /// `dragonMountWellFormed(item)`: a tame's id (`dg` and sixteen hex) and its look the Aetherbright's or none.
 fn dragon_well_formed(item: &Item) -> bool {
     let id_ok = item.str("dragonId").is_some_and(|s| {
-        s.len() == 18
-            && s.starts_with("dg")
-            && s[2..]
-                .bytes()
-                .all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+        s.len() == 18 && s.starts_with("dg") && s[2..].bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
     });
     let look = item.get("dragonLook");
     id_ok && (look.is_none() || look.and_then(Value::as_f64) == Some(1.0))
@@ -1224,20 +1049,15 @@ fn clamp(v: &Value, depth: usize) -> Option<Value> {
     match v {
         Value::Null | Value::Bool(_) => Some(v.clone()),
         Value::Number(n) => n.as_f64().filter(|x| x.is_finite()).map(|_| v.clone()),
-        Value::String(s) => Some(if js::utf16_len(s) > c.str_max {
-            Value::String(js::slice_units(s, c.str_max))
-        } else {
-            v.clone()
-        }),
+        Value::String(s) => {
+            Some(if js::utf16_len(s) > c.str_max { Value::String(js::slice_units(s, c.str_max)) } else { v.clone() })
+        }
         _ if depth >= c.depth_max => None,
         Value::Array(a) => {
             if a.len() > c.list_max {
                 return None;
             }
-            a.iter()
-                .map(|e| clamp(e, depth + 1))
-                .collect::<Option<Vec<_>>>()
-                .map(Value::Array)
+            a.iter().map(|e| clamp(e, depth + 1)).collect::<Option<Vec<_>>>().map(Value::Array)
         }
         Value::Object(m) => {
             if m.len() > c.keys_max {

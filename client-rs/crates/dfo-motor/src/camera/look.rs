@@ -79,11 +79,7 @@ pub struct LookSettings {
 
 impl Default for LookSettings {
     fn default() -> Self {
-        LookSettings {
-            smoothing: 0.5,
-            controller: false,
-            floor_provider: None,
-        }
+        LookSettings { smoothing: 0.5, controller: false, floor_provider: None }
     }
 }
 
@@ -124,16 +120,9 @@ impl LookFilter {
 
     /// ApplySmoothing and the pitch clamp on the target, applied to `cam`; once per frame on the host's dt.
     pub fn tick(&mut self, dt: f64, cam: &mut Look, s: &LookSettings) {
-        let target_pitch = max(
-            -pitch_floor(s.floor_provider),
-            min(PITCH_LIMIT, cam.pitch + self.residual_pitch),
-        );
+        let target_pitch = max(-pitch_floor(s.floor_provider), min(PITCH_LIMIT, cam.pitch + self.residual_pitch));
         self.residual_pitch = target_pitch - cam.pitch;
-        let smoothing = if s.controller && s.smoothing < 0.5 {
-            0.5
-        } else {
-            s.smoothing
-        };
+        let smoothing = if s.controller && s.smoothing < 0.5 { 0.5 } else { s.smoothing };
         let k = frame_smoothing(smoothing, dt);
         let step_yaw = self.residual_yaw * (1.0 - k);
         let step_pitch = self.residual_pitch * (1.0 - k);

@@ -60,10 +60,7 @@ pub struct InteractionMode {
 impl Default for InteractionMode {
     /// PlayerActivate's default, Grab.
     fn default() -> Self {
-        InteractionMode {
-            mode: Mode::Grab,
-            asks: [0; 4],
-        }
+        InteractionMode { mode: Mode::Grab, asks: [0; 4] }
     }
 }
 
