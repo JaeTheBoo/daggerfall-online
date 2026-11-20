@@ -113,11 +113,14 @@ impl HudLayer {
         self.level.tick(dt);
     }
 
-    /// Draw over what the 3D pass left in `target`.
-    pub fn draw(&self, gpu: &Gpu, target: &wgpu::TextureView, width: u32, height: u32) {
+    /// Draw over what the 3D pass left in `target`; `bars` the classic vitals and compass (the Enhanced skins draw
+    /// their own).
+    pub fn draw(&self, gpu: &Gpu, target: &wgpu::TextureView, width: u32, height: u32, bars: bool) {
         let (w, h) = (width as f64, height as f64);
         let mut quads = Quads::new();
-        draw_hud(&mut quads, &self.art, &self.values, w, h);
+        if bars {
+            draw_hud(&mut quads, &self.art, &self.values, w, h);
+        }
         self.text.draw(&mut quads, w, h, &self.font);
         let top = tracker_top(w, h);
         let bottom = draw_quest_tracker_at(&mut quads, self.tracker.as_ref(), w, h, &self.font, top).unwrap_or(2.0);

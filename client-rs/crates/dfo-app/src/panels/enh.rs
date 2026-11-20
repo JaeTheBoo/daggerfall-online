@@ -1,0 +1,891 @@
+//! dfo-ui-enhanced's own screens, mounted as the JS swaps them: under Enhanced and Enhanced Plus the pause menu, the
+//! pack, the character sheet, the spellbook, the talk, the trade and the shopkeeper's panel are that crate's sheets
+//! (each classic screen's twin, [`twin_of`]); the rest window, the account and the character maker open through the
+//! skin hook ([`EnhHook`]); the HUD's bars and compass are the enhanced HUD. The classic skin keeps every classic
+//! screen. `--screen enh:<name>` opens any of the 104 sample screens.
+//!
+//! Each frame a screen's sheet is built from the world's [`Player`] (or the sample state), drawn, and kept for the
+//! next press's hit test. Presses the window answers itself (a tab, a pick, a scroll, the menu's own pages) stay here;
+//! the rest go to the world as intents, mostly the classic screens' own (Equip, ReadySpell, TalkPick ...), else an
+//! [`Intent::Ui`] with the crate's request. Nothing here decides an outcome or a price.
+
+use std::collections::HashMap;
+
+use dfo_intent::{Intent, Item, Player, ShopAsk, ShopKind, TradeAsk, TradeKind};
+use dfo_ui::hud::Art;
+use dfo_ui::image::UiImage;
+use dfo_ui::text::Font;
+use dfo_ui::{Quads, TexId};
+use dfo_ui_enhanced::goods::char_sheet::{self, SheetModel, SheetRequest, SheetView, SkillGroup, SkillRow};
+use dfo_ui_enhanced::goods::common::ItemLine;
+use dfo_ui_enhanced::goods::inventory::{
+    self, CardAct, InventoryData, InventoryRequest, ItemAct, ItemCard, Side, WornPanel, SLOT_MAP, WORN_FAMILIES,
+};
+use dfo_ui_enhanced::goods::merchant_panel::{self, MerchantButton, MerchantData, MerchantRequest};
+use dfo_ui_enhanced::goods::spellbook::{self, BookData, BookRequest, EffectRow, SpellRow};
+use dfo_ui_enhanced::goods::trade::{self, TradeData, TradeRequest, TradeRow, TAB_LABEL};
+use dfo_ui_enhanced::kit::{frame_rgba, Kit, KitArt, FRAME_N};
+use dfo_ui_enhanced::menu::enhanced_menu::{self, MenuData, MenuKey, MenuRequest, Mode, PauseTab, Section};
+use dfo_ui_enhanced::play::hud::{self as ehud, HudData, Vital};
+use dfo_ui_enhanced::sheet::{Fonts, Pointer, Sheet, View};
+use dfo_ui_enhanced::skin::{Dress, Skin};
+use dfo_ui_enhanced::talk::cursor::{self, Gauntlet};
+use dfo_ui_enhanced::talk::talk_panel::{self, TalkLine, TalkRequest, TalkState, TalkUi};
+
+use super::samples::enh::{self as samples, ShotArt, SAMPLE_ICONS};
+use super::{req, Out, PCtx, PEv, Panel, PanelId, SkinHook};
+use crate::screens::Screen;
+
+/// What the enhanced screens draw with, loaded once from the classic screens' art.
+pub struct EnhArt {
+    pub fonts: Fonts,
+    frame: TexId,
+    pub shots: ShotArt,
+    gauntlet: Option<Gauntlet>,
+}
+
+impl EnhArt {
+    /// FONT0000 for titles and FONT0003 for the body (the crate's faces), the kit's frame, the samples' item and
+    /// spell pictures, the Plus gauntlet.
+    pub fn load(
+        fonts: &[Font],
+        up: &mut dyn FnMut(&UiImage) -> TexId,
+        items: Vec<TexId>,
+        spells: Vec<Option<TexId>>,
+    ) -> EnhArt {
+        let face = |i: usize, s: f64| (Font { fnt: fonts[i].fnt.clone(), tex: fonts[i].tex }, s);
+        let n = FRAME_N as u32;
+        let pixel = |rgba: [u8; 4]| UiImage { width: 1, height: 1, rgba: rgba.to_vec() };
+        let png = |s: &str| super::decode_png_bytes(&base64(s.split_once(',')?.1)?).ok();
+        let gauntlet = match (png(cursor::GAUNTLET_POINT), png(cursor::GAUNTLET_PRESS)) {
+            (Some(p), Some(q)) => Some(Gauntlet { point: up(&p), press: up(&q) }),
+            _ => None,
+        };
+        EnhArt {
+            fonts: Fonts { title: face(0, 2.0), body: face(3, 2.0), small: face(3, 1.0) },
+            frame: up(&UiImage { width: n, height: n, rgba: frame_rgba() }),
+            shots: ShotArt { world: up(&pixel([0; 4])), swatch: up(&pixel([200, 160, 90, 255])), items, spells },
+            gauntlet,
+        }
+    }
+
+    fn kit(&self, dress: Dress) -> Kit {
+        Kit::new(dress, Some(KitArt { frame: self.frame }))
+    }
+
+    /// The pad's cursor: the Plus gauntlet (any skin: the pad has no other pointer to show).
+    pub fn draw_cursor(&self, q: &mut Quads, dress: Dress, (x, y): (f64, f64), pressed: bool) {
+        if let Some(g) = self.gauntlet {
+            let mut s: Sheet<()> = Sheet::new();
+            cursor::draw(&mut s, g, x, y, pressed);
+            s.draw(&self.kit(dress), &self.fonts, q);
+        }
+    }
+
+    /// The enhanced HUD's bars, compass and readouts from the world's vitals and the heading (0..1).
+    pub fn draw_hud(&self, q: &mut Quads, dress: Dress, (w, h): (f64, f64), vitals: &dfo_intent::Hud, heading: f64) {
+        let v = View::new(w, h, dress, &self.fonts);
+        let vital = |(now, max): (f32, f32)| Vital { now: now as f64, max: max as f64, ghost: None };
+        let d = HudData {
+            scale: 1.0,
+            heading,
+            vitals: [vital(vitals.magicka), vital(vitals.health), vital(vitals.fatigue)],
+            cross: true,
+            ..HudData::default()
+        };
+        ehud::sheet(&v, &d).draw(&self.kit(dress), &self.fonts, q);
+    }
+}
+
+/// The few item pictures the samples hand out (the offline character's), and ICON00I0's spell squares.
+pub fn sample_art(art: &mut crate::screenart::ScreenArt, gpu: &dfo_render::Gpu) -> (Vec<TexId>, Vec<Option<TexId>>) {
+    let items = SAMPLE_ICONS.iter().filter_map(|k| art.icon_tex(gpu, *k)).collect();
+    (items, art.spell_icons(gpu))
+}
+
+/// Standard base64, as the cursor's data URLs carry it.
+fn base64(s: &str) -> Option<Vec<u8>> {
+    let val = |c: u8| match c {
+        b'A'..=b'Z' => Some(c - b'A'),
+        b'a'..=b'z' => Some(c - b'a' + 26),
+        b'0'..=b'9' => Some(c - b'0' + 52),
+        b'+' => Some(62),
+        b'/' => Some(63),
+        _ => None,
+    };
+    let mut out = Vec::with_capacity(s.len() * 3 / 4);
+    let (mut acc, mut bits) = (0u32, 0);
+    for c in s.bytes().filter(|c| *c != b'=') {
+        acc = (acc << 6) | val(c)? as u32;
+        bits += 6;
+        if bits >= 8 {
+            bits -= 8;
+            out.push((acc >> bits) as u8);
+        }
+    }
+    Some(out)
+}
+
+/// The classic screen whose twin dfo-ui-enhanced draws under the Enhanced skins (the JS's `isEnhanced()` doors).
+pub fn twin_of(s: Screen) -> bool {
+    matches!(
+        s,
+        Screen::Pause
+            | Screen::Inventory
+            | Screen::Sheet
+            | Screen::Spellbook
+            | Screen::Talk
+            | Screen::Trade
+            | Screen::Merchant
+            | Screen::Repair
+    )
+}
+
+/// The skin hook: the DFO windows the Enhanced skins draw as their own sheets (`openEnhancedRest`, the account
+/// window, `mountEnhancedChargen`), over the samples until the world feeds them.
+pub struct EnhHook;
+
+impl SkinHook for EnhHook {
+    fn panel(&mut self, skin: Skin, id: PanelId) -> Option<Box<dyn Panel>> {
+        let shot = match id {
+            PanelId::Rest => "talk-rest-select",
+            PanelId::Account => "menu-account-in",
+            PanelId::Chargen => "talk-chargen-gender",
+            // The Overhauls pane answers under every skin: it is where the classic skin is left.
+            PanelId::Overhauls => return Some(Box::new(EnhPanel::menu(id, Mode::Pause, Section::Overhauls))),
+            _ => return None,
+        };
+        skin.is_enhanced().then(|| Box::new(EnhPanel::new(id, Kind::Shot(shot.into()))) as Box<dyn Panel>)
+    }
+}
+
+/// What a press on a sheet is.
+#[derive(Clone, Debug)]
+enum Hit {
+    Ask(Intent),
+    Pack(InventoryRequest),
+    Sheet(SheetRequest),
+    Book(BookRequest),
+    Talk(TalkRequest),
+    Trade(TradeRequest),
+    Menu(MenuRequest),
+    Shop(MerchantRequest),
+}
+
+/// Which screen, and what of it this window keeps between frames.
+enum Kind {
+    Shot(String),
+    Menu(Box<MenuData>),
+    Pack { tab: usize, picked: Option<u64>, scroll: [f64; 2] },
+    Sheet(SheetView),
+    Book { picked: usize },
+    Talk(TalkUi),
+    Trade { tab: usize, picked: Option<(u64, bool)>, scroll: [f64; 2] },
+    Shop,
+}
+
+/// One enhanced screen up.
+pub struct EnhPanel {
+    id: PanelId,
+    kind: Kind,
+    last: Sheet<Hit>,
+    pointer: Pointer,
+}
+
+impl EnhPanel {
+    fn new(id: PanelId, kind: Kind) -> EnhPanel {
+        EnhPanel { id, kind, last: Sheet::new(), pointer: Pointer::default() }
+    }
+
+    fn menu(id: PanelId, mode: Mode, section: Section) -> EnhPanel {
+        let mut d = samples::menu::data(mode, section);
+        if mode == Mode::Pause && section == Section::Overhauls {
+            (d.section, d.pause_tab, d.sys) = (Section::Home, PauseTab::System, Section::Overhauls);
+        }
+        EnhPanel::new(id, Kind::Menu(Box::new(d)))
+    }
+
+    /// Sample screen `name` (`--screen enh:<name>`).
+    pub fn shot(name: &str) -> EnhPanel {
+        EnhPanel::new(PanelId::Enhanced, Kind::Shot(name.into()))
+    }
+
+    /// The twin of classic screen `s`.
+    pub fn twin(s: Screen) -> Option<EnhPanel> {
+        let kind = match s {
+            Screen::Pause => return Some(EnhPanel::menu(PanelId::Enhanced, Mode::Pause, Section::Home)),
+            Screen::Inventory => Kind::Pack { tab: 0, picked: None, scroll: [0.0; 2] },
+            Screen::Sheet => Kind::Sheet(SheetView::default()),
+            Screen::Spellbook => Kind::Book { picked: 0 },
+            Screen::Talk => Kind::Talk(TalkUi::default()),
+            Screen::Trade => Kind::Trade { tab: 0, picked: None, scroll: [0.0; 2] },
+            Screen::Merchant | Screen::Repair => Kind::Shop,
+            _ => return None,
+        };
+        Some(EnhPanel::new(PanelId::Enhanced, kind))
+    }
+
+    fn twin_screen(&self) -> Option<Screen> {
+        match self.kind {
+            Kind::Talk(_) => Some(Screen::Talk),
+            Kind::Trade { .. } => Some(Screen::Trade),
+            Kind::Shop => Some(Screen::Merchant),
+            _ => None,
+        }
+    }
+
+    /// The window's name in its requests: a door's window its door, a sample its own name, a twin its screen.
+    fn screen_name(&self) -> String {
+        match (&self.kind, self.id) {
+            (_, id) if id != PanelId::Enhanced => id.name().into(),
+            (Kind::Shot(n), _) => n.clone(),
+            (Kind::Menu(_), _) => "pause".into(),
+            (Kind::Pack { .. }, _) => "inventory".into(),
+            (Kind::Sheet(_), _) => "charsheet".into(),
+            (Kind::Book { .. }, _) => "spellbook".into(),
+            (Kind::Talk(_), _) => "talk".into(),
+            (Kind::Trade { .. }, _) => "trade".into(),
+            (Kind::Shop, _) => "merchant".into(),
+        }
+    }
+
+    fn ask<R: std::fmt::Debug>(&self, r: &R) -> Intent {
+        match req(self.id, r) {
+            Intent::Ui(mut a) => {
+                a.screen = self.screen_name();
+                Intent::Ui(a)
+            }
+            i => i,
+        }
+    }
+
+    fn build(&self, v: &View, c: &PCtx, art: &EnhArt) -> Sheet<Hit> {
+        let p = c.player;
+        let icon = |i: &Item| c.icons.get(&i.icon).copied().flatten().map(|a: Art| a.tex);
+        match &self.kind {
+            Kind::Shot(name) => samples::shot(name, v, &art.shots).unwrap_or_default().map(Hit::Ask),
+            Kind::Menu(d) => enhanced_menu::sheet(v, d).map(Hit::Menu),
+            Kind::Pack { tab, picked, scroll } => {
+                inventory::sheet(v, &InventoryData { doll: c.doll, ..pack(p, *tab, *picked, *scroll, &icon) })
+                    .map(Hit::Pack)
+            }
+            Kind::Sheet(at) => char_sheet::sheet(v, &sheet_model(p, &c.vitals), *at).map(Hit::Sheet),
+            Kind::Book { picked } => spellbook::sheet(v, &book(p, *picked, &art.shots)).map(Hit::Book),
+            Kind::Talk(ui) => match &p.talk {
+                Some(t) => talk_panel::sheet(v, &talk_panel::talk_panel_model(&Talking(t)), ui).map(Hit::Talk),
+                None => Sheet::new(),
+            },
+            Kind::Trade { tab, picked, scroll } => {
+                trade::sheet(v, &counter(p, *tab, *picked, *scroll, &icon)).map(Hit::Trade)
+            }
+            Kind::Shop => merchant_panel::sheet(v, &shop(p).0).map(Hit::Shop),
+        }
+    }
+
+    /// A press carried out: the window's own, or the world's.
+    fn act(&mut self, hit: Hit, c: &PCtx) -> Out {
+        let p = c.player;
+        match (&mut self.kind, hit) {
+            (_, Hit::Ask(Intent::Ui(a))) if matches!(a.verb.as_str(), "Close" | "Outside" | "Exit") => Out::Close,
+            (_, Hit::Ask(Intent::Ui(mut a))) => {
+                a.screen = self.screen_name();
+                Out::Send(Intent::Ui(a))
+            }
+            (_, Hit::Ask(i)) => Out::Send(i),
+            (Kind::Menu(d), Hit::Menu(r)) => menu_act(d, r, c.dress.skin).unwrap_or_else(|r| Out::Send(self.ask(&r))),
+            (Kind::Pack { tab, picked, .. }, Hit::Pack(r)) => match r {
+                InventoryRequest::Close | InventoryRequest::Outside => Out::Close,
+                InventoryRequest::Tab(t) => {
+                    (*tab, *picked) = (t, None);
+                    Out::None
+                }
+                InventoryRequest::Pick { id, .. } => {
+                    *picked = Some(id).filter(|i| *picked != Some(*i));
+                    Out::None
+                }
+                InventoryRequest::CardClose | InventoryRequest::Away => {
+                    *picked = None;
+                    Out::None
+                }
+                InventoryRequest::Act { id, act } => {
+                    *picked = None;
+                    Out::Send(match act {
+                        ItemAct::Wear => Intent::Equip { item: id },
+                        ItemAct::TakeOff => Intent::Unequip { item: id },
+                        ItemAct::Use => Intent::UseItem { item: id },
+                        ItemAct::Drop => Intent::DropItem { item: id },
+                        a => self.ask(&InventoryRequest::Act { id, act: a }),
+                    })
+                }
+                r => Out::Send(self.ask(&r)),
+            },
+            (Kind::Sheet(at), Hit::Sheet(r)) => match r {
+                SheetRequest::Close => Out::Close,
+                SheetRequest::Section(s) => {
+                    at.section = s;
+                    Out::None
+                }
+                SheetRequest::ToggleMisc => {
+                    at.all_skills = !at.all_skills;
+                    Out::None
+                }
+                r => Out::Send(self.ask(&r)),
+            },
+            (Kind::Book { picked }, Hit::Book(r)) => match r {
+                BookRequest::Close | BookRequest::Outside => Out::Close,
+                BookRequest::Inside => Out::None,
+                BookRequest::Pick(i) => {
+                    *picked = i;
+                    Out::None
+                }
+                BookRequest::Ready => Out::SendClose(Intent::ReadySpell { spell: *picked as u32 }),
+                r => Out::Send(self.ask(&r)),
+            },
+            (Kind::Talk(ui), Hit::Talk(r)) => match r {
+                TalkRequest::SelectTopic(i) | TalkRequest::UseTopic(i)
+                    if i < p.talk.as_ref().map_or(0, |t| t.options.len()) =>
+                {
+                    Out::Send(Intent::TalkPick(i as u8))
+                }
+                TalkRequest::Press("goodbye") | TalkRequest::OutsideTap => Out::SendClose(Intent::Goodbye),
+                TalkRequest::ToggleRegard => {
+                    ui.regard_open = !ui.regard_open;
+                    Out::None
+                }
+                TalkRequest::ScrollTopics(max) => {
+                    ui.topics_scroll = ui.topics_scroll.clamp(0.0, max);
+                    Out::None
+                }
+                TalkRequest::Inside | TalkRequest::SelectTopic(_) | TalkRequest::UseTopic(_) => Out::None,
+                r => Out::Send(self.ask(&r)),
+            },
+            (Kind::Trade { tab, picked, .. }, Hit::Trade(r)) => match r {
+                TradeRequest::Close | TradeRequest::Outside => Out::SendClose(Intent::Trade(TradeAsk::Close)),
+                TradeRequest::Tab(t) => {
+                    *tab = t;
+                    Out::None
+                }
+                TradeRequest::Row { id, side } => {
+                    let remote = side == trade::Side::Remote;
+                    *picked = Some((id, remote));
+                    Out::Send(Intent::Trade(TradeAsk::Pick { item: id, remote }))
+                }
+                TradeRequest::DetailClose => {
+                    *picked = None;
+                    Out::None
+                }
+                TradeRequest::Action | TradeRequest::Yes => Out::Send(Intent::Trade(TradeAsk::Confirm)),
+                TradeRequest::Clear => Out::Send(Intent::Trade(TradeAsk::Clear)),
+                TradeRequest::Steal => Out::Send(Intent::Trade(TradeAsk::Steal)),
+                TradeRequest::Inside | TradeRequest::No => Out::None,
+                r => Out::Send(self.ask(&r)),
+            },
+            (Kind::Shop, Hit::Shop(r)) => match r {
+                MerchantRequest::Exit => Out::SendClose(Intent::Shop(ShopAsk::Exit)),
+                MerchantRequest::Press(i) => match shop(p).1.get(i) {
+                    Some(ShopAsk::Exit) => Out::SendClose(Intent::Shop(ShopAsk::Exit)),
+                    Some(a) => Out::Send(Intent::Shop(*a)),
+                    None => Out::None,
+                },
+                MerchantRequest::Inside => Out::None,
+            },
+            _ => Out::None,
+        }
+    }
+
+    /// The window's way out: a talk says goodbye, a trade or a shop tells the world, the menu goes back a page.
+    fn back(&mut self, c: &PCtx) -> Out {
+        match &mut self.kind {
+            Kind::Menu(d) => match enhanced_menu::key(d, MenuKey::Back) {
+                Some(r) => self.act(Hit::Menu(r), c),
+                None => Out::Close,
+            },
+            Kind::Talk(_) => Out::SendClose(Intent::Goodbye),
+            Kind::Trade { .. } => Out::SendClose(Intent::Trade(TradeAsk::Close)),
+            Kind::Shop => Out::SendClose(Intent::Shop(ShopAsk::Exit)),
+            _ => Out::Close,
+        }
+    }
+
+    fn wheel(&mut self, dy: f64, v: &View, c: &PCtx) {
+        match &mut self.kind {
+            Kind::Menu(d) => d.scroll = (d.scroll + dy).max(0.0),
+            Kind::Pack { tab, picked, scroll } => {
+                let icon = |_: &Item| None;
+                let max = inventory::scroll_max(v, &pack(c.player, *tab, *picked, *scroll, &icon));
+                scroll[1] = (scroll[1] + dy).clamp(0.0, max[1]);
+            }
+            Kind::Trade { tab, picked, scroll } => {
+                let icon = |_: &Item| None;
+                let max = trade::scroll_max(v, &counter(c.player, *tab, *picked, *scroll, &icon));
+                scroll[0] = (scroll[0] + dy).clamp(0.0, max[0]);
+                scroll[1] = (scroll[1] + dy).clamp(0.0, max[1]);
+            }
+            Kind::Talk(ui) => ui.topics_scroll = (ui.topics_scroll + dy).max(0.0),
+            _ => {}
+        }
+    }
+}
+
+/// The menu's own presses (its pages, its tabs, the UI card's browse), the skin and colour choices as prefs, and
+/// Resume as the window's close; Err hands a press on to the world.
+fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin) -> Result<Out, MenuRequest> {
+    match r {
+        MenuRequest::Go(s) => d.section = s,
+        MenuRequest::Level(l) => d.home_level = l,
+        MenuRequest::PauseTab(t) => d.pause_tab = t,
+        MenuRequest::Sys(s) => d.sys = s,
+        MenuRequest::Category(i) => d.settings.category = i,
+        MenuRequest::ConfirmNo => d.confirm = None,
+        MenuRequest::CloseSheet => d.settings.sheet_open = false,
+        MenuRequest::Inside => {}
+        MenuRequest::Resume | MenuRequest::Outside => return Ok(Out::Close),
+        MenuRequest::Browse { panel, delta } if panel == "ui" => {
+            let n = Skin::ALL.len() as i32;
+            let at = d.overhauls.ui_at.unwrap_or_else(|| Skin::ALL.iter().position(|s| *s == skin).unwrap_or(0));
+            d.overhauls.ui_at = Some((at as i32 + delta).rem_euclid(n) as usize);
+        }
+        MenuRequest::SetSkin(s) => {
+            d.overhauls.ui_at = None;
+            return Ok(Out::Pref("UI/Skin", s.token().into()));
+        }
+        MenuRequest::SetPlusTheme(id) => return Ok(Out::Pref("UI/PlusTheme", id.into())),
+        // The settings rows are the player's own store, never the world's: the classic settings screen edits it.
+        // shortcut: the enhanced rows are not bound to the store, so a press opens the classic screen; upgrade when
+        // MenuData's settings are filled from and written to `Store`.
+        MenuRequest::CategoryCard
+        | MenuRequest::Filter(_)
+        | MenuRequest::Search
+        | MenuRequest::Pick(_)
+        | MenuRequest::SetSegment { .. }
+        | MenuRequest::Step { .. }
+        | MenuRequest::RowAct(_)
+        | MenuRequest::AllOff
+        | MenuRequest::Restore
+        | MenuRequest::ResetAll
+        | MenuRequest::RestoreTab
+        | MenuRequest::Controls(_)
+        | MenuRequest::UseLook { .. }
+        | MenuRequest::PlusCursor(_)
+        | MenuRequest::ItemHover(_)
+        | MenuRequest::Crossbar(_) => return Ok(Out::Classic(Screen::Settings)),
+        r => return Err(r),
+    }
+    Ok(Out::None)
+}
+
+impl Panel for EnhPanel {
+    fn id(&self) -> PanelId {
+        self.id
+    }
+
+    fn world_screen(&self) -> Option<Screen> {
+        self.twin_screen()
+    }
+
+    fn targets(&self) -> Vec<[f64; 4]> {
+        self.last.hits().into_iter().map(|(r, _)| [r.x, r.y, r.w, r.h]).collect()
+    }
+
+    fn input(&mut self, ev: PEv, c: &PCtx) -> Out {
+        match ev {
+            PEv::Key { code: "Escape", .. } => self.back(c),
+            PEv::Key { own: true, .. } => self.back(c),
+            PEv::Move { x, y, .. } => {
+                (self.pointer.x, self.pointer.y) = (x, y);
+                Out::None
+            }
+            PEv::Down { x, y, right: false, .. } => {
+                (self.pointer.x, self.pointer.y, self.pointer.down) = (x, y, true);
+                match self.last.hit_at(x, y) {
+                    Some(h) => self.act(h, c),
+                    None => Out::None,
+                }
+            }
+            PEv::Up { .. } | PEv::Lost => {
+                self.pointer.down = false;
+                Out::None
+            }
+            PEv::Wheel { dy, .. } => {
+                if let Some(art) = c.enh {
+                    let v = View::new(c.w, c.h, c.dress, &art.fonts);
+                    self.wheel(dy, &v, c);
+                }
+                Out::None
+            }
+            _ => Out::None,
+        }
+    }
+
+    fn draw(&mut self, q: &mut Quads, c: &PCtx, _up: &mut dyn FnMut(&UiImage) -> TexId) {
+        let Some(art) = c.enh else { return };
+        let v = View { pointer: self.pointer, ..View::new(c.w, c.h, c.dress, &art.fonts) };
+        self.last = self.build(&v, c, art);
+        self.last.draw(&art.kit(c.dress), &art.fonts, q);
+    }
+}
+
+/// The pack's four pages, as the trade's (`TAB_LABEL`), by [`Item::tab`].
+fn line(i: &Item, icon: &dyn Fn(&Item) -> Option<TexId>) -> ItemLine {
+    ItemLine {
+        id: i.id,
+        name: i.name.clone(),
+        icon: icon(i),
+        stack: (i.stack > 1).then_some(i.stack),
+        weight: i.weight as f64,
+        ..ItemLine::default()
+    }
+}
+
+/// The pack from the world's items: the page's pieces, the worn map's panels and the shelf by each piece's slot, the
+/// picked piece's card with the acts the classic pack offers.
+fn pack(
+    p: &Player,
+    tab: usize,
+    picked: Option<u64>,
+    scroll: [f64; 2],
+    icon: &dyn Fn(&Item) -> Option<TexId>,
+) -> InventoryData {
+    let label = |slot: u8| SLOT_MAP.iter().find(|m| m.0 == slot as i32).map(|m| m.3);
+    let mut panels: Vec<(&'static str, WornPanel)> = Vec::new();
+    let mut shelf: Vec<(&'static str, [Option<ItemLine>; 2])> = Vec::new();
+    for i in p.items.iter().filter(|i| i.worn.is_some()) {
+        let slot = i.look.as_ref().map_or(i.worn.unwrap_or(0) as i32, |l| l.slot);
+        let Some(l) = SLOT_MAP.iter().find(|m| m.0 == slot).map(|m| m.3).or_else(|| label(i.worn.unwrap_or(0))) else {
+            continue;
+        };
+        let family = WORN_FAMILIES.iter().find(|f| f.slots.contains(&l));
+        let key =
+            family.map(|f| f.pair.and_then(|ps| ps.iter().find(|h| h.2.contains(&l)).map(|h| h.0)).unwrap_or(f.id));
+        match key {
+            Some(k) => panels.push((k, WornPanel { top: Some(line(i, icon)), held: 1, ..WornPanel::default() })),
+            None => match shelf.iter_mut().find(|(s, _)| *s == l) {
+                Some((_, pair)) => pair[1] = Some(line(i, icon)),
+                None => shelf.push((l, [Some(line(i, icon)), None])),
+            },
+        }
+    }
+    let carried: Vec<&Item> = p.items.iter().filter(|i| i.worn.is_none()).collect();
+    let page: Vec<ItemLine> = carried.iter().filter(|i| i.tab as usize == tab).map(|i| line(i, icon)).collect();
+    let card = picked.and_then(|id| p.items.iter().find(|i| i.id == id)).map(|i| {
+        let acts: &[(&str, ItemAct)] = if i.worn.is_some() {
+            &[("Take off", ItemAct::TakeOff), ("Use", ItemAct::Use)]
+        } else {
+            &[("Wear", ItemAct::Wear), ("Use", ItemAct::Use), ("Drop", ItemAct::Drop)]
+        };
+        let acts = acts
+            .iter()
+            .enumerate()
+            .map(|(n, (l, a))| CardAct { label: l.to_string(), act: *a, primary: n == 0, on: false, disabled: false })
+            .collect();
+        let stats = vec![("Weight".into(), format!("{:.2} kg", i.weight))];
+        (i.id, Side::Local, ItemCard { line: line(i, icon), big: icon(i), stats, acts, ..ItemCard::default() })
+    });
+    InventoryData {
+        owner: Some(p.name.clone()),
+        open: true,
+        tabs: TAB_LABEL
+            .iter()
+            .enumerate()
+            .map(|(n, l)| (l.to_string(), carried.iter().filter(|i| i.tab as usize == n).count()))
+            .collect(),
+        tab,
+        page,
+        marks: Vec::new(),
+        panels,
+        shelf,
+        lantern: None,
+        mount: None,
+        cart: None,
+        using_wagon: false,
+        cape_shown: true,
+        doll: None,
+        carry: (p.encumbrance.0 as i64, p.encumbrance.1 as i64),
+        gold: p.gold.max(0) as u64,
+        count: p.items.len(),
+        picked: card,
+        remote: None,
+        notice: None,
+        salvage: None,
+        codex: false,
+        batch: false,
+        gold_button: false,
+        gold_entry: None,
+        bag_door: false,
+        asking: None,
+        scroll,
+    }
+}
+
+const ATTRIBUTES: [&str; 8] =
+    ["Strength", "Intelligence", "Willpower", "Agility", "Endurance", "Personality", "Speed", "Luck"];
+const SKILL_PAGES: [(&str, bool); 4] = [("Primary", true), ("Major", true), ("Minor", true), ("Miscellaneous", false)];
+
+/// The character sheet from the world's player and vitals.
+fn sheet_model(p: &Player, hud: &dfo_intent::Hud) -> SheetModel {
+    let pair = |(a, b): (f32, f32)| (a.round() as i64, b.round() as i64);
+    SheetModel {
+        name: p.name.clone(),
+        race: p.race.clone(),
+        career: p.class.clone(),
+        level: p.level.max(0) as u32,
+        gold: p.gold.max(0) as u64,
+        health: pair(hud.health),
+        fatigue: pair(hud.fatigue),
+        magicka: pair(hud.magicka),
+        encumbrance: (p.encumbrance.0 as i64, p.encumbrance.1 as i64),
+        attributes: ATTRIBUTES.iter().zip(p.stats).map(|(n, (live, _))| (n.to_string(), live as i64)).collect(),
+        specials: Vec::new(),
+        groups: SKILL_PAGES
+            .iter()
+            .enumerate()
+            .map(|(n, (name, career))| SkillGroup {
+                name: name.to_string(),
+                career: *career,
+                skills: p
+                    .skills
+                    .iter()
+                    .filter(|s| s.page as usize == n + 1)
+                    .map(|s| SkillRow {
+                        name: s.name.clone(),
+                        text: s.value.to_string(),
+                        base: s.value as f64,
+                        mastered: false,
+                        tick: String::new(),
+                    })
+                    .collect(),
+            })
+            .collect(),
+        mentor: None,
+        arena: None,
+        hand_to_hand: None,
+        master: None,
+        growth: 0,
+    }
+}
+
+const TARGETS: [&str; 5] = ["Caster only", "By touch", "Single target at range", "Area around caster", "Area at range"];
+const ELEMENTS: [&str; 5] = ["Fire", "Cold", "Poison", "Shock", "Magic"];
+
+/// The spellbook from the world's spells, with their ICON00I0 pictures.
+fn book(p: &Player, picked: usize, art: &ShotArt) -> BookData {
+    let rows = p
+        .spells
+        .iter()
+        .map(|s| SpellRow {
+            name: s.name.clone(),
+            cost: s.cost as i64,
+            effects: s
+                .effects
+                .iter()
+                .map(|(g, sub)| EffectRow { group: g.clone(), subgroup: sub.clone(), parts: Vec::new() })
+                .collect(),
+            target: TARGETS.get(s.target as usize).map(|t| t.to_string()),
+            element: ELEMENTS.get(s.element as usize).map(|e| e.to_string()),
+            icon: s.icon as usize,
+            initials: dfo_ui_enhanced::play::hotbar::spell_initials(&s.name),
+            ..SpellRow::default()
+        })
+        .collect();
+    BookData { rows, picked, icons: art.spells.clone(), ..BookData::default() }
+}
+
+/// The open talk as the panel's model: the lines said, the answers as topics.
+struct Talking<'a>(&'a dfo_intent::Talk);
+
+impl TalkState for Talking<'_> {
+    fn conversation(&self) -> Vec<TalkLine> {
+        self.0.lines.iter().map(|l| TalkLine { text: l.clone(), question: false }).collect()
+    }
+    fn conversation_selected(&self) -> i32 {
+        -1
+    }
+    fn copied(&self, _: usize) -> bool {
+        false
+    }
+    fn talk_option(&self) -> String {
+        String::new()
+    }
+    fn last_category(&self) -> String {
+        String::new()
+    }
+    /// The answers stand as one list of their own (`work`), else the hint to choose.
+    fn topic_mode(&self) -> String {
+        (if self.0.options.is_empty() { "none" } else { "work" }).into()
+    }
+    fn npc_name(&self) -> String {
+        String::new()
+    }
+    fn regard(&self) -> Option<talk_panel::Regard> {
+        None
+    }
+    fn tone(&self) -> usize {
+        1
+    }
+    fn question(&self) -> String {
+        String::new()
+    }
+    fn topics(&self) -> Vec<String> {
+        self.0.options.clone()
+    }
+    fn selected(&self) -> i32 {
+        -1
+    }
+}
+
+/// The trade counter from the world's trade: the pack's page on the left, the wares or the basket on the right.
+fn counter(
+    p: &Player,
+    tab: usize,
+    picked: Option<(u64, bool)>,
+    scroll: [f64; 2],
+    icon: &dyn Fn(&Item) -> Option<TexId>,
+) -> TradeData {
+    let t = p.trade.clone().unwrap_or_default();
+    let row = |i: &Item| TradeRow { line: line(i, icon), price: None, repair: None };
+    let mode = match t.mode {
+        TradeKind::Buy => trade::Mode::Buy,
+        TradeKind::Sell => trade::Mode::Sell,
+        TradeKind::SellMagic => trade::Mode::SellMagic,
+        TradeKind::Repair => trade::Mode::Repair,
+        TradeKind::Identify => trade::Mode::Identify,
+    };
+    let mut remote: Vec<TradeRow> = t.remote.iter().map(row).collect();
+    for (r, label) in remote.iter_mut().zip(&t.repair) {
+        r.repair = Some((label.clone(), false));
+    }
+    let detail = picked.and_then(|(id, rem)| {
+        let list = if rem { &t.remote } else { &p.items };
+        let i = list.iter().find(|i| i.id == id)?;
+        let side = if rem { trade::Side::Remote } else { trade::Side::Local };
+        Some((
+            id,
+            side,
+            trade::Detail { line: line(i, icon), bits: format!("{:.2} kg", i.weight), ..Default::default() },
+        ))
+    });
+    TradeData {
+        shop: None,
+        mode,
+        grid: false,
+        tab,
+        local: p.items.iter().filter(|i| i.worn.is_none() && i.tab as usize == tab).map(row).collect(),
+        remote,
+        selected: detail,
+        lot: t.cost as f64,
+        gold: p.gold as f64,
+        steal: None,
+        junk: 0,
+        action: (mode.label().into(), !t.remote.is_empty()),
+        boxed: (!t.offer.is_empty()).then(|| (t.offer.clone(), false)),
+        scroll,
+    }
+}
+
+/// The shopkeeper's panel and each press's ask, from the world's shop (the classic popups' rows).
+fn shop(p: &Player) -> (MerchantData, Vec<ShopAsk>) {
+    let Some(s) = &p.shop else { return (MerchantData { title: String::new(), buttons: Vec::new() }, Vec::new()) };
+    let mut rows: Vec<(String, ShopAsk)> = match &s.kind {
+        ShopKind::Merchant { service } => {
+            vec![("Talk".into(), ShopAsk::Talk), (service.clone(), ShopAsk::Service)]
+        }
+        ShopKind::Repair => {
+            vec![("Repair".into(), ShopAsk::Repair), ("Talk".into(), ShopAsk::Talk), ("Sell".into(), ShopAsk::Sell)]
+        }
+        ShopKind::Hall { .. } => vec![("Talk".into(), ShopAsk::Talk)],
+    };
+    rows.extend(s.portal.iter().map(|l| (l.clone(), ShopAsk::Portal)));
+    rows.extend(s.wardrobe.iter().map(|l| (l.clone(), ShopAsk::Wardrobe)));
+    rows.push(("Exit".into(), ShopAsk::Exit));
+    let title = match s.kind {
+        ShopKind::Repair => "Smith",
+        _ => "Shop",
+    };
+    let buttons = rows.iter().map(|(l, _)| MerchantButton { label: l.clone(), icon: None }).collect();
+    (MerchantData { title: title.into(), buttons }, rows.into_iter().map(|(_, a)| a).collect())
+}
+
+/// Item pictures by TEXTURE key, as the classic screens hold them.
+pub type Icons = HashMap<(u16, u16), Option<Art>>;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use dfo_ui_enhanced::sheet::MonoMeasure;
+
+    fn ctx<'a>(feed: &'a super::super::Feed, p: &'a Player, icons: &'a Icons) -> PCtx<'a> {
+        PCtx::bare(feed, p, icons, Dress::new(Skin::EnhancedPlus, None))
+    }
+
+    #[test]
+    fn the_pack_is_the_players_and_its_acts_are_the_classic_intents() {
+        let p = crate::offline::sample_player();
+        let d = pack(&p, 0, Some(2), [0.0; 2], &|_| None);
+        assert!(d.page.iter().any(|l| l.name == "Dagger"), "the carried dagger is on the first page");
+        assert!(d.page.iter().all(|l| l.name != "Longsword"), "a worn piece is on the body, not the page");
+        assert!(d.panels.iter().any(|(k, w)| *k == "rhand" && w.top.as_ref().unwrap().name == "Longsword"));
+        assert_eq!(d.tabs.len(), 4);
+        let (feed, icons) = (super::super::Feed::default(), Icons::new());
+        let c = ctx(&feed, &p, &icons);
+        let mut e = EnhPanel::twin(Screen::Inventory).unwrap();
+        assert_eq!(
+            e.act(Hit::Pack(InventoryRequest::Act { id: 2, act: ItemAct::Wear }), &c),
+            Out::Send(Intent::Equip { item: 2 })
+        );
+        assert_eq!(e.act(Hit::Pack(InventoryRequest::Tab(2)), &c), Out::None, "a tab is the window's own");
+        assert!(matches!(e.kind, Kind::Pack { tab: 2, .. }));
+        assert_eq!(e.act(Hit::Pack(InventoryRequest::Close), &c), Out::Close);
+    }
+
+    #[test]
+    fn the_overhauls_pane_stores_the_skin_and_the_colour() {
+        let mut d = samples::menu::data(Mode::Pause, Section::Home);
+        assert_eq!(
+            menu_act(&mut d, MenuRequest::SetSkin(Skin::Classic), Skin::EnhancedPlus),
+            Ok(Out::Pref("UI/Skin", "classic".into()))
+        );
+        assert_eq!(
+            menu_act(&mut d, MenuRequest::SetPlusTheme("ember"), Skin::EnhancedPlus),
+            Ok(Out::Pref("UI/PlusTheme", "ember".into()))
+        );
+        menu_act(&mut d, MenuRequest::Browse { panel: "ui".into(), delta: 1 }, Skin::EnhancedPlus).unwrap();
+        assert_eq!(d.overhauls.ui_at, Some(0), "browsing past the last look wraps");
+        assert_eq!(menu_act(&mut d, MenuRequest::Resume, Skin::Enhanced), Ok(Out::Close));
+        assert!(menu_act(&mut d, MenuRequest::OpenShop, Skin::Enhanced).is_err(), "the world's press goes on");
+    }
+
+    #[test]
+    fn the_twins_answer_the_world_as_the_classic_screens_do() {
+        let mut p = crate::offline::sample_player();
+        p.talk = Some(dfo_intent::Talk { lines: vec!["Hail.".into()], options: vec!["Rumors".into(), "Work".into()] });
+        let (feed, icons) = (super::super::Feed::default(), Icons::new());
+        let c = ctx(&feed, &p, &icons);
+        let mut t = EnhPanel::twin(Screen::Talk).unwrap();
+        assert_eq!(t.act(Hit::Talk(TalkRequest::UseTopic(1)), &c), Out::Send(Intent::TalkPick(1)));
+        assert_eq!(t.back(&c), Out::SendClose(Intent::Goodbye));
+        let mut b = EnhPanel::twin(Screen::Spellbook).unwrap();
+        b.act(Hit::Book(BookRequest::Pick(2)), &c);
+        assert_eq!(b.act(Hit::Book(BookRequest::Ready), &c), Out::SendClose(Intent::ReadySpell { spell: 2 }));
+        let m = sheet_model(&p, &dfo_intent::Hud::default());
+        assert_eq!(m.attributes[0], ("Strength".into(), 55));
+        assert_eq!(m.groups[0].skills[0].name, "Long Blade");
+        // A sample's press names its screen, and its close is the window's.
+        let s = EnhPanel::shot("goods-shop");
+        let v = View::new(960.0, 600.0, Dress::new(Skin::EnhancedPlus, None), &MonoMeasure { glyph: 7.0 });
+        let art = ShotArt { world: TexId(0), swatch: TexId(0), items: vec![TexId(1)], spells: Vec::new() };
+        assert!(!samples::shot("goods-shop", &v, &art).unwrap().hits().is_empty());
+        match s.ask(&MerchantRequest::Press(1)) {
+            Intent::Ui(a) => {
+                assert_eq!((a.screen.as_str(), a.verb.as_str(), a.args), ("goods-shop", "Press", vec!["1".into()]))
+            }
+            i => panic!("{i:?}"),
+        }
+    }
+
+    #[test]
+    fn base64_reads_the_cursor() {
+        let png = base64(cursor::GAUNTLET_POINT.split_once(',').unwrap().1).unwrap();
+        assert_eq!(&png[1..4], b"PNG");
+        assert_eq!(super::super::decode_png_bytes(&png).unwrap().width, 31);
+    }
+}
