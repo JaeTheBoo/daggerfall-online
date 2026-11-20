@@ -58,7 +58,7 @@ fn min_of(v: &[f64]) -> f64 {
 
 // ---------------------------------------------------------------- solitudeRelief.js
 
-const CELL: f64 = BLOCK_M / 16.0;
+pub(crate) const CELL: f64 = BLOCK_M / 16.0;
 const PIX_X0: f64 = -2.0 * BLOCK_M;
 const PIX_Z0: f64 = -3.0 * BLOCK_M;
 const PIX_SIDE: f64 = 8.0 * BLOCK_M;
@@ -222,7 +222,7 @@ const ON: f64 = 1e-6;
 fn within(v: f64, a: f64, b: f64) -> bool {
     v >= a - ON && v <= b + ON
 }
-fn in_docks(x: f64, z: f64) -> bool {
+pub(crate) fn in_docks(x: f64, z: f64) -> bool {
     within(x, DK_X0, DK_X1) && (DK_EDGE - ON..DK_TOP).contains(&z)
 }
 
@@ -322,16 +322,16 @@ fn gate_road_points() -> Vec<[f64; 3]> {
 }
 
 /// The relief's tables, computed once per build (the JS's module constants).
-struct Relief {
+pub(crate) struct Relief {
     road: Vec<[f64; 3]>,
 }
 
 impl Relief {
-    fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Relief { road: gate_road_points() }
     }
 
-    fn gate_road_at(&self, x: f64, z: f64) -> (f64, f64) {
+    pub(crate) fn gate_road_at(&self, x: f64, z: f64) -> (f64, f64) {
         let p = &self.road;
         let (mut best, mut h) = (f64::INFINITY, 0.0);
         for i in 1..p.len() {
@@ -369,7 +369,7 @@ impl Relief {
         }
     }
 
-    fn height(&self, x: f64, z: f64) -> f64 {
+    pub(crate) fn height(&self, x: f64, z: f64) -> f64 {
         if let Some(d) = docks_height(x, z) {
             return d;
         }

@@ -5,6 +5,7 @@
 // The JS's own literals and comparisons, kept to the digit: 6.283 is not TAU, and `x >= w + 1` reads as the JS's.
 #![allow(clippy::approx_constant, clippy::int_plus_one)]
 
+pub mod capital_blocks;
 pub mod imperial;
 pub mod js;
 pub mod meshkit;
@@ -31,6 +32,6 @@ pub fn own_model(id: u32) -> Option<Model> {
 }
 
 /// Any own block a native maker answers by its name alone, or None.
-pub fn own_block(_name: &str) -> Option<dfo_assets::blocks::RmbBlock> {
-    None
+pub fn own_block(name: &str) -> Option<dfo_assets::blocks::RmbBlock> {
+    capital_blocks::capital_block(name)
 }
