@@ -11,10 +11,10 @@ use crate::sampler::{
 };
 use crate::tiles::WORLD_MAP_TILE_DIM;
 
-fn f32r(x: f64) -> f64 {
+pub(crate) fn f32r(x: f64) -> f64 {
     x as f32 as f64
 }
-fn clamp01(v: f64) -> f64 {
+pub(crate) fn clamp01(v: f64) -> f64 {
     v.clamp(0.0, 1.0)
 }
 fn clamp(v: f64, lo: f64, hi: f64) -> f64 {
@@ -49,7 +49,7 @@ fn js_round(v: f64) -> f64 {
     }
 }
 /// mathf.js roundToInt (Mathf.RoundToInt): a half to even.
-fn round_to_int(v: f64) -> f64 {
+pub(crate) fn round_to_int(v: f64) -> f64 {
     let f = v.floor();
     if v - f != 0.5 {
         js_round(v)
