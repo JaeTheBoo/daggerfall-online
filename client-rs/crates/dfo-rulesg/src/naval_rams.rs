@@ -2,8 +2,8 @@
 //! my helm's ram on a fighting ship, once a frame; a captain's galley ramming the ship she fights, each step of the sea's
 //! clock; and another player's ram on a ship I stand.
 //!
-//! The port decides what each ram does and answers it ([`HelmRam`], [`GalleyRam`]); the host applies the hurt to its
-//! ships' damage, lays the splinters, the crash, the shake and the words, and sends the hit.
+//! The port decides what each ram does and answers it ([`HelmRam`], [`GalleyRam`]). The galleys lay their hurts on the
+//! ships' damage themselves; the host lays my helm's, the splinters, the crash, the shake and the words, and sends the hit.
 //!
 //! CLIENT-DECIDES: src/scenes/naval/navalRams.js:92 `helm`, :157 `onMine`, :183 `onShip`: the rammer's client deals the
 //! blow and rolls the men, and a page-run galley rams the ships near it. Server: the game server would stand both hulls
@@ -24,7 +24,9 @@ use dfo_sysb::naval::naval_ram::{
 };
 use serde_json::Value;
 
-use dfo_motor::jsmath::min;
+use dfo_motor::jsmath::{max, min};
+
+use crate::ship_damage::{ShipDamage, ShipState};
 
 /// The hull built to ram (navalShips.js HULL_BUILDS: the Large Galley's `ram`).
 pub const LARGE_GALLEY: i64 = 3;
@@ -34,12 +36,19 @@ pub fn hull_rams(hull: i64) -> bool {
     hull == LARGE_GALLEY
 }
 
-/// A ship's hurt as a ram reads it (navalDamage.js): afloat or not, her hull and its whole.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct RamDamage {
-    pub afloat: bool,
-    pub hull: f64,
-    pub max_hull: f64,
+/// The seconds the rest of a volley that struck a ship cannot take her under one hull (navalHost.js STRUCK_GRACE_S).
+pub const STRUCK_GRACE_S: f64 = 2.0;
+
+/// The stem of the mod's own build of a hull (navalShips.js MOD_BUILDS' `bowZ`: the Large Boat, the Small Ship, the
+/// Carrack), stood while that hull's port model does not stand.
+const MOD_BOW_Z: [(i64, f64); 3] = [(1, 6.51), (2, 19.88), (4, 23.71)];
+
+/// My helm's stem along her keel (`hullBuild(hull).bowZ`): the mod's build where `mod_build` and it has one.
+pub fn helm_bow_z(hull: i64, mod_build: bool) -> f64 {
+    match MOD_BOW_Z.iter().find(|m| mod_build && m.0 == hull) {
+        Some(&(_, z)) => z,
+        None => hull_build(hull).bow_z,
+    }
 }
 
 /// A ship of the sea as the rams read her (the naval host's entry `e`).
@@ -53,7 +62,7 @@ pub struct RamShip {
     /// Her hull box where she has a boat standing (`hullBox(e.boat)`).
     pub boat_box: Option<RamBox>,
     pub hull: i64,
-    pub damage: RamDamage,
+    pub damage: ShipDamage,
     pub boarded: bool,
     pub speed: f64,
     pub yaw: f64,
@@ -64,6 +73,8 @@ pub struct RamShip {
     pub target: String,
     /// Whether she is fair game to me (`fair(e)`).
     pub fair: bool,
+    /// Who last made her strike and when, on the sea's clock (the host's `entry.struck`: `by`, `at`).
+    pub struck: Option<(String, f64)>,
 }
 
 /// A ship's world velocity (navalAI.js velocityOf).
@@ -78,10 +89,12 @@ pub struct MyBoat {
     /// A booked ship's master never rams.
     pub charter: bool,
     pub hull: i64,
+    /// The mod's own build of her hull stands, its port model does not (navalShips.js `!standing[hull]`).
+    pub mod_build: bool,
     pub position: [f64; 3],
     pub rotation: [f64; 4],
     pub velocity: [f64; 3],
-    pub damage: RamDamage,
+    pub damage: ShipDamage,
     pub braced: bool,
     pub boat_box: Option<RamBox>,
 }
@@ -115,16 +128,24 @@ pub struct HelmRam {
 /// What a galley's ram did this step.
 #[derive(Clone, Debug, PartialEq)]
 pub enum GalleyRam {
-    /// On a boat of mine (`boat` its place in `my_boats`): the hurt, its men, her line; the splinters at `bow` and a
-    /// shake of 3.5; the galley's own recoil.
+    /// On a boat of mine (`boat` its place in `my_boats`): the hurt, its men, her line (already laid on her); the
+    /// splinters at `bow` and a shake of 3.5; the galley's own recoil (already laid on her).
     Mine { galley: usize, boat: usize, hull: f64, crew: f64, floor: f64, bow: [f64; 3], fwd: [f64; 3], recoil: f64 },
-    /// On a ship of my sea she fights.
-    Ship { galley: usize, ship: usize, hurt: RamHurt, bow: [f64; 3], fwd: [f64; 3], recoil: f64 },
+    /// On a ship of my sea she fights; `change` the state the hurt put her in (her strike's `stateChanged`), if any.
+    Ship {
+        galley: usize,
+        ship: usize,
+        hurt: RamHurt,
+        change: Option<ShipState>,
+        bow: [f64; 3],
+        fwd: [f64; 3],
+        recoil: f64,
+    },
 }
 
 /// A ship a ram lands on: afloat, not being boarded (nor the ship my boarding takes).
 fn fighting(e: &RamShip, boarding: Option<&str>) -> bool {
-    e.damage.afloat && !e.boarded && boarding != Some(e.id.as_str())
+    e.damage.afloat() && !e.boarded && boarding != Some(e.id.as_str())
 }
 
 fn contact(bx: &RamBox, p: [f64; 3]) -> Option<(bool, [f64; 3])> {
@@ -150,8 +171,19 @@ impl NavalRams {
         self.way_in.clear();
     }
 
+    /// A ship's entry dropped from the sea (the JS memory is a WeakMap by entry): her cooldowns go with it, so a new
+    /// entry under the same id starts with none. The host calls this whenever it drops an entry.
+    pub fn forget(&mut self, id: &str) {
+        self.rammed_at.remove(id);
+        self.galley_at.remove(id);
+    }
+
     /// My helm's ram (`helm`), on the hulls as this frame poses them. `due` the Captain's Due's hull share; `random`
     /// the men's roll.
+    ///
+    /// It changes no damage. The JS lays both hurts inside the call, so the host applies the answer before anything
+    /// else reads the ships this frame (and before [`NavalRams::galleys`]): `strike` on `ships[ship]` with the floor
+    /// `max(strike.floor, grace)` (its strike's STRUCK_GRACE_S rule, by me), then `recoil` on my boat with floor 0.
     #[allow(clippy::too_many_arguments)]
     pub fn helm(
         &mut self,
@@ -174,11 +206,11 @@ impl NavalRams {
         if !self.way_in.iter().any(|w| w.1[0] * fwd[0] + w.1[2] * fwd[2] >= RAM_SPEED) {
             return None; // my stem driven: my own way on
         }
-        if !boat.damage.afloat {
+        if !boat.damage.afloat() {
             return None; // a wreck rams nothing
         }
         let galley = hull_rams(boat.hull);
-        let bow_z = hull_build(boat.hull).bow_z;
+        let bow_z = helm_bow_z(boat.hull, boat.mod_build);
         let stem = [boat.position[0] + fwd[0] * bow_z, boat.position[1] + 1.0, boat.position[2] + fwd[2] * bow_z];
         for (i, e) in ships.iter().enumerate() {
             let Some(bx) = &e.boat_box else { continue };
@@ -231,13 +263,15 @@ impl NavalRams {
     /// Each captain's galley that rams the ship she fights, this step (`galleys`). `my_boats` my boats in Come Sail
     /// Away's order; `sea_y` the sea's level.
     ///
-    /// shortcut: every galley reads the step's damage as it stood before the step (the JS applies each ram before the
-    /// next galley reads); two galleys ramming one ship in one step differ, upgrade when the damage model is ported.
+    /// Each ram is laid as the JS lays it, before the next galley reads: the hurt on its target (my boat to her line;
+    /// a sea ship to her line, or one hull in her strike's grace), then the galley's own recoil (floor 0). The answers
+    /// carry what the host still does: the splinters, the words, its strike's provoking and the state change. The
+    /// host must not apply their hurts again, and must have applied my helm's ram ([`NavalRams::helm`]) first.
     #[allow(clippy::too_many_arguments)]
     pub fn galleys(
         &mut self,
-        ships: &[RamShip],
-        my_boats: &[MyBoat],
+        ships: &mut [RamShip],
+        my_boats: &mut [MyBoat],
         boarding: Option<&str>,
         now: f64,
         my_id: &str,
@@ -246,8 +280,9 @@ impl NavalRams {
         random: &mut dyn FnMut() -> f64,
     ) -> Vec<GalleyRam> {
         let mut out = Vec::new();
-        for (gi, e) in ships.iter().enumerate() {
-            if e.owner.is_some() || !hull_rams(e.hull) || !e.damage.afloat || e.boarded || e.speed < RAM_SPEED {
+        for gi in 0..ships.len() {
+            let e = &ships[gi];
+            if e.owner.is_some() || !hull_rams(e.hull) || !e.damage.afloat() || e.boarded || e.speed < RAM_SPEED {
                 continue;
             }
             if (e.mode != "engage" && e.mode != "board")
@@ -258,20 +293,21 @@ impl NavalRams {
             let f = forward_of_yaw(e.yaw);
             let bow_z = hull_build(e.hull).bow_z;
             let bow = [e.pos[0] + f[0] * bow_z, sea_y + 1.0, e.pos[2] + f[2] * bow_z];
-            let room = recoil_room(e.damage.hull, e.damage.max_hull);
+            let (mine_hull, room, vel) =
+                (e.damage.max_hull, recoil_room(e.damage.hull, e.damage.max_hull), velocity_of(e));
             let galley_blow = |closing: f64, side: bool, hers: f64| {
-                ram_paid(ram_blow(closing, side, e.damage.max_hull, hers, true), room, recoil_share(true))
+                ram_paid(ram_blow(closing, side, mine_hull, hers, true), room, recoil_share(true))
             };
-            let recoil = |blow: f64| min(dfo_js::round(blow * recoil_share(true)), room);
+            let recoil_of = |blow: f64| min(dfo_js::round(blow * recoil_share(true)), room);
             if e.target == my_id {
-                for (bi, b) in my_boats.iter().enumerate() {
+                for (bi, b) in my_boats.iter_mut().enumerate() {
                     let at = match &b.boat_box {
-                        Some(bx) if b.damage.afloat => contact(bx, bow),
+                        Some(bx) if b.damage.afloat() => contact(bx, bow),
                         _ => None, // a wreck of mine is not rammed
                     };
                     let Some((side, normal)) = at else { continue };
                     let blow = galley_blow(
-                        ram_closing(&[velocity_of(e)], [b.velocity[0], 0.0, b.velocity[2]], normal),
+                        ram_closing(&[vel], [b.velocity[0], 0.0, b.velocity[2]], normal),
                         side,
                         b.damage.max_hull,
                     );
@@ -280,18 +316,14 @@ impl NavalRams {
                     if blow < 1.0 || !(dealt > 0.0) {
                         continue; // a bump, or a hull at its line
                     }
-                    self.galley_at.insert(e.id.clone(), now);
+                    let id = ships[gi].id.clone();
+                    self.galley_at.insert(id, now);
                     let crew = ram_men(dealt, random(), PLAYER_CREW_TOUGHNESS);
-                    out.push(GalleyRam::Mine {
-                        galley: gi,
-                        boat: bi,
-                        hull: hurt,
-                        crew,
-                        floor: ram_line(b.damage.max_hull),
-                        bow,
-                        fwd: f,
-                        recoil: recoil(blow),
-                    });
+                    let floor = ram_line(b.damage.max_hull);
+                    b.damage.apply(hurt, crew, floor);
+                    let recoil = recoil_of(blow);
+                    ships[gi].damage.apply(recoil, 0.0, 0.0);
+                    out.push(GalleyRam::Mine { galley: gi, boat: bi, hull: hurt, crew, floor, bow, fwd: f, recoil });
                     break;
                 }
                 continue;
@@ -302,21 +334,23 @@ impl NavalRams {
                 continue;
             }
             let Some(Some((side, normal))) = x.boat_box.as_ref().map(|bx| contact(bx, bow)) else { continue };
-            let blow = galley_blow(ram_closing(&[velocity_of(e)], velocity_of(x), normal), side, x.damage.max_hull);
+            let blow = galley_blow(ram_closing(&[vel], velocity_of(x), normal), side, x.damage.max_hull);
             let dealt = min(blow, ram_room(x.damage.hull, x.damage.max_hull));
             if blow < 1.0 || !(dealt > 0.0) {
                 continue;
             }
-            self.galley_at.insert(e.id.clone(), now);
+            let id = e.id.clone();
+            let grace = match &x.struck {
+                Some((by, at)) if *by == id && now - at <= STRUCK_GRACE_S => 1.0,
+                _ => 0.0,
+            };
             let crew = ram_men(dealt, random(), SHIP_TOUGHNESS);
-            out.push(GalleyRam::Ship {
-                galley: gi,
-                ship: xi,
-                hurt: RamHurt { hull: blow, crew, floor: ram_line(x.damage.max_hull) },
-                bow,
-                fwd: f,
-                recoil: recoil(blow),
-            });
+            let hurt = RamHurt { hull: blow, crew, floor: ram_line(x.damage.max_hull) };
+            let recoil = recoil_of(blow);
+            self.galley_at.insert(id, now);
+            let change = ships[xi].damage.apply(hurt.hull, hurt.crew, max(hurt.floor, grace));
+            ships[gi].damage.apply(recoil, 0.0, 0.0);
+            out.push(GalleyRam::Ship { galley: gi, ship: xi, hurt, change, bow, fwd: f, recoil });
         }
         out
     }

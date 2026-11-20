@@ -22,6 +22,8 @@ fn arr<'a>(frame: &'a Value, key: &str) -> &'a [Value] {
 /// One frame of `records` numbered `n`: `{ n, k, full: 0, f }` and the frame's tags kept for these records.
 fn make(frame: &Value, records: &[&Value], n: f64) -> Value {
     let ids: Vec<&Value> = records.iter().filter_map(|r| r.get("i")).collect();
+    // A record with no `i` puts `undefined` in the JS Set, which a tag with no first element then matches.
+    let no_id = records.iter().any(|r| r.get("i").is_none());
     let has = |id: &Value| ids.iter().any(|i| same_id(i, id));
     let mut data = Map::new();
     data.insert("n".into(), dfo_items::js::number(n));
@@ -31,7 +33,7 @@ fn make(frame: &Value, records: &[&Value], n: f64) -> Value {
     data.insert("full".into(), 0.into());
     data.insert("f".into(), Value::Array(records.iter().map(|r| (*r).clone()).collect()));
     for key in ["st", "qf", "rz", "cz"] {
-        let tags: Vec<Value> = arr(frame, key).iter().filter(|r| r.get(0).is_some_and(&has)).cloned().collect();
+        let tags: Vec<Value> = arr(frame, key).iter().filter(|r| r.get(0).map_or(no_id, &has)).cloned().collect();
         if !tags.is_empty() {
             data.insert(key.into(), Value::Array(tags));
         }

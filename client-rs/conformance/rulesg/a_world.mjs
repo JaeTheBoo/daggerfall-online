@@ -91,6 +91,13 @@ for (const a of [['b', 'a', 1000, 2000], ['a', 'b', 1000, 2000], ['b', 'a', 1000
   let m = 1;
   const small = { f: [{ i: 1, e: 1, it: [] }, { i: 2, e: 1, it: null }, { i: 3, e: 1 }] };
   add('foeHandoverFrames', [small, 1], foeHandoverFrames(small, () => m++));
+  // a record with no `i`: the JS Set holds undefined, so a tag with no first element goes with it
+  const noId = { f: [{ e: 1, it: [] }, { i: 4, e: 1, it: [] }], st: [[], [4, 'a'], [5, 'b']], qf: [[]], dz: [4, 5] };
+  m = 1;
+  add('foeHandoverFrames', [JSON.parse(JSON.stringify(noId)), 1], foeHandoverFrames(noId, () => m++));
+  const withId = { f: [{ i: 4, e: 1, it: [] }], st: [[], [4, 'a']] };
+  m = 1;
+  add('foeHandoverFrames', [JSON.parse(JSON.stringify(withId)), 1], foeHandoverFrames(withId, () => m++));
   add('foeHandoverFrames', [null, 1], foeHandoverFrames(null, () => 1));
 }
 
@@ -167,8 +174,14 @@ const capIn = CAPITALS.map((c, k) => {
   const reg = { all: () => places, at: (px, py) => places.find((p) => p.px === px && p.py === py) ?? null, generation: () => gen };
   const wp = createWorldPorts({ places: reg, openSea, land: () => 3, regionAt, crownAt });
   const capAt = places.map((p) => [p.px, p.py, capitalOnPixel(p.px, p.py)?.cap ? [capitalOnPixel(p.px, p.py).cap.name, !!capitalOnPixel(p.px, p.py).cap.harbour] : null]);
-  const probes = [[0, 0], [200, 300], [-2500, -900], [1000, 1000], [-8000, 50], [3000, -2000], [ic.px + 3, ic.py - 2], [499, 499], [500, 499], [-1, 0]];
-  const theatre = probes.map(([x, y]) => [x, y, theatreAt(x, y)]);
+  const probes = [[0, 0], [200, 300], [-2500, -900], [1000, 1000], [-8000, 50], [3000, -2000], [ic.px + 3, ic.py - 2], [499, 499], [500, 499], [-1, 0],
+    [-0.5, 10], [-3.25, -7.5], [1000.5, 20.75]];
+  // A fractional pixel past the Bay: the Rust reads the theatre at its floor's pixel, so the probes sit where the two agree.
+  const theatre = probes.map(([x, y]) => {
+    const t = theatreAt(x, y);
+    if (t !== theatreAt(Math.floor(x), Math.floor(y))) throw new Error(`worldPorts probe ${x},${y} sits on a province edge`);
+    return [Math.floor(x), Math.floor(y), t];
+  });
   const bayPorts = [{ name: 'Daggerfall', px: 210, py: 340 }, { name: null, px: -2400, py: -850 }, { name: 'Sentinel', px: 100, py: 420 }];
   add('worldPorts', [places, capAt, theatre, bayPorts, probes], {
     list: wp.list(), version: wp.version(),
@@ -178,7 +191,7 @@ const capIn = CAPITALS.map((c, k) => {
     nearestPx: probes.map(([x, y]) => wp.nearestPx(x, y)),
     seaArea: probes.map(([x, y]) => wp.seaAreaAt(x, y)),
   });
-  for (const p of [[5, 200, 300], [0x12345678, 200, 300], [9, -1, 0], [9, 8191, -8192], [9, 3000, 499]]) add('portIdOf', p, portIdOf({ mapId: p[0], px: p[1], py: p[2] }));
+  for (const p of [[5, 200, 300], [0x12345678, 200, 300], [9, -1, 0], [9, 8191, -8192], [9, 3000, 499], [9, -0.5, 10], [9, 3000.25, 499], [9, NaN, 3]]) add('portIdOf', p, portIdOf({ mapId: p[0], px: p[1], py: p[2] }));
   for (const l of [[17, 30000, 40000], [null, 640000, 12800], [3, -128, -129]])
     add('portIdOfLocation', l, portIdOfLocation({ mapTableData: { mapId: l[0] ?? undefined, longitude: l[1], latitude: l[2] } }));
   add('portIdOfLocation', [null, null, null, 'none'], portIdOfLocation({}));

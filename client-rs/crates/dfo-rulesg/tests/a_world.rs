@@ -290,5 +290,5 @@ fn run(name: &str, a: &[Value]) -> Value {
 
 #[test]
 fn world_rules_match_the_js() {
-    check("a_world.json", 230, run);
+    check("a_world.json", 241, run);
 }

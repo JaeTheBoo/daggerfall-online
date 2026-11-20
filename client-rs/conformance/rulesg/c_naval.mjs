@@ -7,6 +7,8 @@ const { createNavalPvp } = await import(`${src}scenes/naval/navalPvp.js`);
 const hulls = await import(`${src}scenes/comeSailAway/peerHulls.js`);
 const { setWildHere } = await import(`${src}systems/wild/wildZone.js`);
 const { invertAffine } = await import(`${src}world/prefabColliders.js`);
+const { createShipDamage } = await import(`${src}systems/naval/navalDamage.js`);
+const { hullBuild, setShipStanding } = await import(`${src}systems/naval/navalShips.js`);
 const { rulesgCases, mulberry32, recorder } = await import('./cases.mjs');
 
 const ramCases = rulesgCases();
@@ -19,7 +21,21 @@ const damage = (st, hull, maxHull, log, who) => ({
 });
 const boxAt = (c, b, hw, hl) => ({ c, ax: [Math.cos(b), 0, -Math.sin(b)], az: [Math.sin(b), 0, Math.cos(b)], h: [hw, 2, hl] });
 
-// ── navalRams: frames of my helm and the galleys ──
+// ── navalRams: frames of my helm and the galleys, on the real damage model (navalDamage.js createShipDamage) ──
+// A host's strike, as navalHost.js lays it: the ram's floor, or one hull in the strike's grace (STRUCK_GRACE_S, 2 s).
+const STRUCK_GRACE_S = 2;
+const realDamage = (log, who, state, hull, maxHull, crew, maxCrew, player) => {
+  const d = createShipDamage({ hullHp: maxHull, sailHp: 80, crew: maxCrew, player });
+  d.restore({ hull, sail: 80, crew, state });
+  const apply = d.apply;
+  d.apply = (h, at, o) => {
+    log.push([who, h.hull, h.crew, o?.floor ?? null]);
+    return apply(h, at, o);
+  };
+  return d;
+};
+const dmgOf = (d) => ({ state: d.state, hull: d.hull, maxHull: d.maxHull, crew: d.crew, maxCrew: d.maxCrew });
+const stats = { twoOnOne: 0, changes: 0, renewed: 0, mod: 0, grace: 0 };
 for (let run = 0; run < 6; run++) {
   const far = run % 2 ? 900000 : 0;
   let now = 0;
@@ -30,41 +46,60 @@ for (let run = 0; run < 6; run++) {
   const rams = createNavalRams({
     ships: () => ships, get: (id) => ships.find((e) => e.id === id), myBoats: () => myBoats, myId: () => 'me', now: () => now, seaY: () => 0.5,
     random: r.roll, boatPose: (b) => b.pose, hullBox: (b) => b.box, state: (b) => b.st, boarding: () => ({ shipId: 's3' }), called: (e) => e.id,
-    fair: (e) => e.fair, strike: (e, hurt, by) => log.push(['strike', e.id, hurt.hull, hurt.crew, hurt.floor, by]),
+    fair: (e) => e.fair,
+    strike: (e, hurt, by) => {
+      const grace = e.struck && e.struck.by === by && now - e.struck.at <= STRUCK_GRACE_S ? 1 : 0;
+      if (grace && grace > hurt.floor) stats.grace++;
+      const change = e.ship.damage.apply(hurt, now, { floor: Math.max(hurt.floor ?? 0, grace) });
+      if (change) stats.changes++;
+      log.push(['strike', e.id, hurt.hull, hurt.crew, hurt.floor, by, change]);
+    },
     sendHit: (d) => log.push(['hit', d]), charge: (e) => log.push(['charge', e.id]), hit: () => {}, sound: () => {}, shake: () => {}, mid: () => {},
     due: () => ({ hull: run === 3 ? 0.8 : 1 }),
   });
   let myBoats = [];
   for (let f = 0; f < 40; f++) {
-    now = f * 0.2;
+    now = f * 1.6;
     const yaw = rng() * Math.PI * 2;
     const fwd = [Math.sin(yaw), 0, Math.cos(yaw)];
     const speed = rng() < 0.2 ? 0.5 : 1 + rng() * 6;
     const hull = pick([0, 1, 2, 3, 4]);
-    const bowZ = [2.94, 6.24, 21.93, 51.27, 26.14][hull];
+    // the mod's own build stands for a port hull now and then (its stem is not the port hull's)
+    const modBuild = (hull === 1 || hull === 2 || hull === 4) && rng() < 0.5;
+    if (hull === 1 || hull === 2 || hull === 4) setShipStanding(hull, !modBuild);
+    if (modBuild) stats.mod++;
+    const bowZ = hullBuild(hull).bowZ;
     const pos = [far + rng() * 50, 0, -far + rng() * 50];
     const stem = [pos[0] + fwd[0] * bowZ, 1, pos[2] + fwd[2] * bowZ];
-    const myLog = [];
+    // my hull sometimes just over her line (225 of 900), so a second galley finds no room left
+    const myHull = rng() < 0.3 ? 226 + rng() * 60 : 50 + rng() * 800;
     const boat = rng() < 0.1 ? null : {
-      charter: rng() < 0.05, hull,
+      charter: rng() < 0.05, hull, modBuild,
       pose: { position: pos, rotation: [0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2)], velocity: [fwd[0] * speed, 0, fwd[2] * speed] },
-      st: { damage: damage(rng() < 0.1 ? 'wrecked' : 'afloat', 50 + rng() * 800, 900, myLog, 'me'), guns: { braced: rng() < 0.3 } },
+      st: { damage: realDamage(log, 'me', rng() < 0.1 ? 'wrecked' : 'afloat', myHull, 900, 12, 12, true), guns: { braced: rng() < 0.3 } },
       box: boxAt([pos[0], 0.5, pos[2]], yaw, 3, bowZ),
     };
+    const renew = [];
     for (let k = 0; k < 4; k++) {
+      // now and then an entry dropped and made again under the same id: the rams' memory of her goes with the old one
+      if (ships[k] && rng() < 0.08) { ships[k] = {}; renew.push(`s${k}`); stats.renewed++; }
       const off = rng() < 0.7 ? 0.5 + rng() * 2 : 30;
       const b = rng() * Math.PI;
       const sh = pick([0, 2, 3, 4]);
       const sy = rng() * Math.PI * 2;
       const tgt = pick(['me', 's0', 's1', 's2', 's3', 'zz']);
-      // a galley sails at her target: her bow on its box
       const sp = rng() * 5;
       const spos = [stem[0] + off * Math.cos(b) * 2, 0, stem[2] + off * Math.sin(b) * 2];
+      // a tiny hull (3) now and then, where a strike's grace of one hull is over her line (0.75)
+      const maxHull = rng() < 0.25 ? 3 : 700;
+      const shipHull = maxHull === 3 ? 1 + rng() * 2 : rng() < 0.3 ? 176 + rng() * 60 : 100 + rng() * 600;
+      const maxCrew = 20, crew = rng() < 0.2 ? 1 : 5 + Math.floor(rng() * 15);
       // each ship's entry is one object across the frames, as the naval host keeps it (the rams' memory is by entry)
       ships[k] = Object.assign(ships[k] ?? {}, {
         id: `s${k}`, owner: k === 2 ? 'peer9' : null, n: 4 + k, fair: rng() < 0.8,
+        struck: rng() < 0.5 ? { by: pick(['me', 's0', 's1', 's3']), at: now - rng() * 3 } : null,
         boat: rng() < 0.9 ? { box: boxAt([stem[0] + off * Math.cos(b), 0.5, stem[2] + off * Math.sin(b)], b, 4, 10 + rng() * 10) } : null,
-        ship: { hull: sh, damage: damage(rng() < 0.1 ? 'struck' : 'afloat', 100 + rng() * 600, 700, log, `s${k}`), boarded: rng() < 0.05,
+        ship: { hull: sh, damage: realDamage(log, `s${k}`, rng() < 0.1 ? 'struck' : 'afloat', shipHull, maxHull, crew, maxCrew, false), boarded: rng() < 0.05,
           speed: sp, yaw: sy, pos: spos, mode: pick(['engage', 'board', 'flee']), target: tgt },
       });
     }
@@ -74,27 +109,47 @@ for (let run = 0; run < 6; run++) {
       Object.assign(e.ship, { hull: 3, mode: rng() < 0.8 ? 'engage' : 'board', speed: 1 + rng() * 5,
         pos: [at[0] - f2[0] * 51.27 + rng() * 2 - 1, 0, at[2] - f2[2] * 51.27 + rng() * 2 - 1] });
     };
-    if (boat && rng() < 0.6) { ships[1].ship.target = 'me'; aim(ships[1], boat.box.c); }
-    if (ships[0].boat && rng() < 0.6) { ships[3].ship.target = 's0'; aim(ships[3], ships[0].boat.box.c); }
-    myBoats = boat ? [boat, { ...boat, box: boxAt([stem[0], 0.5, stem[2]], yaw, 5, 30), st: { damage: damage('afloat', 500, 900, myLog, 'me2'), guns: { braced: false } } }] : [];
+    const sc = rng();
+    if (boat && sc < 0.35) {
+      // two galleys on me in one step; a third on one of them
+      ships[0].ship.target = 'me'; aim(ships[0], boat.box.c);
+      ships[1].ship.target = 'me'; aim(ships[1], boat.box.c);
+      if (ships[1].boat && rng() < 0.5) { ships[3].ship.target = 's1'; aim(ships[3], ships[1].boat.box.c); }
+    } else if (ships[0].boat && sc < 0.6) {
+      // two galleys on one sea ship in one step
+      ships[1].ship.target = 's0'; aim(ships[1], ships[0].boat.box.c);
+      ships[3].ship.target = 's0'; aim(ships[3], ships[0].boat.box.c);
+      // now and then she is a tiny hull that s1 made strike a moment ago: her grace of one hull is over her line
+      if (rng() < 0.5) {
+        ships[0].ship.damage = realDamage(log, 's0', 'afloat', 2 + rng(), 3, 9, 20, false);
+        ships[0].struck = { by: 's1', at: now - rng() * 2.5 };
+      }
+    } else {
+      if (boat && rng() < 0.6) { ships[1].ship.target = 'me'; aim(ships[1], boat.box.c); }
+      if (ships[0].boat && rng() < 0.6) { ships[3].ship.target = 's0'; aim(ships[3], ships[0].boat.box.c); }
+    }
+    myBoats = boat ? [boat, { ...boat, box: boxAt([stem[0], 0.5, stem[2]], yaw, 5, 30), st: { damage: realDamage(log, 'me2', 'afloat', 500, 900, 12, 12, true), guns: { braced: false } } }] : [];
+    const strip = (v) => JSON.parse(JSON.stringify(v));
+    const shipsIn = strip(ships.map((e) => ({ id: e.id, owner: e.owner, n: e.n, fair: e.fair, struck: e.struck, box: e.boat?.box ?? null, ...e.ship, damage: dmgOf(e.ship.damage) })));
+    const mineIn = strip(myBoats.map((b) => ({ charter: b.charter, hull: b.hull, modBuild: b.modBuild, pose: b.pose, damage: dmgOf(b.st.damage), braced: b.st.guns.braced, box: b.box })));
     log.length = 0;
     const struck = rams.helm(boat);
-    const helmLog = [...log, ...myLog.splice(0)];
-    log.length = 0;
+    const helmLog = log.splice(0);
     rams.galleys();
-    const galleyLog = [...log, ...myLog.splice(0)];
+    const galleyLog = log.splice(0);
+    if (galleyLog.filter((l) => l[0] === 'me' || l[0] === 'me2' || l[0] === 'strike').length >= 2) stats.twoOnOne++;
     const peer = ships.map((e) => { const h = {}; return rams.peer(e, h) ? h.floor : null; });
     if (f === 25) rams.clear();
-    const strip = (v) => JSON.parse(JSON.stringify(v));
     frames.push({
-      now, boat: boat && strip({ charter: boat.charter, hull: boat.hull, pose: boat.pose, damage: boat.st.damage, braced: boat.st.guns.braced, box: boat.box }),
-      myBoats: strip(myBoats.map((b) => ({ charter: b.charter, hull: b.hull, pose: b.pose, damage: b.st.damage, braced: b.st.guns.braced, box: b.box }))),
-      ships: strip(ships.map((e) => ({ id: e.id, owner: e.owner, n: e.n, fair: e.fair, box: e.boat?.box ?? null, ...e.ship }))),
+      now, renew, myBoats: mineIn, ships: shipsIn,
       struck: struck?.id ?? null, helmLog, galleyLog, peer, clear: f === 25,
+      after: { ships: ships.map((e) => dmgOf(e.ship.damage)), mine: myBoats.map((b) => dmgOf(b.st.damage)) },
     });
   }
   ramCases.add('navalRams', [run === 3 ? 0.8 : 1, r.rolls], frames);
 }
+for (const h of [1, 2, 4]) setShipStanding(h, true);
+if (!stats.twoOnOne || !stats.changes || !stats.renewed || !stats.mod || !stats.grace) throw new Error(`navalRams cases miss a kind: ${JSON.stringify(stats)}`);
 
 // ── navalPvp ──
 {
@@ -141,7 +196,9 @@ for (let run = 0; run < 6; run++) {
   const mine = [mkBoat('m0'), mkBoat('m1')];
   const peerBoats = [mkBoat('p0', 'ann:0'), mkBoat('p1', 'ann:1'), mkBoat('p2', 'bob:0'), mkBoat('p3', 7)];
   const sea = [{ name: 'sea0', GameObject: null }];
-  const all = [...mine, ...peerBoats];
+  // a peer's boat gone from the pool's lists: her key is read off the boat itself when she is my deck
+  const stray = mkBoat('p4', 'ann:5');
+  const all = [...mine, ...peerBoats, stray];
   const frames = [];
   hulls.resetHullLatch();
   for (let f = 0; f < 70; f++) {
@@ -151,7 +208,7 @@ for (let run = 0; run < 6; run++) {
     }
     const meet = f % 17 > 10;
     setWildHere(meet);
-    const deckName = pick([null, 'm0', 'm1', 'p0', 'p2', 'gone']);
+    const deckName = pick([null, 'm0', 'm1', 'p0', 'p2', 'p4', 'gone']);
     const deck = deckName === 'gone' ? { name: 'gone', GameObject: null } : all.find((b) => b.name === deckName) ?? null;
     const press = f % 9 === 4 ? pick(['m0', 'p1', null]) : undefined;
     if (press !== undefined) hulls.deckPressed(all.find((b) => b.name === press) ?? null);

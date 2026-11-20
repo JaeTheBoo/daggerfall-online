@@ -21,13 +21,15 @@ cases sit on the Bay and past it: negative and far pixels, the seven capitals, s
 | `trouble_foes` | scenes/livingWorld/troubleFoes.js troubleFoesOf | `b_living` |
 | `remains_goods` | scenes/livingWorld/remainsGoods.js: the goods (`own`) | `b_living` |
 | `naval_rams` | scenes/naval/navalRams.js: helm, galleys, peer, clear | `c_naval` (rams in `c_naval_rams`) |
+| `ship_damage` | systems/naval/navalDamage.js createShipDamage: `apply` and `settle`, the states (what a ram lays) | `c_naval` (in `c_naval_rams`) |
 | `naval_pvp` | scenes/naval/navalPvp.js: helm, struck, wreck, takeHold, captainNear | `c_naval` |
 | `peer_hulls` | scenes/comeSailAway/peerHulls.js: hullPlan, hullsPassing, hullsStood, deckPressed, peerHullSweep | `c_naval` |
 | `eg_hero_frags` | net/eliteGates/egHeroFrags.js egHeroFragLaws over dfo-loot's registry of the eleven egfrags law halves | `d_hero` |
 
 ## What stays the host's (display and wiring)
 
-- The ports decide and answer; the host applies: a ram's hurt, a PvP word's damage, the watch's deeds on the town, the
+- The ports decide and answer; the host applies: my helm's ram (strike, then my recoil, before `galleys` runs), a PvP
+  word's damage, the watch's deeds on the town, the
   road's blood, crime tally and civilian hit. The JS calls those directly.
 - worldPorts.js `withBay` (the Bay's array joined to the list, kept by identity) is plumbing over the host's own lists.
 - tamrielCapitals.js (where each capital stands on the live fit, its slices' names, harbour and canal) and
@@ -37,6 +39,15 @@ cases sit on the Bay and past it: negative and far pixels, the seven capitals, s
 - navalPvp.js `attach`, `open`, `shot` and `peerAt` hand through to the guns' module (seaBroadsides.js).
 - remainsGoods.js: the corpse picture and the class's loot key (travellerSprites.js classLookOf, dfo-mobiles), the
   home's served roll (siteServed.js) and the dungeon's laying.
+
+- The galleys' rams are the exception: `galleys` lays each hurt and recoil itself, in the JS order, because the next
+  galley reads them. The host does the rest of its strike (provoking, the state change's words) from the answers.
+- The helm's stem reads the mod's own build while it stands (`MyBoat.mod_build`, the models' `setShipStanding`).
+- `peer_hulls` takes a boat outside both lists in `others`, with its own peer key.
+
+## Could move to dfo-sea
+
+- `ship_damage` (createShipDamage's apply and settle), and the mod builds' stems in `naval_rams` (`MOD_BOW_Z`).
 
 ## CLIENT-DECIDES
 

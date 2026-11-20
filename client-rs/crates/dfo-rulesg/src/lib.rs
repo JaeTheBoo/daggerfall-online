@@ -15,6 +15,7 @@ pub mod past_bay_rows;
 pub mod peer_hulls;
 pub mod remains_goods;
 pub mod road_strike;
+pub mod ship_damage;
 pub mod tamriel_people;
 pub mod town_table;
 pub mod trouble_foes;

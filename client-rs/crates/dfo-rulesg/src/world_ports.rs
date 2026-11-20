@@ -11,7 +11,7 @@ use dfo_motor::jsmath::{atan2, hypot2, max};
 use dfo_rulesc::systems::travel::ports::mask_map_id;
 use dfo_seats::fort::sea_bears;
 use dfo_sysb::nr::port_places::is_port_town_type;
-use dfo_travel::world::{area_at, in_bay, world_pixel_key};
+use dfo_travel::world::{area_at, in_bay, WORLD_PIXEL_SPAN};
 
 /// How far (map pixels) a harbour up a canal runs its packets.
 pub const CANAL_PORT_REACH_PX: f64 = 1200.0;
@@ -28,7 +28,9 @@ pub fn port_id_of(map_id: f64, px: f64, py: f64) -> f64 {
     if in_bay(px, py) {
         f64::from(mask_map_id(map_id))
     } else {
-        PORT_ID_WORLD + world_pixel_key(px as i64, py as i64) as f64
+        // worldPixelKey on the f64 itself, as the JS reckons it: a fractional or NaN pixel keys as it does there
+        let (span, side) = (WORLD_PIXEL_SPAN as f64, 2.0 * WORLD_PIXEL_SPAN as f64);
+        PORT_ID_WORLD + ((py + span) * side + (px + span))
     }
 }
 
@@ -237,8 +239,12 @@ impl<'a, P: Places> WorldPorts<'a, P> {
 
     /// The waters' area (`seaAreaAt`): on the Bay its region; past it the province's district under the pixel, and
     /// at sea the nearest port's; -1 for none.
+    ///
+    /// The region and theatre lookups take whole pixels, so a fractional pixel reads them at its floor's pixel (never
+    /// cut toward 0, which would put -0.5 on the Bay): the same district, and the same province except on a province's
+    /// very edge (the JS samples its picture at the fraction). The game's callers pass whole, finite pixels.
     pub fn sea_area_at(&mut self, px: f64, py: f64) -> f64 {
-        let a = area_at(px as i64, py as i64, self.region_at, self.theatre_at) as f64;
+        let a = area_at(px.floor() as i64, py.floor() as i64, self.region_at, self.theatre_at) as f64;
         if a >= 0.0 || in_bay(px, py) {
             return a;
         }

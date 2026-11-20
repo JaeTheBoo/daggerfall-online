@@ -164,7 +164,9 @@ impl HullLatch {
 
     /// The boats that stand in my collider (`hullsStood`): `boats` less every player's hull passing through the deck
     /// my body stands on. `deck` the host's word for it; `feet` my feet; `mine` my own boats and `peers` the peers'
-    /// (the players' hulls); `plan_of` a boat's hull plan; `meet` whether hulls meet here (a PvP zone).
+    /// (the players' hulls); `others` any other boat the deck or a ladder may name, with its own peer key (a peer's
+    /// boat gone from the pool's lists: the JS reads the key off the boat itself); `plan_of` a boat's hull plan; `meet`
+    /// whether hulls meet here (a PvP zone).
     #[allow(clippy::too_many_arguments)]
     pub fn hulls_stood(
         &mut self,
@@ -173,6 +175,7 @@ impl HullLatch {
         feet: Option<[f64; 3]>,
         mine: &[HullBoat],
         peers: &[HullBoat],
+        others: &[HullBoat],
         plan_of: &dyn Fn(u64) -> Option<HullPlan>,
         meet: bool,
     ) -> Vec<u64> {
@@ -194,7 +197,7 @@ impl HullLatch {
             if mine.iter().any(|m| m.id == b) {
                 return Owner::Mine;
             }
-            match peers.iter().chain(mine).find(|p| p.id == b).and_then(|p| p.peer_key.as_deref()) {
+            match peers.iter().chain(mine).chain(others).find(|p| p.id == b).and_then(|p| p.peer_key.as_deref()) {
                 Some(k) if k.contains(':') => Owner::Key(k[..k.rfind(':').unwrap_or(0)].to_string()),
                 _ => Owner::Own(b),
             }
