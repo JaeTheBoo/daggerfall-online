@@ -15,6 +15,7 @@ pub mod deep_waters;
 pub mod dynamic_skies;
 pub mod dynamic_skies_bridge;
 pub mod ecotone;
+/// The Elite Spire's look: its sky, mist, motes, halos, lines and lights (src/render/eliteGates).
 pub mod elite;
 pub mod far_landmarks;
 pub mod fp_weapon;
@@ -41,6 +42,7 @@ pub mod scene;
 pub mod screen;
 pub mod sd_omen;
 pub mod sky;
+#[cfg(test)]
 mod sky_pass_test;
 pub mod starfall;
 pub mod textures;
