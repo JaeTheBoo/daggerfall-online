@@ -2,5 +2,6 @@
 //! vampire's forms, mounts, and the staff's in-game tools. Each module names the JS file it ports; the servers
 //! referee every outcome, and the rules the JS client still decides are listed in the crate's report.
 
+pub mod forms;
 pub mod js;
 pub mod staff;
