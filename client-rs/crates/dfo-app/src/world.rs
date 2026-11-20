@@ -24,7 +24,11 @@ pub mod frame;
 #[allow(dead_code)]
 pub mod living_books;
 #[allow(dead_code)]
+pub mod living_index;
+#[allow(dead_code)]
 pub mod living_lanes;
+#[allow(dead_code)]
+pub mod living_trips;
 #[allow(dead_code)]
 pub mod naval_haul;
 pub mod online;
