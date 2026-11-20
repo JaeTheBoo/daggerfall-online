@@ -194,7 +194,6 @@ pub const MEANER_MONSTERS_EDIT: &[(i64, Edit)] = &[
             max_damage_2: Some(10),
             min_damage_3: Some(15),
             max_damage_3: Some(30),
-            ..NO_EDIT
         },
     ),
     (
@@ -222,7 +221,6 @@ pub const MEANER_MONSTERS_EDIT: &[(i64, Edit)] = &[
             max_damage_2: Some(8),
             min_damage_3: Some(10),
             max_damage_3: Some(25),
-            ..NO_EDIT
         },
     ),
     (
@@ -409,7 +407,6 @@ pub const PCAAO_MEANER_MONSTERS: &[(i64, Edit)] = &[
             max_damage_2: Some(6),
             min_damage_3: Some(3),
             max_damage_3: Some(7),
-            ..NO_EDIT
         },
     ),
     (
@@ -437,7 +434,6 @@ pub const PCAAO_MEANER_MONSTERS: &[(i64, Edit)] = &[
             max_damage_2: Some(8),
             min_damage_3: Some(6),
             max_damage_3: Some(10),
-            ..NO_EDIT
         },
     ),
     (
@@ -453,7 +449,6 @@ pub const PCAAO_MEANER_MONSTERS: &[(i64, Edit)] = &[
             max_damage_2: Some(10),
             min_damage_3: Some(8),
             max_damage_3: Some(14),
-            ..NO_EDIT
         },
     ),
     (
@@ -505,7 +500,6 @@ pub const PCAAO_MEANER_MONSTERS: &[(i64, Edit)] = &[
             max_damage_2: Some(8),
             min_damage_3: Some(6),
             max_damage_3: Some(10),
-            ..NO_EDIT
         },
     ),
     (
@@ -569,7 +563,6 @@ pub const PCAAO_MEANER_MONSTERS: &[(i64, Edit)] = &[
             max_damage_2: Some(12),
             min_damage_3: Some(8),
             max_damage_3: Some(16),
-            ..NO_EDIT
         },
     ),
     (

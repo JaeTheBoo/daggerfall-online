@@ -58,6 +58,8 @@ pub fn to_u32(v: f64) -> u32 {
 }
 
 /// `Math.acos(x)` as V8 answers it: fdlibm's `__ieee754_acos` (dfo-motor's jsmath has no acos).
+// fdlibm's constants, written as fdlibm writes them.
+#[allow(clippy::excessive_precision, clippy::approx_constant)]
 pub fn acos(x: f64) -> f64 {
     const PI: f64 = 3.14159265358979311600e+00;
     const PIO2_HI: f64 = 1.57079632679489655800e+00;

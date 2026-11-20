@@ -3,6 +3,9 @@
 //!
 //! Server authority: the client shows and predicts with these rules. Where the JS client decides an outcome the
 //! server should own, the module says `CLIENT-DECIDES` and the crate's report lists it.
+// The ports keep the JS's comparisons as written: `!(a <= b)` and `x < lo || x > hi` treat NaN as the JS does,
+// which `partial_cmp` rewrites and `RangeInclusive::contains` would not.
+#![allow(clippy::neg_cmp_op_on_partial_ord, clippy::manual_range_contains)]
 
 pub mod ai;
 pub mod combat;

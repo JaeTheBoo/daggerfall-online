@@ -96,7 +96,7 @@ pub fn fit_blow_to_ground(b: &mut Blow, down: &dyn Fn([f64; 3], f64) -> Option<f
     let y0 = b.origin[1];
     let at = |x: f64, z: f64| -> Option<f64> {
         let d = down([x, y0 + 2.5, z], 5.0)?;
-        d.is_finite().then(|| y0 + 2.5 - d)
+        d.is_finite().then_some(y0 + 2.5 - d)
     };
     let Some(h0) = at(b.origin[0], b.origin[2]) else { return };
     let far = match b.ahead {
@@ -270,8 +270,8 @@ impl BlowBoard {
     /// `offsetBlows(offset)`: a floating-origin recentre moves every mark with the world.
     pub fn offset(&mut self, o: [f64; 3]) {
         for b in self.live.iter_mut().map(|(_, b)| b).chain(self.shards.iter_mut().map(|(_, b, _)| b)) {
-            for k in 0..3 {
-                b.origin[k] += o[k];
+            for (v, d) in b.origin.iter_mut().zip(o) {
+                *v += d;
             }
         }
     }

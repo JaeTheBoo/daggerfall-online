@@ -9,7 +9,7 @@ use dfo_actors::enemy::encounters::*;
 struct Scripted;
 impl EncounterSelector for Scripted {
     fn table(&self, i: usize, _: &EncounterPlace) -> Option<Vec<i64>> {
-        (i % 2 == 0).then(|| vec![i as i64, i as i64 + 1, 128])
+        i.is_multiple_of(2).then(|| vec![i as i64, i as i64 + 1, 128])
     }
     fn choices(&self, i: usize) -> Vec<Vec<i64>> {
         if i < 10 {
