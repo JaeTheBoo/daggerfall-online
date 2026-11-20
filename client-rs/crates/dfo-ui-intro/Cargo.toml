@@ -8,6 +8,7 @@ description = "DFO Online's front screens: the intro landscape and cue, the titl
 [dependencies]
 dfo-assets = { path = "../dfo-assets" }
 dfo-ui = { path = "../dfo-ui" }
+dfo-ui-systems = { path = "../dfo-ui-systems" }
 
 [dev-dependencies]
 dfo-render = { path = "../dfo-render" }

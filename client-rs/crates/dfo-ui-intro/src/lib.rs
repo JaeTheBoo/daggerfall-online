@@ -7,4 +7,7 @@
 pub mod intro_cue;
 pub mod intro_map;
 pub mod leveling;
+pub mod menu_pad;
+pub mod tamriel_trace;
+pub mod title_flame;
 pub mod virtue;
