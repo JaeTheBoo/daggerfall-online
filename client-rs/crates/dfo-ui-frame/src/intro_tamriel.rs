@@ -2,10 +2,10 @@
 //! (`src/ui/intro/introMap.js`). One field on the 320x200 picture grid: the albedo with the height in alpha (0 the sea),
 //! the provinces' border mask and each texel's province. Pure and deterministic, so the same continent every boot.
 //!
-//! The authored geography (`world/tamriel/tamrielGeography.js`: the province rings, the mountain ranges, the Imperial
-//! City's seat) is not ported to Rust yet, so [`build_tamriel_field`] takes it as a [`Geography`]. Its home is a world
-//! crate (the one that ports `tamrielGeography.js` and `tamrielFrame.js`), not this UI crate. The labels, the rivers
-//! and the city specks the JS also exports are plain reads of that geography and go with it.
+//! The authored geography (`world/tamriel/tamrielGeography.js`: the province rings, the mountain ranges, the rivers,
+//! the cities) is generated into [`crate::tamriel_geography`]; [`geography`] hands it to [`build_tamriel_field`] as a
+//! [`Geography`], and [`tamriel_centre`], [`tamriel_span`], [`river_segments`] and [`city_points`] are the JS's plain
+//! reads of it.
 
 /// `INTRO_MAP_SEED`: a constant, so two shots of the film are one continent.
 pub const INTRO_MAP_SEED: u32 = 0x111ac;
@@ -244,6 +244,57 @@ pub fn segment_distance(px: f64, pz: f64, ax: f64, az: f64, bx: f64, bz: f64) ->
 /// `pictureToFilm`: a picture point in the film's metres, the Imperial City at the origin.
 pub fn picture_to_film(g: &Geography, px: f64, py: f64) -> [f64; 2] {
     [(px - g.imperial_city[0]) * UNIT_M, (py - g.imperial_city[1]) * UNIT_M]
+}
+
+/// The authored geography as the field reads it.
+pub fn geography() -> Geography {
+    use crate::tamriel_geography as t;
+    Geography {
+        provinces: t::PROVINCE_RINGS
+            .iter()
+            .map(|(k, rings)| (k.to_string(), rings.iter().map(|r| r.to_vec()).collect()))
+            .collect(),
+        ranges: t::MOUNTAIN_RANGES.iter().map(|&(w, gain, pts)| (w, gain, pts.to_vec())).collect(),
+        imperial_city: t::IMPERIAL_SEAT,
+    }
+}
+
+/// `IMPERIAL_CITY_AT`: the Imperial City on the picture grid.
+pub const IMPERIAL_CITY_AT: [f64; 2] = crate::tamriel_geography::IMPERIAL_SEAT;
+
+/// `landBounds()`: [x0, y0, x1, y1] of every ring's points.
+pub fn land_bounds() -> [f64; 4] {
+    let mut b = [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY];
+    for q in crate::tamriel_geography::PROVINCE_RINGS.iter().flat_map(|(_, rings)| rings.iter().copied().flatten()) {
+        b = [b[0].min(q[0]), b[1].min(q[1]), b[2].max(q[0]), b[3].max(q[1])];
+    }
+    b
+}
+
+/// `tamrielCentre()`: the middle of the authored land, in the film's metres.
+pub fn tamriel_centre() -> [f64; 2] {
+    let [x0, y0, x1, y1] = land_bounds();
+    let at = |p: f64, c: f64| (p - c) * UNIT_M;
+    [at((x0 + x1) / 2.0, IMPERIAL_CITY_AT[0]), at((y0 + y1) / 2.0, IMPERIAL_CITY_AT[1])]
+}
+
+/// `tamrielSpan()`: the authored land's width and height, metres.
+pub fn tamriel_span() -> [f64; 2] {
+    let [x0, y0, x1, y1] = land_bounds();
+    [(x1 - x0) * UNIT_M, (y1 - y0) * UNIT_M]
+}
+
+/// `RIVER_SEGMENTS`: every river's runs as [ax, ay, bx, by].
+pub fn river_segments() -> Vec<[f64; 4]> {
+    crate::tamriel_geography::RIVERS
+        .iter()
+        .flat_map(|r| r.windows(2).map(|w| [w[0][0], w[0][1], w[1][0], w[1][1]]))
+        .collect()
+}
+
+/// `CITY_POINTS`: the other cities on the picture grid.
+pub fn city_points() -> Vec<[f64; 2]> {
+    crate::tamriel_geography::OTHER_CITIES.to_vec()
 }
 
 /// `fillRing`: even-odd scanline fill of a ring into `out` where it covers a texel's centre.
@@ -615,30 +666,6 @@ pub fn field_colour_at(f: &TamrielField, ux: f64, uy: f64) -> [u8; 3] {
 mod tests {
     use super::*;
 
-    /// `tamrielGeography.js`'s rings, ranges and Imperial seat, dumped from the JS (authored data, not ARENA2).
-    const GEO: &str = r#"{"rings":[["HighRock",[[[60,52],[56,47],[50,42],[46,36],[49,31],[56,28],[66,26],[76,28],[84,25],[94,27],[104,24],[114,26],[118,24],[118,34],[116,46],[116,60],[108,61],[100,62],[94,62],[86,59],[74,58],[62,56]]]],["Hammerfell",[[[92,120],[80,118],[66,116],[54,112],[46,104],[42,92],[43,82],[46,74],[54,73],[66,71],[78,68],[90,66],[94,62],[100,62],[108,61],[116,60],[122,68],[128,78],[130,90],[126,102],[122,112],[108,116]]]],["Skyrim",[[[118,24],[128,21],[138,23],[150,19],[162,22],[174,18],[186,22],[198,20],[206,24],[208,36],[206,50],[204,64],[192,66],[178,68],[160,72],[142,76],[128,78],[122,68],[116,60],[116,46],[118,34]]]],["Morrowind",[[[206,24],[222,24],[226,34],[232,46],[240,56],[254,60],[268,56],[278,44],[284,30],[290,22],[298,30],[302,46],[299,62],[296,78],[292,92],[288,106],[270,106],[252,104],[236,104],[222,88],[212,76],[204,64],[206,50],[208,36]],[[236,36],[246,28],[262,30],[272,40],[266,50],[252,54],[240,48]]]],["Imperial",[[[128,78],[142,76],[160,72],[178,68],[192,66],[204,64],[212,76],[222,88],[236,104],[226,116],[214,128],[203,140],[196,142],[186,134],[172,130],[160,128],[150,128],[138,122],[122,112],[126,102],[130,90]]]],["BlackMarsh",[[[288,106],[284,120],[278,134],[268,148],[258,162],[246,174],[234,180],[222,176],[214,166],[212,160],[206,148],[203,140],[214,128],[226,116],[236,104],[252,104],[270,106]]]],["Elsweyr",[[[196,142],[190,152],[184,164],[176,172],[164,178],[150,178],[142,172],[144,158],[146,144],[150,128],[160,128],[172,130],[186,134]]]],["Valenwood",[[[142,172],[134,176],[122,180],[108,178],[96,172],[84,162],[80,148],[84,134],[92,120],[108,116],[122,112],[138,122],[150,128],[146,144],[144,158]]]],["Sumurset",[[[36,128],[48,124],[60,132],[62,148],[56,164],[44,172],[34,160],[30,142]],[[64,120],[72,116],[74,128],[66,132]]]]],"ranges":[[4,1,[[96,58],[108,54],[116,50]]],[4,0.95,[[90,74],[104,80],[116,90]]],[3,0.9,[[114,30],[116,44],[118,58]]],[3,0.7,[[124,34],[134,46]]],[4,1,[[150,36],[164,42],[176,40]]],[3.5,1,[[134,78],[160,74],[184,70],[200,66]]],[3,0.9,[[208,28],[210,44],[206,58]]],[3,0.9,[[206,68],[216,82],[226,96]]],[3,0.6,[[132,92],[140,104]]],[4,1,[[250,38],[256,42]]],[3,0.8,[[46,144],[50,150]]],[2.5,0.4,[[156,140],[170,146]]]],"imp":[171,99]}"#;
-
-    fn geo() -> Geography {
-        let v: serde_json::Value = serde_json::from_str(GEO).unwrap();
-        let pt = |q: &serde_json::Value| [q[0].as_f64().unwrap(), q[1].as_f64().unwrap()];
-        let pts = |r: &serde_json::Value| r.as_array().unwrap().iter().map(pt).collect::<Vec<_>>();
-        Geography {
-            provinces: v["rings"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(|p| (p[0].as_str().unwrap().to_string(), p[1].as_array().unwrap().iter().map(pts).collect()))
-                .collect(),
-            ranges: v["ranges"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(|r| (r[0].as_f64().unwrap(), r[1].as_f64().unwrap(), pts(&r[2])))
-                .collect(),
-            imperial_city: pt(&v["imp"]),
-        }
-    }
-
     fn fnv(a: &[u8]) -> u32 {
         a.iter().fold(0x811c9dc5u32, |h, &v| (h ^ v as u32).wrapping_mul(0x01000193))
     }
@@ -656,7 +683,7 @@ mod tests {
     /// The JS's `buildTamrielField({ w: 320, h: 200 })`, its three arrays FNV-1a hashed.
     #[test]
     fn the_field_matches_the_js_byte_for_byte() {
-        let f = build_tamriel_field(&geo(), 320, 200, INTRO_MAP_SEED);
+        let f = build_tamriel_field(&geography(), 320, 200, INTRO_MAP_SEED);
         assert_eq!((fnv(&f.rgba), fnv(&f.border), fnv(&f.province)), (3742528877, 3673446842, 1840423490));
     }
 }
