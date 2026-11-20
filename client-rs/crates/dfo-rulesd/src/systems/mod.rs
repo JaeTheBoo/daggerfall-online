@@ -8,3 +8,4 @@ pub mod bounty;
 pub mod card;
 pub mod item;
 // the other src/systems folders and files
+pub mod naval;
