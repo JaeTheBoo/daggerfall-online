@@ -1,7 +1,12 @@
-//! The classic screens over the world, opened as the JS opens them: src/ui/input.js's action table over
-//! src/systems/inputActions.js DEFAULT_BINDINGS (Escape the pause window, F5 the character sheet, F6 the inventory,
-//! Backspace the spellbook, L the logbook, N the notebook, M the automap, V the travel map). The title and the start
-//! menu follow the intro; a talk opens when the source says one is open, a book when the source says one was read.
+//! The classic screens over the world, opened as the JS opens them: src/ui/input.js's action table over the
+//! player's bindings (Escape the pause window, F5 the character sheet, F6 the inventory, Backspace the spellbook, L
+//! the logbook, N the notebook, M the automap, V the travel map, F the social pane's guild window), the pause
+//! window's Controls the controls window. The title and the start menu follow the intro. What the world opens opens
+//! when the source says so: a talk, a book, a shop or guild hall popup, a trade, the notice board's traders page,
+//! the level-up rollout and a question (a [`Prompt`]), and each closes when the world ends it.
+//!
+//! Departure: F12 opens the settings screen; the JS reaches it through its enhanced front menu, which this client
+//! does not have.
 //!
 //! While a screen is up it takes every key and click (the game's own input stops, as in the JS), the same key closes
 //! it again, and what the player asks of the world (wear, drop, use, travel, ready a spell, answer a talk) goes to the
@@ -10,23 +15,45 @@
 use std::sync::LazyLock;
 
 use dfo_assets::book::BookFile;
-use dfo_intent::{Hud, Intent, Item, Place, Player, Talk, WorldSource};
+use dfo_intent::{
+    Guild, GuildAsk, Hud, Intent, Item, LevelAsk, LevelUp, Place, Player, ShopAsk, ShopKind, Talk, Trade, TradeAsk,
+    TradeKind, Vendor, VendorAsk, WorldSource,
+};
 use dfo_render::{wgpu, Gpu, SceneData};
-use dfo_ui::automap::{draw_window, Chrome};
+use dfo_ui::automap::{draw_window_marked, AutomapChrome, Chrome, Drag, Marked, Phase, Side, Table};
+use dfo_ui::automapcam::{marker_rad, DungeonCam, ExteriorCam, MapAct};
 use dfo_ui::book::{layout_book_lines, BookIntent, BookReader};
 use dfo_ui::charsheet::{CharSheet, CharSheetState, Rollout, SheetIntent, SkillRow};
+use dfo_ui::controls::{ControlsIntent, ControlsWindow};
+use dfo_ui::guild::{GuildIntent, GuildState, GuildWindow, LogoView, RanksView, ShopView, Ware};
 use dfo_ui::hud::Art;
 use dfo_ui::inventory::{InvIntent, InventoryState, InventoryWindow, ItemCell, Mode, Tab, TABS};
 use dfo_ui::journal::{JournalIntent, JournalMode, JournalState, JournalToken, QuestJournal, TokenKind};
+use dfo_ui::levelup::{AttrRow, LevelUpIntent, LevelUpState, LevelUpWindow};
 use dfo_ui::menu::{PauseIntent, PauseState, PauseWindow, StartAction, StartWindow, TitleScreen};
-use dfo_ui::native::{draw_backdrop, draw_rect, native_metrics, point_to_native, BLACK};
+use dfo_ui::msgbox::BoxRow;
+use dfo_ui::native::{draw_backdrop, draw_img_crop, native_metrics, point_to_native, BLACK};
+use dfo_ui::paperdoll::slot_at;
+use dfo_ui::servicebox::{Answered, BoxAnswer, BoxKind, ServiceBox, ServiceBoxes};
+use dfo_ui::settings::{SettingsIntent, SettingsState, SettingsWindow, Widget};
+use dfo_ui::shops::{
+    GuildPopupState, GuildServiceWindow, MerchantRepairWindow, MerchantServiceWindow, ShopIntent, ShopRows,
+};
 use dfo_ui::spellbook::{SpellIcons, SpellIntent, SpellRow, Spellbook};
 use dfo_ui::talk::{ChoiceIntent, ChoiceOption, ChoiceWindow, TalkWindow};
+use dfo_ui::trade::{TradeIntent, TradeMode, TradeState, TradeWindow};
 use dfo_ui::travelmap::{Filters, TravelIntent, TravelMap};
+use dfo_ui::vendor::{ago_text, left_text, Trader, VendorIntent, VendorLine, VendorState, VendorWindow};
 use dfo_ui::{Quads, TexId};
 use winit::keyboard::KeyCode;
 
-use crate::screenart::ScreenArt;
+use crate::bindings::{key_label, Bindings, Staged};
+use crate::input::Button;
+use crate::screenart::{ScreenArt, PLAN_H};
+use crate::store::{self, Store};
+
+/// soundClips.js ButtonClick: the rollout plays it when a raise or a lower moved the pool.
+pub const BUTTON_CLICK: u32 = 360;
 
 /// A screen, by the name `--screen` takes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -43,10 +70,20 @@ pub enum Screen {
     Spellbook,
     Book,
     Talk,
+    Controls,
+    Settings,
+    Merchant,
+    Repair,
+    Hall,
+    Trade,
+    Guild,
+    Vendor,
+    LevelUp,
+    Prompt,
 }
 
 impl Screen {
-    pub const NAMES: [(&'static str, Screen); 12] = [
+    pub const NAMES: [(&'static str, Screen); 22] = [
         ("title", Screen::Title),
         ("menu", Screen::Menu),
         ("pause", Screen::Pause),
@@ -59,6 +96,16 @@ impl Screen {
         ("spellbook", Screen::Spellbook),
         ("book", Screen::Book),
         ("talk", Screen::Talk),
+        ("controls", Screen::Controls),
+        ("settings", Screen::Settings),
+        ("merchant", Screen::Merchant),
+        ("repair", Screen::Repair),
+        ("hall", Screen::Hall),
+        ("trade", Screen::Trade),
+        ("guild", Screen::Guild),
+        ("vendor", Screen::Vendor),
+        ("levelup", Screen::LevelUp),
+        ("prompt", Screen::Prompt),
     ];
 
     pub fn from_name(name: &str) -> Option<Screen> {
@@ -66,57 +113,53 @@ impl Screen {
     }
 }
 
-/// DEFAULT_BINDINGS' rows that open a screen while none is up; each closes its own screen again.
-pub const OPENERS: &[(KeyCode, Screen)] = &[
-    (KeyCode::Escape, Screen::Pause),
-    (KeyCode::F5, Screen::Sheet),
-    (KeyCode::F6, Screen::Inventory),
-    (KeyCode::Backspace, Screen::Spellbook),
-    (KeyCode::KeyL, Screen::Logbook),
-    (KeyCode::KeyN, Screen::Notebook),
-    (KeyCode::KeyM, Screen::Automap),
-    (KeyCode::KeyV, Screen::Travel),
+/// The actions that open a screen while none is up; each closes its own screen again.
+pub const OPENERS: &[(&str, Screen)] = &[
+    ("Escape", Screen::Pause),
+    ("CharacterSheet", Screen::Sheet),
+    ("Inventory", Screen::Inventory),
+    ("CastSpell", Screen::Spellbook),
+    ("LogBook", Screen::Logbook),
+    ("NoteBook", Screen::Notebook),
+    ("AutoMap", Screen::Automap),
+    ("TravelMap", Screen::Travel),
+    // F with no player in front opens the social pane; its guild tab is this window.
+    ("SocialInteract", Screen::Guild),
 ];
 
-pub fn opener(code: KeyCode) -> Option<Screen> {
-    OPENERS.iter().find(|(k, _)| *k == code).map(|(_, s)| *s)
-}
-
-/// The pause window's settings. They are the client's own: the volumes go to its sound.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Settings {
-    pub sound: f64,
-    pub music: f64,
-    pub quality: i32,
-    pub large_hud: bool,
-    pub head_bobbing: bool,
-}
-
-impl Default for Settings {
-    fn default() -> Settings {
-        Settings { sound: 0.5, music: 0.5, quality: 3, large_hud: false, head_bobbing: true }
+/// The screen `code` opens through the bindings (F12 the settings, the client's own key).
+pub fn opener(binds: &Bindings, code: KeyCode) -> Option<Screen> {
+    if code == KeyCode::F12 {
+        return Some(Screen::Settings);
     }
+    let actions = binds.actions(Button::Key(code));
+    OPENERS.iter().find(|(a, _)| actions.contains(a)).map(|(_, s)| *s)
 }
 
-impl PauseState for Settings {
+/// The pause window reads and writes the same store keys as the JS's (pauseWindow.js setValue).
+impl PauseState for Store {
     fn sound_volume(&self) -> f64 {
-        self.sound
+        self.get("Controls/SoundVolume", "0.5").parse::<f64>().unwrap_or(0.5).clamp(0.0, 1.0)
     }
     fn music_volume(&self) -> f64 {
-        self.music
+        self.get("Controls/MusicVolume", "0.5").parse::<f64>().unwrap_or(0.5).clamp(0.0, 1.0)
     }
     fn quality_level(&self) -> i32 {
-        self.quality
+        self.get("Video/QualityLevel", "5").parse().unwrap_or(5)
     }
     fn large_hud(&self) -> bool {
-        self.large_hud
+        self.get("GUI/LargeHUD", "False") == "True"
     }
     fn head_bobbing(&self) -> bool {
-        self.head_bobbing
+        self.get("Controls/HeadBobbing", "True") == "True"
     }
     fn version(&self) -> String {
         concat!("DFO Online ", env!("CARGO_PKG_VERSION")).into()
     }
+}
+
+fn ini_bool(on: bool) -> String {
+    (if on { "True" } else { "False" }).into()
 }
 
 /// What the screens read from the world: the player, the HUD's values and the place.
@@ -124,14 +167,27 @@ pub struct Ctx<'a> {
     pub player: &'a Player,
     pub hud: Hud,
     pub place: Option<&'a Place>,
+    /// The player's eye (metres) and yaw (radians): the automap's camera and marker.
+    pub eye: [f32; 3],
+    pub yaw: f32,
 }
 
 static NO_PLAYER: LazyLock<Player> = LazyLock::new(Player::default);
+static NO_TRADE: LazyLock<Trade> = LazyLock::new(Trade::default);
+static NO_GUILD: LazyLock<Guild> = LazyLock::new(Guild::default);
+static NO_VENDOR: LazyLock<Vendor> = LazyLock::new(Vendor::default);
+static NO_LEVEL: LazyLock<LevelUp> = LazyLock::new(LevelUp::default);
 
 impl<'a> Ctx<'a> {
     pub fn of(source: &'a dyn WorldSource) -> Ctx<'a> {
         let view = source.view();
-        Ctx { player: source.player().unwrap_or(&NO_PLAYER), hud: view.hud, place: view.place.as_ref() }
+        Ctx {
+            player: source.player().unwrap_or(&NO_PLAYER),
+            hud: view.hud,
+            place: view.place.as_ref(),
+            eye: view.pose.eye,
+            yaw: view.pose.yaw,
+        }
     }
 }
 
@@ -199,6 +255,103 @@ fn bay_pixel(place: Option<&Place>) -> Option<(i32, i32)> {
     place.and_then(Place::pixel).filter(|&(x, y)| dfo_terrain::in_bay(x, y))
 }
 
+pub fn trade_mode(k: TradeKind) -> TradeMode {
+    match k {
+        TradeKind::Buy => TradeMode::Buy,
+        TradeKind::Sell => TradeMode::Sell,
+        TradeKind::SellMagic => TradeMode::SellMagic,
+        TradeKind::Repair => TradeMode::Repair,
+        TradeKind::Identify => TradeMode::Identify,
+    }
+}
+
+/// A shop popup's press as the request it makes.
+fn shop_ask(i: &ShopIntent) -> Option<ShopAsk> {
+    Some(match i {
+        ShopIntent::Talk => ShopAsk::Talk,
+        ShopIntent::Service => ShopAsk::Service,
+        ShopIntent::Repair => ShopAsk::Repair,
+        ShopIntent::Sell => ShopAsk::Sell,
+        ShopIntent::Portal => ShopAsk::Portal,
+        ShopIntent::Wardrobe => ShopAsk::Wardrobe,
+        ShopIntent::Join => ShopAsk::Join,
+        ShopIntent::Reforge => ShopAsk::Reforge,
+        ShopIntent::Lift => ShopAsk::Lift,
+        ShopIntent::HealCurse => ShopAsk::HealCurse,
+        ShopIntent::Exit => ShopAsk::Exit,
+        ShopIntent::None | ShopIntent::Box(_) => return None,
+    })
+}
+
+/// The screen the world has open, the most pressing first: a question, a trade, a talk, the rollout, a shop popup,
+/// the traders page.
+fn world_screen(p: &Player) -> Option<Screen> {
+    if p.prompt.is_some() {
+        return Some(Screen::Prompt);
+    }
+    if p.trade.is_some() {
+        return Some(Screen::Trade);
+    }
+    if p.talk.is_some() {
+        return Some(Screen::Talk);
+    }
+    if p.level_up.is_some() {
+        return Some(Screen::LevelUp);
+    }
+    if let Some(shop) = &p.shop {
+        return Some(match shop.kind {
+            ShopKind::Merchant { .. } => Screen::Merchant,
+            ShopKind::Repair => Screen::Repair,
+            ShopKind::Hall { .. } => Screen::Hall,
+        });
+    }
+    p.vendor.is_some().then_some(Screen::Vendor)
+}
+
+fn worldly(s: Screen) -> bool {
+    matches!(
+        s,
+        Screen::Prompt
+            | Screen::Trade
+            | Screen::Talk
+            | Screen::LevelUp
+            | Screen::Merchant
+            | Screen::Repair
+            | Screen::Hall
+            | Screen::Vendor
+    )
+}
+
+/// The character a key types into a box's field (`e.key` for the keys a name or a search takes).
+fn typed(code: &str, shift: bool) -> Option<char> {
+    let c = match code {
+        "Space" => ' ',
+        "Minus" => '-',
+        "Period" => '.',
+        "Comma" => ',',
+        "Quote" => '\'',
+        _ => {
+            let c = code.strip_prefix("Key").or_else(|| code.strip_prefix("Digit"))?;
+            let mut it = c.chars();
+            let (Some(c), None) = (it.next(), it.next()) else { return None };
+            c
+        }
+    };
+    Some(if shift { c.to_ascii_uppercase() } else { c.to_ascii_lowercase() })
+}
+
+/// The town map's or the dungeon map's camera.
+enum Cam {
+    Town(ExteriorCam),
+    Dungeon(DungeonCam),
+}
+
+/// The automap's chrome and camera.
+struct MapView {
+    chrome: AutomapChrome,
+    cam: Cam,
+}
+
 enum Window {
     Title(TitleScreen),
     Menu(StartWindow),
@@ -206,20 +359,57 @@ enum Window {
     Inventory(InventoryWindow),
     Sheet(CharSheet),
     Travel(TravelMap),
-    Automap,
+    Automap(Box<MapView>),
     Journal(QuestJournal),
     Spellbook(Spellbook),
     Book(BookReader),
     Talk(TalkWindow),
     Choice(ChoiceWindow),
+    Controls(Box<ControlsWindow>, Staged),
+    Settings(SettingsWindow),
+    Merchant(MerchantServiceWindow),
+    Repair(MerchantRepairWindow),
+    Hall(Box<GuildServiceWindow>),
+    Trade(Box<TradeWindow>),
+    Guild(GuildWindow),
+    Vendor(VendorWindow),
+    LevelUp(LevelUpWindow),
+    /// The world's question: the screens' box over nothing else.
+    Prompt,
+}
+
+/// What an answer in the screens' box is for.
+#[derive(Clone, Debug, PartialEq)]
+enum Ask {
+    /// The world's [`Prompt`] by its id.
+    World(u32),
+    TradeConfirm,
+    RenameRank(usize),
+    VendorQuery,
+    /// A settings row's text or colour.
+    Edit(&'static str),
+    /// A note: any press closes it.
+    Note,
 }
 
 /// One input as a window takes it: a key's down edge (`code` the JS's `e.code`), a press at native pixels (None off
 /// the 320x200 frame), or the wheel.
 #[derive(Clone, Copy)]
 enum Ev<'a> {
-    Key { code: &'a str, repeat: bool, toggle: bool },
-    Click { at: Option<(f64, f64)>, right: bool },
+    Key {
+        code: &'a str,
+        repeat: bool,
+        toggle: bool,
+    },
+    Click {
+        at: Option<(f64, f64)>,
+        right: bool,
+    },
+    /// A press let go (the automap's holds and drags).
+    Release {
+        at: Option<(f64, f64)>,
+        right: bool,
+    },
     Wheel(f64),
 }
 
@@ -233,15 +423,23 @@ enum Act {
     Info(Option<u64>),
     Settings,
     Quit,
+    /// Ask in the screens' box.
+    Ask(Ask, Vec<String>, BoxKind),
+    /// The world's screen was closed here: it does not open again until the world ends it.
+    Dismiss(Intent),
 }
 
 /// The screen states the player sees through, and the window up, if any.
 pub struct Screens {
     open: Option<(Screen, Window)>,
     pub art: Option<ScreenArt>,
-    pub settings: Settings,
+    /// The player's settings and bindings, kept on this computer.
+    pub store: Store,
+    pub bindings: Bindings,
     /// A setting changed: the client applies them.
     pub settings_changed: bool,
+    /// UI sounds to play (DAGGER.SND ids).
+    pub sounds: Vec<u32>,
     /// The start menu's Exit: the window closes.
     pub quit: bool,
     /// What the screens asked of the world, for the next tick.
@@ -255,6 +453,17 @@ pub struct Screens {
     clock: f64,
     /// The automap's top view is made at its next draw.
     plan_due: bool,
+    /// The questions and fields over the window up, and what each answer is for.
+    boxes: ServiceBoxes,
+    asks: Vec<(u32, Ask)>,
+    next_box: u32,
+    /// The world's screen the player closed, until the world ends it; and the world's question last asked.
+    dismissed: Option<Screen>,
+    asked: Option<u32>,
+    /// Shift is held (a coarse settings step, a capital typed).
+    shift: bool,
+    /// The rollout's pool when a raise or lower went: its sound plays when the pool moves.
+    pool_was: Option<i32>,
 }
 
 /// The player's data as dfo-ui's windows read it.
@@ -267,6 +476,200 @@ struct Shows<'a> {
 impl Shows<'_> {
     fn icon(&self, item: &Item) -> Option<Art> {
         self.art.icons.get(&item.icon).copied().flatten()
+    }
+    fn cell(&self, item: &Item) -> ItemCell {
+        ItemCell { icon: self.icon(item), background: None, stack: item.stack }
+    }
+    fn trade(&self) -> &Trade {
+        self.ctx.player.trade.as_ref().unwrap_or(&NO_TRADE)
+    }
+    fn guild(&self) -> &Guild {
+        self.ctx.player.guild.as_ref().unwrap_or(&NO_GUILD)
+    }
+    fn vendor(&self) -> &Vendor {
+        self.ctx.player.vendor.as_ref().unwrap_or(&NO_VENDOR)
+    }
+    fn level(&self) -> &LevelUp {
+        self.ctx.player.level_up.as_ref().unwrap_or(&NO_LEVEL)
+    }
+    /// The hall popup's fields: (member, service, its key, reforge, lift, heal curse).
+    fn hall(&self) -> (bool, String, Option<char>, bool, bool, bool) {
+        match self.ctx.player.shop.as_ref().map(|s| &s.kind) {
+            Some(ShopKind::Hall { member, service, key, reforge, lift, heal_curse }) => {
+                (*member, service.clone(), *key, *reforge, *lift, *heal_curse)
+            }
+            _ => (false, String::new(), None, false, false, false),
+        }
+    }
+}
+
+impl TradeState for Shows<'_> {
+    fn mode(&self) -> TradeMode {
+        trade_mode(self.trade().mode)
+    }
+    fn local_items(&self, tab: Tab) -> Vec<ItemCell> {
+        tab_items(self.ctx.player, tab).into_iter().map(|i| self.cell(i)).collect()
+    }
+    fn remote_items(&self) -> Vec<ItemCell> {
+        self.trade().remote.iter().map(|i| self.cell(i)).collect()
+    }
+    fn repair_label(&self, index: usize) -> Option<String> {
+        self.trade().repair.get(index).cloned()
+    }
+    fn cost(&self) -> i64 {
+        self.trade().cost
+    }
+    fn gold(&self) -> i64 {
+        self.ctx.player.gold
+    }
+    fn local_target(&self) -> (Option<Art>, String) {
+        InventoryState::local_target(self)
+    }
+    fn remote_target(&self) -> (Option<Art>, String) {
+        (None, String::new())
+    }
+}
+
+impl GuildPopupState for Shows<'_> {
+    fn member(&self) -> bool {
+        self.hall().0
+    }
+    fn service_label(&self) -> String {
+        self.hall().1
+    }
+    fn service_key(&self) -> Option<char> {
+        self.hall().2
+    }
+    fn reforge(&self) -> bool {
+        self.hall().3
+    }
+    fn lift(&self) -> bool {
+        self.hall().4
+    }
+    fn heal_curse(&self) -> bool {
+        self.hall().5
+    }
+}
+
+impl GuildState for Shows<'_> {
+    fn guild_name(&self) -> String {
+        self.guild().name.clone()
+    }
+    fn shop(&self) -> Result<ShopView, String> {
+        let g = self.guild();
+        if let Some(e) = &g.shop_error {
+            return Err(e.clone());
+        }
+        let ware = |w: &dfo_intent::GuildWare| Ware {
+            key: w.key.clone(),
+            name: w.name.clone(),
+            for_hall: w.for_hall,
+            state: w.state.clone(),
+            price: w.price.clone(),
+            held: w.held,
+            why: w.why.clone(),
+        };
+        Ok(ShopView {
+            open: g.shop_open,
+            marks: g.marks,
+            guild_marks: g.guild_marks,
+            wares: g.wares.iter().map(ware).collect(),
+        })
+    }
+    fn ranks(&self) -> RanksView {
+        let g = self.guild();
+        RanksView {
+            names: g.rank_names.clone(),
+            counts: g.rank_counts.clone(),
+            master: g.master,
+            powers: g.powers.clone(),
+            can_add: g.can_add_rank,
+            can_remove: g.can_remove_rank,
+        }
+    }
+    fn requests(&self) -> (Vec<String>, bool) {
+        (self.guild().requests.clone(), self.guild().can_answer)
+    }
+    fn logo(&self) -> LogoView {
+        let g = self.guild();
+        LogoView {
+            state: g.logo_state.clone(),
+            can_send: g.logo_send,
+            can_withdraw: g.logo_withdraw,
+            can_take_down: g.logo_take_down,
+        }
+    }
+    fn foot(&self) -> String {
+        self.guild().foot.clone()
+    }
+}
+
+impl VendorState for Shows<'_> {
+    fn traders(&self) -> Result<Vec<Trader>, String> {
+        let v = self.vendor();
+        if let Some(e) = &v.error {
+            return Err(e.clone());
+        }
+        let line = |p: &dfo_intent::VendorPiece| VendorLine {
+            name: p.name.clone(),
+            meta: format!("{} gold - {}", p.price, left_text(p.at, v.now)),
+        };
+        Ok(v.traders
+            .iter()
+            .map(|t| Trader { town: t.town.clone(), pieces: t.pieces.iter().map(line).collect() })
+            .collect())
+    }
+    fn sold(&self) -> Vec<VendorLine> {
+        let v = self.vendor();
+        let line = |p: &dfo_intent::VendorPiece| VendorLine {
+            name: p.name.clone(),
+            meta: format!("you got {} gold - {}", p.price, ago_text(p.at, v.now)),
+        };
+        v.sold.iter().map(line).collect()
+    }
+    fn takings(&self) -> (String, bool) {
+        let n = self.vendor().takings;
+        (format!("Takings waiting: {n} gold"), n > 0)
+    }
+    fn search(&self) -> (String, String, Vec<(VendorLine, bool)>) {
+        let v = self.vendor();
+        let hit = |(p, at, way): &(dfo_intent::VendorPiece, String, bool)| {
+            (VendorLine { name: p.name.clone(), meta: format!("{at} - {} gold", p.price) }, *way)
+        };
+        (v.query.clone(), v.region.clone(), v.hits.iter().map(hit).collect())
+    }
+    fn waypoint(&self) -> Option<String> {
+        self.vendor().waypoint.clone()
+    }
+}
+
+impl LevelUpState for Shows<'_> {
+    fn crown(&self) -> String {
+        self.level().crown.clone()
+    }
+    fn rows(&self) -> Vec<AttrRow> {
+        let row = |r: &dfo_intent::LevelRow| AttrRow {
+            label: r.label.clone(),
+            value: r.value,
+            live: r.live,
+            delta: r.delta,
+            can_raise: r.can_raise,
+            can_lower: r.can_lower,
+            capped: r.capped,
+        };
+        self.level().rows.iter().map(row).collect()
+    }
+    fn pool(&self) -> i32 {
+        self.level().pool
+    }
+    fn all_maxed(&self) -> bool {
+        self.level().all_maxed
+    }
+    fn vitals(&self) -> Vec<(String, String)> {
+        self.level().vitals.clone()
+    }
+    fn ribbon(&self) -> Vec<String> {
+        self.level().ribbon.clone()
     }
 }
 
@@ -364,12 +767,15 @@ impl JournalState for Shows<'_> {
 }
 
 impl Screens {
-    pub fn new(art: Option<ScreenArt>) -> Screens {
+    /// The screens over `art`, with the settings and bindings kept in `config` (None keeps nothing past this run).
+    pub fn new(art: Option<ScreenArt>, config: Option<&std::path::Path>) -> Screens {
         Screens {
             open: None,
             art,
-            settings: Settings::default(),
+            store: Store::open(config),
+            bindings: Bindings::open(config),
             settings_changed: false,
+            sounds: Vec::new(),
             quit: false,
             intents: Vec::new(),
             talk_seen: None,
@@ -377,6 +783,13 @@ impl Screens {
             size: (1.0, 1.0),
             clock: 0.0,
             plan_due: false,
+            boxes: ServiceBoxes::default(),
+            asks: Vec::new(),
+            next_box: 0,
+            dismissed: None,
+            asked: None,
+            shift: false,
+            pool_was: None,
         }
     }
 
@@ -388,10 +801,11 @@ impl Screens {
         self.open.as_ref().map(|(s, _)| *s)
     }
 
-    /// Open `screen` over whatever is up; false when it cannot show (no ARENA2, no talk, a book named by
-    /// [`Screens::open_book`] only).
+    /// Open `screen` over whatever is up; false when it cannot show (no ARENA2, no state for it in the world, a book
+    /// named by [`Screens::open_book`] only).
     pub fn open(&mut self, screen: Screen, ctx: &Ctx) -> bool {
         let Some(art) = self.art.as_mut() else { return false };
+        let p = ctx.player;
         let w = match screen {
             Screen::Title => Window::Title(TitleScreen { art: Some(art.title) }),
             Screen::Menu => Window::Menu(StartWindow { art: Some(art.menu) }),
@@ -407,19 +821,61 @@ impl Screens {
             },
             Screen::Automap => {
                 self.plan_due = true;
-                Window::Automap
+                let inside = matches!(ctx.place, Some(Place::Dungeon { .. } | Place::Interior { .. }));
+                let e = ctx.eye.map(f64::from);
+                let (table, cam) = if inside {
+                    (Table::Dungeon, Cam::Dungeon(DungeonCam::new(e)))
+                } else {
+                    let zoom = self.store.get("Map/ExteriorMapDefaultZoomLevel", "8").parse().unwrap_or(8.0);
+                    (Table::Exterior, Cam::Town(ExteriorCam::new(f64::clamp(zoom, 4.0, 31.0), (e[0], e[2]))))
+                };
+                Window::Automap(Box::new(MapView { chrome: AutomapChrome::new(table), cam }))
             }
             Screen::Logbook => Window::Journal(QuestJournal::new(JournalMode::ActiveQuests)),
             Screen::Notebook => Window::Journal(QuestJournal::new(JournalMode::Notebook)),
             Screen::Spellbook => Window::Spellbook(Spellbook::new(false, &spell_rows(ctx))),
             Screen::Book => return false,
-            Screen::Talk => match &ctx.player.talk {
+            Screen::Talk => match &p.talk {
                 Some(t) => {
                     self.talk_seen = Some(t.clone());
                     talk_window(t)
                 }
                 None => return false,
             },
+            Screen::Controls => {
+                let (base, mlook) = art.controls;
+                Window::Controls(Box::new(ControlsWindow::new(base, mlook)), Staged::new(&self.bindings))
+            }
+            Screen::Settings => Window::Settings(SettingsWindow::default()),
+            Screen::Merchant | Screen::Repair | Screen::Hall => {
+                let Some(shop) = &p.shop else { return false };
+                let rows = ShopRows { portal: shop.portal.clone(), wardrobe: shop.wardrobe.clone() };
+                match (&shop.kind, screen) {
+                    (ShopKind::Merchant { service }, Screen::Merchant) => Window::Merchant(MerchantServiceWindow {
+                        art: Some(art.shop.merchant),
+                        label: service.clone(),
+                        rows,
+                    }),
+                    (ShopKind::Repair, Screen::Repair) => {
+                        Window::Repair(MerchantRepairWindow { art: art.shop.repair, rows })
+                    }
+                    (ShopKind::Hall { .. }, Screen::Hall) => Window::Hall(Box::new(GuildServiceWindow {
+                        art: art.shop.guild,
+                        member_art: art.shop.guild_member,
+                        boxes: ServiceBoxes::default(),
+                    })),
+                    _ => return false,
+                }
+            }
+            Screen::Trade => match &p.trade {
+                Some(t) => Window::Trade(Box::new(TradeWindow::new(trade_mode(t.mode)))),
+                None => return false,
+            },
+            Screen::Guild if p.guild.is_some() => Window::Guild(GuildWindow::default()),
+            Screen::Vendor if p.vendor.is_some() => Window::Vendor(VendorWindow::default()),
+            Screen::LevelUp if p.level_up.is_some() => Window::LevelUp(LevelUpWindow::default()),
+            Screen::Prompt if p.prompt.is_some() => Window::Prompt,
+            Screen::Guild | Screen::Vendor | Screen::LevelUp | Screen::Prompt => return false,
         };
         self.open = Some((screen, w));
         self.info = None;
@@ -440,12 +896,52 @@ impl Screens {
         self.open = None;
     }
 
+    /// A box over the window up, answered into `ask`.
+    fn ask(&mut self, ask: Ask, rows: Vec<String>, kind: BoxKind) {
+        self.next_box += 1;
+        let id = self.next_box;
+        let rows = rows.into_iter().map(BoxRow::centred).collect();
+        self.boxes.push_behind(ServiceBox { id, rows, kind, own_escape: false });
+        self.asks.push((id, ask));
+    }
+
+    /// A box was answered: its request goes to the world, or its value to the store.
+    fn answered(&mut self, a: Answered) {
+        self.boxes.advance(Vec::new());
+        let Some(at) = self.asks.iter().position(|(id, _)| *id == a.id) else { return };
+        let (_, ask) = self.asks.remove(at);
+        let yes = matches!(a.answer, BoxAnswer::Yes | BoxAnswer::Click);
+        match (ask, a.answer) {
+            (Ask::World(id), _) => self.intents.push(Intent::Answer { id, yes }),
+            (Ask::TradeConfirm, _) if yes => self.intents.push(Intent::Trade(TradeAsk::Confirm)),
+            (Ask::RenameRank(rank), BoxAnswer::Input(name)) => {
+                self.intents.push(Intent::Guild(GuildAsk::RenameRank { rank, name }))
+            }
+            (Ask::VendorQuery, BoxAnswer::Input(q)) => self.intents.push(Intent::Vendor(VendorAsk::Search(q))),
+            (Ask::Edit(item), BoxAnswer::Input(v)) => {
+                if let Some(l) = store::law(item) {
+                    self.store.set(&l.key, v);
+                    self.store.save();
+                    self.settings_changed = true;
+                }
+            }
+            _ => {}
+        }
+        if self.boxes.done() && self.shown() == Some(Screen::Prompt) {
+            self.close();
+        }
+    }
+
     /// A key went down or up. True when a screen took it (one is up, or the key opened one).
     pub fn key(&mut self, code: KeyCode, down: bool, repeat: bool, ctx: &Ctx) -> bool {
+        if matches!(code, KeyCode::ShiftLeft | KeyCode::ShiftRight) {
+            self.shift = down;
+        }
         // winit names its keys by the W3C codes, the JS's `e.code`.
         let name = format!("{code:?}");
+        let opens = opener(&self.bindings, code);
         let Some((shown, w)) = self.open.as_mut() else {
-            return down && !repeat && opener(code).is_some_and(|s| self.open(s, ctx));
+            return down && !repeat && opens.is_some_and(|s| self.open(s, ctx));
         };
         if !down {
             if let Window::Pause(p) = w {
@@ -455,10 +951,16 @@ impl Screens {
             }
             return true;
         }
-        let toggle = !repeat && opener(code) == Some(*shown);
+        if !self.boxes.done() {
+            if let Some(a) = self.boxes.key_down(&name, typed(&name, self.shift)) {
+                self.answered(a);
+            }
+            return true;
+        }
+        let toggle = !repeat && opens == Some(*shown);
         // The pause window closes on Escape's release; the spellbook and the travel map are told of their key.
         if toggle && !matches!(shown, Screen::Pause | Screen::Spellbook | Screen::Travel) {
-            self.close();
+            self.dismiss_world();
             return true;
         }
         self.route(Ev::Key { code: &name, repeat, toggle }, ctx);
@@ -468,10 +970,24 @@ impl Screens {
     /// A press at window pixels `(x, y)`. True when a screen took it.
     pub fn click(&mut self, x: f64, y: f64, right: bool, ctx: &Ctx) -> bool {
         let at = point_to_native(native_metrics(self.size.0, self.size.1), x, y);
+        if self.is_open() && !self.boxes.done() {
+            if let Some(a) = at.and_then(|(vx, vy)| self.boxes.click(vx, vy)) {
+                self.answered(a);
+            }
+            return true;
+        }
         self.is_open() && self.route(Ev::Click { at, right }, ctx)
     }
 
-    /// The pointer moved to window pixels `(x, y)`: the travel map's and the spellbook's hover.
+    /// A press let go at window pixels `(x, y)`.
+    pub fn release(&mut self, x: f64, y: f64, right: bool, ctx: &Ctx) {
+        let at = point_to_native(native_metrics(self.size.0, self.size.1), x, y);
+        if self.boxes.done() {
+            self.route(Ev::Release { at, right }, ctx);
+        }
+    }
+
+    /// The pointer moved to window pixels `(x, y)`: the travel map's and the spellbook's hover, the automap's drag.
     pub fn pointer(&mut self, x: f64, y: f64, ctx: &Ctx) {
         let Some((vx, vy)) = point_to_native(native_metrics(self.size.0, self.size.1), x, y) else { return };
         match (self.open.as_mut(), self.art.as_ref()) {
@@ -481,37 +997,103 @@ impl Screens {
                 }
             }
             (Some((_, Window::Spellbook(b))), _) => b.hover(ctx.player.spells.len(), vx, vy),
+            (Some((_, Window::Automap(v))), _) => {
+                let out = v.chrome.pointer(Phase::Move, vx, vy, Side::Left);
+                if let (Some(Drag::Pan(dx, dy)), Cam::Town(c)) = (out.drag, &mut v.cam) {
+                    // the chrome's drag is in native pixels; the JS's pan takes window pixels
+                    let s = native_metrics(self.size.0, self.size.1).s;
+                    c.drag_pan(dx * s, dy * s);
+                }
+            }
             _ => {}
         }
     }
 
     /// The wheel turned (positive: down the page).
     pub fn wheel(&mut self, dy: f64, ctx: &Ctx) {
-        self.route(Ev::Wheel(dy), ctx);
+        if self.boxes.done() {
+            self.route(Ev::Wheel(dy), ctx);
+        }
     }
 
-    /// The world's talk opens when it changes and no other screen is up; it closes when the world ends it.
+    /// The world's screen closed here (by its own key, Escape or its Exit) tells the world, and does not open again
+    /// until the world ends it.
+    fn dismiss_world(&mut self) {
+        let Some(s) = self.shown() else { return };
+        let ask = match s {
+            Screen::Merchant | Screen::Repair | Screen::Hall => Some(Intent::Shop(ShopAsk::Exit)),
+            Screen::Trade => Some(Intent::Trade(TradeAsk::Close)),
+            Screen::Vendor => Some(Intent::Vendor(VendorAsk::Close)),
+            Screen::Talk => Some(Intent::Goodbye),
+            _ => None,
+        };
+        if worldly(s) {
+            self.dismissed = Some(s);
+        }
+        self.intents.extend(ask);
+        self.close();
+    }
+
+    /// The world's screens open when the world opens them and nothing of the player's is up, and close when the
+    /// world ends them; a talk opens again when it changes. The world's question goes into the screens' box.
     pub fn watch(&mut self, ctx: &Ctx) {
-        let talk = ctx.player.talk.as_ref();
-        let talking = self.shown() == Some(Screen::Talk);
-        // An ended talk is forgotten even under another screen, so the same greeting opens again next time.
-        if talk.is_none() {
-            self.talk_seen = None;
-            if talking {
-                self.close();
+        let p = ctx.player;
+        match &p.prompt {
+            Some(q) if self.asked != Some(q.id) => {
+                self.asked = Some(q.id);
+                let kind = if q.yes_no { BoxKind::YesNo } else { BoxKind::Click };
+                self.ask(Ask::World(q.id), q.rows.clone(), kind);
+                if !self.is_open() {
+                    self.open(Screen::Prompt, ctx);
+                }
             }
-            return;
+            Some(_) => {}
+            None => self.asked = None,
         }
-        if talk != self.talk_seen.as_ref() && (talking || !self.is_open()) {
-            self.open(Screen::Talk, ctx);
+        if let Some(lv) = &p.level_up {
+            if self.pool_was.is_some_and(|was| was != lv.pool) {
+                self.sounds.push(BUTTON_CLICK);
+            }
+            self.pool_was = None;
+        }
+        let want = world_screen(p).filter(|s| *s != Screen::Prompt);
+        if self.dismissed.is_some_and(|d| want != Some(d)) {
+            self.dismissed = None;
+        }
+        // An ended talk is forgotten even under another screen, so the same greeting opens again next time.
+        if p.talk.is_none() {
+            self.talk_seen = None;
+        }
+        let shown = self.shown();
+        let free = shown.is_none_or(worldly);
+        match (want, shown) {
+            (Some(Screen::Talk), Some(Screen::Talk)) if p.talk != self.talk_seen => {
+                self.open(Screen::Talk, ctx);
+            }
+            (Some(w), s) if free && Some(w) != s && self.dismissed != Some(w) && s != Some(Screen::Prompt) => {
+                if w == Screen::Talk && p.talk == self.talk_seen {
+                    return;
+                }
+                self.open(w, ctx);
+            }
+            (None, Some(s)) if worldly(s) && s != Screen::Prompt => self.close(),
+            _ => {}
         }
     }
 
-    /// Once a frame: the windows' clocks.
-    pub fn frame(&mut self, dt: f64) {
+    /// Once a frame: the windows' clocks and the automap's held buttons.
+    pub fn frame(&mut self, dt: f64, ctx: &Ctx) {
         self.clock += dt;
-        if let Some((_, Window::Travel(t))) = &mut self.open {
-            t.tick(dt);
+        match &mut self.open {
+            Some((_, Window::Travel(t))) => t.tick(dt),
+            Some((_, Window::Automap(v))) => {
+                let (verbs, _) = v.chrome.tick(dt);
+                let exit = verbs.into_iter().any(|verb| run_map_verb(v, verb, dt, ctx) == MapAct::Exit);
+                if exit {
+                    self.close();
+                }
+            }
+            _ => {}
         }
     }
 
@@ -522,8 +1104,8 @@ impl Screens {
         let p = ctx.player;
         let act = match w {
             Window::Title(_) => match ev {
-                Ev::Wheel(_) => Act::None,
-                _ => Act::Open(Screen::Menu),
+                Ev::Key { .. } | Ev::Click { .. } => Act::Open(Screen::Menu),
+                _ => Act::None,
             },
             Window::Menu(m) => match ev {
                 Ev::Click { at: Some((x, y)), right: false } => match m.click(x, y) {
@@ -536,10 +1118,15 @@ impl Screens {
             Window::Pause(pw) => {
                 let a = match ev {
                     Ev::Key { code, repeat, .. } => pw.key_down(code, repeat),
-                    Ev::Click { at: Some((x, y)), right: false } => pw.click(&self.settings, x, y, Vec::new),
+                    Ev::Click { at: Some((x, y)), right: false } => pw.click(&self.store, x, y, Vec::new),
                     _ => PauseIntent::None,
                 };
-                let s = &mut self.settings;
+                let s = &mut self.store;
+                let set = |s: &mut Store, k: &str, v: String| {
+                    s.set(k, v);
+                    s.save();
+                    Act::Settings
+                };
                 match a {
                     PauseIntent::Continue => Act::Close,
                     PauseIntent::ExitToMenu => Act::Open(Screen::Menu),
@@ -547,31 +1134,12 @@ impl Screens {
                         pw.note(vec!["The server keeps your game.".into()]);
                         Act::None
                     }
-                    // shortcut: no controls (key binding) window yet; port controlsWindow.js to rebind keys.
-                    PauseIntent::Controls => {
-                        pw.note(vec!["This client has no controls window yet.".into()]);
-                        Act::None
-                    }
-                    PauseIntent::SetSoundVolume(v) => {
-                        s.sound = v;
-                        Act::Settings
-                    }
-                    PauseIntent::SetMusicVolume(v) => {
-                        s.music = v;
-                        Act::Settings
-                    }
-                    PauseIntent::SetQuality(v) => {
-                        s.quality = v;
-                        Act::Settings
-                    }
-                    PauseIntent::SetLargeHud(v) => {
-                        s.large_hud = v;
-                        Act::Settings
-                    }
-                    PauseIntent::SetHeadBobbing(v) => {
-                        s.head_bobbing = v;
-                        Act::Settings
-                    }
+                    PauseIntent::Controls => Act::Open(Screen::Controls),
+                    PauseIntent::SetSoundVolume(v) => set(s, "Controls/SoundVolume", v.to_string()),
+                    PauseIntent::SetMusicVolume(v) => set(s, "Controls/MusicVolume", v.to_string()),
+                    PauseIntent::SetQuality(v) => set(s, "Video/QualityLevel", v.to_string()),
+                    PauseIntent::SetLargeHud(v) => set(s, "GUI/LargeHUD", ini_bool(v)),
+                    PauseIntent::SetHeadBobbing(v) => set(s, "Controls/HeadBobbing", ini_bool(v)),
                     PauseIntent::Click | PauseIntent::None => Act::None,
                 }
             }
@@ -591,7 +1159,11 @@ impl Screens {
                     InvIntent::Tab(_) => Act::Info(None),
                     InvIntent::LocalItem(i, mode) => item(tab_items(p, inv.tab).get(i).copied(), mode),
                     InvIntent::Accessory(slot, mode) => item(worn_at(p, slot), mode),
-                    // shortcut: the remote pile, the wagon, gold and the doll's slots are not on the seam yet.
+                    InvIntent::Doll(x, y, mode) => {
+                        let slot = art.doll_layout.as_ref().and_then(|d| slot_at(d, x, y));
+                        item(slot.and_then(|s| worn_on_doll(p, s)), mode)
+                    }
+                    // shortcut: the remote pile, the wagon and gold are not on the seam yet.
                     _ => Act::None,
                 }
             }
@@ -626,11 +1198,38 @@ impl Screens {
                     _ => Act::None,
                 }
             }
-            // shortcut: the automap's buttons (zoom, rotate, levels) do nothing yet; wire AutomapChrome to a camera.
-            Window::Automap => match ev {
-                Ev::Key { code: "Escape", .. } => Act::Close,
-                _ => Act::None,
-            },
+            Window::Automap(v) => {
+                let side = |right| if right { Side::Right } else { Side::Left };
+                let mut exit = false;
+                let out = match ev {
+                    Ev::Key { code: "Escape", .. } => {
+                        exit = true;
+                        Default::default()
+                    }
+                    Ev::Click { at: Some((x, y)), right } => v.chrome.pointer(Phase::Down, x, y, side(right)),
+                    Ev::Release { at, right } => {
+                        let (x, y) = at.unwrap_or((-1.0, -1.0));
+                        v.chrome.pointer(Phase::Up, x, y, side(right))
+                    }
+                    Ev::Wheel(dy) => {
+                        match &mut v.cam {
+                            Cam::Town(c) => c.wheel(dy),
+                            Cam::Dungeon(c) => c.wheel(dy, ctx.eye.map(f64::from)),
+                        }
+                        Default::default()
+                    }
+                    _ => Default::default(),
+                };
+                // Every verb runs, so no short-circuiting `any`.
+                for verb in out.verbs {
+                    exit |= run_map_verb(v, verb, 0.0, ctx) == MapAct::Exit;
+                }
+                if exit {
+                    Act::Close
+                } else {
+                    Act::None
+                }
+            }
             Window::Journal(j) => {
                 let a = match ev {
                     Ev::Key { code, .. } => j.key(&shows, code),
@@ -685,10 +1284,10 @@ impl Screens {
                     Ev::Key { code: "Enter", .. } => t.key("confirm"),
                     Ev::Key { code, .. } => t.key(code),
                     Ev::Click { .. } => t.click(),
-                    Ev::Wheel(_) => false,
+                    _ => false,
                 };
                 if closes {
-                    Act::SendClose(Intent::Goodbye)
+                    Act::Dismiss(Intent::Goodbye)
                 } else {
                     Act::None
                 }
@@ -702,17 +1301,228 @@ impl Screens {
                         let (x, y) = at.unwrap_or((-1.0, -1.0));
                         c.click(x, y)
                     }
-                    Ev::Wheel(_) => ChoiceIntent::None,
+                    _ => ChoiceIntent::None,
                 };
                 match a {
                     ChoiceIntent::Pick(code) => match (0..9).find(|&i| answer_code(i) == code) {
                         Some(i) => Act::SendClose(Intent::TalkPick(i as u8)),
                         None => Act::None,
                     },
-                    ChoiceIntent::Close => Act::SendClose(Intent::Goodbye),
+                    ChoiceIntent::Close => Act::Dismiss(Intent::Goodbye),
                     ChoiceIntent::None => Act::None,
                 }
             }
+            Window::Controls(cw, staged) => {
+                let mouse = |right: bool| if right { "Mouse1" } else { "Mouse0" };
+                let a = match ev {
+                    Ev::Key { code, repeat, .. } => cw.key_down(staged, code, repeat),
+                    Ev::Click { at: Some((x, y)), right } => cw.click(staged, x, y, right, mouse(right)),
+                    _ => ControlsIntent::None,
+                };
+                match a {
+                    ControlsIntent::Bind { action, code } => {
+                        let others = staged.others(action, &code);
+                        if others.is_empty() {
+                            staged.bind(action, &code);
+                        } else {
+                            let rows = vec![
+                                format!("{} is on {}.", key_label(&code), others.join(", ")),
+                                "Replace it?".into(),
+                            ];
+                            cw.ask_replace(action, code, rows, true);
+                        }
+                        Act::None
+                    }
+                    ControlsIntent::Remove(action) => {
+                        staged.remove(action);
+                        Act::None
+                    }
+                    ControlsIntent::Replace { action, code } => {
+                        staged.replace(action, &code);
+                        Act::None
+                    }
+                    ControlsIntent::Share { action, code } => {
+                        staged.share(action, &code);
+                        Act::None
+                    }
+                    ControlsIntent::Defaults => {
+                        self.bindings = self.bindings.reset_defaults();
+                        self.bindings.save();
+                        *staged = Staged { b: self.bindings.clone(), primary: staged.primary };
+                        Act::None
+                    }
+                    ControlsIntent::ToggleDict => {
+                        staged.primary = !staged.primary;
+                        Act::None
+                    }
+                    ControlsIntent::Close => {
+                        self.bindings = staged.b.clone();
+                        self.bindings.save();
+                        Act::Open(Screen::Pause)
+                    }
+                    ControlsIntent::Joystick => {
+                        Act::Ask(Ask::Note, vec!["This client has no joystick controls yet.".into()], BoxKind::Click)
+                    }
+                    ControlsIntent::Advanced => {
+                        Act::Ask(Ask::Note, vec!["This client has no advanced controls yet.".into()], BoxKind::Click)
+                    }
+                    ControlsIntent::Click | ControlsIntent::None => Act::None,
+                }
+            }
+            Window::Settings(sw) => {
+                let a = match ev {
+                    Ev::Key { code, .. } => sw.key_down(&self.store, code, self.shift),
+                    Ev::Click { at: Some((x, y)), right: false } => sw.click(&self.store, x, y, self.shift),
+                    Ev::Wheel(dy) => {
+                        sw.wheel(&self.store, dy.signum() as i32);
+                        SettingsIntent::None
+                    }
+                    _ => SettingsIntent::None,
+                };
+                match a {
+                    SettingsIntent::Close => Act::Close,
+                    SettingsIntent::Toggle(item) => {
+                        self.store.step(item, 1, false);
+                        Act::Settings
+                    }
+                    SettingsIntent::Step { item, dir, coarse } => {
+                        self.store.step(item, dir, coarse);
+                        Act::Settings
+                    }
+                    SettingsIntent::Edit(item) => match self.store.widget(item) {
+                        Widget::Edit(_) => {
+                            let value = store::law(item).map(|l| self.store.raw(l).to_string()).unwrap_or_default();
+                            let field =
+                                BoxKind::Field { label: self.store.label(item), numeric: false, max: 64, value };
+                            Act::Ask(Ask::Edit(item), vec![self.store.label(item)], field)
+                        }
+                        _ => Act::None,
+                    },
+                    // shortcut: the presets, cards, links and the port's own pages are not in this client yet.
+                    SettingsIntent::Open(item) => {
+                        let rows = vec![format!("{} is not in this client yet.", self.store.label(item))];
+                        Act::Ask(Ask::Note, rows, BoxKind::Click)
+                    }
+                    SettingsIntent::Tab(_) | SettingsIntent::Select(_) | SettingsIntent::None => Act::None,
+                }
+            }
+            Window::Merchant(m) => shop_act(match ev {
+                Ev::Key { code, repeat, .. } => m.key_down(code, repeat),
+                Ev::Click { at: Some((x, y)), right: false } => m.click(x, y),
+                _ => ShopIntent::None,
+            }),
+            Window::Repair(m) => shop_act(match ev {
+                Ev::Key { code, repeat, .. } => m.key_down(code, repeat),
+                Ev::Click { at: Some((x, y)), right: false } => m.click(x, y),
+                _ => ShopIntent::None,
+            }),
+            Window::Hall(h) => shop_act(match ev {
+                Ev::Key { code, .. } => h.key_down(&shows, code, typed(code, self.shift)),
+                Ev::Click { at: Some((x, y)), right: false } => h.click(&shows, x, y),
+                _ => ShopIntent::None,
+            }),
+            Window::Trade(t) => {
+                let a = match ev {
+                    Ev::Key { code, .. } => t.key_down(&shows, code, typed(code, self.shift)),
+                    Ev::Click { at: Some((x, y)), right: false } => t.click(&shows, x, y),
+                    _ => TradeIntent::None,
+                };
+                let trade = shows.trade();
+                let pick = |item: Option<&Item>, remote| {
+                    item.map_or(Act::None, |i| Act::Send(Intent::Trade(TradeAsk::Pick { item: i.id, remote })))
+                };
+                match a {
+                    TradeIntent::Close => Act::Dismiss(Intent::Trade(TradeAsk::Close)),
+                    TradeIntent::ModeAction => {
+                        let rows = if trade.offer.is_empty() {
+                            vec![format!("{} gold?", trade.cost)]
+                        } else {
+                            trade.offer.clone()
+                        };
+                        Act::Ask(Ask::TradeConfirm, rows, BoxKind::YesNo)
+                    }
+                    TradeIntent::Clear => Act::Send(Intent::Trade(TradeAsk::Clear)),
+                    TradeIntent::Steal => Act::Send(Intent::Trade(TradeAsk::Steal)),
+                    TradeIntent::PickLocal(i) => pick(tab_items(p, t.tab).get(i).copied(), false),
+                    TradeIntent::PickRemote(i) => pick(trade.remote.get(i), true),
+                    TradeIntent::Tab(_) | TradeIntent::Scrolled | TradeIntent::Box(_) | TradeIntent::None => Act::None,
+                }
+            }
+            Window::Guild(g) => {
+                let a = match ev {
+                    Ev::Key { code, .. } => g.key_down(&shows, code),
+                    Ev::Click { at: Some((x, y)), right: false } => g.click(&shows, x, y),
+                    Ev::Wheel(dy) => {
+                        g.wheel(&shows, dy.signum() as i32);
+                        GuildIntent::None
+                    }
+                    _ => GuildIntent::None,
+                };
+                let send = |a: GuildAsk| Act::Send(Intent::Guild(a));
+                match a {
+                    GuildIntent::Close => Act::Close,
+                    GuildIntent::Buy(k) => send(GuildAsk::Buy(k)),
+                    GuildIntent::ReadShop => send(GuildAsk::ReadShop),
+                    GuildIntent::RenameRank(r) => {
+                        let value = shows.guild().rank_names.get(r).cloned().unwrap_or_default();
+                        let field = BoxKind::Field { label: "Rank name".into(), numeric: false, max: 24, value };
+                        Act::Ask(Ask::RenameRank(r), vec!["A new name for the rank:".into()], field)
+                    }
+                    GuildIntent::AddRank => send(GuildAsk::AddRank),
+                    GuildIntent::RemoveRank => send(GuildAsk::RemoveRank),
+                    GuildIntent::TogglePower { power, rank } => send(GuildAsk::TogglePower { power, rank }),
+                    GuildIntent::Answer { index, accept } => send(GuildAsk::Answer { index, accept }),
+                    GuildIntent::PickLogo => send(GuildAsk::PickLogo),
+                    GuildIntent::WithdrawLogo => send(GuildAsk::WithdrawLogo),
+                    GuildIntent::TakeDownLogo => send(GuildAsk::TakeDownLogo),
+                    GuildIntent::Page(_) | GuildIntent::None => Act::None,
+                }
+            }
+            Window::Vendor(v) => {
+                let a = match ev {
+                    Ev::Key { code, .. } => v.key_down(&shows, code),
+                    Ev::Click { at: Some((x, y)), right: false } => v.click(&shows, x, y),
+                    Ev::Wheel(dy) => {
+                        v.wheel(&shows, dy.signum() as i32);
+                        VendorIntent::None
+                    }
+                    _ => VendorIntent::None,
+                };
+                let send = |a: VendorAsk| Act::Send(Intent::Vendor(a));
+                match a {
+                    VendorIntent::Close => Act::Dismiss(Intent::Vendor(VendorAsk::Close)),
+                    VendorIntent::TakeBack { trader, piece } => send(VendorAsk::TakeBack { trader, piece }),
+                    VendorIntent::Collect => send(VendorAsk::Collect),
+                    VendorIntent::EditQuery => {
+                        let value = shows.vendor().query.clone();
+                        let field = BoxKind::Field { label: "Find".into(), numeric: false, max: 40, value };
+                        Act::Ask(Ask::VendorQuery, vec!["What are you looking for?".into()], field)
+                    }
+                    VendorIntent::Region(d) => send(VendorAsk::Region(d)),
+                    VendorIntent::Waypoint(i) => send(VendorAsk::Waypoint(i)),
+                    VendorIntent::ClearWaypoint => send(VendorAsk::ClearWaypoint),
+                    VendorIntent::Tab(_) | VendorIntent::None => Act::None,
+                }
+            }
+            Window::LevelUp(l) => {
+                let a = match ev {
+                    Ev::Key { code, .. } => l.key_down(&shows, code),
+                    Ev::Click { at: Some((x, y)), right: false } => l.click(&shows, x, y),
+                    _ => LevelUpIntent::None,
+                };
+                match a {
+                    LevelUpIntent::Raise(i) | LevelUpIntent::Lower(i) => {
+                        self.pool_was = Some(shows.level().pool);
+                        let ask =
+                            if matches!(a, LevelUpIntent::Raise(_)) { LevelAsk::Raise(i) } else { LevelAsk::Lower(i) };
+                        Act::Send(Intent::LevelUp(ask))
+                    }
+                    LevelUpIntent::Ascend => Act::Send(Intent::LevelUp(LevelAsk::Ascend)),
+                    LevelUpIntent::Close => Act::Dismiss(Intent::LevelUp(LevelAsk::Ascend)),
+                    LevelUpIntent::Focus(_) | LevelUpIntent::Refused | LevelUpIntent::None => Act::None,
+                }
+            }
+            Window::Prompt => Act::None,
         };
         match act {
             Act::None => {}
@@ -730,13 +1540,19 @@ impl Screens {
             Act::Info(id) => self.info = id,
             Act::Settings => self.settings_changed = true,
             Act::Quit => self.quit = true,
+            Act::Ask(ask, rows, kind) => self.ask(ask, rows, kind),
+            Act::Dismiss(i) => {
+                if let Some(s) = self.shown() {
+                    self.dismissed = Some(s);
+                }
+                self.intents.push(i);
+                self.close();
+            }
         }
         true
     }
 
-    /// Draw the window up over `target` (`width` x `height`). The automap's view is the place's `scene` from above
-    /// about `eye`, cut at the eye when `inside`.
-    #[allow(clippy::too_many_arguments)]
+    /// Draw the window up over `target` (`width` x `height`). The automap's view is the place's `scene` from above.
     pub fn draw(
         &mut self,
         gpu: &Gpu,
@@ -744,17 +1560,21 @@ impl Screens {
         (width, height): (u32, u32),
         ctx: &Ctx,
         scene: &SceneData,
-        eye: [f32; 3],
-        inside: bool,
     ) {
         let (Some((_, w)), Some(art)) = (self.open.as_mut(), self.art.as_mut()) else { return };
         self.size = (width as f64, height as f64);
         let (fw, fh) = self.size;
         let m = native_metrics(fw, fh);
+        let eye = ctx.eye;
         match w {
-            Window::Inventory(_) => art.load_icons(gpu, ctx.player.items.iter().map(|i| i.icon)),
-            Window::Automap if self.plan_due => {
-                art.make_plan(gpu, scene, eye, inside);
+            Window::Inventory(_) | Window::Sheet(_) | Window::Trade(_) => {
+                let icons = ctx.player.items.iter().map(|i| i.icon);
+                let wares = ctx.player.trade.iter().flat_map(|t| t.remote.iter().map(|i| i.icon));
+                art.load_icons(gpu, icons.chain(wares));
+                art.update_doll(gpu, ctx.player);
+            }
+            Window::Automap(_) if self.plan_due => {
+                art.make_plan(scene, eye[1]);
                 self.plan_due = false;
             }
             _ => {}
@@ -772,6 +1592,27 @@ impl Screens {
                 t.draw(&mut q, world, &art.travel, page, true, &art.fonts[3], Some(&art.boxes), m, &mut up);
             }
         }
+        // The automap's camera views: the plan's picture and the marker on the panel's window pixels.
+        let map = match w {
+            Window::Automap(v) => {
+                let player = eye.map(f64::from);
+                let views = |h: f64| match &v.cam {
+                    Cam::Town(c) => c.plan_view(h),
+                    Cam::Dungeon(c) => c.plan_view(h, player),
+                };
+                let panel_h = Chrome::Panel.rect().h * m.s;
+                let mv = views(panel_h);
+                let yaw = ctx.yaw as f64;
+                let plan = art.plan_at(gpu, views(PLAN_H as f64));
+                let marker = art.marker_at(gpu, marker_rad(yaw, &mv));
+                let table = v.chrome.table;
+                Some((plan, Marked { view: mv, at: (player[0], player[2]), yaw, art: marker }, table, mv.yaw_deg))
+            }
+            _ => None,
+        };
+        if let Window::Trade(_) = w {
+            art.set_trade_mode(trade_mode(ctx.player.trade.as_ref().map_or(TradeKind::Buy, |t| t.mode)));
+        }
         let art = &*art;
         let shows = Shows { ctx, art, info: self.info };
         let font = art.font();
@@ -782,16 +1623,15 @@ impl Screens {
             Window::Menu(s) => {
                 s.draw(&mut q, fw, fh);
             }
-            Window::Pause(p) => p.draw(&mut q, &self.settings, fw, fh, font, Some(&art.boxes)),
+            Window::Pause(p) => p.draw(&mut q, &self.store, fw, fh, font, Some(&art.boxes)),
             Window::Inventory(inv) => inv.draw(&mut q, &art.inventory, &shows, fw, fh, font),
             Window::Sheet(s) => s.draw(&mut q, &art.sheet, &shows, fw, fh, font),
             Window::Travel(_) => {}
-            Window::Automap => {
+            Window::Automap(_) => {
+                let (plan, marked, table, yaw) = map.expect("the automap's views");
                 draw_backdrop(&mut q, fw, fh, BLACK);
-                draw_window(&mut q, &art.automap, m, None, art.plan, None, 0.0, "", font);
-                // The player stands at the panel's centre: the view is centred on the eye.
-                let p = Chrome::Panel.rect();
-                draw_rect(&mut q, m, p.x + p.w / 2.0 - 1.5, p.y + p.h / 2.0 - 1.5, 3.0, 3.0, [1.0, 0.1, 0.1, 1.0]);
+                let fill = dfo_ui::automap::background_fill(table, 1);
+                draw_window_marked(&mut q, &art.automap, m, fill, plan, None, yaw, "", font, Some(marked));
             }
             Window::Journal(j) => {
                 draw_backdrop(&mut q, fw, fh, BLACK);
@@ -800,15 +1640,85 @@ impl Screens {
             Window::Spellbook(b) => {
                 let rows = spell_rows(ctx);
                 let points = (ctx.hud.magicka.0 as i64, ctx.hud.magicka.1 as i64);
-                b.draw(&mut q, &rows, Some(art.spellbook), SpellIcons::default(), points, font, Some(&art.boxes), m);
+                let (sheet, mask) = art.spell_sheets;
+                let icons = b
+                    .selected
+                    .and_then(|i| ctx.player.spells.get(i))
+                    .map(|s| SpellIcons::from_sheets(sheet, mask, s.icon as i32, s.target as i32, s.element as i32))
+                    .unwrap_or_default();
+                b.draw(&mut q, &rows, Some(art.spellbook), icons, points, font, Some(&art.boxes), m);
             }
             Window::Book(r) => r.draw(&mut q, art.book, &|n| art.book_font(n), fw, fh, m),
             Window::Talk(t) => t.draw(&mut q, font, fw, fh, m.s),
             Window::Choice(c) => c.draw(&mut q, font, fw, fh, m.s, Some(&art.boxes)),
+            Window::Controls(c, staged) => {
+                c.draw(&mut q, staged, fw, fh, font, Some(&art.boxes));
+            }
+            Window::Settings(s) => s.draw(&mut q, &self.store, fw, fh, font),
+            Window::Merchant(s) => {
+                s.draw(&mut q, fw, fh, font);
+            }
+            Window::Repair(s) => {
+                s.draw(&mut q, fw, fh, font);
+            }
+            Window::Hall(h) => {
+                h.draw(&mut q, &shows, fw, fh, font, Some(&art.boxes));
+            }
+            Window::Trade(t) => {
+                t.draw(&mut q, &art.trade, &shows, fw, fh, font, Some(&art.boxes));
+                // The doll stands where the inventory's does, under the cost strip (TradeWindow draws no doll).
+                if let Some(tex) = art.doll {
+                    let (x, y, cut) = (DOLL_AT.0, DOLL_AT.1, dfo_ui::trade::COST_PANEL[3]);
+                    let doll = Art { tex, w: DOLL_W, h: DOLL_H };
+                    draw_img_crop(
+                        &mut q,
+                        doll,
+                        m,
+                        [0.0, cut, DOLL_W, DOLL_H - cut],
+                        [x, y + cut, DOLL_W, DOLL_H - cut],
+                    );
+                }
+            }
+            Window::Guild(g) => g.draw(&mut q, &shows, fw, fh, font),
+            Window::Vendor(v) => v.draw(&mut q, &shows, fw, fh, font),
+            Window::LevelUp(l) => l.draw(&mut q, &shows, fw, fh, font),
+            Window::Prompt => {}
         }
+        self.boxes.draw(&mut q, m, font, Some(&art.boxes));
         art.ui.draw(gpu, target, width, height, &q, None);
     }
 }
+
+/// The inventory's doll place and size (native pixels), which the trade window shares.
+const DOLL_AT: (f64, f64) = (49.0, 13.0);
+const DOLL_W: f64 = 110.0;
+const DOLL_H: f64 = 184.0;
+
+/// The worn piece the doll's slot `slot` shows.
+fn worn_on_doll(p: &Player, slot: u32) -> Option<&Item> {
+    p.items.iter().find(|i| i.worn.is_some() && i.look.as_ref().is_some_and(|l| l.slot == slot as i32))
+}
+
+/// A shop popup's answer: its request, and Exit closes it.
+fn shop_act(i: ShopIntent) -> Act {
+    match (shop_ask(&i), i) {
+        (Some(ShopAsk::Exit), _) => Act::Dismiss(Intent::Shop(ShopAsk::Exit)),
+        (Some(a), _) => Act::Send(Intent::Shop(a)),
+        (None, _) => Act::None,
+    }
+}
+
+/// One automap verb on its camera.
+fn run_map_verb(v: &mut MapView, verb: &str, dt: f64, ctx: &Ctx) -> MapAct {
+    let e = ctx.eye.map(f64::from);
+    match &mut v.cam {
+        // shortcut: the town map's layout is the place's own floors, so its border jumps use a block's span.
+        Cam::Town(c) => c.run_verb(verb, dt, (e[0], e[2]), (RDB_SPAN, RDB_SPAN), 8.0),
+        Cam::Dungeon(c) => c.run_verb(verb, dt, e),
+    }
+}
+
+const RDB_SPAN: f64 = dfo_ui::automap::RDB_SIDE * 8.0;
 
 #[cfg(test)]
 mod tests {
@@ -824,25 +1734,36 @@ mod tests {
         }
     }
 
+    fn ctx(p: &Player) -> Ctx<'_> {
+        Ctx { player: p, hud: Hud::default(), place: None, eye: [0.0; 3], yaw: 0.0 }
+    }
+
     #[test]
     fn the_js_default_keys_open_the_screens() {
-        assert_eq!(opener(KeyCode::Escape), Some(Screen::Pause));
-        assert_eq!(opener(KeyCode::F5), Some(Screen::Sheet));
-        assert_eq!(opener(KeyCode::F6), Some(Screen::Inventory));
-        assert_eq!(opener(KeyCode::KeyM), Some(Screen::Automap));
-        assert_eq!(opener(KeyCode::KeyV), Some(Screen::Travel));
-        assert_eq!(opener(KeyCode::KeyL), Some(Screen::Logbook));
-        assert_eq!(opener(KeyCode::KeyN), Some(Screen::Notebook));
-        assert_eq!(opener(KeyCode::Backspace), Some(Screen::Spellbook));
-        assert_eq!(opener(KeyCode::KeyW), None);
-        // No opener is also a game binding: a key does one thing.
-        assert!(OPENERS
-            .iter()
-            .all(|(k, _)| crate::input::BINDINGS.iter().all(|(b, _)| *b != crate::input::Button::Key(*k))));
+        let b = Bindings::defaults();
+        let o = |k| opener(&b, k);
+        assert_eq!(o(KeyCode::Escape), Some(Screen::Pause));
+        assert_eq!(o(KeyCode::F5), Some(Screen::Sheet));
+        assert_eq!(o(KeyCode::F6), Some(Screen::Inventory));
+        assert_eq!(o(KeyCode::KeyM), Some(Screen::Automap));
+        assert_eq!(o(KeyCode::KeyV), Some(Screen::Travel));
+        assert_eq!(o(KeyCode::KeyL), Some(Screen::Logbook));
+        assert_eq!(o(KeyCode::KeyN), Some(Screen::Notebook));
+        assert_eq!(o(KeyCode::Backspace), Some(Screen::Spellbook));
+        assert_eq!(o(KeyCode::KeyF), Some(Screen::Guild));
+        assert_eq!(o(KeyCode::F12), Some(Screen::Settings));
+        assert_eq!(o(KeyCode::KeyW), None);
+        // No opener is also a game action: a key does one thing.
+        assert!(OPENERS.iter().all(|(a, _)| crate::input::action_of(a).is_none()));
         assert_eq!(format!("{:?}", KeyCode::KeyY), "KeyY", "winit's names are the JS's e.code");
         for (n, s) in Screen::NAMES {
             assert_eq!(Screen::from_name(n), Some(s));
         }
+        // A rebound key opens its screen.
+        let mut st = Staged::new(&b);
+        st.replace("Inventory", "KeyK");
+        assert_eq!(opener(&st.b, KeyCode::KeyK), Some(Screen::Inventory));
+        assert_eq!(opener(&st.b, KeyCode::F6), None);
     }
 
     #[test]
@@ -864,12 +1785,12 @@ mod tests {
     fn a_spell_the_magicka_cannot_pay_is_dimmed() {
         let p = Player {
             spells: vec![
-                dfo_intent::Spell { name: "Heal".into(), cost: 9, effects: vec![] },
-                dfo_intent::Spell { name: "Fireball".into(), cost: 40, effects: vec![] },
+                dfo_intent::Spell { name: "Heal".into(), cost: 9, ..Default::default() },
+                dfo_intent::Spell { name: "Fireball".into(), cost: 40, ..Default::default() },
             ],
             ..Player::default()
         };
-        let ctx = Ctx { player: &p, hud: Hud { magicka: (20.0, 60.0), ..Hud::default() }, place: None };
+        let ctx = Ctx { hud: Hud { magicka: (20.0, 60.0), ..Hud::default() }, ..ctx(&p) };
         let rows = spell_rows(&ctx);
         assert_eq!((rows[0].dim, rows[1].dim), (false, true));
     }
@@ -877,8 +1798,8 @@ mod tests {
     #[test]
     fn without_art_no_screen_opens_and_keys_go_to_the_game() {
         let p = player();
-        let ctx = Ctx { player: &p, hud: Hud::default(), place: None };
-        let mut s = Screens::new(None);
+        let ctx = ctx(&p);
+        let mut s = Screens::new(None, None);
         assert!(!s.key(KeyCode::F6, true, false, &ctx) && !s.is_open());
         assert!(!s.key(KeyCode::KeyW, true, false, &ctx));
         assert!(!s.click(10.0, 10.0, false, &ctx));

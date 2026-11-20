@@ -427,6 +427,8 @@ dependencies = [
  "dfo-ui",
  "dfo-video",
  "png",
+ "serde",
+ "serde_json",
  "winit",
 ]
 

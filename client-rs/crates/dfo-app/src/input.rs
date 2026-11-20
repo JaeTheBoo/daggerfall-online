@@ -1,5 +1,5 @@
-//! Keys and the mouse turned into [`Intent`]s, with the JS's default bindings (src/systems/inputActions.js
-//! DEFAULT_BINDINGS). Held keys are read once a tick; a press is an intent once, on the tick it falls in.
+//! Keys and the mouse turned into [`Intent`]s through the player's [`Bindings`] (the JS's DEFAULT_BINDINGS until
+//! the controls window changes them). Held keys are read once a tick; a press is an intent once, on the tick it falls in.
 //! The look is the client's own (it turns the camera at once) and is sent each tick as a request.
 
 use std::collections::HashSet;
@@ -7,6 +7,8 @@ use std::collections::HashSet;
 use dfo_intent::{Intent, MoveKeys};
 use winit::event::MouseButton;
 use winit::keyboard::KeyCode;
+
+use crate::bindings::Bindings;
 
 /// A key or a mouse button.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -32,7 +34,7 @@ pub enum Hold {
 }
 
 /// What a binding does.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum Action {
     Hold(Hold),
     Press(Intent),
@@ -40,47 +42,44 @@ pub enum Action {
     CenterView,
 }
 
-use Button::{Key, Mouse};
-use KeyCode as K;
-
-/// DEFAULT_BINDINGS' actions this client sends. The keys that open a screen (Escape, F5, F6, Backspace, L, N, M, V)
-/// are screens.rs's OPENERS: CastSpell's Backspace opens the spellbook, whose pick readies the spell.
-pub const BINDINGS: &[(Button, Action)] = &[
-    (Key(K::KeyW), Action::Hold(Hold::Forward)),
-    (Key(K::KeyS), Action::Hold(Hold::Back)),
-    (Key(K::KeyA), Action::Hold(Hold::Left)),
-    (Key(K::KeyD), Action::Hold(Hold::Right)),
-    (Key(K::ArrowLeft), Action::Hold(Hold::TurnLeft)),
-    (Key(K::ArrowRight), Action::Hold(Hold::TurnRight)),
-    (Key(K::PageUp), Action::Hold(Hold::Up)),
-    (Key(K::PageDown), Action::Hold(Hold::Down)),
-    (Key(K::ShiftLeft), Action::Hold(Hold::Run)),
-    (Key(K::Insert), Action::Hold(Hold::LookUp)),
-    (Key(K::Delete), Action::Hold(Hold::LookDown)),
-    (Key(K::Home), Action::CenterView),
-    (Key(K::Space), Action::Press(Intent::Jump)),
-    (Key(K::KeyC), Action::Press(Intent::Crouch)),
-    (Key(K::KeyR), Action::Press(Intent::Rest)),
-    (Key(K::KeyT), Action::Press(Intent::Transport)),
-    (Key(K::KeyQ), Action::Press(Intent::RecastSpell)),
-    (Key(K::Backquote), Action::Press(Intent::AbortSpell)),
-    (Key(K::KeyU), Action::Press(Intent::UseMagicItem)),
-    (Key(K::KeyZ), Action::Press(Intent::ReadyWeapon)),
-    (Mouse(MouseButton::Right), Action::Press(Intent::Attack)),
-    (Key(K::KeyH), Action::Press(Intent::SwitchHand)),
-    (Mouse(MouseButton::Left), Action::Press(Intent::Activate)),
-    (Key(K::KeyE), Action::Press(Intent::Interact)),
-    (Key(K::Digit1), Action::Press(Intent::Hotbar(1))),
-    (Key(K::Digit2), Action::Press(Intent::Hotbar(2))),
-    (Key(K::Digit3), Action::Press(Intent::Hotbar(3))),
-    (Key(K::Digit4), Action::Press(Intent::Hotbar(4))),
-    (Key(K::Digit5), Action::Press(Intent::Hotbar(5))),
-    (Key(K::Digit6), Action::Press(Intent::Hotbar(6))),
-    (Key(K::Digit7), Action::Press(Intent::Hotbar(7))),
-    (Key(K::Digit8), Action::Press(Intent::Hotbar(8))),
-    (Key(K::Digit9), Action::Press(Intent::Hotbar(9))),
-    (Key(K::Digit0), Action::Press(Intent::Hotbar(10))),
-];
+/// What each of this client's actions does, by its inputActions.js name; the keys are [`Bindings`]'. The actions
+/// that open a screen (Escape, CharacterSheet, Inventory, CastSpell, LogBook, NoteBook, AutoMap, TravelMap,
+/// SocialInteract) are screens.rs's: CastSpell opens the spellbook, whose pick readies the spell.
+pub fn action_of(name: &str) -> Option<Action> {
+    let hold = |h| Some(Action::Hold(h));
+    let press = |i| Some(Action::Press(i));
+    match name {
+        "MoveForwards" => hold(Hold::Forward),
+        "MoveBackwards" => hold(Hold::Back),
+        "MoveLeft" => hold(Hold::Left),
+        "MoveRight" => hold(Hold::Right),
+        "TurnLeft" => hold(Hold::TurnLeft),
+        "TurnRight" => hold(Hold::TurnRight),
+        "FloatUp" => hold(Hold::Up),
+        "FloatDown" => hold(Hold::Down),
+        "Run" => hold(Hold::Run),
+        "LookUp" => hold(Hold::LookUp),
+        "LookDown" => hold(Hold::LookDown),
+        "CenterView" => Some(Action::CenterView),
+        "Jump" => press(Intent::Jump),
+        "Crouch" => press(Intent::Crouch),
+        "Rest" => press(Intent::Rest),
+        "Transport" => press(Intent::Transport),
+        "RecastSpell" => press(Intent::RecastSpell),
+        "AbortSpell" => press(Intent::AbortSpell),
+        "UseMagicItem" => press(Intent::UseMagicItem),
+        "ReadyWeapon" => press(Intent::ReadyWeapon),
+        "SwingWeapon" => press(Intent::Attack),
+        "SwitchHand" => press(Intent::SwitchHand),
+        "ActivateCenterObject" => press(Intent::Activate),
+        "Interact" => press(Intent::Interact),
+        "QuickUse1" => press(Intent::Hotbar(1)),
+        "QuickUse2" => press(Intent::Hotbar(2)),
+        "QuickSpell" => press(Intent::Hotbar(3)),
+        "QuickOffHand" => press(Intent::Hotbar(4)),
+        _ => name.strip_prefix("Hotbar").and_then(|n| n.parse().ok()).and_then(|n| press(Intent::Hotbar(n))),
+    }
+}
 
 /// Radians a pixel of mouse travel.
 pub const TURN: f32 = 0.0025;
@@ -105,24 +104,25 @@ impl Input {
     }
 
     /// A key or button went down or up. A held key's repeats are no new press.
-    pub fn button(&mut self, b: Button, down: bool) {
+    pub fn button(&mut self, binds: &Bindings, b: Button, down: bool) {
         let fresh = if down {
             self.down.insert(b)
         } else {
             self.down.remove(&b);
             false
         };
-        let Some((_, action)) = BINDINGS.iter().find(|(k, _)| *k == b) else { return };
-        match *action {
-            Action::Hold(h) if down => {
-                self.held.insert(h);
+        for action in binds.actions(b).into_iter().filter_map(action_of) {
+            match action {
+                Action::Hold(h) if down => {
+                    self.held.insert(h);
+                }
+                Action::Hold(h) => {
+                    self.held.remove(&h);
+                }
+                Action::Press(i) if fresh => self.presses.push(i),
+                Action::CenterView if fresh => self.pitch = 0.0,
+                _ => {}
             }
-            Action::Hold(h) => {
-                self.held.remove(&h);
-            }
-            Action::Press(i) if fresh => self.presses.push(i),
-            Action::CenterView if fresh => self.pitch = 0.0,
-            _ => {}
         }
     }
 
@@ -178,6 +178,8 @@ impl Input {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use Button::{Key, Mouse};
+    use KeyCode as K;
 
     fn moves(intents: &[Intent]) -> MoveKeys {
         intents
@@ -191,23 +193,25 @@ mod tests {
 
     #[test]
     fn the_js_defaults_bind_wasd_space_e_and_the_mouse() {
-        let find = |b| BINDINGS.iter().find(|(k, _)| *k == b).map(|(_, a)| *a);
+        let b = Bindings::defaults();
+        let find = |k| b.actions(k).into_iter().find_map(action_of);
         assert_eq!(find(Key(K::KeyW)), Some(Action::Hold(Hold::Forward)));
         assert_eq!(find(Key(K::Space)), Some(Action::Press(Intent::Jump)));
         assert_eq!(find(Key(K::KeyE)), Some(Action::Press(Intent::Interact)));
+        assert_eq!(find(Key(K::Digit0)), Some(Action::Press(Intent::Hotbar(10))));
         assert_eq!(find(Mouse(MouseButton::Left)), Some(Action::Press(Intent::Activate)));
         assert_eq!(find(Mouse(MouseButton::Right)), Some(Action::Press(Intent::Attack)));
         assert_eq!(find(Key(K::Escape)), None, "Escape opens the pause window");
         let mut seen = HashSet::new();
-        assert!(BINDINGS.iter().all(|(b, _)| seen.insert(*b)), "one action a button");
+        assert!(crate::bindings::DEFAULTS.iter().all(|(c, _)| seen.insert(*c)), "one action a button");
     }
 
     #[test]
     fn held_keys_last_while_down_and_presses_come_once() {
-        let mut i = Input::new(0.0, 0.0);
-        i.button(Key(K::KeyW), true);
-        i.button(Key(K::Space), true);
-        i.button(Key(K::Space), true); // the OS's key repeat
+        let (mut i, b) = (Input::new(0.0, 0.0), Bindings::defaults());
+        i.button(&b, Key(K::KeyW), true);
+        i.button(&b, Key(K::Space), true);
+        i.button(&b, Key(K::Space), true); // the OS's key repeat
         let t = i.take_tick();
         assert!(moves(&t).forward);
         assert_eq!(t.iter().filter(|x| **x == Intent::Jump).count(), 1);
@@ -216,23 +220,23 @@ mod tests {
         assert!(moves(&t).forward);
         assert!(!t.contains(&Intent::Jump));
         // A tap inside one tick still reaches it.
-        i.button(Key(K::KeyE), true);
-        i.button(Key(K::KeyE), false);
-        i.button(Key(K::KeyW), false);
+        i.button(&b, Key(K::KeyE), true);
+        i.button(&b, Key(K::KeyE), false);
+        i.button(&b, Key(K::KeyW), false);
         let t = i.take_tick();
         assert!(t.contains(&Intent::Interact) && !moves(&t).forward);
     }
 
     #[test]
     fn the_look_turns_at_once_and_is_sent_each_tick() {
-        let mut i = Input::new(0.0, 0.0);
+        let (mut i, b) = (Input::new(0.0, 0.0), Bindings::defaults());
         i.mouse(400.0, -100.0);
         assert!((i.yaw - 1.0).abs() < 1e-6 && (i.pitch - 0.25).abs() < 1e-6);
         i.mouse(0.0, -10_000.0);
         assert_eq!(i.pitch, PITCH_LIMIT);
-        i.button(Key(K::Home), true);
+        i.button(&b, Key(K::Home), true);
         assert_eq!(i.pitch, 0.0);
-        i.button(Key(K::ArrowLeft), true);
+        i.button(&b, Key(K::ArrowLeft), true);
         i.frame(1.0);
         assert!((i.yaw - (1.0 - KEY_TURN)).abs() < 1e-6);
         assert!(i.take_tick().contains(&Intent::Look { yaw: i.yaw, pitch: 0.0 }));
