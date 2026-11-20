@@ -9,6 +9,7 @@
     clippy::manual_range_contains,
     clippy::needless_range_loop
 )]
+pub mod climb;
 pub mod collider;
 mod fdlibm;
 pub mod jsmath;

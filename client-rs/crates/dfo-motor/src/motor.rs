@@ -1,6 +1,7 @@
 //! The player motor (src/player/motor.js `PlayerMotor`) as the game server builds and drives it
-//! (game-server/src/shadow.js): no climbing, parkour, mount, levitation, slow fall, knockdown, push, duel ring or
-//! ground cover, and the settings and registries at their defaults. Those are the client's word, sent `free`.
+//! (game-server/src/shadow.js), plus the classic climb a client's motor runs (`with_climbing`, crate::climb): no
+//! parkour, mount, levitation, slow fall, knockdown, push, duel ring or ground cover, and the settings and registries
+//! at their defaults. Those are the client's word, sent `free`.
 
 use crate::collider::Collider;
 use crate::jsmath::{cos, hypot2, min, sin};
@@ -202,6 +203,13 @@ pub struct PlayerMotor {
     pub ground_key: Option<usize>,
     /// PlayerMoveScanner.stepHitDistance.
     pub step_hit_distance: f64,
+    /// The classic climb's machine (`climb`): None for a motor built without climbing deps.
+    pub climb: Option<crate::climb::ClimbingState>,
+    /// myLedgeDirection (`_climbWallDir`): the wall's way, latched while a wall is in reach.
+    pub climb_wall_dir: Option<[f64; 3]>,
+    /// The body's yaw on the climb (`_bodyYaw`), and its offset from the view's after it (`_bodyYawOff`).
+    pub body_yaw: Option<f64>,
+    pub body_yaw_off: Option<f64>,
 }
 
 impl PlayerMotor {
@@ -263,6 +271,10 @@ impl PlayerMotor {
             travel_prev: [0.0; 3],
             ground_key: None,
             step_hit_distance: 0.0,
+            climb: None,
+            climb_wall_dir: None,
+            body_yaw: None,
+            body_yaw_off: None,
         }
     }
 
@@ -371,6 +383,13 @@ impl PlayerMotor {
             });
             self.height_timer_max = HEIGHT_TIMER_FAST;
             self.forced_swim_crouch = false;
+        } else if self.climb.as_ref().is_some_and(|c| c.is_climbing) {
+            // a climber is stood up on the medium clock
+            self.height_timer_max = HEIGHT_TIMER_MEDIUM;
+            if self.crouching {
+                self.height_action = Some(HeightAction::Stand);
+            }
+            self.forced_swim_crouch = false;
         } else if self.swimming && !self.forced_swim_crouch && !self.grounded {
             if !self.crouching {
                 self.height_action = Some(HeightAction::Crouch);
@@ -467,7 +486,7 @@ impl PlayerMotor {
         walk_speed(self.stats.speed) * 1.0
     }
 
-    fn half_speed_base(&self) -> f64 {
+    pub(crate) fn half_speed_base(&self) -> f64 {
         if self.crouching {
             walk_speed(self.stats.speed)
         } else {
@@ -516,7 +535,7 @@ impl PlayerMotor {
         };
     }
 
-    fn move_pos(
+    pub(crate) fn move_pos(
         &mut self,
         collider: &Collider,
         dx: f64,
@@ -533,6 +552,19 @@ impl PlayerMotor {
 
     /// motor.js update: one frame of `dt` seconds, stepped in FIXED_DT steps; `yaw` and `pitch` in radians.
     pub fn update(&mut self, collider: &Collider, dt: f64, input: &Input, yaw: f64, pitch: f64) {
+        self.update_with(collider, dt, input, yaw, pitch, None);
+    }
+
+    /// `update` with the climb's host answers (a motor built `with_climbing`); None climbs nothing.
+    pub fn update_with(
+        &mut self,
+        collider: &Collider,
+        dt: f64,
+        input: &Input,
+        yaw: f64,
+        pitch: f64,
+        mut deps: Option<&mut dyn crate::climb::ClimbDeps>,
+    ) {
         self.jumped = false;
         self.landed_fall_distance = 0.0;
         let frame_dt = min(dt, MAX_FRAME_DT) * 1.0;
@@ -545,10 +577,15 @@ impl PlayerMotor {
             self.acc -= step;
             self.prev_pos = self.pos;
             self.travel_prev = self.travel;
-            self.step(collider, step, input, yaw, pitch);
+            let d: Option<&mut dyn crate::climb::ClimbDeps> = match deps {
+                Some(ref mut d) => Some(&mut **d),
+                None => None,
+            };
+            self.step(collider, step, input, yaw, pitch, d);
             self.count_odometer(step);
         }
         self.alpha = min(1.0, self.acc / step);
+        self.step_body_yaw(frame_dt, yaw);
     }
 
     fn count_odometer(&mut self, step: f64) {
@@ -565,7 +602,15 @@ impl PlayerMotor {
         }
     }
 
-    fn step(&mut self, collider: &Collider, dt: f64, input: &Input, yaw: f64, pitch: f64) {
+    fn step(
+        &mut self,
+        collider: &Collider,
+        dt: f64,
+        input: &Input,
+        yaw: f64,
+        pitch: f64,
+        deps: Option<&mut dyn crate::climb::ClimbDeps>,
+    ) {
         self.grounded_time = if self.grounded {
             self.grounded_time + dt
         } else {
@@ -580,6 +625,11 @@ impl PlayerMotor {
             self.falling = false;
             self.fall_start = self.pos[1] as f64;
             return;
+        }
+        if let Some(d) = deps {
+            if self.climb_step(collider, dt, input, yaw, d) {
+                return;
+            }
         }
         let s = sin(yaw);
         let c = cos(yaw);
@@ -704,7 +754,12 @@ impl PlayerMotor {
         } else if self.jf_air != f64::INFINITY {
             self.jf_air += dt;
         }
-        if self.grounded && input.jump && self.grounded_time >= GROUNDED_JUMP_GATE_S {
+        // a climb that ended this step lets the jump go at once
+        let was_climbing = self.climb.as_ref().is_some_and(|c| c.was_climbing);
+        if self.grounded
+            && input.jump
+            && (was_climbing || self.grounded_time >= GROUNDED_JUMP_GATE_S)
+        {
             // shadow.js installs jumpBoost only for a truthy stat, so 0 and NaN jump at 1
             let boost = self
                 .stats
