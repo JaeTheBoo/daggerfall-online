@@ -53,7 +53,10 @@ const BIO = [
 const cols = (f) => [f.id, f.rep, f.power, f.flags, f.ally1, f.ally2, f.ally3, f.enemy1, f.enemy2, f.enemy3, f.rulerPowerBonus, f.rulerNameSeed, f.children ?? null];
 let seed = 1;
 const baseRows = new Map();
-for (const ci of [0, 4, 7, 17]) for (const bio of BIO) for (const opts of [{}, { custom: true }, { noFactions: true, levelingSystem: 'virtue', legacyModel: 'none' }, { reps: [3, -2, 0, 7, 1] }]) {
+for (const ci of [0, 4, 7, 17]) for (const bio of BIO) for (const opts of [{}, { custom: true }, { noFactions: true, levelingSystem: 'virtue', legacyModel: 'none' }, { reps: [3, -2, 0, 7, 1] },
+  // a falsy parked save is no save (kept, not replayed), and a pending change's id is a Map key ("40" misses 40)
+  { entity: { savedFactionRep: 0, pendingFactionRep: [{ id: '40', amount: 7 }, { id: 201, amount: -3 }] } }]) {
+  if (opts.entity && (bio.length || ci !== 0)) continue;
   const die = seed++;
   const rng = mulberry32(die);
   Math.random = rng;
@@ -69,7 +72,7 @@ for (const ci of [0, 4, 7, 17]) for (const bio of BIO) for (const opts of [{}, {
     ...(opts.legacyModel ? { legacyModel: opts.legacyModel } : {}),
     ...(opts.noFactions ? {} : { factionDict }),
   };
-  const entity = { goldPieces: 0, gender: 'male' };
+  const entity = { goldPieces: 0, gender: 'male', ...clone(opts.entity ?? {}) };
   const before = clone(entity);
   const asked = clone(result);
   const dfSeed = getSeed();   // the DFRandom stream the loaders left, which a new ruler's data draws on

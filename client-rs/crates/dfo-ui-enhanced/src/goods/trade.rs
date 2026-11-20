@@ -484,12 +484,18 @@ fn lay(v: &View, d: &TradeData) -> (Sheet<TradeRequest>, [f64; 2]) {
                 list(s, v, at, lists.bottom(), rows, d.grid, side, picked, empty, at.y - y);
             }
         };
+        // the boxes stand in the lists' padding, so their clip is the lists' grown by it
+        let pad = Rect::new(lists.x - 10.0, lists.y - 6.0, lists.w + 20.0, lists.h + 6.0);
+        s.clip(pad);
+        packcol(&mut s, Rect::new(lists.x, top, lists.w, local_h - 8.0));
         s.clip(lists);
         s.text(lists.x + 2.0, top, TRADE_OWN_HEAD.to_uppercase(), Face::Body, k.body(), Align::Left);
         s.text(lists.x + 2.0, top + bl, trade_count_text(d.local.len()), Face::Small, k.dim(), Align::Left);
         tabs_of(&mut s, lists, top + bl + sl + 6.0);
         rows_at(&mut s, top + local_rows_at, &d.local, Side::Local, picked_l, PACK_EMPTY);
         let ry = top + local_h;
+        s.clip(pad);
+        packcol(&mut s, Rect::new(lists.x, ry, lists.w, total - local_h - 8.0));
         s.clip(lists);
         s.text(lists.x + 2.0, ry, heading.to_uppercase(), Face::Body, k.body(), Align::Left);
         s.text(lists.x + 2.0, ry + bl, trade_count_text(d.remote.len()), Face::Small, k.dim(), Align::Left);
@@ -501,6 +507,8 @@ fn lay(v: &View, d: &TradeData) -> (Sheet<TradeRequest>, [f64; 2]) {
         let cols = lists.columns(2, 26.0);
         // the pack: its head, its pages two by two, its rows
         let lc = cols[0];
+        packcol(&mut s, lc);
+        packcol(&mut s, cols[1]);
         s.text(lc.x + 2.0, lc.y, TRADE_OWN_HEAD.to_uppercase(), Face::Body, k.body(), Align::Left);
         let mut ly = lc.y + bl;
         s.text(lc.x + 2.0, ly, trade_count_text(d.local.len()), Face::Small, k.dim(), Align::Left);
@@ -522,6 +530,18 @@ fn lay(v: &View, d: &TradeData) -> (Sheet<TradeRequest>, [f64; 2]) {
         }
     }
     (s, [far_l, far_r])
+}
+
+/// `.trade-shell .packcol` (the Plus sheet): a list's own box, a faint ground in a 2px brass-grey edge, around the
+/// content `r` with the column's padding (6px over, 10px aside).
+fn packcol(s: &mut Sheet<TradeRequest>, r: Rect) {
+    let b = Rect::new(r.x - 10.0, r.y - 6.0, r.w + 20.0, r.h + 6.0);
+    s.fill(b, c("rgba(0,0,0,0.2)"));
+    let edge = c("rgba(125,116,96,0.4)");
+    s.fill(Rect::new(b.x, b.y, b.w, 2.0), edge);
+    s.fill(Rect::new(b.x, b.bottom() - 2.0, b.w, 2.0), edge);
+    s.fill(Rect::new(b.x, b.y + 2.0, 2.0, b.h - 4.0), edge);
+    s.fill(Rect::new(b.right() - 2.0, b.y + 2.0, 2.0, b.h - 4.0), edge);
 }
 
 /// The counter's keys (`onKey`): Y / N / Back / Enter on a box; Back closes; Enter runs the mode's press (or, from

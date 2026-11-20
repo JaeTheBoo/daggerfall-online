@@ -22,6 +22,10 @@ const ctxs = [
   { accounts: 'blank', region: 3, field: 'Depositing_gold', marks: { open: true, balance: 5, pending: false } },
   { accounts: 'blank', region: 3, boxed: true, marks: { open: true, balance: 5, pending: true } },
   { accounts: 'blank', region: 3, field: 'marks', crossedShip: [] },
+  // a loan refused with a field open: DFU closes the field on both refusals
+  { accounts: 'loan', region: 17, field: 'Depositing_gold' },
+  { accounts: 'defaulted', region: 17, field: 'Withdrawing_gold' },
+  { accounts: 'past', region: 60, field: 'Repaying_loan' },
 ];
 for (const x of ctxs) {
   for (const b of BUTTONS) {

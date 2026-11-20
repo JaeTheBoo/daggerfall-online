@@ -61,6 +61,31 @@ pub fn fill_item(it: &mut Item, js: &Value) {
         (max > 0.0 && !is_survival_item(js)).then(|| (num(js, "currentCondition").unwrap_or(0.0) as i32, max as i32));
 }
 
+/// Fills an item's loot tier and Materials Bag answer ([`loot_facts`]) from its JS record.
+pub fn fill_loot_facts(it: &mut Item, js: &Value, bag: &dfo_sysa::materials_bag::MaterialsBag) {
+    let f = loot_facts(js, bag);
+    (it.rarity, it.material_item) = (f.rarity, f.material_item);
+}
+
+/// What the loot filter reads of a piece that the net Item does not carry: its tier and whether the Materials Bag
+/// takes it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LootFacts {
+    /// lootRarity.js `rarityOf`: an artifact, its own rolled tier, Magic for an enchanted piece, else Common.
+    pub rarity: String,
+    /// materialsBag.js `isMaterialItem`: a piece the bag's mint makes, unworn, unenchanted and fresh.
+    pub material_item: bool,
+}
+
+/// `rarityOf(item)` and `isMaterialItem(item)` on an item's JS record. `bag` is built once per rules
+/// (`MaterialsBag::new(rules, survivalOn())`).
+pub fn loot_facts(js: &Value, bag: &dfo_sysa::materials_bag::MaterialsBag) -> LootFacts {
+    match dfo_items::Item::from_value(js) {
+        Some(it) => LootFacts { rarity: dfo_items::rarity::rarity_of(&it), material_item: bag.is_material_item(&it) },
+        None => LootFacts { rarity: "common".into(), material_item: false },
+    }
+}
+
 /// A shelf ware's price at a counter that sells (enhancedTrade.js `rowPrice` in Buy mode, `quotePriceFor`'s remote
 /// side): the one ware's lot cost (`tradeCost`), haggled (`getTradePrice`). None where the JS throws.
 pub fn shelf_price(counter: &Counter, ware: &Value, opts: &CostOptions, skills: Skills) -> Option<i64> {
@@ -122,33 +147,53 @@ pub fn remote_title(r: &Remote) -> String {
     }
 }
 
-fn read_marks<'a>(list: &'a [Value], kind: MapMarkKind, fallback: &str) -> impl Iterator<Item = MapMark> + 'a {
-    let fallback = fallback.to_string();
-    list.iter().filter_map(move |m| {
-        let (cx, cy, r) = (num(m, "cx")?, num(m, "cy")?, num(m, "r")?);
-        if ![cx, cy, r].iter().all(|v| v.is_finite()) || r <= 0.0 {
-            return None;
-        }
-        let label = match m.get("label") {
-            None | Some(Value::Null) => fallback.clone(),
-            Some(Value::String(s)) => s.clone(),
-            Some(Value::Number(n)) => dfo_js::num_str(n.as_f64().unwrap_or(f64::NAN)),
-            Some(Value::Bool(b)) => b.to_string(),
-            // shortcut: an object or list label words as the fallback, not as JS String(); the hosts only write text
-            Some(_) => fallback.clone(),
-        };
-        let cut: Vec<u16> = label.encode_utf16().take(MARK_LABEL_MAX).collect();
-        Some(MapMark { kind, cx, cy, r, label: String::from_utf16_lossy(&cut) })
-    })
+/// A box of map pixels the marks are read over (bountyMapMark.js `readBountyMarksIn`'s `{ x0, y0, w, h }`): the held
+/// map's continent frame while it is shown, the Bay's own sheet else (heldMap.js `_marksBox`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MarksBox {
+    pub x0: f64,
+    pub y0: f64,
+    pub w: f64,
+    pub h: f64,
+}
+
+/// The Bay's own sheet (`{ x0: 0, y0: 0, w: MAP_WIDTH, h: MAP_HEIGHT }`), the box the travel map reads its marks over.
+pub const BAY_SHEET: MarksBox = MarksBox { x0: 0.0, y0: 0.0, w: 1000.0, h: 500.0 };
+
+/// `readBountyMarksIn(fn, box, fallback)`: each mark moved into the box, checked (finite, a positive radius, on the
+/// box), labelled and moved back; at most `BOUNTY_MARKS_MAX`, counted after the bounds, so a mark off the box never
+/// takes an on-map mark's place.
+fn read_marks(list: &[Value], kind: MapMarkKind, fallback: &str, b: MarksBox) -> Vec<MapMark> {
+    list.iter()
+        .filter_map(|m| {
+            let (cx, cy, r) = (num(m, "cx")? - b.x0, num(m, "cy")? - b.y0, num(m, "r")?);
+            if ![cx, cy, r].iter().all(|v| v.is_finite()) || r <= 0.0 {
+                return None;
+            }
+            if cx + r < 0.0 || cy + r < 0.0 || cx - r > b.w || cy - r > b.h {
+                return None;
+            }
+            let label = match m.get("label") {
+                None | Some(Value::Null) => fallback.to_string(),
+                Some(Value::String(s)) => s.clone(),
+                Some(Value::Number(n)) => dfo_js::num_str(n.as_f64().unwrap_or(f64::NAN)),
+                Some(Value::Bool(b)) => b.to_string(),
+                // shortcut: an object or list label words as the fallback, not as JS String(); the hosts only write text
+                Some(_) => fallback.to_string(),
+            };
+            let cut: Vec<u16> = label.encode_utf16().take(MARK_LABEL_MAX).collect();
+            Some(MapMark { kind, cx: cx + b.x0, cy: cy + b.y0, r, label: String::from_utf16_lossy(&cut) })
+        })
+        .take(BOUNTY_MARKS_MAX)
+        .collect()
 }
 
 /// The travel map's circles (`Player::map_marks`): the world's bounty marks (world.js `bounties`: the hunts held, the
-/// named mark, the house's fallen) then the lairs heard of (revenant.js `revenantMapMarks`), each read as
-/// bountyMapMark.js `readBountyMarks` reads it (finite, a positive radius, the label cut to 40, at most
-/// `BOUNTY_MARKS_MAX` of each kind). The map's own bounds are the map's to apply: a pixel past the Bay is kept here.
-pub fn map_marks(bounties: &[Value], revenants: &[Value]) -> Vec<MapMark> {
-    read_marks(bounties, MapMarkKind::Bounty, BOUNTY_LABEL)
-        .take(BOUNTY_MARKS_MAX)
-        .chain(read_marks(revenants, MapMarkKind::Revenant, REVENANT_LABEL).take(BOUNTY_MARKS_MAX))
-        .collect()
+/// named mark, the house's fallen) then the lairs heard of (revenant.js `revenantMapMarks`), each read over the map's
+/// box `b` as bountyMapMark.js `readBountyMarksIn` reads it (finite, a positive radius, on the box, the label cut to
+/// 40, at most `BOUNTY_MARKS_MAX` of each kind, counted after the bounds).
+pub fn map_marks(bounties: &[Value], revenants: &[Value], b: MarksBox) -> Vec<MapMark> {
+    let mut out = read_marks(bounties, MapMarkKind::Bounty, BOUNTY_LABEL, b);
+    out.extend(read_marks(revenants, MapMarkKind::Revenant, REVENANT_LABEL, b));
+    out
 }

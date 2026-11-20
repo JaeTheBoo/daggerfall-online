@@ -183,9 +183,10 @@ impl<H: ScanHost> TheatreGateScans<H> {
 }
 
 /// `createGateLanes`'s `lanes()`: the Bay's, and each theatre with ground on a lane that stands while the relay keeps
-/// the lanes. `theatres` the scans' (None: no scans).
-pub fn gate_lanes(theatres: Option<Vec<i64>>, lanes_ok: bool, open: impl Fn(i64) -> bool) -> Vec<i64> {
-    match theatres.filter(|_| lanes_ok) {
+/// the lanes. `theatres` the scans' (`scans.theatres()`, None: no scans), asked only while the lanes stand: asking
+/// starts a warm the JS would not start.
+pub fn gate_lanes(theatres: impl FnOnce() -> Option<Vec<i64>>, lanes_ok: bool, open: impl Fn(i64) -> bool) -> Vec<i64> {
+    match lanes_ok.then(theatres).flatten() {
         Some(ts) => std::iter::once(BAY_THEATRE).chain(ts.into_iter().filter(|&t| open(t))).collect(),
         None => vec![BAY_THEATRE],
     }

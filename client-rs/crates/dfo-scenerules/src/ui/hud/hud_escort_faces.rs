@@ -39,10 +39,10 @@ fn or_null(v: Option<&Value>) -> Value {
 }
 
 /// `createFaceDetailsPerson(person, { getFactionData, roll })`: the person's face record. A fixed NPC takes its
-/// faction's face; a child's face is one of two variants of its gender by `roll` (a uniform in [0, 1)).
-pub fn create_face_details_person(person: &Value, faction_face: &impl Fn(f64) -> Option<Value>, roll: f64) -> Value {
+/// faction's face (`faction_face` reads the raw id, `?? 0`); a child's face is one of two variants of its gender by
+/// `roll` (a uniform in [0, 1)).
+pub fn create_face_details_person(person: &Value, faction_face: &impl Fn(&Value) -> Option<Value>, roll: f64) -> Value {
     let fid = person.get("factionData").and_then(|f| f.get("id")).filter(|v| !v.is_null());
-    let fid_n = fid.and_then(Value::as_f64);
     let is_child = fid.map_or(Some(0.0), Value::as_f64) == Some(CHILDREN_FACTION_ID);
     let mut face = Map::new();
     // a field the person lacks is left out, as JSON.stringify leaves an undefined out
@@ -60,7 +60,7 @@ pub fn create_face_details_person(person: &Value, faction_face: &impl Fn(f64) ->
     put("faceIndex", person.get("faceIndex"));
     put("factionFaceIndex", Some(&json!(-1)));
     if crate::js::truthy(person.get("isIndividualNPC")) {
-        if let Some(fd) = faction_face(fid_n.unwrap_or(0.0)).filter(|v| crate::js::truthy(Some(v))) {
+        if let Some(fd) = faction_face(fid.unwrap_or(&json!(0))).filter(|v| crate::js::truthy(Some(v))) {
             match fd.get("face") {
                 Some(f) => face.insert("factionFaceIndex".into(), f.clone()),
                 None => face.remove("factionFaceIndex"),
@@ -69,24 +69,35 @@ pub fn create_face_details_person(person: &Value, faction_face: &impl Fn(f64) ->
     }
     if is_child {
         let offset = if (roll * 2.0).floor() == 0.0 { 0.0 } else { 2.0 };
-        // offset + gender, a number added as JS adds it
-        face.insert("faceIndex".into(), crate::js::number(offset + crate::js::to_number(person.get("gender"))));
+        // `variantOffset + face.gender` as JS adds: a string (or an object's text) joins, anything else adds as a number
+        let index = match person.get("gender") {
+            Some(g @ (Value::String(_) | Value::Array(_) | Value::Object(_))) => {
+                Value::String(format!("{}{}", crate::js::number_to_string(offset), crate::js::template_string(Some(g))))
+            }
+            g => crate::js::number(offset + crate::js::to_number(g)),
+        };
+        face.insert("faceIndex".into(), index);
     }
     Value::Object(face)
 }
 
 /// `createFaceDetailsFoe(foe, roll)`: a foe's face is always a Breton's, its portrait `roll` over ESCORT_FACE_COUNT.
 pub fn create_face_details_foe(foe: &Value, roll: f64) -> Value {
-    json!({
-        "questUID": or_null(foe.get("parentQuest").and_then(|q| q.get("uid"))),
-        "targetPerson": null,
-        "targetFoe": or_null(foe.get("symbol").and_then(|s| s.get("original"))),
-        "targetRace": 1,
-        "gender": or_null(foe.get("gender")),
-        "isChild": false,
-        "faceIndex": crate::js::number((roll * ESCORT_FACE_COUNT).floor()),
-        "factionFaceIndex": -1,
-    })
+    let mut face = Map::new();
+    // `foe.parentQuest.uid` and `foe.gender` as they are: one the foe lacks stays undefined (left out)
+    if let Some(uid) = foe.get("parentQuest").and_then(|q| q.get("uid")) {
+        face.insert("questUID".into(), uid.clone());
+    }
+    face.insert("targetPerson".into(), Value::Null);
+    face.insert("targetFoe".into(), or_null(foe.get("symbol").and_then(|s| s.get("original"))));
+    face.insert("targetRace".into(), json!(1));
+    if let Some(g) = foe.get("gender") {
+        face.insert("gender".into(), g.clone());
+    }
+    face.insert("isChild".into(), Value::Bool(false));
+    face.insert("faceIndex".into(), crate::js::number((roll * ESCORT_FACE_COUNT).floor()));
+    face.insert("factionFaceIndex".into(), json!(-1));
+    Value::Object(face)
 }
 
 /// Which picture a face draws.
@@ -186,7 +197,7 @@ pub struct EscortFaces {
 
 impl EscortFaces {
     /// `addEscortFace(resource, roll)`: a foe's face or a person's.
-    pub fn add(&mut self, resource: &Value, faction_face: &impl Fn(f64) -> Option<Value>, roll: f64) {
+    pub fn add(&mut self, resource: &Value, faction_face: &impl Fn(&Value) -> Option<Value>, roll: f64) {
         let face = if crate::js::truthy(resource.get("isFoe")) {
             create_face_details_foe(resource, roll)
         } else {
@@ -198,11 +209,12 @@ impl EscortFaces {
     /// `dropEscortFace(resource)`: drop the faces of its quest and symbol (a foe's by targetFoe, a person's by
     /// targetPerson).
     pub fn drop(&mut self, resource: &Value) {
-        let uid = or_null(resource.get("parentQuest").and_then(|q| q.get("uid")));
+        // `resource.parentQuest.uid` as it is: an undefined uid matches a face's undefined one
+        let uid = resource.get("parentQuest").and_then(|q| q.get("uid"));
         let sym = or_null(resource.get("symbol").and_then(|s| s.get("original")));
         let field = if crate::js::truthy(resource.get("isFoe")) { "targetFoe" } else { "targetPerson" };
-        let eq = |a: Option<&Value>, b: &Value| crate::js::strict_eq(a, Some(b));
-        self.faces.retain(|f| !(eq(f.get("questUID"), &uid) && eq(f.get(field), &sym)));
+        let eq = crate::js::strict_eq;
+        self.faces.retain(|f| !(eq(f.get("questUID"), uid) && eq(f.get(field), Some(&sym))));
     }
 
     /// `escortQuestEnded(quest)`: the sweep of an ended quest's faces.

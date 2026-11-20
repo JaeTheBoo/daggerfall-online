@@ -112,7 +112,18 @@ fn scenes_gate_lanes_matches_js() {
         "lanes" => {
             let ts = a[0].as_array().map(|t| t.iter().map(|x| x.as_i64().unwrap()).collect());
             let here = a[2].is_object().then(|| (f(&a[2]["x"]), f(&a[2]["y"])));
-            let lanes = gate_lanes(ts, a[1] == json!(true), |t| t != 6);
+            // the scans are asked only while the lanes stand
+            let asked = std::cell::Cell::new(false);
+            let lanes_ok = a[1] == json!(true);
+            let lanes = gate_lanes(
+                || {
+                    asked.set(true);
+                    ts
+                },
+                lanes_ok,
+                |t| t != 6,
+            );
+            assert!(lanes_ok || !asked.get(), "theatres asked with the lanes down");
             let picks: Vec<Option<(f64, f64)>> = a[3]
                 .as_array()
                 .unwrap()

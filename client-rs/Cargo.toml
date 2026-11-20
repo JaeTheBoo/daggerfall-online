@@ -28,6 +28,7 @@ members = [
     "crates/dfo-replay",
     "crates/dfo-rulesc",
     "crates/dfo-rulesd",
+    "crates/dfo-rulese",
     "crates/dfo-scene",
     "crates/dfo-scenerules",
     "crates/dfo-sea",

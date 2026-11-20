@@ -344,3 +344,8 @@ the patrons' law, itemTransfer, the card packs' acts, the bounty quarry, the wea
 list files, and the naval, camp, smith and service files. `conformance/rulesd.fixture.mjs` runs each
 `conformance/rulesd/<part>.mjs` against the real JS; `cargo test -p dfo-rulesd` holds every case to it.
 `crates/dfo-rulesd/README.md` lists what was ported, skipped, not reached and left to the client (CLIENT-DECIDES).
+
+## The rules still waiting after the scenes rounds (`dfo-rulese`)
+`crates/dfo-rulese` holds the enchant chain (enchanting.js applyEnchantments), the scene rules the scenes rounds left
+and the rule files no crate cited. `conformance/rulese.fixture.mjs` runs each `conformance/rulese/<part>.mjs` against
+the real JS; `cargo test -p dfo-rulese` holds every case to it. `crates/dfo-rulese/README.md` lists CLIENT-DECIDES.

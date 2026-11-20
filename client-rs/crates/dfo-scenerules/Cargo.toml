@@ -9,6 +9,8 @@ description = "The rules inside src/scenes and src/ui that no other crate ports:
 # JS value semantics (truthiness, Number to string, Math.round, ToInt32) and the V8 math port
 dfo-motor = { path = "../dfo-motor" }
 dfo-items = { path = "../dfo-items" }
+# the level cap (levelCap.js LEVEL_CAP) the sheet door lets a latched level go at
+dfo-sheet = { path = "../dfo-sheet" }
 # format_message: the ICU subset `t` speaks (English), for every window line
 dfo-actors = { path = "../dfo-actors" }
 # the duelling record's words (duelRecordText), Renown's text (renownText)

@@ -67,6 +67,15 @@ pub struct Quad {
     pub color: [f64; 4],
 }
 
+impl Quad {
+    /// This textured quad on the soft-alpha arm: the texel's alpha blends (times the tint's) instead of the classic
+    /// half-alpha cut. Carried as a negative tint alpha, so a solid quad never takes it.
+    pub fn soft(mut self) -> Quad {
+        self.color[3] = -self.color[3].abs().max(f64::MIN_POSITIVE);
+        self
+    }
+}
+
 /// The quads of one frame, drawn in order.
 pub type Quads = Vec<Quad>;
 

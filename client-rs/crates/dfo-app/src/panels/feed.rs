@@ -187,6 +187,28 @@ pub struct Feed {
     pub pvp_kit: Option<PvpMenuView>,
     /// A witch's door is open: the coven's popup shows.
     pub coven: bool,
+    // dfo-ui-panes (the classic doors)
+    /// The bank's ledger: the account, the purse and the loan as the window prints them.
+    pub bank_ledger: Option<dfo_ui_panes::classic::bank::BankView>,
+    /// The potion maker: the pack's ingredients and the cauldron, and the recipes the player knows.
+    pub potion: Option<(dfo_ui_panes::classic::potion::PotionView, Vec<String>)>,
+    /// The teleport popup's destination.
+    pub teleport: Option<String>,
+    /// The guild's ranks and powers as the reader's rank sees them.
+    pub ranks: Option<dfo_ui_panes::cards::guild_ranks::RanksView>,
+    /// The Skins card: the sets on offer and what is worn.
+    pub skin_card: Option<(dfo_ui_panes::cards::skin::SkinSets, dfo_ui_panes::cards::skin::SkinWorn)>,
+    /// The tutorials book: its pages, groups, the pages read and the popups switch.
+    pub tutorials: Option<dfo_ui_panes::cards::tutorials::TutorialsView>,
+    /// A house door's hand-over.
+    pub home_door: Option<super::cards::HomeDoor>,
+    // dfo-ui-cards
+    /// The transport window: what the player owns (and whether a ship is near).
+    pub transport: Option<dfo_ui_cards::transport::Owned>,
+    /// A Yes/No (or OK) box the world asks.
+    pub ask_box: Option<super::uicards::AskBox>,
+    /// A timed act's wait window: its word and its seconds.
+    pub wait: Option<(String, f64)>,
 }
 
 /// The wild zone map: the mask, its ink, the places named on it, the legend's switches and its words.

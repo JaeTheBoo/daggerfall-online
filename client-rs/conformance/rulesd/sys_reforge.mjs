@@ -173,6 +173,8 @@ console.log(`sys_reforge: ${c.write('sys_reforge.json')} cases, ${d.write('sys_e
 
 // ---- the crafts' rules (itemActs.js CRAFT_RULES) -------------------------------------------------------------------
 const { CRAFT_RULES } = await import(`${src}systems/item/itemActs.js`);
+const { setActPlaces } = await import(`${src}systems/actPlace.js`);
+setActPlaces((at) => ({ inn: { kind: 'interior', regionIndex: 17 }, yard: { kind: 'exterior', regionIndex: 17 } })[at] ?? null);
 const e = rulesdCases();
 const hex = () => Array.from({ length: 64 }, () => '0123456789abcdef'[Math.floor(r() * 16)]).join('');
 const LEG = R.LEGENDARIES.map((x) => x.id);
@@ -243,9 +245,60 @@ for (let n = 0; n < 240; n++) {
     a.cx = { legendary: Object.fromEntries(LEG.slice(0, 12).filter(() => r() < 0.6).map((id) => [id, 1])) };
   }
   Object.assign(a, extra);
+  // the seat the act names: an interior, the street, a seat no reader places (the gate a placed craft is refused at)
+  if (r() < 0.2) a.at = pick(['inn', 'yard', 'nowhere']);
   if (k === 'salvage') a.u = Array.from({ length: 1 + Math.floor(r() * 3) }, () => p.items[pick(pieces(p))].uid ?? 'u98');
   const before = clone(p);
   const out = CRAFT_RULES[k](p, a);
   e.add('craft', [k, before, a], { out, payer: strip(p) });
 }
 console.log(`sys_item_acts: ${e.write('sys_item_acts.json')} cases`);
+
+// ---- the Item Maker's enchant (itemActs.js CRAFT_RULES.enchant) ---------------------------------------------------
+// The payer holds no equip table (the JS makes an empty one on the unequip's first ask): it is stripped with the rest.
+// No piece is a stack here: a split's part is the host's splitStack, checked in the Rust's own test.
+const { enumerateFilledTraps } = await import(`${src}systems/mysticism.js`);
+const { stackKeyOf } = await import(`${src}net/realm/pieceBook.js`);
+const g = rulesdCases();
+const trap = (soul) => ({ group: 'MiscItems', templateIndex: 274, trappedSoulType: soul });
+for (let n = 0; n < 220; n++) {
+  const on = n % 4 !== 3;
+  setPref(R.LOOT_RARITY_KEY, on);
+  const p = payer();
+  for (let k = Math.floor(r() * 4); k > 0; k--) p.items.splice(Math.floor(r() * (p.items.length + 1)), 0, trap(pick([3, 7, 0, 3])));
+  p.items.forEach((it, i) => { if (r() < 0.95) it.uid = `e${i}`; });
+  const at = pick(pieces(p).filter((i) => p.items[i].templateIndex !== 274));
+  const it = p.items[at];
+  const souls = enumerateFilledTraps(p.items);
+  const picks = [];
+  const powers = [];
+  const sideEffects = [];
+  for (let j = n < 20 ? 3 : Math.floor(r() * 4); j > 0; j--) {
+    const w = r() < 0.7 ? 0 : 1;
+    const list = C.primaryPickerList(w === 0, { item: it, powers, sideEffects, souls });
+    if (!list.length) break;
+    const type = pick(list);
+    const pp = C.primaryPick(type, { powers, sideEffects, selectingPowers: w === 0, souls });
+    let param = pp?.kind === 'add' ? pp.settings?.param : pp?.options?.length ? pick(pp.options).param : -1;
+    if (r() < 0.05) param = pick([99, '3', null]);
+    picks.push([type, param, w]);
+    if (pp?.kind === 'add') (w === 0 ? powers : sideEffects).push(pp.settings);
+    else {
+      const got = C.pickEnchantment(type, param, { powers, sideEffects });
+      if (got?.kind === 'add') { (w === 0 ? powers : sideEffects).push(got.settings); powers.push(...got.powers); sideEffects.push(...got.sideEffects); }
+    }
+  }
+  if (r() < 0.04) picks.push(['Nope', 0, 0]);
+  const a = { r: r() < 0.93 ? hex() : 'nope', u: r() < 0.92 ? it.uid : 'u99', e: r() < 0.03 ? 'nope' : picks };
+  if (r() < 0.08) { delete a.u; a.k = r() < 0.5 ? stackKeyOf(it) : 'nope'; }
+  if (r() < 0.4) a.d = pick([0, 10, 20, 25]);
+  if (r() < 0.5) a.m = pick([0, 1440.5, 98765]);
+  if (r() < 0.4) a.nm = pick(['', 'Moonfang', 'Ashen Ward']);
+  if (r() < 0.2) a.at = pick(['inn', 'yard', 'nowhere']);
+  const before = clone(p);
+  const out = CRAFT_RULES.enchant(p, a);
+  delete p.equip;
+  g.add('enchant', [before, a, on], { out, payer: strip(p) });
+}
+setPref(R.LOOT_RARITY_KEY, true);
+console.log(`sys_item_enchant: ${g.write('sys_item_enchant.json')} cases`);
