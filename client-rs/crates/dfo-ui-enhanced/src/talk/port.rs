@@ -236,7 +236,7 @@ pub fn block_h(v: &View, b: &Block, w: f64) -> f64 {
         }
         Block::Heading(_) => ls + 8.0,
         Block::Text { rows, .. } => {
-            rows.iter().map(|r| v.measure.wrap(Face::Body, r, w).len().max(1) as f64 * lb * 1.2).sum()
+            dfo_js::sum(rows.iter().map(|r| v.measure.wrap(Face::Body, r, w).len().max(1) as f64 * lb * 1.2))
         }
         Block::Actions { items, column } => {
             if *column {
@@ -274,16 +274,16 @@ pub fn block_h(v: &View, b: &Block, w: f64) -> f64 {
             let pad = if *card { 24.0 } else { 0.0 };
             let head = if title.is_some() { ls + 8.0 } else { 0.0 };
             let inner = w - pad;
-            pad + head + blocks.iter().map(|x| block_h(v, x, inner) + 10.0).sum::<f64>()
+            pad + head + dfo_js::sum(blocks.iter().map(|x| block_h(v, x, inner) + 10.0))
                 - if blocks.is_empty() { 0.0 } else { 10.0 }
         }
         Block::Cols(cols) => {
             if narrow {
-                cols.iter().flatten().map(|x| block_h(v, x, w) + 10.0).sum::<f64>() - 10.0
+                dfo_js::sum(cols.iter().flatten().map(|x| block_h(v, x, w) + 10.0)) - 10.0
             } else {
                 let cw = (w - 18.0 * (cols.len().saturating_sub(1)) as f64) / cols.len().max(1) as f64;
                 cols.iter()
-                    .map(|col| col.iter().map(|x| block_h(v, x, cw) + 10.0).sum::<f64>() - 10.0)
+                    .map(|col| dfo_js::sum(col.iter().map(|x| block_h(v, x, cw) + 10.0)) - 10.0)
                     .fold(0.0, f64::max)
             }
         }
@@ -648,7 +648,7 @@ pub fn sheet_at(v: &View, view: &PortView, scroll: f64) -> Sheet<PortRequest> {
     let w = port_width(v, view.size);
     let inner = w - 40.0;
     let head_h = 12.0 + lb + if view.sub.is_empty() { 0.0 } else { 4.0 + ls } + 10.0;
-    let body_h: f64 = view.blocks.iter().map(|b| block_h(v, b, inner) + 14.0).sum::<f64>() - 14.0 + 32.0;
+    let body_h: f64 = dfo_js::sum(view.blocks.iter().map(|b| block_h(v, b, inner) + 14.0)) - 14.0 + 32.0;
     let widths: Vec<f64> = view.foot.iter().map(|b| btn_w(v, b)).collect();
     let foot_h = if view.foot.is_empty() {
         0.0

@@ -1068,7 +1068,7 @@ fn draw_card(s: &mut Sheet<MenuRequest>, v: &View, f: &mut Flow, card: &Card) {
     let w = f.area.w - 2.0 * pad;
     let ls = v.measure.line_h(Face::Small);
     let lb = v.measure.line_h(Face::Body);
-    let meta_h: f64 = card.meta.iter().map(|m| v.measure.wrap(Face::Small, m, w).len() as f64 * ls).sum();
+    let meta_h: f64 = dfo_js::sum(card.meta.iter().map(|m| v.measure.wrap(Face::Small, m, w).len() as f64 * ls));
     let reqs: Vec<Act<MenuRequest>> = card
         .acts
         .iter()
@@ -1187,7 +1187,7 @@ fn pause_face(s: &mut Sheet<MenuRequest>, v: &View, d: &MenuData) {
     let chosen = if tabs.contains(&d.pause_tab) { d.pause_tab } else { PauseTab::System };
     let tab_h = 44.0;
     let widths: Vec<f64> = tabs.iter().map(|t| v.measure.width(Face::Body, &t.label().to_uppercase()) + 18.0).collect();
-    let total: f64 = widths.iter().sum::<f64>() + 4.0 * (tabs.len() - 1) as f64;
+    let total: f64 = dfo_js::sum(widths.iter().copied()) + 4.0 * (tabs.len() - 1) as f64;
     let strip_w = win.w - 16.0;
     let scale = if total > strip_w { strip_w / total } else { 1.0 };
     let mut x = win.x + (win.w - total * scale) / 2.0;
@@ -1751,7 +1751,7 @@ fn setting_row(s: &mut Sheet<MenuRequest>, v: &View, f: &mut Flow, row: &Setting
     let k = v.kit();
     // the control's width first: the name wraps beside it
     let ctl_w = match &row.value {
-        RowValue::Bar { labels, .. } => labels.iter().map(|l| v.measure.width(Face::Small, l) + 20.0).sum::<f64>(),
+        RowValue::Bar { labels, .. } => dfo_js::sum(labels.iter().map(|l| v.measure.width(Face::Small, l) + 20.0)),
         RowValue::Step(t) => 34.0 * 2.0 + v.measure.width(Face::Body, t).max(76.0) + 8.0,
         RowValue::Value(t) => v.measure.width(Face::Body, t).max(76.0),
         RowValue::Action(t) => act_w(v, t),
@@ -1833,7 +1833,7 @@ fn setting_row(s: &mut Sheet<MenuRequest>, v: &View, f: &mut Flow, row: &Setting
 /// `segBar`: one segment a label; the pressed one green on a switch that is on, the Off red when pressed.
 fn seg_bar(s: &mut Sheet<MenuRequest>, v: &View, r: Rect, row: &SettingRow, labels: &[String], at: usize) {
     let reading = bar_reading(labels, at);
-    let total: f64 = labels.iter().map(|l| v.measure.width(Face::Small, l) + 20.0).sum();
+    let total: f64 = dfo_js::sum(labels.iter().map(|l| v.measure.width(Face::Small, l) + 20.0));
     let scale = if total > r.w { r.w / total } else { 1.0 };
     let mut x = r.x;
     let k = v.kit();

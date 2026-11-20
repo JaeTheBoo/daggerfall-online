@@ -505,7 +505,7 @@ impl LockpickWindow {
         let cs = 0.8;
         let cw: Vec<f64> = chips.iter().map(|c| hud.text_w(font, c, cs) + k(18.0)).collect();
         let gap = k(9.0);
-        let mut cx = (mid - (cw.iter().sum::<f64>() + gap * 2.0) / 2.0).round();
+        let mut cx = (mid - (dfo_js::sum(cw.iter().copied()) + gap * 2.0) / 2.0).round();
         let (cy, ch) = (y0 + k(399.0), k(24.0));
         for (c, cw) in chips.iter().zip(&cw) {
             hud.rect(out, cx, cy, *cw, ch, hex(0x0c0f12, 1.0));

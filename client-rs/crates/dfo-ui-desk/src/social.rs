@@ -226,7 +226,7 @@ impl SocialMenu {
     fn card_rect(&self, hud: Hud, font: &Font) -> [f64; 4] {
         let w = self.widths(hud, font);
         let name_h = hud.css(15.0 * 1.3) + hud.css(4.0) + 1.0 + hud.css(2.0);
-        let rows: f64 = self.rows.iter().map(|r| self.row_h(hud, font, r) + hud.css(4.0)).sum();
+        let rows: f64 = dfo_js::sum(self.rows.iter().map(|r| self.row_h(hud, font, r) + hud.css(4.0)));
         let h = 2.0 + hud.css(16.0) + name_h + rows;
         [(hud.w / 2.0 - w / 2.0).round(), (hud.h * 0.52).round(), w, h]
     }

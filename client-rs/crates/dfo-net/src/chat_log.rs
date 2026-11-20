@@ -475,6 +475,12 @@ impl ChatLog {
             .collect()
     }
 
+    /// Whether any tab holds a stamped line of `sub`, stale or not: a report with nothing to carry is then the
+    /// service's `report-stale`, else `report-no-line` (chatSafetyHost.js report's `heard`).
+    pub fn heard_stamped(&self, sub: &str) -> bool {
+        self.tabs.iter().any(|t| t.lines.iter().any(|l| l.sub.as_deref() == Some(sub) && l.sg.is_some()))
+    }
+
     /// `peek({count, fade})`: the closed panel's lines and their fade, at the log's clock.
     pub fn peek_at(&self, count: usize, fade: f64) -> Vec<(ChatLine, f64)> {
         let mut heard: Vec<&Kept> = Vec::new();

@@ -5,9 +5,9 @@
 //   watch: its omen, its fight's words, a fight left unheard and too far, its fall and its remains. At each step the
 //   host's own `live` (its position in the scene and its act) and the row's pieces read off the same state with the
 //   frame's own lines (planAt, the blow's pick, `moving`), and dragonAct's answer to them;
-// - camps: the other players' camps landed as scenes/camps.js applyOwner lands them (systems/survival/camp.js
-//   mergeOwnerCamps, its keep-in-place), off a foes frame (exteriorFoes.js applyFoes: the owner's frame order) and an act,
-//   and the rows' fires lit at the world's minute (fireLit).
+// - camps: the other players' camps landed by the real scenes/camps.js applyOwner, off a foes frame through the real
+//   exteriorFoes.js applyFoes (the owner's frame order, the room test on `k`) and an act keyed to my dungeon, and the
+//   rows' fires lit at the world's minute (fireLit).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -127,50 +127,46 @@ frame(T(28_000) + DRAGON_REMAINS_MS + 1, []);                              // go
 const dragon = { w: W, s: S, landAt: L, site, K, steps: dragonSteps };
 
 // ---- camps ----
-const { mergeOwnerCamps, fireLit } = await import(`${src}systems/survival/camp.js`);
+// The real pool (scenes/camps.js createCamps, no renderer) lands each word; a foes frame comes through the real
+// exteriorFoes.js applyFoes (its owner's frame order and its room test on `k`: my cell, or a halo's I hold), an act
+// through dungeonContext.js applyActions' own key test (the dungeon host cannot stand here; its one line is kept below).
+const { fireLit } = await import(`${src}systems/survival/camp.js`);
+const { createCamps } = await import(`${src}scenes/camps.js`);
+const { createExteriorFoes } = await import(`${src}scenes/exteriorFoes.js`);
 const SELF = 'me';
-let camps = [];
-const frameN = new Map();
-function applyOwner(owner, records) {
-  if (typeof owner !== 'string' || !owner || owner === SELF) return false;
-  const fresh = mergeOwnerCamps([], owner, records, (p) => p, SELF);
-  const moved = (r, rec) => (r.deck || rec.deck
-    ? !r.deck || !rec.deck || !!r.deck.mine !== !!rec.deck.mine || r.deck.peer !== rec.deck.peer || r.deck.uid !== rec.deck.uid
-      || r.deck.local.some((v, i) => Math.abs(v - rec.deck.local[i]) > 0.01)
-    : r.pos.some((v, i) => Math.abs(v - rec.pos[i]) > 0.01));
-  for (const c of camps.filter((x) => x.owner === owner)) {
-    const r = fresh.find((x) => x.id === c.id);
-    if (!r || r.kind !== c.kind || moved(r, c)) camps = camps.filter((x) => x !== c);
-    else { c.litUntil = r.litUntil; c.wear = r.wear; if (!c.deck) c.yaw = r.yaw; fresh.splice(fresh.indexOf(r), 1); }
-  }
-  camps.push(...fresh);
-  return true;
-}
+const ROOM = 'cell:1', HALOS = ['cell:2'], LOCATION = 'dungeon:1';
+const pool = createCamps({ selfId: () => SELF });
+const foes = createExteriorFoes({});
+foes.setNet({ toScene: (p) => p, room: () => ROOM, inRoom: (k) => HALOS.includes(k) });
+foes.setOnCamps((from, c, at) => pool.applyOwner(from, c, (p) => p, at));
 function hear(on, [from, data]) {
-  if (on === 'onFoes') {
-    if (typeof from !== 'string' || !from || !data || !Array.isArray(data.f)) return;
-    if (Number.isFinite(data.n)) { if (data.n <= (frameN.get(from) ?? -1)) return; frameN.set(from, data.n); }
-    if (Array.isArray(data.c)) applyOwner(from, data.c);
-  } else if (on === 'onAct' && Array.isArray(data?.c)) applyOwner(from, data.c);
+  if (on === 'onFoes') foes.applyFoes(from, data);
+  // dungeonContext.js applyActions: `if (!data || typeof data !== 'object' || data.k !== _locationKey) return false;`
+  else if (on === 'onAct' && data && typeof data === 'object' && data.k === LOCATION && Array.isArray(data.c)) pool.applyOwner(from, data.c);
 }
 const rec = (i, k, p, u, w = 3, more = {}) => ({ i, k, p, y: 0.5, u, w, ...more });
 const campSteps = [];
 const campScript = [
   ['onFoes', ['ann', { n: 1, f: [], c: [rec('a1', 1, [100.25, 3, -200], 500), rec('a2', 0, [110, 3, -190], 480), rec('a1', 1, [0, 0, 0], 1)] }]],
-  ['onFoes', ['bo', { n: 4, f: [], c: [rec('b1', 1, [-4000.5, 12, 9000], -1), rec('b2', 1, [-4010, 12, 9001], 610, 1, { j: 1 }),
+  ['onFoes', ['bo', { k: ROOM, n: 4, f: [], c: [rec('b1', 1, [-4000.5, 12, 9000], -1), rec('b2', 1, [-4010, 12, 9001], 610, 1, { j: 1 }),
     rec('b3', 1, [-4020, 12, 9002], 700, 2, { d: ['', 7, 1.5, 2, -3, 0.25] })] }]],
-  ['onAct', ['cy', { k: 'dungeon:1', c: [rec('c1', 1, [5, -40, 5], 620), rec('bad', 3, [0, 0, 0], 1)] }]],
-  ['onAct', [SELF, { c: [rec('m1', 1, [1, 1, 1], 9999)] }]],
+  ['onFoes', ['dee', { k: 'cell:OTHER', n: 1, f: [], c: [rec('d1', 1, [9, 9, 9], 650)] }]],   // another cell: not the world
+  ['onFoes', ['eve', { k: 'cell:2', n: 1, f: [], c: [rec('e1', 1, [8, 8, 8], 650)] }]],       // a halo's cell I hold
+  ['onAct', ['cy', { k: LOCATION, c: [rec('c1', 1, [5, -40, 5], 620), rec('bad', 3, [0, 0, 0], 1)] }]],
+  ['onAct', ['cz', { k: 'dungeon:9', c: [rec('z1', 1, [5, -40, 5], 620)] }]],                // another dungeon
+  ['onAct', ['cw', { c: [rec('w1', 1, [5, -40, 5], 620)] }]],                                 // no key: no dungeon's
+  ['onAct', [SELF, { k: LOCATION, c: [rec('m1', 1, [1, 1, 1], 9999)] }]],
   ['onFoes', ['ann', { n: 1, f: [], c: [] }]],                             // an old frame: dropped
   ['onFoes', ['ann', { n: 2, f: [], c: [rec('a2', 0, [110.005, 3, -190], 650, 2), rec('a3', 1, [120, 3, -180], 655)] }]],
   ['onFoes', ['bo', { n: 5, f: [], c: [rec('b1', 1, [-4000.5, 12, 9100], 640), rec('b3', 1, [-4020, 12, 9002], 700, 2, { d: ['', 7, 1.5, 2, -2.9, 0.25] })] }]],
   ['onFoes', ['bo', { n: 6, c: [] }]],                                     // no foes list: no frame
-  ['onAct', ['cy', { c: [] }]],                                            // none stand
+  ['onAct', ['cy', { k: LOCATION, c: [] }]],                               // none stand
 ];
 for (const [on, args] of campScript) {
   hear(on, args);
+  const camps = pool.camps.map((c) => c.rec);
   campSteps.push({ on, args, camps: JSON.parse(JSON.stringify(camps)), rows: [600, 640, 700].map((m) => camps.map((c) => ({ pos: c.pos, lit: fireLit(c, m) }))) });
 }
 
 mkdirSync(OUT, { recursive: true });
-writeFileSync(join(OUT, 'sections.json'), JSON.stringify({ siege: siegeSteps, dragon, camps: { self: SELF, steps: campSteps } }, null, 1) + '\n');
+writeFileSync(join(OUT, 'sections.json'), JSON.stringify({ siege: siegeSteps, dragon, camps: { self: SELF, room: ROOM, halos: HALOS, location: LOCATION, steps: campSteps } }, null, 1) + '\n');

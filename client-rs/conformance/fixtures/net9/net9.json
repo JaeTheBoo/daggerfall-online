@@ -3317,6 +3317,131 @@
     "sub": "acctZed",
     "max": 2,
     "lines": []
+   },
+   {
+    "sub": "acctCyd",
+    "seq": 1,
+    "lines": []
+   },
+   {
+    "sub": "acctBob",
+    "seq": 2,
+    "lines": []
+   },
+   {
+    "sub": "acctCyd",
+    "seq": 3,
+    "lines": [
+     {
+      "tab": "local",
+      "sub": "acctCyd",
+      "name": "Cyd",
+      "at": 7,
+      "text": "hello",
+      "sg": "g2"
+     }
+    ]
+   },
+   {
+    "sub": "acctDee",
+    "seq": 4,
+    "lines": []
+   },
+   {
+    "sub": "acctBob",
+    "seq": 5,
+    "lines": [
+     {
+      "tab": "local",
+      "sub": "acctCyd",
+      "name": "Cyd",
+      "at": 7,
+      "text": "hello",
+      "sg": "g2"
+     },
+     {
+      "tab": "local",
+      "sub": "acctBob",
+      "name": "Bob",
+      "at": 9,
+      "text": "as stamped",
+      "sg": "g3"
+     }
+    ]
+   },
+   {
+    "sub": "acctEve",
+    "seq": 7,
+    "lines": [
+     {
+      "tab": "local",
+      "sub": "acctCyd",
+      "name": "Cyd",
+      "at": 7,
+      "text": "hello",
+      "sg": "g2"
+     },
+     {
+      "tab": "local",
+      "sub": "acctBob",
+      "name": "Bob",
+      "at": 9,
+      "text": "as stamped",
+      "sg": "g3"
+     },
+     {
+      "tab": "local",
+      "sub": "acctEve",
+      "name": "Eve",
+      "at": 11,
+      "text": "x",
+      "sg": "g5"
+     }
+    ]
+   },
+   {
+    "sub": "acctBob",
+    "seq": 8,
+    "lines": [
+     {
+      "tab": "local",
+      "sub": "acctBob",
+      "name": "Bob",
+      "at": 9,
+      "text": "as stamped",
+      "sg": "g3"
+     },
+     {
+      "tab": "local",
+      "sub": "acctEve",
+      "name": "Eve",
+      "at": 11,
+      "text": "x",
+      "sg": "g5"
+     },
+     {
+      "tab": "local",
+      "sub": "acctBob",
+      "name": "Bob",
+      "at": 12,
+      "text": "same",
+      "sg": "g6"
+     }
+    ]
+   },
+   {
+    "sub": "acctBob",
+    "seq": 6,
+    "lines": [
+     {
+      "tab": "trade",
+      "sub": "acctBob",
+      "name": "Bob",
+      "at": 10,
+      "text": "buy",
+      "sg": "g4"
+     }
+    ]
    }
   ],
   "presses": [
@@ -3326,6 +3451,10 @@
     "path": [
      "Report: Spam or scams"
     ],
+    "seq": 8,
+    "id": "sockBob1",
+    "out": false,
+    "peers": null,
     "sent": [
      {
       "path": "/v1/safety/report",
@@ -3362,15 +3491,71 @@
        ]
       }
      }
-    ]
+    ],
+    "said": [
+     "Reported Bob. The moderators will see it. /block Bob hides them from you now."
+    ],
+    "tps": []
    },
    {
     "glyphs": [],
-    "sub": "acctDee",
+    "sub": "acctBob",
     "path": [
-     "Report: Threats"
+     "Report: Spam or scams"
     ],
-    "sent": []
+    "seq": 5,
+    "id": "sockBob1",
+    "out": false,
+    "peers": null,
+    "sent": [
+     {
+      "path": "/v1/safety/report",
+      "method": "POST",
+      "body": {
+       "target": "acctBob",
+       "reason": "spam",
+       "note": "",
+       "lines": [
+        {
+         "tab": "local",
+         "sub": "acctCyd",
+         "name": "Cyd",
+         "at": 7,
+         "text": "hello",
+         "sg": "g2"
+        },
+        {
+         "tab": "local",
+         "sub": "acctBob",
+         "name": "Bob",
+         "at": 9,
+         "text": "as stamped",
+         "sg": "g3"
+        }
+       ]
+      }
+     }
+    ],
+    "said": [
+     "Reported Bob. The moderators will see it. /block Bob hides them from you now."
+    ],
+    "tps": []
+   },
+   {
+    "glyphs": [],
+    "sub": "acctBob",
+    "path": [
+     "Report: Spam or scams"
+    ],
+    "seq": 8,
+    "id": "sockBob1",
+    "out": true,
+    "peers": null,
+    "sent": [],
+    "said": [
+     "You have been signed out. Sign in again."
+    ],
+    "tps": []
    },
    {
     "glyphs": [],
@@ -3378,6 +3563,106 @@
     "path": [
      "Block"
     ],
+    "seq": 8,
+    "id": "sockBob1",
+    "out": true,
+    "peers": null,
+    "sent": [],
+    "said": [
+     "You have been signed out. Sign in again."
+    ],
+    "tps": []
+   },
+   {
+    "glyphs": [
+     "dev"
+    ],
+    "sub": "acctBob",
+    "path": [
+     "TP"
+    ],
+    "seq": 8,
+    "id": "sockBob1",
+    "out": false,
+    "peers": null,
+    "sent": [],
+    "said": [],
+    "tps": [
+     "sockBob1"
+    ]
+   },
+   {
+    "glyphs": [
+     "dev"
+    ],
+    "sub": "acctBob",
+    "path": [
+     "TP"
+    ],
+    "seq": 8,
+    "id": "sockBob1",
+    "out": false,
+    "peers": [
+     [
+      "sockBob1",
+      "acctBob"
+     ]
+    ],
+    "sent": [],
+    "said": [],
+    "tps": [
+     "sockBob1"
+    ]
+   },
+   {
+    "glyphs": [
+     "dev"
+    ],
+    "sub": "acctBob",
+    "path": [
+     "TP"
+    ],
+    "seq": 8,
+    "id": "sockBob1",
+    "out": false,
+    "peers": [
+     [
+      "sockBob1",
+      "acctZed"
+     ]
+    ],
+    "sent": [],
+    "said": [
+     "That player is not online."
+    ],
+    "tps": []
+   },
+   {
+    "glyphs": [],
+    "sub": "acctDee",
+    "path": [
+     "Report: Threats"
+    ],
+    "seq": 4,
+    "id": "sockDee1",
+    "out": false,
+    "peers": null,
+    "sent": [],
+    "said": [
+     "There is nothing they said here to report. You can only report lines you saw while you were online."
+    ],
+    "tps": []
+   },
+   {
+    "glyphs": [],
+    "sub": "acctBob",
+    "path": [
+     "Block"
+    ],
+    "seq": 8,
+    "id": "sockBob1",
+    "out": false,
+    "peers": null,
     "sent": [
      {
       "path": "/v1/safety/block",
@@ -3386,7 +3671,11 @@
        "target": "acctBob"
       }
      }
-    ]
+    ],
+    "said": [
+     "You blocked Bob. You will not see their lines, invites or requests. /unblock Bob undoes it."
+    ],
+    "tps": []
    },
    {
     "glyphs": [
@@ -3397,6 +3686,10 @@
      "Mute…",
      "30 min"
     ],
+    "seq": 8,
+    "id": "sockBob1",
+    "out": false,
+    "peers": null,
     "sent": [
      {
       "path": "/v1/mod/mute",
@@ -3406,7 +3699,11 @@
        "minutes": 30
       }
      }
-    ]
+    ],
+    "said": [
+     "Bob is muted for 30 minutes. It takes effect when they next connect."
+    ],
+    "tps": []
    },
    {
     "glyphs": [
@@ -3417,6 +3714,10 @@
      "Mute…",
      "7 days"
     ],
+    "seq": 8,
+    "id": "sockBob1",
+    "out": false,
+    "peers": null,
     "sent": [
      {
       "path": "/v1/mod/mute",
@@ -3426,7 +3727,11 @@
        "minutes": 10080
       }
      }
-    ]
+    ],
+    "said": [
+     "Bob is muted for 10080 minutes. It takes effect when they next connect."
+    ],
+    "tps": []
    },
    {
     "glyphs": [
@@ -3438,6 +3743,10 @@
      "7 days",
      "Confirm: ban Bob for 7 days"
     ],
+    "seq": 8,
+    "id": "sockBob1",
+    "out": false,
+    "peers": null,
     "sent": [
      {
       "path": "/v1/mod/ban",
@@ -3447,7 +3756,11 @@
        "days": 7
       }
      }
-    ]
+    ],
+    "said": [
+     "{name} is banned until Invalid Date."
+    ],
+    "tps": []
    },
    {
     "glyphs": [
@@ -3459,6 +3772,10 @@
      "For good",
      "Confirm: ban Bob for good"
     ],
+    "seq": 8,
+    "id": "sockBob1",
+    "out": false,
+    "peers": null,
     "sent": [
      {
       "path": "/v1/mod/ban",
@@ -3468,7 +3785,11 @@
        "days": 0
       }
      }
-    ]
+    ],
+    "said": [
+     "{name} is banned until Invalid Date."
+    ],
+    "tps": []
    },
    {
     "glyphs": [
@@ -3478,7 +3799,15 @@
     "path": [
      "Freeze"
     ],
-    "sent": []
+    "seq": 8,
+    "id": "sockBob1",
+    "out": false,
+    "peers": null,
+    "sent": [],
+    "said": [
+     "Staff Panel: Freeze Bob. Nothing opens without the Staff Panel extension."
+    ],
+    "tps": []
    }
   ]
  }

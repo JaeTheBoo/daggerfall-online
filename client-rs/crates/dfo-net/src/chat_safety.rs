@@ -8,12 +8,14 @@
 
 use std::collections::HashSet;
 
+use dfo_powers::staff::teleport::staff_tp_error_text;
 use dfo_ui_social::chat::{ChatLine, LineAct};
 use dfo_ui_social::chat_safety::{line_acts, staff_line_acts, staff_rows, STAFF_BAN_DAYS, STAFF_MUTE_MINUTES};
 use serde_json::{json, Value};
 
 use crate::account_routes as ar;
 use crate::chat_log::ChatLog;
+use crate::relay::RelaySession;
 use crate::ui::args::Args;
 use crate::ui::UiRoute;
 
@@ -76,54 +78,87 @@ pub fn line_actions(seat: &SafetySeat, line: &ChatLine, sub: Option<&str>, block
 }
 
 /// Where a line menu's press (screen `chatSafety`, the verbs as dfo-ui-social's `LinePress` and `StaffPress` print
-/// them) goes, as the host's `run` sends it.
-pub fn route(verb: &str, a: &Args, seat: &SafetySeat, log: &ChatLog) -> UiRoute {
+/// them) goes, as the host's `run` sends it. `signed_in`: a stored session stands (the host's `io()`); `links`: the
+/// rooms this page holds (`allLinks`), whose peers a TP reads. `Err` is the line the host says on the front tab
+/// (`sayActive`) in place of a request.
+///
+/// A Report press names its line (`seq=`, the log's number) and a TP press the line's account (`sub=`) beside its
+/// socket: the JS reads both off the line pressed. A press without them is refused.
+pub fn route(verb: &str, a: &Args, log: &ChatLog, signed_in: bool, links: &[&RelaySession]) -> Result<UiRoute, String> {
+    let seat = &log.safety;
     let sub = a.field("sub", 0).filter(|s| !s.is_empty());
     let acts = seat.acts();
     // a staff row is the staff's alone, and only for an account the relay named (`ID_RE`)
     let may = |act: &str| acts.contains(&act) && sub.is_some_and(id_ok);
-    let account = |r: Result<crate::ui::Ask, _>| r.map_or(UiRoute::Refused, UiRoute::Account);
+    let account = |r: Result<crate::ui::Ask, _>| Ok(r.map_or(UiRoute::Refused, UiRoute::Account));
+    let auth = || Err(crate::account::account_refusal_text("auth").to_string());
     match verb {
         "Report" => {
-            let (Some(sub), Some(reason)) = (sub, a.field("reason", 1)) else { return UiRoute::Refused };
+            let (Some(sub), Some(reason), Some(seq)) = (sub, a.field("reason", 1), a.usize("seq", 2)) else {
+                return Ok(UiRoute::Refused);
+            };
             if !REPORT_REASONS.iter().any(|(r, _)| *r == reason) {
-                return UiRoute::Refused;
+                return Ok(UiRoute::Refused);
             }
-            // shortcut: the press carries no line number (LinePress::Report), so this carries the account's recent
-            // lines as /report does, not the one line and the lines before it; add `seq` to the press to narrow it
-            let lines = log.report_lines(sub, None, REPORT_LINES_MAX, REPORT_LINES_BEFORE);
+            // `reportLines(line.sub, { seq: line.seq })`: the pressed line and the stamped lines before it on its tab
+            let lines = log.report_lines(sub, Some(seq as u64), REPORT_LINES_MAX, REPORT_LINES_BEFORE);
             if lines.is_empty() {
-                return UiRoute::Local(
-                    "chatSafetyHost.js report: no stamped line to carry; the refusal is said on the tab",
-                );
+                let heard = log.heard_stamped(sub);
+                return Err(crate::account::account_refusal_text(if heard {
+                    "report-stale"
+                } else {
+                    "report-no-line"
+                })
+                .to_string());
+            }
+            if !signed_in {
+                return auth();
             }
             account(ar::safety_report(&json!({"target": sub, "reason": reason, "note": "", "lines": lines})))
         }
-        "Block" => sub.map_or(UiRoute::Refused, |s| account(ar::safety_block(&json!(s)))),
-        "Unblock" => sub.map_or(UiRoute::Refused, |s| account(ar::safety_unblock(&json!(s)))),
+        "Block" | "Unblock" if !signed_in => sub.map_or(Ok(UiRoute::Refused), |_| auth()),
+        "Block" => sub.map_or(Ok(UiRoute::Refused), |s| account(ar::safety_block(&json!(s)))),
+        "Unblock" => sub.map_or(Ok(UiRoute::Refused), |s| account(ar::safety_unblock(&json!(s)))),
         "Follow" if may("follow") && seat.can_follow => {
-            UiRoute::Local("staffFollowHost.js follow, then the Staff Panel's card (chatSafetyHost.js post)")
+            Ok(UiRoute::Local("staffFollowHost.js follow, then the Staff Panel's card (chatSafetyHost.js post)"))
         }
-        "Tp" if acts.contains(&"tp") && seat.can_tp && a.field("socket", 0).is_some_and(|s| !s.is_empty()) => {
-            UiRoute::Local("world.js runStaffCommand tp: the staff teleport client's ask (net/staffTeleport.js)")
+        "Tp" if may("tp") && seat.can_tp => {
+            let (Some(socket), Some(sub)) = (a.named("socket").filter(|s| !s.is_empty()), sub) else {
+                return Ok(UiRoute::Refused);
+            };
+            // `tpTo`: refused, as /tp refuses a player who is not there, when a room holds the socket under another
+            // account
+            let other =
+                links.iter().any(|l| l.peers.get(socket).and_then(|p| p.sub.as_deref()).is_some_and(|s| s != sub));
+            if other {
+                return Err(staff_tp_error_text("offline").unwrap_or_default().to_string());
+            }
+            Ok(UiRoute::Local("world.js runStaffCommand tp: the staff teleport client's ask (net/staffTeleport.js)"))
         }
         "Mute" if may("mute") => match a.u32("minutes", 1).filter(|m| STAFF_MUTE_MINUTES.contains(m)) {
             Some(m) => account(ar::mute_account(&json!(sub), &json!(m))),
-            None => UiRoute::Refused,
+            None => Ok(UiRoute::Refused),
         },
         // the host's `/ban #sub days` (modTarget names the account), no reason
         "Ban" if may("ban") => match a.u32("days", 1).filter(|d| STAFF_BAN_DAYS.contains(d)) {
             Some(d) => account(ar::mod_ban(&json!({"target": sub}), &json!(d), &json!(""))),
-            None => UiRoute::Refused,
+            None => Ok(UiRoute::Refused),
         },
         "Hand" if a.field("act", 0).is_some_and(|act| HANDED.contains(&act) && acts.contains(&act)) => {
             match a.field("sub", 1).filter(|s| id_ok(s)) {
-                Some(_) => UiRoute::Local("chatSafetyHost.js post: handed to the Staff Panel extension"),
-                None => UiRoute::Refused,
+                Some(_) => Ok(UiRoute::Local("chatSafetyHost.js post: handed to the Staff Panel extension")),
+                None => Ok(UiRoute::Refused),
             }
         }
-        _ => UiRoute::Refused,
+        _ => Ok(UiRoute::Refused),
     }
+}
+
+/// safetyLaw.js `orderKindOf`: "mute", "ban" or "staffcut", read off an order's body (never verified here), or None.
+pub fn order_kind_of(order: &str) -> Option<&'static str> {
+    let raw = dfo_events::gate::receipt::b64url_decode(order.split('.').nth(1)?)?;
+    let o: Value = serde_json::from_str(&String::from_utf8_lossy(&raw)).ok()?;
+    ["mute", "ban", "staffcut"].into_iter().find(|k| o.get("o").and_then(Value::as_str) == Some(k))
 }
 
 /// `adoptList(data.blocks)` off a block, an unblock or a read of the list: the log's blocked accounts replaced, and the
@@ -171,19 +206,30 @@ mod tests {
         let line = heard(&mut log);
         let acts = log_actions(&log, &line);
         assert_eq!(acts.len(), 7, "six reasons and Block");
-        let player = SafetySeat::default();
-        let mute = args(&["sub=acctBob", "minutes=30"]);
-        assert_eq!(route("Mute", &Args::new(&mute), &player, &log), UiRoute::Refused, "no power widened");
-        let r = route("Report", &Args::new(&args(&["sub=acctBob", "reason=spam"])), &player, &log);
-        let UiRoute::Account(a) = r else { panic!("a report") };
+        let go = |verb: &str, a: &[&str], log: &ChatLog| route(verb, &Args::new(&args(a)), log, true, &[]);
+        let mute = ["sub=acctBob", "minutes=30"];
+        assert_eq!(go("Mute", &mute, &log), Ok(UiRoute::Refused), "no power widened");
+        let seq = format!("seq={}", line.seq);
+        let Ok(UiRoute::Account(a)) = go("Report", &["sub=acctBob", "reason=spam", &seq], &log) else {
+            panic!("a report")
+        };
         assert_eq!(a.path, "/v1/safety/report");
         assert_eq!(a.body.unwrap()["lines"][0]["sg"], json!("stamp"));
-        let moder = SafetySeat { glyphs: vec!["mod".into()], ..SafetySeat::default() };
-        assert!(matches!(route("Mute", &Args::new(&mute), &moder, &log), UiRoute::Account(_)));
-        let freeze = args(&["act=freeze", "sub=acctBob"]);
-        assert_eq!(route("Hand", &Args::new(&freeze), &moder, &log), UiRoute::Refused, "Freeze is the Admin's");
-        let tp = args(&["socket=sockBob1"]);
-        assert_eq!(route("Tp", &Args::new(&tp), &moder, &log), UiRoute::Refused, "TP is not a Moderator's");
+        assert_eq!(go("Report", &["sub=acctBob", "reason=spam"], &log), Ok(UiRoute::Refused), "no line named");
+        log.safety = SafetySeat { glyphs: vec!["mod".into()], ..SafetySeat::default() };
+        assert!(matches!(go("Mute", &mute, &log), Ok(UiRoute::Account(_))));
+        assert_eq!(go("Hand", &["act=freeze", "sub=acctBob"], &log), Ok(UiRoute::Refused), "Freeze is the Admin's");
+        let tp = ["socket=sockBob1", "sub=acctBob"];
+        assert_eq!(go("Tp", &tp, &log), Ok(UiRoute::Refused), "TP is not a Moderator's");
+    }
+
+    #[test]
+    fn an_order_reads_its_kind_off_its_body() {
+        // "x.<base64url of {"o":"staffcut"}>.y"
+        assert_eq!(order_kind_of("x.eyJvIjoic3RhZmZjdXQifQ.y"), Some("staffcut"));
+        assert_eq!(order_kind_of("x.eyJvIjoibXV0ZSJ9.y"), Some("mute"));
+        assert_eq!(order_kind_of("x.eyJvIjoib3RoZXIifQ.y"), None);
+        assert_eq!(order_kind_of("nodot"), None);
     }
 
     fn log_actions(log: &ChatLog, line: &ChatLine) -> Vec<LineAct> {

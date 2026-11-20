@@ -438,7 +438,7 @@ pub fn disc_slot_count(radius: f64, cell: f64, steps: usize) -> usize {
                 d.push(o + j * cell);
                 j += 1.0;
             }
-            d.sort_by(f64::total_cmp);
+            dfo_js::sort_by(&mut d, |p, q| p - q);
             d
         })
         .collect();
@@ -975,7 +975,14 @@ impl GrassField {
                 }
             }
         }
-        want.sort_by(|a, b| a.back.cmp(&b.back).then(a.d.total_cmp(&b.d)));
+        dfo_js::sort_by(&mut want, |a, b| {
+            let k = f64::from(a.back) - f64::from(b.back);
+            if k != 0.0 && !k.is_nan() {
+                k
+            } else {
+                a.d - b.d
+            }
+        });
         let missing = want.len() + self.pending.is_some() as usize;
         let t0 = (self.clock)();
         let gap = if self.last[2].is_finite() { (t0 - self.last[2]).min(GRASS_FRAME_GAP_MS) } else { 0.0 };
@@ -1651,7 +1658,7 @@ impl LabGrassPass {
             shown.push((slot, (dx * dx + dz * dz).sqrt()));
         }
         if pixel {
-            shown.sort_by(|a, b| a.1.total_cmp(&b.1)); // stable: one distance keeps the slots' order
+            dfo_js::sort_by(&mut shown, |a, b| a.1 - b.1); // stable: one distance keeps the slots' order
         }
         let mut block = [0u8; SLOT_STRIDE as usize];
         for (slot, dn) in shown {

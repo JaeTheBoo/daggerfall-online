@@ -445,7 +445,7 @@ pub fn measure_tree(vertices: &[f32], indices: &[u16], pic: &Picture, step: f64)
     }
     let trunk_to = if crown_from > FOOT_TOP { crown_from } else { FOOT_TOP + TRUNK_BAND };
     let mut radii: Vec<f64> = samples.iter().filter(|s| s[0] >= FOOT_TOP && s[0] < trunk_to).map(|s| s[1]).collect();
-    radii.sort_by(f64::total_cmp);
+    dfo_js::sort_by(&mut radii, |a, b| a - b);
     let trunk = if radii.is_empty() { 0.5 } else { radii[(radii.len() as f64 * TRUNK_QUANTILE).floor() as usize] };
     Measures { foot, crown, crown_from, trunk: trunk.clamp(TRUNK_MIN, TRUNK_MAX), height: top }
 }

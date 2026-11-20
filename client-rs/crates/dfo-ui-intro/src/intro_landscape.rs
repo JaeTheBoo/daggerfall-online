@@ -157,7 +157,7 @@ pub fn deck_cover(deck: f64, alt: f64) -> f64 {
 /// The deck's sheets, farthest from the eye first (the nearest drawn last).
 pub fn deck_order(eye_y: f64) -> [f64; 3] {
     let mut s = DECK_SHEETS;
-    s.sort_by(|p, q| (q - eye_y).abs().total_cmp(&(p - eye_y).abs()));
+    dfo_js::sort_by(&mut s, |p, q| (q - eye_y).abs() - (p - eye_y).abs());
     s
 }
 

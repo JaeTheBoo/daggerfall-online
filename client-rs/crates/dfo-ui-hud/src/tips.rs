@@ -49,7 +49,7 @@ fn tip_layout(font: &Font, tip: &HudTip, w: f64) -> (f64, Vec<Vec<String>>, Vec<
     if !tip.meta.is_empty() {
         h += META + 8.0;
     }
-    h += lines.iter().map(|l| l.len() as f64 * (LINE + 3.0) + 4.0).sum::<f64>();
+    h += dfo_js::sum(lines.iter().map(|l| l.len() as f64 * (LINE + 3.0) + 4.0));
     if !foot.is_empty() {
         h += 8.0 + foot.len() as f64 * (META + 3.0);
     }

@@ -221,7 +221,7 @@ impl StaffTags {
             }
             w += 12.0;
             let rows: f64 = if open {
-                g.members.iter().map(|m| if m.line.is_empty() { 1.0 } else { 2.0 }).sum::<f64>()
+                dfo_js::sum(g.members.iter().map(|m| if m.line.is_empty() { 1.0 } else { 2.0 }))
             } else {
                 0.0
             };

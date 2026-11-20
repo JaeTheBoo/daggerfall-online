@@ -291,7 +291,7 @@ impl ProfileWindow {
         .into_iter()
         .flatten()
         .collect();
-        let run: f64 = parts.iter().map(|p| hud.text_w(font, &p.0, sz(p.1)) + k(6.0)).sum::<f64>() - k(6.0);
+        let run: f64 = dfo_js::sum(parts.iter().map(|p| hud.text_w(font, &p.0, sz(p.1)) + k(6.0))) - k(6.0);
         let mut x = mid - run / 2.0;
         for (t, px, c) in &parts {
             let dy = (line(19.0, 1.3) - hud.line_h(font, sz(*px))) / 2.0;
@@ -312,7 +312,7 @@ impl ProfileWindow {
             y += k(8.0);
             let fw: Vec<f64> = facts.iter().map(|f| hud.text_w(font, f, sz(12.0)) + k(16.0)).collect();
             let fh = line(12.0, 1.35) + k(6.0);
-            let mut fx = mid - (fw.iter().sum::<f64>() + k(6.0) * (facts.len() - 1) as f64) / 2.0;
+            let mut fx = mid - (dfo_js::sum(fw.iter().copied()) + k(6.0) * (facts.len() - 1) as f64) / 2.0;
             for (f, w) in facts.iter().zip(fw) {
                 hud.rect(out, fx, y, w, fh, [0.12, 0.11, 0.09, 0.9]);
                 hud.text_c(out, font, f, fx + w / 2.0, y + (fh - hud.line_h(font, sz(12.0))) / 2.0, sz(12.0), INK);
@@ -408,7 +408,7 @@ impl ProfileWindow {
         let bh = k(44.0);
         let widths: Vec<f64> =
             presses.iter().map(|p| (hud.text_w(font, &p.0, sz(14.0)) + k(24.0)).max(k(120.0))).collect();
-        let total = widths.iter().sum::<f64>() + k(8.0) * (presses.len() - 1) as f64;
+        let total = dfo_js::sum(widths.iter().copied()) + k(8.0) * (presses.len() - 1) as f64;
         let mut bx = (mid - total / 2.0).round();
         for ((label, enabled, b, bg, edge), bw) in presses.into_iter().zip(widths) {
             let r = [bx, y, bw, bh];

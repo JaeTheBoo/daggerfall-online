@@ -27,7 +27,7 @@ fn by_distance(ox: f64, oy: f64) -> Vec<i32> {
         let [dx, dy] = slice_offset(s);
         (dx as f64 + ox).hypot(dy as f64 + oy)
     };
-    v.sort_by(|a, b| d(*a).total_cmp(&d(*b)));
+    dfo_js::sort_by(&mut v, |a, b| d(*a) - d(*b));
     v
 }
 

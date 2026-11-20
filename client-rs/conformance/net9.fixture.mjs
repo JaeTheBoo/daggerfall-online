@@ -119,7 +119,8 @@ const LINES = [
 ];
 const NOW = 1_000_000 + 30 * H + 5;
 
-function makeChat(glyphs, withFollow) {
+let tps = [];
+function makeChat(glyphs, withFollow, peers = null) {
   clock = 0;
   const log = new ChatLog({ now: () => clock });
   for (const [tab, fields, at] of LINES) {
@@ -130,10 +131,11 @@ function makeChat(glyphs, withFollow) {
   const win = { location: { origin: 'https://game.example' }, postMessage() {}, addEventListener() {}, removeEventListener() {} };
   const host = createChatSafetyHost({
     log: () => log,
-    links: () => [],
+    // a room holding `peers` ([socket, account] pairs), as tpTo reads each link's peers
+    links: () => (peers ? [{ room: 'r1', status: 'open', peers: new Map(peers.map(([id, sub]) => [id, { id, sub }])) }] : []),
     glyphs: () => glyphs,
     follow: () => (withFollow ? () => true : null),
-    teleport: () => {},
+    teleport: (id) => { tps.push(id); },
     fetch,
     storage,
     now: () => clock,
@@ -156,11 +158,18 @@ for (const glyphs of [[], ['mod'], ['dev'], ['shadowfang']]) {
   const { log } = makeChat([], true);
   for (const sub of ['acctBob', 'acctCyd', 'acctDee', 'acctZed'])
     for (const max of [16, 2]) chat.reports.push({ sub, max, lines: log.reportLines(sub, { max }) });
+  // the line menu's own report: the pressed line and the lines before it on its tab (chatSafetyHost.js lineActions)
+  for (const tab of ['local', 'trade'])
+    for (const l of log.tab(tab).messages)
+      if (l.sub) chat.reports.push({ sub: l.sub, seq: l.seq, lines: log.reportLines(l.sub, { seq: l.seq }) });
 }
 // a press: the row found by its labels' path, run, and the requests it sent
-async function press(glyphs, sub, path) {
-  const { log, host } = makeChat(glyphs, true);
-  const line = [...log.tab('local').messages].reverse().find((l) => l.sub === sub);
+// `text` picks the line (else the account's last), `out` presses signed out, `peers` stands a room's peers
+async function press(glyphs, sub, path, { text = null, out = false, peers = null } = {}) {
+  const { log, host } = makeChat(glyphs, true, peers);
+  const line = [...log.tab('local').messages].reverse().find((l) => l.sub === sub && (text === null || l.text === text));
+  if (out) store.delete(ac.SESSION_KEY);
+  tps = [];
   let rows = host.lineActions(line);
   let row = null;
   for (const label of path) {
@@ -171,9 +180,17 @@ async function press(glyphs, sub, path) {
   reply = () => ({ ok: true, blocks: [] });
   row.run();
   await settle();
-  chat.presses.push({ glyphs, sub, path, sent });
+  store.set(ac.SESSION_KEY, JSON.stringify(SESSION));
+  const said = log.tab(log.active).messages.filter((m) => m.system).map((m) => m.text);
+  chat.presses.push({ glyphs, sub, path, seq: line.seq, id: line.id, out, peers, sent, said, tps });
 }
 await press([], 'acctBob', ['Report: Spam or scams']);
+await press([], 'acctBob', ['Report: Spam or scams'], { text: 'drawn' });
+await press([], 'acctBob', ['Report: Spam or scams'], { out: true });
+await press([], 'acctBob', ['Block'], { out: true });
+await press(['dev'], 'acctBob', ['TP']);
+await press(['dev'], 'acctBob', ['TP'], { peers: [['sockBob1', 'acctBob']] });
+await press(['dev'], 'acctBob', ['TP'], { peers: [['sockBob1', 'acctZed']] });
 await press([], 'acctDee', ['Report: Threats']);
 await press([], 'acctBob', ['Block']);
 await press(['mod'], 'acctBob', ['Mute…', '30 min']);

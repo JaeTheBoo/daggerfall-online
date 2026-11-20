@@ -238,7 +238,7 @@ pub fn eg_air_events(from: f64, to: f64, band: i32, seed: u32) -> Vec<EgAirEvent
             });
         }
     }
-    out.sort_by(|a, b| a.t.total_cmp(&b.t));
+    dfo_js::sort_by(&mut out, |a, b| a.t - b.t);
     out
 }
 
@@ -371,7 +371,7 @@ pub fn build_spire_drone(band: i32, rate: f64, seconds: f64) -> Vec<f32> {
             let f = s.hz * kf;
             let mut wgt = 1.0 / kf;
             if !s.formants.is_empty() {
-                wgt = s.formants.iter().map(|&[fc, bw, g]| g * (-((f - fc) / bw).powi(2)).exp()).sum::<f64>();
+                wgt = dfo_js::sum(s.formants.iter().map(|&[fc, bw, g]| g * (-((f - fc) / bw).powi(2)).exp()));
                 wgt /= kf.sqrt();
             }
             if s.dark > 0.0 {

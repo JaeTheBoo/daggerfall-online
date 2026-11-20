@@ -317,7 +317,7 @@ pub fn sheet(v: &View, area: Rect, d: &ControlsData) -> Sheet<ControlsRequest> {
 /// A card's height: its padding, a title line and the wrapped lines (8px apart).
 fn card_h(v: &View, w: f64, lines: &[&str]) -> f64 {
     let ls = v.measure.line_h(Face::Small);
-    let body: f64 = lines.iter().map(|l| v.measure.wrap(Face::Small, l, w).len() as f64 * ls + 8.0).sum();
+    let body: f64 = dfo_js::sum(lines.iter().map(|l| v.measure.wrap(Face::Small, l, w).len() as f64 * ls + 8.0));
     40.0 + v.measure.line_h(Face::Title) + 4.0 + body
 }
 

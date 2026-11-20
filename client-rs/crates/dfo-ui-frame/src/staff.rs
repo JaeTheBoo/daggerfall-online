@@ -98,7 +98,7 @@ impl FreezeScreen {
             .fold(0.0, f64::max);
         let w = (inner + 32.0).min(560f64.min(width - 32.0));
         let h = 20.0
-            + lines.iter().map(|l| l.0.line_h + 4.0).sum::<f64>()
+            + dfo_js::sum(lines.iter().map(|l| l.0.line_h + 4.0))
             + if invite.is_some() { body.line_h + 10.0 } else { 0.0 };
         let x = ((width - w) / 2.0).round();
         fill(out, [x, 12.0, w, h], c("#8fb4d8"));

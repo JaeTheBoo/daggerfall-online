@@ -164,7 +164,7 @@ impl WebFace {
     /// `text`'s advance, letter-spacing included (CSS adds it after every character).
     pub fn width(&self, text: &str) -> f64 {
         let t = self.tracking(text);
-        self.chars(text).iter().map(|&c| self.glyph(c).map_or(0.0, |g| g.advance) + t).sum()
+        dfo_js::sum(self.chars(text).iter().map(|&c| self.glyph(c).map_or(0.0, |g| g.advance) + t))
     }
 
     /// One quad a glyph, the line box's top-left at `(x, y)`.

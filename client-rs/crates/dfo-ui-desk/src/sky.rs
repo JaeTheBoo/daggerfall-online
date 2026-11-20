@@ -763,7 +763,7 @@ impl SkyWindow {
         hud.rect(out, bar[0] + 5.0, bar[1] + 5.0, bar[2] - 10.0, bar[3] - 10.0, hex(0x0e1015, 1.0));
         for (k, row) in rows.into_iter().enumerate() {
             let by = bar[1] + 11.0 + pitch * k as f64;
-            let row_w: f64 = row.iter().map(|(w, _)| w).sum::<f64>() + 10.0 * (row.len().max(1) - 1) as f64;
+            let row_w: f64 = dfo_js::sum(row.iter().map(|(w, _)| *w)) + 10.0 * (row.len().max(1) - 1) as f64;
             let mut x = bar[0] + (bar[2] - row_w) / 2.0;
             for (w, it) in row {
                 let rr = [x, by, w, bh];
@@ -905,7 +905,7 @@ impl SkyWindow {
         for l in wrap_text(&font.fnt, &foot, (w - 20.0) / hud.u / 0.85) {
             lines.push((l, 0.85, if no { plus::refuse() } else { plus::text_lit() }));
         }
-        let h = lines.iter().map(|l| hud.line_h(font, l.1) + 3.0).sum::<f64>() + 16.0;
+        let h = dfo_js::sum(lines.iter().map(|l| hud.line_h(font, l.1) + 3.0)) + 16.0;
         let mut x = sx + 18.0;
         let mut y = sy + 18.0;
         if x + w > self.w - 8.0 {
