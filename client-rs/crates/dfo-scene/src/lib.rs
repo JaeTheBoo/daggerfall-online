@@ -26,6 +26,7 @@
 pub mod arena;
 pub mod bridge;
 pub mod build;
+pub mod caravan;
 pub mod cards;
 pub mod climate;
 pub mod doors;
