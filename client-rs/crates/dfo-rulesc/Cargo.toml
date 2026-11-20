@@ -13,25 +13,38 @@ dfo-items = { path = "../dfo-items" }
 # the world pixel key and bound (TAMRIEL-WIDE)
 dfo-intent = { path = "../dfo-intent" }
 # the held clock (heldClock.js) and the shared classic clock (wire.js sharedClassicMinutes)
+# survival's needs, tiers, temperature words and rest (needs.js, difficulty.js, temperature.js, rest.js)
 dfo-travel = { path = "../dfo-travel" }
 # the professions' works, materials and names (professionLaw.js) the chain, master and temper laws read
 dfo-trades = { path = "../dfo-trades" }
 # The elite-gate floor law (egFloor.js) builds on its shapes, hazards and vents.
 dfo-events = { path = "../dfo-events" }
 # the arena season a sea season is counted in (seaSeasonLaw.js reads arenaLaw.js arenaSeasonOf)
+# the Arena's season clock (arenaLaw.js)
 dfo-arena = { path = "../dfo-arena" }
 # the towns' navgrid and its A* (townPaths.js) the town walk searches over
 dfo-society = { path = "../dfo-society" }
 # deedsOfHouses (net/homeLaw.js): the house deeds whose rooms a character holds
+# the Seats' week and Season clock (townSeatLaw.js)
 dfo-seats = { path = "../dfo-seats" }
 # the spell maker's rules (spellNameOk, iconOk, the made indices, the effect setting keys)
+# the potion recipes and their keys (potionRecipes.js)
 dfo-magic = { path = "../dfo-magic" }
 # dismantleStones (sigil/sigilBroker.js): the Embers a bound ware dismantles into, which a destroy offers instead
+# the English message formatter (textManager.js t: arguments and plurals)
 dfo-tail = { path = "../dfo-tail" }
 # savedItemLists (save/save.js): every item list a save holds, as pointers
 dfo-realm = { path = "../dfo-realm" }
 # applyTextPatches and TextPatch (questlines/qlSheets.js), which the quest patches share
 dfo-quest = { path = "../dfo-quest" }
+# Unity's Random.Range(float) and insideUnitCircle, as the passive fish already port them
+dfo-worldrules = { path = "../dfo-worldrules" }
+# the province regions past the Bay (maps.rs)
+dfo-assets = { path = "../dfo-assets" }
+# the boats' hull prices, builds and yard stores (comeSailAwayHulls.js, navalShips.js, navalYard.js)
+dfo-sea = { path = "../dfo-sea" }
+# a garment's dress class (clothingStanding.js dressClassOf, in its rarity ladder)
+dfo-loot = { path = "../dfo-loot" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
