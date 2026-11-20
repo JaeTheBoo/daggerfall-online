@@ -8,12 +8,13 @@ description = "The rules-side JS files no crate named by full path: what the cli
 [dependencies]
 # JS number, string and sort semantics
 dfo-js = { path = "../dfo-js" }
-# the arcane paths (PATHS, pathHeld), the sheet (Character, Master Skills, the skill soft cap)
+# the arcane paths (PATHS, pathHeld) and the Spell Maker's catalogue (maker::maker_effects); the sheet (Character,
+# Master Skills, the skill soft cap)
 dfo-magic = { path = "../dfo-magic" }
 dfo-sheet = { path = "../dfo-sheet" }
-# V8's Math (min, max, hypot) so numbers match the JS bit for bit
+# V8's Math (min, max, sin, cos, floor, hypot) so numbers match the JS bit for bit
 dfo-motor = { path = "../dfo-motor" }
-# eliteHash and eliteRng (eliteFoes.js), the search locks' die
+# eliteHash and eliteRng (eliteFoes.js), the search locks' die; the Elite Breach's finds and faces (elite::spire)
 dfo-events = { path = "../dfo-events" }
 # isShopShelfModel (shopStock.js)
 dfo-tail = { path = "../dfo-tail" }
@@ -23,8 +24,16 @@ dfo-sysa = { path = "../dfo-sysa" }
 dfo-rulesc = { path = "../dfo-rulesc" }
 # inBay (tamrielFrame.js)
 dfo-travel = { path = "../dfo-travel" }
-# JS ToNumber of a setting's value
+# JS ToNumber of a setting's value; the DFRandom stream and NameHelper.FullName (dfrandom, painting::full_name)
 dfo-items = { path = "../dfo-items" }
+# the regions' names (maps::REGION_NAMES)
+dfo-assets = { path = "../dfo-assets" }
+# the quest machine and the questlines layer (questlines::law sym_name, questlines::acts)
+dfo-quest = { path = "../dfo-quest" }
+# the town's population laws (lw_living_town max_population_for, the ranges)
+dfo-society = { path = "../dfo-society" }
+# the realm checkpoint's unsaved notice (online::checkpoint Said)
+dfo-realm = { path = "../dfo-realm" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 # a foe's flat skill (enemyEntity.js skillsLevel)
 dfo-actors = { path = "../dfo-actors" }
@@ -32,7 +41,7 @@ dfo-actors = { path = "../dfo-actors" }
 dfo-wire = { path = "../dfo-wire" }
 # the private room key's reader (privateInterior.js privateInteriorOf)
 dfo-powers = { path = "../dfo-powers" }
-# a fallen's taken pieces as the page reads them back (wildDropLaw.js wildTookOf)
+# a fallen's taken pieces as the page reads them back (wildDropLaw.js wildTookOf); localeCompare (arena::js::locale_cmp)
 dfo-arena = { path = "../dfo-arena" }
 # the private rooms' hashed names (privateInterior.js digest)
 sha2 = "0.10"
