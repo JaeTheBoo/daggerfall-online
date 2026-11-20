@@ -22,6 +22,7 @@ pub mod js;
 pub mod options;
 pub mod needs;
 pub mod rest;
+pub mod skies;
 pub mod route;
 pub mod steer;
 pub mod ow_forecast;
