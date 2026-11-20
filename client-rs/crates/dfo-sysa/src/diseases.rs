@@ -207,8 +207,9 @@ pub fn curable_disease_count(entity: &Value) -> usize {
 
 /// `endDisease(entry)`.
 pub fn end_disease(entry: &mut Value) {
-    entry["daysOfSymptomsLeft"] = Value::from(COMPLETED_DISEASE_VALUE);
-    entry["ended"] = Value::Bool(true);
+    let Some(m) = entry.as_object_mut() else { return };
+    m.insert("daysOfSymptomsLeft".into(), Value::from(COMPLETED_DISEASE_VALUE));
+    m.insert("ended".into(), Value::Bool(true));
 }
 
 /// The pools a disease day draws on.
@@ -323,7 +324,8 @@ pub fn inflict_disease(
     if saving_throw(target, rolls) == 0.0 {
         return None;
     }
-    let t = list[(rolls() * list.len() as f64).floor() as usize];
+    // a draw at or past 1 reads `undefined` in the JS, and the disease is refused
+    let t = *list.get((rolls() * list.len() as f64).floor() as usize)?;
     start_disease(target, t, current_day, rolls, false, immune).map(|i| (t, i))
 }
 

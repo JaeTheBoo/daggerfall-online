@@ -280,7 +280,7 @@ pub fn sheet_find_of(tunes: &Map<String, Value>, rolls: &mut dyn FnMut() -> f64)
     let fresh: Vec<&Tune> = MUSIC_TUNES.iter().filter(|x| !tunes.contains_key(x.key)).collect();
     let all: Vec<&Tune> = MUSIC_TUNES.iter().collect();
     let pool = if !fresh.is_empty() && rolls() < MUSIC_SHEET_NEW_SHARE { fresh } else { all };
-    let i = ((pool.len() - 1) as f64).min((rolls() * pool.len() as f64).floor());
+    let i = crate::js::jsmath::min((pool.len() - 1) as f64, (rolls() * pool.len() as f64).floor());
     // a NaN draw is index NaN in the JS (undefined): the first tune stands in, as no draw reaches it
     pool[if i.is_nan() || i < 0.0 { 0 } else { i as usize }].key
 }

@@ -379,7 +379,7 @@ impl ArcanePowers {
         let owed = dmg * w.guard_room(mentor_scaled(entity, n::LIVING_AEGIS_LIGHTER)) / 100.0 + self.guard_owed;
         let cut = (owed + 1e-9).floor();
         self.guard_owed = owed - cut;
-        (dmg - cut).max(0.0)
+        crate::js::jsmath::max(0.0, dmg - cut)
     }
 
     /// `pathHurt`: a Trickster's Slip Away and a Hierophant's Absolution, as health crosses their line.
@@ -520,7 +520,8 @@ impl ArcanePowers {
         match id {
             "battlemage" if landed > 0.0 => {
                 let most = crate::js::round(max_h * n::AEGIS_BOLT_MOST / 100.0);
-                acts.on_me("battlemage", crate::js::round(k * (landed * n::AEGIS_BOLT_TIMES).min(most)).max(1.0));
+                let m = crate::js::jsmath::min(landed * n::AEGIS_BOLT_TIMES, most);
+                acts.on_me("battlemage", crate::js::jsmath::max(1.0, crate::js::round(k * m)));
             }
             "trickster" if num(r, "paralyzed").is_some_and(|p| p > 0.0) => acts.on_me("trickster", 0.0),
             "riftwalker" if landed > 0.0 => {

@@ -176,9 +176,10 @@ pub fn apply_champion(entity: &mut Value, trait_index: f64, rarity_on: bool) -> 
     entity["healthMult"] = crate::js::jnum(mult);
     entity["damageScale"] = crate::js::jnum(scale);
     if let Some(sp) = t.speed {
-        if entity.get("stats").is_some_and(crate::js::truthy) {
-            let cur = entity["stats"].get("speed").and_then(Value::as_f64).unwrap_or(50.0);
-            entity["stats"]["speed"] = crate::js::jnum(crate::js::jsmath::min(100.0, cur + sp));
+        // a truthy `stats` that is no object takes the field in the JS and keeps nothing a rule reads
+        if let Some(stats) = entity.get_mut("stats").and_then(Value::as_object_mut) {
+            let cur = stats.get("speed").and_then(Value::as_f64).unwrap_or(50.0);
+            stats.insert("speed".into(), crate::js::jnum(crate::js::jsmath::min(100.0, cur + sp)));
         }
     }
     true

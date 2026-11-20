@@ -66,6 +66,8 @@ fn monster_list(career: &Value) -> &'static [u32] {
 /// `enemySpellIndices(entity, level)`: `level` None reads the entity's own.
 pub fn enemy_spell_indices(entity: Option<&Value>, level: Option<&Value>, books: &[Spellbook]) -> Vec<u32> {
     let Some(entity) = entity.filter(|e| truthy(e)) else { return Vec::new() };
+    // `undefined` (no field) reads NaN, `null` reads 0, as `level / 3` reads them
+    let lv = crate::js::to_number(level.or_else(|| entity.get("level")));
     let level = level.unwrap_or(&entity["level"]);
     for book in books {
         if let Some(b) = book(entity, level) {
@@ -79,8 +81,7 @@ pub fn enemy_spell_indices(entity: Option<&Value>, level: Option<&Value>, books:
         return Vec::new();
     }
     // Math.trunc(level / 3) as an index: -0 reads row 0, NaN or a negative row reads nothing.
-    let lv = level.as_f64().unwrap_or(f64::NAN);
-    let row = 6f64.min((lv / 3.0).trunc());
+    let row = crate::js::jsmath::min(6.0, (lv / 3.0).trunc());
     if row >= 0.0 {
         ENEMY_CLASS_SPELLS[row as usize].to_vec()
     } else {

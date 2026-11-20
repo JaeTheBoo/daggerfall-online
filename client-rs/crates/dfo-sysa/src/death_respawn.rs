@@ -279,7 +279,9 @@ pub fn revive_for_play(entity: &mut Value, force: bool, deps: ReviveDeps) -> Rev
     let num = |e: &Value, k: &str| e.get(k).and_then(Value::as_f64).unwrap_or(f64::NAN);
     if dead || force {
         let h = respawn_health(num(entity, "maxHealth"));
-        entity["health"] = Value::from(h);
+        if let Some(m) = entity.as_object_mut() {
+            m.insert("health".into(), Value::from(h));
+        }
     }
     let cleared = end_lethal_drains(entity);
     let exposure = end_lethal_exposure(entity);
@@ -288,7 +290,9 @@ pub fn revive_for_play(entity: &mut Value, force: bool, deps: ReviveDeps) -> Rev
     if dead || force {
         let fatigue = num(entity, "fatigue");
         let floor = respawn_health((deps.max_fatigue)(entity));
-        entity["fatigue"] = Value::from(jsmath::max(if fatigue > 0.0 { fatigue } else { 0.0 }, floor));
+        if let Some(m) = entity.as_object_mut() {
+            m.insert("fatigue".into(), Value::from(jsmath::max(if fatigue > 0.0 { fatigue } else { 0.0 }, floor)));
+        }
     }
     let skipped = (dead || force) && (deps.skip_dead_minutes)(entity);
     Revival { revived: dead || force, cleared, exposure, lifted, skipped, released }
