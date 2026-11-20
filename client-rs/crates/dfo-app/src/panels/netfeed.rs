@@ -3,8 +3,9 @@
 //! account service said (the entity, the guild's view, the home) and hands them here each time they change; the net
 //! world's own staff box is its ask box.
 
+use dfo_net::account_io::Account;
 use dfo_net::intent::NetWorld;
-use dfo_net::pane_feed::{bank_view, home_door, ranks_view, transport_owned, HomeDoorRow};
+use dfo_net::pane_feed::{bank_view, transport_owned, HomeDoorRow};
 use serde_json::Value;
 
 use super::cards::HomeDoor;
@@ -33,15 +34,23 @@ pub struct PaneRows<'a> {
 /// which a powers save's route reads; a row the game layer does not have leaves its pane closed.
 pub fn fill(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     feed.bank_ledger = rows.entity.and_then(|e| bank_view(e, rows.bank_region, rows.online, rows.own_minutes));
-    feed.ranks = rows.guild.map(|(v, busy)| ranks_view(v, busy));
+    // Built through the net world, so a press reads the page that was shown.
+    feed.ranks = rows.guild.map(|(v, busy)| world.guild_ranks(v, busy));
     feed.transport = rows.entity.map(|e| {
         let items = e.get("items").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
         transport_owned(items, rows.ship)
     });
-    feed.home_door = rows.home.map(|(map_id, building, home)| door(home_door(map_id, building, home)));
+    feed.home_door = rows.home.map(|(map_id, building, home)| door(world.home_door(map_id, building, home)));
     feed.ask_box = world.ask_box().map(|b| AskBox { rows: b.rows, ok_only: b.ok_only });
-    // guildRanksPage.js `namesOf(v).length`.
-    world.books.panes.guild_ranks = feed.ranks.as_ref().map_or(0, |v| v.names.len());
+}
+
+/// Once a frame: the net world's account asks (the staff messages' reads and OKs) sent through the account service,
+/// each answer handed back, so the staff box and the Staff chat tab move.
+pub async fn pump_account(world: &mut NetWorld, account: &Account, secret: Option<&str>) {
+    for ask in world.take_account_asks() {
+        let answer = account.call(secret, &ask.path, ask.body.as_ref(), false).await;
+        world.heard_account(&ask, &answer);
+    }
 }
 
 /// The wire's door row as the hand-over window reads it: an offer made to this account is answered.
