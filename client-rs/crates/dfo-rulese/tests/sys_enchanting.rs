@@ -21,24 +21,44 @@ fn enchanting_matches_the_js() {
             let mut item = Item::from_value(&before["item"]).unwrap();
             let rows = a[1].as_array().unwrap();
             let mut pack = before["owner"].get("items").map(items);
-            // the owner's table: the piece in its slot (an equip table of 27, as createEquipTable makes)
-            let mut slots: Option<Vec<Option<Item>>> = before["worn"].as_u64().map(|w| {
-                let mut s = vec![None; 27];
-                s[w as usize] = Some(item.clone());
-                s
-            });
-            let owner = pack.as_mut().map(|p| Owner { items: p, at: None, slots: slots.as_deref_mut() });
+            // the piece in its slot, if worn
+            let worn: Vec<usize> = before["worn"].as_u64().map(|w| w as usize).into_iter().collect();
+            let owner = pack.as_mut().map(|p| Owner { items: p, at: None, worn: &worn });
             match apply_enchantments(&rules, &mut item, rows, owner, f(&a[2]), a[3] == json!(true)) {
                 Err(_) => json!("throw"),
-                Ok(_) => {
-                    let worn = before["worn"].as_u64().map(|w| slots.as_ref().unwrap()[w as usize].is_some());
+                Ok(laid) => {
+                    let still = worn.first().map(|w| !laid.cleared.contains(w));
                     json!({
                         "item": item.to_value(),
                         "items": pack.map(|p| p.iter().map(Item::to_value).collect::<Vec<_>>()),
-                        "worn": worn,
+                        "worn": still,
                     })
                 }
             }
+        }
+        "held" => {
+            // the piece in the pack at `at` and in the slots marked "P"; the host writes it back at the answered index
+            let before = &a[0];
+            let mut item = Item::from_value(&before["item"]).unwrap();
+            let mut pack = items(&before["items"]);
+            let slots = before["slots"].as_array().unwrap();
+            let worn: Vec<usize> =
+                slots.iter().filter(|s| s[1] == json!("P")).map(|s| s[0].as_u64().unwrap() as usize).collect();
+            let owner = Owner { items: &mut pack, at: before["at"].as_u64().map(|i| i as usize), worn: &worn };
+            let laid = apply_enchantments(&rules, &mut item, a[1].as_array().unwrap(), Some(owner), 0.0, true).unwrap();
+            if let Some(i) = laid.at {
+                pack[i] = item.clone();
+            }
+            let slot = |s: &Value| match s[0].as_u64().map(|i| laid.cleared.contains(&(i as usize))) {
+                Some(true) => json!([s[0], null]),
+                _ => s.clone(),
+            };
+            json!({
+                "item": item.to_value(),
+                "items": pack.iter().map(Item::to_value).collect::<Vec<_>>(),
+                "at": laid.at.map_or(-1, |i| i as i64),
+                "slots": slots.iter().map(slot).collect::<Vec<_>>(),
+            })
         }
         other => panic!("unknown case {other}"),
     });

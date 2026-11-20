@@ -66,7 +66,7 @@ fn state(v: &Value) -> Option<ArsenalState> {
         atk: (!v["atk"].is_null()).then(|| atk_word(&v["atk"])),
         phase: common::f(&v["phase"]),
         fell: v["fell"].as_bool().unwrap_or(false),
-        wrath: !v["wrath"].is_null(),
+        wrath_set: !v["wrath"].is_null(),
     })
 }
 fn mine(v: &Value) -> Option<[f64; 2]> {
