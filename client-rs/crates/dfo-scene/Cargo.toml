@@ -16,3 +16,5 @@ libm = "0.2"
 
 [dev-dependencies]
 png = "0.18"
+# the quay plans in the fixture are read back to the bit, as JSON.parse reads them
+serde_json = { workspace = true, features = ["float_roundtrip"] }
