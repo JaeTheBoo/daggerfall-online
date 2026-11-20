@@ -22,6 +22,12 @@ pub mod deep_water;
 pub mod doors;
 // world/standingHorses.js (the yaw, the seed, the flat)
 pub mod horses;
+// world/staticBuildings.js
+pub mod static_buildings;
+// world/capitalCastles.js CASTLE_SEATS
+pub mod castle_seats;
+// world/pastBayPlaces.js
+pub mod past_bay;
 
 // world/gate/gateClearance.js, world/gate/gateSpew.js
 pub mod gate;
