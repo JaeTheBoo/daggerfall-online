@@ -209,6 +209,7 @@ fn the_guilds_arms_are_its_heraldry_made_whole() {
 }
 
 #[test]
+#[allow(clippy::approx_constant)] // the JS's own 6.28
 fn the_app_reads_the_relays_scene_rows_through_the_world_source() {
     use dfo_intent::WorldSource;
     use dfo_net::relay::Event;
