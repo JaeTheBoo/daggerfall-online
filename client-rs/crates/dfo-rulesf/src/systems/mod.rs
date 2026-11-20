@@ -20,6 +20,7 @@ pub mod online;
 pub mod passive_specials;
 pub mod quest;
 pub mod questlines;
+pub mod racial_live;
 pub mod revenant;
 pub mod searchables;
 pub mod spell;
