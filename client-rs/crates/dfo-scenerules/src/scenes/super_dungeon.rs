@@ -286,3 +286,17 @@ pub fn hand_sweep_of(
         over,
     }
 }
+
+/// sdCopy.js `SD_COPY_KEY`: where the device keeps the copy I last went into.
+pub const SD_COPY_KEY: &str = "sd.myCopy";
+
+/// sdCopy.js `sdCopyKeyOf`: one kept copy a lane; the Bay's lane (0) keeps the key it always had.
+pub fn sd_copy_key_of(s: f64) -> String {
+    let lane = dfo_events::super_dungeon::law::sd_lane_of(s);
+    // JS `lane ? .. : ..`: 0 and NaN keep the plain key
+    if lane == 0.0 || lane.is_nan() {
+        SD_COPY_KEY.to_string()
+    } else {
+        format!("{SD_COPY_KEY}.{}", crate::js::number_to_string(lane))
+    }
+}
