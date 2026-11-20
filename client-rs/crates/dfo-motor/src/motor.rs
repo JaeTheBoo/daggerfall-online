@@ -136,6 +136,9 @@ fn falsy(x: f64) -> bool {
 pub enum HeightAction {
     Crouch,
     Stand,
+    /// The capsule sunk on exterior water, the eye following (exterior.rs).
+    Sink,
+    Unsink,
 }
 
 /// The player motor. Positions are singles, as the JS keeps them in a `Float32Array`.
@@ -202,6 +205,8 @@ pub struct PlayerMotor {
     pub ground_key: Option<usize>,
     /// PlayerMoveScanner.stepHitDistance.
     pub step_hit_distance: f64,
+    /// What only a client decides (client.rs); its default is the game server's motor.
+    pub client: crate::client::ClientState,
 }
 
 impl PlayerMotor {
@@ -263,6 +268,7 @@ impl PlayerMotor {
             travel_prev: [0.0; 3],
             ground_key: None,
             step_hit_distance: 0.0,
+            client: crate::client::ClientState::default(),
         }
     }
 
@@ -290,6 +296,9 @@ impl PlayerMotor {
 
     /// The capsule's height.
     pub fn height(&self) -> f64 {
+        if self.client.sunk {
+            return crate::exterior::SWIM_HEIGHT;
+        }
         if self.crouching {
             CROUCH_HEIGHT
         } else {
@@ -317,6 +326,7 @@ impl PlayerMotor {
         self.air_vel_x = 0.0;
         self.air_vel_z = 0.0;
         self.acc = 0.0;
+        self.placed();
         self.height_reset();
         self.jumped = false;
         self.landed_fall_distance = 0.0;
@@ -324,6 +334,9 @@ impl PlayerMotor {
 
     fn eye_level(&self) -> f64 {
         let t = min(self.height_timer / self.height_timer_max, 1.0);
+        if let Some(e) = self.sink_eye(t) {
+            return e;
+        }
         match self.height_action {
             Some(HeightAction::Crouch) => EYE_HEIGHT + (CROUCH_EYE_HEIGHT - EYE_HEIGHT) * t,
             Some(HeightAction::Stand) if !self.crouching => {
@@ -363,7 +376,8 @@ impl PlayerMotor {
     }
 
     fn height_action_step(&mut self, collider: &Collider, dt: f64, input: &Input) {
-        if input.crouch && (!self.swimming || self.grounded) {
+        if self.sink_arms() {
+        } else if input.crouch && (!self.swimming || self.grounded) {
             self.height_action = Some(if self.crouching {
                 HeightAction::Stand
             } else {
@@ -389,7 +403,8 @@ impl PlayerMotor {
         };
         self.height_timer += dt;
         let mx = self.height_timer_max;
-        if action == HeightAction::Crouch {
+        if self.sink_clock(action, mx) {
+        } else if action == HeightAction::Crouch {
             if self.height_timer >= mx {
                 self.standing_height_adjustment = 0.0;
                 self.crouching = true;
@@ -464,7 +479,7 @@ impl PlayerMotor {
     }
 
     fn refresh_walk_speed(&self) -> f64 {
-        walk_speed(self.stats.speed) * 1.0
+        walk_speed(self.stats.speed) * self.swim_scale()
     }
 
     fn half_speed_base(&self) -> f64 {
@@ -535,17 +550,23 @@ impl PlayerMotor {
     pub fn update(&mut self, collider: &Collider, dt: f64, input: &Input, yaw: f64, pitch: f64) {
         self.jumped = false;
         self.landed_fall_distance = 0.0;
-        let frame_dt = min(dt, MAX_FRAME_DT) * 1.0;
+        let frame_dt = min(dt, MAX_FRAME_DT) * self.client.time_scale;
         self.capture_input_actions(input);
         self.height_action_step(collider, frame_dt, input);
-        self.capture_speed_adjustment(input);
-        let step = FIXED_DT * 1.0;
+        if !self.levitating() {
+            self.capture_speed_adjustment(input);
+        }
+        let step = FIXED_DT * self.client.time_scale;
         self.acc += frame_dt;
+        let move_input = self.move_input(input);
         while self.acc >= step {
             self.acc -= step;
+            self.tick_blows(step);
             self.prev_pos = self.pos;
             self.travel_prev = self.travel;
-            self.step(collider, step, input, yaw, pitch);
+            self.step(collider, step, &move_input, yaw, pitch);
+            self.push_step(collider, step);
+            self.keep_in_arena();
             self.count_odometer(step);
         }
         self.alpha = min(1.0, self.acc / step);
@@ -581,6 +602,9 @@ impl PlayerMotor {
             self.fall_start = self.pos[1] as f64;
             return;
         }
+        if self.freeze_step(dt) {
+            return;
+        }
         let s = sin(yaw);
         let c = cos(yaw);
         let factor = if nonzero(input.forward) && nonzero(input.strafe) {
@@ -589,35 +613,58 @@ impl PlayerMotor {
             1.0
         };
 
-        if self.swimming {
+        if self.swimming || self.levitating() {
             self.vel_y = 0.0;
             self.air_vel_x = 0.0;
             self.air_vel_z = 0.0;
+            self.client.tech_flight = false;
+            let lev = self.levitating();
             let cp = cos(pitch);
+            let sp = sin(pitch);
             let mx = (s * cp * input.forward + c * input.strafe) * factor;
-            let mut my;
+            let mut my = sp * input.forward * factor;
             let mz = (c * cp * input.forward - s * input.strafe) * factor;
             // a swimmer's look does not lift it: the float keys do
-            my = 0.0;
-            if input.up {
+            if self.swimming && !lev {
+                my = 0.0;
+            }
+            if self.swimming && self.over_encumbered() && !self.client.water_walking {
+                my -= 1.0;
+            } else if input.up {
                 my += 1.0;
             } else if input.down {
                 my -= 1.0;
             }
-            if my > 0.0 {
-                if let Some(w) = self.water_surface_y {
-                    if self.pos[1] as f64 + self.height() / 2.0 + 50.0 * 0.025 - 0.93 >= w {
-                        my = 0.0;
+            if lev {
+                if let Some(hold) = self.client.mods.fly_hold() {
+                    my = hold;
+                }
+                my -= self.client.mods.fly_sink();
+            }
+            let speed;
+            if self.swimming && self.client.water_walking {
+                speed = self.speed;
+            } else if self.swimming && !lev {
+                if my > 0.0 {
+                    if let Some(w) = self.water_surface_y {
+                        if self.pos[1] as f64 + self.height() / 2.0 + 50.0 * 0.025 - 0.93 >= w {
+                            my = 0.0;
+                        }
                     }
                 }
+                speed = swim_speed(self.refresh_walk_speed(), self.stats.swimming);
+            } else {
+                speed = crate::client::LEVITATE_MOVE_SPEED * self.client.mods.fly_mult();
             }
-            let speed = swim_speed(self.refresh_walk_speed(), self.stats.swimming);
             self.moving_less_than_half_speed = if self.grounded {
                 true
             } else {
                 self.half_speed_base() / 2.0 >= self.speed
             };
             self.standing = self.grounded;
+            if self.client.paralyzed || !self.client.levitate_motor_enabled {
+                return;
+            }
             let r = self.move_pos(
                 collider,
                 mx * speed * dt,
@@ -654,6 +701,7 @@ impl PlayerMotor {
         let mut speed;
         if self.is_running {
             speed = run_speed(self.stats.speed, self.stats.running, self.crouching);
+            speed = self.run_pace(speed);
         } else {
             speed = if self.crouching {
                 crouch_speed(self.stats.speed)
@@ -664,8 +712,12 @@ impl PlayerMotor {
                 speed = sneak_speed(speed);
             }
         }
-        if self.is_player_swimming {
+        speed = self.foot_pace(speed);
+        if self.is_player_swimming && !self.client.water_walking {
             speed = swim_speed(speed, self.stats.swimming);
+        }
+        if self.client.rattle_left > 0.0 {
+            speed *= self.client.rattle_share;
         }
         self.speed = speed;
         self.track_half_speed(input, speed);
@@ -683,9 +735,16 @@ impl PlayerMotor {
 
         let (mut vx, mut vz);
         if self.grounded {
+            self.client.tech_flight = false;
             vx = (s * input.forward + c * input.strafe) * factor * speed;
             vz = (c * input.forward - s * input.strafe) * factor * speed;
-            self.head_dip_handling(collider, s, c);
+            if !self.client.paralyzed {
+                self.head_dip_handling(collider, s, c);
+            }
+        } else if self.air_control() {
+            vx = (s * input.forward + c * input.strafe) * factor * speed;
+            vz = (c * input.forward - s * input.strafe) * factor * speed;
+            (vx, vz) = self.slow_pressed(vx, vz);
         } else {
             vx = self.air_vel_x;
             vz = self.air_vel_z;
@@ -704,14 +763,18 @@ impl PlayerMotor {
         } else if self.jf_air != f64::INFINITY {
             self.jf_air += dt;
         }
-        if self.grounded && input.jump && self.grounded_time >= GROUNDED_JUMP_GATE_S {
+        if self.grounded
+            && input.jump
+            && self.grounded_time >= GROUNDED_JUMP_GATE_S
+            && !self.client.on_exterior_water
+        {
             // shadow.js installs jumpBoost only for a truthy stat, so 0 and NaN jump at 1
             let boost = self
                 .stats
                 .jump
                 .filter(|j| *j != 0.0 && !j.is_nan())
                 .unwrap_or(1.0);
-            self.vel_y = JUMP_SPEED * boost;
+            self.vel_y = JUMP_SPEED * self.jump_boost_now(boost);
             if self.crouching {
                 self.vel_y *= CROUCH_JUMP_DELTA;
             }
@@ -740,7 +803,7 @@ impl PlayerMotor {
         );
 
         if !self.grounded {
-            self.vel_y -= GRAVITY * dt;
+            self.airborne_gravity(dt);
         } else {
             self.vel_y = min(self.vel_y, 0.0);
         }
@@ -748,7 +811,9 @@ impl PlayerMotor {
         self.anti_bump_in_range =
             self.step_hit_distance > min_range && self.step_hit_distance < min_range + 1.10;
         let dy = self.vel_y * dt;
+        let start = self.pos.map(|v| v as f64);
         let r = self.move_pos(collider, vx * dt, dy, vz * dt, !self.jumping);
+        self.slow_press_after(r.grounded, start, dy, vx, vz, dt);
         self.ground_key = if r.grounded { r.ground_key } else { None };
         self.grounded = r.grounded;
         if r.grounded && self.vel_y < 0.0 {

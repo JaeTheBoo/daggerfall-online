@@ -9,7 +9,10 @@
     clippy::manual_range_contains,
     clippy::needless_range_loop
 )]
+pub mod client;
 pub mod collider;
+pub mod exterior;
 mod fdlibm;
 pub mod jsmath;
 pub mod motor;
+pub mod terrain;

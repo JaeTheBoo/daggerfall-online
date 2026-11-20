@@ -1,5 +1,5 @@
 //! The collision world the motor moves through: a port of `src/player/collider.js` for the paths the player motor
-//! reaches on the game server (static buckets, no ground height function, no moving or posed buckets).
+//! reaches (static buckets, no moving or posed buckets). The ground height function's paths are in `terrain.rs`.
 //!
 //! Every query keeps the JS's order: buckets by the order they were added, a bucket's triangles by its 2 m grid cells
 //! and their insertion order, each triangle tested once per bucket walk. A sphere's pushes are applied one triangle at
@@ -145,6 +145,8 @@ pub struct Collider {
     no_step: Cell<bool>,
     on_ground: Cell<bool>,
     keep_floor: Cell<bool>,
+    /// `heightAt` / `surfaceAt`; None is the game server's ground, -Infinity everywhere.
+    pub(crate) ground: Option<Box<dyn crate::terrain::HeightSource>>,
 }
 
 impl Default for Collider {
@@ -615,7 +617,8 @@ impl Bucket {
 }
 
 impl Collider {
-    /// An empty world. Its ground under all meshes is -Infinity, as the game server's (`new Collider(() => -Infinity)`).
+    /// An empty world. Its ground under all meshes is -Infinity, as the game server's (`new Collider(() => -Infinity)`);
+    /// `Collider::with_ground` stands it on a height source.
     pub fn new() -> Self {
         Collider {
             buckets: Vec::new(),
@@ -626,6 +629,7 @@ impl Collider {
             no_step: Cell::new(false),
             on_ground: Cell::new(false),
             keep_floor: Cell::new(false),
+            ground: None,
         }
     }
 
@@ -1196,7 +1200,7 @@ impl Collider {
     }
 
     /// collider.js _resolveCapsule: the capsule's beads resolved bottom to top, up to three rounds.
-    fn resolve_capsule<F: Feet>(
+    pub(crate) fn resolve_capsule<F: Feet>(
         &self,
         feet: &mut F,
         out: &mut MoveOut,
@@ -1566,7 +1570,7 @@ impl Collider {
                 y -= STEP_OFFSET / 8.0;
             }
         }
-        // The ground height function is -Infinity (the game server's), so restFloor's snap and floor never apply.
+        self.terrain_floor(feet, &mut out, before_x, before_z, dy, height, snap);
         out
     }
 }
