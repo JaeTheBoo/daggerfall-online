@@ -6,15 +6,16 @@
 //! - `decor`: housing decor (`src/systems/decor`, `src/net/decorLaw.js`).
 //! - `yards`: merchant yards, shipyards and the yards' acts and laws (`src/systems/merchantYards.js`,
 //!   `shipyards.js`, `yardActs.js`, `src/net/yardCellLaw.js`, `yardPush.js`, `yardRange.js`).
+//! - `song`: the song names quests use (`src/systems/song/songFiles.js`). What plays and how it sounds is `dfo-audio`'s.
 //!
-//! Songs (`src/systems/song`) are heard, so they live in `dfo-audio`. The servers referee rewards, placements and
-//! ownership: this crate holds what the client shows and the intents it sends. `CLIENT-DECIDES.md` lists every outcome
-//! the JS client still decides.
+//! The servers referee rewards, placements and ownership: this crate holds what the client shows and the intents it
+//! sends. `CLIENT-DECIDES.md` lists every outcome the JS client still decides.
 
 pub mod decor;
 pub mod legacy;
 pub mod revenant;
 pub mod sigil;
+pub mod song;
 pub mod yards;
 
 pub use dfo_sea::js;

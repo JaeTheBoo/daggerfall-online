@@ -10,7 +10,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, 'fixtures', 'tail');
 mkdirSync(out, { recursive: true });
 
-for (const part of ['revenant', 'legacy', 'sigil', 'decor', 'yards']) {
+for (const part of ['revenant', 'legacy', 'sigil', 'decor', 'yards', 'song']) {
   const { run } = await import(`./tail/${part}.mjs`);
   writeFileSync(join(out, `${part}.json`), JSON.stringify(await run()));
 }
