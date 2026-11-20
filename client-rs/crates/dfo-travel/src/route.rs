@@ -1233,7 +1233,11 @@ pub fn way_still_to_walk(
     }
     let last = route.legs.unwrap_or(1) as i64 - 1;
     let n = natives.len() as i64;
-    let mut k = (n - 1).min(route.i.unwrap_or(0) + 1);
+    let mut k = (n - 1).min(route.i.unwrap_or(0).saturating_add(1));
+    // JS throws reading a leg before the first.
+    if k < 0 {
+        return None;
+    }
     while k < n {
         let d = &natives[k as usize];
         for q in d.via.iter().flatten().chain(std::iter::once(&d.p)) {

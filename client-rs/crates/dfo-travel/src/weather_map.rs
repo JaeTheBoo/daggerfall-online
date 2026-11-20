@@ -1415,6 +1415,10 @@ impl<'a> WeatherMap<'a> {
             if next.is_none() && w.word != now.word {
                 next = Some((at, w.word));
             }
+            // JS never ends when a step makes no progress (zero, negative, or lost to rounding).
+            if !(at + step > at) {
+                break;
+            }
             at += step;
         }
         Forecast { at: minutes, now, steps, next }

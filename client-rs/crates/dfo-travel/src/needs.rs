@@ -383,11 +383,11 @@ pub fn settle_loan(s: &mut Survival, room: f64) {
         if v > 0.0 {
             b.insert(k, Value::from(v));
         } else {
-            b.remove(&k);
+            b.shift_remove(&k);
         }
     }
     if b.is_empty() {
-        s.other.remove("borrowed");
+        s.other.shift_remove("borrowed");
     }
 }
 
@@ -640,8 +640,8 @@ fn minute(
         s.stiff_until = Some(0.0);
     }
     if !repays && has_borrowed(s) {
-        s.other.remove("borrowed");
-        s.other.remove("loanPool");
+        s.other.shift_remove("borrowed");
+        s.other.shift_remove("loanPool");
     }
     if !rules.boons && (s.boons.is_some() || s.well_rested.is_some()) {
         s.boons = None;
@@ -759,7 +759,7 @@ fn minute(
     if warmed {
         s.other.insert("warmed".into(), Value::Bool(true));
     } else if s.other.get("warmed").is_some_and(truthy) {
-        s.other.remove("warmed");
+        s.other.shift_remove("warmed");
     }
     let temp_red = !warmed && (temp.felt >= rules.hot_from || temp.felt <= rules.cold_from);
     if !resting || !env.by_fire {
@@ -907,12 +907,12 @@ fn minute(
         for k in borrowed_keys(s) {
             if met(&k) {
                 if let Some(Value::Object(b)) = s.other.get_mut("borrowed") {
-                    back += b.remove(&k).as_ref().map_or(0.0, sv::number_of);
+                    back += b.shift_remove(&k).as_ref().map_or(0.0, sv::number_of);
                 }
             }
         }
         if borrowed_keys(s).is_empty() {
-            s.other.remove("borrowed");
+            s.other.shift_remove("borrowed");
         }
         let give = back.js_min((max_fatigue(&body.sheet) - body.fatigue()).js_max(0.0));
         if give > 0.0 {
@@ -923,7 +923,7 @@ fn minute(
     if has_borrowed(s) {
         s.other.insert("loanPool".into(), Value::from(body.fatigue() - refunded));
     } else {
-        s.other.remove("loanPool");
+        s.other.shift_remove("loanPool");
     }
 
     // THE BOONS: Well rested spent a waking minute at a time, the hearth's stamina, the minute's grant.
@@ -1069,6 +1069,10 @@ pub fn run_survival_minutes(
                 heard: if walk.replay { Some(&mut heard) } else { None },
             };
             temp = Some(survival_minute(body, m, at, &walk, &mut w, rolls));
+            // Past 2^53 a minute adds nothing; JS would loop forever there.
+            if m + 1.0 == m {
+                break;
+            }
             m += 1.0;
         }
     }
@@ -1082,7 +1086,7 @@ pub fn run_survival_minutes(
         None => false,
     };
     if cold_over {
-        s.other.remove("outColdUntil");
+        s.other.shift_remove("outColdUntil");
     }
     temp
 }

@@ -56,8 +56,8 @@ pub fn precip_kind(mode: Option<&str>) -> Option<&str> {
     match mode {
         Some("snow") => Some("snow"),
         Some(m) if is_dry_fall(Some(m)) => Some(m),
+        Some("") | None => None,
         Some(_) => Some("rain"),
-        None => None,
     }
 }
 fn fall_of(mode: Option<&str>, law: bool) -> Option<&str> {

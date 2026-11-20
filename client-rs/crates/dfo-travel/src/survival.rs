@@ -1,8 +1,7 @@
 //! Survival (src/systems/survival): the needs' stages and boons (needs.js), the tiers' rules (difficulty.js), food,
 //! its rot and the waterskin (food.js), and the weather's warmth before clothes (temperature.js).
 //!
-//! The per-minute law (`survivalMinute`) is not ported here: it reads the character's live stats, worn items and
-//! diseases, which the sheet and item crates own.
+//! The per-minute law (`survivalMinute`) is in [`crate::needs`]; felt temperature and the wardrobe in [`crate::felt`].
 
 use crate::js::JsMath;
 use std::collections::BTreeMap;
