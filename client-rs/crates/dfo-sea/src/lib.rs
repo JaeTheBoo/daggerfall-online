@@ -18,6 +18,7 @@ pub mod acts;
 pub mod ballistics;
 pub mod captain;
 pub mod cargo;
+pub mod crew;
 pub mod csa_wire;
 pub mod damage;
 pub mod gunnery;
