@@ -349,3 +349,10 @@ list files, and the naval, camp, smith and service files. `conformance/rulesd.fi
 `crates/dfo-rulese` holds the enchant chain (enchanting.js applyEnchantments), the scene rules the scenes rounds left
 and the rule files no crate cited. `conformance/rulese.fixture.mjs` runs each `conformance/rulese/<part>.mjs` against
 the real JS; `cargo test -p dfo-rulese` holds every case to it. `crates/dfo-rulese/README.md` lists CLIENT-DECIDES.
+
+## The rule files the drawing trace handed back (`dfo-rulesg`)
+`crates/dfo-rulesg` holds the 27 files the second track's trace flagged as rules: the camps and sites shared over the
+wire, the foes' handover, the world's ports and places past the Bay, the living world's watch, road, trouble and
+remains, the sea's rams, PvP seams and passing hulls, and the hero fragments' registry. `conformance/rulesg.fixture.mjs`
+runs each `conformance/rulesg/<part>.mjs` against the real JS; `cargo test -p dfo-rulesg` holds every case to it.
+`crates/dfo-rulesg/README.md` lists what stays the host's and CLIENT-DECIDES.
