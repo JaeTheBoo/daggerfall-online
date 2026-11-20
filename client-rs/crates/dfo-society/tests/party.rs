@@ -708,7 +708,7 @@ fn landing_json(l: &Option<pa::PartyLanding>, no_yaw: Value) -> Value {
         None => Value::Null,
         Some(l) => json!({
             "pos": nums(&l.pos),
-            "yaw": l.yaw.map_or(no_yaw, num),
+            "yaw": l.yaw.map_or(no_yaw, |y| json!(y)),
             "groundKey": l.ground_key,
         }),
     }
@@ -788,5 +788,290 @@ fn party_arrival() {
     for c in f["lines"].as_array().unwrap() {
         let got = pa::arrival_line(c["bt"].as_str(), c["bm"].as_str(), c["party"].as_bool().unwrap(), c["beside"].as_bool().unwrap(), "Ordinary.");
         check(json!(got), &c["out"], c);
+    }
+}
+
+// ─── AUTOMAP FLOORS AND PICK ──────────────────────────────────────────────────────────────────────────────────────────
+
+use dfo_society::automap::{AutomapModel, Entry};
+use dfo_society::automap_store::AutomapRecord;
+use dfo_society::{automap_floors as af, automap_pick as pk};
+use std::collections::{HashMap, HashSet};
+
+fn fvec(v: &Value) -> Vec<f64> {
+    v.as_array().unwrap().iter().map(n).collect()
+}
+
+fn floor_row(v: &Value) -> af::FloorRow {
+    let m16 = |v: &Value| -> Option<[f64; 16]> { v.as_array().map(|a| std::array::from_fn(|i| n(&a[i]))) };
+    af::FloorRow {
+        positions: v.get("positions").map(fvec),
+        indices: v.get("indices").map(|i| i.as_array().unwrap().iter().map(|x| x.as_u64().unwrap() as u32).collect()),
+        normals: v.get("normals").map(fvec),
+        matrix: v.get("matrix").and_then(m16),
+    }
+}
+
+fn tri_json(t: &af::FloorTri) -> Value {
+    json!({ "y": t.y, "area": t.area, "flat": t.flat, "ax": t.ax, "az": t.az, "bx": t.bx, "bz": t.bz, "cx": t.cx,
+        "cz": t.cz, "ay": t.ay, "by": t.by, "cy": t.cy })
+}
+
+fn floors_json(f: &[af::Floor]) -> Value {
+    Value::Array(f.iter().map(|f| json!({ "index": f.index, "y": f.y, "y0": f.y0, "y1": f.y1, "label": f.label })).collect())
+}
+
+fn bounds_json(b: &Option<af::Bounds>) -> Value {
+    b.map_or(Value::Null, |b| json!({ "x0": b.x0, "z0": b.z0, "x1": b.x1, "z1": b.z1 }))
+}
+
+fn occ_json(o: &Option<af::Occupancy>) -> Value {
+    o.as_ref().map_or(Value::Null, |o| {
+        let covered: String = o.covered.iter().map(|c| c.to_string()).collect();
+        json!({ "w": o.w, "h": o.h, "cell": o.cell, "x0": o.x0, "z0": o.z0, "covered": covered })
+    })
+}
+
+fn chains_json(cs: &[af::Chain]) -> Value {
+    Value::Array(cs.iter().map(|c| Value::Array(c.iter().flat_map(|p| [json!(p.0), json!(p.1)]).collect())).collect())
+}
+
+fn links_json(ls: &[af::StoreyLink]) -> Value {
+    Value::Array(
+        ls.iter()
+            .map(|l| json!({ "from": l.from, "to": l.to, "x": l.x, "z": l.z, "dx": l.dx, "dz": l.dz, "cells": l.cells, "far": l.far }))
+            .collect(),
+    )
+}
+
+fn sheets_json(s: &[af::Sheet]) -> Value {
+    Value::Array(
+        s.iter()
+            .map(|s| json!({ "index": s.index, "storeys": s.storeys, "y": s.y, "y0": s.y0, "y1": s.y1, "label": s.label }))
+            .collect(),
+    )
+}
+
+fn segs_json(s: &[af::Seg]) -> Value {
+    json!(s)
+}
+
+#[test]
+fn automap_floors() {
+    let f = must("floors.json");
+    assert_eq!(n(&f["ny"][0]), af::floor_ny());
+    assert_eq!(n(&f["ny"][1]), af::level_ny());
+    assert_eq!(n(&f["gap"]), af::FLOOR_MIN_GAP);
+    assert_eq!(n(&f["rise"]), af::STAIR_RISE);
+    let link = |segs: &[af::Seg]| -> Vec<af::Chain> {
+        segs.iter().map(|s| vec![(s[0] as f64, s[1] as f64), (s[2] as f64, s[3] as f64)]).collect()
+    };
+    let segments = |inside: &dyn Fn(i64, i64) -> bool, w: i64, h: i64| af::split_edges(inside, &|_, _| false, w, h, None).0;
+    for (li, l) in f["levels"].as_array().unwrap().iter().enumerate() {
+        let ctx = json!({ "level": li });
+        let owned: Vec<af::FloorRow> = l["rows"].as_array().unwrap().iter().map(floor_row).collect();
+        let rows: Vec<&af::FloorRow> = owned.iter().collect();
+        let tris = af::floor_triangles(&rows);
+        check(Value::Array(tris.iter().map(tri_json).collect()), &l["tris"], &ctx);
+        let floors = af::derive_floors(&tris, af::FLOOR_MIN_GAP, af::STOREY_MIN_AREA);
+        check(floors_json(&floors), &l["floors"], &ctx);
+        let floors2 = af::derive_floors(&tris, 1.5, 4.0);
+        check(floors_json(&floors2), &l["floors2"], &ctx);
+        let at: Vec<i64> = fvec(&l["ys"]).iter().map(|&y| af::floor_at(&floors, y)).collect();
+        check(json!(at), &l["at"], &ctx);
+        for (t, s) in tris.iter().zip(l["surf"].as_array().unwrap()) {
+            check(json!(af::surface_y(t, n(&s[0]), n(&s[1]))), &s[2], &ctx);
+        }
+        check(bounds_json(&af::plan_bounds(&tris, af::PLAN_CELL)), &l["bounds"], &ctx);
+        check(bounds_json(&af::plan_bounds(&tris, 0.5)), &l["bounds2"], &ctx);
+        let thr = n(&l["thr"]);
+        let keep = |y: f64| y < thr;
+        let occ = af::floor_occupancy(&tris, af::PLAN_CELL, None, Some(&keep));
+        check(occ_json(&occ), &l["occ"], &ctx);
+        check(occ_json(&af::floor_occupancy(&tris, 0.5, None, None)), &l["occHalf"], &ctx);
+        let field = af::level_field(&rows, &floors, af::PLAN_CELL, None);
+        let field_json = field.as_ref().map_or(Value::Null, |fd| {
+            json!({ "w": fd.w, "h": fd.h, "cell": fd.cell, "x0": fd.x0, "z0": fd.z0, "start": fd.start, "y": fd.y,
+                "storey": fd.storey, "row": fd.row, "count": fd.count })
+        });
+        check(field_json, &l["field"], &ctx);
+        check(links_json(&af::storey_links(field.as_ref(), af::STAIR_RISE, af::LINK_JOIN)), &l["links"], &ctx);
+        check(links_json(&af::storey_links(field.as_ref(), 4.0, 1)), &l["links2"], &ctx);
+        let sheets = af::group_sheets(field.as_ref(), &floors, af::SHEET_OVERLAP, af::STAIR_RISE);
+        check(sheets_json(&sheets), &l["sheets"], &ctx);
+        check(sheets_json(&af::group_sheets(field.as_ref(), &floors, 0, 0.5)), &l["sheets2"], &ctx);
+        check(json!(af::sheet_of_storey(&sheets, floors.len() + 1)), &l["sheetOf"], &ctx);
+        let mask: Vec<u8> = l["rowMask"].as_array().unwrap().iter().map(|v| v.as_u64().unwrap() as u8).collect();
+        let fo = af::field_occupancy(field.as_ref(), &[0, 1], Some(&mask));
+        check(occ_json(&fo), &l["fo"], &ctx);
+        let fo_all = af::field_occupancy(field.as_ref(), &[0, 1, 2], None);
+        check(occ_json(&fo_all), &l["foAll"], &ctx);
+        let split = match (&occ, &fo_all) {
+            (Some(o), Some(a)) if o.w == a.w && o.h == a.h => {
+                let (walls, openings) = af::split_edges(
+                    &|x, y| o.at(x, y),
+                    &|x, y| a.at(x, y),
+                    o.w as i64,
+                    o.h as i64,
+                    Some(&|x, y| (x + y) % 3 == 0),
+                );
+                json!({ "walls": segs_json(&walls), "openings": segs_json(&openings) })
+            }
+            _ => Value::Null,
+        };
+        check(split, &l["split"], &ctx);
+        let bounds = af::plan_bounds(&tris, af::PLAN_CELL);
+        let full = af::field_occupancy(field.as_ref(), &[0, 1, 2, 3], None);
+        let pass: HashSet<i64> = [3, 4, 5, 20, 21].into_iter().collect();
+        for p in l["plans"].as_array().unwrap() {
+            let wanted = match &p["wanted"] {
+                Value::Null => af::Wanted::One(None),
+                Value::Array(a) => af::Wanted::Many(a.iter().map(n).collect()),
+                v => af::Wanted::One(Some(v.as_i64().unwrap())),
+            };
+            let mut o = af::PlanOpts::default();
+            match p["name"].as_str().unwrap() {
+                "plain" => {}
+                "linkOnly" => o.ink.link = Some(&link),
+                "segments" => o.ink = af::Ink { segments: Some(&segments), link: Some(&link) },
+                "full" => {
+                    o.ink.link = Some(&link);
+                    o.full = full.as_ref();
+                    o.bounds = bounds;
+                    o.pass = Some(&pass);
+                }
+                "fullOff" => {
+                    o.ink.link = Some(&link);
+                    o.full = full.as_ref();
+                }
+                "given" => {
+                    o.floors = Some(floors2.clone());
+                    o.ink = af::Ink { segments: Some(&segments), link: Some(&link) };
+                    o.cell = 0.5;
+                }
+                other => panic!("plan {other}"),
+            }
+            let got = af::floor_plan(&rows, &wanted, o);
+            let got = json!({ "floors": floors_json(&got.floors), "index": got.index, "chains": chains_json(&got.chains),
+                "openChains": chains_json(&got.open_chains), "occupancy": occ_json(&got.occupancy), "bounds": bounds_json(&got.bounds) });
+            check(got, &p["out"], &json!({ "level": li, "plan": p["name"], "wanted": p["wanted"] }));
+        }
+    }
+}
+
+fn aabb(v: &Value) -> Aabb {
+    Aabb { min: v3(&v["min"]), max: v3(&v["max"]) }
+}
+
+fn mat(v: &Value) -> pk::Mat4 {
+    std::array::from_fn(|i| n(&v[i]))
+}
+
+fn aabb_json(b: &Aabb) -> Value {
+    json!({ "min": nums(&b.min), "max": nums(&b.max) })
+}
+
+fn hit_json(h: &Option<pk::PickHit>) -> Value {
+    h.as_ref().map_or(Value::Null, |h| {
+        json!({ "kind": if h.marker { "marker" } else { "geometry" }, "name": h.name, "portal": h.portal, "id": h.id,
+            "note": h.note, "tk": h.teleporter_key, "key": h.key, "distance": h.distance, "point": json!(h.point),
+            "normal": json!(h.normal) })
+    })
+}
+
+#[test]
+fn automap_pick() {
+    let f = must("pick.json");
+    for c in f["algebra"].as_array().unwrap() {
+        let m = mat(&c["m"]);
+        check(pk::invert_mat4(&m).map_or(Value::Null, |i| json!(i)), &c["inv"], c);
+        let p = v3(&c["p"]);
+        check(nums(&pk::transform_point4(&m, p[0], p[1], p[2])), &c["tp"], c);
+        check(aabb_json(&pk::transform_bounds(&aabb(&c["box"]), &m)), &c["tb"], c);
+        let (o, d, t) = (v3(&c["o"]), v3(&c["d"]), fvec(&c["tri"]));
+        check(json!(pk::ray_triangle(o, d, t[0], t[1], t[2], t[3], t[4], t[5], t[6], t[7], t[8])), &c["rt"], c);
+        check(json!(pk::ray_aabb(o, d, &aabb(&c["box"]))), &c["ra"], c);
+    }
+    for c in f["hovers"].as_array().unwrap() {
+        check(json!(pk::hover_key_for_hit(c["name"].as_str(), c["portal"].as_str())), &c["key"], c);
+    }
+    for (si, s) in f["scenes"].as_array().unwrap().iter().enumerate() {
+        let entries = s["entries"].as_array().unwrap();
+        let model = AutomapModel::new(
+            entries
+                .iter()
+                .map(|e| Entry {
+                    key: e["key"].as_str().unwrap().into(),
+                    aabb: aabb(&e["aabb"]),
+                    block_index: e["blockIndex"].as_i64().unwrap(),
+                    block_name: String::new(),
+                    element_index: e["elementIndex"].as_i64().unwrap(),
+                    model_index: e["modelIndex"].as_i64().unwrap(),
+                    water_level: None,
+                })
+                .collect(),
+        );
+        let order: Vec<&str> = model.rows.iter().map(|r| r.key.as_str()).collect();
+        check(json!(order), &s["order"], &json!(si));
+        let geo: HashMap<String, af::FloorRow> = entries
+            .iter()
+            .filter(|e| e.get("positions").is_some())
+            .map(|e| (e["key"].as_str().unwrap().to_string(), floor_row(e)))
+            .collect();
+        let geometry = |e: &Entry| geo.get(&e.key);
+        let mut rec = AutomapRecord::new();
+        for k in s["revealed"].as_array().unwrap() {
+            rec.revealed.insert(k.as_str().unwrap());
+        }
+        let markers: Vec<pk::MarkerProxy> = s["markers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|m| pk::MarkerProxy {
+                name: m["name"].as_str().unwrap().into(),
+                aabb: m.get("aabb").map(aabb),
+                bounds: m.get("bounds").map(aabb),
+                matrix: m.get("matrix").map(mat),
+                portal: m["portal"].as_str().map(String::from),
+                id: m.get("id").map(n),
+                note: m["note"].as_str().map(String::from),
+                teleporter_key: m["teleporterKey"].as_str().map(String::from),
+            })
+            .collect();
+        for r in s["rays"].as_array().unwrap() {
+            let ray = pk::Ray { origin: v3(&r["ray"]["origin"]), dir: v3(&r["ray"]["dir"]) };
+            let mut stats = pk::PickStats::default();
+            let hit = pk::pick_automap(Some(&ray), Some(&model), &geometry, Some(&rec), &markers, &mut stats);
+            check(hit_json(&hit), &r["hit"], r);
+            check(json!(stats.triangle_tests), &r["tests"], r);
+        }
+        let (proj, view) = (mat(&s["proj"]), mat(&s["view"]));
+        let mut picker = pk::AutomapPicker::default();
+        for step in s["script"].as_array().unwrap() {
+            if step.get("invalidate").is_some() {
+                picker.invalidate();
+                continue;
+            }
+            let (px, py) = (n(&step["px"]), n(&step["py"]));
+            let q = pk::PickQuery {
+                proj: &proj,
+                view: &view,
+                panel_w: 400.0,
+                panel_h: 300.0,
+                px,
+                py,
+                model: Some(&model),
+                geometry: &geometry,
+                rec: Some(&rec),
+                markers: &markers,
+                stamp: step["stamp"].as_str().unwrap(),
+            };
+            let hit = picker.pick(&q);
+            check(hit_json(&hit), &step["hit"], step);
+            let ray = pk::panel_ray(&proj, &view, 400.0, 300.0, px, py);
+            check(ray.map_or(Value::Null, |r| json!({ "origin": nums(&r.origin), "dir": nums(&r.dir) })), &step["ray"], step);
+            check(json!(picker.stats.picks), &step["picks"], step);
+            check(json!(picker.stats.triangle_tests), &step["tests"], step);
+        }
     }
 }

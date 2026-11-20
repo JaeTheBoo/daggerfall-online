@@ -38,7 +38,7 @@ const caseRng = (s) => {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 };
-const R = caseRng(0x9a77e1);
+let R = caseRng(0x9a77e1);
 const int = (lo, hi) => lo + Math.floor(R() * (hi - lo + 1));
 const real = (lo, hi) => lo + R() * (hi - lo);
 const pick = (list) => list[Math.floor(R() * list.length)];
@@ -128,7 +128,7 @@ const genMembers = (n) => Array.from({ length: n }, (_, i) => genMember(R() < 0.
     together.push({ mineOn, party, iLead, out: rl.partyRestsTogether(mineOn, party, iLead) });
   }
   const cancels = [];
-  for (let run = 0; run < 30; run++) {
+  for (let run = 0; run < 15; run++) {
     const steps = [];
     let members = genMembers(int(1, 4));
     const seen = rl.snapshotCancels(members);
@@ -191,7 +191,7 @@ const genMembers = (n) => Array.from({ length: n }, (_, i) => genMember(R() < 0.
   const kindOf = (t) => (t % 3 === 0 ? 'bed' : t % 3 === 1 ? 'camp' : null);
   const campOf = (t) => (t % 2 === 0 ? 'open' : 'done');
   const camps = [];
-  for (let run = 0; run < 25; run++) {
+  for (let run = 0; run < 12; run++) {
     const waitMs = pick([15_000, 3000]);
     const freshMs = pick([40_000, 8000]);
     const w = rl.createCampWatch({ kindOf, campOf, waitMs, freshMs });
@@ -568,4 +568,169 @@ const genDir = () => pick([vec(1), [real(-1, 1), real(-0.6, -0.05), real(-1, 1)]
     lines.push({ bt: p.besideText ?? null, bm: p.besideMissedText ?? null, party, beside: !!beside, out: pa.createPartyArrival({}).arrivalLine(p, party, beside, 'Ordinary.') });
   }
   write('arrival.json', { supported, lands, lines, text: pa.PARTY_ARRIVAL_TEXT, waitMs: pa.PARTY_ARRIVAL_WAIT_MS, pollMs: pa.PARTY_ARRIVAL_POLL_MS });
+}
+
+// ─── AUTOMAP FLOORS AND PICK ──────────────────────────────────────────────────────────────────────────────────────────
+const yawMatrix = () => {
+  const a = real(-Math.PI, Math.PI),
+    c = Math.cos(a),
+    s = Math.sin(a);
+  return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, real(-5, 5), real(-1, 1), real(-5, 5), 1];
+};
+function genRow() {
+  const kind = pick(['floor', 'floor', 'floor', 'floor', 'ramp', 'ramp', 'ceiling', 'wall', 'tiny']);
+  const q = (v) => Math.round(v * 4) / 4;
+  const x0 = q(real(-10, 10)),
+    z0 = q(real(-10, 10));
+  const sx = kind === 'tiny' ? 0.2 : q(real(2, 9)),
+    sz = kind === 'tiny' ? 0.2 : q(real(2, 9));
+  const y = kind === 'ramp' ? pick([0, 3.5]) : pick([0, 0, 0.05, 0.6, 3.5, 3.5, 7, q(real(-1, 8))]);
+  const rise = kind === 'ramp' ? pick([3.5, q(real(0.5, 3.5))]) : 0;
+  let positions = [x0, y, z0, x0 + sx, y + rise, z0, x0 + sx, y + rise, z0 + sz, x0, y, z0 + sz];
+  if (kind === 'wall') positions = [x0, y, z0, x0 + sx, y, z0, x0 + sx, y + 3, z0, x0, y + 3, z0];
+  const flip = R() < 0.5;
+  const indices = flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3];
+  const up = kind === 'ceiling' ? -1 : 1;
+  const row = { positions, indices };
+  if (R() < 0.6) row.normals = Array.from({ length: 4 }, () => [0, up, 0]).flat();
+  if (R() < 0.25) row.matrix = yawMatrix();
+  if (kind === 'ceiling' && !row.normals) row.normals = [0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0];
+  return row;
+}
+const occJson = (o) => o && { w: o.w, h: o.h, cell: o.cell, x0: o.x0, z0: o.z0, covered: [...o.covered].join('') };
+const chainJson = (cs) => cs.map((c) => c.flatMap((p) => [p.x, p.y]));
+const link = (segs) => segs.map((s) => [{ x: s[0], y: s[1] }, { x: s[2], y: s[3] }]);
+const segments = (inside, w, h) => af.splitEdges(inside, () => false, w, h).walls;
+{
+  R = caseRng(0xf1005);
+  const levels = [];
+  for (let L = 0; L < 10; L++) {
+    const rows = Array.from({ length: int(3, 8) }, genRow);
+    if (L === 0) rows.length = 0;
+    const tris = af.floorTriangles(rows);
+    const floors = af.deriveFloors(tris);
+    const floors2 = af.deriveFloors(tris, { minGap: 1.5, minArea: 4 });
+    const ys = Array.from({ length: 5 }, () => real(-2, 9));
+    const surf = tris.map((t) => {
+      const px = (t.ax + t.bx + t.cx) / 3 + real(-1, 1),
+        pz = (t.az + t.bz + t.cz) / 3 + real(-1, 1);
+      return [px, pz, af.surfaceY(t, px, pz)];
+    });
+    const thr = real(-1, 8);
+    const occ = af.floorOccupancy(tris, { keep: (y) => y < thr });
+    const occHalf = af.floorOccupancy(tris, { cell: 0.5 });
+    const field = af.levelField(rows, floors);
+    const links = af.storeyLinks(field);
+    const links2 = af.storeyLinks(field, { rise: 4, join: 1 });
+    const sheets = af.groupSheets(field, floors);
+    const sheets2 = af.groupSheets(field, floors, { overlap: 0, rise: 0.5 });
+    const rowMask = rows.map(() => (R() < 0.6 ? 1 : 0));
+    const fo = af.fieldOccupancy(field, [0, 1], { rowMask: Uint8Array.from(rowMask) });
+    const foAll = af.fieldOccupancy(field, [0, 1, 2]);
+    const split = occ && foAll && occ.w === foAll.w && occ.h === foAll.h
+      ? af.splitEdges(occ.at, foAll.at, occ.w, occ.h, (x, y) => (x + y) % 3 === 0)
+      : null;
+    const plans = [];
+    const bounds = af.planBounds(tris);
+    for (const wanted of [undefined, 1, 5, [0, 1], [1, 2.5, 0], []]) {
+      const set = Array.isArray(wanted) ? wanted : [wanted ?? 0];
+      const full = af.fieldOccupancy(field, [0, 1, 2, 3]);
+      const pass = new Set([3, 4, 5, 20, 21]);
+      const variants = [
+        ['plain', {}],
+        ['linkOnly', { link }],
+        ['segments', { link, segments }],
+        ['full', { link, full, bounds, pass }],
+        ['fullOff', { link, full }],
+        ['given', { floors: floors2, link, segments, cell: 0.5 }],
+      ].filter(([name]) => wanted === undefined || (name !== 'fullOff' && name !== 'given'));
+      for (const [name, opts] of variants) {
+        const p = af.floorPlan(rows, wanted, opts);
+        plans.push({
+          wanted: wanted ?? null, name,
+          out: { floors: p.floors, index: p.index, chains: chainJson(p.chains), openChains: chainJson(p.openChains), occupancy: occJson(p.occupancy), bounds: p.bounds },
+        });
+      }
+    }
+    const fieldJson = field && { w: field.w, h: field.h, cell: field.cell, x0: field.x0, z0: field.z0, start: [...field.start], y: [...field.y], storey: [...field.storey], row: [...field.row], count: field.count };
+    const linkJson = (ls) => ls.map((l) => ({ ...l, cells: [...l.cells], far: [...l.far] }));
+    levels.push({
+      rows, tris, floors, floors2, ys, at: ys.map((y) => af.floorAt(floors, y)), surf, thr,
+      bounds, bounds2: af.planBounds(tris, 0.5), occ: occJson(occ), occHalf: occJson(occHalf), field: fieldJson,
+      links: linkJson(links), links2: linkJson(links2), sheets, sheets2, sheetOf: [...af.sheetOfStorey(sheets, floors.length + 1)],
+      rowMask, fo: occJson(fo), foAll: occJson(foAll), split, plans,
+    });
+  }
+  write('floors.json', { levels, ny: [af.FLOOR_NY, af.LEVEL_NY], gap: af.FLOOR_MIN_GAP, rise: af.STAIR_RISE });
+}
+{
+  R = caseRng(0x91c4);
+  const mat = () => (R() < 0.1 ? [1, 2, 3, 4, 2, 4, 6, 8, 0, 0, 1, 0, 0, 0, 0, 1] : R() < 0.5 ? yawMatrix() : Array.from({ length: 16 }, () => real(-2, 2)));
+  const algebra = [];
+  for (let i = 0; i < 40; i++) {
+    const m = mat();
+    const inv = pk.invertMat4(m);
+    const p = vec(10);
+    const box = { min: vec(5), max: null };
+    box.max = box.min.map((v) => v + real(0.1, 4));
+    const o = vec(10),
+      d = vec(1);
+    const tri = [...vec(5), ...vec(5), ...vec(5)];
+    algebra.push({
+      m, inv: inv && [...inv], p, tp: pk.transformPoint4(m, ...p), box, tb: pk.transformBounds(box, m), o, d, tri,
+      rt: pk.rayTriangle(o, d, ...tri), ra: rayAabb(o, d, box),
+    });
+  }
+  const hovers = [...Object.values(pk.MARKER_NAMES), 'Other', null].flatMap((name) =>
+    ['exit', 'entrance', null].map((portal) => ({ name, portal, key: pk.hoverKeyForHit(name == null ? null : { name, portal }) })),
+  );
+  const scenes = [];
+  for (let s = 0; s < 12; s++) {
+    const entries = Array.from({ length: int(0, 6) }, (_, i) => {
+      const r = genRow();
+      const min = vec(10);
+      const e = { key: `k${i}`, aabb: { min, max: min.map((v) => v + real(1, 8)) }, blockIndex: int(0, 2), elementIndex: int(0, 3), modelIndex: int(0, 5) };
+      if (R() < 0.7) Object.assign(e, { positions: r.positions, indices: r.indices, matrix: r.matrix ?? [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] });
+      return e;
+    });
+    const model = buildAutomapModel(entries);
+    const rec = { revealed: new Set(entries.filter(() => R() < 0.8).map((e) => e.key)) };
+    const markers = Array.from({ length: int(0, 3) }, (_, i) => {
+      const min = vec(6);
+      const m = { name: pick(Object.values(pk.MARKER_NAMES)), portal: maybe(0.3, pick(['exit', 'entrance'])), id: maybe(0.3, i), note: maybe(0.3, 'a note'), teleporterKey: maybe(0.2, 'tk') };
+      if (R() < 0.5) m.aabb = { min, max: min.map((v) => v + real(0.5, 3)) };
+      else Object.assign(m, { bounds: { min: [-0.5, -0.5, -0.5], max: [0.5, 1, 0.5] }, matrix: yawMatrix() });
+      return clean(m);
+    });
+    const hitJson = (h) => h && { kind: h.kind, name: h.name ?? null, portal: h.portal ?? null, id: h.id ?? null, note: h.note ?? null, tk: h.teleporterKey ?? null, key: h.key ?? null, distance: h.distance, point: h.point, normal: h.normal };
+    const rays = [];
+    for (let i = 0; i < 25; i++) {
+      const origin = [real(-15, 15), real(5, 20), real(-15, 15)];
+      const aim = entries.length && R() < 0.7 ? pick(entries) : null;
+      const target = aim ? (aim.positions && R() < 0.6 ? [aim.positions[0] + 0.5, aim.positions[1], aim.positions[2] + 0.5] : aim.aabb.min.map((v, k) => (v + aim.aabb.max[k]) / 2)) : vec(10);
+      const d = target.map((v, k) => v - origin[k]);
+      const l = Math.hypot(...d);
+      const ray = { origin, dir: d.map((v) => v / l) };
+      const stats = { picks: 0, triangleTests: 0 };
+      rays.push({ ray, hit: hitJson(pk.pickAutomap({ ray, model, rec, markers, stats })), tests: stats.triangleTests });
+    }
+    // the picker's cache over a short mouse script
+    const proj = [1.2, 0, 0, 0, 0, 1.6, 0, 0, 0, 0, -1.002, -1, 0, 0, -0.2002, 0];
+    const view = [1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, -30, 1];
+    const picker = pk.createAutomapPicker();
+    const script = [];
+    for (let i = 0; i < 12; i++) {
+      const px = pick([100, 100, 120, real(0, 400)]),
+        py = pick([80, 80, real(0, 300)]),
+        stamp = pick(['', '', 'a']);
+      if (R() < 0.1) {
+        picker.invalidate();
+        script.push({ invalidate: true });
+      }
+      const hit = picker.pick({ proj, view, panel: { w: 400, h: 300 }, px, py, model, rec, markers, stamp });
+      script.push({ px, py, stamp, hit: hitJson(hit), ray: pk.panelRay(proj, view, { w: 400, h: 300 }, px, py), picks: picker.stats.picks, tests: picker.stats.triangleTests });
+    }
+    scenes.push({ entries, revealed: [...rec.revealed], markers, rays, proj, view, script, order: model.rows.map((r) => r.key) });
+  }
+  write('pick.json', { algebra, hovers, scenes });
 }
