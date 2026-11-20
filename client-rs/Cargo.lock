@@ -553,6 +553,7 @@ dependencies = [
  "dfo-audio",
  "dfo-hosts",
  "dfo-intent",
+ "dfo-items",
  "dfo-mobiles",
  "dfo-render",
  "dfo-scene",

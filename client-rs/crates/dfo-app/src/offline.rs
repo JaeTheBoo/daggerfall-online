@@ -42,7 +42,14 @@ type LookRow = (u8, i32, i32, i32, i32, i32, i32, i32);
 
 /// A worn piece's look from its row.
 fn look((group, template, archive, record, variants, draw_order, material, slot): LookRow) -> Look {
-    Look { group, template, archive, record, variants, draw_order, material, slot, ..Look::default() }
+    let either_hand = group == 3 && crate::itemart::either_hand("Weapons", template as i64);
+    Look { group, template, archive, record, variants, draw_order, material, slot, either_hand, ..Look::default() }
+}
+
+/// A pack item's picture with no look (a ring, a gem, a book): the picture law's for its template.
+fn world(group: &str, template: i64) -> (u16, u16) {
+    let it = dfo_items::Item::new(group, template);
+    crate::itemart::law_key(&it, dfo_items::picture::Identity::default()).map_or((0, 0), |k| (k.0, k.1))
 }
 
 /// The sample character: a Breton spellsword with a little in the pack (the icons are the item templates' pictures).
@@ -59,6 +66,8 @@ pub(crate) fn sample_player() -> Player {
     };
     // The worn ones: an iron cuirass and greaves, a cloak, a longsword and a kite shield.
     let wear = |it: Item, l: LookRow| Item { worn: Some(l.7 as u8), look: Some(look(l)), ..it };
+    // A piece in the pack carries its picture fields too: the list draws it by them.
+    let carry = |it: Item, l: LookRow| Item { look: Some(look(l)), ..it };
     let skill = |name: &str, value, page| Skill { name: name.into(), value, page };
     let pair = |a: &str, b: &str| (a.to_string(), b.to_string());
     Player {
@@ -85,15 +94,15 @@ pub(crate) fn sample_player() -> Player {
         ],
         items: vec![
             wear(item(1, "Longsword", 0, (234, 12), 5.0, None), (3, 120, 234, 12, 0, 100, 3, 19)),
-            item(2, "Dagger", 0, (234, 5), 1.5, None),
+            carry(item(2, "Dagger", 0, (234, 5), 1.5, None), (3, 113, 234, 5, 0, 100, 0, 19)),
             wear(item(3, "Cuirass", 0, (245, 3), 12.0, None), (2, 102, 245, 3, 5, 50, 0x200, 18)),
             wear(item(8, "Greaves", 0, (245, 10), 9.0, None), (2, 104, 245, 10, 7, 30, 0x200, 23)),
             wear(item(9, "Cloak", 2, (239, 21), 2.0, None), (0, 154, 239, 21, 6, 90, 0, 14)),
             wear(item(10, "Kite Shield", 0, (245, 35), 8.0, None), (2, 111, 245, 35, 0, 110, 0x200, 21)),
-            item(4, "Ring", 1, (216, 4), 0.1, Some(4)),
-            item(5, "Torch", 2, (210, 6), 1.0, None),
-            item(6, "Ruby", 3, (254, 0), 0.1, None),
-            item(BOOK_ITEM, "The First Scroll of Baan Dar", 2, (209, 2), 0.5, None),
+            item(4, "Ring", 1, world("Jewellery", 135), 0.1, Some(4)),
+            item(5, "Torch", 2, world("UselessItems2", 247), 1.0, None),
+            item(6, "Ruby", 3, world("Gems", 0), 0.1, None),
+            item(BOOK_ITEM, "The First Scroll of Baan Dar", 2, world("Books", 277), 0.5, None),
         ],
         quests: vec![
             vec!["Lady Brisienna asked me to meet her".into(), "at the Rusty Relic in Daggerfall.".into()],
@@ -177,12 +186,20 @@ fn sample_shop(n: usize) -> Shop {
 }
 
 fn sample_trade(mode: TradeKind) -> Trade {
-    let ware = |id, name: &str, icon| Item { id, name: name.into(), icon, stack: 1, weight: 5.0, ..Item::default() };
+    let ware = |id, name: &str, icon, l: LookRow| Item {
+        id,
+        name: name.into(),
+        icon,
+        stack: 1,
+        weight: 5.0,
+        look: Some(look(l)),
+        ..Item::default()
+    };
     let remote = match mode {
         TradeKind::Buy => vec![
-            ware(101, "Steel Longsword", (234, 12)),
-            ware(102, "Steel Dagger", (234, 5)),
-            ware(103, "Chain Cuirass", (245, 3)),
+            ware(101, "Steel Longsword", (234, 12), (3, 120, 234, 12, 0, 100, 1, 19)),
+            ware(102, "Steel Dagger", (234, 5), (3, 113, 234, 5, 0, 100, 1, 19)),
+            ware(103, "Chain Cuirass", (245, 3), (2, 102, 245, 3, 5, 50, 0x100, 18)),
         ],
         _ => Vec::new(),
     };

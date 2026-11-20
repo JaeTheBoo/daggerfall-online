@@ -70,7 +70,7 @@ impl ItemImage {
     pub fn address(&self) -> Option<(u16, u16)> {
         let whole = |x: f64| x.is_finite() && x.fract() == 0.0;
         (whole(self.archive) && whole(self.record) && self.record >= 0.0 && self.archive >= 0.0)
-            .then(|| (self.archive as u16, self.record as u16))
+            .then_some((self.archive as u16, self.record as u16))
     }
 
     /// The dye and its swatch as the drawing takes them: none where no swatch is named or the dye is no whole

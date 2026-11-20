@@ -19,7 +19,7 @@
 
 use dfo_ui::TexId;
 
-use super::common::{ask, finish, fit, item_row, plural, rim, tile, ItemLine, Key, ACT_H, QUEST_WORD};
+use super::common::{ask, finish, fit, item_row, picture, plural, rim, tile, ItemLine, Key, ACT_H, QUEST_WORD};
 use crate::kit::{Look, Rect, Role};
 use crate::sheet::{Align, Face, Sheet, View};
 use crate::tones::c;
@@ -724,6 +724,15 @@ fn panel<'a>(d: &'a InventoryData, id: &str) -> Option<&'a WornPanel> {
     d.panels.iter().find(|(f, _)| *f == id).map(|(_, p)| p)
 }
 
+/// A worn piece's picture in its tile `t`: no edge of its own (the panel is the frame), fitted to the tile less three
+/// pixels a side (`SLOT_BOX.worn`: 28 in a 34px tile); its initials in a plain tile where it has no picture.
+fn worn_picture(s: &mut Sheet<InventoryRequest>, v: &View, t: Rect, line: &ItemLine) {
+    match line.icon {
+        Some(tex) => picture(s, t.inset(3.0), tex, line.icon_cut, t.w.min(t.h) - 6.0),
+        None => tile(s, v, t, &ItemLine { rarity: None, ..line.clone() }, Look::REST),
+    }
+}
+
 /// A worn panel: its tile (or the open diamond), the family word over the piece's name, the count, the badge.
 #[allow(clippy::too_many_arguments)]
 fn worn_cell(
@@ -764,7 +773,7 @@ fn worn_cell(
         let t = Rect::new(r.x + (r.w - ts) / 2.0, top, ts, ts);
         let ink = match filled {
             Some(line) => {
-                tile(s, v, t, &ItemLine { rarity: None, ..line.clone() }, Look::REST);
+                worn_picture(s, v, t, line);
                 line.rarity.map_or(k.ink(Role::Tile, look), |t| k.tinted(t.color()))
             }
             None => {
@@ -780,7 +789,7 @@ fn worn_cell(
         let ts = if half { 34.0_f64.min(r.h - 8.0) } else { 40.0_f64.min(r.h - 8.0) };
         let t = Rect::new(r.x + 8.0, r.y + (r.h - ts) / 2.0, ts, ts);
         match filled {
-            Some(line) => tile(s, v, t, &ItemLine { rarity: None, ..line.clone() }, Look::REST),
+            Some(line) => worn_picture(s, v, t, line),
             None => s.label(v, t, "\u{25c7}", Face::Body, k.dim()),
         }
         let tx = t.right() + 8.0;
@@ -830,7 +839,11 @@ fn region(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, l: &Pack
     let picked = d.picked.as_ref().map(|p| p.0);
     let (_, doll, _) = map_grid(l.map);
     match d.doll {
-        Some(tex) => s.image(doll, tex),
+        Some(tex) => {
+            // the figure keeps its 110:184 shape: a column narrower than that shape draws it shorter, centred
+            let (w, h) = (doll.w.min(doll.h * 110.0 / 184.0), doll.h.min(doll.w * 184.0 / 110.0));
+            s.image(Rect::new(doll.x + (doll.w - w) / 2.0, doll.y + (doll.h - h) / 2.0, w, h), tex)
+        }
         None => {
             s.boxed(doll, Role::Well, Look::REST);
             s.label(v, doll, "Avatar", Face::Small, k.dim());
@@ -1396,7 +1409,7 @@ fn card(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, frame: Rec
     s.hit(r, InventoryRequest::Pick { id: *id, side: d.picked.as_ref().expect("picked").1 });
     let mut cy = r.y + 14.0;
     if let Some(tex) = cd.big {
-        s.image(Rect::new(r.x + (w - 56.0) / 2.0, cy, 56.0, 56.0), tex);
+        picture(s, Rect::new(r.x + (w - 56.0) / 2.0, cy, 56.0, 56.0), tex, cd.line.icon_cut, 56.0);
         cy += big;
     }
     let ink = cd.line.rarity.map_or(k.body(), |t| k.tinted(t.color()));

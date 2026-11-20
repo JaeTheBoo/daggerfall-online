@@ -510,7 +510,12 @@ struct Shows<'a> {
 
 impl Shows<'_> {
     fn icon(&self, item: &Item) -> Option<Art> {
-        self.art.icons.get(&item.icon).copied().flatten()
+        self.art
+            .icons
+            .get(&crate::itemart::key(crate::itemart::identity(self.ctx.player), item))
+            .copied()
+            .flatten()
+            .map(|a| a.0)
     }
     fn cell(&self, item: &Item) -> ItemCell {
         ItemCell { icon: self.icon(item), background: None, stack: item.stack }
@@ -1659,9 +1664,7 @@ impl Screens {
         let eye = ctx.eye;
         match w {
             Window::Inventory(_) | Window::Sheet(_) | Window::Trade(_) => {
-                let icons = ctx.player.items.iter().map(|i| i.icon);
-                let wares = ctx.player.trade.iter().flat_map(|t| t.remote.iter().map(|i| i.icon));
-                art.load_icons(gpu, icons.chain(wares));
+                art.load_icons(gpu, crate::itemart::keys(ctx.player));
                 art.update_doll(gpu, ctx.player);
             }
             Window::Automap(v) if self.plan_due => {

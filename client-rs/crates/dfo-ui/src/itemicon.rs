@@ -2,8 +2,9 @@
 //! GetInventoryImage with the mask removed, then ChangeDye by the item's dye on the swatch it names) and the fit law
 //! that sizes it in its slot (src/ui/iconFit.js `opaqueBounds`, `fitIcon`).
 //!
-//! Departure: the JS makes the fitted picture at its device size with a smooth resample where the scale is not a
-//! whole number; here the trimmed picture is uploaded once and the quad is drawn at the fitted size.
+//! The picture is uploaded whole (the classic lists fit the whole record); the enhanced lists draw its opaque part
+//! ([`Cut`]). Departure: the JS makes the fitted picture at its device size with a smooth resample where the scale
+//! is not a whole number; here the quad is drawn at the fitted size.
 
 use dfo_assets::baseimage::DfBitmap;
 use dfo_assets::palette::DfPalette;
@@ -47,13 +48,33 @@ pub fn icon_bitmap(tex: &TextureFile, record: i32, dye: Option<(u8, DyeTarget)>)
     Some(bmp)
 }
 
-/// The picture's RGBA (`bitmapCanvas`: index 0 the cutout) cut to its opaque bounds, which the fit law sizes; a
-/// picture with nothing drawn stays whole.
+/// The picture's RGBA (`bitmapCanvas`: index 0 the cutout).
 pub fn icon_rgba(bmp: &DfBitmap, palette: &DfPalette) -> UiImage {
-    let img = bitmap_rgba(bmp, palette, Some(0));
-    match opaque_bounds(&img) {
-        Some(b) => crop(&img, b),
-        None => img,
+    bitmap_rgba(bmp, palette, Some(0))
+}
+
+/// A picture's opaque part within it, which the enhanced lists draw and the fit law sizes.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Cut {
+    /// The whole picture's size.
+    pub full: (f64, f64),
+    /// The opaque part: x, y, w, h in its pixels.
+    pub part: [f64; 4],
+}
+
+impl Cut {
+    /// The part of `img` it draws; the whole picture where nothing is drawn.
+    pub fn of(img: &UiImage) -> Cut {
+        let full = (img.width as f64, img.height as f64);
+        let part =
+            opaque_bounds(img).map_or([0.0, 0.0, full.0, full.1], |b| [b.x as f64, b.y as f64, b.w as f64, b.h as f64]);
+        Cut { full, part }
+    }
+    /// The part's texture coordinates: u0, v0, u1, v1.
+    pub fn uv(&self) -> [f64; 4] {
+        let [x, y, w, h] = self.part;
+        let (fw, fh) = (self.full.0.max(1.0), self.full.1.max(1.0));
+        [x / fw, y / fh, (x + w) / fw, (y + h) / fh]
     }
 }
 
@@ -81,16 +102,6 @@ pub fn opaque_bounds(img: &UiImage) -> Option<Bounds> {
         }
     }
     any.then(|| Bounds { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 })
-}
-
-/// `b`'s part of `img`.
-pub fn crop(img: &UiImage, b: Bounds) -> UiImage {
-    let mut rgba = Vec::with_capacity((b.w * b.h * 4) as usize);
-    for y in b.y..b.y + b.h {
-        let row = ((y * img.width + b.x) * 4) as usize;
-        rgba.extend_from_slice(&img.rgba[row..row + (b.w * 4) as usize]);
-    }
-    UiImage { width: b.w, height: b.h, rgba }
 }
 
 /// `fitIcon`'s answer: nearest neighbour to `prescale` times the source, then (when `smooth`) a resample to
@@ -174,7 +185,8 @@ mod tests {
         let img = UiImage { width: 4, height: 4, rgba };
         let b = opaque_bounds(&img).unwrap();
         assert_eq!(b, Bounds { x: 1, y: 1, w: 2, h: 3 });
-        assert_eq!((crop(&img, b).width, crop(&img, b).height), (2, 3));
+        let cut = Cut::of(&img);
+        assert_eq!((cut.part, cut.uv()), ([1.0, 1.0, 2.0, 3.0], [0.25, 0.25, 0.75, 1.0]));
         assert_eq!(fit_rect([0.0, 0.0, 52.0, 52.0], (7.0, 9.0), 48.0), [12.0, 8.0, 28.0, 36.0]);
     }
 }

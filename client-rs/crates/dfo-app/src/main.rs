@@ -28,6 +28,7 @@ mod exterior;
 mod hud;
 mod input;
 mod intro;
+mod itemart;
 mod offline;
 mod outdoor;
 mod panels;

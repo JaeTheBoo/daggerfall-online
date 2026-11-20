@@ -205,6 +205,10 @@ impl<R: Clone> Sheet<R> {
     pub fn image(&mut self, r: Rect, tex: TexId) {
         self.items.push(Item::Image { r, tex, uv: dfo_ui::FULL_UV, tint: [1.0; 4] });
     }
+    /// The `uv` part of a picture in `r`.
+    pub fn image_part(&mut self, r: Rect, tex: TexId, uv: [f64; 4]) {
+        self.items.push(Item::Image { r, tex, uv, tint: [1.0; 4] });
+    }
     pub fn hit(&mut self, r: Rect, req: R) {
         self.items.push(Item::Hit { r, req });
     }

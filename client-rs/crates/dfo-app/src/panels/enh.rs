@@ -32,7 +32,7 @@ use dfo_ui_enhanced::skin::{Dress, Skin};
 use dfo_ui_enhanced::talk::cursor::{self, Gauntlet};
 use dfo_ui_enhanced::talk::talk_panel::{self, TalkLine, TalkRequest, TalkState, TalkUi};
 
-use super::samples::enh::{self as samples, ShotArt, SAMPLE_ICONS};
+use super::samples::enh::{self as samples, ShotArt};
 use super::{req, Out, PCtx, PEv, Panel, PanelId, SkinHook};
 use crate::screens::Screen;
 
@@ -50,7 +50,7 @@ impl EnhArt {
     pub fn load(
         fonts: &[Font],
         up: &mut dyn FnMut(&UiImage) -> TexId,
-        items: Vec<TexId>,
+        items: Vec<(TexId, dfo_ui::itemicon::Cut)>,
         spells: Vec<Option<TexId>>,
     ) -> EnhArt {
         let face = |i: usize, s: f64| (Font { fnt: fonts[i].fnt.clone(), tex: fonts[i].tex }, s);
@@ -97,9 +97,16 @@ impl EnhArt {
     }
 }
 
-/// The few item pictures the samples hand out (the offline character's), and ICON00I0's spell squares.
-pub fn sample_art(art: &mut crate::screenart::ScreenArt, gpu: &dfo_render::Gpu) -> (Vec<TexId>, Vec<Option<TexId>>) {
-    let items = SAMPLE_ICONS.iter().filter_map(|k| art.icon_tex(gpu, *k)).collect();
+/// The item pictures the samples hand out (the offline character's, by the picture law), and ICON00I0's spell
+/// squares.
+pub fn sample_art(
+    art: &mut crate::screenart::ScreenArt,
+    gpu: &dfo_render::Gpu,
+) -> (Vec<(TexId, dfo_ui::itemicon::Cut)>, Vec<Option<TexId>>) {
+    let p = crate::offline::sample_player();
+    let keys: Vec<_> = crate::itemart::keys(&p).collect();
+    art.load_icons(gpu, keys.iter().copied());
+    let items = keys.iter().filter_map(|k| art.icons.get(k).copied().flatten()).map(|(a, cut)| (a.tex, cut)).collect();
     (items, art.spell_icons(gpu))
 }
 
@@ -261,7 +268,8 @@ impl EnhPanel {
 
     fn build(&self, v: &View, c: &PCtx, art: &EnhArt) -> Sheet<Hit> {
         let p = c.player;
-        let icon = |i: &Item| c.icons.get(&i.icon).copied().flatten().map(|a: Art| a.tex);
+        let who = crate::itemart::identity(p);
+        let icon = |i: &Item| c.icons.get(&crate::itemart::key(who, i)).copied().flatten();
         match &self.kind {
             Kind::Shot(name) => samples::shot(name, v, &art.shots).unwrap_or_default().map(Hit::Ask),
             Kind::Menu(d) => enhanced_menu::sheet(v, d).map(Hit::Menu),
@@ -526,11 +534,12 @@ impl Panel for EnhPanel {
 }
 
 /// The pack's four pages, as the trade's (`TAB_LABEL`), by [`Item::tab`].
-fn line(i: &Item, icon: &dyn Fn(&Item) -> Option<TexId>) -> ItemLine {
+fn line(i: &Item, icon: &dyn Fn(&Item) -> Option<(Art, dfo_ui::itemicon::Cut)>) -> ItemLine {
     ItemLine {
         id: i.id,
         name: i.name.clone(),
-        icon: icon(i),
+        icon: icon(i).map(|a| a.0.tex),
+        icon_cut: icon(i).map(|a| a.1),
         stack: (i.stack > 1).then_some(i.stack),
         weight: i.weight as f64,
         ..ItemLine::default()
@@ -544,7 +553,7 @@ fn pack(
     tab: usize,
     picked: Option<u64>,
     scroll: [f64; 2],
-    icon: &dyn Fn(&Item) -> Option<TexId>,
+    icon: &dyn Fn(&Item) -> Option<(Art, dfo_ui::itemicon::Cut)>,
 ) -> InventoryData {
     let label = |slot: u8| SLOT_MAP.iter().find(|m| m.0 == slot as i32).map(|m| m.3);
     let mut panels: Vec<(&'static str, WornPanel)> = Vec::new();
@@ -579,7 +588,11 @@ fn pack(
             .map(|(n, (l, a))| CardAct { label: l.to_string(), act: *a, primary: n == 0, on: false, disabled: false })
             .collect();
         let stats = vec![("Weight".into(), format!("{:.2} kg", i.weight))];
-        (i.id, Side::Local, ItemCard { line: line(i, icon), big: icon(i), stats, acts, ..ItemCard::default() })
+        (
+            i.id,
+            Side::Local,
+            ItemCard { line: line(i, icon), big: icon(i).map(|a| a.0.tex), stats, acts, ..ItemCard::default() },
+        )
     });
     InventoryData {
         owner: Some(p.name.clone()),
@@ -739,7 +752,7 @@ fn counter(
     tab: usize,
     picked: Option<(u64, bool)>,
     scroll: [f64; 2],
-    icon: &dyn Fn(&Item) -> Option<TexId>,
+    icon: &dyn Fn(&Item) -> Option<(Art, dfo_ui::itemicon::Cut)>,
 ) -> TradeData {
     let t = p.trade.clone().unwrap_or_default();
     let row = |i: &Item| TradeRow { line: line(i, icon), price: None, repair: None };
@@ -806,7 +819,7 @@ fn shop(p: &Player) -> (MerchantData, Vec<ShopAsk>) {
 }
 
 /// Item pictures by TEXTURE key, as the classic screens hold them.
-pub type Icons = HashMap<(u16, u16), Option<Art>>;
+pub type Icons = HashMap<crate::itemart::IconKey, Option<(Art, dfo_ui::itemicon::Cut)>>;
 
 #[cfg(test)]
 mod tests {
@@ -872,7 +885,12 @@ mod tests {
         // A sample's press names its screen, and its close is the window's.
         let s = EnhPanel::shot("goods-shop");
         let v = View::new(960.0, 600.0, Dress::new(Skin::EnhancedPlus, None), &MonoMeasure { glyph: 7.0 });
-        let art = ShotArt { world: TexId(0), swatch: TexId(0), items: vec![TexId(1)], spells: Vec::new() };
+        let art = ShotArt {
+            world: TexId(0),
+            swatch: TexId(0),
+            items: vec![(TexId(1), dfo_ui::itemicon::Cut { full: (1.0, 1.0), part: [0.0, 0.0, 1.0, 1.0] })],
+            spells: Vec::new(),
+        };
         assert!(!samples::shot("goods-shop", &v, &art).unwrap().hits().is_empty());
         match s.ask(&MerchantRequest::Press(1)) {
             Intent::Ui(a) => {

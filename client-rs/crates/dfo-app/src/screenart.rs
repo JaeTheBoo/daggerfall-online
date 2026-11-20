@@ -23,7 +23,7 @@ use dfo_ui::automapcam::{disc_image, stamp_image, MarkerArt, STAMP_PX};
 use dfo_ui::charsheet::CharSheetArt;
 use dfo_ui::gpu::UiRenderer;
 use dfo_ui::hud::Art;
-use dfo_ui::image::{bitmap_rgba, load_cif_arts, load_img_art, UiImage};
+use dfo_ui::image::{load_cif_arts, load_img_art, UiImage};
 use dfo_ui::inventory::InventoryArt;
 use dfo_ui::msgbox::MsgBoxArt;
 use dfo_ui::paperdoll::Doll;
@@ -92,7 +92,7 @@ pub struct ScreenArt {
     trade_actions: Vec<(TradeMode, Art)>,
     pub marker: MarkerParts,
     /// Item pictures by TEXTURE archive and record; None for one that would not load.
-    pub icons: HashMap<(u16, u16), Option<Art>>,
+    pub icons: HashMap<crate::itemart::IconKey, Option<(Art, dfo_ui::itemicon::Cut)>>,
     /// The travel map's region pages, by name.
     pages: HashMap<String, Art>,
     /// The travel map's places, read on its first opening.
@@ -230,26 +230,19 @@ impl ScreenArt {
         std::fs::read(find(&dir, name).ok_or_else(|| format!("no book {name}"))?).map_err(|e| e.to_string())
     }
 
-    /// Each of `icons`' pictures uploaded once (an item's TEXTURE archive and record).
-    pub fn load_icons(&mut self, gpu: &Gpu, icons: impl Iterator<Item = (u16, u16)>) {
+    /// Each of `icons`' pictures uploaded once (an item's TEXTURE archive and record, dyed), with its opaque part.
+    pub fn load_icons(&mut self, gpu: &Gpu, icons: impl Iterator<Item = crate::itemart::IconKey>) {
         for key in icons {
             if self.icons.contains_key(&key) {
                 continue;
             }
             let pic = icon_rgba(&self.arena2, &self.palette, key);
-            let art = pic.map(|p| Art {
-                tex: self.ui.upload(gpu, p.width, p.height, &p.rgba),
-                w: p.width as f64,
-                h: p.height as f64,
+            let art = pic.map(|p| {
+                let tex = self.ui.upload(gpu, p.width, p.height, &p.rgba);
+                (Art { tex, w: p.width as f64, h: p.height as f64 }, dfo_ui::itemicon::Cut::of(&p))
             });
             self.icons.insert(key, art.map_err(|e| eprintln!("dfo-app: no icon {key:?} ({e})")).ok());
         }
-    }
-
-    /// An item's picture (its TEXTURE archive and record), uploaded on first use: the classic screens' own lookup.
-    pub fn icon_tex(&mut self, gpu: &Gpu, key: (u16, u16)) -> Option<TexId> {
-        self.load_icons(gpu, std::iter::once(key));
-        self.icons.get(&key).copied().flatten().map(|a| a.tex)
     }
 
     /// The spell icons, ICON00I0's 16px squares (`spell_icon_rect`) each uploaded on its own; None where the sheet
@@ -372,12 +365,16 @@ fn find(dir: &Path, name: &str) -> Option<PathBuf> {
         .map(|e| e.path())
 }
 
-fn icon_rgba(arena2: &Path, palette: &DfPalette, (archive, record): (u16, u16)) -> Result<UiImage, String> {
+fn icon_rgba(
+    arena2: &Path,
+    palette: &DfPalette,
+    (archive, record, dye): crate::itemart::IconKey,
+) -> Result<UiImage, String> {
     let name = tex_name(archive as u32);
     let bytes = read_arena2(arena2, &name)?;
     let t = TextureFile::load(&bytes, &name, Some(palette.clone())).map_err(|e| e.to_string())?;
-    let bmp = t.bitmap(record as i32, 0).map_err(|e| e.to_string())?.unwrap_or_default();
-    Ok(bitmap_rgba(&bmp, palette, Some(0)))
+    let bmp = dfo_ui::itemicon::icon_bitmap(&t, record as i32, dye).ok_or("no such record")?;
+    Ok(dfo_ui::itemicon::icon_rgba(&bmp, palette))
 }
 
 /// The town map's picture in view `mode`, DFU's quarter colours.
