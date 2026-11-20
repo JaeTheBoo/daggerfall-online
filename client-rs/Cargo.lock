@@ -919,6 +919,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-rulese"
+version = "0.1.0"
+dependencies = [
+ "dfo-items",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-scene"
 version = "0.1.0"
 dependencies = [
