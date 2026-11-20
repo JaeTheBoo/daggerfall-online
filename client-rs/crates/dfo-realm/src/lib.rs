@@ -7,4 +7,5 @@
 //!
 //! Every module reads JS-shaped values through [`js`], the crate's one shared-helpers file.
 
+pub mod iliac;
 pub mod js;
