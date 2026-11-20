@@ -11,23 +11,29 @@
 //!
 //! The servers decide journeys, fees and gold: the client shows these numbers and sends intents.
 
-pub mod autopilot;
 pub mod air;
+pub mod autopilot;
+pub mod camp;
 pub mod clock;
 pub mod felt;
+pub mod forage_loot;
 pub mod foraging;
+pub mod hearth;
 pub mod held;
 pub mod journey;
 pub mod js;
-pub mod options;
 pub mod needs;
-pub mod rest;
-pub mod skies;
-pub mod route;
-pub mod steer;
+pub mod options;
 pub mod ow_forecast;
+pub mod rest;
+pub mod rest_items;
+pub mod rest_session;
+pub mod route;
+pub mod skies;
 pub mod snowpack;
+pub mod steer;
 pub mod survival;
+pub mod tavern;
 pub mod travel;
 pub mod v8math;
 pub mod wagon;
