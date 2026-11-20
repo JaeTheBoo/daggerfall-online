@@ -2,6 +2,10 @@
 //! clock, who is present, whose vote stands, whose night is carried, and the camp's one roller. The poses come off
 //! the hub's party frames; this module decides only what this client shows and predicts.
 //!
+//! CLIENT-DECIDES: the camp's roller is elected by each client (the lowest account among the open camp,
+//! partyRestLaw.js:335 `verdict`), and a carried night is slept or refused by the client (partyRestLaw.js:252
+//! `carriedNightAction`). The relay should name the roller and own the night.
+//!
 //! The pose and seat types live here because every party law reads them.
 
 use crate::party_walk::Walk;

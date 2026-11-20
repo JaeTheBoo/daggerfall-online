@@ -2,6 +2,9 @@
 //! their save, the reveal law's three-ray scans, the entrance beacon, the user notes, the teleporter connections, the
 //! walked trail and its drops, and the console commands' answers. No drawing.
 //!
+//! CLIENT-DECIDES: a mate's revealed rows are taken on the client's word (automap.js:1176 `mergePartyAutomap`);
+//! the relay forwards them unchecked.
+//!
 //! The JS keeps one module-wide store; [`AutomapStore`] is that store. The map-keep setting
 //! (`Map/AutomapNumberOfDungeons`, clamped 0..100) is the caller's to set.
 

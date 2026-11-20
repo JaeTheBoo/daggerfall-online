@@ -1,5 +1,8 @@
 //! Group travel where the leader drives (`src/systems/party/partyWalk.js`): the leader's Overworld walk on their pose
 //! (`tw`), a member's stop (`ts`), and each side's next step. A member's yes or no is local and rides nothing.
+//!
+//! CLIENT-DECIDES: the leader's client halts the walk on a member's stop (partyWalk.js:161 `leaderMustHalt`,
+//! partyWalk.js:139 `leaderWalkStep`). The relay should own the halt.
 
 use serde::{Deserialize, Serialize};
 
