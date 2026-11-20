@@ -134,7 +134,7 @@ fn slot_rule(group: &str, template: i64) -> Option<Rule> {
 }
 
 /// `WEAPON_HANDS`: the classic weapons' hands, by template, whatever the item's group.
-fn weapon_hands(template: i64) -> Option<Hands> {
+pub(crate) fn weapon_hands(template: i64) -> Option<Hands> {
     match template {
         113 | 114 | 116..=121 | 124 | 127 => Some(Hands::Either),
         115 | 122 | 123 | 125 | 126 | 128..=130 => Some(Hands::Both),

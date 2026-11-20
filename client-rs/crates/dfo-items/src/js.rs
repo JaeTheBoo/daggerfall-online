@@ -152,6 +152,130 @@ fn bump_last_digit(s: &str) -> String {
     String::from_utf8(b).unwrap_or_default()
 }
 
+/// `String(v)` for a read field, `undefined` written as JS writes it (a template literal's `${v}`).
+pub fn template_string(v: Option<&Value>) -> String {
+    v.map_or_else(|| "undefined".into(), value_to_string)
+}
+
+/// `Number(s)` of a string: JS's numeric literal grammar, whitespace trimmed, empty as 0.
+pub fn string_to_number(s: &str) -> f64 {
+    let t = s.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}');
+    if t.is_empty() {
+        return 0.0;
+    }
+    let radix = |p: &str, r: u32| {
+        let d = &t[p.len()..];
+        if d.is_empty() || !d.chars().all(|c| c.is_digit(r)) {
+            return f64::NAN;
+        }
+        d.chars()
+            .fold(0.0, |n, c| n * r as f64 + c.to_digit(r).unwrap_or(0) as f64)
+    };
+    let lower = t.to_ascii_lowercase();
+    for (p, r) in [("0x", 16), ("0o", 8), ("0b", 2)] {
+        if lower.starts_with(p) {
+            return radix(p, r);
+        }
+    }
+    match t {
+        "Infinity" | "+Infinity" => return f64::INFINITY,
+        "-Infinity" => return f64::NEG_INFINITY,
+        _ => {}
+    }
+    if !t
+        .bytes()
+        .all(|b| b.is_ascii_digit() || matches!(b, b'.' | b'e' | b'E' | b'+' | b'-'))
+    {
+        return f64::NAN;
+    }
+    t.parse().unwrap_or(f64::NAN)
+}
+
+/// A value as a relational comparison reads it (`ToPrimitive`, hint number): a number, or a string where both sides
+/// may compare as strings.
+enum Prim {
+    Num(f64),
+    Str(String),
+}
+
+fn prim(v: Option<&Value>) -> Prim {
+    match v {
+        None => Prim::Num(f64::NAN),
+        Some(Value::Null) => Prim::Num(0.0),
+        Some(Value::Bool(b)) => Prim::Num(if *b { 1.0 } else { 0.0 }),
+        Some(Value::Number(n)) => Prim::Num(n.as_f64().unwrap_or(f64::NAN)),
+        Some(v) => Prim::Str(value_to_string(v)),
+    }
+}
+
+/// `ToNumber(v)`, `undefined` read as `NaN`.
+pub fn to_number(v: Option<&Value>) -> f64 {
+    match prim(v) {
+        Prim::Num(x) => x,
+        Prim::Str(s) => string_to_number(&s),
+    }
+}
+
+/// The abstract relational comparison `a < b`: `None` where either side reads as `NaN`.
+fn less(a: Option<&Value>, b: Option<&Value>) -> Option<bool> {
+    match (prim(a), prim(b)) {
+        (Prim::Str(x), Prim::Str(y)) => Some(x.encode_utf16().lt(y.encode_utf16())),
+        (x, y) => {
+            let n = |p: Prim| match p {
+                Prim::Num(x) => x,
+                Prim::Str(s) => string_to_number(&s),
+            };
+            let (x, y) = (n(x), n(y));
+            (!x.is_nan() && !y.is_nan()).then_some(x < y)
+        }
+    }
+}
+
+/// JS `a < b`.
+pub fn lt(a: Option<&Value>, b: Option<&Value>) -> bool {
+    less(a, b) == Some(true)
+}
+/// JS `a > b`.
+pub fn gt(a: Option<&Value>, b: Option<&Value>) -> bool {
+    less(b, a) == Some(true)
+}
+/// JS `a <= b`.
+pub fn le(a: Option<&Value>, b: Option<&Value>) -> bool {
+    less(b, a) == Some(false)
+}
+/// JS `a >= b`.
+pub fn ge(a: Option<&Value>, b: Option<&Value>) -> bool {
+    less(a, b) == Some(false)
+}
+
+/// `Math.max(a, b)`: `NaN` if either is.
+pub fn max(a: f64, b: f64) -> f64 {
+    if a.is_nan() || b.is_nan() {
+        f64::NAN
+    } else {
+        a.max(b)
+    }
+}
+/// `Math.min(a, b)`: `NaN` if either is.
+pub fn min(a: f64, b: f64) -> f64 {
+    if a.is_nan() || b.is_nan() {
+        f64::NAN
+    } else {
+        a.min(b)
+    }
+}
+
+/// `/^[0-9a-f]{16}$/.test(v)`: the value as a string, sixteen lower hex digits.
+pub fn is_hex16(v: Option<&Value>) -> bool {
+    let s = template_string(v);
+    s.len() == 16 && s.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+}
+
+/// A JS string's `length`: its UTF-16 code units.
+pub fn utf16_len(s: &str) -> usize {
+    s.encode_utf16().count()
+}
+
 /// `String(v)` for a JSON value.
 pub fn value_to_string(v: &Value) -> String {
     match v {

@@ -9,14 +9,21 @@
 //! port to every answer.
 
 pub mod armor;
+pub mod dfrandom;
+pub mod enchant;
 pub mod equip;
+pub mod fields;
 pub mod info;
 pub mod inventory;
 pub mod item;
 pub mod js;
+pub mod law;
+pub mod lawdata;
 pub mod loot;
+pub mod marks;
 pub mod piece;
 pub mod powers;
+pub mod rarity;
 pub mod rri;
 pub mod templates;
 pub mod value;

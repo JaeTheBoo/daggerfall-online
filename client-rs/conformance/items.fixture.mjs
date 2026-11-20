@@ -22,17 +22,13 @@ const piece = await import(`${src}net/realm/pieceBook.js`);
 const { keyOf } = await import(`${src}net/realm/claimBook.js`);
 const loot = await import(`${src}systems/loot/loot.js`);
 const rri = await import(`${src}systems/roleplayRealismItems/rriItems.js`);
-const { installRoleplayRealismItems } = await import(`${src}systems/roleplayRealismItems/rriInstall.js`);
-const { setModSetting, modSetting } = await import(`${src}systems/modSettings.js`);
 const powers = await import(`${src}systems/item/itemPowers.js`);
 const catalogue = await import(`${src}systems/enchantmentCatalogue.js`);
 const { SKILL_NAMES } = await import(`${src}systems/skills.js`);
 const { GS_VIT_ITEMS } = await import(`${src}net/gsItemUses.js`);
 
-// The client registers every template's home at boot (scenes/shared.js): the four the law reads from leaves too, and
-// Roleplay & Realism: Items' fourteen rows (its install, with the mod's switches on by default).
-for (const m of ['rest/restItems.js', 'deepWater/deepWatersFishItems.js', 'eliteGates/weirKey.js', 'festival/soulCake.js', 'starfall/starglass.js', 'lockpick/lockpickItem.js', 'foraging/foragingInstall.js']) await import(`${src}systems/${m}`);
-installRoleplayRealismItems({ fetchBytes: async () => new Uint8Array() });
+// The client's boot: every template's home and Roleplay & Realism: Items on (items/boot.mjs).
+const boot = await import('./items/boot.mjs');
 
 const out = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'items');
 mkdirSync(out, { recursive: true });
@@ -294,8 +290,7 @@ function lists(list) {
   return res;
 }
 
-const RRI_KEYS = ['Enabled', 'bandaging', 'weaponBalance', 'newWeapons', 'newArmor'];
-const switches = () => Object.fromEntries(RRI_KEYS.map((k) => [k, modSetting(rri.RRI_VENDOR, k) === true]));
+const { switches } = boot;
 function tables() {
   const idx = Array.from({ length: 2101 }, (_, i) => i);
   return {
@@ -324,9 +319,9 @@ function run(name, keys = null) {
   };
 }
 run('rriOn');
-for (const k of RRI_KEYS) setModSetting(rri.RRI_VENDOR, k, false);
-tt.registerTemplateOverrides([]);
+boot.rriOff();
 run('rriOff', MOD_MOVED);
+boot.rriOn();
 writeFileSync(join(out, 'cases.json'), JSON.stringify({ items, configs }));
 
 // ---- the plain tables, under no mod -------------------------------------------------------------------------------
