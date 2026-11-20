@@ -260,7 +260,8 @@ impl Client {
             self.mobiles_fresh = false;
         }
         if let Some(l) = self.loaded.as_ref().filter(|l| l.kind != Kind::Exterior) {
-            if self.lights_rate.due(now, false) {
+            // A lit torch moves with the player each frame, as dungeon.js lights it.
+            if self.lights_rate.due(now, self.source.view().torch > 0.0) {
                 self.lighting = l.lighting(self.cam.eye, self.cam.yaw, self.source.view().torch);
             }
         }

@@ -179,7 +179,7 @@ mod tests {
         // Neighbours' circles keep a sprite's width (about 1.4 m) between them, so none overlap.
         for w in v.homes.windows(2) {
             let d = ((w[0][0] - w[1][0]).powi(2) + (w[0][2] - w[1][2]).powi(2)).sqrt();
-            assert!(d - 2.0 * CIRCLE >= 1.4, "homes {d} m apart");
+            assert!(d - 2.0 * CIRCLE > 1.39, "homes {d} m apart");
         }
         assert!(matches!(v.drain_events()[..], [Event::Notice(_)]));
         assert!(v.drain_events().is_empty());

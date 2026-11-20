@@ -79,25 +79,23 @@ impl Loaded {
         (self.kind != Kind::Exterior).then_some([0.0; 3])
     }
 
-    /// The lights and fog seen from `eye`, the player facing `yaw` with a light of `torch` metres in hand. A dungeon:
-    /// dungeon.js's frame (the torch, then its block lights round the eye, black fog). A room: its own lamps'
-    /// colours, the nearest 16. Outside: the day's sun.
+    /// The lights and fog seen from `eye`, the player facing `yaw` with a white light of `torch` metres in hand (it
+    /// rides first, before the place's own). A dungeon: dungeon.js's frame (its block lights round the eye, black
+    /// fog). A room: worldModes.js's (its own lamps' colours, the nearest). Outside: the day's sun.
     pub fn lighting(&self, eye: [f32; 3], yaw: f32, torch: f32) -> Lighting {
+        let feet = [eye[0], eye[1] - EYE_HEIGHT as f32, eye[2]];
+        let hand = player_torch_light(feet, yaw, torch, TORCH_OFFSET, [1.0; 3]);
         match self.kind {
             Kind::Exterior => exterior_lighting(self.ambient),
-            Kind::Dungeon => {
-                let feet = [eye[0], eye[1] - EYE_HEIGHT as f32, eye[2]];
-                // dungeon_lighting sets every light's colour to the dungeon's own.
-                let hand = player_torch_light(feet, yaw, torch, TORCH_OFFSET, [1.0; 3]);
-                dungeon_lighting(self.ambient, &self.lights, eye, hand.as_slice())
-            }
-            Kind::Interior => Lighting {
-                ambient: self.ambient,
-                points: nearest_lights(&self.lights, eye, MAX_POINT_LIGHTS, 0.0),
+            // dungeon_lighting sets every light's colour to the dungeon's own.
+            Kind::Dungeon => dungeon_lighting(self.ambient, &self.lights, eye, hand.as_slice()),
+            Kind::Interior => {
+                let mut points: Vec<PointLight> = hand.into_iter().collect();
+                points.extend(nearest_lights(&self.lights, eye, MAX_POINT_LIGHTS, 0.0));
+                points.truncate(MAX_POINT_LIGHTS);
                 // BB_FS uTint is the scene's ambient: a flat has no normal to take more.
-                flat_tint: self.ambient,
-                ..Lighting::default()
-            },
+                Lighting { ambient: self.ambient, points, flat_tint: self.ambient, ..Lighting::default() }
+            }
         }
     }
 }
@@ -239,12 +237,17 @@ mod tests {
         let l = d.lighting(d.entry.eye, 0.0, 0.0);
         assert_eq!(l.ambient, built.ambient);
         assert!(matches!(l.fog, Fog::Exp { .. }) && !l.points.is_empty() && l.points.len() <= MAX_POINT_LIGHTS);
-        // A lit torch rides first, at the left hand, 1.2 m over the feet; no torch, no such light.
+        // A lit torch rides first, at the left hand 1.2 m over the feet, turned with the player: facing east (+x),
+        // forward is +x and the left hand is +z. The block lights follow it, the farthest cut.
         let e = d.entry.eye;
-        let lit = d.lighting(e, 0.0, 14.0);
+        let lit = d.lighting(e, std::f32::consts::FRAC_PI_2, 14.0);
         let t = lit.points[0];
-        assert_eq!((t.range, t.pos[1]), (14.0, e[1] - EYE_HEIGHT as f32 + TORCH_OFFSET.up));
-        assert!(l.points.iter().all(|p| p.range != 14.0 || p.pos != t.pos));
+        let want = [e[0] + TORCH_OFFSET.forward, e[1] - EYE_HEIGHT as f32 + TORCH_OFFSET.up, e[2] + TORCH_OFFSET.left];
+        assert!(t.pos.iter().zip(want).all(|(a, b)| (a - b).abs() < 1e-4), "{:?} not {want:?}", t.pos);
+        assert_eq!(t.range, 14.0);
+        let block: Vec<_> = l.points.iter().map(|p| (p.pos, p.range)).collect();
+        let after: Vec<_> = lit.points[1..].iter().map(|p| (p.pos, p.range)).collect();
+        assert_eq!(after[..], block[..after.len()]);
     }
 
     #[test]
@@ -257,6 +260,11 @@ mod tests {
         let l = room.lighting(room.entry.eye, 0.0, 0.0);
         assert_eq!(l.ambient, built.ambient);
         assert_eq!(l.points.len(), built.lights.len().min(MAX_POINT_LIGHTS));
+        assert_eq!(
+            room.lighting(room.entry.eye, 0.0, 14.0).points[0].color,
+            [1.0; 3],
+            "a held torch lights a room too"
+        );
         assert!(l.points.iter().all(|p| built.lights.iter().any(|b| b.color == p.color)), "the lamps' own colours");
     }
 
