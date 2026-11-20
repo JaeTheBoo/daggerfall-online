@@ -44,6 +44,11 @@ pub fn sq(x: f64) -> f64 {
     x * x
 }
 
+/// `Math.acos`.
+pub fn acos(x: f64) -> f64 {
+    crate::fdlibm::acos(x)
+}
+
 /// `Math.sqrt`: correctly rounded everywhere.
 pub fn sqrt(x: f64) -> f64 {
     x.sqrt()

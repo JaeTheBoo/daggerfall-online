@@ -670,6 +670,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-js"
+version = "0.1.0"
+dependencies = [
+ "dfo-motor",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-loot"
 version = "0.1.0"
 dependencies = [

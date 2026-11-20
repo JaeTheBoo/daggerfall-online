@@ -1,0 +1,13 @@
+[package]
+name = "dfo-js"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The JavaScript semantics the rules crates share: number printing, Math.round, trim, UTF-16 order, the JS sort, hash32, ToInt32."
+
+[dependencies]
+# V8's Math (jsmath), re-exported here; it stays in the motor, whose bit-for-bit tests pin it
+dfo-motor = { path = "../dfo-motor" }
+
+[dev-dependencies]
+serde_json.workspace = true
