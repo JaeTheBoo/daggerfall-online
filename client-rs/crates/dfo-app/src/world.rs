@@ -149,6 +149,7 @@ pub fn demo() -> Loaded {
         lights: vec![],
         sky_base: None,
         ground: None,
+        town: None,
     }
 }
 

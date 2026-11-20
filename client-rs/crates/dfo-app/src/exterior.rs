@@ -34,6 +34,8 @@ use crate::world::TextureData;
 const TILE: f64 = TERRAIN_SIZE / 128.0;
 /// The town's own ground tiles sit this far over the flattened terrain, so they win the depth test.
 const TOWN_LIFT: f32 = 0.05;
+/// A town of the port's own blocks alone stands this far over its flattened land (metres): 5 cm z-fights past ~300 m.
+const BARE_TOWN_LIFT: f32 = 0.5;
 
 /// One pixel built: its ground mesh (placed), its nature flats (archive, record, base) and its water sheet.
 struct Pixel {
@@ -59,6 +61,8 @@ pub struct Ground {
     town_pixel: (i32, i32),
     /// The town pixel's stamped tiles and the location's rect; None for a pixel with no town on it.
     stamp: Option<(Vec<u8>, LocationRect)>,
+    /// A town of the port's own blocks alone: no nature stands in this rect of its pixel's tiles.
+    bare_rect: Option<LocationRect>,
     /// The town's own scene, already on its ground.
     town: SceneData,
     stream: StreamState,
@@ -70,6 +74,20 @@ pub struct Ground {
     archives: HashMap<u16, Option<Vec<[f32; 2]>>>,
     /// Each ground archive's water, read with its textures.
     waters: HashMap<u16, WaterLook>,
+}
+
+/// Whether pixel-local point (x, z) metres lies in `rect`'s tiles.
+fn in_tiles(rect: Option<LocationRect>, x: f64, z: f64) -> bool {
+    let (tx, tz) = ((x / TILE).floor() as i32, (z / TILE).floor() as i32);
+    rect.is_some_and(|r| (r.x_min..=r.x_max).contains(&tx) && (r.y_min..=r.y_max).contains(&tz))
+}
+
+/// The location's whole grid in its pixel's tiles, with a city's clearance (3 tiles).
+fn grid_rect(loc: &Location) -> LocationRect {
+    let (ox, oy) = tile_origin(loc);
+    let e = &loc.exterior.exterior_data;
+    let (w, h) = (e.width as i32 * 16, e.height as i32 * 16);
+    LocationRect { x_min: ox - 3, x_max: ox + w - 1 + 3, y_min: oy - 3, y_max: oy + h - 1 + 3 }
 }
 
 impl Ground {
@@ -87,8 +105,12 @@ impl Ground {
         let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
         let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
         let mut tiles = vec![0u8; 128 * 128];
-        let rect = set_location_tiles(loc, &blocks, &mut tiles).ok_or("the location stamps no ground tile")?;
+        // A grid of the port's own blocks alone (an Imperial City slice) stamps no BLOCKS.BSA tile: its whole grid is
+        // flattened, the land's own tiles under the town's ground meshes.
+        let stamped = set_location_tiles(loc, &blocks, &mut tiles);
+        let rect = stamped.unwrap_or_else(|| grid_rect(loc));
         let mut g = Ground::open(arena2, town_pixel)?;
+        g.bare_rect = stamped.is_none().then_some(rect);
         g.stamp = Some((tiles, rect));
         // The rect is flattened to one level: the sample at its middle is the town's ground.
         let samples = g.town_samples()?;
@@ -97,7 +119,9 @@ impl Ground {
             * MAX_TERRAIN_HEIGHT
             * STREAMING_TERRAIN_SCALE;
         let (ox, oy) = tile_origin(loc);
-        town.shift([(ox as f64 * TILE) as f32, h as f32 + TOWN_LIFT, (oy as f64 * TILE) as f32]);
+        // A bare grid's own ground covers the land under it whole: lifted clear of the depth buffer's reach far off.
+        let lift = if stamped.is_none() { BARE_TOWN_LIFT } else { TOWN_LIFT };
+        town.shift([(ox as f64 * TILE) as f32, h as f32 + lift, (oy as f64 * TILE) as f32]);
         g.town = std::mem::take(&mut town.scene);
         Ok(g)
     }
@@ -120,6 +144,7 @@ impl Ground {
             continent,
             town_pixel: pixel,
             stamp: None,
+            bare_rect: None,
             town: SceneData::default(),
             stream: StreamState::new(TERRAIN_DISTANCE, Some(frame)),
             centre: None,
@@ -225,6 +250,7 @@ impl Ground {
             let flats =
                 layout_nature(&t.samples, &t.tilemap, x, y, ground.height(x, y), climate.climate_type, rect.as_ref())
                     .into_iter()
+                    .filter(|f| !in_tiles(self.bare_rect.filter(|_| (x, y) == self.town_pixel), f.x, f.z))
                     .map(|f| (nature, f.record, [f.x as f32 + o[0], f.y as f32, f.z as f32 + o[1]]))
                     .collect();
             // Its textures first: a pixel is held only once its ground's went up. An archive that will not load

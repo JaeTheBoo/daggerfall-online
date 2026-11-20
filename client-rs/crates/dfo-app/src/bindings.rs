@@ -163,19 +163,62 @@ impl Bindings {
     }
 }
 
-/// `buttonText`: a code as the key's button reads it.
 pub fn key_label(code: &str) -> String {
-    let s = code.strip_prefix("Key").or_else(|| code.strip_prefix("Digit")).unwrap_or(code);
-    match s {
-        "ShiftLeft" => "LShift".into(),
-        "ShiftRight" => "RShift".into(),
-        "ControlLeft" => "LCtrl".into(),
-        "Backquote" => "`".into(),
-        "Mouse0" => "LMB".into(),
-        "Mouse1" => "RMB".into(),
-        "Mouse2" => "MMB".into(),
-        _ => s.into(),
+    let classic = match code {
+        "AltLeft" => "LALT",
+        "AltRight" => "RALT",
+        "ControlLeft" => "LCTRL",
+        "ControlRight" => "RCTRL",
+        "ShiftLeft" => "LSHIFT",
+        "ShiftRight" => "RSHIFT",
+        "PageUp" => "PG UP",
+        "PageDown" => "PG DN",
+        "Insert" => "INS",
+        "Delete" => "DEL",
+        "Backspace" => "BCKSPC",
+        "CapsLock" => "CAPS",
+        // The JS writes "`", but the classic font's glyph there is a right-pointing triangle.
+        "Backquote" => "BACKQUOTE",
+        "Minus" => "-",
+        "Equal" => "=",
+        "BracketLeft" => "[",
+        "BracketRight" => "]",
+        "Semicolon" => ";",
+        "Quote" => "'",
+        "Comma" => ",",
+        "Period" => ".",
+        "Slash" => "/",
+        "Backslash" => "\\",
+        "Mouse0" => "L CLICK",
+        "Mouse1" => "R CLICK",
+        "Mouse2" => "M CLICK",
+        _ => "",
+    };
+    if !classic.is_empty() {
+        return classic.into();
     }
+    let t = if let Some(d) = code.strip_prefix("Digit") {
+        format!("A{d}")
+    } else if let Some(p) = code.strip_prefix("Numpad") {
+        format!("KPAD{p}")
+    } else {
+        let key = code.strip_prefix("Key").filter(|k| k.len() == 1);
+        key.or_else(|| code.strip_prefix("Arrow")).unwrap_or(code).to_owned()
+    };
+    // formatButtonText: past ten characters "...", else the camel case split and upper-cased (the classic font).
+    if t.chars().count() > 10 {
+        return "...".into();
+    }
+    let mut out = String::new();
+    let mut prev_lower = false;
+    for c in t.chars() {
+        if prev_lower && c.is_ascii_uppercase() {
+            out.push(' ');
+        }
+        prev_lower = c.is_ascii_lowercase();
+        out.push(c);
+    }
+    out.trim().to_uppercase()
 }
 
 /// The controls window's working copy and which dict it shows.
@@ -277,6 +320,25 @@ impl ControlsState for Staged {
 mod tests {
     use super::*;
     use winit::keyboard::KeyCode;
+
+    #[test]
+    fn a_key_reads_as_the_js_button_text() {
+        let cases = [
+            ("KeyW", "W"),
+            ("ArrowLeft", "LEFT"),
+            ("PageUp", "PG UP"),
+            ("Mouse1", "R CLICK"),
+            ("Digit3", "A3"),
+            ("Enter", "ENTER"),
+            ("NumpadEnter", "KPADENTER"),
+            ("ScrollLock", "SCROLL LOCK"),
+            ("PrintScreen", "..."),
+            ("Backquote", "BACKQUOTE"),
+        ];
+        for (code, want) in cases {
+            assert_eq!(key_label(code), want, "{code}");
+        }
+    }
 
     #[test]
     fn a_button_names_its_actions_by_the_js_codes() {

@@ -77,9 +77,21 @@ pub fn draw_quest_tracker(
     height: f64,
     font: &Font,
 ) -> Option<f64> {
+    draw_quest_tracker_at(out, frame, width, height, font, TRACKER_RECT[1])
+}
+
+/// [`draw_quest_tracker`] with its top at `y` (virtual pixels): under the popup rows, so it never covers them.
+pub fn draw_quest_tracker_at(
+    out: &mut Quads,
+    frame: Option<&TrackerFrame>,
+    width: f64,
+    height: f64,
+    font: &Font,
+    y: f64,
+) -> Option<f64> {
     let f = frame?;
     let m = native_metrics(width, height);
-    let [x, y, w, _] = TRACKER_RECT;
+    let [x, _, w, _] = TRACKER_RECT;
     let mark = if f.pinned { "*" } else { "o" };
     let mut lines: Vec<(String, [f64; 4])> = vec![(
         fit(font, &format!("{mark} {}", f.title), w - 4.0),

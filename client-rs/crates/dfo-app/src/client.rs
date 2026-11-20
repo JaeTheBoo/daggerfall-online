@@ -156,6 +156,7 @@ impl Client {
         self.sky_shown = None;
         // A new place starts above water: the last place's swim state must not tint it.
         self.outdoor.leave_water();
+        self.screens.set_town(loaded.town.clone());
         self.scene = std::mem::take(&mut loaded.scene);
         self.renderer.load_scene(gpu, &self.scene)?;
         // load_scene keeps the last place's water: the new place's goes up in its stead.

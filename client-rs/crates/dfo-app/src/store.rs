@@ -45,6 +45,9 @@ pub struct LawItem {
     pub number: Option<NumberLaw>,
     #[serde(default)]
     pub blocked: String,
+    /// A blocked row's readout (formatValue's READOUT, else "not here").
+    #[serde(default)]
+    pub readout: String,
 }
 
 static LAW: LazyLock<HashMap<String, LawItem>> = LazyLock::new(|| {
@@ -256,12 +259,19 @@ impl SettingsState for Store {
             "enum" | "number" => Widget::Step(format_value(l, raw)),
             "colour" | "text" => Widget::Edit(format_value(l, raw)),
             "open" => Widget::Open("Open".into()),
-            _ => Widget::Blocked(l.blocked.clone()),
+            // enhancedMenu.js: a blocked row reads formatValue's readout; the reason is the help's
+            _ if l.readout.is_empty() => Widget::Blocked("not here".into()),
+            _ => Widget::Blocked(l.readout.clone()),
         }
     }
 
     fn help(&self, item: &str) -> String {
-        law(item).map_or_else(String::new, |l| l.help.clone())
+        let Some(l) = law(item) else { return String::new() };
+        match (l.kind.as_str(), l.help.is_empty()) {
+            ("blocked", true) => l.blocked.clone(),
+            ("blocked", false) => format!("{} {}", l.help, l.blocked),
+            _ => l.help.clone(),
+        }
     }
 }
 
@@ -295,6 +305,14 @@ mod tests {
         assert_eq!(format_value(light, "True"), "On");
         assert_eq!(step_value(light, "True", 1, false).as_deref(), Some("False"));
         assert_eq!(law("Video/VSync").unwrap().kind, "blocked", "the JS's law: not operable here");
+        let store = Store::default();
+        assert_eq!(
+            store.widget("Video/VSync"),
+            Widget::Blocked("always".into()),
+            "formatValue's readout, not the reason"
+        );
+        assert!(store.help("Video/VSync").ends_with("the browser always waits for the screen refresh"));
+        assert_eq!(store.label("port:showFps"), "FPS counter", "enhancedMenu.js's own copy");
         assert!(!Store::default().step("feat:blood", 1, false), "a choice pref is never stepped as a switch");
     }
 

@@ -129,7 +129,7 @@ fn sample_guild() -> Guild {
         key: name.into(),
         name: name.into(),
         for_hall: !held,
-        state: if held { "Owned".into() } else { "The hall has 0".into() },
+        state: if held { "You own this.".into() } else { "The guild owns 0 of 1. 0 set down.".into() },
         price: price.into(),
         held,
         why: why.map(String::from),
@@ -259,6 +259,8 @@ pub struct OfflineViewer {
     player: Player,
     /// The shops Activate has opened so far.
     shops: usize,
+    /// The sample mobiles walk (off for clean shots of a place).
+    mobiles: bool,
 }
 
 impl OfflineViewer {
@@ -286,7 +288,14 @@ impl OfflineViewer {
             events: Vec::new(),
             player: sample_player(),
             shops: 0,
+            mobiles: true,
         }
+    }
+
+    /// The viewer with no sample mobiles.
+    pub fn without_mobiles(mut self) -> OfflineViewer {
+        self.mobiles = false;
+        self
     }
 
     /// Open `screen`'s sample state at once, as the server would (for `--screen` snapshots).
@@ -590,6 +599,9 @@ impl WorldSource for OfflineViewer {
         ];
         if walkers {
             kinds.push(MobileKind::Person { archive: dfo_mobiles::person_archive("Breton", false, 0) });
+        }
+        if !self.mobiles {
+            kinds.clear();
         }
         let (sy, cy) = (at.yaw.sin(), at.yaw.cos());
         let n = kinds.len() as f32;

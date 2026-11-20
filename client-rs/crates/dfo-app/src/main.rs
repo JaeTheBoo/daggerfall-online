@@ -12,7 +12,7 @@
 //! `--pose x,y,z,yaw,pitch` (metres, degrees) moves the start; `--snapshot <out.png>` renders offscreen after
 //! `--frames N` frames of 1/60 s (default 0) and exits, for headless checks. Build with `--features audio` for sound.
 //! The window plays the start splash first (any key or click skips it), then the title and the start menu;
-//! `--no-intro` leaves all three out. `--screen <name>` with `--snapshot` draws that screen over the place (title,
+//! `--no-intro` leaves all three out; `--no-mobiles` leaves out the viewer's sample creatures. `--screen <name>` with `--snapshot` draws that screen over the place (title,
 //! menu, pause, inventory, charsheet, travelmap, automap, journal, notebook, spellbook, book, talk, controls,
 //! settings, merchant, repair, hall, trade, guild, vendor, levelup, prompt); a screen the world opens is staged by the
 //! offline viewer first.
@@ -62,6 +62,8 @@ struct Args {
     snapshot: Option<String>,
     frames: u32,
     no_intro: bool,
+    /// The offline viewer walks no sample creatures (for clean shots of a place).
+    no_mobiles: bool,
     /// The screen `--snapshot` draws over the place.
     screen: Option<Screen>,
 }
@@ -131,6 +133,7 @@ fn parse(args: &[String]) -> Result<Args, String> {
     }
     out.snapshot = value("--snapshot")?.map(str::to_owned);
     out.no_intro = args.iter().any(|a| a == "--no-intro");
+    out.no_mobiles = args.iter().any(|a| a == "--no-mobiles");
     if let Some(v) = value("--screen")? {
         let names: Vec<&str> = Screen::NAMES.iter().map(|(n, _)| *n).collect();
         let screen = Screen::from_name(v).ok_or_else(|| format!("--screen takes one of {}", names.join(", ")))?;
@@ -155,7 +158,12 @@ fn main() {
 /// The offline viewer for the command line's place; with none, the demo scene from its own start.
 fn source(args: &Args) -> OfflineViewer {
     let start = args.pose.or_else(|| args.place.is_none().then_some(world::DEMO_ENTRY));
-    OfflineViewer::new(args.place.clone(), start)
+    let v = OfflineViewer::new(args.place.clone(), start);
+    if args.no_mobiles {
+        v.without_mobiles()
+    } else {
+        v
+    }
 }
 
 fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::error::Error>> {
@@ -495,6 +503,7 @@ mod tests {
         assert_eq!(past.pixel(), Some((-300, 250)));
         assert!(args("--dungeon -300,250").is_err() && args("--place 1,2,3").is_err());
         assert!(args("--no-intro").unwrap().no_intro && !args("--block A.RDB").unwrap().no_intro);
+        assert!(args("--no-mobiles").unwrap().no_mobiles && !args("--no-intro").unwrap().no_mobiles);
         assert!(args("--place Daggerfall/Daggerfall").unwrap().ground);
         assert!(!args("--town Daggerfall/Daggerfall").unwrap().ground);
         assert_eq!(args("--block N0000000.RDB").unwrap().place, Some(Place::Block { name: "N0000000.RDB".into() }));

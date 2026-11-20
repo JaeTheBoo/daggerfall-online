@@ -31,7 +31,9 @@ fn vs_main(@location(0) a_pos: vec3<f32>, @location(1) a_normal: vec3<f32>, @loc
 @fragment
 fn fs_main(i: VsOut) -> @location(0) vec4<f32> {
   let tex = textureSample(t_tex, s_tex, i.uv);
-  // No alpha clip: DaggerfallDefault.shader is opaque, and a wall's mortar is palette index 0.
+  // A cutout picture's hole (the JS's RW_MAIN_CUTOUT). Every other texture reaches here opaque: a model's record is
+  // decoded with no clear index (a wall's mortar is palette index 0), so only a cut picture carries alpha.
+  if (tex.a < 0.5) { discard; }
   let n = normalize(i.normal);
   let diff = max(dot(n, frame.light_dir.xyz), 0.0);
   let mdiff = max(dot(n, frame.moon_dir.xyz), 0.0);
