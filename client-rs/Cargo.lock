@@ -857,6 +857,7 @@ dependencies = [
  "dfo-events",
  "dfo-intent",
  "dfo-items",
+ "dfo-js",
  "dfo-loot",
  "dfo-magic",
  "dfo-motor",

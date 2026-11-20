@@ -432,6 +432,15 @@ mod tests {
     use super::*;
 
     #[test]
+    fn round_max_min_keep_js_zero_signs() {
+        assert!(round(-0.4).is_sign_negative());
+        assert!(round(-0.5).is_sign_negative());
+        assert!(max(-0.0, 0.0).is_sign_positive() && max(0.0, -0.0).is_sign_positive());
+        assert!(min(0.0, -0.0).is_sign_negative() && min(-0.0, 0.0).is_sign_negative());
+        assert!(max(f64::NAN, 1.0).is_nan());
+    }
+
+    #[test]
     fn numbers_print_as_js() {
         assert_eq!(number_to_string(1e21), "1e+21");
         assert_eq!(number_to_string(1.5e-7), "1.5e-7");

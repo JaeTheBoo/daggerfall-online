@@ -34,8 +34,7 @@ pub fn f(v: &Value) -> f64 {
         Value::Number(n) => n.as_f64().unwrap_or(f64::NAN),
         Value::Null => 0.0,
         Value::Bool(b) => f64::from(u8::from(*b)),
-        Value::String(s) if s.trim().is_empty() => 0.0,
-        Value::String(s) => s.trim().parse().unwrap_or(f64::NAN),
+        Value::String(s) => dfo_rulesc::js::string_to_number(s),
         _ => f64::NAN,
     }
 }
@@ -53,16 +52,14 @@ pub fn num(x: f64) -> Value {
     }
 }
 
-/// JSON equality with numbers compared as numbers, and tagged numbers by their value (NaN equals NaN). A Rust
-/// float that serde wrote as null (NaN, infinity) matches the JS's tag.
+/// JSON equality with numbers compared as numbers, and tagged numbers by their value (NaN equals NaN). A Rust answer
+/// tags its NaN, infinities and -0 with `num`: serde's null for them matches nothing but a null.
 pub fn same(a: &Value, b: &Value) -> bool {
     let n = |v: &Value| v.as_f64().or_else(|| tagged(v));
     match (n(a), n(b)) {
         (Some(x), Some(y)) => {
             return x == y && x.is_sign_negative() == y.is_sign_negative() || (x.is_nan() && y.is_nan())
         }
-        (None, Some(y)) if a.is_null() && !y.is_finite() => return true,
-        (Some(x), None) if b.is_null() && !x.is_finite() => return true,
         _ => {}
     }
     match (a, b) {
@@ -91,4 +88,30 @@ pub fn check(file: &str, min_cases: usize, mut run: impl FnMut(&str, &[Value]) -
     }
     assert!(failed.is_empty(), "{file}: {count} cases differ:\n{}", failed.join("\n"));
     assert!(all.len() >= min_cases, "{file} shrank: {} cases", all.len());
+}
+
+/// The JS's recorded rolls, drawn in order. The Rust drawing more panics at once; drawing fewer panics when the
+/// roller is dropped (both mean the Rust rolled other dice than the JS).
+pub fn roller(v: &Value) -> impl FnMut() -> f64 {
+    let list: Vec<f64> = v.as_array().map_or(&[][..], Vec::as_slice).iter().map(f).collect();
+    let mut drawn = AllDrawn { want: list.len(), got: 0 };
+    move || {
+        // the whole guard moves into the closure (a bare `drawn.got` would capture only the field)
+        let d = &mut drawn;
+        d.got += 1;
+        *list.get(d.got - 1).expect("the Rust drew more rolls than the JS")
+    }
+}
+
+struct AllDrawn {
+    want: usize,
+    got: usize,
+}
+
+impl Drop for AllDrawn {
+    fn drop(&mut self) {
+        if !std::thread::panicking() {
+            assert_eq!(self.got, self.want, "the Rust drew fewer rolls than the JS");
+        }
+    }
 }

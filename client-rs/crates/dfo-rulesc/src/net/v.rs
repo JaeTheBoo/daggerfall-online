@@ -81,19 +81,7 @@ pub fn only(m: &Map<String, Value>, keys: &[&str]) -> bool {
     m.keys().all(|k| keys.contains(&k.as_str()))
 }
 
-/// `Math.round`, -0 kept (`Math.round(-0.4)` is -0).
-pub fn round(x: f64) -> f64 {
-    if !x.is_finite() || x == 0.0 {
-        return x;
-    }
-    let f = x.floor();
-    let r = if x - f >= 0.5 { f + 1.0 } else { f };
-    if r == 0.0 && x < 0.0 {
-        -0.0
-    } else {
-        r
-    }
-}
+pub use dfo_js::round;
 
 /// A number as a JSON value, -0 kept.
 pub fn num(x: f64) -> Value {

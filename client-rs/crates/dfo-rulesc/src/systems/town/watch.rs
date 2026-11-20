@@ -113,7 +113,10 @@ impl TownWatch {
                     return None;
                 }
                 self.countdown = 0.0;
-                if o.location_key != self.countdown_key {
+                // `locationKey !== countdownKey`: 1 and 1.0 are one number (serde's Value tells them apart)
+                let null = Value::Null;
+                let key = |k: &Option<Value>| k.as_ref().filter(|v| !v.is_null()).unwrap_or(&null).clone();
+                if !crate::js::strict_eq(Some(&key(&o.location_key)), Some(&key(&self.countdown_key))) {
                     return None;
                 }
                 self.waves += 1;
@@ -162,4 +165,18 @@ pub fn run_town_watch_frame(
     };
     let o = TickIn { enabled, player_in_town: in_town, crime, threats: threats.len(), defenders, location_key };
     (watch.tick(dt, &o, rand), threats)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn one_and_one_point_zero_are_one_place() {
+        let at = |k: Value| TickIn { player_in_town: true, threats: 1, location_key: Some(k), ..TickIn::default() };
+        let mut w = TownWatch::default();
+        assert_eq!(w.tick(0.1, &at(json!(1)), &mut || 0.0), None);
+        assert_eq!(w.tick(1e6, &at(json!(1.0)), &mut || 0.0), Some(Act::Summon));
+    }
 }

@@ -16,6 +16,6 @@ pub fn paperdoll_order(items: &[Value]) -> Vec<Value> {
             x
         }
     };
-    out.sort_by(|a, b| at(a).partial_cmp(&at(b)).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut out, |a, b| (at(a).partial_cmp(&at(b)).unwrap_or(std::cmp::Ordering::Equal)) as i8 as f64);
     out
 }

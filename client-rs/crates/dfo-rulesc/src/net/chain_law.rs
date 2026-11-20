@@ -125,13 +125,13 @@ impl Plan<'_> {
         self.held_left.get(key).unwrap_or_else(|| units((self.held)(key)))
     }
     fn use_(&mut self, key: &str, n: f64) -> f64 {
-        let from_pool = self.pool.get(key).unwrap_or(0.0).min(n);
-        if from_pool != 0.0 {
+        let from_pool = crate::js::min(self.pool.get(key).unwrap_or(0.0), n);
+        if from_pool != 0.0 && !from_pool.is_nan() {
             let p = self.pool.get(key).unwrap_or(0.0);
             self.pool.set(key, p - from_pool);
         }
         let have = self.held_of(key);
-        let t = have.min(n - from_pool);
+        let t = crate::js::min(have, n - from_pool);
         self.held_left.set(key, have - t);
         if t > 0.0 {
             let s = self.spent.get(key).unwrap_or(0.0);
@@ -142,7 +142,7 @@ impl Plan<'_> {
     fn room_for(&self, key: &str) -> f64 {
         let r = (self.room)(key);
         let r = if r.is_finite() { r.floor() } else { MAX_SAFE };
-        (r - self.made.get(key).unwrap_or(0.0)).max(0.0)
+        crate::js::max(0.0, r - self.made.get(key).unwrap_or(0.0))
     }
     fn produce(&mut self, key: &str, made: f64, want: f64) {
         let m = self.made.get(key).unwrap_or(0.0);
@@ -180,7 +180,8 @@ pub fn chain_plan(inputs: &[Value], held: &dyn Fn(&str) -> f64, track: Track, ro
         for r in &works {
             let per = chain_yield(r, track);
             let mut lo = 0.0;
-            let mut hi = (left / per).ceil().min((p.room_for(key) / per).floor());
+            // Math.min: a NaN bound ends the search at once, where f64::min would drop it
+            let mut hi = crate::js::min((left / per).ceil(), (p.room_for(key) / per).floor());
             let mut best: Option<(Plan, f64)> = None;
             while lo < hi {
                 let mid = ((lo + hi) / 2.0).ceil();
@@ -254,15 +255,17 @@ pub fn chain_plan(inputs: &[Value], held: &dyn Fn(&str) -> f64, track: Track, ro
     }
     ChainPlan {
         ok: p.short.0.is_empty() && p.full.0.is_empty(),
-        works: chain_works(&p.works),
+        // a plan's counts are bounded by the Stores' room, so never past chainWorks' limit
+        works: chain_works(&p.works).unwrap_or_default(),
         spent: p.spent.list(),
         short: p.short.list(),
         full: p.full.list(),
     }
 }
 
-/// `chainWorks`: a work asked twice in a row asked once, each request at most SMELT_MAX units.
-pub fn chain_works(works: &[ChainWork]) -> Vec<ChainWork> {
+/// `chainWorks`: a work asked twice in a row asked once, each request at most SMELT_MAX units. None where the JS
+/// throws: a count past 2^32 - 1 requests (Infinity among them) is `Array.from`'s RangeError.
+pub fn chain_works(works: &[ChainWork]) -> Option<Vec<ChainWork>> {
     let mut joined: Vec<ChainWork> = Vec::new();
     for w in works {
         match joined.last_mut() {
@@ -270,14 +273,19 @@ pub fn chain_works(works: &[ChainWork]) -> Vec<ChainWork> {
             _ => joined.push(w.clone()),
         }
     }
-    joined
-        .into_iter()
-        .flat_map(|w| {
-            let parts = (w.count / SMELT_MAX).ceil().max(0.0) as usize;
-            (0..parts)
-                .map(move |i| ChainWork { id: w.id.clone(), count: SMELT_MAX.min(w.count - i as f64 * SMELT_MAX) })
-        })
-        .collect()
+    let mut out = Vec::new();
+    for w in joined {
+        // ToLength: NaN and below zero are none
+        let parts = (w.count / SMELT_MAX).ceil().max(0.0);
+        if parts > 4_294_967_295.0 {
+            return None;
+        }
+        out.extend(
+            (0..parts as usize)
+                .map(|i| ChainWork { id: w.id.clone(), count: SMELT_MAX.min(w.count - i as f64 * SMELT_MAX) }),
+        );
+    }
+    Some(out)
 }
 
 /// `storesRoom`: STORES_MAX less every origin a book's view holds (`own`, `bought`, `gold`, `loose`).
@@ -335,4 +343,30 @@ pub fn chain_stop_text(stopped: Option<&str>, material: Option<&str>, name: &dyn
         None => String::new(),
     };
     format!("The chain stopped at the {}{short}.", name(&r.out))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_count_past_the_array_limit_is_refused() {
+        let w = |count: f64| ChainWork { id: "smelt".into(), count };
+        assert!(chain_works(&[w(f64::INFINITY)]).is_none());
+        assert!(chain_works(&[w(1e300)]).is_none());
+        assert_eq!(chain_works(&[w(f64::NAN)]).map(|v| v.len()), Some(0));
+        assert_eq!(chain_works(&[w(SMELT_MAX + 1.0)]).map(|v| v.len()), Some(2));
+    }
+
+    #[test]
+    fn a_nan_held_count_spends_nothing() {
+        // a NaN held count: Math.min keeps the NaN, so nothing is spent; the JS answers
+        // {"ok":false,"works":[{"id":"ingot:iron","count":3}],"spent":[],"short":[{"key":"metal:iron","n":6}],"full":[]}
+        let plan = chain_plan(&[json!({ "key": "ingot:iron", "n": 3 })], &|_| f64::NAN, &|_| None, &|_| f64::INFINITY);
+        assert_eq!(
+            plan.to_json(),
+            json!({ "ok": false, "works": [{ "id": "ingot:iron", "count": 3.0 }], "spent": [],
+                "short": [{ "key": "metal:iron", "n": 6.0 }], "full": [] })
+        );
+    }
 }

@@ -52,7 +52,7 @@ fn naval_plunder() {
             };
             json!(p::draw_hold(&a[0], f(&a[1]), &mut gen))
         }
-        "prizeDeedValue" => p::prize_deed_value(a[0].as_u64().unwrap() as usize).map_or(Value::Null, num),
+        "prizeDeedValue" => num(p::prize_deed_value(a[0].as_u64().unwrap() as usize)),
         "choiceEffect" => p::choice_effect(a[0].as_str().unwrap(), &mine(&a[1]), f(&a[2]), f(&a[3])),
         "choiceOffer" => {
             let o = p::choice_offer(

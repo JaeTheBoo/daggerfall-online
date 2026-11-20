@@ -98,7 +98,9 @@ pub fn standing_drift(store: Option<&Value>, from: f64, to: f64) -> Option<Value
     }
     let up = crossed(from, to, STANDING_RECOVERY_MINUTES);
     let down = crossed(from, to, STANDING_WALK_MINUTES);
-    if up == 0.0 && down == 0.0 {
+    // `!up && !down`: NaN is falsy too
+    let none = |x: f64| x == 0.0 || x.is_nan();
+    if none(up) && none(down) {
         return None;
     }
     let mut rep: Option<Vec<Value>> = None;
@@ -108,9 +110,9 @@ pub fn standing_drift(store: Option<&Value>, from: f64, to: f64) -> Option<Value
         }
         let v = r.as_f64().unwrap_or(0.0);
         let next = if v < 0.0 {
-            (v + up).min(0.0)
+            crate::js::min(0.0, v + up)
         } else if v > 0.0 {
-            (v - down).max(0.0)
+            crate::js::max(0.0, v - down)
         } else {
             v
         };
