@@ -365,3 +365,309 @@ fn lockpick_host() {
         })
     });
 }
+
+// ═══ THE WITCHES' FESTIVAL ══════════════════════════════════════════════════════════════════════════════════════════
+
+use dfo_trades::festival::cake as fcake;
+use dfo_trades::festival::client::{FestivalClient, FestivalDoors, Session};
+use dfo_trades::festival::{self as fest, words as fwords};
+use std::collections::VecDeque;
+
+fn ware_json(w: &fest::Ware) -> Value {
+    json!({"id": w.id, "kind": w.kind, "key": w.key, "price": w.price})
+}
+
+#[test]
+fn festival_law() {
+    let rules = ItemRules::default();
+    let o = |x: Option<&fest::Festival>| x.map_or(Value::Null, |f| json!(f.id));
+    check("festival.json", 1200, |name, a| {
+        Some(match name {
+            "festivalAt" => o(fest::festival_at(f(&a[0]))),
+            "festivalNext" => o(fest::festival_next(f(&a[0]))),
+            "festivalOpen" => json!(fest::festival_open(f(&a[0]))),
+            "festivalEve" => json!(fest::festival_eve(f(&a[0]))),
+            "deadWalk" => json!(fest::dead_walk(f(&a[0]), f(&a[1]))),
+            "findCount" => num(fest::find_count(a[0].as_str().unwrap(), f(&a[1]), f(&a[2]))),
+            "festivalNight" => json!(fest::festival_night(f(&a[0]))),
+            "FESTIVALS" => Value::Array(
+                fest::FESTIVALS
+                    .iter()
+                    .map(|x| json!({"id": x.id, "fromMs": x.from_ms, "toMs": x.to_ms, "eveFromMs": x.eve_from_ms, "eveToMs": x.eve_to_ms}))
+                    .collect(),
+            ),
+            "FIND_SOURCES" => Value::Object(fest::FIND_SOURCES.iter().map(|(k, p, n)| (k.to_string(), json!({"p": p, "n": n}))).collect()),
+            "FESTIVAL_WARES" => Value::Array(fest::festival_wares().iter().map(ware_json).collect()),
+            "constants" => {
+                let row = |r: fest::FaceRow| {
+                    json!({"index": r.index, "baseWeight": r.base_weight, "hitPoints": r.hit_points, "basePrice": r.base_price,
+                        "rarity": r.rarity, "bound": true, "stackable": true, "packOnly": true})
+                };
+                use dfo_trades::festival::client as fc;
+                use dfo_trades::festival::rest as fr;
+                json!({"cake": fest::SOUL_CAKE_TEMPLATE, "offering": fest::HEARTH_OFFERING_TEMPLATE,
+                    "asks": fest::FIND_ASKS_PER_DAY, "cakes": fest::FIND_CAKES_PER_DAY, "stockMax": fest::OFFERING_STOCK_MAX,
+                    "fill": fest::OFFERING_FILL, "take": fest::OFFERING_TAKE, "given": fest::HEARTHKEEPER_GIVEN,
+                    "taken": fest::SOULCAKE_TAKEN, "starwarden": fest::QL_STARWARDEN_CAKES, "icons": fest::FESTIVAL_ICONS,
+                    "cakeRow": row(fest::SOUL_CAKE_LAW_ROW), "offeringRow": row(fest::HEARTH_OFFERING_LAW_ROW),
+                    "saveVendor": fc::FESTIVAL_SAVE_VENDOR, "saleFinal": fc::SALE_FINAL, "discardFinal": fc::DISCARD_FINAL,
+                    "rest": {"brief": fr::ASK_REST_BRIEF_MS, "long": fr::ASK_REST_LONG_MS}})
+            }
+            "wareById" => fest::ware_by_id(a[0].as_str().unwrap()).as_ref().map_or(Value::Null, ware_json),
+            "bowlWare" => json!(fest::bowl_ware(fest::ware_by_id(a[0].as_str().unwrap()).as_ref())),
+            "accountWare" => json!(fest::account_ware(fest::ware_by_id(a[0].as_str().unwrap()).as_ref())),
+            "festivalWaresHeld" => json!(fest::festival_wares_held(a[0].as_str().unwrap())),
+            "saleRid" => json!(fest::sale_rid_ok(a[0].as_str().unwrap())),
+            "foeFindSource" => json!(fest::foe_find_source(&a[0])),
+            "hallowedFoe" => json!(fest::hallowed_foe(&a[0])),
+            "soulCakes" => fcake::soul_cakes(&rules, f(&a[0])).to_value(),
+            "hearthOffering" => fcake::hearth_offering(&rules, f(&a[0])).to_value(),
+            "soulCakesHeld" => num(fcake::soul_cakes_held(&items(&a[0]))),
+            "restackSoulCakes" | "restackHearthOfferings" => {
+                let mut l = items(&a[0]);
+                let c = if name == "restackSoulCakes" {
+                    fcake::restack_soul_cakes(&rules, &mut l, f(&a[1]))
+                } else {
+                    fcake::restack_hearth_offerings(&rules, &mut l, f(&a[1]))
+                };
+                json!([c, items_json(&l)])
+            }
+            "foldStrayFaces" => {
+                let mut lists: Vec<Vec<Item>> = a[0].as_array().unwrap().iter().map(items).collect();
+                let mut recs: Vec<serde_json::Map<String, Value>> =
+                    a[1].as_array().unwrap().iter().map(|r| r.as_object().unwrap().clone()).collect();
+                let n = fcake::fold_stray_faces(&mut lists, &mut recs);
+                let lists: Vec<Value> = lists.iter().map(|l| items_json(l)).collect();
+                json!([num(n), lists, recs])
+            }
+            "words" => {
+                let w = &English;
+                let refusals: Vec<String> = ["ware", "rid", "owned", "cakes", "closed", "rate", "guest", "offline", "empty", "taken", "own",
+                    "full", "home", "set", "room", "none", "item", "gone", "held", "capped", "count", "nope"]
+                    .iter()
+                    .map(|c| fwords::festival_refusal_text(w, Some(c)))
+                    .chain([fwords::festival_refusal_text(w, None)])
+                    .collect();
+                let cakes: Vec<String> = [0.0, 1.0, 2.0, 12.0, 1000.0].iter().map(|n| fwords::cakes_text(w, *n)).collect();
+                let found: Vec<String> = [1.0, 2.0, 3.0].iter().map(|n| fwords::cakes_found_text(w, *n)).collect();
+                json!({
+                    "name": fwords::festival_name(w), "office": fwords::vendor_office(w),
+                    "cakes": cakes,
+                    "found": found,
+                    "refusals": refusals,
+                    "full": fwords::finds_full_text(w, 1200.0, "TIME"),
+                    "today": fwords::finds_today_text(w, 37.0, 1200.0),
+                    "todayFull": fwords::finds_today_full_text(w, 1200.0, "TIME"),
+                    "last": fwords::last_day_text(Some(&fest::FESTIVALS[0])),
+                    "notice": fwords::festival_notice(w, "November 7"),
+                    "night": fwords::festival_night_text(w),
+                    "harvest": [fwords::harvest_name(w), fwords::harvest_proc(w, 15.0), fwords::harvest_ready(w)],
+                    "cards": [fcake::cake_card(w), fcake::offering_card(w), vec![fcake::offering_cold(w)]],
+                })
+            }
+            _ => panic!("no case {name}"),
+        })
+    });
+}
+
+/// The fake service and host the fixture drove the JS with: every ask answered with the JS's recorded answer.
+struct Fake {
+    now: f64,
+    online: bool,
+    me: Option<String>,
+    session: Option<Session>,
+    pack: Vec<Item>,
+    says: Vec<String>,
+    saved: u32,
+    calls: Vec<Value>,
+    answers: VecDeque<Value>,
+    rids: VecDeque<String>,
+    ware_items: Value,
+    clocks: Value,
+    refusals: Value,
+}
+impl FestivalDoors for Fake {
+    fn online(&self) -> bool {
+        self.online
+    }
+    fn now_ms(&self) -> f64 {
+        self.now
+    }
+    fn session(&self) -> Option<Session> {
+        self.session.clone()
+    }
+    fn me(&self) -> Option<String> {
+        self.me.clone()
+    }
+    fn items(&mut self) -> Option<&mut Vec<Item>> {
+        Some(&mut self.pack)
+    }
+    fn say(&mut self, line: String) {
+        self.says.push(line);
+    }
+    fn saved(&mut self) {
+        self.saved += 1;
+    }
+    fn call(&mut self, method: &str, args: Vec<Value>) -> Option<Value> {
+        let a = self.answers.pop_front().unwrap_or_else(|| json!({"throw": true}));
+        self.calls.push(json!([method, args, a]));
+        if a.get("throw").is_some() {
+            None
+        } else {
+            Some(a["value"].clone())
+        }
+    }
+    fn rid(&mut self) -> String {
+        self.rids.pop_front().unwrap_or_default()
+    }
+    fn mint(&mut self, ware: &fest::Ware) -> Option<Item> {
+        Item::from_value(&self.ware_items[&ware.id])
+    }
+    fn clock_text(&self, ms: f64) -> String {
+        self.clocks[&dfo_travel::js::num_str(ms)].as_str().unwrap_or("").to_string()
+    }
+    fn account_refusal_text(&self, code: &str) -> String {
+        self.refusals[code].as_str().map_or_else(|| self.refusals["server"].as_str().unwrap().to_string(), str::to_string)
+    }
+}
+
+fn session_of(v: &Value) -> Option<Session> {
+    v.as_object().map(|o| Session {
+        id: o.get("id").and_then(Value::as_str).map(str::to_string),
+        kind: o.get("kind").and_then(Value::as_str).map(str::to_string),
+    })
+}
+fn opt_num(x: Option<f64>) -> Value {
+    x.map_or(Value::Null, num)
+}
+fn said(s: &dfo_trades::festival::client::Said, with_data: bool) -> Value {
+    if with_data && s.ok {
+        json!({"ok": s.ok, "data": s.data, "text": s.text})
+    } else if with_data {
+        json!({"ok": s.ok, "data": s.data, "text": s.text, "error": s.error})
+    } else {
+        json!({"ok": s.ok, "text": s.text})
+    }
+}
+
+#[test]
+fn festival_client_scenarios() {
+    let fx = common::fixture(G, "festival_client.json");
+    let w = &English;
+    let mut steps = 0;
+    for (si, sc) in fx["scenarios"].as_array().unwrap().iter().enumerate() {
+        let st = &sc["start"];
+        let answers: VecDeque<Value> = sc["steps"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .flat_map(|s| s["calls"].as_array().unwrap().iter().map(|c| c[2].clone()))
+            .collect();
+        let fake = Fake {
+            now: f(&st["now"]),
+            online: st["online"] == json!(true),
+            me: st["me"].as_str().map(str::to_string),
+            session: session_of(&st["session"]),
+            pack: items(&st["pack"]),
+            says: vec![],
+            saved: 0,
+            calls: vec![],
+            answers,
+            rids: sc["rids"].as_array().unwrap().iter().map(|r| r.as_str().unwrap().to_string()).collect(),
+            ware_items: fx["wareItems"].clone(),
+            clocks: fx["clocks"].clone(),
+            refusals: fx["refusals"].clone(),
+        };
+        let mut c = FestivalClient::new(ItemRules::default(), fake);
+        for (k, step) in sc["steps"].as_array().unwrap().iter().enumerate() {
+            let op = step["op"].as_array().unwrap();
+            let (c0, s0) = (c.doors.calls.len(), c.doors.says.len());
+            let s = |i: usize| op[i].as_str().unwrap_or("");
+            let res = match s(0) {
+                "bind" => {
+                    c.bind(w);
+                    Value::Null
+                }
+                "unbind" => {
+                    c.unbind();
+                    Value::Null
+                }
+                "refresh" => json!(c.refresh(w)),
+                "find" => num(c.ask_find(w, s(1))),
+                "kill" => {
+                    c.player_kill(w, op[1].as_u64().unwrap(), &op[2]);
+                    Value::Null
+                }
+                "acts" => {
+                    let kinds: Vec<&str> = op[1].as_array().unwrap().iter().map(|k| k.as_str().unwrap()).collect();
+                    c.hear_acts(w, &kinds);
+                    Value::Null
+                }
+                "quest" => {
+                    c.quest_ended(w, op[1] == json!(true));
+                    Value::Null
+                }
+                "bounty" => num(c.bounty_paid(w)),
+                "buy" => said(&c.buy_ware(w, s(1)), false),
+                "move" => said(&c.offering_move(w, s(1), &op[2]), true),
+                "discard" => said(&c.discard_faces(w, s(1), f(&op[2])), false),
+                "town" => c.town_offerings(&op[1]).unwrap_or(Value::Null),
+                "save" => c.save_data(),
+                "restore" => {
+                    c.restore_save_data(&op[1]);
+                    Value::Null
+                }
+                "set" => {
+                    let o = op[1].as_object().unwrap();
+                    if let Some(v) = o.get("now") {
+                        c.doors.now = f(v);
+                    }
+                    if let Some(v) = o.get("online") {
+                        c.doors.online = *v == json!(true);
+                    }
+                    if let Some(v) = o.get("session") {
+                        c.doors.session = session_of(v);
+                    }
+                    if let Some(v) = o.get("me") {
+                        c.doors.me = v.as_str().map(str::to_string);
+                    }
+                    Value::Null
+                }
+                other => panic!("no op {other}"),
+            };
+            let here = format!("scenario {si} step {k} {op:?}");
+            let calls = Value::Array(c.doors.calls[c0..].to_vec());
+            assert!(same(&calls, &step["calls"]), "{here} calls:\n js   {}\n rust {calls}", step["calls"]);
+            assert!(same(&res, &step["res"]), "{here} answer:\n js   {}\n rust {res}", step["res"]);
+            let says = json!(c.doors.says[s0..]);
+            assert!(same(&says, &step["says"]), "{here} says:\n js   {}\n rust {says}", step["says"]);
+            assert_eq!(json!(c.doors.saved), step["saved"], "{here} saved");
+            let x = c.state();
+            let state = json!({"cakes": opt_num(x.cakes), "bowls": opt_num(x.bowls), "wares": x.wares, "given": opt_num(x.given),
+                "taken": opt_num(x.taken), "offerings": x.offerings, "open": x.open, "today": opt_num(x.today),
+                "todayDay": opt_num(x.today_day), "fullDay": opt_num(x.full_day)});
+            assert!(same(&state, &step["state"]), "{here} state:\n js   {}\n rust {state}", step["state"]);
+            assert_eq!(json!(c.shut()), step["shut"], "{here} shut");
+            // unbound, the JS reads the device's own clock: its day is not the scenario's
+            if c.bound() {
+                let t = c.finds_today();
+                let today = json!({"found": opt_num(t.found), "max": t.max, "full": t.full, "resetMs": t.reset_ms});
+                assert!(same(&today, &step["today"]), "{here} today:\n js   {}\n rust {today}", step["today"]);
+            }
+            let pending = c.pending().map_or(Value::Null, |p| json!({"rid": p.rid, "ware": p.ware, "account": p.account}));
+            assert!(same(&pending, &step["pending"]), "{here} pending:\n js   {}\n rust {pending}", step["pending"]);
+            let pack: Vec<Value> = c
+                .doors
+                .pack
+                .iter()
+                .map(|it| {
+                    json!([it.get("group"), it.get("templateIndex"), it.get("stackCount").cloned().unwrap_or(Value::Null),
+                        it.get("bound").cloned().unwrap_or(Value::Null)])
+                })
+                .collect();
+            assert!(same(&json!(pack), &step["pack"]), "{here} pack:\n js   {}\n rust {}", step["pack"], json!(pack));
+            steps += 1;
+        }
+    }
+    assert!(steps >= 1500, "{steps} steps");
+}
