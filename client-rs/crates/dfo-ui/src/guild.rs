@@ -142,7 +142,7 @@ enum Act {
     ReadShop,
     Rank(usize),
     AddRemove,
-    Power(String),
+    Power(String, usize),
     Request(usize),
     Logo,
 }
@@ -216,15 +216,19 @@ impl GuildWindow {
                     push(Row::plain("", cells), Act::AddRemove);
                 }
                 push(Row::title("What each rank may do"), Act::None);
-                for (key, name, held) in &r.powers {
-                    let cells = held.iter().map(|h| Cell::Toggle(*h)).collect();
-                    let row = Row {
-                        label: name.clone(),
-                        tone: if r.master { Tone::Plain } else { Tone::Dim },
-                        cells,
-                        selected: false,
-                    };
-                    push(row, Act::Power(key.clone()));
+                // One block per rank keeps a single toggle a row, so eight ranks still fit the width.
+                for (rank, name) in r.names.iter().enumerate().skip(1) {
+                    push(Row::plain(name.clone(), vec![]), Act::None);
+                    for (key, power, held) in &r.powers {
+                        let on = held.get(rank - 1).copied().unwrap_or(false);
+                        let row = Row {
+                            label: format!("  {power}"),
+                            tone: if r.master { Tone::Plain } else { Tone::Dim },
+                            cells: vec![Cell::Toggle(on)],
+                            selected: false,
+                        };
+                        push(row, Act::Power(key.clone(), rank));
+                    }
                 }
             }
             GuildPage::Requests => {
@@ -283,7 +287,7 @@ impl GuildWindow {
                 Act::Rank(i) => GuildIntent::RenameRank(*i),
                 Act::AddRemove if cell == 0 => GuildIntent::AddRank,
                 Act::AddRemove => GuildIntent::RemoveRank,
-                Act::Power(p) if s.ranks().master => GuildIntent::TogglePower { power: p.clone(), rank: cell + 1 },
+                Act::Power(p, rank) if s.ranks().master => GuildIntent::TogglePower { power: p.clone(), rank: *rank },
                 Act::Request(i) => GuildIntent::Answer { index: *i, accept: cell == 0 },
                 Act::Logo => {
                     [GuildIntent::PickLogo, GuildIntent::WithdrawLogo, GuildIntent::TakeDownLogo][cell.min(2)].clone()
@@ -344,10 +348,10 @@ mod tests {
         }
         fn ranks(&self) -> RanksView {
             RanksView {
-                names: vec!["Master".into(), "Member".into()],
-                counts: vec![1, 3],
+                names: vec!["Master".into(), "Member".into(), "Novice".into()],
+                counts: vec![1, 3, 0],
                 master: true,
-                powers: vec![("invite".into(), "Invite".into(), vec![true])],
+                powers: vec![("invite".into(), "Invite".into(), vec![true, false])],
                 can_add: true,
                 can_remove: false,
             }
@@ -382,7 +386,9 @@ mod tests {
         let mut w = GuildWindow::default();
         assert_eq!(w.click(&Hall, 10.0, 15.0 + 11.0 + 2.0), GuildIntent::Page(GuildPage::Ranks));
         assert_eq!(w.click(&Hall, RIGHT, row_y(2)), GuildIntent::RenameRank(1));
-        assert_eq!(w.click(&Hall, RIGHT, row_y(5)), GuildIntent::TogglePower { power: "invite".into(), rank: 1 });
+        // title, three ranks, Add/Take, the powers' title, then "Member" and its power, "Novice" and its power
+        assert_eq!(w.click(&Hall, RIGHT, row_y(7)), GuildIntent::TogglePower { power: "invite".into(), rank: 1 });
+        assert_eq!(w.click(&Hall, RIGHT, row_y(9)), GuildIntent::TogglePower { power: "invite".into(), rank: 2 });
         w.page = GuildPage::Requests;
         assert_eq!(w.click(&Hall, RIGHT, row_y(1)), GuildIntent::Answer { index: 0, accept: false });
         assert_eq!(guild_power_name("vaultGrant"), "Set vault access");

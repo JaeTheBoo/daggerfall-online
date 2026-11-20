@@ -201,7 +201,7 @@ impl ControlsWindow {
         self.capture
     }
 
-    /// The caller found other holders of a captured key: ask (KB1). `can_share` offers B.
+    /// The caller found other holders of a captured key: ask whether to replace them. `can_share` offers B.
     pub fn ask_replace(&mut self, action: &'static str, code: String, rows: Vec<String>, can_share: bool) {
         self.top = Some(Top::Replace { action, code, rows, can_share });
     }

@@ -138,7 +138,7 @@ impl ExteriorCam {
 
     /// The wheel (ActionZoom by the wheel speed): up zooms in.
     pub fn wheel(&mut self, dir: f64) {
-        self.zoom(-dir * EXT_ZOOM_SPEED_MOUSE_WHEEL);
+        self.zoom(if dir < 0.0 { -EXT_ZOOM_SPEED_MOUSE_WHEEL } else { EXT_ZOOM_SPEED_MOUSE_WHEEL });
     }
 
     /// The top view this camera shows on a panel `panel_h` window pixels tall.
@@ -225,7 +225,8 @@ impl DungeonCam {
         let d =
             ((self.pos[0] - player[0]).powi(2) + (self.pos[1] - player[1]).powi(2) + (self.pos[2] - player[2]).powi(2))
                 .sqrt();
-        self.pos[1] -= dir * 0.06 * d;
+        // wheel up (dir < 0) is ActionZoomInWheel: the camera comes down toward the floor
+        self.pos[1] += dir.signum() * 0.06 * d;
     }
 
     /// The top view on a panel `panel_h` window pixels tall: the lens's half-height at the player's floor.
@@ -359,6 +360,15 @@ mod tests {
     fn exterior_verbs_move_the_camera() {
         let mut c = ExteriorCam::new(4.0, (10.0, 20.0));
         assert_eq!(c.ortho_size, 32.0);
+        // wheel up zooms in on both maps
+        c.wheel(-1.0);
+        assert!(c.ortho_size < 32.0);
+        c.wheel(1.0);
+        assert_eq!(c.ortho_size, 32.0);
+        let mut d = DungeonCam::new([0.0, 0.0, 0.0]);
+        let before = d.plan_view(200.0, [0.0; 3]).scale;
+        d.wheel(-1.0, [0.0; 3]);
+        assert!(d.plan_view(200.0, [0.0; 3]).scale > before);
         c.run_verb("ActionMoveForward", 0.1, (10.0, 20.0), (256.0, 256.0), 4.0);
         assert!((c.center.1 - 30.0).abs() < 1e-9);
         c.run_verb("ActionApplyMinZoom", 0.0, (0.0, 0.0), (256.0, 256.0), 4.0);
