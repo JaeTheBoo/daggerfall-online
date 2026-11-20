@@ -7,10 +7,10 @@ use std::path::Path;
 use dfo_assets::maps::MapsFile;
 use dfo_assets::sky::SkyFile;
 use dfo_intent::{Place, Pose};
-use dfo_render::lights::{dungeon_lighting, nearest_lights};
+use dfo_render::lights::{dungeon_lighting, nearest_lights, player_torch_light, TORCH_OFFSET};
 use dfo_render::sky::{sky_frame_for_time, sky_index};
 use dfo_render::{Fog, Lighting, PointLight, SceneData, SkyPanorama};
-use dfo_scene::build::read_arena2;
+use dfo_scene::build::{read_arena2, EYE_HEIGHT};
 use dfo_scene::Built;
 
 use crate::exterior::Ground;
@@ -79,13 +79,18 @@ impl Loaded {
         (self.kind != Kind::Exterior).then_some([0.0; 3])
     }
 
-    /// The lights and fog seen from `eye`. A dungeon: dungeon.js's frame (its block lights round the eye, black fog).
-    /// A room: its own lamps' colours, the nearest 16. Outside: the day's sun.
-    pub fn lighting(&self, eye: [f32; 3]) -> Lighting {
+    /// The lights and fog seen from `eye`, the player facing `yaw` with a light of `torch` metres in hand. A dungeon:
+    /// dungeon.js's frame (the torch, then its block lights round the eye, black fog). A room: its own lamps'
+    /// colours, the nearest 16. Outside: the day's sun.
+    pub fn lighting(&self, eye: [f32; 3], yaw: f32, torch: f32) -> Lighting {
         match self.kind {
             Kind::Exterior => exterior_lighting(self.ambient),
-            // shortcut: no player torch yet; its light comes from the server's state of the player's hands.
-            Kind::Dungeon => dungeon_lighting(self.ambient, &self.lights, eye, &[]),
+            Kind::Dungeon => {
+                let feet = [eye[0], eye[1] - EYE_HEIGHT as f32, eye[2]];
+                // dungeon_lighting sets every light's colour to the dungeon's own.
+                let hand = player_torch_light(feet, yaw, torch, TORCH_OFFSET, [1.0; 3]);
+                dungeon_lighting(self.ambient, &self.lights, eye, hand.as_slice())
+            }
             Kind::Interior => Lighting {
                 ambient: self.ambient,
                 points: nearest_lights(&self.lights, eye, MAX_POINT_LIGHTS, 0.0),
@@ -231,9 +236,15 @@ mod tests {
         let built = dfo_scene::load_dungeon(&a, "Daggerfall", "Privateer's Hold", true).unwrap();
         assert_eq!((d.kind, d.entry.eye, d.scene.meshes.len()), (Kind::Dungeon, built.eye, built.scene.meshes.len()));
         assert_eq!(d.inside(), Some([0.0; 3]), "no sky in a dungeon");
-        let l = d.lighting(d.entry.eye);
+        let l = d.lighting(d.entry.eye, 0.0, 0.0);
         assert_eq!(l.ambient, built.ambient);
         assert!(matches!(l.fog, Fog::Exp { .. }) && !l.points.is_empty() && l.points.len() <= MAX_POINT_LIGHTS);
+        // A lit torch rides first, at the left hand, 1.2 m over the feet; no torch, no such light.
+        let e = d.entry.eye;
+        let lit = d.lighting(e, 0.0, 14.0);
+        let t = lit.points[0];
+        assert_eq!((t.range, t.pos[1]), (14.0, e[1] - EYE_HEIGHT as f32 + TORCH_OFFSET.up));
+        assert!(l.points.iter().all(|p| p.range != 14.0 || p.pos != t.pos));
     }
 
     #[test]
@@ -243,7 +254,7 @@ mod tests {
         let built = dfo_scene::load_interior(&a, "TVRNAS03.RMB", 0).unwrap();
         assert_eq!(room.kind, Kind::Interior);
         assert!(room.inside().is_some());
-        let l = room.lighting(room.entry.eye);
+        let l = room.lighting(room.entry.eye, 0.0, 0.0);
         assert_eq!(l.ambient, built.ambient);
         assert_eq!(l.points.len(), built.lights.len().min(MAX_POINT_LIGHTS));
         assert!(l.points.iter().all(|p| built.lights.iter().any(|b| b.color == p.color)), "the lamps' own colours");
