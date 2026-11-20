@@ -8,6 +8,7 @@ import { ADV_WORDS, unplacedStars, askBookWhenDue, advanceReach, _resetAdvanceFo
 import { FIRM_NODES } from '../../../src/net/firmament/firmamentTree.js';
 import {
   createFaceDetailsPerson, createFaceDetailsFoe, resolveFaceImage, layoutEscortFaces, escortStartY,
+  addEscortFace, dropEscortFace, clearEscortFaces, getEscortFacesSaveData,
 } from '../../../src/ui/hud/hudEscortFaces.js';
 import { sceneCases } from './cases.mjs';
 
@@ -85,9 +86,24 @@ const people = [
   { parentQuest: { uid: 8 }, symbol: null, race: 4, gender: 0, faceIndex: 2, factionData: { id: 40 }, isIndividualNPC: true },
   { parentQuest: { uid: 8 }, symbol: { original: '_x_' }, gender: 1, isIndividualNPC: true },
   { parentQuest: { uid: 9 }, symbol: { original: '_y_' }, race: 1, gender: 0, faceIndex: 1, factionData: { id: 41 }, isIndividualNPC: true },
+  // a child's gender as a string adds as a string; a faction id as a string is the lookup's own key
+  { parentQuest: { uid: 9 }, symbol: { original: '_k2_' }, race: 1, gender: '1', faceIndex: 1, factionData: { id: 514 } },
+  { parentQuest: { uid: 9 }, symbol: { original: '_z_' }, race: 1, gender: 0, faceIndex: 1, factionData: { id: '40' }, isIndividualNPC: true },
 ];
 const factions = { 40: { face: 33 }, 0: { face: 200 }, 41: { name: 'no face' } };
 for (const p of people) for (const r of rolls) c.add('facePerson', [p, factions, r], createFaceDetailsPerson(p, { getFactionData: (id) => factions[id] ?? null, roll: () => r }));
+// a foe with no quest uid nor gender keeps them undefined (left out), and a drop compares undefined to undefined
+c.add('faceFoe', [{ parentQuest: {}, symbol: { original: '_rat_' } }, 0.5], createFaceDetailsFoe({ parentQuest: {}, symbol: { original: '_rat_' } }, () => 0.5));
+{
+  const foe = { isFoe: true, parentQuest: {}, symbol: { original: '_wolf_' } };
+  const person = { parentQuest: {}, race: 1, gender: 0, faceIndex: 1 };
+  const kept = { parentQuest: { uid: 5 }, symbol: { original: '_k_' }, race: 1, gender: 0, faceIndex: 1 };
+  clearEscortFaces();
+  for (const r of [foe, kept]) addEscortFace(r, () => 0.25);
+  dropEscortFace(person);
+  c.add('faceDrop', [[foe, kept], person, 0.25], getEscortFacesSaveData());
+  clearEscortFaces();
+}
 for (const r of rolls) c.add('faceFoe', [{ parentQuest: { uid: 3 }, symbol: { original: '_rat_' }, gender: 1 }, r], createFaceDetailsFoe({ parentQuest: { uid: 3 }, symbol: { original: '_rat_' }, gender: 1 }, () => r));
 for (const f of [
   { factionFaceIndex: 0, faceIndex: 2 }, { factionFaceIndex: 60 }, { factionFaceIndex: 61 }, { factionFaceIndex: 502 }, { factionFaceIndex: 503, isChild: true, faceIndex: 3 },
