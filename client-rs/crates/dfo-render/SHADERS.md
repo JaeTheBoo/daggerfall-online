@@ -7,6 +7,12 @@ file in `src/shaders/`. Each WGSL file's header names its JS program and what it
 `frame.wgsl` holds the uniforms the world programs share. `fog.wgsl` ports `src/render/fogGlsl.js` FOG_GLSL (the
 linear, exp and exp2 fog); the focus, the haze and the Deep Waters fog are not ported yet.
 
+Two chunks wait for the terrain and Enhanced Lighting programs that include them. `wet.wgsl` ports
+`src/render/wetGlsl.js` (the wet ground, puddles and ripples; `wet.rs` fills its dials). `ecotone.wgsl` ports
+`src/render/ecotoneGlsl.js` (the biome blend; `ecotone.rs` fills its dials and bindings). The classic look's
+rewrite (`classic_shadow_lane.rs`) works on WGSL text. Each has no pipeline yet, so `tests/portb_shaders.rs`
+parses and validates it with naga.
+
 Every world texture carries a mip chain (made on the CPU as GL's generateMipmap makes it) and is sampled
 NEAREST_MIPMAP_NEAREST, as renderer.js uploads TEXTURE.nnn art. The dungeon's light model (`lights.rs`) and the
 classic sky's panorama picks (`sky.rs`) are data for these programs, not programs of their own.

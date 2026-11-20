@@ -9,5 +9,6 @@
 pub mod bake;
 pub mod cache;
 pub mod cap;
+pub mod ether_bake;
 pub mod surface;
 pub mod tile;

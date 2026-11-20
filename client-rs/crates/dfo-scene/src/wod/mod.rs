@@ -5,4 +5,6 @@ pub mod host;
 pub mod loader;
 pub mod objects;
 pub mod pack;
+pub mod privateers_hold;
 pub mod rock_uv;
+pub mod spawner;

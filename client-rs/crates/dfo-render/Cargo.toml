@@ -16,3 +16,5 @@ serde_json = { workspace = true, features = ["float_roundtrip"] }
 
 [dev-dependencies]
 png = "0.18"
+# The WGSL chunks with no pipeline of their own yet (wet, ecotone, the classic look) validate as wgpu would take them.
+naga = { version = "30", features = ["wgsl-in"] }
