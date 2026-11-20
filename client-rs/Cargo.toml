@@ -38,6 +38,7 @@ members = [
     "crates/dfo-video",
     "crates/dfo-wire",
     "crates/dfo-realm",
+    "crates/dfo-actors",
 ]
 
 [workspace.package]
