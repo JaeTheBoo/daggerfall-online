@@ -109,3 +109,21 @@ objects in number fields) checks that every rule runs on them.
 After the JS changes a table, copy the fixture's file over the crate's `data/` copy: a test fails until they match.
 - Item names in other languages: `dfo_items::locale::LocaleText` holds a locale's string tables (loaded from DFU-format
   CSV) and MAGIC.DEF's names. `fixtures/itemnames/locales.json` holds the JS's names for every locale in `locales/`.
+
+Motor and math: `conformance/math.fixture.mjs` draws V8 Math results; `conformance/motor.fixture.mjs` drives the JS
+PlayerMotor the way the game server's shadow does and records its state every frame. `crates/dfo-motor` must match both
+bit for bit. For a long random soak: `MOTOR_SOAK=/tmp/soak MOTOR_SOAK_N=400 node conformance/motor.fixture.mjs`, then
+`MOTOR_FIXTURES=/tmp/soak cargo test -p dfo-motor --test motor`.
+
+The motor and camera fixtures commit their inputs and one FNV-1a 64 digest of the expected state per frame or row, not
+the state itself. The soak commands above still work. With `MOTOR_FIXTURE_FULL=1` the fixture scripts also write the
+full expected states to the git-ignored `conformance/fixtures/motor-full/` and `camera-full/` (a soak's to
+`<dir>/full.json`), and the tests then name the first field that differs.
+
+## dfo-combat
+
+`crates/dfo-combat`: the combat rules the client shows and predicts (the weapon machine and the swing's clock, the
+first-person weapon's view state, spell hands, techniques, two hands, reach and target picking, guns and shafts, blood
+timing, combat feel, the terms a blow carries, and the hit and damage chains the JS client still rolls), each held to the
+JS bit for bit by a `conformance/combat_*.fixture.mjs`. Its fixtures are seeded, written by `node conformance/run-all.mjs`
+and stay out of git. `crates/dfo-combat/README.md` lists the modules and the CLIENT-DECIDES places.
