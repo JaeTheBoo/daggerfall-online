@@ -16,6 +16,10 @@ dfo-arena = { path = "../dfo-arena" }
 dfo-netrest = { path = "../dfo-netrest" }
 # the Iliac Hand catalog (cardById, cardRules) and its hand limits
 dfo-realm = { path = "../dfo-realm" }
+# the pack pages' item tests: enchanted (dfo-items), rarity (dfo-loot), the wallet (dfo-sysb), the spellbook (dfo-magic)
+dfo-loot = { path = "../dfo-loot" }
+dfo-sysb = { path = "../dfo-sysb" }
+dfo-magic = { path = "../dfo-magic" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]

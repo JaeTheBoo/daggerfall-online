@@ -845,9 +845,12 @@ dependencies = [
  "dfo-actors",
  "dfo-arena",
  "dfo-items",
+ "dfo-loot",
+ "dfo-magic",
  "dfo-motor",
  "dfo-netrest",
  "dfo-realm",
+ "dfo-sysb",
  "serde_json",
 ]
 

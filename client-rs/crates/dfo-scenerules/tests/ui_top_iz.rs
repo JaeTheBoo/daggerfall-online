@@ -4,6 +4,12 @@ mod common;
 
 use common::{check, f, num};
 use dfo_realm::iliac::cards::card_by_id;
+use dfo_scenerules::ui::top::pack_pages as pp;
+use dfo_scenerules::ui::top::store_filter as sf;
+
+fn menu_json(rows: Vec<sf::MenuRow>) -> Value {
+    json!(rows.into_iter().map(|r| json!({ "id": r.id, "label": r.label, "count": r.count })).collect::<Vec<_>>())
+}
 use dfo_scenerules::ui::top::iliac_table_hud as il;
 use dfo_scenerules::ui::top::profile_window as pw;
 use dfo_scenerules::ui::top::save_tile as st;
@@ -80,6 +86,32 @@ fn ui_top_iz_matches_js() {
         "holdingLead" => json!(il::holding_lead(&a[0], f(&a[1]) as usize)),
         "boardLines" => json!(il::board_lines(&a[0])),
         "prizeLine" => json!(il::prize_line(&a[0], a[1].as_str().unwrap())),
+        "pageOf" => json!(pp::page_of(&a[0])),
+        "isIngredientTemplate" => json!(pp::is_ingredient_template(a[0].as_f64())),
+        "storeQuery" => json!(sf::store_query(a[0].as_str().unwrap())),
+        "filterStore" | "storeFilterOptions" | "storeRarityOptions" | "storeMaterialOptions" => {
+            let items = a[0].as_array().unwrap();
+            let rows = a[1].as_array().unwrap();
+            let at = |it: &Value, k: usize| &rows[items.iter().position(|x| x == it).unwrap()][k];
+            let is_material = |it: &Value| at(it, 0).as_bool().unwrap();
+            let says_material = |it: &Value| at(it, 1).as_bool().unwrap();
+            let name_of = |it: &Value| at(it, 2).as_str().unwrap().to_string();
+            let tests = sf::StoreTests { is_material: &is_material, says_material: &says_material, name_of: &name_of };
+            match name {
+                "filterStore" => {
+                    let o = &a[2];
+                    let s = |k: &str| o[k].as_str().unwrap().to_string();
+                    let filt = sf::StoreFilter { cat: s("cat"), rarity: s("rarity"), material: s("material"), query: s("query") };
+                    json!(sf::filter_store(items, &filt, &tests)
+                        .into_iter()
+                        .map(|it| items.iter().position(|x| std::ptr::eq(x, it)).unwrap())
+                        .collect::<Vec<_>>())
+                }
+                "storeFilterOptions" => menu_json(sf::store_filter_options(items, a[2].as_str().unwrap(), &tests)),
+                "storeRarityOptions" => menu_json(sf::store_rarity_options(items, a[2].as_str().unwrap())),
+                _ => menu_json(sf::store_material_options(items, a[2].as_str().unwrap(), &tests)),
+            }
+        }
         _ => panic!("unknown case {name}"),
     }
     });

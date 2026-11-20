@@ -4,6 +4,11 @@ import { itemLongName } from '../../../src/systems/item/itemInfo.js';
 import * as ST from '../../../src/ui/saveTile.js';
 import { cardById } from '../../../src/net/iliac/iliacCards.js';
 import * as IL from '../../../src/ui/iliacTableHud.js';
+import * as PP from '../../../src/ui/packPages.js';
+import { isIngredientTemplate } from '../../../src/ui/native/nativeInventory.js';
+import * as SF from '../../../src/ui/storeFilter.js';
+import { isMaterialItem } from '../../../src/systems/materialsBag.js';
+import { itemSaysMaterial } from '../../../src/systems/item/itemInfo.js';
 import { sceneCases } from './cases.mjs';
 
 const c = sceneCases();
@@ -100,5 +105,41 @@ const boards = [null, { error: 'The board is down.' }, {}, { season: { n: 3, day
 for (const b of boards) c.add('boardLines', [b], IL.boardLines(b));
 for (const p of [null, {}, { card: 'rat', from: 'patron' }, { card: 'shock', from: 'deck' }, { card: 'nope' }]) for (const o of ['The regular', 'Ysolde'])
   c.add('prizeLine', [p, o], IL.prizeLine(p, o));
+
+// packPages.js, storeFilter.js
+const goods = [
+  { group: 'Weapons', templateIndex: 115, material: 1, name: 'Steel Longsword', identified: true },
+  { group: 'Weapons', templateIndex: 113, material: 6, name: 'Ebony Dagger', identified: true, rarity: 'rare' },
+  { group: 'Armor', templateIndex: 102, material: 2, name: 'Silver Helm', identified: true },
+  { group: 'Armor', templateIndex: 109, material: 0, name: 'Leather Cuirass', identified: true },
+  { group: 'MensClothing', templateIndex: 141, name: 'Shirt' },
+  { group: 'WomensClothing', templateIndex: 160, name: 'Dress' },
+  { group: 'UselessItems1', templateIndex: 83, name: 'Potion' },
+  { group: 'UselessItems1', templateIndex: 84, name: 'Junk' },
+  { group: 'Gems', templateIndex: 0, name: 'Ruby' },
+  { group: 'MiscItems', templateIndex: 275, name: 'Letter of credit' },
+  { group: 'PlantIngredients1', templateIndex: 5, name: 'Root Tendrils' },
+  { group: 'Books', templateIndex: 132, name: 'Spellbook' },
+  { group: 'Books', templateIndex: 0, name: 'Book' },
+  { group: 'Maps', templateIndex: 0, name: 'Map' },
+  { group: 'MiscItems', templateIndex: 900, name: 'Thing', enchantments: [{ type: 1 }] },
+  { group: 'MetalIngredients', templateIndex: 0, name: 'Iron ingot' },
+  { group: 'MiscItems', templateIndex: 3, name: 'Rope', equipSlot: 4 },
+  {},
+];
+for (const it of [null, ...goods]) c.add('pageOf', [it], PP.pageOf(it));
+for (const i of [-1, 0, 77, 78, 5.5, NaN]) c.add('isIngredientTemplate', [i], isIngredientTemplate(i));
+const tests = goods.map((it) => [isMaterialItem(it), itemSaysMaterial(it), it.name ?? '']);
+c.add('storeQuery', ['  Steel  '], SF.storeQuery('  Steel  '));
+c.add('storeQuery', ['x'.repeat(50)], SF.storeQuery('x'.repeat(50)));
+for (const cat of ['all', 'materials', 'weapons', 'armor', 'books', 'nope']) for (const rarity of ['all', 'rare', 'common', 'zzz'])
+  for (const material of ['all', 'Steel', 'Leather', 'Ebony', 'Wood']) for (const query of ['', 'STEEL', '  e '])
+    c.add('filterStore', [goods, tests, { cat, rarity, material, query }], SF.filterStore(goods, { cat, rarity, material, query }).map((it) => goods.indexOf(it)));
+for (const ch of ['all', 'books', 'potions', 'rare', 'gilded', 'Daedric', 'Steel']) {
+  c.add('storeFilterOptions', [goods, tests, ch], SF.storeFilterOptions(goods, ch));
+  c.add('storeRarityOptions', [goods, tests, ch], SF.storeRarityOptions(goods, ch));
+  c.add('storeMaterialOptions', [goods, tests, ch], SF.storeMaterialOptions(goods, ch));
+}
+c.add('storeFilterOptions', [[], [], 'all'], SF.storeFilterOptions([], 'all'));
 
 console.log(`scenerules ui_top_iz: ${c.write('ui_top_iz.json')} cases`);
