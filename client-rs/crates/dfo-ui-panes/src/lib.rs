@@ -10,6 +10,7 @@ pub mod deckplan;
 pub mod flow;
 pub mod gambit;
 pub mod listpicker;
+pub mod refit;
 pub mod shortcuts;
 pub mod shots;
 pub mod spellmaker;

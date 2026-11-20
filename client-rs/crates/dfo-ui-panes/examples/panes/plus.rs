@@ -43,6 +43,17 @@ pub fn shots(ctx: &mut Ctx) -> R {
         m.sheet(&v).draw(&ctx.kit, &ctx.fonts, &mut q);
         ctx.save("waypoint", &q)?;
     }
+    if ctx.wants("figurehead") {
+        let mut q = Quads::new();
+        for (n, left) in [(1usize, 40.0), (6, 400.0)] {
+            let pic = dfo_ui_panes::refit::carving_picture(n, 0, &[], 240).expect("a carving");
+            let img = pic.image();
+            let tex = ctx.upload(&img);
+            let (w, h) = (img.width as f64, img.height as f64);
+            q.push(dfo_ui::Quad { tex: Some(tex), x: left, y: 40.0, w, h, uv: dfo_ui::FULL_UV, color: [1.0; 4] });
+        }
+        ctx.save("figurehead", &q)?;
+    }
     if ctx.wants("deckplan") {
         deckplan(ctx)?;
     }
