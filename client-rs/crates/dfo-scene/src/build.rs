@@ -207,7 +207,8 @@ impl<'p> Builder<'p> {
             let mut arch = Arch3dFile::new(&self.arch).map_err(|e| e.0)?;
             let built = match arch.record_index(id) {
                 Some(i) => {
-                    let mesh = arch.mesh(i).map_err(|e| e.0)?;
+                    let mut mesh = arch.mesh(i).map_err(|e| e.0)?;
+                    crate::seams::patch_seams(id, &mut mesh);
                     let textures = &mut self.textures;
                     Some(model_mesh(&mesh, |a, r| {
                         textures.size(a as u16, r as u16).map_or((1.0, 1.0), |(w, h)| (w as f64, h as f64))
