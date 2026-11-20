@@ -928,12 +928,16 @@ impl Machine {
         if let Some(why) = self.restart_refusal(uid, refuse) {
             return Err(why);
         }
-        let (name, faction) = match self.quest(uid) {
-            Some(q) => (q.name.clone(), q.faction_id),
+        let (name, faction, old_ql) = match self.quest(uid) {
+            Some(q) => (q.name.clone(), q.faction_id, q.ql.clone()),
             None => return Err("gone".into()),
         };
-        // shortcut: a questlines-stamped quest is read with its branch by the host (`getQuestSourceLines(name, true)`)
-        let fresh = world.quest_source(&name).and_then(|lines| {
+        // a stamped quest is read with its branch and restarts stamped, whatever the switch says now
+        let source = match old_ql {
+            Some(_) => world.quest_source_for_share(&name, Some(true)),
+            None => world.quest_source(&name),
+        };
+        let fresh = source.and_then(|lines| {
             {
                 let dice = (self.new_dice)(&name);
                 self.parse(&lines, faction, world, dice)
@@ -943,6 +947,14 @@ impl Machine {
         let Some(mut fresh) = fresh else {
             return Err("unparsed".into());
         };
+        if let Some(old) = old_ql {
+            fresh.ql = Some(self.questlines_stamp(&fresh, world).unwrap_or(
+                crate::questlines::state::QlState {
+                    tier: old.tier,
+                    ..Default::default()
+                },
+            ));
+        }
         if let Some(old) = self.quest(uid) {
             for r in &old.resources {
                 if r.item().is_some_and(|i| i.gold_paid) {

@@ -10,9 +10,9 @@ use serde_json::{json, Map, Value};
 use crate::action::Kind;
 use crate::machine::push_once;
 use crate::quest::{Quest, TaskType};
+use crate::questlines::state::QlState;
 use crate::resource::{Foe, Resource};
 use crate::save::{link_item, shift_quest_stamps};
-use crate::questlines::state::QlState;
 use crate::text::Symbol;
 use crate::{parser, Machine, World};
 
@@ -1497,8 +1497,14 @@ impl Machine {
                 return None;
             }
         };
-        if let Some(st) = &mut q.ql {
-            st.tier = world.questlines_tier(uid).unwrap_or(1);
+        if q.ql.is_some() {
+            let tier = match self.questlines.as_ref() {
+                Some(l) => l.stamp(&q, world).map_or(1, |s| s.tier),
+                None => world.questlines_tier(uid).unwrap_or(1),
+            };
+            if let Some(st) = &mut q.ql {
+                st.tier = tier;
+            }
         }
         for r in &mut q.resources {
             if let Some(i) = r.item_mut() {
@@ -1806,6 +1812,11 @@ impl Machine {
         Self::rearm_newly_completed(q, Some(&before));
         if finishing {
             q.finished_by_sync = true;
+            if q.ticks_to_end <= 0 {
+                if let Some(layer) = self.questlines.as_mut() {
+                    layer.ending(q, world, &self.globals, &self.tables);
+                }
+            }
             q.end_quest(world);
         }
         Some(uid)

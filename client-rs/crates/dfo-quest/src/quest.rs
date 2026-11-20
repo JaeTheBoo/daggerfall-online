@@ -121,6 +121,15 @@ pub(crate) trait Host {
     fn reward_shares(&self) -> i32 {
         1
     }
+    /// The questlines layer and the tables it reads (`hooks.questReward`, `hooks.questEnding`).
+    fn questlines(
+        &mut self,
+    ) -> Option<(
+        &mut crate::questlines::layer::Layer,
+        &crate::table::QuestTables,
+    )> {
+        None
+    }
 }
 
 /// A host with no other quests.
@@ -236,6 +245,8 @@ pub struct Quest {
     pending_popups: Vec<Vec<Token>>,
     pending_click_rearms: Vec<String>,
     pub(crate) prompts_up: HashSet<(String, usize)>,
+    /// The questlines' questions up or waiting to be asked again, by place (`held`): not saved.
+    pub(crate) asks_held: std::collections::HashMap<(String, usize), i32>,
     running: Option<usize>,
     rearms_owed: Vec<bool>,
     pub(crate) dice: Box<dyn Dice>,
@@ -296,6 +307,7 @@ impl Quest {
             pending_popups: Vec::new(),
             pending_click_rearms: Vec::new(),
             prompts_up: HashSet::new(),
+            asks_held: std::collections::HashMap::new(),
             running: None,
             rearms_owed: Vec::new(),
             dice,
@@ -1065,6 +1077,55 @@ impl Quest {
         if let Some(next) = action.prompt_choice(button) {
             self.start_task(&next, ctx);
         }
+    }
+
+    /// The questlines' `ask` answered: `pick` the choice's index among those shown, `None` closed unanswered.
+    pub(crate) fn answer_choice(
+        &mut self,
+        task: &str,
+        index: usize,
+        pick: Option<usize>,
+        ctx: &mut Ctx,
+    ) {
+        let at = (task.to_string(), index);
+        if self.asks_held.get(&at) == Some(&crate::action::ASK_UP) {
+            self.asks_held.remove(&at);
+        }
+        let Some(pick) = pick else {
+            self.asks_held.insert(at, crate::action::ASK_AGAIN_TICKS);
+            return;
+        };
+        let Some(ti) = self.task_index(task) else {
+            return;
+        };
+        let Some(crate::action::Action {
+            kind: crate::action::Kind::QlAsk(a),
+            is_complete: false,
+        }) = self.tasks[ti].actions.get(index)
+        else {
+            return;
+        };
+        let shown: Vec<Symbol> = a
+            .choice_ids
+            .iter()
+            .zip(&a.choice_tasks)
+            .filter(|(id, _)| self.message(**id).is_some())
+            .map(|(_, t)| t.clone())
+            .collect();
+        let Some(chosen) = shown.get(pick).cloned() else {
+            return;
+        };
+        let any_set = a.choice_tasks.iter().any(|s| {
+            self.task_index(&s.name)
+                .is_some_and(|i| self.tasks[i].triggered)
+        });
+        if crate::questlines::law::is_ending(self) || self.tombstoned || any_set {
+            return;
+        }
+        if let Some(act) = self.tasks[ti].actions.get_mut(index) {
+            act.is_complete = true;
+        }
+        self.start_task(&chosen, ctx);
     }
 
     /// The draw a quest's action makes (`quest.rolls`).

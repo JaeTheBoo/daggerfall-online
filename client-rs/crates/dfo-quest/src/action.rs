@@ -513,6 +513,18 @@ action_kinds! {
     UnrestrainFoe { foe_symbol: Symbol }
     /// `train pc <skill>`.
     TrainPc { skill: i32 }
+    /// `ask N choices N _a_ N _b_ ...` (the questlines'): a choice in the player's own words.
+    QlAsk { id: i32, choice_ids: Vec<i32>, choice_tasks: Vec<Symbol> }
+    /// `outcome _name_`: the outcome a stamped quest reached, where the script says it.
+    QlOutcome { outcome_symbol: Symbol }
+    /// `ql act <kind> <n>`: true once n acts of a kind were heard since the task was first asked.
+    QlAct { kind: String, count: i64, from: Option<i64> }
+    /// `ql paid`: the quest paid, quietly.
+    QlPaid {}
+    /// `ql name _person_ <Name> [female|male]`.
+    QlName { person_symbol: Symbol, given: String, gender: String }
+    /// `ql gone _foe_ ...`: the foes named stood, and none stands now.
+    QlGone { foe_symbols: Vec<Symbol>, seen: bool }
     /// `promptmulti N 1:a _a_ 2:b _b_ ...`.
     PromptMulti { id: i32, #[serde(rename = "opt1button")] opt1_button: i32, #[serde(rename = "opt2button")] opt2_button: i32, #[serde(rename = "opt3button")] opt3_button: i32, #[serde(rename = "opt4button")] opt4_button: i32, #[serde(rename = "opt1TaskSymbol")] opt1_task: Option<Symbol>, #[serde(rename = "opt2TaskSymbol")] opt2_task: Option<Symbol>, #[serde(rename = "opt3TaskSymbol")] opt3_task: Option<Symbol>, #[serde(rename = "opt4TaskSymbol")] opt4_task: Option<Symbol> }
 }
@@ -1483,6 +1495,68 @@ pub(crate) fn create(line: &str, ctx: &mut ParseCtx) -> QResult<Option<Action>> 
             Ok(Some(Kind::PromptMulti(p)))
         }
     );
+    // the questlines' six, after DFU's (a first-match scan; no DFU pattern claims these lines)
+    template!(
+        r"^\s*ask (?<id>\d+) choices (?<rest>(?:\d+ [a-zA-Z0-9_.]+\s*){2,4})$",
+        |c| {
+            let words = js_split_words(g(&c, &["rest"]).unwrap_or("").trim());
+            if !words.len().is_multiple_of(2) {
+                return Ok(None);
+            }
+            let mut a = QlAsk {
+                id: int(&c, &["id"])?,
+                choice_ids: Vec::new(),
+                choice_tasks: Vec::new(),
+            };
+            for w in words.chunks(2) {
+                a.choice_ids.push(w[0].parse().unwrap_or(0));
+                a.choice_tasks.push(Symbol::new(w[1]));
+            }
+            Ok(Some(Kind::QlAsk(a)))
+        }
+    );
+    template!(r"^\s*outcome (?<name>[a-zA-Z0-9_.]+)\s*$", |c| {
+        Ok(Some(Kind::QlOutcome(QlOutcome {
+            outcome_symbol: sym(&c, &["name"]),
+        })))
+    });
+    template!(
+        r"^\s*ql act (?<kind>[a-z][a-z0-9-]{0,39}) (?<n>\d+)\s*$",
+        |c| {
+            let count = g(&c, &["n"])
+                .and_then(|n| n.parse::<f64>().ok())
+                .unwrap_or(1.0)
+                .max(1.0) as i64;
+            Ok(Some(Kind::QlAct(QlAct {
+                kind: g(&c, &["kind"]).unwrap_or("").into(),
+                count,
+                from: None,
+            })))
+        }
+    );
+    template!(r"^\s*ql paid\s*$", |_c| Ok(Some(Kind::QlPaid(QlPaid {}))));
+    template!(
+        r"^\s*ql name (?<sym>_[a-zA-Z0-9_.]+_) (?<given>[A-Za-z][A-Za-z'_-]{0,47})(?: (?<gender>female|male))?\s*$",
+        |c| {
+            Ok(Some(Kind::QlName(QlName {
+                person_symbol: sym(&c, &["sym"]),
+                given: g(&c, &["given"]).unwrap_or("").replace('_', " "),
+                gender: g(&c, &["gender"]).unwrap_or("").into(),
+            })))
+        }
+    );
+    template!(r"^\s*ql gone((?: _[a-zA-Z0-9_.]+_){1,4})\s*$", |c| {
+        let foes = c
+            .get(1)
+            .map_or("", |m| m.as_str())
+            .split_whitespace()
+            .map(Symbol::new)
+            .collect();
+        Ok(Some(Kind::QlGone(QlGone {
+            foe_symbols: foes,
+            seen: false,
+        })))
+    });
     Ok(None)
 }
 
@@ -1574,6 +1648,8 @@ impl Action {
                 | Season(_)
                 | Weather(_)
                 | Climate(_)
+                | QlAct(_)
+                | QlGone(_)
         )
     }
 
@@ -1608,6 +1684,7 @@ impl Action {
                 | JournalNote(_)
                 | TrainPc(_)
                 | RunQuest(_)
+                | QlAsk(_)
         )
     }
 
@@ -1893,6 +1970,44 @@ impl Action {
                 .world
                 .stat(&a.attribute)
                 .is_some_and(|v| v >= a.min_attribute_value),
+            Kind::QlAct(a) => match q.ql.as_ref() {
+                None => false,
+                Some(st) => {
+                    let heard = st.acts.get(&a.kind).copied().unwrap_or(0);
+                    let from = *a.from.get_or_insert(heard);
+                    heard - from >= a.count
+                }
+            },
+            Kind::QlGone(a) => {
+                let foes: Vec<&crate::resource::Resource> = a
+                    .foe_symbols
+                    .iter()
+                    .filter_map(|s| q.resource(&s.name).filter(|r| r.foe().is_some()))
+                    .collect();
+                if foes.is_empty() {
+                    return Ok(false);
+                }
+                let mut stands = false;
+                for r in &foes {
+                    match ctx.world.quest_foe_stands(uid, &r.symbol.name) {
+                        None => return Ok(false),
+                        Some(true) => stands = true,
+                        Some(false) => {}
+                    }
+                }
+                if stands {
+                    a.seen = true;
+                    return Ok(false);
+                }
+                let killed = foes[0]
+                    .foe()
+                    .is_some_and(|f| f.kill_count >= f.spawn_count.max(1));
+                if !a.seen || killed {
+                    return Ok(false);
+                }
+                a.seen = false;
+                true
+            }
             _ => false,
         })
     }
@@ -1933,6 +2048,11 @@ impl Action {
                     q.show_message_popup(a.text_id, false, false, ctx.world)?;
                 }
                 q.quest_break = true;
+                if q.ticks_to_end <= 0 {
+                    if let Some((layer, tables)) = ctx.host.questlines() {
+                        layer.ending(q, ctx.world, ctx.globals, tables);
+                    }
+                }
                 q.end_quest(ctx.world);
                 true
             }
@@ -2149,7 +2269,7 @@ impl Action {
                 let Some(it) = item(q, &a.item_symbol) else {
                     return Ok(());
                 };
-                let (is_gold, gold_paid, gold) = (it.is_gold, it.gold_paid, it.gold.unwrap_or(0));
+                let (is_gold, gold_paid) = (it.is_gold, it.gold_paid);
                 if is_gold && !gold_paid {
                     it.gold_paid = true;
                 }
@@ -2157,8 +2277,10 @@ impl Action {
                 if is_gold {
                     if !gold_paid {
                         if a.the_reward {
-                            ctx.world.quest_reward(uid, Some(&a.item_symbol.name));
+                            quest_reward(q, Some(&a.item_symbol.name), ctx);
                         }
+                        // read after the reward: a stamped quest's outcome scales it
+                        let gold = item(q, &a.item_symbol).and_then(|i| i.gold).unwrap_or(0);
                         ctx.world.add_gold(gold);
                         ctx.world.add_hud_text(
                             &YOU_RECEIVE_GOLD_PIECES.replace("%s", &gold.to_string()),
@@ -2537,6 +2659,48 @@ impl Action {
                 );
                 true
             }
+            Kind::QlAsk(a) => {
+                ql_ask(a, q, ti, i, ctx);
+                false
+            }
+            Kind::QlOutcome(a) => {
+                let name = a.outcome_symbol.name.clone();
+                let sheet = crate::questlines::sheets::sheet_for(&q.name);
+                if let Some(st) =
+                    q.ql.as_mut()
+                        .filter(|s| s.outcome.is_none() && !name.is_empty())
+                {
+                    if sheet.is_none_or(|s| s.outcomes.iter().any(|o| o.id == name)) {
+                        st.outcome = Some(name);
+                    }
+                }
+                true
+            }
+            Kind::QlPaid(_) => {
+                let shares = ctx.host.reward_shares();
+                if let Some((layer, _)) = ctx.host.questlines() {
+                    layer.reward(q, None, shares, ctx.world, ctx.globals);
+                }
+                q.success = true;
+                true
+            }
+            Kind::QlName(a) => {
+                let given = a.given.clone();
+                let female = match a.gender.as_str() {
+                    "female" => Some(1),
+                    "male" => Some(0),
+                    _ => None,
+                };
+                if let Some(p) = person(q, &a.person_symbol) {
+                    p.display_name = given;
+                } else if let Some(f) = foe(q, &a.person_symbol) {
+                    f.display_name = given;
+                    if let Some(g) = female.filter(|_| f.foe_type & 128 != 0) {
+                        f.humanoid_gender = g;
+                    }
+                }
+                true
+            }
             // the conditions do their work in check_trigger
             _ => false,
         };
@@ -2636,6 +2800,45 @@ fn prompt(
     !shown
 }
 
+/// A question up, by its place: held while its box is up (`UP`).
+pub(crate) const ASK_UP: i32 = -1;
+/// A question answered with no pick is asked again this many ticks later (`ASK_AGAIN_TICKS`).
+pub const ASK_AGAIN_TICKS: i32 = 300;
+
+/// `QlAsk.update`: the question shown once at a time; a received copy kept in step with its sharer asks nothing.
+fn ql_ask(a: &QlAsk, q: &mut Quest, ti: usize, i: usize, ctx: &mut Ctx) {
+    let at = (q.tasks[ti].symbol.name.clone(), i);
+    match q.asks_held.get(&at).copied() {
+        Some(ASK_UP) => return,
+        Some(n) if n > 0 => {
+            q.asks_held.insert(at, n - 1);
+            return;
+        }
+        _ => {}
+    }
+    let awaits_sharer = q.ql.as_ref().is_some_and(|s| s.received)
+        && ctx.host.shared_copy()
+        && ctx.world.party_size().max(1) > 1
+        && q.sent_by.as_deref().is_none_or(|s| ctx.world.party_has(s));
+    if awaits_sharer {
+        return;
+    }
+    let choices: Vec<i32> = a
+        .choice_ids
+        .iter()
+        .copied()
+        .filter(|&id| q.message(id).is_some())
+        .collect();
+    if choices.is_empty() {
+        return;
+    }
+    let message = q.message(a.id).is_some().then_some(a.id);
+    q.asks_held.insert(at.clone(), ASK_UP);
+    if !ctx.world.show_choice(q.uid, message, &choices, &at.0, i) {
+        q.asks_held.insert(at, ASK_AGAIN_TICKS);
+    }
+}
+
 /// The face an `add face` / `drop face` names: the Person's, else the Foe's.
 fn face_of(q: &Quest, person: &Symbol, foe: &Symbol) -> Option<String> {
     if !person.name.is_empty() {
@@ -2710,6 +2913,15 @@ fn dialog_link(
     }
 }
 
+/// `hooks.questReward`: the layer's reward at the script's own moment, then the world's word of it.
+fn quest_reward(q: &mut Quest, item: Option<&str>, ctx: &mut Ctx) {
+    let shares = ctx.host.reward_shares();
+    if let Some((layer, _)) = ctx.host.questlines() {
+        layer.reward(q, item, shares, ctx.world, ctx.globals);
+    }
+    ctx.world.quest_reward(q.uid, item);
+}
+
 /// `GivePc.update`; answers whether it is done. A reward with words waits for a town in the day.
 fn give_pc(a: &mut GivePc, q: &mut Quest, ctx: &mut Ctx) -> QResult<bool> {
     let uid = q.uid;
@@ -2731,7 +2943,7 @@ fn give_pc(a: &mut GivePc, q: &mut Quest, ctx: &mut Ctx) -> QResult<bool> {
         return Ok(false);
     }
     if a.is_nothing {
-        ctx.world.quest_reward(uid, None);
+        quest_reward(q, None, ctx);
         offer_with_quest_complete(q, None, ctx)?;
         return Ok(true);
     }
@@ -2739,7 +2951,7 @@ fn give_pc(a: &mut GivePc, q: &mut Quest, ctx: &mut Ctx) -> QResult<bool> {
         return Ok(false);
     };
     if it.gold_paid && it.is_gold {
-        ctx.world.quest_reward(uid, None);
+        quest_reward(q, None, ctx);
         offer_with_quest_complete(q, None, ctx)?;
         a.offer_immediately = false;
         return Ok(true);
@@ -2748,7 +2960,7 @@ fn give_pc(a: &mut GivePc, q: &mut Quest, ctx: &mut Ctx) -> QResult<bool> {
         it.gold_paid = true;
     }
     let name = a.item_symbol.name.clone();
-    ctx.world.quest_reward(uid, Some(&name));
+    quest_reward(q, Some(&name), ctx);
     share_quest_gold(q, &name, ctx);
     if a.text_id != 0 {
         ctx.world.give_item_to_player(uid, &name, true);

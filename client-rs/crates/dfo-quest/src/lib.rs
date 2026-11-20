@@ -515,9 +515,80 @@ pub trait World {
     }
     /// A one-time quest is taken (`questLists.markOneTimeAccepted`).
     fn mark_one_time_accepted(&mut self, name: &str) {}
-    /// The quest is a step of a questline (`qlLines.js lineStepOf`): never shared. The questlines layer answers it.
+    /// The quest is a step of a questline (`qlLines.js lineStepOf`): never shared.
     fn questline_step(&self, name: &str) -> bool {
+        questlines::lines::line_step_of(name).is_some()
+    }
+
+    // ---- the questlines layer (`qlLayer.js`'s ctx and the bridge's deps) ----
+    /// The questlines switch (`questlinesOn`): the player's offline, forced on online.
+    fn questlines_on(&self) -> bool {
         false
+    }
+    /// The quest list row's minReq (`findQuestMeta(name).quest.minReq`), `None` for none.
+    fn quest_min_req(&self, name: &str) -> Option<i64> {
+        None
+    }
+    /// A start's quest (`isStartQuestName`): begun on a new character, never taken.
+    fn is_start_quest(&self, name: &str) -> bool {
+        false
+    }
+    /// The Tutorials' Questlines page (`noteFirstUse('questlines')`).
+    fn questlines_first_use(&mut self) {}
+    /// The item system's roll of a reward's pieces (`rollRewardChoice`).
+    fn roll_reward_choice(
+        &mut self,
+        roll: &questlines::rewards::RewardRoll,
+    ) -> Vec<questlines::rewards::Piece> {
+        Vec::new()
+    }
+    /// The character's home took the quest: its ending's gear is the home's (`questHomeHolds`).
+    fn quest_home_holds(&self, uid: u64) -> bool {
+        false
+    }
+    /// Online, the quest's clock is the shared one (`hooks.sharedClock`): a failure costs no standing.
+    fn shared_clock(&self) -> bool {
+        false
+    }
+    /// The host has a door a taken piece goes through (`ctx.offerReward`).
+    fn has_reward_door(&self) -> bool {
+        false
+    }
+    /// A taken piece goes through the door.
+    fn offer_reward_piece(&mut self, item: &serde_json::Value) {}
+    /// An offer made (`onQuestlineOffer`).
+    fn questline_offer(&mut self, offer: &questlines::layer::Offer) {}
+    /// An offer the cap dropped (`onOfferDropped`).
+    fn questline_offer_dropped(&mut self, offer: &questlines::layer::Offer) {}
+    /// A title or key the service paid (`onHonour`).
+    fn questline_honour(&mut self, honour: &serde_json::Value) {}
+    /// The account service's door for the lines' claims is there (`service`).
+    fn ql_service(&self) -> bool {
+        false
+    }
+    /// A guest's page (`service.guest()`).
+    fn ql_guest(&self) -> bool {
+        false
+    }
+    /// A step's need holds now (`NEED_CHECKS`).
+    fn ql_need(&self, need: questlines::lines::Need) -> bool {
+        false
+    }
+    /// The questlines' `ask` (`showChoice`): the question's message and the choices' messages; the answer comes back
+    /// through [`Machine::answer_choice`] with the same `task` and `index`. `false`: no box shown, asked again later.
+    fn show_choice(
+        &mut self,
+        uid: u64,
+        message_id: Option<i32>,
+        choices: &[i32],
+        task: &str,
+        index: usize,
+    ) -> bool {
+        false
+    }
+    /// A quest Foe stands in a scene now (`questFoeStands`), `None` where the world cannot say.
+    fn quest_foe_stands(&self, uid: u64, symbol: &str) -> Option<bool> {
+        None
     }
     /// A quest's script for a shared copy's shape check, read as the copy was (`questlines`: its questlines stamp;
     /// `None`: the switch as it stands).

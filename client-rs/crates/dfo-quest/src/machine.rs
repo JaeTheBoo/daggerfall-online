@@ -70,6 +70,8 @@ pub struct Machine {
     /// Each owed start's failed tries and the beat its next is due at (`_startsTried`).
     pub(crate) starts_tried: HashMap<String, (u32, u64)>,
     pub(crate) spine_tries: u32,
+    /// The questlines layer over this machine (`createQuestlines`), `None` for a host with none.
+    pub questlines: Option<crate::questlines::layer::Layer>,
 }
 
 impl std::fmt::Debug for Machine {
@@ -97,6 +99,7 @@ struct Others<'a> {
     shared_copy: bool,
     /// The shares its gold reward is paid in (`rewardShares`).
     reward_shares: i32,
+    questlines: Option<&'a mut crate::questlines::layer::Layer>,
 }
 
 impl Host for Others<'_> {
@@ -116,6 +119,10 @@ impl Host for Others<'_> {
 
     fn reward_shares(&self) -> i32 {
         self.reward_shares
+    }
+
+    fn questlines(&mut self) -> Option<(&mut crate::questlines::layer::Layer, &QuestTables)> {
+        Some((self.questlines.as_deref_mut()?, self.tables))
     }
 
     fn start_quest(&mut self, name: &str, world: &mut dyn World) -> Option<u64> {
@@ -231,6 +238,7 @@ impl Machine {
             last_npc: None,
             starts_tried: HashMap::new(),
             spine_tries: 0,
+            questlines: None,
         }
     }
 
@@ -268,6 +276,9 @@ impl Machine {
         quest.smaller_dungeons_state = world.smaller_dungeons_state();
         if !world.is_online() {
             self.adopt_linked_dungeon_size(&mut quest);
+        }
+        if quest.ql.is_none() {
+            quest.ql = self.questlines_stamp(&quest, world);
         }
         let uid = quest.uid;
         let name = quest.name.to_uppercase();
@@ -371,6 +382,7 @@ impl Machine {
             last_npc,
             starts_owed,
             faction_listeners,
+            questlines,
             ..
         } = self;
         let (before, rest) = quests.split_at_mut(index);
@@ -388,6 +400,7 @@ impl Machine {
             faction_listeners,
             shared_copy,
             reward_shares,
+            questlines: questlines.as_mut(),
         };
         let mut ctx = Ctx {
             world,
@@ -462,11 +475,14 @@ impl Machine {
         let Some(i) = self.quests.iter().position(|q| q.uid == uid) else {
             return;
         };
-        let q = &self.quests[i];
-        if ended && !q.complete && !q.tombstoned {
+        if ended && !self.quests[i].complete && !self.quests[i].tombstoned {
+            if let Some(mut layer) = self.questlines.take() {
+                layer.ending(&mut self.quests[i], world, &self.globals, &self.tables);
+                self.questlines = Some(layer);
+            }
             world.quest_ending(uid);
         }
-        if !q.tombstoned {
+        if !self.quests[i].tombstoned {
             self.leave_finished_share(uid, world);
             self.note_ended(uid, world);
         }
@@ -476,6 +492,9 @@ impl Machine {
             .get(i)
             .map(|q| q.name.to_uppercase())
             .unwrap_or_default();
+        if let (Some(layer), Some(q)) = (self.questlines.as_mut(), self.quests.get(i)) {
+            layer.dropped(q, world);
+        }
         world.quest_ended(uid, &name);
     }
 
@@ -519,6 +538,29 @@ impl Machine {
     ) {
         if let Some(i) = self.quests.iter().position(|q| q.uid == uid) {
             self.with_quest(i, world, |q, ctx| q.answer_prompt(task, index, button, ctx));
+        }
+    }
+
+    /// Sets a quest's task by name from the host (`quest.startTask`), as a script's `start task` would.
+    pub fn set_task(&mut self, uid: u64, name: &str, world: &mut dyn World) {
+        if let Some(i) = self.quests.iter().position(|q| q.uid == uid) {
+            let sym = Symbol::new(name);
+            self.with_quest(i, world, |q, ctx| q.start_task(&sym, ctx));
+        }
+    }
+
+    /// The questlines' `ask` answered (see [`World::show_choice`]): the index among the choices shown, `None` closed
+    /// with no pick (asked again later).
+    pub fn answer_choice(
+        &mut self,
+        uid: u64,
+        task: &str,
+        index: usize,
+        pick: Option<usize>,
+        world: &mut dyn World,
+    ) {
+        if let Some(i) = self.quests.iter().position(|q| q.uid == uid) {
+            self.with_quest(i, world, |q, ctx| q.answer_choice(task, index, pick, ctx));
         }
     }
 

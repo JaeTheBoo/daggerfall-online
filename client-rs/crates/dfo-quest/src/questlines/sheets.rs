@@ -29,7 +29,9 @@ pub const QL_FAMILY_NAMES: [&str; 15] = [
 ];
 
 /// The pays an outcome may name (`PAY_NAMES`).
-pub const PAY_NAMES: [&str; 7] = ["standard", "lesser", "greater", "double", "betrayal", "own", "none"];
+pub const PAY_NAMES: [&str; 7] = [
+    "standard", "lesser", "greater", "double", "betrayal", "own", "none",
+];
 
 /// The first message id a branch's own words may take (`QL_MESSAGE_BASE`).
 pub const QL_MESSAGE_BASE: i32 = 1900;
@@ -125,7 +127,7 @@ pub struct Objective {
 }
 
 /// A questline ending's named piece (`named`).
-#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, Deserialize, serde::Serialize, PartialEq, Eq)]
 #[serde(default)]
 pub struct Named {
     /// The piece's name.
@@ -268,13 +270,16 @@ fn registry() -> &'static Registry {
                     for (name, list) in f.patches.0 {
                         let key = name.to_uppercase();
                         if r.patches.contains_key(&key) {
-                            r.faults.push(format!("qlPatches: {name} is patched by two families"));
+                            r.faults
+                                .push(format!("qlPatches: {name} is patched by two families"));
                             continue;
                         }
                         r.patches.insert(key, list);
                     }
                 }
-                Ok(f) => r.faults.push(format!("qlPatches: {} is no family", f.family)),
+                Ok(f) => r
+                    .faults
+                    .push(format!("qlPatches: {} is no family", f.family)),
                 Err(e) => r.faults.push(format!("patches: {e}")),
             }
         }
@@ -302,7 +307,10 @@ pub fn data_faults() -> &'static [String] {
 
 /// The quest's branch patches (`QL_PATCHES`), `None` where it has none.
 pub fn patches_for(name: &str) -> Option<&'static [TextPatch]> {
-    registry().patches.get(&name.to_uppercase()).map(Vec::as_slice)
+    registry()
+        .patches
+        .get(&name.to_uppercase())
+        .map(Vec::as_slice)
 }
 
 /// Whether a quest's branch is patched in (`hasQuestlinePatch`).
@@ -311,7 +319,12 @@ pub fn has_questline_patch(name: &str) -> bool {
 }
 
 /// `applyTextPatches`: line ends made `\n`, then each patch's text found exactly its count of times and replaced.
-pub fn apply_text_patches(label: &str, name: &str, patches: &[TextPatch], text: &str) -> Result<String, String> {
+pub fn apply_text_patches(
+    label: &str,
+    name: &str,
+    patches: &[TextPatch],
+    text: &str,
+) -> Result<String, String> {
     let mut out = text.replace("\r\n", "\n").replace('\r', "\n");
     for p in patches {
         if p.old.is_empty() {
@@ -358,7 +371,10 @@ mod tests {
     fn every_file_reads() {
         assert!(data_faults().is_empty(), "{:?}", data_faults());
         assert!(sheets().len() >= 300);
-        assert_eq!(sheet_for("qlbd01").map(|s| s.family.as_str()), Some("Questlines"));
+        assert_eq!(
+            sheet_for("qlbd01").map(|s| s.family.as_str()),
+            Some("Questlines")
+        );
         assert!(has_questline_patch("N0B40Y07"));
     }
 
@@ -370,6 +386,9 @@ mod tests {
             count: 2,
         }];
         assert!(apply_text_patches("T", "X", &p, "a").is_err());
-        assert_eq!(apply_text_patches("T", "X", &p, "a\r\na").as_deref(), Ok("b\nb"));
+        assert_eq!(
+            apply_text_patches("T", "X", &p, "a\r\na").as_deref(),
+            Ok("b\nb")
+        );
     }
 }
