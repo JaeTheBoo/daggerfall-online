@@ -25,6 +25,7 @@
 //! The client displays: nothing here decides a game outcome.
 
 pub mod build;
+pub mod card_table;
 pub mod climate;
 pub mod doors;
 pub mod dungeon;
