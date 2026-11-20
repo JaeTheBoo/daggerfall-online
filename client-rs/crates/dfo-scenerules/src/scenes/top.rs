@@ -4,6 +4,7 @@ pub mod arrival_set_down;
 pub mod aurum_cache_host;
 pub mod dungeon_identity;
 pub mod landform_sites_host;
+pub mod ocean_holes_abyss;
 pub mod oh_loot_host;
 pub mod poi_host;
 pub mod port_host;
