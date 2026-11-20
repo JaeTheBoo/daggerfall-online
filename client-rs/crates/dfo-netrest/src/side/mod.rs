@@ -1,11 +1,14 @@
 //! Ports of src/net files; see each submodule.
 
+pub mod armory;
+pub mod aurum;
 pub mod aurum_cache;
 pub mod boat;
 pub mod cache_proof;
 pub mod canon;
 pub mod chat;
 pub mod crew_sign;
+pub mod foe_bounds;
 pub mod foes_quiet;
 pub mod gift;
 pub mod heraldry;
