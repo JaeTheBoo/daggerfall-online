@@ -8,16 +8,49 @@
 use serde::{Deserialize, Serialize};
 
 /// Where the player is: the window loads this place's geometry when it changes.
+///
+/// A place of the world (`Exterior`, `Dungeon`) is keyed by its map pixel `(px, py)`, as worldPlaces.js keys its
+/// places ([`world_pixel_key`]): the Bay's own coordinates, negative west and north of the Bay, anywhere in Tamriel.
+/// `region` and `location` are its names, for display.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Place {
-    /// Outside a location: its map pixel's ground and its town blocks.
-    Exterior { region: String, location: String },
-    /// Inside a location's dungeon.
-    Dungeon { region: String, location: String },
+    /// Outside the place on map pixel (px, py): its ground and its town blocks.
+    Exterior { px: i32, py: i32, region: String, location: String },
+    /// Inside the dungeon of the place on map pixel (px, py). `kind` is the place's MAPS location type (WorldPlace
+    /// `type`): past the Bay it picks the lair's template; on the Bay the game's own row is read instead.
+    Dungeon { px: i32, py: i32, kind: u8, region: String, location: String },
     /// Inside a building: the RMB block that holds it and the building's record in that block.
     Interior { block: String, record: u32 },
     /// One BLOCKS.BSA block on its own (a viewer's place; a server never sends it).
     Block { name: String },
+}
+
+impl Place {
+    /// The world pixel a place of the world stands on, when it is a whole pixel of the world's grid.
+    pub fn pixel(&self) -> Option<(i32, i32)> {
+        match *self {
+            Place::Exterior { px, py, .. } | Place::Dungeon { px, py, .. } => {
+                (world_pixel_ok(px) && world_pixel_ok(py)).then_some((px, py))
+            }
+            Place::Interior { .. } | Place::Block { .. } => None,
+        }
+    }
+}
+
+/// A map pixel the wire carries lies within this of the Bay's corner, either way, on both axes (wire.js
+/// WORLD_PIXEL_BOUND, worldGrid.js WORLD_PIXEL_SPAN).
+pub const WORLD_PIXEL_SPAN: i32 = 8192;
+
+/// wire.js worldPixelOk: one axis of a map pixel of the world.
+pub fn world_pixel_ok(v: i32) -> bool {
+    v.abs() < WORLD_PIXEL_SPAN
+}
+
+/// worldGrid.js worldPixelKey: one whole number for every pixel of the world's grid, unlike MapsFile's
+/// `y * 1000 + x`, which only the Bay's own pixels keep apart.
+pub fn world_pixel_key(px: i32, py: i32) -> u32 {
+    let side = 2 * WORLD_PIXEL_SPAN;
+    ((py + WORLD_PIXEL_SPAN) * side + (px + WORLD_PIXEL_SPAN)) as u32
 }
 
 /// The player's eye: metres in the scene's frame, yaw and pitch in radians (yaw 0 looks along +z, north).
@@ -135,7 +168,8 @@ pub enum Intent {
     UseMagicItem,
     Rest,
     Transport,
-    /// A hotbar slot, 1..10 (QuickUse1, QuickUse2, QuickSpell, QuickOffHand, Hotbar5..Hotbar10).
+    /// A hotbar slot (QuickUse1, QuickUse2, QuickSpell, QuickOffHand, Hotbar5..Hotbar10). The server validates
+    /// 1..10: the client sends what the key names.
     Hotbar(u8),
 }
 
@@ -161,7 +195,13 @@ mod tests {
     #[test]
     fn view_and_intents_cross_a_wire_unchanged() {
         let view = WorldView {
-            place: Some(Place::Dungeon { region: "Daggerfall".into(), location: "Privateer's Hold".into() }),
+            place: Some(Place::Dungeon {
+                px: -300,
+                py: 120,
+                kind: 7,
+                region: "Skyrim".into(),
+                location: "A lair".into(),
+            }),
             pose: Pose { eye: [1.0, 2.0, 3.0], yaw: 0.5, pitch: -0.1 },
             mobiles: vec![Mobile {
                 id: 7,
@@ -180,5 +220,17 @@ mod tests {
         let intents = vec![Intent::Move(MoveKeys { forward: true, ..MoveKeys::default() }), Intent::Hotbar(3)];
         let back: Vec<Intent> = serde_json::from_str(&serde_json::to_string(&intents).unwrap()).unwrap();
         assert_eq!(back, intents);
+    }
+
+    #[test]
+    fn a_pixel_keys_one_place_anywhere_in_tamriel() {
+        // worldGrid.js: past the Bay two pixels a thousand apart share MapsFile's y * 1000 + x, never a world key.
+        assert_ne!(world_pixel_key(-5, 250), world_pixel_key(995, 249));
+        assert_eq!(world_pixel_key(-WORLD_PIXEL_SPAN, -WORLD_PIXEL_SPAN), 0);
+        assert_eq!(world_pixel_key(0, 0), (WORLD_PIXEL_SPAN * 2 * WORLD_PIXEL_SPAN + WORLD_PIXEL_SPAN) as u32);
+        let at = |px, py| Place::Exterior { px, py, region: String::new(), location: String::new() };
+        assert_eq!(at(-862, 300).pixel(), Some((-862, 300)), "past the Bay");
+        assert_eq!(at(WORLD_PIXEL_SPAN, 0).pixel(), None, "off the world's grid");
+        assert_eq!(Place::Block { name: "A.RDB".into() }.pixel(), None);
     }
 }
