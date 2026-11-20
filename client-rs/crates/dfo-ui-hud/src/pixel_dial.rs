@@ -3,8 +3,9 @@
 //! Space opens, Escape or the QuickDial key closes, a click on an arm opens it, a click on the backdrop closes.
 //! Answers [`DialOut`]: the app closes the dial first, then opens the chosen window.
 
+use dfo_ui::hud::Art;
 use dfo_ui::text::Font;
-use dfo_ui::Quads;
+use dfo_ui::{Quad, Quads, FULL_UV};
 
 use crate::kit::{fill, in_rect, rgb, text, text_w};
 
@@ -17,11 +18,13 @@ pub enum Dir {
     W,
 }
 
-/// One arm: its direction and its label; the app keeps what it opens by the index.
+/// One arm: its direction and its label; the app keeps what it opens by the index. `art` the door's picture at its
+/// drawn size (dial_classic_art.rs): drawn in place of the label.
 #[derive(Debug, Clone, PartialEq)]
 pub struct DialEntry {
     pub dir: Dir,
     pub label: String,
+    pub art: Option<Art>,
 }
 
 /// What a key or a press did.
@@ -122,8 +125,14 @@ impl PixelDial {
             let on = self.selected == Some(e.dir);
             let label = e.label.to_uppercase();
             let size = 22.0;
-            let w = text_w(font, &label, size) + label.chars().count() as f64 * 0.18 * size + 28.0 + 25.0;
-            let h = 44.0f64.max(size + 16.0);
+            // a door with its picture: the picture alone, 6 px round it
+            let (w, h) = match e.art {
+                Some(a) => (a.w + 12.0, a.h + 12.0),
+                None => (
+                    text_w(font, &label, size) + label.chars().count() as f64 * 0.18 * size + 28.0 + 25.0,
+                    44.0f64.max(size + 16.0),
+                ),
+            };
             let r = match e.dir {
                 Dir::N => [cx - w / 2.0, ry + rh * 0.05, w, h],
                 Dir::S => [cx - w / 2.0, ry + rh * 0.95 - h, w, h],
@@ -151,6 +160,25 @@ impl PixelDial {
                 }
             };
             diamond(out, gx, gy, 3.5, [192.0 / 255.0, 138.0 / 255.0, 62.0 / 255.0, 0.8]);
+            if let Some(a) = e.art {
+                // the dress's drop shadow, and the picture a shade back unless chosen (brightness 0.78)
+                let pic = |dx: f64, dy: f64, color: [f64; 4]| Quad {
+                    tex: Some(a.tex),
+                    x: r[0] + 6.0 + dx,
+                    y: r[1] + 6.0 + dy,
+                    w: a.w,
+                    h: a.h,
+                    uv: FULL_UV,
+                    color,
+                };
+                out.push(pic(2.0, 3.0, [0.0, 0.0, 0.0, 0.55]));
+                out.push(pic(0.0, 0.0, if on { [1.0; 4] } else { [0.78, 0.78, 0.78, 1.0] }));
+                if on {
+                    diamond(out, r[0] - 6.0, r[1] + h / 2.0, 4.0, GOLD);
+                }
+                arms.push((r, i));
+                continue;
+            }
             let ink = if on { GOLD } else { rgb(0xc5bda2, 1.0) };
             let shadow = if on { rgb(0x5d4d0c, 1.0) } else { rgb(0x000000, 0.85) };
             let tw = text_w(font, &label, size);
@@ -186,9 +214,9 @@ mod tests {
     #[test]
     fn keys_choose_and_enter_opens() {
         let mut d = PixelDial::new(&[
-            DialEntry { dir: Dir::N, label: "Map".into() },
-            DialEntry { dir: Dir::N, label: "Dup".into() },
-            DialEntry { dir: Dir::E, label: "Pack".into() },
+            DialEntry { dir: Dir::N, label: "Map".into(), art: None },
+            DialEntry { dir: Dir::N, label: "Dup".into(), art: None },
+            DialEntry { dir: Dir::E, label: "Pack".into(), art: None },
         ]);
         assert_eq!(d.entries.len(), 2);
         assert_eq!(d.key("ArrowDown", false, false, false), None);

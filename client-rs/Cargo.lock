@@ -1117,6 +1117,7 @@ dependencies = [
  "dfo-assets",
  "dfo-render",
  "dfo-society",
+ "dfo-sysb",
  "dfo-trades",
  "dfo-ui",
  "dfo-ui-cards",
