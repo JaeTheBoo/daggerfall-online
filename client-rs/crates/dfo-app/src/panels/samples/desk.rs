@@ -163,6 +163,12 @@ fn cards(f: &mut Feed) {
         popups_on: true,
     });
     f.home_door = Some(crate::panels::cards::HomeDoor { map_id: 7, building: 42, giving: None, answer: None });
+    f.transport = Some(dfo_ui_cards::transport::Owned { horse: true, cart: false, ship: true, dragon: false });
+    f.ask_box = Some(crate::panels::uicards::AskBox {
+        rows: vec!["A message from the staff:".into(), "The server restarts in ten minutes.".into()],
+        ok_only: true,
+    });
+    f.wait = Some(("Resting".into(), 8.0));
 }
 
 /// The item maker's JS mount: an empty pack and 1500 gold.

@@ -202,6 +202,13 @@ pub struct Feed {
     pub tutorials: Option<dfo_ui_panes::cards::tutorials::TutorialsView>,
     /// A house door's hand-over.
     pub home_door: Option<super::cards::HomeDoor>,
+    // dfo-ui-cards
+    /// The transport window: what the player owns (and whether a ship is near).
+    pub transport: Option<dfo_ui_cards::transport::Owned>,
+    /// A Yes/No (or OK) box the world asks.
+    pub ask_box: Option<super::uicards::AskBox>,
+    /// A timed act's wait window: its word and its seconds.
+    pub wait: Option<(String, f64)>,
 }
 
 /// The wild zone map: the mask, its ink, the places named on it, the legend's switches and its words.

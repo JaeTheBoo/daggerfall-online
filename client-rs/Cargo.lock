@@ -562,6 +562,7 @@ dependencies = [
  "dfo-terrain",
  "dfo-travel",
  "dfo-ui",
+ "dfo-ui-cards",
  "dfo-ui-desk",
  "dfo-ui-enhanced",
  "dfo-ui-panes",

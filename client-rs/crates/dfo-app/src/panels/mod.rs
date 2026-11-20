@@ -22,6 +22,7 @@ pub mod panes;
 pub mod samples;
 pub mod social;
 pub mod systems;
+pub mod uicards;
 pub mod worldui;
 
 use dfo_intent::{Intent, Player, UiAsk};
@@ -142,6 +143,9 @@ panel_ids! {
     SkinCard = "skincard",
     Tutorials = "tutorials",
     HomeTransfer = "hometransfer",
+    Transport = "transport",
+    AskBox = "askbox",
+    Wait = "wait",
     Overhauls = "overhauls",
     Enhanced = "enh",
 }
@@ -592,6 +596,7 @@ impl Panels {
             .or_else(|| desk::make(id, &self.feed, player))
             .or_else(|| panes::make(id, &self.feed, player))
             .or_else(|| cards::make(id, &self.feed, player))
+            .or_else(|| uicards::make(id, &self.feed, player))
     }
 
     pub fn close(&mut self) {
