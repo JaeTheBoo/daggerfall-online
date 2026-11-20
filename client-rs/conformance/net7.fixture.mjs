@@ -5,7 +5,7 @@
 // - armour: the doll's seven numbers (armourCard.js dollArmour) and the overall figure under both struck tables;
 // - remote: the remote list's title (enhancedInventory.js remoteModel);
 // - marks: the map's circles as readBountyMarks reads them, past the Bay too (readBountyMarksIn over a box that
-//   holds every pixel, so only the reader's own checks apply).
+//   holds every pixel, so only the reader's own checks apply), and over finite boxes (`boxed`).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -146,6 +146,15 @@ const marks = {
   out: [...readBountyMarksIn(() => BOUNTIES, BOX, BOUNTY_LEGEND_TEXT).map((m) => ({ kind: 'Bounty', ...m })),
     ...readBountyMarksIn(() => LAIRS, BOX, REVENANT_LEGEND_TEXT).map((m) => ({ kind: 'Revenant', ...m }))],
 };
+// and over a finite box (the Bay's own sheet, then a continent frame): the bounds drop a mark before the cap counts
+// it, so eight hunts off the map leave the ninth on it drawn
+const OFF = [...Array.from({ length: 8 }, (_, i) => ({ cx: 1500.5 + i, cy: 900.5, r: 1.5, label: `off ${i}` })),
+  { cx: 205.5, cy: 210.5, r: 1.5, label: 'on the map' }, ...BOUNTIES];
+marks.boxed = [{ x0: 0, y0: 0, w: 1000, h: 500 }, { x0: -1234.25, y0: -777.5, w: 3100.5, h: 1900.25 }].map((box) => ({
+  box, bounties: OFF,
+  out: [...readBountyMarksIn(() => OFF, box, BOUNTY_LEGEND_TEXT).map((m) => ({ kind: 'Bounty', ...m })),
+    ...readBountyMarksIn(() => LAIRS, box, REVENANT_LEGEND_TEXT).map((m) => ({ kind: 'Revenant', ...m }))],
+}));
 
 mkdirSync(OUT, { recursive: true });
 // the plaque's words (armourPlaque's toFixed(1))
