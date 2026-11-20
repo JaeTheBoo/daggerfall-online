@@ -164,6 +164,12 @@ impl ClimbingState {
         true
     }
 
+    /// The enhanced lane's hold on a wall: climbing, and not slipping.
+    pub fn hold(&mut self) {
+        self.is_climbing = true;
+        self.is_slipping = false;
+    }
+
     /// StopClimbing.
     pub fn stop(&mut self) {
         self.is_climbing = false;
@@ -384,9 +390,10 @@ impl ClimbFrame<'_> {
     }
 }
 
-/// climbPose.js floorGapAt over a collider's meshes (the terrain is none here).
+/// climbPose.js floorGapAt: how far the floor (the meshes' or the ground's) is under `feet`, or Infinity with none within
+/// a metre.
 pub fn floor_gap_at(collider: &Collider, feet: [f64; 3]) -> f64 {
-    let hit = collider.raycast_hit(
+    let hit = collider.surface_hit(
         [feet[0], feet[1] + 0.05, feet[2]],
         [0.0, -1.0, 0.0],
         1.05,
@@ -632,7 +639,11 @@ impl PlayerMotor {
             wall_normal: w.map(|w| w.normal),
             lip_y: w.and_then(|w| w.lip_y),
             flight_dir: self.pk.leap,
-            grip: self.pk.grip,
+            grip: if self.pk.grip.is_finite() {
+                self.pk.grip
+            } else {
+                1.0
+            },
             vel_y: self.vel_y,
             classic: self.climb.as_ref().is_some_and(|c| c.is_climbing),
             pos: [self.pos[0] as f64, self.pos[1] as f64, self.pos[2] as f64],

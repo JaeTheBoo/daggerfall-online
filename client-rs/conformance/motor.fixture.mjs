@@ -2,8 +2,10 @@
 // colliderOfPlace builds one, driven through scripted input with the water set before each update. Each frame records
 // the motor's whole state; crates/dfo-motor/tests/motor.rs must land on the same bits. Scenes: synthetic geometry and,
 // with ARENA2 at ARENA2_PATH, a real dungeon block and interior. Geometry is base64 little-endian doubles. A frame's
-// input [dt, yaw, pitch, forward, strafe, bits, water] and state are written as changes since the frame before; a
-// state field is [field, IEEE hex, number to 6 digits]. The hex is the value.
+// input [dt, yaw, pitch, forward, strafe, bits, water] is written as changes since the frame before; its state as one
+// FNV-1a 64 digest (stateDigest), all of a trace's digests as base64 little-endian u64s. MOTOR_FIXTURE_FULL=1 also
+// writes the states to the git-ignored fixtures/motor-full/ (a soak's to <dir>/full.json), where the test names the
+// first field that differs.
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,6 +21,7 @@ const fnv64 = (s) => {
   return h.toString(16).padStart(16, '0');
 };
 const ARENA2 = process.env.ARENA2_PATH ?? '/home/claude/dfdata/arena2';
+const FULL = !!process.env.MOTOR_FIXTURE_FULL;
 
 const buf = new DataView(new ArrayBuffer(8));
 const hex = (x) => (buf.setFloat64(0, x), buf.getUint32(0).toString(16).padStart(8, '0') + buf.getUint32(4).toString(16).padStart(8, '0'));
@@ -254,6 +257,30 @@ function stateOf(m) {
   return { f, b: flags.reduce((s, v, i) => s | (v ? 1 << i : 0), 0), h: m.heightAction === 'crouch' ? 1 : m.heightAction === 'stand' ? 2 : 0, g: m.groundKey ?? null };
 }
 
+/** u64s as base64 of their little-endian bytes. */
+function u64s(list) {
+  const out = Buffer.alloc(8 * list.length);
+  list.forEach((v, i) => out.writeBigUInt64LE(v, 8 * i));
+  return out.toString('base64');
+}
+/** FNV-1a 64 over a state: each field's little-endian IEEE bytes (a NaN as the canonical one), the bool mask as a
+ *  little-endian u32, the height action byte, then 0 for no ground key or 1 and the key's bytes. tests/motor.rs
+ *  computes the same. */
+function stateDigest(st) {
+  const bytes = [];
+  for (const x of st.f) {
+    buf.setFloat64(0, Number.isNaN(x) ? NaN : x, true);
+    for (let i = 0; i < 8; i++) bytes.push(buf.getUint8(i));
+  }
+  for (let i = 0; i < 4; i++) bytes.push((st.b >>> (8 * i)) & 255);
+  bytes.push(st.h);
+  if (st.g == null) bytes.push(0);
+  else bytes.push(1, ...Buffer.from(st.g, 'utf8'));
+  let h = 0xcbf29ce484222325n;
+  for (const b of bytes) h = ((h ^ BigInt(b)) * 0x100000001b3n) & 0xffffffffffffffffn;
+  return h;
+}
+
 /** shadow.js _water, with the level's water at the body (or none). */
 function water(m, surf) {
   m.waterSurfaceY = surf;
@@ -270,8 +297,8 @@ function run(trace, scene) {
   const step = m._step.bind(m);
   m._step = (...a) => (stepsRun++, step(...a));
   const frames = [];
+  const digests = [];
   const states = [];
-  let was = null;
   let lastRow = null;
   const ops = [];
   for (const [i, [dt, yaw, pitch, f, s, bits]] of trace.frames.entries()) {
@@ -290,17 +317,14 @@ function run(trace, scene) {
     frames.push(row.flatMap((v, k) => (lastRow && lastRow[k] === v ? [] : [k, v])));
     lastRow = row;
     const now = stateOf(m);
-    const c = [];
-    now.f.forEach((v, i) => { if (!was || hex(was.f[i]) !== hex(v)) c.push([i, hex(v), Number.isFinite(v) ? Number(v.toPrecision(6)) : String(v)]); });
-    const st = { c };
-    if (!was || was.b !== now.b) st.b = now.b;
-    if (!was || was.h !== now.h) st.h = now.h;
-    if (!was || was.g !== now.g) st.g = now.g;
-    states.push(st);
-    was = now;
+    digests.push(stateDigest(now));
+    if (FULL) states.push([now.f.map(hex), now.b, now.h, now.g]);
   }
-  return { name: trace.name, scene: trace.scene, stats: trace.stats ?? STATS, start: trace.start.map(hex), acc: trace.acc == null ? null : hex(trace.acc), ops, frames, states };
+  if (FULL) full[trace.name] = states;
+  return { name: trace.name, scene: trace.scene, stats: trace.stats ?? STATS, start: trace.start.map(hex), acc: trace.acc == null ? null : hex(trace.acc), ops, frames,
+    digests: u64s(digests) };
 }
+const full = {};
 
 const scenes = Object.fromEntries(Object.entries(synth).map(([k, f]) => [k, f()]));
 Object.assign(scenes, await realScenes());
@@ -337,6 +361,11 @@ const write = (out, keys, list) => {
 };
 const results = traces.map((t) => run(t, scenes[t.scene]));
 const frames = results.reduce((n, t) => n + t.frames.length, 0);
+if (FULL) {
+  const dir = soak ?? join(here, 'fixtures', 'motor-full');
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'full.json'), JSON.stringify(full));
+}
 if (soak) {
   write(soak, Object.keys(scenes), results);
 } else {
