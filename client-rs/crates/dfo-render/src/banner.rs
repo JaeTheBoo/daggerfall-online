@@ -50,7 +50,7 @@ pub fn cloth_vertices(rows: u32) -> Vec<f32> {
     out
 }
 
-/// BANNER_VS on the CPU: where the cloth's point (`u` across 0..1, `d` down 0..1) stands at `clock` (banner_clock's
+/// BANNER_VS on the CPU (keep it in step with banner.wgsl's vs_main): where the cloth's point (`u` across 0..1, `d` down 0..1) stands at `clock` (banner_clock's
 /// seconds) in a `wind` of 0..1.
 pub fn cloth_point(b: &Banner, u: f32, d: f32, clock: f32, wind: f32) -> [f32; 3] {
     use std::f32::consts::TAU;

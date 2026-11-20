@@ -196,7 +196,9 @@ pub struct Renderer {
     /// The frame's effects (`fx.rs`), and its spell flats, drawn with the cut-out flats.
     fx: FxPass,
     fx_flats: Vec<GpuBatch>,
-    /// The world program again, its emission maps wearing the window style (renderer.js uEmissionColor).
+    /// The world program again, its emission maps wearing the window style (renderer.js uEmissionColor), for the
+    /// textures in `window_textures`. The JS marks the white ones instead; here white stays what `add_texture`'s
+    /// emission map has always meant, so a window must be marked.
     world_glass: wgpu::RenderPipeline,
     window_textures: HashSet<TexKey>,
     window_emission: [f32; 3],
@@ -312,8 +314,8 @@ impl Renderer {
         let blank = FrameUniform::new(&Camera::new(1.0), &Lighting::default(), [0.0; 3]);
         let (frame_buf, frame_bg) = uniform_group(device, &frame_layout, bytemuck::bytes_of(&blank));
 
-        // Two builds of the world program: an emission map wears white (a record's own glow), or the window style
-        // (a window texture's glass), as renderer.js picks uEmissionColor a sub-mesh.
+        // Two builds of the world program: an emission map wears the window style (a window mask's glass), or white
+        // (an auto-emissive record's own glow), as renderer.js picks uEmissionColor a sub-mesh.
         let world_pipe = |label: &str, emission_color: &str| {
             let body = include_str!("shaders/world.wgsl").replace("EMISSION_COLOR", emission_color);
             let module = shader(device, label, &body);
@@ -434,8 +436,9 @@ impl Renderer {
         }
     }
 
-    /// Mark (or unmark) a texture as a window: its emission map then wears the window style
-    /// ([`Renderer::set_window_emission`]) instead of white.
+    /// Mark (or unmark) a texture as a window: its emission map (a window mask, dfo-assets `get_window_colors32`)
+    /// then wears the window style ([`Renderer::set_window_emission`]) instead of white. Every texture uploaded
+    /// with a window mask must be marked, or its glass glows white.
     pub fn set_window_texture(&mut self, key: TexKey, window: bool) {
         if window {
             self.window_textures.insert(key);
@@ -460,8 +463,8 @@ impl Renderer {
         self.carried
     }
 
-    /// The banners for the frames that follow, swung by `seconds` (any clock) and `wind` (0..1). At most
-    /// `banner::BANNERS_MAX` are drawn; hand an empty slice to draw none. `load_scene` clears them.
+    /// The banners, swung by `seconds` (any clock) and `wind` (0..1). Hand them every frame: the sway's clock is
+    /// the one handed. At most `banner::BANNERS_MAX` are drawn; an empty slice draws none. `load_scene` clears them.
     pub fn set_banners(&mut self, gpu: &Gpu, banners: &[Banner], seconds: f64, wind: f32) {
         self.banners.set(&gpu.device, banners, seconds, wind);
     }

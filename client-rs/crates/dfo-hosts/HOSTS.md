@@ -64,8 +64,8 @@ dfo-app is not changed by this crate. To use it:
    `Renderer::render` in place of `places.rs exterior_lighting`. Pick the panorama with `sky_index` and `sky_frame`
    (`None` is the night IMG) for `Renderer::set_sky`. Use `fall` for the precip pass and `ambience` for dfo-audio's
    exterior ambience. Hand `window_emission` to `Renderer::set_window_emission` and `carried` to
-   `Renderer::set_carried`, and mark each texture uploaded with a window mask (dfo-assets `get_window_colors32`)
-   with `Renderer::set_window_texture(key, true)`.
+   `Renderer::set_carried`. Mark every texture uploaded with a window mask (dfo-assets `get_window_colors32`) with
+   `Renderer::set_window_texture(key, true)`: unmarked, its glass glows white.
 3. `Street` needs what `WorldView` does not carry yet: the weather word, winter, the season, the climate's sky base,
    the sky's weather style, the Land View Distance, the Night Brightness setting, the panorama's clear colour, the player's feet, the
    lanterns. dfo-intent should grow `weather` and `season` from the server's frames; the rest is local.

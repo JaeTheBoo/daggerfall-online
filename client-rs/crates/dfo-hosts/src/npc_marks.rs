@@ -46,7 +46,8 @@ pub struct MarkAsk {
     pub quest: bool,
     /// The mark their click route earns (staticNpcRoute through routeMark): a merchant's coin, a guild's gem, or none.
     pub route: Option<MarkKind>,
-    /// Where the click reaches talk, whether the work pool offers them a quest.
+    /// Where the click reaches talk, whether the work pool offers them a quest. Leave it false while the person's
+    /// faction (or its row) is unknown: the JS gives such a person no mark.
     pub offers_work: bool,
 }
 

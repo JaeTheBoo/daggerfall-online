@@ -50,27 +50,28 @@ pub struct InsideLook {
     /// The window glass's emission: a building's meshes are laid out with the Disabled style (black); a dungeon's
     /// window records keep the Day colour a window material is born with.
     pub window_emission: [f32; 3],
-    /// withPlayerLights' carried mask (`Renderer::set_carried`): the player's own lights, which sit first.
+    /// withPlayerLights' carried mask (`Renderer::set_carried`): one bit a light, set for those the player holds.
     pub carried: u16,
 }
 
-fn carried_mask(n: usize) -> u16 {
-    (((1u32 << n.min(MAX_POINT_LIGHTS)) - 1) & 0xffff) as u16
+/// The mask light by light, as withPlayerLights sets it from each record's own `carried`.
+fn carried_mask(carried: impl IntoIterator<Item = bool>) -> u16 {
+    carried.into_iter().take(MAX_POINT_LIGHTS).enumerate().fold(0, |m, (i, c)| m | ((c as u16) << i))
 }
 
 /// The interior arm: `minute` the sky's clock, the room's lamps (each light's colour already its colour x
-/// intensity, dfo-scene's `interior_light_properties`), and the player's own lights (candle, torch, carried lights)
-/// first, in their own colours (white for the candle and torch). The lamps nearest `cam_pos` fill the rest of the
-/// sixteen.
+/// intensity, dfo-scene's `interior_light_properties`), and the player's frame lights (candle, torch, then dropped
+/// torches and fires), each with whether the player carries it, first, in their own colours (white for the candle
+/// and torch). The lamps nearest `cam_pos` fill the rest of the sixteen.
 pub fn interior_look(
     minute: f64,
     room_has_lamps: bool,
     room_lights: &[PointLight],
     cam_pos: [f32; 3],
-    player_lights: &[PointLight],
+    player_lights: &[(PointLight, bool)],
 ) -> InsideLook {
     let ambient = room_ambient(is_night(minute), room_has_lamps);
-    let mut points = player_lights.to_vec();
+    let mut points: Vec<PointLight> = player_lights.iter().map(|l| l.0).collect();
     points.extend(nearest_lights(room_lights, cam_pos, MAX_POINT_LIGHTS, 0.0));
     points.truncate(MAX_POINT_LIGHTS);
     InsideLook {
@@ -87,20 +88,21 @@ pub fn interior_look(
         },
         clear: INSIDE_CLEAR,
         window_emission: [0.0; 3],
-        carried: carried_mask(player_lights.len()),
+        carried: carried_mask(player_lights.iter().map(|l| l.1)),
     }
 }
 
 /// The dungeon arm: dfo-render's `dungeon_lighting` (block lights by the XZ range, the dungeon lights' colour), with
-/// the Light effect's candle kept white as MagicCandle.prefab is, and the fixed oblique light direction.
+/// the Light effect's candle (carried) kept white as MagicCandle.prefab is, and the fixed oblique light direction.
+/// `player_lights` as `interior_look`'s.
 pub fn dungeon_look(
     ambient: [f32; 3],
     block_lights: &[PointLight],
     cam_pos: [f32; 3],
     candle: Option<PointLight>,
-    player_lights: &[PointLight],
+    player_lights: &[(PointLight, bool)],
 ) -> InsideLook {
-    let mine: Vec<PointLight> = candle.iter().chain(player_lights).copied().collect();
+    let mine: Vec<PointLight> = candle.iter().copied().chain(player_lights.iter().map(|l| l.0)).collect();
     let mut lighting = dungeon_lighting(ambient, block_lights, cam_pos, &mine);
     if candle.is_some() {
         lighting.points[0].color = [1.0; 3];
@@ -110,7 +112,7 @@ pub fn dungeon_look(
         lighting,
         clear: INSIDE_CLEAR,
         window_emission: WindowStyle::Day.emission().map(|c| c as f32),
-        carried: carried_mask(mine.len()),
+        carried: carried_mask(candle.iter().map(|_| true).chain(player_lights.iter().map(|l| l.1))),
     }
 }
 
@@ -127,12 +129,14 @@ mod tests {
     // are constants).
     #[test]
     fn the_players_own_lights_are_the_carried_ones() {
-        assert_eq!(carried_mask(0), 0);
-        assert_eq!(carried_mask(2), 0b11);
-        assert_eq!(carried_mask(20), u16::MAX);
+        assert_eq!(carried_mask([]), 0);
+        assert_eq!(carried_mask([true, false, true]), 0b101);
+        assert_eq!(carried_mask([true; 20]), u16::MAX);
         let me = lamp(0.0, [1.0; 3]);
-        assert_eq!(interior_look(720.0, true, &[lamp(2.0, [0.5; 3])], [0.0; 3], &[me]).carried, 1);
-        assert_eq!(dungeon_look([0.1; 3], &[], [0.0; 3], Some(me), &[me]).carried, 0b11);
+        let dropped = lamp(1.0, [1.0; 3]);
+        let room = [lamp(2.0, [0.5; 3])];
+        assert_eq!(interior_look(720.0, true, &room, [0.0; 3], &[(me, true), (dropped, false)]).carried, 1);
+        assert_eq!(dungeon_look([0.1; 3], &[], [0.0; 3], Some(me), &[(me, true), (dropped, false)]).carried, 0b011);
     }
 
     #[test]
@@ -147,7 +151,7 @@ mod tests {
     fn a_room_at_night_puts_the_players_lights_first_and_keeps_the_lamps_colours() {
         let lamps: Vec<PointLight> = (0..20).map(|i| lamp(i as f32, [0.9, 0.8, 0.5])).collect();
         let torch = PointLight { pos: [0.0, 1.2, 0.0], range: 14.0, color: [1.0; 3] };
-        let l = interior_look(23.0 * 60.0, true, &lamps, [0.0; 3], &[torch]);
+        let l = interior_look(23.0 * 60.0, true, &lamps, [0.0; 3], &[(torch, true)]);
         assert_eq!(l.lighting.ambient, INTERIOR_NIGHT_AMBIENT);
         assert_eq!(l.lighting.points.len(), MAX_POINT_LIGHTS);
         assert_eq!(l.lighting.points[0], torch);
@@ -163,7 +167,7 @@ mod tests {
     fn a_dungeon_keeps_the_candle_white_and_the_rest_in_the_dungeon_colour() {
         let candle = PointLight { pos: [0.0, 1.0, 1.4], range: 15.0, color: [0.3; 3] };
         let torch = PointLight { pos: [0.0, 1.2, 0.0], range: 14.0, color: [1.0; 3] };
-        let l = dungeon_look([0.12; 3], &[lamp(2.0, [1.0; 3])], [0.0; 3], Some(candle), &[torch]);
+        let l = dungeon_look([0.12; 3], &[lamp(2.0, [1.0; 3])], [0.0; 3], Some(candle), &[(torch, true)]);
         assert_eq!(l.lighting.points[0].color, [1.0; 3]);
         assert_eq!(l.lighting.points[1].color, [DUNGEON_LIGHT_INTENSITY; 3]);
         assert_eq!(l.lighting.points.len(), 3);
