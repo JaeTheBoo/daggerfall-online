@@ -580,6 +580,7 @@ dependencies = [
  "dfo-society",
  "dfo-sysb",
  "dfo-terrain",
+ "dfo-trades",
  "dfo-travel",
  "dfo-ui",
  "dfo-ui-cards",

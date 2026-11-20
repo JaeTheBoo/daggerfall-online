@@ -58,6 +58,8 @@ dfo-sea = { path = "../dfo-sea" }
 dfo-wire = { path = "../dfo-wire" }
 # the rams at sea (navalRams.js) and the damage they lay, under the rams host
 dfo-rulesg = { path = "../dfo-rulesg" }
+# the bounty host's law (bountyHost.js's rule half)
+dfo-trades = { path = "../dfo-trades" }
 winit = "0.30"
 png = "0.18"
 # grimoire-wood.jpg and grimoire-desk.jpg, the Grimoire dress's served pictures.
