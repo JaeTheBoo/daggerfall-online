@@ -36,6 +36,8 @@ mod itemart;
 mod junction;
 mod offline;
 mod outdoor;
+#[allow(dead_code)] // no worn UI pack is chosen in the app yet; the classic art loaders ask PackArt once one is
+mod pack_art;
 mod panels;
 mod places;
 mod rate;
