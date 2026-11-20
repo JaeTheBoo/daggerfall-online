@@ -36,9 +36,10 @@ pub struct SkinPair<'a> {
 
 /// race -> part index -> {male, female} skin bodies. Skips non-skin, unplayable and first-person records (the
 /// reference's getBodyParts filter); vampire bodies are not filtered here.
-pub fn index_skins(bodies: &std::collections::BTreeMap<String, Body>) -> HashMap<String, HashMap<i32, SkinPair<'_>>> {
+/// Bodies are walked in file order, so of two bodies for one slot the later in the file wins, as in the JS.
+pub fn index_skins(esm: &Esm) -> HashMap<String, HashMap<i32, SkinPair<'_>>> {
     let mut by_race: HashMap<String, HashMap<i32, SkinPair>> = HashMap::new();
-    for b in bodies.values() {
+    for b in esm.body_order.iter().map(|id| &esm.bodies[id]) {
         let id = b.id.as_deref().unwrap_or("");
         if b.kind != body_type::SKIN || !b.playable || b.part < 0 || is_first_person_id(id) {
             continue;
@@ -80,7 +81,7 @@ pub fn assemble_npc(esm: &Esm, npc_id: &str) -> Result<NpcAssembly, String> {
     let race = esm.races.get(&race_id).ok_or_else(|| {
         format!("assembleNpc: NPC \"{}\" names unknown race \"{}\"", npc.id.as_deref().unwrap_or(""), race_id)
     })?;
-    let index = index_skins(&esm.bodies);
+    let index = index_skins(esm);
     let empty = HashMap::new();
     let skins = index.get(&race_id).unwrap_or(&empty);
     let mut parts = vec![];

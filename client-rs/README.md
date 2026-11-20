@@ -40,6 +40,10 @@ The server decides, the client displays: this client sends intents and shows the
   `crates/dfo-hosts/HOSTS.md`.
 - `crates/dfo-ui`: the 2D layer: classic fonts, text layout, HUD. `crates/dfo-audio`: sound effects, the FM music
   synth and the mixer (`device` feature for real output; needs libasound2-dev on Linux).
+- `crates/dfo-mw`: Morrowind-format assets from `src/formats/morrowind`: BSA, ESM, NIF, DDS, skinning, particles and
+  spell effects, cloak and face fits, the first-person arm and the item map, as display data. `conformance/assets/mw*.mjs`
+  run the JS on `test/fixtures/mw` (and on `MW_DATA_PATH` when set). `cargo run -p dfo-mw --example render_nif --
+  <file.nif> <out.png>` draws a mesh offscreen.
 - `crates/dfo-intent`: the seam between the window and the world: `WorldSource`, `Intent` and the plain world types.
 - `crates/dfo-intent`: the seam the network crates fill: `WorldSource`, `Intent` (requests only), `Place` keyed by
   world pixel (TAMRIEL-WIDE). `dfo-app` flags: `--place`, `--dungeon` (`Region/Location` in the Bay or `px,py`),

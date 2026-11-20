@@ -1,14 +1,8 @@
-//! The cloak and what hangs round it, ported from src/formats/morrowind/mwCloakFit.js, over an assembled body:
-//!
-//! 1. fit_cloak_over: every point of the body behind the cloak's sheet eases the sheet back past it by
-//!    CLOAK_CLEARANCE, held over CLOAK_FIT_POSES, each pose's push carried into the bind through the vertex's own
-//!    blend. A point more than CLOAK_PUSH_LIMIT through is left through and counted.
-//! 2. fit_stowed_gear: a holster bone's pieces as one, at rest. Slung gear (under the spine) is moved back over the
-//!    cloak; hip gear is pitched forward under it by the least whole degree that clears.
-//! 3. follow_cloak / apply_cloak_follow: each pose after, stowed gear turns about its bone (slung gear also slides)
-//!    the least that keeps its rest gaps to the cloak, by cyclic projection over a linear law.
-//!
-//! The cloak's batch and the gear's sources are replaced, never written into.
+//! The cloak and what hangs round it, ported from src/formats/morrowind/mwCloakFit.js, over an assembled body.
+//! fit_cloak_over eases the cloak's sheet back past every body point behind it by CLOAK_CLEARANCE over
+//! CLOAK_FIT_POSES; a point more than CLOAK_PUSH_LIMIT through is left and counted. fit_stowed_gear moves slung gear
+//! back over the cloak and pitches hip gear forward under it. follow_cloak / apply_cloak_follow turn stowed gear
+//! each pose the least that keeps its rest gaps to the cloak. Batches are replaced, never written into.
 use crate::affine::{Affine, Mat3};
 use crate::gpuskin::{attach_of, Affine64, Assembly, Piece, PieceKind};
 use crate::jsmath::hypot3;

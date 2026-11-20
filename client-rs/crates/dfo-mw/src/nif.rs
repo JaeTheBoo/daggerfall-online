@@ -1537,7 +1537,7 @@ fn read_body(s: &mut Stream, ty: &str) -> R<Option<Body>> {
             let transform = Xform { rotation: s.mat33()?, translation: s.vec3()?, scale: s.f32()? };
             let num_bones = s.u32()?;
             let partitions = s.reference()?; // present at 4.0.0.2, -1 in practice
-            let mut bones = Vec::with_capacity(num_bones as usize);
+            let mut bones = Vec::new();
             for _ in 0..num_bones {
                 let transform = Xform { rotation: s.mat33()?, translation: s.vec3()?, scale: s.f32()? };
                 let center = s.vec3()?;
@@ -1567,7 +1567,7 @@ fn read_body(s: &mut Stream, ty: &str) -> R<Option<Body>> {
             let flags = s.u16()?;
             let apply_mode = s.u32()?;
             let count = s.u32()? as usize;
-            let mut textures = Vec::with_capacity(count);
+            let mut textures = Vec::new();
             for i in 0..count {
                 textures.push(if s.bool()? { Some(tex_desc(s, i)?) } else { None });
             }
@@ -1893,5 +1893,47 @@ pub fn parse_nif(bytes: &[u8]) -> Result<Nif, String> {
     if s.pos != bytes.len() {
         return Err(format!("NIF: {} trailing bytes after footer", bytes.len() - s.pos));
     }
-    Ok(Nif { version, records, roots })
+    let nif = Nif { version, records, roots };
+    check_node_graph(&nif)?;
+    Ok(nif)
+}
+
+/// The deepest node chain a scene may have: the scene walks recurse, and the JS would throw a RangeError long before.
+const MAX_NODE_DEPTH: usize = 1000;
+
+/// Refuse a child link back to an ancestor, or a chain too deep to walk, so the recursive walks stay finite. A
+/// node shared by two parents is fine.
+fn check_node_graph(nif: &Nif) -> Result<(), String> {
+    // 0 unseen, 1 on the current path, 2 done.
+    let mut state = vec![0u8; nif.records.len()];
+    for &root in nif.roots.iter().filter(|&&r| r >= 0) {
+        let mut stack: Vec<(usize, usize)> = vec![];
+        if (root as usize) < state.len() && state[root as usize] == 0 {
+            state[root as usize] = 1;
+            stack.push((root as usize, 0));
+        }
+        while let Some(&mut (r, ref mut next)) = stack.last_mut() {
+            let kids = nif.records[r].children();
+            if *next == kids.len() {
+                state[r] = 2;
+                stack.pop();
+                continue;
+            }
+            let c = kids[*next];
+            *next += 1;
+            if c < 0 || c as usize >= state.len() {
+                continue;
+            }
+            match state[c as usize] {
+                1 => return Err(format!("NIF: record {c} is its own ancestor")),
+                0 if stack.len() >= MAX_NODE_DEPTH => return Err("NIF: node chain too deep".into()),
+                0 => {
+                    state[c as usize] = 1;
+                    stack.push((c as usize, 0));
+                }
+                _ => {}
+            }
+        }
+    }
+    Ok(())
 }

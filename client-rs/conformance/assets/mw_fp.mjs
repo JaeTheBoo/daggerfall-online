@@ -607,6 +607,25 @@ async function inspector() {
     }
   }
   out.empty = (await FP.clipReport({ kfBytes: new Uint8Array(0) })).ok;
+  out.readers = readers();
+  return out;
+}
+
+/** The inspector's raw readers: the BSA index (whole, cut, tiny, not a BSA), the record census and the skin verdict. */
+function readers() {
+  const out = { skeletons: canonHash(FP.FP_SKELETONS) };
+  const bsa = file('fixture.bsa');
+  for (const [k, b] of [['whole', bsa], ['cut', bsa.subarray(0, 40)], ['tiny', bsa.subarray(0, 8)], ['nif', file('armfp.nif')]]) {
+    try {
+      out[`bsa|${k}`] = canonHash(FP.parseBsaIndex(b));
+    } catch (e) {
+      out[`bsa|${k}`] = { error: String(e.message ?? e) };
+    }
+  }
+  for (const n of readdirSync(FIXTURES).filter((f) => /\.(nif|kf)$/.test(f)).sort()) {
+    out[`scan|${n}`] = canonHash([...FP.scanNifRecordTypes(file(n)).entries()]);
+    out[`verdict|${n}`] = canonHash(FP.skinVerdict(file(n)));
+  }
   return out;
 }
 

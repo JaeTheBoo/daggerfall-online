@@ -810,5 +810,24 @@ fn inspector_matches() {
     }
     got["clips"] = Value::Object(clips);
     got["empty"] = json!(clip_report(&[], None, "Idle", &ClipOpts::default()).is_ok());
+    let mut readers = serde_json::Map::new();
+    let skeletons: Vec<Value> = FP_SKELETONS.iter().map(|(path, who)| json!({ "path": path, "who": who })).collect();
+    readers.insert("skeletons".into(), h(&skeletons));
+    let bsa = file("fixture.bsa");
+    for (k, b) in [("whole", &bsa[..]), ("cut", &bsa[..40]), ("tiny", &bsa[..8]), ("nif", &file("armfp.nif")[..])] {
+        let v = parse_bsa_index(b).map_or_else(|e| json!({ "error": e }), |i| h(&i));
+        readers.insert(format!("bsa|{k}"), v);
+    }
+    let mut names: Vec<String> = std::fs::read_dir(fixtures_dir())
+        .unwrap()
+        .map(|e| e.unwrap().file_name().into_string().unwrap())
+        .filter(|n| n.ends_with(".nif") || n.ends_with(".kf"))
+        .collect();
+    names.sort();
+    for n in names {
+        readers.insert(format!("scan|{n}"), h(&scan_nif_record_types(&file(&n))));
+        readers.insert(format!("verdict|{n}"), h(&skin_verdict(&file(&n))));
+    }
+    got["readers"] = Value::Object(readers);
     assert_same(&got, want, "inspector");
 }

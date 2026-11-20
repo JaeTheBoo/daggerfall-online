@@ -136,8 +136,9 @@ fn at(b: &[u8], i: i64) -> u8 {
 }
 
 fn image_buffer(width: i64, height: i64) -> Result<Vec<u8>, String> {
-    let size = width * height * 4;
-    if !(0..=1 << 31).contains(&size) {
+    // A header can claim any size: refuse past a 8192 x 8192 image instead of allocating gigabytes from 18 bytes.
+    let size = width.checked_mul(height).and_then(|p| p.checked_mul(4)).unwrap_or(-1);
+    if !(0..=1 << 28).contains(&size) {
         return Err("Invalid typed array length".into());
     }
     Ok(vec![0u8; size as usize])

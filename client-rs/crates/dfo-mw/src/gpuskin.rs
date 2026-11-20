@@ -1,14 +1,9 @@
-//! The GPU skin's data, ported from src/formats/morrowind/mwGpuSkin.js: the layout of palette entries a built body
-//! names and every vertex's influences in them (laid out once), the static corner stream in packFpArm's order, the
-//! palette a pose writes (an affine per live bone, per skinned piece's post, per rigid placement), the boxes a
-//! pose carries through those entries (bounds from bones, never from posed vertices), and the vertex shader's law
-//! in Rust for the readers that need one posed point.
-//!
-//! The law is the CPU skin's entry for entry: the per-bone product is skin.rs affine_mul_into, the blend runs in
-//! bone order, the post is skin_post, a missing bone is skipped and nothing is renormalised.
-//!
-//! The JS identifies pieces by object; here a piece is its index in `Assembly::pieces`, and a replaced batch bumps
-//! `batch_gen`, which is what skin_same_pieces compares.
+//! The GPU skin's data, ported from src/formats/morrowind/mwGpuSkin.js: the palette layout and each vertex's
+//! influences, the static corner stream in packFpArm's order, the palette a pose writes, the boxes a pose carries
+//! (from bones, never from posed vertices) and the vertex shader's law for readers that need one posed point.
+//! The law is the CPU skin's: skin.rs affine_mul_into per bone, blended in bone order, then skin_post; a missing
+//! bone is skipped and nothing is renormalised. A piece is its index in `Assembly::pieces`; a replaced batch bumps
+//! `batch_gen`, which skin_same_pieces compares.
 use crate::affine::{Affine, AFFINE_IDENTITY};
 use crate::character::attachment_transform;
 use crate::cloakfit::Follow;

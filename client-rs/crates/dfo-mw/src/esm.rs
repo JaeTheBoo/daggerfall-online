@@ -128,6 +128,9 @@ pub struct Creature {
 pub struct Esm {
     pub header: Option<EsmHeader>,
     pub bodies: BTreeMap<String, Body>,
+    /// Body ids in file order (a re-defined id keeps its first place), as the JS Map iterates them.
+    #[serde(skip)]
+    pub body_order: Vec<String>,
     pub races: BTreeMap<String, Race>,
     pub npcs: BTreeMap<String, Npc>,
     pub creatures: BTreeMap<String, Creature>,
@@ -208,6 +211,9 @@ fn decode_npc(data: &[u8]) -> Result<Npc, String> {
             "BNAM" => out.head = Some(zstring(d).to_lowercase()),
             "KNAM" => out.hair = Some(zstring(d).to_lowercase()),
             "FLAG" => {
+                if d.len() < 4 {
+                    return Err("NPC_ FLAG is short".into()); // the JS's DataView read throws here
+                }
                 let f = u32_at(d, 0);
                 out.female = f & 0x01 != 0;
                 out.autocalc = f & 0x10 != 0;
@@ -263,6 +269,9 @@ pub fn parse_esm(bytes: &[u8]) -> Result<Esm, String> {
                 if sty != "HEDR" {
                     continue;
                 }
+                if h.len() < 300 {
+                    return Err(format!("TES3 HEDR is {} bytes", h.len()));
+                }
                 out.header = Some(EsmHeader {
                     version: f32_at(h, 0),
                     file_type: u32_at(h, 4),
@@ -283,7 +292,10 @@ pub fn parse_esm(bytes: &[u8]) -> Result<Esm, String> {
         match ty.as_str() {
             "BODY" => {
                 let r = decode_body(data)?;
-                out.bodies.insert(need_id(&r.id, &ty, at)?, r);
+                let id = need_id(&r.id, &ty, at)?;
+                if out.bodies.insert(id.clone(), r).is_none() {
+                    out.body_order.push(id);
+                }
             }
             "RACE" => {
                 let r = decode_race(data)?;

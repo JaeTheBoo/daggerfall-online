@@ -125,12 +125,21 @@ fn mask_shift(mask: u32) -> (u32, u32) {
 }
 
 fn channel(px: u32, mask: u32, (shift, bits): (u32, u32)) -> u8 {
-    // JS stores a double into a Uint8Array: ToUint8 truncates toward zero.
     if bits == 0 {
         return 0;
     }
-    ((((px & mask) >> shift) as f64 * 255.0) / ((1u64 << bits) - 1) as f64) as u8
+    // JS's `1 << bits` is an i32 shift (a 31- or 32-bit mask wraps), and a Uint8Array store is ToUint8: an
+    // infinity or NaN is 0, anything else truncates and wraps modulo 256.
+    let v = (((px & mask) >> shift) as f64 * 255.0) / (1i32.wrapping_shl(bits) as f64 - 1.0);
+    if v.is_finite() {
+        (v.trunc() as i64).rem_euclid(256) as u8
+    } else {
+        0
+    }
 }
+
+/// The most RGBA bytes one mip level may decode to: a 8192 x 8192 texture. Players supply these files.
+const MAX_LEVEL_BYTES: u64 = 1 << 28;
 
 /// Decode a DDS file to RGBA8 mip levels; `levels` caps how many from the top (None: the whole chain).
 pub fn decode_dds(bytes: &[u8], levels: Option<u32>) -> Result<Dds, String> {
@@ -152,7 +161,11 @@ pub fn decode_dds(bytes: &[u8], levels: Option<u32>) -> Result<Dds, String> {
     let mut off = 128usize;
     let (mut w, mut h) = (width, height);
     for _ in 0..count {
-        let mut rgba = vec![0u8; (w * h * 4) as usize];
+        let size = w as u64 * h as u64 * 4;
+        if size > MAX_LEVEL_BYTES {
+            return Err(format!("decodeDds: {w}x{h} is too large"));
+        }
+        let mut rgba = vec![0u8; size as usize];
         if pf_flags & DDPF_FOURCC != 0 {
             if ![FOURCC_DXT1, FOURCC_DXT3, FOURCC_DXT5].contains(&four_cc) {
                 return Err(format!("decodeDds: unsupported fourCC 0x{four_cc:x}"));
@@ -160,6 +173,9 @@ pub fn decode_dds(bytes: &[u8], levels: Option<u32>) -> Result<Dds, String> {
             let block = if four_cc == FOURCC_DXT1 { 8 } else { 16 };
             let bw = ((w + 3) >> 2).max(1);
             let bh = ((h + 3) >> 2).max(1);
+            if off + (bw * bh * block) as usize > bytes.len() {
+                return Err("decodeDds: truncated".into()); // the JS's DataView read throws on the same block
+            }
             for by in 0..bh {
                 for bx in 0..bw {
                     decode_block(bytes, off + ((by * bw + bx) * block) as usize, four_cc, &mut rgba, bx, by, w, h)?;
@@ -176,7 +192,8 @@ pub fn decode_dds(bytes: &[u8], levels: Option<u32>) -> Result<Dds, String> {
             for i in 0..(w * h) as usize {
                 let mut px = 0u32;
                 for k in 0..per {
-                    px |= u8_at(bytes, off + i * per + k)? << (8 * k);
+                    // Past the end the JS reads undefined, which shifts as 0: a truncated level decodes black.
+                    px |= bytes.get(off + i * per + k).map_or(0, |&b| b as u32) << (8 * k);
                 }
                 let o = i * 4;
                 for c in 0..3 {
