@@ -377,6 +377,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-terrain"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-render",
+ "png",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-wire"
 version = "0.1.0"
 dependencies = [
