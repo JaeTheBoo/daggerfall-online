@@ -779,10 +779,13 @@ pub fn successors(family: &Value) -> Vec<&Value> {
                 && jsv::nullish(g(Some(p), "retired"))
         })
         .collect();
-    out.sort_by(|a, b| {
+    dfo_js::sort_by(&mut out, |a, b| {
         let d = jsv::n(g(Some(a), "gen")) - jsv::n(g(Some(b), "gen"));
-        let d = if d == 0.0 || d.is_nan() { jsv::n(g(Some(a), "id")) - jsv::n(g(Some(b), "id")) } else { d };
-        d.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal)
+        if d == 0.0 || d.is_nan() {
+            jsv::n(g(Some(a), "id")) - jsv::n(g(Some(b), "id"))
+        } else {
+            d
+        }
     });
     out
 }

@@ -757,7 +757,7 @@ fn take_near(out: &mut Vec<Standing>, b: &Rc<Born>, x: f64, z: f64, range: f64, 
     }
 }
 fn by_d(out: &mut [Standing]) {
-    out.sort_by(|a, b| a.d.total_cmp(&b.d));
+    dfo_js::sort_by(out, |a, b| a.d - b.d);
 }
 /// A point's distance from a system in the system's own measure.
 pub fn radial_of(s: &Standing, x: f64, z: f64) -> f64 {

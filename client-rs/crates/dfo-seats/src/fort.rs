@@ -305,7 +305,16 @@ pub fn towers_see(standings: &[(String, f64)], holder: &str, defence: f64, t: f6
         .filter(|(g, inf)| g != holder && *inf >= line)
         .map(|(g, inf)| TowerSight { guild: g.clone(), influence: *inf, share })
         .collect();
-    out.sort_by(|a, b| b.influence.total_cmp(&a.influence).then_with(|| a.guild.cmp(&b.guild)));
+    dfo_js::sort_by(&mut out, |a, b| {
+        let d = b.influence - a.influence;
+        if d != 0.0 && !d.is_nan() {
+            d
+        } else if dfo_js::utf16_cmp(&a.guild, &b.guild).is_lt() {
+            -1.0
+        } else {
+            1.0
+        }
+    });
     out
 }
 /// `towersText`: the holder's word from its Watchtowers.

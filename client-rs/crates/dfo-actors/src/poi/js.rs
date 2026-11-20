@@ -66,28 +66,9 @@ pub fn length(v: Option<&Value>) -> Option<f64> {
     }
 }
 
-/// The JS WhiteSpace and LineTerminator code points `trim` takes off.
-pub fn js_space(c: char) -> bool {
-    matches!(
-        c,
-        '\u{9}'..='\u{d}'
-            | ' '
-            | '\u{a0}'
-            | '\u{1680}'
-            | '\u{2000}'..='\u{200a}'
-            | '\u{2028}'
-            | '\u{2029}'
-            | '\u{202f}'
-            | '\u{205f}'
-            | '\u{3000}'
-            | '\u{feff}'
-    )
-}
+pub use dfo_js::is_space as js_space;
 
-/// `String.prototype.trim`.
-pub fn trim(s: &str) -> &str {
-    s.trim_matches(js_space)
-}
+pub use dfo_js::trim;
 
 /// `Number(v)` (`None` is `undefined`).
 pub fn to_number(v: Option<&Value>) -> f64 {
@@ -221,36 +202,7 @@ pub fn keys_of(v: &Value) -> Vec<String> {
     }
 }
 
-/// `String(x)` for a number: V8's shortest round-trip digits, laid out as ECMAScript's Number::toString.
-pub fn num_str(x: f64) -> String {
-    if x.is_nan() {
-        return "NaN".into();
-    }
-    if x == 0.0 {
-        return "0".into();
-    }
-    if x.is_infinite() {
-        return if x > 0.0 { "Infinity" } else { "-Infinity" }.into();
-    }
-    let sign = if x < 0.0 { "-" } else { "" };
-    let e = format!("{:e}", x.abs());
-    let (mant, exp) = e.split_once('e').unwrap_or((&e, "0"));
-    let digits: String = mant.chars().filter(|c| *c != '.').collect();
-    let k = digits.len() as i32;
-    let n = exp.parse::<i32>().unwrap_or(0) + 1;
-    let body = if k <= n && n <= 21 {
-        format!("{digits}{}", "0".repeat((n - k) as usize))
-    } else if 0 < n && n <= 21 {
-        format!("{}.{}", &digits[..n as usize], &digits[n as usize..])
-    } else if -6 < n && n <= 0 {
-        format!("0.{}{digits}", "0".repeat((-n) as usize))
-    } else {
-        let es = if n > 0 { "+" } else { "-" };
-        let rest = if k > 1 { format!(".{}", &digits[1..]) } else { String::new() };
-        format!("{}{rest}e{es}{}", &digits[..1], (n - 1).abs())
-    };
-    format!("{sign}{body}")
-}
+pub use dfo_js::num_str;
 
 fn quote(s: &str, out: &mut String) {
     out.push('"');

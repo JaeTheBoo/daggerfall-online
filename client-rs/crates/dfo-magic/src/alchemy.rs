@@ -116,7 +116,7 @@ pub fn potion_recipe_key(ingredients: &[f64]) -> i32 {
 /// `potionKeyFromCauldron`: the key of the ingredients sorted.
 pub fn potion_key_from_cauldron(templates: &[f64]) -> i32 {
     let mut t = templates.to_vec();
-    t.sort_by(f64::total_cmp);
+    dfo_js::sort_by(&mut t, |a, b| a - b);
     potion_recipe_key(&t)
 }
 
@@ -208,7 +208,7 @@ pub fn brew_spends(potion: Option<&Potion>, keys: &[Option<&str>]) -> Option<Vec
     }
     let sorted = |a: &[f64]| {
         let mut v = a.to_vec();
-        v.sort_by(f64::total_cmp);
+        dfo_js::sort_by(&mut v, |x, y| x - y);
         v
     };
     if sorted(&templates) != sorted(&p.ingredients) {

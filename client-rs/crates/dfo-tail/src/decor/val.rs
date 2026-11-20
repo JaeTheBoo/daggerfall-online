@@ -136,40 +136,7 @@ pub fn js_number(v: Option<&Value>) -> f64 {
     }
 }
 
-/// `String(x)` for a number (Number.prototype.toString, radix 10).
-pub fn num_str(x: f64) -> String {
-    if x.is_nan() {
-        return "NaN".into();
-    }
-    if x == 0.0 {
-        return "0".into();
-    }
-    if x.is_infinite() {
-        return if x > 0.0 { "Infinity" } else { "-Infinity" }.into();
-    }
-    let sign = if x < 0.0 { "-" } else { "" };
-    let e = format!("{:e}", x.abs());
-    let (mant, exp) = e.split_once('e').unwrap_or((&e, "0"));
-    let digits: String = mant.chars().filter(|c| *c != '.').collect();
-    let k = digits.len() as i64;
-    let n = exp.parse::<i64>().unwrap_or(0) + 1;
-    let body = if k <= n && n <= 21 {
-        format!("{digits}{}", "0".repeat((n - k) as usize))
-    } else if 0 < n && n <= 21 {
-        format!("{}.{}", &digits[..n as usize], &digits[n as usize..])
-    } else if -6 < n && n <= 0 {
-        format!("0.{}{digits}", "0".repeat((-n) as usize))
-    } else {
-        let e = n - 1;
-        let es = if e >= 0 { format!("+{e}") } else { format!("-{}", -e) };
-        if k == 1 {
-            format!("{digits}e{es}")
-        } else {
-            format!("{}.{}e{es}", &digits[..1], &digits[1..])
-        }
-    };
-    format!("{sign}{body}")
-}
+pub use dfo_js::num_str;
 
 /// `String(v)` (and a property key's spelling): an array joined by commas, an object `[object Object]`.
 pub fn js_to_string(v: &Value) -> String {

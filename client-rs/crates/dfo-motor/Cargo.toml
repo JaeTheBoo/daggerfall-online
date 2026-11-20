@@ -6,6 +6,5 @@ publish.workspace = true
 description = "The player motor (src/player/motor.js), step for step: the game server replays it."
 
 [dependencies]
-serde.workspace = true
 serde_json.workspace = true
 libm = "0.2"

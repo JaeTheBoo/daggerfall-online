@@ -62,10 +62,7 @@ pub fn fill(pattern: &str, args: &[(&str, Arg)]) -> String {
     out
 }
 
-/// `Math.imul`.
-pub fn imul(a: f64, b: f64) -> i32 {
-    crate::js::to_int32(a).wrapping_mul(crate::js::to_int32(b))
-}
+pub use dfo_js::imul;
 
 /// mulberry32 from its advanced state: `wind.js mulberryDraw`.
 pub fn mulberry_draw(a: u32) -> f64 {
@@ -89,15 +86,9 @@ impl Mulberry {
     }
 }
 
-/// JS `String.prototype.trim`: white space and line ends, the byte-order mark among them.
-pub fn js_trim(s: &str) -> &str {
-    s.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}')
-}
+pub use dfo_js::trim as js_trim;
 
-/// A string's `.length`: its UTF-16 units.
-pub fn utf16_len(s: &str) -> usize {
-    s.encode_utf16().count()
-}
+pub use dfo_js::utf16_len;
 
 /// `.slice(0, max)` by UTF-16 units (a pair cut in half reads as U+FFFD, where JS keeps the lone half).
 pub fn utf16_cut(s: &str, max: usize) -> String {

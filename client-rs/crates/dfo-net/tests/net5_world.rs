@@ -55,7 +55,7 @@ fn books_of(b: &Value) -> UiBooks {
 #[test]
 fn the_breach_and_poi_presses_are_the_js_requests() {
     let f = fixture();
-    let books = books_of(&f["books"]);
+    let mut books = books_of(&f["books"]);
     let cases = f["cases"].as_array().expect("cases");
     assert!(cases.len() >= 19);
     for c in cases {
@@ -64,7 +64,7 @@ fn the_breach_and_poi_presses_are_the_js_requests() {
             verb: c["verb"].as_str().unwrap().into(),
             args: strings(&c["args"]),
         };
-        assert_eq!(shape(&route(&a, &books)), c["route"], "{a:?}");
+        assert_eq!(shape(&route(&a, &mut books)), c["route"], "{a:?}");
         if c["route"]["kind"] == "RelaySend" {
             assert_eq!(c["accepted"], true, "the relay takes {a:?}'s word");
         }
@@ -74,7 +74,7 @@ fn the_breach_and_poi_presses_are_the_js_requests() {
 #[test]
 fn a_pick_past_the_bay_keeps_its_world_pixel() {
     let f = fixture();
-    let books = UiBooks::default();
+    let mut books = UiBooks::default();
     let picks = f["picks"].as_array().expect("picks");
     assert!(picks.iter().any(|p| p["pixel"][0].as_i64().unwrap() < 0 || p["pixel"][1].as_i64().unwrap() > 999));
     for p in picks {
@@ -83,10 +83,10 @@ fn a_pick_past_the_bay_keeps_its_world_pixel() {
         let raw = vec![arg.clone()];
         assert_eq!(press_pixel(&Args::new(&raw)).is_some(), p["ok"] == true, "{arg}");
         assert_eq!(dfo_intent::world_pixel_key(px, py) as u64, p["key"].as_u64().unwrap(), "{arg}");
-        let travel = route(&ask("heldmap", "Travel", &[&arg, "opts=TravelOpts { speed: Cautious }"]), &books);
+        let travel = route(&ask("heldmap", "Travel", &[&arg, "opts=TravelOpts { speed: Cautious }"]), &mut books);
         assert!(matches!(travel, UiRoute::Local(_)), "{arg}: {travel:?}");
     }
-    let off = route(&ask("heldmap", "Teleport", &["pixel=(9000, 12)"]), &books);
+    let off = route(&ask("heldmap", "Teleport", &["pixel=(9000, 12)"]), &mut books);
     assert_eq!(off, UiRoute::Refused, "off the world's grid");
 }
 
@@ -282,9 +282,9 @@ fn every_world_press_has_its_route() {
         // not a press these windows make
         ("yard", "Sink", &[], R),
     ];
-    let books = UiBooks::default();
+    let mut books = UiBooks::default();
     for (screen, verb, args, want) in table {
-        let r = route(&ask(screen, verb, args), &books);
+        let r = route(&ask(screen, verb, args), &mut books);
         assert_eq!(kind(&r).as_ref(), Some(want), "{screen} {verb} {args:?}: {r:?}");
     }
 }
@@ -295,10 +295,10 @@ fn an_armed_press_waits_for_its_second() {
     books.world.poi_dropping = Some("shelf-1".into());
     books.world.poi_history_id = Some("poi-9".into());
     books.world.poi_putting_back = Some(2);
-    assert!(matches!(route(&ask("poilibrary", "Drop", &["shelf-1"]), &books), UiRoute::Account(_)));
-    assert_eq!(route(&ask("poilibrary", "Drop", &["shelf-2"]), &books), UiRoute::Window);
-    assert!(matches!(route(&ask("poihistory", "PutBack", &["2"]), &books), UiRoute::Account(_)));
-    assert_eq!(route(&ask("poihistory", "PutBack", &["3"]), &books), UiRoute::Window);
+    assert!(matches!(route(&ask("poilibrary", "Drop", &["shelf-1"]), &mut books), UiRoute::Account(_)));
+    assert_eq!(route(&ask("poilibrary", "Drop", &["shelf-2"]), &mut books), UiRoute::Window);
+    assert!(matches!(route(&ask("poihistory", "PutBack", &["2"]), &mut books), UiRoute::Account(_)));
+    assert_eq!(route(&ask("poihistory", "PutBack", &["3"]), &mut books), UiRoute::Window);
     books.world.poi_open = vec!["poi-3".into()];
-    assert_eq!(route(&ask("poieditor", "Open", &["poi-3"]), &books), UiRoute::Window, "already open: selected");
+    assert_eq!(route(&ask("poieditor", "Open", &["poi-3"]), &mut books), UiRoute::Window, "already open: selected");
 }

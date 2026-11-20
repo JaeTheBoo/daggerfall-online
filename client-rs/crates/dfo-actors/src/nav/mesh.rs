@@ -1356,11 +1356,14 @@ pub fn build_poly_mesh(chf: &mut Compact, nvp: Option<usize>, max_area: Option<f
         };
         let mut sorted: Vec<(&[usize], usize)> =
             holes.iter().map(|&h| (loops[h].as_slice(), leftmost(&loops[h]))).collect();
-        sorted.sort_by(|a, b| {
+        dfo_js::sort_by(&mut sorted, |a, b| {
             let (pa, pb) = (arena[a.0[a.1]], arena[b.0[b.1]]);
             let d = pa.x - pb.x;
-            let d = if d != 0.0 && !d.is_nan() { d } else { pa.z - pb.z };
-            d.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal)
+            if d != 0.0 && !d.is_nan() {
+                d
+            } else {
+                pa.z - pb.z
+            }
         });
         for h in 0..sorted.len() {
             let (hv, lm) = sorted[h];
@@ -1374,7 +1377,7 @@ pub fn build_poly_mesh(chf: &mut Compact, nvp: Option<usize>, max_area: Option<f
                     (i, (p.x - tp.x) * (p.x - tp.x) + (p.z - tp.z) * (p.z - tp.z))
                 })
                 .collect();
-            order.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
+            dfo_js::sort_by(&mut order, |a, b| a.1 - b.1);
             let mut bi = None;
             for &(ci, _) in &order {
                 let a = poly[ci];

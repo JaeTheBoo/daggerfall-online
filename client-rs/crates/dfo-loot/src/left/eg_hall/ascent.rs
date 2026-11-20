@@ -1013,7 +1013,7 @@ fn lay_course(
     };
     pts.push(last_pt);
     let mut order: Vec<usize> = (0..pts.len()).collect();
-    order.sort_by(|a, b| pts[*a][2].partial_cmp(&pts[*b][2]).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut order, |a, b| pts[*a][2] - pts[*b][2]);
     let mut from = w.tail.unwrap_or(0);
     for (oi, &pi) in order.iter().enumerate() {
         let p = pts[pi];
@@ -1210,7 +1210,7 @@ fn feet_of(l: &mut Lay, w: &Way, need: &Shape, port: Port, rooms: usize) -> Vec<
             out.push((x, z, s));
         }
     }
-    out.sort_by(|a, b| a.2.partial_cmp(&b.2).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut out, |a, b| a.2 - b.2);
     out.into_iter().take(EG_ASCENT_FEET).map(|q| (q.0, q.1)).collect()
 }
 
@@ -1439,7 +1439,7 @@ fn turn_toward(l: &mut Lay, port: Port, foot: (f64, f64)) -> Option<Leg> {
     let (dx, dz) = (foot.0 - port.x, foot.1 - port.z);
     let mut opts: Vec<usize> = (0..4).filter(|q| *q != port.h && *q != (port.h + 2) % 4).collect();
     let val = |q: usize| DIR[q][0] * dx + DIR[q][1] * dz;
-    opts.sort_by(|a, b| (val(*b) - val(*a)).partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut opts, |a, b| val(*b) - val(*a));
     let to = if l.rp.draw() < 0.8 { opts[0] } else { opts[1] };
     turn_leg(port, to)
 }

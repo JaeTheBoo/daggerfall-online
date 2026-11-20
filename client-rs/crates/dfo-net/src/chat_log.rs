@@ -9,6 +9,8 @@ use serde_json::Value;
 
 /// `CHAT_KEEP`: the lines a tab keeps.
 pub const CHAT_KEEP: usize = 200;
+/// How far a Local line carries, scene units (`CHAT_SAY_RANGE`).
+pub const CHAT_SAY_RANGE: f64 = 60.0;
 /// `CHAT_FADE_MS`: a peeked line's life.
 pub const CHAT_FADE_MS: f64 = 20000.0;
 /// `CHAT_PEEK`: the closed panel's lines.
@@ -451,4 +453,23 @@ impl ChatState for ChatLog {
     fn peek(&self) -> Vec<(ChatLine, f64)> {
         self.peek_at(CHAT_PEEK, CHAT_FADE_MS)
     }
+}
+
+/// `inEarshot`: the speaker's feet within `range` of the listener's on the ground plane (x and z).
+pub fn in_earshot(listener: Option<[f64; 3]>, speaker: Option<[f64; 3]>, range: f64) -> bool {
+    let (Some(l), Some(s)) = (listener, speaker) else { return false };
+    let (dx, dz) = (s[0] - l[0], s[2] - l[2]);
+    dx.is_finite() && dz.is_finite() && dx * dx + dz * dz <= range * range
+}
+
+/// `localLineHeard`: a line on the presence room is heard when it is mine, or its speaker is one of the bodies the
+/// host can place (`near`: each peer's id and feet) within earshot of `here`. A speaker nobody can place is not near.
+pub fn local_line_heard(line: &Value, near: &[(String, [f64; 3])], here: Option<[f64; 3]>, range: f64) -> bool {
+    // `line?.mine`, truthy as the JS reads it
+    if line.get("mine").is_some_and(crate::js::truthy) {
+        return true;
+    }
+    let id = line.get("id");
+    let who = near.iter().find(|(p, _)| id.and_then(Value::as_str) == Some(p.as_str()));
+    who.is_some_and(|(_, feet)| in_earshot(here, Some(*feet), range))
 }

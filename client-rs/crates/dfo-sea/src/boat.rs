@@ -16,10 +16,7 @@ use dfo_motor::jsmath::{cos, fround as f, hypot, max as js_max, min as js_min, s
 
 use crate::helm::{point_of_sail, sea_wind, steerage, WIND_RATED};
 
-/// `Math.acos`. V8 runs fdlibm's `__ieee754_acos`; `libm`'s is the same routine (FreeBSD's e_acos.c).
-pub fn acos(x: f64) -> f64 {
-    libm::acos(x)
-}
+pub use dfo_js::jsmath::acos;
 
 pub type V3 = [f64; 3];
 pub type Quat = [f64; 4];

@@ -554,7 +554,7 @@ impl WeatherSim {
             .into_iter()
             .filter(|c| c.d - c.r <= FIELD_RANGE_M)
             .collect();
-        cells.sort_by(|a, b| b.imp.total_cmp(&a.imp));
+        dfo_js::sort_by(&mut cells, |a, b| b.imp - a.imp);
         let inside;
         if law {
             let mine = worn.system.as_ref().map(|s| format!("{}:{}", s.born.id, word_name(worn.raw)));

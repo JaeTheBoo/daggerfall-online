@@ -160,7 +160,7 @@ pub fn swing_targets(foes: &[FoeView], technique: Option<&TechniqueReach>, prote
 
 /// The first of the nearest (a stable sort by distance, as Array.prototype.sort is).
 fn nearest(list: &mut [(usize, f64)]) -> Option<usize> {
-    list.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(list, |a, b| a.1 - b.1);
     list.first().map(|p| p.0)
 }
 

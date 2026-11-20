@@ -104,11 +104,7 @@ pub fn can_hold_amount(units: f64, unit_kg: f64, capacity_kg: f64, load_kg: f64)
     let round_unit = weight_in_gp_units(unit_kg);
     if round_unit > 0.0 {
         let room = ((weight_in_gp_units(capacity_kg) - weight_in_gp_units(load_kg)) / round_unit).trunc();
-        // Math.min: a NaN wins
-        if room.is_nan() || units.is_nan() {
-            return f64::NAN;
-        }
-        return units.min(room);
+        return js::min(units, room);
     }
     units
 }
@@ -121,7 +117,7 @@ pub fn ammo_template_for(weapon: &Item) -> Option<i64> {
 /// `ammoCountFor(list, weapon)`: the rounds a ranged weapon has in the pack.
 pub fn ammo_count_for(list: &[Item], weapon: &Item) -> f64 {
     let t = ammo_template_for(weapon).unwrap_or(ARROW_TEMPLATE);
-    list.iter().filter(|it| it.is_template(t)).map(|it| it.num_or("stackCount", 1.0).max(0.0)).sum()
+    list.iter().filter(|it| it.is_template(t)).map(|it| js::max(0.0, it.num_or("stackCount", 1.0))).sum()
 }
 
 /// `getItem`'s choices.
@@ -297,8 +293,7 @@ impl ItemRules {
     /// `pieceKg(item, n)`: what `n` of a piece weigh, gold at a gold piece's weight.
     pub fn piece_kg(&self, item: &Item, n: f64) -> f64 {
         let unit = if is_gold_pieces(item) { GOLD_PIECE_WEIGHT_KG } else { self.effective_unit_weight_kg(item) };
-        // Math.max(0, n): a NaN count stays NaN
-        (if n.is_nan() { n } else { 0f64.max(n) }) * unit
+        js::max(0.0, n) * unit
     }
 }
 
@@ -312,7 +307,7 @@ pub fn absorb_stack(held: &mut Item, item: &Item) {
     for k in [COUNTER_PAID_MARK, COUNTER_VALUE_MARK] {
         if item.is_integer(k) {
             let theirs = item.num_or(k, 0.0);
-            let v = if held.is_integer(k) { held.num_or(k, 0.0).min(theirs) } else { theirs };
+            let v = if held.is_integer(k) { js::min(held.num_or(k, 0.0), theirs) } else { theirs };
             held.set_num(k, v);
         }
     }

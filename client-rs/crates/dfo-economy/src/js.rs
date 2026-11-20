@@ -18,20 +18,7 @@ pub fn is_int(x: f64) -> bool {
     x.is_finite() && x.trunc() == x
 }
 
-/// `Math.round(x)`: halves up, and -0 kept (`Math.round(-0.4)` is -0).
-pub fn round(x: f64) -> f64 {
-    if !x.is_finite() || x == 0.0 {
-        return x;
-    }
-    // x - floor(x) is exact, where x + 0.5 rounds up for the largest double below 0.5
-    let f = x.floor();
-    let r = if x - f >= 0.5 { f + 1.0 } else { f };
-    if r == 0.0 && x < 0.0 {
-        -0.0
-    } else {
-        r
-    }
-}
+pub use dfo_js::round;
 
 /// `Math.max(a, b)`: NaN wins, +0 over -0.
 pub fn max(a: f64, b: f64) -> f64 {
@@ -80,10 +67,7 @@ pub fn locale_en(n: f64) -> String {
     }
 }
 
-/// JS `String(x)` for a number.
-pub fn num_text(x: f64) -> String {
-    number_to_string(x)
-}
+pub use dfo_js::num_str as num_text;
 
 /// A JSON value as JS `Number(v)` reads it (null 0, booleans 0/1, a string parsed, anything else NaN).
 pub fn number_of(v: Option<&serde_json::Value>) -> f64 {

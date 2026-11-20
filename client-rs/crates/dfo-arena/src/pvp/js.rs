@@ -16,19 +16,7 @@ pub fn is_int(x: f64) -> bool {
     x.is_finite() && x.trunc() == x
 }
 
-/// `Math.round(x)`: half up, -0 kept for -0 and for (-0.5, 0).
-pub fn round(x: f64) -> f64 {
-    if !x.is_finite() || x == 0.0 {
-        return x;
-    }
-    let f = x.floor();
-    let r = if x - f >= 0.5 { f + 1.0 } else { f };
-    if r == 0.0 && x < 0.0 {
-        -0.0
-    } else {
-        r
-    }
-}
+pub use dfo_js::round;
 
 /// `Math.trunc(x)`.
 pub fn trunc(x: f64) -> f64 {
@@ -75,28 +63,7 @@ pub fn num_value(x: f64) -> Value {
     }
 }
 
-/// `String(n)` for a number, as V8 writes it.
-pub fn num_str(x: f64) -> String {
-    if x.is_nan() {
-        return "NaN".into();
-    }
-    if x.is_infinite() {
-        return if x > 0.0 { "Infinity".into() } else { "-Infinity".into() };
-    }
-    if x == 0.0 {
-        return "0".into();
-    }
-    let a = x.abs();
-    if (1e-6..1e21).contains(&a) {
-        return format!("{x}");
-    }
-    // the exponent form: Rust's shortest digits, JS's sign on the exponent
-    let s = format!("{x:e}");
-    match s.split_once('e') {
-        Some((m, e)) if !e.starts_with('-') => format!("{m}e+{e}"),
-        _ => s,
-    }
-}
+pub use dfo_js::num_str;
 
 /// `x.toFixed(2)` for a finite `x` under 1e21: the exact value rounded half away from zero, as the spec picks.
 pub fn to_fixed2(x: f64) -> String {

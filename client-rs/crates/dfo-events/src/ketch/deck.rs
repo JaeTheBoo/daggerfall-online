@@ -384,7 +384,7 @@ pub fn rail_runs(a0: f64, a1: f64, gaps: &[RailGap]) -> Vec<[f64; 2]> {
             cut.push([a0.max(lo), a1.min(hi)]);
         }
     }
-    cut.sort_by(|p, q| p[0].total_cmp(&q[0]));
+    dfo_js::sort_by(&mut cut, |p, q| p[0] - q[0]);
     let (mut out, mut at) = (Vec::new(), a0);
     for [lo, hi] in cut {
         if lo > at + 1e-6 {
@@ -564,7 +564,14 @@ pub fn hazards_between(t0: f64, t1: f64, gallery: bool, hold: bool) -> Vec<Hazar
             });
         }
     }
-    out.sort_by(|a, b| a.at.total_cmp(&b.at).then(a.i.total_cmp(&b.i)));
+    dfo_js::sort_by(&mut out, |a, b| {
+        let d = a.at - b.at;
+        if d != 0.0 && !d.is_nan() {
+            d
+        } else {
+            a.i - b.i
+        }
+    });
     out
 }
 

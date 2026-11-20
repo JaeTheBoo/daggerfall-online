@@ -102,7 +102,7 @@ impl Fighters {
         }
         let mut lately: Vec<&(Striker, f64)> =
             self.blows.iter().filter(|(_, at)| now - at <= PARTY_FIGHT_WINDOW_MS).collect();
-        lately.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
+        dfo_js::sort_by(&mut lately, |a, b| b.1 - a.1);
         lately.into_iter().take(max).map(|(w, _)| w.clone()).collect()
     }
 }

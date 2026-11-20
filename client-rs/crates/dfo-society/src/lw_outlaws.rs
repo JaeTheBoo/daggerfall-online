@@ -195,7 +195,7 @@ pub fn hideouts_of(area: f64, world: &dyn OutlawWorld) -> Option<Vec<Hideout>> {
         return None;
     }
     let mut towns = world.towns_in(area);
-    towns.sort_by(|p, q| order(p.map_id - q.map_id));
+    dfo_js::sort_by(&mut towns, |p, q| (order(p.map_id - q.map_id)) as i8 as f64);
     let n = band_count(towns.len() as f64);
     if n == 0.0 {
         return Some(Vec::new());
@@ -433,13 +433,15 @@ pub fn band_trouble(
 ) -> Option<BandTrouble> {
     let d = |h: &Hideout| max((h.px - px).abs(), (h.py - py).abs());
     let mut near: Vec<&Hideout> = hideouts.iter().filter(|h| d(h) <= OUTLAW_REACH_PX).collect();
-    near.sort_by(|a, b| {
-        let x = d(a) - d(b);
-        if x != 0.0 {
-            order(x)
-        } else {
-            text_order(&a.key, &b.key)
-        }
+    dfo_js::sort_by(&mut near, |a, b| {
+        ({
+            let x = d(a) - d(b);
+            if x != 0.0 {
+                order(x)
+            } else {
+                text_order(&a.key, &b.key)
+            }
+        }) as i8 as f64
     });
     if near.is_empty() {
         return None;

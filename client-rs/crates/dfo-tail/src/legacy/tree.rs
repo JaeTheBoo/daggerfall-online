@@ -70,10 +70,13 @@ impl Tree<'_> {
             }
         }
         let people = self.people;
-        out.sort_by(|&a, &b| {
+        dfo_js::sort_by(&mut out, |&a, &b| {
             let d = jsv::n0(g(Some(&people[a]), "wedAt")) - jsv::n0(g(Some(&people[b]), "wedAt"));
-            let d = if d == 0.0 { jsv::n(g(Some(&people[a]), "id")) - jsv::n(g(Some(&people[b]), "id")) } else { d };
-            d.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal)
+            if d != 0.0 && !d.is_nan() {
+                d
+            } else {
+                jsv::n(g(Some(&people[a]), "id")) - jsv::n(g(Some(&people[b]), "id"))
+            }
         });
         self.spouse_memo.push((pid, out.clone()));
         out
@@ -92,11 +95,7 @@ impl Tree<'_> {
             .filter(|&c| jsv::strict_eq(jsv::list(Some(&self.people[c]), "parents").first(), Some(&pid)))
             .collect();
         let people = self.people;
-        out.sort_by(|&a, &b| {
-            (jsv::n(g(Some(&people[a]), "id")) - jsv::n(g(Some(&people[b]), "id")))
-                .partial_cmp(&0.0)
-                .unwrap_or(std::cmp::Ordering::Equal)
-        });
+        dfo_js::sort_by(&mut out, |&a, &b| jsv::n(g(Some(&people[a]), "id")) - jsv::n(g(Some(&people[b]), "id")));
         out
     }
     fn width(&mut self, p: usize, seen: &mut Vec<Value>) -> f64 {
@@ -205,14 +204,13 @@ pub fn layout_tree(family: &Value) -> Value {
     };
     let mut roots: Vec<usize> =
         (0..people.len()).filter(|&i| jsv::list(Some(&people[i]), "parents").is_empty() && t.is_member(i)).collect();
-    roots.sort_by(|&a, &b| {
+    dfo_js::sort_by(&mut roots, |&a, &b| {
         let d = jsv::n(g(Some(&people[a]), "gen")) - jsv::n(g(Some(&people[b]), "gen"));
-        let d = if d == 0.0 || d.is_nan() {
+        if d == 0.0 || d.is_nan() {
             jsv::n(g(Some(&people[a]), "id")) - jsv::n(g(Some(&people[b]), "id"))
         } else {
             d
-        };
-        d.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal)
+        }
     });
     let mut x = 0.0;
     for r in roots {

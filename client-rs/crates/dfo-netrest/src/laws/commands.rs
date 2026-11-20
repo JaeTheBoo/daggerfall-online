@@ -29,9 +29,7 @@ pub enum BookCommand {
     Error(&'static str),
 }
 
-fn js_space(c: char) -> bool {
-    crate::js::js_space(c)
-}
+use dfo_js::is_space as js_space;
 
 /// `^\/<word>(?:\s+([\s\S]*))?$` (case-insensitive) on the trimmed line: the words after it, or None.
 fn words_after<'a>(text: &'a str, word: &str) -> Option<Vec<&'a str>> {

@@ -51,9 +51,7 @@ pub enum StaffCommand {
     Error(String),
 }
 
-fn js_space(c: char) -> bool {
-    crate::js::js_space(c)
-}
+use dfo_js::is_space as js_space;
 
 /// `.replace(/\s+/g, ' ').trim()`.
 fn squeeze(s: &str) -> String {

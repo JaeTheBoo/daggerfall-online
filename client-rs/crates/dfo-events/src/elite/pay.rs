@@ -121,7 +121,7 @@ pub fn eg_starts_from(season: &[f64], best: f64) -> Vec<f64> {
     } else {
         vec![]
     };
-    deeper.sort_by(|a, b| b.partial_cmp(a).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut deeper, |a, b| b - a);
     deeper.push(0.0);
     deeper
 }
@@ -144,7 +144,7 @@ pub fn eg_wager_of(ids: Option<&[f64]>) -> Option<Vec<f64>> {
         fams.push(fam);
     }
     let mut out = ids.to_vec();
-    out.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut out, |a, b| a - b);
     Some(out)
 }
 

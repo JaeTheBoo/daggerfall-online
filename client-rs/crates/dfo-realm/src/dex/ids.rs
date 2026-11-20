@@ -22,7 +22,7 @@ pub fn dex_enemy_ids() -> &'static [f64] {
                 }
             }
         }
-        ids.sort_by(f64::total_cmp);
+        dfo_js::sort_by(&mut ids, |a, b| a - b);
         ids
     })
 }

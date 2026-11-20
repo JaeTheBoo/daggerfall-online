@@ -501,8 +501,8 @@ fn places_match_the_js() {
             check(&sref(p, exit_nearest(p, c)), &t[1], "exitNearest");
         }
         let mut ordered: Vec<Door> = b.doors.iter().copied().filter(|d| d.x.is_finite() && d.z.is_finite()).collect();
-        ordered.sort_by(|a, b| {
-            a.key.partial_cmp(&b.key).unwrap().then(a.x.partial_cmp(&b.x).unwrap()).then(a.z.partial_cmp(&b.z).unwrap())
+        dfo_js::sort_by(&mut ordered, |a, b| {
+            [a.key - b.key, a.x - b.x, a.z - b.z].into_iter().find(|d| *d != 0.0 && !d.is_nan()).unwrap_or(0.0)
         });
         check(&json!(quarters_of(&b.nav, &ordered, &streets, p.net_id)), &case["quartersOf"], "quartersOf");
         let _ = &b.buildings;
