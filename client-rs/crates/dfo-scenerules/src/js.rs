@@ -31,6 +31,19 @@ pub fn is_integer(x: f64) -> bool {
     x.is_finite() && x.fract() == 0.0
 }
 
+/// `String(v ?? '')`: a read field as text, `undefined` and `null` as the empty string.
+pub fn str_or_empty(v: Option<&serde_json::Value>) -> String {
+    match v {
+        None | Some(serde_json::Value::Null) => String::new(),
+        Some(x) => value_to_string(x),
+    }
+}
+
+/// `Number.isInteger(v)` of a field: a whole number, else None.
+pub fn int_v(v: Option<&serde_json::Value>) -> Option<f64> {
+    num_v(v).filter(|x| x.is_finite() && x.fract() == 0.0)
+}
+
 /// `Number.isSafeInteger(x)`.
 pub fn is_safe_integer(x: f64) -> bool {
     is_integer(x) && x.abs() <= 9_007_199_254_740_991.0

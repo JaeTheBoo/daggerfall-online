@@ -852,6 +852,7 @@ dependencies = [
  "dfo-netrest",
  "dfo-realm",
  "dfo-society",
+ "dfo-sysa",
  "dfo-sysb",
  "dfo-worldrules",
  "serde_json",
