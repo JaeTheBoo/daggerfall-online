@@ -69,8 +69,11 @@ pub fn harm_least() -> f64 {
     stat_scale(Some(&harm_stats(star_bounds().get("harm").map_or(0.0, |b| b.0))), "harm")
 }
 
+/// A record's rows, each a JSON array's fields.
+pub type Rows = Vec<Vec<Value>>;
+
 /// The record's fights, gun clocks and legends' ends, fresh (`seaFightsOf`).
-pub fn sea_fights_of(entity: &Value) -> (Vec<Vec<Value>>, Vec<Vec<Value>>, Vec<Vec<Value>>) {
+pub fn sea_fights_of(entity: &Value) -> (Rows, Rows, Rows) {
     let v = entity.get("seaFights");
     let list = |k: &str| {
         v.and_then(|v| v.get(k))

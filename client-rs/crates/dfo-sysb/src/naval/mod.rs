@@ -1,6 +1,7 @@
 //! src/systems/naval/*: the sea's client rules.
 
 pub mod cache_gold;
+pub mod captain_ledger;
 pub mod captain_tree;
 pub mod crew_companions;
 pub mod crew_trade;
