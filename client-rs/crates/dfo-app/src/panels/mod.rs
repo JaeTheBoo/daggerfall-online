@@ -18,6 +18,7 @@ pub mod feed;
 pub mod grimoire;
 pub mod heldmap;
 pub mod hud;
+pub mod hudedit;
 // shortcut: only the online game layer calls it, and this client runs the offline viewer; drop the allow when the
 // app drives a NetWorld.
 #[allow(dead_code)]
@@ -528,6 +529,8 @@ pub struct Panels {
     /// the pack would not load).
     pub grimoire: bool,
     grim_desk: Option<Option<(TexId, f64, f64)>>,
+    /// The movable HUD's layout and its editor (Alt+U).
+    pub arrange: hudedit::HudArrange,
 }
 
 impl Default for Panels {
@@ -568,6 +571,7 @@ impl Panels {
             pad_cursor: None,
             grimoire: false,
             grim_desk: None,
+            arrange: hudedit::HudArrange::default(),
         }
     }
 
@@ -917,6 +921,34 @@ impl Panels {
         true
     }
 
+    /// A key while no window is up, for the HUD editor (Alt+U); true when it took it.
+    pub fn hud_key(&mut self, code: &str, down: bool, repeat: bool) -> bool {
+        if self.open.is_some() {
+            return false;
+        }
+        let took = self.arrange.key(code, down, repeat, self.ctrl || self.shift);
+        if took {
+            self.prefs.extend(self.arrange.stored());
+        }
+        took
+    }
+
+    /// A pointer event over the world while no window is up: the HUD editor's while it is up, else the HUD's own
+    /// buttons ([`Panels::hud_click`]). True when one took it.
+    pub fn hud_pointer(&mut self, ev: PEv, art: Option<&crate::screenart::ScreenArt>) -> bool {
+        if let Some(art) = art.filter(|_| self.arrange.prefs.arranging()) {
+            let took = self.arrange.pointer(ev, &art.fonts[3], self.size);
+            if took && !matches!(ev, PEv::Move { .. }) {
+                self.prefs.extend(self.arrange.stored());
+            }
+            return took;
+        }
+        match ev {
+            PEv::Down { x, y, right: false, .. } => self.hud_click(x, y),
+            _ => false,
+        }
+    }
+
     /// The native point of window pixels `(x, y)` at the last draw's size.
     pub fn native(&self, x: f64, y: f64) -> Option<(f64, f64)> {
         point_to_native(native_metrics(self.size.0, self.size.1), x, y)
@@ -972,13 +1004,21 @@ impl Panels {
             // The open chat is the layers' own panel: the HUD stays under it, as the JS chat leaves the world up.
             if hud && open.as_ref().is_none_or(|p| p.id() == PanelId::Chat) {
                 if let Some(e) = c.enh.filter(|_| skin.is_enhanced()) {
-                    e.draw_hud(&mut q, c.dress, self.size, &self.vitals, self.heading);
+                    self.arrange.sync(store, skin == Skin::EnhancedPlus, self.grimoire);
+                    self.arrange.seen.clear();
+                    e.draw_hud(&mut q, c.dress, self.size, &self.vitals, self.heading, &mut self.arrange);
                     // The quest card steps aside while the junction map shows (`.qtrack` hidden under it).
                     if let Some(t) = player.tracker.as_ref().filter(|_| self.feed.junction.is_none()) {
+                        let from = q.len();
                         e.draw_tracker(&mut q, c.dress, self.size, t);
+                        let n = q.len() - from;
+                        self.arrange.apply(&mut q[from..], &[0..n], &[("tracker", 0..1)]);
                     }
                 }
                 self.layers.draw(&mut q, &c, &mut up);
+                if skin.is_enhanced() && open.is_none() {
+                    self.arrange.draw(&mut q, c.font, self.size);
+                }
             }
             let mut under = std::mem::take(&mut self.under);
             for p in under.iter_mut() {

@@ -629,6 +629,12 @@ impl Client {
         if self.screens.is_open() {
             return false;
         }
+        if name.starts_with("Control") {
+            self.panels.ctrl = down;
+        }
+        if self.panels.hud_key(&name, down, repeat) {
+            return true;
+        }
         let opens = self.panel_opener(&self.screens.bindings.actions(crate::input::Button::Key(code)));
         let skin = self.skin();
         let player = Ctx::of(&*self.source).player;
@@ -665,8 +671,8 @@ impl Client {
             return false;
         }
         if !self.panels.is_open() {
-            // The HUD's own buttons (the Spire's) take a press over the world.
-            return matches!(ev(None), PEv::Down { right: false, .. }) && self.panels.hud_click(x, y);
+            // The HUD editor, or the HUD's own buttons (the Spire's), take a press over the world.
+            return self.panels.hud_pointer(ev(None), self.screens.art.as_ref());
         }
         let Some(art) = self.screens.art.as_ref() else { return false };
         let skin = self.skin();
@@ -682,7 +688,7 @@ impl Client {
 
     /// A DFO window or a classic screen is up (the mouse is free while one is).
     pub fn covered(&self) -> bool {
-        self.screens.is_open() || self.panels.is_open()
+        self.screens.is_open() || self.panels.is_open() || self.panels.arrange.prefs.arranging()
     }
 
     /// The offline samples in every window's feed (the viewer's stand-in for the world's books).

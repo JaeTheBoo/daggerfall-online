@@ -572,6 +572,7 @@ dependencies = [
  "dfo-ui-enhanced",
  "dfo-ui-frame",
  "dfo-ui-hud",
+ "dfo-ui-marks",
  "dfo-ui-panes",
  "dfo-ui-social",
  "dfo-ui-systems",

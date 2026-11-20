@@ -30,6 +30,26 @@ pub fn make(id: PanelId, f: &Feed, _p: &Player) -> Option<Box<dyn Panel>> {
     ok.then(|| Box::new(Held { id, win: None, art: None, tried: false, sheet: None, plain }) as Box<dyn Panel>)
 }
 
+/// questMarks.js on the sheet (inkMap.js `paintQuestMark`): one gold diamond a place the journal's quests stand at,
+/// `QUEST_MARK_LIFT` above it and tied to it, filled with the pen's ink for the followed quest.
+fn quest_marks(canvas: &mut Canvas, view: dfo_ui_world::ink::View, f: &Feed) {
+    use dfo_ui_world::ink::pen;
+    const LIFT: f64 = 17.0;
+    const GOLD: [f64; 4] = [0xc9 as f64 / 255.0, 0x96 as f64 / 255.0, 0x2c as f64 / 255.0, 1.0];
+    let pixel_of = |find: &dfo_ui_marks::quest::Find| f.find_pixels.iter().find(|(k, _)| k == find).map(|(_, p)| *p);
+    for m in dfo_ui_marks::quest::quest_map_marks(&f.quests, f.tracked_quest.as_deref(), &pixel_of) {
+        let (x, y) = to_paper(view, m.px as f64 + 0.5, m.py as f64 + 0.5);
+        let (cy, r) = (y - LIFT, 6.0);
+        canvas.stroke(&[(x, y - 5.0), (x, cy + r)], 1.0, pen::SOFT);
+        let ring = [(x, cy - r), (x + r, cy), (x, cy + r), (x - r, cy), (x, cy - r)];
+        if m.tracked {
+            canvas.fill_poly(&ring[..4], pen::LINE);
+        }
+        canvas.stroke(&ring, 2.4, pen::LINE);
+        canvas.stroke(&ring, 1.4, GOLD);
+    }
+}
+
 /// The feed holds what the sheet draws from (it can go while the sheet is up: the sheet then draws nothing).
 fn has_state(id: PanelId, f: &Feed) -> bool {
     match id {
@@ -212,6 +232,7 @@ impl Panel for Held {
                     let (px, py) = to_paper(win.view, x, y);
                     paint_caret(&mut canvas, px, py, yaw, pen::PLAYER);
                 }
+                quest_marks(&mut canvas, win.view, c.feed);
                 if let Some(sel) = &win.selected {
                     let (sx, sy) = to_paper(win.view, sel.pixel.0 as f64 + 0.5, sel.pixel.1 as f64 + 0.5);
                     canvas.stroke_circle((sx, sy), 9.0, 1.6, pen::SELECT);

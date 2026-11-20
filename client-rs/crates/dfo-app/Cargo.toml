@@ -36,6 +36,7 @@ dfo-arena = { path = "../dfo-arena" }
 dfo-ui-panes = { path = "../dfo-ui-panes" }
 # the transport window and the world's boxes (uia-cards)
 dfo-ui-cards = { path = "../dfo-ui-cards" }
+dfo-ui-marks = { path = "../dfo-ui-marks" }
 # the item picture law (inventoryItemImage and its dye)
 dfo-items = { path = "../dfo-items" }
 # the Travel Options follow journey and its settings bag, at the mods' declared defaults

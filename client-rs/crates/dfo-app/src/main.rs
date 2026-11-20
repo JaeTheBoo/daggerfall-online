@@ -18,8 +18,9 @@
 //! settings, merchant, repair, hall, trade, guild, vendor, levelup, prompt, and loot: the pack with a body's loot
 //! open); a screen the world opens is staged by the offline viewer first. The DFO windows take their own names (`panels::PanelId::NAMES`: chat, social, notice,
 //! market, professions, heldmap, firmament, poieditor ...) and open over the offline samples; `hud` draws the HUD's
-//! layers over the samples with no window up. `--skin classic|enhanced-plain|enhanced` picks the skin for the run,
-//! `--dress grimoire` the DFO Grimoire dress over Enhanced Plus.
+//! layers over the samples with no window up, `hudedit` the same with the HUD editor up.
+//! `--skin classic|enhanced-plain|enhanced` picks the skin for the run, `--dress grimoire` the DFO Grimoire dress over Enhanced Plus. `--press x,y;x,y` presses the window up (window
+//! pixels) before the shot.
 
 mod audio;
 mod bindings;
@@ -80,6 +81,10 @@ struct Args {
     panel: Option<panels::PanelId>,
     /// `--screen hud`: the HUD's layers over the samples.
     hud_layers: bool,
+    /// `--screen hudedit`: the same with the HUD editor up and a piece moved.
+    hud_edit: bool,
+    /// `--press x,y;x,y`: presses (window pixels) on the window up before the shot (a tab, a speaker's name).
+    presses: Vec<(f64, f64)>,
     /// `--screen loot`: the pack with the sample body's loot open.
     loot: bool,
     /// `--screen mouse` / `joystick`: the Controls window with that popup up (true: the joystick's).
@@ -180,13 +185,20 @@ fn parse(args: &[String]) -> Result<Args, String> {
             _ => Screen::from_name(v),
         };
         out.panel = panels::PanelId::from_name(v);
-        out.hud_layers = v == "hud";
+        out.hud_edit = v == "hudedit";
+        out.hud_layers = v == "hud" || out.hud_edit;
         out.enh_shot = v.strip_prefix("enh:").map(str::to_owned);
         if out.screen.is_none() && out.panel.is_none() && !out.hud_layers && out.enh_shot.is_none() {
             let mut names: Vec<&str> = Screen::NAMES.iter().map(|(n, _)| *n).collect();
             names.extend(panels::PanelId::NAMES.iter().map(|(n, _)| *n));
-            names.extend(["hud", "loot", "mouse", "joystick", "enh:<sample screen>"]);
+            names.extend(["hud", "hudedit", "loot", "mouse", "joystick", "enh:<sample screen>"]);
             return Err(format!("--screen takes one of {}", names.join(", ")));
+        }
+    }
+    if let Some(v) = value("--press")? {
+        for p in v.split(';') {
+            let xy = p.split_once(',').and_then(|(x, y)| Some((x.trim().parse().ok()?, y.trim().parse().ok()?)));
+            out.presses.push(xy.ok_or_else(|| format!("--press takes x,y;x,y, not {v}"))?);
         }
     }
     out.skin = value("--skin")?.map(str::to_owned);
@@ -288,6 +300,12 @@ fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::e
         client.panels.mount(Box::new(panels::enh::EnhPanel::shot(name)));
     }
     let panel = args.panel.or(held);
+    if args.hud_edit {
+        // The editor up, the compass moved down and the fatigue bar switched off, as a player might leave them.
+        let store = &mut client.screens.store;
+        store.set(panels::hudedit::LOCKED, "False".into());
+        store.set(panels::hudedit::LAYOUT, r#"{"compass":{"y":60,"s":1.3},"fatigue":{"off":true}}"#.into());
+    }
     if panel.is_some() || args.hud_layers || args.enh_shot.is_some() {
         client.sample_feed(&gpu);
         let player = Ctx::of(&*client.source).player.clone();
@@ -301,6 +319,11 @@ fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::e
         // lets it settle (the held map is raised into view) before the shot.
         let target = dfo_ui::gpu::offscreen_target(&gpu, w, h);
         client.draw(&gpu, &target.create_view(&Default::default()), w, h);
+        for &(x, y) in &args.presses {
+            client.click(x, y, false);
+            client.release(x, y, false);
+            client.draw(&gpu, &target.create_view(&Default::default()), w, h);
+        }
         if args.enh_shot.is_some() && client.panels.targets().is_empty() {
             return Err(format!(
                 "no sample screen enh:{} (see dfo-ui-enhanced's enh example)",

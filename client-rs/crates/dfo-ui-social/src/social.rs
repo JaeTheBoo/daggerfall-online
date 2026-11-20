@@ -2,7 +2,8 @@
 //! Friends tab (requests to me and from me, then every friend online first with Invite, Letter and the two-press
 //! Remove), the Party tab (the seats, Make leader and Kick for the leader, the mentoring line, the journey's buttons,
 //! Leave party, and the invitations with their countdowns), the Letters tab (the box, one letter, the form) and the
-//! Guild tab's door. The invitation toast draws on its own while the panel is shut ([`SocialPanel::draw_toast`]).
+//! Guild tab's head (the name, the arms in words and the crest) and its door. The invitation toast draws on its own
+//! while the panel is shut ([`SocialPanel::draw_toast`]).
 //!
 //! Every rule is the state's ([`SocialState`], [`MailState`]): who may be invited and why not, who leads, the party,
 //! the letters. Every press is a [`SocialRequest`]. The words a row says are the JS's (`lastOnlineText`,
@@ -10,8 +11,8 @@
 //!
 //! Departures: the page kit stands in for the DOM panel beside the chat (one panel over the screen, its tabs on the
 //! rail); a presence dot is the row's tone and its "Online" line; a refused button's reason is drawn on the note line
-//! under the row; the Guild tab opens the guild window (`dfo_ui::guild`) instead of drawing its pages here; glyphs
-//! beside a sender's name are not drawn.
+//! under the row; the Guild tab's Open row opens the guild window (`dfo_ui::guild`) instead of drawing its pages
+//! here; glyphs beside a sender's name are not drawn.
 pub(crate) use dfo_js::round as js_round;
 use dfo_ui::native::{draw_rect, native_metrics, DEFAULT_TEXT_COLOR};
 use dfo_ui::page::{Cell, Page, PageHit, PageView, Row, Tone, CELL_BG, DIM_COLOR, TITLE_COLOR};
@@ -396,8 +397,19 @@ enum Act {
     Keep(String),
 }
 
+/// The Guild tab's head (socialPanel.js `.dfguild-head`): the guild's name, its arms in words, and its crest
+/// (dfo-ui-marks' `draw_guild_crest`, uploaded by the app) on the head's right.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct GuildHead {
+    pub name: String,
+    pub arms: String,
+    pub crest: Option<dfo_ui::TexId>,
+}
+
 #[derive(Debug, Default)]
 pub struct SocialPanel {
+    /// The Guild tab's head, set by the app from the player's guild.
+    pub guild_head: Option<GuildHead>,
     pub tab: SocialTab,
     /// The friend whose Remove is armed.
     pub confirm: Option<String>,
@@ -496,7 +508,13 @@ impl SocialPanel {
                 None => push(Row::note(LETTERS_SIGNED_OUT_TEXT), Act::None),
             },
             SocialTab::Guild => {
-                push(Row::title("Guild"), Act::None);
+                match &self.guild_head {
+                    Some(h) => {
+                        push(Row::title(h.name.clone()), Act::None);
+                        push(Row::note(h.arms.clone()), Act::None);
+                    }
+                    None => push(Row::title("Guild"), Act::None),
+                }
                 push(Row::plain("Your guild", vec![btn("Open", true)]), Act::Req(SocialRequest::OpenGuild));
             }
         }
@@ -715,9 +733,9 @@ impl SocialPanel {
                     return SocialRequest::None;
                 }
                 (self.tab, self.kit, self.confirm) = (t, Page::default(), None);
+                // the Guild tab shows its head first; its Open row opens the guild window
                 return match t {
                     SocialTab::Letters => SocialRequest::LookAtLetters,
-                    SocialTab::Guild => SocialRequest::OpenGuild,
                     _ => SocialRequest::None,
                 };
             }
@@ -872,7 +890,23 @@ impl SocialPanel {
         font: &Font,
     ) {
         let (v, _) = self.view(s, mail, guild);
-        self.kit.draw(out, &v, width, height, font);
+        let m = self.kit.draw(out, &v, width, height, font);
+        // the crest on the head's right, two rows tall, while the head is in view
+        let crest = self.guild_head.as_ref().and_then(|h| h.crest);
+        if let (SocialTab::Guild, Some(tex), 0) = (self.tab, crest, self.kit.scroll) {
+            let [cx, cy, cw, _] = dfo_ui::page::CONTENT;
+            let k = 2.0 * dfo_ui::page::ROW_H;
+            let (x, y) = (m.ox + (cx + cw - k - 2.0) * m.s, m.oy + cy * m.s);
+            out.push(dfo_ui::Quad {
+                tex: Some(tex),
+                x,
+                y,
+                w: k * m.s,
+                h: k * m.s,
+                uv: dfo_ui::FULL_UV,
+                color: [1.0; 4],
+            });
+        }
     }
 
     /// The toast's invitation: the first live one, while the panel is shut.

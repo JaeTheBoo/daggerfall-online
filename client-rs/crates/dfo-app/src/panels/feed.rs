@@ -134,6 +134,12 @@ pub struct Feed {
     pub town: S<dyn TownState>,
     /// The town the player stands in (the app sets it from the place it loaded).
     pub town_map: Option<crate::places::TownMap>,
+    /// The journal's quests as the map marks them (questLens's views) and the followed quest's id.
+    pub quests: Vec<dfo_ui_marks::quest::QuestView>,
+    pub tracked_quest: Option<String>,
+    /// Each quest place's world pixel as the world resolves it (world.js `questPixel`, the held map's goto law): the
+    /// rows `quest_map_marks`' `pixel_of` reads. A place the world cannot show has no row.
+    pub find_pixels: Vec<(dfo_ui_marks::quest::Find, (i64, i64))>,
     /// The dungeon sheet: the revealed plan, the floors, the floor the player is on and the player (plan x, y, yaw).
     pub plan: Option<DungeonSheet>,
     pub popup: S<dyn PopupState>,

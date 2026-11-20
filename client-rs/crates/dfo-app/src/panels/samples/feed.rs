@@ -102,11 +102,32 @@ pub fn feed(up: &mut dyn FnMut(&UiImage) -> TexId) -> Feed {
         }
     }
     if let Some((bay, regions)) = bay {
+        (f.quests, f.tracked_quest, f.find_pixels) = quests(&bay.rows);
         f.ink = Some(bay.model.clone());
         f.region_names = regions;
         f.held = Some(Box::new(bay));
     }
     f
+}
+
+/// Two sample quests, the first followed, at Daggerfall and the next place found west of it, and their pixels.
+type Quests = (Vec<dfo_ui_marks::quest::QuestView>, Option<String>, Vec<(dfo_ui_marks::quest::Find, (i64, i64))>);
+fn quests(rows: &[dfo_ui_world::heldmap::FindEntry]) -> Quests {
+    use dfo_ui_marks::quest::{Find, QuestView, Target};
+    let Some(home) = rows.iter().find(|r| r.name == "Daggerfall") else { return Default::default() };
+    let near = rows
+        .iter()
+        .filter(|r| r.pixel.0 < home.pixel.0 - 30)
+        .min_by_key(|r| (r.pixel.0 - home.pixel.0).pow(2) + (r.pixel.1 - home.pixel.1).pow(2));
+    let (mut views, mut pixels) = (Vec::new(), Vec::new());
+    for (i, (r, title)) in [(home, "The Lost Amulet"), (near.unwrap_or(home), "A Debt Unpaid")].into_iter().enumerate()
+    {
+        let find = Find { region_index: 0, region_name: r.region_name.clone(), location_name: r.name.clone() };
+        pixels.push((find.clone(), (r.pixel.0 as i64, r.pixel.1 as i64)));
+        let target = Target { location_name: Some(r.name.clone()), find: Some(find), ..Target::default() };
+        views.push(QuestView { id: Some(format!("q{i}")), title: title.into(), target, ..QuestView::default() });
+    }
+    (views, Some("q0".into()), pixels)
 }
 
 /// Three faces from FACE##I0.CIF for the party HUD.

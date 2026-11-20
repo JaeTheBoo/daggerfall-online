@@ -13,6 +13,8 @@
 //!   the sheet leaves their box; a cell with no picture shows its initials, as the JS's fallback does.
 //! - The ghost-cell grayscale filter is drawn as the initials in the dim ink.
 
+use std::ops::Range;
+
 use crate::kit::Rect;
 use crate::sheet::{Align, Face, Sheet, View};
 use crate::skin::Skin;
@@ -472,17 +474,34 @@ fn phone(v: &View) -> bool {
 
 /// The HUD.
 pub fn sheet(v: &View, d: &HudData) -> Sheet<HudRequest> {
+    sheet_pieces(v, d).0
+}
+
+/// The movable pieces the sheet drew (hudLayout.js `HUD_PIECES` ids), each the run of its items. A bar's run lies
+/// inside the three bars' (`vitals`), as its element lies inside theirs.
+pub type Marks = Vec<(&'static str, Range<usize>)>;
+
+/// Records the items `s` gained since `from` as piece `id` (nothing drawn, no piece).
+fn mark(m: &mut Marks, id: &'static str, s: &Sheet<HudRequest>, from: usize) {
+    if s.items.len() > from {
+        m.push((id, from..s.items.len()));
+    }
+}
+
+/// The HUD and its movable pieces.
+pub fn sheet_pieces(v: &View, d: &HudData) -> (Sheet<HudRequest>, Marks) {
     let mut s = Sheet::new();
+    let mut m = Marks::new();
     let k = hud_scale(if d.scale == 0.0 { 1.0 } else { d.scale });
-    let top_bottom = top(v, &mut s, d, k);
-    let (bars_top, _) = bottom(v, &mut s, d, k);
-    quick_block(v, &mut s, d, k, top_bottom, bars_top);
+    let top_bottom = top(v, &mut s, &mut m, d, k);
+    let (bars_top, _) = bottom(v, &mut s, &mut m, d, k);
+    quick_block(v, &mut s, &mut m, d, k, top_bottom, bars_top);
     reticle(v, &mut s, d);
-    s
+    (s, m)
 }
 
 /// The compass strip and the foe under it; answers the top block's foot.
-fn top(v: &View, s: &mut Sheet<HudRequest>, d: &HudData, k: f64) -> f64 {
+fn top(v: &View, s: &mut Sheet<HudRequest>, m: &mut Marks, d: &HudData, k: f64) -> f64 {
     let narrow = v.w <= 640.0;
     let y0 = if narrow { 10.0 } else { 18.0 };
     let cw = (520.0f64).min(v.w * 0.6) * k;
@@ -507,9 +526,12 @@ fn top(v: &View, s: &mut Sheet<HudRequest>, d: &HudData, k: f64) -> f64 {
         }
     }
     s.fill(Rect::new(strip.x + strip.w / 2.0 - k, strip.bottom() - 6.0 * k, 2.0 * k, 8.0 * k), c("#c08a3e"));
+    mark(m, "compass", s, 0);
     let mut y = strip.bottom() + 10.0 * k;
     if let Some(f) = &d.foe {
+        let from = s.items.len();
         y = foe(v, s, f, y, k, d.clock);
+        mark(m, "foe", s, from);
     }
     y
 }
@@ -603,7 +625,7 @@ fn foe(v: &View, s: &mut Sheet<HudRequest>, f: &Foe, y: f64, k: f64, clock: f64)
 
 /// The bottom column: the hotbar's place, the breath, the grip, the vitals and the Renown row. Answers the vitals'
 /// top edge (the quickslot block stands on it).
-fn bottom(v: &View, s: &mut Sheet<HudRequest>, d: &HudData, k: f64) -> (f64, f64) {
+fn bottom(v: &View, s: &mut Sheet<HudRequest>, m: &mut Marks, d: &HudData, k: f64) -> (f64, f64) {
     let narrow = v.w <= 640.0;
     let foot = if narrow { 12.0 } else { 22.0 };
     let gap = if narrow { 8.0 } else { 10.0 } * k;
@@ -626,28 +648,36 @@ fn bottom(v: &View, s: &mut Sheet<HudRequest>, d: &HudData, k: f64) -> (f64, f64
         }
         let rr = Rect::new(((v.w - row_w) / 2.0).floor(), y - 22.0 * k, row_w, 22.0 * k);
         if let Some(r) = &d.renown {
+            let from = s.items.len();
             renown(v, s, r, rr, k);
+            mark(m, "renown", s, from);
         }
         if adv {
-            advance(v, s, d.advance, rr, k);
+            advance(v, s, m, d.advance, rr, k);
         }
         y = rr.y - gap;
     }
     let bars_top = y - 20.0 * k;
     if !d.rest {
         let x0 = ((v.w - row_w) / 2.0).floor();
+        let all = s.items.len();
         for (i, (b, t)) in d.vitals.iter().zip([&MAGICKA, &HEALTH, &FATIGUE]).enumerate() {
             let r = Rect::new(x0 + i as f64 * (tw + bar_gap), bars_top, tw, 20.0 * k);
             let low = i == 1 && d.low_health() && (d.clock % 0.9) < 0.45;
+            let from = s.items.len();
             vital(v, s, b, t, VITAL_NAMES[i], r, low, k);
+            mark(m, ["magicka", "health", "fatigue"][i], s, from);
         }
+        mark(m, "vitals", s, all);
     }
     let mut y = bars_top - gap;
     if let Some((share, low, word)) = &d.grip {
         y = small_bar(v, s, word, *share, if *low { "#8a1f1f" } else { "#c9b98a" }, y, k) - gap;
     }
     if let Some((share, short)) = d.breath {
+        let from = s.items.len();
         y = small_bar(v, s, "Breath", share, if short { "#8a1f1f" } else { "#f7ef29" }, y, k) - gap;
+        mark(m, "breath", s, from);
     }
     (bars_top, y)
 }
@@ -758,19 +788,23 @@ fn renown(v: &View, s: &mut Sheet<HudRequest>, r: &Renown, row: Rect, k: f64) {
 }
 
 /// The skills-ready and Firmament tiles, outside the Renown row's two ends.
-fn advance(v: &View, s: &mut Sheet<HudRequest>, (skills, stars): (u32, u32), row: Rect, k: f64) {
+fn advance(v: &View, s: &mut Sheet<HudRequest>, m: &mut Marks, (skills, stars): (u32, u32), row: Rect, k: f64) {
     let t = STAT_FULL.tile * k;
     let y = row.y + (row.h - t) / 2.0;
     if skills > 0 {
         let r = Rect::new(row.x - t - 8.0 * k, y, t, t);
+        let from = s.items.len();
         tile_frame(s, r, "rgb(243,239,44)", "rgb(93,77,12)", false, k);
         foot(v, s, r, &skills.to_string(), k);
+        mark(m, "skillsReady", s, from);
     }
     if stars > 0 {
         let r = Rect::new(row.right() + 8.0 * k, y, t, t);
+        let from = s.items.len();
         tile_frame(s, r, "#cfe0ff", "#2f4a8a", false, k);
         foot(v, s, r, &stars.to_string(), k);
         s.hit(r, HudRequest::Firmament);
+        mark(m, "starsUnspent", s, from);
     }
 }
 
@@ -817,14 +851,15 @@ fn block_foot(v: &View, d: &HudData, k: f64, bars_top: f64) -> f64 {
 /// vitals), and the diamond's box in the corner (the Diamond shape's place).
 pub fn docks(v: &View, d: &HudData) -> (f64, Rect) {
     let k = hud_scale(if d.scale == 0.0 { 1.0 } else { d.scale });
-    let (bars_top, foot) = bottom(v, &mut Sheet::new(), d, k);
+    let (bars_top, foot) = bottom(v, &mut Sheet::new(), &mut Marks::new(), d, k);
     let (boxw, pad) = if v.w <= 860.0 { (124.0, 24.0) } else { (172.0, 30.0) };
     let b = block_foot(v, d, k, bars_top);
     (foot, Rect::new(24.0 + pad * k, b - boxw * k, boxw * k, boxw * k))
 }
 
 /// The quickslot block in the bottom-left corner: the status widget, the caption, the diamond.
-fn quick_block(v: &View, s: &mut Sheet<HudRequest>, d: &HudData, k: f64, top_foot: f64, bars_top: f64) {
+fn quick_block(v: &View, s: &mut Sheet<HudRequest>, m: &mut Marks, d: &HudData, k: f64, top_foot: f64, bars_top: f64) {
+    let from = s.items.len();
     let narrow = v.w <= 860.0;
     let (cell, boxw, pad) = if narrow { (60.0, 124.0, 24.0) } else { (84.0, 172.0, 30.0) };
     let (cell, boxw) = (cell * k, boxw * k);
@@ -840,8 +875,12 @@ fn quick_block(v: &View, s: &mut Sheet<HudRequest>, d: &HudData, k: f64, top_foo
             quick_cells(v, s, d, cells, dr, cell, k);
         }
     }
+    // shortcut: the temperature plate rides in the caption, so it moves with the quick block and not on its own.
     let cap = caption(v, s, d, Rect::new(left, cap_bottom, boxw, 0.0), diamond.is_some(), k);
+    mark(m, "quick", s, from);
+    let from = s.items.len();
     status(v, s, d, cap, diamond, top_foot, k);
+    mark(m, "status", s, from);
 }
 
 fn quick_cells(v: &View, s: &mut Sheet<HudRequest>, d: &HudData, cells: &[QuickCell; 4], dr: Rect, cell: f64, k: f64) {
