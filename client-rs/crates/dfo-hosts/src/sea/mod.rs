@@ -40,8 +40,6 @@ pub mod serpent;
 pub mod sound;
 pub mod tally;
 
-
-
 pub type V3 = [f64; 3];
 
 /// systems/livingWorld/seed.js textSeed: FNV-1a over a string's UTF-16 code units.

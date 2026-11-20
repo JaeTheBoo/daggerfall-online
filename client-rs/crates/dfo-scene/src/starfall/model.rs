@@ -4,6 +4,7 @@
 //! The star's own frame: x east, z north from its heart, y up from the ground there.
 
 use super::art::{STAR_ARCHIVE, STAR_EARTH_RECORD, STAR_GLASS_RECORD, STAR_RIM_RECORD, STAR_THREAD_RECORD};
+use crate::dungeon::hash32 as gate_hash;
 use crate::makers::js::{cos, hypot, sin, PI};
 use crate::mesh::ModelMesh;
 use crate::sd::{cross, dot, sub, Faces, Uv, V3};
@@ -29,19 +30,6 @@ pub const STAR_BARE_R: f64 = STAR_CRATER_R + STAR_RIM_OUT;
 
 /// starfallLaw.js STAR_SALT.
 const STAR_SALT: u32 = 0x5741;
-
-/// gateLaw.js gateHash over 32-bit words.
-fn gate_hash(ns: &[u32]) -> u32 {
-    let mut h: u32 = 0x811c9dc5;
-    for &n in ns {
-        h ^= n;
-        h = h.wrapping_mul(0x01000193);
-        h ^= h >> 15;
-        h = h.wrapping_mul(0x2c1b3c6d);
-        h ^= h >> 12;
-    }
-    h
-}
 
 /// starfallLaw.js starRoll (`>>> 0` of a JS number: the night and star are whole numbers here).
 pub fn star_roll(n: i64, k: i64, j: i64) -> u32 {

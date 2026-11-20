@@ -19,6 +19,7 @@ use crate::skin::Skin;
 use crate::tones::{alpha, c, Rgba};
 
 use super::paint::{border, fit, frame, gold, ink, ink_rgba, plate, shift, upper, width};
+use dfo_js::round as js_round;
 
 pub const HUD_SCALE_MIN: f64 = 0.5;
 pub const HUD_SCALE_MAX: f64 = 2.0;
@@ -94,11 +95,6 @@ pub fn compass_place(point01: f64, heading01: f64, span: f64) -> Option<f64> {
         return None;
     }
     Some((d + half) / span)
-}
-
-/// JS `Math.round`: halves go up.
-fn js_round(x: f64) -> f64 {
-    (x + 0.5).floor()
 }
 
 /// How far the blade's fill is clipped in from each tip, as a percentage of its width, for a health percentage.

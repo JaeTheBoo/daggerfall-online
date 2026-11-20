@@ -267,7 +267,7 @@ pub fn slice_markers(s: i32) -> Rc<Vec<P2>> {
         let mut nearest = |from: &[usize], picks: &[usize]| {
             let mut v: Vec<usize> = from.iter().copied().filter(|i| !picks.contains(i)).collect();
             let d = |i: usize| hy(lattice[i][0] - side[0], lattice[i][1] - side[1]);
-            v.sort_by(|&a, &b| (d(a) - d(b)).partial_cmp(&0.0).unwrap());
+            dfo_js::sort_by(&mut v, |&a, &b| d(a) - d(b));
             v.into_iter()
                 .find(|&i| *known.entry(i).or_insert_with(|| open_at(lattice[i][0], lattice[i][1], &mut laws_of)))
         };
@@ -331,9 +331,12 @@ pub fn fabric_cell_lamps(r: i32, c: i32) -> Vec<(P2, u16)> {
             ));
         }
     }
-    spots.sort_by(|u, v| {
-        let d = if u.1 - v.1 != 0.0 { u.1 - v.1 } else { u.2 as f64 - v.2 as f64 };
-        d.partial_cmp(&0.0).unwrap()
+    dfo_js::sort_by(&mut spots, |u, v| {
+        if u.1 - v.1 != 0.0 && !(u.1 - v.1).is_nan() {
+            u.1 - v.1
+        } else {
+            u.2 as f64 - v.2 as f64
+        }
     });
     let mut kept: Vec<P2> = vec![];
     for (at, _, _) in spots {

@@ -322,7 +322,7 @@ pub fn match_face(
     if !measured.is_empty() {
         // Rank-normalised mesh height, so long means long for this race.
         let mut sorted: Vec<f64> = measured.iter().map(|(_, f)| f.extent_z).collect();
-        sorted.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+        dfo_js::sort_by(&mut sorted, |a, b| a - b);
         let rank = |v: f64| {
             if sorted.len() > 1 {
                 sorted.iter().position(|&s| s == v).map_or(-1.0, |i| i as f64) / (sorted.len() - 1) as f64

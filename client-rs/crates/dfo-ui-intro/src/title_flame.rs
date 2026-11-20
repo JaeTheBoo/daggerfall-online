@@ -245,8 +245,8 @@ fn glow_dot(spec: &FlameSpec, f: usize, data: &mut [u8], ex: f64, ey: f64, c: [f
     let (w, h) = (spec.w as i64, spec.h as i64);
     for dy in -2i64..=2 {
         for dx in -2i64..=2 {
-            let py = js_round(ey) + dy;
-            let px = (((js_round(ex) + dx) % w) + w) % w;
+            let py = dfo_js::round(ey) as i64 + dy;
+            let px = (((dfo_js::round(ex) as i64 + dx) % w) + w) % w;
             if py < 0 || py >= h - GUTTER as i64 {
                 continue;
             }
@@ -263,11 +263,6 @@ fn glow_dot(spec: &FlameSpec, f: usize, data: &mut [u8], ex: f64, ey: f64, c: [f
             data[at + 3] = put(na * 255.0);
         }
     }
-}
-
-/// `Math.round`: half up.
-fn js_round(v: f64) -> i64 {
-    (v + 0.5).floor() as i64
 }
 
 fn embers_into(spec: &FlameSpec, f: usize, data: &mut [u8], c: [f64; 3]) {

@@ -11,6 +11,7 @@
 //! Documents are JSON values (`serde_json::Value`), as the law and the store keep them.
 
 use super::js::{hypot, round, sign, to_fixed};
+use dfo_js::is_space as js_space;
 use serde_json::{json, Value};
 use std::collections::HashMap;
 
@@ -328,10 +329,6 @@ fn key_ok(k: &str) -> bool {
 /// What no name may hold (poiLaw.js UNSAID_RE): controls, line and paragraph separators, bidirectional controls.
 fn unsaid(c: char) -> bool {
     c.is_control() || matches!(c, '\u{2028}' | '\u{2029}' | '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
-}
-/// JS's `\s`: Unicode white space and the byte-order mark.
-fn js_space(c: char) -> bool {
-    c.is_whitespace() || c == '\u{feff}'
 }
 /// A name as the law takes it: printable, white space one space, trimmed, at most `max` UTF-16 units.
 pub fn law_name(s: &str, max: usize) -> String {

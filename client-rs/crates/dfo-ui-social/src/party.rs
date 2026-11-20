@@ -137,7 +137,7 @@ pub fn vitals_text(v: f64, max: f64) -> String {
     if !v.is_finite() || !max.is_finite() {
         return VITALS_BLANK.into();
     }
-    format!("{} / {}", js_round(v).max(0.0), js_round(max).max(0.0))
+    format!("{} / {}", dfo_js::num_str(js_round(v).max(0.0)), dfo_js::num_str(js_round(max).max(0.0)))
 }
 
 /// `withMe`: the same map pixel, the same kind and, inside, the same building.

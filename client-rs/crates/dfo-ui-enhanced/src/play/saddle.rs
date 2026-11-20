@@ -122,13 +122,9 @@ pub fn saddle_gait(mode: &str, speed: Option<f64>, galloping: bool, walks: bool)
 /// The pace in km/h, whole.
 pub fn saddle_speed_text(speed: Option<f64>) -> String {
     match speed.filter(|s| s.is_finite()) {
-        Some(s) => format!("{} km/h", js_round(s.max(0.0) * 3.6)),
+        Some(s) => format!("{} km/h", dfo_js::round(s.max(0.0) * 3.6) as i64),
         None => String::new(),
     }
-}
-
-fn js_round(x: f64) -> i64 {
-    (x + 0.5).floor() as i64
 }
 
 /// The bar's title.
@@ -148,12 +144,12 @@ pub fn fed_text(hours: f64) -> String {
     if hours >= 2.0 {
         format!("{}h", hours.floor() as i64)
     } else {
-        format!("{}m", js_round(hours * 60.0).max(1))
+        format!("{}m", (dfo_js::round(hours * 60.0) as i64).max(1))
     }
 }
 
 fn pct(share: f64) -> String {
-    format!("{}%", js_round(share.clamp(0.0, 1.0) * 100.0))
+    format!("{}%", dfo_js::round(share.clamp(0.0, 1.0) * 100.0) as i64)
 }
 
 /// A meter's tone.
@@ -272,7 +268,7 @@ pub fn saddle_meters(s: &Saddle) -> Vec<Meter> {
             key: "load",
             label: "Load".into(),
             share: Some(share.min(1.0)),
-            text: format!("{}/{} kg", js_round(kg), js_round(limit)),
+            text: format!("{}/{} kg", dfo_js::round(kg) as i64, dfo_js::round(limit) as i64),
             tone: if share > 1.0 {
                 Tone::Low
             } else if share > 0.85 {

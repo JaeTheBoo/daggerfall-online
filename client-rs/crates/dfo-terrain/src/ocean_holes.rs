@@ -6,6 +6,7 @@
 //! The rules half (the dungeon's name and map id, its template, the deep's roster, the loot ladder) is not here.
 
 use crate::deep::scaled_slider_value;
+use dfo_js::round as js_round;
 
 pub const PIT_PIXEL_FREQUENCY: u32 = 48;
 pub const MINIMUM_DEPTH: f64 = 70.0;
@@ -43,16 +44,6 @@ fn f32r(x: f64) -> f64 {
 /// The JS's clamp01 (NaN passes through).
 fn clamp01(v: f64) -> f64 {
     v.clamp(0.0, 1.0)
-}
-
-/// V8's Math.round: half up.
-fn js_round(x: f64) -> f64 {
-    let f = x.floor();
-    if x - f >= 0.5 {
-        f + 1.0
-    } else {
-        f
-    }
 }
 
 /// StableHash: int32 arithmetic, every shift a logical one.

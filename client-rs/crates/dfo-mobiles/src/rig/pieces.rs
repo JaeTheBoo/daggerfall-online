@@ -131,7 +131,7 @@ impl LoftOpts {
 /// The JS's stable sort of a row list by height.
 pub(crate) fn sorted(rows: &[Row]) -> Vec<Row> {
     let mut r = rows.to_vec();
-    r.sort_by(|a, b| a.y.partial_cmp(&b.y).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut r, |a, b| a.y - b.y);
     r
 }
 

@@ -5,6 +5,7 @@
 //! after it, so a line of spaces is not a separator; and the first definition of an archive/record wins.
 
 use crate::{FormatError, Result};
+use dfo_js::trim as js_trim;
 use std::collections::HashMap;
 
 /// One billboard's FLATS.CFG block.
@@ -110,11 +111,6 @@ fn split_lines(text: &str) -> Vec<&str> {
     }
     out.push(&text[start..]);
     out
-}
-
-/// `String.prototype.trim`: Unicode white space plus the BOM.
-fn js_trim(s: &str) -> &str {
-    s.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}')
 }
 
 fn parse_flat_block(block: &[&str]) -> Result<FlatData> {

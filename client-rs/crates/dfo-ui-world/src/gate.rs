@@ -14,6 +14,7 @@ use dfo_ui::text::{draw_text, measure_text, Font};
 use dfo_ui::{Quad, Quads, FULL_UV};
 
 use crate::canvas::hex;
+pub use dfo_js::round as js_round;
 
 // ── The shared overlay kit ───────────────────────────────────────────────────────────────────────────────────
 
@@ -97,11 +98,6 @@ pub fn fade(color: [f64; 4], a: f64) -> [f64; 4] {
 /// An RGB triple (0..1) as an opaque colour.
 pub fn rgb(c: [f64; 3]) -> [f64; 4] {
     [c[0], c[1], c[2], 1.0]
-}
-
-/// JS `Math.round`: halves go up.
-pub fn js_round(v: f64) -> f64 {
-    (v + 0.5).floor()
 }
 
 // ── The map ring (gateMapMark.js) ────────────────────────────────────────────────────────────────────────────

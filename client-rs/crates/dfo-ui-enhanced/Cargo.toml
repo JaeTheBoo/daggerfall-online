@@ -6,6 +6,8 @@ publish.workspace = true
 description = "The Enhanced and Enhanced Plus skins: the stone-and-brass kit and the DFO Online screens beyond classic Daggerfall, drawn as dfo-ui quads."
 
 [dependencies]
+# JS Math.round, trim, ToInt32, Math.hypot, hash32 and the JS sort, as the rules crates share them.
+dfo-js = { path = "../dfo-js" }
 dfo-ui = { path = "../dfo-ui" }
 ab_glyph = "0.2"
 

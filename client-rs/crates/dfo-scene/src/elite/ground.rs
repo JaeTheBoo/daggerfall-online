@@ -31,6 +31,7 @@ pub mod rec {
     pub const VOUSSOIR: u32 = 62;
     pub const INLAY: u32 = 71;
 }
+use dfo_js::to_int32 as to_i32;
 use rec as R;
 
 /// A region in the inlay's second zone (its metal tesserae): the inlay's record read as the metal half.
@@ -205,14 +206,6 @@ pub const EG_DOOR: Door = Door { post: 0.5, half_w: 1.6, h: 4.2 };
 pub type Piece<'a> = dyn FnMut(&mut dyn FnMut(&mut MeshKit)) + 'a;
 
 // ── the small helpers ────────────────────────────────────────────────────────────────────────────────────────────
-
-/// ECMAScript ToInt32 of `Math.round(v)` (the hash's `Math.round(v) | 0`).
-fn to_i32(v: f64) -> i32 {
-    if !v.is_finite() {
-        return 0;
-    }
-    (v.trunc().rem_euclid(4294967296.0) as u64 as u32) as i32
-}
 
 /// `Math.sign` (0 for 0).
 fn sign(v: f64) -> f64 {
@@ -496,7 +489,7 @@ fn polar_floor(
         }
         let ap = at(p);
         let along = |pp: &[f64; 2]| hypot(&[pp[0] - ap[0], pp[1] - ap[1]]);
-        out.sort_by(|u, v| (along(u) - along(v)).partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal));
+        dfo_js::sort_by(&mut out, |u, v| along(u) - along(v));
         out
     };
     for i in 0..n {
@@ -2215,7 +2208,7 @@ fn round4(v: f64) -> f64 {
 }
 
 fn sort_f(v: &mut [f64]) {
-    v.sort_by(|a, b| (a - b).partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(v, |a, b| a - b);
 }
 
 /// cavernRock: the Oblivion Caverns' rock, the passage's walls and vault as one cave pushed out by noise.

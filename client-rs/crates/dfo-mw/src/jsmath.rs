@@ -1,50 +1,7 @@
 //! JavaScript math the readers lean on, written as V8 computes it so results match the JS bit for bit.
 
-/// V8's Math.hypot: scale by the largest magnitude, Kahan-sum the squares, then sqrt times the scale.
-pub fn hypot(xs: &[f64]) -> f64 {
-    let mut max = 0.0f64;
-    let mut nan = false;
-    for &x in xs {
-        let a = x.abs();
-        if a == f64::INFINITY {
-            return f64::INFINITY;
-        }
-        if a.is_nan() {
-            nan = true;
-        }
-        max = max.max(a);
-    }
-    if nan {
-        return f64::NAN;
-    }
-    if max == 0.0 {
-        return 0.0;
-    }
-    let mut sum = 0.0f64;
-    let mut comp = 0.0f64;
-    for &x in xs {
-        let n = x.abs() / max;
-        let summand = n * n - comp;
-        let pre = sum + summand;
-        comp = (pre - sum) - summand;
-        sum = pre;
-    }
-    sum.sqrt() * max
-}
-
-/// Math.round: halves go up, and x - floor(x) keeps 0.49999999999999994 below the half that x + 0.5 would reach.
-pub fn js_round(x: f64) -> f64 {
-    let f = x.floor();
-    if x - f >= 0.5 {
-        f + 1.0
-    } else {
-        f
-    }
-}
-
-pub fn hypot3(x: f64, y: f64, z: f64) -> f64 {
-    hypot(&[x, y, z])
-}
+pub use dfo_js::jsmath::{hypot, hypot3};
+pub use dfo_js::round as js_round;
 
 /// V8's Math.sin, cos, exp, atan2 and asin: fdlibm 5.3 as V8's ieee754.cc carries it. The platform libm rounds some
 /// results one ulp away from V8, which breaks the bit-for-bit match with the JS. The constants keep fdlibm's digits.

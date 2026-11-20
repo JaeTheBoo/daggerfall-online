@@ -11,6 +11,7 @@
 //! [`MarketIntent::OpenListForm`] and [`MarketIntent::OpenOrderForm`]); the median's polyline is not drawn; the
 //! suppliers' counters are one line that opens them ([`MarketIntent::OpenSuppliers`]).
 
+use dfo_js::round as js_round;
 use dfo_ui::page::{Cell, Page, PageHit, PageView, Row, Tone};
 use dfo_ui::text::Font;
 use dfo_ui::Quads;
@@ -196,11 +197,6 @@ pub fn page_count(page: u64, total: u64) -> u64 {
 /// `market.page.of`.
 pub fn page_line(page: u64, pages: u64, total: u64) -> String {
     format!("Page {} of {} · {} in all", grouped(page + 1), grouped(pages), grouped(total))
-}
-
-/// JS `Math.round` for the halves this file meets.
-fn js_round(x: f64) -> f64 {
-    (x + 0.5).floor()
 }
 
 /// A long line cut into lines of at most `chars` characters at the spaces, for the kit's one-line rows.

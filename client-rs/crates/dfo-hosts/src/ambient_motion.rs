@@ -12,6 +12,7 @@
 use crate::ambient::{
     reach_share, write_body, Body, Cast, Kind, Shape, AL_INSTANCE_FLOATS, AL_MAX_INSTANCES, AL_REACH,
 };
+use dfo_js::jsmath::hypot as hyp;
 
 const TAU: f64 = std::f64::consts::TAU;
 const PI: f64 = std::f64::consts::PI;
@@ -184,23 +185,6 @@ impl Env<'_> {
             g
         }
     }
-}
-
-/// V8's Math.hypot (as marks::js_hypot), for any count: the steering's branches turn on its last bit.
-fn hyp(v: &[f64]) -> f64 {
-    let max = v.iter().fold(0.0f64, |m, x| m.max(x.abs()));
-    if max == 0.0 || !max.is_finite() {
-        return max;
-    }
-    let (mut sum, mut comp) = (0.0f64, 0.0f64);
-    for x in v {
-        let r = x.abs() / max;
-        let summand = r * r - comp;
-        let pre = sum + summand;
-        comp = (pre - sum) - summand;
-        sum = pre;
-    }
-    sum.sqrt() * max
 }
 
 /// An f32 table value as the JS literal it was written from (0.12f32 reads back as 0.12).
