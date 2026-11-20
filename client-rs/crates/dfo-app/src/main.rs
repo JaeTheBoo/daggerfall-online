@@ -74,6 +74,8 @@ struct Args {
     panel: Option<panels::PanelId>,
     /// `--screen hud`: the HUD's layers over the samples.
     hud_layers: bool,
+    /// `--screen enh:<name>`: one of dfo-ui-enhanced's sample screens (`goods-pack`, `menu-pause-system` ...).
+    enh_shot: Option<String>,
     /// `--skin classic|enhanced-plain|enhanced`: the skin for this run.
     skin: Option<String>,
 }
@@ -148,10 +150,11 @@ fn parse(args: &[String]) -> Result<Args, String> {
         out.screen = Screen::from_name(v);
         out.panel = panels::PanelId::from_name(v);
         out.hud_layers = v == "hud";
-        if out.screen.is_none() && out.panel.is_none() && !out.hud_layers {
+        out.enh_shot = v.strip_prefix("enh:").map(str::to_owned);
+        if out.screen.is_none() && out.panel.is_none() && !out.hud_layers && out.enh_shot.is_none() {
             let mut names: Vec<&str> = Screen::NAMES.iter().map(|(n, _)| *n).collect();
             names.extend(panels::PanelId::NAMES.iter().map(|(n, _)| *n));
-            names.push("hud");
+            names.extend(["hud", "enh:<sample screen>"]);
             return Err(format!("--screen takes one of {}", names.join(", ")));
         }
     }
@@ -203,8 +206,13 @@ fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::e
     client.settle_ground(&gpu);
     if let Some(screen) = args.screen {
         show(&gpu, &mut client, screen)?;
+        // Under the Enhanced skins the screen hands over to its twin, as it does in play.
+        client.twins();
     }
-    if args.panel.is_some() || args.hud_layers {
+    if let Some(name) = &args.enh_shot {
+        client.panels.mount(Box::new(panels::enh::EnhPanel::shot(name)));
+    }
+    if args.panel.is_some() || args.hud_layers || args.enh_shot.is_some() {
         client.sample_feed(&gpu);
         let player = Ctx::of(&*client.source).player.clone();
         if let Some(id) = args.panel {
@@ -217,6 +225,13 @@ fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::e
         // lets it settle (the held map is raised into view) before the shot.
         let target = dfo_ui::gpu::offscreen_target(&gpu, w, h);
         client.draw(&gpu, &target.create_view(&Default::default()), w, h);
+        if args.enh_shot.is_some() && client.panels.targets().is_empty() {
+            return Err(format!(
+                "no sample screen enh:{} (see dfo-ui-enhanced's enh example)",
+                args.enh_shot.as_deref().unwrap_or("")
+            )
+            .into());
+        }
         for _ in 0..60 {
             client.frame(&gpu, 1.0 / 60.0)?;
         }
@@ -252,13 +267,15 @@ fn show(gpu: &Gpu, client: &mut Client, screen: Screen) -> Result<(), String> {
             client.frame(gpu, client::TICK)?;
         }
         // What the world opens (staged by the viewer) opened at the first frame.
-        None if client.screens.shown() == Some(screen) => {}
+        // (or its Enhanced twin, which it handed over to).
+        None if client.screens.shown() == Some(screen) || client.panels.is_open() => {}
         None => {
             client.screens.open(screen, &Ctx::of(&*client.source));
         }
     }
     match client.screens.shown() {
         Some(s) if s == screen => Ok(()),
+        None if client.panels.is_open() => Ok(()),
         _ => Err(format!("the {screen:?} screen did not open (it needs ARENA2)")),
     }
 }

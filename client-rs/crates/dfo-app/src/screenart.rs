@@ -246,6 +246,36 @@ impl ScreenArt {
         }
     }
 
+    /// An item's picture (its TEXTURE archive and record), uploaded on first use: the classic screens' own lookup.
+    pub fn icon_tex(&mut self, gpu: &Gpu, key: (u16, u16)) -> Option<TexId> {
+        self.load_icons(gpu, std::iter::once(key));
+        self.icons.get(&key).copied().flatten().map(|a| a.tex)
+    }
+
+    /// The spell icons, ICON00I0's 16px squares (`spell_icon_rect`) each uploaded on its own; None where the sheet
+    /// would not load.
+    pub fn spell_icons(&mut self, gpu: &Gpu) -> Vec<Option<TexId>> {
+        use dfo_ui_enhanced::goods::art::{spell_icon_rect, SPELL_ICON_COUNT};
+        let Some(sheet) = read_arena2(&self.arena2, ICON_SHEET)
+            .ok()
+            .and_then(|b| ImgFile::load(&b, ICON_SHEET, Some(self.palette.clone())).ok())
+            .and_then(|i| dfo_ui::image::img_rgba(&i))
+        else {
+            return vec![None; SPELL_ICON_COUNT as usize];
+        };
+        (0..SPELL_ICON_COUNT)
+            .map(|n| {
+                let [x, y, w, h] = spell_icon_rect(n)?.map(|v| v as u32);
+                if x + w > sheet.width || y + h > sheet.height {
+                    return None;
+                }
+                let at = |r: u32| ((y + r) * sheet.width + x) as usize * 4;
+                let rgba: Vec<u8> = (0..h).flat_map(|r| sheet.rgba[at(r)..at(r) + w as usize * 4].to_vec()).collect();
+                Some(self.ui.upload(gpu, w, h, &rgba))
+            })
+            .collect()
+    }
+
     /// The travel map's open page, uploaded once (FMAP_PAL.COL).
     pub fn page(&mut self, gpu: &Gpu, name: &str) -> Option<Art> {
         if !self.pages.contains_key(name) {

@@ -24,7 +24,11 @@ winit = "0.30"
 png = "0.18"
 serde.workspace = true
 serde_json.workspace = true
+# The platform gamepad backend (feature `gamepad`); on Linux it needs libudev (libudev-dev to build).
+gilrs = { version = "0.11", optional = true }
 
 [features]
 # Sound on the default output device (dfo-audio's cpal output); without it the engine is fed but silent.
 audio = ["dfo-audio/device"]
+# Gamepads through gilrs, read each frame into the pad layer.
+gamepad = ["dep:gilrs"]
