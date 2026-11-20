@@ -5,14 +5,24 @@
 //! Everything renders to plain stereo samples, so the logic is testable without a sound card; the `device` feature
 //! feeds the default output device from an [`engine::AudioEngine`].
 
+pub mod beds;
+pub mod better_ambience;
+pub mod crowd;
+pub mod cues;
 #[cfg(feature = "device")]
 pub mod device;
 pub mod dynamics;
 pub mod engine;
+pub mod gather;
 pub mod head;
+pub mod immersive;
+pub mod impact;
+pub mod made;
 pub mod mix;
 pub mod music;
 pub mod packs;
 pub mod reverb;
+pub mod scape;
+pub mod scores;
 pub mod songs;
 pub mod synth;
