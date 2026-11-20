@@ -580,3 +580,101 @@ fn the_gathering_ear_hears_as_the_js() {
         assert_eq!(got, lines(&fr["out"]), "frame {i}");
     }
 }
+
+#[test]
+fn the_sea_and_the_land_sound_as_the_js() {
+    use dfo_audio::scape::{SeaAir, SeaFrame, WorldAir, WorldFrame};
+    let fx = fixture_or_skip!("dssound");
+    let p3 = |v: &Value| v.as_array().map(|a| [f(&a[0]), f(&a[1]), f(&a[2])]);
+    let mut ensure = |_: &str| true;
+    let mut sea = SeaAir::new();
+    let mut d = Mulberry32::new(901);
+    for (i, fr) in fx["scapes"]["sea"].as_array().unwrap().iter().enumerate() {
+        let out = if fr["stop"].as_bool().unwrap() {
+            sea.stop()
+        } else {
+            let x = &fr["s"];
+            let frame = SeaFrame {
+                ear: p3(&x["ear"]).unwrap(),
+                fwd: p3(&x["fwd"]).unwrap(),
+                bow: p3(&x["bow"]),
+                way: f(&x["way"]),
+                wind: f(&x["wind"]),
+                gust: f(&x["gust"]),
+                weather: s(&x["weather"]).into(),
+                night: x["night"].as_bool().unwrap(),
+                near_land: x["nearLand"].as_bool().unwrap(),
+                minute: x["minute"].as_f64(),
+                paused: x["paused"].as_bool().unwrap(),
+            };
+            sea.frame(f(&fr["dt"]), &frame, &mut ensure, &mut d)
+        };
+        assert_eq!(out.iter().map(Cue::line).collect::<Vec<_>>(), lines(&fr["out"]), "sea frame {i}");
+    }
+    let mut world = WorldAir::default();
+    let mut d = Mulberry32::new(903);
+    for (i, fr) in fx["scapes"]["world"].as_array().unwrap().iter().enumerate() {
+        let out = if fr["stop"].as_bool().unwrap() {
+            world.stop()
+        } else {
+            let x = &fr["w"];
+            let list = |v: &Value| v.as_array().unwrap().iter().map(|p| p3(p).unwrap()).collect::<Vec<_>>();
+            let shore = x["shore"].as_object().map(|sh| {
+                let dir = sh["dir"].as_array().map(|a| [f(&a[0]), f(&a[1])]);
+                (f(&sh["dist"]), dir, sh.get("at").and_then(p3))
+            });
+            let frame = WorldFrame {
+                ear: p3(&x["ear"]).unwrap(),
+                climate: x["climate"].as_i64().unwrap() as i32,
+                night: x["night"].as_bool().unwrap(),
+                hour: f(&x["hour"]),
+                weather: s(&x["weather"]).into(),
+                wind: f(&x["wind"]),
+                winter: x["winter"].as_bool().unwrap(),
+                in_town: x["inTown"].as_bool().unwrap(),
+                town_blocks: f(&x["townBlocks"]),
+                shore,
+                smithies: list(&x["smithies"]),
+                taverns: list(&x["taverns"]),
+                paused: x["paused"].as_bool().unwrap(),
+            };
+            world.frame(f(&fr["dt"]), &frame, &mut ensure, &mut d)
+        };
+        assert_eq!(out.iter().map(Cue::line).collect::<Vec<_>>(), lines(&fr["out"]), "world frame {i}");
+    }
+}
+
+#[test]
+fn the_crowd_and_the_wind_loop_as_the_js() {
+    let fx = fixture_or_skip!("dssound");
+    let mut crowd = ArenaSound::default();
+    let mut d = Mulberry32::new(333);
+    for (i, fr) in fx["loops"]["arena"].as_array().unwrap().iter().enumerate() {
+        crowd.made = fr["made"].as_bool().unwrap();
+        let list: Vec<CrowdCue> =
+            fr["list"].as_array().unwrap().iter().map(|c| CrowdCue { s: s(&c["s"]), v: f(&c["v"]) }).collect();
+        let near = f(&fr["near"]);
+        let mut out: Vec<String> = crowd.cue(&list, near, &mut d).iter().map(Cue::line).collect();
+        match crowd.bed(f(&fr["mood"]), near) {
+            Some(BedCue::Start(g)) => out.extend([format!("loop {KEY_BED} {}", num(0.0)), format!("vol {}", num(g))]),
+            Some(BedCue::Volume(g)) => out.push(format!("vol {}", num(g))),
+            Some(BedCue::FadeStop) => out.push(format!("fadeStop {}", num(0.4))),
+            None => {}
+        }
+        assert_eq!(out, lines(&fr["out"]), "arena frame {i}");
+    }
+    let mut wind = WindAudio::default();
+    for (i, fr) in fx["loops"]["wind"].as_array().unwrap().iter().enumerate() {
+        let wd = fr["wd"].as_object().map(|w| (w["on"].as_bool().unwrap(), f(&w["strength01"]), f(&w["gust"])));
+        let out: Vec<String> = match wind.update(wd, f(&fr["dt"]), fr["on"].as_bool().unwrap()) {
+            Some(WindCue::Start { gain, pitch }) => {
+                vec![format!("loop {WIND_BED_KEY} {}", num(gain)), format!("pitch {}", num(pitch))]
+            }
+            Some(WindCue::Set { gain, pitch }) => vec![format!("vol {}", num(gain)), format!("pitch {}", num(pitch))],
+            Some(WindCue::Stop) => vec!["stop".into()],
+            None => vec![],
+        };
+        assert_eq!(out, lines(&fr["out"]), "wind frame {i}");
+        assert_eq!(wind.gain, f(&fr["gain"]), "wind frame {i}");
+    }
+}

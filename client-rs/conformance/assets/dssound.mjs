@@ -6,9 +6,9 @@
 // cues and plans are compared exactly.
 import { seaScoreSongs, seaScoreFor, createSeaScore } from '../../../src/systems/soundscape/seaScore.js';
 import { arenaScoreSongs, arenaScoreFor } from '../../../src/systems/arena/arenaScore.js';
-import { synthArenaSounds, bedGain } from '../../../src/systems/arena/arenaSound.js';
+import { synthArenaSounds, bedGain, createArenaSound } from '../../../src/systems/arena/arenaSound.js';
 import { SOUND_BEDS, bedSamples } from '../../../src/systems/soundscape/soundBeds.js';
-import { windBedSamples, windGain, windPitchFor } from '../../../src/systems/wind/windAudio.js';
+import { windBedSamples, windGain, windPitchFor, createWindAudio } from '../../../src/systems/wind/windAudio.js';
 import { murmurSamples, tavernSamples } from '../../../src/systems/soundscape/townBeds.js';
 import { buildImpactSound } from '../../../src/systems/spell/spellImpactSound.js';
 import { createHorseVoice, hoofClipFor } from '../../../src/systems/horse/horseVoice.js';
@@ -23,6 +23,9 @@ import { srand, rand as dfRand } from '../../../src/formats/dfRandom.js';
 import { mulberry32 } from '../../../src/systems/soundscape/bedDsp.js';
 import { createGatherEar } from '../../../src/systems/gatherSounds.js';
 import { PROF_CUES } from '../../../src/systems/professions/profSounds.js';
+import { createSeaAir } from '../../../src/systems/soundscape/seaAir.js';
+import { createWorldAir } from '../../../src/systems/soundscape/worldAir.js';
+import { PEOPLE_RECORDS } from '../../../src/systems/arena/arenaSound.js';
 import { createImmersiveFootsteps } from '../../../src/systems/immersiveFootsteps.js';
 import { rriNativeMaterialValue } from '../../../src/systems/roleplayRealismItems/rriItems.js';
 import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
@@ -683,8 +686,134 @@ function gather() {
   return frames;
 }
 
+/** A fake engine that writes each call as a trace line (dfo-audio's Cue::line words). */
+function traceEngine(out) {
+  return {
+    registerSamples: () => true,
+    samplesOf: (i) => (PEOPLE_RECORDS.includes(i) ? voice(i - 441) : null),
+    play3d: (k, at, v, o) =>
+      out.push(`3d ${k} ${v3s(at)} v=${num(v)} ref=${num(o.refDistance)} max=${num(o.maxDistance)} p=${num(o.pitch)} far=${o.far}`),
+    setBed: (name, clip, o) => out.push(`bed ${name} ${clip ?? '-'} v=${num(o?.volume ?? 0)} p=${num(o?.pitch ?? 1)}`),
+    setBed3d: (name, clip, pos, o) =>
+      out.push(`bed3d ${name} ${clip ?? '-'} ${pos ? v3s(pos) : '-'} v=${num(o?.volume ?? 0)} ref=${num(o?.refDistance ?? 0)} max=${num(o?.maxDistance ?? 0)}`),
+    fadeFar: (name) => out.push(`fadeFar ${name}`),
+  };
+}
+
+/** seaAir.js and worldAir.js over scripted voyages and walks, with stops between. */
+function scapes() {
+  const out = [];
+  const engine = traceEngine(out);
+  const sea = createSeaAir({ engine, rand: mulberry32(901) });
+  const script = mulberry32(902);
+  const weathers = ['sunny', 'cloudy', 'rain', 'thunder', 'fog', 'snow'];
+  const seaFrames = [];
+  for (let i = 0; i < 3000; i++) {
+    out.length = 0;
+    const phase = Math.floor(i / 250);
+    const stop = phase % 4 === 3 && i % 250 < 40;
+    const a = i * 0.01;
+    const s = {
+      ear: [i * 0.2, 2, -i * 0.1],
+      fwd: [Math.sin(a), 0, Math.cos(a)],
+      bow: script() < 0.7 ? [Math.sin(a + 0.3), 0.1, Math.cos(a + 0.3)] : null,
+      way: (phase % 3) * 2.5,
+      wind: script(),
+      gust: script(),
+      weather: weathers[phase % weathers.length],
+      night: phase % 2 === 1,
+      nearLand: phase % 5 < 2,
+      minute: (i * 0.5) % 1440,
+      paused: i % 300 > 290,
+    };
+    const dt = [1 / 60, 1 / 30, 0.05, 0.3][i % 4];
+    if (stop) sea.stop();
+    else sea.frame(dt, s);
+    seaFrames.push({ dt, stop, s, out: [...out] });
+  }
+  const world = createWorldAir({ engine, rand: mulberry32(903) });
+  const worldFrames = [];
+  for (let i = 0; i < 4000; i++) {
+    out.length = 0;
+    const phase = Math.floor(i / 300);
+    const stop = phase % 5 === 4 && i % 300 < 30;
+    const ear = [i * 0.3, 1.6, Math.sin(i * 0.01) * 50];
+    const w = {
+      ear,
+      climate: 223 + (phase % 10),
+      night: phase % 2 === 1,
+      hour: (i * 0.01 + 5) % 24,
+      weather: weathers[phase % weathers.length],
+      wind: script(),
+      winter: phase % 4 === 3,
+      inTown: phase % 3 === 0,
+      townBlocks: 4 + (phase % 7),
+      shore: phase % 3 === 1 ? { dist: (i % 300) * 0.3, dir: script() < 0.5 ? [0.6, 0.8] : null, at: script() < 0.3 ? [ear[0] + 20, 0, ear[2]] : undefined } : null,
+      smithies: [[ear[0] + 12, 0, ear[2] + 5]],
+      taverns: [[ear[0] - 15, 0, ear[2] - 2], [ear[0] + 40, 0, ear[2]]],
+      paused: i % 400 > 390,
+    };
+    const dt = [1 / 60, 1 / 30, 0.05, 0.3][i % 4];
+    if (stop) world.stop();
+    else world.frame(dt, w);
+    worldFrames.push({ dt, stop, w, out: [...out] });
+  }
+  return { sea: seaFrames, world: worldFrames };
+}
+
+/** arenaSound.js's and windAudio.js's drivers: the crowd's cues and bed, the wind's loop. */
+function loops() {
+  const out = [];
+  const handle = () => ({
+    setVolume: (g) => out.push(`vol ${num(g)}`),
+    setPitch: (p) => out.push(`pitch ${num(p)}`),
+    fadeStop: (t) => out.push(`fadeStop ${num(t)}`),
+    stop: () => out.push('stop'),
+  });
+  let made = false;
+  const audio = {
+    samplesOf: (i) => (made ? voice(i % 5) : null),
+    registerSamples: () => true,
+    playOneShot: (c, v, p) => out.push(one(c, v, p ?? 1)),
+    loop: (k, v) => {
+      out.push(`loop ${k} ${num(v)}`);
+      return handle();
+    },
+  };
+  const random = Math.random;
+  Math.random = mulberry32(333); // the crowd's pitch roll is Math.random's
+  const crowd = createArenaSound(audio);
+  const script = mulberry32(334);
+  const names = ['cheer', 'roar', 'boo', 'applause', 'gasp', 'groan', 'drums', 'drumsCall', 'bell', 'fanfare', 'title', 'x'];
+  const arena = [];
+  for (let i = 0; i < 300; i++) {
+    out.length = 0;
+    if (i === 40) made = true;
+    const list = Array.from({ length: Math.floor(script() * 3) }, () => ({ s: names[Math.floor(script() * names.length)], v: script() * 1.5 }));
+    const near = script() < 0.1 ? 0 : script();
+    const mood = script() * 2 - 1;
+    crowd.cue(list, near);
+    crowd.bed(mood, near);
+    arena.push({ list, near, mood, made: crowd.made, out: [...out] });
+  }
+  Math.random = random;
+  const wind = createWindAudio({ registerSamples: () => true, loop: audio.loop });
+  const windFrames = [];
+  for (let i = 0; i < 600; i++) {
+    out.length = 0;
+    const wd = script() < 0.05 ? null : { on: Math.floor(i / 100) % 3 !== 2, strength01: script(), gust: script() };
+    const on = i < 500;
+    const dt = [1 / 60, 0.5, 2][i % 3];
+    wind.update(wd, dt, on);
+    windFrames.push({ wd, on, dt, gain: wind.gain, out: [...out] });
+  }
+  return { arena, wind: windFrames };
+}
+
 export default async function () {
   return {
+    loops: loops(),
+    scapes: scapes(),
     gather: gather(),
     betterFootsteps: betterFootsteps(),
     immersive: await immersive(),
