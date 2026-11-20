@@ -6,6 +6,7 @@
 //! - [`view`]: the machine's frame as a screen sprite, through dfo-render's `fp_weapon` placement.
 //! - [`widget`]: Weapon Widget's sheathe offset, bob, inertia and rect (src/combat/weapon/weaponWidgetMotion.js).
 //! - [`gun_flash`]: the guns' flash core, muzzle point and flame mask (src/combat/gun/gunFlash.js).
+//! - [`riding`]: the riding sprite's rect, trot and sound (src/systems/riding.js).
 //! - [`arm`]: the Morrowind arm's pace and pose tables (src/combat/fpArm.js); its meshes and clips are dfo-mw's.
 //!
 //! The client only draws: the hit frame is a cue for the picture and its sound, and hits and damage are the
@@ -17,5 +18,6 @@ pub mod arm;
 pub mod gun_flash;
 pub mod kind;
 pub mod machine;
+pub mod riding;
 pub mod view;
 pub mod widget;
