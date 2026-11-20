@@ -17,6 +17,8 @@ dfo-combat = { path = "../dfo-combat" }
 dfo-economy = { path = "../dfo-economy" }
 # the professions' act laws (the trace's points and tolerance)
 dfo-trades = { path = "../dfo-trades" }
+# the wires' limits (the travellers' clocks, the world pixel bound)
+dfo-wire = { path = "../dfo-wire" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 

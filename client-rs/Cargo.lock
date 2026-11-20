@@ -775,6 +775,7 @@ dependencies = [
  "dfo-motor",
  "dfo-sheet",
  "dfo-trades",
+ "dfo-wire",
  "serde",
  "serde_json",
 ]
