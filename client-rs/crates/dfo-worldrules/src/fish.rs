@@ -4,6 +4,9 @@
 //!
 //! Left out: the `PassiveFishSchool` and `PassiveFish` steering (a drawn billboard's per-frame animation that asks the
 //! engine for raycasts and water columns every frame; the drawing host keeps it) and `restoreIconAspect` (a picture).
+//!
+//! CLIENT-DECIDES: src/world/passiveFish.js:273 `pickSpecies`: the species is the item (templates 9001 to 9007) the
+//! player takes. Server: pick the species, or check the taken template against the pixel's climate and depth.
 
 use std::sync::OnceLock;
 

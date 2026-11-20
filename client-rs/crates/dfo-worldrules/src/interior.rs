@@ -5,6 +5,9 @@
 //! Left out: the wiring bag, the composition and landing of the room's memory, and the cupboard state machine
 //! (`createInteriorRoomLoot`). They are the host's network glue over systems/roomLoot.js, systems/loot/claimLedger.js,
 //! systems/peerWord.js and systems/stolenGoods.js, which this crate does not port.
+//!
+//! CLIENT-DECIDES: src/world/interior/interiorRoomLoot.js:120 `isSeat` and :296 `judge`: the room's seat (a client)
+//! judges every cupboard take and put. Server: judge claims itself, or the relay checks verdicts.
 
 /// The layout mods whose towns get rooms of their own, by bit (a building key is under 2^19).
 pub const LAYOUT_ROOM_MODS: [&str; 2] = ["beautiful-villages", "beautiful-cities"];

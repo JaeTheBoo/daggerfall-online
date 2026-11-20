@@ -54,15 +54,15 @@ pub fn num(x: f64) -> Value {
 }
 
 /// JSON equality with numbers compared as numbers, and tagged numbers by their value (NaN equals NaN). A Rust
-/// float that serde wrote as null (NaN, infinity) matches the JS's tag.
+/// float that serde wrote as null matches only the JS's NaN tag: an infinity must come back tagged through [`num`].
 pub fn same(a: &Value, b: &Value) -> bool {
     let n = |v: &Value| v.as_f64().or_else(|| tagged(v));
     match (n(a), n(b)) {
         (Some(x), Some(y)) => {
             return x == y && x.is_sign_negative() == y.is_sign_negative() || (x.is_nan() && y.is_nan())
         }
-        (None, Some(y)) if a.is_null() && !y.is_finite() => return true,
-        (Some(x), None) if b.is_null() && !x.is_finite() => return true,
+        (None, Some(y)) if a.is_null() && y.is_nan() => return true,
+        (Some(x), None) if b.is_null() && x.is_nan() => return true,
         _ => {}
     }
     match (a, b) {

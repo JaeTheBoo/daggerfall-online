@@ -19,17 +19,13 @@ pub fn to_i32(n: f64) -> i32 {
     to_u32(n) as i32
 }
 
-/// `Math.round`: halves go up (toward +Infinity), -0 and NaN kept.
 pub fn round(x: f64) -> f64 {
-    if !x.is_finite() || x == 0.0 {
-        return x;
-    }
-    let r = dfo_motor::jsmath::floor(x + 0.5);
-    // Math.round(-0.4) is -0; floor(-0.4 + 0.5) is +0.
-    if r == 0.0 && x < 0.0 {
+    // floor(x + 0.5) is wrong where the sum rounds up: 0.49999999999999994 + 0.5 is 1, yet Math.round gives 0.
+    let f = dfo_motor::jsmath::floor(x);
+    let r = if x - f >= 0.5 { f + 1.0 } else { f };
+    // Math.round(-0.4) is -0
+    if r == 0.0 && x.is_sign_negative() {
         -0.0
-    } else if x.abs() >= 4503599627370496.0 {
-        x
     } else {
         r
     }
@@ -48,18 +44,27 @@ pub fn hash32(ns: &[f64]) -> u32 {
     h
 }
 
-/// A number as JS writes it in a template string, for the values these rules print: whole numbers below 1e21,
-/// NaN and the infinities. Other values fall back to Rust's shortest form, which JS shares for plain decimals.
-pub fn num_text(x: f64) -> String {
-    if x.is_nan() {
-        "NaN".into()
-    } else if x.is_infinite() {
-        (if x > 0.0 { "Infinity" } else { "-Infinity" }).into()
-    } else if x == x.trunc() && x.abs() < 1e21 {
-        format!("{}", x as i128)
-    } else {
-        format!("{x}")
+pub fn num_text(n: f64) -> String {
+    if n.is_nan() {
+        return "NaN".into();
     }
+    if n.is_infinite() {
+        return if n > 0.0 { "Infinity".into() } else { "-Infinity".into() };
+    }
+    if n == 0.0 {
+        return "0".into();
+    }
+    let a = n.abs();
+    if !(1e-6..1e21).contains(&a) {
+        // Rust writes "1.5e-7" and "1e21"; JS writes "1.5e-7" and "1e+21".
+        let s = format!("{n:e}");
+        return match s.split_once('e') {
+            Some((m, e)) if !e.starts_with('-') => format!("{m}e+{e}"),
+            _ => s,
+        };
+    }
+    // Rust's shortest round-trip digits, without an exponent below 1e21, are JS's
+    format!("{n}")
 }
 
 #[cfg(test)]
@@ -74,5 +79,14 @@ mod tests {
         assert_eq!(round(2.5), 3.0);
         assert_eq!(round(-2.5), -2.0);
         assert!(round(-0.4).is_sign_negative());
+        assert_eq!(round(0.49999999999999994), 0.0);
+        assert_eq!(round(-0.5), -0.0);
+        assert!(round(-0.5).is_sign_negative());
+        assert_eq!(round(4503599627370497.0), 4503599627370497.0);
+        assert_eq!(num_text(1e21), "1e+21");
+        assert_eq!(num_text(1e-7), "1e-7");
+        assert_eq!(num_text(1.5e22), "1.5e+22");
+        assert_eq!(num_text(-0.0), "0");
+        assert_eq!(num_text(123.25), "123.25");
     }
 }

@@ -5,6 +5,7 @@ import * as S from '../../../src/world/interior/interiorShared.js';
 import { LOOT_LIST_MAX } from '../../../src/systems/loot/loot.js';
 import { ROOM_PUT_RESAY_MS, ROOM_CLAIMS_MAX, ROOM_ANSWERS_KEPT } from '../../../src/systems/roomLoot.js';
 import { wrulesCases } from './cases.mjs';
+import { readFileSync } from 'node:fs';
 
 const { add, write } = wrulesCases();
 
@@ -43,4 +44,29 @@ for (const n of [0, 1, 64, 65, 200]) {
 }
 add('roomConsts', [], [LOOT_LIST_MAX, ROOM_PUT_RESAY_MS, ROOM_CLAIMS_MAX, ROOM_ANSWERS_KEPT, 40 * ROOM_PUT_RESAY_MS]);
 
+
+// The room loot's seat rules live inside createInteriorRoomLoot's closure: read their bodies from the source and run
+// them over a fake `net`, so a change to the JS changes the fixture. The word counts are the loops' own strides; the
+// check below fails if those loops change shape.
+{
+  const src = readFileSync(new URL('../../../src/world/interior/interiorRoomLoot.js', import.meta.url), 'utf8');
+  const body = (re) => {
+    const m = src.match(re);
+    if (!m) throw new Error(`interiorRoomLoot.js: ${re} not found`);
+    return m[1];
+  };
+  const isSeatSrc = body(/const isSeat = \(\) => (\{[\s\S]*?\n  \});/);
+  const hostWordSrc = body(/const hostWord = \(from\) => (.*);/);
+  const isSeat = new Function('net', `return (() => ${isSeatSrc})();`);
+  const hostWord = new Function('net', 'from', `return ${hostWordSrc};`);
+  const IDSN = [null, 'p1', 'p2', ''];
+  for (const seat of IDSN) for (const self of IDSN) add('isSeat', [seat, self], isSeat({ seat: () => seat, selfId: () => self }));
+  for (const from of IDSN) for (const seat of IDSN) add('hostWord', [from, seat], hostWord({ seat: () => seat }, from));
+  for (const loop of ['if (!verdicts.length) return [word([])];', 'for (let i = 0; i < verdicts.length; i += ROOM_ANSWERS_KEPT)', 'for (let i = 0; i < Math.max(q.length, a.length); i += ROOM_CLAIMS_MAX)'])
+    if (!src.includes(loop)) throw new Error(`interiorRoomLoot.js: the word loop changed: ${loop}`);
+  const strides = (n, by) => { let k = 0; for (let i = 0; i < n; i += by) k++; return k; };
+  for (const n of [0, 1, 31, 32, 33, 64, 65, 200]) add('stateWordCount', [n], n ? strides(n, ROOM_ANSWERS_KEPT) : 1);
+  for (const [q, a] of [[0, 0], [1, 0], [0, 1], [ROOM_CLAIMS_MAX, 3], [ROOM_CLAIMS_MAX + 1, 0], [2, 3 * ROOM_CLAIMS_MAX + 1]])
+    add('claimWordCount', [q, a], strides(Math.max(q, a), ROOM_CLAIMS_MAX));
+}
 console.log('interior.json', write('interior.json'));

@@ -5,6 +5,10 @@
 //! The collider's answers come in through [`SiteProbe`] (`colliderSiteProbe` asks the scene's collider; the host
 //! keeps it). A curated block's anchors come in as [`Anchor`]s (curatedBlocks.js reads the shipped records). The
 //! census tally the tools read is left out.
+//!
+//! CLIENT-DECIDES: src/world/dungeon/delveSites.js:336 `siteKinds` and :382 `delveSitePlan`: the Delve sites and their
+//! kinds come from the client's layout and collider. Server: compute the plan from the layout (with a collider of its
+//! own), or check a reported site against the layout.
 
 use dfo_motor::jsmath::{self, floor, min};
 

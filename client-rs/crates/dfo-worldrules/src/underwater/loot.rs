@@ -4,6 +4,11 @@
 //! kinds a pile's item is drawn from.
 //!
 //! The draws are Unity's unseeded `Random`, so they take the host's roll in the order the C# makes them.
+//!
+//! CLIENT-DECIDES: src/world/underwater/underwaterLoot.js:125 `shouldSpawnTreasureCluster` and :140
+//! `rollStrayLootCount` (whether a wreck, how many stray piles); :250 `rollClusterTreasureCount`, :252
+//! `rollClusterItemCount`, :284 `pickRandomItemKind` (a wreck's piles, items and each item's kind). Server: roll the
+//! pulse per player and position, roll the contents and hand them on open.
 // The negated comparisons keep the JS's answers for NaN.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 

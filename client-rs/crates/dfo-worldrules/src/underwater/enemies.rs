@@ -2,6 +2,10 @@
 //! how many treasure guards a wreck gets, and the view tests that keep a spawn out of the player's sight.
 //!
 //! The draws are Unity's unseeded `Random`, so they take the host's roll in the order the C# makes them.
+//!
+//! CLIENT-DECIDES: src/world/underwater/underwaterEnemies.js:117 `pickEnemyForDepth` (and :97, :112, :114): which
+//! foe, boss included. :123 `pickTreasureGuardType` and :183 `rollTreasureGuardCount`: a wreck's guards and their
+//! number. Server: pick the type from the depth it knows for the spot, and roll the guards with the wreck.
 // The negated comparisons keep the JS's answers for NaN.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 

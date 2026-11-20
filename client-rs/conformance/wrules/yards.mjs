@@ -81,4 +81,29 @@ for (let seed = 1; seed <= 12; seed++) {
   const L = Object.fromEntries(Object.entries(layers).map(([k, v]) => [k, bits(v)]));
   c.add('town', [{ W, H, weights: Array.from(T.w, wchar).join(''), measures: T.measures, layers: L, wall, gained: !!gained, ports, fixed, extra }], out);
 }
+// Fields with no noise, no ranges, an endless noise, or no spec at all (the flat field's own fallbacks).
+const AT = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 10, 2, -30, 1];
+for (const spec of [{}, { rangeX: 7.9, rangeZ: -7.9, noise: Infinity }, { rangeX: 3, rangeZ: 3, noise: NaN }, null]) c.add('fieldRect', [spec], Y.fieldRect(spec, AT));
+
+// Layers shorter than the grid: a cell past a short layer's end reads as undefined, an open cell.
+{
+  const W = 46, H = 34, T = town(7, W, H);
+  const g = Y.yardGround({ width: W, height: H, weightAt: (x, y) => T.w[y * W + x] }, T.measures);
+  const cut = Math.floor((W * H) / 2);
+  const half = (a) => Uint8Array.from(a).slice(0, cut);
+  const L = { shut: half(g.road), street: half(g.road), town: new Uint8Array(cut).fill(1), edgeLand: new Uint8Array(cut), garden: new Uint8Array(cut), square: new Uint8Array(cut).fill(1) };
+  const make = () => ({ width: W, height: H, blocked: half(g.blocked), road: half(g.road), ...L });
+  const out = { site: [] };
+  for (const kind of ['stable', 'transport', 'carpenter'])
+    for (const o of [{}, { edge: true, byExit: true }, { edge: true, garden: true, square: true }]) out.site.push(Y.yardSite(make(), kind, o));
+  out.exit = digest(Y.exitField(make()));
+  const probe = [{ kind: 'stable', gx: 4, gy: 4, nx: 6, nz: 5 }, { kind: 'stable', gx: 20, gy: 26, nx: 8, nz: 5 }];
+  out.fits = probe.map((s) => Y.siteFits(make(), s, new Uint8Array(10)));
+  const g3 = make();
+  Y.closeSite(g3, probe[1]);
+  out.closed = bits(g3.blocked);
+  const grid = new Uint8Array(cut).fill(1);
+  out.carve = { n: Y.carveYards({ grid, width: W, inBounds: (x, y) => x >= 0 && y >= 0 && x < W && y < H }, probe), grid: bits(grid) };
+  c.add('short', [{ W, H, cut, weights: Array.from(T.w, wchar).join(''), measures: T.measures, probe }], out);
+}
 console.log(`wrules/yards: ${c.write('yards.json')} cases`);
