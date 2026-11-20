@@ -81,12 +81,6 @@ fn regard_ok(v: Option<&Value>) -> bool {
 fn legal_ok(v: Option<&Value>) -> bool {
     safe_int(v).is_some_and(|x| x != 0.0 && x.abs() <= QUEST_LEGAL_MOST)
 }
-fn triple(e: &Value) -> Option<&[Value]> {
-    e.as_array().map(Vec::as_slice).filter(|a| a.len() == 3)
-}
-fn pair(e: &Value) -> Option<&[Value]> {
-    e.as_array().map(Vec::as_slice).filter(|a| a.len() == 2)
-}
 fn kept<'a>(v: Option<&'a Value>, ok: impl Fn(&[Value]) -> bool, most: usize) -> Vec<Value> {
     list(v)
         .iter()
