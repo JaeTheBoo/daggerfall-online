@@ -26,6 +26,7 @@ pub mod mesh;
 pub mod nature;
 pub mod roads;
 pub mod sampler;
+pub mod seafloor;
 pub mod stream;
 pub mod surface;
 pub mod tiles;

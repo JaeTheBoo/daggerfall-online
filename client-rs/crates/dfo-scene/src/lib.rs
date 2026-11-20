@@ -32,6 +32,7 @@ pub mod own;
 pub mod places;
 pub mod rdb;
 pub mod rmb;
+pub mod ships;
 
 pub use build::{
     load_block, load_dungeon, load_interior, load_place, load_town, load_town_at, Built, Place, SceneTexture,
