@@ -6,7 +6,8 @@
 //! - `decor`: housing decor (`src/systems/decor`, `src/net/decorLaw.js`).
 //! - `yards`: merchant yards, shipyards and the yards' acts and laws (`src/systems/merchantYards.js`,
 //!   `shipyards.js`, `yardActs.js`, `src/net/yardCellLaw.js`, `yardPush.js`, `yardRange.js`).
-//! - `song`: the song names quests use (`src/systems/song/songFiles.js`). What plays and how it sounds is `dfo-audio`'s.
+//! - `song`: the song names quests use (`src/systems/song/songFiles.js`). What plays and how it sounds is
+//!   `dfo-audio`'s.
 //!
 //! The servers referee rewards, placements and ownership: this crate holds what the client shows and the intents it
 //! sends. Each part's `notes/<part>.md` lists, under CLIENT-DECIDES, every outcome the JS client still decides there.
