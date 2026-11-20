@@ -187,7 +187,18 @@ impl HudArrange {
             for d in &mut q[run.clone()] {
                 let (x, y) = carry(*base, o, (d.x, d.y));
                 let (x1, y1) = carry(*base, o, (d.x + d.w, d.y + d.h));
-                (d.x, d.y, d.w, d.h) = (x, y, x1 - x, y1 - y);
+                // A length (`l`) stretches the bar's fills; a picture or a glyph keeps its shape at the size's scale,
+                // held to the nearer end (the label stays left, the number rides the right edge).
+                let (x, w) = if d.tex.is_some() {
+                    let sy = if base[3] > 0.0 { o[3] / base[3] } else { 1.0 };
+                    let left = d.x + d.w / 2.0 < base[0] + base[2] / 2.0;
+                    let x =
+                        if left { o[0] + (d.x - base[0]) * sy } else { o[0] + o[2] - (base[0] + base[2] - d.x) * sy };
+                    (x, d.w * sy)
+                } else {
+                    (x, x1 - x)
+                };
+                (d.x, d.y, d.w, d.h) = (x, y, w, y1 - y);
                 if off {
                     d.color[3] *= if self.prefs.arranging() { 0.35 } else { 0.0 };
                 }
@@ -236,5 +247,20 @@ mod tests {
         let mut q: Quads = vec![quad(0.0, 0.0), quad(20.0, 0.0)];
         a.apply(&mut q, &spans, &pieces);
         assert_eq!(q[1].color[3], 0.0);
+    }
+
+    #[test]
+    fn a_length_stretches_the_fill_and_keeps_the_words() {
+        let fill = dfo_ui::Quad { tex: None, x: 0.0, y: 0.0, w: 100.0, h: 10.0, uv: dfo_ui::FULL_UV, color: [1.0; 4] };
+        let glyph = |x| dfo_ui::Quad { tex: Some(dfo_ui::TexId(1)), w: 6.0, x, ..fill };
+        let mut q: Quads = vec![fill, glyph(2.0), glyph(92.0)];
+        let mut a = HudArrange::default();
+        a.prefs.enhanced = true;
+        a.layout.save("health", Some(PieceLayout { l: 2.0, ..PieceLayout::default() }));
+        a.apply(&mut q, &[0..3], &[("health", 0..1)]);
+        let right = q[0].x + q[0].w;
+        assert!(q[0].w > 150.0, "the fill stretched: {}", q[0].w);
+        assert_eq!((q[1].x, q[1].w), (q[0].x + 2.0, 6.0), "the label stays left, its shape kept");
+        assert_eq!((q[2].x, q[2].w), (right - 8.0, 6.0), "the number rides the right end");
     }
 }

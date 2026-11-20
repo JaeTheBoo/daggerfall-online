@@ -327,10 +327,11 @@ fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::e
     }
     let panel = args.panel.or(held);
     if args.hud_edit {
-        // The editor up, the compass moved down and the fatigue bar switched off, as a player might leave them.
+        // The editor up, the compass moved down (clear of the sample invitation at the top) and the fatigue bar switched
+        // off, as a player might leave them.
         let store = &mut client.screens.store;
         store.set(panels::hudedit::LOCKED, "False".into());
-        store.set(panels::hudedit::LAYOUT, r#"{"compass":{"y":60,"s":1.3},"fatigue":{"off":true}}"#.into());
+        store.set(panels::hudedit::LAYOUT, r#"{"compass":{"y":110,"s":1.3},"fatigue":{"off":true}}"#.into());
     }
     if panel.is_some() || args.hud_layers || args.enh_shot.is_some() {
         client.sample_feed(&gpu);

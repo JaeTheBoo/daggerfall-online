@@ -651,6 +651,13 @@ impl SkyWindow {
                 (0.0, -gap - h / 2.0),
                 (gap + w / 2.0, 0.0),
                 (-gap - w / 2.0, 0.0),
+                (gap + w / 2.0, gap + h / 2.0),
+                (-gap - w / 2.0, gap + h / 2.0),
+                (gap + w / 2.0, -gap - h / 2.0),
+                (-gap - w / 2.0, -gap - h / 2.0),
+                (0.0, gap * 2.0 + h / 2.0),
+                (0.0, -gap * 2.0 - h / 2.0),
+                (ux * (gap * 2.0 + reach), uy * (gap * 2.0 + reach)),
             ];
             let hits_star = |r: [f64; 4]| {
                 s.stars().iter().fold(0, |n, m| {
@@ -666,12 +673,27 @@ impl SkyWindow {
                     })
                 })
             };
+            // a line of the sky through the box: its quarters and its middle tried
+            let hits_line = |r: [f64; 4]| {
+                s.edges().iter().any(|(a, b)| {
+                    let (Some(p), Some(q)) =
+                        (s.stars().iter().find(|m| &m.id == a), s.stars().iter().find(|m| &m.id == b))
+                    else {
+                        return false;
+                    };
+                    let (p, q) = (self.to_screen(p.x, p.y), self.to_screen(q.x, q.y));
+                    [0.25, 0.5, 0.75].iter().any(|u| {
+                        let (x, y) = (p.0 + (q.0 - p.0) * u, p.1 + (q.1 - p.1) * u);
+                        x > r[0] && x < r[2] && y > r[1] && y < r[3]
+                    })
+                })
+            };
             let mut best: Option<(f64, f64, [f64; 4], i32)> = None;
             for (dx, dy) in spots {
                 let (lx, ly) = (x + dx, y + dy);
                 let r = [lx - w / 2.0 - 3.0, ly - h / 2.0 - 3.0, lx + w / 2.0 + 3.0, ly + h / 2.0 + 3.0];
                 let named = placed.iter().any(|q| r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
-                let cost = hits_star(r) + if named { 10 } else { 0 };
+                let cost = hits_star(r) + if named { 10 } else { 0 } + if hits_line(r) { 3 } else { 0 };
                 if best.is_none_or(|b| cost < b.3) {
                     best = Some((lx, ly, r, cost));
                 }
