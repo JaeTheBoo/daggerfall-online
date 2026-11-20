@@ -184,6 +184,8 @@ pub struct Feed {
     pub profile_card: Option<(String, ProfileView)>,
     pub stats_card: Option<StatsView>,
     pub sky: S<dyn SkyState>,
+    /// The captain's stars: the sky, the captain's level and points, and the ledger's tree.
+    pub captain: Option<dfo_ui_desk::captain::CaptainSkyData>,
     pub pvp_kit: Option<PvpMenuView>,
     /// A witch's door is open: the coven's popup shows.
     pub coven: bool,
