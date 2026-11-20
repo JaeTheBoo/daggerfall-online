@@ -51,11 +51,29 @@ moveScanner (dfo-motor), dwarvenDragonId (dfo-actors enemy::dragon).
 - `systems::card::card_pack_acts` (cardPackActs.js: a pack bought at a tavern's seat and opened off a list; the purse
   is the host's closure, the haggle the host's skills).
 
+- `systems::reforge` (reforge.js: the salvage, the Reforge's, the hone's and the Imbue's prices and refusals, the
+  sockets' setting, unsetting and extraction, the Imbue, and the presses made on a payer's pack and purse; court.js
+  totalGoldAmount and deductGold on `Payer`). The shard stack's mint is the host's closure. The Imbue's law check is
+  dfo-items' item law (`itemFindings`, which loot.js registers as `itemLawFindings`).
+- `systems::enchant_catalogue` (enchantmentCatalogue.js's pickers: settings, forced rows, exclusions, primaryPickerList,
+  primaryPick, pickEnchantment, removeEnchantment). The names a secondary list sorts by are the caller's.
+- `systems::item::item_acts` (itemActs.js CRAFT_RULES: hone, reforge, imbue, gemSet, gemUnset, gemExtract, curseLift,
+  imprint, salvage, fletch, potionMix and cook; inventory.js removeOne). The fletch uses dfo-sysa's arrow mint with
+  its own yield, the mix dfo-rulesc's cauldron and the cook dfo-travel's cookFood. The Rust client sends the act and
+  lays the answer through dfo-rulesc craft_book.
+- `systems::smith_mint` (smithItems.js mintPiece with every kind, mintMarketPiece, asMinted, pieceOfRecipe,
+  temperItem, essenceReforgeRefusal, reforgeItem; foragingInstall.js createForagingItem's tool rows; cookItems.js
+  mintDish). A host sets `recipe_hook()` on its ladder so a Masterwork's mark names it.
+
 Not reached:
 
-- itemActs: its CRAFT_RULES are the judge's rules over reforge.js (hone, reforge, imbue, gems,
-  salvage) and enchantmentCatalogue (primaryPickerList, primaryPick, pickEnchantment), which no crate ports. The
-  Rust client sends the act and lays the answer through dfo-rulesc craft_book.
+- itemActs.js CRAFT_RULES enchant (enchantRule): it needs enchanting.js applyEnchantments, whose doEnchantedPayloads,
+  equip.js unequipItem and classicEnchantmentType have no Rust port. Grepped by JS name and snake_case across
+  client-rs/crates: none. makerKeepsName is only in dfo-ui-enhanced.
+
+Found while porting: dfo-sysa `fletching::fletch_yield` reads the Arrow's Roleplay & Realism-patched weight (0.1 kg);
+the JS reads the classic row (0.25 kg), so with the mod on dfo-sysa makes 2.5 times the arrows. `item_acts` keeps its
+own yield until dfo-sysa reads the classic row.
 
 ## CLIENT-DECIDES (the top-level ports; the server should own them)
 
@@ -67,6 +85,16 @@ Not reached:
   moves pieces and gold itself. The home's piece book must see each move.
 - `src/systems/card/cardPackActs.js:36` packBuyRule: offline the page takes the price from its own purse. The judge
   runs the same rule online; the draw in `:45` packOpenRule is the act's seeded source, the same on both ends.
+- `src/systems/reforge.js:119` salvagePiece, `:132` salvageMany, `:252` honePiece, `:431` setGemPiece, `:457`
+  unsetGemPiece, `:478` extractGemPiece and `:502` reforgePiece: offline (no craft door served) the page breaks,
+  rolls, sets and pays itself (ui/enhanced/enhancedInventory.js, scenes/worldModes.js). The judge runs the same press
+  through CRAFT_RULES online; offline nothing referees the shards, the gold or the roll.
+- `src/systems/reforge.js:320` imbuePiece: offline the Reforge door (ui/reforgeDoor.js) rolls and pays itself. Online
+  the judge runs CRAFT_RULES imbue.
+- `src/scenes/camps.js:658` cookFood and `src/ui/potionMakerWindow.js:293` mixCauldron: offline the page cooks and
+  mixes on its own pack. Online the judge runs CRAFT_RULES cook and potionMix; offline nothing referees the spend.
+- `src/systems/smithItems.js:461` temperItem and `:522` reforgeItem: the page lays the service's answer on its own copy
+  of the piece. The service already decides the quality and the seed; the home must lay the piece itself.
 
 ## quest and questlines (src/systems/quest, src/systems/questlines, topicTree)
 
@@ -276,8 +304,6 @@ Not reached (why):
 - portalActs.js: waits on portalStone.js buyPortalStones and actPlace.js.
 - stationFeeActs.js: waits on stationLaw.js feeSplit.
 - seaLegsMend.js: waits on seaLanes.js subWay.
-- smithItems.js mint, temper and reforge: they can now be built on this crate's `net::recipe_law`, `net::temper_law`,
-  `net::product_record` and `net::master_law`, which landed beside them.
 - comeSailAwayItems.js mintBoatItem, mintDeed, mintParts: no crate's item table holds template rows 1320 and 1321.
 - deepWatersFishItems.js createFishItem and normalizeFishItems: no item table holds the fish templates (9001-9007).
 - decorItems.js decorItemName: waits on recipeLaw.js markedName and the MAGIC.DEF artifact names. trophyItemName is
