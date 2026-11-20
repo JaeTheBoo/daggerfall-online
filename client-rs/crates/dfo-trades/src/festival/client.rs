@@ -158,7 +158,7 @@ fn safe_int(v: Option<&Value>) -> Option<f64> {
     v.and_then(Value::as_f64).filter(|x| x.fract() == 0.0 && x.abs() <= 9_007_199_254_740_991.0)
 }
 fn ok(r: Option<&Value>) -> bool {
-    r.and_then(|r| r.get("ok")).is_some_and(|v| truthy(v))
+    r.and_then(|r| r.get("ok")).is_some_and(truthy)
 }
 fn truthy(v: &Value) -> bool {
     match v {
@@ -173,7 +173,7 @@ fn error_of(r: Option<&Value>) -> Option<&Value> {
     r.and_then(|r| r.get("error"))
 }
 /// `String(v)` for an array element joined by `Array.join`.
-fn join_str(v: &Value) -> String {
+pub(crate) fn join_str(v: &Value) -> String {
     match v {
         Value::Null => String::new(),
         Value::String(s) => s.clone(),
@@ -291,9 +291,7 @@ impl<D: FestivalDoors> FestivalClient<D> {
 
     fn refusal_text(&self, w: &dyn Words, code: Option<&str>) -> String {
         match code {
-            Some(c) if !is_festival_refusal(c) => {
-                self.doors.account_refusal_text(c)
-            }
+            Some(c) if !is_festival_refusal(c) => self.doors.account_refusal_text(c),
             _ => festival_refusal_text(w, code),
         }
     }
@@ -499,7 +497,9 @@ impl<D: FestivalDoors> FestivalClient<D> {
         let p = r.get("pending");
         let s = |k: &str| p.and_then(|p| p.get(k)).and_then(Value::as_str);
         self.pending = match (s("rid"), s("ware"), s("account")) {
-            (Some(rid), Some(ware), Some(account)) if sale_rid_ok(rid) && ware_by_id(ware).is_some() && !account.is_empty() => {
+            (Some(rid), Some(ware), Some(account))
+                if sale_rid_ok(rid) && ware_by_id(ware).is_some() && !account.is_empty() =>
+            {
                 Some(Pending { rid: rid.into(), ware: ware.into(), account: account.into() })
             }
             _ => None,

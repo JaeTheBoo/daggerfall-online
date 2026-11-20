@@ -59,7 +59,12 @@ pub fn finds_full_text(w: &dyn Words, n: f64, time: &str) -> String {
     )
 }
 pub fn finds_today_text(w: &dyn Words, n: f64, max: f64) -> String {
-    t(w, "festival.finds.today", "Found today: {n, number} of {max, number} Soul Cakes.", &[("n", Arg::Num(n)), ("max", Arg::Num(max))])
+    t(
+        w,
+        "festival.finds.today",
+        "Found today: {n, number} of {max, number} Soul Cakes.",
+        &[("n", Arg::Num(n)), ("max", Arg::Num(max))],
+    )
 }
 pub fn finds_today_full_text(w: &dyn Words, max: f64, time: &str) -> String {
     t(
@@ -74,8 +79,20 @@ pub fn cakes_found_text(w: &dyn Words, n: f64) -> String {
     t(w, "festival.found", "+{n, plural, one {# Soul Cake} other {# Soul Cakes}}", &[("n", Arg::Num(n))])
 }
 
-const MONTHS: [&str; 12] =
-    ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MONTHS: [&str; 12] = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+];
 /// `lastDayText(f)` in English (en-US, UTC): the day before its end, "November 7".
 pub fn last_day_text(f: Option<&Festival>) -> String {
     let Some(f) = f else { return String::new() };
@@ -97,7 +114,12 @@ fn civil_from_days(z: i64) -> (i64, i64, i64) {
 }
 /// The festival's notice, once a session.
 pub fn festival_notice(w: &dyn Words, last: &str) -> String {
-    t(w, "festival.notice", "The Witches' Festival: until {last}. Find a Wyrd Sister at any tavern.", &[("last", Arg::Str(last.into()))])
+    t(
+        w,
+        "festival.notice",
+        "The Witches' Festival: until {last}. Find a Wyrd Sister at any tavern.",
+        &[("last", Arg::Str(last.into()))],
+    )
 }
 pub fn festival_night_text(w: &dyn Words) -> String {
     t(w, "festival.night", "The dead walk tonight. Soul Cake finds are doubled.", &[])

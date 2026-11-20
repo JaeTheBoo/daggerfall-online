@@ -30,12 +30,25 @@ pub struct LawRow {
     pub rarity: f64,
     pub stackable: bool,
 }
-pub const LOCKPICK_LAW_ROW: LawRow =
-    LawRow { index: LOCKPICK_TEMPLATE, base_weight: 0.05, hit_points: 100.0, base_price: 12.0, rarity: 20.0, stackable: true };
+pub const LOCKPICK_LAW_ROW: LawRow = LawRow {
+    index: LOCKPICK_TEMPLATE,
+    base_weight: 0.05,
+    hit_points: 100.0,
+    base_price: 12.0,
+    rarity: 20.0,
+    stackable: true,
+};
 
 /// A rogue's pockets: (mobile type, chance 0..1, the most picks) - one to `most`, evenly.
-pub const ROGUE_LOCKPICKS: [(i64, f64, f64); 7] =
-    [(135, 0.6, 3.0), (138, 0.6, 3.0), (136, 0.3, 2.0), (133, 0.25, 2.0), (137, 0.25, 2.0), (139, 0.25, 2.0), (134, 0.15, 1.0)];
+pub const ROGUE_LOCKPICKS: [(i64, f64, f64); 7] = [
+    (135, 0.6, 3.0),
+    (138, 0.6, 3.0),
+    (136, 0.3, 2.0),
+    (133, 0.25, 2.0),
+    (137, 0.25, 2.0),
+    (139, 0.25, 2.0),
+    (134, 0.15, 1.0),
+];
 
 /// `Number(v)` as JS reads a JSON value (absent is NaN).
 pub(crate) fn number(v: Option<&Value>) -> f64 {
@@ -113,7 +126,7 @@ pub fn ensure_endless_lockpicks(rules: &ItemRules, items: &mut Vec<Item>) {
 /// `restockLockpicks(items, took)`: an online counter's picks stood back by what a purchase took, never past the
 /// whole stack. Answers 1 when the counter changed.
 pub fn restock_lockpicks(rules: &ItemRules, items: &mut Vec<Item>, took: f64) -> u8 {
-    if !(took > 0.0) {
+    if took.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) {
         return 0;
     }
     let Some(stack) = items.iter_mut().find(|it| is_lockpick(it)) else {
@@ -155,7 +168,10 @@ pub fn career_picks_locks(entity: &Value) -> bool {
         .any(|k| c.get(*k).and_then(Value::as_array).is_some_and(|l| l.iter().any(|v| v.as_f64() == Some(LOCKPICKING))))
 }
 fn items_of(entity: &Value) -> Vec<Item> {
-    entity.get("items").and_then(Value::as_array).map_or_else(Vec::new, |l| l.iter().filter_map(Item::from_value).collect())
+    entity
+        .get("items")
+        .and_then(Value::as_array)
+        .map_or_else(Vec::new, |l| l.iter().filter_map(Item::from_value).collect())
 }
 /// `giveStartingLockpicks(entity)`: the kit for a class that holds Lockpicking. Answers whether it was given.
 pub fn give_starting_lockpicks(rules: &ItemRules, entity: &mut Map<String, Value>) -> bool {
@@ -173,7 +189,8 @@ pub fn give_lockpick_gift(rules: &ItemRules, entity: &mut Value) -> f64 {
     let Some(m) = entity.as_object_mut() else {
         return 0.0;
     };
-    let had = m.get("lockpickGift").and_then(Value::as_f64).filter(|x| x.fract() == 0.0 && x.abs() <= 9007199254740991.0);
+    let had =
+        m.get("lockpickGift").and_then(Value::as_f64).filter(|x| x.fract() == 0.0 && x.abs() <= 9007199254740991.0);
     if had.unwrap_or(0.0) >= LOCKPICK_GIFT {
         return 0.0;
     }
@@ -185,11 +202,16 @@ pub fn give_lockpick_gift(rules: &ItemRules, entity: &mut Value) -> f64 {
     }
 }
 /// `rogueLockpicks(items, basics, rolls)`: a rogue's pockets by its mobile type, on the loot's own dice.
-pub fn rogue_lockpicks(rules: &ItemRules, items: &mut Vec<Item>, mobile_type: i64, rolls: &mut dyn FnMut() -> f64) -> f64 {
+pub fn rogue_lockpicks(
+    rules: &ItemRules,
+    items: &mut Vec<Item>,
+    mobile_type: i64,
+    rolls: &mut dyn FnMut() -> f64,
+) -> f64 {
     let Some(&(_, chance, most)) = ROGUE_LOCKPICKS.iter().find(|r| r.0 == mobile_type) else {
         return 0.0;
     };
-    if !(rolls() < chance) {
+    if rolls().partial_cmp(&chance) != Some(std::cmp::Ordering::Less) {
         return 0.0;
     }
     let n = 1.0 + (most - 1.0).min((rolls() * most).floor());
@@ -201,12 +223,22 @@ pub fn rogue_lockpicks(rules: &ItemRules, items: &mut Vec<Item>, mobile_type: i6
 pub fn lockpick_card(w: &dyn Words) -> Vec<String> {
     vec![
         t(w, "lockpick.item.what", "A thin steel pick and a tension wrench, for locks that are not yours.", &[]),
-        t(w, "lockpick.item.use", "In Steal mode, activate a locked door, chest or crate to pick it. A pick can snap.", &[]),
+        t(
+            w,
+            "lockpick.item.use",
+            "In Steal mode, activate a locked door, chest or crate to pick it. A pick can snap.",
+            &[],
+        ),
     ]
 }
 /// The pack's Use (`LOCKPICK_TEXT.use`).
 pub fn lockpick_use(w: &dyn Words) -> String {
-    t(w, "lockpick.item.useLine", "Switch to Steal mode and activate a locked door, chest or crate to pick its lock.", &[])
+    t(
+        w,
+        "lockpick.item.useLine",
+        "Switch to Steal mode and activate a locked door, chest or crate to pick its lock.",
+        &[],
+    )
 }
 
 /// A lock opened in its window: its key and the picks snapped on it first (`lockpickHeard.js`). The game server counts

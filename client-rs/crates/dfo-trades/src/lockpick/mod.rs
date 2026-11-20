@@ -88,11 +88,16 @@ pub fn spools_for(lock: f64) -> f64 {
 pub fn set_window_s(chance: f64, band: Option<f64>) -> f64 {
     let a = LOCKPICK_ACT;
     let b = band.unwrap_or(1.0);
-    (a.window_min_s + ((a.window_max_s - a.window_min_s) * (chance_of(chance) - 5.0)) / 90.0) * if b > 0.0 { b } else { 1.0 }
+    (a.window_min_s + ((a.window_max_s - a.window_min_s) * (chance_of(chance) - 5.0)) / 90.0)
+        * if b > 0.0 { b } else { 1.0 }
 }
 /// `slipBreakChance(chance)`: the chance (0..1) a slip snaps the pick.
 pub fn slip_break_chance(chance: f64) -> f64 {
-    clamp(((100.0 - chance_of(chance)) / 100.0) * LOCKPICK_ACT.break_scale, LOCKPICK_ACT.break_min, LOCKPICK_ACT.break_max)
+    clamp(
+        ((100.0 - chance_of(chance)) / 100.0) * LOCKPICK_ACT.break_scale,
+        LOCKPICK_ACT.break_min,
+        LOCKPICK_ACT.break_max,
+    )
 }
 /// `lockBand(agility)`: the Agility band a lock is picked in.
 pub fn lock_band(agility: f64) -> f64 {

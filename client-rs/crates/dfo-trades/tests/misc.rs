@@ -204,7 +204,9 @@ fn lockpick_items() {
                 json!([num(n), e])
             }
             "rogueLockpicks" => {
-                let mut l = vec![Item::from_value(&json!({"group": "UselessItems2", "templateIndex": 585, "stackCount": 4})).unwrap()];
+                let mut l =
+                    vec![Item::from_value(&json!({"group": "UselessItems2", "templateIndex": 585, "stackCount": 4}))
+                        .unwrap()];
                 let mut r = draws(&a[1]);
                 let n = li::rogue_lockpicks(&rules, &mut l, a[0].as_i64().unwrap(), &mut r);
                 json!([num(n), items_json(&l)])
@@ -277,14 +279,21 @@ fn host_log(rules: &ItemRules, kind: &str, script: &[Value], picks: f64, si: usi
         }
     };
     let mut heard = Vec::new();
-    let has_result = si % 2 == 0;
+    let has_result = si.is_multiple_of(2);
     let start = |host: &mut LockpickHost, pack: &mut Vec<Item>| {
         let p = Picker { items: pack, level: 4.0, skill: 31.0, agility: 63.0 };
         match kind {
             "begin" => host.begin(
                 &English,
                 &p,
-                lh::LockAsk { lock: 7.0, chance: 40.0, key: key.clone(), what: None, exterior: false, tail: Tail::Plain },
+                lh::LockAsk {
+                    lock: 7.0,
+                    chance: 40.0,
+                    key: key.clone(),
+                    what: None,
+                    exterior: false,
+                    tail: Tail::Plain,
+                },
             ),
             "frontDoor" => host.front_door(&English, &p, 4.0, 50.0, &key),
             "inside" => host.inside(&English, &p, 9.0, &key, Some("the chest".into()), Tail::Plain),
@@ -345,12 +354,20 @@ fn lockpick_host() {
             "exteriorLockpickingChance" => num(lh::exterior_lockpicking_chance(f(&a[0]), f(&a[1]))),
             "lookAtLockText" => json!(lh::look_at_lock_text(&English, f(&a[0]), f(&a[1]), f(&a[2]))),
             "attemptLockpicking" => {
-                let mut d = Door { state: a[0].as_str().unwrap().into(), current_lock_value: f(&a[1]), failed_skill_level: f(&a[2]) };
+                let mut d = Door {
+                    state: a[0].as_str().unwrap().into(),
+                    current_lock_value: f(&a[1]),
+                    failed_skill_level: f(&a[2]),
+                };
                 let (ok, calls) = lh::attempt_lockpicking(&mut d, a[3] == json!(true), 22.0, 6.0, f(&a[4]));
                 json!([ok, graph_calls(&calls), {"currentLockValue": d.current_lock_value, "failedSkillLevel": d.failed_skill_level}])
             }
             "lockpicked" => {
-                let mut d = Door { state: a[0].as_str().unwrap().into(), current_lock_value: f(&a[1]), failed_skill_level: 0.0 };
+                let mut d = Door {
+                    state: a[0].as_str().unwrap().into(),
+                    current_lock_value: f(&a[1]),
+                    failed_skill_level: 0.0,
+                };
                 let ok = lh::lockpicked(&mut d);
                 json!([ok, if ok { json!([["toggle", true]]) } else { json!([]) }, num(d.current_lock_value)])
             }
@@ -527,7 +544,9 @@ impl FestivalDoors for Fake {
         self.clocks[&dfo_travel::js::num_str(ms)].as_str().unwrap_or("").to_string()
     }
     fn account_refusal_text(&self, code: &str) -> String {
-        self.refusals[code].as_str().map_or_else(|| self.refusals["server"].as_str().unwrap().to_string(), str::to_string)
+        self.refusals[code]
+            .as_str()
+            .map_or_else(|| self.refusals["server"].as_str().unwrap().to_string(), str::to_string)
     }
 }
 
@@ -654,15 +673,20 @@ fn festival_client_scenarios() {
                 let today = json!({"found": opt_num(t.found), "max": t.max, "full": t.full, "resetMs": t.reset_ms});
                 assert!(same(&today, &step["today"]), "{here} today:\n js   {}\n rust {today}", step["today"]);
             }
-            let pending = c.pending().map_or(Value::Null, |p| json!({"rid": p.rid, "ware": p.ware, "account": p.account}));
+            let pending =
+                c.pending().map_or(Value::Null, |p| json!({"rid": p.rid, "ware": p.ware, "account": p.account}));
             assert!(same(&pending, &step["pending"]), "{here} pending:\n js   {}\n rust {pending}", step["pending"]);
             let pack: Vec<Value> = c
                 .doors
                 .pack
                 .iter()
                 .map(|it| {
-                    json!([it.get("group"), it.get("templateIndex"), it.get("stackCount").cloned().unwrap_or(Value::Null),
-                        it.get("bound").cloned().unwrap_or(Value::Null)])
+                    json!([
+                        it.get("group"),
+                        it.get("templateIndex"),
+                        it.get("stackCount").cloned().unwrap_or(Value::Null),
+                        it.get("bound").cloned().unwrap_or(Value::Null)
+                    ])
                 })
                 .collect();
             assert!(same(&json!(pack), &step["pack"]), "{here} pack:\n js   {}\n rust {}", step["pack"], json!(pack));
@@ -670,4 +694,433 @@ fn festival_client_scenarios() {
         }
     }
     assert!(steps >= 1500, "{steps} steps");
+}
+
+// ═══ THE BATTLE PASS ════════════════════════════════════════════════════════════════════════════════════════════════
+
+use dfo_trades::pass::client::{pass_foe_source, PassClient, PassDoors, PassEvent};
+use dfo_trades::pass::{self as bp, host as ph, maul as pm, words as pw, world as sw};
+use std::collections::HashMap;
+
+fn strs(v: &Value) -> Vec<String> {
+    v.as_array().map_or_else(Vec::new, |l| l.iter().filter_map(|s| s.as_str().map(str::to_string)).collect())
+}
+fn season_json(s: &bp::Season) -> Value {
+    let stages: Vec<Value> =
+        s.stages.iter().map(|g| json!({"key": g.key, "fromMs": num(g.from_ms), "toMs": num(g.to_ms)})).collect();
+    json!({"id": s.id, "fromMs": num(s.from_ms), "toMs": num(s.to_ms), "tracksFromMs": num(s.tracks_from_ms), "stages": stages})
+}
+fn challenge_json(c: &bp::Challenge) -> Value {
+    json!({"stage": c.stage, "key": c.key, "sources": c.sources, "n": num(c.n), "aurum": num(c.aurum)})
+}
+fn panels_json(season: &str, track: &str) -> Value {
+    let p: Vec<Value> = bp::pass_panels_of(season, track)
+        .iter()
+        .map(|p| {
+            let items: Vec<Value> = p.items.iter().map(|x| json!({"grant": x.grant, "aurum": num(x.aurum)})).collect();
+            json!({"open": num(p.open), "items": items})
+        })
+        .collect();
+    Value::Array(p)
+}
+
+#[test]
+fn pass_law() {
+    let s1 = Some(&bp::PASS_SEASONS[0]);
+    let id = |s: Option<&bp::Season>| s.map_or(Value::Null, |s| json!(s.id));
+    check("pass.json", 1700, |name, a| {
+        let t = || f(&a[0]);
+        Some(match name {
+            "passSeasonAt" => id(bp::pass_season_at(t())),
+            "passSeasonShown" => id(bp::pass_season_shown(t())),
+            "passStageAt" if a.len() == 2 => json!(bp::pass_stage_at(None, f(&a[1]))),
+            "passStageAt" => json!(bp::pass_stage_at(s1, t())),
+            "passOpen" => json!(bp::pass_open(s1, t())),
+            "passTracksOpen" => json!(bp::pass_tracks_open(s1, t())),
+            "PASS_SEASONS" => Value::Array(bp::PASS_SEASONS.iter().map(season_json).collect()),
+            "passSeasonById" => id(bp::pass_season_by_id(a[0].as_str().unwrap())),
+            "passFindAurum" => num(bp::pass_find_aurum(a[0].as_str().unwrap(), f(&a[1]))),
+            "PASS_CHALLENGES" => Value::Array(bp::PASS_CHALLENGES.iter().map(challenge_json).collect()),
+            "passChallengeOf" => bp::pass_challenge_of(a[0].as_str().unwrap()).map_or(Value::Null, challenge_json),
+            "PASS_PANELS" => json!({"s1": {"free": panels_json("s1", "free"), "premium": panels_json("s1", "premium")}}),
+            "constants" => json!({
+                "premium": bp::PASS_PREMIUM_AURUM.iter().map(|(k, v)| (k.to_string(), num(*v))).collect::<serde_json::Map<_, _>>(),
+                "tracks": bp::PASS_TRACKS, "asks": num(bp::PASS_DAY_ASKS), "aurum": num(bp::PASS_DAY_AURUM),
+                "findsFrom": num(bp::PASS_FINDS_FROM_MS), "constructs": bp::PASS_CONSTRUCT_MOBILES, "grants": bp::pass_all_grants(),
+                "retry": [num(dfo_trades::pass::client::PASS_FIND_RETRY_MS), num(dfo_trades::pass::client::PASS_FIND_RETRY_MAX_MS),
+                    dfo_trades::pass::client::PASS_FINDS_STORE, num(dfo_trades::pass::client::PASS_FIND_KEEP_MS)],
+            }),
+            "passItemOf" => bp::pass_item_of(a[0].as_str().unwrap(), a[1].as_str().unwrap()).map_or(Value::Null, |x| {
+                json!({"season": x.season, "track": x.track, "panel": x.panel, "open": num(x.open), "aurum": num(x.aurum)})
+            }),
+            "passSpentOn" => num(bp::pass_spent_on(a[0].as_str().unwrap(), a[1].as_str().unwrap(), &strs(&a[2]))),
+            "passPanelOpen" => json!(bp::pass_panel_open(a[0].as_str().unwrap(), a[1].as_str().unwrap(), f(&a[2]), &strs(&a[3]))),
+            "passBuyBlock" => {
+                let b = bp::pass_buy_block(a[0].as_str().unwrap(), a[1].as_str().unwrap(), a[2] == json!(true), &strs(&a[3]), f(&a[4]));
+                b.map_or(Value::Null, |b| json!(b))
+            }
+            "passItemsOf" => json!(bp::pass_items_of(a[0].as_str().unwrap_or(""))),
+            "passKeysOf" => json!(bp::pass_keys_of(&strs(&a[0]), a[1].as_str().unwrap())),
+            "passCardOf" => bp::pass_card_of(&a[0]).unwrap_or(Value::Null),
+            "passFoeSource" => pass_foe_source(&a[0]).map_or(Value::Null, |s| json!(s)),
+            other => panic!("no case {other}"),
+        })
+    });
+}
+
+fn bay_scan(v: &Value) -> sw::BayScan {
+    sw::BayScan {
+        by_region: v["byRegion"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| (r[0].as_i64().unwrap(), r[1].as_array().unwrap().iter().filter_map(Value::as_i64).collect()))
+            .collect(),
+        towns: v["towns"].as_array().unwrap().clone(),
+        town_at: v["townAt"]
+            .as_object()
+            .unwrap()
+            .iter()
+            .map(|(k, i)| (k.parse().unwrap(), i.as_u64().unwrap() as usize))
+            .collect(),
+    }
+}
+fn theatre_scan(v: &Value) -> sw::TheatreScan {
+    let pairs = |k: &str| v[k].as_array().cloned().unwrap_or_default();
+    sw::TheatreScan {
+        theatre: v["theatre"].as_i64().unwrap(),
+        by_area: pairs("byArea")
+            .iter()
+            .map(|r| (r[0].as_i64().unwrap(), r[1].as_array().unwrap().iter().filter_map(Value::as_i64).collect()))
+            .collect(),
+        towns: v["towns"].as_array().cloned().unwrap_or_default(),
+        town_of: pairs("townOf")
+            .iter()
+            .map(|r| (r[0].as_i64().unwrap(), r[1].as_u64().unwrap() as usize))
+            .collect::<HashMap<_, _>>(),
+    }
+}
+fn fissure_json(x: &sw::Fissure) -> Value {
+    json!({"key": x.key, "n": x.n, "stage": x.stage, "region": x.region, "area": x.area, "theatre": x.theatre, "k": x.k,
+        "heart": x.heart, "px": x.px, "py": x.py, "town": x.town, "near": x.near, "regionName": x.region_name,
+        "spot": [num(x.spot[0]), num(x.spot[1])], "yaw": num(x.yaw), "site": x.site, "hSite": x.h_site})
+}
+fn fissure_of(v: &Value) -> sw::Fissure {
+    let i = |k: &str| v[k].as_i64().unwrap();
+    let s = |k: &str| v[k].as_str().unwrap().to_string();
+    sw::Fissure {
+        key: s("key"),
+        n: i("n"),
+        stage: i("stage"),
+        region: i("region"),
+        area: i("area"),
+        theatre: i("theatre"),
+        k: v["k"].as_u64().unwrap() as usize,
+        heart: v["heart"] == json!(true),
+        px: i("px"),
+        py: i("py"),
+        town: Some(v["town"].clone()).filter(|t| !t.is_null()),
+        near: s("near"),
+        region_name: s("regionName"),
+        spot: [f(&v["spot"][0]), f(&v["spot"][1])],
+        yaw: f(&v["yaw"]),
+        site: s("site"),
+        h_site: v["hSite"].as_str().map(str::to_string),
+    }
+}
+fn fissures_json(l: &[sw::Fissure]) -> Value {
+    Value::Array(l.iter().map(fissure_json).collect())
+}
+
+#[test]
+fn season_world() {
+    let w = &English;
+    let n = check("season.json", 2600, |name, a| {
+        let i = |k: usize| a[k].as_i64().unwrap();
+        Some(match name {
+            "seasonStageAt" => sw::season_stage_at(f(&a[0])).map_or(Value::Null, |s| json!({"season": s.season.id, "n": s.n, "stage": s.stage})),
+            "tremorAt" => sw::tremor_at(f(&a[0])).map_or(Value::Null, |t| {
+                json!({"hour": num(t.hour), "since": num(t.since), "stage": t.stage, "share": num(t.share), "kick": num(t.kick)})
+            }),
+            "fissureRoll" => json!(sw::fissure_roll(f(&a[0]), f(&a[1]), f(&a[2]), f(&a[3]), f(&a[4]))),
+            "fissureSpotLocal" => {
+                let s = sw::fissure_spot_local(f(&a[0]), f(&a[1]), f(&a[2]), f(&a[3]));
+                json!([num(s[0]), num(s[1])])
+            }
+            "areaName" => json!(sw::area_name(i(0))),
+            "stageFissures" => fissures_json(&sw::stage_fissures(i(0), i(1), &bay_scan(&a[2]), None)),
+            "theatreFissures" => fissures_json(&sw::theatre_fissures(i(0), i(1), &theatre_scan(&a[2]), None, &|a| a >= 0)),
+            "areaBox" => sw::area_box(&theatre_scan(&a[0]), i(1)).map_or(Value::Null, |b| json!(b)),
+            "areaFissures" if a[0] == json!("bay-theatre") => {
+                let sc = sw::TheatreScan { theatre: 0, by_area: vec![(5, vec![1])], ..Default::default() };
+                fissures_json(&sw::area_fissures(i(1), i(2), i(3), &sc, None))
+            }
+            "areaFissures" => fissures_json(&sw::area_fissures(i(0), i(1), i(2), &theatre_scan(&a[3]), None)),
+            "fissureUnderGate" => {
+                let g = a[1].as_object().map(|g| (g["px"].as_i64().unwrap(), g["py"].as_i64().unwrap()));
+                json!(sw::fissure_under_gate(&fissure_of(&a[0]), g))
+            }
+            "fissureRoster" => json!(sw::fissure_roster(&fissure_of(&a[0]))),
+            "constants" => json!({
+                "salt": num(sw::SEASON_SALT), "every": num(sw::TREMOR_EVERY_MS), "ms": num(sw::TREMOR_MS), "kick": sw::TREMOR_KICK,
+                "by": sw::FISSURES_BY_STAGE, "heart": sw::HEART_STAGE, "apart": sw::FISSURE_APART_PX, "draws": sw::FISSURE_DRAWS,
+                "gate": sw::FISSURE_GATE_PX, "road": num(sw::FISSURE_ROAD_M), "roster": sw::FISSURE_ROSTER, "escort": sw::HEART_ESCORT,
+                "colossus": sw::COLOSSUS_MOBILE,
+                "host": [num(ph::SEASON_BUILD_M), num(ph::SEASON_STEAM_M), num(ph::SEASON_STEAM_MS), num(ph::SEASON_HUM_M),
+                    num(ph::SEASON_HUM_MS), num(ph::SEASON_SPRING_M), [num(ph::SEASON_RING_M[0]), num(ph::SEASON_RING_M[1])],
+                    num(ph::SEASON_LEAVE_M), num(ph::SEASON_QUIET_MS), num(ph::SEASON_ORPHAN_MS), num(ph::SEASON_RESTAND_MS),
+                    num(ph::SEASON_ALERT_M), ph::COLOSSUS_TRAITS, num(ph::COLOSSUS_BAR_M), num(ph::TREMOR_KICK_MS),
+                    num(ph::TREMOR_DUST_MS), ph::SEASON_QUIET_STORE, ph::SEASON_MAUL_ASKS, num(ph::SEASON_MAUL_ASK_MS),
+                    ph::SEASON_MAUL_HELD_STORE, num(ph::SEASON_MAUL_REASK_MS), ph::fissure_bucket("1.2.3.0")],
+                "maul": {"record": pm::resonant_maul(), "template": pm::RESONANT_MAUL_TEMPLATE, "material": pm::RESONANT_MAUL_MATERIAL},
+            }),
+            "words" => json!({
+                "tremor": (0..3).map(|s| pw::tremor_text(w, s).unwrap_or_default()).collect::<Vec<_>>(),
+                "fissure": {"name": pw::fissure_name(w), "heart": pw::fissure_heart(w), "near": pw::fissure_near(w, "Wayrest"),
+                    "guards": pw::fissure_guards(w), "wakes": pw::fissure_wakes(w), "quiet": pw::fissure_quiet(w), "legend": pw::fissure_legend(w)},
+                "colossus": {"name": pw::colossus_name(w), "wakes": pw::colossus_wakes(w, "Wayrest"), "falls": pw::colossus_falls(w),
+                    "maul": pw::colossus_maul(w)},
+            }),
+            other => panic!("no case {other}"),
+        })
+    });
+    assert!(n > 0);
+}
+
+/// The fake service and host the fixture drove the JS's client with, every ask answered as the JS's was.
+struct PassFake {
+    now: f64,
+    online: bool,
+    me: Option<String>,
+    guest: bool,
+    flip: i64,
+    store: Option<String>,
+    calls: Vec<Value>,
+    answers: VecDeque<Value>,
+    events: Vec<Value>,
+    waits: Vec<f64>,
+    rid: u64,
+}
+impl PassDoors for PassFake {
+    fn online(&self) -> bool {
+        self.online
+    }
+    fn now_ms(&self) -> f64 {
+        self.now
+    }
+    fn me(&self) -> Option<String> {
+        self.me.clone()
+    }
+    fn guest(&self) -> bool {
+        self.guest
+    }
+    fn call(&mut self, method: &str, args: Vec<Value>) -> Option<Value> {
+        let a = self.answers.pop_front().unwrap_or_else(|| json!({"throw": true}));
+        self.calls.push(json!([method, args, a]));
+        if a.get("throw").is_some() {
+            None
+        } else {
+            Some(a["value"].clone())
+        }
+    }
+    fn on_event(&mut self, e: PassEvent) {
+        self.events.push(match e {
+            PassEvent::Challenge { key, aurum } => json!({"kind": "challenge", "key": key, "aurum": num(aurum)}),
+            PassEvent::Full => json!({"kind": "full"}),
+        });
+    }
+    fn wait(&mut self, ms: f64) {
+        self.waits.push(ms);
+        self.flip -= 1;
+        if self.flip <= 0 {
+            self.online = false;
+        }
+    }
+    fn rid(&mut self) -> String {
+        self.rid += 1;
+        format!("{:016x}", self.rid)
+    }
+    fn storage_get(&self, key: &str) -> Option<String> {
+        (key == dfo_trades::pass::client::PASS_FINDS_STORE).then(|| self.store.clone()).flatten()
+    }
+    fn storage_set(&mut self, key: &str, value: String) {
+        if key == dfo_trades::pass::client::PASS_FINDS_STORE {
+            self.store = Some(value);
+        }
+    }
+}
+
+#[test]
+fn pass_client_scenarios() {
+    let fx = common::fixture(G, "pass_client.json");
+    let mut steps = 0;
+    for (si, sc) in fx.as_array().unwrap().iter().enumerate() {
+        let st = &sc["start"];
+        let answers: VecDeque<Value> = sc["steps"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .flat_map(|s| s["calls"].as_array().unwrap().iter().map(|c| c[2].clone()))
+            .collect();
+        let fake = PassFake {
+            now: f(&st["now"]),
+            online: st["online"] == json!(true),
+            me: st["me"].as_str().map(str::to_string),
+            guest: st["guest"] == json!(true),
+            flip: st["flip"].as_i64().unwrap(),
+            store: st["store"].as_str().map(str::to_string),
+            calls: vec![],
+            answers,
+            events: vec![],
+            waits: vec![],
+            rid: 0,
+        };
+        let mut c = PassClient::new(fake);
+        for (k, step) in sc["steps"].as_array().unwrap().iter().enumerate() {
+            let op = step["op"].as_array().unwrap();
+            let (c0, e0, w0) = (c.doors.calls.len(), c.doors.events.len(), c.doors.waits.len());
+            let s = |i: usize| op[i].as_str().unwrap_or("");
+            let res = match s(0) {
+                "bind" => {
+                    c.bind();
+                    Value::Null
+                }
+                "unbind" => {
+                    c.unbind();
+                    Value::Null
+                }
+                "refresh" => json!(c.refresh()),
+                "find" => num(c.ask_pass_find(s(1))),
+                "kill" => {
+                    c.player_kill(op[1].as_u64().unwrap(), &op[2]);
+                    Value::Null
+                }
+                "acts" => {
+                    let kinds: Vec<&str> = op[1].as_array().unwrap().iter().map(|k| k.as_str().unwrap()).collect();
+                    c.hear_acts(&kinds);
+                    Value::Null
+                }
+                "quest" => {
+                    c.quest_ended(op[1] == json!(true));
+                    Value::Null
+                }
+                "bounty" => num(c.bounty_paid()),
+                "set" => {
+                    let o = op[1].as_object().unwrap();
+                    if let Some(v) = o.get("now") {
+                        c.doors.now = f(v);
+                    }
+                    if let Some(v) = o.get("online") {
+                        c.doors.online = *v == json!(true);
+                    }
+                    if let Some(v) = o.get("me") {
+                        c.doors.me = v.as_str().map(str::to_string);
+                    }
+                    if let Some(v) = o.get("guest") {
+                        c.doors.guest = *v == json!(true);
+                    }
+                    if let Some(v) = o.get("flip") {
+                        c.doors.flip = v.as_i64().unwrap();
+                    }
+                    Value::Null
+                }
+                other => panic!("no op {other}"),
+            };
+            let here = format!("scenario {si} step {k} {op:?}");
+            let calls = Value::Array(c.doors.calls[c0..].to_vec());
+            assert!(same(&calls, &step["calls"]), "{here} calls:\n js   {}\n rust {calls}", step["calls"]);
+            assert!(same(&res, &step["res"]), "{here} answer:\n js   {}\n rust {res}", step["res"]);
+            let events = Value::Array(c.doors.events[e0..].to_vec());
+            assert!(same(&events, &step["events"]), "{here} events:\n js   {}\n rust {events}", step["events"]);
+            let waits: Vec<Value> = c.doors.waits[w0..].iter().map(|w| num(*w)).collect();
+            assert!(same(&json!(waits), &step["waits"]), "{here} waits:\n js   {}\n rust {waits:?}", step["waits"]);
+            let state = c.state().cloned().unwrap_or(Value::Null);
+            assert!(same(&state, &step["state"]), "{here} state:\n js   {}\n rust {state}", step["state"]);
+            assert_eq!(json!(c.live()), step["live"], "{here} live");
+            let store =
+                c.doors.store.as_deref().map_or(Value::Null, |s| serde_json::from_str(s).unwrap_or_else(|_| json!(s)));
+            assert!(same(&store, &step["store"]), "{here} store:\n js   {}\n rust {store}", step["store"]);
+            assert_eq!(json!(c.doors.online), step["online"], "{here} online");
+            steps += 1;
+        }
+    }
+    assert!(steps >= 1500, "{steps} steps");
+}
+
+// The season host's rule parts live in closures the JS cannot reach from outside; held to the JS's lines here.
+#[test]
+fn season_host_parts() {
+    use ph::{camp_reach, presence, should_stand, CampReach, Presence, StandAsk, StandWord};
+    assert_eq!(presence(false, 700.0), Presence::Keep);
+    assert_eq!(presence(false, 700.1), Presence::Skip);
+    assert_eq!(presence(true, 840.0), Presence::Keep);
+    assert_eq!(presence(true, 840.1), Presence::Leave);
+    assert_eq!(camp_reach(90.0), CampReach::MaybeStand);
+    assert_eq!(camp_reach(150.0), CampReach::Hold);
+    assert_eq!(camp_reach(260.1), CampReach::GiveUp);
+    let t = 1.0e6;
+    let a = StandAsk {
+        pending: 0,
+        own_live: 0,
+        pup_live: 0,
+        stand_at: t - 5000.0,
+        quiet_at: None,
+        peer_sprang: false,
+        peer_held_ago: 0.0,
+    };
+    assert_eq!(should_stand(&a, t), StandWord::Stand);
+    assert_eq!(should_stand(&StandAsk { stand_at: t - 4999.0, ..a }, t), StandWord::No);
+    assert_eq!(should_stand(&StandAsk { pending: 1, ..a }, t), StandWord::No);
+    assert_eq!(should_stand(&StandAsk { quiet_at: Some(t - 1000.0), ..a }, t), StandWord::No);
+    assert_eq!(should_stand(&StandAsk { quiet_at: Some(t - ph::SEASON_QUIET_MS), ..a }, t), StandWord::Stand);
+    assert_eq!(should_stand(&StandAsk { peer_sprang: true, peer_held_ago: 9999.0, ..a }, t), StandWord::No);
+    assert_eq!(should_stand(&StandAsk { peer_sprang: true, peer_held_ago: f64::NAN, ..a }, t), StandWord::No);
+    assert_eq!(
+        should_stand(&StandAsk { peer_sprang: true, peer_held_ago: 10_000.0, ..a }, t),
+        StandWord::ForgetPeerThenStand
+    );
+
+    let mut q = ph::QuietBook::read(Some(r#"{"a|1":5,"b|2":"x","c|3":null}"#));
+    assert_eq!(q.0.len(), 1);
+    assert!(ph::QuietBook::read(Some("nope")).0.is_empty());
+    let text = q.keep(ph::QuietBook::key("me", "1.0.5.0"), ph::SEASON_QUIET_MS + 10.0);
+    assert_eq!(text, r#"{"me|1.0.5.0":1200010}"#);
+    assert_eq!(q.at("me|1.0.5.0"), Some(1_200_010.0));
+
+    // the tremor's first frames of Season One's first hour
+    let s0 = bp::PASS_SEASONS[0].from_ms;
+    let mut beat = ph::TremorBeat::default();
+    let q1 = beat.frame(&English, s0, true);
+    assert_eq!(q1.say.as_deref(), Some("The ground shudders. Far below, brass grinds on brass."));
+    assert_eq!((q1.kick, q1.dust), (Some(0.0), true));
+    let q2 = beat.frame(&English, s0 + 349.0, true);
+    assert_eq!(q2, ph::Quake::default());
+    let q3 = beat.frame(&English, s0 + 350.0, false);
+    assert_eq!((q3.say.is_none(), q3.kick.is_some(), q3.dust), (true, true, false));
+    assert_eq!(beat.frame(&English, s0 + 7000.0, true), ph::Quake::default());
+
+    let mut asks = vec![
+        json!({"ok": false, "error": "offline"}),
+        json!({"ok": false, "status": 503}),
+        json!({"ok": true, "data": {"day": 7}}),
+    ]
+    .into_iter();
+    let mut waits = vec![];
+    let got = ph::claim_maul(&mut || asks.next(), &mut |ms| waits.push(ms), &mut || {});
+    assert_eq!((got, waits), (ph::MaulClaim::Yes { day: json!(7) }, vec![4000.0, 4000.0]));
+    let mut taken = 0;
+    let got = ph::claim_maul(&mut || Some(json!({"ok": false, "error": "taken"})), &mut |_| {}, &mut || taken += 1);
+    assert_eq!((got, taken), (ph::MaulClaim::Refused, 1));
+    assert_eq!(
+        ph::claim_maul(&mut || Some(json!({"ok": false, "error": "server"})), &mut |_| {}, &mut || {}),
+        ph::MaulClaim::NoAnswer
+    );
+    assert_eq!(ph::claim_maul(&mut || None, &mut |_| {}, &mut || {}), ph::MaulClaim::Thrown);
+
+    let held = ph::read_held(Some(
+        r#"{"0123456789abcdef":{"who":"me","day":3},"0123456789ABCDEF":{"who":"me"},"0123456789abcdee":{"day":1},"x":1}"#,
+    ));
+    assert_eq!(held.len(), 1);
+    assert_eq!((held[0].1.day.clone(), held[0].1.who.as_str()), (json!(3), "me"));
+    assert!(ph::read_held(Some("[1]")).is_empty());
 }

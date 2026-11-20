@@ -115,7 +115,7 @@ pub fn attempt_lockpicking(door: &mut Door, hooked: bool, skill: f64, level: f64
     }
     calls.push(GraphCall::Tally);
     let chance = interior_lockpicking_chance(level, door.current_lock_value, skill);
-    if !((roll * 100.0).floor() < chance) {
+    if (roll * 100.0).floor().partial_cmp(&chance) != Some(std::cmp::Ordering::Less) {
         calls.push(GraphCall::Result(false));
         door.failed_skill_level = skill;
         return (false, calls);
@@ -127,7 +127,7 @@ pub fn attempt_lockpicking(door: &mut Door, hooked: bool, skill: f64, level: f64
 }
 /// `lockpicked(o)`: the lock the tumblers opened zeroed and its door swung, unless it moves or is open already.
 pub fn lockpicked(door: &mut Door) -> bool {
-    if door.moving() || !(door.current_lock_value > 0.0) {
+    if door.moving() || door.current_lock_value.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) {
         return false;
     }
     door.current_lock_value = 0.0;
@@ -168,7 +168,13 @@ pub enum HostEvent {
     /// The mid-screen line (no lockpick).
     Say(String),
     /// The window made: what it locks, the lock's seed, the live skill, the look-at text, the picks held.
-    Overlay { what: String, seed: u32, skill: f64, difficulty: String, picks: f64 },
+    Overlay {
+        what: String,
+        seed: u32,
+        skill: f64,
+        difficulty: String,
+        picks: f64,
+    },
     Mount,
     /// One pick gone from the pack.
     Spent,
@@ -291,7 +297,15 @@ impl LockpickHost {
     }
 
     /// `inside`: a lock underground, DFU's interior chance at the character's level and live Lockpicking.
-    pub fn inside(&mut self, w: &dyn Words, p: &Picker, lock: f64, key: &str, what: Option<String>, tail: Tail) -> Vec<HostEvent> {
+    pub fn inside(
+        &mut self,
+        w: &dyn Words,
+        p: &Picker,
+        lock: f64,
+        key: &str,
+        what: Option<String>,
+        tail: Tail,
+    ) -> Vec<HostEvent> {
         let ask = LockAsk {
             lock,
             chance: interior_lockpicking_chance(p.level, lock, p.skill),
@@ -304,7 +318,15 @@ impl LockpickHost {
     }
 
     /// `wire`'s attempt: an action graph's locked door, its lock named `place:key`.
-    pub fn graph_door(&mut self, w: &dyn Words, p: &Picker, place: &str, door_key: &str, lock: f64, has_result: bool) -> Vec<HostEvent> {
+    pub fn graph_door(
+        &mut self,
+        w: &dyn Words,
+        p: &Picker,
+        place: &str,
+        door_key: &str,
+        lock: f64,
+        has_result: bool,
+    ) -> Vec<HostEvent> {
         self.inside(w, p, lock, &format!("{place}:{door_key}"), None, Tail::Graph { has_result })
     }
 
@@ -347,7 +369,9 @@ impl LockpickHost {
         let success = || HostEvent::Line(LOCKPICKING_SUCCESS_TEXT.into());
         match at.tail {
             Tail::Plain => vec![HostEvent::OnOpen],
-            Tail::FrontDoor => vec![HostEvent::CrimeTally, success(), HostEvent::Sound(SOUND_LOCK_UNLOCK), HostEvent::Enter],
+            Tail::FrontDoor => {
+                vec![HostEvent::CrimeTally, success(), HostEvent::Sound(SOUND_LOCK_UNLOCK), HostEvent::Enter]
+            }
             Tail::Graph { has_result } => {
                 let mut ev = vec![HostEvent::Lockpicked];
                 if !graph_lockpicked() {

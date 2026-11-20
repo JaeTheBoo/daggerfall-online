@@ -133,7 +133,19 @@ pub fn festival_wares() -> Vec<Ware> {
         ware("icon", "wyrdcauldron", 40),
         ware("item", "offering", 5),
     ];
-    w.extend(WYRD_PIECE_IDS.iter().map(|id| ware("piece", id, if *id == "wyrd-athame" { 60 } else if *id == "wyrd-robe" { 50 } else { 40 })));
+    w.extend(WYRD_PIECE_IDS.iter().map(|id| {
+        ware(
+            "piece",
+            id,
+            if *id == "wyrd-athame" {
+                60
+            } else if *id == "wyrd-robe" {
+                50
+            } else {
+                40
+            },
+        )
+    }));
     w.extend(FESTIVAL_CARD_IDS.iter().map(|id| ware("card", id, if *id == "spectre-of-lysandus" { 45 } else { 20 })));
     w
 }
@@ -173,7 +185,9 @@ pub fn foe_find_source(e: &Value) -> Option<&'static str> {
     if e.get("worldBoss") == Some(&Value::Bool(true)) {
         return None;
     }
-    if e.get("eliteFoe") == Some(&Value::Bool(true)) || e.get("champion").and_then(Value::as_str).is_some_and(|c| !c.is_empty()) {
+    if e.get("eliteFoe") == Some(&Value::Bool(true))
+        || e.get("champion").and_then(Value::as_str).is_some_and(|c| !c.is_empty())
+    {
         return Some("elite");
     }
     match mobile_of(e) {
