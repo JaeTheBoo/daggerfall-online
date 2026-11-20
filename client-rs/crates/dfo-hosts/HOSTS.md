@@ -57,18 +57,19 @@ hand where the JS holds only constants.
 
 ## Wiring list for dfo-app's next owner
 
-dfo-app is not changed by this crate. To use it:
+Items 1 to 3 are wired in dfo-app now (`outdoor.rs`, `client.rs`, `world.rs add_window_masks`); the rest wait.
 
 1. Add `dfo-hosts` to dfo-app's dependencies.
 2. Exterior frames: build a `street::Street` and call `street::street_look(&view, &street)`. Pass `lighting` to
    `Renderer::render` in place of `places.rs exterior_lighting`. Pick the panorama with `sky_index` and `sky_frame`
    (`None` is the night IMG) for `Renderer::set_sky`. Use `fall` for the precip pass and `ambience` for dfo-audio's
    exterior ambience. Hand `window_emission` to `Renderer::set_window_emission` and `carried` to
-   `Renderer::set_carried`. Mark every texture uploaded with a window mask (dfo-assets `get_window_colors32`) with
-   `Renderer::set_window_texture(key, true)`: unmarked, its glass glows white.
-3. `Street` needs what `WorldView` does not carry yet: the weather word, winter, the season, the climate's sky base,
-   the sky's weather style, the Land View Distance, the Night Brightness setting, the panorama's clear colour, the player's feet, the
-   lanterns. dfo-intent should grow `weather` and `season` from the server's frames; the rest is local.
+   `Renderer::set_carried`. Give each texture `street::is_exterior_window` names its window mask (dfo-assets
+   `get_window_colors32`) and mark it with `Renderer::set_window_texture(key, true)`: unmarked, its glass glows
+   white.
+3. `Street` reads `WorldView`'s `weather`, `season` and `weather_style`; `winter`, `climate` and `overworld` ride
+   it too for the weather looks. The rest is local: the climate's sky base, the Land View Distance, the Night
+   Brightness setting, the panorama's clear colour, the player's feet and the lanterns.
 4. Inside frames: `interior::interior_look` (a building) or `interior::dungeon_look` (a dungeon, with
    `marks::candle`'s light) give the `Lighting`, the clear colour for `Renderer::set_inside`, the window emission
    and the carried mask. Dungeon textures: `dungeon::dungeon_texture_table` for the RandomDungeonTextures setting,

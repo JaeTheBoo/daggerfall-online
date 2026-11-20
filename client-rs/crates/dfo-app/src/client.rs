@@ -12,8 +12,10 @@ use std::path::PathBuf;
 
 use dfo_intent::{Event, Place, Pose, WorldSource};
 use dfo_render::{
-    wgpu, BlendedBatch, Camera, FlatBlend, FxFrame, Gpu, Lighting, Renderer, SceneData, ScenePasses, SkyPanorama,
+    wgpu, BlendedBatch, Camera, FlatBlend, FxFrame, Gpu, Lighting, Renderer, SceneData, SkyPanorama, WaterSheet,
 };
+
+use dfo_hosts::clock::WindowStyle;
 
 use crate::audio::Audio;
 use crate::hud::HudLayer;
@@ -55,8 +57,8 @@ pub struct Client {
     opaque_drawn: bool,
     /// The sky shown: its SKY##.DAT index and the day frame (None, None: the fallback).
     sky_shown: Option<(Option<i32>, Option<i32>)>,
-    /// The passes over the scene: the spectral mobiles and the ground's water sheets.
-    passes: ScenePasses,
+    /// The ground's water sheets (the sea's height reads them).
+    water: Vec<WaterSheet>,
     /// The sea's height under the water sheets, if any.
     sea: Option<f32>,
     outdoor: Outdoor,
@@ -108,7 +110,7 @@ impl Client {
             mobiles_drawn: false,
             opaque_drawn: false,
             sky_shown: None,
-            passes: ScenePasses::default(),
+            water: Vec::new(),
             sea: None,
             outdoor: Outdoor::default(),
             mobiles_fresh: false,
@@ -139,18 +141,25 @@ impl Client {
             }
             Err(e) => return Err(e),
         };
+        if let Some(a) = self.arena2.as_deref() {
+            world::add_window_masks(a, &mut loaded.textures);
+        }
         upload(&mut self.renderer, gpu, std::mem::take(&mut loaded.textures));
         self.renderer.set_inside(loaded.inside());
+        // A building's glass is laid out dark (the Disabled style); elsewhere it starts at the Day style, and a town's
+        // street takes the clock's each frame.
+        let glass = if loaded.kind == Kind::Interior { WindowStyle::Disabled } else { WindowStyle::Day };
+        self.renderer.set_window_emission(glass.emission().map(|c| c as f32));
+        self.renderer.set_carried(0);
         self.sky_shown = None;
         // A new place starts above water: the last place's swim state must not tint it.
         self.outdoor.leave_water();
         self.scene = std::mem::take(&mut loaded.scene);
         self.renderer.load_scene(gpu, &self.scene)?;
-        // load_scene drops the passes: the new place's water goes up again with it.
-        self.passes =
-            ScenePasses { blended: vec![], water: loaded.ground.as_ref().map_or_else(Vec::new, |g| g.water()) };
-        self.sea = sea_y(&self.passes.water);
-        self.renderer.load_passes(gpu, &self.passes)?;
+        // load_scene keeps the last place's water: the new place's goes up in its stead.
+        self.water = loaded.ground.as_ref().map_or_else(Vec::new, |g| g.water());
+        self.sea = sea_y(&self.water);
+        self.renderer.set_water(gpu, &self.water)?;
         self.renderer.set_fx(gpu, &FxFrame::default());
         self.mobiles_fresh = true;
         self.opaque_drawn = false;
@@ -209,9 +218,9 @@ impl Client {
                     eprintln!("dfo-app: the ground about {eye:?} did not go up ({e})");
                     return;
                 }
-                self.passes.water = water;
-                self.sea = sea_y(&self.passes.water);
-                if let Err(e) = self.renderer.load_passes(gpu, &self.passes) {
+                self.water = water;
+                self.sea = sea_y(&self.water);
+                if let Err(e) = self.renderer.set_water(gpu, &self.water) {
                     eprintln!("dfo-app: the water about {eye:?} did not go up ({e})");
                 }
                 self.scene = scene;
@@ -313,8 +322,8 @@ impl Client {
                 r?;
             }
             let blended = drawn.spectral.into_iter().map(|batch| BlendedBatch { batch, blend: FlatBlend::Spectral });
-            self.passes.blended = blended.collect();
-            self.renderer.load_passes(gpu, &self.passes)?;
+            // The water stays as it is: only the ghosts move at this rate.
+            self.renderer.set_blended(gpu, &blended.collect::<Vec<_>>());
             self.sprite_dt = 0.0;
             self.mobiles_fresh = false;
         }
@@ -322,6 +331,8 @@ impl Client {
             // A lit torch moves with the player each frame, as dungeon.js lights it.
             if self.lights_rate.due(now, self.source.view().torch > 0.0) {
                 self.lighting = l.lighting(self.cam.eye, self.cam.yaw, self.source.view().torch);
+                // The hand's torch sits first when it is lit, and it is carried.
+                self.renderer.set_carried((self.source.view().torch > 0.0) as u16);
             }
         }
         if let Some(l) = self.loaded.as_ref().filter(|l| l.kind == Kind::Exterior) {
@@ -331,6 +342,8 @@ impl Client {
                 let look =
                     self.outdoor.look(self.source.view(), base, &l.lights, now / 1000.0, self.sea, self.cam.eye[1]);
                 self.lighting = look.lighting;
+                self.renderer.set_window_emission(look.window_emission);
+                self.renderer.set_carried(look.carried);
                 self.renderer.set_fx(gpu, &look.fx);
                 self.renderer.set_water_frame(gpu, &look.water);
             }
@@ -401,7 +414,9 @@ impl Client {
 
 fn upload(renderer: &mut Renderer, gpu: &Gpu, textures: Vec<TextureData>) {
     for t in textures {
-        renderer.add_texture(gpu, t.key, t.width, t.height, &t.rgba, t.emission.as_deref());
+        renderer.add_texture(gpu, t.key, t.width, t.height, &t.rgba, t.window.as_deref());
+        // Unmarked, a window mask would glow white; marked, it wears the window style.
+        renderer.set_window_texture(t.key, t.window.is_some());
     }
 }
 
