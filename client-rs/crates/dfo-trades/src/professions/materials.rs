@@ -356,13 +356,23 @@ fn build() -> Rows {
     let logs: Vec<Material> = WOODS
         .iter()
         .enumerate()
-        .map(|(i, w)| made(&format!("log:{}", w.0), "wood", w.2, 635 + i as i64, &format!("{} Log", w.1), ICON_TWIGS, None))
+        .map(|(i, w)| {
+            made(&format!("log:{}", w.0), "wood", w.2, 635 + i as i64, &format!("{} Log", w.1), ICON_TWIGS, None)
+        })
         .collect();
     let planks: Vec<Material> = WOODS
         .iter()
         .enumerate()
         .map(|(i, w)| {
-            made(&format!("plank:{}", w.0), "wood", w.2, 645 + i as i64, &format!("{} Plank", w.1), ICON_STAFF, Some("Iron"))
+            made(
+                &format!("plank:{}", w.0),
+                "wood",
+                w.2,
+                645 + i as i64,
+                &format!("{} Plank", w.1),
+                ICON_STAFF,
+                Some("Iron"),
+            )
         })
         .collect();
     let charcoal = made("wood:charcoal", "wood", 1.0, 652, "Charcoal", ICON_LODESTONE, None);
@@ -399,10 +409,50 @@ fn build() -> Rows {
         hide("hide:rat", 655, "Rat Pelt", 1.0, ICON_HAIR, &[RAT], None, meat, cured),
         hide("hide:bat", 656, "Bat Leather", 2.0, ICON_HAIR, &[GIANT_BAT, DEX_BAT], None, meat, cured),
         hide("hide:bear", 657, "Bear Hide", 2.0, ICON_HAIR, &[GRIZZLY_BEAR], tooth, meat, cured),
-        hide("hide:tiger", 658, "Tiger Pelt", 3.0, ICON_HAIR, &[SABERTOOTH_TIGER, DEX_MOUNTAIN_LION], tooth, meat, cured),
-        hide("hide:spider", 659, "Spider Silk", 3.0, ICON_WRAPPINGS, &[SPIDER, DEX_BLOOD_SPIDER], Some("part:venom"), meat, None),
-        hide("hide:scorpion", 660, "Scorpion Chitin", 4.0, ICON_SCALES, &[GIANT_SCORPION], Some("part:stinger"), meat, hardened),
-        hide("hide:slaughterfish", 661, "Slaughterfish Scales", 4.0, ICON_SCALES, &[SLAUGHTERFISH], None, fish, hardened),
+        hide(
+            "hide:tiger",
+            658,
+            "Tiger Pelt",
+            3.0,
+            ICON_HAIR,
+            &[SABERTOOTH_TIGER, DEX_MOUNTAIN_LION],
+            tooth,
+            meat,
+            cured,
+        ),
+        hide(
+            "hide:spider",
+            659,
+            "Spider Silk",
+            3.0,
+            ICON_WRAPPINGS,
+            &[SPIDER, DEX_BLOOD_SPIDER],
+            Some("part:venom"),
+            meat,
+            None,
+        ),
+        hide(
+            "hide:scorpion",
+            660,
+            "Scorpion Chitin",
+            4.0,
+            ICON_SCALES,
+            &[GIANT_SCORPION],
+            Some("part:stinger"),
+            meat,
+            hardened,
+        ),
+        hide(
+            "hide:slaughterfish",
+            661,
+            "Slaughterfish Scales",
+            4.0,
+            ICON_SCALES,
+            &[SLAUGHTERFISH],
+            None,
+            fish,
+            hardened,
+        ),
         hide("hide:harpy", 662, "Harpy Feathers", 5.0, ICON_FEATHER, &[HARPY], None, None, None),
         hide("hide:dreugh", 663, "Dreugh Shell", 5.0, ICON_SCALES, &[DREUGH, DEX_LAND_DREUGH], None, None, hardened),
         hide(
@@ -584,7 +634,8 @@ fn herb_key_parts(key: &str) -> Option<(&'static str, i64)> {
         "p2" => "p2",
         _ => return None,
     };
-    let ok = !n.is_empty() && n.len() <= 3 && n.bytes().all(|b| b.is_ascii_digit()) && (n == "0" || !n.starts_with('0'));
+    let ok =
+        !n.is_empty() && n.len() <= 3 && n.bytes().all(|b| b.is_ascii_digit()) && (n == "0" || !n.starts_with('0'));
     ok.then(|| (g, n.parse().unwrap_or(-1)))
 }
 
@@ -691,7 +742,10 @@ pub fn stock_of(key: &str) -> Option<&'static Stock> {
 /// `COUNTER_ONLY`: Linen, Wool and the Apothecaries' sixteen.
 pub fn counter_only() -> Vec<&'static str> {
     let r = rows();
-    [r.cloths[0].key.as_str(), r.cloths[1].key.as_str()].into_iter().chain(r.reagents.iter().map(|m| m.key.as_str())).collect()
+    [r.cloths[0].key.as_str(), r.cloths[1].key.as_str()]
+        .into_iter()
+        .chain(r.reagents.iter().map(|m| m.key.as_str()))
+        .collect()
 }
 /// `NO_PACK_FORM`: a siege work and Arcane Essence never leave the Stores.
 pub const NO_PACK_FORM: [&str; 2] = ["work:ram", "essence:arcane"];

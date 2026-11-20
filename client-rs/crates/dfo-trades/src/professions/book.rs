@@ -12,9 +12,9 @@ use dfo_travel::clock::turned_day_of;
 use dfo_travel::js::{is_integer, is_safe_integer, num_str, round};
 
 use super::ground::{
-    carried_total, carried_usable, carried_workable, clamp_carried, extra_stored, fact_confirmed, int_of, parse_node_key,
-    pixel_key, pixel_ok, tile_key, tile_of, tile_ok, unpack_tile, NodeKey, CARRIED_MAX, DEPOSIT_MAX, LOOSE_ORIGIN,
-    WITNESS_TILES_ASK,
+    carried_total, carried_usable, carried_workable, clamp_carried, extra_stored, fact_confirmed, int_of,
+    parse_node_key, pixel_key, pixel_ok, tile_key, tile_of, tile_ok, unpack_tile, NodeKey, CARRIED_MAX, DEPOSIT_MAX,
+    LOOSE_ORIGIN, WITNESS_TILES_ASK,
 };
 use super::law::{
     craft_limit_of, js_number, js_truthy, spec_trial_shown, track_of, CraftLimit, HARVEST_LATE_S, HIGH_HIDES_PER_DAY,
@@ -96,7 +96,8 @@ pub trait BookLaws {
     fn brew_spends(&self, potion: &str, keys: &[Value]) -> Option<Vec<Need>> {
         let p = dfo_magic::alchemy::potion_by_id(potion);
         let keys: Vec<Option<&str>> = keys.iter().map(Value::as_str).collect();
-        dfo_magic::alchemy::brew_spends(p, &keys).map(|l| l.into_iter().map(|(key, n)| Need { key, n: f64::from(n) }).collect())
+        dfo_magic::alchemy::brew_spends(p, &keys)
+            .map(|l| l.into_iter().map(|(key, n)| Need { key, n: f64::from(n) }).collect())
     }
     /// `MASTER_CATALYSTS`: a Master's work's catalysts.
     fn master_catalysts(&self) -> Vec<Need> {
@@ -458,7 +459,8 @@ impl ProfBook {
     }
     fn write_kept(&mut self, h: &mut dyn ProfHost, kept: &Kept, key: &str) {
         let mut t = self.table(h);
-        if kept.harvests.is_empty() && kept.withdrawals.is_empty() && kept.crafts.is_empty() && kept.deposits.is_empty() {
+        if kept.harvests.is_empty() && kept.withdrawals.is_empty() && kept.crafts.is_empty() && kept.deposits.is_empty()
+        {
             t.remove(key);
         } else {
             t.insert(
@@ -477,7 +479,12 @@ impl ProfBook {
     }
 
     /// `ask`: one ask, up to PROF_TRIES times with a wait between; the service's no is final at once.
-    fn ask(&mut self, h: &mut dyn ProfHost, key: &str, f: &mut dyn FnMut(&mut Self, &mut dyn ProfHost) -> Option<Value>) -> Value {
+    fn ask(
+        &mut self,
+        h: &mut dyn ProfHost,
+        key: &str,
+        f: &mut dyn FnMut(&mut Self, &mut dyn ProfHost) -> Option<Value>,
+    ) -> Value {
         let mut r = Value::Null;
         for i in 0..PROF_TRIES {
             if i > 0 {
@@ -599,7 +606,12 @@ impl ProfBook {
         self.state.silver = d
             .get("silver")
             .and_then(Value::as_object)
-            .map(|m| m.iter().filter(|(_, n)| safe_int(Some(n)).is_some_and(|n| n > 0.0)).map(|(k, n)| (k.clone(), n.clone())).collect())
+            .map(|m| {
+                m.iter()
+                    .filter(|(_, n)| safe_int(Some(n)).is_some_and(|n| n > 0.0))
+                    .map(|(k, n)| (k.clone(), n.clone()))
+                    .collect()
+            })
             .unwrap_or_default();
         if let Some(w) = d.get("writs").filter(|w| js_truthy(w)) {
             self.state.writs_today = int_of(w.get("today"));
@@ -711,7 +723,11 @@ impl ProfBook {
     pub fn refresh(&mut self, h: &mut dyn ProfHost, force: bool) -> Value {
         let Some(c) = h.character() else { return fail("prof-character") };
         let key = format!("{}|{c}", h.account().unwrap_or_default());
-        if !force && self.last_read.1 == key && !ok_of(&self.last_read.2) && h.now() - self.last_read.0 < PROF_REFRESH_BACKOFF_MS {
+        if !force
+            && self.last_read.1 == key
+            && !ok_of(&self.last_read.2)
+            && h.now() - self.last_read.0 < PROF_REFRESH_BACKOFF_MS
+        {
             return self.last_read.2.clone();
         }
         let mut r = Value::Null;
@@ -783,7 +799,11 @@ impl ProfBook {
     }
     /// `store`: one material's count in the Stores.
     pub fn store(&self, material: &str) -> Value {
-        self.state.stores.get(material).cloned().unwrap_or_else(|| json!({ "material": material, "own": 0, "bought": 0 }))
+        self.state
+            .stores
+            .get(material)
+            .cloned()
+            .unwrap_or_else(|| json!({ "material": material, "own": 0, "bought": 0 }))
     }
     fn num(v: &Value, k: &str) -> f64 {
         js_number(v.get(k))
@@ -859,6 +879,24 @@ impl ProfBook {
         let c = clamp_carried(&self.carried(m), h.carry_held(m));
         c.own + c.bought + c.gold >= CARRIED_MAX
     }
+    /// professionLaw.js `storesFullIn`: a material's Stores full as the service counts them, every origin alike; a
+    /// carrying book's harvest goes to the bag or the pack, full by `carry_full`.
+    pub fn stores_full(&self, h: &dyn ProfHost, m: &str) -> bool {
+        if h.carrying() {
+            return self.carry_full(h, m);
+        }
+        let s = self.store(m);
+        let cap = self.state.caps.get("stores").filter(|v| !v.is_null()).map_or(STORES_MAX, |v| js_number(Some(v)));
+        int_of(s.get("own")) + int_of(s.get("bought")) + int_of(s.get("gold")) >= cap
+    }
+    /// professionLaw.js `fullWordsIn`: a node's prompt when its goods have nowhere to go.
+    pub fn full_words(h: &dyn ProfHost) -> &'static str {
+        if h.carrying() {
+            "No room in your bag or pack"
+        } else {
+            "Stores full"
+        }
+    }
     /// `applyStore`: a count another book heard.
     pub fn apply_store_heard(&mut self, h: &dyn ProfHost, s: &Value) {
         if self.state.open == Some(true) && self.char_is(h) {
@@ -897,7 +935,8 @@ impl ProfBook {
             .filter(|xy| {
                 let (x, y) = (xy.get(0).unwrap_or(&Value::Null), xy.get(1).unwrap_or(&Value::Null));
                 let p = self.pixels.get(&pixel_key(x, y));
-                !p.is_some_and(|p| js_number(p.get("day")) >= held) || p.is_some_and(|p| p.get("stale") == Some(&Value::Bool(true)))
+                !p.is_some_and(|p| js_number(p.get("day")) >= held)
+                    || p.is_some_and(|p| p.get("stale") == Some(&Value::Bool(true)))
             })
             .take(PROF_PIXELS_MAX)
             .cloned()
@@ -932,7 +971,9 @@ impl ProfBook {
                     self.hear_ground(px, py, day);
                 }
             }
-            let same = before.is_some_and(|b| js_number(b.get("day")) == day && b.get("state").cloned().unwrap_or(Value::Null) == st);
+            let same = before.is_some_and(|b| {
+                js_number(b.get("day")) == day && b.get("state").cloned().unwrap_or(Value::Null) == st
+            });
             if !same {
                 changed.push(p);
             }
@@ -1119,7 +1160,10 @@ impl ProfBook {
         };
         let due: Vec<Value> = all.iter().filter(|x| next_at(x) <= now).cloned().collect();
         if due.is_empty() {
-            let next = all.iter().map(next_at).fold(f64::INFINITY, |a, b| if a.is_nan() || b.is_nan() { f64::NAN } else { a.min(b) });
+            let next =
+                all.iter()
+                    .map(next_at)
+                    .fold(f64::INFINITY, |a, b| if a.is_nan() || b.is_nan() { f64::NAN } else { a.min(b) });
             let until = if next.is_nan() { f64::NAN } else { (now + PUMP_IDLE_MAX_MS).min(next) };
             self.pump_idle = (key, self.wrote, until);
             return None;
@@ -1130,8 +1174,12 @@ impl ProfBook {
             let lapsed = now - js_number(hv.get("queuedAt")) > PROF_QUEUE_MS
                 || day_of(js_number(hv.get("at")) * 1000.0) != day_of(now)
                 || js_number(hv.get("at")).is_nan();
-            let ranks: Vec<(String, Value)> =
-                self.state.tracks.iter().map(|(p, t)| (p.clone(), t.get("rank").cloned().unwrap_or(Value::Null))).collect();
+            let ranks: Vec<(String, Value)> = self
+                .state
+                .tracks
+                .iter()
+                .map(|(p, t)| (p.clone(), t.get("rank").cloned().unwrap_or(Value::Null)))
+                .collect();
             let rank_before = |r: &Value| {
                 let p = data(r).get("track").and_then(|t| t.get("profession")).and_then(Value::as_str);
                 Some(p.and_then(|p| ranks.iter().find(|x| x.0 == p)).map_or(0.0, |x| match &x.1 {
@@ -1147,7 +1195,10 @@ impl ProfBook {
                         out.push((hv, r, rb));
                         continue;
                     }
-                    if r.get("kept").is_some_and(js_truthy) || r.get("elsewhere").is_some_and(js_truthy) || err_of(&r) == Some("elsewhere") {
+                    if r.get("kept").is_some_and(js_truthy)
+                        || r.get("elsewhere").is_some_and(js_truthy)
+                        || err_of(&r) == Some("elsewhere")
+                    {
                         continue;
                     }
                     out.push((hv, fail("lapsed"), None));
@@ -1307,7 +1358,10 @@ impl ProfBook {
                         h.carry_unstamp(&id);
                     }
                     self.deposit_busy = false;
-                    return ds.into_iter().map(|d| fail(if d.is_ok() { "deposit-unsaved" } else { d.err().unwrap_or("") })).collect();
+                    return ds
+                        .into_iter()
+                        .map(|d| fail(if d.is_ok() { "deposit-unsaved" } else { d.err().unwrap_or("") }))
+                        .collect();
                 }
             }
         }
@@ -1342,9 +1396,9 @@ impl ProfBook {
         stamps
             .into_iter()
             .filter(|t| {
-                t.get("id").and_then(Value::as_str).is_some_and(|id| {
-                    !live.iter().any(|l| l == id) && !self.deposit_backs.iter().any(|b| b.0 == id)
-                })
+                t.get("id")
+                    .and_then(Value::as_str)
+                    .is_some_and(|id| !live.iter().any(|l| l == id) && !self.deposit_backs.iter().any(|b| b.0 == id))
             })
             .collect()
     }
@@ -1356,9 +1410,20 @@ impl ProfBook {
     fn held_now(&self, h: &dyn ProfHost, m: &Value, own: Option<&Value>, counter: bool) -> f64 {
         let ms = m.as_str().unwrap_or_default();
         let key = Self::slot(h);
-        let base = if h.carrying() { if counter { Self::held_all(h, ms) } else { h.carry_held(ms) } } else { 0.0 };
-        let out: f64 =
-            self.deposits_out(h, &key).iter().map(|d| if d.get("material") == Some(m) { int_of(d.get("qty")) } else { 0.0 }).sum();
+        let base = if h.carrying() {
+            if counter {
+                Self::held_all(h, ms)
+            } else {
+                h.carry_held(ms)
+            }
+        } else {
+            0.0
+        };
+        let out: f64 = self
+            .deposits_out(h, &key)
+            .iter()
+            .map(|d| if d.get("material") == Some(m) { int_of(d.get("qty")) } else { 0.0 })
+            .sum();
         let held = base + out;
         let k = self.kept_of(h, &key);
         let not_self = |x: &Value| x.get("rid") != own;
@@ -1402,8 +1467,15 @@ impl ProfBook {
         let r = self.ask(h, key, &mut |b, h| {
             let held = b.held_now(h, &material, None, counter);
             let seen = b.seen_now(&material);
-            let args =
-                vec![fields("character"), material.clone(), fields("qty"), jnum(held), fields("order"), fields("id"), jnum(seen)];
+            let args = vec![
+                fields("character"),
+                material.clone(),
+                fields("qty"),
+                jnum(held),
+                fields("order"),
+                fields("id"),
+                jnum(seen),
+            ];
             h.door("deposit", args)
         });
         if kept_answer(&r) || err_of(&r) == Some("prof-rate") {
@@ -1568,7 +1640,9 @@ impl ProfBook {
                 moved += js_number(plan[i].get("qty"));
             }
         }
-        let Some(i) = answers.iter().position(|r| !ok_of(r)) else { return json!({ "ok": true, "moved": jnum(moved) }) };
+        let Some(i) = answers.iter().position(|r| !ok_of(r)) else {
+            return json!({ "ok": true, "moved": jnum(moved) });
+        };
         let r = &answers[i];
         let kept = r.get("kept") == Some(&Value::Bool(true));
         json!({
@@ -1614,7 +1688,9 @@ impl ProfBook {
     }
     /// recipeLaw.js `recipeOpen`.
     pub fn recipe_open(r: &RecipeView, rank: f64, spec100: Option<&Value>) -> bool {
-        !r.later && rank >= r.rank && r.spec.as_ref().is_none_or(|s| spec100.and_then(Value::as_str) == Some(s.as_str()))
+        !r.later
+            && rank >= r.rank
+            && r.spec.as_ref().is_none_or(|s| spec100.and_then(Value::as_str) == Some(s.as_str()))
     }
     fn pay(h: &mut dyn ProfHost, tag: Option<&str>) -> Value {
         match tag {
@@ -1659,12 +1735,9 @@ impl ProfBook {
                     let hh: &dyn ProfHost = h;
                     let tracks = self.state.tracks.clone();
                     let book = &*self;
-                    hh.laws().chain_plan(
-                        &inputs,
-                        &|k| book.workable(hh, k),
-                        &|p| track_view(&tracks, p),
-                        &|k| stores_room(&book.store(k)),
-                    )
+                    hh.laws().chain_plan(&inputs, &|k| book.workable(hh, k), &|p| track_view(&tracks, p), &|k| {
+                        stores_room(&book.store(k))
+                    })
                 };
                 for (id, count) in plan.unwrap_or_default() {
                     let tag = if h.has_pay_at(&id) { Some(format!("at:{id}")) } else { None };
@@ -1779,7 +1852,15 @@ impl ProfBook {
         self.kept_of(h, &Self::slot(h)).crafts.len()
     }
     /// `brew`: one of DFU's potions brewed from the Stores, kept as a craft is.
-    pub fn brew(&mut self, h: &mut dyn ProfHost, potion: &str, keys: &Value, fee: &Value, seat: &Value, pay: bool) -> Value {
+    pub fn brew(
+        &mut self,
+        h: &mut dyn ProfHost,
+        potion: &str,
+        keys: &Value,
+        fee: &Value,
+        seat: &Value,
+        pay: bool,
+    ) -> Value {
         if self.craft_busy {
             return fail("prof-busy");
         }
@@ -1829,7 +1910,21 @@ impl ProfBook {
             ("master", vec![f("character"), f("recipe"), f("master"), f("name"), f("rid"), dye, st.clone()])
         } else {
             let t = |k: &str| Value::Bool(w.get(k) == Some(&Value::Bool(true)));
-            ("craft", vec![f("character"), f("recipe"), f("clean"), f("name"), f("rid"), t("heartwood"), dye, seat, t("cracked"), st.clone()])
+            (
+                "craft",
+                vec![
+                    f("character"),
+                    f("recipe"),
+                    f("clean"),
+                    f("name"),
+                    f("rid"),
+                    t("heartwood"),
+                    dye,
+                    seat,
+                    t("cracked"),
+                    st.clone(),
+                ],
+            )
         };
         let r = self.door_ask(h, key, method, args);
         if !kept_answer(&r) && key == Self::slot(h) {
@@ -1856,7 +1951,9 @@ impl ProfBook {
                 let today = js_number(data(&r).get("day")) == h.laws().master_day_of(h.now() / 1000.0);
                 self.state.master_made = Some(self.state.master_made == Some(true) || today);
                 self.state.master_last = data(&r).clone();
-            } else if !view.as_ref().is_some_and(|v| v.counter_made) || data(&r).get("firstPaid") == Some(&Value::Bool(true)) {
+            } else if !view.as_ref().is_some_and(|v| v.counter_made)
+                || data(&r).get("firstPaid") == Some(&Value::Bool(true))
+            {
                 self.note_made(0, &f("recipe"));
             }
             let made = if brew { None } else { view.as_ref() };
@@ -1905,15 +2002,9 @@ impl ProfBook {
             if !ok_of(&paid) {
                 return Err(json!({ "ok": false, "error": "station-fee", "text": paid.get("text") }));
             }
-            let st = paid.get("st").cloned().unwrap_or(Value::Null);
-            if let Some(e) = self.ids.iter_mut().find(|e| e.0 == key) {
-                e.1.st = st;
-            }
+            self.ids[i].1.st = paid.get("st").cloned().unwrap_or(Value::Null);
         }
-        let (id, st) = {
-            let e = self.id_of(key).expect("kept id");
-            (e.id.clone(), e.st.clone())
-        };
+        let (id, st) = (self.ids[i].1.id.clone(), self.ids[i].1.st.clone());
         let (method, args) = call(&id, &st);
         let r = if once {
             if origin == Self::slot(h) {
@@ -1924,7 +2015,13 @@ impl ProfBook {
         } else {
             let k = Self::slot(h);
             let o = origin.to_string();
-            self.ask(h, &k, &mut |_, h| if o == Self::slot(h) { h.door(method, args.clone()) } else { Some(elsewhere()) })
+            self.ask(h, &k, &mut |_, h| {
+                if o == Self::slot(h) {
+                    h.door(method, args.clone())
+                } else {
+                    Some(elsewhere())
+                }
+            })
         };
         Self::station_back(h, &st, &r);
         if !kept_answer(&r) && err_of(&r) != Some("elsewhere") {
@@ -1958,14 +2055,23 @@ impl ProfBook {
         r
     }
     /// `temper`: a piece a quality step better, half its main input from the Stores.
-    pub fn temper(&mut self, h: &mut dyn ProfHost, recipe: &str, quality: &Value, provenance: &Value, pay: bool) -> Value {
+    pub fn temper(
+        &mut self,
+        h: &mut dyn ProfHost,
+        recipe: &str,
+        quality: &Value,
+        provenance: &Value,
+        pay: bool,
+    ) -> Value {
         let Some(c) = h.character() else { return fail("prof-character") };
         let origin = Self::slot(h);
         let prov = if provenance.is_null() { String::new() } else { super::ground::js_string(provenance) };
         let key = format!("temper|{origin}|{recipe}|{}|{prov}", super::ground::js_string(quality));
         self.id_for(h, &key, PROF_QUEUE_MS);
         let r0 = h.laws().recipe(recipe);
-        let cost = r0.filter(|r| r.temperable).and_then(|r| r.inputs.first().map(|i| Need { key: i.key.clone(), n: (i.n / 2.0).ceil() }));
+        let cost = r0
+            .filter(|r| r.temperable)
+            .and_then(|r| r.inputs.first().map(|i| Need { key: i.key.clone(), n: (i.n / 2.0).ceil() }));
         let ready = match cost {
             Some(c) => self.ensure_in_stores(h, Some(&[c]), true),
             None => json!({ "ok": true }),
@@ -2113,16 +2219,21 @@ impl ProfBook {
         let i = self.id_for(h, &key, f64::INFINITY);
         let id = self.ids[i].1.id.clone();
         let wk = format!("{}|{}", Self::slot(h), super::ground::js_string(region));
-        let listed = self
-            .writ_cache
-            .iter()
-            .find(|e| e.0 == wk)
-            .and_then(|e| e.1.data.get("writs").and_then(Value::as_array).and_then(|l| l.iter().find(|x| x.get("id") == Some(writ_id)).cloned()));
-        let card_ok = card.get("material").is_some_and(Value::is_string) && safe_int(card.get("qty")).is_some_and(|q| q > 0.0);
+        let listed = self.writ_cache.iter().find(|e| e.0 == wk).and_then(|e| {
+            e.1.data
+                .get("writs")
+                .and_then(Value::as_array)
+                .and_then(|l| l.iter().find(|x| x.get("id") == Some(writ_id)).cloned())
+        });
+        let card_ok =
+            card.get("material").is_some_and(Value::is_string) && safe_int(card.get("qty")).is_some_and(|q| q > 0.0);
         let asked = listed.or_else(|| card_ok.then(|| card.clone()));
         let ready = match &asked {
             Some(a) => {
-                let need = a.get("material").and_then(Value::as_str).map(|k| Need { key: k.into(), n: js_number(a.get("qty")) });
+                let need = a
+                    .get("material")
+                    .and_then(Value::as_str)
+                    .map(|k| Need { key: k.into(), n: js_number(a.get("qty")) });
                 self.ensure_in_stores(h, Some(&need.into_iter().collect::<Vec<_>>()), false)
             }
             None => json!({ "ok": true }),
@@ -2217,7 +2328,15 @@ impl ProfBook {
     // ---- a work at a station ----
 
     /// `smelt`: a work `count` times. `stay` keeps what it made in the Stores (a chain's); `pay` the payer's tag.
-    pub fn smelt(&mut self, h: &mut dyn ProfHost, recipe: &Value, count: f64, clean: bool, stay: bool, pay: Option<&str>) -> Value {
+    pub fn smelt(
+        &mut self,
+        h: &mut dyn ProfHost,
+        recipe: &Value,
+        count: f64,
+        clean: bool,
+        stay: bool,
+        pay: Option<&str>,
+    ) -> Value {
         let Some(c) = h.character() else { return fail("prof-character") };
         let owner = Self::slot(h);
         let key = format!(
@@ -2361,7 +2480,8 @@ impl ProfBook {
             why = Value::Null;
             text = None;
         }
-        let mut out = json!({ "bag": jnum(bag), "pack": jnum(pack), "stored": jnum(stored), "coming": jnum(coming), "why": why });
+        let mut out =
+            json!({ "bag": jnum(bag), "pack": jnum(pack), "stored": jnum(stored), "coming": jnum(coming), "why": why });
         if let Some(t) = text {
             out["text"] = t;
         }
@@ -2372,7 +2492,14 @@ impl ProfBook {
 
     /// `choose`: a choice at 50 or 100, asked with the choice this client sees standing. `shown_trial` what the page
     /// offered (free or paid), where it said.
-    pub fn choose(&mut self, h: &mut dyn ProfHost, profession: &str, rank: f64, spec: &Value, shown_trial: Option<bool>) -> Value {
+    pub fn choose(
+        &mut self,
+        h: &mut dyn ProfHost,
+        profession: &str,
+        rank: f64,
+        spec: &Value,
+        shown_trial: Option<bool>,
+    ) -> Value {
         let Some(c) = h.character() else { return fail("prof-character") };
         let tr = self.track(h, profession);
         let rk = num_str(rank);
@@ -2388,7 +2515,15 @@ impl ProfBook {
         );
         let i = self.id_for(h, &key, PROF_QUEUE_MS);
         let id = self.ids[i].1.id.clone();
-        let args = vec![Value::from(c), Value::from(profession.clone()), jnum(rank), spec.clone(), from, Value::from(id), Value::Bool(trial)];
+        let args = vec![
+            Value::from(c),
+            Value::from(profession.clone()),
+            jnum(rank),
+            spec.clone(),
+            from,
+            Value::from(id),
+            Value::Bool(trial),
+        ];
         let k = Self::slot(h);
         let r = self.door_ask(h, &k, "spec", args);
         if !kept_answer(&r) {
@@ -2488,7 +2623,8 @@ impl ProfBook {
             }
             return json!({ "ok": true, "data": d });
         }
-        let seat_held = carried && err_of(&r).is_some_and(|e| SEAT_REFUSALS.contains(&e)) && int_of(hv.get("tries")) > 0.0;
+        let seat_held =
+            carried && err_of(&r).is_some_and(|e| SEAT_REFUSALS.contains(&e)) && int_of(hv.get("tries")) > 0.0;
         if kept_answer(&r) || matches!(err_of(&r), Some("prof-rate" | "progress-play")) || seat_held {
             let mut kept = self.kept_of(h, key);
             if let Some(k) = kept.harvests.iter_mut().find(|x| x.get("rid") == Some(&rid)) {
@@ -2523,7 +2659,12 @@ impl ProfBook {
         }
         self.stale_ground(&f("node"));
         if err_of(&r) == Some("prof-hunt-high") {
-            let caps = self.state.caps.get("highHides").filter(|v| !v.is_null()).map_or(HIGH_HIDES_PER_DAY, |v| js_number(Some(v)));
+            let caps = self
+                .state
+                .caps
+                .get("highHides")
+                .filter(|v| !v.is_null())
+                .map_or(HIGH_HIDES_PER_DAY, |v| js_number(Some(v)));
             self.state.hunt_high = self.state.hunt_high.max(caps);
         }
         json!({ "ok": false, "error": error_or(&r, "server") })
@@ -2620,10 +2761,9 @@ pub fn stores_room(s: &Value) -> f64 {
 }
 fn track_view(tracks: &Map<String, Value>, p: &str) -> Value {
     let p = track_of(p);
-    tracks
-        .get(p)
-        .cloned()
-        .unwrap_or_else(|| json!({ "profession": p, "xp": 0, "rank": 0, "specs": { "50": null, "100": null }, "respec": null }))
+    tracks.get(p).cloned().unwrap_or_else(
+        || json!({ "profession": p, "xp": 0, "rank": 0, "specs": { "50": null, "100": null }, "respec": null }),
+    )
 }
 
 /// A craft's options (`book.craft`'s second argument).

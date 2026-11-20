@@ -274,7 +274,15 @@ pub fn ember_made() -> Vec<&'static str> {
 pub fn work_spec_ok(r: Option<&Work>, spec50: Option<&str>, spec100: Option<&str>) -> bool {
     match r.and_then(|r| r.spec.as_ref()) {
         None => true,
-        Some(s) => (if s.rank == 50.0 { spec50 } else if s.rank == 100.0 { spec100 } else { None }) == Some(s.id),
+        Some(s) => {
+            (if s.rank == 50.0 {
+                spec50
+            } else if s.rank == 100.0 {
+                spec100
+            } else {
+                None
+            }) == Some(s.id)
+        }
     }
 }
 /// `workOpen`: a mason's work asks its tier's rank; every other none.

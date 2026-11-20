@@ -487,8 +487,15 @@ pub struct Knife {
     pub rarity: f64,
     pub icon: [i64; 2],
 }
-pub const SKINNING_KNIFE: Knife =
-    Knife { template_index: 603, name: "Skinning Knife", weight: 0.5, hit_points: 50.0, price: 100.0, rarity: 10.0, icon: [207, 5] };
+pub const SKINNING_KNIFE: Knife = Knife {
+    template_index: 603,
+    name: "Skinning Knife",
+    weight: 0.5,
+    hit_points: 50.0,
+    price: 100.0,
+    rarity: 10.0,
+    icon: [207, 5],
+};
 pub const KNIFE_CHECKS: [&str; 4] = ["town", "sea", "enemies", "encumbered"];
 pub const KNIFE_REFUSALS: [(&str, &str); 4] = [
     ("town", "You cannot skin in a settlement!"),
@@ -661,8 +668,15 @@ pub struct ChopAct {
     pub swing_s: f64,
     pub creak_at: f64,
 }
-pub const CHOP_ACT: ChopAct =
-    ChopAct { ring_s: 0.9, ring_from: 3.0, ring_to: 0.5, band_novice: 0.12, band_master: 0.2, swing_s: 0.45, creak_at: 0.5 };
+pub const CHOP_ACT: ChopAct = ChopAct {
+    ring_s: 0.9,
+    ring_from: 3.0,
+    ring_to: 0.5,
+    band_novice: 0.12,
+    band_master: 0.2,
+    swing_s: 0.45,
+    creak_at: 0.5,
+};
 /// `ringBand`: 12% of the notch at Novice to 20% at Master, x the attribute band.
 pub fn ring_band(rank: f64, band: f64) -> f64 {
     (CHOP_ACT.band_novice + ((CHOP_ACT.band_master - CHOP_ACT.band_novice) * js_clamp(rank, 0.0, 100.0)) / 100.0) * band
