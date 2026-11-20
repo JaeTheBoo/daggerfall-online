@@ -17,6 +17,7 @@ pub mod chat_log;
 pub mod chat_safety;
 pub mod foe_feed;
 pub mod gate;
+pub mod gate_feed;
 pub mod gs;
 pub mod gs_hosts;
 pub mod haul_cards;
