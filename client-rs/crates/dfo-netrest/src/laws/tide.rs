@@ -115,11 +115,7 @@ pub fn tide_line(region: f64, now: Option<&str>, next: Option<&str>) -> Option<S
         .filter(|n| !n.is_empty())
         .map(|n| format!(" Next week: {}.", tide_name(n).unwrap_or("null")))
         .unwrap_or_default();
-    Some(format!(
-        "The Tide in {land} this week: {} - {first}{}{next}",
-        tide_name(now).unwrap_or("null"),
-        cs.as_str()
-    ))
+    Some(format!("The Tide in {land} this week: {} - {first}{}{next}", tide_name(now).unwrap_or("null"), cs.as_str()))
 }
 
 /// `tideLaw.js` HARVEST_KINDS: the land's gathering a Harvest raises.

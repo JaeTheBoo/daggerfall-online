@@ -3,5 +3,7 @@
 pub mod might;
 pub mod referee;
 pub mod region_clock;
+pub mod renown;
 pub mod tide;
+pub mod town_econ;
 pub mod util;

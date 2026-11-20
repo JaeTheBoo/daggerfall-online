@@ -109,14 +109,7 @@ pub fn back_turned(yaw: f64, fx: f64, fz: f64, sx: f64, sz: f64) -> bool {
     let r = ((((a * 180.0) / PI + 540.0) % 360.0) - 180.0).abs() / 45.0;
     let base = jsmath::floor(r);
     let frac = r - base;
-    let o = if frac > 0.5 {
-        base + 1.0
-    } else if frac < 0.5 {
-        base
-    } else if base % 2.0 == 0.0 {
-        base
-    } else {
-        base + 1.0
-    };
+    // a half goes to the even octant
+    let o = if frac > 0.5 || (frac == 0.5 && base % 2.0 != 0.0) { base + 1.0 } else { base };
     (if o > 4.0 { 8.0 - o } else { o }) % 5.0 > 2.0
 }

@@ -24,7 +24,7 @@ pub const REGION_TERM_HALF: f64 = 600.0;
 
 /// `regionClockLaw.js` `regionClockOk(r)`: a region's number.
 pub fn region_clock_ok(r: f64) -> bool {
-    is_safe_integer(r) && r >= 0.0 && r < REGION_CLOCK_REGIONS
+    is_safe_integer(r) && (0.0..REGION_CLOCK_REGIONS).contains(&r)
 }
 
 /// `regionClockLaw.js` `regionClockDue(resident, cursor)`: the regions a tick steps, ascending, and the cursor after.
