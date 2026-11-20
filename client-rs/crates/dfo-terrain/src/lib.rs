@@ -26,6 +26,7 @@ pub mod cyrodiil_roads;
 pub mod deep;
 pub mod deepwaters;
 pub mod dress;
+pub mod edge_wgsl;
 pub mod ether;
 pub mod far_field;
 pub mod farflora;

@@ -10,7 +10,8 @@ linear, exp and exp2 fog); the focus, the haze and the Deep Waters fog are not p
 Two chunks wait for the terrain and Enhanced Lighting programs that include them. `wet.wgsl` ports
 `src/render/wetGlsl.js` (the wet ground, puddles and ripples; `wet.rs` fills its dials). `ecotone.wgsl` ports
 `src/render/ecotoneGlsl.js` (the biome blend; `ecotone.rs` fills its dials and bindings). The classic look's
-rewrite (`classic_shadow_lane.rs`) works on WGSL text. Each has no pipeline yet, so `tests/portb_shaders.rs`
+rewrite (`classic_shadow_lane.rs`) works on WGSL text. The coast and bed chunks (`src/render/groundEdgeGlsl.js`, `src/render/waterBedGlsl.js`) are built in dfo-terrain
+`edge_wgsl.rs` from that crate's own tables; `dfo-terrain/tests/portd_edge_wgsl.rs` validates them after `road_edge.wgsl`. Each has no pipeline yet, so `tests/portb_shaders.rs`
 parses and validates it with naga.
 
 Every world texture carries a mip chain (made on the CPU as GL's generateMipmap makes it) and is sampled
