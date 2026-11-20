@@ -52,3 +52,5 @@ pub mod proof_book;
 pub mod law_book;
 // craftBook.js (the page's half)
 pub mod craft_book;
+// charHome.js (the page's half)
+pub mod char_home;
