@@ -1,0 +1,51 @@
+//! The item rules the client shows and predicts with, ported from the JS that the servers also run:
+//! templates (`src/systems/item/itemTemplates.js`), materials and armour (`src/systems/armorMaterials.js`,
+//! `src/characters/weapons.js`), worth and condition, stacks and weights (`src/systems/inventory.js`), equipping
+//! (`src/systems/equip.js`), the card's words (`src/systems/item/itemInfo.js`), the piece book's print
+//! (`src/net/realm/pieceBook.js`) and the loot list's bounds.
+//!
+//! The server decides: these rules only show an item and predict what the server will answer. `conformance/
+//! items.fixture.mjs` runs the JS over every template and a few thousand items; `tests/conformance.rs` holds this
+//! port to every answer.
+
+pub mod armor;
+pub mod equip;
+pub mod info;
+pub mod inventory;
+pub mod item;
+pub mod js;
+pub mod loot;
+pub mod piece;
+pub mod powers;
+pub mod rri;
+pub mod templates;
+pub mod value;
+pub mod weapons;
+
+pub use item::Item;
+pub use rri::Rri;
+pub use templates::{Template, TemplateBook};
+
+/// The rules with the client's state they read: the template book and the mod's switches.
+#[derive(Clone, Debug)]
+pub struct ItemRules {
+    pub book: TemplateBook,
+    /// Roleplay & Realism: Items' switches, read live; the patches to the classic rows are laid at construction.
+    pub rri: Rri,
+}
+
+impl ItemRules {
+    /// The rules as the client boots: the embedded book, the mod's patches laid where it is on.
+    pub fn new(rri: Rri) -> Self {
+        ItemRules {
+            book: TemplateBook::embedded(rri.enabled),
+            rri,
+        }
+    }
+}
+
+impl Default for ItemRules {
+    fn default() -> Self {
+        Self::new(Rri::default())
+    }
+}

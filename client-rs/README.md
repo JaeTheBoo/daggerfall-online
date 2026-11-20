@@ -16,3 +16,7 @@ The server decides, the client displays: this client sends intents and shows the
     cd client-rs
     node conformance/run-all.mjs   # writes conformance/fixtures from the JS
     cargo test
+- `crates/dfo-items`: the item rules the client shows and predicts with (templates, materials, worth, stacks,
+  weights, equip slots, the card's words, the powers' lines, the piece book's print), held to the JS by
+  `conformance/items.fixture.mjs`. `data/templates.json` and `data/powers.json` are that fixture's
+  `templates.json` and `powers.json`: after the JS changes them, copy them over (a test fails until they match).

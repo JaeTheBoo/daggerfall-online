@@ -1,0 +1,296 @@
+//! The few JavaScript semantics the item rules lean on, so a port reads the same numbers and strings the JS does:
+//! truthiness, strict equality, `Math.round`, `ToInt32`, `Number.prototype.toString`, `toFixed`, `JSON.stringify`
+//! and the claim book's `keyOf` hash (`src/net/realm/claimBook.js`).
+
+use serde_json::{Map, Value};
+
+/// JS truthiness of a value, `undefined` (absent) being false.
+pub fn truthy(v: Option<&Value>) -> bool {
+    match v {
+        None | Some(Value::Null) => false,
+        Some(Value::Bool(b)) => *b,
+        Some(Value::Number(n)) => n.as_f64().is_some_and(|x| x != 0.0 && !x.is_nan()),
+        Some(Value::String(s)) => !s.is_empty(),
+        Some(Value::Array(_)) | Some(Value::Object(_)) => true,
+    }
+}
+
+/// JS `===` between two read fields, `None` being `undefined`. Arrays and objects are distinct references, so never
+/// equal: two items read off the wire never share one.
+pub fn strict_eq(a: Option<&Value>, b: Option<&Value>) -> bool {
+    match (a, b) {
+        (None, None) => true,
+        (Some(Value::Null), Some(Value::Null)) => true,
+        (Some(Value::Bool(x)), Some(Value::Bool(y))) => x == y,
+        (Some(Value::Number(x)), Some(Value::Number(y))) => x.as_f64() == y.as_f64(),
+        (Some(Value::String(x)), Some(Value::String(y))) => x == y,
+        _ => false,
+    }
+}
+
+/// JS `v ?? d`: the value unless it is `undefined` or `null`.
+pub fn nullish_or<'a>(v: Option<&'a Value>, d: &'a Value) -> &'a Value {
+    match v {
+        None | Some(Value::Null) => d,
+        Some(x) => x,
+    }
+}
+
+/// `Math.round`: the nearest integer, a half rounded up (toward +Infinity).
+pub fn round(x: f64) -> f64 {
+    let f = x.floor();
+    if x - f >= 0.5 {
+        f + 1.0
+    } else {
+        f
+    }
+}
+
+/// `ToInt32`: what `|`, `&`, `>>` and `<<` read a number as.
+pub fn to_int32(x: f64) -> i32 {
+    if !x.is_finite() {
+        return 0;
+    }
+    let m = x.trunc().rem_euclid(4_294_967_296.0);
+    m as u32 as i32
+}
+
+/// `ToUint32`, what `>>>` reads.
+pub fn to_uint32(x: f64) -> u32 {
+    to_int32(x) as u32
+}
+
+/// A number as a whole array index, if it is one (`-0` reads as `0`, as a property key does).
+pub fn index_of(x: f64) -> Option<i64> {
+    (x.is_finite() && x.fract() == 0.0 && x.abs() < 9_007_199_254_740_992.0).then_some(x as i64)
+}
+
+/// The shortest digits that read back as `x` (positive, finite, non-zero) and the power of ten of the first.
+fn digits(x: f64) -> (String, i32) {
+    let s = format!("{:e}", x);
+    let (mant, exp) = s.split_once('e').unwrap_or((s.as_str(), "0"));
+    (mant.replace('.', ""), exp.parse().unwrap_or(0))
+}
+
+/// `Number.prototype.toString()` / `String(x)`.
+pub fn number_to_string(x: f64) -> String {
+    if x.is_nan() {
+        return "NaN".into();
+    }
+    if x == 0.0 {
+        return "0".into();
+    }
+    if x.is_infinite() {
+        return if x > 0.0 { "Infinity" } else { "-Infinity" }.into();
+    }
+    let sign = if x < 0.0 { "-" } else { "" };
+    let (d, e) = digits(x.abs());
+    let k = d.len() as i32;
+    let n = e + 1;
+    let body = if k <= n && n <= 21 {
+        format!("{d}{}", "0".repeat((n - k) as usize))
+    } else if 0 < n && n <= 21 {
+        format!("{}.{}", &d[..n as usize], &d[n as usize..])
+    } else if -6 < n && n <= 0 {
+        format!("0.{}{d}", "0".repeat((-n) as usize))
+    } else {
+        let exp = n - 1;
+        let mant = if k == 1 {
+            d.clone()
+        } else {
+            format!("{}.{}", &d[..1], &d[1..])
+        };
+        format!("{mant}e{}{}", if exp >= 0 { "+" } else { "-" }, exp.abs())
+    };
+    format!("{sign}{body}")
+}
+
+/// `Number.prototype.toFixed(f)`: an exact half rounds away from zero, where Rust's formatter rounds it to even.
+pub fn to_fixed(x: f64, f: usize) -> String {
+    if x.is_nan() {
+        return "NaN".into();
+    }
+    if x.abs() >= 1e21 {
+        return number_to_string(x);
+    }
+    let x = if x == 0.0 { 0.0 } else { x };
+    let exact = format!("{:.*}", f + 40, x.abs());
+    let tail = &exact[exact.len() - 40..];
+    let tie = tail.starts_with('5') && tail[1..].bytes().all(|b| b == b'0');
+    let s = if tie {
+        let scale = 10f64.powi(f as i32);
+        format!("{:.*}", f, ((x.abs() * scale).trunc() + 1.0) / scale)
+    } else {
+        format!("{:.*}", f, x.abs())
+    };
+    if x < 0.0 {
+        format!("-{s}")
+    } else {
+        s
+    }
+}
+
+/// `String(v)` for a JSON value.
+pub fn value_to_string(v: &Value) -> String {
+    match v {
+        Value::Null => "null".into(),
+        Value::Bool(b) => b.to_string(),
+        Value::Number(n) => number_to_string(n.as_f64().unwrap_or(f64::NAN)),
+        Value::String(s) => s.clone(),
+        Value::Array(a) => a
+            .iter()
+            .map(|e| {
+                if e.is_null() {
+                    String::new()
+                } else {
+                    value_to_string(e)
+                }
+            })
+            .collect::<Vec<_>>()
+            .join(","),
+        Value::Object(_) => "[object Object]".into(),
+    }
+}
+
+fn quote(s: &str, out: &mut String) {
+    out.push('"');
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\u{8}' => out.push_str("\\b"),
+            '\u{c}' => out.push_str("\\f"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+}
+
+/// Whether a key is an array index, which a JS object lists first, ascending.
+fn array_index(k: &str) -> Option<u32> {
+    if k == "0" {
+        return Some(0);
+    }
+    if k.starts_with('0') || k.is_empty() || !k.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    k.parse::<u32>().ok().filter(|&i| i != u32::MAX)
+}
+
+/// The keys of an object in the order a JS object holds them: array indices ascending, then the rest as written.
+pub fn js_key_order(m: &Map<String, Value>) -> Vec<&String> {
+    let mut idx: Vec<(&String, u32)> = m
+        .keys()
+        .filter_map(|k| array_index(k).map(|i| (k, i)))
+        .collect();
+    idx.sort_by_key(|&(_, i)| i);
+    let mut keys: Vec<&String> = idx.into_iter().map(|(k, _)| k).collect();
+    keys.extend(m.keys().filter(|k| array_index(k).is_none()));
+    keys
+}
+
+fn write(v: &Value, out: &mut String) {
+    match v {
+        Value::Null => out.push_str("null"),
+        Value::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
+        Value::Number(n) => {
+            let x = n.as_f64().unwrap_or(f64::NAN);
+            out.push_str(&if x.is_finite() {
+                number_to_string(x)
+            } else {
+                "null".into()
+            });
+        }
+        Value::String(s) => quote(s, out),
+        Value::Array(a) => {
+            out.push('[');
+            for (i, e) in a.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                write(e, out);
+            }
+            out.push(']');
+        }
+        Value::Object(m) => {
+            out.push('{');
+            for (i, k) in js_key_order(m).into_iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                quote(k, out);
+                out.push(':');
+                write(&m[k], out);
+            }
+            out.push('}');
+        }
+    }
+}
+
+/// `JSON.stringify(v)`.
+pub fn stringify(v: &Value) -> String {
+    let mut out = String::new();
+    write(v, &mut out);
+    out
+}
+
+/// A number as a JSON value, a whole one written whole.
+pub fn number(x: f64) -> Value {
+    match index_of(x) {
+        Some(i) if !(x == 0.0 && x.is_sign_negative()) => Value::from(i),
+        _ => serde_json::Number::from_f64(x).map_or(Value::Null, Value::Number),
+    }
+}
+
+fn base36(mut n: u64) -> String {
+    if n == 0 {
+        return "0".into();
+    }
+    let mut d = Vec::new();
+    while n > 0 {
+        d.push(b"0123456789abcdefghijklmnopqrstuvwxyz"[(n % 36) as usize]);
+        n /= 36;
+    }
+    d.reverse();
+    String::from_utf8(d).unwrap_or_default()
+}
+
+/// `keyOf(kind, key)` (`src/net/realm/claimBook.js`): a 53-bit hash of the two, in base 36, over UTF-16 code units.
+pub fn key_of(kind: &str, key: &str) -> String {
+    let text = format!("{kind}\n{key}");
+    let mut a: i32 = 0xdeadbeef_u32 as i32;
+    let mut b: i32 = 0x41c6ce57;
+    for ch in text.encode_utf16() {
+        a = (a ^ ch as i32).wrapping_mul(2654435761_u32 as i32);
+        b = (b ^ ch as i32).wrapping_mul(1597334677);
+    }
+    let ua = |x: i32| x as u32;
+    a = (a ^ (ua(a) >> 16) as i32).wrapping_mul(2246822507_u32 as i32)
+        ^ (b ^ (ua(b) >> 13) as i32).wrapping_mul(3266489909_u32 as i32);
+    b = (b ^ (ua(b) >> 16) as i32).wrapping_mul(2246822507_u32 as i32)
+        ^ (a ^ (ua(a) >> 13) as i32).wrapping_mul(3266489909_u32 as i32);
+    base36(4_294_967_296 * (2_097_151 & b as i64) as u64 + ua(a) as u64)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn numbers_print_as_js() {
+        assert_eq!(number_to_string(1e21), "1e+21");
+        assert_eq!(number_to_string(1.5e-7), "1.5e-7");
+        assert_eq!(number_to_string(123.456), "123.456");
+        assert_eq!(number_to_string(-0.0), "0");
+        assert_eq!(to_fixed(0.125, 2), "0.13");
+        assert_eq!(to_fixed(-0.125, 2), "-0.13");
+        assert_eq!(to_fixed(1.005, 2), "1.00");
+        assert_eq!(round(-2.5), -2.0);
+        assert_eq!(round(0.49999999999999994), 0.0);
+        assert_eq!(to_int32(4_294_967_297.0), 1);
+    }
+}
