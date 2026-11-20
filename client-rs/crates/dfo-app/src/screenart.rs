@@ -14,7 +14,7 @@ use dfo_assets::palette::DfPalette;
 use dfo_assets::texture::{tex_name, TextureFile};
 use dfo_intent::{Look, Player};
 use dfo_render::{wgpu, Gpu, SceneData};
-use dfo_scene::build::read_arena2;
+pub use dfo_scene::build::read_arena2;
 use dfo_ui::automap::{
     build_exterior_layout, rasterize_plan, view_layout, AutomapArt, LayoutBlock, PlanTri, PlanView, ViewMode,
     CLASSIC_COLOURS,
