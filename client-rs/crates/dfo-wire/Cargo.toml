@@ -8,3 +8,9 @@ description = "The frames the game client speaks: relay (src/net/wire.js), game 
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true
+url = "2"
+
+# Floats parsed exactly as JS parses them (serde_json's default may miss by one unit in the last place). Appended as
+# its own table so the lines above stay as they are; Cargo merges it into the serde_json above.
+[target.'cfg(all())'.dependencies]
+serde_json = { version = "1", features = ["float_roundtrip"] }

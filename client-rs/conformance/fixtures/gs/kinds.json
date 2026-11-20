@@ -1,0 +1,487 @@
+{
+ "kinds": [
+  {
+   "t": "hello",
+   "dir": "up",
+   "sent": "src/scenes/gsShadowHost.js:267",
+   "read": "game-server/src/gameServer.js:217",
+   "reader": "tok and room strings (gameServer.js); stats readStats, sheet readGsSheet",
+   "game_reached": true
+  },
+  {
+   "t": "in",
+   "dir": "up",
+   "sent": "src/scenes/gsShadowHost.js:411",
+   "read": "game-server/src/seats.js:432",
+   "reader": "readInputBatch",
+   "game_reached": true
+  },
+  {
+   "t": "act",
+   "dir": "up",
+   "sent": "src/scenes/gsShadowHost.js:208",
+   "read": "game-server/src/seats.js:274",
+   "reader": "a list of at most ACT_RECORDS_MAX door and platform records",
+   "game_reached": true
+  },
+  {
+   "t": "id",
+   "dir": "up",
+   "sent": "src/scenes/gsShadowHost.js:379",
+   "read": "game-server/src/seats.js:283",
+   "reader": "whoIdOf",
+   "game_reached": true
+  },
+  {
+   "t": "staff",
+   "dir": "up",
+   "sent": "src/scenes/gsShadowHost.js:192",
+   "read": "game-server/src/seats.js:398",
+   "reader": "readGsStaff",
+   "game_reached": true
+  },
+  {
+   "t": "pick",
+   "dir": "up",
+   "sent": "src/net/gsWire.js:1163",
+   "read": "game-server/src/seats.js:278",
+   "reader": "readGsPick (built by pickFrameOf)",
+   "game_reached": true
+  },
+  {
+   "t": "hit",
+   "dir": "up",
+   "sent": "src/scenes/gsFoesHost.js:76",
+   "read": "game-server/src/seats.js:288",
+   "reader": "readGsHit (also gsBlowHost.js:102, gsToldHost.js:73, gsLedHost.js:234)",
+   "game_reached": true
+  },
+  {
+   "t": "ally",
+   "dir": "up",
+   "sent": "src/scenes/gsFoesHost.js:68",
+   "read": "game-server/src/seats.js:294",
+   "reader": "readGsAllyBlow (also gsFoeCasts.js:43, gsToldHost.js:67)",
+   "game_reached": true
+  },
+  {
+   "t": "fcast",
+   "dir": "up",
+   "sent": "src/scenes/gsFoeCasts.js:73",
+   "read": "game-server/src/seats.js:300",
+   "reader": "readGsFoeCast",
+   "game_reached": true
+  },
+  {
+   "t": "charge",
+   "dir": "up",
+   "sent": "src/scenes/gsToldHost.js:57",
+   "read": "game-server/src/seats.js:306",
+   "reader": "readGsCharge",
+   "game_reached": true
+  },
+  {
+   "t": "cast",
+   "dir": "up",
+   "sent": "src/scenes/gsMagicHost.js:115",
+   "read": "game-server/src/seats.js:312",
+   "reader": "readGsCast",
+   "game_reached": true
+  },
+  {
+   "t": "gift",
+   "dir": "up",
+   "sent": "src/scenes/gsMagicHost.js:151",
+   "read": "game-server/src/seats.js:318",
+   "reader": "readGsGift",
+   "game_reached": true
+  },
+  {
+   "t": "reflect",
+   "dir": "up",
+   "sent": "src/scenes/gsMagicHost.js:214",
+   "read": "game-server/src/seats.js:324",
+   "reader": "readGsReflect",
+   "game_reached": true
+  },
+  {
+   "t": "shot",
+   "dir": "up",
+   "sent": "src/scenes/gsShots.js:68",
+   "read": "game-server/src/seats.js:330",
+   "reader": "readGsShot (built by gsShotOf)",
+   "game_reached": true
+  },
+  {
+   "t": "rest",
+   "dir": "up",
+   "sent": "src/scenes/gsFoesHost.js:172",
+   "read": "game-server/src/seats.js:336",
+   "reader": "readGsRest (roomEncounters.js readRestAsk)",
+   "game_reached": true
+  },
+  {
+   "t": "stand",
+   "dir": "up",
+   "sent": "src/scenes/gsLedHost.js:218",
+   "read": "game-server/src/seats.js:342",
+   "reader": "readGsStand; `gr`/`gi` read by standGrant.js readStandGrant, a bad grant is ignored",
+   "game_reached": true
+  },
+  {
+   "t": "led",
+   "dir": "up",
+   "sent": "src/scenes/gsLedHost.js:518",
+   "read": "game-server/src/seats.js:351",
+   "reader": "readGsLed (also gsToldHost.js:71)",
+   "game_reached": true
+  },
+  {
+   "t": "gone",
+   "dir": "up",
+   "sent": "src/scenes/gsLedHost.js:491",
+   "read": "game-server/src/seats.js:357",
+   "reader": "readGsGone",
+   "game_reached": true
+  },
+  {
+   "t": "fate",
+   "dir": "up",
+   "sent": "src/scenes/gsLedHost.js:187",
+   "read": "game-server/src/seats.js:363",
+   "reader": "readGsFate",
+   "game_reached": true
+  },
+  {
+   "t": "named",
+   "dir": "up",
+   "sent": "src/scenes/gsLedHost.js:514",
+   "read": "game-server/src/seats.js:369",
+   "reader": "readGsNamed",
+   "game_reached": true
+  },
+  {
+   "t": "swing",
+   "dir": "up",
+   "sent": "src/scenes/gsMaulHost.js:50",
+   "read": "game-server/src/seats.js:375",
+   "reader": "readGsSwing",
+   "game_reached": true
+  },
+  {
+   "t": "sneak",
+   "dir": "up",
+   "sent": "src/scenes/gsFoesHost.js:126",
+   "read": "game-server/src/seats.js:381",
+   "reader": "no fields",
+   "game_reached": true
+  },
+  {
+   "t": "deed",
+   "dir": "up",
+   "sent": "src/systems/deedDoor.js:67",
+   "read": "game-server/src/seats.js:386",
+   "reader": "gsDeedLaw.js readGsDeed (bs: gsBashLaw.js readGsBash)",
+   "game_reached": true
+  },
+  {
+   "t": "claim",
+   "dir": "up",
+   "sent": "src/scenes/gsBodyHost.js:109",
+   "read": "game-server/src/seats.js:391",
+   "reader": "readGsClaim; `w` beyond `k` and `bq` is roomLoot.js validRoomWord",
+   "game_reached": true
+  },
+  {
+   "t": "pull",
+   "dir": "up",
+   "sent": "src/scenes/gsStaffPull.js:16",
+   "read": "game-server/src/seats.js:404",
+   "reader": "readGsPull",
+   "game_reached": true
+  },
+  {
+   "t": "mark",
+   "dir": "up",
+   "sent": "src/scenes/gsMarkTell.js:24",
+   "read": "game-server/src/seats.js:411",
+   "reader": "no fields",
+   "game_reached": true
+  },
+  {
+   "t": "vit",
+   "dir": "up",
+   "sent": "src/scenes/gsVitalsHost.js:143",
+   "read": "game-server/src/seats.js:412",
+   "reader": "readGsVit",
+   "game_reached": true
+  },
+  {
+   "t": "wear",
+   "dir": "up",
+   "sent": "src/scenes/gsWearHost.js:70",
+   "read": "game-server/src/seats.js:418",
+   "reader": "gsWear.js readGsWear",
+   "game_reached": true
+  },
+  {
+   "t": "gfx",
+   "dir": "up",
+   "sent": "src/scenes/gsFileCheck.js:51",
+   "read": "game-server/src/seats.js:424",
+   "reader": "readGsFilesDiffer",
+   "game_reached": true
+  },
+  {
+   "t": "trip",
+   "dir": "up",
+   "sent": "src/scenes/gsTripTell.js:59",
+   "read": "game-server/src/seats.js:273",
+   "reader": "gsTripLaw.js readGsTrip",
+   "game_reached": true
+  },
+  {
+   "t": "renown",
+   "dir": "up",
+   "sent": "src/net/gsRenownUp.js:24",
+   "read": "game-server/src/gameServer.js:210",
+   "reader": "seatRenown.js renownHearer: text starts RENOWN_HEAD, at most RENOWN_FRAME_MAX, order signed by the account service",
+   "game_reached": true
+  },
+  {
+   "t": "rt",
+   "dir": "up",
+   "sent": "src/net/combatFeel.js:348",
+   "read": "game-server/src/gameServer.js:207",
+   "reader": "seatFeel.js roundTripAnswer: text exactly {\"t\":\"rt\",\"n\":N}, N <= 65535",
+   "game_reached": true
+  },
+  {
+   "t": "welcome",
+   "dir": "down",
+   "sent": "game-server/src/seats.js:167",
+   "read": "src/scenes/gsShadowHost.js:274",
+   "reader": "read field by field",
+   "game_reached": true
+  },
+  {
+   "t": "files",
+   "dir": "down",
+   "sent": "game-server/src/seats.js:181",
+   "read": "src/scenes/gsShadowHost.js:313",
+   "reader": "readGsFiles (gsFileCheck.js)",
+   "game_reached": true
+  },
+  {
+   "t": "id",
+   "dir": "down",
+   "sent": "game-server/src/seats.js:215",
+   "read": "src/scenes/gsShadowHost.js:326",
+   "reader": "read field by field",
+   "game_reached": true
+  },
+  {
+   "t": "flag",
+   "dir": "down",
+   "sent": "game-server/src/seats.js:109",
+   "read": "src/scenes/gsShadowHost.js:323",
+   "reader": "logged only",
+   "game_reached": true
+  },
+  {
+   "t": "fix",
+   "dir": "down",
+   "sent": "game-server/src/shadow.js:262",
+   "read": "src/scenes/gsShadowHost.js:330",
+   "reader": "readFix",
+   "game_reached": true
+  },
+  {
+   "t": "state",
+   "dir": "down",
+   "sent": "game-server/src/shadow.js:219",
+   "read": "src/scenes/gsShadowHost.js:331",
+   "reader": "door records, applied by the level's ActionSystem",
+   "game_reached": true
+  },
+  {
+   "t": "foes",
+   "dir": "down",
+   "sent": "game-server/src/rooms.js:134",
+   "read": "src/scenes/gsShadowHost.js:299",
+   "reader": "`data` is the relay wire's foes frame (src/net/wire.js), modelled by the relay crate",
+   "game_reached": true
+  },
+  {
+   "t": "stood",
+   "dir": "down",
+   "sent": "game-server/src/foes.js:829",
+   "read": "src/scenes/gsShadowHost.js:304",
+   "reader": "gsLedHost.js stood",
+   "game_reached": true
+  },
+  {
+   "t": "loot",
+   "dir": "down",
+   "sent": "game-server/src/loot.js:107",
+   "read": "src/scenes/gsShadowHost.js:305",
+   "reader": "readGsLoot; pieces are loot.js validLootList's",
+   "game_reached": true
+  },
+  {
+   "t": "blow",
+   "dir": "down",
+   "sent": "game-server/src/foes.js:596",
+   "read": "src/scenes/gsShadowHost.js:309",
+   "reader": "readGsBlow (also shots.js:347, spells.js:534, seatOut.js:30)",
+   "game_reached": true
+  },
+  {
+   "t": "maul",
+   "dir": "down",
+   "sent": "game-server/src/heldBlows.js:85",
+   "read": "src/scenes/gsShadowHost.js:310",
+   "reader": "readGsMaul (also allyHunt.js:113)",
+   "game_reached": true
+  },
+  {
+   "t": "fu",
+   "dir": "down",
+   "sent": "game-server/src/seatPowers.js:32",
+   "read": "src/scenes/gsShadowHost.js:312",
+   "reader": "readGsFollowUp",
+   "game_reached": true
+  },
+  {
+   "t": "harm",
+   "dir": "down",
+   "sent": "game-server/src/foes.js:512",
+   "read": "src/scenes/gsShadowHost.js:314",
+   "reader": "readGsHarm (also shots.js:605, spells.js:530/776/791)",
+   "game_reached": true
+  },
+  {
+   "t": "vit",
+   "dir": "down",
+   "sent": "game-server/src/seatVitals.js:763",
+   "read": "src/scenes/gsShadowHost.js:315",
+   "reader": "readGsVitDown (also seatVitals.js:512/580/1320)",
+   "game_reached": true
+  },
+  {
+   "t": "gain",
+   "dir": "down",
+   "sent": "game-server/src/spells.js:571",
+   "read": "src/scenes/gsShadowHost.js:316",
+   "reader": "readGsGain (also judgedGifts.js:91)",
+   "game_reached": true
+  },
+  {
+   "t": "fx",
+   "dir": "down",
+   "sent": "game-server/src/seatMagic.js:433",
+   "read": "src/scenes/gsShadowHost.js:317",
+   "reader": "readGsFx",
+   "game_reached": true
+  },
+  {
+   "t": "spell",
+   "dir": "down",
+   "sent": "game-server/src/spells.js:240",
+   "read": "src/scenes/gsShadowHost.js:318",
+   "reader": "readGsSpell (also seatOut.js:39)",
+   "game_reached": true
+  },
+  {
+   "t": "calm",
+   "dir": "down",
+   "sent": "game-server/src/seatSenses.js:66",
+   "read": "src/scenes/gsShadowHost.js:319",
+   "reader": "readGsCalm",
+   "game_reached": true
+  },
+  {
+   "t": "worn",
+   "dir": "down",
+   "sent": "game-server/src/seatWear.js:110",
+   "read": "src/scenes/gsShadowHost.js:320",
+   "reader": "gsWear.js readGsWorn",
+   "game_reached": true
+  },
+  {
+   "t": "kit",
+   "dir": "down",
+   "sent": "game-server/src/seatWear.js:165",
+   "read": "src/scenes/gsShadowHost.js:321",
+   "reader": "gsWear.js readGsKit; rows are wire.js validLookItem's",
+   "game_reached": true
+  },
+  {
+   "t": "deed",
+   "dir": "down",
+   "sent": "game-server/src/seatDeeds.js:133",
+   "read": "src/scenes/gsShadowHost.js:322",
+   "reader": "by k: pp readGsDeedAnswer, tg readGsTongueAnswer, bs readGsBashAnswer (seatDeeds.js:159, seatBash.js:31)",
+   "game_reached": true
+  },
+  {
+   "t": "stats",
+   "dir": "down",
+   "sent": "game-server/src/seatUnread.js:65",
+   "read": "src/scenes/gsShadowHost.js:325",
+   "reader": "read field by field",
+   "game_reached": true
+  },
+  {
+   "t": "rt",
+   "dir": "down",
+   "sent": "game-server/src/seatFeel.js:163",
+   "read": "src/net/combatFeel.js:330",
+   "reader": "the round trip's answer",
+   "game_reached": true
+  }
+ ],
+ "close": {
+  "CLOSE_BAD_HELLO": 4001,
+  "CLOSE_BAD_FRAME": 4002,
+  "CLOSE_BAD_ROOM": 4003,
+  "CLOSE_NO_WALLS": 4004,
+  "CLOSE_OLD_PAGE": 4005,
+  "CLOSE_REPLACED": 4100,
+  "CLOSE_FAULT": 1011,
+  "CLOSE_ROOM_FAILED": 1012,
+  "CLOSE_LEAVING": 1000
+ },
+ "close_reasons": {
+  "OLD_PAGE_WORD": "this game is out of date: a new version is loading"
+ },
+ "server_to_server": {
+  "src/net/gsGrantLaw.js": "grants the game server signs for the relay",
+  "src/net/gsStoreLaw.js": "the game server's requests to the store door",
+  "src/net/gsEvLaw.js": "events for the characters' homes, /v1/gs/ev on the relay",
+  "src/net/gsKinLaw.js": "/v1/gs/kin, the game server asks the relay",
+  "src/net/gsRecLaw.js": "a signed record read between the servers",
+  "src/net/gsChaptersLaw.js": "/v1/gs/chapters",
+  "src/net/gsMetricsLaw.js": "/v1/gs/metrics",
+  "src/net/gsPass.js": "sealed by the relay, opened by the game server; the client only carries it (hello `pass`, `id` `pass`) and reads its expiry"
+ },
+ "client_decides": {
+  "up:hit": "dmg of a told blow (wy: a spell round, a mate, another foe, the world, a power): gsToldHost.js:73",
+  "up:vit": "health, magicka and fatigue, the potions drunk, and the damage door's claims (a guard's points kept off, an evasion, a death save): gsVitalsHost.js:143",
+  "up:stand": "what stands and where, its marks, level (lv) and a mini boss's health (hp): gsLedHost.js:218",
+  "up:led": "where the led foes stand: gsLedHost.js:518, gsToldHost.js:71",
+  "up:swing": "that a led foe's blow came due, and at whom: gsMaulHost.js:50",
+  "up:fate": "a held revenant rose or knelt, and its rank: gsLedHost.js:187",
+  "up:named": "a held foe took a revenant's name: gsLedHost.js:514",
+  "up:gone": "the page took down its led foe: gsLedHost.js:491",
+  "up:fcast": "a held foe's spell, whom its area met (on), a reflection (rf) or an absorption (ab) on this player: gsFoeCasts.js:73",
+  "up:reflect": "this player's Spell Reflection turned a foe's spell back: gsMagicHost.js:214",
+  "up:cast": "on: the held foes a missile reached where the server has no ground: gsMagicHost.js:115",
+  "up:shot": "on: the held foe a shaft met where the server has no ground; dr the draw time (held to the server's clock): gsShots.js:68",
+  "up:gift": "as: the mates a release reached: gsMagicHost.js:151",
+  "up:pick": "sn: the picks that snapped, and that the lock opened at all: gsWire.js:1163 via lockpickHost.js",
+  "up:deed": "dr: a front door's lock opened and its snaps; bs: o (door stood open) and lv (the page's lock): deedDoor.js:67, doorBash.js",
+  "up:in": "free: the page says it moved in a way the server does not model, which the server then holds only to a speed and the walls: gsShadowHost.js:411",
+  "up:hello": "stats and sheet claims (held to the record where the server has one, and only ever weaker): gsShadowHost.js:267"
+ }
+}

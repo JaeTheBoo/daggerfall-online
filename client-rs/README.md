@@ -16,3 +16,10 @@ The server decides, the client displays: this client sends intents and shows the
     cd client-rs
     node conformance/run-all.mjs   # writes conformance/fixtures from the JS
     cargo test
+
+## The game server's wire (`dfo_wire::gs`)
+
+`conformance/gs.fixture.mjs` writes `fixtures/gs/`: `kinds.json` lists every frame kind between the client and the
+game server (direction, sender and reader with file:line, whether the game reaches the sender, the closes, and the
+frames where the page tells an outcome), and `cases.json` holds the JS samples and their mutants with the JS's verdict
+on each. `cargo test --test gs` holds the Rust readers to every verdict.

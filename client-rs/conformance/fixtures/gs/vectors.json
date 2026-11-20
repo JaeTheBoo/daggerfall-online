@@ -1,0 +1,720 @@
+{
+ "door_roll": [
+  {
+   "seed": 0,
+   "code": 1,
+   "roll": 0.23765396769158542
+  },
+  {
+   "seed": 0,
+   "code": 2,
+   "roll": 0.10578142385929823
+  },
+  {
+   "seed": 0,
+   "code": 5,
+   "roll": 0.8564536937046796
+  },
+  {
+   "seed": 0,
+   "code": 6,
+   "roll": 0.471620294963941
+  },
+  {
+   "seed": 0,
+   "code": 7,
+   "roll": 0.8444892701227218
+  },
+  {
+   "seed": 0,
+   "code": 8,
+   "roll": 0.39764197636395693
+  },
+  {
+   "seed": 0,
+   "code": 9,
+   "roll": 0.12224655947647989
+  },
+  {
+   "seed": 1,
+   "code": 1,
+   "roll": 0.07318899407982826
+  },
+  {
+   "seed": 1,
+   "code": 2,
+   "roll": 0.16242609662003815
+  },
+  {
+   "seed": 1,
+   "code": 5,
+   "roll": 0.8023304811213166
+  },
+  {
+   "seed": 1,
+   "code": 6,
+   "roll": 0.2887377990409732
+  },
+  {
+   "seed": 1,
+   "code": 7,
+   "roll": 0.3545386418700218
+  },
+  {
+   "seed": 1,
+   "code": 8,
+   "roll": 0.4314488866366446
+  },
+  {
+   "seed": 1,
+   "code": 9,
+   "roll": 0.7286726327147335
+  },
+  {
+   "seed": 2147483647,
+   "code": 1,
+   "roll": 0.11437611980363727
+  },
+  {
+   "seed": 2147483647,
+   "code": 2,
+   "roll": 0.8111676508560777
+  },
+  {
+   "seed": 2147483647,
+   "code": 5,
+   "roll": 0.9046827182173729
+  },
+  {
+   "seed": 2147483647,
+   "code": 6,
+   "roll": 0.2094784693326801
+  },
+  {
+   "seed": 2147483647,
+   "code": 7,
+   "roll": 0.8960239309817553
+  },
+  {
+   "seed": 2147483647,
+   "code": 8,
+   "roll": 0.49895708821713924
+  },
+  {
+   "seed": 2147483647,
+   "code": 9,
+   "roll": 0.30812897183932364
+  },
+  {
+   "seed": 4294967295,
+   "code": 1,
+   "roll": 0.7806247533299029
+  },
+  {
+   "seed": 4294967295,
+   "code": 2,
+   "roll": 0.8927426473237574
+  },
+  {
+   "seed": 4294967295,
+   "code": 5,
+   "roll": 0.5460136127658188
+  },
+  {
+   "seed": 4294967295,
+   "code": 6,
+   "roll": 0.9439351293258369
+  },
+  {
+   "seed": 4294967295,
+   "code": 7,
+   "roll": 0.16755476803518832
+  },
+  {
+   "seed": 4294967295,
+   "code": 8,
+   "roll": 0.9295483755413443
+  },
+  {
+   "seed": 4294967295,
+   "code": 9,
+   "roll": 0.0509793758392334
+  },
+  {
+   "seed": 123456789,
+   "code": 1,
+   "roll": 0.6039442720357329
+  },
+  {
+   "seed": 123456789,
+   "code": 2,
+   "roll": 0.5656823948957026
+  },
+  {
+   "seed": 123456789,
+   "code": 5,
+   "roll": 0.2587761068716645
+  },
+  {
+   "seed": 123456789,
+   "code": 6,
+   "roll": 0.7627493662294
+  },
+  {
+   "seed": 123456789,
+   "code": 7,
+   "roll": 0.3463849329855293
+  },
+  {
+   "seed": 123456789,
+   "code": 8,
+   "roll": 0.44009963516145945
+  },
+  {
+   "seed": 123456789,
+   "code": 9,
+   "roll": 0.3002710868604481
+  }
+ ],
+ "roll_code": [
+  {
+   "name": "lootPowers",
+   "code": 1
+  },
+  {
+   "name": "sigilSets",
+   "code": 2
+  },
+  {
+   "name": "martialPowers",
+   "code": 3
+  },
+  {
+   "name": "firmament",
+   "code": 4
+  },
+  {
+   "name": "arcanePowers",
+   "code": 5
+  },
+  {
+   "name": "mercy",
+   "code": 9
+  },
+  {
+   "name": "unknown",
+   "code": 0
+  }
+ ],
+ "spell_key": [
+  {
+   "spell": {
+    "index": 12,
+    "rangeType": 2,
+    "element": 0,
+    "effects": [
+     {
+      "type": 3,
+      "subType": 0,
+      "durationBase": 1,
+      "durationMod": 0,
+      "durationPerLevel": 1,
+      "chanceBase": 0,
+      "chanceMod": 0,
+      "chancePerLevel": 1,
+      "magnitudeBaseLow": 5,
+      "magnitudeBaseHigh": 10,
+      "magnitudeLevelBase": 1,
+      "magnitudeLevelHigh": 2,
+      "magnitudePerLevel": 1
+     }
+    ]
+   },
+   "key": 597738426
+  },
+  {
+   "spell": {
+    "index": -1,
+    "rangeType": 3,
+    "element": 2,
+    "effects": [
+     {
+      "type": 3,
+      "subType": 0,
+      "durationBase": 1,
+      "durationMod": 0,
+      "durationPerLevel": 1,
+      "chanceBase": 0,
+      "chanceMod": 0,
+      "chancePerLevel": 1,
+      "magnitudeBaseLow": 5,
+      "magnitudeBaseHigh": 10,
+      "magnitudeLevelBase": 1,
+      "magnitudeLevelHigh": 2,
+      "magnitudePerLevel": 1
+     }
+    ],
+    "custom": true
+   },
+   "key": 1040331931
+  },
+  {
+   "spell": {
+    "rangeType": 0,
+    "element": 1,
+    "effects": []
+   },
+   "key": 2350391908
+  },
+  {
+   "spell": {
+    "effects": [
+     {
+      "type": -1
+     },
+     {
+      "type": 0
+     }
+    ]
+   },
+   "key": 2096114282
+  },
+  {
+   "spell": {},
+   "key": 2399396915
+  }
+ ],
+ "encode_frame": [
+  {
+   "dt": 0.016,
+   "input": {
+    "forward": 1
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "frame": [
+    0.016,
+    0,
+    0,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "dt": 0.5,
+   "input": {
+    "run": 1,
+    "autoRun": 1,
+    "back": 1,
+    "sneak": 1,
+    "jump": 1,
+    "up": 1,
+    "down": 1,
+    "crouch": 1,
+    "forward": -1,
+    "strafe": 0.5
+   },
+   "yaw": -3.1,
+   "pitch": 1.2,
+   "frame": [
+    0.5,
+    -3.1,
+    1.2,
+    -1,
+    0.5,
+    255
+   ]
+  },
+  {
+   "dt": 0.1,
+   "input": {},
+   "yaw": 1,
+   "pitch": 1,
+   "frame": [
+    0.1,
+    1,
+    1,
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "pick_frame": [
+  {
+   "key": "door:3:act:12:345",
+   "snaps": 2,
+   "frame": {
+    "t": "pick",
+    "k": "act:12:345",
+    "sn": 2
+   }
+  },
+  {
+   "key": "door:-3:door:17",
+   "snaps": 1.7,
+   "frame": {
+    "t": "pick",
+    "k": "door:17",
+    "sn": 1
+   }
+  },
+  {
+   "key": "d7|12:3456",
+   "snaps": -4,
+   "frame": {
+    "t": "pick",
+    "k": "12:3456",
+    "sn": 0,
+    "b": 1
+   }
+  },
+  {
+   "key": "d-1|1:2",
+   "snaps": 999,
+   "frame": {
+    "t": "pick",
+    "k": "1:2",
+    "sn": 255,
+    "b": 1
+   }
+  },
+  {
+   "key": "front:abc",
+   "snaps": 1,
+   "frame": null
+  },
+  {
+   "key": "door:3:nope",
+   "snaps": 1,
+   "frame": null
+  },
+  {
+   "key": "inner:2:act:1:2",
+   "snaps": "x",
+   "frame": {
+    "t": "pick",
+    "k": "act:1:2",
+    "sn": 0
+   }
+  }
+ ],
+ "told_why": [
+  {
+   "kind": "arrow",
+   "how": null,
+   "striker": null,
+   "why": "world"
+  },
+  {
+   "kind": "arrow",
+   "how": {
+    "fromPlayer": true
+   },
+   "striker": null,
+   "why": null
+  },
+  {
+   "kind": "melee",
+   "how": {
+    "fromPlayer": true
+   },
+   "striker": null,
+   "why": "other"
+  },
+  {
+   "kind": "spell",
+   "how": {
+    "round": true
+   },
+   "striker": null,
+   "why": "round"
+  },
+  {
+   "kind": "melee",
+   "how": {
+    "peer": true
+   },
+   "striker": null,
+   "why": "mate"
+  },
+  {
+   "kind": "melee",
+   "how": null,
+   "striker": {
+    "id": 1
+   },
+   "why": "foe"
+  }
+ ],
+ "deed_mark": [
+  {
+   "s": "p77.3",
+   "mark": "p77.3"
+  },
+  {
+   "s": "door:a b",
+   "mark": "door:a_b"
+  },
+  {
+   "s": "",
+   "mark": null
+  },
+  {
+   "s": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "mark": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  {
+   "s": "ünï",
+   "mark": "_n_"
+  }
+ ],
+ "address": [
+  {
+   "v": "wss://gs.example.com",
+   "address": "wss://gs.example.com"
+  },
+  {
+   "v": "ws://localhost:8790",
+   "address": "ws://localhost:8790"
+  },
+  {
+   "v": "wss://gs.example.com/",
+   "address": "wss://gs.example.com"
+  },
+  {
+   "v": "wss://gs.example.com/play",
+   "address": null
+  },
+  {
+   "v": "https://gs.example.com",
+   "address": null
+  },
+  {
+   "v": "wss://u:p@gs.example.com",
+   "address": null
+  },
+  {
+   "v": "wss://gs.example.com?x=1",
+   "address": null
+  },
+  {
+   "v": "",
+   "address": null
+  },
+  {
+   "v": "wss://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "address": null
+  }
+ ],
+ "reach": [
+  {
+   "v": "bay",
+   "reach": "bay"
+  },
+  {
+   "v": "Dungeons",
+   "reach": "dungeons"
+  },
+  {
+   "v": " indoors ",
+   "reach": "indoors"
+  },
+  {
+   "v": "all",
+   "reach": "all"
+  },
+  {
+   "v": "nope",
+   "reach": "bay"
+  },
+  {
+   "v": null,
+   "reach": "bay"
+  }
+ ],
+ "read_stats": [
+  {
+   "stats": {
+    "speed": 55,
+    "running": 40,
+    "swimming": 30,
+    "jump": 1.25
+   },
+   "read": {
+    "speed": 55,
+    "running": 40,
+    "swimming": 30,
+    "jump": 1.25
+   }
+  },
+  {
+   "stats": {
+    "speed": -5,
+    "running": 2000,
+    "jump": 9
+   },
+   "read": {
+    "speed": 0,
+    "running": 1000,
+    "swimming": 30,
+    "jump": 3
+   }
+  },
+  {
+   "stats": null,
+   "read": {
+    "speed": 50,
+    "running": 30,
+    "swimming": 30
+   }
+  },
+  {
+   "stats": {
+    "jump": 0
+   },
+   "read": {
+    "speed": 50,
+    "running": 30,
+    "swimming": 30,
+    "jump": 1
+   }
+  }
+ ],
+ "read_sheet": [
+  {
+   "sheet": {
+    "sk": [
+     40,
+     30,
+     20,
+     10
+    ],
+    "st": [
+     60,
+     55,
+     50
+    ],
+    "w": [
+     120,
+     3
+    ]
+   },
+   "read": {
+    "sk": [
+     40,
+     30,
+     20,
+     10
+    ],
+    "st": [
+     60,
+     55,
+     50
+    ],
+    "w": [
+     120,
+     3
+    ]
+   }
+  },
+  {
+   "sheet": {
+    "sk": [
+     40,
+     30,
+     20,
+     10
+    ],
+    "st": [
+     60,
+     55,
+     50
+    ]
+   },
+   "read": {
+    "sk": [
+     40,
+     30,
+     20,
+     10
+    ],
+    "st": [
+     60,
+     55,
+     50
+    ],
+    "w": null
+   }
+  },
+  {
+   "sheet": {
+    "sk": [
+     40,
+     30,
+     20
+    ],
+    "st": [
+     60,
+     55,
+     50
+    ]
+   },
+   "read": null
+  },
+  {
+   "sheet": {
+    "sk": [
+     40,
+     30,
+     20,
+     10
+    ],
+    "st": [
+     60,
+     55,
+     50
+    ],
+    "w": [
+     120,
+     99
+    ]
+   },
+   "read": null
+  },
+  {
+   "sheet": null,
+   "read": null
+  }
+ ],
+ "pass_expiry": [
+  {
+   "pass": "WyJzIixudWxsLCJyb29tIiwicGVlckExYjIiLDE3NTg0MDAwMDBd.sig",
+   "e": 1758400000
+  },
+  {
+   "pass": "nodot",
+   "e": null
+  },
+  {
+   "pass": "!!.x",
+   "e": null
+  },
+  {
+   "pass": "",
+   "e": null
+  }
+ ],
+ "shaft_terms": [
+  {
+   "t": {}
+  },
+  {
+   "t": {
+    "tc": "volley",
+    "tu": 2
+   }
+  }
+ ]
+}
