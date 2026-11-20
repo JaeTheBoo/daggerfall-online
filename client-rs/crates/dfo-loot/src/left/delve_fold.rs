@@ -6,13 +6,13 @@
 //! order; it moves only the ledger it is handed.
 
 use dfo_events::delve::law::{
-    brazier_spots, delve_party, gather_ms, hold_captain_traits, hold_wave_size, is_wave_kind, litany_show_ms,
-    plate_at, seal_count, seal_hp, seal_spots, seal_window_ms, site_heart, spring_hp, spring_spots, weigh_plates,
-    weight_spots, braziers_for, DelveSite, Spot, DELVE_EARN_MS, DELVE_LEAVE_MS, DELVE_LET_GO_MS, DELVE_ORPHAN_MS,
-    DELVE_PARTY_MAX, DELVE_PRESENT_MS, DELVE_PRESS_M, DELVE_REACH_M, FLAME_LIES_MS, FLAME_LIFE_MS,
-    HOLD_BREATH_MS, HOLD_CAPTAIN_MAX_MS, HOLD_CAPTAIN_MIN_MS, HOLD_WAVES, HOLD_WAVE_MAX_MS, LITANY_WAKE,
-    SEAL_R, SEAL_SINK_MS, SPRING_MAX_MS, SPRING_R, VIGIL_BLOW_LIGHT, VIGIL_BREATH_LIGHT, VIGIL_LIGHT, VIGIL_REST_MS,
-    WEIGHTS, WEIGH_FRESH_MS, WEIGH_HOLD_MS,
+    brazier_spots, braziers_for, delve_party, gather_ms, hold_captain_traits, hold_wave_size, is_wave_kind,
+    litany_show_ms, plate_at, seal_count, seal_hp, seal_spots, seal_window_ms, site_heart, spring_hp, spring_spots,
+    weigh_plates, weight_spots, DelveSite, Spot, DELVE_EARN_MS, DELVE_LEAVE_MS, DELVE_LET_GO_MS, DELVE_ORPHAN_MS,
+    DELVE_PARTY_MAX, DELVE_PRESENT_MS, DELVE_PRESS_M, DELVE_REACH_M, FLAME_LIES_MS, FLAME_LIFE_MS, HOLD_BREATH_MS,
+    HOLD_CAPTAIN_MAX_MS, HOLD_CAPTAIN_MIN_MS, HOLD_WAVES, HOLD_WAVE_MAX_MS, LITANY_WAKE, SEAL_R, SEAL_SINK_MS,
+    SPRING_MAX_MS, SPRING_R, VIGIL_BLOW_LIGHT, VIGIL_BREATH_LIGHT, VIGIL_LIGHT, VIGIL_REST_MS, WEIGHTS, WEIGH_FRESH_MS,
+    WEIGH_HOLD_MS,
 };
 use dfo_events::gate::brain::{
     dps_ref, BLOW_BODIES_MAX, BLOW_GROUP_MS, BUCKET_DEPTH_X, BUCKET_RATE_X, GATE_HIT_HZ_MAX, HIT_CAP_X, MELEE_REACH,
@@ -238,10 +238,8 @@ fn reset(led: &mut Value, why: &str, ev: &mut Vec<Value>, outlasted: bool, more:
 fn win(led: &mut Value, now: f64, ev: &mut Vec<Value>) {
     set(led, "p", WON);
     set(led, "wonAt", now);
-    let mut earned: Vec<String> = accts(led)
-        .into_iter()
-        .filter(|a| acct(led, a).is_some_and(|r| now - n(r, "inAt") <= DELVE_EARN_MS))
-        .collect();
+    let mut earned: Vec<String> =
+        accts(led).into_iter().filter(|a| acct(led, a).is_some_and(|r| now - n(r, "inAt") <= DELVE_EARN_MS)).collect();
     earned.sort_by(|a, b| a.encode_utf16().cmp(b.encode_utf16()));
     set_v(led, "earned", json!(earned));
     ev.push(json!({ "k": "won", "earned": earned }));
@@ -649,7 +647,8 @@ fn spend_blow(p: &mut Value, now: f64, seq: &Value, who: &str) -> bool {
 /// landed.
 fn spend_purse(p: &mut Value, d: f64, left: f64, now: f64) -> f64 {
     let r = dps_ref(n(p, "lv"));
-    let bucket = (BUCKET_DEPTH_X * r).min(n(p, "bucket") + (0f64.max(now - n(p, "bucketAt")) / 1000.0) * BUCKET_RATE_X * r);
+    let bucket =
+        (BUCKET_DEPTH_X * r).min(n(p, "bucket") + (0f64.max(now - n(p, "bucketAt")) / 1000.0) * BUCKET_RATE_X * r);
     set(p, "bucketAt", now);
     let got = 0f64.max(d.min(HIT_CAP_X * r).min(bucket).min(left));
     set(p, "bucket", bucket - got);
@@ -684,7 +683,7 @@ pub fn fold_delve_hit(led: &mut Value, site: &DelveSite, acct_id: &str, hit: &Va
     let Some(q) = spots.get(j) else { return ev };
     let hp = nums(led.get("hp"));
     let d = hit.get("d").and_then(Value::as_f64).unwrap_or(f64::NAN);
-    if !hp.get(j).is_some_and(|h| *h > 0.0) || !d.is_finite() || !(d > 0.0) {
+    if !hp.get(j).is_some_and(|h| *h > 0.0) || !d.is_finite() || d <= 0.0 {
         return ev;
     }
     let body = if s(led, "kind") == "seals" { SEAL_R } else { SPRING_R };
@@ -875,8 +874,7 @@ fn weight_act(
         let plates = weigh_plates(site);
         let p = plate_at(&plates, pose[0], pose[1], pose[2]);
         let free = p >= 0.0 && !wt.iter().any(|o| n(o, "s") == W_PLATE && n(o, "p") == p);
-        let at: Vec<f64> =
-            if free { plates[p as usize].to_vec() } else { vec![cm(pose[0]), cm(pose[1]), cm(pose[2])] };
+        let at: Vec<f64> = if free { plates[p as usize].to_vec() } else { vec![cm(pose[0]), cm(pose[1]), cm(pose[2])] };
         let tp = nums(wt[m].get("tp"));
         if now - n(&wt[m], "ta") < kt_least_ms(flat_m(&tp, &at), true) {
             return;

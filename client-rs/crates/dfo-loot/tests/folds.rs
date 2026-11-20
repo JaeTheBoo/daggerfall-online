@@ -55,7 +55,10 @@ fn check_steps(file: &str, min_cases: usize, mut run: impl FnMut(&str, &[Value])
         if common::same(&got, want) {
             continue;
         }
-        let (g, w) = (got.as_array().unwrap(), want.as_array().unwrap());
+        let (Some(g), Some(w)) = (got.as_array(), want.as_array()) else {
+            failed.push(format!("case {n} {name} {args:?}\n  js:   {want}\n  rust: {got}"));
+            continue;
+        };
         let i = (0..g.len().max(w.len())).find(|&i| !g.get(i).zip(w.get(i)).is_some_and(|(a, b)| common::same(a, b)));
         let i = i.unwrap_or(0);
         let op = args[0].get(i).cloned().unwrap_or(Value::Null);
@@ -136,7 +139,12 @@ fn delve_folds_as_the_js() {
             let acct = op["acct"].as_str().unwrap();
             let ctx = ctx_of(&op["ctx"]);
             if op.get("fresh").is_some() {
-                led = dfo_events::delve::law::new_delve_ledger(&site, args[1].as_str().unwrap(), common::f(&args[2]), ctx.now_ms);
+                led = dfo_events::delve::law::new_delve_ledger(
+                    &site,
+                    args[1].as_str().unwrap(),
+                    common::f(&args[2]),
+                    ctx.now_ms,
+                );
             }
             let ev = match op["t"].as_str().unwrap() {
                 "word" => fold_delve_word(&mut led, acct, &op["name"], &op["w"], &ctx),
@@ -145,7 +153,10 @@ fn delve_folds_as_the_js() {
             };
             let got = json!([ev, led]);
             if !common::same(&got, want) {
-                failed.push(format!("case {n} {} step {i}\n  op:   {op}\n  js:   {want}\n  rust: {got}", args[0]["kind"]));
+                failed.push(format!(
+                    "case {n} {} step {i}\n  op:   {op}\n  js:   {want}\n  rust: {got}",
+                    args[0]["kind"]
+                ));
                 break;
             }
         }
@@ -154,4 +165,67 @@ fn delve_folds_as_the_js() {
         }
     }
     assert!(failed.is_empty(), "{}", failed.join("\n"));
+}
+
+#[test]
+fn eg_link_folds_as_the_js() {
+    use dfo_loot::left::eg_link::{
+        eg_body_height, eg_body_of, eg_body_place, eg_state_empty, fold_eg, EgLink, EgLinkSays,
+    };
+    check_steps("folds-eg.json", 60, |name, args| match name {
+        "eg.forged" => {
+            let mut link = EgLink::new();
+            let mut out = Vec::new();
+            for op in args[0].as_array().unwrap() {
+                let now = common::f(&op["now"]);
+                let refused = op["ref"].as_bool().unwrap();
+                let mut says = Vec::new();
+                if op.get("clear").is_some() {
+                    link.clear();
+                } else if op.get("forget").is_some() {
+                    link.forget();
+                } else {
+                    says = link.word(&op["g"], now, &mut |_| refused);
+                }
+                let s = link.state();
+                let pl: Vec<Value> = s["fight"]["bodies"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|b| {
+                        let [x, z] = eg_body_place(b, now + 700.0);
+                        json!([common::num(x), common::num(z), common::num(eg_body_height(b, now + 700.0))])
+                    })
+                    .collect();
+                let says: Vec<Value> = says
+                    .iter()
+                    .map(|x| match x {
+                        EgLinkSays::Say(t) => json!(["say", t]),
+                        EgLinkSays::Receipt(r) => json!(["rcpt", r]),
+                    })
+                    .collect();
+                out.push(json!({ "s": s, "says": says, "sv": link.served(), "pl": pl }));
+            }
+            Value::Array(out)
+        }
+        "eg.fold" => {
+            let mut s = eg_state_empty();
+            let mut out = Vec::new();
+            for (j, w) in args[0].as_array().unwrap().iter().enumerate() {
+                s = fold_eg(&s, w, 1000.0 + j as f64);
+                out.push(s.clone());
+            }
+            Value::Array(out)
+        }
+        "eg.bodyOf" => {
+            let had = Some(&args[2]).filter(|h| !h.is_null());
+            eg_body_of(&args[0], common::f(&args[1]), had, common::f(&args[3]), common::f(&args[4]))
+        }
+        "eg.place" => {
+            let now = common::f(&args[1]);
+            let [x, z] = eg_body_place(&args[0], now);
+            json!([common::num(x), common::num(z), common::num(eg_body_height(&args[0], now))])
+        }
+        _ => panic!("unknown case {name}"),
+    });
 }
