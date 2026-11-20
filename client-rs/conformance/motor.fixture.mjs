@@ -1,15 +1,9 @@
-// The player motor as the game server replays it (game-server/src/shadow.js): a PlayerMotor built as the shadow builds
-// it, on a collider built as a place file's (game-server/src/places.js colliderOfPlace), driven frame by frame through
-// scripted input with the water set before each update as the shadow sets it. Each frame records the motor's whole
-// state. crates/dfo-motor/tests/motor.rs replays every trace and must land on the same bits at every frame.
-//
-// Scenes: synthetic geometry (a flat floor, a box room with a pillar and a low lintel, stairs, ramps, a pit, a pool, a
-// low ceiling) and, when ARENA2 is at ARENA2_PATH, one block of a real dungeon and one real interior.
-//
-// Size: geometry is base64 of little-endian doubles. A frame's input is [dt, yaw, pitch, forward, strafe, bits, water]
-// (doubles as IEEE hex, water null for none), written as [index, value, ...] pairs of what changed since the frame
-// before. A frame's state lists only the fields that changed, each as [field, IEEE hex, the number to 6 digits for a
-// reader] (the hex is the value).
+// The player motor as the game server replays it (game-server/src/shadow.js), on a collider built as places.js
+// colliderOfPlace builds one, driven through scripted input with the water set before each update. Each frame records
+// the motor's whole state; crates/dfo-motor/tests/motor.rs must land on the same bits. Scenes: synthetic geometry and,
+// with ARENA2 at ARENA2_PATH, a real dungeon block and interior. Geometry is base64 little-endian doubles. A frame's
+// input [dt, yaw, pitch, forward, strafe, bits, water] and state are written as changes since the frame before; a
+// state field is [field, IEEE hex, number to 6 digits]. The hex is the value.
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

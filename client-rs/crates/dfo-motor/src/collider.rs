@@ -44,7 +44,13 @@ fn cell_key(gx: f64, gz: f64) -> Option<i64> {
     if !(gx.is_finite() && gz.is_finite()) {
         return None;
     }
-    Some((gx as i64 + 0x100000) * 0x200000 + (gz as i64 + 0x100000))
+    // Wrapping: coordinates past ~8.8e12 m must not panic; they only ever hold empty space.
+    Some(
+        (gx as i64)
+            .wrapping_add(0x100000)
+            .wrapping_mul(0x200000)
+            .wrapping_add((gz as i64).wrapping_add(0x100000)),
+    )
 }
 
 /// A triangle's corners.
@@ -112,7 +118,7 @@ struct Bucket {
     wide_tree: RefCell<Option<WideTree>>,
     min: [f64; 3],
     max: [f64; 3],
-    marks: RefCell<Vec<u32>>,
+    marks: RefCell<Vec<u64>>,
 }
 
 /// How a bucket is filed in the broad phase: fine or coarse cell ranges, or always walked.
@@ -133,7 +139,7 @@ enum Filed {
 pub struct Collider {
     buckets: Vec<Bucket>,
     filed: RefCell<Option<Vec<Filed>>>,
-    stamp: Cell<u32>,
+    stamp: Cell<u64>,
     walk: Cell<f64>,
     walk_refused: Cell<bool>,
     no_step: Cell<bool>,
@@ -661,7 +667,9 @@ impl Collider {
         *self.filed.borrow_mut() = None;
         let bucket = &mut self.buckets[bi];
         let tx = |i: usize| -> [f64; 3] {
-            let (x, y, z) = (positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]);
+            // A bad index reads NaN as JS reads undefined, rather than panicking.
+            let at = |k: usize| positions.get(k).copied().unwrap_or(f64::NAN);
+            let (x, y, z) = (at(i * 3), at(i * 3 + 1), at(i * 3 + 2));
             [
                 m[0] * x + m[4] * y + m[8] * z + m[12],
                 m[1] * x + m[5] * y + m[9] * z + m[13],
@@ -731,17 +739,13 @@ impl Collider {
         }
     }
 
-    fn marks_stamp(&self, b: &Bucket) -> u32 {
+    fn marks_stamp(&self, b: &Bucket) -> u64 {
         let mut m = b.marks.borrow_mut();
         if m.len() < b.tris.len() {
             m.resize(b.tris.len(), 0);
         }
-        let s = self.stamp.get().wrapping_add(1);
-        if s == 0 {
-            m.iter_mut().for_each(|v| *v = 0);
-            self.stamp.set(1);
-            return 1;
-        }
+        // u64 never wraps in a session's life, so a mark left by an old walk can never equal a new stamp
+        let s = self.stamp.get() + 1;
         self.stamp.set(s);
         s
     }

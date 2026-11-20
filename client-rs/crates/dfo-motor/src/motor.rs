@@ -83,7 +83,7 @@ pub struct Stats {
     pub running: f64,
     /// Swimming skill.
     pub swimming: f64,
-    /// The Jumping boost (`jumpBoost`); None jumps at 1.
+    /// The Jumping boost (`jumpBoost`); None, 0 and NaN jump at 1.
     pub jump: Option<f64>,
 }
 
@@ -705,7 +705,12 @@ impl PlayerMotor {
             self.jf_air += dt;
         }
         if self.grounded && input.jump && self.grounded_time >= GROUNDED_JUMP_GATE_S {
-            let boost = self.stats.jump.unwrap_or(1.0);
+            // shadow.js installs jumpBoost only for a truthy stat, so 0 and NaN jump at 1
+            let boost = self
+                .stats
+                .jump
+                .filter(|j| *j != 0.0 && !j.is_nan())
+                .unwrap_or(1.0);
             self.vel_y = JUMP_SPEED * boost;
             if self.crouching {
                 self.vel_y *= CROUCH_JUMP_DELTA;

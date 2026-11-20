@@ -170,7 +170,7 @@ fn motor_matches_js_bit_for_bit() {
             speed: st["speed"].as_f64().unwrap(),
             running: st["running"].as_f64().unwrap(),
             swimming: st["swimming"].as_f64().unwrap_or(0.0),
-            jump: st["jump"].as_f64().filter(|&j| j != 0.0),
+            jump: st["jump"].as_f64(),
         });
         let start: Vec<f64> = t["start"]
             .as_array()
