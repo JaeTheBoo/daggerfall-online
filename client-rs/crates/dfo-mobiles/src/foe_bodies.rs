@@ -2,7 +2,7 @@
 //! its armour, the dyes, and the seed every machine that sees the same foe draws it from.
 //!
 //! shortcut: foeLook, rosterLook, foeActor and the wire look (composeLook, the wardrobe, the province's folk, the
-//! creature bodies and the equip tables they read) are not ported; port them with characters/wardrobe.js when
+//! equip tables they read) are not ported (the creature bodies are crate::creature_bodies); port them with characters/wardrobe.js when
 //! dfo-app stands Morrowind bodies for foes.
 
 pub use dfo_js::to_int32;

@@ -11,6 +11,7 @@ pub mod dex;
 pub mod dungeon;
 pub mod first_visit;
 pub mod grammar;
+pub mod iil;
 pub mod iliac;
 pub mod js;
 pub mod online;

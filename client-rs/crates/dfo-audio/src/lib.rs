@@ -7,6 +7,7 @@
 
 pub mod beds;
 pub mod better_ambience;
+pub mod clips;
 pub mod crowd;
 pub mod cues;
 #[cfg(feature = "device")]

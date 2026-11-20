@@ -4,7 +4,8 @@
 //! turns a bottom-up Color32 picture top row first; [`fit_picture`] trims a picture to what it draws and fits it to
 //! a box by the icon fit law (dfo-ui's `itemicon`). [`face_pictures`] reads the ten classic faces of a race's FACE
 //! CIF (`races.raceArt(race, gender).heads`, the host's to name). The Morrowind heads drawn by the portrait renderer
-//! (headPortraits.js) are not here: where the JS has one, it stands in for the classic face.
+//! (headPortraits.js) are not here: where the JS has one, it stands in for the classic face. Their box, the fit of a
+//! head in a well ([`head_fit`]) and a live character's head key ([`player_head_key`]) are.
 
 use dfo_assets::baseimage::DfBitmap;
 use dfo_assets::cifrci::CifRciFile;
@@ -144,6 +145,53 @@ pub fn face_pictures(bytes: &[u8], name: &str, art_pal: &DfPalette, scale: u32) 
 /// `loadFace(who)`'s pick: the save's face, else the first.
 pub fn face_of(faces: &[UiImage], face_index: Option<usize>) -> Option<&UiImage> {
     face_index.and_then(|i| faces.get(i)).or_else(|| faces.first())
+}
+
+/// `HEAD_RECORD` (headPortraits.js): the box a Morrowind head is drawn in where a door draws a head at its record's own
+/// size (the widest FACE##I0.CIF head is 31 x 32), taken `scale` times over so it is drawn smooth.
+pub const HEAD_RECORD_W: u32 = 32;
+pub const HEAD_RECORD_H: u32 = 34;
+pub const HEAD_RECORD_SCALE: u32 = 3;
+
+/// `headCanvas`'s fit: a `pw` x `ph` head picture fitted and centred in a `w` x `h` box, as (x, y, width, height).
+/// None where no box is given (the picture stands at its own size).
+pub fn head_fit(pw: u32, ph: u32, w: u32, h: u32) -> Option<(u32, u32, u32, u32)> {
+    if w == 0 || h == 0 || pw == 0 || ph == 0 {
+        return None;
+    }
+    let s = (w as f64 / pw as f64).min(h as f64 / ph as f64);
+    // Math.round on values that are never negative here
+    let round = |x: f64| (x + 0.5).floor();
+    let (dw, dh) = (round(pw as f64 * s), round(ph as f64 * s));
+    Some((round((w as f64 - dw) / 2.0) as u32, round((h as f64 - dh) / 2.0) as u32, dw as u32, dh as u32))
+}
+
+/// `playerHeadKey`: a live character's Morrowind head as a key - the data's generation (0: no data, "0") and the helm
+/// as it is drawn (template, material and the steel and beast helm switches), "-" bare-headed.
+pub fn player_head_key(stamp: u64, helm: Option<(u32, u32, &str, &str)>) -> String {
+    if stamp == 0 {
+        return "0".into();
+    }
+    match helm {
+        Some((t, m, steel, beast)) => format!("{stamp}|{t}/{m}/{steel}/{beast}"),
+        None => format!("{stamp}|-"),
+    }
+}
+
+#[cfg(test)]
+mod head_tests {
+    use super::*;
+
+    #[test]
+    fn head_fits_and_keys() {
+        // a 128-square head in the classic 64 x 74 well: scaled to 64, centred down by 5
+        assert_eq!(head_fit(128, 128, 64, 74), Some((0, 5, 64, 64)));
+        assert_eq!(head_fit(96, 102, 32, 34), Some((0, 0, 32, 34)));
+        assert_eq!(head_fit(10, 10, 0, 34), None);
+        assert_eq!(player_head_key(0, None), "0");
+        assert_eq!(player_head_key(3, None), "3|-");
+        assert_eq!(player_head_key(3, Some((115, 2, "plain", "on"))), "3|115/2/plain/on");
+    }
 }
 
 #[cfg(test)]

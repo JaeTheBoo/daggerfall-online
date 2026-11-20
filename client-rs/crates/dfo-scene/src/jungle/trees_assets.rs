@@ -2,8 +2,8 @@
 //! `src/assets/jungle/source/`, the largest a tree is drawn, where it reads its sun, the far pictures' alpha cut, and
 //! the five species read and packed for the tree door. No ARENA2 is read.
 //!
-//! shortcut: the roadside pairs (jungleRoadside.js readPair) and Low Poly Trees' door (lowPolyTreesAssets.js) are
-//! not ported; the pack stands the species alone, as the JS does when a pair will not read. Port them with the door.
+//! shortcut: the roadside pairs (jungleRoadside.js readPair) are not ported; the pack stands the species alone, as the
+//! JS does when a pair will not read. Low Poly Trees' door's own rules are [`super::lpt_door`].
 
 use super::models::{jungle_files, pack_jungle_trees, read_jungle_species, Packed, JUNGLE_SPECIES};
 

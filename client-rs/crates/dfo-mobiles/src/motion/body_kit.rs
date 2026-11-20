@@ -2,9 +2,8 @@
 //! clamps, the body-frame turns and the skeleton family read off a skeleton's path. Rig space throughout: Morrowind
 //! units, Z up, the actor facing +Y, its right +X. JS math is matched as V8 computes it (dfo-mw's jsmath).
 //!
-//! shortcut: bodyOf (the body measured off a skeleton's rest pose) is not here: it reads combat/climbRig.js's
-//! climbBones and restAxes on a Morrowind skeleton. Port it with climbRig; until then the gait takes a `GaitBody`
-//! the caller fills (leg, hip width, rest hip, ankle).
+//! bodyOf (the body measured off a skeleton's rest pose) is super::body_solve's `body_of`; the gait takes a
+//! `GaitBody` the caller fills from it (leg, hip width, rest hip, ankle).
 
 use dfo_mw::jsmath::{hypot3, v8math};
 
