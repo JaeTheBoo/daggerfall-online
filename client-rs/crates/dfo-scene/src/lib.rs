@@ -27,6 +27,7 @@ pub mod arena;
 pub mod bridge;
 pub mod build;
 pub mod cards;
+pub mod castles;
 pub mod climate;
 pub mod df_look;
 pub mod doors;
