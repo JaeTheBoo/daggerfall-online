@@ -5,6 +5,7 @@
 pub mod art;
 pub mod kit;
 pub mod lighthouse;
+pub mod quay;
 pub mod shipyard;
 
 /// portArt.js PORT_ARCHIVE.
