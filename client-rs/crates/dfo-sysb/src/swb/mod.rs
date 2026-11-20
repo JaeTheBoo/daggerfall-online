@@ -2,5 +2,6 @@
 //! the warm-ashes ships.
 
 pub mod tutorials;
+pub mod unleveled_loot;
 pub mod warm_ashes_ships;
 pub mod world_hover;
