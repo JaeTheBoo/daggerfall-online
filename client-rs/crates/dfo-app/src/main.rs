@@ -225,6 +225,9 @@ fn stage_scene(client: &mut Client, args: &Args) {
     if let Some(name) = &args.scene {
         let eye = client.source.view().pose.eye.map(f64::from);
         client.world.scene = world::scenes::stage(name, eye, 0.0);
+        if world::scenes::presses_follow(name) {
+            client.follow_key();
+        }
     }
 }
 

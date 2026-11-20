@@ -1,84 +1,23 @@
 //! The junction map's host: what scenes/world.js wires into `createTravelJunctionMap` (the path bytes, the places,
-//! their dot colours, the marked place) and the Travel Options mod's map arms (systems/travel/travelOptions.js
-//! `drawJunctionMap`, `updateJunctionMap`, `disableJunctionMap`, the fork arm of `selectNextPath` and the follow key's
-//! off-path toggle). It fills [`Feed::junction`](crate::panels::Feed): while the map is up, the pixel and the heading
-//! it was drawn for; the HUD layer redraws the buffer only when either moves.
-//!
-//! The journey that calls these (the mod's state machine, `createTravelOptions`) is the world's: a followed leg's
-//! arrival comes in through [`JunctionHost::leg_arrived`] with the pixel's path byte, and the answer says whether the
-//! leg carries straight on or the map goes up.
-// shortcut: no caller outside the tests until the mod's journey (createTravelOptions) is ported; then the journey's
-// leg events call the host and the client copies `feed` into the panels' feed each frame.
-#![cfg_attr(not(test), allow(dead_code))]
+//! their dot colours, the marked place) and the Travel Options mod's follow journey (dfo-travel's [`Follow`], the
+//! port of systems/travel/travelOptions.js) over the world's answers ([`WorldFollow`]). The client runs
+//! [`JunctionHost::frame`] each frame and copies [`JunctionHost::feed`] into
+//! [`Feed::junction`](crate::panels::Feed): while the map is up, the pixel and the heading it was drawn for; the HUD
+//! layer redraws the buffer only when either moves.
 
 use std::sync::Arc;
 
 use dfo_terrain::arena_roads::ArenaLayer;
 use dfo_terrain::pathdata::{PathType, Paths};
-use dfo_terrain::roads::{dir, RoadNet};
+use dfo_terrain::roads::RoadNet;
+use dfo_travel::follow::{Follow, FollowEvent, FollowHost, LocationTile};
+use dfo_travel::options::read_travel_options_settings;
+use dfo_travel::paths::{map_pixel_world_origin, MP_WORLD_UNITS};
 use dfo_ui::travelmap::{pixel_color_index, Filters};
 use dfo_ui_world::travel::paths::{pack_color, DotPlace, JunctionSettings, SectionSource};
 use serde_json::Value;
 
 use crate::panels::feed::Junction;
-
-/// TravelOptionsMod.cs GetDirection's eight bands, 22.5 degrees either side of each heading.
-const ANG_UNIT: f64 = 22.5;
-
-/// `normalisedYaw` then `directionOfYaw` (systems/travel/travelPaths.js): a heading in degrees (clockwise from north)
-/// to its compass bit; `invert` the way the traveller came from. The mod's own edges: the cardinals inclusive, the
-/// diagonals exclusive.
-// shortcut: travelPaths.js's directionOfYaw has no dfo-travel port yet; move it there when the journey is ported.
-pub fn direction_of_yaw(yaw_deg: f64, invert: bool) -> u8 {
-    let mut yaw = (yaw_deg + if invert { 180.0 } else { 0.0 }) % 360.0;
-    if yaw < 0.0 {
-        yaw += 360.0;
-    }
-    let near = |c: f64| yaw >= c - ANG_UNIT && yaw <= c + ANG_UNIT;
-    let between = |c: f64| yaw > c - ANG_UNIT && yaw < c + ANG_UNIT;
-    if yaw >= 360.0 - ANG_UNIT || yaw <= ANG_UNIT {
-        dir::N
-    } else if near(90.0) {
-        dir::E
-    } else if near(180.0) {
-        dir::S
-    } else if near(270.0) {
-        dir::W
-    } else if between(45.0) {
-        dir::NE
-    } else if between(135.0) {
-        dir::SE
-    } else if between(225.0) {
-        dir::SW
-    } else if between(315.0) {
-        dir::NW
-    } else {
-        0
-    }
-}
-
-/// `nextPathDirection` (travelPaths.js): the way ahead when the pixel has it, else the path bits less the way the
-/// traveller came, turning that mask a step further each try (alternately) until one bit is left, nine tries at most.
-// shortcut: no dfo-travel port of travelPaths.js yet; move it there with the journey.
-pub fn next_path_direction(paths: u8, facing: u8, from: u8) -> u8 {
-    let d = paths & facing;
-    if d != 0 {
-        return d;
-    }
-    let (mut from, mut sc) = (from, 1u32);
-    let mut clockwise = sc % 2 == 0;
-    let mut d = paths ^ from;
-    while d.count_ones() != 1 && sc < 9 {
-        from = if clockwise { from.checked_shr(sc).unwrap_or(0) } else { ((from as u32) << sc) as u8 };
-        if from == 0 {
-            from = if clockwise { 128 } else { 1 };
-        }
-        sc += 1;
-        clockwise = sc % 2 == 0;
-        d = paths ^ from;
-    }
-    d
-}
 
 /// The junction map's look from the Travel Options bag (dfo-travel's `read_travel_options_settings`):
 /// `junctionMapX/Y/Size`, `junctionMapCircular`, `variableSizeDots`, the mark's and the player's colours, and the
@@ -152,169 +91,227 @@ impl SectionSource for NetRoads {
     }
 }
 
-/// What a followed leg's arrival comes to (`selectNextPath`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Arrival {
-    /// Exactly two ways out and one ahead: the next leg goes by this compass bit.
-    Straight(u8),
-    /// A fork (or a pixel the mod cannot read): the journey stops, and with the map switched on it goes up.
-    Junction,
-    /// A place: the journey ends there and no map is drawn.
-    Place,
+/// The Travel Options bag at the mods' declared defaults (modSettings.js MOD_SETTINGS), as the offline viewer has no
+/// player store.
+pub fn default_bag() -> Value {
+    let read = |vendor: &str, key: &str| {
+        dfo_realm::settings::mods::declared_key(vendor, key).and_then(|d| d.get("default")).cloned().unwrap_or_default()
+    };
+    read_travel_options_settings(&read, None)
 }
 
-/// The mod's map switch and what the map was last drawn for.
-#[derive(Debug, Clone, Default, PartialEq)]
+/// What the world answers the follow journey (world.js's deps of createTravelOptions): the body's place in the mod's
+/// world units, the pixel under it, its heading and the path bytes.
+pub struct WorldFollow<'a> {
+    /// The body's world position (x, z), DFU units: the pixel's corner plus its metres times 40.
+    pub world: (f64, f64),
+    pub pixel: (f64, f64),
+    /// Degrees clockwise from north.
+    pub yaw_deg: f64,
+    pub roads: Option<&'a NetRoads>,
+    /// The location the body stands in, by name.
+    pub location: Option<String>,
+}
+
+impl WorldFollow<'_> {
+    /// The body at scene point `eye` (metres; the scene's origin is `origin`'s pixel corner, +z north), facing
+    /// `yaw` radians from north toward east.
+    pub fn at(eye: [f32; 3], yaw: f32, origin: (i32, i32)) -> ((f64, f64), (f64, f64), f64) {
+        let size = dfo_terrain::TERRAIN_SIZE;
+        let (x, z) = (eye[0] as f64, eye[2] as f64);
+        let pixel = (origin.0 as f64 + (x / size).floor(), origin.1 as f64 - (z / size).floor());
+        let (ox, oz) = map_pixel_world_origin(pixel.0, pixel.1);
+        let k = MP_WORLD_UNITS / size;
+        let world = (ox + x.rem_euclid(size) * k, oz + z.rem_euclid(size) * k);
+        (world, pixel, (yaw as f64).to_degrees())
+    }
+}
+
+impl FollowHost for WorldFollow<'_> {
+    fn world_pos(&self) -> (f64, f64) {
+        self.world
+    }
+    fn map_pixel(&self) -> (f64, f64) {
+        self.pixel
+    }
+    fn yaw(&self) -> f64 {
+        self.yaw_deg
+    }
+    fn paths_data_point(&self, x: f64, y: f64) -> i32 {
+        self.roads.map_or(0, |r| (r.paths_at(x as i64, y as i64, 0) | r.paths_at(x as i64, y as i64, 1)) as i32)
+    }
+    fn roads_data_point(&self, x: f64, y: f64) -> i32 {
+        self.roads.map_or(0, |r| r.paths_at(x as i64, y as i64, 0) as i32)
+    }
+    // shortcut: no town's tile rect is read, so a leg never stops at a town's border nor walks its ring; answer
+    // dfo-terrain's location rect of the pixel's place once the world holds the places' layouts.
+    fn location_tile_rect(&self, _: f64, _: f64) -> Option<LocationTile> {
+        None
+    }
+    fn has_current_location(&self) -> bool {
+        self.location.is_some()
+    }
+    fn current_location_name(&self) -> String {
+        self.location.clone().unwrap_or_default()
+    }
+    fn has_junction_map(&self) -> bool {
+        true
+    }
+}
+
+/// The follow journey (dfo-travel's [`Follow`]) and what its junction map shows.
+#[derive(Debug, Clone)]
 pub struct JunctionHost {
-    /// `junctionMapOn`.
-    pub on: bool,
-    /// The pixel and heading the map shows (`TravelJunctionMap.lastDrawn`).
+    pub follow: Follow,
+    /// The pixel and heading the map was last drawn for (`TravelJunctionMap.lastDrawn`).
     pub at: Option<((i64, i64), u8)>,
-    /// `lastPlayerFacing`.
-    facing: u8,
 }
 
 impl JunctionHost {
-    /// `drawJunctionMap`: the map drawn for `pixel`, facing `direction` (0: the heading's own).
-    fn draw(&mut self, pixel: (i64, i64), yaw_deg: f64, direction: u8) {
-        let d = if direction == 0 { direction_of_yaw(yaw_deg, false) } else { direction };
-        self.at = Some((pixel, d));
-        self.facing = d;
+    pub fn new(bag: &Value) -> JunctionHost {
+        JunctionHost { follow: Follow::new(bag.as_object().cloned().unwrap_or_default()), at: None }
     }
 
-    /// `beginPathTravel`'s and the ring walk's last arm: a persistent map goes up with every leg.
-    pub fn leg_begun(&mut self, s: &Value, pixel: (i64, i64), yaw_deg: f64) {
-        if s["roadsJunctionMap"] == true && s["persistentJunctionMap"] == true {
-            self.draw(pixel, yaw_deg, 0);
-            self.on = true;
-        }
+    /// The follow key: the journey starts down the path ahead, or the map flips off a path. Answers the walk's
+    /// events the host acts on (the map's own draws are kept here).
+    pub fn follow_key(&mut self, host: &impl FollowHost) -> Vec<FollowEvent> {
+        self.follow.follow_path(host);
+        self.take()
     }
 
-    /// `selectNextPath`: a leg arrived on `pixel` whose path byte (roads | tracks) is `paths`. Off a place, exactly
-    /// two ways out carry on (`nextPathDirection` picks one: the bit ahead, else the one not behind); anything else is
-    /// a fork and the map goes up.
-    pub fn leg_arrived(&mut self, s: &Value, pixel: (i64, i64), yaw_deg: f64, paths: u8, at_place: bool) -> Arrival {
-        if at_place {
-            return Arrival::Place;
+    /// Each frame: the map turns with the heading while it is up (`updateJunctionMap`).
+    pub fn frame(&mut self, host: &impl FollowHost) -> Vec<FollowEvent> {
+        if self.follow.junction_map_on {
+            let (mx, my) = host.map_pixel();
+            self.follow.update_junction_map(host, mx, my);
         }
-        if paths.count_ones() == 2 {
-            let next = next_path_direction(paths, direction_of_yaw(yaw_deg, false), direction_of_yaw(yaw_deg, true));
-            if next.count_ones() == 1 {
-                return Arrival::Straight(next);
+        self.take()
+    }
+
+    fn take(&mut self) -> Vec<FollowEvent> {
+        let mut out = Vec::new();
+        for e in self.follow.events.drain(..) {
+            match e {
+                FollowEvent::DrawJunctionMap { x, y, dir } => self.at = Some(((x as i64, y as i64), dir as u8)),
+                e => out.push(e),
             }
         }
-        if s["roadsJunctionMap"] == true {
-            self.draw(pixel, yaw_deg, 0);
-            self.on = true;
-        }
-        Arrival::Junction
-    }
-
-    /// The follow key with no path under the traveller: with the map set to toggle off paths it flips the map
-    /// (true when it went up; the caller says "no path" either way).
-    pub fn no_path(&mut self, s: &Value, pixel: (i64, i64), yaw_deg: f64) -> bool {
-        if s["roadsJunctionMap"] == true && s["toggleMapOffPaths"] == true {
-            self.on = !self.on;
-            if self.on {
-                self.draw(pixel, yaw_deg, 0);
-            }
-        }
-        self.on
-    }
-
-    /// `updateJunctionMap`, each frame the map is up: redrawn when the heading turns to another compass bit.
-    pub fn frame(&mut self, pixel: (i64, i64), yaw_deg: f64) {
-        let d = direction_of_yaw(yaw_deg, false);
-        if self.on && self.facing != d {
-            self.draw(pixel, yaw_deg, d);
-        }
-    }
-
-    /// `disableJunctionMap`: off when forced, or when the map is neither persistent nor the off-path toggle's.
-    pub fn disable(&mut self, s: &Value, force: bool) {
-        let keeps = s["persistentJunctionMap"] == true || s["toggleMapOffPaths"] == true;
-        if force || (s["roadsJunctionMap"] == true && !keeps) {
-            self.on = false;
-        }
+        out
     }
 
     /// The feed's junction while the map is up (world.js `_junctionState`): its pixel and heading, the marked place,
     /// the look and the reads.
-    pub fn feed(&self, s: &Value, marked: i64, roads: Box<dyn SectionSource>) -> Option<Junction> {
-        let ((x, y), direction) = self.at.filter(|_| self.on && s["roadsJunctionMap"] == true)?;
-        Some(Junction { at: (x, y), direction, marked, settings: junction_settings(s), roads })
+    pub fn feed(&self, marked: i64, roads: Box<dyn SectionSource>) -> Option<Junction> {
+        let s = Value::Object(self.follow.settings.clone());
+        let ((x, y), direction) = self.at.filter(|_| self.follow.junction_map_on && s["roadsJunctionMap"] == true)?;
+        Some(Junction { at: (x, y), direction, marked, settings: junction_settings(&s), roads })
+    }
+}
+
+/// Basic Roads' net from the repo's copy, the dots coloured by the bag's `locationColors`; None (said) when it will
+/// not load.
+// shortcut: the places a pixel holds are not read (no dots but the player's) and past the Bay no Arena layer is
+// joined; hand `places` world.js's locationAt and `past` the layer once the world holds them.
+pub fn load_roads(bag: &Value) -> Option<Arc<NetRoads>> {
+    match RoadNet::load(&dfo_terrain::roads::default_dir()) {
+        Ok(net) => Some(Arc::new(NetRoads {
+            net: Arc::new(net),
+            past: None,
+            places: Box::new(|_, _| None),
+            colors: NetRoads::colors_of(bag),
+            filters: Filters::default(),
+        })),
+        Err(e) => {
+            eprintln!("dfo-app: Basic Roads' net did not load ({e}); the follow journey reads no paths");
+            None
+        }
+    }
+}
+
+/// The road net shared between the journey's reads and the feed's (the HUD redraws from it).
+pub struct SharedRoads(pub Arc<NetRoads>);
+
+impl SectionSource for SharedRoads {
+    fn paths_at(&self, x: i64, y: i64, kind: usize) -> u8 {
+        self.0.paths_at(x, y, kind)
+    }
+    fn location_at(&self, x: i64, y: i64) -> Option<DotPlace> {
+        self.0.location_at(x, y)
+    }
+    fn color_of(&self, location_type: u32) -> Option<u32> {
+        self.0.color_of(location_type)
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use dfo_terrain::roads::dir;
+    use dfo_travel::follow::MSG_NO_PATH;
     use serde_json::json;
 
-    fn bag(persistent: bool, toggle: bool) -> Value {
-        // the keys as dfo-travel's settings bag names them
-        let read = move |_: &str, k: &str| -> Value {
-            match k {
-                "Enabled" | "RoadsIntegration.Enable" | "RoadsJunctionMap.Enable" => json!(true),
-                "RoadsJunctionMap.PersistentMap" => json!(persistent),
-                "RoadsJunctionMap.ToggleMapOffPaths" => json!(toggle),
-                "RoadsJunctionMap.ScreenSize" => json!(90),
-                "RoadsJunctionMap.Circular" => json!(false),
-                _ => Value::Null,
-            }
-        };
-        dfo_travel::options::read_travel_options_settings(&read, None)
+    /// A world of one pixel's path byte under the body.
+    struct At {
+        paths: i32,
+        pixel: (f64, f64),
+        yaw: f64,
+    }
+
+    impl FollowHost for At {
+        fn world_pos(&self) -> (f64, f64) {
+            map_pixel_world_origin(self.pixel.0, self.pixel.1)
+        }
+        fn map_pixel(&self) -> (f64, f64) {
+            self.pixel
+        }
+        fn yaw(&self) -> f64 {
+            self.yaw
+        }
+        fn paths_data_point(&self, _: f64, _: f64) -> i32 {
+            self.paths
+        }
+        fn roads_data_point(&self, _: f64, _: f64) -> i32 {
+            self.paths
+        }
+        fn location_tile_rect(&self, _: f64, _: f64) -> Option<LocationTile> {
+            None
+        }
+        fn has_current_location(&self) -> bool {
+            false
+        }
+        fn current_location_name(&self) -> String {
+            String::new()
+        }
+        fn has_junction_map(&self) -> bool {
+            true
+        }
     }
 
     #[test]
-    fn a_heading_takes_the_mods_bands() {
-        assert_eq!(direction_of_yaw(0.0, false), dir::N);
-        assert_eq!(direction_of_yaw(22.5, false), dir::N, "the cardinal's edge is its own");
-        assert_eq!(direction_of_yaw(45.0, false), dir::NE);
-        assert_eq!(direction_of_yaw(-90.0, false), dir::W);
-        assert_eq!(direction_of_yaw(0.0, true), dir::S);
-        assert_eq!(direction_of_yaw(200.0, false), dir::S, "within 22.5 of south");
-        assert_eq!(direction_of_yaw(215.0, false), dir::SW);
-    }
-
-    #[test]
-    fn a_two_way_pixel_carries_on_and_a_fork_puts_the_map_up() {
-        let s = bag(false, false);
-        let mut h = JunctionHost::default();
-        // a road north-south: facing north it goes north; facing east it takes the way not behind (west is not a way)
-        let ns = dir::N | dir::S;
-        assert_eq!(h.leg_arrived(&s, (5, 5), 0.0, ns, false), Arrival::Straight(dir::N));
-        assert_eq!(h.leg_arrived(&s, (5, 5), 180.0, ns, false), Arrival::Straight(dir::S));
-        assert!(!h.on && h.feed(&s, 0, Box::new(Nothing)).is_none());
-        // a crossing past the Bay: the map goes up for that pixel and the heading
-        let fork = dir::N | dir::S | dir::E;
-        assert_eq!(h.leg_arrived(&s, (-300, 250), 90.0, fork, false), Arrival::Junction);
-        let j = h.feed(&s, 7, Box::new(Nothing)).expect("up");
-        assert_eq!(
-            (j.at, j.direction, j.marked, j.settings.size, j.settings.circular),
-            ((-300, 250), dir::E, 7, 90.0, false)
-        );
-        // turning redraws it; a non-persistent map goes when the next leg starts
-        h.frame((-300, 250), 180.0);
+    fn the_defaults_put_the_map_up_off_a_path_and_it_turns_with_the_heading() {
+        let bag = default_bag();
+        assert_eq!(bag["roadsJunctionMap"], true, "Roads integration and its map are on by default");
+        let mut h = JunctionHost::new(&bag);
+        // TAMRIEL-WIDE: a pixel past the Bay, no path under the body
+        let mut w = At { paths: 0, pixel: (-300.0, 250.0), yaw: 90.0 };
+        assert_eq!(h.follow_key(&w), vec![FollowEvent::Say(MSG_NO_PATH)]);
+        let j = h.feed(7, Box::new(Nothing)).expect("the toggle put it up");
+        assert_eq!((j.at, j.direction as i32, j.marked), ((-300, 250), dir::E as i32, 7));
+        w.yaw = 180.0;
+        assert!(h.frame(&w).is_empty());
         assert_eq!(h.at, Some(((-300, 250), dir::S)));
-        h.disable(&s, false);
-        assert!(!h.on);
-        assert_eq!(h.leg_arrived(&s, (1, 1), 0.0, fork, true), Arrival::Place);
+        h.follow_key(&w);
+        assert!(h.feed(7, Box::new(Nothing)).is_none(), "the toggle took it down");
+        assert!(h.frame(&w).is_empty());
     }
 
     #[test]
-    fn a_persistent_map_rides_every_leg_and_the_toggle_flips_it() {
-        let mut h = JunctionHost::default();
-        let s = bag(true, false);
-        h.leg_begun(&s, (3, 4), 270.0);
-        assert_eq!((h.on, h.at), (true, Some(((3, 4), dir::W))));
-        h.disable(&s, false);
-        assert!(h.on, "persistent: only a forced disable takes it");
-        h.disable(&s, true);
-        assert!(!h.on);
-        let s = bag(false, true);
-        assert!(h.no_path(&s, (3, 4), 0.0));
-        assert!(!h.no_path(&s, (3, 4), 0.0));
+    fn the_body_in_the_scene_is_placed_in_the_mods_world() {
+        let ((wx, wz), pixel, yaw) = WorldFollow::at([10.0, 0.0, -10.0], std::f32::consts::FRAC_PI_2, (100, 200));
+        assert_eq!(pixel, (100.0, 201.0), "south of the origin pixel's corner is the next row");
+        let (ox, oz) = map_pixel_world_origin(100.0, 201.0);
+        assert!((wx - ox - 400.0).abs() < 1e-6 && (wz - oz - (dfo_terrain::TERRAIN_SIZE - 10.0) * 40.0).abs() < 1e-3);
+        assert!((yaw - 90.0).abs() < 1e-4);
     }
 
     struct Nothing;

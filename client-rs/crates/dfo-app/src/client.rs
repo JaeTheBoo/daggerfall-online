@@ -95,6 +95,9 @@ pub struct Client {
     pub world: world::frame::WorldFrame,
     /// A place no place of the world names (the offline Elite Gate hall), shown while the source names none.
     pub staged: Option<Loaded>,
+    /// The Travel Options follow journey and its junction map (junction.rs), over Basic Roads' net.
+    pub junction: crate::junction::JunctionHost,
+    roads: Option<std::sync::Arc<crate::junction::NetRoads>>,
 }
 
 impl Client {
@@ -148,6 +151,8 @@ impl Client {
             lights_rate: Rate::new(LIGHTS_HZ),
             world: world::frame::WorldFrame::new(format),
             staged: None,
+            junction: crate::junction::JunctionHost::new(&crate::junction::default_bag()),
+            roads: crate::junction::load_roads(&crate::junction::default_bag()),
         }
     }
 
@@ -304,6 +309,37 @@ impl Client {
         self.cam.pitch = self.input.pitch;
     }
 
+    /// The follow key (Travel Options' FollowPathsKey): the journey down the path ahead, or the junction map flipped
+    /// off a path.
+    pub fn follow_key(&mut self) {
+        self.junction_step(true);
+    }
+
+    /// The follow journey's frame on the world's ground (`key`: the follow key pressed): the junction map turned with
+    /// the heading, its words said, and the feed's junction filled while the map is up. Off a ground it is empty.
+    fn junction_step(&mut self, key: bool) {
+        use crate::junction::{SharedRoads, WorldFollow};
+        use dfo_travel::follow::FollowEvent;
+        let Some(origin) = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin()) else {
+            self.panels.feed.junction = None;
+            return;
+        };
+        let (world, pixel, yaw_deg) = WorldFollow::at(self.cam.eye, self.cam.yaw, origin);
+        let location = match &self.source.view().place {
+            Some(Place::Exterior { location, .. }) if !location.is_empty() => Some(location.clone()),
+            _ => None,
+        };
+        let host = WorldFollow { world, pixel, yaw_deg, roads: self.roads.as_deref(), location };
+        let events = if key { self.junction.follow_key(&host) } else { self.junction.frame(&host) };
+        for e in events {
+            if let (FollowEvent::Say(text), Some(h)) = (e, &mut self.hud) {
+                h.text.say(text);
+            }
+        }
+        // shortcut: no place is marked on the junction map until the world's travel map marks one.
+        self.panels.feed.junction = self.roads.clone().and_then(|r| self.junction.feed(0, Box::new(SharedRoads(r))));
+    }
+
     /// One frame of `dt` seconds of real time.
     pub fn frame(&mut self, gpu: &Gpu, dt: f64) -> Result<(), String> {
         let dt = if dt.is_finite() { dt.clamp(0.0, MAX_DT) } else { 0.0 };
@@ -337,6 +373,7 @@ impl Client {
             self.update_sky(gpu);
         }
         self.place_camera();
+        self.junction_step(false);
         self.screens.watch(&Ctx::of(&*self.source));
         self.screens.frame(dt, &Ctx::of(&*self.source));
         self.panels_frame(dt);

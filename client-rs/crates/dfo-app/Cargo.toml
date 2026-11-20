@@ -26,6 +26,9 @@ dfo-arena = { path = "../dfo-arena" }
 dfo-ui-panes = { path = "../dfo-ui-panes" }
 # the item picture law (inventoryItemImage and its dye)
 dfo-items = { path = "../dfo-items" }
+# the Travel Options follow journey and its settings bag, at the mods' declared defaults
+dfo-travel = { path = "../dfo-travel" }
+dfo-realm = { path = "../dfo-realm" }
 winit = "0.30"
 png = "0.18"
 # grimoire-wood.jpg and grimoire-desk.jpg, the Grimoire dress's served pictures.
@@ -34,10 +37,6 @@ serde.workspace = true
 serde_json.workspace = true
 # The platform gamepad backend (feature `gamepad`); on Linux it needs libudev (libudev-dev to build).
 gilrs = { version = "0.11", optional = true }
-
-[dev-dependencies]
-# the Travel Options settings bag the junction host reads, as the mod's own law builds it
-dfo-travel = { path = "../dfo-travel" }
 
 [features]
 # Sound on the default output device (dfo-audio's cpal output); without it the engine is fed but silent.

@@ -82,6 +82,11 @@ pub fn stage(name: &str, eye: [f64; 3], now_ms: f64) -> WorldScene {
     s
 }
 
+/// Whether the scene presses the follow key once staged: in the wilds, off a path, it puts the junction map up.
+pub fn presses_follow(name: &str) -> bool {
+    name == "wilds"
+}
+
 /// One Court hall of the Spire's first band: a disc, its walk, an isle, a mist cave, a rail and a Gust's run.
 fn sample_hall() -> Value {
     json!({

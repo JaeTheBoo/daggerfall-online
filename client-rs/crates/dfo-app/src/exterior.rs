@@ -382,6 +382,11 @@ impl Ground {
         Ok(build_location_pixel(&ground, x, y, tiles.clone(), rect, *level)?.samples)
     }
 
+    /// The pixel whose corner is the scene's origin.
+    pub fn origin(&self) -> (i32, i32) {
+        self.town_pixel
+    }
+
     /// The map pixel under scene position `eye`.
     pub fn pixel_at(&self, eye: [f32; 3]) -> (i32, i32) {
         let (tx, ty) = self.town_pixel;
