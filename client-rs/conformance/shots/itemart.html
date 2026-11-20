@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- dataSource fetches `./arena2/*` relative to the document: the base makes that /arena2/*, which vite serves. -->
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Item Art Conformance</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}#c{position:fixed;inset:0;width:100vw;height:100vh;display:none}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+// Mounts the JS game's item screens standalone, with fake deps, for itemart-js.mjs to shoot. No world boot.
+// ?screen=pack|classic|shop|trade|loot  (&tab=<page id> for the pack)
+import { createWeapon } from '/src/combat/enemyEquipment.js';
+import { setItemFields, mintCondition, inventoryItemImage, templateByIndex } from '/src/systems/item/itemTemplates.js';
+import { randomizeArmorVariant } from '/src/systems/item/armorVariant.js';
+import { createBook } from '/src/systems/books.js';
+import { equipItem } from '/src/systems/equip.js';
+import { getBytes } from '/src/scenes/dataSource.js';
+import { DFPalette } from '/src/formats/dfPalette.js';
+import { textureArchive } from '/src/ui/textureCanvas.js';
+import { preloadPaperDollArt, refreshPaperDoll } from '/src/ui/paperDoll.js';
+import { totalGoldAmount } from '/src/systems/court.js';
+import { carriedWeight } from '/src/systems/inventory.js';
+import { entityMaxEncumbrance } from '/src/combat/formulas.js';
+import { isEquipped } from '/src/systems/equip.js';
+
+window.__itemart = { ready: false, error: null };
+const q = new URLSearchParams(location.search);
+const screen = q.get('screen') ?? 'pack';
+const IDENTITY = { gender: q.get('gender') ?? 'male', race: q.get('race') ?? 'Breton' };
+const PLATE_IRON = 0x200, CHAIN = 0x100;
+const ELVEN = 3, IRON = 0, STEEL = 1;
+
+// Fixed rolls: randomizeArmorVariant draws a style; 0 makes it the first of each range.
+const zero = () => 0;
+const armor = (templateIndex, material) => mintCondition(setItemFields({
+  group: 'Armor', templateIndex, material, variant: randomizeArmorVariant(templateIndex, material, zero),
+}));
+const plain = (group, templateIndex, extra = {}) =>
+  mintCondition({ group, templateIndex, name: templateByIndex(templateIndex)?.name, ...extra });
+
+function kit() {
+  const book = createBook(0) ?? plain('Books', 277, { message: 0 });
+  book.name = 'The First Scroll of Baan Dar';
+  const k = {
+    longsword: createWeapon(120, ELVEN, zero),
+    dagger: createWeapon(113, IRON, zero),
+    cuirass: armor(102, PLATE_IRON),
+    greaves: armor(104, PLATE_IRON),
+    cloak: plain('MensClothing', 154),
+    shield: armor(111, PLATE_IRON),
+    ring: plain('Jewellery', 135),
+    torch: plain('UselessItems2', 247),
+    ruby: plain('Gems', 0),
+    book,
+  };
+  return k;
+}
+const stock = () => [createWeapon(120, STEEL, zero), createWeapon(113, STEEL, zero), armor(102, CHAIN)];
+const lootPile = () => [...stock(), plain('Gems', 0)];
+
+function hero() {
+  const k = kit();
+  const e = {
+    name: 'Aldric Selvane', ...IDENTITY, faceIndex: 0,
+    career: { name: 'Spellsword' }, level: 1,
+    stats: { strength: 50, intelligence: 50, willpower: 50, agility: 50, endurance: 50, personality: 50, speed: 50, luck: 50 },
+    items: Object.values(k), goldPieces: 1240,
+  };
+  for (const it of [k.longsword, k.cuirass, k.greaves, k.cloak, k.shield, k.ring]) equipItem(e, it);
+  return { e, k };
+}
+
+const palette = new DFPalette();
+const fetchBytes = (n) => getBytes(n);
+const getTexture = async (a) => (await textureArchive(a))?.file ?? null;
+const fakeRenderer = { uploadTexture: () => ({}), releaseTexture() {}, textures: new Map() };
+
+async function dollFor(e, renderer = fakeRenderer) {
+  palette.load(await getBytes('ART_PAL.COL'), 'ART_PAL.COL');
+  await preloadPaperDollArt({ renderer, fetchBytes, palette, getTexture }, { ...IDENTITY, faceIndex: 0 });
+  await refreshPaperDoll(e);
+}
+
+const owner = {};   // the window the pane's keys are gated on (nothing covers it here)
+const dump = (screenName, items, e) => items.map((it) => ({
+  screen: screenName, worn: isEquipped(it), item: JSON.parse(JSON.stringify(it)), image: inventoryItemImage(it, e),
+}));
+
+async function mountPack({ loot = null } = {}) {
+  const { e, k } = hero();
+  await dollFor(e);
+  const { mountEnhancedInventory } = await import('/src/ui/enhanced/enhancedInventory.js');
+  const host = document.createElement('div');
+  host.id = 'enhanced-inventory';
+  host.style.cssText = 'position:fixed;inset:0;z-index:13;background:transparent;overflow:clip';
+  document.body.append(host);
+  const deps = { entity: e, items: () => e.items, wagonItems: () => [], onExit() {}, fpArm: null, owner };
+  if (loot) deps.loot = { items: () => loot, playerOwned: false };
+  const view = mountEnhancedInventory(host, deps);
+  return { e, k, view, host, items: [...e.items, ...(loot ?? [])] };
+}
+
+async function mountShop() {
+  const { e } = hero();
+  const shelf = stock();
+  const { mountEnhancedTrade } = await import('/src/ui/enhanced/enhancedTrade.js');
+  const host = document.createElement('div');
+  host.id = 'enhanced-trade';
+  host.style.cssText = 'position:fixed;inset:0;z-index:13;background:transparent;overflow:hidden';
+  document.body.append(host);
+  mountEnhancedTrade(host, tradeHooks(e, shelf, { owner, onExit() {} }));
+  return { e, items: [...e.items, ...shelf] };
+}
+
+function tradeHooks(e, shelf, extra = {}) {
+  return {
+    mode: 'Buy', shelfItems: () => shelf, packItems: () => e.items, deliver: () => {},
+    isEquipped: (it) => isEquipped(it), otherItems: () => [], repairItems: () => [], nowMinutes: () => 0,
+    accepts: () => true, enchanted: () => false, isBeingRepaired: () => false, allowMagicRepairs: false,
+    priceCtx: () => ({ quality: 10, priceAdjustment: 1000, holidayId: 0, guildFactionId: null, reducedRepairCost: null, skills: { mercantile: 5, personality: 50 } }),
+    gold: () => totalGoldAmount(e), rows: () => [], cityName: () => 'Daggerfall',
+    weight: () => ({ carriedWeightKg: carriedWeight(e), maxEncumbranceKg: entityMaxEncumbrance(e) }),
+    commit: () => {}, stealRefusal: () => null, pickpocketSkill: () => 0, tallyPickpocket() {}, tallyCrimeGuild() {},
+    crimeTheft() {}, spawnCityGuards() {}, say() {}, entity: e, shopName: 'The Item Art Shop', ...extra,
+  };
+}
+
+// The classic skin draws on the game's own WebGL2 renderer: one canvas, the game's pipeline for the icons, a frame loop.
+async function mountClassic(which) {
+  const [{ Renderer }, { createDataPipeline }, { makeFont }, { FntFile }, { UP_Y }, inv, trade] = await Promise.all([
+    import('/src/render/renderer.js'), import('/src/scenes/dataPipeline.js'), import('/src/ui/text.js'),
+    import('/src/formats/fntFile.js'), import('/src/world/mat4.js'),
+    import('/src/ui/native/nativeInventory.js'), import('/src/ui/native/nativeTrade.js'),
+  ]);
+  const canvas = document.getElementById('c');
+  canvas.style.display = 'block';
+  canvas.width = innerWidth; canvas.height = innerHeight;
+  canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true });
+  const renderer = new Renderer(canvas);
+  const { e } = hero();
+  palette.load(await getBytes('ART_PAL.COL'), 'ART_PAL.COL');
+  const pipeline = createDataPipeline({ renderer, arch: null, palette });
+  const deps = { renderer, fetchBytes, palette, getTexture: pipeline.getTexture };
+  await dollFor(e, renderer);
+  const font = makeFont(renderer, new FntFile().load(await fetchBytes('FONT0003.FNT')), 'FONT0003');
+  const icons = { getTexture: pipeline.getTexture, uploadRecord: pipeline.uploadRecord, textures: renderer.textures };
+  let win, shelf = [];
+  if (which === 'trade') {
+    await trade.preloadTradeArt(deps);
+    shelf = stock();
+    win = new trade.NativeTradeWindow(tradeHooks(e, shelf, { icons }));
+  } else {
+    await inv.preloadInventoryArt(deps);
+    win = new inv.NativeInventoryWindow({ entity: e, items: () => e.items, wagonItems: () => [], icons });
+  }
+  const ID = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  window.__itemart.frames = 0;
+  const frame = () => {
+    renderer.beginFrame(ID, ID, UP_Y);
+    win.draw(renderer, canvas, font);
+    window.__itemart.frames++;
+    if (!win.done) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  window.__itemart.win = win;
+  return { e, items: [...e.items, ...shelf] };
+}
+
+const run = {
+  pack: async () => mountPack(),
+  loot: async () => mountPack({ loot: lootPile() }),
+  shop: mountShop,
+  classic: async () => mountClassic('classic'),
+  trade: async () => mountClassic('trade'),
+};
+
+try {
+  const got = await run[screen]();
+  window.__itemart.items = dump(screen, got.items, got.e);
+  window.__itemart.ready = true;
+} catch (err) {
+  window.__itemart.error = String(err?.stack ?? err);
+  console.error('[itemart]', err);
+}
+</script>
+</body>
+</html>

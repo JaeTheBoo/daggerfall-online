@@ -812,8 +812,7 @@ impl Panels {
     ) {
         self.size = (w as f64, h as f64);
         let mut q = Quads::new();
-        let icons = player.items.iter().chain(player.trade.iter().flat_map(|t| &t.remote)).map(|i| i.icon);
-        art.load_icons(gpu, icons);
+        art.load_icons(gpu, crate::itemart::keys(player));
         if self.open.is_some() {
             // Composed once per look (the pack's figure).
             art.update_doll(gpu, player);

@@ -24,6 +24,7 @@ pub mod hit;
 pub mod hud;
 pub mod image;
 pub mod inventory;
+pub mod itemicon;
 pub mod journal;
 pub mod levelup;
 pub mod menu;
