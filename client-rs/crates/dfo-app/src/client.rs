@@ -90,6 +90,9 @@ pub struct Client {
     pub doors: crate::host::doors::Doors,
     walk: crate::host::walk::WalkMode,
     play_clock: crate::host::clock::PlayClock,
+    /// The screenshot gallery, and a PrintScreen asked since the last frame drawn.
+    pub shots: crate::host::shots::Shots,
+    pub shot_asked: bool,
     /// Time the mobiles' clocks are owed since their last rebuild.
     sprite_dt: f64,
     hud_rate: Rate,
@@ -155,6 +158,8 @@ impl Client {
             doors: Default::default(),
             walk: Default::default(),
             play_clock: crate::host::clock::PlayClock::new(),
+            shots: crate::host::shots::Shots::open(crate::store::config_dir().map(|d| d.join("shots"))),
+            shot_asked: false,
             sprite_dt: 0.0,
             hud_rate: Rate::new(HUD_STATUS_HZ),
             mobiles_rate: Rate::new(MOBILES_HZ),
@@ -721,6 +726,14 @@ impl Client {
         self.screens.is_open() || self.panels.is_open() || self.panels.arrange.prefs.arranging()
     }
 
+    /// The place's name as a screenshot keeps it: its location, or "" before the world says.
+    pub fn place_name(&self) -> String {
+        match &self.source.view().place {
+            Some(Place::Exterior { location, .. } | Place::Dungeon { location, .. }) => location.clone(),
+            _ => String::new(),
+        }
+    }
+
     /// The offline samples in every window's feed (the viewer's stand-in for the world's books).
     pub fn sample_feed(&mut self, gpu: &Gpu) {
         let Some(art) = self.screens.art.as_mut() else { return };
@@ -868,7 +881,9 @@ impl Client {
         if !repeat && (!taken || !down) {
             let b = crate::input::Button::Key(code);
             if down {
-                if let Some(i) = self.walk.press(&self.screens.bindings.actions(b)) {
+                let actions = self.screens.bindings.actions(b);
+                self.shot_asked |= actions.contains(&"PrintScreen");
+                if let Some(i) = self.walk.press(&actions) {
                     self.input.push(i);
                 }
             }

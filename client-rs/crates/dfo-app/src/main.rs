@@ -566,6 +566,20 @@ impl Shown {
             (None, Some(door)) => door.draw(&self.gpu, &view, self.config.width, self.config.height),
             (None, None) => self.client.draw(&self.gpu, &view, self.config.width, self.config.height),
         }
+        if std::mem::take(&mut self.client.shot_asked) && self.intro.is_none() && self.door.is_none() {
+            // The surface cannot be read back: the frame is drawn again offscreen for the gallery.
+            let (w, h) = (self.config.width, self.config.height);
+            let target = dfo_ui::gpu::offscreen_target(&self.gpu, w, h);
+            self.client.draw(&self.gpu, &target.create_view(&Default::default()), w, h);
+            let rgba = dfo_ui::gpu::read_rgba(&self.gpu, &target);
+            let place = self.client.place_name();
+            let at = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0.0, |d| d.as_millis() as f64);
+            if self.client.shots.take(&rgba, w, h, &place, at).is_none() {
+                eprintln!("dfo-app: the screenshot did not encode");
+            }
+        }
         self.gpu.queue.present(frame);
         Ok(())
     }

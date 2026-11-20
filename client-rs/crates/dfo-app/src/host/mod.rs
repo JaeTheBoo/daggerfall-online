@@ -10,4 +10,5 @@ pub mod clock;
 pub mod doors;
 #[allow(dead_code)]
 pub mod rules;
+pub mod shots;
 pub mod walk;

@@ -46,6 +46,9 @@ use super::samples::enh::{self as samples, ShotArt};
 use super::{req, Out, PCtx, PEv, Panel, PanelId, SkinHook};
 use crate::screens::Screen;
 use crate::store::{format_value, law, step_value, LawItem, Store};
+use dfo_ui_enhanced::menu::overhauls::{
+    preset_writes, sound_panel, texture_panel, End, RowEnds, TextureState, SOUND_ROWS,
+};
 
 /// What the enhanced screens draw with, loaded once from the classic screens' art.
 pub struct EnhArt {
@@ -594,8 +597,15 @@ impl EnhPanel {
 }
 
 fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Result<Out, MenuRequest> {
+    overhaul_cards(d, store);
     let s = &mut d.settings;
     match r {
+        MenuRequest::UseLook { panel, option } if panel == "sound" => {
+            let end = if option == "classic" { End::Classic } else { End::Enhanced };
+            let writes = preset_writes(&sound_rows(store), end);
+            let keys = sound_row_laws().map(|l| l.key.as_str());
+            return Ok(Out::Prefs(keys.zip(writes).collect()));
+        }
         MenuRequest::Go(s) => d.section = s,
         MenuRequest::Level(l) => d.home_level = l,
         MenuRequest::PauseTab(t) => d.pause_tab = t,
@@ -658,6 +668,32 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
         r => return Err(r),
     }
     Ok(Out::None)
+}
+
+/// The Sound card's rows this client keeps (overhauls.js SOUND_ROWS): Enhanced sounds. Immersive Footsteps is a
+/// mod's row, not in this client, so the presets leave it out.
+fn sound_row_laws() -> impl Iterator<Item = &'static LawItem> {
+    SOUND_ROWS.iter().filter_map(|r| law(&format!("feat:{r}"))).filter(|l| l.kind == "switch")
+}
+
+/// Each sound row's two ends (Off, its shipped default) and where the store has it.
+fn sound_rows(store: &Store) -> Vec<RowEnds> {
+    sound_row_laws()
+        .map(|l| RowEnds {
+            classic: "false".into(),
+            enhanced: l.default.clone(),
+            now: store.raw(l).to_owned(),
+            forced: false,
+        })
+        .collect()
+}
+
+/// The Overhauls cards from the store: the Sound card's look in effect off its rows, and the Texture card's (no
+/// texture pack loads in this client, so Classic is worn).
+fn overhaul_cards(d: &mut MenuData, store: &Store) {
+    d.overhauls.sound = sound_panel(&sound_rows(store));
+    let worn = TextureState { classic_worn: true, ..TextureState::default() };
+    d.overhauls.texture = texture_panel(&worn, d.overhauls.texture.at);
 }
 
 /// `after` shows a line `before` did not (counting repeats).
