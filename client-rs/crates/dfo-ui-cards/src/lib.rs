@@ -1,0 +1,19 @@
+//! DFO Online's small windows, cards and doors, ported from `src/ui` (the JS stays the source of truth): the plain
+//! parchment boxes, the transport, loot, history and Daedra windows, the item cards (armour, set, sigil, temperature),
+//! the guild pages, the map marks and the shop and service doors. Each window draws with dfo-ui's kit, reads its
+//! state through plain structs or a small trait, and answers presses as a request enum for the app to send on.
+//! Nothing here decides an outcome, a price or a chance.
+
+pub mod armour;
+pub mod boxes;
+pub mod card;
+pub mod daedra;
+pub mod history;
+pub mod loot_panel;
+pub mod peer_bind;
+pub mod scrollbar;
+pub mod set_card;
+pub mod sigil_card;
+pub mod sockets;
+pub mod temperature;
+pub mod transport;
