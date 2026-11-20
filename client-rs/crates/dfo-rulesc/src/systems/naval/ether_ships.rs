@@ -181,11 +181,11 @@ pub fn haunt_spread(band: &str) -> f64 {
 }
 
 // ethericSea.js's pieces the haunts read.
-const BANDS: [(&str, f64); 4] = [("shallows", 0.0), ("reaches", 12.0), ("deep", 45.0), ("abyss", 140.0)];
-const LEAGUE_PX: f64 = 4828.0 / 819.2;
-const VEIL_X: f64 = 8128.0 - 16.0;
+pub(crate) const BANDS: [(&str, f64); 4] = [("shallows", 0.0), ("reaches", 12.0), ("deep", 45.0), ("abyss", 140.0)];
+pub(crate) const LEAGUE_PX: f64 = 4828.0 / 819.2;
+pub(crate) const VEIL_X: f64 = 8128.0 - 16.0;
 /// Veilhaven's py: its cell's row (floor(499.2 / 2) = 249) and its place in the cell (5), from the box's top.
-const VEILHAVEN_PY: f64 = -7680.0 + 249.0 * 10.0 + 5.0;
+pub(crate) const VEILHAVEN_PY: f64 = -7680.0 + 249.0 * 10.0 + 5.0;
 const COMPASS: [&str; 16] = [
     "north",
     "north-north-east",
@@ -210,7 +210,7 @@ fn in_ether(x: f64, y: f64) -> bool {
 }
 
 /// ethericSea.js `etherHash`.
-fn ether_hash(ns: &[i32]) -> u32 {
+pub(crate) fn ether_hash(ns: &[i32]) -> u32 {
     let mut h = 0x811c9dc5u32 ^ 0xe7e4;
     for &n in ns {
         h ^= n as u32;
