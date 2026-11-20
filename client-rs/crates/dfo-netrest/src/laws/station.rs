@@ -1,6 +1,8 @@
 //! `stationLaw.js`: the stations' fees and the voucher a fee's payment leaves on a work. `workStation` reads the
 //! recipe tables (professionLaw.js, recipeLaw.js) and `feeSplit` the save's coin (realm/homeChange.js), neither in this
-//! crate's reach; the HMAC signing is the account service's (it holds the vault key). Those are not ported here.
+//! crate's reach; the HMAC signing is the account service's (it holds the vault key), and so are its checks
+//! (`voucherTrue`, `refusalTrue`, run by the game server's station acts): the client never checks a voucher's HMAC.
+//! Those are not ported here.
 
 use serde_json::Value;
 

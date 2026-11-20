@@ -266,3 +266,8 @@ string rules the modules share.
 small client laws and books (`laws`, `side`), the Elite Breach's route, room, receipt and hall clamp (`elite`), and the
 regional name generator (`names`). `conformance/netrest.fixture.mjs` runs each `conformance/netrest/<part>.mjs`
 against the real JS and writes `fixtures/netrest/<part>.json`; `cargo test -p dfo-netrest` holds the Rust to them.
+
+`dfo-netrest` also checks the one signature the client runs: the hub's Ed25519 signature on a stranger's Elite Gate
+arch (`elite::receipt::verify_eg_call`, on ed25519-dalek), and keeps the sea referee's numbers (`sea::SEA_REF`).
+`conformance/net5/netrest.mjs` signs calls with fixed keys through the JS and records its verdicts in
+`fixtures/net5/netrest/`; `tests/net5_netrest.rs` must give each one.
