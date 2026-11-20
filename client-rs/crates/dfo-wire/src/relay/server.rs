@@ -1,8 +1,7 @@
 //! Relay to client: the frames the relay sends, and the client reader's state-free drops.
 
-use super::client::LIVE_EVENTS;
 use super::limits as L;
-use super::{chat_says_something, integer, is_object, js_len, pose_ok, safe_int, Body, Pose};
+use super::{is_object, js_len, law, safe_int, Body, Pose};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -323,25 +322,112 @@ pub enum RelayToClient {
     Error(Body),
 }
 
-/// `validRoll`: the spec's law, `n` dice each 1..m, the total their sum plus `k`.
-fn roll_ok(m: &Body) -> bool {
-    let n = integer(m.get("n")).filter(|n| (1.0..=L::ROLL_DICE_MAX as f64).contains(n));
-    let s = integer(m.get("m")).filter(|s| (2.0..=L::ROLL_SIDES_MAX as f64).contains(s));
-    let k = integer(m.get("k")).filter(|k| k.abs() <= L::ROLL_MOD_MAX as f64);
-    let (Some(n), Some(s), Some(k), Some(Value::Array(dice))) = (n, s, k, m.get("dice")) else {
-        return false;
+/// Is a law's answer a yes? (`null`, `false`, `0` and `''` are the JS's no.)
+fn yes(v: &Value) -> bool {
+    !matches!(v, Value::Null | Value::Bool(false))
+        && v.as_f64() != Some(0.0)
+        && v.as_str() != Some("")
+}
+
+/// The text `sanitizeChat` leaves of a field: is there any? A line with nothing left is dropped.
+fn says(v: Option<&Value>) -> bool {
+    v.and_then(Value::as_str)
+        .is_some_and(|t| !law::core::sanitize_chat_str(t).is_empty())
+}
+
+/// What the client's reader asks of a kind's body before it hands it on, whatever room it stands in: the arm's own
+/// law (`_frame` in online.js). A frame one of these refuses is dropped in every room.
+fn body_ok(t: &str, m: &Body) -> bool {
+    use law::{core, directed, events, hub, peers, realms, tables};
+    let whole = Value::Object(m.clone());
+    let field = |k: &str| m.get(k).cloned().unwrap_or(Value::Null);
+    let id_ok = m.get("id").is_some_and(Value::is_string);
+    let law: Option<law::Law> = match t {
+        "dref" => Some(directed::valid_duel_ref_out),
+        "vit" => Some(directed::valid_vit_out),
+        "wref" => Some(directed::valid_wild_ref_out),
+        "wdun" => Some(directed::valid_wdun_out),
+        "parkYeet" => Some(directed::valid_park_yeet),
+        "arena" => Some(tables::read_arena_out),
+        "holdem" => Some(tables::valid_holdem_out),
+        "iliac" => Some(tables::valid_iliac_out),
+        "gambit" => Some(tables::valid_gambit_out),
+        "gate" => Some(events::valid_gate_out),
+        "siege" => Some(events::valid_siege_out),
+        "raid" => Some(events::valid_raid_out),
+        "serpent" => Some(events::valid_serpent_out),
+        "dragon" => Some(events::valid_dragon_out),
+        "rite" => Some(events::valid_rite_out),
+        "star" => Some(events::valid_star_out),
+        "ow" => Some(events::valid_ow_out),
+        "dv" => Some(realms::valid_delve_out),
+        "sd" => Some(realms::valid_sd_out),
+        "kt" => Some(realms::valid_ketch_out),
+        "eg" => Some(realms::valid_eg_out),
+        "sev" => Some(hub::valid_staff_event_out),
+        "grant" => Some(hub::valid_grant_out),
+        "home" => Some(hub::valid_home_frame),
+        "yard" => Some(hub::valid_yard_frame),
+        "social" => Some(hub::valid_social_frame),
+        "stp" => Some(hub::valid_staff_teleport_out),
+        "fol" => Some(hub::valid_follow_out),
+        "cfg" => Some(hub::valid_relay_cfg_out),
+        "party" => Some(hub::valid_party_frame),
+        "amap" => Some(hub::valid_amap_frame),
+        "quest" => Some(hub::valid_quest_frame),
+        "hub" => Some(hub::hub_hop_of),
+        // the pass is kept for the room it came in on; whether it is one at all is the room's alone to ignore
+        "gp" => Some(hub::gs_pass_of),
+        _ => None,
     };
-    if dice.len() != n as usize {
-        return false;
+    if let Some(law) = law {
+        return yes(&law(&whole));
     }
-    let mut sum = 0.0;
-    for d in dice {
-        match integer(Some(d)) {
-            Some(d) if (1.0..=s).contains(&d) => sum += d,
-            _ => return false,
+    match t {
+        // the directed frames: a sender, and the data its law takes (whom it names is the reader's own state)
+        "trade" => id_ok && yes(&directed::valid_trade_data(&field("data"))),
+        "cast" => id_ok && yes(&directed::valid_cast_data(&field("data"))),
+        "card" => id_ok && yes(&directed::valid_card_data(&field("data"))),
+        "page" => id_ok && yes(&directed::valid_page_data(&field("data"))),
+        "duel" => id_ok && yes(&directed::valid_duel_data(&field("data"))),
+        "wed" => id_ok && yes(&directed::valid_wed_data(&field("data"))),
+        // a directed wild frame carries `data`; a room's word on its remains does not
+        "wild" if m.contains_key("data") => id_ok && yes(&directed::wild_directed(&field("data"))),
+        "wild" => yes(&directed::valid_wild_out(&whole)),
+        "trav" => yes(&hub::valid_traveller_frame(&whole)),
+        "watch" => yes(&hub::read_watch_receipt(&field("r"))),
+        "maul" => yes(&hub::read_maul_proof(&field("p"))),
+        "renown" => id_ok && yes(&peers::read_renown(&whole)),
+        "guild" => id_ok,
+        // restartSoon.js restartSecondsOk: told 5 to 900 seconds ahead
+        "restart" => safe_int(m.get("s")).is_some_and(|s| (5..=900).contains(&s)),
+        "pose" => id_ok && yes(&core::valid_pose(&field("p"))),
+        "chat" if m.get("ch").and_then(Value::as_str) == Some("staff") => {
+            safe_int(m.get("sl")).is_some_and(|n| n > 0)
         }
+        "chat" => id_ok && says(m.get("text")),
+        "red" | "dm" => says(m.get("text")),
+        "roll" => {
+            let mut roll = Body::new();
+            for k in ["n", "m", "k", "dice", "total"] {
+                if let Some(v) = m.get(k) {
+                    roll.insert(k.into(), v.clone());
+                }
+            }
+            id_ok && yes(&peers::valid_roll(&Value::Object(roll)))
+        }
+        "event" => match m.get("kind").and_then(Value::as_str) {
+            Some("") => true,
+            _ => yes(&peers::valid_live_event(&whole)),
+        },
+        "park" => {
+            id_ok
+                && m.get("k").and_then(Value::as_str).is_some_and(|k| {
+                    k.len() == 24 && k.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+                })
+        }
+        _ => true,
     }
-    integer(m.get("total")) == Some(sum + k)
 }
 
 /// The client's reader on one relay frame (`OnlineSession._receive` and `_frame`): the frame, or why it is dropped
@@ -365,24 +451,10 @@ pub fn parse_relay_value(v: Value) -> Result<RelayToClient, Ignored> {
     let id_ok = m.get("id").is_some_and(Value::is_string);
     let ok = match t {
         "pong" => return Ok(RelayToClient::Pong),
-        "pose" => id_ok && pose_ok(m.get("p")),
         "join" | "leave" => id_ok,
         "world" | "foes" | "own" | "hit" | "act" => id_ok && is_object(m.get("data")),
         "poses" => m.get("l").is_some_and(Value::is_array),
         "fb" => m.get("f").is_some_and(Value::is_array),
-        "chat" if m.get("ch").and_then(Value::as_str) == Some("staff") => {
-            safe_int(m.get("sl")).is_some_and(|n| n > 0)
-        }
-        "chat" => {
-            id_ok
-                && m.get("text")
-                    .and_then(Value::as_str)
-                    .is_some_and(chat_says_something)
-        }
-        "red" | "dm" => m
-            .get("text")
-            .and_then(Value::as_str)
-            .is_some_and(chat_says_something),
         "muted" | "banned" | "frozen" => safe_int(m.get("until")).is_some_and(|n| n >= 0),
         "law" => m
             .get("order")
@@ -402,20 +474,15 @@ pub fn parse_relay_value(v: Value) -> Result<RelayToClient, Ignored> {
                 && m.get("on").is_some_and(Value::is_number)
         }
         "n" => safe_int(m.get("n")).is_some(),
-        "roll" => id_ok && roll_ok(&m),
-        "event" => match m.get("kind").and_then(Value::as_str) {
-            Some("") => true,
-            Some(k) => LIVE_EVENTS.contains(&k) && safe_int(m.get("at")).is_some_and(|a| a > 0),
-            None => false,
-        },
         "parks" => m.get("data").is_some_and(Value::is_array),
         "caravan" => matches!(m.get("data"), Some(Value::Null | Value::Object(_))),
-        "welcome" | "host" | "gp" | "trade" | "cast" | "card" | "page" | "duel" | "dref"
-        | "wed" | "wild" | "vit" | "wref" | "arena" | "gate" | "siege" | "raid" | "sev"
-        | "serpent" | "dragon" | "wdun" | "rite" | "dv" | "maul" | "star" | "sd" | "kt" | "eg"
-        | "watch" | "grant" | "ow" | "park" | "parkYeet" | "renown" | "guild" | "holdem"
-        | "iliac" | "gambit" | "restart" | "home" | "yard" | "social" | "stp" | "fol" | "back"
-        | "hub" | "found" | "ldo" | "cfg" | "party" | "amap" | "quest" | "trav" | "error" => true,
+        "pose" | "chat" | "red" | "dm" | "roll" | "event" | "welcome" | "host" | "gp" | "trade"
+        | "cast" | "card" | "page" | "duel" | "dref" | "wed" | "wild" | "vit" | "wref"
+        | "arena" | "gate" | "siege" | "raid" | "sev" | "serpent" | "dragon" | "wdun" | "rite"
+        | "dv" | "maul" | "star" | "sd" | "kt" | "eg" | "watch" | "grant" | "ow" | "park"
+        | "parkYeet" | "renown" | "guild" | "holdem" | "iliac" | "gambit" | "restart" | "home"
+        | "yard" | "social" | "stp" | "fol" | "back" | "hub" | "found" | "ldo" | "cfg"
+        | "party" | "amap" | "quest" | "trav" | "error" => body_ok(t, &m),
         _ => return drop("unknown kind"),
     };
     if !ok {

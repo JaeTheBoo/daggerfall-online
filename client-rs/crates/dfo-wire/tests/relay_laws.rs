@@ -34,7 +34,10 @@ fn every_law_answers_as_the_js() {
                 want
             };
             let got = port(input);
-            if &got != want {
+            // the text, not only the value: the same keys in the same order as JSON.stringify writes them
+            #[allow(clippy::cmp_owned)]
+            // the text on purpose: a value compare would drop the key order
+            if got.to_string() != want.to_string() {
                 bad.push(format!(
                     "{name}({input:.200}): js {want:.200}, rust {got:.200}"
                 ));
@@ -42,6 +45,13 @@ fn every_law_answers_as_the_js() {
             n += 1;
         }
     }
+    let mut per_law = std::collections::BTreeMap::new();
+    for b in &bad {
+        *per_law
+            .entry(b.split(['(', ':']).next().unwrap_or(""))
+            .or_insert(0) += 1;
+    }
+    eprintln!("cases that differ, by law: {per_law:?}");
     let shown: Vec<_> = bad.iter().take(60).collect();
     assert!(
         bad.is_empty(),

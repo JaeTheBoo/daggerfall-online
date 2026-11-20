@@ -6,18 +6,16 @@
 //! [`parse_relay`]). A socket whose hello offered the second wire (`w2: 1`) hears its poses and frames batched
 //! (`poses` and `fb`, see [`unbatch`]).
 //!
-//! What is ported, and what is not yet:
+//! What is ported:
 //! - every kind both ways, with its top-level fields under their JS names;
-//! - every refusal `parseClient` makes before a kind's own body law (sizes, the hello, JSON, the order and chat
-//!   shapes, the pose's bounds), with the JS's own error words;
-//! - the kinds whose body has a law of its own (a gate's, a siege's, a card table's...) carry that body as a JSON
-//!   map ([`Body`]): it travels exactly, but its law is not ported, so a body the JS refuses is still taken here.
-//!   `conformance/fixtures/relay/c2r.json` marks those refusals `layer: "body"`. `social` and `amap` are ported;
-//! - what the JS takes is kept as it came: its projections (the pose's clamps and yaw wrap, `sanitizeName`,
-//!   `validLook`, the chat line's cut and word mask, the quest name's cut) are not ported;
-//! - JSON itself: serde_json refuses a lone surrogate escape, nesting past 128 levels and a number past `f64`,
-//!   which `JSON.parse` takes; a line of nothing but Unicode format characters outside [`chat_says_something`]'s
-//!   table is taken here and refused by the JS.
+//! - `parseClient` whole: every refusal in its order and its words, and what the relay keeps of a frame it takes
+//!   (each kind's own law's projection: the pose's clamps, `sanitizeName`, `validLook`, the chat line's cleaning and
+//!   word mask, every body law), key order included. A [`ClientToRelay`] is that kept frame; `vit` and `raidtowns`
+//!   are kept in the relay's own shape, which differs from the one a client sends;
+//! - the client reader's drops: each arm's own law, the ones that hold in any room ([`parse_relay`]); a relay frame
+//!   it takes is kept as it came, and what the reader makes of it is the law's answer ([`law`], by its JS name);
+//! - JSON itself, except where serde_json cannot follow `JSON.parse`: a lone surrogate escape (a Rust string cannot
+//!   hold one), nesting past 128 levels and a number past `f64` are refused as "not JSON" (pinned by the tests).
 //!
 //! The JS stays the source of truth: `conformance/relay.fixture.mjs` writes the fixtures the tests read.
 
@@ -102,42 +100,4 @@ pub(crate) fn safe_int(v: Option<&Value>) -> Option<i64> {
 /// Is this value a JSON object that is not an array (the JS's `v && typeof v === 'object' && !Array.isArray(v)`)?
 pub(crate) fn is_object(v: Option<&Value>) -> bool {
     matches!(v, Some(Value::Object(_)))
-}
-
-/// `validPose`'s refusal: a pose is null unless `x`, `y`, `z`, `yaw` and `pitch` are finite numbers and the place
-/// is inside the world's bounds. (Its projection - the clamps and the defaults it fills - is not ported: a pose
-/// it takes is kept as it came.)
-pub fn pose_ok(p: Option<&Value>) -> bool {
-    let Some(Value::Object(p)) = p else {
-        return false;
-    };
-    let f = |k: &str| finite(p.get(k));
-    let (Some(x), Some(y), Some(z)) = (f("x"), f("y"), f("z")) else {
-        return false;
-    };
-    if f("yaw").is_none() || f("pitch").is_none() {
-        return false;
-    }
-    let bound = limits::POSE_BOUND as f64;
-    x.abs() <= bound && z.abs() <= bound && y.abs() <= limits::POSE_Y_BOUND as f64
-}
-
-/// The characters `sanitizeChat` keeps visible, collapsed and trimmed: is anything left to say? A line with nothing
-/// left is refused both ways.
-///
-/// shortcut: drops control characters and the common Unicode format characters (Cf) from a fixed table, not the
-/// full Cf category, and does not run the word filter (which never empties a line); upgrade to a Unicode table if a
-/// fixture ever shows a line the JS empties and this keeps.
-pub fn chat_says_something(text: &str) -> bool {
-    text.chars().any(|c| {
-        let n = c as u32;
-        !(c.is_whitespace()
-            || n < 32
-            || (0x7f..=0x9f).contains(&n)
-            || matches!(n, 0xad | 0x61c | 0x180e | 0x200b..=0x200f | 0x202a..=0x202e | 0x2060..=0x206f | 0xfeff)
-            || (0xfe00..=0xfe0e).contains(&n)
-            || (0xfff9..=0xfffb).contains(&n)
-            || (0xe0000..=0xe007f).contains(&n)
-            || (0xe0100..=0xe01ef).contains(&n))
-    })
 }

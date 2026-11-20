@@ -118,3 +118,36 @@ pub fn by_name(name: &str) -> Option<Law> {
         _ => return None,
     })
 }
+
+/// A number as `JSON.stringify` would write it, read back: a whole number is an integer (`-0` is `0`), a fraction
+/// a float, and anything not finite `null`. Every law answers numbers through this, so they compare equal to the
+/// JS's answer read from JSON.
+pub fn num(f: f64) -> Value {
+    if !f.is_finite() {
+        Value::Null
+    } else if f.fract() == 0.0 && (0.0..1.844_674_407_370_955_2e19).contains(&f) {
+        Value::from(f as u64) // JSON.stringify writes digits; serde_json reads them back as an integer when one fits
+    } else if f.fract() == 0.0 && (-9.223_372_036_854_776e18..0.0).contains(&f) {
+        Value::from(f as i64)
+    } else {
+        Value::from(f)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::num;
+    use serde_json::json;
+
+    #[test]
+    fn numbers_read_as_the_js_writes_them() {
+        assert_eq!(num(1.0), json!(1));
+        assert_eq!(num(-0.0), json!(0));
+        assert_eq!(num(1.5), json!(1.5));
+        assert_eq!(num(f64::NAN), json!(null));
+        assert_eq!(
+            num(1e17),
+            serde_json::from_str::<serde_json::Value>("100000000000000000").unwrap()
+        );
+    }
+}

@@ -213,7 +213,13 @@ export function casesOf(law, seeds, max = 90) {
     for (const p of paths(s)) for (const x of swaps(p.reduce((o, k) => o?.[k], s))) near.push(put(s, p, x));
   }
   const r = rng(inputs.length * 7919 + near.length);
-  while (inputs.length < max && near.length) add(near.splice(Math.floor(r() * near.length), 1)[0]);
+  // a big neighbour says little a small one does not: a few of them, so the fixture stays small
+  let big = 0;
+  while (inputs.length < max && near.length) {
+    const v = near.splice(Math.floor(r() * near.length), 1)[0];
+    if ((JSON.stringify(v ?? null)?.length ?? 0) > 1024 && big++ >= 2) continue;
+    add(v);
+  }
   return inputs.flatMap((input) => {
     let out;
     try { out = law.fn(structuredClone(input)); } catch (e) { out = { $threw: String(e?.message ?? e) }; }

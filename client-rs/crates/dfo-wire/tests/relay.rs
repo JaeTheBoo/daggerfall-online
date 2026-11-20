@@ -100,70 +100,65 @@ fn the_closed_lists_are_the_js_ones() {
 }
 
 #[test]
-fn every_client_frame_the_js_takes_parses_and_reencodes_as_sent() {
-    let mut n = 0;
+fn every_client_frame_the_js_takes_is_kept_as_the_js_keeps_it() {
+    // the value is the JS's projection (`parsed`); a frame the projection leaves as sent re-encodes to its text
+    let (mut n, mut same_text, mut order_differs) = (0, 0, Vec::new());
     for e in entries("c2r.json")
         .iter()
-        .filter(|e| e.get("parsed").is_some())
+        .filter(|e| e.get("parsed").is_some() && e["layer"] != "gap")
     {
         let text = text_of(e);
         let has_hello = e["has_hello"].as_bool().unwrap();
         let f = parse_client(&text, has_hello)
-            .unwrap_or_else(|r| panic!("{}: refused '{}': {text}", name(e), r));
-        if e["exact"].as_bool() == Some(true) {
-            let sent: Value = serde_json::from_str(&text).unwrap();
-            assert_eq!(
-                serde_json::to_value(&f).unwrap(),
-                sent,
-                "{}: the value",
-                name(e)
-            );
-            assert_eq!(f.to_text(), text, "{}: the text, byte for byte", name(e));
+            .unwrap_or_else(|r| panic!("{}: refused '{}': {text:.200}", name(e), r));
+        let kept = serde_json::to_value(&f).unwrap();
+        assert_eq!(kept, e["parsed"], "{}: the value the relay keeps", name(e));
+        let sent: Value = serde_json::from_str(&text).unwrap();
+        // the relay hands on JSON.stringify of what it keeps: the same keys in the same order
+        let js_text = serde_json::to_string(&e["parsed"]).unwrap();
+        if f.to_text() != js_text {
+            order_differs.push(name(e).to_string());
+        }
+        if e["exact"] == true && kept == sent && js_text == text {
+            same_text += 1;
         }
         n += 1;
     }
     assert!(n > 100, "only {n} valid client frames");
+    assert!(
+        order_differs.is_empty(),
+        "keys in another order than the JS's: {order_differs:?}"
+    );
+    assert!(
+        same_text > 50,
+        "only {same_text} frames kept byte for byte as sent"
+    );
 }
 
 #[test]
 fn every_client_frame_the_js_refuses_is_refused_in_its_words() {
-    let (mut envelope, mut body_gap) = (0, Vec::new());
+    let mut n = 0;
     for e in entries("c2r.json")
         .iter()
         .filter(|e| e.get("error").is_some())
     {
         let text = text_of(e);
         let want = e["error"].as_str().unwrap();
-        let got = parse_client(&text, e["has_hello"].as_bool().unwrap());
-        if e["layer"] == "body" {
-            // a kind's own body law, not ported: taken here, or refused in the JS's words
-            match got {
-                Ok(_) => body_gap.push(name(e).to_string()),
-                Err(r) => assert_eq!(r.0, want, "{}", name(e)),
-            }
-            continue;
-        }
-        match got {
+        match parse_client(&text, e["has_hello"].as_bool().unwrap()) {
             Ok(f) => panic!("{}: the JS refuses '{want}', rust took {f:?}", name(e)),
             Err(r) => assert_eq!(r.0, want, "{}: {text:.120}", name(e)),
         }
-        envelope += 1;
+        n += 1;
     }
-    assert!(envelope > 100, "only {envelope} envelope refusals");
-    eprintln!(
-        "body laws not ported, {} frames the JS refuses are taken: {body_gap:?}",
-        body_gap.len()
-    ); // the gap only shrinks: a check that breaks shows here as one frame more taken
-    assert!(
-        body_gap.len() <= 35,
-        "{} body refusals taken",
-        body_gap.len()
-    );
+    assert!(n > 140, "only {n} refusals");
 }
 
 #[test]
 fn every_relay_frame_the_client_takes_parses_and_reencodes_as_sent() {
-    for e in entries("r2c.json").iter().filter(|e| e["takes"] == true) {
+    for e in entries("r2c.json")
+        .iter()
+        .filter(|e| e["takes"] == true && e["layer"] != "gap")
+    {
         let text = text_of(e);
         let f = parse_relay(&text)
             .unwrap_or_else(|i| panic!("{}: dropped '{}': {text:.200}", name(e), i));
@@ -187,27 +182,18 @@ fn every_relay_frame_the_client_takes_parses_and_reencodes_as_sent() {
 
 #[test]
 fn every_relay_frame_the_client_drops_is_dropped() {
-    let mut body_gap = Vec::new();
+    // `takes` is the client's own reader's word (relay.judge.mjs): dropped in every room it was read in
+    let mut n = 0;
     for e in entries("r2c.json").iter().filter(|e| e["takes"] == false) {
-        let got = parse_relay(&text_of(e));
-        if e["layer"] == "body" {
-            if got.is_ok() {
-                body_gap.push(name(e).to_string());
-            }
-            continue;
-        }
         assert!(
-            got.is_err(),
+            parse_relay(&text_of(e)).is_err(),
             "{}: the client drops it ({}), rust took it",
             name(e),
             e["why"]
         );
+        n += 1;
     }
-    eprintln!(
-        "body laws not ported, {} relay frames the client drops are taken: {body_gap:?}",
-        body_gap.len()
-    );
-    assert!(body_gap.len() <= 46, "{} body drops taken", body_gap.len());
+    assert!(n > 60, "only {n} drops");
 }
 
 #[test]
@@ -235,7 +221,7 @@ fn every_kind_both_ways_has_a_variant_a_fixture_reaches() {
     let tag = |v: Value| v["t"].as_str().unwrap().to_string();
     let c2r: BTreeSet<String> = entries("c2r.json")
         .iter()
-        .filter(|e| e.get("parsed").is_some())
+        .filter(|e| e.get("parsed").is_some() && e["layer"] != "gap")
         .map(|e| {
             tag(
                 serde_json::to_value(parse_client(&text_of(e), e["has_hello"] == true).unwrap())
@@ -245,7 +231,7 @@ fn every_kind_both_ways_has_a_variant_a_fixture_reaches() {
         .collect();
     let r2c: BTreeSet<String> = entries("r2c.json")
         .iter()
-        .filter(|e| e["takes"] == true)
+        .filter(|e| e["takes"] == true && e["layer"] != "gap")
         .map(|e| tag(serde_json::to_value(parse_relay(&text_of(e)).unwrap()).unwrap()))
         .collect();
     for k in &kinds {
@@ -267,4 +253,28 @@ fn a_frame_built_in_rust_is_one_the_js_shape_names() {
         "no panic on junk"
     );
     assert!(parse_relay("\u{0}").is_err(), "no panic on junk");
+}
+
+#[test]
+fn the_json_gaps_are_pinned() {
+    // what the JS reads and serde_json cannot: a lone surrogate (a Rust string cannot hold one) and nesting past
+    // serde_json's 128 levels. The JS takes each; Rust refuses each as "not JSON". A change either way fails here.
+    let mut n = 0;
+    for e in entries("c2r.json").iter().filter(|e| e["layer"] == "gap") {
+        assert_eq!(e["js_takes"], true, "{}: the JS takes it", name(e));
+        let got = parse_client(&text_of(e), e["has_hello"] == true);
+        assert_eq!(
+            got.map_err(|r| r.0),
+            Err("not JSON".to_string()),
+            "{}",
+            name(e)
+        );
+        n += 1;
+    }
+    for e in entries("r2c.json").iter().filter(|e| e["layer"] == "gap") {
+        assert_eq!(e["takes"], true, "{}: the client takes it", name(e));
+        assert!(parse_relay(&text_of(e)).is_err(), "{}", name(e));
+        n += 1;
+    }
+    assert_eq!(n, 4);
 }

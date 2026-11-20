@@ -6,7 +6,8 @@
   "source": "server/src/index.js Room",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "_welcomed.add in chat:world"
  },
  {
   "name": "join from the Room",
@@ -15,7 +16,8 @@
   "source": "server/src/index.js Room",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "_member in chat:world"
  },
  {
   "name": "chat from the Room",
@@ -24,7 +26,8 @@
   "source": "server/src/index.js Room",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onChat in chat:world"
  },
  {
   "name": "act from the Room",
@@ -33,7 +36,8 @@
   "source": "server/src/index.js Room",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onAct in dungeon:m123"
  },
  {
   "name": "roll from the Room",
@@ -42,7 +46,8 @@
   "source": "server/src/index.js Room",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onRoll in chat:world"
  },
  {
   "name": "hit from the Room",
@@ -51,7 +56,8 @@
   "source": "server/src/index.js Room",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onHit in chat:world"
  },
  {
   "name": "poses from the Room",
@@ -74,7 +80,8 @@
      "mv": 1
     }
    }
-  ]
+  ],
+  "heard": "a batch"
  },
  {
   "name": "world from the Room",
@@ -83,7 +90,8 @@
   "source": "server/src/index.js Room",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onWorld in chat:world"
  },
  {
   "name": "foes from the Room",
@@ -92,7 +100,8 @@
   "source": "server/src/index.js Room",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onFoes in chat:world"
  },
  {
   "name": "leave from the Room",
@@ -101,7 +110,8 @@
   "source": "server/src/index.js Room",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "_unmember in chat:world"
  },
  {
   "name": "host from the Room",
@@ -110,7 +120,8 @@
   "source": "server/src/index.js Room",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "_setHost in chat:world"
  },
  {
   "name": "error from the Room",
@@ -119,7 +130,8 @@
   "source": "server/src/index.js Room",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "set status in chat:world"
  },
  {
   "name": "welcome, full",
@@ -128,7 +140,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "_welcomed.add in chat:world"
  },
  {
   "name": "join, badged",
@@ -137,7 +150,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "_member in chat:world"
  },
  {
   "name": "leave, counted",
@@ -146,7 +160,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "_unmember in chat:world"
  },
  {
   "name": "pose",
@@ -155,7 +170,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "_arrive in chat:world"
  },
  {
   "name": "pose, the last (a death)",
@@ -164,7 +180,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "_fell in chat:world"
  },
  {
   "name": "pong",
@@ -173,7 +190,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "the stall watch (onmessage)"
  },
  {
   "name": "welcome, bare",
@@ -182,7 +200,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "_welcomed.add in chat:world"
  },
  {
   "name": "red, at not a number",
@@ -191,7 +210,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onRed in chat:world"
  },
  {
   "name": "fb with an array entry and an empty pose entry",
@@ -216,7 +236,8 @@
    {
     "t": "pong"
    }
-  ]
+  ],
+  "heard": "a batch"
  },
  {
   "name": "chat, every field",
@@ -225,7 +246,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onChat in chat:world"
  },
  {
   "name": "chat, staff nudge",
@@ -234,7 +256,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onStaffNudge in chat:world"
  },
  {
   "name": "red",
@@ -243,7 +266,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onRed in chat:world"
  },
  {
   "name": "dm",
@@ -252,7 +276,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onDm in chat:world"
  },
  {
   "name": "muted until",
@@ -261,7 +286,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onMuted in chat:world"
  },
  {
   "name": "muted lifted",
@@ -270,7 +296,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onMuted in chat:world"
  },
  {
   "name": "banned",
@@ -279,7 +306,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onBanned in chat:world"
  },
  {
   "name": "law",
@@ -288,7 +316,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onLaw in chat:world"
  },
  {
   "name": "slowed",
@@ -297,7 +326,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onSlowed in chat:world"
  },
  {
   "name": "frozen",
@@ -306,7 +336,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onFrozen in chat:world"
  },
  {
   "name": "smsg",
@@ -315,7 +346,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onStaffMessage in chat:world"
  },
  {
   "name": "restart",
@@ -324,7 +356,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "restart heard in chat:world"
  },
  {
   "name": "event",
@@ -333,7 +366,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "_setEvent in chat:world"
  },
  {
   "name": "event ended",
@@ -342,7 +376,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "_setEvent in chat:world"
  },
  {
   "name": "renown",
@@ -351,7 +386,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "set _known in chat:world"
  },
  {
   "name": "guild tag",
@@ -360,7 +396,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "set _known in chat:world"
  },
  {
   "name": "guild none",
@@ -369,7 +406,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "set _known in chat:world"
  },
  {
   "name": "lease",
@@ -378,7 +416,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onLease in chat:world"
  },
  {
   "name": "ldo",
@@ -387,7 +426,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "set leaseDoor in chat:world"
  },
  {
   "name": "rf",
@@ -396,7 +436,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "_rfOn.set in chat:world"
  },
  {
   "name": "n",
@@ -405,7 +446,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "set roomCount in chat:world"
  },
  {
   "name": "found",
@@ -414,7 +456,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onFound in chat:world"
  },
  {
   "name": "found guild",
@@ -423,7 +466,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "set guildOnline in chat:world"
  },
  {
   "name": "back",
@@ -432,7 +476,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "stepBack"
  },
  {
   "name": "own",
@@ -441,16 +486,18 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onOwnFoes in dungeon:m123"
  },
  {
   "name": "park",
   "kind": "park",
-  "text": "{\"t\":\"park\",\"k\":\"acct-b.c1\",\"id\":\"bbbb-0001\",\"name\":\"Bran\",\"data\":null}",
+  "text": "{\"t\":\"park\",\"k\":\"0123456789abcdef01234567\",\"id\":\"bbbb-0001\",\"name\":\"Bran\",\"data\":null}",
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onPark in world:12,34"
  },
  {
   "name": "parks",
@@ -459,7 +506,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onParks in world:12,34"
  },
  {
   "name": "caravan",
@@ -468,7 +516,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onCaravan in caravan:aaaaaaaaaaaaaaaaaaaaaaaa"
  },
  {
   "name": "error",
@@ -477,7 +526,8 @@
   "source": "hand",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "set status in chat:world"
  },
  {
   "name": "poses",
@@ -500,7 +550,8 @@
      "mv": 1
     }
    }
-  ]
+  ],
+  "heard": "a batch"
  },
  {
   "name": "fb",
@@ -540,7 +591,8 @@
      "pitch": 0
     }
    }
-  ]
+  ],
+  "heard": "a batch"
  },
  {
   "name": "fb past WIRE2_BATCH_MAX, junk and a nested batch",
@@ -2077,7 +2129,8 @@
    {
     "t": "pong"
    }
-  ]
+  ],
+  "heard": "a batch"
  },
  {
   "name": "poses past WIRE2_BATCH_MAX",
@@ -7720,7 +7773,8 @@
      "pitch": 0
     }
    }
-  ]
+  ],
+  "heard": "a batch"
  },
  {
   "name": "poses alone (wire2Batch)",
@@ -7753,7 +7807,8 @@
      "pitch": 0
     }
    }
-  ]
+  ],
+  "heard": "a batch"
  },
  {
   "name": "not JSON",
@@ -7950,13 +8005,34 @@
   "why": "id not a string"
  },
  {
+  "name": "gap: chat with a lone surrogate",
+  "kind": "chat",
+  "text": "{\"t\":\"chat\",\"id\":\"bbbb-0001\",\"name\":\"Bran\",\"text\":\"hi \\udc00 there\",\"at\":5}",
+  "source": "hand",
+  "exact": false,
+  "takes": true,
+  "layer": "gap",
+  "heard": "onChat in chat:world"
+ },
+ {
+  "name": "gap: world nested 200 deep",
+  "kind": "world",
+  "text": "{\"t\":\"world\",\"id\":\"bbbb-0001\",\"data\":{\"a\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}",
+  "source": "hand",
+  "exact": false,
+  "takes": true,
+  "layer": "gap",
+  "heard": "onWorld in chat:world"
+ },
+ {
   "name": "dref: dref no",
   "kind": "dref",
   "text": "{\"t\":\"dref\",\"k\":\"no\",\"s\":\"abc123\",\"why\":\"declined\"}",
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onDuelRef in chat:world"
  },
  {
   "name": "dref: dref end",
@@ -7965,7 +8041,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onDuelRef in chat:world"
  },
  {
   "name": "wild: wild remains gone",
@@ -7974,7 +8051,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onWildRoom in chat:world"
  },
  {
   "name": "wild: wild remains taken from",
@@ -7983,7 +8061,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onWildRoom in chat:world"
  },
  {
   "name": "vit: vit ask",
@@ -7992,7 +8071,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onVit in chat:world"
  },
  {
   "name": "vit: vit health",
@@ -8001,7 +8081,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onVit in chat:world"
  },
  {
   "name": "wref: wref bar",
@@ -8010,7 +8091,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onWildRef in chat:world"
  },
  {
   "name": "wref: wref flag",
@@ -8019,7 +8101,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onWildRef in chat:world"
  },
  {
   "name": "arena: arena queued",
@@ -8028,7 +8111,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onArena in chat:world"
  },
  {
   "name": "arena: arena no",
@@ -8037,7 +8121,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onArena in chat:world"
  },
  {
   "name": "gate: gate hp",
@@ -8046,7 +8131,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onGate in chat:world"
  },
  {
   "name": "gate: gate no",
@@ -8055,7 +8141,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onGate in chat:world"
  },
  {
   "name": "siege: siege hp",
@@ -8064,7 +8151,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onSiege in siege:5:3"
  },
  {
   "name": "siege: siege fell",
@@ -8073,7 +8161,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onSiege in siege:5:3"
  },
  {
   "name": "raid: raid receipt",
@@ -8082,7 +8171,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onRaid in chat:world"
  },
  {
   "name": "raid: raid towns asked",
@@ -8091,7 +8181,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onRaid in chat:world"
  },
  {
   "name": "sev: sev end",
@@ -8100,7 +8191,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onRaid in chat:world"
  },
  {
   "name": "sev: sev state",
@@ -8109,7 +8201,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onRaid in world:12,34"
  },
  {
   "name": "serpent: serpent no",
@@ -8118,7 +8211,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onSerpent in world:12,34"
  },
  {
   "name": "serpent: serpent receipt",
@@ -8127,7 +8221,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onSerpent in chat:world"
  },
  {
   "name": "dragon: dragon no",
@@ -8136,7 +8231,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onDragon in world:12,34"
  },
  {
   "name": "dragon: dragon omen",
@@ -8145,7 +8241,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onDragon in chat:region.0"
  },
  {
   "name": "wdun: wdun crows",
@@ -8154,7 +8251,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onWdun in chat:world"
  },
  {
   "name": "wdun: wdun ok",
@@ -8163,7 +8261,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onWdun in chat:world"
  },
  {
   "name": "rite: rite closed",
@@ -8172,7 +8271,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onRite in chat:world"
  },
  {
   "name": "rite: rite broken",
@@ -8181,7 +8281,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onRite in chat:world"
  },
  {
   "name": "dv: dv plan asked",
@@ -8190,7 +8291,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onDelve in dungeon:m123"
  },
  {
   "name": "dv: dv no",
@@ -8199,7 +8301,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onDelve in dungeon:m123"
  },
  {
   "name": "star: star receipt",
@@ -8208,7 +8311,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onStar in chat:world"
  },
  {
   "name": "star: star held none",
@@ -8217,7 +8321,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onStar in chat:world"
  },
  {
   "name": "sd: sd body down",
@@ -8226,7 +8331,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onSdFight in sd:5.0123456789abcdef"
  },
  {
   "name": "sd: sd orrery",
@@ -8235,7 +8341,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onSdHall in sd:5.0123456789abcdef"
  },
  {
   "name": "kt: kt no",
@@ -8244,7 +8351,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onKetch in kt:0123abcd.aaaaaaaaaaaaaaaa"
  },
  {
   "name": "kt: kt wave",
@@ -8253,7 +8361,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onKetch in kt:0123abcd.aaaaaaaaaaaaaaaa"
  },
  {
   "name": "eg: eg no",
@@ -8262,7 +8371,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onEg in chat:world"
  },
  {
   "name": "eg: eg receipt",
@@ -8271,7 +8381,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onEg in chat:world"
  },
  {
   "name": "watch: watch tick",
@@ -8280,7 +8391,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onWatch in world:12,34"
  },
  {
   "name": "grant: grant off",
@@ -8289,7 +8401,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onGrant in world:12,34"
  },
  {
   "name": "grant: grant no",
@@ -8298,7 +8411,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onGrant in world:12,34"
  },
  {
   "name": "ow: ow dungeon rows",
@@ -8307,7 +8421,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onOverworld in world:12,34"
  },
  {
   "name": "ow: ow graves",
@@ -8316,7 +8431,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onOverworld in world:12,34"
  },
  {
   "name": "parkYeet: parkYeet thrown",
@@ -8325,7 +8441,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onParkYeet in world:12,34"
  },
  {
   "name": "holdem: holdem refusal",
@@ -8334,7 +8451,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onHoldem in chat:world"
  },
  {
   "name": "holdem: holdem hole cards",
@@ -8343,7 +8461,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onHoldem in chat:world"
  },
  {
   "name": "iliac: iliac refusal",
@@ -8352,7 +8471,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onIliac in chat:world"
  },
  {
   "name": "gambit: gambit refusal",
@@ -8361,7 +8481,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onGambit in chat:world"
  },
  {
   "name": "home: home word",
@@ -8370,7 +8491,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onHome in chat:world"
  },
  {
   "name": "social: social note",
@@ -8379,7 +8501,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onSocial in chat:world"
  },
  {
   "name": "social: social error",
@@ -8388,7 +8511,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onSocial in chat:world"
  },
  {
   "name": "stp: stp capture",
@@ -8397,7 +8521,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onStaffTeleport in chat:world"
  },
  {
   "name": "stp: stp result",
@@ -8406,7 +8531,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onStaffTeleport in chat:world"
  },
  {
   "name": "stp: stp result offline",
@@ -8415,7 +8541,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onStaffTeleport in chat:world"
  },
  {
   "name": "fol: fol gone",
@@ -8424,7 +8551,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onFollow in chat:world"
  },
  {
   "name": "fol: fol on",
@@ -8433,7 +8561,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onFollow in chat:world"
  },
  {
   "name": "cfg: cfg taken",
@@ -8442,7 +8571,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onRelayCfg in chat:world"
  },
  {
   "name": "cfg: cfg refused",
@@ -8451,7 +8581,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onRelayCfg in chat:world"
  },
  {
   "name": "party: party pose",
@@ -8460,7 +8591,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onParty in chat:world"
  },
  {
   "name": "amap: amap rows",
@@ -8469,7 +8601,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onAmap in chat:world"
  },
  {
   "name": "quest: quest shared",
@@ -8478,7 +8611,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onQuestShared in chat:world"
  },
  {
   "name": "trav: trav mark",
@@ -8487,7 +8621,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onTraveller in chat:region.0"
  },
  {
   "name": "trav: trav cleared",
@@ -8496,7 +8631,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onTraveller in chat:region.0"
  },
  {
   "name": "trade: trade ask routed",
@@ -8505,7 +8641,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onTrade in chat:world"
  },
  {
   "name": "cast: cast routed",
@@ -8514,7 +8651,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onCast in chat:world"
  },
  {
   "name": "card: card ask routed",
@@ -8523,7 +8661,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onCard in chat:world"
  },
  {
   "name": "page: page routed",
@@ -8532,7 +8671,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onPage in chat:world"
  },
  {
   "name": "duel: duel ask routed",
@@ -8541,7 +8681,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onDuel in chat:world"
  },
  {
   "name": "wed: wed ask routed",
@@ -8550,7 +8691,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onWed in chat:world"
  },
  {
   "name": "wildTo: wild strike routed",
@@ -8559,7 +8701,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "onWild in chat:world"
  },
  {
   "name": "yard: yard words",
@@ -8568,7 +8711,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "yard words 1 in chat:world"
  },
  {
   "name": "hub: hub hop",
@@ -8577,7 +8721,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "join in chat:region.7.1"
  },
  {
   "name": "maul: maul proof",
@@ -8586,7 +8731,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "maul heard in world:12,34"
  },
  {
   "name": "gp: gp pass",
@@ -8595,7 +8741,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "set gsPass in chat:world"
  },
  {
   "name": "restart: restart soon",
@@ -8604,7 +8751,8 @@
   "source": "relay.samples.mjs",
   "exact": true,
   "takes": true,
-  "layer": "envelope"
+  "layer": "envelope",
+  "heard": "restart heard in chat:world"
  },
  {
   "name": "dref: dref hp without vitals",

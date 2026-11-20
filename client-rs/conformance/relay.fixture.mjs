@@ -144,7 +144,7 @@ function addC2R(name, text, { hasHello = true, source = 'hand', exact = false, l
   if (expect === 'ok' && r.error) throw new Error(`c2r ${name}: the JS refused a frame meant valid: ${r.error}`);
   if (expect === 'error' && !r.error) throw new Error(`c2r ${name}: the JS took a frame meant invalid`);
   if (c2r.some((e) => e.name === name)) name = `${name} #${c2r.filter((e) => e.name.startsWith(name)).length + 1}`;   // every name its own
-  c2r.push({ name, kind, has_hello: hasHello, ...textOf(text), source, exact, layer, ...(r.error ? { error: r.error } : { parsed: r }) });
+  c2r.push({ name, kind, has_hello: hasHello, ...textOf(text), source, exact, layer, ...(r.error ? { error: r.error } : layer === 'gap' ? { js_takes: true } : { parsed: r }) });   // a gap's value is past what serde_json reads
 }
 
 async function buildC2R() {
@@ -315,6 +315,7 @@ async function buildC2R() {
 
 const r2c = [];
 /** A relay frame, and whether the client's reader takes it (`takes`), with the reason when it does not. */
+/** `takes` is what the frame was written to show; `judgeR2C` asks the client's own reader and fails on a difference. */
 function addR2C(name, text, { source = 'hand', exact = true, takes = true, why = null, layer = 'envelope' } = {}) {
   const kind = (() => { try { return JSON.parse(text)?.t ?? null; } catch { return null; } })();
   if (r2c.some((e) => e.name === name)) name = `${name} #${r2c.filter((e) => e.name.startsWith(name)).length + 1}`;
@@ -393,7 +394,7 @@ function buildR2CHand() {
     'found guild': P({ t: 'found', g: 1, l: [] }),
     back: P({ t: 'back', p: pose }),
     'own': P({ t: 'own', id: 'bbbb-0001', data: { f: [] }, g: 1 }),
-    park: P({ t: 'park', k: 'acct-b.c1', id: 'bbbb-0001', name: 'Bran', data: null }),
+    park: P({ t: 'park', k: '0123456789abcdef01234567', id: 'bbbb-0001', name: 'Bran', data: null }),
     parks: P({ t: 'parks', data: [], now: 5 }),
     caravan: P({ t: 'caravan', data: null }),
     error: P({ t: 'error', m: 'bad pose' }),
@@ -450,6 +451,30 @@ async function buildLaws() {
   return out;
 }
 
+/** Frames the JS reads and serde_json cannot (layer `gap`): a lone surrogate (a Rust string cannot hold one) and
+ *  nesting past serde_json's 128 levels. tests/relay.rs pins that Rust refuses each as "not JSON". */
+function buildGaps() {
+  const deep = (n) => `${'['.repeat(n)}${']'.repeat(n)}`;
+  addC2R('gap: chat with a lone surrogate', '{"t":"chat","text":"hi \\ud800 there"}', { layer: 'gap' });
+  addC2R('gap: world nested 200 deep', `{"t":"world","data":{"a":${deep(200)}}}`, { layer: 'gap' });
+  addR2C('gap: chat with a lone surrogate', '{"t":"chat","id":"bbbb-0001","name":"Bran","text":"hi \\udc00 there","at":5}', { layer: 'gap', exact: false });
+  addR2C('gap: world nested 200 deep', `{"t":"world","id":"bbbb-0001","data":{"a":${deep(200)}}}`, { layer: 'gap', exact: false });
+}
+
+/** Every relay frame's `takes`, from the client's own reader (relay.judge.mjs), never from the hand that wrote it. */
+async function judgeR2C() {
+  const { judge } = await import(pathToFileURL(join(here, 'relay.judge.mjs')).href);
+  const wrong = [];
+  for (const e of r2c) {
+    const text = e.text ?? `${e.text_parts[0]}${'x'.repeat(e.text_parts[1])}${e.text_parts[2]}`;
+    const j = await judge(text);
+    if (j.takes !== e.takes) wrong.push(`${e.name}: written to ${e.takes ? 'be taken' : 'be dropped'}, the client ${j.takes ? `takes it (${j.why} in ${j.room})` : 'drops it'}`);
+    e.takes = j.takes;
+    if (j.takes) e.heard = j.room ? `${j.why} in ${j.room}` : j.why;
+  }
+  if (wrong.length) throw new Error(`r2c frames the client reads otherwise than written:\n${wrong.join('\n')}`);
+}
+
 async function buildR2CSamples() {
   const S = await import(pathToFileURL(join(here, 'relay.samples.mjs')).href);
   for (const [kind, list] of Object.entries(S.R2C)) for (const s of list) addR2C(`${kind}: ${s.name}`, JSON.stringify(s.frame), { source: 'relay.samples.mjs' });
@@ -470,7 +495,9 @@ if (!process.env.RELAY_FIXTURE_NO_WRITE) {
     await buildC2R();
     await buildR2CFromRoom();
     buildR2CHand();
+    buildGaps();
     await buildR2CSamples();
+    await judgeR2C();
     laws = await buildLaws();
   } finally { Date.now = realNow; Math.random = realRandom; globalThis.crypto.getRandomValues = realFill; }
   mkdirSync(outDir, { recursive: true });

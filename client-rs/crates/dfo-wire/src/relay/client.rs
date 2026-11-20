@@ -1,7 +1,7 @@
 //! Client to relay: the frames the game sends, and `parseClient`'s refusals.
 
 use super::limits as L;
-use super::{chat_says_something, integer, is_object, js_len, pose_ok, safe_int, Body, Pose};
+use super::{is_object, js_len, safe_int, Body, Pose};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
@@ -11,10 +11,6 @@ pub const LIVE_EVENTS: &[&str] = &["dread", "sunbaby", "rocket", "newera"];
 pub const CHAT_LINE_CHANNELS: &[&str] = &["party", "guild", "staff"];
 /// The most bytes a signed order (mute, ban, renown, guild, guildout, yard, home) may carry.
 pub const ORDER_MAX: usize = 1024;
-/// The most keys one linked chat item has (`validChatItem`).
-pub const CHAT_ITEM_KEYS_MAX: usize = 48;
-/// The longest key in a linked chat item.
-pub const CHAT_ITEM_KEY_MAX: usize = 128;
 
 /// Why the relay refused a frame: `parseClient`'s own words (`bad pose`, `frame too large`, `chat before hello`...).
 /// The relay answers `{t:'error', m}` with them and closes the socket.
@@ -57,15 +53,15 @@ pub struct Hello {
     /// 1: this tab takes the seat; a reconnect does not.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cl: Option<u8>,
+    /// A battle's pass (a token's shape).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sp: Option<String>,
     /// 1: the second wire offered (batched poses and frames).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub w2: Option<u8>,
     /// 1: the hub's shards understood.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hs: Option<u8>,
-    /// A battle's pass (a token's shape).
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub sp: Option<String>,
     /// The ground law this build stands on.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub gl: Option<i64>,
@@ -249,7 +245,7 @@ pub enum ClientToRelay {
         /// The memory, opaque to the relay.
         data: Body,
         /// `true` once, on the farewell.
-        #[serde(rename = "final", default, skip_serializing_if = "std::ops::Not::not")]
+        #[serde(rename = "final", default)]
         last: bool,
     },
     /// The host's live foes.
@@ -336,13 +332,12 @@ pub enum ClientToRelay {
         /// The caravan's document, or null.
         data: Value,
     },
-    /// A piece of the towns table (`validRaidTownsIn`).
+    /// A piece of the towns table, as the relay keeps it (`validRaidTownsIn`: its fields beside the kind; a client
+    /// sends them in `data`).
     #[serde(rename = "raidtowns")]
-    Raidtowns {
-        /// The piece.
-        data: Value,
-    },
-    /// My health's share for a referee (`validVitIn`).
+    Raidtowns(Body),
+    /// My health's share for a referee, as the relay keeps it (`validVitIn`: the client's `n` and `s` kept as
+    /// `report` and `share`; a client sends `{t, n, s, seen}`).
     #[serde(rename = "vit")]
     Vit(Body),
     /// A word on the PvP zone's halls (`validWdunIn`).
@@ -469,141 +464,9 @@ fn token_ok(v: Option<&Value>) -> bool {
         && part(parts[2], 1, 128, true)
 }
 
-/// An order's shape: a string of 1 to 1024 characters.
-fn order_ok(m: &Map<String, Value>) -> bool {
-    m.get("order")
-        .and_then(Value::as_str)
-        .is_some_and(|s| (1..=ORDER_MAX).contains(&js_len(s)))
-}
-
-/// `validChatItem`: a plain object of 1-48 keys (none empty, none past 128, none `__proto__`) whose JSON fits
-/// `CHAT_ITEM_MAX`; answers its JSON length.
-fn chat_item_len(v: &Value) -> Option<usize> {
-    let o = v.as_object()?;
-    if o.is_empty()
-        || o.len() > CHAT_ITEM_KEYS_MAX
-        || o.keys()
-            .any(|k| k.is_empty() || js_len(k) > CHAT_ITEM_KEY_MAX || k == "__proto__")
-    {
-        return None;
-    }
-    let n = js_len(&serde_json::to_string(v).ok()?);
-    (n <= L::CHAT_ITEM_MAX as usize).then_some(n)
-}
-
-/// `validChatItems`: 1 to `CHAT_ITEMS_MAX` items, their JSON together within `CHAT_ITEMS_BYTES`.
-fn chat_items_ok(v: &Value) -> bool {
-    let Some(a) = v.as_array() else { return false };
-    if a.is_empty() || a.len() > L::CHAT_ITEMS_MAX as usize {
-        return false;
-    }
-    let mut bytes = 0;
-    for it in a {
-        match chat_item_len(it) {
-            Some(n) => bytes += n,
-            None => return false,
-        }
-        if bytes > L::CHAT_ITEMS_BYTES as usize {
-            return false;
-        }
-    }
-    true
-}
-
-/// A channel named on a line: absent, or one the relay routes.
-fn channel_ok(m: &Map<String, Value>) -> bool {
-    match m.get("ch") {
-        None => true,
-        Some(v) => v.as_str().is_some_and(|c| CHAT_LINE_CHANNELS.contains(&c)),
-    }
-}
-
-/// The friend and party acts, and what each must name (`SOCIAL_ACTS`): `target` an account or a peer (one, never
-/// both), `acct` an account, `party` a party, `""` nothing.
-pub const SOCIAL_ACTS: &[(&str, &str)] = &[
-    ("friend.request", "target"),
-    ("friend.accept", "acct"),
-    ("friend.decline", "acct"),
-    ("friend.cancel", "acct"),
-    ("friend.remove", "acct"),
-    ("party.invite", "target"),
-    ("party.accept", "party"),
-    ("party.decline", "party"),
-    ("party.leave", ""),
-    ("party.kick", "acct"),
-    ("party.lead", "acct"),
-];
-
-/// `validSocialAct`'s refusal: a known kind naming exactly what it needs, every id by the wire's id law.
-fn social_ok(m: &Map<String, Value>) -> bool {
-    let Some(needs) = m
-        .get("k")
-        .and_then(Value::as_str)
-        .and_then(|k| SOCIAL_ACTS.iter().find(|(n, _)| *n == k))
-        .map(|a| a.1)
-    else {
-        return false;
-    };
-    // named, and not by the id law, refuses the act
-    let id = |k: &str| match m.get(k) {
-        None => Some(false),
-        Some(v) => word(Some(v), 4, 40).map(|_| true),
-    };
-    let (Some(acct), Some(peer), Some(party)) = (id("acct"), id("peer"), id("party")) else {
-        return false;
-    };
-    match needs {
-        "acct" => acct,
-        "party" => party,
-        "target" => acct != peer,
-        _ => true,
-    }
-}
-
-/// `amapBody`'s refusal: a dungeon key (`-?\d{1,4}/` and 1-64 visible characters) and 1 to `AMAP_KEYS_MAX` row keys
-/// (`(act:)?\d{1,5}:\d{1,10}`).
-fn amap_ok(m: &Map<String, Value>) -> bool {
-    let digits = |s: &str, lo: usize, hi: usize| {
-        (lo..=hi).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_digit())
-    };
-    let dungeon = m.get("k").and_then(Value::as_str).is_some_and(|k| {
-        let Some((region, name)) = k.split_once('/') else {
-            return false;
-        };
-        let n = js_len(name);
-        js_len(k) <= 72
-            && digits(region.strip_prefix('-').unwrap_or(region), 1, 4)
-            && (1..=64).contains(&n)
-            && name.chars().all(|c| !(c < ' ' || c == '\u{7f}'))
-    });
-    let row = |v: &Value| {
-        v.as_str().is_some_and(|s| {
-            let s2 = s.strip_prefix("act:").unwrap_or(s);
-            js_len(s) <= 24
-                && s2
-                    .split_once(':')
-                    .is_some_and(|(a, b)| digits(a, 1, 5) && digits(b, 1, 10))
-        })
-    };
-    let rows = m
-        .get("r")
-        .and_then(Value::as_array)
-        .is_some_and(|r| (1..=L::AMAP_KEYS_MAX as usize).contains(&r.len()) && r.iter().all(row));
-    dungeon && rows
-}
-
-/// Keeps `key` only when `keep` holds for its value (a hello's offers: any other value is read as none).
-fn keep_if(m: &mut Map<String, Value>, key: &str, keep: impl Fn(&Value) -> bool) {
-    if m.get(key).is_some_and(|v| !keep(v)) {
-        m.remove(key);
-    }
-}
-
-/// The relay's check of one client frame (`parseClient` in wire.js): the frame, or the refusal in the JS's words.
-/// `has_hello` says whether this socket's hello was taken already.
-///
-/// Every refusal `parseClient` makes before a kind's own body law is made here, in its order. A kind with a body
-/// law of its own (see [`ClientToRelay`]) is checked for its hello and its size alone.
+/// The relay's check of one client frame (`parseClient` in wire.js): the frame as the relay keeps it (each kind's
+/// own law's projection: a pose clamped, a name and a line cleaned, a look checked), or the refusal in the JS's
+/// words. `has_hello` says whether this socket's hello was taken already.
 pub fn parse_client(text: &str, has_hello: bool) -> Result<ClientToRelay, Refusal> {
     let no = |s: &str| Err(Refusal(s.to_string()));
     let len = js_len(text);
@@ -614,13 +477,46 @@ pub fn parse_client(text: &str, has_hello: bool) -> Result<ClientToRelay, Refusa
         return no("not JSON");
     };
     // an array is an object to the JS: it has no kind
-    let mut m = match v {
+    let m = match v {
         Value::Object(m) => m,
         Value::Array(_) => Map::new(),
         _ => return no("not an object"),
     };
     let t = m.get("t").and_then(Value::as_str).unwrap_or("").to_string();
-    let t = t.as_str();
+    let frame = project(&t, &m, len, has_hello)?;
+    let name = if t == "raidtowns" {
+        "raid towns"
+    } else {
+        t.as_str()
+    };
+    // every projection above fits its variant; a miss would be this port's bug, refused rather than panicked on
+    serde_json::from_value(Value::Object(frame)).map_err(|_| Refusal(format!("bad {name}")))
+}
+
+/// `{t, ...r}`: a law's answer spread beside the kind, or `None` when the law said no.
+fn spread(t: &str, r: Value) -> Option<Body> {
+    let Value::Object(r) = r else { return None };
+    let mut f = Body::new();
+    f.insert("t".into(), t.into());
+    f.extend(r);
+    Some(f)
+}
+
+/// `{t, key: v}` built in order.
+fn frame_of(t: &str, fields: Vec<(&str, Value)>) -> Body {
+    let mut f = Body::new();
+    f.insert("t".into(), t.into());
+    for (k, v) in fields {
+        f.insert(k.into(), v);
+    }
+    f
+}
+
+/// `parseClient` after the parse: each kind's checks in the JS's order, and what the relay keeps of it.
+fn project(t: &str, m: &Body, len: usize, has_hello: bool) -> Result<Body, Refusal> {
+    use super::law::{core, directed, events, hub, num, peers, realms, tables};
+    let no = |s: &str| Err(Refusal(s.to_string()));
+    let bad = |name: &str| Err(Refusal(format!("bad {name}")));
     if !matches!(t, "world" | "foes" | "own" | "quest") && len > L::MAX_FRAME_BYTES as usize {
         return no("frame too large");
     }
@@ -630,8 +526,78 @@ pub fn parse_client(text: &str, has_hello: bool) -> Result<ClientToRelay, Refusa
     if t == "quest" && len > L::QUEST_FRAME_MAX as usize {
         return no("frame too large");
     }
-    let before = |name: &str| Err(Refusal(format!("{name} before hello")));
-    let bad = |name: &str| Err(Refusal(format!("bad {name}")));
+    let known = matches!(
+        t,
+        "world"
+            | "foes"
+            | "hit"
+            | "act"
+            | "own"
+            | "trade"
+            | "cast"
+            | "card"
+            | "page"
+            | "duel"
+            | "vit"
+            | "wed"
+            | "wdun"
+            | "wild"
+            | "look"
+            | "park"
+            | "caravan"
+            | "gate"
+            | "siege"
+            | "arena"
+            | "raid"
+            | "sev"
+            | "serpent"
+            | "dragon"
+            | "rite"
+            | "star"
+            | "dv"
+            | "kt"
+            | "eg"
+            | "sd"
+            | "raidtowns"
+            | "ow"
+            | "grant"
+            | "lease"
+            | "pose"
+            | "chat"
+            | "holdem"
+            | "iliac"
+            | "gambit"
+            | "roll"
+            | "say"
+            | "narrate"
+            | "stage"
+            | "mute"
+            | "ban"
+            | "renown"
+            | "guild"
+            | "guildout"
+            | "yard"
+            | "home"
+            | "stp"
+            | "find"
+            | "cfg"
+            | "social"
+            | "trav"
+            | "party"
+            | "quest"
+            | "amap"
+            | "who"
+    );
+    match t {
+        "ping" => return Ok(frame_of(t, vec![])),
+        "gp" if has_hello => return Ok(frame_of(t, vec![])),
+        "hello" if has_hello => return no("hello twice"),
+        "hello" => return hello(m),
+        "raidtowns" if !has_hello => return no("raid towns before hello"),
+        _ if !known && t != "gp" => return no("unknown message"),
+        _ if !has_hello => return Err(Refusal(format!("{t} before hello"))),
+        _ => {}
+    }
     // the per-kind size caps, read after the hello's check
     let cap = match t {
         "trade" => L::TRADE_FRAME_MAX,
@@ -648,306 +614,327 @@ pub fn parse_client(text: &str, has_hello: bool) -> Result<ClientToRelay, Refusa
         "gambit" => L::GAMBIT_FRAME_MAX,
         _ => i64::MAX,
     } as usize;
-    let data_object = is_object(m.get("data"));
-    let frame = match t {
-        "world" => {
-            if !has_hello {
-                return before(t);
+    if len > cap {
+        return no("frame too large");
+    }
+    let whole = Value::Object(m.clone());
+    let field = |k: &str| m.get(k).cloned().unwrap_or(Value::Null);
+    let law_data = |law: super::law::Law| -> Result<Body, Refusal> {
+        match law(&field("data")) {
+            Value::Null => bad(if t == "raidtowns" { "raid towns" } else { t }),
+            data => Ok(frame_of(t, vec![("data", data)])),
+        }
+    };
+    let law_spread = |law: super::law::Law, arg: &Value| -> Result<Body, Refusal> {
+        spread(t, law(arg)).map_or_else(|| bad(if t == "raidtowns" { "raid towns" } else { t }), Ok)
+    };
+    let order = || match m.get("order").and_then(Value::as_str) {
+        Some(o) if (1..=ORDER_MAX).contains(&js_len(o)) => {
+            Ok(frame_of(t, vec![("order", o.into())]))
+        }
+        _ => bad(t),
+    };
+    let chat_text = || {
+        m.get("text")
+            .and_then(Value::as_str)
+            .map(core::sanitize_chat_str)
+            .unwrap_or_default()
+    };
+    let channel = |f: &mut Body| -> bool {
+        match m.get("ch") {
+            None => true,
+            Some(Value::String(c)) if CHAT_LINE_CHANNELS.contains(&c.as_str()) => {
+                f.insert("ch".into(), c.as_str().into());
+                true
             }
-            if !data_object {
+            Some(_) => false,
+        }
+    };
+    match t {
+        "world" => {
+            if !is_object(m.get("data")) {
                 return bad(t);
             }
-            keep_if(&mut m, "final", |v| v == &Value::Bool(true));
-            m
+            let last = m.get("final") == Some(&Value::Bool(true));
+            Ok(frame_of(
+                t,
+                vec![("data", field("data")), ("final", last.into())],
+            ))
         }
         "foes" | "hit" | "act" | "own" => {
-            if !has_hello {
-                return before(t);
-            }
-            if !data_object {
+            if !is_object(m.get("data")) {
                 return bad(t);
             }
-            m
+            Ok(frame_of(t, vec![("data", field("data"))]))
         }
-        "trade" | "cast" | "card" | "page" | "duel" | "wed" | "wild" => {
-            if !has_hello {
-                return before(t);
-            }
-            if len > cap {
-                return no("frame too large");
-            }
-            // each kind's body law refuses a data that is no object before it reads a field
-            if !data_object {
-                return bad(t);
-            }
-            m
-        }
-        "vit" | "wdun" | "holdem" | "iliac" | "gambit" => {
-            if !has_hello {
-                return before(t);
-            }
-            if len > cap {
-                return no("frame too large");
-            }
-            m
-        }
-        "raidtowns" => {
-            if !has_hello {
-                return no("raid towns before hello");
-            }
-            m
-        }
-        "look" => {
-            if !has_hello {
-                return before(t);
-            }
-            // validLook: anything but an object (an array is one) is no look
-            if !matches!(m.get("look"), Some(Value::Object(_) | Value::Array(_))) {
-                return bad(t);
-            }
-            m
-        }
-        "park" | "caravan" | "gate" | "siege" | "arena" | "raid" | "sev" | "serpent" | "dragon"
-        | "rite" | "star" | "dv" | "kt" | "eg" | "sd" | "ow" | "grant" | "stp" | "cfg" | "trav"
-        | "party" => {
-            if !has_hello {
-                return before(t);
-            }
-            m
-        }
-        "social" | "amap" => {
-            if !has_hello {
-                return before(t);
-            }
-            if !(if t == "social" {
-                social_ok(&m)
-            } else {
-                amap_ok(&m)
-            }) {
-                return bad(t);
-            }
-            m
-        }
-        "ping" => return Ok(ClientToRelay::Ping),
-        "gp" => {
-            return if has_hello {
-                Ok(ClientToRelay::Gp)
-            } else {
-                before(t)
-            }
-        }
-        "lease" => {
-            if !has_hello {
-                return before(t);
-            }
-            match m.get("l") {
-                None => return Ok(ClientToRelay::Lease { l: None }),
-                Some(Value::String(l)) if (1..=L::LEASE_WIRE_MAX as usize).contains(&js_len(l)) => {
-                    m
-                }
-                _ => return bad(t),
-            }
-        }
-        "hello" => {
-            if has_hello {
-                return no("hello twice");
-            }
-            if word(m.get("id"), 4, 40).is_none() {
-                return no("bad id");
-            }
-            if word(m.get("secret"), 8, 64).is_none() {
-                return no("bad secret");
-            }
-            if !matches!(m.get("look"), Some(Value::Object(_) | Value::Array(_))) {
-                return no("bad look");
-            }
-            if !pose_ok(m.get("pose")) {
-                m.insert("pose".into(), Value::Null);
-            }
-            if !m.get("name").is_some_and(Value::is_string) {
-                m.insert("name".into(), Value::String(String::new()));
-            }
-            if m.contains_key("tok") && !token_ok(m.get("tok")) {
-                return no("bad token");
-            }
-            if (m.contains_key("acct") || m.contains_key("asecret"))
-                && (word(m.get("acct"), 4, 40).is_none() || word(m.get("asecret"), 8, 64).is_none())
-            {
-                return no("bad account");
-            }
-            let one = Value::from(1);
-            if m.get("ps").is_some_and(|v| v != &one) {
-                return no("bad account");
-            }
-            if m.get("cl").is_some_and(|v| v != &one) {
-                return no("bad claim");
-            }
-            if m.contains_key("sp") && !token_ok(m.get("sp")) {
-                return no("bad pass");
-            }
-            // an offer is 1 or none; written back as the integer the types hold (`1.0` is 1 to the JS)
-            for k in ["w2", "hs", "ls", "sm", "fv"] {
-                keep_if(&mut m, k, |v| v.as_f64() == Some(1.0));
-                if m.contains_key(k) {
-                    m.insert(k.into(), Value::from(1));
+        "trade" => law_data(directed::valid_trade_data),
+        "cast" => law_data(directed::valid_cast_data),
+        "card" => law_data(directed::valid_card_data),
+        "page" => law_data(directed::valid_page_data),
+        "duel" => law_data(directed::valid_duel_data),
+        "wed" => law_data(directed::valid_wed_data),
+        "wild" => law_data(directed::valid_wild_data),
+        "park" => law_data(directed::valid_park_data),
+        "caravan" => law_data(directed::valid_caravan_data),
+        "vit" => law_spread(directed::valid_vit_in, &whole),
+        "wdun" => law_spread(directed::valid_wdun_in, &whole),
+        "look" => match core::valid_look(&field("look")) {
+            Value::Null => bad(t),
+            look => Ok(frame_of(t, vec![("look", look)])),
+        },
+        "gate" => law_spread(events::valid_gate_in, &whole),
+        "siege" => law_spread(events::valid_siege_in, &whole),
+        "arena" => law_spread(tables::valid_arena_in, &whole),
+        "raid" => law_spread(events::valid_raid_in, &whole),
+        "sev" => law_spread(hub::valid_staff_event_in, &whole),
+        "serpent" => law_spread(events::valid_serpent_in, &whole),
+        "dragon" => law_spread(events::valid_dragon_in, &whole),
+        "rite" => law_spread(events::valid_rite_in, &whole),
+        "star" => law_spread(events::valid_star_in, &whole),
+        "dv" => law_spread(realms::valid_delve_in, &whole),
+        "kt" => law_spread(realms::valid_ketch_in, &whole),
+        "eg" => law_spread(realms::valid_eg_in, &whole),
+        "sd" => law_spread(realms::valid_sd_in, &whole),
+        "raidtowns" => law_spread(events::valid_raid_towns_in, &field("data")),
+        "ow" => law_spread(events::valid_ow_in, &whole),
+        "holdem" => law_spread(tables::valid_holdem_in, &whole),
+        "iliac" => law_spread(tables::valid_iliac_in, &whole),
+        "gambit" => law_spread(tables::valid_gambit_in, &whole),
+        "stp" => law_spread(hub::valid_staff_teleport_in, &whole),
+        "cfg" => law_spread(hub::valid_relay_cfg_in, &whole),
+        "social" => law_spread(hub::valid_social_act, &whole),
+        "amap" => law_spread(hub::amap_body, &whole),
+        "grant" => {
+            // every ask's fields, carried for the cell's own law to read
+            let mut f = frame_of(t, vec![]);
+            for k in GRANT_ASK_FIELDS {
+                if let Some(v) = m.get(*k) {
+                    f.insert((*k).into(), v.clone());
                 }
             }
-            for (k, max) in [
-                ("gl", L::GROUND_LAW_WIRE_MAX),
-                ("gv", L::GRANT_HELLO_LAW_WIRE_MAX),
-                ("cv", L::CELL_HELLO_LAW_WIRE_MAX),
-                ("ll", L::LOOT_HELLO_LAW_WIRE_MAX),
-            ] {
-                match safe_int(m.get(k)).filter(|n| (1..=max).contains(n)) {
-                    Some(n) => m.insert(k.into(), Value::from(n)),
-                    None => m.remove(k),
-                };
-            }
-            m
+            Ok(f)
         }
-        "pose" => {
-            if !has_hello {
-                return before(t);
+        "gp" => Err(Refusal("gp before hello".into())),
+        "lease" => match m.get("l") {
+            None => Ok(frame_of(t, vec![])),
+            Some(Value::String(l)) if (1..=L::LEASE_WIRE_MAX as usize).contains(&js_len(l)) => {
+                Ok(frame_of(t, vec![("l", l.as_str().into())]))
             }
-            if !pose_ok(m.get("p")) {
-                return bad(t);
-            }
-            m
-        }
+            _ => bad(t),
+        },
+        "pose" => match core::valid_pose(&field("p")) {
+            Value::Null => bad(t),
+            p => Ok(frame_of(t, vec![("p", p)])),
+        },
         "chat" => {
-            if !has_hello {
-                return before(t);
-            }
-            let says = m
-                .get("text")
-                .and_then(Value::as_str)
-                .is_some_and(chat_says_something);
-            if !says || m.get("me").is_some_and(|v| v != &Value::Bool(true)) {
+            let text = chat_text();
+            if text.is_empty() || m.get("me").is_some_and(|v| v != &Value::Bool(true)) {
                 return bad(t);
             }
-            match (m.get("items"), m.get("item")) {
-                (Some(items), _) if !chat_items_ok(items) => return bad(t),
-                (None, Some(item)) if chat_item_len(item).is_none() => return bad(t),
-                _ => {}
-            }
-            if !channel_ok(&m) {
+            let items = match (m.get("items"), m.get("item")) {
+                (Some(items), _) => match peers::valid_chat_items(items) {
+                    Value::Array(a) => Some(a),
+                    _ => return bad(t),
+                },
+                (None, Some(one)) if peers::valid_chat_item(one) => Some(vec![one.clone()]),
+                (None, Some(_)) => return bad(t),
+                (None, None) => None,
+            };
+            let mut f = frame_of(t, vec![("text", text.into())]);
+            if !channel(&mut f) {
                 return bad(t);
             }
-            m
+            if m.get("me") == Some(&Value::Bool(true)) {
+                f.insert("me".into(), true.into());
+            }
+            if let Some(items) = items {
+                let first = items.first().cloned().unwrap_or(Value::Null);
+                f.insert("items".into(), Value::Array(items));
+                f.insert("item".into(), first);
+            }
+            Ok(f)
         }
         "roll" => {
-            if !has_hello {
-                return before(t);
-            }
-            let n = integer(m.get("n")).filter(|n| (1.0..=L::ROLL_DICE_MAX as f64).contains(n));
-            let s = integer(m.get("m")).filter(|n| (2.0..=L::ROLL_SIDES_MAX as f64).contains(n));
-            let k = integer(m.get("k")).filter(|n| n.abs() <= L::ROLL_MOD_MAX as f64);
-            let (Some(n), Some(s), Some(k)) = (n, s, k) else {
+            let Some((n, s, k)) = peers::valid_roll_spec(&whole) else {
                 return bad(t);
             };
-            if !channel_ok(&m) {
+            let mut f = frame_of(t, vec![("n", num(n)), ("m", num(s)), ("k", num(k))]);
+            if !channel(&mut f) {
                 return bad(t);
             }
-            m.insert("n".into(), Value::from(n as i64));
-            m.insert("m".into(), Value::from(s as i64));
-            m.insert("k".into(), Value::from(k as i64));
-            m
+            Ok(f)
         }
-        "say" | "narrate" => {
-            if !has_hello {
-                return before(t);
+        "say" | "narrate" => match chat_text() {
+            text if text.is_empty() => bad(t),
+            text => Ok(frame_of(t, vec![("text", text.into())])),
+        },
+        "stage" => match m.get("kind").and_then(Value::as_str) {
+            Some(k) if k.is_empty() || LIVE_EVENTS.contains(&k) => {
+                Ok(frame_of(t, vec![("kind", k.into())]))
             }
-            if !m
-                .get("text")
-                .and_then(Value::as_str)
-                .is_some_and(chat_says_something)
-            {
-                return bad(t);
-            }
-            m
-        }
-        "stage" => {
-            if !has_hello {
-                return before(t);
-            }
-            if !m
-                .get("kind")
-                .and_then(Value::as_str)
-                .is_some_and(|k| k.is_empty() || LIVE_EVENTS.contains(&k))
-            {
-                return bad(t);
-            }
-            m
-        }
-        "mute" | "ban" | "renown" | "guild" | "guildout" | "yard" | "home" => {
-            if !has_hello {
-                return before(t);
-            }
-            if !order_ok(&m) {
-                return bad(t);
-            }
-            m
-        }
+            _ => bad(t),
+        },
+        "mute" | "ban" | "renown" | "guild" | "guildout" | "yard" | "home" => order(),
         "find" => {
-            if !has_hello {
-                return before(t);
-            }
             let one = Some(&Value::from(1));
             let (q, g, all) = (m.get("q"), m.get("g"), m.get("all"));
             if g == one && q.is_none() {
-                return Ok(ClientToRelay::Find(Find {
-                    q: None,
-                    g: Some(1),
-                    all: None,
-                }));
+                return Ok(frame_of(t, vec![("g", 1.into())]));
             }
             if all == one && q.is_none() && g.is_none() {
-                return Ok(ClientToRelay::Find(Find {
-                    q: None,
-                    g: None,
-                    all: Some(1),
-                }));
+                return Ok(frame_of(t, vec![("all", 1.into())]));
             }
             match q.and_then(Value::as_str) {
                 Some(q) if (1..=L::HUB_FIND_Q_MAX as usize).contains(&js_len(q)) && g.is_none() => {
-                    return Ok(ClientToRelay::Find(Find {
-                        q: Some(q.to_string()),
-                        g: None,
-                        all: None,
-                    }))
+                    Ok(frame_of(t, vec![("q", q.into())]))
                 }
-                _ => return bad(t),
+                _ => bad(t),
             }
         }
+        "trav" => {
+            if m.get("p") == Some(&Value::Null) {
+                return Ok(frame_of(t, vec![("p", Value::Null)]));
+            }
+            // the mark, then the chase words beside it: whole, or the frame refused
+            let p = hub::valid_traveller_mark(&field("p"));
+            let Value::Object(words) = hub::valid_trav_words(&whole) else {
+                return bad(t);
+            };
+            if p.is_null() {
+                return bad(t);
+            }
+            let mut f = frame_of(t, vec![("p", p)]);
+            f.extend(words);
+            Ok(f)
+        }
+        "party" => match hub::valid_party_pose(&field("p")) {
+            Value::Null => bad(t),
+            p => Ok(frame_of(t, vec![("p", p)])),
+        },
         "quest" => {
-            if !has_hello {
-                return before(t);
-            }
-            let q = m.get_mut("quest").and_then(Value::as_object_mut);
-            let Some(q) = q else { return bad(t) };
-            let named = q
-                .get("questName")
-                .and_then(Value::as_str)
-                .is_some_and(|s| !s.is_empty());
-            if !named || !is_object(q.get("data")) {
+            let q = m.get("quest");
+            let name = |k: &str| {
+                q.and_then(|q| q.get(k))
+                    .and_then(Value::as_str)
+                    .map(|s| js_slice(s, L::QUEST_NAME_MAX as usize))
+                    .unwrap_or_default()
+            };
+            let (quest_name, display_name) = (name("questName"), name("displayName"));
+            let data = q
+                .and_then(|q| q.get("data"))
+                .cloned()
+                .unwrap_or(Value::Null);
+            if quest_name.is_empty() || !data.is_object() {
                 return bad(t);
             }
-            keep_if(q, "displayName", Value::is_string);
-            m
+            let quest = serde_json::json!({ "questName": quest_name, "displayName": display_name, "data": data });
+            Ok(frame_of(t, vec![("quest", quest)]))
         }
-        "who" => {
-            if !has_hello {
-                return before(t);
-            }
-            if word(m.get("id"), 4, 40).is_none() {
-                return bad(t);
-            }
-            m
-        }
-        _ => return no("unknown message"),
-    };
-    // only a field the arms above left unread can fail here (a park's, a caravan's or a towns piece's missing data):
-    // the JS's body law refuses it in its own words
-    let name = if t == "raidtowns" { "raid towns" } else { t };
-    serde_json::from_value(Value::Object(frame)).map_err(|_| Refusal(format!("bad {name}")))
+        "who" => match word(m.get("id"), 4, 40) {
+            Some(id) => Ok(frame_of(t, vec![("id", id.into())])),
+            None => bad(t),
+        },
+        _ => no("unknown message"),
+    }
 }
+
+/// The hello's own law: who I am, my look, my pose and my offers, each read as `parseClient` reads it.
+fn hello(m: &Body) -> Result<Body, Refusal> {
+    use super::law::core;
+    let no = |s: &str| Err(Refusal(s.to_string()));
+    let Some(id) = word(m.get("id"), 4, 40) else {
+        return no("bad id");
+    };
+    let Some(secret) = word(m.get("secret"), 8, 64) else {
+        return no("bad secret");
+    };
+    let look = core::valid_look(m.get("look").unwrap_or(&Value::Null));
+    if look.is_null() {
+        return no("bad look");
+    }
+    let pose = core::valid_pose(m.get("pose").unwrap_or(&Value::Null));
+    let name = core::sanitize_name(m.get("name").unwrap_or(&Value::Null));
+    let mut f = frame_of(
+        "hello",
+        vec![
+            ("id", id.into()),
+            ("secret", secret.into()),
+            ("name", name),
+            ("look", look),
+            ("pose", pose),
+        ],
+    );
+    if m.contains_key("tok") {
+        if !token_ok(m.get("tok")) {
+            return no("bad token");
+        }
+        f.insert("tok".into(), m["tok"].clone());
+    }
+    if m.contains_key("acct") || m.contains_key("asecret") {
+        let (Some(acct), Some(asecret)) =
+            (word(m.get("acct"), 4, 40), word(m.get("asecret"), 8, 64))
+        else {
+            return no("bad account");
+        };
+        f.insert("acct".into(), acct.into());
+        f.insert("asecret".into(), asecret.into());
+    }
+    let one = |k: &str| m.get(k).and_then(Value::as_f64) == Some(1.0);
+    if m.contains_key("ps") {
+        if !one("ps") {
+            return no("bad account");
+        }
+        f.insert("ps".into(), 1.into());
+    }
+    if m.contains_key("cl") {
+        if !one("cl") {
+            return no("bad claim");
+        }
+        f.insert("cl".into(), 1.into());
+    }
+    if m.contains_key("sp") {
+        if !token_ok(m.get("sp")) {
+            return no("bad pass");
+        }
+        f.insert("sp".into(), m["sp"].clone());
+    }
+    // an offer is 1 or none: any other value is read as no offer, never refused
+    for k in ["w2", "hs"] {
+        if one(k) {
+            f.insert(k.into(), 1.into());
+        }
+    }
+    for (k, max) in [
+        ("gl", L::GROUND_LAW_WIRE_MAX),
+        ("gv", L::GRANT_HELLO_LAW_WIRE_MAX),
+        ("cv", L::CELL_HELLO_LAW_WIRE_MAX),
+        ("ll", L::LOOT_HELLO_LAW_WIRE_MAX),
+    ] {
+        if let Some(n) = safe_int(m.get(k)).filter(|n| (1..=max).contains(n)) {
+            f.insert(k.into(), n.into());
+        }
+    }
+    for k in ["ls", "sm", "fv"] {
+        if one(k) {
+            f.insert(k.into(), 1.into());
+        }
+    }
+    Ok(f)
+}
+
+/// The first `n` UTF-16 units of `s` (`String.prototype.slice(0, n)`), never cutting a character in two.
+fn js_slice(s: &str, n: usize) -> String {
+    let mut out = String::new();
+    let mut used = 0;
+    for c in s.chars() {
+        used += c.len_utf16();
+        if used > n {
+            break;
+        }
+        out.push(c);
+    }
+    out
+}
+
+/// The fields a spawn grant's ask may carry (`GRANT_ASK_FIELDS`).
+const GRANT_ASK_FIELDS: &[&str] = &["k", "id", "kind", "n", "gs", "grs", "hs", "rows"];
