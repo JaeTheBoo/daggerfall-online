@@ -1,7 +1,8 @@
 //! Plays a VID offscreen on a 60 Hz clock, with its audio mixed as a host would, and writes a few frames as PNGs.
 //!
 //! `cargo run -p dfo-video --example vid_frames -- [NAME.VID] [OUT_DIR] [EVERY]` writes
-//! `OUT_DIR/video-<NAME>-f<N>.png` for every EVERY-th frame shown (default ANIM0001.VID, the current folder, 40).
+//! `OUT_DIR/video-<NAME>-f<N>.png` for every EVERY-th frame shown (default ANIM0001.VID, the temp folder, 40). The
+//! frames are game data: never write them inside the repo.
 use dfo_video::{ClipMixer, VideoPlayer};
 
 const OUT_RATE: f64 = 44100.0;
@@ -9,7 +10,7 @@ const OUT_RATE: f64 = 44100.0;
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let name = args.first().map_or("ANIM0001.VID", |s| s.as_str());
-    let out = std::path::PathBuf::from(args.get(1).map_or(".", |s| s.as_str()));
+    let out = args.get(1).map_or_else(std::env::temp_dir, std::path::PathBuf::from);
     let every: u32 = args.get(2).map_or(Ok(40), |s| s.parse())?;
     let arena2 = dfo_assets::arena2_path().ok_or("no ARENA2 (set ARENA2_PATH)")?;
     let file = std::fs::read_dir(&arena2)?

@@ -5,7 +5,7 @@
 //! audio, so stretches of video with no audio do not play too fast.
 
 use dfo_assets::vid::{block, VidFile};
-use dfo_assets::Result;
+use dfo_assets::{FormatError, Result};
 
 const VIDEO_BLOCKS: [u8; 3] =
     [block::VIDEO_START_FRAME, block::VIDEO_INCREMENTAL_FRAME, block::VIDEO_INCREMENTAL_ROW_OFFSET_FRAME];
@@ -63,7 +63,7 @@ impl<'a> VideoPlayer<'a> {
         }
         let mut clip = None;
         if AUDIO_BLOCKS.contains(&self.vid.last_block_type) {
-            clip = Some(self.clip());
+            clip = Some(self.clip()?);
             self.next_event_time += self.vid.frame_delay;
             self.last_played_audio_frame = true;
         }
@@ -77,18 +77,20 @@ impl<'a> VideoPlayer<'a> {
         Ok(clip)
     }
 
-    fn clip(&self) -> Clip {
-        let src = self.vid.audio_buffer.unwrap_or_default();
+    /// Err when an audio block failed before its samples were read: the JS throws on the missing buffer and stops.
+    fn clip(&self) -> Result<Clip> {
+        let src =
+            self.vid.audio_buffer.ok_or_else(|| FormatError("VideoPlayer: audio block with no samples.".into()))?;
         let mut samples = vec![0.0f32; src.len() + 2];
         for (d, &b) in samples[1..].iter_mut().zip(src) {
             *d = ((b as f64 - 128.0) * (1.0 / 128.0)) as f32;
         }
-        Clip {
+        Ok(Clip {
             at: self.next_event_time,
             samples,
             sample_rate: dfo_assets::vid::VID_SAMPLE_RATE,
             volume: self.sound_volume,
-        }
+        })
     }
 
     /// `draw`'s gate: the frame to show (RGBA, top row first, `width` x `height`), or `None` before the first video

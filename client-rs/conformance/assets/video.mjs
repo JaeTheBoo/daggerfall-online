@@ -98,7 +98,7 @@ export default function (arena2) {
   const out = {};
   for (const name of names(arena2, /\.VID$/i)) out[name] = playVid(readArena2(arena2, name));
   const anim = readArena2(arena2, 'ANIM0001.VID');
-  for (const n of [0, 900, anim.length >> 1]) out[`ANIM0001.VID@${n}`] = playVid(anim.subarray(0, n));
+  for (const n of [0, 786, 900, anim.length >> 1]) out[`ANIM0001.VID@${n}`] = playVid(anim.subarray(0, n));
   const warn = console.warn;
   console.warn = () => {};
   try {
