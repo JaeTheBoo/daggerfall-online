@@ -11,3 +11,4 @@ pub mod dex;
 pub mod dungeon;
 pub mod js;
 pub mod realism;
+pub mod vanilla;
