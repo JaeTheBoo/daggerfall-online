@@ -262,7 +262,7 @@ pub fn deadlands_shards(arena: &DeadArena) -> Vec<Shard> {
     }
     for k in 1..COURTS_HIS {
         let mut far = rng(LAND_SEED ^ 0x0b0b ^ (k as u32 * 0x9e37));
-        let [cx, cz] = arena.courts[k];
+        let Some(&[cx, cz]) = arena.courts.get(k) else { break };
         for i in 0..SHARD_COUNT_FAR {
             let mut az = ((i as f64 + 0.5) / SHARD_COUNT_FAR as f64) * PI * 2.0 + (far() - 0.5) * 0.6;
             let d = SHARD_RING[0] + far() * (SHARD_RING[1] - SHARD_RING[0]);

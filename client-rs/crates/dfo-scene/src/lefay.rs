@@ -29,7 +29,7 @@ fn noise(seed: u32, n: i64, side: u32) -> impl Fn(f64, f64) -> f64 {
 pub fn lefay_granite_art(seed: u32) -> Picture {
     let mut img = image(S, S);
     let coarse = noise(seed, 8, S);
-    let mut r = rng(seed + 3);
+    let mut r = rng(seed.wrapping_add(3));
     fill(&mut img, |x, y| {
         let c = mix([86, 88, 92], [148, 150, 152], 0.25 + 0.6 * coarse(x as f64, y as f64));
         let g = r();
@@ -46,7 +46,7 @@ pub fn lefay_granite_art(seed: u32) -> Picture {
 
 pub fn lefay_marble_art(seed: u32) -> Picture {
     let mut img = image(S, S);
-    let (cloud, vein) = (noise(seed, 4, S), noise(seed + 1, 8, S));
+    let (cloud, vein) = (noise(seed, 4, S), noise(seed.wrapping_add(1), 8, S));
     fill(&mut img, |x, y| {
         let (x, y) = (x as f64, y as f64);
         let c = mix([214, 210, 200], [186, 182, 174], cloud(x, y) * 0.8);

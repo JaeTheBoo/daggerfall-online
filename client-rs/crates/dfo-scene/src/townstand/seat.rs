@@ -194,7 +194,9 @@ type P2 = [f64; 2];
 /// The convex hull of points [x, z], counter-clockwise (Andrew's monotone chain).
 fn hull_xz(points: &[P2]) -> Vec<P2> {
     let mut p = points.to_vec();
-    p.sort_by(|a, b| (a[0] - b[0]).partial_cmp(&0.0).unwrap().then((a[1] - b[1]).partial_cmp(&0.0).unwrap()));
+    // a NaN compares equal, as the JS comparator's NaN does, rather than panicking
+    let by = |d: f64| d.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal);
+    p.sort_by(|a, b| by(a[0] - b[0]).then(by(a[1] - b[1])));
     if p.len() < 3 {
         return p;
     }
@@ -338,6 +340,9 @@ pub fn door_approach(door: &ModelDoor, m: &[f32; 16]) -> Approach {
 
 /// doorApproachPoints: [x, z, k] at its step and every `step` metres out, at its middle and in from each jamb.
 pub fn door_approach_points(a: &Approach, step: f64) -> Vec<[f64; 3]> {
+    if step.is_nan() || step <= 0.0 {
+        return Vec::new(); // a step of 0 or less never reaches the approach's end
+    }
     let side = (a.half - 0.1).max(0.0);
     let mut pts = Vec::new();
     let mut k = 0.0;

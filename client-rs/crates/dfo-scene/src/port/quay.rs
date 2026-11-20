@@ -2,6 +2,7 @@
 //! lanterns, cargo and the pier's dress (joists, braces, fenders, ladders, cleats, coils, the crane, the jetty's lamps),
 //! all from a plan `src/systems/naval/quays.js` planQuay lays. The plan is the rules' side; this is how it is drawn.
 
+use crate::gate::{cross, norm as unit, sub};
 use crate::makers::js::round;
 use crate::makers::meshkit::{MeshBuilder, Model, Sub, Tex, V3};
 use crate::mesh::js_hypot;
@@ -127,17 +128,6 @@ pub fn jetty_lantern_head(lx: f64, lz: f64, side: f64, deck: f64) -> V3 {
     [lx, deck + LANTERN_UP - LANTERN_DROP, lz + side * LANTERN_ARM]
 }
 
-fn sub(a: V3, b: V3) -> V3 {
-    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-}
-fn cross(a: V3, b: V3) -> V3 {
-    [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
-}
-fn unit(a: V3) -> V3 {
-    let l = js_hypot(&a);
-    let l = if l == 0.0 || l.is_nan() { 1.0 } else { l };
-    [a[0] / l, a[1] / l, a[2] / l]
-}
 fn neg(v: V3) -> V3 {
     [-v[0], -v[1], -v[2]]
 }

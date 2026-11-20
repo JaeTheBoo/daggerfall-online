@@ -78,7 +78,8 @@ pub(crate) fn fill(img: &mut Picture, mut f: impl FnMut(i64, i64) -> Rgb) {
 
 pub fn yard_wood_art(seed: u32) -> Picture {
     let mut img = image(S, S);
-    let (grain, blot, mut rr) = (noise_field(seed, 2, S, S, 16), noise(seed + 1, 4), rng(seed + 2));
+    let (grain, blot, mut rr) =
+        (noise_field(seed, 2, S, S, 16), noise(seed.wrapping_add(1), 4), rng(seed.wrapping_add(2)));
     fill(&mut img, |x, y| {
         let (x, y) = (x as f64, y as f64);
         let c = mix([78, 64, 50], [142, 126, 104], 0.2 + 0.55 * grain(x, y) + 0.25 * (blot(x, y) - 0.5));
@@ -93,7 +94,7 @@ pub fn yard_wood_art(seed: u32) -> Picture {
 
 pub fn yard_plank_art(seed: u32) -> Picture {
     let mut img = image(S, S);
-    let (grain, mut rr) = (noise_field(seed, 16, S, S, 2), rng(seed + 1));
+    let (grain, mut rr) = (noise_field(seed, 16, S, S, 2), rng(seed.wrapping_add(1)));
     let shades: Vec<f64> = (0..S / 8).map(|_| 0.75 + 0.35 * rr()).collect();
     fill(&mut img, |x, y| {
         let c = mix([118, 88, 58], [160, 124, 84], (0.15 + 0.6 * grain(x as f64, y as f64)) * shades[(x / 8) as usize]);
@@ -148,7 +149,7 @@ fn piece_of(cuts: &[i64], x0: i64) -> usize {
 pub fn yard_shingle_art(seed: u32) -> Picture {
     let mut img = image(S, S);
     let mut rr = rng(seed);
-    let grain = noise_field(seed + 1, 32, S, S, 4);
+    let grain = noise_field(seed.wrapping_add(1), 32, S, S, 4);
     let s = S as i64;
     for row in 0..s / 8 {
         let (cuts, shift, shade) = row_cuts(&mut rr, s - 11, 5, 7.0, (0.55, 0.45));
@@ -172,7 +173,7 @@ pub fn yard_shingle_art(seed: u32) -> Picture {
 
 pub fn yard_hay_art(seed: u32) -> Picture {
     let mut img = image(S, S);
-    let (streak, blot) = (noise_field(seed, 2, S, S, 32), noise(seed + 1, 4));
+    let (streak, blot) = (noise_field(seed, 2, S, S, 32), noise(seed.wrapping_add(1), 4));
     fill(&mut img, |x, y| {
         let (x, y) = (x as f64, y as f64);
         mix([150, 116, 48], [222, 194, 112], 0.25 + 0.6 * streak(x, y) + 0.2 * (blot(x, y) - 0.5))
@@ -203,7 +204,7 @@ fn strokes(
 
 pub fn yard_dirt_art(seed: u32) -> Picture {
     let mut img = image(S, S);
-    let (n, fine, mut rr) = (noise(seed, 8), noise(seed + 1, 32), rng(seed + 2));
+    let (n, fine, mut rr) = (noise(seed, 8), noise(seed.wrapping_add(1), 32), rng(seed.wrapping_add(2)));
     fill(&mut img, |x, y| {
         let (x, y) = (x as f64, y as f64);
         mix([74, 56, 38], [122, 96, 66], 0.3 + 0.45 * n(x, y) + 0.25 * (fine(x, y) - 0.5))
@@ -214,7 +215,7 @@ pub fn yard_dirt_art(seed: u32) -> Picture {
 
 pub fn yard_gravel_art(seed: u32) -> Picture {
     let mut img = image(S, S);
-    let (n, mut rr) = (noise(seed, 8), rng(seed + 1));
+    let (n, mut rr) = (noise(seed, 8), rng(seed.wrapping_add(1)));
     fill(&mut img, |x, y| {
         let c = mix([92, 88, 80], [140, 134, 122], 0.3 + 0.5 * n(x as f64, y as f64));
         let g = rr();
@@ -243,7 +244,7 @@ pub fn yard_water_art(seed: u32) -> Picture {
 pub fn yard_iron_art(seed: u32) -> Picture {
     let w = 32;
     let mut img = image(w, w);
-    let (n, mut rr) = (noise_field(seed, 4, w, w, 4), rng(seed + 1));
+    let (n, mut rr) = (noise_field(seed, 4, w, w, 4), rng(seed.wrapping_add(1)));
     fill(&mut img, |x, y| {
         let c = mix(IRON_DARK, IRON_LIGHT, 0.3 + 0.5 * n(x as f64, y as f64));
         if rr() < 0.06 {
@@ -261,7 +262,7 @@ pub fn yard_iron_art(seed: u32) -> Picture {
 pub fn port_stone_art(seed: u32) -> Picture {
     let (light, dark, mortar) = ([158, 154, 146], [92, 90, 86], [70, 68, 64]);
     let mut img = image(S, S);
-    let (mut rr, n) = (rng(seed), noise(seed + 1, 8));
+    let (mut rr, n) = (rng(seed), noise(seed.wrapping_add(1), 8));
     let s = S as i64;
     for row in 0..s / 16 {
         let (cuts, shift, shade) = row_cuts(&mut rr, s - 20, 20, 17.0, (0.35, 0.5));
@@ -287,7 +288,7 @@ pub fn port_stone_art(seed: u32) -> Picture {
 
 pub fn port_whitewash_art(seed: u32) -> Picture {
     let mut img = image(S, S);
-    let (n, fine, under) = (noise(seed, 6), noise(seed + 1, 24), port_stone_art(seed + 2));
+    let (n, fine, under) = (noise(seed, 6), noise(seed.wrapping_add(1), 24), port_stone_art(seed.wrapping_add(2)));
     fill(&mut img, |x, y| {
         let (fx, fy) = (x as f64, y as f64);
         let base = mix([206, 204, 196], [238, 236, 228], 0.4 + 0.5 * n(fx, fy) + 0.2 * (fine(fx, fy) - 0.5));
@@ -298,7 +299,7 @@ pub fn port_whitewash_art(seed: u32) -> Picture {
 
 pub fn port_slate_art(seed: u32) -> Picture {
     let mut img = image(S, S);
-    let (mut rr, n) = (rng(seed), noise(seed + 1, 16));
+    let (mut rr, n) = (rng(seed), noise(seed.wrapping_add(1), 16));
     let s = S as i64;
     for row in 0..s / 8 {
         let (cuts, shift, shade) = row_cuts(&mut rr, s - 12, 8, 5.0, (0.4, 0.5));
@@ -368,7 +369,7 @@ pub fn port_canvas_art(seed: u32) -> Picture {
 
 pub fn port_tar_art(seed: u32) -> Picture {
     let mut img = image(S, S);
-    let (streak, n) = (noise_field(seed, 2, S, S, 16), noise(seed + 1, 8));
+    let (streak, n) = (noise_field(seed, 2, S, S, 16), noise(seed.wrapping_add(1), 8));
     fill(&mut img, |x, y| {
         let (x, y) = (x as f64, y as f64);
         mix([18, 16, 14], [64, 48, 34], 0.15 + 0.5 * streak(x, y) * n(x, y))
@@ -378,7 +379,7 @@ pub fn port_tar_art(seed: u32) -> Picture {
 
 pub fn port_sawdust_art(seed: u32) -> Picture {
     let mut img = image(S, S);
-    let (n, mut rr) = (noise(seed, 8), rng(seed + 1));
+    let (n, mut rr) = (noise(seed, 8), rng(seed.wrapping_add(1)));
     fill(&mut img, |x, y| mix([118, 98, 70], [166, 142, 104], 0.3 + 0.55 * n(x as f64, y as f64)));
     strokes(&mut img, &mut rr, 60, PI * 2.0, |r| {
         let len = 2 + (r() * 4.0).floor() as u32;
@@ -391,7 +392,7 @@ pub fn port_sawdust_art(seed: u32) -> Picture {
 
 pub fn port_hull_art(seed: u32) -> Picture {
     let mut img = image(S, S);
-    let (grain, mut rr) = (noise_field(seed, 4, S, S, 16), rng(seed + 1));
+    let (grain, mut rr) = (noise_field(seed, 4, S, S, 16), rng(seed.wrapping_add(1)));
     let shades: Vec<f64> = (0..S / 8).map(|_| 0.7 + 0.3 * rr()).collect();
     fill(&mut img, |x, y| {
         let strake = y / 8;
@@ -410,7 +411,7 @@ pub fn port_hull_art(seed: u32) -> Picture {
 
 pub fn port_cobble_art(seed: u32) -> Picture {
     let mut img = image(S, S);
-    let (mut rr, n) = (rng(seed), noise(seed + 1, 16));
+    let (mut rr, n) = (rng(seed), noise(seed.wrapping_add(1), 16));
     let s = S as i64;
     for row in 0..s / 8 {
         let shift = (row % 2) * 5;
@@ -463,7 +464,7 @@ pub fn port_door_art(seed: u32) -> Picture {
 pub fn port_notices_art(seed: u32) -> Picture {
     let w = 64;
     let mut img = image(w, w);
-    let (n, mut rr) = (noise_field(seed, 16, w, w, 16), rng(seed + 1));
+    let (n, mut rr) = (noise_field(seed, 16, w, w, 16), rng(seed.wrapping_add(1)));
     fill(&mut img, |x, y| mix([122, 86, 52], [158, 118, 74], 0.3 + 0.6 * n(x as f64, y as f64)));
     for [bx, by, bw, bh] in
         [[4i64, 5, 16, 20], [24, 3, 18, 22], [45, 6, 15, 18], [6, 32, 18, 26], [28, 30, 16, 24], [47, 34, 13, 22]]
@@ -539,7 +540,7 @@ pub fn port_flame_art(seed: u32) -> Picture {
 pub fn port_embers_art(seed: u32) -> Picture {
     let w = 32;
     let mut img = image(w, w);
-    let (n, fine) = (noise_field(seed, 4, w, w, 4), noise_field(seed + 1, 16, w, w, 16));
+    let (n, fine) = (noise_field(seed, 4, w, w, 4), noise_field(seed.wrapping_add(1), 16, w, w, 16));
     fill(&mut img, |x, y| {
         let t = 0.55 * n(x as f64, y as f64) + 0.45 * fine(x as f64, y as f64);
         if t < 0.5 {

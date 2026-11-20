@@ -218,7 +218,7 @@ pub fn build_bridge_mesh(b: &Bridge, px: f64, py: f64) -> (Model, [f64; 6]) {
             s_.push(v);
         }
     }
-    s_.sort_by(|p, q| p.partial_cmp(q).unwrap());
+    s_.sort_by(|p, q| p.partial_cmp(q).unwrap_or(std::cmp::Ordering::Equal)); // NaN: no panic, as JS's sort
     let s = s_;
     let top = |x: f64| deck_top(b, x);
     if road {
