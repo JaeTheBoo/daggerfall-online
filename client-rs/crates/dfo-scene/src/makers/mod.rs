@@ -5,9 +5,14 @@
 // The JS's own literals and comparisons, kept to the digit: 6.283 is not TAU, and `x >= w + 1` reads as the JS's.
 #![allow(clippy::approx_constant, clippy::int_plus_one)]
 
+pub mod alinor;
 pub mod capital_blocks;
+pub mod chest;
+pub mod coffer_art;
 pub mod fabric;
 pub mod fabric_models;
+pub mod falinesti;
+pub mod helstrom;
 pub mod imperial;
 pub mod imperial_blocks;
 pub mod imperial_city;
@@ -16,19 +21,30 @@ pub mod meshkit;
 pub mod mournhold;
 pub mod paint;
 pub mod perlin;
+pub mod pixel_kit;
 pub mod sewers;
 pub mod shapes;
 pub mod solitude;
+pub mod torval;
+pub mod town_fabric;
+pub mod town_pictures;
 pub mod townwall;
 pub mod trees;
 pub(crate) mod trig;
+pub mod window_rooms;
 
 use meshkit::{landmark, Model};
 
 /// A capital landmark's model as the model door serves it (installCapitals: northward, at vanilla's texel density),
 /// or None where no native maker answers the id yet.
 pub fn capital_model(id: u32) -> Option<Model> {
-    let mb = mournhold::build(id).or_else(|| solitude::build(id)).or_else(|| imperial::whole(id))?;
+    let mb = mournhold::build(id)
+        .or_else(|| solitude::build(id))
+        .or_else(|| falinesti::build(id))
+        .or_else(|| helstrom::build(id))
+        .or_else(|| alinor::build(id))
+        .or_else(|| torval::build(id))
+        .or_else(|| imperial::whole(id))?;
     Some(landmark(&mb))
 }
 

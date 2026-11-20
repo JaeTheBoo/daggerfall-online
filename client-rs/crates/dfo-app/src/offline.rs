@@ -8,9 +8,9 @@
 
 use dfo_audio::songs::Playlist;
 use dfo_intent::{
-    Event, Guild, GuildAsk, GuildWare, Hud, Intent, Item, LevelAsk, LevelRow, LevelUp, Look, Mobile, MobileAnim,
-    MobileKind, MoveKeys, Place, Player, Pose, Prompt, Shop, ShopAsk, ShopKind, Skill, Spell, Talk, Tracker, Trade,
-    TradeAsk, TradeKind, Trader, Vendor, VendorAsk, VendorPiece, WorldSource, WorldView,
+    Event, Guild, GuildAsk, GuildWare, Hud, Intent, Item, LevelAsk, LevelRow, LevelUp, Look, MapMark, MapMarkKind,
+    Mobile, MobileAnim, MobileKind, MoveKeys, Place, Player, Pose, Prompt, Shop, ShopAsk, ShopKind, Skill, Spell, Talk,
+    Tracker, Trade, TradeAsk, TradeKind, Trader, Vendor, VendorAsk, VendorPiece, WorldSource, WorldView,
 };
 
 use crate::screens::Screen;
@@ -107,6 +107,11 @@ pub(crate) fn sample_player() -> Player {
             spell("Light", 5, pair("Light", ""), (8, 0, 4)),
         ],
         guild: Some(sample_guild()),
+        // A bounty held near Daggerfall and a lair heard of to its east.
+        map_marks: vec![
+            MapMark { cx: 205.5, cy: 210.5, r: 1.5, label: "Bounty".into(), ..MapMark::default() },
+            MapMark { kind: MapMarkKind::Revenant, cx: 226.5, cy: 205.5, r: 1.5, label: "Revenant lair".into() },
+        ],
         tracker: Some(Tracker {
             title: "The Rusty Relic".into(),
             main: true,
@@ -230,7 +235,19 @@ fn sample_level_up(level: i32) -> LevelUp {
 fn sample_talk() -> Talk {
     Talk {
         lines: vec!["Greetings, traveller.".into(), "What brings you here?".into()],
-        options: vec!["Where am I?".into(), "Any news?".into(), "Goodbye.".into()],
+        // Enough topics that the list scrolls, as a town's speaker's does; the last one ends the talk.
+        options: [
+            "Where am I?",
+            "Any news?",
+            "Where is the Mages Guild?",
+            "Where is a tavern?",
+            "Who rules here?",
+            "Tell me about Lysandus.",
+            "Any work for me?",
+            "Goodbye.",
+        ]
+        .map(String::from)
+        .to_vec(),
     }
 }
 /// The level-30 question the rollout waits on.
@@ -242,9 +259,14 @@ fn pvp_question() -> Prompt {
     }
 }
 
-const REPLIES: [&str; 2] = [
+const REPLIES: [&str; 7] = [
     "You stand in the Iliac Bay, friend, where every road leads to trouble.",
     "They say a band of brigands waits by the old bridge at night.",
+    "The Mages Guild hall stands by the north gate.",
+    "The Rusty Relic is down by the docks.",
+    "Queen Aubk-i rules here from Daggerfall Castle.",
+    "Lysandus was our king. Some say his ghost walks at night.",
+    "The Fighters Guild always needs a strong arm.",
 ];
 
 pub struct OfflineViewer {

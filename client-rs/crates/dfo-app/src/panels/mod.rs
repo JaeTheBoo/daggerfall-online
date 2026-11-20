@@ -11,6 +11,7 @@
 
 pub mod enh;
 pub mod feed;
+pub mod grimoire;
 pub mod heldmap;
 pub mod hud;
 pub mod pads;
@@ -144,6 +145,8 @@ pub struct PCtx<'a> {
     pub vitals: dfo_intent::Hud,
     /// The player's composed paper doll (the pack's figure).
     pub doll: Option<TexId>,
+    /// The player's own settings (the Enhanced settings rows read them).
+    pub store: &'a Store,
 }
 
 impl<'a> PCtx<'a> {
@@ -161,6 +164,7 @@ impl<'a> PCtx<'a> {
         });
         static BOXES: std::sync::LazyLock<dfo_ui::msgbox::MsgBoxArt> =
             std::sync::LazyLock::new(|| dfo_ui::msgbox::MsgBoxArt { slices: Vec::new(), buttons: Vec::new() });
+        static STORE: std::sync::LazyLock<Store> = std::sync::LazyLock::new(Store::default);
         PCtx {
             feed,
             player,
@@ -176,6 +180,7 @@ impl<'a> PCtx<'a> {
             icons,
             vitals: dfo_intent::Hud::default(),
             doll: None,
+            store: &STORE,
         }
     }
 }
@@ -246,8 +251,10 @@ pub enum Out {
         tag: &'static str,
         rows: Vec<String>,
     },
-    /// Store a player's choice (`UI/Skin`, `UI/PlusTheme`): it is in force from the next frame.
+    /// Store a player's choice (`UI/Skin`, `UI/PlusTheme`, a settings row): it is in force from the next frame.
     Pref(&'static str, String),
+    /// Store several choices at once (a tab's or every row's defaults).
+    Prefs(Vec<(&'static str, String)>),
 }
 
 /// One DFO window up.
@@ -263,6 +270,19 @@ pub trait Panel {
     }
     /// The classic world screen this window stands for (an Enhanced twin), which closes it when the world ends it.
     fn world_screen(&self) -> Option<Screen> {
+        None
+    }
+    /// The classic screen this window is the Enhanced twin of (its key closes it, another twin's key swaps it).
+    fn twin(&self) -> Option<Screen> {
+        None
+    }
+    /// The pad's quick act at window pixels `(x, y)` (X over a row: its primary act without the card); None leaves
+    /// it a plain press.
+    fn quick_act(&mut self, _x: f64, _y: f64, _c: &PCtx) -> Option<Out> {
+        None
+    }
+    /// The pad's shoulder turn: the window's visible tab strip one tab on (`dir` -1 or +1). None when it has none.
+    fn cycle_tab(&mut self, _dir: i32, _c: &PCtx) -> Option<Out> {
         None
     }
     /// The controls' rects, window pixels: the pad's focus steps and its cursor's pull.
@@ -302,6 +322,19 @@ pub fn decode_png_bytes(bytes: &[u8]) -> Result<UiImage, String> {
         t => return Err(format!("colour type {t:?}")),
     };
     Ok(UiImage { width: info.width, height: info.height, rgba })
+}
+
+/// JPEG bytes as RGBA.
+pub fn decode_jpeg_bytes(bytes: &[u8]) -> Result<UiImage, String> {
+    let mut dec = jpeg_decoder::Decoder::new(std::io::Cursor::new(bytes));
+    let px = dec.decode().map_err(|e| e.to_string())?;
+    let info = dec.info().ok_or("jpeg info")?;
+    let rgba = match info.pixel_format {
+        jpeg_decoder::PixelFormat::RGB24 => px.chunks_exact(3).flat_map(|p| [p[0], p[1], p[2], 255]).collect(),
+        jpeg_decoder::PixelFormat::L8 => px.iter().flat_map(|&g| [g, g, g, 255]).collect(),
+        f => return Err(format!("pixel format {f:?}")),
+    };
+    Ok(UiImage { width: info.width as u32, height: info.height as u32, rgba })
 }
 
 /// `screen`'s request `verb` with its arguments.
@@ -371,7 +404,7 @@ fn unquote(a: &str) -> String {
 
 /// A [`PCtx`] over the host's own fields (a macro, so the host's other fields stay free to borrow).
 macro_rules! ctx {
-    ($s:ident, $player:expr, $font:expr, $boxes:expr, $skin:expr, $icons:expr, $doll:expr) => {
+    ($s:ident, $player:expr, $font:expr, $boxes:expr, $skin:expr, $icons:expr, $doll:expr, $store:expr) => {
         PCtx {
             feed: &$s.feed,
             player: $player,
@@ -387,6 +420,7 @@ macro_rules! ctx {
             icons: $icons,
             vitals: $s.vitals,
             doll: $doll,
+            store: $store,
         }
     };
 }
@@ -423,6 +457,10 @@ pub struct Panels {
     pub prefs: Vec<(&'static str, String)>,
     /// The pad's cursor, window pixels, while the pad shows it.
     pub pad_cursor: Option<(f64, f64)>,
+    /// The Grimoire dress is worn (set by the host each frame), and its desk once cut (None: not yet; Some(None):
+    /// the pack would not load).
+    pub grimoire: bool,
+    grim_desk: Option<Option<(TexId, f64, f64)>>,
 }
 
 impl Default for Panels {
@@ -455,6 +493,8 @@ impl Panels {
             heading: 0.0,
             prefs: Vec::new(),
             pad_cursor: None,
+            grimoire: false,
+            grim_desk: None,
         }
     }
 
@@ -469,6 +509,11 @@ impl Panels {
     /// The classic world screen the window up stands for, if it is an Enhanced twin.
     pub fn twin_world(&self) -> Option<Screen> {
         self.open.as_ref().and_then(|p| p.world_screen())
+    }
+
+    /// The classic screen the window up is the Enhanced twin of.
+    pub fn twin(&self) -> Option<Screen> {
+        self.open.as_ref().and_then(|p| p.twin())
     }
 
     /// The controls of the window up (the pad's focus and pull).
@@ -576,7 +621,14 @@ impl Panels {
     }
 
     /// One input for the window up; true when it took it.
-    pub fn input(&mut self, ev: PEv, player: &Player, art: &crate::screenart::ScreenArt, skin: Skin) -> bool {
+    pub fn input(
+        &mut self,
+        ev: PEv,
+        player: &Player,
+        art: &crate::screenart::ScreenArt,
+        skin: Skin,
+        store: &Store,
+    ) -> bool {
         if let PEv::Key { code, .. } | PEv::KeyUp(code) = ev {
             if code.starts_with("Shift") {
                 self.shift = matches!(ev, PEv::Key { .. });
@@ -602,7 +654,7 @@ impl Panels {
                 if let (Some(at), Some(text)) = (at, text) {
                     let (_, tag) = self.asks.remove(at);
                     let out = {
-                        let c = ctx!(self, player, art.font(), &art.boxes, skin, &art.icons, art.doll);
+                        let c = ctx!(self, player, art.font(), &art.boxes, skin, &art.icons, art.doll, store);
                         let mut p = self.open.take().expect("a window is up");
                         let out = p.answered(tag, text, &c);
                         self.open = Some(p);
@@ -614,10 +666,10 @@ impl Panels {
             return true;
         }
         let out = if self.shown() == Some(PanelId::Chat) {
-            let c = ctx!(self, player, art.font(), &art.boxes, skin, &art.icons, art.doll);
+            let c = ctx!(self, player, art.font(), &art.boxes, skin, &art.icons, art.doll, store);
             social::chat_input(&mut self.layers.chat, ev, &c)
         } else {
-            let c = ctx!(self, player, art.font(), &art.boxes, skin, &art.icons, art.doll);
+            let c = ctx!(self, player, art.font(), &art.boxes, skin, &art.icons, art.doll, store);
             let mut p = self.open.take().expect("a window is up");
             let out = p.input(ev, &c);
             self.open = Some(p);
@@ -625,6 +677,42 @@ impl Panels {
         };
         self.carry(out, player, skin);
         true
+    }
+
+    /// The pad's quick act on the window up; false when the window has none there (the press is a plain click).
+    pub fn quick_act(
+        &mut self,
+        (x, y): (f64, f64),
+        player: &Player,
+        art: &crate::screenart::ScreenArt,
+        skin: Skin,
+        store: &Store,
+    ) -> bool {
+        let Some(mut p) = self.open.take() else { return false };
+        let out = {
+            let c = ctx!(self, player, art.font(), &art.boxes, skin, &art.icons, art.doll, store);
+            p.quick_act(x, y, &c)
+        };
+        self.open = Some(p);
+        out.map(|o| self.carry(o, player, skin)).is_some()
+    }
+
+    /// The pad's tab turn on the window up; false when it has no tab strip.
+    pub fn cycle_tab(
+        &mut self,
+        dir: i32,
+        player: &Player,
+        art: &crate::screenart::ScreenArt,
+        skin: Skin,
+        store: &Store,
+    ) -> bool {
+        let Some(mut p) = self.open.take() else { return false };
+        let out = {
+            let c = ctx!(self, player, art.font(), &art.boxes, skin, &art.icons, art.doll, store);
+            p.cycle_tab(dir, &c)
+        };
+        self.open = Some(p);
+        out.map(|o| self.carry(o, player, skin)).is_some()
     }
 
     /// A window's answer carried out.
@@ -651,6 +739,7 @@ impl Panels {
             }
             Out::Field { tag, label, value } => self.ask(tag, label, value),
             Out::Pref(key, value) => self.prefs.push((key, value)),
+            Out::Prefs(list) => self.prefs.extend(list),
             Out::Confirm { tag, rows } => {
                 self.next_box += 1;
                 let rows = rows.into_iter().map(BoxRow::centred).collect();
@@ -669,12 +758,19 @@ impl Panels {
     }
 
     /// Once a frame: the windows' clocks.
-    pub fn frame(&mut self, dt: f64, player: &Player, art: Option<&crate::screenart::ScreenArt>, skin: Skin) {
+    pub fn frame(
+        &mut self,
+        dt: f64,
+        player: &Player,
+        art: Option<&crate::screenart::ScreenArt>,
+        skin: Skin,
+        store: &Store,
+    ) {
         self.clock += dt;
         let Some(art) = art else { return };
         if self.open.is_some() {
             let out = {
-                let c = ctx!(self, player, art.font(), &art.boxes, skin, &art.icons, art.doll);
+                let c = ctx!(self, player, art.font(), &art.boxes, skin, &art.icons, art.doll, store);
                 let mut p = self.open.take().expect("a window is up");
                 let out = p.frame(dt, &c);
                 self.open = Some(p);
@@ -712,6 +808,7 @@ impl Panels {
         art: &mut crate::screenart::ScreenArt,
         skin: Skin,
         hud: bool,
+        store: &Store,
     ) {
         self.size = (w as f64, h as f64);
         let mut q = Quads::new();
@@ -727,16 +824,34 @@ impl Panels {
             self.enh =
                 Some(enh::EnhArt::load(&art.fonts, &mut |i| ui.upload(gpu, i.width, i.height, &i.rgba), items, spells));
         }
+        let dressed = self.grimoire && self.open.as_ref().is_some_and(|p| p.id() == PanelId::Enhanced);
+        if dressed && self.grim_desk.is_none() {
+            let desk = grimoire::pieces().map_err(|e| eprintln!("dfo-app: no grimoire dress ({e})")).ok();
+            let desk = desk.and_then(|mut p| p.remove("desk"));
+            self.grim_desk =
+                Some(desk.map(|d| (art.ui.upload(gpu, d.width, d.height, &d.rgba), d.width as f64, d.height as f64)));
+        }
+        if let Some((tex, dw, dh)) = self.grim_desk.flatten().filter(|_| dressed) {
+            // The desk covers the window, cut to its shape.
+            let k = (self.size.0 / dw).max(self.size.1 / dh);
+            let (cw, ch) = (dw * k, dh * k);
+            let (x, y) = ((self.size.0 - cw) / 2.0, (self.size.1 - ch) / 2.0);
+            q.push(dfo_ui::Quad { tex: Some(tex), x, y, w: cw, h: ch, uv: dfo_ui::FULL_UV, color: dfo_ui::WHITE });
+        }
         let crate::screenart::ScreenArt { ui, fonts, boxes, icons, doll, .. } = art;
         let font = &fonts[3];
         let mut up = |img: &UiImage| ui.upload(gpu, img.width, img.height, &img.rgba);
         let mut open = self.open.take();
         {
-            let c = ctx!(self, player, font, boxes, skin, icons, *doll);
+            let c = ctx!(self, player, font, boxes, skin, icons, *doll, store);
             // The open chat is the layers' own panel: the HUD stays under it, as the JS chat leaves the world up.
             if hud && open.as_ref().is_none_or(|p| p.id() == PanelId::Chat) {
                 if let Some(e) = c.enh.filter(|_| skin.is_enhanced()) {
                     e.draw_hud(&mut q, c.dress, self.size, &self.vitals, self.heading);
+                    // The quest card steps aside while the junction map shows (`.qtrack` hidden under it).
+                    if let Some(t) = player.tracker.as_ref().filter(|_| self.feed.junction.is_none()) {
+                        e.draw_tracker(&mut q, c.dress, self.size, t);
+                    }
                 }
                 self.layers.draw(&mut q, &c, &mut up);
             }

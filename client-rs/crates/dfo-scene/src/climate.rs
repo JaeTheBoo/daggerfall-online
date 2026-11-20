@@ -6,6 +6,8 @@
 
 /// ClimateBases (DFLocation.ClimateBaseType).
 pub const BASE_DESERT: i32 = 0;
+pub const BASE_MOUNTAIN: i32 = 100;
+pub const BASE_TEMPERATE: i32 = 300;
 pub const BASE_SWAMP: i32 = 400;
 
 /// DFU's default dungeon texture table (DungeonTextureTables.DefaultTextureTable), what a block with no dungeon draws.
@@ -104,6 +106,45 @@ pub fn apply_texture_table(archive: i32, table: &[i32; 6], climate_base: i32) ->
         124 => table[4],
         168 => table[5],
         _ => archive,
+    }
+}
+
+/// `src/world/urban/townLook.js` TOWN_LOOK: a province's towns' building set past the Bay (its climate base). A town
+/// past the Bay wears its province's stone, its ground still its zone's; the Bay's towns keep Daggerfall's.
+pub const TOWN_LOOK: [(&str, i32); 9] = [
+    ("Skyrim", BASE_MOUNTAIN),
+    ("HighRock", BASE_TEMPERATE),
+    ("Hammerfell", BASE_DESERT),
+    ("Sumurset", BASE_DESERT),
+    ("Valenwood", BASE_SWAMP),
+    ("Elsweyr", BASE_DESERT),
+    ("BlackMarsh", BASE_SWAMP),
+    ("Morrowind", BASE_DESERT),
+    ("Imperial", BASE_TEMPERATE),
+];
+
+/// TOWN_LOOK_ZONES: the zones (tamrielBiomes.js keys) whose own country is another set's than their province's.
+pub const TOWN_LOOK_ZONES: [(&str, i32); 6] = [
+    ("highRockWrothgar", BASE_MOUNTAIN),
+    ("morrowindAshlands", BASE_MOUNTAIN),
+    ("morrowindRedMountain", BASE_MOUNTAIN),
+    ("morrowindVelothi", BASE_MOUNTAIN),
+    ("cyrodiilJerall", BASE_MOUNTAIN),
+    ("cyrodiilBlackwood", BASE_SWAMP),
+];
+
+/// townLookBase: a town's building set by its zone where the zone has one, else by its province, else None.
+pub fn town_look_base(province: Option<&str>, zone: Option<&str>) -> Option<i32> {
+    let find = |t: &[(&str, i32)], k: Option<&str>| t.iter().find(|e| Some(e.0) == k).map(|e| e.1);
+    find(&TOWN_LOOK_ZONES, zone).or_else(|| find(&TOWN_LOOK, province))
+}
+
+/// withTownLook on a location's climate base: the base its buildings wear and the zone's own it keeps for the ground
+/// (`zoneClimateType`, None where nothing moved).
+pub fn with_town_look(climate_type: i32, base: Option<i32>) -> (i32, Option<i32>) {
+    match base {
+        Some(b) if b != climate_type => (b, Some(climate_type)),
+        _ => (climate_type, None),
     }
 }
 

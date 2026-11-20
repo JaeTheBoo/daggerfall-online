@@ -5,8 +5,8 @@ use dfo_ui::book::{BookIntent, BookReader, EXIT, NEXT_PAGE, SCROLL_AMOUNT};
 use dfo_ui::journal::{page_lines, JournalIntent, JournalMode, JournalState, JournalToken, QuestJournal, TokenKind};
 use dfo_ui::spellbook::{rects as sb, SpellIntent, SpellRow, Spellbook, PANEL_X, PANEL_Y};
 use dfo_ui::travelmap::{
-    can_find_place, page_origin, region_dots, Filters, Place, TravelIntent, TravelMap, TravelMapState,
-    IDENTIFY_FLASH_INTERVAL, REGION_W,
+    can_find_place, page_origin, region_dots, Filters, MapMark, Place, TravelIntent, TravelMap, TravelMapState,
+    BOUNTY_DOT_RGB, BOUNTY_RING_R, IDENTIFY_FLASH_INTERVAL, REGION_W,
 };
 
 const DAGGERFALL: i32 = 17;
@@ -81,6 +81,41 @@ fn travel_map_dots_only_discovered_shown_places() {
     let towns_hidden = Filters { towns: true, ..Filters::default() };
     let (dots, _) = region_dots(&World, DAGGERFALL, origin, towns_hidden, &colors);
     assert!(dots.rgba.iter().all(|&b| b == 0), "the towns filter hides both towns");
+}
+
+/// The stub world with one held bounty at (110, 160).
+struct Hunted;
+
+impl TravelMapState for Hunted {
+    fn politic(&self, x: i32, y: i32) -> i32 {
+        World.politic(x, y)
+    }
+    fn place_at(&self, _x: i32, _y: i32) -> Option<Place> {
+        None
+    }
+    fn player_pixel(&self) -> Option<(i32, i32)> {
+        None
+    }
+    fn region_places(&self, _region: i32) -> Vec<(String, (i32, i32))> {
+        Vec::new()
+    }
+    fn marks(&self) -> Vec<MapMark> {
+        vec![MapMark { cx: 110.5, cy: 160.5, r: BOUNTY_RING_R, rgb: BOUNTY_DOT_RGB }]
+    }
+}
+
+#[test]
+fn a_held_bounty_rings_its_pixel_on_the_region_page() {
+    let colors = [[1, 1, 1]; 14];
+    let origin = page_origin("FMAP0I17.IMG").unwrap();
+    let (dots, _) = region_dots(&Hunted, DAGGERFALL, origin, Filters::default(), &colors);
+    let at = |x: i32, y: i32| {
+        let o = (((y - origin.1) as usize) * REGION_W + (x - origin.0) as usize) * 4;
+        dots.rgba[o..o + 4].to_vec()
+    };
+    assert_eq!(at(110, 160), vec![12, 12, 12, 255], "the target pixel is filled");
+    assert_eq!(at(111, 160), vec![12, 12, 12, 255], "its neighbours are the band");
+    assert_eq!(at(113, 160), vec![0, 0, 0, 0], "past the circle nothing");
 }
 
 #[test]

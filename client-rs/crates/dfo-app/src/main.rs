@@ -18,7 +18,8 @@
 //! settings, merchant, repair, hall, trade, guild, vendor, levelup, prompt); a screen the world opens is staged by the
 //! offline viewer first. The DFO windows take their own names (`panels::PanelId::NAMES`: chat, social, notice,
 //! market, professions, heldmap, firmament, poieditor ...) and open over the offline samples; `hud` draws the HUD's
-//! layers over the samples with no window up. `--skin classic|enhanced-plain|enhanced` picks the skin for the run.
+//! layers over the samples with no window up. `--skin classic|enhanced-plain|enhanced` picks the skin for the run,
+//! `--dress grimoire` the DFO Grimoire dress over Enhanced Plus.
 
 mod audio;
 mod bindings;
@@ -78,6 +79,8 @@ struct Args {
     enh_shot: Option<String>,
     /// `--skin classic|enhanced-plain|enhanced`: the skin for this run.
     skin: Option<String>,
+    /// `--dress grimoire|none`: the Plus dress for this run.
+    dress: Option<String>,
 }
 
 /// The pixel of a place the command line names by `Region/Location`: off the world's grid, so it is found by its
@@ -159,6 +162,7 @@ fn parse(args: &[String]) -> Result<Args, String> {
         }
     }
     out.skin = value("--skin")?.map(str::to_owned);
+    out.dress = value("--dress")?.map(str::to_owned);
     if let Some(t) = out.skin.as_deref().filter(|t| panels::Skin::parse(t).is_none()) {
         return Err(format!("--skin takes classic, enhanced-plain or enhanced, not {t}"));
     }
@@ -199,12 +203,15 @@ fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::e
     let mut client =
         Client::new(&gpu, format, Box::new(viewer), dfo_assets::arena2_path(), args.ground, w as f32 / h as f32);
     client.skin_override = args.skin.clone();
+    client.dress_override = args.dress.clone();
     client.frame(&gpu, 0.0)?;
     for _ in 0..args.frames {
         client.frame(&gpu, 1.0 / 60.0)?;
     }
     client.settle_ground(&gpu);
-    if let Some(screen) = args.screen {
+    // Under the Enhanced skins the map keys' screens are the held map (heldMapWorn), not the classic windows.
+    let held = args.screen.and_then(|s| client.held_map(s));
+    if let Some(screen) = args.screen.filter(|_| held.is_none()) {
         show(&gpu, &mut client, screen)?;
         // Under the Enhanced skins the screen hands over to its twin, as it does in play.
         client.twins();
@@ -212,10 +219,11 @@ fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::e
     if let Some(name) = &args.enh_shot {
         client.panels.mount(Box::new(panels::enh::EnhPanel::shot(name)));
     }
-    if args.panel.is_some() || args.hud_layers || args.enh_shot.is_some() {
+    let panel = args.panel.or(held);
+    if panel.is_some() || args.hud_layers || args.enh_shot.is_some() {
         client.sample_feed(&gpu);
         let player = Ctx::of(&*client.source).player.clone();
-        if let Some(id) = args.panel {
+        if let Some(id) = panel {
             let skin = client.skin();
             if !client.panels.open(id, skin, &player) {
                 return Err(format!("the {} window did not open (its sample needs ARENA2)", id.name()).into());
@@ -346,6 +354,7 @@ impl App {
         // Behind the splash the first place loads at its first frame after it, not before it shows.
         client.sample_feed(&gpu);
         client.skin_override = self.args.skin.clone();
+        client.dress_override = self.args.dress.clone();
         if intro.is_none() {
             client.frame(&gpu, 0.0)?;
         } else {

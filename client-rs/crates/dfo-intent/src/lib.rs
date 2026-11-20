@@ -320,6 +320,27 @@ pub struct Player {
     /// rows are the screens' feed; this only says it is open. None offline.
     #[serde(default)]
     pub door: Option<String>,
+    /// The circles the travel map draws: each held bounty's and each revenant lair heard of (bountyMapMark.js).
+    #[serde(default)]
+    pub map_marks: Vec<MapMark>,
+}
+
+/// A circle on the travel map at a world pixel (`cx`, `cy`, its centre; `r` its radius in map pixels).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct MapMark {
+    pub kind: MapMarkKind,
+    pub cx: f64,
+    pub cy: f64,
+    pub r: f64,
+    pub label: String,
+}
+
+/// Whose circle a [`MapMark`] is.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum MapMarkKind {
+    #[default]
+    Bounty,
+    Revenant,
 }
 
 /// A request from one of the DFO windows beyond the classic ones: the window (its `--screen` name), the verb (the

@@ -351,3 +351,79 @@ pub fn cards(mb: &mut MeshBuilder, tex: Tex, m: &Mass, o: &Cards) -> u32 {
     }
     hung
 }
+
+/// buttress's options.
+#[derive(Clone, Copy)]
+pub struct Buttress {
+    pub x: f64,
+    pub z: f64,
+    pub angle: f64,
+    pub inner: f64,
+    pub reach: f64,
+    pub top: f64,
+    pub sink: f64,
+    pub thick: [f64; 2],
+    pub snake: f64,
+    pub steps: u32,
+}
+
+/// A buttress root at `angle` from (x, z): a fin from `inner` out to `reach`, its top falling from `top` on the trunk to
+/// `sink` under the ground, `thick` across at its two ends, winding `snake` off its line. Answers its foot [x, z].
+pub fn buttress(mb: &mut MeshBuilder, tex: Tex, o: &Buttress) -> [f64; 2] {
+    let rad = [cos(o.angle), 0.0, sin(o.angle)];
+    let tan = [-sin(o.angle), 0.0, cos(o.angle)];
+    let top_at = |s: f64| o.top * libm::pow(1.0 - s, 1.6) - o.sink * s;
+    struct Sec {
+        lo: [V3; 2],
+        hi: [V3; 2],
+        d: f64,
+    }
+    let sec: Vec<Sec> = (0..=o.steps)
+        .map(|k| {
+            let s = k as f64 / o.steps as f64;
+            let d = lerp(o.inner, o.reach, s);
+            let t = lerp(o.thick[0], o.thick[1], s) / 2.0;
+            let sn = o.snake * sin(PI * (s * 1.15).min(1.0));
+            let p = |side: f64, y: f64| {
+                [o.x + rad[0] * d + tan[0] * (side * t + sn), y, o.z + rad[2] * d + tan[2] * (side * t + sn)]
+            };
+            let hy = (-o.sink).max(top_at(s));
+            Sec { lo: [p(-1.0, -o.sink), p(1.0, -o.sink)], hi: [p(-1.0, hy), p(1.0, hy)], d }
+        })
+        .collect();
+    for w in sec.windows(2) {
+        let (a, b) = (&w[0], &w[1]);
+        for side in [0, 1] {
+            let off = if side == 1 { -50.0 } else { 50.0 };
+            let from = [
+                o.x + (rad[0] * (a.d + b.d)) / 2.0 + tan[0] * off,
+                0.0,
+                o.z + (rad[2] * (a.d + b.d)) / 2.0 + tan[2] * off,
+            ];
+            facet(mb, tex, a.lo[side], b.lo[side], b.hi[side], a.hi[side], from, None);
+        }
+        let from = [o.x + (rad[0] * (a.d + b.d)) / 2.0, -1e3, o.z + (rad[2] * (a.d + b.d)) / 2.0];
+        facet(mb, tex, a.hi[0], b.hi[0], b.hi[1], a.hi[1], from, None);
+    }
+    [o.x + rad[0] * o.reach, o.z + rad[2] * o.reach]
+}
+
+/// A liana hung from `top`: two crossed strips `width` across and `length` long, turned `turn`, its picture's columns
+/// `u` repeated down it every `per` metres.
+#[allow(clippy::too_many_arguments)]
+pub fn liana(mb: &mut MeshBuilder, tex: Tex, top: V3, length: f64, width: f64, turn: f64, u: [f64; 2], per: f64) {
+    let rep = length / per;
+    for a in [turn, turn + PI / 2.0] {
+        let (dx, dz) = ((cos(a) * width) / 2.0, (sin(a) * width) / 2.0);
+        let b = [top[0], top[1] - length, top[2]];
+        mb.sheet(
+            tex,
+            [b[0] - dx, b[1], b[2] - dz],
+            [b[0] + dx, b[1], b[2] + dz],
+            [top[0] + dx, top[1], top[2] + dz],
+            [top[0] - dx, top[1], top[2] - dz],
+            unit([-dz, 0.0, dx]),
+            [[u[0], 0.0], [u[1], 0.0], [u[1], rep], [u[0], rep]],
+        );
+    }
+}

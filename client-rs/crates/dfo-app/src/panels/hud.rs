@@ -22,11 +22,11 @@ use dfo_ui_world::elitegates as eg;
 use dfo_ui_world::gate;
 use dfo_ui_world::kit::{draw_art, upload_image};
 use dfo_ui_world::naval::hud as naval;
-use dfo_ui_world::travel::paths::JunctionMap;
+use dfo_ui_world::travel::paths::{JunctionMap, JunctionSettings};
 use dfo_ui_world::travel::view::TravelViewHud;
 use dfo_ui_world::wild::marks::draw_wild_marks;
 
-use super::PCtx;
+use super::{PCtx, Skin};
 
 #[derive(Default)]
 pub struct Layers {
@@ -43,6 +43,8 @@ pub struct Layers {
     spire: eg::SpireHudView,
     junction: JunctionMap,
     junction_art: Option<Art>,
+    /// The Enhanced travel panel's disc under the junction map, and whether it is the Plus one.
+    junction_disc: Option<(bool, Art)>,
     /// The last frame's step, ms, for the banners' clock.
     dt_ms: f64,
     /// The banners' landing sounds this frame.
@@ -169,13 +171,23 @@ impl Layers {
                 // the pixel or heading changes. Upgrade when UiRenderer can rewrite a texture in place.
                 self.junction_art = Some(upload_image(&self.junction.image(), up));
             }
-            let st = &j.settings;
-            if let Some(bg) = st.background {
-                let [x, y, rw, rh] = JunctionMap::rect(st);
-                dfo_ui::native::draw_rect(q, native_metrics(w, h), x, y, rw, rh, bg.map(|v| v as f64 / 255.0));
+            let m = native_metrics(w, h);
+            let [x, y, rw, rh] = junction_place(c.skin, &j.settings, w, h);
+            // Window pixels as the native rect the art draws in.
+            let at = [(x - m.ox) / m.s, (y - m.oy) / m.s, rw / m.s, rh / m.s];
+            if c.skin.is_enhanced() {
+                let plus = c.skin.is_plus();
+                if self.junction_disc.is_none_or(|(p, _)| p != plus) {
+                    self.junction_disc = Some((plus, upload_image(&junction_disc(plus), up)));
+                }
+                if let Some((_, disc)) = self.junction_disc {
+                    draw_art(q, disc, m, at);
+                }
+            } else if let Some(bg) = j.settings.background {
+                dfo_ui::native::draw_rect(q, m, at[0], at[1], at[2], at[3], bg.map(|v| v as f64 / 255.0));
             }
             if let Some(art) = self.junction_art {
-                draw_art(q, art, native_metrics(w, h), JunctionMap::rect(st));
+                draw_art(q, art, m, at);
             }
         }
         draw_wild_marks(q, font, &f.wild_marks, false, s);
@@ -215,6 +227,45 @@ impl Layers {
         }
         let _ = up;
     }
+}
+
+/// Where the junction map stands, window pixels: on the classic HUD the native rect TravelOptions' settings give
+/// (travelJunctionMap.js); under the Enhanced skins the travel panel's disc (`.travelpanel-junction`: 160 px, 22 px in
+/// from the right, 96 px down; under Plus it stands alone under the compass at `--tp-top`; 108 px on a narrow window).
+fn junction_place(skin: Skin, st: &JunctionSettings, w: f64, h: f64) -> [f64; 4] {
+    if !skin.is_enhanced() {
+        let m = native_metrics(w, h);
+        let [x, y, rw, rh] = JunctionMap::rect(st);
+        return [m.ox + x * m.s, m.oy + y * m.s, rw * m.s, rh * m.s];
+    }
+    let (size, right) = if w <= 760.0 { (108.0, 12.0) } else { (160.0, 22.0) };
+    let top = if skin.is_plus() { 18.0 + 28.0 + 20.0 } else { 96.0 };
+    [w - right - size, top, size, size]
+}
+
+/// The Enhanced panel's disc: its dark ground and its rim (a thin brass line; Plus's carved brass ring).
+fn junction_disc(plus: bool) -> UiImage {
+    const N: u32 = 160;
+    let (ground, rim, rim_w) = if plus {
+        ([14, 16, 19, 214], [192, 138, 62, 255], 3.0)
+    } else {
+        ([14, 16, 19, 184], [192, 138, 62, 102], 1.5)
+    };
+    let r = N as f64 / 2.0;
+    let rgba = (0..N * N)
+        .flat_map(|i| {
+            let (x, y) = ((i % N) as f64 + 0.5 - r, (i / N) as f64 + 0.5 - r);
+            let d = (x * x + y * y).sqrt();
+            if d > r {
+                [0; 4]
+            } else if d > r - rim_w {
+                rim
+            } else {
+                ground
+            }
+        })
+        .collect();
+    UiImage { width: N, height: N, rgba }
 }
 
 #[cfg(test)]
