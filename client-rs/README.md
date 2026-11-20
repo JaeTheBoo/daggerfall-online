@@ -55,3 +55,23 @@ service on reqwest.
 `fixtures/net/`: `relay.json`, `gs.json` (on a real PlayerMotor; `net.gs.mjs`), `account.json` (`net.account.mjs`)
 and `rooms.json` (the room-key predicates, `net.rooms.mjs`). `cargo test -p dfo-net` replays each scenario step by
 step: every frame, socket, minter call, result and state must match the JS's.
+
+## ARENA2 readers and the renderer (second track)
+
+- `crates/dfo-assets`: ARENA2 readers ported from `src/formats`. `conformance/assets.fixture.mjs` runs each
+  `conformance/assets/*.mjs` part against real ARENA2 data (`sh tools/fetch-data.sh`, or set `ARENA2_PATH`) and writes
+  `fixtures/assets/*.json` (names, sizes and hashes only; not committed, as they come from the game's data). The Rust
+  tests skip without ARENA2.
+- `crates/dfo-render`: the wgpu renderer. Tests render offscreen; in a container without a GPU install lavapipe
+  (`apt-get install mesa-vulkan-drivers`).
+- `crates/dfo-scene`: ARENA2 blocks laid out as `src/world` lays them out (RDB dungeon blocks, RMB town blocks, whole
+  towns), handed to dfo-render as `SceneData`. `conformance/assets/scene.mjs` records the JS layout; its tests match it.
+- `crates/dfo-app`: the desktop window. `--block NAME.RDB|NAME.RMB` or `--town Region/Location` shows that block or
+  town from ARENA2 instead of the demo; `--pose x,y,z,yaw,pitch` moves the camera's start; `--snapshot out.png`
+  renders one frame and exits.
+- `crates/dfo-scene`: a block or town from ARENA2 as renderer scene data (`dfo-app --block S0000999.RDB`,
+  `--town Daggerfall/Arkbridge`).
+- `crates/dfo-terrain`: exterior ground meshes per map pixel. `crates/dfo-mobiles`: monster and NPC sprite picks.
+- `crates/dfo-ui`: the 2D layer: classic fonts, text layout, HUD. `crates/dfo-audio`: sound effects, the FM music
+  synth and the mixer (`device` feature for real output; needs libasound2-dev on Linux).
+- `crates/dfo-intent`: the seam between the window and the world: `WorldSource`, `Intent` and the plain world types.
