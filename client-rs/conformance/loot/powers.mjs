@@ -117,6 +117,13 @@ let spire = null;
 SP.setSpireRecovery(() => spire);
 const RESTORATION = [];
 for (let t = 0; t < 40; t++) for (let s = 0; s < 8; s++) if (effectSchool({ type: t, subType: s }) === 23) RESTORATION.push([t, s]);
+const DRILLS = {};
+for (const k of ['dawnward', 'bedrock', 'hex', 'bulwark', 'evade', 'laststand', 'unyielding']) DRILLS[k] = ['landed', 'landed', 'dmg'];
+for (const k of ['toll', 'undertow', 'broadside', 'flow', 'firstblood', 'chain', 'hammerfall', 'quake', 'echo', 'dragonfire', 'fists', 'conduit', 'venom', 'execute', 'moon', 'bane', 'sanctified', 'unaware'])
+  DRILLS[k] = ['strike', 'blow', 'blow', 'kill'];
+for (const k of ['grace', 'vigil']) DRILLS[k] = ['save', 'hurt', 'hurt', 'round', 'redoubt', 'heal', 'chips'];
+for (const k of ['haste', 'tribute', 'siphon', 'rage']) DRILLS[k] = ['kill', 'strike', 'round', 'chips'];
+for (const k of ['regen', 'attune']) DRILLS[k] = ['round', 'heal'];
 const OTHER = [[1, 0], [2, 0], [3, 1], [5, 2], [9, 6], [12, 0], [-1, -1]];
 
 function scenario(i) {
@@ -233,10 +240,15 @@ function scenario(i) {
   const foeOrNull = () => (r() < 0.05 ? null : lastT && r() < 0.4 ? lastT : pick(r, foes));
   const lead = kit[0].group === 'Weapons' ? kit[0] : null;
   const ceil = () => (r() < 0.4 ? Array.from({ length: Math.floor(r() * 3) }, () => [pick(r, ['sets', 'loot', 'sigil', 'mastery']), Math.floor(r() * 250)]) : null);
+  let next = null; // a kill or a blow that follows the last op at once
+  let lastA = null;
   for (let s = 0; s < 30 + Math.floor(r() * 30); s++) {
-    clock += pick(r, [0, 0, 0.2, 0.5, 1, 2, 5, 9, 30, 70, 200]);
+    clock += next ? 0 : pick(r, [0, 0, 0.2, 0.5, 1, 2, 5, 9, 30, 70, 200]);
     if (r() < 0.06) spire = pick(r, [null, 'eg:1', 'eg:2']);
-    const kind = pick(r, ['blow', 'blow', 'blow', 'strike', 'strike', 'strike', 'follow', 'landed', 'landed', 'thorns', 'dmg', 'dmg', 'dmg', 'save', 'hurt', 'kill', 'kill', 'cost', 'power', 'pierce', 'speed', 'absorb', 'find', 'fold', 'chips', 'round', 'round', 'redoubt', 'heal']);
+    const forced = next;
+    next = null;
+    const drill = DRILLS[focus ? R.powerOf(focus)?.kind : ''];
+    const kind = forced ?? (drill && r() < 0.5 ? pick(r, drill) : null) ?? pick(r, ['blow', 'blow', 'blow', 'strike', 'strike', 'strike', 'follow', 'landed', 'landed', 'thorns', 'dmg', 'dmg', 'dmg', 'save', 'hurt', 'kill', 'kill', 'cost', 'power', 'pierce', 'speed', 'absorb', 'find', 'fold', 'chips', 'round', 'round', 'redoubt', 'heal']);
     const op = { kind, at: clock, spire };
     const w = lead && r() < 0.5 ? lead : pick(r, weapons);
     const wraps = r() < 0.2 ? pick(r, weapons) : null;
@@ -248,6 +260,7 @@ function scenario(i) {
       const dmg = pick(r, [0, 1, 3, 7, 12, 25, 60, 140, -2, 4.5]);
       const asFoe = kind === 'blow' && r() < 0.05;
       if (t) lastT = t;
+      if (kind === 'strike' && t && r() < 0.35) next = 'kill';
       Object.assign(op, { w: keyOf(w), t: t ? foes.indexOf(t) : null, dmg, info, asFoe });
       if (kind === 'blow') {
         op.ceil = ceil();
@@ -259,6 +272,8 @@ function scenario(i) {
       else LP.lootFollowUps(me, t, dmg, w, jinfo);
     } else if (kind === 'landed') {
       const a = foeOrNull();
+      if (a) lastA = a;
+      if (r() < 0.3) next = r() < 0.5 ? 'dmg' : 'landed';
       Object.assign(op, { a: a ? foes.indexOf(a) : null, took: pick(r, [0, 1, 5, 20, -1]), served: r() < 0.2 });
       LP.lootLanded(me, a, op.took, op.served);
     } else if (kind === 'thorns') {
@@ -266,8 +281,9 @@ function scenario(i) {
       op.a = a ? foes.indexOf(a) : null;
       LP.lootThorns(me, a);
     } else if (kind === 'dmg') {
-      const a = r() < 0.7 ? pick(r, foes) : null;
+      const a = r() < 0.7 ? (lastA && r() < 0.5 ? lastA : pick(r, foes)) : null;
       Object.assign(op, { a: a ? foes.indexOf(a) : null, dmg: pick(r, [0, 1, 2, 6, 15, 40, 90, 300, 3.5]), ceil: ceil() });
+      playerBlowCameToNothing({ isPlayer: true }); // a mark a peer's door never took is no blow of this one
       if (a) SP.remarkPlayerBlow({ attacker: a });
       playerBlowCameToNothing(me);
       const was = op.ceil ? PC.openGuardCeiling() : null;
@@ -310,13 +326,13 @@ function scenario(i) {
     }
     const owed = foes.map((f) => takeOwed(f));
     args.ops.push(op);
-    answers.push({ res: res ?? null, log: log.splice(0), owed, says: says.splice(0), gold: me.goldPieces, items: me.items ? me.items.map((it) => it.templateIndex) : null, health: me.health, magicka: me.magicka, draws });
+    answers.push({ res: res ?? null, log: log.splice(0), owed, says: says.splice(0), gold: me.goldPieces, items: me.items ? me.items.map((it) => [it.templateIndex, it.stackCount ?? 1]) : null, health: me.health, magicka: me.magicka, draws });
   }
   draws = 0;
   return [args, answers];
 }
 
-for (let i = 0; i < 700; i++) {
+for (let i = 0; i < 1500; i++) {
   const [args, answers] = scenario(i);
   c.add('scenario', [i, args], answers);
 }

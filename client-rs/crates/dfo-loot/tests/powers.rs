@@ -59,8 +59,15 @@ fn ladder(rules: &ItemRules) -> Ladder<'_> {
 }
 
 #[test]
-fn pure_laws_match_the_js() {
-    check("powers.json", 1800, |name, a| match name {
+fn powers_match_the_js() {
+    let rules = ItemRules::default();
+    let l = ladder(&rules);
+    let wants: HashMap<u64, Value> = common::cases("powers.json")
+        .into_iter()
+        .filter(|c| c[0] == "scenario")
+        .map(|c| (c[1][0].as_u64().unwrap_or(0), c[2].clone()))
+        .collect();
+    check("powers.json", 2600, |name, a| match name {
         "foeGroup" => {
             let foe = Foe {
                 career_index: f(&a[0]),
@@ -99,12 +106,34 @@ fn pure_laws_match_the_js() {
             json!({ "out": out, "prod": prod })
         }
         "scenario" => {
-            let rules = ItemRules::default();
-            let l = ladder(&rules);
-            run_scenario(&l, a[0].as_u64().unwrap_or(0), &a[1])
+            let got = run_scenario(&l, a[0].as_u64().unwrap_or(0), &a[1]);
+            if let Some(want) = wants.get(&a[0].as_u64().unwrap_or(0)) {
+                first_difference(&a[1], want, &got);
+            }
+            got
         }
         _ => panic!("unknown case {name}"),
     });
+}
+
+/// Prints the first op whose answer differs, with the op, so a failing scenario reads at a glance.
+fn first_difference(s: &Value, want: &Value, got: &Value) {
+    let (Some(w), Some(g)) = (want.as_array(), got.as_array()) else { return };
+    if let Some(i) = (0..w.len().min(g.len())).find(|&i| !common::same(&w[i], &g[i])) {
+        eprintln!("op {i}: {}\n  js:   {}\n  rust: {}", s["ops"][i], w[i], g[i]);
+    }
+}
+
+/// The pack as `addItem` stacks it: one entry a template, first seen first, with its count.
+fn stacks(pack: &[f64]) -> Vec<Value> {
+    let mut out: Vec<(f64, u64)> = Vec::new();
+    for &t in pack {
+        match out.iter_mut().find(|(x, _)| *x == t) {
+            Some(e) => e.1 += 1,
+            None => out.push((t, 1)),
+        }
+    }
+    out.into_iter().map(|(t, n)| json!([num(t), n])).collect()
 }
 
 fn run_scenario(base: &Ladder, i: u64, s: &Value) -> Value {
@@ -292,7 +321,7 @@ fn run_scenario(base: &Ladder, i: u64, s: &Value) -> Value {
             "owed": owed.into_iter().map(num).collect::<Vec<_>>(),
             "says": says,
             "gold": num(gold),
-            "items": me.has_items.then(|| pack.iter().map(|x| num(*x)).collect::<Vec<_>>()),
+            "items": me.has_items.then(|| stacks(&pack)),
             "health": num(me.health),
             "magicka": num(me.magicka),
             "draws": draws.get(),
