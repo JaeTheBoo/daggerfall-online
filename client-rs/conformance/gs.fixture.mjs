@@ -444,6 +444,8 @@ function* mutants(frame) {
       yield set(clone(frame), p, Array.from({ length: 70 }, () => (typeof v[0] === 'object' ? null : v[0])));
     }
     if (typeof v === 'number') for (const d of [-1, 1]) yield set(clone(frame), p, v + d);
+    // a string at its bounds: longer by digits (a key's number), and many times as long (a name's limit)
+    if (typeof v === 'string') for (const s of [`${v}000000`, v.repeat(20), v.toUpperCase()]) yield set(clone(frame), p, s);
   }
   // fields the frame leaves out, set to 1: an extra mark is the commonest way an ask goes wrong
   for (const extra of ['xs', 'sh', 'sp', 'rf', 'me', 'ab', 'z', 'al', 'cp', 'bt', 'rl', 'sb', 'hp', 'lv', 'sd', 'q', 'k', 'it', 'on', 'a', 'o', 'fo', 'at', 'bh', 'bk', 'sl', 'd', 'c', 'cm', 'cf', 'r', 'rn'])
