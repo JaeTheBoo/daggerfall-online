@@ -48,22 +48,9 @@ Each part has a fixture written by `node client-rs/conformance/wrules/<part>.mjs
     (`sd::steps_law`), ringPoseInto (`sd::orrery::ring_pose`).
   - In dfo-events: egSpanLaw's stepAt and beat functions (`elite::span`).
 
-## NOT DONE (stopped for low disk)
-- cards: dragBet, leavesSeat, regularBark, gambitPile, gambitPileStep, monsterClip and the gambit constants.
-  src/cards.rs is still the placeholder. createGambitMotion is to be skipped (it is animation and sound timing).
-- witches: witchCulture, witchStepSide, offeringSpot, doorFront, colliderBlocked, dryGround. Not started.
-  witchesDressing is decoration placement and is out of scope.
-
-## CLIENT-DECIDES
-- src/world/superDungeon/sdDungeon.js:56 scaleSuperFoe: the client scales an Abyss foe's health and damage. The
-  server would need to own foe stats in Super dungeons.
-- src/world/superDungeon/sdDungeon.js:45 superFoeLevel (used at src/scenes/dungeonContext.js:1126): the client picks
-  the foes' level. The server would need to roll the level.
-- src/world/superDungeon/sdDungeon.js:68 SUPER_LOOT_OPTS (used at src/scenes/roomBaseRoll.js:65): the client applies
-  the loot drop and quality multipliers. The server would need to roll the loot.
-- src/world/superDungeon/sdSteps.js:45 SD_CAST_BACK_LOSS (used at src/scenes/world.js:23105): the client takes 15% of
-  health on a cast-back. The server would need to apply that damage.
-
-## DEAD?
-- None of the files I ported is in dead.txt. Its ketch entries (src/tools/ketchLab*, src/render/ketch/ktGaugePass.js)
-  are tools and drawing, not the rules here.
+## cards and witches (finished by the lead worker, `src/cards.rs`, `src/witches.rs`, conformance/wrules/cards.mjs)
+- cards: dragBet (`drag_bet`: the bet a drag sends, an intent), leavesSeat, regularBark, gambitPile, gambitPileStep and
+  KG_COLS/KG_ROWS. Skipped: monsterClip (a sound pick, the audio crate's) and createGambitMotion (animation).
+- witches: witchCulture, witchStepSide, WYRD_SISTER_FLAT. Skipped: offeringSpot, doorFront, colliderBlocked, dryGround
+  and witchesDressing: they ask the pixel's collider, door frames (siegeField.js doorFace) and ground tiles - the
+  drawing host's decoration placement.
