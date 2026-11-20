@@ -3,11 +3,16 @@
 //! motor's input (which the game server replays and corrects), and every act (attack, use, cast, rest...) is queued
 //! for the game layer to ask the server about. Nothing here decides an outcome.
 
+use crate::chat_log::{ChatLog, Said};
 use crate::gs::MotorReport;
 use crate::gs_hosts::vitals::Vitals;
+use crate::hud_events::{self, AcquireWatch};
 use crate::relay;
 use crate::sky::Sky;
-use dfo_intent::{Event, Intent, Mobile, MoveKeys, Place, WorldSource, WorldView};
+use crate::ui::{self, UiBooks, UiRoute};
+use dfo_intent::{Event, Intent, Mobile, MoveKeys, Place, Player, UiAsk, WorldSource, WorldView};
+use dfo_items::Item;
+use dfo_loot::rarity::Ladder;
 use dfo_wire::gs::pure::MotorInput;
 
 /// A world source fed by the sessions.
@@ -22,6 +27,13 @@ pub struct NetWorld {
     acts: Vec<Intent>,
     events: Vec<Event>,
     sky: Sky,
+    player: Option<Player>,
+    door: Option<String>,
+    watch: AcquireWatch,
+    /// The rows the DFO windows were shown, which a press's route reads.
+    pub books: UiBooks,
+    /// The chat's book: the chat window's state (`Feed::chat`).
+    pub chat: ChatLog,
 }
 
 fn axis(plus: bool, minus: bool) -> f64 {
@@ -127,6 +139,7 @@ impl NetWorld {
         if !wall_ms.is_finite() {
             return;
         }
+        self.chat.set_now(wall_ms);
         let now = self.sky.at(wall_ms, self.view.climate);
         self.view.minute = now.minute;
         self.view.season = now.season;
@@ -135,7 +148,69 @@ impl NetWorld {
         self.view.weather_style = Some(now.style);
     }
 
-    /// What the relay said: a chat line becomes a notice for the HUD, its clock sets the sky's.
+    /// A chat line heard on one of the chat links (the world's, the region's, a channel's) at local clock `now`, ms:
+    /// kept on `tab`, and a bubble over somebody else.
+    pub fn heard_chat(&mut self, tab: &str, line: &serde_json::Value, now: f64) {
+        self.chat.set_now(now);
+        self.events.extend(hud_events::said_of(&hud_events::chat_line(line)));
+        self.chat.push(tab, &Said::of_relay(line), false);
+    }
+
+    /// The player's sheet as the game holds it; the open door stays on it.
+    pub fn set_player(&mut self, player: Option<Player>) {
+        self.player = player.map(|mut p| {
+            p.door = self.door.clone();
+            p
+        });
+    }
+
+    /// The DFO window the world opened at a door the player used (its `--screen` name), or None when it closed.
+    pub fn set_door(&mut self, door: Option<String>) {
+        if let Some(p) = self.player.as_mut() {
+            p.door = door.clone();
+        }
+        self.door = door;
+    }
+
+    /// The request a DFO window's press makes (`ui::route`), read against the rows the window was shown.
+    pub fn route_ui(&self, ask: &UiAsk) -> UiRoute {
+        ui::route(ask, &self.books)
+    }
+
+    /// What one take moved into the pack (`quickLootTake`'s `took`): the pickup band's cards.
+    pub fn heard_take(&mut self, ladder: &Ladder, moved: &[(Item, f64)]) {
+        let cards = hud_events::take_pickups(ladder, moved);
+        if !cards.is_empty() {
+            self.events.push(Event::Pickup(cards));
+        }
+    }
+
+    /// A counted claim's answer (`data`): its silver as pickup cards and, for a claim that grants honours, the new
+    /// ones' popups (`keys` the claim's title and aura keys).
+    pub fn heard_claim(&mut self, data: &serde_json::Value, keys: Option<(&str, &str)>) {
+        let cards = hud_events::claim_pickups(data);
+        if !cards.is_empty() {
+            self.events.push(Event::Pickup(cards));
+        }
+        if let Some(keys) = keys {
+            self.events.extend(hud_events::claim_honours(data, keys));
+        }
+    }
+
+    /// An honour the service granted (a questline's title, the lamp's): its popup.
+    pub fn heard_honour(&mut self, aura: bool, key: &str) {
+        self.events.push(Event::Honour { aura, key: key.to_string() });
+    }
+
+    /// Once a frame, the player's lists (pack, wagon, bag): a piece new in Rare or better is a loot banner.
+    pub fn watch_pack(&mut self, ladder: &Ladder, lists: &mut [&mut Vec<Item>], new_pack: bool, done: bool) {
+        if let Some(e) = self.watch.observe(ladder, lists, new_pack, done) {
+            self.events.push(e);
+        }
+    }
+
+    /// What the relay said: a chat line becomes a notice for the HUD and, said by somebody else, a bubble over them;
+    /// its clock sets the sky's.
     pub fn heard_relay(&mut self, ev: &relay::Event) {
         match ev {
             relay::Event::Chat(line) => {
@@ -144,6 +219,11 @@ impl NetWorld {
                     let said = if name.is_empty() { text.to_string() } else { format!("{name}: {text}") };
                     self.events.push(Event::Notice(said));
                 }
+                self.events.extend(hud_events::said_of(&hud_events::chat_line(line)));
+                // the presence room's lines are the Local tab's; a party's and a guild's come down the social link
+                // (`heard_chat`)
+                // shortcut: no earshot test (chat.js localLineHeard) yet; add it when NetWorld holds the peers' feet
+                self.chat.push("local", &Said::of_relay(line), false);
             }
             relay::Event::Clock(offset) => self.sky.heard_clock(*offset),
             _ => {}
@@ -175,6 +255,10 @@ impl WorldSource for NetWorld {
 
     fn view(&self) -> &WorldView {
         &self.view
+    }
+
+    fn player(&self) -> Option<&Player> {
+        self.player.as_ref()
     }
 
     fn drain_events(&mut self) -> Vec<Event> {
