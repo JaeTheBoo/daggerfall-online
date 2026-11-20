@@ -76,7 +76,6 @@ impl Transport for HttpTransport {
             // a body cut off mid-way is an unreadable one, as `res.json()` throwing is
             let body = match res.bytes().await {
                 Ok(b) => serde_json::from_slice(&b).ok(),
-                Err(e) if e.is_timeout() => return Err(Failure::Timeout),
                 Err(_) => None,
             };
             Ok(Answer {
@@ -204,21 +203,29 @@ impl Minter {
         loop {
             let now = self.account.now();
             let busy = self.busy(now);
-            let ask =
-                lock(&self.laws).ask(room, secret.as_deref(), named.as_deref(), now, busy, waited);
-            match ask {
-                MintAsk::Token(t) => return Some(t),
-                MintAsk::Refused => return None,
-                MintAsk::Wait => {
-                    let f = lock(&self.flight).clone();
-                    if let Some(f) = f {
+            // the flight is kept while the laws are held: no asker sees `minting` without the flight to wait on
+            let next = {
+                let mut laws = lock(&self.laws);
+                match laws.ask(room, secret.as_deref(), named.as_deref(), now, busy, waited) {
+                    MintAsk::Token(t) => return Some(t),
+                    MintAsk::Refused => return None,
+                    MintAsk::Wait => Err(lock(&self.flight).clone()),
+                    MintAsk::Mint(flight) => {
+                        let (tx, rx) = tokio::sync::oneshot::channel();
+                        Ok((self.fly(flight, Some(tx)), rx))
+                    }
+                }
+            };
+            match next {
+                Err(waiting) => {
+                    if let Some(f) = waiting {
                         f.await;
                     }
                     waited = true;
                 }
-                MintAsk::Mint(flight) => {
-                    let (tx, rx) = tokio::sync::oneshot::channel();
-                    self.fly(flight, Some(tx)).await;
+                Ok((fut, rx)) => {
+                    // on the runtime: an asker that gives up (TOKEN_WAIT_MS) leaves the flight to land for the rooms after it
+                    tokio::spawn(fut);
                     return rx.await.ok().flatten();
                 }
             }
@@ -275,17 +282,21 @@ impl Minter {
     pub fn ahead(&self, room: Option<&str>, within_ms: f64) -> bool {
         let now = self.account.now();
         let busy = self.busy(now);
-        let flight = lock(&self.laws).ahead(
-            room,
-            within_ms,
-            self.sign_in.secret().as_deref(),
-            self.sign_in.named().as_deref(),
-            now,
-            busy,
-        );
-        match flight {
+        let fut = {
+            let mut laws = lock(&self.laws);
+            let flight = laws.ahead(
+                room,
+                within_ms,
+                self.sign_in.secret().as_deref(),
+                self.sign_in.named().as_deref(),
+                now,
+                busy,
+            );
+            flight.map(|f| self.fly(f, None))
+        };
+        match fut {
             Some(f) => {
-                tokio::spawn(self.fly(f, None));
+                tokio::spawn(f);
                 true
             }
             None => false,

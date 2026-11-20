@@ -32,34 +32,37 @@ fn re(s: &str) -> Regex {
     Regex::new(s).unwrap_or_else(|e| panic!("room law regex {s}: {e}"))
 }
 
-static CELL: LazyLock<Regex> = LazyLock::new(|| re(r"^world:-?\d{1,3},-?\d{1,3}$"));
+static CELL: LazyLock<Regex> = LazyLock::new(|| re(r"^world:-?[0-9]{1,3},-?[0-9]{1,3}$"));
 static WORLD: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
-        r"^(?:dungeon:m[1-9]\d{{0,9}}(?:(?:\.[ms])?(?:\.c[1-9]\d{{0,2}})?|{INSTANCE_TAG})|interior:m[1-9]\d{{0,9}}\.[1-9]\d{{0,7}}(?:{INSTANCE_TAG})?)$"
+        r"^(?:dungeon:m[1-9][0-9]{{0,9}}(?:(?:\.[ms])?(?:\.c[1-9][0-9]{{0,2}})?|{INSTANCE_TAG})|interior:m[1-9][0-9]{{0,9}}\.[1-9][0-9]{{0,7}}(?:{INSTANCE_TAG})?)$"
     ))
 });
-static HUB_SHARD: LazyLock<Regex> = LazyLock::new(|| re(r"^chat:world\.(\d{1,2})$"));
-static REGION_BUS: LazyLock<Regex> = LazyLock::new(|| re(r"^chat:region\.(\d{1,2})$"));
-static REGION_SHARD: LazyLock<Regex> = LazyLock::new(|| re(r"^chat:region\.(\d{1,2})\.(\d{1,2})$"));
-static SIEGE: LazyLock<Regex> = LazyLock::new(|| re(r"^siege:(0|[1-9]\d{0,9}):(0|[1-9]\d{0,5})$"));
-static ROYAL: LazyLock<Regex> = LazyLock::new(|| re(r"^royal:(0|[1-9]\d{0,9}):(0|[1-9]\d{0,5})$"));
+static HUB_SHARD: LazyLock<Regex> = LazyLock::new(|| re(r"^chat:world\.([0-9]{1,2})$"));
+static REGION_BUS: LazyLock<Regex> = LazyLock::new(|| re(r"^chat:region\.([0-9]{1,2})$"));
+static REGION_SHARD: LazyLock<Regex> =
+    LazyLock::new(|| re(r"^chat:region\.([0-9]{1,2})\.([0-9]{1,2})$"));
+static SIEGE: LazyLock<Regex> =
+    LazyLock::new(|| re(r"^siege:(0|[1-9][0-9]{0,9}):(0|[1-9][0-9]{0,5})$"));
+static ROYAL: LazyLock<Regex> =
+    LazyLock::new(|| re(r"^royal:(0|[1-9][0-9]{0,9}):(0|[1-9][0-9]{0,5})$"));
 static CARAVAN: LazyLock<Regex> = LazyLock::new(|| re(r"^caravan:([0-9a-f]{24})$"));
 static OWNED: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"^owned:([a-f0-9]{32})\.([a-f0-9]{16}):(0|[1-9]\d{0,9})\.(0|[1-9]\d{0,9})$")
+    re(r"^owned:([a-f0-9]{32})\.([a-f0-9]{16}):(0|[1-9][0-9]{0,9})\.(0|[1-9][0-9]{0,9})$")
 });
 static BOAT: LazyLock<Regex> =
-    LazyLock::new(|| re(r"^owned:([a-f0-9]{32})\.([a-f0-9]{16}):boat\.([1-9]\d{0,15})$"));
+    LazyLock::new(|| re(r"^owned:([a-f0-9]{32})\.([a-f0-9]{16}):boat\.([1-9][0-9]{0,15})$"));
 static GATE: LazyLock<Regex> = LazyLock::new(|| {
     let courts: Vec<String> = (1..GATE_COURTS_MAX).map(|i| i.to_string()).collect();
     re(&format!(
-        r"^gate:(?:0|[1-9]\d{{0,8}})(?:\.(?:{}))?$",
+        r"^gate:(?:0|[1-9][0-9]{{0,8}})(?:\.(?:{}))?$",
         courts.join("|")
     ))
 });
 static RELAY_WSS: LazyLock<Regex> =
-    LazyLock::new(|| re(r"^wss://[A-Za-z0-9.-]+(:\d+)?(/[A-Za-z0-9._~/-]*)?$"));
+    LazyLock::new(|| re(r"^wss://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~/-]*)?$"));
 static RELAY_WS: LazyLock<Regex> =
-    LazyLock::new(|| re(r"^ws://(localhost|127\.0\.0\.1)(:\d+)?(/[A-Za-z0-9._~/-]*)?$"));
+    LazyLock::new(|| re(r"^ws://(localhost|127\.0\.0\.1)(:[0-9]+)?(/[A-Za-z0-9._~/-]*)?$"));
 
 /// `hubShards.js` canon: a number written as JS writes it, under `n`.
 fn canon(d: &str, n: u32) -> bool {

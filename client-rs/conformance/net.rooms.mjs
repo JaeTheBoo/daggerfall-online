@@ -36,7 +36,7 @@ const keys = [
   `owned:${OWNER}.${CHAR}:55.3`, `owned:${OWNER}.${CHAR}:55.0`, `owned:${OWNER}.${CHAR}:4294967296.1`, `owned:${OWNER}.${CHAR}:boat.42`, `owned:${OWNER}.${CHAR}:boat.0`,
   `caravan:${'c'.repeat(24)}`, `caravan:${'c'.repeat(23)}`,
   'gate:0', 'gate:20251', 'gate:20251.1', 'gate:20251.15', 'gate:20251.16', 'gate:20251#2', 'gate:20251.3#7',
-  'hub', 'lobby', 'duel:1',
+  'hub', 'lobby', 'duel:1', 'world:\u0663,\u0664', 'chat:world.\u0663', 'siege:\u0661:0',
 ];
 const answers = keys.map((key) => ({
   key,
@@ -45,6 +45,6 @@ const answers = keys.map((key) => ({
   channelOf: shards.channelOf(key),
   privateInterior: !!privateInteriorOf(key),
 }));
-const urls = ['wss://relay.example', 'wss://relay.example/', 'ws://localhost:8787', 'ws://127.0.0.1:8787', 'ws://relay.example', 'https://relay.example', 'nonsense', ''];
+const urls = ['wss://relay.example', 'wss://relay.example/', 'ws://localhost:8787', 'ws://127.0.0.1:8787', 'ws://relay.example', 'https://relay.example', 'nonsense', '', 'wss://h:\u0663'];
 const relayUrls = urls.map((url) => ({ url, out: wire.relayUrl(url) ?? null }));
 writeFileSync(join(OUT, 'rooms.json'), JSON.stringify({ answers, relayUrls }));

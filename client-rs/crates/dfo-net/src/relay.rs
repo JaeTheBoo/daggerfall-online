@@ -950,6 +950,18 @@ impl RelaySession {
 
     /// The socket closed with `code` (1005 when none was said) and `reason`.
     pub fn on_close(&mut self, sock: SockId, code: u16, reason: &str, now: f64) {
+        self.closed(sock, code, reason, now);
+        // a socket's own records go with it (the JS keeps them in WeakMaps); only the live socket's stay
+        let live = self.ws;
+        self.welcomed.retain(|s| Some(*s) == live);
+        self.opened.retain(|s| Some(*s) == live);
+        self.status_at_error.retain(|s, _| Some(*s) == live);
+        self.tokenless.retain(|s, _| Some(*s) == live);
+        self.hello_tok.retain(|s, _| Some(*s) == live);
+        self.ear.retain(|s, _| Some(*s) == live);
+    }
+
+    fn closed(&mut self, sock: SockId, code: u16, reason: &str, now: f64) {
         let Some(room) = self.room_of(sock) else {
             return;
         };

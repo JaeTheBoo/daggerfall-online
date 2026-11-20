@@ -89,6 +89,9 @@ impl Wire {
             let _ = tx.send(SockEvent::Open(sock));
             let (mut write, mut read) = ws.split();
             let mut closing = false;
+            // a server that never answers our close must not keep the task: give it a few seconds
+            let shut = tokio::time::sleep(Duration::from_secs(86_400 * 365));
+            tokio::pin!(shut);
             loop {
                 tokio::select! {
                     o = orx.recv(), if !closing => match o {
@@ -99,11 +102,17 @@ impl Wire {
                         }
                         Some(Out::Close(code, reason)) => {
                             closing = true;
+                            shut.as_mut().reset(tokio::time::Instant::now() + Duration::from_secs(5));
                             let _ = write.send(Message::Close(Some(CloseFrame { code: CloseCode::from(code), reason: reason.into() }))).await;
                         }
-                        // the wire forgot the socket: it is closed for the session already
-                        None => closing = true,
+                        // the wire is gone: the session is done with the socket, so say goodbye to the server
+                        None => {
+                            closing = true;
+                            shut.as_mut().reset(tokio::time::Instant::now() + Duration::from_secs(5));
+                            let _ = write.send(Message::Close(Some(CloseFrame { code: CloseCode::Away, reason: "leaving".into() }))).await;
+                        }
                     },
+                    _ = &mut shut => break,
                     m = read.next() => match m {
                         Some(Ok(Message::Text(t))) => {
                             let _ = tx.send(SockEvent::Text(sock, t.as_str().to_string()));
@@ -160,11 +169,14 @@ fn mint(
         return;
     };
     tokio::spawn(async move {
-        let got = tokio::time::timeout(
-            Duration::from_millis(TOKEN_WAIT_MS as u64),
-            m.mint(Some(asked_as.as_deref().unwrap_or(&room))),
-        )
-        .await;
+        // the relay waits TOKEN_WAIT_MS for a token; the game server's seat waits as long as the mint takes
+        let wait = if asked_as.is_some() {
+            Duration::MAX
+        } else {
+            Duration::from_millis(TOKEN_WAIT_MS as u64)
+        };
+        let got =
+            tokio::time::timeout(wait, m.mint(Some(asked_as.as_deref().unwrap_or(&room)))).await;
         let (tok, why) = match got {
             Ok(Some(t)) => (Some(t), None),
             Ok(None) => (None, m.last_why()),

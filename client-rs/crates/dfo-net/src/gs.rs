@@ -568,6 +568,9 @@ impl GsSession {
 
     /// The socket opened: the hello goes.
     pub fn on_open(&mut self, sock: SockId, hello: &HelloParts) {
+        if self.ws != Some(sock) {
+            return;
+        }
         let (Some(tok), Some(room)) = (self.minted.clone(), self.ws_room.clone()) else {
             return;
         };
