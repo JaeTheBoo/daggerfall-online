@@ -1,0 +1,23 @@
+[package]
+name = "dfo-powers"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "Client rules for the Firmament's stars, werewolf and vampire forms, mounts, and the in-game staff tools."
+
+[dependencies]
+dfo-motor = { path = "../dfo-motor" }
+# staff tools: the wire's name and text laws, the region names, the root collation a place list sorts by
+dfo-wire = { path = "../dfo-wire" }
+dfo-assets = { path = "../dfo-assets" }
+dfo-intent = { path = "../dfo-intent" }
+dfo-society = { path = "../dfo-society" }
+regex = "1"
+serde.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+# werewolf and vampire forms: the sheet, the moon and day clock
+dfo-sheet = { path = "../dfo-sheet" }
+dfo-travel = { path = "../dfo-travel" }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

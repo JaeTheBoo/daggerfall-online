@@ -245,3 +245,11 @@ constant tables; a test fails when the JS changes one, then copy the fixture's d
   Weapon Widget's sheathe, bob and inertia, and the Morrowind arm's pace tables (`src/combat/fpArm.js`).
   `conformance/assets/fpview.mjs` traces the JS. `cargo run -p dfo-fpview --example snap -- <dir>` shoots every
   weapon type mid-swing.
+## Powers (`dfo-powers`)
+`crates/dfo-powers` holds the client rules for the powers a character carries beyond the sheet: the Firmament's stars
+(`firmament`), the werewolf's and the vampire's forms (`forms`), the Horse Cart and its cargo (`mounts`), and the
+staff's in-game tools (`staff`: commands, teleport, follow, map, chat, messages, reports, glow, boss pilot). The
+servers referee every outcome; the async JS factories become state machines that hand the host what to send.
+`conformance/powers.fixture.mjs` runs each `conformance/powers/<part>.mjs` against the real JS and writes
+`fixtures/powers/<part>.json`; `cargo test -p dfo-powers` holds every case to it. `src/js.rs` holds the JS number and
+string rules the modules share.
