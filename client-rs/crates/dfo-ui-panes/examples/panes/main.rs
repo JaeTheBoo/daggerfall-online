@@ -14,6 +14,7 @@ use dfo_ui_enhanced::skin::{Dress, Skin};
 use dfo_ui_enhanced::webfont::WebFaces;
 
 mod classic;
+mod classic2;
 mod plus;
 
 pub const W: u32 = 960;
@@ -51,6 +52,12 @@ impl Ctx {
         let (gpu, ui) = (&self.gpu, &mut self.ui);
         load_img_art(&|_| bytes.clone(), &pal, name, &mut |p| ui.upload(gpu, p.width, p.height, &p.rgba))
             .unwrap_or_else(|e| panic!("{e}"))
+    }
+
+    pub fn font(&mut self, name: &str) -> Font {
+        let fnt = FntFile::load(&self.read(name).expect("font")).expect("font");
+        let (w, h, rgba) = build_font_atlas(&fnt);
+        Font { tex: self.ui.upload(&self.gpu, w, h, &rgba), fnt }
     }
 
     pub fn view(&self) -> View<'_> {
@@ -110,5 +117,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut ctx = Ctx { gpu, ui, f3, fonts, kit, palette, arena2, dir, filter };
     plus::shots(&mut ctx)?;
     classic::shots(&mut ctx)?;
+    classic2::shots(&mut ctx)?;
     Ok(())
 }
