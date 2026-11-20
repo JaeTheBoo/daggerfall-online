@@ -16,3 +16,9 @@ The server decides, the client displays: this client sends intents and shows the
     cd client-rs
     node conformance/run-all.mjs   # writes conformance/fixtures from the JS
     cargo test
+
+## dfo-sheet
+
+`crates/dfo-sheet`: the character sheet rules (attributes, skills, levels, derived stats, effects as shown, the sheet
+slice), matched to the JS bit for bit over generated characters by `conformance/sheet.fixture.mjs`. Its fixtures are
+written by `node conformance/run-all.mjs` and stay out of git.

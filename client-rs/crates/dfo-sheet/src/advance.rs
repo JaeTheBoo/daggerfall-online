@@ -1,0 +1,414 @@
+//! Skill advancement and the level a character has earned (src/systems/advancement.js): the uses a raise costs,
+//! the raise wait, each skill's progress as the sheet shows it, the raise pass and the level-up check.
+//!
+//! Online the character's home runs the raise and the level-up (the page asks); offline the page runs them. The
+//! raise pass is ported so a page can predict what the home will answer.
+
+use crate::character::{Character, Skills};
+use crate::js;
+use crate::level::{held_sum, online_level_for, release_cap_latch, LEVEL_CAP};
+use crate::master::{master_skills_active, mastery_refusal, skill_can_pass_cap};
+use crate::skills::{level_up_skill_sum, set_skill_recently_increased, SKILL_COUNT};
+use crate::softcap::{
+    milestone_at, softcap_cost_multiplier, Milestone, SKILL_HARD_CAP, SKILL_SOFT_CAP,
+};
+
+/// `SKILL_ADVANCEMENT_MULTIPLIER`: each skill's uses multiplier (DFU's SkillAdvancementMultiplier).
+pub const SKILL_ADVANCEMENT_MULTIPLIER: [f64; SKILL_COUNT] = [
+    12.0, 1.0, 1.0, 5.0, 15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 2.0, 1.0, 2.0, 2.0,
+    1.0, 2.0, 1.0, 4.0, 50.0, 1.0, 2.0, 1.0, 1.0, 2.0, 1.0, 2.0, 2.0, 2.0, 2.0, 2.0, 1.0, 8.0,
+];
+
+/// `SKILL_RAISE_CHECK_INTERVAL`: the raise wait, in classic minutes.
+pub const SKILL_RAISE_CHECK_INTERVAL: f64 = 360.0;
+/// `LEVELUP_BONUS_POOL_MIN`.
+pub const LEVELUP_BONUS_POOL_MIN: f64 = 4.0;
+/// `LEVELUP_BONUS_POOL_MAX`.
+pub const LEVELUP_BONUS_POOL_MAX: f64 = 6.0;
+/// `LEVELUP_SKILL_SUM_PER_LEVEL`.
+pub const LEVELUP_SKILL_SUM_PER_LEVEL: f64 = 15.0;
+
+fn mult_of(i: usize) -> f64 {
+    SKILL_ADVANCEMENT_MULTIPLIER
+        .get(i)
+        .copied()
+        .unwrap_or(f64::NAN)
+}
+
+/// `skillUsesForAdvancement(value, skillMult, careerAdvMult, level)`: the uses the next point costs.
+pub fn skill_uses_for_advancement(
+    value: f64,
+    skill_mult: f64,
+    career_mult: f64,
+    level: f64,
+) -> f64 {
+    let level_mod = crate::jspow::pow(1.04, level);
+    ((value * skill_mult * career_mult * level_mod * 2.0) / 5.0).floor() + 1.0
+}
+
+/// `softcapUsesForAdvancement(...)`: the same, times the softcap's ladder.
+pub fn softcap_uses_for_advancement(
+    value: f64,
+    skill_mult: f64,
+    career_mult: f64,
+    level: f64,
+) -> f64 {
+    skill_uses_for_advancement(value, skill_mult, career_mult, level)
+        * softcap_cost_multiplier(value)
+}
+
+/// `calculatePlayerLevel(startingSum, currentSum)`: DFU's level from the skill sums.
+pub fn calculate_player_level(starting_sum: f64, current_sum: f64) -> f64 {
+    ((current_sum - starting_sum + 28.0) / LEVELUP_SKILL_SUM_PER_LEVEL).floor()
+}
+
+/// `levelUpSkillSumAnchor(currentSum, level)`: the starting sum that makes `currentSum` read `level`.
+pub fn level_up_skill_sum_anchor(current_sum: f64, level: f64) -> f64 {
+    current_sum + 28.0 - level * LEVELUP_SKILL_SUM_PER_LEVEL
+}
+
+/// `raisePriceLevel(entity)`: the level a raise is priced at. Online, the level the skills earned.
+pub fn raise_price_level(e: &Character) -> f64 {
+    let level = e.level_or1();
+    if !e.online || e.career.is_none() || e.skill_list().is_none() {
+        return level;
+    }
+    let start = e
+        .starting_level_up_skill_sum
+        .or_else(|| level_up_skill_sum(e))
+        .unwrap_or(f64::NAN);
+    js::max(
+        level,
+        online_level_for(start, held_sum(e).unwrap_or(f64::NAN)),
+    )
+}
+
+/// `alreadyMasteredASkill(entity)`: a primary skill at 100 or more. `None` where the JS throws (no class or no
+/// skills).
+pub fn already_mastered_a_skill(e: &Character) -> Option<bool> {
+    let c = e.career.as_ref()?;
+    e.skills.as_ref()?;
+    Some(
+        c.primary_skills
+            .iter()
+            .any(|&id| e.skill_or_nan(id) >= SKILL_SOFT_CAP),
+    )
+}
+
+/// `0x10000 - ((reflexes - 2) << 13)`: the reflexes setting's share of the tallies, in 16.16.
+fn reflexes_mod(reflexes: f64) -> f64 {
+    // the shift is int32, the subtraction a double's
+    65536.0 - js::to_int32(reflexes - 2.0).wrapping_shl(13) as f64
+}
+
+/// `(uses * reflexesMod) >> 16`.
+fn calc_uses(uses: f64, rm: f64) -> f64 {
+    (js::to_int32(uses * rm) >> 16) as f64
+}
+
+/// Why a skill's raise is held, as the sheet marks it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RaiseHeld {
+    /// At its cap.
+    Cap,
+    /// At 100 and may be mastered.
+    Master,
+    /// Held at 95 by Daggerfall's mastery lock.
+    Lock,
+}
+
+impl RaiseHeld {
+    /// The JS string.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            RaiseHeld::Cap => "cap",
+            RaiseHeld::Master => "master",
+            RaiseHeld::Lock => "lock",
+        }
+    }
+}
+
+/// `skillAdvanceProgress(entity, i)`: a skill's tally against the next point, as the skills screen shows it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SkillProgress {
+    /// The uses counted.
+    pub have: f64,
+    /// The uses the next point costs.
+    pub need: f64,
+    /// The next point is ready at the next raise.
+    pub ready: bool,
+    /// Why the raise is held, if it is.
+    pub held: Option<RaiseHeld>,
+    /// Classic minutes until the raise wait is over.
+    pub wait: f64,
+}
+
+/// `skillCheckWait(entity, now)`: classic minutes until the next raise check (0 with no clock).
+pub fn skill_check_wait(e: &Character, now: Option<f64>) -> f64 {
+    let Some(now) = now.filter(|n| n.is_finite()) else {
+        return 0.0;
+    };
+    js::max(
+        0.0,
+        e.last_skill_check_time.unwrap_or(0.0).floor() + SKILL_RAISE_CHECK_INTERVAL + 1.0
+            - now.floor(),
+    )
+}
+
+fn career_mult(e: &Character) -> f64 {
+    e.career
+        .as_ref()
+        .map_or(1.0, |c| c.advancement_multiplier.unwrap_or(1.0))
+}
+
+fn tally(e: &Character, i: usize) -> f64 {
+    e.skill_uses
+        .as_ref()
+        .and_then(|u| u.get(i))
+        .copied()
+        .unwrap_or(0.0)
+}
+
+/// `skillAdvanceProgress(entity, i, { now })`. `None` where the JS throws.
+pub fn skill_advance_progress(e: &Character, i: usize, now: Option<f64>) -> Option<SkillProgress> {
+    let wait = skill_check_wait(e, now);
+    let value = e.skill_or0(i);
+    let needed =
+        skill_uses_for_advancement(value, mult_of(i), career_mult(e), raise_price_level(e));
+    let rm = reflexes_mod(e.reflexes.unwrap_or(2.0));
+    let t = tally(e, i);
+    if value >= SKILL_SOFT_CAP && skill_can_pass_cap(e, i) {
+        if value >= SKILL_HARD_CAP {
+            return Some(SkillProgress {
+                have: 0.0,
+                need: 0.0,
+                ready: false,
+                held: Some(RaiseHeld::Cap),
+                wait,
+            });
+        }
+        let cost = needed * softcap_cost_multiplier(value);
+        let uses = ((t * rm) / 65536.0).floor();
+        let banked = e
+            .skill_progress
+            .as_ref()
+            .and_then(|p| p.get(i))
+            .copied()
+            .unwrap_or(0.0);
+        return Some(SkillProgress {
+            have: (banked * cost).floor() + uses,
+            need: cost,
+            ready: banked + uses / cost >= 1.0,
+            held: None,
+            wait,
+        });
+    }
+    let have = calc_uses(t, rm);
+    let held = if value >= 100.0 {
+        Some(if mastery_refusal(e, i).is_none() {
+            RaiseHeld::Master
+        } else {
+            RaiseHeld::Cap
+        })
+    } else if value >= 95.0 && !master_skills_active(e) && locked_by(e, i)? {
+        Some(RaiseHeld::Lock)
+    } else {
+        None
+    };
+    Some(SkillProgress {
+        have,
+        need: needed,
+        ready: held.is_none() && have >= needed,
+        held,
+        wait,
+    })
+}
+
+fn meets_below_cap(e: &Character, i: usize) -> bool {
+    let rm = reflexes_mod(e.reflexes.unwrap_or(2.0));
+    calc_uses(tally(e, i), rm)
+        >= skill_uses_for_advancement(
+            e.skill_or0(i),
+            mult_of(i),
+            career_mult(e),
+            raise_price_level(e),
+        )
+}
+
+/// Daggerfall's 95 lock: a skill at 95..99 is held while a primary skill has reached 100, or one at 99 is about to.
+fn locked_by(e: &Character, i: usize) -> Option<bool> {
+    if already_mastered_a_skill(e)? {
+        return Some(true);
+    }
+    let primaries = e
+        .career
+        .as_ref()
+        .map(|c| c.primary_skills.clone())
+        .unwrap_or_default();
+    for j in primaries {
+        let at99 = e.skill_list().and_then(|l| l.get(j)).copied().flatten() == Some(99.0);
+        if j >= i || !at99 || skill_can_pass_cap(e, j) {
+            continue;
+        }
+        if meets_below_cap(e, j) && !locked_by(e, j)? {
+            return Some(true);
+        }
+    }
+    Some(false)
+}
+
+/// `skillsReadyToImprove(entity)`: the skills whose next point is ready.
+pub fn skills_ready_to_improve(e: &Character) -> Option<Vec<usize>> {
+    let Some(uses) = e.skill_uses.as_ref().filter(|_| e.chargen_done) else {
+        return Some(Vec::new());
+    };
+    let mut out = Vec::new();
+    for i in 0..uses.len() {
+        if skill_advance_progress(e, i, None)?.ready {
+            out.push(i);
+        }
+    }
+    Some(out)
+}
+
+/// `countReadyToImprove(entity, { now })`: how many skills the next raise will raise; 0 while the raise wait
+/// runs, the character's own or the home's (`held_wait_ms`, heldWaits.js's `heldWaitMs('raise')`).
+pub fn count_ready_to_improve(e: &Character, now: Option<f64>, held_wait_ms: f64) -> Option<usize> {
+    if !e.chargen_done || e.skill_uses.is_none() || skill_check_wait(e, now) > 0.0 {
+        return Some(0);
+    }
+    if held_wait_ms > 0.0 {
+        return Some(0);
+    }
+    Some(skills_ready_to_improve(e)?.len())
+}
+
+/// `earnedLevel(entity)`: the level the skill sums have earned (online, shared out to 45).
+pub fn earned_level(e: &Character) -> f64 {
+    let start = e.starting_level_up_skill_sum.unwrap_or(f64::NAN);
+    if e.online {
+        online_level_for(start, held_sum(e).unwrap_or(f64::NAN))
+    } else {
+        js::min(
+            LEVEL_CAP,
+            calculate_player_level(start, e.current_level_up_skill_sum.unwrap_or(f64::NAN)),
+        )
+    }
+}
+
+/// `checkForLevelUp(entity)`: latch a level-up when the sums owe one. Answers whether one is owed.
+pub fn check_for_level_up(e: &mut Character) -> bool {
+    release_cap_latch(e);
+    let calculated = earned_level(e);
+    let level = e.level.unwrap_or(f64::NAN);
+    let up = level < calculated;
+    if up {
+        e.ready_to_level_up = Some(true);
+        e.pending_level = Some(level + 1.0);
+    }
+    up
+}
+
+/// What a raise pass did.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct RaiseOutcome {
+    /// The skills raised, in id order.
+    pub raised: Vec<usize>,
+    /// The milestones reached, with their skill.
+    pub milestones: Vec<(usize, &'static Milestone)>,
+    /// A primary skill reached 100 (DFU's mastery notice).
+    pub mastered: Vec<usize>,
+    /// The sums now owe a level-up (the caller opens the level-up; nothing is applied here).
+    pub level_up: bool,
+}
+
+/// `raiseSkills(entity, classicTimeMinutes)` with an `onLevelUp` handler: the raise pass, once the wait is over.
+/// `None` where the JS throws (no skills, no class or no tallies); the Oblivion leveling is not handled here.
+pub fn raise_skills(e: &mut Character, classic_minutes: f64) -> Option<RaiseOutcome> {
+    let mut out = RaiseOutcome::default();
+    if !e.chargen_done {
+        return Some(out);
+    }
+    if classic_minutes - e.last_skill_check_time.unwrap_or(0.0) <= SKILL_RAISE_CHECK_INTERVAL {
+        return Some(out);
+    }
+    e.last_skill_check_time = Some(classic_minutes);
+    let n = e.skill_uses.as_ref()?.len();
+    e.skills.as_ref()?;
+    let career_adv = e
+        .career
+        .as_ref()?
+        .advancement_multiplier
+        .unwrap_or(f64::NAN);
+    let price_level = raise_price_level(e);
+    for i in 0..n {
+        let value = e.skill_or_nan(i);
+        let needed = skill_uses_for_advancement(value, mult_of(i), career_adv, price_level);
+        let rm = reflexes_mod(e.reflexes.unwrap_or(f64::NAN));
+        let uses_i = e.skill_uses.as_ref().map_or(0.0, |u| u[i]);
+        let calc = calc_uses(uses_i, rm);
+        let master = master_skills_active(e);
+        if value >= SKILL_SOFT_CAP && skill_can_pass_cap(e, i) {
+            if value >= SKILL_HARD_CAP {
+                continue;
+            }
+            let uses = ((uses_i * rm) / 65536.0).floor();
+            let cost = needed * softcap_cost_multiplier(value);
+            let prog = e.skill_progress.get_or_insert_with(|| vec![0.0; n]);
+            if prog.len() <= i {
+                prog.resize(i + 1, 0.0);
+            }
+            prog[i] += uses / cost;
+            if let Some(u) = e.skill_uses.as_mut() {
+                u[i] = 0.0;
+            }
+            if !(prog[i] >= 1.0) {
+                continue;
+            }
+            let next_cost =
+                softcap_uses_for_advancement(value + 1.0, mult_of(i), career_adv, price_level);
+            prog[i] = ((prog[i] - 1.0) * cost) / next_cost;
+            set_skill(e, i, value + 1.0);
+            set_skill_recently_increased(e, i);
+            out.raised.push(i);
+            if let Some(m) = milestone_at(value + 1.0) {
+                out.milestones.push((i, m));
+            }
+            continue;
+        }
+        if calc < needed {
+            continue;
+        }
+        if let Some(u) = e.skill_uses.as_mut() {
+            u[i] = 0.0;
+        }
+        if value < 100.0 && (value < 95.0 || master || !already_mastered_a_skill(e)?) {
+            set_skill(e, i, value + 1.0);
+            set_skill_recently_increased(e, i);
+            out.raised.push(i);
+            if value + 1.0 == 100.0
+                && e.career
+                    .as_ref()
+                    .is_some_and(|c| c.primary_skills.contains(&i))
+            {
+                out.mastered.push(i);
+            }
+        }
+    }
+    if !out.raised.is_empty() && !e.online {
+        let sum = level_up_skill_sum(e)?;
+        if !(e.current_level_up_skill_sum.unwrap_or(f64::NAN) >= sum) {
+            e.current_level_up_skill_sum = Some(sum);
+        }
+    }
+    out.level_up = check_for_level_up(e);
+    Some(out)
+}
+
+fn set_skill(e: &mut Character, i: usize, v: f64) {
+    if let Some(Skills::List(l)) = e.skills.as_mut() {
+        if let Some(slot) = l.get_mut(i) {
+            *slot = Some(v);
+        }
+    }
+}
