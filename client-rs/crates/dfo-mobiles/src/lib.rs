@@ -9,6 +9,7 @@
 
 pub mod anims;
 pub mod basics;
+pub mod melee;
 pub mod person;
 pub mod rig;
 pub mod size;
