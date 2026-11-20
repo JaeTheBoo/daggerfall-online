@@ -21,11 +21,12 @@ use dfo_ui::{Quads, TexId};
 use dfo_ui_enhanced::goods::char_sheet::{self, SheetModel, SheetRequest, SheetView, SkillGroup, SkillRow};
 use dfo_ui_enhanced::goods::common::ItemLine;
 use dfo_ui_enhanced::goods::inventory::{
-    self, CardAct, InventoryData, InventoryRequest, ItemAct, ItemCard, Side, WornPanel, SLOT_MAP, WORN_FAMILIES,
+    self, CardAct, InventoryData, InventoryRequest, ItemAct, ItemCard, RemoteKind, RemoteSide, Side, WornPanel,
+    SLOT_MAP, WORN_FAMILIES,
 };
 use dfo_ui_enhanced::goods::merchant_panel::{self, MerchantButton, MerchantData, MerchantRequest};
 use dfo_ui_enhanced::goods::spellbook::{self, BookData, BookRequest, EffectRow, SpellRow};
-use dfo_ui_enhanced::goods::trade::{self, TradeData, TradeRequest, TradeRow, TAB_LABEL};
+use dfo_ui_enhanced::goods::trade::{self, TradeData, TradeRequest, TradeRow};
 use dfo_ui_enhanced::kit::{frame_rgba, Kit, KitArt, FRAME_N};
 use dfo_ui_enhanced::menu::enhanced_menu::{
     self, Confirm, Detail, Kind as RowKind, MenuData, MenuKey, MenuRequest, Mode, PauseTab, RowValue, Section,
@@ -36,6 +37,7 @@ use dfo_ui_enhanced::sheet::{Fonts, Pointer, Sheet, View};
 use dfo_ui_enhanced::skin::{Dress, Skin};
 use dfo_ui_enhanced::talk::cursor::{self, Gauntlet};
 use dfo_ui_enhanced::talk::talk_panel::{self, TalkLine, TalkRequest, TalkState, TalkUi};
+use dfo_ui_enhanced::webfont::WebFaces;
 
 use super::samples::enh::{self as samples, ShotArt};
 use super::{req, Out, PCtx, PEv, Panel, PanelId, SkinHook};
@@ -44,7 +46,9 @@ use crate::store::{format_value, law, step_value, LawItem, Store};
 
 /// What the enhanced screens draw with, loaded once from the classic screens' art.
 pub struct EnhArt {
-    pub fonts: Fonts,
+    /// The FNT faces (plain Enhanced) and the same with the Plus skin's own faces (`plus_fonts`).
+    fonts: Fonts,
+    plus_fonts: Fonts,
     frame: TexId,
     pub shots: ShotArt,
     gauntlet: Option<Gauntlet>,
@@ -68,10 +72,25 @@ impl EnhArt {
             _ => None,
         };
         EnhArt {
-            fonts: Fonts { title: face(0, 2.0), body: face(3, 2.0), small: face(3, 1.0) },
+            fonts: Fonts { title: face(0, 2.0), body: face(3, 2.0), small: face(3, 1.0), web: None },
+            plus_fonts: Fonts {
+                title: face(0, 2.0),
+                body: face(3, 2.0),
+                small: face(3, 1.0),
+                web: Some(WebFaces::load(&mut *up)),
+            },
             frame: up(&UiImage { width: n, height: n, rgba: frame_rgba() }),
             shots: ShotArt { world: up(&pixel([0; 4])), swatch: up(&pixel([200, 160, 90, 255])), items, spells },
             gauntlet,
+        }
+    }
+
+    /// The faces `dress` draws with: Plus's own under Enhanced Plus, the FNT ones under plain Enhanced.
+    pub fn fonts(&self, dress: Dress) -> &Fonts {
+        if dress.skin == Skin::EnhancedPlus {
+            &self.plus_fonts
+        } else {
+            &self.fonts
         }
     }
 
@@ -84,13 +103,13 @@ impl EnhArt {
         if let Some(g) = self.gauntlet {
             let mut s: Sheet<()> = Sheet::new();
             cursor::draw(&mut s, g, x, y, pressed);
-            s.draw(&self.kit(dress), &self.fonts, q);
+            s.draw(&self.kit(dress), self.fonts(dress), q);
         }
     }
 
     /// The enhanced HUD's bars, compass and readouts from the world's vitals and the heading (0..1).
     pub fn draw_hud(&self, q: &mut Quads, dress: Dress, (w, h): (f64, f64), vitals: &dfo_intent::Hud, heading: f64) {
-        let v = View::new(w, h, dress, &self.fonts);
+        let v = View::new(w, h, dress, self.fonts(dress));
         let vital = |(now, max): (f32, f32)| Vital { now: now as f64, max: max as f64, ghost: None };
         let d = HudData {
             scale: 1.0,
@@ -99,13 +118,13 @@ impl EnhArt {
             cross: true,
             ..HudData::default()
         };
-        ehud::sheet(&v, &d).draw(&self.kit(dress), &self.fonts, q);
+        ehud::sheet(&v, &d).draw(&self.kit(dress), self.fonts(dress), q);
     }
 
     /// The Enhanced HUD's quest card (questTracker.js, `.qtrack`).
     pub fn draw_tracker(&self, q: &mut Quads, dress: Dress, (w, h): (f64, f64), t: &dfo_intent::Tracker) {
-        let v = View::new(w, h, dress, &self.fonts);
-        tracker_sheet(&v, t).draw(&self.kit(dress), &self.fonts, q);
+        let v = View::new(w, h, dress, self.fonts(dress));
+        tracker_sheet(&v, t).draw(&self.kit(dress), self.fonts(dress), q);
     }
 }
 
@@ -771,7 +790,7 @@ impl Panel for EnhPanel {
             }
             PEv::Wheel { dy, .. } => {
                 if let Some(art) = c.enh {
-                    let v = View::new(c.w, c.h, c.dress, &art.fonts);
+                    let v = View::new(c.w, c.h, c.dress, art.fonts(c.dress));
                     self.wheel(dy, &v, c);
                 }
                 Out::None
@@ -785,14 +804,16 @@ impl Panel for EnhPanel {
         if let Kind::Menu(d) = &mut self.kind {
             bind_settings(&mut d.settings, c.store);
         }
-        let v = View { pointer: self.pointer, ..View::new(c.w, c.h, c.dress, &art.fonts) };
+        let v = View { pointer: self.pointer, ..View::new(c.w, c.h, c.dress, art.fonts(c.dress)) };
         self.last = self.build(&v, c, art);
-        self.last.draw(&art.kit(c.dress), &art.fonts, q);
+        self.last.draw(&art.kit(c.dress), art.fonts(c.dress), q);
     }
 }
 
-/// The pack's four pages, as the trade's (`TAB_LABEL`), by [`Item::tab`].
+/// One piece as a row: its name, picture, stack, weight and the condition facts the row shows.
 fn line(i: &Item, icon: &dyn Fn(&Item) -> Option<(Art, dfo_ui::itemicon::Cut)>) -> ItemLine {
+    // the body's gender moves no word here (only an artifact's picture archive)
+    let (material, word, wear) = crate::itemart::facts(i, false);
     ItemLine {
         id: i.id,
         name: i.name.clone(),
@@ -800,9 +821,35 @@ fn line(i: &Item, icon: &dyn Fn(&Item) -> Option<(Art, dfo_ui::itemicon::Cut)>) 
         icon_cut: icon(i).map(|a| a.1),
         stack: (i.stack > 1).then_some(i.stack),
         weight: i.weight as f64,
+        material,
+        word,
+        wear,
         ..ItemLine::default()
     }
 }
+
+/// The enhanced pack's nine pages (packPages.js `PACK_PAGES`).
+const PACK_PAGES: [&str; 9] =
+    ["Weapons", "Armor", "Clothing", "Magic", "Potions", "Ingredients", "Books", "Valuables", "Misc"];
+
+/// A piece's page: the world's own when it sends one, else from the classic tab and the look (`pageOf`'s main split).
+// shortcut: no potion, book or valuable split without the world's page; upgrade when every live item carries `page`.
+fn page_of(i: &Item) -> usize {
+    let group = i.look.as_ref().map(|l| l.group);
+    let derived = match i.tab {
+        0 if group == Some(2) => 1,
+        0 => 0,
+        1 => 3,
+        2 if matches!(group, Some(0) | Some(1)) => 2,
+        3 => 5,
+        _ => 8,
+    };
+    i.page.map_or(derived, |p| (p as usize).min(PACK_PAGES.len() - 1))
+}
+
+/// The worn map's panels that wear a body part's armour badge, in `Player::armour`'s order (BODY_PARTS: head, right
+/// arm, left arm, chest, hands, legs, feet).
+const PART_PANELS: [&str; 7] = ["head", "rarm", "larm", "chestarmor", "hands", "legarmor", "feet"];
 
 /// A piece the body can wear: one the paper doll draws, or one on the Weapons & Armor or Magic Items page.
 // shortcut: Item carries no equip slot for a carried piece; upgrade when the world sends one (localPrimaryAct reads it).
@@ -861,7 +908,32 @@ fn pack(
         }
     }
     let carried: Vec<&Item> = p.items.iter().filter(|i| i.worn.is_none()).collect();
-    let page: Vec<ItemLine> = carried.iter().filter(|i| i.tab as usize == tab).map(|i| line(i, icon)).collect();
+    let page: Vec<ItemLine> = carried.iter().filter(|i| page_of(i) == tab).map(|i| line(i, icon)).collect();
+    // every part's number, on its panel whether it is worn or bare
+    if let Some(parts) = p.armour {
+        for (key, v) in PART_PANELS.iter().zip(parts) {
+            match panels.iter_mut().find(|(k, _)| k == key) {
+                Some((_, panel)) => panel.armour = Some(v.to_string()),
+                None => panels.push((key, WornPanel { armour: Some(v.to_string()), ..WornPanel::default() })),
+            }
+        }
+    }
+    // a loot window the world opened: its pile beside the pack, taken from with the pack's own requests
+    let remote = p.loot.as_ref().map(|l| RemoteSide {
+        kind: RemoteKind::Container,
+        title: l.title.clone(),
+        items: l.items.iter().map(|i| line(i, icon)).collect(),
+        weight: l.items.iter().map(|i| i.weight as f64).sum(),
+        capacity: None,
+        pile: Vec::new(),
+        wagon: None,
+        bag: None,
+        sort: false,
+        vault: false,
+        // shortcut: the filter box is drawn but takes no typing yet; upgrade when the pack's text entry reaches it.
+        filter: Some(String::new()),
+        none_match: false,
+    });
     let card = picked.and_then(|id| p.items.iter().find(|i| i.id == id)).map(|i| {
         let acts: &[(&str, ItemAct)] = if i.worn.is_some() {
             &[("Take off", ItemAct::TakeOff), ("Use", ItemAct::Use)]
@@ -884,11 +956,11 @@ fn pack(
     });
     InventoryData {
         owner: Some(p.name.clone()),
-        open: true,
-        tabs: TAB_LABEL
+        open: p.loot.is_none(),
+        tabs: PACK_PAGES
             .iter()
             .enumerate()
-            .map(|(n, l)| (l.to_string(), carried.iter().filter(|i| i.tab as usize == n).count()))
+            .map(|(n, l)| (l.to_string(), carried.iter().filter(|i| page_of(i) == n).count()))
             .collect(),
         tab,
         page,
@@ -901,17 +973,18 @@ fn pack(
         using_wagon: false,
         cape_shown: true,
         doll: None,
-        carry: (p.encumbrance.0 as i64, p.encumbrance.1 as i64),
+        carry: (crate::screens::carried_kg(p).floor() as i64, p.encumbrance.1 as i64),
         gold: p.gold.max(0) as u64,
         count: p.items.len(),
         picked: card,
-        remote: None,
+        remote,
         notice: None,
         salvage: None,
-        codex: false,
+        codex: true,
         batch: false,
-        gold_button: false,
+        gold_button: p.gold > 0,
         gold_entry: None,
+        armour: p.armour_figure.map(|f| format!("{f:.1}")),
         bag_door: false,
         asking: None,
         scroll,
@@ -1043,7 +1116,7 @@ fn counter(
     icon: &dyn Fn(&Item) -> Option<(Art, dfo_ui::itemicon::Cut)>,
 ) -> TradeData {
     let t = p.trade.clone().unwrap_or_default();
-    let row = |i: &Item| TradeRow { line: line(i, icon), price: None, repair: None };
+    let row = |i: &Item| TradeRow { line: line(i, icon), price: i.price.map(|p| p as f64), repair: None };
     let mode = match t.mode {
         TradeKind::Buy => trade::Mode::Buy,
         TradeKind::Sell => trade::Mode::Sell,
@@ -1066,7 +1139,7 @@ fn counter(
         ))
     });
     TradeData {
-        shop: None,
+        shop: t.title.clone(),
         mode,
         grid: false,
         tab,
@@ -1125,7 +1198,17 @@ mod tests {
         assert!(d.page.iter().any(|l| l.name == "Dagger"), "the carried dagger is on the first page");
         assert!(d.page.iter().all(|l| l.name != "Longsword"), "a worn piece is on the body, not the page");
         assert!(d.panels.iter().any(|(k, w)| *k == "rhand" && w.top.as_ref().unwrap().name == "Longsword"));
-        assert_eq!(d.tabs.len(), 4);
+        assert_eq!(d.tabs.len(), 9);
+        // the nine pages: the bare head wears its 0, the worn cuirass its 7, the plate the figure
+        let badge = |k: &str| d.panels.iter().find(|(p, _)| *p == k).and_then(|(_, w)| w.armour.clone());
+        assert_eq!((badge("head"), badge("chestarmor")), (Some("0".into()), Some("7".into())));
+        assert_eq!(d.armour.as_deref(), Some("4.3"));
+        assert!(d.remote.is_none() && d.open);
+        let mut p = p;
+        p.loot = Some(crate::offline::sample_loot());
+        let d = pack(&p, 0, None, [0.0; 2], &|_| None);
+        assert!(!d.open, "a loot window stands alone, as the JS opens it");
+        assert_eq!(d.remote.as_ref().map(|r| r.items.len()), p.loot.as_ref().map(|l| l.items.len()));
         let (feed, icons) = (super::super::Feed::default(), Icons::new());
         let c = ctx(&feed, &p, &icons);
         let mut e = EnhPanel::twin(Screen::Inventory).unwrap();

@@ -15,3 +15,4 @@ pub mod sheet;
 pub mod skin;
 pub mod talk;
 pub mod tones;
+pub mod webfont;

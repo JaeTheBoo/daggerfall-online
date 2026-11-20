@@ -15,8 +15,8 @@
 //! `--no-intro` leaves all three out; `--no-mobiles` leaves out the viewer's sample creatures.
 //! `--screen <name>` with `--snapshot` draws that screen over the place (title,
 //! menu, pause, inventory, charsheet, travelmap, automap, journal, notebook, spellbook, book, talk, controls,
-//! settings, merchant, repair, hall, trade, guild, vendor, levelup, prompt); a screen the world opens is staged by the
-//! offline viewer first. The DFO windows take their own names (`panels::PanelId::NAMES`: chat, social, notice,
+//! settings, merchant, repair, hall, trade, guild, vendor, levelup, prompt, and loot: the pack with a body's loot
+//! open); a screen the world opens is staged by the offline viewer first. The DFO windows take their own names (`panels::PanelId::NAMES`: chat, social, notice,
 //! market, professions, heldmap, firmament, poieditor ...) and open over the offline samples; `hud` draws the HUD's
 //! layers over the samples with no window up. `--skin classic|enhanced-plain|enhanced` picks the skin for the run,
 //! `--dress grimoire` the DFO Grimoire dress over Enhanced Plus.
@@ -76,6 +76,8 @@ struct Args {
     panel: Option<panels::PanelId>,
     /// `--screen hud`: the HUD's layers over the samples.
     hud_layers: bool,
+    /// `--screen loot`: the pack with the sample body's loot open.
+    loot: bool,
     /// `--screen enh:<name>`: one of dfo-ui-enhanced's sample screens (`goods-pack`, `menu-pause-system` ...).
     enh_shot: Option<String>,
     /// `--skin classic|enhanced-plain|enhanced`: the skin for this run.
@@ -151,14 +153,15 @@ fn parse(args: &[String]) -> Result<Args, String> {
     out.no_intro = args.iter().any(|a| a == "--no-intro");
     out.no_mobiles = args.iter().any(|a| a == "--no-mobiles");
     if let Some(v) = value("--screen")? {
-        out.screen = Screen::from_name(v);
+        out.loot = v == "loot";
+        out.screen = if out.loot { Some(Screen::Inventory) } else { Screen::from_name(v) };
         out.panel = panels::PanelId::from_name(v);
         out.hud_layers = v == "hud";
         out.enh_shot = v.strip_prefix("enh:").map(str::to_owned);
         if out.screen.is_none() && out.panel.is_none() && !out.hud_layers && out.enh_shot.is_none() {
             let mut names: Vec<&str> = Screen::NAMES.iter().map(|(n, _)| *n).collect();
             names.extend(panels::PanelId::NAMES.iter().map(|(n, _)| *n));
-            names.extend(["hud", "enh:<sample screen>"]);
+            names.extend(["hud", "loot", "enh:<sample screen>"]);
             return Err(format!("--screen takes one of {}", names.join(", ")));
         }
     }
@@ -200,6 +203,9 @@ fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::e
     let mut viewer = source(args);
     if let Some(s) = args.screen {
         viewer.stage(s);
+    }
+    if args.loot {
+        viewer.stage_loot();
     }
     let mut client =
         Client::new(&gpu, format, Box::new(viewer), dfo_assets::arena2_path(), args.ground, w as f32 / h as f32);

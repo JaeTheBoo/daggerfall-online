@@ -927,6 +927,7 @@ dependencies = [
 name = "dfo-ui-enhanced"
 version = "0.1.0"
 dependencies = [
+ "ab_glyph",
  "dfo-assets",
  "dfo-render",
  "dfo-ui",

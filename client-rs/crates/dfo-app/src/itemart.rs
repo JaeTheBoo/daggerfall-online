@@ -56,16 +56,42 @@ pub fn law_key(item: &dfo_items::Item, who: Identity) -> Option<IconKey> {
     Some((a, r, dye))
 }
 
-/// `item`'s picture for `who`.
+/// `item`'s picture for `who`: the world's picture when it names one (the server runs the picture law), in the item's
+/// own dye (a weapon or armour piece's metal swatch, else the clothing one); else the law's own from the look, as the
+/// offline sample leaves it.
 pub fn key(who: Identity, item: &Item) -> IconKey {
-    let from_look = item.look.as_ref().and_then(|l| look_item(l, who.female)).and_then(|it| law_key(&it, who));
-    from_look.unwrap_or((item.icon.0, item.icon.1, None))
+    let target = if item.tab == 0 { DyeTarget::WeaponsAndArmor } else { DyeTarget::Clothing };
+    let world = (item.icon.0, item.icon.1, item.dye.map(|d| (d, target)));
+    if item.icon != (0, 0) {
+        return world;
+    }
+    item.look.as_ref().and_then(|l| look_item(l, who.female)).and_then(|it| law_key(&it, who)).unwrap_or(world)
 }
 
-/// Every picture the player's lists show: the pack and the other side of a trade.
+/// Every picture the player's lists show: the pack, the other side of a trade and an open container.
 pub fn keys(p: &Player) -> impl Iterator<Item = IconKey> + '_ {
     let who = identity(p);
-    p.items.iter().chain(p.trade.iter().flat_map(|t| &t.remote)).map(move |i| key(who, i))
+    let remote = p.trade.iter().flat_map(|t| &t.remote).chain(p.loot.iter().flat_map(|l| &l.items));
+    p.items.iter().chain(remote).map(move |i| key(who, i))
+}
+
+/// What a list's line says of `item` beside its name (`itemLine`): the metal its long name withholds
+/// (`itemNameParts`' material), the condition's word and, for a weapon or armour piece, the share of condition left
+/// (`wearPct`). The words are the item law's; the world gives the fields.
+pub fn facts(item: &Item, female: bool) -> (Option<String>, Option<String>, Option<f64>) {
+    let mut it = item.look.as_ref().and_then(|l| look_item(l, female)).unwrap_or_else(|| dfo_items::Item::new("", -1));
+    let Some((now, max)) = item.condition.filter(|c| c.1 > 0) else {
+        return (None, None, None);
+    };
+    it.set("currentCondition", json!(now));
+    it.set("maxCondition", json!(max));
+    let material = item.look.as_ref().map(|_| rules().item_name_parts(&it, Default::default()).material);
+    let wear = item
+        .look
+        .as_ref()
+        .filter(|l| l.group == 2 || l.group == 3)
+        .map(|_| dfo_items::value::condition_percentage(&it));
+    (material.filter(|m| !m.is_empty()), Some(dfo_items::info::condition_word(&it)), wear)
 }
 
 #[cfg(test)]
@@ -76,10 +102,18 @@ mod tests {
     fn a_look_draws_the_bodys_picture_in_its_metal() {
         let l = Look { group: 3, template: 120, material: 3, slot: 19, ..Look::default() };
         let male = Identity { female: false, morphology: 2 };
-        let it = Item { look: Some(l.clone()), icon: (1, 1), ..Item::default() };
+        let it = Item { look: Some(l.clone()), ..Item::default() };
         assert_eq!(key(male, &it), (234, 12, Some((19, DyeTarget::WeaponsAndArmor))));
         assert_eq!(key(Identity { female: true, ..male }, &it).0, 233);
+        // the world's picture, when it sends one, wins over the look
+        assert_eq!(
+            key(male, &Item { icon: (234, 12), dye: Some(19), ..it.clone() }),
+            (234, 12, Some((19, DyeTarget::WeaponsAndArmor)))
+        );
         // no look: the world's picture as named
         assert_eq!(key(male, &Item { icon: (216, 4), ..Item::default() }), (216, 4, None));
+        // no look but a dye of its own: the world's picture dyed
+        let dyed = Item { icon: (204, 1), dye: Some(5), tab: 2, ..Item::default() };
+        assert_eq!(key(male, &dyed), (204, 1, Some((5, DyeTarget::Clothing))));
     }
 }
