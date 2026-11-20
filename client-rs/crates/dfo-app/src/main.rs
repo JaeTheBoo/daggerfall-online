@@ -1,20 +1,24 @@
 //! The desktop client: a winit window running [`client::Client`]'s frame over a [`dfo_intent::WorldSource`].
 //! Until the network thread's source lands, the offline viewer flies a place from ARENA2 (ARENA2_PATH):
 //!
-//! - `--place Region/Location`: the location's town on its map pixel's ground;
-//! - `--dungeon Region/Location`: the location's dungeon;
+//! - `--place Region/Location` or `--place px,py`: the location's town on its map pixel's ground (a world pixel past
+//!   the Bay: its bare ground);
+//! - `--dungeon Region/Location` or `--dungeon px,py,kind`: the location's dungeon (past the Bay: the lair of MAPS
+//!   location type `kind` on that pixel's lair cell);
 //! - `--interior NAME.RMB:record`: a building's interior, by its block and its record in that block;
 //! - `--town Region/Location`: the town's blocks alone; `--block NAME.RDB|NAME.RMB`: one block;
 //! - nothing: a built-in demo scene, no game data needed.
 //!
 //! `--pose x,y,z,yaw,pitch` (metres, degrees) moves the start; `--snapshot <out.png>` renders offscreen after
 //! `--frames N` frames of 1/60 s (default 0) and exits, for headless checks. Build with `--features audio` for sound.
+//! The window plays the start splash first (any key or click skips it); `--no-intro` leaves it out.
 
 mod audio;
 mod client;
 mod exterior;
 mod hud;
 mod input;
+mod intro;
 mod offline;
 mod places;
 mod rate;
@@ -34,6 +38,7 @@ use winit::window::{CursorGrabMode, Window, WindowId};
 
 use client::Client;
 use input::Button;
+use intro::Intro;
 use offline::OfflineViewer;
 
 /// What the command line asks for.
@@ -45,7 +50,12 @@ struct Args {
     pose: Option<Pose>,
     snapshot: Option<String>,
     frames: u32,
+    no_intro: bool,
 }
+
+/// The pixel of a place the command line names by `Region/Location`: off the world's grid, so it is found by its
+/// names (places.rs, the Bay's own).
+const NAMES_ONLY: i32 = dfo_intent::WORLD_PIXEL_SPAN;
 
 fn parse(args: &[String]) -> Result<Args, String> {
     let value = |flag: &str| -> Result<Option<&str>, String> {
@@ -54,9 +64,18 @@ fn parse(args: &[String]) -> Result<Args, String> {
             None => Ok(None),
         }
     };
-    let named = |flag: &str, v: &str| -> Result<(String, String), String> {
-        let (r, l) = v.split_once('/').ok_or_else(|| format!("{flag} takes Region/Location"))?;
-        Ok((r.to_owned(), l.to_owned()))
+    // `Region/Location`, or a world pixel and, for a dungeon, its kind: (px, py, kind, region, location).
+    let named = |flag: &str, v: &str, kind: bool| -> Result<(i32, i32, u8, String, String), String> {
+        if let Some((r, l)) = v.split_once('/') {
+            return Ok((NAMES_ONLY, NAMES_ONLY, 0, r.to_owned(), l.to_owned()));
+        }
+        let usage = || format!("{flag} takes Region/Location or px,py{}", if kind { ",kind" } else { "" });
+        let n: Vec<i32> = v.split(',').map(|p| p.trim().parse()).collect::<Result<_, _>>().map_err(|_| usage())?;
+        match (&n[..], kind) {
+            (&[px, py], false) => Ok((px, py, 0, String::new(), String::new())),
+            (&[px, py, k], true) => Ok((px, py, u8::try_from(k).map_err(|_| usage())?, String::new(), String::new())),
+            _ => Err(usage()),
+        }
     };
     let mut out = Args::default();
     let mut places = 0;
@@ -66,15 +85,15 @@ fn parse(args: &[String]) -> Result<Args, String> {
     }
     for (flag, ground) in [("--town", false), ("--place", true)] {
         if let Some(v) = value(flag)? {
-            let (region, location) = named(flag, v)?;
-            out.place = Some(Place::Exterior { region, location });
+            let (px, py, _, region, location) = named(flag, v, false)?;
+            out.place = Some(Place::Exterior { px, py, region, location });
             out.ground = ground;
             places += 1;
         }
     }
     if let Some(v) = value("--dungeon")? {
-        let (region, location) = named("--dungeon", v)?;
-        out.place = Some(Place::Dungeon { region, location });
+        let (px, py, kind, region, location) = named("--dungeon", v, true)?;
+        out.place = Some(Place::Dungeon { px, py, kind, region, location });
         places += 1;
     }
     if let Some(v) = value("--interior")? {
@@ -98,6 +117,7 @@ fn parse(args: &[String]) -> Result<Args, String> {
         out.pose = Some(Pose { eye: [x, y, z], yaw: yaw.to_radians(), pitch: pitch.to_radians() });
     }
     out.snapshot = value("--snapshot")?.map(str::to_owned);
+    out.no_intro = args.iter().any(|a| a == "--no-intro");
     out.frames = value("--frames")?.map(|v| v.parse().map_err(|e| format!("--frames: {e}"))).transpose()?.unwrap_or(0);
     Ok(out)
 }
@@ -170,6 +190,10 @@ struct Shown {
     config: wgpu::SurfaceConfiguration,
     gpu: Gpu,
     client: Client,
+    /// The start splash while it plays: the world waits behind it.
+    intro: Option<Intro>,
+    /// A key or click since the last frame, to skip the splash.
+    skip: bool,
     grabbed: bool,
     last: Instant,
 }
@@ -200,8 +224,15 @@ impl App {
             self.args.ground,
             config.width as f32 / config.height as f32,
         );
-        client.frame(&gpu, 0.0)?;
-        Ok(Shown { window, surface, config, gpu, client, grabbed: false, last: Instant::now() })
+        let intro = match dfo_assets::arena2_path() {
+            Some(a) if !self.args.no_intro => Intro::open(&gpu, config.format, &a, client.audio.engine.clone()),
+            _ => None,
+        };
+        // Behind the splash the first place loads at its first frame after it, not before it shows.
+        if intro.is_none() {
+            client.frame(&gpu, 0.0)?;
+        }
+        Ok(Shown { window, surface, config, gpu, client, intro, skip: false, grabbed: false, last: Instant::now() })
     }
 }
 
@@ -228,8 +259,19 @@ impl Shown {
 
     fn redraw(&mut self) -> Result<(), String> {
         let now = Instant::now();
-        self.client.frame(&self.gpu, (now - self.last).as_secs_f64())?;
+        let dt = (now - self.last).as_secs_f64();
         self.last = now;
+        if let Some(intro) = &mut self.intro {
+            // A stall is not a leap here either: late audio blocks would all start at once.
+            self.client.audio.advance(dt.min(client::MAX_DT));
+            if !intro.frame(&self.gpu, std::mem::take(&mut self.skip)) {
+                self.intro = None;
+            }
+        }
+        // The world's frame runs from the splash's last frame on, so it is never drawn unloaded.
+        if self.intro.is_none() {
+            self.client.frame(&self.gpu, dt)?;
+        }
         let frame = match self.surface.get_current_texture() {
             wgpu::CurrentSurfaceTexture::Success(f) | wgpu::CurrentSurfaceTexture::Suboptimal(f) => f,
             wgpu::CurrentSurfaceTexture::Outdated | wgpu::CurrentSurfaceTexture::Lost => {
@@ -239,7 +281,10 @@ impl Shown {
             _ => return Ok(()), // timeout or occluded: try the next frame
         };
         let view = frame.texture.create_view(&Default::default());
-        self.client.draw(&self.gpu, &view, self.config.width, self.config.height);
+        match &self.intro {
+            Some(intro) => intro.draw(&self.gpu, &view, self.config.width, self.config.height),
+            None => self.client.draw(&self.gpu, &view, self.config.width, self.config.height),
+        }
         self.gpu.queue.present(frame);
         Ok(())
     }
@@ -260,6 +305,21 @@ impl ApplicationHandler for App {
 
     fn window_event(&mut self, el: &ActiveEventLoop, _id: WindowId, event: WindowEvent) {
         let Some(s) = self.state.as_mut() else { return };
+        if s.intro.is_some() {
+            // While the splash plays a key or a click skips it, Escape too, and does nothing else.
+            match event {
+                WindowEvent::KeyboardInput {
+                    event: KeyEvent { state: ElementState::Pressed, repeat: false, .. },
+                    ..
+                }
+                | WindowEvent::MouseInput { state: ElementState::Pressed, .. } => {
+                    s.skip = true;
+                    return;
+                }
+                WindowEvent::KeyboardInput { .. } | WindowEvent::MouseInput { .. } => return,
+                _ => {}
+            }
+        }
         match event {
             WindowEvent::CloseRequested => el.exit(),
             WindowEvent::Resized(size) if size.width > 0 && size.height > 0 => {
@@ -331,7 +391,15 @@ mod tests {
     #[test]
     fn each_flag_names_its_place() {
         let d = args("--dungeon Daggerfall/Daggerfall").unwrap();
-        assert_eq!(d.place, Some(Place::Dungeon { region: "Daggerfall".into(), location: "Daggerfall".into() }));
+        let (region, location) = ("Daggerfall".to_owned(), "Daggerfall".to_owned());
+        let names = Place::Dungeon { px: NAMES_ONLY, py: NAMES_ONLY, kind: 0, region, location };
+        assert_eq!(d.place, Some(names));
+        let lair = args("--dungeon -300,250,7").unwrap().place;
+        assert_eq!(lair, Some(Place::Dungeon { px: -300, py: 250, kind: 7, region: "".into(), location: "".into() }));
+        let past = args("--place -300,250").unwrap().place.unwrap();
+        assert_eq!(past.pixel(), Some((-300, 250)));
+        assert!(args("--dungeon -300,250").is_err() && args("--place 1,2,3").is_err());
+        assert!(args("--no-intro").unwrap().no_intro && !args("--block A.RDB").unwrap().no_intro);
         assert!(args("--place Daggerfall/Daggerfall").unwrap().ground);
         assert!(!args("--town Daggerfall/Daggerfall").unwrap().ground);
         assert_eq!(args("--block N0000000.RDB").unwrap().place, Some(Place::Block { name: "N0000000.RDB".into() }));
