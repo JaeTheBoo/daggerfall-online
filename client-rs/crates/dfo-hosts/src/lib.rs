@@ -27,6 +27,7 @@ pub mod cart;
 pub mod clock;
 pub mod doors;
 pub mod dungeon;
+pub mod hit_flash;
 pub mod interior;
 pub mod marks;
 pub mod naval_fx;
