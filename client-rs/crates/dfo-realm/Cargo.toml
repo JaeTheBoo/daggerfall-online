@@ -12,3 +12,4 @@ serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"
 dfo-sheet = { path = "../dfo-sheet" }
 dfo-motor = { path = "../dfo-motor" }
 dfo-travel = { path = "../dfo-travel" }
+dfo-assets = { path = "../dfo-assets" }
