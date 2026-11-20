@@ -44,6 +44,7 @@ pub mod rdb;
 pub mod rmb;
 pub mod seams;
 pub mod ships;
+pub mod sign_solid;
 pub mod skyrim;
 pub mod wagons;
 pub mod wod;
