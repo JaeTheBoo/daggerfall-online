@@ -771,6 +771,9 @@ version = "0.1.0"
 dependencies = [
  "dfo-items",
  "dfo-motor",
+ "dfo-sea",
+ "dfo-society",
+ "dfo-travel",
  "serde",
  "serde_json",
 ]

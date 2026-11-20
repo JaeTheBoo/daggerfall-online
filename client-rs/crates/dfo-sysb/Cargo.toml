@@ -9,6 +9,9 @@ description = "The remaining game systems' client rules, list b: the sea's trade
 dfo-motor = { path = "../dfo-motor" }
 # JS value semantics (truthiness, Number to string, rounding, UTF-16 lengths): the shared helpers in js.rs build on it
 dfo-items = { path = "../dfo-items" }
+dfo-sea = { path = "../dfo-sea" }
+dfo-society = { path = "../dfo-society" }
+dfo-travel = { path = "../dfo-travel" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 

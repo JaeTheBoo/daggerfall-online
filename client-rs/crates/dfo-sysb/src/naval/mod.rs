@@ -1,3 +1,14 @@
 //! src/systems/naval/*: the sea's client rules.
 
 pub mod cache_gold;
+pub mod naval_raiders;
+pub mod naval_ram;
+pub mod naval_stores;
+pub mod naval_transfer;
+pub mod sea_clearance;
+pub mod sea_clock;
+pub mod sea_contracts;
+pub mod sea_hold_guard;
+pub mod ship_name_bank;
+pub mod ship_watch;
+pub mod treasure_charts;
