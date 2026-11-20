@@ -4,6 +4,7 @@
 pub mod bands;
 pub mod land_pieces;
 pub mod town_walk;
+pub mod view_filters;
 
 /// `seededRng(seed)` (systems/wind/wind.js): mulberry32, a draw in [0, 1) a call.
 pub fn seeded_rng(seed: u32) -> impl FnMut() -> f64 {
