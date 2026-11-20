@@ -1229,7 +1229,7 @@ pub fn eg_span_proof_with(spec: &Value, median: bool, rt: &Routing) -> Proof {
                 })
                 .cloned()
                 .collect();
-            let c = road_cross(&own, false, v, froad, f64::NEG_INFINITY);
+            let c = road_cross(&own, v >= EG_ROUTE_PROOF_LAW, v, froad, f64::NEG_INFINITY);
             if c.n > 0 && c.median > EG_SHAFT_MAX_S {
                 why.push(format!("a shaft crossed in {} s, past {} s", to_fixed(c.median, 1), EG_SHAFT_MAX_S));
             }

@@ -6,13 +6,24 @@
 //! `serde_json::Value` and reads it as the JS does, a missing number as JS `undefined` would read.
 
 // The JS's own comparisons read NaN as false (`!(a < b)`), its min and max propagate it: kept as written.
-#![allow(clippy::neg_cmp_op_on_partial_ord, clippy::manual_clamp, clippy::too_many_arguments)]
+#![allow(
+    clippy::neg_cmp_op_on_partial_ord,
+    clippy::manual_clamp,
+    clippy::manual_range_contains,
+    clippy::too_many_arguments
+)]
 
+pub mod ascent;
 pub mod fair;
+pub mod frag;
+pub mod hall_of;
+pub mod lay;
 pub mod rim;
+pub mod room;
 pub mod route;
 pub mod route_proof;
 pub mod span;
+pub mod span_gen;
 
 use serde_json::Value;
 
