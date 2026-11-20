@@ -92,7 +92,7 @@ impl Outdoor {
         let eye = view.pose.eye;
         let street = Street {
             weather: w,
-            winter: view.season == 3,
+            winter: view.winter.unwrap_or(view.season == 3),
             season: view.season as i32,
             sky_base,
             weather_style: weather_style(view),

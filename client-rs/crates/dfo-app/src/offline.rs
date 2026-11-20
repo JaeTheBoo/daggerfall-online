@@ -114,7 +114,7 @@ impl OfflineViewer {
                 torch: TORCH_RANGE,
                 // shortcut: summer, fair weather and a temperate climate; a server sends its own.
                 season: 2,
-                winter: false,
+                winter: Some(false),
                 climate: Some(231),
                 weather_style: Some(0),
                 overworld: false,

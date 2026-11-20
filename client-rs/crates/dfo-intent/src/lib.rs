@@ -127,9 +127,9 @@ pub struct WorldView {
     /// The calendar's season, as the sky reads it: 0 fall, 1 spring, 2 summer, 3 winter.
     #[serde(default)]
     pub season: u8,
-    /// The climate's winter here (the sun's winter scale, bare trees): the season's, unless the climate has none.
+    /// The climate's winter here (the sun's winter scale, bare trees); None reads it off `season`.
     #[serde(default)]
-    pub winter: bool,
+    pub winter: Option<bool>,
     /// The climate index at the player's pixel (223..232, MAPS' climate), if known: the sky base, the creatures'
     /// palette, the leaves and the snow read it.
     #[serde(default)]
@@ -335,7 +335,7 @@ mod tests {
             torch: 14.0,
             weather: "rain".into(),
             season: 3,
-            winter: true,
+            winter: Some(false),
             climate: Some(231),
             weather_style: Some(5),
             overworld: false,

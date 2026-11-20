@@ -142,7 +142,7 @@ impl Client {
             Err(e) => return Err(e),
         };
         if let Some(a) = self.arena2.as_deref() {
-            world::add_window_masks(a, &mut loaded.textures);
+            world::add_window_masks(a, &mut loaded.textures, &loaded.scene);
         }
         upload(&mut self.renderer, gpu, std::mem::take(&mut loaded.textures));
         self.renderer.set_inside(loaded.inside());
@@ -150,16 +150,16 @@ impl Client {
         // street takes the clock's each frame.
         let glass = if loaded.kind == Kind::Interior { WindowStyle::Disabled } else { WindowStyle::Day };
         self.renderer.set_window_emission(glass.emission().map(|c| c as f32));
-        self.renderer.set_carried(0);
+        // The hand's torch, when lit, is the first light of an inside place (places.rs lighting).
+        let inside = loaded.kind != Kind::Exterior;
+        self.renderer.set_carried((inside && self.source.view().torch > 0.0) as u16);
         self.sky_shown = None;
         // A new place starts above water: the last place's swim state must not tint it.
         self.outdoor.leave_water();
         self.scene = std::mem::take(&mut loaded.scene);
         self.renderer.load_scene(gpu, &self.scene)?;
         // load_scene keeps the last place's water: the new place's goes up in its stead.
-        self.water = loaded.ground.as_ref().map_or_else(Vec::new, |g| g.water());
-        self.sea = sea_y(&self.water);
-        self.renderer.set_water(gpu, &self.water)?;
+        self.show_water(gpu, loaded.ground.as_ref().map_or_else(Vec::new, |g| g.water()))?;
         self.renderer.set_fx(gpu, &FxFrame::default());
         self.mobiles_fresh = true;
         self.opaque_drawn = false;
@@ -205,6 +205,17 @@ impl Client {
         self.sky_shown = Some(want);
     }
 
+    /// Put `water` up. A sheet the renderer refuses leaves no water at all, never the last place's under the new.
+    fn show_water(&mut self, gpu: &Gpu, water: Vec<WaterSheet>) -> Result<(), String> {
+        let r = self.renderer.set_water(gpu, &water);
+        self.water = if r.is_ok() { water } else { Vec::new() };
+        if r.is_err() {
+            self.renderer.set_water(gpu, &[])?;
+        }
+        self.sea = sea_y(&self.water);
+        r
+    }
+
     /// An exterior on the world's ground: the pixels about the eye, rebuilt when it crosses into another. One that will
     /// not build is reported and the ground shown stays.
     fn follow_ground(&mut self, gpu: &Gpu) {
@@ -218,9 +229,7 @@ impl Client {
                     eprintln!("dfo-app: the ground about {eye:?} did not go up ({e})");
                     return;
                 }
-                self.water = water;
-                self.sea = sea_y(&self.water);
-                if let Err(e) = self.renderer.set_water(gpu, &self.water) {
+                if let Err(e) = self.show_water(gpu, water) {
                     eprintln!("dfo-app: the water about {eye:?} did not go up ({e})");
                 }
                 self.scene = scene;

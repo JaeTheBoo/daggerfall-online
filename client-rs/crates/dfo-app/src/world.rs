@@ -1,7 +1,7 @@
 //! Textures for the renderer, and the built-in demo scene shown when no place is given: it checks the renderer
 //! without game data or a server.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 use dfo_assets::baseimage::get_window_colors32;
@@ -29,11 +29,15 @@ impl TextureData {
     }
 }
 
-/// Each texture DFU names a window (dfo-hosts `is_exterior_window`) gets its mask: white where its bitmap holds
-/// palette index 0xff (GetWindowColors32). A record that will not read keeps none and draws as plain wall.
-pub fn add_window_masks(arena2: &Path, textures: &mut [TextureData]) {
+/// Each texture a mesh of `scene` draws that DFU names a window (dfo-hosts `is_exterior_window`) gets its mask: white
+/// where its bitmap holds palette index 0xff (GetWindowColors32). A flat never does (DFU's billboards wear no window
+/// emission), and a record that will not read keeps none and draws as plain wall.
+pub fn add_window_masks(arena2: &Path, textures: &mut [TextureData], scene: &SceneData) {
+    let walls: HashSet<TexKey> = scene.meshes.iter().flat_map(|m| m.draws.iter().map(|d| d.texture)).collect();
     let mut files: HashMap<u16, Option<Vec<u8>>> = HashMap::new();
-    for t in textures.iter_mut().filter(|t| is_exterior_window(t.key.archive, t.key.record)) {
+    let windows =
+        textures.iter_mut().filter(|t| walls.contains(&t.key) && is_exterior_window(t.key.archive, t.key.record));
+    for t in windows {
         let name = tex_name(t.key.archive as u32);
         let Some(bytes) = files.entry(t.key.archive).or_insert_with(|| read_arena2(arena2, &name).ok()) else {
             continue;
@@ -172,11 +176,15 @@ mod tests {
         let Some(a) = dfo_assets::arena2_path() else { return };
         let blank = |archive, record, h| TextureData::plain(TexKey::new(archive, record, 0), 64, h, vec![]);
         // TEXTURE.009: record 3 is a window (64 x 128, with 0xff glass); record 0 is a plain wall.
-        let mut t = vec![blank(9, 3, 128), blank(9, 0, 128), blank(9, 3, 64)];
-        add_window_masks(&a, &mut t);
+        let mut t = vec![blank(9, 3, 128), blank(9, 0, 128), blank(9, 3, 64), blank(175, 7, 64)];
+        let draw =
+            |archive, record| MeshDraw { first_index: 0, index_count: 0, texture: TexKey::new(archive, record, 0) };
+        let wall = MeshData { draws: vec![draw(9, 3), draw(9, 0), draw(9, 3)], ..block([0.0; 3], [1.0; 3], STONE) };
+        add_window_masks(&a, &mut t, &SceneData { meshes: vec![wall], billboards: vec![] });
         let glass = t[0].window.as_ref().expect("the window's mask");
         assert!(glass.chunks(4).any(|p| p == [255; 4]) && glass.chunks(4).any(|p| p == [0; 4]));
         assert!(t[1].window.is_none(), "not a window of DFU's table");
         assert!(t[2].window.is_none(), "a mask that does not fit its texture is dropped");
+        assert!(t[3].window.is_none(), "a flat (TEXTURE.175, a window by the table's archive % 100) gets none");
     }
 }
