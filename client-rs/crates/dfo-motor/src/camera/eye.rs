@@ -323,6 +323,7 @@ impl PlayerMotor {
             down_for: self.client.down_for,
             down_drop: self.client.down_drop,
             riding: self.riding(),
+            climb_facing: self.climb_facing(),
             height_timer: self.height_timer,
             height_timer_max: self.height_timer_max,
             crouching: self.crouching,

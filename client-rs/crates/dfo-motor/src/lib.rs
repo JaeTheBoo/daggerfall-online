@@ -11,6 +11,7 @@
 )]
 pub mod camera;
 pub mod client;
+pub mod climb;
 pub mod collider;
 pub mod exterior;
 mod fdlibm;

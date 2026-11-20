@@ -1,6 +1,7 @@
 //! The player motor (src/player/motor.js `PlayerMotor`) as the game server builds and drives it
-//! (game-server/src/shadow.js): no climbing, parkour, mount, levitation, slow fall, knockdown, push, duel ring or
-//! ground cover, and the settings and registries at their defaults. Those are the client's word, sent `free`.
+//! (game-server/src/shadow.js), plus the classic climb a client's motor runs (`with_climbing`, crate::climb): no
+//! parkour, mount, levitation, slow fall, knockdown, push, duel ring or ground cover, and the settings and registries
+//! at their defaults. Those are the client's word, sent `free`.
 
 use crate::collider::Collider;
 use crate::jsmath::{cos, hypot2, min, sin};
@@ -222,6 +223,10 @@ pub struct PlayerMotor {
     pub span_step: Option<f64>,
     /// The ride (transport mode, pace, the dragon's flight): see crate::ride.
     pub ride: Ride,
+    /// The classic climb's machine (`climb`): None for a motor built without climbing deps.
+    pub climb: Option<crate::climb::ClimbingState>,
+    /// myLedgeDirection (`_climbWallDir`): the wall's way, latched while a wall is in reach.
+    pub climb_wall_dir: Option<[f64; 3]>,
 }
 
 impl PlayerMotor {
@@ -287,6 +292,8 @@ impl PlayerMotor {
             view: Default::default(),
             span_step: None,
             ride: Ride::new(),
+            climb: None,
+            climb_wall_dir: None,
         }
     }
 
@@ -488,6 +495,13 @@ impl PlayerMotor {
             });
             self.height_timer_max = HEIGHT_TIMER_FAST;
             self.forced_swim_crouch = false;
+        } else if self.climb.as_ref().is_some_and(|c| c.is_climbing) {
+            // a climber is stood up on the medium clock
+            self.height_timer_max = HEIGHT_TIMER_MEDIUM;
+            if self.crouching {
+                self.height_action = Some(HeightAction::Stand);
+            }
+            self.forced_swim_crouch = false;
         } else if self.swimming && !self.forced_swim_crouch && !self.grounded {
             if !self.crouching {
                 self.height_action = Some(HeightAction::Crouch);
@@ -585,7 +599,7 @@ impl PlayerMotor {
         walk_speed(self.stats.speed) * self.swim_scale()
     }
 
-    fn half_speed_base(&self) -> f64 {
+    pub(crate) fn half_speed_base(&self) -> f64 {
         if self.crouching {
             walk_speed(self.stats.speed)
         } else if self.riding() {
@@ -636,7 +650,7 @@ impl PlayerMotor {
         };
     }
 
-    fn move_pos(
+    pub(crate) fn move_pos(
         &mut self,
         collider: &Collider,
         dx: f64,
@@ -653,6 +667,19 @@ impl PlayerMotor {
 
     /// motor.js update: one frame of `dt` seconds, stepped in FIXED_DT steps; `yaw` and `pitch` in radians.
     pub fn update(&mut self, collider: &Collider, dt: f64, input: &Input, yaw: f64, pitch: f64) {
+        self.update_with(collider, dt, input, yaw, pitch, None);
+    }
+
+    /// `update` with the climb's host answers (a motor built `with_climbing`); None climbs nothing.
+    pub fn update_with(
+        &mut self,
+        collider: &Collider,
+        dt: f64,
+        input: &Input,
+        yaw: f64,
+        pitch: f64,
+        mut deps: Option<&mut dyn crate::climb::ClimbDeps>,
+    ) {
         if let Some(d) = self.ride.dragon.as_mut() {
             let (mode, feet_y) = (self.ride.mode, self.pos[1] as f64);
             d.step(
@@ -683,7 +710,11 @@ impl PlayerMotor {
             self.tick_blows(step);
             self.prev_pos = self.pos;
             self.travel_prev = self.travel;
-            self.step(collider, step, &move_input, yaw, pitch);
+            let d: Option<&mut dyn crate::climb::ClimbDeps> = match deps {
+                Some(ref mut d) => Some(&mut **d),
+                None => None,
+            };
+            self.step(collider, step, &move_input, yaw, pitch, d);
             self.push_step(collider, step);
             self.keep_in_arena();
             self.count_odometer(step);
@@ -706,7 +737,15 @@ impl PlayerMotor {
         }
     }
 
-    fn step(&mut self, collider: &Collider, dt: f64, input: &Input, yaw: f64, pitch: f64) {
+    fn step(
+        &mut self,
+        collider: &Collider,
+        dt: f64,
+        input: &Input,
+        yaw: f64,
+        pitch: f64,
+        deps: Option<&mut dyn crate::climb::ClimbDeps>,
+    ) {
         self.grounded_time = if self.grounded {
             self.grounded_time + dt
         } else {
@@ -724,6 +763,11 @@ impl PlayerMotor {
         }
         if self.freeze_step(dt) {
             return;
+        }
+        if let Some(d) = deps {
+            if self.climb_step(collider, dt, input, yaw, d) {
+                return;
+            }
         }
         let s = sin(yaw);
         let c = cos(yaw);
@@ -901,9 +945,11 @@ impl PlayerMotor {
         } else if self.jf_air != f64::INFINITY {
             self.jf_air += dt;
         }
+        // a climb that ended this step lets the jump go at once
+        let was_climbing = self.climb.as_ref().is_some_and(|c| c.was_climbing);
         if self.grounded
             && input.jump
-            && self.grounded_time >= GROUNDED_JUMP_GATE_S
+            && (was_climbing || self.grounded_time >= GROUNDED_JUMP_GATE_S)
             && !self.client.on_exterior_water
             && self.ride.mode != TransportMode::Cart
         {

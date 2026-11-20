@@ -62,7 +62,7 @@ pub type Tri = [[f64; 3]; 3];
 pub struct RayHit {
     pub dist: f64,
     pub bucket: Option<usize>,
-    /// The face hit: its index in the bucket.
+    /// The triangle hit, within `bucket` (`hit_normal` reads it).
     pub tri: Option<usize>,
 }
 
@@ -1188,6 +1188,26 @@ impl Collider {
             bucket: best_key,
             tri: best_tri,
         }
+    }
+
+    /// collider.js raycastHit's `normal`: the hit triangle's unit normal, turned to face the ray along `dir`.
+    pub fn hit_normal(&self, hit: &RayHit, dir: [f64; 3]) -> Option<[f64; 3]> {
+        let [a, b, c] = *self.buckets.get(hit.bucket?)?.tris.get(hit.tri?)?;
+        let mut nx = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]);
+        let mut ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]);
+        let mut nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+        let h = crate::jsmath::hypot3(nx, ny, nz);
+        // `|| 1`: a zero (or NaN) length divides by one
+        let l = if h == 0.0 || h.is_nan() { 1.0 } else { h };
+        nx /= l;
+        ny /= l;
+        nz /= l;
+        if nx * dir[0] + ny * dir[1] + nz * dir[2] > 0.0 {
+            nx = -nx;
+            ny = -ny;
+            nz = -nz;
+        }
+        Some([nx, ny, nz])
     }
 
     /// collider.js capsuleCast: rays from nine spokes round each of `samples` points on p1..p2.
