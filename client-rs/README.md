@@ -321,3 +321,11 @@ overworld, chain, patron and master laws, the Elite Gates' heralds and tallies) 
 characters, combat, player, ai and formats rules. `conformance/rulesc.fixture.mjs` runs each `conformance/rulesc/<part>.mjs`
 against the real JS and writes `fixtures/rulesc/<part>.json`; `cargo test -p dfo-rulesc` holds every case to it.
 `crates/dfo-rulesc/README.md` lists what was ported, skipped and left to the client (CLIENT-DECIDES).
+## Scene and window rules (`dfo-scenerules`)
+`crates/dfo-scenerules` holds the rules inside `src/scenes` and `src/ui` that no other crate ports: the pure functions
+of the scene hosts and windows that read records, word what the client shows, keep its timers and build the intents it
+sends. Drawing, layout and input wiring stay with the drawing thread's crates. Modules follow the source folders
+(`scenes::<folder>`, `ui::<folder>`, `top` for files directly in the folder). `conformance/scenerules.fixture.mjs` runs
+each `conformance/scenerules/<part>.mjs` against the real JS and writes `fixtures/scenerules/<part>.json` (no ARENA2
+data); `cargo test -p dfo-scenerules` holds every case to it. The triage of every file is
+`/mnt/project-files/rust-client/scenes-ui-triage.md`.

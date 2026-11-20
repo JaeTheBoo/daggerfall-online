@@ -866,6 +866,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-scenerules"
+version = "0.1.0"
+dependencies = [
+ "dfo-actors",
+ "dfo-arena",
+ "dfo-combat",
+ "dfo-economy",
+ "dfo-events",
+ "dfo-items",
+ "dfo-loot",
+ "dfo-magic",
+ "dfo-motor",
+ "dfo-netrest",
+ "dfo-realm",
+ "dfo-society",
+ "dfo-sysa",
+ "dfo-sysb",
+ "dfo-travel",
+ "dfo-worldrules",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-sea"
 version = "0.1.0"
 dependencies = [

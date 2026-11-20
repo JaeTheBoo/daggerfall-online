@@ -45,6 +45,7 @@ members = [
     "crates/dfo-worldrules",
     "crates/dfo-rulesc",
     "crates/dfo-sysb",
+    "crates/dfo-scenerules",
 ]
 
 [workspace.package]
