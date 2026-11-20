@@ -4,6 +4,7 @@ pub mod armory;
 pub mod aurum;
 pub mod aurum_cache;
 pub mod boat;
+pub mod body_loot;
 pub mod cache_proof;
 pub mod canon;
 pub mod cell_tree;
