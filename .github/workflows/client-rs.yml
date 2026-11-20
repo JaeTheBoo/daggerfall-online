@@ -8,8 +8,10 @@ name: client-rs
 on:
   pull_request:
     paths: ['client-rs/**', 'src/**', '.github/workflows/client-rs.yml']
-  push:
-    branches: [rust-client]
+
+concurrency:   # a newer push to the same PR makes the older run moot
+  group: client-rs-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
