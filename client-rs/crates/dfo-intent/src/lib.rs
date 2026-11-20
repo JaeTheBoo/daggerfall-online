@@ -127,6 +127,20 @@ pub struct WorldView {
     /// The calendar's season, as the sky reads it: 0 fall, 1 spring, 2 summer, 3 winter.
     #[serde(default)]
     pub season: u8,
+    /// The climate's winter here (the sun's winter scale, bare trees); None reads it off `season`.
+    #[serde(default)]
+    pub winter: Option<bool>,
+    /// The climate index at the player's pixel (223..232, MAPS' climate), if known: the sky base, the creatures'
+    /// palette, the leaves and the snow read it.
+    #[serde(default)]
+    pub climate: Option<u16>,
+    /// The sky's WeatherStyle as the weather's sky roll left it (0 normal, 4/5 rain, 6/7 snow); None reads it off
+    /// the weather word.
+    #[serde(default)]
+    pub weather_style: Option<u8>,
+    /// The travel view (the overworld map): no snow lies and no creatures stand.
+    #[serde(default)]
+    pub overworld: bool,
 }
 
 /// Something that happened once, for the window to play or show.
@@ -321,6 +335,10 @@ mod tests {
             torch: 14.0,
             weather: "rain".into(),
             season: 3,
+            winter: Some(false),
+            climate: Some(231),
+            weather_style: Some(5),
+            overworld: false,
         };
         let back: WorldView = serde_json::from_str(&serde_json::to_string(&view).unwrap()).unwrap();
         assert_eq!(back, view);

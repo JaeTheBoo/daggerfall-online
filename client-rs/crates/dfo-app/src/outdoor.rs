@@ -30,10 +30,12 @@ pub fn weather(view: &WorldView) -> Weather {
     Weather::from_word(&view.weather).unwrap_or_default()
 }
 
-/// The sky's WeatherStyle for the weather (0 normal, 4 rain, 6 snow).
-// shortcut: no weather sky roll (styles 5 and 7); take the roll when the server sends it.
-fn weather_style(w: Weather) -> i32 {
-    match w {
+/// The sky's WeatherStyle: the world's roll when it sends one, else the weather's (0 normal, 4 rain, 6 snow).
+fn weather_style(view: &WorldView) -> i32 {
+    if let Some(s) = view.weather_style {
+        return s as i32;
+    }
+    match weather(view) {
         Weather::Rain | Weather::Thunder => 4,
         Weather::Snow => 6,
         _ => 0,
@@ -42,7 +44,7 @@ fn weather_style(w: Weather) -> i32 {
 
 /// The SKY##.DAT index and the day frame over climate `sky_base` (None: the night).
 pub fn sky_pick(view: &WorldView, sky_base: i32) -> (i32, Option<i32>) {
-    let style = weather_style(weather(view));
+    let style = weather_style(view);
     (sky_index(sky_base, style, view.season as i32), sky_frame_for_time(view.minute as i32, style))
 }
 
@@ -62,6 +64,9 @@ pub struct Outdoor {
 /// One frame's look.
 pub struct Look {
     pub lighting: Lighting,
+    /// The window style's glow for `Renderer::set_window_emission`, and the carried mask for `set_carried`.
+    pub window_emission: [f32; 3],
+    pub carried: u16,
     pub fx: FxFrame,
     pub water: WaterFrame,
 }
@@ -87,10 +92,10 @@ impl Outdoor {
         let eye = view.pose.eye;
         let street = Street {
             weather: w,
-            winter: view.season == 3,
+            winter: view.winter.unwrap_or(view.season == 3),
             season: view.season as i32,
             sky_base,
-            weather_style: weather_style(w),
+            weather_style: weather_style(view),
             terrain_distance: TERRAIN_DISTANCE,
             night_ambient_scale: NIGHT_AMBIENT_SCALE,
             sky_clear: self.sky_clear,
@@ -124,6 +129,8 @@ impl Outdoor {
         }
         Look {
             lighting,
+            window_emission: look.window_emission,
+            carried: look.carried,
             fx: FxFrame { precip: falling.map(|m| (m, seconds)), ..FxFrame::default() },
             // shortcut: calm wind and the default sky colours; take the weather front's wind row and the sky's when
             // the seam carries them.

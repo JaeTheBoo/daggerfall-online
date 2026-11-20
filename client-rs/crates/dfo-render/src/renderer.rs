@@ -13,7 +13,7 @@ use crate::banner::{Banner, BannerPass};
 use crate::camera::Camera;
 use crate::fx::{FxFrame, FxPass};
 use crate::gpu::Gpu;
-use crate::scene::{BillboardBatch, FlatBlend, MeshData, SceneData, ScenePasses, WaterFrame};
+use crate::scene::{BillboardBatch, BlendedBatch, FlatBlend, MeshData, SceneData, ScenePasses, WaterFrame, WaterSheet};
 use crate::sky::SkyPanorama;
 use crate::textures::{upload_rgba, TexKey, TextureStore};
 use crate::water::WaterPass;
@@ -500,8 +500,9 @@ impl Renderer {
         self.inside_clear = clear;
     }
 
-    /// The seam: replace everything drawn with `scene`, the optional passes too (hand the new area's to
-    /// `load_passes` after). Textures stay; upload them with `add_texture`.
+    /// The seam: replace everything drawn with `scene`, and drop the blended flats and the banners with it (hand
+    /// this turn's to `set_blended` and `set_banners` after). The water sheets stay: a scene reloaded for its moving
+    /// flats keeps them; a new area hands its own to `set_water`. Textures stay; upload them with `add_texture`.
     /// A bad mesh refuses the whole scene and keeps the last one on screen.
     pub fn load_scene(&mut self, gpu: &Gpu, scene: &SceneData) -> Result<(), String> {
         for m in &scene.meshes {
@@ -510,7 +511,6 @@ impl Renderer {
         self.meshes.clear();
         self.batches.clear();
         self.blended.clear();
-        self.water.clear();
         self.banners.clear();
         for m in &scene.meshes {
             self.add_mesh(gpu, m)?;
@@ -559,15 +559,27 @@ impl Renderer {
     /// The optional passes: replace the blended flats and the water sheets with `passes`. A bad water sheet refuses
     /// them all and keeps the last ones.
     pub fn load_passes(&mut self, gpu: &Gpu, passes: &ScenePasses) -> Result<(), String> {
-        for w in &passes.water {
-            w.check()?;
-        }
+        self.set_water(gpu, &passes.water)?;
+        self.set_blended(gpu, &passes.blended);
+        Ok(())
+    }
+
+    /// Replace the blended flats alone (a ghost, a concealed foe); the water sheets stay as they are.
+    pub fn set_blended(&mut self, gpu: &Gpu, batches: &[BlendedBatch]) {
         self.blended.clear();
-        self.water.clear();
-        for b in &passes.blended {
+        for b in batches {
             self.add_blended_billboards(gpu, &b.batch, b.blend);
         }
-        for w in &passes.water {
+    }
+
+    /// Replace the water sheets alone, when the water really changes (a new area). A bad sheet refuses them all and
+    /// keeps the last ones.
+    pub fn set_water(&mut self, gpu: &Gpu, sheets: &[WaterSheet]) -> Result<(), String> {
+        for w in sheets {
+            w.check()?;
+        }
+        self.water.clear();
+        for w in sheets {
             self.water.add(&gpu.device, &gpu.queue, w);
         }
         Ok(())

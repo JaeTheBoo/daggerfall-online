@@ -225,7 +225,7 @@ fn water_lies_on_its_tiles_and_puddles_on_their_art() {
         draws: vec![MeshDraw { first_index: 0, index_count: 6, texture: GREY }],
         model: IDENTITY,
     };
-    r.load_scene(&g, &scene(vec![ground], vec![])).unwrap();
+    r.load_scene(&g, &scene(vec![ground.clone()], vec![])).unwrap();
     let c = Camera { eye: [0.0, 12.0, 9.6], pitch: -std::f32::consts::FRAC_PI_2 + 0.001, ..cam() };
     let light = Lighting { ambient: [0.6; 3], ..Lighting::default() };
     let dry = r.render_to_rgba(&g, W, H, &c, &light);
@@ -257,7 +257,22 @@ fn water_lies_on_its_tiles_and_puddles_on_their_art() {
     // A sheet whose arrays disagree is refused, and the last passes stay.
     let mut bad = sheet();
     bad.depths.pop();
-    assert!(r.load_passes(&g, &ScenePasses { blended: vec![], water: vec![bad] }).is_err());
+    assert!(r.load_passes(&g, &ScenePasses { blended: vec![], water: vec![bad.clone()] }).is_err());
+    assert!(r.set_water(&g, &[bad]).is_err());
+    let still = |r: &mut Renderer| differs_in(&r.render_to_rgba(&g, W, H, &c, &light), wx, wy);
+    assert!(still(&mut r), "a refused sheet keeps the last water");
+    // The scene reloaded for its moving flats, and new blended flats, keep the water; set_water replaces it.
+    r.load_scene(&g, &scene(vec![ground.clone()], vec![])).unwrap();
+    r.set_blended(&g, &[]);
+    assert!(still(&mut r), "load_scene and set_blended keep the water");
+    r.set_water(&g, &[]).unwrap();
+    assert!(!still(&mut r), "set_water(&[]) takes it away");
+    r.set_water(&g, &[sheet()]).unwrap();
+    assert!(still(&mut r));
+}
+
+fn differs_in(img: &[u8], x: u32, y: u32) -> bool {
+    !near(px(img, x, y), [120, 120, 120], 6)
 }
 
 #[test]

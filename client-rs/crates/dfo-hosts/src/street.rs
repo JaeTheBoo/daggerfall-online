@@ -142,6 +142,26 @@ pub fn street_look(view: &WorldView, s: &Street) -> StreetLook {
     }
 }
 
+/// climateSwaps.js isExteriorWindow (DFU's ClimateSwaps.IsExteriorWindow): whether a TEXTURE record is a window
+/// whose glass (palette index 0xff) wears the window style.
+/// shortcut: the twelve records whose glass is another colour (world/exteriorGlass.js) get DFU's empty mask, so no
+/// glow; port that table if those castles and desert homes should light at night.
+pub fn is_exterior_window(archive: u16, record: u16) -> bool {
+    if (375..=379).contains(&archive) || archive == 210 || archive == 280 {
+        return false;
+    }
+    if matches!((archive, record), (36, 2) | (151, 3) | (154, 3) | (351, 3) | (171, 2) | (172, 3) | (173, 3)) {
+        return true;
+    }
+    match archive % 100 {
+        9 | 10 | 12..=15 | 26 | 27 | 35 | 36 | 38 | 39 | 42 | 43 | 58 | 59 | 61 | 62 | 64 | 65 => record == 3,
+        75..=77 => true,
+        79 | 80 => record == 0 || record == 2,
+        82 | 83 => record == 0,
+        _ => false,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -166,6 +186,29 @@ mod tests {
 
     fn view(minute: u16, torch: f32) -> WorldView {
         WorldView { minute, torch, pose: Pose { eye: [0.0, 1.6, 0.0], ..Pose::default() }, ..WorldView::default() }
+    }
+
+    #[test]
+    fn windows_are_the_records_dfus_table_names() {
+        // Pinned from a Node run of climateSwaps.js isExteriorWindow.
+        let cases = [
+            ((9, 3), true),
+            ((9, 2), false),
+            ((309, 3), true),
+            ((376, 0), false),
+            ((210, 3), false),
+            ((175, 1), true),
+            ((180, 2), true),
+            ((180, 1), false),
+            ((183, 0), true),
+            ((36, 2), true),
+            ((136, 2), false),
+            ((171, 2), true),
+            ((71, 2), false),
+        ];
+        for ((a, r), want) in cases {
+            assert_eq!(is_exterior_window(a, r), want, "{a} {r}");
+        }
     }
 
     #[test]
