@@ -10,5 +10,6 @@ pub mod flow;
 pub mod gambit;
 pub mod listpicker;
 pub mod shortcuts;
+pub mod shots;
 pub mod spellmaker;
 pub mod tavern;

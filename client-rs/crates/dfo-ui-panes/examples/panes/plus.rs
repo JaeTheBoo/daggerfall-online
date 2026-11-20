@@ -22,6 +22,9 @@ pub fn shots(ctx: &mut Ctx) -> R {
         ArenaWindow::default().sheet(&v, &m, &ArenaWords::default()).draw(&ctx.kit, &ctx.fonts, &mut q);
         ctx.save("arena", &q)?;
     }
+    if ctx.wants("shots") {
+        shots_pane(ctx)?;
+    }
     if ctx.wants("deckplan") {
         deckplan(ctx)?;
     }
@@ -148,4 +151,56 @@ fn deckplan(ctx: &mut Ctx) -> R {
     let mut q = Quads::new();
     win.sheet(&v, Some(tex), &view, "Sea Wren", &words).draw(&ctx.kit, &ctx.fonts, &mut q);
     ctx.save("deckplan", &q)
+}
+
+/// The same gallery as conformance/shots/uib/panes-shots.js: three painted pictures, the oldest off the loading screens.
+fn shots_pane(ctx: &mut Ctx) -> R {
+    use dfo_ui::image::UiImage;
+    use dfo_ui_enhanced::kit::Rect;
+    use dfo_ui_panes::shots::*;
+    let pics = [
+        (3u64, "Daggerfall", 14, 0x3a6ea5u32, 0x4f7a3au32, true),
+        (2, "Wayrest", 12, 0xc77d3a, 0x6b5a3a, true),
+        (1, "", 3, 0x202840, 0x30303a, false),
+    ];
+    let mut texes = Vec::new();
+    for (id, _, _, sky, ground, _) in pics {
+        let mut rgba = Vec::with_capacity(320 * 180 * 4);
+        for y in 0..180 {
+            let c = if y < 120 { sky } else { ground };
+            for _ in 0..320 {
+                rgba.extend_from_slice(&[(c >> 16) as u8, (c >> 8) as u8, c as u8, 255]);
+            }
+        }
+        texes.push((id, ctx.upload(&UiImage { width: 320, height: 180, rgba })));
+    }
+    let d = ShotsData {
+        shots: pics
+            .iter()
+            .map(|&(id, place, day, _, _, loading)| Shot {
+                id,
+                place: place.into(),
+                day: (day, 10, 2026),
+                w: 320,
+                h: 180,
+                loading,
+            })
+            .collect(),
+        max: 120,
+        key: Some("F8".into()),
+        loading: LoadingWords::Off,
+        loading_path: "Settings \u{203a} Interface \u{203a} Starting up & loading".into(),
+        download: true,
+        said: None,
+    };
+    let pic = |id: u64| texes.iter().find(|t| t.0 == id).map(|t| (t.1, 320.0, 180.0));
+    let v = ctx.view();
+    let mut q = Quads::new();
+    let mut page = dfo_ui_enhanced::sheet::Sheet::<()>::new();
+    page.fill(v.screen(), dfo_ui_enhanced::tones::c("#0e1013")); // the page behind the menu's pane
+    page.draw(&ctx.kit, &ctx.fonts, &mut q);
+    ShotsPane::default()
+        .sheet(&v, Rect::new(30.0, 24.0, 720.0, 560.0), &d, &pic, &pic)
+        .draw(&ctx.kit, &ctx.fonts, &mut q);
+    ctx.save("shots", &q)
 }
