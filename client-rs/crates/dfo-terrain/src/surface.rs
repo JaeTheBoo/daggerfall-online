@@ -11,14 +11,19 @@ pub const TERRAIN_SKIRT_DEPTH: f64 = 40.0;
 
 /// V8's Math.hypot (max-scaled, Kahan-summed), so a normal rounds as the JS's does.
 fn hypot3(a: f64, b: f64, c: f64) -> f64 {
-    let v = [a.abs(), b.abs(), c.abs()];
-    let max = v.iter().cloned().fold(0.0, f64::max);
+    hypot(&[a, b, c])
+}
+
+/// V8's Math.hypot over any count of arguments (a zero argument is a step of its own, so the count matters).
+pub(crate) fn hypot(args: &[f64]) -> f64 {
+    // no Vec: the grid's normals call this per vertex
+    let max = args.iter().map(|a| a.abs()).fold(0.0, f64::max);
     if max == 0.0 {
         return 0.0;
     }
     let (mut sum, mut comp) = (0.0f64, 0.0f64);
-    for x in v {
-        let n = x / max;
+    for x in args {
+        let n = x.abs() / max;
         let summand = n * n - comp;
         let pre = sum + summand;
         comp = (pre - sum) - summand;

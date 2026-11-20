@@ -12,9 +12,9 @@ const GLOBAL_SCALE: f64 = 0.025;
 /// One map pixel's side in metres: WorldMapTerrainDim (32768) x GLOBAL_SCALE.
 pub const TERRAIN_SIZE: f64 = 32768.0 * GLOBAL_SCALE;
 const MAX_MAP_PIXEL_Y: i32 = 500;
-const BASE_HEIGHT_SCALE: f64 = 8.0;
-const NOISE_MAP_SCALE: f64 = 4.0;
-const EXTRA_NOISE_SCALE: f64 = 10.0;
+pub(crate) const BASE_HEIGHT_SCALE: f64 = 8.0;
+pub(crate) const NOISE_MAP_SCALE: f64 = 4.0;
+pub(crate) const EXTRA_NOISE_SCALE: f64 = 10.0;
 /// C#'s float `3.4f * 8`, as the JS's Math.fround keeps it.
 pub const SCALED_OCEAN_ELEVATION: f64 = (3.4f32 * 8.0) as f64;
 pub const SCALED_BEACH_ELEVATION: f64 = (5.0f32 * 8.0) as f64;
@@ -102,7 +102,7 @@ pub(crate) fn octave_noise(
 }
 
 /// TerrainHelper.CubicInterpolator.
-fn cubic(v0: f64, v1: f64, v2: f64, v3: f64, frac: f64) -> f64 {
+pub(crate) fn cubic(v0: f64, v1: f64, v2: f64, v3: f64, frac: f64) -> f64 {
     let a = (v3 - v2) - (v0 - v1);
     let b = (v0 - v1) - a;
     let c = v2 - v0;
