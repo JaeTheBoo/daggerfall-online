@@ -34,6 +34,7 @@ pub mod compass_words;
 pub mod concealment;
 pub mod container_preview;
 pub mod containers;
+pub mod cook_items;
 pub mod counter_service_ask;
 pub mod court_rules;
 
