@@ -22,6 +22,10 @@ dfo-js = { path = "../dfo-js" }
 dfo-motor = { path = "../dfo-motor" }
 # the spoils book's shape and kill rows, the site terms, the craft lists (net/realm)
 dfo-rulesc = { path = "../dfo-rulesc" }
+# a kept piece's rows (enchanting.js keptEnchantments, as the points it counts)
+dfo-magic = { path = "../dfo-magic" }
+# the bound soul's gem taken from the pack (mysticism.js removeFilledTrap)
+dfo-sysa = { path = "../dfo-sysa" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]

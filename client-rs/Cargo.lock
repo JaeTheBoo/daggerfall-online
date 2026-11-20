@@ -926,9 +926,11 @@ dependencies = [
  "dfo-events",
  "dfo-items",
  "dfo-js",
+ "dfo-magic",
  "dfo-motor",
  "dfo-netrest",
  "dfo-rulesc",
+ "dfo-sysa",
  "dfo-travel",
  "serde_json",
 ]
