@@ -11,7 +11,7 @@ use dfo_render::{wgpu, Gpu};
 use dfo_scene::build::read_arena2;
 use dfo_ui::gpu::UiRenderer;
 use dfo_ui::hud::{draw_hud, HudArt, HudState, HudText};
-use dfo_ui::native::native_metrics;
+use dfo_ui::native::{native_metrics, Metrics};
 use dfo_ui::quest::{draw_quest_tracker_at, tracker_top, Notices, TrackerFrame};
 use dfo_ui::text::{build_font_atlas, Font};
 use dfo_ui::Quads;
@@ -58,9 +58,12 @@ pub struct HudLayer {
     next: u64,
 }
 
-/// The herald's band sits this far (virtual pixels) under the tracker card.
-// shortcut: a guessed gap, not measured against the JS's card; measure enhancedHud's layout to match it.
+/// The herald's band never rises closer than this (virtual pixels) under the tracker card.
 const HERALD_GAP: f64 = 4.0;
+/// The native picture's height (virtual pixels): the herald's stack stands at its middle.
+const NATIVE_H: f64 = 200.0;
+/// The herald's bands' right edge in Notices::draw's native frame.
+const HERALD_RIGHT: f64 = 260.0;
 /// The level notices' column ends here (virtual pixels), above the quickslots, and grows upward.
 const LEVEL_BOTTOM: f64 = 150.0;
 
@@ -127,7 +130,12 @@ impl HudLayer {
         let tracker = self.tracker.as_ref().filter(|_| bars);
         let bottom = draw_quest_tracker_at(&mut quads, tracker, w, h, &self.font, top).unwrap_or(2.0);
         let m = native_metrics(w, h);
-        self.herald.draw(&mut quads, m, &self.font, bottom + HERALD_GAP);
+        // The herald's toasts stand in the enhanced notice stack: at the picture's right edge, centred down it
+        // (.notice-stack's `right: 0; top: 50%; translateY(-50%)`), clear of the HUD's words under the compass.
+        // Notices::draw lays its bands from native x 60 to 260: the metrics' origin moves that edge to the window's.
+        let tall: f64 = self.herald.rows.iter().map(|r| r.lines.len() as f64 * 9.0 + 5.0).sum::<f64>() - 2.0;
+        let edge = Metrics { ox: w - HERALD_RIGHT * m.s, ..m };
+        self.herald.draw(&mut quads, edge, &self.font, ((NATIVE_H - tall) / 2.0).max(bottom + HERALD_GAP));
         let tall: f64 = self.level.rows.iter().map(|r| r.lines.len() as f64 * 9.0 + 5.0).sum();
         self.level.draw(&mut quads, m, &self.font, LEVEL_BOTTOM - tall);
         self.ui.draw(gpu, target, width, height, &quads, None);

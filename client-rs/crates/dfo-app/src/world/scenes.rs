@@ -5,23 +5,27 @@ use std::path::Path;
 
 use dfo_hosts::events::eg_look_draw::{eg_to_dungeon, Lamp};
 use dfo_hosts::events::starfall::{SkyPhase, StarInSky};
+use dfo_hosts::windfall_model::DebugMode;
 use dfo_intent::{Place, Pose};
 use dfo_render::TexKey;
-use dfo_scene::build::SceneTexture;
 use dfo_scene::build::{load_models, EYE_HEIGHT};
 use dfo_scene::elite::atmos::eg_atmos_of;
 use dfo_scene::elite::band_archive;
+use dfo_scene::elite::band_art::eg_band_art;
 use dfo_scene::elite::floors::{eg_floor_models, FloorSpec};
 use dfo_scene::elite::ground::HallSpec;
 use dfo_scene::elite::ruin::hall::{build_ruin_part, HallIn};
 use dfo_scene::elite::ruin::spec::Spec;
-use dfo_scene::sd::realm_art::realm_art;
+use dfo_scene::rdb::Light;
+use dfo_travel::clock::{date_to_classic_minutes, GameDate};
 use serde_json::{json, Value};
 
 use super::frame::{EliteCircle, FoeTells, Rocket, WorldScene};
+use super::sections;
 use super::telegraph::GateFloor;
 use super::wind::WindDay;
 use crate::places::{Kind, Loaded};
+use crate::world::TextureData;
 
 /// The names `--scene` takes.
 pub const NAMES: [&str; 5] = ["town", "dungeon", "sea", "elite", "wilds"];
@@ -30,6 +34,9 @@ pub const NAMES: [&str; 5] = ["town", "dungeon", "sea", "elite", "wilds"];
 // BAY-OWN: both pixels are the Bay's own sample spots for the offline viewer, not a bound on the world.
 const SEA_PIXEL: (i32, i32) = (360, 310);
 const WILDS_PIXEL: (i32, i32) = (300, 150);
+
+/// The sea scene's boat: the mod's hull number (0 the dinghy).
+const HULL: i64 = 2;
 
 /// The place a scene stands in (None: the staged Elite Gate hall, which no place of the world names) and whether an
 /// exterior stands on its pixel's ground.
@@ -80,21 +87,24 @@ pub fn stage(name: &str, eye: [f64; 3], now_ms: f64) -> WorldScene {
                 held: false,
             });
             s.gate = Some(sample_gate([eye[0], eye[1] - EYE_HEIGHT, eye[2] + 8.0]));
+            sections::stage_town(&mut s.sections, eye);
         }
         "wilds" => {
             // the show's first frenzy, 80 s into its cycle
             s.rocket = Some(Rocket { at_ms: now_ms - 80_000.0, anchor: [eye[0], eye[2]] });
             s.bolt_test = 120.0;
-            // a windy autumn day in the temperate woods: Windfall's leaves blow east
-            let day = WindDay {
+            // an autumn day in the temperate woods, the mod's test mode set windy (`windfall windy`) and a gust asked
+            // (`windfall gust`): the leaves blow
+            let fall = GameDate { year: 405.0, month: 9.0, day: 12.0, hour: 14.0, minute: 0.0, second: 0.0 };
+            s.wind = Some(WindDay {
                 climate: 227,
-                season: 0,
                 nature_archive: 302,
-                windy_day: true,
-                gust: 0.8,
-                direction: [1.0, 0.0],
-            };
-            s.wind = Some(day);
+                map_pixel: WILDS_PIXEL,
+                minutes: date_to_classic_minutes(&fall),
+                mode: DebugMode::Windy,
+                gust_test: true,
+            });
+            sections::stage_wilds(&mut s.sections, eye);
         }
         "sea" => {
             s.bolt_test = 200.0;
@@ -106,6 +116,10 @@ pub fn stage(name: &str, eye: [f64; 3], now_ms: f64) -> WorldScene {
                 FoeTells { elite: true, ..foe(2) },
                 FoeTells { glint: Some([1.0, 0.4, 0.1, 0.8]), ..foe(3) },
             ];
+            sections::stage_sea(&mut s.sections, eye);
+            // one of the mod's hulls, broadside on, 70 m ahead and right of the foes, at the feet's height
+            let at = [eye[0] - 20.0, eye[1] - EYE_HEIGHT, eye[2] + 70.0];
+            s.boats = vec![super::boats::SeaBoat { hull: HULL, variant: 0, at, yaw: std::f64::consts::FRAC_PI_2 }];
         }
         "elite" => s.elite = Some(sample_circle()),
         _ => {}
@@ -113,7 +127,8 @@ pub fn stage(name: &str, eye: [f64; 3], now_ms: f64) -> WorldScene {
     s
 }
 
-/// One court of the Gate about `centre`, a fire blow's disc wound up on it, three metres across its middle.
+/// The Gate's first court with its frame at `centre` (the town has no arena: the frame stands before the eye), a
+/// fire blow's disc wound up on it, three metres across its middle.
 fn sample_gate(centre: [f64; 3]) -> GateFloor {
     use dfo_hosts::events::gate_telegraph::{pool, TelegraphShape};
     let disc = TelegraphShape {
@@ -142,7 +157,7 @@ fn sample_gate(centre: [f64; 3]) -> GateFloor {
         span: 1.0,
         after: -1.0,
     };
-    GateFloor { centre, courts: vec![[0.0, 0.0]], r: 12.0, shapes: vec![disc] }
+    GateFloor { centre, ..GateFloor::arena(vec![disc]) }
 }
 
 /// A blow lands on every staged foe with a health (the relay's next health row): its hit flash starts.
@@ -175,7 +190,8 @@ fn sample_hall() -> Value {
 /// The circle `--scene elite` stands in.
 pub fn sample_circle() -> EliteCircle {
     let hall = sample_hall();
-    let lamp = |x: f64, z: f64| Lamp { at: eg_to_dungeon(&hall, x, 3.0, z), color: [1.0, 0.7, 0.4] };
+    // EG_LAMP (egHall.js): a lamp 2.6 m over the floor in its warm colour
+    let lamp = |x: f64, z: f64| Lamp { at: eg_to_dungeon(&hall, x, 2.6, z), color: [1.0, 0.78, 0.42] };
     let lamps = vec![lamp(-10.0, 4.0), lamp(10.0, 4.0)];
     EliteCircle { seed: 7, c: 1.0, geo: 0, specs: vec![hall], lamps }
 }
@@ -202,18 +218,22 @@ pub fn elite_hall(arena2: &Path) -> Result<Loaded, String> {
         models.extend(eg_floor_models(&ground, &floors, 0));
     }
     let atmos = eg_atmos_of(0);
-    let mut built = load_models(arena2, models, elite_entry().eye, 0.0, vec![], atmos.tri_equator.map(|v| v as f32))?;
-    // shortcut: the band's dress wears the realm's own pictures, not egBandArt's recoloured ones (not ported yet);
-    // records only the band art draws (the kit's 60..81) stay missing until egBandArt is ported.
+    // The circle's lamps are the hall's own lights (egHall.js egLightsWith), EG_LAMP's range.
+    let lights =
+        (circle.lamps.iter()).map(|l| Light { pos: l.at, range: 14.0, color: l.color.map(|c| c as f32) }).collect();
+    let built = load_models(arena2, models, elite_entry().eye, 0.0, lights, atmos.tri_equator.map(|v| v as f32))?;
+    let mut loaded = Loaded::from_built(built, Kind::Dungeon);
+    // The band's dress (egBandArt.js) under its own archive, each picture with its own light.
     let archive = band_archive(0) as u16;
-    for (rec, art) in realm_art() {
+    for (rec, art) in eg_band_art(0) {
         let key = TexKey::new(archive, rec as u16, 0);
-        if !built.textures.iter().any(|t| t.key == key) {
-            let (width, height) = (art.albedo.width as u32, art.albedo.height as u32);
-            built.textures.push(SceneTexture { key, width, height, rgba: art.albedo.colors });
-        }
+        loaded.textures.retain(|t| t.key != key);
+        let (width, height) = (art.albedo.width as u32, art.albedo.height as u32);
+        let mut t = TextureData::plain(key, width, height, art.albedo.colors);
+        t.glow = Some(art.emission.colors);
+        loaded.textures.push(t);
     }
-    Ok(Loaded::from_built(built, Kind::Dungeon))
+    Ok(loaded)
 }
 
 #[cfg(test)]

@@ -155,6 +155,48 @@ pub fn wall_collider_indices(indices: &[u32], floor_grid_index_count: usize) -> 
     (!out.is_empty()).then_some(out)
 }
 
+/// The seafloor's TEXTURE record, its strength and its colours by the biome's climate (world/deepWater/deepWaterLook.js
+/// seafloorTexture, seafloorTextureStrength, seafloorPalette, seafloorAmbientBoost). `ground_archive` is the climate's
+/// own ground (MapsFile.GetWorldClimateSettings), `snowy` whether it wears snow.
+pub fn seafloor_texture(climate: i32, ground_archive: i32, snowy: bool) -> (i32, i32) {
+    match climate {
+        // UsesDfuGroundTexture: the ocean and the swamp take DFU's own ground
+        223 | 228 => (ground_archive + snowy as i32, 1),
+        227 | 229 => (402, 28),
+        226 | 230 => (102, 3),
+        224 | 225 => (2, 10),
+        232 => (302, 3),
+        231 => (302, 25),
+        _ => (ground_archive, 1),
+    }
+}
+
+pub fn seafloor_texture_strength(climate: i32) -> f64 {
+    match climate {
+        228 => 0.9,
+        223 => 0.25,
+        _ => 0.45,
+    }
+}
+
+/// ApplyBiomePalette (sand, mid, deep, swamp), or the Seafloor shader's own defaults, which the ocean keeps.
+pub fn seafloor_palette(climate: i32) -> [[f32; 3]; 4] {
+    match climate {
+        223 => [[0.74, 0.66, 0.49], [0.41, 0.38, 0.31], [0.18, 0.18, 0.2], [0.3, 0.27, 0.18]],
+        227 | 229 => [[0.52, 0.67, 0.49], [0.24, 0.42, 0.32], [0.08, 0.2, 0.2], [0.16, 0.32, 0.22]],
+        228 => [[0.38, 0.36, 0.21], [0.23, 0.25, 0.15], [0.08, 0.12, 0.09], [0.18, 0.17, 0.09]],
+        226 | 230 => [[0.58, 0.63, 0.61], [0.34, 0.43, 0.47], [0.12, 0.18, 0.24], [0.24, 0.3, 0.32]],
+        224 | 225 => [[0.78, 0.65, 0.42], [0.5, 0.39, 0.22], [0.23, 0.18, 0.13], [0.45, 0.34, 0.18]],
+        231 | 232 => [[0.58, 0.62, 0.45], [0.33, 0.39, 0.28], [0.13, 0.18, 0.15], [0.24, 0.3, 0.19]],
+        _ => [[0.3, 0.42, 0.43], [0.16, 0.23, 0.26], [0.06, 0.08, 0.11], [0.12, 0.18, 0.16]],
+    }
+}
+
+/// UpdateLighting: the floor's ambient boost by the daylight (0..1).
+pub fn seafloor_ambient_boost(daylight: f64) -> f64 {
+    lerp(0.72, 1.0, daylight)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -187,6 +229,17 @@ mod tests {
             fog_presentation([40.0, -0.5, 0.0], [40.0, -1.0, 0.0], false, false, 0.0, |_| true, &col),
             (false, 0.0)
         );
+    }
+
+    #[test]
+    fn the_floor_look_by_climate() {
+        assert_eq!(seafloor_texture(223, 402, true), (403, 1));
+        assert_eq!(seafloor_texture(231, 2, false), (302, 25));
+        assert_eq!(seafloor_texture(240, 2, false), (2, 1));
+        assert_eq!(seafloor_texture_strength(228), 0.9);
+        assert_eq!(seafloor_palette(223)[0], [0.74, 0.66, 0.49]);
+        assert_eq!(seafloor_palette(229), seafloor_palette(227));
+        assert!((seafloor_ambient_boost(0.5) - 0.86).abs() < 1e-12);
     }
 
     #[test]

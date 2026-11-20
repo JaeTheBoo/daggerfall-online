@@ -550,6 +550,7 @@ dependencies = [
 name = "dfo-app"
 version = "0.1.0"
 dependencies = [
+ "dfo-actors",
  "dfo-arena",
  "dfo-assets",
  "dfo-audio",

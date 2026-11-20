@@ -1,20 +1,196 @@
-//! Deep Waters on this screen (scenes/deepWatersHost.js frame and draws): the pass's frame from the camera, the
-//! world's fog and the sea, the distance fog over the sky, and the look under the sea while the eye is under it. The
-//! pass binds its own group 0, so each of its draws comes last in its stage (the renderer binds the frame's after).
+//! Deep Waters on this screen (scenes/deepWatersHost.js and world.js's DW-C draws): each Bay pixel's bake as the
+//! ground builds it (deepWatersPixel.js buildDeepWatersPixel: the floor, the surface and the cap that hides or clips
+//! the pixel's own ground), its floor and surface on the GPU, the pass's frame from the camera, the world's fog and the
+//! sea, the floors after the ground, the distance fog over the sky, the underside while the eye is under the sea and
+//! the look under it. The pass binds its own group 0, so each of its draws comes last in its stage (the renderer binds
+//! the frame's after).
 
-use dfo_render::deep_waters::{DeepFrame, DeepWatersPass, UnderLook};
+use std::collections::HashMap;
+use std::path::Path;
+use std::sync::OnceLock;
+
+use dfo_assets::baseimage::get_color32_default;
+use dfo_assets::maps::{world_climate_settings, MapsFile};
+use dfo_assets::palette::DfPalette;
+use dfo_assets::texture::{tex_name, TextureFile};
+use dfo_hosts::sea::deep::{seafloor_ambient_boost, seafloor_palette, seafloor_texture, seafloor_texture_strength};
+use dfo_hosts::sea::deep_host::DeepBuild;
+use dfo_render::deep_waters::{surface_scroll_at, UnderLook};
+use dfo_render::deep_waters::{DeepFrame, DeepMesh, DeepPixelGpu, DeepTexture, DeepWatersPass, FloorDraw, Palette};
 use dfo_render::{wgpu, Camera, Fog, Gpu, Lighting};
+use dfo_scene::build::read_arena2;
+use dfo_terrain::continent::GroundWoods;
+use dfo_terrain::deepwaters::bake::{build_global, DeepWatersBake, GlobalBake};
+use dfo_terrain::deepwaters::cache::{cached_global, fnv1a};
+use dfo_terrain::deepwaters::cap::cap_decision;
+use dfo_terrain::deepwaters::surface::{build_surface_mesh, should_have_surface, SurfaceInput};
+use dfo_terrain::deepwaters::tile::DeepWaterTileData;
+use dfo_terrain::seafloor::{build_floor_mesh, compute_hole_mask, dw_ocean_local_y, DW_TERRAIN_HEIGHT};
 use dfo_terrain::underwater::look::{underwater_look_uniforms, LookFrame};
+use dfo_terrain::{in_bay, PixelTerrain};
+
+/// SURFACE_TEXTURE: the sea's surface wears TEXTURE.302's first record.
+const SURFACE_TEXTURE: (i32, i32) = (302, 0);
+
+/// The Bay's sea mask, built (or read from the cache) once a run.
+static GLOBAL: OnceLock<GlobalBake> = OnceLock::new();
+
+/// buildDeepWatersPixel over a pixel the ground just built: None off the Bay (the bake's frame is the Bay's) or where
+/// the pixel has no sea. The surface is always asked (the mod's spawnSurfaces default).
+// shortcut: the bake takes no location rects (DFU's town rects in the global mask) and the floor no neighbours'
+// heights (nearbyLocalYReader); pass both once the stream holds its neighbours' samples.
+pub fn bake_pixel(
+    ground: &GroundWoods,
+    woods_bytes: &[u8],
+    maps: &MapsFile,
+    (px, py): (i32, i32),
+    t: &PixelTerrain,
+) -> Option<DeepBuild> {
+    // BAY-OWN: DeepWatersBake's frame is WOODS.WLD's own grid (the Eltheric and continent bakes are not ported)
+    if !in_bay(px, py) {
+        return None;
+    }
+    let woods = ground.bay;
+    let global = GLOBAL.get_or_init(|| cached_global(fnv1a(woods_bytes), 0, || build_global(woods, &|_, _| None)));
+    let bake = DeepWatersBake::new(woods, global.clone(), Box::new(|_, _| None));
+    let climate_at = |x: i32, y: i32| ground.climate(maps, x, y);
+    let climate_at: &dyn Fn(i32, i32) -> i32 = &climate_at;
+    let tile =
+        DeepWaterTileData::new((px, py), &t.samples, &t.tilemap, climate_at(px, py), Some(climate_at), Some(&bake));
+    let m = tile.map_data();
+    let mut out = DeepBuild {
+        ocean: tile.is_ocean_connected,
+        fallback: tile.uses_local_water_fallback,
+        biome_climate_index: tile.biome_climate_index,
+        ..DeepBuild::default()
+    };
+    if tile.is_ocean_connected && tile.has_distance_field() {
+        if let Some((holes, true)) = compute_hole_mask(&m, &tile) {
+            let ocean = dw_ocean_local_y();
+            out.floor = Some(build_floor_mesh(&m, &tile, Some(&holes), ocean, DW_TERRAIN_HEIGHT, None, None));
+            out.holes = Some(holes);
+            let cap = cap_decision(px, py, &m, &t.tilemap_bytes, Some(&bake));
+            (out.cap_hide, out.cap_tilemap) = (cap.hide, cap.tilemap);
+        }
+    }
+    if should_have_surface(px, py, &m, Some(&bake)) {
+        out.surface = build_surface_mesh(&SurfaceInput {
+            map_pixel: (px, py),
+            map_data: m,
+            tilemap_bytes: Some(&t.tilemap_bytes),
+            tile: Some(&tile),
+            bake: Some(&bake),
+        });
+    }
+    (out.floor.is_some() || out.surface.is_some()).then_some(out)
+}
+
+/// A built pixel's bake as the ground hands it: its key, its corner in the scene and the bake.
+pub type DeepEntry<'a> = ((i32, i32), [f32; 2], &'a DeepBuild);
+
+/// One pixel's GPU half and how its floor is drawn.
+struct Standing {
+    gpu: DeepPixelGpu,
+    corner: [f32; 2],
+    texture: Option<(i32, i32)>,
+    strength: f32,
+    palette: Palette,
+}
 
 pub struct Deep {
+    /// The pass's draws make their small uniform buffers as they record, so the frame's handles are kept here.
+    gpu: Gpu,
     pass: DeepWatersPass,
     under: bool,
     fog: bool,
+    arena2: Option<std::path::PathBuf>,
+    palette: Option<DfPalette>,
+    pixels: HashMap<(i32, i32), Standing>,
+    textures: HashMap<(i32, i32), Option<DeepTexture>>,
+    surface_texture: bool,
+    boost: f32,
+}
+
+/// A TEXTURE record as the mod reads it (GetTexture2D), RGBA; None when the archive will not load.
+fn record_rgba(arena2: &Path, palette: &DfPalette, (archive, record): (i32, i32)) -> Option<(u32, u32, Vec<u8>)> {
+    let name = tex_name(archive as u32);
+    let bytes = read_arena2(arena2, &name).ok()?;
+    let tex = TextureFile::load(&bytes, &name, Some(palette.clone())).ok()?;
+    let bmp = tex.bitmap(record, 0).ok()??;
+    let c = get_color32_default(&bmp, palette).ok()?;
+    Some((c.width as u32, c.height as u32, c.colors))
 }
 
 impl Deep {
     pub fn new(gpu: &Gpu, format: wgpu::TextureFormat) -> Deep {
-        Deep { pass: DeepWatersPass::new(gpu, format), under: false, fog: false }
+        let arena2 = dfo_assets::arena2_path();
+        let palette = arena2
+            .as_ref()
+            .and_then(|a| DfPalette::from_file(&read_arena2(a, "ART_PAL.COL").ok()?, "ART_PAL.COL").ok());
+        let handles = Gpu {
+            instance: gpu.instance.clone(),
+            adapter: gpu.adapter.clone(),
+            device: gpu.device.clone(),
+            queue: gpu.queue.clone(),
+        };
+        Deep {
+            gpu: handles,
+            pass: DeepWatersPass::new(gpu, format),
+            under: false,
+            fog: false,
+            arena2,
+            palette,
+            pixels: HashMap::new(),
+            textures: HashMap::new(),
+            surface_texture: false,
+            boost: 1.0,
+        }
+    }
+
+    fn texture(&mut self, key: (i32, i32)) -> Option<&DeepTexture> {
+        if !self.textures.contains_key(&key) {
+            let rgba = self.arena2.as_ref().zip(self.palette.as_ref()).and_then(|(a, p)| record_rgba(a, p, key));
+            let t = rgba.map(|(w, h, c)| self.pass.texture(&self.gpu, w, h, &c));
+            self.textures.insert(key, t);
+        }
+        self.textures.get(&key)?.as_ref()
+    }
+
+    /// The ground's baked pixels: a new one goes up (its floor's look by its biome), one gone is let go.
+    pub fn stand(&mut self, built: &[DeepEntry]) {
+        self.pixels.retain(|k, s| built.iter().any(|(b, c, _)| b == k && *c == s.corner));
+        for &(key, corner, b) in built {
+            if self.pixels.contains_key(&key) {
+                continue;
+            }
+            let floor = b.floor.as_ref().map(|f| DeepMesh {
+                positions: &f.positions,
+                colors: Some(&f.colors),
+                uvs: &f.uvs,
+                indices: &f.indices,
+            });
+            let surface = b.surface.as_ref().map(|s| DeepMesh {
+                positions: &s.positions,
+                colors: None,
+                uvs: &s.uvs,
+                indices: &s.indices,
+            });
+            let gpu = self.pass.create(&self.gpu, floor.as_ref(), surface.as_ref());
+            let climate = b.biome_climate_index;
+            // shortcut: the floor wears its summer ground (no season reaches the frame), never the snow's archive.
+            let ground = world_climate_settings(climate).ground_archive;
+            let texture = seafloor_texture(climate, ground, false);
+            let has = self.texture(texture).is_some();
+            let [sand, mid, deep, swamp] = seafloor_palette(climate);
+            let standing = Standing {
+                gpu,
+                corner,
+                texture: has.then_some(texture),
+                strength: seafloor_texture_strength(climate) as f32,
+                palette: Palette { sand, mid, deep, swamp },
+            };
+            self.pixels.insert(key, standing);
+        }
     }
 
     /// One frame: the eye `cam`, the frame's lighting, the sea's top `sea_y` (None: no sea here), the clock.
@@ -52,6 +228,8 @@ impl Deep {
                 seconds: (now_ms / 1000.0) as f32,
             }
         });
+        // UpdateLighting's boost by the daylight (the sun's share of the frame, as the look reads it)
+        self.boost = seafloor_ambient_boost((l.sun_scale as f64).clamp(0.0, 1.0)) as f32;
         let frame = DeepFrame {
             view: cam.view(),
             proj: cam.proj(),
@@ -63,9 +241,54 @@ impl Deep {
             sea_y: sea_y.unwrap_or(0.0),
             underwater: self.under,
             look,
+            lift_y: dw_ocean_local_y() as f32 + dfo_terrain::deepwaters::surface::SURFACE_RENDER_Y_OFFSET as f32,
+            surface_scroll: surface_scroll_at(now_ms / 1000.0),
             ..DeepFrame::default()
         };
-        self.pass.set_frame(gpu, &frame, None);
+        let surface = self.texture(SURFACE_TEXTURE).cloned();
+        self.surface_texture = surface.is_some();
+        self.pass.set_frame(gpu, &frame, surface.as_ref());
+    }
+
+    /// drawFloors: the seafloor, opaque, under the ground's holes.
+    pub fn draw_floors(&self, pass: &mut wgpu::RenderPass<'_>) {
+        let list: Vec<FloorDraw> = (self.pixels.values())
+            .filter(|s| s.gpu.has_floor())
+            .map(|s| {
+                let origin = [s.corner[0], 0.0, s.corner[1]];
+                let mut model = dfo_render::IDENTITY;
+                (model[12], model[14]) = (origin[0], origin[2]);
+                FloorDraw {
+                    pixel: &s.gpu,
+                    model,
+                    origin,
+                    texture: s.texture.and_then(|k| self.textures.get(&k)?.as_ref()),
+                    strength: s.strength,
+                    palette: s.palette,
+                    ambient_boost: self.boost,
+                }
+            })
+            .collect();
+        if !list.is_empty() {
+            self.pass.draw_floors(&self.gpu, pass, &list);
+        }
+    }
+
+    /// drawSurfaces while the eye is under the sea: the underside. From above, the ground's own water sheets are the
+    /// sea's top (world.js draws it with the water program over these sheets, WATER-NEXT 2).
+    pub fn draw_surfaces(&self, pass: &mut wgpu::RenderPass<'_>) {
+        if !self.under || !self.surface_texture {
+            return;
+        }
+        let list: Vec<(&DeepPixelGpu, dfo_render::camera::Mat4)> = (self.pixels.values())
+            .filter(|s| s.gpu.has_surface())
+            .map(|s| {
+                let mut model = dfo_render::IDENTITY;
+                (model[12], model[14]) = (s.corner[0], s.corner[1]);
+                (&s.gpu, model)
+            })
+            .collect();
+        self.pass.draw_surfaces(&self.gpu, pass, &list);
     }
 
     /// drawSkyFog, after the sky.
@@ -80,5 +303,36 @@ impl Deep {
         if self.under {
             self.pass.draw_underwater_look(pass);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use dfo_assets::woods::WoodsFile;
+    use dfo_terrain::continent::Continent;
+
+    #[test]
+    fn an_open_sea_pixel_bakes_its_floor_and_hides_its_ground_and_land_bakes_none() {
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let (Ok(woods_bytes), Ok(m), Ok(c), Ok(p)) = (
+            read_arena2(&a, "WOODS.WLD"),
+            read_arena2(&a, "MAPS.BSA"),
+            read_arena2(&a, "CLIMATE.PAK"),
+            read_arena2(&a, "POLITIC.PAK"),
+        ) else {
+            return;
+        };
+        let (woods, maps) = (WoodsFile::new(&woods_bytes).unwrap(), MapsFile::new(&m, &c, &p).unwrap());
+        let Ok(continent) = Continent::load_default() else { return };
+        let ground = GroundWoods { bay: &woods, continent: &continent };
+        let at = |px, py| dfo_terrain::build_pixel(&ground, px, py).unwrap();
+        // BAY-OWN: the Bay's open sea west of Daggerfall, and wild land inland
+        let sea = bake_pixel(&ground, &woods_bytes, &maps, (360, 310), &at(360, 310)).expect("the sea bakes");
+        assert!(sea.cap_hide && sea.surface.is_some());
+        let floor = sea.floor.unwrap();
+        assert!(floor.positions.chunks(3).all(|v| (v[1] as f64) < dw_ocean_local_y()), "the floor lies under the sea");
+        assert!(bake_pixel(&ground, &woods_bytes, &maps, (300, 150), &at(300, 150)).is_none());
+        assert!(bake_pixel(&ground, &woods_bytes, &maps, (-300, 250), &at(-300, 250)).is_none(), "past the Bay");
     }
 }

@@ -12,7 +12,7 @@
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Receiver, Sender, TryRecvError};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use dfo_assets::baseimage::{get_color32, get_color32_default};
 use dfo_assets::blocks::BlocksFile;
@@ -20,21 +20,27 @@ use dfo_assets::maps::{longitude_latitude_to_map_pixel, world_climate_settings, 
 use dfo_assets::palette::DfPalette;
 use dfo_assets::texture::{tex_name, TextureFile};
 use dfo_assets::woods::WoodsFile;
+use dfo_hosts::sea::deep_host::DeepBuild;
 use dfo_render::lab_grass::{grass_records_of, tile_mean_colour, Tile};
 use dfo_render::{BillboardBatch, MeshData, PuddleMask, SceneData, TexKey, WaterSheet};
 use dfo_scene::build::read_arena2;
 use dfo_scene::own::OwnBake;
 use dfo_terrain::bed::{body_color, pixel_bed, water_sheet};
 use dfo_terrain::continent::{Continent, GroundWoods};
+use dfo_terrain::deepwaters::cap::CLIP_SENTINEL;
 use dfo_terrain::location::{calc_avg_max_height, set_location_tiles_with, tile_origin, LocationRect};
 use dfo_terrain::nature::{layout_nature, walk_ground_at};
+use dfo_terrain::roads::RoadNet;
 use dfo_terrain::sampler::{
     generate_samples, HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT, SCALED_OCEAN_ELEVATION, STREAMING_TERRAIN_SCALE,
 };
 use dfo_terrain::snow::ground::surface_normal_at;
 use dfo_terrain::stream::{Frame, StreamState, TERRAIN_DISTANCE};
 use dfo_terrain::water::{puddle_masks, water_mask_table};
-use dfo_terrain::{build_grid, build_location_pixel, build_pixel, pixel_mesh, HeightSource, TERRAIN_SIZE};
+use dfo_terrain::{
+    build_grid, build_location_pixel, build_pixel, build_pixel_with, pixel_mesh, HeightSource, PixelLocation, RoadJob,
+    TERRAIN_SIZE,
+};
 
 use crate::places::{town_on, Loaded};
 use crate::world::TextureData;
@@ -55,6 +61,8 @@ struct Pixel {
     samples: Vec<f32>,
     normals: Vec<f32>,
     tiles: Vec<u8>,
+    /// Deep Waters' bake of the pixel (its floor and surface), where it has sea.
+    deep: Option<DeepBuild>,
 }
 
 /// A ring neighbour asked of the town builder: its pixel, the scene origin's pixel and its ground archive's water.
@@ -184,11 +192,23 @@ fn corner((x, y): (i32, i32), origin: (i32, i32)) -> [f32; 2] {
     [((x - origin.0) as f64 * TERRAIN_SIZE) as f32, ((origin.1 - y) as f64 * TERRAIN_SIZE) as f32]
 }
 
+/// Basic Roads' net, read once for every pixel built; None (said once) when it will not load.
+fn road_net() -> Option<&'static RoadNet> {
+    static NET: OnceLock<Option<RoadNet>> = OnceLock::new();
+    NET.get_or_init(|| {
+        RoadNet::load(&dfo_terrain::roads::default_dir())
+            .map_err(|e| eprintln!("dfo-app: Basic Roads' net did not load ({e}); no roads are painted"))
+            .ok()
+    })
+    .as_ref()
+}
+
 /// Pixel (x, y)'s ground in the frame of pixel `origin`'s corner: its mesh (its water's bed carved in), its nature
 /// flats and its water sheet (`water`, its ground archive's look, already read). `stamp` flattens a town's rect and
 /// keeps nature off it.
 fn pixel_ground(
     ground: &GroundWoods,
+    woods_bytes: &[u8],
     maps: &MapsFile,
     (x, y): (i32, i32),
     origin: (i32, i32),
@@ -198,15 +218,21 @@ fn pixel_ground(
     let climate = world_climate_settings(ground.climate(maps, x, y));
     let (archive, nature) = (climate.ground_archive as u16, climate.nature_archive as u16);
     let rect = stamp.map(|s| s.1);
-    let t = match stamp {
-        Some((tiles, rect, level)) => build_location_pixel(ground, x, y, tiles.clone(), rect, *level)?,
-        None => build_pixel(ground, x, y)?,
-    };
+    let location =
+        stamp.map(|(tiles, rect, level)| PixelLocation { stamp: tiles.clone(), rect, shape: None, level: *level });
+    // Basic Roads (on by default) paints its roads over the tiles: SmoothRoads on, RiversAndStreams off.
+    let roads = road_net().map(|net| RoadJob { net, water: false, smooth: true });
+    let t = build_pixel_with(ground, x, y, location, roads)?;
     // Water carves its bed into the ground drawn; the sheet lies over the ground as it stood.
     let grid = build_grid(ground, x, y, &t.samples, 1);
     let bed = pixel_bed(ground, x, y, &grid, &t.tilemap_bytes, 1);
     let drawn = bed.as_ref().map_or(&grid, |b| &b.ground);
-    let mut mesh = pixel_mesh(drawn, &t.tilemap_bytes, archive);
+    // Deep Waters' cap: a pure ocean pixel's ground hidden, a coast's clipped water tiles cut (their byte drops out of
+    // every ground record), so the seafloor shows under the sea.
+    let deep = crate::world::deep::bake_pixel(ground, woods_bytes, maps, (x, y), &t);
+    let hidden = deep.as_ref().is_some_and(|d| d.cap_hide).then(|| vec![CLIP_SENTINEL; t.tilemap_bytes.len()]);
+    let cut = hidden.as_ref().or(deep.as_ref().and_then(|d| d.cap_tilemap.as_ref()));
+    let mut mesh = pixel_mesh(drawn, cut.unwrap_or(&t.tilemap_bytes), archive);
     let normals = drawn.normals.clone();
     let o = corner((x, y), origin);
     mesh.model[12] = o[0];
@@ -219,7 +245,7 @@ fn pixel_ground(
     let water = water.and_then(|(body, puddles)| {
         water_sheet(&grid, bed.as_ref(), &t.tilemap_bytes, 1, mesh.model, *body, puddles.clone())
     });
-    Ok(Pixel { mesh, flats, water, archive, normals, tiles: t.tilemap_bytes, samples: t.samples })
+    Ok(Pixel { mesh, flats, water, archive, normals, tiles: t.tilemap_bytes, samples: t.samples, deep })
 }
 
 impl Builder {
@@ -266,12 +292,13 @@ fn ring_town(
     let Some((mut town, loc, own, capital)) = town_on(arena2, blocks, job.pixel.0, job.pixel.1)? else {
         return Ok(None);
     };
+    let woods_bytes = woods;
     let woods = WoodsFile::new(woods).map_err(|e| e.0)?;
     let [m, c, p] = maps;
     let maps = MapsFile::new(m, c, p).map_err(|e| e.0)?;
     let ground = GroundWoods { bay: &woods, continent };
     let stamp = stamp_town(&ground, job.pixel, &loc, blocks, Some(&own), capital, &mut town)?;
-    let px = pixel_ground(&ground, &maps, job.pixel, job.origin, Some(&stamp), job.water.as_ref())?;
+    let px = pixel_ground(&ground, woods_bytes, &maps, job.pixel, job.origin, Some(&stamp), job.water.as_ref())?;
     let o = corner(job.pixel, job.origin);
     town.shift([o[0], 0.0, o[1]]);
     Ok(Some(RingTown { scene: town.scene, textures: town.textures, ground: px }))
@@ -575,7 +602,7 @@ impl Ground {
             }
             let stamp = self.stamp.as_ref().filter(|_| (x, y) == self.town_pixel);
             // One pixel that will not build leaves a hole, not the last ring.
-            match pixel_ground(&ground, &maps, (x, y), self.town_pixel, stamp, self.waters.get(&archive)) {
+            match pixel_ground(&ground, &self.woods, &maps, (x, y), self.town_pixel, stamp, self.waters.get(&archive)) {
                 Ok(px) => {
                     self.pixels.insert((x, y), px);
                 }
@@ -587,6 +614,12 @@ impl Ground {
             .filter(|p| *p != self.town_pixel && self.pixels.contains_key(p) && !self.asked.contains(p))
             .collect();
         Ok((self.scene(), textures))
+    }
+
+    /// Deep Waters' bakes of the pixels held, each with its corner in the scene.
+    pub fn deep_pixels(&self) -> Vec<crate::world::deep::DeepEntry<'_>> {
+        let held = self.pixels.iter();
+        held.filter_map(|(&k, p)| Some((k, corner(k, self.town_pixel), p.deep.as_ref()?))).collect()
     }
 
     /// The water sheets of the pixels held, for the renderer's water pass.

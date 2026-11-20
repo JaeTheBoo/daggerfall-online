@@ -117,6 +117,7 @@ impl Client {
         let art = arena2
             .as_deref()
             .and_then(|a| ScreenArt::load(gpu, format, a).map_err(|e| eprintln!("dfo-app: no screens ({e})")).ok());
+        let roads = crate::junction::load_roads(&crate::junction::default_bag(), arena2.as_deref());
         Client {
             source,
             ground,
@@ -154,7 +155,7 @@ impl Client {
             world: world::frame::WorldFrame::new(format),
             staged: None,
             junction: crate::junction::JunctionHost::new(&crate::junction::default_bag()),
-            roads: crate::junction::load_roads(&crate::junction::default_bag()),
+            roads,
             fx_batches: Vec::new(),
         }
     }
@@ -378,6 +379,9 @@ impl Client {
         self.place_camera();
         self.junction_step(false);
         self.world.step_tells(self.clock_ms);
+        let outside = self.loaded.as_ref().is_some_and(|l| l.ground.is_some());
+        let weather = self.source.view().weather.clone();
+        self.world.step_world(self.clock_ms, self.cam.eye, &weather, outside);
         self.screens.watch(&Ctx::of(&*self.source));
         self.screens.frame(dt, &Ctx::of(&*self.source));
         self.panels_frame(dt);
@@ -422,14 +426,21 @@ impl Client {
         self.sprite_dt += dt;
         let now = self.clock_ms;
         let mobiles = &self.source.view().mobiles;
-        if mobiles.is_empty() && !self.mobiles_drawn {
+        if mobiles.is_empty() && !self.mobiles_drawn && !self.world.scene.sections.has_flats() {
             // Nothing to draw: the clocks owe nothing, so a mobile that comes later starts from its first frame.
             self.sprite_dt = 0.0;
         } else if self.mobiles_rate.due(now, self.mobiles_fresh) {
             let mut up = Vec::new();
             let tells = &self.world.scene.foes;
             let shows = |id: u64| tells.iter().any(|f| f.id == id);
-            let drawn = self.sprites.update(mobiles, self.sprite_dt, self.cam.eye, &mut up, &shows);
+            let mut drawn = self.sprites.update(mobiles, self.sprite_dt, self.cam.eye, &mut up, &shows);
+            // The world's sections' pictures (the siege, the dragon, the fires) ride after the mobiles' batches.
+            if let Some(a) = self.arena2.as_deref() {
+                let land = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+                let ground = |x: f64, z: f64| land.and_then(|g| g.height_at(x, z));
+                let (w, eye) = (&mut self.world, self.cam.eye.map(|v| v as f64));
+                drawn.opaque.extend(w.sections.flats(a, &w.scene.sections, eye, now, self.sprite_dt, &ground, &mut up));
+            }
             upload(&mut self.renderer, gpu, up);
             self.mobiles_drawn = !drawn.opaque.is_empty() || !drawn.spectral.is_empty();
             if self.opaque_drawn || !drawn.opaque.is_empty() {
@@ -481,7 +492,8 @@ impl Client {
         }
         self.screens_up();
         let music = self.source.view().music.clone();
-        self.audio.bus.post_all(self.panels.cues.drain().into_iter().chain(self.screens.cues.drain()));
+        let cues = self.panels.cues.drain().into_iter().chain(self.screens.cues.drain());
+        self.audio.bus.post_all(cues.chain(self.world.take_cues()));
         self.audio.frame(self.cam.eye, self.cam.forward(), music.as_deref(), &sounds);
         Ok(())
     }
@@ -496,6 +508,11 @@ impl Client {
             self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g as &dyn crate::world::frame::GroundQuery);
         self.world.sea = self.sea;
         self.world.frame(gpu, layout, &self.lighting, &self.cam, self.clock_ms, &weather, (width, height), land);
+        if let Err(e) =
+            self.world.step_boats(gpu, &mut self.renderer, self.arena2.as_deref(), &self.cam, self.clock_ms, height)
+        {
+            eprintln!("boats: {e}");
+        }
         for &(i, id) in &self.fx_batches {
             self.renderer.set_batch_fx(gpu, i, self.world.foe_fx.get(&id).copied().unwrap_or_default());
         }
@@ -891,7 +908,8 @@ impl Client {
 
 fn upload(renderer: &mut Renderer, gpu: &Gpu, textures: Vec<TextureData>) {
     for t in textures {
-        renderer.add_texture(gpu, t.key, t.width, t.height, &t.rgba, t.window.as_deref());
+        let emission = t.window.as_deref().or(t.glow.as_deref());
+        renderer.add_texture(gpu, t.key, t.width, t.height, &t.rgba, emission);
         // Unmarked, a window mask would glow white; marked, it wears the window style.
         renderer.set_window_texture(t.key, t.window.is_some());
     }

@@ -1,9 +1,9 @@
 // Port of src/render/renderer.js VS + FS: the textured world mesh program (models, buildings, dungeon blocks).
 // Kept: the sun, moon and trilight ambient terms, the 16 point lights, the indirect light, the emission law
 // ("emission cancels out other lights"), the window style on the glass and the fog. Not ported yet: the cloud
-// shadow, the dissolve, the real windows and window light, the third (automap) light, the automap modes and slice,
+// shadow, the real windows and window light, the third (automap) light, the automap modes and slice,
 // the Deep Waters fog (see SHADERS.md). Alpha is a cutout: a texel under half is dropped.
-struct Draw { model: mat4x4<f32> };   // uModel
+struct Draw { model: mat4x4<f32>, cut: vec4<f32> };   // uModel; cut.x uDissolveCut (the share of fragments cut)
 @group(1) @binding(0) var t_tex: texture_2d<f32>;        // uTex
 @group(1) @binding(1) var t_emission: texture_2d<f32>;   // uEmissionTex (black when the record has none)
 @group(1) @binding(2) var s_tex: sampler;
@@ -28,8 +28,19 @@ fn vs_main(@location(0) a_pos: vec3<f32>, @location(1) a_normal: vec3<f32>, @loc
   return o;
 }
 
+// bayer4 by its bits (orderedDither.js BAYER_GLSL): z = x ^ y; high to low z's low bit, y's low, z's high, y's high.
+fn bayer4(p: vec2<f32>) -> f32 {
+  let x = u32(p.x) & 3u;
+  let y = u32(p.y) & 3u;
+  let z = x ^ y;
+  return f32(((z & 1u) << 3u) | ((y & 1u) << 2u) | (z & 2u) | ((y >> 1u) & 1u)) / 16.0;
+}
+
 @fragment
 fn fs_main(i: VsOut) -> @location(0) vec4<f32> {
+  // dissolveCut (SHIP-FADE): a fading ship's or a dithering occluder's share of its fragments. wgpu's rows run from
+  // the top, GL's from the bottom: the same share is cut, the 4x4 pattern is mirrored.
+  if (draw.cut.x > 0.0 && bayer4(i.pos.xy) + 0.03125 >= 1.0 - draw.cut.x) { discard; }
   let tex = textureSample(t_tex, s_tex, i.uv);
   // A cutout picture's hole (the JS's RW_MAIN_CUTOUT). Every other texture reaches here opaque: a model's record is
   // decoded with no clear index (a wall's mortar is palette index 0), so only a cut picture carries alpha.

@@ -1,18 +1,24 @@
 //! The Gate's telegraphs on its court floors (gateTelegraph.js): the shapes the gate host lays (dfo-hosts
 //! gate_telegraph) drawn by dfo-render's pass over the courts, after the opaque world and before the flats.
 
+use dfo_events::gate::brain::{COURTS, COURT_CENTRE, COURT_R};
 use dfo_hosts::events::gate_telegraph::TelegraphShape;
 use dfo_render::gate_telegraph::{TelegraphDraw, TelegraphFloor, TelegraphPass};
 use dfo_render::{wgpu, Gpu};
 
-/// The gate's floor as the relay would row it (net-feed-fields.md): the court frame's origin in the scene
-/// (COURT_CENTRE), its courts' centres (COURTS) and radius (COURT_R), and the shapes on it now.
+/// The gate's floor as the relay would row it (net-feed-fields.md): the court frame's origin in the scene (the
+/// arena's COURT_CENTRE) and the shapes on it now. The courts' centres and radius are gateBrain's COURTS and COURT_R.
 #[derive(Clone, Debug, PartialEq)]
 pub struct GateFloor {
     pub centre: [f64; 3],
-    pub courts: Vec<[f64; 2]>,
-    pub r: f64,
     pub shapes: Vec<TelegraphShape>,
+}
+
+impl GateFloor {
+    /// The floor in the Gate's arena, its frame at COURT_CENTRE (gateTelegraph.js draw's default).
+    pub fn arena(shapes: Vec<TelegraphShape>) -> GateFloor {
+        GateFloor { centre: COURT_CENTRE, shapes }
+    }
 }
 
 fn draw_of(s: &TelegraphShape) -> TelegraphDraw {
@@ -58,8 +64,8 @@ pub fn set(
 ) -> usize {
     let pass = pass.get_or_insert_with(|| TelegraphPass::new(&gpu.device, format, frame_layout));
     let draws: Vec<TelegraphDraw> = floor.shapes.iter().map(draw_of).collect();
-    let courts: Vec<[f32; 2]> = floor.courts.iter().map(|c| c.map(|v| v as f32)).collect();
-    let tf = TelegraphFloor { centre: floor.centre.map(|v| v as f32), courts: &courts, r: floor.r as f32, ks: None };
+    let courts: Vec<[f32; 2]> = COURTS.iter().map(|c| c.map(|v| v as f32)).collect();
+    let tf = TelegraphFloor { centre: floor.centre.map(|v| v as f32), courts: &courts, r: COURT_R as f32, ks: None };
     // shortcut: no walkways (gateBrain.js walkwayOf) reach the app yet; their strips draw once the relay rows them.
     pass.set(&gpu.device, &draws, &tf, &[], view_h)
 }
