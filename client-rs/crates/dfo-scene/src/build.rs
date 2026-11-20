@@ -203,11 +203,18 @@ impl<'p> Builder<'p> {
     /// The model's arrays (dfMeshToModel over its textures' own sizes), or `None` when ARCH3D has no such model:
     /// nothing stands there, as in the JS.
     fn model(&mut self, id: u32) -> Result<Option<ModelMesh>, String> {
+        // the owner's chest stands for ARCH3D's three and is the coffer's (the model door's custom models first)
+        if let std::collections::hash_map::Entry::Vacant(e) = self.model_cache.entry(id) {
+            if let Some(m) = crate::makers::chest::model(id) {
+                e.insert(Some(m.into_mesh()));
+            }
+        }
         if !self.model_cache.contains_key(&id) {
             let mut arch = Arch3dFile::new(&self.arch).map_err(|e| e.0)?;
             let built = match arch.record_index(id) {
                 Some(i) => {
-                    let mesh = arch.mesh(i).map_err(|e| e.0)?;
+                    let mut mesh = arch.mesh(i).map_err(|e| e.0)?;
+                    crate::seams::patch_seams(id, &mut mesh);
                     let textures = &mut self.textures;
                     Some(model_mesh(&mesh, |a, r| {
                         textures.size(a as u16, r as u16).map_or((1.0, 1.0), |(w, h)| (w as f64, h as f64))

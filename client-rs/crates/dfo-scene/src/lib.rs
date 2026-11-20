@@ -13,6 +13,7 @@
 //! - `skyrim`: `src/world/tamriel/skyrimFlora*.js` (Skyrim's plants);
 //! - `rmb`: `src/world/rmbLayout.js`, `src/world/rmbFlats.js`, `src/world/puddleDry.js` (an RMB town block);
 //! - `mesh`: `src/world/meshReader.js` (an ARCH3D model's arrays);
+//! - `seams`: `src/world/arch3dSeams.js` (the holes in Daggerfall's own stairs and ceilings, closed);
 //! - `climate`: `src/world/climateSwaps.js` and `src/world/dungeon/dungeonTextures.js` (which archive draws);
 //! - `mat`: `src/world/mat4.js` (`trs`, `multiply`);
 //! - `places`, `outline`: `src/scenes/tamrielPlacesHost.js` and what it calls (`src/world/tamrielCapitals.js`,
@@ -26,15 +27,19 @@
 pub mod arena;
 pub mod bridge;
 pub mod build;
+pub mod card_table;
 pub mod cards;
 pub mod climate;
 pub mod doors;
 pub mod dungeon;
 pub mod dungeon_dress;
 pub mod elite;
+pub mod events;
 pub mod fabric_interior;
+pub mod gambit;
 pub mod gate;
 pub mod ghostfence;
+pub mod impostor;
 pub mod interior;
 pub mod interior_glass;
 pub mod jungle;
@@ -52,10 +57,14 @@ pub mod port;
 pub mod rdb;
 pub mod rmb;
 pub mod sd;
+pub mod seams;
 pub mod ships;
+pub mod sign_solid;
 pub mod skyrim;
 pub mod starfall;
 pub mod townstand;
+pub mod wagons;
+pub mod windmill;
 pub mod wod;
 
 pub use build::{

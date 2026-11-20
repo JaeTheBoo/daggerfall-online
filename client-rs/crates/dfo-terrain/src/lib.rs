@@ -18,6 +18,7 @@
 //! past the Bay, World of Daggerfall's smoothing, the forests and the zones' lands, the ecotone, and the fixed town's
 //! flat bed (waterBed.js flatGrid).
 
+pub mod arenaroads;
 pub mod bay;
 pub mod bed;
 pub mod continent;
@@ -25,12 +26,22 @@ pub mod deep;
 pub mod deepwaters;
 pub mod dress;
 pub mod ether;
+pub mod floracover;
+pub mod gateroads;
+pub mod groundedge;
 pub mod jungle;
 pub mod location;
 pub mod massif;
 pub mod mesh;
 pub mod nature;
+pub mod pathdata;
 pub mod ripples;
+pub mod roadband;
+pub mod roadclearance;
+pub mod roadcurves;
+pub mod roadedge;
+pub mod roadgaps;
+pub mod roadland;
 pub mod roads;
 pub mod sampler;
 pub mod seafloor;
