@@ -628,6 +628,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-sea"
+version = "0.1.0"
+dependencies = [
+ "dfo-items",
+ "dfo-motor",
+ "libm",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-sheet"
 version = "0.1.0"
 dependencies = [

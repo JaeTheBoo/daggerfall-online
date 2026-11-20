@@ -47,6 +47,7 @@ export const FNS = {
   atan2: [2, Math.atan2], sq: [1, sq],
   hypot2: [2, (a, b) => Math.hypot(a, b)], hypot3: [3, (a, b, c) => Math.hypot(a, b, c)],
   sqrt: [1, Math.sqrt], min: [2, (a, b) => Math.min(a, b)], max: [2, (a, b) => Math.max(a, b)], floor: [1, Math.floor], ceil: [1, Math.ceil],
+  atan: [1, Math.atan], asin: [1, Math.asin],
 };
 
 const EDGE_HEX = [
