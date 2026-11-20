@@ -12,6 +12,7 @@
 //! The servers decide journeys, fees and gold: the client shows these numbers and sends intents.
 
 pub mod autopilot;
+pub mod air;
 pub mod clock;
 pub mod felt;
 pub mod foraging;
@@ -23,8 +24,15 @@ pub mod needs;
 pub mod rest;
 pub mod route;
 pub mod steer;
+pub mod ow_forecast;
+pub mod snowpack;
 pub mod survival;
 pub mod travel;
+pub mod v8math;
 pub mod wagon;
 pub mod weather;
+pub mod weather_field;
+pub mod weather_front;
+pub mod weather_map;
+pub mod weather_sim;
 pub mod world;

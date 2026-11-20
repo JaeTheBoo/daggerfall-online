@@ -35,6 +35,7 @@ dependencies = [
  "dfo-items",
  "dfo-motor",
  "dfo-sheet",
+ "libm",
  "serde",
  "serde_json",
 ]
