@@ -10,5 +10,6 @@ pub mod ketch;
 pub mod living_world;
 pub mod naval;
 pub mod quest;
+pub mod starfall;
 pub mod super_dungeon;
 pub mod top;
