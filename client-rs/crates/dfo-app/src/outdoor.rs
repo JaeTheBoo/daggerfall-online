@@ -67,6 +67,11 @@ pub struct Look {
 }
 
 impl Outdoor {
+    /// Forget the swim state, as a new place starts above water.
+    pub fn leave_water(&mut self) {
+        self.swim.clear();
+    }
+
     /// The look of `view` under climate `sky_base` at `seconds` of real time, with the town's `lamps` and the camera
     /// at `cam_y` over a sea at `sea` (None: no water about).
     pub fn look(

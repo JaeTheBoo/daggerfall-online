@@ -142,6 +142,8 @@ impl Client {
         upload(&mut self.renderer, gpu, std::mem::take(&mut loaded.textures));
         self.renderer.set_inside(loaded.inside());
         self.sky_shown = None;
+        // A new place starts above water: the last place's swim state must not tint it.
+        self.outdoor.leave_water();
         self.scene = std::mem::take(&mut loaded.scene);
         self.renderer.load_scene(gpu, &self.scene)?;
         // load_scene drops the passes: the new place's water goes up again with it.

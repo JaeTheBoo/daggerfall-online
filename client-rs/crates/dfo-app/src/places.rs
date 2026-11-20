@@ -241,7 +241,9 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
         let built = dfo_scene::build::load_lair(arena2, px, py, *kind as u32, g.climate()?)?;
         return Ok(Loaded::from_built(built, Kind::Dungeon));
     }
-    if let Some((built, loc)) = town_past_the_bay(arena2, px, py)? {
+    // townsPastTheBay is asked only off the Bay, as the JS's _locationToBuild checks !onTheBay first.
+    let past = if in_bay(px, py) { None } else { town_past_the_bay(arena2, px, py)? };
+    if let Some((built, loc)) = past {
         let mut town = Loaded::from_built(built, Kind::Exterior);
         town.sky_base = Some(loc.climate.sky_base);
         if ground {
