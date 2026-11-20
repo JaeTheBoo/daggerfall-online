@@ -233,7 +233,7 @@ impl Panel for Rest {
                 })
             });
         }
-        self.win.draw(q, s, self.art.as_ref(), Some(c.boxes), c.font, c.w, c.h, c.skin.enhanced());
+        self.win.draw(q, s, self.art.as_ref(), Some(c.boxes), c.font, c.w, c.h, c.skin.is_enhanced());
     }
 }
 

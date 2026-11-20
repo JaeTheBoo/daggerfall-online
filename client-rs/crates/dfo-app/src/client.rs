@@ -48,6 +48,8 @@ pub struct Client {
     pub screens: Screens,
     /// The DFO windows and the HUD's layers over the world, and the pad and touch layers.
     pub panels: Panels,
+    /// `--skin`: the skin for this run, over the stored one.
+    pub skin_override: Option<String>,
     /// The pointer's last window point (the wheel turns what is under it).
     pointer_at: (f64, f64),
     /// A screen was up at the last look.
@@ -109,6 +111,7 @@ impl Client {
             input: Input::new(0.0, 0.0),
             screens: Screens::new(art, crate::store::config_dir().as_deref()),
             panels: Panels::default(),
+            skin_override: None,
             screen_up: false,
             pointer_at: (0.0, 0.0),
             shown: None,
@@ -417,7 +420,7 @@ impl Client {
         self.screens.draw(gpu, target, (width, height), &ctx, &self.scene);
         // The DFO windows and the HUD's layers stand over the world and its HUD; a classic window covers them.
         if !self.screens.is_open() {
-            let skin = Skin::of(&self.screens.store);
+            let skin = self.skin();
             if let Some(art) = self.screens.art.as_mut() {
                 self.panels.draw(gpu, target, (width, height), ctx.player, art, skin, true);
             }
@@ -427,7 +430,7 @@ impl Client {
     /// Once a frame: the world's door, the window's clock, the HUD layers' feed, and a classic screen a window asked
     /// for.
     fn panels_frame(&mut self, dt: f64) {
-        let skin = Skin::of(&self.screens.store);
+        let skin = self.skin();
         let player = Ctx::of(&*self.source).player;
         let free = !self.screens.is_open();
         self.panels.watch(player, skin, free);
@@ -439,6 +442,11 @@ impl Client {
         if let Some(s) = self.panels.classic.take() {
             self.screens.open(s, &Ctx::of(&*self.source));
         }
+    }
+
+    /// The skin in force this frame.
+    pub fn skin(&self) -> Skin {
+        crate::panels::skin_of(&self.screens.store, self.skin_override.as_deref())
     }
 
     fn panel_size(&self) -> (u32, u32) {
@@ -455,7 +463,7 @@ impl Client {
     /// The DFO window a set of actions opens while nothing is up.
     fn panel_opener(&self, actions: &[&str]) -> Option<crate::panels::PanelId> {
         let (veil, inside) = self.spot();
-        Panels::opener(actions, Skin::of(&self.screens.store), &self.screens.store, veil, inside)
+        Panels::opener(actions, self.skin(), &self.screens.store, veil, inside)
     }
 
     /// A key for the DFO windows while no classic screen is up: the window up takes it, or it opens one. A window
@@ -466,7 +474,7 @@ impl Client {
         }
         let name = format!("{code:?}");
         let opens = self.panel_opener(&self.screens.bindings.actions(crate::input::Button::Key(code)));
-        let skin = Skin::of(&self.screens.store);
+        let skin = self.skin();
         let player = Ctx::of(&*self.source).player;
         if !self.panels.is_open() {
             return down && !repeat && opens.is_some_and(|id| self.panels.open(id, skin, player));
@@ -488,7 +496,7 @@ impl Client {
             return false;
         }
         let Some(art) = self.screens.art.as_ref() else { return false };
-        let skin = Skin::of(&self.screens.store);
+        let skin = self.skin();
         let ev = ev(self.panels.native(x, y));
         self.panels.input(ev, Ctx::of(&*self.source).player, art, skin)
     }
@@ -545,7 +553,7 @@ impl Client {
             let actions = self.screens.bindings.code_actions(code);
             let panel = self.panel_opener(&actions);
             let screen = crate::screens::OPENERS.iter().find(|(a, _)| actions.contains(a)).map(|(_, s)| *s);
-            let skin = Skin::of(&self.screens.store);
+            let skin = self.skin();
             if panel.is_some_and(|id| self.panels.open(id, skin, Ctx::of(&*self.source).player)) {
                 return;
             }
@@ -560,7 +568,7 @@ impl Client {
 
     /// An action the pad presses by its own door (a share, or an action on no key).
     fn pad_action(&mut self, action: &str) {
-        let skin = Skin::of(&self.screens.store);
+        let skin = self.skin();
         let player = Ctx::of(&*self.source).player;
         if self.screens.is_open() || self.panels.is_open() {
             return;

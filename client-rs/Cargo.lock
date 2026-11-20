@@ -425,6 +425,7 @@ dependencies = [
  "dfo-scene",
  "dfo-terrain",
  "dfo-ui",
+ "dfo-ui-enhanced",
  "dfo-ui-social",
  "dfo-ui-systems",
  "dfo-ui-world",

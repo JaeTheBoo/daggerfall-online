@@ -18,7 +18,7 @@
 //! settings, merchant, repair, hall, trade, guild, vendor, levelup, prompt); a screen the world opens is staged by the
 //! offline viewer first. The DFO windows take their own names (`panels::PanelId::NAMES`: chat, social, notice,
 //! market, professions, heldmap, firmament, poieditor ...) and open over the offline samples; `hud` draws the HUD's
-//! layers over the samples with no window up.
+//! layers over the samples with no window up. `--skin classic|enhanced-plain|enhanced` picks the skin for the run.
 
 mod audio;
 mod bindings;
@@ -74,6 +74,8 @@ struct Args {
     panel: Option<panels::PanelId>,
     /// `--screen hud`: the HUD's layers over the samples.
     hud_layers: bool,
+    /// `--skin classic|enhanced-plain|enhanced`: the skin for this run.
+    skin: Option<String>,
 }
 
 /// The pixel of a place the command line names by `Region/Location`: off the world's grid, so it is found by its
@@ -153,6 +155,10 @@ fn parse(args: &[String]) -> Result<Args, String> {
             return Err(format!("--screen takes one of {}", names.join(", ")));
         }
     }
+    out.skin = value("--skin")?.map(str::to_owned);
+    if let Some(t) = out.skin.as_deref().filter(|t| panels::Skin::parse(t).is_none()) {
+        return Err(format!("--skin takes classic, enhanced-plain or enhanced, not {t}"));
+    }
     out.frames = value("--frames")?.map(|v| v.parse().map_err(|e| format!("--frames: {e}"))).transpose()?.unwrap_or(0);
     Ok(out)
 }
@@ -189,6 +195,7 @@ fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::e
     }
     let mut client =
         Client::new(&gpu, format, Box::new(viewer), dfo_assets::arena2_path(), args.ground, w as f32 / h as f32);
+    client.skin_override = args.skin.clone();
     client.frame(&gpu, 0.0)?;
     for _ in 0..args.frames {
         client.frame(&gpu, 1.0 / 60.0)?;
@@ -200,7 +207,7 @@ fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::e
         client.sample_feed(&gpu);
         let player = Ctx::of(&*client.source).player.clone();
         if let Some(id) = args.panel {
-            let skin = panels::Skin::of(&client.screens.store);
+            let skin = client.skin();
             if !client.panels.open(id, skin, &player) {
                 return Err(format!("the {} window did not open (its sample needs ARENA2)", id.name()).into());
             }
@@ -320,6 +327,7 @@ impl App {
         };
         // Behind the splash the first place loads at its first frame after it, not before it shows.
         client.sample_feed(&gpu);
+        client.skin_override = self.args.skin.clone();
         if intro.is_none() {
             client.frame(&gpu, 0.0)?;
         } else {

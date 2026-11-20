@@ -31,33 +31,18 @@ pub use feed::Feed;
 use crate::screens::Screen;
 use crate::store::Store;
 
-/// The UI skin (systems/uiSkin.js): the classic windows, or the Enhanced ones. Enhanced Plus is the Enhanced skin's
-/// one dress in the JS; the setting keeps both names for the dfo-ui-enhanced crate. Store key `GUI/Skin`.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum Skin {
-    /// Departure: the JS starts on the Enhanced skin; this client starts classic until dfo-ui-enhanced lands.
-    #[default]
-    Classic,
-    Enhanced,
-    EnhancedPlus,
-}
+pub use dfo_ui_enhanced::skin::Skin;
 
-impl Skin {
-    pub fn of(store: &Store) -> Skin {
-        match store.get("GUI/Skin", "classic") {
-            "enhanced" => Skin::Enhanced,
-            "enhancedPlus" => Skin::EnhancedPlus,
-            _ => Skin::Classic,
-        }
-    }
-
-    pub fn enhanced(self) -> bool {
-        self != Skin::Classic
-    }
+/// The skin in force (systems/uiSkin.js `uiSkin`): the command line's `--skin` for this run, else the stored choice
+/// (store key `UI/Skin`, dfo-ui-enhanced's tokens), else the JS's default, Enhanced Plus. Read each frame, so a new
+/// choice in the settings switches the windows at once.
+pub fn skin_of(store: &Store, cli: Option<&str>) -> Skin {
+    dfo_ui_enhanced::skin::resolve_skin(cli, Some(store.get("UI/Skin", "")))
 }
 
 /// Where the Enhanced skins plug in: their own window for one of these (the Enhanced pause menu's pages, its dress
-/// over a window), asked each time a window opens. None keeps this module's own.
+/// over a window), asked each time a window opens. None keeps this module's own. dfo-ui-enhanced's `Dress` is the
+/// hook's to build from the skin and the stored Plus theme (`UI/PlusTheme`).
 pub trait SkinHook {
     fn panel(&mut self, skin: Skin, id: PanelId) -> Option<Box<dyn Panel>>;
 }
@@ -419,7 +404,7 @@ impl Panels {
     pub fn opener(actions: &[&str], skin: Skin, store: &Store, past_veil: bool, inside: bool) -> Option<PanelId> {
         let has = |a: &str| actions.contains(&a);
         // mapSkin.js heldMapChosen: the Enhanced skin and the Features row's `heldMap` switch, on by default.
-        let held = skin.enhanced() && store.get("UI/HeldMap", "True") == "True";
+        let held = skin.is_enhanced() && store.get("UI/HeldMap", "True") == "True";
         if (has("TravelMap") || has("AutoMap")) && past_veil {
             return Some(PanelId::EtherChart);
         }
