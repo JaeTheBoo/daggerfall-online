@@ -18,5 +18,7 @@ pub mod stitch_act;
 pub mod stock_origin;
 pub mod stock_theft;
 pub mod tavern;
+pub mod teleport_anchor;
 pub mod theft;
+pub mod trace_act;
 pub mod translation_packs;
