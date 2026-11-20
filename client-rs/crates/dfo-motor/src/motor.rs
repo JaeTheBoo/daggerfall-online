@@ -202,6 +202,8 @@ pub struct PlayerMotor {
     pub ground_key: Option<usize>,
     /// PlayerMoveScanner.stepHitDistance.
     pub step_hit_distance: f64,
+    /// The render eye's state (camera/eye.rs).
+    pub view: crate::camera::eye::EyeView,
 }
 
 impl PlayerMotor {
@@ -263,6 +265,7 @@ impl PlayerMotor {
             travel_prev: [0.0; 3],
             ground_key: None,
             step_hit_distance: 0.0,
+            view: Default::default(),
         }
     }
 
@@ -549,6 +552,7 @@ impl PlayerMotor {
             self.count_odometer(step);
         }
         self.alpha = min(1.0, self.acc / step);
+        self.after_update_view(frame_dt, yaw);
     }
 
     fn count_odometer(&mut self, step: f64) {
