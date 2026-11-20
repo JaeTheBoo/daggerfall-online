@@ -111,6 +111,10 @@ fn bag_words_and_law_match_the_js() {
             }
             Value::Array(told)
         }
+        "MUSIC_SHEET_ROW" => {
+            use dfo_sysa::music_sheet_row as m;
+            json!([m::MUSIC_SHEET_TEMPLATE, m::MUSIC_SHEET_GROUP, m::music_sheet_row()])
+        }
         "lawRefused" => json!({ "ok": false, "text": law_refused_text() }),
         "lawHomeSaid" => json!(law_home_said(&args[0])),
         other => panic!("no case {other}"),

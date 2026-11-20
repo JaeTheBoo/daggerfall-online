@@ -10,6 +10,7 @@ import { brewItems } from '../../../src/systems/alchemyItems.js';
 import { proofOf } from '../../../src/systems/proofTold.js';
 import { POTIONS } from '../../../src/net/alchemyLaw.js';
 import { lawRefused, lawHomeSaid } from '../../../src/systems/lawActs.js';
+import * as msr from '../../../src/systems/musicSheetRow.js';
 
 const { add, write } = sysaCases();
 function rng(seed) {
@@ -113,5 +114,8 @@ for (let c = 0; c < 60; c++) {
   if (R() < 0.8) a.r = pick([hex(64), hex(64), hex(63), hex(64).toUpperCase(), 5]);
   add('lawHomeSaid', [a], lawHomeSaid(a));
 }
+
+// ---- musicSheetRow.js: the sheet music's template row
+add('MUSIC_SHEET_ROW', [], [msr.MUSIC_SHEET_TEMPLATE, msr.MUSIC_SHEET_GROUP, msr.MUSIC_SHEET_ROW]);
 
 console.log(`sysa c_bag: ${write('c_bag.json')} cases`);
