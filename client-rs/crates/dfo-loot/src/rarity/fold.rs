@@ -11,7 +11,7 @@ use super::show::{read_lines, technique_line_of};
 use super::{identified, Ladder, ROLLED_TIERS};
 use crate::shared::js;
 
-/// LOOT12: the ladder's rolled lines count together to this much resistance an element.
+/// The ladder's rolled lines count together to this much resistance an element.
 pub const RESIST_CAP: f64 = 45.0;
 /// The wearable home of a rolled piece minted on a base no slot takes, by group.
 pub const RARITY_HOME: [(&str, i64); 1] = [("Jewellery", 133)];

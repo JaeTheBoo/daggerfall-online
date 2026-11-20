@@ -1277,7 +1277,7 @@ pub fn is_socket_value(v: &Value) -> bool {
     v.as_str().is_some_and(|s| s == SOCKET_EMPTY || is_gem_id(s))
 }
 
-/// `socketsOf(item)`: the list, or LOOT20's one string as a list of one.
+/// `socketsOf(item)`: the list, or an older piece's one string as a list of one.
 pub fn sockets_of(item: &Item) -> Vec<Value> {
     match item.get("sockets") {
         Some(Value::Array(a)) => a.clone(),

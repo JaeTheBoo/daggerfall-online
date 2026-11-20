@@ -19,6 +19,9 @@ use serde_json::{json, Map, Value};
 use crate::shared::js::{strict_eq, truthy, value_to_string};
 use crate::shared::jsmath::atan2;
 
+/// `GATE_WALKS_MAX` (wire.js): the most walkways a gate lays.
+const GATE_WALKS_MAX: u64 = 6;
+
 /// The halves' numbers (`HALF`): the Blade's and the Flame's.
 const BLADE: usize = 0;
 const FLAME: usize = 1;
@@ -563,9 +566,9 @@ pub fn fold_gate(s: &Value, g: &Value, now: f64, place: &dyn Fn(&Value, f64) -> 
             out.insert("cx".into(), Value::Object(cx));
         }
         "vgw" => {
-            if let Some(x) = g.get("x") {
+            // the wire passes only a whole walkway index under GATE_WALKS_MAX
+            if let Some(xi) = g.get("x").and_then(Value::as_u64).filter(|&x| x < GATE_WALKS_MAX).map(|x| x as usize) {
                 let mut w = arr(s.get("xa")).to_vec();
-                let xi = x.as_f64().unwrap_or(0.0).max(0.0) as usize;
                 if w.len() <= xi {
                     w.resize(xi + 1, Value::Null);
                 }

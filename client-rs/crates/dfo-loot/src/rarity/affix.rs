@@ -53,7 +53,7 @@ pub fn slot(id: &str) -> Option<&'static str> {
     })
 }
 
-/// A kind that does something (LOOT4's and the casters'): never in the roll's own draw, never names a piece.
+/// A kind that does something (the powers' and the casters'): never in the roll's own draw, never names a piece.
 pub fn is_proc(id: &str) -> bool {
     LawData::get().affix_kinds.get(id).is_some_and(|k| k.proc)
 }
@@ -394,7 +394,7 @@ fn key(id: &str, p: &Value) -> String {
 /// `within(list, from, to)` of the one-roll pickers.
 fn within(list: &[Value], r: f64, from: f64, to: f64) -> Option<Value> {
     let n = list.len() as f64;
-    let i = (n - 1.0).min((((r - from) / (to - from)) * n).floor());
+    let i = js::min(n - 1.0, (((r - from) / (to - from)) * n).floor());
     if i < 0.0 {
         return None;
     }

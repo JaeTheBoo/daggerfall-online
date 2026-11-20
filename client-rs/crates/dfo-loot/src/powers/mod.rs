@@ -3,12 +3,9 @@
 //! power, as the blow, strike, landed-blow, damage-door, death-save, hurt, kill, cast, absorption and magic-round
 //! answers, the wardrobe's fold and the HUD's chips.
 //!
-//! The JS registers each answer into a combat or magic registry at import and keeps its memory (stacks, charges,
-//! marks, recoveries, carried fractions) as module state keyed by object identity. Here the memory is a
-//! [`PowersState`] the host owns; an entity or a weapon is named by a caller-chosen [`Key`]; the world's words (the
-//! clock, the night, the duel, the breach, the player's door) come in a [`Ctx`]; and what a power does outside the
-//! wearer (a foe hurt, a line said, gold paid, an item given, a spell cast) comes back as [`Out`] values. The wearer's
-//! own health and magicka change in place. [`REGISTRIES`] names the registry each answer feeds.
+//! The memory is a [`PowersState`] the host owns; an entity or weapon is named by a caller-chosen [`Key`]; the
+//! world's words come in a [`Ctx`]; what a power does outside the wearer comes back as [`Out`] values, and the
+//! wearer's own health and magicka change in place. [`REGISTRIES`] names the registry each answer feeds.
 // The JS's comparisons are kept as written: a NaN reads false through them, as it does there.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 

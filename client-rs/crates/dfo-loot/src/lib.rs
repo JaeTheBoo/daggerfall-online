@@ -6,8 +6,7 @@
 //! - Every world event's spoils with their item pieces (`spoils`).
 //! - What dfo-events left: the gate, Elite and delve folds, and the Elite hall generator (`left`).
 //!
-//! The servers roll and award loot. The client keeps these rolls so it shows and predicts what it does today;
-//! `client-rs/README.md` (dfo-loot) lists where the client still decides.
+//! The servers roll and award loot; the client keeps these rolls to show and predict what it does today.
 
 pub mod abyss;
 pub mod body_loot;
