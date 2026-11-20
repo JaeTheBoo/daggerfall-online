@@ -3,6 +3,7 @@
 //! what a regular says, a dragged bet's amount) are the rule thread's and come in as plain data.
 
 pub mod hand;
+pub mod iliac;
 pub mod motion;
 pub mod regulars;
 pub mod scene;
