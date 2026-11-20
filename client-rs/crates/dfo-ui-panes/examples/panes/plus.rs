@@ -76,7 +76,6 @@ fn arena_bouts() -> ArenaModel {
         record: record.into(),
         odds: odds.into(),
         favourite,
-        ..Fighter::default()
     };
     ArenaModel {
         header: Header {
