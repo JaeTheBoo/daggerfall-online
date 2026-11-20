@@ -253,3 +253,10 @@ servers referee every outcome; the async JS factories become state machines that
 `conformance/powers.fixture.mjs` runs each `conformance/powers/<part>.mjs` against the real JS and writes
 `fixtures/powers/<part>.json`; `cargo test -p dfo-powers` holds every case to it. `src/js.rs` holds the JS number and
 string rules the modules share.
+- `crates/dfo-realm`: the realm's client rules - the eight starts and their lairs, the first visit's pin, saves and
+  their slots, export and import, DFU settings and the mods' switches, the online lane, homes' doors, home mutes,
+  checkpoints and the sync, the Iliac Hand, regions and their clock, the dungeon's sense, Enemy Expansion, Roleplay &
+  Realism, Vanilla Enhanced and the French grammar. `conformance/realm.fixture.mjs` runs each
+  `conformance/realm/<part>.mjs` in its own Node process and writes `fixtures/realm/<part>.json` (git-ignored);
+  `cargo test -p dfo-realm` holds every case to it. `crates/dfo-realm/src/js.rs` holds the JS value rules the crate
+  reads loose JSON by.
