@@ -17,8 +17,7 @@ pub const VE_BASE_GUID: &str = "1f124f8c-dd01-48ad-a5b9-0b4a0e4702d2";
 pub const VE_LINK: &str = "https://www.nexusmods.com/daggerfallunity/mods/273";
 /// `VE_ADDONS_PREF`.
 pub const VE_ADDONS_PREF: &str = "veAddons";
-// shortcut: private copy of improvedInteriorLighting.js:IIL_MOD.guid, dedupe at merge.
-const IIL_GUID: &str = "55d7c31a-c571-45ea-bb72-fb5aa359e106";
+use crate::iil::IIL_GUID;
 
 /// A registered texture mod as `attachedDfmods()` lists it (the fields the rules read).
 #[derive(Clone, Debug, Default, PartialEq)]

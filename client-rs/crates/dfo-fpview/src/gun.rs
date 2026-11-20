@@ -290,8 +290,8 @@ pub enum HoldAs {
     Pistol,
 }
 
-/// gunHold.js holdsGun: the weapon is a gun the arms hold in a stance of its own. The stances themselves
-/// (rifleStance.js, pistolStance.js) are not in this port.
+/// gunHold.js holdsGun: the weapon is a gun the arms hold in a stance of its own. The pistol's is
+/// [`crate::pistol_stance`]; the rifle's (rifleStance.js) is not in this port.
 pub fn holds_gun(hold_as: Option<HoldAs>) -> bool {
     hold_as.is_some()
 }
@@ -535,6 +535,36 @@ pub fn pistol_hand_rect(
 /// pistolDrawOrder: the pair's order, the drawn hands only.
 pub fn pistol_draw_order(order: &[usize], drawn: &[usize]) -> Vec<usize> {
     order.iter().copied().filter(|h| drawn.contains(h)).collect()
+}
+
+/// pistolWidgetSettings(PISTOL_PANEL, switches): the modules' settings the pistol page opens on - the three modules on
+/// and the owner's Bob and Inertia (gunFeel.js PISTOLET_FEEL.widget), through readWidgetSettings' multipliers, with no
+/// Diverse Weapons preset over them. `switches` (offset, bob): the player's own two switches; Inertia stays on.
+pub fn pistol_widget_settings(switches: Option<(bool, bool)>) -> GunSettings {
+    // PISTOLET_FEEL.widget, read as LoadSettings reads it: Offset.Speed x10, Bob.Length /100, SizeX/Y x2,
+    // SpeedMove x4, SpeedState x500, Shape x0.5, Inertia.Scale/Speed x500, ForwardDepth/ForwardSpeed x0.2.
+    let (offset, bob) = switches.unwrap_or((true, true));
+    GunSettings {
+        offset,
+        bob,
+        inertia: true,
+        offset_speed: 1.0 * 10.0,
+        motion: MotionSettings {
+            bob_shape: 0.0 * 0.5,
+            move_smooth_speed: 1.0 * 4.0,
+            bob_while_idle: true,
+            bob_length: 146.0 / 100.0,
+            bob_size_x_mod: 1.0 * 2.0,
+            bob_size_y_mod: 0.7 * 2.0,
+            // the mod's declared Bob.Offset: the panel leaves it
+            bob_offset: 0.0,
+            bob_smooth_speed: 1.0 * 500.0,
+            inertia_scale: 2.0 * 500.0,
+            inertia_speed: 2.0 * 500.0,
+            inertia_forward_scale: 0.0 * 0.2,
+            inertia_forward_speed: 1.0 * 0.2,
+        },
+    }
 }
 
 /// The pistols' lane (pistolLane.js createPistolLane): each hand's frame state and the shots it has seen.
