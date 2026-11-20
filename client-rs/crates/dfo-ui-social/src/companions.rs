@@ -431,7 +431,9 @@ impl CompanionsPage {
                 CompanionRequest::None
             }
             Act::Send(id, place) => {
-                let venture = s.ventures().get(self.venture).map(|v| v.0.clone()).unwrap_or_default();
+                let ventures = s.ventures();
+                let shown = self.venture.min(ventures.len().saturating_sub(1));
+                let venture = ventures.get(shown).map(|v| v.0.clone()).unwrap_or_default();
                 CompanionRequest::Errand { id, place, venture }
             }
             Act::None => CompanionRequest::None,

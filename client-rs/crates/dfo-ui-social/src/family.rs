@@ -10,8 +10,9 @@
 //! Departures: the faces are not drawn (a plate shows its name and its mark); the card's lines and the guide's steps
 //! are the state's words; the plates are scaled to the 320x200 screen ([`TREE_SCALE`]).
 
+use crate::chat::plain as classic;
 use crate::holdings::option_path;
-use crate::market::{classic, Lines};
+use crate::market::Lines;
 use dfo_ui::native::{draw_rect, Metrics, DEFAULT_TEXT_COLOR};
 use dfo_ui::page::{Page, PageHit, PageView, Row, CONTENT, DIM_COLOR, SELECTED_BG, TITLE_COLOR};
 use dfo_ui::text::{shadow_text, wrap_text, Font, Label};

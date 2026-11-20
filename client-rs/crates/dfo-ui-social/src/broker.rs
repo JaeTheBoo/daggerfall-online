@@ -202,10 +202,8 @@ pub trait BrokerState {
     fn panoply(&self) -> Option<Option<&'static str>> {
         None
     }
-    /// The Panoply's price in embers (`EG_SINK_EMBERS`).
-    fn panoply_price(&self) -> i64 {
-        20
-    }
+    /// The Panoply's price in embers (`EG_SINK_EMBERS`), as the server states it.
+    fn panoply_price(&self) -> i64;
     /// An insignia or Panoply sale under way.
     fn pending(&self) -> Option<BrokerPick> {
         None
@@ -374,6 +372,9 @@ mod tests {
 
     struct Stall;
     impl BrokerState for Stall {
+        fn panoply_price(&self) -> i64 {
+            20
+        }
         fn offers(&self) -> Vec<BrokerOffer> {
             let ok = BrokerOffer {
                 name: "Dagon's Helm".into(),

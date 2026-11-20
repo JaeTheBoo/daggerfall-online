@@ -447,7 +447,7 @@ impl AccountCard {
                     None => act("Give it a username", Act::Do(Q::Go(Stage::Register)), true, !busy),
                 }
                 act(
-                    if busy { "Signing out…" } else { "Sign out" },
+                    if busy { "Signing out..." } else { "Sign out" },
                     Act::Do(Q::SignOut { everywhere: false }),
                     false,
                     !busy,
@@ -462,7 +462,7 @@ impl AccountCard {
             Stage::Loading => {}
             _ => {
                 let (submit, back) = stage_acts(st);
-                act(if busy { "Working…" } else { submit }, Act::Submit, true, !busy);
+                act(if busy { "Working..." } else { submit }, Act::Submit, true, !busy);
                 act("Back", Act::Do(Q::Go(back)), false, !busy);
                 if st == Stage::Login {
                     act("Lost your password?", Act::Do(Q::Go(Stage::Recover)), false, !busy);

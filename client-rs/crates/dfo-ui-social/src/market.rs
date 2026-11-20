@@ -354,18 +354,6 @@ pub enum MarketIntent {
     SellFromPack,
 }
 
-/// A string in the classic fonts' glyphs: the JS's middle dot, curly quote and arrow have none there.
-pub fn classic(text: &str) -> String {
-    text.chars()
-        .map(|c| match c {
-            '\u{b7}' | '\u{2013}' | '\u{2014}' | '\u{2212}' => '-',
-            '\u{2018}' | '\u{2019}' => '\'',
-            '\u{203a}' => '>',
-            c => c,
-        })
-        .collect()
-}
-
 /// Rows and the act each answers, built together (the kit's rows carry no payload).
 #[derive(Debug, Clone)]
 pub struct Lines<A> {
@@ -379,10 +367,10 @@ impl<A: Clone> Lines<A> {
     }
 
     pub fn push(&mut self, mut r: Row, a: A) {
-        r.label = classic(&r.label);
+        r.label = crate::chat::plain(&r.label);
         for c in &mut r.cells {
             match c {
-                Cell::Text(t) | Cell::Step(t) | Cell::Button { label: t, .. } => *t = classic(t),
+                Cell::Text(t) | Cell::Step(t) | Cell::Button { label: t, .. } => *t = crate::chat::plain(t),
                 Cell::Toggle(_) => {}
             }
         }
@@ -706,7 +694,11 @@ impl MarketTab {
             }
             Act::Query => MarketIntent::EditQuery,
             Act::Buy(row) if self.q.view == MarketView::Auctions => MarketIntent::Bid(row),
-            Act::Buy(row) => MarketIntent::Buy { row, units: self.units.max(1) },
+            Act::Buy(row) => {
+                // the units the bar showed, so the ask read and the buy sent agree
+                let most = row_units(s, &self.q, row).unwrap_or(1).max(1);
+                MarketIntent::Buy { row, units: self.units.clamp(1, most) }
+            }
             Act::Report(i) => MarketIntent::Report(i),
             Act::Remove(i) => MarketIntent::Remove(i),
             Act::Prev | Act::Next => {
@@ -714,7 +706,10 @@ impl MarketTab {
                 self.kit = Page::default();
                 self.reread()
             }
-            Act::Retry => MarketIntent::Retry,
+            Act::Retry => {
+                self.picked = None;
+                MarketIntent::Retry
+            }
             Act::Line(section, line) => MarketIntent::Line { section, line },
             Act::List => MarketIntent::OpenListForm,
             Act::Post => MarketIntent::OpenOrderForm,
@@ -820,6 +815,9 @@ mod tests {
         assert_eq!(t.units, 19);
         assert_eq!(t.click(&Board, RIGHT, Y(9)), MarketIntent::Buy { row: 0, units: 19 });
         assert_eq!(t.click(&Board, RIGHT, Y(10)), MarketIntent::Report(0));
+        // the row's stock fell under the units picked: Buy sends what the bar showed
+        t.units = 500;
+        assert_eq!(t.click(&Board, RIGHT, Y(9)), MarketIntent::Buy { row: 0, units: 40 });
     }
 
     #[test]

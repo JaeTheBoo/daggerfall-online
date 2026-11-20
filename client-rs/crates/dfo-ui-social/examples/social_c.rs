@@ -127,6 +127,9 @@ impl SeatState for Wayrest {
 
 struct Stall;
 impl BrokerState for Stall {
+    fn panoply_price(&self) -> i64 {
+        20
+    }
     fn offers(&self) -> Vec<BrokerOffer> {
         let o = |name: &str, set: &str, price, ok, reason: &str| BrokerOffer {
             name: name.into(),

@@ -830,7 +830,10 @@ impl SocialPanel {
             "Escape" => SocialRequest::Close,
             "Backspace" if writing => {
                 match self.field {
-                    LetterField::To => self.draft.to.pop(),
+                    LetterField::To => {
+                        self.draft.account = None;
+                        self.draft.to.pop()
+                    }
                     LetterField::Subject => self.draft.subject.pop(),
                     LetterField::Body => self.draft.body.pop(),
                 };

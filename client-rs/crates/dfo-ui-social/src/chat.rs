@@ -374,7 +374,9 @@ pub struct ChatLayout {
 pub fn plain(s: &str) -> String {
     s.chars()
         .map(|c| match c {
-            '\u{2014}' | '\u{2013}' | '\u{00b7}' => '-',
+            '\u{2014}' | '\u{2013}' | '\u{00b7}' | '\u{2212}' => '-',
+            '\u{2018}' | '\u{2019}' => '\'',
+            '\u{203a}' => '>',
             '\u{2715}' => 'X',
             '\u{2605}' => '*',
             '\u{2713}' => '+',
@@ -834,7 +836,12 @@ impl ChatPanel {
     fn click_who(&mut self, s: &dyn ChatState, font: &Font, who: [f64; 4], x: f64, y: f64) -> ChatRequest {
         let rh = self.who_row_h(font);
         let mut ry = who[1] + rh + 4.0;
+        let bottom = who[1] + who[3] - rh;
         for r in self.who_rows(s) {
+            // the draw stops here too: a row it never drew answers nothing
+            if ry > bottom {
+                break;
+            }
             let acts = if r.me { Vec::new() } else { s.row_actions(&r.id) };
             if y >= ry && y < ry + rh {
                 if !acts.is_empty() {
