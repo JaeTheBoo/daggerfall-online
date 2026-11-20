@@ -1,0 +1,155 @@
+{
+ "dt": 0.016666666666666666,
+ "pitch": -0.1,
+ "cases": [
+  {
+   "press": [],
+   "held": [
+    "MoveForwards"
+   ],
+   "walk": false,
+   "frame": [
+    0.016666666666666666,
+    0,
+    -0.1,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "press": [
+    "WalkMode"
+   ],
+   "held": [
+    "MoveForwards"
+   ],
+   "walk": true,
+   "frame": [
+    0.016666666666666666,
+    0.25,
+    -0.1,
+    1,
+    0,
+    8
+   ]
+  },
+  {
+   "press": [],
+   "held": [
+    "MoveForwards",
+    "MoveLeft"
+   ],
+   "walk": true,
+   "frame": [
+    0.016666666666666666,
+    0.5,
+    -0.1,
+    1,
+    -1,
+    8
+   ]
+  },
+  {
+   "press": [],
+   "held": [],
+   "walk": true,
+   "frame": [
+    0.016666666666666666,
+    0.75,
+    -0.1,
+    0,
+    0,
+    8
+   ]
+  },
+  {
+   "press": [
+    "Run"
+   ],
+   "held": [
+    "MoveForwards",
+    "Run"
+   ],
+   "walk": false,
+   "frame": [
+    0.016666666666666666,
+    1,
+    -0.1,
+    1,
+    0,
+    1
+   ]
+  },
+  {
+   "press": [],
+   "held": [
+    "MoveForwards",
+    "Sneak"
+   ],
+   "walk": false,
+   "frame": [
+    0.016666666666666666,
+    1.25,
+    -0.1,
+    1,
+    0,
+    8
+   ]
+  },
+  {
+   "press": [
+    "WalkMode"
+   ],
+   "held": [
+    "MoveBackwards",
+    "Sneak"
+   ],
+   "walk": true,
+   "frame": [
+    0.016666666666666666,
+    1.5,
+    -0.1,
+    -1,
+    0,
+    12
+   ]
+  },
+  {
+   "press": [
+    "WalkMode"
+   ],
+   "held": [
+    "MoveRight",
+    "FloatUp"
+   ],
+   "walk": false,
+   "frame": [
+    0.016666666666666666,
+    1.75,
+    -0.1,
+    0,
+    1,
+    32
+   ]
+  },
+  {
+   "press": [
+    "Jump"
+   ],
+   "held": [
+    "MoveForwards",
+    "FloatDown"
+   ],
+   "walk": false,
+   "frame": [
+    0.016666666666666666,
+    2,
+    -0.1,
+    1,
+    0,
+    64
+   ]
+  }
+ ]
+}

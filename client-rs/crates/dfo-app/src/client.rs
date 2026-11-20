@@ -744,7 +744,8 @@ impl Client {
             // shortcut: no Place names an Elite Gate hall yet, so a dungeon stands for one; the scene's own word
             // (`elite()`) holds the circle only while its hall is live.
             let hall = matches!(self.source.view().place, Some(Place::Dungeon { .. }));
-            crate::world::online::lay_rows(&mut self.world.scene, *rows, hall);
+            let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin());
+            crate::world::online::lay_rows(&mut self.world.scene, *rows, hall, origin);
         }
     }
 
@@ -897,9 +898,7 @@ impl Client {
             if down {
                 let actions = self.screens.bindings.actions(b);
                 self.shot_asked |= actions.contains(&"PrintScreen");
-                if let Some(i) = self.walk.press(&actions) {
-                    self.input.push(i);
-                }
+                self.input.walk = self.walk.press(&actions);
             }
             self.input.button(&self.screens.bindings, b, down);
         }

@@ -4,13 +4,22 @@
 //! what it had (the offline viewer's sample).
 
 use dfo_net::scene_feed::SceneRows;
+use dfo_terrain::stream::{map_pixel_to_world_coords, SCENE_MAP_RATIO};
 
 use super::frame::{EliteCircle, FoeTells, Rocket, WorldScene};
 use super::sections::CampRow;
 use super::telegraph::GateFloor;
 
-/// `rows` onto `scene`. `eg_hall`: the place is an Elite Gate hall (only there is the circle drawn).
-pub fn lay_rows(scene: &mut WorldScene, mut rows: SceneRows, eg_hall: bool) {
+/// world.js campToScene: a camp's native world point (the wire's frame) in the scene whose origin is pixel `origin`'s
+/// corner. The JS adds the floating origin's compensation; the native scene does not recentre, so it has none.
+pub fn camp_to_scene(p: [f64; 3], origin: (i32, i32)) -> [f64; 3] {
+    let (cx, cz) = map_pixel_to_world_coords(origin.0, origin.1);
+    [(p[0] - cx) / SCENE_MAP_RATIO, p[1], (p[2] - cz) / SCENE_MAP_RATIO]
+}
+
+/// `rows` onto `scene`. `eg_hall`: the place is an Elite Gate hall (only there is the circle drawn). `origin`: the
+/// pixel whose corner is the scene's origin, None off the world's ground (no camp stands there).
+pub fn lay_rows(scene: &mut WorldScene, mut rows: SceneRows, eg_hall: bool, origin: Option<(i32, i32)>) {
     scene.foes = rows
         .foes
         .into_iter()
@@ -27,13 +36,17 @@ pub fn lay_rows(scene: &mut WorldScene, mut rows: SceneRows, eg_hall: bool) {
     // the court rows' own list (COURTS under the night's plan) is the floor's constant here
     scene.gate = rows.gate.map(|g| GateFloor { centre: g.centre, shapes: g.shapes });
     scene.sections.siege = rows.siege;
-    // shortcut: the camps keep the wire's world frame; apply campToScene when the app has a scene origin per cell.
-    scene.sections.camps = rows.camps.into_iter().map(|c| CampRow { pos: c.pos, lit: c.lit }).collect();
+    scene.sections.camps = match origin {
+        Some(o) => rows.camps.into_iter().map(|c| CampRow { pos: camp_to_scene(c.pos, o), lit: c.lit }).collect(),
+        None => Vec::new(),
+    };
     // the Rocket's mounds stand round the scene's origin (src/scenes/rocketHost.js anchor); a NaN stage is none
     scene.rocket = rows.scene.rocket_at().filter(|at| at.is_finite()).map(|at_ms| Rocket { at_ms, anchor: [0.0; 2] });
     scene.elite = if eg_hall {
-        // shortcut: egCircleLights is not ported, so the circle stands unlit; add its lamps when it is.
-        rows.scene.elite().map(|r| EliteCircle { seed: r.seed, c: r.c, geo: r.geo, specs: r.specs, lamps: Vec::new() })
+        rows.scene.elite().map(|r| {
+            let lamps = super::eg_lamps::eg_circle_lights(&r.specs);
+            EliteCircle { seed: r.seed, c: r.c, geo: r.geo, specs: r.specs, lamps }
+        })
     } else {
         None
     };
@@ -43,6 +56,15 @@ pub fn lay_rows(scene: &mut WorldScene, mut rows: SceneRows, eg_hall: bool) {
 mod tests {
     use super::*;
     use dfo_net::foe_feed::FoeTell;
+
+    #[test]
+    fn a_camp_stands_in_the_scene_of_its_pixel_on_the_bay_and_past_it() {
+        for origin in [(207, 213), (1210, -40)] {
+            let (cx, cz) = map_pixel_to_world_coords(origin.0, origin.1);
+            let p = camp_to_scene([cx + 400.0, 3.5, cz + 800.0], origin);
+            assert_eq!(p, [10.0, 3.5, 20.0], "pixel {origin:?}");
+        }
+    }
 
     #[test]
     fn foes_keep_their_owner_and_no_rows_clear_the_rest() {
@@ -66,7 +88,7 @@ mod tests {
             siege: Vec::new(),
             camps: Vec::new(),
         };
-        lay_rows(&mut scene, rows, false);
+        lay_rows(&mut scene, rows, false, None);
         assert_eq!(scene.foes.iter().map(|f| (f.owner.as_str(), f.id)).collect::<Vec<_>>(), [("a", 4), ("b", 4)]);
         assert!(scene.rocket.is_none() && scene.elite.is_none() && scene.gate.is_none());
     }

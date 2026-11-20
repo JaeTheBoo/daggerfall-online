@@ -297,8 +297,14 @@ fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::e
     stage_hall(&mut client, args)?;
     client.frame(&gpu, 0.0)?;
     stage_scene(&mut client, args);
+    // Each frame is drawn as the window draws it: the hosts that step as the frame is drawn (the boats' sails, the
+    // grass) see every frame's clock, not one leap at the end.
+    let scratch = (args.frames > 0).then(|| dfo_ui::gpu::offscreen_target(&gpu, w, h));
     for _ in 0..args.frames {
         client.frame(&gpu, 1.0 / 60.0)?;
+        if let Some(t) = &scratch {
+            client.draw(&gpu, &t.create_view(&Default::default()), w, h);
+        }
     }
     if args.scene.is_some() {
         // A staged foe struck now, so the still shows its flash (a frame for the drop to be seen, one to draw it).
@@ -321,10 +327,11 @@ fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::e
     }
     let panel = args.panel.or(held);
     if args.hud_edit {
-        // The editor up, the compass moved down and the fatigue bar switched off, as a player might leave them.
+        // The editor up, the compass moved down (clear of the sample invitation at the top) and the fatigue bar switched
+        // off, as a player might leave them.
         let store = &mut client.screens.store;
         store.set(panels::hudedit::LOCKED, "False".into());
-        store.set(panels::hudedit::LAYOUT, r#"{"compass":{"y":60,"s":1.3},"fatigue":{"off":true}}"#.into());
+        store.set(panels::hudedit::LAYOUT, r#"{"compass":{"y":110,"s":1.3},"fatigue":{"off":true}}"#.into());
     }
     if panel.is_some() || args.hud_layers || args.enh_shot.is_some() {
         client.sample_feed(&gpu);
@@ -535,15 +542,17 @@ impl Shown {
             }
         }
         if let (None, Some(door)) = (&self.intro, &mut self.door) {
-            self.client.audio.advance(dt.min(client::MAX_DT));
-            if let Door::Reveal { duck } = door.frame(&self.gpu) {
-                self.door = None;
-                self.duck = duck;
-                self.client.screens.open(Screen::Title, &Ctx::of(&*self.client.source));
+            if !door.revealed() {
+                self.client.audio.advance(dt.min(client::MAX_DT));
+                if let Door::Reveal { duck } = door.frame(&self.gpu) {
+                    self.duck = duck;
+                    self.client.screens.open(Screen::Title, &Ctx::of(&*self.client.source));
+                }
             }
         }
+        let fading = self.door.as_ref().is_some_and(FrontDoor::revealed);
         // The world's frame runs from the front door's last frame on, so it is never drawn unloaded.
-        if self.intro.is_none() && self.door.is_none() {
+        if self.intro.is_none() && (self.door.is_none() || fading) {
             self.client.frame(&self.gpu, dt)?;
             // The score is the front door's and the menu's: a game chosen (no title or menu up) ends it.
             if !matches!(self.client.screens.shown(), Some(Screen::Title | Screen::Menu)) {
@@ -561,10 +570,18 @@ impl Shown {
             _ => return Ok(()), // timeout or occluded: try the next frame
         };
         let view = frame.texture.create_view(&Default::default());
-        match (&self.intro, &self.door) {
-            (Some(intro), _) => intro.draw(&self.gpu, &view, self.config.width, self.config.height),
-            (None, Some(door)) => door.draw(&self.gpu, &view, self.config.width, self.config.height),
-            (None, None) => self.client.draw(&self.gpu, &view, self.config.width, self.config.height),
+        let (w, h) = (self.config.width, self.config.height);
+        match (&self.intro, &mut self.door) {
+            (Some(intro), _) => intro.draw(&self.gpu, &view, w, h),
+            (None, Some(door)) if door.revealed() => {
+                // the title fades in over the held film (introScreen.js onReveal, DOORS_FADE_MS)
+                self.client.draw(&self.gpu, &door.menu_target(&self.gpu, w, h), w, h);
+                if door.draw_fading(&self.gpu, &view, w, h) {
+                    self.door = None;
+                }
+            }
+            (None, Some(door)) => door.draw(&self.gpu, &view, w, h),
+            (None, None) => self.client.draw(&self.gpu, &view, w, h),
         }
         if std::mem::take(&mut self.client.shot_asked) && self.intro.is_none() && self.door.is_none() {
             // The surface cannot be read back: the frame is drawn again offscreen for the gallery.

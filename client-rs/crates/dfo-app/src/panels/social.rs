@@ -145,13 +145,15 @@ fn guild_head(
             field2: a.field2.clone(),
             charge: a.charge.clone(),
         });
-        *crest = Some((key, up(&dfo_ui_marks::guild_look::draw_guild_crest(h.as_ref(), 64))));
+        // drawn at twice the 76 px it shows at, so it shrinks sharp
+        *crest = Some((key, up(&dfo_ui_marks::guild_look::draw_guild_crest(h.as_ref(), 152))));
     }
     let words = arms.as_ref().map(dfo_ui_cards::heraldry::heraldry_text).filter(|t| !t.is_empty());
     GuildHead {
         name: g.name.clone(),
         arms: words.unwrap_or_else(|| NO_ARMS_TEXT.into()),
         crest: crest.as_ref().map(|c| c.1),
+        field: arms.as_ref().and_then(|a| dfo_ui_marks::heraldry::colour_of(&a.field)).map(|c| [c[0], c[1], c[2]]),
     }
 }
 

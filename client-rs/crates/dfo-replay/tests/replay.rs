@@ -117,6 +117,7 @@ fn keys_of(k: &Value) -> MoveKeys {
         up: b("up"),
         down: b("down"),
         run: b("run"),
+        sneak: b("sneak"),
     }
 }
 

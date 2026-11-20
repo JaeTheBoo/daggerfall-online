@@ -27,6 +27,7 @@ pub enum Hold {
     Up,
     Down,
     Run,
+    Sneak,
     TurnLeft,
     TurnRight,
     LookUp,
@@ -58,6 +59,7 @@ pub fn action_of(name: &str) -> Option<Action> {
         "FloatUp" => hold(Hold::Up),
         "FloatDown" => hold(Hold::Down),
         "Run" => hold(Hold::Run),
+        "Sneak" => hold(Hold::Sneak),
         "LookUp" => hold(Hold::LookUp),
         "LookDown" => hold(Hold::LookDown),
         "CenterView" => Some(Action::CenterView),
@@ -96,11 +98,13 @@ pub struct Input {
     presses: Vec<Intent>,
     pub yaw: f32,
     pub pitch: f32,
+    /// Walk mode latched (host/walk.rs): the motor walks as if Sneak were held.
+    pub walk: bool,
 }
 
 impl Input {
     pub fn new(yaw: f32, pitch: f32) -> Input {
-        Input { down: HashSet::new(), held: HashSet::new(), presses: Vec::new(), yaw, pitch }
+        Input { down: HashSet::new(), held: HashSet::new(), presses: Vec::new(), yaw, pitch, walk: false }
     }
 
     /// A key or button went down or up. A held key's repeats are no new press.
@@ -192,6 +196,7 @@ impl Input {
             up: h(Hold::Up),
             down: h(Hold::Down),
             run: h(Hold::Run),
+            sneak: h(Hold::Sneak) || self.walk,
         };
         let mut out = std::mem::take(&mut self.presses);
         out.push(Intent::Move(keys));

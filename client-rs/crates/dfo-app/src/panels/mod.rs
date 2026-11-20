@@ -381,6 +381,16 @@ pub fn decode_png_bytes(bytes: &[u8]) -> Result<UiImage, String> {
     Ok(UiImage { width: info.width, height: info.height, rgba })
 }
 
+/// WebP bytes as RGBA.
+pub fn decode_webp_bytes(bytes: &[u8]) -> Result<UiImage, String> {
+    let mut dec = image_webp::WebPDecoder::new(std::io::Cursor::new(bytes)).map_err(|e| e.to_string())?;
+    let (width, height) = dec.dimensions();
+    let mut px = vec![0; dec.output_buffer_size().ok_or("webp size")?];
+    dec.read_image(&mut px).map_err(|e| e.to_string())?;
+    let rgba = if dec.has_alpha() { px } else { px.chunks_exact(3).flat_map(|p| [p[0], p[1], p[2], 255]).collect() };
+    Ok(UiImage { width, height, rgba })
+}
+
 /// JPEG bytes as RGBA.
 pub fn decode_jpeg_bytes(bytes: &[u8]) -> Result<UiImage, String> {
     let mut dec = jpeg_decoder::Decoder::new(std::io::Cursor::new(bytes));

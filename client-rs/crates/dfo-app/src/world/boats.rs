@@ -176,6 +176,7 @@ impl Boats {
         gpu: &Gpu,
         renderer: &mut Renderer,
         boats: &[SeaBoat],
+        extra: &[MeshView],
         cam: &Camera,
         height: u32,
         dt: f64,
@@ -184,8 +185,8 @@ impl Boats {
     ) -> Result<usize, String> {
         let wanted = self.stage(gpu, renderer, boats)?;
         if self.ids.is_empty() {
-            if self.drawn > 0 {
-                renderer.set_views(gpu, &[]);
+            if self.drawn > 0 || !extra.is_empty() {
+                renderer.set_views(gpu, extra);
                 renderer.set_mover_flats(gpu, &[]);
                 self.drawn = 0;
             }
@@ -194,7 +195,7 @@ impl Boats {
         let eye = cam.eye.map(|v| v as f64);
         // held out of self while the pool reads it and the keys are handed out
         let md = self.mod_data.take().expect("staged");
-        let out = self.step_staged(gpu, renderer, &md.1, cam, height, dt, night, lighting, wanted, eye);
+        let out = self.step_staged(gpu, renderer, &md.1, extra, cam, height, dt, night, lighting, wanted, eye);
         self.mod_data = Some(md);
         out
     }
@@ -205,6 +206,7 @@ impl Boats {
         gpu: &Gpu,
         renderer: &mut Renderer,
         bundle: &Bundle,
+        extra: &[MeshView],
         cam: &Camera,
         height: u32,
         dt: f64,
@@ -235,7 +237,7 @@ impl Boats {
                 }
             }
         }
-        let mut views = Vec::new();
+        let mut views = extra.to_vec();
         for d in draws.iter().filter(|d| d.shadow_only.is_none()) {
             let k = self.key(&d.mesh);
             // shortcut: the stern glass's night twin (boats::night_key) is not swapped; it wears its day picture.
@@ -262,7 +264,7 @@ impl Boats {
             let color = l.color.map(|c| c as f32);
             lighting.points.push(PointLight { pos: l.position.map(|v| v as f32), range: l.range as f32, color });
         }
-        self.drawn = views.len() + batches.iter().map(|b| b.bases.len()).sum::<usize>();
+        self.drawn = views.len() - extra.len() + batches.iter().map(|b| b.bases.len()).sum::<usize>();
         Ok(self.drawn)
     }
 
@@ -300,11 +302,30 @@ mod tests {
         cam.eye = [0.0, 1.7, -40.0];
         let boat = SeaBoat { hull: 2, variant: 0, at: [0.0; 3], yaw: 0.0 };
         let mut light = Lighting::default();
-        b.step(&gpu, &mut r, std::slice::from_ref(&boat), &cam, 64, 0.0, false, &mut light).unwrap();
-        let n = b.step(&gpu, &mut r, &[boat], &cam, 64, 0.016, false, &mut light).unwrap();
+        b.step(&gpu, &mut r, std::slice::from_ref(&boat), &[], &cam, 64, 0.0, false, &mut light).unwrap();
+        let n = b.step(&gpu, &mut r, &[boat], &[], &cam, 64, 0.016, false, &mut light).unwrap();
         assert!(n > 0, "her parts draw");
         assert!(b.keys.values().any(|&k| r.has_mesh(k)), "her meshes are up");
-        assert_eq!(b.step(&gpu, &mut r, &[], &cam, 64, 0.016, false, &mut light).unwrap(), 0, "let go");
+        assert_eq!(b.step(&gpu, &mut r, &[], &[], &cam, 64, 0.016, false, &mut light).unwrap(), 0, "let go");
         assert_eq!(b.drawn, 0);
+    }
+
+    #[test]
+    fn her_sails_bake_after_the_holders_interval() {
+        let (Ok(gpu), Some(arena2)) = (Gpu::headless(), std::env::var_os("ARENA2_PATH")) else { return };
+        if !default_dir().join("prefabs.json").exists() {
+            return;
+        }
+        let mut r = Renderer::new(&gpu, dfo_render::OFFSCREEN_FORMAT);
+        let mut b = Boats::new(arena2.into());
+        let mut cam = Camera::new(1.0);
+        cam.eye = [0.0, 1.7, -40.0];
+        let boat = SeaBoat { hull: 2, variant: 0, at: [0.0; 3], yaw: 0.0 };
+        let mut light = Lighting::default();
+        for _ in 0..20 {
+            b.step(&gpu, &mut r, std::slice::from_ref(&boat), &[], &cam, 64, 0.05, false, &mut light).unwrap();
+        }
+        let baked = b.keys.iter().filter(|(m, k)| matches!(m, MeshRef::Bake(_)) && r.has_mesh(**k)).count();
+        assert!(baked > 0, "a second on: her sails' bakes are up");
     }
 }

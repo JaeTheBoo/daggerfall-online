@@ -183,10 +183,12 @@ fn tracker_sheet(v: &View, t: &dfo_intent::Tracker) -> Sheet<()> {
     let left = right - card_w;
     // The plate's gradient: clear at the left edge, 0.82 from a third in.
     let fade = card_w * 0.32;
-    for i in 0..8 {
-        let a = 0.82 * (i as f64 + 0.5) / 8.0;
+    // a column a pixel wide, so the ramp shows no steps
+    let n = fade.ceil().max(1.0) as usize;
+    for i in 0..n {
+        let a = 0.82 * (i as f64 + 0.5) / n as f64;
         s.fill(
-            dfo_ui_enhanced::kit::Rect::new(left + fade * i as f64 / 8.0, top, fade / 8.0, card_h),
+            dfo_ui_enhanced::kit::Rect::new(left + fade * i as f64 / n as f64, top, fade / n as f64, card_h),
             [0.04, 0.05, 0.07, a],
         );
     }

@@ -404,6 +404,21 @@ pub struct GuildHead {
     pub name: String,
     pub arms: String,
     pub crest: Option<dfo_ui::TexId>,
+    /// The arms' field colour (rgb), washed over the head from its left (`--dfguild-field`), else the CSS's grey.
+    pub field: Option<[f64; 3]>,
+}
+
+/// The head's wash at `t` (0 its left, 1 its right): `.dfsocial-guildhead`'s gradient, the field at 34% to brass at 5%
+/// by 55% to nothing.
+fn head_wash(field: [f64; 3], t: f64) -> [f64; 4] {
+    const BRASS: [f64; 3] = [192.0 / 255.0, 138.0 / 255.0, 62.0 / 255.0];
+    if t <= 0.55 {
+        let k = t / 0.55;
+        let mix = |i: usize| field[i] + (BRASS[i] - field[i]) * k;
+        [mix(0), mix(1), mix(2), 0.34 + (0.05 - 0.34) * k]
+    } else {
+        [BRASS[0], BRASS[1], BRASS[2], 0.05 * (1.0 - (t - 0.55) / 0.45)]
+    }
 }
 
 #[derive(Debug, Default)]
@@ -890,22 +905,49 @@ impl SocialPanel {
         font: &Font,
     ) {
         let (v, _) = self.view(s, mail, guild);
+        let from = out.len();
         let m = self.kit.draw(out, &v, width, height, font);
-        // the crest on the head's right, two rows tall, while the head is in view
-        let crest = self.guild_head.as_ref().and_then(|h| h.crest);
-        if let (SocialTab::Guild, Some(tex), 0) = (self.tab, crest, self.kit.scroll) {
+        let head = self.guild_head.as_ref().filter(|_| self.tab == SocialTab::Guild && self.kit.scroll == 0);
+        if let Some(h) = head {
             let [cx, cy, cw, _] = dfo_ui::page::CONTENT;
-            let k = 2.0 * dfo_ui::page::ROW_H;
-            let (x, y) = (m.ox + (cx + cw - k - 2.0) * m.s, m.oy + cy * m.s);
-            out.push(dfo_ui::Quad {
-                tex: Some(tex),
-                x,
-                y,
-                w: k * m.s,
-                h: k * m.s,
-                uv: dfo_ui::FULL_UV,
-                color: [1.0; 4],
-            });
+            // the head is the page's first two rows (the name, the arms); .dfguild-crest is 76 px (44 px in a small
+            // window) on its right, standing down past the head beside the door's cell, so the cell stays clear
+            let head_h = 2.0 * dfo_ui::page::ROW_H * m.s;
+            let px = if width <= 760.0 || height <= 520.0 { 44.0 } else { 76.0 };
+            let (x1, y0) = (m.ox + (cx + cw) * m.s, m.oy + cy * m.s);
+            let door = dfo_ui::page::cell_rect(cy + 2.0 * dfo_ui::page::ROW_H, 0, 1);
+            let crest_right = m.ox + door[0] * m.s;
+            let x0 = m.ox + cx * m.s;
+            // the wash a pixel column at a time, from the field's colour on the left
+            let field = h.field.unwrap_or([0x5a as f64 / 255.0, 0x5f as f64 / 255.0, 0x68 as f64 / 255.0]);
+            let n = (x1 - x0).ceil().max(1.0) as usize;
+            let wash: Vec<dfo_ui::Quad> = (0..n)
+                .map(|i| dfo_ui::Quad {
+                    tex: None,
+                    x: x0 + i as f64,
+                    y: y0,
+                    w: 1.0,
+                    h: head_h,
+                    uv: dfo_ui::FULL_UV,
+                    color: head_wash(field, (i as f64 + 0.5) / n as f64),
+                })
+                .collect();
+            // over the page's backdrop and plate (its first two quads), under its bars and words
+            let at = (from + 2).min(out.len());
+            out.splice(at..at, wash);
+            if let Some(tex) = h.crest {
+                let quad = dfo_ui::Quad {
+                    tex: Some(tex),
+                    x: crest_right - px - 4.0,
+                    y: y0 + 2.0,
+                    w: px,
+                    h: px,
+                    uv: dfo_ui::FULL_UV,
+                    color: [1.0; 4],
+                };
+                // the crest's round rim is soft (its antialiased edge), not cut at half cover
+                out.push(quad.soft());
+            }
         }
     }
 
