@@ -1,6 +1,6 @@
 //! The Elite Gates' meshes (`dfo_scene::elite`) against the JS's (conformance/assets/elitegates.mjs): the mesh kit's
-//! every shape and its pack, and the Spire's underside in each band in both dresses, array for array. Without the
-//! fixture (`node conformance/run-all.mjs` with ARENA2 present) the match tests skip.
+//! every shape and its pack, the Spire's underside in each band in both dresses, and the platform's tube lid and isle,
+//! array for array. Without the fixture (`node conformance/run-all.mjs` with ARENA2 present) the match tests skip.
 
 use std::path::PathBuf;
 
@@ -28,13 +28,15 @@ fn u32s(v: &[u32]) -> String {
 
 /// The model as the JS part records it.
 fn record(m: &ModelMesh) -> Value {
+    let sub_meshes: Vec<Value> =
+        m.draws.iter().map(|d| json!([d.archive, d.record, d.start_index, d.index_count / 3])).collect();
     json!({
         "positions": f32s(&m.positions),
         "normals": f32s(&m.normals),
         "uvs": f32s(&m.uvs),
         "indices": u32s(&m.indices),
         "vertices": m.positions.len() / 3,
-        "subMeshes": m.draws.iter().map(|d| json!([d.archive, d.record, d.start_index, d.index_count / 3])).collect::<Vec<_>>(),
+        "subMeshes": sub_meshes,
     })
 }
 
@@ -59,7 +61,7 @@ fn kit_sampler() -> MeshKit {
     kit.extrude(5, &[[-0.3, -0.4], [0.3, -0.4], [0.3, 0.4], [-0.3, 0.4]], [1., 2., 3.], [7., 1.5, -2.], true, 0.5);
     kit.extrude(5, &[[0., 0.], [1., 0.2], [0.4, 1.1]], [0., 0., 0.], [0., 0.5, 4.], false, 1.);
     let tau = std::f64::consts::PI * 2.;
-    let column = [[0., -2.5], [0.42, -2.], [0.6, -1.75], [0.6, -0.7], [0.85, -0.35], [0.85, 0.]];
+    let column = [[0., -3.], [0., -2.5], [0.42, -2.], [0.6, -1.75], [0.6, -0.7], [0.85, -0.35], [0.85, 0.]];
     kit.lathe(6, &column, 8, [3., -4.5, -2.], 0., tau, 0.5);
     kit.lathe(6, &[[1., 0.], [1.5, 1.], [0., 2.]], 5, [0.; 3], 0.3, 2.1, 0.7);
     let square = [[-0.1, -0.1], [0.1, -0.1], [0.1, 0.1], [-0.1, 0.1]];

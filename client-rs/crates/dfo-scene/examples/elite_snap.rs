@@ -1,6 +1,6 @@
 //! Renders an Elite Gates model offscreen, for proof shots (a GPU or lavapipe; no ARENA2):
 //!   elite_snap BAND OUT.png [--wreck | --isle] [--pose x,y,z,yaw,pitch]
-//! (the Spire's underside by default; `--isle` Grath's isle, 9 m across).
+//! (the Spire's underside by default; `--isle` Grath's isle, 9 m in radius).
 //! The band's pictures are not painted in Rust yet, so each record wears a plain checker of its own colour.
 use dfo_render::{Camera, Gpu, Lighting, MeshData, MeshDraw, Renderer, SceneData, SkyPanorama, TexKey, IDENTITY};
 use dfo_scene::elite::underside::{self, FALL_DRESS, WRECK_DRESS};

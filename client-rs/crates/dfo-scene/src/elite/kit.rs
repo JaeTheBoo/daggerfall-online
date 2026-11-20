@@ -7,8 +7,7 @@ use std::collections::BTreeMap;
 use crate::makers::js::{cos, hypot, sin, PI};
 use crate::mesh::{ModelMesh, SubMeshDraw};
 
-pub type V3 = [f64; 3];
-pub type Uv = [f64; 2];
+pub use crate::makers::meshkit::{Uv, V3};
 
 /// The kit's default triangle and quad texture corners.
 pub const TRI_UV: [Uv; 3] = [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0]];
