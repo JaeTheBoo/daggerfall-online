@@ -30,5 +30,6 @@ pub mod siege;
 pub mod stack;
 pub mod staff;
 pub mod start_choice;
+pub mod tamriel_geography;
 pub mod update;
 pub mod virtual_rows;

@@ -13,6 +13,9 @@ dfo-ui = { path = "../dfo-ui" }
 dfo-ui-systems = { path = "../dfo-ui-systems" }
 dfo-ui-enhanced = { path = "../dfo-ui-enhanced" }
 dfo-render = { path = "../dfo-render" }
+# The film's set is grown on dfo-scene's mesh kit; its continent is dfo-ui-frame's.
+dfo-scene = { path = "../dfo-scene" }
+dfo-ui-frame = { path = "../dfo-ui-frame" }
 
 [dev-dependencies]
 naga = { version = "30", features = ["wgsl-in"] }

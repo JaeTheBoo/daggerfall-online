@@ -5,6 +5,7 @@
 //! request enum. Nothing here decides an outcome.
 
 pub mod character_slots;
+pub mod film_build;
 pub mod front;
 pub mod intro_cue;
 pub mod intro_film;
