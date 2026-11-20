@@ -534,6 +534,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-events"
+version = "0.1.0"
+dependencies = [
+ "dfo-motor",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-hosts"
 version = "0.1.0"
 dependencies = [
