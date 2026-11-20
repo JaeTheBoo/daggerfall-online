@@ -1,5 +1,5 @@
 // RUN: export ARENA2_PATH=/home/claude/dfdata/arena2 && node client-rs/conformance/shots/itemart-js.mjs [--runs 3] [--out /home/user/wt2/reports]
-//   [--screen pack|classic|shop|trade|loot] [--race Breton] [--gender male|female] [--root <repo checkout>]
+//   [--screen pack|classic|shop|trade|loot|portalbook] [--race Breton] [--gender male|female] [--root <repo checkout>]
 //   (from the repo root, with node_modules present or symlinked; uses the installed chromium at /opt/pw-browsers/chromium)
 //
 // Shoots the JS game's item screens for one fixed character and kit (itemart.html mounts each screen alone with fake
@@ -38,6 +38,7 @@ const SHOTS = [
   ['itemart-js-shop.png', 'shop', null],
   ['itemart-js-trade.png', 'trade', null],
   ['itemart-js-loot.png', 'loot', null],
+  ['itemart-js-portalbook.png', 'portalbook', null],
 ];
 
 /** A name not yet on disk: `name`, else v2_name, v3_name, ... */

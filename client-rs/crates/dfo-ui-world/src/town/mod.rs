@@ -2,6 +2,7 @@
 //! town sheet ([`sheet`]) with its name plates ([`nameplates`]), the Imperial City's sheet ([`imperial`]), and the
 //! door that picks between the held map and the classic automap ([`door`]).
 
+pub mod here;
 pub mod imperial;
 pub mod nameplates;
 pub mod sheet;

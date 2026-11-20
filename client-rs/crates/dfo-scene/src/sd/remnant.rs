@@ -96,9 +96,9 @@ pub fn wear(m: Metal) -> Wear {
 }
 
 // SD_REMNANT_DIAL.
-const DIAL_Y: f64 = 6.75;
-const DIAL_Z: f64 = -1.32;
-const DIAL_R: f64 = 2.2;
+pub const DIAL_Y: f64 = 6.75;
+pub const DIAL_Z: f64 = -1.32;
+pub const DIAL_R: f64 = 2.2;
 const DIAL_RIM: f64 = 2.06;
 const DIAL_RING: f64 = 1.55;
 const DIAL_D: f64 = 0.1;

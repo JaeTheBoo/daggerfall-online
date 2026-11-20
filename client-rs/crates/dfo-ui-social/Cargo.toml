@@ -8,6 +8,8 @@ description = "The DFO Online screens past classic Daggerfall: chat, social, par
 [dependencies]
 dfo-ui = { path = "../dfo-ui" }
 dfo-assets = { path = "../dfo-assets" }
+# The party ping's geometry (systems/party/partyPing.js), which party_ping.rs draws from.
+dfo-society = { path = "../dfo-society" }
 
 [dev-dependencies]
 dfo-render = { path = "../dfo-render" }
