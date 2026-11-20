@@ -977,6 +977,7 @@ dependencies = [
  "dfo-assets",
  "dfo-intent",
  "dfo-render",
+ "dfo-scene",
  "dfo-ui",
  "dfo-ui-enhanced",
  "dfo-ui-world",

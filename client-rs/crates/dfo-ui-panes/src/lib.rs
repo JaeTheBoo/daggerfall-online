@@ -5,6 +5,7 @@
 pub mod arena;
 pub mod cards;
 pub mod classic;
+pub mod deckplan;
 pub mod flow;
 pub mod gambit;
 pub mod listpicker;

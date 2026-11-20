@@ -22,6 +22,9 @@ pub fn shots(ctx: &mut Ctx) -> R {
         ArenaWindow::default().sheet(&v, &m, &ArenaWords::default()).draw(&ctx.kit, &ctx.fonts, &mut q);
         ctx.save("arena", &q)?;
     }
+    if ctx.wants("deckplan") {
+        deckplan(ctx)?;
+    }
     Ok(())
 }
 
@@ -112,4 +115,37 @@ fn arena_bouts() -> ArenaModel {
         ],
         ..ArenaModel::default()
     }
+}
+
+/// The same deck and fittings as conformance/shots/uib/panes-deckplan.js, the chest taken up.
+fn deckplan(ctx: &mut Ctx) -> R {
+    use dfo_scene::naval::deck_fittings::Fitting;
+    use dfo_ui_panes::deckplan::*;
+    let (nx, nz) = (8usize, 24usize);
+    let mut y = vec![0.0; nx * nz];
+    for k in 0..nz {
+        for i in 0..nx {
+            let lost = if k >= 18 { (k - 18) / 2 + 1 } else { 0 };
+            let edge = if i == 0 || i == nx - 1 { 0.2 } else { 0.0 };
+            y[k * nx + i] = if i < lost || i >= nx - lost { f64::NAN } else { 1.0 + k as f64 * 0.05 + edge };
+        }
+    }
+    let deck = DeckGrid { nx, nz, cell: 0.5, min_x: -2.0, min_z: -6.0, y };
+    let fit = |m, x, z, yaw| Fitting { m, x, z, yaw };
+    let words = DeckWords::default();
+    let mut win =
+        DeckPlanWindow::new(vec![fit(41815, -1.0, -3.0, 0), fit(41811, 0.5, 0.0, 2), fit(41816, 1.0, 3.5, 4)], &words);
+    let foot: Footprint = &|m| Some(if m == 41811 { [1.0, 0.6] } else { [0.8, 0.8] });
+    let v = ctx.view();
+    let pr = DeckPlanWindow::plan_rect(&v);
+    let view = PlanView::new(&deck, pr.w, pr.h);
+    let (sx, sy) = view.to_screen(0.5, 0.0);
+    win.press(&view, sx, sy, foot, &|_, _| None, &words);
+    win.drop_drag();
+    let canvas = paint(&deck, &view, &win, foot, pr.w.round() as u32, pr.h.round() as u32);
+    let tex = ctx.upload(&canvas.image());
+    let v = ctx.view();
+    let mut q = Quads::new();
+    win.sheet(&v, Some(tex), &view, "Sea Wren", &words).draw(&ctx.kit, &ctx.fonts, &mut q);
+    ctx.save("deckplan", &q)
 }
