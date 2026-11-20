@@ -105,6 +105,13 @@ fn block(min: [f32; 3], max: [f32; 3], tex: TexKey) -> MeshData {
     m
 }
 
+/// Where the demo's camera starts.
+pub const DEMO_ENTRY: Pose = Pose {
+    eye: [0.0, 1.7, -4.0],
+    yaw: 0.0,
+    pitch: 0.05,
+};
+
 /// A synthetic scene: a chequered ground, pillars and a row of cut-out flats.
 pub fn demo() -> Loaded {
     let textures = vec![
@@ -155,11 +162,7 @@ pub fn demo() -> Loaded {
     Loaded {
         textures,
         scene: SceneData { meshes, billboards },
-        entry: Pose {
-            eye: [0.0, 1.7, -4.0],
-            yaw: 0.0,
-            pitch: 0.05,
-        },
+        entry: DEMO_ENTRY,
         dungeon: false,
         lights: vec![],
     }

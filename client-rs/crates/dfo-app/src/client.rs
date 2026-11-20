@@ -42,6 +42,8 @@ pub struct Client {
     /// The place's static scene: the mobiles' batches ride on it for a rebuild.
     scene: SceneData,
     mobiles_drawn: bool,
+    /// A new place: rebuild its mobiles at once, not at the rate's next turn.
+    mobiles_fresh: bool,
     lighting: Lighting,
     pub cam: Camera,
     /// Time since the last tick, and the eye at it.
@@ -81,6 +83,7 @@ impl Client {
             loaded: None,
             scene: SceneData::default(),
             mobiles_drawn: false,
+            mobiles_fresh: false,
             lighting: Lighting::default(),
             cam: Camera::new(aspect),
             acc: 0.0,
@@ -93,25 +96,27 @@ impl Client {
         }
     }
 
-    /// Load the source's place when it is not the one drawn.
+    /// Load the source's place when it is not the one drawn. The first place must load; a later one that will not
+    /// is reported and the scene shown stays.
     fn arrive(&mut self, gpu: &Gpu) -> Result<(), String> {
         let want = self.source.view().place.clone();
         if self.shown.as_ref() == Some(&want) {
             return Ok(());
         }
-        let mut loaded = match &want {
-            None => world::demo(),
-            Some(p) => {
-                let arena2 =
-                    self.arena2.as_deref().ok_or("no ARENA2: set ARENA2_PATH or run sh tools/fetch-data.sh")?;
-                places::load(arena2, p, self.ground)?
+        let mut loaded = match self.load(&want) {
+            Ok(l) => l,
+            Err(e) if self.shown.is_some() => {
+                eprintln!("dfo-app: {want:?} did not load ({e}); the last place stays");
+                self.shown = Some(want);
+                return Ok(());
             }
+            Err(e) => return Err(e),
         };
         upload(&mut self.renderer, gpu, std::mem::take(&mut loaded.textures));
         self.renderer.set_sky(gpu, &loaded.sky().unwrap_or_else(SkyPanorama::fallback));
         self.scene = std::mem::take(&mut loaded.scene);
         self.renderer.load_scene(gpu, &self.scene)?;
-        self.mobiles_drawn = false;
+        self.mobiles_fresh = true;
         if let Some(p) = &want {
             self.source.arrived(p, loaded.entry);
         }
@@ -123,8 +128,20 @@ impl Client {
         self.lighting = if want.is_none() { world::demo_lighting() } else { loaded.lighting(eye) };
         self.loaded = Some(loaded);
         self.shown = Some(want);
+        self.sprites.observe(&self.source.view().mobiles);
         self.place_camera();
         Ok(())
+    }
+
+    fn load(&self, place: &Option<Place>) -> Result<Loaded, String> {
+        match place {
+            None => Ok(world::demo()),
+            Some(p) => {
+                let arena2 =
+                    self.arena2.as_deref().ok_or("no ARENA2: set ARENA2_PATH or run sh tools/fetch-data.sh")?;
+                places::load(arena2, p, self.ground)
+            }
+        }
     }
 
     /// The eye between the last two ticks, the look the player's own.
@@ -149,6 +166,7 @@ impl Client {
             self.prev_eye = self.source.view().pose.eye;
             let intents = self.input.take_tick();
             self.source.tick(TICK, &intents);
+            self.sprites.observe(&self.source.view().mobiles);
             self.arrive(gpu)?;
         }
         self.place_camera();
@@ -168,7 +186,10 @@ impl Client {
         self.sprite_dt += dt;
         let now = self.clock_ms;
         let mobiles = &self.source.view().mobiles;
-        if (!mobiles.is_empty() || self.mobiles_drawn) && self.mobiles_rate.due(now, !self.mobiles_drawn) {
+        if mobiles.is_empty() && !self.mobiles_drawn {
+            // Nothing to draw: the clocks owe nothing, so a mobile that comes later starts from its first frame.
+            self.sprite_dt = 0.0;
+        } else if self.mobiles_rate.due(now, self.mobiles_fresh) {
             let mut up = Vec::new();
             let batches = self.sprites.update(mobiles, self.sprite_dt, self.cam.eye, &mut up);
             upload(&mut self.renderer, gpu, up);
@@ -180,6 +201,7 @@ impl Client {
             self.scene.billboards.truncate(n);
             r?;
             self.sprite_dt = 0.0;
+            self.mobiles_fresh = false;
         }
         if let Some(l) = self.loaded.as_ref().filter(|l| l.dungeon) {
             if self.lights_rate.due(now, false) {
@@ -230,6 +252,10 @@ mod tests {
         fn tick(&mut self, _dt: f64, intents: &[Intent]) {
             self.ticks.lock().unwrap().push(intents.to_vec());
             self.view.pose.eye[2] += 1.0;
+            // On the third tick it names a place this client cannot load (it has no ARENA2).
+            if self.ticks.lock().unwrap().len() == 3 {
+                self.view.place = Some(Place::Block { name: "NOPE.RDB".into() });
+            }
         }
         fn view(&self) -> &WorldView {
             &self.view
@@ -244,6 +270,16 @@ mod tests {
         let source = Recorder { view: WorldView::default(), ticks: Arc::clone(&ticks) };
         let c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(source), None, false, 1.0);
         Some((gpu, c, ticks))
+    }
+
+    #[test]
+    fn a_place_that_will_not_load_keeps_the_scene_shown() {
+        let Some((gpu, mut c, ticks)) = client() else { return };
+        for _ in 0..10 {
+            c.frame(&gpu, TICK).expect("the loop carries on");
+        }
+        assert_eq!(ticks.lock().unwrap().len(), 10, "the world still ticks");
+        assert_eq!(c.shown, Some(Some(Place::Block { name: "NOPE.RDB".into() })), "asked once, not every frame");
     }
 
     #[test]

@@ -309,6 +309,15 @@ mod tests {
         keys.dedup();
         assert_eq!(keys.len(), d.textures.len(), "each texture once");
         assert!(d.lighting(d.entry.eye).points.len() <= MAX_POINT_LIGHTS);
+        // The entry is the starting block's marker, inside that block's square.
+        let [m, c, p] = maps_bytes(&a).unwrap();
+        let maps = MapsFile::new(&m, &c, &p).unwrap();
+        let blocks = location(&maps, "Daggerfall", "Privateer's Hold").unwrap().dungeon.blocks.unwrap();
+        let start = blocks.iter().find(|b| b.is_starting_block).unwrap();
+        let side = RDB_SIDE as f32;
+        let (x0, z0) = (start.x as f32 * side, start.z as f32 * side);
+        let [ex, _, ez] = d.entry.eye;
+        assert!((x0..x0 + side).contains(&ex) && (z0..z0 + side).contains(&ez), "{:?} vs block {start:?}", d.entry);
     }
 
     #[test]

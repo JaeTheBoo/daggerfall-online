@@ -108,7 +108,7 @@ fn main() {
 
 /// The offline viewer for the command line's place; with none, the demo scene from its own start.
 fn source(args: &Args) -> OfflineViewer {
-    let start = args.pose.or_else(|| args.place.is_none().then(|| world::demo().entry));
+    let start = args.pose.or_else(|| args.place.is_none().then_some(world::DEMO_ENTRY));
     OfflineViewer::new(args.place.clone(), start)
 }
 
@@ -270,8 +270,10 @@ impl ApplicationHandler for App {
                 }
             }
             WindowEvent::Focused(false) => s.grab(false),
+            // The OS's key repeat is no new press, even for a key held through a focus change.
             WindowEvent::KeyboardInput {
-                event: KeyEvent { physical_key: PhysicalKey::Code(code), state, .. }, ..
+                event: KeyEvent { physical_key: PhysicalKey::Code(code), state, repeat: false, .. },
+                ..
             } => {
                 if code == KeyCode::Escape {
                     if state == ElementState::Pressed {
