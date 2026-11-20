@@ -769,6 +769,7 @@ dependencies = [
 name = "dfo-sysb"
 version = "0.1.0"
 dependencies = [
+ "dfo-arena",
  "dfo-combat",
  "dfo-economy",
  "dfo-items",
@@ -776,7 +777,9 @@ dependencies = [
  "dfo-magic",
  "dfo-motor",
  "dfo-quest",
+ "dfo-sea",
  "dfo-sheet",
+ "dfo-society",
  "dfo-trades",
  "dfo-travel",
  "dfo-wire",
