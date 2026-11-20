@@ -1,0 +1,21 @@
+[package]
+name = "dfo-seats"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "Guild seats, their works and the crown castles, online homes and their rent and votes, and the net's fishing act, as the client shows and predicts them."
+
+[dependencies]
+# jsmath: V8's hypot, min and max (NaN and -0 as the JS reads them)
+dfo-motor = { path = "../dfo-motor" }
+# js: Number's toString, toFixed, JSON.stringify and ToNumber as the JS reads them
+dfo-items = { path = "../dfo-items" }
+# the house names' law (relay::law::peers::read_house)
+dfo-wire = { path = "../dfo-wire" }
+# REGION_NAMES and BAY_REGION_COUNT (formats/mapsTables.js)
+dfo-assets = { path = "../dfo-assets" }
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+regex = "1"
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

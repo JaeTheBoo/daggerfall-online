@@ -201,3 +201,14 @@ timers; the crate shows their answers and builds the client's intents. `conforma
 holds every case to it. What the host alone knows (a kill's word, the boards' door, the ketch's station, province
 names in the player's language) comes in through `board::timers::TimerHost`; candidate names through
 `board::chapter::ResidentNames`.
+
+## Seats, forts, castles, homes and fishing (`dfo-seats`)
+
+`crates/dfo-seats` holds the rules the client shows for guild seats, forts and the crown castle, online homes, and the
+net. `seat_law` and `fort` give the seat's words, map marks, week, Chronicle, Edicts, battles and Seasons. `edicts`
+gives a held seat's shop factor, Festive buff, Curfew watch and Bounty asks, through the `EdictsHost` trait. `castle`,
+`gift`, `house`, `home`, `home_listing`, `home_vote` and `home_rent` give the castle, gifts, houses, deeds, doors,
+layouts, rent, looks, listings and votes. `seat_book` gives the moderators' chat words and the seat clock. `fish` gives
+the net's act and the cast's rules. The service referees every outcome; the client words it and sends the intent.
+`conformance/seats.fixture.mjs` writes `fixtures/seats/*.json` from the real JS, past the Bay too, and
+`cargo test -p dfo-seats` holds every case to it.

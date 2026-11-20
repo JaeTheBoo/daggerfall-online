@@ -671,6 +671,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-seats"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-items",
+ "dfo-motor",
+ "dfo-wire",
+ "regex",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-sheet"
 version = "0.1.0"
 dependencies = [
