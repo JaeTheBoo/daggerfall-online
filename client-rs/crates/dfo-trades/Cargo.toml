@@ -16,6 +16,7 @@ dfo-society = { path = "../dfo-society" }
 dfo-sheet = { path = "../dfo-sheet" }
 dfo-assets = { path = "../dfo-assets" }
 dfo-quest = { path = "../dfo-quest" }
+dfo-magic = { path = "../dfo-magic" }
 
 [dev-dependencies]
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
