@@ -1,12 +1,10 @@
-//! The Fleet page on the pause menu's Holdings rail, ported from `src/ui/fleetPage.js` onto the page kit: a card for
-//! every ship the player holds (where she is, her worth, her hull, canvas and crew, her refits) with her acts
-//! (Summon, Send away, Repair, Shipwright, Hold, Refit, Rename, Show name, Crew, Colours, Deck, Paint, Figurehead)
-//! and the one panel open under her card (refits, crew posts, rename, colours, paint).
+//! The Fleet page on the pause menu's Holdings rail, ported from `src/ui/fleetPage.js` onto the page kit: a card
+//! for every ship the player holds (where she is, worth, hull, canvas, crew, refits), her acts, and the one panel
+//! open under her card (refits, crew posts, rename, colours, paint).
 //!
-//! Each act comes back as a [`FleetRequest`]; the host's answer comes back through [`FleetPage::say`] and stands
-//! under her card. Departures: no deed or parts picture, meters are counts, and the flag and paint previews are not
-//! drawn (their designers are steppers over the choices the state hands in). An act the host would refuse is drawn
-//! dim with its reason under the card, where the JS keeps it pressable with the reason as a tooltip.
+//! Each act comes back as a [`FleetRequest`]; the host's answer comes back through [`FleetPage::say`]. Departures:
+//! no deed or parts picture, meters are counts, no flag or paint previews (steppers instead), and a refused act is
+//! drawn dim with its reason under the card instead of a tooltip.
 
 use dfo_ui::page::Page;
 use dfo_ui::text::Font;

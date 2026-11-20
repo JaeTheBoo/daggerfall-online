@@ -1,14 +1,10 @@
-//! The Firmament, ported from `src/ui/firmamentWindow.js`: the star tree's sky (the seven birthsigns, the combat
-//! ring inside, the craft ring outside), its pan and zoom, the bar of buttons, the summary at the side and the card
-//! a hovered star shows.
+//! The Firmament, ported from `src/ui/firmamentWindow.js`: the star tree's sky (seven birthsigns, the combat
+//! ring inside, the craft ring outside), its pan and zoom, the button bar, the side summary and a star's card.
 //!
-//! The tree's law (firmamentLaw.js: the path to a star, the points left, what a removal takes, the build codes)
-//! is the rules crate's. The window asks it through [`FirmamentState`] and answers presses as
-//! [`FirmamentRequest`]s; it keeps only its own view (pan, zoom, hover, the search). The words a refusal says
-//! are here ([`Refusal::words`]) so the rules crate answers a kind, not a sentence.
-//!
-//! The sky is painted on a [`Canvas`] in the Enhanced Plus colours (PLUS_SKY); the JS's glow (canvas shadows),
-//! the dust's twinkle, the bursts and the Grimoire dress are left out. Labels are the classic font.
+//! The tree's law (paths, points left, removals, build codes) is the rules crate's: the window asks through
+//! [`FirmamentState`] and answers presses as [`FirmamentRequest`]s, keeping only its view. The refusal words are
+//! here ([`Refusal::words`]) so the rules crate answers a kind. The sky is painted on a [`Canvas`] in the Enhanced
+//! Plus colours; the glow, twinkle, bursts and the Grimoire dress are left out.
 
 use dfo_ui::hud::Art;
 use dfo_ui::image::UiImage;
@@ -235,8 +231,10 @@ pub enum FirmamentRequest {
     Learn(String),
     /// A right press (or a long touch) on a learned star: remove it and what depends on it.
     Remove(String),
+    /// Accept the pending stars; the caller shows the confirm box first, as the JS's Enter and Accept do.
     Accept,
     Discard,
+    /// Respec; the caller confirms first.
     Respec,
     Share,
     /// Close; the caller asks again when changes are unaccepted (the JS's armed close).
@@ -375,7 +373,12 @@ impl FirmamentWindow {
         self.hold();
     }
 
-    /// The wheel: `exp(-deltaY * 0.0015)` at the pointer.
+    /// The press ended without a release (the pointer left the window or lost its capture): drop the drag.
+    pub fn cancel(&mut self) {
+        self.drag = None;
+    }
+
+    /// The wheel, `delta_y` in pixels (see `heldmap::wheel_pixels`): `exp(-deltaY * 0.0015)` at the pointer.
     pub fn wheel(&mut self, sx: f64, sy: f64, delta_y: f64) {
         self.zoom_at(sx, sy, (-delta_y * 0.0015).exp());
     }
@@ -393,15 +396,17 @@ impl FirmamentWindow {
         best.map(|b| b.0.key.clone())
     }
 
-    /// `focusSign`: centre on the birthsign.
+    /// `focusSign`: centre on the birthsign, clear of the summary panel; with no sign, the whole sky.
     pub fn focus_sign(&mut self, s: &dyn FirmamentState) {
-        let Some(key) = s.sign_key() else { return };
-        if let Some(n) = s.nodes().iter().find(|n| n.key == key) {
-            self.z = self.z.max(0.6);
-            self.x = -n.x * self.z;
-            self.y = -n.y * self.z + self.bar_foot() / 2.0;
-            self.hold();
-        }
+        let nodes = s.nodes();
+        let Some(n) = s.sign_key().and_then(|key| nodes.iter().find(|n| n.key == key)) else {
+            self.fit();
+            return;
+        };
+        self.z = self.z.max(0.75);
+        self.x = -n.x * self.z - if self.side_open { 160.0 } else { 0.0 };
+        self.y = -n.y * self.z + self.bar_foot() / 2.0;
+        self.hold();
     }
 
     pub fn pointer_down(&mut self, s: &dyn FirmamentState, sx: f64, sy: f64, right: bool) -> Option<FirmamentRequest> {

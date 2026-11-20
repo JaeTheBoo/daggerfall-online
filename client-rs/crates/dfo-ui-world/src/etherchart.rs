@@ -1,13 +1,11 @@
-//! The chart of the Eltheric Ocean, ported from `src/ui/etherChartWindow.js`: the charted isles over the depths'
-//! waters, the bands' bounds and the Veil, the grid and the scale, the legends' haunts, Veilhaven's peace, the day's
-//! vaults, the Aether storm and the treasure fleet, the ship (or her pointer off the chart) and the named isle's card,
-//! with the depth ruler over it and the key and the tools under it.
+//! The chart of the Eltheric Ocean, ported from `src/ui/etherChartWindow.js`: the charted isles, the bands and
+//! the Veil, grid and scale, legends' haunts, Veilhaven's peace, the day's vaults, the storm and the fleet, the ship
+//! (or her pointer off the chart) and the named isle's card, with the depth ruler, the key and the tools.
 //!
-//! [`chart_model`] is the JS's chartModel, the laying out of every mark and name. [`paint_chart`] paints the marks on
-//! a [`Canvas`] over the opaque sea, and [`EtherChartWindow::draw`] letters the words over it in the classic font.
-//! The sea's box, the Veil, the league and the bands are the world's own constants (world/ethericSea.js); the isles,
-//! the legends and the day's events come in through [`EtherChartState`]. Departures: the words are the classic font,
-//! the Veil's gradient is banded, the key's marks are drawn on the chart's foot in one picture.
+//! [`chart_model`] lays out every mark and name; [`paint_chart`] paints the marks on a [`Canvas`] over the opaque
+//! sea, and [`EtherChartWindow::draw`] letters the words in the classic font. The isles, legends and the day's
+//! events come in through [`EtherChartState`]. Departures: the classic font, a banded Veil gradient, and the key's
+//! marks drawn on the chart's foot in one picture.
 
 use dfo_ui::hud::Art;
 use dfo_ui::image::UiImage;
@@ -1428,7 +1426,13 @@ impl EtherChartWindow {
         None
     }
 
-    /// The wheel's travel, gathered a step each CHART_WHEEL_STEP, zooming about the pointer.
+    /// The press ended without a release (the pointer left the window or lost its capture): drop the drag.
+    pub fn cancel(&mut self) {
+        self.drag = None;
+    }
+
+    /// The wheel's travel in pixels (the caller makes a line notch 40), gathered a step each CHART_WHEEL_STEP, zooming about
+    /// the pointer.
     pub fn wheel(&mut self, delta_y: f64, px: f64, py: f64, width: f64, height: f64) {
         self.wheel += delta_y;
         if self.wheel.abs() < CHART_WHEEL_STEP {
@@ -1495,7 +1499,7 @@ impl EtherChartWindow {
     pub fn moved(&mut self, s: &dyn EtherChartState, font: &Font, px: f64, py: f64, width: f64, height: f64) {
         let (_, _, m) = Self::size(width, height);
         if let Some((at, view, moved)) = self.drag {
-            let moved = moved || (px - at.0).hypot(py - at.1) >= CHART_TAP_PX;
+            let moved = moved || (px - at.0).hypot(py - at.1) > CHART_TAP_PX;
             let k = CHART_ZOOMS[view.zoom];
             if moved {
                 self.view = clamp_chart_view(ChartView {

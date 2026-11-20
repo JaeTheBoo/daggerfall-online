@@ -1,13 +1,11 @@
-//! DFO Online's world screens beyond classic Daggerfall, ported from `src/ui` (the JS stays the source of truth):
-//! the held map and its ink ([`heldmap`], [`tamriel`], [`ink`], [`inkplan`]), the leftovers of the exterior automap and the map
-//! doors ([`extautomap`], [`mapui`]), the travel overlays dfo-ui's travel map lacks ([`travel`]), the town and wild
-//! maps ([`town`], [`wild`]), the ether chart ([`etherchart`]), the firmament ([`firmament`]), the fleet and naval
-//! windows ([`fleet`], [`naval`]), the gate and Elite Gate windows ([`gate`], [`elitegates`]) and the POI panels
-//! ([`poi`]).
+//! DFO Online's world screens beyond classic Daggerfall, ported from `src/ui`: the held map and its ink
+//! ([`heldmap`], [`tamriel`], [`ink`], [`inkplan`]), automap leftovers ([`extautomap`], [`mapui`]), travel overlays
+//! ([`travel`]), town and wild maps ([`town`], [`wild`]), the ether chart, the firmament, fleet and naval windows,
+//! the gate and Elite Gate windows and the POI panels.
 //!
-//! Each screen draws into dfo-ui's [`dfo_ui::Quads`] and decides nothing: its state comes in through a small trait
-//! the game's crates implement later, and every press comes back as a request enum for the app to map onto
-//! dfo-intent. The ink maps paint on a CPU [`canvas::Canvas`] first, as the JS paints on a 2D canvas.
+//! Each screen draws into dfo-ui's [`dfo_ui::Quads`] and decides nothing: state comes in through a small trait and
+//! every press goes out as a request enum. Ink maps paint on a CPU [`canvas::Canvas`] first, as the JS paints on a
+//! 2D canvas.
 
 pub mod canvas;
 pub mod elitegates;

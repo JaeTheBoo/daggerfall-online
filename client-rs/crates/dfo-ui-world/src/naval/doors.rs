@@ -57,11 +57,12 @@ impl NavalDoors {
     /// Opens `w`; a window already in that slot is shut first (its close comes back as `reason: "close"`).
     pub fn open(&mut self, w: NavalWindow) -> Vec<DoorRequest> {
         let mut out = Vec::new();
+        // a reopened window is a new overlay, so it goes back on top
         if self.is_open(w) {
             out.push(DoorRequest::Closed { window: w, reason: "close".into() });
-        } else {
-            self.open.push(w);
+            self.open.retain(|o| *o != w);
         }
+        self.open.push(w);
         out.push(DoorRequest::Opened(w));
         out
     }
@@ -94,5 +95,16 @@ mod tests {
         assert!(d.close(NavalWindow::Plunder, "close").is_none());
         assert!(d.close(NavalWindow::Yard, "leave").is_some());
         assert!(!d.is_open(NavalWindow::Yard));
+    }
+
+    #[test]
+    fn a_reopened_window_goes_back_on_top() {
+        let mut d = NavalDoors::default();
+        d.open(NavalWindow::Yard);
+        d.open(NavalWindow::EtherChart);
+        d.open(NavalWindow::Yard);
+        assert_eq!(d.top(), Some(NavalWindow::Yard));
+        assert!(d.close(NavalWindow::Yard, "close").is_some());
+        assert_eq!(d.top(), Some(NavalWindow::EtherChart));
     }
 }

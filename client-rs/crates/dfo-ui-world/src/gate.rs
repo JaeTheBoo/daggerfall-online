@@ -1,18 +1,11 @@
-//! The Oblivion gate's screens, ported from `src/ui/gate/`: the street banner (gateBanner.js), the boss's bar
-//! (gateBossBar.js), the damage chart after his fall (gateDamageChart.js), his ground and peril felt at the screen's
-//! edge (gateGroundView.js), the gate's ring on the maps (gateMapMark.js), the night's marks card
-//! (gateMarksView.js), the fight's title card (gateTitleCard.js) and the label over the veil (gateVeil.js's page
-//! layer; the veil itself is a render pass).
+//! The Oblivion gate's screens, ported from `src/ui/gate/`: the street banner, the boss's bar, the damage chart,
+//! his ground and peril at the screen's edge, the gate's ring on the maps, the marks card, the title card and the
+//! label over the veil.
 //!
-//! The JS builds each overlay from a *Model function, then writes DOM nodes. The models that only read their
-//! arguments are ported here as pure functions ([`damage_chart_model`], [`title_card_model`],
-//! [`ground_view_model`], [`marks_card_alpha`], [`gate_ring_texels`]). `bossBarModel` reads the gate's rule tables
-//! (gateBrain.js's attacks and profiles), so the gate's rules crate builds its output, a [`BossBar`], and this
-//! module only draws it; [`half_state`], [`boss_bar_alpha`] and the words are here for that crate to use.
-//!
-//! The overlays are drawn in window pixels with the classic fonts. One classic font pixel is [`Hud::u`] window
-//! pixels; the JS's CSS sizes are halved into font pixels. Departures: no CSS animation (the pulse, the callout's
-//! slide, the ghost segment); the marks' SVG icons are drawn as a ring with the mark's first letter.
+//! Models that read only their arguments are pure functions here ([`damage_chart_model`], [`title_card_model`],
+//! [`ground_view_model`], [`marks_card_alpha`], [`gate_ring_texels`]). `bossBarModel` reads the gate's rule
+//! tables, so the rules crate builds a [`BossBar`] and this module draws it. One classic font pixel is [`Hud::u`]
+//! window pixels. Departures: no CSS animation; mark icons are a ring with the mark's first letter.
 
 // The models keep the JS's `!(a >= b)` tests: they read NaN (a missing time) the way the JS does.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
@@ -812,7 +805,7 @@ pub fn peril_words(name: &str) -> String {
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Peril {
     pub name: String,
-    /// A marked blow's own order, said in place of "<name> - move!".
+    /// A marked blow's own order, said in place of "`<name>` - move!".
     pub order: Option<String>,
     /// Its wind-up's share.
     pub t: f64,
@@ -969,12 +962,12 @@ pub const MARK_TIPS: [(&str, &str); 13] = [
     ("legion", "Stop the Atronachs. Break the Ward-Bearers."),
 ];
 
-/// MARK_TIPS[id], "" when it has none.
+/// `MARK_TIPS[id]`, "" when it has none.
 pub fn mark_tip(id: &str) -> &'static str {
     MARK_TIPS.iter().find(|(k, _)| *k == id).map_or("", |(_, t)| t)
 }
 
-/// ASPECT_ELEMENT[id], Fire when unknown.
+/// `ASPECT_ELEMENT[id]`, Fire when unknown.
 pub fn aspect_element(id: &str) -> &'static str {
     ASPECT_ELEMENT.iter().find(|(k, _)| *k == id).map_or("Fire", |(_, e)| e)
 }

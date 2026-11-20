@@ -205,7 +205,7 @@ impl ImperialSheet {
         for y in cy0..cy1 {
             for x in cx0..cx1 {
                 let px = slice.get(x, y);
-                c.fill_rect(x as f64, y as f64, 1.0, 1.0, px);
+                c.blend_px(x as usize, y as usize, px);
             }
         }
         if let Some(me) = self.me(s) {

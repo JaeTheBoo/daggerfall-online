@@ -208,7 +208,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         if let Some(q) = find {
-            win.key("KeyF", false, &bay);
+            let f = win.find_rect();
+            win.press(f[0] + 4.0, f[1] + 4.0, &bay);
             for ch in q.chars() {
                 win.text(ch, &bay);
             }

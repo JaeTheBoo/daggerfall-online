@@ -1,12 +1,10 @@
-//! The continent past the Bay on the held map, ported from `src/ui/tamrielInk.js`: the geometry that cuts the
-//! continent's lines to the outside of the Bay's rectangle and stitches them to the Bay's own coast, the marching
-//! squares and corner cuts that smooth the traced land, the Find box's rows past the Bay, the hover's words, and the
-//! painter of the continent's layer.
+//! The continent past the Bay on the held map, ported from `src/ui/tamrielInk.js`: cutting the continent's lines
+//! to outside the Bay's rectangle and stitching them to the Bay's coast, smoothing the traced land, the Find rows
+//! past the Bay, the hover's words, and the continent layer's painter.
 //!
-//! The sheet's coordinates are the Bay's map pixels (the Bay at `0..1000 x 0..500`, the rest of Tamriel negative or
-//! past those edges), which is what [`dfo_intent::world_pixel_key`] keys. What the land is (its traced chains, its
-//! provinces, seas and cities) is the world crates': they fill a [`TamrielInk`] and answer [`TamrielLand`]. The
-//! roads' tiles past the Bay and the countryside's marks are not painted here (`paintPastBay`).
+//! Coordinates are the Bay's map pixels extended past its edges, keyed by [`dfo_intent::world_pixel_key`]. The land
+//! itself is the world crates': they fill a [`TamrielInk`] and answer [`TamrielLand`]. Roads and countryside marks
+//! past the Bay are not painted here.
 
 use crate::canvas::{Canvas, Pt};
 use crate::ink::{mark_kind, pen, round_corners, spaced_name, to_paper, View};

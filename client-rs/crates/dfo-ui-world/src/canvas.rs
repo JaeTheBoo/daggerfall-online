@@ -59,6 +59,14 @@ impl Canvas {
         d[3] = oa;
     }
 
+    /// Source-over one whole pixel; off the canvas does nothing. Per-pixel washes use this, not a 1x1 `fill_rect`,
+    /// which pays a whole polygon fill per pixel.
+    pub fn blend_px(&mut self, x: usize, y: usize, c: Rgba) {
+        if x < self.width as usize && y < self.height as usize {
+            self.blend(x, y, c, 1.0);
+        }
+    }
+
     /// Fill a rectangle (canvas pixels) with `c`, blended.
     pub fn fill_rect(&mut self, x: f64, y: f64, w: f64, h: f64, c: Rgba) {
         let r = [(x, y), (x + w, y), (x + w, y + h), (x, y + h)];
@@ -87,9 +95,13 @@ impl Canvas {
         let py1 = (y1.ceil().min(h as f64)).max(0.0) as usize;
         let mut cover = vec![0.0f64; w];
         let mut xs: Vec<(f64, i32)> = Vec::new();
+        let mut touched = (0usize, 0usize);
         for py in py0..py1 {
-            cover.iter_mut().for_each(|v| *v = 0.0);
-            let mut touched = (usize::MAX, 0usize);
+            // only the last row's span holds coverage
+            if touched.0 < touched.1 {
+                cover[touched.0..touched.1].iter_mut().for_each(|v| *v = 0.0);
+            }
+            touched = (usize::MAX, 0usize);
             for s in 0..SS {
                 let sy = py as f64 + (s as f64 + 0.5) / SS as f64;
                 xs.clear();

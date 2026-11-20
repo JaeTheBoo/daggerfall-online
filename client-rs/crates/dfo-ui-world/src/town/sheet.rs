@@ -628,7 +628,7 @@ pub fn paint_cells(c: &mut Canvas, view: &SheetView, w: usize, h: usize, pick: &
             if n > 0.0 {
                 let cover = n / (SS * SS) as f64;
                 let a = acc[3] / n * cover;
-                c.fill_rect(x as f64, y as f64, 1.0, 1.0, [acc[0] / n, acc[1] / n, acc[2] / n, a]);
+                c.blend_px(x, y, [acc[0] / n, acc[1] / n, acc[2] / n, a]);
             }
         }
     }

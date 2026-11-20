@@ -176,13 +176,7 @@ pub fn paint_wild_zone(c: &mut Canvas, view: &SheetView, ink: &WildInk, far: boo
             let a = ink.fog[o + 3] as f64 / 255.0 * fog;
             if a > 0.0 {
                 let p = &ink.fog[o..o + 3];
-                c.fill_rect(
-                    x as f64,
-                    y as f64,
-                    1.0,
-                    1.0,
-                    [p[0] as f64 / 255.0, p[1] as f64 / 255.0, p[2] as f64 / 255.0, a],
-                );
+                c.blend_px(x as usize, y as usize, [p[0] as f64 / 255.0, p[1] as f64 / 255.0, p[2] as f64 / 255.0, a]);
             }
         }
     }

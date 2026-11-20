@@ -1,7 +1,7 @@
 //! Small pieces every world screen shares: rect tests, a canvas picture on the screen, and the page kit's panels
 //! re-exported for the DOM screens.
 //!
-//! dfo-ui's textured quads cut texels under half alpha, so a canvas handed to [`upload_canvas`] should be painted on
+//! dfo-ui's textured quads cut texels under half alpha, so a canvas handed to [`upload_image`] should be painted on
 //! an opaque ground (parchment, the chart's sea): soft edges then blend into that ground, not into the frame.
 
 use dfo_ui::hud::Art;

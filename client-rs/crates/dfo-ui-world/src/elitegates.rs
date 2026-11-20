@@ -1,19 +1,11 @@
-//! The Elite Breach's screens, ported from `src/ui/eliteGates/`: the boards window (egBoardWindow.js), the start
-//! window (egStartPanel.js over egStartWindow.js's rows), the tracker over the world and the breach's panel and
-//! recap (egHud.js), the Spire's own HUD and the fall (egSpireHud.js), the party rows (egParty.js), the danger
-//! palettes (egAccess.js) and the arch's ink on the held map (egArchMapMark.js).
+//! The Elite Breach's screens, ported from `src/ui/eliteGates/`: the boards window, the start window, the tracker,
+//! panel and recap (egHud.js), the Spire's HUD and the fall, the party rows, the danger palettes and the arch's ink.
 //!
-//! The JS models read the breach's state `E` through the Spire's rule tables (egLaw.js, egLink.js, egVestige.js).
-//! Those tables are the rules crate's, so it builds each model's answer ([`EgHud`], [`SpireHud`], [`StartModel`],
-//! [`PanelModel`], [`Recap`], [`BoardView`]) and this module draws it and turns presses into requests. What reads
-//! only its arguments is ported here: the clocks and words ([`eg_count_text`], [`eg_board_clock`],
-//! [`eg_rank_text`], [`eg_board_line`], [`eg_recap_member_line`], [`eg_names_text`]), the party rows
-//! ([`eg_party_rows`]), the fall ([`eg_fall_model`]), the door marker ([`eg_door_marker`]), the form factor, the pad
-//! and touch maps and the palettes. egBeats.js (sounds and chat lines a beat plays) and egKit.js (CSS) have no window
-//! of their own; their words the windows need are in [`pres`].
-//!
-//! Departures: the DOM panels are dfo-ui's page kit (title bar, rows, foot) in the kit's brass, not egKit's stone;
-//! the sigils (SVG) are drawn as their names; no animation.
+//! The rules crate reads the breach through the Spire's rule tables and builds each model ([`EgHud`], [`SpireHud`],
+//! [`StartModel`], [`PanelModel`], [`Recap`], [`BoardView`]); this module draws it and turns presses into requests.
+//! What reads only its arguments is ported here: clocks, words, party rows, the fall, the door marker, the form
+//! factor, the pad and touch maps and the palettes. Departures: dfo-ui's page kit in brass, not egKit's stone;
+//! sigils drawn as their names; no animation.
 
 // The models keep the JS's `!(a >= b)` tests: they read NaN (a missing time) the way the JS does.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]

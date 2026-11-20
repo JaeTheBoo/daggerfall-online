@@ -388,7 +388,7 @@ pub fn paint_zone_map(
             let (mx, my) = view.to_map(x as f64 + 0.5, y as f64 + 0.5);
             let r = mask.ring_at_world(mx, my);
             let col = if r == 0 { ZONE_WASH } else { tiers[r as usize - 1] };
-            c.fill_rect(x as f64, y as f64, 1.0, 1.0, col);
+            c.blend_px(x as usize, y as usize, col);
         }
     }
     for r in 2..=WILD_RINGS {

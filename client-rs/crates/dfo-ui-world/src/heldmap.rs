@@ -1,18 +1,10 @@
-//! The held map, ported from `src/ui/heldMap.js`: the sheet of parchment held up in two gloved hands, where the
-//! world, town and dungeon sheets are inked. This port keeps the window's own laws and leaves the sheets' ink to
-//! [`crate::ink`], [`crate::tamriel`] and the town and automap modules:
-//!
-//! - where the sprite and its paper stand on the screen (`heldStageRect`, `heldStageRectArm`), the rise and fall;
-//! - the view: pan by drag and arrows, zoom by wheel and keys about the pointer, the glide to a goal, the settle;
-//! - the Find box over every place the sheet can name, the Bay's and past it (TAMRIEL-WIDE: world pixels, any
-//!   sign), ranked by DFU's weighted edit distance with the classic's cut-off, a homonym past the Bay with its way;
-//! - the pick: a press on the paper asks the state what is there and selects it; the card names it and offers
-//!   travel, info or teleport; Escape steps back one layer at a time;
-//! - the art's pixel laws: keying the thumbs out of the painting, the cut cuffs extended.
-//!
-//! Every outcome is the caller's: a journey, a teleport, a location's info come back as [`HeldRequest`]s, and the
-//! trip's words (time, cost) are the state's to say. Departures: no Morrowind-arm hands lane (the sheet is always
-//! laid flat), no gamepad stick, no zone map, waypoints, party list or legend panel.
+//! The held map, ported from `src/ui/heldMap.js`: the parchment held up in two gloved hands, where the world,
+//! town and dungeon sheets are inked ([`crate::ink`], [`crate::tamriel`] and the town and automap modules ink them).
+//! This module keeps the window's laws: the stage and its rise and fall; pan, zoom and glide; the Find box over
+//! every place, past the Bay too (world pixels, ranked by DFU's weighted edit distance); Find me; the pick and its
+//! card; the art's pixel laws (keyed thumbs, extended cuffs).
+//! Every outcome is the caller's: journeys, teleports and info come back as [`HeldRequest`]s, and the trip's words
+//! are the state's. Departures: no Morrowind-arm lane, gamepad stick, zone map, waypoints, party list or legend.
 
 use dfo_ui::finder::{cutoff_threshold, DaggerfallDistance};
 use dfo_ui::hud::Art;
@@ -452,6 +444,16 @@ enum CardHit {
     Opt(usize),
 }
 
+#[derive(Debug, Clone, Copy)]
+struct Drag {
+    from: (f64, f64),
+    last: (f64, f64),
+    panned: bool,
+}
+
+/// How far a press may travel and still be a pick, window pixels.
+const PAN_SLOP_PX: f64 = 6.0;
+
 /// The held map window.
 #[derive(Debug, Clone)]
 pub struct HeldMap {
@@ -470,7 +472,8 @@ pub struct HeldMap {
     pub find_focus: bool,
     pub found: Vec<FoundRow>,
     index: Option<FindIndex>,
-    drag: Option<(f64, f64)>,
+    /// A held press: where it went down, the last pointer point, and whether it has travelled far enough to be a pan.
+    drag: Option<Drag>,
     hover: Option<(f64, f64)>,
     laid: bool,
     /// Seconds left on Find me's red cross over the player.
@@ -678,7 +681,6 @@ impl HeldMap {
                 }
             }
             "KeyH" => return Some(HeldRequest::Help),
-            "KeyF" => self.find_focus = true,
             _ => {}
         }
         let step = 40.0 / self.view.scale;
@@ -790,7 +792,7 @@ impl HeldMap {
             };
         }
         if self.paper_point(wx, wy).is_some() {
-            self.drag = Some((wx, wy));
+            self.drag = Some(Drag { from: (wx, wy), last: (wx, wy), panned: false });
         }
         None
     }
@@ -798,17 +800,19 @@ impl HeldMap {
     /// The pointer moved: a held press pans the sheet, else the hover follows.
     pub fn moved(&mut self, wx: f64, wy: f64, s: &dyn HeldMapState) {
         self.hover = Some((wx, wy));
-        let Some((lx, ly)) = self.drag else { return };
+        let Some(mut d) = self.drag else { return };
         let k = self.ui_scale() * self.view.scale;
         let v = self.view;
-        self.set_view(View { ox: v.ox - (wx - lx) / k, oy: v.oy - (wy - ly) / k, ..v }, s);
-        self.drag = Some((wx, wy));
+        self.set_view(View { ox: v.ox - (wx - d.last.0) / k, oy: v.oy - (wy - d.last.1) / k, ..v }, s);
+        d.last = (wx, wy);
+        d.panned |= (wx - d.from.0).hypot(wy - d.from.1) > PAN_SLOP_PX;
+        self.drag = Some(d);
     }
 
     /// The pointer came up; a press that did not travel is a pick.
     pub fn release(&mut self, wx: f64, wy: f64, s: &dyn HeldMapState) {
-        let Some(start) = self.drag.take() else { return };
-        if (wx - start.0).hypot(wy - start.1) > 4.0 {
+        let Some(d) = self.drag.take() else { return };
+        if d.panned || (wx - d.from.0).hypot(wy - d.from.1) > PAN_SLOP_PX {
             return;
         }
         let Some((px, py)) = self.paper_point(wx, wy) else { return };
@@ -821,10 +825,18 @@ impl HeldMap {
         }
     }
 
-    /// The wheel over the paper: zoom about the pointer, a notch (100 px) a factor of 1.25.
+    /// The press ended without a release (the pointer left the window or lost its capture): drop the pan, no pick.
+    pub fn cancel(&mut self) {
+        self.drag = None;
+    }
+
+    /// The wheel over the paper, `pixels` from [`wheel_pixels`]: zoom about the pointer; a panel up holds the view.
     pub fn wheel(&mut self, wx: f64, wy: f64, pixels: f64, s: &dyn HeldMapState) {
+        if self.panel.is_some() {
+            return;
+        }
         if let Some((px, py)) = self.paper_point(wx, wy) {
-            self.zoom_by(1.25f64.powf(-pixels / 100.0), px, py, s);
+            self.zoom_by((-pixels * 0.0012).exp(), px, py, s);
         }
     }
 
@@ -1162,6 +1174,31 @@ mod tests {
         assert_eq!(m.press(close[0] + 2.0, close[1] + 2.0, &s), None);
         let closed = (0..40).filter_map(|_| m.tick(0.05, &s)).next();
         assert_eq!(closed, Some(HeldRequest::Closed));
+    }
+
+    #[test]
+    fn a_pan_that_comes_back_is_not_a_pick() {
+        let s = Sheet;
+        let mut m = HeldMap::new(960.0, 600.0, MapScale::Auto);
+        for _ in 0..40 {
+            m.tick(0.05, &s);
+        }
+        let p = m.stage().paper();
+        let (x, y) = (p.x + p.w / 3.0, p.y + p.h / 2.0);
+        m.selected = Some(HeldPick {
+            name: "Hollow".into(),
+            region_name: "R".into(),
+            pixel: (-300, 900),
+            coords: false,
+            past_bay: true,
+        });
+        m.press(x, y, &s);
+        m.moved(x + 40.0, y, &s);
+        m.moved(x + 1.0, y, &s);
+        assert!(m.drag.is_some_and(|d| d.panned));
+        m.release(x + 1.0, y, &s);
+        assert!(m.drag.is_none());
+        assert!(m.selected.is_some(), "a pan must keep the selection");
     }
 
     #[test]

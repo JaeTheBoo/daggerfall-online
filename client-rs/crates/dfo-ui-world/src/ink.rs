@@ -1,12 +1,10 @@
-//! The held map's ink, ported from `src/ui/ink/inkMap.js`: the pen's colours, the zoom bands and what each shows,
-//! the mark kinds and their glyphs, the coast and border tracing (pixel edges linked into chains, simplified and
-//! rounded), the sheet's view (pan, zoom, fit, clamp), the name placement, and the static paint of a world sheet.
+//! The held map's ink, ported from `src/ui/ink/inkMap.js`: pens, zoom bands, mark kinds and glyphs, coast and
+//! border tracing (chains simplified and rounded), the sheet's view (pan, zoom, fit, clamp), name placement, and
+//! the static paint of a world sheet.
 //!
-//! The model's inputs (height bytes, climate, region per pixel, the road masks, the location list) are the caller's:
-//! [`InkModel`] holds what `buildInkModel` derives from them, built by [`build_ink_model`] from closures, so the
-//! world crates hand pixels in and this module never reads MAPS itself. Departures: names and region names are
-//! classic bitmap-font quads ([`InkNames`]), not the Cormorant face, so the caller passes their measure; the marks'
-//! cached layer, the party carets' labels and the event rings (gate, bounty, raid, star, fissure) are not painted.
+//! The model's inputs are the caller's: [`build_ink_model`] builds an [`InkModel`] from closures, so this module
+//! never reads MAPS. Departures: names are classic bitmap-font quads ([`InkNames`]) measured by the caller; the
+//! marks' cached layer, party caret labels and event rings are not painted.
 
 use crate::canvas::{Canvas, Pt, Rgba};
 
