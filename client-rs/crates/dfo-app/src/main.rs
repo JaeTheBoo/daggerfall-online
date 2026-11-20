@@ -12,6 +12,7 @@
 
 mod audio;
 mod client;
+mod exterior;
 mod hud;
 mod input;
 mod offline;

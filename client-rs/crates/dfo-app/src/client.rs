@@ -159,6 +159,26 @@ impl Client {
         self.sky_shown = Some(want);
     }
 
+    /// An exterior on the world's ground: the pixels about the eye, rebuilt when it crosses into another. One that will
+    /// not build is reported and the ground shown stays.
+    fn follow_ground(&mut self, gpu: &Gpu) -> Result<(), String> {
+        let eye = self.source.view().pose.eye;
+        let Some(g) = self.loaded.as_mut().and_then(|l| l.ground.as_mut()) else { return Ok(()) };
+        match g.follow(eye) {
+            Ok(Some((scene, textures))) => {
+                upload(&mut self.renderer, gpu, textures);
+                self.scene = scene;
+                self.renderer.load_scene(gpu, &self.scene)?;
+                // The mobiles rode on the old scene: draw them again at once.
+                self.mobiles_fresh = true;
+                self.opaque_drawn = false;
+            }
+            Ok(None) => {}
+            Err(e) => eprintln!("dfo-app: the ground about {eye:?} did not build ({e})"),
+        }
+        Ok(())
+    }
+
     fn load(&self, place: &Option<Place>) -> Result<Loaded, String> {
         match place {
             None => Ok(world::demo()),
@@ -194,6 +214,7 @@ impl Client {
             self.source.tick(TICK, &intents);
             self.sprites.observe(&self.source.view().mobiles);
             self.arrive(gpu)?;
+            self.follow_ground(gpu)?;
             self.update_sky(gpu);
         }
         self.place_camera();

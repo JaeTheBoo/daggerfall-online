@@ -4,27 +4,20 @@
 
 use std::path::Path;
 
-use dfo_assets::maps::{longitude_latitude_to_map_pixel, MapsFile};
+use dfo_assets::maps::MapsFile;
 use dfo_assets::sky::SkyFile;
-use dfo_assets::woods::WoodsFile;
 use dfo_intent::{Place, Pose};
 use dfo_render::lights::{dungeon_lighting, nearest_lights};
 use dfo_render::sky::{sky_frame_for_time, sky_index};
-use dfo_render::{Fog, Lighting, PointLight, SceneData, SkyPanorama, TexKey};
-use dfo_scene::build::{read_arena2, RMB_SIDE};
-use dfo_scene::climate::{ground_archive, Season};
+use dfo_render::{Fog, Lighting, PointLight, SceneData, SkyPanorama};
+use dfo_scene::build::read_arena2;
 use dfo_scene::Built;
-use dfo_terrain::{build_grid, build_pixel, pixel_mesh, TERRAIN_SIZE};
 
+use crate::exterior::Ground;
 use crate::world::TextureData;
 
 /// The renderer's point-light slots (renderer.js MAX_POINT_LIGHTS).
 const MAX_POINT_LIGHTS: usize = dfo_render::renderer::MAX_POINT_LIGHTS;
-/// RMB ground tiles a block side (RMBLayout.RMBTilesPerBlock) and on a map pixel's side (WorldMapTileDim).
-const TILES_PER_BLOCK: i32 = 16;
-const TILES_PER_PIXEL: i32 = 128;
-/// Metres round a town over which its levelled ground eases back to the sampled heights.
-const BLEND: f32 = 64.0;
 /// The calendar season the sky reads (Fall 0, Spring 1, Summer 2, Winter 3).
 // shortcut: always summer, as dfo-scene's climate swaps are; take the world's date when the seam carries one.
 const SUMMER: i32 = 2;
@@ -49,10 +42,12 @@ pub struct Loaded {
     pub lights: Vec<PointLight>,
     /// The climate's sky base (MAPS), for the classic sky over an exterior.
     pub sky_base: Option<i32>,
+    /// An exterior on the world's ground: the pixels about the camera, rebuilt as it crosses them.
+    pub ground: Option<Ground>,
 }
 
 impl Loaded {
-    fn from_built(b: Built, kind: Kind) -> Loaded {
+    pub fn from_built(b: Built, kind: Kind) -> Loaded {
         Loaded {
             textures: b.textures.into_iter().map(|t| TextureData::plain(t.key, t.width, t.height, t.rgba)).collect(),
             scene: b.scene,
@@ -65,11 +60,12 @@ impl Loaded {
                 .map(|l| PointLight { pos: l.pos.map(|v| v as f32), range: l.range as f32, color: l.color })
                 .collect(),
             sky_base: None,
+            ground: None,
         }
     }
 
     /// Move everything by `t` metres.
-    fn shift(&mut self, t: [f32; 3]) {
+    pub fn shift(&mut self, t: [f32; 3]) {
         shift_scene(&mut self.scene, t);
         add(&mut self.entry.eye, t);
         for l in &mut self.lights {
@@ -168,10 +164,13 @@ pub fn load(arena2: &Path, place: &Place, ground: bool) -> Result<Loaded, String
             let mut town = Loaded::from_built(dfo_scene::load_town(arena2, region, location)?, Kind::Exterior);
             town.sky_base = Some(loc.climate.sky_base);
             if ground {
-                on_ground(arena2, &loc, town)
-            } else {
-                Ok(town)
+                let mut g = Ground::new(arena2, &loc, &mut town)?;
+                let (scene, textures) = g.follow(town.entry.eye)?.ok_or("the ground built nothing")?;
+                town.scene = scene;
+                town.textures.extend(textures);
+                town.ground = Some(g);
             }
+            Ok(town)
         }
         // The online world's size for the dungeon (dungeonLocationFor's online arm), as the game lays it.
         Place::Dungeon { region, location } => {
@@ -194,77 +193,10 @@ fn maps_bytes(arena2: &Path) -> Result<[Vec<u8>; 3], String> {
     Ok([read_arena2(arena2, "MAPS.BSA")?, read_arena2(arena2, "CLIMATE.PAK")?, read_arena2(arena2, "POLITIC.PAK")?])
 }
 
-/// The town on its map pixel's ground: the pixel's terrain, the town centred on it as DFU's terrain helper places a
-/// location, both lifted so the town stands on the ground's height under it.
-// shortcut: the ground under the town is levelled flat and eased back to the sampled heights over BLEND metres round
-// it, not DFU's BlendLocationTerrain; no roads and no nature flats. Take dfo-terrain's location flattening when it
-// lands.
-fn on_ground(arena2: &Path, loc: &dfo_assets::maps::Location, mut town: Loaded) -> Result<Loaded, String> {
-    let (px, py) =
-        longitude_latitude_to_map_pixel(loc.map_table_data.longitude as i32, loc.map_table_data.latitude as i32);
-    let woods_bytes = read_arena2(arena2, "WOODS.WLD")?;
-    let woods = WoodsFile::new(&woods_bytes).map_err(|e| e.0)?;
-    let t = build_pixel(&woods, px, py)?;
-    let mut grid = build_grid(&woods, px, py, &t.samples, 1);
-
-    let ext = &loc.exterior.exterior_data;
-    let tile = (TERRAIN_SIZE / TILES_PER_PIXEL as f64) as f32;
-    let lo = [
-        (TILES_PER_PIXEL - ext.width as i32 * TILES_PER_BLOCK) / 2,
-        (TILES_PER_PIXEL - ext.height as i32 * TILES_PER_BLOCK) / 2,
-    ]
-    .map(|v| v as f32 * tile);
-    let hi = [lo[0] + ext.width as f32 * RMB_SIDE as f32, lo[1] + ext.height as f32 * RMB_SIDE as f32];
-    // How far a vertex lies outside the town's rectangle (0 inside).
-    let out = |p: &[f32]| {
-        let dx = (lo[0] - p[0]).max(p[0] - hi[0]).max(0.0);
-        let dz = (lo[1] - p[2]).max(p[2] - hi[1]).max(0.0);
-        dx.max(dz)
-    };
-    let heights: Vec<f32> = grid.positions.chunks(3).filter(|p| out(p) == 0.0).map(|p| p[1]).collect();
-    let floor = heights.iter().sum::<f32>() / heights.len().max(1) as f32;
-    for p in grid.positions.chunks_mut(3) {
-        let t = (out(p) / BLEND).min(1.0);
-        // Just under the town's own ground tiles, so they win the depth test; smoothstep out to the sampled ground.
-        let k = t * t * (3.0 - 2.0 * t);
-        p[1] = (floor - 0.05) + (p[1] - (floor - 0.05)) * k;
-    }
-
-    let archive = ground_archive(loc.climate.ground_archive, loc.climate.climate_type, Season::Summer) as u16;
-    town.shift([lo[0], floor, lo[1]]);
-    town.scene.meshes.push(pixel_mesh(&grid, &t.tilemap_bytes, archive));
-    town.textures.extend(ground_textures(arena2, archive)?);
-    Ok(town)
-}
-
-/// Every record of a ground archive, keyed as pixel_mesh draws them.
-fn ground_textures(arena2: &Path, archive: u16) -> Result<Vec<TextureData>, String> {
-    use dfo_assets::baseimage::get_color32_default;
-    use dfo_assets::palette::DfPalette;
-    use dfo_assets::texture::{tex_name, TextureFile};
-    let palette = DfPalette::from_file(&read_arena2(arena2, "ART_PAL.COL")?, "ART_PAL.COL").map_err(|e| e.0)?;
-    let name = tex_name(archive as u32);
-    let bytes = read_arena2(arena2, &name)?;
-    let tex = TextureFile::load(&bytes, &name, Some(palette.clone())).map_err(|e| e.0)?;
-    let mut out = Vec::new();
-    for r in 0..tex.record_count() {
-        if let Some(bmp) = tex.bitmap(r, 0).map_err(|e| e.0)? {
-            let rgba = get_color32_default(&bmp, &palette).map_err(|e| e.0)?;
-            out.push(TextureData::plain(
-                TexKey::new(archive, r as u16, 0),
-                rgba.width as u32,
-                rgba.height as u32,
-                rgba.colors,
-            ));
-        }
-    }
-    Ok(out)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dfo_render::{BillboardBatch, MeshData, IDENTITY};
+    use dfo_render::{BillboardBatch, MeshData, TexKey, IDENTITY};
 
     #[test]
     fn a_shift_moves_meshes_and_flats_alike() {
@@ -330,7 +262,7 @@ mod tests {
         let place = Place::Exterior { region: "Daggerfall".into(), location: "Daggerfall".into() };
         let bare = load(&a, &place, false).unwrap();
         let on = load(&a, &place, true).unwrap();
-        assert_eq!(on.scene.meshes.len(), bare.scene.meshes.len() + 1, "plus the pixel's ground");
+        assert_eq!(on.scene.meshes.len(), bare.scene.meshes.len() + 25, "plus the near ring's ground");
         let lift = on.entry.eye[1] - bare.entry.eye[1];
         assert!(lift > 0.0, "the town rose onto its ground: {lift}");
     }

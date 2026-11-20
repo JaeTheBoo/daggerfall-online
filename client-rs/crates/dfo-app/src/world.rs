@@ -17,13 +17,7 @@ pub struct TextureData {
 
 impl TextureData {
     pub fn plain(key: TexKey, width: u32, height: u32, rgba: Vec<u8>) -> TextureData {
-        TextureData {
-            key,
-            width,
-            height,
-            rgba,
-            emission: None,
-        }
+        TextureData { key, width, height, rgba, emission: None }
     }
 }
 
@@ -38,13 +32,7 @@ fn texture(key: TexKey, size: u32, f: impl Fn(u32, u32) -> [u8; 4]) -> TextureDa
             rgba.extend_from_slice(&f(x, y));
         }
     }
-    TextureData {
-        key,
-        width: size,
-        height: size,
-        rgba,
-        emission: None,
-    }
+    TextureData { key, width: size, height: size, rgba, emission: None }
 }
 
 /// An axis-aligned box from `min` to `max`, its faces wound clockwise from outside (the mirrored world's front).
@@ -61,20 +49,10 @@ fn block(min: [f32; 3], max: [f32; 3], tex: TexKey) -> MeshData {
     // Each face's corners in (u, v) order wind clockwise seen from outside in a right-handed view on a low face,
     // so counter-clockwise on the mirrored screen (a high face is turned round to match); the indices below then
     // wind them clockwise on screen, the world's front.
-    for (axis, hi) in [
-        (0, true),
-        (0, false),
-        (1, true),
-        (1, false),
-        (2, true),
-        (2, false),
-    ] {
+    for (axis, hi) in [(0, true), (0, false), (1, true), (1, false), (2, true), (2, false)] {
         let (u, v) = ((axis + 1) % 3, (axis + 2) % 3);
         let mut quad = [[0.0f32; 3]; 4];
-        for (k, (a, b)) in [(false, false), (true, false), (true, true), (false, true)]
-            .into_iter()
-            .enumerate()
-        {
+        for (k, (a, b)) in [(false, false), (true, false), (true, true), (false, true)].into_iter().enumerate() {
             quad[k][axis] = p(axis, hi);
             quad[k][u] = p(u, a);
             quad[k][v] = p(v, b);
@@ -91,37 +69,21 @@ fn block(min: [f32; 3], max: [f32; 3], tex: TexKey) -> MeshData {
             // One texture repeat every 2 m, so a texel is the same size on every face.
             // A side face (x) takes y as its v, so its courses run level.
             let (tu, tv) = if axis == 0 { (v, u) } else { (u, v) };
-            m.uvs
-                .extend_from_slice(&[(c[tu] - min[tu]) / 2.0, (c[tv] - min[tv]) / 2.0]);
+            m.uvs.extend_from_slice(&[(c[tu] - min[tu]) / 2.0, (c[tv] - min[tv]) / 2.0]);
         }
-        m.indices
-            .extend_from_slice(&[base, base + 2, base + 1, base, base + 3, base + 2]);
+        m.indices.extend_from_slice(&[base, base + 2, base + 1, base, base + 3, base + 2]);
     }
-    m.draws.push(MeshDraw {
-        first_index: 0,
-        index_count: m.indices.len() as u32,
-        texture: tex,
-    });
+    m.draws.push(MeshDraw { first_index: 0, index_count: m.indices.len() as u32, texture: tex });
     m
 }
 
 /// Where the demo's camera starts.
-pub const DEMO_ENTRY: Pose = Pose {
-    eye: [0.0, 1.7, -4.0],
-    yaw: 0.0,
-    pitch: 0.05,
-};
+pub const DEMO_ENTRY: Pose = Pose { eye: [0.0, 1.7, -4.0], yaw: 0.0, pitch: 0.05 };
 
 /// A synthetic scene: a chequered ground, pillars and a row of cut-out flats.
 pub fn demo() -> Loaded {
     let textures = vec![
-        texture(GROUND, 8, |x, y| {
-            if (x + y) % 2 == 0 {
-                [92, 120, 64, 255]
-            } else {
-                [78, 104, 52, 255]
-            }
-        }),
+        texture(GROUND, 8, |x, y| if (x + y) % 2 == 0 { [92, 120, 64, 255] } else { [78, 104, 52, 255] }),
         texture(STONE, 16, |x, y| {
             let mortar = y % 8 == 0 || (x + if (y / 8) % 2 == 0 { 0 } else { 8 }) % 16 == 0;
             if mortar {
@@ -145,20 +107,10 @@ pub fn demo() -> Loaded {
     let mut meshes = vec![block([-40.0, -0.5, -40.0], [40.0, 0.0, 40.0], GROUND)];
     for i in 0..5 {
         let x = -8.0 + i as f32 * 4.0;
-        meshes.push(block(
-            [x - 0.6, 0.0, 12.0],
-            [x + 0.6, 2.0 + i as f32, 13.2],
-            STONE,
-        ));
+        meshes.push(block([x - 0.6, 0.0, 12.0], [x + 0.6, 2.0 + i as f32, 13.2], STONE));
     }
-    let bases = (0..12)
-        .map(|i| [-22.0 + i as f32 * 4.0, 0.0, 22.0 + (i % 3) as f32 * 3.0])
-        .collect();
-    let billboards = vec![BillboardBatch {
-        texture: TREE,
-        size: [3.0, 5.0],
-        bases,
-    }];
+    let bases = (0..12).map(|i| [-22.0 + i as f32 * 4.0, 0.0, 22.0 + (i % 3) as f32 * 3.0]).collect();
+    let billboards = vec![BillboardBatch { texture: TREE, size: [3.0, 5.0], bases }];
     Loaded {
         textures,
         scene: SceneData { meshes, billboards },
@@ -167,6 +119,7 @@ pub fn demo() -> Loaded {
         ambient: [0.45; 3],
         lights: vec![],
         sky_base: None,
+        ground: None,
     }
 }
 
@@ -179,10 +132,7 @@ pub fn demo_lighting() -> Lighting {
         ambient: [0.45; 3],
         flat_tint: [0.45; 3],
         flat_sun: [0.6; 3],
-        fog: Fog::Linear {
-            start: 30.0,
-            end: 120.0,
-        },
+        fog: Fog::Linear { start: 30.0, end: 120.0 },
         fog_color: [196.0 / 255.0, 205.0 / 255.0, 224.0 / 255.0],
         ..Lighting::default()
     }
