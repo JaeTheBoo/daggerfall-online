@@ -38,5 +38,8 @@ pub fn own_model(id: u32) -> Option<Model> {
 
 /// Any own block a native maker answers by its name alone, or None.
 pub fn own_block(name: &str) -> Option<dfo_assets::blocks::RmbBlock> {
-    capital_blocks::capital_block(name).or_else(|| imperial_blocks::imperial_block(name))
+    let open = crate::outline::TOWN_OUTLINE_BLOCK;
+    capital_blocks::capital_block(name)
+        .or_else(|| imperial_blocks::imperial_block(name))
+        .or_else(|| (name == open).then(|| townwall::open_block(open)))
 }

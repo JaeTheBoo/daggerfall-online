@@ -1475,8 +1475,8 @@ pub fn town_wall_carrier<'a>(
     Some((wall, block))
 }
 
-/// A walled town's own blocks and wall model laid into `own` (the client's door): the open cells, the carrier and the
-/// wall, made from the game's files. Nothing where the grid names no carrier.
+/// A walled town's carrier block and wall model laid into `own` (the client's door, its open cells already in it),
+/// made from the game's files. Nothing where the grid names no carrier.
 pub fn add_town_wall(
     arena2: &std::path::Path,
     blocks: &dfo_assets::blocks::BlocksFile,
@@ -1491,10 +1491,6 @@ pub fn add_town_wall(
     let names = &grid.block_names;
     if !names.iter().any(|n| is_wall_carrier(n)) {
         return Ok(());
-    }
-    let open = crate::outline::TOWN_OUTLINE_BLOCK;
-    if names.iter().any(|n| n == open) {
-        own.blocks.insert(open.to_string(), open_block(open));
     }
     let mut classic: HashMap<String, RmbBlock> = HashMap::new();
     for n in names.iter().chain(template) {

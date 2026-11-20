@@ -491,17 +491,9 @@ pub fn load_place(arena2: &Path, bake: &PlacesBake, px: i32, py: i32) -> Result<
     let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
     let templates = Templates::new(&all_locations(&maps));
     match place_at(bake, &templates, &blocks, px, py) {
-        // the port's own blocks, models and pictures made natively (`crate::own::own_for`); a block no native maker
-        // answers yet from the JS's bake, where one is on disk
+        // the port's own blocks, models and pictures, made natively (`crate::own::own_for`)
         Some((stand, grid)) => {
-            let fallback = OwnBake::load_default()
-                .map_err(|e| {
-                    if crate::own::default_path().exists() {
-                        eprintln!("own bake not read: {e}")
-                    }
-                })
-                .ok();
-            let mut own = crate::own::own_for(&grid.block_names, fallback.as_ref());
+            let mut own = crate::own::own_for(&grid.block_names);
             if let (Stand::Arena { .. }, Some(p)) = (&stand, bake.arena_on(px, py)) {
                 if let Some(t) = templates.arena_template(p) {
                     let names = &t.exterior.exterior_data.block_names;
@@ -514,12 +506,13 @@ pub fn load_place(arena2: &Path, bake: &PlacesBake, px: i32, py: i32) -> Result<
     }
 }
 
-/// A town's grid laid out (locationLayout.js layoutLocation): each cell's block as BLOCKS.BSA serves it (a name that
-/// resolves nowhere, the port's own blocks among them, stands nothing), in the grid's climate.
+/// A town's grid laid out (locationLayout.js layoutLocation): each cell's block as the port's own makers or
+/// BLOCKS.BSA serve it (a name that resolves nowhere stands nothing), in the grid's climate. A walled town's wall
+/// needs its place: `load_place` lays it.
 pub fn lay_grid(arena2: &Path, grid: &TownGrid) -> Result<Built, String> {
     let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
     let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
-    lay_grid_with(arena2, &blocks, grid, None)
+    lay_grid_with(arena2, &blocks, grid, Some(&crate::own::own_for(&grid.block_names)))
 }
 
 /// `lay_grid` with the port's own blocks (`own`) laid where the grid names them.

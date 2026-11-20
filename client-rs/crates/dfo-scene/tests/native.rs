@@ -1,29 +1,43 @@
-//! Every own place laid with no bake at all: the scene the native makers stand is the one the JS's bake stands, mesh
-//! for mesh and texture for texture. One test in its own binary, since it sets $DFO_OWN. Skips without ARENA2 or the
-//! bakes, as tests/makers.rs does.
+//! Every own place laid natively stands the scene the JS's bake stands, mesh for mesh and texture for texture: the
+//! place as `load_place` lays it (the makers alone) against its grid laid with the bake's blocks, models and
+//! pictures. Skips without ARENA2 or the bakes, as tests/makers.rs does.
 
-use dfo_scene::build::load_place;
+use dfo_assets::blocks::BlocksFile;
+use dfo_assets::maps::MapsFile;
+use dfo_scene::build::{all_locations, lay_grid, lay_grid_with, load_place, read_arena2};
 use dfo_scene::own::OwnBake;
-use dfo_scene::places::PlacesBake;
+use dfo_scene::places::{place_at, PlacesBake, Templates};
 
 #[test]
-fn own_places_lay_the_same_without_the_bake() {
+fn own_places_lay_as_the_bake_lays_them() {
     let Some(arena2) = dfo_assets::arena2_path() else {
         eprintln!("native: no ARENA2, skipped");
         return;
     };
-    let (Ok(places), Ok(_)) = (PlacesBake::load_default(), OwnBake::load_default()) else {
+    let (Ok(places), Ok(own)) = (PlacesBake::load_default(), OwnBake::load_default()) else {
         eprintln!("native: no bake, skipped");
         return;
     };
+    let (m, c, p) = (
+        read_arena2(&arena2, "MAPS.BSA").unwrap(),
+        read_arena2(&arena2, "CLIMATE.PAK").unwrap(),
+        read_arena2(&arena2, "POLITIC.PAK").unwrap(),
+    );
+    let maps = MapsFile::new(&m, &c, &p).unwrap();
+    let blocks_b = read_arena2(&arena2, "BLOCKS.BSA").unwrap();
+    let blocks = BlocksFile::new(&blocks_b).unwrap();
+    let templates = Templates::new(&all_locations(&maps));
     // Mournhold, Solitude, the walled city-state and two of the Imperial City's pixels
-    let pixels = [(3293, 550), (1569, -430), (407, -259), (2069, 658), (2066, 660)];
-    let baked: Vec<_> = pixels.iter().map(|&(x, y)| load_place(&arena2, &places, x, y).unwrap().unwrap()).collect();
-    std::env::set_var("DFO_OWN", "/nonexistent/own.json");
-    for (&(x, y), want) in pixels.iter().zip(&baked) {
+    for (x, y) in [(3293, 550), (1569, -430), (407, -259), (2069, 658), (2066, 660)] {
+        let (_, grid) = place_at(&places, &templates, &blocks, x, y).unwrap();
+        let want = lay_grid_with(&arena2, &blocks, &grid, Some(&own)).unwrap();
         let got = load_place(&arena2, &places, x, y).unwrap().unwrap();
         assert_eq!(got.scene.meshes.len(), want.scene.meshes.len(), "({x}, {y}): meshes");
         assert!(got.scene == want.scene, "({x}, {y}): the scene");
         assert!(got.textures == want.textures, "({x}, {y}): the textures");
+        // the app's own path (no place, so no wall): a capital's slice the same
+        if (x, y) != (407, -259) {
+            assert!(lay_grid(&arena2, &grid).unwrap().scene == want.scene, "({x}, {y}): lay_grid");
+        }
     }
 }

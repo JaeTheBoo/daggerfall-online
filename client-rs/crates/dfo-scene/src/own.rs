@@ -3,8 +3,7 @@
 //! their pictures are painted: `crate::makers` makes them natively, and [`own_for`] gathers a grid's share.
 //! `conformance/assets/placesown.mjs` bakes the JS's own answer (the block records the world-data door serves, the
 //! custom models' arrays, the painted texels) to `own.json` + `own.bin` beside the places bake: the conformance
-//! reference the makers are held to, and the fallback for a block no native maker answers yet. [`OwnBake`] reads it
-//! back: each block into an `RmbBlock` (laid by `rmb::layout_rmb_block` like any block), each model into a
+//! reference the makers are held to in the tests; the client never reads it. [`OwnBake`] reads it back: each block into an `RmbBlock` (laid by `rmb::layout_rmb_block` like any block), each model into a
 //! `ModelMesh`, each picture into a texture.
 
 use std::collections::{HashMap, HashSet};
@@ -269,18 +268,21 @@ pub fn rmb_from_json(b: &Value) -> RmbBlock {
 }
 
 /// THE OWN BLOCKS OF A GRID (`names`, its block names), made natively (`crate::makers`): each block a native maker
-/// answers, every own model those blocks stand and every painted picture. A block no maker answers yet is taken from
-/// `fallback` (the bake) with the models it names; None where neither has it (nothing stands there).
-pub fn own_for(names: &[String], fallback: Option<&OwnBake>) -> OwnBake {
+/// answers, every own model those blocks stand and, where any stands, every painted picture. A name no maker answers
+/// stands nothing.
+pub fn own_for(names: &[String]) -> OwnBake {
     use crate::makers;
     let mut own = OwnBake::default();
     for name in names {
         if own.blocks.contains_key(name) {
             continue;
         }
-        if let Some(b) = makers::own_block(name).or_else(|| fallback.and_then(|f| f.blocks.get(name).cloned())) {
+        if let Some(b) = makers::own_block(name) {
             own.blocks.insert(name.clone(), b);
         }
+    }
+    if own.blocks.is_empty() {
+        return own;
     }
     let ids: HashSet<u32> = own
         .blocks
@@ -294,11 +296,6 @@ pub fn own_for(names: &[String], fallback: Option<&OwnBake>) -> OwnBake {
         if let Some(m) = makers::own_model(id) {
             own.models.insert(id, m.into_mesh());
             own.climate_free.insert(id);
-        } else if let Some(m) = fallback.and_then(|f| f.models.get(&id)) {
-            own.models.insert(id, m.clone());
-            if fallback.is_some_and(|f| f.climate_free.contains(&id)) {
-                own.climate_free.insert(id);
-            }
         }
     }
     let pictures = [
