@@ -96,7 +96,7 @@ pub fn lookup_table() -> [u8; 64] {
 }
 
 /// tileDataAt: one corner's class from its sample's float32 height.
-fn tile_data_at(height: f32, x: usize, y: usize, px: i32, py: i32) -> u8 {
+pub(crate) fn tile_data_at(height: f32, x: usize, y: usize, px: i32, py: i32) -> u8 {
     if height as f64 <= SCALED_OCEAN_ELEVATION {
         return WATER;
     }
