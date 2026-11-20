@@ -15,6 +15,8 @@ dfo-actors = { path = "../dfo-actors" }
 dfo-events = { path = "../dfo-events" }
 # an Elite Gates body's walk and height (egBodies.js, as the loot's link reads them)
 dfo-loot = { path = "../dfo-loot" }
+# the living world's seeds and road lines (systems/livingWorld)
+dfo-society = { path = "../dfo-society" }
 # the Hour's course (its checkpoints, the void)
 dfo-worldrules = { path = "../dfo-worldrules" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

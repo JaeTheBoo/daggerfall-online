@@ -847,6 +847,7 @@ dependencies = [
  "dfo-items",
  "dfo-loot",
  "dfo-motor",
+ "dfo-society",
  "dfo-worldrules",
  "serde_json",
 ]

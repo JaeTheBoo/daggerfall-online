@@ -97,6 +97,7 @@ pub struct EgWitness {
 
 /// egClient.js `egWitnessDamp`: the pose `cur` brought `dt` seconds toward `want` (a critically damped spring); a
 /// first pose, a pause or a jump past `EG_WITNESS_SNAP_M` snaps to it.
+#[allow(clippy::needless_range_loop)] // three axes, as the JS walks them
 pub fn eg_witness_damp(cur: Option<EgWitness>, want: [f64; 3], dt: f64, who: &str) -> EgWitness {
     let had = cur.is_some();
     let mut e = cur.unwrap_or(EgWitness { p: want, v: [0.0; 3], who: who.to_string() });
