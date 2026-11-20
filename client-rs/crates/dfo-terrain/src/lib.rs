@@ -39,6 +39,7 @@ pub mod stream;
 pub mod surface;
 pub mod tiles;
 pub mod town;
+pub mod underwater;
 pub mod water;
 
 use dfo_assets::woods::WoodsFile;

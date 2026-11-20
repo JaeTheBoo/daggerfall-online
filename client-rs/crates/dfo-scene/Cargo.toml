@@ -8,10 +8,11 @@ description = "ARENA2 blocks laid out as the JS client lays them out (src/world)
 [dependencies]
 dfo-assets = { path = "../dfo-assets" }
 dfo-render = { path = "../dfo-render" }
+# V8's own Math.atan2 and friends (fdlibm 5.3) for the Hour's makers
+dfo-mw = { path = "../dfo-mw" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip"] }
-# fdlibm's sin, cos and atan2 (musl's port), the functions V8's Math calls: a maker's texels and vertices round as the
-# JS's
+# fdlibm's pow, tan, asin and atan2 (musl's port), the functions V8's Math calls for them
 libm = "0.2"
 
 [dev-dependencies]

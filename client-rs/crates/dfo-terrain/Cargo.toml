@@ -8,6 +8,7 @@ description = "The exterior ground of a world map pixel (src/world/terrain) as m
 [dependencies]
 dfo-assets = { path = "../dfo-assets" }
 dfo-render = { path = "../dfo-render" }
+dfo-mw = { path = "../dfo-mw" }
 # fdlibm's atan (musl's port), the function V8's Math.atan calls: the seafloor's slope rounds as the JS's
 libm = "0.2"
 
