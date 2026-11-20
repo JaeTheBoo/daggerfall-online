@@ -4,6 +4,7 @@
 //! decides an outcome, a price or a chance.
 
 pub mod itemmaker;
+pub mod lockpick;
 pub mod profile;
 pub mod shipyard;
 pub mod sky;
