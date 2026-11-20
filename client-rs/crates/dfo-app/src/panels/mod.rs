@@ -148,6 +148,8 @@ pub struct PCtx<'a> {
     /// Seconds since the client started.
     pub now: f64,
     pub shift: bool,
+    /// A Control key is down (a shortcut bound with Ctrl).
+    pub ctrl: bool,
     pub skin: Skin,
     /// The skin and Plus colour drawn now.
     pub dress: dfo_ui_enhanced::skin::Dress,
@@ -164,6 +166,11 @@ pub struct PCtx<'a> {
 }
 
 impl<'a> PCtx<'a> {
+    /// The held modifiers as the classic shortcuts read them (`keyboardModifiers`, virtual bits).
+    pub fn mods(&self) -> u32 {
+        dfo_ui_panes::shortcuts::keyboard_modifiers(self.ctrl, self.shift, false)
+    }
+
     /// A context with no art, for tests.
     #[cfg(test)]
     pub fn bare(
@@ -188,6 +195,7 @@ impl<'a> PCtx<'a> {
             h: 600.0,
             now: 0.0,
             shift: false,
+            ctrl: false,
             skin: dress.skin,
             dress,
             enh: None,
@@ -301,6 +309,10 @@ pub trait Panel {
     }
     /// The controls' rects, window pixels: the pad's focus steps and its cursor's pull.
     fn targets(&self) -> Vec<[f64; 4]> {
+        Vec::new()
+    }
+    /// The sounds the window's last input or frame asked for (a press's ButtonClick), taken by the host.
+    fn sounds(&mut self) -> Vec<dfo_audio::cues::Cue> {
         Vec::new()
     }
 }
@@ -428,6 +440,7 @@ macro_rules! ctx {
             h: $s.size.1,
             now: $s.clock,
             shift: $s.shift,
+            ctrl: $s.ctrl,
             skin: $skin,
             dress: dfo_ui_enhanced::skin::Dress::new($skin, Some(&$s.theme)),
             enh: $s.enh.as_ref(),
@@ -459,8 +472,11 @@ pub struct Panels {
     /// The window's size at the last draw, pixels.
     pub size: (f64, f64),
     clock: f64,
-    /// A Shift key is down (the typed character's case).
+    /// A Shift key is down (the typed character's case), and a Control key.
     pub shift: bool,
+    pub ctrl: bool,
+    /// The windows' sounds, for the client's cue bus.
+    pub cues: crate::sound::CueBus,
     /// The enhanced screens' art, loaded at the first draw.
     enh: Option<enh::EnhArt>,
     /// The stored Plus colour (`UI/PlusTheme`), the world's vitals and the heading (0..1), set by the host each frame.
@@ -501,6 +517,8 @@ impl Panels {
             size: (1.0, 1.0),
             clock: 0.0,
             shift: false,
+            ctrl: false,
+            cues: crate::sound::CueBus::default(),
             enh: None,
             theme: String::new(),
             vitals: dfo_intent::Hud::default(),
@@ -648,6 +666,9 @@ impl Panels {
             if code.starts_with("Shift") {
                 self.shift = matches!(ev, PEv::Key { .. });
             }
+            if code.starts_with("Control") {
+                self.ctrl = matches!(ev, PEv::Key { .. });
+            }
         }
         if self.open.is_none() {
             return false;
@@ -687,6 +708,7 @@ impl Panels {
             let c = ctx!(self, player, art.font(), &art.boxes, skin, &art.icons, art.doll, store);
             let mut p = self.open.take().expect("a window is up");
             let out = p.input(ev, &c);
+            self.cues.post_all(p.sounds());
             self.open = Some(p);
             out
         };
@@ -788,6 +810,7 @@ impl Panels {
                 let c = ctx!(self, player, art.font(), &art.boxes, skin, &art.icons, art.doll, store);
                 let mut p = self.open.take().expect("a window is up");
                 let out = p.frame(dt, &c);
+                self.cues.post_all(p.sounds());
                 self.open = Some(p);
                 out
             };

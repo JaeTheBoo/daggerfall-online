@@ -38,6 +38,7 @@ mod places;
 mod rate;
 mod screenart;
 mod screens;
+mod sound;
 mod sprites;
 mod store;
 mod world;

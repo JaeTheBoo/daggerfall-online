@@ -62,7 +62,7 @@ pub fn make(id: PanelId, f: &Feed, _p: &Player) -> Option<Box<dyn Panel>> {
             Box::new(Stats(card, None))
         }
         PanelId::Sky if f.sky.is_some() => Box::new(Sky(None)),
-        PanelId::Coven if f.coven => Box::new(Coven(CovenWindow::default(), false)),
+        PanelId::Coven if f.coven => Box::new(Coven(CovenWindow::default(), false, Vec::new())),
         PanelId::PvpMenu if f.pvp_kit.is_some() => {
             let mut m = PvpSpellMenu::default();
             m.open_menu();
@@ -529,19 +529,23 @@ impl Panel for Pvp {
 
 /// The witches' coven popup (uib-panesc): its presses go out as `coven` asks; the summoning's and the quest's answer
 /// boxes are the host's.
-struct Coven(CovenWindow, bool);
+struct Coven(CovenWindow, bool, Vec<dfo_audio::cues::Cue>);
 
 impl Panel for Coven {
     fn id(&self) -> PanelId {
         PanelId::Coven
     }
-    fn input(&mut self, ev: PEv, _c: &PCtx) -> Out {
-        // shortcut: no modifier state reaches a panel's key, so a shortcut bound with Shift/Ctrl does not fire.
+    fn input(&mut self, ev: PEv, c: &PCtx) -> Out {
         let r = match ev {
-            PEv::Key { code, .. } => self.0.key_down(code, 0),
+            PEv::Key { code, .. } => self.0.key_down(code, c.mods()),
             PEv::Down { v: Some((x, y)), right: false, .. } => self.0.click(x, y),
             _ => None,
         };
+        // Every press but Escape and Enter plays ButtonClick.
+        let quiet = matches!(ev, PEv::Key { code: "Escape" | "Enter" | "NumpadEnter", .. });
+        if r.is_some() && !quiet {
+            self.2.push(crate::sound::click());
+        }
         match r {
             Some(CovenRequest::Exit) => Out::Close,
             Some(r) => Out::Send(dfo_intent::Intent::Ui(r.ask())),
@@ -554,5 +558,8 @@ impl Panel for Coven {
             self.0.art = arena2_palette().and_then(|pal| load_img_art(&arena2_read, &pal, COVEN_IMG, up).ok());
         }
         self.0.draw(q, c.w, c.h, c.font);
+    }
+    fn sounds(&mut self) -> Vec<dfo_audio::cues::Cue> {
+        std::mem::take(&mut self.2)
     }
 }
