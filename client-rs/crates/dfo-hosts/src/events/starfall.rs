@@ -1,13 +1,15 @@
 //! The Starfall host's display side (scenes/starfall/starfallHost.js): whether the event stands on this screen, the
 //! stone's glow and the landing's flash light, the beacon's strength as the star's light fails or it is held, the
 //! compass mark, the hum near a fallen star, and which star sound a ledger's move plays. The crater and the stone are
-//! dfo-scene's `starfall`; the sky's omen, streak, rings and beacons are render/starfall's pass (not ported yet).
+//! dfo-scene's `starfall`; the sky's omen, streak, flash, ring and beacon lists for dfo-render's `starfall` pass are
+//! [`sky_of`].
 //!
 //! Left to the rules (dfo-scenerules): the night's sites, standing and defending the coven, the master's hand-on, the
 //! ledgers, the blows' store, the spoils and the rewards (starRewards.js).
 
 use dfo_events::starfall::law::{starfall_runs, STAR_AFTER_MS, STAR_LIFE_MS};
-use dfo_scene::starfall::model::STAR_STONE_H;
+use dfo_render::starfall as sf;
+use dfo_scene::starfall::model::{rim_at, STAR_STONE_H};
 
 pub const STAR_BUILD_M: f64 = 1500.0;
 pub const STAR_FLASH_LIGHT_M: f64 = 400.0;
@@ -119,9 +121,148 @@ pub fn ledger_sounds(now: StarPhase, was: StarPhase, light_fell: bool, own: bool
     out
 }
 
+/// A star's moment in the sky, as the host steps it (starfallHost.js `S.phase`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SkyPhase {
+    Omen,
+    Streak,
+    Fallen,
+    After,
+    /// Not yet, or gone: nothing in the sky.
+    None,
+}
+
+/// What the sky list reads of one star: its phase, its heart (the scene's), its times (net/starfall/starfallLaw.js
+/// starTimes, ms), its fall's bearing (starStreakBearing), whether its landing is known here, its beacon's fade
+/// ([`beacon_fade`]) and whether it is held.
+#[derive(Clone, Debug, PartialEq)]
+pub struct StarInSky {
+    pub phase: SkyPhase,
+    pub heart: [f64; 3],
+    pub omen_at: f64,
+    pub streak_at: f64,
+    pub fall_at: f64,
+    pub bearing: f64,
+    pub known: bool,
+    pub fade: f64,
+    pub held: bool,
+}
+
+/// starfallHost.js ringGround: the ground over the heart's at the ring's inner and outer edge (STAR_RING_WIDTH_M
+/// either side of `r`) at each bearing, the crater's rim on it, in the pass's order. `ground(x, z)` is the host's
+/// terrain (None where nothing stands); the rim is dfo-scene `starfall::model::rim_at`.
+pub fn ring_ground(heart: [f64; 3], r: f64, ground: &dyn Fn(f64, f64) -> Option<f64>) -> [f32; sf::STAR_RING_SEGS * 2] {
+    let mut g = [0.0f32; sf::STAR_RING_SEGS * 2];
+    for i in 0..sf::STAR_RING_SEGS {
+        let a = i as f64 / sf::STAR_RING_SEGS as f64 * 2.0 * std::f64::consts::PI;
+        let (sa, ca) = a.sin_cos();
+        for j in 0..2 {
+            let rr = if j == 1 { r + sf::STAR_RING_WIDTH_M } else { (r - sf::STAR_RING_WIDTH_M).max(0.0) };
+            let y = ground(heart[0] + sa * rr, heart[2] + ca * rr).filter(|y| y.is_finite());
+            g[i * 2 + j] = (y.map_or(0.0, |y| y - heart[1]) + rim_at(rr)) as f32;
+        }
+    }
+    g
+}
+
+fn f3(v: [f64; 3]) -> [f32; 3] {
+    v.map(|x| x as f32)
+}
+
+/// starfallHost.js skyOf: what one star puts in the sky at `t` (ms) for an eye, pushed onto `sky`. Every sky thing
+/// is clamped about the eye (`sky_clamp`); the ring rides the land (`ground`, see [`ring_ground`]).
+pub fn sky_of(s: &StarInSky, t: f64, eye: [f64; 3], ground: &dyn Fn(f64, f64) -> Option<f64>, sky: &mut sf::StarSky) {
+    let color = sf::STAR_FALL_COLOR;
+    match s.phase {
+        SkyPhase::Omen => {
+            let (at, w) = sf::omen_at(s.heart, (t - s.omen_at) / (s.streak_at - s.omen_at));
+            let (c, k) = sf::sky_clamp(eye, at);
+            sky.glows.push(sf::StarGlow { at: f3(c), w: (w * k) as f32, color, light: 0.9 });
+        }
+        SkyPhase::Streak => {
+            let (head, dir) = sf::streak_at(s.heart, s.bearing, (t - s.streak_at) / (s.fall_at - s.streak_at));
+            let (c, k) = sf::sky_clamp(eye, head);
+            sky.trails.push(sf::StarTrail {
+                head: f3(c),
+                dir: f3(dir),
+                len: (sf::STAR_TRAIL_M * k) as f32,
+                w: (sf::STAR_HEAD_W * 0.5 * k) as f32,
+                color,
+                light: 1.0,
+            });
+            sky.glows.push(sf::StarGlow { at: f3(c), w: (sf::STAR_HEAD_W * k) as f32, color, light: 1.2 });
+        }
+        SkyPhase::Fallen | SkyPhase::After => {
+            let since = t - s.fall_at;
+            if since < sf::STAR_FLASH_MS {
+                let (c, k) = sf::sky_clamp(eye, [s.heart[0], s.heart[1] + 6.0, s.heart[2]]);
+                let burn = since / sf::STAR_FLASH_MS;
+                sky.glows.push(sf::StarGlow {
+                    at: f3(c),
+                    w: (sf::STAR_FLASH_W * k * (1.0 - burn * 0.5)) as f32,
+                    color,
+                    light: (2.0 * (1.0 - burn)) as f32,
+                });
+            }
+            let (r, fade) = sf::shock_ring_at(since);
+            if fade > 0.0 && s.known {
+                sky.rings.push(sf::StarRing {
+                    at: f3(s.heart),
+                    r: r as f32,
+                    fade: fade as f32,
+                    color,
+                    ground: Some(ring_ground(s.heart, r, ground)),
+                });
+            }
+            if s.fade > 0.0 {
+                let (c, k) = sf::sky_clamp(eye, [s.heart[0], s.heart[1] + STAR_STONE_H, s.heart[2]]);
+                sky.beacons.push(sf::StarBeacon { origin: f3(c), scale: k as f32, fade: s.fade as f32, held: s.held });
+            }
+        }
+        SkyPhase::None => {}
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_sky_list_follows_the_star_through_its_night() {
+        let mut s = StarInSky {
+            phase: SkyPhase::Omen,
+            heart: [0.0, 10.0, 0.0],
+            omen_at: 0.0,
+            streak_at: 1000.0,
+            fall_at: 2000.0,
+            bearing: 0.0,
+            known: true,
+            fade: 1.0,
+            held: false,
+        };
+        let flat = |_: f64, _: f64| Some(10.0);
+        let mut sky = sf::StarSky::default();
+        sky_of(&s, 500.0, [0.0; 3], &flat, &mut sky);
+        // The omen 9 km up, clamped to 4.2 km: its glow (18 + 52 / 4 = 31 m) scaled with it.
+        let g = &sky.glows[0];
+        assert!((g.at[1] - 4200.0).abs() < 1e-3 && (g.w - 31.0 * 4200.0 / 9010.0).abs() < 1e-3, "{g:?}");
+        sky.clear();
+        s.phase = SkyPhase::Streak;
+        sky_of(&s, 1500.0, [0.0; 3], &flat, &mut sky);
+        assert_eq!((sky.trails.len(), sky.glows.len()), (1, 1));
+        sky.clear();
+        s.phase = SkyPhase::Fallen;
+        sky_of(&s, 2400.0, [0.0, 10.0, 50.0], &flat, &mut sky);
+        assert_eq!((sky.glows.len(), sky.rings.len(), sky.beacons.len()), (1, 1, 1));
+        let ring = &sky.rings[0];
+        assert_eq!(ring.ground.unwrap()[1], rim_at(ring.r as f64 + sf::STAR_RING_WIDTH_M) as f32);
+        assert_eq!(sky.beacons[0].origin, [0.0, 12.5, 0.0]);
+        sky.clear();
+        s.known = false;
+        s.fade = 0.0;
+        sky_of(&s, 5000.0, [0.0; 3], &flat, &mut sky);
+        assert_eq!(sky, sf::StarSky::default(), "after the flash and the ring, unknown and faded: nothing");
+    }
 
     #[test]
     fn lights_beacon_and_marks() {

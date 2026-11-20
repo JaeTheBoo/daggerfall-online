@@ -2,6 +2,7 @@
 //! gathering nodes, the living world's travellers): what stands where and how it looks. The server decides outcomes.
 pub mod gather;
 pub mod ground_frame;
+pub mod ground_sets;
 pub mod horizon;
 pub mod jungle_floor;
 pub mod landform_sites;

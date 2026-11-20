@@ -21,6 +21,8 @@ dfo-audio = { path = "../dfo-audio" }
 # the Morrowind spell effects' placements (spellfx.rs), which the magic effects stand by.
 # the sea's laws (battery muzzles, oriented boxes, quaternions), which the aim camera and the helm's loads read.
 dfo-sea = { path = "../dfo-sea" }
+# the living world's trips, wagons, seeds and lines, which the roads' parties are laid out by.
+dfo-society = { path = "../dfo-society" }
 # the delve ledger's raw JSON (Value), which the delve pieces read.
 serde_json = { workspace = true }
 

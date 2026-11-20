@@ -656,6 +656,7 @@ dependencies = [
  "dfo-render",
  "dfo-scene",
  "dfo-sea",
+ "dfo-society",
  "dfo-terrain",
  "naga",
  "serde_json",
