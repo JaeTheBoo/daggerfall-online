@@ -6,10 +6,10 @@ use common::{check, f};
 
 use std::collections::HashMap;
 
-use dfo_netrest::side::{herald_card as hc, iliac, journal_page as jp};
+use dfo_netrest::side::{herald_card as hc, iliac, journal_page as jp, marks_book as mb};
 use serde_json::{json, Value};
 
-const MIN_CASES: usize = 340;
+const MIN_CASES: usize = 390;
 
 fn s(v: &Value) -> &str {
     v.as_str().unwrap_or("")
@@ -108,6 +108,42 @@ fn side_text() {
                 out.push(json!([ret, o.ids()]));
             }
             Value::Array(out)
+        }
+        "marks.consts" => {
+            let words: Vec<Value> = mb::FIND_WORDS.iter().map(|(k, w)| json!([k, w])).collect();
+            let capped: Vec<String> = ["breach", "town", "serpent", "Redoubt"].map(mb::text_capped).to_vec();
+            json!([
+                mb::MARKS_PENDING_KEY,
+                mb::FIND_DROPS,
+                mb::MARKS_FINAL,
+                mb::MARKS_TRIES,
+                mb::MARKS_RETRY_MS,
+                words,
+                mb::FINDS_OWED_MAX,
+                mb::MARKS_OWED_KEY,
+                mb::TEXT_KEPT,
+                capped
+            ])
+        }
+        "marks.text" => {
+            let (a, b, g) = (f(&args[0]), f(&args[1]), args[2].as_str());
+            json!([
+                mb::text_struck(a, b),
+                mb::text_deed(a, g),
+                mb::text_contract(a, g),
+                mb::text_sold(a, b),
+                mb::text_settled(a, b),
+                mb::text_moved_in(a),
+                mb::text_moved_out(a)
+            ])
+        }
+        "marks.found" => json!(mb::text_found(f(&args[0]), args[1].as_f64(), s(&args[2]))),
+        "marks.rid" => {
+            let mut b = [0u8; 15];
+            for (d, v) in b.iter_mut().zip(args[0].as_array().unwrap()) {
+                *d = f(v) as u8;
+            }
+            json!(mb::mint_marks_rid(&b))
         }
         _ => panic!("unknown case {name}"),
     });

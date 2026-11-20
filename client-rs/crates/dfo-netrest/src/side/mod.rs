@@ -21,6 +21,7 @@ pub mod iliac;
 pub mod journal_page;
 pub mod led_stand;
 pub mod lost;
+pub mod marks_book;
 pub mod misc;
 pub mod safety;
 pub mod util;

@@ -6,6 +6,7 @@ import * as IR from '../../../src/net/iliac/iliacReceipt.js';
 import { iliacClaimVerdict } from '../../../src/net/iliac/iliacClaims.js';
 import * as HC from '../../../src/net/herald/heraldCard.js';
 import * as JP from '../../../src/net/journalPage.js';
+import * as MB from '../../../src/net/marksBook.js';
 import { _b64url } from '../../../src/net/identityToken.js';
 
 const { add, write } = netCases();
@@ -168,6 +169,24 @@ for (let run = 0; run < 12; run++) {
     out.push([structuredClone(ret), [...offers.held.keys()]]);
   }
   add('page.offers', [ops], out);
+}
+
+// ── the silver book's words ──
+add('marks.consts', [], [MB.MARKS_PENDING_KEY, MB.FIND_DROPS, MB.MARKS_FINAL, MB.MARKS_TRIES, MB.MARKS_RETRY_MS,
+  Object.entries(MB.FIND_WORDS), MB.FINDS_OWED_MAX, MB.MARKS_OWED_KEY, MB.MARKS_TEXT.kept,
+  [MB.MARKS_TEXT.capped, MB.MARKS_TEXT.cappedRaid, MB.MARKS_TEXT.cappedSerpent, MB.MARKS_TEXT.cappedEg]]);
+const amounts = [0, 1, 999, 1000, 1234567, 2.5, -1500, 1e21, 0.1234];
+for (const a of amounts)
+  for (const b of [0, 1240, 1e6]) {
+    const g = rnd() < 0.5 ? { name: 'Iron Wolves' } : null;
+    add('marks.text', [a, b, g?.name ?? null], [MB.MARKS_TEXT.struck(a, b), MB.MARKS_TEXT.deed(a, g), MB.MARKS_TEXT.contract(a, g),
+      MB.MARKS_TEXT.sold(a, b), MB.MARKS_TEXT.settled(a, b), MB.MARKS_TEXT.movedIn(a), MB.MARKS_TEXT.movedOut(a)]);
+  }
+for (const k of ['corpse', 'pile', 'search', 'gather', 'nope'])
+  for (const b of [12, 1.5, null]) add('marks.found', [3, b, k], MB.MARKS_TEXT.found(3, b ?? undefined, k));
+for (let i = 0; i < 6; i++) {
+  const bytes = Array.from({ length: 15 }, () => ri(0, 255));
+  add('marks.rid', [bytes], MB.mintMarksRid((b) => b.set(bytes)));
 }
 
 console.log('side_text:', write('side_text.json'));
