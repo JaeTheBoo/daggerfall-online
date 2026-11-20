@@ -891,6 +891,7 @@ dependencies = [
  "dfo-actors",
  "dfo-arena",
  "dfo-assets",
+ "dfo-economy",
  "dfo-events",
  "dfo-intent",
  "dfo-items",

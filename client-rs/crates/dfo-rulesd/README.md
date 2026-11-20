@@ -214,7 +214,18 @@ Ported (Rust module -> JS file):
 - `systems::come_sail_away::leaves` -> comeSailAwayHulls.js VARIANT_NAMES and peaceWay.js peaceWayOf.
 - `systems::front_words` -> frontWords.js frontCardLine.
 - `systems::player_death` -> playerDeath.js (the cries, PlayerDeathSequence).
-- `systems::service_acts` -> serviceActs.js (factionStanding, covenDraw, summonWay, tavernSeat, liveRooms).
+- `systems::service_acts` -> serviceActs.js (factionStanding, covenDraw, summonWay, tavernSeat, liveRooms and the
+  three SERVICE_RULES: summon, donate, rentRoom). The clock, the weather's word, the haggle and the knightly order are
+  the host's (`ServiceWorld`). The donation's favour (guildActs.js donatedFavour) is the judge's alone.
+- `systems::act_place` -> actPlace.js (actSeated, actPlaceOf with the judge's reader or none) and court.js's purse
+  (totalGoldAmount, deductGold).
+- `systems::station_fee_acts` -> stationFeeActs.js (stationFeeRefusal, STATION_RULES) and stationLaw.js feeSplit.
+- `systems::portal_acts` -> portalActs.js (PORTAL_RULES portalBuy) and portalStone.js buyPortalStones. The stone's
+  mint (gateSpoils.js portalStones) is the host's.
+- `systems::court_acts` -> courtActs.js as the client runs it: PLEAS, COURT_RELEASE_MINUTES, the court's answer
+  (`CourtTold`), and both rules, which refuse on the client (it sets no place reader, so no court has a region).
+- `systems::sea_legs_mend` -> travel/seaLegsMend.js (mendSeaLegs, MEND_PAD) and naval/seaLanes.js subWay. The kernel's
+  sea and the planner's water are closures. `pixelOf` keeps the JS's `499 - row` as it stands.
 - `systems::decor::stranded` -> decor/homeStranded.js (keepStrandedHomes, bringStrandedHome, dropGhosts).
 
 Skipped, already in a crate:
@@ -267,15 +278,17 @@ Skipped, glue or DRAW (why):
 
 Not reached (why):
 
-- chargenSession.js applyCreationExtras and finishChargen: they run chargen.js applyCharacter,
-  assignStartingSpells, startingGear.js, biography.js, factionRep.js and regionPower.js. No crate ports these yet.
-  The loaders and the window are glue/DRAW.
-- serviceActs.js SERVICE_RULES (summon, donate, rentRoom): they wait on actPlace.js actPlaceOf, court.js gold,
-  journeyAct.js orderHomeRegion and guildActs.js donatedFavour.
-- courtActs.js: waits on court.js (startCourt, plea, guildRescue).
-- portalActs.js: waits on portalStone.js buyPortalStones and actPlace.js.
-- stationFeeActs.js: waits on stationLaw.js feeSplit.
-- seaLegsMend.js: waits on seaLanes.js subWay.
+- chargenSession.js applyCreationExtras and finishChargen: still not reached. They chain chargen.js applyCharacter
+  and assignStartingSpells, customClass.js customSpellSetIndex, factionRep.js attachFactionRep (createFactionRep,
+  changeReputation) and biography.js applyBiographyEffects (the list), which no crate ports. Of the rest, dfo-sysb
+  `starting_gear::starting_kit`, dfo-sysa `biography::apply_biography_effect` (one effect), dfo-realm
+  `give_binder_at_chargen`, `create_region_conditions` and `bootstrap_region_power`, and dfo-sheet
+  `level_up_skill_sum` are ported, over three entity shapes (JSON, dfo-sheet Character, dfo-realm FactionDict). The
+  loaders and the window are glue/DRAW.
+- courtActs.js on the judge (a place reader set): court.js startCourt, pleas, guildRescue and the standing book
+  (standing.js, lawActs.js bookOnSheet). The server holds the legal standing; the client's run refuses.
+- serviceActs.js knightFree's journeyAct.js orderHomeRegion: the host hands it in (`Knight::home`); no crate ports the
+  ground's order regions.
 - smithItems.js mint, temper and reforge: they can now be built on this crate's `net::recipe_law`, `net::temper_law`,
   `net::product_record` and `net::master_law`, which landed beside them.
 - comeSailAwayItems.js mintBoatItem, mintDeed, mintParts: no crate's item table holds template rows 1320 and 1321.
@@ -299,6 +312,13 @@ CLIENT-DECIDES (ported; the server should own them):
   the climate, the stats and the tool's use.
 - `src/systems/chargenSession.js:197` applyCreationExtras: starting gear and biography rolls. The server needs the
   career and the answers.
+- `src/systems/serviceActs.js:166` summonRule, `:210` donateRule and `:267` rentRoomRule, offline (the page's own run):
+  the gold paid, the summoning's roll, the favour's roll (`:217`) and the bed (`:304`). Online the judge's answer
+  stands. The server needs the act, the seat and its seed, as it has now.
+- `src/systems/portalActs.js:18` portalBuyRule, offline: the shards spent and the stones minted. The server needs the
+  pack and the act.
+- `src/systems/stationFeeActs.js:18` stationFee, offline: the fee taken off the coin and the letters. The server needs
+  the station and the save's gold.
 
 DEAD? (exported, no caller outside tests):
 

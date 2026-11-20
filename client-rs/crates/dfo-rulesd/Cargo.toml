@@ -57,6 +57,8 @@ dfo-netrest = { path = "../dfo-netrest" }
 dfo-sysb = { path = "../dfo-sysb" }
 # the tactics numbers, the tell law, the live blow marks and the navmesh the enemy motor and its brain run on
 dfo-actors = { path = "../dfo-actors" }
+# the haggle's skills a tavern room is priced with (tradeModes.js)
+dfo-economy = { path = "../dfo-economy" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
