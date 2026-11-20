@@ -860,6 +860,7 @@ dependencies = [
  "dfo-tail",
  "dfo-trades",
  "dfo-travel",
+ "dfo-wire",
  "dfo-worldrules",
  "serde_json",
 ]

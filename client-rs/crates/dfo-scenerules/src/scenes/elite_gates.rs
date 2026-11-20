@@ -3,6 +3,8 @@
 //! a lord's phase card and presence, an errand's numerals' place, the shield's census input and Lifeline's best value.
 //! The fight's outcomes are the room's (dfo-events `elite`).
 
+pub mod eg_arch;
+
 use dfo_events::elite::law::{eg_lord, EG_CHAMPIONS};
 use dfo_events::elite::link::eg_run_of_member;
 use dfo_events::elite::lords::{eg_lord_phase, EG_BOSS_KEYS, EG_MARK_FIRE, EG_MARK_FROST, EG_ROLE_LORD, EG_TOUCH_X};

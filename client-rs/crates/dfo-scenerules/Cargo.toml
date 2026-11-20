@@ -29,6 +29,8 @@ dfo-realm = { path = "../dfo-realm" }
 # the pack pages' item tests: enchanted (dfo-items), rarity (dfo-loot), the wallet (dfo-sysb), the spellbook (dfo-magic)
 dfo-loot = { path = "../dfo-loot" }
 dfo-sysb = { path = "../dfo-sysb" }
+# the wire's name law (sanitizeName), for an arch word read
+dfo-wire = { path = "../dfo-wire" }
 dfo-magic = { path = "../dfo-magic" }
 # the Hour's and the gate's laws (shared seats, owners, countdowns, the arena, the blows); the raid feed (raidingParties.js, raidKinds.js)
 dfo-events = { path = "../dfo-events" }

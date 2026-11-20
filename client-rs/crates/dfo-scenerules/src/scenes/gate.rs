@@ -2,6 +2,8 @@
 //! blow, an order's peril card, where the spoils keep, a gate's seat region, the Vanguard's lines and whether the
 //! Captive still shows. The fight is the room's (dfo-events `gate`).
 
+pub mod boss_blow_terms;
+
 use dfo_events::gate::brain::{captive_spent, nearest_court, vg_word, AtkWord, Captive, COURTS, COURT_R};
 use dfo_events::gate::law::gate_lane_of;
 use dfo_events::gate::site::region_of_theatre;
@@ -129,6 +131,12 @@ pub fn gate_seat_region(d: f64, bay_region: Option<&dyn Fn(f64) -> Option<f64>>)
         return (r >= 0).then_some(r as f64);
     }
     bay_region.and_then(|f| f(d))
+}
+
+/// gateSeat.js `gateClaimWaits`: whether the claim of gate `d` waits for the Bay's scan (`scanned` false while it is
+/// not done) - the Bay's lane's alone; a lane past the Bay's region is its number's.
+pub fn gate_claim_waits(d: f64, scanned: bool) -> bool {
+    !scanned && !(crate::js::is_safe_integer(d) && gate_lane_of(d) != 0.0)
 }
 
 /// gateVanguard.js `vanguardLine`: the line a Vanguard word (`e` its kind, `s` its stage, `w` its wave) says, or None;
