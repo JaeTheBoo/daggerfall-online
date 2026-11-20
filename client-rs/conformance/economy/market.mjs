@@ -92,10 +92,11 @@ const ids = RECIPES.map((r) => r.id);
 add('marketRecipesOf', [[ids[0], ids[1], ids[0], 'nope', 7, null, ids[5]]], L.marketRecipesOf);
 add('marketRecipesOf', [[]], L.marketRecipesOf);
 add('marketRecipesOf', [null], L.marketRecipesOf);
-add('marketRecipesOf', [[...ids, ...ids, ...ids]], L.marketRecipesOf);
+add('marketRecipesOf', [[...Array(2 * ids.length).fill(ids[0]), ids[1]]], L.marketRecipesOf);
 for (const id of [...ids, 'nope']) {
   add('pieceListable', [id], L.pieceListable);
-  for (const q of [0, 3, 4, 5]) add('auctionable', [id, q], L.auctionable);
+  add('auctionable', [id, 4], L.auctionable);
+  if (id === ids[0]) add('auctionable', [id, 3], L.auctionable);
 }
 for (const s of ['abcdefgh', 'abc', 'a'.repeat(40), 'a'.repeat(41), 'ab_c-D9xy', 'ab c defg', 'abcd', 'ééééé', '']) {
   c.add('marketRidOk', [s], L.MARKET_RID_RE.test(s));

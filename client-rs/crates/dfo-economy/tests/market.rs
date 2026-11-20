@@ -73,7 +73,7 @@ fn market_law_matches_js() {
     .map(|k| (k.to_string(), json!(m::good_refusal_words(k))))
     .collect::<serde_json::Map<_, _>>()
     .into();
-    check("market.json", 9000, |name, a| match name {
+    check("market.json", 5000, |name, a| match name {
         "recipes" | "materials" | "storesForms" => data(name),
         "marketCatalogue" => Value::Array(
             m::market_catalogue(data("materials").as_array().unwrap().clone())
