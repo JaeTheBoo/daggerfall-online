@@ -86,6 +86,11 @@ impl Default for SceneBook {
 pub struct SceneRows {
     pub scene: SceneBook,
     pub foes: Vec<crate::foe_feed::FoeTell>,
+    /// The Gate's court frame, courts and telegraph shapes (`WorldScene.gate`).
+    pub gate: Option<crate::gate_feed::GateFloorRow>,
+    /// `SectionRows.siege` and `SectionRows.camps`; the dragon needs the scene's site (`NetWorld::sections`).
+    pub siege: Vec<dfo_events::siege::link::SiegeNpc>,
+    pub camps: Vec<crate::section_feed::CampRow>,
 }
 
 /// starfallClient.js `starHeldKey(n, s, px, py)` over the word's raw fields (`${n}.${s}@${px},${py}`): a field that

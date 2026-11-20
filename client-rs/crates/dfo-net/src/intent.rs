@@ -62,6 +62,12 @@ pub struct NetWorld {
     pub signed_in: bool,
     /// The foes other clients own, as their frames tell them ([`crate::foe_feed`]).
     pub foes: crate::foe_feed::FoeBook,
+    /// The Gate's fight as its words left it ([`crate::gate_feed`]): the floor with the app's marks is
+    /// `gate.floor(relay_now, mark_at)`.
+    pub gate: crate::gate_feed::GateBook,
+    /// The siege's fighters, the Dwarven Dragon's fight and the camps ([`crate::section_feed`]). The game layer sets
+    /// `sections.me` (this page's id) and asks `sections.dragon(relay_now, site, far)` with the dragon's site.
+    pub sections: crate::section_feed::SectionBook,
     /// A party mate's revealed automap rows by dungeon key (`onAmap`), for the live dungeon's record.
     amap: std::collections::HashMap<String, std::collections::BTreeSet<String>>,
     /// The orders a safety answer carried (`data.order`: a mute's, a ban's), for every room to carry.
@@ -294,10 +300,16 @@ impl NetWorld {
     /// puppets' clock (the wall's seconds), numbered for the open world while the player stands outside.
     pub fn scene_rows_at(&mut self, now_ms: f64) -> crate::scene_feed::SceneRows {
         let in_cell = matches!(self.view.place, Some(Place::Exterior { .. }));
+        let relay = self.sky.relay_now(now_ms);
         crate::scene_feed::SceneRows {
             scene: self.scene.clone(),
             // shortcut: no reduced-motion setting reaches the net side; the glint is drawn at full
             foes: self.foes.tells(now_ms / 1000.0, in_cell, false),
+            // each marked fighter where its word laid it; the app's own sight of them is `gate.floor`'s `mark_at`
+            gate: self.gate.floor(relay, &|_| None),
+            siege: self.sections.siege().to_vec(),
+            // worldMinutes online: the shared clock through the relay's offset
+            camps: self.sections.camps(dfo_travel::clock::shared_classic_minutes(relay)),
         }
     }
 
@@ -418,7 +430,11 @@ impl NetWorld {
                 self.staff_copies();
             }
             relay::Event::Feature { on, args } if self.scene.heard(on, args, self.wall) => {}
-            relay::Event::Feature { on, args } if self.foes.heard(on, args, self.wall / 1000.0) => {}
+            relay::Event::Feature { on, args } if self.gate.heard(on, args, self.sky.relay_now(self.wall)) => {}
+            // a foes frame is the foes' and the camps' (`c`) both
+            relay::Event::Feature { on, args }
+                if self.foes.heard(on, args, self.wall / 1000.0)
+                    | self.sections.heard(on, args, self.sky.relay_now(self.wall)) => {}
             // world.js link.onAmap: a party mate's rows, kept for the dungeon they name
             relay::Event::Feature { on: "onAmap", args } => {
                 let acct = args.first().and_then(|a| a.as_str()).unwrap_or("");
@@ -441,6 +457,7 @@ impl NetWorld {
                 }
             }
             relay::Event::Relay(v) => self.social.lead_ok = relay_supports_party_lead(v),
+            relay::Event::World(shared) => self.sections.room_memory(shared),
             relay::Event::Clock(offset) => {
                 self.sky.heard_clock(*offset);
                 self.social.picture.set_clock_offset(*offset);

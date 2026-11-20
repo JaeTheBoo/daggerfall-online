@@ -207,3 +207,20 @@ fn the_guilds_arms_are_its_heraldry_made_whole() {
     assert!(guild_arms(&json!({"heraldry": {"field": "azure", "border": "azure", "device": "lion"}})).is_none());
     assert!(guild_arms(&json!({})).is_none());
 }
+
+#[test]
+fn the_app_reads_the_relays_scene_rows_through_the_world_source() {
+    use dfo_intent::WorldSource;
+    use dfo_net::relay::Event;
+    use dfo_net::scene_feed::SceneRows;
+    let mut w = NetWorld::new();
+    w.set_world_place(-40, 1200, None, None);
+    let frame = json!({"n": 1, "f": [{"i": 3, "t": 5, "h": 20, "z": 1}]});
+    w.heard_relay(&Event::Feature { on: "onFoes", args: vec![json!("peerA1"), frame] });
+    let rows = w.scene_rows(0.0).expect("a relay-fed source answers").downcast::<SceneRows>().expect("dfo-net's rows");
+    assert_eq!(rows.foes.len(), 1);
+    let t = &rows.foes[0];
+    assert_eq!((t.owner.as_str(), t.id, t.health, t.elite), ("peerA1", 3, Some(20.0), true));
+    assert_eq!(t.phase, (3.0f64 * 1.7) % 6.28, "the open world numbers the pulse by the record");
+    assert!(rows.gate.is_none() && rows.siege.is_empty() && rows.camps.is_empty());
+}
