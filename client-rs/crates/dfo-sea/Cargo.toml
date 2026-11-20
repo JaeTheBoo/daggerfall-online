@@ -10,3 +10,4 @@ serde.workspace = true
 # A peer's word must parse to the exact double V8 printed, as JSON.parse does.
 serde_json = { workspace = true, features = ["float_roundtrip"] }
 dfo-motor = { path = "../dfo-motor" }
+dfo-items = { path = "../dfo-items" }

@@ -16,6 +16,7 @@
 #![allow(clippy::neg_cmp_op_on_partial_ord, clippy::manual_range_contains, clippy::manual_clamp)]
 pub mod acts;
 pub mod ballistics;
+pub mod cargo;
 pub mod csa_wire;
 pub mod damage;
 pub mod gunnery;
@@ -25,3 +26,4 @@ pub mod law;
 pub mod serpent;
 pub mod tables;
 pub mod wire;
+pub mod yard;
