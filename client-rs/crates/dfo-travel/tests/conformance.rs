@@ -1,8 +1,9 @@
 //! Holds every rule to the JS: each case in conformance/fixtures/travel/cases.json is `[name, args, answer]`, written by
 //! conformance/travel.fixture.mjs from the real modules. Numbers must match exactly.
 
-use std::path::PathBuf;
+mod common;
 
+use common::{cases, check, f};
 use serde_json::{json, Value};
 
 use dfo_travel::clock::{self, GameDate, SkyLaw};
@@ -15,21 +16,6 @@ use dfo_travel::wagon::{self as wg, WagonUpkeepRules};
 use dfo_travel::weather;
 use dfo_travel::world::{self, WorldPlaces};
 
-fn cases() -> Vec<Value> {
-    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance/fixtures/travel/cases.json");
-    let text = std::fs::read_to_string(&p)
-        .unwrap_or_else(|e| panic!("{}: {e} (run node conformance/run-all.mjs)", p.display()));
-    serde_json::from_str::<Value>(&text).unwrap().as_array().unwrap().clone()
-}
-
-/// A number as the fixture wrote it: `"nan"` stands for NaN, anything else as `Number()` reads it.
-fn f(v: &Value) -> f64 {
-    if v.as_str() == Some("nan") {
-        f64::NAN
-    } else {
-        sv::number_of(v)
-    }
-}
 fn b(v: &Value) -> bool {
     v.as_bool().unwrap_or(false)
 }
@@ -481,7 +467,7 @@ fn run(name: &str, a: &[Value], recs: &[Survival]) -> Value {
         }
         "refillSkins" => {
             let mut its = items(&a[0]);
-            let kg = a[1].as_f64().unwrap_or(f64::INFINITY);
+            let kg = if a[1].is_null() { f64::INFINITY } else { f(&a[1]) };
             let r = sv::refill_skins(&mut its, kg);
             json!([{"poured": r.poured, "filled": r.filled, "skins": r.skins}, to(its)])
         }
@@ -668,21 +654,9 @@ fn run(name: &str, a: &[Value], recs: &[Survival]) -> Value {
     }
 }
 
-/// JSON equality with numbers compared as numbers (an integer the JS wrote matches the Rust float of the same value).
-fn same(a: &Value, b: &Value) -> bool {
-    match (a, b) {
-        (Value::Number(x), Value::Number(y)) => x.as_f64() == y.as_f64(),
-        (Value::Array(x), Value::Array(y)) => x.len() == y.len() && x.iter().zip(y).all(|(p, q)| same(p, q)),
-        (Value::Object(x), Value::Object(y)) => {
-            x.len() == y.len() && x.iter().all(|(k, v)| y.get(k).is_some_and(|w| same(v, w)))
-        }
-        _ => a == b,
-    }
-}
-
 #[test]
 fn travel_rules_match_the_js() {
-    let all = cases();
+    let all = cases("cases.json");
     let recs: Vec<Survival> =
         all.iter().find(|c| c[0] == "survivalRecords").map(|c| serde_json::from_value(c[2].clone()).unwrap()).unwrap();
     // The profession dishes the JS registers as food on import.
@@ -699,14 +673,5 @@ fn travel_rules_match_the_js() {
         };
         (t.parse().unwrap(), food)
     }));
-    let mut failed = Vec::new();
-    for c in &all {
-        let (name, args, want) = (c[0].as_str().unwrap(), c[1].as_array().unwrap(), &c[2]);
-        let got = run(name, args, &recs);
-        if !same(&got, want) && failed.len() < 25 {
-            failed.push(format!("{name}({args:?})\n  js:   {want}\n  rust: {got}"));
-        }
-    }
-    assert!(failed.is_empty(), "{} cases differ:\n{}", failed.len(), failed.join("\n"));
-    assert!(all.len() > 10_000, "the fixture shrank: {} cases", all.len());
+    check("cases.json", 10_000, |name, args| run(name, args, &recs));
 }

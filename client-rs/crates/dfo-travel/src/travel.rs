@@ -5,6 +5,7 @@
 //! The home decides the journey: it reruns the time and the fare, takes the gold and answers the minutes. The client
 //! computes them to show the travel window's numbers before it asks.
 
+use crate::js::JsMath;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -160,10 +161,10 @@ pub fn calculate_travel_time(
 }
 
 /// What a journey's fare is paid with: the inns' pieces, and the whole.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TripCost {
-    pub pieces_cost: i64,
-    pub total_cost: i64,
+    pub pieces_cost: f64,
+    pub total_cost: f64,
 }
 
 /// What lightens a fare.
@@ -183,14 +184,14 @@ pub fn calculate_trip_cost(travel_time_minutes: f64, ocean_pixels: f64, o: &Fare
     let hours = ((travel_time_minutes + 59.0) / 60.0).trunc();
     let mut pieces = 0.0;
     if o.sleep_mode_inn && !o.free_tavern_rooms {
-        pieces = (5.0 * ((hours - ocean_pixels) / 24.0).trunc()).max(0.0);
+        pieces = (5.0 * ((hours - ocean_pixels) / 24.0).trunc()).js_max(0.0);
         pieces += 5.0;
     }
     let mut total = pieces;
     if ocean_pixels > 0.0 && !o.has_ship && o.travel_ship && !o.has_dragon {
         total += 25.0 * ((ocean_pixels / 24.0).trunc() + 1.0);
     }
-    TripCost { pieces_cost: pieces as i64, total_cost: total as i64 }
+    TripCost { pieces_cost: pieces, total_cost: total }
 }
 
 /// The minutes added so a journey arrives in daylight: a cautious traveller arrives after 07:10 and by 17:59; one who
@@ -293,7 +294,7 @@ impl TravelPace {
     fn top_on(&self, on_road: bool) -> f64 {
         let t = if on_road { ROAD_PACE_MAX } else { OPEN_PACE_MAX };
         match self.zone_cap {
-            Some((road, open)) => t.min(if on_road { road } else { open }),
+            Some((road, open)) => t.js_min(if on_road { road } else { open }),
             None => t,
         }
     }
@@ -314,11 +315,11 @@ impl TravelPace {
     }
     /// A dial as it runs now, under the ground's and the zone's top.
     pub fn now(&self, d: PaceDial) -> f64 {
-        self.dial(d).min(self.top_on(self.on_road))
+        self.dial(d).js_min(self.top_on(self.on_road))
     }
     /// The rate a journey on this ground runs at.
     pub fn rate_on(&self, on_road: bool) -> f64 {
-        self.top_on(on_road).min(self.speed)
+        self.top_on(on_road).js_min(self.speed)
     }
     /// Sets a dial (clamped to a step under the ground's top); answers what it holds.
     pub fn set(&mut self, d: PaceDial, n: f64) -> f64 {

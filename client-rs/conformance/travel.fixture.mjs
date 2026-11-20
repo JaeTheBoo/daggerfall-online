@@ -1,9 +1,7 @@
 // Time, travel and survival rules (crates/dfo-travel): the real JS run over many inputs, each answer written down as
 // [name, args, answer] for the Rust tests to match bit for bit. No ARENA2 data: the climate under a journey is a made-up
 // pattern both sides compute, so the fixture is safe to keep in git.
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { travelCases } from './travelCases.mjs';
 
 import * as gd from '../../src/systems/gameDate.js';
 import * as dt from '../../src/net/dayTurn.js';
@@ -40,12 +38,8 @@ import { WAGON_UPKEEP_RULES } from '../../src/systems/upkeep/upkeepTiers.js';
 import * as horse from '../../src/systems/horse/horseCartLaw.js';
 import { IT_POPUP } from '../../src/systems/immersiveTravel.js';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const out = join(here, 'fixtures', 'travel');
-mkdirSync(out, { recursive: true });
 
-const cases = [];
-const add = (name, args, answer) => cases.push([name, args, answer === undefined ? null : answer]);
+const { add, write } = travelCases();
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
 // ---- the clock: the calendar, the day turn, the time scale, the shared and sky clocks ----
@@ -83,10 +77,10 @@ for (const r of [0, 0.5, 0.999999, 1, -3, 7]) {
   add('dayTurnMs', [r], dt.dayTurnMs(() => r));
 }
 dt._resetDayTurnForTests();
-add('dayTurnMs', ['nan'], dt.dayTurnMs(() => NaN));
+add('dayTurnMs', [NaN], dt.dayTurnMs(() => NaN));
 dt._resetDayTurnForTests();
 for (const n of [0, 0.001, 0.5, 1, 60, 100, 250, -4]) add('setTimeScale', [n], ts.setTimeScale(n));
-add('setTimeScale', ['nan'], ts.setTimeScale(NaN));
+add('setTimeScale', [NaN], ts.setTimeScale(NaN));
 ts.resetTimeScale();
 const T0 = wire.ONLINE_EPOCH_MS;
 for (const ms of [T0, T0 + 1, T0 + 3_600_000.5, Date.UTC(2026, 9, 3, 17, 7, 29), Date.UTC(2026, 9, 3, 17, 7, 30), Date.UTC(2026, 10, 20, 8, 15, 3), T0 - 86_400_000]) {
@@ -132,7 +126,7 @@ for (const h of helds) {
   }
   add('heldWaits', [h], held.heldWaits(h));
 }
-for (const h of helds) add('loiterHeldOpen', [h, 'nan'], held.loiterHeldOpen(h, NaN));
+for (const h of helds) add('loiterHeldOpen', [h, NaN], held.loiterHeldOpen(h, NaN));
 for (const m of [{ h: 1 }, { h: 12, q: 3 }, { h: 0 }, { h: 13 }, { h: 2.5 }, { h: 3, q: 1.5 }, null]) add('loiterFrameOk', [m], held.loiterFrameOk(m));
 
 // ---- the world's pixels and places, past the Bay too ----
@@ -428,7 +422,7 @@ for (const kind of ['bed', 'camp', 'rough'])
           for (const fr of [0, 0.25, 0.5, 1, 7, NaN]) {
             const e2 = clone(v);
             restAct.stepChannelHeal(e2, plan, fr);
-            add('stepChannelHeal', [v, kind, rn, Number.isNaN(fr) ? 'nan' : fr], e2);
+            add('stepChannelHeal', [v, kind, rn, fr], e2);
           }
         }
       }
@@ -444,11 +438,11 @@ for (const w of ['comfortable', 'freezing', 'deadly cold', 'scorching', 'cold'])
 for (const at of [undefined, 100, 1000.5])
   for (const now of [50, 100, 219, 220, 1100, NaN]) {
     const ent = at === undefined ? {} : { restNightAt: at };
-    add('nightDue', [at ?? null, Number.isNaN(now) ? 'nan' : now], restAct.nightDue(ent, now));
+    add('nightDue', [at ?? null, now], restAct.nightDue(ent, now));
     if (Number.isFinite(now)) add('nightRealMinutesLeft', [at ?? null, now], restAct.nightRealMinutesLeft(ent, now));
     const st = {};
     restAct.stampNight(st, now);
-    add('stampNight', [Number.isNaN(now) ? 'nan' : now], st.restNightAt ?? null);
+    add('stampNight', [now], st.restNightAt ?? null);
   }
 for (const m of [1, 2, 10]) add('nextNightText', [m], restAct.REST_ACT_TEXT.nextNight(m));
 for (const h of [0, 6, 7, 12, 17, 18, 23]) add('isForagingDaylight', [h], forage.isForagingDaylight(h));
@@ -553,4 +547,22 @@ for (const p of [false, true]) for (const a of [false, true]) for (const b of [f
   for (const c of [false, true]) add('isCartTransportAvailable', [p, a, b, c], horse.isCartTransportAvailable(p, a, b, c));
 }
 
-writeFileSync(join(out, 'cases.json'), JSON.stringify(cases));
+// NaN where the JS keeps it (Math.max and Math.min answer NaN; Rust's f64 max and min drop it).
+for (const [ri, s] of recs.entries()) {
+  { const c = clone(s); needs.paySleep(c, 'bed', NaN, 10, SURVIVAL_RULES.boons); add('paySleep', [ri, 'bed', NaN, 10, 'boons'], c); }
+  { const c = clone(s); needs.paySleep(c, 'rough', 60, NaN, SURVIVAL_RULES.hard); add('paySleep', [ri, 'rough', 60, NaN, 'hard'], c); }
+  add('heartyMeal', [ri, NaN], needs.heartyMeal(clone(s), NaN));
+  { const c = clone(s); const r = restCost.stiffen({ survival: c }, NaN, 'rough', SURVIVAL_RULES.hard); add('stiffen', [ri, NaN, 'rough', 'hard'], [r, c]); }
+}
+for (const v of [{ health: NaN, fatigue: NaN, maxHealth: 100, maxFatigue: 50, maxMagicka: NaN }, { health: 5, maxHealth: NaN, maxFatigue: 50 }]) {
+  const e = clone(v); restAct.topUpRest(e, 'bed', null, { night: true });
+  add('topUpRest', [v, 'bed', 'none', true], e);
+}
+for (const o of [{}, { sleepModeInn: true }, { travelShip: true }]) add('calculateTripCost', [NaN, 3, o], tr.calculateTripCost(NaN, 3, o));
+add('calculateTripCost', [100, NaN, { sleepModeInn: true, travelShip: true }], tr.calculateTripCost(100, NaN, { sleepModeInn: true, travelShip: true }));
+for (const kg of [NaN]) { const c = clone(skins); add('refillSkins', [skins, kg], [food.refillSkins(c, kg), c]); }
+add('healthRecoveryRate', [NaN, 50, 100, 0, {}], rest.healthRecoveryRate({ stats: { endurance: 50 }, skills: { [SKILLS.Medical]: NaN }, career: {}, maxHealth: 100 }, {}));
+for (const r of [NaN, -0.5, 1, 1.5]) add('pickOneOf', [3, r], forage.pickOneOf([0, 1, 2], () => r) ?? null);
+add('arrivalClampMinutes', [NaN, { speedCautious: true }], tr.arrivalClampMinutes(NaN, { speedCautious: true }));
+for (const x of [NaN, -1, 0.3]) add('rollWear', [x, { load: NaN }], wu.rollWear(x, { load: NaN }));
+write('cases.json');

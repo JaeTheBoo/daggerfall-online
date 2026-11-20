@@ -2,6 +2,7 @@
 //! world shows is the server's; this is the table a client rolls offline and the forecast reads.
 
 use crate::clock::Season;
+use crate::js::JsMath;
 use crate::travel::climate;
 
 /// The weathers, by their enum numbers.
@@ -131,7 +132,7 @@ pub fn evolve_zone_weathers(
     if hour <= last_hour {
         return changes;
     }
-    let mut h = (last_hour + 1.0).max(hour - 23.0);
+    let mut h = (last_hour + 1.0).js_max(hour - 23.0);
     while h <= hour {
         for (zone, w) in weathers.iter_mut().enumerate() {
             let mut r = SeededRng::new((crate::js::to_int32(h * 6.0 + zone as f64) ^ EVOLVE_SEED) as u32);

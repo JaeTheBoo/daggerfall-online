@@ -5,6 +5,7 @@
 //! Only the clock's own fields are ported. The books a held record also carries (claims, quests, spoils, proofs, laws,
 //! kept acts and the like) belong to the other rule crates, and `held_of` drops them.
 
+use crate::js::JsMath;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -195,9 +196,9 @@ pub fn loiter_frame_ok(m: &Value) -> bool {
 /// May the character loiter `hours` now?
 pub fn loiter_held_open(held: &Held, hours: f64) -> bool {
     held.lo.is_none_or(|lo| {
-        // Math.max(0, NaN) is NaN in the JS, which keeps the gate shut.
+        // Math.js_max(0, NaN) is NaN in the JS, which keeps the gate shut.
         let wait = (hours * HELD_LOITER_SECONDS_PER_HOUR).floor() - 1.0;
-        !wait.is_nan() && (held.seconds - lo) as f64 >= wait.max(0.0)
+        !wait.is_nan() && (held.seconds - lo) as f64 >= wait.js_max(0.0)
     })
 }
 /// The clock after loitering `hours` (whole hours).

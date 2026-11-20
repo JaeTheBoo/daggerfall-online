@@ -4,6 +4,7 @@
 //! The per-minute law (`survivalMinute`) is not ported here: it reads the character's live stats, worn items and
 //! diseases, which the sheet and item crates own.
 
+use crate::js::JsMath;
 use std::collections::BTreeMap;
 use std::sync::RwLock;
 
@@ -233,7 +234,7 @@ pub fn new_survival(now: f64) -> Survival {
 }
 
 pub fn hunger_minutes(s: &Survival, now: f64) -> f64 {
-    (now - s.last_ate).max(0.0)
+    (now - s.last_ate).js_max(0.0)
 }
 pub fn hunger_stage(minutes: f64) -> &'static str {
     if minutes >= STARVING_AT {
@@ -247,7 +248,7 @@ pub fn hunger_stage(minutes: f64) -> &'static str {
     }
 }
 pub fn starving_days(minutes: f64) -> f64 {
-    (minutes / STARVING_AT).trunc().max(0.0)
+    (minutes / STARVING_AT).trunc().js_max(0.0)
 }
 pub fn thirst_stage(t: f64) -> &'static str {
     if t >= DEHYDRATED {
@@ -285,7 +286,7 @@ pub fn wet_stage(w: f64) -> &'static str {
     }
 }
 pub fn awake_hours(s: &Survival, now: f64) -> f64 {
-    (now - s.awake_since).max(0.0) / 60.0
+    (now - s.awake_since).js_max(0.0) / 60.0
 }
 
 pub fn hearty_meal_held(s: &Survival, now: f64) -> bool {
@@ -301,7 +302,7 @@ pub fn hearty_meal_left(s: &Survival, now: f64) -> f64 {
 pub fn hearty_meal(s: &mut Survival, at: f64) {
     s.thirst = 0.0;
     let held = s.meal_until.filter(|m| m.is_finite()).unwrap_or(0.0);
-    s.meal_until = Some(held.max(at + HEARTY_MEAL_MINUTES));
+    s.meal_until = Some(held.js_max(at + HEARTY_MEAL_MINUTES));
 }
 
 /// Do waking salts still hold the sleep's penalties?
@@ -313,7 +314,7 @@ pub fn land_waking_debt(s: &mut Survival, now: f64) -> bool {
     match s.waking_until {
         Some(w) if w.is_finite() && w > 0.0 && now >= w => {
             s.waking_until = Some(0.0);
-            s.sleep_debt = SLEEP_DEBT_MAX.min(s.sleep_debt + WAKING_DEBT_HOURS);
+            s.sleep_debt = SLEEP_DEBT_MAX.js_min(s.sleep_debt + WAKING_DEBT_HOURS);
             true
         }
         _ => false,
@@ -344,11 +345,11 @@ pub fn pay_sleep(s: &mut Survival, sleeping: Sleeping, minutes: f64, now: f64, r
     let rate = if rough { 0.5 } else { 1.5 };
     let floor = if rough { sleep_floor_at(rules.rough_sleep_floor) } else { 0.0 };
     let next = s.sleep_debt - rate * minutes / 60.0;
-    s.sleep_debt = if s.sleep_debt >= floor { floor.max(next) } else { next.max(0.0) };
+    s.sleep_debt = if s.sleep_debt >= floor { floor.js_max(next) } else { next.js_max(0.0) };
     s.awake_since = now;
     if rules.boons && !rough && minutes > 0.0 {
         s.well_rested =
-            Some(WELL_RESTED_MAX_MINUTES.min(s.well_rested.unwrap_or(0.0) + WELL_RESTED_PER_SLEEP_MINUTE * minutes));
+            Some(WELL_RESTED_MAX_MINUTES.js_min(s.well_rested.unwrap_or(0.0) + WELL_RESTED_PER_SLEEP_MINUTE * minutes));
     }
 }
 
@@ -410,10 +411,10 @@ pub fn survival_stat_mods(
     if rules.attributes {
         let starve = if c.vampire || c.beast { 0.0 } else { starving_days(hunger_minutes(s, now)) };
         if starve > 0.0 {
-            sub(&mut mods, &ALL_STATS, (starve * 2.0).min(20.0));
+            sub(&mut mods, &ALL_STATS, (starve * 2.0).js_min(20.0));
         }
         if let Some(abs) = c.temp_abs.filter(|&a| a > EXPOSURE_AT) {
-            sub(&mut mods, &ALL_STATS, (s.exposure.min(abs - EXPOSURE_AT) / 4.0).trunc());
+            sub(&mut mods, &ALL_STATS, (s.exposure.js_min(abs - EXPOSURE_AT) / 4.0).trunc());
         }
         if !c.vampire && !c.beast && s.thirst >= DEHYDRATED {
             sub(&mut mods, &ALL_STATS, ((s.thirst - 90.0) / 10.0).trunc());
@@ -439,7 +440,7 @@ pub fn survival_stat_mods(
     if s.drunk > c.endurance / 2.0 {
         let d = ((s.drunk - c.endurance / 2.0) / 10.0).trunc();
         sub(&mut mods, &["agility", "intelligence", "willpower", "speed"], d);
-        *mods.entry("personality").or_insert(0.0) += 5f64.min(d + 1.0);
+        *mods.entry("personality").or_insert(0.0) += 5f64.js_min(d + 1.0);
     }
     mods
 }
@@ -469,13 +470,13 @@ pub fn pause_survival(s: &mut Survival, from: f64, to: f64) -> bool {
         }
     }
     if s.drunk > 0.0 {
-        s.drunk = (s.drunk - ((to / 10.0).floor() - (from / 10.0).floor())).max(0.0);
+        s.drunk = (s.drunk - ((to / 10.0).floor() - (from / 10.0).floor())).js_max(0.0);
     }
     if s.wet > 0.0 {
-        s.wet = (s.wet - span).max(0.0);
+        s.wet = (s.wet - span).js_max(0.0);
     }
     if s.exposure > 0.0 {
-        s.exposure = (s.exposure - 2.0 * span).max(0.0);
+        s.exposure = (s.exposure - 2.0 * span).js_max(0.0);
     }
     let off = s.off_for.unwrap_or(0.0) + span;
     s.off_for = Some(off);
@@ -820,7 +821,7 @@ pub fn eat_law(
             sick = Some(if stage >= FOOD_STAGE_MOULDY { Sick::Foul } else { Sick::Mild });
         }
     }
-    Eat::Ate { last_ate: now.min(base + satiety), satiety, thirst_relief: f.thirst, sick }
+    Eat::Ate { last_ate: now.js_min(base + satiety), satiety, thirst_relief: f.thirst, sick }
 }
 /// The diseases a mild and a foul meal may give (the disease table's ids).
 pub const MILD_MEAL_DISEASES: [i64; 1] = [3];
@@ -856,7 +857,7 @@ pub fn drink_from(skin: &mut CarriedItem) -> Drink {
     if w < DRINK_KG {
         return Drink::Empty;
     }
-    let left = (js::round((w - DRINK_KG) * 100.0) / 100.0).max(0.0);
+    let left = (js::round((w - DRINK_KG) * 100.0) / 100.0).js_max(0.0);
     skin.water = Some(left);
     Drink::Drank { left, empty: left < DRINK_KG, low: left < 0.3 }
 }
@@ -878,7 +879,7 @@ pub fn refill_skins(items: &mut [CarriedItem], kg: f64) -> Refill {
         if room <= 0.0 {
             continue;
         }
-        let give = room.min(kg - poured);
+        let give = room.js_min(kg - poured);
         if give <= 0.0 {
             break;
         }
@@ -970,7 +971,7 @@ pub fn natural_temperature(e: &WarmthAt) -> f64 {
     if e.inside_building {
         let roofed = ((climate + season) / 2.0).trunc();
         let street = climate + season + hour_temperature(e.hour, e.climate) + weather_temp(&e.weather);
-        let v = (-roofed.abs()).max(roofed.abs().min(street));
+        let v = (-roofed.abs()).js_max(roofed.abs().js_min(street));
         return if v == 0.0 { 0.0 } else { v };
     }
     let day = if e.inside_dungeon { 0.0 } else { hour_temperature(e.hour, e.climate) };

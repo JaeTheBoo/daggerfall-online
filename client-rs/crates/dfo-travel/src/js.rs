@@ -105,6 +105,40 @@ fn round_decimals(s: &str, places: usize) -> String {
     format!("{}.{}", &text[..cut], &text[cut..])
 }
 
+/// `Math.max` and `Math.min` for two numbers: NaN wins (Rust's `f64::max` drops it), and +0 is above -0.
+pub trait JsMath {
+    fn js_max(self, other: f64) -> f64;
+    fn js_min(self, other: f64) -> f64;
+}
+impl JsMath for f64 {
+    fn js_max(self, other: f64) -> f64 {
+        if self.is_nan() || other.is_nan() {
+            f64::NAN
+        } else if self == other {
+            if self.is_sign_positive() {
+                self
+            } else {
+                other
+            }
+        } else {
+            self.max(other)
+        }
+    }
+    fn js_min(self, other: f64) -> f64 {
+        if self.is_nan() || other.is_nan() {
+            f64::NAN
+        } else if self == other {
+            if self.is_sign_negative() {
+                self
+            } else {
+                other
+            }
+        } else {
+            self.min(other)
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

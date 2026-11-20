@@ -45,12 +45,12 @@ pub fn health_recovery_rate(
         RapidHealing::InDarkness if !(day && !inside) => 100.0,
         _ => 60.0,
     };
-    (healing_rate_modifier(endurance) + ((medical + add) * max_health) / 1000.0).floor().max(1.0)
+    (healing_rate_modifier(endurance) + ((medical + add) * max_health) / 1000.0).floor().js_max(1.0)
 }
 
 /// Fatigue an hour's rest gives back.
 pub fn fatigue_recovery_rate(max_fatigue: f64) -> f64 {
-    (max_fatigue / 8.0).floor().max(1.0)
+    (max_fatigue / 8.0).floor().js_max(1.0)
 }
 
 /// Magicka an hour's rest gives back: none for a career that does not regain it, except online, where every career
@@ -59,11 +59,12 @@ pub fn spell_point_recovery_rate(career_flags: u32, max_magicka: f64, online: bo
     if career_flags & NO_REGEN_SPELL_POINTS == NO_REGEN_SPELL_POINTS && !online {
         return 0.0;
     }
-    (max_magicka / 8.0).floor().max(1.0)
+    (max_magicka / 8.0).floor().js_max(1.0)
 }
 
 // ---- where a character rests, and what the ground costs (src/systems/survival/rest.js) ----
 
+use crate::js::JsMath;
 use crate::survival::{Survival, SurvivalRules};
 
 /// Where a rest is taken.
@@ -118,7 +119,7 @@ pub fn stiffen(s: &mut Survival, now: f64, kind: RestKind, rules: &SurvivalRules
     if hours.is_nan() || hours <= 0.0 {
         return false;
     }
-    s.stiff_until = Some(s.stiff_until.unwrap_or(0.0).max(now + hours * 60.0));
+    s.stiff_until = Some(s.stiff_until.unwrap_or(0.0).js_max(now + hours * 60.0));
     true
 }
 pub fn is_stiff(s: &Survival, now: f64) -> bool {
@@ -148,7 +149,7 @@ pub fn night_real_minutes_left(rest_night_at: Option<f64>, own_now: f64, held_wa
         return held;
     }
     let at = rest_night_at.unwrap_or(own_now);
-    1f64.max(held).max(((NIGHT_INTERVAL_MINUTES - (own_now - at)) / OWN_MINUTES_PER_REAL_MINUTE).ceil())
+    1f64.js_max(held).js_max(((NIGHT_INTERVAL_MINUTES - (own_now - at)) / OWN_MINUTES_PER_REAL_MINUTE).ceil())
 }
 /// The stamp a night leaves.
 pub fn night_stamp(own_now: f64) -> Option<f64> {
@@ -179,7 +180,7 @@ pub struct Vitals {
 }
 fn fill(cur: Option<f64>, max: f64, frac: f64) -> f64 {
     let c = cur.unwrap_or(0.0);
-    max.min(crate::js::round(c + (max - c).max(0.0) * frac))
+    max.js_min(crate::js::round(c + (max - c).js_max(0.0) * frac))
 }
 /// The top-up a night's rest gives: whole, or (a priced rest) none for a night and half for a short rest.
 pub fn top_up_rest(v: &mut Vitals, kind: RestKind, rules: Option<&SurvivalRules>, night: bool) {
@@ -216,7 +217,7 @@ pub fn open_channel_heal(v: &Vitals, kind: RestKind, rules: Option<&SurvivalRule
     let frac = if rest_priced_whole(kind, rules) { 1.0 } else { 0.5 };
     let field = |cur: Option<f64>, max: f64| {
         let from = cur.filter(|c| c.is_finite()).unwrap_or(0.0);
-        HealSpan { from, to: max.min(crate::js::round(from + (max - from).max(0.0) * frac)) }
+        HealSpan { from, to: max.js_min(crate::js::round(from + (max - from).js_max(0.0) * frac)) }
     };
     ChannelHeal {
         health: field(v.health, v.max_health),

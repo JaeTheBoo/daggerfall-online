@@ -3,6 +3,7 @@
 //! rules a journey and the cargo's look read (src/systems/horse/horseCartLaw.js).
 
 use crate::js;
+use crate::js::JsMath;
 use crate::survival::CarriedItem;
 
 /// The Small Cart's template: every wagon is one, its kind kept on the item.
@@ -236,8 +237,8 @@ pub fn roll_wear(metres: f64, kind: &str, road: bool, load: f64) -> f64 {
 }
 /// The share a fast journey of `days` wears.
 pub fn journey_wear(days: f64) -> f64 {
-    let d = if days.is_nan() { 0.0 } else { days.max(0.0) };
-    JOURNEY_WEAR_MAX.min(d * JOURNEY_WEAR_A_DAY)
+    let d = if days.is_nan() { 0.0 } else { days.js_max(0.0) };
+    JOURNEY_WEAR_MAX.js_min(d * JOURNEY_WEAR_A_DAY)
 }
 /// A wagon's state before and after it wore.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -253,7 +254,7 @@ pub fn wear_wagon(item: &mut CarriedItem, share: f64) -> Option<Wore> {
     mint_condition(item);
     let before = wagon_state(item);
     let (max, now) = (wagon_condition_max(item), wagon_condition(item));
-    let after = now.min(WEAR_FLOOR).max(js::round(now - share * max));
+    let after = now.js_min(WEAR_FLOOR).js_max(js::round(now - share * max));
     if after == now {
         return None;
     }
@@ -303,8 +304,8 @@ pub fn mend_price(item: &CarriedItem, away: bool) -> f64 {
     if lacks <= 0.0 {
         return 0.0;
     }
-    let whole = MEND_LEAST.max(js::round(MEND_SHARE * wagon_kind_of(item).value));
-    js::round(whole * lacks * if away { 1.0 + MEND_FETCH } else { 1.0 }).max(1.0)
+    let whole = MEND_LEAST.js_max(js::round(MEND_SHARE * wagon_kind_of(item).value));
+    js::round(whole * lacks * if away { 1.0 + MEND_FETCH } else { 1.0 }).js_max(1.0)
 }
 /// The wagon's word in a line.
 pub fn wagon_word(item: &CarriedItem) -> &'static str {
@@ -332,7 +333,7 @@ pub fn kit_mend_wagon(item: &mut CarriedItem) -> (bool, String) {
     if now >= top {
         return (false, format!("A kit will do no more for your {word}. A Wagon Yard can make it whole."));
     }
-    item.current_condition = Some(top.min(now + js::round(KIT_MEND * max)));
+    item.current_condition = Some(top.js_min(now + js::round(KIT_MEND * max)));
     let pct = js::round(wagon_soundness(item) * 100.0);
     (true, format!("You spend an hour mending your {word}. It is {}% sound.", js::num_str(pct)))
 }
@@ -427,7 +428,7 @@ pub fn resolve_fast_travel_departure_modes(wm: i64, hm: i64, travels: bool) -> (
 /// The follow distance clamped to 2..8 (2 for anything not a number).
 pub fn clamp_horse_follow_distance(v: f64) -> f64 {
     let v = if v.is_nan() { 0.0 } else { v };
-    MIN_HORSE_FOLLOW_DISTANCE.max(MAX_HORSE_FOLLOW_DISTANCE.min(v))
+    MIN_HORSE_FOLLOW_DISTANCE.js_max(MAX_HORSE_FOLLOW_DISTANCE.js_min(v))
 }
 /// The cargo's look: how full a wagon is, 0, 25, 50, 75 or 90.
 pub fn cargo_tier(weight: f64, limit: f64) -> u8 {

@@ -7,6 +7,7 @@
 //! What a pixel past the Bay belongs to (its theatre, a province) is read off the continent's picture, which the
 //! drawing thread loads; the places registry is handed that lookup as a function.
 
+use crate::js::JsMath;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use serde::{Deserialize, Serialize};
@@ -182,7 +183,7 @@ pub fn place_of_row(row: &Value, source: &str, theatre_at: &dyn Fn(i64, i64) -> 
     let region = if bay { bay_region } else { region_of_theatre(theatre) };
     let size = |k: &str| match row.get(k) {
         None | Some(Value::Null) => 1.0,
-        Some(v) => v.as_f64().map_or(f64::NAN, |x| x.max(1.0)),
+        Some(v) => v.as_f64().map_or(f64::NAN, |x| x.js_max(1.0)),
     };
     let (w, h) = (size("w"), size("h"));
     let name = match row.get("name") {
