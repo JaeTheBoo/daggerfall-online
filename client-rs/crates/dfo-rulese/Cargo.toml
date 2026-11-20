@@ -9,6 +9,15 @@ description = "The rules still waiting after the scenes rounds: the enchant chai
 # the item record and the JS value rules (truthiness, Number to string)
 dfo-items = { path = "../dfo-items" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+# the room's dice (seededRolls.js hashStream, seededRolls)
+dfo-loot = { path = "../dfo-loot" }
+# the healing supplies' chances (healingSupply.js)
+dfo-sysa = { path = "../dfo-sysa" }
+# the rest supplies' tables (restItems.js) and the felt temperature's parts (temperature.js)
+dfo-travel = { path = "../dfo-travel" }
+# signedDegrees and the survival readout (survival/status.js)
+dfo-rulesc = { path = "../dfo-rulesc" }
 
 [dev-dependencies]
+dfo-travel = { path = "../dfo-travel" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
