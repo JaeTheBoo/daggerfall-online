@@ -208,7 +208,10 @@ impl TravellerBook {
     /// `live(now)`: the marks heard within TRAV_STALE_MS, the rest pruned.
     pub fn live(&mut self, now: f64) -> Vec<Value> {
         // a NaN age (JSON holds it as null) is never past the stale line, as in the JS
-        self.marks.retain(|(_, m)| !(now - m["at"].as_f64().unwrap_or(f64::NAN) > TRAV_STALE_MS as f64));
+        self.marks.retain(|(_, m)| {
+            let age = now - m["at"].as_f64().unwrap_or(f64::NAN);
+            age.is_nan() || age <= TRAV_STALE_MS as f64
+        });
         self.marks.iter().map(|(_, m)| m.clone()).collect()
     }
     /// `size`.
