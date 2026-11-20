@@ -5,6 +5,7 @@ pub mod atmos;
 pub mod fall;
 pub mod ground;
 pub mod hero;
+pub mod keyart;
 pub mod kit;
 pub mod platform;
 pub mod room;

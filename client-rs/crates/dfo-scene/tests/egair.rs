@@ -5,6 +5,7 @@ use std::path::PathBuf;
 
 use dfo_scene::elite::atmos::{eg_atmos_of, Atmos};
 use dfo_scene::elite::fall::{eg_fall_camera, eg_fall_depth, eg_fall_pitch, FALL_SPAN};
+use dfo_scene::elite::keyart::key_art;
 use serde_json::{json, Map, Value};
 
 fn fixture() -> Option<Value> {
@@ -42,6 +43,9 @@ fn air_and_fall_match_the_js() {
         eprintln!("egair: no fixture, skipped");
         return;
     };
+    let key = key_art();
+    let rgba = key.rgba.iter().fold(0x811c9dc5u32, |h, &b| (h ^ b as u32).wrapping_mul(0x01000193));
+    assert_eq!(json!({ "w": key.width, "h": key.height, "rgba": format!("{rgba:08x}") }), fx["key"], "key art");
     for band in 0..4 {
         assert_eq!(floats(&atmos_json(&eg_atmos_of(band))), floats(&fx["atmos"][band as usize]), "band {band}");
     }
