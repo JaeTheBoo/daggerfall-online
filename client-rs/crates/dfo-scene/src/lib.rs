@@ -30,6 +30,7 @@ pub mod doors;
 pub mod dungeon;
 pub mod elite;
 pub mod ghostfence;
+pub mod impostor;
 pub mod interior;
 pub mod jungle;
 pub mod lands;
