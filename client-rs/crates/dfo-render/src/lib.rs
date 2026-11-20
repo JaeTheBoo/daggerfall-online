@@ -19,6 +19,7 @@ pub mod gpu;
 pub mod grass_art;
 pub mod kill_fx;
 pub mod lab_grass;
+pub mod light_id;
 pub mod lights;
 pub mod meadow_art;
 pub mod movers;
