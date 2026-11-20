@@ -61,6 +61,7 @@ pub mod ocean_miasma;
 pub mod outline;
 pub mod own;
 pub mod places;
+pub mod poi_mesh;
 pub mod port;
 pub mod rdb;
 pub mod rmb;
