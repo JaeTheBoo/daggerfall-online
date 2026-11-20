@@ -38,12 +38,8 @@ fn home_stranded() {
         "bring" => {
             let mut c = cache(&args[0], &[]);
             let shared: HashSet<String> = strs(&args[4]).into_iter().collect();
-            let mut chests: Vec<(String, Vec<Value>)> = args[5]
-                .as_object()
-                .unwrap()
-                .iter()
-                .map(|(k, v)| (k.clone(), v.as_array().unwrap().clone()))
-                .collect();
+            let mut chests: Vec<(String, Vec<Value>)> =
+                args[5].as_object().unwrap().iter().map(|(k, v)| (k.clone(), v.as_array().unwrap().clone())).collect();
             let carried = args[6].as_array().unwrap().clone();
             let moved =
                 bring_stranded_home(&mut c, f(args, 1), f(args, 2), &strs(&args[3]), &shared, &mut chests, &carried);

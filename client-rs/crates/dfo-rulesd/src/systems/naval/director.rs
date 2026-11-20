@@ -394,12 +394,7 @@ impl NavalDirector {
         s
     }
 
-    fn encounter_spawn(
-        &mut self,
-        seed: u32,
-        ctx: &DirectorCtx,
-        nearest: &dyn Fn([f64; 3]) -> f64,
-    ) -> Option<ShipSpec> {
+    fn encounter_spawn(&mut self, seed: u32, ctx: &DirectorCtx, nearest: &dyn Fn([f64; 3]) -> f64) -> Option<ShipSpec> {
         let mut rng = encounter_rng(f64::from(seed));
         let mut r = move || rng.next_f64();
         if !(r() < ENCOUNTER_CHANCE) {
@@ -516,9 +511,8 @@ impl NavalDirector {
         let spent = traffic_seconds(dt, ctx.real, self.last_real);
         self.last_real = if ctx.real.is_finite() { ctx.real } else { f64::NAN };
         let players: Vec<[f64; 3]> = if ctx.players.is_empty() { vec![ctx.player] } else { ctx.players.clone() };
-        let nearest = move |p: [f64; 3]| {
-            players.iter().fold(f64::INFINITY, |m, q| min(m, hypot2(p[0] - q[0], p[2] - q[2])))
-        };
+        let nearest =
+            move |p: [f64; 3]| players.iter().fold(f64::INFINITY, |m, q| min(m, hypot2(p[0] - q[0], p[2] - q[2])));
         for s in &ctx.ships {
             if !s.engaged && !s.theirs && nearest(s.pos) > DESPAWN_BEYOND {
                 out.despawn.push(s.id.clone());
@@ -537,11 +531,9 @@ impl NavalDirector {
             return out;
         }
         self.wait = SPAWN_EVERY[0] + random() * (SPAWN_EVERY[1] - SPAWN_EVERY[0]);
-        let alive = ctx
-            .ships
-            .iter()
-            .filter(|s| !out.despawn.contains(&s.id) && s.afloat != Some(false) && !s.berthed)
-            .count() as f64;
+        let alive =
+            ctx.ships.iter().filter(|s| !out.despawn.contains(&s.id) && s.afloat != Some(false) && !s.berthed).count()
+                as f64;
         if alive >= density + if distress.is_some() { 1.0 } else { 0.0 } || random() >= SHIP_SPAWN_CHANCE {
             return out;
         }
@@ -590,7 +582,8 @@ impl NavalDirector {
             }
             let hunter = ether.is_none() && faction == "navy" && ctx.notoriety >= HUNTER_AT;
             let to_player = atan2(player[0] - pos[0], player[2] - pos[2]);
-            let yaw = if hunter { to_player } else { to_player + (if r() < 0.5 { 1.0 } else { -1.0 }) * (0.6 + r() * 0.9) };
+            let yaw =
+                if hunter { to_player } else { to_player + (if r() < 0.5 { 1.0 } else { -1.0 }) * (0.6 + r() * 0.9) };
             let variant = variant_of(cls, &mut r);
             let mut spec = ShipSpec::new(seed, cls, variant, pos, yaw);
             spec.hunter = hunter;

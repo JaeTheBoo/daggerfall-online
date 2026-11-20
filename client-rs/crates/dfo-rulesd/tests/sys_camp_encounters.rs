@@ -46,7 +46,8 @@ fn camp_encounters() {
         "campGroupBearings" => json!(camp_group_bearings(f(args, 0) as usize)),
         "campAnchorSpot" => {
             let p = &args[0];
-            let ground = |x: f64, z: f64| if x > 1e4 { f64::NAN } else { dfo_motor::jsmath::sin(x / 50.0) * 3.0 + z / 100.0 };
+            let ground =
+                |x: f64, z: f64| if x > 1e4 { f64::NAN } else { dfo_motor::jsmath::sin(x / 50.0) * 3.0 + z / 100.0 };
             let spot = camp_anchor_spot(
                 [common::f(&p[0]), common::f(&p[1]), common::f(&p[2])],
                 f(args, 1),

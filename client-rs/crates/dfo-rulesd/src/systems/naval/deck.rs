@@ -687,18 +687,7 @@ pub fn build_deck(meshes: &[DeckMesh], extent: Extent, cell: f64, inset: f64) ->
             main_bin = Some(bn);
         }
     }
-    let empty = |y| DeckGrid {
-        cell,
-        min_x,
-        min_z,
-        nx,
-        nz,
-        y,
-        more: None,
-        floors: None,
-        flights: None,
-        ajar: None,
-    };
+    let empty = |y| DeckGrid { cell, min_x, min_z, nx, nz, y, more: None, floors: None, flights: None, ajar: None };
     let Some(main_bin) = main_bin else { return NavalDeck::new(empty(vec![f64::NAN; n_cells])) };
     let main = main_bin as f64 * LEVEL_BIN;
     // every floor at her main deck or over it a node
@@ -845,7 +834,8 @@ pub fn build_deck(meshes: &[DeckMesh], extent: Extent, cell: f64, inset: f64) ->
                         }
                         let c = nodes.cell(ii, kk);
                         for a in nodes.at[c]..nodes.at[c + 1] {
-                            if s.live[a] == 0 && (nodes.lv[a] - h).abs() <= DECK_JOIN && add(&mut sets, c, nodes.lv[a]) {
+                            if s.live[a] == 0 && (nodes.lv[a] - h).abs() <= DECK_JOIN && add(&mut sets, c, nodes.lv[a])
+                            {
                                 next.push((c, nodes.lv[a]));
                             }
                         }
@@ -874,13 +864,7 @@ pub fn build_deck(meshes: &[DeckMesh], extent: Extent, cell: f64, inset: f64) ->
             flights.get_or_insert_with(|| vec![0; n_cells])[j] |= 2;
         }
     }
-    NavalDeck::new(DeckGrid {
-        more: Some(more),
-        floors: Some(floors),
-        flights,
-        ajar: Some(ajar),
-        ..empty(y)
-    })
+    NavalDeck::new(DeckGrid { more: Some(more), floors: Some(floors), flights, ajar: Some(ajar), ..empty(y) })
 }
 
 /// `mainLevel`: her main deck's level, the median of her deck's cells (0 for none).
@@ -1177,12 +1161,32 @@ impl NavalDeck {
         }
         let dx = p1[0] - p0[0];
         let dz = p1[2] - p0[2];
-        let si: i64 = if dx > 0.0 { 1 } else if dx < 0.0 { -1 } else { 0 };
-        let sk: i64 = if dz > 0.0 { 1 } else if dz < 0.0 { -1 } else { 0 };
+        let si: i64 = if dx > 0.0 {
+            1
+        } else if dx < 0.0 {
+            -1
+        } else {
+            0
+        };
+        let sk: i64 = if dz > 0.0 {
+            1
+        } else if dz < 0.0 {
+            -1
+        } else {
+            0
+        };
         let tdx = if si != 0 { g.cell / dx.abs() } else { f64::INFINITY };
         let tdz = if sk != 0 { g.cell / dz.abs() } else { f64::INFINITY };
-        let mut tx = if si != 0 { (g.min_x + (if si > 0 { i + 1 } else { i }) as f64 * g.cell - p0[0]) / dx } else { f64::INFINITY };
-        let mut tz = if sk != 0 { (g.min_z + (if sk > 0 { k + 1 } else { k }) as f64 * g.cell - p0[2]) / dz } else { f64::INFINITY };
+        let mut tx = if si != 0 {
+            (g.min_x + (if si > 0 { i + 1 } else { i }) as f64 * g.cell - p0[0]) / dx
+        } else {
+            f64::INFINITY
+        };
+        let mut tz = if sk != 0 {
+            (g.min_z + (if sk > 0 { k + 1 } else { k }) as f64 * g.cell - p0[2]) / dz
+        } else {
+            f64::INFINITY
+        };
         let mut was = (k * nx + i) as usize;
         let on = |was: usize, ii: i64, kk: i64| {
             ii >= 0 && kk >= 0 && ii < nx && kk < nz && {

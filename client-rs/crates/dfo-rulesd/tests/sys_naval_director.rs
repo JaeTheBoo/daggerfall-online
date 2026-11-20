@@ -54,9 +54,9 @@ fn run(seed: f64, steps: &[Value]) -> Value {
             band_id: e["band"]["id"].as_str().unwrap().into(),
             band_level: e["band"]["level"].as_f64(),
             band_pirate: e["band"]["pirate"].as_f64(),
-            legend: e["legend"].as_object().map(|l| {
-                (l["id"].as_str().unwrap().to_string(), l["classId"].as_str().unwrap().to_string())
-            }),
+            legend: e["legend"]
+                .as_object()
+                .map(|l| (l["id"].as_str().unwrap().to_string(), l["classId"].as_str().unwrap().to_string())),
         });
         let ctx = DirectorCtx {
             density: num_or(&c["density"], 0.0),
@@ -103,7 +103,10 @@ fn naval_director() {
             json!(weighted_pick(&w, f(args, 1)))
         }
         "factionWeights" => {
-            json!(faction_weights(b(args, 0), f(args, 1), b(args, 2)).iter().map(|(k, w)| json!([k, w])).collect::<Vec<_>>())
+            json!(faction_weights(b(args, 0), f(args, 1), b(args, 2))
+                .iter()
+                .map(|(k, w)| json!([k, w]))
+                .collect::<Vec<_>>())
         }
         "trafficSeconds" => {
             let real = netkit::a(args, 1).map_or(f64::NAN, common::f);

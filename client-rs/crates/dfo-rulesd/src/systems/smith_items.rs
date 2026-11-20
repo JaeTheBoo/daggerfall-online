@@ -302,7 +302,12 @@ pub fn field_kit_fields(item: &mut Item) {
 }
 
 /// `maybeAddFieldKit(items, pct, rolls)`: one roll of `pct` percent; on a hit a field kit (`mint`) into `items`.
-pub fn maybe_add_field_kit(items: &mut Vec<Item>, pct: f64, rolls: &mut dyn FnMut() -> f64, mint: &dyn Fn() -> Item) -> bool {
+pub fn maybe_add_field_kit(
+    items: &mut Vec<Item>,
+    pct: f64,
+    rolls: &mut dyn FnMut() -> f64,
+    mint: &dyn Fn() -> Item,
+) -> bool {
     if !(rolls() * 100.0 < pct) {
         return false;
     }
@@ -331,7 +336,8 @@ pub fn crafted_text(pieces: &[Item], name: &dyn Fn(&Item) -> String) -> String {
     }
     let long = name(it);
     let maker = it.get("maker").and_then(Value::as_str).filter(|m| !m.is_empty());
-    let marked = maker.is_some() && (n(it, "quality") == Some(MASTERWORK) || it.get("marked") == Some(&Value::Bool(true)));
+    let marked =
+        maker.is_some() && (n(it, "quality") == Some(MASTERWORK) || it.get("marked") == Some(&Value::Bool(true)));
     let word = match int(n(it, "quality")) {
         Some(q) if !marked => {
             let w = if q >= 0.0 { QUALITY_NAMES.get(q as usize).copied() } else { None };

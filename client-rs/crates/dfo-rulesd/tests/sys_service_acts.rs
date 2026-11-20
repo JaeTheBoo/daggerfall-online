@@ -17,7 +17,8 @@ fn service_acts() {
             json!([common::num(rep), common::num(flags)])
         }
         "covenDraw" => {
-            let s = coven_draw(Some(&args[0]), f(args, 1), CovenRoll { day: args[2].as_f64(), index: args[3].as_f64() });
+            let s =
+                coven_draw(Some(&args[0]), f(args, 1), CovenRoll { day: args[2].as_f64(), index: args[3].as_f64() });
             json!([s.day, s.index])
         }
         "summonWay" => json!(summon_way(f(args, 0), Some(&args[1]).filter(|p| !p.is_null()))),

@@ -20,7 +20,9 @@ fn ayleid_stones() {
         let mut list = items(&args[0]);
         let at = args[1].as_u64().map(|i| i as usize);
         let src = at.unwrap_or_else(|| {
-            list.iter().position(|i| i.get("templateIndex").and_then(Value::as_f64).is_some_and(|t| t >= 573.0)).unwrap()
+            list.iter()
+                .position(|i| i.get("templateIndex").and_then(Value::as_f64).is_some_and(|t| t >= 573.0))
+                .unwrap()
         });
         let mut stone = list[src].clone();
         match name {

@@ -54,11 +54,17 @@ fn sealed(seat: Value, region: i64, is_hub: bool) -> Value {
 
 /// `seatOfLocation(loc, { regionNameOf, isHub })`: a location's seat - a crown capital of its own region or a town
 /// with a palace - or None.
-pub fn seat_of_location(loc: &Value, region_name_of: &dyn Fn(i64) -> String, is_hub: &dyn Fn(u32) -> bool) -> Option<Value> {
+pub fn seat_of_location(
+    loc: &Value,
+    region_name_of: &dyn Fn(i64) -> String,
+    is_hub: &dyn Fn(u32) -> bool,
+) -> Option<Value> {
     let region = int(loc.get("regionIndex"))?;
     let mt = loc.get("mapTableData").filter(|m| crate::js::truthy(Some(m)))?;
     let crown = CROWN_SEAT_REGIONS.iter().any(|(r, _)| *r == region)
-        && HUB_CAPITALS.iter().any(|c| same(loc.get("name").and_then(Value::as_str), c) && same(Some(&region_name_of(region)), c));
+        && HUB_CAPITALS
+            .iter()
+            .any(|c| same(loc.get("name").and_then(Value::as_str), c) && same(Some(&region_name_of(region)), c));
     if !crown && !has_palace(loc) {
         return None;
     }

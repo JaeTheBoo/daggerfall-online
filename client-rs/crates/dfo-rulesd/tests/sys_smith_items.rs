@@ -29,7 +29,8 @@ fn smith_items() {
         "ceilingText" => json!(kit_ceiling_text(Some(&item(&args[0])))),
         "metalName" => json!(kit_metal_name(Some(&item(&args[0])))),
         "mends" => {
-            let m = if args[0] == "any" { KitMetal::Any } else { KitMetal::Metal(args[0].as_f64().unwrap_or(f64::NAN)) };
+            let m =
+                if args[0] == "any" { KitMetal::Any } else { KitMetal::Metal(args[0].as_f64().unwrap_or(f64::NAN)) };
             json!(kit_mends(m, Some(&item(&args[1]))))
         }
         "ceiling" => common::num(kit_ceiling(&item(&args[0]), Some(&item(&args[1])))),

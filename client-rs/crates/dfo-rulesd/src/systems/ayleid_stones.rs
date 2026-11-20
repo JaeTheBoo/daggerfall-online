@@ -20,7 +20,11 @@ pub const NOBODY: &str = "Nothing happens.";
 
 /// `STONE_TEXT.varla(n)`.
 pub fn varla_text(n: usize) -> String {
-    let who = if n == 1 { "An enchanted piece you wear is".to_string() } else { format!("{n} enchanted pieces you wear are") };
+    let who = if n == 1 {
+        "An enchanted piece you wear is".to_string()
+    } else {
+        format!("{n} enchanted pieces you wear are")
+    };
     format!("The Varla Stone flares and is spent. {who} whole again.")
 }
 
@@ -58,7 +62,12 @@ pub struct Magicka {
 
 /// `useWelkyndStone(item, list, entity)`: magicka full and the stone spent, or why not. `at` the stone's place in
 /// `list` (None: not in it).
-pub fn use_welkynd_stone(stone: &mut Item, list: &mut Vec<Item>, at: Option<usize>, entity: Option<&mut Magicka>) -> &'static str {
+pub fn use_welkynd_stone(
+    stone: &mut Item,
+    list: &mut Vec<Item>,
+    at: Option<usize>,
+    entity: Option<&mut Magicka>,
+) -> &'static str {
     let Some(e) = entity else { return NOBODY };
     let max = if e.max_magicka.is_nan() { 0.0 } else { e.max_magicka };
     let now = if e.magicka.is_nan() { 0.0 } else { e.magicka };

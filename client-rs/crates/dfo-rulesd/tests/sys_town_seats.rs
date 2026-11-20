@@ -52,13 +52,17 @@ fn town_seats() {
                 seat_totals(&book.list())
             } else {
                 let tam = tamriel_seats_of(
-                    &[json!({ "key": 900001, "name": "Solitude", "region": 64, "px": 1500, "py": 300 }),
-                      json!({ "key": 900002, "name": "Mournhold", "region": 66, "px": 3700, "py": 900 }),
-                      json!({ "key": 900003, "name": " ", "region": 66, "px": 1, "py": 1 })],
-                    &[json!({ "key": 900010, "name": "Whiterun", "region": 64, "px": 1700, "py": 500 }),
-                      json!({ "key": 900011, "name": "Bad", "region": 999, "px": 1, "py": 1 }),
-                      json!({ "key": 900012, "name": "Riften", "region": 64, "px": 1900.5, "py": 600 }),
-                      json!({ "key": 900013, "name": "Daggerfall Two", "region": 17, "px": 5, "py": 5 })],
+                    &[
+                        json!({ "key": 900001, "name": "Solitude", "region": 64, "px": 1500, "py": 300 }),
+                        json!({ "key": 900002, "name": "Mournhold", "region": 66, "px": 3700, "py": 900 }),
+                        json!({ "key": 900003, "name": " ", "region": 66, "px": 1, "py": 1 }),
+                    ],
+                    &[
+                        json!({ "key": 900010, "name": "Whiterun", "region": 64, "px": 1700, "py": 500 }),
+                        json!({ "key": 900011, "name": "Bad", "region": 999, "px": 1, "py": 1 }),
+                        json!({ "key": 900012, "name": "Riften", "region": 64, "px": 1900.5, "py": 600 }),
+                        json!({ "key": 900013, "name": "Daggerfall Two", "region": 17, "px": 5, "py": 5 }),
+                    ],
                 );
                 seat_totals(&tam.iter().collect::<Vec<_>>())
             }
