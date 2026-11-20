@@ -33,9 +33,9 @@ fn ui_hud_matches_js() {
         "playerCondition" => json!(player_condition(f(&a[0]), f(&a[1])).word()),
         "flicker" => {
             let mut rolls = a[0].as_array().unwrap().iter().map(f);
-            let mut roll = || rolls.next().unwrap();
             let mut ctl = HudFlickerController::default();
-            Value::Array(
+            let mut roll = || rolls.next().expect("the Rust drew more rolls than the JS");
+            let out = Value::Array(
                 a[1].as_array()
                     .unwrap()
                     .iter()
@@ -51,8 +51,10 @@ fn ui_hud_matches_js() {
                         };
                         json!(ctl.next_cycle(frame, &mut roll).map(|c| c.map(num)))
                     })
-                    .collect(),
-            )
+                    .collect::<Vec<_>>(),
+            );
+            assert!(rolls.next().is_none(), "the JS drew rolls the Rust did not");
+            out
         }
         "renownHudView" => json!(renown_hud_view(f(&a[0]), f(&a[1]), f(&a[2]))
             .map(|v| json!({ "level": num(v.level), "bar": v.bar, "frac": num(v.frac), "ghost": num(v.ghost), "text": v.text }))),

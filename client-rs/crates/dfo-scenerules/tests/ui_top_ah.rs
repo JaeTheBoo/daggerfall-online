@@ -50,6 +50,8 @@ fn ui_top_ah_matches_js() {
             Some(json!({ "n": 3, "tg": 4 }))
         } else if k.starts_with("5:") {
             Some(json!({ "n": 1.5, "tg": 0 }))
+        } else if k == "42" {
+            Some(json!({ "n": 5, "tg": 7 }))
         } else {
             None
         }

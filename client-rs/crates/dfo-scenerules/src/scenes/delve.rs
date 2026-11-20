@@ -2,6 +2,9 @@
 //! which way a vault chest faces, the plan word a delve's planner sends, a phase's length and the site view the HUD
 //! reads off the room's word. The delves' laws are dfo-events `delve`.
 
+pub mod delve_host;
+pub mod delve_vault_served;
+
 use dfo_events::delve::law::{
     gather_ms, hold_gates, litany_count, litany_show_ms, seal_window_ms, DelveSite, Spot, DELVE_KIND_NAMES,
     HOLD_BREATH_MS, HOLD_CAPTAIN_MAX_MS, HOLD_WAVE_MAX_MS, SEAL_SINK_MS, SPRING_MAX_MS, VIGIL_LIGHT, WEIGHTS,

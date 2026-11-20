@@ -46,20 +46,21 @@ pub fn raid_party_word(ty: f64) -> String {
     c.next().map_or_else(String::new, |f| f.to_uppercase().collect::<String>() + c.as_str())
 }
 
-/// `raidKey(raid)`: its own key, else `region:location:day` as the JS template writes them.
-fn raid_key_of(r: &Value) -> String {
+/// `raidKey(raid)`: its own key as the record holds it (a number stays a number), else `region:location:day` as the
+/// JS template writes them.
+fn raid_key_of(r: &Value) -> Value {
     match r.get("key") {
-        None | Some(Value::Null) => format!(
+        None | Some(Value::Null) => Value::String(format!(
             "{}:{}:{}",
             template_string(r.get("regionIndex")),
             template_string(r.get("locationIndex")),
             template_string(r.get("startDay"))
-        ),
-        Some(k) => crate::js::value_to_string(k),
+        )),
+        Some(k) => k.clone(),
     }
 }
 
-/// The relay's live count for a raid key.
+/// The relay's live count for a raid key (the key as `String(key)` writes it).
 pub type RelayCount<'a> = &'a dyn Fn(&str) -> Option<Value>;
 
 /// What `raidMapMarks` asks its host: a region's name, a minute in the player's own clock (None to say the game's),
@@ -93,7 +94,7 @@ pub fn raid_map_marks(raids: &Value, now: f64, host: &RaidMarkHost) -> Vec<Value
             format!("{} attacking", raid_party_word(ty)),
         ];
         let key = raid_key_of(r);
-        let led = host.relay.and_then(|f| f(&key));
+        let led = host.relay.and_then(|f| f(&crate::js::value_to_string(&key)));
         let led_int = |k: &str| led.as_ref().and_then(|l| int_v(l.get(k)));
         let x = raid_kills_x(r.get("kind").and_then(Value::as_str));
         let killed = led_int("n").unwrap_or_else(|| to_number(r.get("killed"))) * x;
