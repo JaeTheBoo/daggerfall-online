@@ -70,6 +70,48 @@ impl<'a> Args<'a> {
     }
 }
 
+/// A nested request printed as one argument (`Post(Claim("p-1"))`'s `Claim("p-1")`): its verb and its own fields, read
+/// as `panels::req` reads the outer one (named fields as `name=value`, strings unquoted).
+pub fn nested(arg: &str) -> (&str, Vec<String>) {
+    let (verb, rest) = arg.split_at(arg.find([' ', '(', '{']).unwrap_or(arg.len()));
+    let rest = rest.trim();
+    let inner = rest
+        .strip_prefix('(')
+        .and_then(|r| r.strip_suffix(')'))
+        .or_else(|| rest.strip_prefix('{').and_then(|r| r.strip_suffix('}')))
+        .unwrap_or(rest)
+        .trim();
+    let (mut out, mut cur, mut depth, mut quoted, mut esc) = (Vec::new(), String::new(), 0i32, false, false);
+    for c in inner.chars() {
+        match c {
+            _ if esc => esc = false,
+            '\\' if quoted => esc = true,
+            '"' => quoted = !quoted,
+            '(' | '[' | '{' if !quoted => depth += 1,
+            ')' | ']' | '}' if !quoted => depth -= 1,
+            ',' if !quoted && depth == 0 => {
+                out.push(std::mem::take(&mut cur).trim().to_string());
+                continue;
+            }
+            _ => {}
+        }
+        cur.push(c);
+    }
+    if !cur.trim().is_empty() {
+        out.push(cur.trim().to_string());
+    }
+    let unquote = |a: &str| {
+        let (name, v) = match a.split_once(": ") {
+            Some((n, v)) if n.chars().all(|c| c.is_alphanumeric() || c == '_') => (Some(n), v),
+            _ => (None, a),
+        };
+        let v =
+            v.strip_prefix('"').and_then(|v| v.strip_suffix('"')).map_or(v.to_string(), |v| v.replace("\\\"", "\""));
+        name.map_or(v.clone(), |n| format!("{n}={v}"))
+    };
+    (verb, out.iter().map(|a| unquote(a)).collect())
+}
+
 /// A JSON string.
 pub fn s(v: &str) -> Value {
     Value::String(v.to_string())
@@ -99,5 +141,12 @@ mod tests {
         assert_eq!(a.opt("", 5), Some(None));
         assert_eq!(a.u32("missing", 9), None);
         assert_eq!(a.f64("", 0), None, "a word is no number");
+    }
+
+    #[test]
+    fn a_nested_request_reads_as_its_own_press() {
+        assert_eq!(nested("Claim(\"p-1, \\\"x\\\"\")"), ("Claim", vec!["p-1, \"x\"".to_string()]));
+        assert_eq!(nested("SignOut { everywhere: true }"), ("SignOut", vec!["everywhere=true".to_string()]));
+        assert_eq!(nested("ClaimAll"), ("ClaimAll", vec![]));
     }
 }

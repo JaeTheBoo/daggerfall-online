@@ -56,7 +56,7 @@ fn the_account_flows_presses_are_the_js_requests() {
     for c in cases {
         let args = strings(&c["args"]);
         let a = UiAsk { screen: c["screen"].as_str().unwrap().into(), verb: c["verb"].as_str().unwrap().into(), args };
-        assert_eq!(shape(&route(&a, &books)), c["route"], "{a:?}");
+        assert_eq!(shape(&route(&a, &mut books)), c["route"], "{a:?}");
     }
 }
 
@@ -187,9 +187,9 @@ fn every_systems_press_has_its_route() {
         ("rest", "Dance", &[], R),
         ("payday", "Take", &[], R),
     ];
-    let books = UiBooks::default();
+    let mut books = UiBooks::default();
     for (screen, verb, args, want) in table {
-        let r = route(&ask(screen, verb, args), &books);
+        let r = route(&ask(screen, verb, args), &mut books);
         assert_eq!(kind(&r).as_ref(), Some(want), "{screen} {verb} {args:?}: {r:?}");
     }
 }

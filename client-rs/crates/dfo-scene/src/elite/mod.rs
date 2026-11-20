@@ -9,6 +9,8 @@ pub mod keyart;
 pub mod kit;
 pub mod platform;
 pub mod room;
+/// The ruin under and round a hall (egRuin.js).
+pub mod ruin;
 pub mod span;
 pub mod underside;
 

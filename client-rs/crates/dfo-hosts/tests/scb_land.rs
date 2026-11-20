@@ -44,7 +44,8 @@ fn gather_matches_js() {
         assert_eq!(gather_host::wrap_deg(f(&c[0])), f(&c[1]), "wrap {}", c[0]);
     }
     for c in g["aims"].as_array().unwrap() {
-        let (yaw, pitch) = gather_host::aim_at(v3(&c["eye"]), v3(&c["at"]), (f(&c["view"]["yaw"]), f(&c["view"]["pitch"])));
+        let (yaw, pitch) =
+            gather_host::aim_at(v3(&c["eye"]), v3(&c["at"]), (f(&c["view"]["yaw"]), f(&c["view"]["pitch"])));
         close(yaw, f(&c["out"]["yaw"]), "aim yaw");
         close(pitch, f(&c["out"]["pitch"]), "aim pitch");
     }
@@ -52,10 +53,11 @@ fn gather_matches_js() {
         assert_eq!(gather_host::group_label(c["name"].as_str().unwrap(), 7), c["label"].as_str().unwrap());
     }
     for c in g["pointers"].as_array().unwrap() {
-        let out = gather_host::act_pointer(c["kind"].as_str().unwrap(), c["gentle"].as_bool().unwrap()).map(|p| match p {
-            gather_host::Pointer::Cursor => "cursor",
-            gather_host::Pointer::Look => "look",
-        });
+        let out =
+            gather_host::act_pointer(c["kind"].as_str().unwrap(), c["gentle"].as_bool().unwrap()).map(|p| match p {
+                gather_host::Pointer::Cursor => "cursor",
+                gather_host::Pointer::Look => "look",
+            });
         assert_eq!(out, c["out"].as_str(), "pointer {}", c["kind"]);
     }
     for c in g["needs"].as_array().unwrap() {
@@ -77,7 +79,12 @@ fn gather_matches_js() {
             assert_eq!(out, c["out"].as_str().unwrap());
         }
     }
-    let lines = [gather_host::ACT_STOPPED_LINE, gather_host::KEPT_LINE, gather_host::KEPT_SIGNED_OUT_LINE, gather_host::LAPSED_LINE];
+    let lines = [
+        gather_host::ACT_STOPPED_LINE,
+        gather_host::KEPT_LINE,
+        gather_host::KEPT_SIGNED_OUT_LINE,
+        gather_host::LAPSED_LINE,
+    ];
     for (i, l) in lines.iter().enumerate() {
         assert_eq!(*l, g["lines"][i].as_str().unwrap());
     }
@@ -87,8 +94,13 @@ fn gather_matches_js() {
 fn gather_by_hand() {
     // stores_line: the goods, a gem with its article, the extra beside or into the Stores.
     let label = |k: &str, n: f64| if n == 1.0 { k.to_string() } else { format!("{k}s") };
-    let d =
-        gather_host::Goods { qty: 1.0, material: "Bear Hide", gem: Some("Amber"), extra: Some("Raw Meat"), extra_qty: 2.0 };
+    let d = gather_host::Goods {
+        qty: 1.0,
+        material: "Bear Hide",
+        gem: Some("Amber"),
+        extra: Some("Raw Meat"),
+        extra_qty: 2.0,
+    };
     assert_eq!(
         gather_host::stores_line(&d, label, "to your Stores", false),
         "+1 Bear Hide, an Amber and 2 Raw Meats to your Stores"
@@ -99,8 +111,14 @@ fn gather_by_hand() {
     );
     assert_eq!(gather_host::left_words(&[("Ruby", 1.0), ("Oak Log", 2.0)], label), "1 Ruby and 2 Oak Logs");
     // aim_cone: in reach, in the cone, a yielding node last.
-    let n =
-        |at: [f64; 3], yields: bool| gather_host::Aimable { at, lift: 0.3, mark_h: 1.3, reach: 3.2, loose: false, yields };
+    let n = |at: [f64; 3], yields: bool| gather_host::Aimable {
+        at,
+        lift: 0.3,
+        mark_h: 1.3,
+        reach: 3.2,
+        loose: false,
+        yields,
+    };
     let nodes =
         [n([0.0, 1.6, 2.0], true), n([0.1, 1.6, 2.5], false), n([0.0, 1.6, 9.0], false), n([2.0, 1.6, 0.5], false)];
     let seen = gather_host::aim_cone([0.0, 1.6, 0.0], [0.0, 0.0, 1.0], &nodes);

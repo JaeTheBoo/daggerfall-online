@@ -3,12 +3,13 @@
 //! motor's input (which the game server replays and corrects), and every act (attack, use, cast, rest...) is queued
 //! for the game layer to ask the server about. Nothing here decides an outcome.
 
-use crate::chat_log::{ChatLog, Said};
+use crate::chat_log::{local_line_heard, ChatLog, Said, CHAT_SAY_RANGE};
 use crate::gs::MotorReport;
 use crate::gs_hosts::vitals::Vitals;
 use crate::hud_events::{self, AcquireWatch};
 use crate::relay;
 use crate::sky::Sky;
+use crate::social_book::{relay_supports_party_lead, SocialBook};
 use crate::ui::{self, UiBooks, UiRoute};
 use dfo_intent::{Event, Intent, Mobile, MoveKeys, Place, Player, UiAsk, WorldSource, WorldView};
 use dfo_items::Item;
@@ -34,6 +35,20 @@ pub struct NetWorld {
     pub books: UiBooks,
     /// The chat's book: the chat window's state (`Feed::chat`).
     pub chat: ChatLog,
+    /// The hub's social picture: the friends and party panel's and the party HUD's state (`Feed::social`,
+    /// `Feed::party`, through [`SocialBook::view`]).
+    pub social: SocialBook,
+    /// The letterbox (`net/mail.js` MailBox): the Letters tab's state (`Feed::mail`, through
+    /// [`crate::social_book::mail_view`]). The game layer sends its looks and hands their answers to it.
+    pub mail: dfo_economy::mail::MailBox,
+    /// The bodies the host can place (`peersNear`: each peer's id and feet in the scene's frame) and the player's
+    /// feet (`player.feetAt()`), which the game layer sets each frame: a Local line is kept only within earshot.
+    pub near: Vec<(String, [f64; 3])>,
+    pub here: Option<[f64; 3]>,
+    /// The pickup feed's silver cards (`ui/haulCards.js`): their source and balance, which `Event::Pickup` cannot carry.
+    hauls: Vec<dfo_ui_social::pickup::PickupEntry>,
+    /// The last wall instant the driver gave ([`NetWorld::tick_sky`]), ms.
+    wall: f64,
 }
 
 fn axis(plus: bool, minus: bool) -> f64 {
@@ -139,6 +154,7 @@ impl NetWorld {
         if !wall_ms.is_finite() {
             return;
         }
+        self.wall = wall_ms;
         self.chat.set_now(wall_ms);
         let now = self.sky.at(wall_ms, self.view.climate);
         self.view.minute = now.minute;
@@ -156,10 +172,12 @@ impl NetWorld {
         self.chat.push(tab, &Said::of_relay(line), false);
     }
 
-    /// The player's sheet as the game holds it; the open door stays on it.
+    /// The player's sheet as the game holds it; the open door stays on it, and each item's picture is drawn for
+    /// the player's body ([`crate::item_icons::fill_icons`]).
     pub fn set_player(&mut self, player: Option<Player>) {
         self.player = player.map(|mut p| {
             p.door = self.door.clone();
+            crate::item_icons::fill_icons(&mut p);
             p
         });
     }
@@ -173,8 +191,8 @@ impl NetWorld {
     }
 
     /// The request a DFO window's press makes (`ui::route`), read against the rows the window was shown.
-    pub fn route_ui(&self, ask: &UiAsk) -> UiRoute {
-        ui::route(ask, &self.books)
+    pub fn route_ui(&mut self, ask: &UiAsk) -> UiRoute {
+        ui::route(ask, &mut self.books)
     }
 
     /// What one take moved into the pack (`quickLootTake`'s `took`): the pickup band's cards.
@@ -195,6 +213,21 @@ impl NetWorld {
         if let Some(keys) = keys {
             self.events.extend(hud_events::claim_honours(data, keys));
         }
+    }
+
+    /// A strike's answer as the pickup feed's silver cards: a counted claim of `kind` (`raid`, `serpent` ...) with
+    /// its deed and contracts (`claimHauls`), or a find of `kind` (`corpse`, `search`, `gather` ...) (`findHaul`).
+    pub fn heard_haul(&mut self, data: &serde_json::Value, kind: &str, find: bool) {
+        if find {
+            self.hauls.extend(crate::haul_cards::find_haul(data, kind));
+        } else {
+            self.hauls.extend(crate::haul_cards::claim_hauls(data, kind));
+        }
+    }
+
+    /// The silver cards heard since the last take.
+    pub fn take_hauls(&mut self) -> Vec<dfo_ui_social::pickup::PickupEntry> {
+        std::mem::take(&mut self.hauls)
     }
 
     /// An honour the service granted (a questline's title, the lamp's): its popup.
@@ -220,12 +253,34 @@ impl NetWorld {
                     self.events.push(Event::Notice(said));
                 }
                 self.events.extend(hud_events::said_of(&hud_events::chat_line(line)));
-                // the presence room's lines are the Local tab's; a party's and a guild's come down the social link
-                // (`heard_chat`)
-                // shortcut: no earshot test (chat.js localLineHeard) yet; add it when NetWorld holds the peers' feet
-                self.chat.push("local", &Said::of_relay(line), false);
+                // the presence room's lines are the Local tab's, those said within earshot; a party's and a guild's come
+                // down the social link (`heard_chat`)
+                if local_line_heard(line, &self.near, self.here, CHAT_SAY_RANGE) {
+                    self.chat.push("local", &Said::of_relay(line), false);
+                }
             }
-            relay::Event::Clock(offset) => self.sky.heard_clock(*offset),
+            // a roll at the table is heard as a line is (world.js online.onRoll)
+            relay::Event::Feature { on: "onRoll", args } => {
+                if let Some(line) = args.first().filter(|l| local_line_heard(l, &self.near, self.here, CHAT_SAY_RANGE))
+                {
+                    self.chat.push("local", &Said::of_relay(line), false);
+                }
+            }
+            relay::Event::Feature { on, args } => {
+                if self.social.heard(on, args, self.wall) {
+                    // the hub's notes and refusals are system lines on the social room's tab, a party's on its own
+                    for (tab, text) in self.social.take_lines("world") {
+                        let said = Said { text, system: true, ..Said::default() };
+                        self.chat.push(&tab, &said, false);
+                    }
+                    self.chat.set_shown("party", self.social.picture.party.is_some());
+                }
+            }
+            relay::Event::Relay(v) => self.social.lead_ok = relay_supports_party_lead(v),
+            relay::Event::Clock(offset) => {
+                self.sky.heard_clock(*offset);
+                self.social.picture.set_clock_offset(*offset);
+            }
             _ => {}
         }
     }

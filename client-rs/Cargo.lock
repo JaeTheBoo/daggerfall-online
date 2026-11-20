@@ -660,6 +660,7 @@ dependencies = [
  "dfo-render",
  "dfo-scene",
  "dfo-sea",
+ "dfo-society",
  "dfo-tail",
  "dfo-terrain",
  "naga",
@@ -724,7 +725,6 @@ name = "dfo-motor"
 version = "0.1.0"
 dependencies = [
  "libm",
- "serde",
  "serde_json",
 ]
 
@@ -742,14 +742,19 @@ dependencies = [
 name = "dfo-net"
 version = "0.1.0"
 dependencies = [
+ "dfo-economy",
  "dfo-intent",
  "dfo-items",
  "dfo-loot",
  "dfo-realm",
+ "dfo-seats",
+ "dfo-sheet",
+ "dfo-society",
  "dfo-travel",
  "dfo-ui-social",
  "dfo-wire",
  "futures-util",
+ "getrandom 0.3.4",
  "indexmap",
  "regex",
  "reqwest",
@@ -823,6 +828,42 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-replay"
+version = "0.1.0"
+dependencies = [
+ "dfo-intent",
+ "dfo-net",
+ "dfo-wire",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesc"
+version = "0.1.0"
+dependencies = [
+ "dfo-arena",
+ "dfo-assets",
+ "dfo-events",
+ "dfo-intent",
+ "dfo-items",
+ "dfo-loot",
+ "dfo-magic",
+ "dfo-motor",
+ "dfo-quest",
+ "dfo-realm",
+ "dfo-sea",
+ "dfo-seats",
+ "dfo-sheet",
+ "dfo-society",
+ "dfo-tail",
+ "dfo-trades",
+ "dfo-travel",
+ "dfo-worldrules",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-scene"
 version = "0.1.0"
 dependencies = [
@@ -831,6 +872,29 @@ dependencies = [
  "libm",
  "png",
  "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-scenerules"
+version = "0.1.0"
+dependencies = [
+ "dfo-actors",
+ "dfo-arena",
+ "dfo-combat",
+ "dfo-economy",
+ "dfo-events",
+ "dfo-items",
+ "dfo-loot",
+ "dfo-magic",
+ "dfo-motor",
+ "dfo-netrest",
+ "dfo-realm",
+ "dfo-society",
+ "dfo-sysa",
+ "dfo-sysb",
+ "dfo-travel",
+ "dfo-worldrules",
  "serde_json",
 ]
 
@@ -875,13 +939,61 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-sysa"
+version = "0.1.0"
+dependencies = [
+ "dfo-arena",
+ "dfo-combat",
+ "dfo-economy",
+ "dfo-events",
+ "dfo-items",
+ "dfo-loot",
+ "dfo-magic",
+ "dfo-motor",
+ "dfo-sea",
+ "dfo-seats",
+ "dfo-sheet",
+ "dfo-society",
+ "dfo-tail",
+ "dfo-trades",
+ "dfo-travel",
+ "regex",
+ "serde_json",
+ "unicode-segmentation",
+]
+
+[[package]]
+name = "dfo-sysb"
+version = "0.1.0"
+dependencies = [
+ "dfo-arena",
+ "dfo-combat",
+ "dfo-economy",
+ "dfo-events",
+ "dfo-items",
+ "dfo-loot",
+ "dfo-magic",
+ "dfo-motor",
+ "dfo-net",
+ "dfo-quest",
+ "dfo-sea",
+ "dfo-sheet",
+ "dfo-society",
+ "dfo-tail",
+ "dfo-trades",
+ "dfo-travel",
+ "dfo-wire",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-tail"
 version = "0.1.0"
 dependencies = [
  "dfo-items",
  "dfo-motor",
  "dfo-sea",
- "serde",
  "serde_json",
 ]
 
@@ -986,6 +1098,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-ui-frame"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-intent",
+ "dfo-render",
+ "dfo-ui",
+ "dfo-ui-enhanced",
+ "dfo-ui-world",
+ "png",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-ui-hud"
 version = "0.1.0"
 dependencies = [
@@ -1010,6 +1136,35 @@ dependencies = [
  "dfo-ui-enhanced",
  "dfo-ui-systems",
  "naga",
+ "png",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-ui-marks"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-intent",
+ "dfo-render",
+ "dfo-ui",
+ "dfo-ui-enhanced",
+ "dfo-ui-world",
+ "png",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-ui-panes"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-intent",
+ "dfo-render",
+ "dfo-scene",
+ "dfo-ui",
+ "dfo-ui-enhanced",
+ "dfo-ui-world",
  "png",
  "serde_json",
 ]
@@ -1068,6 +1223,17 @@ dependencies = [
  "serde",
  "serde_json",
  "url",
+]
+
+[[package]]
+name = "dfo-worldrules"
+version = "0.1.0"
+dependencies = [
+ "dfo-events",
+ "dfo-intent",
+ "dfo-motor",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

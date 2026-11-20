@@ -23,9 +23,13 @@ pub mod boats;
 pub mod cabin;
 pub mod crew;
 pub mod crew_ashore;
+pub mod crew_roster;
 pub mod deep;
+pub mod deep_decor;
+pub mod deep_host;
 pub mod feel;
 pub mod figurehead;
+pub mod fit_stage;
 pub mod flags;
 pub mod flames;
 pub mod ketch;
@@ -33,14 +37,13 @@ pub mod life;
 pub mod loads;
 pub mod ocean_holes;
 pub mod passage;
+pub mod pool;
 pub mod port;
 pub mod ports;
 pub mod quays;
 pub mod serpent;
 pub mod sound;
 pub mod tally;
-
-
 
 pub type V3 = [f64; 3];
 

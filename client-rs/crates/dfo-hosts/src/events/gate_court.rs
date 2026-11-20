@@ -418,7 +418,7 @@ pub struct CourtLightState {
     pub phase: f64,
 }
 
-/// The court's lights (gateCourt.js `lights`, after his own glow, which world/gate/gateBoss.js bossGlow gives): his
+/// The court's lights (gateCourt.js `lights`, after his own glow, which [`super::gate_boss::boss_glow`] gives): his
 /// fall's white flash, the Wrath reddening then white as it lands, each standing crystal breathing, each landing.
 pub fn court_lights(s: &CourtLightState, t: f64, crystals: &[CrystalDraw], landings: &[Landing]) -> Vec<PointLight> {
     let mut out = Vec::new();

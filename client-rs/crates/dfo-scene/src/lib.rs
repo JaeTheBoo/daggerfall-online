@@ -67,6 +67,7 @@ pub mod places;
 pub mod poi;
 pub mod poi_mesh;
 pub mod port;
+pub mod prefab;
 pub mod rdb;
 pub mod rmb;
 pub mod sail_away;
