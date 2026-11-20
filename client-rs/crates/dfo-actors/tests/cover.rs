@@ -29,7 +29,8 @@ fn cover_matches_js() {
                 }
             }
             "ray" => {
-                let p = Proxy { c: v3(&a[0]), r: n(&a[1]), h: n(&a[2]), lift: n(&a[3]), no_cover: a[4].as_bool().unwrap() };
+                let p =
+                    Proxy { c: v3(&a[0]), r: n(&a[1]), h: n(&a[2]), lift: n(&a[3]), no_cover: a[4].as_bool().unwrap() };
                 let end = (!a[8].is_null()).then(|| n(&a[8]));
                 let holds: Vec<[f64; 3]> = a[9].as_array().unwrap().iter().map(v3).collect();
                 let got = ray_cylinder(v3(&a[5]), v3(&a[6]), &p, n(&a[7]), end, &holds);

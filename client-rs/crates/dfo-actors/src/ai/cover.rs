@@ -44,12 +44,22 @@ pub fn cover_proxies(base: [f64; 3], w: f64, h: f64, tree: bool) -> Vec<Proxy> {
     }
     let top = h * COVER_HEIGHT_FRAC;
     let from = h * COVER_CROWN_FROM;
-    vec![one(jsmath::min(w * COVER_RADIUS_FRAC, COVER_TRUNK_R), from, 0.0), one(w * COVER_RADIUS_FRAC, top - from, from)]
+    vec![
+        one(jsmath::min(w * COVER_RADIUS_FRAC, COVER_TRUNK_R), from, 0.0),
+        one(w * COVER_RADIUS_FRAC, top - from, from),
+    ]
 }
 
 /// `rayCylinder(o, d, cyl, maxDist, endAt)` with a missile's struck bodies `holds` (rayUpright): the first distance
 /// along the unit ray at which it meets the proxy, `INFINITY` for none.
-pub fn ray_cylinder(o: [f64; 3], d: [f64; 3], p: &Proxy, max_dist: f64, end_at: Option<f64>, holds: &[[f64; 3]]) -> f64 {
+pub fn ray_cylinder(
+    o: [f64; 3],
+    d: [f64; 3],
+    p: &Proxy,
+    max_dist: f64,
+    end_at: Option<f64>,
+    holds: &[[f64; 3]],
+) -> f64 {
     if p.no_cover {
         return f64::INFINITY;
     }

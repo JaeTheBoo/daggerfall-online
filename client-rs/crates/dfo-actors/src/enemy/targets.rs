@@ -280,7 +280,13 @@ pub struct TargetOpts {
 
 impl Default for TargetOpts {
     fn default() -> Self {
-        Self { no_target_mode: false, drop_local: false, infighting: true, player_height: CAPSULE_HEIGHT, player_bout: None }
+        Self {
+            no_target_mode: false,
+            drop_local: false,
+            infighting: true,
+            player_height: CAPSULE_HEIGHT,
+            player_bout: None,
+        }
     }
 }
 
@@ -409,7 +415,8 @@ pub fn get_targets(
         };
         let Some(feet) = ai.feet else { continue };
         let s_off = ai.centre_offset.unwrap_or(ai.height.unwrap_or(CAPSULE_HEIGHT) / 2.0);
-        let distance = jsmath::hypot3(t_feet[0] - feet[0], (t_feet[1] + t_off) - (feet[1] + s_off), t_feet[2] - feet[2]);
+        let distance =
+            jsmath::hypot3(t_feet[0] - feet[0], (t_feet[1] + t_off) - (feet[1] + s_off), t_feet[2] - feet[2]);
         let seen = see(i, t_feet, t_height, distance);
         if tai.is_some_and(|t| !t.would_be_spawned) && !seen {
             continue;
@@ -422,7 +429,8 @@ pub fn get_targets(
         if goal {
             p += RAID_GOAL_PRIORITY;
         }
-        if me.companion && tai.is_some_and(|t| matches!(t.target, TargetOf::Player | TargetOf::Companion | TargetOf::Chooser))
+        if me.companion
+            && tai.is_some_and(|t| matches!(t.target, TargetOf::Player | TargetOf::Companion | TargetOf::Chooser))
         {
             p += COMPANION_ASSIST_PRIORITY;
         }
@@ -447,7 +455,11 @@ pub fn player_aim_point(feet: Option<[f64; 3]>, height: f64) -> Option<[f64; 3]>
 }
 
 /// `enemyTransformPoint(ai)` (and `targetAimPoint` for a foe): feet lifted by the sprite's centre.
-pub fn enemy_transform_point(feet: Option<[f64; 3]>, height: Option<f64>, centre_offset: Option<f64>) -> Option<[f64; 3]> {
+pub fn enemy_transform_point(
+    feet: Option<[f64; 3]>,
+    height: Option<f64>,
+    centre_offset: Option<f64>,
+) -> Option<[f64; 3]> {
     let f = feet?;
     Some([f[0], f[1] + centre_offset.unwrap_or(height.unwrap_or(CAPSULE_HEIGHT) / 2.0), f[2]])
 }

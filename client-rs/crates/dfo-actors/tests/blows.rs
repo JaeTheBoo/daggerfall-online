@@ -100,9 +100,16 @@ fn blows_match_js() {
             }
             "make" => {
                 let color = (!a[4].is_null()).then(|| v3(&a[4]));
-                let mut b =
-                    make_blow(a[0].as_str().unwrap(), v3(&a[1]), n(&a[2]), n(&a[3]), color, a[5].as_str().unwrap(), opt(&a[6]))
-                        .unwrap();
+                let mut b = make_blow(
+                    a[0].as_str().unwrap(),
+                    v3(&a[1]),
+                    n(&a[2]),
+                    n(&a[3]),
+                    color,
+                    a[5].as_str().unwrap(),
+                    opt(&a[6]),
+                )
+                .unwrap();
                 b.ahead = opt(&a[7]);
                 check_blow("make", &b, &r["b"]);
                 fit_blow_to_ground(&mut b, &down);

@@ -13,7 +13,10 @@ fn dragon_matches_js() {
     assert_eq!(i(&c["id"]), DWARVEN_DRAGON_ID);
     assert_eq!(i(&c["archive"]), DWARVEN_DRAGON_ARCHIVE);
     assert_eq!(c["name"], DWARVEN_DRAGON_NAME);
-    assert_eq!(c["frames"].as_array().unwrap().iter().map(|v| i(v) as u8).collect::<Vec<_>>(), DWARVEN_DRAGON_FRAMES.to_vec());
+    assert_eq!(
+        c["frames"].as_array().unwrap().iter().map(|v| i(v) as u8).collect::<Vec<_>>(),
+        DWARVEN_DRAGON_FRAMES.to_vec()
+    );
     assert_eq!((i(&r["maleTexture"]), i(&r["femaleTexture"])), (d.texture, d.texture));
     assert_eq!((i(&r["corpseTexture"]["archive"]), i(&r["corpseTexture"]["record"])), d.corpse);
     for (k, v) in [
@@ -33,8 +36,17 @@ fn dragon_matches_js() {
     ] {
         assert_eq!(i(&r[k]), v, "{k}");
     }
-    assert_eq!(r["primaryAttackAnimFrames"].as_array().unwrap().iter().map(i).collect::<Vec<_>>(), d.primary_attack_anim_frames);
-    assert_eq!((r["behaviour"].as_str(), r["affinity"].as_str(), r["team"].as_str()), (Some("General"), Some("Golem"), Some("Magic")));
-    assert_eq!((r["hasIdle"].as_bool(), r["canOpenDoors"].as_bool(), r["parrySounds"].as_bool()), (Some(true), Some(false), Some(true)));
+    assert_eq!(
+        r["primaryAttackAnimFrames"].as_array().unwrap().iter().map(i).collect::<Vec<_>>(),
+        d.primary_attack_anim_frames
+    );
+    assert_eq!(
+        (r["behaviour"].as_str(), r["affinity"].as_str(), r["team"].as_str()),
+        (Some("General"), Some("Golem"), Some("Magic"))
+    );
+    assert_eq!(
+        (r["hasIdle"].as_bool(), r["canOpenDoors"].as_bool(), r["parrySounds"].as_bool()),
+        (Some(true), Some(false), Some(true))
+    );
     assert_eq!(r.as_object().unwrap().len(), 23);
 }

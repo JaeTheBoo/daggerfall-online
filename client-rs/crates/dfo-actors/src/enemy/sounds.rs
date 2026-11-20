@@ -91,7 +91,14 @@ impl<R: FnMut() -> f64> EnemySoundSource<R> {
     /// A voice for `mobile_type`, its first wait rolled.
     pub fn new(mobile_type: i64, mut rolls: R) -> Self {
         let wait_time = roll_attract_delay(rolls());
-        Self { mobile_type, rolls, muted: ignore_human_sounds(mobile_type), volume_scale: 1.0, wait_counter: 0.0, wait_time }
+        Self {
+            mobile_type,
+            rolls,
+            muted: ignore_human_sounds(mobile_type),
+            volume_scale: 1.0,
+            wait_counter: 0.0,
+            wait_time,
+        }
     }
 
     /// `tick(dt, dist, isOccluded, { companion })`: the attract sound when its wait ran out in reach.

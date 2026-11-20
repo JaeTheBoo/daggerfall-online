@@ -195,7 +195,13 @@ pub struct DoorSpot {
 
 /// `clearDoorways(foes, doors, collider, dt, skip)`: a foe standing in a doorway with no way through it is eased out
 /// to the threshold's edge on its own side. Answers how many moved.
-pub fn clear_doorways(foes: &mut [Body], doors: &[DoorSpot], c: &Collider, dt: f64, skip: &dyn Fn(&Body) -> bool) -> usize {
+pub fn clear_doorways(
+    foes: &mut [Body],
+    doors: &[DoorSpot],
+    c: &Collider,
+    dt: f64,
+    skip: &dyn Fn(&Body) -> bool,
+) -> usize {
     if !(dt > 0.0) || foes.is_empty() || doors.is_empty() {
         return 0;
     }

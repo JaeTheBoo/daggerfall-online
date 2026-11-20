@@ -86,7 +86,11 @@ fn spacing_matches_js() {
             }
             "spots" => {
                 let m: Vec<f64> = a[0].as_array().unwrap().iter().map(n).collect();
-                let door = PlacedDoor { matrix: m.try_into().unwrap(), centre: v3(&a[1]).unwrap(), normal: v3(&a[2]).unwrap() };
+                let door = PlacedDoor {
+                    matrix: m.try_into().unwrap(),
+                    centre: v3(&a[1]).unwrap(),
+                    normal: v3(&a[2]).unwrap(),
+                };
                 let got = door_spots_near(&[door], v3(&a[3]), n(&a[4]));
                 let want = r.as_array().unwrap();
                 assert_eq!(got.len(), want.len(), "spots {a}");

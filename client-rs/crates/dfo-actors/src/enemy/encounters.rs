@@ -95,7 +95,12 @@ impl EncounterDoor {
     }
 
     /// `encounterTable(index, place, rolls)`: `roll` in [0, 1), asked only when several tables may answer.
-    pub fn table(&self, index: usize, place: Option<EncounterPlace>, roll: Option<f64>) -> Result<Option<Vec<i64>>, EncounterError> {
+    pub fn table(
+        &self,
+        index: usize,
+        place: Option<EncounterPlace>,
+        roll: Option<f64>,
+    ) -> Result<Option<Vec<i64>>, EncounterError> {
         let base = || ENCOUNTER_TABLES.get(index).map(|t| t.to_vec());
         if let Some(p) = place.filter(|p| p.local || p.dungeon) {
             return Ok(self.selectors.iter().find_map(|s| s.table(index, &p)).or_else(base));

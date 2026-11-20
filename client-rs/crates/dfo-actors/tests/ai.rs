@@ -152,11 +152,9 @@ fn tells_match_js() {
                 let p = |v: &Value| (!v.is_null()).then(|| [n(&v[0]), n(&v[1]), n(&v[2])]);
                 assert_eq!(behind(p(&a[0]), n(&a[1]), p(&a[2])), r.as_bool().unwrap(), "behind {a}");
             }
-            "weight" => check(
-                "weight",
-                blow_weight(n(&a[0]), n(&a[1]), a[2].as_bool().unwrap(), a[3].as_bool().unwrap()),
-                r,
-            ),
+            "weight" => {
+                check("weight", blow_weight(n(&a[0]), n(&a[1]), a[2].as_bool().unwrap(), a[3].as_bool().unwrap()), r)
+            }
             "glint" => check("glint", glint_strength(n(&a[0]), n(&a[1]), a[2].as_bool().unwrap()), r),
             "pattern" => {
                 let e = foe(&a[0]);

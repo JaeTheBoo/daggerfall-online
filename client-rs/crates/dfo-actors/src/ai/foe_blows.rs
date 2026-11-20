@@ -5,7 +5,7 @@
 //! The game server keeps one board a room (`withBlowRoom`); the client keeps one, so rooms are not ported.
 
 use super::tells::{self, TellFoe};
-use crate::shared::{clamp, jsmath, js_round};
+use crate::shared::{clamp, js_round, jsmath};
 
 pub const BLOW_TIER_LEVEL: f64 = 10.0;
 pub const BLOW_COOLDOWN_MIN: f64 = tells::COOLDOWN_ORDINARY.0;

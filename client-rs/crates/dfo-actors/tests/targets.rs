@@ -25,7 +25,12 @@ fn b(v: &Value) -> bool {
 }
 
 fn bout(v: &Value) -> Option<Bout> {
-    (!v.is_null()).then(|| Bout { id: s(&v["id"]).unwrap(), side: n(&v["side"]), out: b(&v["out"]), hold: b(&v["hold"]) })
+    (!v.is_null()).then(|| Bout {
+        id: s(&v["id"]).unwrap(),
+        side: n(&v["side"]),
+        out: b(&v["out"]),
+        hold: b(&v["hold"]),
+    })
 }
 
 fn entity(v: &Value) -> Option<TeamEntity> {
@@ -82,8 +87,14 @@ fn target_chain_matches_js() {
             .iter()
             .map(|c| match c["kind"].as_str().unwrap() {
                 "local" => Candidate::new(Who::LocalPlayer),
-                "self" => Candidate { is_self: true, ..Candidate::new(Who::Foe { entity: None, ai: FoeAi::default() }) },
-                "peer" => Candidate::new(Who::Peer { feet: v3(&c["feet"]), height: opt(&c["height"]), bout: bout(&c["bout"]) }),
+                "self" => {
+                    Candidate { is_self: true, ..Candidate::new(Who::Foe { entity: None, ai: FoeAi::default() }) }
+                }
+                "peer" => Candidate::new(Who::Peer {
+                    feet: v3(&c["feet"]),
+                    height: opt(&c["height"]),
+                    bout: bout(&c["bout"]),
+                }),
                 _ => {
                     let f = &c["flags"];
                     Candidate {
@@ -111,7 +122,8 @@ fn target_chain_matches_js() {
             player_height: n(&o["playerHeight"]),
             player_bout: bout(&o["playerBout"]),
         };
-        let mut see = |i: usize, _: [f64; 3], _: f64, _: f64| sees[i].as_bool().expect("sight asked where the JS asked none");
+        let mut see =
+            |i: usize, _: [f64; 3], _: f64, _: f64| sees[i].as_bool().expect("sight asked where the JS asked none");
         let got = get_targets(&me, &list, v3(&spec["playerFeet"]), &opts, &mut see);
         assert_eq!(got.target, r["target"].as_u64().map(|t| t as usize), "target {spec}");
         assert_eq!(got.in_sight, b(&r["inSight"]), "inSight {spec}");
@@ -131,7 +143,10 @@ fn aims_match_js() {
             "atk" => assert_eq!(bump_atk_count(n(&a[0]), b(&a[1])) as f64, n(r), "atk {a}"),
             "priority" => check("priority", target_priority(b(&a[0]), b(&a[1]), n(&a[2])), r),
             "team" => assert_eq!(static_team_of(n(&a[0]) as i64), r.as_str().unwrap(), "team {a}"),
-            "teams" => assert_eq!(MOBILE_TEAMS.to_vec(), r.as_array().unwrap().iter().map(|t| t.as_str().unwrap()).collect::<Vec<_>>()),
+            "teams" => assert_eq!(
+                MOBILE_TEAMS.to_vec(),
+                r.as_array().unwrap().iter().map(|t| t.as_str().unwrap()).collect::<Vec<_>>()
+            ),
             "wire" => {
                 let t = match a[0].as_str().unwrap() {
                     "local" => Recipient::LocalPlayer,

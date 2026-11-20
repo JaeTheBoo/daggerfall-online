@@ -4,7 +4,8 @@
 
 mod common;
 use common::*;
-use dfo_actors::combat::{blood, diverse, meaner, rri, stats, swap, voices};
+use dfo_actors::combat::{blood, diverse, rri, stats, swap, voices};
+use dfo_actors::enemy::meaner;
 
 fn v3(v: &Value) -> [f64; 3] {
     [n(&v[0]), n(&v[1]), n(&v[2])]
@@ -118,28 +119,28 @@ fn combat_matches_js() {
             }
             "swapPace" => check(&what, swap::swap_pace(a[0].as_bool().unwrap()), r),
             "meaner" => {
-                let edit = meaner::meaner_monsters_edit(n(&a[0]) as i32, a[1].as_bool().unwrap());
-                match edit {
-                    None => assert_eq!(n(&r["level"]), -1.0, "{what}: base row"),
-                    Some(e) => {
-                        check(&what, e.min_damage, &r["minDamage"]);
-                        check(&what, e.max_damage, &r["maxDamage"]);
-                        check(&what, e.min_health, &r["minHealth"]);
-                        check(&what, e.max_health, &r["maxHealth"]);
-                        check(&what, e.level, &r["level"]);
-                        check(&what, e.armor_value, &r["armorValue"]);
-                        for (g, k) in [
-                            (e.min_damage2, "minDamage2"),
-                            (e.max_damage2, "maxDamage2"),
-                            (e.min_damage3, "minDamage3"),
-                            (e.max_damage3, "maxDamage3"),
-                        ] {
-                            assert_eq!(g, r.get(k).map(n), "{what} {k}");
-                        }
-                    }
+                let e =
+                    if a[1].as_bool().unwrap() { meaner::pcaao_meaner_monsters_edit(n(&a[0]) as i64) } else { None };
+                let e = e.copied().unwrap_or_default();
+                for (g, k, base) in [
+                    (e.level, "level", true),
+                    (e.min_health, "minHealth", true),
+                    (e.max_health, "maxHealth", true),
+                    (e.armor_value, "armorValue", true),
+                    (e.min_damage, "minDamage", true),
+                    (e.max_damage, "maxDamage", true),
+                    (e.min_damage_2, "minDamage2", false),
+                    (e.max_damage_2, "maxDamage2", false),
+                    (e.min_damage_3, "minDamage3", false),
+                    (e.max_damage_3, "maxDamage3", false),
+                ] {
+                    // The fixture's base row holds -1 in its six fields and lacks the second and third damage pairs.
+                    let want = r.get(k).map(n);
+                    let got = g.map(f64::from).or(if base { Some(-1.0) } else { None });
+                    assert_eq!(got, want, "{what} {k}");
                 }
             }
-            "meanerCount" => assert_eq!(meaner::MEANER_MONSTERS.len() as f64, n(r)),
+            "meanerCount" => assert_eq!(meaner::PCAAO_MEANER_MONSTERS.len() as f64, n(r)),
             "rriArmor" => {
                 let got = rri::get_armor_template_index(
                     a["slot"].as_str().unwrap(),

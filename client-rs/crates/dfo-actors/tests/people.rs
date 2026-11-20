@@ -28,9 +28,7 @@ fn check_stand(g: &PersonStand, w: &Value) {
     for (k, v) in [("x", g.x), ("y", g.y), ("z", g.z), ("rawX", g.raw_x), ("rawY", g.raw_y), ("rawZ", g.raw_z)] {
         check(k, v, &w[k]);
     }
-    for (k, v) in
-        [("textureArchive", g.texture_archive), ("textureRecord", g.texture_record), ("flags", g.flags)]
-    {
+    for (k, v) in [("textureArchive", g.texture_archive), ("textureRecord", g.texture_record), ("flags", g.flags)] {
         assert_eq!(v as f64, n(&w[k]), "{k} {w}");
     }
     assert_eq!(g.faction_id, w["factionID"].as_i64(), "factionID {w}");
@@ -45,8 +43,10 @@ fn people_match_js() {
         match f {
             "street" => {
                 let flats: Vec<BlockFlat> = a[0].as_array().unwrap().iter().map(flat).collect();
-                let got: Vec<usize> =
-                    collect_exterior_npcs(&flats).iter().map(|f| flats.iter().position(|x| std::ptr::eq(x, *f)).unwrap()).collect();
+                let got: Vec<usize> = collect_exterior_npcs(&flats)
+                    .iter()
+                    .map(|f| flats.iter().position(|x| std::ptr::eq(x, *f)).unwrap())
+                    .collect();
                 let want: Vec<usize> = r.as_array().unwrap().iter().map(|v| v.as_u64().unwrap() as usize).collect();
                 assert_eq!(got, want);
             }
@@ -64,7 +64,8 @@ fn people_match_js() {
                         texture_record: n(&v["textureRecord"]) as i64,
                         faction_id: n(&v["factionID"]) as i64,
                         flags: n(&v["flags"]) as i64,
-                        cast_pos: (!v["castPos"].is_null()).then(|| [n(&v["castPos"][0]), n(&v["castPos"][1]), n(&v["castPos"][2])]),
+                        cast_pos: (!v["castPos"].is_null())
+                            .then(|| [n(&v["castPos"][0]), n(&v["castPos"][1]), n(&v["castPos"][2])]),
                         position: opt(&v["position"]),
                     })
                     .collect();
@@ -85,7 +86,11 @@ fn people_match_js() {
                     member: b(6),
                 };
                 assert_eq!(people_are_visible(&ask, b(7)), r["visible"].as_bool().unwrap(), "visible {a}");
-                assert_eq!(update_npc_presence(a[0].as_i64(), b(2), b(3), b(7)), r["presence"].as_bool().unwrap(), "presence {a}");
+                assert_eq!(
+                    update_npc_presence(a[0].as_i64(), b(2), b(3), b(7)),
+                    r["presence"].as_bool().unwrap(),
+                    "presence {a}"
+                );
             }
             _ => panic!("unknown case {f}"),
         }

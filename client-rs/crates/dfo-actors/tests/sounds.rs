@@ -32,7 +32,8 @@ fn sounds_match_js() {
                 let mut occ = rng(seed + 7);
                 let mut src = EnemySoundSource::new(n(&a[0]) as i64, rng(seed));
                 for s in r.as_array().unwrap() {
-                    let got = src.tick(n(&s["dt"]), n(&s["dist"]), &mut || occ() < 0.3, s["companion"].as_bool().unwrap());
+                    let got =
+                        src.tick(n(&s["dt"]), n(&s["dist"]), &mut || occ() < 0.3, s["companion"].as_bool().unwrap());
                     sound(got, &s["tick"], "tick");
                     heard += got.is_some() as usize;
                     if s["att"].as_bool().unwrap() {
