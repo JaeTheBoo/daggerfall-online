@@ -2,4 +2,5 @@
 
 pub mod cover;
 pub mod foe_blows;
+pub mod tactics;
 pub mod tells;
