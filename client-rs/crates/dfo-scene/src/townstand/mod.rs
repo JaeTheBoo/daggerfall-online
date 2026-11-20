@@ -5,6 +5,7 @@
 
 pub mod seat;
 pub mod slice;
+pub mod sprites;
 
 use crate::makers::js::{cos, hypot, round, sin, PI};
 use crate::makers::meshkit::{MeshBuilder, Model, Tex, Uv, QUAD_UV, V3};
