@@ -864,6 +864,7 @@ dependencies = [
  "dfo-loot",
  "dfo-magic",
  "dfo-motor",
+ "dfo-netrest",
  "dfo-quest",
  "dfo-realm",
  "dfo-rulesc",

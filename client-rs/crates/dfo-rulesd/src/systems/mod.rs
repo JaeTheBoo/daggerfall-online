@@ -7,4 +7,6 @@ pub mod questlines;
 pub mod bounty;
 pub mod card;
 pub mod item;
+// skills.js skillUseGain
+pub mod skills;
 // the other src/systems folders and files
