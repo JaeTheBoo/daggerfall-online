@@ -87,7 +87,13 @@ fn run(stamp_on: &str, stamp_off: &str, ops: &[Value], want: &[Value]) -> Value 
                 Value::Null
             }
             "discoverBuilding" => {
-                json!(dv.discover_building(s(1), Some(&a[2]), a[3].as_str(), pick(a[4].as_bool().unwrap(), &quests), &pins))
+                json!(dv.discover_building(
+                    s(1),
+                    Some(&a[2]),
+                    a[3].as_str(),
+                    pick(a[4].as_bool().unwrap(), &quests),
+                    &pins
+                ))
             }
             "restamp" => json!(dv.restamp_quest_names(s(1), pick(a[2].as_bool().unwrap(), &quests))),
             "custom" => json!(dv.set_custom_name(s(1), &a[2], Some(&a[3]))),

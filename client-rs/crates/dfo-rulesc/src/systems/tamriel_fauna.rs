@@ -308,11 +308,23 @@ pub fn biome_table(index: i64, dex: bool, mudex: bool) -> Option<Vec<i64>> {
         _ => roster(&b.0, true),
     };
     let salt = format!("{}/{k}", b.0);
-    Some(fauna_table(&fauna_roster(&entries, dex), &salt, &|id| fauna_level_in(id, dex, mudex), WINDOW_SLOTS, WINDOW_MAX))
+    Some(fauna_table(
+        &fauna_roster(&entries, dex),
+        &salt,
+        &|id| fauna_level_in(id, dex, mudex),
+        WINDOW_SLOTS,
+        WINDOW_MAX,
+    ))
 }
 
 /// Whether a roaming band may stand on a map pixel past the Bay (`bandGroundPastBay`): the land is the player's own
 /// trace, a biome answers there, and no place stands on it. The host hands in the land's answers.
-pub fn band_ground_past_bay(traced: bool, biome_here: bool, arena_place: bool, capital: bool, place_name: &str) -> bool {
+pub fn band_ground_past_bay(
+    traced: bool,
+    biome_here: bool,
+    arena_place: bool,
+    capital: bool,
+    place_name: &str,
+) -> bool {
     traced && biome_here && !arena_place && !capital && place_name.is_empty()
 }

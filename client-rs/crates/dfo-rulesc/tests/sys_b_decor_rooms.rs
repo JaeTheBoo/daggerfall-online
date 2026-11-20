@@ -1,6 +1,8 @@
 //! A house's rooms against the JS: conformance/fixtures/rulesc/b_decor_rooms.json. The made houses and their ray are
 //! the conformance part's, restated here.
 
+#![allow(clippy::neg_cmp_op_on_partial_ord)]
+
 mod common;
 
 use common::{f, num};
@@ -140,9 +142,8 @@ fn decor_rooms() {
             at.push(room(r.room_of(p)));
         }
         at.push(Value::Null); // the JS's roomOf('x'): not a point
-        let links = r
-            .links()
-            .map(|l| Value::Array(l.iter().map(|k| json!([nums(&k.a), nums(&k.b), nums(&k.dir)])).collect()));
+        let links =
+            r.links().map(|l| Value::Array(l.iter().map(|k| json!([nums(&k.a), nums(&k.b), nums(&k.dir)])).collect()));
         json!({ "trail": trail, "rooms": rooms, "at": at, "links": links, "done": r.done() })
     });
 }

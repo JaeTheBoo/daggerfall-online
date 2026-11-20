@@ -71,7 +71,10 @@ pub fn town_book_of(loc: Option<&Value>) -> String {
 
 /// `isHallMapId` (net/wire.js): an Elite hall's map id, in the world lane 0xf.
 pub fn is_hall_map_id(id: f64) -> bool {
-    id.fract() == 0.0 && id.abs() <= 9_007_199_254_740_991.0 && (0.0..=4_294_967_295.0).contains(&id) && (id as u64) >> 28 == 0xf
+    id.fract() == 0.0
+        && id.abs() <= 9_007_199_254_740_991.0
+        && (0.0..=4_294_967_295.0).contains(&id)
+        && (id as u64) >> 28 == 0xf
 }
 
 fn past_bay_book_of_old(loc_id: &str) -> Option<(i64, String)> {
@@ -289,7 +292,12 @@ impl Discovery {
     }
 
     /// Finds a place (`discoverLocation`): false for an Elite hall or a place found before.
-    pub fn discover_location(&mut self, map_id: f64, region_name: Option<&Value>, location_name: Option<&Value>) -> bool {
+    pub fn discover_location(
+        &mut self,
+        map_id: f64,
+        region_name: Option<&Value>,
+        location_name: Option<&Value>,
+    ) -> bool {
         if is_hall_map_id(map_id) {
             return false;
         }
@@ -319,7 +327,11 @@ impl Discovery {
 
     /// Finds one of a region's unfound places at random (`discoverRandomLocation`): the place found, if any.
     /// `region_locations` are `{ discovered, mapId, regionName, name }`.
-    pub fn discover_random_location(&mut self, region_locations: &[Value], roll: &mut dyn FnMut() -> f64) -> Option<Value> {
+    pub fn discover_random_location(
+        &mut self,
+        region_locations: &[Value],
+        roll: &mut dyn FnMut() -> f64,
+    ) -> Option<Value> {
         let candidates: Vec<&Value> = region_locations
             .iter()
             .filter(|l| !truthy(l.get("discovered")) && !self.has_location(crate::js::to_number(l.get("mapId"))))
@@ -341,7 +353,8 @@ impl Discovery {
                 book.iter().map(|(k, r)| (crate::js::value_to_string(k), Value::Object(r.clone()))).collect();
             buildings.insert(loc.clone(), Value::Object(recs));
         }
-        let locations: Map<String, Value> = self.locations.iter().map(|(k, v)| (number_to_string(*k), v.clone())).collect();
+        let locations: Map<String, Value> =
+            self.locations.iter().map(|(k, v)| (number_to_string(*k), v.clone())).collect();
         let mut out = json!({ "buildings": buildings, "locations": locations });
         if !self.layouts.is_empty() {
             out["layouts"] = Value::Object(self.layouts.iter().map(|(k, v)| (k.clone(), json!(v))).collect());

@@ -3,16 +3,19 @@
 
 use serde_json::Value;
 
+/// A listed hand: its pieces, or None when it throws.
+pub type Hand = Box<dyn Fn() -> Option<Vec<Value>>>;
+
 /// The listed hands, by the id `list` returns.
 #[derive(Default)]
 pub struct StandingPieces {
-    hands: Vec<(u64, Box<dyn Fn() -> Option<Vec<Value>>>)>,
+    hands: Vec<(u64, Hand)>,
     next: u64,
 }
 
 impl StandingPieces {
     /// Lists a hand (`standingListed`).
-    pub fn list(&mut self, hand: Box<dyn Fn() -> Option<Vec<Value>>>) -> u64 {
+    pub fn list(&mut self, hand: Hand) -> u64 {
         self.next += 1;
         self.hands.push((self.next, hand));
         self.next
@@ -25,11 +28,6 @@ impl StandingPieces {
 
     /// Every hand's pieces that are objects, in listing order (`standingPieces`).
     pub fn pieces(&self) -> Vec<Value> {
-        self.hands
-            .iter()
-            .filter_map(|h| (h.1)())
-            .flatten()
-            .filter(|v| v.is_object() || v.is_array())
-            .collect()
+        self.hands.iter().filter_map(|h| (h.1)()).flatten().filter(|v| v.is_object() || v.is_array()).collect()
     }
 }

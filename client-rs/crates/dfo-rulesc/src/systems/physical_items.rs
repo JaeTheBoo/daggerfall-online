@@ -46,10 +46,14 @@ pub fn group_category(group: &str) -> Option<&'static str> {
         "ReligiousItems" => "Religious Items",
         "Maps" => "Maps",
         "Gems" => "Gems",
-        "PlantIngredients1" | "PlantIngredients2" | "CreatureIngredients1" | "CreatureIngredients2"
-        | "CreatureIngredients3" | "MiscellaneousIngredients1" | "MetalIngredients" | "MiscellaneousIngredients2" => {
-            "Ingredients"
-        }
+        "PlantIngredients1"
+        | "PlantIngredients2"
+        | "CreatureIngredients1"
+        | "CreatureIngredients2"
+        | "CreatureIngredients3"
+        | "MiscellaneousIngredients1"
+        | "MetalIngredients"
+        | "MiscellaneousIngredients2" => "Ingredients",
         "Transportation" => "Transportation",
         "Jewellery" => "Jewellery",
         "QuestItems" => "Quest Items",
@@ -428,7 +432,18 @@ pub type Wall<'a> = &'a mut dyn FnMut([f64; 3], [f64; 3], f64) -> Option<f64>;
 impl Body {
     /// A body at `pos` (`makeBody`).
     pub fn new(pos: [f64; 3], vel: [f64; 3], half: [f64; 2], h: f64) -> Self {
-        Body { pos, vel, half, h, settled: false, quiet_for: 0.0, t: 0.0, acc: 0.0, grounded: false, near_ground: false }
+        Body {
+            pos,
+            vel,
+            half,
+            h,
+            settled: false,
+            quiet_for: 0.0,
+            t: 0.0,
+            acc: 0.0,
+            grounded: false,
+            near_ground: false,
+        }
     }
 
     /// Stops it (`settleBody`).
@@ -624,14 +639,11 @@ pub struct RayHit {
     pub normal: Option<[f64; 3]>,
 }
 
+/// The collider's ray for [`constrain_move`] (`rayHit(origin, dir, len)`).
+pub type RayFn<'a> = &'a mut dyn FnMut([f64; 3], [f64; 3], f64) -> Option<RayHit>;
+
 /// A move from `from` to `to` held off the walls, sliding along them up to three times (`constrainMove`).
-pub fn constrain_move(
-    from: [f64; 3],
-    to: [f64; 3],
-    half_w: f64,
-    h: f64,
-    ray_hit: Option<&mut dyn FnMut([f64; 3], [f64; 3], f64) -> Option<RayHit>>,
-) -> [f64; 3] {
+pub fn constrain_move(from: [f64; 3], to: [f64; 3], half_w: f64, h: f64, ray_hit: Option<RayFn>) -> [f64; 3] {
     let Some(ray_hit) = ray_hit else { return to };
     let mut at = from;
     let mut rem = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
@@ -644,9 +656,8 @@ pub fn constrain_move(
         let dir = [rem[0] / len, rem[1] / len, rem[2] / len];
         let hit = ray_hit([at[0], at[1] + h / 2.0, at[2]], dir, len + skin);
         let n = hit.and_then(|x| x.normal);
-        let facing = hit.filter(|x| {
-            x.dist.is_finite() && n.is_none_or(|n| n[0] * dir[0] + n[1] * dir[1] + n[2] * dir[2] < -1e-3)
-        });
+        let facing = hit
+            .filter(|x| x.dist.is_finite() && n.is_none_or(|n| n[0] * dir[0] + n[1] * dir[1] + n[2] * dir[2] < -1e-3));
         let Some(hit) = facing else {
             for k in 0..3 {
                 at[k] += rem[k];

@@ -1,17 +1,21 @@
 //! src/systems.
 
+// The ports keep the JS's comparisons as written: `!(a <= b)` and `a < lo || a > hi` answer NaN as the JS does.
+#![allow(clippy::neg_cmp_op_on_partial_ord, clippy::manual_range_contains)]
+
 // ---- systems A: quest, questlines, travel, map, item, spell, card, bounty, settings, roleplayRealismItems ----
 
 // ---- systems B: the rest of src/systems ----
-pub mod tamriel_fauna;
-pub mod physical_items;
-pub mod decor;
-pub mod come_sail_away;
 pub mod books_data;
+pub mod come_sail_away;
+pub mod decor;
 pub mod deep_water;
+pub mod discovery;
+pub mod physical_items;
 pub mod rarity_tier;
 pub mod revenant;
 pub mod shell_updates;
 pub mod standing_pieces;
+pub mod tamriel_fauna;
+pub mod town;
 pub mod unload_guard;
-pub mod discovery;

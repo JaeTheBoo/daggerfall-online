@@ -41,5 +41,5 @@ impl DeepWaterPlayer {
 
 /// The suppressors' votes folded (`evaluateSwimmingSuppression`): any yes; a throwing one (None) is no vote.
 pub fn swimming_suppressed(votes: &[Option<bool>]) -> bool {
-    votes.iter().any(|v| *v == Some(true))
+    votes.contains(&Some(true))
 }

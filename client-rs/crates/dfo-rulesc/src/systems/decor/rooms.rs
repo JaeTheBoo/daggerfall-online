@@ -260,7 +260,13 @@ impl DecorRooms {
         self.found = Some(
             kept.iter()
                 .enumerate()
-                .map(|(k, r)| Room { id: k + 1, name: format!("Room {}", k + 1), cells: r.cells, floor: r.floor, eye: r.eye })
+                .map(|(k, r)| Room {
+                    id: k + 1,
+                    name: format!("Room {}", k + 1),
+                    cells: r.cells,
+                    floor: r.floor,
+                    eye: r.eye,
+                })
                 .collect(),
         );
     }

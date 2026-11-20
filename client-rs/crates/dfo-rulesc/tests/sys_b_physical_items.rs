@@ -115,13 +115,10 @@ fn physical_items() {
             }
             "colliderDepth" => num(p::collider_depth(f(&a[0]), f(&a[1]))),
             "scatterOffset" => nums(&p::scatter_offset(&mut roller(&a[0]))),
-            "proxyLaunch" => {
-                nums(&p::proxy_launch(v3(&a[1]), a[2].as_bool().unwrap(), f(&a[3]), &mut roller(&a[0])))
-            }
+            "proxyLaunch" => nums(&p::proxy_launch(v3(&a[1]), a[2].as_bool().unwrap(), f(&a[3]), &mut roller(&a[0]))),
             "dropRadius" => num(p::drop_radius(f(&a[0]))),
             "nearestFloor" => {
-                let hits: Vec<(f64, f64)> =
-                    a[0].as_array().unwrap().iter().map(|h| (f(&h[0]), f(&h[1]))).collect();
+                let hits: Vec<(f64, f64)> = a[0].as_array().unwrap().iter().map(|h| (f(&h[0]), f(&h[1]))).collect();
                 p::nearest_floor(&hits, f(&a[1])).map_or(Value::Null, num)
             }
             "spiralPoint" => nums(&p::spiral_point(v3(&a[0]), f(&a[1]))),
@@ -133,7 +130,8 @@ fn physical_items() {
                 let mut clear = |_: [f64; 3], at: [f64; 3]| !(at[0] < -1.0 && at[2] > 0.0);
                 let mut out = Vec::new();
                 for _ in 0..6 {
-                    let at = p::spiral_drop([9.0; 3], [0.0; 3], f(&a[1]), &mut next, &placed, &mut floor_at, &mut clear);
+                    let at =
+                        p::spiral_drop([9.0; 3], [0.0; 3], f(&a[1]), &mut next, &placed, &mut floor_at, &mut clear);
                     out.push(nums(&at));
                     out.push(num(next));
                 }
@@ -144,8 +142,8 @@ fn physical_items() {
                 let with_wall = a[2].as_bool().unwrap();
                 let mut out = Vec::new();
                 for dt in [
-                    0.016, 0.05, 0.3, 0.016, 0.1, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0,
-                    1.0, 1.0, 1.0, 1.0, 1.0,
+                    0.016, 0.05, 0.3, 0.016, 0.1, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0,
+                    1.0, 1.0, 1.0, 1.0, 1.0, 1.0,
                 ] {
                     let mut g = ground;
                     let mut w = wall;

@@ -48,10 +48,18 @@ fn model_of(n: &usize) -> Option<f64> {
 }
 
 fn models() -> Vec<(String, f64)> {
-    [("drive", 1.0), ("board", 2.0), ("cargo", 3.0), ("status", 4.0), ("position", 4.0), ("door", 7.0), ("variant", 9.0)]
-        .iter()
-        .map(|(k, v)| (k.to_string(), *v))
-        .collect()
+    [
+        ("drive", 1.0),
+        ("board", 2.0),
+        ("cargo", 3.0),
+        ("status", 4.0),
+        ("position", 4.0),
+        ("door", 7.0),
+        ("variant", 9.0),
+    ]
+    .iter()
+    .map(|(k, v)| (k.to_string(), *v))
+    .collect()
 }
 
 fn state(v: &Value) -> m::MenuState {
@@ -95,7 +103,9 @@ fn csa_boat_menu() {
     common::check("b_csa_boat_menu.json", 4000, |name, a| match name {
         "boatTriggers" if a.is_empty() => Value::Array(trig.iter().map(|(k, v)| json!([k, v])).collect()),
         "boatTriggers" => json!(m::boat_triggers(None::<usize>, &model_of, &children, &models())),
-        "boatMenuRows" => Value::Array(m::boat_menu_rows(&states[a[1].as_u64().unwrap() as usize]).iter().map(row).collect()),
+        "boatMenuRows" => {
+            Value::Array(m::boat_menu_rows(&states[a[1].as_u64().unwrap() as usize]).iter().map(row).collect())
+        }
         "boatMenuStart" => {
             let rows = m::boat_menu_rows(&states[a[0].as_u64().unwrap() as usize]);
             json!(m::boat_menu_start(a[1].as_str(), &rows, a[2].as_str()))

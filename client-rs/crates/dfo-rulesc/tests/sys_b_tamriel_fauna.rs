@@ -23,9 +23,7 @@ fn tamriel_fauna() {
             "isAquatic" => json!(t::is_aquatic(i(0))),
             "isDexId" => json!(t::is_dex_id(i(0))),
             "faunaRoster" => pairs(&t::fauna_roster(&t::read_entries(&a[0]), b(1))),
-            "faunaRosterOf" => {
-                pairs(&t::fauna_roster(&t::roster(a[0].as_str().unwrap(), a[1] == "night"), b(2)))
-            }
+            "faunaRosterOf" => pairs(&t::fauna_roster(&t::roster(a[0].as_str().unwrap(), a[1] == "night"), b(2))),
             "faunaTable" => {
                 let (dex, ws, wm) = (i(2) == 1, i(3) as usize, i(4) as usize);
                 let lv = move |id| t::fauna_level_in(id, dex, dex);

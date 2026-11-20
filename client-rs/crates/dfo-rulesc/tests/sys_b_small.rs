@@ -8,7 +8,9 @@ use std::rc::Rc;
 use common::{f, num};
 use dfo_rulesc::systems::come_sail_away::{actions, load_wind, pixel};
 use dfo_rulesc::systems::deep_water::player as dw;
-use dfo_rulesc::systems::{books_data, rarity_tier, revenant::voice, shell_updates as su, standing_pieces, unload_guard};
+use dfo_rulesc::systems::{
+    books_data, rarity_tier, revenant::voice, shell_updates as su, standing_pieces, unload_guard,
+};
 use serde_json::{json, Value};
 
 fn xy(p: (f64, f64)) -> Value {
@@ -17,7 +19,11 @@ fn xy(p: (f64, f64)) -> Value {
 
 fn tile(v: &Value) -> pixel::Tile {
     let p = v["position"].as_array().unwrap();
-    pixel::Tile { map_pixel_x: f(&v["mapPixelX"]), map_pixel_y: f(&v["mapPixelY"]), position: [f(&p[0]), f(&p[1]), f(&p[2])] }
+    pixel::Tile {
+        map_pixel_x: f(&v["mapPixelX"]),
+        map_pixel_y: f(&v["mapPixelY"]),
+        position: [f(&p[0]), f(&p[1]), f(&p[2])],
+    }
 }
 
 fn v3(v: &Value) -> [f64; 3] {
@@ -114,7 +120,9 @@ fn small() {
                 _ => None,
             };
             let mut said = Vec::new();
-            let r = voice::revenant_say(!a[0].is_null(), a[0]["line"].as_str(), presenter, &mut |l| said.push(l.to_string()));
+            let r = voice::revenant_say(!a[0].is_null(), a[0]["line"].as_str(), presenter, &mut |l| {
+                said.push(l.to_string())
+            });
             json!([r, said])
         }
         "pixelUnderOn" => xy(pixel::pixel_under_on(&tile(&a[0]), v3(&a[1]), f(&a[2]))),
