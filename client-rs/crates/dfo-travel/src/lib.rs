@@ -14,6 +14,7 @@
 pub mod clock;
 pub mod foraging;
 pub mod held;
+pub mod journey;
 pub mod js;
 pub mod rest;
 pub mod survival;
