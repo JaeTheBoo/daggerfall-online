@@ -14,4 +14,5 @@ pub mod start_dungeon;
 pub mod stitch_act;
 pub mod stock_origin;
 pub mod stock_theft;
+pub mod tavern;
 pub mod theft;
