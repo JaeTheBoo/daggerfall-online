@@ -5,6 +5,7 @@
 // The rooms' builder keeps the JS's own argument lists (a wall's segment, heights and holes) so each call reads as it.
 #![allow(clippy::neg_cmp_op_on_partial_ord, clippy::too_many_arguments)]
 
+pub mod receipt;
 pub mod room;
 pub mod route;
 pub mod route_proof;
