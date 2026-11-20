@@ -392,6 +392,7 @@ impl Client {
             self.update_sky(gpu);
         }
         self.place_camera();
+        crate::world::seams::read(self.source.view());
         self.online_rows();
         self.junction_step(false);
         self.world.step_tells(self.clock_ms);

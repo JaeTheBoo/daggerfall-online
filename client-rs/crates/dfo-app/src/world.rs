@@ -19,6 +19,7 @@ pub mod eg_lamps;
 pub mod frame;
 pub mod online;
 pub mod scenes;
+pub mod seams;
 pub mod sections;
 pub mod telegraph;
 pub mod wind;

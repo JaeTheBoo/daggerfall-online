@@ -69,10 +69,11 @@ impl GambitPlaces {
     }
     /// A cell's centre on the mat.
     pub fn at(&self, c: i32, r: i32) -> [f64; 3] {
-        self.point(
-            (c as f64 - (KG_COLS - 1) as f64 / 2.0) * self.cell,
-            (r as f64 - (KG_ROWS - 1) as f64 / 2.0) * self.cell,
-        )
+        self.at_f(c as f64, r as f64)
+    }
+    /// A point at fractional cell coordinates (the JS's `at` takes any number: a cell's edge, a piece mid-walk).
+    pub fn at_f(&self, c: f64, r: f64) -> [f64; 3] {
+        self.point((c - (KG_COLS - 1) as f64 / 2.0) * self.cell, (r - (KG_ROWS - 1) as f64 / 2.0) * self.cell)
     }
     /// The cell under a point of the table, or None off the board.
     pub fn cell_at(&self, p: [f64; 3]) -> Option<[i32; 2]> {

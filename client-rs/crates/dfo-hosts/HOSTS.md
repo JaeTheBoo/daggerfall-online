@@ -48,6 +48,15 @@ module `x` of this crate holds it now.
   roll.
 - `auras`: auraHost.js with render/auraRing.js and armoryPass.js picks: the look table, the clock and seed, the
   wearers in range, the cloth-over test, the sprite shifts, the armory layers.
+- `living_indoors`: livingWorld/livingIndoors.js: a room sounded from its way in, its tables, a lodger by their bed,
+  who comes and goes unseen, the tables' circles, one alone crossing the room, the words to the player. It reads
+  dfo-society's `LivingTown` through `IndoorTown`; the bodies' pictures stay the sprites'.
+- `wires`: livingWorld/deepRemains.js (the fallen of a dive laid and told), quest/questlineHost.js (a claim's purse),
+  ui/pendingOffer.js (the GivePc latch) and world/playerGps.js (PlayerGPS's events).
+- `sea::passage_berths`, `sea::lane_ships`, `sea::held_tasks`, `sea::naval_berth`: naval/passageBerths.js,
+  laneShips.js, heldTasks.js and navalBerth.js over the naval host's rows; the acts and the launch stay the host's.
+- `land::town_fabric_stand`, `land::town_yards`, `land::yard_map`, `stand_flats`: world/urban/townFabricStand.js
+  (the planner handed in), merchantYards/townYards.js and merchantYardMap.js, world/standFlats.js.
 
 `conformance/assets/hosts.mjs` and `tests/conformance.rs` check all of it against the JS. The part runs with
 the ARENA2 parts (`node conformance/run-all.mjs`); without its fixture the tests skip. The street's own

@@ -201,7 +201,11 @@ pub fn wod_light_position(base: [f64; 3], record: i32, size_h: f64, scale_y: f64
 
 /// A unit quaternion's rotation columns, Unity's component order (normalised as Unity normalises one it is handed).
 fn rotation_columns(q: Quat) -> [[f64; 3]; 3] {
-    let (mut x, mut y, mut z, mut w) = (q.x as f64, q.y as f64, q.z as f64, q.w as f64);
+    rotation_columns_f64([q.x as f64, q.y as f64, q.z as f64, q.w as f64])
+}
+
+/// The same from a quaternion in doubles (one the port makes, as Privateer's Hold's yaw).
+pub(crate) fn rotation_columns_f64([mut x, mut y, mut z, mut w]: [f64; 4]) -> [[f64; 3]; 3] {
     let n = js_hypot(&[x, y, z, w]);
     if n > 0.0 {
         x /= n;

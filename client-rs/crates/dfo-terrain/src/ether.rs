@@ -20,10 +20,12 @@ pub const MARGIN: i32 = 64;
 const LEAGUE_PX: f64 = 4828.0 / 819.2;
 const VEIL_X: i32 = X1 - 16;
 const SALT: u32 = 0xe7e4;
-const CELL_PX: i32 = 10;
-const CELLS_W: i32 = (X1 - X0) / CELL_PX;
+/// ISLE_CELL_PX: an isle's cell's side.
+pub const CELL_PX: i32 = 10;
+pub const CELLS_W: i32 = (X1 - X0) / CELL_PX;
 const CELLS_H: i32 = (Y1 - Y0) / CELL_PX;
-const HAVEN_CELL: (i32, i32) = ((VEIL_X - X0) / CELL_PX - 4, CELLS_H / 2);
+/// VEILHAVEN_CELL.
+pub const HAVEN_CELL: (i32, i32) = ((VEIL_X - X0) / CELL_PX - 4, CELLS_H / 2);
 const HAVEN_AT: (i32, i32) = (4, 5);
 const HEIGHT_NOISE: f64 = 2.0;
 const CLIMATE_REACH_PX: f64 = 1.5;
@@ -39,7 +41,7 @@ pub fn in_ether_law(x: i32, y: i32) -> bool {
 }
 
 /// etherHash over the words.
-fn ether_hash(ns: &[i32]) -> u32 {
+pub fn ether_hash(ns: &[i32]) -> u32 {
     let mut h = 0x811c9dc5u32 ^ SALT;
     for &n in ns {
         h ^= n as u32;

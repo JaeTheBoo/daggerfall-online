@@ -2,9 +2,10 @@
 //! at every place, set by the land's climate and, past the Bay, by its zone; the cap's cover over it, a steep face shed
 //! to rock, the pack's snowline merged with the cap's, Red Mountain's ash kept bare, and the far views' whitening.
 //!
-//! **Departure:** the zones past the Bay (src/world/tamriel/tamrielBiomes.js tamrielBiomeAt), the land layer's rows (src/world/land/landLayer.js) and
-//! Red Mountain's lift (src/world/tamriel/redMountain.js) stand on the continent's trace, which this crate takes as a bake; a host hands
-//! them in through [`CapLand`].
+//! **Departure:** the zones past the Bay (src/world/tamriel/tamrielBiomes.js tamrielBiomeAt) and Red Mountain's lift
+//! (src/world/tamriel/redMountain.js) stand on the continent's trace, which this crate takes as a bake; a host hands them
+//! in through [`CapLand`]. The land layer's rows are [`crate::land`]'s, which [`CapLand::row_climate`] reads unless a
+//! host answers it itself.
 
 use crate::continent::{bay_edge_distance, SEAM_PX};
 use crate::sampler::STREAMING_TERRAIN_SCALE;
@@ -108,8 +109,10 @@ const COLDEST_DAY: f64 = 20.0;
 
 /// What the line reads of the land past the Bay.
 pub trait CapLand {
-    /// The land layer's row's climate at a pixel, if a row names one.
-    fn row_climate(&self, px: i32, py: i32) -> Option<i32>;
+    /// The land layer's row's climate at a pixel, if a row names one: the game's rows by default.
+    fn row_climate(&self, px: i32, py: i32) -> Option<i32> {
+        crate::land::land_layer().climate_at(px, py)
+    }
     /// The pixel's zone: its key and its climate.
     fn zone(&self, px: i32, py: i32) -> Option<(&str, i32)>;
     /// Red Mountain's lift at a pixel (kernel units).
