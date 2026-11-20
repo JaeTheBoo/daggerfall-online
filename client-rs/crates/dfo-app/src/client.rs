@@ -558,7 +558,11 @@ impl Client {
     fn panels_frame(&mut self, dt: f64) {
         let skin = self.skin();
         if let Some(a) = self.panels.feed.automap.as_mut() {
-            a.world.player = Some(crate::panels::automap::player_of(&self.source.view().pose));
+            let pose = &self.source.view().pose;
+            a.world.player = Some(crate::panels::automap::player_of(pose));
+            let (sy, cy) = (pose.yaw as f64).sin_cos();
+            let (sp, cp) = (pose.pitch as f64).sin_cos();
+            a.reveal.tick(&mut a.world, dt, pose.eye.map(f64::from), [sy * cp, sp, cy * cp]);
         }
         let player = Ctx::of(&*self.source).player;
         let free = !self.screens.is_open();

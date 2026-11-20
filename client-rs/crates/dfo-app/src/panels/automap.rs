@@ -1,8 +1,14 @@
 //! The dungeon's automap sheet (dfo-ui-world's `AutomapSheet`, src/ui/automap/automapSheet.js) fed from the loaded level: one
 //! dfo-society `FloorRow` per placed mesh (its own positions, indices and model matrix, as the JS hands the reveal
-//! index's meshes), and a `SheetWorld` the app refreshes each frame with the player's feet and heading.
+//! index's meshes), and a `SheetWorld` the app refreshes each frame with the player's feet and heading. A placed
+//! model is one mesh, so a row is a model, as DFU reveals: the reveal scan (dfo-society `reveal_tick`,
+//! src/systems/automap/automap.js automapRevealTick) runs at its own 5 Hz over the rows' triangles and reveals the rows
+//! it hits.
 
+use dfo_society::automap::{Aabb, AutomapModel, Entry};
 use dfo_society::automap_floors::FloorRow;
+use dfo_society::automap_store::{reveal_tick, AutomapRecord, RevealCtx, SCAN_INTERVAL_S};
+use dfo_society::party_ping::{RayCollider, RayHit};
 use dfo_ui_world::automapsheet::{SheetRow, SheetWorld};
 
 /// The sheet's rows and its world, as the app hands them to the held dungeon map.
@@ -10,13 +16,113 @@ use dfo_ui_world::automapsheet::{SheetRow, SheetWorld};
 pub struct AutomapFeed {
     pub rows: Vec<SheetRow>,
     pub world: SheetWorld,
+    pub reveal: Reveal,
 }
 
-/// One row a mesh: its key (the mesh's place in the level), its geometry and its world box.
-// shortcut: the offline viewer keeps no reveal record, so every row stands revealed; the world's record replaces it
-// when the net thread sends one.
+type Tri = [[f64; 3]; 3];
+
+/// The reveal scan's own half: the model over the rows' boxes, its record, and each row's world triangles.
+#[derive(Debug, Clone, Default)]
+pub struct Reveal {
+    model: AutomapModel,
+    record: AutomapRecord,
+    rows: Vec<(String, Aabb, Vec<Tri>)>,
+    since: f64,
+}
+
+/// The rows' triangles as the reveal's collider: the nearest hit, keyed by its row.
+struct Tris<'a>(&'a [(String, Aabb, Vec<Tri>)]);
+
+/// Where a ray from `o` along `d` enters box `b`, within `max` (the slab test).
+fn box_hit(b: &Aabb, o: [f64; 3], d: [f64; 3], max: f64) -> bool {
+    let (mut t0, mut t1) = (0.0f64, max);
+    for i in 0..3 {
+        let inv = 1.0 / d[i];
+        let (a, c) = ((b.min[i] - o[i]) * inv, (b.max[i] - o[i]) * inv);
+        let (a, c) = if a < c { (a, c) } else { (c, a) };
+        (t0, t1) = (t0.max(a), t1.min(c));
+        if t0 > t1 {
+            return false;
+        }
+    }
+    true
+}
+
+fn sub(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
+    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
+}
+fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
+    [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+}
+fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
+    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+}
+
+/// Moller-Trumbore, both faces (the level's collider takes either side).
+fn tri_hit(t: &Tri, o: [f64; 3], d: [f64; 3]) -> Option<f64> {
+    let (e1, e2) = (sub(t[1], t[0]), sub(t[2], t[0]));
+    let p = cross(d, e2);
+    let det = dot(e1, p);
+    if det.abs() < 1e-12 {
+        return None;
+    }
+    let s = sub(o, t[0]);
+    let u = dot(s, p) / det;
+    let q = cross(s, e1);
+    let v = dot(d, q) / det;
+    let dist = dot(e2, q) / det;
+    (u >= 0.0 && v >= 0.0 && u + v <= 1.0 && dist >= 0.0).then_some(dist)
+}
+
+impl RayCollider for Tris<'_> {
+    fn raycast_hit(&mut self, o: [f64; 3], d: [f64; 3], max: f64) -> Option<RayHit> {
+        let mut best: Option<(f64, &str)> = None;
+        for (key, _, tris) in self.0.iter().filter(|(_, b, _)| box_hit(b, o, d, max)) {
+            for t in tris {
+                if let Some(dist) = tri_hit(t, o, d).filter(|&x| x <= max && best.is_none_or(|(b, _)| x < b)) {
+                    best = Some((dist, key));
+                }
+            }
+        }
+        best.map(|(dist, key)| RayHit { dist, key: Some(key.to_string()), normal: None })
+    }
+    fn raycast(&mut self, o: [f64; 3], d: [f64; 3], max: f64) -> f64 {
+        self.raycast_hit(o, d, max).map_or(f64::INFINITY, |h| h.dist)
+    }
+}
+
+impl Reveal {
+    /// One frame of `dt` s at the eye looking along `fwd`: a scan each SCAN_INTERVAL_S, its reveal put on `world`.
+    // shortcut: no door bucket - a ray that meets a closed action door reveals the door's row, where the JS reveals
+    // nothing; upgrade when the scene marks its action doors' meshes.
+    pub fn tick(&mut self, world: &mut SheetWorld, dt: f64, eye: [f64; 3], fwd: [f64; 3]) {
+        self.since += dt;
+        if self.since < SCAN_INTERVAL_S {
+            return;
+        }
+        self.since = 0.0;
+        let mut col = Tris(&self.rows);
+        let mut ctx =
+            RevealCtx { collider: &mut col, model: &self.model, is_door_bucket: None, is_moved_bucket: None, rays: 0 };
+        reveal_tick(&mut self.record, eye, fwd, &mut ctx);
+        for k in self.record.revealed.iter() {
+            if !world.record.revealed.contains(k) {
+                world.record.revealed.insert(k.clone());
+            }
+        }
+        for k in self.record.visited_this_run.iter() {
+            if !world.record.visited_this_run.contains(k) {
+                world.record.visited_this_run.insert(k.clone());
+            }
+        }
+    }
+}
+
+/// One row a mesh (a placed model): its key (its place in the level), its geometry and its world box. The record
+/// starts empty; the reveal scan fills it.
 pub fn feed_of(scene: &dfo_render::scene::SceneData) -> AutomapFeed {
-    let mut world = SheetWorld::default();
+    let mut reveal = Reveal::default();
+    let mut entries = Vec::new();
     let rows: Vec<SheetRow> = scene
         .meshes
         .iter()
@@ -24,8 +130,31 @@ pub fn feed_of(scene: &dfo_render::scene::SceneData) -> AutomapFeed {
         .filter(|(_, m)| !m.indices.is_empty())
         .map(|(i, m)| {
             let key = format!("m{i}");
-            world.record.revealed.insert(key.clone());
             let matrix = m.model.map(f64::from);
+            let aabb = world_box(&m.positions, &matrix);
+            if let Some((lo, hi)) = aabb {
+                let b = Aabb { min: lo, max: hi };
+                let at = |v: u32| {
+                    let p = &m.positions[v as usize * 3..v as usize * 3 + 3];
+                    std::array::from_fn(|r| {
+                        matrix[r] * p[0] as f64
+                            + matrix[4 + r] * p[1] as f64
+                            + matrix[8 + r] * p[2] as f64
+                            + matrix[12 + r]
+                    })
+                };
+                let tris = m.indices.chunks_exact(3).map(|t| [at(t[0]), at(t[1]), at(t[2])]).collect();
+                reveal.rows.push((key.clone(), b, tris));
+                entries.push(Entry {
+                    key: key.clone(),
+                    aabb: b,
+                    block_index: -1,
+                    block_name: String::new(),
+                    element_index: -1,
+                    model_index: i as i64,
+                    water_level: None,
+                });
+            }
             SheetRow {
                 key,
                 geom: FloorRow {
@@ -34,11 +163,12 @@ pub fn feed_of(scene: &dfo_render::scene::SceneData) -> AutomapFeed {
                     normals: None,
                     matrix: Some(matrix),
                 },
-                aabb: world_box(&m.positions, &matrix),
+                aabb,
             }
         })
         .collect();
-    AutomapFeed { rows, world }
+    reveal.model = AutomapModel::new(entries);
+    AutomapFeed { rows, world: SheetWorld::default(), reveal }
 }
 
 /// The world box of `positions` placed by column-major `m`.
@@ -81,9 +211,26 @@ mod tests {
             draws: vec![],
             model,
         };
-        let f = feed_of(&dfo_render::scene::SceneData { meshes: vec![mesh], billboards: vec![] });
-        assert_eq!(f.rows.len(), 1);
-        assert!(f.world.record.revealed.contains("m0"));
+        let mut f = feed_of(&dfo_render::scene::SceneData { meshes: vec![mesh.clone(), mesh], billboards: vec![] });
+        assert_eq!(f.rows.len(), 2);
         assert_eq!(f.rows[0].aabb, Some(([10.0, 0.0, 0.0], [12.0, 0.0, 3.0])));
+        assert!(f.world.record.revealed.is_empty(), "nothing seen yet");
+        // standing over the floor: the down scan reveals its row at the scan's next beat, and only then
+        let eye = [10.5, 1.7, 0.5];
+        f.reveal.tick(&mut f.world, 0.1, eye, [0.0, 0.0, 1.0]);
+        assert!(f.world.record.revealed.is_empty());
+        f.reveal.tick(&mut f.world, 0.1, eye, [0.0, 0.0, 1.0]);
+        assert!(f.world.record.revealed.contains("m0") || f.world.record.revealed.contains("m1"));
+        assert_eq!(f.world.record.revealed.len(), 1, "the one row the rays agree on");
+    }
+
+    #[test]
+    fn a_ray_meets_the_nearer_triangle() {
+        let t = |y: f64| [[0.0, y, 0.0], [1.0, y, 0.0], [0.0, y, 1.0]];
+        let b = Aabb { min: [0.0, -1.0, 0.0], max: [1.0, 0.0, 1.0] };
+        let rows = vec![("a".to_string(), b, vec![t(-1.0)]), ("b".to_string(), b, vec![t(0.0)])];
+        let h = Tris(&rows).raycast_hit([0.2, 1.0, 0.2], [0.0, -1.0, 0.0], 3.0).unwrap();
+        assert_eq!((h.dist, h.key.as_deref()), (1.0, Some("b")));
+        assert!(Tris(&rows).raycast_hit([0.2, 1.0, 0.2], [0.0, -1.0, 0.0], 0.5).is_none());
     }
 }

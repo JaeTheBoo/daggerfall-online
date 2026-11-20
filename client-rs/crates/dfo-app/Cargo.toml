@@ -56,6 +56,8 @@ dfo-ui-intro = { path = "../dfo-ui-intro" }
 dfo-sea = { path = "../dfo-sea" }
 # the relay's limits a place aboard a sea ship is held to (POSE_ABOARD_LOCAL_MAX)
 dfo-wire = { path = "../dfo-wire" }
+# the rams at sea (navalRams.js) and the damage they lay, under the rams host
+dfo-rulesg = { path = "../dfo-rulesg" }
 winit = "0.30"
 png = "0.18"
 # grimoire-wood.jpg and grimoire-desk.jpg, the Grimoire dress's served pictures.

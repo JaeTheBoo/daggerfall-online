@@ -35,6 +35,7 @@ use dfo_ui_enhanced::menu::enhanced_menu::{
     self, Confirm, Detail, Kind as RowKind, MenuData, MenuKey, MenuRequest, Mode, PauseTab, RowValue, Section,
     SettingRow, SettingsData, SettingsSection, OPT_FILTERS,
 };
+use dfo_ui_enhanced::play::hotbar::{hotbar_size, sheet as hotbar_sheet, HotbarData, Shape, Slot};
 use dfo_ui_enhanced::play::hud::{self as ehud, HudData, Vital};
 use dfo_ui_enhanced::sheet::{Fonts, Pointer, Sheet, View};
 use dfo_ui_enhanced::skin::{Dress, Skin};
@@ -118,7 +119,9 @@ impl EnhArt {
         }
     }
 
-    /// The enhanced HUD's bars, compass and readouts from the world's vitals and the heading (0..1).
+    /// The enhanced HUD's bars, compass and readouts from the world's vitals and the heading (0..1), and the hotbar
+    /// in `shape` where the quick slots style puts one up (each its own HUD piece).
+    #[allow(clippy::too_many_arguments)]
     pub fn draw_hud(
         &self,
         q: &mut Quads,
@@ -126,6 +129,7 @@ impl EnhArt {
         (w, h): (f64, f64),
         vitals: &dfo_intent::Hud,
         heading: f64,
+        hotbar: Option<Shape>,
         arrange: &mut super::hudedit::HudArrange,
     ) {
         let v = View::new(w, h, dress, self.fonts(dress));
@@ -135,6 +139,8 @@ impl EnhArt {
             heading,
             vitals: [vital(vitals.magicka), vital(vitals.health), vital(vitals.fatigue)],
             cross: true,
+            // the hotbar up puts the diamond away (`.hud-quick.hotbarmode`); the diamond hotbar keeps its place
+            gem_dock: hotbar == Some(Shape::Diamond),
             ..HudData::default()
         };
         let (sheet, pieces) = ehud::sheet_pieces(&v, &d);
@@ -142,6 +148,15 @@ impl EnhArt {
         let spans = sheet.draw_spans(&self.kit(dress), self.fonts(dress), q);
         let spans: Vec<_> = spans.into_iter().map(|r| r.start - from..r.end - from).collect();
         arrange.apply(&mut q[from..], &spans, &pieces);
+        let Some(shape) = hotbar else { return };
+        let (foot, diamond) = ehud::docks(&v, &d);
+        // shortcut: the sockets stand empty (their keys only); upgrade when the feed carries the hotbar's slots.
+        let slots = (0..hotbar_size(shape)).map(|i| Slot { key: ((i + 1) % 10).to_string(), ..Slot::default() });
+        let bar = HotbarData { shape, slots: slots.collect(), foot, diamond: Some(diamond), ..HotbarData::default() };
+        let from = q.len();
+        hotbar_sheet(&v, &bar).draw(&self.kit(dress), self.fonts(dress), q);
+        let n = q.len() - from;
+        arrange.apply(&mut q[from..], std::slice::from_ref(&(0..n)), &[("hotbar", 0..1)]);
     }
 
     /// The Enhanced HUD's quest card (src/ui/quest/questTracker.js, `.qtrack`).

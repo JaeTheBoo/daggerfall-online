@@ -574,6 +574,7 @@ dependencies = [
  "dfo-render",
  "dfo-rulesc",
  "dfo-rulesf",
+ "dfo-rulesg",
  "dfo-scene",
  "dfo-sea",
  "dfo-society",
@@ -1021,6 +1022,31 @@ dependencies = [
  "regex",
  "serde_json",
  "sha2",
+]
+
+[[package]]
+name = "dfo-rulesg"
+version = "0.1.0"
+dependencies = [
+ "dfo-arena",
+ "dfo-items",
+ "dfo-js",
+ "dfo-loot",
+ "dfo-motor",
+ "dfo-quest",
+ "dfo-rulesc",
+ "dfo-rulesd",
+ "dfo-sea",
+ "dfo-seats",
+ "dfo-society",
+ "dfo-sysa",
+ "dfo-sysb",
+ "dfo-travel",
+ "dfo-wire",
+ "dfo-worldrules",
+ "regex",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

@@ -49,6 +49,9 @@ pub struct Layers {
     dt_ms: f64,
     /// The banners' landing sounds this frame.
     pub sounds: Vec<BannerSound>,
+    /// The quads the chat's peek and the party list drew this frame (the movable HUD's `chat` and `party` pieces).
+    pub chat_run: std::ops::Range<usize>,
+    pub party_run: std::ops::Range<usize>,
 }
 
 impl Layers {
@@ -111,9 +114,11 @@ impl Layers {
         let (w, h, font, f) = (c.w, c.h, c.font, c.feed);
         let s = native_metrics(w, h).s;
         let now_ms = c.now * 1000.0;
+        let from = q.len();
         if let Some(p) = f.party.as_deref() {
             draw_party(q, p, font, w, false);
         }
+        self.party_run = from..q.len();
         let color = |id: &str| f.social.as_deref().and_then(|_| f.chat.as_deref()?.name_color(id));
         self.names.draw(q, font, &f.names, now_ms, s, &color);
         // The feed stands between the crosshair's plaque and the HUD's foot.
@@ -124,9 +129,11 @@ impl Layers {
         if let Some(sound) = self.banners.frame(q, font, self.dt_ms, w, h, s, None, &held) {
             self.sounds.push(sound);
         }
+        let from = q.len();
         if let Some(chat) = f.chat.as_deref() {
             self.chat.draw(q, chat, font, w, h);
         }
+        self.chat_run = from..q.len();
         if let (Some(social), Some(mail)) = (f.social.as_deref(), f.mail.as_deref()) {
             if mail.unread() > 0 {
                 self.toast.draw_toast(q, social, w, h, font);

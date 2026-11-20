@@ -27,6 +27,9 @@ pub mod living_books;
 pub mod living_lanes;
 #[allow(dead_code)]
 pub mod naval_haul;
+// shortcut: as above, the naval host that stands the sea's entries is not in dfo-app yet.
+#[allow(dead_code)]
+pub mod naval_rams;
 pub mod online;
 #[allow(dead_code)]
 pub mod passage;
@@ -35,6 +38,9 @@ pub mod scenes;
 pub mod sea_decks;
 pub mod seams;
 pub mod sections;
+// shortcut: the living world host that lays sites and runs quests is not in dfo-app yet.
+#[allow(dead_code)]
+pub mod sites;
 pub mod telegraph;
 pub mod wind;
 
