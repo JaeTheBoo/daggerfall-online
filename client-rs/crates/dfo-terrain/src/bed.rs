@@ -488,7 +488,7 @@ pub fn water_sheet(
 
 /// windStrength01: a wind row's strength 0..1 on the sky's scale; None is calm.
 pub fn wind_strength01(wind: Option<[f64; 2]>) -> f64 {
-    wind.map_or(0.0, |w| ((w[0].hypot(w[1]) - WIND_ROW_CALM) / WIND_ROW_SPAN).clamp(0.0, 1.0))
+    wind.map_or(0.0, |w| ((hypot(&w) - WIND_ROW_CALM) / WIND_ROW_SPAN).clamp(0.0, 1.0))
 }
 
 /// waterUniforms as dfo-render's WaterFrame: the clock in real seconds (0 when `still`), the eased wind row (None is
@@ -503,7 +503,7 @@ pub fn water_frame(
     let base = WaterFrame::default();
     let mut dir = [0.7f64, (1.0f64 - 0.49).sqrt()];
     if let Some(w) = wind {
-        let m = w[0].hypot(w[1]);
+        let m = hypot(&w);
         if m > 1e-9 {
             dir = [w[0] / m, w[1] / m];
         }
@@ -513,7 +513,8 @@ pub fn water_frame(
         seconds: if still { 0.0 } else { seconds as f32 },
         wind_dir: dir.map(|v| v as f32),
         wind_strength: wind_strength01(wind) as f32,
-        rain: rain.clamp(0.0, 1.0) as f32,
+        // `rain || 0`: NaN is dry
+        rain: if rain.is_nan() { 0.0 } else { rain.clamp(0.0, 1.0) as f32 },
         sky_zenith,
         sky_horizon,
     }

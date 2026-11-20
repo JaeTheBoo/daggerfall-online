@@ -127,6 +127,7 @@ fn matches_the_js_water_builders() {
                 forged_swim_water_line_y(0.3, false, c),
                 forged_swim_water_line_y(0.3, true, c),
                 presentation_water_line_for_fog(0.3, c),
+                surface_ascent_ceiling(c),
             ]
         })
         .collect();

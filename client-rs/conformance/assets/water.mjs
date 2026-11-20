@@ -85,7 +85,7 @@ export default async function (arena2) {
   const swim = {
     flags: ys.map((c) => [headUnderwater(c, 0.3), headClearOfSurface(c, 0.3)]),
     levels: ys.map((c) => worldYToBlockWaterLevel(c)),
-    lines: fnv(Float64Array.from(ys.flatMap((c) => [swimCheckY(c), forgedSwimWaterLineY(0.3, false, c), forgedSwimWaterLineY(0.3, true, c), presentationWaterLineForFog(0.3, c)]))),
+    lines: fnv(Float64Array.from(ys.flatMap((c) => [swimCheckY(c), forgedSwimWaterLineY(0.3, false, c), forgedSwimWaterLineY(0.3, true, c), presentationWaterLineForFog(0.3, c), surfaceAscentCeiling(c)]))),
   };
   // a dive and a climb out: the state machine's answers frame by frame
   const st = new DeepWaterSwimState();
@@ -114,7 +114,7 @@ export default async function (arena2) {
   ])));
   const uniforms = [null, [0, 0], [0.01, 0.02], [-0.03, 0.004], [0.2, -0.1]].map((wind) => {
     const u = waterUniforms({ seconds: 12.5, wind, rain: 0.4 });
-    return { wind, windDir: u.windDir, windStrength: u.windStrength, swell: u.swell };
+    return { wind, windDir: u.windDir, windStrength: u.windStrength };
   });
   return {
     tables: { law: fnv(Uint8Array.from(WATER_MASK_TABLE)), drawn: fnv(Uint8Array.from(WATER_DRAW_MASK_TABLE)) },
