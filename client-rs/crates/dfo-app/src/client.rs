@@ -11,12 +11,12 @@
 use std::path::PathBuf;
 
 use dfo_intent::{Event, Place, Pose, WorldSource};
-use dfo_render::{wgpu, Camera, Gpu, Lighting, Renderer, SceneData, SkyPanorama};
+use dfo_render::{wgpu, BlendedBatch, Camera, FlatBlend, Gpu, Lighting, Renderer, SceneData, ScenePasses, SkyPanorama};
 
 use crate::audio::Audio;
 use crate::hud::HudLayer;
 use crate::input::Input;
-use crate::places::{self, Loaded};
+use crate::places::{self, Kind, Loaded};
 use crate::rate::{Rate, HUD_STATUS_HZ, LIGHTS_HZ, MOBILES_HZ};
 use crate::sprites::Sprites;
 use crate::world::{self, TextureData};
@@ -42,6 +42,10 @@ pub struct Client {
     /// The place's static scene: the mobiles' batches ride on it for a rebuild.
     scene: SceneData,
     mobiles_drawn: bool,
+    /// Opaque mobiles ride on the static scene; with none now and none last turn it need not go up again.
+    opaque_drawn: bool,
+    /// The sky shown: the climate's sky base and the day frame.
+    sky_shown: Option<(Option<i32>, Option<i32>)>,
     /// A new place: rebuild its mobiles at once, not at the rate's next turn.
     mobiles_fresh: bool,
     lighting: Lighting,
@@ -83,6 +87,8 @@ impl Client {
             loaded: None,
             scene: SceneData::default(),
             mobiles_drawn: false,
+            opaque_drawn: false,
+            sky_shown: None,
             mobiles_fresh: false,
             lighting: Lighting::default(),
             cam: Camera::new(aspect),
@@ -113,10 +119,12 @@ impl Client {
             Err(e) => return Err(e),
         };
         upload(&mut self.renderer, gpu, std::mem::take(&mut loaded.textures));
-        self.renderer.set_sky(gpu, &loaded.sky().unwrap_or_else(SkyPanorama::fallback));
+        self.renderer.set_inside(loaded.inside());
+        self.sky_shown = None;
         self.scene = std::mem::take(&mut loaded.scene);
         self.renderer.load_scene(gpu, &self.scene)?;
         self.mobiles_fresh = true;
+        self.opaque_drawn = false;
         if let Some(p) = &want {
             self.source.arrived(p, loaded.entry);
         }
@@ -128,9 +136,27 @@ impl Client {
         self.lighting = if want.is_none() { world::demo_lighting() } else { loaded.lighting(eye) };
         self.loaded = Some(loaded);
         self.shown = Some(want);
+        self.update_sky(gpu);
         self.sprites.observe(&self.source.view().mobiles);
         self.place_camera();
         Ok(())
+    }
+
+    /// The classic sky for the world's minute over an exterior, loaded when its day frame changes; the fallback sky
+    /// where there is no classic one (the demo, a lone block, the night).
+    fn update_sky(&mut self, gpu: &Gpu) {
+        let Some(l) = self.loaded.as_ref().filter(|l| l.kind == Kind::Exterior) else { return };
+        let minute = self.source.view().minute;
+        let want = (l.sky_base, places::sky_frame(minute));
+        if self.sky_shown == Some(want) {
+            return;
+        }
+        let sky = match (self.arena2.as_deref(), want) {
+            (Some(a), (Some(base), Some(_))) => places::classic_sky(a, base, minute),
+            _ => None,
+        };
+        self.renderer.set_sky(gpu, &sky.unwrap_or_else(SkyPanorama::fallback));
+        self.sky_shown = Some(want);
     }
 
     fn load(&self, place: &Option<Place>) -> Result<Loaded, String> {
@@ -168,6 +194,7 @@ impl Client {
             self.source.tick(TICK, &intents);
             self.sprites.observe(&self.source.view().mobiles);
             self.arrive(gpu)?;
+            self.update_sky(gpu);
         }
         self.place_camera();
 
@@ -191,19 +218,24 @@ impl Client {
             self.sprite_dt = 0.0;
         } else if self.mobiles_rate.due(now, self.mobiles_fresh) {
             let mut up = Vec::new();
-            let batches = self.sprites.update(mobiles, self.sprite_dt, self.cam.eye, &mut up);
+            let drawn = self.sprites.update(mobiles, self.sprite_dt, self.cam.eye, &mut up);
             upload(&mut self.renderer, gpu, up);
-            // dfo-render replaces its whole scene: the static part goes up again with this turn's mobiles.
-            let n = self.scene.billboards.len();
-            self.mobiles_drawn = !batches.is_empty();
-            self.scene.billboards.extend(batches);
-            let r = self.renderer.load_scene(gpu, &self.scene);
-            self.scene.billboards.truncate(n);
-            r?;
+            self.mobiles_drawn = !drawn.opaque.is_empty() || !drawn.spectral.is_empty();
+            if self.opaque_drawn || !drawn.opaque.is_empty() {
+                // dfo-render replaces its whole scene: the static part goes up again with this turn's mobiles.
+                let n = self.scene.billboards.len();
+                self.opaque_drawn = !drawn.opaque.is_empty();
+                self.scene.billboards.extend(drawn.opaque);
+                let r = self.renderer.load_scene(gpu, &self.scene);
+                self.scene.billboards.truncate(n);
+                r?;
+            }
+            let blended = drawn.spectral.into_iter().map(|batch| BlendedBatch { batch, blend: FlatBlend::Spectral });
+            self.renderer.load_passes(gpu, &ScenePasses { blended: blended.collect(), water: vec![] })?;
             self.sprite_dt = 0.0;
             self.mobiles_fresh = false;
         }
-        if let Some(l) = self.loaded.as_ref().filter(|l| l.dungeon) {
+        if let Some(l) = self.loaded.as_ref().filter(|l| l.kind != Kind::Exterior) {
             if self.lights_rate.due(now, false) {
                 self.lighting = l.lighting(self.cam.eye);
             }

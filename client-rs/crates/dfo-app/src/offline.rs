@@ -2,6 +2,7 @@
 //! collision) and walks a few sample mobiles round the entry, so the window is usable before networking lands.
 //! Nothing here is a game rule: it only moves a view.
 
+use dfo_audio::songs::Playlist;
 use dfo_intent::{Event, Hud, Intent, Mobile, MobileAnim, MobileKind, MoveKeys, Place, Pose, WorldSource, WorldView};
 
 /// Metres a second; Run is four times it.
@@ -28,7 +29,8 @@ impl OfflineViewer {
             view: WorldView {
                 place,
                 pose: start.unwrap_or_default(),
-                // Sample values, so the bars show.
+                // Noon, and sample values so the bars show.
+                minute: 12 * 60,
                 hud: Hud { health: (80.0, 100.0), fatigue: (60.0, 100.0), magicka: (45.0, 60.0) },
                 ..WorldView::default()
             },
@@ -104,14 +106,14 @@ impl WorldSource for OfflineViewer {
         let pose = self.start.unwrap_or(entry);
         // The mobiles stand round the entry, on its floor, wherever the camera starts.
         let at = entry;
-        let exterior = matches!(place, Place::Exterior { .. });
+        let walkers = matches!(place, Place::Exterior { .. } | Place::Interior { .. });
         let mut kinds = vec![
             MobileKind::Monster { mobile_type: 0, female: false },  // rat
             MobileKind::Monster { mobile_type: 7, female: false },  // orc
             MobileKind::Monster { mobile_type: 15, female: false }, // skeletal warrior
             MobileKind::Monster { mobile_type: 18, female: false }, // ghost
         ];
-        if exterior {
+        if walkers {
             kinds.push(MobileKind::Person { archive: dfo_mobiles::person_archive("Breton", false, 0) });
         }
         let (sy, cy) = (at.yaw.sin(), at.yaw.cos());
@@ -129,12 +131,17 @@ impl WorldSource for OfflineViewer {
             .collect();
         self.view.place = Some(place.clone());
         self.view.pose = pose;
-        self.view.music = Some(if exterior { "SUNNYDAY.HMI" } else { "DUNGEON.HMI" }.into());
+        let list = match place {
+            Place::Exterior { .. } => Playlist::Sunny,
+            Place::Interior { .. } => Playlist::Interior,
+            Place::Dungeon { .. } | Place::Block { .. } => Playlist::Dungeon,
+        };
+        self.view.music = list.songs().first().map(|s| s.to_string());
         self.clock = 0.0;
         self.walk_mobiles();
         let name = match place {
             Place::Exterior { location, .. } | Place::Dungeon { location, .. } => location,
-            Place::Block { name } => name,
+            Place::Block { name } | Place::Interior { block: name, .. } => name,
         };
         self.events.push(Event::Notice(format!("Offline viewer: {name}.")));
     }
@@ -206,6 +213,15 @@ mod tests {
         assert_eq!(v.view().mobiles[0].anim, MobileAnim::Idle);
         v.tick(1.0, &[]);
         assert!(matches!(v.view().mobiles[0].anim, MobileAnim::Attack { .. }));
+    }
+
+    #[test]
+    fn a_room_has_a_walker_and_its_own_music() {
+        let place = Place::Interior { block: "TVRNAS03.RMB".into(), record: 0 };
+        let mut v = OfflineViewer::new(Some(place.clone()), None);
+        v.arrived(&place, Pose::default());
+        assert!(v.view().mobiles.iter().any(|m| matches!(m.kind, MobileKind::Person { .. })));
+        assert_eq!(v.view().music.as_deref(), Playlist::Interior.songs().first().copied());
     }
 
     #[test]

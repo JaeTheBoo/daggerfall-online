@@ -14,6 +14,12 @@ use dfo_render::{BillboardBatch, TexKey};
 
 use crate::world::TextureData;
 
+/// One turn's billboards: the opaque ones go with the scene; a ghost's or wraith's draw in the blended phase.
+pub struct Drawn {
+    pub opaque: Vec<BillboardBatch>,
+    pub spectral: Vec<BillboardBatch>,
+}
+
 /// One mobile's picture clock.
 enum Clock {
     Monster { unit: Box<MobileUnit>, archive: u16 },
@@ -102,13 +108,7 @@ impl Sprites {
 
     /// Run every mobile's clock `dt` seconds and pick its frame as seen from `camera`. New frames to upload go to
     /// `upload`; the result is the billboards to draw. A mobile the data cannot draw is skipped.
-    pub fn update(
-        &mut self,
-        mobiles: &[Mobile],
-        dt: f64,
-        camera: [f32; 3],
-        upload: &mut Vec<TextureData>,
-    ) -> Vec<BillboardBatch> {
+    pub fn update(&mut self, mobiles: &[Mobile], dt: f64, camera: [f32; 3], upload: &mut Vec<TextureData>) -> Drawn {
         self.observe(mobiles);
         let camera = camera.map(|v| v as f64);
         self.shown.retain(|id, _| mobiles.iter().any(|m| m.id == *id));
@@ -153,7 +153,9 @@ impl Sprites {
                 }
             });
         }
-        batch(&frames)
+        let (spectral, opaque): (Vec<SpriteFrame>, Vec<SpriteFrame>) =
+            frames.into_iter().partition(|f| is_spectral_archive(f.archive as u32));
+        Drawn { opaque: batch(&opaque), spectral: batch(&spectral) }
     }
 }
 
@@ -214,7 +216,7 @@ mod tests {
     fn an_archive_that_cannot_be_read_is_not_read_again() {
         let mut s = Sprites::new(Some("/nonexistent".into()));
         let mut up = Vec::new();
-        assert!(s.update(&[mob(1, SKELETON, MobileAnim::Idle)], 0.1, [0.0; 3], &mut up).is_empty());
+        assert!(s.update(&[mob(1, SKELETON, MobileAnim::Idle)], 0.1, [0.0; 3], &mut up).opaque.is_empty());
         assert_eq!(s.archives.values().next(), Some(&None));
     }
 
@@ -226,7 +228,7 @@ mod tests {
         s.update(&[mob(1, SKELETON, MobileAnim::Idle)], 0.1, [0.0, 1.7, -5.0], &mut up);
         let person = MobileKind::Person { archive: dfo_mobiles::person_archive("Nord", true, 1) };
         let b = s.update(&[mob(1, person, MobileAnim::Idle)], 0.1, [0.0, 1.7, -5.0], &mut up);
-        assert_eq!(b[0].texture.archive, dfo_mobiles::person_archive("Nord", true, 1));
+        assert_eq!(b.opaque[0].texture.archive, dfo_mobiles::person_archive("Nord", true, 1));
     }
 
     #[test]
@@ -263,10 +265,13 @@ mod tests {
         let mobiles = [
             m(1, MobileKind::Monster { mobile_type: 15, female: false }),
             m(2, MobileKind::Person { archive: dfo_mobiles::person_archive("Breton", false, 0) }),
+            m(3, MobileKind::Monster { mobile_type: 18, female: false }),
         ];
         let mut up = Vec::new();
-        let b = s.update(&mobiles, 0.1, [0.0, 1.7, -5.0], &mut up);
-        assert_eq!(b.iter().map(|b| b.bases.len()).sum::<usize>(), 2);
+        let d = s.update(&mobiles, 0.1, [0.0, 1.7, -5.0], &mut up);
+        assert_eq!(d.opaque.iter().map(|b| b.bases.len()).sum::<usize>(), 2);
+        assert_eq!(d.spectral.len(), 1, "the ghost draws blended");
+        let b: Vec<_> = d.opaque.iter().chain(&d.spectral).collect();
         assert!(b.iter().all(|b| up.iter().any(|t| t.key == b.texture)), "every drawn frame uploaded");
         let n = up.len();
         s.update(&mobiles[..1], 0.1, [0.0, 1.7, -5.0], &mut up);

@@ -3,6 +3,7 @@
 //!
 //! - `--place Region/Location`: the location's town on its map pixel's ground;
 //! - `--dungeon Region/Location`: the location's dungeon;
+//! - `--interior NAME.RMB:record`: a building's interior, by its block and its record in that block;
 //! - `--town Region/Location`: the town's blocks alone; `--block NAME.RDB|NAME.RMB`: one block;
 //! - nothing: a built-in demo scene, no game data needed.
 //!
@@ -75,8 +76,14 @@ fn parse(args: &[String]) -> Result<Args, String> {
         out.place = Some(Place::Dungeon { region, location });
         places += 1;
     }
+    if let Some(v) = value("--interior")? {
+        let (block, record) = v.split_once(':').ok_or("--interior takes NAME.RMB:record")?;
+        let record = record.parse().map_err(|e| format!("--interior: {e}"))?;
+        out.place = Some(Place::Interior { block: block.to_owned(), record });
+        places += 1;
+    }
     if places > 1 {
-        return Err("give one of --block, --town, --place, --dungeon".into());
+        return Err("give one of --block, --town, --place, --dungeon, --interior".into());
     }
     if let Some(v) = value("--pose")? {
         let n: Vec<f32> = v
@@ -330,6 +337,9 @@ mod tests {
         assert_eq!(args("--snapshot a.png --frames 30").unwrap().frames, 30);
         assert!(args("--block A.RDB --dungeon A/B").is_err(), "one place at a time");
         assert!(args("--dungeon Daggerfall").is_err());
+        let i = args("--interior TVRNAS03.RMB:2").unwrap().place;
+        assert_eq!(i, Some(Place::Interior { block: "TVRNAS03.RMB".into(), record: 2 }));
+        assert!(args("--interior TVRNAS03.RMB").is_err());
         let p = args("--pose 1,2,3,90,0").unwrap().pose.unwrap();
         assert!((p.yaw - std::f32::consts::FRAC_PI_2).abs() < 1e-6 && p.eye == [1.0, 2.0, 3.0]);
     }

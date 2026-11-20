@@ -4,7 +4,7 @@
 use dfo_intent::Pose;
 use dfo_render::{BillboardBatch, Fog, Lighting, MeshData, MeshDraw, SceneData, TexKey};
 
-use crate::places::Loaded;
+use crate::places::{Kind, Loaded};
 
 /// A texture to upload: RGBA8, rows bottom-up (the JS's layout), with its emission map if it has one.
 pub struct TextureData {
@@ -163,8 +163,10 @@ pub fn demo() -> Loaded {
         textures,
         scene: SceneData { meshes, billboards },
         entry: DEMO_ENTRY,
-        dungeon: false,
+        kind: Kind::Exterior,
+        ambient: [0.45; 3],
         lights: vec![],
+        sky_base: None,
     }
 }
 

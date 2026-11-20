@@ -1,23 +1,23 @@
-//! A [`Place`] turned into what the renderer draws: an ARENA2 block, a town on its map pixel's ground, or a whole
-//! dungeon, laid out by dfo-scene and dfo-terrain. The camera's entry is where the JS puts the player (a dungeon's
-//! start marker, a town's spawn).
+//! A [`Place`] turned into what the renderer draws: an ARENA2 block, a town on its map pixel's ground, a whole
+//! dungeon or a building's interior, laid out by dfo-scene and dfo-terrain. The camera's entry is where the JS puts
+//! the player (a dungeon's start marker, a town's spawn, a room's door).
 
 use std::path::Path;
 
 use dfo_assets::maps::{longitude_latitude_to_map_pixel, MapsFile};
+use dfo_assets::sky::SkyFile;
 use dfo_assets::woods::WoodsFile;
 use dfo_intent::{Place, Pose};
+use dfo_render::lights::{dungeon_lighting, nearest_lights};
+use dfo_render::sky::{sky_frame_for_time, sky_index};
 use dfo_render::{Fog, Lighting, PointLight, SceneData, SkyPanorama, TexKey};
-use dfo_scene::build::{read_arena2, RDB_SIDE, RMB_SIDE};
+use dfo_scene::build::{read_arena2, RMB_SIDE};
 use dfo_scene::climate::{ground_archive, Season};
-use dfo_scene::rdb::Light;
 use dfo_scene::Built;
 use dfo_terrain::{build_grid, build_pixel, pixel_mesh, TERRAIN_SIZE};
 
 use crate::world::TextureData;
 
-/// The dungeon's ambient (dungeonLights.js DUNGEON_AMBIENT).
-const DUNGEON_AMBIENT: f32 = 0.12;
 /// The renderer's point-light slots (renderer.js MAX_POINT_LIGHTS).
 const MAX_POINT_LIGHTS: usize = dfo_render::renderer::MAX_POINT_LIGHTS;
 /// RMB ground tiles a block side (RMBLayout.RMBTilesPerBlock) and on a map pixel's side (WorldMapTileDim).
@@ -25,25 +25,46 @@ const TILES_PER_BLOCK: i32 = 16;
 const TILES_PER_PIXEL: i32 = 128;
 /// Metres round a town over which its levelled ground eases back to the sampled heights.
 const BLEND: f32 = 64.0;
+/// The calendar season the sky reads (Fall 0, Spring 1, Summer 2, Winter 3).
+// shortcut: always summer, as dfo-scene's climate swaps are; take the world's date when the seam carries one.
+const SUMMER: i32 = 2;
+
+/// Out under the sky, in a dungeon, or inside a building.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    Exterior,
+    Dungeon,
+    Interior,
+}
 
 /// One place, loaded.
 pub struct Loaded {
     pub textures: Vec<TextureData>,
     pub scene: SceneData,
     pub entry: Pose,
-    pub dungeon: bool,
-    /// A dungeon's point lights; the nearest are lit each turn.
-    pub lights: Vec<Light>,
+    pub kind: Kind,
+    /// dfo-scene's ambient for the place: a dungeon's, a room's, or daylight's.
+    pub ambient: [f32; 3],
+    /// A dungeon's or a room's point lights; the nearest are lit each turn.
+    pub lights: Vec<PointLight>,
+    /// The climate's sky base (MAPS), for the classic sky over an exterior.
+    pub sky_base: Option<i32>,
 }
 
 impl Loaded {
-    fn from_built(b: Built) -> Loaded {
+    fn from_built(b: Built, kind: Kind) -> Loaded {
         Loaded {
             textures: b.textures.into_iter().map(|t| TextureData::plain(t.key, t.width, t.height, t.rgba)).collect(),
             scene: b.scene,
             entry: Pose { eye: b.eye, yaw: b.yaw, pitch: b.pitch },
-            dungeon: b.place == dfo_scene::Place::Dungeon,
-            lights: b.lights,
+            kind,
+            ambient: b.ambient,
+            lights: b
+                .lights
+                .iter()
+                .map(|l| PointLight { pos: l.pos.map(|v| v as f32), range: l.range as f32, color: l.color })
+                .collect(),
+            sky_base: None,
         }
     }
 
@@ -52,58 +73,47 @@ impl Loaded {
         shift_scene(&mut self.scene, t);
         add(&mut self.entry.eye, t);
         for l in &mut self.lights {
-            for (p, d) in l.pos.iter_mut().zip(t) {
-                *p += d as f64;
-            }
+            add(&mut l.pos, t);
         }
     }
 
-    /// Take `other`'s meshes, flats, lights and the textures not held yet.
-    fn absorb(&mut self, other: Loaded) {
-        for t in other.textures {
-            if !self.textures.iter().any(|h| h.key == t.key) {
-                self.textures.push(t);
-            }
-        }
-        self.scene.meshes.extend(other.scene.meshes);
-        self.scene.billboards.extend(other.scene.billboards);
-        self.lights.extend(other.lights);
+    /// The renderer's clear inside (`Renderer::set_inside`): a dungeon and a room clear to black and draw no sky, as
+    /// the JS's CameraClearManager does.
+    pub fn inside(&self) -> Option<[f32; 3]> {
+        (self.kind != Kind::Exterior).then_some([0.0; 3])
     }
 
-    /// A dungeon clears to black, as the JS's interior does (CameraClearManager): no sky in its gaps.
-    pub fn sky(&self) -> Option<SkyPanorama> {
-        self.dungeon.then(|| SkyPanorama {
-            width: 1,
-            height: 1,
-            rgba: vec![0, 0, 0, 255],
-            clear_color: [0.0; 3],
-            fill_color: [0.0; 3],
-        })
-    }
-
-    /// The lights and fog seen from `eye`: in a dungeon its 16 nearest lights, as dungeon.js hands the nearest to
-    /// setPointLights.
+    /// The lights and fog seen from `eye`. A dungeon: dungeon.js's frame (its block lights round the eye, black fog).
+    /// A room: its own lamps' colours, the nearest 16. Outside: the day's sun.
     pub fn lighting(&self, eye: [f32; 3]) -> Lighting {
-        if !self.dungeon {
-            return exterior_lighting();
-        }
-        let eye = eye.map(|v| v as f64);
-        let d2 = |p: &[f64; 3]| (0..3).map(|i| (p[i] - eye[i]).powi(2)).sum::<f64>();
-        let mut near: Vec<&Light> = self.lights.iter().collect();
-        near.sort_by(|a, b| d2(&a.pos).total_cmp(&d2(&b.pos)));
-        let c = dfo_scene::build::DUNGEON_LIGHT_INTENSITY;
-        Lighting {
-            ambient: [DUNGEON_AMBIENT; 3],
-            points: near
-                .iter()
-                .take(MAX_POINT_LIGHTS)
-                .map(|l| PointLight { pos: l.pos.map(|v| v as f32), range: l.range as f32, color: [c; 3] })
-                .collect(),
-            // BB_FS uTint is the scene's ambient: a flat has no normal to take more.
-            flat_tint: [DUNGEON_AMBIENT; 3],
-            ..Lighting::default()
+        match self.kind {
+            Kind::Exterior => exterior_lighting(self.ambient),
+            // shortcut: no player torch yet; its light comes from the server's state of the player's hands.
+            Kind::Dungeon => dungeon_lighting(self.ambient, &self.lights, eye, &[]),
+            Kind::Interior => Lighting {
+                ambient: self.ambient,
+                points: nearest_lights(&self.lights, eye, MAX_POINT_LIGHTS, 0.0),
+                // BB_FS uTint is the scene's ambient: a flat has no normal to take more.
+                flat_tint: self.ambient,
+                ..Lighting::default()
+            },
         }
     }
+}
+
+/// The classic sky (SKY##.DAT) over climate `sky_base` at `minute` of the day: the day frame for the time, in fair
+/// weather. None at night.
+// shortcut: no night sky (NITE??I0.IMG with its stars) and no weather; the fallback sky draws at night.
+pub fn classic_sky(arena2: &Path, sky_base: i32, minute: u16) -> Option<SkyPanorama> {
+    let frame = sky_frame_for_time(minute as i32, 0)?;
+    let name = SkyFile::index_to_file_name(sky_index(sky_base, 0, SUMMER));
+    let bytes = read_arena2(arena2, &name).ok()?;
+    SkyPanorama::day(&SkyFile::load(&bytes, &name)?, frame)
+}
+
+/// The day frame `classic_sky` draws at `minute`, so a caller loads a new sky only when it changes.
+pub fn sky_frame(minute: u16) -> Option<i32> {
+    sky_frame_for_time(minute as i32, 0)
 }
 
 /// Add `t` to every mesh's placement and every flat's base. The models are affine, so a world move is their
@@ -127,14 +137,14 @@ fn add(v: &mut [f32; 3], t: [f32; 3]) {
     }
 }
 
-pub fn exterior_lighting() -> Lighting {
+pub fn exterior_lighting(ambient: [f32; 3]) -> Lighting {
     let d = [0.4f32, 0.8, -0.45];
     let l = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt();
     Lighting {
         light_dir: d.map(|v| v / l),
         sun_scale: 0.7,
-        ambient: [0.45; 3],
-        flat_tint: [0.45; 3],
+        ambient,
+        flat_tint: ambient,
         flat_sun: [0.45; 3],
         fog: Fog::Linear { start: 150.0, end: 400.0 },
         fog_color: [196.0 / 255.0, 205.0 / 255.0, 224.0 / 255.0],
@@ -146,16 +156,30 @@ pub fn exterior_lighting() -> Lighting {
 /// (`--town`).
 pub fn load(arena2: &Path, place: &Place, ground: bool) -> Result<Loaded, String> {
     match place {
-        Place::Block { name } => Ok(Loaded::from_built(dfo_scene::load_block(arena2, name)?)),
+        Place::Block { name } => {
+            let b = dfo_scene::load_block(arena2, name)?;
+            let kind = if b.place == dfo_scene::Place::Dungeon { Kind::Dungeon } else { Kind::Exterior };
+            Ok(Loaded::from_built(b, kind))
+        }
         Place::Exterior { region, location } => {
-            let town = Loaded::from_built(dfo_scene::load_town(arena2, region, location)?);
+            let [m, c, p] = maps_bytes(arena2)?;
+            let maps = MapsFile::new(&m, &c, &p).map_err(|e| e.0)?;
+            let loc = self::location(&maps, region, location)?;
+            let mut town = Loaded::from_built(dfo_scene::load_town(arena2, region, location)?, Kind::Exterior);
+            town.sky_base = Some(loc.climate.sky_base);
             if ground {
-                on_ground(arena2, region, location, town)
+                on_ground(arena2, &loc, town)
             } else {
                 Ok(town)
             }
         }
-        Place::Dungeon { region, location } => dungeon(arena2, region, location),
+        // The online world's size for the dungeon (dungeonLocationFor's online arm), as the game lays it.
+        Place::Dungeon { region, location } => {
+            Ok(Loaded::from_built(dfo_scene::load_dungeon(arena2, region, location, true)?, Kind::Dungeon))
+        }
+        Place::Interior { block, record } => {
+            Ok(Loaded::from_built(dfo_scene::load_interior(arena2, block, *record as usize)?, Kind::Interior))
+        }
     }
 }
 
@@ -170,42 +194,12 @@ fn maps_bytes(arena2: &Path) -> Result<[Vec<u8>; 3], String> {
     Ok([read_arena2(arena2, "MAPS.BSA")?, read_arena2(arena2, "CLIMATE.PAK")?, read_arena2(arena2, "POLITIC.PAK")?])
 }
 
-/// A whole dungeon (dungeonLayout.js layoutDungeon): every block of its MAPS list at (x, z) blocks from the first.
-// shortcut: each block goes through dfo-scene's one-block load, so every block keeps its exit door, takes the default
-// texture table (not the location's RandomDungeonTextures pick) and no overlapping doors are removed; take
-// dfo-scene's whole-dungeon load when it lands.
-fn dungeon(arena2: &Path, region: &str, name: &str) -> Result<Loaded, String> {
-    let [m, c, p] = maps_bytes(arena2)?;
-    let maps = MapsFile::new(&m, &c, &p).map_err(|e| e.0)?;
-    let loc = location(&maps, region, name)?;
-    let blocks = loc.dungeon.blocks.filter(|b| !b.is_empty()).ok_or_else(|| format!("{name} has no dungeon"))?;
-    let mut out: Option<Loaded> = None;
-    let mut entry = None;
-    for b in &blocks {
-        let mut one = Loaded::from_built(dfo_scene::load_block(arena2, &b.block_name)?);
-        one.shift([(b.x as f64 * RDB_SIDE) as f32, 0.0, (b.z as f64 * RDB_SIDE) as f32]);
-        if b.is_starting_block && entry.is_none() {
-            entry = Some(one.entry);
-        }
-        match &mut out {
-            Some(all) => all.absorb(one),
-            None => out = Some(one),
-        }
-    }
-    let mut all = out.expect("a non-empty list");
-    all.entry = entry.unwrap_or(all.entry);
-    Ok(all)
-}
-
 /// The town on its map pixel's ground: the pixel's terrain, the town centred on it as DFU's terrain helper places a
 /// location, both lifted so the town stands on the ground's height under it.
 // shortcut: the ground under the town is levelled flat and eased back to the sampled heights over BLEND metres round
 // it, not DFU's BlendLocationTerrain; no roads and no nature flats. Take dfo-terrain's location flattening when it
 // lands.
-fn on_ground(arena2: &Path, region: &str, name: &str, mut town: Loaded) -> Result<Loaded, String> {
-    let [m, c, p] = maps_bytes(arena2)?;
-    let maps = MapsFile::new(&m, &c, &p).map_err(|e| e.0)?;
-    let loc = location(&maps, region, name)?;
+fn on_ground(arena2: &Path, loc: &dfo_assets::maps::Location, mut town: Loaded) -> Result<Loaded, String> {
     let (px, py) =
         longitude_latitude_to_map_pixel(loc.map_table_data.longitude as i32, loc.map_table_data.latitude as i32);
     let woods_bytes = read_arena2(arena2, "WOODS.WLD")?;
@@ -294,30 +288,40 @@ mod tests {
     }
 
     #[test]
-    fn a_dungeon_lays_every_block_out_from_maps() {
+    fn a_dungeon_is_dfo_scenes_whole_dungeon_lit_by_its_rules() {
         let Some(a) = arena2() else { return };
-        let one = load(&a, &Place::Block { name: "N0000000.RDB".into() }, false).unwrap();
         let place = Place::Dungeon { region: "Daggerfall".into(), location: "Privateer's Hold".into() };
         let d = load(&a, &place, false).unwrap();
-        assert!(d.dungeon && d.scene.meshes.len() > one.scene.meshes.len());
-        // The blocks spread over more than one block's side.
-        let xs: Vec<f32> = d.scene.meshes.iter().map(|m| m.model[12]).collect();
-        let span = xs.iter().cloned().fold(f32::MIN, f32::max) - xs.iter().cloned().fold(f32::MAX, f32::min);
-        assert!(span > RDB_SIDE as f32, "span {span}");
-        let mut keys: Vec<_> = d.textures.iter().map(|t| t.key).collect();
-        keys.sort_by_key(|k| (k.archive, k.record, k.frame));
-        keys.dedup();
-        assert_eq!(keys.len(), d.textures.len(), "each texture once");
-        assert!(d.lighting(d.entry.eye).points.len() <= MAX_POINT_LIGHTS);
-        // The entry is the starting block's marker, inside that block's square.
-        let [m, c, p] = maps_bytes(&a).unwrap();
-        let maps = MapsFile::new(&m, &c, &p).unwrap();
-        let blocks = location(&maps, "Daggerfall", "Privateer's Hold").unwrap().dungeon.blocks.unwrap();
-        let start = blocks.iter().find(|b| b.is_starting_block).unwrap();
-        let side = RDB_SIDE as f32;
-        let (x0, z0) = (start.x as f32 * side, start.z as f32 * side);
-        let [ex, _, ez] = d.entry.eye;
-        assert!((x0..x0 + side).contains(&ex) && (z0..z0 + side).contains(&ez), "{:?} vs block {start:?}", d.entry);
+        let built = dfo_scene::load_dungeon(&a, "Daggerfall", "Privateer's Hold", true).unwrap();
+        assert_eq!((d.kind, d.entry.eye, d.scene.meshes.len()), (Kind::Dungeon, built.eye, built.scene.meshes.len()));
+        assert_eq!(d.inside(), Some([0.0; 3]), "no sky in a dungeon");
+        let l = d.lighting(d.entry.eye);
+        assert_eq!(l.ambient, built.ambient);
+        assert!(matches!(l.fog, Fog::Exp { .. }) && !l.points.is_empty() && l.points.len() <= MAX_POINT_LIGHTS);
+    }
+
+    #[test]
+    fn a_room_is_lit_by_its_own_lamps() {
+        let Some(a) = arena2() else { return };
+        let room = load(&a, &Place::Interior { block: "TVRNAS03.RMB".into(), record: 0 }, false).unwrap();
+        let built = dfo_scene::load_interior(&a, "TVRNAS03.RMB", 0).unwrap();
+        assert_eq!(room.kind, Kind::Interior);
+        assert!(room.inside().is_some());
+        let l = room.lighting(room.entry.eye);
+        assert_eq!(l.ambient, built.ambient);
+        assert_eq!(l.points.len(), built.lights.len().min(MAX_POINT_LIGHTS));
+        assert!(l.points.iter().all(|p| built.lights.iter().any(|b| b.color == p.color)), "the lamps' own colours");
+    }
+
+    #[test]
+    fn a_town_has_its_climates_sky_by_day_only() {
+        let Some(a) = arena2() else { return };
+        let town = load(&a, &Place::Exterior { region: "Daggerfall".into(), location: "Arkbridge".into() }, false);
+        let base = town.unwrap().sky_base.expect("a town's climate has a sky");
+        let noon = classic_sky(&a, base, 720).expect("a day sky at noon");
+        assert_eq!(noon.width, 1024);
+        assert!(classic_sky(&a, base, 0).is_none(), "no classic night sky yet");
+        assert_ne!(sky_frame(720), sky_frame(9 * 60));
     }
 
     #[test]
