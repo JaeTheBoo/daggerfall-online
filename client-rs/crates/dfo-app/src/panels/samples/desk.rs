@@ -103,6 +103,66 @@ pub fn fill(f: &mut Feed) {
     };
     f.potion = Some((potion, ["Potion of Healing", "Potion of Stamina", "Orc Strength"].map(String::from).to_vec()));
     f.teleport = Some("Daggerfall".into());
+    cards(f);
+}
+
+/// The panesc mounts' own rows (dfo-ui-panes examples/panes/plus2.rs).
+fn cards(f: &mut Feed) {
+    use dfo_ui_panes::cards::guild_ranks::RanksView;
+    use dfo_ui_panes::cards::skin::{SkinSet, SkinSets, SkinWorn};
+    use dfo_ui_panes::cards::tutorials::{Page, TutorialsView};
+    let held = |r: &[usize]| r.to_vec();
+    let powers = [
+        ("invite", held(&[1])),
+        ("remove", held(&[1])),
+        ("promote", held(&[1])),
+        ("deposit", held(&[1, 2, 3])),
+        ("withdraw", held(&[])),
+        ("vaultGrant", held(&[])),
+        ("shop", held(&[])),
+        ("logo", held(&[])),
+        ("hallEntry", held(&[1])),
+        ("decorate", held(&[1])),
+        ("notes", held(&[1])),
+    ];
+    f.ranks = Some(RanksView {
+        id: "g0123456789".into(),
+        names: ["Guildmaster", "Officer", "Member", "Recruit"].map(String::from).to_vec(),
+        counts: vec![1, 0, 0, 1],
+        powers: powers.into_iter().map(|(p, r)| (p.to_string(), r)).collect(),
+        master: true,
+        busy: false,
+    });
+    // The sets' pictures are the vendored mods' PNGs, which the app does not load yet: the card draws them blank.
+    let set = |index: usize, name: &str| SkinSet { index, name: name.into(), art: None };
+    let riders = ["Light Fighter (female)", "Medium Fighter (male)", "Medium Fighter (female)", "Heavy Fighter (male)"];
+    let sets = SkinSets {
+        foot: vec![set(0, "Light Fighter (female)")],
+        horse: riders.iter().enumerate().map(|(i, n)| set(i, n)).collect(),
+        layered: vec![set(1, "Female"), set(2, "Male")],
+    };
+    f.skin_card = Some((sets, SkinWorn { on: true, layered: 3, ..SkinWorn::default() }));
+    let rows = [
+        ("welcome", "basics", "Welcome to DFO"),
+        ("movement", "basics", "Moving Around"),
+        ("interacting", "basics", "Using Things"),
+        ("hud", "basics", "The Bars and the Compass"),
+        ("combat", "combat", "Fighting"),
+        ("spellbook", "combat", "Casting Spells"),
+    ];
+    let mut pages: Vec<Page> = rows
+        .iter()
+        .map(|(id, g, t)| Page { id: id.to_string(), group: g.to_string(), title: t.to_string(), ..Page::default() })
+        .collect();
+    pages[0].trigger = "Part of the welcome tour.".into();
+    pages[0].body = vec!["Your story begins with the Emperor's sealed orders, your commission.".into()];
+    f.tutorials = Some(TutorialsView {
+        pages,
+        groups: vec![("basics".into(), "Getting Started".into()), ("combat".into(), "Combat & Magic".into())],
+        seen: Default::default(),
+        popups_on: true,
+    });
+    f.home_door = Some(crate::panels::cards::HomeDoor { map_id: 7, building: 42, giving: None, answer: None });
 }
 
 /// The item maker's JS mount: an empty pack and 1500 gold.

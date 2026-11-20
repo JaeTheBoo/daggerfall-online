@@ -194,6 +194,14 @@ pub struct Feed {
     pub potion: Option<(dfo_ui_panes::classic::potion::PotionView, Vec<String>)>,
     /// The teleport popup's destination.
     pub teleport: Option<String>,
+    /// The guild's ranks and powers as the reader's rank sees them.
+    pub ranks: Option<dfo_ui_panes::cards::guild_ranks::RanksView>,
+    /// The Skins card: the sets on offer and what is worn.
+    pub skin_card: Option<(dfo_ui_panes::cards::skin::SkinSets, dfo_ui_panes::cards::skin::SkinWorn)>,
+    /// The tutorials book: its pages, groups, the pages read and the popups switch.
+    pub tutorials: Option<dfo_ui_panes::cards::tutorials::TutorialsView>,
+    /// A house door's hand-over.
+    pub home_door: Option<super::cards::HomeDoor>,
 }
 
 /// The wild zone map: the mask, its ink, the places named on it, the legend's switches and its words.

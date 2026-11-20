@@ -101,6 +101,11 @@ impl EnhArt {
         Kit::new(dress, Some(KitArt { frame: self.frame }))
     }
 
+    /// Draw a sheet built by another window crate in the skin's kit and faces.
+    pub fn paint<R: Clone>(&self, q: &mut Quads, dress: Dress, s: &Sheet<R>) {
+        s.draw(&self.kit(dress), self.fonts(dress), q);
+    }
+
     /// The pad's cursor: the Plus gauntlet (any skin: the pad has no other pointer to show).
     pub fn draw_cursor(&self, q: &mut Quads, dress: Dress, (x, y): (f64, f64), pressed: bool) {
         if let Some(g) = self.gauntlet {
