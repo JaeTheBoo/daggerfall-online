@@ -263,5 +263,75 @@ Pictures, meshes, bodies, animation, glows, sounds and asset installs. A crate t
 - `src/net/wild/wildInsureSlot.js`: a setter for the book's slot.
 - `src/systems/courtRulesDoor.js`: a listener door.
 
-<!-- PORT LISTS -->
+## WIRING, found while porting
+
+- `src/systems/staleChunk.js`: the web build's chunk-reload guard; a native client loads no chunks.
+- `src/systems/proofTold.js`: a registry of told proofs (identity state).
+- `src/systems/coinOrigin.js`: a registry of coin origins; coinMarked is dfo-society.
+- `src/systems/serviceAsk.js`: async asks; lineBox and paidOf are dfo-sysb `sw::skill_acts`.
+- `src/systems/characterId.js`: id mint and adopt (storage); the prefixes are dfo-realm `save::slots`.
+- `src/net/npcRollTracker.js`: the Roll's session (async io, retries, store writes); its law is dfo-netrest.
+- `src/net/playClock.js`: a timer.
+- `src/net/privateServer.js`: URL parameters and fetches.
+- `src/player/walkMode.js`: a stored flag and its key binding.
+
+## SERVER-ONLY (no client importer; the server referees)
+
+- `src/net/overworldLaw.js`: the cell ledger. The client's three checks are dfo-net `relay::laws`.
+- `src/net/eliteGates/egHerald.js`: the relay hub's Discord posts.
+- `src/net/realm/mendLaw.js`, `src/net/realm/deathToll.js`, `src/net/pageBuild.js`.
+
+## DONE (ported here, proved against the JS)
+
+Each module's doc names its file. Each part is `conformance/rulesf/<part>.mjs`, each test `tests/<part>.rs`.
+
+- characters: `enemy::enemy_entity`, `enemy::enemy_casting`.
+- combat: `pvp_potions`, `pvp_guard`, `pvp_armour_casting`, `pvp_evade`.
+- net: `watch_receipt`, `maul_proof`, `gs_wear`, `gs_trip_law`, `legal_law`, `gs_bash_law`, `gs_place_uses`,
+  `private_interior`, `sea::sea_prize_law`.
+- player: `interaction_mode`, `social_pick`, `move_scanner`.
+- systems: `arcane_paths`, `searchables`, `immersive_travel`, `wear_law`, `racial_live`, `boss_traits`,
+  `custom_class` (with specialAdvantages.js's window gates), `crime_guilds`, `passive_specials`, `infection`,
+  `ally_cast`, `level_up_act`, `herb_act`, `mine_act`.
+- systems folders: `spell::spell_effects`, `faction::province_factions`, `questlines::ql_law`,
+  `town::town_population`, `survival::difficulty`, `online::realm_unsaved_notice`, `travel::travel_threat`,
+  `map::map_directory`, `revenant::errand_served`, `elite_gates::eg_find` (with weirKey.js).
+
+## NOT REACHED
+
+- `src/systems/wearLaw.js` layWorn's equip act: the host makes the moves `lay_worn_moves` answers.
+- `src/systems/searchables.js` searchMinters and mintSearchFind: the loot minters; the host hands `mint` in.
+- `src/systems/arcanePaths.js` words in other tongues: English only (the text layer has the rest).
+- `src/systems/levelUpAct.js` realmLevelAtLoad: it needs realmCustoms.js crossLeveling, not ported.
+- `src/systems/infection.js` deployInfection, setRacialCurseDeployer, setInfectionHost, runInfections: host wiring.
+- `src/systems/customClass.js` tickDaggerTrails: drawing.
+- `src/systems/questlines/qlActions.js` QL_PLACE_ROWS: ported, but dfo-quest's tables do not lay it yet.
+- The host setters of bossTraits, crimeGuilds and passiveSpecials: wiring; the caller hands each value in.
+
+## CLIENT-DECIDES (the page decides; the server should own these)
+
+Line numbers are of the JS function's `export` line.
+
+- `src/characters/enemy/enemyEntity.js:102` and `:160`: a page-hosted foe's level and health roll.
+- `src/characters/enemy/enemyCasting.js:280`: a page-hosted foe's cast, its cost and where it lands.
+- `src/net/gsBashLaw.js:51`: with no seat on the door, the page rolls the lock and the crime notice.
+- `src/systems/searchables.js:144` rollSearchOutcome, `:170` pickSearchUndead, `:178` pickRosterFoe and `:219`
+  rollSearchLoot: offline, the page rolls a search's outcome, its foe and its find.
+- `src/systems/immersiveTravel.js:229` carriageTripCost and `:310` seafarerTripCost: the page prices the fare.
+- `src/systems/bossTraits.js:210` bossStrike and `:234` bossTake: the pages decide resistances, thorns, curb, ward.
+- `src/systems/bossTraits.js:263` bossWrathDue, `:274` bossTraitsTick: the owner's page times the wrath.
+- `src/systems/bossTraits.js:387` eliteTraits: with no seed, the owner's page picks the elite's trait.
+- `src/systems/crimeGuilds.js:83` and `:160`: the page counts thefts and murders and starts the initiation quest.
+- `src/systems/passiveSpecials.js:114`: the page applies career regeneration, sun and holy burns, magery penalty.
+- `src/systems/customClass.js:113` and `:324`: the page checks an imported class and builds its career.
+- `src/systems/levelUpAct.js:126` and `:155`: the page splices the Oghma book from its own pack.
+- `src/systems/allyCast.js:170`: the receiver decides which effects of a cast land.
+- `src/systems/infection.js:433`: the cemetery pick uses the page's die.
+- `src/systems/herbAct.js`, `src/systems/mineAct.js`: the page rolls the glint, spot and window dice.
+- `src/systems/town/townPopulation.js:150` and `:176`: the street's walkers (sight only).
+
+## DEAD?
+
+- `src/systems/questlines/qlFamilies.js` LIST_GROUP_FAMILY and UNLISTED_FAMILY: only tools/ read them.
+- `src/systems/customClass.js` REP_BAR_MIDDLE: exported, read by no other module.
 
