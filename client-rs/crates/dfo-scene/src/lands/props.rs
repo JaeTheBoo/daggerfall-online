@@ -508,6 +508,9 @@ pub struct Body {
 /// z' = -s x + c z); none for the reeds and the vines.
 pub fn land_prop_bodies(props: &[f32], i: usize) -> Vec<Body> {
     let p = |k: usize| props[i + k] as f64;
+    if !(p(5) >= 0.0 && p(6) >= 0.0) {
+        return Vec::new(); // a negative or NaN kind or variant is no landmark
+    }
     let Some(m) = land_measures(p(5) as usize, p(6) as u32) else { return Vec::new() };
     let (s, c, sn) = (p(4), cos(p(3)), sin(p(3)));
     m.parts

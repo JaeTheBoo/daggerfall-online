@@ -207,6 +207,9 @@ pub fn skyrim_flora_mesh(
             place(&mut mb, x, y + h.h * if h.tree { 0.72 } else { 0.88 }, z, h.h);
         }
         for f in land_props.chunks_exact(LAND_PROP_FLOATS) {
+            if !(f[5] >= 0.0 && f[6] >= 0.0) {
+                continue; // a negative or NaN kind or variant is no landmark
+            }
             let kind = f[5] as usize;
             if LAND_KINDS.get(kind).is_none_or(|k| *k != "spire" && *k != "grove") {
                 continue;

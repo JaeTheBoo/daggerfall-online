@@ -389,7 +389,7 @@ pub fn graht_foot_mask(trees: &[f32], tiles: usize, tile_m: f64) -> Option<Vec<u
     let top = tiles as i64 - 1;
     for t in trees.chunks_exact(GRAHT_TREE_FLOATS) {
         let (mx, mz, s) = (t[0] as f64, t[2] as f64, t[4] as f64);
-        let m = &measures[t[5] as usize];
+        let Some(m) = measures.get(t[5] as usize) else { continue };
         let foot = m.foot * s + tile_m * 0.5;
         let core = (m.ground + FLOOR_CLEAR) * s + tile_m * 0.5;
         let rt = (foot / tile_m).ceil() as i64;
@@ -415,7 +415,7 @@ pub fn graht_foot_mask(trees: &[f32], tiles: usize, tile_m: f64) -> Option<Vec<u
 pub fn graht_bodies(trees: &[f32], i: usize) -> Vec<Body> {
     let t = |k: usize| trees[i + k] as f64;
     let (x, y, z, yaw, s) = (t(0), t(1), t(2), t(3), t(4));
-    let m = &graht_measures()[t(5) as usize];
+    let Some(m) = graht_measures().get(t(5) as usize) else { return Vec::new() };
     let mut out = vec![Body { c: [x, y, z], r: m.trunk * s, h: (m.crown_from + 4.0) * s }];
     let (c, sn) = (cos(yaw), sin(yaw));
     for [bx, bz, bh] in &m.fin_bodies {

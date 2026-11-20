@@ -82,9 +82,11 @@ pub struct Dress {
     pub stone: Option<Material>,
 }
 
-/// '#rrggbb' as [r, g, b], 0..255 (the JS's parseInt: a bad string reads as black).
+/// '#rrggbb' as [r, g, b], 0..255: the JS's parseInt, its leading hex digits (none reads as black).
 pub fn hex_rgb(h: &str) -> [f64; 3] {
-    let v = u32::from_str_radix(h.trim_start_matches('#'), 16).unwrap_or(0);
+    let s = h.replacen('#', "", 1);
+    let digits: String = s.chars().take_while(|c| c.is_ascii_hexdigit()).take(8).collect();
+    let v = u32::from_str_radix(&digits, 16).unwrap_or(0);
     [((v >> 16) & 255) as f64, ((v >> 8) & 255) as f64, (v & 255) as f64]
 }
 
@@ -191,7 +193,7 @@ pub fn compile_dress(dress: &Dress) -> [Option<Compiled>; 5] {
             let at = ramp_at(&stops, i as f64 / RAMP_STEPS as f64);
             lum[i] = (if i > 0 { lum[i - 1] } else { 0.0 }).max(lum_of(at[0], at[1], at[2]));
         }
-        let fleck = m.fleck.as_ref().filter(|f| f.share > 0.0).map(|f| Fleck {
+        let fleck = m.fleck.as_ref().filter(|f| f.share > 0.0 && !f.colors.is_empty()).map(|f| Fleck {
             colors: f.colors.clone(),
             share: f.share,
             salt: c as i32 * 131 + 7,

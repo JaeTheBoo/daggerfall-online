@@ -19,7 +19,7 @@ pub const WOD_TERRAIN_SIZE_MULTI: f32 = WOD_TERRAIN_PIXEL_SIZE / WOD_TERRAIN_SIZ
 pub const WOD_TERRAIN_HEIGHT_MAX: f32 = (1539.0f64 * 1.25) as f32;
 /// The folder Awake loads before any region event.
 pub const WOD_AWAKE_REGION: i32 = 17;
-/// "Ocean Region Detected! Unsupported!"
+/// The ocean region the mod refuses to load.
 pub const WOD_REFUSED_REGION: i32 = 31;
 /// The regions whose low tiles (worldHeight <= 2) are sea, asked of the pixel's own region.
 pub const WOD_OCEAN_REGIONS: [i32; 5] = [31, 3, 29, 28, 30];
@@ -181,10 +181,10 @@ fn consider<'p>(st: &mut State<'p>, s: &LocationSession, env: &PickEnv<'_, 'p>, 
     }
     let Some(prefab) = (env.get_prefab)(&s.prefab[i]) else { return };
     // the C# pairs terrainX with the prefab's HEIGHT here, the transpose of the rect below
-    if tx + prefab.height > 128 || ty + prefab.width > 128 {
+    if tx.saturating_add(prefab.height) > 128 || ty.saturating_add(prefab.width) > 128 {
         return;
     }
-    if tx + prefab.height > 127 || ty + prefab.width > 127 {
+    if tx.saturating_add(prefab.height) > 127 || ty.saturating_add(prefab.width) > 127 {
         return;
     }
     let rect = Rect { x: tx, y: ty, width: prefab.width, height: prefab.height };
@@ -283,7 +283,8 @@ pub fn flatten_for_location(samples: &mut [f32], rect: Rect, dim: usize) -> f32 
     let mut tmp = 0f32;
     for x in rect.x..=rect.x + rect.width {
         for y in rect.y..=rect.y + rect.height {
-            tmp += samples[x as usize * dim + y as usize];
+            // past the samples the JS reads undefined: the mean goes NaN, never a panic
+            tmp += samples.get(x as usize * dim + y as usize).copied().unwrap_or(f32::NAN);
             count += 1;
         }
     }
