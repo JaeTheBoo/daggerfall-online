@@ -10,6 +10,8 @@ const law = await import(src('ui/settings/settingsLaw.js'));
 const copy = await import(src('ui/settings/settingsCopy.js'));
 const { DEFAULTS } = await import(src('systems/settings/settings.js'));
 const { FEATURES, resolveControl } = await import(src('systems/features.js'));
+// The land view row's lane registers its tiers when its module loads (registerFeatureLane).
+await import(src('world/landView.js'));
 
 // One DFU setting: its widget, its stored default and the law that words and steps it.
 function setting(key, label, help) {

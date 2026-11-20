@@ -242,6 +242,7 @@ impl Store {
         let Some(next) = step_value(l, self.raw(l), dir, coarse) else { return false };
         self.set(&l.key, next);
         self.save();
+        crate::land_view::follow_step(self, item);
         true
     }
 }

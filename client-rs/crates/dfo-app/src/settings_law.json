@@ -178,9 +178,25 @@
   "key": "pref:landViewDistance",
   "label": "Land view distance",
   "help": "How far the land around you is drawn, in map squares: up to 6 with the enhanced outdoors, and up to 4 on the classic UI or with the outdoors off.",
-  "kind": "blocked",
+  "kind": "enum",
   "default": "5",
-  "blocked": "This setting is not in this client yet."
+  "encode": "token",
+  "values": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6"
+  ],
+  "words": [
+   "1",
+   "2",
+   "Classic (3)",
+   "4",
+   "5",
+   "Furthest (6)"
+  ]
  },
  {
   "item": "Experimental/TerrainDistance",
