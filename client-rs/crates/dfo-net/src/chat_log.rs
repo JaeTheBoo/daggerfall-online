@@ -466,14 +466,7 @@ pub fn in_earshot(listener: Option<[f64; 3]>, speaker: Option<[f64; 3]>, range: 
 /// host can place (`near`: each peer's id and feet) within earshot of `here`. A speaker nobody can place is not near.
 pub fn local_line_heard(line: &Value, near: &[(String, [f64; 3])], here: Option<[f64; 3]>, range: f64) -> bool {
     // `line?.mine`, truthy as the JS reads it
-    let mine = match line.get("mine") {
-        None | Some(Value::Null) => false,
-        Some(Value::Bool(b)) => *b,
-        Some(Value::Number(n)) => n.as_f64().is_some_and(|n| n != 0.0),
-        Some(Value::String(s)) => !s.is_empty(),
-        Some(_) => true,
-    };
-    if mine {
+    if line.get("mine").is_some_and(crate::js::truthy) {
         return true;
     }
     let id = line.get("id");

@@ -158,3 +158,40 @@ fn the_letters_tab_reads_the_box_as_the_js_draws_it() {
         assert_eq!(json!(v.max()), s["max"]);
     }
 }
+
+/// A haul card as the fixture writes it.
+fn haul_json(e: &dfo_ui_social::pickup::PickupEntry) -> Value {
+    use dfo_ui_social::pickup::HaulTone;
+    let h = e.haul.as_ref().expect("a haul card");
+    let tone = match h.tone {
+        HaulTone::Stores => "stores",
+        HaulTone::Silver => "silver",
+        HaulTone::Treasury => "treasury",
+        HaulTone::Lode => "lode",
+        HaulTone::Note => "note",
+    };
+    let words = if h.tone == HaulTone::Note {
+        json!({"note": h.note})
+    } else {
+        let row = h.row.as_ref().map(|(t, f, e)| json!({"text": t, "fill": f, "end": e}));
+        json!({"head": h.head, "plus": h.plus, "name": h.name, "sub": h.sub, "tag": h.tag, "end": h.end, "row": row,
+            "lode": null})
+    };
+    json!({"key": e.key, "count": e.count, "tone": tone, "hold": e.hold, "words": words})
+}
+
+#[test]
+fn the_silver_cards_say_the_source_and_the_balance_as_the_js_does() {
+    use dfo_net::haul_cards::{claim_hauls, find_haul};
+    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance/fixtures/net6/hauls/hauls.json");
+    let f: Value = serde_json::from_str(&std::fs::read_to_string(&p).expect("run node conformance/run-all.mjs net6"))
+        .expect("JSON");
+    for c in f["claims"].as_array().unwrap() {
+        let got: Vec<Value> = claim_hauls(&c["data"], c["kind"].as_str().unwrap()).iter().map(haul_json).collect();
+        assert_eq!(norm(&Value::Array(got)), norm(&c["cards"]), "{c}");
+    }
+    for c in f["finds"].as_array().unwrap() {
+        let got: Vec<Value> = find_haul(&c["found"], c["kind"].as_str().unwrap()).iter().map(haul_json).collect();
+        assert_eq!(norm(&Value::Array(got)), norm(&c["cards"]), "{c}");
+    }
+}
