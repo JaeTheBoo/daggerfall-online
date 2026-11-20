@@ -3,15 +3,17 @@
 //! the player (a dungeon's start marker, a town's spawn, a room's door).
 
 use std::path::Path;
+use std::sync::OnceLock;
 
+use dfo_assets::blocks::BlocksFile;
 use dfo_assets::maps::{longitude_latitude_to_map_pixel, world_climate_settings, Location, MapsFile};
 use dfo_assets::sky::SkyFile;
 use dfo_intent::{world_pixel_key, Place, Pose};
 use dfo_render::lights::{dungeon_lighting, nearest_lights, player_torch_light, TORCH_OFFSET};
-use dfo_render::sky::{sky_frame_for_time, sky_index};
 use dfo_render::{Fog, Lighting, PointLight, SceneData, SkyPanorama};
-use dfo_scene::build::{load_site, read_arena2, EYE_HEIGHT};
+use dfo_scene::build::{all_locations, lay_grid, load_site, read_arena2, EYE_HEIGHT};
 use dfo_scene::dungeon::{online_size, DungeonSite};
+use dfo_scene::places::{place_at, PlacesBake, Stand, Templates};
 use dfo_scene::Built;
 use dfo_terrain::{in_bay, TERRAIN_SIZE};
 
@@ -22,9 +24,6 @@ use crate::world::TextureData;
 const MAX_POINT_LIGHTS: usize = dfo_render::renderer::MAX_POINT_LIGHTS;
 /// dfo-scene's daylight ambient for a town (build.rs DAYLIGHT_AMBIENT), for bare ground past the Bay.
 const DAYLIGHT_AMBIENT: f32 = 0.45;
-/// The calendar season the sky reads (Fall 0, Spring 1, Summer 2, Winter 3).
-// shortcut: always summer, as dfo-scene's climate swaps are; take the world's date when the seam carries one.
-const SUMMER: i32 = 2;
 
 /// Out under the sky, in a dungeon, or inside a building.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -104,19 +103,12 @@ impl Loaded {
     }
 }
 
-/// The classic sky (SKY##.DAT) over climate `sky_base` at `minute` of the day: the day frame for the time, in fair
-/// weather. None at night.
-// shortcut: no night sky (NITE??I0.IMG with its stars) and no weather; the fallback sky draws at night.
-pub fn classic_sky(arena2: &Path, sky_base: i32, minute: u16) -> Option<SkyPanorama> {
-    let frame = sky_frame_for_time(minute as i32, 0)?;
-    let name = SkyFile::index_to_file_name(sky_index(sky_base, 0, SUMMER));
+/// The classic sky SKY`index`.DAT's day `frame` (outdoor.rs `sky_pick` picks both).
+// shortcut: no night sky (NITE??I0.IMG with its stars); the fallback sky draws at night.
+pub fn classic_sky(arena2: &Path, index: i32, frame: i32) -> Option<SkyPanorama> {
+    let name = SkyFile::index_to_file_name(index);
     let bytes = read_arena2(arena2, &name).ok()?;
     SkyPanorama::day(&SkyFile::load(&bytes, &name)?, frame)
-}
-
-/// The day frame `classic_sky` draws at `minute`, so a caller loads a new sky only when it changes.
-pub fn sky_frame(minute: u16) -> Option<i32> {
-    sky_frame_for_time(minute as i32, 0)
 }
 
 /// Add `t` to every mesh's placement and every flat's base. The models are affine, so a world move is their
@@ -177,7 +169,8 @@ pub fn load(arena2: &Path, place: &Place, ground: bool) -> Result<Loaded, String
 }
 
 /// The Bay's own location for a place of the world: the MAPS.BSA row on its pixel (a dungeon's own kind first, else
-/// the first, as the game's location index keeps one a pixel). None past the Bay or on a pixel with no row.
+/// the last, as the game's location index keeps the last row it sets on a pixel). None past the Bay or on a pixel with
+/// no row.
 fn bay_row(arena2: &Path, place: &Place) -> Result<Option<Location>, String> {
     let (Place::Exterior { region, location, .. } | Place::Dungeon { region, location, .. }) = place else {
         return Ok(None);
@@ -196,7 +189,7 @@ fn bay_row(arena2: &Path, place: &Place) -> Result<Option<Location>, String> {
         Place::Dungeon { kind, .. } => Some(*kind as u32),
         _ => None,
     };
-    let mut first = None;
+    let (mut last, mut last_kind) = (None, None);
     for r in 0..maps.region_count() {
         let Ok(reg) = maps.region(r) else { continue };
         for (l, e) in reg.map_table.iter().enumerate() {
@@ -204,13 +197,13 @@ fn bay_row(arena2: &Path, place: &Place) -> Result<Option<Location>, String> {
             if world_pixel_key(x, y) != key {
                 continue;
             }
-            if kind.is_none_or(|k| k == e.location_type) {
-                return maps.location_in(&reg, r, l).map(Some).map_err(|e| e.0);
+            if kind.is_some_and(|k| k == e.location_type) {
+                last_kind = Some((r, l));
             }
-            first = first.or(Some((r, l)));
+            last = Some((r, l));
         }
     }
-    let Some((r, l)) = first else { return Ok(None) };
+    let Some((r, l)) = last_kind.or(last) else { return Ok(None) };
     maps.location_in(&maps.region(r).map_err(|e| e.0)?, r, l).map(Some).map_err(|e| e.0)
 }
 
@@ -222,9 +215,8 @@ fn load_bay(arena2: &Path, loc: &Location, place: &Place, ground: bool) -> Resul
         let built = load_site(arena2, &site, online_size(&site, false))?;
         return Ok(Loaded::from_built(built, Kind::Dungeon));
     }
-    // shortcut: dfo-scene lays a town by its names, so a second town of the same name in its region lays the first;
-    // pass the row once dfo-scene takes a Location.
-    let mut town = Loaded::from_built(dfo_scene::load_town(arena2, &loc.region_name, &loc.name)?, Kind::Exterior);
+    let built = dfo_scene::build::load_town_row(arena2, loc.region_index, loc.location_index)?;
+    let mut town = Loaded::from_built(built, Kind::Exterior);
     town.sky_base = Some(loc.climate.sky_base);
     if ground {
         match Ground::new(arena2, loc, &mut town) {
@@ -235,10 +227,11 @@ fn load_bay(arena2: &Path, loc: &Location, place: &Place, ground: bool) -> Resul
     Ok(town)
 }
 
-/// A pixel the game's rows leave empty: an exterior is its bare ground, anywhere; a dungeon past the Bay is the lair of
-/// its kind on the pixel's lair cell (lairs stand past the Bay only, tamrielPlacesHost.js lairAt).
-// shortcut: a capital's, an Arena place's or the countryside's town and dungeon past the Bay are not laid out here
-// (tamrielPlacesHost.js); only the lairs and the bare ground are. Add them when dfo-scene ports those builders.
+/// A pixel the game's rows leave empty: an exterior is the town the world host stands past the Bay (a capital's slice,
+/// an Arena place, the countryside's) on its ground, else its bare ground; a dungeon past the Bay is the lair of its
+/// kind on the pixel's lair cell (lairs stand past the Bay only, tamrielPlacesHost.js lairAt).
+// shortcut: the dungeons of the capitals, Arena places and countryside are not laid out; add them when dfo-scene
+// builds them.
 fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool) -> Result<Loaded, String> {
     if matches!(place, Place::Dungeon { .. }) && in_bay(px, py) {
         return Err(format!("no dungeon on the Bay's pixel ({px}, {py})"));
@@ -247,6 +240,17 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
     if let Place::Dungeon { kind, .. } = place {
         let built = dfo_scene::build::load_lair(arena2, px, py, *kind as u32, g.climate()?)?;
         return Ok(Loaded::from_built(built, Kind::Dungeon));
+    }
+    if let Some((built, loc)) = town_past_the_bay(arena2, px, py)? {
+        let mut town = Loaded::from_built(built, Kind::Exterior);
+        town.sky_base = Some(loc.climate.sky_base);
+        if ground {
+            match Ground::stamped(arena2, (px, py), &loc, &mut town) {
+                Ok(g) => stand_on(&mut town, g),
+                Err(e) => eprintln!("dfo-app: the town at ({px}, {py}) stands alone, with no ground ({e})"),
+            }
+        }
+        return Ok(town);
     }
     if !ground {
         return Err("a pixel with no town has no blocks to stand alone: give its ground".into());
@@ -267,6 +271,39 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
         Some(_) => Ok(out),
         None => Err(format!("the ground at ({px}, {py}) did not build")),
     }
+}
+
+/// The world's roll past the Bay and the templates its places clone, read once (seconds); None without the bake.
+static PAST_THE_BAY: OnceLock<Option<(PlacesBake, Templates)>> = OnceLock::new();
+
+/// The town the world host stands on pixel (px, py) past the Bay, laid out, and a row standing for it as the JS makes
+/// one up (its blocks, climate and type), for its ground's stamp. None where no town stands or with no places bake.
+fn town_past_the_bay(arena2: &Path, px: i32, py: i32) -> Result<Option<(Built, Location)>, String> {
+    let [m, c, p] = maps_bytes(arena2)?;
+    let maps = MapsFile::new(&m, &c, &p).map_err(|e| e.0)?;
+    let rolled = PAST_THE_BAY.get_or_init(|| match PlacesBake::load_default() {
+        Ok(bake) => Some((bake, Templates::new(&all_locations(&maps)))),
+        Err(e) => {
+            eprintln!("dfo-app: no towns past the Bay, only their ground ({e})");
+            None
+        }
+    });
+    let Some((bake, templates)) = rolled else { return Ok(None) };
+    let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
+    let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
+    let Some((stand, grid)) = place_at(bake, templates, &blocks, px, py) else { return Ok(None) };
+    let built = lay_grid(arena2, &grid)?;
+    let mut loc = maps.location(0, 0).map_err(|e| e.0)?;
+    let ext = &mut loc.exterior.exterior_data;
+    (ext.width, ext.height, ext.block_names) = (grid.width as u8, grid.height as u8, grid.block_names);
+    loc.climate = grid.climate;
+    // shortcut: a capital's slice and an Arena place clear as a city (3 tiles), and a capital's rim tiles shared with
+    // the next slice are stamped as any other; take tamrielCapitals.js's rim rule when the seams show.
+    loc.map_table_data.location_type = match stand {
+        Stand::Country { kind, .. } => kind,
+        _ => 0,
+    };
+    Ok(Some((built, loc)))
 }
 
 /// Put `town` on ground `g` about its entry; when that ground will not build, the town stands alone.
@@ -292,13 +329,14 @@ fn location(maps: &MapsFile, region: &str, location: &str) -> Result<dfo_assets:
     maps.location_in(&reg, r, l).map_err(|e| e.0)
 }
 
-fn maps_bytes(arena2: &Path) -> Result<[Vec<u8>; 3], String> {
+pub(crate) fn maps_bytes(arena2: &Path) -> Result<[Vec<u8>; 3], String> {
     Ok([read_arena2(arena2, "MAPS.BSA")?, read_arena2(arena2, "CLIMATE.PAK")?, read_arena2(arena2, "POLITIC.PAK")?])
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use dfo_intent::WorldView;
     use dfo_render::{BillboardBatch, MeshData, TexKey, IDENTITY};
 
     #[test]
@@ -392,10 +430,12 @@ mod tests {
         let named = Place::Exterior { px: i32::MAX, py: 0, region: "Daggerfall".into(), location: "Arkbridge".into() };
         let town = load(&a, &named, false);
         let base = town.unwrap().sky_base.expect("a town's climate has a sky");
-        let noon = classic_sky(&a, base, 720).expect("a day sky at noon");
+        let at = |minute| WorldView { minute, season: 2, ..WorldView::default() };
+        let (index, frame) = crate::outdoor::sky_pick(&at(720), base);
+        let noon = classic_sky(&a, index, frame.expect("a day frame at noon")).expect("a day sky at noon");
         assert_eq!(noon.width, 1024);
-        assert!(classic_sky(&a, base, 0).is_none(), "no classic night sky yet");
-        assert_ne!(sky_frame(720), sky_frame(9 * 60));
+        assert_eq!(crate::outdoor::sky_pick(&at(0), base).1, None, "no classic night sky yet");
+        assert_ne!(crate::outdoor::sky_pick(&at(720), base), crate::outdoor::sky_pick(&at(9 * 60), base));
     }
 
     #[test]
@@ -443,6 +483,29 @@ mod tests {
         assert_eq!((e.kind, e.scene.meshes.len()), (Kind::Exterior, 25));
         assert!(e.ground.is_some() && e.sky_base.is_some() && e.entry.eye[1] > 0.0);
         assert!(load(&a, &out, false).is_err());
+    }
+
+    #[test]
+    fn a_town_past_the_bay_stands_on_its_ground() {
+        let Some(a) = arena2() else { return };
+        if !dfo_terrain::continent::default_path().exists() || !dfo_scene::places::default_path().exists() {
+            eprintln!("skipped: no continent or places bake (node conformance/run-all.mjs)");
+            return;
+        }
+        let bake = PlacesBake::load_default().unwrap();
+        // Mournhold's slice, Solitude's, and a countryside town.
+        for (px, py) in [(3293, 550), (1569, -430), (1592, -424)] {
+            let want = dfo_scene::load_place(&a, &bake, px, py).unwrap().expect("a town stands there");
+            let place = Place::Exterior { px, py, region: String::new(), location: String::new() };
+            let alone = load(&a, &place, false).unwrap();
+            assert_eq!((alone.kind, alone.entry.eye), (Kind::Exterior, want.eye), "({px}, {py})");
+            assert_eq!(alone.scene.meshes.len(), want.scene.meshes.len());
+            let on = load(&a, &place, true).unwrap();
+            assert!(on.ground.is_some() && on.sky_base.is_some(), "({px}, {py}) on its ground");
+            assert_eq!(on.scene.meshes.len(), want.scene.meshes.len() + 25, "plus the near ring's ground");
+            let ground_y = on.ground.as_ref().unwrap().middle_height().unwrap() as f32;
+            assert!(on.entry.eye[1] > ground_y - 50.0, "({px}, {py}) stands near its ground: {}", on.entry.eye[1]);
+        }
     }
 
     #[test]
