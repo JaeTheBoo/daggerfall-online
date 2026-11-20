@@ -3,17 +3,18 @@
 //! leaps, step for step with the JS.
 //!
 //! The lane runs only when the host hands the motor `ParkourDeps`. The classic climb, the sink, levitation, riding,
-//! travel, the slow fall and exterior water gate it as the JS's do. The Roleplay gate is the deps' answer. Only
-//! static and stood-again buckets exist (`bucketPose` answers none), so a hold or a move never rides a posed mover.
-//! The frame's climb events (the camera's and the sounds' feed) are not kept.
+//! travel, the slow fall and exterior water gate it as the JS's do. The Roleplay gate is the deps' answer. A hold or a
+//! move on a bucket that rides a pose (`Collider::bucket_pose`) rides it, and the frame's climb events are kept for the
+//! feel, the pose and the sounds (`climb_frame`).
 
 use super::{HeightAction, Input, PlayerMotor, CAPSULE_HEIGHT, CAPSULE_RADIUS, CROUCH_HEIGHT};
 use super::{
     DIAGONAL_FACTOR, GRAVITY, GROUNDED_JUMP_GATE_S, JUMP_FWD_BOOST, JUMP_SPEED, STEP_OFFSET,
 };
+use crate::climb::{ClimbEvent, EventType, HoldMode};
 use crate::collider::Collider;
 use crate::jsmath::{atan2, cos, hypot2, hypot3, max, min, sin};
-use crate::parkour::{self as pk, Grip, LeapWay, Move, MoveKind, Opts, ParkourInputs};
+use crate::parkour::{self as pk, Grip, LeapWay, Move, MoveKind, Opts, ParkourInputs, Pose};
 
 /// motor.js SYSTEM_TIMER_UPDATES_DIVISOR and climbing.js CONTINUE_CLIMBING_SKILL_CHECK_FREQUENCY: the tally's cadence.
 const SYSTEM_TIMER_UPDATES_DIVISOR: f64 = 0.0549254;
@@ -109,6 +110,8 @@ pub struct WallHold {
     pub stuck: bool,
     pub sidestep: Option<Sidestep>,
     pub corner: Option<f64>,
+    /// The pose of the bucket held, when it rides one: the hold rides it from there.
+    pub carrier: Option<Pose>,
 }
 
 /// A hold a save carried, taken again on the first step it can be.
@@ -150,6 +153,14 @@ pub struct Lane {
     pub last_pos: Option<[f64; 3]>,
     pub pace: f64,
     pub look_now: Option<[f64; 3]>,
+    /// The frame's climb events (motor.js `climbEvents`), cleared each update.
+    pub events: Vec<ClimbEvent>,
+    /// What a moving hold (a deck, a lift) carried the body, summed (motor.js `_climbCarried`).
+    pub climb_carried: [f64; 3],
+    /// The move in flight's identity: a new one for each move begun or chained on.
+    pub mv_id: u64,
+    /// The move in flight as the climb's readers see it (`climb_frame` fills it).
+    pub climb_mv: Option<crate::climb::ClimbMove>,
 }
 
 impl Default for Lane {
@@ -178,7 +189,34 @@ impl Default for Lane {
             last_pos: None,
             pace: 0.0,
             look_now: None,
+            events: Vec::new(),
+            climb_carried: [0.0; 3],
+            mv_id: 0,
+            climb_mv: None,
         }
+    }
+}
+
+/// The climb readers' name for a move's kind.
+pub(crate) fn climb_kind(k: MoveKind) -> crate::climb::MoveKind {
+    use crate::climb::MoveKind as K;
+    match k {
+        MoveKind::Mantle => K::Mantle,
+        MoveKind::Vault => K::Vault,
+        MoveKind::Catch => K::Catch,
+        MoveKind::Corner => K::Corner,
+        MoveKind::Lower => K::Lower,
+        MoveKind::Leap => K::Leap,
+        MoveKind::Wallrun => K::Wallrun,
+        MoveKind::Reach => K::Reach,
+    }
+}
+
+/// The climb readers' name for a hold's mode.
+pub(crate) fn hold_mode(m: WallMode) -> HoldMode {
+    match m {
+        WallMode::Hang => HoldMode::Hang,
+        WallMode::Climb => HoldMode::Climb,
     }
 }
 
@@ -560,8 +598,8 @@ impl PlayerMotor {
                     true,
                 );
                 if let Some(g) = g {
-                    self.wall_begin(WallMode::Hang, g.normal, Some(g.lip_y), g.key);
-                    self.pk_hang_at(&g);
+                    self.wall_begin(c, WallMode::Hang, g.normal, Some(g.lip_y), g.key);
+                    self.pk_hang_at(c, &g);
                 }
                 return;
             }
@@ -576,7 +614,7 @@ impl PlayerMotor {
         ) else {
             return;
         };
-        self.wall_begin(WallMode::Climb, w.normal, None, w.key);
+        self.wall_begin(c, WallMode::Climb, w.normal, None, w.key);
         self.wall().seek = true;
     }
 
@@ -669,7 +707,7 @@ impl PlayerMotor {
         }
         self.pk.jump_latch = true;
         self.pk.parkoured.push("catch");
-        self.wall_begin(WallMode::Climb, w.normal, None, w.key);
+        self.wall_begin(c, WallMode::Climb, w.normal, None, w.key);
         true
     }
 
@@ -771,7 +809,7 @@ impl PlayerMotor {
             }
             return false;
         }
-        self.wall_begin(WallMode::Climb, w.normal, None, w.key);
+        self.wall_begin(c, WallMode::Climb, w.normal, None, w.key);
         if input.jump {
             self.pk.jump_latch = true;
         }
@@ -781,6 +819,7 @@ impl PlayerMotor {
     /// The body takes the wall: hanging from a lip at `lip_y`, or free-climbing a face.
     fn wall_begin(
         &mut self,
+        c: &Collider,
         mode: WallMode,
         normal: [f64; 3],
         lip_y: Option<f64>,
@@ -802,12 +841,66 @@ impl PlayerMotor {
             stuck: false,
             sidestep: None,
             corner: None,
+            carrier: key.and_then(|k| c.bucket_pose(k)),
         });
         self.pk.side = None;
         self.pk.wall_tally = 0.0;
         self.pk.fc_start = None;
         self.pk.off_edge = None;
         self.pk_hold();
+        self.pk_emit_hold(mode, normal);
+    }
+
+    /// The hands take a hold: a 'hold' event.
+    fn pk_emit_hold(&mut self, mode: WallMode, normal: [f64; 3]) {
+        let mut e = ClimbEvent::of(EventType::Hold);
+        e.mode = Some(hold_mode(mode));
+        e.normal = Some([normal[0], 0.0, normal[2]]);
+        self.pk.events.push(e);
+    }
+
+    /// motor.js _pkMoveEvent: a move begins.
+    fn pk_move_event(&mut self, speed: f64) {
+        let Some(m) = self.pk.mv.as_ref() else {
+            return;
+        };
+        let p = &m.path;
+        let mut e = ClimbEvent::of(EventType::Move);
+        e.kind = Some(climb_kind(m.kind));
+        e.dur = Some(m.dur);
+        e.rise = Some(p.to[1] - p.from[1]);
+        e.split = Some(p.split);
+        e.speed = Some(speed);
+        e.turn = Some(m.turn);
+        e.way = Some([p.to[0] - p.from[0], p.to[2] - p.from[2]]);
+        e.normal = m.hang.map(|h| h.normal).or(m.wall);
+        self.pk.events.push(e);
+    }
+
+    /// A hold on what moves rides it: the body carried, the wall turned, the lip risen with the body.
+    fn pk_carry_hold(&mut self, c: &Collider) {
+        let Some(w) = self.pk.wall.as_mut() else {
+            return;
+        };
+        let (Some(was), Some(now)) = (w.carrier, w.key.and_then(|k| c.bucket_pose(k))) else {
+            return;
+        };
+        let p0 = [self.pos[0] as f64, self.pos[1] as f64, self.pos[2] as f64];
+        let mut p = p0;
+        pk::carry_point(&mut p, &was, &now, false);
+        // the feet are a Float32Array: each write rounds, and the lip rises by the rounded rise
+        self.pos = [p[0] as f32, p[1] as f32, p[2] as f32];
+        pk::carry_lip(
+            &mut w.normal,
+            w.lip_y.as_mut(),
+            self.pos[1] as f64 - p0[1],
+            &was,
+            &now,
+        );
+        w.carrier = Some(now);
+        for i in 0..3 {
+            self.pk.climb_carried[i] += self.pos[i] as f64 - p0[i];
+        }
     }
 
     /// The body held on the wall: no velocity, no fall, no walk input.
@@ -828,6 +921,12 @@ impl PlayerMotor {
 
     /// The hands let go.
     pub(crate) fn wall_end(&mut self) {
+        if let Some(w) = &self.pk.wall {
+            let mut e = ClimbEvent::of(EventType::Release);
+            e.mode = Some(hold_mode(w.mode));
+            e.normal = Some(w.normal);
+            self.pk.events.push(e);
+        }
         self.pk.wall = None;
         self.pk.arm = None;
         self.pk.drop_req = false;
@@ -837,6 +936,7 @@ impl PlayerMotor {
 
     /// On the wall, one step.
     fn wall_step(&mut self, c: &Collider, dt: f64, input: &Input, yaw: f64) -> bool {
+        self.pk_carry_hold(c);
         let refusal = self.deps_refusal();
         if refusal.is_some() || self.pk.drop_req {
             if let Some(line) = refusal {
@@ -878,6 +978,7 @@ impl PlayerMotor {
         if !self.wall().warned && self.pk.grip <= pk::PARKOUR_GRIP_LOW {
             self.wall().warned = true;
             self.deps_say(pk::PARKOUR_GRIP_LOW_TEXT);
+            self.pk.events.push(ClimbEvent::of(EventType::GripLow));
         }
         self.wall_tick(dt);
         let owned = if self.wall().mode == WallMode::Hang {
@@ -940,13 +1041,14 @@ impl PlayerMotor {
     }
 
     /// The body hangs from this grip.
-    fn pk_hang_at(&mut self, g: &Grip) {
+    fn pk_hang_at(&mut self, c: &Collider, g: &Grip) {
         self.set_p(g.feet);
         let w = self.wall();
         w.normal = g.normal;
         w.lip_y = Some(g.lip_y);
         if g.key != w.key {
             w.key = g.key;
+            w.carrier = g.key.and_then(|k| c.bucket_pose(k));
         }
     }
 
@@ -1151,6 +1253,11 @@ impl PlayerMotor {
 
     /// A flight launched along `dir` at `along` m/s and `up` m/s, the catch armed for it.
     fn pk_launch(&mut self, dir: [f64; 3], along: f64, up: f64) {
+        let mut e = ClimbEvent::of(EventType::Launch);
+        e.dir = Some([dir[0], 0.0, dir[2]]);
+        e.along = Some(along);
+        e.up = Some(up);
+        self.pk.events.push(e);
         self.vel_y = up;
         self.air_vel_x = dir[0] * along;
         self.air_vel_z = dir[2] * along;
@@ -1215,7 +1322,7 @@ impl PlayerMotor {
         }
         if lead.is_some() {
             if let Some(g) = at {
-                self.pk_hang_at(&g);
+                self.pk_hang_at(c, &g);
                 self.wall().corner_refused = 0.0;
                 return true;
             }
@@ -1409,6 +1516,7 @@ impl PlayerMotor {
             w.gap = Some(ct.dist - CAPSULE_RADIUS);
             if ct.key != w.key {
                 w.key = ct.key;
+                w.carrier = ct.key.and_then(|k| c.bucket_pose(k));
             }
         }
         if jump_pressed {
@@ -1467,7 +1575,7 @@ impl PlayerMotor {
                     let w = self.wall();
                     w.mode = WallMode::Hang;
                     w.up_refused = false;
-                    self.pk_hang_at(&g);
+                    self.pk_hang_at(c, &g);
                     return self.hang_step(c, dt, false, 0.0, vert, skill, 0.0);
                 }
                 if (self.wall().stuck || (level && g.eave))
@@ -1819,8 +1927,10 @@ impl PlayerMotor {
     }
 
     /// A move begins.
-    fn parkour_begin(&mut self, _c: &Collider, mut mv: Move) {
+    fn parkour_begin(&mut self, c: &Collider, mut mv: Move) {
         mv.speed = hypot3(self.vel_y, self.air_vel_x, self.air_vel_z);
+        let speed = mv.speed;
+        mv.carrier = mv.key.and_then(|k| c.bucket_pose(k));
         self.pk.arm = None;
         self.pk.leap = None;
         self.pk.off_edge = None;
@@ -1840,6 +1950,8 @@ impl PlayerMotor {
             self.height_timer_max = mv.dur * mv.path.split;
         }
         self.pk.mv = Some(mv);
+        self.pk.mv_id += 1;
+        self.pk_move_event(speed);
     }
 
     /// One step of the move in flight.
@@ -1856,6 +1968,12 @@ impl PlayerMotor {
         }
         if self.pk.wall.is_some() && !spent {
             self.wall_tick(dt);
+        }
+        if let Some(was) = m.carrier {
+            if let Some(now) = m.key.and_then(|k| c.bucket_pose(k)) {
+                pk::carry_move(&mut m, &was, &now);
+                m.carrier = Some(now);
+            }
         }
         m.t = min(1.0, m.t + dt / m.dur);
         if m.stand && self.crouching && m.t >= m.path.split {
@@ -1875,7 +1993,13 @@ impl PlayerMotor {
         self.grounded = false;
         self.ground_key = None;
         if m.t >= 1.0 && m.next.is_some() {
-            self.pk.mv = m.next.map(|b| *b);
+            let mut nx = m.next.map(|b| *b);
+            if let Some(nx) = nx.as_mut() {
+                nx.carrier = nx.key.and_then(|k| c.bucket_pose(k));
+            }
+            self.pk.mv = nx;
+            self.pk.mv_id += 1;
+            self.pk_move_event(0.0);
         } else if m.t >= 1.0 {
             if let Some(h) = m.hang {
                 if let Some(w) = self.pk.wall.as_mut() {
@@ -1884,11 +2008,14 @@ impl PlayerMotor {
                     w.normal = [h.normal[0], 0.0, h.normal[2]];
                     w.lip_y = Some(h.lip_y);
                     w.key = m.key;
+                    w.carrier = w.key.and_then(|k| c.bucket_pose(k));
                     w.up_refused = false;
                     w.corner_refused = 0.0;
+                    let n = w.normal;
                     self.pk_hold();
+                    self.pk_emit_hold(WallMode::Hang, n);
                 } else {
-                    self.wall_begin(WallMode::Hang, h.normal, Some(h.lip_y), m.key);
+                    self.wall_begin(c, WallMode::Hang, h.normal, Some(h.lip_y), m.key);
                     if m.kind == MoveKind::Lower {
                         if let Some(w) = self.pk.wall.as_mut() {
                             w.up_refused = true;
@@ -1896,7 +2023,7 @@ impl PlayerMotor {
                     }
                 }
             } else if let Some(n) = m.wall {
-                self.wall_begin(WallMode::Climb, n, None, m.key);
+                self.wall_begin(c, WallMode::Climb, n, None, m.key);
             } else if let Some(e) = m.exit {
                 self.jumping = true;
                 self.vel_y = m.exit_vy;

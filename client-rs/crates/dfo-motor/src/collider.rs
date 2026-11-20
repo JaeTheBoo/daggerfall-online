@@ -1,6 +1,6 @@
 //! The collision world the motor moves through: a port of `src/player/collider.js` for the paths the player motor
-//! reaches, on the game server and on the client: static buckets, the movers stood again each frame (`movers.rs`) and
-//! the ground height function (`terrain.rs`); no translated or turned buckets.
+//! reaches, on the game server and on the client: static buckets, the movers stood again each frame (`movers.rs`), the
+//! ground height function (`terrain.rs`) and the buckets that ride a pose (a deck, a wagon: `add_mesh_posed`).
 //!
 //! Every query keeps the JS's order: buckets by the order they were added, a bucket's triangles by its 2 m grid cells
 //! and their insertion order, each triangle tested once per bucket walk. A sphere's pushes are applied one triangle at
@@ -64,7 +64,17 @@ pub struct RayHit {
     pub bucket: Option<usize>,
     /// The triangle hit, within `bucket` (`hit_normal` turns it to a normal).
     pub tri: Option<usize>,
+    /// The turn the hit bucket stood at when the ray met it (column-major; None for none).
+    pub turn: Option<[f64; 9]>,
 }
+
+/// The posed movers' boxes: the pose count they were made at, their union, and each one's [x0, x1, z0, z1].
+type PoseBoxes = (Option<u64>, [f64; 4], HashMap<usize, [f64; 4]>);
+
+/// A bucket's translation provider: where its own frame stands in the world now.
+pub type Translation = Box<dyn Fn() -> [f64; 3]>;
+/// A bucket's turn provider: a column-major orthonormal 3x3 (world = R b + t), or None for no turn now.
+pub type Rotation = Box<dyn Fn() -> Option<[f64; 9]>>;
 
 /// What `move` answers (collider.js `out`), less the fields no motor path reads (`groundY`, `sides`).
 #[derive(Clone, Copy, Debug, Default)]
@@ -127,11 +137,19 @@ struct Bucket {
     parts: usize,
     /// Whether the bucket stands: a removed one keeps its slot, so a bucket index names its key for good.
     live: bool,
+    /// Its translation and turn providers (collider.js `t`, `r`); None for a bucket that stands still.
+    t_fn: Option<Translation>,
+    r_fn: Option<Rotation>,
+    /// A mover whose host calls `poses_moved` after moving it: its world box is kept between those calls.
+    posed: bool,
 }
 
-/// How a bucket is filed in the broad phase: fine or coarse cell ranges, or always walked.
+/// How a bucket is filed in the broad phase: fine or coarse cell ranges, always walked, a mover asked by its box where
+/// it stands now, or a posed mover asked by the box kept since its host last moved it.
 #[derive(Clone, Copy)]
 enum Filed {
+    Mover,
+    Posed,
     None,
     Cells {
         size: f64,
@@ -155,6 +173,13 @@ pub struct Collider {
     no_step: Cell<bool>,
     on_ground: Cell<bool>,
     keep_floor: Cell<bool>,
+    /// collider.js `_poseCount`, moved by `poses_moved`.
+    pose_count: Cell<u64>,
+    /// The posed movers' boxes ([x0, x1, z0, z1] a bucket) and their union, and the pose count they were made at
+    /// (None: to be made at the next query).
+    pose_boxes: RefCell<PoseBoxes>,
+    /// Whether collider.js's filing (`_broad`) would be dropped now, its posed boxes made again when it is rebuilt.
+    broad_dropped: Cell<bool>,
     /// `heightAt` / `surfaceAt`; None is the game server's ground, -Infinity everywhere.
     pub(crate) ground: Option<Box<dyn crate::terrain::HeightSource>>,
 }
@@ -327,7 +352,104 @@ fn ray_triangle(ox: f64, oy: f64, oz: f64, d: &[f64; 3], t: &Tri) -> Option<f64>
     }
 }
 
+/// collider.js faceNyTurned: faceNy of a turned bucket's triangle, its normal as the turn stands it in the world.
+fn face_ny_turned(t: &Tri, r: &[f64; 9]) -> f64 {
+    let (a, b, c) = (&t[0], &t[1], &t[2]);
+    let (ux, uy, uz) = (b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    let (vx, vy, vz) = (c[0] - a[0], c[1] - a[1], c[2] - a[2]);
+    let nx = uy * vz - uz * vy;
+    let ny = uz * vx - ux * vz;
+    let nz = ux * vy - uy * vx;
+    let l = sqrt(nx * nx + ny * ny + nz * nz);
+    if l > 0.0 {
+        (r[1] * nx + r[4] * ny + r[7] * nz).abs() / l
+    } else {
+        0.0
+    }
+}
+
+/// collider.js intoBucket: a world point in a turned bucket's own frame (local = R^T (p - t)).
+fn into_bucket(x: f64, y: f64, z: f64, t: &[f64; 3], r: &[f64; 9]) -> [f64; 3] {
+    let (px, py, pz) = (x - t[0], y - t[1], z - t[2]);
+    [
+        r[0] * px + r[1] * py + r[2] * pz,
+        r[3] * px + r[4] * py + r[5] * pz,
+        r[6] * px + r[7] * py + r[8] * pz,
+    ]
+}
+
+/// collider.js MOVER_TURN_EPS: how far a turn may stray from a rotation's own, over a box's own coordinates.
+const MOVER_TURN_EPS: f64 = 1e-4;
+
+/// collider.js moverBox: a mover's world box where it stands now, [x0, x1, z0, z1], grown by the skins and the turn's
+/// stray; unbounded where its own box is not finite.
+fn mover_box(b: &Bucket) -> [f64; 4] {
+    let (mn, mx) = (&b.min, &b.max);
+    let big = max(
+        max(
+            max(max(max(mn[0].abs(), mn[1].abs()), mn[2].abs()), mx[0].abs()),
+            mx[1].abs(),
+        ),
+        mx[2].abs(),
+    );
+    if !(big < f64::INFINITY) {
+        return [
+            f64::NEG_INFINITY,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            f64::INFINITY,
+        ];
+    }
+    let e = 2.0 * (2.0 * BOX_SKIN + MOVER_TURN_EPS * big);
+    let t = b.t();
+    match b.r() {
+        Some(r) => {
+            let (cx, cy, cz) = (
+                (mn[0] + mx[0]) / 2.0,
+                (mn[1] + mx[1]) / 2.0,
+                (mn[2] + mx[2]) / 2.0,
+            );
+            let (hx, hy, hz) = (
+                (mx[0] - mn[0]) / 2.0,
+                (mx[1] - mn[1]) / 2.0,
+                (mx[2] - mn[2]) / 2.0,
+            );
+            let wx = t[0] + r[0] * cx + r[3] * cy + r[6] * cz;
+            let ex = r[0].abs() * hx + r[3].abs() * hy + r[6].abs() * hz + e;
+            let wz = t[2] + r[2] * cx + r[5] * cy + r[8] * cz;
+            let ez = r[2].abs() * hx + r[5].abs() * hy + r[8].abs() * hz + e;
+            [wx - ex, wx + ex, wz - ez, wz + ez]
+        }
+        None => [
+            mn[0] + t[0] - e,
+            mx[0] + t[0] + e,
+            mn[2] + t[2] - e,
+            mx[2] + t[2] + e,
+        ],
+    }
+}
+
+/// Whether a world box [x0, x1, z0, z1] misses the query's; a NaN anywhere misses nothing.
+fn box_misses(w: &[f64; 4], x0: f64, x1: f64, z0: f64, z1: f64) -> bool {
+    w[1] < x0 || w[0] > x1 || w[3] < z0 || w[2] > z1
+}
+
 impl Bucket {
+    /// Its translation now (zero for a bucket that stands still).
+    fn t(&self) -> [f64; 3] {
+        self.t_fn.as_ref().map_or([0.0; 3], |f| f())
+    }
+
+    /// Its turn now, if it turns.
+    fn r(&self) -> Option<[f64; 9]> {
+        self.r_fn.as_ref().and_then(|f| f())
+    }
+
+    /// Whether it moves with a pose (collider.js `moves`).
+    fn moves(&self) -> bool {
+        self.t_fn.is_some() || self.r_fn.is_some()
+    }
+
     fn wide_tree(&self) -> std::cell::Ref<'_, WideTree> {
         if self
             .wide_tree
@@ -640,6 +762,9 @@ impl Collider {
             no_step: Cell::new(false),
             on_ground: Cell::new(false),
             keep_floor: Cell::new(false),
+            pose_count: Cell::new(0),
+            pose_boxes: RefCell::new((None, [0.0; 4], HashMap::new())),
+            broad_dropped: Cell::new(true),
             ground: None,
         }
     }
@@ -674,8 +799,12 @@ impl Collider {
         b.part.clear();
         b.parts = 0;
         b.live = false;
+        b.t_fn = None;
+        b.r_fn = None;
+        b.posed = false;
         self.order.retain(|&o| o != bi);
         *self.filed.borrow_mut() = None;
+        self.broad_dropped.set(true);
     }
 
     /// collider.js restand: the bucket taken down and, for a matrix, laid again at the walk's end.
@@ -686,10 +815,43 @@ impl Collider {
         indices: &[usize],
         m: Option<&[f64; 16]>,
     ) {
+        // collider.js keeps its filing (and the posed boxes in it) when a still bucket filed in the fine cells, or in
+        // none, is stood again; any other takes the plain path, which drops it
+        let kept = !self.broad_dropped.get()
+            && self.bucket_of(key).is_some_and(|bi| {
+                let b = &self.buckets[bi];
+                !b.moves()
+                    && matches!(
+                        Self::file_of(b),
+                        Filed::None
+                            | Filed::Cells {
+                                size: BROAD_CELL,
+                                ..
+                            }
+                    )
+            });
         self.remove_bucket(key);
+        if kept {
+            self.broad_dropped.set(false);
+        }
         if let Some(m) = m {
             self.add_mesh(key, positions, indices, m, None);
         }
+    }
+
+    /// collider.js posesMoved: the posed movers may stand elsewhere now; their boxes are made again at the next query.
+    pub fn poses_moved(&self) {
+        self.pose_count.set(self.pose_count.get() + 1);
+    }
+
+    /// collider.js bucketPose: where a bucket that moves with a pose stands now, or None (no such bucket, or one that
+    /// stands still or is stood again instead).
+    pub fn bucket_pose(&self, bucket: usize) -> Option<crate::parkour::Pose> {
+        let b = self.buckets.get(bucket)?;
+        if !b.live || !b.moves() {
+            return None;
+        }
+        Some(crate::parkour::Pose { t: b.t(), r: b.r() })
     }
 
     /// collider.js bounds: the box every bucket's triangles stand in, or None for a collider with none.
@@ -701,8 +863,9 @@ impl Collider {
             if !(b.min[0] <= b.max[0]) {
                 continue;
             }
+            let w = Self::world_box_of(b);
             for k in 0..3 {
-                let (lo, hi) = (b.min[k] + 0.0, b.max[k] + 0.0);
+                let (lo, hi) = (w[k], w[k + 3]);
                 if lo < mn[k] {
                     mn[k] = lo;
                 }
@@ -716,6 +879,31 @@ impl Collider {
         } else {
             None
         }
+    }
+
+    /// collider.js worldBoxOf: a bucket's world box as it stands, [min xyz, max xyz] (a turned one's as turnedBox
+    /// bounds it).
+    fn world_box_of(b: &Bucket) -> [f64; 6] {
+        let t = b.t();
+        let mut out = [0.0; 6];
+        if let Some(r) = b.r() {
+            for i in 0..3 {
+                let (mut c, mut e) = (t[i], 0.0);
+                for j in 0..3 {
+                    let rr = r[j * 3 + i];
+                    c += rr * ((b.min[j] + b.max[j]) / 2.0);
+                    e += rr.abs() * ((b.max[j] - b.min[j]) / 2.0);
+                }
+                out[i] = c - e;
+                out[i + 3] = c + e;
+            }
+            return out;
+        }
+        for k in 0..3 {
+            out[k] = b.min[k] + t[k];
+            out[k + 3] = b.max[k] + t[k];
+        }
+        out
     }
 
     /// collider.js capsuleContact (no `beneath`): the nearest point of the buckets (`only` one, or all) within `reach`
@@ -743,11 +931,22 @@ impl Collider {
                 continue;
             }
             let bucket = &self.buckets[bi];
-            let lx = feet[0] - 0.0;
-            let lz = feet[2] - 0.0;
+            let t = bucket.t();
+            let rr = bucket.r();
+            let mut lx = feet[0] - t[0];
+            let mut lz = feet[2] - t[2];
             let mut i = 0.0;
             while i < n {
-                let ly = feet[1] + CAPSULE_RADIUS + (axis * i) / (n - 1.0) - 0.0;
+                let mut ly = feet[1] + CAPSULE_RADIUS + (axis * i) / (n - 1.0) - t[1];
+                if let Some(r) = &rr {
+                    [lx, ly, lz] = into_bucket(
+                        feet[0],
+                        feet[1] + CAPSULE_RADIUS + (axis * i) / (n - 1.0),
+                        feet[2],
+                        &t,
+                        r,
+                    );
+                }
                 i += 1.0;
                 if !sphere_touches_box(lx, ly, lz, lim, &bucket.min, &bucket.max) {
                     continue;
@@ -789,7 +988,14 @@ impl Collider {
                             continue;
                         }
                         best = d2;
-                        out = [tp[0] + 0.0, tp[1] + 0.0, tp[2] + 0.0];
+                        out = match &rr {
+                            Some(r) => [
+                                r[0] * tp[0] + r[3] * tp[1] + r[6] * tp[2] + t[0],
+                                r[1] * tp[0] + r[4] * tp[1] + r[7] * tp[2] + t[1],
+                                r[2] * tp[0] + r[5] * tp[1] + r[8] * tp[2] + t[2],
+                            ],
+                            None => [tp[0] + t[0], tp[1] + t[1], tp[2] + t[2]],
+                        };
                     }
                 }
             }
@@ -806,10 +1012,11 @@ impl Collider {
         const CROSSING_SAME: f64 = 1e-4;
         for &bi in &self.order {
             let b = &self.buckets[bi];
-            if !(b.min[0] <= b.max[0]) {
+            if b.r_fn.is_some() || !(b.min[0] <= b.max[0]) {
                 continue;
             }
-            let (lx, ly, lz) = (p[0] - 0.0, p[1] - 0.0, p[2] - 0.0);
+            let t = b.t();
+            let (lx, ly, lz) = (p[0] - t[0], p[1] - t[1], p[2] - t[2]);
             if lx < b.min[0] || lx > b.max[0] || lz < b.min[2] || lz > b.max[2] || ly > b.max[1] {
                 continue;
             }
@@ -866,6 +1073,24 @@ impl Collider {
         m: &[f64; 16],
         sight: Option<&[bool]>,
     ) {
+        self.add_mesh_posed(key, positions, indices, m, sight, None, None, false);
+    }
+
+    /// collider.js addMesh with its mover's providers: `translation` and `rotation` where the bucket rides a pose (world
+    /// = R b + t, asked at every query), and `posed` for one whose host calls `poses_moved` after each move. A mesh added
+    /// to a standing bucket joins it and leaves its providers as they were.
+    #[allow(clippy::too_many_arguments)]
+    pub fn add_mesh_posed(
+        &mut self,
+        key: &str,
+        positions: &[f64],
+        indices: &[usize],
+        m: &[f64; 16],
+        sight: Option<&[bool]>,
+        translation: Option<Translation>,
+        rotation: Option<Rotation>,
+        posed: bool,
+    ) {
         let bi = match self.buckets.iter().position(|b| b.key == key) {
             Some(i) => i,
             None => {
@@ -885,14 +1110,25 @@ impl Collider {
                     part: Vec::new(),
                     parts: 0,
                     live: false,
+                    t_fn: None,
+                    r_fn: None,
+                    posed: false,
                 });
                 self.buckets.len() - 1
             }
         };
         *self.filed.borrow_mut() = None;
         if !self.buckets[bi].live {
-            self.buckets[bi].live = true;
+            let b = &mut self.buckets[bi];
+            b.live = true;
+            b.posed = posed && (translation.is_some() || rotation.is_some());
+            b.t_fn = translation;
+            b.r_fn = rotation;
             self.order.push(bi);
+        }
+        if self.buckets[bi].posed && !self.broad_dropped.get() {
+            // collider.js filePosed: a new or grown posed bucket's box is made again at the next query
+            self.pose_boxes.borrow_mut().0 = None;
         }
         let bucket = &mut self.buckets[bi];
         let part = bucket.parts;
@@ -985,44 +1221,81 @@ impl Collider {
     /// The broad phase's filing of every bucket, as buildBroad files it.
     fn filing(&self) -> std::cell::Ref<'_, Vec<Filed>> {
         if self.filed.borrow().is_none() {
-            let filed = self
-                .buckets
-                .iter()
-                .map(|b| {
-                    let (mn, mx) = (&b.min, &b.max);
-                    if !(mn[0] <= mx[0] && mn[1] <= mx[1] && mn[2] <= mx[2]) {
-                        return Filed::None;
-                    }
-                    for (size, span) in [
-                        (BROAD_CELL, BROAD_SPAN_MAX),
-                        (BROAD_COARSE_CELL, BROAD_COARSE_SPAN_MAX),
-                    ] {
-                        let x0 = floor((mn[0] + 0.0 - BOX_SKIN) / size);
-                        let x1 = floor((mx[0] + 0.0 + BOX_SKIN) / size);
-                        let z0 = floor((mn[2] + 0.0 - BOX_SKIN) / size);
-                        let z1 = floor((mx[2] + 0.0 + BOX_SKIN) / size);
-                        if (x1 - x0 + 1.0) * (z1 - z0 + 1.0) <= span {
-                            return Filed::Cells {
-                                size,
-                                x0,
-                                x1,
-                                z0,
-                                z1,
-                            };
-                        }
-                    }
-                    Filed::Always
-                })
-                .collect();
+            let filed = self.buckets.iter().map(Self::file_of).collect();
             *self.filed.borrow_mut() = Some(filed);
         }
         std::cell::Ref::map(self.filed.borrow(), |f| f.as_ref().expect("filed"))
+    }
+
+    /// collider.js fileBucket for one bucket. A mover that rides a floating frame unturned is filed there by its place
+    /// in the JS; here it is asked by its box where it stands, which answers the same buckets to the narrow phase.
+    fn file_of(b: &Bucket) -> Filed {
+        if b.moves() {
+            return if b.posed { Filed::Posed } else { Filed::Mover };
+        }
+        let (mn, mx) = (&b.min, &b.max);
+        if !(mn[0] <= mx[0] && mn[1] <= mx[1] && mn[2] <= mx[2]) {
+            return Filed::None;
+        }
+        for (size, span) in [
+            (BROAD_CELL, BROAD_SPAN_MAX),
+            (BROAD_COARSE_CELL, BROAD_COARSE_SPAN_MAX),
+        ] {
+            let x0 = floor((mn[0] + 0.0 - BOX_SKIN) / size);
+            let x1 = floor((mx[0] + 0.0 + BOX_SKIN) / size);
+            let z0 = floor((mn[2] + 0.0 - BOX_SKIN) / size);
+            let z1 = floor((mx[2] + 0.0 + BOX_SKIN) / size);
+            if (x1 - x0 + 1.0) * (z1 - z0 + 1.0) <= span {
+                return Filed::Cells {
+                    size,
+                    x0,
+                    x1,
+                    z0,
+                    z1,
+                };
+            }
+        }
+        Filed::Always
+    }
+
+    /// collider.js posedBoxes, when the pose count moved since they were made (or the filing was made again).
+    fn posed_boxes(&self, filed: &[Filed]) {
+        let mut pb = self.pose_boxes.borrow_mut();
+        let seen = self.pose_count.get();
+        if pb.0 == Some(seen) {
+            return;
+        }
+        let mut u = [
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+        ];
+        pb.2.clear();
+        for &bi in &self.order {
+            if !matches!(filed[bi], Filed::Posed) {
+                continue;
+            }
+            let w = mover_box(&self.buckets[bi]);
+            u[0] = min(u[0], w[0]);
+            u[1] = max(u[1], w[1]);
+            u[2] = min(u[2], w[2]);
+            u[3] = max(u[3], w[3]);
+            pb.2.insert(bi, w);
+        }
+        pb.0 = Some(seen);
+        pb.1 = u;
     }
 
     /// collider.js _near: the buckets that may hold anything in the XZ box, in the order they were added, after
     /// `after` (the walk's last bucket when a sphere's walk restarts).
     fn near(&self, x0: f64, x1: f64, z0: f64, z1: f64, after: Option<usize>) -> Vec<usize> {
         let filed = self.filing();
+        if self.broad_dropped.get() {
+            // collider.js builds its filing here, its posed boxes to be made afresh
+            self.broad_dropped.set(false);
+            self.pose_boxes.borrow_mut().0 = None;
+        }
         let first = after.map_or(0, |a| {
             self.order.iter().position(|&b| b == a).map_or(0, |p| p + 1)
         });
@@ -1037,12 +1310,22 @@ impl Collider {
         let kx1 = floor(x1 / BROAD_COARSE_CELL);
         let kz0 = floor(z0 / BROAD_COARSE_CELL);
         let kz1 = floor(z1 / BROAD_COARSE_CELL);
+        let posed_on = self.order.iter().any(|&i| matches!(filed[i], Filed::Posed));
+        if posed_on {
+            self.posed_boxes(&filed);
+        }
+        let pb = self.pose_boxes.borrow();
+        let union_meets = posed_on && !box_misses(&pb.1, x0, x1, z0, z1);
         self.order[first.min(self.order.len())..]
             .iter()
             .copied()
             .filter(|&i| match filed[i] {
                 Filed::None => false,
                 Filed::Always => true,
+                Filed::Mover => !box_misses(&mover_box(&self.buckets[i]), x0, x1, z0, z1),
+                Filed::Posed => {
+                    union_meets && pb.2.get(&i).is_some_and(|w| !box_misses(w, x0, x1, z0, z1))
+                }
                 Filed::Cells {
                     size,
                     x0: bx0,
@@ -1111,7 +1394,11 @@ impl Collider {
             None,
         ) {
             let bucket = &self.buckets[bi];
-            let (lx, ly, lz) = (center[0] - 0.0, center[1] - 0.0, center[2] - 0.0);
+            let t = bucket.t();
+            let [lx, ly, lz] = match bucket.r() {
+                Some(r) => into_bucket(center[0], center[1], center[2], &t, &r),
+                None => [center[0] - t[0], center[1] - t[1], center[2] - t[2]],
+            };
             if !sphere_touches_box(lx, ly, lz, radius, &bucket.min, &bucket.max) {
                 continue;
             }
@@ -1158,6 +1445,8 @@ impl Collider {
         let mut best = f64::INFINITY;
         let mut best_key = None;
         let mut best_tri = None;
+        let mut best_r = None;
+        let dir_w = dir;
         let ex = origin[0] + dir[0] * max_dist;
         let ez = origin[2] + dir[2] * max_dist;
         let near = self.near(
@@ -1169,7 +1458,18 @@ impl Collider {
         );
         for bi in near {
             let bucket = &self.buckets[bi];
-            let o = [origin[0] - 0.0, origin[1] - 0.0, origin[2] - 0.0];
+            let t = bucket.t();
+            let rr = bucket.r();
+            let (o, dir) = match &rr {
+                Some(r) => (
+                    into_bucket(origin[0], origin[1], origin[2], &t, r),
+                    into_bucket(dir_w[0], dir_w[1], dir_w[2], &[0.0; 3], r),
+                ),
+                None => (
+                    [origin[0] - t[0], origin[1] - t[1], origin[2] - t[2]],
+                    dir_w,
+                ),
+            };
             let (ox, oy, oz) = (o[0], o[1], o[2]);
             if !segment_hits_box(o, &dir, &bucket.min, &bucket.max, min(max_dist, best)) {
                 continue;
@@ -1228,6 +1528,7 @@ impl Collider {
                                 best = hit;
                                 best_key = Some(bi);
                                 best_tri = Some(ti);
+                                best_r = rr;
                             }
                         }
                     }
@@ -1253,6 +1554,7 @@ impl Collider {
                             best = hit;
                             best_key = Some(bi);
                             best_tri = Some(ti);
+                            best_r = rr;
                         }
                     }
                 }
@@ -1262,6 +1564,7 @@ impl Collider {
             dist: best,
             bucket: best_key,
             tri: best_tri,
+            turn: best_r,
         }
     }
 
@@ -1271,6 +1574,15 @@ impl Collider {
         let mut nx = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]);
         let mut ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]);
         let mut nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+        if let Some(r) = &hit.turn {
+            // a mover's face, turned as it stood
+            let wx = r[0] * nx + r[3] * ny + r[6] * nz;
+            let wy = r[1] * nx + r[4] * ny + r[7] * nz;
+            let wz = r[2] * nx + r[5] * ny + r[8] * nz;
+            nx = wx;
+            ny = wy;
+            nz = wz;
+        }
         let h = crate::jsmath::hypot3(nx, ny, nz);
         // `|| 1`: a zero (or NaN) length divides by one
         let l = if h == 0.0 || h.is_nan() { 1.0 } else { h };
@@ -1353,6 +1665,7 @@ impl Collider {
             },
             bucket: best_key,
             tri: None,
+            turn: None,
         }
     }
 
@@ -1407,7 +1720,12 @@ impl Collider {
             bi += 1;
             let bucket = &self.buckets[bidx];
             walked = Some(bidx);
-            let (bx, by, bz) = (center[0] - 0.0, center[1] - 0.0, center[2] - 0.0);
+            let t = bucket.t();
+            let rr = bucket.r();
+            let [bx, by, bz] = match &rr {
+                Some(r) => into_bucket(center[0], center[1], center[2], &t, r),
+                None => [center[0] - t[0], center[1] - t[1], center[2] - t[2]],
+            };
             if !sphere_touches_box(bx, by, bz, radius + SKIN, &bucket.min, &bucket.max) {
                 continue;
             }
@@ -1432,7 +1750,10 @@ impl Collider {
                     if bucket.sight.as_ref().is_some_and(|s| s[ti]) {
                         continue;
                     }
-                    let (lx, ly, lz) = (center[0] - 0.0, center[1] - 0.0, center[2] - 0.0);
+                    let [lx, ly, lz] = match &rr {
+                        Some(r) => into_bucket(center[0], center[1], center[2], &t, r),
+                        None => [center[0] - t[0], center[1] - t[1], center[2] - t[2]],
+                    };
                     if bucket.y_hi[ti] < ly - y_reach || bucket.y_lo[ti] > ly + y_reach {
                         continue;
                     }
@@ -1441,9 +1762,17 @@ impl Collider {
                         continue;
                     }
                     let tp = closest_point_on_triangle(lx, ly, lz, tri);
-                    let dx = lx - tp[0];
-                    let dy = ly - tp[1];
-                    let dz = lz - tp[2];
+                    let mut dx = lx - tp[0];
+                    let mut dy = ly - tp[1];
+                    let mut dz = lz - tp[2];
+                    if let Some(r) = &rr {
+                        let wx = r[0] * dx + r[3] * dy + r[6] * dz;
+                        let wy = r[1] * dx + r[4] * dy + r[7] * dz;
+                        let wz = r[2] * dx + r[5] * dy + r[8] * dz;
+                        dx = wx;
+                        dy = wy;
+                        dz = wz;
+                    }
                     let d2 = dx * dx + dy * dy + dz * dz;
                     let contact_r = radius + SKIN;
                     if d2 >= contact_r * contact_r || d2 == 0.0 {
@@ -1458,14 +1787,27 @@ impl Collider {
                         && dy / d <= -gn
                         && (match one_way {
                             OneWay::On => true,
-                            OneWay::Below(v) => 0.0 + (ly - dy) < center[1] + v,
+                            OneWay::Below(v) => {
+                                (if rr.is_some() {
+                                    center[1] - dy
+                                } else {
+                                    t[1] + (ly - dy)
+                                }) < center[1] + v
+                            }
                             OneWay::Off => false,
                         })
-                        && face_ny(tri) >= gn;
+                        && (match &rr {
+                            Some(r) => face_ny_turned(tri, r),
+                            None => face_ny(tri),
+                        }) >= gn;
                     let unstood = floor_above && self.walk.get() != 0.0 && self.walk_refused.get();
                     if floor_above && !unstood {
                         let dh2 = dx * dx + dz * dz;
-                        let cy = 0.0 + (ly - dy);
+                        let cy = if rr.is_some() {
+                            center[1] - dy
+                        } else {
+                            t[1] + (ly - dy)
+                        };
                         center[1] = cy + sqrt(max(0.0, radius * radius - dh2));
                         grounded = true;
                         if ground_key.is_none() || bucket.key != "dungeon" {

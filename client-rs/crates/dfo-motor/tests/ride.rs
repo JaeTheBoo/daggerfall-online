@@ -286,7 +286,7 @@ fn replay(
                 "water" => m.water_surface_y = (!v.is_null()).then(|| from_hex(v)),
                 "carryBy" => {
                     let a = hexes(v);
-                    m.carry_by(a[0], a[1], a[2]);
+                    m.carry_by(&c, a[0], a[1], a[2]);
                 }
                 "carryTurn" => m.carry_turn(from_hex(v)),
                 "pin" => {

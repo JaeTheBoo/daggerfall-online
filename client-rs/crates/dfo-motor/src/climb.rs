@@ -601,24 +601,43 @@ impl PlayerMotor {
         (dx * dx + dz * dz > 1e-6).then(|| atan2(dx, dz))
     }
 
-    /// The frame the climb's readers see of this motor after an update: the classic climb only (no events, no
-    /// moves, no hold), the grip full, and no hold carried the body (climbTrackPos is bodyFeetAt).
-    pub fn climb_frame(&self, collider: &Collider) -> ClimbFrame<'static> {
+    /// The frame the climb's readers see of this motor after an update (what climbFeel, climbPose's climbRigInput and
+    /// climbSounds read of it): the frame's events, the move in flight, the hold, a leap's flight, the grip, and the
+    /// body's own way on the wall (climbTrackPos: bodyFeetAt less what a moving hold carried it).
+    pub fn climb_frame(&mut self, collider: &Collider) -> ClimbFrame<'_> {
         let feet = self.body_feet_at();
+        let c = self.pk.climb_carried;
+        let id = self.pk.mv_id;
+        self.pk.climb_mv = self.pk.mv.as_ref().map(|m| ClimbMove {
+            id,
+            kind: crate::motor::lane::climb_kind(m.kind),
+            t: m.t,
+            dur: m.dur,
+            speed: Some(m.speed),
+            split: Some(m.path.split),
+            exit: m.exit.is_some(),
+            turn: Some(m.turn),
+            from: Some(m.path.from),
+            up: Some(m.path.up),
+            to: Some(m.path.to),
+            hang: m.hang.map(|h| (h.normal, Some(h.lip_y))),
+            wall: m.wall,
+        });
+        let w = self.pk.wall.as_ref();
         ClimbFrame {
-            events: &[],
-            mv: None,
-            on_wall: false,
-            hanging: false,
-            wall_normal: None,
-            lip_y: None,
-            flight_dir: None,
-            grip: 1.0,
+            events: &self.pk.events,
+            mv: self.pk.climb_mv.as_ref(),
+            on_wall: w.is_some(),
+            hanging: w.is_some_and(|w| w.mode == crate::motor::lane::WallMode::Hang),
+            wall_normal: w.map(|w| w.normal),
+            lip_y: w.and_then(|w| w.lip_y),
+            flight_dir: self.pk.leap,
+            grip: self.pk.grip,
             vel_y: self.vel_y,
             classic: self.climb.as_ref().is_some_and(|c| c.is_climbing),
             pos: [self.pos[0] as f64, self.pos[1] as f64, self.pos[2] as f64],
             feet,
-            track: feet,
+            track: [feet[0] - c[0], feet[1] - c[1], feet[2] - c[2]],
             body_yaw: self.view.body_yaw,
             body_yaw_off: self.view.body_yaw_off,
             floor_gap: floor_gap_at(collider, feet),

@@ -527,6 +527,8 @@ pub struct Move {
     pub speed: f64,
     /// A corner's turn of the view.
     pub turn: f64,
+    /// The pose of the bucket it goes onto, when that rides one: the move rides it from there (set as it begins).
+    pub carrier: Option<Pose>,
 }
 
 impl Move {
@@ -547,6 +549,7 @@ impl Move {
             next: None,
             speed: 0.0,
             turn: 0.0,
+            carrier: None,
         }
     }
 }

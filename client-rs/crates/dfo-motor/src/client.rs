@@ -412,6 +412,8 @@ impl PlayerMotor {
     /// holdFrame: a frame the host holds the motor on reports nothing.
     pub fn hold_frame(&mut self) {
         self.jumped = false;
+        self.pk.parkoured.clear();
+        self.pk.events.clear();
         self.landed_fall_distance = 0.0;
     }
 
@@ -442,7 +444,8 @@ impl PlayerMotor {
         }
     }
 
-    /// offsetOrigin: the world shifted under the body - both ends of its step span, and the ring, with it.
+    /// offsetOrigin: the world shifted under the body - both ends of its step span, the ring, the smoothed eye, a move
+    /// in flight and a hold (its lip and its mover's remembered pose) with it.
     pub fn offset_origin(&mut self, offset: [f64; 3]) {
         for i in 0..3 {
             self.client.origin[i] += offset[i];
@@ -454,6 +457,26 @@ impl PlayerMotor {
         if let Some(a) = self.client.arena.as_mut() {
             for i in 0..3 {
                 a.centre[i] += offset[i];
+            }
+        }
+        if let Some(y) = self.view.eye_feet_y.as_mut() {
+            *y += offset[1];
+        }
+        if let Some(m) = self.pk.mv.as_mut() {
+            crate::parkour::offset_move(m, offset);
+        }
+        // a hold's lip, and a mover's remembered pose, move with the world: else the next step's carry takes the
+        // recentre for the mover's own motion
+        if let Some(y) = self.pk.wall.as_mut().and_then(|w| w.lip_y.as_mut()) {
+            *y += offset[1];
+        }
+        let wall = self.pk.wall.as_mut().and_then(|w| w.carrier.as_mut());
+        for c in [self.pk.mv.as_mut().and_then(|m| m.carrier.as_mut()), wall]
+            .into_iter()
+            .flatten()
+        {
+            for i in 0..3 {
+                c.t[i] += offset[i];
             }
         }
     }

@@ -194,7 +194,7 @@ pub fn meet_body(
     place(collider, None);
     collider.move_feet(&mut to, want[0], want[1], want[2], body.height(), false);
     let p = feet_of(body);
-    body.carry_by(to[0] - p[0], to[1] - p[1], to[2] - p[2]);
+    body.carry_by(collider, to[0] - p[0], to[1] - p[1], to[2] - p[2]);
     place(collider, Some(m1));
     before || !mover_presses(collider, key, body)
 }

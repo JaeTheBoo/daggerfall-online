@@ -364,22 +364,64 @@ impl PlayerMotor {
         }
     }
 
-    /// motor.js carryBy: a deck's or a mover's motion put on the body and both ends of its render span; a fall's
-    /// start rides with it. No motion state is touched.
-    pub fn carry_by(&mut self, dx: f64, dy: f64, dz: f64) {
+    /// motor.js carryBy: a deck's or a mover's motion put on the body and both ends of its render span, the smoothed eye
+    /// with it; a fall's start, a move in flight and a hold's lip ride with it, and the move's and the hold's movers are
+    /// read afresh from `collider` (the deck's motion is carried here, not again by the next step). No motion state is
+    /// touched.
+    pub fn carry_by(&mut self, collider: &Collider, dx: f64, dy: f64, dz: f64) {
+        for (i, d) in [dx, dy, dz].into_iter().enumerate() {
+            self.pk.climb_carried[i] += d;
+        }
+        if let Some(m) = self.pk.mv.as_mut() {
+            crate::parkour::offset_move(m, [dx, dy, dz]);
+        }
+        if let Some(y) = self.pk.wall.as_mut().and_then(|w| w.lip_y.as_mut()) {
+            *y += dy;
+        }
+        self.reanchor(collider);
         for (i, d) in [dx, dy, dz].into_iter().enumerate() {
             self.pos[i] = (self.pos[i] as f64 + d) as f32;
             self.prev_pos[i] = (self.prev_pos[i] as f64 + d) as f32;
+        }
+        if let Some(y) = self.view.eye_feet_y.as_mut() {
+            *y += dy;
         }
         if self.falling {
             self.fall_start += dy;
         }
     }
 
-    /// motor.js pinFeet: the body put at (x, y, z), both ends of the span with it; no motion state is touched.
+    /// motor.js _reanchor: the move's and the hold's movers read afresh, each kept where its bucket has no pose now.
+    fn reanchor(&mut self, collider: &Collider) {
+        if let Some(m) = self.pk.mv.as_mut() {
+            if m.carrier.is_some() {
+                if let Some(p) = m.key.and_then(|k| collider.bucket_pose(k)) {
+                    m.carrier = Some(p);
+                }
+            }
+        }
+        if let Some(w) = self.pk.wall.as_mut() {
+            if w.carrier.is_some() {
+                if let Some(p) = w.key.and_then(|k| collider.bucket_pose(k)) {
+                    w.carrier = Some(p);
+                }
+            }
+        }
+    }
+
+    /// motor.js pinFeet: the body put at (x, y, z), both ends of the span with it. A pin is a placement: the move, the
+    /// hold, the late press, the flight and a carried hold are over, and the eye's smoothing primes afresh.
     pub fn pin_feet(&mut self, x: f64, y: f64, z: f64) {
+        self.pk.mv = None;
+        if self.pk.wall.is_some() {
+            self.wall_end();
+        }
+        self.pk.off_edge = None;
+        self.pk.leap = None;
+        self.pk.restore = None;
         self.pos = [x as f32, y as f32, z as f32];
         self.prev_pos = self.pos;
+        self.view.eye_feet_y = None;
     }
 
     /// motor.js carryTurn: a turn the world gave the body, counted.
@@ -708,6 +750,7 @@ impl PlayerMotor {
         }
         self.jumped = false;
         self.pk.parkoured.clear();
+        self.pk.events.clear();
         self.landed_fall_distance = 0.0;
         let frame_dt = min(dt, MAX_FRAME_DT) * self.client.time_scale;
         self.capture_input_actions(input);
