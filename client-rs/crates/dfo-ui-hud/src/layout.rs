@@ -244,7 +244,7 @@ pub fn handle_rects(p: &Piece, r: [f64; 4]) -> Vec<(Handle, [f64; 4])> {
 }
 
 /// The banner's box, its wrapped words and its buttons.
-pub type BannerLayout = ([f64; 4], Vec<String>, Vec<(BannerButton, [f64; 4], &'static str)>);
+pub type BannerLayout = ([f64; 4], Vec<String>, Vec<(BannerButton, [f64; 4], String)>);
 
 /// A banner button.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -534,18 +534,33 @@ impl HudEditor {
     }
 
     fn banner_layout(&self, prefs: &HudPrefs, font: &Font, view: (f64, f64)) -> BannerLayout {
-        let max_w = (view.0 - 24.0).min(760.0);
-        let bw: Vec<f64> = Self::buttons(prefs).iter().map(|(_, l)| text_w(font, l, BANNER_SIZE) + 20.0).collect();
-        let words_w = max_w - 24.0 - bw.iter().map(|w| w + 10.0).sum::<f64>();
+        // the sheet stands it at left 50%, so it shrinks to fit half the view; a tight banner breaks its buttons'
+        // labels at their words, as the flex row does
+        let max_w = (view.0 - 24.0).min(view.0 / 2.0).max(200.0);
+        let labels = Self::buttons(prefs);
+        let one_line: f64 = labels.iter().map(|(_, l)| text_w(font, l, BANNER_SIZE) + 30.0).sum();
+        let words_full = text_w(font, &self.banner_text(), BANNER_SIZE);
+        let tight = 28.0 + one_line + words_full.min(200.0) > max_w;
+        let labels: Vec<(BannerButton, String)> =
+            labels.iter().map(|&(b, l)| (b, if tight { l.replace(": ", ":\n") } else { l.to_string() })).collect();
+        let bw: Vec<f64> = labels
+            .iter()
+            .map(|(_, l)| l.lines().map(|x| text_w(font, x, BANNER_SIZE)).fold(0.0, f64::max) + 20.0)
+            .collect();
+        let buttons_w = bw.iter().map(|w| w + 10.0).sum::<f64>();
+        // the words keep a column of their own (the sheet's sans face sets them about 185 px wide here)
+        let words_w = (max_w - 28.0 - buttons_w).max(185.0);
+        let max_w = max_w.max(28.0 + words_w + buttons_w).min(view.0 - 24.0);
         let lines = crate::kit::wrap(font, &self.banner_text(), BANNER_SIZE, words_w.max(80.0));
-        let h = (lines.len() as f64 * 17.0).max(24.0) + 14.0;
+        let h = (lines.len() as f64 * 17.0).max(24.0) + 18.0;
         let (x, y) = self.banner_at.unwrap_or(((view.0 - max_w) / 2.0, (view.1 * 0.3).round()));
         let mut bx = x + 14.0 + words_w + 10.0;
-        let buttons = Self::buttons(prefs)
-            .iter()
+        let buttons = labels
+            .into_iter()
             .zip(&bw)
-            .map(|(&(b, l), &w)| {
-                let r = [bx, y + (h - 24.0) / 2.0, w, 24.0];
+            .map(|((b, l), &w)| {
+                let bh = l.lines().count() as f64 * 17.0 + 10.0;
+                let r = [bx, y + (h - bh) / 2.0, w, bh];
                 bx += w + 10.0;
                 (b, r, l)
             })
@@ -639,7 +654,10 @@ impl HudEditor {
                 border(out, br, 1.0, rgb(0x8b8578, 1.0));
             }
             let c = if b == BannerButton::Lock { rgb(0x0e1013, 1.0) } else { rgb(0xd8cfae, 1.0) };
-            text(out, font, l, br[0] + 10.0, br[1] + 6.0, BANNER_SIZE, c);
+            for (i, part) in l.lines().enumerate() {
+                let pw = text_w(font, part, BANNER_SIZE);
+                text(out, font, part, br[0] + (br[2] - pw) / 2.0, br[1] + 6.0 + i as f64 * 17.0, BANNER_SIZE, c);
+            }
         }
     }
 }

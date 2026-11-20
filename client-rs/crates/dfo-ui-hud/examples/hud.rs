@@ -84,5 +84,38 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         IliacPanel::default().draw(&mut q, &iliac_model(), &shots.f3, view);
         shots.save(&format!("uia-rs-hud-iliac-{v}"), &q)?;
     }
+    if want("layout") {
+        // the stand-in HUD of hud-layout.js: plain boxes, the bars three rows
+        let seen: Vec<dfo_ui_hud::layout::Seen> = vec![
+            ("compass", [380.0, 8.0, 200.0, 28.0]),
+            ("foe", [330.0, 56.0, 300.0, 18.0]),
+            ("vitals", [16.0, 516.0, 220.0, 40.0]),
+            ("hotbar", [300.0, 540.0, 360.0, 44.0]),
+        ];
+        let mut q = Quads::new();
+        fill(&mut q, [0.0, 0.0, view.0, view.1], rgb(0x2a2f24, 1.0));
+        for (_, r) in &seen {
+            fill(&mut q, *r, rgb(0x3a4031, 1.0));
+        }
+        for i in 0..3 {
+            fill(&mut q, [16.0, 516.0 + 14.0 * f64::from(i), 220.0, 10.0], rgb(0x5a6048, 1.0));
+        }
+        let prefs = dfo_ui_hud::layout::HudPrefs { locked: false, ..Default::default() };
+        let layout = dfo_ui_hud::layout::HudLayout::default();
+        dfo_ui_hud::layout::HudEditor::new().draw(&mut q, &prefs, &layout, &seen, &shots.f3, view);
+        shots.save(&format!("uia-rs-hud-layout-{v}"), &q)?;
+    }
+    if want("town") {
+        let mut q = Quads::new();
+        fill(&mut q, [0.0, 0.0, view.0, view.1], rgb(0x2a2f24, 1.0));
+        let town = dfo_ui_hud::town_panel::TownView {
+            name: "Daggerfall".into(),
+            lines: vec!["The Mages Guild holds the town.".into(), "Prosperity: thriving.".into()],
+            unseen: 2,
+            bounty: true,
+        };
+        dfo_ui_hud::town_panel::TownPanel::default().draw(&mut q, &shots.f3, &town, view, (view.0 / 2.0, 52.0));
+        shots.save(&format!("uia-rs-hud-town-{v}"), &q)?;
+    }
     Ok(())
 }
