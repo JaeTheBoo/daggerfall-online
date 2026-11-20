@@ -172,7 +172,7 @@ pub fn market_sorts(view: &str) -> Option<&'static [&'static str]> {
 
 /// `marketPageOf`: a page as the service reads it, its first for anything but a whole number in range.
 pub fn market_page_of(n: f64) -> f64 {
-    if safe_int(n) && n >= 0.0 && n < MARKET_PAGES_MAX {
+    if safe_int(n) && (0.0..MARKET_PAGES_MAX).contains(&n) {
         n
     } else {
         0.0
@@ -245,13 +245,16 @@ impl Recipe {
     }
 }
 
+/// The name a recipe's piece wears on the board's rows (`recipeShownName`), or `None`.
+pub type ShownName<'a> = &'a dyn Fn(&Recipe) -> Option<String>;
+
 /// `recipesNamed`: the ids of the recipes of `families` (None: every family) whose name, or the name their piece wears
 /// (`shown`), holds every word of the search.
 pub fn recipes_named(
     recipes: &[Recipe],
     query: Option<&str>,
     families: Option<&[&str]>,
-    shown: Option<&dyn Fn(&Recipe) -> Option<String>>,
+    shown: Option<ShownName<'_>>,
 ) -> Vec<String> {
     let words = search_words(query);
     recipes
@@ -539,7 +542,8 @@ pub fn wear_of(item: &Value) -> f64 {
 
 /// `wearCondition`: the condition a piece minted at `wear` takes, at least 1.
 pub fn wear_condition(max_condition: f64, wear: f64) -> f64 {
-    if !(max_condition > 0.0) {
+    // NaN and nought both come back as given
+    if max_condition.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) {
         return max_condition;
     }
     crate::js::max(1.0, crate::js::min(max_condition, round((max_condition * wear) / WEAR_WHOLE)))

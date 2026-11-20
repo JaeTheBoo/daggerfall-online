@@ -142,7 +142,7 @@ fn market_law_matches_js() {
             let fam: Option<Vec<&str>> =
                 a.get(1).and_then(Value::as_array).map(|l| l.iter().filter_map(Value::as_str).collect());
             let shown = |r: &Recipe| (r.id.encode_utf16().count() % 2 == 1).then(|| "Ebony Dagger".to_string());
-            let shown_ref: Option<&dyn Fn(&Recipe) -> Option<String>> = (a.get(2).is_some()).then_some(&shown);
+            let shown_ref: Option<m::ShownName<'_>> = (a.get(2).is_some()).then_some(&shown);
             json!(m::recipes_named(&recipes, s(&a[0]), fam.as_deref(), shown_ref))
         }
         "marketRecipesOf" => json!(m::market_recipes_of(&recipes, a[0].as_array().map(Vec::as_slice))),

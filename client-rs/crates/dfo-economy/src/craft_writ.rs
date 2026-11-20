@@ -110,7 +110,8 @@ impl CraftBook {
                 out.push((at, n));
                 left -= n;
             }
-            return (!(left > 0.0)).then_some(out);
+            // a NaN count is no shortfall, as the JS reads it
+            return (left.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater)).then_some(out);
         }
         let pieces = pieces?;
         let ids: Vec<&str> = pieces.iter().filter_map(Value::as_str).filter(|p| provenance_ok(p)).collect();
