@@ -7,6 +7,8 @@ import { sdCopyKeyOf } from '../../../src/scenes/superDungeon/sdCopy.js';
 import { vaultAsSpoils } from '../../../src/scenes/delve/delveVaultServed.js';
 import { createArrivalSetDown } from '../../../src/scenes/arrivalSetDown.js';
 import { lootPlace, eliteLootOptions, lootPileMarkers } from '../../../src/scenes/roomBaseRoll.js';
+import { ROOM_TAKEN_TEXT, ROOM_LAPSED_TEXT, LOOT_SKEW_TEXT, ROOM_CLAIM_TIMEOUT_MS, ROOM_PUT_RESAY_MS } from '../../../src/systems/roomLoot.js';
+import { CLAIM_KEEP_MS, CLAIMS_KEPT_MAX } from '../../../src/systems/loot/claimLedger.js';
 import { sceneCases } from './cases.mjs';
 
 const c = sceneCases();
@@ -102,5 +104,8 @@ const blocks = [
   { originX: 0, originZ: 100, layout: { markers: [{ archive: 216, x: 2, y: 2, z: 2, position: 1 }, { record: 19, x: 0.25, y: 1, z: -3 }] } },
 ];
 c.add('lootPileMarkers', [blocks], lootPileMarkers(blocks).map((p) => ({ pos: p.pos, isFixed: p.isFixed, stopKey: p.stopKey, position: p.marker.position ?? null })));
+
+// ── room loot's words and clocks ──
+c.add('roomLootWords', [], [ROOM_TAKEN_TEXT, ROOM_LAPSED_TEXT(), LOOT_SKEW_TEXT(), ROOM_CLAIM_TIMEOUT_MS, ROOM_PUT_RESAY_MS, CLAIM_KEEP_MS, CLAIMS_KEPT_MAX]);
 
 console.log('scenes_top4', c.write('scenes_top4.json'));

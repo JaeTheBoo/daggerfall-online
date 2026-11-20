@@ -10,6 +10,7 @@ use dfo_scenerules::scenes::super_dungeon::sd_copy_key_of;
 use dfo_scenerules::scenes::top::arrival_set_down::ArrivalSetDown;
 use dfo_scenerules::scenes::top::dungeon_identity::{dungeon_id_of, dungeon_identity, Ground};
 use dfo_scenerules::scenes::top::room_base_roll::{elite_loot_options, loot_pile_markers, loot_place, LootPlace};
+use dfo_scenerules::scenes::top::room_loot_host as rl;
 use serde_json::{json, Value};
 
 /// The fixture's fake collider: its hits read off the ray's numbers, as the .mjs writes it.
@@ -103,6 +104,15 @@ fn scenes_top4_matches_js() {
                 })
                 .collect::<Vec<_>>())
         }
+        "roomLootWords" => json!([
+            rl::ROOM_TAKEN_TEXT,
+            rl::room_lapsed_text(),
+            rl::loot_skew_text(),
+            rl::ROOM_CLAIM_TIMEOUT_MS,
+            rl::ROOM_PUT_RESAY_MS,
+            rl::CLAIM_KEEP_MS,
+            rl::CLAIMS_KEPT_MAX
+        ]),
         _ => panic!("no case {name}"),
     });
 }
