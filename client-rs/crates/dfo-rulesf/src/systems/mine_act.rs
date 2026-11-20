@@ -124,7 +124,7 @@ impl MineAct {
         let rest = rest_s();
         let aloft = self.swing > rest;
         self.swing = jsmath::max(0.0, self.swing - dt);
-        if aloft && !(self.swing > rest) {
+        if aloft && self.swing.partial_cmp(&rest) != Some(std::cmp::Ordering::Greater) {
             self.landed += 1.0;
         }
         if self.done || self.cancelled {

@@ -219,16 +219,15 @@ pub fn mark_dream_played(entry: &mut Value) {
 /// `randomCemeteryLocationIndex(mapTable, roll)`: one of the region's cemetery rows, picked uniformly.
 pub fn random_cemetery_location_index(map_table: &Value, roll: &mut dyn FnMut() -> f64) -> Option<usize> {
     let rows = map_table.as_array()?;
-    let found: Vec<usize> = (0..rows.len())
-        .filter(|&i| rows[i].get("dungeonType").and_then(Value::as_f64) == Some(CEMETERY))
-        .collect();
+    let found: Vec<usize> =
+        (0..rows.len()).filter(|&i| rows[i].get("dungeonType").and_then(Value::as_f64) == Some(CEMETERY)).collect();
     if found.is_empty() {
         return None;
     }
     let n = found.len() as f64;
     let at = (roll() * n).floor();
     // a roll below 0 or NaN picks no row (the JS reads `undefined`)
-    if !(at >= 0.0) {
+    if at.is_nan() || at < 0.0 {
         return None;
     }
     found.get(at.min(n - 1.0) as usize).copied()

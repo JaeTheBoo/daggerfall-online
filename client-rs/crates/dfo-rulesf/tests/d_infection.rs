@@ -23,7 +23,8 @@ fn or_throw(want: &Value, got: Value, none: Value) -> Value {
 
 #[test]
 fn infection_matches_js() {
-    let wants: Vec<Value> = common::cases("d_infection.json").into_iter().filter(|c| c[0] == "entity").map(|c| c[2].clone()).collect();
+    let wants: Vec<Value> =
+        common::cases("d_infection.json").into_iter().filter(|c| c[0] == "entity").map(|c| c[2].clone()).collect();
     let mut at = 0;
     common::check("d_infection.json", 450, |name, a| match name {
         "consts" => {

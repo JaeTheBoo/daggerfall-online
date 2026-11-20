@@ -17,7 +17,8 @@ fn load(raw: &Value) -> (Character, Value) {
 }
 
 fn snap(c: &Character, read: &Value) -> Value {
-    let stats: Vec<Value> = Stat::ALL.iter().map(|&s| c.stats.as_ref().map_or(Value::Null, |p| json!(p.raw(s)))).collect();
+    let stats: Vec<Value> =
+        Stat::ALL.iter().map(|&s| c.stats.as_ref().map_or(Value::Null, |p| json!(p.raw(s)))).collect();
     json!({ "level": c.level, "stats": stats, "ready": c.ready_to_level_up, "pending": c.pending_level,
         "pool": c.pending_bonus_pool, "oghma": c.oghma_level_up, "items": c.items, "read": read })
 }
