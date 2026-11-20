@@ -26,6 +26,10 @@ const { STRUCK_BODY_PARTS } = await import(`${src}combat/formulas.js`);
 const { PCAAO_BODY_PARTS } = await import(`${src}combat/pcaao.js`);
 const { remoteModel } = await import(`${src}ui/enhanced/enhancedInventory.js`);
 const { inventoryItemImage } = await import(`${src}systems/item/itemTemplates.js`);
+const { rarityOf } = await import(`${src}systems/loot/lootRarity.js`);
+const { isMaterialItem, materialKeys } = await import(`${src}systems/materialsBag.js`);
+const { mintMaterialItem } = await import(`${src}systems/professions/profItems.js`);
+const { survivalOn } = await import(`${src}systems/survival/switch.js`);
 const { readBountyMarksIn, BOUNTY_LEGEND_TEXT, REVENANT_LEGEND_TEXT } = await import(`${src}ui/bounty/bountyMapMark.js`);
 
 // ---- items ----
@@ -159,4 +163,23 @@ marks.boxed = [{ x0: 0, y0: 0, w: 1000, h: 500 }, { x0: -1234.25, y0: -777.5, w:
 mkdirSync(OUT, { recursive: true });
 // the plaque's words (armourPlaque's toFixed(1))
 for (const a of armour) Object.assign(a, { stockText: a.stock.toFixed(1), redoneText: a.redone.toFixed(1) });
-writeFileSync(join(OUT, 'fields.json'), JSON.stringify({ counter, ctxs: CTXS, items, armour, remote, marks }));
+// ---- the loot filter's facts: rarityOf and isMaterialItem ----
+const minted = { items: [] };
+for (const key of materialKeys().filter((_, i) => i % 7 === 0)) {
+  try { const it = mintMaterialItem(key); if (it) minted.items.push(it); } catch { /* a key with no pack form */ }
+}
+const LOOT = [
+  ...ITEMS,
+  ...minted.items,
+  ...minted.items.slice(0, 4).flatMap((it) => [
+    { ...it, questItem: true }, { ...it, equipSlot: 2 }, { ...it, enchantments: [{ type: 1, param: 2 }] }, { ...it, foodStage: 1 },
+    { ...it, group: 'Nope' },
+  ]),
+  { group: 'Weapons', templateIndex: 113, rarity: 'rare' }, { group: 'Weapons', templateIndex: 113, rarity: 'legendary' },
+  { group: 'Weapons', templateIndex: 113, rarity: 'artifact' }, { group: 'Weapons', templateIndex: 113, rarity: 'nope' },
+  { group: 'Armor', templateIndex: 102, magic: true }, { group: 'Armor', templateIndex: 102, enchantments: [] },
+  { group: 'Armor', templateIndex: 102, customEnchantments: [{ effectKey: 'x' }] }, { group: 'Jewellery', templateIndex: 133, rarity: 'gilded', artifact: 0 },
+];
+const loot = { survival: survivalOn(), rows: LOOT.map((it) => ({ item: it, rarity: rarityOf(it), material: isMaterialItem(it) })) };
+
+writeFileSync(join(OUT, 'fields.json'), JSON.stringify({ counter, ctxs: CTXS, items, armour, remote, marks, loot }));

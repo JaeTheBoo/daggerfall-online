@@ -61,6 +61,25 @@ pub fn fill_item(it: &mut Item, js: &Value) {
         (max > 0.0 && !is_survival_item(js)).then(|| (num(js, "currentCondition").unwrap_or(0.0) as i32, max as i32));
 }
 
+/// What the loot filter reads of a piece that the net Item does not carry: its tier and whether the Materials Bag
+/// takes it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LootFacts {
+    /// lootRarity.js `rarityOf`: an artifact, its own rolled tier, Magic for an enchanted piece, else Common.
+    pub rarity: String,
+    /// materialsBag.js `isMaterialItem`: a piece the bag's mint makes, unworn, unenchanted and fresh.
+    pub material_item: bool,
+}
+
+/// `rarityOf(item)` and `isMaterialItem(item)` on an item's JS record. `bag` is built once per rules
+/// (`MaterialsBag::new(rules, survivalOn())`).
+pub fn loot_facts(js: &Value, bag: &dfo_sysa::materials_bag::MaterialsBag) -> LootFacts {
+    match dfo_items::Item::from_value(js) {
+        Some(it) => LootFacts { rarity: dfo_items::rarity::rarity_of(&it), material_item: bag.is_material_item(&it) },
+        None => LootFacts { rarity: "common".into(), material_item: false },
+    }
+}
+
 /// A shelf ware's price at a counter that sells (enhancedTrade.js `rowPrice` in Buy mode, `quotePriceFor`'s remote
 /// side): the one ware's lot cost (`tradeCost`), haggled (`getTradePrice`). None where the JS throws.
 pub fn shelf_price(counter: &Counter, ware: &Value, opts: &CostOptions, skills: Skills) -> Option<i64> {

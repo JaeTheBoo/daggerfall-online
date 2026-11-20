@@ -7,7 +7,8 @@ use dfo_intent::{Item, MapMarkKind, Player};
 use dfo_items::{ItemRules, Rri};
 use dfo_net::intent::NetWorld;
 use dfo_net::window_fields::{
-    armour_figure, doll_armour, fill_item, map_marks, remote_title, shelf_price, MarksBox, Remote, BAY_SHEET,
+    armour_figure, doll_armour, fill_item, loot_facts, map_marks, remote_title, shelf_price, MarksBox, Remote,
+    BAY_SHEET,
 };
 use serde_json::Value;
 use std::path::PathBuf;
@@ -126,4 +127,18 @@ fn the_maps_circles_past_the_bay_too() {
     world.set_player(Some(Player::default()));
     let bay = map_marks(m["bounties"].as_array().unwrap(), m["lairs"].as_array().unwrap(), BAY_SHEET);
     assert_eq!(world.player().unwrap().map_marks, bay);
+}
+
+#[test]
+fn loot_facts_read_as_the_loot_filter_reads_them() {
+    let fx = fixture();
+    let rules = ItemRules::new(Rri::default());
+    let bag = dfo_sysa::materials_bag::MaterialsBag::new(&rules, fx["loot"]["survival"] == true);
+    let rows = fx["loot"]["rows"].as_array().unwrap();
+    assert!(rows.iter().filter(|r| r["material"] == true).count() >= 3, "the fixture mints materials");
+    for r in rows {
+        let got = loot_facts(&r["item"], &bag);
+        assert_eq!(got.rarity, r["rarity"].as_str().unwrap(), "{}", r["item"]);
+        assert_eq!(got.material_item, r["material"] == true, "{}", r["item"]);
+    }
 }

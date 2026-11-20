@@ -775,6 +775,7 @@ dependencies = [
  "dfo-seats",
  "dfo-sheet",
  "dfo-society",
+ "dfo-sysa",
  "dfo-travel",
  "dfo-ui-social",
  "dfo-wire",
