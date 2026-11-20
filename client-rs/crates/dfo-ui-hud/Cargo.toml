@@ -6,6 +6,7 @@ publish.workspace = true
 description = "DFO Online's HUD pieces beyond classic Daggerfall (the HUD layout, escort faces, status tips, tags, readouts, dials, hit numbers), drawn with dfo-ui."
 
 [dependencies]
+dfo-js = { path = "../dfo-js" }
 dfo-assets = { path = "../dfo-assets" }
 dfo-ui = { path = "../dfo-ui" }
 # the Enhanced Plus kit's roles (the card table's window, panels, wells and presses)

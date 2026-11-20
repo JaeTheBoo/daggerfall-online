@@ -193,7 +193,7 @@ pub fn sheet(v: &View, d: &BookData) -> Sheet<BookRequest> {
     let chips: Vec<&String> = [sel.target.as_ref(), sel.element.as_ref()].into_iter().flatten().collect();
     if !chips.is_empty() {
         let widths: Vec<f64> = chips.iter().map(|t| v.measure.width(Face::Small, t) + 20.0).collect();
-        let mut cx = x + (w - widths.iter().sum::<f64>() - 8.0 * (widths.len() as f64 - 1.0)) / 2.0;
+        let mut cx = x + (w - dfo_js::sum(widths.iter().copied()) - 8.0 * (widths.len() as f64 - 1.0)) / 2.0;
         for (t, cw) in chips.iter().zip(widths) {
             let r = Rect::new(cx.max(x), y, cw.min(w), 26.0);
             s.boxed(r, Role::Chip, Look::REST);

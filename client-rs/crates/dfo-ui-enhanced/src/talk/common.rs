@@ -110,7 +110,7 @@ pub fn wrap_centred(widths: &[f64], max_w: f64, gap: f64, row_h: f64, cx: f64, y
     }
     let mut out = vec![(0.0, 0.0); widths.len()];
     for (ri, row) in rows.iter().enumerate() {
-        let total: f64 = row.iter().map(|&i| widths[i]).sum::<f64>() + gap * row.len().saturating_sub(1) as f64;
+        let total: f64 = dfo_js::sum(row.iter().map(|&i| widths[i])) + gap * row.len().saturating_sub(1) as f64;
         let mut x = (cx - total / 2.0).floor();
         for &i in row {
             out[i] = (x, y + ri as f64 * (row_h + gap));

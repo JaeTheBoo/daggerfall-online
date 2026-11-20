@@ -113,7 +113,7 @@ pub fn tiles_in_view(b: [f64; 4]) -> Vec<(i32, i32)> {
     let (cx, cy) = ((b[0] + b[2]) / 2.0 / t - 0.5, (b[1] + b[3]) / 2.0 / t - 0.5);
     let mut out: Vec<(i32, i32)> = (r[1]..=r[3]).flat_map(|ty| (r[0]..=r[2]).map(move |tx| (tx, ty))).collect();
     let d = |p: &(i32, i32)| (p.0 as f64 - cx).powi(2) + (p.1 as f64 - cy).powi(2);
-    out.sort_by(|a, b| d(a).total_cmp(&d(b)));
+    dfo_js::sort_by(&mut out, |a, b| d(a) - d(b));
     out
 }
 

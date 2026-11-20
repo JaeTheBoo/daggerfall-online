@@ -713,7 +713,8 @@ pub fn tab_rects(hud: &Hud, font: &Font, win: [f64; 4], labels: &[String]) -> Ve
     let k = |v: f64| hud.css(v);
     let row = win[2] - k(SIDE * 2.0);
     let natural: Vec<f64> = labels.iter().map(|l| hud.text_w(font, l, px(13.0)) + k(44.0)).collect();
-    let spare = (row - natural.iter().sum::<f64>() - k(TAB_GAP) * (labels.len() as f64 - 1.0)) / labels.len() as f64;
+    let spare =
+        (row - dfo_js::sum(natural.iter().copied()) - k(TAB_GAP) * (labels.len() as f64 - 1.0)) / labels.len() as f64;
     let mut x = win[0] + k(SIDE);
     natural
         .iter()

@@ -257,7 +257,7 @@ fn broken_run(mb: &mut MeshBuilder, p: [f64; 2], q: [f64; 2], mut gaps: Vec<Gap>
     let len = hypot(&[q[0] - p[0], q[1] - p[1]]);
     let (ux, uz) = ((q[0] - p[0]) / len, (q[1] - p[1]) / len);
     let at_ = |t: f64| [p[0] + ux * t, p[1] + uz * t];
-    gaps.sort_by(|a, b| a.0.total_cmp(&b.0));
+    dfo_js::sort_by(&mut gaps, |a, b| a.0 - b.0);
     let mut s0 = 0.0;
     for (at, w, lintel) in gaps {
         let (a, b) = (at_(s0), at_(at - w / 2.0));

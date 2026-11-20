@@ -845,7 +845,7 @@ impl IliacPanel {
             let (s0, s1) = (m.sides[0].to_uppercase(), m.sides[1].to_uppercase());
             let parts =
                 [chip(&p0), text_w(font, &s0, 11.0), text_w(font, "-", 11.0), text_w(font, &s1, 11.0), chip(&p1)];
-            let dw: f64 = parts.iter().sum::<f64>() + 4.0 * 5.0;
+            let dw: f64 = dfo_js::sum(parts.iter().copied()) + 4.0 * 5.0;
             let mut dx = (hx + (hw - dw) / 2.0).round();
             let wy = mid(ly, 21.5, 11.0);
             for (k, s) in [(0usize, &p0), (1, &s0), (2, &"-".to_string()), (3, &s1), (4, &p1)] {

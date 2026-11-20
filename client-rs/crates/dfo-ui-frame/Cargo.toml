@@ -6,6 +6,7 @@ publish.workspace = true
 description = "DFO Online's screen frame and small HUD pieces: the loading, update, prison, blood and freeze screens, the window stack and its motion, the cursor, the intro's town and Tamriel, the start choice, the HUD's advance, flicker, foe target, renown and shortcuts, the siege and serpent bars, and the doors that open the classic windows, drawn with dfo-ui."
 
 [dependencies]
+dfo-js = { path = "../dfo-js" }
 dfo-assets = { path = "../dfo-assets" }
 dfo-ui = { path = "../dfo-ui" }
 dfo-ui-world = { path = "../dfo-ui-world" }

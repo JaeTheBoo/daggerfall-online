@@ -295,7 +295,7 @@ pub fn multiply(a: &Mat4, b: &Mat4) -> Mat4 {
     let mut r = [0.0; 16];
     for col in 0..4 {
         for row in 0..4 {
-            r[col * 4 + row] = (0..4).map(|k| a[k * 4 + row] * b[col * 4 + k]).sum();
+            r[col * 4 + row] = dfo_js::sum((0..4).map(|k| a[k * 4 + row] * b[col * 4 + k]));
         }
     }
     r

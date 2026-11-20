@@ -730,7 +730,7 @@ fn draw_tip(out: &mut Quads, font: &Font, hud: Hud, t: &Tip, sx: f64, sy: f64) {
             lines.push((l, 0.85, col));
         }
     }
-    let h = lines.iter().map(|l| hud.line_h(font, l.1) + 3.0).sum::<f64>() + 16.0;
+    let h = dfo_js::sum(lines.iter().map(|l| hud.line_h(font, l.1) + 3.0)) + 16.0;
     let mut x = sx + 18.0;
     let mut y = sy + 18.0;
     if x + w > hud.w - 8.0 {

@@ -74,7 +74,7 @@ pub fn acts<R: Clone>(s: &mut Sheet<R>, v: &View, x: f64, y: f64, max_w: f64, li
 
 /// The total width of an unwrapped `.acts` row.
 pub fn acts_w<R>(v: &View, list: &[Act<R>]) -> f64 {
-    list.iter().map(|a| act_w(v, &a.label)).sum::<f64>() + ACTS_GAP * list.len().saturating_sub(1) as f64
+    dfo_js::sum(list.iter().map(|a| act_w(v, &a.label))) + ACTS_GAP * list.len().saturating_sub(1) as f64
 }
 
 /// A column that fills from the top of `area`, scrolled by `scroll`: each `take` reserves a band and answers it

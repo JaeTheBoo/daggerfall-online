@@ -34,7 +34,7 @@ pub fn build_eg_horn(seconds: f64) -> Vec<f32> {
             * (1.0 + VIBRATO_DEPTH * (2.0 * PI * VIBRATO_HZ * t).sin());
         cycles += f / rate;
         let angle = cycles * 2.0 * PI;
-        let v: f64 = HORN_PARTIALS.iter().enumerate().map(|(k, p)| p * ((k as f64 + 1.0) * angle).sin()).sum();
+        let v: f64 = dfo_js::sum(HORN_PARTIALS.iter().enumerate().map(|(k, p)| p * ((k as f64 + 1.0) * angle).sin()));
         let attack = (t / 0.12).min(1.0);
         let release = ((seconds - t) / 0.5).min(1.0);
         let breath = if t < EG_HORN_STEP_S { 0.8 } else { 1.0 };

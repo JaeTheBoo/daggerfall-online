@@ -6,6 +6,7 @@ publish.workspace = true
 description = "DFO Online's larger windows beyond classic Daggerfall (item maker, shipyard, sky, stats card, profile, lockpick, wyrd, PvP spell menu, bank, spyglass, social menu), drawn with dfo-ui."
 
 [dependencies]
+dfo-js = { path = "../dfo-js" }
 dfo-assets = { path = "../dfo-assets" }
 dfo-ui = { path = "../dfo-ui" }
 dfo-ui-world = { path = "../dfo-ui-world" }

@@ -287,7 +287,7 @@ pub fn sheet(v: &View, card: &RestCard) -> Sheet<RestRequest> {
     } else {
         let widths: Vec<f64> =
             presses.iter().map(|(l, _)| (v.measure.width(Face::Body, &l.to_uppercase()) + 32.0).max(130.0)).collect();
-        let total = widths.iter().sum::<f64>() + 10.0 * (widths.len().saturating_sub(1)) as f64;
+        let total = dfo_js::sum(widths.iter().copied()) + 10.0 * (widths.len().saturating_sub(1)) as f64;
         let mut x = (cx - total / 2.0).floor();
         for ((label, req), bw) in presses.iter().zip(widths) {
             s.button(v, Rect::new(x, acts_y, bw, btn_h), &label.to_uppercase(), Role::Button, Look::REST, req.clone());

@@ -39,7 +39,7 @@ impl CardLine {
 
 /// The card's box `[x, y, w, h]` for `lines` at `(x, y)`, `w` wide.
 pub fn card_rect(x: f64, y: f64, w: f64, lines: &[CardLine]) -> [f64; 4] {
-    let h = lines.iter().map(|l| if l.bar.is_some() { LINE_H + 3.0 } else { LINE_H }).sum::<f64>();
+    let h = dfo_js::sum(lines.iter().map(|l| if l.bar.is_some() { LINE_H + 3.0 } else { LINE_H }));
     [x, y, w, h + PAD * 2.0]
 }
 

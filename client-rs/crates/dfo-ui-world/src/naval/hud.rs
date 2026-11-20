@@ -187,7 +187,7 @@ pub fn layout_crew_lines(
         born: i64,
     }
     let mut sorted: Vec<&SayPoint> = points.iter().collect();
-    sorted.sort_by(|a, b| a.distance.total_cmp(&b.distance));
+    dfo_js::sort_by(&mut sorted, |a, b| a.distance - b.distance);
     let mut said: Vec<Group> = Vec::new();
     for p in sorted {
         let together = matches!(p.kind, SayKind::Sing | SayKind::Shout);
@@ -266,7 +266,7 @@ pub fn layout_crew_lines(
         m.bubbles = out.iter().map(|(b, k, born)| (k.clone(), (*born, b.lift))).collect();
     }
     let mut laid: Vec<SayLaid> = out.into_iter().map(|(b, _, _)| b).collect();
-    laid.sort_by(|a, b| a.distance.total_cmp(&b.distance));
+    dfo_js::sort_by(&mut laid, |a, b| a.distance - b.distance);
     laid
 }
 
@@ -428,7 +428,13 @@ pub fn layout_naval_tags(
         }
     };
     let mut order: Vec<usize> = (0..points.len()).collect();
-    order.sort_by(|&a, &b| rank(a).cmp(&rank(b)).then(dist(&points[a]).total_cmp(&dist(&points[b]))));
+    dfo_js::sort_by(&mut order, |&a, &b| {
+        if rank(a) != rank(b) {
+            f64::from(rank(a)) - f64::from(rank(b))
+        } else {
+            dist(&points[a]) - dist(&points[b])
+        }
+    });
     let mut placed: Vec<Bounds> = Vec::new();
     let mut keep: HashMap<usize, bool> = HashMap::new();
     for i in order {

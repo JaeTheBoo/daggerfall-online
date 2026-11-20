@@ -6,6 +6,7 @@ publish.workspace = true
 description = "The first-person weapon view: the swing machine's frame clock, the item's animation set, the metal dye, Weapon Widget's sheathe, bob and inertia, and the arm's pace tables. Display only."
 
 [dependencies]
+dfo-js = { path = "../dfo-js" }
 dfo-assets = { path = "../dfo-assets" }
 # The weapon tables and the screen placement live in dfo-render's fp_weapon; this crate feeds them.
 dfo-render = { path = "../dfo-render" }

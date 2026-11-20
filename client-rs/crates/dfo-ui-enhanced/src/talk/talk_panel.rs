@@ -287,7 +287,7 @@ pub fn sheet(v: &View, p: &TalkPanel, ui: &TalkUi) -> Sheet<TalkRequest> {
     let (bye, row) = row.cut_right(bye_w);
     s.button(v, bye.centre(bye_w, 40.0), "GOODBYE", Role::Button, Look::REST, TalkRequest::Press("goodbye"));
     let tone_ws: Vec<f64> = TONE_LABELS.iter().map(|t| 24.0 + v.measure.width(Face::Body, &t.to_uppercase())).collect();
-    let tones_w = tone_ws.iter().sum::<f64>() + 4.0;
+    let tones_w = dfo_js::sum(tone_ws.iter().copied()) + 4.0;
     let (tones_r, who) = if stacked {
         (Rect::new(head.x + (head.w - tones_w) / 2.0, head.y + 64.0, tones_w, 40.0), row)
     } else {

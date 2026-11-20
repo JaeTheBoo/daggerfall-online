@@ -315,7 +315,8 @@ pub fn banner_layout(
     gap: f64,
     card_gap: f64,
 ) -> (f64, usize) {
-    let total = |n: usize| if n > 0 { heights[..n].iter().sum::<f64>() + (n - 1) as f64 * card_gap } else { 0.0 };
+    let total =
+        |n: usize| if n > 0 { dfo_js::sum(heights[..n].iter().copied()) + (n - 1) as f64 * card_gap } else { 0.0 };
     let mut top = if base.is_finite() { base } else { 0.0 };
     let mut shown = heights.len();
     if let Some((nt, nb)) = notice.filter(|(t, b)| t.is_finite() && b.is_finite() && b > t) {

@@ -471,7 +471,7 @@ impl StatsCard {
             }
         }
         for line in &lines {
-            let lw: f64 = line.iter().map(|i| i.0).sum::<f64>() + k(6.0) * (line.len() as f64 - 1.0);
+            let lw: f64 = dfo_js::sum(line.iter().map(|i| i.0)) + k(6.0) * (line.len() as f64 - 1.0);
             let mut x = mid - lw / 2.0;
             for &(iw, foe) in line {
                 match foe {
@@ -588,7 +588,7 @@ impl StatsCard {
         let cols = [1.3, 1.0, 0.7, 0.9];
         let inner = cw - k(4.0 + 20.0);
         let col_w = (inner - k(8.0) - k(18.0)) / 3.9;
-        let col_x = |c: usize| k(4.0) + cols[..c].iter().sum::<f64>() * col_w + k(6.0) * c as f64;
+        let col_x = |c: usize| k(4.0) + dfo_js::sum(cols[..c].iter().copied()) * col_w + k(6.0) * c as f64;
         let table: Vec<(Vec<String>, bool, bool)> =
             std::iter::once((vec![String::new(), "DAMAGE".into(), "HIT".into(), "PER SWING".into()], true, false))
                 .chain(s.swings.iter().filter_map(|w| {
