@@ -54,8 +54,9 @@ pub struct NetWorld {
     /// The world frame's relay words: the Starfall's ledgers and holds, the Rocket's stage, the Elite Breach
     /// ([`crate::scene_feed`]).
     pub scene: crate::scene_feed::SceneBook,
-    /// The staff message box (`net/staffMessages.js`): the world's OK box ([`NetWorld::ask_box`]). The game layer
-    /// sends its routes, hands back the service's answers and keeps its Staff tab copies.
+    /// The staff message box (`net/staffMessages.js`): the world's OK box ([`NetWorld::ask_box`]). Its requests go
+    /// out through [`NetWorld::take_account_asks`] and come back through [`NetWorld::heard_account`]; its Staff tab
+    /// copies land in [`NetWorld::chat`].
     pub staff: crate::pane_feed::StaffBox,
     /// A signed-in account session stands (`storedSession`): the staff box asks the service only then.
     pub signed_in: bool,
@@ -167,6 +168,7 @@ impl NetWorld {
         self.wall = wall_ms;
         self.chat.set_now(wall_ms);
         self.staff.tick(self.signed_in, wall_ms);
+        self.staff_copies();
         let now = self.sky.at(wall_ms, self.view.climate);
         self.view.minute = now.minute;
         self.view.season = now.season;
@@ -219,11 +221,63 @@ impl NetWorld {
 
     /// The request a DFO window's press makes (`ui::route`), read against the rows the window was shown.
     pub fn route_ui(&mut self, ask: &UiAsk) -> UiRoute {
-        // the staff box answers OK alone: either key is its OK, said back to the service
-        if ask.screen == "askbox" && self.staff.ok(self.signed_in, self.wall) {
-            return UiRoute::Many(self.staff.take_routes());
+        // the staff box's one button is its OK, which the OK-only box answers as Yes (staffMessageBox.js: only that
+        // button closes it); a No, or any other word, is another box's
+        if ask.screen == "askbox" && ask.verb == "Yes" && self.staff.ok(self.signed_in, self.wall) {
+            self.staff_copies();
+            return UiRoute::Local("staffMessages.js onOk: the OK said through NetWorld::take_account_asks");
         }
         ui::route(ask, &mut self.books)
+    }
+
+    /// The account requests the net thread owes the service now, oldest first (the staff box's ask and its OKs, which
+    /// staffMessages.js sends at once, no press needed): send each, and hand its answer to [`NetWorld::heard_account`].
+    pub fn take_account_asks(&mut self) -> Vec<ui::Ask> {
+        self.staff.take_asks()
+    }
+
+    /// The service's answer (`call`'s `{ ok, data }`) to one of [`NetWorld::take_account_asks`]' requests: the staff
+    /// box reads its messages or takes its OK, and the Staff tab gets its copies. Whether the request was one of those.
+    pub fn heard_account(&mut self, ask: &ui::Ask, answer: &serde_json::Value) -> bool {
+        let heard = self.staff.heard_answer(ask, answer, self.signed_in, self.wall);
+        self.staff_copies();
+        heard
+    }
+
+    /// The staff messages' copies on the Staff tab (`log.push(STAFF_TAB, ...)`), and the tab kept on the bar once one
+    /// landed (`staffCopyShown`).
+    fn staff_copies(&mut self) {
+        let copies = self.staff.take_copies();
+        if !copies.is_empty() {
+            // staffChat.js STAFF_TAB_ROW, which the staff chat adds to the log
+            self.chat.add_tab("staff", "Staff", "Only you and the game staff", true, true);
+        }
+        for line in copies {
+            let said = Said {
+                text: line.get("text").and_then(|t| t.as_str()).unwrap_or("").to_string(),
+                at: line.get("at").and_then(|a| a.as_f64()),
+                system: true,
+                ..Said::default()
+            };
+            if self.chat.push("staff", &said, false).is_some() {
+                self.chat.set_shown("staff", true);
+            }
+        }
+    }
+
+    /// The guild window's Ranks page off the guild's view `v` (`busy`: the guild book has an act out): its rows, and
+    /// the view kept for the page's saves, which read its rank count, its powers and the reader's rank.
+    pub fn guild_ranks(&mut self, v: &serde_json::Value, busy: bool) -> dfo_ui_panes::cards::guild_ranks::RanksView {
+        self.books.panes.guild = Some(v.clone());
+        self.books.panes.guild_busy = busy;
+        crate::pane_feed::ranks_view(v, busy)
+    }
+
+    /// A house's own door off the town's homes answer `home` for (`map_id`, `building`): its row, and the record kept
+    /// for the door's answers, which send its ids as it holds them.
+    pub fn home_door(&mut self, map_id: i64, building: i64, home: &serde_json::Value) -> crate::pane_feed::HomeDoorRow {
+        self.books.panes.home = Some((map_id, building, home.clone()));
+        crate::pane_feed::home_door(map_id, building, home)
     }
 
     /// The world's box up now (the staff message box): the drawing track's `Feed.ask_box`.
@@ -304,6 +358,7 @@ impl NetWorld {
             }
             relay::Event::Feature { on: "onStaffMessage", args } => {
                 self.staff.heard(args.first().unwrap_or(&serde_json::Value::Null), self.signed_in, self.wall);
+                self.staff_copies();
             }
             relay::Event::Feature { on, args } if self.scene.heard(on, args, self.wall) => {}
             relay::Event::Feature { on, args } => {
@@ -423,5 +478,54 @@ mod tests {
         );
         w.set_world_place(213, 340, None, Some(("Daggerfall".into(), "Daggerfall".into())));
         assert_eq!(w.view().place.as_ref().and_then(Place::pixel), Some((213, 340)));
+    }
+
+    fn press(screen: &str, verb: &str) -> UiAsk {
+        UiAsk { screen: screen.into(), verb: verb.into(), args: vec![] }
+    }
+
+    #[test]
+    fn a_staff_message_is_asked_at_once_shown_and_cleared_by_its_own_ok() {
+        let mut w = NetWorld::new();
+        w.signed_in = true;
+        w.tick_sky(10_000.0);
+        w.heard_relay(&relay::Event::Feature { on: "onStaffMessage", args: vec![json!("m1")] });
+        let asks = w.take_account_asks();
+        assert!(matches!(asks.as_slice(), [a] if a.path == "/v1/safety/staff-messages"), "asked with no press");
+        let answer = json!({"ok": true, "data": {"messages": [{"id": "m1", "from": "Asynian", "text": "Hi"}]}});
+        assert!(w.heard_account(&asks[0], &answer));
+        assert!(w.ask_box().is_some(), "the box is up");
+        assert_eq!(w.chat.kept("staff").len(), 1, "the Staff tab's copy");
+        // another box's No, or a word no box has, leaves it up and says nothing
+        assert_ne!(
+            w.route_ui(&press("askbox", "No")),
+            UiRoute::Local("staffMessages.js onOk: the OK said through NetWorld::take_account_asks")
+        );
+        w.route_ui(&press("askbox", "Close"));
+        assert!(w.ask_box().is_some());
+        assert!(w.take_account_asks().is_empty());
+        // its own OK clears it and says so
+        assert!(matches!(w.route_ui(&press("askbox", "Yes")), UiRoute::Local(_)));
+        assert!(w.ask_box().is_none());
+        assert!(matches!(w.take_account_asks().as_slice(), [a] if a.path == "/v1/safety/staff-message-ok"));
+    }
+
+    #[test]
+    fn the_panes_saves_read_the_views_the_world_built() {
+        let mut w = NetWorld::new();
+        w.books.social.character = Some("c1".into());
+        let v = json!({"rank": 0, "ranks": ["A", "B", "C", "D", "E", "F"]});
+        assert_eq!(w.guild_ranks(&v, false).names.len(), 6);
+        let ask = UiAsk { screen: "guild".into(), verb: "setPowers".into(), args: vec!["withdraw=1,5".into()] };
+        let UiRoute::Account(a) = w.route_ui(&ask) else { panic!("a save") };
+        assert_eq!(a.body.unwrap()["powers"]["withdraw"], json!([1, 5]), "six ranks");
+        w.home_door(7, 3, &json!({"giving": 9}));
+        let ask = UiAsk {
+            screen: "homeTransfer".into(),
+            verb: "cancel".into(),
+            args: vec!["7".into(), "3".into(), "9".into()],
+        };
+        let UiRoute::Account(a) = w.route_ui(&ask) else { panic!("a withdraw") };
+        assert_eq!(a.body.unwrap()["id"], json!(9));
     }
 }

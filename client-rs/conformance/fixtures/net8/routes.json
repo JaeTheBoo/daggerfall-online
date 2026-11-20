@@ -1,0 +1,915 @@
+{
+ "character": "c-ada1",
+ "guild": [
+  {
+   "name": "six ranks: rank 5 and the six-rank defaults",
+   "view": {
+    "id": "g1",
+    "rank": 0,
+    "ranks": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F"
+    ],
+    "powers": {
+     "invite": [
+      1
+     ]
+    }
+   },
+   "busy": false,
+   "verb": "setPowers",
+   "args": [
+    "invite=1",
+    "remove=",
+    "promote=",
+    "deposit=1,2,3",
+    "withdraw=1,5",
+    "vaultGrant=",
+    "shop=",
+    "logo=",
+    "hallEntry=",
+    "decorate=",
+    "notes="
+   ],
+   "request": {
+    "path": "/v1/guilds/powers",
+    "method": "POST",
+    "body": {
+     "character": "c-ada1",
+     "powers": {
+      "remove": [],
+      "promote": [],
+      "deposit": [
+       1,
+       2,
+       3
+      ],
+      "withdraw": [
+       1,
+       5
+      ],
+      "hallEntry": [],
+      "decorate": [],
+      "notes": []
+     }
+    }
+   }
+  },
+  {
+   "name": "six ranks: the defaults kept out",
+   "view": {
+    "id": "g1",
+    "rank": 0,
+    "ranks": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F"
+    ],
+    "powers": {
+     "invite": [
+      1
+     ]
+    }
+   },
+   "busy": false,
+   "verb": "setPowers",
+   "args": [
+    "invite=1,2",
+    "remove=",
+    "promote=",
+    "deposit=1,2,3,4,5",
+    "withdraw=",
+    "vaultGrant=",
+    "shop=",
+    "logo=",
+    "hallEntry=",
+    "decorate=",
+    "notes="
+   ],
+   "request": {
+    "path": "/v1/guilds/powers",
+    "method": "POST",
+    "body": {
+     "character": "c-ada1",
+     "powers": {
+      "invite": [
+       1,
+       2
+      ],
+      "remove": [],
+      "promote": [],
+      "hallEntry": [],
+      "decorate": [],
+      "notes": []
+     }
+    }
+   }
+  },
+  {
+   "name": "powers unchanged",
+   "view": {
+    "id": "g1",
+    "rank": 0,
+    "ranks": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F"
+    ],
+    "powers": {
+     "invite": [
+      1
+     ]
+    }
+   },
+   "busy": false,
+   "verb": "setPowers",
+   "args": [
+    "invite=1",
+    "remove=",
+    "promote=",
+    "deposit=",
+    "withdraw=",
+    "vaultGrant=",
+    "shop=",
+    "logo=",
+    "hallEntry=",
+    "decorate=",
+    "notes="
+   ],
+   "request": null
+  },
+  {
+   "name": "powers while busy",
+   "view": {
+    "id": "g1",
+    "rank": 0,
+    "ranks": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F"
+    ],
+    "powers": {
+     "invite": [
+      1
+     ]
+    }
+   },
+   "busy": true,
+   "verb": "setPowers",
+   "args": [
+    "invite=1,2",
+    "remove=",
+    "promote=",
+    "deposit=",
+    "withdraw=",
+    "vaultGrant=",
+    "shop=",
+    "logo=",
+    "hallEntry=",
+    "decorate=",
+    "notes="
+   ],
+   "request": null
+  },
+  {
+   "name": "the defaults",
+   "view": {
+    "id": "g1",
+    "rank": 0,
+    "ranks": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F"
+    ],
+    "powers": {
+     "invite": [
+      1
+     ]
+    }
+   },
+   "busy": false,
+   "verb": "setPowers",
+   "args": [],
+   "request": {
+    "path": "/v1/guilds/powers",
+    "method": "POST",
+    "body": {
+     "character": "c-ada1",
+     "powers": {}
+    }
+   }
+  },
+  {
+   "name": "the defaults while busy",
+   "view": {
+    "id": "g1",
+    "rank": 0,
+    "ranks": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F"
+    ],
+    "powers": {
+     "invite": [
+      1
+     ]
+    }
+   },
+   "busy": true,
+   "verb": "setPowers",
+   "args": [],
+   "request": null
+  },
+  {
+   "name": "a member has no grid to save",
+   "view": {
+    "id": "g1",
+    "rank": 3,
+    "ranks": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F"
+    ],
+    "powers": {
+     "invite": [
+      1
+     ]
+    }
+   },
+   "busy": false,
+   "verb": "setPowers",
+   "args": [
+    "invite=1,2",
+    "remove=",
+    "promote=",
+    "deposit=",
+    "withdraw=",
+    "vaultGrant=",
+    "shop=",
+    "logo=",
+    "hallEntry=",
+    "decorate=",
+    "notes="
+   ],
+   "request": null
+  },
+  {
+   "name": "rename",
+   "view": {
+    "id": "g2",
+    "rank": 0,
+    "ranks": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "powers": null
+   },
+   "busy": false,
+   "verb": "renameRanks",
+   "args": [
+    "Lord",
+    "Knight",
+    "Squire",
+    "Page"
+   ],
+   "request": {
+    "path": "/v1/guilds/ranks",
+    "method": "POST",
+    "body": {
+     "character": "c-ada1",
+     "ranks": [
+      "Lord",
+      "Knight",
+      "Squire",
+      "Page"
+     ]
+    }
+   }
+  },
+  {
+   "name": "rename to more ranks",
+   "view": {
+    "id": "g2",
+    "rank": 0,
+    "ranks": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "powers": null
+   },
+   "busy": false,
+   "verb": "renameRanks",
+   "args": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+   ],
+   "request": {
+    "path": "/v1/guilds/ranks",
+    "method": "POST",
+    "body": {
+     "character": "c-ada1",
+     "ranks": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+     ]
+    }
+   }
+  },
+  {
+   "name": "rename unchanged",
+   "view": {
+    "id": "g2",
+    "rank": 0,
+    "ranks": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "powers": null
+   },
+   "busy": false,
+   "verb": "renameRanks",
+   "args": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "request": null
+  },
+  {
+   "name": "rename the defaults unchanged",
+   "view": {
+    "id": "g3",
+    "rank": 0
+   },
+   "busy": false,
+   "verb": "renameRanks",
+   "args": [
+    "Guildmaster",
+    "Officer",
+    "Member",
+    "Recruit"
+   ],
+   "request": null
+  },
+  {
+   "name": "rename two the same",
+   "view": {
+    "id": "g2",
+    "rank": 0,
+    "ranks": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "powers": null
+   },
+   "busy": false,
+   "verb": "renameRanks",
+   "args": [
+    "A",
+    "A",
+    "B",
+    "C"
+   ],
+   "request": null
+  },
+  {
+   "name": "rename while busy",
+   "view": {
+    "id": "g2",
+    "rank": 0,
+    "ranks": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "powers": null
+   },
+   "busy": true,
+   "verb": "renameRanks",
+   "args": [
+    "W",
+    "X",
+    "Y",
+    "Z"
+   ],
+   "request": null
+  },
+  {
+   "name": "rename as a member",
+   "view": {
+    "id": "g2",
+    "rank": 2,
+    "ranks": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "powers": null
+   },
+   "busy": false,
+   "verb": "renameRanks",
+   "args": [
+    "W",
+    "X",
+    "Y",
+    "Z"
+   ],
+   "request": null
+  }
+ ],
+ "homes": [
+  {
+   "name": "an offer",
+   "character": "c-ada1",
+   "verb": "offer",
+   "args": [
+    "7",
+    "3",
+    "bob",
+    "100",
+    "true",
+    "false"
+   ],
+   "home": null,
+   "request": {
+    "path": "/v1/homes/transfer",
+    "method": "POST",
+    "body": {
+     "op": "offer",
+     "mapId": 7,
+     "buildingKey": 3,
+     "to": "bob",
+     "price": 100,
+     "keepDecor": true,
+     "keepItems": false,
+     "character": "c-ada1"
+    }
+   }
+  },
+  {
+   "name": "the goods too",
+   "character": "c-ada1",
+   "verb": "offer",
+   "args": [
+    "7",
+    "3",
+    "bob",
+    "0",
+    "true",
+    "true"
+   ],
+   "home": null,
+   "request": {
+    "path": "/v1/homes/transfer",
+    "method": "POST",
+    "body": {
+     "op": "offer",
+     "mapId": 7,
+     "buildingKey": 3,
+     "to": "bob",
+     "price": 0,
+     "keepDecor": true,
+     "keepItems": true,
+     "character": "c-ada1"
+    }
+   }
+  },
+  {
+   "name": "the furnishings taken back",
+   "character": "c-ada1",
+   "verb": "offer",
+   "args": [
+    "7",
+    "3",
+    "bob",
+    "5",
+    "false",
+    "true"
+   ],
+   "home": null,
+   "request": {
+    "path": "/v1/homes/transfer",
+    "method": "POST",
+    "body": {
+     "op": "offer",
+     "mapId": 7,
+     "buildingKey": 3,
+     "to": "bob",
+     "price": 5,
+     "keepDecor": false,
+     "keepItems": false,
+     "character": "c-ada1"
+    }
+   }
+  },
+  {
+   "name": "a price under 0",
+   "character": "c-ada1",
+   "verb": "offer",
+   "args": [
+    "7",
+    "3",
+    "bob",
+    "-5",
+    "true",
+    "false"
+   ],
+   "home": null,
+   "request": {
+    "path": "/v1/homes/transfer",
+    "method": "POST",
+    "body": {
+     "op": "offer",
+     "mapId": 7,
+     "buildingKey": 3,
+     "to": "bob",
+     "price": 0,
+     "keepDecor": true,
+     "keepItems": false,
+     "character": "c-ada1"
+    }
+   }
+  },
+  {
+   "name": "a price over the most",
+   "character": "c-ada1",
+   "verb": "offer",
+   "args": [
+    "7",
+    "3",
+    "bob",
+    "200000000",
+    "true",
+    "false"
+   ],
+   "home": null,
+   "request": {
+    "path": "/v1/homes/transfer",
+    "method": "POST",
+    "body": {
+     "op": "offer",
+     "mapId": 7,
+     "buildingKey": 3,
+     "to": "bob",
+     "price": 100000000,
+     "keepDecor": true,
+     "keepItems": false,
+     "character": "c-ada1"
+    }
+   }
+  },
+  {
+   "name": "a part of a gold piece",
+   "character": "c-ada1",
+   "verb": "offer",
+   "args": [
+    "7",
+    "3",
+    "bob",
+    "12.9",
+    "true",
+    "false"
+   ],
+   "home": null,
+   "request": {
+    "path": "/v1/homes/transfer",
+    "method": "POST",
+    "body": {
+     "op": "offer",
+     "mapId": 7,
+     "buildingKey": 3,
+     "to": "bob",
+     "price": 12,
+     "keepDecor": true,
+     "keepItems": false,
+     "character": "c-ada1"
+    }
+   }
+  },
+  {
+   "name": "a price that is no number",
+   "character": "c-ada1",
+   "verb": "offer",
+   "args": [
+    "7",
+    "3",
+    "bob",
+    "lots",
+    "true",
+    "false"
+   ],
+   "home": null,
+   "request": {
+    "path": "/v1/homes/transfer",
+    "method": "POST",
+    "body": {
+     "op": "offer",
+     "mapId": 7,
+     "buildingKey": 3,
+     "to": "bob",
+     "price": 0,
+     "keepDecor": true,
+     "keepItems": false,
+     "character": "c-ada1"
+    }
+   }
+  },
+  {
+   "name": "a name trimmed",
+   "character": "c-ada1",
+   "verb": "offer",
+   "args": [
+    "7",
+    "3",
+    " bob ",
+    "1",
+    "true",
+    "false"
+   ],
+   "home": null,
+   "request": {
+    "path": "/v1/homes/transfer",
+    "method": "POST",
+    "body": {
+     "op": "offer",
+     "mapId": 7,
+     "buildingKey": 3,
+     "to": "bob",
+     "price": 1,
+     "keepDecor": true,
+     "keepItems": false,
+     "character": "c-ada1"
+    }
+   }
+  },
+  {
+   "name": "no account name",
+   "character": "c-ada1",
+   "verb": "offer",
+   "args": [
+    "7",
+    "3",
+    "a b!",
+    "1",
+    "true",
+    "false"
+   ],
+   "home": null,
+   "request": null
+  },
+  {
+   "name": "a name too short",
+   "character": "c-ada1",
+   "verb": "offer",
+   "args": [
+    "7",
+    "3",
+    "bo",
+    "1",
+    "true",
+    "false"
+   ],
+   "home": null,
+   "request": null
+  },
+  {
+   "name": "no character",
+   "character": null,
+   "verb": "offer",
+   "args": [
+    "7",
+    "3",
+    "bob",
+    "1",
+    "true",
+    "false"
+   ],
+   "home": null,
+   "request": {
+    "path": "/v1/homes/transfer",
+    "method": "POST",
+    "body": {
+     "op": "offer",
+     "mapId": 7,
+     "buildingKey": 3,
+     "to": "bob",
+     "price": 1,
+     "keepDecor": true,
+     "keepItems": false,
+     "character": null
+    }
+   }
+  },
+  {
+   "name": "a withdraw",
+   "character": "c-ada1",
+   "verb": "cancel",
+   "args": [
+    "7",
+    "3",
+    "o1"
+   ],
+   "home": {
+    "giving": "o1"
+   },
+   "request": {
+    "path": "/v1/homes/transfer",
+    "method": "POST",
+    "body": {
+     "op": "cancel",
+     "id": "o1",
+     "mapId": 7,
+     "buildingKey": 3,
+     "character": "c-ada1"
+    }
+   }
+  },
+  {
+   "name": "a withdraw by a number",
+   "character": "c-ada1",
+   "verb": "cancel",
+   "args": [
+    "7",
+    "3",
+    "7"
+   ],
+   "home": {
+    "giving": 7
+   },
+   "request": {
+    "path": "/v1/homes/transfer",
+    "method": "POST",
+    "body": {
+     "op": "cancel",
+     "id": 7,
+     "mapId": 7,
+     "buildingKey": 3,
+     "character": "c-ada1"
+    }
+   }
+  },
+  {
+   "name": "a decline",
+   "character": "c-ada1",
+   "verb": "decline",
+   "args": [
+    "7",
+    "3",
+    "5"
+   ],
+   "home": {
+    "offer": {
+     "id": 5,
+     "price": 1
+    }
+   },
+   "request": {
+    "path": "/v1/homes/transfer",
+    "method": "POST",
+    "body": {
+     "op": "decline",
+     "id": 5,
+     "mapId": 7,
+     "buildingKey": 3,
+     "character": "c-ada1"
+    }
+   }
+  }
+ ],
+ "staff": {
+  "requests": [
+   {
+    "path": "/v1/safety/staff-messages",
+    "method": "POST",
+    "body": {}
+   },
+   {
+    "path": "/v1/safety/staff-message-ok",
+    "method": "POST",
+    "body": {
+     "id": "m1"
+    }
+   },
+   {
+    "path": "/v1/safety/staff-messages",
+    "method": "POST",
+    "body": {}
+   },
+   {
+    "path": "/v1/safety/staff-message-ok",
+    "method": "POST",
+    "body": {
+     "id": "m2"
+    }
+   }
+  ],
+  "answers": [
+   {
+    "ok": true,
+    "data": {
+     "messages": [
+      {
+       "id": "m1",
+       "from": "Asynian",
+       "text": "Hi"
+      }
+     ],
+     "more": true
+    },
+    "status": 200
+   },
+   {
+    "ok": true,
+    "data": {},
+    "status": 200
+   },
+   {
+    "ok": true,
+    "data": {
+     "messages": [
+      {
+       "id": "m2",
+       "from": "Asynian",
+       "text": "Again"
+      }
+     ]
+    },
+    "status": 200
+   },
+   {
+    "ok": true,
+    "data": {},
+    "status": 200
+   }
+  ],
+  "steps": [
+   {
+    "at": 10000,
+    "what": "heard",
+    "sent": 1,
+    "box": 1
+   },
+   {
+    "at": 20000,
+    "what": "ok",
+    "sent": 3,
+    "box": 2
+   },
+   {
+    "at": 30000,
+    "what": "ok",
+    "sent": 4,
+    "box": 2
+   }
+  ],
+  "boxes": [
+   [
+    "Asynian",
+    "Hi"
+   ],
+   [
+    "Asynian",
+    "Again"
+   ]
+  ]
+ }
+}

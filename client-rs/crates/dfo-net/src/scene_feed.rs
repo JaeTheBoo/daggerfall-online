@@ -22,7 +22,8 @@ use dfo_loot::left::eg_link::{eg_state_empty, fold_eg};
 use dfo_scene::events::rocket::ROCKET_EVENT;
 use serde_json::Value;
 
-use crate::js::number;
+use crate::account::jsops::js_string;
+use crate::js::{number, truthy};
 
 /// A star of the night, by what keys it: its night `n`, its place `k` in the night and its world pixel (any of
 /// Tamriel's).
@@ -56,8 +57,8 @@ pub struct EliteRow {
 pub struct SceneBook {
     /// starHeldKey -> the cell's last ledger word (`st`).
     ledgers: HashMap<String, Value>,
-    /// starHeldKey -> the hub's hold of it: its moment (`at`), when it is a number.
-    held: HashMap<String, Option<f64>>,
+    /// starHeldKey -> the hub's hold of it: its moment (`at`) as the word carried it.
+    held: HashMap<String, Value>,
     /// The hub's live event now (`{ kind, at }` or null).
     live: Value,
     /// The breach's state (egLink.js `state()`).
@@ -78,8 +79,16 @@ impl Default for SceneBook {
     }
 }
 
-fn key_of(w: &Value, n: &str, s: &str, px: &str, py: &str) -> String {
-    star_held_key(number(w.get(n)), number(w.get(s)), number(w.get(px)), number(w.get(py)))
+/// starfallClient.js `starHeldKey(n, s, px, py)` over the word's raw fields (`${n}.${s}@${px},${py}`): a field that
+/// is no number keys as its text, and so matches no star of the night.
+fn key_of(n: Option<&Value>, s: Option<&Value>, px: Option<&Value>, py: Option<&Value>) -> String {
+    let t = |v: Option<&Value>| js_string(&v.cloned());
+    format!("{}.{}@{},{}", t(n), t(s), t(px), t(py))
+}
+
+/// `x ?? y`'s left side: a field there and not null.
+fn present(v: Option<&Value>) -> Option<&Value> {
+    v.filter(|v| !v.is_null())
 }
 
 impl SceneBook {
@@ -88,6 +97,7 @@ impl SceneBook {
         let w = args.first().unwrap_or(&Value::Null);
         match on {
             "onStar" => self.on_star(w),
+            // world.js takes it from the hub's link alone; the relay's set_event is its one source here
             "onEvent" => self.live = w.clone(),
             "onEg" => self.eg = fold_eg(&self.eg, w, now),
             _ => return false,
@@ -95,25 +105,26 @@ impl SceneBook {
         true
     }
 
-    /// starfallHost.js onStar: a hold (`hd`), the night's holds at a hello (`hds`, never over one heard), else a
-    /// cell's ledger; the receipt (`rc`) is the rewards' and not the sky's.
+    /// starfallHost.js onStar: a hold (`hd`), the night's holds at a hello (`hds`, never over one heard), else (any
+    /// other `k`, or none) a cell's ledger; the receipt (`rc`) is the rewards' and not the sky's. A falsy word is none.
     fn on_star(&mut self, w: &Value) {
+        if !truthy(w) {
+            return;
+        }
+        let key = || key_of(w.get("n"), w.get("s"), w.get("px"), w.get("py"));
         match w.get("k").and_then(Value::as_str) {
-            None => {}
             Some("rc") => {}
             Some("hds") => {
                 for row in w.get("l").and_then(Value::as_array).into_iter().flatten() {
-                    let a = |i: usize| number(row.get(i));
-                    let key = star_held_key(a(0), a(1), a(2), a(3));
-                    self.held.entry(key).or_insert_with(|| row.get(4).and_then(Value::as_f64));
+                    let key = key_of(row.get(0), row.get(1), row.get(2), row.get(3));
+                    self.held.entry(key).or_insert_with(|| row.get(4).cloned().unwrap_or(Value::Null));
                 }
             }
             Some("hd") => {
-                let at = w.get("at").and_then(Value::as_f64);
-                self.held.insert(key_of(w, "n", "s", "px", "py"), at);
+                self.held.insert(key(), w.get("at").cloned().unwrap_or(Value::Null));
             }
-            Some(_) => {
-                self.ledgers.insert(key_of(w, "n", "s", "px", "py"), w.clone());
+            _ => {
+                self.ledgers.insert(key(), w.clone());
             }
         }
     }
@@ -139,7 +150,9 @@ impl SceneBook {
         let undecided = phase == SkyPhase::Fallen || (phase == SkyPhase::After && t < star_lost_at(s.n, s.k));
         let lost = !held && (led_num("p") == Some(P_LOST) || !undecided);
         let fade = if matches!(phase, SkyPhase::Fallen | SkyPhase::After) {
-            let held_at = held.then(|| hold.copied().flatten().or_else(|| led_num("hd")).unwrap_or(t));
+            // `held.at ?? ledger.hd ?? t`, read as `t - x` reads it
+            let raw = present(hold).or_else(|| present(led.and_then(|l| l.get("hd"))));
+            let held_at = held.then(|| raw.map_or(t, |x| number(Some(x))));
             beacon_fade(t - times.fall_at, led_num("lt"), held_at, lost, t)
         } else {
             0.0
@@ -177,7 +190,8 @@ impl SceneBook {
     pub fn elite(&mut self) -> Option<EliteRow> {
         let s = &self.eg;
         let h = number(s.get("h"));
-        if !s.get("b").is_some_and(Value::is_string) || !(h > 0.0) {
+        // egClient.js spireFrame: `!E.b` and `!(E.h > 0)` stand no circle
+        if !s.get("b").is_some_and(truthy) || !(h > 0.0) {
             return None;
         }
         let seed = dfo_js::to_uint32(number(s.get("seed")));
@@ -209,7 +223,22 @@ mod tests {
         // a hold at a hello never overwrites one heard
         b.heard("onStar", &[json!({"k": "hd", "n": 5, "s": 1, "px": -40, "py": 1200, "at": 77})], 0.0);
         b.heard("onStar", &[json!({"k": "hds", "l": [[5, 1, -40, 1200, 99]]})], 0.0);
-        assert_eq!(b.held.get(&star_held_key(5.0, 1.0, -40.0, 1200.0)), Some(&Some(77.0)));
+        assert_eq!(b.held.get(&star_held_key(5.0, 1.0, -40.0, 1200.0)), Some(&json!(77)));
         assert!(b.elite().is_none(), "no breach yet");
+    }
+
+    #[test]
+    fn a_star_word_keys_and_holds_as_the_js_reads_it_raw() {
+        let mut b = SceneBook::default();
+        // `05` keys as `05.1@..`, which no star of the night is
+        b.heard("onStar", &[json!({"k": "hd", "n": "05", "s": 1, "px": -40, "py": 1200, "at": 77})], 0.0);
+        assert!(!b.held.contains_key(&star_held_key(5.0, 1.0, -40.0, 1200.0)));
+        assert!(b.held.contains_key("05.1@-40,1200"));
+        // a word with no `k` is a ledger, as is a `k` that is no string
+        b.heard("onStar", &[json!({"n": 5, "s": 2, "px": 1, "py": 2, "p": 1})], 0.0);
+        b.heard("onStar", &[json!({"k": 7, "n": 5, "s": 3, "px": 1, "py": 2})], 0.0);
+        assert!(b.ledgers.contains_key("5.2@1,2") && b.ledgers.contains_key("5.3@1,2"));
+        b.heard("onStar", &[json!(0)], 0.0);
+        assert_eq!(b.ledgers.len(), 2, "a falsy word is none");
     }
 }

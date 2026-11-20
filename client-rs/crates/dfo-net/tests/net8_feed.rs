@@ -53,6 +53,12 @@ fn the_starfall_sky_reads_the_ledgers_as_the_host_does() {
                 beacons.push((star.fade, star.held));
             }
         }
+        // a star the host does not list (before its omen, or gone) is none here too
+        for site in &sites {
+            if !step["stars"].as_array().unwrap().iter().any(|s| s["key"] == key(site)) {
+                assert!(book.star(*site, [0.0; 3], true, t).is_none(), "step {i} {}", key(site));
+            }
+        }
         let want: Vec<(f64, bool)> =
             step["beacons"].as_array().unwrap().iter().map(|b| (f(&b["fade"]), b["held"] == true)).collect();
         assert_eq!(beacons, want, "step {i}");
@@ -107,10 +113,12 @@ fn the_elite_circle_is_the_halls_the_breach_stands_in() {
 fn the_bank_reads_the_characters_record_as_its_window_does() {
     let fx = fixture();
     let own = 600_000.0;
-    for (list, online) in [("bank", false), ("bankOnline", true)] {
+    for (list, online, clock) in
+        [("bank", false, Some(own)), ("bankOnline", true, Some(own)), ("bankNoClock", false, None)]
+    {
         for case in fx[list].as_array().unwrap() {
             let region = case["region"].as_i64().unwrap();
-            let got = bank_view(&case["entity"], region, online, Some(own));
+            let got = bank_view(&case["entity"], region, online, clock);
             let want = &case["labels"];
             match got {
                 None => assert!(want.is_null(), "{list} {region}"),
