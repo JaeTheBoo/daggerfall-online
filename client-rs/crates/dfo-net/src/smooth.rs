@@ -5,6 +5,7 @@
 //! bit-for-bit the one `conformance/net.relay2.mjs` recorded off the real session.
 
 use crate::js::{self, number, wrap_angle};
+use crate::js::{js_max, js_min};
 use crate::rooms;
 use dfo_wire::relay::limits as L;
 use serde_json::{Map, Value};
@@ -824,24 +825,6 @@ impl Play {
         }
         self.shown = s.clone();
         self.drawn = Some(s);
-    }
-}
-
-/// `Math.min` of two: NaN wins.
-fn js_min(a: f64, b: f64) -> f64 {
-    if a.is_nan() || b.is_nan() {
-        f64::NAN
-    } else {
-        a.min(b)
-    }
-}
-
-/// `Math.max` of two: NaN wins.
-fn js_max(a: f64, b: f64) -> f64 {
-    if a.is_nan() || b.is_nan() {
-        f64::NAN
-    } else {
-        a.max(b)
     }
 }
 

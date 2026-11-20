@@ -119,6 +119,24 @@ pub fn is_finite(v: Option<&Value>) -> bool {
     matches!(v, Some(Value::Number(n)) if n.as_f64().is_some_and(f64::is_finite))
 }
 
+/// `Math.min(a, b)`: NaN wins, where `f64::min` drops it.
+pub fn js_min(a: f64, b: f64) -> f64 {
+    if a.is_nan() || b.is_nan() {
+        f64::NAN
+    } else {
+        a.min(b)
+    }
+}
+
+/// `Math.max(a, b)`: NaN wins, where `f64::max` drops it.
+pub fn js_max(a: f64, b: f64) -> f64 {
+    if a.is_nan() || b.is_nan() {
+        f64::NAN
+    } else {
+        a.max(b)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -8,6 +8,7 @@
 //! each. What the JS keeps on a foe object (`_gs`, `_gsAsk`, `_gsOwn`...) the host keeps by that key.
 
 use super::{in_room, Mode, RoomAt, Send};
+use crate::js::{js_max, js_min};
 use dfo_wire::gs::down::read_down;
 use dfo_wire::gs::{GS_LED_MAX, GS_REV_RANK_MAX};
 use indexmap::{IndexMap, IndexSet};
@@ -91,7 +92,8 @@ pub trait LedWorld {
     fn pools(&self) -> Vec<u32>;
     /// A pool's foes (`pool.list()`).
     fn list(&self, pool: u32) -> Vec<u64>;
-    /// A foe, or None for one no longer standing anywhere.
+    /// A foe, or None for one no longer standing anywhere. A body set aside to be carried (a dead foe the server
+    /// still holds) must still answer: what the host keeps on a foe is dropped with it.
     fn foe(&self, key: u64) -> Option<LedFoe>;
     /// The pool's puppet of `owner`'s ask `n` (`pool.puppetOf`).
     fn puppet_of(&mut self, pool: u32, owner: &str, n: f64, dead: bool) -> Option<u64>;
@@ -279,15 +281,6 @@ fn truthy(v: Option<&Value>) -> bool {
         Some(Value::Number(n)) => n.as_f64().is_some_and(|n| n != 0.0 && !n.is_nan()),
         Some(Value::String(s)) => !s.is_empty(),
         Some(_) => true,
-    }
-}
-
-/// `Math.max(a, b)`: NaN wins.
-fn js_max(a: f64, b: f64) -> f64 {
-    if a.is_nan() || b.is_nan() {
-        f64::NAN
-    } else {
-        a.max(b)
     }
 }
 
@@ -628,7 +621,7 @@ impl LedHost {
     /// server's word of its fall.
     fn lands(&self, key: u64, f: &LedFoe, d: f64) -> f64 {
         if self.my_revenant(key, f) {
-            d.min(js_max(0.0, f.health - 1.0))
+            js_min(d, js_max(0.0, f.health - 1.0))
         } else {
             d
         }
@@ -658,7 +651,11 @@ impl LedHost {
         if f64::from(f.stands) <= sn {
             let whole = r.get("dn").and_then(Value::as_f64) == Some(2.0);
             world.fall(key, js_max(1.0, f.health), whole);
-            f = world.foe(key).unwrap_or(f);
+            // the fall took the foe out of the world: no fate is left to tell
+            let Some(fell) = world.foe(key) else {
+                return true;
+            };
+            f = fell;
         }
         let k = if f64::from(f.stands) > sn {
             FATE_STAND
