@@ -769,7 +769,14 @@ dependencies = [
 name = "dfo-sysa"
 version = "0.1.0"
 dependencies = [
+ "dfo-economy",
+ "dfo-events",
+ "dfo-items",
+ "dfo-loot",
  "dfo-motor",
+ "dfo-sheet",
+ "dfo-society",
+ "regex",
  "serde",
  "serde_json",
 ]

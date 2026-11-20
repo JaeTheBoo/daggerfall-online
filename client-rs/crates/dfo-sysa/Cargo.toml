@@ -7,6 +7,15 @@ description = "Client rules of the remaining game systems (src/systems, list a):
 
 [dependencies]
 dfo-motor = { path = "../dfo-motor" }
+# part c: the sheet (Master Skills, the character), the text core's English formatter
+dfo-sheet = { path = "../dfo-sheet" }
+dfo-society = { path = "../dfo-society" }
+# part c: the item record (a JSON map) and the trade window's Identify roll
+dfo-items = { path = "../dfo-items" }
+dfo-economy = { path = "../dfo-economy" }
+dfo-events = { path = "../dfo-events" }
+dfo-loot = { path = "../dfo-loot" }
+regex = "1"
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
