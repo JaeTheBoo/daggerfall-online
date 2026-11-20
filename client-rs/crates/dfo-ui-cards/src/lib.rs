@@ -11,6 +11,7 @@ pub mod boxes;
 pub mod card;
 pub mod chat_link;
 pub mod daedra;
+pub mod doors;
 pub mod guild;
 pub mod hall_of_records;
 pub mod history;
