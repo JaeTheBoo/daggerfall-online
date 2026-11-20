@@ -43,7 +43,8 @@ pub enum Action {
 use Button::{Key, Mouse};
 use KeyCode as K;
 
-/// DEFAULT_BINDINGS' actions this client sends. Escape stays the window's (free the mouse, then quit).
+/// DEFAULT_BINDINGS' actions this client sends. The keys that open a screen (Escape, F5, F6, Backspace, L, N, M, V)
+/// are screens.rs's OPENERS: CastSpell's Backspace opens the spellbook, whose pick readies the spell.
 pub const BINDINGS: &[(Button, Action)] = &[
     (Key(K::KeyW), Action::Hold(Hold::Forward)),
     (Key(K::KeyS), Action::Hold(Hold::Back)),
@@ -61,7 +62,6 @@ pub const BINDINGS: &[(Button, Action)] = &[
     (Key(K::KeyC), Action::Press(Intent::Crouch)),
     (Key(K::KeyR), Action::Press(Intent::Rest)),
     (Key(K::KeyT), Action::Press(Intent::Transport)),
-    (Key(K::Backspace), Action::Press(Intent::CastSpell)),
     (Key(K::KeyQ), Action::Press(Intent::RecastSpell)),
     (Key(K::Backquote), Action::Press(Intent::AbortSpell)),
     (Key(K::KeyU), Action::Press(Intent::UseMagicItem)),
@@ -145,6 +145,11 @@ impl Input {
         self.turn(yaw * KEY_TURN * dt, pitch * KEY_TURN * dt);
     }
 
+    /// A request from a screen, sent with the next tick's presses.
+    pub fn push(&mut self, i: Intent) {
+        self.presses.push(i);
+    }
+
     /// Everything up: the window lost focus.
     pub fn release_all(&mut self) {
         self.down.clear();
@@ -192,7 +197,7 @@ mod tests {
         assert_eq!(find(Key(K::KeyE)), Some(Action::Press(Intent::Interact)));
         assert_eq!(find(Mouse(MouseButton::Left)), Some(Action::Press(Intent::Activate)));
         assert_eq!(find(Mouse(MouseButton::Right)), Some(Action::Press(Intent::Attack)));
-        assert_eq!(find(Key(K::Escape)), None, "Escape is the window's");
+        assert_eq!(find(Key(K::Escape)), None, "Escape opens the pause window");
         let mut seen = HashSet::new();
         assert!(BINDINGS.iter().all(|(b, _)| seen.insert(*b)), "one action a button");
     }

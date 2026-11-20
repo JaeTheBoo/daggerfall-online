@@ -38,4 +38,7 @@ The server decides, the client displays: this client sends intents and shows the
 - `crates/dfo-intent`: the seam between the window and the world: `WorldSource`, `Intent` and the plain world types.
 - `crates/dfo-intent`: the seam the network crates fill: `WorldSource`, `Intent` (requests only), `Place` keyed by
   world pixel (TAMRIEL-WIDE). `dfo-app` flags: `--place`, `--dungeon` (`Region/Location` in the Bay or `px,py`),
-  `--block`, `--town`, `--snapshot <png>`, `--no-intro`.
+  `--block`, `--town`, `--snapshot <png>`, `--no-intro`, `--screen <name>` (with `--snapshot`: title, menu, pause,
+  inventory, charsheet, travelmap, automap, journal, notebook, spellbook, book or talk over the place). In the window
+  the classic screens open on the JS's default keys (Escape pause, F5 sheet, F6 inventory, Backspace spellbook, L and
+  N journal, M automap, V travel map); a screen takes the input while it is up and sends its requests as intents.

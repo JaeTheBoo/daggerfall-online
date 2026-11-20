@@ -18,6 +18,8 @@ use crate::hud::HudLayer;
 use crate::input::Input;
 use crate::places::{self, Kind, Loaded};
 use crate::rate::{Rate, HUD_STATUS_HZ, LIGHTS_HZ, MOBILES_HZ};
+use crate::screenart::ScreenArt;
+use crate::screens::{Ctx, Screens};
 use crate::sprites::Sprites;
 use crate::world::{self, TextureData};
 
@@ -36,6 +38,8 @@ pub struct Client {
     sprites: Sprites,
     pub audio: Audio,
     pub input: Input,
+    /// The classic screens over the world: while one is up it takes the keys and clicks.
+    pub screens: Screens,
     /// The place drawn now; `Some(None)` is the demo scene.
     shown: Option<Option<Place>>,
     loaded: Option<Loaded>,
@@ -74,6 +78,9 @@ impl Client {
         let hud = arena2
             .as_deref()
             .and_then(|a| HudLayer::load(gpu, format, a).map_err(|e| eprintln!("dfo-app: no HUD ({e})")).ok());
+        let art = arena2
+            .as_deref()
+            .and_then(|a| ScreenArt::load(gpu, format, a).map_err(|e| eprintln!("dfo-app: no screens ({e})")).ok());
         Client {
             source,
             ground,
@@ -83,6 +90,7 @@ impl Client {
             audio: Audio::open(arena2.as_deref()),
             arena2,
             input: Input::new(0.0, 0.0),
+            screens: Screens::new(art),
             shown: None,
             loaded: None,
             scene: SceneData::default(),
@@ -206,6 +214,15 @@ impl Client {
     pub fn frame(&mut self, gpu: &Gpu, dt: f64) -> Result<(), String> {
         let dt = if dt.is_finite() { dt.clamp(0.0, MAX_DT) } else { 0.0 };
         self.clock_ms += dt * 1000.0;
+        for i in self.screens.intents.drain(..) {
+            self.input.push(i);
+        }
+        if std::mem::take(&mut self.screens.settings_changed) {
+            let s = self.screens.settings;
+            let mut engine = self.audio.engine.lock().unwrap_or_else(|e| e.into_inner());
+            engine.set_sound_volume(s.sound);
+            engine.set_music_volume(s.music, false);
+        }
         self.arrive(gpu)?;
         self.input.frame(dt as f32);
         self.acc += dt;
@@ -220,6 +237,8 @@ impl Client {
             self.update_sky(gpu);
         }
         self.place_camera();
+        self.screens.watch(&Ctx::of(&*self.source));
+        self.screens.frame(dt);
 
         let mut sounds = Vec::new();
         for e in self.source.drain_events() {
@@ -230,6 +249,11 @@ impl Client {
                     }
                 }
                 Event::Sound { id, at } => sounds.push((id, at)),
+                Event::Book(name) => {
+                    if let Err(e) = self.screens.open_book(&name) {
+                        eprintln!("dfo-app: the book {name} did not open ({e})");
+                    }
+                }
             }
         }
 
@@ -280,9 +304,43 @@ impl Client {
     pub fn draw(&mut self, gpu: &Gpu, target: &wgpu::TextureView, width: u32, height: u32) {
         self.cam.aspect = width as f32 / height.max(1) as f32;
         self.renderer.render(gpu, target, width, height, &self.cam, &self.lighting);
-        if let Some(h) = &self.hud {
-            h.draw(gpu, target, width, height);
+        // The classic windows hide the HUD while they are up.
+        match &self.hud {
+            Some(h) if !self.screens.is_open() => h.draw(gpu, target, width, height),
+            _ => {}
         }
+        let inside = self.loaded.as_ref().is_some_and(|l| l.kind != Kind::Exterior);
+        let ctx = Ctx::of(&*self.source);
+        self.screens.draw(gpu, target, (width, height), &ctx, &self.scene, self.cam.eye, inside);
+    }
+
+    /// A key went down or up: a screen's if one is up or the key opens one, else the game's. True when a screen took
+    /// it. Opening a screen lets go of every held game key, so the player stops.
+    pub fn key(&mut self, code: winit::keyboard::KeyCode, down: bool, repeat: bool) -> bool {
+        let was = self.screens.is_open();
+        let taken = self.screens.key(code, down, repeat, &Ctx::of(&*self.source));
+        if !taken && !repeat {
+            self.input.button(crate::input::Button::Key(code), down);
+        }
+        if !was && self.screens.is_open() {
+            self.input.release_all();
+        }
+        taken
+    }
+
+    /// A press at window pixels, for the screen that is up. True when a screen took it.
+    pub fn click(&mut self, x: f64, y: f64, right: bool) -> bool {
+        self.screens.click(x, y, right, &Ctx::of(&*self.source))
+    }
+
+    /// The pointer moved, for the screen that is up.
+    pub fn pointer(&mut self, x: f64, y: f64) {
+        self.screens.pointer(x, y, &Ctx::of(&*self.source));
+    }
+
+    /// The wheel turned (positive: down), for the screen that is up.
+    pub fn wheel(&mut self, dy: f64) {
+        self.screens.wheel(dy, &Ctx::of(&*self.source));
     }
 }
 
@@ -304,6 +362,7 @@ mod tests {
         ticks: Arc<Mutex<Vec<Vec<Intent>>>>,
         /// The place it names on the third tick.
         then: Option<Place>,
+        player: Option<dfo_intent::Player>,
     }
 
     impl WorldSource for Recorder {
@@ -317,6 +376,9 @@ mod tests {
         fn view(&self) -> &WorldView {
             &self.view
         }
+        fn player(&self) -> Option<&dfo_intent::Player> {
+            self.player.as_ref()
+        }
     }
 
     type Ticks = Arc<Mutex<Vec<Vec<Intent>>>>;
@@ -326,7 +388,7 @@ mod tests {
         let gpu = Gpu::headless().map_err(|e| eprintln!("skipped: no GPU ({e:?})")).ok()?;
         let ticks = Arc::new(Mutex::new(Vec::new()));
         let view = WorldView { place: start, ..WorldView::default() };
-        let source = Recorder { view, ticks: Arc::clone(&ticks), then };
+        let source = Recorder { view, ticks: Arc::clone(&ticks), then, player: Some(crate::offline::sample_player()) };
         let c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(source), arena2, false, 1.0);
         Some((gpu, c, ticks))
     }
@@ -392,6 +454,88 @@ mod tests {
         assert_eq!(t.len(), 2, "8 frames at 60 a second are two 50 ms ticks");
         assert!(t[0].contains(&Intent::Jump) && !t[1].contains(&Intent::Jump));
         assert!(t.iter().all(|i| i.iter().any(|x| matches!(x, Intent::Move(_)))));
+    }
+
+    /// The intents of the ticks since `from`.
+    fn since(ticks: &Ticks, from: usize) -> Vec<Intent> {
+        ticks.lock().unwrap()[from..].concat()
+    }
+
+    fn held_forward(intents: &[Intent]) -> bool {
+        intents.iter().any(|i| matches!(i, Intent::Move(k) if k.forward))
+    }
+
+    #[test]
+    fn a_screen_takes_the_input_and_sends_its_requests() {
+        use crate::screens::Screen;
+        use winit::keyboard::KeyCode as K;
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let Some((gpu, mut c, ticks)) = client_at(Some(a), None, None) else { return };
+        assert!(c.screens.art.is_some(), "the screens' art loads");
+        let (w, h) = (960, 600);
+        let target = dfo_ui::gpu::offscreen_target(&gpu, w, h);
+        let view = target.create_view(&Default::default());
+        c.key(K::KeyW, true, false);
+        c.frame(&gpu, TICK).unwrap();
+        assert!(held_forward(&since(&ticks, 0)), "no screen: W walks");
+        // F6 opens the inventory; the held W lets go and keys go to the screen, not the game.
+        assert!(c.key(K::F6, true, false) && c.screens.shown() == Some(Screen::Inventory));
+        assert!(c.key(K::Space, true, false), "the screen takes it");
+        let n = ticks.lock().unwrap().len();
+        c.frame(&gpu, TICK).unwrap();
+        let t = since(&ticks, n);
+        assert!(!held_forward(&t) && !t.contains(&Intent::Jump), "{t:?}");
+        // A press on the bag's first item in Equip mode asks to wear it (window pixels at 3x the native frame).
+        c.draw(&gpu, &view, w, h);
+        assert!(c.click((163.0 + 29.0) * 3.0, (48.0 + 10.0) * 3.0, false));
+        let n = ticks.lock().unwrap().len();
+        c.frame(&gpu, TICK).unwrap();
+        assert!(since(&ticks, n).contains(&Intent::Equip { item: 1 }));
+        // F6 again closes it; the game has its keys back.
+        assert!(c.key(K::F6, true, false) && !c.screens.is_open());
+        assert!(!c.key(K::Space, true, false));
+        // Backspace opens the spellbook; Enter readies the selected spell and closes it.
+        c.key(K::Backspace, true, false);
+        assert_eq!(c.screens.shown(), Some(Screen::Spellbook));
+        c.key(K::Enter, true, false);
+        let n = ticks.lock().unwrap().len();
+        c.frame(&gpu, TICK).unwrap();
+        assert!(since(&ticks, n).contains(&Intent::ReadySpell { spell: 0 }) && !c.screens.is_open());
+        // Escape opens the pause window; it closes on Escape's next release, as in the JS.
+        c.key(K::Escape, true, false);
+        c.key(K::Escape, false, false);
+        assert_eq!(c.screens.shown(), Some(Screen::Pause), "the opening press's release keeps it");
+        c.key(K::Escape, true, false);
+        assert!(c.screens.is_open());
+        c.key(K::Escape, false, false);
+        assert!(!c.screens.is_open());
+        // The start menu's Exit quits.
+        c.screens.open(Screen::Menu, &Ctx::of(&*c.source));
+        c.draw(&gpu, &view, w, h);
+        c.click((125.0 + 20.0) * 3.0, (145.0 + 7.0) * 3.0, false);
+        assert!(c.screens.quit);
+    }
+
+    #[test]
+    fn a_talk_opens_when_the_source_says_and_a_book_when_one_is_read() {
+        use crate::screens::Screen;
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let Some(gpu) = Gpu::headless().ok() else { return };
+        let source = crate::offline::OfflineViewer::new(None, None);
+        let mut c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(source), Some(a), false, 1.0);
+        c.frame(&gpu, 0.0).unwrap();
+        c.key(winit::keyboard::KeyCode::KeyE, true, false);
+        c.frame(&gpu, TICK).unwrap();
+        assert_eq!(c.screens.shown(), Some(Screen::Talk), "Interact: the viewer opens a talk");
+        c.key(winit::keyboard::KeyCode::Digit2, true, false);
+        c.frame(&gpu, TICK).unwrap();
+        assert_eq!(c.screens.shown(), Some(Screen::Talk), "the answer's reply");
+        c.key(winit::keyboard::KeyCode::Escape, true, false);
+        c.frame(&gpu, TICK).unwrap();
+        assert!(!c.screens.is_open() && c.source.player().unwrap().talk.is_none(), "goodbye");
+        c.input.push(Intent::UseItem { item: crate::offline::BOOK_ITEM });
+        c.frame(&gpu, TICK).unwrap();
+        assert_eq!(c.screens.shown(), Some(Screen::Book));
     }
 
     #[test]

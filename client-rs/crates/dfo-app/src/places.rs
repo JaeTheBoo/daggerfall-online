@@ -292,7 +292,7 @@ fn location(maps: &MapsFile, region: &str, location: &str) -> Result<dfo_assets:
     maps.location_in(&reg, r, l).map_err(|e| e.0)
 }
 
-fn maps_bytes(arena2: &Path) -> Result<[Vec<u8>; 3], String> {
+pub(crate) fn maps_bytes(arena2: &Path) -> Result<[Vec<u8>; 3], String> {
     Ok([read_arena2(arena2, "MAPS.BSA")?, read_arena2(arena2, "CLIMATE.PAK")?, read_arena2(arena2, "POLITIC.PAK")?])
 }
 
