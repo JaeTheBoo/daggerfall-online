@@ -11,6 +11,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-travel"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-wire"
 version = "0.1.0"
 dependencies = [

@@ -16,3 +16,7 @@ The server decides, the client displays: this client sends intents and shows the
     cd client-rs
     node conformance/run-all.mjs   # writes conformance/fixtures from the JS
     cargo test
+- `crates/dfo-travel`: time, travel and survival rules: the calendar, the day turn, the shared, sky and held clocks;
+  map pixels and places across Tamriel; fast travel's time, fare and journey ask; the speed dials; needs, food and the
+  waterskin; rest's rates and nights; foraging's baskets; the weather table and the zones' shared sky; wagons and
+  horses. Held to the JS by `conformance/travel.fixture.mjs` (`fixtures/travel/cases.json`, no ARENA2 data).
