@@ -37,11 +37,12 @@ use dfo_render::{BillboardBatch, MeshData, MeshDraw, SceneData, TexKey};
 use crate::climate::{self, Season};
 use crate::dungeon::{self, DungeonLayout, DungeonSite, DungeonSize};
 use crate::interior::{self, InteriorModel, INTERIOR_AMBIENT, INTERIOR_AMBIENT_ONLY};
+use crate::makers;
 use crate::mat::Mat4;
 use crate::mesh::{model_doors, model_mesh, ModelDoor, ModelMesh};
 use crate::outline::wall_bay_city;
 use crate::own::OwnBake;
-use crate::places::{place_at, PlacesBake, Templates, TownGrid};
+use crate::places::{arena_place_id, place_at, PlacesBake, Stand, Templates, TownGrid};
 use crate::rdb::{layout_rdb_block, Flat, Light, Placed};
 use crate::rmb::{layout_rmb_block, GroundTile, RmbLayout, GROUND_OFFSET, GROUND_TILE_DIM};
 use crate::GLOBAL_SCALE;
@@ -492,15 +493,21 @@ pub fn load_place(arena2: &Path, bake: &PlacesBake, px: i32, py: i32) -> Result<
     match place_at(bake, &templates, &blocks, px, py) {
         // the port's own blocks, models and pictures made natively (`crate::own::own_for`); a block no native maker
         // answers yet from the JS's bake, where one is on disk
-        Some((_, grid)) => {
-            let bake = OwnBake::load_default()
+        Some((stand, grid)) => {
+            let fallback = OwnBake::load_default()
                 .map_err(|e| {
                     if crate::own::default_path().exists() {
                         eprintln!("own bake not read: {e}")
                     }
                 })
                 .ok();
-            let own = crate::own::own_for(&grid.block_names, bake.as_ref());
+            let mut own = crate::own::own_for(&grid.block_names, fallback.as_ref());
+            if let (Stand::Arena { .. }, Some(p)) = (&stand, bake.arena_on(px, py)) {
+                if let Some(t) = templates.arena_template(p) {
+                    let names = &t.exterior.exterior_data.block_names;
+                    makers::townwall::add_town_wall(arena2, &blocks, &grid, names, arena_place_id(p), &mut own)?;
+                }
+            }
             lay_grid_with(arena2, &blocks, &grid, Some(&own)).map(Some)
         }
         None => Ok(None),
