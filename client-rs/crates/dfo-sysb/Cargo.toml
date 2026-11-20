@@ -26,13 +26,18 @@ dfo-magic = { path = "../dfo-magic" }
 # the blow ceiling (powerCeiling.js blowRoom)
 dfo-loot = { path = "../dfo-loot" }
 # the sky's calendar law (a banishment's thirty days)
+dfo-travel = { path = "../dfo-travel" }
 # the arena's shared rules, the sea's ships, the guilds and factions (the naval systems)
 dfo-arena = { path = "../dfo-arena" }
 dfo-sea = { path = "../dfo-sea" }
 dfo-society = { path = "../dfo-society" }
-dfo-travel = { path = "../dfo-travel" }
+# the nr group: the rules other crates already port, reused rather than copied
+dfo-tail = { path = "../dfo-tail" }
+dfo-events = { path = "../dfo-events" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]
+# the relay rooms the practice door asks about (wire.js streamsFoes), in the tests alone
+dfo-net = { path = "../dfo-net" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
