@@ -1075,3 +1075,217 @@ fn automap_pick() {
         }
     }
 }
+
+// ─── AUTOMAP STORE ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+use dfo_society::automap_store as am;
+use std::rc::Rc;
+
+fn entry_of(e: &Value) -> Entry {
+    Entry {
+        key: e["key"].as_str().unwrap().into(),
+        aabb: aabb(&e["aabb"]),
+        block_index: e["blockIndex"].as_i64().unwrap(),
+        block_name: e["blockName"].as_str().unwrap_or("").into(),
+        element_index: e["elementIndex"].as_i64().unwrap(),
+        model_index: e["modelIndex"].as_i64().unwrap(),
+        water_level: None,
+    }
+}
+
+/// The fixture's level collider: the entries' boxes, nearest first, with door and moved buckets among them.
+struct StoreCol(Vec<Aabb>);
+
+impl StoreCol {
+    fn ray(&self, o: [f64; 3], d: [f64; 3], max: f64) -> (f64, Option<usize>) {
+        let (mut best, mut bi) = (f64::INFINITY, None);
+        for (i, b) in self.0.iter().enumerate() {
+            if let Some(t) = pk::ray_aabb(o, d, b) {
+                if t <= max && t < best {
+                    best = t;
+                    bi = Some(i);
+                }
+            }
+        }
+        (best, bi)
+    }
+}
+
+impl pp::RayCollider for StoreCol {
+    fn raycast_hit(&mut self, o: [f64; 3], d: [f64; 3], max: f64) -> Option<pp::RayHit> {
+        let (dist, i) = self.ray(o, d, max);
+        let key = i.map(|i| {
+            if i % 7 == 3 {
+                format!("door{i}")
+            } else if i % 11 == 5 {
+                format!("moved{i}")
+            } else {
+                format!("b{i}")
+            }
+        })?;
+        Some(pp::RayHit { dist, key: Some(key), normal: None })
+    }
+    fn raycast(&mut self, o: [f64; 3], d: [f64; 3], max: f64) -> f64 {
+        self.ray(o, d, max).0
+    }
+}
+
+fn rec_json(r: Option<&am::AutomapRecord>) -> Value {
+    let Some(r) = r else { return Value::Null };
+    let set = |s: &am::KeySet| json!(s.iter().collect::<Vec<_>>());
+    json!({
+        "revealed": set(&r.revealed),
+        "visited": set(&r.visited_this_run),
+        "ed": r.entrance_discovered,
+        "lv": num(r.last_visited),
+        "bn": r.block_names,
+        "notes": r.notes.iter().map(|(id, n)| json!([id, n.position, n.note])).collect::<Vec<_>>(),
+        "tp": r.teleporters.iter().map(|(k, c)| json!([k, c.entrance.pos, c.entrance.yaw_deg, c.exit.pos, c.exit.yaw_deg])).collect::<Vec<_>>(),
+        "trail": r.trail.as_ref().map(set),
+        "all": r.trail_all,
+        "drops": r.drops.as_ref().map(|d| d.iter().map(|(k, v)| json!([k, v])).collect::<Vec<_>>()),
+        "layouts": r.layouts.as_ref().map(|l| l.iter().map(|(k, _)| k.clone()).collect::<Vec<_>>()),
+    })
+}
+
+fn portal_end(v: &Value) -> am::PortalEnd {
+    am::PortalEnd { pos: v3(&v["pos"]), yaw_deg: n(&v["yawDeg"]) }
+}
+
+#[test]
+fn automap_store() {
+    let f = must("store.json");
+    let layouts: Vec<Vec<Value>> = f["layouts"].as_array().unwrap().iter().map(|l| l.as_array().unwrap().clone()).collect();
+    let models: Vec<Rc<AutomapModel>> =
+        layouts.iter().map(|l| Rc::new(AutomapModel::new(l.iter().map(entry_of).collect()))).collect();
+    let boxes: Vec<Vec<Aabb>> = layouts.iter().map(|l| l.iter().map(|e| aabb(&e["aabb"])).collect()).collect();
+    let keys = ["1/A", "1/B", "2/C", "-1/D#7"];
+    let mut store = am::AutomapStore::new(2);
+    for (si, op) in f["ops"].as_array().unwrap().iter().enumerate() {
+        let target = match op["target"].as_str() {
+            Some(k) => am::AutomapTarget::Dungeon(k.into()),
+            None => am::AutomapTarget::Interior,
+        };
+        let ctx = json!({ "step": si, "op": op["op"] });
+        let mut out = Value::Null;
+        match op["op"].as_str().unwrap() {
+            "enter" => {
+                store.enter_dungeon(op["key"].as_str().unwrap(), n(&op["now"]), op["load"].as_bool().unwrap());
+            }
+            "exit" => store.exit_dungeon(on(&op["now"])),
+            "snapshot" => out = store.snapshot(on(&op["now"])),
+            "restore" => store.restore((!op["snap"].is_null()).then_some(&op["snap"])),
+            "reset" => store.reset(),
+            "keep" => store.keep_dungeons = op["n"].as_i64().unwrap(),
+            "interior" => {
+                store.enter_interior(op["disc"].as_bool().unwrap());
+            }
+            "leaveInterior" => store.exit_interior(),
+            "bind" => out = json!(store.bind_layout(target.clone(), models[op["layout"].as_u64().unwrap() as usize].clone())),
+            "command" => out = json!(store.command(op["name"].as_str().unwrap())),
+            "merge" => out = json!(store.merge_party(op["key"].as_str(), op["rows"].as_array().map(|r| r.as_slice()))),
+            "reveal" => {
+                let l = op["layout"].as_u64().unwrap() as usize;
+                if let Some(rec) = store.record_mut(&target) {
+                    let mut col = StoreCol(boxes[l].clone());
+                    let door = |k: &str| k.starts_with("door");
+                    let moved = |k: &str| k.starts_with("moved");
+                    let mut rc = am::RevealCtx {
+                        collider: &mut col,
+                        model: &models[l],
+                        is_door_bucket: Some(&door),
+                        is_moved_bucket: Some(&moved),
+                        rays: 0,
+                    };
+                    out = json!(am::reveal_tick(rec, v3(&op["eye"]), v3(&op["fwd"]), &mut rc));
+                }
+            }
+            "entrance" => {
+                if let Some(rec) = store.record_mut(&target) {
+                    let at = (!op["at"].is_null()).then(|| v3(&op["at"]));
+                    am::entrance_tick(rec, at, v3(&op["centre"]), &mut StoreCol(boxes[0].clone()));
+                }
+            }
+            "note" => {
+                let hit = (!op["hit"].is_null()).then(|| am::NoteHit {
+                    name: op["hit"]["name"].as_str().map(String::from),
+                    point: op["hit"].get("point").map(v3),
+                    normal: op["hit"].get("normal").map(v3),
+                });
+                if let Some(rec) = store.record_mut(&target) {
+                    out = match op["verb"].as_str().unwrap() {
+                        "add" => match am::try_add_or_edit_user_note(rec, hit.as_ref(), op["edit"].as_bool().unwrap()) {
+                            am::NoteAction::None => json!({ "action": "none", "id": null, "edit": false }),
+                            am::NoteAction::Edit(id) => json!({ "action": "edit", "id": id, "edit": true }),
+                            am::NoteAction::Add { id, edit } => json!({ "action": "add", "id": id, "edit": edit }),
+                        },
+                        "remove" => json!(am::try_remove_user_note(rec, hit.as_ref())),
+                        _ => json!(am::set_user_note(rec, n(&op["id"]), op["text"].as_str().unwrap())),
+                    };
+                }
+            }
+            "portal" => {
+                if let Some(rec) = store.record_mut(&target) {
+                    let (key, added) = am::record_teleporter_connection(rec, &portal_end(&op["a"]), &portal_end(&op["b"]));
+                    out = json!({ "key": key, "added": added });
+                }
+            }
+            "trail" => {
+                if let Some(rec) = store.record_mut(&target) {
+                    out = json!(am::trail_tick(rec, v3(&op["eye"]), am::EYE_HEIGHT, on(&op["fall"])));
+                }
+            }
+            "revealAll" => {
+                if let Some(rec) = store.record_mut(&target) {
+                    out = json!(am::reveal_all(rec, &models[op["layout"].as_u64().unwrap() as usize]));
+                }
+            }
+            "hideAll" => {
+                if let Some(rec) = store.record_mut(&target) {
+                    out = json!(am::hide_all(rec));
+                }
+            }
+            other => panic!("op {other}"),
+        }
+        check(out, op.get("out").unwrap_or(&Value::Null), &ctx);
+        let rec = match &target {
+            am::AutomapTarget::Dungeon(k) => store.get(k),
+            _ => store.interior(),
+        };
+        check(rec_json(rec), &op["rec"], &ctx);
+        if op.get("way").is_some() {
+            let rec = rec.unwrap();
+            let way: Vec<Value> = am::way_steps(rec).iter().map(|w| json!([w.entrance, w.exit])).collect();
+            check(json!(way), &op["way"], &ctx);
+            check(json!(am::trail_points(rec)), &op["points"], &ctx);
+        }
+        check(json!(store.is_player_inside()), &op["inside"], &ctx);
+        check(json!(store.live_dungeon_key()), &op["live"], &ctx);
+        let has: Vec<&str> = keys.iter().copied().filter(|k| store.get(k).is_some()).collect();
+        check(json!(has), &op["has"], &ctx);
+    }
+    for c in f["fmt"].as_array().unwrap() {
+        check(json!(am::format_f1(n(&c["v"]))), &c["s"], c);
+    }
+    for c in f["yaws"].as_array().unwrap() {
+        let q = am::yaw_quaternion(n(&c["y"]));
+        check(json!(q), &c["q"], c);
+        check(json!(am::quaternion_string(q)), &c["s"], c);
+    }
+    for c in f["locs"].as_array().unwrap() {
+        let l = &c["loc"];
+        let loc = (!l.is_null()).then(|| am::AutomapLoc {
+            name: l["name"].as_str().map(String::from),
+            region_index: l.get("regionIndex").map(n),
+            arena: l["arena"].as_bool().unwrap_or(false),
+            capital: l["capital"].as_bool().unwrap_or(false),
+            country: l["country"].as_bool().unwrap_or(false),
+            map_id: l.get("mapTableData").map(|m| n(&m["mapId"])),
+        });
+        check(json!(am::automap_key_of(loc.as_ref(), None)), &c["key"], c);
+        check(json!(am::automap_key_of(loc.as_ref(), Some("Given"))), &c["named"], c);
+    }
+    for c in f["ids"].as_array().unwrap() {
+        check(json!(am::user_note_id_from_name(c["n"].as_str())), &c["id"], c);
+    }
+}

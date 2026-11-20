@@ -19,6 +19,7 @@ import { buildAutomapModel } from '../../src/systems/automap/automapModel.js';
 import { optionPath } from '../../src/ui/settings/settingsMap.js';
 import { SEARCH_KINDS, searchName } from '../../src/systems/searchables.js';
 import { setValue } from '../../src/systems/settings/settings.js';
+import { executeConsoleCommand } from '../../src/systems/consoleCommands.js';
 import { rayAabb } from '../../src/player/activate.js';
 import { nearestPerson, rayPersonDistance } from '../../src/scenes/townTalk.js';
 import { pickPeerInFront } from '../../src/player/socialPick.js';
@@ -733,4 +734,147 @@ const segments = (inside, w, h) => af.splitEdges(inside, () => false, w, h).wall
     scenes.push({ entries, revealed: [...rec.revealed], markers, rays, proj, view, script, order: model.rows.map((r) => r.key) });
   }
   write('pick.json', { algebra, hovers, scenes });
+}
+
+// ─── AUTOMAP STORE ────────────────────────────────────────────────────────────────────────────────────────────────────
+// One scripted session over the module's store. The level is a 3x3 of floor slabs with a wall on each, in two layouts
+// (the second renames a block); the collider is those boxes, with door and moved buckets among them.
+const levelEntries = (layout) => {
+  const out = [];
+  for (let b = 0; b < 2; b++)
+    for (let i = 0; i < 3; i++)
+      for (let j = 0; j < 3; j++) {
+        const blockName = b === 1 && layout === 1 ? 'N3' : `N${b + 1}`;
+        const x = b * 12 + i * 4,
+          z = j * 4;
+        out.push({ key: `${b}:${i}${j}f`, aabb: { min: [x, -1, z], max: [x + 4, 0, z + 4] }, blockIndex: b, blockName, elementIndex: i, modelIndex: j });
+        out.push({ key: `${b}:${i}${j}w`, aabb: { min: [x, 0, z], max: [x + 0.5, 3, z + 4] }, blockIndex: b, blockName, elementIndex: i, modelIndex: j + 3 });
+      }
+  return out;
+};
+const bucketOf = (i) => (i % 7 === 3 ? `door${i}` : i % 11 === 5 ? `moved${i}` : `b${i}`);
+function storeCollider(entries) {
+  const ray = (o, d, max) => {
+    let best = Infinity,
+      bi = -1;
+    entries.forEach((e, i) => {
+      const t = rayAabb(o, d, e.aabb);
+      if (t !== null && t <= max && t < best) [best, bi] = [t, i];
+    });
+    return { best, bi };
+  };
+  return {
+    raycastHit: (o, d, m) => {
+      const r = ray(o, d, m);
+      return r.bi < 0 ? null : { dist: r.best, key: bucketOf(r.bi) };
+    },
+    raycast: (o, d, m) => ray(o, d, m).best,
+  };
+}
+{
+  R = caseRng(0x5707e);
+  const layouts = [levelEntries(0), levelEntries(1)];
+  const models = layouts.map((e) => buildAutomapModel(e));
+  const recJson = (r) =>
+    r && {
+      revealed: [...r.revealed], visited: [...r.visitedThisRun], ed: r.entranceDiscovered, lv: num(r.lastVisited), bn: r.blockNames ?? null,
+      notes: [...r.notes].map(([id, n]) => [id, n.position, n.note]), tp: [...r.teleporters].map(([k, c]) => [k, c.entrance.pos, c.entrance.yawDeg, c.exit.pos, c.exit.yawDeg]),
+      trail: r.trail ? [...r.trail] : null, all: !!r.trailAll, drops: r.drops ? [...r.drops] : null, layouts: r.layouts ? [...r.layouts.keys()] : null,
+    };
+  const keys = ['1/A', '1/B', '2/C', '-1/D#7'];
+  const snaps = [];
+  let now = 1000;
+  let target = { dungeon: '1/A' };
+  const recOf = (t) => (t.dungeon ? amap.getDungeonAutomap(t.dungeon) : amap.getInteriorAutomap());
+  const ops = [];
+  amap.registerAutomapConsoleCommands();
+  setValue('Map', 'AutomapNumberOfDungeons', 2);
+  amap.resetAutomapStore();
+  for (let s = 0; s < 260; s++) {
+    now += pick([0, 1, 5, 60]);
+    const r = s === 0 ? 0 : R();
+    let op;
+    if (r < 0.06) {
+      op = { op: 'enter', key: pick(keys), now, load: R() < 0.2 };
+      amap.enterDungeonAutomap(op.key, now, { fromLoad: op.load });
+      target = { dungeon: op.key };
+    } else if (r < 0.09) {
+      op = { op: 'exit', now: R() < 0.3 ? null : now };
+      amap.exitDungeonAutomap(op.now);
+    } else if (r < 0.13) {
+      op = { op: 'snapshot', now: R() < 0.3 ? null : now };
+      op.out = clean(amap.snapshotAutomap(op.now));
+      snaps.push(op.out);
+    } else if (r < 0.15) {
+      op = { op: 'restore', snap: pick([null, { x: { revealed: ['j', 'k'], notes: [['3', { position: [1, 2, 3], note: 'n' }], ['x', {}]], drops: [[1, 2, 3, 4, 5, 6], [1]], lastVisited: 5 } }, ...snaps.slice(-3)]) };
+      amap.restoreAutomap(op.snap);
+    } else if (r < 0.16) {
+      op = { op: 'reset' };
+      amap.resetAutomapStore();
+    } else if (r < 0.18) {
+      op = { op: 'keep', n: int(0, 3) };
+      setValue('Map', 'AutomapNumberOfDungeons', op.n);
+    } else if (r < 0.2) {
+      op = { op: 'interior', disc: R() < 0.5 };
+      amap.enterInteriorAutomap({ dungeonEntranceDiscovered: op.disc });
+      target = { interior: true };
+    } else if (r < 0.21) {
+      op = { op: 'leaveInterior' };
+      amap.exitInteriorAutomap();
+    } else if (r < 0.29) {
+      op = { op: 'bind', layout: int(0, 1) };
+      op.out = amap.bindAutomapLayout(recOf(target), models[op.layout]);
+    } else if (r < 0.32) {
+      op = { op: 'command', name: pick(['map_revealall', 'map_hideall', 'map_teleportmode']) };
+      op.out = executeConsoleCommand(op.name);
+    } else if (r < 0.37) {
+      const live = amap.liveDungeonAutomapKey();
+      op = { op: 'merge', key: pick([live, live, ...keys, null]), rows: pick([null, ['0:00f', '0:01w', 'zz', 3, '1:22f'], ['0:00f']]) };
+      op.out = amap.mergePartyAutomap(op.key, op.rows);
+    } else if (r < 0.55) {
+      const rec = recOf(target);
+      const layout = int(0, 1);
+      op = { op: 'reveal', layout, eye: [real(0, 24), real(0.5, 2.5), real(0, 12)], fwd: (() => { const d = [real(-1, 1), real(-0.8, 0.1), real(-1, 1)]; const l = Math.hypot(...d); return d.map((v) => v / l); })() };
+      op.out = rec ? amap.automapRevealTick(rec, { eye: op.eye, fwd: op.fwd, collider: storeCollider(layouts[layout]), model: models[layout], isDoorBucket: (k) => k.startsWith('door'), isMovedBucket: (k) => k.startsWith('moved') }).rays : null;
+    } else if (r < 0.58) {
+      op = { op: 'entrance', at: R() < 0.1 ? null : vec(12), centre: vec(12) };
+      const rec = recOf(target);
+      if (rec) amap.automapEntranceTick(rec, op.at, op.centre, storeCollider(layouts[0]));
+    } else if (r < 0.7) {
+      const rec = recOf(target);
+      const name = pick([null, null, null, null, 'UserNoteMarker_0', 'UserNoteMarker_1', 'UserNoteMarker_x', 'PortalMarker']);
+      op = { op: 'note', name, point: maybe(0.9, vec(3)), normal: maybe(0.7, [0, 1, 0]), edit: R() < 0.7, verb: pick(['add', 'add', 'remove', 'set']), text: pick(['', 'a short note', 'x'.repeat(70)]), id: int(0, 3) };
+      const hit = R() < 0.05 ? null : clean({ name: op.name, point: op.point, normal: op.normal });
+      op.hit = hit;
+      if (rec) op.out = op.verb === 'add' ? amap.tryAddOrEditUserNote(rec, hit, { editOnCreation: op.edit }) : op.verb === 'remove' ? amap.tryRemoveUserNote(rec, hit) : amap.setUserNote(rec, op.id, op.text);
+    } else if (r < 0.74) {
+      const rec = recOf(target);
+      op = { op: 'portal', a: { pos: pick([[1, 2, 3], vec(5)]), yawDeg: pick([0, 90, -45, real(-180, 180)]) }, b: { pos: pick([[4, 5, 6], vec(5)]), yawDeg: pick([0, 180, real(-180, 180)]) } };
+      if (rec) op.out = amap.recordTeleporterConnection(rec, op.a, op.b);
+    } else if (r < 0.92) {
+      const rec = recOf(target);
+      op = { op: 'trail', eye: [real(0, 8), pick([1.7, 4.7, real(-1, 6)]), real(0, 8)], fall: pick([null, null, real(2, 8)]) };
+      if (rec) op.out = amap.automapTrailTick(rec, op.eye, undefined, op.fall);
+    } else {
+      const rec = recOf(target);
+      op = { op: pick(['revealAll', 'hideAll']), layout: int(0, 1) };
+      if (rec) op.out = op.op === 'revealAll' ? amap.revealAllAutomap(rec, models[op.layout]) : amap.hideAllAutomap(rec);
+    }
+    op.target = target.dungeon ?? null;
+    const rec = recOf(target);
+    op.rec = recJson(rec);
+    op.inside = amap.automapIsPlayerInside();
+    op.live = amap.liveDungeonAutomapKey();
+    op.has = keys.filter((k) => amap.getDungeonAutomap(k) != null);
+    if (rec && R() < 0.2) {
+      op.way = amap.automapWaySteps(rec).map((w) => [w.entrance.pos, w.exit.pos]);
+      op.points = amap.automapTrailPoints(rec);
+    }
+    ops.push(clean(op));
+  }
+  const fmt = [0, 0.05, -0.04, -1.25, 1.25, 2.35, NaN, Infinity, 123.456, -0].map((v) => ({ v: num(v), s: amap.formatF1(v) }));
+  const yaws = [0, 90, -45, 33.3].map((y) => ({ y, q: amap.yawQuaternion(y), s: amap.quaternionString(amap.yawQuaternion(y)) }));
+  const locs = [null, { name: 'Fort' }, { regionIndex: 17, name: 'Cave' }, { arena: true, regionIndex: 3, mapTableData: { mapId: -5 } }, { arena: true, capital: true, regionIndex: 3, name: 'X' }, { country: true, regionIndex: 70, name: 'Lair', mapTableData: { mapId: 99 } }].map((loc) => ({ loc, key: amap.automapKeyOf(loc), named: amap.automapKeyOf(loc, 'Given') }));
+  const ids = [null, 'UserNoteMarker_3', 'UserNoteMarker_', 'UserNoteMarker_1.5', 'UserNoteMarker_-2', 'Other_1', 'UserNoteMarker_ 4'].map((n) => ({ n, id: amap.userNoteIdFromName(n) }));
+  write('store.json', { ops, layouts, fmt, yaws, locs, ids });
 }

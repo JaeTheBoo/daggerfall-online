@@ -183,6 +183,8 @@ pub enum AutomapTarget {
     Interior,
     /// A level with no map to keep (`detachedAutomapRecord`).
     Detached,
+    /// The record the console's live pair still holds after the store let it go (the JS pair holds the object).
+    Orphan,
 }
 
 /// The module's store: the dungeon records in insertion order, the one interior record, the live pair the console
@@ -192,6 +194,7 @@ pub struct AutomapStore {
     dungeons: Vec<(String, AutomapRecord)>,
     interior: Option<AutomapRecord>,
     detached: Option<AutomapRecord>,
+    orphan: Option<AutomapRecord>,
     live: Option<(AutomapTarget, Rc<AutomapModel>)>,
     inside: bool,
     live_key: Option<String>,
@@ -228,11 +231,26 @@ impl AutomapStore {
             }
             AutomapTarget::Interior => self.interior.as_mut(),
             AutomapTarget::Detached => self.detached.as_mut(),
+            AutomapTarget::Orphan => self.orphan.as_mut(),
+        }
+    }
+
+    /// Before the store drops or replaces the record the live pair holds, the pair keeps it as the orphan.
+    fn let_go(&mut self, gone: impl Fn(&AutomapTarget) -> bool) {
+        let Some(t) = self.live.as_ref().map(|l| l.0.clone()).filter(|t| *t != AutomapTarget::Orphan && gone(t)) else {
+            return;
+        };
+        if let Some(rec) = self.record_mut(&t).map(|r| r.clone()) {
+            self.orphan = Some(rec);
+            if let Some(l) = self.live.as_mut() {
+                l.0 = AutomapTarget::Orphan;
+            }
         }
     }
 
     /// `detachedAutomapRecord()`: a fresh record outside the store's dictionary.
     pub fn detach(&mut self) -> &mut AutomapRecord {
+        self.let_go(|t| *t == AutomapTarget::Detached);
         self.detached.insert(AutomapRecord::new())
     }
 
@@ -281,7 +299,14 @@ impl AutomapStore {
         stamps.sort_by(|a, b| b.partial_cmp(a).unwrap_or(std::cmp::Ordering::Equal));
         let limit = stamps[n - 1];
         let live = self.live_key.clone();
-        self.dungeons.retain(|(k, r)| !(r.last_visited < limit && Some(k) != live.as_ref()));
+        let gone: Vec<String> = self
+            .dungeons
+            .iter()
+            .filter(|(k, r)| r.last_visited < limit && Some(k) != live.as_ref())
+            .map(|(k, _)| k.clone())
+            .collect();
+        self.let_go(|t| matches!(t, AutomapTarget::Dungeon(k) if gone.contains(k)));
+        self.dungeons.retain(|(k, _)| !gone.contains(k));
     }
 
     /// `automapIsPlayerInside()`: in a dungeon, or a building's map stands.
@@ -292,6 +317,7 @@ impl AutomapStore {
     /// `snapshotAutomap(nowMinutes)`: the save's envelope.
     pub fn snapshot(&mut self, now_minutes: Option<f64>) -> Value {
         if !self.is_player_inside() && self.keep_dungeons == 0 {
+            self.let_go(|t| matches!(t, AutomapTarget::Dungeon(_)));
             self.dungeons.clear();
             return json!({});
         }
@@ -341,6 +367,7 @@ impl AutomapStore {
     /// `enterInteriorAutomap({dungeonEntranceDiscovered})`: a fresh record every visit; the beacon lit, then
     /// everything hidden, then lit again only by the town's dungeon record.
     pub fn enter_interior(&mut self, dungeon_entrance_discovered: bool) -> &mut AutomapRecord {
+        self.let_go(|t| *t == AutomapTarget::Interior);
         let mut rec = AutomapRecord::default();
         setup_interior_entrance_beacon(&mut rec);
         hide_all(&mut rec);
@@ -362,11 +389,12 @@ impl AutomapStore {
 
     /// `bindAutomapLayout(rec, model)`, and the live pair the console reads latched.
     pub fn bind_layout(&mut self, target: AutomapTarget, model: Rc<AutomapModel>) -> bool {
-        self.live = Some((target.clone(), model.clone()));
-        match self.record_mut(&target) {
-            Some(rec) => bind_record_layout(rec, &model),
-            None => false,
+        // a missing record latches nothing, as the JS returns before it does
+        if self.record_mut(&target).is_none() {
+            return false;
         }
+        self.live = Some((target.clone(), model.clone()));
+        self.record_mut(&target).is_some_and(|rec| bind_record_layout(rec, &model))
     }
 
     /// `automapInstance()` is set.
