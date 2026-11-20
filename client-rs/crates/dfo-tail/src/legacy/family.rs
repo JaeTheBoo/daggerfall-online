@@ -668,7 +668,7 @@ pub fn roll_siblings(family: &mut Value, person_id: Option<&Value>, b: &mut Birt
     let sc = g(b.settings, "siblingChance").filter(|v| !v.is_null()).cloned().unwrap_or(json!(SIBLINGS_CHANCE_DEFAULT));
     let chance = jsv::clamp(jsv::n(Some(&sc)), 0.0, 100.0) / 100.0;
     let Some(pix) = pix else { return Vec::new() };
-    if max < 1.0 || !((b.rng)() < chance) {
+    if max < 1.0 || (b.rng)().partial_cmp(&chance) != Some(std::cmp::Ordering::Less) {
         return Vec::new();
     }
     let n = 1.0 + ((b.rng)() * max).floor();
@@ -733,7 +733,7 @@ pub fn born_values(person: &Value, rolled: &Value) -> Value {
         });
         for (id, v) in keys {
             let i = jsv::n(Some(&json!(id)));
-            if i >= 0.0 && i < SKILL_COUNT && i.trunc() == i {
+            if (0.0..SKILL_COUNT).contains(&i) && i.trunc() == i {
                 let i = i as usize;
                 if skills.len() <= i {
                     skills.resize(i + 1, Value::Null);

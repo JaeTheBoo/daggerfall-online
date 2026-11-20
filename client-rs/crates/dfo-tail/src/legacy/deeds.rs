@@ -77,7 +77,8 @@ pub fn deed_refusal(kind: &str, regard: f64, courtship: Option<&Value>, spouse: 
         return None;
     }
     let c = courtship.filter(|c| jsv::truthy(Some(c)));
-    if kind == "embrace" && c.is_none() && !(regard >= FRIEND_AT) {
+    if kind == "embrace" && c.is_none() && regard.partial_cmp(&FRIEND_AT).is_none_or(|o| o == std::cmp::Ordering::Less)
+    {
         return Some("friend");
     }
     let welcome = c.is_some_and(|c| jsv::truthy(g(Some(c), "betrothed")) || jsv::n(g(Some(c), "affection")) >= KISS_AT);

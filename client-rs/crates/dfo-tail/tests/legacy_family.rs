@@ -134,9 +134,9 @@ fn families() {
         let each = |k: for<'a> fn(&'a Value, Option<&Value>) -> Vec<&'a Value>| {
             json!(people.iter().map(|x| ids(&k(fam, Some(x)))).collect::<Vec<_>>())
         };
-        same(&each(|f2, x| f::siblings_of(f2, x)), &c["siblings"], "siblingsOf");
-        same(&each(|f2, x| f::parents_of(f2, x)), &c["parents"], "parentsOf");
-        same(&each(|f2, x| f::children_of(f2, x)), &c["children"], "childrenOf");
+        same(&each(f::siblings_of), &c["siblings"], "siblingsOf");
+        same(&each(f::parents_of), &c["parents"], "parentsOf");
+        same(&each(f::children_of), &c["children"], "childrenOf");
         same(&ids(&f::successors(fam)), &c["successors"], "successors");
         same(
             &json!([f::newborn_allowed(Some(q), Some(settings)), f::newborn_allowed(None, Some(settings))]),

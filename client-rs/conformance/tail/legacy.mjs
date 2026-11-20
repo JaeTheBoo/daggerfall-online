@@ -360,7 +360,6 @@ export async function run() {
     const st = seat();
     const fid = R() < 0.8 ? `fam-${i}` : undefined;
     const fam = F.foundFamily(e, { model, seat: st, at: i * 7, rng: F.familyRng(seed), settings, id: fid });
-    if (fam.id.startsWith('fam-') && !fam.id.endsWith(`-${i}`)) fam.id = 'minted';
     out.entities.push(J({
       e, person, stats: F.permanentStats(e), skills: F.permanentSkills(e), groups: F.groupsOf(e.career), custom: F.isCustomCareer(person),
       seed, settings, fam, heir: F.heirAnswer(settings, F.familyRng(seed)), mint: F.mintFamilyId(1_760_000_000_000 + i, F.familyRng(seed)),
@@ -512,7 +511,7 @@ export async function run() {
       done: M.deedDoneOn(courtIn.people[mi].courting?.[res.id], 'kiss', pickOf([3, 4, 5])),
     }));
   }
-  // the courtship's last two arms read the member's index: fix childrenTogether's `other` to the one it read
+  // childrenTogether and deedDoneOn asked again with the other and the day the case records
   for (const c of out.marriage) c.together = M.childrenTogether(c.fam, c.fam.people[c.mi], c.fam.people[c.other]);
   for (const c of out.marriage) c.doneDay = 4, c.done = M.deedDoneOn(c.courtIn.people[c.mi].courting?.[c.res.id], 'kiss', 4);
   out.gain = Array.from({ length: 60 }, () => {
@@ -601,7 +600,6 @@ export async function run() {
       la, lb, lines, ma, mb, mcid, mergeFamily: mfam,
     }));
   }
-  // mergeFamily's cid, read back: recorded per case above with the real call
   out.mergeFamily = [];
   for (let i = 0; i < 5; i++) {
     const a = J(F.readFamily(grow(9500 + i, 4)));
@@ -819,10 +817,10 @@ export async function run() {
     const rem = remainsOf(fam, p, d, chance, items, F.familyRng(16000 + i));
     const hunted = J(fam);
     hunted.remains = [rem];
-    if (p.died) { /* the hunt names the foe on a death */ }
+    // huntHeir's record: the foe named on the death and the remains
     const hp = hunted.people.find((x) => x.id === p.id);
     if (hp.died) { hp.died.by = 'Hunter'; for (const r of hunted.remains) if (r.of === p.id) r.killer = 'Hunter'; }
-    const est = { estate: pickOf([0, 50, 2.5]), estatePaid: pickOf([0, 20, undefined]), bequest: [{ a: 1 }, { b: 2 }], bequestPaid: pickOf([0, 1, 5, undefined]) };
+    const est = J({ estate: pickOf([0, 50, 2.5]), estatePaid: pickOf([0, 20, undefined]), bequest: [{ a: 1 }, { b: 2 }], bequestPaid: pickOf([0, 1, 5, -1, undefined]) });
     const due = Math.max(0, (est.estate | 0) - (est.estatePaid | 0));
     const pieces = (est.bequest ?? []).slice(est.bequestPaid | 0);
     out.host.push(J({

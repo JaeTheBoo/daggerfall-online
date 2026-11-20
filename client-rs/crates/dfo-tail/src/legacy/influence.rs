@@ -24,9 +24,7 @@ fn top(mut e: Vec<(String, f64)>, n: usize) -> Vec<(String, f64)> {
         let d = b.1.abs() - a.1.abs();
         if d > 0.0 {
             Ordering::Greater
-        } else if d < 0.0 {
-            Ordering::Less
-        } else if jsv::str_lt(&a.0, &b.0) {
+        } else if d < 0.0 || jsv::str_lt(&a.0, &b.0) {
             Ordering::Less
         } else {
             Ordering::Greater
@@ -142,9 +140,12 @@ pub fn inherit_standing(entity: &mut Value, parent: Option<&Value>) -> usize {
     n
 }
 
+/// The relations' `inherit(id, amount)`.
+pub type Inherit<'a> = dyn FnMut(&str, f64) + 'a;
+
 /// `inheritRegards(relations, parent, day)`: REGARD_SHARE of each resident's regard of the parent, handed to
 /// `inherit(id, amount)` (the relations' `inherit` at the day). Answers how many residents know the child now.
-pub fn inherit_regards(inherit: Option<&mut dyn FnMut(&str, f64)>, parent: Option<&Value>) -> usize {
+pub fn inherit_regards(inherit: Option<&mut Inherit>, parent: Option<&Value>) -> usize {
     let (Some(inherit), true) = (inherit, jsv::truthy(parent)) else { return 0 };
     let mut n = 0;
     for (id, r) in entries(g(parent, "regard")) {

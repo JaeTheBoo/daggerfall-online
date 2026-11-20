@@ -238,8 +238,11 @@ pub fn remains_of(
 /// `payEstateOf(p)`'s due: the estate's gold not yet paid, and the bequest's pieces not yet given.
 pub fn estate_due(p: &Value) -> (f64, Vec<Value>) {
     let due = jsv::max(0.0, jsv::i(g(Some(p), "estate")) as f64 - jsv::i(g(Some(p), "estatePaid")) as f64);
-    let from = jsv::i(g(Some(p), "bequestPaid")).max(0) as usize;
-    let pieces = jsv::list(Some(p), "bequest").iter().skip(from).cloned().collect();
+    let all = jsv::list(Some(p), "bequest");
+    // `slice(n)`: a negative paid count counts from the end
+    let n = jsv::i(g(Some(p), "bequestPaid")) as i64;
+    let from = if n < 0 { (all.len() as i64 + n).max(0) as usize } else { n as usize };
+    let pieces = all.iter().skip(from).cloned().collect();
     (due, pieces)
 }
 

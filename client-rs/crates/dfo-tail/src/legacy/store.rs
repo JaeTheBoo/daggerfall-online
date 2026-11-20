@@ -14,6 +14,8 @@ pub const BIRTH_KEY: &str = "dagger.legacy.birth";
 pub const BIRTH_MAX_AGE_MS: f64 = 10.0 * 60.0 * 1000.0;
 
 /// A Web Storage (`appStorage` / `tabStorage`): each call may refuse (`Err`), as storage throws under some privacy modes.
+/// The JS learns nothing from the throw but that it threw, so neither does the `Err`.
+#[allow(clippy::result_unit_err)]
 pub trait Storage {
     fn get_item(&self, key: &str) -> Result<Option<String>, ()>;
     fn set_item(&mut self, key: &str, value: &str) -> Result<(), ()>;
@@ -410,9 +412,7 @@ pub fn list_families(storage: &dyn Storage, look_law: LookLaw) -> Vec<Value> {
         let d = jsv::n(g(Some(b), "founded")) - jsv::n(g(Some(a), "founded"));
         if d > 0.0 {
             std::cmp::Ordering::Greater
-        } else if d < 0.0 {
-            std::cmp::Ordering::Less
-        } else if jsv::str_lt(&jsv::s_raw(g(Some(a), "id")), &jsv::s_raw(g(Some(b), "id"))) {
+        } else if d < 0.0 || jsv::str_lt(&jsv::s_raw(g(Some(a), "id")), &jsv::s_raw(g(Some(b), "id"))) {
             std::cmp::Ordering::Less
         } else {
             std::cmp::Ordering::Greater
@@ -453,7 +453,7 @@ pub fn birth_of(b: &Value, person_id: &Value, now: f64) -> Value {
     if !jsv::truthy(bb) || !jsv::strict_eq(g(bb, "v"), Some(&json!(1))) || jsv::str_of(g(bb, "familyId")).is_none() {
         return Value::Null;
     }
-    if !(now - jsv::n0(g(bb, "at")) <= BIRTH_MAX_AGE_MS) {
+    if (now - jsv::n0(g(bb, "at"))).partial_cmp(&BIRTH_MAX_AGE_MS).is_none_or(|o| o == std::cmp::Ordering::Greater) {
         return Value::Null;
     }
     if jsv::s_raw(g(bb, "personId")) != jsv::s_raw(Some(person_id)) {

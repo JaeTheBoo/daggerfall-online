@@ -159,7 +159,7 @@ pub fn ensure<'a>(v: &'a mut Value, k: &str, init: Value) -> &'a mut Value {
 }
 
 /// An array field read as JS `Array.isArray(v) ? v : []`.
-pub fn arr<'a>(v: Option<&'a Value>) -> &'a [Value] {
+pub fn arr(v: Option<&Value>) -> &[Value] {
     match v {
         Some(Value::Array(a)) => a,
         _ => &[],

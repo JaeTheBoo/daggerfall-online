@@ -386,7 +386,7 @@ pub fn child_step(family: &mut Value, member: usize, day: f64, b: &mut Birth) ->
     );
     touch(family);
     let together = children_together(family, &family["people"][member], &family["people"][s]);
-    if together >= CHILDREN_MAX || !((b.rng)() < CHILD_CHANCE) {
+    if together >= CHILDREN_MAX || (b.rng)().partial_cmp(&CHILD_CHANCE) != Some(std::cmp::Ordering::Less) {
         return None;
     }
     let mid = g(Some(&family["people"][member]), "id").cloned();

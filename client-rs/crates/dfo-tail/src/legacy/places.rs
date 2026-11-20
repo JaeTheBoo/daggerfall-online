@@ -69,13 +69,12 @@ pub fn nearest_town(df_region: &Value, region_name: &Value, pixel: &Value) -> Va
     best
 }
 
+/// The host's nearest safe place to a pixel that `accept`s: `nearest_of(pixel, accept)`.
+pub type NearestOf = dyn Fn(&Value, &dyn Fn(&Value) -> bool) -> Value;
+
 /// `nearestTownAnywhere(nearestOf, regionNames, pixel)`: the nearest named town of the world. `nearest_of(pixel,
 /// accept)` is the host's nearest safe place; answers `{ region, loc, pixel, mapId? }`, or null.
-pub fn nearest_town_anywhere(
-    nearest_of: &dyn Fn(&Value, &dyn Fn(&Value) -> bool) -> Value,
-    region_names: &[String],
-    pixel: Option<&Value>,
-) -> Value {
+pub fn nearest_town_anywhere(nearest_of: &NearestOf, region_names: &[String], pixel: Option<&Value>) -> Value {
     let accept = |hit: &Value| {
         jsv::str_of(g(Some(hit), "kind")) == Some("city") && jsv::truthy(g(g(Some(hit), "place"), "name"))
     };
