@@ -2,11 +2,10 @@
 //! methods): the moves the parkour sensors plan, the hold on a wall, the hang, the shimmy, the free climb and the
 //! leaps, step for step with the JS.
 //!
-//! The lane runs only when the host hands the motor `ParkourDeps`. It is ported for the motor the game server builds:
-//! the classic climb, the sink, levitation, riding, travel, the slow fall and exterior water gate it as the JS's do; no
-//! Roleplay gate unless the deps answer one, and only static and stood-again buckets (`bucketPose` answers none, so
-//! a hold or a move never rides a posed mover). The frame's climb events (the camera's and
-//! the sounds' feed) are not kept.
+//! The lane runs only when the host hands the motor `ParkourDeps`. The classic climb, the sink, levitation, riding,
+//! travel, the slow fall and exterior water gate it as the JS's do. The Roleplay gate is the deps' answer. Only
+//! static and stood-again buckets exist (`bucketPose` answers none), so a hold or a move never rides a posed mover.
+//! The frame's climb events (the camera's and the sounds' feed) are not kept.
 
 use super::{HeightAction, Input, PlayerMotor, CAPSULE_HEIGHT, CAPSULE_RADIUS, CROUCH_HEIGHT};
 use super::{
@@ -347,12 +346,12 @@ impl PlayerMotor {
         if self.grounded || self.swimming || sunk || self.pk.wall.is_some() {
             self.pk.leap = None;
         }
+        let on = self.parkour.as_mut().is_some_and(|d| d.enabled());
         // nothing holds a wall from these
         let unheld = self.levitating()
             || self.riding()
             || self.client.paralyzed
             || self.parkour.as_mut().is_some_and(|d| d.travelling());
-        let on = self.parkour.as_mut().is_some_and(|d| d.enabled());
         self.pk.on = on;
         if let Some(r) = self.pk.restore.take() {
             if on && !unheld && self.pk.wall.is_none() {
@@ -369,6 +368,12 @@ impl PlayerMotor {
         self.pk.drop_req = false;
         if (self.grounded || self.swimming || sunk) && self.pk.grip < 1.0 {
             self.pk.grip = min(1.0, self.pk.grip + dt / pk::PARKOUR_GRIP_REGEN_S);
+        }
+        // the hands let go last step: a Jump goes at once, as off the classic climb
+        if on {
+            if let Some(cl) = self.climb.as_mut() {
+                cl.was_climbing = self.pk.left_wall;
+            }
         }
         self.pk.left_wall = false;
         if !on {
@@ -388,7 +393,10 @@ impl PlayerMotor {
         if !self.swimming && !sunk && (input.jump || self.pk.arm.is_some()) && !self.pk.jump_latch {
             if !self.grounded {
                 air = Some(true);
-            } else if input.jump && self.grounded_time >= GROUNDED_JUMP_GATE_S {
+            } else if input.jump
+                && (self.climb.as_ref().is_some_and(|c| c.was_climbing)
+                    || self.grounded_time >= GROUNDED_JUMP_GATE_S)
+            {
                 air = Some(false);
             }
         }
@@ -819,7 +827,7 @@ impl PlayerMotor {
     }
 
     /// The hands let go.
-    fn wall_end(&mut self) {
+    pub(crate) fn wall_end(&mut self) {
         self.pk.wall = None;
         self.pk.arm = None;
         self.pk.drop_req = false;

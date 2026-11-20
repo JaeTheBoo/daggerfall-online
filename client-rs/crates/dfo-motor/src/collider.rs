@@ -1075,7 +1075,7 @@ impl Collider {
         max_dist: f64,
         bodies: bool,
     ) -> RayHit {
-        self.ray_walk(origin, dir, max_dist, bodies).0
+        self.ray_walk(origin, dir, max_dist, bodies)
     }
 
     /// collider.js raycastHit with its normal: the hit triangle's unit normal turned to face the ray, None on a miss.
@@ -1153,14 +1153,8 @@ impl Collider {
         false
     }
 
-    /// The ray walk under raycastHit: the hit, and the (bucket, triangle) it struck.
-    fn ray_walk(
-        &self,
-        origin: [f64; 3],
-        dir: [f64; 3],
-        max_dist: f64,
-        bodies: bool,
-    ) -> (RayHit, Option<(usize, usize)>) {
+    /// The ray walk under raycastHit.
+    fn ray_walk(&self, origin: [f64; 3], dir: [f64; 3], max_dist: f64, bodies: bool) -> RayHit {
         let mut best = f64::INFINITY;
         let mut best_key = None;
         let mut best_tri = None;
@@ -1233,7 +1227,7 @@ impl Collider {
                             if hit < best && hit <= max_dist {
                                 best = hit;
                                 best_key = Some(bi);
-                                best_tri = Some((bi, ti));
+                                best_tri = Some(ti);
                             }
                         }
                     }
@@ -1258,20 +1252,17 @@ impl Collider {
                         if hit < best && hit <= max_dist {
                             best = hit;
                             best_key = Some(bi);
-                            best_tri = Some((bi, ti));
+                            best_tri = Some(ti);
                         }
                     }
                 }
             }
         }
-        (
-            RayHit {
-                dist: best,
-                bucket: best_key,
-                tri: best_tri.map(|(_, ti)| ti),
-            },
-            best_tri,
-        )
+        RayHit {
+            dist: best,
+            bucket: best_key,
+            tri: best_tri,
+        }
     }
 
     /// collider.js raycastHit's `normal`: the hit triangle's unit normal, turned to face the ray along `dir`.

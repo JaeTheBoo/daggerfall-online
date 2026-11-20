@@ -45,8 +45,6 @@ pub const HEAD_DIP_TOP_MARGIN: f64 = 0.25;
 pub const DIAGONAL_FACTOR: f64 = 0.7071;
 /// How far under the surface the capsule's middle must be to swim (shadow.js SWIM_DEPTH).
 pub const SWIM_DEPTH: f64 = 50.0 * 0.025 - 0.95;
-/// LevitateMotor's standard levitating pace, m/s.
-pub const LEVITATE_MOVE_SPEED: f64 = 4.0;
 const STEP_PROBE_RADIUS: f64 = 0.1;
 const STEP_PROBE_DISPLACEMENT: f64 = 0.1;
 const STEP_PROBE_RANGE: f64 = 2.1;
@@ -681,7 +679,8 @@ impl PlayerMotor {
         r
     }
 
-    /// motor.js update: one frame of `dt` seconds, stepped in FIXED_DT steps; `yaw` and `pitch` in radians.
+    /// motor.js update: one frame of `dt` seconds, stepped in FIXED_DT steps; `yaw` and `pitch` in radians. It asks
+    /// no climbing host, so a motor with a classic climb mounted steps through `update_with` instead.
     pub fn update(&mut self, collider: &Collider, dt: f64, input: &Input, yaw: f64, pitch: f64) {
         self.update_with(collider, dt, input, yaw, pitch, None);
     }
@@ -812,7 +811,11 @@ impl PlayerMotor {
             if self.swimming && !lev {
                 my = 0.0;
             }
-            if self.swimming && self.over_encumbered() && !self.client.water_walking {
+            if self.swimming
+                && self.over_encumbered()
+                && !self.climbing()
+                && !self.client.water_walking
+            {
                 my -= 1.0;
             } else if input.up {
                 my += 1.0;
@@ -970,6 +973,7 @@ impl PlayerMotor {
         if self.grounded
             && input.jump
             && (was_climbing || self.grounded_time >= GROUNDED_JUMP_GATE_S)
+            && !self.pk.jump_latch
             && !self.client.on_exterior_water
             && self.ride.mode != TransportMode::Cart
         {
@@ -1017,9 +1021,11 @@ impl PlayerMotor {
         } else {
             self.vel_y = min(self.vel_y, 0.0);
         }
-        let min_range = self.height() / 2.0 - 0.15;
-        self.anti_bump_in_range =
-            self.step_hit_distance > min_range && self.step_hit_distance < min_range + 1.10;
+        if !self.climbing() {
+            let min_range = self.height() / 2.0 - 0.15;
+            self.anti_bump_in_range =
+                self.step_hit_distance > min_range && self.step_hit_distance < min_range + 1.10;
+        }
         let dy = self.vel_y * dt;
         let start = self.pos.map(|v| v as f64);
         let r = self.move_pos(collider, vx * dt, dy, vz * dt, !self.jumping);

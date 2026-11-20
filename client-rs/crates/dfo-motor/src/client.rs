@@ -545,6 +545,13 @@ impl PlayerMotor {
         if !(self.client.freeze_motor > 0.0) {
             return false;
         }
+        // a freeze follows a placement: the move, the hold and a late leap are over
+        self.pk.mv = None;
+        if self.pk.wall.is_some() {
+            self.wall_end();
+        }
+        self.pk.off_edge = None;
+        self.pk.leap = None;
         self.client.freeze_motor -= dt;
         if self.client.freeze_motor <= 0.0 {
             self.client.freeze_motor = 0.0;
@@ -621,7 +628,10 @@ impl PlayerMotor {
 
     /// CheckAirControl's Jump-spell arm: whether the airborne step steers from the input.
     pub(crate) fn air_control(&self) -> bool {
-        !self.client.tech_flight && self.client.enhanced_jumping.as_ref().is_some_and(|f| f())
+        // a leap's flight keeps its launch, and a technique's
+        self.client.enhanced_jumping.as_ref().is_some_and(|f| f())
+            && self.pk.leap.is_none()
+            && !self.client.tech_flight
     }
 
     /// SLOW-PRESS: what a face spent of the steered velocity under the slow fall.

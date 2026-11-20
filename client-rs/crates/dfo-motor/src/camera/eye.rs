@@ -301,7 +301,7 @@ impl EyeView {
 }
 
 impl PlayerMotor {
-    /// The eye's view of this motor: the server's port has no mount, sink, knockdown or climb.
+    /// The eye's view of this motor: its stance, ride, sink, knockdown and the climb or parkour hold.
     pub fn eye_body(&self) -> EyeBody {
         EyeBody {
             pos: self.pos,
@@ -324,13 +324,13 @@ impl PlayerMotor {
             down_drop: self.client.down_drop,
             riding: self.riding(),
             climb_facing: self.climb_facing(),
+            held: self.pk.mv.is_some() || self.pk.wall.is_some(),
             height_timer: self.height_timer,
             height_timer_max: self.height_timer_max,
             crouching: self.crouching,
             standing_height_adjustment: self.standing_height_adjustment,
             jumping: self.jumping,
             falling: self.falling,
-            ..EyeBody::default()
         }
     }
 

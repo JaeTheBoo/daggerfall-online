@@ -193,7 +193,7 @@ pub const TAKEOFF_HOLD_S: f64 = 0.4;
 /// Its pace aloft, m/s.
 pub const DRAGON_FLY_SPEED: f64 = 25.0;
 /// The motor's levitating pace the flight is a multiple of.
-pub const LEVITATE_PACE: f64 = 4.0;
+pub const LEVITATE_PACE: f64 = crate::client::LEVITATE_MOVE_SPEED;
 /// Aloft at least this long before the ground lands it, s.
 pub const DRAGON_LAND_AFTER_S: f64 = 0.6;
 /// A winded dragon's sink aloft, of its pace.

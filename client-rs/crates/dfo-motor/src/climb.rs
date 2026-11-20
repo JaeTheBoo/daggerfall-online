@@ -548,7 +548,13 @@ impl PlayerMotor {
                 self.fall_start = self.pos[1] as f64;
                 self.vel_y = 0.0;
             }
-            self.vel_y -= GRAVITY * dt;
+            // the slow fall rides the slip too: the flat pace, the fall re-anchored each step
+            if self.client.slow_falling {
+                self.fall_start = self.pos[1] as f64;
+                self.vel_y = -crate::client::SLOWFALL_VELOCITY;
+            } else {
+                self.vel_y -= GRAVITY * dt;
+            }
             let r = self.move_pos(collider, 0.0, self.vel_y * dt, 0.0, true);
             self.grounded = r.grounded;
             if r.grounded {
@@ -564,14 +570,35 @@ impl PlayerMotor {
         true
     }
 
-    /// motor.js climbFacing on the classic climb: into the latched wall, or None off it.
+    /// Whether the classic climb holds the body (`climb?.isClimbing`).
+    pub fn climbing(&self) -> bool {
+        self.climb.as_ref().is_some_and(|c| c.is_climbing)
+    }
+
+    /// motor.js climbFacing: into the wall held (a parkour hold, a move's hang or wall), along a move's way, into
+    /// the classic climb's latched wall, or None.
     pub fn climb_facing(&self) -> Option<f64> {
-        let d = if self.climb.as_ref().is_some_and(|c| c.is_climbing) {
-            self.climb_wall_dir
-        } else {
-            None
+        let m = self.pk.mv.as_ref();
+        let n = self
+            .pk
+            .wall
+            .as_ref()
+            .map(|w| w.normal)
+            .or_else(|| m.and_then(|m| m.hang.as_ref().map(|h| h.normal)))
+            .or_else(|| m.and_then(|m| m.wall));
+        if let Some(n) = n {
+            return Some(atan2(-n[0], -n[2]));
+        }
+        let Some(m) = m else {
+            let d = if self.climb.as_ref().is_some_and(|c| c.is_climbing) {
+                self.climb_wall_dir
+            } else {
+                None
+            };
+            return d.map(|d| atan2(d[0], d[2]));
         };
-        d.map(|d| atan2(d[0], d[2]))
+        let (dx, dz) = (m.path.to[0] - m.path.from[0], m.path.to[2] - m.path.from[2]);
+        (dx * dx + dz * dz > 1e-6).then(|| atan2(dx, dz))
     }
 
     /// The frame the climb's readers see of this motor after an update: the classic climb only (no events, no
