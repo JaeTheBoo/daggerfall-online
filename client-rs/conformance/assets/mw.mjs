@@ -34,6 +34,7 @@ import {
 } from '../../../src/formats/morrowind/mwSkin.js';
 import { assembleNpc } from '../../../src/formats/morrowind/mwNpc.js';
 import { bindPart, nodeTransformOf, boneOffsetOf } from '../../../src/formats/morrowind/mwCharacter.js';
+import { transferSkin, sourceSkin, fitLift, liftBatch } from '../../../src/formats/morrowind/mwSkinTransfer.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const FIXTURES = join(here, '../../../test/fixtures/mw');
@@ -201,6 +202,34 @@ function bindRun(base, part, kf) {
   };
 }
 
+/** Garments skinned from a body (skinned.nif's own parts plus part.nif's rigid ones as one-bone skins). */
+export const GARMENTS = ['armcuff.nif', 'mesh.nif', 'plain.nif', 'weapon.nif', 'part.nif'];
+function transferRun(base, part, garmentNif, kf) {
+  const sk = buildSkeleton(base);
+  const bound = bindPart(sk, base);
+  const rigid = bindPart(sk, part);
+  const sources = [...bound.skinned, ...rigid.attached.map((b, i) => sourceSkin(b, { attachRef: rigid.attachRef, mirrored: i % 2 === 1, boneOffset: rigid.boneOffset }))];
+  const tracks = kf ? extractTracks(kf) : new Map();
+  const ctxAt = (t) => {
+    const pose = poseSkeleton(sk, tracks, sampleTrack, t, {});
+    return { skeleton: sk, pose, mats: skeletonSpaceMatrices(sk, pose, GRAPH_ROOT), skinBatch };
+  };
+  const ctx = ctxAt(0);
+  const garments = flattenNif(garmentNif).filter((b) => !b.skinned);
+  const lift = fitLift(garments, sources, ctx);
+  const out = [];
+  for (const g of garments) {
+    const lifted = lift ? liftBatch(g, lift.lift) : g;
+    for (const b of transferSkin(lifted, sources, ctx)) {
+      const moved = ctxAt(0.5);
+      const pos = new Float32Array(b.positions.length);
+      skinBatch(b, sk, moved.pose, moved.mats, pos, null);
+      out.push([b.name, f32(b.positions), f32(b.normals), f32(b.uvs), u16(b.indices), canonHash(b.skin), fnv(pos)]);
+    }
+  }
+  return { lift, out: canonHash(out), count: out.length };
+}
+
 function ddsEntry(buf, levels) {
   try {
     const d = decodeDds(buf, levels ? { levels } : undefined);
@@ -276,6 +305,12 @@ export default function () {
   for (const b of bases) {
     for (const p of Object.keys(nifs).filter((n) => !out.fixtures[n].nif.mesh.error)) {
       for (const k of [null, ...kfs]) out.binds[`${b}|${p}|${k ?? ''}`] = bindRun(nifs[b], nifs[p], k && nifs[k]);
+    }
+  }
+  out.transfers = {};
+  for (const g of GARMENTS) {
+    for (const k of [null, ...kfs]) {
+      out.transfers[`${g}|${k ?? ''}`] = transferRun(nifs['skinned.nif'], nifs['part.nif'], nifs[g], k && nifs[k]);
     }
   }
   // The player's own Morrowind data, when named: archives, records and texture tops, hashes only.

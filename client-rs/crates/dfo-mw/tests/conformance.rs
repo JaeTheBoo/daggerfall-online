@@ -287,6 +287,53 @@ fn parts_bind_onto_skeletons_like_the_js() {
 }
 
 #[test]
+fn garments_take_the_body_skin_like_the_js() {
+    use dfo_mw::skintransfer::{fit_lift, lift_batch, source_skin, transfer_skin, SkinCtx};
+    let Some(fx) = skip() else { return };
+    let runs = fx["transfers"].as_object().unwrap();
+    assert!(runs.len() >= 5);
+    let (base, part) = (load("skinned.nif").unwrap(), load("part.nif").unwrap());
+    let sk = build_skeleton(&base);
+    let bound = bind_part(&sk, &base, &BindOpts::default()).unwrap();
+    let rigid = bind_part(&sk, &part, &BindOpts::default()).unwrap();
+    let mut sources = bound.skinned.clone();
+    for (i, b) in rigid.attached.iter().enumerate() {
+        sources.push(source_skin(b, rigid.attach_ref, i % 2 == 1, rigid.bone_offset));
+    }
+    for (key, w) in runs {
+        let (g, k) = key.split_once('|').unwrap();
+        let kf = load(k);
+        let tracks = kf.as_ref().map(extract_tracks).unwrap_or_default();
+        let pose0 = pose_skeleton(&sk, &tracks, 0.0, None);
+        let mats0 = skeleton_space_matrices(&sk, &pose0, GRAPH_ROOT);
+        let ctx = SkinCtx { skeleton: &sk, pose: &pose0, mats: &mats0 };
+        let pose1 = pose_skeleton(&sk, &tracks, 0.5, None);
+        let mats1 = skeleton_space_matrices(&sk, &pose1, GRAPH_ROOT);
+        let (batches, _) = flatten_nif(&load(g).unwrap(), &FlattenOpts::default()).unwrap();
+        let garments: Vec<_> = batches.into_iter().filter(|b| !b.skinned).collect();
+        let lift = fit_lift(&garments, &sources, &ctx);
+        let mut out = vec![];
+        for gb in &garments {
+            let lifted = lift.map_or_else(|| gb.clone(), |l| lift_batch(gb, l.0));
+            for b in transfer_skin(&lifted, &sources, &ctx) {
+                let pos = skin_batch(&b, &sk, &pose1, &mats1).0;
+                out.push(json!([
+                    b.name,
+                    fnv_f32(&b.positions),
+                    opt_f32(&b.normals),
+                    opt_f32(&b.uvs),
+                    fnv_u16(&b.indices),
+                    canon_hash(b.skin.as_ref().unwrap()),
+                    fnv_f32(&pos)
+                ]));
+            }
+        }
+        let lift = lift.map(|(lift, top, anchor_top)| json!({ "lift": lift, "top": top, "anchorTop": anchor_top }));
+        assert_same(&json!({ "lift": lift, "out": canon_hash(&out), "count": out.len() }), w, key);
+    }
+}
+
+#[test]
 fn players_morrowind_data_matches_when_present() {
     let Some(fx) = skip() else { return };
     let (Some(want), Ok(dir)) = (fx.get("mwData").and_then(|v| v.as_object()), std::env::var("MW_DATA_PATH")) else {

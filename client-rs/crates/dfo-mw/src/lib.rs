@@ -18,3 +18,4 @@ pub mod nif;
 pub mod npc;
 pub mod place;
 pub mod skin;
+pub mod skintransfer;

@@ -9,3 +9,8 @@ description = "Morrowind-format readers ported from src/formats/morrowind: BSA, 
 # Serialize on the decoded records: the conformance tests compare them as canonical JSON with the JS.
 serde.workspace = true
 serde_json.workspace = true
+
+[dev-dependencies]
+# The render_nif example draws a fixture NIF offscreen.
+dfo-render = { path = "../dfo-render" }
+png = "0.18"
