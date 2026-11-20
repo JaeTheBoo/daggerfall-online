@@ -7,6 +7,7 @@ pub mod crew_companions;
 pub mod crew_trade;
 pub mod ether_crossing;
 pub mod fishing_boats;
+pub mod harbour_keep;
 pub mod hold_lots;
 pub mod naval_raiders;
 pub mod naval_ram;
