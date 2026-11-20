@@ -116,8 +116,14 @@ fn matches_the_js_roads() {
             "{at}: rect"
         );
         let job = RoadJob { net: &net, water: true, smooth: true };
-        let t = build_pixel_with(&ground, px, py, Some(PixelLocation { stamp, rect: &rect, shape: None }), Some(job))
-            .unwrap();
+        let t = build_pixel_with(
+            &ground,
+            px,
+            py,
+            Some(PixelLocation { stamp, rect: &rect, shape: None, level: None }),
+            Some(job),
+        )
+        .unwrap();
         check(&at, &t, want);
     }
 
@@ -146,7 +152,7 @@ fn matches_the_js_roads() {
             &ground,
             px,
             py,
-            Some(PixelLocation { stamp, rect: &rect, shape: Some(shape) }),
+            Some(PixelLocation { stamp, rect: &rect, shape: Some(shape), level: None }),
             Some(job),
         )
         .unwrap();

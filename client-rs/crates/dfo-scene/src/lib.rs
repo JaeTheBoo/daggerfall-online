@@ -6,6 +6,11 @@
 //!   (a whole dungeon, past the Bay too);
 //! - `interior`: `src/world/interior/interiorLayout.js` and `interiorLights.js` (a building's interior);
 //! - `doors`: `src/world/staticDoors.js` (door faces as display data);
+//! - `lands`: `src/world/lands/landPropMesh.js`, `landProps.js` (the landmarks past the Bay: made, and where they stand);
+//! - `ghostfence`: `src/world/tamriel/ghostfenceModel.js` (the Ghostfence's pylons and Ghostgate);
+//! - `jungle`: `src/world/jungle/jungleModels.js`, `jungleCanopy.js`, `grahtOaks.js` (the jungle's trees and light);
+//! - `wod`: `src/world/worldOfDaggerfall/` (World of Daggerfall's placement and its stretched rock's UVs);
+//! - `skyrim`: `src/world/tamriel/skyrimFlora*.js` (Skyrim's plants);
 //! - `rmb`: `src/world/rmbLayout.js`, `src/world/rmbFlats.js`, `src/world/puddleDry.js` (an RMB town block);
 //! - `mesh`: `src/world/meshReader.js` (an ARCH3D model's arrays);
 //! - `climate`: `src/world/climateSwaps.js` and `src/world/dungeon/dungeonTextures.js` (which archive draws);
@@ -18,21 +23,31 @@
 //!
 //! The client displays: nothing here decides a game outcome.
 
+pub mod bridge;
 pub mod build;
 pub mod climate;
 pub mod doors;
 pub mod dungeon;
 pub mod elite;
+pub mod gate;
+pub mod ghostfence;
 pub mod interior;
+pub mod jungle;
+pub mod lands;
+pub mod lefay;
 pub mod makers;
 pub mod mat;
 pub mod mesh;
 pub mod outline;
 pub mod own;
 pub mod places;
+pub mod port;
 pub mod rdb;
 pub mod rmb;
 pub mod ships;
+pub mod skyrim;
+pub mod townstand;
+pub mod wod;
 
 pub use build::{
     load_block, load_dungeon, load_interior, load_place, load_town, load_town_at, Built, Place, SceneTexture,

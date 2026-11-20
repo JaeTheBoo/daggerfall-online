@@ -200,6 +200,7 @@ fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::e
     for _ in 0..args.frames {
         client.frame(&gpu, 1.0 / 60.0)?;
     }
+    client.settle_ground(&gpu);
     if let Some(screen) = args.screen {
         show(&gpu, &mut client, screen)?;
     }

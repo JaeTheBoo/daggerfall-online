@@ -9,7 +9,9 @@
 //! data are [`bay`]; a town stands on its own outline ([`town`]); the Eltheric Ocean's ground is [`ether`]; the water
 //! pass's puddle masks are [`water::puddle_masks`]; [`pixel_mesh`] textures the far ring's strided grid too. The bed
 //! carved under the water and each pixel's water sheet for the water pass are [`bed`]; the swimmer's underwater state
-//! and the underwater fog's laws are [`deep`].
+//! and the underwater fog's laws are [`deep`]. A zone past the Bay dresses its ground set in its own colours with
+//! [`dress`]. A range's own relief, not wired into the kernel yet (as in the JS), is [`massif`]; the
+//! perennial snowline and the cap over it are [`snowcap`].
 //!
 //! Not here yet: the network past the Bay (Arena's roads, the curves, the A* fallback) and the join byte it ORs into
 //! the Bay's own edge pixels (arenaJoinByte, taken as 0), the landforms, a walled round
@@ -20,13 +22,17 @@ pub mod bay;
 pub mod bed;
 pub mod continent;
 pub mod deep;
+pub mod dress;
 pub mod ether;
+pub mod jungle;
 pub mod location;
+pub mod massif;
 pub mod mesh;
 pub mod nature;
 pub mod roads;
 pub mod sampler;
 pub mod seafloor;
+pub mod snowcap;
 pub mod stream;
 pub mod surface;
 pub mod tiles;
@@ -95,15 +101,17 @@ pub fn build_pixel(ground: &impl HeightSource, px: i32, py: i32) -> Result<Pixel
 }
 
 /// generatePixelTerrain with a location in DFU's way: `stamp` is set_location_tiles' tilemap and `rect` its answer.
-/// The samples' mean is the level the rect is flattened to, the land eased to it, then the tiles run round the stamp.
+/// The samples' mean is the level the rect is flattened to (`level` instead, when given: a capital's every slice takes
+/// its centre's, terrainGen.js flattenAt), the land eased to it, then the tiles run round the stamp.
 pub fn build_location_pixel(
     ground: &impl HeightSource,
     px: i32,
     py: i32,
     stamp: Vec<u8>,
     rect: &location::LocationRect,
+    level: Option<f64>,
 ) -> Result<PixelTerrain, String> {
-    build_pixel_with(ground, px, py, Some(PixelLocation { stamp, rect, shape: None }), None)
+    build_pixel_with(ground, px, py, Some(PixelLocation { stamp, rect, shape: None, level }), None)
 }
 
 /// The road network a pixel is painted with and the mod's two switches (Basic Roads' RiversAndStreams, SmoothRoads).
@@ -120,6 +128,8 @@ pub struct PixelLocation<'a> {
     pub stamp: Vec<u8>,
     pub rect: &'a location::LocationRect,
     pub shape: Option<Vec<u8>>,
+    /// The level the rect is flattened to; None for the samples' own mean.
+    pub level: Option<f64>,
 }
 
 /// generatePixelTerrain without landforms: samples; a location's flattening (DFU's rect, or a town's outline with its
@@ -141,7 +151,7 @@ pub fn build_pixel_with(
     if let Some(loc) = location {
         tilemap = loc.stamp;
         rect = Some(loc.rect);
-        let (avg, _) = location::calc_avg_max_height(&samples);
+        let avg = loc.level.unwrap_or_else(|| location::calc_avg_max_height(&samples).0);
         match loc.shape {
             Some(shape) => {
                 let before = samples.clone();
