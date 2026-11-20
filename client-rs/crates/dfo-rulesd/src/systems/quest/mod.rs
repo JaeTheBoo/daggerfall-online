@@ -6,3 +6,4 @@ pub mod foe_line;
 pub mod stamps;
 pub mod qae;
 pub mod no_asks_again;
+pub mod resource_behaviour;
