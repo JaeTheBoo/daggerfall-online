@@ -1,6 +1,6 @@
 //! `cargo run -p dfo-terrain --example snapshot -- <px,py> <out.png> [yaw] [height]`: one map pixel's ground and its
 //! neighbours three pixels out, drawn offscreen with dfo-render: each pixel's climate's ground records, Basic Roads'
-//! roads, the near ring's nature flats as billboards and, on the Bay, a location flattened into its pixel with its
+//! roads, the near ring's nature flats as billboards and, on the Bay, a location flattened to its own outline with its
 //! stamped tiles; past the near ring the far ring's stride-4 grid, textured. The Bay's data is repaired first as the
 //! world host does (coastal climates, steep locations). `height` lifts the camera (metres over the centre's top).
 //! Needs ARENA2 and the continent's bake (`node conformance/run-all.mjs` writes it).
@@ -14,10 +14,12 @@ use dfo_assets::woods::WoodsFile;
 use dfo_render::{BillboardBatch, Camera, Fog, Gpu, Lighting, Renderer, SceneData, TexKey};
 use dfo_terrain::bay::{dilate_coastal_climate, location_pixels, smooth_location_neighbourhood};
 use dfo_terrain::continent::{Continent, GroundWoods};
-use dfo_terrain::location::set_location_tiles;
-use dfo_terrain::nature::layout_nature;
+use dfo_terrain::nature::layout_nature_in;
 use dfo_terrain::roads::{default_dir, RoadNet};
-use dfo_terrain::{build_grid, build_pixel_with, in_bay, pixel_mesh, HeightSource, RoadJob, TERRAIN_SIZE};
+use dfo_terrain::town::set_town_tiles;
+use dfo_terrain::{
+    build_grid, build_pixel_with, in_bay, pixel_mesh, HeightSource, PixelLocation, RoadJob, TERRAIN_SIZE,
+};
 
 fn read(arena2: &std::path::Path, name: &str) -> Result<Vec<u8>, String> {
     let hit = std::fs::read_dir(arena2)
@@ -81,11 +83,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let t = match town.and_then(|(r, l)| maps.location(r, l).ok()) {
                 Some(loc) => {
                     let mut stamp = vec![0u8; 128 * 128];
-                    match set_location_tiles(&loc, &blocks, &mut stamp) {
-                        Some(r) => {
+                    match set_town_tiles(&loc, &blocks, &mut stamp) {
+                        Some((r, shape)) => {
                             towns.push(loc.name.clone());
                             rect = Some(r);
-                            build_pixel_with(&ground, x, y, Some((stamp, &r)), roads)?
+                            build_pixel_with(&ground, x, y, Some(PixelLocation { stamp, rect: &r, shape }), roads)?
                         }
                         None => build_pixel_with(&ground, x, y, None, roads)?,
                     }
@@ -103,7 +105,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             mesh.model[14] = oz;
             scene.meshes.push(mesh);
             let flats = if near {
-                layout_nature(&t.samples, &t.tilemap, x, y, ground.height(x, y), climate.climate_type, rect.as_ref())
+                let shape = t.town.as_ref().map(|s| s.shape.as_slice());
+                let ct = climate.climate_type;
+                layout_nature_in(&t.samples, &t.tilemap, x, y, ground.height(x, y), ct, rect.as_ref(), shape)
             } else {
                 Vec::new()
             };

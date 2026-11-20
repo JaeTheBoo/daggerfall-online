@@ -168,6 +168,32 @@ pub fn layout_nature(
     climate_type: i32,
     rect: Option<&LocationRect>,
 ) -> Vec<NatureFlat> {
+    layout_nature_in(samples, tilemap, px, py, raw_world_height, climate_type, rect, None)
+}
+
+/// tileDraw: draw `k` of world tile (tx, tz), uniform in [0, 1) (murmur3's finaliser over the three words).
+pub fn tile_draw(tx: i32, tz: i32, k: i32) -> f64 {
+    let m = |a: i32, b: u32| (a as u32).wrapping_mul(b);
+    let mut h = m(tx, 0x9e3779b1) ^ m(tz, 0x85ebca77) ^ m(k.wrapping_add(0x632be5ab), 0xc2b2ae3d);
+    h = (h ^ (h >> 16)).wrapping_mul(0x85ebca6b);
+    h = (h ^ (h >> 13)).wrapping_mul(0xc2b2ae35);
+    (h ^ (h >> 16)) as f64 / 4294967296.0
+}
+
+/// layout_nature round a town with an outline (`shape`, town.rs's field over the rect): the tiles within
+/// NATURE_CLEARANCE of the outline stay clear, and a tile of the rect's square off that clearing stands what DFU's law
+/// would there on the tile's own dice (dfuTiles); past the square the stream is DFU's, its clearing taken after the draws.
+#[allow(clippy::too_many_arguments)]
+pub fn layout_nature_in(
+    samples: &[f32],
+    tilemap: &[u8],
+    px: i32,
+    py: i32,
+    raw_world_height: u8,
+    climate_type: i32,
+    rect: Option<&LocationRect>,
+    shape: Option<&[u8]>,
+) -> Vec<NatureFlat> {
     let h_dim = HEIGHTMAP_DIMENSION;
     let t_dim = WORLD_MAP_TILE_DIM;
     let world_height = MAX_TERRAIN_HEIGHT * STREAMING_TERRAIN_SCALE;
@@ -191,6 +217,39 @@ pub fn layout_nature(
     let mut rng = UmRandom::new(if seed == 0 { 0x6e624eb7 } else { seed });
     let scale = TERRAIN_SIZE / t_dim as f64;
 
+    // the tiles a town's outline keeps clear: within NATURE_CLEARANCE of it
+    let cleared: Option<Vec<bool>> = shape.map(|sh| {
+        crate::town::tile_distance(sh, t_dim, t_dim).iter().map(|&d| d <= NATURE_CLEARANCE as f64).collect()
+    });
+    // dfuTiles: DFU's tests and chances for one tile, on the world tile's own dice
+    let own_tile = |x: usize, y: usize, steepness: f64, clear: &[bool]| -> Option<NatureFlat> {
+        if clear[y * t_dim + x] {
+            return None;
+        }
+        let base = match tilemap[y * t_dim + x] & 0x3f {
+            1 => BASE_CHANCE_ON_DIRT,
+            2 => BASE_CHANCE_ON_GRASS,
+            3 => BASE_CHANCE_ON_STONE,
+            _ => return None,
+        };
+        let chance = base * elevation_scale * if climate_type == CLIMATE_TYPE_DESERT { 0.25 } else { 1.0 };
+        let (wx, wz) = (px * t_dim as i32 + x as i32, -py * t_dim as i32 + y as i32);
+        if tile_draw(wx, wz, 4) > chance {
+            return None;
+        }
+        let hx = (h_dim as f64 * (x as f64 / t_dim as f64)).trunc().clamp(0.0, (h_dim - 1) as f64) as usize;
+        let hy = (h_dim as f64 * (y as f64 / t_dim as f64)).trunc().clamp(0.0, (h_dim - 1) as f64) as usize;
+        if ((samples[hy + hx * h_dim] as f64 * MAX_TERRAIN_HEIGHT) as f32 as f64) < SCALED_BEACH_ELEVATION {
+            return None;
+        }
+        let (lx, lz) = (x as f64 * scale, y as f64 * scale);
+        Some(NatureFlat {
+            record: 1 + (tile_draw(wx, wz, 5) * 31.0).floor() as u32,
+            x: lx,
+            y: walk_ground_at(samples, lx, lz) - steepness / SLOPE_SINK_RATIO,
+            z: lz,
+        })
+    };
     let mut flats = Vec::new();
     for y in 0..t_dim {
         for x in 0..t_dim {
@@ -206,6 +265,9 @@ pub fn layout_nature(
             if let Some(r) = &grown {
                 let (xi, yi) = (x as i32, y as i32);
                 if r.x_min > 0 && r.y_min > 0 && xi >= r.x_min && xi < r.x_max && yi >= r.y_min && yi < r.y_max {
+                    if let Some(clear) = &cleared {
+                        flats.extend(own_tile(x, y, steepness, clear));
+                    }
                     continue;
                 }
             }
@@ -225,6 +287,9 @@ pub fn layout_nature(
                 continue;
             }
             let record = rng.next_int_range(1, 32) as u32;
+            if cleared.as_ref().is_some_and(|c| c[y * t_dim + x]) {
+                continue;
+            }
             let (lx, lz) = (x as f64 * scale, y as f64 * scale);
             flats.push(NatureFlat {
                 record,

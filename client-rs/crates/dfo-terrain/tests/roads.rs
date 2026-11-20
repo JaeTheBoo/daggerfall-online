@@ -3,8 +3,8 @@
 //! the fixture or the continent's bake (`node conformance/run-all.mjs` writes both).
 use std::path::PathBuf;
 
-use dfo_assets::blocks::BlocksFile;
 use dfo_assets::baseimage::get_color32;
+use dfo_assets::blocks::BlocksFile;
 use dfo_assets::maps::MapsFile;
 use dfo_assets::palette::DfPalette;
 use dfo_assets::texture::TextureFile;
@@ -14,9 +14,11 @@ use dfo_terrain::bay::{
 };
 use dfo_terrain::continent::{Continent, GroundWoods};
 use dfo_terrain::location::set_location_tiles;
+use dfo_terrain::nature::layout_nature_in;
 use dfo_terrain::roads::{default_dir, RoadNet};
+use dfo_terrain::town::set_town_tiles;
 use dfo_terrain::water::puddle_masks;
-use dfo_terrain::{build_pixel_with, RoadJob};
+use dfo_terrain::{build_pixel_with, HeightSource, PixelLocation, RoadJob};
 use serde_json::Value;
 
 fn fnv(bytes: &[u8]) -> String {
@@ -113,8 +115,49 @@ fn matches_the_js_roads() {
             "{at}: rect"
         );
         let job = RoadJob { net: &net, water: true, smooth: true };
-        let t = build_pixel_with(&ground, px, py, Some((stamp, &rect)), Some(job)).unwrap();
+        let t = build_pixel_with(&ground, px, py, Some(PixelLocation { stamp, rect: &rect, shape: None }), Some(job))
+            .unwrap();
         check(&at, &t, want);
+    }
+
+    let shaped = fx["shaped"].as_array().unwrap();
+    assert!(shaped.len() >= 5);
+    for want in shaped {
+        let loc = maps
+            .location(want["region"].as_u64().unwrap() as usize, want["location"].as_u64().unwrap() as usize)
+            .unwrap();
+        let at = want["name"].as_str().unwrap().to_string();
+        assert_eq!(loc.name, at);
+        let (px, py) = (as_i32(&want["px"]), as_i32(&want["py"]));
+        let mut stamp = vec![0u8; 128 * 128];
+        let (rect, shape) = set_town_tiles(&loc, &blocks, &mut stamp).unwrap();
+        let shape = shape.expect("an outline");
+        assert_eq!(fnv(&shape), want["shape"], "{at}: outline");
+        assert_eq!(fnv(&stamp), want["stamp"], "{at}: stamp");
+        let r = &want["rect"];
+        assert_eq!(
+            (rect.x_min, rect.x_max, rect.y_min, rect.y_max),
+            (as_i32(&r["xMin"]), as_i32(&r["xMax"]), as_i32(&r["yMin"]), as_i32(&r["yMax"])),
+            "{at}: rect"
+        );
+        let job = RoadJob { net: &net, water: true, smooth: true };
+        let t = build_pixel_with(
+            &ground,
+            px,
+            py,
+            Some(PixelLocation { stamp, rect: &rect, shape: Some(shape) }),
+            Some(job),
+        )
+        .unwrap();
+        let town = t.town.as_ref().unwrap();
+        assert_eq!(fnv(&town.mask), want["mask"], "{at}: ground mask");
+        check(&at, &t, want);
+        let ct = dfo_assets::maps::world_climate_settings(ground.climate(&maps, px, py)).climate_type;
+        let flats =
+            layout_nature_in(&t.samples, &t.tilemap, px, py, ground.height(px, py), ct, Some(&rect), Some(&town.shape));
+        assert_eq!(flats.len() as u64, want["flats"].as_u64().unwrap(), "{at}: flats");
+        let f: Vec<f64> = flats.iter().flat_map(|f| [f.record as f64, f.x, f.y, f.z]).collect();
+        assert_eq!(fnv(&f.iter().flat_map(|v| v.to_le_bytes()).collect::<Vec<_>>()), want["flatsHash"], "{at}: flats");
     }
 
     let rep = &fx["repairs"];

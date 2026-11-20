@@ -1,6 +1,7 @@
 // Roads and the Bay's repairs as the JS builds them: Basic Roads' network (roadsProducer.js loadModRoads, waterOffPaths)
 // painted into a pixel's tiles by terrainGen.js generatePixelTerrain (roadPainter.js paintRoads, smoothRoadHeights,
-// roadDry.js dryRoadHeights), with and without a town's DFU rect, on the Bay and just past it; and the world host's two
+// roadDry.js dryRoadHeights), with and without a town's DFU rect, on the Bay and just past it; towns on their own
+// outlines (TOWN-SHAPES: the stamp, the ground mask, the road ring, the blend and the nature round it); and the world host's two
 // repairs (terrainHelper.js dilateCoastalClimate, smoothLocationNeighbourhood); and the puddle records' water masks the
 // water pass cuts its sheet by (puddleMask.js markPuddleWater). Fixtures hold FNV-1a hashes only.
 import { readFileSync } from 'node:fs';
@@ -15,6 +16,7 @@ import { isWaterPixel } from '../../../src/ui/overworldModel.js';
 import { groundWoods, groundClimateIndex, dropGroundCache } from '../../../src/world/tamriel/tamrielGround.js';
 import { generatePixelTerrain } from '../../../src/world/terrain/terrainGen.js';
 import { setLocationTiles } from '../../../src/world/terrain/terrainTiles.js';
+import { layoutNature } from '../../../src/world/terrain/terrainNature.js';
 import { waterOffPaths, MOD_ROADS } from '../../../src/world/roadsProducer.js';
 import { dilateCoastalClimate, smoothLocationNeighbourhood } from '../../../src/world/terrain/terrainHelper.js';
 import { buildMapDict } from '../../../src/systems/map/mapDirectory.js';
@@ -113,6 +115,29 @@ export default async function (arena2) {
       }
     }
 
+    // towns on their own outlines (setLocationTiles as the world reads it): a city, a coast town, a hamlet, a village
+    const shaped = [];
+    const flatsHash = (flats) => fnv(Float64Array.from(flats.flatMap((f) => [f.record, f.x, f.y, f.z])));
+    const named = [['Daggerfall', 'Daggerfall'], ['Wayrest', 'Wayrest'], ['Sentinel', null], ['Betony', null]];
+    for (const [region, want] of named) {
+      const r = maps.getRegionIndex(region), table = maps.getRegion(r).mapTable, names = maps.getRegion(r).mapNames;
+      const picks = want ? [names.indexOf(want)] : [table.findIndex((e) => e.locationType === 2), table.findIndex((e) => e.locationType === 3)];
+      for (const l of picks.filter((i) => i >= 0)) {
+        const loc = maps.getLocation(r, l);
+        const { x: px, y: py } = longitudeLatitudeToMapPixel(table[l].longitude, table[l].latitude);
+        const stamp = new Uint8Array(128 * 128);
+        const rect = setLocationTiles(loc, maps, blocks, stamp);
+        if (!rect.shape) throw new Error(`${loc.name}: no outline`);
+        const climateType = getWorldClimateSettings(climateAt(px, py)).climateType;
+        const t = generatePixelTerrain({ woods: ground, px, py, tilemap: Uint8Array.from(stamp), locationRect: rect, hasLocation: true, climateType, roads: { ...net, water: true, smooth: true } });
+        const flats = layoutNature(t.samples, t.tilemap, { mapPixelX: px, mapPixelY: py, rawWorldHeight: ground.getHeightMapValue(px, py), climateType, locationRect: rect });
+        shaped.push({
+          region: r, location: l, name: loc.name, px, py, rect: { xMin: rect.xMin, xMax: rect.xMax, yMin: rect.yMin, yMax: rect.yMax },
+          shape: fnv(rect.shape), stamp: fnv(stamp), mask: fnv(t.townGround), ...hashes(t), flats: flats.length, flatsHash: flatsHash(flats),
+        });
+      }
+    }
+
     // the world host's repairs, on fresh readers
     const dilated = maps.climatePak;
     const changed = dilateCoastalClimate(maps, 2);
@@ -134,7 +159,7 @@ export default async function (arena2) {
       puddles.push({ archive, records: PUDDLE_RECORDS.map((r) => ({ record: r, size: marked[r].width, alpha: fnv(alpha(marked[r])) })) });
     }
 
-    return { puddles, net: { roads: fnv(net.roads), tracks: fnv(net.tracks), rivers: fnv(net.rivers), streams: fnv(net.streams) }, pixels, towns, repairs };
+    return { shaped, puddles, net: { roads: fnv(net.roads), tracks: fnv(net.tracks), rivers: fnv(net.rivers), streams: fnv(net.streams) }, pixels, towns, repairs };
   } finally {
     setTamrielTrace(null);
     setTamrielFit(null);

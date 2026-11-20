@@ -8,7 +8,9 @@
 //! Roads on the Bay are Basic Roads' network painted into the tiles ([`roads`]); the world host's repairs to the Bay's
 //! data are [`bay`].
 //!
-//! Not here yet: the network past the Bay, the landforms, town outlines, World of Daggerfall's smoothing, the forests
+//! A town stands on its own outline ([`town`]).
+//!
+//! Not here yet: the network past the Bay, the landforms, a walled round past the Bay, World of Daggerfall's smoothing, the forests
 //! and the zones' lands, the ecotone and the water bed.
 
 pub mod bay;
@@ -21,6 +23,7 @@ pub mod sampler;
 pub mod stream;
 pub mod surface;
 pub mod tiles;
+pub mod town;
 pub mod water;
 
 use dfo_assets::woods::WoodsFile;
@@ -75,6 +78,8 @@ pub struct PixelTerrain {
     pub tilemap_bytes: Vec<u8>,
     /// The tiles a road painter wrote or marked (128 x 128, 1 a path); empty when no network was given.
     pub paths: Vec<u8>,
+    /// A town's outline, its ground and its road ring, when the location had one.
+    pub town: Option<town::TownShape>,
 }
 
 /// generatePixelTerrain's ground with no location, roads, landforms or nature: samples, then tiles.
@@ -91,7 +96,7 @@ pub fn build_location_pixel(
     stamp: Vec<u8>,
     rect: &location::LocationRect,
 ) -> Result<PixelTerrain, String> {
-    build_pixel_with(ground, px, py, Some((stamp, rect)), None)
+    build_pixel_with(ground, px, py, Some(PixelLocation { stamp, rect, shape: None }), None)
 }
 
 /// The road network a pixel is painted with and the mod's two switches (Basic Roads' RiversAndStreams, SmoothRoads).
@@ -102,14 +107,22 @@ pub struct RoadJob<'a> {
     pub smooth: bool,
 }
 
-/// generatePixelTerrain without landforms: samples; a location's flattening (`location`: set_location_tiles' stamp and
-/// rect); the tile classes; the roads painted over them and the heights under the paving smoothed and kept dry
-/// (`roads`); then the marching squares and the converted bytes.
+/// A pixel's location as the kernel takes it: the stamped tilemap and rect (set_location_tiles' DFU stamp, or
+/// town::set_town_tiles' outline stamp) and the town's outline, when it has one.
+pub struct PixelLocation<'a> {
+    pub stamp: Vec<u8>,
+    pub rect: &'a location::LocationRect,
+    pub shape: Option<Vec<u8>>,
+}
+
+/// generatePixelTerrain without landforms: samples; a location's flattening (DFU's rect, or a town's outline with its
+/// ground mask and road ring); the tile classes; the roads painted over them and the heights under the paving smoothed
+/// and kept dry (`roads`); then the marching squares and the converted bytes.
 pub fn build_pixel_with(
     ground: &impl HeightSource,
     px: i32,
     py: i32,
-    location: Option<(Vec<u8>, &location::LocationRect)>,
+    location: Option<PixelLocation<'_>>,
     roads: Option<RoadJob<'_>>,
 ) -> Result<PixelTerrain, String> {
     if !in_world_grid(px, py) {
@@ -117,19 +130,28 @@ pub fn build_pixel_with(
     }
     let mut samples = generate_samples(ground, px, py);
     let t = tiles::WORLD_MAP_TILE_DIM;
-    let (mut tilemap, rect) = match location {
-        Some((stamp, rect)) => {
-            let (avg, _) = location::calc_avg_max_height(&samples);
-            location::blend_location_terrain(&mut samples, avg, rect);
-            (stamp, Some(rect))
+    let (mut tilemap, mut rect, mut town) = (vec![0; t * t], None, None);
+    if let Some(loc) = location {
+        tilemap = loc.stamp;
+        rect = Some(loc.rect);
+        let (avg, _) = location::calc_avg_max_height(&samples);
+        match loc.shape {
+            Some(shape) => {
+                let before = samples.clone();
+                if town::blend_shaped_terrain(&mut samples, &shape, &before).is_none() {
+                    location::blend_location_terrain(&mut samples, avg, loc.rect);
+                }
+                town = Some(town::finish_town(shape, &before, &mut tilemap));
+            }
+            None => location::blend_location_terrain(&mut samples, avg, loc.rect),
         }
-        None => (vec![0; t * t], None),
-    };
+    }
     let tile_data = tiles::generate_tile_data(&samples, px, py);
     let mut paths = Vec::new();
     if let Some(job) = roads {
         paths = vec![0u8; t * t];
-        let place = rect.map(|rect| roads::Place { rect, ring: None });
+        let ring = town.as_ref().map(|s: &town::TownShape| s.ring.as_slice());
+        let place = rect.map(|rect| roads::Place { rect, ring });
         roads::paint_roads(&tile_data, &mut tilemap, &job.net.pixel(px, py), place, job.water, &mut paths);
         if job.smooth {
             roads::smooth_road_heights(&mut samples, &tilemap, place);
@@ -140,7 +162,7 @@ pub fn build_pixel_with(
     }
     tiles::assign_tiles(&tile_data, &mut tilemap);
     let tilemap_bytes = tilemap.iter().map(|&t| tiles::convert_tile(t)).collect();
-    Ok(PixelTerrain { samples, tilemap, tilemap_bytes, paths })
+    Ok(PixelTerrain { samples, tilemap, tilemap_bytes, paths, town })
 }
 
 #[cfg(test)]
