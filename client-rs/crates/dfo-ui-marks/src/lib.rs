@@ -3,7 +3,11 @@
 //! Drawing and input only: state comes in as plain structs, every press goes out as a request
 //! ([`dfo_intent::UiAsk`] for the server). Nothing here decides a price, an amount or an outcome.
 pub mod automap_markers;
+pub mod doors;
 pub mod draw;
+pub mod heraldry;
 pub mod ink_dungeon;
 pub mod loot_tier;
 pub mod plaque;
+pub mod quest;
+pub mod svgpath;
