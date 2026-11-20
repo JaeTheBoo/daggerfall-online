@@ -82,8 +82,7 @@ pub const BRIDGE_HALF: f64 = 200.0;
 const HALL_SALT: f64 = 0x0e6a11 as f64;
 const RELAY_SALT: f64 = 0x5a1d as f64;
 const ASCENT_SALT: f64 = 0x0e9a5c as f64;
-/// The ascent's fragments' cap.
-pub const EG_ASCENT_FRAGS_MAX: usize = 11;
+pub use super::ascent::EG_ASCENT_FRAGS_MAX;
 
 fn m(cm: f64) -> f64 {
     cm / 100.0

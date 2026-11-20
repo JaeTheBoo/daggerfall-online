@@ -564,11 +564,8 @@ pub fn eg_room_draw(k: &str, r: &mut dyn FnMut() -> f64) -> Vec<f64> {
     match k {
         "stair" => {
             let g = between(r, 10.0, 16.0) * 50.0;
-            let climb = if (2.0 * EG_CLIMB_PITCH_MIN_CM..=2.0 * EG_CLIMB_PITCH_CM).contains(&g) && r() < 0.7 {
-                1.0
-            } else {
-                0.0
-            };
+            let climb =
+                if g <= 2.0 * EG_CLIMB_PITCH_CM && g >= 2.0 * EG_CLIMB_PITCH_MIN_CM && r() < 0.7 { 1.0 } else { 0.0 };
             let w = between(r, 18.0, 22.0) * 100.0;
             vec![w, g, climb, between(r, 0.0, 1.0)]
         }

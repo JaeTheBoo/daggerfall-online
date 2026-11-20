@@ -1,10 +1,10 @@
 //! The Elite hall laid whole against the JS: `egHallOf` for every hall of `hall-specs.json` (the ascent's laws) and of
-//! `hall-lay.json` (the laws before), every field and every number; and the hero registry's copy.
+//! `hall-lay.json` (the laws before, more of the ascent's, the Brink, whole circles), every field and every number; and the hero registry's copy.
 
 mod common;
 
 use common::{cases, f, same};
-use dfo_loot::left::eg_hall::hall_of::eg_hall_of;
+use dfo_loot::left::eg_hall::hall_of::{eg_circle_specs, eg_hall_of};
 use dfo_loot::left::eg_hall::lay::EG_HERO_FRAGS_JSON;
 use serde_json::Value;
 
@@ -51,7 +51,12 @@ fn halls(file: &str, name: Option<&str>, min: usize) {
     for c in all.iter().filter(|c| name.is_none_or(|k| c[0] == k)) {
         let a = c[1].as_array().unwrap();
         n += 1;
-        let got = eg_hall_of(f(&a[0]) as u32, f(&a[1]), f(&a[2]) as i32, f(&a[3])).map_or(Value::Null, said);
+        let got = if c[0] == "circle" {
+            let all = eg_circle_specs(f(&a[0]) as u32, f(&a[1]), f(&a[2]) as i32, f(&a[3]));
+            said(Value::Array(all.into_iter().map(|q| q.unwrap_or(Value::Null)).collect()))
+        } else {
+            eg_hall_of(f(&a[0]) as u32, f(&a[1]), f(&a[2]) as i32, f(&a[3])).map_or(Value::Null, said)
+        };
         if let Some(d) = first_diff(&got, &c[2], "spec") {
             bad.push(format!("{}: {}", c[1], d.chars().take(300).collect::<String>()));
         }
@@ -69,8 +74,13 @@ fn hero_registry_is_the_js() {
 }
 
 #[test]
-fn halls_before_the_ascent_match_js() {
-    halls("hall-lay.json", Some("spec"), 120);
+fn halls_laid_match_js() {
+    halls("hall-lay.json", Some("spec"), 180);
+}
+
+#[test]
+fn circles_match_js() {
+    halls("hall-lay.json", Some("circle"), 3);
 }
 
 #[test]

@@ -6,28 +6,15 @@ use dfo_events::elite::rng::sd_rng;
 use serde_json::{json, Map, Value};
 
 use super::ascent::eg_ascent_sane;
-use super::lay::{eg_hero_cands, json_len, lay_hall, Fit, HeroAsk};
+use super::lay::{
+    eg_hero_cands, json_len, lay_hall, Fit, HeroAsk, EG_ASCENT_HERO_TRIES, EG_ASCENT_LAST_TRIES, EG_ASCENT_LAW,
+    EG_BROKEN_LAW, EG_BROKEN_TRIES, EG_HERO_LAW, EG_RELAY_MAX, EG_SPEC_SAID_MAX,
+};
 use super::span::{eg_road_cross, eg_span_proof, Proof, EG_SPAN_RUN_MPS};
 use super::{law_of, list, nan, num, text};
 use crate::shared::js::truthy;
 use crate::shared::round;
 
-/// The ascent's law (spec law 9).
-pub const EG_ASCENT_LAW: f64 = 9.0;
-/// The heroes' law (spec law 7).
-pub const EG_HERO_LAW: f64 = 7.0;
-/// The broken way's law (spec law 10).
-pub const EG_BROKEN_LAW: f64 = 10.0;
-/// How often a refused course is laid again before the band's first two pieces stand alone.
-pub const EG_RELAY_MAX: f64 = 8.0;
-/// The plan's own tries at the broken way's law.
-pub const EG_BROKEN_TRIES: f64 = 8.0;
-/// The plainest tries past the rest.
-pub const EG_ASCENT_LAST_TRIES: f64 = 24.0;
-/// The tries a hero's hall is planned on at the ascent's law.
-pub const EG_ASCENT_HERO_TRIES: f64 = 4.0;
-/// The most characters a hall's spec may run to on the wire.
-pub const EG_SPEC_SAID_MAX: usize = 32_768;
 const HERO_SALT: f64 = 0x0e6e40 as f64;
 const SET_PIECES: [&str; 4] = ["tube", "sinking", "moonpath", "forgeline"];
 
@@ -265,4 +252,10 @@ pub fn eg_ascent_proof(spec: &Value) -> Proof {
         }
     }
     Proof { ok: why.is_empty(), why }
+}
+
+/// `egCircleSpecs(seed, c, geo, law)`: circle `c`'s five halls, in their order (`None` where the law lays none).
+pub fn eg_circle_specs(seed: u32, c: f64, geo: i32, law: f64) -> Vec<Option<Value>> {
+    let first = dfo_events::elite::law::eg_first_hall_of(c);
+    (0..5).map(|s| eg_hall_of(seed, first + f64::from(s), geo, law)).collect()
 }
