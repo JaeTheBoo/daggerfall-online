@@ -859,11 +859,12 @@ fn local_play_dungeon() {
         panic!("the save never stood in the dungeon with a seat: {}", report.display());
     }
 
-    // the dungeon's held foes as the server's `foes` frames lay them (`i`, feet `f`, dead `d`), each frame read once:
-    // a frame names only the foes it moves, so the last one alone loses the rest (and a foe's fall)
-    let mut foes: std::collections::BTreeMap<u64, ([f64; 3], bool)> = Default::default();
+    // the dungeon's held foes as the server's `foes` frames lay them (`i`, feet `f`, dead `d`, kind `t`), each frame
+    // read once: a frame names only the foes it moves, so the last one alone loses the rest (and a foe's fall)
+    type Foes = std::collections::BTreeMap<u64, ([f64; 3], bool, u64)>;
+    let mut foes: Foes = Default::default();
     let mut read = 0;
-    let mut hear = |r: &Run, foes: &mut std::collections::BTreeMap<u64, ([f64; 3], bool)>| {
+    let mut hear = |r: &Run, foes: &mut Foes| {
         let sent = r.gs_sent.lock().unwrap();
         for t in sent[read..].iter().filter(|t| t.starts_with("heard Text") && t.contains("\\\"t\\\":\\\"foes\\\"")) {
             let Some(text) = t.find('"').map(|a| &t[a..]) else { continue };
@@ -873,17 +874,20 @@ fn local_play_dungeon() {
                 let (Some(i), Some(at)) = (f["i"].as_u64(), f["f"].as_array()) else { continue };
                 let p = [0, 1, 2].map(|a| at.get(a).and_then(Value::as_f64).unwrap_or(f64::NAN));
                 let dead = f["d"].as_u64() == Some(1) || foes.get(&i).is_some_and(|e| e.1);
-                foes.insert(i, (p, dead));
+                let t = f["t"].as_u64().or(foes.get(&i).map(|e| e.2)).unwrap_or(0);
+                foes.insert(i, (p, dead, t));
             }
         }
         read = sent.len();
     };
-    // a foe the server holds: the nearest living one not given up on
-    let nearest = |r: &mut Run, foes: &std::collections::BTreeMap<u64, ([f64; 3], bool)>, skip: &[u64]| {
+    // a foe the server holds: the nearest living one not given up on, a class foe (kind 128 on, a person who carries
+    // a kit) first, since a beast's body (the rats, bats and imps by the entrance) holds nothing to claim
+    let nearest = |r: &mut Run, foes: &Foes, skip: &[u64]| {
         let feet = r.feet();
         let d = |p: [f64; 3]| (0..3).map(|a| (p[a] - feet[a]).powi(2)).sum::<f64>().sqrt(); // a foe on another floor is far
         let live = foes.iter().filter(|(k, f)| !f.1 && !skip.contains(k) && d(f.0).is_finite());
-        live.map(|(k, f)| (*k, f.0)).min_by(|a, b| d(a.1).total_cmp(&d(b.1)))
+        live.map(|(k, f)| (*k, f.0))
+            .min_by(|a, b| (foes[&b.0].2 >= 128).cmp(&(foes[&a.0].2 >= 128)).then(d(a.1).total_cmp(&d(b.1))))
     };
     let ok = r.until(60, |r| {
         hear(r, &mut foes);
@@ -931,7 +935,10 @@ fn local_play_dungeon() {
         }
         let kept = target.and_then(|k| foes.get(&k).filter(|f| !f.1).map(|f| (k, f.0)));
         let Some((k, at)) = kept.or_else(|| nearest(&mut r, &foes, &skip)) else { break };
-        far = if target == Some(k) { far } else { 0 };
+        if target != Some(k) {
+            far = 0;
+            stand_by(&mut r, at);
+        }
         target = Some(k);
         let feet = r.feet();
         let d = [at[0] - feet[0], at[1] + 0.9 - (feet[1] + 1.6), at[2] - feet[2]];
@@ -1016,6 +1023,29 @@ fn local_play_dungeon() {
     r.step("y_verdict", answered, json!({"heard": after, "pending": r.c.gs.bodies.pending()}));
     write_report(&report, &r);
     assert!(answered, "the dungeon loot claim was not answered: {}", report.display());
+}
+
+/// Test plumbing: the feet put down a step from a foe at `at` (on a side with floor and no wall between), so the
+/// run reaches a class foe on another floor of the dungeon without a path. Only the local servers take it: the game
+/// server corrects no movement there (no GS_ENFORCE).
+fn stand_by(r: &mut Run, at: [f64; 3]) {
+    let feet = r.feet();
+    if (0..3).map(|a| (at[a] - feet[a]).powi(2)).sum::<f64>().sqrt() < 6.0 {
+        return;
+    }
+    let mid = [at[0], at[1] + 0.9, at[2]];
+    let o = r.online();
+    let col = &o.collider;
+    let side = [[1.5, 0.0], [-1.5, 0.0], [0.0, 1.5], [0.0, -1.5]].into_iter().find(|[x, z]| {
+        let to = [x / 1.5, 0.0, z / 1.5];
+        let head = [at[0] + x, at[1] + 0.9, at[2] + z];
+        col.raycast(mid, to, 1.9, true).is_infinite() && col.raycast(head, [0.0, -1.0, 0.0], 1.5, true).is_finite()
+    });
+    let [x, z] = side.unwrap_or([0.0, 0.0]);
+    if let Some(m) = o.motor.as_mut() {
+        m.place([at[0] + x, at[1] + 0.2, at[2] + z]);
+    }
+    eprintln!("local play: stood by the foe at {at:?}, side {side:?}");
 }
 
 /// The book's spell `index` readied and cast by the attack press: whether a `cast` frame went up within ten seconds,
