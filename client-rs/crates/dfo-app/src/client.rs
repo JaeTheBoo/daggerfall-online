@@ -52,6 +52,8 @@ pub struct Client {
     pub input: Input,
     /// The classic screens over the world: while one is up it takes the keys and clicks.
     pub screens: Screens,
+    // pkg-screens
+    pub mounted: crate::screens::mounted::Mounted,
     /// The DFO windows and the HUD's layers over the world, and the pad and touch layers.
     pub panels: Panels,
     /// `--skin`: the skin for this run, over the stored one.
@@ -179,6 +181,8 @@ impl Client {
             arena2: arena2.clone(),
             input: Input::new(0.0, 0.0),
             screens: Screens::new(art, crate::store::config_dir().as_deref()),
+            // pkg-screens
+            mounted: crate::screens::mounted::Mounted::new(),
             panels: Panels::default(),
             skin_override: None,
             dress_override: None,
@@ -746,7 +750,16 @@ impl Client {
         }
 
         let mut sounds: Vec<(u32, Option<[f32; 3]>)> = self.screens.sounds.drain(..).map(|id| (id, None)).collect();
+        // pkg-screens: the mounted widgets watch the vitals and doors; a place still loading holds the loading screen.
+        {
+            let busy = self.source.view().place.is_some() && self.loaded.is_none();
+            self.mounted.watch(&self.source.view().hud, self.source.player(), busy);
+            if let Some(crate::screens::mounted::MountOut::Served(d)) = self.mounted.frame(dt) {
+                self.input.push(crate::panels::ask_named("prison", "Served", vec![d.to_string()]));
+            }
+        }
         for e in self.source.drain_events() {
+            self.mounted.event(&e); // pkg-screens
             match e {
                 Event::Notice(text) => {
                     if let Some(h) = &mut self.hud {
@@ -933,11 +946,24 @@ impl Client {
         let bars = !self.skin().is_enhanced();
         match &self.hud {
             Some(h)
-                if !front_up && !self.screens.is_open() && self.panels.shown().is_none_or(|p| p == PanelId::Chat) =>
+                if !front_up
+                    && !self.screens.is_open()
+                    && !self.mounted.veiled() // pkg-screens
+                    && self.panels.shown().is_none_or(|p| p == PanelId::Chat) =>
             {
                 h.draw(gpu, target, width, height, bars)
             }
             _ => {}
+        }
+        // pkg-screens: the mounted widgets over the world and HUD, under the windows.
+        if !front_up {
+            if let Some(art) = self.screens.art.as_mut() {
+                let mut q = dfo_ui::Quads::new();
+                self.mounted.draw(&mut q, &art.fonts[3], f64::from(width), f64::from(height));
+                if !q.is_empty() {
+                    art.ui.draw(gpu, target, width, height, &q, None);
+                }
+            }
         }
         let ctx = Ctx::of(&*self.source);
         self.screens.draw(gpu, target, (width, height), &ctx, &self.scene);

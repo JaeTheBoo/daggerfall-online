@@ -12,6 +12,9 @@
 //! it again, and what the player asks of the world (wear, drop, use, travel, ready a spell, answer a talk) goes to the
 //! [`WorldSource`] as an [`Intent`]. The windows are dfo-ui's; they decide nothing and neither does this.
 
+// pkg-screens: the full-screen widgets mounted on the world's word (death, blood, prison, loading, loot).
+pub mod mounted;
+
 use std::sync::LazyLock;
 
 use dfo_assets::book::BookFile;

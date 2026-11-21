@@ -682,6 +682,23 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
         | MenuRequest::PlusCursor(_)
         | MenuRequest::ItemHover(_)
         | MenuRequest::Crossbar(_) => return Ok(Out::Classic(Screen::Settings)),
+        // The pause face's doors put their window up at once (src/ui/enhanced/enhancedMenu.js openTimers, openShop,
+        // the post's envelope and the season's laurel) and still ask the world for its rows.
+        // shortcut: the timers' and shop's windows draw as the held face (Window::Other) until their rows are on the
+        // wire; the post shows once the world's rows come. PARTLY.
+        MenuRequest::OpenTimers | MenuRequest::OpenShop => {
+            d.window = Some(enhanced_menu::Window::Other);
+            return Err(r);
+        }
+        MenuRequest::Season(dfo_ui_enhanced::menu::enhanced_season::SeasonRequest::Open) => {
+            d.window = Some(enhanced_menu::Window::Season(Default::default()));
+            return Err(r);
+        }
+        MenuRequest::Season(dfo_ui_enhanced::menu::enhanced_season::SeasonRequest::Close)
+        | MenuRequest::Post(dfo_ui_enhanced::menu::enhanced_post::PostRequest::Close) => {
+            d.window = None;
+            return Err(r);
+        }
         r => return Err(r),
     }
     Ok(Out::None)

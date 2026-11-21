@@ -1,0 +1,204 @@
+//! The full-screen widgets the classic screens never built, mounted on the world's word that opens each in the JS:
+//! blood on a hard hit (src/ui/bloodScreen.js), the death veil at health none (src/ui/deathScreen.js), the prison
+//! days at the prison door (src/ui/prisonScreen.js), the loading screen over a place move (src/ui/loadingScreen.js)
+//! and the classic loot panel on a loot arrival (src/ui/classicLootPanel.js). The widgets are dfo-ui-frame's and
+//! dfo-ui-cards'; this only feeds and draws them over the world, under the windows.
+
+use dfo_intent::{Event, Hud, Player};
+use dfo_ui::native::native_metrics;
+use dfo_ui::text::{shadow_text, Font, Label};
+use dfo_ui::{Quad, Quads, FULL_UV};
+use dfo_ui_cards::loot_panel::{draw_loot_panel, LootFrame, LootRow};
+use dfo_ui_frame::blood::{screen_drops, BloodScreen};
+use dfo_ui_frame::loading::{tip_at, Loading};
+use dfo_ui_frame::prison::{PrisonOut, PrisonScreen};
+
+/// `BLOOD_RGB`: the drops' tint (bloodScreen.js draws the atlas cells untinted red-brown).
+const BLOOD_RGB: [f64; 3] = [0.55, 0.02, 0.02];
+/// How long a loot arrival's panel stays up, s.
+// shortcut: the JS panel follows the pile under the crosshair; here it shows each arrival for this long. Upgrade when
+// the pile under the crosshair is on the wire.
+const LOOT_HOLD: f64 = 4.0;
+/// The door name the world opens the prison at (`Player::door`).
+pub const PRISON_DOOR: &str = "prison";
+/// The death veil's words (deathScreen.js `YOU DIED`).
+const DEATH_TITLE: &str = "You have died.";
+
+/// What the mounted widgets hand back to the client.
+#[derive(Debug, Clone, PartialEq)]
+pub enum MountOut {
+    /// The prison sentence was served (prisonScreen.js `onServed`): the days.
+    Served(i64),
+}
+
+#[derive(Default)]
+pub struct Mounted {
+    blood: BloodScreen,
+    last_health: Option<f32>,
+    /// Since when health has been none (s on the mount clock).
+    dead_since: Option<f64>,
+    prison: Option<PrisonScreen>,
+    loading: Option<Loading>,
+    loot: Option<(LootFrame, f64)>,
+    clock: f64,
+    seed: u64,
+}
+
+impl Mounted {
+    pub fn new() -> Mounted {
+        Mounted { loading: Some(Loading::new(false)), seed: 0x9e37_79b9_7f4a_7c15, ..Mounted::default() }
+    }
+
+    fn roll(&mut self) -> f64 {
+        // xorshift; CLIENT-DECIDES: the drops' places are paint only.
+        let mut x = self.seed;
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        self.seed = x;
+        (x >> 11) as f64 / (1u64 << 53) as f64
+    }
+
+    /// The world's vitals and doors this frame (bloodScreen.js `spatter` on a hit's share of the health; deathScreen.js
+    /// `show` at health none; prisonScreen.js at the prison door).
+    pub fn watch(&mut self, hud: &Hud, player: Option<&Player>, busy: bool) {
+        let (now, most) = hud.health;
+        if let Some(was) = self.last_health {
+            if now < was && most > 0.0 {
+                let share = f64::from((was - now) / most);
+                if screen_drops(share) > 0 {
+                    let mut seed = self.seed;
+                    let mut rng = || {
+                        seed ^= seed << 13;
+                        seed ^= seed >> 7;
+                        seed ^= seed << 17;
+                        (seed >> 11) as f64 / (1u64 << 53) as f64
+                    };
+                    self.blood.spatter(share, &mut rng, None);
+                    self.seed = seed;
+                    self.roll();
+                }
+            }
+        }
+        if now <= 0.0 && most > 0.0 {
+            self.dead_since.get_or_insert(self.clock);
+        } else {
+            self.dead_since = None;
+            if now > 0.0 && self.last_health.is_some_and(|w| w <= 0.0) {
+                self.blood.clear();
+            }
+        }
+        self.last_health = Some(now);
+        let at_prison = player.and_then(|p| p.door.as_deref()) == Some(PRISON_DOOR);
+        match (&self.prison, at_prison) {
+            // shortcut: the sentence's days are not on the wire; one day shows until the world says them. PARTLY.
+            (None, true) => self.prison = Some(PrisonScreen::new(1, None)),
+            (Some(_), false) => self.prison = None,
+            _ => {}
+        }
+        let now_ms = self.clock * 1000.0;
+        if let Some(l) = self.loading.as_mut() {
+            l.sync(now_ms, busy, "", "Loading");
+        }
+    }
+
+    /// A world event: a loot arrival puts the classic loot panel up (classicLootPanel.js `show`).
+    pub fn event(&mut self, e: &Event) {
+        if let Event::Loot(list) = e {
+            let rows =
+                list.iter().map(|a| LootRow { name: a.name.clone(), stack: a.count.max(1), mine: true }).collect();
+            let frame = LootFrame { title: "Loot".into(), rows, above: 0, rest: 0 };
+            self.loot = Some((frame, self.clock + LOOT_HOLD));
+        }
+    }
+
+    pub fn frame(&mut self, dt: f64) -> Option<MountOut> {
+        self.clock += dt;
+        self.blood.tick(dt);
+        if self.loot.as_ref().is_some_and(|(_, until)| self.clock >= *until) {
+            self.loot = None;
+        }
+        if let Some(l) = self.loading.as_mut() {
+            l.tick(self.clock * 1000.0);
+        }
+        match self.prison.as_mut().and_then(|p| p.tick(dt, false)) {
+            Some(PrisonOut::Served(d)) => Some(MountOut::Served(d)),
+            None => None,
+        }
+    }
+
+    /// Something of these is drawn (the HUD's own layers step aside under the death, prison and loading veils).
+    pub fn veiled(&self) -> bool {
+        self.dead_since.is_some() || self.prison.is_some() || self.loading.as_ref().is_some_and(|l| l.hud_veiled())
+    }
+
+    /// The widgets over a `w` x `h` screen.
+    pub fn draw(&self, q: &mut Quads, font: &Font, w: f64, h: f64) {
+        let m = native_metrics(w, h);
+        let from = q.len();
+        self.blood.draw(q, font.tex, BLOOD_RGB, w, h);
+        // shortcut: the blood atlas (src/combat/blood/bloodArt.js) is not loaded; the drops are flat squares.
+        q[from..].iter_mut().for_each(|d| d.tex = None);
+        if let Some((f, _)) = &self.loot {
+            draw_loot_panel(q, m, font, f, None, None, None, None);
+        }
+        if let Some(since) = self.dead_since {
+            let a = ((self.clock - since) / 1.5).clamp(0.0, 0.85);
+            q.push(Quad { tex: None, x: 0.0, y: 0.0, w, h, uv: FULL_UV, color: [0.0, 0.0, 0.0, a] });
+            let l = Label { center_in: Some(dfo_ui::native::NATIVE_W), scale: 2.0, ..Label::default() };
+            shadow_text(q, font, DEATH_TITLE, m, 0.0, 90.0, l);
+        }
+        if let Some(p) = &self.prison {
+            p.draw(q, None, font, w, h);
+        }
+        if let Some(l) = &self.loading {
+            let now = self.clock * 1000.0;
+            let a = l.opacity(now);
+            if a > 0.0 {
+                q.push(Quad { tex: None, x: 0.0, y: 0.0, w, h, uv: FULL_UV, color: [0.055, 0.063, 0.075, a] });
+                let lb = Label { center_in: Some(dfo_ui::native::NATIVE_W), ..Label::default() };
+                shadow_text(q, font, "LOADING", m, 0.0, 95.0, lb);
+                shadow_text(q, font, tip_at(now), m, 0.0, 180.0, lb);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn hud(h: f32) -> Hud {
+        Hud { health: (h, 100.0), ..Hud::default() }
+    }
+
+    #[test]
+    fn a_hard_hit_spatters_and_death_veils() {
+        let mut m = Mounted::new();
+        m.watch(&hud(100.0), None, false);
+        m.watch(&hud(50.0), None, false);
+        assert!(!m.blood.drops.is_empty());
+        m.watch(&hud(0.0), None, false);
+        assert!(m.veiled());
+        m.watch(&hud(100.0), None, false);
+        assert!(m.dead_since.is_none());
+    }
+
+    #[test]
+    fn the_prison_door_mounts_the_prison() {
+        let mut m = Mounted::new();
+        let p = Player { door: Some(PRISON_DOOR.into()), ..Player::default() };
+        m.watch(&hud(100.0), Some(&p), false);
+        assert!(m.prison.is_some());
+        assert_eq!(m.frame(10.0), Some(MountOut::Served(1)));
+    }
+
+    #[test]
+    fn a_loot_arrival_shows_the_panel_a_while() {
+        let mut m = Mounted::new();
+        m.event(&Event::Loot(vec![dfo_intent::LootArrival { name: "Dagger".into(), count: 1, ..Default::default() }]));
+        assert!(m.loot.is_some());
+        m.frame(LOOT_HOLD + 0.1);
+        assert!(m.loot.is_none());
+    }
+}
