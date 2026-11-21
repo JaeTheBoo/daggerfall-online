@@ -10,6 +10,7 @@ pub mod eg_hero_frags;
 pub mod foe_handover;
 pub mod forage_fix;
 pub mod gather_stand;
+pub mod gs_foe_casts;
 pub mod haul_species;
 pub mod jungle_nature;
 pub mod lands;
