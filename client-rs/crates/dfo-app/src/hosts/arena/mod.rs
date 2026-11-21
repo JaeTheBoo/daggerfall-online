@@ -60,6 +60,8 @@ pub struct ArenaFrame {
     pub my_health: Option<(f64, f64)>,
     /// The Herald's and the stands' cue names (arenaSound.js), with their volumes.
     pub cues: Vec<(String, f64)>,
+    /// The Herald's lines over the middle of the screen.
+    pub lines: Vec<String>,
 }
 
 #[derive(Default)]
@@ -97,9 +99,8 @@ impl ArenaHost {
         if mood.is_some() {
             self.sound.ensure(engine);
         }
-        let mut out = self.sound.cue(cues, 1.0);
-        out.extend(self.sound.bed(mood, 1.0));
-        out
+        self.sound.bed(mood, 1.0, engine);
+        self.sound.cue(cues, 1.0)
     }
 
     /// The stands' press `dir` (1 cheer, -1 boo), `send` asking the relay: the crowd's cue names, None refused.
@@ -108,7 +109,7 @@ impl ArenaHost {
         Some(cues.into_iter().map(|c| (c.s, c.v)).collect())
     }
 
-    /// One frame at `now`: `joined` the book's bout (its id and whether I fight), `words` the floor room's arena words,
+    /// One frame at `now`: `joined` the book's bout (its id and whether it is casual), `words` the floor room's arena words,
     /// `me` my health and whole.
     pub fn step(
         &mut self,
@@ -120,7 +121,9 @@ impl ArenaHost {
         let mut out = ArenaFrame::default();
         match joined {
             Some((o, _)) if self.bout.as_ref().is_some_and(|b| b.ask.o == o) => {}
-            Some((o, _)) => self.bout = Some(RelayBout::start(RelayAsk { o: o.to_owned(), ..RelayAsk::default() })),
+            Some((o, casual)) => {
+                self.bout = Some(RelayBout::start(RelayAsk { o: o.to_owned(), casual, ..RelayAsk::default() }))
+            }
             None => self.bout = None,
         }
         let dt = self.last.map_or(0.0, |l| (now - l) / 1000.0);
@@ -137,6 +140,9 @@ impl ArenaHost {
             out.struck += h.struck.unwrap_or(0.0);
             out.my_health = h.my_health.or(out.my_health);
             out.cues.extend(h.cues.into_iter().map(|c| (c.s, c.v)));
+            let said = b.hear(&h.events, now, &mut crate::online::driver::rand01);
+            out.cues.extend(said.cues.into_iter().map(|c| (c.s, c.v)));
+            out.lines.extend(said.lines);
         }
         // relayFrame: the crowd settles each frame
         if let Some(c) = b.crowd.as_mut() {

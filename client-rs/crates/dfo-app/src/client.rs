@@ -1266,7 +1266,7 @@ impl Client {
             let me = Some((f64::from(hud.0), f64::from(hud.1)));
             let o = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
             let (joined, words) = o.map_or((None, Vec::new()), |o| {
-                let j = o.world.arena.bout.as_ref().map(|b| (b.o.clone(), b.kind != "watch"));
+                let j = o.world.arena.bout.as_ref().map(|b| (b.o.clone(), b.casual));
                 self.arena.floor = o.world.arena.bout.as_ref().map(|b| crate::hosts::arena::floor_name(b.kind, b.side));
                 (j, o.world.take_arena_words())
             });
@@ -1274,6 +1274,9 @@ impl Client {
             self.combat.feed.fight.hurt += a.struck;
             let heard = self.arena.heard(&a.cues, &self.audio.engine);
             self.audio.bus.post_all(heard);
+            if let Some(h) = &mut self.hud {
+                a.lines.iter().for_each(|l| h.text.say(l));
+            }
             // arenaBouts.js relayWord `hp` -> myHealth: my shown health is the relay's share of my whole
             if let Some((h, _)) = a.my_health {
                 if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
