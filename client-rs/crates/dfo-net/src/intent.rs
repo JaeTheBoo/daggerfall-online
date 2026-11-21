@@ -90,6 +90,7 @@ pub struct NetWorld {
     /// `prof.character` and `prof.account`, hands it the stood pixels and dungeon, sends `prof.take_asks(now)` and hands
     /// each answer to `prof.heard`.
     pub prof: crate::prof_ground::ProfGround,
+    pub acct: crate::ui::inbound_acct::AcctBook, // pkg-panels-acct
 }
 
 fn axis(plus: bool, minus: bool) -> f64 {
@@ -294,7 +295,9 @@ impl NetWorld {
     /// The account requests the net thread owes the service now, oldest first (the staff box's ask and its OKs, which
     /// src/net/staffMessages.js sends at once, no press needed): send each, and hand its answer to [`NetWorld::heard_account`].
     pub fn take_account_asks(&mut self) -> Vec<ui::Ask> {
-        self.staff.take_asks()
+        let mut asks = self.staff.take_asks();
+        asks.append(&mut self.acct.take_asks()); // pkg-panels-acct
+        asks
     }
 
     /// The service's answer (`call`'s `{ ok, data }`) to one of [`NetWorld::take_account_asks`]' requests: the staff
@@ -303,6 +306,7 @@ impl NetWorld {
         let ok = answer.get("ok") == Some(&serde_json::Value::Bool(true));
         let data = answer.get("data").unwrap_or(&serde_json::Value::Null);
         match ask.route {
+            _ if self.acct.heard(ask, answer, self.wall) => return true, // pkg-panels-acct
             // src/scenes/chatSafetyHost.js adoptList: the block list as the service holds it now
             "safetyBlock" | "safetyUnblock" | "safetyBlocks" if ok => {
                 crate::chat_safety::adopt_blocks(&mut self.chat, data);

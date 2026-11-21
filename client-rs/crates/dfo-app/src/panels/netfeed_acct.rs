@@ -21,7 +21,7 @@ use super::Feed;
 
 /// The account-side windows' rows into `feed`, from the record in `rows`. No record: the fields are left as they were
 /// (closed online).
-pub fn fill_acct(feed: &mut Feed, _world: &mut NetWorld, rows: &PaneRows) {
+pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     let Some(e) = rows.entity else { return };
     feed.wardrobe = Some(Box::new(Wardrobe::of(e)));
     feed.collections = Some(Box::new(Looks::of(e)));
@@ -29,6 +29,21 @@ pub fn fill_acct(feed: &mut Feed, _world: &mut NetWorld, rows: &PaneRows) {
     feed.bank = Some((true, ship_rows()));
     feed.item_maker = Some(Box::new(Maker::of(e)));
     feed.stable = Some(Box::new(Stable(dfo_net::ui::inbound_acct::stable_owned(e))));
+    feed.questlines = Some(Box::new(QlOffers::of(e)));
+    // the account answers dfo-net keeps (inbound_acct::AcctBook): each window opens at once and reads its answer once
+    // it lands (asked on opening, AcctBook::shown)
+    if let Some((m, b, home)) = rows.home {
+        let key = home.get("buildingKey").cloned().unwrap_or_else(|| b.into());
+        world.acct.house = Some((m.into(), key));
+    }
+    let wall = world.sky_clock().0;
+    let acct = &world.acct;
+    feed.decor = Some(Box::new(Decor::of(acct.decor.as_ref(), acct.rooms.as_ref())));
+    feed.family = Some(Box::new(Family::of(acct.lineages.as_deref(), e)));
+    feed.wyrd = Some(Box::new(Wyrd { f: acct.festival.clone(), wall }));
+    if let Some(f) = &acct.firmament {
+        feed.firmament = Some(Box::new(Firm::of(f)));
+    }
 }
 
 /// src/ui/holdingsPages.js `stableProviderFor(...).stable` over the record: what the pack owns.
@@ -275,6 +290,395 @@ impl GrowthState for Growth {
     }
     fn spec_model(&self) -> SpecModel {
         SpecModel::default()
+    }
+}
+
+/// src/ui/questlines/qlJournal.js's rewards waiting, from the save's quest envelope (src/scenes/quest/questBridge.js
+/// `snapshot().questlines`, systems/questlines/qlLayer.js `snapshot().offers`): each offer and its pieces.
+// shortcut: the quests' objectives, the lines and the ladders are the bridge's questLog, built by the quest machine on
+// this client (not on the wire, and the machine is not ported); only the offers show. A piece's stat and affix lines
+// (pieceStatWords, affixLine) are not read. Upgrade when the quest machine's questLog is ported.
+struct QlOffers(Vec<dfo_ui_systems::questlines::Offer>);
+
+impl QlOffers {
+    fn of(e: &Value) -> Self {
+        let offers = e.pointer("/quest/questlines/offers").and_then(Value::as_array);
+        let s = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).unwrap_or_default().to_string();
+        QlOffers(
+            offers
+                .into_iter()
+                .flatten()
+                .filter(|o| o.get("pieces").and_then(Value::as_array).is_some_and(|p| !p.is_empty()))
+                .map(|o| dfo_ui_systems::questlines::Offer {
+                    id: o.get("id").map(|v| v.to_string()).unwrap_or_default(),
+                    title: s(o, "title"),
+                    pieces: o["pieces"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .map(|p| dfo_ui_systems::questlines::Piece {
+                            name: p.pointer("/item/name").and_then(Value::as_str).unwrap_or_default().into(),
+                            named: p.get("named").and_then(Value::as_bool).unwrap_or(false),
+                            tier: s(p, "tier"),
+                            kind: s(p, "kind"),
+                            stat: String::new(),
+                            lines: Vec::new(),
+                        })
+                        .collect(),
+                })
+                .collect(),
+        )
+    }
+}
+
+impl dfo_ui_systems::questlines::QlJournalState for QlOffers {
+    fn entries(&self) -> Vec<dfo_ui_systems::questlines::QlEntry> {
+        self.0.iter().cloned().map(dfo_ui_systems::questlines::QlEntry::Offer).collect()
+    }
+}
+
+/// src/ui/decorPanel.js over the kept `/v1/homes/decor` and `/v1/homes/rooms` answers: the room's placed pieces
+/// (`decorPlacedSub`) and the rooms to rent.
+// shortcut: the catalogue, the pack's pieces, the room's own furniture and the painter are decorHost.js's (the decor
+// law and the room's blocks), not read; the sides answer only a placed piece's facts. Upgrade when decorHost is ported.
+struct Decor {
+    placed: Vec<Value>,
+    rooms: Option<Vec<Value>>,
+}
+
+impl Decor {
+    fn of(decor: Option<&Value>, rooms: Option<&Value>) -> Self {
+        let list = |v: Option<&Value>, k: &str| v.and_then(|v| v.get(k)).and_then(Value::as_array).cloned();
+        Decor { placed: list(decor, "pieces").unwrap_or_default(), rooms: list(rooms, "rooms") }
+    }
+}
+
+/// decorPanel.js `decorPlacedSub({ piece, holds })`.
+fn decor_placed_sub(piece: &Value) -> String {
+    let on = |k: &str| piece.get(k).is_some_and(|v| !v.is_null() && v != &Value::Bool(false));
+    let first = if on("item") {
+        "yours, back to your pack when taken down".to_string()
+    } else {
+        format!("placed for {} gold", piece.get("paid").and_then(Value::as_f64).unwrap_or(0.0))
+    };
+    let holds = piece.get("items").and_then(Value::as_array).is_some_and(|l| !l.is_empty());
+    let station = piece.get("station").and_then(Value::as_str).map(|s| format!("{s} station"));
+    [
+        Some(first),
+        on("storage").then(|| if holds { "holds things (not empty)" } else { "holds things" }.to_string()),
+        on("light").then(|| "gives light".to_string()),
+        station,
+    ]
+    .into_iter()
+    .flatten()
+    .collect::<Vec<_>>()
+    .join(" - ")
+}
+
+impl dfo_ui_systems::decor::DecorState for Decor {
+    fn tabs(&self) -> dfo_ui_systems::decor::DecorTabs {
+        dfo_ui_systems::decor::DecorTabs {
+            placed: self.placed.len(),
+            rent: self.rooms.as_ref().map(Vec::len),
+            ..Default::default()
+        }
+    }
+    fn rows(&self, mode: dfo_ui_systems::decor::DecorMode) -> Vec<dfo_ui_systems::decor::DecorRow> {
+        use dfo_ui_systems::decor::{DecorMode, DecorRow};
+        let s = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).unwrap_or_default().to_string();
+        match mode {
+            DecorMode::Room => self
+                .placed
+                .iter()
+                .map(|p| DecorRow {
+                    name: Some(s(p, "name")).filter(|n| !n.is_empty()).unwrap_or_else(|| s(p, "key")),
+                    sub: decor_placed_sub(p),
+                    ..DecorRow::default()
+                })
+                .collect(),
+            // decorPanel.js rentRow: the room's name, its offer's price a day
+            DecorMode::Rent => self
+                .rooms
+                .iter()
+                .flatten()
+                .map(|r| {
+                    let price = r.pointer("/offer/price").and_then(Value::as_f64);
+                    DecorRow {
+                        name: Some(s(r, "name")).filter(|n| !n.is_empty()).unwrap_or_else(|| {
+                            format!("Room {}", r.get("id").map(|v| v.to_string()).unwrap_or_default())
+                        }),
+                        price: Some(price.map_or("-".into(), |p| format!("{p} a day"))),
+                        ..DecorRow::default()
+                    }
+                })
+                .collect(),
+            _ => Vec::new(),
+        }
+    }
+    fn side(&self, mode: dfo_ui_systems::decor::DecorMode, row: usize) -> Option<dfo_ui_systems::decor::DecorSide> {
+        use dfo_ui_systems::decor::{decor_station_words, DecorMode, DecorSide};
+        let p = self.placed.get(row).filter(|_| mode == DecorMode::Room)?;
+        let on = |k: &str| p.get(k).is_some_and(|v| !v.is_null() && v != &Value::Bool(false));
+        let station = p.get("station").and_then(Value::as_str).unwrap_or("alchemy");
+        Some(DecorSide::Placed {
+            light: on("light"),
+            storage: on("storage"),
+            own_item: on("item"),
+            holds: p.get("items").and_then(Value::as_array).is_some_and(|l| !l.is_empty()),
+            use_label: "Who may use: Me".into(),
+            station: decor_station_words(&format!("{station} station"), 0, on("station"), false, false),
+        })
+    }
+}
+
+/// src/ui/familyPages.js over the kept `/v1/realm/lineages` answer: the family tree (systems/legacy/tree.js
+/// `layoutTree`, dfo-tail's port) and each person's card name.
+// CLIENT-DECIDES: the line shown is the one whose record names the played character (`people[].character`), else
+// the first the account holds.
+// shortcut: the cards' facts, play-as, the mantle, the house, the hall and the guide are legacyHost.js's provider
+// (the family law), not read. Upgrade when legacyHost's provider is ported.
+struct Family(Option<Value>, bool);
+
+impl Family {
+    fn of(lines: Option<&[Value]>, e: &Value) -> Self {
+        let me = e.get("id").and_then(Value::as_str);
+        let recs: Vec<&Value> = lines.into_iter().flatten().filter_map(|l| l.get("record")).collect();
+        let mine = recs.iter().find(|r| {
+            r.get("people")
+                .and_then(Value::as_array)
+                .is_some_and(|ps| ps.iter().any(|p| me.is_some() && p.get("character").and_then(Value::as_str) == me))
+        });
+        Family(mine.or(recs.first()).map(|r| (*r).clone()), lines.is_some())
+    }
+    fn person(&self, id: i64) -> Option<&Value> {
+        let ps = self.0.as_ref()?.get("people")?.as_array()?;
+        ps.iter().find(|p| p.get("id").and_then(Value::as_i64) == Some(id))
+    }
+}
+
+impl dfo_ui_social::family::FamilyState for Family {
+    fn tree(&self) -> Result<dfo_ui_social::family::Tree, dfo_ui_social::family::NoFamily> {
+        use dfo_ui_social::family::{NoFamily, Plate, Tree};
+        let Some(f) = &self.0 else { return Err(if self.1 { NoFamily::NoGame } else { NoFamily::NotYet }) };
+        let current = f.get("currentId").and_then(Value::as_i64).unwrap_or(-1);
+        let l = dfo_tail::legacy::tree::layout_tree(f);
+        let id = |v: &Value| v.as_i64().unwrap_or(-1);
+        let ids = |v: &Value| v.as_array().into_iter().flatten().map(id).collect::<Vec<_>>();
+        let arr = |k: &str| l.get(k).and_then(Value::as_array).cloned().unwrap_or_default();
+        Ok(Tree {
+            plates: arr("nodes")
+                .iter()
+                .map(|n| {
+                    let pid = id(&n["id"]);
+                    let p = self.person(pid);
+                    Plate {
+                        id: pid,
+                        x: n["x"].as_f64().unwrap_or(0.0),
+                        y: n["y"].as_f64().unwrap_or(0.0),
+                        given: p.and_then(|p| p["given"].as_str()).unwrap_or("?").into(),
+                        dead: p.is_some_and(|p| p.get("died").is_some_and(|d| !d.is_null())),
+                        played: pid == current,
+                    }
+                })
+                .collect(),
+            couples: arr("couples").iter().map(|c| (id(&c["a"]), id(&c["b"]))).collect(),
+            families: arr("families").iter().map(|f| (ids(&f["parents"]), ids(&f["children"]))).collect(),
+            current,
+        })
+    }
+    fn card(&self, id: i64) -> Vec<String> {
+        let Some(p) = self.person(id) else { return Vec::new() };
+        let w = |k: &str| p.get(k).and_then(Value::as_str).unwrap_or_default();
+        vec![format!("{} {}", w("given"), w("surname")).trim().to_string()]
+    }
+    fn play(&self, _: i64) -> Option<dfo_ui_social::family::CardAct> {
+        None
+    }
+    fn mantle(&self, _: i64) -> Option<dfo_ui_social::family::CardAct> {
+        None
+    }
+    fn house(&self) -> Option<dfo_ui_social::family::HouseView> {
+        None
+    }
+    fn hall(&self) -> Vec<dfo_ui_social::family::HallRow> {
+        Vec::new()
+    }
+    fn guide(&self) -> Vec<(String, String)> {
+        Vec::new()
+    }
+}
+
+/// src/ui/wyrdWindow.js over the festival as dfo-net last heard it (festivalClient.js `festivalState`,
+/// `festivalFindsToday`, `festivalShut`) at the relay's clock `wall`.
+// shortcut: `worn` (festivalWardrobe, the account wardrobe's load) is read as nothing worn, `night` as the festival's
+// own eve only (the sky's day of the year is the world's), and the cards' lines are empty. Upgrade when the account
+// wardrobe answer is kept.
+struct Wyrd {
+    f: dfo_net::ui::inbound_acct::Festival,
+    wall: f64,
+}
+
+impl dfo_ui_desk::wyrd::WyrdState for Wyrd {
+    fn held(&self) -> dfo_ui_desk::wyrd::Held {
+        dfo_ui_desk::wyrd::Held {
+            cakes: self.f.cakes,
+            wares: self.f.wares.clone(),
+            given: self.f.given,
+            taken: self.f.taken,
+        }
+    }
+    fn worn(&self) -> dfo_ui_desk::wyrd::Worn {
+        dfo_ui_desk::wyrd::Worn::default()
+    }
+    fn shut(&self) -> Option<String> {
+        // festivalShut: outside its days, or the service said shut
+        (!dfo_trades::festival::festival_open(self.wall) || self.f.open == Some(false)).then(|| "closed".into())
+    }
+    fn last_day(&self) -> String {
+        dfo_trades::festival::words::last_day_text(dfo_trades::festival::festival_next(self.wall))
+    }
+    fn night(&self) -> bool {
+        dfo_trades::festival::festival_eve(self.wall)
+    }
+    fn today(&self) -> Option<dfo_ui_desk::wyrd::Today> {
+        let day = dfo_trades::festival::rest::utc_day(self.wall / 1000.0);
+        let found = self.f.today.map(|t| if self.f.today_day == Some(day) { t } else { 0 });
+        let max = dfo_trades::festival::FIND_CAKES_PER_DAY as i64;
+        Some(dfo_ui_desk::wyrd::Today {
+            found,
+            max,
+            full: self.f.full_day == Some(day) || found.unwrap_or(0) >= max,
+            reset: String::new(),
+        })
+    }
+    fn name(&self, kind: &str, key: &str) -> String {
+        let named = match kind {
+            "title" => dfo_ui_social::badge::TITLES.iter().find(|t| t.key == key).map(|t| t.text),
+            "aura" => dfo_ui_social::badge::aura(key).map(|a| a.0),
+            _ => dfo_ui_social::profile_icons::icon_text(key),
+        };
+        named.unwrap_or(key).into()
+    }
+    fn card_lines(&self, _: &str) -> Vec<String> {
+        Vec::new()
+    }
+}
+
+/// src/ui/firmamentWindow.js's model over the character's Firmament record (firmamentBook.js `state`): the sky
+/// (dfo-powers' FIRM_NODES/FIRM_EDGES), the tree held, pathTo and refundTakes, the purses (pointsLeft).
+// shortcut: the pending tree is the committed one (the window's own edits are not kept on the feed), the summary
+// names the sign only and a star's card has its name, kind and stat words; the search and respec read the sky's
+// names and nothing else. Upgrade with firmamentWindow.js's model (1254 lines).
+struct Firm {
+    nodes: Vec<dfo_uiworld::firmament::FirmNode>,
+    edges: Vec<dfo_uiworld::firmament::FirmEdge>,
+    f: dfo_net::ui::inbound_acct::Firmament,
+}
+
+impl Firm {
+    fn of(f: &dfo_net::ui::inbound_acct::Firmament) -> Self {
+        use dfo_powers::firmament::tree::{sky, Kind, Ring};
+        use dfo_uiworld::firmament::{FirmEdge, FirmNode, NodeKind};
+        let nodes = sky()
+            .nodes
+            .iter()
+            .map(|n| FirmNode {
+                key: n.key.clone(),
+                x: n.x,
+                y: n.y,
+                kind: match n.kind {
+                    Kind::Start => NodeKind::Start,
+                    Kind::Road => NodeKind::Road,
+                    Kind::Small => NodeKind::Small,
+                    Kind::Notable => NodeKind::Notable,
+                    Kind::Keystone => NodeKind::Keystone,
+                },
+                life: n.ring == Ring::Life,
+                name: n.name.into(),
+            })
+            .collect();
+        let edges = sky()
+            .edges
+            .iter()
+            .map(|e| FirmEdge { a: e.a.clone(), b: e.b.clone(), arc: e.arc.map(|a| (a.cx, a.cy, a.r)) })
+            .collect();
+        Firm { nodes, edges, f: f.clone() }
+    }
+}
+
+impl dfo_uiworld::firmament::FirmamentState for Firm {
+    fn nodes(&self) -> &[dfo_uiworld::firmament::FirmNode] {
+        &self.nodes
+    }
+    fn edges(&self) -> &[dfo_uiworld::firmament::FirmEdge] {
+        &self.edges
+    }
+    fn held(&self, key: &str) -> bool {
+        self.f.tree.start.as_deref() == Some(key) || self.f.tree.keys.iter().any(|k| k == key)
+    }
+    fn choosing_sign(&self) -> bool {
+        self.f.tree.start.is_none()
+    }
+    fn sign_key(&self) -> Option<String> {
+        self.f.tree.start.clone()
+    }
+    fn path_to(&self, key: &str) -> Vec<String> {
+        dfo_powers::firmament::law::path_to(&self.f.tree, key)
+    }
+    fn refund_takes(&self, key: &str) -> Vec<String> {
+        dfo_powers::firmament::law::refund_takes(&self.f.tree, key)
+    }
+    fn purse(&self) -> (i64, i64, i64, i64) {
+        let left = dfo_powers::firmament::law::points_left(&self.f.tree.keys, self.f.stars, self.f.craft);
+        (left.stars as i64, self.f.stars as i64, left.craft as i64, self.f.craft as i64)
+    }
+    fn changes(&self) -> usize {
+        0
+    }
+    fn can_respec(&self) -> bool {
+        !self.f.tree.keys.is_empty()
+    }
+    fn summary(
+        &self,
+    ) -> (String, String, Vec<dfo_uiworld::firmament::StatLine>, Vec<dfo_uiworld::firmament::StatLine>) {
+        let sign = self
+            .f
+            .tree
+            .start
+            .as_deref()
+            .and_then(|s| s.split('.').next())
+            .and_then(dfo_powers::firmament::tree::sign_by_id);
+        (
+            sign.map_or(String::new(), |s| s.name.into()),
+            sign.map_or(String::new(), |s| s.lore.into()),
+            Vec::new(),
+            Vec::new(),
+        )
+    }
+    fn tip(&self, key: &str) -> dfo_uiworld::firmament::Tip {
+        use dfo_uiworld::firmament::{kind_words, StatLine, Tip};
+        let Some(n) = self.nodes.iter().find(|n| n.key == key) else { return Tip::default() };
+        let lines = dfo_powers::firmament::tree::firm_node(key)
+            .map(|p| {
+                p.stats
+                    .0
+                    .iter()
+                    .map(|(k, v)| StatLine {
+                        text: dfo_powers::firmament::law::stat_words(k, *v),
+                        neg: *v < 0.0,
+                        capped: false,
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        Tip { name: n.name.clone(), kind: kind_words(n, key == "sp.start"), lines, ..Tip::default() }
+    }
+    fn matches(&self, query: &str) -> Vec<String> {
+        let q = query.to_lowercase();
+        if q.chars().count() < 2 {
+            return Vec::new();
+        }
+        self.nodes.iter().filter(|n| n.name.to_lowercase().contains(&q)).map(|n| n.key.clone()).collect()
     }
 }
 
