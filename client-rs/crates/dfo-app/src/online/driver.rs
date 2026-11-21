@@ -1624,8 +1624,8 @@ fn guild_route(a: &dfo_intent::GuildAsk, world: &mut NetWorld) -> Option<UiRoute
 
 /// world.js hallOfRecordsRead, ui/hallOfRecords.js hallOfRecordsTokens: the records' answer as the Hall's page at its
 /// door, or the shut line (onlineHomes.js HALL_OF_RECORDS_SHUT) where it could not be read.
-// shortcut: no Roll of Arms (the client holds no guilds' heraldry) and no region's chapters (`hallDoor.history`, read
-// only while the roll tracker holds a chapter); upgrade when both ride the client.
+// shortcut: the Roll of Arms knows only the seat's own guilds' arms (world.js seatArmsOf also reads guildBook.guild,
+// whose tag the client does not hold), and no region's chapters (`hallDoor.history`); upgrade when both ride the client.
 fn hall_of_records(world: &mut NetWorld, seat: &serde_json::Value, v: &serde_json::Value) {
     use dfo_seats::seat_law::{hall_of_records_chapters, hall_of_records_title, HALL_OF_RECORDS_EMPTY};
     let data = v.get("data").filter(|_| v.get("ok") == Some(&serde_json::Value::Bool(true)));
@@ -1636,13 +1636,48 @@ fn hall_of_records(world: &mut NetWorld, seat: &serde_json::Value, v: &serde_jso
     let rows = d["rows"].as_array().cloned().unwrap_or_default();
     let chapters = hall_of_records_chapters(&rows, seat, d["zero"].as_f64());
     let title = hall_of_records_title(Some(seat));
+    let roll = records_roll(&rows, seat, d["zero"].as_f64());
     let book =
-        dfo_ui_cards::hall_of_records::hall_of_records_rows(&title, HALL_OF_RECORDS_EMPTY, &chapters, &[], "", &[]);
+        dfo_ui_cards::hall_of_records::hall_of_records_rows(&title, HALL_OF_RECORDS_EMPTY, &chapters, &roll, "", &[]);
     let lines = book.iter().skip(2).map(|r| r.text.clone());
     if let Some(p) = world.player_mut() {
         p.door_rows = std::iter::once(title).chain(lines).collect();
     }
     world.set_door(Some(crate::screens::mounted::doors::HALL_OF_RECORDS_DOOR.into()));
+}
+
+/// hallOfRecords.js hallOfRecordsRoll: each row's Chronicle line's guilds, in the order the line names them, with the
+/// arms `seatArmsOf` knows (heraldrySwatch.js heraldryLookup over the seat).
+fn records_roll(rows: &[serde_json::Value], seat: &serde_json::Value, zero: Option<f64>) -> Vec<String> {
+    use dfo_seats::seat_law::{chronicle_line, guild_words};
+    use dfo_ui_cards::hall_of_records::{hall_of_records_roll, RollGuild};
+    let mut look = dfo_ui_cards::heraldry::swatch::HeraldryLookup::default();
+    let sources = [seat.clone()];
+    let named_guild = |g: &serde_json::Value| g["tag"].is_string() && g["name"].is_string();
+    let mut lines = Vec::new();
+    for r in rows {
+        let Some(line) = chronicle_line(r, seat, zero) else { continue };
+        let mut named: Vec<(usize, &serde_json::Value)> = r["data"]
+            .as_object()
+            .into_iter()
+            .flat_map(|o| o.values())
+            .filter(|g| named_guild(g))
+            .filter_map(|g| line.find(&guild_words(g)).map(|at| (at, g)))
+            .collect();
+        named.sort_by_key(|(at, _)| *at);
+        let guilds = named
+            .into_iter()
+            .map(|(_, g)| {
+                let now = Some(&g["now"]).filter(|n| named_guild(n));
+                let tag = now.unwrap_or(g)["tag"].as_str().unwrap_or_default().to_string();
+                let name = now.unwrap_or(g)["name"].as_str();
+                let arms = look.arms(&sources, &tag, Some(name)).map(|a| dfo_ui_cards::heraldry::heraldry_text(&a));
+                RollGuild { words: guild_words(g), tag, now_words: now.map(guild_words), arms }
+            })
+            .collect();
+        lines.push(guilds);
+    }
+    hall_of_records_roll(&lines)
 }
 
 /// `REALM_RESTORED_TEXT` (realmSaves.js): said once a boot played the device's copy.
@@ -1773,6 +1808,18 @@ fn write_level(save: &mut Value, me: &Character) {
 mod tests {
     use super::tests_support::{Hand, Scripted};
     use super::*;
+
+    #[test]
+    fn the_roll_of_arms_names_the_seats_guilds_with_their_arms() {
+        let wolf = json!({ "field": "azure", "border": "gold", "device": "wolf" });
+        let g = json!({ "tag": "SH", "name": "Silver Hand" });
+        let seat = json!({ "key": "k", "name": "Daggerfall", "holder": { "guild": { "tag": "SH", "name": "Silver Hand", "heraldry": wolf } } });
+        let rows = vec![json!({ "kind": "held", "week": 1, "data": { "guild": g } })];
+        let roll = records_roll(&rows, &seat, None);
+        assert_eq!(roll.len(), 1, "{roll:?}");
+        assert!(roll[0].contains("Wolf"), "{roll:?}");
+        assert!(records_roll(&rows, &json!({ "key": "k", "name": "Daggerfall" }), None).is_empty());
+    }
 
     #[test]
     fn the_hubs_staff_words_are_kept_for_the_staff_hosts() {
