@@ -395,7 +395,10 @@ impl NetWorld {
         }
         if ask.screen == "arena" {
             // pkg-dungeon-windows: arenaOnline.js act, the hall's and a private session's presses
-            let hall = matches!(ask.verb.as_str(), "queue" | "casual" | "unqueue" | "accept" | "decline");
+            let hall = matches!(
+                ask.verb.as_str(),
+                "queue" | "casual" | "unqueue" | "accept" | "decline" | "spectate" | "watch"
+            );
             if !hall && !ask.verb.starts_with("priv") {
                 return ui::arena_gate::route(&ask.verb);
             }

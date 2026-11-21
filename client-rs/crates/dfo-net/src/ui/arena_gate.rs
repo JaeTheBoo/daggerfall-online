@@ -226,6 +226,45 @@ impl ArenaBook {
                 }
                 self.say_back(true, if yes { o::ACCEPT } else { o::DECLINE })
             }
+            // the stands: a bout on the hall's list, or the hour's exhibition (its own room, as the Herald's Watch)
+            "spectate" => {
+                if self.bout.is_some() {
+                    return self.say_back(false, o::WHY_BUSY);
+                }
+                let Some(id) = arg(args, "o").filter(|x| !x.is_empty()) else {
+                    return self.say_back(false, o::BOUT_OVER);
+                };
+                let entry = self.hall.live.iter().find(|x| x.o == id);
+                if let Some(h) = entry.filter(|x| x.kind == "ex").map(|x| x.h) {
+                    let Some(h) = h else { return self.say_back(false, o::BOUT_OVER) };
+                    self.watch_hour(h as f64);
+                    return self.say_back(true, "");
+                }
+                let b = Bout {
+                    o: id.to_string(),
+                    room: arena_bout_room(id),
+                    kind: "watch",
+                    side: None,
+                    tier: None,
+                    bout: None,
+                    ticket: None,
+                    casual: false,
+                    sent: false,
+                };
+                self.go_to(b);
+                self.say_back(true, "")
+            }
+            // arenaGate.js heraldAct('watch'): the hour's exhibition from the stands (the window's card names its hour)
+            "watch" => {
+                if self.bout.is_some() {
+                    return self.say_back(false, o::WHY_BUSY);
+                }
+                let Some(h) = arg(args, "hour").and_then(|h| h.parse::<f64>().ok()) else {
+                    return self.say_back(false, o::BOUT_OVER);
+                };
+                self.watch_hour(h);
+                self.say_back(true, "")
+            }
             _ => UiRoute::Unported("arenaOnline.js act: this press is not the hall's"),
         }
     }
@@ -319,6 +358,24 @@ impl ArenaBook {
     fn go_to(&mut self, b: Bout) {
         self.moves.push(Move::Join(b.room.clone()));
         self.bout = Some(b);
+    }
+
+    /// The hour's exhibition watched from the stands: its room (`x<hour>`), entered as a watcher.
+    fn watch_hour(&mut self, hour: f64) {
+        let room = dfo_arena::duel::arena_law::arena_exhibition_room(hour);
+        let o = room.trim_start_matches("arena:").to_string();
+        let b = Bout {
+            o,
+            room,
+            kind: "watch",
+            side: None,
+            tier: None,
+            bout: None,
+            ticket: None,
+            casual: false,
+            sent: false,
+        };
+        self.go_to(b);
     }
 
     /// `endBout`: the bout let go, and back where I stood.
@@ -487,9 +544,7 @@ impl ArenaBook {
 /// The route of an arena press the book does not take (dfo-app panels::arena_gate sends the rest to the book).
 pub fn route(kind: &str) -> UiRoute {
     UiRoute::Unported(match kind {
-        "spectate" => "arenaOnline.js act: goTo a watched bout's relay room (kind 'watch', o)",
         "fight" => "arenaOnline.js fightLadder: goTo the ladder floor, then accountArena.attempt's ticket",
-        "watch" => "arenaGate.js heraldAct('watch'): the hour's exhibition room on the relay",
         "wager" => "arenaGate.js wager: the book's stake has no realm act (the save's arenaBook)",
         _ => return UiRoute::Refused,
     })
@@ -526,6 +581,20 @@ mod tests {
         assert_eq!(b.take_relay_out(), vec![json!({ "k": "in", "r": "f" })]);
         b.heard_room(&json!({ "k": "no", "m": "void" }), Some(&arena_bout_room("abc123def456")));
         assert_eq!(b.take_moves(), vec![Move::Back]);
+    }
+
+    #[test]
+    fn the_stands_go_to_a_watched_bouts_room_or_the_hours() {
+        let mut b = ArenaBook::default();
+        b.press("watch", &["14".into()], &ctx());
+        assert_eq!(b.take_moves(), vec![Move::Join("arena:x14".into())]);
+        b.frame(Some("arena:x14"), true);
+        assert_eq!(b.take_relay_out(), vec![json!({ "k": "in", "r": "s" })]);
+        b.press("spectate", &["abc123def456".into()], &ctx());
+        assert_eq!(b.answer().2, o::WHY_BUSY);
+        b.bout = None;
+        b.press("spectate", &["abc123def456".into()], &ctx());
+        assert_eq!(b.take_moves(), vec![Move::Join(arena_bout_room("abc123def456"))]);
     }
 
     #[test]
