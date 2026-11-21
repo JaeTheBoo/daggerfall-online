@@ -1092,6 +1092,7 @@ dependencies = [
  "dfo-rulesg",
  "dfo-scene",
  "dfo-society",
+ "dfo-sysa",
  "dfo-terrain",
  "dfo-trades",
  "dfo-travel",

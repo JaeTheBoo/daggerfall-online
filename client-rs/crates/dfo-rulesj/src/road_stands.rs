@@ -151,6 +151,7 @@ impl RoadStands {
     }
 
     /// frame: stand who should stand, settle the fallen, let go the far and the calm.
+    /// CLIENT-DECIDES: the 'slain' notes in the struck-down's party, src/scenes/roadStands.js:150.
     pub fn frame(
         &mut self,
         host: &mut dyn StandHost,

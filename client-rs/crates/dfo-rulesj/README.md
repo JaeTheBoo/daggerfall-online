@@ -31,6 +31,10 @@ each `conformance/dfo-rulesj/<part>.mjs` against the real JS and writes `fixture
 | `tamriel_atlas` | src/world/tamrielAtlas.js: ATLAS_TILE, ATLAS_TILES_KEPT, createTamrielAtlas (`TamrielAtlas`: placesIn, tilesKept); atlasStamp's versions are the caller's | `i_small` |
 | `staff_tp` | src/scenes/staffTp.js: parseStaffLine, staffHelpLines, staffTpPlaces | `i_small` |
 | `broker_insignia` | src/scenes/brokerInsignia.js insigniaRowOf (the vocabularies come in as `name_of`). insigniaEquip is WIRING | `i_small` |
+| `capital_walks` | src/world/capitalWalks.js: capitalWalkShut, carveCapitalWalks (the capitals' anchors as `CAPITAL_ANCHORS`) | `j_more` |
+| `spawn_ground` | src/world/spawnGroundPlace.js: createSpawnGroundPlace (`SpawnGround` over `SpawnGroundHost`: spawnAt, groundLocationAt) | `j_more` |
+| `dry_ground` | src/world/dryGround.js: createDryGround (`DryGround` over a `HeightSource`) | `j_more` |
+| `caravan_scene` | src/scenes/caravanRoom.js, the rule half: parkedCaravanAt, caravanStandsAt, caravanTurnOf, caravanDescriptorAt, the access's canRestore. readCaravanRoom is dfo-sysa `caravan_room` (PORTED ELSEWHERE) | `j_more` |
 
 ## Render-track flag-backs classified
 
@@ -38,3 +42,49 @@ each `conformance/dfo-rulesj/<part>.mjs` against the real JS and writes `fixture
 - src/scenes/corpseMarker.js createCorpsePrefabs: WIRING. A registry that hands a dead foe to the prefab its corpse
   texture names and passes the host's reach on; the fates (`told`, `settle`, `forget`) only set the foe record's
   `corpseDestroyed` the host keeps. The prefabs' own rules are their files'.
+
+## CLIENT-DECIDES
+
+The client writes these on its own word; the port matches it.
+
+- `living_roads::{talked, caught, slain, toned}`: src/scenes/livingWorld/livingRoads.js:717, :724, :736, :748 note the
+  deed in the character's own relations, unchecked.
+- `road_fights::RoadFights::frame`: src/scenes/roadFights.js:206 (won), :213 ('saved' / 'helped'), :220 (lost), :176
+  (fallen) write the fight's turns and regards.
+- `road_stands::RoadStands::frame`: src/scenes/roadStands.js:150 notes 'slain' in the struck-down's party.
+- src/combat/twoHands/handsLaw.js (PORTED ELSEWHERE, dfo-combat `hands`): strikeHandOf :144, DUAL :235, offHandToHit
+  :253, offHandBurden :261, offHandHold :273, offHandDamage :281. The page lands the off hand's hit.
+
+## Every file's end
+
+- DONE (here): src/world/tamriel/redMountain.js, src/world/tamriel/ghostfence.js, src/world/jungle/grahtOakMesh.js (rule
+  half), src/scenes/livingWorld/livingRoads.js (talked, caught, slain, toned, regardCard, refuses),
+  src/scenes/roadFights.js, src/scenes/roadStands.js, src/world/road/roadTeams.js (rule half), src/world/windmills.js
+  (rule half), src/world/curatedPeople.js, src/world/familyBodies.js (rule half), src/world/wagonModels.js (rule half),
+  src/world/merchantYards/merchantYardSites.js, src/systems/decor/decorPack.js returnUnstood,
+  src/world/spawnGroundPlace.js, src/world/locationKey.js, src/world/dryGround.js, src/world/capitalWalks.js,
+  src/world/immersiveTravelGates.js, src/world/imperialFabricSites.js, src/world/imperialFabricBuildings.js
+  fabricSliceSites, src/world/tamrielAtlas.js, src/world/atlas/atlas.js, src/world/billboardXml.js,
+  src/scenes/caravanRoom.js (rule half), src/scenes/townWalkHost.js, src/scenes/brokerInsignia.js insigniaRowOf,
+  src/scenes/staffTp.js, src/scenes/wagon/wagonWardenHost.js wardenTownIn, src/scenes/spawnStandHost.js
+  spawnPastBayAt, src/scenes/bootStartHost.js farPixelOf.
+- PORTED ELSEWHERE: src/characters/nameGen.json (dfo-tail `revenant::data` NAME_BANKS and dfo-items data/names.json;
+  the generators are dfo-items `painting::full_name` and dfo-tail `revenant::record`); src/combat/twoHands/handsLaw.js
+  (dfo-combat `hands`); src/world/merchantYards/merchantYardMap.js (dfo-hosts `land::yard_map`);
+  src/world/merchantYards/townYards.js (dfo-hosts `land::town_yards`); src/systems/travel/townWalk.js carveNav
+  (dfo-rulesc); src/systems/portalStone.js portalStonePlace (dfo-sysb); decorPack.js take and give (dfo-rulesd).
+- DRAWING: the meshes and draws named in the table (graht oak vertices, road teams' and windmills' meshes, family
+  bodies' sprites, wagon parts); handsLaw.js's run and pump are dfo-fpview's.
+- WIRING: src/world/outdoors.js (a settings lane), src/world/pixelKeys.js (a string cache), src/scenes/deckPlanDoor.js,
+  src/scenes/marketPiecesHost.js, brokerInsignia.js insigniaEquip, immersiveTravelGates.js
+  installImmersiveTravelGates and carriageRecordsOf, the caravan room's entry and access doors,
+  src/scenes/corpseMarker.js createCorpsePrefabs. Caches and worker plumbing: src/world/roadsCache.js,
+  src/world/tamriel/tamrielBootCache.js, src/world/portSitesKept.js, src/world/ships/standInsKept.js,
+  src/world/tamriel/bayFitKept.js, src/world/terrain/groundTilesKept.js, src/world/imperialPrebuildClient.js,
+  src/world/imperialPrebuildWorker.js, src/world/tamrielRoadsClient.js, src/world/tamrielRoadsWorker.js,
+  src/world/deepWater/deepWatersClient.js, src/world/deepWater/deepWatersWorker.js,
+  src/world/eliteGates/egCircleWorker.js, src/world/tamriel/groundDressClient.js,
+  src/world/tamriel/groundDressWorker.js, src/world/terrain/terrainGenClient.js,
+  src/world/terrain/terrainGenWorker.js.
+- NOT REACHED: caravanRoom.js caravanStepOut (it reads the street's collider through enterExit.js openGroundNear, not
+  ported). marketPiecesHost.js's commission pick needs writLaw commissionFilledBy, not ported.

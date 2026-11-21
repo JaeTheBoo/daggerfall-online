@@ -43,16 +43,19 @@ fn noted(rel: Option<&mut dyn RoadRelations>, id: Option<&str>, kind: &str, t: f
 }
 
 /// talked: the player spoke with a road body (`id` its resident's); answers the id.
+/// CLIENT-DECIDES: src/scenes/livingWorld/livingRoads.js:717.
 pub fn talked(rel: Option<&mut dyn RoadRelations>, id: Option<&str>, t: f64) -> Option<String> {
     noted(rel, id, "talk", t)
 }
 
 /// caught: a hand caught in a road body's purse (no watch on the road: the regard is all that comes of it).
+/// CLIENT-DECIDES: src/scenes/livingWorld/livingRoads.js:724.
 pub fn caught(rel: Option<&mut dyn RoadRelations>, id: Option<&str>, t: f64) -> Option<String> {
     noted(rel, id, "crime", t)
 }
 
 /// toned: a word's tone, as they took it (`taste` > 0 kindly, < 0 ill, 0 nothing noted).
+/// CLIENT-DECIDES: src/scenes/livingWorld/livingRoads.js:748.
 pub fn toned(rel: Option<&mut dyn RoadRelations>, id: Option<&str>, taste: f64, t: f64) -> Option<String> {
     let kind = if taste > 0.0 {
         "polite"
@@ -66,6 +69,7 @@ pub fn toned(rel: Option<&mut dyn RoadRelations>, id: Option<&str>, taste: f64, 
 
 /// slain: a traveller struck down by the player. The host slays `res_id` (dead from this minute, seen); every other
 /// member of their party at `t` (`members`, membersAt) notes it. Answers the resident's id.
+/// CLIENT-DECIDES: src/scenes/livingWorld/livingRoads.js:736.
 pub fn slain(rel: Option<&mut dyn RoadRelations>, res_id: Option<&str>, members: &[&str], t: f64) -> Option<String> {
     let id = res_id.filter(|s| !s.is_empty())?;
     if let Some(rel) = rel {

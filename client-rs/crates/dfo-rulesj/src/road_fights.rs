@@ -281,6 +281,7 @@ impl RoadFights {
 
     /// frame: stand the beset parties near the player whose ground this machine runs, judge the live ones and let go
     /// the far, the late, the walked on, or all of them when the player is gone.
+    /// CLIENT-DECIDES: the turns and regards it writes, src/scenes/roadFights.js:206, :213, :220, :176.
     pub fn frame(
         &mut self,
         host: &mut dyn FightHost,
