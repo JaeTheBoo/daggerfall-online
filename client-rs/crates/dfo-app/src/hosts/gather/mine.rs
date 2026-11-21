@@ -15,7 +15,6 @@ use super::haul::label;
 
 pub const UNPORTED: &[(&str, &str)] = &[
     ("mine", "src/net/motherlodeBook.js:heard / refused (the Motherlodes' book: the world's, told by the answer)"),
-    ("mine", "src/net/marksBook.js:strikeLine (a Motherlode's silver line where no card stands: its card says it)"),
     ("mine", "src/systems/veinCrack.js (a vein's cracks and chunks as its blows land: drawn by no pass yet)"),
 ];
 
