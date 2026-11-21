@@ -488,7 +488,6 @@ fn plan_frame(plan: &dfo_ui_world::inkplan::Plan) -> [f64; 4] {
         return [0.0, 0.0, 1.0, 1.0];
     }
     [x0 - 1.0, y0 - 1.0, x1 - x0 + 2.0, y1 - y0 + 2.0]
-
 }
 
 #[cfg(test)]

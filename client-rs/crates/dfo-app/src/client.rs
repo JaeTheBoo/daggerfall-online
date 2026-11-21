@@ -146,6 +146,8 @@ pub struct Client {
     /// The living world's towns (hosts/living), fed by the streamed world's pixel builds, and this frame's people.
     pub living: crate::hosts::living::LivingWorld,
     pub living_people: Vec<dfo_intent::Mobile>,
+    /// The towns' animals' barks (animalVolume.js createAnimalAmbience) and their roll.
+    animals: (dfo_audio::ears::AnimalAmbience, dfo_audio::songs::DfRandom),
     /// The window and town hosts (hosts/windows), stepped after the living world, fed what [`hosts::windows::feed`]
     /// reads (nothing yet: the online driver's seam).
     pub windows: crate::hosts::windows::WindowHosts,
@@ -260,6 +262,7 @@ impl Client {
             quest: crate::hosts::quest::QuestHost::new(),
             living: crate::hosts::living::LivingWorld::new(),
             living_people: Vec::new(),
+            animals: (Default::default(), dfo_audio::songs::DfRandom::srand(0x5eed)),
             windows: crate::hosts::windows::WindowHosts::new(),
             open_doors: crate::panels::open_doors::Doors::new(), // pkg-panels-open
             gather: crate::hosts::gather::GatherHosts::new(),
@@ -1199,6 +1202,18 @@ impl Client {
             .map(|(g, at)| crate::hosts::scenes3::trees::tree_pixels(g, at))
             .unwrap_or_default();
         let _sets3 = self.scenes3.trees.step(&trees3);
+        // the towns' animals, at the Audio tab's Horse and Animal volumes
+        if let Some(g) = ground {
+            let store = &self.screens.store;
+            let (horse, animal) = (
+                crate::panels::enh::volume_of(store, "Prefs/horseVolume"),
+                crate::panels::enh::volume_of(store, "Prefs/animalVolume"),
+            );
+            let eye = self.cam.eye.map(f64::from);
+            let (amb, rng) = &mut self.animals;
+            let cues = amb.update(dt, eye, &mut || g.animal_sources(), rng, horse, animal);
+            self.audio.bus.post_all(cues);
+        }
         self.living_people = self.living.frame(dt, minute, eye, self.cam.yaw as f64, name);
         self.windows_step(wall_ms, overlay, &frame_intents);
         self.open_doors_step(&frame_intents); // pkg-panels-open
