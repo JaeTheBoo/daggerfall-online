@@ -209,6 +209,9 @@ impl MakerSel {
     }
 }
 
+/// What a decorator press the placement tool owns says online (CLIENT-DECIDES).
+pub const DECOR_TOOL_LINE: &str = "Placing pieces is not ready online yet.";
+
 /// festivalClient.js `_state`: every count `None` until an answer says it.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Festival {
@@ -311,6 +314,14 @@ impl AcctBook {
         let data = answer.get("data").unwrap_or(&Value::Null);
         match ask.route {
             "accountDecor.list" if ok => self.decor = Some(data.clone()),
+            // decorTool.js's acts: the room (and its rooms) read again, a refusal said
+            "accountDecor.remove" | "accountHomes.collectRent" | "accountHomes.withdrawRoom" => {
+                if !ok {
+                    let e = answer.get("error").and_then(Value::as_str).unwrap_or("server");
+                    self.said.push(crate::account::account_refusal_text(e).into());
+                }
+                self.decor_again();
+            }
             "accountHomes.rooms" if ok => self.rooms = Some(data.clone()),
             // realmSaves.js realmLineages: `Array.isArray(r.data?.lineages) ? r.data.lineages : []`
             "realmLineages" if ok => {
@@ -449,6 +460,10 @@ impl AcctBook {
             // itemMakerWindow.js's own presses: the tab, the piece, a row off. Enchant is the driver's realm act.
             ("itemmaker", v @ ("Tab" | "SelectItem" | "Deselect" | "Remove" | "Picker" | "Rename")) => {
                 self.maker.press(v, &ask.args);
+                return Some(UiRoute::Window);
+            }
+            ("decor", "Start" | "Act" | "Bar" | "Slot") => {
+                self.decor_press(ask);
                 return Some(UiRoute::Window);
             }
             ("captain", "setTree") => {
@@ -603,6 +618,55 @@ impl AcctBook {
             _ => vec![],
         };
         self.asks.extend(asks.into_iter().flatten());
+    }
+
+    /// decorPanel.js's presses as decorTool.js answers them online: a placed piece taken down (decorRemove), a room's
+    /// offer withdrawn (homeRent withdrawRoom) and its rent collected (collectRent), asked of the service.
+    // shortcut: Start, Place, Move, Duplicate, the turns, the bar and the hotbar sockets are decorTool.js's placement
+    // tool in the 3D room (beginPlace, grab; >150 lines), not ported: they say so. Rename, the switches, the station,
+    // the price steps, Offer and the painter are left too. Upgrade when the placement tool is ported.
+    fn decor_press(&mut self, ask: &dfo_intent::UiAsk) {
+        use crate::account_routes as r;
+        let word = |k: &str| ask.args.iter().find_map(|a| a.trim().strip_prefix(k)).map(str::trim).unwrap_or("");
+        let (mode, act) = (word("mode:"), word("act:"));
+        let row: Option<usize> = word("row:").parse().ok();
+        let Some((m, b)) = self.house.clone() else { return };
+        let ch = self.character.clone().map_or(Value::Null, Value::String);
+        let a = match (ask.verb.as_str(), mode, act) {
+            ("Act", "Room", "Remove") => {
+                let list = self.decor.as_ref().and_then(|d| d.get("pieces")).and_then(Value::as_array);
+                let Some(id) = list.and_then(|l| l.get(row?)).and_then(|p| p.get("id")).cloned() else { return };
+                r::account_decor_remove(&serde_json::json!({ "mapId": m, "buildingKey": b, "character": ch, "id": id }))
+            }
+            ("Act", "Rent", "Collect") => {
+                r::account_homes_collect_rent(&serde_json::json!({ "mapId": m, "buildingKey": b, "character": ch }))
+            }
+            ("Act", "Rent", "Withdraw") => {
+                let rooms = self.rooms.as_ref().and_then(|d| d.get("rooms")).and_then(Value::as_array);
+                let Some(room) = rooms.and_then(|l| l.get(row?)).and_then(|p| p.get("id")).cloned() else { return };
+                let body = serde_json::json!({ "mapId": m, "buildingKey": b, "character": ch, "room": room });
+                r::account_homes_withdraw_room(&body)
+            }
+            _ => {
+                self.said.push(DECOR_TOOL_LINE.into());
+                return;
+            }
+        };
+        if let Ok(a) = a {
+            self.asks.push(a);
+        }
+    }
+
+    /// The decor window's reads again (decorHost's `load`), once an act is answered.
+    fn decor_again(&mut self) {
+        use crate::account_routes as r;
+        let Some((m, b)) = self.house.clone() else { return };
+        let ch = self.character.clone().map_or(Value::Null, Value::String);
+        self.asks.extend(
+            [r::account_decor_list(&m, &b, &Value::Null, &Value::Null), r::account_homes_rooms(&m, &b, &ch)]
+                .into_iter()
+                .flatten(),
+        );
     }
 
     /// The window shown now, as the last [`AcctBook::shown`] named it. // pkg-panels-open
@@ -1735,5 +1799,37 @@ mod maker_tests {
         assert_eq!(m.enchant(&rec), Ok(json!({ "u": "a1", "e": [["CastWhenUsed", 3, 0]] })));
         m.press("Remove", &["true".into(), "0".into()]);
         assert!(m.picks.is_empty());
+    }
+}
+
+#[cfg(test)]
+mod decor_tests {
+    use super::*;
+    use serde_json::json;
+
+    fn act(args: &[&str]) -> dfo_intent::UiAsk {
+        dfo_intent::UiAsk {
+            screen: "decor".into(),
+            verb: "Act".into(),
+            args: args.iter().map(|a| a.to_string()).collect(),
+        }
+    }
+
+    #[test]
+    fn a_placed_piece_is_taken_down_and_the_placing_presses_say_so() {
+        let mut b = AcctBook { house: Some((json!(1_500_123), json!(77))), ..Default::default() };
+        b.decor = Some(json!({ "pieces": [{ "id": "p1" }] }));
+        b.rooms = Some(json!({ "rooms": [{ "id": 2 }] }));
+        b.press(&act(&["mode: Room", "row: 0", "act: Remove"]));
+        b.press(&act(&["mode: Rent", "row: 0", "act: Withdraw"]));
+        b.press(&act(&["mode: Rent", "row: 0", "act: Collect"]));
+        let asks = b.take_asks();
+        let routes: Vec<_> = asks.iter().map(|a| a.route).collect();
+        assert_eq!(routes, ["accountDecor.remove", "accountHomes.withdrawRoom", "accountHomes.collectRent"]);
+        assert_eq!(asks[0].body.as_ref().map(|b| b["id"].clone()), Some(json!("p1")));
+        b.press(&act(&["mode: Room", "row: 0", "act: Move"]));
+        assert_eq!(b.said, [DECOR_TOOL_LINE]);
+        b.heard(&asks[0], &json!({ "ok": true }), 0.0);
+        assert_eq!(b.take_asks().len(), 2);
     }
 }
