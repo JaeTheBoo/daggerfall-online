@@ -19,6 +19,7 @@ pub mod foe_feed;
 pub mod gate;
 pub mod gate_feed;
 pub mod gs;
+pub mod gs_feed;
 pub mod gs_hosts;
 pub mod haul_cards;
 pub mod hud_events;

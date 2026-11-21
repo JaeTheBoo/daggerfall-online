@@ -744,6 +744,12 @@ pub trait WorldSource {
     fn scene_rows(&mut self, _now_ms: f64) -> Option<Box<dyn std::any::Any>> {
         None
     }
+    /// The game server's word since the last call, drained once, past the room guard (a welcome or a frame of an old
+    /// room's session is dropped): dfo-net's `gs_feed::GsRows`, its events in order for `gs_hosts::GsHosts::route`, and
+    /// `GsRows::frames(host)` for a host that only shows them. None for a source that hears no game server.
+    fn gs_rows(&mut self) -> Option<Box<dyn std::any::Any>> {
+        None
+    }
 }
 
 #[cfg(test)]
