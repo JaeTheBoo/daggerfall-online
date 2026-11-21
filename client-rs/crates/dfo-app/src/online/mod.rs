@@ -12,6 +12,7 @@ pub mod prof;
 pub mod save;
 pub mod sheet;
 pub mod staff_link;
+pub mod steps;
 pub mod town;
 pub mod towns;
 
@@ -452,6 +453,9 @@ impl OnlineWorld {
             ..Default::default()
         };
         crate::panels::netfeed::fill(feed, &mut self.world, &rows);
+        feed.account_read = self.world.account_read().cloned();
+        // shortcut: the one relay session stands for both world.js reads (`online` and `socialLink()`)
+        feed.gate_lanes_ok = self.driver.relay.as_ref().is_some_and(|r| r.gate_lanes_ok());
         // the held town sheet: the town on the player's pixel and the body in it
         let title = self.window_rows().town.map(|t| t.name);
         let pose = self.world.view().pose;

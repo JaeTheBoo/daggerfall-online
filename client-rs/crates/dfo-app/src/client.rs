@@ -1349,6 +1349,7 @@ impl Client {
         // pkg-screens: the mounted widgets over the world and HUD, under the windows.
         if !front_up {
             if let Some(art) = self.screens.art.as_mut() {
+                self.mounted.load_art(gpu, &mut art.ui, self.arena2.as_deref());
                 let mut q = dfo_ui::Quads::new();
                 self.mounted.draw(&mut q, &art.fonts[3], Some(&art.boxes), f64::from(width), f64::from(height));
                 if !q.is_empty() {
@@ -2033,7 +2034,16 @@ impl Client {
             self.panel_key(code, down, repeat);
             return true;
         }
-        // pkg-screens: a mounted modal takes the key first.
+        // pkg-screens: a mounted modal takes the key first; the classic widgets (the U key's window) before it.
+        let widget = !repeat && {
+            let c = format!("{code:?}");
+            let acts = self.screens.bindings.actions(crate::input::Button::Key(code));
+            self.mounted.widget_key(&c, crate::screens::typed(&c, false), down, &acts, self.source.player())
+        };
+        if widget {
+            self.mounted.intents.drain(..).for_each(|i| self.input.push(i));
+            return true;
+        }
         let taken = (down && {
             let c = format!("{code:?}");
             self.mounted.key(&c, crate::screens::typed(&c, false))
@@ -2188,6 +2198,11 @@ impl Client {
     /// A press at window pixels, for the screen that is up. True when a screen took it.
     pub fn click(&mut self, x: f64, y: f64, right: bool) -> bool {
         // pkg-screens: a mounted modal takes the press first.
+        let font = self.screens.art.as_ref().map(|a| &a.fonts[3]);
+        if !right && font.is_some_and(|f| self.mounted.widget_click(x, y, f)) {
+            self.mounted.intents.drain(..).for_each(|i| self.input.push(i));
+            return true;
+        }
         if !right && self.mounted.click(x, y) {
             return true;
         }

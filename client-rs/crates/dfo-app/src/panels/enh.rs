@@ -309,27 +309,99 @@ enum Over {
 
 impl Over {
     fn timers() -> Over {
-        // shortcut: the event rows (`eventTimerRows`) are not on the wire; the window opens with no groups. PARTLY.
+        // the rows are read fresh each draw from the shared clock (timers_at)
         Over::Timers(dfo_ui_enhanced::play::timers::TimersData { showing: "all".into(), ..Default::default() })
     }
 
-    fn shop() -> Over {
-        use dfo_ui_enhanced::goods::shop::{shop_who_text, ShopData};
-        // shortcut: the Aurum balance and the wares (enhancedShop.js) are not on the wire; the window opens empty.
-        Over::Shop(Box::new(ShopData {
-            balance: None,
-            sections: Vec::new(),
-            section: 0,
-            carousel: Vec::new(),
-            slide: 0,
-            paused: false,
-            panels: Vec::new(),
-            deals: None,
-            say: None,
-            who: shop_who_text(None),
-            scroll: 0.0,
-        }))
+    /// src/ui/enhanced/enhancedShop.js over the account read ([`super::enh_shop`]).
+    fn shop(read: Option<&serde_json::Value>) -> Over {
+        Over::Shop(Box::new(super::enh_shop::shop_data(read, wall_ms())))
     }
+}
+
+/// The page's wall clock, ms.
+// shortcut: the wall clock stands for the relay's (`relayNow`); upgrade when the online feed hands its offset here.
+fn wall_ms() -> f64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64)
+}
+
+/// The page's zone at wall `ms`: minutes east of UTC (the JS's Date reads the page's own zone).
+#[cfg(unix)]
+fn local_offset_min(ms: f64) -> f64 {
+    let t = (ms / 1000.0) as libc::time_t;
+    // SAFETY: localtime_r writes only the `tm` handed to it; a zeroed tm is a valid value to overwrite.
+    let mut tm: libc::tm = unsafe { std::mem::zeroed() };
+    let ok = unsafe { !libc::localtime_r(&t, &mut tm).is_null() };
+    if ok {
+        tm.tm_gmtoff as f64 / 60.0
+    } else {
+        0.0
+    }
+}
+
+/// shortcut: off unix the local times are said in UTC; upgrade with the platform's zone call.
+#[cfg(not(unix))]
+fn local_offset_min(_ms: f64) -> f64 {
+    0.0
+}
+
+/// The schedule's doors the Timers window reads with no world source. shortcut: the kills' days, the boards' door and
+/// the ketch stations answer none and the provinces their fallback (as the event board's host); upgrade with
+/// src/scenes/world.js `timersSource` on the online feed.
+struct ClockOnly;
+
+impl dfo_events::board::timers::TimerHost for ClockOnly {
+    fn gate_fell_at(&self, _day: f64) -> Option<f64> {
+        None
+    }
+    fn serpent_fell_at(&self, _day: f64) -> Option<f64> {
+        None
+    }
+    fn board_door(&self) -> bool {
+        false
+    }
+    fn ketch_station_here(&self, _x: f64, _y: f64) -> Option<f64> {
+        None
+    }
+    fn province_name(&self, _lane: f64, fallback: Option<&str>) -> String {
+        fallback.unwrap_or_default().to_string()
+    }
+}
+
+/// The Timers window at `now` (src/ui/enhanced/enhancedTimers.js over src/systems/eventTimers.js `eventTimerRows`,
+/// `timerGroups`, `timerText`, `localWhenText`): the schedule's rows by group, the chip and the scroll kept.
+/// `fronts`: the provinces' turns stand (world.js timersSource: `!!gateOmen?.lanesOk()`).
+fn timers_at(
+    t: &dfo_ui_enhanced::play::timers::TimersData,
+    now: f64,
+    fronts: bool,
+) -> dfo_ui_enhanced::play::timers::TimersData {
+    use dfo_events::board::timers::{event_timer_rows, local_when_text, timer_groups, timer_text};
+    use dfo_ui_enhanced::play::timers::{TimerGroup, TimerRow, TimersData};
+    let rows = event_timer_rows(&serde_json::json!({ "now": now, "fronts": fronts }), &ClockOnly);
+    let groups = timer_groups(&rows)
+        .into_iter()
+        .map(|g| TimerGroup {
+            id: g.id.to_string(),
+            live: g.live,
+            rows: g
+                .rows
+                .into_iter()
+                .map(|r| TimerRow {
+                    count: timer_text(r.at - now),
+                    when: local_when_text(r.at, now, local_offset_min(r.at)),
+                    id: r.id,
+                    kind: r.kind,
+                    title: r.title,
+                    place: r.where_,
+                    detail: r.detail,
+                    live: r.live,
+                    door: r.door.map(str::to_string),
+                })
+                .collect(),
+        })
+        .collect();
+    TimersData { groups, showing: t.showing.clone(), scroll: t.scroll }
 }
 
 /// Which screen, and what of it this window keeps between frames.
@@ -437,7 +509,10 @@ impl EnhPanel {
             Kind::Menu(d) => {
                 let mut s = enhanced_menu::sheet(v, d).map(Hit::Menu);
                 match &self.over {
-                    Some(Over::Timers(t)) => s.extend(dfo_ui_enhanced::play::timers::sheet(v, t).map(Hit::Timers)),
+                    Some(Over::Timers(t)) => {
+                        let t = timers_at(t, wall_ms(), c.feed.gate_lanes_ok);
+                        s.extend(dfo_ui_enhanced::play::timers::sheet(v, &t).map(Hit::Timers))
+                    }
                     Some(Over::Shop(x)) => s.extend(dfo_ui_enhanced::goods::shop::sheet(v, x).map(Hit::Store)),
                     None => {}
                 }
@@ -509,7 +584,7 @@ impl EnhPanel {
             (Kind::Menu(d), Hit::Menu(r)) => {
                 match r {
                     MenuRequest::OpenTimers => self.over = Some(Over::timers()),
-                    MenuRequest::OpenShop => self.over = Some(Over::shop()),
+                    MenuRequest::OpenShop => self.over = Some(Over::shop(c.feed.account_read.as_ref())),
                     _ => {}
                 }
                 menu_act(d, r, c.dress.skin, c.store).unwrap_or_else(|r| Out::Send(self.ask(&r)))

@@ -15,6 +15,7 @@ pub mod controls_pop;
 pub mod desk;
 pub mod dial;
 pub mod enh;
+pub mod enh_shop;
 pub mod feed;
 pub mod grimoire;
 pub mod heldmap;
