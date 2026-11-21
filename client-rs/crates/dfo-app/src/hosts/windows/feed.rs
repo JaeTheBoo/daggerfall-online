@@ -139,6 +139,11 @@ pub trait WindowRows {
     fn online(&self) -> bool {
         false
     }
+    /// The boot's place in the sign-in line (src/scenes/realmHomeHost.js `onLine`): None out of it, 0 in it with no
+    /// place told.
+    fn sign_in_line(&self) -> Option<i64> {
+        None
+    }
 }
 
 /// A Roll tracker word (src/scenes/rollNoticeHost.js rollNoticeDoors' four hooks).

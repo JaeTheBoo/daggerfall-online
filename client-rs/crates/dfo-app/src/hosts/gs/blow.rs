@@ -5,6 +5,7 @@
 
 use std::collections::VecDeque;
 
+use dfo_combat::terms::{Presses, TechniqueBlow};
 use dfo_sysa::gs_words::GS_BLOW_REFUSED_TEXT;
 use dfo_wire::gs::down::Down;
 use serde_json::{json, Value};
@@ -49,6 +50,16 @@ struct Swing {
     key: String,
     q: Option<u32>,
     at: f64,
+    hand: SwingHand,
+}
+
+/// What the swing struck with, for its terms (src/net/gsSwingTerms.js `gsSwingTerms(weapon, way)`): the machine's way
+/// at the hit, the technique's blow (its id and its press's key) and whether the off hand of a pair struck.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct SwingHand {
+    pub way: Option<String>,
+    pub technique: Option<(String, u64)>,
+    pub off_strike: bool,
 }
 
 /// The swings and shots waiting on their verdicts.
@@ -58,6 +69,7 @@ pub struct Blows {
     shots: VecDeque<u32>,
     numbered: u32,
     refusals: u32,
+    presses: Presses,
 }
 
 // shortcut: the swing and the shot are the fight host's (hostCombat.js, combat2's); keep/send/shot wait for its
@@ -71,9 +83,9 @@ impl Blows {
     }
 
     /// `keepServedSwing`: one swing reached foe `key`, a foe the server rolls; kept until its verdict comes.
-    pub fn keep(&mut self, key: String, now: f64) {
+    pub fn keep(&mut self, key: String, now: f64, hand: SwingHand) {
         self.forget(now);
-        self.swings.push_back(Swing { key, q: None, at: now });
+        self.swings.push_back(Swing { key, q: None, at: now, hand });
     }
 
     /// `sendServedSwing`: the `hit` frame `hit` as it goes up, carrying the number of the oldest swing that waits
@@ -83,7 +95,14 @@ impl Blows {
         let key = wire_key(i, hit.get("xs").and_then(Value::as_u64) == Some(1));
         let Some(at) = self.swings.iter().position(|s| s.q.is_none() && s.key == key) else { return went(&hit) };
         let q = self.numbered % SERVED_SWING_NUMBERS + 1;
-        // shortcut: the swing's hand and terms (gsWire.js hitHand, gsSwingTerms.js) are the swing's, not kept here
+        // seam: a melee blow also names the blade in the hand (src/net/gsWire.js hitHand), which the logic thread
+        // ports; merge its fields here, before the terms, once it lands.
+        let h = &self.swings[at].hand;
+        let blow = h.technique.as_ref().map(|(id, press)| TechniqueBlow { id: Some(id.as_str()), press: *press });
+        let terms = self.presses.swing_terms(h.way.as_deref(), blow.as_ref(), h.off_strike).to_value();
+        if let (Some(hit), Value::Object(terms)) = (hit.as_object_mut(), terms) {
+            hit.extend(terms);
+        }
         hit["q"] = json!(q);
         if !went(&hit) {
             return false;
@@ -133,17 +152,24 @@ mod tests {
     fn a_numbered_swing_plays_its_verdict_and_a_run_of_refusals_says_once() {
         let mut b = Blows::default();
         let mut sent = Vec::new();
-        b.keep(wire_key(5, true), 0.0);
+        let hand =
+            SwingHand { way: Some("StrikeDown".into()), technique: Some(("cleave".into(), 7)), off_strike: true };
+        b.keep(wire_key(5, true), 0.0, hand);
         assert!(b.send(json!({ "t": "hit", "i": 5, "xs": 1 }), &mut |f| {
             sent.push(f.clone());
             true
         }));
         assert_eq!(sent[0]["q"], 1);
+        // a technique's blow is its lead hand's: no off hand, and its press numbered once
+        assert_eq!(
+            (&sent[0]["sw"], &sent[0]["tc"], &sent[0]["tu"], sent[0].get("oh")),
+            (&json!(2), &json!("cleave"), &json!(1), None)
+        );
         let v = b.verdict(&json!({ "t": "blow", "i": 5, "xs": 1, "d": 8, "q": 1, "pz": 1 }), 10.0);
         assert!(matches!(v, Some(Verdict::Played(Played { d, dose_spent: true, .. })) if d == 8.0));
         assert_eq!(b.verdict(&json!({ "t": "blow", "i": 5, "xs": 1, "d": 8, "q": 1 }), 10.0), None, "once");
         for q in [2, 3] {
-            b.keep(wire_key(5, true), 20.0);
+            b.keep(wire_key(5, true), 20.0, SwingHand::default());
             b.send(json!({ "t": "hit", "i": 5, "xs": 1 }), &mut |_| true);
             let v = b.verdict(&json!({ "t": "blow", "i": 5, "xs": 1, "d": 0, "q": q, "no": 1 }), 20.0);
             assert_eq!(v, Some(if q == 2 { Verdict::Said(GS_BLOW_REFUSED_TEXT) } else { Verdict::Quiet }));
@@ -156,8 +182,15 @@ mod tests {
         b.shot(7);
         assert!(b.verdict(&json!({ "t": "blow", "i": 2, "d": 3, "sh": 7 }), 0.0).is_some());
         assert!(b.verdict(&json!({ "t": "blow", "i": 2, "d": 3, "sh": 8 }), 0.0).is_none());
-        b.keep(wire_key(2, false), 0.0);
+        b.keep(wire_key(2, false), 0.0, SwingHand { off_strike: true, ..SwingHand::default() });
+        let mut sent = Value::Null;
+        b.send(json!({ "t": "hit", "i": 2 }), &mut |f| {
+            sent = f.clone();
+            true
+        });
+        assert_eq!(sent, json!({ "t": "hit", "i": 2, "oh": 1, "q": 1 }));
+        b.keep(wire_key(2, false), 0.0, SwingHand::default());
         b.send(json!({ "t": "hit", "i": 2 }), &mut |_| true);
-        assert!(b.verdict(&json!({ "t": "blow", "i": 2, "d": 3, "q": 1 }), SERVED_SWING_KEPT_MS).is_none());
+        assert!(b.verdict(&json!({ "t": "blow", "i": 2, "d": 3, "q": 2 }), SERVED_SWING_KEPT_MS).is_none());
     }
 }

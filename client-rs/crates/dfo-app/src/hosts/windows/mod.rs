@@ -79,6 +79,8 @@ pub struct WinOut {
     pub opens: Vec<PanelId>,
     /// Keyed boxes to stand (the town's talk overlay).
     pub boxes: Vec<HostBox>,
+    /// The lockpick window's door, fed before [`PanelId::Lockpick`] opens.
+    pub lock: Option<Box<crate::panels::desk::LockDoor>>,
 }
 
 impl WinOut {
@@ -87,6 +89,7 @@ impl WinOut {
         self.intents.append(&mut o.intents);
         self.opens.append(&mut o.opens);
         self.boxes.append(&mut o.boxes);
+        self.lock = o.lock.or(self.lock.take());
     }
 }
 
@@ -150,7 +153,8 @@ impl WindowHosts {
     }
 
     /// One frame: the hosts that watch every frame (the standing's look, the door token, the town panel, the mentor,
-    /// the warden, the homes' boot), then the windows' presses of this frame routed to the host that answers them.
+    /// the warden, the homes' boot, the realm's holds and home line, the portal stone's answers), then the windows'
+    /// presses of this frame routed to the host that answers them.
     pub fn step(&mut self, f: &WinFrame, rows: &dyn WindowRows, intents: &[Intent]) -> &WinOut {
         let mut out = WinOut::default();
         out.take(self.standing.frame(f, rows));
@@ -161,6 +165,8 @@ impl WindowHosts {
         out.take(self.homes_boot.frame(rows));
         out.take(self.realm_hold.frame(rows));
         out.take(self.roll.frame(rows));
+        out.take(self.realm_home.line(rows.sign_in_line()));
+        out.take(self.portal_stone.frame(rows));
         for i in intents {
             if let Intent::Ui(a) = i {
                 out.take(self.press(a, f, rows));

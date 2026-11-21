@@ -481,6 +481,10 @@ impl Client {
         };
         let mut host_out = self.hosts.step(&hf);
         self.dungeon.served = self.doors.server_holds_foes_here();
+        let pool = &mut self.combat.gs.game.pool;
+        pool.step(&self.world.scene.foes, &self.source.view().mobiles);
+        self.dungeon.lying = pool.lying();
+        self.audio.bus.post_all(pool.cues.drain(..));
         self.dungeon.step(&hf, self.cam.yaw as f64, &mut host_out);
         self.audio.bus.post_all(host_out.cues);
         host_out.intents.into_iter().for_each(|i| self.input.push(i));
@@ -507,8 +511,10 @@ impl Client {
         }
         combat.intents.iter().cloned().for_each(|i| self.input.push(i));
         self.audio.bus.post_all(combat.cues.iter().cloned());
+        self.gs.bodies.self_id.clone_from(&self.combat.feed.gs.self_id);
         let gs_hosts = &mut self.combat.gs;
-        let gs = self.gs.step(self.clock_ms, &gs_hosts.told.events, gs_hosts.hosts.loot.lane(), &mut self.dungeon);
+        let lane = gs_hosts.hosts.loot.lane_mut();
+        let gs = self.gs.step(self.clock_ms, &gs_hosts.told.events, lane, &mut self.dungeon, &mut gs_hosts.game.pool);
         if let Some(session) = gs_hosts.session.as_mut() {
             gs.up.iter().for_each(|f| _ = session.send_frame(f));
         }
@@ -788,8 +794,6 @@ impl Client {
     }
 
     /// The window hosts' frame: their lines to the HUD, their requests to the world, their windows opened.
-    // shortcut: a host's keyed box (WinOut::boxes) has no public door to stand over the world (screens.rs keeps its
-    // Choice window for the talk); the boxes wait in `windows.last` until one stands.
     fn windows_step(&mut self, wall_ms: f64, covered: bool, intents: &[dfo_intent::Intent]) {
         let rows = crate::hosts::windows::feed::NoRows;
         let (view, player) = (self.source.view(), self.source.player());
@@ -799,6 +803,12 @@ impl Client {
             out.says.iter().for_each(|t| h.text.say(t));
         }
         out.intents.into_iter().for_each(|i| self.input.push(i));
+        if let Some(b) = out.boxes.last() {
+            self.screens.stand_box(b);
+        }
+        if out.lock.is_some() {
+            self.panels.feed.lock = out.lock.map(|l| *l);
+        }
         let skin = self.skin();
         for id in out.opens {
             if !self.panels.is_open() {
