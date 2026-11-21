@@ -584,6 +584,30 @@ impl Client {
         if let Some(h) = &mut self.hud {
             gs.lines.iter().for_each(|l| h.text.say(l));
         }
+        // gsout: the verdicts played (the hits' sounds; the harm as the pain cry's hurt, read next frame), the pieces
+        // handed to the pack as the pickup band's cards, and the server's call of this player's death as health at none
+        let (died, given) = (gs.died, gs.given.clone());
+        let (cues, harm) = self.gs.played();
+        self.audio.bus.post_all(cues);
+        self.combat.feed.fight.hurt = harm;
+        self.combat.feed.fight.max_health = self.source.view().hud.health.1.into();
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            let moved: Vec<_> = given
+                .into_iter()
+                .filter_map(|(v, n)| match v {
+                    serde_json::Value::Object(m) => Some((dfo_items::Item(m), n)),
+                    _ => None,
+                })
+                .collect();
+            if !moved.is_empty() {
+                o.world.heard_take(&dfo_loot::rarity::Ladder::new(crate::itemart::rules()), &moved);
+            }
+            if died {
+                let v = dfo_net::gs_hosts::vitals::Vitals { health: 0.0, ..self.combat.gs.vitals() };
+                self.combat.gs.set_vitals(v);
+                o.world.heard_vitals(&v);
+            }
+        }
         self.combat.staff.keep_dismissed(&mut self.screens.store);
         // hosts3-dungeon2: the vitals pump and its held report (gsShadowHost.js pump), and a cut's pools shown
         let gs_mode = self.combat.feed.gs.mode.unwrap_or(dfo_net::gs_hosts::Mode::Other);
