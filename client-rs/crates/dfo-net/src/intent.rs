@@ -90,6 +90,9 @@ pub struct NetWorld {
     /// `prof.character` and `prof.account`, hands it the stood pixels and dungeon, sends `prof.take_asks(now)` and hands
     /// each answer to `prof.heard`.
     pub prof: crate::prof_ground::ProfGround,
+    // pkg-winrows-netrows
+    /// The window hosts' relay words no other book keeps ([`crate::win_feed`]).
+    pub win: crate::win_feed::WinFeed,
 }
 
 fn axis(plus: bool, minus: bool) -> f64 {
@@ -546,6 +549,8 @@ impl NetWorld {
     pub fn heard_relay(&mut self, ev: &relay::Event) {
         if let relay::Event::Feature { on, args } = ev {
             self.heard_place(on, args);
+            // pkg-winrows-netrows
+            self.win.heard(on, args);
         }
         match ev {
             relay::Event::Chat(line) => {

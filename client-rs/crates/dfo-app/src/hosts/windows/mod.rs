@@ -35,6 +35,8 @@ pub mod homes_boot;
 pub mod lockpick;
 pub mod market_pieces;
 pub mod mentor;
+// pkg-winrows-netrows
+pub mod net_rows;
 pub mod order_house;
 pub mod portal_book;
 #[allow(dead_code)]
