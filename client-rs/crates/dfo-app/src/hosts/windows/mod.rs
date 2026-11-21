@@ -31,6 +31,8 @@ pub mod foe_traits;
 pub mod harbour;
 pub mod homes_boot;
 pub mod lockpick;
+// pkg-winrows-legacy
+pub mod legacy;
 pub mod market_pieces;
 pub mod mentor;
 // pkg-winrows-netrows
@@ -190,6 +192,8 @@ pub struct WindowHosts {
     // pkg-winrows-step
     /// The town the economy last witnessed (its map id), so a town walked into is witnessed once per entry.
     pub econ_witnessed: Option<f64>,
+    // pkg-winrows-legacy
+    pub legacy: legacy::LegacyHost,
 }
 
 impl WindowHosts {
@@ -219,6 +223,8 @@ impl WindowHosts {
         out.take(self.step_events(rows));
         // pkg-winrows-callers
         out.take(self.lockpick.frame(f.now_ms));
+        // pkg-winrows-legacy
+        out.take(self.legacy.frame(rows));
         for i in intents {
             if let Intent::Ui(a) = i {
                 out.take(self.press(a, f, rows));
@@ -295,6 +301,8 @@ impl WindowHosts {
                 self.harbour.near((num(0) as i32, num(1) as i32), &|x, y| rows.port_towns(x, y));
                 WinOut::default()
             }
+            // pkg-winrows-legacy
+            (legacy::SUCCESSION, v @ ("Choose" | "End")) => self.legacy.press(v, arg(0)),
             _ => WinOut::default(),
         }
     }
@@ -425,6 +433,8 @@ impl WindowHosts {
             zone_halls::UNPORTED,
             harbour::UNPORTED,
             csa_map::UNPORTED,
+            // pkg-winrows-legacy
+            legacy::UNPORTED,
         ]
         .into_iter()
         .flatten()
