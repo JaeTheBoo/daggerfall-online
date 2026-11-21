@@ -677,6 +677,13 @@ impl Client {
             if !moved.is_empty() {
                 o.world.heard_take(&dfo_loot::rarity::Ladder::new(crate::itemart::rules()), &moved);
             }
+            // pkg-dungeon: a foe's blow the server rolled lands on this player's health (gsFoesHost.js servedRoll:
+            // foeDamageScaled, then the dungeon's servedFoeBlow), so the reported count falls with the server's
+            if harm > 0.0 && !died {
+                let v = crate::hosts::gs::harmed(self.combat.gs.vitals(), harm);
+                self.combat.gs.set_vitals(v);
+                o.world.heard_vitals(&v);
+            }
             if died {
                 let v = dfo_net::gs_hosts::vitals::Vitals { health: 0.0, ..self.combat.gs.vitals() };
                 self.combat.gs.set_vitals(v);
