@@ -600,9 +600,16 @@ mod tests {
         let recs = recording();
         let save = json!({"v": 1, "position": {"mapPixel": {"x": 1592, "y": -424}},
             "stats": {"strength": 50, "intelligence": 50, "willpower": 50, "agility": 50, "endurance": 50,
-                "personality": 50, "speed": 60, "luck": 50}, "skills": vec![20; 35]});
+                "personality": 50, "speed": 60, "luck": 50}, "skills": vec![20; 35],
+            "health": 40, "maxHealth": 50, "magicka": 10, "maxMagicka": 20, "fatigue": 3000});
         let mut run = picked(&recs, save);
         assert_eq!(run.front.lock().stage, Stage::Playing);
+        let hud = run.w.view().hud;
+        assert_eq!(
+            (hud.health, hud.magicka, hud.fatigue),
+            ((40.0, 50.0), (10.0, 20.0), (3000.0, 6400.0)),
+            "the save's pools"
+        );
         let room =
             save::SavePlace::of(&json!({"position": {"mapPixel": {"x": 1592, "y": -424}}}), None).unwrap().room();
         let l = entered(&mut run, &recs, &a, &room);

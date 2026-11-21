@@ -461,6 +461,16 @@ impl Driver {
         let me: Character = serde_json::from_value(save.clone()).unwrap_or_default();
         self.stats = motor_stats(&me);
         self.book = book_of(save, &std_spells());
+        // the shown pools, and so the seat's `vit`, start from the save's entity as the JS page's do; the server's
+        // vitals replace them as they come
+        world.heard_vitals(&dfo_net::gs_hosts::vitals::Vitals {
+            health: me.health.num(),
+            max_health: dfo_sheet::vitals::max_health(&me),
+            magicka: me.magicka.num(),
+            max_magicka: dfo_sheet::vitals::max_magicka(&me),
+            fatigue: me.fatigue.num(),
+            max_fatigue: dfo_sheet::stats::max_fatigue(&me),
+        });
         // shortcut: the sheet shows the name, race and book only; the rest of the save's sheet is not read yet
         world.set_player(Some(dfo_intent::Player {
             name: row.as_ref().map_or_else(String::new, |r| r.name.clone()),
