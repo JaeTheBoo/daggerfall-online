@@ -1364,6 +1364,7 @@ dependencies = [
  "dfo-tail",
  "dfo-terrain",
  "dfo-travel",
+ "dfo-wire",
  "serde_json",
 ]
 

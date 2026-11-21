@@ -28,6 +28,8 @@ dfo-sysb = { path = "../dfo-sysb" }
 dfo-rulesc = { path = "../dfo-rulesc" }
 dfo-rulese = { path = "../dfo-rulese" }
 dfo-travel = { path = "../dfo-travel" }
+# the told frames' words (gsWire.js gsToldWhy, GS_TOLD_WHY) and the ally frame
+dfo-wire = { path = "../dfo-wire" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]

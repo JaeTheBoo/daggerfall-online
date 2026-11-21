@@ -1,4 +1,4 @@
-// The countryside roll, the capitals' pixels, own foes' loot and the companion's told cast (crates/dfo-rulesy): runs each conformance/dfo-rulesy/<part>.mjs
+// The countryside roll, the capitals' pixels, own foes' loot and the told damage (crates/dfo-rulesy): runs each conformance/dfo-rulesy/<part>.mjs
 // in its own Node process (the JS keeps module state); each writes fixtures/dfo-rulesy/<part>.json as [name, args, answer].
 import { readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
