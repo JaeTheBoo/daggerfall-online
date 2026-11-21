@@ -56,6 +56,8 @@ pub struct Client {
     room_ident: Option<(Option<Place>, Option<serde_json::Value>)>,
     // pkg-dungeon: the town's row for the safe streets (pvpGuardsHost's settledAt), read once a place
     street_zone: Option<(Option<Place>, Option<crate::hosts::combat::pvp::Street>)>,
+    /// The gathering list's row picked by its number key, or let go by Escape (usize::MAX), for the next frame.
+    gather_pick: Option<usize>,
     // pkg-dungeon end
     // pkg-screens
     pub mounted: crate::screens::mounted::Mounted,
@@ -229,6 +231,7 @@ impl Client {
             // pkg-dungeon
             room_ident: None,
             street_zone: None,
+            gather_pick: None,
             // pkg-dungeon end
             // pkg-screens
             mounted: crate::screens::mounted::Mounted::new(),
@@ -2937,8 +2940,9 @@ impl Client {
         let (eye, fwd) = (self.cam.eye.map(f64::from), self.cam.forward().map(f64::from));
         let f = professions::frame_of(dt, (self.clock_ms, wall_ms), eye, fwd, eye, !covered);
         // ptrades: E kept down holds the act (the steady hand, the net's wind, the knife's trace)
-        let input = professions::input_of(intents, self.input.action_down(&self.screens.bindings, "Interact"));
-        // online, the profession book the service answered, the streamed ground's nodes and the harvests' answers
+        let mut input = professions::input_of(intents, self.input.action_down(&self.screens.bindings, "Interact"));
+        input.pick = self.gather_pick.take(); // pkg-dungeon
+                                              // online, the profession book the service answered, the streamed ground's nodes and the harvests' answers
         let here = self.source.view().place.as_ref().and_then(Place::pixel);
         let mode = match self.source.view().place {
             Some(Place::Dungeon { .. }) => "dungeon",
@@ -3022,7 +3026,17 @@ impl Client {
         };
         self.panels.feed.prof_toasts.extend(out.toasts);
         self.panels.feed.prof_banner = out.banner.or(self.panels.feed.prof_banner.take());
-        self.panels.layers.prof.prompt = out.prompt;
+        // pkg-dungeon: an open list stands as the prompt, its rows by number
+        let menu = (!out.menu.is_empty()).then(|| out.menu.join("   "));
+        self.panels.layers.prof.prompt = match menu {
+            Some(rest) => Some(dfo_ui_systems::professions::hud::Prompt {
+                key: "1-9".into(),
+                verb: "Choose".into(),
+                rest,
+                alt: "Esc to close".into(),
+            }),
+            None => out.prompt,
+        };
         self.panels.layers.prof.chip = out.chip.unwrap_or_default();
         if !out.cards.is_empty() {
             self.panels.layers.pickups.push(out.cards.into_iter().map(|c| c.entry).collect(), self.clock_ms);
@@ -3376,6 +3390,20 @@ impl Client {
         if down && self.staff3.poi.on {
             self.panel_key(code, down, repeat);
             return true;
+        }
+        // pkg-dungeon: an open gathering list takes its number keys and Escape (gatherHost.js deps.choose)
+        if down && !repeat && self.gather.gather.menu_open() {
+            use winit::keyboard::KeyCode as K;
+            let digits =
+                [K::Digit1, K::Digit2, K::Digit3, K::Digit4, K::Digit5, K::Digit6, K::Digit7, K::Digit8, K::Digit9];
+            if let Some(i) = digits.iter().position(|d| *d == code) {
+                self.gather_pick = Some(i);
+                return true;
+            }
+            if code == K::Escape {
+                self.gather_pick = Some(usize::MAX);
+                return true;
+            }
         }
         // pkg-screens: a mounted modal takes the key first; the classic widgets (the U key's window) before it.
         let widget = !repeat && {

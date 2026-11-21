@@ -45,7 +45,7 @@ pub const BAG_OVER_WEIGHT: &str =
 pub const SPEC_LINE: &str = "You can now choose a specialization on the Professions page (pause menu > Stats).";
 
 pub const UNPORTED: &[(&str, &str)] = &[
-    ("gather", "src/scenes/gatherHost.js:createGatherHost deps.choose / deps.lit (no list window or plaque menu: the first pressable row is pressed)"),
+    ("gather", "src/scenes/gatherHost.js:createGatherHost deps.lit (no plaque lights a row over the node)"),
     ("gather", "src/systems/questlines/qlActs.js:setActSink (GatherHost.acts hears the acts; no client quest machine is its sink yet)"),
 ];
 
@@ -359,6 +359,8 @@ pub struct GatherHost {
     marks: dfo_rulesp::marks_lines::MarksState,
     /// The Motherlodes as the strikes' answers told them (motherlodeBook.js heard / refused).
     pub lodes: mine::Lodes,
+    /// The list open over a node (`deps.choose`): its key, the rows offered (ids) and their words.
+    menu: Option<(String, Vec<String>, Vec<String>)>,
 }
 
 impl Default for GatherHost {
@@ -379,6 +381,7 @@ impl Default for GatherHost {
             acts_started: 0,
             marks: dfo_rulesp::marks_lines::MarksState { balance: Value::Null, open: Value::Null, today: Value::Null },
             lodes: mine::Lodes::default(),
+            menu: None,
         }
     }
 }
@@ -432,34 +435,20 @@ impl GatherHost {
     pub fn press(&mut self, rows: &dyn GatherRows, out: &mut GatherOut) -> bool {
         let target = self.target.clone().filter(|_| rows.open());
         let plans = target.as_ref().map(|(t, pitch)| rows_for(t, rows, Some(*pitch))).unwrap_or_default();
-        let list: Vec<Row> = plans
-            .iter()
-            .map(|p| {
-                let words = PlanWords {
-                    ready: p.ready,
-                    rest: Some(&p.rest),
-                    verb: &p.verb,
-                    needs_rank: p.needs_rank,
-                    profession_name: profession_name(p.profession),
-                };
-                let need =
-                    if p.loot { String::new() } else { need_line(Some(&words), || rows.rank(p.profession) as i64) };
-                Row {
-                    id: p.id.into(),
-                    verb: p.verb.clone(),
-                    rest: Some(p.rest.clone()),
-                    ready: p.ready,
-                    open: false,
-                    loot: p.loot,
-                    need,
-                }
-            })
-            .collect();
-        // shortcut: no plaque lights a row and no list window stands (`deps.choose` answers false), so several ready
-        // rows press the first; the net's cast is pressed here (no activation hands it back), so it never passes on.
+        let list = row_list(&plans, rows);
+        // the net's cast is pressed here (no activation hands it back), so it never passes on
         let ask =
             PressAsk { acting: self.live.is_some(), click: false, can: target.is_some(), yields: false, lit: None };
-        let o = gather_press::press(&ask, &list, &mut |_| false);
+        // deps.choose: two or more ready rows open as a list, each picked by its number
+        let mut labels = Vec::new();
+        let o = gather_press::press(&ask, &list, &mut |l| {
+            labels = l.to_vec();
+            true
+        });
+        if let (Some(ids), Some((t, _))) = (o.offered.clone(), target.as_ref()) {
+            self.menu = Some((t.key.clone(), ids, labels));
+            return true;
+        }
         if let (Some(Pressed::Start { id, .. }), Some((t, _))) = (&o.pressed, target) {
             if let Some(p) = plans.iter().find(|p| p.id == id) {
                 self.start(t, p, rows, out);
@@ -472,6 +461,50 @@ impl GatherHost {
         o.took
     }
 
+    /// The open list's pick (gather_press `pick`): the row read again for the node, its act started.
+    fn pick(&mut self, i: usize, rows: &dyn GatherRows, out: &mut GatherOut) {
+        let Some((key, ids, _)) = self.menu.take() else { return };
+        let Some((t, pitch)) = self.target.clone().filter(|(t, _)| t.key == key) else { return };
+        let plans = rows_for(&t, rows, Some(pitch));
+        let mut passed = String::new();
+        let picked = gather_press::pick(&ids, i, &row_list(&plans, rows), &mut passed);
+        if let Some(Pressed::Start { id, .. }) = picked {
+            if let Some(p) = plans.iter().find(|p| p.id == id) {
+                self.start(t, p, rows, out);
+            }
+        } else if !passed.is_empty() {
+            out.toast(&passed, false);
+        }
+    }
+}
+
+/// The node's plans as the press reads its rows.
+fn row_list(plans: &[Plan], rows: &dyn GatherRows) -> Vec<Row> {
+    plans
+        .iter()
+        .map(|p| {
+            let words = PlanWords {
+                ready: p.ready,
+                rest: Some(&p.rest),
+                verb: &p.verb,
+                needs_rank: p.needs_rank,
+                profession_name: profession_name(p.profession),
+            };
+            let need = if p.loot { String::new() } else { need_line(Some(&words), || rows.rank(p.profession) as i64) };
+            Row {
+                id: p.id.into(),
+                verb: p.verb.clone(),
+                rest: Some(p.rest.clone()),
+                ready: p.ready,
+                open: false,
+                loot: p.loot,
+                need,
+            }
+        })
+        .collect()
+}
+
+impl GatherHost {
     /// `finish`: the act's report asked of the service as a harvest; its answer is said when it comes.
     fn finish(&mut self, l: Live, out: &mut GatherOut, rows: &dyn GatherRows, now_ms: f64) {
         let Some(report) = l.started.act.report() else { return };
@@ -762,10 +795,27 @@ impl GatherHost {
                 })
             };
         }
-        if input.press {
+        // the list goes with its node, or when let go; while open, E is its own
+        if self.menu.as_ref().is_some_and(|(k, ..)| self.target.as_ref().is_none_or(|(t, _)| t.key != *k)) {
+            self.menu = None;
+        }
+        match input.pick {
+            Some(usize::MAX) => self.menu = None,
+            Some(i) if self.menu.is_some() => self.pick(i, rows, &mut out),
+            _ => {}
+        }
+        if let Some((_, _, labels)) = &self.menu {
+            out.menu = labels.iter().enumerate().map(|(i, l)| format!("{} {l}", i + 1)).collect();
+            out.took = input.press;
+        } else if input.press {
             out.took = self.press(rows, &mut out);
         }
         out
+    }
+
+    /// The node's rows stand open as a list.
+    pub fn menu_open(&self) -> bool {
+        self.menu.is_some()
     }
 }
 
@@ -794,6 +844,37 @@ mod tests {
         fn harvested(&self) -> Vec<Harvested> {
             self.said.take()
         }
+    }
+
+    #[test]
+    fn two_ready_rows_open_as_a_list_and_a_number_picks_one() {
+        struct Both(Rows);
+        impl GatherRows for Both {
+            fn open(&self) -> bool {
+                true
+            }
+            fn nodes(&self) -> Vec<Node> {
+                self.0.nodes()
+            }
+            fn tool(&self, _t: i64) -> bool {
+                true
+            }
+        }
+        let mut n = patch(1.0);
+        n.at = [0.0, 0.0, 2.0];
+        let rows = Both(Rows { node: n, said: RefCell::new(Vec::new()) });
+        let mut h = GatherHost::default();
+        let f = GatherFrame { dt: 0.05, eye: [0.0, 0.3, 0.0], fwd: [0.0, 0.0, 1.0], live: true, ..Default::default() };
+        let out = h.frame(&f, &rows, &GatherInput { press: true, ..Default::default() });
+        assert!(out.took && h.menu_open() && !h.acting(), "the list opens, no act yet");
+        let out = h.frame(&f, &rows, &GatherInput::default());
+        assert_eq!(out.menu.len(), 2, "{:?}", out.menu);
+        assert!(out.menu[0].starts_with("1 "));
+        h.frame(&f, &rows, &GatherInput { pick: Some(usize::MAX), ..Default::default() });
+        assert!(!h.menu_open(), "Escape lets it go");
+        h.frame(&f, &rows, &GatherInput { press: true, ..Default::default() });
+        h.frame(&f, &rows, &GatherInput { pick: Some(1), ..Default::default() });
+        assert!(h.acting() && !h.menu_open(), "the second row's act plays");
     }
 
     #[test]

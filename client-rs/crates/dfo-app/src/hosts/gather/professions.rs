@@ -32,7 +32,7 @@ pub fn frame_of(dt: f64, clocks: (f64, f64), eye: [f64; 3], fwd: [f64; 3], feet:
 /// knife's trace), a strike (the swing's or the activation's press).
 pub fn input_of(intents: &[Intent], held: bool) -> GatherInput {
     let has = |i: &Intent| intents.iter().any(|x| x == i);
-    GatherInput { held, attack: has(&Intent::Attack), choice: false, press: has(&Intent::Interact) }
+    GatherInput { held, attack: has(&Intent::Attack), choice: false, press: has(&Intent::Interact), pick: None }
 }
 
 /// A put-in's answer (`deposit`'s line): "3 Iron Ore put in the Stores."

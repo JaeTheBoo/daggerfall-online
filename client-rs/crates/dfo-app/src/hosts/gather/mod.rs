@@ -50,6 +50,8 @@ pub struct GatherInput {
     pub attack: bool,
     pub choice: bool,
     pub press: bool,
+    /// A row of the open list picked (its 0-based place), or the list let go (`Some(usize::MAX)`).
+    pub pick: Option<usize>,
 }
 
 /// What the gathering hosts hand the client this frame.
@@ -78,6 +80,8 @@ pub struct GatherOut {
     /// The tool a completed act wore by one (foragingInstall.js `wearForagingTool`), by template: the client wears it
     /// on the save it checkpoints.
     pub wore: Option<i64>,
+    /// The node's rows as an open list (`deps.choose`): each row's words, picked by its number.
+    pub menu: Vec<String>,
 }
 
 impl GatherOut {
