@@ -53,7 +53,7 @@ fn group(n: f64) -> String {
 }
 
 /// `TIER_RARITY`: a material's tier as the cards colour it.
-// shortcut: the loot's tiers are taken as on (lootRarity.js lootRarityOn); read the player's setting once a row carries it.
+// The setting's off clears it where the cards are made (gather.rs over GatherRows::rarity_on).
 fn tier_rarity(tier: Option<f64>) -> Option<Rarity> {
     match tier? as i64 {
         3 => Some(Rarity::Magic),

@@ -3104,14 +3104,17 @@ impl Client {
                     nodes,
                     pack: o.driver.pack.clone(),
                     harvested: std::mem::take(&mut o.driver.harvested).into(),
-                    // shortcut: the Gentle acts setting is not read yet (no prefs store); read it once one stands.
-                    gentle: false,
+                    // pkg-dungeon: the Gentle acts setting (getPref('gentleActs')) as the settings store keeps it
+                    gentle: self.screens.store.get("pref:gentleActs", "false").eq_ignore_ascii_case("true"),
                     // ptrades: the net's tired refusal and the haul cards, from the HUD's fatigue and the skin
                     tired: dfo_seats::fish::too_tired_for_the_water(o.swimming(), fatigue.0.into(), fatigue.1.into()),
                     cards,
                     collider: Some(&o.collider),
                     schools: self.stream.gather.schools(),
                     look: (eye, fwd),
+                    // pkg-dungeon: the committed tree, not the window's pending edits (firmamentLive.js's in force)
+                    firm: o.world.acct.firmament.as_ref().map(|f| f.tree.clone()),
+                    rarity: self.screens.store.get("pref:lootRarity", "true").eq_ignore_ascii_case("true"),
                 };
                 let out = self.gather.step(&f, &rows, &input);
                 o.driver.gather_pose = out.pose;
