@@ -614,6 +614,8 @@ impl WindowHosts {
         // pkg-winrows-econroute: the book's account and relay clock
         self.town_econ.page().me = rows.econ_me();
         self.town_econ.page().relay_now_s = rows.econ_relay_now_s();
+        // pkg-winrows-econday: the book's clock is the wall's (townEconBook.js nowMs)
+        self.town_econ.page().wall_ms = f.wall_ms;
         out.take(self.town_econ.claim_frame(rows.online(), f.now_ms));
         // mentorHost.js frame: refreshPupil over the near partners' levels, at my level.
         if let Some(p) = f.player {
