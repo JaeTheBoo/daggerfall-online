@@ -506,6 +506,8 @@ pub struct Screens {
     held: Vec<String>,
     /// The rollout's pool when a raise or lower went: its sound plays when the pool moves.
     pool_was: Option<i32>,
+    /// The window host whose keyed box is up ([`Screens::stand_box`]): a pick goes to it, not to the world's talk.
+    host_box: Option<&'static str>,
 }
 
 /// The player's data as dfo-ui's windows read it.
@@ -850,6 +852,7 @@ impl Screens {
             alt: false,
             held: Vec::new(),
             pool_was: None,
+            host_box: None,
         }
     }
 
@@ -960,6 +963,20 @@ impl Screens {
         };
         self.open = Some((screen, w));
         self.info = None;
+        self.host_box = None;
+        true
+    }
+
+    /// Stand a window host's keyed box (the JS's `townTalk.showOverlay(new ChoiceWindow(...))`) while nothing is up;
+    /// a pick is sent as the host's press ([`crate::hosts::windows::ask`] with the key code as the verb), Escape shuts
+    /// it. False when a window is up or there is no art to draw it.
+    pub fn stand_box(&mut self, b: &crate::hosts::windows::HostBox) -> bool {
+        if self.is_open() || self.art.is_none() {
+            return false;
+        }
+        let options = b.options.iter().map(|(code, label)| ChoiceOption { code: code.clone(), label: label.clone() });
+        self.open = Some((Screen::Talk, Window::Choice(ChoiceWindow::new(b.lines.clone(), options.collect()))));
+        self.host_box = Some(b.screen);
         true
     }
 
@@ -975,6 +992,7 @@ impl Screens {
 
     fn close(&mut self) {
         self.open = None;
+        self.host_box = None;
     }
 
     /// A box over the window up, answered into `ask`.
@@ -1182,7 +1200,7 @@ impl Screens {
                 }
                 self.open(w, ctx);
             }
-            (None, Some(s)) if worldly(s) && s != Screen::Prompt => self.close(),
+            (None, Some(s)) if worldly(s) && s != Screen::Prompt && self.host_box.is_none() => self.close(),
             _ => {}
         }
     }
@@ -1429,13 +1447,17 @@ impl Screens {
                     }
                     _ => ChoiceIntent::None,
                 };
-                match a {
-                    ChoiceIntent::Pick(code) => match (0..9).find(|&i| answer_code(i) == code) {
+                match (a, self.host_box) {
+                    (ChoiceIntent::Pick(code), Some(host)) => {
+                        Act::SendClose(crate::hosts::windows::ask(host, &code, &[]))
+                    }
+                    (ChoiceIntent::Close, Some(_)) => Act::Close,
+                    (ChoiceIntent::Pick(code), None) => match (0..9).find(|&i| answer_code(i) == code) {
                         Some(i) => Act::SendClose(Intent::TalkPick(i as u8)),
                         None => Act::None,
                     },
-                    ChoiceIntent::Close => Act::Dismiss(Intent::Goodbye),
-                    ChoiceIntent::None => Act::None,
+                    (ChoiceIntent::Close, None) => Act::Dismiss(Intent::Goodbye),
+                    (ChoiceIntent::None, _) => Act::None,
                 }
             }
             Window::Controls(_, staged, slot @ Some(_)) => {
@@ -2079,6 +2101,26 @@ mod tests {
         let Window::Choice(c) = talk_window(&asked) else { panic!("options take the choice window") };
         assert_eq!(c.options[1].label, "2 - No");
         assert_eq!(c.key("Digit2"), ChoiceIntent::Pick("Digit2".into()));
+    }
+
+    #[test]
+    fn a_host_box_answers_its_host_and_outlives_the_worlds_watch() {
+        let p = player();
+        let mut s = Screens::new(None, None);
+        let b = crate::hosts::windows::HostBox {
+            screen: "portalBook",
+            lines: vec!["Forget which spot?".into()],
+            options: vec![("Digit1".into(), "1 - Home".into())],
+        };
+        assert!(!s.stand_box(&b), "no art: nothing stands");
+        let options = vec![ChoiceOption { code: "Digit1".into(), label: "1 - Home".into() }];
+        s.open = Some((Screen::Talk, Window::Choice(ChoiceWindow::new(b.lines.clone(), options))));
+        s.host_box = Some(b.screen);
+        s.watch(&ctx(&p));
+        assert!(s.is_open(), "the world has no talk, but the host's box stays");
+        // A pick's routing needs the art (route reads it); the box's own key mapping is the Choice window's.
+        s.close();
+        assert!(!s.is_open() && s.host_box.is_none(), "a shut box answers no host");
     }
 
     #[test]

@@ -777,8 +777,6 @@ impl Client {
     }
 
     /// The window hosts' frame: their lines to the HUD, their requests to the world, their windows opened.
-    // shortcut: a host's keyed box (WinOut::boxes) has no public door to stand over the world (screens.rs keeps its
-    // Choice window for the talk); the boxes wait in `windows.last` until one stands.
     fn windows_step(&mut self, wall_ms: f64, covered: bool, intents: &[dfo_intent::Intent]) {
         let rows = crate::hosts::windows::feed::NoRows;
         let (view, player) = (self.source.view(), self.source.player());
@@ -788,6 +786,12 @@ impl Client {
             out.says.iter().for_each(|t| h.text.say(t));
         }
         out.intents.into_iter().for_each(|i| self.input.push(i));
+        if let Some(b) = out.boxes.last() {
+            self.screens.stand_box(b);
+        }
+        if out.lock.is_some() {
+            self.panels.feed.lock = out.lock.map(|l| *l);
+        }
         let skin = self.skin();
         for id in out.opens {
             if !self.panels.is_open() {
