@@ -6,10 +6,15 @@
 //! What the pool answers: the held-foe door's world (dfo-net `LedWorld`: the pool's list, a foe as the led host reads
 //! it, the puppet of an owner's ask, a body that takes the server's list), the bodies lying here for the body reader
 //! (`lying`, bodyLootHost.js's `bodyAt`), and the bodies a press may search (`loot_targets`, `lootTargets`).
+//! Each frame it also gives hostCombat.js's `tellCues` for its foes. `landBlowEffect` (a landing's push and fall on the
+//! player's motor) is the server's: the motor's moves are replayed there, so the page plays none of its own.
 
 use std::collections::HashMap;
 
-use dfo_intent::{Mobile, MobileKind};
+use dfo_actors::enemy::sounds::{ignore_human_sounds, sounds_of, ATTRACT_RADIUS};
+use dfo_audio::clips::sound::{SWING_LOW_PITCH, SWING_MEDIUM_PITCH};
+use dfo_audio::cues::{Clip, Cue, Opts3d};
+use dfo_intent::{Mobile, MobileAnim, MobileKind};
 use dfo_net::gs_hosts::led::LedFoe;
 
 use crate::world::frame::FoeTells;
@@ -18,6 +23,12 @@ use crate::world::frame::FoeTells;
 const KEY_BASE: u64 = 1 << 40;
 /// src/player/activate.js CORPSE_ACTIVATION_DISTANCE: how near a body must be to be searched, metres.
 pub const LOOT_REACH_M: f64 = 3.75;
+
+/// src/ai/tells.js TELL: the kind's bark as it winds up, a person's low swing instead, and the release's swing.
+const WIND_PITCH: f64 = 0.85;
+const WIND_CLASS_PITCH: f64 = 0.6;
+const WIND_CLASS_VOLUME: f64 = 0.6;
+const RELEASE_PITCH: f64 = 0.45;
 
 /// What the server said of a foe's body (`_gsBody`): none yet, the server's list is on it, or it holds none.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -41,6 +52,10 @@ pub struct PoolFoe {
     pub yaw: f64,
     pub dead: bool,
     pub body: BodyWord,
+    /// An honest wind-up shows (the tell's glint); a wound blow's strike is owed; the server shows its Attack.
+    winding: bool,
+    owed: bool,
+    striking: bool,
 }
 
 /// The pool: the foes the feed stands, by a key the page keeps while the foe stands.
@@ -51,6 +66,8 @@ pub struct FoePool {
     next: u64,
     /// The keys whose bodies the led host said take the server's list this frame (`bodies.fell`).
     pub fell: Vec<u64>,
+    /// This frame's tell sounds (`tellCues`): the hosts' audio posts them.
+    pub cues: Vec<Cue>,
 }
 
 impl FoePool {
@@ -66,7 +83,18 @@ impl FoePool {
                 *next += 1;
                 KEY_BASE + *next
             });
-            let body = self.foes.iter().find(|f| f.key == key).map_or(BodyWord::Unset, |f| f.body);
+            let was = self.foes.iter().find(|f| f.key == key);
+            let body = was.map_or(BodyWord::Unset, |f| f.body);
+            let dead = t.health.is_some_and(|h| h <= 0.0);
+            let striking = matches!(m.anim, MobileAnim::Attack { .. });
+            let winding = t.glint.is_some() && !dead;
+            let (was_winding, was_owed, was_striking) =
+                was.map_or((false, false, false), |f| (f.winding, f.owed, f.striking));
+            let strikes = striking && !was_striking;
+            let owed = (was_owed || was_winding) && !strikes || winding;
+            let at = [f64::from(m.feet[0]), f64::from(m.feet[1]) + 1.0, f64::from(m.feet[2])];
+            let lands = (was_owed || was_winding) && strikes;
+            self.cues.extend(tell_cues(mobile_type, at, (winding && !was_winding, was_winding && !winding, lands)));
             foes.push(PoolFoe {
                 key,
                 owner: t.owner.clone(),
@@ -77,8 +105,11 @@ impl FoePool {
                 yaw: f64::from(m.yaw),
                 // shortcut: the scene's tells keep the last health sent, not the record's death flag; a foe told at
                 // no health lies dead. Carry FoeTell's `dead` on FoeTells when world/online.rs is next opened.
-                dead: t.health.is_some_and(|h| h <= 0.0),
+                dead,
                 body,
+                winding,
+                owed,
+                striking,
             });
         }
         self.keys.retain(|_, k| foes.iter().any(|f| f.key == *k));
@@ -150,10 +181,44 @@ impl FoePool {
     }
 }
 
+/// hostCombat.js `tellCues` on a puppet: its wind (the kind's bark, a person's low swing), its release as the glint
+/// goes, and its strike's sound as the server's Attack shows after it.
+// shortcut: a puppet's blow is read off its tell's glint and the server's Attack anim, not a brain's landing clock, so
+// the release sounds as the glint goes rather than RELEASE_LEAD before the landing; the perfect dodge's ring is the
+// server's verdict and not played here.
+fn tell_cues(mobile_type: u16, at: [f64; 3], (wind, release, lands): (bool, bool, bool)) -> Vec<Cue> {
+    let mt = i64::from(mobile_type);
+    let play = |clip: i64, pitch: f64, volume: f64| Cue::Play3d {
+        clip: Clip::Index(clip as u32),
+        pos: at,
+        volume,
+        opts: Opts3d {
+            max_distance: Some(ATTRACT_RADIUS),
+            pitch: Some(pitch),
+            distance_model: Some("linear"),
+            ..Opts3d::default()
+        },
+    };
+    let mut out = Vec::new();
+    if wind {
+        if ignore_human_sounds(mt) {
+            out.push(play(i64::from(SWING_MEDIUM_PITCH), WIND_CLASS_PITCH, WIND_CLASS_VOLUME));
+        } else if let Some(bark) = sounds_of(mt).and_then(|s| s.1) {
+            out.push(play(bark, WIND_PITCH, 1.0));
+        }
+    }
+    if release {
+        out.push(play(i64::from(SWING_LOW_PITCH), RELEASE_PITCH, 1.0));
+    }
+    if lands && !ignore_human_sounds(mt) {
+        out.extend(sounds_of(mt).and_then(|s| s.2).map(|clip| play(clip, 1.0, 1.0)));
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dfo_intent::MobileAnim;
 
     fn mobile(id: u64, x: f32) -> Mobile {
         Mobile {
@@ -188,5 +253,35 @@ mod tests {
         assert!(p.loot_targets([9.0, 0.0, 0.0], &open).is_empty(), "out of reach");
         p.step(&[tell("a", 4, 10.0)], &[mobile(4, 0.0)]);
         assert_eq!((p.keys(), p.puppet_of("b", 9.0)), (vec![a], None));
+    }
+
+    #[test]
+    fn a_puppets_wind_release_and_strike_sound_once_each() {
+        let clips = |p: &mut FoePool| -> Vec<(u32, f64)> {
+            p.cues
+                .drain(..)
+                .filter_map(|c| match c {
+                    Cue::Play3d { clip: Clip::Index(i), opts, .. } => Some((i, opts.pitch.unwrap_or(1.0))),
+                    _ => None,
+                })
+                .collect()
+        };
+        let mut p = FoePool::default();
+        let wind = FoeTells { glint: Some([1.0, 0.5, 0.0, 0.8]), ..tell("a", 4, 10.0) };
+        p.step(&[tell("a", 4, 10.0)], &[mobile(4, 0.0)]);
+        assert!(clips(&mut p).is_empty());
+        p.step(std::slice::from_ref(&wind), &[mobile(4, 0.0)]);
+        // kind 7's row: bark 137, attack 138 (enemyBasics.js 115 + 3 * 7)
+        assert_eq!(clips(&mut p), vec![(137, WIND_PITCH)]);
+        p.step(&[wind], &[mobile(4, 0.0)]);
+        assert!(clips(&mut p).is_empty(), "one wind a blow");
+        p.step(&[tell("a", 4, 10.0)], &[mobile(4, 0.0)]);
+        assert_eq!(clips(&mut p), vec![(SWING_LOW_PITCH as u32, RELEASE_PITCH)]);
+        let strike = Mobile { anim: MobileAnim::Attack { roll: 30 }, ..mobile(4, 0.0) };
+        p.step(&[tell("a", 4, 10.0)], &[strike]);
+        assert_eq!(clips(&mut p), vec![(138, 1.0)]);
+        p.step(&[tell("a", 4, 10.0)], &[mobile(4, 0.0)]);
+        p.step(&[tell("a", 4, 10.0)], &[Mobile { anim: MobileAnim::Attack { roll: 3 }, ..mobile(4, 0.0) }]);
+        assert!(clips(&mut p).is_empty(), "a plain swing with no wind-up owes nothing");
     }
 }

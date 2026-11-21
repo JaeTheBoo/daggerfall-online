@@ -473,6 +473,7 @@ impl Client {
         let pool = &mut self.combat.gs.game.pool;
         pool.step(&self.world.scene.foes, &self.source.view().mobiles);
         self.dungeon.lying = pool.lying();
+        self.audio.bus.post_all(pool.cues.drain(..));
         self.dungeon.step(&hf, self.cam.yaw as f64, &mut host_out);
         self.audio.bus.post_all(host_out.cues);
         host_out.intents.into_iter().for_each(|i| self.input.push(i));
