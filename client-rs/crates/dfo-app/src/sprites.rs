@@ -50,6 +50,8 @@ pub struct Sprites {
     doll_seq: u16,
     /// pkg-dungeon: the dolls' textures replaced or left, for the client to let go.
     dolls_gone: Vec<TexKey>,
+    /// pkg-dungeon-arena: mobiles drawn grown by this much (eliteFoes.js eliteSize: an arena champion's puppet).
+    pub grown: HashMap<u64, f64>,
 }
 
 /// pkg-dungeon: remotePlayers.js PEER_ARCHIVE: the peers' dolls' textures, an archive past every ARENA2 one.
@@ -71,6 +73,7 @@ impl Sprites {
             dolls: HashMap::new(),
             doll_seq: 0,
             dolls_gone: Vec::new(),
+            grown: HashMap::new(),
         }
     }
 
@@ -165,12 +168,15 @@ impl Sprites {
             let feet = m.feet.map(|v| v as f64);
             let one_shot = self.latched.remove(&m.id);
             let own = tells(m.id).then_some(m.id);
+            let grow = self.grown.get(&m.id).copied().unwrap_or(1.0);
             frames.push((
                 own,
                 match &mut shown.clock {
                     Clock::Monster { unit, archive } => {
                         let pick = unit.update(dt, unit_intent(m.anim, one_shot), m.yaw as f64, feet, camera);
-                        SpriteFrame::mobile(*archive, pick, &sizes, unit.basics.behaviour, feet)
+                        let mut f = SpriteFrame::mobile(*archive, pick, &sizes, unit.basics.behaviour, feet);
+                        f.size = f.size.map(|v| v * grow);
+                        f
                     }
                     Clock::Person(p) => {
                         let pick = p.update(dt, m.anim != MobileAnim::Move, m.yaw as f64, feet, camera);

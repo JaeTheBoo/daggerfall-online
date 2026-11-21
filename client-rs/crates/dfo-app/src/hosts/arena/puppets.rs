@@ -31,6 +31,7 @@ struct Pup {
     swung_at: f64,
     swings: i32,
     blow: Option<SceneBlow>,
+    elite: bool,
 }
 
 #[derive(Default)]
@@ -81,6 +82,8 @@ impl Puppets {
                     swung_at: f64::NEG_INFINITY,
                     swings: 0,
                     blow: None,
+                    // spawnPuppet: a ladder champion stands as the elite the relay runs it as
+                    elite: b.ask.next.as_ref().is_some_and(|n| n.champion) && m.b.kind == "pve",
                 },
             );
         }
@@ -154,8 +157,91 @@ impl Puppets {
             .collect()
     }
 
+    /// The champions' ids, grown by eliteSize and glowing as elites.
+    pub fn elites(&self) -> impl Iterator<Item = u64> + '_ {
+        self.pups.values().filter(|p| p.elite).map(|p| p.id)
+    }
+
     /// The puppets' wound-up blows, for the ground's telegraph pass.
     pub fn blows(&self) -> impl Iterator<Item = &SceneBlow> {
         self.pups.values().filter_map(|p| p.blow.as_ref())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::hosts::arena::relay_bout::RelayAsk;
+    use dfo_arena::duel::arena_law::{ArenaSt, Walk};
+
+    fn bout() -> RelayBout {
+        let f = |id: &str, side, ai, mobile| {
+            (
+                id.to_string(),
+                id.to_string(),
+                side,
+                100,
+                100,
+                String::new(),
+                ai,
+                mobile,
+                50,
+                String::new(),
+                String::new(),
+            )
+        };
+        let st = ArenaOut::St(ArenaSt {
+            o: "b1".into(),
+            kind: "pve".into(),
+            ph: "fight".into(),
+            pa: 0.0,
+            fa: Some(0.0),
+            lim: 180_000.0,
+            f: vec![f("p0", 0, 0, 0), f("a0", 1, 1, 7)],
+            me: "p0".into(),
+            sp: 0,
+            h: None,
+            u: None,
+            tier: None,
+            bout: None,
+            res: None,
+        });
+        let mut b = RelayBout::start(RelayAsk { o: "b1".into(), ..RelayAsk::default() });
+        b.word(&st, 0.0, None, &|_, _| None).expect("the state");
+        b
+    }
+
+    #[test]
+    fn a_puppet_walks_the_relays_walk_and_swings_at_its_blows_landing() {
+        let mut b = bout();
+        let mv = Walk { i: "a0".into(), x: 0.0, z: 0.0, tx: 10.0, tz: 0.0, v: 2.0, at: 0.0 };
+        b.word(&ArenaOut::Mv(mv), 0.0, None, &|_, _| None);
+        let mut p = Puppets::default();
+        let no = |_: i64, _: i64| false;
+        p.frame(Some(&b), &[], 0.0, [0.0; 3], &no);
+        p.frame(Some(&b), &[], 2500.0, [0.0; 3], &no);
+        let m = p.mobiles(2500.0)[0];
+        assert_eq!((m.feet[0], m.anim), (5.0, MobileAnim::Move), "2 m/s for 2.5 s");
+        p.frame(Some(&b), &[], 6000.0, [0.0; 3], &no);
+        assert_eq!(p.mobiles(6000.0)[0].anim, MobileAnim::Idle, "the walk done");
+        // a telegraphed lunge told at 6000, landing at 6300 on the relay's clock: inside its 0.7 s wind-up
+        let atk = ArenaOut::Atk {
+            i: "a0".into(),
+            at: 6300.0,
+            x: 12.0,
+            z: 0.0,
+            tg: "p0".into(),
+            s: Some("lunge".into()),
+            yw: Some(1.0),
+            ox: Some(10.0),
+            oz: Some(0.0),
+        };
+        p.frame(Some(&b), &[atk], 6000.0, [0.0; 3], &no);
+        let blow = &p.blows().next().expect("the mark laid").blow;
+        assert!((blow.land - 6.3).abs() < 1e-9, "the mark lands at the relay's moment");
+        assert_eq!(p.mobiles(6200.0)[0].anim, MobileAnim::Idle, "no swing before the landing");
+        p.frame(Some(&b), &[], 6300.0, [0.0; 3], &no);
+        assert!(matches!(p.mobiles(6300.0)[0].anim, MobileAnim::Attack { .. }), "the swing at the landing");
+        assert_eq!(p.elites().count(), 0, "no champion's step asked");
     }
 }

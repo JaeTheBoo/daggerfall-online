@@ -40,6 +40,9 @@ pub const MAX_DT: f64 = 0.1;
 const SOUND_ARENA_FANFARE_LEVEL_UP: u32 = 32;
 const SOUND_LEVEL_UP: u32 = 96;
 
+/// pkg-dungeon-arena: the owner the arena's puppets' tells stand under.
+const ARENA_PUPPETS: &str = "arena-puppets";
+
 pub struct Client {
     pub source: Box<dyn crate::online::AppSource>,
     arena2: Option<PathBuf>,
@@ -695,6 +698,19 @@ impl Client {
         crate::world::seams::read(self.source.view());
         self.online_rows();
         self.junction_step(false);
+        // pkg-dungeon-arena: an arena champion's puppet glows and stands grown as an elite (eliteFoes.js eliteSize)
+        self.world.scene.foes.retain(|f| f.owner != ARENA_PUPPETS);
+        self.sprites.grown.clear();
+        for id in self.arena.puppets.elites() {
+            self.sprites.grown.insert(id, dfo_events::elite::foes::ELITE_FOE_SIZE);
+            self.world.scene.foes.push(crate::world::frame::FoeTells {
+                owner: ARENA_PUPPETS.into(),
+                id,
+                elite: true,
+                ..Default::default()
+            });
+        }
+        // pkg-dungeon-arena end
         self.world.step_tells(self.clock_ms);
         let outside = self.loaded.as_ref().is_some_and(|l| l.ground.is_some());
         let weather = self.shown_weather();
