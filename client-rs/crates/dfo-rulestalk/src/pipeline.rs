@@ -130,6 +130,7 @@ fn record(x: &mut dyn TalkText, id: i64, item: &ListItem) -> String {
 
 /// answerPipeline.js `getAnswerText(listItem, { npcSeed, workAvailable })` for the pages the client lays: the
 /// knowledge, the one-answer gate (Tell me about only), Work's tier records; counts the question.
+#[allow(clippy::too_many_arguments)]
 pub fn answer_of(
     t: &mut TownTalk,
     x: &mut dyn TalkText,
