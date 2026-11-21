@@ -1252,6 +1252,16 @@ impl Driver {
                     None => continue,
                 },
                 Intent::Ui(ask) if self.screen_act(ask) => continue,
+                // pkg-panels-acct: itemMakerWindow.js _enchantAsked, the `enchant` act through the realm home
+                Intent::Ui(ask) if ask.screen == "itemmaker" && ask.verb == "Enchant" => {
+                    let e = self.entity.as_ref().map(|r| world.acct.maker.enchant(r)); // pkg-panels-acct
+                    match e {
+                        Some(Ok(a)) => self.realm_act(world, "enchant", a, now), // pkg-panels-acct
+                        Some(Err(w)) => self.said.push(w.into()),                // pkg-panels-acct
+                        None => {}                                               // pkg-panels-acct
+                    }
+                    continue; // pkg-panels-acct
+                }
                 Intent::Ui(ask) if self.trade_act(ask, world) => continue, // pkg-panels-trade
                 // pkg-worldhosts: a treasure pile's stock, asked of the character home (realmHome.js roll)
                 Intent::Ui(ask) if ask.screen == "stock" && ask.verb == "open" => {

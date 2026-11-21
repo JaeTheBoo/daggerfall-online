@@ -851,6 +851,7 @@ dependencies = [
  "dfo-items",
  "dfo-js",
  "dfo-loot",
+ "dfo-magic",
  "dfo-netrest",
  "dfo-powers",
  "dfo-quest",

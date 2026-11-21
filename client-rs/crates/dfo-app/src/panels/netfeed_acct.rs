@@ -25,7 +25,7 @@ pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     let Some(e) = rows.entity else { return };
     feed.wardrobe = Some(Box::new(Wardrobe::of(e)));
     feed.bank = Some((true, ship_rows()));
-    feed.item_maker = Some(Box::new(Maker::of(e)));
+    feed.item_maker = Some(Box::new(Maker::of(e, &world.acct.maker)));
     feed.stable = Some(Box::new(Stable(dfo_net::ui::inbound_acct::stable_owned(e))));
     feed.questlines = Some(Box::new(QlOffers::of(e, &world.acct.ql_pending)));
     let sworn = world.acct.sworn_stars.take();
@@ -130,21 +130,32 @@ impl dfo_ui_social::holdings::HoldingsState for Stable {
 }
 
 /// src/ui/item/itemMakerWindow.js over the record: the pack through `itemMakerFilter` (inbound_acct), the gold label.
-// shortcut: no icons (the item art is the inventory screen's, not the feed's) and nothing selected; the window's own
-// pick, lists and costs are the app's once it holds the maker. Upgrade when the feed carries the item art.
+// shortcut: no icons (the item art is the inventory screen's, not the feed's), and the picks' rows are named by their
+// effect alone. Upgrade when the feed carries the item art.
 struct Maker {
     tabs: [Vec<u32>; 4],
     gold: f64,
+    sel: Option<u32>,
+    picks: Vec<(String, u8)>,
 }
 
 impl Maker {
-    fn of(e: &Value) -> Self {
+    fn of(e: &Value, m: &dfo_net::ui::inbound_acct::MakerSel) -> Self {
         use dfo_net::ui::inbound_acct as ia;
         let tab = |t: &str| ia::pack_items(e).filter(|i| ia::item_maker_filter(i, t)).map(ia::stack_count).collect();
         Maker {
             tabs: [tab("WeaponsAndArmor"), tab("MagicItems"), tab("ClothingAndMisc"), tab("Ingredients")],
             gold: dfo_net::ui::inbound_acct::total_gold(e),
+            sel: m.piece(e).map(ia::stack_count),
+            picks: m.picks.iter().map(|(k, _, l)| (k.clone(), *l)).collect(),
         }
+    }
+}
+
+impl Maker {
+    fn rows(&self, list: u8) -> Vec<EnchantRow> {
+        let rows = self.picks.iter().filter(|p| p.1 == list);
+        rows.map(|(k, _)| EnchantRow { name: k.clone(), has_params: false, secondary: None, forced: false }).collect()
     }
 }
 
@@ -154,13 +165,13 @@ impl ItemMakerState for Maker {
         self.tabs[i].iter().map(|&stack| ItemCell { icon: None, background: None, stack }).collect()
     }
     fn selected(&self) -> Option<ItemCell> {
-        None
+        self.sel.map(|stack| ItemCell { icon: None, background: None, stack })
     }
     fn powers(&self) -> Vec<EnchantRow> {
-        Vec::new()
+        self.rows(0)
     }
     fn side_effects(&self) -> Vec<EnchantRow> {
-        Vec::new()
+        self.rows(1)
     }
     fn labels(&self) -> MakerLabels {
         MakerLabels { available_gold: (self.gold.max(0.0).trunc() as i64).to_string(), ..MakerLabels::default() }

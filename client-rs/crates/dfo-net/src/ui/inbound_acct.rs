@@ -127,11 +127,86 @@ pub struct AcctBook {
     pub transfer_asked: Option<(i64, i64)>,
     /// The door the transfer window stands for, with the town's homes row for it (the feed's `rows.home`).
     pub transfer_home: Option<(i64, i64, Value)>,
+    /// The Item Maker's own state (itemMakerWindow.js `tab`, `selected`, `_picks`), kept while it stands.
+    pub maker: MakerSel,
     /// The character played, as the last [`AcctBook::shown`] named it.
     character: Option<String>,
     /// The window shown now ([`AcctBook::shown`]).
     shown: Option<String>,
     asks: Vec<Ask>,
+}
+
+/// The Item Maker's state online: the tab (its JS name), the piece's index on it, and the picks
+/// (`[effect, setting, list]`, list 0 the powers, 1 the side effects).
+#[derive(Debug, Default, Clone, PartialEq)]
+pub struct MakerSel {
+    pub tab: String,
+    pub sel: Option<usize>,
+    pub picks: Vec<(String, i64, u8)>,
+}
+
+impl MakerSel {
+    /// itemMakerWindow.js `_setTab`, `_select`, `_removeRow`: a new tab or piece clears the picks.
+    // shortcut: Picker and Rename open no box (the primary and secondary list pickers, enchant_catalogue.rs
+    // primary_picker_list, have no panel yet), so no pick is made online. Upgrade when the app has a list picker.
+    pub fn press(&mut self, verb: &str, args: &[String]) {
+        let n = |i: usize| args.get(i).and_then(|a| a.trim().parse::<usize>().ok());
+        match verb {
+            "Tab" => {
+                self.tab = args.first().map(|t| t.trim().to_string()).unwrap_or_default();
+                self.sel = None;
+                self.picks.clear();
+            }
+            "SelectItem" => {
+                self.sel = n(0);
+                self.picks.clear();
+            }
+            "Deselect" => {
+                self.sel = None;
+                self.picks.clear();
+            }
+            "Remove" => {
+                let list = u8::from(args.first().map(|a| a.trim()) != Some("true"));
+                let mine: Vec<usize> = (0..self.picks.len()).filter(|&i| self.picks[i].2 == list).collect();
+                if let Some(&i) = n(1).and_then(|r| mine.get(r)) {
+                    self.picks.remove(i);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// The tab's JS name (WeaponsAndArmor first, as the window opens).
+    pub fn tab_name(&self) -> &str {
+        if self.tab.is_empty() {
+            "WeaponsAndArmor"
+        } else {
+            &self.tab
+        }
+    }
+
+    /// The piece selected, off the record's pack through `itemMakerFilter`.
+    pub fn piece<'a>(&self, record: &'a Value) -> Option<&'a Value> {
+        pack_items(record).filter(|i| item_maker_filter(i, self.tab_name())).nth(self.sel?)
+    }
+
+    /// itemMakerWindow.js `_enchant` -> `_enchantAsked`: the `enchant` act (actKinds.js `{u, e, nm, d}`), or the
+    /// maker's refusal words (enchanting.js enchantDecision's first rungs).
+    // shortcut: a stack's piece goes by its uid (actKinds.js `k`, the stack key, is not sent); the share off (`d`)
+    // and the gold and soul rungs are the realm's to refuse.
+    pub fn enchant(&self, record: &Value) -> Result<Value, &'static str> {
+        use dfo_magic::enchant as en;
+        let Some(piece) = self.piece(record) else { return Err(en::ITEM_MUST_BE_SELECTED) };
+        if s(piece, "rarity") == "aetheric" {
+            return Err(en::AETHERIC_TAKES_NO_ENCHANTMENT);
+        }
+        if self.picks.is_empty() {
+            return Err(en::NO_ENCHANTMENTS_PREPARED);
+        }
+        let u = piece.get("uid").cloned().unwrap_or(Value::Null);
+        let e: Vec<Value> = self.picks.iter().map(|(k, p, l)| serde_json::json!([k, p, l])).collect();
+        Ok(serde_json::json!({ "u": u, "e": e }))
+    }
 }
 
 /// festivalClient.js `_state`: every count `None` until an answer says it.
@@ -371,6 +446,11 @@ impl AcctBook {
                 self.transfer_asked = n(0).zip(n(1));
                 return Some(UiRoute::Window);
             }
+            // itemMakerWindow.js's own presses: the tab, the piece, a row off. Enchant is the driver's realm act.
+            ("itemmaker", v @ ("Tab" | "SelectItem" | "Deselect" | "Remove" | "Picker" | "Rename")) => {
+                self.maker.press(v, &ask.args);
+                return Some(UiRoute::Window);
+            }
             ("captain", "setTree") => {
                 self.captain_tree = Some(sky_ids(&ask.args));
                 return Some(UiRoute::Window);
@@ -491,6 +571,8 @@ impl AcctBook {
         if self.shown.as_deref() == panel {
             return;
         }
+        // the Item Maker opens empty (itemMakerWindow.js's constructor)
+        self.maker = MakerSel::default();
         self.shown = panel.map(str::to_string);
         // a window opened fresh says no answer of an earlier one
         if matches!(panel, Some("reforge" | "lift")) {
@@ -1634,5 +1716,24 @@ mod transfer_tests {
         assert!(matches!(b.press(&ask), Some(super::super::UiRoute::Window)));
         assert_eq!(b.transfer_asked, Some((1_500_123, 77)));
         assert!(b.take_asks().is_empty());
+    }
+}
+
+#[cfg(test)]
+mod maker_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn the_maker_keeps_its_piece_and_asks_the_enchant_act() {
+        let rec = json!({ "items": [{ "uid": "a1", "group": "Weapons", "name": "Dagger" }] });
+        let mut m = MakerSel::default();
+        assert_eq!(m.enchant(&rec), Err(dfo_magic::enchant::ITEM_MUST_BE_SELECTED));
+        m.press("SelectItem", &["0".into()]);
+        assert_eq!(m.enchant(&rec), Err(dfo_magic::enchant::NO_ENCHANTMENTS_PREPARED));
+        m.picks.push(("CastWhenUsed".into(), 3, 0));
+        assert_eq!(m.enchant(&rec), Ok(json!({ "u": "a1", "e": [["CastWhenUsed", 3, 0]] })));
+        m.press("Remove", &["true".into(), "0".into()]);
+        assert!(m.picks.is_empty());
     }
 }
