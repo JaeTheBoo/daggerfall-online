@@ -14,7 +14,7 @@ use std::time::Instant;
 
 use dfo_intent::{Event, Intent, Place, Player, Pose, WorldSource, WorldView};
 use dfo_motor::collider::Collider;
-use dfo_motor::motor::{Input, PlayerMotor, Stats, EYE_HEIGHT};
+use dfo_motor::motor::{Input, PlayerMotor, EYE_HEIGHT};
 use dfo_motor::terrain::HeightSource;
 use dfo_net::gs::{MotorReport, PumpContext, RoomFrame};
 use dfo_net::intent::NetWorld;
@@ -237,7 +237,7 @@ impl WorldSource for OnlineWorld {
     fn arrived(&mut self, place: &Place, entry: Pose) {
         let e = entry.eye.map(f64::from);
         let feet = [e[0], e[1] - EYE_HEIGHT, e[2]];
-        let mut motor = PlayerMotor::new(Stats { speed: 50.0, running: 30.0, swimming: 30.0, jump: None });
+        let mut motor = PlayerMotor::new(self.driver.stats);
         motor.spawn(feet[0], feet[1], feet[2]);
         self.collider = Collider::with_ground(Box::new(Flat(feet[1])));
         self.motor = Some(motor);
