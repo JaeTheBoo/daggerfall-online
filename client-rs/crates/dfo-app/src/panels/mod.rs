@@ -14,6 +14,7 @@ pub mod arena_gate; // pkg-dungeon-windows
 pub mod automap;
 pub mod cards;
 pub mod controls_pop;
+pub mod deckplan;
 pub mod decor_catalogue; // pkg-panels-open
 pub mod desk;
 pub mod dial;
@@ -156,6 +157,7 @@ panel_ids! {
     Plunder = "plunder",
     Yard = "yard",
     Fleet = "fleet",
+    DeckPlan = "deckplan",
     EgBoard = "egboard",
     EgStart = "egstart",
     EgPanel = "egpanel",
@@ -724,6 +726,7 @@ impl Panels {
         social::make(id, &self.feed, player)
             .or_else(|| systems::make(id, &self.feed, player))
             .or_else(|| worldui::make(id, &self.feed, player))
+            .or_else(|| deckplan::make(id, &self.feed, player))
             .or_else(|| desk::make(id, &self.feed, player))
             .or_else(|| panes::make(id, &self.feed, player))
             .or_else(|| cards::make(id, &self.feed, player))

@@ -174,6 +174,11 @@ pub struct Feed {
     pub plunder: S<dyn PlunderState>,
     pub yard: S<dyn YardState>,
     pub fleet: S<dyn FleetState>,
+    /// The carving each of my ships wears and the paint it takes, by her number (the Fleet ledger's `figurehead`, none 0;
+    /// her livery's accent).
+    pub fleet_carvings: std::collections::BTreeMap<String, (usize, i64)>,
+    /// The plan of a ship's deck, while the Fleet page's Deck has it open (panels::deckplan).
+    pub deck_plan: Option<super::deckplan::DeckPlanFeed>,
     pub gate_bar: Option<GateBar>,
     pub gate_ground: Option<GroundIn>,
     pub gate_title: Option<GateTitle>,

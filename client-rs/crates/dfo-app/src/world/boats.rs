@@ -100,6 +100,55 @@ impl Boats {
         }
     }
 
+    /// src/scenes/deckPlanDoor.js openDeck's runtimes: her hull's deck (comeSailAwayPool.js `deckOf`, baked off a probe
+    /// boat the first time) and each fitting's box on it, `[width, depth]` metres (the door's `footprint`), by model.
+    // The JS bakes the deck of a hull only once a boat of hers has stood; here it is baked on the plan's ask, as the
+    // mod's prefab and the fittings' models are on hand without a boat standing.
+    pub fn deck_plan(
+        &mut self,
+        hull: i64,
+    ) -> Result<(dfo_rulesd::systems::naval::deck::NavalDeck, HashMap<u32, [f64; 2]>), String> {
+        if self.mod_data.is_none() {
+            self.mod_data = Some(load_bundle(&default_dir())?);
+        }
+        let (prefabs, bundle) = self.mod_data.as_ref().expect("loaded above");
+        let mut kit = Arena2Kit::new(&self.arena2)?;
+        let fitted = dfo_scene::naval::deck_fittings::DECK_FITTINGS.iter().map(|f| i64::from(f.0));
+        let mut models: HashMap<i64, Option<dfo_scene::mesh::ModelMesh>> = HashMap::new();
+        for m in boat_asset_needs(prefabs, hull).1.into_iter().chain(fitted) {
+            models.entry(m).or_insert_with(|| u32::try_from(m).ok().and_then(|id| kit.model(id)));
+        }
+        let box_of = |m: i64| {
+            let p = &models.get(&m)?.as_ref()?.positions;
+            let (mut lo, mut hi) = ([f64::MAX; 3], [f64::MIN; 3]);
+            for v in p.chunks_exact(3) {
+                for k in 0..3 {
+                    lo[k] = lo[k].min(f64::from(v[k]));
+                    hi[k] = hi[k].max(f64::from(v[k]));
+                }
+            }
+            (!p.is_empty()).then_some((lo, hi))
+        };
+        let foot = dfo_scene::naval::deck_fittings::DECK_FITTINGS
+            .iter()
+            .filter_map(|f| box_of(i64::from(f.0)).map(|(lo, hi)| (f.0, [hi[0] - lo[0], hi[2] - lo[2]])))
+            .collect();
+        let kit = std::cell::RefCell::new(kit);
+        let size = |a: i64, r: i64| kit.borrow_mut().billboard_size(a as u16, r as u16);
+        let ctx = SpawnCtx {
+            prefabs,
+            player: ([0.0; 3], [0.0, 0.0, 0.0, 1.0]),
+            billboard_size: &size,
+            model_bounds: &box_of,
+        };
+        let classic = |m: i64| {
+            let mm = models.get(&m)?.as_ref()?;
+            Some((mm.positions.iter().map(|&v| f64::from(v)).collect(), mm.indices.clone()))
+        };
+        let deck = self.decks.deck_of(hull, true, || probe_hull(hull, &ctx, bundle, &classic));
+        Ok((deck.cloned().ok_or("no deck")?, foot))
+    }
+
     /// src/scenes/shipFlagHost.js's boats: each standing boat's deed uid and where her FlagObject flies (its place,
     /// its forward), whether she stands and her fade. The flag itself is the caller's (the Fleet's ledger).
     pub fn flag_boats(&self) -> Vec<(Option<String>, FlagBoat)> {

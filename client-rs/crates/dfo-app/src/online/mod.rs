@@ -546,7 +546,8 @@ impl OnlineWorld {
         feed.live = self.driver.picked.is_some() && relay.is_some();
         feed.me = relay.map(|r| r.id.clone());
         feed.receipts.append(&mut self.driver.sea.receipts);
-        feed.colours = self.driver.entity.as_ref().map(sea::fleet_colours).unwrap_or_default();
+        let arms = self.world.player().and_then(|p| p.guild.as_ref()).and_then(|g| g.arms.as_ref());
+        feed.colours = self.driver.entity.as_ref().map(|s| sea::fleet_colours(s, arms)).unwrap_or_default();
         std::mem::take(&mut self.driver.sea.answers)
     }
 }
@@ -573,8 +574,8 @@ impl OnlineWorld {
         }
         // shortcut: no guild view or home row reaches the online build yet; those panes stay closed
         // psea: the save's ship (`ownedShip`, `lentShip`) on the player, and the picker's Ship row for a captain
-        // shortcut: the Ship row stands wherever a captain is (the delegate's port check, isShipAvailable's
-        // shipLocation, is not read); the server's answer to the boarding decides.
+        // The Ship row stands wherever a captain is, as the JS with Roleplay Realism's shipPorts off (its default,
+        // modSettings.js); no mod setting reaches the online build, so the port check never applies here.
         let ship = sea::save_ships(self.driver.entity.as_ref());
         if let Some(p) = self.world.player().filter(|p| (p.owned_ship, p.lent_ship) != ship) {
             let mut p = p.clone();
@@ -618,6 +619,7 @@ impl OnlineWorld {
         feed.captain = sea::captain_sky(self.driver.entity.as_ref());
         // psea: the Fleet page's ships from the save's fleet ledger (the Holdings tab's Fleet door opens it)
         feed.fleet = sea::SaveFleet::of(self.driver.entity.as_ref()).map(|f| Box::new(f) as Box<_>);
+        feed.fleet_carvings = self.driver.entity.as_ref().map(sea::fleet_carvings).unwrap_or_default();
         // shortcut: each quest shows its latest entry (the lens's look), not every logged message as the JS's
         // getAllQuestLogMessages does; carry the whole log when the quest host keeps it.
         if let Some(p) = self.world.player().filter(|p| p.quests != journal) {
