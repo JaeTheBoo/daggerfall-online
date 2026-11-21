@@ -144,6 +144,11 @@ pub struct Room {
     pub action_doors: Vec<ActionDoor>,
     /// The room's shelf-set models (interiorContext.js `shelves`: isShopShelfModel), each a box about its bounds.
     pub shelves: Vec<Door>,
+    /// The record's first enter marker, else its rest marker (where a tavern's card table walk starts), and every
+    /// marker's and flat's point (what the table keeps off).
+    pub enter: Option<[f64; 3]>,
+    pub marker_points: Vec<[f64; 3]>,
+    pub flats: Vec<[f64; 3]>,
 }
 
 /// One of a room's people as its record lays it.
@@ -236,6 +241,9 @@ pub fn room_of(arena2: &Path, block: &str, record: u32) -> Result<Room, String> 
         people,
         action_doors,
         shelves,
+        enter: laid.enter_marker(),
+        marker_points: laid.markers.iter().map(|m| m.pos).collect(),
+        flats: laid.flats.iter().map(|f| f.pos).collect(),
     })
 }
 

@@ -9,6 +9,7 @@ use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use super::court;
 use dfo_intent::Intent;
 use dfo_net::account::account_refusal_text;
 use dfo_net::account_io::{Account, Minter, Transport};
@@ -965,6 +966,22 @@ impl Driver {
                     world.set_door(None);
                     continue;
                 }
+                // courtHeld.js runHeldCourt: an arrest (a surrender's `1`) asks the home's `arrest`
+                Intent::Ui(ask) if ask.screen == court::ARREST_SCREEN && ask.verb == "Arrest" => {
+                    let voluntary = ask.args.first().is_some_and(|v| v == "1");
+                    self.realm_act(world, "arrest", court::arrest_args(voluntary), now);
+                    continue;
+                }
+                // the plea box's N opens the defence box; G, D and L ask the home's `plea`
+                Intent::Ui(ask) if ask.screen == court::COURT_DOOR && ask.verb == "No" => {
+                    court::defence(world);
+                    continue;
+                }
+                Intent::Ui(ask) if court::plea_of(&ask.screen, &ask.verb).is_some() => {
+                    let p = court::plea_of(&ask.screen, &ask.verb).unwrap_or(court::GUILTY);
+                    self.realm_act(world, "plea", json!({ "p": p }), now);
+                    continue;
+                }
                 Intent::Ui(ask) if ask.screen == dfo_net::realm_acts::REALM_ACT_SCREEN => {
                     let a = ask.args.first().and_then(|t| serde_json::from_str(t).ok()).unwrap_or(json!({}));
                     self.realm_act(world, &ask.verb, a, now);
@@ -1203,8 +1220,8 @@ impl Driver {
                     self.level_answered(answer, world);
                 }
                 HomeEvent::Did { n, answer, .. } if self.act_asked.as_ref().is_some_and(|a| a.0 == n) => {
-                    if let Some((_, k, _)) = self.act_asked.take() {
-                        self.act_answered(&k, answer, world);
+                    if let Some((_, k, a)) = self.act_asked.take() {
+                        self.act_answered(&k, &a, answer, world);
                     }
                 }
                 // takeChange: a change the home told, placed in the save as it comes (the act's gold among them)
@@ -1447,7 +1464,7 @@ impl Driver {
     /// already placed as it came (takeChange), and the page runs no half of its own here, so lined's fix is none.
     // shortcut: no page half runs on a yes (a bank window's transaction words, a ship's scenes); upgrade as each
     // window is ported and hands its half here.
-    fn act_answered(&mut self, k: &str, answer: dfo_net::realm_session::ActAnswer, world: &mut NetWorld) {
+    fn act_answered(&mut self, k: &str, a: &Value, answer: dfo_net::realm_session::ActAnswer, world: &mut NetWorld) {
         use dfo_net::realm_session::ActAnswer;
         match answer {
             ActAnswer::Yes { set, cr, .. } => {
@@ -1458,6 +1475,11 @@ impl Driver {
                 {
                     world.prison_days = Some(d);
                     world.set_door(Some("prison".into()));
+                }
+                match k {
+                    "arrest" => court::arrested(cr.as_ref(), world, &mut self.said),
+                    "plea" => court::sentenced(cr.as_ref(), a["p"].as_i64().unwrap_or(0), world, &mut self.said),
+                    _ => {}
                 }
                 if let Some(save) = self.entity.as_mut() {
                     for (f, v) in set.iter() {

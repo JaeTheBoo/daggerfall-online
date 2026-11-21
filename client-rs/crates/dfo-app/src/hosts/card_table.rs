@@ -35,10 +35,22 @@ pub struct Seated {
     painted_at: f64,
 }
 
+/// Where the seated player looks from (cardSeat's eye, yaw and pitch), and the body's eye when it sat: a body that
+/// moves from there stands him up (worldModes.js: whatever would move the body stands it up first).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SeatView {
+    pub eye: [f32; 3],
+    pub yaw: f32,
+    pub pitch: f32,
+    pub body: [f32; 3],
+}
+
 /// The card table host: the seat, the words due to the relay, and the stands it kept.
 #[derive(Default)]
 pub struct CardTable {
     pub seat: Option<Seated>,
+    /// The seat's view while seated (the client's camera stands there).
+    pub view: Option<SeatView>,
     /// Words for the room's table (`host.cardOnline.send`), said in order by the driver.
     pub out: Vec<Value>,
     /// Lines for the player (`say`).
@@ -50,9 +62,6 @@ pub struct CardTable {
 impl CardTable {
     /// openCardGame online: a seat at the relay's table `table`, chair `chair` of `chairs`, at the tavern's stakes;
     /// the sit said at once. `my_id` the relay's id for me, `welcomes` its welcome count now.
-    // shortcut: no press calls this yet - a tavern's rooms stand no card tables in this client (interiorContext.js
-    // TAVERN-TABLE props, cardTables.js seats); call it from the table's press once the rooms stand them.
-    #[allow(dead_code)]
     pub fn sit(
         &mut self,
         (table, chair, chairs): (i64, i64, i64),
@@ -84,6 +93,7 @@ impl CardTable {
 
     /// standFromCardTable / cardStand: up from the table; the stand said (again each frame until it goes).
     pub fn stand(&mut self) {
+        self.view = None;
         if let Some(s) = self.seat.take() {
             if s.remote.is_some() {
                 self.stands_due.push(s.table);
@@ -142,7 +152,7 @@ impl CardTable {
                 let error = r.error.clone().unwrap_or_default();
                 let why = holdem_refusal(&error).unwrap_or("Another player took that chair.");
                 self.said.push(why.into());
-                self.seat = None; // the relay never sat me: nothing to stand from
+                (self.seat, self.view) = (None, None); // the relay never sat me: nothing to stand from
                 return;
             }
             if let Some(w) = holdem_refusal(&lost.why).filter(|_| lost.why == "other game") {
@@ -196,6 +206,46 @@ impl CardTable {
         }))
     }
 }
+
+/// sitAtCardTable: a press on the room's table `i` - the nearest free seat to the body, the view moved to it, and
+/// the relay's table asked for that chair. Offline, or at the gold table, the player is told why not.
+// shortcut: another player's chair is not kept from the pick (`host.seatedPeers`, the wire's seat pose) and the seated
+// body is not said on the wire (`modes.seatPose`); upgrade when the relay's peers carry their seat.
+pub fn sit_at(
+    ct: &mut CardTable,
+    tables: &[crate::hosts::interior::tables::RoomTable],
+    i: usize,
+    body: [f32; 3],
+    quality: f64,
+    online: Option<&mut crate::online::OnlineWorld>,
+    now: f64,
+) {
+    let Some(t) = tables.get(i) else { return };
+    if t.gold {
+        ct.said.push(GOLD_BARRED.into());
+        return;
+    }
+    let Some(r) = online.and_then(|o| o.driver.relay.as_ref()).filter(|r| r.ok("holdem")) else {
+        ct.said.push(NOT_DEALING.into());
+        return;
+    };
+    let seats = &t.seats;
+    let pick = dfo_scene::cards::tables::nearest_free_seat(seats, f64::from(body[0]), f64::from(body[2]), &[]);
+    let Some(k) = pick else {
+        ct.said.push("Every seat at this table is taken.".into());
+        return;
+    };
+    let st = seats[k];
+    let stakes = dfo_arena::card::session::stakes_for(quality);
+    ct.sit((i as i64, k as i64, seats.len() as i64), stakes, &r.id, r.welcomes, now);
+    let eye = st.eye.map(|v| v as f32);
+    ct.view = Some(SeatView { eye, yaw: st.yaw as f32, pitch: st.pitch as f32, body });
+}
+
+/// CARD_GOLD_BARRED.realm, and the friendly game's absence offline.
+const GOLD_BARRED: &str =
+    "This table plays for gold, and only a realm character may stake at it. The green table plays for chips.";
+const NOT_DEALING: &str = "Nobody is dealing at this table right now.";
 
 /// The frame's turn online: the room's Hold'em frames in, the words out on the table's gate (`sendHoldem`), the lines
 /// said. A stand the gate kept is said again next frame (cardStandsDue); any other word kept is dropped, as the JS's

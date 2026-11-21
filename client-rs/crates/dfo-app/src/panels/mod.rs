@@ -185,7 +185,6 @@ panel_ids! {
     Vendors = "vendors", // pkg-panels-trade
     GuildWork = "guildwork", // pkg-panels-trade
     MagicItem = "magicitem", // pkg-panels-open
-    CardTable = "cardtable", // pkg-screens
 }
 
 /// What a window reads while it answers or draws.
@@ -582,6 +581,8 @@ pub struct Panels {
     grim_desk: Option<Option<(TexId, f64, f64)>>,
     /// The movable HUD's layout and its editor (Alt+U).
     pub arrange: hudedit::HudArrange,
+    /// pkg-screens: the card table's strip at the screen's foot (cardTableHud.js), over the world while seated.
+    pub card: card_table::CardStrip,
 }
 
 impl Default for Panels {
@@ -626,6 +627,7 @@ impl Panels {
             grimoire: false,
             grim_desk: None,
             arrange: hudedit::HudArrange::default(),
+            card: Default::default(),
         }
     }
 
@@ -718,7 +720,6 @@ impl Panels {
             .or_else(|| vendor_tab::make(id, &self.feed, player)) // pkg-panels-trade
             .or_else(|| work_tab::make(id, &self.feed, player)) // pkg-panels-trade
             .or_else(|| widgets_open::make(id, &self.feed, player)) // pkg-panels-open
-            .or_else(|| card_table::make(id, &self.feed, player)) // pkg-screens
     }
 
     pub fn close(&mut self) {
@@ -975,6 +976,11 @@ impl Panels {
 
     /// A press over the world on the HUD's own buttons (the Spire's touch row, its decrees); true when one took it.
     pub fn hud_click(&mut self, x: f64, y: f64) -> bool {
+        // pkg-screens: the card table's strip
+        if let Some(i) = self.card.press(x, y, self.feed.card_hud.as_ref()) {
+            self.intents.extend(i);
+            return true;
+        }
         if self.feed.town_panel.is_some() {
             if let Some(p) = self.layers.town.press(x, y, false) {
                 self.layers.town_presses.push(p);
@@ -1104,8 +1110,9 @@ impl Panels {
                     }
                 }
                 self.layers.draw(&mut q, &c, &mut up);
-                // shortcut: the chat's and the party's quads move with their pieces, their hit boxes stay where
-                // their sheets put them; upgrade when those panels take an offset.
+                self.card.draw(&mut q, &c); // pkg-screens
+                                            // shortcut: the chat's and the party's quads move with their pieces, their hit boxes stay where
+                                            // their sheets put them; upgrade when those panels take an offset.
                 for (id, run) in [("chat", self.layers.chat_run.clone()), ("party", self.layers.party_run.clone())] {
                     if skin.is_enhanced() && !run.is_empty() {
                         self.arrange.apply(&mut q[run.clone()], std::slice::from_ref(&(0..run.len())), &[(id, 0..1)]);
