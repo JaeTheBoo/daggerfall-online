@@ -1,9 +1,61 @@
 //! The market tab's List form (`src/ui/marketTab.js` `listForm`), drawn inline under My listings.
 //!
-//! The form keeps the player's choices ([`ListDraft`]); the materials, their units and the hint come from
-//! [`crate::market::MarketState`]. Only a Stores material listed for silver is offered (the `material` kind).
-//! Departures: the pack's pieces (`item`, gold), the crafted pieces and the auction are not offered here, as their
-//! sends take the piece out of the pack first (marketBook `postPiece`, `postGood`).
+//! The form keeps the player's choices ([`ListDraft`]); the materials, the pack's pieces, their units and the hint
+//! come from [`crate::market::MarketState`]. Four kinds (`LIST_KINDS`): a Stores material (silver), a piece from the
+//! pack (`item`, gold), a crafted piece and a Masterwork's auction. A piece is chosen in the pack picker (PACK-PICK);
+//! its send takes it out of the pack first (marketBook `postGood`, `postPiece`), which the world does.
+
+/// marketTab.js `LIST_KINDS`: what a listing offers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum ListKind {
+    #[default]
+    Material,
+    Item,
+    Piece,
+    Auction,
+}
+
+impl ListKind {
+    pub const ALL: [ListKind; 4] = [ListKind::Material, ListKind::Item, ListKind::Piece, ListKind::Auction];
+    pub fn label(self) -> &'static str {
+        match self {
+            ListKind::Material => "Materials",
+            ListKind::Item => "From your pack",
+            ListKind::Piece => "Crafted",
+            ListKind::Auction => "Auction",
+        }
+    }
+    /// Whether the kind lists a piece chosen in the pack picker.
+    pub fn picks(self) -> bool {
+        self != ListKind::Material
+    }
+}
+
+/// A pack piece the List form may name: its pick id (the pack picker's), where it stands in the pack, its words, its
+/// wire record (JSON), its maker's record (`provenance`), its wear and whether it is a Masterwork.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ListGood {
+    pub id: String,
+    pub pick: usize,
+    pub name: String,
+    pub item: String,
+    pub provenance: Option<String>,
+    pub wear: u32,
+    pub masterwork: bool,
+}
+
+impl ListGood {
+    /// marketTab listForm: a pack piece lists for gold with no maker's record (craftedWhy); a crafted piece is the
+    /// maker's (pieceListedAsCrafted); an auction takes a Masterwork alone (PROF5b).
+    pub fn fits(&self, k: ListKind) -> bool {
+        match k {
+            ListKind::Material => false,
+            ListKind::Item => self.provenance.is_none(),
+            ListKind::Piece => self.provenance.is_some(),
+            ListKind::Auction => self.provenance.is_some() && self.masterwork,
+        }
+    }
+}
 
 /// One material the Stores may list: its key, its words and the units held (marketTab `listable(key)`).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -16,6 +68,7 @@ pub struct Listable {
 /// marketTab.js `st.list`: the material (an index of the listable ones), the units and the silver each.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ListDraft {
+    pub kind: ListKind,
     pub material: usize,
     pub units: u32,
     pub price: u32,
@@ -23,7 +76,7 @@ pub struct ListDraft {
 
 impl Default for ListDraft {
     fn default() -> Self {
-        ListDraft { material: 0, units: 1, price: 1 }
+        ListDraft { kind: ListKind::Material, material: 0, units: 1, price: 1 }
     }
 }
 
@@ -34,6 +87,7 @@ pub const PRICE_MAX: u32 = 1_000_000;
 /// Which field a step moves.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ListField {
+    Kind,
     Material,
     Units,
     Price,
@@ -55,6 +109,10 @@ impl ListDraft {
         let by = |v: u32| if v >= 100 { 10 } else { 1 };
         let to = |v: u32, most: u32| (i64::from(v) + i64::from(dir) * by(v)).clamp(1, i64::from(most.max(1))) as u32;
         match f {
+            ListField::Kind => {
+                let at = ListKind::ALL.iter().position(|k| *k == self.kind).unwrap_or(0) as i64;
+                self.kind = ListKind::ALL[(at + i64::from(dir)).rem_euclid(4) as usize];
+            }
             ListField::Material => {
                 self.material = (self.material as i64 + i64::from(dir)).rem_euclid(all.len().max(1) as i64) as usize
             }
@@ -64,8 +122,11 @@ impl ListDraft {
         self.settle(all);
     }
 
-    /// The worth the listing asks (marketTab `worth()`: units times the price).
+    /// The worth the listing asks (marketTab `worth()`: units times the price; a piece's is its price).
     pub fn worth(&self) -> u64 {
+        if self.kind.picks() {
+            return u64::from(self.price);
+        }
         u64::from(self.units) * u64::from(self.price)
     }
 
@@ -97,5 +158,23 @@ mod tests {
         d.step(&a, ListField::Price, 1);
         assert_eq!((d.material, d.price, d.worth()), (0, 2, 4));
         assert!(!d.can(&[]));
+        d.step(&a, ListField::Kind, -1);
+        assert_eq!((d.kind, d.worth()), (ListKind::Auction, 2));
+    }
+
+    #[test]
+    fn each_kind_takes_its_pieces() {
+        let g = |pv: Option<&str>, mw| ListGood {
+            id: "1".into(),
+            pick: 0,
+            name: "x".into(),
+            item: "{}".into(),
+            provenance: pv.map(String::from),
+            wear: 100,
+            masterwork: mw,
+        };
+        assert!(g(None, false).fits(ListKind::Item) && !g(None, true).fits(ListKind::Auction));
+        assert!(g(Some("p"), false).fits(ListKind::Piece) && !g(Some("p"), false).fits(ListKind::Auction));
+        assert!(g(Some("p"), true).fits(ListKind::Auction) && !g(Some("p"), true).fits(ListKind::Item));
     }
 }

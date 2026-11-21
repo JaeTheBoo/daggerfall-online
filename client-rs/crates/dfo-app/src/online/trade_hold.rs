@@ -25,6 +25,12 @@ pub fn take(entity: &mut Value, ask: &UiAsk) -> Option<Held> {
     let list = items(entity)?;
     let at = match (ask.screen.as_str(), ask.verb.as_str()) {
         ("vendors", "Put") => ask.args.first()?.parse::<usize>().ok()?,
+        // marketTab.js listForm: a pack piece by its pick (postGood's good.take), a crafted one by its record (postPiece)
+        ("market", "ListGood") => dfo_net::ui::args::Args::new(&ask.args).usize("pick", 0)?,
+        ("market", "ListPiece") => {
+            let pv = dfo_net::ui::args::Args::new(&ask.args).field("provenance", 0)?;
+            list.iter().position(|i| i["provenance"].as_str() == Some(pv))?
+        }
         ("guildwork", "Fill") => {
             let pv = ask.args.get(1)?;
             list.iter().position(|i| i["provenance"].as_str() == Some(pv.as_str()))?
@@ -92,5 +98,11 @@ mod tests {
         assert_eq!(e["items"][1]["provenance"], "b");
         assert!(take(&mut e, &ask("vendors", "Put", &["9", "10", "{}"])).is_none());
         assert_eq!(take(&mut e, &ask("vendors", "Put", &["0", "10", "{}"])).unwrap().1["provenance"], "a");
+        // the market's List form: a pack piece by its pick, a crafted one by its record
+        assert_eq!(take(&mut e, &ask("market", "ListPiece", &["provenance=c", "wear=1"])).unwrap().0, 1);
+        assert_eq!(
+            take(&mut e, &ask("market", "ListGood", &["pick=0", "price=3", "item={}"])).unwrap().1["provenance"],
+            "b"
+        );
     }
 }

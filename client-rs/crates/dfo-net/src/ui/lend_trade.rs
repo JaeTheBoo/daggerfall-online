@@ -273,6 +273,55 @@ pub fn realm_act(
                 "item": item, "pick": pick, "price": price, "hubs": {}, "currency": "gold", "vendor": vendor, "rid": rid }))
             .ok()
         }
+        // marketTab.js listForm `item`: marketBook list({ region, kind: 'item', item, pick, price, hubs: { [region]: hub },
+        // currency: 'gold' }, null, good) -> postGood, the piece out of the pack inside the hold
+        ("market", "ListGood") => {
+            let a = super::args::Args::new(&ask.args);
+            let (Some(c), Some(region), Some(pick), Some(price), Some(item)) = (
+                ch,
+                b.region,
+                a.i64("pick", 0),
+                a.i64("price", 1),
+                a.field("item", 2).and_then(|i| serde_json::from_str::<Value>(i).ok()),
+            ) else {
+                return Some(None);
+            };
+            let key = region.to_string();
+            let hubs = match b.market_hubs.get(&key) {
+                Some(h) if !h.is_null() => json!({ key: h }),
+                _ => json!({}),
+            };
+            let rid = b.rids.fresh('k')?;
+            ar::account_market_list(&json!({ "character": c, "region": region, "kind": "item", "item": item,
+                "pick": pick, "price": price, "hubs": hubs, "currency": "gold", "rid": rid }))
+            .ok()
+        }
+        // marketTab.js listForm `piece` / `auction`: marketBook list({ region, kind: 'piece', provenance, wear, price, hubs,
+        // board }) or auction({ region, provenance, wear, opening, hubs, board }) -> postPiece (realmPieceAct)
+        ("market", "ListPiece") => {
+            let a = super::args::Args::new(&ask.args);
+            let (Some(c), Some(region), Some(pv), Some(wear), Some(price)) =
+                (ch, b.region, a.field("provenance", 0), a.i64("wear", 1), a.i64("price", 2))
+            else {
+                return Some(None);
+            };
+            let auction = a.bool("auction", 3).unwrap_or(false);
+            let mut m = json!({ "character": c, "region": region, "provenance": pv, "wear": wear,
+                "hubs": b.market_hubs.clone() });
+            if let Some(at) = b.market_board {
+                m["board"] = json!(at);
+            }
+            let rid = b.rids.fresh('k')?;
+            m["rid"] = json!(rid);
+            if auction {
+                m["opening"] = json!(price);
+                ar::account_market_auction(&m).ok()
+            } else {
+                m["kind"] = json!("piece");
+                m["price"] = json!(price);
+                ar::account_market_list(&m).ok()
+            }
+        }
         _ => return None,
     })
 }
@@ -308,5 +357,31 @@ mod tests {
         assert!(matches!(&got[1], LendStep::Settled(s) if s.1["ok"] == json!(true)));
         assert_eq!(l.heard(r#"{"t":"back","n":1000001,"seq":5}"#, 2000.0), Some(LendStep::Back));
         assert!(!l.busy());
+    }
+
+    #[test]
+    fn the_list_forms_pieces_are_realm_acts() {
+        let mut b =
+            super::super::social::SocialBooks { character: Some("c1".into()), region: Some(17), ..Default::default() };
+        let ask = |verb: &str, args: &[&str]| dfo_intent::UiAsk {
+            screen: "market".into(),
+            verb: verb.into(),
+            args: args.iter().map(|a| a.to_string()).collect(),
+        };
+        let good = realm_act(&ask("ListGood", &["pick=2", "price=40", r#"item={"id":7}"#]), &mut b, None);
+        let body = good.unwrap().unwrap().body.unwrap();
+        assert_eq!(
+            (body["kind"].clone(), body["pick"].clone(), body["item"]["id"].clone()),
+            (json!("item"), json!(2), json!(7))
+        );
+        assert_eq!(body["currency"], json!("gold"));
+        let auc =
+            realm_act(&ask("ListPiece", &["provenance=pv", "wear=90", "price=500", "auction=true"]), &mut b, None);
+        let a = auc.unwrap().unwrap();
+        assert!(a.path.ends_with("/auction") && a.body.as_ref().unwrap()["opening"] == json!(500));
+        let piece =
+            realm_act(&ask("ListPiece", &["provenance=pv", "wear=90", "price=5", "auction=false"]), &mut b, None);
+        assert_eq!(piece.unwrap().unwrap().body.unwrap()["kind"], json!("piece"));
+        assert!(matches!(realm_act(&ask("ListPiece", &["wear=1"]), &mut b, None), Some(None)));
     }
 }

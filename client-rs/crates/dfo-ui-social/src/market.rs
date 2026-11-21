@@ -330,6 +330,19 @@ pub trait MarketState {
         let _ = worth;
         (String::new(), true)
     }
+    /// The List form's hint for a kind (listForm `refresh`): a piece's and an auction's words differ from a material's.
+    fn list_hint_kind(&self, kind: crate::market_list::ListKind, worth: u64) -> (String, bool) {
+        let _ = kind;
+        self.list_hint(worth)
+    }
+    /// marketTab listForm: the pack's pieces the List form may name (`m.goods`, `m.pieces`).
+    fn list_goods(&self) -> Vec<crate::market_list::ListGood> {
+        Vec::new()
+    }
+    /// The pack picker's last pick (packPicker.js pick -> `st.list.good`), by its id.
+    fn list_chosen(&self) -> Option<String> {
+        None
+    }
     /// The last act's word.
     fn word(&self) -> String {
         String::new()
@@ -369,6 +382,22 @@ pub enum MarketIntent {
         material: String,
         units: u32,
         price: u32,
+    },
+    /// marketTab.js listForm: open the pack picker to choose the piece (packPicker.js packPickerNode).
+    List,
+    /// marketTab.js listForm's List (`item`): the pack's piece at `pick` for `price` gold (marketBook `postGood`).
+    ListGood {
+        pick: usize,
+        price: u32,
+        item: String,
+    },
+    /// marketTab.js listForm's List (`piece`) or the auction (`auction`): the crafted piece by its maker's record at
+    /// `price` silver (an auction's opening bid) (marketBook `postPiece`).
+    ListPiece {
+        provenance: String,
+        wear: u32,
+        price: u32,
+        auction: bool,
     },
     /// marketTab.js orderForm's Post: a buy order for `units` of `material` at `price` silver each.
     PostOrder {
@@ -459,6 +488,7 @@ enum Act {
     PostPrice,
     PostSend,
     ListStep(crate::market_list::ListField),
+    ListChoose,
     ListSend,
     Suppliers,
     SellPack,
@@ -693,10 +723,27 @@ impl MarketTab {
         l.button("", "Post the order", ok, Act::PostSend);
     }
 
-    /// marketTab.js `listForm` (the `material` kind): the material, the units, the silver each, the hint, and List.
+    /// marketTab.js `listForm`: the kind, then a material's units and silver each, or the piece chosen in the pack
+    /// picker and its price; the hint, and List.
     fn list_form(&self, l: &mut Lines<Act>, s: &dyn MarketState) {
         use crate::market_list::ListField as F;
         let Some(mut d) = self.list else { return };
+        l.push(Row::plain("Kind", vec![Cell::Step(d.kind.label().into())]), Act::ListStep(F::Kind));
+        if d.kind.picks() {
+            let chosen = chosen_good(s, d.kind);
+            let what = chosen.as_ref().map_or_else(|| "Choose from your pack".to_string(), |g| g.name.clone());
+            l.push(Row::plain("Piece", vec![Cell::Text(what)]), Act::ListChoose);
+            let word = match d.kind {
+                crate::market_list::ListKind::Item => "Price in gold",
+                crate::market_list::ListKind::Auction => "Opening bid (silver)",
+                _ => "Silver",
+            };
+            d.price = d.price.clamp(1, crate::market_list::PRICE_MAX);
+            l.push(Row::plain(word, vec![Cell::Step(d.price.to_string())]), Act::ListStep(F::Price));
+            let (hint, ok) = s.list_hint_kind(d.kind, d.worth());
+            l.note(&hint, Act::None);
+            return l.button("", "List it", ok && chosen.is_some(), Act::ListSend);
+        }
         let all = s.listable();
         d.settle(&all);
         let Some(m) = all.get(d.material) else {
@@ -705,7 +752,7 @@ impl MarketTab {
         l.push(Row::plain("Material", vec![Cell::Step(m.name.clone())]), Act::ListStep(F::Material));
         l.push(Row::plain("Units", vec![Cell::Step(d.units.to_string())]), Act::ListStep(F::Units));
         l.push(Row::plain("Silver each", vec![Cell::Step(d.price.to_string())]), Act::ListStep(F::Price));
-        let (hint, ok) = s.list_hint(d.worth());
+        let (hint, ok) = s.list_hint_kind(d.kind, d.worth());
         l.note(&hint, Act::None);
         l.button("", "List it", ok && d.can(&all), Act::ListSend);
     }
@@ -832,6 +879,26 @@ impl MarketTab {
                 self.list = if self.list.is_some() { None } else { Some(Default::default()) };
                 MarketIntent::None
             }
+            Act::ListChoose => MarketIntent::List,
+            Act::ListSend if self.list.is_some_and(|d| d.kind.picks()) => {
+                let Some(d) = self.list else { return MarketIntent::None };
+                let Some(g) = chosen_good(s, d.kind) else { return MarketIntent::List };
+                if !s.list_hint_kind(d.kind, d.worth()).1 {
+                    return MarketIntent::None;
+                }
+                match (d.kind, g.provenance) {
+                    (crate::market_list::ListKind::Item, _) => {
+                        MarketIntent::ListGood { pick: g.pick, price: d.price, item: g.item }
+                    }
+                    (k, Some(provenance)) => MarketIntent::ListPiece {
+                        provenance,
+                        wear: g.wear,
+                        price: d.price,
+                        auction: k == crate::market_list::ListKind::Auction,
+                    },
+                    _ => MarketIntent::None,
+                }
+            }
             Act::ListSend => {
                 let Some(mut d) = self.list else { return MarketIntent::None };
                 let all = s.listable();
@@ -891,6 +958,12 @@ fn row_units(s: &dyn MarketState, q: &MarketQuery, i: usize) -> Option<u32> {
         MarketRead::Rows(r) => r.get(i).map(|r| r.units.max(1)),
         _ => None,
     }
+}
+
+/// The pack picker's pick, while it fits the kind (marketTab listForm: `st.list.good`, else none chosen).
+fn chosen_good(s: &dyn MarketState, kind: crate::market_list::ListKind) -> Option<crate::market_list::ListGood> {
+    let id = s.list_chosen()?;
+    s.list_goods().into_iter().find(|g| g.id == id && g.fits(kind))
 }
 
 #[cfg(test)]

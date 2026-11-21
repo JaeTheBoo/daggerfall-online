@@ -838,9 +838,10 @@ fn market(verb: &str, a: &Args, b: &mut SocialBooks) -> UiRoute {
     };
     match verb {
         "EditQuery" | "BidStep" | "OpenSuppliers" => UiRoute::Window,
+        // marketTab.js listForm: the pack picker opened over the market (dfo-app open_doors) // pkg-panels-trade
+        "List" => UiRoute::Window, // pkg-panels-trade
         // marketTab.js listForm's List (the `material` kind, silver): marketBook `list(req)`, its id kept for
-        // `list|<req>`. shortcut: the Stores' units only, none put in from the bag first (marketTab fromCarried);
-        // upgrade when the bag's carried units are on the feed
+        // `list|<req>`. The bag's shortfall goes into the Stores first (fromCarried) as its own act, by the world.
         "ListMaterial" => {
             let (Some(material), Some(units), Some(price), Some(c), Some(region)) =
                 (a.named("material"), a.u32("units", 1), a.u32("price", 2), b.character.clone(), b.region)

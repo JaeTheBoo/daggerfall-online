@@ -428,6 +428,9 @@ impl NetWorld {
         if let Some(r) = self.acct.press(ask) {
             return r; // pkg-panels-acct
         }
+        if ask.screen == "packpick" && ask.verb == "Pick" {
+            self.trade.list_pick = ask.args.first().cloned(); // pkg-panels-trade: marketTab.js st.list.good
+        }
         if let Some(r) = self.open.route(ask) {
             return r; // pkg-panels-open
         }

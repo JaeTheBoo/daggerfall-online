@@ -118,6 +118,8 @@ pub struct TradeInbound {
     pub vendors_heard: u64,
     /// The player's pixel is a port town (harbour_rows is_port_town), set by the feed: bankActAsk.js shipBuyAsk's `p`.
     pub port_here: bool,
+    /// The pack picker's last pick (packPicker.js pick -> marketTab.js `st.list.good`), by the piece's id.
+    pub list_pick: Option<String>,
     /// The writs' list answer's `data` (`/v1/writs/list`, src/net/writBook.js list): the Work tab's guild writs,
     /// contracts and commissions (src/ui/workTab.js entries), and how many were heard.
     pub work: Option<Value>,

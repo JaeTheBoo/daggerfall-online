@@ -123,7 +123,17 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
                 .collect()
         })
         .unwrap_or_default();
-    feed.market = Some(Box::new(LiveMarket { read, total, silver, data, region, now_s, road, listable }));
+    // marketTab.js listForm `m.goods` / `m.pieces`: the pack's pieces, each by the pack picker's id and its pick
+    let goods = items.as_array().map_or_else(Vec::new, |a| list_goods(a));
+    // world.js market deps `tithe`: the board's seat's Tithe (boardTithePct), null while the seats' list is unread
+    let tithe = (world.seats.open == Some(true)).then(|| {
+        let seats = world.seats.list.as_ref().and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
+        let at = world.books.social.market_board.map(|[x, y]| [x as f64, y as f64]);
+        dfo_seats::seat_law::board_tithe_pct(seats, region as f64, at)
+    });
+    let chosen = world.trade.list_pick.clone();
+    feed.market =
+        Some(Box::new(LiveMarket { read, total, silver, data, region, now_s, road, listable, goods, chosen, tithe }));
     // the Broker (src/ui/brokerWindow.js): the purse is the pack's Sigil Stones, spendable and locked
     use dfo_tail::sigil::broker as sb;
     let count = |locked| sb::stone_count_of(&items, &sb::stones_locked(&items, locked)) as i64;
@@ -412,14 +422,97 @@ struct LiveMarket {
     now_s: f64,
     road: Vec<String>,
     listable: Vec<Listable>,
+    goods: Vec<dfo_ui_social::market_list::ListGood>,
+    chosen: Option<String>,
+    /// The board's seat's Tithe in whole percents (0: unheld), None while the seats' list is unread.
+    tithe: Option<f64>,
+}
+
+/// marketTab.js listForm's pieces: each pack piece, its pick its place in the save's pack.
+// shortcut: a worn piece is not left out here (the pack picker refuses it; the service refuses the rest).
+fn list_goods(items: &[Value]) -> Vec<dfo_ui_social::market_list::ListGood> {
+    items
+        .iter()
+        .enumerate()
+        .map(|(pick, it)| {
+            // the sheet's id (online/sheet.rs): the item's own, else its place
+            let id = it.get("id").and_then(Value::as_f64).map_or(pick as u64, |n| n as u64).to_string();
+            dfo_ui_social::market_list::ListGood {
+                id,
+                pick,
+                name: super::trade_rules::names::piece_name(it),
+                item: it.to_string(),
+                provenance: it.get("provenance").and_then(Value::as_str).filter(|p| !p.is_empty()).map(String::from),
+                wear: dfo_economy::market::wear_of(it) as u32,
+                masterwork: it.get("quality").and_then(Value::as_f64) == Some(dfo_economy::market::MASTERWORK),
+            }
+        })
+        .collect()
 }
 
 impl MarketState for LiveMarket {
     fn listable(&self) -> Vec<Listable> {
         self.listable.clone()
     }
+    fn list_goods(&self) -> Vec<dfo_ui_social::market_list::ListGood> {
+        self.goods.clone()
+    }
+    fn list_chosen(&self) -> Option<String> {
+        self.chosen.clone()
+    }
+    // marketTab.js listForm refresh: a piece from the pack (gold), an auction and a silver listing, with the Tithe
+    fn list_hint_kind(&self, kind: dfo_ui_social::market_list::ListKind, worth: u64) -> (String, bool) {
+        use dfo_economy::market as m;
+        use dfo_ui_social::market_list::ListKind as K;
+        let (base, ok) = self.list_hint(worth);
+        if !ok && kind == K::Material {
+            return (base, ok);
+        }
+        let up = self.data.as_ref().and_then(|d| d.pointer("/counts/listings")).and_then(Value::as_f64);
+        if up.unwrap_or(0.0) >= m::MARKET_LISTINGS_MAX || worth as f64 > m::MARKET_WORTH_MAX {
+            return (base, false);
+        }
+        let w = worth as f64;
+        let pct = self.tithe;
+        let less = match pct {
+            Some(p) if p > 0.0 => format!("{}% tax and the {p}% Tithe", m::sale_tax(100.0)),
+            _ => format!("{}% tax", m::sale_tax(100.0)),
+        };
+        let fee = m::listing_fee(w);
+        match kind {
+            K::Item => (
+                format!(
+                    "No fee to list. Up for 72 hours on every board. If it sells you get {} (after a 1% fee and {}% tax), collected at a bank. It leaves your pack now and comes back if it does not sell.",
+                    m::gold_text(m::gold_sale_of(0.0, w).gets),
+                    m::sale_tax(100.0)
+                ),
+                true,
+            ),
+            K::Auction => (
+                format!(
+                    "Fee {}, kept if you cancel (only before the first bid). Runs {} hours on every board; each bid beats the last by {}%, and a bid in the last {} minutes adds {} minutes. You get the top bid, less {less}{}.",
+                    m::marks_text(fee),
+                    m::AUCTION_S / 3600.0,
+                    m::AUCTION_RAISE_PCT,
+                    m::AUCTION_LATE_S / 60.0,
+                    m::AUCTION_ADD_S / 60.0,
+                    if pct.is_none() { " and any Tithe" } else { "" }
+                ),
+                fee <= self.silver as f64,
+            ),
+            K::Material | K::Piece => (
+                format!(
+                    "Fee {}, kept if you cancel. Up for 72 hours on every board. If it all sells you get {}, after {less}{}.",
+                    m::marks_text(fee),
+                    m::marks_text(m::seller_gets(w, pct.unwrap_or(0.0))),
+                    if pct.is_none() { ", before any Tithe" } else { "" }
+                ),
+                fee <= self.silver as f64,
+            ),
+        }
+    }
     // marketTab.js listForm refresh, a silver material: the listings' cap, the worth's bound, the fee, what reaches
-    // the seller. shortcut: no seat's Tithe read (m.tithe), so the words say "before any Tithe"
+    // the seller (list_hint_kind adds the seat's Tithe)
     fn list_hint(&self, worth: u64) -> (String, bool) {
         use dfo_economy::market as m;
         let up = self.data.as_ref().and_then(|d| d.pointer("/counts/listings")).and_then(Value::as_f64);
