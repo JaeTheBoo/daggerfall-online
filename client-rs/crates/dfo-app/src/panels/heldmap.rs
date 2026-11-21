@@ -125,6 +125,14 @@ fn load_art(up: &mut dyn FnMut(&UiImage) -> TexId) -> Option<HeldArt> {
     Some(HeldArt { raw, sprite, thumbs, paper_src })
 }
 
+/// The Maps row's stored choice: `auto`, else a positive scale.
+fn map_scale_of(v: &str) -> MapScale {
+    match v.parse::<f64>() {
+        Ok(n) if n.is_finite() && n > 0.0 => MapScale::Fixed(n),
+        _ => MapScale::Auto,
+    }
+}
+
 /// A sub-rect of a picture scaled to `w x h` (nearest).
 fn crop_scaled(img: &UiImage, r: [f64; 4], w: u32, h: u32) -> UiImage {
     let mut rgba = Vec::with_capacity((w * h * 4) as usize);
@@ -317,6 +325,8 @@ impl Panel for Held {
         let plain = self.plain;
         let s = state(self.id, c.feed, &plain);
         let win = self.win.get_or_insert_with(|| HeldMap::new(c.w, c.h, MapScale::Auto));
+        // the Map text and icons row (mapScale.js), read each frame so a change takes at once
+        win.scale_pref = map_scale_of(c.store.get("Prefs/mapScale", "auto"));
         let Some(art) = self.art.as_ref() else { return };
         if !has_state(self.id, c.feed) {
             return;
@@ -478,4 +488,17 @@ fn plan_frame(plan: &dfo_ui_world::inkplan::Plan) -> [f64; 4] {
         return [0.0, 0.0, 1.0, 1.0];
     }
     [x0 - 1.0, y0 - 1.0, x1 - x0 + 2.0, y1 - y0 + 2.0]
+
+}
+
+#[cfg(test)]
+mod tests {
+    use dfo_ui_world::mapui::MapScale;
+
+    #[test]
+    fn the_maps_row_reads_auto_or_its_scale() {
+        assert_eq!(super::map_scale_of("auto"), MapScale::Auto);
+        assert_eq!(super::map_scale_of("1.5"), MapScale::Fixed(1.5));
+        assert_eq!(super::map_scale_of("-1"), MapScale::Auto);
+    }
 }
