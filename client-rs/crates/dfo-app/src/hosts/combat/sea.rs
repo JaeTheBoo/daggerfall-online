@@ -614,7 +614,8 @@ mod tests {
         let mut h = SeaHosts::default();
         let mut out = Out::default();
         assert!(!h.hub_word(0.0, &serde_json::json!({ "k": "x" }), None, &mut out));
-        assert!(h.hub_word(0.0, &serde_json::json!({ "k": "st", "fleets": [4, 5] }), None, &mut out));
+        // `st` is the hello's book, not a flagship's going down
+        assert!(!h.hub_word(0.0, &serde_json::json!({ "k": "st", "fleets": [4, 5] }), None, &mut out));
         assert!(h.down(4.0) && !h.down(6.0));
         let purse = h.fleet_ended(6.0, "sink", &mut out);
         assert_eq!(purse, fleet_of(6.0).purse);
