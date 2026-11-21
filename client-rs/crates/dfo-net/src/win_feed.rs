@@ -7,6 +7,7 @@ use serde_json::Value;
 #[derive(Debug, Default)]
 pub struct WinFeed {
     yeets: Vec<Value>,
+    travellers: Vec<Value>,
 }
 
 impl WinFeed {
@@ -21,8 +22,22 @@ impl WinFeed {
                 }
                 _ => false,
             },
+            // onTraveller(frame): a region room's traveller frame past validTravellerFrame, never mine
+            // (src/scenes/regionChaseHost.js `hear`)
+            "onTraveller" => match args.first() {
+                Some(f) if f.get("id").and_then(Value::as_str).is_some() => {
+                    self.travellers.push(f.clone());
+                    true
+                }
+                _ => false,
+            },
             _ => false,
         }
+    }
+
+    /// The traveller frames heard since the last take, oldest first.
+    pub fn take_travellers(&mut self) -> Vec<Value> {
+        std::mem::take(&mut self.travellers)
     }
 
     /// The park yeets heard since the last take, oldest first.
@@ -44,5 +59,8 @@ mod tests {
         assert!(!w.heard("onOther", &[]));
         assert_eq!(w.take_park_yeets(), vec![json!({ "k": "a", "at": 1 })]);
         assert!(w.take_park_yeets().is_empty());
+        assert!(w.heard("onTraveller", &[json!({ "id": "p" })]));
+        assert!(!w.heard("onTraveller", &[json!({})]));
+        assert_eq!(w.take_travellers().len(), 1);
     }
 }

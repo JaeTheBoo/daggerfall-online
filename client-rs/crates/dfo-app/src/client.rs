@@ -1060,7 +1060,9 @@ impl Client {
                 superseded: r.superseded,
             });
             let stands = d.picked.is_some() && d.room.is_some();
-            NetRows::of(&mut o.world, session, stands)
+            // shortcut: no map pixel handed to the chase yet (None withdraws every band); pass the player's pixel when
+            // the online source exposes it
+            NetRows::of(&mut o.world, session, stands, None)
         });
         let rows: Box<dyn crate::hosts::windows::feed::WindowRows> = match net_rows {
             Some(r) => Box::new(r),
