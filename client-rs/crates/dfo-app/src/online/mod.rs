@@ -22,6 +22,8 @@ pub mod world_state;
 pub mod town_book;
 // pkg-winrows-spawnsrc
 pub mod wild_book;
+// pkg-winrows-lastrows
+pub mod legacy_feet;
 
 #[cfg(test)]
 mod local_play;
@@ -221,6 +223,12 @@ impl OnlineWorld {
     /// The place's collider (online/ground.rs), handed by the client as the place and its ground are built.
     pub fn stand_on(&mut self, collider: Collider) {
         self.collider = collider;
+    }
+
+    // pkg-winrows-lastrows
+    /// The place's collider as handed (`stand_on`), and the pixel whose corner is the scene's origin.
+    pub fn floor(&self) -> (&Collider, Option<(i32, i32)>) {
+        (&self.collider, self.origin)
     }
 
     /// A step through a door the client showed (hosts/interior): the relay room the new place meets in (the street's
