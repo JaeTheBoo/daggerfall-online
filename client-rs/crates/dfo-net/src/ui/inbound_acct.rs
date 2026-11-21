@@ -1539,3 +1539,56 @@ mod growth_act_tests {
         assert_eq!(growth_act("Choose", &s(&["family: Arcane", "path: "])), None);
     }
 }
+
+/// qlLayer.js `take(id, index)` on the online save's quest envelope (questBridge.js `snapshot().questlines`): the
+/// piece goes to the pack (`items`; ctx.offerReward's pile at the feet is the page's), the offer is gone, and a
+/// named piece spends its line's name (`history["named:<questName>"]`). Whether the save changed.
+// shortcut: the piece lands in the pack, not RW1's pile opened over it; upgrade when the client drops loot piles.
+pub fn ql_take(args: &[String], save: &mut Value) -> bool {
+    let word = |k: &str| args.iter().find_map(|a| a.trim().strip_prefix(k)).map(|v| v.trim().trim_matches('"'));
+    let (Some(id), Some(index)) = (word("offer:"), word("index:").and_then(|i| i.parse::<usize>().ok())) else {
+        return false;
+    };
+    let Some(offers) = save.pointer_mut("/quest/questlines/offers").and_then(Value::as_array_mut) else {
+        return false;
+    };
+    let Some(i) = offers.iter().position(|o| o.get("id").is_some_and(|v| v.to_string() == id)) else { return false };
+    let Some(piece) = offers[i].pointer(&format!("/pieces/{index}")).cloned() else { return false };
+    let offer = offers.remove(i);
+    if piece.get("named") == Some(&Value::Bool(true)) {
+        let q = offer.get("questName").and_then(Value::as_str).unwrap_or_default();
+        let name = piece.pointer("/item/name").and_then(Value::as_str).unwrap_or_default().to_string();
+        if let Some(h) = save.pointer_mut("/quest/questlines").and_then(Value::as_object_mut) {
+            let hist = h.entry("history").or_insert_with(|| serde_json::json!({}));
+            if hist.is_object() {
+                hist[format!("named:{q}")] = Value::String(name);
+            }
+        }
+    }
+    if !save["items"].is_array() {
+        save["items"] = serde_json::json!([]);
+    }
+    if let Some(items) = save["items"].as_array_mut() {
+        items.push(piece.get("item").cloned().unwrap_or(Value::Null));
+    }
+    true
+}
+
+#[cfg(test)]
+mod ql_take_tests {
+    use super::ql_take;
+    use serde_json::json;
+
+    #[test]
+    fn a_take_moves_the_piece_and_drops_the_offer() {
+        let mut save = json!({ "quest": { "questlines": { "offers": [
+            { "id": 3, "questName": "Q1", "pieces": [{ "item": { "name": "a" } }, { "named": true, "item": { "name": "Blade" } }] }
+        ] } } });
+        let args = vec!["offer: \"3\"".to_string(), "index: 1".to_string()];
+        assert!(ql_take(&args, &mut save));
+        assert_eq!(save["items"], json!([{ "name": "Blade" }]));
+        assert_eq!(save["quest"]["questlines"]["offers"], json!([]));
+        assert_eq!(save["quest"]["questlines"]["history"]["named:Q1"], "Blade");
+        assert!(!ql_take(&args, &mut save), "gone");
+    }
+}

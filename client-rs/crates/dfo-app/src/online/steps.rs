@@ -43,6 +43,7 @@ pub fn apply(ask: &UiAsk, save: &mut Value, book: &mut Vec<Value>) -> bool {
             }
             keep_book(save, book)
         }
+        ("questlines", "Take") => dfo_net::ui::inbound_acct::ql_take(&ask.args, save), // pkg-panels-acct
         _ => false,
     }
 }
