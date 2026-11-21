@@ -2,10 +2,10 @@
 //! is src/ui/waypointMenu.js, dfo-ui-panes' `WaypointMenu`): a right press on the world sheet opens the box on the
 //! flag under it, or the box that adds one there. Every answer goes to the world as the `waypoint` screen's request.
 //!
-//! The flags shown are the ones this sheet added or edited.
-// shortcut: the JS's store (src/systems/map/mapWaypoints.js) keeps personal flags on the device and the shared ones
-// come over the relay; neither list is on this client's wire, so the sheet echoes its own requests. Upgrade when the
-// feed carries the waypoints. PARTLY.
+//! The flags are mapWaypoints.js's store: kept on the device under WAYPOINT_STORE_KEY (`{list, follow}`), read once and
+//! written after each change.
+// shortcut: party and guild flags come over the relay in the JS (waypoint lines in the group chats); this client's
+// feed does not carry them, so only personal flags are offered and kept. Upgrade when the chats carry the lines.
 
 use dfo_ui::Quads;
 use dfo_ui_enhanced::sheet::{Sheet, View};
@@ -32,6 +32,55 @@ pub struct HeldWaypoints {
     pub flags: Vec<Flag>,
     pub menu: Option<(WaypointMenu, Sheet<WpHit>)>,
     made: u32,
+    /// Whether the device's store was read.
+    read: bool,
+}
+
+/// mapWaypoints.js `WAYPOINT_STORE_KEY`.
+pub const WAYPOINT_STORE_KEY: &str = "dfjs.waypoints";
+
+fn device() -> dfo_net::identity::FileStorage {
+    let dir = crate::store::config_dir().map_or_else(|| std::env::temp_dir().join("dfo-online"), |d| d.join("device"));
+    dfo_net::identity::FileStorage::new(dir)
+}
+
+/// mapWaypoints.js `readState`: the kept flags, each checked (a known kind, an id, a place on the map).
+pub fn read_flags(raw: Option<&str>) -> Vec<Flag> {
+    let Some(v) = raw.and_then(|r| serde_json::from_str::<serde_json::Value>(r).ok()) else { return Vec::new() };
+    let follow: Vec<&str> =
+        v["follow"].as_array().map(|a| a.iter().filter_map(|x| x.as_str()).collect()).unwrap_or_default();
+    let list = v["list"].as_array().cloned().unwrap_or_default();
+    list.iter()
+        .filter_map(|w| {
+            let kind = w["kind"].as_str().filter(|k| ["personal", "party", "guild"].contains(k))?;
+            let id = w["id"].as_str()?;
+            let (mx, my) = (w["mx"].as_f64().filter(|x| x.is_finite())?, w["my"].as_f64().filter(|y| y.is_finite())?);
+            let id: String = id.chars().take(24).collect();
+            let wp = Waypoint {
+                followed: follow.contains(&id.as_str()),
+                id,
+                name: w["name"].as_str().filter(|n| !n.trim().is_empty()).unwrap_or("Waypoint").trim().to_string(),
+                kind: kind.to_string(),
+                color: w["color"].as_str().unwrap_or("").to_string(),
+                mine: w["mine"] != serde_json::json!(false),
+                by: w["by"].as_str().unwrap_or("").chars().take(40).collect(),
+            };
+            Some(Flag { wp, mx, my })
+        })
+        .collect()
+}
+
+/// mapWaypoints.js `save`'s word: the list and the followed ids.
+pub fn write_flags(flags: &[Flag]) -> String {
+    let list: Vec<serde_json::Value> = flags
+        .iter()
+        .map(|f| {
+            serde_json::json!({ "id": f.wp.id, "kind": f.wp.kind, "name": f.wp.name, "color": f.wp.color,
+                "mx": f.mx, "my": f.my, "mine": f.wp.mine, "by": f.wp.by })
+        })
+        .collect();
+    let follow: Vec<&str> = flags.iter().filter(|f| f.wp.followed).map(|f| f.wp.id.as_str()).collect();
+    serde_json::json!({ "list": list, "follow": follow }).to_string()
 }
 
 /// waypointFlags.js `flagBox`, plus the name under the foot (`_waypointAt`'s `+ 12`).
@@ -44,6 +93,24 @@ fn css_rgb(css: &str) -> u32 {
 }
 
 impl HeldWaypoints {
+    /// The device's flags, read once (mapWaypoints.js `store`).
+    pub fn ensure_read(&mut self) {
+        // a test's sheet keeps nothing on the device
+        if std::mem::replace(&mut self.read, true) || cfg!(test) {
+            return;
+        }
+        use dfo_net::identity::Storage;
+        self.flags = read_flags(device().get(WAYPOINT_STORE_KEY).as_deref());
+    }
+
+    fn save(&self) {
+        use dfo_net::identity::Storage;
+        if cfg!(test) {
+            return;
+        }
+        device().set(WAYPOINT_STORE_KEY, &write_flags(&self.flags));
+    }
+
     /// mapWaypoints.js `nextWaypointName`.
     pub fn next_name(&self) -> String {
         (1..1000)
@@ -76,12 +143,19 @@ impl HeldWaypoints {
 
     /// The box's request echoed on the sheet's flags (the store's own law, mapWaypoints.js `addWaypoint` ..).
     fn echo(&mut self, r: &WaypointRequest) {
+        self.ensure_read();
         let find = |f: &mut Vec<Flag>, id: &str| f.iter().position(|x| x.wp.id == id);
         match r {
             WaypointRequest::Add { kind, mx, my, name, color } => {
                 self.made += 1;
                 let wp = Waypoint {
-                    id: format!("local{}", self.made),
+                    id: format!(
+                        "wp{}{}",
+                        std::time::SystemTime::now()
+                            .duration_since(std::time::UNIX_EPOCH)
+                            .map_or(0, |d| d.as_millis() % 1_000_000_000),
+                        self.made
+                    ),
                     name: name.clone(),
                     kind: kind.clone(),
                     color: color.clone(),
@@ -106,8 +180,9 @@ impl HeldWaypoints {
                 }
             }
             WaypointRequest::Remove(id) => self.flags.retain(|f| &f.wp.id != id),
-            _ => {}
+            _ => return,
         }
+        self.save();
     }
 
     /// A request out of the box: the box closes on all but a recolour and a follow (waypointMenu.js keeps the box up
@@ -192,5 +267,22 @@ mod tests {
         assert_eq!(w.next_name(), "Waypoint 2");
         assert!(w.key("Escape", None).is_none());
         assert!(w.menu.is_none());
+    }
+
+    #[test]
+    fn the_store_reads_back_what_it_wrote_and_drops_a_bad_flag() {
+        let wp = Waypoint {
+            id: "a".into(),
+            name: "Camp".into(),
+            kind: "personal".into(),
+            followed: true,
+            mine: true,
+            ..Waypoint::default()
+        };
+        let flags = vec![Flag { wp, mx: 10.0, my: 20.0 }];
+        let back = read_flags(Some(&write_flags(&flags)));
+        assert_eq!(back, flags);
+        let bad = r#"{"list":[{"id":"b","kind":"other","mx":1,"my":1},{"id":"c","kind":"guild","mx":"x","my":1}]}"#;
+        assert!(read_flags(Some(bad)).is_empty());
     }
 }

@@ -335,6 +335,7 @@ impl Panel for Held {
                     paint_caret(&mut canvas, px, py, yaw, pen::PLAYER);
                 }
                 quest_marks(&mut canvas, win.view, c.feed);
+                self.wp.ensure_read();
                 self.wp.paint(&mut canvas, win.view);
                 if let Some(sel) = &win.selected {
                     let (sx, sy) = to_paper(win.view, sel.pixel.0 as f64 + 0.5, sel.pixel.1 as f64 + 0.5);
