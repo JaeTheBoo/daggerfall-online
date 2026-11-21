@@ -64,6 +64,8 @@ pub struct RegionChase {
     pub yielded: Vec<String>,
     /// The band and raider lives last pruned at.
     lives: (f64, f64),
+    /// The clock the books last stepped at (`frame`'s dt). // pkg-winrows-chase2
+    pub last_ms: f64, // pkg-winrows-chase2
 }
 
 impl RegionChase {
@@ -136,6 +138,185 @@ impl RegionChase {
         }
     }
 }
+
+// pkg-winrows-chase2
+/// What the two chase books read of the world each frame (src/scenes/world.js `bandFrame`'s and `raidFrame`'s
+/// deps), set by the caller. The spent ids said go to [`ChaseWorld::said`] (`owSaySpent`).
+#[derive(Clone, Debug, Default)]
+pub struct ChaseWorld {
+    /// `!!travelView?.active`.
+    pub up: bool,
+    /// Dead, the death screen up, paused, or a world being moved.
+    pub holds: bool,
+    /// No band chase can run here (world.js bandFrame's gate: not outdoors and walking).
+    pub off: bool,
+    /// `worldTimeScale()`.
+    pub scale: f64,
+    /// `state.worldCoords(player.pos)`: native x, z.
+    pub feet: (f64, f64),
+    /// `playerTravelPixel()`.
+    pub pixel: (f64, f64),
+    /// `isNight(minuteNow())`.
+    pub night: bool,
+    pub band_ms: f64,
+    pub raid_ms: f64,
+    pub perf_now: f64,
+    /// The ids said spent this frame (`owSaySpent`).
+    pub said: Vec<String>,
+}
+
+// shortcut: no band or raider is listed (bandsNear / raidersNear over a `Value` book are not fed), so no chase of my
+// own starts and none is stood; feed the travel bands when the Overworld travel view runs.
+impl dfo_rulesac::band_chase::BandDoor<Value, ()> for ChaseWorld {
+    fn move_busy(&self) -> bool {
+        false
+    }
+    fn view_up(&self) -> bool {
+        self.up
+    }
+    fn holds(&self) -> bool {
+        self.holds
+    }
+    fn chase_off(&self) -> bool {
+        self.off
+    }
+    fn band_ms(&self) -> f64 {
+        self.band_ms
+    }
+    fn feet(&self) -> (f64, f64) {
+        self.feet
+    }
+    fn scale(&self) -> f64 {
+        self.scale
+    }
+    fn pixel(&self) -> (f64, f64) {
+        self.pixel
+    }
+    fn bands_near(&mut self, _at: (f64, f64), _ms: f64, _night: bool) -> Vec<Value> {
+        Vec::new()
+    }
+    fn night_at(&mut self, _ms: f64) -> bool {
+        self.night
+    }
+    fn stealth(&self) -> f64 {
+        0.0
+    }
+    fn perf_now(&self) -> f64 {
+        self.perf_now
+    }
+    fn roll(&mut self) -> f64 {
+        1.0
+    }
+    fn roll_make(&mut self, _b: &Value) -> Option<()> {
+        None
+    }
+    fn wander(&mut self, b: &Value, _ms: f64) -> (f64, f64) {
+        use dfo_rulesac::band_chase::Chasee;
+        b.chase_at()
+    }
+    fn room(&mut self, _mk: Option<&()>) -> bool {
+        false
+    }
+    fn journey_met(&mut self) -> dfo_rulesac::band_chase::Met {
+        dfo_rulesac::band_chase::Met::Ignored
+    }
+    fn yaw(&mut self, _pos: (f64, f64)) -> f64 {
+        0.0
+    }
+    fn stand(&mut self, _mk: Option<&()>, _yaw: f64, _dist: f64) -> bool {
+        false
+    }
+    fn say_spent(&mut self, id: &str) {
+        self.said.push(id.to_owned());
+    }
+}
+
+// shortcut: never at sea on my own helm and no naval raiders (the naval host keeps no ship of mine), so a raider
+// chase of mine is given up; read the helm when the naval host boards one.
+impl dfo_rulesac::band_chase::RaidDoor<Value> for ChaseWorld {
+    fn holds(&self) -> bool {
+        self.holds
+    }
+    fn at_sea(&self) -> bool {
+        false
+    }
+    fn naval_on(&self) -> bool {
+        false
+    }
+    fn raid_ships(&mut self, _at_sea: bool) {}
+    fn naval_held(&self) -> Vec<(String, (f64, f64))> {
+        Vec::new()
+    }
+    fn scale(&self) -> f64 {
+        self.scale
+    }
+    fn view_up(&self) -> bool {
+        self.up
+    }
+    fn feet(&self) -> (f64, f64) {
+        self.feet
+    }
+    fn night(&self) -> bool {
+        self.night
+    }
+    fn perf_now(&self) -> f64 {
+        self.perf_now
+    }
+    fn raid_ms(&self) -> f64 {
+        self.raid_ms
+    }
+    fn pixel(&self) -> (f64, f64) {
+        self.pixel
+    }
+    fn raiders_near(&mut self, _at: (f64, f64), _ms: f64) -> Vec<Value> {
+        Vec::new()
+    }
+    fn sea(&mut self, _x: f64, _z: f64) -> bool {
+        false
+    }
+    fn contact(&mut self) {}
+    fn say_spent(&mut self, id: &str) {
+        self.said.push(id.to_owned());
+    }
+}
+
+impl RegionChase {
+    /// src/scenes/world.js frame: `bandFrame(performance.now(), dt)` then `raidFrame(dt)`, over the two books.
+    pub fn frame(&mut self, w: &mut ChaseWorld, dt: f64) {
+        let now = w.perf_now;
+        self.bands.frame(w, now, dt);
+        self.raids.frame(w, dt);
+    }
+
+    /// src/scenes/travelViewMarks.js (the bands' and the raiders' marks; a chase of mine is not a peer's): a band or raider a peer's chase holds, marked where they say it is
+    /// (`bandPlace`'s `bandPeerChase`, `seaRaidPeerChase(r.id) ?? r`), placed by `at` (native x, z to the view).
+    pub fn tv_marks(
+        &mut self,
+        at: &dyn Fn(f64, f64) -> Option<(f64, f64, bool)>,
+    ) -> Vec<dfo_ui_world::travel::view::Mark> {
+        let bands: BTreeSet<String> = self.bands.peer.keys().cloned().collect();
+        self.peer_marks()
+            .into_iter()
+            .filter_map(|(id, h)| {
+                let (x, y, front) = at(h.x, h.z)?;
+                let band = bands.contains(&id);
+                // shortcut: a band's label is not its make's (bandLabel(mk.name, n): no make is rolled here); roll
+                // it when the travel bands are fed.
+                Some(dfo_ui_world::travel::view::Mark {
+                    key: format!("{}:{id}", if band { "band" } else { "raid" }),
+                    label: if band { "Band" } else { "Pirates" }.into(),
+                    kind: if band { "band" } else { "raider ship" }.into(),
+                    x,
+                    y,
+                    front,
+                    pick: band,
+                    badge: false,
+                })
+            })
+            .collect()
+    }
+}
+// pkg-winrows-chase2 end
 
 #[cfg(test)]
 mod tests {
