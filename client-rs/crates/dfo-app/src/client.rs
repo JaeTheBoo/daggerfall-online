@@ -293,6 +293,27 @@ impl Client {
         if let Some(p) = want.as_ref().filter(|_| !demo) {
             self.source.arrived(p, loaded.entry);
         }
+        // pkg-winrows-reach2: the door's token asked before the step joins its room (hosts/windows/door_token.rs
+        // `moved`, src/scenes/world.js onPreTransition/onInteriorLeave/onDungeonLeave/dwTeleported)
+        if let Some(m) = crate::hosts::windows::door_token::DoorMove::of(
+            self.shown.as_ref().and_then(Option::as_ref),
+            want.as_ref().filter(|_| !demo),
+        ) {
+            let now = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0.0, |d| d.as_millis() as f64);
+            let s = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().and_then(|o| {
+                o.driver.relay.as_ref().map(|r| crate::hosts::windows::feed::RoomSession {
+                    url: r.url().to_string(),
+                    room: r.room.clone().unwrap_or_default(),
+                    terminal: r.terminal,
+                    superseded: r.superseded,
+                })
+            });
+            let out = self.windows.door_token.moved(m, s, now);
+            out.intents.into_iter().for_each(|i| self.input.push(i));
+        }
+        // pkg-winrows-reach2 end
         // online, the door's step joins the new place's relay room (hosts/interior Walked)
         let walked = self.interior.take_walked();
         if let (Some(w), Some(o)) = (walked, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
@@ -520,6 +541,13 @@ impl Client {
             if let (Some(m), Some(o)) = (met, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
                 o.met(m);
             }
+            // pkg-winrows-reach2: a Portal Stone used and the map's pick while one is armed are the stone host's
+            // (src/scenes/world.js openPortal -> portalStoneHost.js openPortalStone, the map's onTeleport -> standPortal)
+            let intents = {
+                let player = self.source.player();
+                crate::hosts::windows::portal_stone::route(intents, player, self.windows.portal_stone.armed())
+            };
+            // pkg-winrows-reach2 end
             if !held {
                 self.source.tick(TICK, &self.combat.fight.swing_of(&intents));
             }
@@ -1196,6 +1224,22 @@ impl Client {
             });
         }
         // pkg-winrows-callers end
+        // pkg-winrows-reach2: a stone's teleport map (portalStoneHost.js openPortalStone's buildTravelMapWindow), and a
+        // map shut with no pick spends nothing
+        if std::mem::take(&mut self.windows.open_map) {
+            self.screens.open(crate::screens::Screen::Travel, &Ctx::of(&*self.source));
+        } else if self.windows.portal_stone.armed() && self.screens.shown() != Some(crate::screens::Screen::Travel) {
+            self.windows.portal_stone.map_shut();
+        }
+        // the legacy host's waiting fall is the Succession window's feed (legacyHost.js -> world.js openLegacySuccession);
+        // offline the feed keeps its samples
+        if fare_online && self.panels.feed.succession != self.windows.legacy.succession {
+            self.panels.feed.succession = self.windows.legacy.succession.clone();
+        }
+        if let Some(o) = self.windows.start_options.take() {
+            self.panels.feed.start_choice = Some(o);
+        }
+        // pkg-winrows-reach2 end
         // notrows: the event board, its switches off the prefs shelf, its plate for the HUD's draw
         let store = &self.screens.store;
         let piece_off = dfo_ui_hud::layout::hidden(&self.panels.arrange.prefs, &self.panels.arrange.layout, "events");

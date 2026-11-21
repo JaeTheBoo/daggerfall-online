@@ -118,6 +118,9 @@ pub struct Feed {
     /// The founding choice's options (chargen's `legacyModelScreen`) and whether the account is online.
     pub legacy: Option<(Vec<ModelOption>, bool)>,
     pub succession: Option<Succession>,
+    // pkg-winrows-reach2
+    /// The start's question's rows, while the starts host asks it (panels::start_choice).
+    pub start_choice: Option<Vec<dfo_ui_frame::start_choice::StartOption>>,
     pub ketch: Option<(KetchView, bool)>,
     pub warden: Option<(WardenFight, f64)>,
     pub star_tracker: Option<StarTracker>,

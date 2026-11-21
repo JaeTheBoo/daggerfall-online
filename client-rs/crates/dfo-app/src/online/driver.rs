@@ -331,6 +331,13 @@ impl Driver {
         (v["ok"] != json!(true)).then(|| account_refusal_text(v["error"].as_str().unwrap_or("server")).to_string())
     }
 
+    // pkg-winrows-reach2
+    /// A realm boot's refusal (`realmRefusalText`), the realm home host's line.
+    fn realm_refusal(v: &Value) -> String {
+        let e = v["error"].as_str().unwrap_or("server");
+        crate::hosts::windows::realm_home::RealmHome::refused(e).says.concat()
+    }
+
     /// The service no longer honours the kept session: forget it, back to the form.
     fn refused(&self, v: &Value, why: String) {
         if v["error"] == json!("auth") {
@@ -417,7 +424,9 @@ impl Driver {
                     Err(_) => self.front.lock().refused(account_refusal_text("server")),
                 },
             },
-            Done::Joined(v) => match Self::refusal(&v) {
+            // pkg-winrows-reach2: the realm's boot refused in the realm door's words (src/scenes/world.js
+            // `realmRefusalText(realmBoot.error)`, hosts/windows/realm_home.rs `refused`)
+            Done::Joined(v) => match Self::refusal(&v).map(|_| Self::realm_refusal(&v)) {
                 Some(why) => self.back_to_pick(&why),
                 None => {
                     let id = v["data"]["id"].as_str().unwrap_or_default().to_string();
@@ -429,7 +438,7 @@ impl Driver {
                 let maps = maps.as_ref().and_then(|[m, c, p]| dfo_assets::maps::MapsFile::new(m, c, p).ok());
                 // shortcut: a gzip-packed save (the join's `gzip`) does not read as JSON here; upgrade with a gunzip
                 // when the service packs saves for this client.
-                match (Self::refusal(&v), SavePlace::of(&v["data"], maps.as_ref())) {
+                match (Self::refusal(&v).map(|_| Self::realm_refusal(&v)), SavePlace::of(&v["data"], maps.as_ref())) {
                     (Some(why), _) => self.back_to_pick(&why),
                     (None, None) => self.back_to_pick(account_refusal_text("no-data")),
                     (None, Some(place)) => self.enter(place, &v["data"], world, now),

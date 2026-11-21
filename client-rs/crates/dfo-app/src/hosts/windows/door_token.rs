@@ -25,6 +25,31 @@ struct Pending {
     until: f64,
 }
 
+/// Which of the JS's three doors a place change is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DoorMove {
+    Enter,
+    Leave,
+    Jump,
+}
+
+impl DoorMove {
+    /// The open world into a building or a dungeon is a door in, back out a door out, any other change of place a
+    /// jump (a travel, a teleport). The first place (a boot) is none.
+    pub fn of(from: Option<&dfo_intent::Place>, to: Option<&dfo_intent::Place>) -> Option<Self> {
+        use dfo_intent::Place as P;
+        let (from, to) = (from?, to?);
+        if from == to {
+            return None;
+        }
+        Some(match (from, to) {
+            (P::Exterior { .. }, P::Interior { .. } | P::Dungeon { .. }) => DoorMove::Enter,
+            (P::Interior { .. } | P::Dungeon { .. }, P::Exterior { .. }) => DoorMove::Leave,
+            _ => DoorMove::Jump,
+        })
+    }
+}
+
 #[derive(Default)]
 pub struct DoorToken {
     /// The cell room a door leads back to.
@@ -55,7 +80,11 @@ impl DoorToken {
 
     /// A door into a building or a dungeon: the cell room left is the way back.
     pub fn entering(&mut self, rows: &dyn WindowRows, now: f64) -> WinOut {
-        let Some(s) = live(rows.session()) else { return WinOut::default() };
+        self.entering_at(rows.session(), now)
+    }
+
+    fn entering_at(&mut self, s: Option<RoomSession>, now: f64) -> WinOut {
+        let Some(s) = live(s) else { return WinOut::default() };
         if dfo_net::rooms::is_cell_room(&s.room) {
             self.back = Some(s.room.clone());
         }
@@ -66,17 +95,36 @@ impl DoorToken {
 
     /// A door out: the way back's room.
     pub fn leaving(&mut self, rows: &dyn WindowRows, now: f64) -> WinOut {
+        self.leaving_at(rows.session(), now)
+    }
+
+    fn leaving_at(&mut self, s: Option<RoomSession>, now: f64) -> WinOut {
         self.armed = false;
         let back = self.back.clone();
-        self.change(live(rows.session()), back, now)
+        self.change(live(s), back, now)
     }
 
     /// A jump (a teleport, a travel): no way back.
     pub fn jumping(&mut self, rows: &dyn WindowRows, now: f64) -> WinOut {
+        self.jumping_at(rows.session(), now)
+    }
+
+    fn jumping_at(&mut self, s: Option<RoomSession>, now: f64) -> WinOut {
         self.back = None;
         self.armed = false;
         self.walked = false;
-        self.change(live(rows.session()), None, now)
+        self.change(live(s), None, now)
+    }
+
+    /// A place change as the client loads it, with the relay's session as it stood before the step's join
+    /// (src/scenes/world.js: `onPreTransition` -> `doorToken.entering()`, `onInteriorLeave`/`onDungeonLeave` ->
+    /// `doorToken.leaving()`, the teleport's `dwTeleported` -> `doorToken.jumping()`).
+    pub fn moved(&mut self, m: DoorMove, s: Option<RoomSession>, now: f64) -> WinOut {
+        match m {
+            DoorMove::Enter => self.entering_at(s, now),
+            DoorMove::Leave => self.leaving_at(s, now),
+            DoorMove::Jump => self.jumping_at(s, now),
+        }
     }
 
     /// One frame: a change waits for its room; else an exit walked toward asks the way back's token once.
@@ -149,5 +197,19 @@ mod tests {
         let mut t = DoorToken::default();
         assert_eq!(t.jumping(&rows, 0.0).intents.len(), 1);
         assert!(t.frame(&f, &rows).intents.is_empty(), "pending");
+    }
+
+    #[test]
+    fn a_place_change_is_a_door_in_a_door_out_or_a_jump() {
+        use dfo_intent::Place as P;
+        let ext = |px| P::Exterior { px, py: 1, region: String::new(), location: String::new() };
+        let room = P::Interior { block: "B".into(), record: 1 };
+        assert_eq!(DoorMove::of(Some(&ext(1)), Some(&room)), Some(DoorMove::Enter));
+        assert_eq!(DoorMove::of(Some(&room), Some(&ext(1))), Some(DoorMove::Leave));
+        assert_eq!(DoorMove::of(Some(&ext(1)), Some(&ext(9))), Some(DoorMove::Jump));
+        assert_eq!(DoorMove::of(None, Some(&ext(1))), None);
+        let s = Some(RoomSession { url: "wss://r".into(), room: "cell:1:1".into(), ..Default::default() });
+        let mut d = DoorToken::default();
+        assert_eq!(d.moved(DoorMove::Enter, s, 0.0).intents.len(), 1);
     }
 }

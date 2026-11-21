@@ -54,6 +54,7 @@ pub fn fill(f: &mut Feed) {
         difficulty: "Hard".into(),
         seed: 1234,
         gentle: false,
+        answer: None,
         view: LockView {
             pins: vec![pin(PinPhase::Rising, 0.5), pin(PinPhase::Set, 1.0), pin(PinPhase::Rest, 0.0)],
             next: 1,
