@@ -35,7 +35,6 @@ pub mod text {
 }
 
 /// spellcast.js `savingThrow(2, EFFECT_FLAGS.Disease, target, 0, rolls)`: the percent of a disease that lands.
-// shortcut: the port's resistance channel (entityResistMod, a worn affix's) is not read for a disease.
 fn disease_save(entity: &Value, rolls: &mut dyn FnMut() -> f64) -> f64 {
     use dfo_rulese::scenes::stats_resist::{self as sr, SaveTarget, Tolerances};
     let el = 2;
@@ -71,7 +70,11 @@ fn disease_save(entity: &Value, rolls: &mut dyn FnMut() -> f64) -> f64 {
         bio_magic: f("biographyResistMagicMod"),
         bio_poison: f("biographyResistPoisonMod"),
         bio_disease: f("biographyResistDiseaseMod"),
-        resist: Vec::new(),
+        resist: entity
+            .pointer("/_mods/resist")
+            .and_then(Value::as_object)
+            .map(|r| r.iter().map(|(k, v)| (k.clone(), v.as_f64().unwrap_or(0.0))).collect())
+            .unwrap_or_default(),
         willpower: dfo_sheet::stats::live_stat(&me, dfo_sheet::Stat::Willpower),
         active_effects: effects,
     };
@@ -90,6 +93,53 @@ fn disease_save(entity: &Value, rolls: &mut dyn FnMut() -> f64) -> f64 {
         100.0
     };
     percent.clamp(0.0, 100.0)
+}
+
+/// spellcast.js `careerTolerance(career, flag)`.
+fn career_tolerance(career: &Value, flag: i64) -> &'static str {
+    let has = |k: &str| career.get(k).and_then(Value::as_i64).unwrap_or(0) & flag == flag;
+    if has("resistanceFlags") {
+        "Resistant"
+    } else if has("immunityFlags") {
+        "Immune"
+    } else if has("lowToleranceFlags") {
+        "LowTolerance"
+    } else if has("criticalWeaknessFlags") {
+        "CriticalWeakness"
+    } else {
+        "Normal"
+    }
+}
+
+/// effects.js `isEntityImmuneToDisease`: a career's immunity, a vampire's or werebeast's override, or a race immune
+/// to disease unless the career is weak to it.
+pub fn immune_to_disease(e: &Value) -> bool {
+    const DISEASE: i64 = 64;
+    let career = e.get("career").unwrap_or(&Value::Null);
+    if career_tolerance(career, DISEASE) == "Immune" {
+        return true;
+    }
+    let truthy = |v: Option<&Value>| v.is_some_and(|v| !v.is_null() && v != &Value::Bool(false));
+    let o = e.get("racialOverride");
+    if (truthy(o) && !truthy(o.and_then(|o| o.get("ended")))) || truthy(e.get("racialOverridePending")) {
+        return true;
+    }
+    if e.get("isPlayer") == Some(&Value::Bool(true)) {
+        let flags = e
+            .get("raceTemplate")
+            .filter(|r| !r.is_null())
+            .map(|r| r.get("immunityFlags").and_then(Value::as_i64).unwrap_or(0))
+            .or_else(|| {
+                let r = e.get("raceId").and_then(Value::as_u64).and_then(|i| dfo_sheet::races::race_by_id(i as u8));
+                let r = r.or_else(|| e.get("race").and_then(Value::as_str).and_then(dfo_sheet::races::race_by_key));
+                r.map(|r| i64::from(r.immunity_flags))
+            });
+        if flags.unwrap_or(0) & DISEASE != 0 {
+            let t = career_tolerance(career, DISEASE);
+            return t != "LowTolerance" && t != "CriticalWeakness";
+        }
+    }
+    false
 }
 
 /// items.js `eatFood(item, collection, { entity, now, rolls, currentDay, inflict, rules })` with the arc on: `None` for
@@ -140,8 +190,8 @@ pub fn eat_food(
         let list: &[i64] = if s == Sick::Foul { &sv::FOUL_MEAL_DISEASES } else { &sv::MILD_MEAL_DISEASES };
         let day = (now / 1440.0).trunc();
         let mut save = |t: &Value, r: &mut dyn FnMut() -> f64| disease_save(t, r);
-        // shortcut: a vampire's or a werebeast's immunity (isEntityImmuneToDisease) is not read; none is immune.
-        dfo_sysa::diseases::inflict_disease(e, list, day, rolls, &mut save, false);
+        let immune = immune_to_disease(e);
+        dfo_sysa::diseases::inflict_disease(e, list, day, rolls, &mut save, immune);
     }
     let rations = it.template_index == sv::template::RATIONS;
     let line = if rations {
@@ -188,5 +238,8 @@ mod tests {
         assert_eq!(again["kind"], "notEaten");
         assert_eq!(pack.len(), 1);
         assert_eq!(stored_of(Some("false")), Some(Value::Bool(false)));
+        assert!(immune_to_disease(&json!({ "racialOverride": { "kind": "vampire" } })));
+        assert!(!immune_to_disease(&json!({ "racialOverride": { "ended": true } })));
+        assert!(immune_to_disease(&json!({ "career": { "immunityFlags": 64 } })));
     }
 }
