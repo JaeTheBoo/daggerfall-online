@@ -532,6 +532,11 @@ impl Client {
     fn junction_step(&mut self, key: bool) {
         use crate::junction::{SharedRoads, WorldFollow};
         use dfo_travel::follow::FollowEvent;
+        // hosts3-roads: the map's paths past the Bay are the roads laid so far (the feed's old junction let go first)
+        self.panels.feed.junction = None;
+        if let Some(n) = self.roads.as_mut().and_then(std::rc::Rc::get_mut) {
+            self.scenes3.roads.hand_past(&mut n.past);
+        }
         let Some(origin) = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin()) else {
             self.panels.feed.junction = None;
             return;
@@ -865,7 +870,7 @@ impl Client {
         let (broker_eye, broker_fwd) = (hf.eye, hf.fwd); // pkg-panels-trade
         self.world.scene.sections.broker = self.scenes3.broker.row(wall_ms); // pkg-panels-trade
         let broker_feet = [hf.eye[0], hf.eye[1] - dfo_scene::build::EYE_HEIGHT, hf.eye[2]]; // pkg-panels-trade
-        // hosts3-gaps4: the ride's frame (the saddle's pace and panel, my dragon's view)
+                                                                                            // hosts3-gaps4: the ride's frame (the saddle's pace and panel, my dragon's view)
         let gallop = self.input.action_down(&self.screens.bindings, "Run");
         let (staff_dragon, pref) = (self.combat.staff.dragon.riding(), store.get("pref:saddlePanel", "auto"));
         // hosts3-gaps7: the upkeep's tiers (upkeepSwitch.js horseCareRules, wagonUpkeepRules) the saddle's rows read

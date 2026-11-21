@@ -6,13 +6,19 @@
 //! The order the regions are asked in is dfo-rulesl `roads_client::near_order` (the client's `near`).
 //! The road worker (world/tamrielRoadsClient.js `pump`) is [`TamrielRoadsHost::pump`]: the queue's nearest region asked
 //! of a [`RoadsWorker`] thread whenever none is building, its layer merged into [`TamrielRoadsHost::layer`] as it lands.
-//! Seam: the region's build itself (world/tamrielRoads.js tamrielRegionSteps, the router of world/road/roadNetwork.js)
-//! is not ported, so the app stands no worker and starts no build.
+//! The build starts once its inputs are read ([`TamrielRoadsHost::boot`], [`super::roads_feed::prepare`] on a thread
+//! of its own); each region is laid by dfo-rulesr (world/tamrielRoads.js tamrielRegionSteps and the router of
+//! world/road/roadNetwork.js) on the worker. The layer is handed out read-only ([`TamrielRoadsHost::past`]).
+
+use std::path::Path;
+use std::sync::mpsc::{channel, Receiver};
+use std::sync::Arc;
 
 use dfo_hosts::land::sweeps::{region_at, region_grid, Grid, RoadBuild};
 use dfo_rulesl::roads_client::near_order;
 use dfo_terrain::arena_roads::{merge_arena_roads, ArenaLayer};
 
+use super::roads_feed::{joins_layer, lay_region, prepare, Prepared};
 use super::workers::LandWorker;
 
 /// The road worker: (build, region) keys, a region's grid in, its layer out (or why it could not be built).
@@ -29,10 +35,16 @@ pub struct TamrielRoadsHost {
     pub queue: Vec<Grid>,
     /// Regions still to land (the worker's count).
     pub pending: usize,
-    /// The road worker (None: the region build is not ported).
+    /// The road worker (None until the build's inputs are read).
     pub worker: Option<RoadsWorker>,
-    /// The roads past the Bay landed so far, every region's layer merged.
-    pub layer: ArenaLayer,
+    /// The roads past the Bay landed so far, every region's layer merged (the crossings' joins first).
+    pub layer: Arc<ArenaLayer>,
+    /// Moves each time the layer does, so a reader knows to take it again; `handed` the epoch last handed out.
+    pub epoch: u32,
+    handed: u32,
+    /// The inputs being read, off the main thread; `booted` once asked.
+    prep: Option<Receiver<Result<Prepared, String>>>,
+    booted: bool,
 }
 
 impl TamrielRoadsHost {
@@ -46,8 +58,54 @@ impl TamrielRoadsHost {
         self.build.start(grids)
     }
 
+    /// The build's inputs asked once, on a thread of its own, when the game's data is at hand (the JS host's `start`
+    /// waits for the places that stand the same way). `player` orders the regions, nearest first.
+    pub fn boot(&mut self, arena2: Option<&Path>, player: Option<(i32, i32)>) {
+        let Some(arena2) = arena2.filter(|_| !self.booted) else { return };
+        self.booted = true;
+        let (tx, rx) = channel();
+        let arena2 = arena2.to_path_buf();
+        let run = move || drop(tx.send(prepare(&arena2, player)));
+        match std::thread::Builder::new().name("dfo-roads-start".into()).spawn(run) {
+            Ok(_) => self.prep = Some(rx),
+            Err(e) => eprintln!("dfo-app: the roads past the Bay are not laid ({e})"),
+        }
+    }
+
+    /// The inputs landed: the layer reset to the crossings' joins, the build started over the regions and the worker
+    /// stood to lay them.
+    fn ready(&mut self) {
+        let Some(rx) = self.prep.as_ref() else { return };
+        let Ok(got) = rx.try_recv() else { return };
+        self.prep = None;
+        let p = match got {
+            Ok(p) => p,
+            Err(e) => return eprintln!("dfo-app: the roads past the Bay are not laid ({e})"),
+        };
+        self.layer = Arc::new(joins_layer(&p.world));
+        self.epoch = self.epoch.wrapping_add(1);
+        self.start(p.origin, &p.regions);
+        let world = Arc::new(p.world);
+        self.worker = LandWorker::spawn("dfo-roads", move |g: Grid| lay_region(&world, g));
+    }
+
+    /// The layer landed so far, read-only: the map's paths past the Bay and the hosts that keep off the roads
+    /// (the season's fissures, the dragons' landings) read it as the JS reads keptArenaRoadsHost.
+    pub fn past(&self) -> Arc<ArenaLayer> {
+        self.layer.clone()
+    }
+
+    /// `past` handed to `into` when the layer moved since it was last handed.
+    pub fn hand_past(&mut self, into: &mut Option<Arc<ArenaLayer>>) {
+        if self.handed != self.epoch {
+            self.handed = self.epoch;
+            *into = Some(self.past());
+        }
+    }
+
     /// `frame(player)`: the build re-ordered as the player goes (their map pixel).
     pub fn frame(&mut self, player: Option<(i32, i32)>) {
+        self.ready();
         let (Some(o), Some((x, y))) = (self.lattice, player) else { return };
         let r = region_at(o, x, y);
         if self.at != Some(r) {
@@ -79,7 +137,8 @@ impl TamrielRoadsHost {
             match layer {
                 Ok(l) => {
                     if let Some(g) = self.landed(build, region) {
-                        merge_arena_roads(&mut self.layer, &l);
+                        merge_arena_roads(Arc::make_mut(&mut self.layer), &l);
+                        self.epoch = self.epoch.wrapping_add(1);
                         out.push(g);
                     }
                 }
@@ -100,6 +159,17 @@ impl TamrielRoadsHost {
     /// `landedIn(x0, y0, x1, y1)`.
     pub fn landed_in(&self, x0: i32, y0: i32, x1: i32, y1: i32) -> bool {
         self.build.landed_in(x0, y0, x1, y1, self.pending)
+    }
+}
+
+/// The read the season's and the dragons' hosts take of the roads (keptArenaRoadsHost: `build()` and `landedIn`).
+impl dfo_ruleso::lane_sites::PastRoads for TamrielRoadsHost {
+    fn build(&self) -> f64 {
+        f64::from(self.build.build)
+    }
+    fn landed_in(&self, x0: i64, y0: i64, x1: i64, y1: i64) -> bool {
+        let c = |v: i64| v.clamp(i64::from(i32::MIN), i64::from(i32::MAX)) as i32;
+        TamrielRoadsHost::landed_in(self, c(x0), c(y0), c(x1), c(y1))
     }
 }
 

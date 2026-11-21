@@ -74,6 +74,8 @@ indexmap = "2"
 dfo-rulesj = { path = "../dfo-rulesj" }
 dfo-rulesn = { path = "../dfo-rulesn" }
 dfo-ruleso = { path = "../dfo-ruleso" }
+# the roads past the Bay: a region's build and the road router (scenes3 tamriel_roads)
+dfo-rulesr = { path = "../dfo-rulesr" }
 # a hull's walkable deck, baked off her probe (sail_deck::DeckBook), and the deck it gives (naval::deck)
 dfo-rulesh = { path = "../dfo-rulesh" }
 dfo-netrest = { path = "../dfo-netrest" }
