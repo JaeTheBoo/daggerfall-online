@@ -16,7 +16,6 @@ use dfo_render::Gpu;
 use dfo_trades::professions::law::SKINNING_KNIFE;
 use dfo_trades::professions::materials::hide_of_foe;
 use dfo_travel::forage_loot::ft;
-use dfo_ui_systems::professions::ProfState as _;
 use serde_json::{json, Value};
 use winit::keyboard::KeyCode;
 

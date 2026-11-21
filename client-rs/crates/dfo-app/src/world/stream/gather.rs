@@ -284,7 +284,7 @@ impl GatherStand {
     // the ores still differ by their own item pictures.
     pub fn node_flats(&self, size: &dyn Fn(u16, u32) -> Option<[f32; 2]>) -> Vec<BillboardBatch> {
         use dfo_hosts::land::gather::{mine_flats, mine_record, mine_scale, patch_flats, MineWhat, PATCH_SCALE};
-        let mut groups: Vec<((u16, u32), Vec<[f32; 3]>)> = Vec::new();
+        let mut groups: HashMap<(u16, u32), Vec<[f32; 3]>> = HashMap::new();
         for s in self.pixels.values() {
             for n in &s.nodes {
                 let slot = n.slot.unwrap_or(0.0) as u32;
@@ -317,10 +317,7 @@ impl GatherStand {
                     .iter()
                     .map(|p| [(p[0] + f64::from(c[0])) as f32, p[1] as f32, (p[2] + f64::from(c[1])) as f32]);
                 let key = (record, (scale * 100.0) as u32);
-                match groups.iter_mut().find(|(k, _)| *k == key) {
-                    Some((_, b)) => b.extend(bases),
-                    None => groups.push((key, bases.collect())),
-                }
+                groups.entry(key).or_default().extend(bases);
             }
         }
         groups
