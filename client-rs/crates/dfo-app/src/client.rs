@@ -118,6 +118,9 @@ pub struct Client {
     pub hosts: crate::hosts::exterior::ExteriorHosts,
     /// The combat list's scene hosts (hosts/combat): the fight, the magic, the open zone, the staff, the sea, the party.
     pub combat: crate::hosts::combat::CombatHosts,
+    // naval
+    /// The naval host (hosts/naval): the sea's ships stood about the captain, the storm's strikes.
+    pub naval: crate::hosts::naval::NavalHost,
     /// The dungeon's scene hosts (hosts/dungeon), stepped after the exterior's.
     pub dungeon: crate::hosts::dungeon::DungeonHosts,
     /// The doors walked through into a building or a dungeon and back out (hosts/interior), and its two hosts.
@@ -231,6 +234,7 @@ impl Client {
             fx_frame: FxFrame::default(),
             hosts: crate::hosts::exterior::ExteriorHosts::new(),
             combat: Default::default(),
+            naval: Default::default(),
             dungeon: Default::default(),
             interior: crate::hosts::interior::InteriorHosts::new(arena2.clone()),
             // hosts3-sd
@@ -463,6 +467,12 @@ impl Client {
         self.junction_step(true);
     }
 
+    // naval
+    /// The weather on screen (world.js `shownWeather`): the Aether storm's thunder over me at sea, else the world's.
+    fn shown_weather(&self) -> String {
+        self.combat.sea.storm_word.map_or_else(|| self.source.view().weather.clone(), str::to_owned)
+    }
+
     /// The follow journey's frame on the world's ground (`key`: the follow key pressed): the junction map turned with
     /// the heading, its words said, and the feed's junction filled while the map is up. Off a ground it is empty.
     fn junction_step(&mut self, key: bool) {
@@ -569,7 +579,7 @@ impl Client {
         self.junction_step(false);
         self.world.step_tells(self.clock_ms);
         let outside = self.loaded.as_ref().is_some_and(|l| l.ground.is_some());
-        let weather = self.source.view().weather.clone();
+        let weather = self.shown_weather();
         self.world.step_world(self.clock_ms, self.cam.eye, &weather, outside);
         let (enhanced, store) = (self.skin().is_enhanced(), &self.screens.store);
         let own_sounds = enhanced && store.get("pref:soundEnhancements", "true").eq_ignore_ascii_case("true");
@@ -712,6 +722,23 @@ impl Client {
             let seen = o.staff_seen(h.target(), h.pid());
             (st.seen, st.seen_rides) = (seen.map(|s| s.0), seen.is_some_and(|s| s.1));
         }
+        // naval: the sea's ventures read online, the pixel I stand on and the storm overhead's strikes
+        {
+            let o = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+            let online = o.is_some();
+            let wall =
+                || std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64());
+            self.combat.feed.sea.clock = Some(o.as_ref().map_or_else(|| wall() * 1000.0, |o| o.world.sky_clock().0));
+            self.combat.feed.sea.hub = o.map(|o| o.sea_words()).unwrap_or_default();
+            let weather = self.shown_weather();
+            let sea = &mut self.combat.feed.sea;
+            // shortcut: the relay's `wildOk` (the open sea's word) is not read; a session standing in a place is live.
+            sea.live = online && self.source.view().place.is_some();
+            let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin());
+            sea.pixel = origin.map(|o| crate::junction::WorldFollow::at(self.cam.eye, self.cam.yaw, o).1);
+            sea.origin = origin;
+            sea.strikes = self.naval.strikes.frame(&weather, dt);
+        }
         let (view, player) = (self.source.view(), self.source.player());
         self.combat.feed.gs.mode.get_or_insert(match view.place {
             Some(Place::Dungeon { .. }) => dfo_net::gs_hosts::Mode::Dungeon,
@@ -750,6 +777,41 @@ impl Client {
         }
         combat.intents.iter().cloned().for_each(|i| self.input.push(i));
         self.audio.bus.post_all(combat.cues.iter().cloned());
+        // naval: the naval host's sea on open ground: the fleet fed by the ventures, the ships sailed and drawn
+        if let Some(g) = self.loaded.as_ref().and_then(|l| l.ground.as_ref()) {
+            let sea_y = self.sea.map_or(0.0, f64::from);
+            // shortcut: a hull floats where the ground lies under the sea's level (or past the streamed ground); her
+            // draught and the shallows' grid (navalHost.js isWater) are not read.
+            let water = |x: f64, z: f64, _hull: i64| g.height_at(x, z).is_none_or(|h| h < sea_y);
+            let e = self.cam.eye.map(f64::from);
+            let at = crate::hosts::naval::sea::SeaAt {
+                feet: [e[0], e[1] - dfo_scene::build::EYE_HEIGHT, e[2]],
+                sea_y,
+                water: &water,
+                launches: true,
+            };
+            let out = self.naval.step(dt, self.combat.sea.fleet.as_ref(), &at);
+            let mut said = crate::hosts::combat::Out::default();
+            for (n, act) in &out.ended {
+                self.combat.sea.fleet_ended(*n, act, &mut said);
+            }
+            said.intents.into_iter().for_each(|i| self.input.push(i));
+            if let Some(h) = &mut self.hud {
+                said.mid.iter().chain(&out.said).for_each(|l| h.text.say(l));
+            }
+        } else {
+            self.naval.stand_down();
+        }
+        if let Some(boats) = self.naval.boats() {
+            self.world.scene.boats = boats;
+        }
+        // naval: a sailing's flagship down by my hand told to the hub until it says so
+        if let Some(n) = self.combat.sea.tell {
+            let o = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+            if o.is_some_and(|o| o.tell_fleet_down(n)) {
+                self.combat.sea.told(self.combat.feed.sea.clock.unwrap_or(self.clock_ms));
+            }
+        }
         self.gs.bodies.self_id.clone_from(&self.combat.feed.gs.self_id);
         // pkg-dungeon: the corpse window's Activate and presses, as intents for the held bodies' claims and peeks
         {
@@ -1062,7 +1124,7 @@ impl Client {
         }
         self.combat.screen = [f64::from(width), f64::from(height)];
         // The scene hosts step as the frame is drawn: they read the camera and the world image's size.
-        let weather = self.source.view().weather.clone();
+        let weather = self.shown_weather();
         let layout = self.renderer.frame_layout();
         let land =
             self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g as &dyn crate::world::frame::GroundQuery);

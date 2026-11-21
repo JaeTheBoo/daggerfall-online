@@ -19,6 +19,8 @@ pub mod interior;
 pub mod ketch;
 pub mod living;
 pub mod magic;
+// naval
+pub mod naval;
 pub mod quest;
 // hosts3-scenes
 pub mod scenes3;

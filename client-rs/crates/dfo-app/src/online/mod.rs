@@ -321,6 +321,18 @@ impl OnlineWorld {
             .collect()
     }
 
+    // naval
+    /// The hub's sea words since the last take (the treasure fleets' `st` and `fd`).
+    pub fn sea_words(&mut self) -> Vec<serde_json::Value> {
+        std::mem::take(&mut self.driver.wdun)
+    }
+
+    /// Tell the hub a sailing's flagship went down (seaVenturesHost.js `tellHub`, `{ k: 'fk', n }`): whether it left.
+    pub fn tell_fleet_down(&mut self, n: f64) -> bool {
+        let w = serde_json::json!({ "k": "fk", "n": n });
+        self.driver.relay.as_mut().is_some_and(|r| r.send_wdun(&w, driver_wall_s() * 1000.0))
+    }
+
     /// The aura and the Aura Armory kit the service last stated this player wears (src/systems/ownGlyphs.js `ownAura`,
     /// `ownArmory`): the stored session's word, each one that exists or none.
     pub fn own_aura(&self) -> (Option<String>, Option<String>) {

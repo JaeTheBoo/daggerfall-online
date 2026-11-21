@@ -175,6 +175,9 @@ pub struct Driver {
     pub wref: Vec<Value>,
     /// pkg-staff feed: the hub's staff words heard since the staff hosts last took them (`StaffWords`).
     pub staff: StaffWords,
+    // naval
+    /// The hub's sea words (`onWdun`: the fleets' `st` and `fd`), for the sea's ventures.
+    pub wdun: Vec<Value>,
     /// The harvests answered since the gathering hosts last read them, and the last reply, for the run's checks.
     pub harvested: Vec<crate::hosts::gather::feed::Harvested>,
     pub last_harvest: Option<Value>,
@@ -341,6 +344,7 @@ impl Driver {
             worn: None,
             wref: Vec::new(),
             staff: StaffWords::default(),
+            wdun: Vec::new(),
             harvested: Vec::new(),
             last_harvest: None,
             bodies: Default::default(),
@@ -663,6 +667,10 @@ impl Driver {
                 self.wref.extend(args.first().cloned());
             }
             self.staff.heard(&e);
+            // naval: the hub's word of the fleets
+            if let Event::Feature { on: "onWdun", args } = &e {
+                self.wdun.extend(args.first().cloned());
+            }
             // the welcome names the game server (`gs`): the seat is made once, as gsShadowHost's host is
             if let (Event::Welcomed { .. }, None, Some(url)) = (&e, &self.gs, &r.gs_at) {
                 let mut g = GsSession::new(url, true, Box::new(rand01));
