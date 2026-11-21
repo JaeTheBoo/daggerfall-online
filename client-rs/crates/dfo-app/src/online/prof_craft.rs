@@ -179,6 +179,56 @@ struct Live {
     who: Option<String>,
     fee: f64,
     minted: Vec<Value>,
+    /// The fee goes through the home (stationFeeHost.js `viaHome`), at this station (`workStation`).
+    home: bool,
+    station: String,
+    /// The home's acts asked of the page's thread, each with where its answer goes.
+    asks: std::sync::mpsc::Sender<HomeAsk>,
+    /// Lines said on the thread (a refunded fee).
+    said: Vec<String>,
+}
+
+/// A realm act a craft's thread asks of the home: its kind, its arguments, and where its answer goes.
+type HomeAsk = (String, Value, std::sync::mpsc::Sender<Value>);
+
+/// stationFeeHost.js `workId`: 16 hex digits.
+fn work_id() -> String {
+    super::driver::fresh(16).to_lowercase()
+}
+
+impl Live {
+    /// realmActs.js `doAct` over the page's home, waited for.
+    fn home_act(&self, k: &str, a: Value) -> Value {
+        let (tx, rx) = std::sync::mpsc::channel();
+        if self.asks.send((k.to_string(), a, tx)).is_err() {
+            return json!({ "ok": false, "error": "offline" });
+        }
+        rx.recv_timeout(std::time::Duration::from_secs(30))
+            .unwrap_or_else(|_| json!({ "ok": false, "error": "timeout" }))
+    }
+}
+
+/// The home's answer to a station fee as the book's payer gives it: the voucher, or the refusal's words.
+fn voucher_of(r: &Value) -> Value {
+    match r.get("v").and_then(Value::as_str) {
+        Some(v) if r.get("ok") == Some(&Value::Bool(true)) => json!({ "ok": true, "st": { "v": v } }),
+        _ => {
+            let text = r.get("text").and_then(Value::as_str).filter(|t| !t.is_empty());
+            json!({ "ok": false, "text": text.unwrap_or(crate::hosts::windows::station_fee::StationFees::REFUSED) })
+        }
+    }
+}
+
+/// stationLaw.js `workStation('craft', ...)`: a craft's station by its profession.
+pub fn craft_station(profession: &str) -> &'static str {
+    match profession {
+        "smithing" => "forge",
+        "carpentry" => "workbench",
+        "outfitting" => "loom",
+        "masonry" => "mason",
+        "jewelcrafting" => "jewel",
+        _ => "",
+    }
 }
 
 fn wall_ms() -> f64 {
@@ -224,6 +274,29 @@ impl ProfHost for Live {
     fn laws(&self) -> &dyn BookLaws {
         &Laws
     }
+    /// stationFeeHost.js `press(f, fee).pay`: through the home a voucher for the station's fee, else nothing to pay.
+    fn pay(&mut self, tag: &str) -> Value {
+        let f = match tag.strip_prefix("at:") {
+            Some(w) => dfo_trades::professions::works::smelt_recipe(w).map_or("forge", |r| r.station).to_string(),
+            None => self.station.clone(),
+        };
+        if !self.home || !dfo_netrest::laws::station::station_ok(Some(&f)) {
+            return json!({ "ok": true, "st": null });
+        }
+        // shortcut: a free station in the player's own room (`freeRoom`) is not found; a shop's station has a fee.
+        voucher_of(&self.home_act("stationFee", json!({ "w": work_id(), "f": f })))
+    }
+    fn has_pay_at(&self, _work: &str) -> bool {
+        true
+    }
+    /// stationFeeHost.js `refund`: the voucher's fee asked back on the service's signed refusal.
+    fn station_refund(&mut self, v: &str, rs: &str) {
+        let w = v.split('.').next().unwrap_or("");
+        let r = self.home_act("stationRefund", json!({ "w": w, "sig": rs }));
+        if r.get("ok") == Some(&Value::Bool(true)) {
+            self.said.push(crate::hosts::windows::station_fee::StationFees::REFUNDED.into());
+        }
+    }
     fn mint_craft(&mut self, data: &Value, kept: &Value) {
         let mut d = data.clone();
         d["_fee"] = kept.get("fee").cloned().unwrap_or(json!(self.fee));
@@ -231,7 +304,7 @@ impl ProfHost for Live {
     }
 }
 
-type Done = (ProfBook, Value, Vec<Value>);
+type Done = (ProfBook, Value, Vec<Value>, Vec<String>);
 
 /// What a press set going: a recipe's craft, a station's work, or a brew.
 enum Job {
@@ -291,7 +364,10 @@ pub struct Chisel {
 /// A craft under way, what it was and the fee it was pressed with; and a chisel in the hand.
 #[derive(Default)]
 pub struct Crafts {
-    running: Option<(JoinHandle<Done>, Job, f64)>,
+    /// The thread, its job, the fee, and whether the home took the fee.
+    running: Option<(JoinHandle<Done>, Job, f64, bool)>,
+    /// The home's acts the thread asks, sent on by the page each frame.
+    asks: Option<std::sync::mpsc::Receiver<HomeAsk>>,
     chisel: Option<Chisel>,
     /// The relay's clock this frame, for a realm act's checkpoints.
     now: f64,
@@ -306,6 +382,11 @@ impl Crafts {
     /// The frame's intents: a Craft press taken here (the rest handed on), and a craft's answer when it is in.
     pub fn take(&mut self, d: &mut Driver, w: &mut NetWorld, intents: &[Intent], now: f64) -> Vec<Intent> {
         self.now = now;
+        if let Some(rx) = &self.asks {
+            while let Ok((k, a, reply)) = rx.try_recv() {
+                d.home_act_for(&k, a, reply);
+            }
+        }
         self.answered(d, w);
         let mut rest = Vec::new();
         for i in intents {
@@ -403,22 +484,38 @@ impl Crafts {
             return Some(dfo_net::account::account_refusal_text("prof-busy").into());
         }
         let name = d.entity.as_ref().and_then(|e| e["name"].as_str()).map_or(Value::Null, |n| json!(n));
-        let opts = CraftOpts { name, fee: json!(fee), ..CraftOpts::default() };
+        let prof = rec.get("profession").and_then(Value::as_str).unwrap_or("smithing");
+        let mut opts = CraftOpts { name, ..CraftOpts::default() };
         let id = recipe.to_string();
-        self.spawn(d, w, Job::Craft(recipe.to_string()), fee, move |book, h| book.craft(h, &id, &opts));
+        self.spawn(d, w, Job::Craft(recipe.to_string()), fee, craft_station(prof), move |book, h, home| {
+            // through the home, the fee is the home's
+            opts.fee = json!(if home { 0.0 } else { fee });
+            opts.pay = home;
+            book.craft(h, &id, &opts)
+        });
         None
     }
 
     /// The book handed to a thread with its live host, and the job kept until its answer.
+    /// Whether a press's fee goes through the home now (stationFeeHost.js `viaHome`).
+    fn via_home(d: &Driver, w: &NetWorld) -> bool {
+        d.through_home() && w.prof.book.state.stations
+    }
+
+    #[allow(clippy::too_many_arguments)]
     fn spawn(
         &mut self,
         d: &Driver,
         w: &mut NetWorld,
         job: Job,
         fee: f64,
-        run: impl FnOnce(&mut ProfBook, &mut dyn ProfHost) -> Value + Send + 'static,
+        station: &str,
+        run: impl FnOnce(&mut ProfBook, &mut dyn ProfHost, bool) -> Value + Send + 'static,
     ) {
         let (account, secret, rt) = d.craft_parts();
+        let home = Self::via_home(d, w);
+        let (tx, rx) = std::sync::mpsc::channel();
+        self.asks = Some(rx);
         let mut h = Live {
             account,
             secret,
@@ -427,13 +524,17 @@ impl Crafts {
             who: w.prof.account.clone(),
             fee,
             minted: Vec::new(),
+            home,
+            station: station.to_string(),
+            asks: tx,
+            said: Vec::new(),
         };
         let mut book = std::mem::replace(&mut w.prof.book, ProfBook::new(0.0));
         let j = std::thread::spawn(move || {
-            let r = run(&mut book, &mut h);
-            (book, r, h.minted)
+            let r = run(&mut book, &mut h, home);
+            (book, r, h.minted, h.said)
         });
-        self.running = Some((j, job, fee));
+        self.running = Some((j, job, fee, home));
     }
 
     /// professionsHost.js `smelt` and `brew`: a station's work pressed `n` times, or a potion brewed, refused in the
@@ -518,9 +619,14 @@ impl Crafts {
                 .map_or("the piece".into(), |it| crate::itemart::rules().item_long_name(&it, Default::default()));
             let p = json!(prov);
             let Some(at) = w.acct.realm.clone() else {
-                self.spawn(d, w, Job::Disenchant(prov.to_string(), name, None), fee, move |book, h| {
-                    book.disenchant(h, &p, &Value::Null, false)
-                });
+                self.spawn(
+                    d,
+                    w,
+                    Job::Disenchant(prov.to_string(), name, None),
+                    fee,
+                    "enchant",
+                    move |book, h, home| book.disenchant(h, &p, &Value::Null, home),
+                );
                 return None;
             };
             // realmGoldAct: the save checkpointed, the piece out of the pack inside the hold as the service is asked
@@ -536,14 +642,21 @@ impl Crafts {
                     &json!({ "error": "prof-piece-gone" }),
                 ));
             }
-            self.spawn(d, w, Job::Disenchant(prov.to_string(), name, reserved), fee, move |book, h| {
-                let r = realm_act(&at, |place| book.disenchant(h, &p, place, false));
-                if r.get("landed") == Some(&Value::Bool(true)) {
-                    // the act landed with its answer lost: the state read again, so the Essence and the XP show now
-                    book.refresh(h, true);
-                }
-                r
-            });
+            self.spawn(
+                d,
+                w,
+                Job::Disenchant(prov.to_string(), name, reserved),
+                fee,
+                "enchant",
+                move |book, h, home| {
+                    let r = realm_act(&at, |place| book.disenchant(h, &p, place, home));
+                    if r.get("landed") == Some(&Value::Bool(true)) {
+                        // the act landed with its answer lost: the state read again, so the Essence and the XP show now
+                        book.refresh(h, true);
+                    }
+                    r
+                },
+            );
             return None;
         }
         if let Some(potion) = work.strip_prefix("brew:") {
@@ -555,13 +668,15 @@ impl Crafts {
                 .map(|k| json!(k))
                 .collect();
             let (id, keys) = (p.id.clone(), Value::Array(keys));
-            self.spawn(d, w, Job::Brew, fee, move |book, h| book.brew(h, &id, &keys, &json!(fee), &Value::Null, false));
+            self.spawn(d, w, Job::Brew, fee, "alchemy", move |book, h, home| {
+                book.brew(h, &id, &keys, &json!(if home { 0.0 } else { fee }), &Value::Null, home)
+            });
             return None;
         }
         let rec = dfo_trades::professions::works::smelt_recipe(work)?;
         let id = json!(rec.id);
-        self.spawn(d, w, Job::Work(rec.id.clone(), st.who), fee, move |book, h| {
-            book.smelt(h, &id, n, clean, false, None)
+        self.spawn(d, w, Job::Work(rec.id.clone(), st.who), fee, rec.station, move |book, h, home| {
+            book.smelt(h, &id, n, clean, false, home.then_some("pay"))
         });
         None
     }
@@ -571,17 +686,20 @@ impl Crafts {
         if !self.running.as_ref().is_some_and(|(j, ..)| j.is_finished()) {
             return;
         }
-        let Some((j, job, fee)) = self.running.take() else { return };
-        let Ok((book, r, minted)) = j.join() else { return };
+        let Some((j, job, fee, home)) = self.running.take() else { return };
+        let Ok((book, r, minted, said)) = j.join() else { return };
         w.prof.book = book;
+        d.said.extend(said);
+        // through the home the voucher paid the fee; the purse is not touched here
+        let charge = if home { 0.0 } else { fee };
         let recipe = match job {
             Job::Craft(recipe) => recipe,
             Job::Work(id, who) => {
                 let ok = r.get("ok") == Some(&Value::Bool(true));
-                if ok && fee > 0.0 {
+                if ok && charge > 0.0 {
                     if let Some(save) = d.entity_mut() {
                         let gold = save["goldPieces"].as_f64().unwrap_or(0.0);
-                        save["goldPieces"] = json!(gold - fee.min(gold));
+                        save["goldPieces"] = json!(gold - charge.min(gold));
                     }
                 }
                 d.said.push(work_line(&id, &r, fee, who));
@@ -604,9 +722,9 @@ impl Crafts {
                         if let Some(l) = save["items"].as_array_mut() {
                             l.insert(at.min(l.len()), piece);
                         }
-                    } else if fee > 0.0 && !unknown {
+                    } else if charge > 0.0 && !unknown {
                         let gold = save["goldPieces"].as_f64().unwrap_or(0.0);
-                        save["goldPieces"] = json!(gold - fee.min(gold));
+                        save["goldPieces"] = json!(gold - charge.min(gold));
                     }
                 }
                 if !unknown {
@@ -629,8 +747,8 @@ impl Crafts {
                         }
                     }
                     let gold = save["goldPieces"].as_f64().unwrap_or(0.0);
-                    if out && fee > 0.0 {
-                        save["goldPieces"] = json!(gold - fee.min(gold));
+                    if out && charge > 0.0 {
+                        save["goldPieces"] = json!(gold - charge.min(gold));
                     }
                 }
                 d.said.push(disenchant_line(&name, &r, if out { fee } else { 0.0 }, out));
@@ -920,5 +1038,19 @@ mod tests {
         assert_eq!(refused["error"], "prof-no-piece");
         let first_seq = realm_act(&at, |_| json!({ "ok": false, "error": "seq", "seq": 8 }));
         assert_eq!(first_seq["unknown"], true, "on its first asking a move is not this act's");
+    }
+
+    #[test]
+    fn a_fee_through_the_home_is_its_voucher_or_its_refusal() {
+        assert_eq!(voucher_of(&json!({ "ok": true, "v": "abc.1" })), json!({ "ok": true, "st": { "v": "abc.1" } }));
+        assert_eq!(voucher_of(&json!({ "ok": false, "text": "Too poor." }))["text"], "Too poor.");
+        assert_eq!(
+            voucher_of(&json!({ "ok": false, "error": "offline" }))["text"],
+            crate::hosts::windows::station_fee::StationFees::REFUSED
+        );
+        assert_eq!(
+            (craft_station("smithing"), craft_station("jewelcrafting"), craft_station("cooking")),
+            ("forge", "jewel", "")
+        );
     }
 }

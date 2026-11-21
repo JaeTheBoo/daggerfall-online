@@ -219,6 +219,8 @@ pub struct Driver {
     level_asked: Option<i64>,
     /// pkg-screens: the classic screens' acts asked of the home and not yet answered (number, kind).
     pub(crate) acts_asked: Vec<(i64, &'static str)>,
+    /// pkg-dungeon-prof: the station fees and refunds asked of the home for a craft's thread, by act number.
+    fee_acts: Vec<(i64, std::sync::mpsc::Sender<Value>)>,
     trade_lend: dfo_net::ui::lend_trade::TradeLend, // pkg-panels-trade
     /// The screen acts sent to the home, in order (what a run reads back).
     pub(crate) acts_sent: Vec<&'static str>,
@@ -431,6 +433,7 @@ impl Driver {
             home_tok: None,
             level_asked: None,
             acts_asked: Vec::new(),
+            fee_acts: Vec::new(),
             trade_lend: Default::default(), // pkg-panels-trade
             line_spent_ms: 0.0,
             ckd_at: 0.0,
@@ -561,6 +564,26 @@ impl Driver {
 
     /// pkg-dungeon-prof: what a craft's own door calls the service with (online/prof_craft.rs): the account, the
     /// sign-in's secret and the runtime.
+    /// Whether a station's fee goes through the home now (realmActs.js `actThroughHome`): a home holds the character.
+    pub(crate) fn through_home(&self) -> bool {
+        self.home.as_ref().is_some_and(|h| h.ready && h.lost.is_none())
+    }
+
+    /// A realm act `k` asked of the home for a craft's thread (stationFee, stationRefund): its answer goes to `reply`,
+    /// or at once a refusal when the home cannot act.
+    pub(crate) fn home_act_for(&mut self, k: &str, a: Value, reply: std::sync::mpsc::Sender<Value>) {
+        let home = self.home.as_mut().filter(|h| h.ready && h.lost.is_none());
+        match home.and_then(|h| h.act(k, a, wall_ms())) {
+            Some((n, frame)) => {
+                self.fee_acts.push((n, reply));
+                self.relay_socks.send(HOME_SOCK, frame);
+            }
+            None => {
+                let _ = reply.send(json!({ "ok": false, "error": "offline" }));
+            }
+        }
+    }
+
     pub(crate) fn craft_parts(&self) -> (Account, Option<String>, tokio::runtime::Handle) {
         (self.account.clone(), self.secret(), self.rt.handle().clone())
     }
@@ -1381,6 +1404,11 @@ impl Driver {
                     if let Some(f) = forge {
                         world.acct.forge_heard(f, no); // pkg-panels-acct
                     } // pkg-panels-acct
+                }
+                HomeEvent::Did { n, answer, .. } if self.fee_acts.iter().any(|(m, _)| *m == n) => {
+                    if let Some(i) = self.fee_acts.iter().position(|(m, _)| *m == n) {
+                        let _ = self.fee_acts.remove(i).1.send(home_act_answer(answer));
+                    }
                 }
                 HomeEvent::Did { n, answer, .. } if self.level_asked == Some(n) => {
                     self.level_asked = None;
@@ -2409,5 +2437,13 @@ mod tests {
         pump_until(&mut d, &mut w, || front.lock().stage == Stage::SignIn);
         assert_eq!(store.get(SESSION_KEY), None, "a session the service no longer honours is forgotten");
         assert!(front.lock().note.is_some() && !w.signed_in);
+    }
+}
+
+/// realmActs.js doAct's answer as the station fee reads it: `{ ok, v }`, or `{ ok: false, text }` in the judge's words.
+fn home_act_answer(a: dfo_net::realm_session::ActAnswer) -> Value {
+    match a {
+        dfo_net::realm_session::ActAnswer::Yes { v, .. } => json!({ "ok": true, "v": v }),
+        dfo_net::realm_session::ActAnswer::No { why } => json!({ "ok": false, "text": why }),
     }
 }
