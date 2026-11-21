@@ -37,6 +37,10 @@ use crate::places::Loaded;
 use context::{static_door_gate, Building, DoorGate, DoorPress, TreasurePool, TreasureSource};
 use doors::WayDoor;
 
+/// How far nearer than a door's box a surface must stand to hide it: the box's pad over the door's face (enterExit.js
+/// doorWorldAabb's 0.25) and a little more.
+const WALL_SLACK: f64 = 0.3;
+
 /// loot.js DROP_ICON_ARCHIVES.clothing.
 const PILE_ARCHIVE: u16 = 204;
 
@@ -154,6 +158,8 @@ pub struct InteriorHosts {
     /// A locked street door met in Steal mode: the lockpick's ask (lock, key), taken by the client for lockpickHost
     /// frontDoor; and the door it stands for, entered once the window says the lock opened.
     pub pick: Option<(f64, String)>,
+    /// The place's surfaces, which stop the activation ray (a door behind a wall is not pressed).
+    walls: doors::Walls,
     picking: Option<(String, usize)>,
 }
 
@@ -215,6 +221,7 @@ impl InteriorHosts {
     pub fn arrive(&mut self, shown: Option<&Place>, loaded: &mut Loaded) {
         (self.shown, self.doors, self.shift) = (shown.cloned(), None, [0.0; 3]);
         self.entry = loaded.entry.eye.map(f64::from);
+        self.walls = doors::Walls::of(&loaded.scene.meshes);
         self.piles.0.clear();
         (self.pick, self.picking) = (None, None);
         // the room left: each person's host is destroyed, unstood with the room
@@ -333,6 +340,10 @@ impl InteriorHosts {
             }
         }
         let Some((i, t)) = doors::pick(eye, dir, &list) else { return intents };
+        // the door's box stands a quarter metre proud of its face, which is a wall's own surface
+        if self.walls.raycast(eye, dir, t) < t - WALL_SLACK {
+            return intents;
+        }
         if t > doors::DOOR_REACH {
             if !is_bash {
                 self.says.push(doors::TOO_FAR_TEXT.into());
@@ -430,7 +441,7 @@ impl InteriorHosts {
         if doors::pick(eye, dir, &statics).is_some_and(|(_, s)| s < t) {
             return None;
         }
-        if t > doors::DOOR_REACH {
+        if t > doors::DOOR_REACH || self.walls.raycast(eye, dir, t) < t - WALL_SLACK {
             return Some(false);
         }
         let (door, open) = &mut self.action_doors[i];
@@ -452,7 +463,10 @@ impl InteriorHosts {
         let (i, t) = doors::pick(eye, dir, &boxes)?;
         let others: Vec<Door> =
             self.doors.iter().flatten().map(|w| w.door).chain(self.action_doors.iter().map(|d| d.0.door)).collect();
-        if t > doors::DOOR_REACH || doors::pick(eye, dir, &others).is_some_and(|(_, d)| d < t) {
+        if t > doors::DOOR_REACH
+            || self.walls.raycast(eye, dir, t) < t - WALL_SLACK
+            || doors::pick(eye, dir, &others).is_some_and(|(_, d)| d < t)
+        {
             return None;
         }
         let (key, _, source) = &self.piles.0[i];

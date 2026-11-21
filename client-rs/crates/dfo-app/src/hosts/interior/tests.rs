@@ -277,3 +277,18 @@ fn a_rooms_action_door_swings_with_its_sound_and_its_people_stand() {
     assert_eq!((a.screen.as_str(), a.verb.as_str(), a.args[0].as_str()), ("stock", "open", "treasure:0"));
     assert_eq!(a.args[1], r#"{"k":"treasure","i":0,"bt":15}"#);
 }
+
+#[test]
+fn a_wall_between_the_eye_and_the_door_stops_the_press() {
+    let street = street();
+    let mut h = InteriorHosts::new(None);
+    h.arrive(Some(&street), &mut bare(Kind::Exterior));
+    h.doors = Some(vec![way(DoorType::Building)]);
+    // a wall half a metre in front of the eye, across the ray
+    h.walls = doors::Walls(vec![[[-5.0, -5.0, -1.5], [5.0, -5.0, -1.5], [0.0, 5.0, -1.5]]]);
+    let (eye, fwd) = ([0.0, 1.0, -2.0], [0.0, 0.0, 1.0]);
+    assert_eq!(h.take_door(vec![Intent::Activate], Some(&street), eye, fwd), vec![Intent::Activate]);
+    assert!(h.pending.is_none());
+    h.walls = doors::Walls::default();
+    assert!(h.take_door(vec![Intent::Activate], Some(&street), eye, fwd).is_empty());
+}
