@@ -2,4 +2,8 @@
 //! made once, stepped from the client's frame in the JS hosts' order, and hands back what it shows and asks.
 
 pub mod dungeon;
+// shortcut: the combat hosts' answer and command doors wait for the online driver (NetWorld) that calls them;
+// drop this allow when dfo-app drives a NetWorld.
+#[allow(dead_code)]
+pub mod combat;
 pub mod exterior;
