@@ -15,7 +15,7 @@ use dfo_hosts::halls::delve_host::{
     delve_key_site, delve_key_weight, failed_line, near_line, sealed_line, vault_key, weight_key, won_line,
     DELVE_AWAY_SAY_MS, DELVE_NEAR_M,
 };
-use dfo_hosts::halls::delve_pieces::{site_shapes, Mark};
+use dfo_hosts::halls::delve_pieces::{site_shapes, Mark, DELVE_DRAW_M};
 use dfo_motor::collider::Collider;
 use dfo_scenerules::scenes::delve::delve_host::{delve_kinds_for, delve_stands_none};
 use dfo_scenerules::scenes::delve::delve_vault_served::{open_vault_share, VaultShare};
@@ -414,21 +414,23 @@ impl Delve {
         })
     }
 
-    // shortcut: the telegraph and crystal passes are the world frame's (world/telegraph.rs) and read no Delve marks
-    // yet; drop the allow when the frame hands these to them.
-    #[allow(dead_code)]
-    /// Each site's pieces as the passes draw them (delvePieces.js and delveProps.js): its floor marks, its crystals,
-    /// its flames and its weights, read off the room's ledger at the clock `now` (ms). The telegraph pass, the
-    /// crystals' pass and the chest's mesh are the renderer's.
-    pub fn pieces(&self) -> Vec<Pieces> {
+    /// Each site's pieces as the passes draw them (delvePieces.js and delveProps.js) within DELVE_DRAW_M of `eye`
+    /// (delveHost.js drawPass): its floor marks, its crystals, its flames and its weights, read off the room's ledger
+    /// at the clock `now` (ms). The marks go to the world frame's telegraph pass (world/telegraph.rs).
+    // shortcut: no crystals' pass, flame or weight model stands in dfo-render; only `marks` are drawn.
+    pub fn pieces(&self, eye: V3) -> Vec<Pieces> {
         let s = self.now / 1000.0;
+        let near = |r: &&Run| (eye[0] - r.site.x).hypot(eye[2] - r.site.z) <= DELVE_DRAW_M;
         (self.runs.iter())
             .filter(|r| !self.refused || r.won)
+            .filter(near)
             .map(|r| {
                 let look = r.led.as_ref().map(look_of);
                 let clock =
                     CrystalClock { look: self.look, seed: self.seed, s, broke: &r.broke, rose: r.rose, won: r.won };
                 Pieces {
+                    centre: [r.site.x, r.site.y, r.site.z],
+                    floor_r: r.site.r + DELVE_WARD_PAD_M,
                     marks: site_shapes(&r.site, r.led.as_ref(), &[], r.won, !r.won, s, self.seed),
                     crystals: piece_crystals(&r.site, look.as_ref(), &clock),
                     flames: site_flames(&r.site, look.as_ref(), r.won),
@@ -562,6 +564,9 @@ impl Delve {
 /// One site's pieces for the passes.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Pieces {
+    /// The site's heart in the scene (its marks' frame) and its floor's radius (delvePieces.js siteFloor).
+    pub centre: V3,
+    pub floor_r: f64,
     pub marks: Vec<Mark>,
     pub crystals: Vec<Crystal>,
     pub flames: Vec<(String, V3)>,
@@ -778,7 +783,7 @@ mod tests {
         assert!(d.hear(&json!({ "k": "no", "m": 1, "i": 0 })).is_empty(), "said once while its state stands");
         d.hear(&json!({ "k": "no", "m": 0 }));
         assert!(d.runs[0].led.is_none() && !d.plan_heard);
-        assert_eq!(d.pieces().len(), 0, "a refused plan draws no pieces");
+        assert_eq!(d.pieces([0.0; 3]).len(), 0, "a refused plan draws no pieces");
     }
 
     #[test]

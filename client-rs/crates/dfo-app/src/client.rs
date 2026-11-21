@@ -1090,6 +1090,15 @@ impl Client {
                 self.scenes3.answered(route, &body, &a, wall_ms, &mut host_out);
             }
         }
+        // the Delve sites' marks near the eye, for the world frame's telegraph pass (delveHost.js drawPass)
+        self.world.scene.delve = self.dungeon.delve.as_ref().map_or_else(Vec::new, |d| {
+            let floor = |p: crate::hosts::dungeon::delve::Pieces| crate::world::telegraph::DelveFloor {
+                centre: p.centre,
+                r: p.floor_r,
+                marks: p.marks,
+            };
+            d.pieces(eye).into_iter().map(floor).collect()
+        });
         if let Some(signed) = signed {
             if let Some(w) = self.dungeon.delve.as_mut().and_then(|d| d.plan_word(wall_ms)) {
                 host_out.intents.push(crate::hosts::combat::ask("delve", "word", vec![w.to_string()]));

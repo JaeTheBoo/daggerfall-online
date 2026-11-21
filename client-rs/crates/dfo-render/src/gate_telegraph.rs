@@ -282,6 +282,19 @@ impl TelegraphPass {
         self.draws.clear();
         self.drawn = 0;
         self.walked = 0;
+        self.add(device, shapes, floor, walks, view_h)
+    }
+
+    /// [`TelegraphPass::set`] without clearing: another floor's shapes laid beside the last set's (a dungeon's Delve
+    /// sites, each its own floor, as delvePieces.js draws them one after another). Answers the quads laid in all.
+    pub fn add(
+        &mut self,
+        device: &wgpu::Device,
+        shapes: &[TelegraphDraw],
+        floor: &TelegraphFloor,
+        walks: &[TelegraphWalk],
+        view_h: f32,
+    ) -> usize {
         for sh in shapes.iter().filter(|s| s.alpha > 0.001) {
             self.shape(device, sh, floor, walks, view_h);
         }

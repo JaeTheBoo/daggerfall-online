@@ -70,6 +70,68 @@ pub fn set(
     pass.set(&gpu.device, &draws, &tf, &[], view_h)
 }
 
+/// A Delve site's floor (src/scenes/delve/delvePieces.js siteFloor): its heart in the scene, its one court about the
+/// heart of radius `r`, and its marks in that frame (dfo-hosts delve_pieces siteShapes).
+#[derive(Clone, Debug, PartialEq)]
+pub struct DelveFloor {
+    pub centre: [f64; 3],
+    pub r: f64,
+    pub marks: Vec<dfo_hosts::halls::delve_pieces::Mark>,
+}
+
+/// delvePieces.js `put`: a mark as the gate's pass draws it, in the weight style from the blow pool.
+fn mark_draw(m: &dfo_hosts::halls::delve_pieces::Mark) -> TelegraphDraw {
+    use dfo_hosts::events::gate_telegraph::{pool, style};
+    let c = m.color.map(|v| v as f32);
+    TelegraphDraw {
+        kind: m.kind as u8,
+        origin: [m.x as f32, m.z as f32],
+        yaw: 0.0,
+        r: m.r as f32,
+        half_arc: 0.0,
+        body: 0.0,
+        end: [0.0, 0.0],
+        half_w: 0.0,
+        r0: m.r0 as f32,
+        r1: m.r as f32,
+        points: Vec::new(),
+        n: 0.0,
+        t: m.fill as f32,
+        flash: 0.0,
+        alpha: m.alpha as f32,
+        color: c,
+        edge: c,
+        run_s: 0.0,
+        pool: pool::BLOW,
+        court: 0,
+        style: style::WEIGHT,
+        since: m.since as f32,
+        span: dfo_hosts::halls::delve_pieces::MARK_SPAN_S as f32,
+        after: -1.0,
+    }
+}
+
+/// delvePieces.js `draw`: each near site's marks over its own floor, in one pass (made on first use); answers how
+/// many quads draw.
+pub fn set_delve(
+    pass: &mut Option<TelegraphPass>,
+    gpu: &Gpu,
+    format: wgpu::TextureFormat,
+    frame_layout: &wgpu::BindGroupLayout,
+    floors: &[DelveFloor],
+    view_h: f32,
+) -> usize {
+    let pass = pass.get_or_insert_with(|| TelegraphPass::new(&gpu.device, format, frame_layout));
+    pass.set(&gpu.device, &[], &TelegraphFloor { centre: [0.0; 3], courts: &[], r: 0.0, ks: None }, &[], view_h);
+    let courts = [[0.0f32, 0.0]];
+    for f in floors {
+        let draws: Vec<TelegraphDraw> = f.marks.iter().map(mark_draw).collect();
+        let tf = TelegraphFloor { centre: f.centre.map(|v| v as f32), courts: &courts, r: f.r as f32, ks: None };
+        pass.add(&gpu.device, &draws, &tf, &[], view_h);
+    }
+    pass.drawn
+}
+
 /// A foe's wound-up blow in the world (ai/foeBlows.js's live map), `held` a phase the stage pins in place of the
 /// clock's (a sample's), None the clock's.
 #[derive(Clone, Debug, PartialEq)]
@@ -220,6 +282,27 @@ pub fn runner_marks(
 #[cfg(test)]
 mod foe_tests {
     use super::*;
+
+    #[test]
+    fn a_delve_mark_draws_as_delvepieces_puts_it() {
+        use dfo_hosts::halls::delve_pieces::{Mark, MarkKind};
+        let m = Mark {
+            kind: MarkKind::Ring,
+            x: 1.0,
+            z: -2.0,
+            r: 3.0,
+            r0: 2.5,
+            color: [0.2, 0.4, 0.6],
+            alpha: 0.8,
+            fill: 0.5,
+            since: 7.0,
+        };
+        let d = mark_draw(&m);
+        assert_eq!((d.kind, d.origin, d.r, d.r0, d.r1), (4, [1.0, -2.0], 3.0, 2.5, 3.0));
+        assert_eq!((d.t, d.alpha, d.court, d.after), (0.5, 0.8, 0, -1.0));
+        assert_eq!(d.edge, d.color);
+        assert_eq!(d.style, dfo_hosts::events::gate_telegraph::style::WEIGHT);
+    }
 
     #[test]
     fn a_wound_up_blow_near_the_player_is_a_mark() {

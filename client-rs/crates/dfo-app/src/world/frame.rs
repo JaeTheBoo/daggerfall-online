@@ -78,6 +78,8 @@ pub struct WorldScene {
     pub gate: Option<super::telegraph::GateFloor>,
     /// The foes' wound-up blows (src/render/foeTelegraph.js draws their marks).
     pub blows: Vec<super::telegraph::SceneBlow>,
+    /// The dungeon's Delve sites near the eye and the marks on their floors (delvePieces.js).
+    pub delve: Vec<super::telegraph::DelveFloor>,
     /// The player's running technique, for its ground marks (combat/techniques.js techniqueMarks): a Volley falling.
     pub tech_act: Option<super::telegraph::TechAct>,
     /// The technique key's runner (dfo-rulesn, techniques.js stepTechnique's aim and stepAct's swing): its held aim
@@ -179,6 +181,8 @@ pub struct WorldFrame {
     last_ms: Option<f64>,
     telegraph: Option<dfo_render::gate_telegraph::TelegraphPass>,
     telegraphs: usize,
+    delve_telegraph: Option<dfo_render::gate_telegraph::TelegraphPass>,
+    delve_marks: usize,
     foe_telegraph: Option<dfo_render::foe_telegraph::FoeTelegraphPass>,
     foe_marks: usize,
     /// The player's telegraph contrast (systems/uiPrefs.js `telegraphContrast`): the bolder foe marks.
@@ -230,6 +234,8 @@ impl WorldFrame {
             last_ms: None,
             telegraph: None,
             telegraphs: 0,
+            delve_telegraph: None,
+            delve_marks: 0,
             foe_telegraph: None,
             foe_marks: 0,
             telegraph_contrast: false,
@@ -447,6 +453,12 @@ impl WorldFrame {
             Some(g) => super::telegraph::set(&mut self.telegraph, gpu, self.format, frame_layout, g, size.1 as f32),
             None => 0,
         };
+        self.delve_marks = if self.scene.delve.is_empty() {
+            0
+        } else {
+            let (fmt, floors) = (self.format, &self.scene.delve);
+            super::telegraph::set_delve(&mut self.delve_telegraph, gpu, fmt, frame_layout, floors, size.1 as f32)
+        };
         let mut marks = super::telegraph::foe_marks(&self.scene.blows, now_ms / 1000.0, feet);
         // the player's own marks right after the foes' (renderer.drawFoeTelegraphs' second call)
         marks.extend(super::telegraph::runner_marks(
@@ -481,7 +493,7 @@ impl WorldFrame {
             deep.step(gpu, cam, &self.lighting, self.sea, now_ms);
         }
         let hosts = self.stars_drawn + self.rocket_drawn + self.elite_on as usize + self.grass_on as usize;
-        hosts + self.bolts_drawn + wind + self.telegraphs + self.foe_marks + self.ping_routes
+        hosts + self.bolts_drawn + wind + self.telegraphs + self.delve_marks + self.foe_marks + self.ping_routes
     }
 
     /// The boats after [`WorldFrame::frame`] (they put meshes, views and flats on the renderer, and their lanterns join
@@ -638,6 +650,10 @@ impl WorldPasses for WorldFrame {
             Stage::Water => {
                 // the gate's telegraphs lie on its floors, under the hosts' blended shows
                 if let Some(t) = self.telegraph.as_ref().filter(|_| self.telegraphs > 0) {
+                    t.draw(pass);
+                }
+                // the Delve sites' marks on their floors (delveHost.js drawPass)
+                if let Some(t) = self.delve_telegraph.as_ref().filter(|_| self.delve_marks > 0) {
                     t.draw(pass);
                 }
                 // a foe's blow lies on its ground beside them (foeTelegraph.js)
