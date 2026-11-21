@@ -33,6 +33,8 @@ pub const YARD_IN_HZ_MAX: f64 = 2.0;
 /// it for its own socket.
 /// src/net/instanceRoom.js INSTANCE_RELAY_MIN: the relay that admits an instance room.
 pub const INSTANCE_RELAY_MIN: i64 = 208;
+/// src/net/instanceRoom.js GUILD_INSTANCE_RELAY_MIN: the relay that admits a guild's instance (a castle's).
+pub const GUILD_INSTANCE_RELAY_MIN: i64 = 276;
 
 const FLAGS: &[(&str, i64, bool)] = &[
     ("trade", L::TRADE_RELAY_MIN, false),
@@ -58,6 +60,8 @@ const FLAGS: &[(&str, i64, bool)] = &[
     ("home", L::HOME_RELAY_MIN, false),
     // src/net/instanceRoom.js relaySupportsInstances
     ("inst", INSTANCE_RELAY_MIN, false),
+    // src/net/instanceRoom.js relaySupportsGuildInstances
+    ("guildInst", GUILD_INSTANCE_RELAY_MIN, false),
     ("find", L::HUB_SHARDS_RELAY_MIN, false),
     ("trav", L::TRAVELLER_RELAY_MIN, false),
     ("amap", L::PARTY_MAP_RELAY_MIN, false),

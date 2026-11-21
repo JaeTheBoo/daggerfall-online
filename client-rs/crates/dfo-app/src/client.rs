@@ -645,14 +645,18 @@ impl Client {
                 character: o.driver.character_id(),
                 members,
                 quests: std::mem::take(&mut self.interior.instance.feed.quests),
-                // shortcut: no guild castle is fed to the client (domain seats)
-                castle: None,
+                guild: self.interior.instance.feed.guild.take(),
+                guild_ok: o.driver.relay.as_ref().is_some_and(|r| r.ok("guildInst")),
             };
             if let Some(room) = o.driver.room.as_deref() {
                 self.interior.instance.joined(room);
             }
             o.driver.home_asks.append(&mut self.interior.homes.asks);
             for (ask, v) in std::mem::take(&mut o.driver.home_heard) {
+                // my guild (guildBook.js _refresh): its castles, for the instance door
+                if ask.route == "accountGuilds.mine" && v["ok"] == true {
+                    self.interior.instance.feed.guild = v["data"]["guild"].as_object().map(|g| g.clone().into());
+                }
                 self.interior.homes.heard(&ask, &v, now_ms);
             }
         }

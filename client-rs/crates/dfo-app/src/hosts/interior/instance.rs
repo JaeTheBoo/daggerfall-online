@@ -31,8 +31,10 @@ pub struct Feed {
     /// The running quests as instancePlaces.js reads them (`{ uid, questComplete, questTombstoned, shelvedAt,
     /// instanceEpoch, resources: [{ isPlace, siteDetails: { siteType, mapId, buildingKey } }] }`).
     pub quests: Vec<Value>,
-    /// My guild's castle here (`{ owner, epoch }`, the guild's digest), where one stands.
-    pub castle: Option<(String, String)>,
+    /// My guild as the service answered it (`accountGuilds.mine`'s `guild`: its id and castles), and whether the
+    /// relay admits a guild's instance (relaySupportsGuildInstances).
+    pub guild: Option<Value>,
+    pub guild_ok: bool,
 }
 
 /// A place's door as the instance law keys it (buildingSite, dungeonSite).
@@ -95,6 +97,11 @@ pub fn owner_of(account: &str) -> Option<String> {
 /// holdEpochOf: the epoch of a character's instance of Privateer's Hold.
 pub fn hold_epoch_of(character: &str) -> Option<String> {
     identity(character).then(|| digest(&format!("instance:epoch:{character}:hold"), EPOCH_HEX / 2))
+}
+
+/// instanceGuildOwnerOf: the owner's digest of a guild (its own hash domain).
+pub fn guild_owner_of(guild: &str) -> Option<String> {
+    identity(guild).then(|| digest(&format!("instance:guild:{guild}"), OWNER_HEX / 2))
 }
 
 /// A fresh epoch (questInstanceEpoch's `random`): eight lowercase hex.
@@ -164,6 +171,21 @@ impl InstanceDoor {
         Some((owner, epoch))
     }
 
+    /// castleHere: my guild's castle at a dungeon's site (seatHallHost.js castleAt), as the door keys it.
+    fn castle_here(&self, site: &Site) -> Option<(String, String)> {
+        if site.site_type != site_types::DUNGEON || !self.feed.guild_ok {
+            return None;
+        }
+        let c = crate::hosts::combat::social::castle_at(self.feed.guild.as_ref(), &json!(site.map_id))?;
+        let owner = guild_owner_of(c["guild"].as_str()?)?;
+        let epoch = match &c["epoch"] {
+            Value::String(e) => e.clone(),
+            Value::Null => return None,
+            e => e.to_string(),
+        };
+        Some((owner, epoch))
+    }
+
     fn room(site: &Site, owner: &str, epoch: &str) -> Option<String> {
         Some(format!("{}.i{owner}.{epoch}", site.base.as_ref()?))
     }
@@ -191,7 +213,7 @@ impl InstanceDoor {
             is_hold: site.is_hold,
             quest_here: self.quest_here(&site),
             partners: if ok { self.partners(&site) } else { Vec::new() },
-            castle: if ok && site.site_type == site_types::DUNGEON { self.feed.castle.clone() } else { None },
+            castle: if ok { self.castle_here(&site) } else { None },
             ..Default::default()
         };
         let Some(rows) = instance_offer(&ask) else { return AtDoor::Go(self.entry_for(&site)) };
@@ -279,6 +301,14 @@ mod tests {
         let hold = Site::dungeon(dfo_sysb::sw::start_dungeon::PRIVATEERS_HOLD_MAP_ID, "Privateer's Hold");
         let AtDoor::Ask(b) = d.at_door(hold) else { panic!("the Hold asks") };
         assert!(!b.options.iter().any(|o| o.1.ends_with("Public")));
+        // my guild's castle at its dungeon: offered where the relay admits a guild's instance
+        d.feed.guild = Some(json!({ "id": "guild-one", "castles": [{ "key": 4242, "epoch": "00c0ffee" }] }));
+        assert_eq!(d.at_door(Site::dungeon(4242, "Keep")), AtDoor::Go(None), "an older relay offers none");
+        d.feed.guild_ok = true;
+        let AtDoor::Ask(b) = d.at_door(Site::dungeon(4242, "Keep")) else { panic!("the castle asks") };
+        assert_eq!(b.options[1].1, "2 - Your guild's castle");
+        let g = guild_owner_of("guild-one").unwrap();
+        assert_eq!(d.picked("Digit2"), Some(Some(format!("dungeon:m4242.i{g}.00c0ffee"))));
         d.feed.instance_ok = false;
         assert_eq!(d.at_door(Site::building(Some(base.into()), false, 1_500_123, 77)), AtDoor::Go(None));
     }
