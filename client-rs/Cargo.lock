@@ -964,8 +964,14 @@ dependencies = [
 name = "dfo-rulesac"
 version = "0.1.0"
 dependencies = [
+ "dfo-arena",
+ "dfo-events",
  "dfo-js",
+ "dfo-motor",
+ "dfo-rulesc",
  "dfo-sysa",
+ "dfo-sysb",
+ "indexmap",
  "serde_json",
 ]
 
