@@ -1,4 +1,4 @@
-//! src/scenes/hostCombat.js windupDoor against the JS (conformance/dfo-rulest/e_door.mjs).
+//! src/scenes/hostCombat.js windupDoor against the JS (conformance/dfo-rulesw/e_door.mjs).
 mod common;
 
 use common::{check, f, num};
@@ -7,7 +7,7 @@ use dfo_actors::ai::tells::{BlowKind, BlowWeapon};
 use dfo_motor::collider::Collider;
 use dfo_rulesd::ai::enemy_motor::{Cx, EnemyAi, EnemyOpts, MotorHost};
 use dfo_rulesd::ai::tactics_brain::{TBlow, Tac, TacticsBrain};
-use dfo_rulest::door::*;
+use dfo_rulesw::door::*;
 use serde_json::{json, Value};
 
 struct Flat;

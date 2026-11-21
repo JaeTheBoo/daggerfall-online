@@ -1,5 +1,5 @@
 // src/scenes/gsLedHost.js ledKind and ledMarks, gsAllies.js and net/standGrant.js ledGrant: what an ask that the game
-// server hold a page's own foe names, against the Rust (crates/dfo-rulest stand_ask).
+// server hold a page's own foe names, against the Rust (crates/dfo-rulesw stand_ask).
 //
 // The foe is a plain object, as the JS reads it. ledTerms is not exported: its answer is read off the stand frame's
 // own pieces (`hp`, then revenantAsk unless the marks name a level), as gsLedHost.js builds it.

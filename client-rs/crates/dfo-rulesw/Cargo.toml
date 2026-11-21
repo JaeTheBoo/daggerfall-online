@@ -1,5 +1,5 @@
 [package]
-name = "dfo-rulest"
+name = "dfo-rulesw"
 version = "0.1.0"
 edition.workspace = true
 publish.workspace = true

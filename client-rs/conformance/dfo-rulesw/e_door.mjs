@@ -1,4 +1,4 @@
-// src/scenes/hostCombat.js windupDoor (and feudNoteWord), against the Rust (crates/dfo-rulest door).
+// src/scenes/hostCombat.js windupDoor (and feudNoteWord), against the Rust (crates/dfo-rulesw door).
 //
 // A stand-in foe winds up with a poise no blow fills, so the brain answers 'hold' and the blow's weight is read back
 // off the meter (`taken`); the ledger's notes are read off the entity (the feud gate opened for every body). The brain

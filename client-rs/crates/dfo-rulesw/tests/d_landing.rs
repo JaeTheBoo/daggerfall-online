@@ -1,13 +1,13 @@
-//! src/scenes/hostCombat.js's blow landing and first meeting against the JS (conformance/dfo-rulest/d_landing.mjs).
+//! src/scenes/hostCombat.js's blow landing and first meeting against the JS (conformance/dfo-rulesw/d_landing.mjs).
 mod common;
 
 use common::{check, f, num};
 use dfo_rulesd::ai::enemy_motor::{EnemyAi, EnemyOpts};
 use dfo_rulesd::ai::tactics_brain::{BlowFx, Key};
-use dfo_rulest::kit::try_language_pacification;
-use dfo_rulest::landing::*;
-use dfo_rulest::voices::{Gender, VoiceFoe};
-use dfo_rulest::Play3d;
+use dfo_rulesw::kit::try_language_pacification;
+use dfo_rulesw::landing::*;
+use dfo_rulesw::voices::{Gender, VoiceFoe};
+use dfo_rulesw::Play3d;
 use serde_json::{json, Value};
 
 fn opt(v: &Value) -> Option<f64> {

@@ -1,10 +1,10 @@
-//! src/scenes/hostCombat.js's combat voices against the JS (conformance/dfo-rulest/b_voices.mjs).
+//! src/scenes/hostCombat.js's combat voices against the JS (conformance/dfo-rulesw/b_voices.mjs).
 mod common;
 
 use common::{check, f, num};
 use dfo_actors::combat::voices::Voice;
 use dfo_powers::forms::{Curse, FormsEntity, LycanthropyCurse, VampirismCurse};
-use dfo_rulest::voices::*;
+use dfo_rulesw::voices::*;
 use serde_json::{json, Value};
 
 fn opt(v: &Value) -> Option<f64> {

@@ -1,4 +1,4 @@
-//! What every dfo-rulest conformance test shares: the fixture reader, numbers as the fixture tags them, and JSON equality
+//! What every dfo-rulesw conformance test shares: the fixture reader, numbers as the fixture tags them, and JSON equality
 //! with numbers compared as numbers.
 #![allow(dead_code)]
 
@@ -8,7 +8,7 @@ use serde_json::Value;
 
 /// The cases a fixture file holds: `[name, args, answer]`.
 pub fn cases(file: &str) -> Vec<Value> {
-    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance/fixtures/dfo-rulest").join(file);
+    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance/fixtures/dfo-rulesw").join(file);
     let text = std::fs::read_to_string(&p)
         .unwrap_or_else(|e| panic!("{}: {e} (run node conformance/run-all.mjs)", p.display()));
     serde_json::from_str::<Value>(&text).unwrap().as_array().unwrap().clone()

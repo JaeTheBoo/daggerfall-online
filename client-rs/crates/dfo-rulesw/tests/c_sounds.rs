@@ -1,10 +1,10 @@
-//! src/scenes/hostCombat.js's EnemySounds seam against the JS (conformance/dfo-rulest/c_sounds.mjs).
+//! src/scenes/hostCombat.js's EnemySounds seam against the JS (conformance/dfo-rulesw/c_sounds.mjs).
 mod common;
 
 use common::{check, f, num};
 use dfo_actors::enemy::sounds::EnemySoundSource;
-use dfo_rulest::sounds::*;
-use dfo_rulest::Play3d;
+use dfo_rulesw::sounds::*;
+use dfo_rulesw::Play3d;
 use serde_json::{json, Value};
 
 fn pt(v: &Value) -> Option<[f64; 3]> {

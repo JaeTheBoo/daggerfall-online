@@ -1,7 +1,7 @@
 // src/scenes/hostCombat.js, the weapon and kit laws (attackSkillOf, isBowWeapon, hasBowAttack, tallySwingSkills,
 // backstabChanceOf), the area's hostility (makeEnemiesHostile), the aimed shot's loose (takeAimedShot, aimedDirection,
 // aimedArrowMeta, aimedBlowInfo) and the plain foe's keep and the wild gold (plainFoeLootKeep, wildLootAfter), against
-// the Rust (crates/dfo-rulest kit).
+// the Rust (crates/dfo-rulesw kit).
 const src = '../../../src/';
 const H = await import(`${src}scenes/hostCombat.js`);
 const { SKILLS } = await import(`${src}systems/skills.js`);

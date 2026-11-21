@@ -1,11 +1,11 @@
-//! src/scenes/hostCombat.js's weapon and kit laws against the JS (conformance/dfo-rulest/a_kit.mjs).
+//! src/scenes/hostCombat.js's weapon and kit laws against the JS (conformance/dfo-rulesw/a_kit.mjs).
 mod common;
 
 use common::{check, f, num};
 use dfo_items::rri::Rri;
 use dfo_rulesd::ai::enemy_motor::{EnemyAi, EnemyOpts};
 use dfo_rulesd::ai::tactics_brain::BlowShot;
-use dfo_rulest::kit::*;
+use dfo_rulesw::kit::*;
 use serde_json::{json, Value};
 
 fn tmpl(v: &Value) -> Option<f64> {

@@ -1,5 +1,5 @@
 // src/scenes/hostCombat.js, EnemySounds through the host's devices (enemySoundOccluded, tickEnemySound,
-// playEnemyClip), against the Rust (crates/dfo-rulest sounds).
+// playEnemyClip), against the Rust (crates/dfo-rulesw sounds).
 //
 // Each case runs one foe's voice over a run of frames with a stand-in collider and audio; the dice the JS drew are
 // recorded so the Rust's source draws the same ones.

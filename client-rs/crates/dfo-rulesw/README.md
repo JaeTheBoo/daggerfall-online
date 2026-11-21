@@ -1,9 +1,9 @@
-# dfo-rulest
+# dfo-rulesw
 
 The combat laws the scene hosts share (src/scenes/hostCombat.js) and the ask that a game server hold a page's own
-foe (src/scenes/gsLedHost.js). `conformance/dfo-rulest.fixture.mjs` runs each `conformance/dfo-rulest/<part>.mjs`
-against the real JS and writes `fixtures/dfo-rulest/<part>.json` as `[name, args, answer]` cases;
-`cargo test -p dfo-rulest` holds every case to it.
+foe (src/scenes/gsLedHost.js). `conformance/dfo-rulesw.fixture.mjs` runs each `conformance/dfo-rulesw/<part>.mjs`
+against the real JS and writes `fixtures/dfo-rulesw/<part>.json` as `[name, args, answer]` cases;
+`cargo test -p dfo-rulesw` holds every case to it.
 
 | Module | Ports | Conformance part |
 |---|---|---|
@@ -16,18 +16,18 @@ against the real JS and writes `fixtures/dfo-rulest/<part>.json` as `[name, args
 
 ## Flag-backs landed
 
-- src/scenes/hostCombat.js, a foe's blow on another foe: `dfo_rulest::landing::apply_damage_to_non_player`, wired in
+- src/scenes/hostCombat.js, a foe's blow on another foe: `dfo_rulesw::landing::apply_damage_to_non_player`, wired in
   `dfo-app` `hosts::gs::own_foes::OwnFoes::step` (the own pool's loop).
-- A held foe's reach at the player: `dfo_rulest::landing::foe_melee_reaches`, in the same loop.
-- The foe's attack voice: `dfo_rulest::voices::{enemy_attack_voice, play_foe_voice}`, in the same loop.
-- The foe's attract voice: `dfo_rulest::sounds::tick_enemy_sound`, in the same loop. Its cues are posted by
+- A held foe's reach at the player: `dfo_rulesw::landing::foe_melee_reaches`, in the same loop.
+- The foe's attack voice: `dfo_rulesw::voices::{enemy_attack_voice, play_foe_voice}`, in the same loop.
+- The foe's attract voice: `dfo_rulesw::sounds::tick_enemy_sound`, in the same loop. Its cues are posted by
   `dfo-app` `hosts::combat::gs::GsHostsHere::own_step`.
 - The own pool's dead: `dfo-app` `hosts::combat::gs::GsHostsHere::own_fell`, drained into
   `hosts::dungeon::body_loot::OwnBodies::mint` in `client.rs`.
-- The stand ask: `dfo_rulest::stand_ask::{led_kind, led_marks, led_terms, led_grant}`, read by `dfo-app`
+- The stand ask: `dfo_rulesw::stand_ask::{led_kind, led_marks, led_terms, led_grant}`, read by `dfo-app`
   `hosts::gs::own_foes::OwnFoes::led_foe`.
-- Ready for the hosts and not yet called: `dfo_rulest::door::windup_door` (the poise door), and
-  `dfo_rulest::voices::{player_attack_grunt, player_pain_voice}` with `windup_feedback`. These replace the shortcut
+- Ready for the hosts and not yet called: `dfo_rulesw::door::windup_door` (the poise door), and
+  `dfo_rulesw::voices::{player_attack_grunt, player_pain_voice}` with `windup_feedback`. These replace the shortcut
   copies in `dfo-app` `hosts::combat::fight` (`grunt`, `pain`) once the Player view carries the held weapon and the
   infection.
 

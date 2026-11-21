@@ -1,5 +1,5 @@
 // src/scenes/hostCombat.js, a blow landing (applyDamageToNonPlayer, windupFeedback, windupTag, foeMeleeReaches,
-// landBlowEffect) and the first meeting's tongue (tryLanguagePacification), against the Rust (crates/dfo-rulest
+// landBlowEffect) and the first meeting's tongue (tryLanguagePacification), against the Rust (crates/dfo-rulesw
 // landing, kit).
 //
 // Stand-in foes carry only the fields the laws read; stand-in audio, hit effects and pool doors record what they were

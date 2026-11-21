@@ -1,5 +1,5 @@
 // src/scenes/hostCombat.js, the combat voices (enemyAttackVoice, enemyHeavyPainVoice, enemyPainVoice, playFoeVoice,
-// playerAttackGrunt, playerClimbStrain, playerPainVoice, playPlayerVoice), against the Rust (crates/dfo-rulest voices).
+// playerAttackGrunt, playerClimbStrain, playerPainVoice, playPlayerVoice), against the Rust (crates/dfo-rulesw voices).
 //
 // Each case records the dice the JS drew (so the Rust draws the same ones), the answer and the race a foe kept.
 const src = '../../../src/';

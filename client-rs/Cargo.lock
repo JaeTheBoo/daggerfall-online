@@ -590,7 +590,7 @@ dependencies = [
  "dfo-rulesl",
  "dfo-rulesm",
  "dfo-rulesn",
- "dfo-rulest",
+ "dfo-rulesw",
  "dfo-scene",
  "dfo-scenerules",
  "dfo-sea",
@@ -1221,7 +1221,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "dfo-rulest"
+name = "dfo-rulesw"
 version = "0.1.0"
 dependencies = [
  "dfo-actors",

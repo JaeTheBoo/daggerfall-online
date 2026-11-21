@@ -6,7 +6,7 @@
 //! One frame of a foe, in the JS's order: its target machine (enemyTargets.js runTargetMachine, [`own_targets`]), its
 //! motor and brain, its attack driver (enemyAttack.js, [`own_attack`]) and the blow it lands, its held blow's cues
 //! (hostCombat.js tellCues, dfo-rulesm `tell_cues`) and its attract voice (hostCombat.js tickEnemySound). A landed
-//! blow is resolved by hostCombat.js's laws (dfo-rulest): a held foe's goes up to be rolled, one at me is judged by its
+//! blow is resolved by hostCombat.js's laws (dfo-rulesw): a held foe's goes up to be rolled, one at me is judged by its
 //! reach (`foeMeleeReaches`) for the page's damage door, and one at another foe lands by `applyDamageToNonPlayer` when
 //! both sheets are known. A foe at no health falls ([`OwnFrame::fell`]) for its body to be minted.
 //!
@@ -26,11 +26,11 @@ use dfo_motor::collider::Collider;
 use dfo_rulesd::ai::enemy_motor::{Cx, EnemyAi, EnemyOpts, MotorHost, Target, TargetBody, GIVE_UP_TICKS};
 use dfo_rulesd::ai::tactics_brain::{Hold, Key, TacticsBrain};
 use dfo_rulesm::tell_cues::{BlowHold, TellBlow, TellCue, TellFoe};
-use dfo_rulest::landing::{apply_damage_to_non_player, foe_melee_reaches, Landed, StrikeWeapon, Striker, Struck};
-use dfo_rulest::sounds::{tick_enemy_sound, Volumes};
-use dfo_rulest::stand_ask;
-use dfo_rulest::voices::{enemy_attack_voice, play_foe_voice, Gender, VoiceFoe};
-use dfo_rulest::Play3d;
+use dfo_rulesw::landing::{apply_damage_to_non_player, foe_melee_reaches, Landed, StrikeWeapon, Striker, Struck};
+use dfo_rulesw::sounds::{tick_enemy_sound, Volumes};
+use dfo_rulesw::stand_ask;
+use dfo_rulesw::voices::{enemy_attack_voice, play_foe_voice, Gender, VoiceFoe};
+use dfo_rulesw::Play3d;
 use dfo_sheet::dfrandom::DfRandom;
 
 use super::own_attack::FoeAttack;
@@ -350,7 +350,7 @@ impl OwnFoes {
             basics_weight: None,
             items_kg: 0.0,
             blood_index: None,
-            parry_sounds: dfo_rulest::landing::parry_sounds(i64::from(t.mobile_type)),
+            parry_sounds: dfo_rulesw::landing::parry_sounds(i64::from(t.mobile_type)),
             voice: t.voice,
         };
         let mut unity = xorshift(0x2545_f491 ^ t.n as u32);

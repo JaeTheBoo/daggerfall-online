@@ -1,9 +1,9 @@
 //! src/scenes/gsLedHost.js's stand ask (ledKind, ledMarks, ledTerms, ledGrant) against the JS
-//! (conformance/dfo-rulest/f_stand.mjs).
+//! (conformance/dfo-rulesw/f_stand.mjs).
 mod common;
 
 use common::check;
-use dfo_rulest::stand_ask::*;
+use dfo_rulesw::stand_ask::*;
 use serde_json::{json, Value};
 
 #[test]
