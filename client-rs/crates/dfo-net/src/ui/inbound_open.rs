@@ -24,6 +24,10 @@ pub struct OpenBook {
     /// The room the decorator stands in, while it is the player's own house: its block and record (decorTool.js
     /// decorHere), set by the client each frame.
     pub decor_room: Option<(String, u32)>,
+    /// The questlines on offer at the notice board, `(id, title)` (questlineOffers.js board), set by the client.
+    pub lines: Vec<(String, String)>,
+    /// The reader's guild board (`accountBoard.guildRead`).
+    pub guild_board: Option<Result<Value, String>>,
     /// A peer's name, by relay id, from the chat lines heard (`peerName`).
     names: HashMap<String, String>,
     /// The profile being asked for, and its card once answered (`_profileAsk`, `onCard`'s `d.card`).
@@ -113,6 +117,7 @@ impl OpenBook {
             "accountBoard.read" => self.board = Some(got()),
             "accountProf.writs" => self.writs = Some(got()),
             "accountSeats.standings" => self.standings = Some(got()),
+            "accountBoard.guildRead" => self.guild_board = Some(got()),
             "accountSeats.forts" => self.forts = Some(got()),
             "accountSeats.gifts" => self.gifts = Some(got()),
             // noticeWindow.js act: the act's word, the board read afresh after one that went well

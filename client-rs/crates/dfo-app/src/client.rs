@@ -1548,6 +1548,18 @@ impl Client {
         self.panels.decor_button = self.open_doors.decor_here;
         let player = Ctx::of(&*self.source).player;
         let (open, send) = self.open_doors.step(intents, &mut self.panels.feed, player);
+        // noticeWindow.js Help wanted: the board's questline offers, and a card's Take
+        let player = Ctx::of(&*self.source).player.clone();
+        if let Some(id) = self.open_doors.take_line.take() {
+            let said = self.quest.take_board_line(&id, Some(&player));
+            if let Some(h) = self.hud.as_mut() {
+                h.text.say(&said);
+            }
+        }
+        let lines = self.quest.board_lines(Some(&player));
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            o.world.open.lines = lines;
+        }
         send.into_iter().for_each(|i| self.input.push(i));
         let skin = self.skin();
         // a door over a window: the first of the step's that opens stands
@@ -1568,6 +1580,7 @@ impl Client {
                 Some(crate::panels::PanelId::Notice) => {
                     self.input.push(ask("notice", "Tab", &["Notices"]));
                     self.input.push(ask("notice", "Tab", &["Work"]));
+                    self.input.push(ask("notice", "Tab", &["Guilds"]));
                 }
                 Some(crate::panels::PanelId::Seat) => self.input.push(ask("seat", "Retry", &[])),
                 _ => {}

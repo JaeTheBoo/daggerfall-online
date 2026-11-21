@@ -113,12 +113,14 @@ pub struct Doors {
     pub shown: Option<PanelId>,
     /// decorTool.js frame's decorHere: the room stood in is the player's own house (set by the host each frame).
     pub decor_here: bool,
+    /// noticeWindow.js: a questline card's Take (the client begins the line; questlineOffers.js take).
+    pub take_line: Option<String>,
 }
 
 impl Doors {
     pub fn new() -> Doors {
         let path = crate::store::config_dir().map(|d| d.join("pvpbar.json"));
-        Doors { icon_for: None, pvp: PvpPrefs::load(path), shown: None, decor_here: false }
+        Doors { icon_for: None, pvp: PvpPrefs::load(path), shown: None, decor_here: false, take_line: None }
     }
 
     /// The frame's intents: the windows they open, and the intents to send on.
@@ -167,6 +169,9 @@ impl Doors {
                     }
                     // decorTool.js createDecorButton onPress / onDecorateKey -> beginBrowse: only where decorHere
                     ("decor", "Open") if self.decor_here => open.push(PanelId::Decor),
+                    ("notice", "TakeLine") => {
+                        self.take_line = a.args.first().map(|k| k.strip_prefix("ql:").unwrap_or(k).to_string())
+                    }
                     // witchesHost.js shop: a Wyrd Sister pressed opens her window (wyrdDoor.js)
                     ("wyrd", "Open") => {
                         if feed.wyrd.is_none() {

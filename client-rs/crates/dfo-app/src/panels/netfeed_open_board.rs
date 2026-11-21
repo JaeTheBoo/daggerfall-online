@@ -10,7 +10,9 @@ use dfo_assets::maps::{MapsFile, REGION_NAMES};
 use dfo_intent::{Place, WorldSource};
 use dfo_net::intent::NetWorld;
 use dfo_net::ui::inbound_open::Town;
-use dfo_ui_social::notices::{BoardRead, Card, Me, Note, NotesRead, NoticeState, Seal, WorkRead, Writ};
+use dfo_ui_social::notices::{
+    BoardRead, Card, GuildBoard, GuildBoardEmpty, Me, Note, NotesRead, NoticeState, Poster, Seal, WorkRead, Writ,
+};
 use dfo_ui_social::seat::{Pledge, Seat, SeatData, SeatLine, SeatMine, SeatRead, SeatState, Standing};
 use serde_json::Value;
 
@@ -62,7 +64,7 @@ pub fn fill_board(feed: &mut Feed, world: &mut NetWorld, items: Vec<Value>) {
     if world.open.town.as_ref().map(|t| &t.names) != Some(&(region.clone(), location.clone())) {
         world.open.town = Some(town_of(&region, &location));
         (world.open.board, world.open.writs, world.open.standings, world.open.word) = (None, None, None, None);
-        (world.open.forts, world.open.gifts) = (None, None);
+        (world.open.forts, world.open.gifts, world.open.guild_board) = (None, None, None);
         world.open.seen_open = None;
     }
     let Some(town) = world.open.town.clone() else { return };
@@ -75,6 +77,12 @@ pub fn fill_board(feed: &mut Feed, world: &mut NetWorld, items: Vec<Value>) {
     for n in notes.into_iter().flatten() {
         if let Some(id) = n["id"].as_str() {
             b.notes.insert(format!("note:{id}"), id.to_string());
+        }
+    }
+    let gnotes = world.open.guild_board.as_ref().and_then(|r| r.as_ref().ok()).and_then(|d| d["notes"].as_array());
+    for n in gnotes.into_iter().flatten() {
+        if let Some(id) = n["id"].as_str() {
+            b.notes.insert(format!("gnote:{id}"), id.to_string());
         }
     }
     let mine = world.open.standings.as_ref().and_then(|r| r.as_ref().ok()).map(|d| d["mine"].clone());
@@ -106,6 +114,10 @@ pub fn fill_board(feed: &mut Feed, world: &mut NetWorld, items: Vec<Value>) {
         now_s,
         seen_at: world.open.seen_open.flatten(),
         items,
+        lines: world.open.lines.clone(),
+        guild_board: world.open.guild_board.clone(),
+        // CLIENT-DECIDES: online the bounty board stands in every town (world.js bountyHost)
+        bounty: true,
     }));
     let ok = |r: &Option<Result<Value, String>>| r.as_ref().and_then(|r| r.as_ref().ok()).cloned();
     let (forts, gifts) = (ok(&world.open.forts), ok(&world.open.gifts));
@@ -177,6 +189,12 @@ struct NetNotice {
     seen_at: Option<f64>,
     /// The pack's records (craftWritHost.js `player().items`).
     items: Vec<Value>,
+    /// questlineOffers.js board: the lines on offer here, `(id, title)`.
+    lines: Vec<(String, String)>,
+    /// The reader's guild board (`accountBoard.guildRead`), None while it is read.
+    guild_board: Option<Result<Value, String>>,
+    /// Whether a bounty board stands in the town (townPanelHost.js `host.bounty()`).
+    bounty: bool,
 }
 
 impl NetNotice {
@@ -200,8 +218,66 @@ impl NoticeState for NetNotice {
             town: self.town.clone(),
             notices: list("notices", true),
             notes: self.data().map(|_| list("notes", false)),
+            bounty_line: self.bounty,
+            // shortcut: the rumour (rumorMill.js getNewsOrRumorsForBulletinBoard), the Breach's card (world.js
+            // noticeGateCard) and a Super dungeon's (noticeSdCard) are not read; upgrade with the rumour mill's port
             ..BoardRead::default()
         }
+    }
+    // noticeWindow.js boardBody's Help wanted: each line on offer, under the town's seal, taken with Take it
+    // shortcut: the letter's words (firstLetterTokens) and the giver's name are not read; the card says the line's title
+    fn questlines(&self) -> Vec<Card> {
+        self.lines
+            .iter()
+            .map(|(id, title)| Card {
+                key: format!("ql:{id}"),
+                seal: Seal::Town,
+                subject: title.clone(),
+                body: "A questline. Take it to begin it.".into(),
+                line: true,
+                ..Card::default()
+            })
+            .collect()
+    }
+    // noticeWindow.js recruitPosters: the town's recruitment notes that still recruit
+    fn posters(&self) -> Vec<Poster> {
+        let notes = self.data().and_then(|d| d["notes"].as_array());
+        notes
+            .into_iter()
+            .flatten()
+            .filter(|n| n["button"] == "guild" && n["guild"].is_object())
+            .map(|n| Poster {
+                card: card(n, false, self.seen_at),
+                tag: s(&n["guild"]["tag"]),
+                name: s(&n["guild"]["name"]),
+            })
+            .collect()
+    }
+    // noticeWindow.js guildsBody: the reader's guild's notes, or why there are none
+    fn guild_board(&self) -> Option<Result<GuildBoard, GuildBoardEmpty>> {
+        Some(match self.guild_board.as_ref()? {
+            Err(e) if e == "no-guild" => Err(GuildBoardEmpty::NoGuild),
+            Err(e) if matches!(e.as_str(), "board-closed" | "no-session" | "auth") => Err(GuildBoardEmpty::Shut),
+            Err(_) => Err(GuildBoardEmpty::Slow),
+            Ok(d) => {
+                let g = &d["guild"];
+                let notes: Vec<Card> = d["notes"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .map(|n| {
+                        let mut c = card(n, false, self.seen_at);
+                        (c.key, c.seal) = (format!("gnote:{}", s(&n["id"])), Seal::Guild);
+                        c
+                    })
+                    .collect();
+                if notes.is_empty() {
+                    let name = g["name"].as_str().unwrap_or("your guild").to_string();
+                    return Some(Err(GuildBoardEmpty::None(name)));
+                }
+                Ok(GuildBoard { tag: s(&g["tag"]), name: s(&g["name"]), notes, me: self.me() })
+            }
+        })
     }
     fn notes_read(&self) -> NotesRead {
         match &self.board {
@@ -233,7 +309,7 @@ impl NoticeState for NetNotice {
         // its window (the guild board read). Vendors: noticeWindow.js `vendorHost` stands online (vendorTab.js, the
         // Vendors screen in panels/vendor_tab.rs, pkg-panels-trade)
         let work = !matches!(&self.writs, Some(Err(e)) if e == "prof-closed");
-        [work, true, true, false, self.seat] // pkg-panels-trade
+        [work, true, true, true, self.seat] // pkg-panels-trade
     }
     fn work(&self) -> Option<WorkRead> {
         let mut w = WorkRead { region: self.region_name.clone(), max: 3, ..WorkRead::default() };
@@ -555,7 +631,12 @@ mod tests {
             now_s: 0.0,
             seen_at: Some(5.0),
             items: Vec::new(),
+            lines: vec![("intro".into(), "A Line".into())],
+            guild_board: None,
+            bounty: true,
         };
+        assert_eq!(n.questlines()[0].key, "ql:intro");
+        assert!(n.guild_board().is_none());
         assert_eq!(n.notes_read(), NotesRead::Reading);
         n.board =
             Some(Ok(json!({"notes": [{"id": "a", "subject": "Hi", "body": "x"}], "me": {"canPin": true, "live": 1}})));
@@ -593,7 +674,7 @@ mod tests {
     #[test]
     fn the_seat_reads_its_standings() {
         let seat = json!({"key": 7, "name": "Wayrest", "region": 17});
-        let mut t = NetSeat { seat, standings: None, now_s: 0.0 };
+        let mut t = NetSeat { seat, standings: None, now_s: 0.0, orders: Vec::new(), chronicle: Vec::new() };
         assert_eq!(t.read(), SeatRead::Reading);
         t.standings =
             Some(Ok(json!({"phase": "muster", "standings": [{"guild": {"id": 1, "name": "A"}, "influence": 5}],
