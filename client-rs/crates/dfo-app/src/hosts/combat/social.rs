@@ -682,13 +682,14 @@ pub fn ping_key(actions: &[&str], b: crate::input::Button) -> bool {
     actions.contains(&"PartyPing") || (actions.is_empty() && b == Button::Mouse(winit::event::MouseButton::Middle))
 }
 
-/// The party hosts' inputs from the online world (src/scenes/world.js createWorldPartyPing's deps): my account and
-/// party off the hub's picture, the mates' pings off their poses, the ping's clock (`social.now()` at `wall_ms`), my
-/// name (`me`, the character's), and where I stand: the place's mode, my feet, the pixel under them and the scene's
-/// origin pixel (a cell's). The ping key and `blocked` are the client's own.
+/// The party hosts' inputs from the online world (src/scenes/world.js createWorldPartyPing's deps and
+/// createSearchParty's lens): my account and party off the hub's picture, the mates' pings off their poses, the
+/// ping's clock (`social.now()` at `wall_ms`), my name (`me`, the character's), the cell's grave rows heard and the
+/// shared clock's minute (`worldMinutes`), and where I stand: the place's mode, my feet, the pixel under them and the
+/// scene's origin pixel (a cell's). The ping key, `blocked` and `grave_ok` are the client's own.
 pub fn fill_online(
     feed: &mut SocialFeed,
-    world: &dfo_net::intent::NetWorld,
+    world: &mut dfo_net::intent::NetWorld,
     place: Option<&Place>,
     feet: [f64; 3],
     origin: Option<(i32, i32)>,
@@ -701,6 +702,8 @@ pub fn fill_online(
     feed.party = p.party.iter().flat_map(|v| &v.members).map(|m| (m.row.acct.clone(), m.row.name.clone())).collect();
     feed.pings = world.social.mate_pings();
     feed.ping_now = Some(p.now(wall_ms));
+    feed.graves = world.take_graves();
+    feed.minute = dfo_travel::clock::shared_classic_minutes(world.sky_clock().0);
     // a viewer's block names no mode the ping knows, so it pings nowhere (a None mode is the open world's)
     feed.mode = Some(
         match place {
@@ -955,8 +958,8 @@ mod tests {
         let feet = [(ax - cx) / 2.0 / SCENE_MAP_RATIO, 0.0, (az - cz) / 2.0 / SCENE_MAP_RATIO];
         let mut feed = SocialFeed::default();
         let wall = 1.9e12;
-        let world = party_world("w:100.201", wall - 100.0);
-        fill_online(&mut feed, &world, Some(&place), feet, Some((100, 201)), Some("Ada"), wall);
+        let mut world = party_world("w:100.201", wall - 100.0);
+        fill_online(&mut feed, &mut world, Some(&place), feet, Some((100, 201)), Some("Ada"), wall);
         assert_eq!(feed.pixel, Some((100.0, 201.0)));
         assert_eq!(feed.acct.as_deref(), Some("aMe_x"));
         assert_eq!(feed.name, "Ada");
@@ -971,8 +974,8 @@ mod tests {
         assert!(!h.ping_draw.marks.is_empty(), "Bob's mark stands");
         assert!(out.intents.iter().any(|i| matches!(i, dfo_intent::Intent::Ui(a) if a.screen == "sound")));
         // another place's ping is not mine to see
-        let world = party_world("w:7.7", wall - 100.0);
-        fill_online(&mut feed, &world, Some(&place), feet, Some((100, 201)), None, wall);
+        let mut world = party_world("w:7.7", wall - 100.0);
+        fill_online(&mut feed, &mut world, Some(&place), feet, Some((100, 201)), None, wall);
         feed.ping_now = Some(wall + 300.0);
         let mut h = SocialHosts::default();
         h.step(0.0, &feed, &WorldView::default(), None, &Camera::new(1.0), &mut out);
@@ -1004,5 +1007,24 @@ mod tests {
         assert!(q.iter().any(|q| q.tex.is_none() && q.w == 16.0 && q.color[0] == 1.0), "the pin in its colour");
         assert!(q.iter().any(|q| q.tex.is_some()), "its words");
         assert!(ping_quads(&PingDraw::default(), &|_| None, 200.0, 100.0, &font).is_empty());
+    }
+
+    #[test]
+    fn a_grave_my_mate_searched_is_heard_off_the_cell_and_locks_for_me() {
+        use dfo_net::relay::Event;
+        let mut world = party_world("w:1.1", 0.0);
+        let rows =
+            json!({"k": "gr", "rows": [[-150, 1912, 3, 10.0, "aBob", "Bob"], [-150, 1912, 4, 10.0, "aStranger"]]});
+        world.heard_relay(&Event::Feature { on: "onOverworld", args: vec![rows, json!("cell:1")] });
+        let place = Place::Exterior { px: -150, py: 1912, region: String::new(), location: String::new() };
+        let mut feed = SocialFeed::default();
+        fill_online(&mut feed, &mut world, Some(&place), [0.0; 3], Some((-150, 1912)), None, 0.0);
+        assert_eq!(feed.graves.len(), 2);
+        assert!(world.take_graves().is_empty(), "each row handed once");
+        feed.minute = 20.0;
+        let mut h = SocialHosts::default();
+        h.step(0.0, &feed, &WorldView::default(), None, &Camera::new(1.0), &mut Out::default());
+        assert!(h.graves.cooldown_left(&search_key("g-150,1912", "3"), 20.0) > 0.0, "my mate's stone");
+        assert_eq!(h.graves.cooldown_left(&search_key("g-150,1912", "4"), 20.0), 0.0, "a stranger's locks nothing");
     }
 }

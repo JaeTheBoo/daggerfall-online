@@ -604,7 +604,17 @@ impl Client {
                 .duration_since(std::time::UNIX_EPOCH)
                 .map_or(0.0, |d| d.as_millis() as f64);
             let f = &mut self.combat.feed.social;
-            crate::hosts::combat::social::fill_online(f, &o.world, place.as_ref(), feet, origin, me.as_deref(), wall);
+            crate::hosts::combat::social::fill_online(
+                f,
+                &mut o.world,
+                place.as_ref(),
+                feet,
+                origin,
+                me.as_deref(),
+                wall,
+            );
+            // the relay keeps the graves (net/online.js owGraveOk)
+            f.grave_ok = o.driver.relay.as_ref().is_some_and(|r| r.ok("owGrave"));
         }
         let (view, player) = (self.source.view(), self.source.player());
         self.combat.feed.gs.mode.get_or_insert(match view.place {

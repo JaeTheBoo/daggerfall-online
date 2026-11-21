@@ -71,6 +71,9 @@ pub struct NetWorld {
     /// A party mate's revealed automap rows for the dungeon the player stands in (`onAmap` through src/systems/automap/automap.js
     /// mergePartyAutomap), for the live dungeon's record.
     amap: std::collections::BTreeSet<String>,
+    /// The cell's grave rows heard since the last take (`ow` `gr`, src/scenes/searchPartyHost.js `heard`):
+    /// `[px, py, n, minute, acct, name]` each ([`NetWorld::take_graves`]).
+    graves: Vec<serde_json::Value>,
     /// The room this page joined (`online.room`) and the halos' rooms it holds across the seam (`inRoom`)
     /// ([`NetWorld::set_room`]).
     room: Option<String>,
@@ -283,6 +286,11 @@ impl NetWorld {
             return UiRoute::Local("staffMessages.js onOk: the OK said through NetWorld::take_account_asks");
         }
         ui::route(ask, &mut self.books)
+    }
+
+    /// The cell's grave rows heard since the last take, oldest first (the search party's `heard`).
+    pub fn take_graves(&mut self) -> Vec<serde_json::Value> {
+        std::mem::take(&mut self.graves)
     }
 
     /// The account requests the net thread owes the service now, oldest first (the staff box's ask and its OKs, which
@@ -576,6 +584,14 @@ impl NetWorld {
             }
             relay::Event::Feature { on: on @ ("onDragon" | "onSiege"), args } => {
                 self.sections.heard(on, args, self.sky.relay_now(self.wall));
+            }
+            // src/scenes/world.js online.onOverworld: a cell's graves searched go to the search party (its `heard`)
+            relay::Event::Feature { on: "onOverworld", args } => {
+                let msg = args.first();
+                if msg.and_then(|m| m.get("k")).and_then(|k| k.as_str()) == Some("gr") {
+                    let rows = msg.and_then(|m| m.get("rows")).and_then(|r| r.as_array());
+                    self.graves.extend(rows.into_iter().flatten().cloned());
+                }
             }
             // src/scenes/world.js link.onAmap: a party mate's rows, merged only into the dungeon I stand in (mergePartyAutomap)
             relay::Event::Feature { on: "onAmap", args } => {
