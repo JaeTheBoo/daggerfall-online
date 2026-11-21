@@ -803,9 +803,13 @@ impl Client {
         let passes = crate::hosts::scenes3::draw::Chain(&self.world, &self.scenes3.passes);
         self.renderer.render_with(gpu, target, width, height, &self.cam, &self.world.lighting, &passes);
         // The classic windows hide the HUD while they are up; under the Enhanced skins its bars are the enhanced HUD's.
+        // The sign-in and pick front hides it too: the JS shows the HUD only once the body is in the world.
+        let front_up = self.front.as_ref().is_some_and(|f| f.lock().up());
         let bars = !self.skin().is_enhanced();
         match &self.hud {
-            Some(h) if !self.screens.is_open() && self.panels.shown().is_none_or(|p| p == PanelId::Chat) => {
+            Some(h)
+                if !front_up && !self.screens.is_open() && self.panels.shown().is_none_or(|p| p == PanelId::Chat) =>
+            {
                 h.draw(gpu, target, width, height, bars)
             }
             _ => {}
@@ -813,7 +817,7 @@ impl Client {
         let ctx = Ctx::of(&*self.source);
         self.screens.draw(gpu, target, (width, height), &ctx, &self.scene);
         // The DFO windows and the HUD's layers stand over the world and its HUD; a classic window covers them.
-        if !self.screens.is_open() {
+        if !front_up && !self.screens.is_open() {
             let skin = self.skin();
             if let Some(art) = self.screens.art.as_mut() {
                 self.panels.draw(gpu, target, (width, height), ctx.player, art, skin, true, &self.screens.store);
