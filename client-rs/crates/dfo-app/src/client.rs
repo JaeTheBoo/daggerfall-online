@@ -472,6 +472,12 @@ impl Client {
         self.cam.eye = std::array::from_fn(|i| prev[i] + (now[i] - prev[i]) * a);
         self.cam.yaw = self.input.yaw;
         self.cam.pitch = self.input.pitch;
+        // verbs: the death screen's sink or fall (deathScreen.js `drop`, `tiltView`)
+        let (drop, pitch) = self.mounted.death_view(f64::from(self.cam.pitch));
+        self.cam.eye[1] -= drop as f32;
+        if let Some(p) = pitch {
+            self.cam.pitch = p as f32;
+        }
     }
 
     /// The follow key (Travel Options' FollowPathsKey): the journey down the path ahead, or the junction map flipped
@@ -1120,7 +1126,11 @@ impl Client {
         // pkg-screens: the mounted widgets watch the vitals and doors; a place still loading holds the loading screen.
         {
             let busy = self.source.view().place.is_some() && self.loaded.is_none();
+            // verbs: the death screen rises online and falls back under the Enhanced skins
+            self.mounted.online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().is_some();
+            self.mounted.fall = self.skin().is_enhanced();
             self.mounted.watch(&self.source.view().hud, self.source.player(), busy);
+            sounds.extend(self.mounted.sounds.drain(..).map(|id| (id, None)));
             self.mounted.intents.drain(..).for_each(|i| self.input.push(i));
             if let Some(crate::screens::mounted::MountOut::Served(d)) = self.mounted.frame(dt) {
                 self.input.push(crate::panels::ask_named("prison", "Served", vec![d.to_string()]));
@@ -1373,6 +1383,10 @@ impl Client {
         if !front_up {
             if let Some(art) = self.screens.art.as_mut() {
                 self.mounted.load_art(gpu, &mut art.ui, self.arena2.as_deref());
+                // verbs: the blood atlas goes up once its thread has built it
+                if let (None, Some(a)) = (self.mounted.blood_tex, dfo_ui_frame::blood_art::blood_atlas_if_built()) {
+                    self.mounted.blood_tex = Some(art.ui.upload(gpu, a.width as u32, a.height as u32, &a.colors));
+                }
                 let mut q = dfo_ui::Quads::new();
                 self.mounted.draw(&mut q, &art.fonts[3], Some(&art.boxes), f64::from(width), f64::from(height));
                 if !q.is_empty() {

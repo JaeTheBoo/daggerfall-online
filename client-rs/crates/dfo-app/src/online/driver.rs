@@ -1132,6 +1132,9 @@ impl Driver {
                 }
             }
             UiRoute::RelaySend { send, arg } => self.relay_send(send, &arg, now), // pkg-panels-open
+            // verbs: shortcut: the realm home's act socket (realmHome.js `act`, a `{t:'do'}` frame) is not ported, so
+            // a realm act goes nowhere yet; upgrade when the home's link is.
+            UiRoute::Act { .. } => {}
             UiRoute::Window | UiRoute::Local(_) | UiRoute::Unported(_) | UiRoute::Refused => {}
         }
     }
