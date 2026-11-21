@@ -11,6 +11,9 @@ dfo-motor = { path = "../dfo-motor" }
 # the land the routes are costed on, the region's links, the carved waters, a pixel's key, the walk law, the tile draw,
 # the road bands, the trails, the jungle's region and a town's ground mask
 dfo-terrain = { path = "../dfo-terrain" }
+# the jungle's trees: their records and measures, the graht-oaks and the canopy's share (jungleModels.js,
+# grahtOaks.js)
+dfo-scene = { path = "../dfo-scene" }
 # labelLand (tamrielLandPieces.js)
 dfo-rulesc = { path = "../dfo-rulesc" }
 indexmap = "2"
