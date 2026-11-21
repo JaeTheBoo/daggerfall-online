@@ -365,6 +365,18 @@ impl Client {
         // pkg-winrows-reach2 end
         // online, the door's step joins the new place's relay room (hosts/interior Walked)
         let walked = self.interior.take_walked();
+        // pkg-winrows-decor: the room stepped into asks its placed pieces (worldModes.js loadHomeDecor)
+        if let Some(w) = walked.as_ref().filter(|_| self.source.as_any_mut().is::<crate::online::OnlineWorld>()) {
+            use crate::hosts::interior::Walked;
+            let room = match w {
+                Walked::Into { room, .. } => room.as_deref().and_then(crate::hosts::windows::home_decor::room_of_key),
+                _ => None,
+            };
+            if let Some(ask) = self.windows.home_decor.arrive(room) {
+                self.input.push(ask);
+            }
+        }
+        // pkg-winrows-decor end
         if let (Some(w), Some(o)) = (walked, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
             o.walked(w);
         }
@@ -2251,6 +2263,14 @@ impl Client {
             }
             let rows = rows.with_words(std::mem::take(&mut lm.words));
             // pkg-winrows-locksig end
+            // pkg-winrows-decor: an Activate at a home's trader (worldModes.js activateDecor -> openHomeVendor)
+            let hd = &mut self.windows.home_decor;
+            hd.heard(&rows.answers);
+            if matches!(place, Some(Place::Interior { .. })) && intents.contains(&dfo_intent::Intent::Activate) {
+                hd.activate(self.cam.eye.map(f64::from), self.cam.forward().map(f64::from));
+            }
+            let rows = rows.with_words(std::mem::take(&mut hd.words));
+            // pkg-winrows-decor end
             // pkg-winrows-leftovers
             econ_asks = o.book.towns.econ_asks(wall_ms);
             let rows = rows.with_leftovers().with_start_begin(&mut o.book.towns.begun_for, intents);
