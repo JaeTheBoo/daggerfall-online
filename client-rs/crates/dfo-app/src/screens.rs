@@ -1027,6 +1027,17 @@ impl Screens {
         Ok(())
     }
 
+    /// The list picker's names, taken for its Enhanced twin (listPicker.js: under Enhanced Plus the list is
+    /// enhancedPicker.js's window).
+    pub fn take_list(&mut self) -> Option<Vec<String>> {
+        self.list.take().map(|l| l.items)
+    }
+
+    /// A name picked from the list, found on the travel map (travelMapWindow.js findLocation).
+    pub fn find_place(&mut self, name: &str) {
+        self.travel_find(name);
+    }
+
     /// The classic reader's lines while a book is up.
     pub fn book_lines(&self) -> Option<Vec<dfo_ui::book::BookLine>> {
         match &self.open {

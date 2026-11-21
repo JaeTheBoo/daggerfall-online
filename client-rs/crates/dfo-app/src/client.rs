@@ -530,6 +530,20 @@ impl Client {
         }
         let knocks = [self.play_clock.frame(self.clock_ms, true), self.doors.frame(self.clock_ms)];
         knocks.into_iter().flatten().for_each(|i| self.input.push(i));
+        let picked: Vec<String> = self
+            .panels
+            .intents
+            .iter()
+            .filter_map(|i| match i {
+                // pkg-screens: the Enhanced list picker's pick goes back to its owner, the travel map
+                dfo_intent::Intent::Ui(u) if u.screen == crate::panels::enh::LIST_PICKER => u.args.first().cloned(),
+                _ => None,
+            })
+            .collect();
+        self.panels
+            .intents
+            .retain(|i| !matches!(i, dfo_intent::Intent::Ui(u) if u.screen == crate::panels::enh::LIST_PICKER));
+        picked.iter().for_each(|name| self.screens.find_place(name));
         for i in self.screens.intents.drain(..).chain(self.panels.intents.drain(..)) {
             self.input.push(i);
         }
@@ -1508,6 +1522,13 @@ impl Client {
         let busy = self.panels.shown().is_some_and(|id| id != crate::panels::PanelId::Enhanced);
         if busy {
             return;
+        }
+        // pkg-screens: listPicker.js draws enhancedPicker.js's window under Enhanced Plus
+        if skin == crate::panels::Skin::EnhancedPlus {
+            if let Some(items) = self.screens.take_list() {
+                self.panels.mount(Box::new(EnhPanel::pick(items)));
+                return;
+            }
         }
         // pkg-screens: a book read under the Enhanced skins is enhancedBook.js's, from the classic reader's lines
         if let Some(lines) = self.screens.book_lines() {

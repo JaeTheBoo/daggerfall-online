@@ -10,6 +10,10 @@
 //! [`Intent::Ui`] with the crate's request. Nothing here decides an outcome or a price.
 
 use dfo_ui_enhanced::talk::book as reader;
+use dfo_ui_enhanced::talk::picker;
+
+/// The list picker's name in its asks: a pick names the row's text.
+pub const LIST_PICKER: &str = "listpicker";
 use std::collections::HashMap;
 
 use dfo_intent::{Intent, Item, Player, ShopAsk, ShopKind, TradeAsk, TradeKind};
@@ -301,6 +305,7 @@ enum Hit {
     Timers(dfo_ui_enhanced::play::timers::TimersRequest),
     Store(dfo_ui_enhanced::goods::shop::ShopRequest),
     Read(reader::BookRequest),
+    Pick(picker::PickerRequest),
 }
 
 /// A window the pause face's doors open over it (src/ui/enhanced/enhancedMenu.js openTimers, openShop).
@@ -427,6 +432,8 @@ enum Kind {
         scroll: [f64; 2],
     },
     Shop,
+    /// The list picker under Enhanced Plus (src/ui/enhanced/enhancedPicker.js).
+    Pick(picker::PickerData),
     /// A book read under the Enhanced skins (src/ui/enhanced/enhancedBook.js), the classic reader's lines.
     Read(reader::BookData),
 }
@@ -480,6 +487,12 @@ impl EnhPanel {
         EnhPanel::new(PanelId::Enhanced, Kind::Read(d))
     }
 
+    /// enhancedPicker.js over the list picker's names: a pick goes back to the list's owner as a `listpicker` ask.
+    pub fn pick(items: Vec<String>) -> EnhPanel {
+        let d = picker::PickerData { items, selected: 0, allow_cancel: true, first: 0 };
+        EnhPanel::new(PanelId::Enhanced, Kind::Pick(d))
+    }
+
     /// The twin of classic screen `s`.
     pub fn twin(s: Screen) -> Option<EnhPanel> {
         let kind = match s {
@@ -517,6 +530,7 @@ impl EnhPanel {
             (Kind::Trade { .. }, _) => "trade".into(),
             (Kind::Shop, _) => "merchant".into(),
             (Kind::Read(_), _) => "book".into(),
+            (Kind::Pick(_), _) => LIST_PICKER.into(),
         }
     }
 
@@ -563,6 +577,7 @@ impl EnhPanel {
             }
             Kind::Shop => merchant_panel::sheet(v, &shop(p).0).map(Hit::Shop),
             Kind::Read(d) => reader::sheet(v, d).map(Hit::Read),
+            Kind::Pick(d) => picker::sheet(v, d).map(Hit::Pick),
         }
     }
 
@@ -731,6 +746,17 @@ impl EnhPanel {
             },
             // enhancedBook.js: a leaf turns within the book's spreads; Exit is the model's own close
             (Kind::Read(_), Hit::Read(reader::BookRequest::Exit)) => Out::Close,
+            (Kind::Pick(d), Hit::Pick(r)) => match r {
+                picker::PickerRequest::Select(i) => {
+                    d.selected = i as i32;
+                    Out::None
+                }
+                picker::PickerRequest::Pick(i) => match d.items.get(i) {
+                    Some(name) => Out::SendClose(crate::panels::ask_named(LIST_PICKER, "pick", vec![name.clone()])),
+                    None => Out::None,
+                },
+                picker::PickerRequest::Cancel => Out::Close,
+            },
             (Kind::Read(d), Hit::Read(reader::BookRequest::Turn(n))) => {
                 let last = c.enh.map_or(0, |art| {
                     let v = View::new(c.w, c.h, c.dress, art.fonts(c.dress));
@@ -1107,6 +1133,12 @@ impl Panel for EnhPanel {
                 sift.open = None;
                 return Out::None;
             }
+        }
+        if let (Kind::Pick(d), PEv::Key { code, .. }) = (&self.kind, ev) {
+            return match picker::key(code, d) {
+                Some(r) => self.act(Hit::Pick(r), c),
+                None => Out::None,
+            };
         }
         if let (Kind::Read(_), PEv::Key { code, .. }) = (&self.kind, ev) {
             return match reader::book_key(code) {
@@ -1735,6 +1767,12 @@ mod tests {
         assert_eq!((d.title.as_str(), d.lines.len(), d.lines[1].face), ("The Real Barenziah", 3, 5));
         assert_eq!(r.act(Hit::Read(reader::BookRequest::Turn(-1)), &c), Out::None);
         assert_eq!(r.act(Hit::Read(reader::BookRequest::Exit), &c), Out::Close);
+        let mut k = EnhPanel::pick(vec!["Daggerfall".into(), "Wayrest".into()]);
+        assert_eq!(k.act(Hit::Pick(picker::PickerRequest::Select(1)), &c), Out::None);
+        let Out::SendClose(dfo_intent::Intent::Ui(a)) = k.act(Hit::Pick(picker::PickerRequest::Pick(1)), &c) else {
+            panic!()
+        };
+        assert_eq!((a.screen.as_str(), a.args), (LIST_PICKER, vec!["Wayrest".to_string()]));
         assert_eq!(b.act(Hit::Book(BookRequest::Ready), &c), Out::SendClose(Intent::ReadySpell { spell: 2 }));
         let m = sheet_model(&p, &dfo_intent::Hud::default());
         assert_eq!(m.attributes[0], ("Strength".into(), 55));
