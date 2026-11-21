@@ -16,6 +16,7 @@ pub mod blow;
 pub mod body;
 pub mod maul;
 pub mod pump;
+pub mod swing;
 pub mod told;
 pub mod vitals;
 // shortcut: the room's peers are drawn from the relay's looks with no server kit applied; drop the allow when the
@@ -83,6 +84,8 @@ pub fn calm_line(m: u32, s: u32, text: &LocaleText) -> String {
 pub struct GsDisplay {
     pub blows: blow::Blows,
     pub mauls: maul::Mauls,
+    /// The held-foe swing's doors (gsLedHost.js struck, swing, maul).
+    pub swings: swing::HeldSwings,
     pub bodies: body::Bodies,
     /// The player's language for the lines said here; English (no table) until the client loads a locale.
     pub text: LocaleText,
@@ -106,6 +109,7 @@ impl GsDisplay {
         pool: &mut FoePool,
     ) -> &GsOut {
         let mut out = GsOut::default();
+        out.up.append(&mut self.swings.queued);
         for e in told {
             self.route(e, now, lane.as_deref_mut(), dungeon, pool, &mut out);
         }
@@ -165,9 +169,13 @@ impl GsDisplay {
             // pool's (hosts::combat::foes, past every led number)
             HostEvent::Led(LedEvent::Hold { key, i, .. }) => {
                 d.led.hold(*key as i64, true);
+                self.swings.hold(*key, i.as_u64());
                 self.bodies.held(*key, i);
             }
-            HostEvent::Led(LedEvent::LetGo(key)) => d.led.hold(*key as i64, false),
+            HostEvent::Led(LedEvent::LetGo(key)) => {
+                d.led.hold(*key as i64, false);
+                self.swings.hold(*key, None);
+            }
             // the led host's pump (hosts::gs::pump) calls the pool's `fell` too, a report later; the stream's record
             // lays the body at once, and a second fall of the same body is the same body
             HostEvent::Led(LedEvent::Sync { key, by_other, mine, .. }) if *by_other || *mine => pool.fell.push(*key),
@@ -200,6 +208,7 @@ impl GsDisplay {
             HostEvent::Wear(WearEvent::Refused(line)) => out.lines.push((*line).to_owned()),
             HostEvent::Led(LedEvent::Served { live: false, .. }) => {
                 self.mauls.forget();
+                self.swings.forget();
                 self.bodies.stop(now, out);
                 // every body is set aside for the next room, to be asked for again there (`park`)
                 for key in pool.keys() {
@@ -229,6 +238,15 @@ impl GsDisplay {
             }
         }
         (cues, harm)
+    }
+
+    /// dungeonContext.js's melee hit frame on the foes the server holds: each held foe the press reaches from `eye`
+    /// looking `fwd` is kept for its verdict and its `hit` queued (gsLedHost.js `struck`). Answers how many.
+    // shortcut: fired at the press, not the strike's damage frame, and with no way or technique on the hand; read the
+    // weapon machine's blow schedule once the fight host steps it.
+    pub fn press(&mut self, now: f64, pool: &FoePool, eye: [f64; 3], fwd: [f64; 3]) -> usize {
+        let keys = self.swings.reached(pool, eye, fwd);
+        keys.iter().filter(|k| self.swings.struck(&mut self.blows, **k, now, blow::SwingHand::default())).count()
     }
 
     /// `--scene gs`: the offline sample, what a dungeon's server would say on its first frames (its welcome, a foe it

@@ -653,6 +653,9 @@ impl Client {
         self.combat.feed.fight.held = overlay;
         self.combat.feed.sea.flag_boats = self.world.boats.as_ref().map(|b| b.flag_boats()).unwrap_or_default();
         self.combat.feed.sea.flags_shown = outside;
+        // pkg-dungeon: the press on a foe the game server holds goes up for its roll (gsLedHost.js struck)
+        let pressed =
+            !self.combat.fight.holds_swing() && frame_intents.iter().any(|i| matches!(i, dfo_intent::Intent::Attack));
         let combat = self.combat.step(self.clock_ms, dt, view, player, self.loaded.as_ref(), &self.cam, &frame_intents);
         if let Some(h) = &mut self.hud {
             combat.mid.iter().for_each(|l| h.text.say(l));
@@ -669,6 +672,12 @@ impl Client {
             let targets = self.combat.gs.game.pool.loot_targets(feet, &shut);
             self.windows.corpse.window.hear(&frame_intents, &targets);
             self.gs.asks.extend(self.windows.corpse.window.drain());
+        }
+        // pkg-dungeon
+        if pressed {
+            let (eye, fwd) = (self.cam.eye, self.cam.forward());
+            let f = |v: [f32; 3]| v.map(f64::from);
+            self.gs.press(self.clock_ms, &self.combat.gs.game.pool, f(eye), f(fwd));
         }
         let gs_hosts = &mut self.combat.gs;
         let lane = gs_hosts.hosts.loot.lane_mut();
