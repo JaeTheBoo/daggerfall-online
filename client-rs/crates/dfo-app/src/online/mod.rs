@@ -5,6 +5,7 @@
 //! screens are the [`front::Front`]. Nothing here decides an outcome: the keys become motor inputs, every act a request.
 
 pub mod counter;
+pub mod court;
 pub mod driver;
 pub mod front;
 pub mod gold_act; // pkg-screens
