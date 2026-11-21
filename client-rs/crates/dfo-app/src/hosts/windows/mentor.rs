@@ -130,11 +130,13 @@ pub fn apply_profile(slot: &mut Option<Value>, next: Option<Value>) -> Vec<Strin
     let turn = refresh_mentor(lv(slot), lv(&next));
     *slot = next;
     let me = serde_json::json!({ "_mentor": slot });
-    match turn {
-        Some(Turn::On) => vec![mentor_status_text(Some(&me))],
-        Some(Turn::Off) => vec![mentor_ended_text()],
-        _ => Vec::new(),
-    }
+    // mentorHost.js frame: the turn's word, said through the one sayer.
+    let mentor = match turn {
+        Some(Turn::On) => Some(true),
+        Some(Turn::Off) => Some(false),
+        _ => None,
+    };
+    MentorHost::said(&MentorWord { mentor, pupil: false, entity: me })
 }
 
 impl MentorHost {

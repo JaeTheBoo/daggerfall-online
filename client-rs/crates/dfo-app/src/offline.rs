@@ -304,6 +304,7 @@ fn sample_talk() -> Talk {
         ]
         .map(String::from)
         .to_vec(),
+        ..Talk::default()
     }
 }
 /// The level-30 question the rollout waits on.
@@ -417,7 +418,11 @@ impl OfflineViewer {
         match i {
             Intent::Interact => self.player.talk = Some(sample_talk()),
             Intent::TalkPick(n) => {
-                self.player.talk = REPLIES.get(n as usize).map(|r| Talk { lines: vec![r.to_string()], options: vec![] })
+                self.player.talk = REPLIES.get(n as usize).map(|r| Talk {
+                    lines: vec![r.to_string()],
+                    options: vec![],
+                    ..Talk::default()
+                })
             }
             Intent::Goodbye => self.player.talk = None,
             Intent::Equip { item } => {

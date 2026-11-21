@@ -1719,7 +1719,11 @@ mod tests {
     #[test]
     fn the_twins_answer_the_world_as_the_classic_screens_do() {
         let mut p = crate::offline::sample_player();
-        p.talk = Some(dfo_intent::Talk { lines: vec!["Hail.".into()], options: vec!["Rumors".into(), "Work".into()] });
+        p.talk = Some(dfo_intent::Talk {
+            lines: vec!["Hail.".into()],
+            options: vec!["Rumors".into(), "Work".into()],
+            ..Default::default()
+        });
         let (feed, icons) = (super::super::Feed::default(), Icons::new());
         let c = ctx(&feed, &p, &icons);
         let mut t = EnhPanel::twin(Screen::Talk).unwrap();

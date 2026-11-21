@@ -286,6 +286,12 @@ pub struct Spell {
 pub struct Talk {
     pub lines: Vec<String>,
     pub options: Vec<String>,
+    // pkg-winrows-talk: the Living World resident spoken to (legacyHost.js topicRows' `res`, as JSON text), and the topic keys of
+    // the options' last rows, in order (the legacy Topic press each row sends).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resident: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub topics: Vec<String>,
 }
 
 /// What the player's screens show: the character sheet, the pack, the journal, the spells and an open talk.
@@ -836,7 +842,7 @@ mod tests {
                 icon: 3,
                 ..Spell::default()
             }],
-            talk: Some(Talk { lines: vec!["Well met.".into()], options: vec!["Rumors".into()] }),
+            talk: Some(Talk { lines: vec!["Well met.".into()], options: vec!["Rumors".into()], ..Talk::default() }),
             shop: Some(Shop { kind: ShopKind::Merchant { service: "Sell".into() }, portal: None, wardrobe: None }),
             trade: Some(Trade { mode: TradeKind::Repair, cost: 40, ..Trade::default() }),
             level_up: Some(LevelUp { pool: 3, ..LevelUp::default() }),

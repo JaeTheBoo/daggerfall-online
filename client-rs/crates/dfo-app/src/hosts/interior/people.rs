@@ -45,6 +45,10 @@ pub struct Met {
     pub greeting: Vec<String>,
     pub npc_faction: i64,
     pub building_type: i64,
+    // pkg-winrows-talk: the Living World resident behind this person, and legacyHost.js topicRows' (topic, label)
+    // rows the client lays on their talk.
+    pub resident: Option<serde_json::Value>,
+    pub topics: Vec<(String, String)>,
 }
 
 /// `block`'s subrecord `record`: its interior people records and its FLD building record.

@@ -2248,9 +2248,9 @@ mod tests {
 
     #[test]
     fn a_talk_has_its_window_and_answers_by_number() {
-        let one = Talk { lines: vec!["Well met.".into()], options: vec![] };
+        let one = Talk { lines: vec!["Well met.".into()], options: vec![], ..Talk::default() };
         assert!(matches!(talk_window(&one), Window::Talk(_)));
-        let asked = Talk { lines: vec!["Well?".into()], options: vec!["Yes".into(), "No".into()] };
+        let asked = Talk { lines: vec!["Well?".into()], options: vec!["Yes".into(), "No".into()], ..Talk::default() };
         let Window::Choice(c) = talk_window(&asked) else { panic!("options take the choice window") };
         assert_eq!(c.options[1].label, "2 - No");
         assert_eq!(c.key("Digit2"), ChoiceIntent::Pick("Digit2".into()));
