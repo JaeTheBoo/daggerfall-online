@@ -313,20 +313,84 @@ impl Over {
         Over::Timers(dfo_ui_enhanced::play::timers::TimersData { showing: "all".into(), ..Default::default() })
     }
 
-    fn shop() -> Over {
-        use dfo_ui_enhanced::goods::shop::{shop_who_text, ShopData};
-        // shortcut: the Aurum balance and the wares (enhancedShop.js) are not on the wire; the window opens empty.
+    /// src/ui/enhanced/enhancedShop.js over the account read (`readAccount`'s data): the Aurum's balance and the
+    /// card's wares by section, each panel worded and priced as `shopWareState` says. The prices are the service's.
+    // shortcut: no carousel, deals head, art or look line (enhancedShop.js's builders past the panels' words);
+    // upgrade with the pictures (wareArt.js) and the day's deals (aurumLaw.js AURUM_DEEDS).
+    fn shop(read: Option<&serde_json::Value>) -> Over {
+        use dfo_netrest::laws::shop::{shop_card_of, shop_ware_by_id, SHOP_WARE_NAME};
+        use dfo_ui_enhanced::goods::shop::{
+            category_text, kind_text, num, shop_who_text, ware_state, Flow, Press, ShopData, Stage, Ware, WarePanel,
+            WareRow, WareStateKind,
+        };
+        let card = read.and_then(|d| shop_card_of(&d["shop"]));
+        let aurum = read.and_then(|d| dfo_netrest::side::aurum::aurum_card_of(Some(&d["aurum"])));
+        let account = read.map(|d| &d["account"]);
+        let flow = read.map(|_| Flow {
+            stage: Stage::In,
+            handle: account
+                .filter(|a| a["kind"].as_str() != Some("guest"))
+                .and_then(|a| a["name"].as_str())
+                .map(str::to_string),
+            shop: card.as_ref().map(|c| c.on),
+            aurum: aurum.as_ref().map(|a| (a["open"] == true, a["balance"].as_i64().unwrap_or(0))),
+        });
+        let mut sections: Vec<(String, Vec<WarePanel>)> = Vec::new();
+        for r in card.iter().flat_map(|c| &c.wares) {
+            let Some(w) = shop_ware_by_id(Some(r.id)) else { continue };
+            let in_aurum = w.kind != "aurum";
+            let ware = Ware { aurum: in_aurum, price: w.price as i64, cents: w.cents as i64 };
+            let row = WareRow {
+                held: r.held,
+                sale: r.sale,
+                price: Some(r.price as i64),
+                deal: r.deal,
+                cents: Some(r.cents as i64),
+                buy: r.buy.is_some(),
+            };
+            let st = ware_state(flow.as_ref(), ware, Some(row), false, false);
+            let press = match st.state {
+                WareStateKind::Afford => Some((format!("Buy for {} Aurum", num(st.price)), Press::BuyAurum)),
+                WareStateKind::Short => Some(("Get Aurum".to_string(), Press::GetAurum)),
+                WareStateKind::Buy => Some(("Buy".to_string(), Press::Buy)),
+                WareStateKind::Held if w.kind != "aurum" && w.kind != "bundle" => {
+                    Some(("Wear".to_string(), Press::Wear))
+                }
+                _ => None,
+            };
+            let name = SHOP_WARE_NAME.iter().find(|(id, _)| *id == r.id).map_or(w.key, |(_, n)| *n);
+            let panel = WarePanel {
+                id: r.id.to_string(),
+                name: name.to_string(),
+                kind: kind_text(w.kind).unwrap_or(w.kind).to_string(),
+                look: String::new(),
+                tier: w.tier.map(str::to_string),
+                pre_alpha: w.pre_alpha,
+                window: None,
+                art: None,
+                state: st,
+                in_aurum,
+                money: (!in_aurum).then(|| format!("${}.{:02}", st.cents / 100, st.cents % 100)),
+                press,
+                armed: false,
+            };
+            let sec = category_text(w.category).unwrap_or(w.category).to_string();
+            match sections.iter_mut().find(|(s, _)| *s == sec) {
+                Some((_, l)) => l.push(panel),
+                None => sections.push((sec, vec![panel])),
+            }
+        }
         Over::Shop(Box::new(ShopData {
-            balance: None,
-            sections: Vec::new(),
+            balance: aurum.as_ref().filter(|a| a["open"] == true).and_then(|a| a["balance"].as_i64()),
+            sections: sections.iter().map(|(s, l)| (s.clone(), l.len())).collect(),
             section: 0,
             carousel: Vec::new(),
             slide: 0,
             paused: false,
-            panels: Vec::new(),
+            panels: sections.into_iter().flat_map(|(_, l)| l).collect(),
             deals: None,
             say: None,
-            who: shop_who_text(None),
+            who: shop_who_text(flow.as_ref()),
             scroll: 0.0,
         }))
     }
@@ -574,7 +638,7 @@ impl EnhPanel {
             (Kind::Menu(d), Hit::Menu(r)) => {
                 match r {
                     MenuRequest::OpenTimers => self.over = Some(Over::timers()),
-                    MenuRequest::OpenShop => self.over = Some(Over::shop()),
+                    MenuRequest::OpenShop => self.over = Some(Over::shop(c.feed.account_read.as_ref())),
                     _ => {}
                 }
                 menu_act(d, r, c.dress.skin, c.store).unwrap_or_else(|r| Out::Send(self.ask(&r)))

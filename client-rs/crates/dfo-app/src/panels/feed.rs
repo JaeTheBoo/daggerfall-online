@@ -212,6 +212,8 @@ pub struct Feed {
     pub tutorials: Option<dfo_ui_panes::cards::tutorials::TutorialsView>,
     /// A house door's hand-over.
     pub home_door: Option<super::cards::HomeDoor>,
+    /// The account read's answer (src/ui/accountFlow.js `readAccount`'s data): the shop's and the Aurum's cards.
+    pub account_read: Option<serde_json::Value>,
     // dfo-ui-cards
     /// The transport window: what the player owns (and whether a ship is near).
     pub transport: Option<dfo_ui_cards::transport::Owned>,

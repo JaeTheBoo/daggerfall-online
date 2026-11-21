@@ -147,7 +147,7 @@ fn discovered_of(save: &Value) -> Vec<u32> {
 
 /// The notebook's notes as the save keeps them (questBridge snapshot's `notebook.notebookEntries`, each entry its
 /// lines with the header and talk prefixes), as the journal prints them: the prefixes off, the blank lines out.
-fn notes_of(save: &Value) -> Vec<Vec<String>> {
+pub(crate) fn notes_of(save: &Value) -> Vec<Vec<String>> {
     let entries = save["quest"]["notebook"]["notebookEntries"].as_array();
     let words = |e: &Value| {
         let tokens = dfo_sysb::nr::notebook::convert_lines(e);

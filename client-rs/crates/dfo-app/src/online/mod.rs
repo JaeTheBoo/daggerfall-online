@@ -10,6 +10,7 @@ pub mod ground;
 pub mod prof;
 pub mod save;
 pub mod sheet;
+pub mod steps;
 pub mod town;
 
 #[cfg(test)]
@@ -337,6 +338,7 @@ impl OnlineWorld {
             ..Default::default()
         };
         crate::panels::netfeed::fill(feed, &mut self.world, &rows);
+        feed.account_read = self.world.account_read().cloned();
         self.town_feed(feed);
         // shortcut: each quest shows its latest entry (the lens's look), not every logged message as the JS's
         // getAllQuestLogMessages does; carry the whole log when the quest host keeps it.

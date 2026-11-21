@@ -541,6 +541,10 @@ impl Driver {
         );
         player.spells = self.book.iter().map(book_spell).collect();
         world.set_player(Some(player));
+        // pkg-screens: src/ui/accountFlow.js's read on entry, whose shop and Aurum cards the shop window shows
+        if let Ok(ask) = dfo_net::account_routes::read_account() {
+            self.send_route(UiRoute::Account(ask), 0.0);
+        }
         // src/net/guild/guildBook.js _refresh on entry: the character's guild read, so the guild window and the
         // Player's `guild` hold it (dfo_net::guild_view); a character in none reads None
         if let Some(c) = save["characterId"].as_str().filter(|c| !c.is_empty()) {
@@ -655,7 +659,12 @@ impl Driver {
                 }
                 Intent::Ui(ask) => {
                     let links: Vec<&RelaySession> = self.relay.iter().collect();
-                    world.route_ui(ask, &links)
+                    let route = world.route_ui(ask, &links);
+                    // pkg-screens: a classic screen's own step, taken on the save as the JS page takes it
+                    if matches!(route, UiRoute::Local(_)) {
+                        self.local_step(ask, world);
+                    }
+                    route
                 }
                 other => match dfo_net::acts::act_route(other, books) {
                     Some(r) => r,
@@ -663,6 +672,21 @@ impl Driver {
                 },
             };
             self.send_route(route, now);
+        }
+    }
+
+    /// The classic screens' steps on this client ([`super::steps`]): the save changed, and the sheet the windows read
+    /// rebuilt from it (its notes, its spells).
+    fn local_step(&mut self, ask: &dfo_intent::UiAsk, world: &mut NetWorld) {
+        use dfo_intent::WorldSource;
+        let Some(save) = self.entity.as_mut() else { return };
+        if !super::steps::apply(ask, save, &mut self.book) {
+            return;
+        }
+        if let Some(mut p) = world.player().cloned() {
+            p.notes = super::sheet::notes_of(save);
+            p.spells = self.book.iter().map(book_spell).collect();
+            world.set_player(Some(p));
         }
     }
 
