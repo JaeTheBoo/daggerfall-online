@@ -101,7 +101,7 @@ impl Scenes3Hosts {
                 let line = if ok { collected_line(data) } else { None };
                 self.wild_escrow.collected_receipt(&receipt, &act_answer(a), line, now, out);
             }
-            "accountAurumCache.claim" => self.aurum.answer(a, out),
+            "accountAurumCache.claim" => self.aurum.answer(body.get("id").and_then(Value::as_str), a, out),
             _ => return false,
         }
         true

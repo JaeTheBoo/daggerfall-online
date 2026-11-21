@@ -16,6 +16,7 @@ use dfo_render::{
 };
 
 use dfo_hosts::clock::WindowStyle;
+use dfo_scenerules::scenes::top::aurum_cache_host::AURUM_CACHE_STORE;
 
 use crate::audio::Audio;
 use crate::hud::HudLayer;
@@ -362,6 +363,18 @@ impl Client {
         self.dungeon.arrive(&mut self.renderer, want.as_ref().filter(|_| !demo), &self.scene, self.arena2.as_deref());
         // hosts3-gaps6: the dungeon's own foes
         self.dungeon.stand_own(&mut self.combat.gs.game.own);
+        // hosts3-uncalled: today's Aurum coffer beside one of the level's piles (dungeonContext.js standAurumCache)
+        let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        let me = online.filter(|o| o.world.signed_in).and_then(|o| o.world.social.picture.acct.clone());
+        let note = Some(self.screens.store.get(AURUM_CACHE_STORE, "")).filter(|n| !n.is_empty());
+        let mut said = crate::hosts::exterior::HostOut::default();
+        let site = self.dungeon.site.as_ref();
+        let now =
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
+        self.scenes3.stand_aurum(site, &self.scene, self.arena2.as_deref(), me.as_deref(), note, now, &mut said);
+        if let Some(h) = &mut self.hud {
+            said.says.iter().for_each(|t| h.text.say(t));
+        }
         // load_scene keeps the last place's water: the new place's goes up in its stead.
         self.show_water(gpu, loaded.ground.as_ref().map_or_else(Vec::new, |g| g.water()))?;
         self.renderer.set_fx(gpu, &FxFrame::default());
@@ -1205,6 +1218,17 @@ impl Client {
             let b = &self.scenes3.broker; // pkg-panels-trade
             b.press(&frame_intents, broker_eye, broker_fwd, wall_ms, &broker_wall, &mut host_out); // pkg-panels-trade
             self.scenes3.broker.stand(&mut o.collider, Some(broker_feet)); // pkg-panels-trade
+                                                                           // hosts3-uncalled: the Aurum coffer pressed off the activation ray
+            let aurum_wall = |e, d, m| o.collider.raycast(e, d, m, false);
+            self.scenes3.aurum.press_ray(&frame_intents, broker_eye, broker_fwd, &aurum_wall, &mut host_out);
+            // its claim kept in this week's note on the device (aurumCacheHost.js keepId)
+            let note = Some(self.screens.store.get(AURUM_CACHE_STORE, "")).filter(|n| !n.is_empty());
+            let week = crate::hosts::scenes3::aurum::aurum_week(wall_ms);
+            let acct = o.world.social.picture.acct.as_deref();
+            if let Some(n) = acct.and_then(|a| self.scenes3.aurum.keep(note, a, week)) {
+                self.screens.store.set(AURUM_CACHE_STORE, n);
+                self.screens.store.save();
+            }
         } // pkg-panels-trade
         self.audio.bus.post_all(host_out.cues);
         host_out.intents.into_iter().for_each(|i| self.input.push(i));
