@@ -703,6 +703,8 @@ impl Client {
                 crate::hosts::windows::portal_stone::route(intents, player, self.windows.portal_stone.armed())
             };
             // pkg-winrows-reach2 end
+            // pkg-winrows-econday: portalStoneHost.js lockRefused reads pvpFlagHost.js pvpFightLeft
+            self.windows.portal_stone.fight_left_ms = self.combat.pvp.flag.fight_left(self.clock_ms);
             // pkg-winrows-wtwin: a typed `/town` line is the town economy's (world.js onSend -> townEcon.command)
             let intents = self.windows.town_econ.claim(intents);
             // pkg-winrows-towntalk2: the talk's Where is, tone and legacy rows answered by dfo_rulestalk
