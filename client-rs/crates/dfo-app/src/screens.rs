@@ -1128,6 +1128,13 @@ impl Screens {
         let (_, ask) = self.asks.remove(at);
         let yes = matches!(a.answer, BoxAnswer::Yes | BoxAnswer::Click);
         match (ask, a.answer) {
+            // pkg-worldhosts: a picked row or a typed sum answers the world's question by its id
+            (Ask::World(id), BoxAnswer::Pick(i)) => {
+                self.intents.push(ui_ask("prompt", "pick", vec![id.to_string(), i.to_string()]))
+            }
+            (Ask::World(id), BoxAnswer::Input(t)) => {
+                self.intents.push(ui_ask("prompt", "input", vec![id.to_string(), t]))
+            }
             (Ask::World(id), _) => self.intents.push(Intent::Answer { id, yes }),
             (Ask::TradeConfirm, _) if yes => self.intents.push(Intent::Trade(TradeAsk::Confirm)),
             (Ask::RenameRank(rank), BoxAnswer::Input(name)) => {
@@ -1316,7 +1323,15 @@ impl Screens {
             Some(q) if self.asked != Some(q.id) => {
                 self.withdraw_questions();
                 self.asked = Some(q.id);
-                let kind = if q.yes_no { BoxKind::YesNo } else { BoxKind::Click };
+                // pkg-worldhosts: a hall's flow asks a pick or a sum through the same question
+                let kind = match (&q.field, q.pick.is_empty()) {
+                    (Some((label, value)), _) => {
+                        BoxKind::Field { label: label.clone(), numeric: true, max: 8, value: value.clone() }
+                    }
+                    (None, false) => BoxKind::Picker { items: q.pick.clone(), at: 0 },
+                    (None, true) if q.yes_no => BoxKind::YesNo,
+                    (None, true) => BoxKind::Click,
+                };
                 self.ask(Ask::World(q.id), q.rows.clone(), kind);
                 if !self.is_open() {
                     self.open(Screen::Prompt, ctx);
@@ -2379,7 +2394,12 @@ mod tests {
     fn a_question_the_world_drops_leaves_no_box() {
         let mut s = Screens::new(None, None);
         let mut p = player();
-        p.prompt = Some(dfo_intent::Prompt { id: 7, rows: vec!["Take part in PvP?".into()], yes_no: true });
+        p.prompt = Some(dfo_intent::Prompt {
+            id: 7,
+            rows: vec!["Take part in PvP?".into()],
+            yes_no: true,
+            ..Default::default()
+        });
         s.watch(&ctx(&p));
         assert!(!s.boxes.done());
         p.prompt = None;

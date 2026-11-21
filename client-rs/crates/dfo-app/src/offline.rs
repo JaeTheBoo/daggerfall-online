@@ -313,6 +313,7 @@ fn pvp_question() -> Prompt {
         id: PVP_ASK,
         rows: vec!["You can now fight other players.".into(), "Take part in PvP?".into()],
         yes_no: true,
+        ..Prompt::default()
     }
 }
 
