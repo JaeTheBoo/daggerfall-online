@@ -1078,6 +1078,57 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-rulesh"
+version = "0.1.0"
+dependencies = [
+ "dfo-intent",
+ "dfo-js",
+ "dfo-motor",
+ "dfo-rulesc",
+ "dfo-rulesd",
+ "dfo-scenerules",
+ "dfo-sea",
+ "dfo-sysb",
+ "dfo-terrain",
+ "dfo-worldrules",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesi"
+version = "0.1.0"
+dependencies = [
+ "dfo-events",
+ "dfo-items",
+ "dfo-js",
+ "dfo-motor",
+ "dfo-quest",
+ "dfo-rulese",
+ "dfo-rulesf",
+ "dfo-sheet",
+ "dfo-sysb",
+ "dfo-worldrules",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesk"
+version = "0.1.0"
+dependencies = [
+ "dfo-arena",
+ "dfo-items",
+ "dfo-net",
+ "dfo-realm",
+ "dfo-rulesc",
+ "dfo-seats",
+ "dfo-sysa",
+ "dfo-terrain",
+ "dfo-trades",
+ "dfo-wire",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-scene"
 version = "0.1.0"
 dependencies = [

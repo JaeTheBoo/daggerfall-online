@@ -1,0 +1,31 @@
+[package]
+name = "dfo-rulesh"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The sea's and the deep's rules the drawing trace left: deep-water loot, fish and foes, underwater loot, sea lanes and the ketch's states."
+
+[dependencies]
+# JS number printing
+dfo-js = { path = "../dfo-js" }
+# V8's Math (sin, cos, hypot, atan2) so numbers match the JS bit for bit
+dfo-motor = { path = "../dfo-motor" }
+# the underwater loot's and foes' laws, the passive fish's (underwaterLoot.js, underwaterEnemies.js, passiveFish.js)
+dfo-worldrules = { path = "../dfo-worldrules" }
+# buildDeck (navalDeck.js)
+dfo-rulesd = { path = "../dfo-rulesd" }
+# the deep water's tile data, carve, bathymetry and floor mesh (deepWaterTileData.js, deepBathymetry.js, deepWaterFloor.js)
+dfo-terrain = { path = "../dfo-terrain" }
+# hullBuild (navalShips.js)
+dfo-sea = { path = "../dfo-sea" }
+# roadsteadOf (seaLanes.js), the crew exchange (crewTrade.js), CACHE_LOTS (seaActs.js)
+dfo-sysb = { path = "../dfo-sysb" }
+# STRONGBOX_KEY, STRONGBOX_RARITY_TIER (navalPlunder.js)
+dfo-rulesc = { path = "../dfo-rulesc" }
+# worldPixelKey (worldPixel.js)
+dfo-intent = { path = "../dfo-intent" }
+# worldLaneOf (dungeonIdentity.js)
+dfo-scenerules = { path = "../dfo-scenerules" }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
