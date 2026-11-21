@@ -7,6 +7,7 @@
 pub mod counter;
 pub mod driver;
 pub mod front;
+pub mod gold_act; // pkg-screens
 pub mod ground;
 pub mod prof;
 pub mod save;

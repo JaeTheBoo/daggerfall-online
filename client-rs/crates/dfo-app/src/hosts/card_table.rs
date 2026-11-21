@@ -33,6 +33,17 @@ pub struct Seated {
     phase: String,
     why: Option<String>,
     painted_at: f64,
+    /// CARDS6: the gold table - the stake the service holds, asked before the sit (cardGoldSit).
+    gold: bool,
+    my_id: String,
+    /// The record's gold the stake may come from (realmWallet.gold), read each frame.
+    pub purse: f64,
+    staking: bool,
+    refused: Option<String>,
+    /// The service's order the sit carries, its stake's id, and whether the relay sat it.
+    stake_word: Option<Value>,
+    stake_id: Option<String>,
+    stake_seated: bool,
 }
 
 /// Where the seated player looks from (cardSeat's eye, yaw and pitch), and the body's eye when it sat: a body that
@@ -57,17 +68,27 @@ pub struct CardTable {
     pub said: Vec<String>,
     /// cardStandsDue: tables whose stand did not go yet.
     stands_due: Vec<i64>,
+    /// Gold stakes to ask of the service (`{table, bb, amount, place}`), cash-outs the relay handed over, and stakes
+    /// the relay sat - each the gold book's (online/gold_act.rs).
+    pub stake_asks: Vec<Value>,
+    pub cashouts: Vec<(Value, Value)>,
+    pub stakes_sat: Vec<String>,
+    /// The last stake asked's amount, said once it is held.
+    stake_asks_amount: Option<i64>,
 }
 
 impl CardTable {
     /// openCardGame online: a seat at the relay's table `table`, chair `chair` of `chairs`, at the tavern's stakes;
     /// the sit said at once. `my_id` the relay's id for me, `welcomes` its welcome count now.
+    /// At the gold table (`gold`) the panel first asks the stake (the buy-in phase), and the sit waits for it.
+    #[allow(clippy::too_many_arguments)]
     pub fn sit(
         &mut self,
         (table, chair, chairs): (i64, i64, i64),
         stakes: Stakes,
         my_id: &str,
         welcomes: u64,
+        gold: bool,
         now: f64,
     ) {
         self.stand();
@@ -77,16 +98,26 @@ impl CardTable {
             chair,
             chairs,
             stakes,
-            remote: Some(RemoteCardTable::new(Some(my_id.to_string()), chair)),
+            remote: (!gold).then(|| RemoteCardTable::new(Some(my_id.to_string()), chair)),
             welcomes,
             sit_at: 0.0,
             look_at: 0.0,
             log: Vec::new(),
-            phase: "playing".into(),
+            phase: if gold { "buyin" } else { "playing" }.into(),
             why: None,
             painted_at: now,
+            gold,
+            my_id: my_id.into(),
+            purse: 0.0,
+            staking: false,
+            refused: None,
+            stake_word: None,
+            stake_id: None,
+            stake_seated: false,
         };
-        self.out.push(sit_word(&mut s, now));
+        if !gold {
+            self.out.push(sit_word(&mut s, now));
+        }
         self.said.push("You take a seat at the card table.".into());
         self.seat = Some(s);
     }
@@ -107,14 +138,22 @@ impl CardTable {
         for t in self.stands_due.drain(..) {
             self.out.push(json!({ "op": "stand", "table": t }));
         }
+        // CARDS6: a cash-out is gold - kept and claimed wherever the player is now, and the room told it is held
+        for f in frames.iter().filter(|f| f["cashout"].is_string()) {
+            self.cashouts.push((f["cashout"].clone(), f["table"].clone()));
+        }
         let Some(g) = self.seat.as_mut() else { return };
         let Some(r) = g.remote.as_mut() else { return };
         for f in frames {
-            // a cash-out is the stakes service's (cardOnlineFrame); another table's frame is a watcher's
-            if f.get("cashout").is_some() || f.get("table").and_then(Value::as_i64) != Some(g.table) {
+            // another table's frame is a watcher's
+            if f["cashout"].is_string() || f.get("table").and_then(Value::as_i64) != Some(g.table) {
                 continue;
             }
             r.ingest(f);
+        }
+        if let (true, Some(id), false) = (r.confirmed, g.stake_id.as_ref(), g.stake_seated) {
+            g.stake_seated = true;
+            self.stakes_sat.push(id.clone());
         }
         if welcomes != g.welcomes {
             g.welcomes = welcomes;
@@ -169,7 +208,18 @@ impl CardTable {
             self.stand();
             return;
         }
-        let Some(g) = self.seat.as_mut().filter(|g| g.remote.is_some()) else { return };
+        let Some(g) = self.seat.as_mut() else { return };
+        // cardGoldSit: the gold table's Deal me in asks the stake, clamped to the buy-in the purse allows
+        if id == "deal" && g.gold && g.phase == "buyin" && !g.staking {
+            let Some(b) = buy_in_range(g.purse, g.stakes.bb) else { return };
+            let amount = value.unwrap_or(b.min).clamp(b.min, b.max);
+            (g.staking, g.refused, g.why) = (true, None, None);
+            self.stake_asks.push(json!({ "table": g.table, "bb": g.stakes.bb, "amount": amount }));
+            return;
+        }
+        if g.remote.is_none() {
+            return;
+        }
         if matches!(id, "fold" | "check" | "call" | "raise") {
             let action = if id == "raise" {
                 json!({ "type": "raise", "to": value.unwrap_or(0) })
@@ -177,6 +227,28 @@ impl CardTable {
                 json!({ "type": id })
             };
             self.out.push(json!({ "op": "act", "table": g.table, "action": action }));
+        }
+    }
+
+    /// cardGoldSit's answer: the service's order sat with (the relay's table opened), or the refusal said.
+    pub fn staked(&mut self, r: &Value, now: f64) {
+        let Some(g) = self.seat.as_mut().filter(|g| g.gold && g.staking) else { return };
+        g.staking = false;
+        if r["ok"] != json!(true) {
+            let key = if r["unknown"] == json!(true) { "unknown" } else { r["error"].as_str().unwrap_or_default() };
+            let why = stake_refusal(key).unwrap_or("The realm could not hold your stake. Try again.");
+            g.refused = Some(why.into());
+            self.said.push(why.into());
+            return;
+        }
+        let amount = self.stake_asks_amount.take();
+        (g.stake_word, g.stake_id) = (Some(r["stake"].clone()), r["id"].as_str().map(str::to_string));
+        g.remote = Some(RemoteCardTable::new(Some(g.my_id.clone()), g.chair));
+        g.phase = "playing".into();
+        let w = sit_word(g, now);
+        self.out.push(w);
+        if let Some(a) = amount {
+            self.said.push(format!("You stake {a} gold at the table."));
         }
     }
 
@@ -190,17 +262,21 @@ impl CardTable {
             clock: (r.clock_left(now) / 1000.0).ceil(),
             error: r.error.clone(),
             regulars: Some(false),
-            gold: false,
+            gold: g.gold,
         });
+        let buy_in = if g.gold { g.purse } else { (FRIENDLY_CHIPS_BB * g.stakes.bb) as f64 };
         Some(card_hud_model(&HudIn {
             phase: g.phase.clone(),
             view: r.and_then(RemoteCardTable::view),
             legal: r.and_then(RemoteCardTable::legal),
-            buy_in: buy_in_range((FRIENDLY_CHIPS_BB * g.stakes.bb) as f64, g.stakes.bb),
+            buy_in: buy_in_range(buy_in, g.stakes.bb),
             stakes: g.stakes,
-            friendly: true,
+            friendly: !g.gold,
             log: g.log.clone(),
             why: g.why.clone(),
+            refused: g.refused.clone(),
+            gold: g.gold,
+            staking: g.staking,
             online,
             ..HudIn::default()
         }))
@@ -221,14 +297,20 @@ pub fn sit_at(
     now: f64,
 ) {
     let Some(t) = tables.get(i) else { return };
-    if t.gold {
-        ct.said.push(GOLD_BARRED.into());
-        return;
-    }
-    let Some(r) = online.and_then(|o| o.driver.relay.as_ref()).filter(|r| r.ok("holdem")) else {
-        ct.said.push(NOT_DEALING.into());
+    let Some(o) = online else {
+        ct.said.push(if t.gold { GOLD_BARRED_REALM } else { NOT_DEALING }.into());
         return;
     };
+    // cardGoldBarred: the gold table seats a realm character's stake, at a relay that deals
+    let realm = o.driver.realm_character().is_some();
+    let Some(r) = o.driver.relay.as_ref().filter(|r| r.ok("holdem")) else {
+        ct.said.push(if t.gold { GOLD_BARRED_RELAY } else { NOT_DEALING }.into());
+        return;
+    };
+    if t.gold && !realm {
+        ct.said.push(GOLD_BARRED_REALM.into());
+        return;
+    }
     let seats = &t.seats;
     let pick = dfo_scene::cards::tables::nearest_free_seat(seats, f64::from(body[0]), f64::from(body[2]), &[]);
     let Some(k) = pick else {
@@ -237,14 +319,32 @@ pub fn sit_at(
     };
     let st = seats[k];
     let stakes = dfo_arena::card::session::stakes_for(quality);
-    ct.sit((i as i64, k as i64, seats.len() as i64), stakes, &r.id, r.welcomes, now);
+    ct.sit((i as i64, k as i64, seats.len() as i64), stakes, &r.id, r.welcomes, t.gold, now);
     let eye = st.eye.map(|v| v as f32);
     ct.view = Some(SeatView { eye, yaw: st.yaw as f32, pitch: st.pitch as f32, body });
 }
 
-/// CARD_GOLD_BARRED.realm, and the friendly game's absence offline.
-const GOLD_BARRED: &str =
+/// CARD_GOLD_BARRED, and the friendly game's absence offline.
+const GOLD_BARRED_REALM: &str =
     "This table plays for gold, and only a realm character may stake at it. The green table plays for chips.";
+const GOLD_BARRED_RELAY: &str =
+    "This table plays for gold and is not dealing right now. The green table plays for chips.";
+
+/// CARD_STAKE_REFUSALS.
+fn stake_refusal(key: &str) -> Option<&'static str> {
+    Some(match key {
+        "realm-gold" => "Your purse cannot cover that stake.",
+        "bad-buy-in" => "That stake is outside the table's buy-in.",
+        "cards-closed" => "The realm is not holding stakes right now.",
+        "unknown" => "The realm did not answer. Your stake will be settled when it does.",
+        "offline" => "The realm could not be reached. Try again.",
+        "busy" => "The realm is settling something else. Try again in a moment.",
+        "cards-kept-full" => {
+            "You have too many stakes waiting to be settled. Visit the tables where you placed them first."
+        }
+        _ => return None,
+    })
+}
 const NOT_DEALING: &str = "Nobody is dealing at this table right now.";
 
 /// The frame's turn online: the room's Hold'em frames in, the words out on the table's gate (`sendHoldem`), the lines
@@ -257,6 +357,29 @@ pub fn tick(
     now: f64,
 ) {
     let frames = world.take_holdem();
+    let character = driver.realm_character();
+    // the gold book: its stakes asked, their answers, the relay's cash-outs kept (and acked), the sat stakes marked
+    let room = driver.relay.as_ref().and_then(|r| r.room.clone());
+    for mut p in ct.stake_asks.drain(..) {
+        ct.stake_asks_amount = p["amount"].as_i64();
+        p["room"] = json!(room);
+        driver.gold.stake(&p, character.as_deref(), 0.0, now);
+    }
+    for r in std::mem::take(&mut driver.gold.stakes_done) {
+        ct.staked(&r, now);
+    }
+    for (receipt, table) in std::mem::take(&mut ct.cashouts) {
+        if let Some(j) = driver.gold.receive(&receipt, 0.0, character.as_deref()) {
+            ct.out.push(json!({ "op": "ack", "table": table, "j": j }));
+        }
+    }
+    for id in ct.stakes_sat.drain(..) {
+        driver.gold.book.seated(&id);
+    }
+    ct.said.append(&mut driver.gold.said);
+    if let (Some(g), Some(save)) = (ct.seat.as_mut(), driver.entity.as_ref()) {
+        g.purse = crate::online::gold_act::purse(save, 0.0);
+    }
     let Some(relay) = driver.relay.as_mut() else { return };
     let welcomes = relay.welcomes;
     ct.frame(&frames, welcomes, now);
@@ -276,7 +399,11 @@ pub fn tick(
 /// cardSit: my sit, said; the next said no sooner than SIT_AGAIN_MS.
 fn sit_word(g: &mut Seated, now: f64) -> Value {
     g.sit_at = now + SIT_AGAIN_MS;
-    json!({ "op": "sit", "table": g.table, "chair": g.chair, "chairs": g.chairs, "bb": g.stakes.bb })
+    let mut w = json!({ "op": "sit", "table": g.table, "chair": g.chair, "chairs": g.chairs, "bb": g.stakes.bb });
+    if let Some(st) = &g.stake_word {
+        w["stake"] = st.clone(); // a gold table's sit carries its stake
+    }
+    w
 }
 
 #[cfg(test)]
@@ -285,7 +412,7 @@ mod tests {
 
     fn seated() -> CardTable {
         let mut c = CardTable::default();
-        c.sit((0, 2, 6), Stakes { sb: 1, bb: 2 }, "me", 1, 0.0);
+        c.sit((0, 2, 6), Stakes { sb: 1, bb: 2 }, "me", 1, false, 0.0);
         c
     }
 

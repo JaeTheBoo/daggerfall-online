@@ -103,6 +103,8 @@ enum Done {
     Harvest(Box<(Value, String, Value)>),
     /// A post claim's answer (`/v1/post/claim`), asked under lend `n` at record `seq`.
     Claimed(i64, i64, Value),
+    /// A gold act's answer under lend `n` at the lent sequence (realmGoldAct's call).
+    GoldActed(i64, i64, Value),
     /// The guild logo's file (its id, its bytes), or an empty file where it could not be read.
     Logo(String, Vec<u8>),
 }
@@ -170,6 +172,8 @@ pub struct Driver {
     pub room: Option<String>,
     /// The seat whose Hall of Records was asked for (worldModes.js `recordsReading`: one read at a time).
     records: Option<serde_json::Value>,
+    /// The card tables' gold acts and stakes book (online/gold_act.rs).
+    pub gold: super::gold_act::GoldActs,
     /// The guild logo asked for, and its file once read (the screens take it).
     logo_asked: Option<String>,
     pub logo: Option<(String, Vec<u8>)>,
@@ -387,6 +391,7 @@ impl Driver {
             place: None,
             room: None,
             records: None,
+            gold: Default::default(),
             logo_asked: None,
             logo: None,
             front,
@@ -469,6 +474,7 @@ impl Driver {
         self.clock = now;
         let _g = self.rt.enter();
         self.read_logo(world);
+        self.gold_lend();
         let asks = self.front.lock().take_asks();
         for a in asks {
             match a {
@@ -647,6 +653,7 @@ impl Driver {
             }
             Done::Issued(who) => world.adopt_issued(&who),
             Done::Claimed(n, seq, v) => self.claimed(n, seq, v, world),
+            Done::GoldActed(n, seq, v) => self.gold_acted(n, seq, v),
             Done::Prof(id, v) => {
                 world.prof.heard(id, &v, wall_ms());
             }
@@ -1211,6 +1218,14 @@ impl Driver {
                     }
                 }
                 HomeEvent::Gained { q, kind, frame } => self.shelf_gained(q, kind, frame, world),
+                HomeEvent::Lent { n, lease, seq } if self.gold.out.as_ref().is_some_and(|o| o.0 == Some(n)) => {
+                    self.gold_lent(n, lease, seq);
+                }
+                HomeEvent::LendRefused { n, why } if self.gold.out.as_ref().is_some_and(|o| o.0 == Some(n)) => {
+                    // never asked: the session's own word (stakeNeverAsked), the hold not yet taken
+                    let r = json!({ "ok": false, "error": "offline", "why": why });
+                    self.gold_done(r);
+                }
                 HomeEvent::Lent { n, lease, seq } => {
                     let Some((_, id)) = self.claim.as_ref().filter(|c| c.0 == n) else { continue };
                     let character = self.character.lock().unwrap_or_else(|e| e.into_inner()).clone();
@@ -1707,6 +1722,87 @@ impl Driver {
             None => self.said.push("Items can be claimed only by a realm character in play.".into()),
         }
         true
+    }
+
+    /// The realm character in play (`host.cardStakes.goldOk`): its id while a home holds it.
+    pub fn realm_character(&self) -> Option<String> {
+        self.home.as_ref()?;
+        self.character.lock().unwrap_or_else(|e| e.into_inner()).clone()
+    }
+
+    /// realmGoldAct's start for the next gold act: the purse checkpointed, the home's lease asked for it.
+    fn gold_lend(&mut self) {
+        if self.gold.out.is_some() || self.home.as_ref().is_none_or(|h| h.lending.is_some()) {
+            return;
+        }
+        let Some(act) = self.gold.next() else { return };
+        let now = self.clock;
+        self.checkpoint(now);
+        match self.home.as_mut().and_then(|h| h.lend().inspect(|_| h.lend_at(now))) {
+            Some((n, frame)) => {
+                self.gold.out = Some((Some(n), act, None));
+                self.relay_socks.send(HOME_SOCK, frame);
+            }
+            None => {
+                self.gold.out = Some((None, act, None));
+                self.gold_done(json!({ "ok": false, "error": "offline", "why": "offline" }));
+            }
+        }
+    }
+
+    /// The lease lent: a first stake's gold held out of the purse (`reserve`), the service asked where the record
+    /// stands.
+    // shortcut: one asking, no REALM_ACT_TRIES retry on a transient word nor the `seq` landed rule; a lost answer is
+    // `unknown` and the kept stake is asked again by `recover`. Upgrade with realmGoldAct's loop.
+    fn gold_lent(&mut self, n: i64, lease: String, seq: i64) {
+        let character = self.character.lock().unwrap_or_else(|e| e.into_inner()).clone();
+        let realm = json!({ "id": character, "lease": lease, "seq": seq });
+        let Some((_, act, undo)) = self.gold.out.as_mut() else { return };
+        if let (super::gold_act::GoldAct::Stake(a), Some(save)) = (&*act, self.entity.as_mut()) {
+            if a.first {
+                let (reg, amount) = (a.x["reg"].as_f64().unwrap_or(0.0), a.x["amount"].as_f64().unwrap_or(0.0));
+                *undo = Some(super::gold_act::pay(save, reg, amount));
+            }
+        }
+        match act.call(&realm) {
+            Some(a) => {
+                let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
+                self.rt.spawn(async move {
+                    let v = account.call(secret.as_deref(), &a.path, a.body.as_ref(), false).await;
+                    let _ = tx.send(Done::GoldActed(n, seq, v));
+                });
+            }
+            None => self.gold_acted(n, seq, json!({ "ok": false, "error": "server" })),
+        }
+    }
+
+    /// The gold act's answer: the lease handed back at the record's sequence now, the book and the purse told.
+    fn gold_acted(&mut self, n: i64, seq: i64, v: Value) {
+        if !self.gold.out.as_ref().is_some_and(|o| o.0 == Some(n)) {
+            return;
+        }
+        let now_seq = v["data"]["realm"]["seq"].as_i64().unwrap_or(seq);
+        if let Some(h) = self.home.as_mut() {
+            let frame = h.acted(n, now_seq);
+            self.relay_socks.send(HOME_SOCK, frame);
+        }
+        // a call that never answered is `unknown`: it may have landed
+        let r = if v.is_null() || v.get("ok").is_none() {
+            json!({ "ok": false, "error": "offline", "unknown": true })
+        } else {
+            v
+        };
+        self.gold_done(r);
+    }
+
+    fn gold_done(&mut self, r: Value) {
+        let Some((_, act, undo)) = self.gold.out.take() else { return };
+        let mut empty = Value::Null;
+        let save = self.entity.as_mut().unwrap_or(&mut empty);
+        if self.gold.answered(act, undo, &r, save, wall_ms()) {
+            let now = self.clock;
+            self.checkpoint(now);
+        }
     }
 
     /// The claim's answer: the item into the save's pack (validLootItem's checks are the service's), the lease given back
