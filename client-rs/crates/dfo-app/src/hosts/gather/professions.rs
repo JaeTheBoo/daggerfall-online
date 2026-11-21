@@ -8,9 +8,8 @@ use dfo_intent::Intent;
 use super::haul::label;
 use super::{GatherFrame, GatherInput};
 
-pub const UNPORTED: &[(&str, &str)] = &[
-    ("professions", "src/scenes/stationFeeHost.js:createStationFees (a station's fee through the home)"),
-];
+pub const UNPORTED: &[(&str, &str)] =
+    &[("professions", "src/scenes/stationFeeHost.js:createStationFees (a station's fee through the home)")];
 
 /// The view in degrees (yaw, pitch) of a look's direction, as professionsHost.js's `view()` says the camera's: the
 /// yaw `atan2(x, z)`, the pitch over the ground's run - the bearing `aimAt` measures a node by.
