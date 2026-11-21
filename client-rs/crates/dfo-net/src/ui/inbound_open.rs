@@ -30,6 +30,11 @@ pub struct OpenBook {
     pub rumour: Vec<String>,
     /// The gate's card (world.js noticeGateCard): subject and body, set by the client while the breach stands.
     pub gate_card: Option<(String, String)>,
+    /// The seat tab's typed fields (seatTab.js holdingNode's Tithe number and Edict select): a stepper's press not yet
+    /// applied (order line, direction), and the values chosen.
+    pub seat_step: Option<(usize, i64)>,
+    pub seat_tithe: Option<i64>,
+    pub seat_edict: Option<String>,
     /// The reader's guild board (`accountBoard.guildRead`).
     pub guild_board: Option<Result<Value, String>>,
     /// A peer's name, by relay id, from the chat lines heard (`peerName`).
@@ -183,6 +188,12 @@ impl OpenBook {
             ("egstart", "Close" | "Cancel") | ("egboard", "Close") => {
                 self.want_door(None);
                 return None;
+            }
+            // seatTab.js holdingNode: the Tithe's number box and the Edict's select, stepped on the order line
+            ("seat", "OrderStep") => {
+                let a = super::args::Args::new(&ask.args);
+                self.seat_step = a.usize("i", 0).zip(a.i64("dir", 1));
+                return Some(UiRoute::Local("seatTab.js holdingNode: a typed field, kept in the draft"));
             }
             // spellMakerWindow.js buy: `bookAct(entity, 'spellMake', a)` -> realmActs.js doAct -> realmHome.js act,
             // the home's `{ t: 'do', k, a }` frame, sent by the driver down realm_session's HomeSession.

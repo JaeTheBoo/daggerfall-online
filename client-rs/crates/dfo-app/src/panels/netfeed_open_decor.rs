@@ -144,15 +144,32 @@ fn decor_look_text(part: &str, choice: Option<&Value>) -> String {
     }
 }
 
-/// decorPanel.js decorRowSub (no size: the radius is unmeasured).
+/// decorScan.js radiusOf: the piece's measured radius, metres.
+fn radius_of(e: &Value) -> Option<f64> {
+    e.get("radius").and_then(Value::as_f64).filter(|r| *r > 0.0)
+}
+
+/// decorPanel.js priceOf: the law's price for the measured size (None while unmeasured).
+fn price_of(e: &Value) -> Option<i64> {
+    radius_of(e).map(|r| dfo_tail::decor::law::decor_price(r, 1.0) as i64).filter(|p| *p > 0)
+}
+
+/// decorPanel.js decorRowSub.
 fn row_sub(e: &Value) -> String {
     let kind = e.get("kind").and_then(Value::as_str).and_then(decor_kind_word);
     let on = |k: &str| e.get(k).is_some_and(|v| !v.is_null() && v != &Value::Bool(false));
-    [kind.map(str::to_string), on("storage").then(|| "holds things".into()), on("light").then(|| "gives light".into())]
-        .into_iter()
-        .flatten()
-        .collect::<Vec<_>>()
-        .join(" - ")
+    let size =
+        dfo_tail::decor::catalogue::decor_size(radius_of(e)).and_then(dfo_tail::decor::catalogue::decor_size_word);
+    [
+        kind.map(str::to_string),
+        size.map(str::to_string),
+        on("storage").then(|| "holds things".into()),
+        on("light").then(|| "gives light".into()),
+    ]
+    .into_iter()
+    .flatten()
+    .collect::<Vec<_>>()
+    .join(" - ")
 }
 
 impl DecorState for Views {
@@ -172,8 +189,7 @@ impl DecorState for Views {
                 .map(|e| DecorRow {
                     name: e.get("name").and_then(Value::as_str).unwrap_or("").into(),
                     sub: row_sub(e),
-                    // shortcut: a piece's radius (its model's measure) is not read, so no price is said
-                    price: Some("-".into()),
+                    price: Some(dfo_ui_systems::decor::decor_price_text(price_of(e))),
                     ..DecorRow::default()
                 })
                 .collect(),
@@ -206,9 +222,9 @@ impl DecorState for Views {
     fn side(&self, mode: DecorMode, row: usize) -> Option<DecorSide> {
         match mode {
             DecorMode::Catalogue => {
-                self.offered().get(row)?;
+                let e = *self.offered().get(row)?;
                 let why = decor_why_not(
-                    None,
+                    price_of(e),
                     self.ready,
                     self.gold,
                     self.placed,

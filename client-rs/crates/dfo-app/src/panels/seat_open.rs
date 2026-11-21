@@ -5,7 +5,24 @@
 
 use dfo_net::ui::social::SeatLine as NetLine;
 use dfo_seats::seat_law as law;
+use dfo_ui::widgets::{ListPick, NumberField};
 use dfo_ui_social::seat::SeatLine;
+
+/// Which typed field a stepper press moves.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Field {
+    Tithe,
+    Edict,
+}
+
+/// The seat tab's typed fields: the values held, and a stepper press to apply this read (`step_on`, `dir`).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Typed {
+    pub tithe: Option<i64>,
+    pub edict: Option<String>,
+    pub step_on: Option<Field>,
+    pub dir: i64,
+}
 use serde_json::Value;
 
 /// `Number(x).toLocaleString('en-US')` for whole numbers.
@@ -89,21 +106,23 @@ pub fn bar_share(seat: &Value, data: &Value, row: &Value) -> Option<f64> {
 }
 
 fn line(text: String, button: Option<&str>) -> SeatLine {
-    SeatLine { text, button: button.map(|b| (b.to_string(), true)) }
+    SeatLine { text, button: button.map(|b| (b.to_string(), true)), step: None }
 }
 
 /// The holder's orders, the politics, the Works and the gift, each line with its press. Drafts the presses read
 /// (the Tithe, the Edict) are set to what the line shows.
-// CLIENT-DECIDES: the politics are listed with the holder's orders (each line's press needs its own list); the Tithe
-// is set at its present value and the Edict at the one shown first (the tab has no number box or select yet).
+// CLIENT-DECIDES: the politics are listed with the holder's orders (each line's press needs its own list). The Tithe's
+// number box (dfo-ui NumberField, 0..cap) starts at its present value and the Edict's select (dfo-ui ListPick over
+// the allowed edicts) at the one proclaimed, else the first; both step on their line.
 // shortcut: the battle window's day and hour, the Bounty's set-aside, a gift's counts and the Stores are not offered;
-// upgrade when the seat tab takes typed fields.
+// upgrade the same way (a stepper on the line).
 pub fn orders(
     seat: &Value,
     data: &Value,
     forts: Option<&Value>,
     gifts: Option<&Value>,
     draft: &mut serde_json::Map<String, Value>,
+    typed: &mut Typed,
 ) -> Vec<(SeatLine, NetLine)> {
     let mut out = Vec::new();
     let mine = &data["mine"];
@@ -136,12 +155,16 @@ pub fn orders(
     if h.is_object() && lever {
         let cap = law::seat_tithe_cap(Some(seat));
         if h["titheWeek"] != data["week"] {
-            let tithe = h["tithe"].as_f64().unwrap_or(0.0).clamp(0.0, cap);
-            draft.insert("tithe".into(), tithe.into());
-            out.push((
-                line(format!("The Tithe: {}% (at most {}%).", n(tithe), n(cap)), Some("Set the Tithe")),
-                NetLine::Tithe,
-            ));
+            let now = h["tithe"].as_f64().unwrap_or(0.0).clamp(0.0, cap);
+            let mut f = NumberField::new(typed.tithe.unwrap_or(now as i64), 0, cap.floor() as i64, 1);
+            if typed.step_on == Some(Field::Tithe) {
+                f.nudge(typed.dir);
+            }
+            typed.tithe = Some(f.value);
+            draft.insert("tithe".into(), f.value.into());
+            let mut l = line(format!("The Tithe: {}% now (at most {}%).", n(now), n(cap)), Some("Set the Tithe"));
+            l.step = Some(format!("{}%", f.value));
+            out.push((l, NetLine::Tithe));
         } else {
             out.push((line("The Tithe has been set this week.".into(), None), NetLine::Window));
         }
@@ -152,12 +175,21 @@ pub fn orders(
             .map(|e| e.id)
             .filter(|k| law::edict_for_tier(k, t) && law::edict_may_follow(k, last))
             .collect();
-        let chosen = h["next"].as_str().filter(|k| allowed.contains(k)).or(allowed.first().copied());
+        let first = typed.edict.as_deref().or(h["next"].as_str());
+        let mut pick = ListPick::new(allowed.iter().map(|s| s.to_string()).collect(), allowed.len().max(1), false);
+        pick.selected = first.and_then(|k| allowed.iter().position(|a| *a == k)).unwrap_or(0);
+        if typed.step_on == Some(Field::Edict) {
+            pick.key(if typed.dir < 0 { "ArrowUp" } else { "ArrowDown" });
+        }
+        let chosen = allowed.get(pick.selected).copied();
+        typed.edict = chosen.map(str::to_string);
         if let Some(c) = chosen {
             draft.insert("edict".into(), c.into());
             let tide = data["tides"]["next"].as_str().unwrap_or("calm");
             let words = law::edict_line(c, t, tide, Some(seat)).unwrap_or_default();
-            out.push((line(words, Some("Proclaim for next week")), NetLine::Edict));
+            let mut l = line(words, Some("Proclaim for next week"));
+            l.step = law::EDICTS.iter().find(|e| e.id == c).map(|e| e.name.to_string());
+            out.push((l, NetLine::Edict));
         }
         if h["next"].is_string() {
             out.push((line(String::new(), Some("Take it back")), NetLine::EdictBack));
