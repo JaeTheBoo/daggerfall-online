@@ -505,6 +505,19 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
     }
 }
 
+/// pkg-worldhosts: an Arena place's town folk past the Bay (world.js townPlacesFor: its map id, its province's region
+/// - worldGrid.js, the Bay's 62 regions then a province's, BAY_AREA_COUNT - 1 + theatre - and its climate's people).
+pub(crate) fn past_folk(px: i32, py: i32, people: i32) -> Option<crate::world::yards_host::TownFolk> {
+    let (bake, _) = PAST_THE_BAY.get()?.as_ref()?;
+    let p = bake.arena_on(px, py)?;
+    let t = dfo_society::town_tables::THEATRE_KEYS.iter().position(|k| *k == p.province)?;
+    Some(crate::world::yards_host::TownFolk {
+        map_id: f64::from(arena_place_id(p)),
+        region: (61 + t) as f64,
+        people: f64::from(people),
+    })
+}
+
 /// A town past the Bay laid: its build, its made-up row, its map, its own blocks and, for a capital's slice, the
 /// capital's centre pixel.
 type PastTheBay = (Built, Location, TownMap, OwnBake, Option<(i32, i32)>);

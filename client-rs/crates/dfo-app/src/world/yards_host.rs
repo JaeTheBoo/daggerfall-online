@@ -238,8 +238,8 @@ impl TownFolk {
 /// merchantYardsHost.js keeperArchive over systems/merchantYards.js yardKeeper (townKeeper): the keeper's sex and
 /// outfit off the yard's seed, their race one of the region's folk (folkRace) or the town's walkers' (walkerRace: a
 /// Redguard region's, else the climate's people), drawn as their race's picture where Daggerfall has one.
-/// shortcut: the zone's own folk (provinceFolk.js folkAt's biome zones) is not read; with no town row the seed is the
-/// yard's key's and the race Breton.
+/// A town past the Bay is its Arena place's (places.rs past_folk). shortcut: the zone's own folk (provinceFolk.js
+/// folkAt's biome zones) is not read; a countryside town with no place row is seeded by the yard's key, a Breton.
 pub fn keeper_look(key: &str, kind: &str, folk: Option<TownFolk>) -> u16 {
     use dfo_society::lw_census::{folk_of_region, folk_race, race_of_people, sprite_race_of};
     let Some(f) = folk else {

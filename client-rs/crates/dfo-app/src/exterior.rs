@@ -339,7 +339,11 @@ fn ring_town(
             ..y.clone()
         };
         // BAY-OWN: a town on the Bay's own MAPS.BSA row names its folk; past it the row is a template's
-        let folk = dfo_terrain::in_bay(job.pixel.0, job.pixel.1).then(|| crate::world::yards_host::TownFolk::of(&loc));
+        let folk = if dfo_terrain::in_bay(job.pixel.0, job.pixel.1) {
+            Some(crate::world::yards_host::TownFolk::of(&loc))
+        } else {
+            crate::places::past_folk(job.pixel.0, job.pixel.1, loc.climate.people)
+        };
         m.yards.iter().map(|y| (at(y), folk)).collect()
     });
     Ok(Some(RingTown { scene: town.scene, textures: town.textures, ground: px, yards: yards.unwrap_or_default() }))
