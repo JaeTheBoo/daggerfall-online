@@ -76,6 +76,8 @@ pub fn guild_of_mine(answer: &Value) -> Option<Guild> {
     Some(Guild {
         name: v["name"].as_str().unwrap_or_default().to_string(),
         logo: v["logo"].as_str().map(str::to_string),
+        tag: v["tag"].as_str().unwrap_or_default().to_string(),
+        arms: crate::pane_feed::guild_arms(v),
         marks: v["treasury"].as_i64().unwrap_or(0),
         guild_marks: v["marks"].as_i64().unwrap_or(0),
         rank_names,
