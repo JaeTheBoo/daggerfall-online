@@ -19,6 +19,7 @@ The rules the scene hosts handed back in the hosts3 round. `conformance/dfo-rule
 | `ground_place` | src/world/spawnGroundPlace.js spawnAt, groundLocationAt: the place town meets read (src/scenes/townMeetsHost.js `groundLocationAt`, via src/scenes/spawnGroundHost.js `_liftLocationAt`, whose Bay-or-build choice is `lift_location_at`) | `i_ground` (the real createSpawnGroundPlace; the open zone's mask the host's read) |
 | `saddle_read` | src/scenes/saddleHost.js createSaddleHost `read` (the panel's read over the upkeep's base saddle) and `motion` (the eased pace, the gait) | `j_saddle` (the real host driven; the wagon's word by dfo-travel's `active_wagon_item`, `wagon_word`) |
 | `sd_shapes` | src/scenes/superDungeon/sdRemnantBlows.js sdTelegraphShapes, sdPoolShapes, SD_BLOW_STYLE, SD_ELEMENT_STYLE; src/scenes/superDungeon/sdArenaRead.js sdGroundModel: the floor's warning of a blow and the brass, the crosshair's words | `k_sd` |
+| `roads_client` | src/world/tamrielRoadsClient.js roadsWorkerCount, LAND_BUDGET_MS, WORKER_DEATHS, `near`'s order | `l_roads` (`near` recomposed: a closure over the queue) |
 
 ## PORTED ELSEWHERE
 
@@ -71,6 +72,12 @@ The rules the scene hosts handed back in the hosts3 round. `conformance/dfo-rule
   the drawing thread's (dfo-render's far ring).
 - src/scenes/saddleHost.js's panel (the rows, the bars, the presses' buttons): dfo-ui-enhanced's `play::saddle`.
   The read it draws is `saddle_read`.
+
+## WIRING
+
+- src/world/tamrielRoadsClient.js createTamrielRoadsClient's plumbing: the worker pool and its replacement, the cache's
+  asks and puts (regionKey, idbStore), the landing a budget at a time, the page thread's fallback. Its numbers and
+  order are `roads_client`; the region build itself (src/world/tamrielRoadsWorker.js) is outside this crate.
 
 ## CLIENT-DECIDES
 

@@ -7,6 +7,7 @@ pub mod landform_beyond;
 pub mod lefay;
 pub mod raid_sites;
 pub mod rite_site;
+pub mod roads_client;
 pub mod route_ahead;
 pub mod saddle_read;
 pub mod sd_shapes;
