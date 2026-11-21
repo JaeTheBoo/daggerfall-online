@@ -62,19 +62,67 @@ pub fn roll_lines(faction: f64, chapter: &Value) -> Vec<String> {
     out
 }
 
-/// The sheet's answer: the roll opened at its door, or the shelf's refusal said.
-// shortcut: the Season's lines (chapterSeasonLines) and the shelf's other books are not shown; upgrade with the
-// book reader and the residents' names.
-pub fn open_roll(world: &mut NetWorld, faction: f64, region: i64, answer: Option<&Value>, now: f64) {
+/// chapterEvents.js's candidates' names: the census's residentName on the region's bank.
+struct Names;
+
+impl dfo_events::board::chapter::ResidentNames for Names {
+    fn resident_name(&self, seed: u32, region: f64, female: bool) -> String {
+        use dfo_society::lw_census::CensusWorld;
+        let census = crate::hosts::living::AppCensus;
+        let bank = census.name_bank_of_area(region);
+        dfo_society::lw_census::resident_name(&census, f64::from(seed), bank, i32::from(female))
+    }
+}
+
+/// The save's `guildMemberships` as the rules read them (`activeMemberships`: the mortal's book of a split one).
+// shortcut: a vampire's own book is not chosen; upgrade when the client reads the curse.
+pub fn memberships(v: Option<&Value>) -> dfo_society::guilds::Memberships {
+    let v = v.map(|v| v.get("mortal").unwrap_or(v));
+    let rows = v.and_then(Value::as_object).into_iter().flatten();
+    rows.filter_map(|(k, m)| {
+        let m = dfo_society::guilds::Membership {
+            guild: m["guild"].as_str()?.to_string(),
+            rank: m["rank"].as_i64().unwrap_or(0),
+            last_rank_change: m["lastRankChange"].as_f64().unwrap_or(f64::NAN),
+            probation: m["probation"].as_bool().unwrap_or(false),
+        };
+        Some((k.parse().ok()?, m))
+    })
+    .collect()
+}
+
+/// worldModes.js openBookshelf's gate: the refusal's words for a shelf the character may not read (bookshelfAccess).
+pub fn refusal(
+    building_type: f64,
+    guild: Option<&dfo_society::guilds::GuildDef>,
+    members: Option<&Value>,
+) -> Option<&'static str> {
+    let books = memberships(members);
+    let can = guild
+        .map(|g| dfo_society::guild_services::can_access_library(g, dfo_society::guilds::membership_of(&books, g)));
+    dfo_sysa::bookshelf::bookshelf_access(building_type, can)
+}
+
+/// The sheet's answer: the roll opened at its door (a refused reader's words under it), or the shelf's words said.
+pub fn open_roll(
+    world: &mut NetWorld,
+    faction: f64,
+    region: i64,
+    refused: Option<&str>,
+    answer: Option<&Value>,
+    now: f64,
+) {
     let mut sheet = dfo_netrest::side::chapter_sheet::ChapterSheet::new();
     sheet.refresh(now);
     sheet.answer(answer);
     let (chapter, _) = sheet.chapter_of(faction, region as f64, now);
     let (Some(title), Some(c)) = (roll_title(faction, region), chapter) else {
-        world.notice("The shelf holds no roll of this hall.");
+        world.notice(refused.unwrap_or("The shelf holds no roll of this hall."));
         return;
     };
-    let rows = std::iter::once(title).chain(roll_lines(faction, &c)).collect();
+    let season = dfo_events::board::chapter::chapter_season_lines(&Names, faction, region as f64, &c);
+    let rows =
+        std::iter::once(title).chain(roll_lines(faction, &c)).chain(season).chain(refused.map(String::from)).collect();
     if let Some(p) = world.player_mut() {
         p.door_rows = rows;
     }
@@ -97,5 +145,12 @@ mod tests {
         assert_eq!(roll_lines(40.0, &json!({}))[0], "The Master's chair stands empty.");
         assert!(roll_title(40.0, 17).is_some_and(|t| t.starts_with("The Roll of the ")));
         assert_eq!(roll_title(40.0, 900), None);
+        let hall = dfo_sysa::building_locks::types::GUILD_HALL;
+        let mages = dfo_society::guilds::create_guild_for_group(dfo_society::guilds::GUILD_GROUP_MAGES_GUILD, 40, None);
+        assert!(refusal(hall, mages.as_ref(), None).is_some(), "a stranger reads the roll alone");
+        let member = json!({ "1": { "guild": "MagesGuild", "rank": 5 } });
+        let g = mages.map(|g| g.guild_group).unwrap_or(0);
+        let member = json!({ g.to_string(): member["1"].clone() });
+        assert_eq!(refusal(hall, mages.as_ref(), Some(&member)), None);
     }
 }

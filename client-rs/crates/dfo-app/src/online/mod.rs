@@ -249,11 +249,12 @@ impl OnlineWorld {
     }
 
     /// A press on a hall's bookshelf (worldModes.js openBookshelf): its chapter's roll, in the region last stood in.
-    pub fn read_roll(&mut self, faction: f64) {
+    pub fn read_roll(&mut self, building_type: f64, guild: Option<dfo_society::guilds::GuildDef>) {
         let now = self.now();
-        match self.region {
-            r if r >= 0 => self.driver.read_roll(faction, r, now),
-            _ => self.world.notice("The shelf holds no roll of this hall."),
+        let refused = roll::refusal(building_type, guild.as_ref(), self.world.roll_members.as_ref());
+        match (guild, self.region) {
+            (Some(g), r) if r >= 0 => self.driver.read_roll(g.faction_id as f64, r, refused, now),
+            _ => self.world.notice(refused.unwrap_or("The shelf holds no roll of this hall.")),
         }
     }
 

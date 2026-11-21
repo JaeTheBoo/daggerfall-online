@@ -661,8 +661,10 @@ impl Client {
                 o.read_records();
             }
             let roll = self.interior.take_roll();
-            if let (Some(f), Some(o)) = (roll, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
-                o.read_roll(f);
+            if let (Some((t, g)), Some(o)) =
+                (roll, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>())
+            {
+                o.read_roll(t, g);
             }
             // pkg-screens end
             let met = self.interior.take_met();
