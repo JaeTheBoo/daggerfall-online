@@ -81,8 +81,9 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     let now_ms =
         std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
     // sigilBroker.js brokerStock: the day's six wares, each with brokerOfferState over the pack's stones.
-    // shortcut: `bought` (the save's SigilBroker record) is not on the feed: a ware bought today shows Buy until the
-    // service refuses it; upgrade once the save's mod data is on the net world.
+    // CLIENT-DECIDES: today's bought list (world.js brokerBought, the page's own save under its SigilBroker record) rides
+    // on no account, hub or relay message, so the client keeps none and passes `[]`.
+    // shortcut: a ware bought today shows Buy until the sale refuses it; upgrade once the save's mod data is on NetWorld.
     let day = sb::broker_day(now_ms);
     let offers = super::trade_rules::broker::stock_of_day(day)
         .iter()
