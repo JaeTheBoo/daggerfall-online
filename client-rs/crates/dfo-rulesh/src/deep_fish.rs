@@ -13,7 +13,7 @@
 //! (`drawGroups`), the click boxes (`lootTargets`, dfo-hosts `sea::deep`) and the loot window's hooks (`lootHooks`).
 //! One roll stream serves the spawns and the fish (the JS hands the frame's and the deps' roll; Unity has one).
 //!
-//! CLIENT-DECIDES: src/scenes/deepWater/deepWatersEncounters.js:229 `tickPopulate` (which species, where, how many: the
+//! CLIENT-DECIDES: src/scenes/deepWater/deepWatersEncounters.js:190 `tickPopulate` (which species, where, how many: the
 //! species is the item the player takes) and :532 `trySpawnTreasureGuards` (a wreck's guards). Server: stand the fish
 //! and the foes per player, or check a taken fish's template against the pixel's climate and depth.
 

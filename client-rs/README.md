@@ -356,3 +356,4 @@ wire, the foes' handover, the world's ports and places past the Bay, the living 
 remains, the sea's rams, PvP seams and passing hulls, and the hero fragments' registry. `conformance/rulesg.fixture.mjs`
 runs each `conformance/rulesg/<part>.mjs` against the real JS; `cargo test -p dfo-rulesg` holds every case to it.
 `crates/dfo-rulesg/README.md` lists what stays the host's and CLIENT-DECIDES.
+- `crates/dfo-rulesh` (`conformance/dfo-rulesh/`): the sea's and the deep's rules the drawing trace left - deep-water loot, fish and foes, the sea lanes past the Bay, Come Sail Away's deck bake, the crew exchange; its README lists every file, CLIENT-DECIDES and what stays the host's.

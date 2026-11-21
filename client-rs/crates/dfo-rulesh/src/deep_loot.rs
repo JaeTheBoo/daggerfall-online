@@ -9,7 +9,7 @@
 //! it the player must move 90 m (flat) from the last pulse's anchor, and a pulse waits 8 s after one that stood
 //! something and 3 s after one that stood nothing.
 //!
-//! CLIENT-DECIDES: src/scenes/deepWater/deepWatersLoot.js:332 `tryRunLootPulse` (whether a wreck and how many stray
+//! CLIENT-DECIDES: src/scenes/deepWater/deepWatersLoot.js:317 `tryRunLootPulse` (whether a wreck and how many stray
 //! piles stand, where, which records and which item kinds they hold: the client's own Unity roll). Server: roll the
 //! pulse per player and position and hand the piles' contents on open.
 
