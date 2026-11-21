@@ -619,6 +619,8 @@ impl Client {
         }
         magic.intents.iter().cloned().for_each(|i| self.input.push(i));
         self.audio.bus.post_all(magic.cues.iter().cloned());
+        // combatFeelHost.js: the feel's readout, while it measures
+        self.panels.feed.combat_feel = self.combat.gs.readout_text.clone();
         // hosts3-scenes: the aura ring's wearers and the armory's kits
         self.scenes3.passes.auras = self.magic.aura.drawn.iter().map(crate::hosts::scenes3::draw::aura_draw).collect();
         self.scenes3.passes.armory = self.magic.aura.armory.clone();
