@@ -830,10 +830,10 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
             let tab = (d.confirm.take().is_some_and(|c| c.title == RESTORE_TAB)).then_some(s.category);
             return Ok(Out::Prefs(defaults(tab)));
         }
-        // shortcut: search typing, All off with its Restore, a row's own door (an open row) and the bindings are the
-        // classic settings screen's; upgrade when the menu takes typed text and the Features tiles' classic segments.
+        // shortcut: All off with its Restore, a row's own door (an open row) and the bindings are the classic settings
+        // screen's; upgrade with the Features tiles' classic segments.
+        MenuRequest::Search => s.searching = true,
         MenuRequest::CategoryCard
-        | MenuRequest::Search
         | MenuRequest::RowAct(_)
         | MenuRequest::AllOff
         | MenuRequest::Restore
@@ -1252,12 +1252,16 @@ fn bind_settings(s: &mut SettingsData, store: &Store) {
         .collect();
     s.category = s.category.min(CATEGORIES.len() - 1);
     let tab = &CATEGORIES[s.category];
-    s.sections = tab
-        .sections
-        .iter()
-        .map(|sec| SettingsSection {
-            title: sec.title.into(),
-            rows: sec.items.iter().filter_map(|i| setting_row(i, store)).filter(|r| shown(r)).collect(),
+    // a search reads every tab: a row is shown when its name holds the words typed (settingsPane.js search)
+    let q = s.query.trim().to_lowercase();
+    let found = |r: &SettingRow| q.is_empty() || r.name.to_lowercase().contains(&q);
+    let tabs: Vec<_> = if q.is_empty() { vec![tab] } else { CATEGORIES.iter().collect() };
+    s.sections = tabs
+        .into_iter()
+        .flat_map(|t| t.sections.iter().map(move |sec| (t, sec)))
+        .map(|(t, sec)| SettingsSection {
+            title: if q.is_empty() { sec.title.into() } else { format!("{} - {}", t.title, sec.title) },
+            rows: sec.items.iter().filter_map(|i| setting_row(i, store)).filter(|r| shown(r) && found(r)).collect(),
         })
         .filter(|sec| !sec.rows.is_empty())
         .collect();
@@ -1330,6 +1334,12 @@ impl Panel for EnhPanel {
             }
             if sift.open.is_some() && code == "Escape" {
                 sift.open = None;
+                return Out::None;
+            }
+        }
+        if let (Kind::Menu(d), PEv::Key { code, ch, .. }) = (&mut self.kind, ev) {
+            if d.settings.searching {
+                type_search(&mut d.settings, code, ch);
                 return Out::None;
             }
         }
@@ -1444,6 +1454,26 @@ fn primary_act(i: &Item) -> Intent {
 
 /// A key while the loot filter's search has the caret (`search.oninput`/`onkeydown`): a letter is typed (at most 40),
 /// Backspace takes one back, Back clears the field and then leaves it, Enter leaves it.
+/// The settings search's typing: a key types into it, Backspace takes one back, Escape clears it (then leaves),
+/// Enter or Tab leaves it.
+fn type_search(s: &mut SettingsData, code: &str, ch: Option<char>) {
+    match code {
+        "Backspace" => {
+            s.query.pop();
+        }
+        "Escape" if !s.query.is_empty() => s.query.clear(),
+        "Escape" | "Enter" | "NumpadEnter" | "Tab" => s.searching = false,
+        _ => {
+            if let Some(ch) = ch.filter(|c| !c.is_control()) {
+                if s.query.chars().count() < 40 {
+                    s.query.push(ch);
+                }
+            }
+        }
+    }
+    s.scroll = 0.0;
+}
+
 fn type_filter(sift: &mut Sift, code: &str, ch: Option<char>) {
     match code {
         "Backspace" => {
@@ -1975,6 +2005,22 @@ mod tests {
         let at = |id: &str| rows.iter().find(|r| r.id == id).unwrap().standing.clone();
         assert_eq!(at("spire").as_deref(), Some("Your best Descent: Hall 7"));
         assert_eq!(at("iliac").as_deref(), Some("Reading the board..."));
+    }
+
+    #[test]
+    fn the_settings_search_types_and_reads_every_tab() {
+        let mut s = super::samples::menu::data(Mode::Pause, Section::Home).settings;
+        s.query.clear();
+        super::type_search(&mut s, "KeyX", Some('x'));
+        super::type_search(&mut s, "Backspace", None);
+        assert!(s.query.is_empty());
+        s.searching = true;
+        for ch in "volume".chars() {
+            super::type_search(&mut s, "Key", Some(ch));
+        }
+        assert_eq!(s.query, "volume");
+        super::type_search(&mut s, "Enter", None);
+        assert!(!s.searching);
     }
 
     #[test]
