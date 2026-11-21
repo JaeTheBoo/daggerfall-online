@@ -1,0 +1,30 @@
+# dfo-rulesi
+
+The dungeon, gate and event rules the drawing trace left. `conformance/dfo-rulesi.fixture.mjs` runs each
+`conformance/dfo-rulesi/<part>.mjs` against the real JS and writes `fixtures/dfo-rulesi/<part>.json` as
+`[name, args, answer]` cases; `cargo test -p dfo-rulesi` holds every case to it.
+
+## Files
+
+Every JS file of the item, and where it ended.
+
+| JS file | Section | Module, or why |
+|---|---|---|
+| src/systems/roomLoot.js (the claim law: roomState, carriedBase, answerRoomClaim, mergeRoomWord, roomClaimOrder, judgeRoomClaim, composeRoomView, roomWord, claimWord, recentAnswers) | DONE | `room_claims` (`a_room`). The dice, terms and signature are dfo-rulese `scenes::room_loot`; validRoomWord is dfo-wire `gs::room` |
+| src/world/interior/interiorShared.js | DONE | `interior_shelf` (`a_room`): interiorLootTarget, interiorLootRecords, applyInteriorLoot, composeInteriorShared, applyInteriorShared, interiorActionRecords, publishWhole. The keys and withoutCarried are dfo-worldrules `interior`. mintInteriorShared, interiorLootOpen/Frame/Unborn/Roll/Birth/Aside/Leave are WIRING (the bag and the doors the interior mode calls, handing to the two modules) |
+| src/world/actionSystem.js sharedRecord, validActionRecord | DONE | `interior_shelf` (`a_room`) |
+| src/world/interior/interiorRoomLoot.js | WIRING | createInteriorRoomLoot is the cupboards' state machine over `room_claims` (merge, judge, compose, the words) and the claim ledger: the host's clocks, act path and the player's hands (liftPiece, givePiece). Its own small decisions are dfo-worldrules `interior` (isSeat, hostWord, word counts, birthCrossMs). The host implements `interior_shelf::CupboardRoom` over it |
+
+## CLIENT-DECIDES
+
+- `room_claims::judge_room_claim` (src/systems/roomLoot.js:468): the room's seat, a client, grants every take and put of a
+  shared container (a dungeon's piles and bodies, a building's cupboards). Server: judge claims itself, or have the
+  relay check the verdicts.
+
+## Flag-backs landed
+
+## What stays the host's
+
+- The item law: `interior_shelf::ItemLaw` takes `peerHanded(validLootList(r))` and `neverPeerHanded` as closures.
+- A record's action restore (`restoreSaveData`) and the act path (`send`): `apply_interior_shared` answers the projected
+  action records, `publish_whole` the frame to send.

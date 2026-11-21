@@ -356,3 +356,4 @@ wire, the foes' handover, the world's ports and places past the Bay, the living 
 remains, the sea's rams, PvP seams and passing hulls, and the hero fragments' registry. `conformance/rulesg.fixture.mjs`
 runs each `conformance/rulesg/<part>.mjs` against the real JS; `cargo test -p dfo-rulesg` holds every case to it.
 `crates/dfo-rulesg/README.md` lists what stays the host's and CLIENT-DECIDES.
+`crates/dfo-rulesi` holds the dungeon, gate and event rules the drawing trace left (room claims, shelves, super dungeon, gates, delve sites, cross-levelling, card tables); its README lists every JS file's section and CLIENT-DECIDES.
