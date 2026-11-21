@@ -16,6 +16,9 @@ The sea's and the deep's rules the drawing trace left. `conformance/dfo-rulesh.f
 | `world_lanes` | scenes/naval/worldLanes.js (all but the book), systems/naval/seaLanes.js `holdsLine`, `straighten`, world/worldWide/worldLanes.js `worldLaneMapId`, `isWorldLaneMapId` | `e_world_lanes` |
 | `crew_deal` | scenes/naval/crewDeal.js `crewDealOf` | `f_crew_cache` |
 | `cache_haul` | scenes/naval/cacheHaul.js `cacheHauled` | `f_crew_cache` |
+| `water_grid` | systems/naval/shipLife.js `createWaterGrid` (path, clear, open, run, room, expansions) | `g_harbour` |
+| `harbour_find` | systems/naval/shipLife.js `findHarbour`, `offsetHarbour` | `g_harbour` |
+| `harbour_book` | systems/naval/harbourBook.js `createHarbourBook`, `builtGround`, `dryPixel`, `harbourKnown` | `g_harbour` |
 
 ## Every file of the item
 
@@ -54,6 +57,19 @@ The sea's and the deep's rules the drawing trace left. `conformance/dfo-rulesh.f
   (`cabin_entry_refusal`, `read_sailing_cabin`, `saved_cabin_boat`).
 - `src/world/deepWater/deepWatersClient.js`: WIRING. The worker, the bake's cache and the location rects handed to the
   bake (dfo-hosts `sea::deep_host` builds the pixels).
+- `src/systems/naval/shipLife.js`: DONE for `findHarbour`, `offsetHarbour` (`harbour_find`), `createWaterGrid` and its
+  `SPOKE_STEP_M`, `COARSE_K`, `PATH_BUDGET_K`, `COARSE_GREED`, `LEG_MARGIN`, `LEG_END_M`, `CLEAR_STEP` (`water_grid`)
+  and `MOUTH_AGREE`. A berth's geometry (`hullSize`, `berthSize`, `draftOf`, `deepestBerther`, `gridClearOf`,
+  `alongside`, `footprintClear`, `quayBox`, `waterplaneHalf`, `berthStands`, `boxesMeet`), `ringOver`, `errandRng`,
+  `dwellOf` and the constants are PORTED ELSEWHERE (dfo-sysb `naval::ship_life`). `courseVia`, `waterOf`, `errandFor`,
+  `stepErrand`, `offsetErrand` and the errand constants are NOT REACHED: they steer the sea's own ships through their
+  errands (the naval host's AI), outside this item; `courseVia` and the errands sail on `water_grid` when ported.
+- `src/systems/naval/harbourBook.js`: DONE for `createHarbourBook` (`HarbourBook`: step, offsetAll, clear, list, get,
+  values), `builtGround`, `dryPixel`, `harbourKnown` and the near sounding's record (`groundRead`, `groundHeld`,
+  `widenBox`) (`harbour_book`). `portRingReach`, `HARBOUR_TOWN_ORDER`, `HARBOUR_RETRY_S`, `EDGE_IN`, `KEEP_ASKS` and
+  `harbourOf`'s `ready` are PORTED ELSEWHERE (dfo-rulesd `systems::naval::harbour_book`). `harbourOf` is WIRING: the
+  location's rect through the floating origin, its `ready` that crate's `harbour_ready` over `harbour_known`. The JS's
+  object identities (`groundIdOf`) are the host's `GroundWord` names; `buildsStamp` never changes under the Rust client.
 
 ## CLIENT-DECIDES
 

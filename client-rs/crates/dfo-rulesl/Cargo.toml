@@ -1,0 +1,39 @@
+[package]
+name = "dfo-rulesl"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The rules the scene hosts handed back in the hosts3 round: wind, rites, snow cover, caravans, monuments, raid sites, forecasts, landforms, sweeps, town meets, saddles and the super dungeon's remnant shapes."
+
+[dependencies]
+# V8's Math (sin, cos, hypot) so numbers match the JS bit for bit
+dfo-motor = { path = "../dfo-motor" }
+# V8's pow and the wind's mulberry32 (src/systems/wind/wind.js seededRng)
+dfo-travel = { path = "../dfo-travel" }
+# ToUint32, Math.round, JS sort
+dfo-js = { path = "../dfo-js" }
+# the peaks' cap under the pack and the ash (world/peaks/snowcap.js)
+dfo-terrain = { path = "../dfo-terrain" }
+# the caravan's walk hours (systems/livingWorld/trips.js)
+dfo-society = { path = "../dfo-society" }
+# the caravan door's choice (scenes/caravanHost.js offers)
+dfo-ui-world = { path = "../dfo-ui-world" }
+# worldPixelKey (world/worldWide/worldGrid.js)
+dfo-intent = { path = "../dfo-intent" }
+# the spawn roll (world/spawnedDungeons.js spawnsDungeon)
+dfo-worldrules = { path = "../dfo-worldrules" }
+# the gate's roster and spots (net/gate/gateRite.js, gateLaw.js)
+dfo-events = { path = "../dfo-events" }
+# the circle's layout (world/riteModel.js riteLayout)
+dfo-scene = { path = "../dfo-scene" }
+# the lanes' nearest (scenes/gate/gateLanes.js)
+dfo-scenerules = { path = "../dfo-scenerules" }
+# the gate pass's telegraph shapes and the Hour's colours and peril (render/gate/gateTelegraph.js, scenes/superDungeon/sdArenaRead.js)
+dfo-hosts = { path = "../dfo-hosts" }
+# the saddle pace and modes (scenes/saddleHost.js SADDLE_SPEED_TAU, motion)
+dfo-ui-enhanced = { path = "../dfo-ui-enhanced" }
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+dfo-items = { path = "../dfo-items" }
