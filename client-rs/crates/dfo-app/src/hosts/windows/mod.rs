@@ -524,7 +524,10 @@ impl WindowHosts {
                 }
                 D::SpawnAt { locations, main, salt, px, py, place } => {
                     let is_main = |l: &serde_json::Value| {
-                        l.get("mapId").and_then(serde_json::Value::as_f64).is_some_and(|id| main.contains(&id))
+                        // spawn_templates hands the bare map id; a location row carries it under `mapId`.
+                        l.as_f64()
+                            .or_else(|| l.get("mapId").and_then(serde_json::Value::as_f64))
+                            .is_some_and(|id| main.contains(&id))
                     };
                     self.drive.stood = spawn::SpawnHosts::clone_at(&locations, &is_main, salt, px, py, &place);
                 }
