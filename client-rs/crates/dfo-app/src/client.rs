@@ -235,9 +235,10 @@ impl Client {
             living_people: Vec::new(),
             windows: crate::hosts::windows::WindowHosts::new(),
             gather: crate::hosts::gather::GatherHosts::new(),
-            stream: world::stream::Hosts::new(arena2),
+            stream: world::stream::Hosts::new(arena2.clone()),
             // hosts3-scenes
-            scenes3: crate::hosts::scenes3::Scenes3Hosts::new(format),
+            // outhosts: the arena2 the stars' scan reads
+            scenes3: crate::hosts::scenes3::Scenes3Hosts::new(format, arena2),
             // hosts3-feeds
             staff3: Default::default(),
         }
@@ -738,10 +739,21 @@ impl Client {
         for t in self.stream.towns() {
             use crate::hosts::living::PixelBuilds;
             match t {
-                world::stream::living::TownEvent::Built(b) => self.living.town_built(*b),
-                world::stream::living::TownEvent::Dropped(k) => self.living.pixel_dropped(k),
+                world::stream::living::TownEvent::Built(b) => {
+                    // outhosts: the town's map id kept by its pixel (pixelBuild.js homeTown)
+                    self.scenes3.towns.insert(b.key, b.town.map_id as i64);
+                    self.living.town_built(*b)
+                }
+                world::stream::living::TownEvent::Dropped(k) => {
+                    self.scenes3.towns.remove(&k);
+                    self.living.pixel_dropped(k)
+                }
             }
         }
+        // outhosts: the town under the player, for the witches' offerings
+        let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+        let here = ground.map(|g| g.pixel_at(self.cam.eye)).map(|(x, y)| i64::from(dfo_intent::world_pixel_key(x, y)));
+        self.scenes3.town_map_id = here.and_then(|k| self.scenes3.towns.get(&k).copied());
         self.living_people = self.living.frame(dt, minute, eye, self.cam.yaw as f64, name);
         self.windows_step(wall_ms, overlay, &frame_intents);
         self.gather_step(dt, wall_ms, overlay, &frame_intents);
@@ -1287,7 +1299,25 @@ impl Client {
             // (`elite()`) holds the circle only while its hall is live.
             let hall = matches!(self.source.view().place, Some(Place::Dungeon { .. }));
             let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin());
+            // outhosts: the Starfall's stars of the night off the relay's words, on the world's ground only
+            let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+            self.world.scene.stars = match ground {
+                Some(g) if self.scenes3.stars.warm() => {
+                    self.scenes3.stars.stars(&rows.scene, wall_ms, g.origin(), &|x, z| g.height_at(x, z))
+                }
+                _ => Vec::new(),
+            };
+            // outhosts: the relay's rows are heard, so the session is live (the wild hosts' and the rite's gate)
+            self.scenes3.wild_session = true;
             crate::world::online::lay_rows(&mut self.world.scene, *rows, hall, origin);
+            // outhosts: Windfall's day off the live place (offline, the `--scene` sample's stays)
+            let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+            self.world.scene.wind = ground.and_then(|g| {
+                let pixel = g.pixel_at(self.cam.eye);
+                let climate =
+                    self.source.view().climate.map(i32::from).or_else(|| g.pixel_land(pixel).ok().map(|l| l.0));
+                climate.map(|c| crate::hosts::scenes3::online_feed::wind_day(c, pixel, wall_ms))
+            });
         }
     }
 
