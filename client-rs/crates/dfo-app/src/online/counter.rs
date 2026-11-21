@@ -69,7 +69,7 @@ impl Counter {
             NpcRoute::Merchant { service: "tavern" } => {
                 world.set_door(Some(crate::screens::mounted::doors::TAVERN_DOOR.into()));
                 // pkg-dungeon: tavernMenu.js's drink rows, the talk's options once Talk is pressed
-                self.tavern = Some(tavern_rows(self.held.as_ref(), &m));
+                self.tavern = Some(tavern_rows(world.sky_minutes(), &m));
                 (None, false)
             }
             NpcRoute::Merchant { .. } | NpcRoute::Talk { .. } => (None, true),
@@ -191,11 +191,12 @@ impl Counter {
 /// gsPlaceUses.js GS_VIT_PLACES.drink.
 const GS_VIT_PLACE_DRINK: f64 = 2.0;
 
-/// pkg-dungeon: tavernMenu.js:tavernMenu's drink rows, priced online, at the save's own hour, keyed by the room's
-/// region, climate and quality (worldModes.js:openTavern's regionIndex, climateIndex and quality).
-fn tavern_rows(save: Option<&serde_json::Value>, m: &Met) -> Vec<dfo_travel::tavern::MenuRow> {
-    let minutes = save.and_then(|s| s.get("lastGameMinutes")).and_then(|v| v.as_f64()).unwrap_or(0.0);
-    let hour = ((minutes / 60.0).floor() % 24.0 + 24.0) % 24.0;
+/// pkg-dungeon: tavernMenu.js:tavernMenu's drink rows, priced online, keyed by the room's region, climate and quality
+/// (worldModes.js:openTavern's regionIndex, climateIndex and quality). The calendar and the hour are the world's sky
+/// (tavernWindow.js `worldNow`), not the character's own clock.
+fn tavern_rows(sky: f64, m: &Met) -> Vec<dfo_travel::tavern::MenuRow> {
+    let minutes = if sky.is_finite() { sky } else { 0.0 };
+    let hour = (((minutes % 1440.0) + 1440.0) % 1440.0 / 60.0).trunc();
     let menu = dfo_travel::tavern::tavern_menu(m.climate, m.region, m.quality, hour, Some(minutes), true);
     menu.rows.into_iter().filter(|r| r.kind == dfo_travel::tavern::RowKind::Drink).collect()
 }
@@ -307,6 +308,16 @@ mod tests {
         assert_eq!(c.places_used.len(), 1, "no coin, no drink");
         assert!(c.answer(&mut w, &[Intent::Goodbye]).is_empty());
         assert!(c.tavern.is_none());
+    }
+
+    #[test]
+    fn the_holiday_pours_free_as_the_js_menu_on_the_same_date() {
+        // node: tavernMenu({ minutes, quality: 10, hour: 12, online: true }) at 0 (New Life), 144000 and 339840
+        let m = Met { quality: 10.0, ..met(NpcRoute::Merchant { service: "tavern" }) };
+        let prices = |sky: f64| tavern_rows(sky, &m).iter().map(|r| r.price).collect::<Vec<_>>();
+        assert_eq!(prices(0.0), [1.0, 2.0, 2.0, 3.0, 4.0, 0.0, 0.0]);
+        assert_eq!(prices(144_000.0), [1.0, 2.0, 2.0, 3.0, 4.0, 6.0, 7.0]);
+        assert_eq!(prices(339_840.0), [1.0, 2.0, 2.0, 3.0, 4.0, 0.0, 0.0]);
     }
 
     #[test]

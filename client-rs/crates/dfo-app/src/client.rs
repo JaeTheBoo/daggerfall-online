@@ -842,7 +842,7 @@ impl Client {
         let (broker_eye, broker_fwd) = (hf.eye, hf.fwd); // pkg-panels-trade
         self.world.scene.sections.broker = self.scenes3.broker.row(wall_ms); // pkg-panels-trade
         let broker_feet = [hf.eye[0], hf.eye[1] - dfo_scene::build::EYE_HEIGHT, hf.eye[2]]; // pkg-panels-trade
-        // hosts3-feeds: the dev test room's ask, offline
+                                                                                            // hosts3-feeds: the dev test room's ask, offline
         self.staff3.step(self.scenes3.sky.is_some(), self.source.player().is_some(), &mut host_out.intents);
         self.interior.step(&hf, &mut host_out);
         // hosts3-sd
@@ -1537,10 +1537,7 @@ impl Client {
         self.mobiles_drawn |= !still.is_empty();
         // pkg-dungeon: each seen peer's dressed look at its feet; a concealed one stands nowhere
         let peers: Vec<(String, serde_json::Value, [f64; 3])> = {
-            let outdoors = matches!(self.source.view().place, Some(Place::Exterior { .. }));
-            let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin()).filter(|_| outdoors);
-            let tagged =
-                self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().map(|o| o.staff_tagged(origin));
+            let tagged = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().map(|o| o.peers_here());
             let dressed = &self.gs.dressed;
             tagged
                 .into_iter()
