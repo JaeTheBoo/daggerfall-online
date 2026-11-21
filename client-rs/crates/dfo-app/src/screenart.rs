@@ -297,6 +297,11 @@ impl ScreenArt {
         let w = self.world.as_mut().expect("just read");
         w.player = player;
         w.marks = marks;
+        // pkg-winrows-mapyards: the day's zone halls the summaries answer (mapPlacesHost.js wildActiveNow)
+        let now =
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
+        w.map_places.tick_halls(now);
+        // pkg-winrows-mapyards end
         Ok(w)
     }
 
