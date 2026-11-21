@@ -11,6 +11,7 @@
 
 use dfo_ui_enhanced::talk::book as reader;
 use dfo_ui_enhanced::talk::picker;
+use dfo_ui_enhanced::talk::{port, ports};
 
 /// The list picker's name in its asks: a pick names the row's text.
 pub const LIST_PICKER: &str = "listpicker";
@@ -270,6 +271,7 @@ pub fn twin_of(s: Screen) -> bool {
             | Screen::Trade
             | Screen::Merchant
             | Screen::Repair
+            | Screen::Hall
     )
 }
 
@@ -306,6 +308,7 @@ enum Hit {
     Store(dfo_ui_enhanced::goods::shop::ShopRequest),
     Read(reader::BookRequest),
     Pick(picker::PickerRequest),
+    Port(port::PortRequest),
 }
 
 /// A window the pause face's doors open over it (src/ui/enhanced/enhancedMenu.js openTimers, openShop).
@@ -432,6 +435,9 @@ enum Kind {
         scroll: [f64; 2],
     },
     Shop,
+    /// A guild hall's service window as a ported window (src/ui/enhanced/enhancedPort.js over enhancedPorts.js's
+    /// `guild` spec), its body scrolled.
+    Port(f64),
     /// The list picker under Enhanced Plus (src/ui/enhanced/enhancedPicker.js).
     Pick(picker::PickerData),
     /// A book read under the Enhanced skins (src/ui/enhanced/enhancedBook.js), the classic reader's lines.
@@ -503,6 +509,7 @@ impl EnhPanel {
             Screen::Talk => Kind::Talk(TalkUi::default()),
             Screen::Trade => Kind::Trade { tab: 0, picked: None, scroll: [0.0; 2] },
             Screen::Merchant | Screen::Repair => Kind::Shop,
+            Screen::Hall => Kind::Port(0.0),
             _ => return None,
         };
         Some(EnhPanel::new(PanelId::Enhanced, kind))
@@ -513,6 +520,7 @@ impl EnhPanel {
             Kind::Talk(_) => Some(Screen::Talk),
             Kind::Trade { .. } => Some(Screen::Trade),
             Kind::Shop => Some(Screen::Merchant),
+            Kind::Port(_) => Some(Screen::Hall),
             _ => None,
         }
     }
@@ -531,6 +539,7 @@ impl EnhPanel {
             (Kind::Shop, _) => "merchant".into(),
             (Kind::Read(_), _) => "book".into(),
             (Kind::Pick(_), _) => LIST_PICKER.into(),
+            (Kind::Port(_), _) => "hall".into(),
         }
     }
 
@@ -578,6 +587,10 @@ impl EnhPanel {
             Kind::Shop => merchant_panel::sheet(v, &shop(p).0).map(Hit::Shop),
             Kind::Read(d) => reader::sheet(v, d).map(Hit::Read),
             Kind::Pick(d) => picker::sheet(v, d).map(Hit::Pick),
+            Kind::Port(at) => match hall_port(p) {
+                Some(view) => port::sheet_at(v, &view, *at).map(Hit::Port),
+                None => Sheet::new(),
+            },
         }
     }
 
@@ -746,6 +759,18 @@ impl EnhPanel {
             },
             // enhancedBook.js: a leaf turns within the book's spreads; Exit is the model's own close
             (Kind::Read(_), Hit::Read(reader::BookRequest::Exit)) => Out::Close,
+            // enhancedPort.js: each act is the classic window's own press
+            (Kind::Port(at), Hit::Port(r)) => match r {
+                port::PortRequest::Scroll(max) => {
+                    *at = at.clamp(0.0, max);
+                    Out::None
+                }
+                port::PortRequest::Act(a) => match hall_act(&a) {
+                    Some(ShopAsk::Exit) => Out::SendClose(Intent::Shop(ShopAsk::Exit)),
+                    Some(ask) => Out::Send(Intent::Shop(ask)),
+                    None => Out::None,
+                },
+            },
             (Kind::Pick(d), Hit::Pick(r)) => match r {
                 picker::PickerRequest::Select(i) => {
                     d.selected = i as i32;
@@ -793,7 +818,7 @@ impl EnhPanel {
             },
             Kind::Talk(_) => Out::SendClose(Intent::Goodbye),
             Kind::Trade { .. } => Out::SendClose(Intent::Trade(TradeAsk::Close)),
-            Kind::Shop => Out::SendClose(Intent::Shop(ShopAsk::Exit)),
+            Kind::Shop | Kind::Port(_) => Out::SendClose(Intent::Shop(ShopAsk::Exit)),
             _ => Out::Close,
         }
     }
@@ -826,6 +851,13 @@ impl EnhPanel {
                 scroll[1] = (scroll[1] + dy).clamp(0.0, max[1]);
             }
             Kind::Talk(ui) => ui.topics_scroll = (ui.topics_scroll + dy).clamp(0.0, topics_max.unwrap_or(0.0)),
+            Kind::Port(at) => {
+                let max = self.last.hits().into_iter().find_map(|(_, h)| match h {
+                    Hit::Port(port::PortRequest::Scroll(m)) => Some(m),
+                    _ => None,
+                });
+                *at = (*at + dy).clamp(0.0, max.unwrap_or(0.0));
+            }
             Kind::Read(_) if dy != 0.0 => {
                 self.act(Hit::Read(reader::BookRequest::Turn(dy.signum() as i32)), c);
             }
@@ -1184,6 +1216,38 @@ impl Panel for EnhPanel {
         self.last = self.build(&v, c, art);
         self.last.draw(&art.kit(c.dress), art.fonts(c.dress), q);
     }
+}
+
+/// enhancedPorts.js `guild`: the hall's popup as the world holds it (guildServiceWindow.js's rows).
+// shortcut: no rank's needs or way back (`rankNeeds`, `wayBack`) and no hall title: the world sends neither yet.
+fn hall_port(p: &Player) -> Option<port::PortView> {
+    let Some(ShopKind::Hall { member, service, reforge, lift, heal_curse, .. }) = p.shop.as_ref().map(|s| &s.kind)
+    else {
+        return None;
+    };
+    let w = ports::GuildState {
+        member: *member,
+        service: service.clone(),
+        reforge: *reforge,
+        lift: *lift,
+        heal_curse: *heal_curse,
+        ..ports::GuildState::default()
+    };
+    Some(ports::guild(&w))
+}
+
+/// The guild spec's acts as the popup's presses.
+fn hall_act(a: &str) -> Option<ShopAsk> {
+    Some(match a {
+        "join" => ShopAsk::Join,
+        "talk" => ShopAsk::Talk,
+        "service" => ShopAsk::Service,
+        "healCurse" => ShopAsk::HealCurse,
+        "reforge" => ShopAsk::Reforge,
+        "lift" => ShopAsk::Lift,
+        "exit" => ShopAsk::Exit,
+        _ => return None,
+    })
 }
 
 /// One piece as a row: its name, picture, stack, weight and the condition facts the row shows.
@@ -1773,6 +1837,25 @@ mod tests {
             panic!()
         };
         assert_eq!((a.screen.as_str(), a.args), (LIST_PICKER, vec!["Wayrest".to_string()]));
+        assert!(twin_of(Screen::Hall));
+        let mut h = EnhPanel::twin(Screen::Hall).unwrap();
+        assert_eq!(h.act(Hit::Port(port::PortRequest::Act("join".into())), &c), Out::Send(Intent::Shop(ShopAsk::Join)));
+        assert_eq!(
+            h.act(Hit::Port(port::PortRequest::Act("exit".into())), &c),
+            Out::SendClose(Intent::Shop(ShopAsk::Exit))
+        );
+        let hall = ShopKind::Hall {
+            member: false,
+            service: "Training".into(),
+            key: None,
+            reforge: true,
+            lift: false,
+            heal_curse: false,
+        };
+        let hp =
+            Player { shop: Some(dfo_intent::Shop { kind: hall, portal: None, wardrobe: None }), ..Player::default() };
+        let view = hall_port(&hp).unwrap();
+        assert_eq!(view.sub, "Not a member");
         assert_eq!(b.act(Hit::Book(BookRequest::Ready), &c), Out::SendClose(Intent::ReadySpell { spell: 2 }));
         let m = sheet_model(&p, &dfo_intent::Hud::default());
         assert_eq!(m.attributes[0], ("Strength".into(), 55));
