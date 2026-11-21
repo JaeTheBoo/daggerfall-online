@@ -9,6 +9,7 @@
 use dfo_intent::{Intent, Shop, ShopAsk, ShopKind, Talk, Trade, TradeAsk, TradeKind};
 use dfo_net::intent::NetWorld;
 use dfo_society::guild_service_flow::NpcRoute;
+use serde_json::Value;
 
 use crate::hosts::interior::people::Met;
 
@@ -81,7 +82,25 @@ impl Counter {
 
     /// The tick's presses this answers taken out; the rest for the world.
     pub fn answer(&mut self, world: &mut NetWorld, intents: &[Intent]) -> Vec<Intent> {
-        intents.iter().filter(|i| !self.take(world, i)).cloned().collect()
+        self.answer_on(world, intents, None)
+    }
+
+    /// As [`Counter::answer`], with the character's save: a sale prices its basket and, confirmed, takes the pieces
+    /// and pays on the save (worldModes.js commitTrade's Sell arm; the realm's checkpoint carries it, no act of its own).
+    pub fn answer_on(&mut self, world: &mut NetWorld, intents: &[Intent], mut save: Option<&mut Value>) -> Vec<Intent> {
+        let mut rest = Vec::new();
+        for i in intents {
+            if !self.take(world, i) && !sell(world, i, save.as_deref_mut()) {
+                rest.push(i.clone());
+            }
+        }
+        let skills = world_skills(world);
+        if let Some(t) = world.player_mut().and_then(|p| p.trade.as_mut()).filter(|t| t.mode == TradeKind::Sell) {
+            if let Some(save) = save.as_deref() {
+                t.cost = sale_price(save, &t.remote, skills);
+            }
+        }
+        rest
     }
 
     fn take(&mut self, world: &mut NetWorld, i: &Intent) -> bool {
@@ -134,6 +153,66 @@ impl Counter {
         }
         true
     }
+}
+
+/// The haggle's two skills from the sheet: Mercantile and Personality (`calculateTradePrice`'s skills).
+fn world_skills(world: &mut NetWorld) -> dfo_economy::trade_modes::Skills {
+    let Some(p) = world.player_mut() else { return Default::default() };
+    let mercantile = p.skills.iter().find(|s| s.name == "Mercantile").map_or(0.0, |s| s.value as f64);
+    dfo_economy::trade_modes::Skills { mercantile, personality: p.stats[5].0 as f64 }
+}
+
+/// The counter's quality where the room's own is not on the client (shopStock.js's average shop).
+const SHOP_QUALITY: f64 = 10.0;
+
+/// The basket's sale price (shopStock.js tradeCost "Sell", then calculateTradePrice selling, online).
+fn sale_price(save: &Value, staged: &[dfo_intent::Item], skills: dfo_economy::trade_modes::Skills) -> i64 {
+    use dfo_economy::trade_modes::{calculate_trade_price, CostOptions, Counter as Shop};
+    let items: Vec<dfo_items::Item> =
+        save_items(save, staged).into_iter().filter_map(|(_, v)| dfo_items::Item::from_value(v)).collect();
+    if items.is_empty() {
+        return 0;
+    }
+    let shop = Shop { rules: crate::itemart::rules(), online: true, condition_prices: false, wagon_wear_prices: false };
+    let o = CostOptions {
+        quality: SHOP_QUALITY,
+        price_adjustment: None,
+        holiday: 0.0,
+        guild: None,
+        reduced_repair_cost: None,
+        reduced_identify_cost: None,
+        using_identify_spell: false,
+        is_being_repaired: None,
+    };
+    let cost = shop.trade_cost("Sell", &items, &o).cost;
+    calculate_trade_price(cost, SHOP_QUALITY, skills, true, true) as i64
+}
+
+/// The save's records of the staged pieces, with their places in `items`.
+fn save_items<'a>(save: &'a Value, staged: &[dfo_intent::Item]) -> Vec<(usize, &'a Value)> {
+    let all = save["items"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+    let id_of = |i: usize, v: &Value| v.get("id").and_then(Value::as_f64).map_or(i as u64, |n| n as u64);
+    all.iter().enumerate().filter(|(i, v)| staged.iter().any(|s| s.id == id_of(*i, v))).collect()
+}
+
+/// A sale confirmed: the staged pieces leave the save and the price joins its purse. Whether `i` was that.
+fn sell(world: &mut NetWorld, i: &Intent, save: Option<&mut Value>) -> bool {
+    let Intent::Trade(TradeAsk::Confirm) = i else { return false };
+    let Some(save) = save else { return false };
+    let Some(p) = world.player_mut() else { return false };
+    let Some(t) = p.trade.as_mut().filter(|t| t.mode == TradeKind::Sell && !t.remote.is_empty()) else { return false };
+    let gone: Vec<usize> = save_items(save, &t.remote).into_iter().map(|(n, _)| n).collect();
+    let price = t.cost.max(0);
+    if let Some(items) = save["items"].as_array_mut() {
+        for n in gone.into_iter().rev() {
+            items.remove(n);
+        }
+    }
+    let gold = save["goldPieces"].as_f64().unwrap_or(0.0) + price as f64;
+    save["goldPieces"] = serde_json::json!(gold);
+    (t.remote, t.cost) = (Vec::new(), 0);
+    p.gold = gold as i64;
+    true
 }
 
 #[cfg(test)]
@@ -203,5 +282,27 @@ mod tests {
         c.leave(&mut w);
         let p = w.player().unwrap();
         assert!(p.shop.is_none() && p.trade.is_none() && p.talk.is_none() && p.door.is_none());
+    }
+
+    #[test]
+    fn a_sale_confirmed_pays_on_the_save_and_takes_the_piece() {
+        let mut w = world();
+        let mut c = Counter::default();
+        let mut save = serde_json::json!({"goldPieces": 100, "items": [
+            {"id": 7, "itemGroup": "Weapons", "templateIndex": 113, "value": 200, "currentCondition": 100, "maxCondition": 100},
+            {"id": 8, "itemGroup": "Weapons", "templateIndex": 113}
+        ]});
+        c.met(&mut w, met(NpcRoute::Merchant { service: "sell" }));
+        c.answer_on(
+            &mut w,
+            &[Intent::Shop(ShopAsk::Service), Intent::Trade(TradeAsk::Pick { item: 7, remote: false })],
+            Some(&mut save),
+        );
+        let cost = w.player().unwrap().trade.as_ref().unwrap().cost;
+        assert!(cost > 0, "the basket is priced");
+        assert!(c.answer_on(&mut w, &[Intent::Trade(TradeAsk::Confirm)], Some(&mut save)).is_empty());
+        assert_eq!(save["goldPieces"].as_f64(), Some(100.0 + cost as f64));
+        assert_eq!(save["items"].as_array().unwrap().len(), 1);
+        assert_eq!(w.player().unwrap().gold, 100 + cost);
     }
 }
