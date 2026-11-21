@@ -888,7 +888,8 @@ mod tests {
         w.signed_in = true;
         w.tick_sky(10_000.0);
         w.heard_relay(&relay::Event::Feature { on: "onStaffMessage", args: vec![json!("m1")] });
-        let asks = w.take_account_asks();
+        // the seats list is also asked on a signed-in tick; this test reads only the staff ask
+        let asks: Vec<_> = w.take_account_asks().into_iter().filter(|a| a.path != "/v1/seats/list").collect();
         assert!(matches!(asks.as_slice(), [a] if a.path == "/v1/safety/staff-messages"), "asked with no press");
         let answer = json!({"ok": true, "data": {"messages": [{"id": "m1", "from": "Asynian", "text": "Hi"}]}});
         assert!(w.heard_account(&asks[0], &answer));
