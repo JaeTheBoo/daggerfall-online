@@ -975,10 +975,20 @@ impl Client {
 
     /// The window hosts' frame: their lines to the HUD, their requests to the world, their windows opened.
     fn windows_step(&mut self, wall_ms: f64, covered: bool, intents: &[dfo_intent::Intent]) {
-        let rows = crate::hosts::windows::feed::NoRows;
+        // pworld: online, the town on the player's pixel and the world's word that the character stands
+        let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().map(|o| o.window_rows());
+        let rows: &dyn crate::hosts::windows::feed::WindowRows = match &online {
+            Some(r) => r,
+            None => &crate::hosts::windows::feed::NoRows,
+        };
         let (view, player) = (self.source.view(), self.source.player());
         let f = crate::hosts::windows::WinFrame { now_ms: self.clock_ms, wall_ms, view, player, covered };
-        let out = self.windows.step(&f, &rows, intents).clone();
+        let mut out = self.windows.step(&f, rows, intents).clone();
+        // pworld: the town panel under the compass, and its presses this frame
+        self.panels.feed.town_panel = self.windows.town_panel.view.clone();
+        for p in std::mem::take(&mut self.panels.layers.town_presses) {
+            out.opens.extend(self.windows.town_panel.press(p).opens);
+        }
         if let Some(h) = &mut self.hud {
             out.says.iter().for_each(|t| h.text.say(t));
         }

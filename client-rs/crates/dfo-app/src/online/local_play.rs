@@ -412,9 +412,24 @@ fn local_play() {
     let said = json!({"pixel": here, "node": cast.map(|n| n.key), "asked": asked, "reply": reply});
     all &= r.step("fish", ok, said);
 
+    all &= pworld(&mut r);
+
     let report = Path::new(&run_file).with_file_name("local-play.json");
     write_report(&report, &r);
     assert!(all, "a step failed: {}", report.display());
+}
+
+/// The world and town rows (parity-world): each answers a step.
+fn pworld(r: &mut Run) -> bool {
+    let mut all = true;
+    // the town panel under the compass names the save's town (MAPS's row on the player's pixel)
+    let shown = r.until(5, |r| r.c.panels.feed.town_panel.is_some());
+    let town = r.c.panels.feed.town_panel.clone();
+    let shot = r.shot("town_panel");
+    let here = r.online().window_rows().town.map(|t| (t.name, t.px, t.py));
+    let ok = shown && town.as_ref().zip(here.as_ref()).is_some_and(|(t, h)| !t.name.is_empty() && t.name == h.0);
+    all &= r.step("town_panel", ok, json!({"town": format!("{town:?}"), "maps_row": here, "shot": shot}));
+    all
 }
 
 /// The book's spell `index` readied and cast by the attack press: whether a `cast` frame went up within ten seconds,

@@ -134,6 +134,8 @@ pub struct Feed {
     pub town: S<dyn TownState>,
     /// The town the player stands in (the app sets it from the place it loaded).
     pub town_map: Option<crate::places::TownMap>,
+    /// The town panel under the compass (townPanelHost.js), None outside a settlement.
+    pub town_panel: Option<dfo_ui_hud::town_panel::TownView>,
     /// The journal's quests as the map marks them (questLens's views) and the followed quest's id.
     pub quests: Vec<dfo_ui_marks::quest::QuestView>,
     pub tracked_quest: Option<String>,

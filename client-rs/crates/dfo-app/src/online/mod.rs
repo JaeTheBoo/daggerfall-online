@@ -10,6 +10,7 @@ pub mod ground;
 pub mod prof;
 pub mod save;
 pub mod sheet;
+pub mod towns;
 
 #[cfg(test)]
 mod local_play;
@@ -142,6 +143,8 @@ pub struct OnlineWorld {
     region: i64,
     /// The held map's world sheet, read once at the first frame in the world (None inside: no ARENA2).
     sheet: Option<Option<crate::panels::netfeed::SheetRows>>,
+    /// MAPS.BSA's places by pixel, read at the first frame a window host asks.
+    towns: Option<towns::Towns>,
 }
 
 impl OnlineWorld {
@@ -182,6 +185,7 @@ impl OnlineWorld {
             http: reqwest::Client::new(),
             region: -1,
             sheet: None,
+            towns: None,
         }
     }
 
@@ -287,6 +291,16 @@ impl OnlineWorld {
 }
 
 impl OnlineWorld {
+    /// The window hosts' rows this frame: the town on the player's pixel (a building's room keeps its street's).
+    pub fn window_rows(&mut self) -> towns::OnlineRows {
+        let stands = self.driver.place.is_some() && self.motor.is_some();
+        let town = match self.origin.filter(|_| stands && !self.inside) {
+            Some((x, y)) => self.towns.get_or_insert_with(towns::Towns::read).at(x, y).cloned(),
+            None => None,
+        };
+        towns::OnlineRows { town, stands }
+    }
+
     /// Once a client frame, the parts the client owns: the sessions' rows served to its doors, the panes' rows and the
     /// held map into its feed (panels/netfeed.rs), the journal's quests (`journal`, the quest host's entries) on the
     /// player, and the stream's online calls over its hosts (world/stream/online.rs).

@@ -52,6 +52,9 @@ pub struct Layers {
     /// The quads the chat's peek and the party list drew this frame (the movable HUD's `chat` and `party` pieces).
     pub chat_run: std::ops::Range<usize>,
     pub party_run: std::ops::Range<usize>,
+    /// The town panel and its presses since the host last read them.
+    pub town: dfo_ui_hud::town_panel::TownPanel,
+    pub town_presses: Vec<dfo_ui_hud::town_panel::TownPress>,
 }
 
 impl Layers {
@@ -140,6 +143,9 @@ impl Layers {
             }
         }
         self.prof.draw(q, w, h, s, font);
+        if let Some(v) = &f.town_panel {
+            self.town.draw(q, font, v, (w, h), (w / 2.0, 52.0));
+        }
         if let Some(a) = &f.act {
             draw_reticle(q, a, w / 2.0, h / 2.0, s, h, font, None);
         }
