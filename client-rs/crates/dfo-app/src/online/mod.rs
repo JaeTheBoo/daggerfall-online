@@ -104,6 +104,22 @@ impl<T: WorldSource + 'static> AppSource for T {
     }
 }
 
+/// The account service's address: `over` (the run's `DFO_ACCOUNT`) when it is an https address, or a plain http one
+/// on this machine (a local service under test); else the stored override's or the default (`serviceBase`). Plain
+/// http never reaches another host: a password must not cross a network unencrypted.
+pub fn account_base(over: Option<&str>, stored: Option<&str>) -> String {
+    use reqwest::Url;
+    let loopback = |u: &Url| {
+        let ip = |h: &str| h.trim_matches(['[', ']']).parse::<std::net::IpAddr>().is_ok_and(|ip| ip.is_loopback());
+        u.host_str().is_some_and(|h| h == "localhost" || ip(h))
+    };
+    match over.and_then(|o| Url::parse(o).ok().map(|u| (o, u))) {
+        Some((o, u)) if u.scheme() == "http" && loopback(&u) => o.to_string(),
+        Some((o, _)) => dfo_net::account::service_base(Some(o)),
+        None => dfo_net::account::service_base(stored),
+    }
+}
+
 /// The client's source while online.
 pub struct OnlineWorld {
     pub world: NetWorld,
@@ -124,13 +140,13 @@ pub struct OnlineWorld {
 }
 
 impl OnlineWorld {
-    /// The live build: the account service (`serviceBase` of the stored override), the relay's default address and
-    /// the app's store under its config folder.
+    /// The live build: the account service (`DFO_ACCOUNT`, see [`account_base`], else `serviceBase` of the stored
+    /// override), the relay (`DFO_RELAY`, else its default address) and the app's store under its config folder.
     pub fn live(front: Front) -> std::io::Result<Self> {
         let store = store();
         let stored = store.get(dfo_net::identity::SERVICE_KEY);
         let cfg = Config {
-            base: dfo_net::account::service_base(stored.as_deref()),
+            base: account_base(std::env::var("DFO_ACCOUNT").ok().as_deref(), stored.as_deref()),
             relay: std::env::var("DFO_RELAY")
                 .unwrap_or_else(|_| "wss://daggerfall-online.mackcothran.workers.dev".into()),
             store,
@@ -372,6 +388,20 @@ mod tests {
     use dfo_net::wire_io::SockEvent;
     use front::{Key, Stage};
     use serde_json::{json, Value};
+
+    #[test]
+    fn plain_http_reaches_only_this_machine() {
+        let def = dfo_net::account::service_base(None);
+        assert_eq!(account_base(Some("http://127.0.0.1:8787"), None), "http://127.0.0.1:8787");
+        assert_eq!(account_base(Some("http://localhost:8787"), None), "http://localhost:8787");
+        assert_eq!(account_base(Some("http://[::1]:8787"), None), "http://[::1]:8787");
+        assert_eq!(account_base(Some("http://10.0.0.5:8787"), None), def);
+        assert_eq!(account_base(Some("http://127.0.0.1.example.com"), None), def);
+        assert_eq!(account_base(Some("https://acct.example.com"), None), "https://acct.example.com");
+        assert_eq!(account_base(None, Some("https://kept.example.com")), "https://kept.example.com");
+        assert_eq!(account_base(None, Some("http://127.0.0.1:1")), def);
+        assert_eq!(account_base(None, None), def);
+    }
 
     #[test]
     fn a_cast_is_told_from_a_rooms_origin_in_its_turn_and_in_a_cells_metres() {
