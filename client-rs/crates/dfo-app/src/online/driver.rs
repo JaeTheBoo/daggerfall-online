@@ -2184,7 +2184,24 @@ fn inventory_save_step(
                 if items[at]["equipSlot"].is_number() {
                     return (true, say("Unequip it first."));
                 }
-                let it = items.remove(at);
+                let rules = crate::itemart::rules();
+                let unit = dfo_items::Item::from_value(&items[at]).map_or(0.0, |i| rules.effective_unit_weight_kg(&i));
+                let stack = items[at]["stackCount"].as_i64().filter(|n| *n > 0).unwrap_or(1);
+                let (kg, load) = (wagon_kg(save), wagon_load(save));
+                let fits = dfo_items::inventory::can_hold_amount(stack as f64, unit, kg, load) as i64;
+                let Some(items) = save["items"].as_array_mut() else { return (showing, None) };
+                // WagonCanHoldAmount: nothing fits, refused; a part fits, that part goes
+                if fits <= 0 {
+                    return (true, say(WAGON_FULL));
+                }
+                let it = if fits < stack {
+                    items[at]["stackCount"] = json!(stack - fits);
+                    let mut part = items[at].clone();
+                    part["stackCount"] = json!(fits);
+                    part
+                } else {
+                    items.remove(at)
+                };
                 wagon_list(save).push(it);
             }
         }
@@ -2202,15 +2219,49 @@ fn inventory_save_step(
         "dropGold" => {
             let carried = save["goldPieces"].as_f64().unwrap_or(0.0) as i64;
             // planDropGold: refused outright below 1 or above what the player carries
-            if let Some(n) = arg.filter(|n| *n >= 1 && *n <= carried) {
+            if let Some(asked) = arg.filter(|n| *n >= 1 && *n <= carried) {
+                let gp = dfo_items::inventory::GOLD_PIECE_WEIGHT_KG;
+                let fits = dfo_items::inventory::can_hold_amount(carried as f64, gp, wagon_kg(save), wagon_load(save)) as i64;
+                let n = asked.min(fits);
+                let notice = (asked > fits).then(|| format!("Your wagon could only hold {} gold pieces.", fits.max(0)));
+                if n < 1 {
+                    return (true, notice);
+                }
                 save["goldPieces"] = json!(carried - n);
                 let gold = json!({ "group": "Currency", "templateIndex": 276, "name": "Gold Pieces", "value": 1, "stackCount": n });
                 wagon_list(save).push(gold);
+                return (true, notice);
             }
         }
         _ => {}
     }
     (showing, None)
+}
+
+/// itemTransfer.js CANNOT_HOLD_TEXT.
+const WAGON_FULL: &str = "Your wagon cannot hold any more stuff.";
+
+/// wagonKinds.js wagonKgFor: the best wagon carried (the Small Cart, template 93, of its kind) sets the room.
+fn wagon_kg(save: &Value) -> f64 {
+    let kg = |k: &str| match k {
+        "caravan" => 2000.0,
+        "openWagon" => 1500.0,
+        _ => 750.0,
+    };
+    save["items"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|i| i["templateIndex"].as_i64() == Some(93))
+        .map(|i| kg(i["wagonKind"].as_str().unwrap_or("cart")))
+        .fold(750.0, f64::max)
+}
+
+/// What the wagon holds now (totalWeight of `wagonItems`).
+fn wagon_load(save: &Value) -> f64 {
+    let rules = crate::itemart::rules();
+    let list = save["wagonItems"].as_array().into_iter().flatten();
+    list.filter_map(dfo_items::Item::from_value).map(|i| rules.item_weight(&i)).sum()
 }
 
 /// The save's wagon list (`wagonItems`), made on demand as the JS makes it.
@@ -2246,6 +2297,22 @@ mod tests {
         step("remote", Some(0), true, true, &mut save);
         assert_eq!(save["items"].as_array().unwrap().len(), 2);
         assert_eq!(step("wagon", None, true, true, &mut save), (false, None));
+    }
+
+    #[test]
+    fn the_wagon_takes_what_its_kind_holds_and_no_more() {
+        use super::inventory_save_step as step;
+        let mut save = serde_json::json!({ "goldPieces": 1000, "items": [
+            { "id": 5, "group": "UselessItems2", "templateIndex": 1, "weightInKg": 150.0, "stackCount": 9 },
+            { "id": 6, "group": "UselessItems2", "templateIndex": 2, "weightInKg": 500.0 }
+        ]});
+        step("toWagon", Some(5), true, true, &mut save);
+        assert_eq!(save["wagonItems"][0]["stackCount"], 5, "a cart holds 750 kg: five of nine");
+        assert_eq!(save["items"][0]["stackCount"], 4);
+        assert_eq!(step("toWagon", Some(6), true, true, &mut save).1.as_deref(), Some(super::WAGON_FULL));
+        let said = step("dropGold", Some(1000), true, true, &mut save).1;
+        assert_eq!(said.as_deref(), Some("Your wagon could only hold 0 gold pieces."));
+        assert_eq!(save["goldPieces"], 1000);
     }
 
     use super::tests_support::{Hand, Scripted};
