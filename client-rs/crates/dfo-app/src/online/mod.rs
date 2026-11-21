@@ -5,6 +5,7 @@
 //! screens are the [`front::Front`]. Nothing here decides an outcome: the keys become motor inputs, every act a request.
 
 pub mod driver;
+pub mod ether;
 pub mod front;
 pub mod ground;
 pub mod prof;
@@ -339,6 +340,16 @@ impl OnlineWorld {
             ..Default::default()
         };
         crate::panels::netfeed::fill(feed, &mut self.world, &rows);
+        // psea: the Eltheric chart's word from the save's captain ledger, at the place's pixel (the map keys open it
+        // past the Veil)
+        // shortcut: the world's day is the shared clock at the wall's instant, not through the relay's offset; a day's
+        // edge may read a few seconds off. Read the relay's clock when the sea's hosts take it.
+        let day = (dfo_travel::clock::shared_classic_minutes(driver_wall_s() * 1000.0) / 1440.0).floor();
+        let yaw = f64::from(self.world.view().pose.yaw);
+        feed.chart = self.origin.map(|(x, y)| {
+            let at = (x as f64 + 0.5, y as f64 + 0.5, yaw);
+            Box::new(ether::Chart(ether::chart_word(self.driver.entity.as_ref(), at, day))) as Box<_>
+        });
         // shortcut: each quest shows its latest entry (the lens's look), not every logged message as the JS's
         // getAllQuestLogMessages does; carry the whole log when the quest host keeps it.
         if let Some(p) = self.world.player().filter(|p| p.quests != journal) {
