@@ -4,9 +4,7 @@
 pub mod eg;
 pub mod eg_hud;
 pub mod market;
-// shortcut: the vendor tab's and the Work tab's models wait on their windows (no Rust screen draws the stall or the
-// guild writs yet); they are tested here and called once those screens read a feed.
-#[allow(dead_code)]
+// shortcut: the Work tab's model waits on its window; tested here, called once that screen reads a feed.
 pub mod vendor;
 #[allow(dead_code)]
 pub mod work;

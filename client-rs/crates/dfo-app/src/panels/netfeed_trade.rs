@@ -51,6 +51,18 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     let data = t.market.as_ref().map(|(d, _)| d.clone());
     let region = world.books.social.region.unwrap_or(-1);
     let road = data.as_ref().map(|d| road_lines(d, world.books.social.character.as_deref(), now_s)).unwrap_or_default();
+    // the Vendors tab (vendorTab.js load): the traders' last answer, read by the tab
+    feed.vendors = Some(Box::new(super::vendor_tab::VendorsFeed {
+        answer: t.vendors.clone(),
+        heard: t.vendors_heard,
+        stall: None,
+        region: dfo_assets::maps::REGION_NAMES
+            .get(region.max(0) as usize)
+            .map_or("the region".into(), |n| n.to_string()),
+        now_s,
+        purse: None,
+        waypoint: None,
+    }));
     feed.market = Some(Box::new(LiveMarket { read, total, silver, data, region, now_s, road }));
     // the Broker (src/ui/brokerWindow.js): the purse is the pack's Sigil Stones, spendable and locked
     use dfo_tail::sigil::broker as sb;

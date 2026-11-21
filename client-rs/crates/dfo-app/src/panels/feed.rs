@@ -86,6 +86,7 @@ pub struct Feed {
     pub market: S<dyn MarketState>,
     pub seat: S<dyn SeatState>,
     pub broker: S<dyn BrokerState>,
+    pub vendors: S<super::vendor_tab::VendorsFeed>, // pkg-panels-trade
     pub stable: S<dyn HoldingsState>,
     pub family: S<dyn FamilyState>,
     pub account: S<dyn AccountState>,

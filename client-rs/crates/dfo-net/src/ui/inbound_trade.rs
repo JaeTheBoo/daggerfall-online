@@ -29,6 +29,49 @@ pub struct TradeInbound {
     pub eg_asked_for: Option<String>,
     /// The asks owed the service with no press (the preflight), sent through NetWorld::take_account_asks.
     pub asks: Vec<Ask>,
+    /// The traders' last read answer as the service gave it (`{ ok, data, error }`): the region's board
+    /// (`/v1/market/vendors`) or a stall's stock (`/v1/market/vendor`), src/ui/vendor/vendorTab.js load.
+    pub vendors: Option<Value>,
+    /// How many traders' answers were heard (the tab drops an answer it already read).
+    pub vendors_heard: u64,
+}
+
+/// The traders' reads' paths (vendorHost.js vendorReachable, marketBook.js vendorStock).
+pub const VENDOR_PATHS: [&str; 2] = ["/v1/market/vendors", "/v1/market/vendor"];
+
+/// The Vendors tab's presses (screen `vendors`, dfo-app panels/vendor_tab.rs) on the wire, or None for another screen.
+/// src/scenes/vendorHost.js vendorBoardHost.read (the region's traders) and openHomeVendorWindow's read (a stall).
+pub fn route(
+    screen: &str,
+    verb: &str,
+    a: &super::args::Args,
+    b: &super::social::SocialBooks,
+) -> Option<super::UiRoute> {
+    use super::UiRoute;
+    use crate::account_routes as ar;
+    if screen != "vendors" {
+        return None;
+    }
+    let acct = |r: Result<Ask, crate::account::jsops::Thrown>| r.map_or(UiRoute::Refused, UiRoute::Account);
+    Some(match verb {
+        "Read" => match b.region {
+            Some(r) => acct(ar::account_market_vendors(
+                &serde_json::json!(r),
+                &b.character.clone().map_or(Value::Null, Value::String),
+            )),
+            None => UiRoute::Refused,
+        },
+        "Stock" => match a.at(0) {
+            Some(v) => acct(ar::account_market_vendor(&Value::String(v.to_string()))),
+            None => UiRoute::Refused,
+        },
+        "Pick" | "Search" | "Close" => UiRoute::Window,
+        // shortcut: the buy, the take-back and the put-up go through marketBook with the item mint
+        // (vendorHost.js vendorBuy/vendorTake/vendorPut); upgrade once the market's mint is on the client.
+        "Buy" | "TakeBack" => UiRoute::Local("vendorHost.js vendorBuy/vendorTake: marketBook's buy and cancel"),
+        "Waypoint" => UiRoute::Local("vendorHost.js vendorWaypointOn: the waypoint on the trader's house"),
+        _ => UiRoute::Refused,
+    })
 }
 
 impl TradeInbound {
@@ -45,6 +88,11 @@ impl TradeInbound {
     // src/ui/marketTab.js load: `r.ok` keeps the data, else its words (and Retry)
     pub fn heard_account(&mut self, ask: &Ask, answer: &Value) -> bool {
         if self.heard_eg(ask, answer) {
+            return true;
+        }
+        if VENDOR_PATHS.contains(&ask.path.as_str()) {
+            self.vendors = Some(answer.clone());
+            self.vendors_heard += 1;
             return true;
         }
         if ask.path != MARKET_READ_PATH {
