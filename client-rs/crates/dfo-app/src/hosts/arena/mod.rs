@@ -1,9 +1,9 @@
 //! The arena's scene on this client (src/scenes/arena/arenaBouts.js, scenes/arena/arenaOnline.js goTo): the bout I
 //! joined in the hall's book mirrored from its floor room's words, and its HUD's model.
-// shortcut: the floor's level stands with no exit doors and no crowd; the relay's fighters stand as
-// no puppets.
+// shortcut: the floor's crowd seats stand empty, and a champion's puppet stands at a common foe's size.
 
 pub mod draw;
+pub mod puppets;
 pub mod relay_bout;
 pub mod sound;
 
@@ -106,6 +106,8 @@ pub struct ArenaHost {
     floor_of_bout: Option<String>,
     /// The stands heard.
     pub sound: sound::CrowdSound,
+    /// The relay's AI fighters on the floor.
+    pub puppets: puppets::Puppets,
     last: Option<f64>,
 }
 
@@ -190,10 +192,16 @@ impl ArenaHost {
         }
         let dt = self.last.map_or(0.0, |l| (now - l) / 1000.0);
         self.last = Some(now);
+        let centre = {
+            use dfo_scene::arena::floor as fl;
+            fl::floor_centre(fl::arena_block_json())
+        };
         let Some(b) = self.bout.as_mut() else {
             self.hud = None;
+            self.puppets.frame(None, &[], now, centre, &|_, _| false);
             return out;
         };
+        let mut atk = Vec::new();
         let seed = f64::from(dfo_arena::duel::arena_brain::arena_bout_seed(&b.ask.o));
         let names = |i: i64, mob: i64| Some(bill(seed, i, mob));
         for w in words {
@@ -202,6 +210,7 @@ impl ArenaHost {
             out.struck += h.struck.unwrap_or(0.0);
             out.my_health = h.my_health.or(out.my_health);
             out.cues.extend(h.cues.into_iter().map(|c| (c.s, c.v)));
+            atk.extend(h.atk);
             let said = b.hear(&h.events, now, &mut crate::online::driver::rand01);
             out.cues.extend(said.cues.into_iter().map(|c| (c.s, c.v)));
             out.lines.extend(said.lines);
@@ -212,6 +221,10 @@ impl ArenaHost {
             dfo_arena::arena::crowd::crowd_tick(c, dt);
         }
         self.hud = b.hud(now, None);
+        let female = |i: i64, mob: i64| {
+            dfo_arena::arena::fighters::fighter_identity(seed, i, mob, &mut draw_name).gender == "female"
+        };
+        self.puppets.frame(self.bout.as_ref(), &atk, now, centre, &female);
         out
     }
 }

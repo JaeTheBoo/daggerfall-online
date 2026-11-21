@@ -49,6 +49,8 @@ pub struct Heard {
     pub events: Vec<ArenaEv>,
     /// The stands' sounds.
     pub cues: Vec<Cue>,
+    /// A fighter's blow told (`atk`), for its puppet.
+    pub atk: Option<ArenaOut>,
 }
 
 /// A relay's bout on this screen.
@@ -141,7 +143,8 @@ impl RelayBout {
             ArenaOut::Mv(mv) => {
                 self.walks.insert(mv.i.clone(), mv.clone());
             }
-            ArenaOut::Atk { .. } | ArenaOut::Blow { .. } => {}
+            ArenaOut::Atk { .. } => out.atk = Some(w.clone()),
+            ArenaOut::Blow { .. } => {}
             ArenaOut::Crowd { c, n } => {
                 // my own shout come back: my crowd heard my voice at the press, so only the others are heard now
                 let own = self.own_shout.is_some_and(|(d, at)| d == *c && now - at <= ARENA_CHEER_MS);
@@ -156,6 +159,11 @@ impl RelayBout {
             _ => return None,
         }
         Some(out)
+    }
+
+    /// The relay's clock less this screen's (`C.clock.off ?? 0`).
+    pub fn off(&self) -> f64 {
+        self.clock.unwrap_or(0.0)
     }
 
     /// `cheer(dir)`: my cheer (1) or boo (-1) from the stands; `send` asks the relay. The cues my own crowd hears.

@@ -1598,7 +1598,8 @@ impl Client {
         // pkg-dungeon end
         let mobiles = &self.source.view().mobiles;
         // pkg-worldhosts: the yards' keepers stand among the mobiles
-        let keepers = self.yards.keeper_mobiles();
+        let mut keepers = self.yards.keeper_mobiles();
+        keepers.extend(self.arena.puppets.mobiles(self.clock_ms)); // pkg-dungeon-arena: the relay's fighters
         let joined: Vec<_>;
         let mobiles = if keepers.is_empty() {
             mobiles
@@ -1735,7 +1736,11 @@ impl Client {
         }
         // pkg-worldhosts end
         self.ketch.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
+        // pkg-dungeon-arena: the puppets' telegraphed blows on the sand's ground pass, for this frame only
+        let blows_of_world = self.world.scene.blows.len();
+        self.world.scene.blows.extend(self.arena.puppets.blows().cloned());
         self.world.frame(gpu, layout, &lighting, &self.cam, self.clock_ms, &weather, (width, height), land);
+        self.world.scene.blows.truncate(blows_of_world);
         // pkg-worldhosts: the yards standing and the fissures built near me, drawn on the boats' view list
         let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
         let height_at = |x: f64, z: f64| ground.and_then(|g| g.height_at(x, z));
