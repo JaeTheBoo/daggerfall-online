@@ -76,6 +76,10 @@ impl Scenes3Hosts {
     /// The land hosts' frame: `book` the stream's built pixels, `g` the ground (its rebuild door), `eye` the camera.
     pub fn land(&mut self, g: &mut Ground, book: &mut LandBook, eye: [f32; 3]) -> LandAsked {
         let at = g.pixel_at(eye);
+        // the weather map over the land, once
+        if self.weather.is_none() {
+            self.weather = Some(super::weather::Weather::new(g.climate_reader()));
+        }
         // the roads past the Bay: its build over the continent's lattice
         if self.roads.build.build == 0 {
             let f = g.lands_frame();

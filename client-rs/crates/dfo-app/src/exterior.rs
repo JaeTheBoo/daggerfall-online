@@ -410,6 +410,18 @@ impl Ground {
         Ok(GroundWoods { bay: &woods, continent: &self.continent }.climate(&maps, x, y))
     }
 
+    /// A reader of any world pixel's climate (groundClimateIndex) over this ground's files, for the weather's land;
+    /// None where the files will not read.
+    pub fn climate_reader(&self) -> impl Fn(i32, i32) -> Option<i32> + Clone + 'static {
+        let (woods, maps, continent) = (self.woods.clone(), self.maps.clone(), self.continent.clone());
+        move |x, y| {
+            let w = WoodsFile::new(&woods).ok()?;
+            let [m, c, p] = &*maps;
+            let mf = MapsFile::new(m, c, p).ok()?;
+            Some(GroundWoods { bay: &w, continent: &continent }.climate(&mf, x, y))
+        }
+    }
+
     /// The ground's height, metres, at the middle of the origin's pixel with no town on it.
     pub fn middle_height(&self) -> Result<f64, String> {
         let woods = WoodsFile::new(&self.woods).map_err(|e| e.0)?;

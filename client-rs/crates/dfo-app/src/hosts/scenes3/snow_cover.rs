@@ -43,7 +43,8 @@ impl SnowCoverHost {
         let (ci, cj) = SnowCover::index_of(w.px, w.py);
         self.cover.set_centre(ci, cj);
         if let Some((lattice, cap_ash)) = pack {
-            let t = f.view.minute as f64;
+            // the lattice's event minute (the shared clock), not the minute of the day
+            let t = dfo_travel::clock::shared_classic_minutes(f.wall_ms);
             let r = RADIUS as i64;
             let keys: Vec<(i64, i64)> =
                 (-r..=r).flat_map(|j| (-r..=r).map(move |i| (ci as i64 + i, cj as i64 + j))).collect();

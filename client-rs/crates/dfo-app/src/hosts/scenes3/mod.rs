@@ -30,6 +30,7 @@ pub mod sweeps;
 pub mod tamriel_roads;
 pub mod town_meets;
 pub mod trees;
+pub mod weather;
 pub mod wild_drop;
 pub mod wild_escrow;
 pub mod wild_seize;
@@ -79,6 +80,10 @@ pub struct Scenes3Hosts {
     /// The towns the eye's pixel meets, read at `meets_at`.
     pub meets: Option<Vec<(i32, i32, town_meets::Outline)>>,
     meets_at: Option<(i32, i32)>,
+    /// The weather map over the land and the snow's lattice, made at the first ground.
+    pub weather: Option<weather::Weather>,
+    /// The forecast line last said.
+    forecast_said: String,
 }
 
 impl Scenes3Hosts {
@@ -116,6 +121,23 @@ impl Scenes3Hosts {
             bay_places: Default::default(),
             meets: None,
             meets_at: None,
+            weather: None,
+            forecast_said: String::new(),
+        }
+    }
+
+    /// The overworld forecast (overworldForecastHost.js `line`, which the travel view's sky shows): read off the weather
+    /// map at the eye and said on the HUD when it changes.
+    // shortcut: no journey is handed in (Travel Options' way ahead), so the line is always the place's own.
+    fn forecast_frame(&mut self, f: &HostFrame, out: &mut HostOut) {
+        let (Some(w), Some(g)) = (self.weather.as_ref(), f.loaded.and_then(|l| l.ground.as_ref())) else { return };
+        let field = weather::field_of([f.eye[0], f.eye[2]], g.origin());
+        let minute = dfo_travel::clock::shared_classic_minutes(f.wall_ms);
+        let at = |x: f64, z: f64, m: f64| w.forecast_at(x, z, m);
+        let line = self.forecast.line(f.wall_ms, field, minute, false, &at, None, &|_, _, _| String::new());
+        if f.outside && !line.is_empty() && line != self.forecast_said {
+            out.says.push(line.clone());
+            self.forecast_said = line;
         }
     }
 
@@ -127,9 +149,10 @@ impl Scenes3Hosts {
         self.passes.tick_wind(f.enhanced, f.view.minute as f64, &f.view.weather);
         self.rite.frame(f, online, out);
         self.serpent.frame(f, out);
-        // shortcut: no SnowpackLattice stands in the app (its WeatherMap needs the land and the climate history); hand
-        // it in here when the world streams them.
-        self.snow_cover.tick(f, None);
+        // outhosts: the snow's lattice over the weather map (no peaks' cap and no ash past the Bay's own landforms)
+        let cap_ash = |_: i32, _: i32| (dfo_terrain::snowcap::CAP_NONE, 0.0);
+        self.snow_cover.tick(f, self.weather.as_mut().map(|w| (&mut w.lattice, &cap_ash as snow_cover::CapAsh)));
+        self.forecast_frame(f, out);
         let feet = f.ground_at(f.eye[0], f.eye[2]).map(|y| [f.eye[0], y, f.eye[2]]);
         self.dragon_keep.tick(feet);
         self.witches.frame(f, self.town_map_id, online, out);
