@@ -17,8 +17,8 @@ use std::collections::BTreeMap;
 use dfo_intent::WorldView;
 use dfo_render::Camera;
 use dfo_rulesf::systems::searchables::{search_key, SearchLedger, SEARCH_COOLDOWN_MINUTES};
-use dfo_society::automap::Aabb;
 use dfo_seats::seat_law::{seat_banner_of, seat_hall_of};
+use dfo_society::automap::Aabb;
 use dfo_society::guild_law::guild_may;
 use dfo_society::guild_words::English;
 use dfo_society::party_ping::{ping_place, PingPlace, RayCollider, RayHit};
@@ -215,8 +215,15 @@ impl SocialHosts {
         self.ping_draw = self.ping.draw(&w, now);
         self.season_frame(now, feed, out);
         if feed.book_open {
-            self.book_source =
-                Some(self.season_book.source(feed.book_opening, now, feed.season, feed.acct.as_deref(), feed.acct.is_none(), false, None));
+            self.book_source = Some(self.season_book.source(
+                feed.book_opening,
+                now,
+                feed.season,
+                feed.acct.as_deref(),
+                feed.acct.is_none(),
+                false,
+                None,
+            ));
         } else {
             self.book_source = None;
         }
@@ -436,7 +443,11 @@ mod tests {
         let mut out = Out::default();
         h.grants_tick(0.0, &feed, &mut out);
         assert!(out.intents.iter().any(|i| matches!(i, dfo_intent::Intent::Ui(a) if a.verb == "renew")));
-        h.grants_tick(200_000.0, &SocialFeed { grant_room: Some("c1".into()), ..SocialFeed::default() }, &mut Out::default());
+        h.grants_tick(
+            200_000.0,
+            &SocialFeed { grant_room: Some("c1".into()), ..SocialFeed::default() },
+            &mut Out::default(),
+        );
         assert!(h.grants.is_empty());
     }
 

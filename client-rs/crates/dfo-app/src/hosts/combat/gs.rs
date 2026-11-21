@@ -225,7 +225,11 @@ mod tests {
     #[test]
     fn a_welcome_reaches_the_hosts_and_they_tell_the_game() {
         let mut h = GsHostsHere::new(None, false);
-        let feed = GsFeed { mode: Some(Mode::Dungeon), events: vec![GsEvent::Welcome(json!({ "foes": true }))], ..GsFeed::default() };
+        let feed = GsFeed {
+            mode: Some(Mode::Dungeon),
+            events: vec![GsEvent::Welcome(json!({ "foes": true }))],
+            ..GsFeed::default()
+        };
         h.step(0.0, 0.016, &feed, &mut Out::default());
         assert!(!h.told.events.is_empty(), "the welcome told the game what the server runs");
         assert!(h.feel.is_none(), "the feel waits to be asked");

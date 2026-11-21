@@ -204,7 +204,12 @@ impl SeaHosts {
             let q = fleet_place(&f, now);
             out.mid.push(format!(
                 "A treasure fleet weighs anchor ({}): the {} and her escorts, bound east. It lies to the {}.",
-                ether_ring_name(["shallows", "reaches", "deep", "abyss"].iter().position(|b| *b == f.band).map_or(0.0, |i| i as f64 + 1.0)),
+                ether_ring_name(
+                    ["shallows", "reaches", "deep", "abyss"]
+                        .iter()
+                        .position(|b| *b == f.band)
+                        .map_or(0.0, |i| i as f64 + 1.0)
+                ),
                 f.name,
                 way_to(p, (q.0, q.1))
             ));
@@ -212,7 +217,9 @@ impl SeaHosts {
         let n = here.as_ref().map(|s| s.n);
         if n != self.in_storm {
             if n.is_some() {
-                out.mid.push("You sail into the Aether storm. Lightning seeks the masts, and wrack rides the swell.".into());
+                out.mid.push(
+                    "You sail into the Aether storm. Lightning seeks the masts, and wrack rides the swell.".into(),
+                );
             } else if self.in_storm.is_some() {
                 out.mid.push("You sail out of the Aether storm.".into());
             }
@@ -259,7 +266,11 @@ impl SeaHosts {
         self.wrecks.retain(|w| now / 1000.0 < w.expires || w.busy);
         for w in self.wrecks.iter_mut().filter(|w| !w.busy && now >= w.at) {
             w.busy = true;
-            out.intents.push(ask("account", "sea-wreck", vec![w.rc.clone(), if w.captain { "captain" } else { "killer" }.into()]));
+            out.intents.push(ask(
+                "account",
+                "sea-wreck",
+                vec![w.rc.clone(), if w.captain { "captain" } else { "killer" }.into()],
+            ));
         }
     }
 

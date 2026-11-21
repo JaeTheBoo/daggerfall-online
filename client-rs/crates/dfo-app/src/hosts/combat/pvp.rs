@@ -10,10 +10,10 @@ use dfo_arena::pvp::flag::{FlagCtx, FlagOut, PvpFlagHost};
 use dfo_arena::pvp::hud::{pvp_lock_secs, pvp_rest_lock_text};
 use dfo_arena::pvp::rules::{pvp_rest_text, ActiveEffect, PvpRulesState, PVP_RULES_POLL_MS};
 use dfo_arena::pvp::villain::{
-    hunt_due, is_villain, pvp_guards_come, pvp_guards_gone, villain_hunted, villain_mirror, VillainMirror,
-    HUNT_TICKS, PVP_GUARDS_POLL_MS,
+    hunt_due, is_villain, pvp_guards_come, pvp_guards_gone, villain_hunted, villain_mirror, VillainMirror, HUNT_TICKS,
+    PVP_GUARDS_POLL_MS,
 };
-use dfo_intent::{Intent, Player};
+use dfo_intent::Player;
 use dfo_sheet::skills::SKILL_NAMES_EN;
 use serde_json::Value;
 
@@ -24,7 +24,8 @@ use crate::rate::Rate;
 const FLAG_BEAT_MS: f64 = 1000.0;
 
 /// The attribute names `villainMirror` reads, in the sheet's order (Strength to Luck).
-const STATS: [&str; 8] = ["strength", "intelligence", "willpower", "agility", "endurance", "personality", "speed", "luck"];
+const STATS: [&str; 8] =
+    ["strength", "intelligence", "willpower", "agility", "endurance", "personality", "speed", "luck"];
 
 /// What the PvP hosts read each frame: the online layer's, or the offline sample's.
 #[derive(Clone, Debug, Default)]
@@ -142,8 +143,16 @@ impl PvpHosts {
             _ => None,
         };
         // CLIENT-DECIDES (src/systems/wild/pvpRules.js stripPvpBuffs): the buffs the law ends go as a request.
-        let ended: Vec<String> =
-            feed.effects.iter().zip(&effects).filter(|(a, b)| a.is_some() && b.is_none()).filter_map(|(a, _)| a.as_ref().map(|a| a.kind.clone())).collect();
+        // The law drops the ended entries from the list, so the kept ones are walked as a subsequence.
+        let mut kept = effects.iter().peekable();
+        let mut ended: Vec<String> = Vec::new();
+        for a in &feed.effects {
+            if kept.peek() == Some(&a) {
+                kept.next();
+            } else if let Some(a) = a {
+                ended.push(a.kind.clone());
+            }
+        }
         if !ended.is_empty() {
             out.intents.push(ask("pvp", "dispel", ended));
         }
@@ -225,6 +234,7 @@ pub fn mirror_of(player: Option<&Player>) -> VillainMirror {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use dfo_intent::Intent;
     use serde_json::json;
 
     fn feed() -> PvpFeed {
@@ -250,7 +260,8 @@ mod tests {
         assert!(h.flag.on(), "the referee's word put my flag up");
         assert!(h.hunting());
         assert!(out.mid.iter().any(|l| l.contains("guards come")), "{:?}", out.mid);
-        let sent: Vec<_> = out.intents.iter().filter(|i| matches!(i, Intent::Ui(a) if a.verb == "hunt-guard")).collect();
+        let sent: Vec<_> =
+            out.intents.iter().filter(|i| matches!(i, Intent::Ui(a) if a.verb == "hunt-guard")).collect();
         assert_eq!(sent.len(), 1, "the first hunters go at once");
         f.wref.clear();
         f.settled = false;

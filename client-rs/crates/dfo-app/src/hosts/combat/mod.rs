@@ -60,6 +60,10 @@ pub struct CombatHosts {
     pub fight: fight::FightHosts,
     /// The last frame's asks, kept for the draw and the tests.
     pub out: Out,
+    /// The drawn screen in pixels (the staff tags crowd in pixels), set by the draw; zero until the first draw.
+    pub screen: [f64; 2],
+    /// The offline sample's feed, read again every frame (`--host combat`).
+    pub sample: Option<Feed>,
 }
 
 impl CombatHosts {
@@ -67,18 +71,47 @@ impl CombatHosts {
     /// engine and the swing, src/scenes/hostMagic.js and hostCombat.js) step first as the place's own frame does; the
     /// game server's hosts route what the session heard; then the world's pollers (the PvP flag, its rules and the
     /// hunt), the staff follow and view, the party's ping, and the sea's hosts last, as src/scenes/world.js frames them.
-    pub fn step(&mut self, now_ms: f64, dt: f64, view: &WorldView, player: Option<&Player>, cam: &Camera, intents: &[Intent]) -> &Out {
+    pub fn step(
+        &mut self,
+        now_ms: f64,
+        dt: f64,
+        view: &WorldView,
+        player: Option<&Player>,
+        cam: &Camera,
+        intents: &[Intent],
+    ) -> &Out {
         let mut out = Out::default();
-        let feed = std::mem::take(&mut self.feed);
+        let feed = self.sample.clone().unwrap_or_else(|| std::mem::take(&mut self.feed));
         self.fight.step(now_ms, dt, &feed.fight, player, intents, &mut out);
         self.gs.step(now_ms, dt, &feed.gs, &mut out);
         self.pvp.step(now_ms, &feed.pvp, player, &mut out);
-        let project = |p: [f64; 3]| project(cam, p);
+        let [w, h] = if self.screen[0] > 0.0 { self.screen } else { [1280.0, 720.0] };
+        let project = |p: [f64; 3]| project(cam, p).map(|[x, y]| [x * w, y * h]);
         self.staff.step(now_ms, &feed.staff, &project, &mut out);
         self.social.step(now_ms, &feed.social, view, cam, &mut out);
         self.sea.step(now_ms, &feed.sea, &mut out);
         self.out = out;
         &self.out
+    }
+}
+
+impl CombatHosts {
+    /// `--host combat`: the offline sample. The referee calls me a villain in the open zone's streets, so the watch hunts me.
+    pub fn stage(&mut self, name: &str) {
+        if name != "combat" {
+            return;
+        }
+        let pvp = pvp::PvpFeed {
+            wref: vec![serde_json::json!({ "k": "vil", "n": 9000 })],
+            zone: true,
+            watch: true,
+            settled: true,
+            outdoors: true,
+            alive: true,
+            feet: Some([0.0; 3]),
+            ..pvp::PvpFeed::default()
+        };
+        self.sample = Some(Feed { pvp, ..Feed::default() });
     }
 }
 
@@ -114,5 +147,14 @@ mod tests {
         let mut h = CombatHosts::default();
         let out = h.step(0.0, 0.016, &WorldView::default(), None, &Camera::new(1.0), &[]);
         assert!(out.mid.is_empty(), "{:?}", out.mid);
+    }
+
+    #[test]
+    fn the_sample_villain_is_hunted_by_the_watch() {
+        let mut h = CombatHosts::default();
+        h.stage("combat");
+        let out = h.step(0.0, 0.016, &WorldView::default(), None, &Camera::new(1.0), &[]);
+        assert!(!out.mid.is_empty(), "the watch's line shows");
+        assert!(h.pvp.hunting());
     }
 }

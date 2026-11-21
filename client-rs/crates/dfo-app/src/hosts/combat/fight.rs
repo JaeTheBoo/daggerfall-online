@@ -106,7 +106,15 @@ impl FightHosts {
 
     /// One frame: the frame's intents read in order (a ready, an abort, a recast, the attack click), the hands stepped
     /// by `dt`, the voices, then the ketch's deck.
-    pub fn step(&mut self, now: f64, dt: f64, feed: &FightFeed, player: Option<&Player>, intents: &[Intent], out: &mut Out) {
+    pub fn step(
+        &mut self,
+        now: f64,
+        dt: f64,
+        feed: &FightFeed,
+        player: Option<&Player>,
+        intents: &[Intent],
+        out: &mut Out,
+    ) {
         for i in intents {
             match i {
                 Intent::ReadySpell { spell } => self.ready(*spell, feed, player, out),

@@ -336,7 +336,9 @@ impl StaffHosts {
             self.pilot_end(why, out);
         }
         self.draw.pilot_bar = match (&feed.boss, self.pilot.piloting()) {
-            (Some((name, hp, max, dead)), true) => pilot_bar_model(name, *hp, *max, *dead).map(|(b, line)| (b.title, line)),
+            (Some((name, hp, max, dead)), true) => {
+                pilot_bar_model(name, *hp, *max, *dead).map(|(b, line)| (b.title, line))
+            }
             _ => None,
         };
         self.pilot_bar_up = self.draw.pilot_bar.is_some();
