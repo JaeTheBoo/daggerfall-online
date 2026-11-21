@@ -771,6 +771,13 @@ impl Client {
         if enhanced && outside {
             self.hosts.aurora.ask_trace(self.arena2.as_deref());
         }
+        // pkg-worldhosts-passes: the land's weather map for the aurora's cover
+        // loaded when the aurora needs it (the Enhanced sky outdoors), not only for the forecast or the snow
+        if enhanced && outside && self.hosts.aurora.weather.is_none() {
+            self.hosts.aurora.weather = self.scenes3.land_weather();
+            self.hosts.ambient.weather = self.hosts.aurora.weather;
+        }
+        // pkg-worldhosts-passes end
         let mut host_out = self.hosts.step(&hf);
         // pkg-worldhosts: the bounty's reward notice opens the Payday window when the screen is free
         if !self.panels.is_open() {
@@ -784,6 +791,15 @@ impl Client {
         self.jungle_floor.step(&hf, self.arena2.as_deref(), &mut self.world.floor);
         // pkg-worldhosts-passes
         self.world.hosted.feed(&mut host_out);
+        if !host_out.made.is_empty() {
+            if let Ok(mut e) = self.audio.engine.lock() {
+                if let Some(bank) = e.bank.as_mut() {
+                    for (key, samples, rate) in host_out.made.drain(..) {
+                        bank.register(&key, samples, rate);
+                    }
+                }
+            }
+        }
         // hooks: Morrowind's spell effects' streams for the particles pass (mwMagicFx.js update)
         let cam_view = self.cam.view().map(f64::from);
         self.world.hosted.draws.vfx = self.magic.mw_fx.update(if overlay { 0.0 } else { dt }, &cam_view, eye);

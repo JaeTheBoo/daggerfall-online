@@ -193,7 +193,7 @@ impl Scenes3Hosts {
     }
 
     /// The land's weather map, loaded once (said once when the data will not load).
-    fn land_weather(&mut self) -> Option<snow_feed::LandWeather> {
+    pub fn land_weather(&mut self) -> Option<snow_feed::LandWeather> {
         if self.weather.is_none() {
             let loaded = self.arena2.as_deref().map(snow_feed::LandWeather::load);
             if let Some(Err(e)) = &loaded {

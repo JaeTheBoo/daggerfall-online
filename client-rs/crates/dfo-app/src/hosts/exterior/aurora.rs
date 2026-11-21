@@ -4,10 +4,9 @@
 //! (withAuroraLight, world/frame.rs).
 //!
 //! The land past the Bay is read through `land` ([`AuroraLand`]): the Tamriel trace, once its load (asked by the client
-//! on the first Enhanced outdoor frame) lands; until then Skyrim's sky shows only behind the `?aurora=` door.
-//! shortcut: the cover is the weather word's WEATHER_SKY row un-eased, and the sky draws its own decks (no volumetric
-//! clouds). The sky's minutes are the world's (src/net/skyLaw.js skyClassicMinutes over the shared clock), so a room
-//! sees one night.
+//! on the first Enhanced outdoor frame) lands; until then Skyrim's sky shows only behind the `?aurora=` door. The sky's
+//! minutes are the world's (src/net/skyLaw.js skyClassicMinutes over the shared clock), and the cover is eased
+//! (enhancedSky.js easeWeather). shortcut: the sky draws its own decks (no volumetric clouds).
 
 use dfo_hosts::land::aurora::{AuroraView, Door, Want, HANG_NORTH};
 use dfo_hosts::land::skyrim_aurora::{aurora_dark, weather_cover, AuroraLand, AuroraPlace};
@@ -27,6 +26,20 @@ pub struct AuroraHost {
     trace: Option<std::sync::mpsc::Receiver<Result<TamrielTrace, String>>>,
     trace_asked: bool,
     place: AuroraPlace,
+    /// The eased weather cover and the game minute it was eased at (shared.js weatherRowNow).
+    eased: Option<(f64, f64)>,
+    /// The land's weather map (weatherMap.js), once the client holds it: the word the cover eases toward.
+    pub weather: Option<crate::hosts::scenes3::snow_feed::LandWeather>,
+}
+
+/// enhancedSky.js WEATHER_EASE_MINUTES
+pub const WEATHER_EASE_MINUTES: f64 = 2.8;
+
+/// enhancedSky.js easeWeather, for the one number the aurora reads (the cover).
+pub fn ease_cover(from: Option<f64>, to: f64, dt: f64, span: f64) -> f64 {
+    let Some(from) = from else { return to };
+    let k = if span <= 0.0 { 1.0 } else { 1.0 - (-dt.max(0.0) / span).exp() };
+    from + (to - from) * k
 }
 
 impl AuroraHost {
@@ -65,9 +78,20 @@ impl AuroraHost {
         // skyClassicMinutes at the shared clock's instant (the JS's skyNow)
         let sky_minutes = dfo_events::starfall::night::sky_classic_minutes(f.wall_ms);
         // `use`: the place's want (auroraSky) where the player's map pixel stands under Skyrim's sky
+        // shared.js: weatherRowNow = easeWeather(weatherRowNow, want, easeDt) on game minutes
+        // the word is the weather map's at the player on its lane (weatherSim.js weatherMapOn), else the world's
+        let on_map = f.pref("enhancedEnvironments", true) && f.pref("weatherEvents", true);
+        let mapped = self.weather.filter(|_| on_map).zip(f.where_at(f.eye[0], f.eye[2])).map(|(lw, w)| {
+            let (x, z) = dfo_travel::weather_field::field_of_pixel_local(f64::from(w.px), f64::from(w.py), w.lx, w.lz);
+            lw.word_at(x, z, sky_minutes)
+        });
+        let target = weather_cover(mapped.as_deref().unwrap_or(&f.view.weather));
+        let dt = self.eased.map_or(0.0, |(_, at)| (minute - at).rem_euclid(1440.0));
+        let cover = ease_cover(self.eased.map(|e| e.0), target, dt, WEATHER_EASE_MINUTES);
+        self.eased = Some((cover, minute));
         let mut want = Want { weight: 0.0, hang: HANG_NORTH };
         if let (Some(land), Some(w)) = (self.land.as_deref(), f.where_at(f.eye[0], f.eye[2])) {
-            let cover = weather_cover(&f.view.weather);
+            let cover = self.eased.map_or(0.0, |e| e.0);
             let (weight, hang) = self.place.sky(land, w.px, w.py, sky_minutes, cover, true, true);
             want = Want { weight, hang };
         }
@@ -76,6 +100,20 @@ impl AuroraHost {
         out.aurora = v.draw(if f.outside { 1.0 } else { 0.0 }, true);
         // `light`: the ambient it lends (withAuroraLight adds it to the moon's)
         out.aurora_light = v.light(if v.fixed.is_some() { 1.0 } else { dark });
+    }
+}
+
+#[cfg(test)]
+mod ease_tests {
+    use super::*;
+
+    #[test]
+    fn ease_cover_is_ease_weather() {
+        assert_eq!(ease_cover(None, 0.7, 5.0, WEATHER_EASE_MINUTES), 0.7);
+        let k = 1.0 - (-1.0f64 / 2.8).exp();
+        assert!((ease_cover(Some(0.0), 1.0, 1.0, WEATHER_EASE_MINUTES) - k).abs() < 1e-12);
+        assert_eq!(ease_cover(Some(0.2), 1.0, -3.0, WEATHER_EASE_MINUTES), 0.2);
+        assert_eq!(ease_cover(Some(0.2), 1.0, 1.0, 0.0), 1.0);
     }
 }
 

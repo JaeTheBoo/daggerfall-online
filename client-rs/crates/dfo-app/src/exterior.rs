@@ -910,6 +910,19 @@ impl Ground {
         held.map(|(&k, p)| (k, corner(k, self.town_pixel), &p.samples[..], &p.normals[..], &p.tiles[..], p.archive))
             .collect()
     }
+
+    /// The raw tile byte under scene point (x, z) (world.js groundSampleAt's `tile`), None off the held pixels.
+    pub fn tile_at(&self, x: f64, z: f64) -> Option<u8> {
+        let k = self.pixel_at([x as f32, 0.0, z as f32]);
+        let p = self.pixels.get(&k)?;
+        let [cx, cz] = corner(k, self.town_pixel);
+        let tile = TERRAIN_SIZE / 128.0;
+        let (u, v) = ((x - f64::from(cx)) / tile, (z - f64::from(cz)) / tile);
+        if !(0.0..128.0).contains(&u) || !(0.0..128.0).contains(&v) {
+            return None;
+        }
+        p.tiles.get(v.floor() as usize * 128 + u.floor() as usize).copied()
+    }
     // pkg-worldhosts-passes end
 
     /// Deep Waters' bakes of the pixels held, each with its corner in the scene.
