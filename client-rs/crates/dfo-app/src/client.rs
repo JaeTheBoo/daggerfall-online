@@ -1343,10 +1343,7 @@ impl Client {
         // pkg-worldhosts end
         // pkg-dungeon: each seen peer's dressed look at its feet; a concealed one stands nowhere
         let peers: Vec<(String, serde_json::Value, [f64; 3])> = {
-            let outdoors = matches!(self.source.view().place, Some(Place::Exterior { .. }));
-            let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin()).filter(|_| outdoors);
-            let tagged =
-                self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().map(|o| o.staff_tagged(origin));
+            let tagged = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().map(|o| o.peers_here());
             let dressed = &self.gs.dressed;
             tagged
                 .into_iter()

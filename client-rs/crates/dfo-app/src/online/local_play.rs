@@ -1044,7 +1044,10 @@ fn local_peer_and_tavern() {
                 pose.insert("x".into(), json!(x + 2.0));
                 relay.send_pose(Value::Object(pose), driver_now());
             }
-            r.c.sprites.dolls_shown() > 0
+            // drawn, and drawn beside the player: its feet in this scene's frame
+            let me = r.feet();
+            let near = r.online().peers_here().iter().any(|t| (t.feet[0] - me[0]).hypot(t.feet[2] - me[2]) < 10.0);
+            r.c.sprites.dolls_shown() > 0 && near
         });
     let peers = |w: &OnlineWorld| w.driver.relay.as_ref().map_or(0, |x| x.peers.len());
     let said = json!({"picked": picked, "entered": entered, "dressed": r.c.gs.dressed.len(),
@@ -1053,7 +1056,7 @@ fn local_peer_and_tavern() {
         "note": front.lock().note.clone(), "peer_note": peer_front.lock().note.clone(), "peer_sees": peers(&peer),
         "peer_room": peer.driver.room.clone(), "room": r.online().driver.room.clone(),
         "dolls": r.c.sprites.dolls_shown(),
-        "tagged": r.online().staff_tagged(None).iter().map(|t| json!([t.id, t.feet, t.concealed])).collect::<Vec<_>>(),
+        "tagged": r.online().peers_here().iter().map(|t| json!([t.id, t.feet, t.concealed])).collect::<Vec<_>>(),
         "poses": r.online().driver.relay.as_ref().map(|x| x.peers.values().map(|p| p.pose.clone()).collect::<Vec<_>>())});
     all &= r.step("peer_doll", drawn, said);
 

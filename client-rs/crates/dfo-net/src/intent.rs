@@ -272,6 +272,11 @@ impl NetWorld {
         (self.sky.relay_now(self.wall), self.sky.wind_approach())
     }
 
+    /// The sky's classic minutes at the last [`NetWorld::tick_sky`] (world.js skyMinutes).
+    pub fn sky_minutes(&self) -> f64 {
+        self.sky.minutes_at(self.wall)
+    }
+
     /// The relay's clock at the local wall instant `wall_ms` (`Date.now() + _sharedOffsetMs`).
     pub fn relay_now(&self, wall_ms: f64) -> f64 {
         self.sky.relay_now(wall_ms)
