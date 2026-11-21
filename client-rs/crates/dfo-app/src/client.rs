@@ -624,7 +624,16 @@ impl Client {
         // pkg-dungeon
         let speed = player.map_or(50.0, |p| f64::from(p.stats[6].0));
         let ctx = player.map(crate::hosts::gs::wielder_ctx);
-        if let Some(way) = self.gs.swing_step(dt, pressed, speed, ctx.as_ref()) {
+        let bow = crate::hosts::gs::is_bow(blade.as_ref());
+        // the shot door is the game server's while it runs this dungeon's foes (gsFoesHost.js setShotDoor)
+        let shoots = self.combat.gs.hosts.foes.live() && matches!(view.place, Some(Place::Dungeon { .. }));
+        if let Some(dr) = bow.then(|| self.gs.bow_step(dt, pressed, speed, self.clock_ms)).flatten() {
+            if shoots {
+                let f = |v: [f32; 3]| v.map(f64::from);
+                self.gs.loose(f(self.cam.eye), f(self.cam.forward()), dr, blade.as_ref());
+            }
+        }
+        if let Some(way) = (!bow).then(|| self.gs.swing_step(dt, pressed, speed, ctx.as_ref())).flatten() {
             let (eye, fwd) = (self.cam.eye, self.cam.forward());
             let f = |v: [f32; 3]| v.map(f64::from);
             self.gs.press(self.clock_ms, &self.combat.gs.game.pool, f(eye), f(fwd), Some(way), blade.as_ref());
