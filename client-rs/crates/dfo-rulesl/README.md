@@ -12,6 +12,7 @@ The rules the scene hosts handed back in the hosts3 round. `conformance/dfo-rule
 | `rite_site` | src/scenes/riteHost.js createRiteHost: the heart in the scene (`enter`, `placeHeart`), the faithful's spots (`stand`), the feet `RiteHost::frame` must take; src/scenes/gate/gateLanes.js `nearCurrent`'s Bay fallback | `b_rite` (the real host driven) |
 | `snow_read` | src/scenes/snowCoverHost.js createSnowCover `readNow`: a window point's target and build lines | `c_snow` (readNow's two lines over the exports it calls: it is a closure) |
 | `caravan` | src/scenes/caravanHost.js createCaravanHost `offers` (the door's choices), `nextStop`, `travel`'s contract minute; src/scenes/world.js `travelWith` (the offline journey's clock and set-down) | `d_caravan` (the real host driven); `travel_with` unit tests (a world.js closure) |
+| `lefay` | src/world/lefayMonument.js LEFAY_TEXT, STEWART_TEXT, LEFAY_ROWS, the keys, isLefayTown, isStewartSlice, discCells, lefaySpot, northEntrance, lefaySpotOf (over the built walk grid), STEWART_AT, stewartSpot, monumentSpotOf, carveLefay | `e_lefay` (grids laid by the real CityNavigation) |
 
 ## PORTED ELSEWHERE
 
@@ -29,6 +30,9 @@ The rules the scene hosts handed back in the hosts3 round. `conformance/dfo-rule
 - src/systems/livingWorld/caravanDoor.js (counterOf, keepsCounter, reportAt, yields, escortOffer, escortPay,
   escortNear): `dfo_society::lw_caravan_door`, CLIENT-DECIDES marked there. The door's words and rows:
   `dfo_ui_world::caravan` (`caravan_rows`, CARAVAN_LINES).
+
+- src/world/lefayMonument.js's stone and flowers: the pictures `dfo_scene::lefay`; the boxes, steps and the flowers'
+  rest (tossRest, flowerPlace, tossPoint) `dfo_hosts::land::monument`.
 
 ## CLIENT-DECIDES
 

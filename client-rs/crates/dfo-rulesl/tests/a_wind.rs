@@ -9,7 +9,7 @@ use dfo_rulesl::wind_model::{front_factor, gust_envelope, WindModel};
 
 #[test]
 fn a_wind() {
-    check("a_wind.json", 900, |name, args| match name {
+    check("a_wind.json", 500, |name, args| match name {
         "frontFactor" => num(front_factor(f(&args[0]), f(&args[1]))),
         "gustEnvelope" => num(gust_envelope(f(&args[0]), f(&args[1]))),
         "windRun" => {

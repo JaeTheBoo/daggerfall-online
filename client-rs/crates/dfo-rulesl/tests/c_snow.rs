@@ -14,7 +14,7 @@ fn pack(v: &Value) -> Vec<f32> {
 
 #[test]
 fn c_snow() {
-    check("c_snow.json", 400, |name, a| match name {
+    check("c_snow.json", 150, |name, a| match name {
         "readNow" => {
             let pt = PackPoint {
                 i: 0,

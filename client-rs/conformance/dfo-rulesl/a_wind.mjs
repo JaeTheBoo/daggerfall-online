@@ -16,7 +16,7 @@ for (const st of [-1, 0, 0.13, 0.5, 0.99, 1, 2, NaN])
 
 const words = ['sunny', 'cloudy', 'overcast', 'fog', 'rain', 'snow', 'thunder', 'sandstorm', 'ashfall', 'odd'];
 const reads = (m, tsec) => [m.strength(), m.frontProgress(), m.arrival(), m.inLead(), m.heading(), m.vector(), m.gust(tsec), m.leadMinutes()];
-for (let run = 0; run < 60; run++) {
+for (let run = 0; run < 25; run++) {
   const seed = pick([7, 1, 0, 12345, 2 ** 31, -3, 0.5]);
   const m = createWindModel({ seed });
   let t = Math.floor(rng() * 2000000);

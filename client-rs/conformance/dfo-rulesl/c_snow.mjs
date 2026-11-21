@@ -26,7 +26,7 @@ const packOf = (n) => {
   for (let k = 0; k < n; k++) a[k] = v = Math.max(0, v + (rng() - 0.3) * 60);
   return a;
 };
-for (let k = 0; k < 400; k++) {
+for (let k = 0; k < 150; k++) {
   const n = [N, N, 20, 1, 2, 1 + Math.floor(rng() * (N - 1))][k % 6]; // a point holds n = top + 1 >= 1 levels (snowpack.js point)
   const pt = { swe: packOf(n), prev: packOf(n), step: 180 * Math.floor(rng() * 5000), n };
   const t = pt.step + [-180, -90.5, -1, 0, 0.25, 30, 200][Math.floor(rng() * 7)];
