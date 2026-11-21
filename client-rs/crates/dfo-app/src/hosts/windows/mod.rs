@@ -268,10 +268,24 @@ impl WindowHosts {
         out.take(self.step_events(rows));
         // pkg-winrows-drive
         out.take(self.step_drive(f, rows));
+        // pkg-winrows-rulesp
+        for w in self.mentor.take_words() {
+            if let feed::DriveWord::MentorProfile(next) = w {
+                out.says.extend(mentor::apply_profile(&mut self.drive.mentor, next));
+            }
+        }
+        // pkg-winrows-rulesp
         // pkg-winrows-callers
         out.take(self.lockpick.frame(f.now_ms));
         // pkg-winrows-legacy
         out.take(self.legacy.frame(rows));
+        // pkg-winrows-rulesp: the death's moment, then the law's birth and slow tick
+        out.take(self.legacy.health(f.view.hud.health.0));
+        if rows.legacy_on() {
+            let said = out.says.clone();
+            out.take(self.legacy.law_tick(&said));
+        }
+        // pkg-winrows-rulesp
         for i in intents {
             if let Intent::Ui(a) = i {
                 out.take(self.press(a, f, rows));
@@ -516,6 +530,10 @@ impl WindowHosts {
                     self.drive.far_px = self.boot_start.far.as_ref().and_then(|far| {
                         boot_start::far_pixel(far, places.as_deref(), |i| find(&countries, i), |i| find(&isles, i))
                     });
+                    // pkg-winrows-leftovers: bootStartHost.js `reach`: no pixel past the Bay, the boot's place stands
+                    if self.boot_start.far.is_some() && self.drive.far_px.is_none() {
+                        out.take(self.boot_start.unreached());
+                    }
                 }
                 D::WardenAt { built, origins, size, x, z } => {
                     let at = |px, py| origins.iter().find(|(k, _)| *k == (px, py)).map_or([0.0; 3], |(_, o)| *o);
@@ -576,6 +594,18 @@ impl WindowHosts {
             // shortcut: whether the deed is the record's (`lent`) is the hold's caller's; the answer is read as a
             // plain hold until the realm's rows say so.
             (order_house::SCREEN, "hold") => order_house::OrderHouseHold::held(&a.reply, false).into_iter().collect(),
+            // pkg-winrows-rulesp
+            (town_econ::SCREEN, v @ ("econ" | "witness" | "watch")) => {
+                let r = (!a.reply.is_null()).then_some(&a.reply);
+                self.town_econ.book_answered(v, r);
+                Vec::new()
+            }
+            // shortcut: the sweep's clock reads the last frame's wall time; upgrade when answers carry their frame.
+            (vendor::SCREEN, "sweep") => {
+                self.vendor.sweep_answered(&data, self.drive.wall_ms);
+                Vec::new()
+            }
+            // pkg-winrows-rulesp
             _ => Vec::new(),
         };
         WinOut { says, ..Default::default() }
@@ -829,6 +859,12 @@ mod tests {
         assert!(out.intents.iter().any(|i| matches!(i, Intent::Ui(a) if a.verb == "claimHouse")));
         assert!(out.intents.iter().any(|i| matches!(i, Intent::Ui(a) if a.verb == "begin")));
         assert!(out.says.iter().any(|s| s.starts_with("Mentoring")), "{:?}", out.says);
+        // pkg-winrows-leftovers: a far start with no pixel says it and lets the start go
+        h.boot_start.far = Some(boot_start::FarStart { id: Some(99), region: "X".into(), loc: "Y".into() });
+        let rows = Drive(vec![D::FarPixel { places: None, countries: Vec::new(), isles: Vec::new() }]);
+        let unr = press(&mut h, &rows, "none", "none", &[]);
+        assert!(h.boot_start.far.is_none());
+        assert!(unr.says.iter().any(|s| s == starts::NO_SITE_TEXT));
         let off = press(&mut h, &Drive(vec![D::MentorProfile(None)]), "none", "none", &[]);
         assert!(off.says.iter().any(|s| s.starts_with("Mentoring ended")), "{:?}", off.says);
     }
