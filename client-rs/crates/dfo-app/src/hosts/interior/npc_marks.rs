@@ -177,10 +177,20 @@ mod tests {
         let f = dfo_sheet::faction::Faction { id: 500, ..Default::default() };
         fs.dict.insert(500, f);
         fs.sgroup.insert(500, 1);
-        let shop = Some(super::super::context::Building { building_type: 2.0, faction_id: 0.0, quality: 1.0 });
+        let shop = Some(super::super::context::Building {
+            building_type: 2.0,
+            faction_id: 0.0,
+            quality: 1.0,
+            ..Default::default()
+        });
         assert_eq!(route_mark(500, shop, &fs), Some(MarkKind::Merchant));
         assert_eq!(route_mark(501, shop, &fs), None, "no faction row: no mark");
-        let tavern = Some(super::super::context::Building { building_type: 15.0, faction_id: 0.0, quality: 1.0 });
+        let tavern = Some(super::super::context::Building {
+            building_type: 15.0,
+            faction_id: 0.0,
+            quality: 1.0,
+            ..Default::default()
+        });
         assert_eq!(route_mark(500, tavern, &fs), Some(MarkKind::Merchant));
         let p = super::super::doors::RoomPerson {
             pos: [0.0, 0.0, 3.0],

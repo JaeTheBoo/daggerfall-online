@@ -31,6 +31,8 @@ pub mod npc_marks;
 pub mod people;
 pub mod swing;
 
+use crate::hosts::windows;
+use dfo_tail::decor::usage::DecorUse;
 use std::path::{Path, PathBuf};
 
 use dfo_actors::player::doors::{
@@ -220,6 +222,8 @@ pub struct InteriorHosts {
     pools_changed: bool,
     /// The building key of the room shown (the decor list's answer is matched to it).
     room_key: Option<u64>,
+    /// The street door's matrix the room was entered by (the JS's building origin, `buildingOrigin`).
+    room_frame: Option<[f64; 16]>,
 }
 
 /// dfo-scene build.rs town_eye: 46% across and halfway up the town, on the ground, at eye height (grid frame).
@@ -280,10 +284,10 @@ impl InteriorHosts {
     }
 
     /// A placed piece on the ray, in reach and before any wall: activateDecor's answer acted on. True: the press was
-    /// the piece's.
-    // shortcut: a bed, a hearth, a music box, a station and a chest are found but not opened here: the rest window,
-    // the braziers, the music box and the station makers are not stood by this host
-    fn press_decor(&mut self, eye: [f64; 3], dir: [f64; 3]) -> bool {
+    /// the piece's, with the intent it stands in for (a bed rests; a chest, a station, a hearth, the stores and a music
+    /// box ask their windows).
+    // CLIENT-DECIDES: none; the windows and the service open what each piece opens
+    fn press_decor(&mut self, eye: [f64; 3], dir: [f64; 3]) -> Option<Option<Intent>> {
         let cat = crate::panels::decor_catalogue::catalogue();
         let size = |p: &serde_json::Value| {
             let key = p["key"].as_str().unwrap_or_default();
@@ -291,18 +295,31 @@ impl InteriorHosts {
             r.unwrap_or(0.5).clamp(0.25, 2.0)
         };
         let boxes: Vec<Door> = self.placed.iter().map(|(_, p, at)| piece_box(*at, size(p))).collect();
-        let Some((i, t)) = doors::pick(eye, dir, &boxes) else { return false };
+        let (i, t) = doors::pick(eye, dir, &boxes)?;
         if t > doors::DOOR_REACH || self.walls.raycast(eye, dir, t) < t - WALL_SLACK {
-            return false;
+            return None;
         }
         let (id, piece, _) = &self.placed[i];
-        match decor::activate_decor(piece, id, &self.decor_room) {
-            decor::Act::Say(line) => self.says.push(line),
-            v @ decor::Act::Vendor { .. } => self.vendor_words.push(v),
-            decor::Act::None => return false,
-            _ => {}
-        }
-        true
+        let map = self.decor_room.map_id.to_string();
+        Some(match decor::activate_decor(piece, id, &self.decor_room) {
+            decor::Act::Say(line) => {
+                self.says.push(line);
+                None
+            }
+            v @ decor::Act::Vendor { .. } => {
+                self.vendor_words.push(v);
+                None
+            }
+            decor::Act::Use(DecorUse::Bed) => Some(Intent::Rest),
+            decor::Act::Use(DecorUse::Hearth) => Some(windows::ask("decor", "hearth", &[&map, id])),
+            decor::Act::Use(DecorUse::Stores) => Some(windows::ask("decor", "stores", &[&map, id])),
+            decor::Act::Music(id) => Some(windows::ask("decor", "music", &[&map, &id])),
+            decor::Act::Station(word) => Some(windows::ask("decor", "station", &[&map, &word])),
+            decor::Act::Chest { id, own } => {
+                Some(windows::ask("decor", "chest", &[&map, &id, if own { "own" } else { "shared" }]))
+            }
+            decor::Act::None => return None,
+        })
     }
 
     /// The marks' pools as the quest machine stands now.
@@ -350,6 +367,7 @@ impl InteriorHosts {
                     _ => Err("not a room".into()),
                 });
                 self.decor_room = std::mem::take(&mut self.next_room);
+                self.room_frame = Some(frame);
                 // the room's placed pieces, asked of the service where it is an online home
                 if let (Some(_), Some(key)) = (self.decor_room.home.as_ref(), self.next_key.take()) {
                     self.homes.list_decor(self.decor_room.map_id, key);
@@ -444,8 +462,11 @@ impl InteriorHosts {
         let (eye, dir) = (eye.map(f64::from), dir.map(f64::from));
         let ways = self.doors_here();
         let list: Vec<Door> = ways.iter().map(|w| w.door).collect();
-        if !is_bash && self.press_decor(eye, dir) {
-            intents.remove(at);
+        if let Some(act) = (!is_bash).then(|| self.press_decor(eye, dir)).flatten() {
+            match act {
+                Some(it) => intents[at] = it,
+                None => _ = intents.remove(at),
+            }
             return intents;
         }
         if !is_bash {
@@ -501,6 +522,12 @@ impl InteriorHosts {
                 match rung {
                     homes::Rung::Ladder { open } => home_open = open,
                     homes::Rung::Locked(line) => self.says.push(line),
+                    homes::Rung::Rent => {
+                        if let Some(it) = self.homes.rent_intent() {
+                            intents[at] = it;
+                            return intents;
+                        }
+                    }
                     homes::Rung::Menu(b) => {
                         let key = home_key(&ways[i]);
                         let entry = self.homes.home_at(ways[i].map_id, key).map(|h| h["entry"].to_string());
@@ -846,6 +873,8 @@ impl InteriorHosts {
             now_ms: self.world.now_ms,
             // host.partyNames: the party's handles, as the hub tells its members
             party: self.instance.feed.members.iter().filter_map(|m| m["name"].as_str().map(str::to_string)).collect(),
+            ground: b.ground,
+            town_blocks: b.town_blocks,
         };
         match homes::door_rung(&mut self.homes, &ask) {
             homes::Rung::Ladder { open: false } => None,
@@ -853,18 +882,34 @@ impl InteriorHosts {
         }
     }
 
-    /// A pick on the owner's menu or the entry box: go in (homeOnward), who may enter, or an entry chosen.
+    /// A pick on the owner's menu, the offer, the sale, the vote or the entry box: go in (homeOnward), a box next,
+    /// an ask of the service, or a window's intent.
     fn home_pick(&mut self, intents: &mut Vec<Intent>, source: Option<&Place>, eye: [f32; 3]) {
-        let Some(k) = intents
-            .iter()
-            .position(|it| matches!(it, Intent::Ui(a) if a.screen == homes::MENU || a.screen == homes::ENTRY))
+        const SCREENS: [&str; 5] = [homes::MENU, homes::ENTRY, homes::OFFER, homes::SALE, homes::VOTE];
+        let Some(k) = intents.iter().position(|it| matches!(it, Intent::Ui(a) if SCREENS.contains(&a.screen.as_str())))
         else {
             return;
         };
         let Intent::Ui(a) = intents.remove(k) else { return };
         let Some((i, map_id, key, entry)) = self.home_menu.clone() else { return };
-        match (a.screen.as_str(), a.verb.as_str()) {
-            (homes::MENU, "KeyG") => {
+        if a.screen == homes::ENTRY {
+            self.home_menu = None;
+            let n = a.verb.strip_prefix("Digit").and_then(|n| n.parse::<usize>().ok());
+            if let Some((e, _)) = n.and_then(|n| homes::HOME_ENTRIES.get(n.wrapping_sub(1))) {
+                if *e != entry {
+                    self.homes.set_entry(map_id, key, e);
+                }
+            }
+            return;
+        }
+        let region = match source.or(self.shown.as_ref()) {
+            Some(Place::Exterior { region, .. }) => {
+                dfo_assets::maps::REGION_NAMES.iter().position(|r| r == region).map_or(0, |r| r as i64)
+            }
+            _ => 0,
+        };
+        match self.homes.pick(&a.screen, &a.verb, region) {
+            homes::Pick::GoIn => {
                 self.home_menu = None;
                 let ways = self.doors_here();
                 if let Some(how) = ways.get(i).and_then(|_| self.way_through(&ways, i, eye.map(f64::from))) {
@@ -872,17 +917,12 @@ impl InteriorHosts {
                     self.pending = Some(Step { to, from: source.cloned(), how });
                 }
             }
-            (homes::MENU, "KeyW") => self.home_box = Some(homes::entry_box(&entry)),
-            (homes::ENTRY, d) => {
+            homes::Pick::Box(b) => self.home_box = Some(b),
+            homes::Pick::Intent(it) => {
                 self.home_menu = None;
-                let n = d.strip_prefix("Digit").and_then(|n| n.parse::<usize>().ok());
-                if let Some((e, _)) = n.and_then(|n| homes::HOME_ENTRIES.get(n.wrapping_sub(1))) {
-                    if *e != entry {
-                        self.homes.set_entry(map_id, key, e);
-                    }
-                }
+                intents.push(it);
             }
-            _ => self.home_menu = None,
+            homes::Pick::Asked | homes::Pick::None => self.home_menu = None,
         }
     }
 
@@ -1079,7 +1119,8 @@ impl InteriorHosts {
                     .into_iter()
                     .filter_map(|p| {
                         let a = p["pos"].as_array()?;
-                        let at = [a.first()?.as_f64()?, a.get(1)?.as_f64()?, a.get(2)?.as_f64()?];
+                        let pos = [a.first()?.as_f64()?, a.get(1)?.as_f64()?, a.get(2)?.as_f64()?];
+                        let at = piece_local(self.room_frame.as_ref(), pos);
                         Some((p["id"].as_str()?.to_string(), p, at))
                     })
                     .collect();
@@ -1111,6 +1152,14 @@ fn layout_stamp(map_id: u32) -> String {
 }
 
 /// The front door's lock key (`front:<town>:<building key>`).
+/// decorRoom.js: a piece stands at the building's origin (the street door's translation) plus `pos`, in the world
+/// frame; the room here is laid in its own frame, the door's matrix away from the world's, so `pos` is turned back
+/// by the door's rotation.
+fn piece_local(frame: Option<&[f64; 16]>, pos: [f64; 3]) -> [f64; 3] {
+    let Some(m) = frame else { return pos };
+    [0, 1, 2].map(|c| (0..3).map(|r| m[c * 4 + r] * pos[r]).sum())
+}
+
 /// A placed piece's press box: a cube of `size` metres standing on `at`.
 fn piece_box(at: [f64; 3], size: f64) -> Door {
     let mut matrix = [0.0; 16];

@@ -209,7 +209,7 @@ fn a_shut_house_refuses_the_press_and_an_online_swing_does_not_give() {
     let mut h = InteriorHosts::new(None);
     h.arrive(Some(&street), &mut bare(Kind::Exterior));
     // a house (18) at three in the morning: shut
-    let shop = Building { building_type: 18.0, faction_id: 0.0, quality: 10.0 };
+    let shop = Building { building_type: 18.0, faction_id: 0.0, quality: 10.0, ..Default::default() };
     h.doors = Some(vec![WayDoor { building: Some(shop), ..way(DoorType::Building) }]);
     h.world = DoorWorld {
         minute: 180,
@@ -282,7 +282,11 @@ fn a_rooms_action_door_swings_with_its_sound_and_its_people_stand() {
     h.piles.0.push((
         "treasure:0".into(),
         [2.0, 0.0, 2.0],
-        context::treasure_source(0, Building { building_type: 15.0, faction_id: 0.0, quality: 1.0 }, None),
+        context::treasure_source(
+            0,
+            Building { building_type: 15.0, faction_id: 0.0, quality: 1.0, ..Default::default() },
+            None,
+        ),
     ));
     assert_eq!(h.still_flats()[1], (204, 0, [2.0, 0.0, 2.0]), "a pile wears the clothing archive's first record");
     assert_eq!(out.room_people, vec![person]);
@@ -313,7 +317,7 @@ fn a_served_bash_asks_the_seat_and_its_answer_opens_the_door() {
     let street = street();
     let mut h = InteriorHosts::new(None);
     h.arrive(Some(&street), &mut bare(Kind::Exterior));
-    let house = Building { building_type: 18.0, faction_id: 0.0, quality: 10.0 };
+    let house = Building { building_type: 18.0, faction_id: 0.0, quality: 10.0, ..Default::default() };
     h.doors = Some(vec![WayDoor { building: Some(house), ..way(DoorType::Building) }]);
     h.world = DoorWorld {
         minute: 180,
