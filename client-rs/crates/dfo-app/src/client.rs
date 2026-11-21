@@ -896,8 +896,9 @@ impl Client {
             self.seat_lent = self.combat.gs.session.is_some();
         }
         // gsout: the PvP hosts' online rows: my relay id, the referee's words, my feet, facing and life, the place
-        // shortcut: the open zone (`wildHere`: Cyrodiil's mask under my feet), the street's watch, the motor and my
-        // effects are not read online yet, so the flag holds the referee's words but stands outside the zone.
+        // shortcut: the zone is the region I last stood in outdoors being Cyrodiil (70), not the mask's rings, which
+        // need the Tamriel trace (world.js wildFrame). The street's watch has no client host, and the save entity
+        // is not kept fresh, so the watch and my effects are not read yet.
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
             let (me, wref) = o.pvp_rows();
             let v = dfo_intent::WorldSource::view(&o.world);
@@ -908,6 +909,13 @@ impl Client {
             p.alive = v.hud.health.0 > 0.0;
             p.feet = Some([e[0], e[1] - dfo_scene::build::EYE_HEIGHT, e[2]]);
             p.yaw = v.pose.yaw.into();
+            // pkg-dungeon
+            p.zone = dfo_arena::wild::zone::is_wild_region(
+                o.region_index(),
+                dfo_netrest::laws::province::CYRODIIL_REGION as i64,
+            );
+            p.motor = o.motor_state();
+            // pkg-dungeon end
         }
         // pkg-worldhosts: the social hosts' grant and season rows (src/scenes/grantHost.js session(), seasonHost.js
         // maulProof): my cell's room while its grant law is on, the grants the relay signed, the Colossus proofs heard,

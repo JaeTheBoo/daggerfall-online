@@ -180,6 +180,10 @@ impl OnlineWorld {
     pub fn region_index(&self) -> i64 {
         self.region
     }
+    /// pkg-dungeon: the motor as the PvP rules read it (pvpRulesHost.js tick): grounded, levitating, riding.
+    pub fn motor_state(&self) -> (bool, bool, bool) {
+        self.motor.as_ref().map_or((true, false, false), |m| (m.grounded, m.levitating(), m.riding()))
+    }
     /// The body swims (the net's water, fishHost.js `inWater`).
     pub fn swimming(&self) -> bool {
         self.motor.as_ref().is_some_and(PlayerMotor::swimming)
