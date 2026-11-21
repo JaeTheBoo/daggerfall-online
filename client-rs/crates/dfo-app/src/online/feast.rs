@@ -2,7 +2,7 @@
 //! party dish eaten, its spell goes to each party mate at the table through the ally cast's frame (allyCast.js
 //! `allyCastFrame`, a beneficial spell at the dish's level, laid on by the mate's own client), and the names it went to
 //! are said.
-//! shortcut: no dish is eaten online yet; the dish's use calls `share` once cookItems.js `dishUse` is ported.
+//! A dish used from the pack runs cookItems.js `dishUse` (dfo-rulesac) through [`Door`], whose share is this.
 
 use dfo_net::intent::NetWorld;
 use dfo_net::relay::RelaySession;
@@ -34,9 +34,114 @@ pub fn share(relay: Option<&mut RelaySession>, w: &NetWorld, spell: &Value, now:
     )
 }
 
-/// cookItems.js `dishUse`'s feast line: the names the feast was shared with, said, or nothing.
-pub fn shared_line(names: &[String]) -> Option<String> {
-    dfo_sysa::cook_items::feast_shared_line(names)
+/// effects.js `settingsKeyOf`: an effect's settings joined, a missing one empty as the JS's join.
+fn settings_key_of(e: &Value) -> String {
+    const KEYS: [&str; 11] = [
+        "durationBase",
+        "durationMod",
+        "durationPerLevel",
+        "chanceBase",
+        "chanceMod",
+        "chancePerLevel",
+        "magnitudeBaseLow",
+        "magnitudeBaseHigh",
+        "magnitudeLevelBase",
+        "magnitudeLevelHigh",
+        "magnitudePerLevel",
+    ];
+    let part = |k: &str| match e.get(k) {
+        None | Some(Value::Null) => String::new(),
+        Some(Value::Number(n)) => dfo_travel::js::num_str(n.as_f64().unwrap_or(f64::NAN)),
+        Some(v) => v.as_str().map_or_else(|| v.to_string(), str::to_string),
+    };
+    KEYS.iter().map(|k| part(k)).collect::<Vec<_>>().join(",")
+}
+
+/// cookItems.js `FEAST_FORMS`' entries: whether `stat/settingsKey` is the feast `name`'s own (a plain or a Chef's).
+pub fn feast_entry(name: &str, key: &str) -> bool {
+    use dfo_sysa::cook_items::{DISHES, HAND_CHEF};
+    DISHES.iter().filter(|d| d.party && d.name == name).any(|d| {
+        [None, Some(HAND_CHEF)].into_iter().filter_map(|h| dfo_rulesac::dish_use::dish_spell(d, h)).any(|sp| {
+            let effects = sp.get("effects").and_then(Value::as_array).cloned().unwrap_or_default();
+            effects.iter().zip(d.stats).any(|(e, (stat, _))| format!("{stat}/{}", settings_key_of(e)) == key)
+        })
+    })
+}
+
+/// The dish door online: the pack's dish eaten, its effect laid on the save's `activeEffects`, the feast shared.
+pub struct Door<'a> {
+    pub relay: Option<&'a mut RelaySession>,
+    pub world: &'a NetWorld,
+    pub now: f64,
+}
+
+impl dfo_rulesac::dish_use::DishDoor for Door<'_> {
+    // shortcut: the survival arc is not kept online yet; a dish is eaten as with the arc off.
+    fn survival_on(&self) -> bool {
+        false
+    }
+    fn eat_food(&mut self, _item: &Value, _collection: &mut Vec<Value>) -> Option<Value> {
+        None
+    }
+    fn food_name(&self, item: &Value) -> String {
+        let it: dfo_travel::survival::CarriedItem = serde_json::from_value(item.clone()).unwrap_or_default();
+        dfo_travel::survival::food_name(&it)
+    }
+    /// effects.js `assignModBundle`: a self-cast Spell bundle entry of `kind`, the next bundle id.
+    // shortcut: pushActive's sinks and rolls are not run; a dish's kinds (a Fortify, the stamina) roll nothing.
+    fn bundle(&self, effects: &mut Vec<Value>, name: &str, kind: &str, rounds: f64) -> Value {
+        let id = effects.iter().filter_map(|a| a.get("bundleId").and_then(Value::as_f64)).fold(0.0, f64::max) + 1.0;
+        let e = json!({ "kind": kind, "roundsRemaining": rounds, "bundleId": id, "bundleName": name,
+            "bundleType": "Spell", "bundleIcon": 0, "bundleSelfCast": true });
+        effects.push(e.clone());
+        e
+    }
+    fn feast_entry(&self, name: &str, key: &str) -> bool {
+        feast_entry(name, key)
+    }
+    fn share(&mut self, spell: &Value, _name: &str) -> Option<Vec<String>> {
+        let relay = self.relay.as_deref_mut()?;
+        Some(share(Some(relay), self.world, spell, self.now))
+    }
+}
+
+/// A dish used from the pack online (`registerItemUseHandler` for each dish's template): eaten, its line said; any
+/// other use handed on.
+pub fn take(
+    d: &mut super::driver::Driver,
+    w: &NetWorld,
+    intents: Vec<dfo_intent::Intent>,
+    now: f64,
+) -> Vec<dfo_intent::Intent> {
+    let mut rest = Vec::new();
+    for i in intents {
+        let dfo_intent::Intent::UseItem { item } = i else {
+            rest.push(i);
+            continue;
+        };
+        let Some(save) = d.entity.as_mut() else {
+            rest.push(i);
+            continue;
+        };
+        let mut items = save["items"].as_array().cloned().unwrap_or_default();
+        let at = items.iter().enumerate().position(|(n, v)| v["id"].as_f64().map_or(n as u64, |x| x as u64) == item);
+        let Some(at) = at.filter(|a| dfo_sysa::cook_items::is_dish(&items[*a])) else {
+            rest.push(i);
+            continue;
+        };
+        let it = items[at].clone();
+        let mut effects = save["activeEffects"].as_array().cloned().unwrap_or_default();
+        let mut door = Door { relay: d.relay.as_mut(), world: w, now };
+        let out = dfo_rulesac::dish_use::dish_use(&mut door, &it, &mut items, Some(at), Some(&mut effects));
+        if let Some(save) = d.entity.as_mut() {
+            save["items"] = Value::Array(items);
+            save["activeEffects"] = Value::Array(effects);
+        }
+        if let Some(t) = out.as_ref().and_then(|o| o["text"].as_str()).filter(|t| !t.is_empty()) {
+            d.said.push(t.to_string());
+        }
+    }
+    rest
 }
 
 #[cfg(test)]
@@ -47,7 +152,10 @@ mod tests {
     fn with_no_relay_the_feast_goes_to_no_one() {
         let w = NetWorld::default();
         assert!(share(None, &w, &json!({ "name": "Feast" }), 0.0).is_empty());
-        assert_eq!(shared_line(&[]), None);
-        assert_eq!(shared_line(&["Ada".into(), "Bo".into()]).as_deref(), Some("The feast is shared with Ada and Bo."));
+        let feast = dfo_sysa::cook_items::DISHES.iter().find(|d| d.party).expect("a feast");
+        let sp = dfo_rulesac::dish_use::dish_spell(feast, None).expect("its spell");
+        let key = format!("{}/{}", feast.stats[0].0, settings_key_of(&sp["effects"][0]));
+        assert!(feast_entry(feast.name, &key));
+        assert!(!feast_entry("Not a feast", &key));
     }
 }

@@ -7,8 +7,6 @@
 pub mod counter;
 pub mod driver;
 pub mod ether;
-// No dish is eaten online yet, so the feast door has no caller outside its tests.
-#[allow(dead_code)]
 pub mod feast; // pkg-dungeon-prof
 pub mod front;
 pub mod ground;
@@ -711,6 +709,8 @@ fn driver_wall_s() -> f64 {
 impl WorldSource for OnlineWorld {
     fn tick(&mut self, dt: f64, intents: &[Intent]) {
         let intents = self.crafts.take(&mut self.driver, &mut self.world, intents); // pkg-dungeon-prof
+        let at = self.now();
+        let intents = feast::take(&mut self.driver, &self.world, intents, at); // pkg-dungeon-prof
         let mut intents = self.counter.answer_on(&mut self.world, &intents, self.driver.entity.as_mut());
         // pkg-screens: the Hall of Records' page is the client's own; its Close shuts the door
         let hall = crate::screens::mounted::doors::HALL_OF_RECORDS_DOOR;

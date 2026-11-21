@@ -105,6 +105,7 @@ dfo-magic = { path = "../dfo-magic" }
 dfo-sheet = { path = "../dfo-sheet" }
 dfo-seats = { path = "../dfo-seats" }
 dfo-sysa = { path = "../dfo-sysa" }
+dfo-rulesac = { path = "../dfo-rulesac" }
 # the shipyard's laws (shipSpec, shipBuyPrice, SHIPYARD_TEXT) under the shipmaster's window model
 dfo-tail = { path = "../dfo-tail" }
 # the window hosts' market words (goldText) and the craft writ's goods
