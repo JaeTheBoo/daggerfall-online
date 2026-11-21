@@ -1436,6 +1436,9 @@ impl Client {
             self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().map(|o| &o.world.season_boards),
         );
         // pkg-worldhosts-passes end
+        // ketchClient.js: the voyage of the ship I rode up to, for the deck host (None off her)
+        self.combat.feed.fight.ketch =
+            (self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()).and_then(|o| o.driver.ketch.deck());
         let (view, player) = (self.source.view(), self.source.player());
         self.combat.feed.gs.mode.get_or_insert(match view.place {
             Some(Place::Dungeon { .. }) => dfo_net::gs_hosts::Mode::Dungeon,

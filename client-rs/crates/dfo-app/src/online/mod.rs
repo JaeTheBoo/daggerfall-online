@@ -41,6 +41,7 @@ pub mod wild_book;
 pub mod legacy_feet;
 // pkg-winrows-rulesx: the port towns near the player
 pub mod harbour_rows;
+pub mod ketch;
 // pkg-winrows-timers: the event board's online answers
 pub mod timers_rows;
 

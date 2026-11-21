@@ -17,7 +17,7 @@ use dfo_net::gs::{GsEffect, GsEvent, GsSession, HelloParts, GS_TOKEN_ROOM};
 use dfo_net::gs_hosts::vitals::VitalsHost;
 use dfo_net::identity::{forget_session, keep_session, stored_session, Storage, StoredSignIn};
 use dfo_net::intent::NetWorld;
-use dfo_net::relay::{Effect, Event, RelayConfig, RelaySession, SockId, TOKEN_WAIT_MS};
+use dfo_net::relay::{Effect, Event, RelayConfig, RelaySession, SockId, Status, TOKEN_WAIT_MS};
 use dfo_net::ui::UiRoute;
 use dfo_net::wave::ReconnectWave;
 use dfo_net::wire_io::{SockEvent, Wire};
@@ -263,6 +263,10 @@ pub struct Driver {
     pub entity: Option<Value>,
     /// The sea hosts' wire: the referee's wreck receipts and the account's answers to their asks.
     pub sea: super::sea::SeaWire,
+    /// The Sky-Ketch's link (scenes/ketch/ketchClient.js): the ship ridden up to and its room's words, and the room
+    /// stood in before the ride up (the way back down).
+    pub ketch: super::ketch::KetchClient,
+    ketch_back: Option<String>,
     /// pkg-dungeon: each minted token's identity since the last take, for the aura host (world.js adoptIssued).
     pub issued: Vec<Value>,
 }
@@ -456,6 +460,8 @@ impl Driver {
             gather_pose: Default::default(),
             entity: None,
             sea: Default::default(),
+            ketch: Default::default(),
+            ketch_back: None,
             issued: Vec::new(),
         };
         // a session kept from an earlier run is tried first (storedSession): the list says whether it still holds
@@ -1006,6 +1012,82 @@ impl Driver {
         true
     }
 
+    /// ketchClient.js `board`: up station `theatre`'s anchor-lift to my crew's ship, the relay moved to its room
+    /// (`kt:<voyage>.<owner>`), or the refusal said.
+    // shortcut: the JS stands me on the made level (worldModes.js enterKetch, a dungeon transition); here the place
+    // and the motor stay where I boarded and only the room and the deck host's voyage change. Upgrade once a made
+    // level stands as a Place.
+    fn ketch_board(&mut self, theatre: f64, world: &mut NetWorld, now: f64) {
+        if self.ketch.ship().is_some() {
+            return;
+        }
+        let social = &world.social.picture;
+        let party = social.party.as_ref();
+        let r = self.relay.as_ref();
+        let ask = super::ketch::BoardAsk {
+            open: r.is_some_and(|r| r.status == Status::Open),
+            kt_ok: r.is_some_and(|r| r.ok("kt")),
+            theatres_ok: r.is_some_and(|r| r.ok("ktTheatres")),
+            me: social.acct.as_deref(),
+            alive: dfo_intent::WorldSource::view(world).hud.health.0 > 0.0,
+            leader: party.map(|p| p.leader.as_str()),
+            party: party.map(|p| p.id.as_str()),
+            kept: self.ketch.kept(),
+        };
+        let ship = super::ketch::board_check(theatre, wall_ms(), &ask, crate::hosts::interior::instance::owner_of);
+        let ship = match ship {
+            Ok(s) => s,
+            Err(line) => {
+                self.said.extend(line);
+                return;
+            }
+        };
+        let Some(r) = self.relay.as_mut() else { return };
+        self.said.push(super::ketch::KetchClient::boarding().into());
+        r.join(&ship.room, None, now);
+        world.set_room(Some(ship.room.clone()), Vec::new());
+        self.served.push(("setStoodRoom", json!(ship.room)));
+        self.ketch_back = self.room.replace(ship.room.clone());
+        self.ketch.boarded(ship, wall_ms());
+    }
+
+    /// Down from the ship (ketchClient.js `leave`): back in the room I rode up from, the line said.
+    fn ketch_leave(&mut self, line: String, world: &mut NetWorld, now: f64) {
+        if self.ketch.ship().is_none() {
+            return;
+        }
+        self.ketch.left();
+        self.said.push(line);
+        let (Some(room), Some(r)) = (self.ketch_back.take(), self.relay.as_mut()) else { return };
+        r.join(&room, None, now);
+        world.set_room(Some(room.clone()), Vec::new());
+        self.served.push(("setStoodRoom", json!(room)));
+        self.room = Some(room);
+    }
+
+    /// The room's words this pump (net/online.js onKetch) folded, then the aboard frame's ways out.
+    fn ketch_frame(&mut self, words: Vec<Value>, world: &mut NetWorld, now: f64) {
+        let wall = wall_ms();
+        let (me, party) =
+            (world.social.picture.acct.clone(), world.social.picture.party.as_ref().map(|p| p.id.clone()));
+        let mut said = Vec::new();
+        let mut fell = false;
+        for w in &words {
+            fell |= self.ketch.word(w, wall, me.as_deref(), party.as_deref(), &mut |s| said.push(s));
+        }
+        self.said.extend(said);
+        if fell {
+            let line = self.ketch.lowered();
+            return self.ketch_leave(line, world, now);
+        }
+        let Some(r) = self.relay.as_ref() else { return };
+        let sock =
+            super::ketch::Socket { open: r.status == Status::Open, terminal: r.terminal, error: r.error.as_deref() };
+        if let Some(line) = self.ketch.frame(wall, wall, &sock) {
+            self.ketch_leave(line, world, now);
+        }
+    }
+
     /// pkg-staff feed: a follow token answered for `room` (None: refused), handed to the link waiting on it.
     // shortcut: nothing answers the `staff`/`token` intent yet - the JS asks the Staff Panel (staffHook.js askToken),
     // which mints on a live staff session (server-account/src/staffFollow.js /v1/staff/follow). Wire it when the
@@ -1049,9 +1131,13 @@ impl Driver {
         for p in self.body_peeks.drain(..) {
             r.send_hit(&p, now);
         }
+        let mut ketch_words = Vec::new();
         for e in r.take_events() {
             if let Event::Feature { on: "onWildRef", args } = &e {
                 args.first().into_iter().for_each(|g| self.sea.heard_ref(g));
+            }
+            if let Event::Feature { on: "onKetch", args } = &e {
+                ketch_words.extend(args.first().cloned());
             }
             world.heard_relay(&e);
             // pkg-dungeon: a hit frame with records answers a peek (bodyLootHost.js onHit's `br`)
@@ -1078,6 +1164,7 @@ impl Driver {
                 self.gs = Some(g);
             }
         }
+        self.ketch_frame(ketch_words, world, now);
     }
 
     fn pump_gs(&mut self, world: &mut NetWorld, now: f64) {
@@ -1150,6 +1237,17 @@ impl Driver {
                     Some(r) => r,
                     None => continue,
                 },
+                // ketchSky.js onBoard (the lift's ride up) and the press `kt:down`: the Ketch's ship's room
+                Intent::Ui(ask) if ask.screen == "ketch" && ask.verb == "board" => {
+                    let theatre = ask.args.first().and_then(|a| a.parse().ok()).unwrap_or(0.0);
+                    self.ketch_board(theatre, world, now);
+                    continue;
+                }
+                Intent::Ui(ask) if ask.screen == "ketch" && ask.verb == "down" => {
+                    let line = self.ketch.lowered();
+                    self.ketch_leave(line, world, now);
+                    continue;
+                }
                 Intent::Ui(ask) if self.screen_act(ask) => continue,
                 Intent::Ui(ask) if self.trade_act(ask, world) => continue, // pkg-panels-trade
                 // pkg-worldhosts: a treasure pile's stock, asked of the character home (realmHome.js roll)
