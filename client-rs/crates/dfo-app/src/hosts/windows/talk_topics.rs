@@ -17,6 +17,17 @@ pub fn lay(mut m: Met, legacy: &LegacyHost) -> Met {
     m
 }
 
+// pkg-winrows-towntalk3
+/// `topicRows(res, ctx)` with the resident's real regard (regardClock.js characterRelations) and the deeds on while
+/// the save keeps the regards; None keeps `lay`'s regard 0 and the deeds off.
+pub fn lay_regard(mut m: Met, legacy: &LegacyHost, regard: Option<f64>) -> Met {
+    if let (Some(res), Some(r)) = (&m.resident, regard) {
+        m.topics = legacy.topic_rows(res, r, true).into_iter().map(|r| (r.topic, r.label)).collect();
+    }
+    m
+}
+// pkg-winrows-towntalk3 end
+
 /// A `TalkPick` of one of the talk's legacy rows becomes ("legacy", "Topic", [topic, res, taste, ctx]); the rest pass.
 pub fn route(intents: Vec<Intent>, talk: Option<&Talk>) -> Vec<Intent> {
     route_toned(intents, talk, &dfo_rulestalk::TownTalk::default(), None)
