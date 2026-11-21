@@ -418,8 +418,16 @@ impl OnlineWorld {
 
     /// pkg-dungeon: the peers at their feet in this page's scene, the frame its own pose is told from: the open
     /// air's (and a building's street's) origin, a dungeon's own frame.
+    // hosts3-peers: the draw reads hosts/peers's rows; the local play run reads these
+    #[cfg(test)]
     pub fn peers_here(&self) -> Vec<crate::hosts::combat::staff::Tagged> {
-        self.staff_tagged(self.origin.filter(|_| !self.inside))
+        self.staff_tagged(self.peer_origin())
+    }
+
+    // hosts3-peers
+    /// The origin pixel a peer's pose is put in this page's scene by: the open air's, None in a dungeon's own frame.
+    pub fn peer_origin(&self) -> Option<(i32, i32)> {
+        self.origin.filter(|_| !self.inside)
     }
 
     // pkg-dungeon

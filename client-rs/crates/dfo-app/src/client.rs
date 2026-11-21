@@ -138,6 +138,9 @@ pub struct Client {
     pub ghostfence: crate::hosts::exterior2::ghostfence::GhostfenceHost,
     /// The game server's rows on the display side (hosts/gs), read after the combat list's session routed them.
     pub gs: crate::hosts::gs::GsDisplay,
+    // hosts3-peers
+    /// The other players of my relay room, drawn with the mobiles and named (hosts/peers).
+    pub peers: crate::hosts::peers::Peers,
     /// The magic list's hosts (hosts/magic): a cast's flight and landing, the server's cast door, the auras worn.
     pub magic: crate::hosts::magic::MagicHosts,
     /// The online driver's game server seat is lent to the combat list's hosts for this frame.
@@ -264,6 +267,8 @@ impl Client {
             // hosts3-sd2
             ghostfence: Default::default(),
             gs: Default::default(),
+            // hosts3-peers
+            peers: Default::default(),
             magic: Default::default(),
             seat_lent: false,
             quest: crate::hosts::quest::QuestHost::new(),
@@ -1189,6 +1194,8 @@ impl Client {
             f.grants_signed = std::mem::take(&mut o.world.grants_signed);
             f.maul_proofs = std::mem::take(&mut o.world.maul_proofs);
             f.relay.clone_from(&o.world.relay_v);
+            // hosts3-peers: the players drawn here, which a ping's look can name (world.js pingCrowd's peers)
+            f.peers = self.peers.rows.iter().map(|p| (p.name.clone(), p.feet)).collect();
             let r = o.driver.relay.as_ref();
             let law_on = r.and_then(|r| r.grant_mode.as_deref()).is_some_and(|m| m != "off");
             f.grant_room = r.and_then(|r| r.room.clone()).filter(|_| law_on);
@@ -1494,6 +1501,16 @@ impl Client {
                     self.gs.dress(peers, self.combat.gs.hosts.wear.kits());
                 }
             }
+        }
+        // hosts3-peers: the room's other players where the relay's play-out shows them, dressed by the server's kits
+        {
+            let rows = match self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+                Some(o) => o.driver.relay.as_ref().map_or_else(Vec::new, |r| {
+                    crate::hosts::peers::peer_rows(r.peers.values(), &self.gs.dressed, o.peer_origin())
+                }),
+                None => Vec::new(),
+            };
+            self.peers.set_rows(rows);
         }
         // pkg-dungeon
         let bow = crate::hosts::gs::is_bow(blade.as_ref());
@@ -1826,16 +1843,8 @@ impl Client {
         let still = self.interior.still_flats();
         self.mobiles_drawn |= !still.is_empty();
         // pkg-dungeon: each seen peer's dressed look at its feet; a concealed one stands nowhere
-        let peers: Vec<(String, serde_json::Value, [f64; 3])> = {
-            let tagged = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().map(|o| o.peers_here());
-            let dressed = &self.gs.dressed;
-            tagged
-                .into_iter()
-                .flatten()
-                .filter(|t| !t.concealed)
-                .filter_map(|t| dressed.iter().find(|d| d.0 == t.id).map(|d| (t.id, d.1.clone(), t.feet)))
-                .collect()
-        };
+        // hosts3-peers: the peers host's rows (the relay's play-out), less those it stands as class sprites
+        let peers = self.peers.doll_peers();
         self.mobiles_drawn |= !peers.is_empty();
         // pkg-dungeon end
         let mobiles = &self.source.view().mobiles;
@@ -1860,13 +1869,24 @@ impl Client {
             joined = [mobiles.as_slice(), &court_host].concat();
             &joined
         };
-        if mobiles.is_empty() && !self.mobiles_drawn && !self.world.scene.sections.has_flats() {
+        // hosts3-peers: the sprite peers ride the mobiles' rebuild
+        let peers_here = !self.peers.rows.is_empty();
+        if mobiles.is_empty() && !peers_here && !self.mobiles_drawn && !self.world.scene.sections.has_flats() {
             // Nothing to draw: the clocks owe nothing, so a mobile that comes later starts from its first frame.
             self.sprite_dt = 0.0;
         } else if self.mobiles_rate.due(now, self.mobiles_fresh) {
             let mut up = Vec::new();
             let tells = &self.world.scene.foes;
             let shows = |id: u64| tells.iter().any(|f| f.id == id);
+            // hosts3-peers: the sprite peers as mobiles beside the server's
+            let peer_mobiles = self.peers.mobiles();
+            let all;
+            let mobiles = if peer_mobiles.is_empty() {
+                mobiles.as_slice()
+            } else {
+                all = [mobiles.as_slice(), &peer_mobiles].concat();
+                all.as_slice()
+            };
             let mut drawn = self.sprites.update(mobiles, self.sprite_dt, self.cam.eye, &mut up, &shows);
             // The world's sections' pictures (the siege, the dragon, the fires) ride after the mobiles' batches.
             if let Some(a) = self.arena2.as_deref() {
@@ -2141,6 +2161,13 @@ impl Client {
                     art.ui.draw(gpu, target, width, height, &q, None);
                 }
             }
+        }
+        // hosts3-peers: the names over the peers, on this frame's camera
+        {
+            let (w, h, cam) = (f64::from(width), f64::from(height), &self.cam);
+            let project = |p: [f64; 3]| crate::hosts::combat::project(cam, p);
+            let (eye, fwd) = (cam.eye.map(f64::from), cam.forward().map(f64::from));
+            self.panels.feed.names = self.peers.name_points(eye, fwd, w, h, &project);
         }
         let ctx = Ctx::of(&*self.source);
         // pkg-dungeon: the classic automap (automapDoor.js's classic arm) draws only what the reveal has seen

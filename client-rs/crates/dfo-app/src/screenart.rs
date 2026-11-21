@@ -360,7 +360,7 @@ impl ScreenArt {
             return;
         }
         let read = |name: &str| read_arena2(&self.arena2, name).ok();
-        match crate::doll::compose_player(&read, &self.palette, p) {
+        match crate::doll::compose_player(&read, &self.palette, p, true) {
             Ok(d) => {
                 self.doll = Some(self.ui.upload(gpu, d.image.width, d.image.height, &d.image.rgba));
                 self.doll_layout = Some(d);

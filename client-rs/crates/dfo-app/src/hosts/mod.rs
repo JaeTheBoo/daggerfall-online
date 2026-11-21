@@ -22,6 +22,8 @@ pub mod living;
 pub mod magic;
 // naval
 pub mod naval;
+// hosts3-peers
+pub mod peers;
 pub mod quest;
 // hosts3-scenes
 pub mod scenes3;
