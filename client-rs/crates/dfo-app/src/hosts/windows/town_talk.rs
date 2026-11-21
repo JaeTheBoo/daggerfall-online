@@ -4,6 +4,8 @@
 //! World resident's legacy rows stay the last options and go to the legacy host with the tone's taste and ctx.
 
 use dfo_intent::{Intent, Talk, UiAsk};
+use dfo_rulesd::systems::topic_tree::{question_type as qt, ListItem, INFO_FACTION_IDS};
+use dfo_rulestalk::pipeline::{answer_of, question_of, work_list_item, NpcSession};
 use dfo_rulestalk::{answer_pick, legacy_ctx, question_text, Building, Category, Pick, Reply, TalkText, TownTalk};
 use dfo_society::talk::{reaction_tier_012, ReactionAsk};
 use dfo_society::talk_session::{expand_answer_record, honorific_of, race_display_name, AnswerValues};
@@ -15,6 +17,11 @@ const PER_PAGE: usize = 8;
 /// townTalk.js showGreeting's W row; showAnswer's.
 pub const WHERE_IS: &str = "W - where is...";
 pub const ASK_ANOTHER: &str = "W - ask another";
+/// The talk window's other pages (townTalk.js openTalkWindow: tellMeAboutTopics, askWork, peopleTopics, thingsTopics).
+pub const TELL_ME_ABOUT: &str = "A - tell me about...";
+pub const WORK: &str = "K - any work?";
+pub const PEOPLE: &str = "P - people...";
+pub const THINGS: &str = "H - things...";
 /// townTalk.js pagedList's N row.
 pub const MORE: &str = "N - more";
 /// The way back to the first rows (the JS window's Esc goes; the talk's Goodbye does that here).
@@ -38,6 +45,11 @@ enum Stage {
         cat: usize,
         page: usize,
     },
+    /// A flat tree list (0 Tell me about, 1 People, 2 Things).
+    Topics {
+        list: usize,
+        page: usize,
+    },
 }
 
 /// What the talk reads of the person, the player and the town, filled by the online world each tick.
@@ -57,6 +69,19 @@ pub struct TalkCtx {
     /// The person's own seed (townTalk.js `_talkSeed`).
     pub npc_seed: u32,
     pub npc_name: String,
+    /// The region's name and index, for "Where am I?" and the name bank.
+    pub region_name: String,
+    pub region: i64,
+    /// The people's name bank for `%fn`/`%mn` (getNameBankOfRegion, the province's past the Bay).
+    pub name_bank: i64,
+    /// The person's race key, for `%oth` (oathTextId).
+    pub npc_race: String,
+    /// The Tell me about organizations' captions, in INFO_FACTION_IDS order.
+    pub orgs: Vec<String>,
+    /// TalkManager.WorkAvailable: the town's questor pool.
+    // shortcut: the questor pool is the server's and not on the client, so no work is offered; feed it when the realm
+    // sends the town's questors.
+    pub work_available: bool,
 }
 
 /// The person's seed: a resident's own (livingTown.js `p._talkSeed`), else one off the room's person.
@@ -76,9 +101,30 @@ pub struct HostText<'a> {
     pub rng: &'a mut u64,
     pub values: AnswerValues,
     pub found: Vec<u32>,
+    /// The name draws' DFRandom stream, the bank and the region (talkMacros.js femaleName/maleName).
+    pub names: dfo_items::dfrandom::DfRandom,
+    pub bank: i64,
+    pub region: i64,
+    pub race: String,
 }
 
 impl HostText<'_> {
+    /// townTalk.js `randomPooledText(id, '')`: one line of all the record's lines.
+    fn pooled(&mut self, id: i64) -> String {
+        let lines: Vec<String> = self
+            .rsc
+            .and_then(|t| t.plain_text(id as u32))
+            .unwrap_or_default()
+            .iter()
+            .flat_map(|v| v.lines().map(str::trim).filter(|l| !l.is_empty()).map(String::from).collect::<Vec<_>>())
+            .collect();
+        if lines.is_empty() {
+            return String::new();
+        }
+        let i = ((self.next() * lines.len() as f64) as usize).min(lines.len() - 1);
+        lines[i].clone()
+    }
+
     fn next(&mut self) -> f64 {
         // xorshift64*: the page's Math.random
         let mut x = *self.rng;
@@ -99,11 +145,27 @@ impl TalkText for HostText<'_> {
         let i = ((self.next() * vs.len() as f64) as usize).min(vs.len() - 1);
         vs[i].split_whitespace().collect::<Vec<_>>().join(" ")
     }
-    /// townTalk.js answerText's `expandAnswerRecord(raw, {...})` (talk_session expand_answer_record).
-    // shortcut: no name bank (%fn/%mn read their own text) and no oath (%oth empty); feed the region's name bank and
-    // the race's oath records once the client holds them.
+    /// townTalk.js answerText's `expandAnswerRecord(raw, {...})`: `%oth` drawn only when the record carries it
+    /// (randomPooledText(oathTextId(race))), `%fn`/`%mn` off the bank (MaleName's 3547 seed nudge).
     fn expand(&mut self, raw: &str) -> String {
-        expand_answer_record(raw, &self.values, None, None, None)
+        let mut v = self.values.clone();
+        if raw.contains("%oth") {
+            v.oath = self.pooled(dfo_society::talk_session::oath_text_id(&self.race));
+        }
+        let (bank, region) = (self.bank as f64, self.region as f64);
+        let names = std::cell::RefCell::new(&mut self.names);
+        let draw = |gender: f64| {
+            let mut rng = names.borrow_mut();
+            dfo_netrest::names::region::person_name(&mut rng, bank, gender, None, region, None)
+        };
+        let mut female = || draw(1.0);
+        let mut male = || {
+            names.borrow_mut().bump_seed(3547);
+            let n = draw(0.0);
+            names.borrow_mut().bump_seed(-3547);
+            n
+        };
+        expand_answer_record(raw, &v, Some(&mut female), Some(&mut male), None)
     }
     fn roll(&mut self) -> f64 {
         self.next()
@@ -111,6 +173,18 @@ impl TalkText for HostText<'_> {
     fn discover(&mut self, b: &Building) {
         self.found.push(b.building_key);
     }
+}
+
+/// A [`HostText`] over the person and the town: the name stream seeded off the talk's rolls.
+pub fn host_text<'a>(
+    rsc: Option<&'a dfo_assets::text_rsc::TextRsc<'a>>,
+    rng: &'a mut u64,
+    values: AnswerValues,
+    ctx: &TalkCtx,
+) -> HostText<'a> {
+    let names = dfo_items::dfrandom::DfRandom::new((*rng as u32) | 1);
+    let race = if ctx.npc_race.is_empty() { "Breton".into() } else { ctx.npc_race.clone() };
+    HostText { rsc, rng, values, found: Vec::new(), names, bank: ctx.name_bank, region: ctx.region, race }
 }
 
 /// The talk's own rows and where it stands.
@@ -128,6 +202,28 @@ pub struct TownTalkHost {
     rng: u64,
     /// The buildings a `%hnt` marked on the map, for the discovery book.
     pub discovered: Vec<u32>,
+    /// The person's session (answerPipeline.js npcSession) and the three flat lists' items, knowledge cached.
+    session: NpcSession,
+    lists: [Vec<ListItem>; 3],
+}
+
+/// topicTree.js assembleTopiclistTellMeAbout without quests: "Where am I?" and the organizations.
+// shortcut: "Any news?" is left off: the rumor mill (getNewsOrRumors) is the server's. Lay it when the realm sends
+// the town's rumors.
+fn tell_me_about(ctx: &TalkCtx) -> Vec<ListItem> {
+    let mut out =
+        vec![ListItem { question_type: qt::WHERE_AM_I, caption: Some("Where am I?".into()), ..ListItem::default() }];
+    out.extend(INFO_FACTION_IDS.iter().enumerate().filter_map(|(i, id)| {
+        let caption = ctx.orgs.get(i).filter(|c| !c.is_empty())?.clone();
+        Some(ListItem {
+            question_type: qt::ORGANIZATION_INFO,
+            faction_id: *id,
+            caption: Some(caption),
+            index: i as i32,
+            ..ListItem::default()
+        })
+    }));
+    out
 }
 
 fn page<T>(items: &[T], page: usize) -> (&[T], bool) {
@@ -144,6 +240,7 @@ impl TownTalkHost {
             options.push(first.to_string());
         }
         options.push(tt.tone_label());
+        options.extend([TELL_ME_ABOUT, WORK, PEOPLE, THINGS].map(String::from));
         options.extend(self.legacy.iter().map(|(_, l)| l.clone()));
         t.options = options;
         t.topics = self.legacy.iter().map(|(k, _)| k.clone()).collect();
@@ -158,6 +255,10 @@ impl TownTalkHost {
             Stage::Buildings { cat, page: p } => {
                 let (s, m) = page(&self.cats[*cat].buildings, *p);
                 (s.iter().map(|b| b.name.clone()).collect(), m)
+            }
+            Stage::Topics { list, page: p } => {
+                let (s, m) = page(&self.lists[*list], *p);
+                (s.iter().map(|i| i.caption.clone().unwrap_or_default()).collect(), m)
             }
             _ => return,
         };
@@ -181,6 +282,8 @@ impl TownTalkHost {
         let first = t.options.len().saturating_sub(t.topics.len());
         self.legacy = t.topics.iter().cloned().zip(t.options[first..].iter().cloned()).collect();
         self.cats = dfo_rulestalk::directory_by_category(&ctx.directory);
+        self.session = NpcSession::default();
+        self.lists = [tell_me_about(ctx), Vec::new(), Vec::new()];
         self.stage = Stage::Root { asked: false };
         self.lay_root(tt, t, false);
     }
@@ -260,7 +363,16 @@ impl TownTalkHost {
                     // townTalk.js toneOption: T cycles Polite > Normal > Blunt and re-shows the window
                     tt.cycle_tone();
                     self.lay_root(tt, t, asked);
-                } else if let Some((topic, _)) = self.legacy.get(n - w - 1).cloned() {
+                } else if n == w + 2 {
+                    let mut item = work_list_item();
+                    t.lines = self.ask(tt, ctx, rsc, &mut item);
+                    self.stage = Stage::Root { asked: true };
+                    self.lay_root(tt, t, true);
+                } else if n > w && n < w + 5 {
+                    // Tell me about, People, Things: the tree's flat lists
+                    self.stage = Stage::Topics { list: [0, 0, 0, 1, 2][n - w], page: 0 };
+                    self.lay_list(t);
+                } else if let Some((topic, _)) = self.legacy.get(n - w - 5).cloned() {
                     return Some(self.legacy_press(tt, t, ctx, &topic));
                 }
                 None
@@ -295,6 +407,28 @@ impl TownTalkHost {
                 self.lay_list(t);
                 None
             }
+            Stage::Topics { list, page: p } => {
+                let (rows, more) = page(&self.lists[list], p);
+                match n {
+                    n if n < rows.len() => {
+                        let i = p * PER_PAGE + n;
+                        let mut item = self.lists[list][i].clone();
+                        t.lines = self.ask(tt, ctx, rsc, &mut item);
+                        self.lists[list][i] = item;
+                        self.stage = Stage::Root { asked: true };
+                        self.lay_root(tt, t, true);
+                        return None;
+                    }
+                    n if more && n == rows.len() => self.stage = Stage::Topics { list, page: p + 1 },
+                    _ => {
+                        self.stage = Stage::Root { asked: false };
+                        self.lay_root(tt, t, false);
+                        return None;
+                    }
+                }
+                self.lay_list(t);
+                None
+            }
         }
     }
 
@@ -316,7 +450,7 @@ impl TownTalkHost {
             race: race_display_name(Some(&ctx.race)),
         };
         let mut rng = self.rng;
-        let mut x = HostText { rsc, rng: &mut rng, values, found: Vec::new() };
+        let mut x = host_text(rsc, &mut rng, values, ctx);
         let roll = x.next();
         let tier = self.tier(tt, ctx, roll);
         // getReactionToPlayer for the "friend"/"stranger" name: the regard where it is known, else the tier's sign
@@ -334,12 +468,46 @@ impl TownTalkHost {
         lines
     }
 
+    /// townTalk.js `question(row)` then `answer(row)` for a tree row or Work (`workQuestion`, `askWork`):
+    /// the pipeline's question and answer.
+    fn ask(
+        &mut self,
+        tt: &mut TownTalk,
+        ctx: &TalkCtx,
+        rsc: Option<&dfo_assets::text_rsc::TextRsc>,
+        item: &mut ListItem,
+    ) -> Vec<String> {
+        let values = self.values(ctx, item.caption.as_deref().unwrap_or(""));
+        let mut rng = self.rng;
+        let mut x = host_text(rsc, &mut rng, values, ctx);
+        let roll = x.next();
+        let tier = self.tier(tt, ctx, roll);
+        let reaction = ctx.regard.unwrap_or(f64::from(tier));
+        let q = question_of(tt, &mut x, reaction, &ctx.npc_name, item);
+        let here = (ctx.town_name.as_str(), ctx.region_name.as_str());
+        let a = answer_of(tt, &mut x, item, &mut self.session, tier, ctx.npc_seed, ctx.work_available, here);
+        self.rng = rng;
+        vec![q, a]
+    }
+
+    fn values(&self, ctx: &TalkCtx, key: &str) -> AnswerValues {
+        AnswerValues {
+            player_name: ctx.player_name.clone(),
+            oath: String::new(),
+            city_name: ctx.town_name.clone(),
+            hint: String::new(),
+            key: key.into(),
+            honorific: honorific_of(if ctx.female { "female" } else { "male" }).into(),
+            race: race_display_name(Some(&ctx.race)),
+        }
+    }
+
     /// townTalk.js `answer(row)`'s legacy arm: the host's Topic press with the tone's taste and topicRows' ctx (the
     /// regard and the town where the client has them).
     fn legacy_press(&mut self, tt: &mut TownTalk, t: &Talk, ctx: &TalkCtx, topic: &str) -> Intent {
         let res = t.resident.clone().unwrap_or_default();
         let c = legacy_ctx(ctx.regard.unwrap_or(0.0), ctx.personality, ctx.etiquette, &ctx.town_name);
-        let mut x = HostText { rsc: None, rng: &mut self.rng, values: AnswerValues::default(), found: Vec::new() };
+        let mut x = host_text(None, &mut self.rng, AnswerValues::default(), ctx);
         let r = answer_pick(tt, &mut x, Pick::Legacy(topic), c, ctx.player_pos, ctx.personality, ctx.npc_seed, 1);
         let Reply::Legacy { topic, taste, ctx } = r else { unreachable!("a legacy pick answers Legacy") };
         Intent::Ui(UiAsk {
@@ -379,7 +547,7 @@ mod tests {
         let (mut h, mut tt, mut t) = (TownTalkHost::default(), TownTalk::default(), talk());
         let out = h.step(vec![], &mut tt, Some(&mut t), &ctx(1), None, 7);
         assert!(out.is_empty());
-        assert_eq!(t.options, [WHERE_IS, "T - tone: Normal", "Courtship"]);
+        assert_eq!(t.options, [WHERE_IS, "T - tone: Normal", TELL_ME_ABOUT, WORK, PEOPLE, THINGS, "Courtship"]);
         assert_eq!(t.topics, ["courtship"]);
         h.step(vec![Intent::TalkPick(1)], &mut tt, Some(&mut t), &ctx(1), None, 7);
         assert_eq!((tt.tone, t.options[1].as_str()), (2, "T - tone: Blunt"));
@@ -389,7 +557,7 @@ mod tests {
     fn a_legacy_row_is_the_topic_press_with_the_town() {
         let (mut h, mut tt, mut t) = (TownTalkHost::default(), TownTalk::default(), talk());
         let c = TalkCtx { regard: Some(12.0), ..ctx(1) };
-        let out = h.step(vec![Intent::TalkPick(2)], &mut tt, Some(&mut t), &c, None, 7);
+        let out = h.step(vec![Intent::TalkPick(6)], &mut tt, Some(&mut t), &c, None, 7);
         let [Intent::Ui(a)] = &out[..] else { panic!("{out:?}") };
         assert_eq!((a.verb.as_str(), a.args[0].as_str(), a.args[2].as_str()), ("Topic", "courtship", "0"));
         assert!(a.args[3].contains("\"regard\":12.0") && a.args[3].contains("Daggerfall"), "{}", a.args[3]);
@@ -435,10 +603,34 @@ mod tests {
     }
 
     #[test]
+    fn work_and_tell_me_about_answer_through_the_pipeline() {
+        let (mut h, mut tt, mut t) = (TownTalkHost::default(), TownTalk::default(), talk());
+        let c = TalkCtx { orgs: vec!["The Mages Guild".into()], region_name: "Wayrest".into(), ..ctx(1) };
+        h.step(vec![Intent::TalkPick(3)], &mut tt, Some(&mut t), &c, None, 7);
+        assert_eq!((t.lines.len(), t.options[0].as_str(), tt.questions_asked), (2, ASK_ANOTHER, 1));
+        h.step(vec![Intent::TalkPick(2)], &mut tt, Some(&mut t), &c, None, 7);
+        assert_eq!(t.options, ["1 - Where am I?", "2 - The Mages Guild", BACK]);
+        h.step(vec![Intent::TalkPick(0)], &mut tt, Some(&mut t), &c, None, 7);
+        assert_eq!(t.lines, ["Where am I?", "You are in Daggerfall in Wayrest."]);
+        h.step(vec![Intent::TalkPick(4)], &mut tt, Some(&mut t), &c, None, 7);
+        assert_eq!(t.options, [BACK]);
+    }
+
+    #[test]
+    fn the_names_and_the_oath_are_drawn() {
+        let mut rng = 3;
+        let c = TalkCtx { name_bank: 1, region: 17, ..TalkCtx::default() };
+        let mut x = host_text(None, &mut rng, AnswerValues::default(), &c);
+        let s = x.expand("%fn and %mn");
+        assert!(!s.contains('%') && s.contains(" and "), "{s}");
+        assert_eq!(x.expand("By %oth!"), "By !");
+    }
+
+    #[test]
     fn the_answer_macros_expand() {
         let mut rng = 3;
         let values = AnswerValues { city_name: "Wayrest".into(), ..AnswerValues::default() };
-        let mut x = HostText { rsc: None, rng: &mut rng, values, found: Vec::new() };
+        let mut x = host_text(None, &mut rng, values, &TalkCtx::default());
         assert_eq!(x.expand("In %cn."), "In Wayrest.");
     }
 }

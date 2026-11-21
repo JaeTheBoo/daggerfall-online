@@ -11,3 +11,8 @@ dfo-society = { path = "../dfo-society" }
 # the found places' groups and the shops the port opened (topicTree.js tables)
 dfo-rulesd = { path = "../dfo-rulesd" }
 serde_json = { workspace = true }
+# generateBuildingName: DFRandom and NameHelper's firstName
+dfo-items = { path = "../dfo-items" }
+dfo-tail = { path = "../dfo-tail" }
+# answerPipeline.js tables (organizationInfoRecord, getClassicQuestionIndex)
+dfo-sysa = { path = "../dfo-sysa" }

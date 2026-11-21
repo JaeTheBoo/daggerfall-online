@@ -5,7 +5,9 @@
 //! `TOPIC_CATEGORIES`) from `dfo_society::talk`, and topicTree.js's found and opened groups from
 //! `dfo_rulesd::systems::topic_tree`.
 
+pub mod building_names;
 pub mod legacy;
+pub mod pipeline;
 pub mod tone;
 pub mod topics;
 pub mod where_is;

@@ -7,6 +7,7 @@ use std::path::Path;
 use dfo_assets::blocks::BlocksFile;
 use dfo_assets::maps::MapsFile;
 use dfo_intent::{Intent, Place, WorldSource};
+use dfo_rulestalk::building_names::{generate_building_name, NameOpts};
 use dfo_rulestalk::{Building, TownTalk};
 use dfo_society::talk_buildings as tb;
 use serde_json::Value;
@@ -14,19 +15,63 @@ use serde_json::Value;
 use super::OnlineWorld;
 use crate::hosts::windows::town_talk::{npc_seed, TalkCtx, TownTalkHost};
 
-/// The directory's names: a found building's from the discovery book.
-// shortcut: generateBuildingName (buildingNames.js) is not ported; a building not found yet is named by its group.
-// Name every building once the namer reaches Rust.
-struct GroupNames;
-impl tb::BuildingNamer for GroupNames {
-    fn name(&mut self, _seed: i64, t: i64, _faction: i64) -> Option<String> {
-        let label = dfo_society::talk::TOPIC_CATEGORIES.iter().find(|(k, _)| *k == t).map(|(_, c)| *c);
-        Some(label.unwrap_or("Building").to_string())
+/// The directory's names (townTalk.js nameOpts over buildingNames.js generateBuildingName): the town, the region's
+/// name bank, the province's ruler, the halls' and temples' factions and a capital's palace.
+struct TownNamer<'a> {
+    town: String,
+    bank: usize,
+    ruler: i64,
+    factions: Option<&'a dfo_assets::faction::FactionFile>,
+    palace: Option<String>,
+}
+impl tb::BuildingNamer for TownNamer<'_> {
+    fn name(&mut self, seed: i64, t: i64, faction: i64) -> Option<String> {
+        let f = self.factions;
+        let hall = |id: i64| f.and_then(|f| f.faction(id)).map(|x| x.name.clone());
+        let temple = |id: i64| {
+            let first = f.and_then(|f| f.faction(id)).and_then(|x| x.children.as_ref()?.first().copied());
+            hall(first.unwrap_or(id))
+        };
+        let o = NameOpts {
+            location_name: self.town.clone(),
+            name_bank: self.bank,
+            regent_ruler: self.ruler,
+            faction_id: faction,
+            faction_name: Some(&hall),
+            temple_name: Some(&temple),
+            palace_name: self.palace.clone(),
+        };
+        Some(generate_building_name(seed, t, &o)).filter(|n| !n.is_empty())
     }
 }
 
+/// townTalk.js nameOpts' `palaceName`: TEXT.RSC 475-477 for the three capitals.
+fn palace_of(arena2: &Path, town: &str) -> Option<String> {
+    let id = match town {
+        "Daggerfall" => 475,
+        "Wayrest" => 476,
+        "Sentinel" => 477,
+        _ => return None,
+    };
+    let b = dfo_scene::build::read_arena2(arena2, "TEXT.RSC").ok()?;
+    let t = dfo_assets::text_rsc::TextRsc::load(&b, true).ok()?;
+    let v = t.plain_text(id)?;
+    Some(v.first()?.trim().trim_end_matches('.').to_string())
+}
+
+/// What the town's talk reads past the directory: the region's name and index, its name bank and the organizations.
+#[derive(Clone, Default)]
+pub struct TownFacts {
+    pub region_name: String,
+    pub region: i64,
+    pub bank: i64,
+    pub orgs: Vec<String>,
+    /// The town's discovery book id (discovery.js townBookId).
+    pub book: String,
+}
+
 /// `buildBuildingDirectory(exteriorBuildings, blocks)` for the town at `place`, and its name.
-pub fn directory_here(arena2: &Path, place: &Place, save: &Value) -> Option<(String, Vec<Building>)> {
+pub fn directory_here(arena2: &Path, place: &Place, save: &Value) -> Option<(String, Vec<Building>, TownFacts)> {
     let Place::Exterior { region, location, .. } = place else { return None };
     let read = |n: &str| dfo_scene::build::read_arena2(arena2, n).ok();
     let (m, c, p) = (read("MAPS.BSA")?, read("CLIMATE.PAK")?, read("POLITIC.PAK")?);
@@ -83,7 +128,27 @@ pub fn directory_here(arena2: &Path, place: &Place, save: &Value) -> Option<(Str
     let exterior: Vec<_> = loc.exterior.buildings.iter().map(data).collect();
     let book = super::town::town_book_id(loc.region_index, &loc.name, loc.map_table_data.map_id);
     let found = super::town::found_of(save, &book);
-    let mut namer = GroupNames;
+    let factions = crate::hosts::interior::people::factions(arena2).ok();
+    // TAMRIEL-WIDE: the region index is 0..70; ship_name_bank reads REGION_NAME_BANKS with Daggerfall's for none
+    let region = loc.region_index as i64;
+    let bank = dfo_sysb::naval::ship_name_bank::ship_name_bank(region as f64, -1.0, &|_| 0).unwrap_or(0);
+    // findFactions(type Province, region)[0].ruler
+    let ruler = factions
+        .as_ref()
+        .and_then(|f| f.factions.iter().find(|x| x.kind == 7 && x.region == region))
+        .map_or(0, |x| x.ruler);
+    let orgs = dfo_rulesd::systems::topic_tree::INFO_FACTION_IDS
+        .iter()
+        .map(|id| factions.as_ref().and_then(|f| f.faction(i64::from(*id))).map(|x| x.name.clone()).unwrap_or_default())
+        .collect();
+    let facts = TownFacts { region_name: reg.name.clone(), region, bank: i64::from(bank), orgs, book: book.clone() };
+    let mut namer = TownNamer {
+        town: loc.name.clone(),
+        bank: bank.max(0) as usize,
+        ruler,
+        factions: factions.as_ref(),
+        palace: palace_of(arena2, &loc.name),
+    };
     let dir = tb::build_building_directory(
         &exterior,
         &blocks,
@@ -108,7 +173,7 @@ pub fn directory_here(arena2: &Path, place: &Place, save: &Value) -> Option<(Str
                 }
             })
             .collect();
-    Some((loc.name.clone(), out))
+    Some((loc.name.clone(), out, facts))
 }
 
 /// A resident's regard of the character today (regardClock.js characterRelations(rec, ownMinutes, online).regard).
@@ -120,11 +185,26 @@ fn regard_of(save: &Value, id: &str) -> Option<f64> {
     Some(rel.regard(id))
 }
 
+/// discovery.js discoverBuilding's record for a building the talk marked.
+pub fn discovery_record(b: &Building) -> Value {
+    serde_json::json!({
+        "buildingKey": b.building_key,
+        "displayName": b.name,
+        "factionId": 0,
+        "quality": 0,
+        "buildingType": b.building_type,
+        "lastLockpickAttempt": 0,
+        "customUserDisplayName": "",
+        "isOverrideName": false,
+        "oldDisplayName": null,
+    })
+}
+
 /// The directory cached by place.
 #[derive(Default)]
 pub struct TalkDirectory {
     at: Option<Place>,
-    town: Option<(String, Vec<Building>)>,
+    town: Option<(String, Vec<Building>, TownFacts)>,
     rsc: Option<&'static [u8]>,
 }
 
@@ -159,7 +239,7 @@ impl OnlineWorld {
         let rsc = dir.rsc.and_then(|b| dfo_assets::text_rsc::TextRsc::load(b, true).ok());
         let eye = self.world.view().pose.eye;
         let res_id = met.resident.as_ref().and_then(|r| r["id"].as_str()).map(str::to_string);
-        let (town_name, directory) = dir.town.clone().unwrap_or_default();
+        let (town_name, directory, facts) = dir.town.clone().unwrap_or_default();
         let Some(p) = self.world.player_mut() else { return intents };
         let skill = |n: &str| p.skills.iter().find(|s| s.name == n).map_or(0.0, |s| f64::from(s.value));
         let ctx = TalkCtx {
@@ -176,8 +256,43 @@ impl OnlineWorld {
             regard: res_id.as_deref().and_then(|id| regard_of(&save, id)),
             npc_seed: npc_seed(res_id.as_deref(), met.npc_faction, met.building_type, met.quality),
             npc_name: met.resident.as_ref().and_then(|r| r["name"].as_str()).unwrap_or_default().to_string(),
+            region_name: facts.region_name,
+            region: facts.region,
+            name_bank: facts.bank,
+            npc_race: met.resident.as_ref().and_then(|r| r["race"].as_str()).unwrap_or_default().to_string(),
+            orgs: facts.orgs,
+            work_available: false,
         };
         let seed = self.born.elapsed().as_nanos() as u64;
-        host.step(intents, tt, p.talk.as_mut(), &ctx, rsc.as_ref(), seed)
+        let out = host.step(intents, tt, p.talk.as_mut(), &ctx, rsc.as_ref(), seed);
+        let found: Vec<u32> = std::mem::take(&mut host.discovered);
+        if !found.is_empty() {
+            self.discover(dir, &found);
+        }
+        out
+    }
+
+    /// discovery.js `discoverBuilding(townBookId(...), building)` for each building a `%hnt` marked: the record
+    /// written to the save's discovery book (a client field) and checkpointed home. One already found is kept.
+    fn discover(&mut self, dir: &TalkDirectory, keys: &[u32]) {
+        let Some((_, directory, facts)) = dir.town.as_ref() else { return };
+        let book = facts.book.clone();
+        let Some(save) = self.driver.entity_mut() else { return };
+        for k in keys {
+            let Some(b) = directory.iter().find(|b| b.building_key == *k) else { continue };
+            let slot = &mut save["discovery"]["buildings"][book.as_str()][k.to_string()];
+            if slot.is_object() {
+                continue;
+            }
+            *slot = discovery_record(b);
+        }
+        let now = self.driver.clock();
+        self.driver.checkpoint(now);
+    }
+
+    /// A resident's regard of the character today, for the legacy rows (talkTopics' `lay`).
+    pub fn resident_regard(&self, res: &Value) -> Option<f64> {
+        let save = self.driver.entity.as_ref()?;
+        regard_of(save, res["id"].as_str()?)
     }
 }

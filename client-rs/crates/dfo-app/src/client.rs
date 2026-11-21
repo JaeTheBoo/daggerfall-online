@@ -803,6 +803,15 @@ impl Client {
             let met = met.or(street_met);
             // pkg-winrows-talk: a resident's legacy topic rows laid on the talk they open
             let met = met.map(|m| crate::hosts::windows::talk_topics::lay(m, &self.windows.legacy));
+            // pkg-winrows-towntalk3: the legacy rows laid again with the resident's real regard
+            let met = match (met, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
+                (Some(m), Some(o)) => {
+                    let regard = m.resident.as_ref().and_then(|r| o.resident_regard(r));
+                    Some(crate::hosts::windows::talk_topics::lay_regard(m, &self.windows.legacy, regard))
+                }
+                (m, _) => m,
+            };
+            // pkg-winrows-towntalk3 end
             if let (Some(m), Some(o)) = (met, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
                 o.met(m);
             }
