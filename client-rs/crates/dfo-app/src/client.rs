@@ -516,6 +516,8 @@ impl Client {
             self.prev_eye = self.source.view().pose.eye;
             let (place, eye, fwd) = (self.source.view().place.clone(), self.cam.eye, self.cam.forward());
             let intents = self.interior.take_door(self.input.take_tick(), place.as_ref(), eye, fwd);
+            // pkg-worldhosts: a press on a merchant yard asks its trade
+            let intents = self.yards.take_press(intents, eye, fwd);
             if !held {
                 self.source.tick(TICK, &self.combat.fight.swing_of(&intents));
             }
