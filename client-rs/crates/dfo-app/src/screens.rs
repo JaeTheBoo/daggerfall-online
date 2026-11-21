@@ -492,6 +492,8 @@ enum Act {
 /// The screen states the player sees through, and the window up, if any.
 pub struct Screens {
     open: Option<(Screen, Window)>,
+    /// The chapter's roll is up as a book (chapterRoll.js): its close tells the door.
+    roll_up: bool,
     /// travelMapWindow.js `teleportationTravel`: the map open now was armed for a teleport (activateTeleportationTravel),
     /// one visit only.
     teleport_arm: bool,
@@ -909,6 +911,7 @@ impl Screens {
             size: (1.0, 1.0),
             clock: 0.0,
             logo: None,
+            roll_up: false,
             list: None,
             plan_due: false,
             dungeon_seen: None,
@@ -1068,6 +1071,35 @@ impl Screens {
         let reader = BookReader::new(layout_book_lines(&book), &|n| art.book_font(n));
         self.open = Some((Screen::Book, Window::Book(reader)));
         Ok(())
+    }
+
+    /// chapterRoll.js: the `chapterroll` door's roll (title, then its lines) as a one-page book in the reader
+    /// (chapterRollTokens: the title centred in the title face, each line left with a blank after), and its close told
+    /// to the door as the shown-page panel's was.
+    pub fn roll_door(&mut self, door: Option<&str>, rows: &[String]) -> Option<dfo_intent::Intent> {
+        let at = door == Some(crate::screens::mounted::doors::CHAPTER_ROLL_DOOR);
+        let book = matches!(self.open, Some((Screen::Book, _)));
+        match (at, self.roll_up) {
+            (true, false) if !self.is_open() => {
+                let art = self.art.as_ref()?;
+                let lines = roll_lines(rows);
+                self.open = Some((Screen::Book, Window::Book(BookReader::new(lines, &|n| art.book_font(n)))));
+                self.roll_up = true;
+                None
+            }
+            (true, true) if !book => {
+                self.roll_up = false;
+                Some(crate::panels::ask_named(crate::screens::mounted::doors::CHAPTER_ROLL_DOOR, "Close", Vec::new()))
+            }
+            (false, true) => {
+                self.roll_up = false;
+                if book {
+                    self.close();
+                }
+                None
+            }
+            _ => None,
+        }
     }
 
     /// The list picker's names, taken for its Enhanced twin (listPicker.js: under Enhanced Plus the list is
@@ -2283,6 +2315,18 @@ fn map_act(act: MapAct, mode: &mut ViewMode, plan_due: &mut bool) -> bool {
 }
 
 const RDB_SPAN: f64 = dfo_ui::automap::RDB_SIDE * 8.0;
+
+/// chapterRollTokens through layoutBookLines: the title centred in font 5, a blank, then each line left with a blank.
+pub fn roll_lines(rows: &[String]) -> Vec<dfo_ui::book::BookLine> {
+    use dfo_ui::book::BookLine;
+    let blank = || BookLine { text: String::new(), center: false, font: 0 };
+    let Some((title, lines)) = rows.split_first() else { return Vec::new() };
+    let mut out = vec![BookLine { text: title.clone(), center: true, font: 5 }, blank()];
+    for l in lines {
+        out.extend([BookLine { text: l.clone(), center: false, font: 0 }, blank()]);
+    }
+    out
+}
 
 #[cfg(test)]
 mod tests {

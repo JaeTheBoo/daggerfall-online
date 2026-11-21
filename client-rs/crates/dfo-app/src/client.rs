@@ -1250,6 +1250,12 @@ impl Client {
                     .map_or(0.0, |d| d.subsec_nanos() as f64 / 1e9);
                 self.mounted.offer_shot(shots.then(|| self.shots.gallery.loading_shot(roll)).flatten());
             }
+            // pkg-screens: the chapter's roll in the book reader (chapterRoll.js), its close told to the door
+            let (door, rows) =
+                self.source.player().map_or((None, Vec::new()), |p| (p.door.clone(), p.door_rows.clone()));
+            if let Some(i) = self.screens.roll_door(door.as_deref(), &rows) {
+                self.input.push(i);
+            }
             if let Some(crate::screens::mounted::MountOut::Served(d)) = self.mounted.frame(dt) {
                 self.input.push(crate::panels::ask_named("prison", "Served", vec![d.to_string()]));
             }

@@ -8,7 +8,6 @@ use dfo_intent::{Intent, Player};
 use dfo_ui::text::Font;
 use dfo_ui::Quads;
 use dfo_ui_cards::page_window::{page_view, PageRequest, PageWindow};
-use dfo_ui_frame::asks::CHAPTER_ROLL_AUTHOR;
 use dfo_ui_intro::leveling::{leveling_options, LevelingChoice, LevelingRequest, LevelingSettings};
 use dfo_ui_intro::virtue::{VirtueLevelUp, VirtueRequest, VirtueRules, VirtueSheet};
 use dfo_ui_panes::tavern::{TavernRequest, TavernWindow};
@@ -65,14 +64,6 @@ pub fn open(door: &str, p: Option<&Player>) -> Option<DoorWindow> {
                 ..VirtueSheet::default()
             };
             DoorWindow::Virtue(VirtueLevelUp::new(sheet))
-        }
-        CHAPTER_ROLL_DOOR => {
-            // shortcut: the JS shows the roll as a one-page book (chapterRollTokens through the book reader); here
-            // it is the shown-page panel with the clerk as its head. Upgrade when the book reader takes tokens.
-            let (title, lines) =
-                rows.split_first().map_or((String::new(), Vec::new()), |(t, l)| (t.clone(), l.to_vec()));
-            let v = page_view(Some(&title), Some(CHAPTER_ROLL_AUTHOR), lines, false, false);
-            DoorWindow::Roll(PageWindow::new("", v))
         }
         // ui/hallOfRecords.js hallOfRecordsWindow: the seat's Chronicle under its title, by the Chronicle's hand.
         // shortcut: the shown-page panel, not the book reader (as the chapter's roll); upgrade with the reader.
@@ -196,14 +187,9 @@ mod tests {
     }
 
     #[test]
-    fn the_chapter_roll_shows_its_title_and_closes() {
-        let p = Player {
-            prompt: Some(dfo_intent::Prompt { rows: vec!["Roll".into(), "A, master".into()], ..Default::default() }),
-            ..Player::default()
-        };
-        let mut w = open(CHAPTER_ROLL_DOOR, Some(&p)).unwrap();
-        let DoorWindow::Roll(r) = &w else { panic!() };
-        assert_eq!(r.view.lines, vec!["A, master".to_string()]);
-        assert_eq!(w.key(CHAPTER_ROLL_DOOR, "Escape").len(), 1);
+    fn the_chapter_roll_is_the_book_readers_not_a_door_window() {
+        assert!(open(CHAPTER_ROLL_DOOR, Some(&Player::default())).is_none());
+        let lines = crate::screens::roll_lines(&["Roll".into(), "A, master".into()]);
+        assert_eq!((lines[0].center, lines[0].font, lines[2].text.as_str()), (true, 5, "A, master"));
     }
 }
