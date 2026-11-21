@@ -1251,15 +1251,20 @@ impl Client {
         }
         combat.intents.iter().cloned().for_each(|i| self.input.push(i));
         self.audio.bus.post_all(combat.cues.iter().cloned());
-        // pkg-dungeon: an own foe's body falls with its loot (enemyLoot.js spawnEnemyLoot) as its pieces
-        let who = crate::hosts::gs::own_loot::Roller {
+        // pkg-dungeon: own foes roll their loot as they stand, and a body falls with it (enemyLoot.js spawnEnemyLoot)
+        self.combat.gs.game.own.roller = Some(crate::hosts::gs::own_loot::Roller {
             level: player.map_or(1.0, |p| f64::from(p.level)),
             female: player.is_some_and(|p| p.female),
             luck: player.map_or(50.0, |p| f64::from(p.stats[7].0)),
-        };
-        for (n, at, kind) in self.combat.gs.own_fell.drain(..) {
-            let mut dice = crate::hosts::gs::own_foes::xorshift((n as u32 ^ self.clock_ms as u32) | 1);
-            let items = crate::hosts::gs::own_loot::roll(i64::from(kind), who, &mut dice);
+        });
+        // gsMaulHost.js ask: my held foe's blow at another held foe goes up as a `swing` for the server to roll
+        for (gs, at) in std::mem::take(&mut self.combat.gs.own_mauls) {
+            let f = self.gs.mauls.ask(gs, crate::hosts::gs::maul::Struck::Held(at), false, self.clock_ms);
+            if let Some(s) = self.combat.gs.session.as_mut() {
+                s.send_frame(&f);
+            }
+        }
+        for (n, at, items) in self.combat.gs.own_fell.drain(..) {
             self.dungeon.own_bodies.mint(n as i64, at, &crate::hosts::gs::own_loot::pieces(&items));
         }
         // pkg-dungeon end

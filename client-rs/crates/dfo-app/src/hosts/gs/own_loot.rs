@@ -2,9 +2,9 @@
 //! the table, the kit, the extras, the condition roll, the cap and the ladder), laid as the body's pieces for
 //! bodyLootHost.js `ownState`: each one's whole stack and its shareable record.
 //!
-//! Departures, named: the chain runs when the body falls, not when the foe stands, so the kit is not drawn on the
-//! living foe; the ENEMY_BASICS row is not in the client, so the table is the kind's default with no map or extras;
-//! no finder, renown or elite terms are registered (find None, quarters 0, multipliers 1).
+//! The chain runs as the foe stands (OwnFoes::stand) over its ENEMY_BASICS row (dfo-mobiles: the table and the map
+//! chance). Departure, named: no finder, renown or elite terms are registered (find None, quarters 0, multipliers 1),
+//! and the kit is not yet drawn on the living foe.
 
 use dfo_items::law::NoArena;
 use dfo_items::Item;
@@ -16,7 +16,7 @@ use dfo_sysa::foe_loot_cap::CapRules;
 use serde_json::{json, Value};
 
 /// The terms of the player who stood the foe.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Roller {
     pub level: f64,
     pub female: bool,
@@ -40,7 +40,11 @@ pub fn roll(mobile_type: i64, who: Roller, rolls: &mut dyn FnMut() -> f64) -> Ve
         quality_mult: 1.0,
     };
     let mut entity = json!({ "mobileType": mobile_type, "items": [] });
-    spawn_enemy_loot(&w, &mut entity, mobile_type, None, &terms, rolls, &mut [], None, None).items
+    let basics = u16::try_from(mobile_type).ok().and_then(dfo_mobiles::basics::basics).map(|r| {
+        json!({ "lootTableKey": r.loot_table_key, "mapChance": r.map_chance.unwrap_or(0.0),
+                "minDamage": r.min_damage, "maxDamage": r.max_damage })
+    });
+    spawn_enemy_loot(&w, &mut entity, mobile_type, basics.as_ref(), &terms, rolls, &mut [], None, None).items
 }
 
 /// `ownState`'s pieces: each item's whole stack (`stackCount` where an integer) and its shareable record.

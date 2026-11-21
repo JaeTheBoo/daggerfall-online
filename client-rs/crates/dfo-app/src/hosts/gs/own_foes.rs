@@ -72,6 +72,8 @@ pub struct OwnFoe {
     pub voice: VoiceFoe,
     pub health: f64,
     pub dead: bool,
+    /// Its loot, rolled as it stands (enemyLoot.js spawnEnemyLoot at the spawn), laid on its body when it falls.
+    pub loot: Vec<dfo_items::Item>,
     /// Its sheet, once the spawn hands one: without it a blow on another foe misses.
     pub sheet: Option<Sheet>,
 }
@@ -116,6 +118,9 @@ pub enum FoeBlow {
     Ask(u64),
     /// A blow at me the page judges: whether it reached (and a dodge, told to the dodge listeners).
     AtMe { n: u64, reaches: bool, dodged: bool },
+    /// My held foe's blow at another held foe: the server's to roll (gsLedHost.js `maul`, gsMaulHost.js `ask`), by
+    /// the two numbers the server holds them by.
+    Maul { gs: u64, at: u64 },
     /// A blow on another of my foes, landed.
     AtFoe { n: u64, on: u64, landed: Landed },
 }
@@ -125,8 +130,8 @@ pub enum FoeBlow {
 pub struct OwnFrame {
     pub plays: Vec<Play3d>,
     pub blows: Vec<FoeBlow>,
-    /// Foes that fell this frame: their number, where they lie and their kind.
-    pub fell: Vec<(u64, [f64; 3], u16)>,
+    /// Foes that fell this frame: their number, where they lie and the loot they stood with.
+    pub fell: Vec<(u64, [f64; 3], Vec<dfo_items::Item>)>,
     /// A wind-up at me began (the target bar marks the foe), or a perfect dodge was made.
     pub threat: Vec<u64>,
     pub perfect: bool,
@@ -140,6 +145,8 @@ pub struct OwnFoes {
     next: u64,
     seed: u32,
     dfr: DfRandom,
+    /// The terms of the player who stands the foes, for the loot each rolls as it stands (None: none rolled).
+    pub roller: Option<super::own_loot::Roller>,
 }
 
 impl Default for OwnFoes {
@@ -150,6 +157,7 @@ impl Default for OwnFoes {
             next: 0,
             seed: 0x9e37_79b9,
             dfr: DfRandom::default(),
+            roller: None,
         }
     }
 }
@@ -168,6 +176,8 @@ impl OwnFoes {
         let roll: Box<dyn FnMut() -> f64> =
             Box::new(xorshift(self.seed ^ (self.next as u32).wrapping_mul(0x85eb_ca6b)));
         let is_class = is_class_enemy_id(i64::from(mobile_type));
+        let mut dice = xorshift(self.seed ^ (self.next as u32).wrapping_mul(0x27d4_eb2f) | 1);
+        let loot = self.roller.map_or_else(Vec::new, |w| super::own_loot::roll(i64::from(mobile_type), w, &mut dice));
         self.foes.push(OwnFoe {
             n: self.next,
             mobile_type,
@@ -184,6 +194,7 @@ impl OwnFoes {
             },
             health: 1.0,
             dead: false,
+            loot,
             sheet: None,
         });
         self.next
@@ -297,7 +308,7 @@ impl OwnFoes {
         }
         for f in self.foes.iter_mut().filter(|f| !f.dead && f.health <= 0.0) {
             f.dead = true;
-            out.fell.push((f.n, f.ai.feet, f.mobile_type));
+            out.fell.push((f.n, f.ai.feet, std::mem::take(&mut f.loot)));
         }
         self.foes.retain(|f| !f.dead);
         self.brain.tick(dt);
@@ -319,6 +330,9 @@ impl OwnFoes {
             return Some(FoeBlow::AtMe { n: self.foes[i].n, reaches, dodged });
         };
         let j = self.foes.iter().position(|g| g.ai.id == on && !g.dead)?;
+        if let (Some(gs), Some(at)) = (self.foes[i].held, self.foes[j].held) {
+            return Some(FoeBlow::Maul { gs, at });
+        }
         let target_feet = self.foes[j].ai.feet;
         let (reaches, _) = foe_melee_reaches(&mut self.foes[i].ai, target_feet, now);
         let damage = if reaches { self.roll_damage(i, j, roll) } else { 0.0 };

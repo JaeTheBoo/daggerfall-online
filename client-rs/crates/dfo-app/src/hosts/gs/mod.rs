@@ -318,8 +318,7 @@ impl GsDisplay {
     ///   landing none; a swing that did no damage plays the hand's zero-damage sound (`zeroDamageHitSound`);
     /// - a held foe's blow at another rings its hit at the struck foe's feet, or its miss (`enemyMissSound`) at the
     ///   swinger's chest. Foe positions are `pool`'s, by the led key the verdict names.
-    // shortcut: no kind's `parrySounds` table is in the app, so a zero-damage blow takes the swing's own sound, and a
-    // held foe's weapon is unknown (its miss is a fist's); read ENEMY_BASICS once a crate carries it.
+    // shortcut: a held foe's weapon is not on the wire, so its miss is a fist's (gsMaulHost.js chooseEnemyWeapon).
     pub fn played(&mut self, pool: &FoePool) -> (Vec<Cue>, f64) {
         use dfo_audio::clips::{swing_sound_for, Swinger};
         use dfo_audio::cues::Opts3d;
@@ -342,11 +341,12 @@ impl GsDisplay {
                     let template = b.blade.as_ref().and_then(|v| v.get("templateIndex")).and_then(Value::as_u64);
                     let swinger =
                         template.map_or(Swinger::Fist, |t| Swinger::Weapon { template: t as u32, custom: None });
+                    let parry = b.mobile.and_then(dfo_mobiles::basics::basics).and_then(|r| r.parry_sounds);
                     let snd = dfo_rulesm::served_swings::zero_damage_hit_sound(
                         b.blade.is_some(),
                         swing_sound_for(swinger),
                         false,
-                        false,
+                        parry.unwrap_or(false),
                         roll,
                     );
                     if let Some((clip, w)) = snd {
@@ -406,9 +406,14 @@ impl GsDisplay {
             .collect();
         let mut n = 0;
         for r in self.served.swing(&reached, true, now).into_iter().filter(|r| r.served) {
-            let feet = pool.get(r.foe).map(|f| f.feet);
-            let hand =
-                blow::SwingHand { way: way.map(str::to_owned), blade: blade.cloned(), feet, ..Default::default() };
+            let (feet, mobile) = (pool.get(r.foe).map(|f| f.feet), pool.get(r.foe).map(|f| f.mobile));
+            let hand = blow::SwingHand {
+                way: way.map(str::to_owned),
+                blade: blade.cloned(),
+                feet,
+                mobile,
+                ..Default::default()
+            };
             let went = match (r.led, layout(r.foe)) {
                 (true, _) => self.swings.struck(&mut self.blows, r.foe, now, hand.clone()),
                 (false, Some(i)) => self.swings.struck_layout(&mut self.blows, i, now, hand.clone()),
@@ -574,6 +579,7 @@ mod tests {
                 dose_spent: false,
                 blade: None,
                 feet: None,
+                mobile: None,
             })
         };
         let mut g = GsDisplay::default();
