@@ -34,6 +34,7 @@ pub mod packpick_open; // pkg-panels-open
 pub mod pads;
 pub mod panes;
 pub mod samples;
+pub mod seat_open; // pkg-panels-open
 pub mod social;
 pub mod spellmaker_open; // pkg-panels-open
 pub mod systems;

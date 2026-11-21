@@ -40,6 +40,9 @@ pub struct OpenBook {
     pub writs: Option<Result<Value, String>>,
     /// The seat's standings (`accountSeats.standings`), as the board's.
     pub standings: Option<Result<Value, String>>,
+    /// The seat's works and stockpile (`accountSeats.forts`) and where the guild gives (`accountSeats.gifts`).
+    pub forts: Option<Result<Value, String>>,
+    pub gifts: Option<Result<Value, String>>,
     /// The last act's word (noticeWindow.js `word`): whether it went well, and the refusal named.
     pub word: Option<(bool, String)>,
     /// An act answered well: the board is read again (noticeWindow.js act: `deps.book.cached(map)`).
@@ -110,6 +113,8 @@ impl OpenBook {
             "accountBoard.read" => self.board = Some(got()),
             "accountProf.writs" => self.writs = Some(got()),
             "accountSeats.standings" => self.standings = Some(got()),
+            "accountSeats.forts" => self.forts = Some(got()),
+            "accountSeats.gifts" => self.gifts = Some(got()),
             // noticeWindow.js act: the act's word, the board read afresh after one that went well
             r if r.starts_with("accountBoard.") => {
                 let why = answer.get("error").and_then(Value::as_str).unwrap_or("offline");

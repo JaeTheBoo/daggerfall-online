@@ -62,6 +62,7 @@ pub fn fill_board(feed: &mut Feed, world: &mut NetWorld, items: Vec<Value>) {
     if world.open.town.as_ref().map(|t| &t.names) != Some(&(region.clone(), location.clone())) {
         world.open.town = Some(town_of(&region, &location));
         (world.open.board, world.open.writs, world.open.standings, world.open.word) = (None, None, None, None);
+        (world.open.forts, world.open.gifts) = (None, None);
         world.open.seen_open = None;
     }
     let Some(town) = world.open.town.clone() else { return };
@@ -106,10 +107,22 @@ pub fn fill_board(feed: &mut Feed, world: &mut NetWorld, items: Vec<Value>) {
         seen_at: world.open.seen_open.flatten(),
         items,
     }));
-    feed.seat = town
-        .seat
-        .clone()
-        .map(|seat| Box::new(NetSeat { seat, standings: world.open.standings.clone(), now_s }) as Box<dyn SeatState>);
+    let ok = |r: &Option<Result<Value, String>>| r.as_ref().and_then(|r| r.as_ref().ok()).cloned();
+    let (forts, gifts) = (ok(&world.open.forts), ok(&world.open.gifts));
+    let data = ok(&world.open.standings);
+    let b = &mut world.books.social;
+    let (mut orders, mut chronicle) = (Vec::new(), Vec::new());
+    if let (Some(seat), Some(d)) = (town.seat.as_ref(), data.as_ref()) {
+        let pairs = crate::panels::seat_open::orders(seat, d, forts.as_ref(), gifts.as_ref(), &mut b.draft);
+        b.seat_orders = pairs.iter().map(|(_, n)| n.clone()).collect();
+        orders = pairs.into_iter().map(|(l, _)| l).collect();
+        chronicle = crate::panels::seat_open::chronicle(seat, d);
+        b.seat_tithe_cap = Some(dfo_seats::seat_law::seat_tithe_cap(Some(seat)) as i64);
+    }
+    feed.seat = town.seat.clone().map(|seat| {
+        Box::new(NetSeat { seat, standings: world.open.standings.clone(), now_s, orders, chronicle })
+            as Box<dyn SeatState>
+    });
 }
 
 fn s(v: &Value) -> String {
@@ -385,6 +398,9 @@ struct NetSeat {
     seat: Value,
     standings: Option<Result<Value, String>>,
     now_s: f64,
+    /// seat_open::orders' lines (their presses are the social books' `seat_orders`).
+    orders: Vec<SeatLine>,
+    chronicle: Vec<String>,
 }
 
 impl NetSeat {
@@ -453,12 +469,11 @@ impl SeatState for NetSeat {
         out.extend(dfo_seats::seat_law::seat_rule_line(&self.seat, holder));
         out
     }
-    // shortcut: seatTab.js seatGuide and seatWords (their constants' sentences) are not ported; upgrade with them
     fn guide(&self) -> Vec<(String, String)> {
-        vec![]
+        crate::panels::seat_open::seat_guide(&self.seat)
     }
     fn glossary(&self) -> Vec<(String, String)> {
-        vec![]
+        crate::panels::seat_open::seat_words(&self.seat)
     }
     fn week(&self) -> Vec<String> {
         let Some(d) = self.data() else { return vec![] };
@@ -482,8 +497,7 @@ impl SeatState for NetSeat {
             .enumerate()
             .map(|(i, r)| Standing {
                 line: dfo_seats::seat_law::seat_standing_line(r, i),
-                // shortcut: the bar's target (seatTab.js targetOf) is not read; no bar is drawn
-                share: None,
+                share: crate::panels::seat_open::bar_share(&self.seat, d, r),
                 mine: !mine.is_null() && r["guild"]["id"] == mine,
             })
             .collect()
@@ -505,18 +519,22 @@ impl SeatState for NetSeat {
             .map(|text| SeatLine { text, button: None })
             .collect()
     }
-    // shortcut: the holder's levers (holdingNode, windowNode), the politics and the works are not ported
     fn orders(&self) -> Vec<SeatLine> {
-        vec![]
+        self.orders.clone()
     }
+    // seatTab.js: the holder's Guildmaster gives the Charter up
     fn may_relinquish(&self) -> bool {
-        false
+        let Some(d) = self.data() else { return false };
+        let holder = &d["holder"]["guild"];
+        holder.is_object()
+            && d["mine"]["guild"] == holder["id"]
+            && d["mine"]["rank"].as_f64() == Some(dfo_seats::castle::GUILD_RANK_MASTER)
     }
     fn chronicle(&self) -> Vec<String> {
-        vec![]
+        self.chronicle.clone()
     }
     fn can_read_records(&self) -> bool {
-        false
+        self.data().is_some()
     }
 }
 
