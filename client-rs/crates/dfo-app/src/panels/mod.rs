@@ -27,6 +27,7 @@ pub mod holdings;
 pub mod hud;
 pub mod hudedit;
 pub mod imperial_open; // pkg-panels-open
+pub mod maker_acct; // pkg-panels-acct
 pub mod netfeed;
 pub mod netfeed_acct; // pkg-panels-acct
 pub mod netfeed_acct_save; // pkg-panels-acct

@@ -137,17 +137,34 @@ struct Maker {
     gold: f64,
     sel: Option<u32>,
     picks: Vec<(String, u8)>,
+    /// The picks as settings, the piece a weapon, the name typed, and whether the piece keeps its name.
+    lists: [Vec<dfo_rulesd::systems::enchant_catalogue::Settings>; 2],
+    weapon: bool,
+    name: String,
+    keeps_name: bool,
 }
 
 impl Maker {
     fn of(e: &Value, m: &dfo_net::ui::inbound_acct::MakerSel) -> Self {
         use dfo_net::ui::inbound_acct as ia;
         let tab = |t: &str| ia::pack_items(e).filter(|i| ia::item_maker_filter(i, t)).map(ia::stack_count).collect();
+        use dfo_rulesd::systems::enchant_catalogue::enchantment_settings;
+        let piece = m.piece(e);
+        let mut lists: [Vec<_>; 2] = [Vec::new(), Vec::new()];
+        for (k, p, l) in &m.picks {
+            if let Some(st) = enchantment_settings(k, Some(*p as f64), serde_json::json!(0)) {
+                lists[usize::from(*l == 1)].push(st);
+            }
+        }
         Maker {
             tabs: [tab("WeaponsAndArmor"), tab("MagicItems"), tab("ClothingAndMisc"), tab("Ingredients")],
             gold: dfo_net::ui::inbound_acct::total_gold(e),
-            sel: m.piece(e).map(ia::stack_count),
+            sel: piece.map(ia::stack_count),
             picks: m.picks.iter().map(|(k, _, l)| (k.clone(), *l)).collect(),
+            lists,
+            weapon: piece.and_then(|p| p.get("group")).and_then(Value::as_str) == Some("Weapons"),
+            name: m.name.clone(),
+            keeps_name: piece.is_some_and(ia::maker_keeps_name),
         }
     }
 }
@@ -174,7 +191,44 @@ impl ItemMakerState for Maker {
         self.rows(1)
     }
     fn labels(&self) -> MakerLabels {
-        MakerLabels { available_gold: (self.gold.max(0.0).trunc() as i64).to_string(), ..MakerLabels::default() }
+        let item_name = if self.sel.is_some() { self.name.clone() } else { String::new() };
+        MakerLabels {
+            available_gold: (self.gold.max(0.0).trunc() as i64).to_string(),
+            item_name,
+            ..MakerLabels::default()
+        }
+    }
+    fn primary_list(&self, powers: bool) -> Result<Vec<(String, String)>, String> {
+        use dfo_rulesd::systems::enchant_catalogue::primary_picker_list;
+        let (p, s) = (&self.lists[0], &self.lists[1]);
+        if let Some(no) = dfo_magic::enchant::open_picker_decision(powers, self.sel.is_some(), p.len(), s.len()) {
+            return Err(no.into());
+        }
+        let l = self.picker_lists();
+        let kinds = primary_picker_list(powers, self.weapon, &l, &|_| Vec::new());
+        Ok(kinds.into_iter().map(|k| (k.to_string(), dfo_loot::rarity::show::default_enchantment_name(k))).collect())
+    }
+    fn secondary(&self, powers: bool, kind: &str) -> Option<(bool, Vec<(f64, String)>)> {
+        use dfo_rulesd::systems::enchant_catalogue::{primary_pick, Primary};
+        Some(match primary_pick(kind, &self.picker_lists(), powers, &[])? {
+            Primary::Add(st) => (true, vec![(st?.param, String::new())]),
+            Primary::Choose(o) => (false, o.into_iter().map(|c| (c.param, c.label)).collect()),
+        })
+    }
+    fn rename_seed(&self) -> Result<String, String> {
+        if self.keeps_name {
+            return Err("A Gilded piece keeps its own name.".into());
+        }
+        Ok(self.name.clone())
+    }
+}
+
+impl Maker {
+    // shortcut: no soul list (the pack's filled traps are not read, so SoulBound lists every soul) and the secondary
+    // rows are named by their param, not enchantmentParams' skill, soul and spell names. Upgrade when those names are
+    // ported.
+    fn picker_lists(&self) -> dfo_rulesd::systems::enchant_catalogue::Lists<'_> {
+        dfo_rulesd::systems::enchant_catalogue::Lists { powers: &self.lists[0], sides: &self.lists[1], souls: None }
     }
 }
 

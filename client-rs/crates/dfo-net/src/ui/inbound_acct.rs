@@ -143,27 +143,45 @@ pub struct MakerSel {
     pub tab: String,
     pub sel: Option<usize>,
     pub picks: Vec<(String, i64, u8)>,
+    /// The name typed in the rename box (itemMakerWindow.js `itemName`), empty for none.
+    pub name: String,
+    /// The Enchanting share off, a whole percent (itemMakerWindow.js `goldDiscountPct`), 0 for none.
+    // shortcut: nothing online fills it yet (profPages.js enchantGoldPct reads the profession book, which this
+    // client does not hold online). Upgrade when the feed carries the book's enchanting track.
+    pub discount: f64,
 }
 
 impl MakerSel {
     /// itemMakerWindow.js `_setTab`, `_select`, `_removeRow`: a new tab or piece clears the picks.
-    // shortcut: Picker and Rename open no box (the primary and secondary list pickers, enchant_catalogue.rs
-    // primary_picker_list, have no panel yet), so no pick is made online. Upgrade when the app has a list picker.
+    /// The pickers and the rename box are the app panel's; it sends `Pick [kind, param, list]` and `Rename [text]`.
     pub fn press(&mut self, verb: &str, args: &[String]) {
         let n = |i: usize| args.get(i).and_then(|a| a.trim().parse::<usize>().ok());
         match verb {
             "Tab" => {
                 self.tab = args.first().map(|t| t.trim().to_string()).unwrap_or_default();
                 self.sel = None;
-                self.picks.clear();
+                self.clear();
             }
             "SelectItem" => {
                 self.sel = n(0);
-                self.picks.clear();
+                self.clear();
             }
             "Deselect" => {
                 self.sel = None;
-                self.picks.clear();
+                self.clear();
+            }
+            // itemMakerWindow.js `_add` (the chosen row, in the order picked) and `_openRename`'s onSubmit
+            "Pick" => {
+                let kind = args.first().map(|a| a.trim().to_string()).unwrap_or_default();
+                let param = args.get(1).and_then(|a| a.trim().parse::<f64>().ok());
+                if let (false, Some(p)) = (kind.is_empty(), param) {
+                    self.picks.push((kind, p as i64, u8::from(args.get(2).map(|a| a.trim()) == Some("1"))));
+                }
+            }
+            "Rename" => {
+                if let Some(t) = args.first() {
+                    self.name = t.chars().take(MAX_ITEM_NAME).collect();
+                }
             }
             "Remove" => {
                 let list = u8::from(args.first().map(|a| a.trim()) != Some("true"));
@@ -174,6 +192,11 @@ impl MakerSel {
             }
             _ => {}
         }
+    }
+
+    fn clear(&mut self) {
+        self.picks.clear();
+        self.name.clear();
     }
 
     /// The tab's JS name (WeaponsAndArmor first, as the window opens).
@@ -192,8 +215,8 @@ impl MakerSel {
 
     /// itemMakerWindow.js `_enchant` -> `_enchantAsked`: the `enchant` act (actKinds.js `{u, e, nm, d}`), or the
     /// maker's refusal words (enchanting.js enchantDecision's first rungs).
-    // shortcut: a stack's piece goes by its uid (actKinds.js `k`, the stack key, is not sent); the share off (`d`)
-    // and the gold and soul rungs are the realm's to refuse.
+    /// craftAsk.js `enchant`: the piece by its realm uid, else a stacking kind by its key (`k`), with the new name
+    /// (`nm`) and the share off (`d`) when there are. The gold and soul rungs are the realm's to refuse.
     pub fn enchant(&self, record: &Value) -> Result<Value, &'static str> {
         use dfo_magic::enchant as en;
         let Some(piece) = self.piece(record) else { return Err(en::ITEM_MUST_BE_SELECTED) };
@@ -203,10 +226,42 @@ impl MakerSel {
         if self.picks.is_empty() {
             return Err(en::NO_ENCHANTMENTS_PREPARED);
         }
-        let u = piece.get("uid").cloned().unwrap_or(Value::Null);
         let e: Vec<Value> = self.picks.iter().map(|(k, p, l)| serde_json::json!([k, p, l])).collect();
-        Ok(serde_json::json!({ "u": u, "e": e }))
+        let mut a = serde_json::Map::new();
+        let it = dfo_items::Item(piece.as_object().cloned().unwrap_or_default());
+        match piece.get("uid").and_then(Value::as_str) {
+            Some(u) if piece_uid_ok(u) => a.insert("u".into(), u.into()),
+            _ if forge_gen().rules.piece_stacks(&it) => {
+                a.insert("k".into(), dfo_items::piece::stack_key_of(&it).into())
+            }
+            _ => return Err(UNNAMED_PIECE),
+        };
+        a.insert("e".into(), e.into());
+        let shown = piece.get("shortName").or(piece.get("name")).and_then(Value::as_str).unwrap_or_default();
+        if !self.name.is_empty() && self.name != shown && !maker_keeps_name(piece) {
+            a.insert("nm".into(), self.name.clone().into());
+        }
+        if self.discount > 0.0 {
+            a.insert("d".into(), self.discount.into());
+        }
+        Ok(Value::Object(a))
     }
+}
+
+/// DFU's `MAX_ITEM_NAME`: the rename box's most characters.
+pub const MAX_ITEM_NAME: usize = 31;
+
+/// craftAsk.js `unnamedText`: a piece the realm does not hold yet.
+pub const UNNAMED_PIECE: &str = "The realm does not hold one of those pieces yet. Try again in a moment.";
+
+/// pieceBook.js `PIECE_UID_RE`: 16 lower-case hex digits.
+fn piece_uid_ok(u: &str) -> bool {
+    u.len() == 16 && u.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+/// itemMakerWindow.js `makerKeepsName`: a Gilded piece's name is its record's.
+pub fn maker_keeps_name(piece: &Value) -> bool {
+    s(piece, "rarity") == "gilded"
 }
 
 /// holdingsPages.js stableAct's answer online, the mod off: the pair's acts name the switch; the rest is "Not here.".
@@ -1809,15 +1864,31 @@ mod maker_tests {
 
     #[test]
     fn the_maker_keeps_its_piece_and_asks_the_enchant_act() {
-        let rec = json!({ "items": [{ "uid": "a1", "group": "Weapons", "name": "Dagger" }] });
+        let rec = json!({ "items": [{ "uid": "00000000000000a1", "group": "Weapons", "name": "Dagger" }] });
         let mut m = MakerSel::default();
         assert_eq!(m.enchant(&rec), Err(dfo_magic::enchant::ITEM_MUST_BE_SELECTED));
         m.press("SelectItem", &["0".into()]);
         assert_eq!(m.enchant(&rec), Err(dfo_magic::enchant::NO_ENCHANTMENTS_PREPARED));
-        m.picks.push(("CastWhenUsed".into(), 3, 0));
-        assert_eq!(m.enchant(&rec), Ok(json!({ "u": "a1", "e": [["CastWhenUsed", 3, 0]] })));
+        m.press("Pick", &["CastWhenUsed".into(), "3".into(), "0".into()]);
+        m.press("Rename", &["Fang".into()]);
+        m.discount = 10.0;
+        let want = json!({ "u": "00000000000000a1", "e": [["CastWhenUsed", 3, 0]], "nm": "Fang", "d": 10.0 });
+        assert_eq!(m.enchant(&rec), Ok(want));
         m.press("Remove", &["true".into(), "0".into()]);
         assert!(m.picks.is_empty());
+        m.press("SelectItem", &["0".into()]);
+        assert!(m.name.is_empty(), "a new piece clears the name");
+    }
+
+    #[test]
+    fn a_stack_with_no_realm_uid_goes_by_its_key() {
+        let rec = json!({ "items": [{ "group": "Gems", "templateIndex": 1, "stackCount": 3 }] });
+        let mut m = MakerSel { tab: "Ingredients".into(), ..Default::default() };
+        m.press("SelectItem", &["0".into()]);
+        m.press("Pick", &["PotentVs".into(), "0".into(), "0".into()]);
+        let a = m.enchant(&rec).expect("asked");
+        assert!(a.get("k").and_then(Value::as_str).is_some_and(|k| !k.is_empty()), "{a}");
+        assert!(a.get("u").is_none());
     }
 }
 
