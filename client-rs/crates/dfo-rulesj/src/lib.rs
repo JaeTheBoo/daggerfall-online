@@ -1,0 +1,10 @@
+//! The land and road rules the drawing trace handed back: what the client shows and predicts of Red Mountain and its
+//! Ghostfence, the graht oak's mesh law, road fights, stands and teams, windmills, curated people, wagons and merchant
+//! yards. Each module names its JS file; `README.md` lists what the client decides today (CLIENT-DECIDES) and where
+//! every file of the item ended.
+
+// `!(a < b)` keeps the JS's answer for NaN, which `a >= b` would not.
+#![allow(clippy::neg_cmp_op_on_partial_ord)]
+
+pub mod ghostfence;
+pub mod red_mountain;

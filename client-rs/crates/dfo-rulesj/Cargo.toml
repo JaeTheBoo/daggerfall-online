@@ -1,0 +1,20 @@
+[package]
+name = "dfo-rulesj"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The land and road rules the drawing trace handed back: Red Mountain's ghostfence, the graht oak's mesh law, road fights, stands and teams, windmills, curated people, wagons and merchant yards."
+
+[dependencies]
+# Math.round, JS sort and number printing
+dfo-js = { path = "../dfo-js" }
+# the world's grid and samples (TERRAIN_SIZE, STREAMING_TERRAIN_SCALE, BAY_H) and perlinNoise
+dfo-terrain = { path = "../dfo-terrain" }
+# heartsAnchor (tamrielBiomes.js) and the fit the volcano's frame stands on
+dfo-rulesg = { path = "../dfo-rulesg" }
+# the fence's pixel sets keep the JS Set's and Map's insertion order
+indexmap = "2"
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+dfo-items = { path = "../dfo-items" }
