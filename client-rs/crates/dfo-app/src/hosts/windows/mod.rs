@@ -73,6 +73,9 @@ pub mod vendor;
 #[allow(dead_code)]
 pub mod warden;
 pub mod zone_halls;
+// pkg-winrows-chase2
+pub mod timer_doors;
+// pkg-winrows-chase2 end
 
 use dfo_intent::{Intent, Player, UiAsk, WorldView};
 
@@ -605,6 +608,9 @@ impl WindowHosts {
                 }
             }
         }
+        // pkg-winrows-chase2: zoneHallsHost.js standOf: a hall stood today kept in the halls' index
+        self.zone_halls.keep(self.drive.stood.as_ref());
+        // pkg-winrows-chase2 end
         // vendorHost.js: the arrivals started once online, their timer run; townEconBook.js: the Watch's claim.
         if rows.online() && !self.drive.arrivals_started {
             self.drive.arrivals_started = true;
