@@ -32,6 +32,10 @@ pub struct NetRows {
     // pkg-winrows-wsscene: the scene stood in (online/world_state.rs)
     pub exit: Option<f64>,
     pub fighting: bool,
+    // pkg-winrows-realmrows: the realm's boot line and holds (realmHomeHost.js onLine, realmHoldHost.js hooks)
+    pub sign_in: Option<i64>,
+    pub locked: Option<(Vec<String>, usize)>,
+    pub held: Option<String>,
 }
 
 /// The relay session's state as the door token watches it (src/scenes/doorTokenHost.js `session()`).
@@ -115,6 +119,7 @@ impl NetRows {
             drive: Vec::new(),
             exit: None,
             fighting: false,
+            ..Default::default() // pkg-winrows-realmrows
         }
     }
 }
@@ -300,6 +305,166 @@ impl WindowRows for NetRows {
     }
     fn host_words(&self) -> Vec<HostWord> {
         self.words.clone()
+    }
+    // pkg-winrows-realmrows
+    fn sign_in_line(&self) -> Option<i64> {
+        self.sign_in
+    }
+    fn pieces_locked(&self) -> Option<(Vec<String>, usize)> {
+        self.locked.clone()
+    }
+    fn trade_held(&self) -> Option<String> {
+        self.held.clone()
+    }
+}
+
+// pkg-winrows-realmrows
+impl NetRows {
+    /// The realm's boot line and holds this frame, read off the world: the sign-in line as it stands
+    /// (src/scenes/realmHomeHost.js onLine: in line with no place told reads 0), the locked pieces never told before
+    /// (src/systems/realmSaves.js heardLocked's `fresh`, named off `entity`'s own lists as src/scenes/realmHoldHost.js
+    /// onPiecesLocked does), and the trade hold's notice when it moved (realmSaves.js heardHeld, realmHoldHost.js
+    /// onTradeHeld). Each hook's word is taken once. Call after [`NetRows::with_entity`].
+    pub fn with_realm(mut self, world: &mut NetWorld) -> Self {
+        self.sign_in = world.sign_in_line.map(|p| p.unwrap_or(0));
+        // shortcut: the told keys live per session (not realmSaves.js lockedTold's device storage); upgrade with the
+        // home session's storage
+        if let Some(keys) = world.pieces_locked.take() {
+            let fresh: Vec<String> = keys.iter().filter(|k| !world.pieces_told.contains(k)).cloned().collect();
+            world.pieces_told = keys;
+            if !fresh.is_empty() {
+                let entity = self.entity.clone().unwrap_or(Value::Null);
+                let (pieces, unfound) = dfo_rulesc::systems::item::item_ids::locked_pieces_of(&entity, &fresh);
+                self.locked = Some((pieces.into_iter().map(piece_name).collect(), unfound));
+            }
+        }
+        let until = world.trade_held_why.as_ref().and_then(|w| w.get("until")).and_then(Value::as_i64);
+        let now = (world.trade_held.clone(), until);
+        let prev = world.trade_told.replace(now.clone());
+        if prev.as_ref() != Some(&now) && (prev.is_some() || now.0.is_some()) {
+            let was = prev.and_then(|p| p.0);
+            self.held = trade_held_notice(was.as_deref(), now.0.as_deref(), world.trade_held_why.as_ref());
+        }
+        self
+    }
+}
+
+/// `itemLongName(it)` for a locked piece's notice.
+// shortcut: the piece's own `name` (dfo-items naming needs the item tables); upgrade when the rows hold the namer
+fn piece_name(it: &Value) -> String {
+    it.get("name").and_then(Value::as_str).unwrap_or("").to_string()
+}
+
+const TRADE_HELD_STRIKES: &str =
+    " Holds add up: from the third, the freeze stays for a week even after it is gone, and \
+     for a month each time after that.";
+const TRADE_OPEN_NOTICE: &str = "This character's trading, gathering and crafting are open again.";
+
+/// src/systems/item/itemIds.js tradeHeldNotice (with src/net/realm/realmTradeLaw.js TRADE_HELD_NOTICES,
+/// tradeHeldUntilNotice): what to say when the hold moves from `prev` to `now`.
+// shortcut: the law's piece is never named (itemLaw.js lawTemplate's table is not in the rows) and the timed hold's end
+// is written in UTC, English (realmTradeLaw.js heldUntilText uses the player's locale); upgrade with the item tables
+pub fn trade_held_notice(prev: Option<&str>, now: Option<&str>, why: Option<&Value>) -> Option<String> {
+    let Some(now) = now else { return prev.map(|_| TRADE_OPEN_NOTICE.to_string()) };
+    let until = why.filter(|w| w["code"] == "until").and_then(|w| w["until"].as_i64());
+    if let (Some(until), "law") = (until, now) {
+        return Some(format!(
+            "This character has been held 3 times. Its trading, gathering and crafting are frozen until {}, then \
+             reopen on their own.",
+            held_until_text(until)
+        ));
+    }
+    Some(match now {
+        "budget" => "The realm is reviewing this character: its wealth grew faster than play could earn it. Its \
+                     trading, gathering and crafting are frozen until play catches up."
+            .to_string(),
+        "staff" => "The realm's staff have frozen this character's trading, gathering and crafting. To ask why, send \
+                    them a private report with /bug, or ask on the game's Discord."
+            .to_string(),
+        _ => format!(
+            "The realm is reviewing this character: it carries an item the game could not have made. Its trading, \
+             gathering and crafting are frozen until it is gone.{TRADE_HELD_STRIKES}"
+        ),
+    })
+}
+
+/// realmTradeLaw.js heldUntilText, in UTC: "March 5, 3:07 PM".
+fn held_until_text(secs: i64) -> String {
+    const MONTHS: [&str; 12] = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+    ];
+    let (days, rem) = (secs.div_euclid(86_400), secs.rem_euclid(86_400));
+    // civil-from-days (Howard Hinnant)
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let (h, min) = (rem / 3600, rem % 3600 / 60);
+    let (h12, ap) = (if h % 12 == 0 { 12 } else { h % 12 }, if h < 12 { "AM" } else { "PM" });
+    format!("{} {d}, {h12}:{min:02} {ap}", MONTHS[(m - 1) as usize])
+}
+
+#[cfg(test)]
+mod realmrows_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn sign_in_line_reads_as_it_stands() {
+        let mut w = NetWorld::new();
+        assert_eq!(NetRows::of(&mut w, None, false, None).with_realm(&mut w).sign_in_line(), None);
+        w.sign_in_line = Some(None);
+        assert_eq!(NetRows::of(&mut w, None, false, None).with_realm(&mut w).sign_in_line(), Some(0));
+        w.sign_in_line = Some(Some(7));
+        assert_eq!(NetRows::of(&mut w, None, false, None).with_realm(&mut w).sign_in_line(), Some(7));
+    }
+
+    #[test]
+    fn locked_pieces_are_told_once_and_named_off_the_pack() {
+        let mut w = NetWorld::new();
+        let uid = "0123456789abcdef";
+        let entity = json!({"items": [{"name": "Silver Ring", "uid": uid, "rarityTier": "rare", "tier": "rare"}]});
+        w.pieces_locked = Some(vec![uid.into(), "fedcba9876543210".into()]);
+        let r = NetRows::of(&mut w, None, false, None).with_entity(Some(entity.clone())).with_realm(&mut w);
+        let (names, unfound) = r.pieces_locked().unwrap();
+        assert_eq!(names.len() + unfound, 2);
+        // the same set again: nothing fresh
+        w.pieces_locked = Some(vec![uid.into(), "fedcba9876543210".into()]);
+        let r = NetRows::of(&mut w, None, false, None).with_entity(Some(entity)).with_realm(&mut w);
+        assert_eq!(r.pieces_locked(), None);
+    }
+
+    #[test]
+    fn trade_hold_is_said_when_it_moves() {
+        let mut w = NetWorld::new();
+        assert_eq!(NetRows::of(&mut w, None, false, None).with_realm(&mut w).trade_held(), None);
+        w.trade_held = Some("staff".into());
+        let said = NetRows::of(&mut w, None, false, None).with_realm(&mut w).trade_held().unwrap();
+        assert!(said.starts_with("The realm's staff"));
+        assert_eq!(NetRows::of(&mut w, None, false, None).with_realm(&mut w).trade_held(), None);
+        w.trade_held = Some("law".into());
+        w.trade_held_why = Some(json!({"code": "until", "until": 0}));
+        let said = NetRows::of(&mut w, None, false, None).with_realm(&mut w).trade_held().unwrap();
+        assert!(said.contains("until January 1, 12:00 AM"), "{said}");
+        w.trade_held = None;
+        w.trade_held_why = None;
+        let said = NetRows::of(&mut w, None, false, None).with_realm(&mut w).trade_held().unwrap();
+        assert_eq!(said, TRADE_OPEN_NOTICE);
     }
 }
 

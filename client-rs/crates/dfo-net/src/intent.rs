@@ -116,6 +116,10 @@ pub struct NetWorld {
     /// The twenty-two as the character holds them (`read()`), None before its store stands; the Roll's word lands here.
     pub roll_values: Option<crate::roll_tracker::Reps>,
     pub roll_members: Option<Vec<crate::roll_tracker::Member>>,
+    // pkg-winrows-realmrows: what the window rows already told of the realm's holds (realmSaves.js lockedKeys, the
+    // hold's last moved state `(reason, until)`), so each is said once as its hook fires
+    pub pieces_told: Vec<String>,
+    pub trade_told: Option<(Option<String>, Option<i64>)>,
 }
 
 fn axis(plus: bool, minus: bool) -> f64 {

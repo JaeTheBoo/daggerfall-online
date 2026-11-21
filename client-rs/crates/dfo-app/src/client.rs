@@ -1239,6 +1239,8 @@ impl Client {
             o.scene.feed(self.arena2.as_deref(), dfo_intent::WorldSource::view(&o.world));
             let dungeon = matches!(place, Some(dfo_intent::Place::Dungeon { .. }));
             let rows = rows.with_scene(&o.scene, &mut o.world, &me_id, dungeon);
+            // pkg-winrows-realmrows: the realm's boot line and holds
+            let rows = rows.with_realm(&mut o.world);
             (rows, me_id)
         });
         // pkg-winrows-plumb: the region chase's clocks and my id each frame (CLIENT-DECIDES: the client's own clocks)
