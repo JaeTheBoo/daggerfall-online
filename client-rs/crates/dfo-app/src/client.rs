@@ -679,6 +679,7 @@ impl Client {
             let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
             // pkg-dungeon: the frame's item uses the game server hears of (gsItemUses.js itemUsed)
             let used = online.as_ref().and_then(|o| o.driver.entity.as_ref());
+            let drunk = used.map(|e| crate::hosts::gs::vitals::potions_drunk(e, &frame_intents)).unwrap_or_default();
             let used = used.map(|e| crate::hosts::gs::vitals::items_used(e, &frame_intents)).unwrap_or_default();
             let (cast, worn) = online.map_or((None, None), |o| (o.cast_frame(), o.driver.worn.clone()));
             let to = |p: [f64; 3]| cast.as_ref().map_or(p, |c| c.tell(p, [0.0; 3]).0);
@@ -699,6 +700,7 @@ impl Client {
                 cast_seen: gs.hosts.magic.seen(),
             };
             used.into_iter().for_each(|t| gs.hosts.vitals.item_used(t, &ctx));
+            drunk.into_iter().for_each(|(kinds, key)| gs.hosts.vitals.potion(&kinds, key, &ctx));
             // pkg-dungeon: a drain to nothing is the hour out cold (needs.js markOutCold's listener)
             let hud = self.source.view().hud;
             let (fatigue, health) = (f64::from(hud.fatigue.0), f64::from(hud.health.0));
