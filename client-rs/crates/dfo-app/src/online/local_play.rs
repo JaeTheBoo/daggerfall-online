@@ -1144,7 +1144,10 @@ fn local_peer_and_tavern() {
                 f.text(password);
                 f.key(Key::Enter);
             }
-            (OnlineWorld::new(Driver::new(cfg, front.clone()).unwrap()), front)
+            // the realm keeps these characters on its server: the pick goes through the character's home
+            let mut driver = Driver::new(cfg, front.clone()).unwrap();
+            driver.home_on = true;
+            (OnlineWorld::new(driver), front)
         };
     let (relay_sent, gs_sent) = (Arc::default(), Arc::default());
     let (world, front) =
@@ -1173,15 +1176,41 @@ fn local_peer_and_tavern() {
     let picked = both(&mut r, 30, &|_, _| front.lock().stage == Stage::Pick && peer_front.lock().stage == Stage::Pick);
     front.lock().key(Key::Enter);
     peer_front.lock().key(Key::Enter);
+    // a pick the realm moves onto its server comes back to the pick once (the note says so): pick again
     let entered = picked
-        && both(&mut r, 60, &|r, p| {
+        && both(&mut r, 90, &|r, p| {
+            for f in [&front, &peer_front] {
+                let mut f = f.lock();
+                if f.stage == Stage::Pick && f.note.as_deref().is_some_and(|n| n.contains("saves this character")) {
+                    f.note = None;
+                    f.key(Key::Enter);
+                }
+            }
             r.seat_open()
                 && front.lock().stage == Stage::Playing
                 && p.driver.relay.as_ref().is_some_and(|x| !x.peers.is_empty())
         });
-    let drawn = entered && both(&mut r, 30, &|r, _| r.c.sprites.dolls_shown() > 0);
+    // the peer's page has no body of its own: it stands two metres off the drawn player's pose, as it hears it
+    let drawn = entered
+        && both(&mut r, 30, &|r, p| {
+            let Some(relay) = p.driver.relay.as_mut() else { return false };
+            let theirs = relay.peers.values().find_map(|x| x.pose.as_object().cloned());
+            if let Some(mut pose) = theirs {
+                let x = pose.get("x").and_then(Value::as_f64).unwrap_or(0.0);
+                pose.insert("x".into(), json!(x + 2.0));
+                relay.send_pose(Value::Object(pose), driver_now());
+            }
+            r.c.sprites.dolls_shown() > 0
+        });
+    let peers = |w: &OnlineWorld| w.driver.relay.as_ref().map_or(0, |x| x.peers.len());
     let said = json!({"picked": picked, "entered": entered, "dressed": r.c.gs.dressed.len(),
-        "dolls": r.c.sprites.dolls_shown()});
+        "stage": format!("{:?}", front.lock().stage), "seat": r.seat_open(), "peers_seen": peers(r.online()),
+        "peer_stage": format!("{:?}", peer_front.lock().stage),
+        "note": front.lock().note.clone(), "peer_note": peer_front.lock().note.clone(), "peer_sees": peers(&peer),
+        "peer_room": peer.driver.room.clone(), "room": r.online().driver.room.clone(),
+        "dolls": r.c.sprites.dolls_shown(),
+        "tagged": r.online().staff_tagged(None).iter().map(|t| json!([t.id, t.feet, t.concealed])).collect::<Vec<_>>(),
+        "poses": r.online().driver.relay.as_ref().map(|x| x.peers.values().map(|p| p.pose.clone()).collect::<Vec<_>>())});
     all &= r.step("peer_doll", drawn, said);
 
     // the tavern: the keeper's talk lists the drinks; a pick pours one and the talk says how it went down
@@ -1207,4 +1236,9 @@ fn local_peer_and_tavern() {
     leave(&mut r);
     write_report(&Path::new(&run_file).with_file_name("local-play.json"), &r);
     assert!(all, "a step failed: see local-play.json");
+}
+
+/// A wall clock in milliseconds, for a pose sent by hand.
+fn driver_now() -> f64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64() * 1000.0)
 }
