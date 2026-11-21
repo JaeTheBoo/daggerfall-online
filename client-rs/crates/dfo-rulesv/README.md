@@ -10,6 +10,7 @@ crates. `conformance/rulesv.fixture.mjs` runs each `conformance/rulesv/<part>.mj
 | `death_screen` | src/ui/deathScreen.js: fallCurve, riseHint, DeathScreen (drop, tiltView, tick, restoreView, holdSeconds, canRise, respawnIn, input, the classic hint) | `b_death_screen` |
 | `aurora_sky` | src/world/tamriel/skyrimAurora.js: auroraRoll, auroraNight, auroraNightBase, auroraNightStrength, auroraDark, auroraClear, skyrimRows, skyTheatreAt (the sea scan), auroraLatitude, auroraSky, auroraTarget | `c_aurora` |
 | `gate_blows` | src/scenes/gate/gateHost.js frame's blow lines: standing, each body's wind-up cue, landing cue and verdict on my feet | `d_gate_blows` |
+| `ambient_world` | src/scenes/ambientLifeHost.js: streamedWorld and benchWorld (ground, wet, roof, boxes), colliderRoof, builtBoxes; terrainSurface.js isOutdoorWaterTile | `e_ambient_world` |
 
 ## DONE
 
@@ -20,6 +21,8 @@ crates. `conformance/rulesv.fixture.mjs` runs each `conformance/rulesv/<part>.mj
   past it and off the grid).
 - src/scenes/gate/gateHost.js: the blows' verdicts on my feet, `gate_blows` (proved by driving the real
   createGateHost). The rest of the host (looks, acts, shapes, lights, the gone's words) is DRAWING or dfo-hosts'.
+- src/scenes/ambientLifeHost.js: the worlds the creatures read (water tiles, roofs, built boxes), `ambient_world`.
+  wildlifeWord, the cast and the density are dfo-hosts `ambient`; createAmbientLifeHost's GL is DRAWING.
 - src/ui/deathScreen.js: `death_screen`. Its `draw` is DRAWING (the enhanced face is dfo-ui-enhanced `talk::death`).
 
 ## PORTED ELSEWHERE
