@@ -1,6 +1,7 @@
 //! The outdoor scene hosts no other list stands (src/scenes/*Host.js), and the draws of the render passes they and
 //! the combat list feed (`draw`). Each host is made once and stepped from the client's frame after the exterior's and
 //! the dungeon's, reading the same [`HostFrame`] and writing into the same [`HostOut`]: sounds, lines and requests.
+//! The land hosts (roads, landforms, sweeps, town meets, trees) answer the stream's asks and are not stepped here.
 //! What a host would decide in the JS goes to the server as a request; a rule not yet in the app is a seam named in
 //! the host's own file.
 
@@ -9,14 +10,24 @@
 #![allow(dead_code)]
 
 pub mod aurum;
+pub mod automap_toggle;
 pub mod caravan;
 pub mod dragon;
 pub mod draw;
+pub mod forecast;
+pub mod landform_sites;
 pub mod monument;
 pub mod ports;
+pub mod raid;
+pub mod raid_sites;
 pub mod rite;
+pub mod saddle;
 pub mod serpent;
 pub mod snow_cover;
+pub mod sweeps;
+pub mod tamriel_roads;
+pub mod town_meets;
+pub mod trees;
 pub mod wild_drop;
 pub mod wild_escrow;
 pub mod wild_seize;
@@ -46,6 +57,16 @@ pub struct Scenes3Hosts {
     pub wild_seize: wild_seize::WildSeizeHost,
     /// The online session is live (the online driver's seam: none offline).
     pub wild_session: bool,
+    pub raid: raid::RaidHost,
+    /// The raid on the town the player stands in (the relay's word; none offline).
+    pub raid_word: Option<raid::RaidWord>,
+    pub raid_sites: raid_sites::RaidSites,
+    pub forecast: forecast::ForecastHost,
+    pub roads: tamriel_roads::TamrielRoadsHost,
+    pub landform_sites: landform_sites::LandformSites,
+    pub sweeps: sweeps::SweepsHost,
+    pub saddle: saddle::SaddleHost,
+    pub town_meets: town_meets::TownMeetsHost,
 }
 
 impl Scenes3Hosts {
@@ -68,6 +89,15 @@ impl Scenes3Hosts {
             wild_escrow: Default::default(),
             wild_seize: Default::default(),
             wild_session: false,
+            raid: Default::default(),
+            raid_word: None,
+            raid_sites: Default::default(),
+            forecast: Default::default(),
+            roads: Default::default(),
+            landform_sites: Default::default(),
+            sweeps: Default::default(),
+            saddle: Default::default(),
+            town_meets: Default::default(),
         }
     }
 
@@ -85,6 +115,9 @@ impl Scenes3Hosts {
         self.wild_escrow.frame(f, self.wild_session, alive, out);
         // shortcut: whether a room signs the collect is the relay's room word, not in the app; none do here.
         self.wild_seize.frame(f, |_| false, out);
+        // shortcut: the watch's refusals (raid_defenders_allowed) need the forms entity and the crime, not in the
+        // app; the watch is not asked to defend until they are.
+        self.raid.frame(self.raid_word.as_ref(), false, out);
     }
 }
 

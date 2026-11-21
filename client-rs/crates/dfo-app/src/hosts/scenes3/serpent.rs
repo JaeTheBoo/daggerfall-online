@@ -65,8 +65,8 @@ impl SerpentHost {
         let Some((id, n, at, target)) = w.attack else { return };
         let Some(a) = attack_by_id(id) else { return };
         let k = n as u64;
-        if !self.seen.contains_key(&k) {
-            self.seen.insert(k, t);
+        if let std::collections::btree_map::Entry::Vacant(e) = self.seen.entry(k) {
+            e.insert(t);
             out.cues.extend(begun_cue(a, w.head, target, w.sea_y).map(play));
         }
         if t >= at && !self.landed.contains(&k) {

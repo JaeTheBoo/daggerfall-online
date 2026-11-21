@@ -16,10 +16,13 @@ pub type PackRead = ([f64; 3], [f64; 3], f64);
 /// The world map's height in pixels (world.js MAP_H, dfo-assets woods::MAP_HEIGHT): the field's z runs north from it.
 const MAP_HEIGHT: f64 = dfo_assets::woods::MAP_HEIGHT as f64;
 
+/// The pack's reader for a lattice point (i, j) at the world's minute.
+pub type PackReader = Box<dyn Fn(i32, i32, f64) -> Option<PackRead>>;
+
 pub struct SnowCoverHost {
     pub cover: SnowCover,
     /// The pack's reader for a lattice point (i, j) at the world's minute; None leaves the ground bare.
-    pub pack: Option<Box<dyn Fn(i32, i32, f64) -> Option<PackRead>>>,
+    pub pack: Option<PackReader>,
     /// The shown lines moved this tick (the JS's `gen`).
     pub gen: u64,
 }

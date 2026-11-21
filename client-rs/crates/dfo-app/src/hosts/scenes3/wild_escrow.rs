@@ -50,6 +50,7 @@ pub struct Answer {
 
 impl WildEscrowHost {
     /// `held(e, {killer, name, say})`: an escrow of mine (`r`, its `back` second).
+    #[allow(clippy::too_many_arguments)] // the service's answer's fields, as the JS takes them
     pub fn held(
         &mut self,
         r: &str,
