@@ -9,11 +9,18 @@ The rules the scene hosts handed back in the hosts3 round. `conformance/dfo-rule
 | Module | Ports | Conformance part |
 |---|---|---|
 | `wind_model` | src/systems/wind/wind.js createWindModel, frontFactor, gustEnvelope, VIOLENCE: the sky's wind and gust that `wind_drive` takes | `a_wind` |
+| `rite_site` | src/scenes/riteHost.js createRiteHost: the heart in the scene (`enter`, `placeHeart`), the faithful's spots (`stand`), the feet `RiteHost::frame` must take; src/scenes/gate/gateLanes.js `nearCurrent`'s Bay fallback | `b_rite` (the real host driven) |
 
 ## PORTED ELSEWHERE
 
 - src/systems/wind/windDrive.js windDrive: `dfo_hosts::wind_drive::wind_drive` (its fixture conformance/assets/winddrive.mjs).
   What the app lacked was its input, the sky's wind: `wind_model::WindModel::vector` and `gust`.
+
+- src/scenes/riteHost.js createRiteHost's words, stand law, tend and pass: `dfo_scenerules::scenes::top::rite_host`
+  (`RiteHost`, `RiteCircle`, `RiteWords`). Its `frame` compared scene feet with the pixel-local circle: the input it
+  needs is `rite_site::feet_in_pixel`.
+- The omen's site (src/scenes/gate/gateLanes.js createGateLanes `nearCurrent`): `dfo_scenerules::scenes::gate::gate_lanes::nearest_lane`
+  over each lane's `dfo_events` gate omen; the circle's roster and spot are `dfo_events::gate::rite`.
 
 ## CLIENT-DECIDES
 
