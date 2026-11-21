@@ -54,8 +54,8 @@ pub fn route(screen: &str, verb: &str, a: &Args) -> Option<UiRoute> {
             }
             _ => UiRoute::Refused,
         },
-        // the book sends it with the Watch's receipt for the walk (src/net/townEconBook.js witness)
-        ("town", "witness") => UiRoute::Unported("townEconBook.js witness: the town with the Watch's receipt"),
+        // pkg-winrows-econroute: the book's door (townEconBook.js econ / witness / watch) is win_hosts.rs's
+        ("town", "econ" | "witness" | "watch") => return None,
         ("town", _) => UiRoute::Refused,
         _ => return None,
     };
@@ -135,6 +135,6 @@ mod tests {
         assert_eq!(r("town", "strike", &["0"]), Some(UiRoute::Refused));
         assert_eq!(r("town", "strike", &["x"]), Some(UiRoute::Refused));
         assert_eq!(r("town", "audit", &["17"]), Some(UiRoute::Refused));
-        assert!(matches!(r("town", "witness", &["5", "1", "2"]), Some(UiRoute::Unported(_))));
+        assert_eq!(r("town", "witness", &["5", "1", "2"]), None); // pkg-winrows-econroute: win_hosts.rs routes it
     }
 }
