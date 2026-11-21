@@ -3,5 +3,6 @@
 //! its JS file; `README.md` lists what the client decides (CLIENT-DECIDES) and what stays the host's.
 
 pub mod fleet;
+pub mod poi_bakes;
 pub mod port_sites;
 pub mod raid_live;

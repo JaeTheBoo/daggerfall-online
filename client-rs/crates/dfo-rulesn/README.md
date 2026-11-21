@@ -1,7 +1,7 @@
 # dfo-rulesn
 
 The fleet and the ports (rules8): the Fleet's ledger and its refits' price and stores, where a port town's shipyard
-and lighthouse stand, the raid foes this session stood. `conformance/dfo-rulesn.fixture.mjs` runs each
+and lighthouse stand, the raid foes this session stood, and a POI material's baked pictures. `conformance/dfo-rulesn.fixture.mjs` runs each
 `conformance/dfo-rulesn/<part>.mjs` against the real JS and writes `fixtures/dfo-rulesn/<part>.json` as
 `[name, args, answer]` cases; `cargo test -p dfo-rulesn` holds every case to it. No ARENA2 data is read.
 
@@ -9,6 +9,7 @@ and lighthouse stand, the raid foes this session stood. `conformance/dfo-rulesn.
 |---|---|---|
 | `fleet` | src/systems/fleet.js: upgradeCost, materialsFor (materialCount, takeMaterials, refitMetalOf, meltable, the take order), fleetShips, fleetShip, knowShip, forgetShip, fleetCrossed, restoreFleetSaveData's records | `a_fleet` |
 | `port_sites` | src/world/portSites.js: townSeaOf, seaBearing, openSeaOf, portTownOnSea, seaField, portSpans, backMiddle, frontMiddle, portSite, portSitesOn, boardPortAt, siteToLocation | `b_ports` |
+| `poi_bakes` | src/poi/poiRuntime.js: bakeAlbedo, bleedClearSteps (run whole), bakeEmission, emits | `d_poi` |
 | `raid_live` | src/systems/raidingParties.js `_live`: spawn's push (`stood`), raidFrame's adoption of my foes with tookStaffBoss (`adopt`), tallyDeaths' counted marks (`tally`), the sweep (`sweep`, `frame`), raidPoolCleared, staffPilotBoss | `c_raid_live` |
 
 ## Flag-backs landed
@@ -28,6 +29,10 @@ and lighthouse stand, the raid foes this session stood. `conformance/dfo-rulesn.
   writer are NOT REACHED: not in this item.
 - src/world/portSites.js: DONE (`port_sites`), but portPlaceRows (the talk directory's rows, which need its place
   names) and PORT_PLACES_NEAR's layout match (the host's layout pins), NOT REACHED: not in this item.
+- src/poi/poiRuntime.js: DONE for the bakes (`poi_bakes`). PORTED ELSEWHERE: the looks, samplers, book and matrices
+  (dfo-actors `poi::runtime`). poiPartModels (the GPU models) is DRAWING.
+- src/world/merchantYards/merchantYardSites.js yardMeasuresOf: PORTED ELSEWHERE, dfo-rulesj `town_yards_law::yard_measures`
+  (the model boxes come in through its `MeasureHost` trait).
 - src/systems/raidingParties.js: DONE for `_live` and staffPilotBoss (`raid_live`). PORTED ELSEWHERE: the mod's
   numbers, lines and the day's roll (dfo-events `raid::parties`). routRaid is reached only through a raid's end in
   the whole machine: the host sets `routed`. The rest of the file is NOT REACHED: not in this item.
