@@ -652,12 +652,15 @@ impl InteriorHosts {
                     _ => {
                         let same = ways.iter().filter(|o| o.kind == w.kind && o.cell == w.cell && o.record == w.record);
                         let siblings = same.map(|o| unshift(&o.door)).collect();
-                        // net/online.js roomKeyFor's interior arm, in Daggerfall's own layout
-                        // shortcut: no layout mod serves a town in the client, so the layout's tag is never set; pass
-                        // the town's layout stamp when one does.
+                        // net/online.js roomKeyFor's interior arm, in the town's layout (worldModes.js visitLayoutNow:
+                        // layoutStampOfMapId over the layout mods this game loads, of which the client loads none)
                         let key = dfo_society::talk::make_building_key(w.cell[0], w.cell[1], w.record as i32);
-                        let room =
-                            dfo_worldrules::interior::interior_location_key(f64::from(w.map_id), key as f64, None);
+                        let stamp = layout_stamp(w.map_id);
+                        let room = dfo_worldrules::interior::interior_location_key(
+                            f64::from(w.map_id),
+                            key as f64,
+                            Some(stamp.as_str()),
+                        );
                         Way::Room {
                             street: street.clone(),
                             door,
@@ -730,6 +733,15 @@ fn pile_box(at: [f64; 3]) -> Door {
     Door { matrix, centre: [0.0, 0.25, 0.0], normal: [0.0, 0.0, 1.0], size: [0.5, 0.5, 0.5] }
 }
 
+/// The layout mods this game loads: none, so every town's stamp is Daggerfall's own.
+struct NoLayoutMods;
+impl dfo_sysa::layout_pins::LayoutWorld for NoLayoutMods {}
+
+/// layoutStampOfMapId(mapId): the layout the town `map_id` is served in now.
+fn layout_stamp(map_id: u32) -> String {
+    dfo_sysa::layout_pins::LayoutPins::default().layout_stamp_of_map_id(&NoLayoutMods, &serde_json::json!(map_id))
+}
+
 /// The front door's lock key (`front:<town>:<building key>`).
 fn front_key(w: &WayDoor) -> String {
     let key = dfo_society::talk::make_building_key(w.cell[0], w.cell[1], w.record as i32);
@@ -784,3 +796,13 @@ fn read_doors(a: &Path, place: &Place, entry: [f64; 3]) -> Result<(Vec<WayDoor>,
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod layout_tests {
+    #[test]
+    fn a_town_with_no_layout_mod_is_in_daggerfalls_own_layout() {
+        assert_eq!(super::layout_stamp(7), dfo_sysa::layout_pins::CLASSIC_LAYOUT);
+        let k = |l| dfo_worldrules::interior::interior_location_key(7.0, 5.0, l);
+        assert_eq!(k(Some(super::layout_stamp(7).as_str())), k(None), "the classic stamp keys the plain room");
+    }
+}
