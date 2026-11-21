@@ -1901,6 +1901,9 @@ impl Client {
         }
         // pkg-worldhosts end
         self.ketch.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
+        // pkg-dungeon: the party ping's routes go to the floor pass (partyPingDraw.js)
+        self.world.ping_ribbons = crate::hosts::combat::social::ping_ribbons(&self.combat.social.ping_draw);
+        // pkg-dungeon end
         self.world.frame(gpu, layout, &lighting, &self.cam, self.clock_ms, &weather, (width, height), land);
         // pkg-worldhosts: the yards standing and the fissures built near me, drawn on the boats' view list
         let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());

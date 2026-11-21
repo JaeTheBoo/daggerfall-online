@@ -759,14 +759,27 @@ pub fn fill_online(
     // `room_id` (worldModes.js roomIdentity) is the caller's: it reads the place's MAPS row once a place.
 }
 
+/// The party ping's routes as the floor pass draws them (partyPingDraw.js): each ribbon dfo-society's dashed strip.
+pub fn ping_ribbons(d: &PingDraw) -> Vec<dfo_render::ping_route::Ribbon> {
+    let shape = dfo_society::party_ping::RibbonShape::default();
+    d.ribbons
+        .iter()
+        .filter(|r| r.pts.len() > 1)
+        .map(|r| dfo_render::ping_route::Ribbon {
+            verts: dfo_society::party_ping::path_ribbon(&r.pts, &shape).into_iter().map(|v| v as f32).collect(),
+            color: r.color.map(|c| c as f32),
+            alpha: r.alpha as f32,
+        })
+        .filter(|r| !r.verts.is_empty())
+        .collect()
+}
+
 /// One frame's ping over the world as screen quads at `w` x `h`: each mark's pin with its author above and its name
-/// and distance below (src/render/partyPingLabels.js), and the routes as dots (src/render/partyPingDraw.js).
+/// and distance below (src/render/partyPingLabels.js); the routes are the floor pass's ([`ping_ribbons`]).
 /// `project` gives a scene point's share of the screen.
-// shortcut: the route is screen dots drawn over everything, not the JS's depth-tested floor strip; move it into a
-// dfo-render pass when one takes world lines.
 pub fn ping_quads(
     d: &PingDraw,
-    project: &dyn Fn([f64; 3]) -> Option<[f64; 2]>,
+    _project: &dyn Fn([f64; 3]) -> Option<[f64; 2]>,
     w: f64,
     h: f64,
     font: &dfo_ui::text::Font,
@@ -776,20 +789,6 @@ pub fn ping_quads(
     let solid = |q: &mut dfo_ui::Quads, x: f64, y: f64, s: f64, color: [f64; 4]| {
         q.push(dfo_ui::Quad { tex: None, x, y, w: s, h: s, uv: dfo_ui::FULL_UV, color })
     };
-    for r in &d.ribbons {
-        let c = [r.color[0], r.color[1], r.color[2], r.alpha];
-        for seg in r.pts.windows(2) {
-            let len = dist2(&seg[0], &seg[1]).sqrt();
-            let steps = (len / 0.75).ceil().clamp(1.0, 200.0) as usize;
-            for i in 0..steps {
-                let t = i as f64 / steps as f64;
-                let p = [0, 1, 2].map(|k| seg[0][k] + (seg[1][k] - seg[0][k]) * t);
-                if let Some([x, y]) = project(p) {
-                    solid(&mut q, x * w - 1.5, y * h - 1.5, 3.0, c);
-                }
-            }
-        }
-    }
     let line = font.fnt.fixed_height as f64;
     for l in &d.labels {
         let (x, y, a) = (l.x * w, l.y * h, l.alpha.clamp(0.0, 1.0));
@@ -1036,7 +1035,11 @@ mod tests {
         let ribbon = RibbonDraw { pts: vec![[0.0, 0.0, 0.0], [3.0, 0.0, 0.0]], color: [1.0, 0.0, 0.0], alpha: 1.0 };
         let d = PingDraw { marks: Vec::new(), ribbons: vec![ribbon], labels: vec![label] };
         let q = ping_quads(&d, &|p| Some([p[0] / 10.0, 0.5]), 200.0, 100.0, &font);
-        assert_eq!(q.iter().filter(|q| q.tex.is_none() && q.w == 3.0).count(), 4, "a dot each 0.75 along 3");
+        assert_eq!(q.iter().filter(|q| q.tex.is_none() && q.w == 3.0).count(), 0, "the route is the floor pass's");
+        let r = ping_ribbons(&d);
+        assert_eq!(r.len(), 1);
+        assert!(r[0].verts.len() >= 18 && r[0].verts.len().is_multiple_of(9), "dashed triangles: {}", r[0].verts.len());
+        assert_eq!(r[0].color, [1.0, 0.0, 0.0]);
         assert!(q.iter().any(|q| q.tex.is_none() && q.w == 16.0 && q.color[0] == 1.0), "the pin in its colour");
         assert!(q.iter().any(|q| q.tex.is_some()), "its words");
         assert!(ping_quads(&PingDraw::default(), &|_| None, 200.0, 100.0, &font).is_empty());
