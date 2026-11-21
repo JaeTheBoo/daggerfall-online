@@ -128,6 +128,8 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     // shortcut: "in the Spire" is my company row's `in` mark on a live breach (the JS reads the scene standing in the
     // breach's rooms); upgrade when the Spire's scene is on the net world.
     let now = world.sky_clock().0;
+    // the bounty board (src/scenes/bountyHost.js openBoard/boardRows): the town the player stands outside
+    feed.bounty = bounty_at(world, rows).map(|at| Box::new(super::trade_rules::bounty::LiveBounty::new(at)) as _);
     feed.eg_hud = t.eg.as_ref().and_then(|e| {
         let mine = (!me.is_empty()).then_some(me.as_str());
         let in_spire = dfo_events::elite::link::eg_live_held(e)
@@ -263,4 +265,19 @@ impl BoardState for LiveBoards {
     fn view(&self, tab: &str) -> BoardView {
         eg_board_view(self.0.as_ref(), tab)
     }
+}
+
+/// The board's town online: the exterior the player stands at, the level and the world's clock (classic minutes, the
+/// character's own clock, else the view's minute of the day).
+fn bounty_at(world: &NetWorld, rows: &PaneRows) -> Option<super::trade_rules::bounty::BoardAt> {
+    let v = world.view();
+    let Some(dfo_intent::Place::Exterior { px, py, location, .. }) = &v.place else { return None };
+    let level = world.player().map_or(1.0, |p| f64::from(p.level.max(1)));
+    Some(super::trade_rules::bounty::BoardAt {
+        now: rows.own_minutes.unwrap_or(f64::from(v.minute)),
+        level,
+        px: i64::from(*px),
+        py: i64::from(*py),
+        town: location.clone(),
+    })
 }
