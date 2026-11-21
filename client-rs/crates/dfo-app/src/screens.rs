@@ -913,7 +913,11 @@ impl Screens {
             Screen::Inventory => Window::Inventory(InventoryWindow::default()),
             Screen::Sheet => Window::Sheet(CharSheet::default()),
             Screen::Travel => match art.open_world(bay_pixel(ctx.place), crate::screenart::bay_marks(&p.map_marks)) {
-                Ok(_) => Window::Travel(TravelMap::new(Filters::default())),
+                Ok(w) => {
+                    // pkg-screens: travelMapWindow.js:checkLocationDiscovered, online the save's discovery set.
+                    w.known = p.discovered.clone().map(|v| v.into_iter().collect());
+                    Window::Travel(TravelMap::new(Filters::default()))
+                }
                 Err(e) => {
                     eprintln!("dfo-app: no travel map ({e})");
                     return false;
