@@ -1394,7 +1394,11 @@ impl Driver {
                 // pkg-panels-open
                 Some(h) => match h.act(k, a, wall_ms()) {
                     // pkg-panels-open
-                    Some((_, frame)) => self.relay_socks.send(HOME_SOCK, frame), // pkg-panels-open
+                    // the act's `did` is answered as a screen's act is (act_answered: the book's change, or why not)
+                    Some((n, frame)) => {
+                        self.acts_asked.push((n, k)); // pkg-panels-open
+                        self.relay_socks.send(HOME_SOCK, frame); // pkg-panels-open
+                    }
                     None => self.said.push("Wait for the realm to answer your last change.".into()), // pkg-panels-open
                 }, // pkg-panels-open
                 None => self.said.push("The realm is not reachable.".into()), // pkg-panels-open CLIENT-DECIDES
