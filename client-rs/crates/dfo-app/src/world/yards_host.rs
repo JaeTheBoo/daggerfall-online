@@ -50,7 +50,7 @@ impl YardsHost {
     ) -> usize {
         self.frame_n = self.frame_n.wrapping_add(1);
         let n = self.frame_n;
-        let key_of = |s: &YardSite| format!("{}@{},{}", s.kind, s.gx, s.gy);
+        let key_of = |s: &YardSite| format!("{}@{:.0},{:.0}", s.kind, s.x, s.z);
         self.yards.retain(|y| sites.iter().any(|s| key_of(s) == y.key));
         for site in sites {
             let key = key_of(site);
