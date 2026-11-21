@@ -332,6 +332,9 @@ pub struct Player {
     /// The level-up rollout, while one is open.
     #[serde(default)]
     pub level_up: Option<LevelUp>,
+    /// The character's back story (the save's `backStory`), as the history window pages it.
+    #[serde(default)]
+    pub history: Vec<String>,
     /// The quest the HUD's tracker card shows.
     #[serde(default)]
     pub tracker: Option<Tracker>,

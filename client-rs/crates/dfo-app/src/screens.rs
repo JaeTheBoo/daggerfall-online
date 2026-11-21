@@ -15,6 +15,7 @@
 // pkg-screens: the full-screen widgets mounted on the world's word (death, blood, prison, loading, loot).
 pub mod mounted;
 
+use dfo_ui_cards::history::{HistoryAct, PlayerHistory};
 use std::sync::LazyLock;
 
 use dfo_assets::book::BookFile;
@@ -85,10 +86,11 @@ pub enum Screen {
     Vendor,
     LevelUp,
     Prompt,
+    History,
 }
 
 impl Screen {
-    pub const NAMES: [(&'static str, Screen); 22] = [
+    pub const NAMES: [(&'static str, Screen); 23] = [
         ("title", Screen::Title),
         ("menu", Screen::Menu),
         ("pause", Screen::Pause),
@@ -111,6 +113,7 @@ impl Screen {
         ("vendor", Screen::Vendor),
         ("levelup", Screen::LevelUp),
         ("prompt", Screen::Prompt),
+        ("history", Screen::History),
     ];
 
     pub fn from_name(name: &str) -> Option<Screen> {
@@ -404,6 +407,8 @@ enum Window {
     Guild(GuildWindow),
     Vendor(VendorWindow),
     LevelUp(LevelUpWindow),
+    /// The character's back story (src/ui/playerHistory.js), opened from the sheet's History button.
+    History(PlayerHistory),
     /// The world's question: the screens' box over nothing else.
     Prompt,
 }
@@ -944,6 +949,8 @@ impl Screens {
             }
             Screen::Logbook => Window::Journal(QuestJournal::new(JournalMode::ActiveQuests)),
             Screen::Notebook => Window::Journal(QuestJournal::new(JournalMode::Notebook)),
+            // charSheetNav.js `history: () => new PlayerHistoryWindow(entity)`: the back story the save carries
+            Screen::History => Window::History(PlayerHistory::new(p.history.clone())),
             Screen::Spellbook => Window::Spellbook(Spellbook::new(false, &spell_rows(ctx))),
             Screen::Book => return false,
             Screen::Talk => match &p.talk {
@@ -1398,7 +1405,7 @@ impl Screens {
                     SheetIntent::Level => Act::Send(ui_ask("sheet", "info", vec!["level".into()])),
                     SheetIntent::Health => Act::Send(ui_ask("sheet", "info", vec!["health".into()])),
                     SheetIntent::Affiliations => Act::Send(ui_ask("sheet", "info", vec!["affiliations".into()])),
-                    SheetIntent::History => Act::Send(ui_ask("sheet", "info", vec!["history".into()])),
+                    SheetIntent::History => Act::Open(Screen::History),
                     // charsheet.js:_pathPrompt, _martialPrompt (the skill page's footer rows): server-owned choices.
                     SheetIntent::SkillFooter(c) => Act::Send(ui_ask("sheet", "skillFooter", vec![c.to_string()])),
                     // The rollout never mounts on this sheet (Shows::rollout is None): the level-up window owns it.
@@ -1471,6 +1478,21 @@ impl Screens {
                     Act::Close
                 } else {
                     Act::None
+                }
+            }
+            Window::History(h) => {
+                let a = match ev {
+                    Ev::Key { code, .. } => h.key(code),
+                    Ev::Click { at: Some((x, y)), .. } => h.click(x, y),
+                    Ev::Wheel(dy) => {
+                        h.wheel(dy);
+                        None
+                    }
+                    _ => None,
+                };
+                match a {
+                    Some(HistoryAct::Close) => Act::Close,
+                    _ => Act::None,
                 }
             }
             Window::Journal(j) => {
@@ -1950,6 +1972,10 @@ impl Screens {
                     None => dfo_ui::automap::background_fill(table, 1),
                 };
                 draw_window_marked(&mut q, &art.automap, m, fill, plan, None, yaw, "", font, Some(marked));
+            }
+            Window::History(h) => {
+                draw_backdrop(&mut q, fw, fh, BLACK);
+                h.draw(&mut q, Some(art.logbook), m, font);
             }
             Window::Journal(j) => {
                 draw_backdrop(&mut q, fw, fh, BLACK);
