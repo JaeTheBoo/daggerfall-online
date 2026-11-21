@@ -230,6 +230,7 @@ impl DungeonHosts {
             Some((s, t)) => out.says.extend(self.gate.frame(s, *t)),
             None => self.gate.leave(),
         }
+        out.cues.append(&mut self.gate.cues);
         if let Some(a) = &mut self.abyss {
             let (lines, ask) = a.frame(f.wall_ms, Some(feet), yaw, Some(f.eye));
             out.says.extend(lines);
@@ -240,6 +241,8 @@ impl DungeonHosts {
         }
         // senseFrame (look round, echo) and wayOutMark (dungeonContext.js 8613, 8149)
         if let Some(arc) = &mut self.arc {
+            // the press's own list: the Delve's vaults and weights (the place's doors and piles are not listed here)
+            self.arc_feed.targets = self.delve.as_ref().map_or_else(Vec::new, Delve::targets);
             let pref = |k: &str| Some(f.store.get(k, "")).filter(|v| !v.is_empty()).map(str::to_owned);
             let t = f.wall_ms / 1000.0;
             self.arc_out = arc.frame(&self.arc_feed, f.eye, feet, t, f.enhanced, &pref);
@@ -292,6 +295,8 @@ impl DungeonHosts {
         }
         // hosts3-sd
         views.extend(crate::hosts::sd::take_views());
+        // the Elite Breach's portcullises (egCircleHost.js egGateStand)
+        views.extend(self.eg.views(gpu, renderer)?);
         if !views.is_empty() || std::mem::take(&mut self.drawn) {
             renderer.set_views(gpu, &views);
         }

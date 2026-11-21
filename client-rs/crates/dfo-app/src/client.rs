@@ -705,6 +705,14 @@ impl Client {
             if let Some(w) = self.dungeon.delve.as_mut().and_then(|d| d.plan_word(wall_ms)) {
                 host_out.intents.push(crate::hosts::combat::ask("delve", "word", vec![w.to_string()]));
             }
+            // hosts3-gaps6: my words and acts at the Delve's sites, once the room keeps my plan
+            let lv = self.source.player().map_or(1.0, |p| f64::from(p.level));
+            let feet = [eye[0], eye[1] - dfo_scene::build::EYE_HEIGHT, eye[2]];
+            if let Some(d) = self.dungeon.delve.as_mut().filter(|d| d.plan_heard) {
+                for w in d.words(feet, lv) {
+                    host_out.intents.push(crate::hosts::combat::ask("delve", "word", vec![w.to_string()]));
+                }
+            }
             self.quest.ask_claims(crate::hosts::quest::questline::ready(true, signed), wall_ms);
         }
         self.audio.bus.post_all(host_out.cues);
@@ -1185,6 +1193,15 @@ impl Client {
         self.sprite_dt += dt;
         let now = self.clock_ms;
         let mobiles = &self.source.view().mobiles;
+        // hosts3-gaps6: the Burning Court's host bodies join the mobiles' billboards (gateHost.js draw)
+        let court_host = self.dungeon.gate.mobiles();
+        let joined;
+        let mobiles = if court_host.is_empty() {
+            mobiles
+        } else {
+            joined = [mobiles.as_slice(), &court_host].concat();
+            &joined
+        };
         if mobiles.is_empty() && !self.mobiles_drawn && !self.world.scene.sections.has_flats() {
             // Nothing to draw: the clocks owe nothing, so a mobile that comes later starts from its first frame.
             self.sprite_dt = 0.0;
