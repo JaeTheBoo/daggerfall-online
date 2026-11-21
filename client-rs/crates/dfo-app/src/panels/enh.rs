@@ -922,7 +922,7 @@ fn season_from(now: f64, src: &serde_json::Value) -> dfo_ui_enhanced::menu::enha
                     lead: text(x, "lead"),
                     foot: text(x, "foot"),
                     left_ms: at - now,
-                    when: utc_words(at),
+                    when: utc_words(at + local_offset_min(at) * 60_000.0),
                     opens: text(x, "atLabel").as_deref() == Some("opens"),
                     rows: rows
                         .iter()
@@ -945,7 +945,7 @@ fn season_from(now: f64, src: &serde_json::Value) -> dfo_ui_enhanced::menu::enha
     SeasonData { sections, scroll: 0.0 }
 }
 
-/// A moment as "Sat 21 Nov 18:00" (UTC): the JS says it in the browser's own clock, this client has no zone to read.
+/// A moment as "Sat 21 Nov 18:00", as UTC reads it; callers shift it into the player's zone first.
 fn utc_words(ms: f64) -> String {
     let secs = (ms / 1000.0).floor() as i64;
     let (days, rest) = (secs.div_euclid(86400), secs.rem_euclid(86400));
