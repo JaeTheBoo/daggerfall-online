@@ -49,6 +49,13 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     let silver = rows.entity.and_then(|e| e.get("marks")).and_then(Value::as_i64).unwrap_or(0);
     let now_s = world.sky_clock().0 / 1000.0;
     let data = t.market.as_ref().map(|(d, _)| d.clone());
+    // marketTab.js region(): the region the player stands in (PlayerGPS.CurrentRegionIndex), which the market's and
+    // the stalls' reads carry; nothing else on the client fills it
+    if let Some(dfo_intent::Place::Exterior { px, py, .. }) = &world.view().place {
+        if let Some(r) = region_at(i32::from(*px), i32::from(*py)) {
+            world.books.social.region = Some(i64::from(r));
+        }
+    }
     let region = world.books.social.region.unwrap_or(-1);
     let road = data.as_ref().map(|d| road_lines(d, world.books.social.character.as_deref(), now_s)).unwrap_or_default();
     // the Vendors tab (vendorTab.js load): the traders' last answer, read by the tab
@@ -468,6 +475,21 @@ fn bounty_at(world: &NetWorld, rows: &PaneRows) -> Option<super::trade_rules::bo
 /// regionHubs.js pickRegionHubs over MAPS.BSA's rows, then marketHubs.js marketHubsOf: `{ [region]: [x, y] }`.
 // shortcut: no seats' book or world registry is on the client, so the provinces past the Bay have no hub of this
 // client's (the witnesses' answer stands there); upgrade when the seats and worldPlaces reach dfo-app.
+/// The region of a map pixel (maps.getRegionIndexAt), or None off the Bay's map or without its files.
+fn region_at(x: i32, y: i32) -> Option<i32> {
+    static MAPS: std::sync::OnceLock<Option<dfo_assets::maps::MapsFile<'static>>> = std::sync::OnceLock::new();
+    let maps = MAPS.get_or_init(|| {
+        let (m, c, p) =
+            (super::arena2_read("MAPS.BSA")?, super::arena2_read("CLIMATE.PAK")?, super::arena2_read("POLITIC.PAK")?);
+        // read once for the run, so the files are kept for it
+        let keep = |v: Vec<u8>| -> &'static [u8] { Box::leak(v.into_boxed_slice()) };
+        dfo_assets::maps::MapsFile::new(keep(m), keep(c), keep(p)).ok()
+    });
+    // BAY-OWN: POLITIC.PAK covers the Bay's own 1000 x 500 map; past it the region is the province's theatre
+    let in_bay = (0..1000).contains(&x) && (0..500).contains(&y);
+    maps.as_ref().filter(|_| in_bay).map(|m| m.region_index_at(x, y))
+}
+
 fn market_hubs() -> &'static Value {
     static HUBS: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
     HUBS.get_or_init(|| {

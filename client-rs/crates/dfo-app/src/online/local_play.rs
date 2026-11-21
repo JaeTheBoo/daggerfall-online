@@ -570,6 +570,9 @@ fn local_play() {
         "reply": reply, "felled": r.c.felled_trees()});
     all &= r.step("fell", ok, said);
 
+    // 16. the trade rows: the Notice's Market tab, /breach's start window, the bounty board, the Vendors tab
+    all &= ptrade(&mut r); // pkg-panels-trade
+
     let report = Path::new(&run_file).with_file_name("local-play.json");
     write_report(&report, &r);
     assert!(all, "a step failed: {}", report.display());
@@ -679,6 +682,58 @@ fn pworld(r: &mut Run) -> bool {
         }
         None => all &= r.step("portal_book", true, json!({"skipped": "the save carries no Portal Book"})),
     }
+    all
+}
+
+/// The trade rows (pkg-panels-trade): each answers a step.
+fn ptrade(r: &mut Run) -> bool {
+    let mut all = true;
+    let ui = |screen: &str, verb: &str, args: Vec<String>| {
+        Intent::Ui(dfo_intent::UiAsk { screen: screen.into(), verb: verb.into(), args })
+    };
+    let (skin, player) = (r.c.skin(), r.c.source.player().cloned().unwrap_or_default());
+    // the Notice's Market tab: its view's read (marketTab.js load) goes to the local service and its rows come back
+    let opened = r.c.panels.open(crate::panels::PanelId::Market, skin, &player);
+    let q = format!("{:?}", dfo_ui_social::market::MarketQuery::default());
+    r.c.input.push(ui("market", "Read", vec![q]));
+    let heard =
+        r.until(20, |r| r.online().world.trade.market.is_some() || r.online().world.trade.market_fail.is_some());
+    let t = r.online().world.trade.clone();
+    let rows = t.market.as_ref().map(|(d, _)| dfo_net::ui::inbound_trade::market_rows(d).len());
+    let ok = opened && heard && t.market.is_some();
+    let said = json!({"opened": opened, "rows": rows, "fail": t.market_fail, "data": t.market.map(|(d, _)| d)});
+    all &= r.step("market", ok, said);
+    r.c.panels.close();
+    // `/breach` in the chat opens the start window, and its preflight (/v1/eg/starts) answers the keys
+    r.c.input.push(ui("chat", "Send", vec!["local".into(), "/breach".into()]));
+    let shown = r.until(10, |r| r.c.panels.feed.eg_start.is_some());
+    let keyed =
+        shown && r.until(20, |r| r.online().world.trade.eg_starts.as_ref().is_some_and(|s| s.get("keys").is_some()));
+    let starts = r.online().world.trade.eg_starts.clone();
+    let ok = shown && keyed;
+    all &=
+        r.step("breach", ok, json!({"shown": shown, "panel": format!("{:?}", r.c.panels.shown()), "starts": starts}));
+    r.c.input.push(ui("egstart", "Close", vec![]));
+    r.until(3, |r| r.c.panels.feed.eg_start.is_none());
+    r.c.panels.close();
+    // the bounty board's feed fills outside the town's walls (bountyHost.js boardRows) and its window opens on it
+    let fed = r.until(5, |r| r.c.panels.feed.bounty.is_some());
+    let opened = fed && r.c.panels.open(crate::panels::PanelId::Bounty, skin, &player);
+    for _ in 0..30 {
+        r.frame();
+    }
+    all &= r.step(
+        "bounty",
+        fed && opened,
+        json!({"fed": fed, "opened": opened, "panel": format!("{:?}", r.c.panels.shown())}),
+    );
+    r.c.panels.close();
+    // the Vendors tab's read (vendorTab.js load) is sent to the local service and answered
+    let before = r.online().world.trade.vendors_heard;
+    r.c.input.push(ui("vendors", "Read", vec![]));
+    let heard = r.until(20, |r| r.online().world.trade.vendors_heard > before);
+    let answer = r.online().world.trade.vendors.clone();
+    all &= r.step("vendors", heard, json!({"heard": heard, "answer": answer}));
     all
 }
 
