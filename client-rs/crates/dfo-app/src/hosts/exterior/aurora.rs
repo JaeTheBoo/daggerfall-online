@@ -4,9 +4,9 @@
 //! (withAuroraLight, world/frame.rs).
 //!
 //! shortcut: the land past the Bay is read through `land` ([`AuroraLand`]), which the client sets once it holds the
-//! trace's law (none yet: Skyrim's sky shows only behind the `?aurora=` door until then). The sky's minutes count the
-//! days this client has walked (the JS's sky clock is the world's), the cover is the weather word's WEATHER_SKY row
-//! un-eased, and the sky draws its own decks (no volumetric clouds).
+//! trace's law (none yet: Skyrim's sky shows only behind the `?aurora=` door until then). The cover is the weather
+//! word's WEATHER_SKY row un-eased, and the sky draws its own decks (no volumetric clouds). The sky's minutes are the
+//! world's (src/net/skyLaw.js skyClassicMinutes over the shared clock), so a room sees one night.
 
 use dfo_hosts::land::aurora::{AuroraView, Door, Want, HANG_NORTH};
 use dfo_hosts::land::skyrim_aurora::{aurora_dark, weather_cover, AuroraLand, AuroraPlace};
@@ -22,9 +22,6 @@ pub struct AuroraHost {
     /// The land past the Bay (tamrielLand.js), once the client holds it.
     pub land: Option<Box<dyn AuroraLand>>,
     place: AuroraPlace,
-    /// Days walked and the last minute, for the sky's minutes.
-    days: f64,
-    last_minute: Option<f64>,
 }
 
 impl AuroraHost {
@@ -37,11 +34,8 @@ impl AuroraHost {
         }
         let Some(v) = &mut self.view else { return };
         let minute = f64::from(f.view.minute);
-        if self.last_minute.is_some_and(|m| minute < m) {
-            self.days += 1.0;
-        }
-        self.last_minute = Some(minute);
-        let sky_minutes = self.days * 1440.0 + minute;
+        // skyClassicMinutes at the shared clock's instant (the JS's skyNow)
+        let sky_minutes = dfo_events::starfall::night::sky_classic_minutes(f.wall_ms);
         // `use`: the place's want (auroraSky) where the player's map pixel stands under Skyrim's sky
         let mut want = Want { weight: 0.0, hang: HANG_NORTH };
         if let (Some(land), Some(w)) = (self.land.as_deref(), f.where_at(f.eye[0], f.eye[2])) {
