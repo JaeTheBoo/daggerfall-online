@@ -131,6 +131,9 @@ pub struct Driver {
     /// The harvests answered since the gathering hosts last read them, and the last reply, for the run's checks.
     pub harvested: Vec<crate::hosts::gather::feed::Harvested>,
     pub last_harvest: Option<Value>,
+    /// The picked character's save entity (the purse, the bank's accounts, the items), which the windows read.
+    // shortcut: the save as it was entered; the server's later changes to the entity are not carried onto it yet.
+    pub entity: Option<Value>,
 }
 
 /// SPELLS.STD's records from ARENA2, empty without it.
@@ -159,14 +162,22 @@ pub fn book_of(save: &Value, std: &[dfo_assets::spells::SpellRecord]) -> Vec<Val
         .collect()
 }
 
-/// A book record as the spellbook window shows it.
-// shortcut: the effects' (group, subgroup) labels are left empty; fill them when the window's effect names are ported.
+/// A book record as the spellbook window shows it: each effect named by the Spell Maker's registry row of its classic
+/// pair (spellEffects.js SPELL_MAKER_EFFECTS' GroupName and SubGroupName, in English); an empty slot (type -1) names none.
 pub fn book_spell(v: &Value) -> dfo_intent::Spell {
     let n = |k: &str| v[k].as_f64().unwrap_or(0.0);
+    let byte = |x: f64| (x as i64) & 0xff;
+    let named = |e: &Value| {
+        let (t, s) = (e["type"].as_f64().filter(|t| *t >= 0.0)?, e["subType"].as_f64().unwrap_or(0.0));
+        let row = dfo_magic::maker::maker_effects()
+            .iter()
+            .find(|m| (m.kind & 0xff) == byte(t) && (m.sub_type & 0xff) == byte(s))?;
+        Some((row.group.clone(), row.subgroup.clone()))
+    };
     dfo_intent::Spell {
         name: v["name"].as_str().unwrap_or_default().to_string(),
         cost: n("cost") as i32,
-        effects: Vec::new(),
+        effects: v["effects"].as_array().into_iter().flatten().filter_map(named).collect(),
         icon: n("icon") as u16,
         target: n("rangeType") as u8,
         element: n("element") as u8,
@@ -277,6 +288,7 @@ impl Driver {
             pack: Vec::new(),
             harvested: Vec::new(),
             last_harvest: None,
+            entity: None,
         };
         // a session kept from an earlier run is tried first (storedSession): the list says whether it still holds
         if d.secret().is_some() {
@@ -493,6 +505,7 @@ impl Driver {
         self.stats = motor_stats(&me);
         self.book = book_of(save, &std_spells());
         self.pack = super::sheet::pack_tools(save);
+        self.entity = Some(save.clone());
         // the profession book reads as the save's character (`characterIdOf(playerEntity)`), from a new book each entry
         let character = save["characterId"].as_str().filter(|c| !c.is_empty()).map(str::to_string);
         super::prof::rejoined(&mut world.prof, character);
@@ -610,6 +623,11 @@ impl Driver {
             let route = match &act {
                 Intent::Ui(ask) if ask.screen == crate::hosts::gather::gather::HARVEST && ask.verb == "harvest" => {
                     self.harvest(world, ask.args.first().map_or("", String::as_str));
+                    continue;
+                }
+                // world.js's fork: online a trip over land is never the fast travel's teleport, and none goes up
+                Intent::Travel { .. } => {
+                    self.said.push(dfo_realm::online::lane::ONLINE_LAND_TRAVEL_REFUSAL.to_string());
                     continue;
                 }
                 Intent::Ui(ask) => {
@@ -764,6 +782,27 @@ mod tests {
             std::thread::sleep(Duration::from_millis(2));
         }
         panic!("never came");
+    }
+
+    #[test]
+    fn a_trip_over_land_is_refused_online_with_the_lanes_words() {
+        let front = Front::default();
+        let mut d = driver(Vec::new(), Arc::new(MemStorage::new()), &front);
+        let mut w = NetWorld::new();
+        dfo_intent::WorldSource::tick(&mut w, 0.0, &[Intent::Travel { px: 200, py: 150 }]);
+        d.send_acts(&mut w, &mut dfo_net::acts::ActBooks::default(), 0.0);
+        assert_eq!(d.said, vec![dfo_realm::online::lane::ONLINE_LAND_TRAVEL_REFUSAL.to_string()]);
+        assert!(w.take_acts().is_empty(), "the act was taken, not left for another send");
+    }
+
+    #[test]
+    fn the_spellbook_names_each_effect_by_its_registry_row_and_skips_empty_slots() {
+        let row = dfo_magic::maker::maker_effects().iter().find(|m| m.group == "Damage" && m.subgroup == "Health");
+        let row = row.expect("the registry names Damage Health");
+        let spell = json!({"name": "Fire", "effects": [
+            {"type": row.kind, "subType": row.sub_type}, {"type": -1, "subType": -1}
+        ]});
+        assert_eq!(book_spell(&spell).effects, vec![("Damage".to_string(), "Health".to_string())]);
     }
 
     #[test]

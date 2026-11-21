@@ -17,6 +17,7 @@ mod local_play;
 use std::sync::Arc;
 use std::time::Instant;
 
+use dfo_assets::maps::REGION_NAMES;
 use dfo_intent::{Event, Intent, Place, Player, Pose, WorldSource, WorldView};
 use dfo_motor::collider::Collider;
 use dfo_motor::motor::{Input, PlayerMotor, EYE_HEIGHT};
@@ -137,6 +138,10 @@ pub struct OnlineWorld {
     /// The stream's online calls (world/stream/online.rs) and their HTTP client.
     stream: crate::world::stream::online::StreamOnline,
     http: reqwest::Client,
+    /// The region the player last stood in outdoors (REGION_NAMES' index, -1 before any): the bank's.
+    region: i64,
+    /// The held map's world sheet, read once at the first frame in the world (None inside: no ARENA2).
+    sheet: Option<Option<crate::panels::netfeed::SheetRows>>,
 }
 
 impl OnlineWorld {
@@ -170,6 +175,8 @@ impl OnlineWorld {
             born: Instant::now(),
             stream: Default::default(),
             http: reqwest::Client::new(),
+            region: -1,
+            sheet: None,
         }
     }
 
@@ -275,21 +282,49 @@ impl OnlineWorld {
 }
 
 impl OnlineWorld {
-    /// Once a client frame, the parts the client owns: the sessions' rows served to its doors, the panes' rows into
-    /// its feed (panels/netfeed.rs) and the stream's online calls over its hosts (world/stream/online.rs).
+    /// Once a client frame, the parts the client owns: the sessions' rows served to its doors, the panes' rows and the
+    /// held map into its feed (panels/netfeed.rs), the journal's quests (`journal`, the quest host's entries) on the
+    /// player, and the stream's online calls over its hosts (world/stream/online.rs).
     pub fn frame_hooks(
         &mut self,
         doors: &mut crate::host::doors::Doors,
         feed: &mut crate::panels::feed::Feed,
         hosts: &mut crate::world::stream::Hosts,
+        journal: Vec<Vec<String>>,
     ) {
         for (setter, v) in self.driver.served.drain(..) {
             doors.serve(setter, &v);
         }
-        // shortcut: no served entity, guild view or home row reaches the online build yet, so only the ask box fills
-        crate::panels::netfeed::fill(feed, &mut self.world, &crate::panels::netfeed::PaneRows::default());
+        // a building's room names no region: the bank there is the street's
+        if let Some(Place::Exterior { region, .. } | Place::Dungeon { region, .. }) = &self.world.view().place {
+            if let Some(r) = REGION_NAMES.iter().position(|n| n == region) {
+                self.region = r as i64;
+            }
+        }
+        // shortcut: no guild view, ship or home row reaches the online build yet; those panes stay closed
+        let rows = crate::panels::netfeed::PaneRows {
+            entity: self.driver.entity.as_ref(),
+            bank_region: self.region,
+            online: true,
+            ..Default::default()
+        };
+        crate::panels::netfeed::fill(feed, &mut self.world, &rows);
+        // shortcut: each quest shows its latest entry (the lens's look), not every logged message as the JS's
+        // getAllQuestLogMessages does; carry the whole log when the quest host keeps it.
+        if let Some(p) = self.world.player().filter(|p| p.quests != journal) {
+            let mut p = p.clone();
+            p.quests = journal;
+            self.world.set_player(Some(p));
+        }
         if self.driver.place.is_none() {
             return;
+        }
+        if let Some(rows) = self.sheet.get_or_insert_with(crate::panels::netfeed::sheet_rows) {
+            // the place's pixel (a building's room keeps its street's); the heading as the sheet takes it, 0 north and
+            // clockwise (the port's forward is (sin yaw, cos yaw))
+            let yaw = f64::from(self.world.view().pose.yaw);
+            let me = self.origin.map(|(x, y)| (x as f64 + 0.5, y as f64 + 0.5, yaw));
+            crate::panels::netfeed::map(feed, rows, me);
         }
         let store = self.driver.shared_store();
         let session = dfo_net::identity::stored_session(&*store);

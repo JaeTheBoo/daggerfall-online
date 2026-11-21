@@ -457,7 +457,8 @@ impl Client {
         self.stream.frame(dt);
         self.seat_back();
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
-            o.frame_hooks(&mut self.doors, &mut self.panels.feed, &mut self.stream);
+            let journal = self.quest.looked.iter().map(|l| l.lines.clone()).collect();
+            o.frame_hooks(&mut self.doors, &mut self.panels.feed, &mut self.stream, journal);
         }
         let knocks = [self.play_clock.frame(self.clock_ms, true), self.doors.frame(self.clock_ms)];
         knocks.into_iter().flatten().for_each(|i| self.input.push(i));
