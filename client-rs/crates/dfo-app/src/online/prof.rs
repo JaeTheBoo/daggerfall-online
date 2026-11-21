@@ -155,10 +155,10 @@ impl Hall {
         super::prof_craft::station_at(station).is_some_and(|st| super::prof_craft::here(&st, self.building).is_some())
     }
 
-    /// The Stores' count a work may spend: own and bought.
+    /// profPages.js `workOf`: what a station may work of a material (book.js `storesWorkable`: own, bought, loose).
     fn held(&self, key: &str) -> i64 {
         let n = |k: &str| self.stores.get(key).and_then(|v| v.get(k)).and_then(Value::as_f64).unwrap_or(0.0);
-        (n("own") + n("bought")) as i64
+        (n("own") + n("bought") + n(dfo_trades::professions::ground::LOOSE_ORIGIN).trunc()) as i64
     }
 
     /// profPages.js's work rows for a station: its no-act works (`WORK_RECIPES` by station), and at the alchemy
@@ -191,13 +191,11 @@ impl Hall {
         if station == "alchemy" {
             let rank = self.rank_of("alchemy");
             rows.extend(dfo_magic::alchemy::potions().iter().map(|p| {
-                // shortcut: each ingredient is counted over every Stores key that holds it; one key may serve two.
-                let most = p
-                    .ingredients
-                    .iter()
-                    .map(|t| dfo_magic::alchemy::ingredient_keys(*t).iter().map(|k| self.held(k)).sum::<i64>())
-                    .min()
-                    .unwrap_or(0);
+                // profPages.js: the cauldron `brewKeys` fills, and whether the Stores hold what `brewSpends` spends.
+                let held = |k: &str| self.held(k) as f64;
+                let keys = dfo_magic::alchemy::brew_keys(Some(p), &held);
+                let spends = dfo_magic::alchemy::brew_spends(Some(p), &keys).unwrap_or_default();
+                let most = i64::from(!spends.is_empty() && spends.iter().all(|(k, n)| held(k) >= f64::from(*n)));
                 WorkRow {
                     id: format!("brew:{}", p.id),
                     line: format!("{} (rank {})", p.name, p.rank),

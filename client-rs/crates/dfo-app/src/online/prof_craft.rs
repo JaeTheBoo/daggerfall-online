@@ -315,20 +315,11 @@ impl Crafts {
         }
         if let Some(potion) = work.strip_prefix("brew:") {
             let p = dfo_magic::alchemy::potion_by_id(potion)?;
-            let stores = w.prof.book.state.stores.clone();
-            let held = |k: &str| {
-                let n = |f: &str| stores.get(k).and_then(|v| v.get(f)).and_then(Value::as_f64).unwrap_or(0.0);
-                n("own") + n("bought")
-            };
-            // CLIENT-DECIDES: each ingredient's Stores key, the one held most (the station's own pick, as the window's).
-            let keys: Vec<Value> = p
-                .ingredients
-                .iter()
-                .map(|t| {
-                    let ks = dfo_magic::alchemy::ingredient_keys(*t);
-                    let best = ks.iter().copied().max_by(|a, b| held(a).total_cmp(&held(b)));
-                    json!(best.unwrap_or(""))
-                })
+            // profPages.js: the cauldron `brewKeys` fills over what the station may work (`workOf`).
+            let book = &w.prof.book;
+            let keys: Vec<Value> = dfo_magic::alchemy::brew_keys(Some(p), &|k| book.stores_workable(k))
+                .into_iter()
+                .map(|k| json!(k))
                 .collect();
             let (id, keys) = (p.id.clone(), Value::Array(keys));
             self.spawn(d, w, Job::Brew, fee, move |book, h| book.brew(h, &id, &keys, &json!(fee), &Value::Null, false));
