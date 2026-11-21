@@ -1533,14 +1533,16 @@ impl Client {
             }
             self.magic.feed.frame = o.cast_frame();
             // gsout: my own aura and kit at my feet, as the service last stated them
-            // shortcut: the relay keeps no peer's `au`/`ak` (dfo-net relay Peer), so no peer wears one here, and the
-            // travel view is not read; feed them once the relay and the view carry them.
+            // shortcut: the travel view is not read; feed it once the view carries it.
             let (own_aura, own_kit) = o.own_aura();
             // pkg-dungeon: each minted token's aura and kit (world.js adoptIssued), and my own fold on a mount
             for who in std::mem::take(&mut o.driver.issued) {
                 self.magic.aura.issued(&who);
             }
             let mounted = o.motor_state().2;
+            let outdoors = matches!(dfo_intent::WorldSource::view(&o.world).place, Some(Place::Exterior { .. }));
+            let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin()).filter(|_| outdoors);
+            let peers = o.aura_peers(origin);
             // pkg-dungeon end
             let pose = dfo_intent::WorldSource::view(&o.world).pose;
             let spawned = dfo_intent::WorldSource::view(&o.world).place.is_some();
@@ -1553,6 +1555,7 @@ impl Client {
                 own_aura,
                 own_kit,
                 mounted,
+                peers,
                 ..Default::default()
             };
         }

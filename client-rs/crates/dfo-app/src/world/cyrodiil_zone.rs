@@ -2,9 +2,7 @@
 //! the land trace's picture (`cyrodiilBox`), then dfo-arena's `cyrodiil_mask_of` over it with the province's theatre
 //! as the pixel law. Made once, off the frame's thread; the PvP hosts read the ring under my map pixel
 //! (world.js wildFrame `wildRingAt`).
-//!
-//! Departure, named: the province's own water (cyrodiilZone.js provinceWaterAt, NIBEN-SEA) is not in the law, so the
-//! Niben and Lake Rumare stand outside the zone until it is ported.
+//! The law is the province's theatre or its own water (`provinceWaterAt`): the Niben and Lake Rumare are the zone's.
 
 use std::sync::mpsc::Receiver;
 
@@ -16,6 +14,37 @@ use super::theatres::theatre_at;
 
 /// cyrodiilZone.js CYRODIIL_THEATRE: tamrielLand.js IMPERIAL_ID, the province's THEATRE_KEYS index.
 pub const CYRODIIL_THEATRE: i64 = 9;
+
+/// cyrodiilZone.js PROVINCE_WATER_REACH: how far (picture units) a water pixel looks each side for the province's land.
+pub const PROVINCE_WATER_REACH: i64 = 12;
+
+/// `provinceWaterAt`: map pixel (x, y) is water by the land's own law with the province's land the nearest picture
+/// land on both sides, west and east or north and south, within PROVINCE_WATER_REACH.
+pub fn province_water_at(t: &TamrielTrace, x: i64, y: i64) -> bool {
+    let (qx, qy) = t.fit.bay_to_picture(x as f64 + 0.5, y as f64 + 0.5);
+    if t.law.province_key_at(qx, qy).is_some() {
+        return false;
+    }
+    let (px, py) = (qx.floor() as i64, qy.floor() as i64);
+    let (w, h) = (t.trace.w as i64, t.trace.h as i64);
+    if px < 0 || py < 0 || px >= w || py >= h {
+        return false;
+    }
+    let bank = |dx: i64, dy: i64| {
+        for k in 1..=PROVINCE_WATER_REACH {
+            let (bx, by) = (px + dx * k, py + dy * k);
+            if bx < 0 || by < 0 || bx >= w || by >= h {
+                return false;
+            }
+            let i = (by * w + bx) as usize;
+            if t.trace.land[i] != 0 {
+                return i64::from(t.trace.province[i]) == CYRODIIL_THEATRE;
+            }
+        }
+        false
+    };
+    (bank(-1, 0) && bank(1, 0)) || (bank(0, -1) && bank(0, 1))
+}
 
 /// `cyrodiilBox`: every picture unit whose middle is the province's, widened a unit each way, in map pixels.
 pub fn cyrodiil_box(t: &TamrielTrace) -> Option<CellBox> {
@@ -39,7 +68,7 @@ pub fn cyrodiil_box(t: &TamrielTrace) -> Option<CellBox> {
 
 /// The zone's mask over the trace (`cyrodiilMask`), None where the picture holds no such province.
 pub fn cyrodiil_mask(t: &TamrielTrace) -> Option<WildMask> {
-    let law = |x: i64, y: i64| theatre_at(t, x, y) == CYRODIIL_THEATRE;
+    let law = |x: i64, y: i64| theatre_at(t, x, y) == CYRODIIL_THEATRE || province_water_at(t, x, y);
     dfo_arena::wild::cyrodiil::cyrodiil_mask_of(cyrodiil_box(t), &law)
 }
 
