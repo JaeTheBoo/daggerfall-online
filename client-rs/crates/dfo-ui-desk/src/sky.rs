@@ -59,6 +59,18 @@ pub fn tone_life() -> SkyTone {
     }
 }
 
+/// ...and the Grave's grave-light violet, its ways filled in the lit red (revenantStarsWindow.js:GRAVE_TONE, plus).
+pub fn tone_grave() -> SkyTone {
+    SkyTone {
+        edge: [132.0 / 255.0, 104.0 / 255.0, 176.0 / 255.0, 0.45],
+        edge_lit: hex(0xd8432f, 1.0),
+        path: [216.0 / 255.0, 67.0 / 255.0, 47.0 / 255.0, 0.5],
+        rim: hex(0x7a62a8, 1.0),
+        lit: hex(0xd4bcff, 1.0),
+        lit_rim: hex(0x6b4fa0, 1.0),
+    }
+}
+
 /// A star of the sky.
 #[derive(Debug, Clone, PartialEq)]
 pub struct SkyStar {

@@ -412,6 +412,9 @@ impl NetWorld {
             self.ask_season_boards();
             return UiRoute::Window;
         }
+        if ask.screen == "arena" {
+            return ui::arena_gate::route(&ask.verb); // pkg-dungeon-windows
+        }
         // pkg-winrows-netrows2: a press sent to the service waits for its answer
         let route = ui::route(ask, &mut self.books);
         if let UiRoute::Account(a) = &route {

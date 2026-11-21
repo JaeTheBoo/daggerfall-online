@@ -10,6 +10,7 @@
 //! spellbook and pack), `hosts` (the app's scene hosts' requests) and `win_screens` (dfo-app's window hosts' own
 //! screens). `args` holds the helpers every family reads its arguments with.
 
+pub mod arena_gate; // pkg-dungeon-windows
 pub mod args;
 pub mod enh;
 pub mod hosts;
