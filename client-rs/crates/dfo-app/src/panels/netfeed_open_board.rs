@@ -276,7 +276,6 @@ impl NoticeState for NetNotice {
             rumour: self.rumour.clone(),
             gate: self.gate.clone(),
             sd: self.sd.clone(),
-            ..BoardRead::default()
         }
     }
     // noticeWindow.js boardBody's Help wanted: each line on offer, under the town's seal, taken with Take it
