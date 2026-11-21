@@ -62,6 +62,7 @@ dfo-rulesd = { path = "../dfo-rulesd" }
 dfo-rulesf = { path = "../dfo-rulesf" }
 # the rules the hosts3 hosts handed back (wind, rite, snow, caravan, monuments, raids, forecast, sd shapes ...)
 dfo-rulesl = { path = "../dfo-rulesl" }
+dfo-rulesn = { path = "../dfo-rulesn" }
 # the Steps' breath band (sd_steps_ride::sd_breath_band)
 dfo-rulesi = { path = "../dfo-rulesi" }
 # pkg-dungeon: wire.js hitSpellFields for a body's spell hit
@@ -72,7 +73,6 @@ dfo-rulesm = { path = "../dfo-rulesm" }
 indexmap = "2"
 # the Ghostfence's frame and pylon places (ghostfence, red_mountain)
 dfo-rulesj = { path = "../dfo-rulesj" }
-dfo-rulesn = { path = "../dfo-rulesn" }
 dfo-ruleso = { path = "../dfo-ruleso" }
 dfo-rulest = { path = "../dfo-rulest" }
 # a hull's walkable deck, baked off her probe (sail_deck::DeckBook), and the deck it gives (naval::deck)
