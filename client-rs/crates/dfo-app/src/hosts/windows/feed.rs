@@ -187,6 +187,23 @@ pub trait WindowRows {
     fn econ_town(&self) -> Option<(f64, f64, i32, i32)> {
         self.town_here().map(|t| (t.map_id, t.location_type as f64, t.px, t.py))
     }
+    // pkg-winrows-legacy
+    /// src/scenes/legacyHost.js `deps.on()`: Project Legacy runs for the one played (chargen done).
+    fn legacy_on(&self) -> bool {
+        false
+    }
+    /// src/scenes/legacyHost.js `adopt`: the line read at a load (the store's copy, the save's, the character), taken.
+    fn legacy_line(&self) -> Option<LegacyLine> {
+        None
+    }
+    /// src/scenes/legacyHost.js `legacySettings()`: the player's legacy settings.
+    fn legacy_settings(&self) -> Option<Value> {
+        None
+    }
+    /// src/scenes/legacyRemainsStand.js `feetOf(place)`: a remains row's place stood in the pool now.
+    fn legacy_feet(&self, _place: &Value) -> Option<[f64; 3]> {
+        None
+    }
 }
 
 // shortcut: the Roll's words are read by the waiting roll notice host; drop it when that host is fed.
@@ -253,4 +270,13 @@ pub enum HostWord {
     ChaseRoom { list: Vec<(String, Value, f64)>, me: Option<(f64, f64)> },
     /// src/scenes/townEconHost.js `command`: a `/town` line typed, with the region stood in.
     TownCommand { text: String, region: Option<i64> },
+}
+
+// pkg-winrows-legacy
+/// The line as a load reads it (src/scenes/legacyHost.js `mergeFamily(stored, saved, cid)`'s three).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct LegacyLine {
+    pub stored: Option<Value>,
+    pub saved: Option<Value>,
+    pub cid: Option<String>,
 }
