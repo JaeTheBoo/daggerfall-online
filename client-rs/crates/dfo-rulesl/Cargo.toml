@@ -1,0 +1,19 @@
+[package]
+name = "dfo-rulesl"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The rules the scene hosts handed back in the hosts3 round: wind, rites, snow cover, caravans, monuments, raid sites, forecasts, landforms, sweeps, town meets, saddles and the super dungeon's remnant shapes."
+
+[dependencies]
+# V8's Math (sin, cos, hypot) so numbers match the JS bit for bit
+dfo-motor = { path = "../dfo-motor" }
+# V8's pow and the wind's mulberry32 (src/systems/wind/wind.js seededRng)
+dfo-travel = { path = "../dfo-travel" }
+# ToUint32, Math.round, JS sort
+dfo-js = { path = "../dfo-js" }
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+dfo-items = { path = "../dfo-items" }
