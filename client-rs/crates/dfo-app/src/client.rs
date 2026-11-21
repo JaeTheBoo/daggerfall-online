@@ -1709,6 +1709,10 @@ impl Client {
                 return;
             }
         }
+        if self.panels.shown() == Some(crate::panels::PanelId::BankLedger) {
+            self.panels.mount(Box::new(EnhPanel::bank()));
+            return;
+        }
         if self.panels.shown() == Some(crate::panels::PanelId::ItemMaker) {
             self.panels.mount(Box::new(EnhPanel::maker()));
             return;

@@ -58,6 +58,7 @@ use dfo_ui_desk::bank::PurchaseRequest;
 use dfo_ui_enhanced::menu::overhauls::{
     preset_writes, sound_panel, texture_panel, End, RowEnds, TextureState, SOUND_ROWS,
 };
+use dfo_ui_panes::classic::bank::Txn as BankTxn;
 
 /// What the enhanced screens draw with, loaded once from the classic screens' art.
 pub struct EnhArt {
@@ -477,6 +478,8 @@ enum Kind {
     },
     /// The summoned daedra's words (`daedra`), as daedraSummonedWindow.js pages and answers them.
     Daedra(dfo_ui_cards::daedra::DaedraSummoned),
+    /// The bank's ledger (`bank`), with its open amount field: what it runs and what is typed.
+    Bank(Option<(BankTxn, String)>),
     /// The list picker under Enhanced Plus (src/ui/enhanced/enhancedPicker.js).
     Pick(picker::PickerData),
     /// A book read under the Enhanced skins (src/ui/enhanced/enhancedBook.js), the classic reader's lines.
@@ -583,6 +586,11 @@ impl EnhPanel {
         EnhPanel::new(PanelId::Enhanced, Kind::Daedra(d))
     }
 
+    /// enhancedPort.js over enhancedPorts.js `bank`: the bank's ledger under the Enhanced skins.
+    pub fn bank() -> EnhPanel {
+        EnhPanel::new(PanelId::Enhanced, Kind::Bank(None))
+    }
+
     /// enhancedPort.js over enhancedPorts.js `itemMaker`: the item maker under the Enhanced skins.
     pub fn maker() -> EnhPanel {
         EnhPanel::new(PanelId::Enhanced, Kind::Maker { at: 0.0, tab: 0 })
@@ -642,6 +650,7 @@ impl EnhPanel {
             (Kind::Transport(_), _) => PanelId::Transport.name().into(),
             (Kind::Potion { .. }, _) => PanelId::Potion.name().into(),
             (Kind::Maker { .. }, _) => PanelId::ItemMaker.name().into(),
+            (Kind::Bank(_), _) => PanelId::BankLedger.name().into(),
             (Kind::Daedra(_), _) => crate::screens::mounted::DAEDRA_DOOR.into(),
             (Kind::LevelUp { .. }, _) => "levelup".into(),
         }
@@ -714,6 +723,10 @@ impl EnhPanel {
             Kind::Read(d) => reader::sheet(v, d).map(Hit::Read),
             Kind::Pick(d) => picker::sheet(v, d).map(Hit::Pick),
             Kind::Coven(at) => port::sheet_at(v, &ports::coven(), *at).map(Hit::Port),
+            Kind::Bank(entry) => match c.feed.bank_ledger.as_ref() {
+                Some(b) => port::sheet(v, &ports::bank(&bank_state(b, entry.as_ref()))).map(Hit::Port),
+                None => Sheet::new(),
+            },
             Kind::Daedra(d) => {
                 port::sheet(v, &ports::daedra(None, None, &d.chunk, d.last_chunk, d.answered)).map(Hit::Port)
             }
@@ -965,6 +978,8 @@ impl EnhPanel {
                     _ => Out::None,
                 },
             },
+            // the ledger's acts are BankWindow's: the four amount presses open the field, the rest ask as buttons
+            (Kind::Bank(entry), Hit::Port(port::PortRequest::Act(a))) => bank_act(entry, &a),
             // the daedra's acts are DaedraSummoned's key and click, asked at its door as mounted.rs asks them
             (Kind::Daedra(d), Hit::Port(port::PortRequest::Act(a))) => {
                 daedra_out(if a == "continue" { d.click() } else { d.key(&a) })
@@ -1139,6 +1154,7 @@ impl EnhPanel {
             Kind::Shop | Kind::Port(_) => Out::SendClose(Intent::Shop(ShopAsk::Exit)),
             Kind::Coven(_) => Out::SendClose(super::ask(PanelId::Coven, "Close", Vec::new())),
             Kind::Daedra(d) => daedra_out(d.key("Escape")),
+            Kind::Bank(entry) if entry.is_some() => bank_act(entry, "cancel"),
             _ => Out::Close,
         }
     }
@@ -2536,6 +2552,26 @@ impl Panel for EnhPanel {
                 return Out::None;
             }
         }
+        // the ledger's amount field takes whole numbers; Enter runs it (BankWindow's key_down)
+        if let (Kind::Bank(entry @ Some(_)), PEv::Key { code, ch, .. }) = (&mut self.kind, ev) {
+            match (code, ch) {
+                ("Enter" | "NumpadEnter", _) => return bank_act(entry, "confirm"),
+                ("Escape", _) => return bank_act(entry, "cancel"),
+                ("Backspace", _) => {
+                    if let Some((_, t)) = entry.as_mut() {
+                        t.pop();
+                    }
+                    return Out::None;
+                }
+                (_, Some(d)) if d.is_ascii_digit() => {
+                    if let Some((_, t)) = entry.as_mut().filter(|(_, t)| t.len() < 9) {
+                        t.push(d);
+                    }
+                    return Out::None;
+                }
+                _ => return Out::None,
+            }
+        }
         if let (Kind::Pick(d), PEv::Key { code, .. }) = (&self.kind, ev) {
             return match picker::key(code, d) {
                 Some(r) => self.act(Hit::Pick(r), c),
@@ -3231,6 +3267,72 @@ fn daedra_out(a: Option<dfo_ui_cards::daedra::DaedraAct>) -> Out {
         Some(DaedraAct::Answer(yes)) => Out::Send(crate::panels::ask_named(door, "Answer", vec![yes.to_string()])),
         Some(DaedraAct::Close) => Out::SendClose(crate::panels::ask_named(door, "Close", Vec::new())),
         None => Out::None,
+    }
+}
+
+/// enhancedPorts.js `bank`'s state from the classic ledger's faces and its open field.
+// shortcut: no city, region, other banks or Silver (offline faces), add them when the ledger feed carries them
+fn bank_state(b: &dfo_ui_panes::classic::bank::BankView, entry: Option<&(BankTxn, String)>) -> ports::BankState {
+    let field = |t: BankTxn| match t {
+        BankTxn::DepositGold => ports::BankEntry::Deposit,
+        BankTxn::WithdrawGold => ports::BankEntry::Withdraw,
+        BankTxn::WithdrawLetter => ports::BankEntry::Letter,
+        BankTxn::RepayLoan => ports::BankEntry::Repay,
+        BankTxn::BorrowLoan => ports::BankEntry::Borrow,
+        BankTxn::None => ports::BankEntry::Other,
+    };
+    ports::BankState {
+        account_label: "Account balance".into(),
+        account: b.account.clone(),
+        inventory: b.inventory.clone(),
+        loan_due: b.loan_due.clone(),
+        loan_by: b.loan_by.clone(),
+        refused: if b.has_loan { Vec::new() } else { vec!["loanRepay".into()] },
+        entry: entry.map(|(t, typed)| (field(*t), typed.clone())),
+        ..ports::BankState::default()
+    }
+}
+
+/// bank.js's presses as BankWindow asks them: an amount press opens the field, Confirm commits a whole amount of at
+/// least one, the other presses go out as the window's buttons.
+fn bank_act(entry: &mut Option<(BankTxn, String)>, a: &str) -> Out {
+    use dfo_ui_panes::classic::bank::BankButton as B;
+    let id = PanelId::BankLedger;
+    let opens = match a {
+        "depositGold" => Some(BankTxn::DepositGold),
+        "withdrawGold" => Some(BankTxn::WithdrawGold),
+        "withdrawLetter" => Some(BankTxn::WithdrawLetter),
+        "loanRepay" => Some(BankTxn::RepayLoan),
+        _ => None,
+    };
+    if let Some(t) = opens.filter(|_| entry.is_none()) {
+        *entry = Some((t, String::new()));
+        return Out::None;
+    }
+    let button = match a {
+        "depositLetters" => Some(B::DepositLetters),
+        "loanBorrow" => Some(B::LoanBorrow),
+        "buyHouse" => Some(B::BuyHouse),
+        "sellHouse" => Some(B::SellHouse),
+        "buyShip" => Some(B::BuyShip),
+        "sellShip" => Some(B::SellShip),
+        _ => None,
+    };
+    match (a, button) {
+        (_, Some(b)) if entry.is_none() => Out::Send(super::ask(id, "Button", vec![format!("{b:?}")])),
+        ("confirm", _) => match entry.as_ref().map(|(t, typed)| (*t, typed.parse::<u32>().unwrap_or(0))) {
+            Some((t, n)) if n >= 1 => {
+                *entry = None;
+                Out::Send(super::ask(id, "Commit", vec![format!("{t:?}"), n.to_string()]))
+            }
+            _ => Out::None,
+        },
+        ("cancel", _) => {
+            *entry = None;
+            Out::None
+        }
+        ("exit", _) if entry.is_none() => Out::Close,
+        _ => Out::None,
     }
 }
 
