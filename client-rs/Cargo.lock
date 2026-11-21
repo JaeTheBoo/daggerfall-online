@@ -1086,6 +1086,7 @@ dependencies = [
  "dfo-js",
  "dfo-motor",
  "dfo-rulese",
+ "dfo-sheet",
  "dfo-sysb",
  "dfo-worldrules",
  "serde_json",
