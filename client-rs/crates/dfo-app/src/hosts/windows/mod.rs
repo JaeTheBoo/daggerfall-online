@@ -169,6 +169,10 @@ pub struct WindowHosts {
     pub boot_start: boot_start::BootStart,
     #[allow(dead_code)]
     pub spawn: spawn::SpawnHosts,
+    // pkg-winrows-callers
+    /// The travel map's fare reads (src/scenes/travelFareHost.js `travelFareDeps`), gathered as the map opens and
+    /// let go as it shuts.
+    pub fare: Option<travel_fare::FareDeps>,
     /// A unit host: its doors are its type's functions.
     #[allow(dead_code)]
     pub corpse: corpse::CorpsePrefabs,
@@ -213,6 +217,8 @@ impl WindowHosts {
         }
         // pkg-winrows-step
         out.take(self.step_events(rows));
+        // pkg-winrows-callers
+        out.take(self.lockpick.frame(f.now_ms));
         for i in intents {
             if let Intent::Ui(a) = i {
                 out.take(self.press(a, f, rows));
@@ -245,6 +251,8 @@ impl WindowHosts {
                 }
             }
             (lockpick::SCREEN, "Leave") => self.lockpick.close(true, true),
+            // pkg-winrows-callers
+            (lockpick::SCREEN, v @ ("Move" | "Aim" | "Press" | "Auto")) => self.lockpick.act(v, num(0)),
             (craft_writ::SCREEN, "Deliver") => match rows.writ(arg(0)) {
                 Some((book, items, w)) => self
                     .craft_writ
