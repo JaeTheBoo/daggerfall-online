@@ -110,8 +110,21 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     let eg_door = matches!(door.as_deref(), Some("egstart" | "egboard"));
     // src/scenes/eliteGates/egClient.js askStart: the preflight asked as the door opens (keys, starts, Rehearsal)
     let me = world.prof.account.clone().unwrap_or_default();
+    // egClient.js askStart: `[{ sub: me(), name: '' }, ...party().filter(m => m.sub !== me())].slice(0, 8)`, my own
+    // name the party's row for me
+    let party = world.social.picture.party.as_ref();
+    let mut members: Vec<(String, String)> = vec![(me.clone(), String::new())];
+    for m in party.into_iter().flat_map(|p| p.members.iter()) {
+        if m.row.acct == me {
+            members[0].1 = m.row.name.clone();
+        } else if !m.row.acct.is_empty() {
+            members.push((m.row.acct.clone(), m.row.name.clone()));
+        }
+    }
+    members.truncate(8);
+    let subs: Vec<String> = members.iter().map(|m| m.0.clone()).collect();
     match door.as_deref() {
-        Some(d @ ("egstart" | "egboard")) => world.trade.ask_eg_start(d, std::slice::from_ref(&me)),
+        Some(d @ ("egstart" | "egboard")) => world.trade.ask_eg_start(d, &subs),
         _ => world.trade.eg_door_shut(),
     }
     let t = world.trade.clone();
@@ -119,7 +132,7 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
         Box::new(LiveStart(eg_start_model(
             t.eg_starts.as_ref(),
             &me,
-            &[(me.clone(), String::new())],
+            &members,
             &world.books.world.eg_wager,
             true,
         ))) as Box<dyn StartState>
@@ -256,8 +269,6 @@ impl BrokerState for LiveBroker {
     }
 }
 
-// shortcut: the start window's members are me alone (egClient.js askStart reads the party's subs); upgrade when the
-// party's subs are on the net world.
 struct LiveStart(StartModel);
 
 impl StartState for LiveStart {
