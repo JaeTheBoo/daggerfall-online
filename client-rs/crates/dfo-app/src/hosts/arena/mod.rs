@@ -1,7 +1,7 @@
 //! The arena's scene on this client (src/scenes/arena/arenaBouts.js, scenes/arena/arenaOnline.js goTo): the bout I
 //! joined in the hall's book mirrored from its floor room's words, and its HUD's model.
 // shortcut: the floor's level stands with no banners hung, no exit doors and no crowd; the relay's fighters stand as
-// no puppets and are billed by no name draw.
+// no puppets.
 
 pub mod draw;
 pub mod relay_bout;
@@ -22,6 +22,21 @@ pub fn floor_name(kind: &str, side: Option<i64>) -> String {
         _ => "ladder",
     };
     format!("{ARENA_FLOOR_BLOCK}#{at}")
+}
+
+/// arenaFighters.js drawName: a name on DFU's stream seeded `seed`, Monster1's monsterName for bank 8, else personName.
+fn draw_name(seed: u32, bank: i64, gender: i64) -> String {
+    let mut rng = dfo_items::dfrandom::DfRandom::new(if seed == 0 { 1 } else { seed });
+    if bank == dfo_arena::arena::fighters::BANK_MONSTER1 {
+        return dfo_tail::revenant::record::monster_name(&mut rng, 8, gender == 1);
+    }
+    dfo_netrest::names::region::person_name(&mut rng, bank as f64, gender as f64, None, -1.0, None).unwrap_or_default()
+}
+
+/// world.js's deps.names: relay fighter `i` of mobile `mob` billed by fighterIdentity on the bout's seed.
+fn bill(seed: f64, i: i64, mob: i64) -> dfo_arena::duel::arena_link::FighterIdentity {
+    let id = dfo_arena::arena::fighters::fighter_identity(seed, i, mob, &mut draw_name);
+    dfo_arena::duel::arena_link::FighterIdentity { name: Some(id.name), home: Some(id.home), epithet: Some(id.epithet) }
 }
 
 /// The floor's arrival and banners a place's block name asks for, None for any other block.
@@ -92,7 +107,8 @@ impl ArenaHost {
             self.hud = None;
             return out;
         };
-        let names = |_: i64, _: i64| None;
+        let seed = f64::from(dfo_arena::duel::arena_brain::arena_bout_seed(&b.ask.o));
+        let names = |i: i64, mob: i64| Some(bill(seed, i, mob));
         for w in words {
             let Ok(w) = serde_json::from_value::<ArenaOut>(w.clone()) else { continue };
             let Some(h) = b.word(&w, now, me, &names) else { continue };
