@@ -21,6 +21,7 @@ pub mod elite;
 pub mod far_landmarks;
 pub mod far_ring;
 pub mod flag_cloth;
+pub mod foe_telegraph;
 pub mod fp_weapon;
 pub mod fx;
 pub mod gate_telegraph;
