@@ -54,6 +54,7 @@ pub fn station_of(profession: &str) -> Station {
         "jewelcrafting" => Station { a: "a jeweller's bench", who: "jeweller", noun: "jeweller's bench", kept: kept("The bench's wheel turned, but the realm has not answered yet. Your work is kept and will be made when it does."), xp: "Jewelcrafting", fee: l::JEWEL_FEE, builds: &[PAWN_SHOP, GEM_STORE] },
         "cooking" => Station { a: "a fire", who: "cook", noun: "fire", kept: kept("The pan hissed, but the realm has not answered yet. Your work is kept and will be made when it does."), xp: "Cooking", fee: 0.0, builds: &[] },
         "alchemy" => Station { a: "an alchemy station", who: "alchemist", noun: "station", kept: dfo_rulesd::systems::smith_items::CRAFT_KEPT_TEXT, xp: "Alchemy", fee: l::ALCHEMY_FEE, builds: &[ALCHEMIST, MAGES_HALL] },
+        "enchanting" => Station { a: "an enchanting station", who: "enchanter", noun: "station", kept: dfo_rulesd::systems::smith_items::CRAFT_KEPT_TEXT, xp: "Enchanting", fee: l::ENCHANT_FEE, builds: &[MAGES_HALL] },
         _ => Station { a: "an anvil", who: "smith", noun: "anvil", kept: dfo_rulesd::systems::smith_items::CRAFT_KEPT_TEXT, xp: "Smithing", fee: l::FORGE_FEE, builds: &[WEAPON_SMITH, ARMORER] },
     }
 }
@@ -67,6 +68,7 @@ pub fn station_at(id: &str) -> Option<Station> {
         "mason" => "masonry",
         "jeweller" => "jewelcrafting",
         "alchemy" => "alchemy",
+        "enchant" => "enchanting",
         _ => return None,
     };
     Some(station_of(prof))
@@ -236,6 +238,8 @@ enum Job {
     Craft(String),
     Work(String, &'static str),
     Brew,
+    /// The piece's provenance and its name.
+    Disenchant(String, String),
 }
 
 /// A craft under way, what it was and the fee it was pressed with.
@@ -334,10 +338,31 @@ impl Crafts {
         };
         let gold = d.entity.as_ref().and_then(|e| e["goldPieces"].as_f64()).unwrap_or(0.0);
         if fee > 0.0 && gold < fee {
+            if station == "enchant" {
+                return Some(format!(
+                    "The enchanter asks {} gold to take a piece apart.",
+                    dfo_travel::js::num_str(fee)
+                ));
+            }
             return Some(fee_text(st.who, fee, st.noun));
         }
         if self.running.is_some() {
             return Some(dfo_net::account::account_refusal_text("prof-busy").into());
+        }
+        if let Some(prov) = work.strip_prefix("dis:") {
+            let items = d.entity.as_ref().and_then(|e| e["items"].as_array().cloned()).unwrap_or_default();
+            let name = items
+                .iter()
+                .find(|x| x["provenance"].as_str() == Some(prov))
+                .and_then(|v| Some(dfo_items::Item(v.as_object()?.clone())))
+                .map_or("the piece".into(), |it| crate::itemart::rules().item_long_name(&it, Default::default()));
+            let p = json!(prov);
+            // shortcut: the realm's batch (realmGoldAct: the save checkpointed, the piece out inside the hold) is not
+            // run; the piece leaves the pack on the service's answer, as a session with no realm does.
+            self.spawn(d, w, Job::Disenchant(prov.to_string(), name), fee, move |book, h| {
+                book.disenchant(h, &p, &Value::Null, false)
+            });
+            return None;
         }
         if let Some(potion) = work.strip_prefix("brew:") {
             let p = dfo_magic::alchemy::potion_by_id(potion)?;
@@ -378,6 +403,26 @@ impl Crafts {
                     }
                 }
                 d.said.push(work_line(&id, &r, fee, who));
+                return;
+            }
+            Job::Disenchant(prov, name) => {
+                let ok = r.get("ok") == Some(&Value::Bool(true));
+                let gone = r.get("error").and_then(Value::as_str) == Some("prof-no-piece")
+                    && r.get("why").and_then(Value::as_str) == Some("disenchanted");
+                let mut out = false;
+                if let Some(save) = d.entity_mut().filter(|_| ok || gone) {
+                    if let Some(l) = save["items"].as_array_mut() {
+                        if let Some(at) = l.iter().position(|x| x["provenance"].as_str() == Some(prov.as_str())) {
+                            l.remove(at);
+                            out = true;
+                        }
+                    }
+                    let gold = save["goldPieces"].as_f64().unwrap_or(0.0);
+                    if out && fee > 0.0 {
+                        save["goldPieces"] = json!(gold - fee.min(gold));
+                    }
+                }
+                d.said.push(disenchant_line(&name, &r, if out { fee } else { 0.0 }, out));
                 return;
             }
             Job::Brew => {
@@ -537,6 +582,30 @@ pub fn work_line(id: &str, r: &Value, fee: f64, who: &str) -> String {
     format!("{verb} {} {label}{xp}{paid}.", dfo_travel::js::num_str(made))
 }
 
+/// professionsHost.js disenchant's answer in words: what the piece came apart into, its experience and the fee;
+/// a piece the service took already says so, its fee paid with it.
+pub fn disenchant_line(name: &str, r: &Value, fee: f64, out: bool) -> String {
+    let n = |x: f64| dfo_travel::js::num_str(x);
+    if r.get("ok") != Some(&Value::Bool(true)) {
+        if out && r.get("why").and_then(Value::as_str) == Some("disenchanted") {
+            let paid = if fee > 0.0 { format!("; you paid the enchanter {} gold", n(fee)) } else { String::new() };
+            return format!(
+                "{name} was already disenchanted. Its Essence is in your Stores, and it leaves your pack{paid}."
+            );
+        }
+        return crate::hosts::windows::station_fee::work_refusal_text(r);
+    }
+    let data = r.get("data").cloned().unwrap_or(Value::Null);
+    let got = match (data.get("essence").and_then(Value::as_f64), data.get("xp").and_then(Value::as_f64)) {
+        (Some(e), xp) if e.fract() == 0.0 => {
+            format!("{} Arcane Essence (+{} Enchanting experience)", n(e), n(xp.unwrap_or(0.0)))
+        }
+        _ => "Arcane Essence".into(),
+    };
+    let paid = if fee > 0.0 { format!(", and paid the enchanter {} gold", n(fee)) } else { String::new() };
+    format!("{name} comes apart into {got}{paid}.")
+}
+
 /// professionsHost.js brew's answer in words: what was brewed, its Alchemy experience and the alchemist's fee.
 pub fn brew_line(r: &Value, fee: f64) -> String {
     if r.get("ok") != Some(&Value::Bool(true)) {
@@ -596,5 +665,17 @@ mod tests {
         let p = &dfo_magic::alchemy::potions()[0];
         let b = json!({ "ok": true, "data": { "potion": p.id, "count": 1, "xp": 7 } });
         assert!(brew_line(&b, 25.0).ends_with("(+7 Alchemy experience), and paid the alchemist 25 gold."));
+    }
+
+    #[test]
+    fn a_disenchant_says_what_the_piece_came_apart_into() {
+        assert_eq!(here(&station_at("enchant").expect("the station"), Some(MAGES_HALL)), Some(50.0));
+        let r = json!({ "ok": true, "data": { "essence": 2, "xp": 10 } });
+        assert_eq!(
+            disenchant_line("Iron Dagger", &r, 50.0, true),
+            "Iron Dagger comes apart into 2 Arcane Essence (+10 Enchanting experience), and paid the enchanter 50 gold."
+        );
+        let gone = json!({ "ok": false, "error": "prof-no-piece", "why": "disenchanted" });
+        assert!(disenchant_line("Iron Dagger", &gone, 50.0, true).starts_with("Iron Dagger was already disenchanted."));
     }
 }

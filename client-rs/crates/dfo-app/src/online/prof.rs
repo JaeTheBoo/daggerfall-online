@@ -128,6 +128,8 @@ pub struct Hall {
     building: Option<i64>,
     /// What the service says the character made (crafts, works, brews), for the first-time standings.
     made: Option<[Vec<String>; 3]>,
+    /// The pack's pieces the enchanting station may take apart: provenance, name, Essence.
+    disenchantable: Vec<(String, String, f64)>,
 }
 
 impl Hall {
@@ -137,7 +139,18 @@ impl Hall {
             stores: book.state.stores.clone(),
             building: None,
             made: book.state.made.clone(),
+            disenchantable: Vec::new(),
         }
+    }
+
+    /// The Hall over the pack `items` (profPages.js `disenchantableOf`).
+    pub fn pack(self, items: &[Value]) -> Hall {
+        let disenchanter = self
+            .tracks
+            .get("enchanting")
+            .map(|t| dfo_trades::professions::law::specs_at(t).0)
+            .is_some_and(|s| s.as_str() == Some(dfo_magic::alchemy::DISENCHANTER));
+        Hall { disenchantable: disenchantable_of(items, disenchanter), ..self }
     }
 
     /// The Hall where the player stands in building `b` (prof_craft.rs `here`).
@@ -188,6 +201,15 @@ impl Hall {
                 }
             })
             .collect();
+        if station == "enchant" {
+            rows.extend(self.disenchantable.iter().map(|(prov, name, essence)| WorkRow {
+                id: format!("dis:{prov}"),
+                line: format!("{name}: {} Arcane Essence", dfo_travel::js::num_str(*essence)),
+                verb: "Disenchant".into(),
+                most: 1,
+                enabled: here,
+            }));
+        }
         if station == "alchemy" {
             let rank = self.rank_of("alchemy");
             rows.extend(dfo_magic::alchemy::potions().iter().map(|p| {
@@ -330,6 +352,48 @@ const STATIONS: [(&str, &str, &str); 9] = [
     ("alchemy", "Alchemy", ""),
     ("enchant", "Enchanting", ""),
 ];
+
+/// alchemyLaw.js `piecePoints`: the enchantment points a recipe's piece carried (its template's, a jewel's own share).
+pub fn piece_points(recipe: &str) -> f64 {
+    let Some(r) = dfo_rulesd::net::recipe_law::recipe_by_id(Some(&json!(recipe))) else { return 0.0 };
+    let t = r.get("templateIndex").and_then(Value::as_f64).unwrap_or(f64::NAN);
+    let base = crate::itemart::rules().book.by_index(t).and_then(|t| t.enchantment_points).unwrap_or(0.0);
+    match dfo_magic::enchant::jewel_by_id(str_of(r, "id")).filter(|_| str_of(r, "kind") == "jewel") {
+        Some(j) => dfo_magic::enchant::jewel_points(j, base, None),
+        None => base,
+    }
+}
+
+/// profPages.js `disenchantableOf`: the pack's crafted pieces (a provenance and a recipe), none the table refuses or
+/// a lock holds, each with its points' Essence; a piece of none left out.
+// shortcut: a piece a kept act holds (`pieceKept`) is not read; the service refuses it.
+pub fn disenchantable_of(items: &[Value], disenchanter: bool) -> Vec<(String, String, f64)> {
+    let rules = crate::itemart::rules();
+    items
+        .iter()
+        .filter_map(|v| {
+            let prov = v.get("provenance").and_then(Value::as_str).filter(|p| !p.is_empty())?;
+            let recipe = v.get("recipe").and_then(Value::as_str)?;
+            let it = dfo_items::Item(v.as_object()?.clone());
+            if dfo_economy::trade_modes::trade_refusal(rules, Some(&it), &[]).is_some()
+                || dfo_rulesc::systems::item::marks::is_locked(v)
+            {
+                return None;
+            }
+            let jewel = dfo_rulesd::net::recipe_law::recipe_by_id(Some(&json!(recipe)))
+                .is_some_and(|r| str_of(r, "kind") == "jewel");
+            let own = v.get("enchantmentPoints").and_then(Value::as_f64).filter(|p| p.fract() == 0.0);
+            let points = match own {
+                Some(p) if jewel => p,
+                _ => piece_points(recipe),
+            };
+            (points > 0.0).then(|| {
+                let name = rules.item_long_name(&it, Default::default());
+                (prov.to_string(), name, dfo_magic::alchemy::essence_of(points, disenchanter))
+            })
+        })
+        .collect()
+}
 
 /// recipeLaw.js `FIRST_MAKE_SHARE`: what one first-make pays on each crafting track.
 pub const FIRST_MAKE_SHARE: [(&str, i64); 4] =
@@ -511,12 +575,8 @@ impl dfo_ui_systems::professions::ProfState for Hall {
                     })
                     .collect();
                 let here = self.works_here(prof) || self.works_at(id);
-                // shortcut: a disenchant (the pack's crafted pieces into Essence) is not worked online yet.
-                let mut notes =
+                let notes =
                     if here { Vec::new() } else { vec![format!("Go to a {} to work here.", head.to_lowercase())] };
-                if *id == "enchant" {
-                    notes.push("Disenchanting is not yet open to online characters.".into());
-                }
                 StationView {
                     id: (*id).into(),
                     here,
