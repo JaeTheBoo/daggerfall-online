@@ -80,7 +80,12 @@ impl Run {
 
     /// One frame of 1/60 s, at about the wall's pace so the sockets and the service answer between frames.
     fn frame(&mut self) {
-        self.c.frame(&self.gpu, 1.0 / 60.0).expect("a frame");
+        self.frame_by(1.0 / 60.0);
+    }
+
+    /// One frame of `dt` seconds of game time.
+    fn frame_by(&mut self, dt: f64) {
+        self.c.frame(&self.gpu, dt).expect("a frame");
         std::thread::sleep(Duration::from_millis(5));
     }
 
@@ -788,61 +793,83 @@ fn local_play_dungeon() {
         panic!("the save never stood in the dungeon with a seat: {}", report.display());
     }
 
-    // a foe the server holds: the pool's nearest living one
-    // the dungeon's held foes, as the server's last `foes` frame lays them (`i`, feet `f`, dead `d`)
-    let foes_heard = |r: &Run| -> Vec<(u64, [f64; 3], bool)> {
+    // the dungeon's held foes as the server's `foes` frames lay them (`i`, feet `f`, dead `d`), each frame read once:
+    // a frame names only the foes it moves, so the last one alone loses the rest (and a foe's fall)
+    let mut foes: std::collections::BTreeMap<u64, ([f64; 3], bool)> = Default::default();
+    let mut read = 0;
+    let mut hear = |r: &Run, foes: &mut std::collections::BTreeMap<u64, ([f64; 3], bool)>| {
         let sent = r.gs_sent.lock().unwrap();
-        let last = sent.iter().rev().find(|t| t.starts_with("heard Text") && t.contains("\\\"t\\\":\\\"foes\\\""));
-        let Some(text) = last.and_then(|t| t.find('"').map(|a| &t[a..])) else { return Vec::new() };
-        let Ok(json) = serde_json::from_str::<String>(text.trim_end_matches(')')) else { return Vec::new() };
-        let v: Value = serde_json::from_str(&json).unwrap_or_default();
-        v["data"]["f"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(|f| {
-                let at = f["f"].as_array()?;
-                let p = [at.first()?.as_f64()?, at.get(1)?.as_f64()?, at.get(2)?.as_f64()?];
-                Some((f["i"].as_u64()?, p, f["d"].as_u64() == Some(1)))
-            })
-            .collect()
+        for t in sent[read..].iter().filter(|t| t.starts_with("heard Text") && t.contains("\\\"t\\\":\\\"foes\\\"")) {
+            let Some(text) = t.find('"').map(|a| &t[a..]) else { continue };
+            let Ok(json) = serde_json::from_str::<String>(text.trim_end_matches(')')) else { continue };
+            let v: Value = serde_json::from_str(&json).unwrap_or_default();
+            for f in v["data"]["f"].as_array().into_iter().flatten() {
+                let (Some(i), Some(at)) = (f["i"].as_u64(), f["f"].as_array()) else { continue };
+                let p = [0, 1, 2].map(|a| at.get(a).and_then(Value::as_f64).unwrap_or(f64::NAN));
+                let dead = f["d"].as_u64() == Some(1) || foes.get(&i).is_some_and(|e| e.1);
+                foes.insert(i, (p, dead));
+            }
+        }
+        read = sent.len();
     };
-    let held = |r: &mut Run| {
+    // a foe the server holds: the nearest living one not given up on
+    let nearest = |r: &mut Run, foes: &std::collections::BTreeMap<u64, ([f64; 3], bool)>, skip: &[u64]| {
         let feet = r.feet();
         let d = |p: [f64; 3]| (0..3).map(|a| (p[a] - feet[a]).powi(2)).sum::<f64>().sqrt(); // a foe on another floor is far
-        foes_heard(r).into_iter().filter(|f| !f.2).map(|f| (f.0, f.1)).min_by(|a, b| d(a.1).total_cmp(&d(b.1)))
+        let live = foes.iter().filter(|(k, f)| !f.1 && !skip.contains(k) && d(f.0).is_finite());
+        live.map(|(k, f)| (*k, f.0)).min_by(|a, b| d(a.1).total_cmp(&d(b.1)))
     };
-    let ok = r.until(60, |r| held(r).is_some());
-    let first = held(&mut r);
+    let ok = r.until(60, |r| {
+        hear(r, &mut foes);
+        nearest(r, &foes, &[]).is_some()
+    });
+    let first = nearest(&mut r, &foes, &[]);
     r.step("held_foe", ok, json!({"foe": first.map(|f| f.0), "at": first.map(|f| f.1)}));
 
     // walk to it and swing until it falls, facing it each frame
     let mut killed = None;
     let t = Instant::now();
     // a debug build draws about a frame a second in the dungeon: ten minutes of wall time to fell it
-    // one foe to the end: the nearest one changes as the pack moves, and the blows spread over them
-    let mut target = None;
+    // one foe to the end (the nearest one changes as the pack moves, and the blows spread over them), unless the
+    // walk never brings it into reach (a ledge, a rail): then the next
+    let (mut target, mut skip, mut far) = (None::<u64>, Vec::new(), 0);
     while t.elapsed() < Duration::from_secs(600) {
-        let kept = target.and_then(|k| foes_heard(&r).into_iter().find(|f| f.0 == k && !f.2).map(|f| (f.0, f.1)));
-        let Some((k, at)) = kept.or_else(|| held(&mut r)) else { break };
-        target = Some(k);
-        let feet = r.feet();
-        let d = [at[0] - feet[0], at[1] + 1.0 - (feet[1] + 1.6), at[2] - feet[2]];
-        let flat = (d[0] * d[0] + d[2] * d[2]).sqrt();
-        (r.c.input.yaw, r.c.input.pitch) = (d[0].atan2(d[2]) as f32, d[1].atan2(flat) as f32); // a pushed Look is overridden by the input's own
-        r.c.key(KeyCode::KeyW, flat > 1.6, false);
-        if flat <= 2.4 {
-            r.c.input.push(Intent::Attack);
-        }
-        for _ in 0..6 {
-            r.frame();
-        }
-        let (hits, heard) = (r.gs_said("\"t\":\"hit\"").len(), r.gs_sent.lock().unwrap().len());
-        eprintln!("local play: swinging at {k}, {flat:.1} m off, {hits} hits up, {heard} frames, {:?} in", t.elapsed());
-        if foes_heard(&r).iter().any(|f| f.0 == k && f.2) {
+        hear(&r, &mut foes);
+        if let Some(k) = target.filter(|k| foes.get(k).is_some_and(|f| f.1)) {
             killed = Some(k);
             break;
         }
+        let kept = target.and_then(|k| foes.get(&k).filter(|f| !f.1).map(|f| (k, f.0)));
+        let Some((k, at)) = kept.or_else(|| nearest(&mut r, &foes, &skip)) else { break };
+        far = if target == Some(k) { far } else { 0 };
+        target = Some(k);
+        let feet = r.feet();
+        let d = [at[0] - feet[0], at[1] + 0.9 - (feet[1] + 1.6), at[2] - feet[2]];
+        let flat = (d[0] * d[0] + d[2] * d[2]).sqrt();
+        let reach = (flat * flat + d[1] * d[1]).sqrt();
+        (r.c.input.yaw, r.c.input.pitch) = (d[0].atan2(d[2]) as f32, d[1].atan2(flat) as f32); // a pushed Look is overridden by the input's own
+        r.c.key(KeyCode::KeyW, flat > 1.2, false);
+        // the swing's reach (dfo-combat reach.rs WEAPON_REACH, 2.5 m from the eye to the foe's middle)
+        if reach <= 2.4 {
+            r.c.input.push(Intent::Attack);
+            far = 0;
+        } else {
+            far += 1;
+        }
+        if far > 20 {
+            skip.push(k);
+            target = None;
+        }
+        // the longest frame the client takes (client.rs MAX_DT): a debug build draws a few frames a second, and at
+        // 1/60 s a frame the swing's own clock (about a second a blow) ran twenty times slower than the server's
+        for _ in 0..6 {
+            r.frame_by(crate::client::MAX_DT);
+        }
+        let (hits, heard) = (r.gs_said("\"t\":\"hit\"").len(), r.gs_sent.lock().unwrap().len());
+        eprintln!(
+            "local play: swinging at {k}, {reach:.1} m off, {hits} hits up, {heard} frames, {:?} in",
+            t.elapsed()
+        );
     }
     r.c.key(KeyCode::KeyW, false, false);
     let ok = killed.is_some();
