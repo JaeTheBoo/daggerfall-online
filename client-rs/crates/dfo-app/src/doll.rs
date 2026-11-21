@@ -113,9 +113,96 @@ pub fn compose_player(read: &dyn Fn(&str) -> Option<Vec<u8>>, pal: &DfPalette, p
     Ok(compose(pal, &body, cloak.as_ref(), &items, plan.chest_covered, plan.legs_covered, false))
 }
 
+/// pkg-dungeon: remotePlayers.js:peerStubEntity: a peer's look as the doll's player. The look is relay data: the race
+/// and face are clamped, an item outside the doll's groups or past the 27 slots is dropped.
+// shortcut: either-hand weapons, artifact pictures and hand wraps are drawn as plain pieces.
+pub fn peer_player(look: &serde_json::Value) -> Player {
+    const GROUPS: [&str; 5] = ["MensClothing", "WomensClothing", "Armor", "Weapons", "Jewellery"];
+    let uint = |v: Option<&serde_json::Value>, max: f64| {
+        v.and_then(|v| v.as_f64()).filter(|v| *v >= 0.0).map(|v| v.min(max).floor())
+    };
+    let race = look.get("race").and_then(|r| r.as_str()).map_or("Breton".to_string(), |r| r.chars().take(16).collect());
+    let female = look.get("gender").and_then(|g| g.as_str()) == Some("female");
+    let face = uint(look.get("faceIndex"), 9.0).unwrap_or(0.0) as u8;
+    let mut items = Vec::new();
+    for it in look.get("items").and_then(|i| i.as_array()).into_iter().flatten().take(27) {
+        let Some(ti) = uint(it.get("templateIndex"), 65535.0) else { continue };
+        let Some(slot) = uint(it.get("equipSlot"), 1e6).filter(|s| *s < 27.0) else { continue };
+        let Some(group) = it.get("group").and_then(|g| g.as_str()).and_then(|g| GROUPS.iter().position(|x| *x == g))
+        else {
+            continue;
+        };
+        let Some(t) = crate::itemart::rules().book.by_index(ti) else { continue };
+        let n = |v: Option<f64>| v.unwrap_or(0.0) as i32;
+        let look = Look {
+            group: group as u8,
+            template: ti as i32,
+            archive: n(t.player_texture_archive),
+            record: n(t.player_texture_record),
+            variants: n(t.variants),
+            draw_order: n(t.draw_order_or_effect),
+            material: n(uint(it.get("material"), 4095.0)),
+            variant: n(uint(it.get("variant"), 4095.0)),
+            dye: uint(it.get("dye"), 255.0).map(|d| d as u8),
+            slot: slot as i32,
+            either_hand: false,
+            artifact_record: None,
+            hand_wraps: false,
+        };
+        items.push(dfo_intent::Item { worn: Some(slot as u8), look: Some(look), ..Default::default() });
+    }
+    Player { race, female, face, items, ..Default::default() }
+}
+
+/// pkg-dungeon: remotePlayers.js alphaBounds and cropRgba (bottom up): the figure out of a doll's panel, rows in
+/// the billboard's order. None for an empty doll.
+pub fn figure(rgba: &[u8], w: u32, h: u32) -> Option<(Vec<u8>, u32, u32)> {
+    let (w, h) = (w as usize, h as usize);
+    let (mut x0, mut y0, mut x1, mut y1) = (w, h, 0, 0);
+    let mut any = false;
+    for y in 0..h {
+        for x in 0..w {
+            if rgba[(y * w + x) * 4 + 3] != 0 {
+                (x0, y0, x1, y1, any) = (x0.min(x), y0.min(y), x1.max(x), y1.max(y), true);
+            }
+        }
+    }
+    if !any {
+        return None;
+    }
+    let (cw, ch) = (x1 - x0 + 1, y1 - y0 + 1);
+    let mut out = vec![0; cw * ch * 4];
+    for y in 0..ch {
+        let src = ((y0 + y) * w + x0) * 4;
+        out[(ch - 1 - y) * cw * 4..(ch - y) * cw * 4].copy_from_slice(&rgba[src..src + cw * 4]);
+    }
+    Some((out, cw as u32, ch as u32))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_peer_look_is_clamped_to_the_dolls_fields() {
+        let look = serde_json::json!({ "race": "Nord", "gender": "female", "faceIndex": 40,
+            "items": [{ "templateIndex": 999999, "group": "Armor", "equipSlot": 3 }, { "templateIndex": 1, "group": "Junk", "equipSlot": 3 }] });
+        let p = peer_player(&look);
+        assert_eq!((p.race.as_str(), p.female, p.face), ("Nord", true, 9));
+        assert!(p.items.is_empty());
+    }
+
+    #[test]
+    fn a_figure_is_cropped_and_turned_bottom_up() {
+        let mut rgba = vec![0u8; 3 * 3 * 4];
+        rgba[(3 + 1) * 4 + 3] = 255;
+        rgba[(2 * 3 + 1) * 4] = 7;
+        rgba[(2 * 3 + 1) * 4 + 3] = 255;
+        let (out, w, h) = figure(&rgba, 3, 3).unwrap();
+        assert_eq!((w, h), (1, 2));
+        assert_eq!(out[0], 7, "the bottom row first");
+        assert!(figure(&[0; 4], 1, 1).is_none());
+    }
 
     #[test]
     fn a_race_names_its_art_and_body_shape() {
