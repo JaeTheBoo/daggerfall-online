@@ -7,6 +7,7 @@ use std::collections::{HashMap, HashSet};
 
 use dfo_rulesf::systems::boss_traits as bt;
 use dfo_rulesf::systems::boss_traits::{boss_traits_met_line, boss_ward_broke_line, boss_wrath_line};
+use dfo_rulesq::foe_traits::{traits_frame, FrameFoe};
 use serde_json::Value;
 
 use super::WinOut;
@@ -65,7 +66,7 @@ impl FoeTraits {
     #[allow(clippy::too_many_arguments)]
     pub fn strike(
         &mut self,
-        traits: &[&str],
+        traits: &[&'static str],
         damage: f64,
         kind: bt::BlowKind,
         weapon: Option<&Value>,
@@ -73,26 +74,20 @@ impl FoeTraits {
         rri: &dfo_items::rri::Rri,
         thorns: &mut dyn FnMut(f64),
     ) -> (f64, Option<(f64, &'static str)>, WinOut) {
-        let d = bt::boss_strike_at(traits, damage, kind, weapon, whole, rri, thorns);
-        let retell = (d != damage).then_some((d, "Resisted"));
-        (d, retell, WinOut { says: self.taught.teach(traits), ..Default::default() })
+        let e = bt::BossFoe { boss_traits: traits.to_vec(), ..Default::default() };
+        let s = dfo_rulesq::foe_traits::strike_traits(&e, damage, kind, weapon, whole, rri, &mut self.taught, thorns);
+        let retell = s.retell.map(|d| (d, dfo_rulesq::foe_traits::RESISTED_TAG));
+        (s.damage, retell, WinOut { says: s.lines, ..Default::default() })
     }
 
     // pkg-winrows-smallports
     /// src/scenes/foeTraitsHost.js:traitsFrame: the traits' clock ticked (`dt` 0 holds it); on the client that steps
     /// the room's foes (`authority`), a wrath come due turns, said in the foe's name. `foes`: (name, dead, entity).
     pub fn frame(&mut self, foes: &mut [(String, bool, bt::BossFoe)], authority: bool, now_ms: f64, dt: f64) -> WinOut {
-        let s = self.clock.tick(now_ms, dt.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater));
-        let mut out = WinOut::default();
-        if !authority {
-            return out;
-        }
-        for (name, dead, e) in foes.iter_mut() {
-            if !*dead && e.boss_wrath_from.is_some() && bt::boss_traits_tick(e, s) {
-                out.says.push(boss_wrath_line(name));
-            }
-        }
-        out
+        let mut room: Vec<FrameFoe> =
+            foes.iter_mut().map(|(name, dead, entity)| FrameFoe { dead: *dead, entity, name }).collect();
+        let says = traits_frame(&mut self.clock, now_ms, &mut room, authority, dt);
+        WinOut { says, ..Default::default() }
     }
 
     /// A foe gone: its lines are forgotten.
