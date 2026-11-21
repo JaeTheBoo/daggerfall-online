@@ -63,11 +63,8 @@ impl WidgetArt {
 }
 
 /// `usableMagicItems` over the online pack: the items the pack lists on its magic tab, worn ones left out.
-// shortcut: the wire's Item carries no enchantments, so "has a CastWhenUsed enchantment or is a potion"
-// (useMagicItemWindow.js:usableMagicItems) reads as "listed on the magic items tab"; upgrade when Item says its
-// enchantment kinds. PARTLY.
 pub fn usable_items(p: &Player) -> Vec<(u64, String)> {
-    p.items.iter().filter(|i| i.worn.is_none() && i.tab == 1).map(|i| (i.id, i.name.clone())).collect()
+    p.items.iter().filter(|i| i.worn.is_none() && i.usable).map(|i| (i.id, i.name.clone())).collect()
 }
 
 pub enum Widget {
@@ -218,7 +215,7 @@ mod tests {
     use dfo_intent::Item;
 
     fn pack() -> Player {
-        let it = |id, tab, worn| Item { id, name: format!("i{id}"), tab, worn, ..Item::default() };
+        let it = |id, tab, worn| Item { id, name: format!("i{id}"), tab, worn, usable: tab == 1, ..Item::default() };
         Player { items: vec![it(1, 0, None), it(2, 1, None), it(3, 1, Some(4))], ..Player::default() }
     }
 
