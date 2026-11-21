@@ -29,6 +29,10 @@ struct Stood {
     doc: Value,
     draft: bool,
     meshes: Vec<MeshData>,
+    // pkg-worldhosts-passes
+    /// Each mesh's part casts into the sun's shadow maps (the part's `shadow`, poiHost.js drawSeen's NO_SHADOW).
+    casts: Vec<bool>,
+    // pkg-worldhosts-passes end
     /// The height it was placed at (NaN: no ground under it yet).
     y: f64,
 }
@@ -106,9 +110,9 @@ impl PoiStand {
                 continue;
             }
             match self.stand(&e, t, y) {
-                Ok(Some(meshes)) => {
+                Ok(Some((meshes, casts))) => {
                     self.failed.remove(&id);
-                    self.standing.insert(id, Stood { doc: e.doc, draft: e.draft, meshes, y });
+                    self.standing.insert(id, Stood { doc: e.doc, draft: e.draft, meshes, casts, y });
                     changed = true;
                 }
                 Ok(None) => {}
@@ -126,13 +130,22 @@ impl PoiStand {
         self.standing.values().flat_map(|s| &s.meshes)
     }
 
+    // pkg-worldhosts-passes
+    /// The POIs' meshes standing now with whether each casts a shadow, in [`Self::meshes`]' order: the sun shadow pass
+    /// (being built on the render-shadow branch) reads the flag; MeshData carries none yet.
+    #[allow(dead_code, reason = "the sun shadow pass reads it once it lands")]
+    pub fn meshes_casting(&self) -> impl Iterator<Item = (&MeshData, bool)> {
+        self.standing.values().flat_map(|s| s.meshes.iter().zip(s.casts.iter().copied()))
+    }
+    // pkg-worldhosts-passes end
+
     /// The pictures made since the last call.
     pub fn textures(&mut self) -> Vec<TextureData> {
         std::mem::take(&mut self.textures)
     }
 
     /// One POI's parts placed at height `y` in the pixel whose translation is `t`; None while a byte is not held.
-    fn stand(&mut self, e: &FeedEntry, t: [f64; 3], y: f64) -> Result<Option<Vec<MeshData>>, String> {
+    fn stand(&mut self, e: &FeedEntry, t: [f64; 3], y: f64) -> Result<Option<Parts>, String> {
         let parts = e.doc.get("parts").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
         let mut meshes = Vec::new();
         for p in parts {
@@ -150,6 +163,9 @@ impl PoiStand {
             meshes.iter().map(|m| (m.bounds_min.map(|v| v as f64), m.bounds_max.map(|v| v as f64))).collect();
         let placed = place_parts(&e.doc, y, &bounds);
         let mut out = Vec::new();
+        // pkg-worldhosts-passes: each part's `shadow` (absent or false: none, poiHost.js `p.shadow ? undefined : NO_SHADOW`)
+        let casts = parts.iter().map(|p| p.get("shadow").and_then(Value::as_bool).unwrap_or(false)).collect();
+        // pkg-worldhosts-passes end
         for ((p, mesh), at) in parts.iter().zip(&meshes).zip(&placed) {
             let (model, _) = scene_part(at, t);
             let materials = p.get("materials").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
@@ -160,7 +176,7 @@ impl PoiStand {
             }
             out.push(part_mesh(mesh, &keys, model, det3(&at.local) < 0.0));
         }
-        Ok(Some(out))
+        Ok(Some((out, casts)))
     }
 
     /// A material's picture's key, made once a look (its colour over its texture); None while the texture is not held.
@@ -208,6 +224,9 @@ impl PoiStand {
 }
 
 // pkg-worldhosts-passes
+/// A POI's part meshes and whether each casts a shadow.
+type Parts = (Vec<MeshData>, Vec<bool>);
+
 /// bakeEmissionSteps (dfo-rulesn poi_bakes::bake_emission): the emissive picture (`glow`, decoded) times the emissive
 /// colour at the albedo's size, its rows turned back to the decoded order the albedo keeps. None for a material that
 /// emits nothing, or for an emissive picture whose size is not the albedo's (the glow layer shares its texture's).
@@ -334,6 +353,9 @@ mod tests {
         assert!(h.frame(&flat, 0.0));
         let m: Vec<_> = h.meshes().collect();
         assert_eq!(m.len(), 1);
+        // pkg-worldhosts-passes: the part's `shadow: false` rides beside its mesh
+        assert_eq!(h.meshes_casting().map(|(_, c)| c).collect::<Vec<_>>(), [false]);
+        // pkg-worldhosts-passes end
         // snap: the ground (12) plus its place's y (0.5), at its pixel's corner plus its place.
         assert_eq!([m[0].model[12], m[0].model[13], m[0].model[14]], [-719.2, 12.5, 609.6]);
         let tex = h.textures();
