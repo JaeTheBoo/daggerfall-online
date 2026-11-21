@@ -7,8 +7,9 @@
 //! The market service's reads come through [`MarketState`]; every press answers a [`MarketIntent`]. The tab keeps only
 //! its own choices (the view, the filters, the page, the picked row and its units). It never prices anything: each
 //! row's price, courier and median, the ask line of a part-buy and whether Buy may be pressed are the state's words.
-//! Departures: the List and Post forms, the pack picker and the piece's look are not drawn (their presses answer
-//! [`MarketIntent::OpenListForm`] and [`MarketIntent::OpenOrderForm`]); the median's polyline is not drawn; the
+//! The Post form (`orderForm`) is drawn inline under Orders: the material, the units, the silver each, and Post.
+//! The List form (`listForm`, [`crate::market_list`]) is drawn inline under My listings for a Stores material.
+//! Departures: the pack picker and the piece's look are not drawn; the median's polyline is not drawn; the
 //! suppliers' counters are one line that opens them ([`MarketIntent::OpenSuppliers`]).
 
 use dfo_js::round as js_round;
@@ -309,6 +310,26 @@ pub trait MarketState {
     fn ask(&self, row: usize, units: u32) -> (String, bool);
     /// My listings, Orders or History in their parts.
     fn sections(&self, view: MarketView) -> Vec<MarketSection>;
+    /// `marketCatalogue()`: each material a buy order may name, its key and its words ("Iron Ingot (tier 2)").
+    fn catalogue(&self) -> Vec<(String, String)> {
+        Vec::new()
+    }
+    /// The Post form's hint and whether Post may be pressed, for `units` at `price` silver each (marketTab orderForm
+    /// `refresh`: the orders' cap and the silver the order holds).
+    fn post_hint(&self, units: u32, price: u32) -> (String, bool) {
+        let _ = (units, price);
+        (String::new(), true)
+    }
+    /// marketTab listForm `listable(key)`: each Stores material a silver listing may take, with its units.
+    fn listable(&self) -> Vec<crate::market_list::Listable> {
+        Vec::new()
+    }
+    /// The List form's hint and whether List may be pressed, for a listing worth `worth` silver (listForm `refresh`:
+    /// the listings' cap, the worth's bound, the fee and what reaches the seller).
+    fn list_hint(&self, worth: u64) -> (String, bool) {
+        let _ = worth;
+        (String::new(), true)
+    }
     /// The last act's word.
     fn word(&self) -> String {
         String::new()
@@ -343,8 +364,18 @@ pub enum MarketIntent {
         section: usize,
         line: usize,
     },
-    OpenListForm,
-    OpenOrderForm,
+    /// marketTab.js listForm's List: `units` of the Stores' `material` at `price` silver each.
+    ListMaterial {
+        material: String,
+        units: u32,
+        price: u32,
+    },
+    /// marketTab.js orderForm's Post: a buy order for `units` of `material` at `price` silver each.
+    PostOrder {
+        material: String,
+        units: u32,
+        price: u32,
+    },
     OpenSuppliers,
     /// From the Goods to the List form opened on the pack.
     SellFromPack,
@@ -423,6 +454,12 @@ enum Act {
     Line(usize, usize),
     List,
     Post,
+    PostMaterial,
+    PostUnits,
+    PostPrice,
+    PostSend,
+    ListStep(crate::market_list::ListField),
+    ListSend,
     Suppliers,
     SellPack,
 }
@@ -433,8 +470,30 @@ pub struct MarketTab {
     /// The picked row, and the units its part-buy asks.
     pub picked: Option<usize>,
     pub units: u32,
+    /// The Post form, open: its material (an index of the catalogue), units and silver each.
+    pub post: Option<PostDraft>,
+    /// The List form, open.
+    pub list: Option<crate::market_list::ListDraft>,
     kit: Page,
 }
+
+/// marketTab.js `st.post`: the Post form's choices.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PostDraft {
+    pub material: usize,
+    pub units: u32,
+    pub price: u32,
+}
+
+impl Default for PostDraft {
+    fn default() -> Self {
+        PostDraft { material: 0, units: 1, price: 1 }
+    }
+}
+
+/// `MARKET_UNITS_MAX` (STORES_MAX) and `MARKET_PRICE_MAX` (src/net/marketLaw.js).
+const POST_UNITS_MAX: u32 = 10_000;
+const POST_PRICE_MAX: u32 = 1_000_000;
 
 impl MarketTab {
     fn view(&self, s: &dyn MarketState) -> (PageView, Vec<Act>) {
@@ -481,8 +540,14 @@ impl MarketTab {
                     }
                 }
                 match view {
-                    MarketView::Mine => l.button(words::LIST_TITLE, "List", true, Act::List),
-                    MarketView::Orders => l.button(words::POST_TITLE, "Post", true, Act::Post),
+                    MarketView::Mine => {
+                        l.button(words::LIST_TITLE, if self.list.is_some() { "Hide" } else { "List" }, true, Act::List);
+                        self.list_form(&mut l, s);
+                    }
+                    MarketView::Orders => {
+                        l.button(words::POST_TITLE, if self.post.is_some() { "Hide" } else { "Post" }, true, Act::Post);
+                        self.post_form(&mut l, s);
+                    }
                     _ => {}
                 }
             }
@@ -613,6 +678,38 @@ impl MarketTab {
         }
     }
 
+    /// marketTab.js `orderForm`: the material, the units, the silver each, the hint, and Post the order.
+    fn post_form(&self, l: &mut Lines<Act>, s: &dyn MarketState) {
+        let Some(d) = self.post else { return };
+        let cat = s.catalogue();
+        let Some((_, name)) = cat.get(d.material.min(cat.len().saturating_sub(1))) else {
+            return l.note("The market names no material to order.", Act::None);
+        };
+        l.push(Row::plain("Material", vec![Cell::Step(name.clone())]), Act::PostMaterial);
+        l.push(Row::plain("Units", vec![Cell::Step(d.units.to_string())]), Act::PostUnits);
+        l.push(Row::plain("Silver each", vec![Cell::Step(d.price.to_string())]), Act::PostPrice);
+        let (hint, ok) = s.post_hint(d.units, d.price);
+        l.note(&hint, Act::None);
+        l.button("", "Post the order", ok, Act::PostSend);
+    }
+
+    /// marketTab.js `listForm` (the `material` kind): the material, the units, the silver each, the hint, and List.
+    fn list_form(&self, l: &mut Lines<Act>, s: &dyn MarketState) {
+        use crate::market_list::ListField as F;
+        let Some(mut d) = self.list else { return };
+        let all = s.listable();
+        d.settle(&all);
+        let Some(m) = all.get(d.material) else {
+            return l.note("Your Stores hold nothing to list.", Act::None);
+        };
+        l.push(Row::plain("Material", vec![Cell::Step(m.name.clone())]), Act::ListStep(F::Material));
+        l.push(Row::plain("Units", vec![Cell::Step(d.units.to_string())]), Act::ListStep(F::Units));
+        l.push(Row::plain("Silver each", vec![Cell::Step(d.price.to_string())]), Act::ListStep(F::Price));
+        let (hint, ok) = s.list_hint(d.worth());
+        l.note(&hint, Act::None);
+        l.button("", "List it", ok && d.can(&all), Act::ListSend);
+    }
+
     fn page(&self, l: Lines<Act>, s: &dyn MarketState) -> (PageView, Vec<Act>) {
         let views = rail_views();
         let tabs = views.iter().map(|v| v.label().to_string()).collect();
@@ -652,6 +749,30 @@ impl MarketTab {
                 return MarketIntent::None;
             }
             Act::BidStep(row) => return MarketIntent::BidStep { row, dir },
+            Act::ListStep(f) => {
+                let all = s.listable();
+                if let Some(d) = self.list.as_mut() {
+                    d.step(&all, f, dir);
+                }
+                return MarketIntent::None;
+            }
+            Act::PostMaterial | Act::PostUnits | Act::PostPrice => {
+                // shortcut: steps of 1 (10 past 100) in place of typed fields; upgrade with the kit's number field
+                let n = s.catalogue().len();
+                if let Some(d) = self.post.as_mut() {
+                    let by = |v: u32| if v >= 100 { 10 } else { 1 };
+                    let to =
+                        |v: u32, most: u32| (i64::from(v) + i64::from(dir) * by(v)).clamp(1, i64::from(most)) as u32;
+                    match act {
+                        Act::PostMaterial => {
+                            d.material = (d.material as i64 + dir as i64).rem_euclid(n.max(1) as i64) as usize
+                        }
+                        Act::PostUnits => d.units = to(d.units, POST_UNITS_MAX),
+                        _ => d.price = to(d.price, POST_PRICE_MAX),
+                    }
+                }
+                return MarketIntent::None;
+            }
             _ => return MarketIntent::None,
         }
         self.q.page = 0;
@@ -707,11 +828,38 @@ impl MarketTab {
                 MarketIntent::Retry
             }
             Act::Line(section, line) => MarketIntent::Line { section, line },
-            Act::List => MarketIntent::OpenListForm,
-            Act::Post => MarketIntent::OpenOrderForm,
+            Act::List => {
+                self.list = if self.list.is_some() { None } else { Some(Default::default()) };
+                MarketIntent::None
+            }
+            Act::ListSend => {
+                let Some(mut d) = self.list else { return MarketIntent::None };
+                let all = s.listable();
+                d.settle(&all);
+                match all.get(d.material) {
+                    Some(m) if d.can(&all) && s.list_hint(d.worth()).1 => {
+                        MarketIntent::ListMaterial { material: m.key.clone(), units: d.units, price: d.price }
+                    }
+                    _ => MarketIntent::None,
+                }
+            }
+            Act::Post => {
+                self.post = if self.post.is_some() { None } else { Some(PostDraft::default()) };
+                MarketIntent::None
+            }
+            Act::PostSend => {
+                let Some(d) = self.post else { return MarketIntent::None };
+                match s.catalogue().get(d.material) {
+                    Some((key, _)) if s.post_hint(d.units, d.price).1 => {
+                        MarketIntent::PostOrder { material: key.clone(), units: d.units, price: d.price }
+                    }
+                    _ => MarketIntent::None,
+                }
+            }
             Act::Suppliers => MarketIntent::OpenSuppliers,
             Act::SellPack => {
                 self.go(MarketView::Mine);
+                self.list.get_or_insert_with(Default::default);
                 MarketIntent::SellFromPack
             }
             _ => MarketIntent::None,
@@ -791,6 +939,29 @@ mod tests {
         fn sections(&self, _view: MarketView) -> Vec<MarketSection> {
             vec![]
         }
+        fn catalogue(&self) -> Vec<(String, String)> {
+            vec![("ore:iron".into(), "Iron Ore (tier 1)".into()), ("ore:silver".into(), "Silver Ore (tier 2)".into())]
+        }
+    }
+
+    #[test]
+    fn post_form_steps_and_posts() {
+        let mut t =
+            MarketTab { q: MarketQuery { view: MarketView::Orders, ..MarketQuery::default() }, ..Default::default() };
+        assert_eq!(t.press(&Board, Act::Post), MarketIntent::None);
+        assert_eq!(t.post, Some(PostDraft::default()));
+        t.step(&Board, Act::PostMaterial, 1);
+        t.step(&Board, Act::PostUnits, 1);
+        t.step(&Board, Act::PostPrice, 1);
+        t.step(&Board, Act::PostPrice, 1);
+        assert_eq!(
+            t.press(&Board, Act::PostSend),
+            MarketIntent::PostOrder { material: "ore:silver".into(), units: 2, price: 3 }
+        );
+        let (v, acts) = t.view(&Board);
+        assert!(acts.contains(&Act::PostSend) && v.rows.iter().any(|r| r.label == "Silver each"));
+        t.press(&Board, Act::Post);
+        assert_eq!(t.post, None);
     }
 
     const Y: fn(usize) -> f64 = |r| CONTENT[1] + r as f64 * ROW_H + 2.0;

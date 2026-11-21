@@ -7,6 +7,7 @@ use dfo_net::intent::NetWorld;
 use dfo_net::ui::inbound_trade::{market_rows, market_total, MarketRowIn};
 use dfo_ui_social::broker::{BrokerOffer, BrokerPick, BrokerState};
 use dfo_ui_social::market::{MarketQuery, MarketRead, MarketRow, MarketSection, MarketState, MarketView};
+use dfo_ui_social::market_list::Listable;
 use dfo_ui_world::elitegates::{BoardState, BoardView, StartModel, StartState};
 
 use super::trade_rules::eg::{eg_board_view, eg_start_model};
@@ -73,6 +74,7 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
         now_s,
         purse: None,
         waypoint: None,
+        towns: super::vendor_tab::town_names(),
         // marketPiecesHost.js pieceKept: a piece a market or writ act holds under its lease (TradeInbound::kept)
         goods: super::vendor_tab::goods_of(
             items.as_array().map_or(&[][..], Vec::as_slice),
@@ -96,16 +98,29 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
         now_s,
         pack: items.as_array().cloned().unwrap_or_default(),
     }));
-    feed.market = Some(Box::new(LiveMarket { read, total, silver, data, region, now_s, road }));
+    // marketTab.js listForm `held(key)`: the Stores' units by material (shortcut: the bag's carried units not added)
+    let listable = stores
+        .map(|o| {
+            o.iter()
+                .filter_map(|(k, v)| {
+                    let n = v.as_i64().filter(|n| *n > 0)?;
+                    let name = super::trade_rules::names::material_name(k);
+                    Some(Listable {
+                        key: k.clone(),
+                        name: format!("{name} ({n})"),
+                        units: n.min(u32::MAX as i64) as u32,
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    feed.market = Some(Box::new(LiveMarket { read, total, silver, data, region, now_s, road, listable }));
     // the Broker (src/ui/brokerWindow.js): the purse is the pack's Sigil Stones, spendable and locked
     use dfo_tail::sigil::broker as sb;
     let count = |locked| sb::stone_count_of(&items, &sb::stones_locked(&items, locked)) as i64;
     let now_ms =
         std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
     // sigilBroker.js brokerStock: the day's six wares, each with brokerOfferState over the pack's stones.
-    // CLIENT-DECIDES: today's bought list (world.js brokerBought, the page's own save under its SigilBroker record) rides
-    // on no account, hub or relay message, so the client keeps none and passes `[]`.
-    // shortcut: a ware bought today shows Buy until the sale refuses it; upgrade once the save's mod data is on NetWorld.
     // pvpPotions.js pvpPotionDrunk: a bottle used starts each kind it lands (whole where potions are timed, the
     // Spire's way) on its wait
     for id in std::mem::take(&mut world.trade.used) {
@@ -122,10 +137,13 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
         }
     }
     let day = sb::broker_day(now_ms);
+    // world.js brokerBought(day): the save's `modData.SigilBroker` record, the day's ids (makeBrokerSale marks them)
+    let (rday, bought) = sb::valid_broker_record(rows.entity.and_then(|e| e.pointer("/modData/SigilBroker")));
+    let bought = if rday == day { bought } else { Vec::new() };
     let offers = super::trade_rules::broker::stock_of_day(day)
         .iter()
         .map(|w| {
-            let st = sb::broker_offer_state(Some(&w.offer()), &items, &[], Some(day));
+            let st = sb::broker_offer_state(Some(&w.offer()), &items, &bought, Some(day));
             BrokerOffer {
                 name: w.item.get("name").and_then(Value::as_str).unwrap_or("A ware").to_string(),
                 set_line: super::trade_rules::broker::set_line(w),
@@ -186,6 +204,11 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
             .map(|m| serde_json::json!({ "acct": m.row.acct, "name": m.row.name, "p": m.p, "online": m.row.online }))
             .collect(),
     });
+    // bountyHost.js restoreSaveData: the ledger is the save's `modData.bountyBoard` record (BOUNTY_VENDOR) until a press
+    // changes it; the changed record is written back to the save (online/mod.rs)
+    if world.trade.bounty_save.is_none() {
+        world.trade.bounty_save = rows.entity.and_then(|e| e.pointer("/modData/bountyBoard")).cloned();
+    }
     let presses = std::mem::take(&mut world.trade.bounty_presses);
     feed.bounty = bounty_at(world, rows).map(|at| {
         let b = super::trade_rules::bounty::LiveBounty::with(at, world.trade.bounty_save.as_ref(), social);
@@ -379,9 +402,36 @@ struct LiveMarket {
     region: i64,
     now_s: f64,
     road: Vec<String>,
+    listable: Vec<Listable>,
 }
 
 impl MarketState for LiveMarket {
+    fn listable(&self) -> Vec<Listable> {
+        self.listable.clone()
+    }
+    // marketTab.js listForm refresh, a silver material: the listings' cap, the worth's bound, the fee, what reaches
+    // the seller. shortcut: no seat's Tithe read (m.tithe), so the words say "before any Tithe"
+    fn list_hint(&self, worth: u64) -> (String, bool) {
+        use dfo_economy::market as m;
+        let up = self.data.as_ref().and_then(|d| d.pointer("/counts/listings")).and_then(Value::as_f64);
+        if up.unwrap_or(0.0) >= m::MARKET_LISTINGS_MAX {
+            let n = m::MARKET_LISTINGS_MAX;
+            return (format!("You have {n} listings up, the most allowed here. Cancel one or wait for a sale."), false);
+        }
+        let worth = worth as f64;
+        if worth > m::MARKET_WORTH_MAX {
+            let most = m::marks_text(m::MARKET_WORTH_MAX);
+            return (format!("A listing is worth at most {most} - list fewer, or ask less."), false);
+        }
+        let fee = m::listing_fee(worth);
+        let hint = format!(
+            "Fee {}, kept if you cancel. Up for 72 hours on every board. If it all sells you get {}, after {}% tax, before any Tithe.",
+            m::marks_text(fee),
+            m::marks_text(m::seller_gets(worth, 0.0)),
+            m::sale_tax(100.0)
+        );
+        (hint, fee <= self.silver as f64)
+    }
     fn wallet(&self) -> String {
         format!("Your silver: {}", dfo_economy::market::marks_text(self.silver as f64))
     }
@@ -418,6 +468,51 @@ impl MarketState for LiveMarket {
     fn sections(&self, view: MarketView) -> Vec<MarketSection> {
         sections_of(view, self.data.as_ref(), self.region, self.now_s)
     }
+    // marketLaw.js marketCatalogue: the mined, the foods and the herbs, by MATERIAL_FAMILIES then tier
+    fn catalogue(&self) -> Vec<(String, String)> {
+        market_catalogue()
+    }
+    // marketTab.js orderForm refresh: the orders' cap, the silver the order holds, the courier's words.
+    // shortcut: the cap reads the read's `counts.orders` (marketBook state.counts); none counted is under it
+    fn post_hint(&self, units: u32, price: u32) -> (String, bool) {
+        use dfo_economy::market as m;
+        let orders = self.data.as_ref().and_then(|d| d.pointer("/counts/orders")).and_then(Value::as_f64);
+        if orders.unwrap_or(0.0) >= m::MARKET_ORDERS_MAX {
+            return (format!("You have {} orders up, the most allowed.", m::MARKET_ORDERS_MAX), false);
+        }
+        let cost = f64::from(units) * f64::from(price);
+        let region = dfo_assets::maps::REGION_NAMES.get(self.region.max(0) as usize).copied().unwrap_or("");
+        let hint = format!(
+            "{} is held while it stands (7 days, on every board). Sellers outside {region} pay the courier. What is not filled comes back.",
+            m::marks_text(cost)
+        );
+        (hint, cost <= self.silver as f64)
+    }
+}
+
+/// marketLaw.js `marketCatalogue()`: each material a buy order names, as (key, "Name (tier n)").
+fn market_catalogue() -> Vec<(String, String)> {
+    use dfo_trades::professions::materials as mat;
+    static CAT: std::sync::OnceLock<Vec<(String, String)>> = std::sync::OnceLock::new();
+    CAT.get_or_init(|| {
+        let herbs = mat::PLANT_GROUPS
+            .iter()
+            .flat_map(|(g, _)| mat::plant_group_templates(g).iter().map(move |t| format!("{g}:{t}")));
+        let keys = mat::mined_keys().into_iter().map(String::from).chain(mat::FOOD_KEYS.map(String::from)).chain(herbs);
+        let mut all: Vec<_> = keys
+            .filter(|k| !dfo_economy::market::UNYIELDED.contains(&k.as_str()))
+            .filter_map(|k| mat::material(&k))
+            .collect();
+        let at = |f: &str| mat::MATERIAL_FAMILIES.iter().position(|(k, _)| *k == f).map_or(-1, |i| i as i64);
+        all.sort_by(|a, b| at(a.family).cmp(&at(b.family)).then(a.tier.total_cmp(&b.tier)));
+        all.into_iter()
+            .map(|s| {
+                let name = super::trade_rules::names::material_name(&s.key);
+                (s.key, format!("{name} (tier {})", s.tier))
+            })
+            .collect()
+    })
+    .clone()
 }
 
 struct LiveBroker {

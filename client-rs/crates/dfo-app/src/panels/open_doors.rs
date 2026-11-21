@@ -278,6 +278,8 @@ impl Doors {
                     ("peermenu", "profile.inspect") => self.inspect = true,
                     ("hotbar", "PvpSet") | ("spellbook", "SecondSet") => open.push(PanelId::PvpMenu),
                     ("growth", "OpenFirmament") => open.push(PanelId::Firmament),
+                    // socialPanel.js guild page 'ranks': guildRanksNodes over the guild's view (pkg-panels-trade)
+                    ("guild", "Ranks") if feed.ranks.is_some() => open.push(PanelId::GuildRanks),
                     // marketTab.js listForm: List opens packPicker.js packPickerNode over the market
                     ("market", "List") => open.push(PanelId::PackPick),
                     // enhancedMenu.js PAUSE_TABS: the tab's own window, over the menu; the first that opens is up

@@ -641,7 +641,7 @@ impl OnlineWorld {
                 self.region = r as i64;
             }
         }
-        // shortcut: no guild view or home row reaches the online build yet; those panes stay closed
+        // shortcut: no home row reaches the online build yet; that pane stays closed (the guild view is trade.guild_view)
         // psea: the save's ship (`ownedShip`, `lentShip`) on the player, and the picker's Ship row for a captain
         // The Ship row stands wherever a captain is, as the JS with Roleplay Realism's shipPorts off (its default,
         // modSettings.js); no mod setting reaches the online build, so the port check never applies here.
@@ -652,7 +652,9 @@ impl OnlineWorld {
             self.world.set_player(Some(p));
         }
         let holder = dfo_economy::bank::ShipHolder { owned_ship: ship.0, lent_ship: ship.1, ..Default::default() };
+        let guild_view = self.world.trade.guild_view.clone(); // pkg-panels-trade
         let rows = crate::panels::netfeed::PaneRows {
+            guild: guild_view.as_ref().map(|v| (v, false)), // pkg-panels-trade
             entity: self.driver.entity.as_ref(),
             bank_region: self.region,
             online: true,
@@ -661,6 +663,18 @@ impl OnlineWorld {
         };
         self.world.acct.stood(self.driver.room.as_deref()); // pkg-panels-acct
         crate::panels::netfeed::fill(feed, &mut self.world, &rows);
+        // bountyHost.js getSaveData: the ledger kept in the save's mod data (pkg-panels-trade)
+        if let (Some(b), Some(e)) = (self.world.trade.bounty_save.as_ref(), self.driver.entity.as_mut()) {
+            // pkg-panels-trade
+            if e.pointer("/modData/bountyBoard") != Some(b) && e.is_object() {
+                // pkg-panels-trade
+                if !e.get("modData").is_some_and(serde_json::Value::is_object) {
+                    // pkg-panels-trade
+                    e["modData"] = serde_json::json!({}); // pkg-panels-trade
+                } // pkg-panels-trade
+                e["modData"]["bountyBoard"] = b.clone(); // pkg-panels-trade
+            } // pkg-panels-trade
+        } // pkg-panels-trade
         feed.account_read = self.world.account_read().cloned();
         // shortcut: the one relay session stands for both world.js reads (`online` and `socialLink()`)
         feed.gate_lanes_ok = self.driver.relay.as_ref().is_some_and(|r| r.gate_lanes_ok());
