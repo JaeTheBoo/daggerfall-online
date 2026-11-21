@@ -44,15 +44,15 @@ fn truthy(v: &Value) -> bool {
 /// A hall's spec as the tracker reads it (egLaw.js egHallOf's kind, variant, twist, name and band).
 // shortcut: the circle's plan under the first spec law (eg_circle_plan at EG_SPEC), not egHallOf's laid hall under the
 // breach's own law and geometry; upgrade when egHallOf is ported.
-struct Spec {
-    kind: &'static str,
-    variant: Option<&'static str>,
+pub(super) struct Spec {
+    pub kind: &'static str,
+    pub variant: Option<&'static str>,
     twist: Option<&'static str>,
     name: String,
     band: usize,
 }
 
-fn spec_of(seed: f64, h: f64) -> Option<Spec> {
+pub(super) fn spec_of(seed: f64, h: f64) -> Option<Spec> {
     if h <= 0.0 {
         return None;
     }
@@ -62,7 +62,7 @@ fn spec_of(seed: f64, h: f64) -> Option<Spec> {
     Some(Spec { kind: p.kind, variant: p.variant, twist: p.twist, name, band: eg_band_of_hall(h) })
 }
 
-fn decrees(dc: &Value) -> Vec<String> {
+pub(super) fn decrees(dc: &Value) -> Vec<String> {
     arr(dc)
         .iter()
         .filter_map(|d| {
@@ -104,7 +104,7 @@ pub fn eg_progress_text(pg: &Value) -> String {
 }
 
 /// egHud.js stageLines: a stage's line and sub.
-fn stage_lines(e: &Value, spec: Option<&Spec>, now: f64) -> (String, String) {
+pub(super) fn stage_lines(e: &Value, spec: Option<&Spec>, now: f64) -> (String, String) {
     let su = num(e, "su");
     let left = if su > 0.0 { su - now } else { 0.0 };
     match e.get("sg").and_then(Value::as_str).unwrap_or("") {

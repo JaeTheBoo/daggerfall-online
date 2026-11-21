@@ -134,8 +134,18 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
             && mine.is_some_and(|m| dfo_events::elite::link::eg_member_of(e, m)["in"] == Value::Bool(true));
         eg_hud_model(e, mine, now, in_spire, false)
     });
-    // shortcut: the Spire's HUD needs egSpireHud.js's model (1340 lines), unported; feed.spire stays None online
-    feed.spire = None;
+    // the Spire's HUD (egSpireHud.js egSpireHudModel) over the same state, while I stand in its halls
+    // CLIENT-DECIDES: the desktop layout (egFormFactor reads the window; the feed has no size here)
+    feed.spire = t.eg.as_ref().and_then(|e| {
+        let mine = (!me.is_empty()).then_some(me.as_str());
+        let in_spire = dfo_events::elite::link::eg_live_held(e)
+            && mine.is_some_and(|m| dfo_events::elite::link::eg_member_of(e, m)["in"] == Value::Bool(true));
+        if in_spire {
+            super::trade_rules::eg_spire::eg_spire_model(e, mine, now, "desktop", false)
+        } else {
+            None
+        }
+    });
 }
 
 fn row_of(r: &MarketRowIn) -> MarketRow {
