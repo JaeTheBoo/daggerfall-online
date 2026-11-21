@@ -9,6 +9,7 @@
 //! The dungeon's collider is the motor's (dfo-motor `Collider`) over the place's meshes, as the JS host bakes its own.
 
 pub mod abyss;
+pub mod acts;
 pub mod body_loot;
 pub mod bounty_pack;
 pub mod delve;
@@ -22,6 +23,7 @@ pub mod hour_hosts;
 // shortcut: the lair door waits for the revenant feud's host (the exterior's) to ask it; drop the allow when it does.
 #[allow(dead_code)]
 pub mod lair;
+pub mod layout_foes;
 // shortcut: hosts::gs feeds the hold word and drains the told blows; the page-own pool's doors (list, kept, land,
 // flown) resolve blows on foes this page stands loose, and this client stands none (every foe is the server's or a
 // peer's, hosts::combat::foes). Drop the allow if a page pool of its own ever stands.
@@ -91,6 +93,10 @@ pub struct DungeonHosts {
     pub room: RoomLoot,
     /// The loose foes the game server holds.
     pub led: DungeonLed,
+    /// The room's layout foes as the game server streams them.
+    pub layout: layout_foes::LayoutFoes,
+    /// The dungeon's action graph, which the automap's reveal follows.
+    pub acts: Option<acts::Acts>,
     /// The professions' name for the dungeon shown (dungeonIdentity.js).
     pub identity: Option<Value>,
     /// The bounty pack the next dungeon stands (its mobile type and count), and the pack stood.
@@ -168,6 +174,8 @@ impl DungeonHosts {
         (self.abyss, self.delve, self.identity, self.pack, self.arc) = (None, None, None, None, None);
         self.site = None;
         self.room = RoomLoot::default();
+        self.acts = None;
+        self.layout.clear();
         self.arc_out = Default::default();
         self.divers.clear();
         self.bodies.clear();
@@ -175,6 +183,7 @@ impl DungeonHosts {
         let Some(place @ Place::Dungeon { .. }) = place else { return };
         let Some(d) = arena2.and_then(|a| site::dungeon_of(a, place)) else { return };
         let collider = collider_of(scene);
+        self.acts = Some(acts::Acts::of(&d.laid, scene));
         self.identity = site::identity_of(&d.loc);
         self.delve = Some(Delve::new(&d, &collider));
         let from = d.laid.enter_marker.or(d.laid.start_marker);
@@ -189,6 +198,18 @@ impl DungeonHosts {
         }
         self.arc = Some(delve_arc::DelveArc::new(collider));
         self.site = Some(d);
+    }
+
+    /// The page's own foes of the dungeon arrived in (dungeonContext.js's spawns, `_gsOwn` once the server holds
+    /// them): the last place's let go, and the bounty pack's members stood.
+    pub fn stand_own(&self, own: &mut crate::hosts::gs::own_foes::OwnFoes) {
+        own.foes.clear();
+        let opts = || dfo_rulesd::ai::enemy_motor::EnemyOpts { is_hostile: true, ..Default::default() };
+        if let Some(p) = &self.pack {
+            for (feet, yaw) in p.members() {
+                own.stand(p.mobile_type as u16, feet, yaw, opts());
+            }
+        }
     }
 
     /// A room's word the relay told (`on`, its args): the Delve's (`onDelve`), said on the next frame.
@@ -234,6 +255,7 @@ impl DungeonHosts {
             Some((s, t)) => out.says.extend(self.gate.frame(s, *t)),
             None => self.gate.leave(),
         }
+        out.cues.append(&mut self.gate.cues);
         if let Some(a) = &mut self.abyss {
             let (lines, ask) = a.frame(f.wall_ms, Some(feet), yaw, Some(f.eye));
             out.says.extend(lines);
@@ -244,6 +266,8 @@ impl DungeonHosts {
         }
         // senseFrame (look round, echo) and wayOutMark (dungeonContext.js 8613, 8149)
         if let Some(arc) = &mut self.arc {
+            // the press's own list: the Delve's vaults and weights (the place's doors and piles are not listed here)
+            self.arc_feed.targets = self.delve.as_ref().map_or_else(Vec::new, Delve::targets);
             let pref = |k: &str| Some(f.store.get(k, "")).filter(|v| !v.is_empty()).map(str::to_owned);
             let t = f.wall_ms / 1000.0;
             self.arc_out = arc.frame(&self.arc_feed, f.eye, feet, t, f.enhanced, &pref);
@@ -296,6 +320,8 @@ impl DungeonHosts {
         }
         // hosts3-sd
         views.extend(crate::hosts::sd::take_views());
+        // the Elite Breach's portcullises (egCircleHost.js egGateStand)
+        views.extend(self.eg.views(gpu, renderer)?);
         if !views.is_empty() || std::mem::take(&mut self.drawn) {
             renderer.set_views(gpu, &views);
         }

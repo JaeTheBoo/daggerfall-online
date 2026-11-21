@@ -109,6 +109,8 @@ enum Done {
     Prof(u64, Value),
     /// A harvest's answer: the gathering host's request, the id it was sent under, the reply.
     Harvest(Box<(Value, String, Value)>),
+    /// A sea host's ask answered: its verb, its words, the reply.
+    Sea(Box<super::sea::SeaAnswer>),
 }
 
 /// The online driver.
@@ -241,6 +243,8 @@ pub struct Driver {
     /// The picked character's save entity (the purse, the bank's accounts, the items), which the windows read.
     // shortcut: the save as it was entered; the server's later changes to the entity are not carried onto it yet.
     pub entity: Option<Value>,
+    /// The sea hosts' wire: the referee's wreck receipts and the account's answers to their asks.
+    pub sea: super::sea::SeaWire,
 }
 
 /// SPELLS.STD's records from ARENA2, empty without it.
@@ -423,6 +427,7 @@ impl Driver {
             bodies: Default::default(),
             casts: Default::default(),
             entity: None,
+            sea: Default::default(),
         };
         // a session kept from an earlier run is tried first (storedSession): the list says whether it still holds
         if d.secret().is_some() {
@@ -639,6 +644,7 @@ impl Driver {
                 self.last_harvest = Some(reply.clone());
                 self.harvested.push(crate::hosts::gather::feed::Harvested { node, reply, before: None });
             }
+            Done::Sea(a) => self.sea.answers.push(*a),
             Done::Asked(asked) => {
                 let (ask, v) = *asked;
                 if ask.route.starts_with("accountHomes.") {
@@ -932,6 +938,9 @@ impl Driver {
             r.send_hit(&p, now);
         }
         for e in r.take_events() {
+            if let Event::Feature { on: "onWildRef", args } = &e {
+                args.first().into_iter().for_each(|g| self.sea.heard_ref(g));
+            }
             world.heard_relay(&e);
             // pkg-dungeon: a hit frame with records answers a peek (bodyLootHost.js onHit's `br`)
             if let Event::Feature { on: "onHit", args } = &e {
@@ -1040,6 +1049,10 @@ impl Driver {
                         (Some(_), None) => self.said.push(dfo_net::ui::world::STOCK_OFFLINE.into()),
                         (None, _) => {}
                     }
+                    continue;
+                }
+                Intent::Ui(ask) if ask.screen == "account" && ask.verb.starts_with("sea-") => {
+                    self.sea_ask(ask);
                     continue;
                 }
                 Intent::Ui(ask) => {
@@ -1574,6 +1587,10 @@ impl Driver {
             (a.get(0).and_then(Value::as_str).unwrap_or("").to_string(), a.get(1).cloned().unwrap_or(Value::Null))
         };
         match send {
+            // hosts3-sends: a Delve act from the dungeon's page
+            "send_delve" => {
+                r.send_delve(arg, now);
+            }
             "send_social" => {
                 r.send_social(arg, now);
             }
@@ -1595,6 +1612,20 @@ impl Driver {
         }
     }
     // pkg-panels-open: end
+
+    /// A sea host's account ask (online/sea.rs `sea_ask`), sent for the picked character; its answer comes back as
+    /// [`Done::Sea`].
+    fn sea_ask(&mut self, ask: &dfo_intent::UiAsk) {
+        let Some(a) = super::sea::sea_ask(&ask.verb, &ask.args, self.picked.as_ref().map(|p| p.id.as_str())) else {
+            return;
+        };
+        let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
+        let (verb, args) = (ask.verb.clone(), ask.args.clone());
+        self.rt.spawn(async move {
+            let reply = account.call(secret.as_deref(), &a.path, a.body.as_ref(), false).await;
+            let _ = tx.send(Done::Sea(Box::new(super::sea::SeaAnswer { verb, args, reply })));
+        });
+    }
 
     fn send_route(&mut self, route: UiRoute, now: f64) {
         match route {

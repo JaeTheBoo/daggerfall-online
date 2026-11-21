@@ -1,6 +1,6 @@
 //! pkg-worldhosts: the theatres past the Bay (src/scenes/gate/gateLanes.js createTheatreGateScans, eventTheatres.js):
-//! each province lane's gate scan (dfo-events `TheatreGateScanner`) over the places past the Bay (the places bake's
-//! Arena places and countryside, worldPlaces' sources), on the land trace (crate::world::tamriel_trace: worldGrid.js
+//! each province lane's gate scan (dfo-events `TheatreGateScanner`) over the places past the Bay (the Arena places
+//! stood live on the trace, world/tamriel_places.rs, and the places bake's countryside: worldPlaces' sources), on the land trace (crate::world::tamriel_trace: worldGrid.js
 //! `theatreAt` is provinceKeyAt over bayToPicture). Made once, off the frame's thread; the dragon's site
 //! (`groundIn`) and the season's lanes (`laneSites`) read them.
 //!
@@ -58,8 +58,8 @@ impl TheatreWorld for World<'_> {
 }
 
 /// The places past the Bay as the scans read them: (name, pixel, location type).
-fn places_of(bake: &PlacesBake) -> Vec<(String, i64, i64, f64)> {
-    let arena = bake.arena.iter().map(|p| {
+fn places_of(bake: &PlacesBake, stood: &[dfo_scene::places::ArenaPlace]) -> Vec<(String, i64, i64, f64)> {
+    let arena = stood.iter().map(|p| {
         let kind = dfo_ruleso::arena_places::arena_kind_type(&p.kind).unwrap_or(2.0);
         (p.name.clone(), i64::from(p.bx), i64::from(p.by), kind)
     });
@@ -127,7 +127,11 @@ impl Theatres {
         let (tx, rx) = std::sync::mpsc::channel();
         let a = a.to_path_buf();
         std::thread::spawn(move || {
-            let got = TamrielTrace::load(&a).and_then(|t| Ok(gate_scans(&t, &places_of(&PlacesBake::load_default()?))));
+            let got = TamrielTrace::load(&a).and_then(|t| {
+                let bake = PlacesBake::load_default()?;
+                let stood = super::tamriel_places::arena_places(&t, &bake);
+                Ok(gate_scans(&t, &places_of(&bake, &stood)))
+            });
             let _ = tx.send(got);
         });
         self.rx = Some(rx);

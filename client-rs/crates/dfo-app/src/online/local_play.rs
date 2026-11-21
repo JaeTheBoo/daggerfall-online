@@ -484,6 +484,34 @@ fn local_play() {
         "relay_frames": r.relay_sent.lock().unwrap().len() - sent.0});
     all &= r.step("travel_refused", ok, said);
 
+    // 10b. psea: the sea's boards are read from the account service for the picked character: the season's and the
+    // bounty's each answered with a board or a refusal's sentence, never left asking
+    let ask = |v: &str| crate::hosts::combat::ask("account", v, vec![]);
+    r.c.input.push(ask("sea-season"));
+    r.c.input.push(ask("sea-bounty"));
+    let heard = |b: &crate::hosts::combat::sea::Board| b.board.is_some() || b.line.is_some();
+    let ok = r.until(20, |r| heard(&r.c.combat.sea.season) && heard(&r.c.combat.sea.bounty));
+    let (s, b) = (&r.c.combat.sea.season, &r.c.combat.sea.bounty);
+    let said = json!({"season": s.board, "season_line": s.line, "bounty": b.board, "bounty_line": b.line});
+    all &= r.step("sea_boards", ok, said);
+
+    // psea: the Holdings tab's sea windows over the save's ledgers: the captain's stars and the Fleet page open on
+    // the world's rows (the save's captain ledger and fleet ledger), and the ether chart's word stands at the pixel
+    let (skin, player) = (r.c.skin(), r.c.source.player().cloned().unwrap_or_default());
+    let feed = &r.c.panels.feed;
+    let level = feed.captain.as_ref().map(|c| c.captain.level);
+    let ships = feed.fleet.as_deref().map(|f| f.ships().len());
+    let chart = feed.chart.as_deref().map(|c| (c.word().px, c.word().py, c.word().charted.len()));
+    let stars = r.c.panels.open(crate::panels::PanelId::Captain, skin, &player);
+    r.frame();
+    r.c.panels.close();
+    let fleet = r.c.panels.open(crate::panels::PanelId::Fleet, skin, &player);
+    r.frame();
+    r.c.panels.close();
+    let ok = level.is_some() && ships.is_some() && chart.is_some() && stars && fleet;
+    let said = json!({"captain_level": level, "ships": ships, "chart": chart, "stars": stars, "fleet": fleet});
+    all &= r.step("sea_holdings", ok, said);
+
     // 11. rejoin: the connection made again from scratch (a new online world on the same store, so the kept session
     // lists at once), the character entered once more, and the book read again from the account service stands the
     // harvested node taken, as it stood before
@@ -781,7 +809,7 @@ fn local_play_dungeon() {
     };
     let held = |r: &mut Run| {
         let feet = r.feet();
-        let d = |p: [f64; 3]| ((p[0] - feet[0]).powi(2) + (p[2] - feet[2]).powi(2)).sqrt();
+        let d = |p: [f64; 3]| (0..3).map(|a| (p[a] - feet[a]).powi(2)).sum::<f64>().sqrt(); // a foe on another floor is far
         foes_heard(r).into_iter().filter(|f| !f.2).map(|f| (f.0, f.1)).min_by(|a, b| d(a.1).total_cmp(&d(b.1)))
     };
     let ok = r.until(60, |r| held(r).is_some());
@@ -796,7 +824,7 @@ fn local_play_dungeon() {
         let feet = r.feet();
         let d = [at[0] - feet[0], at[1] + 1.0 - (feet[1] + 1.6), at[2] - feet[2]];
         let flat = (d[0] * d[0] + d[2] * d[2]).sqrt();
-        r.c.input.push(Intent::Look { yaw: d[0].atan2(d[2]) as f32, pitch: d[1].atan2(flat) as f32 });
+        (r.c.input.yaw, r.c.input.pitch) = (d[0].atan2(d[2]) as f32, d[1].atan2(flat) as f32); // a pushed Look is overridden by the input's own
         r.c.key(KeyCode::KeyW, flat > 1.6, false);
         if flat <= 2.4 {
             r.c.input.push(Intent::Attack);
@@ -831,7 +859,8 @@ fn local_play_dungeon() {
             let feet = r.feet();
             let d = [at[0] - feet[0], at[1] - (feet[1] + 1.6), at[2] - feet[2]];
             let flat = (d[0] * d[0] + d[2] * d[2]).sqrt();
-            r.c.input.push(Intent::Look { yaw: d[0].atan2(d[2]) as f32, pitch: d[1].atan2(flat) as f32 });
+            (r.c.input.yaw, r.c.input.pitch) = (d[0].atan2(d[2]) as f32, d[1].atan2(flat) as f32);
+            // a pushed Look is overridden by the input's own
         }
         r.c.input.push(Intent::Activate);
         r.frame();

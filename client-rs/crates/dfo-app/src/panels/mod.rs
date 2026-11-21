@@ -20,6 +20,7 @@ pub mod enh_shop;
 pub mod feed;
 pub mod grimoire;
 pub mod heldmap;
+pub mod holdings;
 pub mod hud;
 pub mod hudedit;
 pub mod imperial_open; // pkg-panels-open
