@@ -2,8 +2,10 @@
 //! it): dfo-arena's [`DuelManager`] over this book's host. Frames leave on `send_duel`; the peer's frames come from
 //! `onDuel` and the referee's word from `onDuelRef`. The manager holds the ring, the count, the end and the let-go.
 //!
-//! shortcut: the ring is not walled on the player's motor (world.js clampToRing each frame), and blows are not
-//! numbered through `blow`; upgrade when the combat host reads [`DuelBook::ring`].
+//! The ring walls the motor (dfo-app netfeed_open.rs wall_duel, motor.js clampToRing). My blows leave numbered through
+//! `blow` ([`DuelBook::strike_out`], [`DuelBook::spell_out`]), and duelCan reads the dead and outdoors flags.
+//! shortcut: no combat arm calls strike_out yet (the client has no melee or spell hit on a peer); upgrade when the
+//! combat host meets a peer's capsule.
 
 use std::collections::HashMap;
 
@@ -96,6 +98,20 @@ pub type DuelRowWords = (String, String, bool, Option<String>);
 pub struct DuelBook {
     pub mgr: DuelManager,
     pub env: DuelEnv,
+    /// world.js _duelSent: my blow's number -> its kind, the last 64.
+    pub sent: Vec<(u32, &'static str)>,
+}
+
+/// world.js duelCan: 'dead' (no health, or the death screen up), 'outdoors' (not the exterior), else None. The relay's
+/// own word ('busy') is the host's `can` above.
+pub fn duel_can(health: f64, death_up: bool, exterior: bool) -> Option<String> {
+    if health <= 0.0 || death_up {
+        return Some("dead".into());
+    }
+    if !exterior {
+        return Some("outdoors".into());
+    }
+    None
 }
 
 impl DuelBook {
@@ -169,6 +185,54 @@ impl DuelBook {
         self.take_routes()
     }
 
+    fn keep_sent(&mut self, n: u32, kind: &'static str) {
+        self.sent.push((n, kind));
+        if self.sent.len() > 64 {
+            self.sent.remove(0);
+        }
+    }
+
+    /// world.js duelStrikeOut: my swing on my opponent, its roll `dmg` (a miss is a blow of 0, which the referee counts
+    /// too) at my feet `p` (world frame). `extra` carries `w`, `sw` and `at` as the JS adds them. True when the swing
+    /// is done with: a miss, or a blow that left. Its frames are in [`Self::take_routes`].
+    pub fn strike_out(
+        &mut self,
+        by: &str,
+        p: [f64; 3],
+        dmg: f64,
+        extra: serde_json::Map<String, Value>,
+        now: f64,
+    ) -> bool {
+        self.env.now = now;
+        if !self.mgr.fighting(&self.env) {
+            return false;
+        }
+        let miss = !(dmg > 0.0);
+        let mut body = extra;
+        body.insert("by".into(), by.into());
+        body.insert("p".into(), serde_json::json!(p));
+        body.insert("d".into(), serde_json::json!(if miss { 0.0 } else { dmg.trunc() }));
+        let n = self.mgr.blow(&mut self.env, "strike", &body);
+        if n > 0 && !miss {
+            self.keep_sent(n, "strike");
+        }
+        miss || n > 0
+    }
+
+    /// world.js duelSpellOut: my spell reached `peer`, its `harm` counted; out as a numbered cast (`frame` is
+    /// pvpCastFrame's body). False when it is not my opponent or did no harm.
+    pub fn spell_out(&mut self, peer: &str, harm: f64, frame: serde_json::Map<String, Value>, now: f64) -> bool {
+        self.env.now = now;
+        if !self.mgr.fighting(&self.env) || self.mgr.opponent() != Some(peer) || !(harm > 0.0) {
+            return false;
+        }
+        let n = self.mgr.blow(&mut self.env, "spell", &frame);
+        if n > 0 {
+            self.keep_sent(n, "spell");
+        }
+        n > 0
+    }
+
     /// The live duel's ring centre and its opponent (for the combat host's wall and the HUD).
     pub fn ring(&self) -> Option<([f64; 3], String)> {
         self.mgr.live().map(|d| (d.c, d.peer.clone()))
@@ -204,5 +268,18 @@ mod tests {
         assert!(decline && row.unwrap().2);
         let UiRoute::Many(v) = b.act("duel.accept", "p", 2.0) else { panic!() };
         assert_eq!(frame_k(&v[0]).as_deref(), Some("yes"));
+    }
+
+    #[test]
+    fn no_blow_leaves_outside_a_live_duel_and_duel_can_reads_the_body() {
+        let mut b = DuelBook::default();
+        b.env.relay_ok = true;
+        assert!(!b.strike_out("melee", [0.0; 3], 12.4, Default::default(), 1.0));
+        assert!(!b.spell_out("p", 5.0, Default::default(), 1.0));
+        assert!(b.take_routes().is_empty() && b.sent.is_empty());
+        assert_eq!(duel_can(0.0, false, true).as_deref(), Some("dead"));
+        assert_eq!(duel_can(10.0, true, true).as_deref(), Some("dead"));
+        assert_eq!(duel_can(10.0, false, false).as_deref(), Some("outdoors"));
+        assert_eq!(duel_can(10.0, false, true), None);
     }
 }
