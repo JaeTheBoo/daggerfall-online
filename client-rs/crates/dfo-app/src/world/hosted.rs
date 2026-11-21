@@ -76,7 +76,7 @@ pub struct HostedPasses {
     drawn: [usize; 6],
 }
 
-fn pass_for<'a, T>(slot: &'a mut Option<T>, want: bool, make: impl FnOnce() -> T) -> Option<&'a mut T> {
+fn pass_for<T>(slot: &mut Option<T>, want: bool, make: impl FnOnce() -> T) -> Option<&mut T> {
     if want && slot.is_none() {
         *slot = Some(make());
     }
