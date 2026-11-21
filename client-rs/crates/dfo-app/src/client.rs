@@ -1149,7 +1149,25 @@ impl Client {
             let place = dfo_intent::WorldSource::view(o).place.clone();
             let me = place.as_ref().and_then(|p| p.pixel()).map(|(x, y)| (f64::from(x), f64::from(y)));
             let town = crate::hosts::windows::net_rows::town_at(self.arena2.as_deref(), place.as_ref());
-            NetRows::of(&mut o.world, session, stands, me).with_town(town)
+            // pkg-winrows-plumb: src/scenes/world.js regionChase's clocks and `online?.id` (bandHear: performance.now(),
+            // bandNowMs, raidNowMs). shortcut: the shared clock offset (_sharedOffsetMs) is not heard; add it when it is.
+            // shortcut: `online.id` read as my first own peer id (else the account); use the relay's own id when it is kept.
+            let sp = &o.world.social.picture;
+            let me_id = sp.peers.first().or(sp.acct.as_ref()).cloned().unwrap_or_default();
+            let entity = d.entity.clone();
+            let rows = NetRows::of(&mut o.world, session, stands, me).with_town(town).with_entity(entity);
+            (rows, me_id)
+        });
+        // pkg-winrows-plumb: the region chase's clocks and my id each frame (CLIENT-DECIDES: the client's own clocks)
+        let net_rows = net_rows.map(|(r, me_id)| {
+            let rc = &mut self.windows.region_chase;
+            rc.me_id = me_id;
+            rc.clock = crate::hosts::windows::region_chase::HearClock {
+                now: self.clock_ms,
+                band_ms: wall_ms,
+                raid_ms: wall_ms,
+            };
+            r
         });
         let rows: Box<dyn crate::hosts::windows::feed::WindowRows> = match net_rows {
             Some(r) => Box::new(r),
@@ -1159,6 +1177,9 @@ impl Client {
         let (view, player) = (self.source.view(), self.source.player());
         let f = crate::hosts::windows::WinFrame { now_ms: self.clock_ms, wall_ms, view, player, covered };
         let out = self.windows.step(&f, rows, intents).clone();
+        // pkg-winrows-plumb: world.js bandHear's `wildBands.forget(id)` for a chase yielded to a peer.
+        // shortcut: wildBands (src/systems/wildBands.js) is not ported, so the yielded ids are drained and dropped; forget them there when it is.
+        self.windows.region_chase.yielded.clear();
         // pkg-winrows-callers
         // src/scenes/world.js buildTravelMapWindow: the map's popup reads `...travelFareDeps()` as the map opens.
         // shortcut: no horse or cart row reaches the client and the map's popup shows no fare yet; feed both when they do.
