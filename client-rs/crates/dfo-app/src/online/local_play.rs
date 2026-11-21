@@ -223,8 +223,8 @@ fn local_play() {
     // 4. a building's door in, then its door out, each room joined on the relay
     let opened = r.relay_opened().len();
     let pressed = press_door(&mut r, true);
-    let inside = pressed
-        && r.until(30, |r| matches!(r.online().room_at, Some(_)) && r.relay_opened().len() > opened && r.seat_open());
+    let inside =
+        pressed && r.until(30, |r| r.online().room_at.is_some() && r.relay_opened().len() > opened && r.seat_open());
     let room = r.online().driver.room.clone();
     let said = json!({"pressed": pressed, "room": room, "relay": r.relay_opened(), "seat_open": r.seat_open()});
     all &= r.step("door_in", inside, said);
