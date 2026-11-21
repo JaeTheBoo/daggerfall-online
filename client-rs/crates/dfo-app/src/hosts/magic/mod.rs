@@ -13,6 +13,7 @@
 pub mod aura;
 pub mod cast;
 pub mod flight;
+pub mod mw_fx;
 
 use dfo_audio::cues::Cue;
 use dfo_intent::{Intent, Place, Player, UiAsk, WorldView};
@@ -47,6 +48,8 @@ pub struct MagicHosts {
     pub cast: cast::CastDoor,
     pub flights: flight::Flights,
     pub aura: aura::AuraHost,
+    /// Morrowind's spell effects running in the world (src/scenes/mwMagicFx.js).
+    pub mw_fx: mw_fx::MwMagicFx,
     pub out: MagicOut,
     /// The Light effect's candle while it burns (src/scenes/magicCandle.js).
     pub candle: Option<LitCandle>,
@@ -128,7 +131,9 @@ impl MagicHosts {
         let mode = mode_of(view.place.as_ref());
         for i in releases(asked) {
             if let Some(s) = player.and_then(|p| p.spells.get(i)) {
-                self.flights.release(s.target, s.element, eye, dir);
+                let kind = flight::fx_kind(self.feed.book.get(i), s.element);
+                let bodies: Vec<[f64; 3]> = view.mobiles.iter().map(|m| m.feet.map(f64::from)).collect();
+                self.flights.release(s.target, s.element, kind, eye, dir, &bodies, ground);
             }
             self.cast.send(i, eye, dir, mode, self.feed.frame, &self.feed.book, gs);
             // the page lights its own candle at the release (hostMagic.js), as the JS applies the cast to itself

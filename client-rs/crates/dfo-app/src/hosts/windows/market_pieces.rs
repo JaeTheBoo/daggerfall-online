@@ -9,13 +9,14 @@ use super::{ask, WinOut};
 
 pub const SCREEN: &str = "marketPieces";
 
+// shortcut: the board's list of pieces waits on the market board's feed; read it there.
 /// A piece the board names with no mint to read.
+#[allow(dead_code)]
 pub const UNNAMED_PIECE: &str = "a crafted piece";
 
 pub const UNPORTED: &[(&str, &str)] = &[
     ("marketPieces", "src/systems/market/marketMint.js:mintMarketPiece, asMinted (a piece minted: the world's)"),
     ("marketPieces", "src/systems/trade/tradeModes.js:tradeRefusal (a piece no trade takes: the feed's row)"),
-    ("marketPieces", "src/systems/market/commissions.js:commissionFilledBy (a commission's pieces)"),
     ("marketPieces", "src/systems/market/marketHubs.js:createMarketHubs (the hubs a board reaches)"),
 ];
 
@@ -44,11 +45,26 @@ pub struct Piece {
     pub name: String,
 }
 
+/// `commissionPieces`'s `answers(it)` (src/net/writLaw.js `commissionFilledBy`, through dfo-rulesk): a piece answers
+/// commission `c` when the commission names it (where it names any, `c.eligible`), it is of the commission's recipe
+/// (`of_recipe`: smithItems.js pieceOfRecipe, the caller's), at least its quality, and whole (marketLaw.js wearOf).
+pub fn answers_commission(c: &serde_json::Value, it: &Item, of_recipe: bool, whole: bool) -> bool {
+    let pv = it.str("provenance");
+    let named = c.get("eligible").and_then(serde_json::Value::as_array);
+    let named_ok = named.is_none_or(|n| n.iter().any(|e| e.get("provenance").and_then(|v| v.as_str()) == pv));
+    let piece = serde_json::json!({
+        "recipe": if of_recipe { c.get("recipe").cloned().unwrap_or_default() } else { serde_json::Value::Null },
+        "quality": it.get("quality").cloned().unwrap_or_default(),
+    });
+    named_ok && dfo_rulesk::commission::commission_filled_by(c, Some(&piece)) && whole
+}
+
 #[derive(Default)]
 pub struct MarketPieces;
 
 impl MarketPieces {
     /// `marketPieces()`: the pack's pieces (not locked, `kept` false) then the home's, named by `name`.
+    #[allow(dead_code)]
     pub fn pieces(
         pack: &[Item],
         home: &[Item],
@@ -71,6 +87,7 @@ impl MarketPieces {
     }
 
     /// `marketMint`'s line: a bought piece arrived, in the pack or among the home's things.
+    #[allow(dead_code)]
     pub fn arrived_line(name: &str, home: bool) -> String {
         format!("{name} is {}.", if home { "among your home's things" } else { "in your pack" })
     }
@@ -105,5 +122,17 @@ mod tests {
         assert_eq!(got[0].name, UNNAMED_PIECE);
         assert_eq!(MarketPieces::arrived_line("A Chair", true), "A Chair is among your home's things.");
         assert_eq!(MarketPieces::take(&got[0]).intents, vec![ask(SCREEN, "take", &["a", "pack"])]);
+    }
+
+    #[test]
+    fn a_piece_answers_a_commission_of_its_recipe_and_quality() {
+        let c = json!({ "recipe": "chair", "quality": 3 });
+        let it = |q: i64| -> Item { serde_json::from_value(json!({ "provenance": "p1", "quality": q })).unwrap() };
+        assert!(answers_commission(&c, &it(3), true, true));
+        assert!(!answers_commission(&c, &it(2), true, true));
+        assert!(!answers_commission(&c, &it(5), false, true));
+        assert!(!answers_commission(&c, &it(5), true, false));
+        let named = json!({ "recipe": "chair", "eligible": [{ "provenance": "p2" }] });
+        assert!(!answers_commission(&named, &it(5), true, true));
     }
 }

@@ -3,6 +3,7 @@
 //!
 //! It draws what it is handed ([`SceneData`], textures by [`TexKey`]) from where the camera is; it decides nothing.
 
+pub mod armory_pass;
 pub mod armory_pose;
 pub mod aura_pixel;
 pub mod aura_ring;
@@ -23,6 +24,7 @@ pub mod elite;
 pub mod far_landmarks;
 pub mod far_ring;
 pub mod flag_cloth;
+pub mod foe_telegraph;
 pub mod fp_weapon;
 pub mod fx;
 pub mod gate_telegraph;
@@ -31,6 +33,7 @@ pub mod gpu;
 pub mod graht_oak_art;
 pub mod grass_art;
 pub mod haze_pass;
+pub mod jungle_floor_art;
 pub mod kill_fx;
 pub mod lab_grass;
 pub mod light_clusters;
@@ -54,6 +57,7 @@ pub mod sky;
 #[cfg(test)]
 mod sky_pass_test;
 pub mod snow_surface;
+pub mod spell_impact_fx;
 pub mod starfall;
 pub mod textures;
 pub mod vfx_gpu;

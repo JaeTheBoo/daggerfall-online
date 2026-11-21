@@ -72,9 +72,6 @@ pub struct Blows {
     presses: Presses,
 }
 
-// shortcut: the swing and the shot are the fight host's (hostCombat.js, combat2's); keep/send/shot wait for its
-// served-foe pass to call them, and only the verdict side is fed now.
-#[allow(dead_code)]
 impl Blows {
     fn forget(&mut self, now: f64) {
         while self.swings.front().is_some_and(|s| now - s.at >= SERVED_SWING_KEPT_MS) {

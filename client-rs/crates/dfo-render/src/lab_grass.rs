@@ -9,10 +9,9 @@
 
 use crate::camera::Mat4;
 use crate::grass_art::{
-    build_meadow_atlas, build_meadow_mips, card_measures, default_tuft_mips, meadow_art_ground, meadow_boxes,
-    meadow_card_corners, meadow_card_indices, meadow_green, smoothstep, SheetLevel, MEADOW_BLADES_PER_TUFT,
-    MEADOW_CARDS, MEADOW_CARDS_FAR, MEADOW_NEAR_AT, MEADOW_NEAR_BAND, MEADOW_SLOPE_FLOOR, MEADOW_SLOTS,
-    MEADOW_VARIANTS, PX_BLADES_PER_TUFT, PX_RAMP_STEPS, PX_TINT_BANDS, PX_VARIANTS,
+    build_meadow_mips, card_measures, default_tuft_mips, meadow_art_ground, meadow_card_corners, meadow_card_indices,
+    smoothstep, GrassArt, SheetLevel, MEADOW_BLADES_PER_TUFT, MEADOW_CARDS, MEADOW_CARDS_FAR, MEADOW_NEAR_AT,
+    MEADOW_NEAR_BAND, MEADOW_SLOPE_FLOOR, MEADOW_SLOTS, PX_BLADES_PER_TUFT, PX_RAMP_STEPS, PX_TINT_BANDS, PX_VARIANTS,
 };
 use std::collections::HashMap;
 
@@ -1233,7 +1232,28 @@ pub struct GrassDrawn {
     pub cards_far_slots: usize,
 }
 
-const FRAME_FLOATS: usize = 16 + 4 * 19 + 4 * GRASS_MAX_LIGHTS * 2;
+const FRAME_FLOATS: usize = 16 + 4 * 19 + 4 * GRASS_MAX_LIGHTS * 2 + ART_FLOATS;
+/// The art set's uniforms at the frame's end: its pick's mode, then MEADOW_SLOTS variants (scale, stiff, sway), boxes
+/// (u0, u1, v0, v1) and ladder steps (variant, poor share, lush share).
+const ART_FLOATS: usize = 4 + 4 * MEADOW_SLOTS * 3;
+
+/// The art set's uniforms (ART_FLOATS): the vertex stage's per-variant ladders, read by index.
+fn art_uniforms(art: &GrassArt) -> Vec<f32> {
+    let mut u = Vec::with_capacity(ART_FLOATS);
+    let ladder = art.ladder.as_deref().unwrap_or(&[]);
+    let last = ladder.last().map_or(0.0, |l| l.0 as f32);
+    u.extend([art.ladder.is_some() as u32 as f32, ladder.len().saturating_sub(1) as f32, last, 0.0]);
+    for k in 0..MEADOW_SLOTS {
+        u.extend(art.variants.get(k).map_or([0.0; 4], |v| [v.scale as f32, v.stiff as f32, v.sway as f32, 0.0]));
+    }
+    for k in 0..MEADOW_SLOTS {
+        u.extend(art.boxes.get(k).map_or([0.0; 4], |b| [b.u0, b.u1, b.v0, b.v1].map(|v| v as f32)));
+    }
+    for k in 0..MEADOW_SLOTS {
+        u.extend(ladder.get(k).map_or([0.0; 4], |l| [l.0 as f32, l.1 as f32, l.2 as f32, 0.0]));
+    }
+    u
+}
 const SLOT_STRIDE: u64 = 256;
 
 #[derive(Clone, Copy)]
@@ -1291,6 +1311,9 @@ pub struct LabGrassPass {
     tones_classic: [[f64; 3]; 4],
     art_ground: [f64; 3],
     art_ground_classic: [f64; 3],
+    art_green: [f64; 3],
+    art_hue: f32,
+    art: Vec<f32>,
     calls: Vec<DrawCall>,
     style: GrassStyle,
     pub drawn: GrassDrawn,
@@ -1351,6 +1374,16 @@ fn blade_geo(device: &wgpu::Device, segments: usize) -> Corners {
 impl LabGrassPass {
     /// The pass for colour targets of `format` (depth: the renderer's DEPTH_FORMAT).
     pub fn new(device: &wgpu::Device, queue: &wgpu::Queue, format: wgpu::TextureFormat) -> LabGrassPass {
+        LabGrassPass::with_art(device, queue, format, &GrassArt::meadow())
+    }
+
+    /// The pass wearing `art` in its sprite style (the jungle floor's second field wears its own set).
+    pub fn with_art(
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        format: wgpu::TextureFormat,
+        art: &GrassArt,
+    ) -> LabGrassPass {
         use crate::renderer::{pipeline, PipeDesc};
         let vf = wgpu::ShaderStages::VERTEX_FRAGMENT;
         let frame_layout = crate::renderer::uniform_layout(device, vf);
@@ -1451,7 +1484,7 @@ impl LabGrassPass {
         };
         let px_mips = default_tuft_mips();
         let px_sheet = sheet(&px_mips);
-        let meadow_sheet = sheet(&build_meadow_mips(build_meadow_atlas()));
+        let meadow_sheet = sheet(&build_meadow_mips(art.atlas.clone()));
         let geos = [
             blade_geo(device, 5),
             blade_geo(device, GRASS_FAR_SEGMENTS),
@@ -1462,8 +1495,8 @@ impl LabGrassPass {
                 &meadow_card_indices(MEADOW_CARDS_FAR),
             ),
         ];
-        let (art_top, art_reach, art_wind_reach) = card_measures(&MEADOW_VARIANTS, &meadow_boxes());
-        let green = meadow_green();
+        let (art_top, art_reach, art_wind_reach) = card_measures(&art.variants, &art.boxes);
+        let green = art.green;
         LabGrassPass {
             blended,
             opaque,
@@ -1495,6 +1528,9 @@ impl LabGrassPass {
             tones_classic: GRASS_TONES_CLASSIC,
             art_ground: meadow_art_ground(GRASS_TONES[1], green),
             art_ground_classic: meadow_art_ground(GRASS_TONES_CLASSIC[1], green),
+            art_green: green,
+            art_hue: art.hue as f32,
+            art: art_uniforms(art),
             calls: Vec::new(),
             style: GrassStyle::Meadow,
             drawn: GrassDrawn::default(),
@@ -1503,7 +1539,7 @@ impl LabGrassPass {
 
     /// setTones: the four tones a lane paints with, and the meadow's art ground anchored to the middle one.
     pub fn set_tones(&mut self, tones: [[f64; 3]; 4], classic: bool) {
-        let ground = meadow_art_ground(tones[1], meadow_green());
+        let ground = meadow_art_ground(tones[1], self.art_green);
         if classic {
             (self.tones_classic, self.art_ground_classic) = (tones, ground);
         } else {
@@ -1616,7 +1652,7 @@ impl LabGrassPass {
         for t in tones {
             u.extend(v4(t.map(|v| v as f32), 0.0));
         }
-        u.extend(v4(art_ground.map(|v| v as f32), 1.0));
+        u.extend(v4(art_ground.map(|v| v as f32), self.art_hue));
         let variants = if meadow { MEADOW_SLOTS as f32 } else { self.px_variants };
         u.extend([pixel as u32 as f32, variants, PX_RAMP_STEPS, PX_TINT_BANDS]);
         u.extend(v4(fog.color, fog.mode as f32));
@@ -1631,6 +1667,7 @@ impl LabGrassPass {
         for k in 0..GRASS_MAX_LIGHTS {
             u.extend(points.get(k).map_or([0.0; 4], |p| v4(c3(p.1), 0.0)));
         }
+        u.extend_from_slice(&self.art);
         debug_assert_eq!(u.len(), FRAME_FLOATS);
         queue.write_buffer(&self.frame_buf, 0, bytemuck::cast_slice(&u));
 
@@ -1792,6 +1829,7 @@ impl GrassSlots for LabGrassPass {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::grass_art::{meadow_boxes, MEADOW_VARIANTS};
 
     fn fnv(b: &[u8]) -> u32 {
         b.iter().fold(0x811c9dc5u32, |h, &v| (h ^ v as u32).wrapping_mul(0x01000193))

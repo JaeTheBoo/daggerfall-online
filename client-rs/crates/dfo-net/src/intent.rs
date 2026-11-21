@@ -71,6 +71,9 @@ pub struct NetWorld {
     /// A party mate's revealed automap rows for the dungeon the player stands in (`onAmap` through src/systems/automap/automap.js
     /// mergePartyAutomap), for the live dungeon's record.
     amap: std::collections::BTreeSet<String>,
+    /// The cell's grave rows heard since the last take (`ow` `gr`, src/scenes/searchPartyHost.js `heard`):
+    /// `[px, py, n, minute, acct, name]` each ([`NetWorld::take_graves`]).
+    graves: Vec<serde_json::Value>,
     /// The room this page joined (`online.room`) and the halos' rooms it holds across the seam (`inRoom`)
     /// ([`NetWorld::set_room`]).
     room: Option<String>,
@@ -90,7 +93,25 @@ pub struct NetWorld {
     /// `prof.character` and `prof.account`, hands it the stood pixels and dungeon, sends `prof.take_asks(now)` and hands
     /// each answer to `prof.heard`.
     pub prof: crate::prof_ground::ProfGround,
+    /// pkg-worldhosts: the grants the relay signed for my asks (`onGrant`'s `ok` answers' `gr`, src/net/online.js:4103),
+    /// the Colossus proofs heard (`hearMaulProof`, src/net/maulProof.js) and the relay's version word, for the
+    /// combat list's social hosts to drain (src/scenes/grantHost.js, src/scenes/seasonHost.js).
+    pub grants_signed: Vec<serde_json::Value>,
+    pub maul_proofs: Vec<serde_json::Value>,
+    pub relay_v: Option<String>,
+    // pkg-winrows-netrows
+    /// The window hosts' relay words no other book keeps ([`crate::win_feed`]).
+    pub win: crate::win_feed::WinFeed,
+    /// The outdoor scene hosts' relay words since the last frame ([`SCENE3_WORDS`], oldest first): the game layer
+    /// takes them with [`NetWorld::take_scene3_words`] and hands each to its host.
+    scene3_words: Vec<(&'static str, Vec<serde_json::Value>)>,
 }
+
+/// The relay words the outdoor scene hosts read (src/scenes/world.js `online.onWildRef`, `onWildRoom`).
+pub const SCENE3_WORDS: [&str; 2] = ["onWildRef", "onWildRoom"];
+
+/// How many words are kept for a game layer that has not taken them (a frame never hears this many).
+const SCENE3_WORDS_KEPT: usize = 256;
 
 fn axis(plus: bool, minus: bool) -> f64 {
     f64::from(u8::from(plus)) - f64::from(u8::from(minus))
@@ -234,6 +255,12 @@ impl NetWorld {
         });
     }
 
+    /// The player's sheet, for the windows a press opens on the client's side (a room's person's popup, talk and
+    /// trade staging); None before a character is entered.
+    pub fn player_mut(&mut self) -> Option<&mut Player> {
+        self.player.as_mut()
+    }
+
     /// The DFO window the world opened at a door the player used (its `--screen` name), or None when it closed.
     pub fn set_door(&mut self, door: Option<String>) {
         if let Some(p) = self.player.as_mut() {
@@ -285,6 +312,11 @@ impl NetWorld {
         ui::route(ask, &mut self.books)
     }
 
+    /// The cell's grave rows heard since the last take, oldest first (the search party's `heard`).
+    pub fn take_graves(&mut self) -> Vec<serde_json::Value> {
+        std::mem::take(&mut self.graves)
+    }
+
     /// The account requests the net thread owes the service now, oldest first (the staff box's ask and its OKs, which
     /// src/net/staffMessages.js sends at once, no press needed): send each, and hand its answer to [`NetWorld::heard_account`].
     pub fn take_account_asks(&mut self) -> Vec<ui::Ask> {
@@ -308,6 +340,13 @@ impl NetWorld {
                     self.orders.push(o.to_string());
                 }
                 return true;
+            }
+            // src/net/guild/guildBook.js _refresh: the guild window reads the character's guild (None: in none)
+            "accountGuilds.mine" if ok => {
+                if let Some(mut p) = self.player.take() {
+                    p.guild = crate::guild_view::guild_of_mine(answer);
+                    self.player = Some(p);
+                }
             }
             _ => {}
         }
@@ -399,6 +438,19 @@ impl NetWorld {
     fn heard_place(&mut self, on: &str, args: &[serde_json::Value]) {
         let data = args.get(1).unwrap_or(&serde_json::Value::Null);
         let relay = self.sky.relay_now(self.wall);
+        // pkg-worldhosts: src/scenes/grantHost.js's session answers and src/net/maulProof.js's proofs
+        match on {
+            "onGrant" => {
+                let g = args.first().unwrap_or(&serde_json::Value::Null);
+                if let Some(gr) =
+                    g.get("gr").filter(|gr| gr.is_object() && g.get("k").and_then(|k| k.as_str()) == Some("ok"))
+                {
+                    self.grants_signed.push(gr.clone());
+                }
+            }
+            "hearMaulProof" => self.maul_proofs.extend(args.first().cloned()),
+            _ => {}
+        }
         match on {
             "onFoes" if self.foes_here(data) => {
                 self.foes.heard(on, args, self.wall / 1000.0);
@@ -535,11 +587,24 @@ impl NetWorld {
         }
     }
 
+    /// The outdoor scene hosts' relay words heard since the last call, oldest first: each its `on` and its args.
+    pub fn take_scene3_words(&mut self) -> Vec<(&'static str, Vec<serde_json::Value>)> {
+        std::mem::take(&mut self.scene3_words)
+    }
+
     /// What the relay said: a chat line becomes a notice for the HUD and, said by somebody else, a bubble over them;
     /// its clock sets the sky's.
     pub fn heard_relay(&mut self, ev: &relay::Event) {
         if let relay::Event::Feature { on, args } = ev {
             self.heard_place(on, args);
+            // pkg-winrows-netrows
+            self.win.heard(on, args);
+            if SCENE3_WORDS.contains(on) {
+                if self.scene3_words.len() >= SCENE3_WORDS_KEPT {
+                    self.scene3_words.remove(0);
+                }
+                self.scene3_words.push((*on, args.clone()));
+            }
         }
         match ev {
             relay::Event::Chat(line) => {
@@ -577,6 +642,14 @@ impl NetWorld {
             relay::Event::Feature { on: on @ ("onDragon" | "onSiege"), args } => {
                 self.sections.heard(on, args, self.sky.relay_now(self.wall));
             }
+            // src/scenes/world.js online.onOverworld: a cell's graves searched go to the search party (its `heard`)
+            relay::Event::Feature { on: "onOverworld", args } => {
+                let msg = args.first();
+                if msg.and_then(|m| m.get("k")).and_then(|k| k.as_str()) == Some("gr") {
+                    let rows = msg.and_then(|m| m.get("rows")).and_then(|r| r.as_array());
+                    self.graves.extend(rows.into_iter().flatten().cloned());
+                }
+            }
             // src/scenes/world.js link.onAmap: a party mate's rows, merged only into the dungeon I stand in (mergePartyAutomap)
             relay::Event::Feature { on: "onAmap", args } => {
                 let acct = args.first().and_then(|a| a.as_str()).unwrap_or("");
@@ -599,7 +672,11 @@ impl NetWorld {
                     self.chat.set_shown("party", self.social.picture.party.is_some());
                 }
             }
-            relay::Event::Relay(v) => self.social.lead_ok = relay_supports_party_lead(v),
+            relay::Event::Relay(v) => {
+                self.social.lead_ok = relay_supports_party_lead(v);
+                // pkg-worldhosts
+                self.relay_v = Some(v.clone());
+            }
             relay::Event::World(shared) => self.sections.room_memory(shared),
             relay::Event::Clock(offset) => {
                 self.sky.heard_clock(*offset);
@@ -627,7 +704,15 @@ impl WorldSource for NetWorld {
                 Intent::Look { .. } => {}
                 Intent::Jump => self.jump = true,
                 Intent::Crouch => self.crouch = true,
-                act => self.acts.push(act.clone()),
+                act => {
+                    // mountRig.js onMode: the mode is set on this client; the saddle panel reads it off the view
+                    if let Intent::Ui(a) = act {
+                        if (a.screen.as_str(), a.verb.as_str()) == ("transport", "Mode") {
+                            self.view.transport = a.args.first().cloned().unwrap_or_default();
+                        }
+                    }
+                    self.acts.push(act.clone())
+                }
             }
         }
     }
@@ -664,6 +749,20 @@ impl WorldSource for NetWorld {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_signed_grant_and_a_maul_proof_are_kept_for_the_social_hosts() {
+        let mut w = NetWorld::new();
+        let ok = serde_json::json!({ "k": "ok", "id": "a1", "gr": { "g": "g1", "q": "c1", "x": 5 } });
+        w.heard_relay(&relay::Event::Feature { on: "onGrant", args: vec![ok] });
+        w.heard_relay(&relay::Event::Feature { on: "onGrant", args: vec![serde_json::json!({ "k": "no" })] });
+        w.heard_relay(&relay::Event::Feature { on: "hearMaulProof", args: vec![serde_json::json!({ "p": 1 })] });
+        w.heard_relay(&relay::Event::Relay("world300".into()));
+        assert_eq!(w.grants_signed.len(), 1);
+        assert_eq!(w.grants_signed[0]["g"], "g1");
+        assert_eq!(w.maul_proofs.len(), 1);
+        assert_eq!(w.relay_v.as_deref(), Some("world300"));
+    }
     use serde_json::json;
 
     #[test]
@@ -689,6 +788,20 @@ mod tests {
         let m = w.motor_input();
         assert_eq!((m.forward, m.jump), (-1.0, false), "keys hold, a jump is one tick");
         assert_eq!(w.view().pose.yaw, 0.5, "a look that is not a number is no look");
+    }
+
+    #[test]
+    fn the_transport_windows_mode_stands_in_the_view() {
+        let mut w = NetWorld::new();
+        assert_eq!(w.view().transport, "", "on foot");
+        let mode =
+            |m: &str| Intent::Ui(UiAsk { screen: "transport".into(), verb: "Mode".into(), args: vec![m.into()] });
+        w.tick(1.0 / 60.0, &[mode("Cart")]);
+        assert_eq!(w.view().transport, "Cart");
+        assert_eq!(w.take_acts(), vec![mode("Cart")], "the ask still goes its way");
+        let other = Intent::Ui(UiAsk { screen: "bank".into(), verb: "Mode".into(), args: vec!["Horse".into()] });
+        w.tick(1.0 / 60.0, &[other]);
+        assert_eq!(w.view().transport, "Cart", "another window's Mode is not the transport's");
     }
 
     #[test]
@@ -761,6 +874,18 @@ mod tests {
         assert!(matches!(w.route_ui(&press("askbox", "OK"), &[]), UiRoute::Local(_)));
         assert!(w.ask_box().is_none());
         assert!(matches!(w.take_account_asks().as_slice(), [a] if a.path == "/v1/safety/staff-message-ok"));
+    }
+
+    #[test]
+    fn the_scene_hosts_words_are_kept_until_taken() {
+        let mut w = NetWorld::new();
+        w.heard_relay(&relay::Event::Feature { on: "onWildRef", args: vec![json!({"k": "rc"})] });
+        w.heard_relay(&relay::Event::Feature { on: "onWildRoom", args: vec![json!({"k": "cr"}), json!("r1")] });
+        w.heard_relay(&relay::Event::Feature { on: "onArena", args: vec![json!({})] });
+        let words = w.take_scene3_words();
+        assert_eq!(words.iter().map(|(on, _)| *on).collect::<Vec<_>>(), ["onWildRef", "onWildRoom"]);
+        assert_eq!(words[1].1[1], json!("r1"));
+        assert!(w.take_scene3_words().is_empty(), "taken once");
     }
 
     #[test]

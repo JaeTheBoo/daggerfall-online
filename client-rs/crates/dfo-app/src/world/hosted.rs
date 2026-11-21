@@ -67,7 +67,7 @@ pub struct HostedDraws {
     pub canvas: Option<dfo_render::new_era_canvas::CanvasState>,
     pub particles: Vec<ParticleEffect>,
     /// The running Morrowind effects' streams (vfxGpu.js; mwMagicFx.js drawWorldParticleEffects), fed to the
-    /// particles pass each frame. shortcut: no app host runs dfo-hosts `events::mw_magic_fx` yet, so none is set.
+    /// particles pass each frame: the client sets them from the magic host's `mw_fx` (mwMagicFx.js update).
     pub vfx: Vec<dfo_render::vfx_gpu::VfxGpu>,
 }
 

@@ -1,6 +1,6 @@
 //! The effects drawn over the world each frame, after every world pass, in the JS's order: the spell missiles and
-//! their impact flashes (classic flats, drawn with the world's flats), the rain or snow (`precip.rs`), the kill
-//! effects' two layers (`kill_fx.rs`), then the screen: the first-person weapon and hands (`fp_weapon.rs`) and the
+//! their impact flashes (classic flats, drawn with the world's flats), the rain or snow (`precip.rs`), a landing
+//! spell's light (`spell_impact_fx.rs`), the kill effects' two layers (`kill_fx.rs`), then the screen: the first-person weapon and hands (`fp_weapon.rs`) and the
 //! full-screen tints (`screen.rs`), in the order the caller lists them. The caller hands one [`FxFrame`] a frame to
 //! `Renderer::set_fx`; it says what to show and decides nothing.
 
@@ -11,6 +11,7 @@ use crate::kill_fx::{KillLayers, KFX_FLOATS, KFX_MAX_INSTANCES};
 use crate::precip::{seed_volume, PrecipClock, PrecipMode};
 use crate::renderer::{buffer, pipeline, shader, uniform_group, uniform_layout, PipeDesc};
 use crate::scene::BillboardBatch;
+use crate::spell_impact_fx::{FX_FLOATS, FX_MAX_INSTANCES};
 use crate::textures::{TexKey, TextureStore};
 use crate::Gpu;
 
@@ -21,6 +22,8 @@ pub struct FxFrame {
     pub precip: Option<(PrecipMode, f64)>,
     /// The kill effects' instances (`KillFx::build`).
     pub kill: KillLayers,
+    /// A landing spell's instances (`SpellImpactFx::build`), added onto the frame.
+    pub spell: Vec<f32>,
     /// World flats drawn as the scene's cut-out flats: the spell missiles and impacts ([`spell_flat`]).
     pub flats: Vec<BillboardBatch>,
     /// Screen pictures and fills, drawn last in this order: the weapon or hands, then the tints.
@@ -66,6 +69,7 @@ pub fn spell_flat(
 }
 
 const KILL_LAYER_BYTES: u64 = (KFX_MAX_INSTANCES * KFX_FLOATS * 4) as u64;
+const SPELL_BYTES: u64 = (FX_MAX_INSTANCES * FX_FLOATS * 4) as u64;
 
 pub(crate) struct FxPass {
     precip: wgpu::RenderPipeline,
@@ -83,6 +87,9 @@ pub(crate) struct FxPass {
     kill_quad: wgpu::Buffer,
     kill_inst: [wgpu::Buffer; 2],
     kill_count: [u32; 2],
+    spell: wgpu::RenderPipeline,
+    spell_inst: wgpu::Buffer,
+    spell_count: u32,
     screen: wgpu::RenderPipeline,
     sprites: Vec<ScreenSprite>,
     screen_vbuf: Option<wgpu::Buffer>,
@@ -186,6 +193,42 @@ impl FxPass {
             })
         };
 
+        // src/render/spellImpactFx.js SpellImpactPass: added (ONE, ONE), depth-tested, never written, both faces.
+        let spell_mod = shader(device, "spell impact", include_str!("shaders/spell_impact.wgsl"));
+        let spell = pipeline(
+            device,
+            format,
+            PipeDesc {
+                label: "spell impact",
+                module: &spell_mod,
+                layouts: &[frame_layout],
+                buffers: &[
+                    Some(wgpu::VertexBufferLayout {
+                        array_stride: 8,
+                        step_mode: wgpu::VertexStepMode::Vertex,
+                        attributes: &wgpu::vertex_attr_array![0 => Float32x2],
+                    }),
+                    Some(wgpu::VertexBufferLayout {
+                        array_stride: (FX_FLOATS * 4) as u64,
+                        step_mode: wgpu::VertexStepMode::Instance,
+                        attributes: &wgpu::vertex_attr_array![
+                            1 => Float32x3, 2 => Float32x3, 3 => Float32x4, 4 => Float32x2, 5 => Float32x3
+                        ],
+                    }),
+                ],
+                cull: None,
+                depth_write: false,
+                depth_compare: wgpu::CompareFunction::Less,
+                blend: Some(wgpu::BlendState { color: add, alpha: add }),
+            },
+        );
+        let spell_inst = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("spell impact instances"),
+            size: SPELL_BYTES,
+            usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+
         // The screen quads: no depth test, alpha blended (drawScreenQuad blends a solid under alpha 1).
         let screen_mod = shader(device, "screen", include_str!("shaders/screen.wgsl"));
         let screen = pipeline(
@@ -219,6 +262,9 @@ impl FxPass {
             kill_quad,
             kill_inst: [inst(), inst()],
             kill_count: [0, 0],
+            spell,
+            spell_inst,
+            spell_count: 0,
             screen,
             sprites: Vec::new(),
             screen_vbuf: None,
@@ -249,6 +295,11 @@ impl FxPass {
             }
             self.kill_count[k] = n as u32;
         }
+        let n = (f.spell.len() / FX_FLOATS).min(FX_MAX_INSTANCES);
+        if n > 0 {
+            gpu.queue.write_buffer(&self.spell_inst, 0, bytemuck::cast_slice(&f.spell[..n * FX_FLOATS]));
+        }
+        self.spell_count = n as u32;
         self.sprites = f.sprites.clone();
     }
 
@@ -288,7 +339,7 @@ impl FxPass {
         self.screen_vbuf = Some(buffer(&gpu.device, bytemuck::cast_slice(&verts), wgpu::BufferUsages::VERTEX));
     }
 
-    /// The world-space effects: the fall, then the kill effects' layers. Group 0 (the frame) is bound by the caller.
+    /// The world-space effects: the fall, a landing spell's light, then the kill effects' layers. Group 0 (the frame) is bound by the caller.
     pub(crate) fn draw_world(&self, pass: &mut wgpu::RenderPass<'_>) {
         if self.precip_count > 0 {
             pass.set_pipeline(&self.precip);
@@ -296,6 +347,12 @@ impl FxPass {
             pass.set_vertex_buffer(0, self.precip_vbuf.slice(..));
             pass.set_index_buffer(self.precip_ibuf.slice(..), wgpu::IndexFormat::Uint32);
             pass.draw_indexed(0..self.precip_count * 6, 0, 0..1);
+        }
+        if self.spell_count > 0 {
+            pass.set_pipeline(&self.spell);
+            pass.set_vertex_buffer(0, self.kill_quad.slice(..));
+            pass.set_vertex_buffer(1, self.spell_inst.slice(..));
+            pass.draw(0..6, 0..self.spell_count);
         }
         for k in 0..2 {
             if self.kill_count[k] > 0 {

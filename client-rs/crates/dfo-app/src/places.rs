@@ -51,6 +51,8 @@ pub struct Loaded {
     pub ground: Option<Ground>,
     /// A town's blocks for its town map (M outdoors).
     pub town: Option<TownMap>,
+    /// A dungeon's action-door meshes (`Built::door_meshes`), the automap reveal's door buckets.
+    pub door_meshes: Vec<usize>,
 }
 
 /// A town's map: each grid cell's 64x64 automap bytes (row-major, empty where no block stands) and where block
@@ -96,6 +98,7 @@ impl Loaded {
             sky_base: None,
             ground: None,
             town: None,
+            door_meshes: b.door_meshes,
         }
     }
 
@@ -330,7 +333,16 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
     // townsPastTheBay is asked only off the Bay, as the JS's _locationToBuild checks !onTheBay first.
     let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
     let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
-    let past = if in_bay(px, py) { None } else { town_past_the_bay(arena2, &blocks, px, py)? };
+    // src/scenes/spawnStandHost.js _locationToBuild: the order a pixel's place is asked in. A capital, an Arena place or
+    // the countryside are asked past the Bay only.
+    // shortcut: offline order only (no Hollow, zone hall or spawned dungeon stands here); upgrade when the world sends
+    // those places' rows.
+    let order = crate::hosts::windows::spawn::SpawnHosts::build_order(false, !in_bay(px, py), false);
+    let past = if order.contains(&crate::hosts::windows::spawn::Source::Capital) {
+        town_past_the_bay(arena2, &blocks, px, py)?
+    } else {
+        None
+    };
     if let Some((built, loc, map, own, capital)) = past {
         let mut town = Loaded::from_built(built, Kind::Exterior);
         town.sky_base = Some(loc.climate.sky_base);
@@ -357,6 +369,7 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
         sky_base: Some(world_climate_settings(g.climate()?).sky_base),
         ground: None,
         town: None,
+        door_meshes: Vec::new(),
     };
     stand_on(&mut out, g);
     match out.ground {

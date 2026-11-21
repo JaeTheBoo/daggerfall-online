@@ -97,6 +97,33 @@ enum Done {
 }
 
 /// The online driver.
+/// The hub's staff words for the staff hosts (src/net/online.js `_onMessage`'s `frozen`, staff `chat` and `fol` arms,
+/// routed as src/scenes/world.js hands them to staffChat.js and staffFollowHost.js). The relay already held each to its
+/// gate (the hub alone, the law's bucket); the hub decides who is staff and whom it freezes: this only carries words.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct StaffWords {
+    /// The last `frozen` heard (`onFrozen({ until })`, epoch s; 0 lifted).
+    pub frozen: Option<f64>,
+    /// A staff thread's nudge was heard (`onStaffNudge`, net/staffChat.js `nudge`).
+    pub nudged: bool,
+    /// The `fol` words in order (`onFollow`, validFollowOut's).
+    pub follow: Vec<Value>,
+}
+
+impl StaffWords {
+    /// One relay event: kept when it is a staff word.
+    pub fn heard(&mut self, e: &Event) {
+        match e {
+            Event::Law { kind, value } if kind == "frozen" => {
+                self.frozen = value.get("until").and_then(Value::as_f64);
+            }
+            Event::StaffNudge(_) => self.nudged = true,
+            Event::Feature { on: "onFollow", args } => self.follow.extend(args.first().cloned()),
+            _ => {}
+        }
+    }
+}
+
 pub struct Driver {
     rt: tokio::runtime::Runtime,
     account: Account,
@@ -107,6 +134,9 @@ pub struct Driver {
     tx: Sender<Done>,
     rx: Receiver<Done>,
     pub relay: Option<RelaySession>,
+    // pkg-dungeon: a peer's body's peek answers heard (owner, frame), and the peeks to send as hit frames
+    pub body_answers: Vec<(String, Value)>,
+    pub body_peeks: Vec<Value>,
     pub gs: Option<GsSession>,
     relay_socks: Box<dyn Sockets>,
     gs_socks: Box<dyn Sockets>,
@@ -132,6 +162,8 @@ pub struct Driver {
     pub worn: Option<(dfo_net::gs_hosts::wear::Worn, Vec<u32>)>,
     /// The open zone referee's words heard since the PvP hosts last took them (`onWildRef`).
     pub wref: Vec<Value>,
+    /// pkg-staff feed: the hub's staff words heard since the staff hosts last took them (`StaffWords`).
+    pub staff: StaffWords,
     /// The harvests answered since the gathering hosts last read them, and the last reply, for the run's checks.
     pub harvested: Vec<crate::hosts::gather::feed::Harvested>,
     pub last_harvest: Option<Value>,
@@ -280,6 +312,8 @@ impl Driver {
             tx,
             rx,
             relay: None,
+            body_answers: Vec::new(),
+            body_peeks: Vec::new(),
             gs: None,
             relay_socks: cfg.relay_socks,
             gs_socks: cfg.gs_socks,
@@ -295,6 +329,7 @@ impl Driver {
             pack: Vec::new(),
             worn: None,
             wref: Vec::new(),
+            staff: StaffWords::default(),
             harvested: Vec::new(),
             last_harvest: None,
             bodies: Default::default(),
@@ -541,6 +576,13 @@ impl Driver {
         );
         player.spells = self.book.iter().map(book_spell).collect();
         world.set_player(Some(player));
+        // src/net/guild/guildBook.js _refresh on entry: the character's guild read, so the guild window and the
+        // Player's `guild` hold it (dfo_net::guild_view); a character in none reads None
+        if let Some(c) = save["characterId"].as_str().filter(|c| !c.is_empty()) {
+            if let Ok(ask) = dfo_net::account_routes::account_guilds_mine(&json!(c)) {
+                self.send_route(UiRoute::Account(ask), 0.0);
+            }
+        }
         self.hello = HelloParts {
             stats: json!({ "speed": self.stats.speed, "running": self.stats.running, "swimming": self.stats.swimming,
                 "jump": jump_base(&me) }),
@@ -588,12 +630,25 @@ impl Driver {
             self.mint(false, sock, room);
         }
         let Some(r) = self.relay.as_mut() else { return };
+        // pkg-dungeon: the body reader's peeks ride the hit lane (bodyLootHost.js update's `hit(peekFrame)`)
+        for p in self.body_peeks.drain(..) {
+            r.send_hit(&p, now);
+        }
         for e in r.take_events() {
             world.heard_relay(&e);
+            // pkg-dungeon: a hit frame with records answers a peek (bodyLootHost.js onHit's `br`)
+            if let Event::Feature { on: "onHit", args } = &e {
+                if let (Some(from), Some(d)) = (args.first().and_then(Value::as_str), args.get(1)) {
+                    if d.get("br").is_some_and(Value::is_array) {
+                        self.body_answers.push((from.to_owned(), d.clone()));
+                    }
+                }
+            }
             // gsout: the referee's word, for the PvP hosts
             if let Event::Feature { on: "onWildRef", args } = &e {
                 self.wref.extend(args.first().cloned());
             }
+            self.staff.heard(&e);
             // the welcome names the game server (`gs`): the seat is made once, as gsShadowHost's host is
             if let (Event::Welcomed { .. }, None, Some(url)) = (&e, &self.gs, &r.gs_at) {
                 let mut g = GsSession::new(url, true, Box::new(rand01));
@@ -773,6 +828,18 @@ pub(crate) mod tests_support {
 mod tests {
     use super::tests_support::{Hand, Scripted};
     use super::*;
+
+    #[test]
+    fn the_hubs_staff_words_are_kept_for_the_staff_hosts() {
+        let mut w = StaffWords::default();
+        w.heard(&Event::Law { kind: "frozen".into(), value: json!({ "until": 1900000000 }) });
+        w.heard(&Event::Law { kind: "muted".into(), value: json!({ "until": 5 }) });
+        w.heard(&Event::StaffNudge(3));
+        w.heard(&Event::Feature { on: "onFollow", args: vec![json!({ "k": "w" })] });
+        assert_eq!(w.frozen, Some(1.9e9));
+        assert!(w.nudged);
+        assert_eq!(w.follow, vec![json!({ "k": "w" })]);
+    }
     use dfo_net::identity::{MemStorage, SESSION_KEY};
 
     fn driver(answers: Vec<(String, u16, Value)>, store: Arc<MemStorage>, front: &Front) -> Driver {

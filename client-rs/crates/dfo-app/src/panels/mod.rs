@@ -934,6 +934,12 @@ impl Panels {
 
     /// A press over the world on the HUD's own buttons (the Spire's touch row, its decrees); true when one took it.
     pub fn hud_click(&mut self, x: f64, y: f64) -> bool {
+        if self.feed.town_panel.is_some() {
+            if let Some(p) = self.layers.town.press(x, y, false) {
+                self.layers.town_presses.push(p);
+                return true;
+            }
+        }
         // The spire's buttons are kept from its last draw, so they answer only while the world still shows it.
         if self.feed.spire.is_none() {
             return false;

@@ -158,6 +158,54 @@ fn a_kill_burst_lights_the_spot_it_starts_on() {
 }
 
 #[test]
+fn a_spell_landing_lights_the_spot_it_lands_on_in_its_colour() {
+    use dfo_render::spell_impact_fx::{Burst, ImpactKind, SpellImpactFx};
+    let Some(g) = gpu() else { return };
+    let mut r = dark(&g);
+    let mut fx = SpellImpactFx::new(5);
+    // Three metres ahead and to the right, the floor a metre and a half down.
+    fx.burst(ImpactKind::Frost, [1.2, -0.5, 3.0], Burst { ground: Some(-1.5), ..Burst::default() });
+    for _ in 0..3 {
+        fx.step(0.05);
+    }
+    let img = frame(&mut r, &g, &FxFrame { spell: fx.build(), ..Default::default() });
+    let (mut right, mut left) = (0, 0);
+    for y in 0..H {
+        for x in 0..W {
+            if px(&img, x, y)[2] > 60 {
+                if x > W / 2 {
+                    right += 1
+                } else {
+                    left += 1
+                }
+            }
+        }
+    }
+    assert!(right > 30 && right > left * 2, "right {right} left {left}");
+    // Frost is blue: blue over red wherever it is not white-hot.
+    assert!(img.chunks(4).filter(|p| p[2] > 40).all(|p| p[2] >= p[0]));
+    // DFO_SPELL_SHOT=<dir>: each look's landing a fifth of a second in, for the eye.
+    if let Some(dir) = std::env::var_os("DFO_SPELL_SHOT") {
+        let kinds = [ImpactKind::Fire, ImpactKind::Frost, ImpactKind::Poison, ImpactKind::Shock, ImpactKind::Magic];
+        for (i, kind) in kinds.into_iter().chain([ImpactKind::Heal]).enumerate() {
+            let mut f = SpellImpactFx::new(5);
+            f.burst(kind, [0.0, -0.6, 4.0], Burst { ground: Some(-1.6), ..Burst::default() });
+            for _ in 0..4 {
+                f.step(0.05);
+            }
+            let img = big(&mut r, &g, &FxFrame { spell: f.build(), ..Default::default() }, 320, 200);
+            let path = std::path::Path::new(&dir).join(format!("v1_spell_{i}.png"));
+            let mut e = png::Encoder::new(std::fs::File::create(path).unwrap(), 320, 200);
+            e.set_color(png::ColorType::Rgba);
+            e.write_header().unwrap().write_image_data(&img).unwrap();
+        }
+    }
+    // Nothing left: nothing drawn.
+    fx.clear();
+    assert_eq!(lit(&frame(&mut r, &g, &FxFrame { spell: fx.build(), ..Default::default() })), 0);
+}
+
+#[test]
 fn a_missile_flat_is_centred_on_its_position() {
     let Some(g) = gpu() else { return };
     let mut r = dark(&g);
