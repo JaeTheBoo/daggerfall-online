@@ -638,7 +638,7 @@ impl Mounted {
             Some((_, Modal::Page(p))) => p.draw(q, m, font),
             Some((_, Modal::Decision(b))) => b.draw(q, font, art, w, h),
             Some((_, Modal::Input(b))) => b.draw(q, font, w, h),
-            Some((_, Modal::Load(l))) => l.draw(q, font, w, h),
+            Some((_, Modal::Load(l))) => l.draw(q, font, self.art.as_ref().and_then(|a| a.load), w, h),
             Some((_, Modal::Door(d))) => d.draw(q, font, w, h),
             None => {}
         }

@@ -30,6 +30,8 @@ pub const SPELLMAKER_DOOR: &str = "spellmaker";
 pub struct WidgetArt {
     pub picker: Option<Art>,
     pub maker: Option<MakerArt>,
+    /// The classic Load Game window's LOAD00I0.IMG.
+    pub load: Option<Art>,
 }
 
 impl WidgetArt {
@@ -41,6 +43,7 @@ impl WidgetArt {
         let mut up = |p: &dfo_ui::image::UiImage| ui.upload(gpu, p.width, p.height, &p.rgba);
         let mut img = |n: &str| load_img_art(&read, &pal, n, &mut up).ok();
         let picker = img(PICKER_IMG);
+        let load = img(super::load_classic::LOAD_CLASSIC_IMG);
         let (main, select, editor) = (img(MAIN_IMG), img(SELECT_IMG), img(EDITOR_IMG));
         let icons = img(dfo_ui::spellbook::ICON_SHEET);
         let boxes = (|| {
@@ -55,7 +58,7 @@ impl WidgetArt {
             }
             _ => None,
         };
-        WidgetArt { picker, maker }
+        WidgetArt { picker, maker, load }
     }
 }
 

@@ -1,10 +1,13 @@
 //! The classic Load Game window (src/ui/loadClassicWindow.js `LoadClassicWindow`, DFU's DaggerfallLoadClassicGameWindow):
 //! LOAD00I0.IMG, six save slots of a screenshot and a name, the picked one outlined, Load and Exit.
 
-use dfo_ui::native::{draw_rect, native_metrics, DEFAULT_TEXT_COLOR};
+use dfo_ui::hud::Art;
+use dfo_ui::native::{draw_img, draw_rect, native_metrics, DEFAULT_TEXT_COLOR};
 use dfo_ui::text::{shadow_text, Font, Label};
 use dfo_ui::Quads;
 
+/// `LOAD_CLASSIC_IMG`: the window's picture.
+pub const LOAD_CLASSIC_IMG: &str = "LOAD00I0.IMG";
 /// `SAVE_IMAGE_RECTS`.
 pub const SAVE_IMAGE_RECTS: [[f64; 4]; 6] = [
     [40.0, 4.0, 80.0, 50.0],
@@ -74,11 +77,15 @@ impl LoadClassic {
         in_rect(EXIT_BUTTON_RECT, vx, vy).then_some(LoadAct::Exit)
     }
 
-    // shortcut: LOAD00I0.IMG and the saves' screenshots are not drawn (no classic saves online); upgrade when
-    // the window has its art.
-    pub fn draw(&self, q: &mut Quads, font: &Font, w: f64, h: f64) {
+    /// LOAD00I0 under the slots (a dark plate without ARENA2).
+    // shortcut: the saves' screenshots (ART_PAL over each SAVEn's IMAGE.RAW) are not drawn: no classic save is read
+    // by this client; upgrade when a classic save folder is picked.
+    pub fn draw(&self, q: &mut Quads, font: &Font, bg: Option<Art>, w: f64, h: f64) {
         let m = native_metrics(w, h);
-        draw_rect(q, m, 0.0, 0.0, 320.0, 200.0, [0.1, 0.08, 0.06, 1.0]);
+        match bg {
+            Some(a) => draw_img(q, a, m, 0.0, 0.0),
+            None => draw_rect(q, m, 0.0, 0.0, 320.0, 200.0, [0.1, 0.08, 0.06, 1.0]),
+        }
         for (i, s) in self.slots.iter().enumerate().take(6) {
             if let Some(name) = s {
                 let [tx, ty, tw, _] = SAVE_TEXT_RECTS[i];
