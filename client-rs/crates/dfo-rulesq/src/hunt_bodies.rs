@@ -6,8 +6,6 @@
 //! Ported elsewhere and used here: huntPlan, bodyId and BODY_STEEPEST_DEG (dfo-trades `hunt::skin`), hideOfFoe and
 //! the hides (dfo-trades `professions::materials`), trophyLine (dfo-trades `hunt::trophies`), utcDayOfMs (dfo-rulesg
 //! `node_law`). The trace's act, the knife's checks and the corpse's place are the host's.
-//!
-//! CLIENT-DECIDES: src/scenes/huntHost.js:84 - a body's key is minted on this page at the player's own kill.
 
 use std::collections::{HashMap, HashSet};
 
@@ -42,6 +40,8 @@ impl BodyStamps {
 
     /// `stamp(entity)`: the player's own kill of a foe of `mobile_type` - its stamp, or None for a foe no knife skins.
     /// `rand` fills the id's six bytes.
+    ///
+    /// CLIENT-DECIDES: src/scenes/huntHost.js:84 - a body's key is minted on this page at the player's own kill.
     pub fn stamp(
         &mut self,
         entity: u64,

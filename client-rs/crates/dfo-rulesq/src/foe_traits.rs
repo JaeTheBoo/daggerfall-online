@@ -60,7 +60,7 @@ pub fn traits_frame(
     authority: bool,
     dt: f64,
 ) -> Vec<String> {
-    let s = clock.tick(now_ms, !(dt > 0.0));
+    let s = clock.tick(now_ms, dt.is_nan() || dt <= 0.0);
     let mut said = Vec::new();
     if !authority {
         return said;
