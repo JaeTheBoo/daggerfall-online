@@ -85,7 +85,7 @@ struct Part {
     draws: Vec<MeshDraw>,
 }
 
-fn mesh_of(m: ModelMesh) -> MeshData {
+pub(super) fn mesh_of(m: ModelMesh) -> MeshData {
     let draws = (m.draws.iter())
         .map(|d| MeshDraw {
             first_index: d.start_index,
