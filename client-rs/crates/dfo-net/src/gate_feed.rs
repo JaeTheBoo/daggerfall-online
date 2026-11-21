@@ -963,10 +963,15 @@ pub fn floor_of(s: &Value, now: f64, mark_at: &dyn Fn(usize) -> Option<[f64; 2]>
 #[derive(Clone, Debug)]
 pub struct GateBook {
     state: Value,
+    // pkg-winrows-timers
+    /// The hub's word of each day's kill (gateLink.js `falls`: day -> `{at, top, n}`), kept past the court.
+    falls: std::collections::BTreeMap<i64, Value>,
+    /// The kills heard since the last [`GateBook::take_falls`] (gateLink.js `onFell`'s), oldest first.
+    fell_new: Vec<(i64, Value)>,
 }
 impl Default for GateBook {
     fn default() -> Self {
-        GateBook { state: gate_state_empty() }
+        GateBook { state: gate_state_empty(), falls: Default::default(), fell_new: Vec::new() }
     }
 }
 impl GateBook {
@@ -982,10 +987,34 @@ impl GateBook {
         match g.get("k").and_then(Value::as_str).unwrap_or("") {
             "bd" | "no" | "rcpt" | "cf" => {}
             "go" => self.state = gate_state_empty(),
-            "fell" if g.get("d").is_some() => {}
+            // pkg-winrows-timers: gateLink.js onWord's night fall, kept by its day and said once
+            "fell" if g.get("d").is_some() => self.fell_by_day(g),
             _ => self.state = fold_gate(&self.state, g, now),
         }
         true
+    }
+    // pkg-winrows-timers
+    /// gateLink.js onWord `fell` with `d`: the night's fall, kept once for a whole-number day.
+    fn fell_by_day(&mut self, g: &Value) {
+        let d = g.get("d").and_then(Value::as_f64).unwrap_or(f64::NAN);
+        if d.fract() != 0.0 || !d.is_finite() || d.abs() > 9_007_199_254_740_991.0 {
+            return;
+        }
+        let day = d as i64;
+        if self.falls.contains_key(&day) {
+            return;
+        }
+        let f = serde_json::json!({ "at": g["at"], "top": g["top"], "n": g["n"] });
+        self.falls.insert(day, f.clone());
+        self.fell_new.push((day, f));
+    }
+    /// gateLink.js `fellAt(day)`: the relay's word of a day's kill, its moment.
+    pub fn fell_at(&self, day: f64) -> Option<f64> {
+        self.falls.get(&(day as i64)).filter(|_| day.fract() == 0.0).and_then(|f| f.get("at")).and_then(Value::as_f64)
+    }
+    /// The falls heard since the last take (`onFell`'s day and `{at, top, n}`), taken.
+    pub fn take_falls(&mut self) -> Vec<(i64, Value)> {
+        std::mem::take(&mut self.fell_new)
     }
     /// The court's state now (src/net/gate/gateLink.js GateState, as JSON).
     pub fn state(&self) -> &Value {

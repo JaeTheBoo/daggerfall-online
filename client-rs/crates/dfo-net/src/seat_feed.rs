@@ -35,6 +35,11 @@ pub struct SeatFeed {
     guild_at: Option<f64>,
     guild_busy: bool,
     guild_of: Option<String>,
+    // pkg-winrows-timers
+    /// The list's seats as it said them (`seatBook.data.seats`), None before a list is read.
+    pub list: Option<Value>,
+    /// townSeatBook.js `zero`: the week Season 0 began, as the list last said (None: no Season counted).
+    pub zero: Option<i64>,
 }
 
 fn key_of(v: &Value) -> String {
@@ -84,10 +89,15 @@ impl SeatFeed {
                 if ok {
                     self.open = Some(true);
                     let rows = data.get("seats").and_then(Value::as_array).cloned().unwrap_or_default();
-                    self.seats = rows.into_iter().filter_map(|s| Some((key_of(s.get("key")?), s))).collect();
+                    self.seats = rows.iter().filter_map(|s| Some((key_of(s.get("key")?), s.clone()))).collect();
+                    // pkg-winrows-timers
+                    self.list = Some(Value::Array(rows));
+                    self.zero =
+                        data.get("zero").and_then(Value::as_i64).filter(|z| z.unsigned_abs() <= 9_007_199_254_740_991);
                 } else if err.is_some_and(|e| SHUT.contains(&e)) {
                     self.open = Some(false);
                     self.seats.clear();
+                    self.list = None; // pkg-winrows-timers
                 }
                 true
             }
@@ -122,6 +132,18 @@ impl SeatFeed {
             out.insert("charterSeat".into(), c.clone());
         }
         Some(Value::Object(out))
+    }
+
+    // pkg-winrows-timers
+    /// world.js timersSource's `seatBook.read()` at `now`: a list past its minutes or its seat week is asked at the
+    /// next [`SeatFeed::take_asks`] (a read already out stands for it). Whether one is owed.
+    pub fn ask_list(&mut self, now: f64) -> bool {
+        let stale = |at: f64| now - at >= SEAT_LIST_CACHE_MS || seat_week_of(at) != seat_week_of(now);
+        let owed = !self.list_busy && self.list_at.is_none_or(stale);
+        if owed {
+            self.list_at = None;
+        }
+        owed
     }
 
     /// `seatHere(mapId)`: the seat on the map id I stand in, while the seats are open to me.

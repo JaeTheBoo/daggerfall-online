@@ -6,7 +6,9 @@
 //! Departures, named: the buildings are each block's own building records (src/world/buildingSummaries.js merges the
 //! location's named buildings over them first); no doors (the JS reads the built town's door matrices); the grid is
 //! not carved round walls, yards, the monument or a capital's works (townWalls.js, carveYards, carveLefay,
-//! carveCapitalWalks); the classic lane's water records. Past the Bay no town is handed yet (BAY-OWN below).
+//! carveCapitalWalks); the classic lane's water records. Past the Bay the town is the world host's place on the pixel
+//! (crate::places::living_row_past_the_bay); its own blocks (dfo_scene::own) are not in BLOCKS.BSA, so their cells
+//! stay unwalked.
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -155,20 +157,35 @@ impl LivingFeed {
             .as_ref()
     }
 
-    /// The town on Bay pixel `key` with its pixel's corner at `corner`, None where no populated town stands.
+    /// The town on pixel `key` with its pixel's corner at `corner`, None where no populated town stands: a Bay pixel's
+    /// MAPS.BSA row, a pixel past it the world host's place (TAMRIEL-WIDE; livingIndex.js townAt reads both off the
+    /// world's registry).
     fn town(&mut self, key: u32, corner: [f32; 2]) -> Option<TownBuilt> {
         let f = self.files()?;
-        let &(r, l) = f.towns.get(&key)?;
         let [m, c, p] = &f.maps;
         let maps = MapsFile::new(m, c, p).ok()?;
-        let loc = maps.location_in(&maps.region(r).ok()?, r, l).ok()?;
         let blocks = BlocksFile::new(&f.blocks).ok()?;
-        Some(town_built(key, corner, &loc, &blocks))
+        let (x, y) = dfo_travel::world::world_pixel_of_key(key as i64);
+        if !in_bay(x as i32, y as i32) {
+            let loc = crate::places::living_row_past_the_bay(&maps, &blocks, x as i32, y as i32)
+                .map_err(|e| eprintln!("dfo-app: no town past the Bay at ({x}, {y}) ({e})"))
+                .ok()??;
+            // pixelBuild.js `populated`: shared.js POPULATED_LOCATION_TYPES, past the Bay too.
+            if !POPULATED_LOCATION_TYPES.contains(&(loc.map_table_data.location_type as u8)) {
+                return None;
+            }
+            return Some(town_built(key, corner, &loc, &blocks, false));
+        }
+        // BAY-OWN: the Bay's MAPS.BSA rows.
+        let &(r, l) = f.towns.get(&key)?;
+        let loc = maps.location_in(&maps.region(r).ok()?, r, l).ok()?;
+        Some(town_built(key, corner, &loc, &blocks, true))
     }
 }
 
 /// pixelBuild.js's walkers' grid and the town's record for location `loc` on pixel `key` at `corner`.
-fn town_built(key: u32, corner: [f32; 2], loc: &Location, blocks: &BlocksFile) -> TownBuilt {
+/// `bay` false: a place past the Bay, its region -1 as LwTown keeps one.
+fn town_built(key: u32, corner: [f32; 2], loc: &Location, blocks: &BlocksFile, bay: bool) -> TownBuilt {
     let e = &loc.exterior.exterior_data;
     let (w, h) = (e.width as usize, e.height as usize);
     let mut nav = CityNav::new(w, h);
@@ -202,7 +219,7 @@ fn town_built(key: u32, corner: [f32; 2], loc: &Location, blocks: &BlocksFile) -
         px: Some(px as f64),
         py: Some(py as f64),
         kind: Some(mt.location_type as f64),
-        region: Some(loc.region_index as f64),
+        region: Some(if bay { loc.region_index as f64 } else { -1.0 }),
         blocks: (w * h) as f64,
         ..LwTown::default()
     };
@@ -222,13 +239,6 @@ fn town_built(key: u32, corner: [f32; 2], loc: &Location, blocks: &BlocksFile) -
 impl PixelHost for LivingFeed {
     fn built(&mut self, b: &BuiltPixel) {
         // A pixel built again stands its town afresh (the living world drops the old one first).
-        let (x, y) = dfo_travel::world::world_pixel_of_key(b.key as i64);
-        // BAY-OWN: the towns read are the Bay's MAPS.BSA rows.
-        // shortcut: no town past the Bay is handed (townsPastTheBay's rows); hand them once the stream keeps the
-        // location it stood.
-        if !in_bay(x as i32, y as i32) {
-            return;
-        }
         if let Some(t) = self.town(b.key, b.corner) {
             self.held.insert(b.key);
             self.events.push(TownEvent::Built(Box::new(t)));
@@ -261,19 +271,53 @@ mod tests {
     }
 
     #[test]
-    fn a_bay_town_pixel_hands_its_town_and_a_pixel_past_the_bay_hands_none() {
+    fn a_bay_town_and_a_town_past_the_bay_each_hand_their_town() {
         let Some(a) = dfo_assets::arena2_path() else { return };
         let mut f = LivingFeed::new(Some(a));
-        let Some((&key, _)) = f.files().and_then(|fs| fs.towns.iter().next()) else { panic!("the Bay has towns") };
-        f.built(&BuiltPixel { key, corner: [100.0, 200.0], pit: None });
-        // TAMRIEL-WIDE: a pixel past the Bay hands no town (yet) and is dropped by its key.
+        // A Bay town (BAY-OWN: its MAPS.BSA row).
+        let bay = f
+            .files()
+            .and_then(|fs| {
+                fs.towns.keys().copied().find(|&k| dfo_travel::world::in_bay(world_pixel_of(k).0, world_pixel_of(k).1))
+            })
+            .expect("the Bay has towns");
+        f.built(&BuiltPixel { key: bay, corner: [100.0, 200.0], pit: None });
+        // TAMRIEL-WIDE: Solitude's slice past the Bay, with the places bake; a pixel past the Bay with no town hands none.
+        let past = world_pixel_key(1569, -430);
+        let baked = dfo_scene::places::default_path().exists();
+        f.built(&BuiltPixel { key: past, corner: [0.0; 2], pit: None });
         f.built(&BuiltPixel { key: world_pixel_key(-30, 600), corner: [0.0; 2], pit: None });
-        f.unbuilt(key);
+        f.unbuilt(bay);
+        f.unbuilt(past);
         let ev = f.take();
-        assert_eq!(ev.len(), 2);
-        let TownEvent::Built(t) = &ev[0] else { panic!("a town first") };
-        assert_eq!(t.key, key as i64);
+        let TownEvent::Built(t) = &ev[0] else { panic!("the Bay town first") };
+        assert_eq!(t.key, bay as i64);
+        assert!(t.town.region.unwrap() >= 0.0 && t.town.region.unwrap() < 62.0);
         assert!(t.grid.width() >= 64 && t.origin[0] >= 100.0 && t.origin[1] >= 200.0);
-        assert!(matches!(ev[1], TownEvent::Dropped(k) if k == key as i64));
+        if !baked {
+            eprintln!("skipped past the Bay: no places bake (node conformance/run-all.mjs)");
+            assert_eq!(ev.len(), 2);
+            return;
+        }
+        assert_eq!(ev.len(), 4, "two towns stood, two dropped");
+        let TownEvent::Built(p) = &ev[1] else { panic!("the town past the Bay next") };
+        assert_eq!(p.key, past as i64);
+        assert_eq!((p.town.px, p.town.py, p.town.region), (Some(1569.0), Some(-430.0), Some(-1.0)));
+        assert_eq!(p.town.name.as_deref(), Some("solitude"));
+        assert_eq!(p.town.map_id as u32, dfo_rulesg::past_bay_rows::capital_place_id(1.0, 0.0));
+        assert!(p.grid.width() >= 64 && p.town.blocks >= 1.0);
+        let walked = (0..p.grid.height() as i64)
+            .flat_map(|y| (0..p.grid.width() as i64).map(move |x| (x, y)))
+            .filter(|&(x, y)| p.grid.weight_at(x, y) > 0.0)
+            .count();
+        assert!(walked > 0, "its streets are walked");
+        assert!(!p.buildings.is_empty(), "its buildings are read");
+        assert!(matches!(ev[2], TownEvent::Dropped(k) if k == bay as i64));
+        assert!(matches!(ev[3], TownEvent::Dropped(k) if k == past as i64));
+    }
+
+    fn world_pixel_of(k: u32) -> (f64, f64) {
+        let (x, y) = dfo_travel::world::world_pixel_of_key(k as i64);
+        (x as f64, y as f64)
     }
 }

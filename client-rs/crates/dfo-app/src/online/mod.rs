@@ -32,9 +32,13 @@ pub mod wild_book;
 pub mod legacy_feet;
 // pkg-winrows-rulesx: the port towns near the player
 pub mod harbour_rows;
+// pkg-winrows-timers: the event board's online answers
+pub mod timers_rows;
 
 #[cfg(test)]
 mod local_play;
+// pkg-winrows-towntalk2
+pub mod talk_feed;
 
 use std::sync::Arc;
 use std::time::Instant;
@@ -176,6 +180,8 @@ pub struct OnlineWorld {
     pub prof_rows: prof_rows::ProfRows,
     /// The town sheet's state for the place it was read at (town.rs), read once a place.
     town: Option<(Place, Option<town::OnlineTown>)>,
+    // pkg-winrows-timers: world.js `_timersSeatAsk`
+    pub timers_seat_ask: dfo_rulesx::timers_source::SeatAsk,
 }
 
 impl OnlineWorld {
@@ -242,6 +248,7 @@ impl OnlineWorld {
             book: Default::default(), // pkg-winrows-wsbook
             scene: Default::default(),
             town: None,
+            timers_seat_ask: Default::default(), // pkg-winrows-timers
         }
     }
 
@@ -396,6 +403,35 @@ impl OnlineWorld {
         self.staff_tagged(self.origin.filter(|_| !self.inside))
     }
 
+    // pkg-dungeon
+    /// The aura host's peers (auraHost.js frame's `seen`): my relay's peers with a pose and an aura or a kit, at their
+    /// feet; a concealing pose (`cv`) wears none. `origin` as [`Self::staff_tagged`].
+    // shortcut: a dragon rider's seat lift (`peerLift`) and a sprite's own drawn feet are not read; the pose's feet stand.
+    pub fn aura_peers(&self, origin: Option<(i32, i32)>) -> Vec<crate::hosts::magic::aura::AuraPeer> {
+        let Some(r) = self.driver.relay.as_ref() else { return Vec::new() };
+        let word = |v: &serde_json::Value| v.as_str().map(str::to_owned);
+        r.peers
+            .values()
+            .filter(|p| !p.au.is_null() || !p.ak.is_null())
+            .filter_map(|p| {
+                let n = |k: &str| p.pose.get(k).and_then(serde_json::Value::as_f64);
+                let feet = [n("x")?, n("y")?, n("z")?];
+                Some(crate::hosts::magic::aura::AuraPeer {
+                    id: p.id.clone(),
+                    feet: origin.map_or(feet, |o| crate::world::online::camp_to_scene(feet, o)),
+                    yaw: n("yaw").unwrap_or(0.0),
+                    aura: word(&p.au),
+                    kit: word(&p.ak),
+                    mounted: dfo_hosts::auras::peer_mounted(
+                        n("rd").is_some_and(|r| r != 0.0),
+                        n("bench").unwrap_or(0.0) as i32,
+                    ),
+                    veiled: (n("cv").unwrap_or(0.0) as i64) & 7 != 0,
+                })
+            })
+            .collect()
+    }
+
     // naval
     /// The hub's sea words since the last take (the treasure fleets' `st` and `fd`).
     pub fn sea_words(&mut self) -> Vec<serde_json::Value> {
@@ -477,7 +513,13 @@ impl OnlineWorld {
         // a cell room's pose is in the wire's native frame (world.js sceneToOnline = campToWire)
         if let Some(r) = self.driver.relay.as_mut() {
             let mv = u8::from(m.forward != 0.0 || m.strafe != 0.0);
-            let pose = serde_json::json!({"x": native[0], "y": native[1], "z": native[2], "yaw": yaw, "pitch": pitch, "mv": mv});
+            let mut pose = serde_json::json!({"x": native[0], "y": native[1], "z": native[2], "yaw": yaw, "pitch": pitch, "mv": mv});
+            let g = self.driver.gather_pose;
+            for (k, v) in [("ga", g.ga.map(i64::from)), ("gb", g.gb.map(i64::from)), ("gm", g.gm)] {
+                if let Some(v) = v {
+                    pose[k] = v.into();
+                }
+            }
             r.send_pose(pose, now);
         }
         // the window's camera stands at the eye; the seat and the relay were told the feet

@@ -207,6 +207,15 @@ impl Counter {
     }
 }
 
+// pkg-winrows-towntalk2
+impl Counter {
+    /// The person whose talk is open, unless it pours a tavern's drinks.
+    pub fn talk_met(&self) -> Option<&Met> {
+        self.met.as_ref().filter(|_| self.tavern.is_none())
+    }
+}
+// pkg-winrows-towntalk2 end
+
 impl Counter {
     /// pkg-dungeon: a drink poured (tavernWindow.js onPick): tavernDrink, then tavernRefresh's place used when it gives.
     /// CLIENT-DECIDES: the client writes the thirst and the drunk counter; the vitals host carries the pools.

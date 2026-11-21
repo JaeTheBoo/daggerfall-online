@@ -9,6 +9,8 @@ const { add, write } = ruleslCases();
 const rng = mulberry32(72);
 
 add('consts', [], [LAND_BUDGET_MS, WORKER_DEATHS]);
+// No navigator, so the no-cores case reads the JS default (4) on every machine, as the Rust does.
+Object.defineProperty(globalThis, 'navigator', { value: undefined, configurable: true });
 for (const c of [undefined, 0, 1, 2, 3, 4, 5, 6, 7, 8, 16, 2.5]) add('workers', [c ?? null], roadsWorkerCount(c));
 for (let k = 0; k < 60; k++) {
   const regions = Array.from({ length: 1 + Math.floor(rng() * 48) }, (_, id) => {

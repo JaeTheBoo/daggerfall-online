@@ -246,6 +246,8 @@ pub struct Driver {
     /// The bodies this player's blows felled, and the net's cast (the hunt and fish hosts' loose nodes).
     pub bodies: crate::hosts::gather::hunt::Bodies,
     pub casts: crate::hosts::gather::fish::Casts,
+    /// The gathering pose's fields the relay's pose carries (peerGather.js `fields`), as the hosts last set them.
+    pub gather_pose: dfo_rulesq::gather_pose::PoseFields,
     /// The picked character's save entity (the purse, the bank's accounts, the items), which the windows read.
     // shortcut: the save as it was entered; the server's later changes to the entity are not carried onto it yet.
     pub entity: Option<Value>,
@@ -437,6 +439,7 @@ impl Driver {
             last_harvest: None,
             bodies: Default::default(),
             casts: Default::default(),
+            gather_pose: Default::default(),
             entity: None,
             sea: Default::default(),
             issued: Vec::new(),

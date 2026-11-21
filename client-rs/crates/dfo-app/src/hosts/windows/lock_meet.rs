@@ -120,25 +120,10 @@ impl LockMeet {
 
     /// The locked door the eye aims at within reach, nearest first; an opened one is passed over.
     pub fn aimed(&self, eye: [f64; 3], dir: [f64; 3]) -> Option<&LockedDoor> {
-        let n = (dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]).sqrt().max(1e-9);
-        let d = dir.map(|v| v / n);
-        let mut best: Option<(&LockedDoor, f64)> = None;
-        for door in self.doors.iter().filter(|x| !self.opened.contains(&x.key)) {
-            let v = [door.pos[0] - eye[0], door.pos[1] - eye[1], door.pos[2] - eye[2]];
-            let along = v[0] * d[0] + v[1] * d[1] + v[2] * d[2];
-            if !(0.0..=REACH_M).contains(&along) {
-                continue;
-            }
-            let off = [v[0] - along * d[0], v[1] - along * d[1], v[2] - along * d[2]];
-            // a door's point is its hinge-side base: the height is let go, only the floor's spread is aimed
-            if (off[0] * off[0] + off[2] * off[2]).sqrt() > AIM_SLACK_M {
-                continue;
-            }
-            if best.is_none_or(|(_, b)| along < b) {
-                best = Some((door, along));
-            }
-        }
-        best.map(|(x, _)| x)
+        let open: Vec<&LockedDoor> = self.doors.iter().filter(|x| !self.opened.contains(&x.key)).collect();
+        // a door's point is its hinge-side base: the height is let go, only the floor's spread is aimed
+        let hit = |x: &&LockedDoor, e, d| super::aim::floor_point(x.pos, e, d, AIM_SLACK_M);
+        super::aim::nearest(eye, dir, open.iter().copied(), REACH_M, hit).map(|(i, _)| open[i])
     }
 
     /// An Activate at a locked door in `mode`: in Steal mode the lockpick host's word (src/scenes/lockpickHost.js

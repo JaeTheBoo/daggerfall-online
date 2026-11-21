@@ -87,6 +87,8 @@ struct RingTown {
     ground: Pixel,
     /// pkg-worldhosts: its merchant yards in the scene (pixelBuild.js `merchantYards` over every built town).
     yards: Vec<crate::world::yards_host::FolkSite>,
+    /// Its headstones in the scene when it is a graveyard (pixelBuild.js pixelGraves over every built pixel).
+    graves: Vec<crate::places::StoneBox>,
 }
 
 /// A town's stamp on its pixel: the stamped tiles, the rect flattened and the level it is flattened to (None: the
@@ -142,6 +144,7 @@ pub struct Ground {
     towns: HashMap<(i32, i32), SceneData>,
     /// pkg-worldhosts: each ring town's yards, in the scene.
     ring_yards: HashMap<(i32, i32), Vec<crate::world::yards_host::FolkSite>>,
+    ring_graves: HashMap<(i32, i32), Vec<crate::places::StoneBox>>,
     /// The neighbours sent to the builder (in flight, landed, or with no town), not asked again while in the ring.
     asked: HashSet<(i32, i32)>,
     /// The neighbours still to ask, nearest first.
@@ -359,10 +362,26 @@ fn ring_town(
         };
         m.yards.iter().map(|y| (at(y), folk)).collect()
     });
-    Ok(Some(RingTown { scene: town.scene, textures: town.textures, ground: px, yards: yards.unwrap_or_default() }))
+    let graves = if loc.map_table_data.location_type == crate::places::GRAVEYARD {
+        crate::places::tombstone_boxes(&town.scene, &town.model_meshes)
+    } else {
+        Vec::new()
+    };
+    Ok(Some(RingTown {
+        scene: town.scene,
+        textures: town.textures,
+        ground: px,
+        yards: yards.unwrap_or_default(),
+        graves,
+    }))
 }
 
 impl Ground {
+    /// The ring's graveyards: each one's pixel and its headstones in the scene.
+    pub fn ring_graves(&self) -> impl Iterator<Item = ((i32, i32), &[crate::places::StoneBox])> {
+        self.ring_graves.iter().map(|(&p, g)| (p, g.as_slice()))
+    }
+
     /// pkg-worldhosts: the yards of the ring's towns built about the eye, in the scene.
     pub fn ring_yards(&self) -> impl Iterator<Item = &crate::world::yards_host::FolkSite> {
         self.ring_yards.values().flatten()
@@ -433,6 +452,7 @@ impl Ground {
             grass: HashMap::new(),
             towns: HashMap::new(),
             ring_yards: HashMap::new(),
+            ring_graves: HashMap::new(),
             asked: HashSet::new(),
             queue: Vec::new(),
             in_flight: None,
@@ -713,6 +733,7 @@ impl Ground {
                     self.pixels.insert(p, t.ground);
                     self.towns.insert(p, t.scene);
                     self.ring_yards.insert(p, t.yards);
+                    self.ring_graves.insert(p, t.graves);
                     // The pixel stands again with its town on it: its hosts stand theirs afresh.
                     self.events.push(PixelEvent::Built(p));
                     landed.get_or_insert_with(Vec::new).extend(t.textures);
@@ -769,6 +790,7 @@ impl Ground {
         }
         self.towns.retain(|p, _| wanted.contains(p));
         self.ring_yards.retain(|p, _| wanted.contains(p));
+        self.ring_graves.retain(|p, _| wanted.contains(p));
         self.asked.retain(|p| wanted.contains(p));
         // A neighbour that left the ring while it waited is never built.
         self.queue.retain(|p| wanted.contains(p));

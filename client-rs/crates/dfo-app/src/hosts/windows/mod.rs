@@ -34,13 +34,16 @@ pub mod lockpick;
 // pkg-winrows-locksig
 pub mod lock_meet;
 // pkg-winrows-decor
-pub mod home_decor;
-// pkg-winrows-legacy
+pub mod aim;
+pub mod home_decor; // pkg-winrows-streetpress
+                    // pkg-winrows-legacy
 pub mod legacy;
 // pkg-winrows-talk: the online talk's legacy topic rows, reached through client.rs's tick (lay, route)
 pub mod market_pieces;
 pub mod mentor;
 pub mod talk_topics;
+// pkg-winrows-towntalk2
+pub mod town_talk;
 // pkg-winrows-netrows
 pub mod net_rows;
 pub mod order_house;
@@ -212,6 +215,9 @@ pub struct WindowHosts {
     // pkg-winrows-towntalk
     /// The town talk's tone and gate (townTalk.js createTownTalk).
     pub town_talk: dfo_rulestalk::TownTalk,
+    // pkg-winrows-towntalk2: the talk's own rows (Where is, the tone) and the town's directory they read
+    pub town_talk_host: town_talk::TownTalkHost,
+    pub town_talk_dir: crate::online::talk_feed::TalkDirectory,
     // pkg-winrows-reach2
     /// The start's question's rows, for the panels' feed (`feed.start_choice`) as [`crate::panels::PanelId::StartChoice`]
     /// opens.
