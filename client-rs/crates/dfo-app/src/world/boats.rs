@@ -130,6 +130,7 @@ impl Boats {
     /// Answers the pictures the classic models wear.
     fn stage(&mut self, gpu: &Gpu, renderer: &mut Renderer, boats: &[SeaBoat]) -> Result<Vec<(TexKey, bool)>, String> {
         let mut wanted = Vec::new();
+        // shortcut: new fittings respawn every boat (her rig reset), not her tree alone; refit in place if refits come mid-voyage
         if boats == self.staged.as_slice() && self.fittings == self.staged_fittings {
             return Ok(wanted);
         }
