@@ -930,11 +930,12 @@ impl Client {
             let ring = pixel.map_or(0, |(x, y)| self.combat.pvp.wild.ring_at(x, y));
             p.zone = o.wild_ok() && ring > 0;
             p.motor = o.motor_state();
-            // PVP-GUARDS (world.js): the watch stands in a town's streets, and settledAt reads the town's own row
+            // PVP-GUARDS (world.js): the watch stands in a town's streets, and settledAt reads the town's own row, the
+            // Bay's or the one made up past it
             let place = v.place.clone();
             if self.street_zone.as_ref().is_none_or(|(at, _)| *at != place) {
                 let z = match (&place, self.arena2.as_deref()) {
-                    (Some(pl @ Place::Exterior { px, py, .. }), Some(a)) => crate::places::bay_row(a, pl)
+                    (Some(pl @ Place::Exterior { px, py, .. }), Some(a)) => crate::places::town_row(a, pl)
                         .ok()
                         .flatten()
                         .map(|loc| ((*px, *py), crate::hosts::combat::pvp::street_zone(*px, *py, &loc))),
