@@ -15,7 +15,6 @@ pub const UNPORTED: &[(&str, &str)] = &[
         "src/systems/realmHome.js:createHomeSession comeBack, keepUnsent, mintHomeTokenInLine, askKept's retries",
     ),
     ("realmHome", "src/systems/realmHome.js:createHomeSession drain (the home's `ck` checkpoints: realm_saves.rs's)"),
-    ("realmHome", "src/systems/realmSaves.js:realmRefusalText (the restored line after a hand-off)"),
 ];
 
 #[derive(Default)]

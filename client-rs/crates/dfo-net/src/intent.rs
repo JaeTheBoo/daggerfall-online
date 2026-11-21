@@ -15,6 +15,7 @@ use dfo_intent::{Event, Intent, Mobile, MoveKeys, Place, Player, UiAsk, WorldSou
 use dfo_items::Item;
 use dfo_loot::rarity::Ladder;
 use dfo_wire::gs::pure::MotorInput;
+use serde_json::Value;
 
 /// A world source fed by the sessions.
 #[derive(Debug, Default)]
@@ -30,6 +31,14 @@ pub struct NetWorld {
     sky: Sky,
     player: Option<Player>,
     door: Option<String>,
+    // pkg-winrows-realmrows: the Roll's lease, standing and memberships are the netrows3 fields below (one set, typed)
+    /// The boot's place in the sign-in line (realmHomeHost.js:onLine): `Some(None)` in line with no place told.
+    pub sign_in_line: Option<Option<i64>>,
+    /// The locked pieces' keys a landed checkpoint named (realmSaves.js:onLockedKeys).
+    pub pieces_locked: Option<Vec<String>>,
+    /// The trade hold a checkpoint told (realmSaves.js:onTradeHeld), and its `tradeHeldWhy`.
+    pub trade_held: Option<String>,
+    pub trade_held_why: Option<Value>,
     /// The travel map's circles ([`NetWorld::set_map_marks`]), kept across sheets as the door is.
     marks: Vec<dfo_intent::MapMark>,
     watch: AcquireWatch,
@@ -126,9 +135,15 @@ pub struct NetWorld {
     pub roll: crate::roll_tracker::RollTracker,
     pub roll_lease: Option<String>,
     pub roll_events: Vec<crate::roll_tracker::RollEvent>,
+    // pkg-winrows-wsscene: the scene's wire words for the windows (region welcome travellers, foes' trait wires)
+    pub scene_words: crate::scene_words::SceneWords,
     /// The twenty-two as the character holds them (`read()`), None before its store stands; the Roll's word lands here.
     pub roll_values: Option<crate::roll_tracker::Reps>,
     pub roll_members: Option<Vec<crate::roll_tracker::Member>>,
+    // pkg-winrows-realmrows: what the window rows already told of the realm's holds (realmSaves.js lockedKeys, the
+    // hold's last moved state `(reason, until)`), so each is said once as its hook fires
+    pub pieces_told: Vec<String>,
+    pub trade_told: Option<(Option<String>, Option<i64>)>,
 }
 
 /// The relay words the outdoor scene hosts read (src/scenes/world.js `online.onWildRef`, `onWildRoom`, `onSerpent`).
@@ -764,6 +779,12 @@ impl NetWorld {
                 }
                 self.host_words.push((*on, args.clone()));
             }
+            // pkg-winrows-wsscene
+            self.scene_words.foes(on, args);
+        }
+        // pkg-winrows-wsscene: a region room's welcome reads its travellers whole (src/net/online.js welcome `tr`)
+        if let relay::Event::Welcomed { room, frame } = ev {
+            self.scene_words.welcomed(room, frame, "");
         }
         match ev {
             relay::Event::Chat(line) => {

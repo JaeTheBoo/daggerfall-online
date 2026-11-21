@@ -31,6 +31,8 @@ pub mod foe_traits;
 pub mod harbour;
 pub mod homes_boot;
 pub mod lockpick;
+// pkg-winrows-locksig
+pub mod lock_meet;
 // pkg-winrows-legacy
 pub mod legacy;
 pub mod market_pieces;
@@ -57,8 +59,9 @@ pub mod town_econ;
 pub mod town_panel;
 #[allow(dead_code)]
 pub mod town_walk;
-#[allow(dead_code)]
 pub mod travel_fare;
+// pkg-winrows-popup
+pub mod trip_popup;
 pub mod vendor;
 #[allow(dead_code)]
 pub mod warden;
@@ -101,6 +104,8 @@ pub struct WinOut {
     pub boxes: Vec<HostBox>,
     /// The lockpick window's door, fed before [`PanelId::Lockpick`] opens.
     pub lock: Option<Box<crate::panels::desk::LockDoor>>,
+    // pkg-winrows-locksig: sounds to play (the lock's ear, src/systems/lockpick/lockpickSounds.js)
+    pub cues: Vec<dfo_audio::cues::Cue>,
 }
 
 impl WinOut {
@@ -110,6 +115,8 @@ impl WinOut {
         self.opens.append(&mut o.opens);
         self.boxes.append(&mut o.boxes);
         self.lock = o.lock.or(self.lock.take());
+        // pkg-winrows-locksig
+        self.cues.append(&mut o.cues);
     }
 }
 
@@ -147,7 +154,6 @@ pub struct WindowHosts {
     pub craft_writ: craft_writ::CraftWritHost,
     pub portal_book: portal_book::PortalBookHost,
     pub captain: captain::CaptainPage,
-    #[allow(dead_code)]
     pub travel_fare: travel_fare::TravelFare,
     #[allow(dead_code)]
     pub station_fee: station_fee::StationFees,
@@ -164,6 +170,9 @@ pub struct WindowHosts {
     pub town_walk: town_walk::TownWalk,
     pub portal_stone: portal_stone::PortalStoneHost,
     pub lockpick: lockpick::LockpickDoor,
+    // pkg-winrows-locksig: the locked doors met and the lock's ear; `lock_plus` is the Plus skin's clips
+    pub lock_meet: lock_meet::LockMeet,
+    pub lock_plus: bool,
     pub warden: warden::WagonWarden,
     // pkg-winrows-reach2: read by the start's question (StartAsk)
     pub starts: starts::StartsHost,
@@ -204,6 +213,9 @@ pub struct WindowHosts {
     /// What the drive words stood, for the world to take: a hall's or a spawn's location, the starts' quest reads,
     /// the far start's pixel, the warden's town, the mentor and pupil as they stand.
     pub drive: Driven,
+    // pkg-winrows-popup
+    /// A map pick held for the travel popup (travelPopUp.js).
+    pub trip: Option<trip_popup::Trip>,
 }
 
 // pkg-winrows-drive
@@ -264,6 +276,10 @@ impl WindowHosts {
             if let Intent::Ui(a) = i {
                 out.take(self.press(a, f, rows));
             }
+        }
+        // pkg-winrows-locksig: each machine answer's sound (lockpickSounds.js createLockEar cue)
+        for a in std::mem::take(&mut self.lockpick.heard) {
+            out.cues.extend(self.lock_meet.cue(&a, self.lock_plus));
         }
         self.last = out;
         &self.last
@@ -342,6 +358,10 @@ impl WindowHosts {
             // pkg-winrows-reach2: the window's `deps.onAnswer` (src/scenes/lockpickHost.js `answer`); the world spends
             // the pick and keeps the pack, so no local list is spent here
             (lockpick::SCREEN, v @ ("Break" | "Open")) => {
+                // pkg-winrows-locksig: src/world/actionSystem.js lockpicked, the opened door's lock zeroed here
+                if v == "Open" {
+                    self.lock_meet.lockpicked(&self.lockpick.key());
+                }
                 self.lockpick.answer(&mut Vec::new(), &v.to_ascii_lowercase())
             }
             // pkg-winrows-reach2: src/scenes/portalStoneHost.js openPortalStone / standPortal

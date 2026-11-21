@@ -9,12 +9,20 @@ pub mod driver;
 pub mod front;
 pub mod ground;
 pub mod prof;
+// pkg-winrows-profwords
+pub mod prof_rows;
 pub mod save;
 pub mod sheet;
 pub mod staff_link;
 pub mod steps;
 pub mod town;
 pub mod towns;
+// pkg-winrows-wsbook
+pub mod world_book;
+// pkg-winrows-wsscene
+pub mod world_state;
+// pkg-winrows-wsbook2
+pub mod town_book;
 
 #[cfg(test)]
 mod local_play;
@@ -151,6 +159,12 @@ pub struct OnlineWorld {
     counter: counter::Counter,
     /// MAPS.BSA's places by pixel, read at the first frame a window host asks.
     towns: Option<towns::Towns>,
+    // pkg-winrows-wsbook: the window rows' book (online/world_book.rs)
+    pub book: world_book::WorldBook,
+    // pkg-winrows-wsscene: the scene of the place stood in, for the window rows
+    pub scene: world_state::SceneState,
+    // pkg-winrows-profwords: the professions book's window rows (online/prof_rows.rs)
+    pub prof_rows: prof_rows::ProfRows,
     /// The town sheet's state for the place it was read at (town.rs), read once a place.
     town: Option<(Place, Option<town::OnlineTown>)>,
 }
@@ -161,6 +175,11 @@ impl OnlineWorld {
         std::mem::take(&mut self.counter.places_used)
     }
 
+    // pkg-winrows-wsbook
+    /// The region the player last stood in outdoors (REGION_NAMES' index, -1 before any).
+    pub fn region_index(&self) -> i64 {
+        self.region
+    }
     /// The body swims (the net's water, fishHost.js `inWater`).
     pub fn swimming(&self) -> bool {
         self.motor.as_ref().is_some_and(PlayerMotor::swimming)
@@ -198,9 +217,13 @@ impl OnlineWorld {
             stream: Default::default(),
             http: reqwest::Client::new(),
             region: -1,
+            // pkg-winrows-profwords
+            prof_rows: Default::default(),
             sheet: None,
             counter: Default::default(),
             towns: None,
+            book: Default::default(), // pkg-winrows-wsbook
+            scene: Default::default(),
             town: None,
         }
     }

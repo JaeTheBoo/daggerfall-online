@@ -616,6 +616,14 @@ impl Client {
                 crate::hosts::windows::portal_stone::route(intents, player, self.windows.portal_stone.armed())
             };
             // pkg-winrows-reach2 end
+            // pkg-winrows-popup: a map pick (not a stone's) waits on the travel popup; its Begin sends the journey
+            let intents = {
+                let from = self.source.view().place.as_ref().and_then(dfo_intent::Place::pixel);
+                let from = from.filter(|&(x, y)| dfo_terrain::in_bay(x, y));
+                let w = &mut self.windows;
+                crate::hosts::windows::trip_popup::route(intents, &mut w.trip, from, w.fare.as_ref())
+            };
+            // pkg-winrows-popup end
             if !held {
                 self.source.tick(TICK, &self.combat.fight.swing_of(&intents));
             }
@@ -1315,9 +1323,21 @@ impl Client {
             // verbs: the death screen rises online and falls back under the Enhanced skins
             self.mounted.online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().is_some();
             self.mounted.fall = self.skin().is_enhanced();
+            self.mounted.enhanced = self.skin().is_enhanced(); // pkg-screens
+            self.mounted.place = self.place_name(); // pkg-screens: the loading screen's place line
             self.mounted.watch(&self.source.view().hud, self.source.player(), busy);
             sounds.extend(self.mounted.sounds.drain(..).map(|id| (id, None)));
             self.mounted.intents.drain(..).for_each(|i| self.input.push(i));
+            // pkg-screens
+            self.panels.death = self.mounted.death_data();
+            // pkg-screens: the loading screen's picture, once a screen, on the row's Your screenshots (loadingShot)
+            if self.mounted.wants_shot() {
+                let shots = self.screens.store.get("pref:loadingScreen", "shots") == "shots";
+                let roll = std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map_or(0.0, |d| d.subsec_nanos() as f64 / 1e9);
+                self.mounted.offer_shot(shots.then(|| self.shots.gallery.loading_shot(roll)).flatten());
+            }
             if let Some(crate::screens::mounted::MountOut::Served(d)) = self.mounted.frame(dt) {
                 self.input.push(crate::panels::ask_named("prison", "Served", vec![d.to_string()]));
             }
@@ -1865,6 +1885,45 @@ impl Client {
             let me_id = sp.peers.first().or(sp.acct.as_ref()).cloned().unwrap_or_default();
             let entity = d.entity.clone();
             let rows = NetRows::of(&mut o.world, session, stands, me).with_town(town).with_entity(entity);
+            // pkg-winrows-wsbook: the rows the online world book keeps
+            let region = o.region_index();
+            let rows = rows.with_book(&mut o.book, region);
+            // pkg-winrows-wsscene: the scene stood in, fed from the online source's view
+            o.scene.feed(self.arena2.as_deref(), dfo_intent::WorldSource::view(&o.world));
+            let dungeon = matches!(place, Some(dfo_intent::Place::Dungeon { .. }));
+            let rows = rows.with_scene(&o.scene, &mut o.world, &me_id, dungeon);
+            // pkg-winrows-profwords: the professions book's rows, the maker's cauldron and the station's work
+            let pl = dfo_intent::WorldSource::player(&o.world);
+            let (shop, gold) = (pl.and_then(|p| p.shop.clone()), pl.map_or(0, |p| p.gold));
+            let rows = rows.with_prof(&mut o.prof_rows, &o.world.prof.book, shop.as_ref(), intents, gold.max(0) as u64);
+            // pkg-winrows-legrows: the legacy host's reads (the store, the save, the place, the view's minute)
+            let store = &self.screens.store;
+            let get = |k: &str| Some(store.get(k, "").to_string()).filter(|v| !v.is_empty());
+            let minute = dfo_intent::WorldSource::view(o).minute;
+            let li = crate::online::world_book::LegacyIn {
+                entity: o.driver.entity.as_ref(),
+                store: &get,
+                town: rows.town.as_ref(),
+                region,
+                place: place.as_ref(),
+                minute,
+                arena2: self.arena2.as_deref(),
+            };
+            let legacy = o.book.legacy_rows(&li);
+            let rows = rows.with_legacy(legacy);
+            // pkg-winrows-wsbook2: the town book's rows
+            let rows = rows.with_towns(&mut o.book, self.arena2.as_deref(), wall_ms);
+            // pkg-winrows-realmrows: the realm's boot line and holds
+            let rows = rows.with_realm(&mut o.world);
+            // pkg-winrows-locksig: an Activate at a locked dungeon door makes LockMet (lockpickHost.js wire -> inside)
+            let lm = &mut self.windows.lock_meet;
+            lm.arrive(place.as_ref(), self.arena2.as_deref());
+            if let Some(e) = o.driver.entity.as_ref().filter(|_| intents.contains(&dfo_intent::Intent::Activate)) {
+                let (eye, fwd) = (self.cam.eye, self.cam.forward());
+                lm.activate(eye.map(f64::from), fwd.map(f64::from), e);
+            }
+            let rows = rows.with_words(std::mem::take(&mut lm.words));
+            // pkg-winrows-locksig end
             (rows, me_id)
         });
         // pkg-winrows-plumb: the region chase's clocks and my id each frame (CLIENT-DECIDES: the client's own clocks)
@@ -1878,6 +1937,10 @@ impl Client {
             };
             r
         });
+        // pkg-winrows-profwords: ui/potionMakerWindow's grid, cauldron and recipes online
+        if let Some(p) = net_rows.as_ref().and_then(|r| r.prof.as_ref()) {
+            self.panels.feed.potion = p.potion.clone();
+        }
         let rows: Box<dyn crate::hosts::windows::feed::WindowRows> = match net_rows {
             Some(r) => Box::new(r),
             None => Box::new(crate::hosts::windows::feed::NoRows),
@@ -1885,19 +1948,37 @@ impl Client {
         let rows = &*rows;
         let (view, player) = (self.source.view(), self.source.player());
         let f = crate::hosts::windows::WinFrame { now_ms: self.clock_ms, wall_ms, view, player, covered };
+        // pkg-winrows-locksig: the lock's ear on the skin's clips, the lock-*.wav clips registered once
+        self.windows.lock_plus = self.skin().is_plus();
+        if !self.windows.lock_meet.clips_loaded {
+            self.windows.lock_meet.clips_loaded = true;
+            if let Ok(mut e) = self.audio.engine.lock() {
+                let dir = crate::hosts::windows::lock_meet::sfx_dir();
+                for (k, pcm, rate) in crate::hosts::windows::lock_meet::lock_clips(&dir) {
+                    e.bank.as_mut().map(|b| b.register(k, pcm, rate));
+                }
+            }
+        }
+        // pkg-winrows-locksig end
         let mut out = self.windows.step(&f, rows, intents).clone();
+        // pkg-winrows-locksig
+        self.audio.bus.post_all(out.cues.iter().cloned());
         // pkg-winrows-plumb: world.js bandHear's `wildBands.forget(id)` for a chase yielded to a peer.
         // shortcut: wildBands (src/systems/wildBands.js) is not ported, so the yielded ids are drained and dropped; forget them there when it is.
         self.windows.region_chase.yielded.clear();
         // pkg-winrows-callers
         // src/scenes/world.js buildTravelMapWindow: the map's popup reads `...travelFareDeps()` as the map opens.
-        // shortcut: no horse or cart row reaches the client and the map's popup shows no fare yet; feed both when they do.
+        // shortcut: no knightly order rank reaches the client (Guild carries no own rank); feed OrderRead when it does.
         if (self.screens.shown() == Some(crate::screens::Screen::Travel)) != self.windows.fare.is_some() {
             let ship = player.is_some_and(|p| p.owned_ship.is_some());
             self.windows.fare = self.windows.fare.is_none().then(|| {
                 crate::hosts::windows::travel_fare::TravelFare::deps(
                     player,
-                    (false, false, ship),
+                    {
+                        // pkg-winrows-popup: the horse and cart off the pack
+                        let (horse, cart) = crate::hosts::windows::trip_popup::owned_transport(player);
+                        (horse, cart, ship)
+                    },
                     fare_online,
                     None,
                     None,
@@ -1905,6 +1986,18 @@ impl Client {
             });
         }
         // pkg-winrows-callers end
+        // pkg-winrows-popup: the held pick opens the popup over the shut map; the popup shut lets it go
+        if let Some(t) = self.windows.trip.as_mut().filter(|t| t.fresh) {
+            t.fresh = false;
+            let state = crate::hosts::windows::trip_popup::TripState::new(t.clone());
+            self.panels.feed.popup = Some(Box::new(state));
+            let skin = self.skin();
+            self.panels.open(crate::panels::PanelId::TravelPopup, skin, Ctx::of(&*self.source).player);
+        } else if self.windows.trip.is_some() && self.panels.shown() != Some(crate::panels::PanelId::TravelPopup) {
+            self.windows.trip = None;
+            self.panels.feed.popup = None;
+        }
+        // pkg-winrows-popup end
         // pkg-winrows-reach2: a stone's teleport map (portalStoneHost.js openPortalStone's buildTravelMapWindow), and a
         // map shut with no pick spends nothing
         if std::mem::take(&mut self.windows.open_map) {

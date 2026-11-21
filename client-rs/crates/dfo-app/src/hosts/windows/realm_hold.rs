@@ -10,7 +10,7 @@ pub const NAMED_MAX: usize = 3;
 
 pub const UNPORTED: &[(&str, &str)] = &[(
     "realmHold",
-    "src/net/realm/lockedPieces.js:setRealmLocked, lockedPiecesOf (the locked keys: the realm's rows)",
+    "src/systems/item/itemBound.js:setRealmLocked (the lock on the locked keys; lockedPiecesOf is net_rows.rs's)",
 )];
 
 /// `stowedReader`: the stowed keys off the session's last landed save, parsed once a landing

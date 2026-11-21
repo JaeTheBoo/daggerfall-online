@@ -80,6 +80,18 @@ pub struct Mounted {
     /// The world is the realm's (the death rises), and the Enhanced skins' fall (set by the client each frame).
     pub online: bool,
     pub fall: bool,
+    /// The Enhanced skins are on: the death's face is the enhanced one (panels draw it).
+    pub enhanced: bool,
+    /// The place a move is bound for, or the one stood in (loadingScreen.js `loadingPlaceOf`): the screen's place line.
+    pub place: String,
+    /// The loading screen's faces (the `--data` face at 44, 15 and 14 px), once rasterised.
+    loading_faces: Option<[dfo_ui_enhanced::webfont::WebFace; 3]>,
+    /// The screenshot the screen lays under its plate (shotGallery.js loadingShot): its picture since when, and its
+    /// caption; and one handed over and not yet uploaded.
+    shot: Option<(dfo_ui_frame::loading::Still, f64, String)>,
+    shot_waiting: Option<(Vec<u8>, String)>,
+    /// The screen up now has asked the gallery for its picture (once a screen).
+    shot_asked: bool,
     prison: Option<PrisonScreen>,
     loading: Option<Loading>,
     loot: Option<(LootFrame, f64)>,
@@ -191,7 +203,10 @@ impl Mounted {
         }
         let now_ms = self.clock * 1000.0;
         if let Some(l) = self.loading.as_mut() {
-            l.sync(now_ms, busy, "", "Loading");
+            l.sync(now_ms, busy, &self.place, "Loading");
+            if !l.shown() && !l.held() {
+                (self.shot, self.shot_waiting, self.shot_asked) = (None, None, false);
+            }
         }
     }
 
@@ -246,6 +261,21 @@ impl Mounted {
     ) {
         if self.art.is_none() {
             self.art = Some(arena2.map(|a| widgets::WidgetArt::load(gpu, ui, a)).unwrap_or_default());
+        }
+        if self.loading_faces.is_none() {
+            let mut face = |px: f64| {
+                let r = dfo_ui_enhanced::webfont::rasterise(px, 500);
+                let tex = ui.upload(gpu, r.atlas.width, r.atlas.height, &r.atlas.rgba);
+                r.face(tex, 0.0)
+            };
+            self.loading_faces = Some([face(44.0), face(15.0), face(14.0)]);
+        }
+        if let Some((blob, caption)) = self.shot_waiting.take() {
+            if let Some((w, h, rgba)) = decode_png(&blob) {
+                let still =
+                    dfo_ui_frame::loading::Still { tex: ui.upload(gpu, w, h, &rgba), w: f64::from(w), h: f64::from(h) };
+                self.shot = Some((still, self.clock * 1000.0, caption));
+            }
         }
     }
 
@@ -347,6 +377,33 @@ impl Mounted {
         self.prison.as_mut().and_then(|p| p.tick(dt, false)).map(|PrisonOut::Served(d)| MountOut::Served(d))
     }
 
+    /// Whether the loading screen up wants its screenshot (`loadingMode() === 'shots'`, asked once a screen).
+    pub fn wants_shot(&self) -> bool {
+        !self.shot_asked && self.loading.as_ref().is_some_and(|l| l.shown())
+    }
+
+    /// The gallery's pick for the screen (`loadingShot`): its picture and its caption (`shotCaption`), or none.
+    pub fn offer_shot(&mut self, shot: Option<dfo_ui_frame::gallery::ShotRecord>) {
+        self.shot_asked = true;
+        self.shot_waiting = shot.filter(|s| !s.blob.is_empty()).map(|s| {
+            let caption = shot_caption(&s.place, s.at);
+            (s.blob, caption)
+        });
+    }
+
+    /// The death screen as the enhanced face reads it (deathScreen.js's DeathScreen fields), while one is up.
+    pub fn death_data(&self) -> Option<dfo_ui_enhanced::talk::death::DeathData> {
+        let d = self.death.as_ref().filter(|d| !d.is_reset())?;
+        Some(dfo_ui_enhanced::talk::death::DeathData {
+            online: self.online,
+            hint: d.hint(),
+            respawn_in: d.respawn_in().map(|n| n as u32),
+            can_rise: d.can_rise(),
+            fade: d.fade(),
+            ..Default::default()
+        })
+    }
+
     /// The reset the death screen asks for: online the respawn, offline the end of the run.
     fn rise(&self) -> Intent {
         crate::panels::ask_named("death", if self.online { "Rise" } else { "End" }, Vec::new())
@@ -377,7 +434,7 @@ impl Mounted {
         if let Some((f, _)) = &self.loot {
             draw_loot_panel(q, m, font, f, None, None, None, None);
         }
-        if let Some(d) = &self.death {
+        if let Some(d) = self.death.as_ref().filter(|_| !self.enhanced) {
             let color = [0.05, 0.01, 0.01, 0.35 + 0.6 * d.fade()];
             q.push(Quad { tex: None, x: 0.0, y: 0.0, w, h, uv: FULL_UV, color });
             let l = Label { center_in: Some(dfo_ui::native::NATIVE_W), scale: 2.0, ..Label::default() };
@@ -403,7 +460,13 @@ impl Mounted {
         if let Some(l) = &self.loading {
             let now = self.clock * 1000.0;
             let a = l.opacity(now);
-            if a > 0.0 {
+            if let Some([place, line, tip]) = &self.loading_faces {
+                let faces = dfo_ui_frame::loading::LoadingFaces { place, line, tip };
+                let shot = self.shot.as_ref().map(|(st, since, _)| (*st, *since));
+                let caption = self.shot.as_ref().map(|(_, _, c)| c.as_str()).filter(|c| !c.is_empty());
+                // shortcut: the 'art' mode's night sky (pixelGround.js) is not drawn under the plate; the ink stands
+                l.draw(q, &faces, w, h, now, None, shot, caption);
+            } else if a > 0.0 {
                 q.push(Quad { tex: None, x: 0.0, y: 0.0, w, h, uv: FULL_UV, color: [0.055, 0.063, 0.075, a] });
                 let lb = Label { center_in: Some(dfo_ui::native::NATIVE_W), ..Label::default() };
                 shadow_text(q, font, "LOADING", m, 0.0, 95.0, lb);
@@ -411,6 +474,35 @@ impl Mounted {
             }
         }
     }
+}
+
+/// A PNG's size and RGBA, as the gallery keeps its pictures (host/shots.rs).
+fn decode_png(blob: &[u8]) -> Option<(u32, u32, Vec<u8>)> {
+    let mut dec = png::Decoder::new(std::io::Cursor::new(blob));
+    dec.set_transformations(png::Transformations::EXPAND | png::Transformations::ALPHA);
+    let mut r = dec.read_info().ok()?;
+    let mut buf = vec![0; r.output_buffer_size()?];
+    let info = r.next_frame(&mut buf).ok()?;
+    buf.truncate(info.buffer_size());
+    (info.color_type == png::ColorType::Rgba).then_some((info.width, info.height, buf))
+}
+
+/// `shotCaption(shot)`: the place and the day it was taken, `Place · 3 Mar 2026`.
+// shortcut: the day is read in UTC, not the machine's zone; upgrade with a local-time source.
+fn shot_caption(place: &str, at_ms: f64) -> String {
+    const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    // days since the epoch to the civil date (Howard Hinnant's days_from_civil, inverted)
+    let z = (at_ms / 86_400_000.0).floor() as i64 + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + i64::from(m <= 2);
+    let day = format!("{d} {} {y}", MONTHS[(m - 1) as usize]);
+    [place, day.as_str()].iter().filter(|s| !s.is_empty()).copied().collect::<Vec<_>>().join(" \u{b7} ")
 }
 
 /// A box's answer as the door's request (`Yes`, `No`, `Text <value>`, `Cancel`).
@@ -459,6 +551,21 @@ mod tests {
         assert_eq!(m.intents.len(), 1, "the hold ran out once");
         let (camera_drop, pitch) = m.death_view(0.1);
         assert!(camera_drop > 0.0 && pitch.is_none(), "the classic sink");
+    }
+
+    #[test]
+    fn the_loading_screen_names_its_place_and_asks_for_one_shot() {
+        assert_eq!(shot_caption("Daggerfall", 1_772_496_000_000.0), "Daggerfall \u{b7} 3 Mar 2026");
+        assert_eq!(shot_caption("", 0.0), "1 Jan 1970");
+        let mut m = Mounted { place: "Wayrest".into(), ..Mounted::new() };
+        m.watch(&hud(100.0), None, true);
+        m.frame(1.0);
+        m.watch(&hud(100.0), None, true);
+        assert_eq!(m.loading.as_ref().map(|l| l.place.as_str()), Some("Wayrest"));
+        if m.wants_shot() {
+            m.offer_shot(None);
+        }
+        assert!(!m.wants_shot(), "one ask a screen");
     }
 
     #[test]

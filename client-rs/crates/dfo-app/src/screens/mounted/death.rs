@@ -92,6 +92,11 @@ impl DeathScreen {
         Some(from + (FALL_LOOK_UP - from) * fall_curve(self.seq.elapsed).1)
     }
 
+    /// The reset ran: the rise or the end was asked.
+    pub fn is_reset(&self) -> bool {
+        self.seq.reset
+    }
+
     /// The world's fade to black, 0..1.
     pub fn fade(&self) -> f64 {
         self.seq.fade()
