@@ -792,9 +792,10 @@ impl dfo_ui_systems::decor::DecorState for Decor {
 /// `layoutTree`, dfo-tail's port) and each person's card name.
 // CLIENT-DECIDES: the line shown is the one whose record names the played character (`people[].character`), else
 // the first the account holds.
-// shortcut: the cards' facts, play-as, the mantle, the house, the hall and the guide are legacyHost.js's provider
-// (the family law), not read. Upgrade when legacyHost's provider is ported.
-struct Family(Option<Value>, bool);
+/// The Hall (familyPages.js `drawHallPage`) lists every line the account holds.
+// shortcut: the cards' facts, play-as, the mantle, the house page and the guide are legacyHost.js's provider (the
+// family law, 1,600 lines), not read. Upgrade when legacyHost's provider is ported.
+struct Family(Option<Value>, bool, Vec<Value>);
 
 impl Family {
     fn of(lines: Option<&[Value]>, e: &Value) -> Self {
@@ -805,7 +806,11 @@ impl Family {
                 .and_then(Value::as_array)
                 .is_some_and(|ps| ps.iter().any(|p| me.is_some() && p.get("character").and_then(Value::as_str) == me))
         });
-        Family(mine.or(recs.first()).map(|r| (*r).clone()), lines.is_some())
+        Family(
+            mine.or(recs.first()).map(|r| (*r).clone()),
+            lines.is_some(),
+            recs.iter().map(|r| (*r).clone()).collect(),
+        )
     }
     fn person(&self, id: i64) -> Option<&Value> {
         let ps = self.0.as_ref()?.get("people")?.as_array()?;
@@ -858,10 +863,48 @@ impl dfo_ui_social::family::FamilyState for Family {
         None
     }
     fn hall(&self) -> Vec<dfo_ui_social::family::HallRow> {
-        Vec::new()
+        self.2.iter().map(|f| hall_row(f, self.0.as_ref().and_then(|m| m.get("id")))).collect()
     }
     fn guide(&self) -> Vec<(String, String)> {
         Vec::new()
+    }
+}
+
+/// familyPages.js `drawHallPage`'s row: `houseTitle` (yours marked), the model, generations (the blood's), remembered
+/// and fallen (`fallenOfHouse`), then how it ended or who carries it (`currentOf`).
+// shortcut: an ended line's day is not said (the provider's `date`).
+fn hall_row(f: &Value, playing: Option<&Value>) -> dfo_ui_social::family::HallRow {
+    use dfo_ui_social::family::{hall_line, HallRow, Model};
+    let people: Vec<&Value> = f.get("people").and_then(Value::as_array).into_iter().flatten().collect();
+    let member = |p: &Value| p.get("kind").and_then(Value::as_str).unwrap_or("member") == "member";
+    let gens = 1 + people
+        .iter()
+        .filter(|p| member(p))
+        .map(|p| p.get("gen").and_then(Value::as_i64).unwrap_or(0))
+        .max()
+        .unwrap_or(0);
+    let fallen = people
+        .iter()
+        .filter(|p| {
+            p.get("died").is_some_and(|d| !d.is_null()) && p.get("kind").and_then(Value::as_str) == Some("member")
+        })
+        .count();
+    let model =
+        if f.get("model").and_then(Value::as_str) == Some("enduring") { Model::Enduring } else { Model::Bloodline };
+    let word = dfo_tail::legacy::leaf::house_word(f.get("surname"));
+    let title = if word.is_empty() { "The House".to_string() } else { format!("The House of {word}") };
+    let yours = playing.is_some() && f.get("id") == playing;
+    let end = if f.get("ended").is_some_and(|e| !e.is_null()) {
+        "The line ended.".to_string()
+    } else {
+        dfo_tail::legacy::family::current_of(f)
+            .map(|h| format!("Carried by {}.", dfo_tail::legacy::family::person_name(h)))
+            .unwrap_or_default()
+    };
+    HallRow {
+        title: if yours { format!("{title} (yours)") } else { title },
+        line: hall_line(model, gens.max(1) as u32, people.len() as u32, fallen as u32),
+        end,
     }
 }
 
@@ -1520,6 +1563,18 @@ mod tests {
         set_sworn_stars(&mut list, &["oath".to_string()]);
         assert_eq!(list[0]["rev"], serde_json::json!(2.0));
         assert!(list[0].pointer("/companion/stars").and_then(Value::as_array).is_some_and(|a| !a.is_empty()));
+    }
+
+    #[test]
+    fn the_hall_names_each_house_and_its_carrier() {
+        let f = serde_json::json!({ "id": "f1", "surname": "Ashby", "model": "enduring", "currentId": 2, "people": [
+            { "id": 1, "gen": 0, "given": "Old", "surname": "Ashby", "died": { "at": 1 }, "kind": "member" },
+            { "id": 2, "gen": 1, "given": "Young", "surname": "Ashby" },
+        ]});
+        let r = hall_row(&f, Some(&serde_json::json!("f1")));
+        assert!(r.title.ends_with("(yours)") && r.title.starts_with("The House of"));
+        assert!(r.line.contains("2 generations, 2 remembered, 1 fallen"), "{}", r.line);
+        assert!(r.end.starts_with("Carried by Young"), "{}", r.end);
     }
 
     #[test]
